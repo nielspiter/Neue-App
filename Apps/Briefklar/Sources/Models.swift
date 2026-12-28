@@ -145,7 +145,7 @@ struct LetterAnalysis: Codable, Equatable {
             let plan = DeadlineRules.plan(for: deadline, letterDate: dateOfLetter, senderKind: sender.kind,
                                           receivedAt: receivedAt, country: country, now: now)
             if let date = plan.date { return (Letters.daysLeft(until: date, now: now) >= 0 ? 0 : 1, date) }
-            return (plan.missingQuote || plan.noPeriod ? 2 : 3, .distantFuture)
+            return (plan.missingQuote || plan.noPeriod || plan.needsDay ? 2 : 3, .distantFuture)
         }
         let ranked = allDeadlines.enumerated().map { (index: $0.offset, deadline: $0.element, rank: rank($0.element)) }
         let sorted = ranked.sorted { a, b in
@@ -163,6 +163,8 @@ struct LetterAnalysis: Codable, Equatable {
     /// Frist laut KI (nur Rückfall, wenn auf dem Gerät nicht gerechnet werden kann).
     var deadlineDate: Date? { Letters.parseDay(deadline.date) }
     var dateOfLetter: Date? { Letters.parseDay(letterDate) }
+    /// Briefdatum, wenn es stimmen kann: Ein Tag in der Zukunft ist falsch gelesen.
+    func letterDay(now: Date = .now) -> Date? { dateOfLetter.flatMap { Letters.daysLeft(until: $0, now: now) <= 0 ? $0 : nil } }
 }
 
 enum Urgency: String, CaseIterable, Comparable {
@@ -292,8 +294,30 @@ final class LetterCase {
     /// Rechnung zu einer Frist dieses Briefs. Als „heute“ gilt der Tag des Speicherns: Sonst wanderte die geschätzte
     /// Frist mit jedem Tag weiter und passte nicht mehr zur gespeicherten.
     func rule(for deadline: LetterAnalysis.Deadline, in analysis: LetterAnalysis) -> DeadlineRules.Plan {
-        DeadlineRules.plan(for: deadline, letterDate: analysis.dateOfLetter, senderKind: analysis.sender.kind,
-                           receivedAt: receivedAt, country: rulesCountry, now: createdAt)
+        var plan = DeadlineRules.plan(for: deadline, letterDate: analysis.dateOfLetter, senderKind: analysis.sender.kind,
+                                      receivedAt: receivedAt, country: rulesCountry, now: createdAt)
+        // „Datum stimmt“ bei einer weiteren Frist: gilt nur für genau diesen Satz und diesen Tag.
+        if let date = plan.date, plan.isEstimated, checkedValues.contains(Self.dateKey(deadline, date)) {
+            plan.isEstimated = false
+            plan.dateDiffers = false
+            plan.periodDiffers = false
+        }
+        return plan
+    }
+
+    private static func dateKey(_ deadline: LetterAnalysis.Deadline, _ date: Date) -> String {
+        "d:\(deadline.kind):\(deadline.quote):\(Letters.dayString(date))"
+    }
+
+    /// Ob der Nutzer eine weitere Frist jetzt bestätigen kann (kein Ankunftstag mehr offen).
+    func canConfirm(_ plan: DeadlineRules.Plan) -> Bool {
+        !isClosed && plan.date != nil && plan.isEstimated && (receivedAt != nil || !plan.asksForReceipt)
+    }
+
+    /// Weitere Frist am Brief verglichen: Das Datum stimmt.
+    func confirm(_ deadline: LetterAnalysis.Deadline) {
+        guard let analysis, let date = rule(for: deadline, in: analysis).date else { return }
+        checkedValues.insert(Self.dateKey(deadline, date))
     }
 
     /// Die Frist, die am Ankunftstag hängt (die wichtigste zuerst). `nil`, wenn keine davon abhängt oder der Nutzer den Tag selbst gesetzt hat.
@@ -382,6 +406,8 @@ final class LetterCase {
         case dated(Date)
         case missingQuote
         case noPeriod
+        /// Briefdatum nicht lesbar: erst nach dem Tag fragen.
+        case needsDay
         case none
     }
 
@@ -390,17 +416,52 @@ final class LetterCase {
         guard !deadlineManual, let analysis else { return .none }
         let plan = rule(for: analysis.deadline, in: analysis)
         if plan.missingQuote { return .missingQuote }
+        if plan.needsDay { return .needsDay }
         return plan.noPeriod ? .noPeriod : .none
     }
 
     /// Der Brief nennt wohl eine Frist, die App kann sie aber nicht rechnen.
-    var isUnclear: Bool { mainDeadline == .missingQuote || mainDeadline == .noPeriod }
+    var isUnclear: Bool {
+        switch mainDeadline {
+        case .missingQuote, .noPeriod, .needsDay: return true
+        case .dated, .none: return false
+        }
+    }
+
+    /// Der Brief wirkt verdächtig: Dann übernimmt die App nirgends, was er verlangt.
+    var isSuspicious: Bool { analysis.map { NextMove.isSuspicious($0, country: rulesCountry) } ?? false }
+    var isTermination: Bool { analysis.map(Termination.applies) ?? false }
+    /// Kein Tag, aber trotzdem ansehen: unklare Frist oder Kündigung.
+    var needsLook: Bool { isUnclear || (deadline == nil && isTermination) }
+    /// Warum hier kein Tag steht.
+    var noDayText: String {
+        switch mainDeadline {
+        case .missingQuote: return T("deadline.notFound.body")
+        case .noPeriod: return T("deadline.noPeriod.body")
+        case .needsDay: return Self.needsDayText(analysis.map { rule(for: $0.deadline, in: $0) })
+        case .none, .dated: return T("deadline.none.body")
+        }
+    }
+
+    static func needsDayText(_ plan: DeadlineRules.Plan?) -> String {
+        plan?.asksForReceipt == true ? T("deadline.needsDay.arrival") : T("deadline.needsDay.letter")
+    }
+
+    /// Was statt eines Tages in Start und Liste steht.
+    var noDayShort: String {
+        if isUnclear { return T("deadline.unclear.short") }
+        return isTermination ? T("termination.short") : T("deadline.none.short")
+    }
 
     /// Frist ist nur vorgeschlagen (Ankunftstag nicht bestätigt): überall „geschätzt“ und neutral zeigen.
     var deadlineIsOpen: Bool { deadline != nil && !deadlineConfirmed }
 
     var urgency: Urgency { analysis?.urgencyLevel ?? .medium }
 
-    /// Titel für Listen, z. B. "Steuerbescheid 2025".
-    var title: String { subject.isEmpty ? sender : subject }
+    /// Titel für Listen, Mitteilungen und Kalender, z. B. "Steuerbescheid 2025". Bei Warnzeichen neutral:
+    /// Der Betreff könnte selbst die Zahlungsaufforderung sein.
+    var title: String {
+        if isSuspicious { return T("title.check") }
+        return subject.isEmpty ? sender : subject
+    }
 }

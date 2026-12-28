@@ -75,6 +75,29 @@ enum AppRecipe {
         )
     }
 
+    /// Zeilen mit diesen Wörtern überdeckt die App vor dem Senden (klein geschrieben, wie sie auf Briefen aus DE, AT und CH stehen).
+    static let redactedWords: [String] = [
+        "geburtsdatum", "geb.", "geb am", "geboren am", "date of birth", "date de naissance", "data di nascita",
+        "versichertennummer", "versicherten-nr", "versichertennr", "versicherten nr", "versicherungsnummer", "versicherungs-nr",
+        "versicherungsnr", "versicherungs nr", "vers.-nr", "vers.nr", "vers. nr", "vers-nr", "sozialversicherungsnummer", "sozialversicherungsnr", "sozialversicherungs-nr",
+        "rentenversicherungsnummer",
+        "rentenversicherungsnr", "rentenversicherungs-nr", "rv-nummer", "rv-nr", "vsnr", "kv-nr", "kvnr", "kv-nummer", "krankenversichertennummer", "krankenversicherungsnummer",
+        "sv-nr", "svnr", "sv-nummer", "sv nr", "ahv-nr", "ahv-nummer", "ahv nr", "ahvn13", "ahv-versichertennummer", "numéro avs", "numero avs", "social security"
+    ]
+
+    /// Beispiel-Ergebnis nur für die automatischen Bildschirmfotos. Ohne Adresse des Dienstes gibt es sonst eine ehrliche Meldung,
+    /// nie den Beispielbrief als Ergebnis des eigenen Fotos.
+    static func demoResult(defaults: UserDefaults = .standard) -> Data? {
+        ["shotScan", "shotRedact", "shotCameraPreview"].contains { defaults.bool(forKey: $0) } ? BriefklarApp.demoData() : nil
+    }
+
+    @MainActor static func makeCore(defaults: UserDefaults = .standard, config: AppConfig = AppRecipe.config) -> CoreServices {
+        CoreServices(config: config, paywall: paywall, demoResult: demoResult(defaults: defaults))
+    }
+
+    /// Kann ein Foto gerade erklärt werden? Sonst öffnet sich die Kamera gar nicht erst.
+    @MainActor static func canExplain(_ core: CoreServices) -> Bool { core.config.proxy.isConfigured || core.analysis.isDemo }
+
     static func scanConfig(onPDF: @escaping () -> Void) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
@@ -91,8 +114,7 @@ enum AppRecipe {
             // Nur Felder schwärzen, die Briefklar nicht braucht. Aktenzeichen, Kundennummer und IBAN bleiben lesbar,
             // weil Antwortschreiben und Betrugs-Prüfung sie brauchen; weitere Balken zieht der Nutzer selbst.
             redaction: RedactionConfig(
-                keywords: ["geburtsdatum", "geb.", "versichertennummer", "sozialversicherungsnummer", "rentenversicherungsnummer",
-                           "date of birth", "social security"],
+                keywords: redactedWords,
                 searchedTopShare: 1,
                 hint: T("redact.own.hint")
             ),

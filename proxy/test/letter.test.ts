@@ -27,3 +27,19 @@ test("letter: keine Rechtsberatung, keine umschriebenen Zitate, keine Behauptung
   assert.match(system, /do not claim that it is on time/);
   assert.doesNotMatch(system, /fristgerecht/);
 });
+
+test("letter: Rechtsmittel bleiben, was im Brief steht, und Klagen werden nie vorgeschrieben", () => {
+  const system = recipe.system("de");
+  for (const word of ["Klage", "Berufung", "Revision", "Vorlageantrag", "Rechtsvorschlag", "Rekurs"]) assert.match(system, new RegExp(word));
+  assert.match(system, /Never replace one remedy with another/);
+  assert.match(system, /never draft it: needed false/);
+  assert.equal(recipe.version, "3");
+});
+
+test("letter: kein geratenes Briefdatum, kein Schuldanerkenntnis, Kündigung mit Beratung", () => {
+  const system = recipe.system("de");
+  assert.match(system, /leave letter_date "" and never guess it/);
+  assert.match(system, /never write anything that acknowledges the debt/);
+  assert.match(system, /dismissal by an employer: level "lawyer", topic "labour"/);
+  assert.match(system, /If scam_signs is not empty: needed false/);
+});

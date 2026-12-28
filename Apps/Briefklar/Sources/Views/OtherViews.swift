@@ -16,7 +16,7 @@ struct LettersView: View {
     private var query: String { search.trimmingCharacters(in: .whitespaces) }
 
     private func matches(_ item: LetterCase) -> Bool {
-        query.isEmpty || item.title.localizedCaseInsensitiveContains(query) || item.sender.localizedCaseInsensitiveContains(query)
+        query.isEmpty || item.title.localizedCaseInsensitiveContains(query) || item.subject.localizedCaseInsensitiveContains(query) || item.sender.localizedCaseInsensitiveContains(query)
             || item.notes.localizedCaseInsensitiveContains(query)
     }
 

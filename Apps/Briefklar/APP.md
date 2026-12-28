@@ -40,13 +40,18 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Echte Briefe sind sofort gespeichert; Rückfragen und Antwort-Entwürfe bleiben beim Brief. PDFs lassen sich öffnen (4 Seiten).
 - Notizen und Originalseiten je Brief, Suche, Abzeichen.
 
-## Fristregeln (geprüft 24.12.2026)
+## Fristregeln (geprüft 28.12.2026)
 - DE, Post vom Amt: Bekanntgabe am 4. Tag nach Aufgabe (§ 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X, § 122 AO). Fällt dieser Tag auf ein
   Wochenende, verschiebt die App ihn nicht (bei Steuer wäre es erlaubt): Die Frist endet dann eher zu früh als zu spät.
 - Förmliche Zustellung („Zustellung“ im Satz, Gericht, Bußgeldstelle): keine 4 Tage, es zählt der Tag auf dem Umschlag (§ 180 ZPO).
 - Fristende Samstag, Sonntag, landesweiter Feiertag: nächster Werktag (§ 31 Abs. 3 VwVfG, § 193 BGB). Termine bleiben.
-- AT: Vorschlag 3 Tage (§ 26 ZustG nennt 3 Werktage), bei Behörden enden Fristen auch am Karfreitag und am 24.12. nicht (§ 33 AVG).
+- AT: Vorschlag 3 Tage (§ 26 ZustG nennt 3 Werktage), bei „Zustellung“ im Satz 1 Tag (Rückschein), bei Behörden enden Fristen auch am Karfreitag und am 24.12. nicht (§ 33 AVG).
 - CH: Vorschlag 1 Tag, nur der 1. August verschiebt; kantonale Feiertage kennt die App nicht (Ende eher zu früh).
+- Ohne lesbares Briefdatum (oder mit einem Datum in der Zukunft) nennt die App keinen Tag und plant keine Erinnerung, bis der Ankunftstag angetippt ist.
+- „ab Rechnungsdatum“, „ab Datum dieses Schreibens“: zählt ab dem Briefdatum und bleibt geschätzt, bis der Nutzer das Datum bestätigt.
+- Rechtsmittel heißen immer wie im Brief (`Remedy.swift`). Klage, Berufung, Revision: keine Vorlage, sondern wohin, bis wann, wer hilft.
+- Kündigung vom Arbeitgeber: fester Hinweis ohne gerechnetes Datum. DE § 4 KSchG (drei Wochen ab Zugang), AT § 105 ArbVG
+  (je nach Betriebsrat ein bis zwei Wochen), CH Art. 336b OR (Einsprache bis Ende der Kündigungsfrist, Klage in 180 Tagen). Vor dem Start von einer rechtskundigen Person lesen lassen.
 - Das iPhone liest den Zeitraum selbst im zitierten Satz. Weicht er von der KI ab, gilt das frühere Ende, und die Frist bleibt offen.
 
 ## Rechtliche Grenze
@@ -54,6 +59,9 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   und auf der Hilfe-Seite.
 - Die KI empfiehlt bei ernsten Fällen (Gericht, Kündigung, Vollstreckung, hohe Beträge) ausdrücklich Beratung oder
   einen Anwalt; die App zeigt dann passende Stellen.
+- Bei Warnzeichen wiederholt die App nirgends als eigene Aussage, was der Brief verlangt (Seite, Vorlesen, Mitteilung, Kalender, Liste).
+- Vorlagen enthalten unsicher gelesene Werte nur als Lücke. Ratenzahlung nur mit Hinweis und „ohne Anerkennung einer Rechtspflicht“;
+  bei Inkasso und Mahnung steht „Forderung nachweisen lassen“ zuerst.
 - Antwortentwürfe erfinden keine Begründungen; bei Widersprüchen nur allgemein („Begründung reiche ich nach“).
 
 ## Datenschutz
@@ -83,9 +91,9 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 
 | Feld | Inhalt | Warum |
 |---|---|---|
-| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. Vor dem Senden: Geburtsdatum und Versicherungsnummern werden auf dem iPhone schwarz überdeckt (Texterkennung auf dem Gerät), weitere Balken (z. B. über der eigenen Adresse) zieht der Nutzer selbst; gesendet und gespeichert wird nur das geschwärzte Foto. Aktenzeichen, Kundennummer und IBAN bleiben lesbar, weil Antwortschreiben und Betrugs-Prüfung sie brauchen. Die Erkennung ist eine Hilfe, keine Garantie, du prüfst die Vorschau vor dem Senden. | die Auswertung |
+| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. Vor dem Senden: Geburtsdatum und Versicherungsnummern werden auf dem iPhone schwarz überdeckt, soweit die App ihre Bezeichnung in der Zeile findet (Texterkennung auf dem Gerät, Wortliste `AppRecipe.redactedWords`), weitere Balken (z. B. über der eigenen Adresse) zieht der Nutzer selbst; gesendet und gespeichert wird nur das geschwärzte Foto. Aktenzeichen, Kundennummer und IBAN bleiben lesbar, weil Antwortschreiben und Betrugs-Prüfung sie brauchen. Die Erkennung ist eine Hilfe, keine Garantie, du prüfst die Vorschau vor dem Senden. | die Auswertung |
 | `app`, `locale`, `region` | App-Kennung, Sprache des iPhones oder der App und Land | Antwort in der richtigen Sprache und Rechtslage |
-| `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
+| `X-Device-Id` | zufällige Kennung im Schlüsselbund dieses iPhones, kein Name; bleibt auch nach „Alle Daten löschen“ | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
 | `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |
 | `user_question` | nur, wenn der Nutzer im Ergebnis „Frag nach“ nutzt (höchstens 280 Zeichen, dieselben Fotos erneut) | Antwort auf die Rückfrage |
 | `country` | Land für die Rechtslage (DE, AT, CH) | richtige Stellen und Regeln |
@@ -96,6 +104,8 @@ Nicht gesendet: Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere E
 Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
 und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos
 in Fehlerprotokolle schreibt.
+
+Ohne eingerichtete Adresse des Vermittlers öffnet sich keine Kamera: „Zurzeit nicht möglich“, nichts wird gesendet oder gezählt.
 
 ## Wünsche an den Kern
 - Zwischenspeicher der Auswertung für einen einzelnen Brief löschen.

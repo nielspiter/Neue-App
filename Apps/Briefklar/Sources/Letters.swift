@@ -37,7 +37,7 @@ enum Letters {
 
     /// Offene Briefe: zuerst nach der nächsten Frist, dann unklare Fristen, dann nach Dringlichkeit und Eingang.
     static func sortedOpen(_ cases: [LetterCase], now: Date = .now) -> [LetterCase] {
-        let rows = cases.filter { !$0.isClosed }.map { (item: $0, due: $0.nextDue(now: now)?.date, unclear: $0.isUnclear) }
+        let rows = cases.filter { !$0.isClosed }.map { (item: $0, due: $0.nextDue(now: now)?.date, unclear: $0.needsLook) }
         return rows.sorted { a, b in
             switch (a.due, b.due) {
             case let (x?, y?): return x < y
@@ -97,6 +97,11 @@ enum Letters {
     /// oder im zitierten Satz stehen, sonst der allgemeine Text zur Art der Frist.
     static func actionText(_ deadline: LetterAnalysis.Deadline, in analysis: LetterAnalysis) -> String {
         let action = deadline.action.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Beim Rechtsmittel zählt das Wort aus dem Brief: „Klage“ heißt nie „Einspruch einlegen“.
+        if deadline.kind == "objection", let remedy = Remedy.find(for: deadline),
+           !remedy.hasTemplate || Remedy.words(in: action).contains(where: { $0 != remedy.word }) || action.isEmpty {
+            return T("action.remedy", remedy.word)
+        }
         if !action.isEmpty, action.count <= 48, numbers(in: action).allSatisfy({ number in
             numbers(in: deadline.quote).contains(number) || analysis.amounts.contains { !$0.isUncertain && abs($0.value - number) < 0.005 }
         }) { return action }
@@ -128,7 +133,7 @@ enum Letters {
     /// IBAN in Vierergruppen, alles andere wie gedruckt.
     static func readable(_ value: String) -> String {
         guard IBANCheck.looksLikeIBAN(value) else { return value }
-        let plain = value.filter { !$0.isWhitespace }
+        let plain = IBANCheck.plain(value)
         return stride(from: 0, to: plain.count, by: 4).map { start in
             let from = plain.index(plain.startIndex, offsetBy: start)
             let to = plain.index(from, offsetBy: 4, limitedBy: plain.endIndex) ?? plain.endIndex

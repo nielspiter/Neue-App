@@ -14,8 +14,8 @@ enum DeadlineRules {
     /// vorgeschlagene Frist nie zu spät liegt.
     static func receiptOffsetDays(country: String, senderKind: String = "authority", quote: String = "") -> Int {
         guard postalRuleKinds.contains(senderKind) else { return 1 }
-        // „nach Zustellung“: In Deutschland zählt der Tag auf dem Umschlag, der kann schon der nächste sein.
-        if country == "DE", QuotePeriod.isFormalDelivery(quote) { return 1 }
+        // „nach Zustellung“: Es zählt der Tag auf dem Umschlag oder Rückschein, der kann schon der nächste sein (auch in Österreich).
+        if QuotePeriod.isFormalDelivery(quote) { return 1 }
         switch country {
         case "DE": return 4
         case "AT": return 3
@@ -89,6 +89,8 @@ enum DeadlineRules {
         var periodDiffers: Bool = false
         /// Das Ende fiel auf ein Wochenende oder einen Feiertag und gilt am nächsten Werktag.
         var wasMoved: Bool = false
+        /// Der Beginn fehlt: Das Briefdatum war nicht lesbar und der Ankunftstag ist noch nicht gefragt. Kein Tag, keine Erinnerung.
+        var needsDay: Bool = false
     }
 
     /// Plan für die wichtigste Frist des Briefs.
@@ -101,6 +103,10 @@ enum DeadlineRules {
     /// Plan für eine einzelne Frist (Zahlung, Einspruch …), jede mit eigener Stelle und Rechnung.
     static func plan(for d: LetterAnalysis.Deadline, letterDate: Date?, senderKind: String = "authority", receivedAt: Date?, country: String = Letters.country,
                      now: Date = .now, calendar: Calendar = .current) -> Plan {
+        // Ein Briefdatum in der Zukunft ist falsch gelesen und zählt wie keines.
+        let letterDate = letterDate.flatMap { Letters.daysLeft(until: $0, now: now, calendar: calendar) <= 0 ? $0 : nil }
+        // „ab Rechnungsdatum“ zählt ab dem Brief, auch wenn die KI „nach Erhalt“ meldet: Das Ende liegt früher.
+        let countsFromLetter = d.basis == "after_letter_date" || (d.basis == "after_receipt" && QuotePeriod.countsFromLetterDate(d.quote))
         if d.kind == "none" || (d.basis == "none" && !d.hasQuote) {
             return Plan(date: nil, isEstimated: false, calculation: "", asksForReceipt: false)
         }
@@ -128,7 +134,24 @@ enum DeadlineRules {
             }
             return best
         }
-        if d.hasPeriod, d.basis == "after_receipt" {
+        if d.hasPeriod, countsFromLetter {
+            guard let start = letterDate else {
+                // Der Ankunftstag hilft hier nicht: Er läge später als das Briefdatum, die Frist endete zu spät.
+                return Plan(date: nil, isEstimated: false, calculation: "", asksForReceipt: false, needsDay: true)
+            }
+            if let (end, period, differs) = checkedEnd(start) {
+                // Das Briefdatum hat nur die KI gelesen: geschätzt, bis der Nutzer es am Brief bestätigt.
+                return Plan(date: end.date, isEstimated: true,
+                            calculation: calculationText(startLabel: T("calc.dated"), start: start, amount: period.amount,
+                                                         unit: period.unit, end: end, country: country, calendar: calendar),
+                            asksForReceipt: false, periodDiffers: differs, wasMoved: end.movedFromWeekend)
+            }
+        }
+        if d.hasPeriod, d.basis == "after_receipt", !countsFromLetter {
+            // Ohne Briefdatum keine Zahl: Ab heute gerechnet läge das Ende oft zu spät.
+            if receivedAt == nil, letterDate == nil {
+                return Plan(date: nil, isEstimated: false, calculation: "", asksForReceipt: true, needsDay: true)
+            }
             let start = receivedAt ?? suggestedReceipt(letterDate: letterDate, country: country, senderKind: senderKind, quote: d.quote,
                                                        now: now, calendar: calendar)
             if let (end, period, differs) = checkedEnd(start) {
@@ -137,12 +160,6 @@ enum DeadlineRules {
                                                          unit: period.unit, end: end, country: country, calendar: calendar),
                             asksForReceipt: true, periodDiffers: differs, wasMoved: end.movedFromWeekend)
             }
-        }
-        if d.hasPeriod, d.basis == "after_letter_date", let start = letterDate, let (end, period, differs) = checkedEnd(start) {
-            return Plan(date: end.date, isEstimated: differs,
-                        calculation: calculationText(startLabel: T("calc.dated"), start: start, amount: period.amount,
-                                                     unit: period.unit, end: end, country: country, calendar: calendar),
-                        asksForReceipt: false, periodDiffers: differs, wasMoved: end.movedFromWeekend)
         }
         // Ohne Datum und ohne rechenbaren Zeitraum keine Zahl: Das Datum der KI wäre geraten.
         guard d.basis == "fixed_date", let date = Letters.parseDay(d.date) else {

@@ -50,6 +50,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
     private var isAppointment: Bool { analysis.deadline.kind == "appear" }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var scamSigns: [String] { ScamCheck.signs(for: analysis, country: item.rulesCountry) }
+    private var isSuspicious: Bool { !scamSigns.isEmpty }
 
     var body: some View {
         ScrollView {
@@ -148,21 +149,30 @@ struct LetterPage<Extra: View, Foot: View>: View {
                     .font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
             }
             if day != nil {
-                if scamSigns.isEmpty {
+                if !isSuspicious {
                     Text(actionText).font(.post(fixed: min(actionSize, 42))).foregroundStyle(Palette.ink)
                 }
-                if !item.isClosed {
+                if !item.isClosed, !isSuspicious {
                     Text(Letters.countdownText(daysLeft, isAppointment: isAppointment).sentenceStart)
                         .font(.post(size: 17, strong: daysLeft < 0)).foregroundStyle(Palette.ink)
                 }
             } else {
-                Text(noDayText).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
-                if !analysis.inOneSentence.isEmpty {
+                Text(item.noDayText).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                if !analysis.inOneSentence.isEmpty, !isSuspicious {
                     Text(analysis.inOneSentence).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
                         .readingDirection(of: analysis.inOneSentence)
                         .padding(.top, 14)
                 }
             }
+            if !item.isClosed {
+                // Klage oder Berufung: Wohin, bis wann und wer hilft, gleich hier.
+                if analysis.deadline.kind == "objection", !isSuspicious {
+                    RemedyBlock(deadline: analysis.deadline, until: day, isEstimated: isEstimated, country: item.rulesCountry).padding(.top, 14)
+                }
+                if Termination.applies(to: analysis), !isSuspicious { TerminationBlock(country: item.rulesCountry).padding(.top, 14) }
+            }
+            // Eine fehlende oder unlesbare Seite kann eine Frist enthalten.
+            if !analysis.note.isEmpty { WarningText(analysis.note).padding(.top, 14) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -175,14 +185,6 @@ struct LetterPage<Extra: View, Foot: View>: View {
         let action = Letters.actionText(analysis.deadline, in: analysis).sentenceStart
         guard let time = item.mainTime else { return action }
         return "\(time.text)\n\(action)"
-    }
-
-    private var noDayText: String {
-        switch item.mainDeadline {
-        case .missingQuote: return T("deadline.notFound.body")
-        case .noPeriod: return T("deadline.noPeriod.body")
-        case .none, .dated: return T("deadline.none.body")
-        }
     }
 
     // MARK: Zeilen
@@ -200,7 +202,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
             if !analysis.amounts.isEmpty || !analysis.references.isEmpty {
                 PostRow(title: T("result.facts"), detail: factsDetail) { onOpen(.part(.facts)) }
             }
-            PostRow(title: T("reply.title"), detail: item.draft != nil ? T("reply.saved") : analysis.reply.needed ? T("reply.draft") : "") {
+            PostRow(title: T("reply.title"), detail: item.draft != nil ? T("reply.saved") : ReplyTemplates.aiReply(for: analysis, country: item.rulesCountry) != nil ? T("reply.draft") : "") {
                 onOpen(.part(.reply))
             }
             if showsAsk { PostRow(title: T("ask.title")) { onOpen(.part(.ask)) } }
@@ -209,9 +211,11 @@ struct LetterPage<Extra: View, Foot: View>: View {
         }
     }
 
-    /// Zwei bis drei Sätze der Erklärung, gleich lesbar. Bei Zweifeln am Brief und bei größter Schrift nur der erste.
+    /// Zwei bis drei Sätze der Erklärung, gleich lesbar. Bei größter Schrift nur der erste.
     private var plainWords: String {
-        isLarge || !scamSigns.isEmpty ? Letters.firstSentence(analysis.summary) : Letters.firstSentences(analysis.summary)
+        // Bei Zweifeln wiederholt die App nicht, was der Brief verlangt.
+        if isSuspicious { return T("scam.row") }
+        return isLarge ? Letters.firstSentence(analysis.summary) : Letters.firstSentences(analysis.summary)
     }
 
     private var wordsRow: some View {
@@ -241,7 +245,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
             if item.receivedAt == nil {
                 let isMain = receipt == analysis.deadline
                 PostRow(title: T("receipt.title"),
-                        detail: isMain ? T("row.estimated.sub") : T("row.receipt.other"), strong: true) { onOpen(.part(.receipt)) }
+                        detail: !isMain ? T("row.receipt.other") : plan.needsDay ? T("row.receipt.needed") : T("row.estimated.sub"), strong: true) { onOpen(.part(.receipt)) }
             } else {
                 PostRow(title: T("row.received", (item.receivedAt ?? .now).dayMonth), detail: T("receipt.done")) { onOpen(.part(.receipt)) }
             }
@@ -252,18 +256,21 @@ struct LetterPage<Extra: View, Foot: View>: View {
     }
 
     private func otherTitle(_ other: LetterAnalysis.Deadline) -> String {
-        other.kind == "objection" ? T("row.disagree") : T("deadline.also", Letters.deadlineKindLabel(other.kind))
+        if isSuspicious { return T("scam.claim") }
+        return other.kind == "objection" ? T("row.disagree") : T("deadline.also", Letters.deadlineKindLabel(other.kind))
     }
 
     private func otherDetail(_ other: LetterAnalysis.Deadline) -> String {
         let plan = item.rule(for: other, in: analysis)
-        guard let date = plan.date else { return T("hero.unclear") }
+        guard let date = plan.date else {
+            return other.kind == "objection" ? "\(Remedy.label(for: other)): \(T("hero.unclear"))" : T("hero.unclear")
+        }
         let isSame = day.map { Calendar.current.isDate($0, inSameDayAs: date) } ?? false
         let by = (other.kind == "appear" ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth)).sentenceMiddle
         let line: String
         if other.kind == "objection" {
-            let word = AppLang.effective == "de" ? ReplyTemplates.remedyWord(for: analysis, country: item.rulesCountry) : T("deadline.kind.objection").sentenceStart
-            line = T(isSame ? "row.objection.same" : "row.objection", word, by)
+            // Das Wort aus dem Brief, in jeder Sprache: „Klage bis …“ ist etwas anderes als „Widerspruch bis …“.
+            line = T(isSame ? "row.objection.same" : "row.objection", Remedy.label(for: other), by)
         } else {
             line = by.sentenceStart
         }
@@ -281,14 +288,15 @@ struct LetterPage<Extra: View, Foot: View>: View {
     }
 
     private var factsDetail: String {
+        if isSuspicious { return "" }
         if let amount = analysis.amounts.first { return "\(amount.label): \(Letters.money(amount))" }
         return analysis.references.first?.label ?? ""
     }
 
     /// „Steuerbescheid 2025, vom 20. Nov. 2026“
     private var letterLine: String {
-        let subject = analysis.subject.isEmpty ? Letters.letterTypeLabel(analysis.letterType) : analysis.subject
-        guard let date = analysis.dateOfLetter else { return subject }
+        let subject = isSuspicious ? Letters.letterTypeLabel("other") : analysis.subject.isEmpty ? Letters.letterTypeLabel(analysis.letterType) : analysis.subject
+        guard let date = analysis.letterDay(now: item.createdAt) else { return subject }
         return "\(subject), \(T("letter.dated", date.dayMonthYear))"
     }
 
@@ -374,6 +382,7 @@ struct MainButton: View {
         case .calendar: showCalendar = true
         case .reply: onOpen(.part(.reply))
         case .addDeadline: editDeadline = true
+        case .askArrival: onOpen(.part(.receipt))
         case .finish: onFinish()
         }
     }
@@ -392,7 +401,7 @@ struct LetterCalendar: View {
 
     var body: some View {
         if let date = item.deadline {
-            CalendarSheet(title: title, date: date, time: item.mainTime, notes: analysis.deadline.description, onClose: onClose)
+            CalendarSheet(title: title, date: date, time: item.mainTime, notes: item.isSuspicious ? T("scam.advice") : analysis.deadline.description, onClose: onClose)
                 .ignoresSafeArea()
         }
     }
@@ -487,5 +496,46 @@ struct QuoteText: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// Klage, Berufung und andere Wege ohne Vorlage: wohin, bis wann und wer hilft. Nennt der Satz keinen Weg, sagt der Block das.
+struct RemedyBlock: View {
+    let deadline: LetterAnalysis.Deadline
+    var until: Date?
+    var isEstimated = false
+    let country: String
+
+    static func lines(_ deadline: LetterAnalysis.Deadline, until: Date?, isEstimated: Bool, country: String) -> [String] {
+        guard let remedy = Remedy.find(for: deadline) else { return [T("remedy.unnamed")] }
+        guard !remedy.hasTemplate else { return [] }
+        let day = until.map { isEstimated ? T("deadline.estimated.short", $0.dayMonthYear) : $0.dayMonthYear }
+        return [remedy.whereText, day.map { T("remedy.until", $0) } ?? T("remedy.until.unknown"), remedy.helpText(country: country)]
+    }
+
+    var body: some View {
+        let lines = Self.lines(deadline, until: until, isEstimated: isEstimated, country: country)
+        if !lines.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                WarningText(lines[0])
+                ForEach(Array(lines.dropFirst().enumerated()), id: \.offset) { _, line in
+                    Text(line).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Kündigung vom Arbeitgeber: fester Hinweis auf die Frist im Gesetz, ohne gerechnetes Datum.
+struct TerminationBlock: View {
+    let country: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            WarningText(T("termination.title"))
+            Text(Termination.text(country: country)).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

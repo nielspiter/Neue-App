@@ -93,7 +93,9 @@ struct RootView: View {
 
     @ViewBuilder
     private var scanFlow: some View {
-        if asksConsent {
+        if !AppRecipe.canExplain(core) {
+            UnavailablePage { showScan = false }
+        } else if asksConsent {
             ConsentPage(onAgree: { withAnimation { core.giveAIConsent() } }, onDecline: { showScan = false })
                 .transition(.opacity)
         } else {
@@ -135,6 +137,26 @@ struct RootView: View {
         }
         pdfPages = result.images
         if result.leftOut > 0 { pdfLeftOut = result.leftOut } else { showScan = true }
+    }
+}
+
+/// Der Dienst zum Erklären ist nicht erreichbar eingerichtet: ehrliche Meldung statt Kamera. Nichts wird gesendet oder gezählt.
+struct UnavailablePage: View {
+    let onClose: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                BigText(T("unavailable.title"))
+                Text(T("unavailable.body")).font(.post(size: 18)).foregroundStyle(Palette.ink).lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Post.margin)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { TopBar(symbol: "xmark", label: T("common.close"), action: onClose) }
+        .safeAreaInset(edge: .bottom, spacing: 0) { FootBar { Button(T("common.close"), action: onClose).buttonStyle(.ink) } }
+        .background(Palette.surface.ignoresSafeArea())
     }
 }
 
@@ -228,9 +250,89 @@ enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     /// `-shotAsk YES`: Nachfragen auch im Beispiel zeigen (sonst nur bei echten Briefen).
     static var showsAsk: Bool { UserDefaults.standard.bool(forKey: "shotAsk") }
-    /// `-shotPart words|receipt|deadline|facts|reply|ask`: diese Unterseite des Briefs öffnen.
+    /// `-shotPart words|receipt|deadline|facts|reply|ask|other`: diese Unterseite des Briefs öffnen.
     static var firstStops: [Stop] {
-        UserDefaults.standard.string(forKey: "shotPart").flatMap(LetterPart.init(rawValue:)).map { [.part($0)] } ?? []
+        let name = UserDefaults.standard.string(forKey: "shotPart")
+        if name == "other" { return [.other(0)] }
+        return name.flatMap(LetterPart.init(rawValue:)).map { [.part($0)] } ?? []
+    }
+    /// `-shotWriter YES`: „Als Brief schreiben“ gleich öffnen.
+    static var opensWriter: Bool { UserDefaults.standard.bool(forKey: "shotWriter") }
+    /// `-shotSample court|scam|termination|undated`: dieser Beispielbrief statt des Steuerbescheids. Nur in Testfassungen.
+    static var sample: String {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "shotSample") ?? ""
+        #else
+        return ""
+        #endif
+    }
+    /// Der Beispielbrief, den `-shotOpen YES` öffnet.
+    static func isOpened(_ item: LetterCase) -> Bool {
+        // Die übrigen Beispielbriefe sind immer mindestens vier Tage alt.
+        item.createdAt > Date.now.addingTimeInterval(-2 * 24 * 3600)
+    }
+
+    /// Beispielbriefe für die Fälle, in denen eine falsche Aussage teuer wäre. Nur für Fotos und Tests, deshalb deutsch.
+    static func variant(_ name: String, of demo: LetterAnalysis) -> LetterAnalysis {
+        var letter = demo
+        if name == "undated" {
+            letter.letterDate = ""
+            letter.note = "Das Datum des Briefs ist auf dem Foto nicht zu lesen."
+            return letter
+        }
+        guard ["court", "scam", "termination"].contains(name) else { return demo }
+        letter.otherDeadlinesRaw = nil
+        letter.amounts = []
+        letter.references = []
+        letter.keyPoints = []
+        letter.terms = []
+        letter.steps = []
+        letter.ifIgnoredRaw = nil
+        letter.reply = .init(needed: false, subject: "", body: "")
+        letter.help = .init(level: "none", topic: "social", reason: "")
+        switch name {
+        case "court":
+            letter.sender = .init(name: "Jobcenter Musterstadt", kind: "job_center")
+            letter.subject = "Widerspruchsbescheid"
+            letter.inOneSentenceRaw = "Dein Widerspruch wurde abgelehnt."
+            letter.summary = "Das Jobcenter hat deinen Widerspruch abgelehnt. Bist du nicht einverstanden, kannst du klagen."
+            letter.deadline.kind = "objection"
+            letter.deadline.action = "Klage erheben"
+            letter.deadline.description = "Klage erheben, wenn du nicht einverstanden bist."
+            letter.deadline.quote = "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Sozialgericht Musterstadt erhoben werden."
+            letter.references = [.init(label: "BG-Nummer", value: "12345//0067890", uncertain: false)]
+        case "scam":
+            letter.sender = .init(name: "Muster Forderungen", kind: "debt_collector")
+            letter.letterType = "warning"
+            letter.subject = "Letzte Zahlungsaufforderung"
+            letter.inOneSentenceRaw = "Du musst sofort 490 € zahlen."
+            letter.summary = "Du sollst sofort 490 € mit Gutscheinkarten zahlen."
+            letter.ifIgnoredRaw = "Dir wird mit Pfändung gedroht."
+            letter.steps = [.init(title: "490 € zahlen", detail: "Gutscheinkarten kaufen")]
+            letter.deadline.kind = "pay"
+            letter.deadline.basis = "fixed_date"
+            letter.deadline.date = ""
+            letter.deadline.periodAmount = 0
+            letter.deadline.periodUnit = "none"
+            letter.deadline.action = "490 € zahlen"
+            letter.deadline.description = "490 € zahlen"
+            letter.deadline.quote = "Zahlen Sie unverzüglich 490,00 € per Gutscheinkarte."
+            letter.amounts = [.init(label: "Zu zahlen", value: 490, currency: "EUR", uncertain: false)]
+            letter.scamSignsRaw = ["Der Brief verlangt eine Zahlung mit Gutscheinkarten."]
+        default:
+            letter.sender = .init(name: "Muster GmbH", kind: "employer")
+            letter.letterType = "other"
+            letter.subject = "Kündigung zum 31. Januar"
+            letter.inOneSentenceRaw = "Dein Arbeitgeber kündigt dir zum 31. Januar."
+            letter.summary = "Dein Arbeitgeber beendet dein Arbeitsverhältnis zum 31. Januar."
+            letter.deadline.kind = "none"
+            letter.deadline.basis = "none"
+            letter.deadline.quote = ""
+            letter.deadline.action = ""
+            letter.deadline.description = ""
+            letter.help = .init(level: "lawyer", topic: "labour", reason: "Bei einer Kündigung lohnt sich schnelle Beratung.")
+        }
+        return letter
     }
     /// `-shotSaved YES`: Beispiel wie einen eigenen, gesicherten Brief zeigen.
     static var savesSample: Bool { UserDefaults.standard.bool(forKey: "shotSaved") }
@@ -288,7 +390,7 @@ enum ScreenshotSupport {
         for old in (try? context.fetch(FetchDescriptor<LetterCase>())) ?? [] { context.delete(old) }
         let photo = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
         // Der Steuerbescheid ist derselbe Brief wie im Ergebnis: Frist gerechnet und offen, bis der Ankunftstag bestätigt ist.
-        let tax = LetterCase(analysis: demo, pages: [photo].compactMap { $0 })
+        let tax = LetterCase(analysis: variant(sample, of: demo), pages: sample.isEmpty ? [photo].compactMap { $0 } : [])
         context.insert(tax)
         for (index, sample) in samples.enumerated() {
             let item = LetterCase(analysis: analysis(of: sample, from: demo), pages: [])

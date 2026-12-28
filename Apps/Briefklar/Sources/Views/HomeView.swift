@@ -48,7 +48,7 @@ struct HomeView: View {
             .task(id: open.map(\.id)) {
                 // Erst wenn die Beispielbriefe neu angelegt sind: Der vorherige Satz wird dabei gelöscht, die Seite bliebe leer.
                 guard ScreenshotSupport.opensLetter, (try? await Task.sleep(for: .milliseconds(800))) != nil else { return }
-                if path.isEmpty, let tax = open.first(where: { $0.senderKind == "tax_office" }) {
+                if path.isEmpty, let tax = open.first(where: { ScreenshotSupport.isOpened($0) }) {
                     path = [.letter(tax)] + ScreenshotSupport.firstStops
                 }
             }

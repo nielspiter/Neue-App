@@ -13,7 +13,7 @@ struct ReceiptPage: View {
     let onSave: () -> Void
     @State private var picked: Date?
 
-    private var letterDate: Date? { analysis.dateOfLetter }
+    private var letterDate: Date? { analysis.letterDay(now: item.createdAt) }
 
     /// Welche Regel für den Ankunftstag gilt.
     private enum Hint { case post4, formal, plain }
@@ -30,13 +30,17 @@ struct ReceiptPage: View {
         switch hint {
         case .post4: return T("receipt.body.post4", letterDate?.dayMonthShort ?? "").replacingOccurrences(of: "..", with: ".")
         case .formal: return T("receipt.body.formal")
+        case .plain where letterDate == nil: return T("receipt.body.noDate")
         case .plain: return T("receipt.body")
         }
     }
 
-    private var arrived: Date {
-        picked ?? item.receivedAt ?? DeadlineRules.suggestedReceipt(letterDate: letterDate, country: item.rulesCountry, senderKind: item.senderKind,
-                                                                    quote: deadline.quote, now: item.createdAt)
+    /// Ohne Briefdatum kein Vorschlag: Der Nutzer tippt den Tag selbst an.
+    private var arrived: Date? {
+        if let known = picked ?? item.receivedAt { return known }
+        guard letterDate != nil else { return nil }
+        return DeadlineRules.suggestedReceipt(letterDate: letterDate, country: item.rulesCountry, senderKind: item.senderKind,
+                                             quote: deadline.quote, now: item.createdAt)
     }
 
     private var plan: DeadlineRules.Plan {
@@ -61,12 +65,15 @@ struct ReceiptPage: View {
             .padding(.top, 10)
             notes(plan).padding(.top, 12)
         } foot: {
-            Button(plan.date.map { T("receipt.take", $0.dayMonth) } ?? T("receipt.ok")) {
+            Button(arrived == nil ? T("receipt.pick") : plan.date.map { T("receipt.take", $0.dayMonth) } ?? T("receipt.ok")) {
+                guard let arrived else { return }
                 item.confirmReceipt(Letters.noon(arrived))
                 Haptics.success()
                 onSave()
             }
             .buttonStyle(.ink)
+            .disabled(arrived == nil)
+            .opacity(arrived == nil ? 0.5 : 1)
         }
     }
 
@@ -89,7 +96,7 @@ struct ReceiptPage: View {
 
     @ViewBuilder
     private func signs(showsToday: Bool) -> some View {
-        sign(T("receipt.legend.arrived", arrived.dayMonthShort), strong: true) { Circle().fill(Palette.ink) }
+        if let arrived { sign(T("receipt.legend.arrived", arrived.dayMonthShort), strong: true) { Circle().fill(Palette.ink) } }
         if showsToday { sign(T("receipt.legend.today"), strong: false) { Circle().strokeBorder(Palette.ink, lineWidth: 1.6) } }
     }
 

@@ -10,7 +10,6 @@ struct BriefklarApp: App {
 
     @MainActor init() {
         PostFont.styleBars()
-        let demo = BriefklarApp.demoData()
         // Nur für das Bildschirmfoto der Schwärz-Vorschau (`-shotRedact YES -qaPhoto demo-scan.jpg`):
         // Zustimmung als gegeben setzen und den Foto-Ablauf sofort öffnen, damit die Vorschau erscheint.
         #if DEBUG
@@ -19,8 +18,15 @@ struct BriefklarApp: App {
         let redactShot = false
         #endif
         if redactShot { AIConsent.give(for: AppRecipe.config.aiService) }
-        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
-        if redactShot { services.wantsImmediateScan = true }
+        let services = AppRecipe.makeCore()
+        #if DEBUG
+        // `-shotUnavailable YES`: die Meldung ohne Dienst fotografieren.
+        let unavailableShot = UserDefaults.standard.bool(forKey: "shotUnavailable")
+        #else
+        let unavailableShot = false
+        #endif
+        if redactShot || unavailableShot { services.wantsImmediateScan = true }
+        StaleResults.prune()
         // Nach dem Anlegen der Dienste: Der Kern setzt dort seine Texte auf den Stand der iPhone-Sprache.
         AppLang.applyToCore()
         _core = State(initialValue: services)
@@ -61,6 +67,25 @@ struct BriefklarApp: App {
             }
         }
         .modelContainer(for: LetterCase.self)
+    }
+}
+
+/// Räumt beim Start zwischengespeicherte Ergebnisse weg, die älter als 14 Tage sind. Der Kern benutzt sie dann nicht mehr,
+/// löscht sie aber erst, wenn es sehr viele werden.
+enum StaleResults {
+    static let maxAge: TimeInterval = 14 * 24 * 3600
+
+    static var folder: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("PhotoCoreResults", isDirectory: true)
+    }
+
+    static func prune(in folder: URL? = folder, now: Date = .now) {
+        guard let folder, let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        for file in files where file.pathExtension == "json" {
+            let changed = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+            if now.timeIntervalSince(changed) >= maxAge { try? FileManager.default.removeItem(at: file) }
+        }
     }
 }
 

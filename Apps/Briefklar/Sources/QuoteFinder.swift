@@ -191,7 +191,9 @@ enum QuoteDate {
         "janvier": 1, "février": 2, "mars": 3, "avril": 4, "juin": 6, "juillet": 7, "août": 8, "septembre": 9, "octobre": 10,
         "novembre": 11, "décembre": 12,
         "gennaio": 1, "febbraio": 2, "marzo": 3, "aprile": 4, "maggio": 5, "giugno": 6, "luglio": 7, "agosto": 8,
-        "settembre": 9, "ottobre": 10, "dicembre": 12
+        "settembre": 9, "ottobre": 10, "dicembre": 12,
+        "jan": 1, "jän": 1, "feb": 2, "mär": 3, "mrz": 3, "mar": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9,
+        "okt": 10, "oct": 10, "nov": 11, "dez": 12, "dec": 12
     ]
 
     /// Alle Tage im Satz als (Tag, Monat, Jahr oder nil).
@@ -219,7 +221,7 @@ enum QuoteDate {
                 }
             }
         }
-        if let written = try? NSRegularExpression(pattern: #"(?<!\d)(\d{1,2})(?:\.|er|th|st|nd|rd)?\s+(?:of\s+)?(\p{L}+)\.?(?:\s+(\d{4}))?"#) {
+        if let written = try? NSRegularExpression(pattern: #"(?<!\d)(\d{1,2})(?:\.\s*|(?:er|th|st|nd|rd)?\s+)(?:of\s+)?(\p{L}+)\.?(?:\s+(\d{4}))?"#) {
             for match in written.matches(in: text, range: full) {
                 if let day = group(match, 1).flatMap({ Int($0) }), let name = group(match, 2), let month = months[name], (1...31).contains(day) {
                     result.append((day, month, year(group(match, 3))))

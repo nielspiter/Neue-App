@@ -27,8 +27,18 @@ struct ReplyWriterView: View {
     @State private var isLoaded = false
 
     private var isEdited: Bool {
-        let original = ReplyTemplates.draft(kind, analysis: analysis)
+        let original = template(kind)
         return subject != original.subject || text != original.body
+    }
+
+    /// Passende Vorlagen; ein früher gespeicherter Entwurf bleibt wählbar.
+    private var kinds: [ReplyTemplates.Kind] {
+        let fitting = ReplyTemplates.kinds(for: analysis, country: item.rulesCountry)
+        return isLoaded && !fitting.contains(kind) ? fitting + [kind] : fitting
+    }
+
+    private func template(_ kind: ReplyTemplates.Kind) -> ReplyTemplates.Draft {
+        ReplyTemplates.draft(kind, analysis: analysis, checked: item.checkedValues, country: item.rulesCountry, now: item.createdAt)
     }
 
     /// Alles, was im PDF steht: Ändert es sich, ist das alte PDF überholt.
@@ -84,13 +94,13 @@ struct ReplyWriterView: View {
     private var templateSection: some View {
         Section {
             Picker(T("writer.template"), selection: Binding(get: { kind }, set: { choose($0) })) {
-                ForEach(ReplyTemplates.kinds(for: analysis)) { Text($0.title).tag($0) }
+                ForEach(kinds) { Text($0.title).tag($0) }
             }
             .tint(Palette.ink)
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 Text(kind == .ai ? T("writer.template.ai") : T("writer.template.fixed"))
-                if let caution = ReplyTemplates.caution(kind, analysis: analysis) {
+                if let caution = ReplyTemplates.caution(kind, analysis: analysis, country: item.rulesCountry), !caution.isEmpty {
                     Text(caution).foregroundStyle(Palette.ink).bold()
                 }
             }
@@ -147,7 +157,7 @@ struct ReplyWriterView: View {
             text = draft.body
         } else {
             recipient = analysis.sender.name
-            fill(ReplyTemplates.kinds(for: analysis).first ?? .documents)
+            fill(kinds.first ?? .documents)
         }
         isLoaded = true
     }
@@ -165,7 +175,7 @@ struct ReplyWriterView: View {
     }
 
     private func fill(_ new: ReplyTemplates.Kind) {
-        let draft = ReplyTemplates.draft(new, analysis: analysis)
+        let draft = template(new)
         kind = new
         subject = draft.subject
         text = draft.body

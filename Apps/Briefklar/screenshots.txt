@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Jede Hauptseite hell und dunkel, dazu kleine und größte Schrift.
 # 01 bis 10 heißen wie die Bilder des Meisterentwurfs. Leere Seiten zuerst: Danach liegen Beispielbriefe auf dem Gerät.
 light
 01-einstieg -shotStage 0
@@ -24,7 +24,53 @@ light
 16-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 16-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -shotSaved YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 16-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-brief -shotStage 2 -seedDemo YES -shotOpen YES
+20-brief-angaben -shotStage 2 -seedDemo YES -shotOpen YES -shotPart facts
+20-brief-antwort -shotStage 2 -seedDemo YES -shotOpen YES -shotPart reply
+20-brief-frage -shotStage 2 -seedDemo YES -shotOpen YES -shotPart ask
+20-brief-weitere-frist -shotStage 2 -seedDemo YES -shotOpen YES -shotPart other
+20-antwort-schreiben -shotStage 2 -seedDemo YES -shotOpen YES -shotPart reply -shotWriter YES
+21-klage -shotStage 2 -seedDemo YES -shotSample court -shotOpen YES
+21-klage-frist -shotStage 2 -seedDemo YES -shotSample court -shotOpen YES -shotPart deadline
+21-klage-antwort -shotStage 2 -seedDemo YES -shotSample court -shotOpen YES -shotPart reply
+22-betrug -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES
+22-betrug-worte -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES -shotPart words
+22-betrug-start -shotStage 2 -seedDemo YES -shotSample scam
+22-betrug-schreiben -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES -shotPart reply -shotWriter YES
+23-kuendigung -shotStage 2 -seedDemo YES -shotSample termination -shotOpen YES
+23-kuendigung-briefe -shotStage 2 -seedDemo YES -shotSample termination -startTab letters
+24-ohne-briefdatum -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES
+24-ohne-briefdatum-ankunft -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -shotPart receipt
+24-ohne-briefdatum-frist -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -shotPart deadline
+25-dienst-fehlt -shotStage 2 -shotUnavailable YES
+30-start-kleine-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+30-brief-kleine-schrift -shotStage 2 -seedDemo YES -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+30-briefe-kleine-schrift -shotStage 2 -seedDemo YES -startTab letters -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+30-hilfe-kleine-schrift -shotStage 2 -seedDemo YES -startTab help -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+30-profil-kleine-schrift -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+30-bezahlseite-kleine-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+31-briefe-gross -shotStage 2 -seedDemo YES -startTab letters -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-hilfe-gross -shotStage 2 -seedDemo YES -startTab help -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-profil-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-ankunftstag-gross -shotStage 2 -seedDemo YES -shotOpen YES -shotPart receipt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-klage-gross -shotStage 2 -seedDemo YES -shotSample court -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-betrug-gross -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-kuendigung-gross -shotStage 2 -seedDemo YES -shotSample termination -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-ohne-briefdatum-gross -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 17-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotSaved YES
 17-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+18-einstieg-dunkel -shotStage 0
+18-briefe-dunkel -shotStage 2 -seedDemo YES -startTab letters
+18-hilfe-dunkel -shotStage 2 -seedDemo YES -startTab help
+18-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
+18-ankunftstag-dunkel -shotStage 2 -seedDemo YES -shotOpen YES -shotPart receipt
+18-brief-dunkel -shotStage 2 -seedDemo YES -shotOpen YES
+18-worte-dunkel -shotStage 2 -seedDemo YES -shotOpen YES -shotPart words
+18-klage-dunkel -shotStage 2 -seedDemo YES -shotSample court -shotOpen YES
+18-betrug-dunkel -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES
+18-kuendigung-dunkel -shotStage 2 -seedDemo YES -shotSample termination -shotOpen YES
+18-ohne-briefdatum-dunkel -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES
+18-schreiben-dunkel -shotStage 2 -seedDemo YES -shotOpen YES -shotPart reply -shotWriter YES
+18-dienst-fehlt-dunkel -shotStage 2 -shotUnavailable YES

@@ -14,8 +14,7 @@ struct Headline: Equatable {
     init(_ item: LetterCase, now: Date, short: Bool = false) {
         guard let due = item.nextDue(now: now) else {
             what = Self.sentence(item.title.sentenceStart)
-            note = "\(item.sender), \(item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short"))"
-            if item.sender.isEmpty { note = (item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short")).sentenceStart }
+            note = item.sender.isEmpty ? item.noDayShort.sentenceStart : "\(item.sender), \(item.noDayShort)"
             return
         }
         when = Self.when(due, now: now, short: short)
@@ -67,16 +66,18 @@ enum NextMove: Equatable {
     case calendar
     case reply
     case addDeadline
+    /// Ohne Briefdatum: zuerst der Tag, an dem der Brief ankam.
+    case askArrival
     case finish
 
     /// - Parameters:
     ///   - kind: Art der wichtigsten Frist.
     ///   - asksReminder: Der Nutzer wurde noch nicht nach Mitteilungen gefragt und eine Erinnerung ist noch möglich.
     static func pick(kind: String, hasDate: Bool, isUnclear: Bool, asksReminder: Bool, needsReply: Bool, hasPaymentData: Bool,
-                     isSuspicious: Bool) -> NextMove {
+                     isSuspicious: Bool, needsArrival: Bool = false) -> NextMove {
         // Wirkt der Brief verdächtig, lenkt kein Knopf zum Zahlen oder Antworten.
         if isSuspicious { return .finish }
-        if isUnclear { return .addDeadline }
+        if isUnclear { return needsArrival ? .askArrival : .addDeadline }
         if hasDate, asksReminder {
             switch kind {
             case "pay": return .remindPayment
@@ -96,8 +97,9 @@ enum NextMove: Equatable {
 
     static func pick(for item: LetterCase, _ analysis: LetterAnalysis, asksReminder: Bool) -> NextMove {
         pick(kind: analysis.deadline.kind, hasDate: item.deadline != nil, isUnclear: item.isUnclear, asksReminder: asksReminder,
-             needsReply: analysis.reply.needed, hasPaymentData: !analysis.amounts.isEmpty || !analysis.references.isEmpty,
-             isSuspicious: isSuspicious(analysis, country: item.rulesCountry))
+             needsReply: ReplyTemplates.aiReply(for: analysis, country: item.rulesCountry) != nil, hasPaymentData: !analysis.amounts.isEmpty || !analysis.references.isEmpty,
+             isSuspicious: isSuspicious(analysis, country: item.rulesCountry),
+             needsArrival: item.mainDeadline == .needsDay && item.rule(for: analysis.deadline, in: analysis).asksForReceipt)
     }
 
     static func isSuspicious(_ analysis: LetterAnalysis, country: String) -> Bool {
@@ -114,6 +116,7 @@ enum NextMove: Equatable {
         case .calendar: return T("move.calendar")
         case .reply: return T("move.reply")
         case .addDeadline: return T("deadline.add")
+        case .askArrival: return T("move.arrival")
         case .finish: return T("result.done")
         }
     }

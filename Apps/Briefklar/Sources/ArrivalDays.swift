@@ -7,23 +7,31 @@ struct ArrivalDays: Equatable {
 
     let days: [Date]
     let letterDate: Date?
-    let arrived: Date
+    /// `nil`, solange der Tag weder bekannt noch vorgeschlagen ist.
+    let arrived: Date?
     let end: Date?
     let today: Date
 
-    init(letterDate: Date?, arrived: Date, end: Date?, today: Date, calendar base: Calendar = .current) {
+    init(letterDate: Date?, arrived: Date?, end: Date?, today: Date, calendar base: Calendar = .current) {
         var calendar = base
         calendar.firstWeekday = 2
         calendar.minimumDaysInFirstWeek = 4
         self.letterDate = letterDate.map { calendar.startOfDay(for: $0) }
-        self.arrived = calendar.startOfDay(for: arrived)
+        self.arrived = arrived.map { calendar.startOfDay(for: $0) }
         self.end = end.map { calendar.startOfDay(for: $0) }
         self.today = calendar.startOfDay(for: today)
+        guard let arrived = self.arrived else {
+            // Noch kein Tag: die letzten sieben Wochen bis heute zur Wahl.
+            let from = calendar.date(byAdding: .day, value: -7 * (Self.maxWeeks - 1), to: self.today) ?? self.today
+            let first = Self.monday(of: from, calendar)
+            days = (0..<(Self.maxWeeks * 7)).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
+            return
+        }
         // Ohne Briefdatum zwei Wochen Rückblick, damit auch ein früherer Tag wählbar ist.
-        let back = calendar.date(byAdding: .day, value: -14, to: self.arrived) ?? self.arrived
-        let first = Self.monday(of: min(self.letterDate ?? back, self.arrived), calendar)
-        let toArrival = Self.weeks(from: first, to: self.arrived, calendar)
-        let toEnd = Self.weeks(from: first, to: max(self.end ?? self.arrived, self.arrived), calendar)
+        let back = calendar.date(byAdding: .day, value: -14, to: arrived) ?? arrived
+        let first = Self.monday(of: min(self.letterDate ?? back, arrived), calendar)
+        let toArrival = Self.weeks(from: first, to: arrived, calendar)
+        let toEnd = Self.weeks(from: first, to: max(self.end ?? arrived, arrived), calendar)
         let count = toEnd <= Self.maxWeeks ? toEnd : max(toArrival + 1, 4)
         days = (0..<(count * 7)).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
     }
@@ -46,7 +54,7 @@ struct ArrivalDays: Equatable {
 
     /// Die Tage der laufenden Frist: ab dem Tag nach der Ankunft bis zum Ende.
     func isInPeriod(_ day: Date) -> Bool {
-        guard let end else { return false }
+        guard let end, let arrived else { return false }
         return day > arrived && day <= end
     }
 

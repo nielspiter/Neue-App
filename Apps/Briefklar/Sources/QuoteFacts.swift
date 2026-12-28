@@ -18,7 +18,9 @@ enum QuotePeriod {
 
     private static let numbers: [String: Int] = [
         "ein": 1, "eine": 1, "einem": 1, "einen": 1, "einer": 1, "eines": 1, "zwei": 2, "zweier": 2, "drei": 3, "dreier": 3, "vier": 4,
-        "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "zwölf": 12, "vierzehn": 14, "zwanzig": 20, "dreissig": 30,
+        "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12, "dreizehn": 13, "vierzehn": 14, "fünfzehn": 15,
+        "sechzehn": 16, "siebzehn": 17, "achtzehn": 18, "neunzehn": 19, "zwanzig": 20, "einundzwanzig": 21, "achtundzwanzig": 28,
+        "dreissig": 30, "vierzig": 40, "fünfundvierzig": 45, "sechzig": 60, "neunzig": 90,
         "a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "ten": 10, "fourteen": 14, "thirty": 30,
         "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "sept": 7, "dix": 10, "quinze": 15, "trente": 30,
         "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "dieci": 10, "quindici": 15, "trenta": 30
@@ -26,8 +28,8 @@ enum QuotePeriod {
 
     private static let units: [(pattern: String, unit: String)] = [
         ("(?:kalender|werk|arbeits)?tag(?:e|en|es)?(?!\\p{L})|tägig\\p{L}*|days?(?!\\p{L})|jours?(?!\\p{L})|giorn[oi](?!\\p{L})", "days"),
-        ("wochen?(?!\\p{L})|wöchig\\p{L}*|weeks?(?!\\p{L})|semaines?(?!\\p{L})|settiman[ae](?!\\p{L})", "weeks"),
-        ("monat(?:e|en|s|es)?(?!\\p{L})|monatig\\p{L}*|months?(?!\\p{L})|mois(?!\\p{L})|mes[ei](?!\\p{L})", "months")
+        ("(?:kalender)?wochen?(?!\\p{L})|wöchig\\p{L}*|weeks?(?!\\p{L})|semaines?(?!\\p{L})|settiman[ae](?!\\p{L})", "weeks"),
+        ("(?:kalender)?monat(?:e|en|s|es)?(?!\\p{L})|monatig\\p{L}*|months?(?!\\p{L})|mois(?!\\p{L})|mes[ei](?!\\p{L})", "months")
     ]
 
     static func periods(in quote: String) -> [Period] {
@@ -55,6 +57,15 @@ enum QuotePeriod {
     static func countsWorkdays(_ quote: String) -> Bool {
         let text = quote.lowercased()
         return ["werktag", "arbeitstag", "working day", "business day", "jours ouvr", "giorni lavorativi"].contains { text.contains($0) }
+    }
+
+    /// „ab Rechnungsdatum“, „ab Datum dieses Schreibens“: Die Frist zählt ab dem Tag auf dem Brief, nicht ab der Ankunft.
+    static func countsFromLetterDate(_ quote: String) -> Bool {
+        let text = quote.lowercased()
+        let arrival = ["zugang", "erhalt", "bekanntgabe", "zustellung", "zugestellt", "eröffnung", "empfang", "eingang"]
+        guard !arrival.contains(where: { text.contains($0) }) else { return false }
+        let pattern = #"(?:ab|nach|seit|vom)\s+(?:dem\s+|de[sr]\s+)?(?:rechnungsdatum|briefdatum|ausstellungsdatum|rechnungsstellung|datum\s+(?:de[rs]|dieses|dieser)\s+(?:rechnung|schreibens|briefe?s|bescheide?s|mahnung)|datum(?!\p{L}))"#
+        return text.range(of: pattern, options: .regularExpression) != nil
     }
 
     /// Förmliche Zustellung: Es zählt der Tag auf dem Umschlag, nicht die Annahme „nach vier Tagen angekommen“.

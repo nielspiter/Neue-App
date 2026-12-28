@@ -8,6 +8,8 @@ enum ReplyTemplates {
     enum Kind: String, CaseIterable, Identifiable {
         /// Entwurf der KI, passend zum Brief.
         case ai
+        /// Forderung nachweisen lassen, ohne sie anzuerkennen.
+        case proof
         case objection
         case extensionRequest
         case instalments
@@ -18,12 +20,22 @@ enum ReplyTemplates {
     }
 
     /// Ehrlicher Hinweis, wofür eine Vorlage nicht reicht.
-    static func caution(_ kind: Kind, analysis: LetterAnalysis) -> String? {
+    static func caution(_ kind: Kind, analysis: LetterAnalysis, country: String = Letters.country) -> String? {
         switch kind {
         case .extensionRequest:
             let hasRemedy = analysis.letterType == "decision" || analysis.allDeadlines.contains { $0.kind == "objection" }
             return hasRemedy ? T("writer.note.noExtension") : nil
-        case .objection: return T("writer.note.form")
+        case .objection:
+            let remedy = Remedy.find(for: analysis)
+            if let remedy, !remedy.hasTemplate { return remedy.whereText }
+            var notes = [T("writer.note.form")]
+            if remedy == nil { notes.append(T("remedy.unnamed")) }
+            if let remedy, !remedy.place.isEmpty { notes.append(remedy.whereText) }
+            // In Österreich und der Schweiz gehört die Begründung meist gleich in den Brief.
+            if country != "DE" { notes.append(T("writer.note.reasons")) }
+            return notes.joined(separator: " ")
+        case .instalments: return T("writer.note.instalments")
+        case .proof: return T("writer.note.proof")
         default: return nil
         }
     }
@@ -33,27 +45,116 @@ enum ReplyTemplates {
         var body: String
     }
 
-    /// Welche Bausteine zu diesem Brief passen (der KI-Entwurf zuerst, wenn es ihn gibt).
-    static func kinds(for analysis: LetterAnalysis) -> [Kind] {
+    /// Zahlungsforderung, die man erst prüfen sollte: Inkasso, Mahnung oder Zweifel am Brief.
+    static func isDoubtfulClaim(_ analysis: LetterAnalysis, country: String = Letters.country) -> Bool {
+        if analysis.sender.kind == "debt_collector" || analysis.letterType == "warning" { return true }
+        if analysis.letterType == "reminder", !analysis.amounts.isEmpty { return true }
+        return NextMove.isSuspicious(analysis, country: country)
+    }
+
+    /// Entwurf der KI, wenn er zum Brief passen kann. Nie ein Widerspruch ans Amt, wenn der Brief eine Klage nennt,
+    /// und keine Antwort auf einen Brief mit Warnzeichen.
+    static func aiReply(for analysis: LetterAnalysis, country: String = Letters.country) -> LetterAnalysis.Reply? {
+        let reply = analysis.reply
+        guard reply.needed, !reply.body.isEmpty, !NextMove.isSuspicious(analysis, country: country) else { return nil }
+        let used = Remedy.words(in: reply.subject + "\n" + reply.body)
+        if let remedy = Remedy.find(for: analysis), !used.isEmpty {
+            // Ein anderes Wort als im Brief, oder ein Rechtsmittel, das nicht mit einem Brief ans Amt geht.
+            guard remedy.hasTemplate, used.allSatisfy({ $0 == remedy.word }) else { return nil }
+        }
+        return reply
+    }
+
+    /// Welche Bausteine zu diesem Brief passen (der KI-Entwurf zuerst, wenn es ihn gibt; bei zweifelhaften Forderungen
+    /// zuerst die Bitte um einen Nachweis). Für Klage und Berufung gibt es keine Vorlage.
+    static func kinds(for analysis: LetterAnalysis, country: String = Letters.country) -> [Kind] {
         var kinds: [Kind] = []
-        if analysis.reply.needed && !analysis.reply.body.isEmpty { kinds.append(.ai) }
-        if analysis.letterType == "decision" || analysis.deadline.kind == "objection" { kinds.append(.objection) }
+        let isDoubtful = isDoubtfulClaim(analysis, country: country)
+        let allowsObjection = Remedy.find(for: analysis)?.hasTemplate ?? true
+        if isDoubtful { kinds.append(.proof) }
+        if aiReply(for: analysis, country: country) != nil { kinds.append(.ai) }
+        if allowsObjection, analysis.letterType == "decision" || analysis.deadline.kind == "objection" { kinds.append(.objection) }
         if analysis.deadline.kind != "none" { kinds.append(.extensionRequest) }
         if !analysis.amounts.isEmpty || ["bill", "reminder", "warning"].contains(analysis.letterType) { kinds.append(.instalments) }
         kinds.append(.documents)
-        for kind in Kind.allCases where kind != .ai && !kinds.contains(kind) { kinds.append(kind) }
+        for kind in Kind.allCases where kind != .ai && !kinds.contains(kind) {
+            if kind == .proof || (kind == .objection && !allowsObjection) { continue }
+            kinds.append(kind)
+        }
         return kinds
     }
 
-    /// Das Wort aus der Rechtsbehelfsbelehrung; steht keines im zitierten Satz, das im Land übliche.
+    /// Das Wort aus der Rechtsbehelfsbelehrung; steht keines im zitierten Satz, das im Land übliche (nur als Vorschlag in einer Lücke).
     static func remedyWord(for analysis: LetterAnalysis, country: String = Letters.country) -> String {
-        let quotes = analysis.allDeadlines.map(\.quote).joined(separator: " ").lowercased()
-        for word in ["Einspruch", "Widerspruch", "Beschwerde", "Einsprache"] where quotes.contains(word.lowercased()) { return word }
+        if let found = Remedy.find(for: analysis) { return found.word }
         switch country {
         case "AT": return "Beschwerde"
         case "CH": return "Einsprache"
         default: return analysis.sender.kind == "tax_office" ? "Einspruch" : "Widerspruch"
         }
+    }
+
+    // MARK: Werte aus dem Brief
+
+    /// Schlüssel, unter dem ein am Brief geprüfter Wert gemerkt wird (`LetterCase.checkedValues`).
+    static func key(_ index: Int, _ amount: LetterAnalysis.Amount) -> String { "a\(index):\(amount.value)" }
+    static func key(_ index: Int, _ reference: LetterAnalysis.Reference) -> String { "r\(index):\(reference.value)" }
+
+    /// Bezeichnung im deutschen Brief. Steht dort ein Wort aus einer anderen Sprache, heißt es neutral „Ihr Zeichen“.
+    private static func germanLabel(_ label: String) -> String {
+        let known = #"nummer|zeichen|nr\b|zweck|kennung|geschäftszahl|\bgz\b|\baz\b"#
+        return label.range(of: known, options: [.regularExpression, .caseInsensitive]) != nil ? label : "Ihr Zeichen"
+    }
+
+    /// Aktenzeichen für den Betreff. Unsicher Gelesenes erst nach „Stimmt“, vorher eine Lücke zum Ausfüllen.
+    private static func referenceLine(_ analysis: LetterAnalysis, checked: Set<String>) -> String {
+        let usable = analysis.references.enumerated().filter {
+            !$0.element.label.localizedCaseInsensitiveContains("IBAN") && !IBANCheck.looksLikeIBAN($0.element.value)
+        }
+        return usable.prefix(2).map { index, reference in
+            let label = germanLabel(reference.label)
+            let isSafe = !reference.isUncertain || checked.contains(key(index, reference))
+            return isSafe ? "\(label): \(reference.value)" : "[\(label), bitte vom Brief abschreiben]"
+        }.joined(separator: ", ")
+    }
+
+    /// Der fällige Betrag: der eine, der im Fristsatz oder in der Handlung dazu steht. Sonst keiner.
+    static func dueAmount(_ analysis: LetterAnalysis, checked: Set<String> = []) -> LetterAnalysis.Amount? {
+        let safe = analysis.amounts.enumerated().filter { !$0.element.isUncertain || checked.contains(key($0.offset, $0.element)) }.map(\.element)
+        let deadlines = analysis.allDeadlines.filter { $0.kind == "pay" }
+        for text in deadlines.map(\.quote) + deadlines.map(\.action) {
+            let numbers = Letters.numbers(in: text)
+            let found = safe.filter { amount in numbers.contains { abs($0 - amount.value) < 0.005 } }
+            if let first = found.first, found.allSatisfy({ $0.value == first.value && $0.currency == first.currency }) { return first }
+        }
+        return nil
+    }
+
+    /// Betrag im deutschen Brief, gleich welche Sprache die App spricht: „412,50 €“.
+    static func germanMoney(_ amount: LetterAnalysis.Amount) -> String {
+        let code = amount.currency.count == 3 ? amount.currency.uppercased() : "EUR"
+        return amount.value.formatted(.currency(code: code).locale(Locale(identifier: "de_DE")))
+    }
+
+    /// Ersetzt im KI-Entwurf alles, was unsicher gelesen und noch nicht geprüft ist, durch eine Lücke.
+    static func withoutUncertain(_ text: String, analysis: LetterAnalysis, checked: Set<String>) -> String {
+        var result = text
+        for (index, reference) in analysis.references.enumerated() where reference.isUncertain && !checked.contains(key(index, reference)) {
+            let characters = reference.value.filter { !$0.isWhitespace }
+            guard characters.count >= 3 else { continue }
+            let pattern = "(?<![\\p{L}\\d])" + characters.map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\s*") + "(?![\\p{L}\\d])"
+            let gap = "[\(germanLabel(reference.label)), bitte vom Brief abschreiben]"
+            result = result.replacingOccurrences(of: pattern, with: NSRegularExpression.escapedTemplate(for: gap), options: .regularExpression)
+        }
+        let doubtful = analysis.amounts.enumerated().filter { $0.element.isUncertain && !checked.contains(key($0.offset, $0.element)) }.map(\.element.value)
+        guard !doubtful.isEmpty else { return result }
+        guard let regex = try? NSRegularExpression(pattern: #"\d[\d.,\x{00A0}\x{202F}']*\d|\d"#) else { return result }
+        for match in regex.matches(in: result, range: NSRange(result.startIndex..., in: result)).reversed() {
+            guard let range = Range(match.range, in: result), let number = Letters.numbers(in: String(result[range])).first,
+                  doubtful.contains(where: { abs($0 - number) < 0.005 }) else { continue }
+            result.replaceSubrange(range, with: "[Betrag, bitte vom Brief abschreiben]")
+        }
+        return result
     }
 
     /// Der KI-Entwurf endet oft mit „[Vorname Nachname] [Adresse] [Unterschrift]“. Das setzt schon das PDF ein.
@@ -76,29 +177,51 @@ enum ReplyTemplates {
         }
     }
 
-    static func draft(_ kind: Kind, analysis: LetterAnalysis) -> Draft {
-        let dated = analysis.dateOfLetter.map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE"))) } ?? "[Datum des Briefs]"
-        let refs = analysis.references.filter { !$0.label.localizedCaseInsensitiveContains("IBAN") }.prefix(2)
-            .map { "\($0.label): \($0.value)" }.joined(separator: ", ")
+    /// - Parameter checked: am Brief bestätigte Werte (`LetterCase.checkedValues`).
+    static func draft(_ kind: Kind, analysis: LetterAnalysis, checked: Set<String> = [], country: String = Letters.country,
+                      now: Date = .now) -> Draft {
+        let dated = analysis.letterDay(now: now).map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE"))) } ?? "[Datum des Briefs]"
+        let refs = referenceLine(analysis, checked: checked)
         let refLine = refs.isEmpty ? "" : ", \(refs)"
-        let amount = analysis.amounts.first.map(Letters.money) ?? "[Betrag]"
-        let remedy = remedyWord(for: analysis)
+        let amount = dueAmount(analysis, checked: checked).map(germanMoney) ?? "[Betrag]"
         let greeting = "Sehr geehrte Damen und Herren,"
         let closing = "Mit freundlichen Grüßen"
         switch kind {
         case .ai:
-            return Draft(subject: analysis.reply.subject, body: withoutSignature(analysis.reply.body))
+            return Draft(subject: withoutUncertain(analysis.reply.subject, analysis: analysis, checked: checked),
+                         body: withoutUncertain(withoutSignature(analysis.reply.body), analysis: analysis, checked: checked))
         case .objection:
+            // Nennt der Satz kein Rechtsmittel, bleibt das Wort eine Lücke: Es muss zum Brief passen.
+            let word = remedyWord(for: analysis, country: country)
+            let remedy = Remedy.find(for: analysis) == nil ? "[\(word), bitte mit dem Ende des Bescheids vergleichen]" : word
+            let reasons = country == "DE"
+                ? "Die Begründung reiche ich bis zum [Datum] nach."
+                : "Begründung: [warum der Bescheid aus Ihrer Sicht falsch ist und was sich ändern soll]"
             return Draft(
                 subject: "\(remedy) gegen Ihr Schreiben vom \(dated)\(refLine)",
                 body: """
                 \(greeting)
 
-                gegen Ihr Schreiben (Bescheid) vom \(dated) lege ich hiermit \(remedy) ein. \
-                Falls die Rechtsbehelfsbelehrung ein anderes Rechtsmittel nennt, \
-                gilt dieses Schreiben als solches.
+                gegen Ihr Schreiben (Bescheid) vom \(dated) lege ich hiermit \(remedy) ein.
 
-                Die Begründung reiche ich bis zum [Datum] nach. Bitte bestätigen Sie mir den Eingang dieses Schreibens.
+                \(reasons)
+
+                Bitte bestätigen Sie mir den Eingang dieses Schreibens.
+
+                \(closing)
+                """
+            )
+        case .proof:
+            return Draft(
+                subject: "Bitte um Nachweis der Forderung, Ihr Schreiben vom \(dated)\(refLine)",
+                body: """
+                \(greeting)
+
+                die Forderung aus Ihrem Schreiben vom \(dated) kann ich nicht nachvollziehen. Bitte weisen Sie mir nach, \
+                von wem sie stammt, wofür sie verlangt wird und wie sich der Betrag zusammensetzt. \
+                Schicken Sie mir dazu bitte eine Kopie des Vertrags oder der Rechnung und, falls Sie für jemand anderen schreiben, Ihre Vollmacht.
+
+                Bis dahin bestreite ich die Forderung. Dieses Schreiben ist keine Anerkennung der Forderung.
 
                 \(closing)
                 """
@@ -119,14 +242,14 @@ enum ReplyTemplates {
             )
         case .instalments:
             return Draft(
-                subject: "Antrag auf Ratenzahlung, Ihr Schreiben vom \(dated)\(refLine)",
+                subject: "Bitte um Ratenzahlung, Ihr Schreiben vom \(dated)\(refLine)",
                 body: """
                 \(greeting)
 
                 den in Ihrem Schreiben vom \(dated) genannten Betrag von \(amount) kann ich derzeit nicht auf einmal bezahlen.
 
-                Ich beantrage deshalb eine Ratenzahlung in Höhe von [Betrag] monatlich, beginnend am [Datum]. \
-                Bitte bestätigen Sie mir diese Vereinbarung schriftlich.
+                Ohne Anerkennung einer Rechtspflicht bitte ich deshalb um Ratenzahlung in Höhe von [Rate] monatlich, beginnend am [Datum]. \
+                Bitte bestätigen Sie mir das schriftlich.
 
                 \(closing)
                 """

@@ -89,10 +89,10 @@ struct FactsBlock: View {
         if !amounts.isEmpty || !references.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(amounts.enumerated()), id: \.offset) { index, amount in
-                    row(key: "a\(index):\(amount.value)", label: amount.label, value: Letters.money(amount), copy: nil, uncertain: amount.isUncertain)
+                    row(key: ReplyTemplates.key(index, amount), label: amount.label, value: Letters.money(amount), copy: nil, uncertain: amount.isUncertain)
                 }
                 ForEach(Array(references.enumerated()), id: \.offset) { index, reference in
-                    row(key: "r\(index):\(reference.value)", label: reference.label, value: Letters.readable(reference.value),
+                    row(key: ReplyTemplates.key(index, reference), label: reference.label, value: Letters.readable(reference.value),
                         copy: reference.value, uncertain: reference.isUncertain || isBrokenIBAN(reference.value))
                 }
             }
@@ -145,13 +145,23 @@ struct ReplyBlock: View {
 
     private var text: String {
         if let draft = item.draft { return draft.body }
-        return analysis.reply.needed ? analysis.reply.body : ""
+        guard let reply = ReplyTemplates.aiReply(for: analysis, country: item.rulesCountry) else { return "" }
+        return ReplyTemplates.withoutUncertain(reply.body, analysis: analysis, checked: item.checkedValues)
+    }
+
+    /// Warum es keinen Entwurf gibt: beim Gericht ein anderer Weg, bei Warnzeichen erst prüfen, sonst nicht nötig.
+    private var emptyText: String {
+        if item.isSuspicious { return T("scam.advice") }
+        if let remedy = Remedy.find(for: analysis), !remedy.hasTemplate {
+            return remedy.whereText + " " + remedy.helpText(country: item.rulesCountry)
+        }
+        return T("reply.notNeeded")
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if text.isEmpty {
-                Text(T("reply.notNeeded")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                Text(emptyText).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(item.draft == nil ? T("reply.draft") : T("reply.saved")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
@@ -173,6 +183,7 @@ struct ReplyButton: View {
     var body: some View {
         Button(item.draft == nil ? T("reply.write") : T("reply.continue")) { showWriter = true }
             .buttonStyle(.ink)
+            .onAppear { if ScreenshotSupport.opensWriter { showWriter = true } }
             .sheet(isPresented: $showWriter) {
                 ReplyWriterView(item: item, analysis: analysis, onUsed: onUsed)
             }
@@ -332,8 +343,8 @@ struct LetterRow: View {
             }
             if due.isOpen { Text(T("list.estimated")).font(.post(size: 14, like: .footnote)).foregroundStyle(Palette.soft) }
         } else {
-            Text(item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short"))
-                .font(.post(fixed: min(tagSize, 34) - 1, strong: item.isUnclear)).foregroundStyle(item.isUnclear ? Palette.ink : Palette.soft)
+            Text(item.noDayShort)
+                .font(.post(fixed: min(tagSize, 34) - 1, strong: item.needsLook)).foregroundStyle(item.needsLook ? Palette.ink : Palette.soft)
                 .lineLimit(2).minimumScaleFactor(0.8)
         }
     }
