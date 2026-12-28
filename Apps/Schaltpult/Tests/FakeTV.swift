@@ -23,10 +23,13 @@ final class FakeTV: @unchecked Sendable {
     private var log: [String] = []
     private var connections: [NWConnection] = []
     private var opened = 0
+    private var carried: [Int] = []
     /// So lange lässt sich der Mensch am Fernseher Zeit mit „Zulassen“.
     var greetingDelay: Double = 0
     /// HTTP: Die Leitung bleibt nach der Antwort offen, die nächste Anfrage kommt über dieselbe.
     var keepsAlive = false
+    /// HTTP: So lange braucht er für jede Antwort. Angekommen ist die Anfrage da längst.
+    var answerDelay: Double = 0
 
     init(_ mode: Mode) throws {
         self.mode = mode
@@ -67,14 +70,17 @@ final class FakeTV: @unchecked Sendable {
     var port: UInt16? { listener.port?.rawValue }
     var connectionCount: Int { lock.lock(); defer { lock.unlock() }; return opened }
 
-    private func note(_ s: String) { lock.lock(); log.append(s); lock.unlock() }
+    /// HTTP: über die wievielte Leitung jede Anfrage kam, in derselben Reihenfolge wie `received`.
+    var lines: [Int] { lock.lock(); defer { lock.unlock() }; return carried }
+
+    private func note(_ s: String, line: Int? = nil) { lock.lock(); log.append(s); if let line { carried.append(line) }; lock.unlock() }
 
     private func accept(_ c: NWConnection) {
-        lock.lock(); connections.append(c); opened += 1; lock.unlock()
+        lock.lock(); connections.append(c); opened += 1; let number = opened; lock.unlock()
         c.start(queue: queue)
         switch mode {
         case .silent: break
-        case .http(let answer): readHTTP(c, Data(), answer)
+        case .http(let answer): readHTTP(c, number, Data(), answer)
         case .socket(let answer):
             readSocket(c, answer)
             // Samsung meldet sich von selbst, sobald die Leitung steht: Antwort auf „nichts“.
@@ -101,28 +107,31 @@ final class FakeTV: @unchecked Sendable {
         c.send(content: Data(text.utf8), contentContext: context, isComplete: true, completion: .contentProcessed { _ in })
     }
 
-    private func readHTTP(_ c: NWConnection, _ soFar: Data, _ answer: @escaping @Sendable (String, String) -> (Int, String)) {
+    private func readHTTP(_ c: NWConnection, _ number: Int, _ soFar: Data, _ answer: @escaping @Sendable (String, String) -> (Int, String)) {
         c.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, done, _ in
             guard let self else { return }
             let all = soFar + (data ?? Data())
-            let text = String(decoding: all, as: UTF8.self)
-            guard let head = text.range(of: "\r\n\r\n") else {
-                if !done { self.readHTTP(c, all, answer) }
+            let raw = String(decoding: all, as: UTF8.self)
+            guard let head = raw.range(of: "\r\n\r\n") else {
+                if !done { self.readHTTP(c, number, all, answer) }
                 return
             }
-            let header = text[..<head.lowerBound]
-            let body = String(text[head.upperBound...])
+            let header = raw[..<head.lowerBound]
+            let body = String(raw[head.upperBound...])
             let length = header.split(separator: "\r\n").first { $0.lowercased().hasPrefix("content-length:") }
                 .flatMap { Int($0.split(separator: ":")[1].trimmingCharacters(in: .whitespaces)) } ?? 0
-            if body.utf8.count < length && !done { self.readHTTP(c, all, answer); return }
+            if body.utf8.count < length && !done { self.readHTTP(c, number, all, answer); return }
             let line = header.split(separator: "\r\n").first.map(String.init) ?? ""
             let request = line.split(separator: " ").prefix(2).joined(separator: " ")
-            self.note(request + " " + body)
-            let (status, reply) = answer(request, body)
+            self.note(request + " " + body, line: number)
+            let (status, text) = answer(request, body)
             if status == Self.hangUp { c.cancel(); return }
-            let out = "HTTP/1.1 \(status) X\r\nContent-Type: application/json\r\nContent-Length: \(reply.utf8.count)\r\nConnection: \(self.keepsAlive ? "keep-alive" : "close")\r\n\r\n\(reply)"
-            c.send(content: Data(out.utf8), completion: .contentProcessed { _ in if !self.keepsAlive { c.cancel() } })
-            if self.keepsAlive { self.readHTTP(c, Data(), answer) }
+            let out = "HTTP/1.1 \(status) X\r\nContent-Type: application/json\r\nContent-Length: \(text.utf8.count)\r\nConnection: \(self.keepsAlive ? "keep-alive" : "close")\r\n\r\n\(text)"
+            let reply: @Sendable () -> Void = {
+                c.send(content: Data(out.utf8), completion: .contentProcessed { _ in if !self.keepsAlive { c.cancel() } })
+                if self.keepsAlive { self.readHTTP(c, number, Data(), answer) }
+            }
+            if self.answerDelay > 0 { self.queue.asyncAfter(deadline: .now() + self.answerDelay, execute: reply) } else { reply() }
         }
     }
 }

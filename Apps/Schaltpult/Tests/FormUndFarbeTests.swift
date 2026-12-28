@@ -1733,20 +1733,52 @@ final class EinAusAblaufTests: XCTestCase {
             tv.keepsAlive = offeneLeitung
             let port = try await tv.start()
             defer { tv.stop() }
-            let d = TVDevice(name: "t", brand: marke, host: "localhost"), base = "http://localhost:\(port)"
+            let d = TVDevice(name: "t", brand: marke, host: "127.0.0.1"), base = "http://127.0.0.1:\(port)"
             let c: TVClient = marke == .roku ? RokuClient(device: d, base: base) : SonyClient(device: d, psk: "0000", base: base)
             let was = "\(marke.rawValue), offene Leitung: \(offeneLeitung)"
             try await c.send(.home)
             if offeneLeitung {
-                try await c.send(.home)
-                XCTAssertEqual(tv.connectionCount, 1, was)
+                // Ob iOS schon die zweite Taste über die offene Leitung schickt, hängt am Tempo des Macs. Gezählt wird, was der Test braucht:
+                // Eine Leitung war schon einmal benutzt und ist wieder frei.
+                for _ in 0..<20 where Set(tv.lines).count == tv.lines.count { try await c.send(.home); try await pause(0.1) }
+                XCTAssertLessThan(Set(tv.lines).count, tv.lines.count, "keine Leitung wurde wieder benutzt: \(was) \(tv.lines)")
             }
-            let vorher = tv.received.count
+            let vorher = tv.received.count, benutzt = Set(tv.lines)
             da.an = false
             do { try await c.send(.power); XCTFail("kein Fehler: \(was)") } catch { XCTAssertEqual(error as? TVError, .notReachable, was) }
             try await pause(1.5)
             XCTAssertEqual(tv.received.count - vorher, 1, was)
+            if offeneLeitung { XCTAssertTrue(tv.lines.last.map { benutzt.contains($0) } == true, "„Ein / Aus“ kam über die offene Leitung: \(was) \(tv.lines)") }
         } }
+    }
+
+    /// Der Fernseher nimmt „Ein / Aus“ sofort an, antwortet aber erst nach 6 s; die App wartet 4 s. Hinaus geht die Taste genau einmal: nicht
+    /// von selbst noch einmal nach dem Fehler, nicht durch weiteres Drücken davor oder gleich danach, und auch nicht, wenn die Antwort doch kommt.
+    func testSpaeteAntwortSendetEinAusNurEinmal() async throws {
+        for marke in [TVBrand.roku, .sony] {
+            let tv = try FakeTV(.http { _, _ in (200, "") })
+            tv.keepsAlive = true
+            let port = try await tv.start()
+            defer { tv.stop() }
+            let base = "http://127.0.0.1:\(port)", code = try XCTUnwrap(marke == .roku ? "/keypress/Power" : Keymap.sony(.power))
+            let c: (TVDevice) -> TVClient = { marke == .roku ? RokuClient(device: $0, base: base) : SonyClient(device: $0, psk: "0000", base: base) }
+            let s = TVStore(defaults: eigene(), make: c)
+            s.search = { _ in [] }
+            s.isOpen = { _ in true }
+            s.add(TVDevice(name: "t", brand: marke, host: "127.0.0.1"))
+            s.press(.home)
+            try await brauche("\(marke.rawValue): die Taste davor kommt an") { await s.said == T("a11y.sent", marke.word(.home)) }
+            tv.answerDelay = 6
+            s.press(.power)
+            try await brauche("\(marke.rawValue): „Ein / Aus“ kommt an") { zahl(tv, code) == 1 }
+            s.press(.power)
+            XCTAssertEqual(s.said, T("tv.moment"), "\(marke.rawValue): noch unterwegs")
+            try await brauche("\(marke.rawValue): nach 4 s kommt der Fehler") { await s.lastError != nil }
+            s.press(.power)
+            try await pause(2.5)
+            XCTAssertEqual(zahl(tv, code), 1, "\(marke.rawValue): \(tv.received)")
+            s.pause()
+        }
     }
 
     /// R6: „Prüfen“ findet ihn auch unter neuer Adresse, und das Pult dahinter ist gleich wieder da.
