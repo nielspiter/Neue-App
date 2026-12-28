@@ -28,6 +28,7 @@
 ## Geänderte alte Tests
 - Der Muster-Rundgang (`complete`) und drei weitere Fälle enthalten jetzt gesehenes Profil und gelesenen Tacho, denn ohne sie gilt er zu Recht als nicht geprüft.
 - `testInteriorPhotoWithEngineOffIsNotAllClear`, `testTipBesideAResultCountsOnlyInTheInterior`: erwarten „nicht geprüft“ statt „nachsehen“.
+- `testTreadIsOnlyAnImpression` beginnt mit einem leeren Rundgang statt mit dem Muster-Rundgang.
 - `testVerdictNeverSaysBuy` prüft auch das neue Urteil.
 
 ## Entscheidungen
