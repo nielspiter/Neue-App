@@ -1,0 +1,110 @@
+{
+ "app": "Wegbuch",
+ "stand": "830f5c863",
+ "marktfuehrer": "Driversnote (zweiter: MileIQ)",
+ "kern": [
+  {
+   "funktion": "Fahrten automatisch erkennen",
+   "status": "geht",
+   "beleg": "Sources/AutoTracker.swift:57,197,276; Views/MoreView.swift:236-248",
+   "bemerkung": "mit Abo; am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Mit einem Wisch dienstlich/privat/Arbeitsweg",
+   "status": "geht",
+   "beleg": "Sources/Views/InboxView.swift:163-207,405-411,708-711",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Start-/Zieladresse selbst ausfüllen",
+   "status": "geht",
+   "beleg": "Sources/AutoTracker.swift:58,413",
+   "bemerkung": "über Apples Kartendienst"
+  },
+  {
+   "funktion": "Fahrt von Hand, Start/Stopp per Kurzbefehl",
+   "status": "geht",
+   "beleg": "Sources/Views/TripEditorView.swift; Shortcuts.swift:53-77",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Fahrten trennen und zusammenführen",
+   "status": "geht",
+   "beleg": "Sources/LogbookStore.swift:514-531; Logbook.swift:1083,1195",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tachostand und Lücken",
+   "status": "geht",
+   "beleg": "Sources/OdoScan.swift; Views/OdometerSheet.swift; Logbook.swift:296-323",
+   "bemerkung": "Foto-Ablesen am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Bericht als PDF und Tabelle",
+   "status": "geht",
+   "beleg": "Sources/Report.swift:212,329,398; Views/ReportView.swift:114-134",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kilometerbetrag in Euro (Erstattung/Absetzen)",
+   "status": "fehlt",
+   "beleg": "Suche Pauschale/Kilometergeld/rate und Erstattung/reimburs in Sources ohne Treffer",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Mehrere Fahrzeuge",
+   "status": "geht",
+   "beleg": "Sources/LogbookStore.swift:17,67-74; Views/MoreView.swift:475",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Fahrzeug von selbst erkennen (Bluetooth/CarPlay)",
+   "status": "fehlt",
+   "beleg": "Suche bluetooth/carplay/beacon/AVAudioSession in Sources und project.yml ohne Treffer",
+   "bemerkung": "nur mit mehreren Autos wichtig"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Änderungsprotokoll und Versiegelung fürs Finanzamt",
+   "beleg": "Sources/ChangeLog.swift; Views/ReportView.swift:22"
+  },
+  {
+   "funktion": "Sagt, was im Monat noch fehlt, mit Weg zur Stelle",
+   "beleg": "Sources/Views/ReportView.swift:22"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 3,
+  "pflichtfragen": 1,
+  "unnoetig": [],
+  "beleg": "Gezählt am Code: Auto anlegen (StartView.swift:67), Anlegen/Start (MoreView.swift:815), dann Fahrt erfassen; Tachostand freiwillig. Automatik zusätzlich: Statuszeile, Schalter, Bezahlseite, Erlaubnis (MoreView.swift:236-248)."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 1
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: keine belegte Zählung für Driversnote"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Kilometerbetrag zeigen: Satz je km einstellbar (Vorgabe nach Land, als solcher benannt), Summe dienstlich in € im Bericht und in PDF/CSV; für Fahrtenbuch-Nutzer mit Firmenwagen abschaltbar",
+   "datei": "Apps/Wegbuch/Sources/Report.swift; Views/ReportView.swift",
+   "abnahme": "120 km dienstlich × 0,30 € = 36,00 € in Ansicht, PDF und Tabelle (Test); Vorgabesatz vor Freigabe steuerlich geprüft",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": true
+  },
+  {
+   "id": "FM2",
+   "was": "Fahrzeug an der Audio-Verbindung (CarPlay/Bluetooth-Name, bleibt auf dem Gerät) erkennen und Fahrten zuordnen, nur bei zwei oder mehr Autos anbieten",
+   "datei": "Apps/Wegbuch/Sources/AutoTracker.swift",
+   "abnahme": "Verbunden mit Auto B: neue Fahrt steht bei B (Test mit Attrappe + Gerätetest)",
+   "wirkung": "klein",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

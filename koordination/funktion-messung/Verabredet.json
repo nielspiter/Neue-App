@@ -1,0 +1,106 @@
+{
+ "app": "Verabredet",
+ "stand": "ee1e0619a",
+ "marktfuehrer": "Tinder (Vorbild; Abgleich Hinge)",
+ "kern": [
+  {
+   "funktion": "Profil mit Fotos und Angaben",
+   "status": "geht",
+   "beleg": "Sources/Views/ProfileView.swift:46-47; Sources/DatingService.swift:499-514",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Echte Menschen in der Nähe entdecken",
+   "status": "fehlt",
+   "beleg": "Sources/DatingService.swift:22-26; Sources/SampleContent.swift:41",
+   "bemerkung": "Nur Beispielpersonen, von der App offen gesagt; kein Server"
+  },
+  {
+   "funktion": "Interesse bekunden (Anfrage mit Satz statt Wischen)",
+   "status": "halb",
+   "beleg": "Sources/Views/PlanDetailView.swift:186-336; Sources/DatingService.swift:400",
+   "bemerkung": "Bleibt auf dem iPhone"
+  },
+  {
+   "funktion": "Gegenseitige Zusage",
+   "status": "halb",
+   "beleg": "Sources/DatingService.swift:415-433",
+   "bemerkung": "Nur mit Beispielpersonen"
+  },
+  {
+   "funktion": "Nachrichten schreiben",
+   "status": "halb",
+   "beleg": "Sources/DatingService.swift:443-453",
+   "bemerkung": "Niemand empfängt sie"
+  },
+  {
+   "funktion": "Mitteilung bei neuer Anfrage oder Nachricht",
+   "status": "fehlt",
+   "beleg": "gesucht: UNUserNotification, registerForRemote, push; nur Rückmelde-Erinnerung VerabredetApp.swift:298-303",
+   "bemerkung": "Ohne Server nicht möglich"
+  },
+  {
+   "funktion": "Filter (wen, Alter, Stadtteil, Absicht)",
+   "status": "geht",
+   "beleg": "Sources/Views/FilterView.swift:20-66; Sources/DatingService.swift:75-83",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Foto-Echtheitsprüfung",
+   "status": "geht",
+   "beleg": "Sources/Views/ProfileView.swift:132,236-241",
+   "bemerkung": "KI ungeprüft; wirkt erst mit Gegenüber"
+  },
+  {
+   "funktion": "Melden und Blockieren",
+   "status": "halb",
+   "beleg": "Sources/Views/PlanDetailView.swift:366-386; Sources/DatingService.swift:480-485",
+   "bemerkung": "Blendet aus; die Meldung liest niemand"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Treffen-Begleiter: Teilen an Vertrauensperson und Rückmelde-Erinnerung",
+   "beleg": "Sources/Views/MeetingsView.swift:235; Sources/VerabredetApp.swift:259-303"
+  },
+  {
+   "funktion": "Wochen-Kontingent und Gespräch nur mit Termin",
+   "beleg": "Sources/DatingService.swift:357-369,443-446"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 6,
+  "pflichtfragen": 4,
+  "unnoetig": [
+   "Frage „Absicht“: setzt nur das eigene Profil, ändert die erste Woche nicht (DatingService.swift:554-559, Models.swift:74)"
+  ],
+  "beleg": "Am Quelltext gezählt bis zur ersten Woche mit Plänen: erste Seite 1, Geburtsjahr 2, Stadt, wen, Absicht je 1. Recipe.swift:105-118, VerabredetApp.swift:38-49. Ergebnis sind Beispielpläne, keine echten Menschen"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "kein belastbarer Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Eigener Server mit Anmeldung, echten Profilen, Plänen, Anfragen, Nachrichten, Mitteilungen und Moderation (zweite Umsetzung des Protokolls DatingService). Ohne das ist die App nicht nutzbar.",
+   "datei": "Sources/DatingService.swift:26, neuer Server",
+   "abnahme": "Zwei iPhones: Plan von A erscheint bei B, Anfrage und Nachricht kommen mit Mitteilung an, Meldung landet bei einem Menschen",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  },
+  {
+   "id": "FM2",
+   "was": "Frage „Absicht“ aus dem Einstieg nehmen; im Profil bzw. vor der ersten Anfrage wählen.",
+   "datei": "Sources/Recipe.swift:117",
+   "abnahme": "Erster Start 5 Antippen und 3 Fragen; Absicht im Profil änderbar (Test)",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

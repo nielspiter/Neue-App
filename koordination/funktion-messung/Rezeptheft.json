@@ -1,0 +1,120 @@
+{
+ "app": "Rezeptheft",
+ "stand": "dd5c66aa5",
+ "marktfuehrer": "ReciMe",
+ "kern": [
+  {
+   "funktion": "Rezept von Webseite per Link holen",
+   "status": "geht",
+   "beleg": "Sources/Views/AddRecipeSheet.swift:453-544; Sources/Logic/Importer.swift:62-106",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Aus Instagram/TikTok/YouTube per Link",
+   "status": "halb",
+   "beleg": "Sources/Logic/RecipeReader.swift:70-100",
+   "bemerkung": "Nur Text der Beschreibung; Video ohne Text nicht (bewusst)"
+  },
+  {
+   "funktion": "Aus anderer App über das Teilen-Menü speichern",
+   "status": "fehlt",
+   "beleg": "project.yml hat keine Erweiterung; gesucht: ShareExtension, NSExtension, Teilen-Erweiterung",
+   "bemerkung": "Hauptweg des Marktführers, SOLL P1; in Nachprüfung als K12 erwähnt"
+  },
+  {
+   "funktion": "Kochbuchseite oder Bildschirmfoto einlesen",
+   "status": "geht",
+   "beleg": "Sources/Views/AddRecipeSheet.swift:494-600,663; Sources/Logic/Importer.swift:125-175",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Text einfügen oder selbst schreiben",
+   "status": "geht",
+   "beleg": "Sources/Views/AddRecipeSheet.swift:518,546-560",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kochbücher und Suche",
+   "status": "geht",
+   "beleg": "Sources/Views/CookbooksView.swift:23,121,295",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Wochenplan",
+   "status": "geht",
+   "beleg": "Sources/Views/PlanView.swift:581-591",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Einkaufsliste aus Rezept und Plan, nach Gängen, abhaken",
+   "status": "geht",
+   "beleg": "Sources/Views/AddToShoppingSheet.swift:265; Sources/Views/ShoppingView.swift:940-963",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kochmodus mit Timer, Bildschirm an",
+   "status": "geht",
+   "beleg": "Sources/Views/RecipeDetailView.swift:118; Sources/Views/CookModeView.swift:106",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Portionen umrechnen, metrisch/US",
+   "status": "geht",
+   "beleg": "Sources/Views/RecipeDetailView.swift:277,614",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Rezept teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/RecipeDetailView.swift:144",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Gleiche Zutaten werden zusammengezählt, Vorrat bleibt weg",
+   "beleg": "Sources/Logic/Ingredients.swift; Sources/Views/ShoppingView.swift:960"
+  },
+  {
+   "funktion": "Ohne Konto, Rezepte bleiben auf dem iPhone",
+   "beleg": "SOLL.md Abschnitt 8"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 9,
+  "pflichtfragen": 3,
+  "unnoetig": [
+   "Frage „Woher kommen deine Rezepte“: Antwort wird gespeichert und nirgends gelesen (Recipe.swift:93-101,123)",
+   "Haushaltsgröße ändert den ersten Import nicht (Models.swift:64), Vorgabe und Profil gibt es",
+   "Zwischenseite nach den Fragen (ReadyView)"
+  ],
+  "beleg": "Am Quelltext gezählt: Begrüßung 1, 3 Fragen, Zwischenseite 1, Plus 1, Link-Karte 1, Einfügen erlauben 1, Speichern 1. Recipe.swift:80-112, AddRecipeSheet.swift:453-470. Systemdialog nicht am Gerät geprüft"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 4
+ },
+ "weg_marktfuehrer": {
+  "antippen": 3,
+  "beleg": "Speichern aus anderer App, laut SOLL.md Abschnitt 4 nach LEITBILD.md §2–3; nicht selbst nachgezählt, gilt für die wiederholte Nutzung"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Teilen-Erweiterung: Link oder Text aus Safari, Instagram, TikTok, YouTube per Teilen an die App; Übergabe über App-Gruppe, Einlesen beim nächsten Öffnen.",
+   "datei": "project.yml, neues Ziel ShareExtension, Sources/RezeptheftApp.swift, Sources/Logic/Importer.swift",
+   "abnahme": "Teilen eines Links aus Safari legt in höchstens 3 Antippen einen Rezept-Entwurf an; Gratis-Grenze zählt wie beim Link; Test für die Übergabe",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Einstieg kürzen: Herkunfts-Frage streichen, Haushaltsgröße mit Vorgabe ins Profil, Zwischenseite entfällt.",
+   "datei": "Sources/Recipe.swift, Sources/RezeptheftApp.swift:65",
+   "abnahme": "Bis zum ersten gespeicherten Rezept höchstens 6 Antippen (heute 9), 1 Frage",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

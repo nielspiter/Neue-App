@@ -1,0 +1,89 @@
+{
+ "app": "Wortfang",
+ "stand": "553c17b79",
+ "marktfuehrer": "Duolingo (Abgleich Babbel)",
+ "kern": [
+  {
+   "funktion": "Kurze tägliche Lektion",
+   "status": "geht",
+   "beleg": "Sources/Views/TodayView.swift:293-300; Sources/Views/RoundView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Übungsarten: Bedeutung, Hören, Satz legen, Paare, Tippen",
+   "status": "geht",
+   "beleg": "Sources/Lernlogik.swift:479-490",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Aussprache hören und nachsprechen",
+   "status": "geht",
+   "beleg": "Sources/Views/RoundView.swift:908,951; Sources/Spracherkennung.swift",
+   "bemerkung": "Mikrofon nicht am Gerät geprüft"
+  },
+  {
+   "funktion": "Wiederholung nach Plan",
+   "status": "geht",
+   "beleg": "Sources/Lernlogik.swift:158-170",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Serie und Erinnerung",
+   "status": "geht",
+   "beleg": "Sources/Erinnerung.swift:30-45",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Genug Lernstoff mit steigender Schwierigkeit",
+   "status": "halb",
+   "beleg": "Resources/Startpaket.json (12 Szenen, 72 Wörter, ohne Stufen); Recipe.swift:145 (Niveau wirkt nur auf Fotos)",
+   "bemerkung": "Ohne eigene Fotos ist der Stoff nach etwa zwei Wochen verbraucht (geschätzt)"
+  },
+  {
+   "funktion": "Grammatik-Hilfe",
+   "status": "geht",
+   "beleg": "Sources/Lernlogik.swift:339",
+   "bemerkung": "Knapp: je Wort plus eine Regel je Sprache"
+  },
+  {
+   "funktion": "Lernstart ohne Konto und ohne Sperre",
+   "status": "geht",
+   "beleg": "Sources/WortfangApp.swift:36-60; SOLL.md V2",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Wörter aus eigenen Fotos mit Marken im Bild",
+   "beleg": "Sources/Recipe.swift:130-148; Sources/Views/Szenenbild.swift"
+  },
+  {
+   "funktion": "Reise-Modus zieht Reise-Wörter vor",
+   "beleg": "Sources/Lernlogik.swift:158-162,279"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 7,
+  "pflichtfragen": 4,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt bis zur ersten Übung: Begrüßung, Sprache, Anlass, Niveau, Minuten, Plan, „Runde starten“ je 1. Weg zum ersten eigenen Foto-Wort: 10 Antippen. WortfangApp.swift:36-60, Recipe.swift:90-118,140"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 1
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "kein belastbarer Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Startpaket ausbauen: mindestens 40 Szenen (rund 320 Wörter) je Lernsprache in zwei bis drei Stufen; Stufe aus der Niveau-Antwort. Inhalte liegen auf dem iPhone, Bilder selbst erstellt bzw. mit freiem Nachweis.",
+   "datei": "Resources/Startpaket.json, Resources/Startbilder, Sources/Startpaket.swift",
+   "abnahme": "Test: je Sprache mindestens 300 Wörter mit Übersetzung, Artikel und Beispielsatz; Anfänger und Fortgeschrittene starten mit verschiedenen Szenen; Stichprobe von 200 Wörtern je Sprache gegengelesen",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": false
+  }
+ ]
+}

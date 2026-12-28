@@ -1,0 +1,110 @@
+{
+ "app": "Nachgefragt",
+ "stand": "8bb8a9588",
+ "marktfuehrer": "ChatGPT",
+ "kern": [
+  {
+   "funktion": "Frage sprechen",
+   "status": "geht",
+   "beleg": "Sources/Views/AskView.swift:116-134",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Frage tippen",
+   "status": "geht",
+   "beleg": "Sources/Views/AskView.swift:172; Sources/Asker.swift:96,340-342",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Foto zeigen und fragen",
+   "status": "geht",
+   "beleg": "Sources/Views/PhotoInput.swift; Sources/Asker.swift:342,354",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Antwort vorlesen",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:70-72; Sources/Speech.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zur Antwort weiterfragen (Gespräch)",
+   "status": "fehlt",
+   "beleg": "Sources/Views/NoteScreen.swift:528-545 nur einfacher/ausführlicher/früher; previousAnswer nur in Asker.swift:365-370; gesucht: followUp, nachfrag, previous",
+   "bemerkung": "Jede neue Frage kennt die vorige Antwort nicht"
+  },
+  {
+   "funktion": "Aktuelle Auskünfte aus dem Netz",
+   "status": "fehlt",
+   "beleg": "proxy/src/recipes/askhelper.ts:65 (nur Datum); gesucht: web search, grounding",
+   "bemerkung": "Kostet je Anfrage"
+  },
+  {
+   "funktion": "Einfacher oder ausführlicher",
+   "status": "geht",
+   "beleg": "Sources/Asker.swift:358-360; Sources/Views/NoteScreen.swift:528-540",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Verlauf mit Suche",
+   "status": "geht",
+   "beleg": "Sources/Views/NotesView.swift:50,134",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Antwort teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/NoteScreen.swift:556-575",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gratis und ohne Konto",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:29-32",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Betrugs-Prüfung mit Ampel",
+   "beleg": "Sources/Views/ScamView.swift; Sources/ScamNet.swift"
+  },
+  {
+   "funktion": "Antwort an eine Vertrauensperson schicken",
+   "beleg": "Sources/Views/NoteScreen.swift:565-570"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 9,
+  "pflichtfragen": 2,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt (gesprochene Frage): Begrüßung, Schriftgröße, Vorlesen je 1, Sprechen 1, Mikrofon-Erklärung 1, Mikrofon und Spracherkennung erlauben 2, Fertig gesprochen 1, KI-Zustimmung 1. KlariloRoot.swift:20-45, AskView.swift:116-134. Dialoge nicht am Gerät geprüft"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 2
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "kein belastbarer Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Knopf „Dazu weiterfragen“ am Zettel (sprechen oder tippen): neue Frage geht mit der bisherigen Antwort an das vorhandene Feld previous_result; Rezept entsprechend anpassen.",
+   "datei": "Sources/Views/NoteScreen.swift, Sources/Asker.swift:346-370, proxy/src/recipes/askhelper.ts",
+   "abnahme": "Nach Antwort zu einem Gerät liefert „Und wo ist der Knopf?“ eine Antwort zum selben Gerät (Test: Kontext enthält previous_result und neue Frage; Stichprobe mit echter KI)",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Aktuelle Auskünfte (Öffnungszeiten, Nachrichten) mit Websuche im Vermittlungsdienst und Quellenangabe.",
+   "datei": "proxy/src/recipes/askhelper.ts, proxy/src/index.ts",
+   "abnahme": "Frage nach einem Ereignis von gestern wird richtig mit Quelle beantwortet; Kosten je Frage gemessen",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": true
+  }
+ ]
+}

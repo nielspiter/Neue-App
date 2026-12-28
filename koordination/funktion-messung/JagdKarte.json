@@ -1,0 +1,133 @@
+{
+ "app": "JagdKarte",
+ "stand": "81b695bc3",
+ "marktfuehrer": "Jagdgefährte; Abgleich onX Hunt (Feld vorbild)",
+ "kern": [
+  {
+   "funktion": "Satellitenkarte mit eigenem Standort",
+   "status": "geht",
+   "beleg": "Sources/Views/MapScreen.swift:65-300; LocationProvider.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Reviergrenze zeichnen, Fläche, mehrere Reviere",
+   "status": "geht",
+   "beleg": "Sources/Views/MapScreen.swift:360,972-1056",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Revier aus Datei übernehmen (KML/GPX)",
+   "status": "fehlt",
+   "beleg": "Sources/Views/ProfileScreen.swift:474 liest nur eigene Sicherung (json); gesucht: KML, GPX ohne Treffer",
+   "bemerkung": "docs/leitbild/videos/JagdKarte/ZUSAMMENFASSUNG.md Variante C (Video 19)"
+  },
+  {
+   "funktion": "Reviereinrichtungen setzen und verschieben",
+   "status": "geht",
+   "beleg": "Sources/Views/Forms.swift; Views/MapScreen.swift; Game.swift:166",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Abschuss und Sichtung erfassen",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:334; Views/Forms.swift:9-11",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Strecke/Tagebuch mit Export",
+   "status": "geht",
+   "beleg": "Sources/Views/LogView.swift:175-177",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Wind am Sitz (Vorhersage oder von Hand), stündlich",
+   "status": "geht",
+   "beleg": "Sources/WindStore.swift:168-175; Views/SitView.swift; nachpruefung/JagdKarte.md (Stand 81b695bc3 bestanden)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Wettervorhersage mit Temperatur und Niederschlag",
+   "status": "fehlt",
+   "beleg": "Sources/WindStore.swift:175 holt Wetter nur für Wind; gesucht: temperature, precipitation, Regen ohne Treffer",
+   "bemerkung": "docs/leitbild/videos/JagdKarte/ZUSAMMENFASSUNG.md Startseite (Video 20): stündlich Wetter und Temperatur"
+  },
+  {
+   "funktion": "Sonne, Mond, Büchsenlicht",
+   "status": "geht",
+   "beleg": "Sources/Astro.swift; Views/SitView.swift:363",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Jagd- und Schonzeiten",
+   "status": "fehlt",
+   "beleg": "Sources/Recipe.swift:171; Resources about.seasons sagt es offen",
+   "bemerkung": "bereits offen als JagdKarte-P5 (braucht Inhaber), nicht erneut als Aufgabe"
+  },
+  {
+   "funktion": "Karte ohne Netz",
+   "status": "fehlt",
+   "beleg": "SOLL.md Abschnitt 7; Resources about.offline",
+   "bemerkung": "feste Entscheidung (MapKit)"
+  },
+  {
+   "funktion": "Revier mit Mitjägern teilen / Jäger einladen",
+   "status": "fehlt",
+   "beleg": "gesucht: CKShare, CloudKit, einladen, invite – ohne Treffer; SOLL.md 9b",
+   "bemerkung": "docs/leitbild/videos/JagdKarte/ZUSAMMENFASSUNG.md Kernablauf Mitglied einladen; laut Soll erst mit Ja des Inhabers"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "„Welcher Sitz passt heute?“: Wind gegen gute Windrichtungen je Sitz mit Geruchsfahne",
+   "beleg": "Sources/SeatOutlook.swift; Game.swift:230"
+  },
+  {
+   "funktion": "Alles auf dem Gerät, ohne Konto, mit Sicherungsdatei",
+   "beleg": "Sources/Backup.swift:33,98"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 8,
+  "pflichtfragen": 0,
+  "unnoetig": [
+   "Seite „Dreh den Wind“ zwischen Begrüßung und Karte: Vorführung, kein eigenes Ergebnis"
+  ],
+  "beleg": "Am Code bis zum ersten bewerteten Sitz: Weiter, Zur Karte, [+], Einrichtung, gute Windrichtung, Speichern, Wind öffnen, Richtung (mit Apple Wetter entfallen die letzten zwei); dazu Standort-Freigabe"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 0
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: Videos belegen Einzelschritte, keinen Gesamtweg bis zum ersten Ergebnis"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Reviergrenze aus KML- oder GPX-Datei übernehmen (lokal, Vorschau auf der Karte, dann speichern), neben „Revier zeichnen“",
+   "datei": "Apps/JagdKarte/Sources/Views/MapScreen.swift; neuer Leser neben Backup.swift",
+   "abnahme": "Test: je eine KML- und GPX-Datei mit Polygon → Revier mit richtiger Fläche; kaputte Datei → Hinweis, nichts geändert; bestehende Daten bleiben",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Im Ansitz zur Stunde auch Temperatur und Regen aus derselben Apple-Wetter-Antwort zeigen (nur bei eingeschaltetem Wetter)",
+   "datei": "Apps/JagdKarte/Sources/WindStore.swift; Views/SitView.swift",
+   "abnahme": "Test mit eingespeisten Stundenwerten: Temperatur/Regen stehen bei der Stunde; Wetter aus → keine Zeile; keine zusätzliche Anfrage",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Einrichtungen und Grenze als Datei an Mitjäger weitergeben, Einlesen ergänzt statt ersetzt (ohne Dienst, Nutzer verschickt selbst)",
+   "datei": "Apps/JagdKarte/Sources/Backup.swift; Views/ProfileScreen.swift",
+   "abnahme": "Test: Datei aus Gerät A auf B eingelesen → Sitze kommen dazu, eigene Abschüsse bleiben; Datei enthält keine Abschüsse",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": true
+  }
+ ]
+}

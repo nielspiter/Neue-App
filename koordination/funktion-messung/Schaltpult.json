@@ -1,0 +1,128 @@
+{
+ "app": "Schaltpult",
+ "stand": "08d41bd32",
+ "marktfuehrer": "Smart Fernbedienung Universal / TV Remote – Universal Control (Feld vorbild)",
+ "kern": [
+  {
+   "funktion": "Fernseher im WLAN suchen und verbinden",
+   "status": "geht",
+   "beleg": "Sources/Views/SearchView.swift:49-52,256; Connector.swift:95,210-220; TV/Discovery.swift:129-206",
+   "bemerkung": "am echten Fernseher unbelegt"
+  },
+  {
+   "funktion": "Koppeln (Zulassen am TV oder PIN)",
+   "status": "geht",
+   "beleg": "Sources/Connector.swift:248-306; TV/Store.swift:842",
+   "bemerkung": "am echten Fernseher unbelegt"
+  },
+  {
+   "funktion": "Ein/Aus, Lautstärke, Stumm",
+   "status": "geht",
+   "beleg": "Sources/Views/PultView.swift:139,184,219; TV/Store.swift:330",
+   "bemerkung": "Einschalten bei LG/Philips nicht möglich, wird gesagt (TV/Models.swift canPowerOn)"
+  },
+  {
+   "funktion": "Steuerkreuz, OK, Zurück, Home",
+   "status": "geht",
+   "beleg": "Sources/Views/PultView.swift:275-287; TV/Keymaps.swift:8-18",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Programm, Ziffern, Menü, Quelle, Farbtasten",
+   "status": "geht",
+   "beleg": "Sources/Views/Pillars.swift:18; Views/PultView.swift:277,417,499",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Play / Pause",
+   "status": "geht",
+   "beleg": "Sources/Views/PultView.swift:294-297; Views/KeyboardView.swift:328-331",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zurück- und Vorspulen",
+   "status": "fehlt",
+   "beleg": "Sources/TV/Models.swift:87 und TV/Keymaps.swift:26-27,55-56 kennen rewind/forward; kein Aufrufer in Views (gesucht: rewind, forward, spul, gobackward)",
+   "bemerkung": "Leitbild-Videos docs/leitbild/videos/Schaltpult/ZUSAMMENFASSUNG.md: Reihe Rücklauf, Play/Pause, Vorlauf"
+  },
+  {
+   "funktion": "Text mit der iPhone-Tastatur an den Fernseher",
+   "status": "geht",
+   "beleg": "Sources/Views/KeyboardView.swift:175-190; TV/Store.swift:643",
+   "bemerkung": "Sony und Philips nehmen keinen Text (TV/Models.swift canType); Diktat der iOS-Tastatur dient als Spracheingabe"
+  },
+  {
+   "funktion": "Touchpad / Wischfläche",
+   "status": "geht",
+   "beleg": "Sources/Views/KeyboardView.swift:168,222-241",
+   "bemerkung": "sendet Pfeiltasten"
+  },
+  {
+   "funktion": "App-Starter",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:67; TV/Store.swift:656-686; AppNav.swift:30",
+   "bemerkung": "nur Samsung, LG, Roku, Google TV"
+  },
+  {
+   "funktion": "Mehrere Fernseher, wechseln, umbenennen",
+   "status": "geht",
+   "beleg": "Sources/Views/DevicesView.swift:21,36,67; TV/Store.swift:88-128",
+   "bemerkung": "ab zweitem Gerät kostenpflichtig"
+  },
+  {
+   "funktion": "Bildschirm spiegeln / Cast",
+   "status": "fehlt",
+   "beleg": "gesucht: cast, mirror, spiegel, airplay – keine Sendefunktion; SOLL.md Abschnitt 8/13 (H4 Kür)",
+   "bemerkung": "feste Entscheidung im Soll, deshalb keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Einrichtung per Foto vom Typenschild mit ehrlichem Passt/Passt nicht",
+   "beleg": "Sources/Views/LabelScanView.swift; SOLL.md Abschnitt 3 (KI ungeprüft)"
+  },
+  {
+   "funktion": "Großtasten-Tafel mit Sperre und Lieblingssendern",
+   "beleg": "Sources/Views/TafelView.swift"
+  },
+  {
+   "funktion": "Verbindungs-Prüfung in Klartext",
+   "beleg": "Sources/Views/CheckView.swift; TV/Store.swift:870"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 4,
+  "pflichtfragen": 1,
+  "unnoetig": [
+   "Markenfrage auf Seite 2 des Einstiegs: ordnet nur die Suche, die Suche findet auch ohne sie jede Marke und bietet Typenschild-Foto selbst an"
+  ],
+  "beleg": "Am Code: Weiter (IntroView.swift:120), Marke (:232), Verbinden (SearchView.swift:256), erste Taste; dazu iOS-Netzwerkfreigabe und Zulassen/PIN am TV"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 1
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "Leitbild nennt je nach App 2 bis 16 Aktionen (ZUSAMMENFASSUNG.md Kernabläufe 1); für den Marktführer selbst kein eindeutiger Wert"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Zurück- und Vorspulen als Tasten anbieten, wo Play/Pause steht (Tastatur-Seite und beim laufenden Programm), nur für Marken mit Befehl",
+   "datei": "Apps/Schaltpult/Sources/Views/KeyboardView.swift (KeyPlan.keys :329-332); Views/PultView.swift",
+   "abnahme": "Test: für Samsung, Roku, Sony, LG schickt ein Tipp je den rewind/forward-Befehl aus Keymaps; Marke ohne Befehl zeigt keine Taste",
+   "wirkung": "hoch",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Markenfrage aus dem ersten Start nehmen: nach „Weiter“ sofort suchen; Typenschild-Foto bleibt auf der Suchseite",
+   "datei": "Apps/Schaltpult/Sources/Views/IntroView.swift:14-33",
+   "abnahme": "Erster Start bis erste Taste: 3 statt 4 Antippen; Suche findet dieselben Geräte (Test mit Attrappen)",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

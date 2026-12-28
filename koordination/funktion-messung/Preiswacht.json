@@ -1,0 +1,119 @@
+{
+ "app": "Preiswacht",
+ "stand": "c7de40eeb",
+ "marktfuehrer": "idealo (zweiter: Keepa)",
+ "kern": [
+  {
+   "funktion": "Produkt per Link teilen oder einfügen",
+   "status": "geht",
+   "beleg": "Sources/Views/AddWatchView.swift:310-319,546; Views/RootView.swift:146-160; Share/ShareViewController.swift:28",
+   "bemerkung": "Lesen echter Shopseiten hängt vom Shop ab"
+  },
+  {
+   "funktion": "Wunschpreis mit Mitteilung",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:64,100; WatchService.swift:245-259",
+   "bemerkung": "am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Preis wird im Hintergrund selbst geprüft",
+   "status": "geht",
+   "beleg": "PreiswachtApp.swift:41,57-59; project.yml:46-47; Sources/WatchService.swift:76-131",
+   "bemerkung": "Zeitpunkt bestimmt iOS; am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Preisverlauf als Kurve",
+   "status": "halb",
+   "beleg": "Sources/Views/WatchDetailView.swift:136; Views/GoldLine.swift:82",
+   "bemerkung": "nur ab dem Anlegen; Marktführer zeigt Monate und Jahre rückwirkend"
+  },
+  {
+   "funktion": "Produkt nach Name suchen",
+   "status": "fehlt",
+   "beleg": "Suche searchable/searchProduct/produktsuche in Sources ohne Treffer",
+   "bemerkung": "braucht Produktdatenbank"
+  },
+  {
+   "funktion": "Strichcode im Laden scannen",
+   "status": "fehlt",
+   "beleg": "Suche barcode/EAN/GTIN/DataScanner in Sources ohne Treffer",
+   "bemerkung": "ohne Produktdatenbank kein Ergebnis"
+  },
+  {
+   "funktion": "Mehrere Shops vergleichen",
+   "status": "halb",
+   "beleg": "Sources/Models.swift:25-70; WatchService.swift:159,218-223; Views/AddWatchView.swift:475",
+   "bemerkung": "nur Shops, deren Link der Nutzer selbst einträgt"
+  },
+  {
+   "funktion": "Versandkosten eingerechnet",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:65,107; Views/AddWatchView.swift:428-429",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Produkt per Foto (Etikett, Angebot) erfassen",
+   "status": "geht",
+   "beleg": "Sources/Views/AddWatchView.swift:229-230,510-542",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Merkliste mehrerer Produkte",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:394-400; Views/WatchListView.swift",
+   "bemerkung": "drei gratis"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Nach dem Kauf weiterwachen (Geld zurückholen, Rückgabefrist)",
+   "beleg": "Sources/Views/BoughtView.swift:6-50"
+  },
+  {
+   "funktion": "Ohne Konto, Liste nur auf dem iPhone",
+   "beleg": "Sources/Models.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 4,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Geschätzt am Code: Weiter (Einstieg.swift:44), Neu, Einfügen (AddWatchView.swift:234), Sichern (:451-453); Wunschpreis ist vorgeschlagen (Models.swift:100)."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: keine belegte Zählung für idealo"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Produktsuche und Strichcode über eine Preisdatenquelle (Angebote mehrerer Shops zu EAN/Name)",
+   "datei": "Apps/Preiswacht/Sources (neu), PriceFetcher.swift, Views/AddWatchView.swift",
+   "abnahme": "Scan eines gängigen Artikels zeigt mindestens zwei Shops mit Preis und Versand in höchstens 3 Antippen",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  },
+  {
+   "id": "FM2",
+   "was": "Rückwirkenden Preisverlauf anzeigen (Datenquelle mit Historie), Herkunft und Zeitraum genannt; ohne Quelle wie heute",
+   "datei": "Apps/Preiswacht/Sources/Views/GoldLine.swift; WatchService.swift",
+   "abnahme": "Neu angelegte Wache zeigt Verlauf der letzten Monate, keine erfundenen Punkte",
+   "wirkung": "mittel",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  },
+  {
+   "id": "FM3",
+   "was": "Zum Vergleich Such-Links anbieten: aus der Wache mit einem Tipp die Produktsuche bei anderen Shops im Browser öffnen, Fundseite zurückteilen wird derselben Wache zugeordnet",
+   "datei": "Apps/Preiswacht/Sources/Views/WatchDetailView.swift; Views/RootView.swift",
+   "abnahme": "Geteilter Link eines zweiten Shops landet als weiterer Shop an der gewählten Wache statt als neue Wache",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

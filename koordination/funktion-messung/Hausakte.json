@@ -1,0 +1,129 @@
+{
+ "app": "Hausakte",
+ "stand": "f34627a3e",
+ "marktfuehrer": "CamScanner / Adobe Scan (Feld vorbild)",
+ "kern": [
+  {
+   "funktion": "Mehrseitig scannen mit Kantenerkennung und Zuschnitt",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:324-335,563",
+   "bemerkung": "Apple-Dokumentenkamera; am Gerät unbelegt"
+  },
+  {
+   "funktion": "Fotos und PDF-Dateien aus der App heraus importieren",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:117-119,348",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "PDF oder Foto aus Mail/Dateien direkt an die App schicken (Teilen/Öffnen mit)",
+   "status": "fehlt",
+   "beleg": "project.yml und Sources ohne DocumentTypes, onOpenURL, Share-Erweiterung (gesucht: DocumentTypes, onOpenURL, share extension)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ablegen in Mappen und Personen",
+   "status": "geht",
+   "beleg": "Sources/Views/FilingView.swift:186; Views/DocumentView.swift:283-292",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Texterkennung, Text ansehen und kopieren",
+   "status": "geht",
+   "beleg": "Sources/Views/DocumentView.swift:104,320-326; Model/DocStore.swift:615",
+   "bemerkung": "auf dem Gerät"
+  },
+  {
+   "funktion": "Suche im Text",
+   "status": "geht",
+   "beleg": "Sources/Views/ArchiveView.swift:38,551-582",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Als PDF teilen, ohne Wasserzeichen",
+   "status": "geht",
+   "beleg": "Sources/Views/DocumentView.swift:86-99",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Seiten nachträglich hinzufügen, drehen, umordnen (abgelegtes Dokument)",
+   "status": "fehlt",
+   "beleg": "Model/DocStore.swift:203-251 kennt nur add/update/delete; gesucht: addPage, merge, Seite hinzu – ohne Treffer",
+   "bemerkung": "docs/leitbild/videos/Hausakte/ZUSAMMENFASSUNG.md Werkzeugleiste Re-crop/Rotate, Stapelverarbeitung; Sortieren gibt es nur vor dem Ablegen (Views/PageOrderView.swift)"
+  },
+  {
+   "funktion": "Ausweis-Modus: Vorder- und Rückseite auf einem A4-Blatt",
+   "status": "fehlt",
+   "beleg": "gesucht: A4, Ausweismodus, idCard-Scanmodus – nur DocKind.idCard (Model/Models.swift:40)",
+   "bemerkung": "docs/leitbild/videos/Hausakte/ZUSAMMENFASSUNG.md Abschnitt Ausweis-Scan"
+  },
+  {
+   "funktion": "Unterschreiben",
+   "status": "fehlt",
+   "beleg": "gesucht: PKCanvas, PencilKit, Unterschrift – keine Funktion",
+   "bemerkung": "docs/leitbild/videos/Hausakte/ZUSAMMENFASSUNG.md Abschnitt CS Sign"
+  },
+  {
+   "funktion": "Löschen, umbenennen",
+   "status": "geht",
+   "beleg": "Sources/Views/DocumentView.swift:52-65,295,304",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Fristen und Kündigungstermine aus dem Text mit Textstelle und Erinnerung",
+   "beleg": "Sources/Logic/DeadlineFinder.swift; Logic/Reminders.swift"
+  },
+  {
+   "funktion": "Notfallmappe als ein PDF mit Inhaltsverzeichnis",
+   "beleg": "Sources/Logic/EmergencyBinder.swift; Views/EmergencyView.swift"
+  },
+  {
+   "funktion": "Alles auf dem Gerät, ohne Konto, ohne Wasserzeichen",
+   "beleg": "Sources/Recipe.swift; SOLL.md Abschnitt 10"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 4,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Code: Weiter (WelcomeView.swift:134), erste Mappe oder „Später“ (:183-200), Sichern in der Kamera, „Ablegen“ (FilingView.swift:186); dazu Kamera-Erlaubnis"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": 5,
+  "beleg": "docs/leitbild/videos/Hausakte/ZUSAMMENFASSUNG.md Ablauf 1: ca. 4–5 Tipps von der Startseite bis zum PDF (CamScanner)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "PDFs und Bilder über „Teilen“/„Öffnen mit“ aus Mail und Dateien direkt in die Ablage übernehmen (Dokumenttypen anmelden, gleicher Ablege-Weg wie Import)",
+   "datei": "Apps/Hausakte/project.yml; Sources/HausakteApp.swift; Views/RootView.swift",
+   "abnahme": "Test: eingehende PDF-URL öffnet die Ablege-Seite mit allen Seiten; Gerät: aus Mail in 2 Tipps in der App; Sperre greift vorher",
+   "wirkung": "hoch",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Bei abgelegtem Dokument „Seiten hinzufügen“ (Kamera/Import) und Seiten umordnen, drehen, einzeln löschen; PDF und Text werden neu gebildet, Frist bleibt bestätigt",
+   "datei": "Apps/Hausakte/Sources/Views/DocumentView.swift; Model/DocStore.swift; Views/PageOrderView.swift",
+   "abnahme": "Test: 1-seitiges Dokument + 1 Seite → 2 Seiten im PDF, Suche findet Text der neuen Seite; Abbruch lässt Original unverändert",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Für Ausweis/Führerschein: Vorder- und Rückseite auf Wunsch als ein A4-Blatt in Originalgröße ausgeben",
+   "datei": "Apps/Hausakte/Sources/Logic/Scanning.swift; Views/DocumentView.swift",
+   "abnahme": "Test: 2 Seiten → 1 A4-Seite, Kartenbreite 85,6 mm ±1",
+   "wirkung": "klein",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

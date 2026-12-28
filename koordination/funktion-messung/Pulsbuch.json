@@ -1,0 +1,91 @@
+{
+ "app": "Pulsbuch",
+ "stand": "fe37a0d05",
+ "marktfuehrer": "SmartBP",
+ "kern": [
+  {
+   "funktion": "Blutdruck und Puls schnell eintragen (mit Stichworten, Notiz, Zeit)",
+   "status": "geht",
+   "beleg": "Sources/Views/EntryView.swift:153,509-520",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf mit Filtern, ändern, löschen",
+   "status": "geht",
+   "beleg": "Sources/Views/HistoryView.swift:29,102-110; Sources/Views/EntryView.swift:117",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Diagramm und Mittelwerte",
+   "status": "geht",
+   "beleg": "Sources/Views/Tracks.swift:169,319; Sources/Views/ReportView.swift:23",
+   "bemerkung": "Lange Zeiträume mit Abo"
+  },
+  {
+   "funktion": "Bericht für die Praxis (PDF, CSV)",
+   "status": "geht",
+   "beleg": "Sources/Views/ReportView.swift:430-445; Sources/Report.swift:6",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erinnerung ans Messen",
+   "status": "geht",
+   "beleg": "Sources/ReminderPlan.swift:53-85",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Apple Health lesen und schreiben",
+   "status": "geht",
+   "beleg": "Sources/HealthSync.swift:145,252",
+   "bemerkung": "Am Gerät nicht geprüft"
+  },
+  {
+   "funktion": "Mehrere Personen",
+   "status": "geht",
+   "beleg": "Sources/People.swift:72",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Medikamente mit Name und Dosis (Einnahme)",
+   "status": "halb",
+   "beleg": "Sources/Models.swift:91-101 (nur Stichwort „Medikament“); gesucht: medikament, medication, tablette, arznei, dose",
+   "bemerkung": "Marktführer hat dafür einen eigenen Reiter (BILDSCHIRME.md B12, Videos 1 und 2)"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Arzt-Bericht gratis, ohne Konto und Werbung",
+   "beleg": "Sources/Views/ReportView.swift:430-445; SOLL.md Abschnitt 6"
+  },
+  {
+   "funktion": "Hinweis bei sehr hohen Werten mit Notruf je Land",
+   "beleg": "Sources/EmergencyCall.swift; Sources/VeryHighNotes.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 7,
+  "pflichtfragen": 1,
+  "unnoetig": [
+   "Plan-Seite nach den Fragen (PlanView)"
+  ],
+  "beleg": "Am Quelltext gezählt, ohne Zifferntasten: Begrüßung 1, Messzeiten 1, Ziel überspringen 1, Plan 1, Mitteilungen erlauben 1, Plus 1, Speichern 1. Recipe.swift:108-128, PlanView.swift:36-40, GoalQuestionView.swift"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 2
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "SOLL.md nennt 3 Zahlen + 2 bis 4 Antippen, selbst als offen markiert"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Medikamentenliste (Name, Dosis, seit wann) je Person auf dem iPhone; steht oben im PDF-Bericht. Keine Deutung, keine Empfehlung.",
+   "datei": "Sources/People.swift, Sources/Views/MeView.swift, Sources/Report.swift",
+   "abnahme": "Zwei Medikamente anlegen: beide stehen mit Dosis im PDF der richtigen Person; „Alle Daten löschen“ entfernt sie (Test)",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

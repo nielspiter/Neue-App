@@ -1,0 +1,116 @@
+{
+ "app": "Lichtprobe",
+ "stand": "03c58bef9",
+ "marktfuehrer": "CapCut (Feld vorbild); gemessen an dessen Foto-Bearbeitung",
+ "kern": [
+  {
+   "funktion": "Foto aus der Mediathek wählen",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:65-80; Werkstatt.swift:605",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Automatisch verbessern mit einem Tipp (Licht, Horizont, Gesicht)",
+   "status": "geht",
+   "beleg": "Sources/Views/BefundSeite.swift:213,226-240; Befund.swift:139-147; nachpruefung/Lichtprobe.md (bestanden)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Helligkeit von Hand und gerade drehen",
+   "status": "geht",
+   "beleg": "Sources/Views/BefundSeite.swift:220-223; Befund.swift:89-93; Views/StreifenSeite.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kontrast, Sättigung, Farbtemperatur von Hand",
+   "status": "halb",
+   "beleg": "Sources/Befund.swift:128-136 kennt nur Drehung, Licht, Schatten, Wärme; Wärme nur bei Farbbefund (:89-93)",
+   "bemerkung": "gesucht: Kontrast, Sättigung, CIColorControls ohne Treffer"
+  },
+  {
+   "funktion": "Zuschneiden / Seitenverhältnis",
+   "status": "fehlt",
+   "beleg": "gesucht: zuschneid, Seitenverhältnis, crop – nur interner Beschnitt (Werkstatt.swift:197-199, Befund.swift:325-328)",
+   "bemerkung": "docs/leitbild/videos/Lichtprobe/ZUSAMMENFASSUNG.md Aspect ratio in der Werkzeugleiste"
+  },
+  {
+   "funktion": "Filter",
+   "status": "fehlt",
+   "beleg": "gesucht: Filter-Auswahl, Look, preset – keine Oberfläche",
+   "bemerkung": "docs/leitbild/videos/Lichtprobe/ZUSAMMENFASSUNG.md Filters; Soll-Nische ohne Vorlagen"
+  },
+  {
+   "funktion": "Hintergrund entfernen / Objekte retuschieren",
+   "status": "fehlt",
+   "beleg": "gesucht: VNGenerateForegroundInstanceMask, retouch, Hintergrund – ohne Treffer",
+   "bemerkung": "docs/leitbild/videos/Lichtprobe/ZUSAMMENFASSUNG.md Remove background, Retouch; außerhalb der Soll-Nische"
+  },
+  {
+   "funktion": "Viele auf einmal bearbeiten",
+   "status": "geht",
+   "beleg": "Sources/Views/SerieView.swift",
+   "bemerkung": "nur Voll"
+  },
+  {
+   "funktion": "Vorher/Nachher vergleichen",
+   "status": "geht",
+   "beleg": "Sources/Views/VergleichFoto.swift; Views/ArchivView.swift:191",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "In voller Auflösung sichern, ohne Wasserzeichen, teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/FotoSeite.swift:318-324; Views/Bausteine.swift:176-177",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Video bearbeiten",
+   "status": "fehlt",
+   "beleg": "gesucht: AVAsset, video – keine Funktion",
+   "bemerkung": "feste Entscheidung: Video erst 1.1 (entscheidungen/fotobearbeitung.md), keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Sagt, was am Foto nicht stimmt, mit Begründung",
+   "beleg": "Sources/Befund.swift; BefundText.swift"
+  },
+  {
+   "funktion": "Probestreifen mit fünf Stufen; alles auf dem Gerät",
+   "beleg": "Sources/Views/StreifenSeite.swift; SOLL.md Abschnitt 5"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 4,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Code: Foto prüfen (Views/Wurzel.swift:30-34 öffnet direkt die Auswahl), Foto, Richten (BefundSeite.swift:213), In Fotos sichern (:279)"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 4
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: belegt sind 13 Schritte nur für Aufhellen eines Videoclips (docs/leitbild/videos/Lichtprobe/ZUSAMMENFASSUNG.md Kernabläufe), nicht vergleichbar"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Zuschneiden ergänzen (frei, Original, 1:1, 4:5, 9:16) als Schritt neben „Selbst einstellen“, zusammen mit Drehen gesichert",
+   "datei": "Apps/Lichtprobe/Sources/Befund.swift (Korrektur); Views/StreifenSeite.swift; Werkstatt.swift",
+   "abnahme": "Test: 4000×3000 mit 1:1 gesichert = 3000×3000; Rückgängig stellt Original her; Serie bleibt unbeschnitten",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Bei „Selbst einstellen“ immer auch Kontrast, Sättigung und Wärme anbieten (auch ohne Befund)",
+   "datei": "Apps/Lichtprobe/Sources/Befund.swift:89-93,128-160; Views/StreifenSeite.swift",
+   "abnahme": "Test: Foto ohne Befund hat fünf Punkte; je Stufe ändert sich Messwert in der richtigen Richtung; 0 = unverändert",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

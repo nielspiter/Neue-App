@@ -1,0 +1,142 @@
+{
+ "app": "BibelGlaube",
+ "stand": "22623613a",
+ "marktfuehrer": "YouVersion (zweiter Vergleich: Hallow)",
+ "kern": [
+  {
+   "funktion": "Bibel offline lesen, Buch/Kapitel/Vers direkt anspringen, weiterlesen",
+   "status": "geht",
+   "beleg": "Sources/Views/PickerViews.swift:70-72,264-287; Views/RootView.swift:132; Models.swift:424",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Aktuelle, gut verständliche deutsche Übersetzung",
+   "status": "halb",
+   "beleg": "Sources/Bible.swift:74-82",
+   "bemerkung": "deutsch nur Luther 1912 (gemeinfrei); neuere Ausgaben brauchen Lizenz"
+  },
+  {
+   "funktion": "Suche",
+   "status": "geht",
+   "beleg": "Sources/Bible.swift:216",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Markieren, Notiz, Lesezeichen, Export",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:5-30; Views/SettingsView.swift:269",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Schriftgröße und dunkle Darstellung",
+   "status": "geht",
+   "beleg": "Sources/Views/ReaderView.swift:272-273,551",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vorlesen mit mitlaufendem Vers und Tempo",
+   "status": "geht",
+   "beleg": "Sources/ReadAloud.swift:53-147,189-194; Views/ReaderView.swift:64,141",
+   "bemerkung": "Gerätestimme, keine Sprecheraufnahme; am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Lesepläne mit Fortschritt und Nachholen",
+   "status": "geht",
+   "beleg": "Sources/Plans.swift:64-87; Views/PlansView.swift:148,249,325",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tagesvers und Erinnerung",
+   "status": "geht",
+   "beleg": "Sources/Views/TodayView.swift:48-53,79; Reminder.swift:19",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vers als Text teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/TodayView.swift:134; Views/ReaderView.swift:784",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vers als Bild teilen",
+   "status": "fehlt",
+   "beleg": "Suche ImageRenderer/UIGraphicsImageRenderer/Transferable/shareImage in Sources ohne Treffer",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Widget mit Tagesvers",
+   "status": "fehlt",
+   "beleg": "Suche WidgetKit/WidgetBundle/app-extension in Sources und project.yml ohne Treffer",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gemeinsam mit Freunden lesen",
+   "status": "fehlt",
+   "beleg": "Suche friend/Freund/CloudKit: kein Konto, keine Gruppen (project.yml)",
+   "bemerkung": "braucht Server; Entscheidung des Inhabers, keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Kein Konto, keine Datenweitergabe, Text auf dem Gerät",
+   "beleg": "Sources/Bible.swift; Models.swift:429"
+  },
+  {
+   "funktion": "Nachsprechen/Merken: Entdecken nach Thema",
+   "beleg": "Sources/Views/DiscoverView.swift:54-170"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 4,
+  "pflichtfragen": 3,
+  "unnoetig": [
+   "Drei Fragen (Erfahrung, Minuten, Zeit) vor dem ersten Lesen; sie ändern nur Planvorschlag und Erinnerung, nicht den Text"
+  ],
+  "beleg": "Geschätzt am Code: Weiter (WelcomeView.swift:64), drei Antworten (Recipe.swift:137-163); danach steht der Tagesvers (TodayView.swift:48). Ob danach noch eine Plan-/Bezahlseite kommt, ist aus Apps/ allein nicht gemessen."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 0
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: Leitbild-Videos zeigen den Onboarding-Ablauf von YouVersion nicht"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Die drei Einstiegsfragen aus dem Pflichtweg nehmen: nach „Weiter“ direkt zu Heute; Planvorschlag und Erinnerung dort anbieten, wo man einen Plan beginnt",
+   "datei": "Apps/BibelGlaube/Sources/Views/WelcomeView.swift; Recipe.swift:137-190; Views/TodayView.swift",
+   "abnahme": "Erster Start: 1 Antippen bis zum Tagesvers, 0 Pflichtfragen; Planvorschlag weiter erreichbar",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Widget „Vers des Tages“ (Home- und Sperrbildschirm), Text aus der mitgelieferten Bibel",
+   "datei": "Apps/BibelGlaube/project.yml; neu Widget-Ziel; Sources/DailyVerse.swift",
+   "abnahme": "Widget zeigt denselben Vers wie „Heute“ in der gewählten Übersetzung, wechselt um Mitternacht, ohne Netz",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Vers als Bild teilen: vorhandene Buchbilder als Hintergrund, Stelle und Ausgabe darauf",
+   "datei": "Apps/BibelGlaube/Sources/Views/TodayView.swift; Views/ReaderView.swift",
+   "abnahme": "Aus Heute und Leser in 2 Antippen ein Bild im Teilen-Blatt; längster Vers passt lesbar",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM4",
+   "was": "Neuere deutsche Übersetzung aufnehmen (Lizenz oder freie moderne Ausgabe klären)",
+   "datei": "Apps/BibelGlaube/Sources/Bible.swift; Resources/Bibel",
+   "abnahme": "Übersetzung wählbar, offline, Versvergleich und Markierungen stimmen; Nutzungsrecht schriftlich",
+   "wirkung": "mittel",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  }
+ ]
+}

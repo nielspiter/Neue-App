@@ -1,0 +1,130 @@
+{
+ "app": "Startbahn",
+ "stand": "a14a8a6c5",
+ "marktfuehrer": "Flighty",
+ "kern": [
+  {
+   "funktion": "Flug nur mit Nummer und Tag anlegen (Daten kommen selbst)",
+   "status": "fehlt",
+   "beleg": "Sources/Views/AddFlightView.swift:274-277 (leerer FlightDraft); Views/ManualFlightView.swift:102-108; Suche URLSession in Sources ohne Treffer",
+   "bemerkung": "Flughäfen und Zeiten tippt der Nutzer; braucht Flugdatendienst"
+  },
+  {
+   "funktion": "Live-Status, Verspätung, Gate",
+   "status": "fehlt",
+   "beleg": "Suche URLSession/BGTask in Sources und project.yml ohne Treffer",
+   "bemerkung": "von Hand eintragbar (Views/ManualFlightView.swift:126-127)"
+  },
+  {
+   "funktion": "Mitteilung bei Änderung",
+   "status": "fehlt",
+   "beleg": "Suche remoteNotification/URLSession ohne Treffer",
+   "bemerkung": "folgt aus fehlenden Flugdaten"
+  },
+  {
+   "funktion": "Countdown auf Sperrbildschirm / Widget",
+   "status": "fehlt",
+   "beleg": "Suche ActivityKit/WidgetKit in Sources und project.yml ohne Treffer",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Flüge aus Kalender übernehmen",
+   "status": "fehlt",
+   "beleg": "Suche EventKit/Kalender in Sources ohne Treffer",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bordkarte scannen",
+   "status": "geht",
+   "beleg": "Sources/Views/BoardingPassScanView.swift:52,135-165; Views/AddFlightView.swift:281-289",
+   "bemerkung": "Zeiten danach von Hand; am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Erinnerungen vor dem Flug",
+   "status": "geht",
+   "beleg": "Sources/StartbahnApp.swift:105-118,130-142",
+   "bemerkung": "nur mit Plus"
+  },
+  {
+   "funktion": "Umstieg und Anschlussrisiko",
+   "status": "geht",
+   "beleg": "Sources/FlightData.swift:104-155",
+   "bemerkung": "rechnet mit eingetragenen Zeiten"
+  },
+  {
+   "funktion": "Logbuch mit Zahlen und Export",
+   "status": "geht",
+   "beleg": "Sources/FlightData.swift:157-184; Views/LogbookView.swift:181",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Flug teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/FlightDetailView.swift:23,63,143-146",
+   "bemerkung": "Text, keine Live-Verfolgung"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Entschädigung nach EU 261 mit Schreiben",
+   "beleg": "Sources/Eu261.swift:149-250; Views/RightsView.swift; Views/LetterView.swift"
+  },
+  {
+   "funktion": "Alles ohne Konto auf dem iPhone",
+   "beleg": "Sources/Views/ProfileView.swift:104"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 11,
+  "pflichtfragen": 0,
+  "unnoetig": [
+   "Flughäfen und Uhrzeiten einzeln eintragen, weil keine Flugdaten geladen werden"
+  ],
+  "beleg": "Geschätzt am Code ohne Tastatureingaben: Weiter (Einstieg.swift:32), Weiter nach Flugnummer (AddFlightView.swift:179), Start und Ziel wählen je 2 (ManualFlightView.swift:105,107), Abflug und Ankunft je 2 (:106,108), Sichern (:62)."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 9
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: keine belegte Zählung für Flighty"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Flugdaten holen (Strecke, Zeiten, Gate, Verspätung) über einen Flugdatendienst per Proxy, mit Mitteilung bei Änderung",
+   "datei": "Apps/Startbahn/Sources/FlightData.swift, FlightDraft.swift, Views/AddFlightView.swift",
+   "abnahme": "Nummer+Tag genügt: höchstens 4 Antippen bis zum Flug; Verspätung erscheint ohne Tippen",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  },
+  {
+   "id": "FM2",
+   "was": "Flüge aus dem iPhone-Kalender vorschlagen (Flugnummer, Orte, Zeiten auf dem Gerät lesen)",
+   "datei": "Apps/Startbahn/Sources (neu), Views/AddFlightView.swift",
+   "abnahme": "Test: Kalendereintrag „OS 123 VIE–FRA“ wird als vorausgefüllter Entwurf angeboten; ohne Erlaubnis bleibt Handweg",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Live-Aktivität mit Countdown bis Einsteigen/Abflug aus den eingetragenen Zeiten (ohne Server)",
+   "datei": "Apps/Startbahn/project.yml; neu Widget-Ziel",
+   "abnahme": "Am Flugtag Countdown auf dem Sperrbildschirm, auch im Flugmodus; Zeiten stimmen mit dem Flug überein",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM4",
+   "was": "Schon einmal eingetragene Flugnummer füllt Start, Ziel und Uhrzeiten vor (bestätigen statt neu tippen)",
+   "datei": "Apps/Startbahn/Sources/FlightDraft.swift; Views/AddFlightView.swift",
+   "abnahme": "Zweiter Eintrag derselben Nummer: mindestens 8 Antippen weniger; Werte bleiben änderbar",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

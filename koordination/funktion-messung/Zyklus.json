@@ -1,0 +1,95 @@
+{
+ "app": "Zyklus",
+ "stand": "7b366b8df",
+ "marktfuehrer": "Flo (Abgleich Clue)",
+ "kern": [
+  {
+   "funktion": "Periode mit einem Tipp eintragen und nachtragen",
+   "status": "geht",
+   "beleg": "Sources/Views/TodayView.swift:393; Sources/Diary.swift:80; Sources/Views/CalendarView.swift:475",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vorhersage der nächsten Periode",
+   "status": "geht",
+   "beleg": "Sources/CycleMath.swift:401",
+   "bemerkung": "Regelfehler stehen in der Prüfung"
+  },
+  {
+   "funktion": "Fruchtbare Tage geschätzt",
+   "status": "geht",
+   "beleg": "Sources/CycleMath.swift:456",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Symptome, Stimmung, Temperatur, Tests eintragen",
+   "status": "geht",
+   "beleg": "Sources/Views/EntryView.swift:472",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kalender",
+   "status": "geht",
+   "beleg": "Sources/Views/CalendarView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf und Muster",
+   "status": "geht",
+   "beleg": "Sources/Views/HistoryView.swift; Sources/Estimates.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erinnerungen",
+   "status": "geht",
+   "beleg": "Sources/ReminderPlan.swift:72-125",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Frühere Daten übernehmen (Apple Health)",
+   "status": "fehlt",
+   "beleg": "gesucht: HealthKit, HKSample, Apple Health in Sources und project.yml; nur CSV-Einlesen MeView.swift:187",
+   "bemerkung": "SOLL: „später“; Daten bleiben auf dem iPhone"
+  },
+  {
+   "funktion": "Wissensartikel zum Zyklus",
+   "status": "halb",
+   "beleg": "Sources/Views/TodayView.swift (kurzer Text je Phase); SOLL.md Abschnitt 6",
+   "bemerkung": "Bewusst knapp; keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Alles auf dem iPhone, Sperre mit Face ID",
+   "beleg": "Sources/Lock.swift:98-106"
+  },
+  {
+   "funktion": "Bericht für die Frauenärztin (PDF/CSV)",
+   "beleg": "Sources/Views/HistoryView.swift:880-896"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 8,
+  "pflichtfragen": 5,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt: Begrüßung, Ziel, Zykluslänge, Periodenlänge je 1, Geburtsjahr 2, letzte Periode 2. StartFlow.swift:15-35,87-160, PlanView.swift:30"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 1
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "Videos nennen nur eine lange Einstiegsstrecke, ohne Zählung"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Perioden aus Apple Health einlesen (mit Erlaubnis, nur lesen), im Einstieg bei „letzte Periode“ und unter „Ich“.",
+   "datei": "project.yml, neue Datei Sources/HealthSync.swift, Sources/Views/PlanView.swift, Sources/Views/MeView.swift",
+   "abnahme": "Testdaten mit 6 Zyklen: alle erscheinen im Verlauf ohne Doppel, Vorhersage rechnet damit; ohne Erlaubnis geht alles wie bisher",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

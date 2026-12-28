@@ -1,0 +1,91 @@
+{
+ "app": "MedizinWissen",
+ "stand": "4c94e5c37",
+ "marktfuehrer": "AMBOSS",
+ "kern": [
+  {
+   "funktion": "Fragen zum Kreuzen mit Erklärung",
+   "status": "geht",
+   "beleg": "Sources/Views/LearnView.swift:361-500; Sources/Recipe.swift:112-121",
+   "bemerkung": "Aus eigenen Unterlagen; KI ungeprüft"
+  },
+  {
+   "funktion": "Wiederholung in Abständen",
+   "status": "geht",
+   "beleg": "Sources/Views/LearnView.swift:494; Sources/Repetition.swift:161-170",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Prüfung auf Zeit mit Auswertung",
+   "status": "geht",
+   "beleg": "Sources/Views/PracticeView.swift:43; Sources/Views/ExamView.swift:231",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Stand und Schwächen je Fach",
+   "status": "geht",
+   "beleg": "Sources/Views/ProfileScreen.swift:215-233; Sources/Views/PracticeView.swift:320-345",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Lernplan bis zur Prüfung mit Erinnerung",
+   "status": "geht",
+   "beleg": "Sources/Views/PlanView.swift:33; Sources/Views/ProfileScreen.swift:198-205",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Eigene Unterlagen als Datei (PDF-Skript) einlesen",
+   "status": "fehlt",
+   "beleg": "gesucht: fileImporter, PDFKit, PDFDocument, .pdf in Sources; nur Kamera und einzelne Bilder aus der Mediathek",
+   "bemerkung": "Bei AMBOSS nicht Kern; für „Aus deinem Skript“ entscheidend, Skripte sind meist PDF"
+  },
+  {
+   "funktion": "Karten bearbeiten, suchen, für Anki ausgeben",
+   "status": "geht",
+   "beleg": "Sources/Views/DecksView.swift:116,416,461-500",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Nachschlage-Bibliothek",
+   "status": "fehlt",
+   "beleg": "SOLL.md Abschnitt 1 und Nachtrag 21:15",
+   "bemerkung": "Bewusst nicht (Haftung, Lizenzen); keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Karten aus dem eigenen Skript mit Belegstelle",
+   "beleg": "Sources/SourceFinder.swift; Sources/Evidence.swift"
+  },
+  {
+   "funktion": "Offener Export für Anki",
+   "beleg": "Sources/Views/DecksView.swift:461-500"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 10,
+  "pflichtfragen": 3,
+  "unnoetig": [
+   "Lernminuten je Tag ändern die ersten Karten nicht (Recipe.swift:155-163); Einstieg ist im Soll festgelegt, keine Aufgabe"
+  ],
+  "beleg": "Am Quelltext gezählt (eine Seite): Begrüßung 1, 3 Fragen, Lernplan 1, Kamera 1, Zustimmung, Kamera-Erlaubnis, Auslöser, Auswerten je 1. MedizinWissenApp.swift:25-45, Recipe.swift:112-121,135-165"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "kein belastbarer Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "PDF aus „Dateien“ einlesen: Seiten wählen (bis 4 je Durchgang), auf dem iPhone in Bilder wandeln, durch dieselbe Schwärzung, Zustimmung und Auswertung.",
+   "datei": "Sources/Views/RootView.swift, Sources/Recipe.swift (presetImages des Kerns)",
+   "abnahme": "Ein 20-seitiges PDF: gewählte Seiten ergeben Karten mit Belegstelle; Schwärzung greift wie beim Foto (Test)",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "app": "Hausrunde",
+ "stand": "6f91a6233",
+ "marktfuehrer": "Strava (Feld vorbild)",
+ "kern": [
+  {
+   "funktion": "GPS-Aufzeichnung Lauf/Rad/Gehen, auch gesperrt",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:82-100; Track/Recorder.swift:336-366; pruefung-apps/nachpruefung/Hausrunde.md Lauf 12",
+   "bemerkung": "am Gerät unbelegt"
+  },
+  {
+   "funktion": "Pause, Auto-Pause, Beenden, Speichern, Rettung nach Abbruch",
+   "status": "geht",
+   "beleg": "Sources/Views/RecordView.swift:340-388; Track/Recorder.swift:212-297; Views/SummaryView.swift:686",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Live-Werte und Sperrbildschirm-Anzeige",
+   "status": "geht",
+   "beleg": "Sources/Views/RecordView.swift; LiveRun.swift:47-63; Widget/LapioWidget.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Streckendarstellung nach der Einheit",
+   "status": "halb",
+   "beleg": "Sources/Views/Graphics.swift; koordination/entscheidungen/laufen.md (eigener Umriss statt Karte)",
+   "bemerkung": "Umriss ohne Karte ist feste Entscheidung, keine Aufgabe"
+  },
+  {
+   "funktion": "Abschnitte je km und Höhenprofil",
+   "status": "geht",
+   "beleg": "Sources/Views/SummaryView.swift:181-249; Track/RouteBook.swift:97-121; Views/Graphics.swift:145",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bestleistungen",
+   "status": "geht",
+   "beleg": "Sources/Views/MeView.swift:258-300",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf mit Wochen-, Monats-, Jahresbilanz",
+   "status": "geht",
+   "beleg": "Sources/Views/HistoryView.swift:38-45",
+   "bemerkung": "Monat/Jahr mit Plus"
+  },
+  {
+   "funktion": "Wochenziel",
+   "status": "geht",
+   "beleg": "Sources/Views/MeView.swift:52-64; Views/TodayView.swift:273-289",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Eigene Strecken erkennen und vergleichen (statt Segmente)",
+   "status": "geht",
+   "beleg": "Sources/Track/RouteBook.swift; Views/RoutesView.swift",
+   "bemerkung": "Vergleich nur mit sich selbst"
+  },
+  {
+   "funktion": "Uhr-Läufe übernehmen / Apple Health",
+   "status": "geht",
+   "beleg": "Sources/HealthLink.swift:16-35,340; Views/MeView.swift:110-127",
+   "bemerkung": "am Gerät unbelegt; keine eigene Watch-App"
+  },
+  {
+   "funktion": "Puls aus Apple Health anzeigen",
+   "status": "fehlt",
+   "beleg": "Sources/HealthLink.swift:23-35 liest keinen Puls; gesucht: heartRate, bpm, Herzfrequenz ohne Treffer; SOLL.md Abschnitt 8 sieht Lesen vor",
+   "bemerkung": "bei Läufen der Watch liegt der Puls schon in Health"
+  },
+  {
+   "funktion": "Teilen (Bild, GPX)",
+   "status": "geht",
+   "beleg": "Sources/Views/SummaryView.swift:450-453; Views/ShareCard.swift; Library.swift:409",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Routen planen / Karte erkunden",
+   "status": "fehlt",
+   "beleg": "gesucht: MapKit, Route planen – ohne Treffer",
+   "bemerkung": "docs/leitbild/videos/Hausrunde/ZUSAMMENFASSUNG.md Reiter Maps; bräuchte Kartendienst (Daten verlassen das Handy), keine Aufgabe"
+  },
+  {
+   "funktion": "Feed, Kudos, Folgen",
+   "status": "fehlt",
+   "beleg": "SOLL.md Abschnitt 7 (Vermeiden)",
+   "bemerkung": "feste Entscheidung"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Hausrunden automatisch erkennen und live gegen die eigene Bestzeit laufen",
+   "beleg": "Sources/Track/RouteBook.swift; Track/Rival.swift"
+  },
+  {
+   "funktion": "Alles lokal, ohne Konto; Teilbild ohne Wohnbereich",
+   "beleg": "Sources/Views/ShareCard.swift; SOLL.md Abschnitt 6"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 7,
+  "pflichtfragen": 2,
+  "unnoetig": [
+   "Frage nach dem Wochenziel: ändert das erste Ergebnis nicht, Vorgabe 20 km ist in „Ich“ mit −/+ änderbar"
+  ],
+  "beleg": "Am Code: Weiter, Sportart, Wochenziel (Views/StartFragen.swift:30-41,97-115), Los (Views/PlanView.swift), Start, Beenden 2 s halten (RecordView.swift:370), Speichern (SummaryView.swift:686); dazu Standort-Freigabe"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": 4,
+  "beleg": "docs/leitbild/videos/Hausrunde/ZUSAMMENFASSUNG.md Kernabläufe 1: je nach Video ca. 4 bis 11 Tipps bis zum Speichern; hier der kleinste belegte Wert"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Puls aus Apple Health lesen und in der Auswertung zeigen (Schnitt und Höchstwert) für Einheiten, zu denen Health Werte hat; ohne Werte keine Zeile",
+   "datei": "Apps/Hausrunde/Sources/HealthLink.swift; Views/SummaryView.swift",
+   "abnahme": "Test mit Attrappe: Werte im Zeitraum → Schnitt/Max stehen da; keine Werte → nichts; Datenschutz-Text nennt das Lesen",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Wochenziel-Frage aus dem ersten Start nehmen (Vorgabe 20 km bleibt, Ändern in „Ich“)",
+   "datei": "Apps/Hausrunde/Sources/Views/StartFragen.swift",
+   "abnahme": "Erster Start: ein Antippen und eine Pflichtfrage weniger; Wochenband zeigt Vorgabe",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

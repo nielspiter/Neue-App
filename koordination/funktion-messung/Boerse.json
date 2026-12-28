@@ -1,0 +1,123 @@
+{
+ "app": "Boerse",
+ "stand": "f3b7f0b7f",
+ "marktfuehrer": "getquin (zweiter: TradingView)",
+ "kern": [
+  {
+   "funktion": "Abrechnung aus Foto, Scan oder PDF einlesen (auch mehrere)",
+   "status": "geht",
+   "beleg": "Sources/Views/ErfassenView.swift:83,374,1640; DokumentLeser.swift:181-200; project.yml:41-46; Views/RootView.swift:28",
+   "bemerkung": "Texterkennung auf dem Gerät; an echten Belegen nur laut Nachprüfung am Quelltext"
+  },
+  {
+   "funktion": "Von Hand eintragen und korrigieren",
+   "status": "geht",
+   "beleg": "Sources/Views/ErfassenView.swift:307; Views/PositionView.swift:524,655",
+   "bemerkung": "laut Nachprüfung 28.12. bestanden"
+  },
+  {
+   "funktion": "Bestand in einem Zug übernehmen (Depotauszug oder Broker-Anbindung)",
+   "status": "halb",
+   "beleg": "Sources/DokumentLeser.swift:966-975; Views/ErfassenView.swift:527",
+   "bemerkung": "Depotauszug wird erkannt, aber nicht übernommen (nur Hinweis); keine Broker-Anbindung"
+  },
+  {
+   "funktion": "Aktueller Wert mit laufenden Kursen",
+   "status": "halb",
+   "beleg": "Sources/Models.swift:139; Views/PositionView.swift:119-120,655; Suche URLSession in Sources ohne Treffer",
+   "bemerkung": "Kurs nur vom Beleg oder von Hand, mit Stand-Datum"
+  },
+  {
+   "funktion": "Gewinn/Verlust je Position und gesamt",
+   "status": "geht",
+   "beleg": "Sources/Rechner.swift:19,114-119",
+   "bemerkung": "rechnet mit dem eingetragenen Kurs"
+  },
+  {
+   "funktion": "Wertentwicklung über die Zeit als Kurve",
+   "status": "fehlt",
+   "beleg": "Suche import Charts und wertentwicklung/performance in Sources ohne Treffer",
+   "bemerkung": "ohne Kursverlauf nicht richtig möglich"
+  },
+  {
+   "funktion": "Dividenden/Ausschüttungen nach Monat",
+   "status": "geht",
+   "beleg": "Sources/Views/AusschuettungenView.swift:29,179",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Aufteilung nach Land, Branche, Anbieter",
+   "status": "halb",
+   "beleg": "Sources/Models.swift:109-144",
+   "bemerkung": "Angaben werden nicht aus dem Beleg gesetzt, Nutzer pflegt sie selbst (Plus)"
+  },
+  {
+   "funktion": "Kursalarm und Merkliste",
+   "status": "fehlt",
+   "beleg": "Suche alarm/watchlist/URLSession in Sources ohne Treffer",
+   "bemerkung": "braucht Kursdienst; bewusst nicht (Soll laut Prüfung 3/11)"
+  },
+  {
+   "funktion": "App-Sperre",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:57; AppSperre.swift",
+   "bemerkung": "am Gerät ungeprüft"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Jede Zahl führt zur Zeile auf dem Beleg",
+   "beleg": "Sources/Belegbeweis.swift; Views/BelegAusschnitt.swift"
+  },
+  {
+   "funktion": "Freibetrag, KESt/Verrechnungssteuer und Kosten im Jahr",
+   "beleg": "Sources/Rechner.swift; Steuerseite.swift"
+  },
+  {
+   "funktion": "Liest auf dem Gerät, ohne Bankzugang",
+   "beleg": "Sources/DokumentLeser.swift:181-200"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 7,
+  "pflichtfragen": 1,
+  "unnoetig": [],
+  "beleg": "Geschätzt am Code: Weiter (Einstieg.swift:58), Land DE/AT/CH (Recipe.swift:91-103; ändert die Steuerrechnung), Erfassen (RootView.swift:136), PDF oder Foto (ErfassenView.swift:289-290), Datei wählen ca. 2, Speichern. Rückfragen der Prüfseite je nach Beleg zusätzlich."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 5
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: keine belegte Zählung für getquin"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Depotauszug übernehmen: jede Zeile mit ISIN, Stück und Kurs als Bestand vorschlagen, Einstand als „unbekannt“ lassen und nie als Kauf buchen",
+   "datei": "Apps/Boerse/Sources/DokumentLeser.swift; Views/ErfassenView.swift; Models.swift",
+   "abnahme": "Auszug mit 5 Titeln ergibt nach einer Prüfung 5 Positionen; ohne Einstand wird kein Gewinn gezeigt (Test mit Musterauszügen)",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Tages- und Verlaufskurse je ISIN über einen Kursdienst (Wert aktuell, Wertentwicklung als Kurve)",
+   "datei": "Apps/Boerse/Sources (neu), Models.swift, Views/DepotView.swift",
+   "abnahme": "Wert ändert sich ohne Tippen, Quelle und Stand stehen dabei; ohne Netz bleibt der letzte Kurs",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  },
+  {
+   "id": "FM3",
+   "was": "Land, Branche und Anbieter aus mitgelieferter ISIN-Tabelle bzw. ISIN-Länderkennung vorschlagen, als Vorschlag gekennzeichnet",
+   "datei": "Apps/Boerse/Sources/Models.swift; Views/AuswertungView.swift",
+   "abnahme": "Nach Import eines Beispielbelegs ist „Anbieter“ für bekannte ETFs gefüllt und änderbar; bei Unbekanntem bleibt „offen“",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

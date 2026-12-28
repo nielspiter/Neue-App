@@ -1,0 +1,101 @@
+{
+ "app": "Wohnidee",
+ "stand": "03997e1bf",
+ "marktfuehrer": "Home AI (Vorbild; Abgleich AI Decor)",
+ "kern": [
+  {
+   "funktion": "Foto ergibt Vorschlag für genau diesen Raum (Stil, Farben, Schritte, Preise)",
+   "status": "geht",
+   "beleg": "Sources/Views/StylePickerView.swift:100-105; Sources/Views/RootView.swift:97-117; Sources/Recipe.swift:108-126",
+   "bemerkung": "KI ungeprüft; Fall ohne KI-Adresse ist in der Prüfung gemeldet (N1)"
+  },
+  {
+   "funktion": "Neu gestaltetes Bild des eigenen Raums",
+   "status": "fehlt",
+   "beleg": "SOLL.md Abschnitt 10 Stufe 2; gesucht: imageGen, generatedImage, after/nachher in Sources (nur eigenes Nachher-Foto, Models.swift:218)",
+   "bemerkung": "Kern des Marktführers; Kosten je Bild"
+  },
+  {
+   "funktion": "Stil wählen, anderen Stil probieren",
+   "status": "geht",
+   "beleg": "Sources/Views/StylePickerView.swift:100-135; Sources/Views/RootView.swift:82",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Außen, Garten, Farbe & Boden, ein Teil ersetzen",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:162-174; Sources/Recipe.swift:96-103",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Vorbild-Foto als Stil",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:96,113-117",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Wandfarbe am eigenen Foto ausprobieren",
+   "status": "geht",
+   "beleg": "Sources/Views/PaintView.swift:107,286,359",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vorher/Nachher ansehen",
+   "status": "halb",
+   "beleg": "Sources/Views/PaintView.swift:286; Sources/Views/RaumFoto.swift:565",
+   "bemerkung": "Nur Farbprobe und eigenes Nachher-Foto, kein erzeugtes Nachher"
+  },
+  {
+   "funktion": "Räume speichern und wiederfinden",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:133-143; Sources/Views/RoomsView.swift:91",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ergebnis teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/RoomsView.swift:200,375; Sources/Views/ProposalView.swift:646",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erstes Ergebnis ohne Konto und ohne Bezahlseite",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:53; Sources/WohnideeApp.swift:41-52",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Umsetzungsliste mit Preisen, Einkaufsliste und Budgetstrecke",
+   "beleg": "Sources/Views/PlanTab.swift:179; Sources/Models.swift:361"
+  },
+  {
+   "funktion": "Möbel maßstäblich stellen",
+   "beleg": "Sources/Views/LayoutPlanView.swift:6"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 6,
+  "pflichtfragen": 1,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt: Begrüßung 1, Miete/Eigentum 1, „Vorschlag machen“ 1, Zustimmung, Kamera-Erlaubnis, Auslöser je 1. WohnideeApp.swift:35-55, RootView.swift:97, Recipe.swift:117. Auf dem Gerät nicht geprüft"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "SOLL.md nennt „geschätzt 5–6“ ohne Zählung; kein Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Neu gestaltetes Bild des eigenen Raums (Stufe 2) mit Vorher/Nachher-Schieber; braucht Bild-KI im Vermittlungsdienst.",
+   "datei": "proxy/src/recipes/interior.ts, proxy/src/index.ts, Sources/Views/ProposalView.swift",
+   "abnahme": "Aus einem Raumfoto kommt ein Bild, in dem Fenster und Türen an gleicher Stelle bleiben; Schieber vorher/nachher; Kosten je Bild gemessen",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  }
+ ]
+}

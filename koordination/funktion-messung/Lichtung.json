@@ -1,0 +1,116 @@
+{
+ "app": "Lichtung",
+ "stand": "1d529cacd",
+ "marktfuehrer": "Cleanup: Speicher-Reiniger (Codeway) (Feld vorbild)",
+ "kern": [
+  {
+   "funktion": "Ähnliche Fotos/Serien finden mit bestem Bild",
+   "status": "geht",
+   "beleg": "Sources/Engine/SeriesGrouping.swift; Views/SeriesViews.swift; Engine/LibraryStore.swift:391",
+   "bemerkung": "nachpruefung/Lichtung.md: am Quelltext bestanden"
+  },
+  {
+   "funktion": "Exakte Duplikate",
+   "status": "geht",
+   "beleg": "Sources/Engine/LibraryStore.swift:392; Engine/LibraryScanner.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bildschirmfotos finden und löschen",
+   "status": "geht",
+   "beleg": "Sources/Engine/LibraryStore.swift:400; Views/ExpiredView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Große Videos nach Größe, Bildschirmaufnahmen",
+   "status": "geht",
+   "beleg": "Sources/Views/AreaViews.swift:17-35,148",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Unscharfe Fotos als eigener Bereich",
+   "status": "fehlt",
+   "beleg": "Sources/Engine/Models.swift:4-5 Bereiche ohne „unscharf“; gesucht: blurred, unscharf, verwackelt – nur als Grund innerhalb einer Serie",
+   "bemerkung": "docs/leitbild/videos/Lichtung/ZUSAMMENFASSUNG.md Declutter/Blurred"
+  },
+  {
+   "funktion": "Videos komprimieren statt löschen",
+   "status": "fehlt",
+   "beleg": "gesucht: compress, komprimier, verkleinern, AVAssetExportSession – ohne Treffer",
+   "bemerkung": "docs/leitbild/videos/Lichtung/ZUSAMMENFASSUNG.md Reiter Compress / Schnellstart Compress"
+  },
+  {
+   "funktion": "Wisch-Durchgang behalten/weg",
+   "status": "geht",
+   "beleg": "Sources/Views/PassView.swift; Engine/LibraryStore.swift:238-242",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gesammelt löschen mit Rückfrage und Bilanz",
+   "status": "geht",
+   "beleg": "Sources/Engine/LibraryStore.swift:566,653; Views/BalanceView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erkannter Speichergewinn in MB",
+   "status": "geht",
+   "beleg": "Sources/Engine/ByteFormat.swift; Engine/PhotoSource.swift:143",
+   "bemerkung": "Schätzwerte gekennzeichnet"
+  },
+  {
+   "funktion": "Kontakte zusammenführen",
+   "status": "fehlt",
+   "beleg": "SOLL.md Abschnitt 8",
+   "bemerkung": "feste Entscheidung"
+  },
+  {
+   "funktion": "Kalender / E-Mail aufräumen",
+   "status": "fehlt",
+   "beleg": "SOLL.md Abschnitt 8",
+   "bemerkung": "feste Entscheidung"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Abgelaufene Bildschirmfotos (Tickets, Codes) mit Datum erkennen",
+   "beleg": "Sources/Engine/ExpiryParser.swift; Engine/SureRule.swift"
+  },
+  {
+   "funktion": "Grund an jedem Vorschlag, Durchsicht gratis, ohne Wochenabo",
+   "beleg": "Sources/Engine/Models.swift:586-588; SOLL.md Abschnitte 6-7"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 6,
+  "pflichtfragen": 1,
+  "unnoetig": [],
+  "beleg": "Am Code: Weiter (Views/IntroView.swift:38), Ziel wählen (:109, ändert die Hauptaktion in StartView.swift:103-149), Zugriff erlauben (Views/AccessView.swift:41-53), Hauptaktion, Löschen, iOS-Bestätigung; dazu iOS-Fotofreigabe"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": 8,
+  "beleg": "docs/leitbild/videos/Lichtung/ZUSAMMENFASSUNG.md Kernablauf am Beispiel CleanMyPhone: ca. 8–10 Tipps (nicht Cleanup selbst)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Große Videos verkleinern: auf dem Gerät neu kodieren, Größe vorher/nachher zeigen, neue Fassung sichern und Original erst nach Rückfrage löschen (Datum/Ort behalten)",
+   "datei": "Apps/Lichtung/Sources/Views/AreaViews.swift; Engine/PhotoSource.swift",
+   "abnahme": "Test: 4K-Testvideo wird kleiner, Aufnahmedatum und Ort bleiben; Abbruch oder kein Platz lässt Original unverändert; Original wird nie ohne Bestätigung gelöscht",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Bereich „Unscharf“: verwackelte Einzelfotos zum Prüfen anbieten (nie vorausgewählt), mit der vorhandenen Schärfemessung",
+   "datei": "Apps/Lichtung/Sources/Engine/LibraryScanner.swift; Models.swift; Views/AreaViews.swift",
+   "abnahme": "Test: verwackelte Beispielbilder stehen im Bereich, scharfe und Favoriten nicht; nichts ist vorgewählt",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

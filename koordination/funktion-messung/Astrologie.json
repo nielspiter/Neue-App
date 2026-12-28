@@ -1,0 +1,131 @@
+{
+ "app": "Astrologie",
+ "stand": "3d1d872bc",
+ "marktfuehrer": "Co–Star (zweiter: Nebula)",
+ "kern": [
+  {
+   "funktion": "Geburtsdaten mit Ort, Zeitzone und unbekannter Uhrzeit",
+   "status": "geht",
+   "beleg": "Sources/Views/BirthSetupView.swift:24-57,82-90,130-160; Views/RootView.swift:65-70",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Geburtshoroskop als Rad mit Stellungen, Aszendent, Häusern",
+   "status": "geht",
+   "beleg": "Sources/Views/ChartScreen.swift:49-57,87-115",
+   "bemerkung": "Rechnung laut Nachprüfung 28.12. sehr gut"
+  },
+  {
+   "funktion": "Deutung der eigenen Stellungen (Zeichen und Häuser)",
+   "status": "halb",
+   "beleg": "Sources/Views/ChartScreen.swift:73-84,100-105,173-180",
+   "bemerkung": "Text je Gestirn nur nach Zeichen; Haus wird als Zahl gezeigt, nicht erklärt"
+  },
+  {
+   "funktion": "Persönliches Tageshoroskop mit Tun/Lassen",
+   "status": "geht",
+   "beleg": "Sources/Model/DailyText.swift:17-25; Views/TodayView.swift:79,313-315",
+   "bemerkung": "Grund je Satz antippbar"
+  },
+  {
+   "funktion": "Ausblick: morgen / Woche / Monat",
+   "status": "fehlt",
+   "beleg": "Sources/Views/TodayView.swift:6-200 (nur heutiger Tag); Suche tomorrow/morgen/weekly/ausblick/forecast in Views, Model, Astro ohne Treffer",
+   "bemerkung": "Nebula hat Gestern/Heute/Morgen/Woche/Monat/Jahr (Leitbild Video 10)"
+  },
+  {
+   "funktion": "Aktuelle Transite mit Dauer",
+   "status": "geht",
+   "beleg": "Sources/Views/TodayView.swift:213-260; Model/AppRules.swift:223",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vergleich mit anderer Person",
+   "status": "geht",
+   "beleg": "Sources/Views/ChartScreen.swift:251-300,344-392,436",
+   "bemerkung": "zwei Personen frei, mehr mit Kauf"
+  },
+  {
+   "funktion": "Tägliche Mitteilung",
+   "status": "geht",
+   "beleg": "Sources/Model/AppRules.swift:66-77; Views/RootView.swift:72-74; Views/ProfileScreen.swift:97",
+   "bemerkung": "am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Mondphase, Auf- und Untergang",
+   "status": "geht",
+   "beleg": "Sources/Astro/SkyDay.swift:123-147; Views/SkyScreen.swift:156-159",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Teilen des Tagessatzes",
+   "status": "geht",
+   "beleg": "Sources/Views/TodayView.swift:191-195",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Freunde mit eigenem Konto hinzufügen",
+   "status": "fehlt",
+   "beleg": "Suche friend/Freund: nur lokale Companion-Einträge (Views/ChartScreen.swift:15,289-290)",
+   "bemerkung": "braucht Konten und Server; Entscheidung des Inhabers, keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Jeder Satz belegt: Rechnung dahinter antippbar",
+   "beleg": "Sources/Views/TodayView.swift:115-165; Views/ProofView.swift"
+  },
+  {
+   "funktion": "Himmel mit Höhe, Richtung und Kamera",
+   "beleg": "Sources/Views/SkyScreen.swift; Views/SkyPanorama.swift"
+  },
+  {
+   "funktion": "Alles rechnet auf dem Gerät, Häusersystem wählbar",
+   "beleg": "Sources/Views/ProfileScreen.swift:21"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 7,
+  "pflichtfragen": 1,
+  "unnoetig": [
+   "Frage „Wofür nutzt du die App“ (wählt nur die Startseite)"
+  ],
+  "beleg": "Geschätzt aus dem Code, Tippen von Text nicht gezählt: Weiter (WelcomeView.swift:42), Startfrage (StartQuestionView.swift:49), Datum öffnen und wählen (BirthSetupView.swift:86), Ortsfeld und Treffer (:214,227), Sichern (:52). Ob danach eine Bezahlseite kommt, ist aus Apps/ allein nicht gemessen."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 0
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: Videos zeigen den Einstieg von Co–Star ohne belegte Zählung"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Ausblick auf morgen und die nächsten 7 Tage: je Tag Tagessatz und wichtigster Transit aus der vorhandenen Rechnung (DailyText mit anderem Datum)",
+   "datei": "Apps/Astrologie/Sources/Views/TodayView.swift; Model/DailyText.swift",
+   "abnahme": "Von „Heute“ aus in 1 Antippen morgen sichtbar; Test: Text für morgen ist derselbe wie der, den die App am Folgetag zeigt",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Deutung je Gestirn um das Haus ergänzen (12 Häuser, nur bei bekannter Geburtszeit), in 8 Sprachen",
+   "datei": "Apps/Astrologie/Sources/Views/ChartScreen.swift; Sources/L10n.swift / Sprachdateien",
+   "abnahme": "Antippen eines Gestirns zeigt Zeichen- und Haussatz; ohne Geburtszeit kein Haussatz (Test)",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Startfrage aus dem Pflichtweg nehmen: Start auf „Heute“, Startseite im Profil wählbar; Preisangabe auf die Willkommensseite",
+   "datei": "Apps/Astrologie/Sources/Views/StartQuestionView.swift; WelcomeView.swift; Recipe.swift",
+   "abnahme": "Erster Start: 1 Antippen und 1 Frage weniger; Preis weiter vor der ersten Nutzung sichtbar",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

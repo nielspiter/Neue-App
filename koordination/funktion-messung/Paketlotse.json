@@ -1,0 +1,125 @@
+{
+ "app": "Paketlotse",
+ "stand": "19a80666e",
+ "marktfuehrer": "Parcel (Feld vorbild nennt pkge und Parcel)",
+ "kern": [
+  {
+   "funktion": "Nummer einfügen oder eintippen",
+   "status": "geht",
+   "beleg": "Sources/Views/AddShipmentView.swift:106-110,245,298-335",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Etikett/Strichcode scannen",
+   "status": "geht",
+   "beleg": "Sources/Views/AddShipmentView.swift:420-474; Carriers.swift:120-126",
+   "bemerkung": "am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Paketdienst erkennen, bei Zweifel wählen",
+   "status": "geht",
+   "beleg": "Sources/Carriers.swift:101-112; Views/AddShipmentView.swift:181-240",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Sendungsstand kommt automatisch",
+   "status": "fehlt",
+   "beleg": "Suche URLSession / source: .carrier in Sources ohne Treffer",
+   "bemerkung": "Stand tippt der Nutzer selbst (Views/ShipmentDetailView.swift:235)"
+  },
+  {
+   "funktion": "Mitteilung bei Statuswechsel",
+   "status": "fehlt",
+   "beleg": "project.yml ohne Push/Hintergrundabruf; Suche URLSession/remoteNotification ohne Treffer",
+   "bemerkung": "folgt aus fehlender Abfrage"
+  },
+  {
+   "funktion": "Liste mit erwartetem Tag und Verlauf",
+   "status": "geht",
+   "beleg": "Sources/Views/ShipmentsView.swift:81,216; Views/ShipmentDetailView.swift:235",
+   "bemerkung": "Tag trägt der Nutzer ein"
+  },
+  {
+   "funktion": "Weg zur Seite des Paketdienstes",
+   "status": "halb",
+   "beleg": "Sources/Views/ShipmentDetailView.swift:169,309; Carriers.swift",
+   "bemerkung": "Adressen nicht gegen echte Seiten belegt (Paketlotse-P4)"
+  },
+  {
+   "funktion": "Erinnerung an Liefertag und Abholfrist",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:39; PaketlotseApp.swift:344",
+   "bemerkung": "am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Abholcode groß zeigen",
+   "status": "geht",
+   "beleg": "Sources/Views/PickupView.swift:38,269",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Archiv und Wiederherstellen",
+   "status": "geht",
+   "beleg": "Sources/Views/ShipmentsView.swift:30-38,301-314",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bestellungen aus E-Mail/Shop übernehmen",
+   "status": "fehlt",
+   "beleg": "project.yml:20-69 ohne Teilen-Erweiterung; Suche mail/gmail/import/Bestell in Views ohne Treffer",
+   "bemerkung": "Postfach-Anbindung bräuchte Daten außer Haus"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Rücksende-Wächter mit Fristen und offenen Erstattungen",
+   "beleg": "Sources/Models.swift:333,391; Views/ReturnsView.swift"
+  },
+  {
+   "funktion": "Archiv bleibt erhalten (bei Parcel laut Videos nur Löschen)",
+   "beleg": "Sources/Views/ShipmentsView.swift:30-38; docs Leitbild Video 7, 19"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 3,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Gezählt am Code: Weiter im Einstieg (Einstieg.swift:32), Hinzufügen öffnet von selbst (RootView.swift:43-46), Einfügen (AddShipmentView.swift:109), Sichern (:279). Ergebnis ist ein Eintrag ohne Live-Stand."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: keine belegte Zählung für Parcel"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Automatische Abfrage des Sendungsstands (Sammeldienst über Proxy) mit record(source: .carrier) und Mitteilung bei Wechsel; schon als Paketlotse-P5 geführt",
+   "datei": "Apps/Paketlotse/Sources/Models.swift; Carriers.swift; PaketlotseApp.swift",
+   "abnahme": "Echte Nummer ändert den Stand ohne Tippen; Mitteilung bei geschlossener App",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  },
+  {
+   "id": "FM2",
+   "was": "Teilen-Erweiterung: Text oder Link aus Mail/Shop/Safari an Pakuno geben, Nummer auf dem Gerät erkennen (vorhandenes extractNumber)",
+   "datei": "Apps/Paketlotse/project.yml; neu Share/; Sources/Carriers.swift",
+   "abnahme": "Aus Mail markierte Versandzeile teilen: Sendung mit erkanntem Dienst steht in der Liste; ohne Netzaufruf",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Einfügen-Knopf schon auf der Startseite, wenn die Zwischenablage Text hat (System-PasteButton, liest erst beim Antippen)",
+   "datei": "Apps/Paketlotse/Sources/Views/ShipmentsView.swift",
+   "abnahme": "Bei kopierter Nummer 2 statt 3 Antippen bis zur gesicherten Sendung",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}
