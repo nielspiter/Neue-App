@@ -42,7 +42,7 @@ Bei unbekannten Gerichten fehlt also ungefähr jedes vierte versteckte Allergen.
 | B1 | Alle Texte, Beispielkarte, Hilfe, Datenschutz und Store-Texte in acht Sprachen, Auswahl unter „Ich“ | testEveryLanguageIsComplete, testDemoMenuInEveryLanguage, testLanguageChoice, testBundleListsEightLanguages |
 
 **Gegenprobe der Tests:** Die neuen Swift-Tests lassen sich mit dem alten Stand nicht übersetzen, weil es dort die neuen Teile nicht gibt. Stattdessen habe ich Wortliste, Zählung, Beispiel-Sperre,
-Bewertung und Passung einzeln auf das alte Verhalten zurückgestellt: 43 Prüfstellen in 11 Tests schlugen fehl. Für N6, N8, K1, K5, K6 und die Sprachen gibt es diese Gegenprobe nicht. Am Proxy schlagen die 5 neuen Tests
+Bewertung und Passung einzeln auf das alte Verhalten zurückgestellt: 43 Prüfstellen in 12 Tests schlugen fehl. Für N6, N8, K1, K5, K6 und die Sprachen gibt es diese Gegenprobe nicht. Am Proxy schlagen die 5 neuen Tests
 mit dem alten Rezept fehl.
 
 ## Kosten je Auswertung
@@ -51,7 +51,7 @@ Bisher 0,28 Cent (gemessen 21.12.). Mit großem Foto, längerer Anweisung und l�
 ## Entscheidungen
 - Käse mit Lab (z. B. Parmesan) wird bei „vegetarisch“ nicht aussortiert, nur wenn tierisches Lab auf der Karte steht; der Hinweis nennt Lab.
 - Pinienkerne zählen nicht als Nüsse. Sulfite schließen Gerichte ein, die üblicherweise mit Wein gekocht werden.
-- Selbst eingetippte Allergien stehen unübersetzt auf der Bestellkarte, mit dem Hinweis „Nicht übersetzt, bitte selbst nachfragen“.
+- Selbst eingetippte Allergien stehen unübersetzt auf der Bestellkarte, mit dem Hinweis „Nicht übersetzt, bitte selbst fragen“.
 - „Etwas anderes gegessen“ zählt als Gericht, aber nicht zur Passung.
 - War beim Neu-Fotografieren schon ein Gericht gewählt, bleibt der alte Besuch stehen, damit die Wahl nicht verloren geht.
 - Ein alter Test (`testRestrictionsRemoveClashingDishesOnDevice`) brauchte ein anderes Beispielgericht: Ragù wird jetzt richtig als Fleisch erkannt. Dazu kam eine zusätzliche Prüfung.
@@ -63,4 +63,8 @@ Bisher 0,28 Cent (gemessen 21.12.). Mit großem Foto, längerer Anweisung und l�
 - `scripts/check_strings.py` meldet einen Fehler wegen `Apps/Restitu/Resources` (nur `verfahren.json`, keine Übersetzungen). Er kommt nicht aus Menüwahl, der Prüfschritt „Übersetzungen und Proxy“ wird deshalb rot.
 
 ## Prüflauf
-PLATZHALTER
+- App-Zweig: `08c351a89c1ac7560dfe44047cd81c61516c58f2`. Prüfzweig `claude/pruef-menuewahl1`: `a9a59124f555422874ec428f60d0590045329fe4` (nur dort: Intel-Mac, 150 Minuten, nur Menüwahl, Foto-Skript mit kleinem iPhone von `8303a05ef`).
+- Bau und Tests: Lauf **52215050005**. „Übersetzungen und Proxy“ ist rot, beim Schritt „Übersetzungen prüfen“ (siehe „Offen“); die Proxy-Schritte liefen dort deshalb nicht. Der App-Bau wartet auf einen Mac.
+- Voller Fotosatz: Lauf **52215066742**, wartet auf einen Mac. Hell, dunkel, größte Schrift, kleines iPhone, alle acht Sprachen, dazu leere Seiten, Zustimmung, „Zurzeit nicht möglich“, Besuch und Unterseiten von „Ich“.
+- Beide Läufe sind bei der Übergabe nicht fertig: Ob die Ansichten übersetzen und wie die Seiten aussehen, ist noch nicht belegt.
+- Der Prüf-Arbeitsbaum ist entfernt.

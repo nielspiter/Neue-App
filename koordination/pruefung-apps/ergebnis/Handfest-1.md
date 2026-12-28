@@ -1,11 +1,23 @@
 # Handfest (Metriva): Nachbesserung 1 (N1–N6, K1–K10) nach der Nachprüfung vom 28.12.
 
-**Stand:** Zweig `claude/handfest-erechnung`, Commit `136255d8d87156599dd859017fc05d01a393c2e5` (N1–K10 in `65e8e623765bc71e8395538e1cdea414f7a933cd`, davor `f82096f29b438823b21a101aa3d7c10b0454f71c`).
-**Prüfzweig:** `claude/pruef-handfest2`, Commit `c4e072260b9fd7ccac52c2243789547d5a7a87de`, gebaut aus genau diesem Stand.
-**Läufe:** Bau und Tests [52212204951](https://github.com/nielspiter/Neue-App/actions/runs/52212204951), voller Fotosatz [52212204100](https://github.com/nielspiter/Neue-App/actions/runs/52212204100). Beide am 28.12. gestartet, das Ergebnis wurde nicht abgewartet. **Ob die ganze App baut und die Tests durchlaufen, ist offen.**
-Die alten Läufe 52210500422 und 52210499764 (`claude/pruef-handfest1`) sind abgebrochen, bevor ein Ergebnis vorlag.
+**Stand:** Zweig `claude/handfest-erechnung`, Commit `399f0523793580c7e9c5c4497ecb1d678e1b04dd` (M1, R1, R2; davor Skonto-Zahlung `136255d8d87156599dd859017fc05d01a393c2e5`, N1–K10 `65e8e623765bc71e8395538e1cdea414f7a933cd`).
+**Prüfzweig:** `claude/pruef-handfest3`, Commit `c60cc03ed510e08684b1c40994c4cf182d6d6419`, gebaut aus genau diesem Stand.
+**Läufe:** Bau und Tests [52215147244](https://github.com/nielspiter/Neue-App/actions/runs/52215147244), voller Fotosatz [52215146472](https://github.com/nielspiter/Neue-App/actions/runs/52215146472). Beide am 28.12. gestartet, das Ergebnis wurde nicht abgewartet. **Ob die ganze App baut und die Tests durchlaufen, ist offen.**
+Die Läufe 52212204951 und 52212204100 (`claude/pruef-handfest2`) wurden abgebrochen: In beiden wartete der App-Bau noch auf einen Mac, es gab also keine Bau- oder Testfehler zum Mitnehmen.
 
-## Nachtrag: Skonto beim Zahlungseingang
+## Nachtrag 2: M1, R1, R2 aus der Nachprüfung
+| Punkt | Änderung | Test |
+|---|---|---|
+| M1 | War Skonto vereinbart, fragen „Als bezahlt markieren“ und „Zahlung erfassen“ immer, auch nach der Frist: voller Betrag, mit Skonto oder anderer Betrag, dazu der Zahltag. Nichts ist vorausgewählt. Vorschlag für den Zahltag mit Skonto: heute, nach der Frist ihr letzter Tag. Auch ein stehen gebliebener Rest wird nicht mehr still als Geld gebucht. Der Zahltag jeder Zahlung ist unter „Zahlungen“ änderbar | `testAfterTheTermTheAppStillAsks`, `testARemainingRestIsAskedToo`, `testThePaymentDateCanBeChangedLater` |
+| R1 | Kommen beide Zahlen als Jahr in Frage, entscheiden die früheren Nummern: nach „25/26“, „26/26“ folgt „27/26“. Hilft das nicht, fragt die App einmal („Weiter mit 27/26“ oder „26/27“) und merkt sich die Antwort. Keine doppelte Nummer: 8 Anfangsnummern, beide Antworten, je 60 Rechnungen über den Jahreswechsel | `testNumberBeforeTheYear…`, `testStoreCountsNumberSlashYear…`, `testAmbiguousNumberIsAskedOnce…` |
+| R2 | Übersicht: „nach Zahltag“ bei Eingang und Skonto. CSV: Spalte „Rechnungsdatum“ und ein Satz, warum die Summen abweichen können. Acht Sprachen | `testOverviewAndCSVSayWhichDateCounts` (prüft Deutsch) |
+
+- **Berichtigter Test:** `testAfterTheTermMarkPaidTakesTheFullAmount` hielt das alte Verhalten fest (nach der Frist immer voller Betrag). Er heißt jetzt `testAfterTheTermTheAppStillAsks` und verlangt die Rückfrage.
+- **Geprüft unter Linux:** 134 Tests, 0 Fehler. 20 000 Zufallsrechnungen samt den neuen Auswahlen in Python nachgespielt: 0 Abweichungen. 5 081 Belege: 0 Abweichungen bei den Beträgen; Ergebnis nach den amtlichen Regeln: REGELN. Gegenprobe: 6 Änderungen zu M1 und R1 einzeln verfälscht, jedes Mal scheitert ein Test; für R2 nicht gemacht.
+- **Nicht geprüft:** Das Zahlungsblatt, die Nummernfrage und die Datumsfelder sind nur gelesen und auf Schreibweise geprüft. Neu im Fotosatz: `27-skonto-frage` und `28-uebersicht`; die Nummernfrage hat kein Foto.
+- **Rest zu R1:** Endet eine Nummer ohne Jahr zufällig auf die Jahreszahl (etwa „A-12-26“ als 26. Beleg), hält die App die 26 weiter für das Jahr und macht mit „A-13-26“ weiter. Die Nummer bleibt einmalig.
+
+## Nachtrag 1: Skonto beim Zahlungseingang (Stand `136255d8d`, Knöpfe seit Nachtrag 2 geändert)
 - **In der Frist:** „Als bezahlt markieren“ und „Zahlung erfassen“ bieten den Betrag mit Abzug an. Kommt genau dieser Betrag, gilt die Rechnung als „bezahlt mit Skonto“; nichts bleibt offen oder wird überfällig.
 - **Zu spät oder anderer Betrag:** Das Zahlungsblatt fragt „Als Skonto anerkennen“ oder „Rest bleibt offen“. Ein offener Rest lässt sich unter „Zahlungen“ später noch anerkennen.
 - **Getrennt ausgewiesen:** Übersicht (Skonto des Jahres, Netto und Steuer je Satz) und drei neue Spalten am Ende der CSV. „Eingegangen“ zählt nur echtes Geld. PDF und XRechnung der gestellten Rechnung bleiben unverändert.
@@ -50,11 +62,10 @@ In vorhandenen Tests geändert: zwei CSV-Tests kennzeichnen ihre Rechnungen jetz
 - Die Datumsfrage kommt auch bei Angeboten und beim Teilen. „Schon verschickt“ nennt das alte Datum nur. Rechnungsnummer und Leistungsdatum bleiben.
 
 - Gefragt wird nur bei vereinbartem Skonto und einem Rest bis zu einem Zehntel des Rechnungsbetrags (oder bis zum vereinbarten Abzug, wenn der höher ist). Fehlt mehr, ist es eine Teilzahlung und der Rest bleibt ohne Frage offen.
-- Nach der Frist trägt „Als bezahlt markieren“ den vollen Betrag ein. Kam das Geld rechtzeitig, wählt der Nutzer „Zahlung erfassen“ und den Tag.
 - Die Jahressumme zählt Skonto nach dem Zahltag, die CSV steht in der Zeile der Rechnung (Jahr des Rechnungsdatums).
 
 ## Offen
 - **Steuerberater:** Wortlaut „noch nicht erbracht“, Skonto-Satz und 0-%-Satz zeigen, dazu die neuen CSV-Spalten und den Abzug eines mit Skonto bezahlten Abschlags in der Schlussrechnung.
 - Abschlags-Entwürfe von vor diesem Stand behalten ihr automatisches Datum. Eine alte gesendete Rechnung ohne abgelegte Datei wird mit den neuen Zeilen neu erzeugt.
-- Für Skonto (auch beim Zahlungseingang), Zeitraum und Datumsfrage gibt es noch keine eigenen Bildschirmfotos.
+- Für das Skonto-Feld, Zeitraum und Datumsfrage gibt es noch keine eigenen Bildschirmfotos.
 - Beim Inhaber: ZUGFeRD (P7), echtes KI-Foto (P8), Name und E-Mail auf der Datenschutzseite.

@@ -1,6 +1,6 @@
 # Rasenrat, Umsetzung 1 (28.12.2026)
 
-**Übergeben, noch nicht vom Mac bestätigt.** Prüflauf und Fotos sind gestartet, nicht abgewartet.
+**Übergeben, noch nicht vom Mac bestätigt.** App-Bau, App-Tests und Fotos sind gestartet, nicht abgewartet.
 
 | Was | Wert |
 |---|---|
@@ -15,9 +15,9 @@ Kern und gemeinsame Skripte sind unverändert, der Grundstil des Umbaus auch. Nu
 
 ## Was selbst gelaufen ist
 - Rechenteile unter Linux aus den echten Dateien übersetzt: 59 Tests, 0 Fehler. Nicht dabei: Ansichten, Bilder, Bezahlseite und `SprachenTests` (laufen erst am Mac).
-- 200.000 Zufallsfälle nach dem Umbau wiederholt: 0 Verstöße (Grenze je Gabe und Jahr, kein Dünger bei Trockenheit, Tierurin oder frischer Düngung, Rat im passenden Monat, Nachsaat nie größer als der Rasen). 701 Fälle davon raten zum Düngen.
+- 200.000 Zufallsfälle nach dem Umbau wiederholt: 0 Verstöße (Mengen im Rechner, Grenze je Gabe und Jahr, Rat im passenden Monat auf beiden Halbkugeln, kein Dünger nach der Antwort trocken, Tier, frisch gedüngt oder weiß nicht und nicht nach einer frischen Düngung). 701 Fälle davon raten zum Düngen.
 - Gegenprobe: Grenze je Gabe absichtlich falsch gesetzt, der Test schlägt an. Für die übrigen Punkte wurde die Gegenprobe nicht einzeln gemacht.
-- Vermittler-Tests zu `lawn`: 5 von 5. Weitere Vermittler-Tests ließen sich hier zum Teil nicht starten (Paket `openai` fehlt), sie laufen in GitHub.
+- Vermittler-Tests zu `lawn`: 5 von 5. Weitere Vermittler-Tests ließen sich hier zum Teil nicht starten (Paket `openai` fehlt), im Prüflauf ist der Teil „Übersetzungen und Proxy“ grün.
 - Texte: 8 Sprachen mit je 447 Einträgen und gleichen Platzhaltern; keine Entwarnung in einem App-Text oder Beispiel.
 
 ## Mittlere Mängel
