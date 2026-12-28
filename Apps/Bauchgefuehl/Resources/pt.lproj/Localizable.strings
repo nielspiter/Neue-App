@@ -1023,7 +1023,7 @@
 "result.cut" = "A lista é demasiado longa, só verifiquei o início. Lê o resto, por favor. Outra foto não muda nada. Esta verificação não conta como gratuita.";
 "act.part" = "Nem tudo verificado";
 "ask.onlylisted" = "Só leva o que está na lista?";
-"ask.anyrisk" = "Leva algo cru, leite cru, fígado ou álcool?";
+"ask.anyrisk" = "Leva ovo, carne, peixe ou rebentos crus, leite cru, fígado ou álcool?";
 "ask.check" = "Verifica tu: cru? Leite cru? Fígado? Álcool?";
 "lex.boozy" = "Bolos e pratos, muitas vezes com álcool";
 "lex.boozy.d" = "Floresta negra, fondue e pratos semelhantes levam muitas vezes álcool, e fica sempre algum mesmo depois de cozinhar. Sem álcool, serve.";

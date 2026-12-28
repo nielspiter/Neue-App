@@ -15,7 +15,7 @@ So entsteht ein Urteil: „Passt“ gibt es nur, wenn jede Zutat unten steht. Un
 5. **Geflügel, Hackbällchen, Frikadellen:** jetzt mit der Frage nach dem Garen. Eintopf, Gulasch, Brühe und Bolognese gelten als durchgegart.
 6. **Packungen:** Ei, Käse ohne Sorte und Mayonnaise in der Zutatenliste (Kekse, Eiernudeln) ohne Frage; Fleisch und Fisch nur bei Konserven.
 7. **Zusätze auf dem Etikett** (Emulgatoren, Säuerungsmittel, Vitamine, Farb- und Konservierungsstoffe) gelten in üblicher Menge als passend; Süßstoffe bleiben „Kommt darauf an“.
-8. **Unbekannter Name des Gerichts** („Stamppot“) bei lauter bekannten Zutaten: zwei Fragen, „Ist nur drin, was in der Liste steht?“ und „Ist etwas Rohes, Rohmilch, Leber oder Alkohol dabei?“; nur Ja und dann Nein ergibt „Passt“, sonst bleibt es „Nicht sicher“.
+8. **Unbekannter Name des Gerichts** („Stamppot“) bei lauter bekannten Zutaten: zwei Fragen, „Ist nur drin, was in der Liste steht?“ und „Rohes Ei, Fleisch, Fisch, Sprossen, Rohmilch, Leber oder Alkohol dabei?“; nur Ja und dann Nein ergibt „Passt“, sonst bleibt es „Nicht sicher“.
 9. **Kuchen und Gerichte, oft mit Alkohol** (Schwarzwälder Kirschtorte, Herrencreme, Käsefondue, Bourguignon): Frage „Ist sicher kein Alkohol darin?“.
 10. **Carbonara, Mousse, Zabaglione, Lava Cake** stehen beim Tiramisu (rohes Ei). **Pochierte Eier** beim Spiegelei. **Hai, Marlin, Schillerlocken** sind „Lieber nicht“.
 11. **Fenchel im Mischtee** wie Fencheltee, Salbei, Pfefferminze und Süßholz wie Kräutertee; als Gemüse passt Fenchel.
@@ -26,6 +26,8 @@ So entsteht ein Urteil: „Passt“ gibt es nur, wenn jede Zutat unten steht. Un
 16. **Roher Teig** von Kuchen, Keksen, Brownies, Muffins und Pfannkuchen ist „Lieber nicht“; Pizza-, Hefe- und Blätterteig gelten als passend, weil sie gebacken gegessen werden.
 17. **Unreife (grüne) Papaya** steht nicht in der Tabelle und bleibt „Nicht sicher“; reife passt. **Türkisch Pfeffer, Salmiak** zählen als Lakritz.
 18. **Fenchel mit Anis oder Kümmel** als ganze Zutatenliste gilt als Tee („Lieber nicht“), außer es nennt sich Gewürz.
+19. **Abgepackte Croutons, Kerne, Nüsse:** „Salat mit Croutons aus der Packung“ wird wie ein Salat bewertet, nicht wie Salat aus dem Beutel.
+20. **Portugiesisch:** „Tosta“ ist Brot (passt). „Tosta mista“ fragt, ob der Käse pasteurisiert ist. „Fiambre“ fragt, ob es gekochter Schinken ist (im Spanischen heißt „fiambre“ jeder Aufschnitt, deshalb nicht ohne Frage „Passt“).
 
 ## Milch und Käse
 

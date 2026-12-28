@@ -262,7 +262,7 @@ struct CheckDetailContent: View {
                     .foregroundStyle(Pass.mute)
                 itemList
                 // Unbekannt ist nur ein Wort auf dem Etikett: Dann gibt es keine Zeile, neben der der Hinweis stehen kann.
-                if verdict == .caution, selfCheckName == nil, !analysis.unknownOnLabel.isEmpty { selfCheck }
+                if verdict == .caution, selfCheckName == nil, !analysis.unknownOnLabel.isEmpty, SafetyRules.openQuestion(analysis, answers: answers) == nil { selfCheck }
                 if !analysis.labelText.isEmpty { labelText }
                 if !analysis.makeItSafe.isEmpty { lines(T("result.safe.title"), analysis.makeItSafe) }
                 if !analysis.goodForYou.isEmpty, verdict != .avoid {
@@ -514,7 +514,7 @@ struct CheckDetailContent: View {
     private func itemRow(_ item: FoodItem) -> some View {
         let level = SafetyRules.itemVerdict(item, answers: answers)
         // Die oberste offene Frage steht schon im Kopf.
-        let questions = SafetyRules.questions(item).filter { $0.key != open?.key }
+        let questions = SafetyRules.shownQuestions(item, answers: answers).filter { $0.key != open?.key }
         let table = SafetyRules.fromTable(item)
         let why = SafetyRules.reason(item, level: level, answers: answers)
         let isUnlisted = level == .caution && SafetyRules.isOnlyUnlisted(item, answers: answers)

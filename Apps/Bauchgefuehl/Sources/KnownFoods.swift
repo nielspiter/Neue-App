@@ -16,7 +16,8 @@ enum KnownFoods {
     }
 
     /// „to go“, „aus dem Beutel“, „vom Buffet“: Bei Salat und Obst fragt die Tabelle danach, überall sonst bleiben die Wörter unbekannt.
-    private static func withoutAskedWords(_ name: String) -> String {
+    private static func withoutAskedWords(_ whole: String) -> String {
+        let name = FoodText.withoutFruitServing(FoodText.withoutPackedTopping(whole))
         if Lexicon.shopEntry(name) != nil { return FoodText.withoutShopWords(name) }
         return FoodText.isCutFruit(name) ? FoodText.withoutServing(name) : name
     }
@@ -534,7 +535,7 @@ enum KnownFoods {
 
     /// Sagen nichts über den Inhalt. „Roh“, „geräuchert“, „mariniert“, „hausgemacht“ stehen absichtlich nicht hier.
     private static let plain: Set<String> = Set(split("""
-    all, allo, aglio e olio, ajillo, al ajillo, alla griglia, alla norma, primavera, boscaiola, jardinera, campesina, estilo, forestière, paysanne, lyonnaise, niçoise, parisienne, bretonne, normande, milanaise, śląskie, śląska, wiejski, wiejska, polskie, polska, domowego, babuni, boerenstijl, oma, wiener art, badisch, bayerisch, schwäbisch, westfälisch, hausfrauenart, jägerart, bauernart, sweet, sour, süß sauer, teriyaki, tikka, masala, korma, madras, cajun, bbq, barbecue
+    all, allo, aglio e olio, ajillo, al ajillo, alla griglia, alla norma, primavera, boscaiola, jardinera, campesina, estilo, forestière, paysanne, parisienne, bretonne, normande, milanaise, śląskie, śląska, wiejski, wiejska, polskie, polska, domowego, babuni, boerenstijl, oma, wiener art, badisch, bayerisch, schwäbisch, westfälisch, hausfrauenart, jägerart, bauernart, sweet, sour, süß sauer, teriyaki, tikka, masala, korma, madras, cajun, bbq, barbecue
     basquaise, provençale, saisonnier, still, konzentrat, cup, becher, schnitze, portion, portionen, schabowy, bruine, bruin, complètes, complete, madrileño, powder
     mono, gousse, herb, sticks, rings, wedge, chunks, cubes, crumbs, sprig, handful, contain, waniliowy, waniliowa, czekoladowy, czekoladowa, natürliches, natürlich, ungeschwefelt, geschwefelt, konventionell, regional, saisonal, lauwarm, abgekühlt, saftig, luftig, locker, zart, bissfest, al dente
     gefüllt, geschmolzen, zerlassen, gestampft, paniert, geschmort, geröstetes, durchgegart, durchgebraten, durcherhitzt, zerkleinert, gewürfelte, geviertelt, halbiert, entsteint, entkernt, geriebene, cremig, mild, würzig, scharf, pikant, gewürzt, herzhaft, fruchtig, lecker, bunter, klassisch, traditionell, deutsch, italienisch, griechisch, französisch, spanisch, indisch, asiatisch, mexikanisch, thailändisch, türkisch, schwäbisch, bayerisch, einfach, leicht, selbstgebacken, dünn, dick, lang, kurz, passiert, konzentriert, teilentölt, entrahmt, raffiniert, kaltgepresst, nativ, pflanzlich, tierisch, jodiert, löslich, fein, grob, filet, brust, keule, schenkel, flügel, garniert, serviert, belegt, dazu, beilagen, extra, sorte, haltung, freilandhaltung, bodenhaltung, anbau, deutschland, frei, laktosefrei, glutenfrei, zuckerfrei, ofen, pur, sowie, je, nach, bei, an, für, bis, davon, anteil, enthalten, gesamt

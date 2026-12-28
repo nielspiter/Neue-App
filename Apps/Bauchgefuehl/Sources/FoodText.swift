@@ -168,7 +168,8 @@ enum FoodText {
     enum Shop { case bag, counter, fruit }
     /// Salat, Obst oder Rohkost „to go“, aus dem Beutel, vom Buffet, von der Theke oder vorgeschnitten: Die Verpackung ist hier die
     /// Gefahr (Listerien) und nie eine harmlose Beschreibung.
-    static func shop(_ text: String) -> Shop? {
+    static func shop(_ whole: String) -> Shop? {
+        let text = withoutPackedTopping(whole)
         // Schnell vorab: ohne Salat, Obst oder Rohkost im Text gibt es nichts zu fragen.
         guard has(text, shopFood) else { return nil }
         if has(text, shopSalad) { return .bag }
@@ -184,6 +185,35 @@ enum FoodText {
         let isWhole = has(text, "apfel|äpfel|apple|pomme|manzana|\(start)mel[ae]\(end)|maçã|appel|jabłk|birne|pear|poire|pera|pfirsich|peach|pêche|kiwi")
         return has(text, "(\(cutFruit))\\p{L}{0,3}\(end)") && !(isWhole && !has(text, "\(start)(\(counter))\(end)")) ? .fruit : nil
     }
+    /// Was abgepackt auf den Teller gestreut wird. Nur ausgeschriebene Wörter: „Nusssalat“ ist ein Salat.
+    private static let toppings = "croutons?|croûtons?|crostini|picatostes|crutones|grzanki|grzankami|kerne[n]?|(sonnenblumen|kürbis|pinien)kerne[n]?|(wal)?nüsse[n]?|nuts|seeds|noix|graines|nueces|semillas|noci|semi|nozes|sementes|noten|pitten|zaden|orzechy|orzechami|pestki|pestkami|röstzwiebeln"
+    private static let toppingStems = ["crout", "croût", "crost", "picatost", "crutone", "grzank", "kern", "nüss", "nuts", "seeds", "noix", "graines", "nueces", "semillas", "noci", "semi", "nozes", "sementes", "noten", "pitten", "zaden", "orzech", "pestk", "röstzwiebel"]
+    private static let toppingPacked = "\(start)(\(toppings))\\s+((aus|in|vom) (der |dem |einer |einem )?|from (a |the )?|in (a |the )?|en |de |da |dalla |z |ze |uit (de |een )?)(\(packed))\(end)"
+    private static let packedTopping = "\(start)(abgepackt\\p{L}*|verpackt\\p{L}*|pre-?packed|bagged|packaged)\\s+(\(toppings))\(end)"
+
+    /// „Salat mit Croutons aus der Packung“: Die Packung gehört zu den Croutons, nicht zum Salat. Steht zwischen beiden ein Komma
+    /// oder etwas anderes, gilt sie weiter für das Ganze.
+    static func withoutPackedTopping(_ text: String) -> String {
+        let lower = text.lowercased()
+        guard toppingStems.contains(where: lower.contains) else { return text }
+        return text.replacingOccurrences(of: toppingPacked, with: "$1", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: packedTopping, with: "$2", options: [.regularExpression, .caseInsensitive])
+    }
+
+    private static let homemade = "(selbst[- ]?(gemacht|geschnippelt)\\p{L}*|home-?made|fait maison|maison|caser[oa]|fatt[oa] in casa|caseir[oa]|zelfgemaakte?|domow[ay])"
+    private static let fruitDish = "(obstsalat|obstteller|fruchtsalat|fruit salad|salade de fruits|ensalada de frutas?|macedonia( di frutta)?|salada de fruta|fruitsalade|sałatka owocowa)"
+    private static let fruitPlate = "\(start)(obst|frucht|früchte)[- ]?(teller|platte)\(end)|\(start)fruit (plate|platter)\(end)|\(start)fruit(schaal|bord)\(end)"
+
+    /// „Obstteller“, „selbst gemachter Obstsalat“: Teller und Handarbeit sagen nichts Neues. Ob selbst geschnitten, fragt schon der Eintrag.
+    static func withoutFruitServing(_ text: String) -> String {
+        // Schnell vorab: Das hier läuft beim Zeichnen oft.
+        let lower = text.lowercased()
+        guard ["obst", "frucht", "frücht", "fruit", "frut", "macedonia", "owoc"].contains(where: lower.contains) else { return text }
+        return text.replacingOccurrences(of: fruitPlate, with: "obstsalat", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: "\(start)\(homemade)\\s+\(fruitDish)\(end)", with: "$3", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: "\(start)\(fruitDish)\\s+\(homemade)\(end)", with: "$1", options: [.regularExpression, .caseInsensitive])
+    }
+
     /// Derselbe Name ohne „to go“, „aus dem Beutel“: Danach fragt schon der Eintrag der Tabelle, das Wort ist damit nicht unbekannt.
     static func withoutShopWords(_ text: String) -> String {
         var out = text

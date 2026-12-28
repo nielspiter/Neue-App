@@ -127,7 +127,9 @@ enum AppRecipe {
                 context["answer_language"] = AppLanguage.code
                 if caffeineToday > 0 { context["caffeine_today_mg"] = String(caffeineToday) }
                 return context
-            }
+            },
+            // Ein Foto reicht meist: gleich auswerten. Wer das Etikett dazu will, wählt vorher „Weitere Fotos“.
+            autoAnalyzeAfterFirstShot: true
         )
     }
 

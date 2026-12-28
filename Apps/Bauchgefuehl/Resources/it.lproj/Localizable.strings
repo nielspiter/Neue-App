@@ -1023,7 +1023,7 @@
 "result.cut" = "L'elenco è troppo lungo, ho controllato solo l'inizio. Leggi tu il resto. Un'altra foto non cambia nulla. Questo controllo non conta tra quelli gratuiti.";
 "act.part" = "Non tutto controllato";
 "ask.onlylisted" = "C'è solo quello che è nell'elenco?";
-"ask.anyrisk" = "C'è qualcosa di crudo, latte crudo, fegato o alcol?";
+"ask.anyrisk" = "C'è uovo, carne, pesce o germogli crudi, latte crudo, fegato o alcol?";
 "ask.check" = "Controlla tu: crudo? Latte crudo? Fegato? Alcol?";
 "lex.boozy" = "Dolci e piatti, spesso con alcol";
 "lex.boozy.d" = "Foresta nera, zuppa inglese, fonduta e simili contengono spesso alcol, e un po' resta anche dopo la cottura. Senza alcol va bene.";

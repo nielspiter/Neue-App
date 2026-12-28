@@ -1023,7 +1023,7 @@
 "result.cut" = "De lijst is te lang, ik heb alleen het begin gecontroleerd. Lees de rest zelf. Een nieuwe foto verandert dat niet. Deze controle telt niet als gratis controle.";
 "act.part" = "Niet alles gecontroleerd";
 "ask.onlylisted" = "Zit er alleen in wat in de lijst staat?";
-"ask.anyrisk" = "Zit er iets rauws, rauwe melk, lever of alcohol in?";
+"ask.anyrisk" = "Zit er rauw ei, vlees, vis of kiemen, rauwe melk, lever of alcohol in?";
 "ask.check" = "Controleer zelf: rauw? Rauwe melk? Lever? Alcohol?";
 "lex.boozy" = "Taarten en gerechten, vaak met alcohol";
 "lex.boozy.d" = "Schwarzwalder kirschtaart, kaasfondue en dergelijke bevatten vaak alcohol, en ook na bakken of koken blijft er iets over. Zonder alcohol is het prima.";
