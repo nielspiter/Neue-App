@@ -243,20 +243,73 @@ final class VerlaufTests: XCTestCase {
         XCTAssertEqual(spot.causeAnswers, ["after_rain": .yes, "laundry": .yes])
         XCTAssertEqual(try decide(spot).reasons, before.reasons)
         XCTAssertEqual(try decide(spot).step, .professionalDone)
-        // Die frühere von zwei Angaben bleibt; neuere Antworten gehen beim Zurücknehmen nicht verloren.
+        // Die frühere von zwei Angaben bleibt. X2: Das alte „Ja“, das wieder zählt, steht auch wieder im Check; andere neuere Antworten bleiben.
         let earlier = day(-3)
         spot.markCauseFixed(at: earlier)
         spot.saveAnswers(["floor_level": .yes])
         spot.markCauseFixed()
-        spot.saveAnswers(["floor_level": .no])
+        spot.saveAnswers(["floor_level": .no, "furniture": .yes, "laundry": .no])
         spot.undoCauseFixed()
         XCTAssertEqual(spot.causeFixedAt?.timeIntervalSince(earlier) ?? .infinity, 0, accuracy: 0.01)
-        XCTAssertEqual(spot.causeAnswers["floor_level"], .no)
+        XCTAssertEqual(spot.causeAnswers, ["floor_level": .yes, "furniture": .yes, "laundry": .no])
+        XCTAssertEqual(spot.waterHintAnswer("floor_level"), .yes)
         XCTAssertTrue(try decide(spot).needsProfessional)
         XCTAssertTrue(spot.first?.analysis?.causeFixedRaw == true)
         spot.undoCauseFixed()
         XCTAssertNil(spot.causeFixedAt)
         XCTAssertTrue(spot.first?.analysis?.pointsToWater == true)
+    }
+
+    // MARK: X1 bis X3
+
+    func testHintFromTheFirstPhotoOfACheckNeedsAQuestionToo() throws {
+        let context = try memory(), spot = newSpot(context)
+        let first = try demo { $0.causes = self.causes(50, 20, 15) }, mild = try demo { $0.causes = self.causes(60, 8, 7) }
+        add(FollowUpSheet.linked(mild, to: first), -7, to: spot, context)
+        XCTAssertEqual(try decide(spot).step, .selfRemoval)
+        let no: [String: CauseCheck.Answer] = ["windows_wet": .no, "laundry": .no]
+        spot.saveAnswers(no)
+        XCTAssertTrue(try decide(spot).needsProfessional)
+        XCTAssertTrue(spot.hasWaterHintFromAnswers)
+        XCTAssertTrue(spot.waterHintUses("windows_wet", changingTo: .yes))
+        // Ohne Rückfrage geändert bleibt der Hinweis, erst das Berichtigen beendet ihn.
+        spot.saveAnswers(["windows_wet": .yes, "laundry": .no])
+        XCTAssertTrue(try decide(spot).needsProfessional)
+        spot.saveAnswers(["windows_wet": .yes, "laundry": .no], corrected: ["windows_wet"])
+        XCTAssertEqual(try decide(spot).step, .selfRemoval)
+    }
+
+    func testRestoredAnswerCanBeCorrected() throws {
+        let context = try memory(), spot = newSpot(context)
+        add(try demo { $0.causes = self.causes(60, 8, 7) }, -7, to: spot, context)
+        spot.saveAnswers(["after_rain": .yes])
+        spot.markCauseFixed()
+        spot.saveAnswers(["after_rain": .no])
+        spot.undoCauseFixed()
+        XCTAssertTrue(try decide(spot).needsProfessional)
+        XCTAssertEqual(spot.causeAnswers, ["after_rain": .yes])
+        XCTAssertTrue(spot.waterHintUses("after_rain", changingTo: .no))
+        spot.saveAnswers(["after_rain": .no], corrected: ["after_rain"])
+        XCTAssertEqual(try decide(spot).step, .selfRemoval)
+    }
+
+    /// Gekennzeichnet wird genau die Antwort, die für Wasser zählt, auch eine frühere, die nicht mehr angezeigt wird.
+    func testOnlyCountedAnswersAreMarked() throws {
+        let context = try memory(), spot = newSpot(context)
+        add(try demo { $0.causes = self.causes(60, 8, 7) }, -7, to: spot, context)
+        func marked() -> [String] { CauseCheck.questions.map(\.id).filter { spot.waterHintAnswer($0) != nil } }
+        spot.saveAnswers(["laundry": .no, "windows_wet": .yes])
+        XCTAssertEqual(marked(), [])
+        spot.saveAnswers(["after_rain": .yes, "laundry": .no, "windows_wet": .yes])
+        XCTAssertEqual(marked(), ["after_rain"])
+        spot.causeAnswers["after_rain"] = .no
+        XCTAssertEqual(spot.waterHintAnswer("after_rain"), .yes)
+        spot.saveAnswers(["after_rain": .no], corrected: ["after_rain"])
+        XCTAssertEqual(marked(), [])
+        // Rückfrage und Kennzeichnung nennen Frage und Antwort.
+        let text = T("cc.change.question", "Frage X", "Antwort Y")
+        XCTAssertTrue(text.contains("Frage X") && text.contains("Antwort Y"), text)
+        XCTAssertTrue(T("cc.water.counts", "Antwort Y").contains("Antwort Y"))
     }
 
     func testVisitSeesTheFirstPhotoOfACheck() throws {

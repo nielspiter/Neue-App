@@ -613,3 +613,5 @@
 "cc.change.wrong" = "La mia risposta era sbagliata";
 "cc.change.message" = "Faceva pensare ad acqua proveniente dall'edificio. Se era sbagliata, non conta più; gli indizi delle foto restano. «La causa è stata risolta» vale solo se la perdita o l'umidità è stata trovata e risolta: allora terminano anche gli indizi delle foto e tutte le risposte sull'acqua vengono cancellate.";
 "water.fixed.undo" = "Annulla questa indicazione";
+"cc.change.question" = "Domanda: «%@» La tua risposta: «%@».";
+"cc.water.counts" = "La tua risposta «%@» fa pensare ad acqua proveniente dall'edificio. Se era sbagliata, tocca quella giusta.";

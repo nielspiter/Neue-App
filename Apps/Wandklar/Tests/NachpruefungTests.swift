@@ -347,10 +347,10 @@ final class NachpruefungTests: XCTestCase {
     }
 
     func testLetterLanguageCanDiffer() {
-        let german = AppLanguage.with("de") { T("letter.greeting") }, polish = AppLanguage.with("pl") { T("letter.greeting") }
+        let german = Wandklar.AppLanguage.with("de") { T("letter.greeting") }, polish = Wandklar.AppLanguage.with("pl") { T("letter.greeting") }
         XCTAssertNotEqual(german, polish)
-        XCTAssertEqual(AppLanguage.with("fr") { AppLanguage.currentCode }, "fr")
-        XCTAssertNil(AppLanguage.scoped)
+        XCTAssertEqual(Wandklar.AppLanguage.with("fr") { Wandklar.AppLanguage.currentCode }, "fr")
+        XCTAssertNil(Wandklar.AppLanguage.scoped)
     }
 
     func testMissingLetterDetailsAreNamed() {

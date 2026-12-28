@@ -7,6 +7,8 @@ struct CauseCheckView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Bindable var spot: Spot
+    /// Geöffnet, um eine falsche Antwort zu berichtigen.
+    var correcting = false
     let onSave: () -> Void
 
     @State private var answers: [String: CauseCheck.Answer] = [:]
@@ -20,35 +22,52 @@ struct CauseCheckView: View {
         var value: CauseCheck.Answer?
     }
 
+    /// Antwort, die für Wasser aus dem Bau zählt und noch nicht berichtigt ist.
+    private func countedForWater(_ id: String) -> CauseCheck.Answer? {
+        causeFixed || corrected.contains(id) ? nil : spot.waterHintAnswer(id)
+    }
+
+    private func changeMessage(_ id: String) -> String {
+        guard let question = CauseCheck.questions.first(where: { $0.id == id }), let counted = countedForWater(id) else { return T("cc.change.message") }
+        return T("cc.change.question", question.title, T("cc.answer.\(counted.rawValue)")) + "\n\n" + T("cc.change.message")
+    }
+
     private var ranked: [CauseCheck.Ranked] {
         CauseCheck.rank(ai: spot.latestAnalysis?.causes ?? [], answers: answers)
     }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(T("cc.intro")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ForEach(Array(CauseCheck.questions.enumerated()), id: \.element.id) { index, question in
-                        questionCard(index: index, question: question)
-                    }
-                    if ranked.isEmpty, !answers.isEmpty {
-                        ReportCard(title: T("cc.result")) {
-                            Text(T("spot.causes.none")).font(theme.font(.subheadline)).foregroundStyle(Style.ink)
-                                .fixedSize(horizontal: false, vertical: true)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(T("cc.intro")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ForEach(Array(CauseCheck.questions.enumerated()), id: \.element.id) { index, question in
+                            questionCard(index: index, question: question)
                         }
-                    }
-                    if !ranked.isEmpty {
-                        ReportCard(title: T("cc.result")) {
-                            CauseBars(ranked: ranked)
-                            if let top = ranked.first {
-                                Text(top.cause.fix).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                        if ranked.isEmpty, !answers.isEmpty {
+                            ReportCard(title: T("cc.result")) {
+                                Text(T("spot.causes.none")).font(theme.font(.subheadline)).foregroundStyle(Style.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        if !ranked.isEmpty {
+                            ReportCard(title: T("cc.result")) {
+                                CauseBars(ranked: ranked)
+                                if let top = ranked.first {
+                                    Text(top.cause.fix).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                                }
                             }
                         }
                     }
+                    .padding(20)
                 }
-                .padding(20)
+                .onAppear {
+                    // „Meine Antwort war falsch“: gleich zur ersten Frage, deren Antwort für Wasser spricht.
+                    guard correcting, let first = CauseCheck.questions.first(where: { countedForWater($0.id) != nil }) else { return }
+                    DispatchQueue.main.async { proxy.scrollTo(first.id, anchor: .top) }
+                }
             }
             .wandBackground()
             .navigationTitle(T("cc.title"))
@@ -83,7 +102,7 @@ struct CauseCheckView: View {
                     causeFixed = true
                 }
                 Button(T("common.cancel"), role: .cancel) {}
-            } message: { _ in Text(T("cc.change.message")) }
+            } message: { change in Text(changeMessage(change.id)) }
             // Ein Wisch nach unten soll beantwortete Fragen nicht still verwerfen.
             .interactiveDismissDisabled(answers != spot.causeAnswers)
         }
@@ -109,6 +128,11 @@ struct CauseCheckView: View {
                     option(.yes, question: question)
                     option(.no, question: question)
                     option(.unknown, question: question)
+                }
+                if let counted = countedForWater(question.id) {
+                    Label(T("cc.water.counts", T("cc.answer.\(counted.rawValue)")), systemImage: "drop.fill")
+                        .font(theme.font(.caption)).foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

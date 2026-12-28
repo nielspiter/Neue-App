@@ -613,3 +613,5 @@
 "cc.change.wrong" = "Mijn antwoord klopte niet";
 "cc.change.message" = "Het wees op water uit het gebouw. Klopte het niet, dan telt het niet meer mee; aanwijzingen uit foto's blijven. \"De oorzaak is verholpen\" past alleen als het lek of het vocht is gevonden en verholpen: dan vervallen ook aanwijzingen uit foto's en worden alle antwoorden over water gewist.";
 "water.fixed.undo" = "Deze opgave terugnemen";
+"cc.change.question" = "Vraag: \"%@\" Je antwoord: \"%@\".";
+"cc.water.counts" = "Je antwoord \"%@\" wijst op water uit het gebouw. Klopte het niet, tik dan het juiste antwoord aan.";

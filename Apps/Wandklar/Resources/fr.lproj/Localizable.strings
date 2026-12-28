@@ -613,3 +613,5 @@
 "cc.change.wrong" = "Ma réponse était fausse";
 "cc.change.message" = "Elle faisait penser à de l'eau venant du bâtiment. Si elle était fausse, elle ne compte plus ; les indications des photos restent. « La cause est réparée » ne convient que si la fuite ou l'humidité a été trouvée et réparée : les indications des photos prennent alors fin aussi et toutes les réponses sur l'eau sont effacées.";
 "water.fixed.undo" = "Annuler cette indication";
+"cc.change.question" = "Question : « %@ » Votre réponse : « %@ ».";
+"cc.water.counts" = "Votre réponse « %@ » fait penser à de l'eau venant du bâtiment. Si elle était fausse, touchez la bonne.";

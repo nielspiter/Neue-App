@@ -44,7 +44,8 @@ struct SpotDetailView: View {
     /// Auswertung eines Fotos nachholen, das ohne Netz gespeichert wurde.
     let onRate: (SpotCheck) -> Void
 
-    @State private var showCause = false
+    private enum CauseSheet: String, Identifiable { case questions, correct; var id: String { rawValue } }
+    @State private var causeSheet: CauseSheet?
     @State private var showLetter = false
     @State private var showAir = false
     @State private var showGuide = false
@@ -103,7 +104,7 @@ struct SpotDetailView: View {
                 persist()
             }
             // Führt zu den Fragen: Dort lässt sich genau die falsche Antwort berichtigen.
-            if spot.hasWaterHintFromAnswers { Button(T("cc.change.wrong")) { showCause = true } }
+            if spot.hasWaterHintFromAnswers { Button(T("cc.change.wrong")) { causeSheet = .correct } }
             Button(T("common.cancel"), role: .cancel) {}
         } message: { Text(T("water.fixed.message")) }
     }
@@ -147,8 +148,8 @@ struct SpotDetailView: View {
             .presentationDetents([.medium])
         }
         .fullScreenCover(item: $drawOn) { check in DrawOnCheck(check: check) }
-        .sheet(isPresented: $showCause) {
-            CauseCheckView(spot: spot) { persist() }
+        .sheet(item: $causeSheet) { sheet in
+            CauseCheckView(spot: spot, correcting: sheet == .correct) { persist() }
         }
         .sheet(isPresented: $showLetter) {
             LetterView(spot: spot) { spot.landlordNotifiedAt = .now; persist() }
@@ -184,7 +185,8 @@ struct SpotDetailView: View {
         guard let sheet = ScreenshotSupport.openSheet else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             switch sheet {
-            case "cause", "wrong": showCause = true
+            case "cause", "wrong": causeSheet = .questions
+            case "correct": causeSheet = .correct
             case "fixed": confirmFixed = true
             case "undo": spot.markCauseFixed()
             case "reopen": confirmReopen = true
@@ -386,7 +388,7 @@ struct SpotDetailView: View {
             }
             Text(answered >= CauseCheck.minimumAnswered ? T("spot.causes.checked", "\(answered)") : T("spot.causes.unchecked"))
                 .font(theme.font(.caption)).foregroundStyle(Style.mute)
-            Button(answered > 0 ? T("spot.causes.edit") : T("spot.causes.start")) { showCause = true }
+            Button(answered > 0 ? T("spot.causes.edit") : T("spot.causes.start")) { causeSheet = .questions }
                 .buttonStyle(.chalkOutline)
             // Den Hinweis auf Wasser hebt nur diese ausdrückliche Angabe auf, nie ein neues Foto oder ein „Nein“.
             if spot.hasWaterHint {
@@ -416,7 +418,7 @@ struct SpotDetailView: View {
                                    detail: T("step.photo.d", spot.first?.date.mediumDay ?? "–"), state: state)
             case "cause":
                 return RoadmapStep(id: id, title: T("step.cause"), detail: T("step.cause.d"), state: state,
-                                   actionTitle: T("step.cause.cta"), action: { showCause = true })
+                                   actionTitle: T("step.cause.cta"), action: { causeSheet = .questions })
             case "air":
                 return RoadmapStep(id: id, title: T("step.air"), detail: T("step.air.d"), state: state,
                                    actionTitle: T("step.air.cta"), action: { showAir = true })

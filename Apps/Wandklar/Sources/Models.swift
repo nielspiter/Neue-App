@@ -445,7 +445,9 @@ final class Spot {
 
     /// Bringen diese Antworten einen Hinweis auf Wasser, den kein Foto allein gibt?
     private func pointToWater(_ answers: [String: CauseCheck.Answer]) -> Bool {
-        CauseCheck.waterSigns.contains { answers[$0] == .yes } || allAnalyses.contains { !$0.pointsToWater && $0.pointsToWater(with: answers) }
+        // Auch das erste Bild einer Prüfung mit Folgefoto zählt, wie in `RemovalDecision`.
+        CauseCheck.waterSigns.contains { answers[$0] == .yes }
+            || allAnalyses.flatMap { [$0] + $0.earlierInScan }.contains { !$0.pointsToWater && $0.pointsToWater(with: answers) }
     }
 
     /// Haben frühere, inzwischen geänderte Antworten auf Wasser gedeutet?
@@ -456,7 +458,13 @@ final class Spot {
 
     /// Muss die App beim Ändern dieser gespeicherten Antwort fragen, ob sie falsch war oder die Ursache behoben ist?
     func waterHintUses(_ id: String, changingTo new: CauseCheck.Answer?) -> Bool {
-        (notedAnswers + [causeAnswers]).contains { $0[id] != nil && $0[id] != new && CauseCheck.supportsWater(id, in: $0) && pointToWater($0) }
+        waterHintAnswer(id).map { $0 != new } ?? false
+    }
+
+    /// Gezählte Antwort auf diese Frage, die einen Hinweis auf Wasser stützt; sonst `nil`. Sie kann von der angezeigten abweichen,
+    /// wenn eine frühere Antwort noch gilt.
+    func waterHintAnswer(_ id: String) -> CauseCheck.Answer? {
+        (notedAnswers + [causeAnswers]).first { CauseCheck.supportsWater(id, in: $0) && pointToWater($0) }?[id]
     }
 
     /// Antworten aus dem Ursachen-Check speichern.
@@ -512,14 +520,15 @@ final class Spot {
         setVisit(water: false)
     }
 
-    /// Nimmt die letzte Angabe zurück: Hinweise aus Fotos und Antworten von damals gelten wieder, neuere Antworten bleiben.
+    /// Nimmt die letzte Angabe zurück: Hinweise aus Fotos und Antworten von damals gelten wieder. Ein altes „Ja“ zu Wasser
+    /// steht dann auch wieder im Ursachen-Check, damit es sich berichtigen lässt; andere neuere Antworten bleiben.
     func undoCauseFixed() {
         guard let fix = causeFixes.popLast() else { return }
         for check in checks where fix.checks.contains(check.id) { check.markCauseFixed(false) }
         let old = CauseCheck.decode(fix.answers), restored = old.filter { CauseCheck.waterQuestions.contains($0.key) }
         notedAnswers += fix.noted.split(separator: "|").map { CauseCheck.decode(String($0)) } + (pointToWater(old) ? [old] : [])
         if fix.visitKnewWater, fix.visitCheck != nil, fix.visitCheck == visitCheckID { setVisit(water: true) }
-        causeAnswers = causeAnswers.merging(restored) { now, _ in now }
+        causeAnswers = causeAnswers.merging(restored) { now, old in old == .yes ? old : now }
     }
 
     /// Erstes gegen letztes Foto (für die Mängelanzeige).

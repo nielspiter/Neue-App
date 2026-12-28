@@ -613,3 +613,5 @@
 "cc.change.wrong" = "My answer was wrong";
 "cc.change.message" = "It pointed to water from the building. If it was wrong, it no longer counts; hints from photos stay. “The cause has been fixed” only applies if the leak or damp has been found and fixed: then hints from photos end too, and all answers about water are cleared.";
 "water.fixed.undo" = "Undo this statement";
+"cc.change.question" = "Question: “%@” Your answer: “%@”.";
+"cc.water.counts" = "Your answer “%@” points to water from the building. If it was wrong, tap the right one.";

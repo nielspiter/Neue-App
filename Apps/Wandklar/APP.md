@@ -62,6 +62,8 @@ Verlauf einer Stelle über die Zeit.
 - **Hinweis auf Wasser** (Leck, Feuchte von unten): einmal erkannt, bleibt er über Rückfrage, Folgefoto, Kontrollfoto und geänderte Antworten.
   Nur eine ausdrückliche Angabe hebt ihn auf: „Ursache ist behoben“ (lässt sich zurücknehmen) oder, beim Ändern einer Antwort, „Meine Antwort war
   falsch“. Das Berichtigen beendet nur den Hinweis aus dieser Antwort, nie einen aus einem Foto. Neue Anzeichen bringen ihn zurück.
+  Im Ursachen-Check ist jede Antwort gekennzeichnet, die für Wasser zählt; „Meine Antwort war falsch“ an der Stelle führt direkt dorthin.
+  Nach „Angabe zurücknehmen“ steht ein altes „Ja“ zu Wasser wieder im Check.
 - Wieder aufgetauchte Stellen („Wieder da“) brauchen immer Fachleute. Voraussetzung: Die Stelle war vorher zu sehen, oder der Nutzer bejaht beim
   Wieder öffnen „Ist die Stelle wieder da?“. Verglichen wird mit dem vorigen und dem ersten Foto, das strengere Urteil gilt;
   wächst eine Stelle, bietet die App das Abschließen nicht an.

@@ -47,7 +47,7 @@ final class DataSheetTests: XCTestCase {
         Recorder.requests = []
         Recorder.status = 400
         Recorder.answer = Data("{}".utf8)
-        if let service = AppRecipe.config.aiService { AIConsent.give(for: service) }
+        AIConsent.give(for: AppRecipe.config.aiService)
     }
 
     override func tearDown() {
@@ -121,7 +121,7 @@ final class DataSheetTests: XCTestCase {
 
     /// Der Aufbau ist derselbe wie in der App: Der Dienst, dem zugestimmt wurde, geht als `services` mit.
     func testServicesNameTheConsentedServiceOnly() async throws {
-        let service = try XCTUnwrap(AppRecipe.config.aiService)
+        let service = AppRecipe.config.aiService
         _ = try? await client().analyze(MoldAnalysis.self, imagesJPEG: [image], context: [:])
         let body = try XCTUnwrap(Recorder.requests.first?.body)
         let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: body) as? [String: Any])

@@ -613,3 +613,5 @@
 "cc.change.wrong" = "A minha resposta estava errada";
 "cc.change.message" = "Apontava para água vinda do edifício. Se estava errada, deixa de contar; os indícios das fotos mantêm-se. «A causa foi resolvida» só se aplica se a fuga ou a humidade foi encontrada e resolvida: nesse caso terminam também os indícios das fotos e todas as respostas sobre água são apagadas.";
 "water.fixed.undo" = "Anular esta indicação";
+"cc.change.question" = "Pergunta: «%@» A sua resposta: «%@».";
+"cc.water.counts" = "A sua resposta «%@» aponta para água vinda do edifício. Se estava errada, toque na correta.";
