@@ -497,3 +497,36 @@ Geprüft: `e73ead15d200fe10cec4a4f6fec0bc669f902064` gegen `ac7c68f8e9fa4b0b2545
 **Läufe:** 52271892023 (Übersetzungen erfolgreich) und 52271897500 (Fotos) warten beide auf einen Rechner für den App-Bau. Kein Testergebnis.
 **Offen:** beide Läufe, Aussehen der neuen Fragen (wartet auf Fotos).
 **Nicht prüfbar:** Bau und Tests auf iOS, Ansichten am Gerät, Übersetzungen durch Muttersprachler.
+
+# 28.12., Nachtrag 3 zu Runde 5 (N10 bis N13)
+
+Geprüft: a937ffa0b gegen ac7c68f8e. **Ergebnis: bestanden NEIN.** Kein schwerer Mangel. N10 bis N13 und der N9-Rest sind behoben, aber die Lösung zu N10 bringt einen neuen mittleren Mangel (N14).
+
+## 1. Mängel
+
+| Nr. | Schwere | Befund | Lösung und Test |
+|---|---|---|---|
+| N14 | mittel, neu | **Der Wochen-Abgleich schlägt ein Ziel vor, das der Schutz sofort wieder anhebt.** Der Abgleich senkt beim Halten bis 200 kcal unter den Bedarf (`Z2TargetRange.lowestWeeklyTarget`). „Übernehmen“ macht den Wert zum eigenen Ziel (`WeeklyCheck.applied`), und eigene Kalorien haben jetzt auch geführt die Grenze 10 % unter dem Bedarf (`P9Protection.swift:230`). Unter 2000 kcal Bedarf sind 200 kcal mehr als 10 %. Beispiel Frau, 50 kg, 160 cm, geführt: 1560 → Vorschlag 1460 übernommen → sofort 1500, in den Folgewochen 1400 → 1500, immer wieder. Die Meldung ist falsch: „Dein selbst gesetztes Tagesziel … Das wäre Abnehmen, und das bietet Kalorama nicht an“, obwohl die App es vorgeschlagen hat. Häufigkeit: Halten, Gewicht steigt, Bedarf unter 2000 kcal. 130 von 130 solchen Fällen (von 1.050 gerechneten; 100 davon Frauen). Auf ac7c68f8e geführt: 0 | Vorschlag des Abgleichs nie unter `EffectProtection.lowestHandKcal` (auf 10 aufgerundet); liegt das Ziel schon dort, „bleibt“ mit dem vorhandenen Satz. Test: Abgleich → übernehmen → `TargetPriority.protected` ist `nil`, für Bedarf 1500 bis 3500 kcal, geführt und kooperativ |
+| N15 | klein | Gesundheitsfrage im eigenen Programm nennt „Dein eigenes Eiweißziel“, auch wenn niemand Eiweiß eingetragen hat (29 von 1.283 Fällen mit „trifft zu“, kooperativ oder manuell). Die Tageswerte stammen dann von der App. Die Frage selbst schützt richtig | neutraler Satz „Dein Eiweißziel liegt über …“ |
+| N16 | klein | Eigenes Programm: Nach „behalten“ fragt die App erneut, wenn jemand schwerer geworden ist und einen Tag bearbeitet (g je kg gleich, 80 → 81 kg). Keine Schleife | Merker je kg vergleichen |
+
+## 2. Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N10 | behoben | 5 Personen mit 1500 kcal: Frau 65 kg → 1840, Mann 80 kg → 2370, Mann 95 kg → 2610, Untergewicht → 1780, Essstörung → 2040, alle mit Meldung, zweiter Durchgang ändert nichts |
+| N11 | behoben | Fragebogen, alter Plan, Sicherung: Frage kommt; nach „behalten“ und drei Neustarts keine neue |
+| N12 | behoben | Eiweiß 60 → 117 g zeigt vorher Kohlenhydrate 294 → 237 g |
+| N13 | behoben | nach „trifft zu“ nur noch die Gesundheitsfrage |
+| N9-Rest | behoben | 5.103 alte Pläne: 0 falsch eigen, 0 falsch bei „trifft zu“, 0 falsch auf dem Rückweg |
+| Rangfolge, alt gegen neu | bestanden bis auf N14 | 12.000 eigene Zufallsfälle, 11 Wege. Unter der Grenze: vorher 237, jetzt 1 (1480 statt 1500 kcal, Wert der App, vorher genauso). Eigene Kalorien ohne Meldung geändert: vorher 1.666, jetzt 4 (nur Mindestwert der Eingabe, 1500). Eigenes Eiweiß still geändert: vorher 968, jetzt 0 |
+| 3 Fälle mit +100 kcal | geklärt, kein Fehler | Der Fragebogen setzte früher ein manuelles Programm still auf „geführt“; danach rückte „Heute“ den Wert in den Sollbereich. Jetzt bleibt manuell, und dort rückt nichts nach. Beispiel Frau 52 kg: 2100 kcal, geführt → 1980, manuell bleibt 2100 |
+| 28 Einzelfehler unter Linux | nur Umgebung | Nachgestellt: 546 Prüfungen, 28 Fehler. Mit den echten Texten statt des Platzhalters `T()` und echten Sprachordnern: 574 Prüfungen, 0 Fehler. Tests mit Mahlzeiten-Ablage laufen dort nicht mit |
+| `testOlderPlanKeepsOwnTargets`, 2700 statt 2300 | berechtigt | Bedarf der Testperson nach der Änderung 2610, Grenze 2350; 2300 läge darunter |
+| Ersetzter Zufallstest | nicht abgeschwächt | mehr Werte (800 bis 6000 kcal, 20 bis 300 g), prüft jetzt auch den Schutz. Lücke: kein Schritt „Wochen-Abgleich übernehmen“, darum fiel N14 nicht auf |
+| Bestandsnutzer | vertretbar | einmal erneut gefragt, danach Ruhe; Text verständlich (siehe N15) |
+| Eigenes Eiweiß 20 g | vertretbar | Eingabe beginnt bei 40 g; 20 g nur aus alten Daten. Kein Mangel |
+| Texte | bestanden | `check_strings.py`: Übersetzungen OK |
+
+**Offen:** Lauf 52285948792 (App-Bau) wartet auf einen Rechner, kein Testergebnis; wartet auf Fotos.
+**Nicht prüfbar:** Bau und Tests auf iOS, Ansichten am Gerät.
