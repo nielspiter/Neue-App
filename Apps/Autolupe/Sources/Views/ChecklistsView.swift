@@ -61,8 +61,17 @@ struct ChecklistsView: View {
             ProgressLine(done: done, total: list.itemKeys.count)
                 .padding(.top, 8)
                 .padding(.bottom, 6)
-            if list == .drive, let stops = store.currentCar.flatMap({ store.latestInspection(for: $0.id) })?.driveStops, !stops.isEmpty {
-                StopNotice(stops: stops).padding(.vertical, 8)
+            if list == .drive, let inspection = store.currentCar.flatMap({ store.latestInspection(for: $0.id) }) {
+                if !inspection.driveStops.isEmpty { StopNotice(stops: inspection.driveStops).padding(.vertical, 8) }
+                // Eine offene Frage zu einer Leuchte steht auch hier: Sie entscheidet, ob gefahren wird.
+                if let wait = inspection.driveWait {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(wait).lupe(.rowTitle).foregroundStyle(Lupe.warn)
+                            .fixedSize(horizontal: false, vertical: true)
+                        LampQuestions(inspectionID: inspection.id)
+                    }
+                    .padding(.vertical, 8)
+                }
             }
             ForEach(list.itemKeys, id: \.self) { key in
                 item(key, car: carID)

@@ -141,17 +141,37 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         paintColor = (try? c.decode(String.self, forKey: .paintColor)) ?? ""
     }
 
-    /// Erkannte Farben je Leuchte. Passt die Zahl nicht, gilt keine; doppelt genannt zählt Rot.
-    var lightColors: [String: String] {
-        guard warningLightColors.count == warningLights.count else { return [:] }
-        return Dictionary(zip(warningLights, warningLightColors).filter { ["red", "yellow"].contains($1) }) { $0 == "red" ? $0 : $1 }
-    }
+    /// Erkannte Farben je Leuchte. Passt die Zahl nicht, gilt keine.
+    var lightColors: [String: String] { signs.compactMapValues(\.color) }
 
-    /// Kennungen je Leuchte. Doppelt genannt mit zwei Kennungen gilt keine: Dann entscheidet der Name.
-    var lightKinds: [String: String] {
-        guard warningLightKinds.count == warningLights.count else { return [:] }
-        let pairs = zip(warningLights, warningLightKinds).filter { LampKind(rawValue: $1) != nil }
-        return Dictionary(grouping: pairs) { $0.0 }.compactMapValues { list in Set(list.map(\.1)).count == 1 ? list[0].1 : nil }
+    /// Kennungen je Leuchte (`LampKind`).
+    var lightKinds: [String: String] { signs.compactMapValues { $0.kind?.rawValue } }
+
+    /// Je Name eine Leuchte. Steht derselbe Name mehrmals da, gelten die ernsteste Farbe und die ernsteste Kennung.
+    private var signs: [String: LampSign] {
+        let colors = warningLightColors.count == warningLights.count ? warningLightColors : []
+        let kinds = warningLightKinds.count == warningLights.count ? warningLightKinds : []
+        var result: [String: LampSign] = [:]
+        for name in Set(warningLights) {
+            let places = warningLights.indices.filter { warningLights[$0] == name }
+            func known(_ list: [String], _ isKnown: (String) -> Bool) -> [String?] {
+                var seen: [String?] = []
+                for place in places where !list.isEmpty {
+                    let value = isKnown(list[place]) ? list[place] : nil
+                    if !seen.contains(value) { seen.append(value) }
+                }
+                return seen.isEmpty ? [nil] : seen
+            }
+            let all = known(colors) { ["red", "yellow", "green"].contains($0) }.flatMap { color in
+                known(kinds) { LampKind(rawValue: $0) != nil }.map { LampSign(name: name, color: color, kind: $0.flatMap(LampKind.init(rawValue:))) }
+            }
+            // Bei gleicher Stufe lieber die, die kein bloßer Hinweis ist, dann Rot, dann Gelb.
+            func rank(_ sign: LampSign) -> Int {
+                sign.level.rawValue * 100 + (sign.note == nil ? 10 : 0) + (["red": 3, "yellow": 2, "green": 0][sign.color ?? ""] ?? 1)
+            }
+            result[name] = all.max { rank($0) < rank($1) }
+        }
+        return result
     }
 
     /// Profiltiefe nur, wenn sichtbar und plausibel (0–12 mm).

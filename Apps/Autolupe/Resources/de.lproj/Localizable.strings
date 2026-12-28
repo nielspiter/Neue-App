@@ -501,10 +501,16 @@
 "tread.rear.checked" = "Reifenprofil hinten von dir nachgemessen.";
 "tread.uncheck" = "Doch nicht nachgemessen";
 "scan.extra.rear" = "Noch ein Foto: Hinterreifen";
-"lamp.look" = "Erst klären: %@. Anhalten und die Leuchte im Handbuch nachsehen, bevor du weiterfährst.";
+"lamp.look" = "Erst klären: %@. Anhalten und die Leuchte im Handbuch nachsehen, bevor du weiterfährst. Ohne Handbuch: nicht fahren.";
 "lamp.look.ask" = "Was sagt das Handbuch?";
 "lamp.look.yes" = "Nicht weiterfahren";
 "lamp.look.no" = "Weiterfahren erlaubt";
 "lamp.open" = "Noch offen: %@";
 "lamp.open.hint" = "Kein Mangel. Schließen und noch einmal nachsehen, ob die Anzeige ausgeht.";
 "lamp.close" = "Geschlossen, Anzeige ist aus";
+"lamp.wait" = "Bis zur Antwort keine Probefahrt";
+"lamp.note" = "Anzeige an: %@";
+"lamp.belt.hint" = "Kein Mangel. Anschnallen, dann geht sie aus.";
+"lamp.belt.off" = "Ging beim Anschnallen aus";
+"lamp.refill.hint" = "Kein Mangel. Nur nachfüllen.";
+"lamp.info.hint" = "Kein Mangel, nur eine Anzeige.";

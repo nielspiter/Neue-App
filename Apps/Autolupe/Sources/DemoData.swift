@@ -169,7 +169,7 @@ enum DemoData {
             }
             if doubt, index == 0 {
                 // Bildschirmfoto: rote und gelbe Leuchte, Frage zur Handbremse, nicht beurteiltes Profil, derselbe Schaden von zwei Stationen.
-                inspection.update(.interior) { $0.warningLights = ["Öldruck", "Airbag", "Handbremse", "Lenkung"]; $0.lightColors = ["Lenkung": "red"] }
+                inspection.update(.interior) { $0.warningLights = ["Öldruck", "Airbag", "Handbremse", "Getriebe", "Gurt"]; $0.lightColors = ["Getriebe": "red"] }
                 inspection.update(.tires) { ($0.treadFrontMm, $0.treadRearMm) = (nil, nil) }
                 if var twin = inspection.findings.first {
                     twin.id = UUID()

@@ -173,19 +173,21 @@ test("autolupe: prompt never lets a photo measure tread in millimetres", () => {
   assert.doesNotMatch(system, /only 3 mm/);
 });
 
-test("autolupe: version 6 asks for name, color and kind of each warning light, seen and not guessed", () => {
-  assert.equal(recipe.version, "6");
+test("autolupe: version 7 asks for name, color and kind of each warning light, seen and not guessed", () => {
+  assert.equal(recipe.version, "7");
   const lamp = (recipe.schema as any).properties.warning_lights.items;
   assert.deepEqual(lamp.properties.color.enum, [...LAMP_COLORS]);
   assert.deepEqual([...lamp.required].sort(), ["color", "kind", "name"]);
   assert.deepEqual(lamp.properties.kind.enum, [...LAMP_KINDS]);
-  assert.equal(new Set(LAMP_KINDS).size, 16);
+  assert.equal(new Set(LAMP_KINDS).size, 20);
   const system = recipe.system("de");
   assert.match(system, /Never infer the color from the meaning/);
   assert.match(system, /never join two lights in one name/);
   for (const kind of LAMP_KINDS) assert.ok(system.includes(`"${kind}"`), kind);
   assert.match(system, /never the battery of the key/);
   assert.match(system, /choose the serious one/);
+  assert.match(system, /never oil, coolant or brake fluid/);
+  assert.match(system, /not the steering lock/);
 });
 
 test("autolupe: the app gets names, colors and kinds as lists of the same length, older apps still get names", () => {
@@ -193,8 +195,9 @@ test("autolupe: the app gets names, colors and kinds as lists of the same length
     const out = finalize({ is_vehicle: true, findings: [], warning_lights }) as any;
     return [out.warning_lights, out.warning_light_colors, out.warning_light_kinds];
   };
-  assert.deepEqual(lights([{ name: " Lenkung ", color: "red", kind: "other" }, { name: "Airbag", color: "yellow", kind: "airbag" }, { name: "ABS", color: "pink", kind: "abs" }, { name: "Motor" }]),
-    [["Lenkung", "Airbag", "ABS", "Motor"], ["red", "yellow", "unknown", "unknown"], ["other", "airbag", "unknown", "unknown"]]);
+  assert.deepEqual(lights([{ name: " Lenkung ", color: "red", kind: "other" }, { name: "Airbag", color: "yellow", kind: "airbag" }, { name: "ABS", color: "pink", kind: "abs" }, { name: "Motor" }, { name: "Gurt", color: "red", kind: "seat_belt" }, { name: "Fernlicht", color: "green", kind: "indicator" }]),
+    [["Lenkung", "Airbag", "ABS", "Motor", "Gurt", "Fernlicht"], ["red", "yellow", "unknown", "unknown", "red", "green"],
+      ["other", "airbag", "unknown", "unknown", "seat_belt", "indicator"]]);
   assert.deepEqual(lights([{ name: "", color: "red" }, null, 7, "Airbag"]), [["Airbag"], ["unknown"], ["unknown"]]);
   assert.deepEqual(lights(undefined), [[], [], []]);
 });

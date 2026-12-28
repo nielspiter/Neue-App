@@ -501,10 +501,16 @@
 "tread.rear.checked" = "Piso de trás medido por si.";
 "tread.uncheck" = "Afinal não medido";
 "scan.extra.rear" = "Mais uma foto: pneus de trás";
-"lamp.look" = "Esclareça primeiro: %@. Pare e procure a luz no manual antes de continuar.";
+"lamp.look" = "Esclareça primeiro: %@. Pare e procure a luz no manual antes de continuar. Sem manual: não conduza.";
 "lamp.look.ask" = "O que diz o manual?";
 "lamp.look.yes" = "Não continuar a conduzir";
 "lamp.look.no" = "Pode continuar a conduzir";
 "lamp.open" = "Ainda aberto: %@";
 "lamp.open.hint" = "Não é um defeito. Feche e veja de novo se a luz apaga.";
 "lamp.close" = "Fechado, luz apagada";
+"lamp.wait" = "Sem test drive até haver resposta";
+"lamp.note" = "Indicador aceso: %@";
+"lamp.belt.hint" = "Não é um defeito. Ponha o cinto e apaga.";
+"lamp.belt.off" = "Apagou ao pôr o cinto";
+"lamp.refill.hint" = "Não é um defeito. Basta atestar.";
+"lamp.info.hint" = "Não é um defeito, apenas uma indicação.";

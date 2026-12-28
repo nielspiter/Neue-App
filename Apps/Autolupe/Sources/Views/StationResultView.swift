@@ -342,8 +342,8 @@ struct WarningLights: View {
             if isOn {
                 if inspection.isStopLight(name) {
                     Label(T("issue.lights", name), systemImage: "exclamationmark.octagon.fill").lupe(.rowTitle).foregroundStyle(Lupe.warn)
-                } else if inspection.isOpening(name) {
-                    Text(T("lamp.open", name)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                } else if let note = inspection.note(name) {
+                    Text(T(note.titleKey, name)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                     Text(T(inspection.lampHint(name))).lupe(.body).foregroundStyle(Lupe.mute)
                 } else {
                     IssueLine(text: T("issue.lights", name))

@@ -485,7 +485,7 @@ enum Rules {
         if inspection.driveStops.contains(where: \.forbidsDriving) { return .doNotDrive }
         // Eine Leuchte, die kein Stopp ist (Handbremse, Service), wird geklärt, auch wenn die KI sie als ernst meldet.
         let critical = counted.filter { $0.severity == .critical && $0.kind != "warning_light" }
-        let lamps = counted.contains { $0.kind == "warning_light" && !WarningLamp.isOpening($0.title) }
+        let lamps = counted.contains { $0.kind == "warning_light" && LampSign(name: $0.title).note == nil }
         if critical.contains(where: { $0.confidence != .low }) { return .workshopFirst }
         // Deutlich verschlissene Bremsen sieht sich erst eine Werkstatt an.
         if counted.contains(where: { $0.kind == "brake" && $0.isFlag }) { return .workshopFirst }

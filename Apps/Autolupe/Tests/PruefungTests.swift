@@ -594,8 +594,8 @@ final class PruefungTests: XCTestCase {
             // Stufe
             XCTAssertEqual(seen.isStopLight(name), isStop, "Stufe: \(name)")
             XCTAssertEqual(WarningLamp.level(name) == .ask, askedHandbrake.contains(name), "Handbremse: \(name)")
-            XCTAssertEqual(Rules.verdict(seen), isStop ? .doNotDrive : openings.contains(name) ? .tooEarly : .clarifyFirst, "Urteil: \(name)")
-            XCTAssertEqual(seen.isOpening(name), openings.contains(name), "Tür oder Klappe: \(name)")
+            XCTAssertEqual(Rules.verdict(seen), isStop ? .doNotDrive : openings.contains(name) || ["Gurtwarnung", "Seat belt"].contains(name) ? .tooEarly : .clarifyFirst, "Urteil: \(name)")
+            XCTAssertEqual(seen.note(name) == .opening, openings.contains(name), "Tür oder Klappe: \(name)")
             XCTAssertEqual(seen.manualQuestions, [], "ohne Farbe und Kennung keine Handbuch-Frage: \(name)")
             // Frage
             XCTAssertEqual(seen.handbrakeQuestions, asks ? [name] : [], "Frage: \(name)")
@@ -676,7 +676,7 @@ final class PruefungTests: XCTestCase {
     // MARK: Farbe der Leuchte (KI-Anweisung ab Fassung 6)
 
     func testColorRaisesButNeverLowersADanger() {
-        for name in ["Lenkung", "Unbekannt", ""] {
+        for name in ["Getriebe", "Unbekannt", ""] {
             XCTAssertEqual(LampSign(name: name, color: "red").level, .look, "Rot allein: im Handbuch nachsehen, \(name)")
             XCTAssertEqual(LampSign(name: name, color: "yellow").level, .unknown, "auch bei Gelb beide Fälle erklären, \(name)")
         }
@@ -697,21 +697,21 @@ final class PruefungTests: XCTestCase {
     @MainActor
     func testColorComesFromTheAnswerAndSurvives() throws {
         func answer(_ json: String) throws -> StationAnalysis { try JSONDecoder().decode(StationAnalysis.self, from: Data(json.utf8)) }
-        XCTAssertEqual(try answer(#"{"warning_lights": ["Lenkung"]}"#).lightColors, [:], "ältere Fassung")
-        XCTAssertEqual(try answer(#"{"warning_lights": ["Lenkung", "ABS"], "warning_light_colors": ["red"]}"#).lightColors, [:], "Zahl passt nicht")
-        let red = try answer(#"{"warning_lights": ["Lenkung", "ABS"], "warning_light_colors": ["red", "unknown"]}"#)
-        XCTAssertEqual(red.lightColors, ["Lenkung": "red"])
-        for next in [StationAnalysis(), StationAnalysis(warningLights: ["Lenkung"]), StationAnalysis(warningLights: ["Lenkung"], warningLightColors: ["yellow"])] {
+        XCTAssertEqual(try answer(#"{"warning_lights": ["Getriebe"]}"#).lightColors, [:], "ältere Fassung")
+        XCTAssertEqual(try answer(#"{"warning_lights": ["Getriebe", "ABS"], "warning_light_colors": ["red"]}"#).lightColors, [:], "Zahl passt nicht")
+        let red = try answer(#"{"warning_lights": ["Getriebe", "ABS"], "warning_light_colors": ["red", "unknown"]}"#)
+        XCTAssertEqual(red.lightColors, ["Getriebe": "red"])
+        for next in [StationAnalysis(), StationAnalysis(warningLights: ["Getriebe"]), StationAnalysis(warningLights: ["Getriebe"], warningLightColors: ["yellow"])] {
             let store = freshStore()
             let id = store.startInspection(for: store.save(Car(name: "A")).id, now: now).id
             for step in [red, next] {
                 store.apply(step, station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
             }
-            XCTAssertEqual(store.inspection(id)?.manualQuestions, ["Lenkung"])
+            XCTAssertEqual(store.inspection(id)?.manualQuestions, ["Getriebe"])
             XCTAssertEqual(store.inspection(id).map { Rules.verdict($0) }, .clarifyFirst)
-            store.confirmLight("Lenkung", in: id)
-            XCTAssertEqual(store.inspection(id)?.driveStops, [.light("Lenkung")])
-            store.setWarningLight("Lenkung", cleared: true, in: id)
+            store.confirmLight("Getriebe", in: id)
+            XCTAssertEqual(store.inspection(id)?.driveStops, [.light("Getriebe")])
+            store.setWarningLight("Getriebe", cleared: true, in: id)
             XCTAssertEqual(store.inspection(id)?.driveStops, [])
         }
         // Rot nur durch die Farbe: Auch das ersetzt keine harmlosere Leuchte.
@@ -729,14 +729,15 @@ final class PruefungTests: XCTestCase {
 
     func testKindsMatchTheRecipe() {
         XCTAssertEqual(LampKind.allCases.map(\.rawValue), ["oil_pressure", "brake", "parking_brake", "brake_pads", "coolant", "battery", "engine", "airbag", "door",
-                                                           "brake_light_bulb", "service", "tire_pressure", "immobilizer", "distance_warning", "other"])
+                                                           "brake_light_bulb", "service", "tire_pressure", "immobilizer", "distance_warning", "seat_belt", "steering",
+                                                           "refill", "indicator", "other"])
     }
 
     /// Jeder Name mit jeder Kennung und jeder Farbe: Sagt eine Seite Gefahr, wird mindestens gefragt; sagen es beide, ist es ein Stopp.
     func testTheMoreCarefulSideWins() {
         let serious: Set<LampKind> = [.oilPressure, .brake, .coolant, .battery]
         let names = dangerous + dangerousMore + dangerousThird + harmless + harmlessMore + harmlessThird + fluidOrSecondLamp + plainBrake + wornOrBulb + engineOil + openings
-        for name in Set(names + ["Lenkung", ""]) {
+        for name in Set(names + ["Getriebe", ""]) {
             let word = WarningLamp.level(name)
             for color in [nil, "red", "yellow", "unknown"] {
                 XCTAssertEqual(level(name, .other, color), level(name, nil, color) == .stop && word != .stop ? .look : level(name, nil, color), "„sonstige“ entwarnt nie: \(name)")
@@ -747,8 +748,237 @@ final class PruefungTests: XCTestCase {
                     if word == .ask || kind == .parkingBrake { XCTAssertTrue([.ask, .look].contains(sign.level), label) }
                     // Kein sofortiger Stopp, wenn nur eine Seite Gefahr sagt und Rot nichts dazu beiträgt.
                     if color != "red", word == .check || word == .ask { XCTAssertNotEqual(sign.level, .stop, label) }
-                    if word == .check, !serious.contains(kind), kind != .parkingBrake, color != "red" { XCTAssertEqual(sign.level, .check, label) }
+                    // Lenkung ohne Farbe: beide Fälle erklären.
+                    if word == .check, kind == .steering, color != "red" { XCTAssertEqual(sign.level, color == "yellow" ? .check : .unknown, label) }
+                    if word == .check, !serious.contains(kind), ![.parkingBrake, .steering].contains(kind), color != "red" { XCTAssertEqual(sign.level, .check, label) }
                 }
+            }
+        }
+    }
+
+    // MARK: Lauf 5: Gurt, Lenkung und alle üblichen Leuchten
+
+    private let belts = ["Gurt", "Gurtwarnung", "Nicht angeschnallt", "Anschnallen", "Seat belt", "Fasten belt", "Fasten seat belt", "Seatbelt", "Ceinture de sécurité",
+                         "Attachez votre ceinture", "Cinturón de seguridad", "Cintura di sicurezza", "Allacciare le cinture", "Cinto de segurança", "Veiligheidsgordel",
+                         "Gordel om", "Pasy bezpieczeństwa", "Zapnij pas", "Pas bezpieczeństwa"]
+
+    @MainActor
+    func testSeatBeltIsNoDefect() throws {
+        for name in belts {
+            for kind in ["seat_belt", "other", "unknown", ""] {
+                for color in ["red", "yellow", "unknown"] {
+                    let (store, id) = interior([(name, color, kind)])
+                    let seen = try XCTUnwrap(store.inspection(id)), label = "\(name), \(kind), \(color)"
+                    XCTAssertEqual(seen.note(name), .belt, label)
+                    XCTAssertTrue(seen.driveStops.isEmpty && seen.issues(at: .interior).isEmpty && !seen.asksAboutLights, label)
+                    XCTAssertEqual(Rules.verdict(seen), .tooEarly, label)
+                    XCTAssertFalse(pdf(seen).joined().contains(name), label)
+                    XCTAssertEqual(seen.lampHint(name), "lamp.belt.hint", label)
+                }
+            }
+        }
+        XCTAssertEqual(LampSign(name: "Person mit Strich", color: "red", kind: .seatBelt).note, .belt)
+        // Airbag und Rückhaltesystem bleiben eine Leuchte, die zu klären ist.
+        for name in ["Airbag", "Gurtstraffer", "Airbag, Gurtstraffer", "Rückhaltesystem", "Seat belt pretensioner", "Restraint system", "SRS", "Airbag / Gurt",
+                     "Prétensionneur de ceinture", "Pretensor del cinturón", "Pretensionatore cintura", "Pré-tensor do cinto", "Gordelspanner", "Napinacz pasa"] {
+            for color in [nil, "red", "yellow"] {
+                for kind in [nil, LampKind.airbag, .other] {
+                    let sign = LampSign(name: name, color: color, kind: kind)
+                    XCTAssertNil(sign.note, name)
+                    XCTAssertEqual(sign.level, .check, name)
+                }
+            }
+        }
+        // Etwas Ernstes daneben geht vor.
+        for name in ["Gurt, Öldruck", "Pas de pression d'huile", "Pas de charge batterie"] { XCTAssertEqual(LampSign(name: name, color: "red", kind: nil).level, .stop, name) }
+        XCTAssertNil(LampSign(name: "Öldruck", color: "red", kind: .seatBelt).note)
+        XCTAssertEqual(LampSign(name: "Öldruck", color: "red", kind: .seatBelt).level, .look)
+    }
+
+    @MainActor
+    func testSteeringGoesByColor() throws {
+        let names = ["Lenkung", "Servolenkung", "Power steering", "Steering", "EPS", "Direction assistée", "Dirección asistida", "Servosterzo", "Direção assistida",
+                     "Stuurbekrachtiging", "Wspomaganie kierownicy", "Servolenkung: Service nötig"]
+        for name in names {
+            for kind in [nil, LampKind.steering, .other, .service] {
+                XCTAssertEqual(LampSign(name: name, color: "red", kind: kind).level, .stop, "\(name), \(String(describing: kind))")
+                XCTAssertEqual(LampSign(name: name, color: "yellow", kind: kind).level, .check, name)
+                XCTAssertNil(LampSign(name: name, color: "green", kind: kind).note, name)
+            }
+            XCTAssertEqual(LampSign(name: name).level, .unknown, "ohne Farbe beide Fälle erklären: \(name)")
+        }
+        XCTAssertEqual(LampSign(name: "Lenkrad mit Ausrufezeichen", color: "red", kind: .steering).level, .stop)
+        XCTAssertEqual(LampSign(name: "Lenkradschloss", color: "red", kind: .immobilizer).level, .check)
+        let (store, id) = interior([("Lenkung", "red", "steering")])
+        let seen = try XCTUnwrap(store.inspection(id))
+        XCTAssertEqual(seen.driveStops, [.light("Lenkung")])
+        XCTAssertEqual(Rules.verdict(seen), .doNotDrive)
+        let (calm, calmID) = interior([("Lenkung", "yellow", "steering")])
+        XCTAssertEqual(calm.inspection(calmID).map { Rules.verdict($0) }, .clarifyFirst)
+        XCTAssertEqual(calm.inspection(calmID)?.asksAboutLights, false)
+    }
+
+    /// G2: gleicher Name, zwei Leuchten. Es gilt die ernstere, egal in welcher Reihenfolge.
+    @MainActor
+    func testSameNameKeepsTheMoreSeriousLamp() throws {
+        let cases: [((String, String), (String, String), WarningLamp.Level)] = [
+            (("yellow", "engine"), ("unknown", "oil_pressure"), .stop), (("yellow", "engine"), ("red", "other"), .look),
+            (("red", "seat_belt"), ("yellow", "engine"), .look), (("green", "indicator"), ("yellow", "service"), .check),
+            (("yellow", "steering"), ("red", "steering"), .stop), (("yellow", "service"), ("red", "brake"), .stop),
+        ]
+        for (first, second, level) in cases {
+            for pair in [[first, second], [second, first]] {
+                let store = freshStore()
+                let id = store.startInspection(for: store.save(Car(name: "A")).id, now: now).id
+                store.apply(StationAnalysis(odometerVisible: true, odometerKm: 90_000, warningLights: ["Warnleuchte", "Warnleuchte"], warningLightColors: pair.map(\.0),
+                                            warningLightKinds: pair.map(\.1)), station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+                let seen = try XCTUnwrap(store.inspection(id))
+                XCTAssertGreaterThanOrEqual(seen.lampLevel("Warnleuchte").rawValue, level.rawValue, "\(pair)")
+                XCTAssertNil(seen.note("Warnleuchte"), "\(pair)")
+            }
+        }
+    }
+
+    /// G3: Die Checkliste zur Probefahrt nennt jede offene Frage, bis sie beantwortet ist.
+    @MainActor
+    func testOpenLampQuestionStandsOnTheDriveList() throws {
+        for (name, color, kind) in [("Getriebe", "red", "other"), ("Handbremse", "red", "parking_brake")] {
+            let (store, id) = interior([(name, color, kind)])
+            XCTAssertEqual(store.inspection(id)?.driveWait, T("lamp.wait"), name)
+            if kind == "other" { store.calmLight(name, in: id) } else { store.setWarningLight(name, cleared: true, in: id) }
+            XCTAssertNil(try XCTUnwrap(store.inspection(id)).driveWait, name)
+        }
+        for (name, color, kind) in [("Gurt", "red", "seat_belt"), ("Airbag", "yellow", "airbag"), ("Lenkung", "red", "steering")] {
+            let (store, id) = interior([(name, color, kind)])
+            XCTAssertNil(try XCTUnwrap(store.inspection(id)).driveWait, name)
+        }
+    }
+
+    /// Neue App mit alter Antwort und umgekehrt: Ohne oder mit unbekannter Kennung entscheiden Name und Farbe.
+    func testOldAndNewAnswersStaySafe() throws {
+        func sign(_ json: String, _ name: String) throws -> LampSign {
+            let answer = try JSONDecoder().decode(StationAnalysis.self, from: Data(json.utf8))
+            return LampSign(name: name, color: answer.lightColors[name], kind: answer.lightKinds[name].flatMap { LampKind(rawValue: $0) })
+        }
+        XCTAssertEqual(try sign(#"{"warning_lights": ["Öldruck"]}"#, "Öldruck").level, .stop, "Fassung 1")
+        XCTAssertEqual(try sign(#"{"warning_lights": ["Gurt"]}"#, "Gurt").note, .belt, "Fassung 1")
+        XCTAssertEqual(try sign(#"{"warning_lights": ["Lenkung"], "warning_light_colors": ["red"], "warning_light_kinds": ["other"]}"#, "Lenkung").level, .stop, "Fassung 6")
+        XCTAssertEqual(try sign(#"{"warning_lights": ["Neu"], "warning_light_colors": ["red"], "warning_light_kinds": ["spaeter"]}"#, "Neu").level, .look, "spätere Fassung")
+        XCTAssertEqual(try sign(#"{"warning_lights": ["Öldruck"], "warning_light_colors": ["blue"], "warning_light_kinds": ["spaeter"]}"#, "Öldruck").level, .stop)
+    }
+
+    /// Alle üblichen Leuchten nach der Liste einer Bedienungsanleitung: Name | Kennung | Rot Gelb Grün ohne Farbe | dasselbe ohne Kennung.
+    /// stop = nicht weiterfahren, ask = Frage zur Handbremse, look = erst im Handbuch nachsehen, check = klären, unknown = beide Fälle erklärt, n: = Hinweis, kein Mangel.
+    private let commonLamps = """
+        Öldruck | oil_pressure | stop stop stop stop | stop stop stop stop
+        Motorölstand niedrig | service | check check check check | stop check check check
+        Kühlmitteltemperatur | coolant | stop stop stop stop | stop stop stop stop
+        Kühlmittelstand niedrig | coolant | stop stop stop stop | stop stop stop stop
+        Motor kalt | indicator | look n:info n:info n:info | stop check n:info check
+        Batterie | battery | stop stop stop stop | stop stop stop stop
+        Bremse | brake | stop stop stop stop | stop stop stop stop
+        Bremsflüssigkeit | brake | stop stop stop stop | stop stop stop stop
+        Handbremse | parking_brake | ask ask ask ask | ask ask ask ask
+        Elektrische Parkbremse gestört | parking_brake | ask ask ask ask | ask ask ask ask
+        Bremsbelag | brake_pads | look check check check | stop check check check
+        Bremslicht defekt | brake_light_bulb | check check check check | check check check check
+        Bremse treten | indicator | n:info n:info n:info n:info | check check n:info check
+        Auto Hold | indicator | n:info n:info n:info n:info | check check n:info check
+        Berganfahrhilfe | indicator | n:info n:info n:info n:info | check check n:info check
+        ABS | other | look check check check | stop check check check
+        ESP | other | look check check check | stop check check check
+        ESP aus | indicator | look check check check | stop check check check
+        Lenkung | steering | stop check unknown unknown | stop check unknown unknown
+        Lenkradschloss | immobilizer | check check check check | look unknown n:info unknown
+        Airbag | airbag | check check check check | check check check check
+        Gurtstraffer | airbag | check check check check | check check check check
+        Beifahrer-Airbag aus | indicator | check check check check | check check check check
+        Gurt | seat_belt | n:belt n:belt n:belt n:belt | n:belt n:belt n:belt n:belt
+        Motorkontrollleuchte | engine | look check check check | stop check check check
+        Reduzierte Leistung | engine | look check check check | look unknown n:info unknown
+        Vorglühanlage | indicator | look check check check | stop check check check
+        Partikelfilter | other | look check check check | stop check check check
+        Abgastemperatur | other | look check check check | stop check check check
+        AdBlue nachfüllen | refill | n:refill n:refill n:refill n:refill | stop check check check
+        Wasser im Kraftstofffilter | other | look check check check | stop check check check
+        Kraftstoffreserve | refill | n:refill n:refill n:refill n:refill | stop check check check
+        Tankdeckel offen | door | n:opening n:opening n:opening n:opening | n:opening n:opening n:opening n:opening
+        Getriebe | other | look unknown n:info unknown | look unknown n:info unknown
+        Getriebetemperatur | other | stop stop stop stop | stop stop stop stop
+        Allradantrieb | other | look unknown n:info unknown | look unknown n:info unknown
+        Differenzialsperre | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Luftfederung | other | look unknown n:info unknown | look unknown n:info unknown
+        Reifendruck | tire_pressure | look check check check | stop check check check
+        Tür offen | door | n:opening n:opening n:opening n:opening | n:opening n:opening n:opening n:opening
+        Motorhaube offen | door | n:opening n:opening n:opening n:opening | n:opening n:opening n:opening n:opening
+        Kofferraum offen | door | n:opening n:opening n:opening n:opening | n:opening n:opening n:opening n:opening
+        Schiebedach offen | door | n:opening n:opening n:opening n:opening | look unknown n:info unknown
+        Wegfahrsperre | immobilizer | check check check check | check check check check
+        Diebstahlwarnanlage | immobilizer | check check check check | look unknown n:info unknown
+        Schlüssel nicht erkannt | indicator | n:info n:info n:info n:info | check check n:info check
+        Schlüsselbatterie schwach | indicator | n:info n:info n:info n:info | check check n:info check
+        Service fällig | service | check check check check | check check check check
+        Ölwechsel fällig | service | check check check check | check check check check
+        Inspektion fällig | service | check check check check | check check check check
+        Scheibenwaschwasser | refill | n:refill n:refill n:refill n:refill | look unknown n:info unknown
+        Glühlampe defekt | other | check check check check | check check check check
+        Abblendlicht | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Fernlicht | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Standlicht | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Fernlichtassistent | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Nebelscheinwerfer | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Nebelschlussleuchte | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Leuchtweitenregulierung | other | look unknown n:info unknown | look unknown n:info unknown
+        Blinker | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Warnblinker | indicator | n:info n:info n:info n:info | check check n:info check
+        Anhängerblinker | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Kurvenlicht | other | look unknown n:info unknown | look unknown n:info unknown
+        Tempomat | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Abstandsregeltempomat | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Abstandswarnung | distance_warning | check check check check | check check check check
+        Notbremsassistent | distance_warning | check check check check | stop check check check
+        Notbremsassistent aus | indicator | look check check check | stop check check check
+        Spurhalteassistent | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Totwinkelwarner | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Müdigkeitswarnung | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Einparkhilfe | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Start-Stopp-Automatik | indicator | n:info n:info n:info n:info | check check n:info check
+        Eco-Modus | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Außentemperatur | indicator | n:info n:info n:info n:info | check check n:info check
+        Regensensor | other | look unknown n:info unknown | look unknown n:info unknown
+        Heckscheibenheizung | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Ladekabel angeschlossen | indicator | n:info n:info n:info n:info | check check n:info check
+        Hochvoltsystem | other | look unknown n:info unknown | look unknown n:info unknown
+        Fahrbereit | indicator | look n:info n:info n:info | look unknown n:info unknown
+        Allgemeine Warnung | other | look unknown n:info unknown | look unknown n:info unknown
+        Warndreieck | other | look unknown n:info unknown | look unknown n:info unknown
+        """
+
+    @MainActor
+    func testEveryCommonLamp() throws {
+        func result(_ name: String, _ color: String, _ kind: LampKind?) -> String {
+            let sign = LampSign(name: name, color: color == "unknown" ? nil : color, kind: kind)
+            return sign.note.map { "n:\($0)" } ?? "\(sign.level)"
+        }
+        let rows = commonLamps.split(separator: "\n").map { $0.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) } }
+        XCTAssertGreaterThanOrEqual(rows.count, 60)
+        XCTAssertEqual(Set(rows.map { $0[1] }), Set(LampKind.allCases.map(\.rawValue)), "jede Kennung kommt vor")
+        let colors = ["red", "yellow", "green", "unknown"]
+        for row in rows {
+            let name = row[0], kind = try XCTUnwrap(LampKind(rawValue: row[1]), row[1])
+            XCTAssertEqual(colors.map { result(name, $0, kind) }.joined(separator: " "), row[2], name)
+            XCTAssertEqual(colors.map { result(name, $0, nil) }.joined(separator: " "), row[3], "ohne Kennung: \(name)")
+            // Vom Foto bis zu Urteil und PDF.
+            for (color, expected) in zip(colors, row[2].split(separator: " ").map(String.init)) {
+                let (store, id) = interior([(name, color, kind.rawValue)])
+                let seen = try XCTUnwrap(store.inspection(id)), label = "\(name), \(color)"
+                let isNote = expected.hasPrefix("n:")
+                let isStop = expected == "stop"
+                XCTAssertEqual(Rules.verdict(seen), isStop ? .doNotDrive : isNote ? .tooEarly : .clarifyFirst, label)
+                XCTAssertEqual(!seen.driveStops.isEmpty, isStop, label)
+                XCTAssertEqual(seen.manualQuestions, expected == "look" ? [name] : [], label)
+                XCTAssertEqual(pdf(seen).joined().contains(name), !isNote, label)
+                XCTAssertNotEqual(T(seen.lampHint(name)), seen.lampHint(name), label)
             }
         }
     }
@@ -757,10 +987,10 @@ final class PruefungTests: XCTestCase {
         XCTAssertEqual(level("Symbol mit Kanne", .oilPressure), .stop)
         XCTAssertEqual(level("Symbol", .parkingBrake), .ask)
         XCTAssertEqual(level("Symbol", .service), .check)
-        XCTAssertTrue(LampSign(name: "Symbol", kind: .door).isOpening)
+        XCTAssertEqual(LampSign(name: "Symbol", kind: .door).note, .opening)
         XCTAssertTrue(LampSign(name: "Kreis mit Ausrufezeichen", kind: .brake).isLitByHandbrake)
         XCTAssertFalse(LampSign(name: "Bremsflüssigkeit", kind: .brake).isLitByHandbrake)
-        for name in openings { for color in [nil, "red", "yellow"] { XCTAssertTrue(LampSign(name: name, color: color, kind: .door).isOpening, name) } }
+        for name in openings { for color in [nil, "red", "yellow"] { XCTAssertEqual(LampSign(name: name, color: color, kind: .door).note, .opening, name) } }
         // Widerspruch: nachfragen. Mit Rot dazu ist es ein Stopp, außer die Leuchte ist immer rot.
         XCTAssertEqual(level("Motorhaube offen", .brake, "red"), .look)
         XCTAssertEqual(level("Bremse", .brakePads, "yellow"), .look)
@@ -803,29 +1033,29 @@ final class PruefungTests: XCTestCase {
     /// Rot ohne bekannten Namen: erst klären, nicht „in die Werkstatt“. Das Handbuch entscheidet.
     @MainActor
     func testUnknownRedLampAsksForTheManual() throws {
-        let (store, id) = interior([("Lenkung", "red", "other")])
+        let (store, id) = interior([("Getriebe", "red", "other")])
         var seen = try XCTUnwrap(store.inspection(id))
-        XCTAssertEqual(seen.manualQuestions, ["Lenkung"])
+        XCTAssertEqual(seen.manualQuestions, ["Getriebe"])
         XCTAssertTrue(seen.driveStops.isEmpty)
         XCTAssertEqual(Rules.verdict(seen), .clarifyFirst)
-        XCTAssertTrue(pdf(seen).contains(T("lamp.look", "Lenkung")))
+        XCTAssertTrue(pdf(seen).contains(T("lamp.look", "Getriebe")))
         XCTAssertFalse(pdf(seen).joined().contains(T("stop.title")))
-        store.calmLight("Lenkung", in: id)
+        store.calmLight("Getriebe", in: id)
         seen = try XCTUnwrap(store.inspection(id))
         XCTAssertTrue(seen.manualQuestions.isEmpty && seen.driveStops.isEmpty)
         XCTAssertEqual(Rules.verdict(seen), .clarifyFirst, "die Leuchte brennt weiter")
-        store.confirmLight("Lenkung", in: id)
+        store.confirmLight("Getriebe", in: id)
         seen = try XCTUnwrap(store.inspection(id))
-        XCTAssertEqual(seen.driveStops, [.light("Lenkung")])
+        XCTAssertEqual(seen.driveStops, [.light("Getriebe")])
         XCTAssertTrue(seen.manualQuestions.isEmpty)
         XCTAssertEqual(Rules.verdict(seen), .doNotDrive)
         // Ein weiteres Foto ohne die Leuchte nimmt weder die Frage noch die Antwort weg.
         let blank = StationAnalysis(odometerVisible: true, odometerKm: 90_000)
         store.apply(blank, station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
-        XCTAssertEqual(store.inspection(id)?.driveStops, [.light("Lenkung")])
-        let (other, otherID) = interior([("Lenkung", "red", "other")])
+        XCTAssertEqual(store.inspection(id)?.driveStops, [.light("Getriebe")])
+        let (other, otherID) = interior([("Getriebe", "red", "other")])
         other.apply(blank, station: .interior, images: [picture()], to: otherID, isDemo: false, countsAnalysis: false, now: now)
-        XCTAssertEqual(other.inspection(otherID)?.manualQuestions, ["Lenkung"])
+        XCTAssertEqual(other.inspection(otherID)?.manualQuestions, ["Getriebe"])
     }
 
     /// Offene Haube, rot: schließen, kein Mangel, auch nicht im Bericht.
@@ -841,7 +1071,7 @@ final class PruefungTests: XCTestCase {
             XCTAssertEqual(seen.lampHint(name), "lamp.open.hint")
         }
         let (store, id) = interior([("Motorhaube offen, Öldruck", "red", "door")])
-        XCTAssertEqual(store.inspection(id).map { $0.isOpening("Motorhaube offen, Öldruck") }, false)
+        XCTAssertNil(store.inspection(id)?.note("Motorhaube offen, Öldruck"))
         XCTAssertEqual(store.inspection(id)?.manualQuestions, ["Motorhaube offen, Öldruck"])
     }
 
@@ -866,7 +1096,7 @@ final class PruefungTests: XCTestCase {
         func kinds(_ json: String) throws -> [String: String] { try JSONDecoder().decode(StationAnalysis.self, from: Data(json.utf8)).lightKinds }
         XCTAssertEqual(try kinds(#"{"warning_lights": ["A", "B", "C"], "warning_light_kinds": ["brake", "unknown", "abs"]}"#), ["A": "brake"])
         XCTAssertEqual(try kinds(#"{"warning_lights": ["A", "B"], "warning_light_kinds": ["brake"]}"#), [:], "Zahl passt nicht")
-        XCTAssertEqual(try kinds(#"{"warning_lights": ["A", "A"], "warning_light_kinds": ["brake", "door"]}"#), [:], "widersprüchlich")
+        XCTAssertEqual(try kinds(#"{"warning_lights": ["A", "A"], "warning_light_kinds": ["brake", "door"]}"#), ["A": "brake"], "die ernstere gilt")
         XCTAssertEqual(try kinds(#"{"warning_lights": ["A"]}"#), [:], "ältere Fassung")
     }
 

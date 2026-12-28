@@ -501,10 +501,16 @@
 "tread.rear.checked" = "Battistrada posteriore misurato da te.";
 "tread.uncheck" = "In realtà non misurato";
 "scan.extra.rear" = "Un'altra foto: gomme posteriori";
-"lamp.look" = "Prima chiarisci: %@. Fermati e cerca la spia nel manuale prima di ripartire.";
+"lamp.look" = "Prima chiarisci: %@. Fermati e cerca la spia nel manuale prima di ripartire. Senza manuale: non guidare.";
 "lamp.look.ask" = "Cosa dice il manuale?";
 "lamp.look.yes" = "Non proseguire";
 "lamp.look.no" = "Si può proseguire";
 "lamp.open" = "Ancora aperto: %@";
 "lamp.open.hint" = "Non è un difetto. Chiudi e controlla di nuovo se la spia si spegne.";
 "lamp.close" = "Chiuso, spia spenta";
+"lamp.wait" = "Nessun giro di prova prima della risposta";
+"lamp.note" = "Indicatore acceso: %@";
+"lamp.belt.hint" = "Non è un difetto. Allaccia la cintura e si spegne.";
+"lamp.belt.off" = "Spenta con la cintura allacciata";
+"lamp.refill.hint" = "Non è un difetto. Basta rabboccare.";
+"lamp.info.hint" = "Non è un difetto, solo un'indicazione.";

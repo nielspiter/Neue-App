@@ -501,10 +501,16 @@
 "tread.rear.checked" = "Rear tyre tread measured by you.";
 "tread.uncheck" = "Not measured after all";
 "scan.extra.rear" = "One more photo: rear tyres";
-"lamp.look" = "Find out first: %@. Stop and look the light up in the manual before you drive on.";
+"lamp.look" = "Find out first: %@. Stop and look the light up in the manual before you drive on. Without the manual: do not drive.";
 "lamp.look.ask" = "What does the manual say?";
 "lamp.look.yes" = "Do not drive on";
 "lamp.look.no" = "Driving on is allowed";
 "lamp.open" = "Still open: %@";
 "lamp.open.hint" = "Not a defect. Close it and check again whether the light goes out.";
 "lamp.close" = "Closed, light is off";
+"lamp.wait" = "No test drive until this is answered";
+"lamp.note" = "Indicator on: %@";
+"lamp.belt.hint" = "Not a defect. Fasten the seat belt and it goes out.";
+"lamp.belt.off" = "Went out with the belt fastened";
+"lamp.refill.hint" = "Not a defect. It only needs topping up.";
+"lamp.info.hint" = "Not a defect, just an indicator.";

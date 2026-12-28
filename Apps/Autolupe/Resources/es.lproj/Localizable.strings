@@ -501,10 +501,16 @@
 "tread.rear.checked" = "Dibujo trasero medido por ti.";
 "tread.uncheck" = "Al final no medido";
 "scan.extra.rear" = "Otra foto: ruedas traseras";
-"lamp.look" = "Primero acláralo: %@. Para y busca el testigo en el manual antes de seguir.";
+"lamp.look" = "Primero acláralo: %@. Para y busca el testigo en el manual antes de seguir. Sin manual: no conduzcas.";
 "lamp.look.ask" = "¿Qué dice el manual?";
 "lamp.look.yes" = "No seguir conduciendo";
 "lamp.look.no" = "Se puede seguir conduciendo";
 "lamp.open" = "Aún abierto: %@";
 "lamp.open.hint" = "No es un defecto. Ciérralo y mira otra vez si el testigo se apaga.";
 "lamp.close" = "Cerrado, testigo apagado";
+"lamp.wait" = "Sin prueba de conducción hasta aclararlo";
+"lamp.note" = "Indicador encendido: %@";
+"lamp.belt.hint" = "No es un defecto. Abróchate el cinturón y se apaga.";
+"lamp.belt.off" = "Se apagó al abrochar el cinturón";
+"lamp.refill.hint" = "No es un defecto. Solo hay que rellenar.";
+"lamp.info.hint" = "No es un defecto, solo una indicación.";
