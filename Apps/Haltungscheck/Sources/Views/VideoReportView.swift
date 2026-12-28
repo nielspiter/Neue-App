@@ -279,9 +279,8 @@ struct VideoReportView: View {
     }
 
     private func facts(_ output: VideoAnalyzer.Output) -> String {
-        let reps = output.part.reps
         var facts: [String] = [T("video.keyframe", output.part.shown.time.oneDecimal), T("video.frames", output.part.samples.count)]
-        if reps > 0 { facts.append(reps == 1 ? T("video.reps.one") : T("video.reps", reps)) }
+        if let reps = MotionRules.shownReps(output.part, exercise: exercise) { facts.append(reps == 1 ? T("video.reps.one") : T("video.reps", reps)) }
         return facts.joined(separator: ", ") + ". " + T("video.first20")
     }
 

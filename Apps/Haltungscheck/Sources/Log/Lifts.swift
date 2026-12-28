@@ -10,11 +10,6 @@ enum Measure: String, Codable {
     case time
 }
 
-extension Equipment {
-    /// Geräte, die man bei vielen Übungen auch weglassen kann. Langhantel, Maschine und Kabelzug haben immer ein Gewicht.
-    var isOptional: Bool { [.dumbbell, .kettlebell, .bodyweight, .other].contains(self) }
-}
-
 /// Eine Übung aus der Bibliothek (`ExerciseLibrary`, Konto 1) oder eine eigene Übung, so wie das Tagebuch sie braucht.
 struct Lift: Identifiable, Equatable, Hashable {
     let id: String
@@ -28,6 +23,10 @@ struct Lift: Identifiable, Equatable, Hashable {
     var isCustom: Bool { id.hasPrefix("custom.") }
     /// Laufen, Rad, Schwimmen …: Dauer in Minuten eintragen und zeigen (gespeichert bleiben Sekunden).
     var countsMinutes: Bool { measure == .time && muscle == .cardio }
+    /// Übungen mit Hantel, die auch ohne üblich sind. Nur hier gilt „ohne Gewicht“ vom letzten Mal weiter (`WorkoutSession.asksForWeight`).
+    var isCommonWithoutWeight: Bool {
+        ["lunge", "walking_lunge", "reverse_lunge", "bulgarian_split_squat", "step_up"].contains(id)
+    }
     /// Ob beide Übungen dasselbe zählen: Wiederholungen, Sekunden oder Minuten.
     func countsLike(_ other: Lift) -> Bool {
         (measure == .time) == (other.measure == .time) && countsMinutes == other.countsMinutes

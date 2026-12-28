@@ -204,6 +204,13 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertTrue(session.asksForWeight(open, in: UUID(), lift: LiftLibrary.lift("lunge")), "beim ersten Mal")
         XCTAssertTrue(session.asksForWeight(open, in: UUID(), lift: LiftLibrary.lift("lunge"), previous: [set(10, 10), set(nil, 10)]))
         XCTAssertTrue(session.asksForWeight(open, in: UUID(), lift: LiftLibrary.lift("squat"), previous: [set(nil, 8)]), "Langhantel hat immer ein Gewicht")
+        // K16: Bei Bizepscurl und Bankdrücken war „ohne Gewicht“ eher ein Versehen.
+        for id in ["db_curl", "db_bench_press", "goblet_squat", "kettlebell_swing"] {
+            XCTAssertTrue(session.asksForWeight(open, in: UUID(), lift: LiftLibrary.lift(id), previous: [set(nil, 10)]), id)
+        }
+        for id in ["walking_lunge", "reverse_lunge", "bulgarian_split_squat", "step_up"] {
+            XCTAssertFalse(session.asksForWeight(open, in: UUID(), lift: LiftLibrary.lift(id), previous: [set(nil, 10)]), id)
+        }
     }
 
     /// K11: Angegebene Schmerzen bremsen, bis die Person neu antwortet; gefragt wird nach zwei Wochen wieder.
@@ -577,18 +584,61 @@ final class VideoPartTests: XCTestCase {
         XCTAssertLessThan(part.angles[.hip] ?? 180, 80)
     }
 
-    /// K14: Im Schritt beugt sich das Knie deutlich mehr als die Hüfte, bei einer flachen Kniebeuge beide etwa gleich.
-    func testStepsBendTheKneeMoreThanTheHip() {
-        func frames(_ knee: Double, _ hip: Double) -> [FrameSample] {
-            timed((0...60).map { step in
+    /// K14: Im Schritt bleibt das Becken fast auf einer Höhe. Dieselben Winkel (Knie 116, Hüfte 138) hat auch eine flache Wiederholung mit
+    /// aufrechtem Rumpf; dort sinkt das Becken, und sie zählt. Darum trägt der Test jetzt Körperpunkte.
+    func testStepsKeepTheHipsUp() {
+        func frames(drop: Double, knee: Double = 116, hip: Double = 138) -> [FrameSample] {
+            (0...60).map { step in
                 let depth = (1 - cos(Double(step) / 12 * 2 * .pi)) / 2
-                return [.knee: 175 - (175 - knee) * depth, .hip: 176 - (176 - hip) * depth, .trunkLean: 8]
-            })
+                let pose = BodyPose(hip: PosePoint(x: 0.5, y: 0.5 + 0.4 * drop * depth), ankle: PosePoint(x: 0.5, y: 0.9))
+                return FrameSample(time: Double(step) * 0.15, pose: pose,
+                                   angles: [.knee: 175 - (175 - knee) * depth, .hip: 176 - (176 - hip) * depth, .trunkLean: 8])
+            }
         }
         for exercise in [Exercise.squat, .lunge] {
-            XCTAssertNil(MotionRules.part(frames(116, 138), exercise: exercise))
-            XCTAssertNotNil(MotionRules.part(frames(135, 138), exercise: exercise), "flach, aber eine Wiederholung")
+            XCTAssertNil(MotionRules.part(frames(drop: 0.05), exercise: exercise), "Gehen wippt")
+            XCTAssertEqual(MotionRules.part(frames(drop: 0.15), exercise: exercise)?.reps, 5, "flache Wiederholung")
+            XCTAssertNotNil(MotionRules.part(frames(drop: 0.05, knee: 135, hip: 138), exercise: exercise), "Hüfte beugt sich gleich weit mit")
         }
+    }
+
+    /// N8: Eine zu flache, halbe, sehr tiefe oder sonst fehlerhafte Ausführung wird beurteilt, und der Fehler wird genannt.
+    /// Sie endet nie als „zu wenige klare Wiederholungen“.
+    func testEveryKnownFaultIsNamed() {
+        for form in Form.faults {
+            for view in [SideView(backLeg: form.backLeg), SideView(mirrored: true, backLeg: form.backLeg)] {
+                for walk in [0.0, 3] {
+                    var dice = Dice(state: 21)
+                    var unclear = 0, missed: [String: Int] = [:], invented = 0
+                    let truth = AngleMath.measure(view.pose(form, 1), aspect: SideView.aspect)
+                    for _ in 0..<20 {
+                        let film = Film.of(form.exercise, view: view, form: form, walk: walk, reps: Reps(count: 5, seconds: 2.4), dice: &dice)
+                        guard let part = MotionRules.part(film, exercise: form.exercise) else { unclear += 1; continue }
+                        for check in form.exercise.checks {
+                            guard let degrees = truth[check.joint] else { continue }
+                            let side = degrees > check.target.upperBound ? "high" : "low"
+                            let found = part.findings.contains { $0.code == "angle_\(check.joint.rawValue)_\(side)" }
+                            // Mit Abstand zur Grenze, damit das Zittern der Punkte nichts entscheidet.
+                            if check.status(for: degrees) == .fix, !found { missed[check.joint.rawValue, default: 0] += 1 }
+                            if check.status(for: degrees) == .ok, part.findings.contains(where: { $0.joint == check.joint && $0.status == .fix }) { invented += 1 }
+                        }
+                    }
+                    let text = "\(form.exercise) \(form.name), \(view), Gang \(walk) s"
+                    XCTAssertLessThanOrEqual(unclear, 1, "nicht beurteilt: " + text)
+                    XCTAssertTrue(missed.values.allSatisfy { $0 <= 2 }, "nicht genannt \(missed): " + text)
+                    XCTAssertLessThanOrEqual(invented, 1, "erfunden: " + text)
+                }
+            }
+        }
+    }
+
+    /// K17: Beim Kreuzheben steht keine Zahl da, die um das erste Bücken zu hoch wäre.
+    func testDeadliftShowsNoWrongCount() throws {
+        var dice = Dice(state: 3)
+        let lift = Film.of(.deadlift, view: .front, walk: 0, reps: Reps(count: 1, seconds: 4), dice: &dice)
+        XCTAssertNil(MotionRules.shownReps(try XCTUnwrap(MotionRules.part(lift, exercise: .deadlift)), exercise: .deadlift))
+        let squat = try XCTUnwrap(MotionRules.part(timed(squats([95, 95, 95])), exercise: .squat))
+        XCTAssertEqual(MotionRules.shownReps(squat, exercise: .squat), 3)
     }
 
     /// N7: Hinteres Bein zur Kamera, Hüfte fast gestreckt.
@@ -678,28 +728,15 @@ struct SideView: CustomStringConvertible {
     }
 
     /// `depth` 0 = Ausgangsstellung, 1 = entscheidender Moment.
-    func pose(_ exercise: Exercise, _ depth: Double) -> BodyPose {
-        func mix(_ from: Double, _ to: Double) -> Double { from + (to - from) * depth }
-        switch exercise {
-        case .squat:
-            let shank = mix(3, 30)
-            return body(shank: shank, thigh: shank - (180 - mix(173, 90)), trunk: mix(4, 38), upper: mix(200, 215), fore: 20)
-        case .lunge:
-            if backLeg { return body(shank: mix(20, 85), thigh: mix(12, -3), trunk: mix(3, 6), upper: 185, fore: 175) }
-            let shank = mix(5, 8)
-            return body(shank: shank, thigh: shank - (180 - mix(170, 90)), trunk: mix(3, 8), upper: 185, fore: 175)
-        case .deadlift:
-            let shank = mix(2, 12)
-            return body(shank: shank, thigh: shank - (180 - mix(172, 120)), trunk: mix(3, 62), upper: 180, fore: 180)
-        case .overheadPress:
-            let upper = 180 - mix(45, 172)
-            return body(shank: 0, thigh: 0, trunk: 3, upper: upper, fore: upper - (180 - mix(60, 172)))
-        case .pushup:
-            let lean = mix(68, 80), upper = 180 - mix(0, 25)
-            return body(shank: lean, thigh: lean, trunk: lean, upper: upper, fore: upper + 180 - mix(168, 90), ankle: (0.1, 0.8))
-        case .plank:
-            return body(shank: 80, thigh: 80, trunk: 80, upper: 175, fore: 90, ankle: (0.1, 0.8))
+    func pose(_ exercise: Exercise, _ depth: Double) -> BodyPose { pose(.standard(exercise, backLeg: backLeg), depth) }
+
+    func pose(_ form: Form, _ depth: Double) -> BodyPose {
+        func mix(_ part: KeyPath<Form.Limbs, Double>) -> Double {
+            form.start[keyPath: part] + (form.end[keyPath: part] - form.start[keyPath: part]) * depth
         }
+        let lies = form.exercise == .pushup || form.exercise == .plank
+        return body(shank: mix(\.shank), thigh: mix(\.thigh), trunk: mix(\.trunk), upper: mix(\.upper), fore: mix(\.fore),
+                    ankle: lies ? (0.1, 0.8) : (0.5, 0.9))
     }
 
     /// Der Winkel, an dem die Übung beurteilt wird, ohne Messfehler.
@@ -708,14 +745,86 @@ struct SideView: CustomStringConvertible {
     }
 }
 
+/// Eine Ausführung: Richtung der Glieder am Anfang und im entscheidenden Moment (Grad gegen die Senkrechte, nach vorn positiv).
+/// Kniewinkel = 180 − (Unterschenkel − Oberschenkel), Hüftwinkel = 180 − (Rumpf − Oberschenkel).
+struct Form {
+    struct Limbs {
+        var shank: Double, thigh: Double, trunk: Double, upper: Double, fore: Double
+        init(_ shank: Double, _ thigh: Double, _ trunk: Double, _ upper: Double, _ fore: Double) {
+            (self.shank, self.thigh, self.trunk, self.upper, self.fore) = (shank, thigh, trunk, upper, fore)
+        }
+    }
+    let name: String
+    let exercise: Exercise
+    var backLeg = false
+    let start: Limbs
+    let end: Limbs
+
+    static func standard(_ exercise: Exercise, backLeg: Bool = false) -> Form {
+        func form(_ start: Limbs, _ end: Limbs) -> Form { Form(name: "richtig", exercise: exercise, backLeg: backLeg, start: start, end: end) }
+        switch exercise {
+        case .squat: return form(Limbs(3, -4, 4, 200, 20), Limbs(30, -60, 38, 215, 20))
+        case .lunge where backLeg: return form(Limbs(20, 12, 3, 185, 175), Limbs(85, -3, 6, 185, 175))
+        case .lunge: return form(Limbs(5, -5, 3, 185, 175), Limbs(8, -82, 8, 185, 175))
+        case .deadlift: return form(Limbs(2, -6, 3, 180, 180), Limbs(12, -48, 62, 180, 180))
+        case .overheadPress: return form(Limbs(0, 0, 3, 135, 15), Limbs(0, 0, 3, 8, 0))
+        case .pushup: return form(Limbs(68, 68, 68, 180, 192), Limbs(80, 80, 80, 155, 245))
+        case .plank: return form(Limbs(80, 80, 80, 175, 90), Limbs(80, 80, 80, 175, 90))
+        }
+    }
+
+    /// Was die App an Winkeln melden kann, dazu „Knie vor“ und „runder Rücken“: Dafür hat sie keine eigene Meldung, urteilen muss sie trotzdem.
+    static let faults: [Form] = {
+        func form(_ exercise: Exercise, _ name: String, _ end: Limbs, backLeg: Bool = false) -> Form {
+            // Unterarmstütz: die ganze Zeit in dieser Haltung.
+            Form(name: name, exercise: exercise, backLeg: backLeg, start: exercise == .plank ? end : standard(exercise, backLeg: backLeg).start, end: end)
+        }
+        return [
+            form(.squat, "zu flach", Limbs(22, -43, 30, 215, 20)),
+            form(.squat, "zu flach und aufrecht", Limbs(33, -27, 13, 215, 20)),
+            form(.squat, "halb", Limbs(18, -27, 22, 215, 20)),
+            form(.squat, "sehr tief", Limbs(35, -88, 36, 215, 20)),
+            form(.squat, "weit vorgebeugt", Limbs(25, -65, 66, 215, 20)),
+            form(.squat, "Knie weit vor", Limbs(48, -42, 18, 215, 20)),
+            form(.lunge, "zu flach", Limbs(8, -52, 6, 185, 175)),
+            form(.lunge, "zu flach, Knie vor", Limbs(25, -35, 5, 185, 175)),
+            form(.lunge, "halb", Limbs(15, -35, 5, 185, 175)),
+            form(.lunge, "sehr tief", Limbs(15, -110, 8, 185, 175)),
+            form(.lunge, "vorgebeugt", Limbs(8, -80, 42, 185, 175)),
+            form(.lunge, "zu flach", Limbs(60, 0, 5, 185, 175), backLeg: true),
+            form(.lunge, "halb", Limbs(52, 5, 5, 185, 175), backLeg: true),
+            form(.lunge, "sehr tief", Limbs(100, -15, 6, 185, 175), backLeg: true),
+            form(.lunge, "vorgebeugt", Limbs(85, -3, 42, 185, 175), backLeg: true),
+            form(.deadlift, "halb", Limbs(3, -18, 26, 180, 180)),
+            form(.deadlift, "Hüfte zu hoch, Rumpf aufrecht", Limbs(5, -28, 20, 180, 180)),
+            form(.deadlift, "Beine steif", Limbs(2, -8, 80, 180, 180)),
+            form(.deadlift, "zu tief in der Hocke", Limbs(28, -76, 32, 180, 180)),
+            form(.deadlift, "runder Rücken", Limbs(12, -48, 84, 180, 180)),
+            form(.pushup, "halb", Limbs(74, 74, 74, 168, 218)),
+            form(.pushup, "sehr tief", Limbs(84, 84, 84, 130, 255)),
+            form(.pushup, "Hüfte hängt", Limbs(92, 92, 58, 155, 245)),
+            form(.pushup, "Po hoch", Limbs(58, 58, 98, 155, 245)),
+            form(.plank, "Hüfte hängt", Limbs(92, 92, 60, 175, 90)),
+            form(.plank, "Hüfte hängt stark", Limbs(96, 96, 54, 175, 90)),
+            form(.plank, "Po hoch", Limbs(55, 55, 100, 175, 90)),
+            form(.plank, "Schultern weit hinter dem Ellbogen", Limbs(80, 80, 80, 125, 90)),
+            form(.overheadPress, "nicht durchgestreckt", Limbs(0, 0, 3, 35, -20)),
+            form(.overheadPress, "halb", Limbs(0, 0, 3, 80, 10)),
+            form(.overheadPress, "Arme nach vorn", Limbs(0, 0, 3, 52, 45)),
+            form(.overheadPress, "zurückgelehnt", Limbs(0, 0, -30, 5, 0))
+        ]
+    }()
+}
+
 /// Ein gerechnetes Video: Abschnitte mit Dauer und Haltung, abgetastet wie in `VideoAnalyzer`, mit Zittern, fehlenden und falschen Punkten.
 enum Film {
     typealias Scene = (seconds: Double, pose: (Double) -> BodyPose)
 
-    static func of(_ exercise: Exercise, view: SideView, walk: Double, reps: Reps, dice: inout Dice) -> [FrameSample] {
+    static func of(_ exercise: Exercise, view: SideView, form: Form? = nil, walk: Double, reps: Reps, dice: inout Dice) -> [FrameSample] {
+        let form = form ?? .standard(exercise, backLeg: view.backLeg)
         /// Bewegung von einer Tiefe zur anderen.
         func move(_ from: Double, _ to: Double, _ seconds: Double) -> Scene {
-            (seconds, { view.pose(exercise, from + (to - from) * (1 - cos($0 / seconds * .pi)) / 2) })
+            (seconds, { view.pose(form, from + (to - from) * (1 - cos($0 / seconds * .pi)) / 2) })
         }
         let half = reps.seconds * 0.45, rest = reps.seconds * 0.1
         var scenes: [Scene] = []
@@ -723,16 +832,16 @@ enum Film {
         scenes.append((0.8, { _ in view.standing }))
         switch exercise {
         case .plank:
-            scenes += [(0.8, { _ in view.kneeling }), (Double(reps.count) * reps.seconds, { _ in view.pose(exercise, 1) }), (0.8, { _ in view.kneeling })]
+            scenes += [(0.8, { _ in view.kneeling }), (Double(reps.count) * reps.seconds, { _ in view.pose(form, 1) }), (0.8, { _ in view.kneeling })]
         case .deadlift:
             // Vom Boden: bücken, je Hebung hoch und wieder ablegen, zum Schluss aufrichten.
-            scenes += [move(0, 1, 1), (0.8, { _ in view.pose(exercise, 1) })]
-            for _ in 0..<reps.count { scenes += [move(1, 0, half), (rest, { _ in view.pose(exercise, 0) }), move(0, 1, half), (rest, { _ in view.pose(exercise, 1) })] }
+            scenes += [move(0, 1, 1), (0.8, { _ in view.pose(form, 1) })]
+            for _ in 0..<reps.count { scenes += [move(1, 0, half), (rest, { _ in view.pose(form, 0) }), move(0, 1, half), (rest, { _ in view.pose(form, 1) })] }
             scenes.append(move(1, 0, 1))
         default:
             if exercise == .pushup { scenes.append((0.8, { _ in view.kneeling })) }
-            scenes.append((0.5, { _ in view.pose(exercise, 0) }))
-            for _ in 0..<reps.count { scenes += [move(0, 1, half), (rest, { _ in view.pose(exercise, 1) }), move(1, 0, half), (rest, { _ in view.pose(exercise, 0) })] }
+            scenes.append((0.5, { _ in view.pose(form, 0) }))
+            for _ in 0..<reps.count { scenes += [move(0, 1, half), (rest, { _ in view.pose(form, 1) }), move(1, 0, half), (rest, { _ in view.pose(form, 0) })] }
             if exercise == .pushup { scenes.append((0.8, { _ in view.kneeling })) }
         }
         scenes.append((0.8, { _ in view.standing }))

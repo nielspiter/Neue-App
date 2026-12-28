@@ -149,6 +149,12 @@ enum MotionRules {
         return windows.min { $0.degrees < $1.degrees }
     }
 
+    /// Zahl für den Bericht. Beim Kreuzheben keine: Ob das erste Bücken nur der Griff zur Stange war oder schon eine
+    /// Wiederholung von oben, ist an den Winkeln nicht zu erkennen, und eine zu viel wäre falsch.
+    static func shownReps(_ part: Part, exercise: Exercise) -> Int? {
+        exercise == .deadlift || part.reps == 0 ? nil : part.reps
+    }
+
     /// Eine Wiederholung: Beginn, entscheidender Moment und Ende als Stellen in den Bildern.
     struct Rep: Equatable {
         let start: Int
@@ -303,7 +309,8 @@ enum MotionRules {
             // Beide Enden müssen zurück in die Ausgangsstellung reichen.
             guard isRest(before.value * sign, exercise), isRest(after.value * sign, exercise) else { return nil }
             let fall = before.value - bottom.value, rise = after.value - bottom.value
-            guard min(fall, rise) >= 0.6 * max(fall, rise), isInPose(steady(samples, at: bottom.index), exercise) else { return nil }
+            guard min(fall, rise) >= 0.6 * max(fall, rise),
+                  isInPose(steady(samples, at: bottom.index), exercise, sinks: sinks(samples, from: before.index, to: bottom.index)) else { return nil }
             let inside = values.filter { $0.index >= before.index && $0.index <= after.index }
             // Ein einziges Bild unten ist noch keine klare Wiederholung.
             guard inside.filter({ $0.value <= bottom.value + 0.5 * min(fall, rise) }).count >= 2 else { return nil }
@@ -333,18 +340,36 @@ enum MotionRules {
         return FrameSample(time: samples[index].time, pose: samples[index].pose, angles: angles)
     }
 
+    /// Sinkt das Becken seit Beginn der Wiederholung um mindestens 8 % der Beinhöhe (Hüfte bis Knöchel im Bild)? Beim Gehen wippt es nur
+    /// um wenige Zentimeter. Fehlen die Punkte, ist es nicht belegt.
+    private static func sinks(_ samples: [FrameSample], from start: Int, to bottom: Int) -> Bool {
+        /// Höhe im Bild (nach unten größer), über die Nachbarbilder geglättet.
+        func height(_ point: (BodyPose) -> PosePoint?, at index: Int) -> Double? {
+            let near = samples[max(index - 1, 0)...min(index + 1, samples.count - 1)].compactMap { point($0.pose)?.y }.sorted()
+            return near.isEmpty ? nil : near[near.count / 2]
+        }
+        guard let high = height({ $0.hip }, at: start), let low = height({ $0.hip }, at: bottom),
+              let floor = height({ $0.ankle }, at: start), floor > high else { return false }
+        return low - high >= 0.08 * (floor - high)
+    }
+
     /// Passt die Haltung im entscheidenden Moment zur Übung? Gehen beugt die Knie und die Hüfte nur wenig; beim Bücken nach dem
     /// iPhone sind beim Kreuzheben die Knie viel zu tief; hängende Arme sind kein Drücken.
     /// Ausfallschritt: Ist das hintere Bein näher an der Kamera, bleibt seine Hüfte fast gestreckt, dafür ist das Knie tief gebeugt.
-    private static func isInPose(_ sample: FrameSample, _ exercise: Exercise) -> Bool {
+    /// Eine zu flache oder halbe Wiederholung muss durchkommen, sonst erfährt niemand davon; die Grenzen trennen nur von anderen Bewegungen.
+    private static func isInPose(_ sample: FrameSample, _ exercise: Exercise, sinks: Bool) -> Bool {
         switch exercise {
         case .squat, .lunge:
             let hip = sample.angles[.hip] ?? 180, knee = sample.angles[.knee] ?? 180
             // Beugt sich das Knie wenig, muss sich die Hüfte etwa gleich weit mitbeugen; im Schritt bleibt sie deutlich gestreckter.
+            // Bei aufrechtem Rumpf bleibt sie das auch in einer flachen Kniebeuge; dann zählt, dass das Becken sinkt.
             let isBent = exercise == .lunge && knee <= 110 || hip <= (knee <= 110 ? 145 : min(145, knee + 15))
-            return isBent && (sample.angles[.trunkLean] ?? 0) <= 75
-        case .deadlift: return (sample.angles[.knee] ?? 180) >= 85 && (sample.angles[.hip] ?? 180) <= 130
-        case .overheadPress: return (sample.angles[.shoulder] ?? 180) >= 110
+            return (isBent || sinks) && (sample.angles[.trunkLean] ?? 0) <= 75
+        case .deadlift:
+            let hip = sample.angles[.hip] ?? 180, lean = sample.angles[.trunkLean] ?? 0
+            // Halbe Hebung: Die Hüfte bleibt weit offen, aber der Rumpf ist vorgeneigt, anders als beim Gehen.
+            return (sample.angles[.knee] ?? 180) >= 65 && (hip <= 130 || hip <= 150 && lean >= 18)
+        case .overheadPress: return (sample.angles[.shoulder] ?? 180) >= 75
         case .pushup, .plank: return isLying(sample)
         }
     }
