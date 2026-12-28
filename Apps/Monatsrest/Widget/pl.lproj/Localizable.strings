@@ -1,0 +1,7 @@
+"widget.name" = "Zostaje na dzień";
+"widget.description" = "Ile zostaje na dziś i przycisk do kolejnego wydatku.";
+"widget.setup" = "Otwórz aplikację i ustaw swój miesiąc.";
+"widget.old" = "Otwórz aplikację, aby zobaczyć dzisiejszą kwotę.";
+"widget.sample.label" = "Zostaje na dzień";
+"widget.sample.note" = "jeszcze 8 dni";
+"widget.sample.button" = "Wydatek";

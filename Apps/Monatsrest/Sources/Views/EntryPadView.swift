@@ -17,6 +17,9 @@ struct EntryPadView: View {
     @State private var opensNote = false
     @State private var date = MRClock.now
     @State private var pickingDate = false
+    @State private var addsCategory = false
+    /// Gerade angelegte Kategorie: Sie steht vorn, damit der nächste Tipp sie trifft.
+    @State private var fresh: Category?
     /// Kategorie ohne Betrag angetippt: Der Hinweis steht kurz in Rot.
     @State private var missingAmount = false
     /// Gesetzt, sobald gebucht ist: Alles bleibt so stehen, bis die Seite zugeht.
@@ -75,6 +78,7 @@ struct EntryPadView: View {
         .sheet(isPresented: $pickingDate) {
             DayPicker(title: T("pad.date"), date: $date, through: store.today)
         }
+        .sheet(isPresented: $addsCategory) { OwnCategoryView { fresh = $0 } }
         .onChange(of: noteFocused) { _, focused in if !focused && !opensNote { writesNote = false } }
     }
 
@@ -252,7 +256,11 @@ struct EntryPadView: View {
 
     // MARK: Kategorie
 
-    private var categories: [Category] { income ? [.income, .other] : store.padCategories }
+    private var categories: [Category] {
+        if income { return [.income, .other] }
+        guard let fresh, store.ownCategories.contains(fresh) else { return store.padCategories }
+        return ([fresh] + store.padCategories).uniqued()
+    }
 
     private static let gap: CGFloat = 8
     private var tileHeight: CGFloat { large ? 60 : MRGrid.isSmall ? 44 : 56 }
@@ -291,6 +299,8 @@ struct EntryPadView: View {
                     if let level = store.padLevel(category, adding: amount ?? 0, on: date) { Text(level.rest(store.currency)) }
                 }
             }
+            Divider()
+            Button(T("cat.own.add")) { addsCategory = true }
         } label: {
             face(hit?.title ?? T("pad.more"), detail: hit == nil ? nil : done?.level?.rest(store.currency), isOver: false, isDone: hit != nil, opens: hit == nil, width)
         }

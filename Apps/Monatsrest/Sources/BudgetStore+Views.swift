@@ -108,9 +108,15 @@ extension BudgetStore {
     }
 
     /// Übernimmt einen geprüften Auszug: Buchungen, Betrag und Kennung der Bank an schon Abgehaktem (sonst fragte jeder weitere
-    /// Auszug wieder danach) und neue Abbuchungstage. Gibt den Weg zurück.
+    /// Auszug wieder danach), neue Abbuchungstage und die angetippten neuen Fixkosten. Gibt den Weg zurück.
     func take(_ draft: StatementDraft) -> @MainActor () -> Void {
         let entries = draft.chosen
+        let adopted = draft.adopted
+        var linked: [Entry] = []
+        for item in adopted {
+            upsertFixed(draft.cost(of: item))
+            linked += link(item)
+        }
         add(entries)
         let marked = draft.paid.compactMap { mark($0.option, amount: $0.amount, key: $0.key) }
         let old = draft.dayMoves.compactMap { move($0) }
@@ -118,7 +124,23 @@ extension BudgetStore {
             delete(entries)
             for cost in old { upsertFixed(cost) }
             for entry in marked { update(entry) }
+            // Erst die Buchungen lösen, dann die Fixkosten entfernen: So bleibt jede Buchung, wie sie vorher war.
+            for entry in linked { update(entry) }
+            for item in adopted { deleteFixed(item.cost) }
         }
+    }
+
+    /// Schon gebuchte Zahlungen dieser Reihe gehören ab jetzt zu den neuen Fixkosten und zählen nicht noch einmal.
+    /// Gibt sie zurück, wie sie vorher waren.
+    private func link(_ item: RecurringCost) -> [Entry] {
+        let before = entries.filter { item.booked[$0.id] != nil && $0.fixedID == nil }
+        for old in before {
+            var entry = old
+            entry.fixedID = item.cost.id
+            entry.fixedDue = item.booked[old.id]
+            update(entry)
+        }
+        return before
     }
 
     /// Schon Abgehaktes, das die Bank bestätigt: Es gilt ihr Betrag, und die Buchung merkt sich ihre Zeile im Auszug.

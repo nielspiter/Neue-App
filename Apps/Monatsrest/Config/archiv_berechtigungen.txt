@@ -1,0 +1,4 @@
+# Für .github/workflows/testflight.yml: App-Gruppe für das Widget schon im Archiv eintragen (Erweiterung zuerst).
+# Beide Dateien erzeugt XcodeGen aus project.yml.
+Monatsrest.app/PlugIns/QuedoWidget.appex Config/QuedoWidget.entitlements
+Monatsrest.app Config/Monatsrest.entitlements

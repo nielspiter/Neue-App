@@ -1,0 +1,7 @@
+"widget.name" = "Reste par jour";
+"widget.description" = "Ce qu’il te reste aujourd’hui, et une touche pour la prochaine dépense.";
+"widget.setup" = "Ouvre l’app et règle ton mois.";
+"widget.old" = "Ouvre l’app pour le montant du jour.";
+"widget.sample.label" = "Reste par jour";
+"widget.sample.note" = "encore 8 jours";
+"widget.sample.button" = "Dépense";

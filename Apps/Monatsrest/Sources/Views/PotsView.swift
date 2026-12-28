@@ -97,7 +97,7 @@ struct PotsView: View {
             return
         }
         let used = Set(store.pots.map(\.category))
-        let next = (store.recentCategories + Category.spending).first { !used.contains($0) } ?? .other
+        let next = (store.recentCategories + store.spendingCategories).first { !used.contains($0) } ?? .other
         editing = PotDraft(pot: nil, category: next)
     }
 }
@@ -251,6 +251,7 @@ struct PotEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var category: Category
     @State private var amount: AmountInput
+    @State private var addsCategory = false
     let isNew: Bool
 
     init(draft: PotDraft) {
@@ -266,6 +267,8 @@ struct PotEditView: View {
             if isNew {
                 Menu {
                     ForEach(free) { c in Button(c.title) { category = c } }
+                    Divider()
+                    Button(T("cat.own.add")) { addsCategory = true }
                 } label: { MRChoiceRow(title: T("receipt.category"), value: category.title, first: true) }
             }
             MRFormRow(T("pots.limit"), first: !isNew) {
@@ -282,12 +285,13 @@ struct PotEditView: View {
                     .padding(.top, 8)
             }
         }
+        .sheet(isPresented: $addsCategory) { OwnCategoryView { category = $0 } }
     }
 
     /// Nur Kategorien ohne Topf: Ein zweiter Topf würde den ersten still ersetzen.
     private var free: [Category] {
         let used = Set(store.pots.map(\.category))
-        return Category.spending.filter { !used.contains($0) }
+        return store.spendingCategories.filter { !used.contains($0) }
     }
 
     /// Was in dieser Kategorie schon ausgegeben ist, im laufenden und im letzten Monat: hilft beim Festlegen.

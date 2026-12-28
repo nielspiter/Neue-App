@@ -207,7 +207,10 @@ extension String {
 
 extension Category {
     /// Angezeigter Name („Lebensmittel“).
-    var title: String { T("cat.\(rawValue)") }
+    var title: String {
+        guard let own else { return T("cat.\(rawValue)") }
+        return own.sign.isEmpty ? own.name : own.sign + " " + own.name
+    }
 }
 
 extension BudgetMonth {

@@ -61,7 +61,7 @@ struct EntryEditView: View {
             MRAmountField(label: T("edit.amount"), text: $amount.text, currency: store.currency)
         }
         Menu {
-            ForEach(entry.isIncome ? [Category.income, .other] : Category.spending) { c in Button(c.title) { entry.category = c } }
+            ForEach(entry.isIncome ? [Category.income, .other] : store.spendingCategories) { c in Button(c.title) { entry.category = c } }
         } label: { MRChoiceRow(title: T("receipt.category"), value: entry.category.title) }
         Button { pickingDate = true } label: { MRChoiceRow(title: T("edit.date"), value: entry.date.near(store.today)) }
             .buttonStyle(.plain)

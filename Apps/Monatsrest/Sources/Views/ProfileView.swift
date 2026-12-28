@@ -16,6 +16,7 @@ struct ProfileView: View {
     @AppStorage(MRPrivacy.hideKey) private var hideAmounts = false
     @AppStorage(NoticeReminders.onKey) private var remindersOn = true
     @State private var monthSheet: MonthValue?
+    @State private var showsCategories = false
     @State private var paywall = false
     @State private var manage = false
     @State private var confirmDelete = false
@@ -42,6 +43,7 @@ struct ProfileView: View {
             .sheet(item: $monthSheet) { value in
                 MonthValuesSheet(startDay: store.monthStartDay, income: store.monthlyIncome, focusIncome: value == .income)
             }
+            .sheet(isPresented: $showsCategories) { OwnCategoriesView() }
             .sheet(item: $share, onDismiss: ExportFile.clear) { file in
                 ShareSheet(url: file.url).presentationDetents([.medium, .large])
             }
@@ -125,6 +127,11 @@ struct ProfileView: View {
         Menu {
             ForEach(MRCurrency.codes, id: \.self) { code in Button(MRCurrency.name(code)) { store.setCurrency(code) } }
         } label: { MRChoiceRow(title: T("profile.currency"), value: MRCurrency.name(store.currency)) }
+        Button { showsCategories = true } label: {
+            MRChoiceRow(title: T("cat.own.title"), value: store.ownCategories.isEmpty ? T("cat.own.none") : "\(store.ownCategories.count)")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("ownCategories")
     }
 
     // MARK: Einstellungen

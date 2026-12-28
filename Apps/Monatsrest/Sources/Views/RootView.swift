@@ -123,6 +123,7 @@ struct RootView: View {
         .fullScreenCover(item: $cover) { coverView($0) }
         .fileImporter(isPresented: $pickFile, allowedContentTypes: StatementDraft.types) { openStatement($0) }
         .modifier(DayChange(store: store))
+        .modifier(WidgetUpdate(store: store, open: openLink))
         .reviewPrompt(core: core, isBusy: cover != nil)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -214,7 +215,7 @@ struct RootView: View {
         }
     }
 
-    /// Auszug übernehmen: Buchungen, schon Abgehaktes und neue Abbuchungstage, zusammen zurückzunehmen.
+    /// Auszug übernehmen: Buchungen, schon Abgehaktes, neue Abbuchungstage und neue Fixkosten, zusammen zurückzunehmen.
     private func take(_ draft: StatementDraft) {
         let entries = draft.chosen
         let back = store.take(draft)
@@ -226,7 +227,10 @@ struct RootView: View {
                 : known.amount == known.option.amount ? T("statement.booked", known.option.name).capitalizedFirst
                 : T("undo.booked", known.option.name + ", " + known.amount.money(store.currency))
         }
-        show(Undo(text: text, detail: open > 0 ? T("undo.notBooked", String(open)) : "", back: back))
+        let new = draft.adopted.count
+        if entries.isEmpty, new > 0 { text = T("undo.fixed", new) }
+        let detail = open > 0 ? T("undo.notBooked", String(open)) : new > 0 && !entries.isEmpty ? T("undo.fixed", new) : ""
+        show(Undo(text: text, detail: detail, back: back))
     }
 
     private var scanFlow: some View {
@@ -293,6 +297,28 @@ struct RootView: View {
             message = Message(title: T("scan.limit.title"), text: T("scan.limit.text", AppRecipe.premiumReceiptsPerMonth))
         } else {
             core.isPaywallPresented = true
+        }
+    }
+
+    // MARK: Widget
+
+    /// Taste im Widget: sofort das Ausgabe-Tastenfeld. Ein offener Bon oder Auszug bleibt, wie er ist; er ginge sonst verloren.
+    private func openLink(_ url: URL) {
+        guard QuedoLink.opensPad(url) else { return }
+        Task { @MainActor in
+            // Beim Kaltstart steht die Seite noch nicht ganz; ein Vollbild mitten im Aufbau bliebe hängen.
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard !core.isPaywallPresented, !pickFile else { return }
+            switch cover {
+            case .type(_), .scan, .statement(_): return
+            case .profile, nil: break
+            }
+            if sheet != nil {
+                next = .expense
+                sheet = nil
+            } else {
+                cover = .type(income: false)
+            }
         }
     }
 

@@ -1,0 +1,7 @@
+"widget.name" = "Resta al giorno";
+"widget.description" = "Quanto ti resta oggi e un tasto per la prossima spesa.";
+"widget.setup" = "Apri l’app e imposta il tuo mese.";
+"widget.old" = "Apri l’app per l’importo di oggi.";
+"widget.sample.label" = "Resta al giorno";
+"widget.sample.note" = "ancora 8 giorni";
+"widget.sample.button" = "Spesa";

@@ -145,7 +145,7 @@ struct ReceiptResultView: View {
             }
             .buttonStyle(.plain)
             Menu {
-                ForEach(Category.spending) { c in Button(c.title) { draft.category = c } }
+                ForEach(store.spendingCategories) { c in Button(c.title) { draft.category = c } }
             } label: {
                 field(T("receipt.category"), draft.category.title, unsure: reading.confidence != "high" || categories.count > 1 || draft.category == .other)
             }

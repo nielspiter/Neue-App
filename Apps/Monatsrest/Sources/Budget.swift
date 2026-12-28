@@ -1,11 +1,70 @@
 import Foundation
 
-/// Feste Kategorien (gleiche Schlüssel wie das Proxy-Rezept `receipt`). Anzeige über `T("cat.<raw>")`.
-enum Category: String, Codable, CaseIterable, Identifiable, Sendable {
-    case groceries, drugstore, eating_out, transport, fuel, household, clothing, health
-    case leisure, kids, pets, electronics, gifts, housing, energy, phone, insurance, subscriptions, savings, income, other
+/// Feste Kategorien (gleiche Schlüssel wie das Proxy-Rezept `receipt`), Anzeige über `T("cat.<raw>")`, und eigene.
+/// Eine eigene trägt Zeichen und Namen im Schlüssel („own|♪|Musik“): So steht sie in Buchungen, Töpfen und Sicherung immer vollständig da.
+struct Category: RawRepresentable, Codable, Hashable, Identifiable, Sendable {
+    let rawValue: String
+
+    private init(_ raw: String) { rawValue = raw }
+
+    static let groceries = Category("groceries"), drugstore = Category("drugstore"), eating_out = Category("eating_out")
+    static let transport = Category("transport"), fuel = Category("fuel"), household = Category("household")
+    static let clothing = Category("clothing"), health = Category("health"), leisure = Category("leisure")
+    static let kids = Category("kids"), pets = Category("pets"), electronics = Category("electronics")
+    static let gifts = Category("gifts"), housing = Category("housing"), energy = Category("energy")
+    static let phone = Category("phone"), insurance = Category("insurance"), subscriptions = Category("subscriptions")
+    static let savings = Category("savings"), income = Category("income"), other = Category("other")
+
+    /// Alle festen Kategorien; die eigenen kennt `BudgetStore.ownCategories`.
+    static let allCases: [Category] = [
+        .groceries, .drugstore, .eating_out, .transport, .fuel, .household, .clothing, .health, .leisure, .kids, .pets, .electronics,
+        .gifts, .housing, .energy, .phone, .insurance, .subscriptions, .savings, .income, .other
+    ]
+    private static let known = Set(allCases.map(\.rawValue))
+
+    init?(rawValue: String) {
+        guard Self.known.contains(rawValue) || Self.parts(rawValue) != nil else { return nil }
+        self.init(rawValue)
+    }
+
+    // In der Datei steht nur der Schlüssel, wie bisher.
+    init(from decoder: Decoder) throws {
+        let box = try decoder.singleValueContainer()
+        let raw = try box.decode(String.self)
+        guard let category = Category(rawValue: raw) else {
+            throw DecodingError.dataCorruptedError(in: box, debugDescription: "Unbekannte Kategorie")
+        }
+        self = category
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var box = encoder.singleValueContainer()
+        try box.encode(rawValue)
+    }
 
     var id: String { rawValue }
+
+    // MARK: Eigene
+
+    /// Zeichen zur Auswahl, einfarbig wie die Schrift (keine Emojis).
+    static let signs = ["♪", "♥\u{FE0E}", "★", "✎", "✂\u{FE0E}", "✈\u{FE0E}", "☀\u{FE0E}", "☂\u{FE0E}", "⚑", "⌂", "♣\u{FE0E}", "♦\u{FE0E}", "●", "▲", "■"]
+    static let longestName = 24
+
+    /// `nil` ohne Namen.
+    static func own(name: String, sign: String = "") -> Category? {
+        let clean = String(name.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(longestName)).trimmed
+        guard !clean.isEmpty else { return nil }
+        return Category("own|" + String(sign.filter { $0 != "|" }.prefix(1)) + "|" + clean)
+    }
+
+    /// Zeichen und Name einer eigenen Kategorie; `nil` bei den festen.
+    var own: (sign: String, name: String)? { Self.parts(rawValue) }
+
+    private static func parts(_ raw: String) -> (sign: String, name: String)? {
+        let list = raw.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false)
+        guard list.count == 3, list[0] == "own", !list[2].isEmpty else { return nil }
+        return (sign: String(list[1]), name: String(list[2]))
+    }
 
     /// Kategorien für Ausgaben (ohne Einnahme).
     static var spending: [Category] { allCases.filter { $0 != .income } }
@@ -14,7 +73,7 @@ enum Category: String, Codable, CaseIterable, Identifiable, Sendable {
     static var fixed: [Category] { [.housing, .energy, .phone, .insurance, .subscriptions, .transport, .savings, .other] }
 
     init(receipt raw: String) {
-        self = Category(rawValue: raw) ?? .other
+        self = Self.known.contains(raw) ? Category(raw) : .other
     }
 }
 
@@ -483,7 +542,8 @@ struct MonthComparison: Equatable, Sendable {
         let line = totals(month, until: cut), lineBefore = totals(previous, until: previous.end)
         let longest = max(month.days(calendar: calendar).count, lineBefore.count)
         let curve = Curve(now: line, before: lineBefore, days: longest, mark: running ? line.count : longest)
-        let rows = Category.allCases
+        let own = Set(current.keys).union(earlier.keys).filter { $0.own != nil }
+        let rows = (Category.allCases + own.sorted { $0.rawValue < $1.rawValue })
             .filter { current[$0] != nil || earlier[$0] != nil }
             .map { Row(category: $0, now: current[$0] ?? 0, before: earlier[$0] ?? 0) }
             .sorted { ($0.now, $0.before) > ($1.now, $1.before) }

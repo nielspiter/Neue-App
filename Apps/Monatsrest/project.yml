@@ -24,8 +24,15 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      - target: QuedoWidget
+    # App-Gruppe: eine kleine Datei mit dem Betrag je Tag für das Widget, keine Buchungen.
+    entitlements:
+      path: Config/Monatsrest.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.monatsrest]
     info:
       path: Generated/Info.plist
       properties:
@@ -37,6 +44,10 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # Taste im Widget: quedo://ausgabe öffnet das Ausgabe-Tastenfeld (Shared/QuedoStand.swift).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.nielspiter.monatsrest
+            CFBundleURLSchemes: [quedo]
         # Blätter bis an den Bildrand, wie im Entwurf; ohne dies rückt iOS 26 halbhohe Blätter ringsum ein.
         UIDesignRequiresCompatibility: true
         # Übersetzt in Resources/<sprache>.lproj/InfoPlist.strings.
@@ -61,6 +72,37 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Widget „Noch pro Tag“ für den Startbildschirm. Liest nur die App-Gruppe, kein Netz.
+  QuedoWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Config/QuedoWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.monatsrest]
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Quedo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.monatsrest.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   MonatsrestTests:
     type: bundle.unit-test
     platform: iOS

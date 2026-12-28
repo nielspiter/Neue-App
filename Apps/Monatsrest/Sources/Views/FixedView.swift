@@ -352,7 +352,7 @@ struct FixedEditView: View {
         } label: { MRChoiceRow(title: T("fix.rhythm"), value: T("rhythm.\(cost.rhythm.rawValue)")) }
         Button { picking = .next } label: { MRChoiceRow(title: T("fix.firstDue"), value: next.day(store.today)) }.buttonStyle(.plain)
         Menu {
-            ForEach(Category.fixed) { c in Button(c.title) { cost.category = c } }
+            ForEach(Category.fixed + store.ownCategories) { c in Button(c.title) { cost.category = c } }
         } label: { MRChoiceRow(title: T("receipt.category"), value: cost.category.title) }
     }
 

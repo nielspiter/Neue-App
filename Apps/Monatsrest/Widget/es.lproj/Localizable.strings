@@ -1,0 +1,7 @@
+"widget.name" = "Queda al día";
+"widget.description" = "Lo que te queda hoy y un botón para el próximo gasto.";
+"widget.setup" = "Abre la app y configura tu mes.";
+"widget.old" = "Abre la app para ver el importe de hoy.";
+"widget.sample.label" = "Queda al día";
+"widget.sample.note" = "quedan 8 días";
+"widget.sample.button" = "Gasto";

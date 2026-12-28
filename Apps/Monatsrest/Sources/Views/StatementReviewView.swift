@@ -6,6 +6,8 @@ import PhotoCore
 struct StatementDraft {
     let fileName: String
     var suggestions: [StatementSuggestion]
+    /// Regelmäßige Abbuchungen, die noch nicht unter „Fix“ stehen. Ohne Antippen geschieht nichts.
+    var recurring: [RecurringCost] = []
 
     static let types: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText, .xml, .data]
 
@@ -16,7 +18,8 @@ struct StatementDraft {
             defer { if open { url.stopAccessingSecurityScopedResource() } }
             let rows = try StatementReader.read(Data(contentsOf: url))
             let list = StatementMatcher.suggestions(rows, entries: entries, fixed: fixed, currency: currency, monthStartDay: monthStartDay)
-            return StatementDraft(fileName: url.lastPathComponent, suggestions: list)
+            return StatementDraft(fileName: url.lastPathComponent, suggestions: list,
+                                  recurring: RecurringFinder.find(list, entries: entries, fixed: fixed))
         }.value
     }
 
@@ -63,7 +66,34 @@ struct StatementDraft {
 
     // MARK: Übernehmen
 
-    var chosen: [Entry] { suggestions.filter(\.isOn).map(\.entry) }
+    /// Gehört eine Zeile zu neuen Fixkosten, die angetippt sind, bezahlt sie deren Termin und zählt nicht doppelt.
+    var chosen: [Entry] {
+        let new = adopted
+        return suggestions.filter(\.isOn).map { s in
+            var entry = s.entry
+            if let item = new.first(where: { $0.rows[s.id] != nil }) {
+                entry.fixedID = item.cost.id
+                entry.fixedDue = item.rows[s.id]
+                entry.source = .fixed
+            }
+            return entry
+        }
+    }
+
+    /// Angetippte neue Fixkosten.
+    var adopted: [RecurringCost] { recurring.filter(\.isOn) }
+
+    /// Die Fixkosten-Zeile, mit der Kategorie, die in der Liste gewählt ist.
+    func cost(of item: RecurringCost) -> FixedCost {
+        var cost = item.cost
+        if let row = suggestions.first(where: { item.rows[$0.id] != nil }) { cost.category = row.category }
+        return cost
+    }
+
+    mutating func toggle(_ item: RecurringCost) {
+        guard let i = recurring.firstIndex(where: { $0.id == item.id }) else { return }
+        recurring[i].isOn.toggle()
+    }
 
     /// Neue Abbuchungstage, je Fixkosten-Zeile höchstens einer (der jüngste).
     var dayMoves: [StatementSuggestion.DayMove] {
@@ -168,6 +198,7 @@ struct StatementReviewView: View {
                     if large && draft.open > 0 {
                         Text(T("statement.open", String(draft.open)).mrTied).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.bottom, 8)
                     }
+                    repeating
                     section(T("statement.new"), draft.fresh)
                     section(T("statement.known"), draft.known)
                 }
@@ -212,7 +243,7 @@ struct StatementReviewView: View {
 
     private var foot: some View {
         let count = draft.chosen.count
-        let nothing = count == 0 && draft.dayMoves.isEmpty && draft.paid.isEmpty
+        let nothing = count == 0 && draft.dayMoves.isEmpty && draft.paid.isEmpty && draft.adopted.isEmpty
         let title = nothing ? T("statement.none") : count == 0 ? T("common.save") : T("statement.book", count)
         return MRFoot {
             if draft.open > 0 && !large { MRCenteredNote(text: T("statement.open", String(draft.open))).padding(.bottom, 10) }
@@ -231,6 +262,46 @@ struct StatementReviewView: View {
             MRSectionHead(title: title).padding(.top, 16).padding(.bottom, 4)
             ForEach(list) { row($0) }
         }
+    }
+
+    /// Regelmäßige Abbuchungen: ein Tipp auf die Zeile nimmt sie als Fixkosten auf.
+    @ViewBuilder
+    private var repeating: some View {
+        if !draft.recurring.isEmpty {
+            MRSectionHead(title: T("statement.recurring")).padding(.top, 16).padding(.bottom, 4)
+            Text(T("statement.recurring.hint").mrTied).mr(.note).foregroundStyle(MR.sub).mrWrap()
+            ForEach(draft.recurring) { recurringRow($0) }
+        }
+    }
+
+    private func recurringRow(_ item: RecurringCost) -> some View {
+        let price = Text(item.cost.amount.signedMoney(store.currency, income: false)).mr(.amount).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
+        let facts = T("rhythm.\(item.cost.rhythm.rawValue)") + ", " + T("setup.day", item.day) + " · " + T("statement.recurring.count", item.count)
+        return Button {
+            draft.toggle(item)
+            Haptics.tick()
+        } label: {
+            HStack(alignment: .top, spacing: large ? 14 : 12) {
+                MRCircle(isOn: item.isOn)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(item.cost.name).mr(.text).foregroundStyle(MR.ink).lineLimit(large ? 5 : 3).mrWrap()
+                        if !large {
+                            Spacer(minLength: 0)
+                            price
+                        }
+                    }
+                    Text(facts).mr(.note).foregroundStyle(MR.sub).mrWrap()
+                    if large { price }
+                }
+            }
+            .padding(.vertical, large ? 16 : 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(item.isOn ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("recurring")
     }
 
     private func row(_ s: StatementSuggestion) -> some View {
@@ -299,7 +370,7 @@ struct StatementReviewView: View {
                 .accessibilityLabel(s.title + ", " + money(s) + ", " + text)
         } else if s.match == .new {
             Menu {
-                ForEach(s.isIncome ? [Category.income, .other] : Category.spending) { c in Button(c.title) { draft.setCategory(c, for: s.id) } }
+                ForEach(s.isIncome ? [Category.income, .other] : store.spendingCategories) { c in Button(c.title) { draft.setCategory(c, for: s.id) } }
             } label: { line(day, s.result, opens: true) }
                 .accessibilityLabel(day + ", " + s.result)
         } else {
@@ -342,6 +413,7 @@ struct StatementQuestionView: View {
     let today: Date
     let setCategory: (Category) -> Void
     let reply: (StatementSuggestion.Answer?) -> Void
+    @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -441,7 +513,7 @@ struct StatementQuestionView: View {
             pick(.extra, on: on, name: T("statement.ask.extra"), note: nil)
             if on {
                 Menu {
-                    ForEach(isIncome ? [Category.income, .other] : Category.spending) { c in Button(c.title) { category = c } }
+                    ForEach(isIncome ? [Category.income, .other] : store.spendingCategories) { c in Button(c.title) { category = c } }
                 } label: {
                     MRRow(padding: 0, largePadding: 0) {
                         Text(T("receipt.category")).mr(.link).foregroundStyle(MR.ink)

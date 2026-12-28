@@ -721,7 +721,7 @@ enum StatementMatcher {
     }
 
     /// Die Karte bucht am Tag des Einkaufs oder wenige Tage danach.
-    private static func isSame(_ entry: Entry, _ row: StatementRow, calendar: Calendar) -> Bool {
+    static func isSame(_ entry: Entry, _ row: StatementRow, calendar: Calendar) -> Bool {
         entry.signed == row.amount && (0...4).contains(daysLater(row, than: entry, calendar))
     }
 

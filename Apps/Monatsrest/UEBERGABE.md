@@ -8,6 +8,15 @@ Besitzer ab 18.12.2026: Konto-1-Chat „1 App-Programmierung › Haushaltsbuch�
 Offen jetzt (18.12.): nur der App-Eintrag bei Apple (Niels) → dann TestFlight starten (Befehl unten, Schritt 1). Früher offen: Inhaber-Antwort App-Eintrag (dann TestFlight); danach Gerätetest-Fälle (große Schrift, offline) und Store-Bildschirmfotos.
 
 ## Stand (neueste oben)
+- 28.12.2026, Funktionsrunde (Zweig `claude/funktion-monatsrest`, FM1 bis FM3; nur Syntax und Texte geprüft, **nicht gebaut, Tests nicht gelaufen**):
+  - **Regelmäßige Abbuchungen** im Kontoauszug (`Sources/RecurringCosts.swift`): gleicher Empfänger, höchstens 15 % Unterschied, lückenlos in festem Rhythmus
+    (mindestens dreimal, jährlich zweimal). Vorschlag ohne Haken; erst der Tipp legt Fixkosten an und verknüpft die Zahlungen mit ihren Terminen (nie doppelt).
+  - **Eigene Kategorien** (`Category` ist jetzt ein Wert mit Schlüssel „own|Zeichen|Name“, `Sources/Views/OwnCategories.swift`): Profil, Tippen („Mehr“), neuer Topf.
+    Sicherungen mit eigenen Kategorien tragen Fassung 2, ohne sie bleibt es 1. Der Bon-Dienst erfährt sie nicht.
+  - **Widget „Noch pro Tag“** (Ziel `QuedoWidget`, Ordner `Widget/`, `Shared/`): App-Gruppe `group.com.nielspiter.monatsrest`, Adresse `quedo://ausgabe`. Die App schreibt
+    14 Tage voraus (`Sources/WidgetSync.swift`); mit App-Sperre oder „Beträge verbergen“ steht kein Betrag in der Datei.
+  - **Vor dem nächsten TestFlight-Lauf:** Kennung `com.nielspiter.monatsrest.widget` und App-Gruppe bei Apple anlegen (`scripts/asc_faehigkeiten.json`, noch ohne Quedo), sonst
+    scheitert das Signieren. **Am Gerät offen:** Widget-Anzeige, Taste bei geschlossener App, bei offener App und mit App-Sperre.
 - 18.12.2026 ca. 17:30 Wien (Konto 1): **TestFlight erreicht** – App-Eintrag „Quedo: Haushaltsbuch“ von Niels angelegt, Lauf 50296263418 hochgeladen,
   Build 259 VALID/READY_FOR_BETA_TESTING (noch keine interne Gruppe → Niels fügt sich hinzu, FUER_NIELS_AM_ENDE.md). VORSTELLUNG.md, BEGRUENDUNG.md fertig.
   Bildschirmfotos: Läufe 50288014581, 50309117184, 50322955696 bekamen keinen Mac (abgebrochen), automatischer Wiederholungslauf läuft. Fehlen die

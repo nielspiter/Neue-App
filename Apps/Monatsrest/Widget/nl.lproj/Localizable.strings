@@ -1,0 +1,7 @@
+"widget.name" = "Nog per dag";
+"widget.description" = "Wat je vandaag overhebt, en een knop voor de volgende uitgave.";
+"widget.setup" = "Open de app en stel je maand in.";
+"widget.old" = "Open de app voor het bedrag van vandaag.";
+"widget.sample.label" = "Nog per dag";
+"widget.sample.note" = "nog 8 dagen";
+"widget.sample.button" = "Uitgave";

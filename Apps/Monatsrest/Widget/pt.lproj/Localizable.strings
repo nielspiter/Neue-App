@@ -1,0 +1,7 @@
+"widget.name" = "Sobra por dia";
+"widget.description" = "O que te sobra hoje e um botão para a próxima despesa.";
+"widget.setup" = "Abre a app e configura o teu mês.";
+"widget.old" = "Abre a app para ver o valor de hoje.";
+"widget.sample.label" = "Sobra por dia";
+"widget.sample.note" = "faltam 8 dias";
+"widget.sample.button" = "Despesa";

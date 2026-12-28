@@ -1,0 +1,7 @@
+"widget.name" = "Noch pro Tag";
+"widget.description" = "Was dir heute bleibt, und eine Taste für die nächste Ausgabe.";
+"widget.setup" = "Öffne die App und richte deinen Monat ein.";
+"widget.old" = "Öffne die App für den Stand von heute.";
+"widget.sample.label" = "Noch pro Tag";
+"widget.sample.note" = "noch 8 Tage";
+"widget.sample.button" = "Ausgabe";

@@ -1,0 +1,7 @@
+"widget.name" = "Left per day";
+"widget.description" = "What you have left today, and a button for the next expense.";
+"widget.setup" = "Open the app and set up your month.";
+"widget.old" = "Open the app for today’s figure.";
+"widget.sample.label" = "Left per day";
+"widget.sample.note" = "8 days to go";
+"widget.sample.button" = "Expense";

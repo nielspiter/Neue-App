@@ -132,6 +132,18 @@ enum DemoData {
         }
         var draft = StatementDraft(fileName: "Umsatz.csv", suggestions: StatementMatcher.suggestions(rows, entries: store.entries, fixed: store.fixed,
                                                                                                       currency: store.currency, monthStartDay: store.monthStartDay))
+        // Drei Monate Musikschule und Filmabo: zwei Vorschläge für „Fix“ (`-demo regel`).
+        if UserDefaults.standard.string(forKey: "demo") == "regel" {
+            for back in [0, 1, 2] {
+                let month = cal.date(byAdding: .month, value: -back, to: day(6)) ?? day(6)
+                rows.append(StatementRow(date: month, amount: money("-38.00"), name: "Musikschule Takt", purpose: "Beitrag"))
+                rows.append(StatementRow(date: cal.date(byAdding: .day, value: -3, to: month) ?? month, amount: money("-9.90"), name: "Filmkiste", purpose: "Abo"))
+            }
+            draft = StatementDraft(fileName: "Umsatz.csv", suggestions: StatementMatcher.suggestions(rows, entries: store.entries, fixed: store.fixed,
+                                                                                                    currency: store.currency, monthStartDay: store.monthStartDay))
+            draft.recurring = RecurringFinder.find(draft.suggestions, entries: store.entries, fixed: store.fixed)
+            if let first = draft.recurring.first { draft.toggle(first) }
+        }
         // Beantwortet: `-shotReply alle`, oder nur die Frage mit zwei Verträgen (`-shotReply zwei`).
         let reply = UserDefaults.standard.string(forKey: "shotReply")
         for s in draft.suggestions where s.question != nil {

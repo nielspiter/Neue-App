@@ -16,6 +16,8 @@ final class BudgetStore {
         /// Bon-Fotos in diesem Kalendermonat (für die Gratis-Grenze).
         var receiptCount = 0
         var receiptMonth = ""
+        /// Selbst angelegte Kategorien, in der Reihenfolge des Anlegens.
+        var ownCategories: [Category] = []
 
         init() {}
 
@@ -29,6 +31,7 @@ final class BudgetStore {
             currency = try c.decodeIfPresent(String.self, forKey: .currency) ?? "EUR"
             receiptCount = try c.decodeIfPresent(Int.self, forKey: .receiptCount) ?? 0
             receiptMonth = try c.decodeIfPresent(String.self, forKey: .receiptMonth) ?? ""
+            ownCategories = try c.decodeIfPresent([Category].self, forKey: .ownCategories) ?? []
         }
     }
 
@@ -98,6 +101,9 @@ final class BudgetStore {
     var monthStartDay: Int { data.monthStartDay }
     var currency: String { data.currency }
     var isEmpty: Bool { data.entries.isEmpty && data.fixed.isEmpty }
+    var ownCategories: [Category] { data.ownCategories }
+    /// Alles, was sich für eine Ausgabe wählen lässt: eigene zuerst, dann die festen.
+    var spendingCategories: [Category] { data.ownCategories + Category.spending }
 
     var currentMonth: BudgetMonth { BudgetMonth(containing: today, startDay: data.monthStartDay) }
 
@@ -143,7 +149,7 @@ final class BudgetStore {
 
     /// Reihenfolge beim Tippen: genutzte, dann alle mit Topf, erst danach nie benutzte Vorschläge und der Rest.
     var padCategories: [Category] {
-        (Array(usedCategories.prefix(8)) + data.pots.map(\.category) + Self.commonCategories + Category.spending).uniqued()
+        (Array(usedCategories.prefix(8)) + data.pots.map(\.category) + data.ownCategories + Self.commonCategories + Category.spending).uniqued()
     }
 
     // MARK: Ändern
@@ -180,6 +186,45 @@ final class BudgetStore {
             data.pots.removeAll { $0.category == category }
         }
         save()
+    }
+
+    /// Gibt es den Namen schon, bei den festen oder den eigenen Kategorien?
+    func isTaken(_ name: String, except old: Category? = nil) -> Bool {
+        let wanted = name.trimmed.lowercased()
+        return Category.allCases.contains { $0.title.lowercased() == wanted }
+            || data.ownCategories.contains { $0 != old && $0.own?.name.lowercased() == wanted }
+    }
+
+    /// Legt eine eigene Kategorie an oder ändert `old`; Buchungen, Töpfe und Fixkosten gehen mit. `nil`: Name fehlt oder ist vergeben.
+    @discardableResult
+    func saveCategory(name: String, sign: String, replacing old: Category? = nil) -> Category? {
+        guard let new = Category.own(name: name, sign: sign), !isTaken(new.own?.name ?? "", except: old) else { return nil }
+        if let old, let i = data.ownCategories.firstIndex(of: old) {
+            data.ownCategories[i] = new
+            swap(old, for: new)
+        } else {
+            data.ownCategories.append(new)
+        }
+        save()
+        return new
+    }
+
+    /// Buchungen und Fixkosten bleiben und stehen danach unter „Sonstiges“; der Topf fällt weg.
+    func deleteCategory(_ category: Category) {
+        guard category.own != nil else { return }
+        data.ownCategories.removeAll { $0 == category }
+        data.pots.removeAll { $0.category == category }
+        swap(category, for: .other)
+        save()
+    }
+
+    private func swap(_ old: Category, for new: Category) {
+        for i in data.entries.indices {
+            if data.entries[i].category == old { data.entries[i].category = new }
+            for k in data.entries[i].items.indices where data.entries[i].items[k].category == old { data.entries[i].items[k].category = new }
+        }
+        for i in data.pots.indices where data.pots[i].category == old { data.pots[i].category = new }
+        for i in data.fixed.indices where data.fixed[i].category == old { data.fixed[i].category = new }
     }
 
     func upsertFixed(_ cost: FixedCost) {

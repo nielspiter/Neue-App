@@ -138,7 +138,7 @@ struct BookingsView: View {
             Button(T("book.f.hand")) { filter = BookingFilter(offset: filter.offset, source: .hand) }
             Button(T("book.f.bank")) { filter = BookingFilter(offset: filter.offset, source: .bank) }
             Menu(T("receipt.category")) {
-                ForEach(Category.allCases) { c in
+                ForEach(store.ownCategories + Category.allCases) { c in
                     Button(c.title) { filter = BookingFilter(offset: filter.offset, category: c) }
                 }
             }

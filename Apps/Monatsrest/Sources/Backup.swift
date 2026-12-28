@@ -1,11 +1,12 @@
 import Foundation
 import PhotoCore
 
-/// Sicherung: eine Datei mit Buchungen, Töpfen, Fixkosten und Einstellungen. Bon-Fotos sind nicht dabei.
+/// Sicherung: eine Datei mit Buchungen, Töpfen, Fixkosten, eigenen Kategorien und Einstellungen. Bon-Fotos sind nicht dabei.
 struct Backup: Codable {
     static let kind = "quedo-sicherung"
 
     var kind = Backup.kind
+    /// 2 = mit eigenen Kategorien; ohne sie bleibt es 1, damit auch ältere Fassungen der App die Datei lesen.
     var version = 1
     var created: Date
     var data: BudgetStore.Snapshot
@@ -25,7 +26,7 @@ struct Backup: Codable {
             let version: Int
         }
         guard let head = try? JSONDecoder().decode(Head.self, from: raw), head.kind == Backup.kind else { throw Failure.notABackup }
-        guard head.version <= 1 else { throw Failure.newer }
+        guard head.version <= 2 else { throw Failure.newer }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let backup = try? decoder.decode(Backup.self, from: raw) else { throw Failure.notABackup }
@@ -75,7 +76,7 @@ extension BudgetStore {
         return out
     }
 
-    func backup() -> Backup { Backup(created: now(), data: data) }
+    func backup() -> Backup { Backup(version: data.ownCategories.isEmpty ? 1 : 2, created: now(), data: data) }
 
     /// Dateiname mit Tag, z. B. „Quedo-2026-12-23.csv“.
     func exportName(_ ending: String, calendar: Calendar = .current) -> String {
