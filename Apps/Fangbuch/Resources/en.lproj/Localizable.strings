@@ -600,3 +600,5 @@
 "verdict.lookalike.area" = "Easily confused and currently protected in certain waters: %@.";
 "bite.insight.tie" = "Most of your catches, equally often: %@. Based only on your own entries.";
 "records.bait.tie" = "Your most successful baits so far, tied: %@.";
+"manual.fromPhoto" = "Log by hand";
+"manual.fromPhoto.hint" = "There is no identification for this photo. Choose the species yourself and you will see what the table says about it.";

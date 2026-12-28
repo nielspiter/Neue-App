@@ -600,3 +600,5 @@
 "verdict.lookalike.area" = "Facile à confondre et actuellement protégé dans certaines eaux : %@.";
 "bite.insight.tie" = "La plupart de tes prises, à égalité : %@. Uniquement d'après tes propres saisies.";
 "records.bait.tie" = "Tes appâts les plus efficaces jusqu'ici, à égalité : %@.";
+"manual.fromPhoto" = "Noter à la main";
+"manual.fromPhoto.hint" = "Il n'y a pas d'identification pour cette photo. Choisis l'espèce toi-même et tu verras ce qu'en dit le tableau.";

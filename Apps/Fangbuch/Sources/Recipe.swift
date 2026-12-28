@@ -128,6 +128,9 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.ruler"), hint: T("scan.extra.ruler.hint")),
                 ExtraShot(title: T("scan.extra.detail"), hint: T("scan.extra.detail.hint"))
             ],
+            // Nach dem Auslöser sofort auswerten. Maßband- und Detailfoto gehen vorher über „Weitere Fotos“ in der Kamera;
+            // ein unscharfes Bild, ein Netzfehler oder ein Foto ohne Fisch zählt nicht.
+            autoAnalyzeAfterFirstShot: true,
             alternateEntry: onLibrary.map { AlternateEntry(title: T("scan.library"), action: $0) },
             context: { profile.context() }
         )

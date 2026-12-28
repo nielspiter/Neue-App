@@ -600,3 +600,5 @@
 "verdict.lookalike.area" = "Łatwo pomylić, teraz pod ochroną w niektórych wodach: %@.";
 "bite.insight.tie" = "Najwięcej Twoich połowów, po równo: %@. Tylko na podstawie Twoich własnych wpisów.";
 "records.bait.tie" = "Twoje dotąd najskuteczniejsze przynęty, na równi: %@.";
+"manual.fromPhoto" = "Zapisz ręcznie";
+"manual.fromPhoto.hint" = "Dla tego zdjęcia nie ma rozpoznania. Wybierz gatunek samodzielnie, a zobaczysz, co mówi o nim tabela.";

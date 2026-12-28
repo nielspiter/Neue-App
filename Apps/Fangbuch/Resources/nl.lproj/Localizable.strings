@@ -600,3 +600,5 @@
 "verdict.lookalike.area" = "Makkelijk te verwarren en nu beschermd in bepaalde wateren: %@.";
 "bite.insight.tie" = "De meeste van je vangsten, even vaak: %@. Alleen gebaseerd op je eigen invoer.";
 "records.bait.tie" = "Je succesvolste azen tot nu toe, gelijk: %@.";
+"manual.fromPhoto" = "Met de hand noteren";
+"manual.fromPhoto.hint" = "Voor deze foto is er geen determinatie. Kies zelf de soort, dan zie je wat de tabel erover zegt.";

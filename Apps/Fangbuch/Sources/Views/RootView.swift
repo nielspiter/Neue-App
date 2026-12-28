@@ -22,6 +22,9 @@ struct RootView: View {
     @State private var shotClub = false
     @State private var shotManual = false
     @State private var shotBackup = false
+    /// Bestimmung gescheitert (kein Netz, Dienst weg, kein Fisch erkannt): Eintrag von Hand mit genau diesem Foto.
+    @State private var manualStart: ManualStart?
+    @State private var manualSaved = false
     /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
     @State private var capReached: AnalysisStart?
 
@@ -97,6 +100,13 @@ struct RootView: View {
                 // zeigt der Kern die Fehlerseite und zählt nichts; diese Stelle wird dann nie erreicht.
                 // Faire Obergrenze: Dieselbe Stelle zählt jede gelungene Bestimmung für dieses iPhone (`FairCap.noteResult`).
                 countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: FangbuchTrial.isInTrial) },
+                fallback: ScanFallback(title: T("manual.fromPhoto")) { failure in
+                    manualSaved = false
+                    manualStart = ManualStart(
+                        image: failure.image, note: failure.userDescription,
+                        origin: PhotoOrigin.of(failure.image, picked: library, isShot: ScreenshotSupport.showsExample), now: FangClock.now
+                    )
+                },
                 onClose: { showScan = false }
             ) { scan in
                 CatchResultView(
@@ -115,6 +125,10 @@ struct RootView: View {
             .photosPicker(isPresented: $pickingLibrary, selection: $pickedItem, matching: .images, preferredItemEncoding: .current)
             .onChange(of: pickedItem) { _, item in loadLibrary(item) }
             .alert(T("scan.library.failed"), isPresented: $libraryFailed) { Button(T("common.close"), role: .cancel) {} }
+            // Liegt über der Fehlerseite: Wer abbricht, kann dasselbe Foto dort noch einmal auswerten lassen.
+            .sheet(item: $manualStart, onDismiss: closeAfterManual) { start in
+                ManualEntryView(start: start) { manualSaved = true }
+            }
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -136,6 +150,14 @@ struct RootView: View {
         pickedItem = nil
         libraryLoad = nil
         showScan = true
+    }
+
+    /// Von Hand gespeichert: weiter zu „Heute“, wo der Fang steht. Abgebrochen: zurück auf der Fehlerseite.
+    private func closeAfterManual() {
+        guard manualSaved else { return }
+        manualSaved = false
+        tab = "today"
+        showScan = false
     }
 
     /// Aufnahmezeit und Ort lesen, bevor das Bild verkleinert wird und beides verliert. Beides bleibt auf dem iPhone.

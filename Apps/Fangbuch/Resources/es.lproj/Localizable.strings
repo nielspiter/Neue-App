@@ -600,3 +600,5 @@
 "verdict.lookalike.area" = "Fácil de confundir y ahora en veda en ciertas aguas: %@.";
 "bite.insight.tie" = "La mayoría de tus capturas, por igual: %@. Solo según tus propios registros.";
 "records.bait.tie" = "Tus cebos más exitosos hasta ahora, empatados: %@.";
+"manual.fromPhoto" = "Registrar a mano";
+"manual.fromPhoto.hint" = "No hay identificación para esta foto. Elige tú la especie y verás lo que dice la tabla.";

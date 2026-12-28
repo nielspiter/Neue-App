@@ -600,3 +600,5 @@
 "verdict.lookalike.area" = "Fácil de confundir e agora em defeso em certas águas: %@.";
 "bite.insight.tie" = "A maioria das tuas capturas, em igualdade: %@. Baseado apenas nos teus registos.";
 "records.bait.tie" = "Os teus iscos mais bem-sucedidos até agora, empatados: %@.";
+"manual.fromPhoto" = "Registar à mão";
+"manual.fromPhoto.hint" = "Não há identificação para esta foto. Escolhe tu a espécie e verás o que diz a tabela.";

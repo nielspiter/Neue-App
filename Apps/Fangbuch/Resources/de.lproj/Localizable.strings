@@ -600,3 +600,5 @@
 "verdict.lookalike.area" = "Leicht zu verwechseln und gerade in bestimmten Gewässern geschont: %@.";
 "bite.insight.tie" = "Deine meisten Fänge, gleich oft: %@. Nur aus deinen eigenen Einträgen.";
 "records.bait.tie" = "Deine fängigsten Köder bisher, gleichauf: %@.";
+"manual.fromPhoto" = "Von Hand eintragen";
+"manual.fromPhoto.hint" = "Zu diesem Foto gibt es keine Bestimmung. Wähle die Art selbst, dann steht hier, was die Tabelle dazu sagt.";

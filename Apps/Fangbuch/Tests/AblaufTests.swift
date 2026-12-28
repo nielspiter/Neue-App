@@ -182,6 +182,64 @@ final class AblaufTests: XCTestCase {
         XCTAssertEqual(pike.lengthInfo, .unknown)
     }
 
+    // MARK: Von Hand nach gescheiterter Bestimmung
+
+    private func shot() -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 60, height: 40), format: format).image { context in
+            UIColor.green.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 60, height: 40))
+        }
+    }
+
+    /// Kein Netz: Foto, Zeit und eigene Worte kommen mit. Eine Art wird nie vorgeschlagen, ohne sie lässt sich nichts speichern.
+    func testManualEntryStartsWithTheFailedPhoto() {
+        let now = day(1, 7, 2027), earlier = day(28, 6, 2027)
+        let camera = ManualStart(image: shot(), note: "am Steg", origin: .camera, now: now)
+        XCTAssertNotNil(camera.photo)
+        XCTAssertEqual(camera.date, now)
+        XCTAssertTrue(camera.isHere)
+        XCTAssertFalse(camera.asksWhen)
+        XCTAssertNil(camera.stamp)
+        XCTAssertEqual(camera.note, "am Steg")
+        XCTAssertFalse(ManualEntryView.canSave(nil, photoLoading: false, asksWhen: camera.asksWhen), "keine Art, kein Eintrag")
+
+        let library = ManualStart(image: shot(), note: "", origin: .library(PhotoStamp(date: earlier)), now: now)
+        XCTAssertEqual(library.date, earlier, "Schonzeit nach dem Aufnahmetag, nicht nach heute")
+        XCTAssertFalse(library.isHere)
+        XCTAssertFalse(library.asksWhen)
+
+        let unknown = ManualStart(image: shot(), note: "", origin: .library(.none), now: now)
+        XCTAssertTrue(unknown.asksWhen)
+        XCTAssertFalse(unknown.isHere)
+        XCTAssertFalse(ManualEntryView.canSave(.pike, photoLoading: false, asksWhen: unknown.asksWhen), "erst die Fangzeit")
+    }
+
+    /// Schonzeit und Schonmaß gelten für diesen Eintrag voll, und ohne bestimmte Art gibt es nie eine Entwarnung.
+    func testManualEntryAfterFailureKeepsTheRules() throws {
+        useProvenTables()
+        let summer = ManualStart(image: shot(), note: "", origin: .camera, now: day(1, 7, 2027))
+        let spring = ManualStart(image: shot(), note: "", origin: .library(PhotoStamp(date: day(1, 3, 2027))), now: day(1, 7, 2027))
+        func verdict(_ species: FishSpecies, _ length: Double, _ start: ManualStart) -> Verdict {
+            manual(species, length, photo: start.photo, date: start.date).verdict
+        }
+        XCTAssertEqual(verdict(.pike, 70, spring), .closedSeason)
+        XCTAssertEqual(verdict(.pike, 40, summer), .undersized)
+        XCTAssertEqual(verdict(.pike, 70, summer), .legal)
+        XCTAssertNotEqual(verdict(.pike, 0, summer), .legal, "ohne Länge keine Entwarnung")
+        XCTAssertEqual(verdict(.other, 70, summer), .notVerified)
+        let other = RuleCheck.evaluate(species: .other, region: .by, date: summer.date, length: .measured(70))
+        XCTAssertFalse(VerdictText.isClear(other, length: .measured(70)))
+    }
+
+    /// Kamera, Auslöser, Speichern: Nach dem ersten Foto beginnt die Auswertung, die Zusatzfotos bleiben möglich.
+    func testFirstShotStartsTheAnalysis() {
+        let config = AppRecipe.scanConfig(profile: AnglerProfile(region: .by))
+        XCTAssertTrue(config.autoAnalyzeAfterFirstShot)
+        XCTAssertEqual(config.extraShots.count, 2)
+    }
+
     /// Speichern gescheitert: Fehler kommt an, im Fangbuch steht nichts Halbes.
     func testFailedSaveLeavesNothingBehind() throws {
         let place = try folder()

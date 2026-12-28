@@ -600,3 +600,5 @@
 "verdict.lookalike.area" = "Facile da confondere e ora protetto in alcune acque: %@.";
 "bite.insight.tie" = "La maggior parte delle tue catture, alla pari: %@. Solo in base alle tue registrazioni.";
 "records.bait.tie" = "Le tue esche di maggior successo finora, alla pari: %@.";
+"manual.fromPhoto" = "Registra a mano";
+"manual.fromPhoto.hint" = "Per questa foto non c'è un'identificazione. Scegli tu la specie e vedrai cosa dice la tabella.";
