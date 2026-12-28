@@ -128,6 +128,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nach der Zustimmung (Ke
 | --- | --- | --- |
 | Fotos | 1 bis 4 verkleinerte JPEGs des Fangs (neu geschrieben, ohne Ortsangaben der Kamera) | bei jeder Auswertung |
 | app, locale, region | `fishing`, Sprache, Land des Geräts | bei jeder Auswertung |
+| X-Device-Id | zufällige Kennung ohne Bezug zur Person, nur für die Begrenzung der Anfragen (in `PrivacyInfo.xcprivacy` als Device ID) | bei jeder Auswertung |
 | context.state | gewähltes Bundesland oder Land (Name) | bei jeder Auswertung |
 | context.targets | Kennungen der Zielfische, z. B. `pike, zander` | wenn gewählt |
 | context.description | eingetippte Notiz | nur wenn eingetippt |

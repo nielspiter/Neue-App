@@ -4,10 +4,20 @@ import Foundation
 /// Rekorde, Auswertung, Schonzeit und Schonmaß benutzen nur diese Stelle, sonst hieße derselbe Fisch einmal „Brachse“ und einmal
 /// „Brachse (Blei)“. Reine Logik, getestet.
 enum FishNames {
-    /// Art zu Kennung und Namen. Eine bekannte Kennung gilt immer; fehlt sie, entscheidet der Name, dann der lateinische Name.
-    static func species(id: String, name: String, latin: String = "") -> FishSpecies {
+    /// Art zu Kennung und Namen. Eine bekannte Kennung gilt immer; fehlt sie, entscheidet allein der Name. Der lateinische Name daneben macht
+    /// aus einem unbekannten Fisch keine Art: Aus „andere, Dorsch, Esox lucius“ würde sonst ein Hecht mit dessen Schonzeit.
+    static func species(id: String, name: String) -> FishSpecies {
         if let known = FishSpecies(rawValue: id), known != .other { return known }
-        return species(named: name) ?? species(named: latin) ?? .other
+        return species(named: name) ?? .other
+    }
+
+    /// Passen Name und lateinischer Name zur Kennung? Nennt einer eine andere Art, nein. Kennt die App den Namen nicht, muss wenigstens der
+    /// lateinische die Kennung stützen.
+    static func agree(_ species: FishSpecies, name: String, latin: String) -> Bool {
+        let named = self.species(named: name), scientific = self.species(named: latin)
+        if let named, named != species { return false }
+        if let scientific, scientific != species { return false }
+        return named != nil || scientific != nil
     }
 
     /// Art zu einem Namen, auch mit Zusatz („Flussbarsch (Perca fluviatilis)“, „Döbel/Aitel“). Mehrdeutige und unbekannte Namen

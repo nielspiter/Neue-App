@@ -581,8 +581,8 @@ Faire Obergrenze (steht auf der Bezahlseite und in der Beschreibung): mit Abo bi
 3. **Datenschutzseite unvollständig:** `docs/fangbuch/privacy.html` (Stand 28.11.) nennt das Wetter zum Fang und den Ort an Apple
    WeatherKit nicht, und der englische Teil sagt pauschal „Everything you log stays on your iPhone“. Beides vor dem Einreichen
    anpassen; außerdem fehlen dort noch Name und Anschrift (Niels). Auch Sprache und Land werden laut `APP.md` mitgesendet.
-4. **App-Datenschutz in App Store Connect:** Vorschlag: Nutzerinhalte (Fotos) und ungefährer Standort (nur WeatherKit) für die
-   App-Funktion, nicht mit der Person verknüpft, kein Tracking. Ob die zufällige Gerätekennung anzugeben ist, soll der Kern-Strang sagen.
+4. **App-Datenschutz in App Store Connect:** Vorschlag: Nutzerinhalte (Fotos), Geräte-ID (zufällige Kennung) und ungefährer Standort (nur WeatherKit) für die
+   App-Funktion, nicht mit der Person verknüpft, kein Tracking. Die Datenschutz-Datei nennt Fotos und Geräte-ID ebenso.
 5. **Endpreis:** Vorschlag 24,99 € im Jahr und 4,99 € im Monat (aus `APP.md`), nicht entschieden. Testzeit laut Code 7 Tage,
    `APP.md` sagt 3 Tage: vereinheitlichen. Ob die Monats-Variante eine Gratiszeit bekommt, legt die Einrichtung in App Store Connect fest.
 6. **Erledigt (16.12.2026): „Unbegrenzt“ auf der Bezahlseite.** Faire Obergrenze wie bei Wiederwert eingebaut (`Sources/FairCap.swift`);

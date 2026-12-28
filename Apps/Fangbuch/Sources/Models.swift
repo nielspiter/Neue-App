@@ -64,10 +64,16 @@ struct CatchAnalysis: Codable, Equatable {
         }.prefix(2))
         // „Bestätigt“ kann nur der Nutzer. Widersprechen sich Kennung und Name, ist die Art unsicher und die andere bleibt im Blick.
         if !["high", "medium", "low"].contains(species.confidence) { copy.species.confidence = "low" }
-        if own != .other, let named = FishNames.species(named: species.commonName), named != own {
+        if own != .other, !FishNames.agree(own, name: species.commonName, latin: species.latinName) {
             copy.species.confidence = "low"
-            if !copy.alternativeSpecies.contains(named) {
-                copy.alternatives.insert(AlternativeSpecies(speciesID: named.rawValue, name: named.title, difference: ""), at: 0)
+            let others = [species.commonName, species.latinName].compactMap(FishNames.species(named:)).filter { $0 != own }
+            for other in others where !copy.alternativeSpecies.contains(other) {
+                copy.alternatives.insert(AlternativeSpecies(speciesID: other.rawValue, name: other.title, difference: ""), at: 0)
+            }
+            // Ein Name, den die App nicht kennt („Dorsch“ zur Kennung Hecht), geht nicht unter: Er steht beim Bestätigen dabei.
+            let name = species.commonName.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !name.isEmpty, FishNames.species(named: name) == nil, !copy.alternatives.contains(where: { $0.name == name }) {
+                copy.alternatives.insert(AlternativeSpecies(speciesID: FishSpecies.other.rawValue, name: name, difference: ""), at: 0)
             }
         }
         return copy
@@ -94,7 +100,7 @@ struct SpeciesInfo: Codable, Equatable {
         case speciesID = "species_id", commonName = "common_name", latinName = "latin_name", confidence
     }
 
-    var fish: FishSpecies { FishNames.species(id: speciesID, name: commonName, latin: latinName) }
+    var fish: FishSpecies { FishNames.species(id: speciesID, name: commonName) }
 }
 
 struct AlternativeSpecies: Codable, Equatable, Hashable {
@@ -361,7 +367,7 @@ final class Catch {
     }
 
     var fishSpecies: FishSpecies {
-        get { FishNames.species(id: speciesID, name: species, latin: latinName) }
+        get { FishNames.species(id: speciesID, name: species) }
         set {
             speciesID = newValue.rawValue
             species = newValue.title

@@ -130,6 +130,29 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(try analysis("pike", "Hecht", confidence: "high").species.confidence, "high")
     }
 
+    /// Aus einem Fisch, den die App nicht kennt, wird nie ein bekannter, auch wenn der lateinische Name danebenliegt. Nennt die Antwort zur
+    /// bekannten Kennung einen anderen Namen, gilt deren Regel nur als Vorschlag, und der andere Name bleibt sichtbar.
+    @MainActor
+    func testAnUnknownFishNeverBecomesAKnownOne() throws {
+        for id in ["other", "shark", ""] {
+            let cod = try analysis(id, "Dorsch", latin: "Esox lucius")
+            XCTAssertEqual(cod.fishSpecies, .other, id)
+            XCTAssertEqual(cod.speciesName, "Dorsch", id)
+        }
+        for latin in ["Gadus morhua", "", "Perca fluviatilis"] {
+            let mixed = try analysis("pike", "Dorsch", latin: latin)
+            XCTAssertEqual(mixed.species.confidence, "low", latin)
+            XCTAssertTrue(mixed.alternatives.contains { $0.name == "Dorsch" }, latin)
+            let result = RuleCheck.evaluate(species: mixed.fishSpecies, confidence: mixed.species.confidence,
+                                            alternatives: mixed.alternativeSpecies, region: .by, date: day(1, 7), length: .measured(70),
+                                            calendar: calendar)
+            XCTAssertEqual(result.verdict, .confirmSpecies, latin)
+            XCTAssertFalse(VerdictText.isClear(result, length: .measured(70)), latin)
+        }
+        // Name der App unbekannt, der lateinische stützt die Kennung: kein Widerspruch.
+        XCTAssertEqual(try analysis("pike", "Schnöck", latin: "Esox lucius").species.confidence, "high")
+    }
+
     // MARK: N3 Unsichere Art
 
     /// Ohne bestätigte Art gibt es in keinem Land, an keinem Tag und bei keiner Länge einen Haken, „Entnommen“ als Vorauswahl oder Grün.
@@ -299,6 +322,12 @@ final class NachpruefungTests: XCTestCase {
     func testPrivacyFileNamesFileTimes() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         let file = try XCTUnwrap(NSDictionary(contentsOf: url))
+        let data = try XCTUnwrap(file["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        for kind in ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID"] {
+            let entry = try XCTUnwrap(data.first { $0["NSPrivacyCollectedDataType"] as? String == kind }, kind)
+            XCTAssertEqual(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool, false, kind)
+            XCTAssertEqual(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool, false, kind)
+        }
         let types = try XCTUnwrap(file["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
         let reasons = Dictionary(uniqueKeysWithValues: types.map {
             ($0["NSPrivacyAccessedAPIType"] as? String ?? "", $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [])
@@ -351,7 +380,7 @@ final class NachpruefungTests: XCTestCase {
 
     /// Der Knopf steht oben neben dem Titel, der Satz darf nicht nach unten schicken.
     func testEmptyProfilePointsToTheTop() throws {
-        let top = ["de": "oben", "en": "top", "fr": "haut", "es": "arriba", "it": "alto", "pt": "cima", "nl": "bovenaan", "pl": "górze"]
+        let top = ["de": "oben", "en": "top", "fr": "haut", "es": "arriba", "it": "alto", "pt": "cima", "nl": "bovenaan", "pl": "u góry"]
         for language in languages {
             let text = try XCTUnwrap(texts(language)["me.summary.empty"], language)
             XCTAssertTrue(text.contains(try XCTUnwrap(top[language])), text)
