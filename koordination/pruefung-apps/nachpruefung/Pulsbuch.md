@@ -116,3 +116,62 @@ Vor dem Einreichen offen und schon bekannt: Name, Anschrift und E-Mail fehlen au
 - Ob der heutige Stand überhaupt baut und seine 90 Tests besteht: kein Prüflauf, kein Mac.
 - Apple Health, Mitteilungen, Käufe, Teilen und das fertige PDF am Gerät.
 - **Wartet auf Fotos:** Eintragen mit 184/100 (Hinweis ganz zu sehen, auch auf kleinem iPhone und bei größter Schrift), „Heute“ mit Hinweis, Zielfrage, PDF über 7 und 90 Tage, Apple-Health-Seite.
+
+
+# 28.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut. Stand `0bb9491260d632f891fd30d1fdaa338841c45f81` gegen `2f975d312`. Quelltext und alle Änderungen gelesen, Rechenteile unter Linux mit dem Original-Code und eigenen Zufallsreihen nachgerechnet. Pfade wie oben. PRUEFLAUF_ZEILE
+
+**Urteil: noch nicht bestanden, wegen eines Satzes (N4, mittel).** N1 bis N3 sind behoben, K1 bis K9 und K11 ebenso. K10 ist umgesetzt, aber mit einem falschen Satz. Dazu sechs kleine Punkte. Keine Funktion verloren, kein Übersetzungsfehler beim Lesen gefunden.
+
+## 1. Frühere Mängel, Versuch der Widerlegung
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 „Im Ziel“ gegen die eigene Anleitung | **behoben** | alle Ziele 100–180 / 60–110 mit Mitteln in Zehnteln (661.752 Fälle): nie „Im Ziel“ ab 135/85, nie eine gezeigte 135 oder 85 im Ziel. Genau 135/85 als Ziel wird verglichen; ein Wert darüber (130/90) reicht, dann kein Vergleich. Heute, Verlauf, Tagesblatt, Bericht, Vergleich, Wochenabschluss, Eintragen, Personen und Bezahlseite nutzen `homeTarget`, das PDF dieselbe Regel (Report:10). Mitteilungen nennen weder Werte noch Ziel |
+| Versteht man, warum nicht verglichen wird? | bestanden, Rest R1 | Zielfrage, Zielseite, Einstellungen, Plan, Heute (TodayView:152), PDF (Report:20) |
+| Praxisziel unter 135/85 (z. B. 130/80) | bestanden | wird verglichen, widerspricht der Anleitung nicht; Zielfrage und Zielseite sagen „für zu Hause“ |
+| N2 Notruf je Land | **behoben, keine falsche Nummer** | EU (27 Länder) 112, CH 144, GB 999, US/CA/MX 911, BR 192, AU 000, NZ 111 stimmen mit den gefundenen Quellen überein, siehe Abschnitt 4. Land fehlt oder ist unbekannt („001“, „419“, nur „de“): „örtlicher Notruf“. Abweichendes Land bei gleicher Sprache (`en_US@rg=dezzzz`) ergibt richtig 112. Rest R2 |
+| N3 Datenschutz-Datei | **behoben** | C617.1 steht in `PrivacyInfo.xcprivacy`, Test vorhanden |
+| Warnhinweis (K1 bis K3) | bestanden | 37.500 Zufallsschritte mit zwei Personen (hohe und normale Werte, Schließen, Löschen, Neustart): keine Abweichung. Mehrere hohe Werte: der neueste steht da, Schließen gilt für alle dieser Person. Nach dem Schließen öffnet ein neuer hoher Wert ihn wieder. Kein „Im Ziel“ auf Heute, solange er offen ist |
+| Alles löschen (K4) | bestanden | ReadingStore:70-90 |
+| Apple Health (K5, K6) | bestanden, Rest R3 | 4.000 Zufallsreihen (gleiche Messungen, von Hand und aus Health, mehrfaches Einlesen, Löschen, Ändern): nichts verloren, nichts doppelt, nichts kommt wieder. Puls nur noch zu neuen Messungen |
+| Reise, Zeitumstellung (K7) | bestanden | 315.360 Zeitpunkte, 36 Zonenpaare: 16 Abweichungen, alle bei Uhrzeiten, die es hier wegen der Umstellung nicht gibt |
+| Prozent, Leitlinien-Satz, Papiere (K8, K9, K11) | bestanden | `Insights.percent`, `guide.threshold`, STORE.md |
+| Ältere Daten | am Quelltext bestanden | Am Modell der Datenbank ist nichts geändert, gespeicherte Ziele bleiben lesbar. Der Test dazu lief unter Linux nicht |
+
+## 2. Neuer Mangel
+
+### N4, mittel: Der Satz zur Schwangerschaft nennt Praxisgrenzen für Messungen zu Hause und nennt sie „niedriger“
+- **Stelle:** `guide.pregnancy`, alle 8 Sprachen, direkt unter `guide.threshold` (Components:156-159).
+- **Ablauf:** Die Anleitung sagt zuerst: zu Hause gilt ein Mittel ab 135/85 als erhöht. Der nächste Satz: „In der Schwangerschaft gelten niedrigere Grenzen: … ab 140/90 … Arztpraxis“. 140/90 ist höher als 135/85. Wer schwanger ist und zu Hause 137/87 misst, liest daraus, dass alles in Ordnung ist.
+- **Quelle:** Suchauszüge zur angegebenen Leitlinie (AWMF 015-018) nennen auch in der Schwangerschaft 135/85 für Messungen zu Hause und 140/90 für die Praxis. Ein britisches Klinikblatt nennt als Ziel zu Hause unter 135/85. Es gibt Studien, die für beide Orte dieselben Grenzen annehmen. Falsch ist „niedriger“ in jedem Fall. 160/110 als Grenze für die Klinik ist durch Auszüge belegt.
+- **Häufigkeit:** Schwangere mit Blutdruckfrage messen oft täglich zu Hause; betroffen ist, wer die Anleitung liest. Es ist derselbe Fehler wie N1, Praxis und Zuhause vertauscht.
+- **Lösung:** „In der Schwangerschaft gelten eigene Grenzen. Rufen Sie bei Werten ab 135/85 mmHg zu Hause Ihre Arztpraxis an, ab 160/110 mmHg holen Sie sofort ärztliche Hilfe. Hat Ihre Praxis Ihnen andere Grenzen genannt, gelten diese.“ Vor dem Verkauf fachlich gegenlesen.
+- **Test:** Der Satz enthält in 8 Sprachen 135/85 und 160/110, nicht 140/90.
+- Keine Diagnose, sonst vorsichtig formuliert.
+
+## 3. Klein
+
+| Nr. | Mangel | Lösung und Test |
+|---|---|---|
+| R1 | Verlauf, Tagesblatt und Bericht auf dem Bildschirm sagen bei einem Ziel über 135/85 nicht, warum der Vergleich fehlt; Heute und PDF tun es | `goal.practice.today` auch dort. Test: Text da, wenn `practiceTarget` gesetzt ist |
+| R2 | Die Nummer folgt der Ländereinstellung, nicht dem Aufenthaltsort. Ein Schweizer iPhone nennt in Deutschland 144, ein deutsches in den USA 112. Der frühere englische Zusatz „oder die örtliche Notrufnummer“ ist weg. Selten: sehr hoher Wert mit Warnzeichen auf Reisen | anhängen „im Ausland: örtlicher Notruf“. Test: Zusatz in 8 Sprachen |
+| R3 | Legen zwei Apps dieselbe Messung in Apple Health ab, wird nur eine übernommen. Löscht man sie, kommt beim nächsten Öffnen die Kopie (nachgerechnet); erst das zweite Löschen hält. Rundet eine App die Zeit auf Minuten, stehen beide da (nachgerechnet) | beim Löschen auch Kennungen gleicher Werte im selben Augenblick merken. Test: Original und Kopie, löschen, neu einlesen: nichts |
+| R4 | Wer vom Arzt ausdrücklich ein höheres Ziel für zu Hause hat, bekommt keinen Vergleich und den Rat, danach zu fragen. Die britische Leitlinie nennt ab 80 Jahren unter 145/85 zu Hause (NICE NG136). Der Text sagt immerhin „meist“ | im Text ergänzen: „Hat Ihr Arzt es so für zu Hause genannt, gilt es.“ Vor dem Verkauf in GB entscheiden |
+| R5 | Nach 182/84, 110/70, 110/70 und geschlossenem Hinweis steht auf Heute kein Urteil, die Wochenzeile zählt den Morgen aber als „Im Ziel“ (nachgerechnet: 1 von 1). Der Verlauf ebenso, auch bei offenem Hinweis. Sehr selten | Tageszeit mit sehr hohem Wert nicht als „im Ziel“ zählen. Test mit dieser Reihe |
+| R6 | Unter „Mein Ziel“ steht bei einem Ziel über 135/85 und nur einer Person eine leere Textzeile (MeView:182) | nur zeigen, wenn Text da ist |
+
+## 4. Tests und Belege
+
+- Kein alter Test geändert, entfernt oder abgeschwächt; neu ist nur `SicherheitTests.swift`. `testGoalTextsNameHomeInEveryLanguage` prüft beim Schwangerschaftssatz nur 160/110 und hätte N4 nicht gefunden.
+- Die unter Linux lauffähigen neuen Tests selbst wiederholt (Berlin, New York, Tokio; Datenbank nachgebaut): je 649 Prüfungen, 0 Fehler.
+- `testNoVerdictWhileResting` prüft nur die Regel, nicht die Anzeige. Feier und Bewertungsfrage in der Ansicht sind weiter ohne Test.
+- 8 Sprachen: `check_strings.py` „Übersetzungen OK“. Neue Texte in allen Sprachen gelesen, gleicher Sinn, N4 überall gleich.
+- Quellen Notruf: EU-Kommission (112 in allen Mitgliedsländern), TCS und Kantone (144; 112 geht in der Schweiz zur Polizei), British Heart Foundation (999), MedlinePlus und Heart and Stroke Canada (911), Regierung von Mexiko und spanische Botschaft (911), Gesundheitsministerium Brasilien (192), Better Health Victoria (000), für Neuseeland nur ein Zeitungsartikel (111). Alles Suchauszüge.
+
+## 5. Nicht prüfbar
+
+- Amtliche Seiten (AWMF, ch.ch) sind hier gesperrt; N4 beruht auf Auszügen.
+- Apple Health, Mitteilungen, Käufe, Teilen und das fertige PDF am Gerät.
+- **Wartet auf Fotos** (Lauf 52193124024): Zielfrage mit 140/90, Heute mit sehr hohem Wert, Eintragen mit sehr hohem Wert.

@@ -4,7 +4,7 @@ Grundlage `da338a843`. Neuer Stand `cb213bc59fe14cfc0b74674ce9d05883cfda00eb` au
 Prüfzweig `claude/pruef-zyklus1`: `858744374be1748404a5a969181d38ca172c96c9`.
 
 ## Belege
-- **Xcode:** kein Ergebnis. Seit Beginn der Nachprüfung hat noch kein Bau mit Xcode stattgefunden. Prüflauf LAUFSTAND
+- **Xcode:** kein Ergebnis. Seit Beginn der Nachprüfung hat noch kein Bau mit Xcode stattgefunden. Prüflauf 52193076950 (Übersetzungen und Proxy grün, „App bauen“ wartet) und voller Fotosatz 52193934977 (angelaufen) gehören zu `858744374`. Die überholten Läufe 52190067927 und 52190558616 warteten noch und sind abgebrochen (erzwungen, weil der Baujob den normalen Abbruch übergeht).
 - **Linux:** Rechen-, Tagebuch- und Berichtsteil (Datenbank als Liste nachgebildet): 124 Tests, 0 Fehler. `testOpeningTheAppLogsNothing` und 13 ältere Tests laufen dort nicht. Alle Quelldateien und Tests lassen sich syntaktisch lesen; die Ansichten sind damit **nicht** übersetzt.
 - **Gegenprobe:** 13 Änderungen einzeln zurückgenommen, jedes Mal schlug mindestens ein passender Test an (M1 vier, M2 fünf, K12, K13, K14, K15 je eine).
 - **Texte:** 8 Sprachen, `check_strings.py`: Übersetzungen OK. 7 neue Texte, 3 geänderte; Übersetzungen nicht von Muttersprachlern gegengelesen.
