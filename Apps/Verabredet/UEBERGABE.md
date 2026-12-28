@@ -2,6 +2,12 @@
 
 Stand 14.12.2026 ca. 19:30 Wien · Konto 2 · Chat „1 App-Programmierung › Partnersuche“ · Zweig `claude/partnersuche-leitbild`
 
+## Stand 28.12.2026 (Funktionsprüfung, FM1 und FM2; gilt vor allem darunter)
+- FM2 gebaut (Commit 63eb662f5, Zweig claude/funktion-verabredet): Die Frage nach der Absicht steht nicht mehr im Einstieg, sondern im Steckbrief;
+  verlangt wird sie erst vor dem ersten eigenen Plan oder der ersten Anfrage. Drei statt vier Fragen, fünf statt sechs Antippen.
+- Offen: FM1 braucht den Server und damit den Inhaber.
+- Offen: nicht übersetzt, Tests nicht gelaufen, am Gerät ungeprüft.
+
 ## Erledigt
 - Leitbild Tinder (US-Führer), Abgleich Hinge – `LEITBILD.md` (Aufgaben 1, 3, 4, 7, 8; 2 nur über Suchauszüge, App Store gesperrt).
 - Soll-Konzept mit eigener Nische gegen Apple 4.3(b) – `SOLL.md` (Aufgabe 9). Name „Verabredet“ ist Arbeitsname (Annahme A1).
