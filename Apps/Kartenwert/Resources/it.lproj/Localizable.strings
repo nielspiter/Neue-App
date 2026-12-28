@@ -618,7 +618,7 @@
 "value.caveat" = "Il prezzo di mercato non considera lo stato.";
 "grading.limits" = "Le commissioni di vendita non sono detratte. Il voto si conosce solo dopo l’esame della carta.";
 "result.care" = "Per mantenerne il valore";
-"profile.redo" = "Rispondi di nuovo alle domande";
+"profile.redo" = "Domande sulla tua collezione";
 "binder.extra.one" = "%1$@ e %2$d carta speciale";
 "binder.extra.few" = "%1$@ e %2$d carte speciali";
 "binder.extra.other" = "%1$@ e %2$d carte speciali";
@@ -648,3 +648,8 @@
 "start.line.other" = "%d pezzi, prezzo di mercato, senza lo stato";
 "grade.mine" = "La tua carta";
 "listing.price.fromOwn.open" = "Suggerito dal tuo prezzo. È precedente alla tua ultima modifica della carta; controlla se va ancora bene. Il prezzo lo decidi tu.";
+"lookup.name.pokemon" = "Nome della carta (italiano o inglese)";
+"lookup.several" = "Corrispondono più carte. Quale hai?";
+"lookup.many" = "Ci sono molte carte con questo nome. Inserisci il numero come stampato, per esempio 4/102.";
+"grade.unknown.word" = "non indicata";
+"cond.noPhoto" = "Aggiunta senza foto";

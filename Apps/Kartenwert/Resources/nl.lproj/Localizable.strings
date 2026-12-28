@@ -618,7 +618,7 @@
 "value.caveat" = "De marktprijs houdt geen rekening met de staat.";
 "grading.limits" = "Verkoopkosten zijn niet afgetrokken. Het cijfer staat pas vast na de beoordeling.";
 "result.care" = "Zo blijft hij waardevol";
-"profile.redo" = "Vragen opnieuw beantwoorden";
+"profile.redo" = "Vragen over je verzameling";
 "binder.extra.one" = "%1$@ en %2$d speciale kaart";
 "binder.extra.few" = "%1$@ en %2$d speciale kaarten";
 "binder.extra.other" = "%1$@ en %2$d speciale kaarten";
@@ -648,3 +648,8 @@
 "start.line.other" = "%d stuks, marktprijs, los van de staat";
 "grade.mine" = "Jouw kaart";
 "listing.price.fromOwn.open" = "Voorstel op basis van je eigen prijs. Die is van vóór je laatste wijziging aan de kaart; kijk of hij nog klopt. Jij bepaalt de prijs.";
+"lookup.name.pokemon" = "Kaartnaam (Nederlands of Engels)";
+"lookup.several" = "Meerdere kaarten passen. Welke heb je?";
+"lookup.many" = "Er zijn veel kaarten met deze naam. Vul het nummer in zoals gedrukt, bijvoorbeeld 4/102.";
+"grade.unknown.word" = "niet opgegeven";
+"cond.noPhoto" = "Toegevoegd zonder foto";

@@ -310,6 +310,49 @@ final class HonestyTests: XCTestCase {
         XCTAssertTrue(Shops.cardmarket(language: "nl").searchURL(for: "x")?.absoluteString.contains("/en/") == true)
     }
 
+    // MARK: Karte ohne Foto
+
+    /// „In die Sammlung“ aus „Marktpreis nachsehen“: Karte, Preis, Quelle und Datum liegen im Ordner. Über den Zustand sagt die App nichts.
+    func testLookedUpCardLandsInTheCollection() throws {
+        let defaults = UserDefaults.standard
+        defer { defaults.removeObject(forKey: "LookupTests") }
+        let badges = BadgeStore(badges: AppRecipe.badges, storageKey: "LookupTests")
+        let asked = Date(timeIntervalSince1970: 1_780_000_000)
+        let facts = CardFacts(name: "Glurak", nameEn: "", game: "pokemon", setName: "Grundset", setCode: "", number: "4/102", rarity: "",
+                              variant: "", language: "Deutsch", year: "")
+        let quote = LiveQuote(trend: 210.5, currency: "EUR", source: "TCGdex", fetchedAt: asked, link: LivePrices.tcgdexLink(id: "base1-4"))
+        PriceLookupView.collect(LookupHit(id: "base1-4", facts: facts, quote: quote), in: container.mainContext, badges: badges)
+
+        let card = try XCTUnwrap(container.mainContext.fetch(FetchDescriptor<CollectedCard>()).first)
+        XCTAssertEqual(card.binderEntry.set, "Grundset")
+        XCTAssertEqual(card.number, "4/102")
+        XCTAssertNil(card.photo)
+        XCTAssertTrue(card.identityConfirmed)
+        XCTAssertEqual(card.priceBasis, .market(unit: 210.5, quote: quote))
+        XCTAssertEqual(card.marketCheckedAt, asked)
+        XCTAssertNotNil(badges.unlocked["first_card"])
+
+        var analysis = try XCTUnwrap(card.analysis)
+        XCTAssertTrue(analysis.condition.isUnknown)
+        XCTAssertEqual(ConditionRow.origin(analysis.condition), T("cond.noPhoto"))
+        XCTAssertFalse(CardDetailView.scoresOnTop(analysis.condition, hasDoubt: false))
+        XCTAssertFalse(Valuation.singleListing(card).text.contains(T("grade.near_mint")), "kein erfundener Zustand im Inserat")
+        XCTAssertFalse(CollectionExport.csv(cards: [card]).contains(";\(T("grade.near_mint.short"));"))
+
+        // Den Zustand trägt der Nutzer selbst ein, auch „fast neu“; Noten vom Foto entstehen dadurch nicht.
+        analysis = analysis.with(facts: analysis.card, grade: "near_mint")
+        XCTAssertFalse(analysis.condition.isUnknown)
+        XCTAssertEqual(ConditionRow.detail(analysis.condition, showsScores: true, isLarge: true), T("cond.byYou"))
+        card.update(to: analysis)
+        XCTAssertEqual(card.priceBasis.unit, 210.5)
+        XCTAssertTrue(Valuation.singleListing(card).text.contains(T("result.conditionLine", T("grade.near_mint"))))
+
+        // Karte ohne passenden Preis: abgelegt, aber ohne Betrag.
+        let plain = PriceLookupView.collect(LookupHit(id: "x", facts: facts, quote: nil), in: container.mainContext, badges: badges)
+        XCTAssertEqual(plain.priceBasis, .unknown)
+        XCTAssertNotNil(plain.marketTriedAt)
+    }
+
     // MARK: Fragen neu beantworten
 
     func testQuestionsCanBeAnsweredAgain() throws {

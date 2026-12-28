@@ -36,6 +36,15 @@ struct CardAnalysis: Codable, Equatable {
     /// Steht die Ausgabe fest? Nur bei „high“ ohne Nachfrage; schon „medium“ heißt, dass Set oder Nummer nicht klar lesbar waren.
     var isSure: Bool { confirmedByUser == true || Confidence(identificationConfidence) == .high }
 
+    /// Karte ohne Foto aus „Marktpreis nachsehen“: Die Ausgabe hat der Nutzer bestimmt, über den Zustand ist nichts bekannt.
+    static func manual(facts: CardFacts) -> CardAnalysis {
+        CardAnalysis(isTradingCard: true, card: facts, identificationConfidence: "high", alternatives: [], otherCards: [],
+                     condition: CardCondition(grade: "", centering: 0, corners: 0, edges: 0, surface: 0, flaws: [], summary: ""),
+                     price: PriceEstimate(low: 0, typical: 0, high: 0, currency: "EUR"), markets: [], bestMarket: "",
+                     grading: GradingGuess(expectedGrade: "", gradedValue: 0, reason: ""),
+                     authenticity: Authenticity(concerns: false, note: ""), careTips: [], searchQuery: "", note: "", confirmedByUser: true)
+    }
+
     func confirmed() -> CardAnalysis {
         var copy = self
         copy.confirmedByUser = true
@@ -60,7 +69,7 @@ struct CardAnalysis: Codable, Equatable {
             copy.confirmedByUser = true
         }
         copy.alternatives = []
-        if let grade, CardCondition.grades.contains(grade), grade != condition.safeGrade {
+        if let grade, CardCondition.grades.contains(grade), condition.isUnknown || grade != condition.safeGrade {
             copy.condition.grade = grade
             copy.condition.isOwn = true
         }
@@ -204,6 +213,12 @@ struct CardCondition: Codable, Equatable {
 
     var safeGrade: String { Self.grades.contains(grade) ? grade : "near_mint" }
 
+    /// Ohne Foto eingetragen und noch nicht angegeben: Dann nennt die App keinen Zustand.
+    var isUnknown: Bool { grade.isEmpty }
+
+    /// Es gibt Noten vom Foto. Eine Karte ohne Foto hat keine, auch wenn der Nutzer den Zustand selbst einstellt.
+    var hasScores: Bool { [centering, corners, edges, surface].contains { $0 > 0 } }
+
     /// Ohne sichtbare Spuren; darunter erzielt eine Karte meist weniger als den Marktpreis.
     var isLikeNew: Bool { ["mint", "near_mint"].contains(safeGrade) }
 
@@ -211,11 +226,11 @@ struct CardCondition: Codable, Equatable {
     var shownFlaws: [String] { flaws.map { Valuation.remark($0) }.filter { !$0.isEmpty } }
 
     /// Langer Name, z. B. "Near Mint".
-    var title: String { T("grade.\(safeGrade)") }
+    var title: String { isUnknown ? T("grade.unknown.word") : T("grade.\(safeGrade)") }
     /// Ein einfaches Wort, z. B. „fast neu“.
-    var word: String { T("grade.\(safeGrade).word") }
-    /// Kürzel wie auf Cardmarket, z. B. "NM".
-    var short: String { T("grade.\(safeGrade).short") }
+    var word: String { isUnknown ? T("grade.unknown.word") : T("grade.\(safeGrade).word") }
+    /// Kürzel wie auf Cardmarket, z. B. "NM"; leer, wenn nichts angegeben ist.
+    var short: String { isUnknown ? "" : T("grade.\(safeGrade).short") }
 
     struct Part: Identifiable, Equatable {
         var key: String

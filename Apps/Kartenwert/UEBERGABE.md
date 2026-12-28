@@ -1,5 +1,10 @@
 # Kartenwert – Übergabe (Stand 14.12.2026 ca. 17:50 Wien, Konto 2 Teil 3, Übernahme bis Mi 16.12. 9:00 Wien)
 
+> **Stand 28.12.2026 (Zweig `claude/funktion-kartenwert`):** Nach „Los geht’s“ kommt ohne Fragen die Kamera; „Marktpreis nachsehen“ findet
+> Pokémon-Karten auch mit dem Namen in der App-Sprache, zeigt mehrere Treffer zur Auswahl und legt die Karte ohne Foto in die Sammlung
+> (Zustand „nicht angegeben“). Nicht übersetzt, kein Prüflauf; die Suche bei TCGdex ist nur mit nachgestellten Antworten getestet.
+> Offen: sofort nach dem ersten Foto auswerten. Dafür muss `faceControls` in `CaptureView.swift` (Kern) „Weitere Fotos“ und das Textfeld schon vor dem ersten Foto zeigen.
+
 > **Stand 24.12.2026 (gilt vor allem Älteren in dieser Datei):** App vollständig überarbeitet (Ablauf, Preise, Aussehen, Texte in 8 Sprachen, Tests); noch nicht gebaut, weil hier kein Mac ist.
 > Preise gibt es nur noch als Marktpreis mit Quelle, Datum und Link oder als eigene Eingabe mit Datum, sonst „Preis unbekannt“.
 > KI-Spannen, Urteil-Stempel, Neubewertung nach Korrektur und Zustands-Faktoren sind entfernt. Verbindlich sind `APP.md` (Preisregel,

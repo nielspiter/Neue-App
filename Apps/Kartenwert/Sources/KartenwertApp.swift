@@ -11,7 +11,7 @@ struct KartenwertApp: App {
     @State private var tab = "start"
     @AppStorage(AppLang.key) private var languageRaw = ""
     @AppStorage(WelcomePage.seenKey) private var hasSeenWelcome = false
-    /// Fortschritt des Kerns (`CoreRoot`): 0 = noch bei den Fragen.
+    /// Fortschritt des Kerns (`CoreRoot`): 0 = Fragen, `Intro.done` = in der App.
     @AppStorage("core.stage") private var coreStage = 0
 
     init() {
@@ -28,7 +28,15 @@ struct KartenwertApp: App {
         WindowGroup {
             Group {
                 if coreStage == 0, !hasSeenWelcome {
-                    WelcomePage { withAnimation(.easeInOut) { hasSeenWelcome = true } }.transition(.opacity)
+                    // Ohne Fragen direkt zum ersten Foto. Sie helfen nur der Erkennung und stehen im Profil unter „Hilfe“.
+                    WelcomePage {
+                        core.wantsImmediateScan = true
+                        withAnimation(.easeInOut) {
+                            hasSeenWelcome = true
+                            coreStage = Intro.done
+                        }
+                    }
+                    .transition(.opacity)
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,

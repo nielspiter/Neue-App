@@ -243,7 +243,7 @@ struct ConditionRow: View {
         layout {
             Button(action: onInspect) { texts.contentShape(Rectangle()) }
                 .buttonStyle(.plain)
-                .accessibilityHint(T("cond.look"))
+                .accessibilityHint(condition.hasScores ? T("cond.look") : T("fix.title"))
             Button(T("fix.short"), action: onEdit)
                 .buttonStyle(.kwPill)
                 .fixedSize()
@@ -272,7 +272,7 @@ struct ConditionRow: View {
 
     /// Die leise Zeile unter dem Zustand: „Vom Foto geschätzt“. Hat ihn der Nutzer eingestellt und folgen Noten vom Foto, steht die schwächste dabei.
     static func detail(_ condition: CardCondition, showsScores: Bool, isLarge: Bool) -> String {
-        guard showsScores else { return origin(condition) }
+        guard showsScores, condition.hasScores else { return origin(condition) }
         let isOwn = condition.isOwn == true
         if !isLarge {
             guard isOwn else { return origin(condition) }
@@ -286,7 +286,10 @@ struct ConditionRow: View {
     }
 
     /// Wer den Zustand bestimmt hat.
-    static func origin(_ condition: CardCondition) -> String { T(condition.isOwn == true ? "cond.byYou" : "cond.byPhoto") }
+    static func origin(_ condition: CardCondition) -> String {
+        if condition.isUnknown { return T("cond.noPhoto") }
+        return T(condition.isOwn == true ? "cond.byYou" : "cond.byPhoto")
+    }
 }
 
 /// Große, sehr leichte Zahl: Summe oder Preis.

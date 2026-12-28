@@ -7,6 +7,7 @@ struct WelcomePage: View {
     static let seenKey = "kartenwert.welcomed"
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(CoreServices.self) private var core
     let onNext: () -> Void
 
     var body: some View {
@@ -17,7 +18,8 @@ struct WelcomePage: View {
                         VStack(alignment: .leading, spacing: 0) {
                             photo.frame(height: 300)
                             texts.multilineTextAlignment(.leading).padding(.top, 24)
-                            button.padding(.top, 24).padding(.bottom, 32)
+                            button.padding(.top, 24)
+                            price.multilineTextAlignment(.leading).padding(.top, 14).padding(.bottom, 32)
                         }
                     }
                 } else {
@@ -25,7 +27,8 @@ struct WelcomePage: View {
                         // Das Foto nimmt, was Text und Knopf übrig lassen.
                         photo.frame(minHeight: 160, maxHeight: .infinity)
                         texts.multilineTextAlignment(.center).padding(.top, 30)
-                        button.padding(.top, 34).padding(.bottom, 12)
+                        button.padding(.top, 34)
+                        price.multilineTextAlignment(.center).padding(.top, 12).padding(.bottom, 12)
                     }
                 }
             }
@@ -93,5 +96,23 @@ struct WelcomePage: View {
         }
         .buttonStyle(.kwFilled)
         .padding(.horizontal, KWStyle.side)
+    }
+
+    /// Was gratis ist und was danach kostet, bevor das erste Foto kommt.
+    private var price: some View {
+        Text(priceText)
+            .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .center)
+            .padding(.horizontal, KWStyle.side)
+    }
+
+    /// Der Satz des Kerns. Der Preis kommt immer von Apple; ohne Antwort steht keiner da.
+    private var priceText: String {
+        let free = core.gate.freeScans
+        guard let yearly = core.purchases.yearly else { return coreText("onboarding.price.free", free) }
+        let days = core.purchases.trialDays(for: yearly)
+        if days > 0 { return coreText("onboarding.price.trial", free, yearly.displayPrice, coreText("period.year"), days) }
+        return coreText("onboarding.price", free, yearly.displayPrice, coreText("period.year"))
     }
 }

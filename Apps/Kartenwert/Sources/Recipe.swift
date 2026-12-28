@@ -98,7 +98,9 @@ enum AppRecipe {
                 switch answers["goal"] {
                 case "sell": context["goal"] = "selling some cards"
                 case "grade": context["goal"] = "finding cards worth grading"
-                default: context["goal"] = "knowing the value of the collection"
+                case "value": context["goal"] = "knowing the value of the collection"
+                // Nicht beantwortet: Dann geht auch keine Angabe mit.
+                default: break
                 }
                 return context
             },
@@ -143,7 +145,7 @@ enum AppRecipe {
         ]
     }
 
-    /// Zwei kurze Fragen nach der Begrüßung (`WelcomePage`), dann direkt das erste Foto.
+    /// Zwei freiwillige Fragen (Profil, „Hilfe“). Nach der Begrüßung (`WelcomePage`) kommt ohne sie gleich das erste Foto.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(

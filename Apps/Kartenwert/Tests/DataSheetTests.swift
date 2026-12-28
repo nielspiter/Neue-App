@@ -11,6 +11,8 @@ final class DataSheetTests: XCTestCase {
         static var requests: [(request: URLRequest, body: Data)] = []
         static var answer = Data("{}".utf8)
         static var status = 400
+        /// Antwort je Pfad; ist etwas eingetragen, kennt die Datenbank alles andere nicht (404).
+        static var pages: [String: Data] = [:]
         /// Gesetzt: Die Anfrage kommt gar nicht erst an.
         static var failure: URLError?
 
@@ -23,9 +25,11 @@ final class DataSheetTests: XCTestCase {
                 client?.urlProtocol(self, didFailWithError: failure)
                 return
             }
-            let response = HTTPURLResponse(url: request.url!, statusCode: Self.status, httpVersion: nil, headerFields: nil)!
+            let page = Self.pages[request.url!.path]
+            let status = Self.pages.isEmpty ? Self.status : page == nil ? 404 : 200
+            let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: Self.answer)
+            client?.urlProtocol(self, didLoad: page ?? Self.answer)
             client?.urlProtocolDidFinishLoading(self)
         }
 
@@ -51,6 +55,7 @@ final class DataSheetTests: XCTestCase {
         super.setUp()
         Recorder.requests = []
         Recorder.status = 400
+        Recorder.pages = [:]
         Recorder.failure = nil
         Recorder.answer = Data("{}".utf8)
     }
@@ -79,6 +84,12 @@ final class DataSheetTests: XCTestCase {
         XCTAssertTrue(Set(context.keys).isSubset(of: ["collects", "goal"]), "Sammlung, Kaufpreise oder Ordner gehören nicht in die Auswertung")
         XCTAssertEqual(context["collects"], "game cards, sports cards")
         XCTAssertEqual(context["goal"], "selling some cards")
+    }
+
+    /// Nach der Begrüßung geht es ohne Fragen zum ersten Foto: Was niemand beantwortet hat, wird auch nicht mitgeschickt.
+    func testSkippedQuestionsSendNothing() {
+        XCTAssertTrue(AppRecipe.scanConfig(answers: OnboardingAnswers(values: [:])).context().isEmpty)
+        XCTAssertTrue(AppRecipe.coinScanConfig(answers: OnboardingAnswers(values: [:])).context().isEmpty)
     }
 
     func testPhotoAnalysisSendsOnlyTheDataSheetFields() async throws {
@@ -148,6 +159,104 @@ final class DataSheetTests: XCTestCase {
             let path = recorded.request.url!.path
             XCTAssertTrue(path == "/v2/en/cards" || path == "/v2/en/cards/sv03-125", "Pfad: \(path)")
         }
+    }
+
+    // MARK: Preis nachsehen ohne Foto
+
+    /// Eine Karte, wie TCGdex sie nennt.
+    private func page(_ name: String, set: String, local: String, official: Int, trend: Double?) -> Data {
+        let pricing = trend.map { #","pricing":{"cardmarket":{"unit":"EUR","trend":\#($0),"updated":"2026-12-24T00:00:00.000Z"}}"# } ?? ""
+        return Data(#"{"name":"\#(name)","localId":"\#(local)","set":{"name":"\#(set)","cardCount":{"official":\#(official)}},"variants":{"holo":true}\#(pricing)}"#.utf8)
+    }
+
+    private func typed(_ name: String, _ number: String) -> CardFacts {
+        PriceLookupView.facts(game: .pokemon, name: name, setCode: "", number: number, foil: false)
+    }
+
+    /// „Glurak“ mit Nummer: Der deutsche Name steht nur im deutschen Verzeichnis. Zur Datenbank gehen nur Name und Sprache.
+    func testGermanPokemonNameFindsTheCard() async throws {
+        Recorder.pages = [
+            "/v2/en/cards": Data("[]".utf8),
+            "/v2/de/cards": Data(#"[{"id":"base1-4","localId":"4"},{"id":"base4-4","localId":"4"},{"id":"sv03-125","localId":"125"}]"#.utf8),
+            "/v2/de/cards/base1-4": page("Glurak", set: "Grundset", local: "4", official: 102, trend: 210.5),
+            "/v2/de/cards/base4-4": page("Glurak", set: "Base Set 2", local: "4", official: 130, trend: 90)
+        ]
+        let answer = await LivePrices.lookup(typed("Glurak", "4/102"), languages: ["de", "en"], session: session())
+        guard case .found(let hit) = answer else { return XCTFail("\(answer)") }
+        XCTAssertEqual(hit.facts.name, "Glurak")
+        XCTAssertEqual(hit.facts.setName, "Grundset")
+        XCTAssertEqual(hit.facts.number, "4/102")
+        XCTAssertEqual(hit.quote?.trend, 210.5)
+        XCTAssertEqual(hit.quote?.source, "TCGdex")
+        // Beim Auffrischen fragt die App wieder im deutschen Verzeichnis.
+        XCTAssertEqual(hit.facts.lookupName, "Glurak")
+        XCTAssertEqual(hit.facts.lookupLanguage, "de")
+        checkLookups(host: "api.tcgdex.net", allowedQuery: ["name"], allowedValues: ["Glurak"])
+        XCTAssertEqual(Set(Recorder.requests.map { $0.request.url!.path }), Set(Recorder.pages.keys))
+    }
+
+    /// Mehrere passende Karten: Die App fragt und nimmt nie still die erste.
+    func testSeveralMatchesAreOffered() async {
+        Recorder.pages = [
+            "/v2/en/cards": Data("[]".utf8),
+            "/v2/de/cards": Data(#"[{"id":"base1-4","localId":"4"},{"id":"base4-4","localId":"4"}]"#.utf8),
+            "/v2/de/cards/base1-4": page("Glurak", set: "Grundset", local: "4", official: 102, trend: 210.5),
+            "/v2/de/cards/base4-4": page("Glurak", set: "Base Set 2", local: "4", official: 130, trend: 90)
+        ]
+        let open = await LivePrices.lookup(typed("Glurak", "4"), languages: ["de", "en"], session: session())
+        guard case .several(let hits) = open else { return XCTFail("\(open)") }
+        XCTAssertEqual(hits.map(\.facts.setName), ["Grundset", "Base Set 2"])
+
+        // Zu einer der Karten fehlt die Auskunft: Auch dann entscheidet der Nutzer.
+        Recorder.pages["/v2/de/cards/base1-4"] = nil
+        let partial = await LivePrices.lookup(typed("Glurak", "4"), languages: ["de", "en"], session: session())
+        guard case .several(let rest) = partial else { return XCTFail("\(partial)") }
+        XCTAssertEqual(rest.count, 1)
+
+        let many = (1...20).map { #"{"id":"s\#($0)-4","localId":"4"}"# }.joined(separator: ",")
+        Recorder.pages["/v2/de/cards"] = Data("[\(many)]".utf8)
+        Recorder.requests = []
+        let crowd = await LivePrices.lookup(typed("Glurak", "4"), languages: ["de", "en"], session: session())
+        XCTAssertEqual(crowd, .tooMany)
+        XCTAssertEqual(Recorder.requests.count, 2, "Keine Einzelabfragen, solange die Nummer fehlt")
+        Recorder.pages["/v2/de/cards"] = Data("[]".utf8)
+        let none = await LivePrices.lookup(typed("Glurak", "4"), languages: ["de", "en"], session: session())
+        XCTAssertEqual(none, .nothing)
+    }
+
+    /// Ein Name, der in beiden Sprachen gleich ist, ergibt eine Karte, und ihre Sprache bleibt offen.
+    func testSameNameInBothLanguagesCountsOnce() async {
+        let list = Data(#"[{"id":"base1-58","localId":"58"}]"#.utf8), card = page("Pikachu", set: "Grundset", local: "58", official: 102, trend: nil)
+        Recorder.pages = ["/v2/en/cards": list, "/v2/de/cards": list, "/v2/de/cards/base1-58": card]
+        let answer = await LivePrices.lookup(typed("Pikachu", "58/102"), languages: ["de", "en"], session: session())
+        guard case .found(let hit) = answer else { return XCTFail("\(answer)") }
+        XCTAssertNil(hit.quote, "Karte gefunden, aber kein Preis: Dann steht auch keiner da")
+        XCTAssertEqual(hit.facts.nameEn, "Pikachu")
+        XCTAssertEqual(hit.facts.language, "")
+        XCTAssertEqual(hit.facts.lookupLanguage, "en")
+    }
+
+    func testLookupSaysWhenItCouldNotAsk() async {
+        Recorder.failure = URLError(.notConnectedToInternet)
+        let answer = await LivePrices.lookup(typed("Glurak", "4/102"), languages: ["de", "en"], session: session())
+        XCTAssertEqual(answer, .offline)
+        XCTAssertEqual(LivePrices.nameLanguages("de"), ["de", "en"])
+        XCTAssertEqual(LivePrices.nameLanguages("en"), ["en"])
+    }
+
+    func testMagicAndYugiohHitsCarryTheEdition() async {
+        Recorder.pages = ["/cards/m10/146": Data(#"{"name":"Lightning Bolt","set":"m10","set_name":"Magic 2010","collector_number":"146","finishes":["nonfoil"],"prices":{"eur":"1.50"}}"#.utf8)]
+        let magic = await LivePrices.lookup(PriceLookupView.facts(game: .magic, name: "lightning bolt", setCode: "m10", number: "146", foil: false), session: session())
+        guard case .found(let bolt) = magic else { return XCTFail("\(magic)") }
+        XCTAssertEqual(bolt.facts.parts, ["Magic 2010", "146"])
+        XCTAssertEqual(bolt.facts.setCode, "M10")
+        XCTAssertEqual(bolt.quote?.trend, 1.5)
+
+        Recorder.pages = ["/api/v7/cardinfo.php": Data(#"{"data":[{"name":"Karte X","card_sets":[{"set_name":"Set X","set_code":"ABC-EN001"}],"card_prices":[{"cardmarket_price":"2.00"}]}]}"#.utf8)]
+        let yugioh = await LivePrices.lookup(PriceLookupView.facts(game: .yugioh, name: "Karte X", setCode: "", number: "ABC-DE001", foil: false), session: session())
+        guard case .found(let duel) = yugioh else { return XCTFail("\(yugioh)") }
+        XCTAssertEqual(duel.facts.parts, ["Set X", "ABC-DE001"])
+        XCTAssertEqual(duel.facts.setCode, "ABC")
     }
 
     func testYugiohLookupSendsOnlyTheName() async {

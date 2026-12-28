@@ -148,7 +148,7 @@ enum KWStyle {
             ("franz", "FR"), ("french", "FR"), ("fran", "FR"),
             ("japan", "JP"), ("japon", "JP"), ("giappon", "JP"), ("japo", "JP"),
             ("ital", "IT"), ("spani", "ES"), ("spanish", "ES"), ("espa", "ES"), ("portu", "PT"),
-            ("nieder", "NL"), ("dutch", "NL"), ("neerl", "NL"), ("pol", "PL"),
+            ("nieder", "NL"), ("nederl", "NL"), ("dutch", "NL"), ("neerl", "NL"), ("pol", "PL"),
             ("korea", "KO"), ("corea", "KO"), ("chin", "ZH"), ("cinese", "ZH")
         ]
         if let hit = table.first(where: { text.hasPrefix($0.0) || text.contains($0.0) }) { return hit.1 }

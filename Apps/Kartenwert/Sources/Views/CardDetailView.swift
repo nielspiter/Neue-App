@@ -144,7 +144,7 @@ struct CardDetailView: View {
     @ViewBuilder
     private func first(_ analysis: CardAnalysis, width: CGFloat) -> some View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
-                   onPicture: { inspected = .surface })
+                   onPicture: closerLook(analysis))
         if SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: 64, soldURL: Valuation.soldItemsURL(analysis))
@@ -206,7 +206,7 @@ struct CardDetailView: View {
         return VStack(alignment: .leading, spacing: 0) {
             // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
             ConditionRow(condition: analysis.condition, showsScores: showsScores || typeSize.isAccessibilitySize,
-                         onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
+                         onInspect: { inspect(analysis) }, onEdit: { showEdit = true })
             if showsScores, !typeSize.isAccessibilitySize {
                 InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
                     .padding(.top, 6)
@@ -215,7 +215,17 @@ struct CardDetailView: View {
     }
 
     /// Die vier Noten stammen vom Foto. Hat der Nutzer den Zustand selbst eingestellt oder ist die Echtheit offen, stehen sie unter „Mehr“.
-    static func scoresOnTop(_ condition: CardCondition, hasDoubt: Bool) -> Bool { condition.isOwn != true && !hasDoubt }
+    static func scoresOnTop(_ condition: CardCondition, hasDoubt: Bool) -> Bool { condition.hasScores && condition.isOwn != true && !hasDoubt }
+
+    /// Nahansicht und Noten gibt es nur mit Foto; sonst führt die Zustandszeile zum Ändern.
+    private func inspect(_ analysis: CardAnalysis) {
+        if analysis.condition.hasScores { inspected = InspectionPart.weakest(analysis.condition) } else { showEdit = true }
+    }
+
+    private func closerLook(_ analysis: CardAnalysis) -> (() -> Void)? {
+        guard analysis.condition.hasScores else { return nil }
+        return { inspected = .surface }
+    }
 
     static func isMarket(_ basis: Valuation.PriceBasis) -> Bool {
         if case .market = basis { return true }
@@ -225,10 +235,12 @@ struct CardDetailView: View {
     /// Alles Weitere folgt beim Rollen.
     private func more(_ analysis: CardAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            if !Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt) {
-                PhotoScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
+            if analysis.condition.hasScores {
+                if !Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt) {
+                    PhotoScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
+                }
+                ConditionNotes(condition: analysis.condition)
             }
-            ConditionNotes(condition: analysis.condition)
             if !SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
             if analysis.authenticity.concerns, !card.hasDoubt { authenticity(analysis) }
             PriceNotes(basis: card.priceBasis, currency: card.currencyCode, quantity: card.quantity,

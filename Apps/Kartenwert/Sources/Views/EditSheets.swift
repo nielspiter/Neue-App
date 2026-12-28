@@ -14,7 +14,7 @@ struct CardEditSheet: View {
         self.analysis = analysis
         self.onSave = onSave
         _facts = State(initialValue: analysis.card)
-        _grade = State(initialValue: analysis.condition.safeGrade)
+        _grade = State(initialValue: analysis.condition.isUnknown ? "" : analysis.condition.safeGrade)
     }
 
     var body: some View {
@@ -30,7 +30,7 @@ struct CardEditSheet: View {
                     EditField(label: T("fix.variant"), prompt: T("fix.variant.ph"), text: $facts.variant)
                     EditField(label: T("fix.language"), prompt: T("fix.language.ph"), text: $facts.language)
                     NavigationLink { GradePage(grade: $grade) } label: {
-                        LabeledContent(T("fix.condition"), value: T("grade.\(grade)"))
+                        LabeledContent(T("fix.condition"), value: grade.isEmpty ? T("grade.unknown.word") : T("grade.\(grade)"))
                     }
                 } footer: {
                     Text(T("fix.footer"))

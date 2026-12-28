@@ -618,7 +618,7 @@
 "value.caveat" = "The market price does not consider condition.";
 "grading.limits" = "Selling fees are not deducted. The grade is only known after the card has been checked.";
 "result.care" = "Keep it valuable";
-"profile.redo" = "Answer the questions again";
+"profile.redo" = "Questions about your collection";
 "binder.extra.one" = "%1$@ and %2$d special card";
 "binder.extra.few" = "%1$@ and %2$d special cards";
 "binder.extra.other" = "%1$@ and %2$d special cards";
@@ -648,3 +648,8 @@
 "start.line.other" = "%d pieces, market price, any condition";
 "grade.mine" = "Your card";
 "listing.price.fromOwn.open" = "Suggested from your own price. You entered it before your last change to this card; check whether it still fits. You set the price.";
+"lookup.name.pokemon" = "Card name (English)";
+"lookup.several" = "Several cards match. Which one do you have?";
+"lookup.many" = "There are many cards like this. Enter the number as printed on the card, for example 4/102.";
+"grade.unknown.word" = "not specified";
+"cond.noPhoto" = "Added without a photo";

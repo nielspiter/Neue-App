@@ -287,10 +287,13 @@ struct PrivacyPage: View {
 
 /// Wege zurück zum Anfang der App.
 enum Intro {
-    /// Nur die beiden Fragen noch einmal.
+    /// Wert von „core.stage“, ab dem der Kern die App zeigt.
+    static let done = 2
+
+    /// Die beiden Fragen zur Sammlung, ohne Begrüßung.
     static func redoQuestions(_ defaults: UserDefaults = .standard) { defaults.set(0, forKey: "core.stage") }
 
-    /// Begrüßung und Fragen noch einmal.
+    /// Begrüßung noch einmal.
     static func restart(_ defaults: UserDefaults = .standard) {
         defaults.set(false, forKey: WelcomePage.seenKey)
         defaults.set(0, forKey: "core.stage")
@@ -316,7 +319,7 @@ struct HelpPage: View {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
             KWHairline()
-            // Beides lässt die Sammlung unberührt; die bisherigen Antworten sind vorausgewählt.
+            // Beides lässt die Sammlung unberührt; bisherige Antworten sind vorausgewählt.
             KWListRow(title: T("profile.redo")) { Intro.redoQuestions() }
             KWHairline()
             KWListRow(title: coreText("settings.restartIntro")) { Intro.restart() }

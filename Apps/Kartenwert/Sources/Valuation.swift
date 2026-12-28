@@ -449,7 +449,12 @@ enum Valuation {
         let title = [facts.name, facts.setName, facts.number, facts.variant, facts.language]
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
         var lines = [title]
-        lines.append(T("listing.condition", analysis.condition.title, analysis.condition.short))
+        // Ohne Foto eingetragen: „nach Foto eingeschätzt“ stimmte nicht, und ohne Angabe steht gar kein Zustand da.
+        if analysis.condition.hasScores {
+            lines.append(T("listing.condition", analysis.condition.title, analysis.condition.short))
+        } else if !analysis.condition.isUnknown {
+            lines.append(T("result.conditionLine", analysis.condition.title))
+        }
         let flaws = analysis.condition.shownFlaws
         if !flaws.isEmpty { lines.append(T("listing.flaws", flaws.joined(separator: ", "))) }
         if card.hasDoubt { lines.append(T("listing.doubt")) }
