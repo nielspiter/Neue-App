@@ -978,3 +978,15 @@ light
 59-pl-fortschritt-weiter -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo month -AppleLanguages (pl) -AppleLocale pl_PL
 60-pl-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
 61-pl-vor-dem-ersten-foto -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -AppleLanguages (pl) -AppleLocale pl_PL
+
+# Nachprüfung 28.12.: Widgets (P9, die Seite in der App; das Widget auf dem Startbildschirm lässt sich so nicht ansteuern) und
+# die Gesundheitsfrage, die jetzt bei jedem Ziel kommt (K3).
+light
+62-widgets -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage widgets
+63-gesundheitsfrage -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 11
+dark
+64-widgets-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage widgets
+65-gesundheitsfrage-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 11
+light
+66-widgets-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage widgets -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+67-gesundheitsfrage-groesste-schrift -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

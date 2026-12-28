@@ -63,5 +63,9 @@ extension FoodProduct {
 }
 
 extension Meal {
-    var missingMacros: Set<SurfaceMacro> { MissingMacros.ofEntry(items: items, protein: protein, carbs: carbs, fat: fat) }
+    var missingMacros: Set<SurfaceMacro> {
+        // Ohne eine Null fehlt nichts; dann müssen die Zutaten nicht gelesen werden (Listen mit vielen Zeilen).
+        guard protein == 0 || carbs == 0 || fat == 0 else { return [] }
+        return MissingMacros.ofEntry(items: items, protein: protein, carbs: carbs, fat: fat)
+    }
 }
