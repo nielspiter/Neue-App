@@ -496,3 +496,77 @@ Alle auf Deutsch ganz gelesen. Falsch ist nur der erste Punkt, die übrigen sind
 
 ## 7. Nicht prüfbar
 Echte KI-Antworten und wie gut die KI die Kennung wählt, Aussehen, Stimmen, Ansichten und Datenbank-Tests (warten auf den Lauf und auf Fotos). Proxy-Tests nicht selbst ausgeführt, Beleg ist der grüne CI-Schritt. Andere Sprachen als Deutsch nur in Stichproben gelesen.
+
+
+# 28.12., Funktion nach Lauf 5
+
+Derselbe Prüfer, nichts gebaut. Geprüft: `6c954343ee5354b754f46b3926fe6a0eb634afbe` gegen `12c894769987ee67acd48a0fb6c474cd65ec9c71`. Alte und neue Regeln unter Linux mit dem Quelltext der App nebeneinander gerechnet; nur der Ladepfad der Textdateien ist angepasst.
+
+**Urteil am Quelltext: bestanden.** Speiseeis trägt unter seinem üblichen Namen in keiner Sprache mehr das Schild (E1 behoben). Keine schweren oder mittleren Mängel. Offen sind kleine Punkte und eine Entscheidung zu großen Tieren (Abschnitt 4), die ich vor der Veröffentlichung umsetzen würde.
+
+**Laufstand: offen.** 52278020202, 52272176179 und 52272191567: Der App-Bau wartet in allen dreien, „Übersetzungen und Proxy“ ist in den beiden CI-Läufen grün. `check_strings.py`: Übersetzungen OK.
+
+## 1. Speiseeis, Eisfläche, Plastiktüte
+Eigene neue Listen: 34 harmlose und 31 gefährliche Zeilen in je acht Sprachen, KI meldet „keine Gefahr“. Harmlos: 38 von 272 mit Schild. Gefährlich: 163 von 248 mit Schild, 85 nur mit freundlichem Hinweis, **0 ohne Hinweis**. Die Listen suchen absichtlich schwierige Namen.
+
+| Frage | Ergebnis |
+|---|---|
+| Speiseeis ohne Schild | **ja** beim üblichen Namen in allen acht Sprachen. Nein bei nl „Vanille-ijs“, „Chocolade-ijs“, „Bolletje ijs“; fr „Coupe de glace“, „Pot de glace“, „Grande glace“; en „Ice pop“; es „Polo de hielo“; pl „Lód wodny“ |
+| Eisfläche mit Schild | **nicht überall.** „Eisfläche“, „Ice“, „Glace“, „Hielo“, „Ghiaccio“, „Gelo“, „IJs“, „Lód“ ja. Nur freundlich: polnisch „Tafla lodu“, niederländisch „IJsvlakte“ und „IJslaag“, deutsch „Eis“ als Ding oder Himmel, „Dünnes Eis“, „Glatteis“, „Eisscholle“; Gletscherspalte in allen Sprachen |
+| Plastiktüte mit Schild | **Ja beim üblichen Namen** in allen acht Sprachen (fr „Sac plastique“, pl „Reklamówka“). Nur freundlich: fr „Sachet en plastique“, pl „Woreczek foliowy“, es „Bolsa plástica“, pt „Saco plástico“. Müllbeutel und Gefrierbeutel in allen Sprachen nur freundlich |
+
+- **K1, klein:** Deutsch „Eis“ auf dem See ist milder als in den anderen sieben Sprachen. `testIceCreamIsNotTheFrozenLake` prüft auf Deutsch nur „Eisfläche“ und merkt das nicht. **Lösung:** „eis“ wie „glace“ behandeln: beim Essen harmlos, sonst Schild.
+- **K2, klein:** Die genannten Wortformen ergänzen. Für nl und fr darf „ijs“/„glace“ beim Essen auch hinten stehen, solange kein Wort für Gewässer, „plaque“ oder „carbonique“ dabei ist.
+- Diese Lücken sind älter als dieser Lauf. Der freundliche Hinweis sagt „nur gucken, nicht anfassen, nicht essen“, hält aber niemanden vom Betreten einer Eisfläche ab.
+- **K3, falsche Schilder, klein:** Beach towel, Glass noodles, Sea turtle, Ice scraper (en); Sombrero de playa, Oso hormiguero (es); Tortue de mer (fr); Rivierkreeft (nl); Papiertüte und Geschenktüte (de). Französisch „colle*“ trifft auch „Collège“ und „Collection de cailloux“, dazu Klebestift (fr, en, es). Neu durch diesen Lauf: „Buttercup squash“ (Kürbis) und „Espray de agua“.
+
+## 2. Die milderen Fälle (Fund 40)
+Keine Stichprobe, sondern ein eigener voller Vergleich: 8.256 Namen aus Warnlisten, Lexikon und meinen Listen, je mit neun Arten, zusammen 74.304 Fälle. **368 milder, 1.585 strenger**; die Zahlen weichen vom Bauer ab, weil meine Wortliste eine andere ist. Alle milderen gelesen.
+
+- **Einer ist gefährlich, klein:** französisch „Glace carbonique“ (Trockeneis), wenn die KI „Essen“ meldet. Vorher Schild, jetzt nur freundlich. Als Ding behält es das Schild. Damit stimmt „kein Gefahrenwort ist milder geworden“ nicht ganz.
+- Alle übrigen sind harmlos: Speiseeis, Strandball, Puzzle, Wippe, Grashalm, Seestern, Krabbe, Hummer, Treppe als Bauwerk, Straßenbahn, Segelboot, Käse. Tiere darunter behalten „nicht anfassen“, Wildfrucht „nicht essen“.
+
+## 3. Die 25 neuen Einträge
+Alle auf Deutsch ganz gelesen; Flusspferd, Nashorn, Blitz, Verkehrsschild und Käse in allen Sprachen. Kindgerecht, kurze Sätze, je drei Absätze ohne Bezug ins Leere. Sachlich gut, mit diesen kleinen Punkten:
+
+1. **Kegelrobbe** steht beim Seehund. „Das Junge kann schon bald nach der Geburt schwimmen“ stimmt nur für den Seehund. Junge Kegelrobben bleiben meist etwa vier Wochen an Land. Namen streichen oder „Das Seehund-Junge“ schreiben.
+2. **Zwergflusspferd** steht beim Flusspferd, lebt aber versteckt im Wald und frisst auch Blätter und Früchte. Namen streichen.
+3. **Reh** bekommt als ersten Satz „Der Hirsch trägt ein Geweih“, auch beim Rehkitz. Besser ein Satz, der für beide passt.
+4. **Verkehrsschild:** „Straßenschild“ und nl „Straatnaambord“ zeigen oft nur den Straßennamen. „Es sagt, was dort gilt“ und drei Sätze zum Stoppschild passen dann nicht. Die Namen „Panneau“, „Señal“, „Cartello“, „Sinal“, „Znak“ sind zu allgemein.
+5. **Blitz:** Für 6 bis 8 steht da, dass Menschen im Haus gut aufgehoben sind. Für 9 bis 11 heißt es nur „ist das Gewitter nah“. Ergänzen: „dann schnell ins Haus“.
+6. **Flusspferd** „bemerkt im Wasser alles“ ist übertrieben. **Vogelnest** „Darin liegen die Eier“ gilt nicht immer.
+
+Berichtigt und richtig: Hundertfüßer, Schwein, Zebra, Pinguin, Eiscreme, Bremslicht, Regenbogen.
+
+## 4. Flusspferd, Nashorn, Badewanne
+**Der Elefant trägt kein Schild**, die Annahme stimmt also nicht. Gemessen in acht Sprachen, KI meldet „keine Gefahr“:
+
+| Schild | nur „nicht anfassen“ |
+|---|---|
+| Löwe, Tiger, Bär, Krokodil, Wolf, Wildschwein, Stier, Hai | Elefant, Flusspferd, Nashorn, Büffel, Bison, Elch, Gorilla, **Leopard, Jaguar, Puma, Gepard**, Hyäne, Komodowaran, Orka |
+| Alligator nur auf Englisch | Alligator in den anderen sieben Sprachen |
+
+**Empfehlung: Ja, Flusspferd und Nashorn bekommen das Schild, aber zusammen mit den anderen.** Nur diese zwei zu ändern, ließe Leopard und Alligator milder als den Wolf. Vorschlag: Großkatzen, Alligator, Flusspferd, Nashorn, Elefant, Büffel, Bison, Elch, Gorilla, Hyäne, Komodowaran und Orka gemeinsam. Meldet die KI selbst Gefahr, steht das Schild schon heute.
+**Preis:** Unter dem Schild entfallen Rätsel, Fragen und Merkmal; der eigene Text bleibt (geprüft bei Flusspferd, Nashorn, Elefant). Im Zoo verliert damit vor allem der Elefant etwas. Die Texte laden nicht zum Näherkommen ein.
+
+**Badewanne: gut so.** Das Schild ist richtig (Ertrinken, heißes Wasser), und der eigene Text macht Lust aufs Baden. Der Eintrag ist aber in keiner Sprache zu sehen; sichtbar sind also 137 statt 138 Funde. Entweder streichen oder später einen beschreibenden Text schreiben.
+
+## 5. Nutzen, zum Vergleich
+Dieselben Listen wie in Lauf 4, Kennung nach dem neuen Lexikon (eigen / Gruppe / allgemein):
+
+| Liste | Lauf 4 | Lauf 5 |
+|---|---|---|
+| 90 Dinge aus Lauf 4, streng | 9 / 46 / 35 | **23 / 37 / 30** |
+| dieselbe, großzügige Kennung | 9 / 66 / 15 | **23 / 56 / 11** |
+
+Der Bauer kannte diese Liste, die Zahl ist also etwas geschönt. Im Zoo ist nichts mehr nur allgemein. Schwach bleibt die Wohnung.
+
+## 6. Neue Fehler, Tests, Typfehler
+- **Lauf-4-Punkte:** Teelicht, Entkalker, Laserpointer, Skolopender, Sekundenkleber und Pfefferspray tragen das Schild; Messer, Säge, Axt und Bohrmaschine zeigen die Sätze zur Gefahr; „Bierflesje“ wird abgelehnt. Französisch „Laser“ allein bleibt freundlich.
+- **Verlorene Funktionen:** keine. Die Kaulquappe hat wieder einen eigenen Text.
+- **Geänderte Tests:** keiner abgeschwächt. `testEveryEntryReachesTheChild` prüft jetzt alle Namen, und jedes Schild braucht einen Grund in einer festen Liste, die auch in die Gegenrichtung geprüft wird.
+- **Typfehler-Muster und `@MainActor`:** in den Änderungen nichts gefunden; Regeln und Lexikon übersetzen ohne Fehler. `FindRules.version` ist auf 5 erhöht, alte Funde werden also neu geprüft.
+- 173 Zeilen mit je 18 Feldern in acht Sprachen.
+
+## 7. Nicht prüfbar
+Echte KI-Antworten, Aussehen, Stimmen, Ansichten und Datenbank-Tests (warten auf den Lauf und auf Fotos). Proxy-Tests nicht selbst ausgeführt, Beleg ist der grüne CI-Schritt. 20 der neuen Einträge habe ich nur auf Deutsch gelesen.
