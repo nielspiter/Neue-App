@@ -1,6 +1,34 @@
 # Fundwert (Estimaro): Nachbesserung 1 nach der Funktionsprüfung vom 28.12.
 
-# Runde 2 (28.12., gilt vor allem, was darunter steht)
+# Runde 3 (28.12., gilt vor allem, was darunter steht)
+
+**Stand:** `claude/fundwert-leitbild`, Commit `02c5404ad95c3f095f703bd77d781a0397617484`.
+**Prüfzweig:** `claude/pruef-fundwert3`, Commit `a7bccde50255432536817d156e92f9a205042944`.
+**Läufe:** Bau und Tests [52207606894](https://github.com/nielspiter/Neue-App/actions/runs/52207606894), voller Fotosatz [52207621999](https://github.com/nielspiter/Neue-App/actions/runs/52207621999). 52206619331 und 52206633596 aus Runde 2 sind abgebrochen, bevor die App gebaut wurde.
+**Offen bei Übergabe: ob die App baut und alle Tests durchlaufen.** Keine Oberfläche der Runden 1 bis 3 wurde bisher gesehen.
+
+| Punkt | Änderung | Test (`NachpruefungTests`) |
+| --- | --- | --- |
+| M2 Satz im Fragen-Blatt | Fester Satz mit Leitfaden unter jeder Antwort, auch bei alten Antworten. | keiner; nur Fotos und Augenschein |
+| M2 Meldung aus der Antwort | Eine Gruppe, die die KI mit der Antwort meldet, kommt zum Stück; der Hinweis steht danach überall. Der Rest der Einschätzung bleibt unverändert. | `testAnAnswerBringsTheHintToThePiece` |
+| k1 eBay im Ergebnis | Satz direkt unter der eBay-Zeile. Der Menüpunkt „…“ öffnet dieselbe Seite und trägt den Satz nicht, dort ist kein Platz für einen Text. | keiner; nur Fotos |
+| k2 Hinweis kommt wieder | Beim Aufheben merkt sich die App, worauf der Hinweis beruht. Kommt ein Beleg dazu (neues Wort, dasselbe Wort an weiterer Stelle, erste Meldung der KI) oder meldet eine neue Einschätzung die Gruppe, steht er wieder da. | `testALiftedHintReturns…` |
+| k3 Fehlalarme | „im römischen Stil“ (8 Sprachen), „Ikone der Popkultur“, dazu das französische Spielzeuggewehr. | `testFalseAlarmsAreGone` |
+| k4 Wörter | Die neun genannten Beispiele und Entsprechungen. | `testOverlooked…` |
+
+**Geprüft unter Linux (mit Ersatzteilen):** 30 Tests aus `NachpruefungTests`, 31 aus `FundwertTests`, 18 aus `PruefungTests`, 16 aus `FurnitureTests`, 0 Fehler; acht Tests liefen dort nicht. `check_strings.py` ohne Fehler. Am Proxy hat sich nichts geändert.
+**Listen des Prüfers nachgerechnet:** 75 heikle: 0 übersehen; 67 harmlose: 0 Fehlalarme; 19 neue heikle: 5 übersehen (Fuchs und Nerz, laut Prüfung vertretbar); 11 neue harmlose: 0 Fehlalarme. Die Wörter sind anhand dieser Listen ergänzt; über andere Stücke sagt das nichts. Dafür ist der feste Satz da.
+
+**Entscheidungen**
+- Der Hinweis kommt nach „Trifft nicht zu“ und nach „Habe nachgefragt“ gleichermaßen wieder. Auch eine eigene Notiz, die das Wort noch einmal nennt, bringt ihn zurück; ein Tipp hebt ihn auf.
+- Wiederholt die KI in einer Antwort nur, was schon aufgehoben ist, bleibt er aufgehoben.
+- Beim Teilen einer Antwort geht der feste Satz nicht mit.
+
+**Offen:** wie in Runde 2 (Rezepte `antique` und `furniture` veröffentlichen, App Store Connect, Gegenlesen). Ohne die neuen Rezepte meldet die KI auch in Antworten nichts.
+
+---
+
+# Runde 2
 
 **Stand:** `claude/fundwert-leitbild`, Commit `c5e234a7fe6643650839294d470b90144b794b0d`.
 **Prüfzweig:** `claude/pruef-fundwert2`, Commit `55a521644d6dbb6bc515dddbef2c77abf3a34586`.
