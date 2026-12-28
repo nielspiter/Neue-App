@@ -66,14 +66,14 @@ struct WatchDetailView: View {
         .sheet(isPresented: $zeigtName) { NameSheet(watch: watch).modifier(FotoRuhe { wartetAufsFoto = false }) }
         .modifier(WahlHilfe(ohneNetz: $ohneNetz, start: waehleGleich))
         .sheet(item: $variantChoice) { choice in
-            VariantSheet(variants: choice.variants) { picked in choose(picked, for: choice.link) }
+            VariantSheet(variants: choice.variants, gewaehlt: watch.links.first { $0.id == choice.link }?.variantKey ?? "") { picked in choose(picked, for: choice.link) }
         }
     }
 
     /// Was in der Kopfleiste neben dem Namen steht.
-    private var kopfWert: String {
+    private var kopfWert: String? {
         if watch.isPurchased, let zurueck = Claim.kopfWert(watch, now: now) { return zurueck }
-        return watch.sortedMarks.last.map { watch.betrag($0).money(watch.currency) } ?? "–"
+        return watch.sortedMarks.last.map { watch.betrag($0).money(watch.currency) }
     }
 
     // MARK: Wache
@@ -91,7 +91,7 @@ struct WatchDetailView: View {
     private var nurDieWahl: Bool { wahl != nil && watch.links.count == 1 }
 
     @ViewBuilder private var wacheTeil: some View {
-        BigPrice(watch.priceText)
+        PreisOderSatz(watch: watch)
         if watch.current != nil { GapLine(current: watch.currentTotal, target: shotTarget ?? watch.targetPrice, currency: watch.currency) }
         shippingLine.padding(.top, 2)
         if big {
@@ -648,11 +648,13 @@ struct VariantChoice: Identifiable {
 struct VariantSheet: View {
     @Environment(\.dismiss) private var dismiss
     let variants: [PriceParser.Variant]
+    /// Schlüssel der Ausführung, die schon gilt.
+    var gewaehlt = ""
     let pick: (PriceParser.Variant) -> Void
 
     var body: some View {
-        KleinesBlatt(titel: T("variant.choose"), kreuz: true) {
-            VariantenListe(variants: variants) { v in
+        KleinesBlatt(titel: T("variant.question"), kreuz: true) {
+            VariantenListe(variants: variants, gewaehlt: gewaehlt) { v in
                 pick(v)
                 dismiss()
             }
@@ -661,30 +663,49 @@ struct VariantSheet: View {
     }
 }
 
-/// Je Ausführung eine Zeile mit Preis, im Blatt und direkt beim Anlegen.
+/// Je Ausführung eine Zeile mit Kreis und Preis, im Blatt und direkt beim Anlegen. Ein Tipp wählt und geht weiter.
 struct VariantenListe: View {
     let variants: [PriceParser.Variant]
+    var gewaehlt = ""
     let pick: (PriceParser.Variant) -> Void
+    /// Gerade angetippt: Der Kreis füllt sich kurz, bevor es weitergeht.
+    @State private var getippt: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(variants) { v in
-                Button { pick(v) } label: { zeile(v) }.buttonStyle(.plain).accessibilityIdentifier("variantRow")
+                Button { waehle(v) } label: { zeile(v) }.buttonStyle(.plain)
+                    .accessibilityAddTraits(an(v) ? .isSelected : []).accessibilityIdentifier("variantRow")
             }
             GaugeRule()
         }
     }
 
+    private func an(_ v: PriceParser.Variant) -> Bool { v.key == (getippt ?? gewaehlt) }
+
+    private func waehle(_ v: PriceParser.Variant) {
+        guard getippt == nil else { return }
+        getippt = v.key
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(180))
+            pick(v)
+            getippt = nil
+        }
+    }
+
     private func zeile(_ v: PriceParser.Variant) -> some View {
-        FlexRow {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(v.anzeige).schrift(.text).foregroundStyle(Palette.ink)
-                if v.inStock == false { Text(T("status.soldOut")).schrift(.neben).foregroundStyle(Palette.up) }
+        HStack(spacing: 12) {
+            Auswahlkreis(an: an(v))
+            FlexRow {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(v.anzeige).schrift(.text).foregroundStyle(Palette.ink)
+                    if v.inStock == false { Text(T("status.soldOut")).schrift(.neben).foregroundStyle(Palette.up) }
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                FlexGap()
+                Text(v.price.money(v.currency ?? "EUR")).schrift(.text, .medium).foregroundStyle(Palette.ink).fixedSize()
             }
-            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            FlexGap()
-            Text(v.price.money(v.currency ?? "EUR")).schrift(.text, .medium).foregroundStyle(Palette.ink).fixedSize()
         }
         .padding(.vertical, typeSize.isAccessibilitySize ? 12 : 4).frame(minHeight: 52)
         .overlay(alignment: .top) { GaugeRule() }
@@ -733,18 +754,16 @@ struct ManualPriceSheet: View {
         KleinesBlatt(titel: T("detail.manual")) {
             Text(T("add.price")).schrift(.neben).foregroundStyle(Palette.muted).padding(.top, 16)
             PreisFeld(titel: T("add.price"), text: $text, currency: $currency, fest: !watch.canChangeCurrency, tippt: $tippt)
-            // Bei sehr großer Schrift steht der Knopf vor dem Hinweis, sonst läge er unter der Tastatur.
-            let big = typeSize.isAccessibilitySize
-            if !big { hinweis.padding(.top, 8) }
+            // Bei sehr großer Schrift braucht der Knopf den Platz über der Tastatur; den Hinweis liest VoiceOver am Knopf vor.
+            if !typeSize.isAccessibilitySize { hinweis.padding(.top, 8) }
             BlockButton(title: T("action.save"), flach: true, action: save).disabled(PriceParser.number(text) == nil)
-                .padding(.top, 16).accessibilityIdentifier("savePrice")
-            if big { hinweis.padding(.top, 16) }
+                .accessibilityHint(T("manual.hint")).padding(.top, 16).accessibilityIdentifier("savePrice")
         }
         .task { await Fokus.halte($tippt) }
     }
 
     private var hinweis: some View {
-        Text(T("manual.hint")).schrift(typeSize.isAccessibilitySize ? .klein : .neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        Text(T("manual.hint")).schrift(.neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
     private func save() {

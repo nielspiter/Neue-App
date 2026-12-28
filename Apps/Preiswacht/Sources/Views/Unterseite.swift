@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Seite mit Zurück: Name als Titel; ist er weggerollt, steht er mit dem Wert in einer deckenden Kopfleiste.
+/// Seite mit Zurück: Name als Titel; ist er weggerollt, steht er mit dem Wert in der Kopfleiste. Sie deckt an jeder Rollposition.
 struct Unterseite<Inhalt: View, Fuss: View>: View {
     let titel: String
     var wert: String? = nil
@@ -10,17 +10,20 @@ struct Unterseite<Inhalt: View, Fuss: View>: View {
     @ViewBuilder let inhalt: () -> Inhalt
     /// Angedockt über der Menüleiste.
     @ViewBuilder let fuss: () -> Fuss
-    @State private var weg = false
+    @State private var stand = KopfStand()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.rand) private var rand
 
     var body: some View {
-        let kante = rand.top
+        let unten = rand.top + rand.kopfleiste, ruhe = rand.top + rand.unterZurueck
         ScrollViewReader { scroll in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Titel(titel, zeilen: nil)
-                        .onGeometryChange(for: Bool.self, of: { $0.frame(in: .global).maxY < kante }) { weg = $0 }
+                        .onGeometryChange(for: KopfStand.self, of: { geo in
+                            let f = geo.frame(in: .global)
+                            return KopfStand(oben: f.minY, unten: f.maxY, leiste: unten, ruhe: ruhe)
+                        }) { stand = $0 }
                     inhalt()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -36,7 +39,7 @@ struct Unterseite<Inhalt: View, Fuss: View>: View {
     }
 
     private var kopf: some View {
-        Kopfleiste(titel: titel, wert: wert, weg: weg)
+        Kopfleiste(titel: titel, wert: wert, weg: stand.titelWeg, immer: true, linie: stand.gerollt)
             .overlay(alignment: .leading) {
                 Button { dismiss() } label: {
                     Zeichen(art: .zurueck, dick: 2.2).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Rectangle())
@@ -49,11 +52,30 @@ struct Unterseite<Inhalt: View, Fuss: View>: View {
     }
 }
 
-/// Deckende Leiste unter der Uhr, sobald der Titel der Seite weggerollt ist (`weg`).
+/// Was die Kopfleiste einer Unterseite zeigt, nur aus der Lage des Titels gerechnet: So stimmt es auch, wenn sich die Höhe der Seite ändert.
+struct KopfStand: Equatable, Sendable {
+    /// Es liegt schon Inhalt unter der Leiste: Linie.
+    var gerollt = false
+    /// Der Titel ist ganz unter der Leiste verschwunden: Er steht jetzt in ihr.
+    var titelWeg = false
+
+    init() {}
+
+    /// Ober- und Unterkante des Titels, Unterkante der Leiste und die Oberkante des Titels in Ruhe.
+    init(oben: CGFloat, unten: CGFloat, leiste: CGFloat, ruhe: CGFloat) {
+        gerollt = oben < ruhe - 1
+        titelWeg = unten <= leiste
+    }
+}
+
+/// Leiste unter der Uhr. Der Titel steht ganz da oder gar nicht (`weg`), ohne Übergang: Halb durchsichtig stünden zwei Texte übereinander.
 struct Kopfleiste: View {
     let titel: String
     var wert: String? = nil
     let weg: Bool
+    /// Auch ohne Titel deckend, weil der Zurück-Pfeil darauf steht.
+    var immer = false
+    var linie = false
     @Environment(\.rand) private var rand
 
     var body: some View {
@@ -67,15 +89,16 @@ struct Kopfleiste: View {
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 64).frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
-                .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity)
         .frame(height: rand.kopfleiste)
         .background {
-            if weg { Palette.paper.overlay(alignment: .bottom) { GaugeRule() }.transition(.opacity) }
+            if weg || immer {
+                Palette.paper.overlay(alignment: .bottom) { if weg || linie { GaugeRule() } }
+            }
         }
-        .animation(.easeInOut(duration: 0.15), value: weg)
+        .transaction { $0.animation = nil }
     }
 }
 
@@ -221,6 +244,8 @@ enum Fokus {
 
     /// Dasselbe für das große Preisfeld, das seine Schreibmarke selbst zeichnet.
     @MainActor static func halte(_ feld: Binding<Bool>) async {
+        // Auf Fotos kommt die Tastatur erst, wenn das Blatt steht und zu sehen ist.
+        if ShotDemo.isShot { await ShotDemo.warteBisRuhig(1) }
         var steht = 0
         for _ in 0..<14 {
             try? await Task.sleep(for: .milliseconds(150))

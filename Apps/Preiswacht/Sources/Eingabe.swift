@@ -125,6 +125,13 @@ struct Eingabe: Equatable {
         message.isEmpty || ["add.linkNoPrice", "add.fromPrice", "add.newPage", "status.error.network", "status.error.variants"].contains { T($0) == message }
     }
 
+    /// Der Satz über dem Formular. Steht die Frage nach der Ausführung schon als Überschrift da, wiederholt er sie nicht.
+    func meldungstext(fragt: Bool) -> String? {
+        let frage = T("status.error.variants")
+        if fragt { return message.isEmpty || message == frage ? nil : message }
+        return message.isEmpty ? frage : message
+    }
+
     /// Steht im Feld Versand etwas, das kein Betrag ist, ginge es beim Sichern still verloren.
     var versandGrund: String? {
         let leer = shipping.trimmingCharacters(in: .whitespaces).isEmpty

@@ -417,11 +417,29 @@ enum PriceRules {
         return price + max(0, shipping ?? 0)
     }
 
-    /// Versand aus dem Eingabefeld: leer = unbekannt (`nil`), „0“ = versandkostenfrei.
+    /// So heißt „kostet nichts“ in den acht Sprachen der App, ohne Akzente geschrieben. Jede gilt überall: Das Wort steht oft im Shop.
+    private static let kostenlos: Set<String> = [
+        "frei", "gratis", "kostenlos", "kostenfrei", "umsonst", "versandkostenfrei", "versandfrei", "portofrei", "free",
+        "gratuit", "gratuite", "offert", "offerte", "gratuito", "gratuita", "kosteloos", "darmowa", "darmowy", "darmowe", "darmo", "bezplatna", "bezplatny", "bezplatnie",
+    ]
+    /// Was daneben stehen darf, ohne den Sinn zu ändern („Free shipping“, „Livraison gratuite“).
+    private static let versandwort: Set<String> = [
+        "versand", "lieferung", "shipping", "delivery", "livraison", "port", "envio", "entrega", "spedizione", "consegna", "portes", "frete",
+        "verzending", "levering", "bezorging", "wysylka", "dostawa", "za",
+    ]
+
+    /// Versand aus dem Eingabefeld: leer = unbekannt (`nil`), „0“ und „frei“ = versandkostenfrei.
     static func shippingValue(_ text: String) -> Double? {
         let t = text.trimmingCharacters(in: .whitespaces)
-        if let v = PriceParser.number(t) { return v }
+        let worte = t.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US")).lowercased()
+            .replacingOccurrences(of: "ł", with: "l").split { !$0.isLetter }.map(String.init)
         let digits = t.filter(\.isNumber)
+        if worte.contains(where: { kostenlos.contains($0) }) {
+            // „frei ab 50 €“ und „nicht frei“ sagen etwas anderes: lieber nachfragen als raten.
+            let eindeutig = worte.allSatisfy { kostenlos.contains($0) || versandwort.contains($0) || $0 == "eur" }
+            return eindeutig && digits.allSatisfy { $0 == "0" } ? 0 : nil
+        }
+        if let v = PriceParser.number(t) { return v }
         return !digits.isEmpty && digits.allSatisfy { $0 == "0" } ? 0 : nil
     }
 

@@ -69,8 +69,6 @@
 "tab.me" = "Me";
 "tab.watch" = "Prices";
 "bought.claim.message" = "Hello, I bought “%1$@” on %2$@ for %3$@. Today you sell it for %4$@. Please refund me the difference of %5$@. Thank you!";
-"me.sheet.local" = "list, prices, purchases";
-"me.sheet.out" = "photo for reading with language, country and a random ID; fetching your shop pages";
 "me.sheet.never" = "account, ads, tracking";
 "add.shipping" = "Shipping";
 "detail.freeShipping" = "Free shipping";
@@ -104,9 +102,11 @@
 "status.soldOut" = "Currently unavailable";
 "target.edit.hint" = "Drag up or down, tap to type";
 "variant.choose" = "Choose version";
+"variant.question" = "Which version?";
 "day.today" = "Today";
 "target.none" = "No target price yet";
 "price.withShipping" = "incl. %@ shipping";
+"price.none" = "No price yet";
 "stats.lowest" = "Lowest price so far %@";
 "status.error.from" = "The page only gives a “from” price. Please enter yours.";
 "shops.otherCurrency" = "other currency, not compared";
@@ -205,6 +205,7 @@
 "list.title.many" = "%d prices watched.";
 "list.title.none" = "No price watched.";
 "list.title.one" = "1 price watched.";
+"list.title.choice" = "One detail is missing.";
 "check.open" = "Checks when opened";
 "check.background" = "Also checks in the background";
 "check.last" = "last %@";

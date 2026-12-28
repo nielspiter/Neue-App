@@ -69,8 +69,6 @@
 "tab.me" = "Ik";
 "tab.watch" = "Prijzen";
 "bought.claim.message" = "Goedendag, ik heb ‘%1$@’ op %2$@ gekocht voor %3$@. Vandaag kost het bij u %4$@. Graag ontvang ik het verschil van %5$@ terug. Dank u!";
-"me.sheet.local" = "lijst, prijzen, aankopen";
-"me.sheet.out" = "foto om te lezen met taal, land en willekeurige code; ophalen van uw winkelpagina’s";
 "me.sheet.never" = "account, reclame, tracking";
 "add.shipping" = "Verzending";
 "detail.freeShipping" = "Gratis verzending";
@@ -104,9 +102,11 @@
 "status.soldOut" = "Momenteel niet leverbaar";
 "target.edit.hint" = "Omhoog of omlaag slepen, tikken om te typen";
 "variant.choose" = "Uitvoering kiezen";
+"variant.question" = "Welke uitvoering?";
 "day.today" = "Vandaag";
 "target.none" = "Nog geen gewenste prijs";
 "price.withShipping" = "incl. %@ verzending";
+"price.none" = "Nog geen prijs";
 "stats.lowest" = "Laagste prijs tot nu toe %@";
 "status.error.from" = "De pagina toont alleen een vanaf-prijs. Vul uw prijs in.";
 "shops.otherCurrency" = "andere valuta, niet vergeleken";
@@ -205,6 +205,7 @@
 "list.title.many" = "%d prijzen bewaakt.";
 "list.title.none" = "Geen prijs bewaakt.";
 "list.title.one" = "1 prijs bewaakt.";
+"list.title.choice" = "Er ontbreekt nog één gegeven.";
 "check.open" = "Controleert bij openen";
 "check.background" = "Controleert ook op de achtergrond";
 "check.last" = "laatst %@";

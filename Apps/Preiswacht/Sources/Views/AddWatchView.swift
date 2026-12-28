@@ -128,7 +128,7 @@ struct AddWatchView: View {
                  }, onConsentClosed: {
                      if consent { afterConsent?() }
                      afterConsent = nil
-                 }, onVariant: takeVariant)
+                 }, onVariant: takeVariant, gewaehlt: f.variantKey, steht: { wartetAufsFoto = false })
     }
 
     private func start() {
@@ -164,8 +164,15 @@ struct AddWatchView: View {
 
     @ViewBuilder private var notice: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(f.message.isEmpty ? T("status.error.variants") : f.message).schrift(fragt ? .text : .neben, .medium)
-                .foregroundStyle(f.messageIsNote || f.message.isEmpty ? Palette.ink : Palette.up).fixedSize(horizontal: false, vertical: true)
+            // Ist die Ausführung die einzige Frage, steht sie als Überschrift über den Zeilen, ein Fehler darunter.
+            if fragt {
+                Text(T("variant.question")).schrift(.abschnitt, .semibold).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            }
+            if let satz = f.meldungstext(fragt: fragt) {
+                Text(satz).schrift(.neben, .medium)
+                    .foregroundStyle(f.messageIsNote || f.message.isEmpty ? Palette.ink : Palette.up).fixedSize(horizontal: false, vertical: true)
+            }
             // Ist das die einzige Frage, stehen die Ausführungen gleich darunter.
             if !f.varianten.isEmpty, !fragt {
                 Handlung(title: T("variant.choose"), action: waehleAusfuehrung).accessibilityIdentifier("chooseVariant")
@@ -347,7 +354,7 @@ struct AddWatchView: View {
     /// Zum neuen Link gibt es noch keinen Preis: weder der alte noch sein Wunschpreis stehen da, als gälten sie.
     private var nochNichtGeholt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BigPrice("–").accessibilityHidden(true)
+            GrosserSatz(T("price.none"))
             Text(T("add.newLink")).schrift(.text, .semibold).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.bottom, 12)
@@ -389,7 +396,7 @@ struct AddWatchView: View {
             .sheet(isPresented: $typing) {
                 WunschSheet(name: f.title.trimmingCharacters(in: .whitespaces), heute: base, currency: f.currency, bisher: ziel,
                             vorschlag: PriceRules.suggestedTarget(base)) { f.sichereWunsch($0) }
-                    .modifier(FotoRuhe {})
+                    .modifier(FotoRuhe { wartetAufsFoto = false })
             }
     }
 
@@ -406,15 +413,18 @@ struct AddWatchView: View {
                 }
                 grund(sicht.wunschGrund)
             }
-            Formzeile(T("add.product")) { Formfeld(titel: T("add.product"), text: feld(\.title), platz: T("empty.title")).accessibilityIdentifier("productField") }
+            // Solange die Ausführung offen ist, bleibt es bei der einen Frage; Name und Laden folgen danach.
+            if !fragt || neuerLink {
+                Formzeile(T("add.product")) { Formfeld(titel: T("add.product"), text: feld(\.title), platz: T("empty.title")).accessibilityIdentifier("productField") }
+            }
             if let v = f.gewaehlt {
                 Formzeile(T("variant.row")) {
                     Handlung(title: v.anzeige, stil: .text, weight: .regular, action: waehleAusfuehrung)
                         .accessibilityLabel(T("variant.row")).accessibilityValue(v.anzeige).accessibilityIdentifier("chosenVariant")
                 }
             }
-            Formzeile(T("add.shop")) { Formfeld(titel: T("add.shop"), text: feld(\.shop), platz: T("add.optional")) }
             if !fragt || neuerLink {
+                Formzeile(T("add.shop")) { Formfeld(titel: T("add.shop"), text: feld(\.shop), platz: T("add.optional")) }
                 Formzeile(T("add.shipping")) {
                     Formfeld(titel: T("add.shipping"), text: feld(\.shipping), art: .betrag, platz: T("add.optional"))
                         .onChange(of: f.shipping) { _, _ in f.suggestTarget() }
@@ -443,7 +453,7 @@ struct AddWatchView: View {
                 BlockButton(title: T("add.save"), action: save).disabled(!f.canSave).accessibilityIdentifier("saveWatch")
             case .ausfuehrung:
                 // Die Ausführungen stehen im Formular und sind selbst die Knöpfe.
-                TextKnopf(title: T("add.priceSelf")) {
+                TextKnopf(title: T("add.priceSelf"), leise: true) {
                     f.selbst = true
                     preisVerlangen()
                 }
@@ -632,7 +642,6 @@ struct AddWatchView: View {
             way = .photo
             spaeter {
                 showConsent = true
-                zeigeMitBlatt()
             }
         case "link": way = .link
         case "link-tippen":
@@ -654,7 +663,6 @@ struct AddWatchView: View {
             f.waehle(Self.beispielVarianten[0])
             spaeter {
                 waehleAusfuehrung()
-                zeigeMitBlatt()
             }
         case "link-geholt": geholt(preis: true)
         case "link-anders":
@@ -699,27 +707,21 @@ struct AddWatchView: View {
             ausgefuellt()
             spaeter {
                 typing = true
-                zeigeMitBlatt()
             }
         case "versand-unlesbar":
+            geholt(preis: true)
+            f.shipping = "abc"
+        case "versand-frei":
             geholt(preis: true)
             f.shipping = "frei"
         default: break
         }
     }
 
-    /// Zwei Blätter übereinander: Erst wenn auch das obere steht, erscheint die Seite dahinter.
-    private func zeigeMitBlatt() {
-        Task { @MainActor in
-            await ShotDemo.warteBisRuhig(2)
-            wartetAufsFoto = false
-        }
-    }
-
     /// Kommt die Tastatur nicht, zeigt das Foto die Seite trotzdem.
     private func zeigeSpaetestens() {
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(8))
+            try? await Task.sleep(for: .seconds(12))
             wartetAufsFoto = false
         }
     }
@@ -799,14 +801,17 @@ private struct Blaetter: ViewModifier {
     let onConsent: () -> Void
     let onConsentClosed: () -> Void
     let onVariant: (PriceParser.Variant) -> Void
+    let gewaehlt: String
+    /// Nur für Bildschirmfotos: Das Blatt darüber steht.
+    let steht: () -> Void
 
     func body(content: Content) -> some View {
         content
             .fullScreenCover(isPresented: $showCamera) { CameraPicker(onImage: onPhoto).ignoresSafeArea() }
             .fullScreenCover(isPresented: $showPaywall) { Bezahlseite { showPaywall = false }.environment(core) }
             .photosPicker(isPresented: $showLibrary, selection: $pickerItem, matching: .images)
-            .sheet(isPresented: $showConsent, onDismiss: onConsentClosed) { ZustimmungSheet(dienst: core.config.aiService.name, onJa: onConsent) }
-            .sheet(item: $variantChoice) { choice in VariantSheet(variants: choice.variants, pick: onVariant) }
+            .sheet(isPresented: $showConsent, onDismiss: onConsentClosed) { ZustimmungSheet(dienst: core.config.aiService.name, onJa: onConsent).modifier(FotoRuhe(steht: steht)) }
+            .sheet(item: $variantChoice) { choice in VariantSheet(variants: choice.variants, gewaehlt: gewaehlt, pick: onVariant).modifier(FotoRuhe(steht: steht)) }
     }
 }
 

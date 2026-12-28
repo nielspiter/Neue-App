@@ -28,11 +28,12 @@ struct IchTeil<Inhalt: View>: View {
 struct IchPfeilZeile: View {
     enum Art { case normal, betont, warnt }
     let titel: String
+    var zusatz: String? = nil
     var art: Art = .normal
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
-        Zeile(titel: titel, farbe: art == .betont ? Palette.accent : art == .warnt ? Palette.up : Palette.ink, weight: art == .normal ? .regular : .medium,
+        Zeile(titel: titel, zusatz: zusatz, farbe: art == .betont ? Palette.accent : art == .warnt ? Palette.up : Palette.ink, weight: art == .normal ? .regular : .medium,
               daneben: true) {
             if art != .warnt { Zeichen(art: .weiter, size: schriftgroesse.isAccessibilitySize ? 22 : 15, dick: 2.4).foregroundStyle(Palette.ghost) }
         }
@@ -41,16 +42,18 @@ struct IchPfeilZeile: View {
 
 struct IchKnopf: View {
     let titel: String
+    let zusatz: String?
     var art: IchPfeilZeile.Art = .normal
     let aktion: () -> Void
 
-    init(_ titel: String, art: IchPfeilZeile.Art = .normal, aktion: @escaping () -> Void) {
+    init(_ titel: String, zusatz: String? = nil, art: IchPfeilZeile.Art = .normal, aktion: @escaping () -> Void) {
         self.titel = titel
+        self.zusatz = zusatz
         self.art = art
         self.aktion = aktion
     }
 
-    var body: some View { Button(action: aktion) { IchPfeilZeile(titel: titel, art: art) }.buttonStyle(.plain) }
+    var body: some View { Button(action: aktion) { IchPfeilZeile(titel: titel, zusatz: zusatz, art: art) }.buttonStyle(.plain) }
 }
 
 /// Zeile mit Auswahl (Sprache, Aussehen): der Wert steht ganz da, bei sehr großer Schrift unter dem Namen.
@@ -117,6 +120,8 @@ struct IchAllgemein: View {
     let fuss: String
     /// Die App schickt Fotos an einen KI-Dienst: Zustimmung zeigen und zurücknehmen lassen.
     var mitFotoDienst = false
+    /// Öffnet das Datenblatt der App: was auf dem iPhone bleibt und was es verlässt.
+    let onDatenblatt: () -> Void
     let onAllesLoeschen: () -> Void
 
     @Environment(CoreServices.self) private var core
@@ -127,6 +132,8 @@ struct IchAllgemein: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             IchTeil(T("ich.help")) {
+                // Eine Zeile statt eines Absatzes: Alles Weitere steht einen Tipp tiefer.
+                IchKnopf(T("me.data"), zusatz: T("sheet.never.title") + ": " + T("me.sheet.never"), aktion: onDatenblatt).accessibilityIdentifier("dataSheet")
                 if mitFotoDienst {
                     if core.hasAIConsent {
                         IchKnopf(T("ich.consent.withdraw", core.config.aiService.name)) { core.withdrawAIConsent() }

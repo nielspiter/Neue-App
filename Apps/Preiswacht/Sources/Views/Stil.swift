@@ -83,13 +83,15 @@ enum Typo {
 
 /// Alle Schriftgrößen der App: Größe und Zeilenhöhe, normal und bei größter Schrift. Dazwischen wachsen beide mit der Einstellung des iPhones.
 enum Stil {
-    case titel, preis, betrag, text, neben, klein, fuss, bild, bildBetrag, leer, knopf, griff
+    case titel, preis, betrag, frage, abschnitt, text, neben, klein, fuss, bild, bildBetrag, leer, knopf, griff
 
     var normal: (size: CGFloat, line: CGFloat) {
         switch self {
         case .titel: return (28, 34)
         case .preis: return (64, 72)
         case .betrag: return (40, 48)
+        case .frage: return (34, 42)
+        case .abschnitt: return (20, 26)
         case .text, .knopf, .griff: return (17, 22)
         case .neben, .bildBetrag: return (15, 20)
         case .klein, .fuss, .bild, .leer: return (13, 18)
@@ -101,6 +103,8 @@ enum Stil {
         case .titel: return (38, 44)
         case .preis: return (88, 96)
         case .betrag: return (40, 46)
+        case .frage: return (44, 50)
+        case .abschnitt: return (34, 40)
         case .text: return (31, 38)
         case .knopf: return (30, 36)
         case .neben: return (28, 35)
@@ -115,7 +119,7 @@ enum Stil {
     /// Eng gesetzt sind nur die großen.
     var tracking: CGFloat {
         switch self {
-        case .titel, .preis, .betrag: return -0.02
+        case .titel, .preis, .betrag, .frage: return -0.02
         default: return 0
         }
     }
@@ -455,6 +459,8 @@ struct BlockLabel: View {
 struct TextKnopf: View {
     let title: String
     var symbol: String? = nil
+    /// Ein Nebenweg, der den Blick nicht von der eigentlichen Frage zieht.
+    var leise = false
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.isEnabled) private var isEnabled
@@ -466,10 +472,50 @@ struct TextKnopf: View {
                 if let symbol, !big { Image(systemName: symbol).font(.system(size: 18, weight: .medium)).accessibilityHidden(true) }
                 Text(title).schrift(.knopf, .medium).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(isEnabled ? Palette.accent : Palette.muted)
+            .foregroundStyle(isEnabled && !leise ? Palette.accent : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: big ? 60 : 44).contentShape(Rectangle())
         }
         .buttonStyle(Schlicht())
+    }
+}
+
+/// Steht statt des großen Preises, solange es keinen gibt: Ein Strich sähe aus wie ein Ladefehler.
+struct GrosserSatz: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).schrift(.frage, .light).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.vertical, 4)
+    }
+}
+
+/// Der große Preis einer Wache oder, was für ihn noch fehlt.
+struct PreisOderSatz: View {
+    let watch: Watch
+
+    var body: some View {
+        if let satz = watch.ohnePreis { GrosserSatz(satz) } else { BigPrice(watch.priceText) }
+    }
+}
+
+/// Offener Kreis vor einer Zeile, die man wählen kann; gewählt gefüllt mit Haken.
+struct Auswahlkreis: View {
+    let an: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let size: CGFloat = typeSize.isAccessibilitySize ? 32 : 22
+        ZStack {
+            if an {
+                Circle().fill(Palette.accent)
+                Zeichen(art: .haken, size: size * 0.7, dick: 3).foregroundStyle(Palette.onAccent)
+            } else {
+                Circle().strokeBorder(Palette.muted, lineWidth: 1.5)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 

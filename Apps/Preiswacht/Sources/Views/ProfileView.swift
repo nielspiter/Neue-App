@@ -15,7 +15,6 @@ struct ProfileView: View {
     @State private var zeigtDatenblatt = false
     /// Der Titel ist weggerollt.
     @State private var weg = false
-    var mass = Mass()
 
     /// Ersparnis je Währung; verschiedene Währungen werden nie zusammengezählt.
     struct Saved: Identifiable, Equatable {
@@ -44,8 +43,9 @@ struct ProfileView: View {
                         gespart
                         IchAbo().padding(.top, 12)
                         einstellungen.padding(.top, 24)
-                        daten.padding(.top, 24)
-                        IchAllgemein(fuss: T("detail.disclaimer"), mitFotoDienst: true, onAllesLoeschen: deleteAll).padding(.top, 24)
+                            // Ziel für das gerollte Bildschirmfoto: Der nächste Abschnitt steht dann unter der Kopfleiste.
+                            .background(alignment: .bottom) { Color.clear.frame(width: 1, height: 44).id("datenblatt") }
+                        IchAllgemein(fuss: T("detail.disclaimer"), mitFotoDienst: true, onDatenblatt: { zeigtDatenblatt = true }, onAllesLoeschen: deleteAll).padding(.top, 24)
                     }
                     .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, 16)
                 }
@@ -103,27 +103,6 @@ struct ProfileView: View {
                 T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
             }
         }
-    }
-
-    private var daten: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("me.data")).schrift(.text, .semibold).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 4) {
-                sheetLine(T("sheet.local.title"), T("me.sheet.local"))
-                sheetLine(T("sheet.out.title"), T("me.sheet.out"))
-                sheetLine(T("sheet.never.title"), T("me.sheet.never"))
-            }
-            .padding(.top, 8).padding(.bottom, 12)
-            .accessibilityElement(children: .combine)
-            Button { zeigtDatenblatt = true } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain).id("datenblatt")
-            GaugeRule()
-        }
-    }
-
-    private func sheetLine(_ title: String, _ text: String) -> some View {
-        (Text(title + ": ").font(.custom(Typo.face(.medium), fixedSize: mass.size(.neben))).foregroundStyle(Palette.ink) + Text(text).foregroundStyle(Palette.muted))
-            .schrift(.neben)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Alle Wachen und Käufe einzeln löschen, dazu die Einstellungen.

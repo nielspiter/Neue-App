@@ -67,6 +67,7 @@
 67-wache-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotWahl YES
 68-detail-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotWahl YES -shotDetail YES
 69-anlegen-versand-unlesbar -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm versand-unlesbar
+70-anlegen-versand-frei -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm versand-frei
 probe-07-groesste-schrift-willkommen -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-08-groesste-schrift-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-09-groesste-schrift-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -102,6 +103,8 @@ probe-73-groesste-schrift-gekauft-ausfuehrung -shotStage 2 -seedDemo YES -core.d
 probe-81-groesste-schrift-kauf-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought wahl -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-82-groesste-schrift-wache-teurer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotCount 1 -shotRise YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-83-groesste-schrift-anderer-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-anders -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-88-groesste-schrift-wache-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotWahl YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-89-groesste-schrift-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm ausfuehrung-offen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-74-langer-name-wunschpreis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotLong YES -shotSheet wunsch -shotWunsch 12000
 probe-19-langer-name-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLong YES
 probe-20-langer-name-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotLong YES
@@ -128,6 +131,7 @@ probe-75-dunkel-wunschpreis -shotStage 2 -seedDemo YES -core.devUnlock YES -shot
 probe-76-dunkel-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm ausfuehrung-offen
 probe-77-dunkel-ich-gerollt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotScroll YES
 probe-84-dunkel-gekauft-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought wahl
+probe-90-dunkel-messung-geloescht -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll YES -shotUndo YES
 49-dunkel-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt
 light
 # Kleines iPhone (375 × 667)
@@ -158,3 +162,4 @@ probe-69-klein-gekauft-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES 
 probe-85-klein-gekauft-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought wahl
 probe-86-klein-wache-teurer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotCount 1 -shotRise YES
 probe-87-klein-anderer-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-anders
+probe-91-klein-wache-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotWahl YES

@@ -69,8 +69,6 @@
 "tab.me" = "Ich";
 "tab.watch" = "Wache";
 "bought.claim.message" = "Guten Tag, ich habe „%1$@“ am %2$@ für %3$@ gekauft. Heute kostet es bei Ihnen %4$@. Bitte erstatten Sie mir die Differenz von %5$@. Vielen Dank!";
-"me.sheet.local" = "Liste, Preise, Käufe";
-"me.sheet.out" = "Foto zum Auslesen mit Sprache, Land und zufälliger Kennung; Abruf Ihrer Shop-Seiten";
 "me.sheet.never" = "Konto, Werbung, Tracking";
 "add.shipping" = "Versand";
 "detail.freeShipping" = "Versandkostenfrei";
@@ -104,9 +102,11 @@
 "status.soldOut" = "Derzeit nicht lieferbar";
 "target.edit.hint" = "Hoch- oder runterziehen, antippen für Ziffern";
 "variant.choose" = "Ausführung wählen";
+"variant.question" = "Welche Ausführung?";
 "day.today" = "Heute";
 "target.none" = "Noch kein Wunschpreis";
 "price.withShipping" = "inkl. %@ Versand";
+"price.none" = "Noch kein Preis";
 "stats.lowest" = "Tiefster Preis bisher %@";
 "status.error.from" = "Nur ein „ab“-Preis auf der Seite. Bitte Ihren Preis eintragen.";
 "shops.otherCurrency" = "andere Währung, nicht verglichen";
@@ -205,6 +205,7 @@
 "list.title.many" = "%d Preise bewacht.";
 "list.title.none" = "Kein Preis bewacht.";
 "list.title.one" = "1 Preis bewacht.";
+"list.title.choice" = "Noch eine Angabe fehlt.";
 "check.open" = "Prüft beim Öffnen";
 "check.background" = "Prüft auch im Hintergrund";
 "check.last" = "zuletzt %@";

@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import SwiftUI
 import PhotoCore
 @testable import Preiswacht
 
@@ -76,7 +77,8 @@ final class PruefstandTests: XCTestCase {
         let gezaehlt = erwartet == nil && !fragtWaehrung
         // Titel.
         XCTAssertEqual(Pruefstand.prueftSelbst(w), gezaehlt, was, line: line)
-        let titel = w.links.isEmpty ? T("list.title.none") : gezaehlt ? T("list.title.one") : T("list.title.some", 0, 1)
+        let offen = erwartet == .ausfuehrung ? T("list.title.choice") : T("list.title.some", 0, 1)
+        let titel = w.links.isEmpty ? T("list.title.none") : gezaehlt ? T("list.title.one") : offen
         XCTAssertEqual(WatchListView.titel([w]), titel, was, line: line)
         // Zeile: Entweder der Ausweg oder die Meldung steht da, sonst nur der Abstand.
         XCTAssertEqual(StatusText.meldung(w) != nil, fragtWaehrung, was, line: line)
@@ -1132,5 +1134,79 @@ final class PruefstandTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// Runde 16, E1: Die Leiste mit dem Zurück-Pfeil deckt immer, auch bevor der Titel darin steht. Nie liegen zwei Texte übereinander.
+    func testHeaderBarAlwaysCovers() throws {
+        for weg in [false, true] {
+            for art in [ColorScheme.light, .dark] {
+                let bild = ImageRenderer(content: Kopfleiste(titel: "Leuchte", weg: weg, immer: true).frame(width: 300).background(Color.red).environment(\.colorScheme, art))
+                let cg = try XCTUnwrap(bild.cgImage)
+                let ctx = try XCTUnwrap(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                // Ein Punkt links in der Leiste, wo der Pfeil steht.
+                ctx.draw(cg, in: CGRect(x: -20, y: -cg.height / 2, width: cg.width, height: cg.height))
+                let pixel = try XCTUnwrap(ctx.data).assumingMemoryBound(to: UInt8.self)
+                let rot = Int(pixel[0]), gruen = Int(pixel[1])
+                XCTAssertLessThan(abs(rot - gruen), 40, "Rot scheint durch: weg \(weg)")
+            }
+        }
+        // Titel 107 bis 141, Leiste bis 110: in Ruhe nichts, angerollt eine Linie, erst ganz verdeckt der Titel.
+        func stand(_ rollt: CGFloat) -> KopfStand { KopfStand(oben: 107 - rollt, unten: 141 - rollt, leiste: 110, ruhe: 107) }
+        XCTAssertEqual(stand(0), KopfStand())
+        XCTAssertFalse(stand(-40).gerollt)
+        XCTAssertTrue(stand(10).gerollt)
+        XCTAssertFalse(stand(30).titelWeg)
+        XCTAssertTrue(stand(31).titelWeg && stand(900).titelWeg && stand(900).gerollt)
+    }
+
+    /// Runde 16, E3: Ohne Preis steht die offene Frage oder „Noch kein Preis“ da, nie ein Strich, auch nicht vorgelesen.
+    func testNoPriceIsSaidInWords() async {
+        let w = Watch(title: "Ware", shop: "", price: nil, source: .web)
+        XCTAssertEqual(w.ohnePreis, T("price.none"))
+        w.addLink("https://a.example/p")
+        XCTAssertEqual(w.ohnePreis, T("price.none"))
+        await pruefe(w, [.ausfuehrungen], Zusteller())
+        XCTAssertNil(w.current)
+        XCTAssertEqual(w.ohnePreis, T("variant.question"))
+        XCTAssertEqual(w.spokenPrice, T("variant.question"))
+        XCTAssertEqual(WatchListView.titel([w]), T("list.title.choice"))
+        XCTAssertFalse(WatchListView.zeigtTipp(w), "der Tipp zu Safari hilft hier nicht")
+        w.waehle("R", for: w.links[0].id)
+        await pruefe(w, [.lesbar], Zusteller())
+        XCTAssertNil(w.ohnePreis)
+        XCTAssertEqual(w.spokenPrice, 110.0.money("EUR"))
+        XCTAssertTrue(WatchListView.zeigtTipp(w))
+    }
+
+    /// Runde 16, E4: Die Frage nach der Ausführung steht einmal da, als Überschrift. Ein Fehler bleibt daneben lesbar.
+    func testVariantQuestionIsAskedOnce() {
+        var f = formular(.ausfuehrungen)
+        XCTAssertTrue(f.fragtAusfuehrung(.link))
+        XCTAssertNil(f.meldungstext(fragt: true))
+        XCTAssertEqual(f.meldungstext(fragt: false), T("status.error.variants"))
+        f.sage(T("status.error.network"))
+        XCTAssertEqual(f.meldungstext(fragt: true), T("status.error.network"))
+    }
+
+    /// Runde 16, E6: „frei“ ist die naheliegende Eingabe für kostenlosen Versand und gilt in allen acht Sprachen als 0.
+    func testFreeShippingMayBeWritten() {
+        for wort in ["frei", "Frei", " FREI ", "kostenlos", "gratis", "versandkostenfrei", "umsonst", "free", "Free shipping", "gratuit", "Livraison gratuite", "offert",
+                     "Envío gratis", "gratuito", "spedizione gratuita", "grátis", "Portes grátis", "kosteloos", "Gratis verzending", "za darmo", "darmowa dostawa",
+                     "bezpłatna", "Bezpłatnie", "0", "0,00 €", "0 € frei"] {
+            XCTAssertEqual(PriceRules.shippingValue(wort), 0, wort)
+            var f = formular(.lesbar)
+            f.shipping = wort
+            XCTAssertNil(f.versandGrund, wort)
+            XCTAssertTrue(f.canSave, wort)
+            XCTAssertEqual(f.wache(.link).shipping, 0, wort)
+        }
+        for wort in ["abc", "nicht frei", "frei ab 50 €", "not free", "freitag"] {
+            XCTAssertNil(PriceRules.shippingValue(wort), wort)
+        }
+        XCTAssertEqual(PriceRules.shippingValue("4,90 €"), 4.9)
+        let w = wache(1)
+        XCTAssertNil(w.nimmVersand("frei"))
+        XCTAssertEqual(w.shipping, 0)
     }
 }

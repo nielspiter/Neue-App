@@ -58,6 +58,8 @@ struct WatchListView: View {
     static func titel(_ watches: [Watch]) -> String {
         if let top = watches.first, PriceRules.status(top) == .reached { return T("hit.title") }
         guard watches.contains(where: Pruefstand.hatLink) else { return T("list.title.none") }
+        // Die einzige Wache wartet auf die Wahl der Ausführung: Dann fehlt etwas von Ihnen, nicht von der App.
+        if watches.count == 1, Pruefstand.wartetAufWahl(watches) { return T("list.title.choice") }
         let zahl = watches.filter(Pruefstand.prueftSelbst).count
         if zahl < watches.count { return T("list.title.some", zahl, watches.count) }
         return zahl == 1 ? T("list.title.one") : T("list.title.many", zahl)
@@ -104,7 +106,7 @@ struct WatchListView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     PfeilName(top.name).padding(.top, big ? 24 : 16)
-                    BigPrice(top.priceText)
+                    PreisOderSatz(watch: top)
                     // Dass der Versand darin steckt, sagt die Seite der Wache; hier steht dafür im Bild, wo der Preis herkommt.
                     StatusText(watch: top)
                 }
@@ -113,13 +115,20 @@ struct WatchListView: View {
                     StairLine(steps: top.steps, target: top.targetPrice, now: now, bleed: 20, punkte: Pruefstand.stoerung(top) != nil,
                               anfang: top.anfangText, ziel: top.zielText)
                         .frame(height: bild).padding(.horizontal, -20).padding(.top, big ? 16 : 12)
+                } else {
+                    // Noch nichts gemessen: gepunktet, wie es laufen soll.
+                    EmptyStairs().frame(height: min(bild, big ? 160 : Screen.isSmall ? 150 : 200)).padding(.horizontal, -20).padding(.top, big ? 16 : 12)
                 }
             }
             .modifier(WacheVorlesen(watch: top))
         }
         VStack(alignment: .leading, spacing: 0) {
             ausweg(top)
-            if watches.count > 1 { zeilen(ersteLinie: top.current == nil || Pruefstand.stoerung(top) != nil).padding(.top, big ? 24 : 16) } else { tipp.padding(.top, 24) }
+            if watches.count > 1 {
+                zeilen(ersteLinie: top.current == nil || Pruefstand.stoerung(top) != nil).padding(.top, big ? 24 : 16)
+            } else if Self.zeigtTipp(top) {
+                tipp.padding(.top, 24)
+            }
         }
         .hoehe($zeilenHoch)
     }
@@ -203,6 +212,12 @@ struct WatchListView: View {
         }
     }
 
+    /// Wie es mit dem nächsten Link schneller geht, hilft erst, wenn dieser hier läuft.
+    static func zeigtTipp(_ w: Watch) -> Bool {
+        let stoerung = Pruefstand.stoerung(w)
+        return stoerung == nil || stoerung == .link
+    }
+
     private var tipp: some View {
         Text(T("tip.share")).schrift(.neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
@@ -256,6 +271,12 @@ extension Watch {
     /// Der Preis, der mit dem Wunschpreis verglichen wird, also mit Versand.
     var priceText: String { currentTotal.map { $0.money(currency) } ?? "–" }
 
+    /// Was statt des großen Preises dasteht, solange es keinen gibt: die offene Frage oder dass er noch fehlt.
+    var ohnePreis: String? {
+        guard current == nil else { return nil }
+        return T(Pruefstand.offeneWahl(self) == nil ? "price.none" : "variant.question")
+    }
+
     /// „inkl. 4,90 € Versand“, nur wenn der Versand in der Zahl steckt.
     var shippingText: String? {
         guard let ship = shipping, ship > 0, current != nil else { return nil }
@@ -269,7 +290,7 @@ extension Watch {
     var zielText: String? { targetPrice.map { T("empty.yours") + " " + $0.money(currency) } }
 
     /// Preis samt Versand zum Vorlesen.
-    var spokenPrice: String { [priceText, shippingText].compactMap { $0 }.joined(separator: " ") }
+    var spokenPrice: String { [ohnePreis ?? priceText, shippingText].compactMap { $0 }.joined(separator: " ") }
 
     /// „5 € unter Ihrem Wunschpreis“, wenn es noch günstiger ist als gewünscht.
     var unterWunsch: String? {
