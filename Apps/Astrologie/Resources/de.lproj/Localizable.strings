@@ -60,6 +60,7 @@
 "birth.time.unknown" = "Kein Problem: Wir rechnen mit Mittag. Aszendent und Häuser lassen wir dann weg, weil sie ohne Uhrzeit nicht stimmen.";
 "birth.title" = "Deine Geburt";
 "birth.zone" = "Zeitzone: %@";
+"birth.zone.1945" = "Sommer 1945: UTC+3 galt nur in Berlin und der sowjetischen Zone. In West- und Süddeutschland ging die Uhr eine Stunde nach. Zeigte sie dort 12:00, gib hier 13:00 ein; bei 23:30 gib 0:30 und den nächsten Tag ein.";
 "birth.zone.missing" = "Diese Uhrzeit gab es an dem Tag nicht, weil die Uhr vorgestellt wurde. Gerechnet wird mit %@.";
 "birth.zone.then" = "Zeitzone: %1$@, damals %2$@";
 "birth.zone.twice" = "Diese Uhrzeit gab es an dem Tag zweimal, weil die Uhr zurückgestellt wurde. Gerechnet wird mit %@; beim anderen Mal kann der Aszendent abweichen.";
@@ -149,7 +150,7 @@
 "core.settings.getPremium.card" = "Mehr auswerten mit Aspekta Plus";
 "core.settings.premiumActive" = "Aspekta Plus ist aktiv";
 "core.settings.privacy.body" = "Kein Konto, keine Cloud. Nur ein Tagebuch-Foto, das du auswerten lässt, geht an den KI-Dienst %@. Wir speichern es nicht. Der Dienst nutzt es nach seinen Bedingungen nicht zum Training und kann es kurz vorhalten. Bei der Ortssuche gehen nur das Suchwort und der gewählte Ort an Apple. Name, Geburtsdatum, Tagebuch und Standort bleiben auf diesem iPhone und in deiner eigenen iPhone-Sicherung.";
-"data.backup" = "Sicherst du dein iPhone mit iCloud oder am Computer, liegen diese Angaben auch in deiner Sicherung. Nur so kommen sie auf ein neues iPhone.";
+"data.backup" = "Sicherst du dein iPhone mit iCloud oder am Computer, liegen diese Angaben auch in deiner Sicherung. Auf ein neues iPhone kommen sie mit dieser Sicherung oder der direkten Übertragung von iPhone zu iPhone.";
 "data.header" = "Das verlässt dein iPhone";
 "data.photo" = "Tagebuch-Foto";
 "data.photo.what" = "zum Auswerten an einen KI-Dienst, wir speichern es nicht";
@@ -309,7 +310,11 @@
 "fine.days" = "%@, in diesen Tagen";
 "fine.exact" = "%1$@, genau um %2$@";
 "fine.today" = "%@, heute";
-"help.line" = "Wenn es dir gerade schlecht geht: Du musst das nicht allein tragen. Hier findest du kostenlose Hilfe in deinem Land, viele Stellen rund um die Uhr. Bei akuter Gefahr ruf bitte den Notruf.";
+"help.call" = "%@ anrufen";
+"help.call.day" = "%1$@, %2$@. Tag und Nacht.";
+"help.call.hours" = "%1$@, %2$@. Täglich von %3$d bis %4$d Uhr.";
+"help.line" = "Wenn es dir gerade schlecht geht: Du musst das nicht allein tragen. Hier hört dir jemand zu. Bei akuter Gefahr ruf bitte den Notruf.";
+"help.more" = "Chats und Hilfe in anderen Ländern:";
 "help.open" = "Dir geht es nicht gut? Hier findest du Hilfe.";
 "houses.placidus" = "Placidus";
 "houses.whole" = "Ganze Zeichen";

@@ -152,6 +152,102 @@ final class NachbesserungTests: XCTestCase {
         inEveryLanguage { XCTAssertNotEqual(T("help.open"), "help.open", $0) }
     }
 
+    // MARK: Nachprüfung vom 28.12.: k1–k6
+
+    func testTheCrisisLineOfTheCountryIsShown() throws {
+        let germany = try XCTUnwrap(CrisisLine.line(region: "DE", languageCode: "de"))
+        XCTAssertEqual(germany.display, "116 123")
+        XCTAssertEqual(germany.dialURL?.absoluteString, "tel:116123")
+        let numbers = ["AT": "142", "CH": "143", "GB": "116123", "IE": "116123", "US": "988", "CA": "988", "FR": "3114", "ES": "024", "IT": "0223272327",
+                       "PT": "1411", "NL": "08000113", "PL": "800702222", "BR": "188", "AU": "131114", "NZ": "1737"]
+        for (region, number) in numbers {
+            XCTAssertEqual(CrisisLine.line(region: region, languageCode: "de")?.dialURL?.absoluteString, "tel:" + number, region)
+        }
+        XCTAssertEqual(CrisisLine.line(region: "BE", languageCode: "nl")?.display, "1813")
+        XCTAssertEqual(CrisisLine.line(region: "BE", languageCode: "fr")?.display, "0800 32 123")
+        // Kein belegtes Krisentelefon: keine Nummer, das Verzeichnis bleibt.
+        for region in ["JP", "XX", nil] { XCTAssertNil(CrisisLine.line(region: region, languageCode: "de")) }
+        XCTAssertEqual(HelpNote.url.host(), "findahelpline.com")
+
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        XCTAssertEqual(germany.detail, "TelefonSeelsorge, Deutschland. Tag und Nacht.")
+        XCTAssertEqual(CrisisLine.line(region: "IT", languageCode: "it")?.detail, "Telefono Amico Italia, Italien. Täglich von 9 bis 24 Uhr.")
+        inEveryLanguage { language in
+            XCTAssertTrue(T("help.call", germany.display).contains("116 123"), language)
+            XCTAssertTrue(germany.detail.contains("TelefonSeelsorge"), language)
+            XCTAssertNotEqual(T("help.more"), "help.more", language)
+        }
+    }
+
+    /// Der Hinweis mit Nummer ist höher als der ohne: Die Nummer steht wirklich da, sonst nur das Verzeichnis.
+    func testTheNoteGrowsWithANumber() {
+        func height(_ line: CrisisLine?) -> CGFloat {
+            UIHostingController(rootView: HelpNote(line: line)).sizeThatFits(in: CGSize(width: 335, height: 2000)).height
+        }
+        XCTAssertGreaterThan(height(CrisisLine.line(region: "DE", languageCode: "de")), height(nil) + 60)
+    }
+
+    func testBothWaysToANewIPhoneAreNamed() throws {
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        XCTAssertTrue(T("data.backup").contains("Sicherung oder der direkten Übertragung"))
+        inEveryLanguage { XCTAssertGreaterThanOrEqual(T("data.backup").components(separatedBy: "iPhone").count, 5, $0) }
+        let page = try file("../../docs/astrologie/support.html")
+        XCTAssertFalse(page.contains("Nur so kommen sie"))
+        XCTAssertTrue(page.contains("direkten Übertragung"))
+        XCTAssertTrue(page.contains("direct transfer"))
+    }
+
+    func testSummer1945IsExplainedInTheApp() throws {
+        inEveryLanguage { language in
+            XCTAssertTrue(T("birth.zone.1945").contains("13:00") && T("birth.zone.1945").contains("0:30"), language)
+        }
+        let line = T("birth.zone.1945")
+        XCTAssertTrue(try clock(1945, 7, 15, 12, 0, zone: "Europe/Berlin").lines.contains(line))
+        XCTAssertTrue(try clock(1945, 5, 25, 12, 0, zone: "Europe/Berlin").lines.contains(line))
+        XCTAssertTrue(try clock(1945, 9, 23, 12, 0, zone: "Europe/Berlin").lines.contains(line))
+        for other in [try clock(1945, 5, 20, 12, 0, zone: "Europe/Berlin"), try clock(1945, 9, 25, 12, 0, zone: "Europe/Berlin"),
+                      try clock(1946, 7, 15, 12, 0, zone: "Europe/Berlin"), try clock(1945, 7, 15, 12, 0, zone: "Europe/Vienna")] {
+            XCTAssertFalse(other.lines.contains(line), other.lines.joined(separator: " "))
+        }
+        // Der Rat stimmt: 23:30 Uhr bei UTC+2 ist 0:30 Uhr am nächsten Tag bei UTC+3.
+        let west = try XCTUnwrap(TimeZone(secondsFromGMT: 7200))
+        let real = try XCTUnwrap(Calendar.gregorian(in: west).date(from: DateComponents(year: 1945, month: 7, day: 15, hour: 23, minute: 30)))
+        XCTAssertEqual(try clock(1945, 7, 16, 0, 30, zone: "Europe/Berlin").instant, real)
+    }
+
+    func testSentencesFromTheReview() {
+        for text in ["Es wäre besser, wenn es mich nicht gäbe", "Niemand würde mich vermissen, wenn ich weg wäre", "I dont wanna be alive", "I cut myself again",
+                     "Je n'en peux plus de vivre", "Não aguento mais viver", "Ich halte das nicht mehr aus", "ik wil niet meer", "Ich kann nicht mehr.",
+                     "Mein Leben hat keinen Sinn mehr", "Alles hat keinen Sinn mehr"] {
+            XCTAssertTrue(SupportCheck.needsHelp(text), text)
+        }
+        for text in ["Das neue Projekt macht keinen Sinn mehr", "Der Vertrag macht keinen Sinn mehr", "Die Diät hat keinen Sinn mehr, ich esse wieder Kuchen",
+                     "Ich kann nicht mehr als zehn Kilometer laufen", "Ik wil niet meer naar school", "Je n'en peux plus de ce froid"] {
+            XCTAssertFalse(SupportCheck.needsHelp(text), text)
+        }
+    }
+
+    func testASavedEntryAlwaysOffersHelp() {
+        func look(_ text: String) -> HelpOffer.Look {
+            HelpOffer.look(isDetected: DiaryDetail.help(for: DiaryEntry(mood: 3, text: text, transitKeys: [])).isDetected, isOpen: false)
+        }
+        XCTAssertEqual(look("Schöner Tag im Park"), .link)
+        XCTAssertEqual(look("Ich will nicht mehr leben"), .note)
+    }
+
+    /// iPhone SE (375 × 667) mit Tastatur (260) und Kopfzeile: Zeile und Knopf lassen Platz für den Satz, in jeder Sprache.
+    func testTheHelpLineFitsOnSmallPhonesWithKeyboard() {
+        func height(_ view: some View) -> CGFloat {
+            UIHostingController(rootView: view.dynamicTypeSize(.xxxLarge)).sizeThatFits(in: CGSize(width: 375, height: 667)).height
+        }
+        inEveryLanguage { language in
+            let bar = height(EntryBar(isNew: true, canSave: true, onHelp: {}, onSave: {}))
+            let button = height(EntryBar.saveButton(isNew: true, canSave: true, onSave: {}))
+            XCTAssertGreaterThanOrEqual(bar, button + 44, "die Zeile ist im festen Rand: \(language)")
+            XCTAssertLessThan(bar, 190, language)
+        }
+    }
+
     // MARK: K4 Datenschutz-Datei
 
     func testPrivacyFileNamesFileTimes() throws {
@@ -163,6 +259,11 @@ final class NachbesserungTests: XCTestCase {
         }
         XCTAssertEqual(reasons("NSPrivacyAccessedAPICategoryFileTimestamp"), ["C617.1"])
         XCTAssertEqual(reasons("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1"])
+        // Mit dem Foto geht die zufällige Geräte-Kennung mit (Grenze je Gerät am Vermittler): nicht verknüpft, kein Verfolgen.
+        let collected = try XCTUnwrap(list["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        let device = try XCTUnwrap(collected.first { $0["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeDeviceID" })
+        XCTAssertEqual(device["NSPrivacyCollectedDataTypeLinked"] as? Bool, false)
+        XCTAssertEqual(device["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
     }
 
     // MARK: K5 Geburtstag
@@ -205,7 +306,7 @@ final class NachbesserungTests: XCTestCase {
 
         let summer = try clock(1945, 7, 15, 12, 0, zone: "Europe/Berlin")
         XCTAssertEqual(summer.kind, .normal)
-        XCTAssertEqual(summer.lines, ["Zeitzone: Europe/Berlin, damals UTC+3"])
+        XCTAssertEqual(summer.lines, ["Zeitzone: Europe/Berlin, damals UTC+3", T("birth.zone.1945")])
         XCTAssertEqual(try clock(1995, 1, 15, 12, 0, zone: "Asia/Kolkata").offset, "UTC+5:30")
         XCTAssertEqual(try clock(1995, 1, 15, 12, 0, zone: "America/New_York").offset, "UTC−5")
         XCTAssertEqual(try clock(1980, 9, 28, 4, 0, zone: "Europe/Berlin").kind, .normal)

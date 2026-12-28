@@ -60,6 +60,7 @@
 "birth.time.unknown" = "Sem problema: usamos o meio-dia. Deixamos de fora o ascendente e as casas, porque sem hora não são confiáveis.";
 "birth.title" = "O seu nascimento";
 "birth.zone" = "Fuso horário: %@";
+"birth.zone.1945" = "Verão de 1945: UTC+3 valia só em Berlim e na zona soviética. No oeste e no sul da Alemanha o relógio estava uma hora atrás. Se lá marcava 12:00, digite aqui 13:00; para 23:30, digite 0:30 e o dia seguinte.";
 "birth.zone.missing" = "Essa hora não existiu nesse dia, porque o relógio foi adiantado. Calculamos com %@.";
 "birth.zone.then" = "Fuso horário: %1$@, na época %2$@";
 "birth.zone.twice" = "Essa hora aconteceu duas vezes nesse dia, porque o relógio foi atrasado. Calculamos com %@; na outra, o ascendente pode ser diferente.";
@@ -149,7 +150,7 @@
 "core.settings.getPremium.card" = "Mais análises com o Aspekta Plus";
 "core.settings.premiumActive" = "O Aspekta Plus está ativo";
 "core.settings.privacy.body" = "Sem conta, sem nuvem. Só uma foto do diário que mandar analisar vai para o serviço de IA %@. Não a armazenamos. Segundo as suas condições, o serviço não a usa para treino e pode conservá-la por pouco tempo. Na pesquisa de local, à Apple só vão a palavra pesquisada e o local escolhido. Nome, data de nascimento, diário e localização ficam neste iPhone e no seu próprio backup.";
-"data.backup" = "Se você faz backup do iPhone no iCloud ou no computador, estes dados também ficam no seu backup. Só assim eles chegam a um iPhone novo.";
+"data.backup" = "Se você faz backup do iPhone no iCloud ou no computador, estes dados também ficam no seu backup. Eles chegam a um iPhone novo com esse backup ou com a transferência direta de iPhone para iPhone.";
 "data.header" = "O que sai do seu iPhone";
 "data.photo" = "Foto do diário";
 "data.photo.what" = "para um serviço de IA analisar, não a guardamos";
@@ -309,7 +310,11 @@
 "fine.days" = "%@, nestes dias";
 "fine.exact" = "%1$@, exato às %2$@";
 "fine.today" = "%@, hoje";
-"help.line" = "Se você está passando por um momento difícil, não precisa carregar isso sem ajuda. Aqui você encontra apoio gratuito no seu país, muitas vezes a qualquer hora. Em perigo imediato, ligue para a emergência.";
+"help.call" = "Ligar para %@";
+"help.call.day" = "%1$@, %2$@. Dia e noite.";
+"help.call.hours" = "%1$@, %2$@. Todos os dias das %3$dh às %4$dh.";
+"help.line" = "Se você está passando por um momento difícil, não precisa carregar isso sem ajuda. Aqui há alguém para ouvir você. Em perigo imediato, ligue para a emergência.";
+"help.more" = "Chats e ajuda em outros países:";
 "help.open" = "Não está bem? Aqui você encontra ajuda.";
 "houses.placidus" = "Placidus";
 "houses.whole" = "Signos inteiros";

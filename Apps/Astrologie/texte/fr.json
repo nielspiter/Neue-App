@@ -150,7 +150,7 @@
  "pattern.wait": "Encore %d jours, puis Aspekta vérifie si le ciel et ton humeur sont liés.",
  "pattern.none": "%d jours vérifiés : ton humeur ne montre de lien visible avec aucun angle. C’est aussi un résultat honnête.",
  "pattern.caveat": "Un lien, pas une preuve : le hasard produit cela dans environ 5 journaux sur 100 au plus.",
- "help.line": "Si ça va mal en ce moment : tu n’as pas à porter ça seul·e. Tu trouves ici de l’aide gratuite dans ton pays, souvent jour et nuit. En cas de danger immédiat, appelle les urgences.",
+ "help.line": "Si ça va mal en ce moment : tu n’as pas à porter ça seul·e. Ici, quelqu’un t’écoute. En cas de danger immédiat, appelle les urgences.",
  "sky.title": "Le ciel au-dessus de toi",
  "sky.text": "Lève ton iPhone vers le ciel. Aspekta montre où se trouvent le Soleil, la Lune et les planètes en ce moment – même sous l’horizon.",
  "sky.private": "L’image de la caméra et la position restent sur l’appareil.",
@@ -597,5 +597,10 @@
  "birth.zone.then": "Fuseau horaire : %1$@, à l’époque %2$@",
  "birth.zone.twice": "Cette heure a existé deux fois ce jour-là, car l’horloge a été reculée. Nous calculons avec %@ ; pour l’autre, l’ascendant peut différer.",
  "birth.zone.missing": "Cette heure n’a pas existé ce jour-là, car l’horloge a été avancée. Nous calculons avec %@.",
- "data.backup": "Si tu sauvegardes ton iPhone avec iCloud ou sur un ordinateur, ces informations se trouvent aussi dans ta sauvegarde. C’est leur seul moyen d’arriver sur un nouvel iPhone."
+ "data.backup": "Si tu sauvegardes ton iPhone avec iCloud ou sur un ordinateur, ces informations se trouvent aussi dans ta sauvegarde. Elles arrivent sur un nouvel iPhone par cette sauvegarde ou par le transfert direct d’iPhone à iPhone.",
+ "help.call": "Appeler le %@",
+ "help.call.day": "%1$@, %2$@. Jour et nuit.",
+ "help.call.hours": "%1$@, %2$@. Tous les jours de %3$d h à %4$d h.",
+ "help.more": "Chats et aide dans d’autres pays :",
+ "birth.zone.1945": "Été 1945 : UTC+3 ne valait qu’à Berlin et dans la zone soviétique. Dans l’ouest et le sud de l’Allemagne, l’horloge avait une heure de retard. Si elle y affichait 12:00, saisis ici 13:00 ; pour 23:30, saisis 0:30 et le jour suivant."
 }

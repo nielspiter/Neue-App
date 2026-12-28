@@ -150,7 +150,7 @@
  "pattern.wait": "Ancora %d giorni, poi Aspekta controlla se cielo e umore sono collegati.",
  "pattern.none": "%d giorni verificati: il tuo umore non mostra legami visibili con nessun angolo. Anche questo è un risultato onesto.",
  "pattern.caveat": "Un legame, non una prova: il caso produce qualcosa del genere al massimo in circa 5 diari su 100.",
- "help.line": "Se stai passando un momento difficile: non devi portarlo da solo o da sola. Qui trovi aiuto gratuito nel tuo Paese, spesso a ogni ora. In pericolo immediato chiama i soccorsi.",
+ "help.line": "Se stai passando un momento difficile: non devi portarlo da solo o da sola. Qui c'è qualcuno che ti ascolta. In pericolo immediato chiama i soccorsi.",
  "sky.title": "Il cielo sopra di te",
  "sky.text": "Alza l'iPhone verso il cielo. Aspekta mostra dove si trovano ora il Sole, la Luna e i pianeti – anche sotto l'orizzonte.",
  "sky.private": "Immagine della fotocamera e posizione restano sul dispositivo.",
@@ -597,5 +597,10 @@
  "birth.zone.then": "Fuso orario: %1$@, allora %2$@",
  "birth.zone.twice": "Quell'ora c'è stata due volte quel giorno, perché l'orologio è stato spostato indietro. Calcoliamo con %@; con l'altra l'ascendente può essere diverso.",
  "birth.zone.missing": "Quell'ora non c'è stata quel giorno, perché l'orologio è stato spostato in avanti. Calcoliamo con %@.",
- "data.backup": "Se fai il backup dell'iPhone su iCloud o sul computer, questi dati sono anche nel tuo backup. Solo così arrivano su un nuovo iPhone."
+ "data.backup": "Se fai il backup dell'iPhone su iCloud o sul computer, questi dati sono anche nel tuo backup. Su un nuovo iPhone arrivano con questo backup o con il trasferimento diretto da iPhone a iPhone.",
+ "help.call": "Chiama %@",
+ "help.call.day": "%1$@, %2$@. Giorno e notte.",
+ "help.call.hours": "%1$@, %2$@. Tutti i giorni dalle %3$d alle %4$d.",
+ "help.more": "Chat e aiuto in altri Paesi:",
+ "birth.zone.1945": "Estate 1945: UTC+3 valeva solo a Berlino e nella zona sovietica. Nella Germania occidentale e meridionale l'orologio era un'ora indietro. Se lì segnava le 12:00, inserisci qui le 13:00; per le 23:30 inserisci le 0:30 e il giorno dopo."
 }

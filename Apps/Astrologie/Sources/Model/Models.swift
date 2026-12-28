@@ -167,14 +167,22 @@ struct BirthClock: Equatable {
         return "UTC" + (seconds < 0 ? "−" : "+") + String(minutes / 60) + (minutes % 60 == 0 ? "" : String(format: ":%02d", minutes % 60))
     }
 
-    /// Erste Zeile: Zeitzone mit Versatz. Zweite nur bei doppelter oder fehlender Uhrzeit.
+    /// 24. Mai bis 24. September 1945: UTC+3 galt nur in Berlin und der sowjetischen Zone, das iPhone nimmt es für ganz Deutschland.
+    var isSummer1945: Bool {
+        zone.identifier == "Europe/Berlin" && zone.secondsFromGMT(for: instant) == 3 * 3600
+            && Calendar.gregorian(in: zone).component(.year, from: instant) == 1945
+    }
+
+    /// Erste Zeile: Zeitzone mit Versatz. Weitere nur bei doppelter oder fehlender Uhrzeit und im Sommer 1945.
     var lines: [String] {
-        let first = T("birth.zone.then", zone.identifier, offset)
+        var lines = [T("birth.zone.then", zone.identifier, offset)]
         switch kind {
-        case .normal: return [first]
-        case .twice: return [first, T("birth.zone.twice", offset)]
-        case .missing: return [first, T("birth.zone.missing", DateText.time(instant, zone: zone))]
+        case .normal: break
+        case .twice: lines.append(T("birth.zone.twice", offset))
+        case .missing: lines.append(T("birth.zone.missing", DateText.time(instant, zone: zone)))
         }
+        if isSummer1945 { lines.append(T("birth.zone.1945")) }
+        return lines
     }
 }
 

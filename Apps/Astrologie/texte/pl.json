@@ -150,7 +150,7 @@
  "pattern.wait": "Jeszcze %d dni, a Aspekta sprawdzi, czy niebo i nastrój mają związek.",
  "pattern.none": "Sprawdzono %d dni: twój nastrój nie wykazuje widocznego związku z żadnym kątem. To też uczciwy wynik.",
  "pattern.caveat": "Związek, nie dowód: przypadek daje coś takiego w najwyżej około 5 na 100 dzienników.",
- "help.line": "Jeśli jest ci teraz ciężko: nie musisz dźwigać tego w pojedynkę. Tu znajdziesz bezpłatną pomoc w swoim kraju, często całą dobę. W nagłym zagrożeniu zadzwoń na numer alarmowy.",
+ "help.line": "Jeśli jest ci teraz ciężko: nie musisz dźwigać tego w pojedynkę. Tu ktoś cię wysłucha. W nagłym zagrożeniu zadzwoń na numer alarmowy.",
  "sky.title": "Niebo nad tobą",
  "sky.text": "Unieś iPhone'a w stronę nieba. Aspekta pokazuje, gdzie są teraz Słońce, Księżyc i planety – nawet pod horyzontem.",
  "sky.private": "Obraz z kamery i lokalizacja zostają na urządzeniu.",
@@ -597,5 +597,10 @@
  "birth.zone.then": "Strefa czasowa: %1$@, wtedy %2$@",
  "birth.zone.twice": "Ta godzina wystąpiła tego dnia dwa razy, bo cofnięto zegary. Liczymy z %@; przy drugiej ascendent może być inny.",
  "birth.zone.missing": "Ta godzina nie istniała tego dnia, bo zegary przesunięto do przodu. Liczymy z %@.",
- "data.backup": "Jeśli robisz kopię zapasową iPhone’a w iCloud lub na komputerze, te dane są też w twojej kopii. Tylko tak trafią na nowego iPhone’a."
+ "data.backup": "Jeśli robisz kopię zapasową iPhone’a w iCloud lub na komputerze, te dane są też w twojej kopii. Na nowego iPhone’a trafią z tej kopii albo przez bezpośrednie przeniesienie z iPhone’a na iPhone’a.",
+ "help.call": "Zadzwoń: %@",
+ "help.call.day": "%1$@, %2$@. Dzień i noc.",
+ "help.call.hours": "%1$@, %2$@. Codziennie od %3$d:00 do %4$d:00.",
+ "help.more": "Czaty i pomoc w innych krajach:",
+ "birth.zone.1945": "Lato 1945: UTC+3 obowiązywało tylko w Berlinie i strefie radzieckiej. Na zachodzie i południu Niemiec zegar wskazywał godzinę mniej. Jeśli pokazywał tam 12:00, wpisz tu 13:00; dla 23:30 wpisz 0:30 i następny dzień."
 }

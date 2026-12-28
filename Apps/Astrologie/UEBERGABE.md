@@ -1,5 +1,9 @@
 # Übergabe Astrologie (Projekt-id „astrologie“)
 
+## Stand 28.12.2026, zweite Runde (k1–k6)
+- Krisentelefon je Land (`CrisisLine.swift`, Quellen in `APP.md`, vor Veröffentlichung nachsehen), Hilfe-Zeile fest über dem Knopf (`EntryBar`) und im gesicherten Eintrag,
+  Hinweis zum Sommer 1945, Geräte-Kennung in der Datenschutz-Datei. Neues Startargument: `-shotKeyboard YES`.
+
 ## Stand 28.12.2026: Nachbesserung nach der Funktionsprüfung (M1, K1–K8)
 - Beispiel-Auswertung nur noch für Bildschirmfotos; Hilfe immer erreichbar, Wortliste erweitert (`SupportCheck.swift`); Zeitversatz unter dem Geburtsort (`BirthClock`);
   Person änderbar; Sicherung und Export ehrlich erklärt; `C617.1`. Tests: `Tests/NachbesserungTests.swift`. Neue Startargumente: `-shotHelp YES`, `-shotEditPerson YES`.

@@ -24,6 +24,9 @@ struct DiaryEntrySheet: View {
     @State private var saveFailed = false
     @State private var confirmDiscard = false
     @State private var isSaved = false
+    /// Zählt Tipps auf die Hilfe-Zeile; ab dem ersten steht der Hinweis offen da. `-shotHelp YES`: nur für Bildschirmfotos.
+    @State private var helpTaps = UserDefaults.standard.bool(forKey: "shotHelp") ? 1 : 0
+    @FocusState private var isWriting: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
     private let firstDate: Date
 
@@ -52,6 +55,25 @@ struct DiaryEntrySheet: View {
     }
 
     var body: some View {
+        ScrollViewReader { page in
+            form
+                .onChange(of: helpTaps, initial: true) { _, taps in
+                    guard taps > 0 else { return }
+                    isWriting = false
+                    // Erst wenn die Tastatur weg ist, steht fest, wo der Hinweis zu sehen ist.
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(400))
+                        withAnimation { page.scrollTo(Self.helpID, anchor: .center) }
+                    }
+                }
+        }
+    }
+
+    private static let helpID = "help"
+
+    private var needsSupport: Bool { reading?.needsSupport == true || SupportCheck.needsHelp(text) }
+
+    private var form: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let image { DiaryPhoto(image: image, height: 194) }
@@ -68,13 +90,18 @@ struct DiaryEntrySheet: View {
                 TextField(T("diary.sentence.placeholder"), text: $text, axis: .vertical)
                     .font(InkFont.text(17))
                     .lineLimit(1...5)
+                    .focused($isWriting)
                     .padding(16)
                     .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .padding(.top, 8)
                 Text(T("diary.private")).font(InkFont.small()).foregroundStyle(Ink.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
-                HelpOffer(isDetected: reading?.needsSupport == true || SupportCheck.needsHelp(text))
+                switch HelpOffer.look(isDetected: needsSupport, isOpen: helpTaps > 0) {
+                case .note: HelpNote().padding(.top, 16).id(Self.helpID)
+                // Sonst steht die Zeile fest über dem Knopf (`EntryBar`), auch über der Tastatur.
+                case .link: if big { HelpLink { helpTaps += 1 } }
+                }
                 if let reading, !reading.reflection.isEmpty {
                     InkLabel(text: T("diary.reflection")).padding(.top, 22)
                     Text(reading.reflection).font(InkFont.text(17)).foregroundStyle(Ink.ink)
@@ -85,7 +112,7 @@ struct DiaryEntrySheet: View {
                 }
                 .padding(.top, 20)
                 // Bei großer Schrift rollt der Knopf mit, statt den halben Bildschirm zu verdecken.
-                if big { saveButton.padding(.top, 20) }
+                if big { EntryBar.saveButton(isNew: editing == nil, canSave: mood != nil, onSave: save).padding(.top, 20) }
             }
             .padding(.horizontal, Ink.gutter)
             .padding(.bottom, 20)
@@ -93,7 +120,7 @@ struct DiaryEntrySheet: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .top, spacing: 0) { head }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !big { saveButton.padding(.horizontal, Ink.gutter).padding(.vertical, 10).background(Ink.sheet.ignoresSafeArea()) }
+            if !big { EntryBar(isNew: editing == nil, canSave: mood != nil, onHelp: { helpTaps += 1 }, onSave: save) }
         }
         .background(Ink.sheet.ignoresSafeArea())
         .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
@@ -103,6 +130,12 @@ struct DiaryEntrySheet: View {
         }
         .interactiveDismissDisabled(hasChanges)
         .dynamicTypeSize(...InkFont.largest)
+        .task {
+            // Nur für Bildschirmfotos: mit offener Tastatur.
+            guard UserDefaults.standard.bool(forKey: "shotKeyboard") else { return }
+            try? await Task.sleep(for: .milliseconds(600))
+            isWriting = true
+        }
     }
 
     /// Kreuz links, in der Mitte der Tag, zu dem der Eintrag gehört.
@@ -126,10 +159,6 @@ struct DiaryEntrySheet: View {
     private var dayTitle: String {
         let today = Calendar.current.isDate(date, inSameDayAs: SkyClock.now)
         return today ? T("diary.today", DateText.dayMonth(date)) : (big ? DateText.dayMonth(date) : DateText.day(date))
-    }
-
-    private var saveButton: some View {
-        InkButton(title: T(editing == nil ? "diary.save" : "common.save"), action: save).disabled(mood == nil)
     }
 
     /// Satz unter den Stichworten; nil, wenn nichts verschickt wurde.
@@ -164,8 +193,31 @@ struct DiaryEntrySheet: View {
     }
 }
 
-/// Ruhiger Hilfe-Hinweis bei belastenden Worten, mit antippbarer Adresse.
+/// Unterer Rand des Blatts: die Hilfe-Zeile und der Knopf. Er steht fest, auch über der Tastatur; ein Foto oder ein langer Satz verdeckt die Hilfe nie.
+struct EntryBar: View {
+    let isNew: Bool
+    let canSave: Bool
+    let onHelp: () -> Void
+    let onSave: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HelpLink(action: onHelp)
+            Self.saveButton(isNew: isNew, canSave: canSave, onSave: onSave)
+        }
+        .padding(.horizontal, Ink.gutter)
+        .padding(.bottom, 10)
+        .background(Ink.sheet.ignoresSafeArea())
+    }
+
+    static func saveButton(isNew: Bool, canSave: Bool, onSave: @escaping () -> Void) -> some View {
+        InkButton(title: T(isNew ? "diary.save" : "common.save"), action: onSave).disabled(!canSave)
+    }
+}
+
+/// Ruhiger Hilfe-Hinweis: das Krisentelefon des Landes zum Antippen, darunter das weltweite Verzeichnis.
 struct HelpNote: View {
+    var line: CrisisLine? = CrisisLine.current
     /// Weltweites Verzeichnis kostenloser Krisen-Telefone und -Chats, nach Land.
     static let url = URL(string: "https://findahelpline.com")!
 
@@ -175,6 +227,23 @@ struct HelpNote: View {
                 .font(InkFont.text(15))
                 .foregroundStyle(Ink.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            if let line, let dial = line.dialURL {
+                Link(destination: dial) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "phone.fill").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
+                        Text(T("help.call", line.display)).underline()
+                    }
+                    .font(InkFont.text(19, weight: .semibold))
+                    .foregroundStyle(Ink.midnight)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                Text(line.detail).font(InkFont.small()).foregroundStyle(Ink.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("help.more")).font(InkFont.text(15)).foregroundStyle(Ink.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
+            }
             Link(destination: Self.url) {
                 HStack(spacing: 6) {
                     Text(verbatim: "findahelpline.com").underline()
@@ -206,15 +275,24 @@ struct HelpOffer: View {
         switch Self.look(isDetected: isDetected, isOpen: isOpen) {
         case .note: HelpNote().padding(.top, 16)
         case .link:
-            Button { isOpen = true } label: {
-                Text(T("help.open")).font(InkFont.small()).underline().foregroundStyle(Ink.mute)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            HelpLink { isOpen = true }
         }
+    }
+}
+
+/// Die leise Zeile „Dir geht es nicht gut?“.
+struct HelpLink: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(T("help.open")).font(InkFont.small()).underline().foregroundStyle(Ink.mute)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -724,7 +802,7 @@ struct DiaryDetail: View {
                             }
                         }
                     }
-                    if SupportCheck.needsHelp(entry.text) { HelpNote() }
+                    Self.help(for: entry)
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Text(T("diary.delete")).font(InkFont.text(15)).foregroundStyle(.red).frame(minHeight: 44).contentShape(Rectangle())
                     }
@@ -733,6 +811,7 @@ struct DiaryDetail: View {
                 .padding(20)
             }
         }
+        .defaultScrollAnchor(ShotArgs.anchor)
         .clearsTabBar()
         .background(Ink.sheet.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
@@ -751,6 +830,9 @@ struct DiaryDetail: View {
         }
         .alert(T("diary.save.failed"), isPresented: $deleteFailed) { Button("OK", role: .cancel) {} }
     }
+
+    /// Bei belastenden Worten steht der Hinweis gleich da, sonst die leise Zeile.
+    static func help(for entry: DiaryEntry) -> HelpOffer { HelpOffer(isDetected: SupportCheck.needsHelp(entry.text)) }
 
     private func delete() {
         isGone = true   // Die Ansicht darf den gelöschten Eintrag nicht mehr lesen.

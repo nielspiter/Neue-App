@@ -150,7 +150,7 @@
  "pattern.wait": "Faltam %d dias para o Aspekta verificar se o céu e o humor estão ligados.",
  "pattern.none": "%d dias verificados: o seu humor não mostra relação visível com nenhum ângulo. Isso também é um resultado honesto.",
  "pattern.caveat": "Uma relação, não uma prova: o acaso produz algo assim em cerca de 5 de cada 100 diários no máximo.",
- "help.line": "Se você está passando por um momento difícil, não precisa carregar isso sem ajuda. Aqui você encontra apoio gratuito no seu país, muitas vezes a qualquer hora. Em perigo imediato, ligue para a emergência.",
+ "help.line": "Se você está passando por um momento difícil, não precisa carregar isso sem ajuda. Aqui há alguém para ouvir você. Em perigo imediato, ligue para a emergência.",
  "sky.title": "O céu acima de você",
  "sky.text": "Aponte o iPhone para o céu. O Aspekta mostra onde estão agora o Sol, a Lua e os planetas – mesmo abaixo do horizonte.",
  "sky.private": "A imagem da câmera e a localização ficam no dispositivo.",
@@ -597,5 +597,10 @@
  "birth.zone.then": "Fuso horário: %1$@, na época %2$@",
  "birth.zone.twice": "Essa hora aconteceu duas vezes nesse dia, porque o relógio foi atrasado. Calculamos com %@; na outra, o ascendente pode ser diferente.",
  "birth.zone.missing": "Essa hora não existiu nesse dia, porque o relógio foi adiantado. Calculamos com %@.",
- "data.backup": "Se você faz backup do iPhone no iCloud ou no computador, estes dados também ficam no seu backup. Só assim eles chegam a um iPhone novo."
+ "data.backup": "Se você faz backup do iPhone no iCloud ou no computador, estes dados também ficam no seu backup. Eles chegam a um iPhone novo com esse backup ou com a transferência direta de iPhone para iPhone.",
+ "help.call": "Ligar para %@",
+ "help.call.day": "%1$@, %2$@. Dia e noite.",
+ "help.call.hours": "%1$@, %2$@. Todos os dias das %3$dh às %4$dh.",
+ "help.more": "Chats e ajuda em outros países:",
+ "birth.zone.1945": "Verão de 1945: UTC+3 valia só em Berlim e na zona soviética. No oeste e no sul da Alemanha o relógio estava uma hora atrás. Se lá marcava 12:00, digite aqui 13:00; para 23:30, digite 0:30 e o dia seguinte."
 }

@@ -60,6 +60,7 @@
 "birth.time.unknown" = "Nie szkodzi: liczymy z południem. Pomijamy wtedy ascendent i domy, bo bez godziny nie są wiarygodne.";
 "birth.title" = "Twoje urodziny";
 "birth.zone" = "Strefa czasowa: %@";
+"birth.zone.1945" = "Lato 1945: UTC+3 obowiązywało tylko w Berlinie i strefie radzieckiej. Na zachodzie i południu Niemiec zegar wskazywał godzinę mniej. Jeśli pokazywał tam 12:00, wpisz tu 13:00; dla 23:30 wpisz 0:30 i następny dzień.";
 "birth.zone.missing" = "Ta godzina nie istniała tego dnia, bo zegary przesunięto do przodu. Liczymy z %@.";
 "birth.zone.then" = "Strefa czasowa: %1$@, wtedy %2$@";
 "birth.zone.twice" = "Ta godzina wystąpiła tego dnia dwa razy, bo cofnięto zegary. Liczymy z %@; przy drugiej ascendent może być inny.";
@@ -149,7 +150,7 @@
 "core.settings.getPremium.card" = "Więcej analiz z Aspekta Plus";
 "core.settings.premiumActive" = "Aspekta Plus jest aktywne";
 "core.settings.privacy.body" = "Bez konta i bez chmury. Tylko zdjęcie z dziennika, które dasz do analizy, trafia do usługi AI %@. Nie zapisujemy go. Zgodnie z warunkami usługa nie używa go do trenowania i może je krótko przechować. Przy wyszukiwaniu miejsca do Apple trafia tylko szukane słowo i wybrane miejsce. Imię, data urodzenia, dziennik i lokalizacja zostają na tym iPhonie i w twojej własnej kopii zapasowej.";
-"data.backup" = "Jeśli robisz kopię zapasową iPhone’a w iCloud lub na komputerze, te dane są też w twojej kopii. Tylko tak trafią na nowego iPhone’a.";
+"data.backup" = "Jeśli robisz kopię zapasową iPhone’a w iCloud lub na komputerze, te dane są też w twojej kopii. Na nowego iPhone’a trafią z tej kopii albo przez bezpośrednie przeniesienie z iPhone’a na iPhone’a.";
 "data.header" = "Co opuszcza twojego iPhone'a";
 "data.photo" = "Zdjęcie do dziennika";
 "data.photo.what" = "do usługi AI do analizy, nie zapisujemy go";
@@ -309,7 +310,11 @@
 "fine.days" = "%@, w tych dniach";
 "fine.exact" = "%1$@, dokładnie o %2$@";
 "fine.today" = "%@, dzisiaj";
-"help.line" = "Jeśli jest ci teraz ciężko: nie musisz dźwigać tego w pojedynkę. Tu znajdziesz bezpłatną pomoc w swoim kraju, często całą dobę. W nagłym zagrożeniu zadzwoń na numer alarmowy.";
+"help.call" = "Zadzwoń: %@";
+"help.call.day" = "%1$@, %2$@. Dzień i noc.";
+"help.call.hours" = "%1$@, %2$@. Codziennie od %3$d:00 do %4$d:00.";
+"help.line" = "Jeśli jest ci teraz ciężko: nie musisz dźwigać tego w pojedynkę. Tu ktoś cię wysłucha. W nagłym zagrożeniu zadzwoń na numer alarmowy.";
+"help.more" = "Czaty i pomoc w innych krajach:";
 "help.open" = "Źle się czujesz? Tu znajdziesz pomoc.";
 "houses.placidus" = "Placidus";
 "houses.whole" = "Całe znaki";

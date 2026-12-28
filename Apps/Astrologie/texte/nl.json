@@ -150,7 +150,7 @@
  "pattern.wait": "Nog %d dagen, dan kijkt Aspekta of hemel en stemming samenhangen.",
  "pattern.none": "%d dagen gecontroleerd: je stemming hangt met geen enkele hoek zichtbaar samen. Ook dat is een eerlijk resultaat.",
  "pattern.caveat": "Een verband, geen bewijs: toeval levert zoiets op in hoogstens zo'n 5 van de 100 dagboeken.",
- "help.line": "Gaat het even niet goed met je? Je hoeft het niet alleen te dragen. Hier vind je gratis hulp in jouw land, vaak dag en nacht. Bel bij direct gevaar het alarmnummer.",
+ "help.line": "Gaat het even niet goed met je? Je hoeft het niet alleen te dragen. Hier luistert iemand naar je. Bel bij direct gevaar het alarmnummer.",
  "sky.title": "De hemel boven je",
  "sky.text": "Houd je iPhone omhoog naar de hemel. Aspekta laat zien waar de Zon, de Maan en de planeten nu staan – ook onder de horizon.",
  "sky.private": "Camerabeeld en locatie blijven op het apparaat.",
@@ -597,5 +597,10 @@
  "birth.zone.then": "Tijdzone: %1$@, toen %2$@",
  "birth.zone.twice": "Dit tijdstip kwam die dag twee keer voor, omdat de klok werd teruggezet. We rekenen met %@; bij het andere kan de ascendant afwijken.",
  "birth.zone.missing": "Dit tijdstip bestond die dag niet, omdat de klok werd vooruitgezet. We rekenen met %@.",
- "data.backup": "Maak je een reservekopie van je iPhone met iCloud of op een computer, dan staan deze gegevens ook daarin. Alleen zo komen ze op een nieuwe iPhone."
+ "data.backup": "Maak je een reservekopie van je iPhone met iCloud of op een computer, dan staan deze gegevens ook daarin. Op een nieuwe iPhone komen ze met die reservekopie of met de directe overdracht van iPhone naar iPhone.",
+ "help.call": "Bel %@",
+ "help.call.day": "%1$@, %2$@. Dag en nacht.",
+ "help.call.hours": "%1$@, %2$@. Elke dag van %3$d tot %4$d uur.",
+ "help.more": "Chats en hulp in andere landen:",
+ "birth.zone.1945": "Zomer 1945: UTC+3 gold alleen in Berlijn en de Sovjetzone. In West- en Zuid-Duitsland liep de klok een uur achter. Stond die daar op 12:00, vul dan hier 13:00 in; vul bij 23:30 0:30 en de volgende dag in."
 }

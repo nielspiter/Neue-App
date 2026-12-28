@@ -60,6 +60,7 @@
 "birth.time.unknown" = "No problem: we use noon. We then leave out the ascendant and houses, because they aren't reliable without a time.";
 "birth.title" = "Your birth";
 "birth.zone" = "Time zone: %@";
+"birth.zone.1945" = "Summer 1945: UTC+3 applied only in Berlin and the Soviet zone. In western and southern Germany clocks were one hour behind. If the clock there showed 12:00, enter 13:00 here; for 23:30, enter 0:30 and the next day.";
 "birth.zone.missing" = "This time didn't exist that day because the clocks went forward. We use %@.";
 "birth.zone.then" = "Time zone: %1$@, %2$@ at the time";
 "birth.zone.twice" = "This time happened twice that day because the clocks went back. We use %@; for the other one the ascendant may differ.";
@@ -149,7 +150,7 @@
 "core.settings.getPremium.card" = "More analyses with Aspekta Plus";
 "core.settings.premiumActive" = "Aspekta Plus is active";
 "core.settings.privacy.body" = "No account, no cloud. Only a journal photo you choose to analyse goes to the AI service %@. We don't store it. Under its terms the service doesn't use it for training and may keep it briefly. For the place search, only the search word and the chosen place go to Apple. Name, date of birth, journal and location stay on this iPhone and in your own iPhone backup.";
-"data.backup" = "If you back up your iPhone to iCloud or a computer, this information is in your backup too. That is the only way it gets to a new iPhone.";
+"data.backup" = "If you back up your iPhone to iCloud or a computer, this information is in your backup too. It gets to a new iPhone with that backup or with the direct transfer from iPhone to iPhone.";
 "data.header" = "What leaves your iPhone";
 "data.photo" = "Journal photo";
 "data.photo.what" = "to an AI service for analysis, we don't store it";
@@ -309,7 +310,11 @@
 "fine.days" = "%@, these days";
 "fine.exact" = "%1$@, exact at %2$@";
 "fine.today" = "%@, today";
-"help.line" = "If you're having a hard time: you don't have to carry it alone. Here you'll find free help in your country, much of it around the clock. In immediate danger, please call emergency services.";
+"help.call" = "Call %@";
+"help.call.day" = "%1$@, %2$@. Day and night.";
+"help.call.hours" = "%1$@, %2$@. Daily from %3$d:00 to %4$d:00.";
+"help.line" = "If you're having a hard time: you don't have to carry it alone. Someone here will listen. In immediate danger, please call emergency services.";
+"help.more" = "Chats and help in other countries:";
 "help.open" = "Not feeling okay? Find help here.";
 "houses.placidus" = "Placidus";
 "houses.whole" = "Whole signs";

@@ -150,7 +150,7 @@
  "pattern.wait": "Faltan %d días para que Aspekta compruebe si el cielo y tu ánimo están relacionados.",
  "pattern.none": "%d días comprobados: tu ánimo no muestra relación visible con ningún ángulo. También es un resultado honesto.",
  "pattern.caveat": "Una relación, no una prueba: el azar produce algo así en unos 5 de cada 100 diarios como mucho.",
- "help.line": "Si lo estás pasando mal: no tienes que cargar con ello a solas. Aquí encuentras ayuda gratuita en tu país, a menudo a cualquier hora. En peligro inmediato, llama a emergencias.",
+ "help.line": "Si lo estás pasando mal: no tienes que cargar con ello a solas. Aquí hay alguien que te escucha. En peligro inmediato, llama a emergencias.",
  "sky.title": "El cielo sobre ti",
  "sky.text": "Levanta tu iPhone hacia el cielo. Aspekta muestra dónde están ahora el Sol, la Luna y los planetas – incluso bajo el horizonte.",
  "sky.private": "La imagen de la cámara y la ubicación se quedan en el dispositivo.",
@@ -597,5 +597,10 @@
  "birth.zone.then": "Zona horaria: %1$@, entonces %2$@",
  "birth.zone.twice": "Esa hora se repitió ese día porque se atrasó el reloj. Calculamos con %@; con la otra, el ascendente puede ser distinto.",
  "birth.zone.missing": "Esa hora no existió ese día porque se adelantó el reloj. Calculamos con %@.",
- "data.backup": "Si haces copia de seguridad del iPhone en iCloud o en un ordenador, estos datos también están en tu copia. Solo así llegan a un iPhone nuevo."
+ "data.backup": "Si haces copia de seguridad del iPhone en iCloud o en un ordenador, estos datos también están en tu copia. A un iPhone nuevo llegan con esa copia o con la transferencia directa de iPhone a iPhone.",
+ "help.call": "Llamar al %@",
+ "help.call.day": "%1$@, %2$@. Día y noche.",
+ "help.call.hours": "%1$@, %2$@. Todos los días de %3$d:00 a %4$d:00.",
+ "help.more": "Chats y ayuda en otros países:",
+ "birth.zone.1945": "Verano de 1945: UTC+3 solo regía en Berlín y en la zona soviética. En el oeste y el sur de Alemania el reloj iba una hora por detrás. Si allí marcaba las 12:00, introduce aquí las 13:00; si marcaba las 23:30, introduce las 0:30 y el día siguiente."
 }

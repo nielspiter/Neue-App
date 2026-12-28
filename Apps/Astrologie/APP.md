@@ -45,7 +45,7 @@ Regen am Fenster, Kaffee am Morgen, Abendessen zu zweit. Vorher wird kein Store-
 
 ## Schutz
 Altersgrenze 16+ (geprüft am eingegebenen Geburtsdatum), Hinweis „Unterhaltung und Selbstbeobachtung, keine Wissenschaft“ (Heute + Profil), Hilfe-Hinweis bei belastenden
-Worten im Tagebuch-Satz oder Foto (`SupportCheck`, 8 Sprachen) und immer erreichbar über eine leise Zeile beim Eintragen und im Profil (`HelpOffer`, findahelpline.com), keine Aussagen zu Gesundheit, Geld, Tod, Trennung (Texte + Rezept).
+Worten im Tagebuch-Satz oder Foto (`SupportCheck`, 8 Sprachen) und immer erreichbar über eine leise Zeile beim Eintragen und im Profil (`HelpOffer`; im Eintragen fest über dem Knopf, `EntryBar`; auch im gesicherten Eintrag; Krisentelefon des Landes `CrisisLine`, sonst findahelpline.com), keine Aussagen zu Gesundheit, Geld, Tod, Trennung (Texte + Rezept).
 
 ## Texte
 `texte/de_en.py` (DE + EN) und `texte/<sprache>.json` (fr es it pt nl pl) → `python3 Apps/Astrologie/texte/build.py`.
@@ -72,6 +72,14 @@ Der Einstieg zeigt die echte Mondphase von heute (`WelcomeDome`).
 ## Tagebuch-Tag
 Jeder Eintrag hat einen wählbaren Tag; vor 4 Uhr morgens ist der Vortag eingestellt. Die Zeitzone des Eintrags wird mitgespeichert (`zoneID`, nur auf dem Gerät), damit er nach
 einer Reise an seinem Tag bleibt. Die Stimmung ist nie vorausgewählt; das Foto gibt nur einen Hinweis. Abzeichen zählen Tage, nicht Einträge.
+
+## Krisentelefone (`CrisisLine.swift`)
+Stand 28.12.2026, nur aus Suchauszügen belegt (Seiten der Träger waren in der Arbeitsumgebung gesperrt). **Vor jeder Veröffentlichung auf der Seite des Trägers nachsehen.**
+- DE 116 123: gesund.bund.de, hamburg.de · AT 142: telefonseelsorge.at · CH 143: bag.admin.ch · GB, IE 116 123: samaritans.org
+- US 988: samhsa.gov, usa.gov · CA 988: canada.ca, 988.ca · FR 3114: sante.gouv.fr · ES 024: sanidad.gob.es
+- IT 02 2327 2327 (9 bis 24 Uhr): telefonoamico.it · PT 1411: portugal.gov.pt · NL 0800 0113: rijksoverheid.nl, 113.nl
+- BE 1813: findahelpline.com, opgroeien.be; 0800 32 123: findahelpline.com, preventionsuicide.be · PL 800 70 2222: gov.pl
+- BR 188: cvv.org.br, senado.leg.br · AU 13 11 14: lifeline.org.au, healthdirect.gov.au · NZ 1737: 1737.org.nz, mentalhealth.org.nz
 
 ## Foto-Auswertung ohne Adresse
 Fehlt im Bau `ProxyBaseURL`, sagt die App „Es wurde nichts verschickt“; kein Eintrag, kein Zähler. Das Beispiel `DemoDiary.json` gibt es nur mit `-shotScan YES` (`AppRecipe.demoResult`).
