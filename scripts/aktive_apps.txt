@@ -1,2 +1,1 @@
-# App-Zweig claude/flugtracker-leitbild: nur die eigene App bauen (wie Kartenwert/JagdKarte auf ihren Zweigen). Nicht in den Sammelzweig übernehmen.
 Startbahn
