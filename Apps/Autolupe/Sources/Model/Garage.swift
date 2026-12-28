@@ -275,6 +275,7 @@ final class GarageStore {
             inspection.update(.interior) {
                 $0.warningLightsCleared = cleared
                 $0.clearedLights = nil
+                $0.confirmedLights = nil
             }
             for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
                 inspection.findings[i].dismissed = cleared
@@ -291,12 +292,24 @@ final class GarageStore {
             let isAllOff = record.warningLights.allSatisfy(off.contains)
             inspection.update(.interior) {
                 $0.clearedLights = off.sorted()
+                $0.confirmedLights = $0.confirmedLights?.filter { $0 != name }
                 $0.warningLightsCleared = isAllOff
             }
             for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
                 if inspection.findings[i].title.localizedCaseInsensitiveContains(name) { inspection.findings[i].dismissed = cleared }
             }
         }
+    }
+
+    /// „Ja, leuchtet auch bei gelöster Handbremse“: Jetzt gilt der Stopp.
+    func confirmLight(_ name: String, in inspectionID: UUID) {
+        setWarningLight(name, cleared: false, in: inspectionID)
+        change(inspectionID) { $0.update(.interior) { $0.confirmedLights = Set($0.confirmedLights ?? []).union([name]).sorted() } }
+    }
+
+    /// Der Nutzer hat eine Achse nachgemessen (oder nimmt das zurück).
+    func setTreadChecked(front: Bool, _ checked: Bool, in inspectionID: UUID) {
+        change(inspectionID) { $0.update(.tires) { if front { $0.treadFrontChecked = checked } else { $0.treadRearChecked = checked } } }
     }
 
     /// Antwort auf „Ist das derselbe Schaden?“.
@@ -346,13 +359,30 @@ final class GarageStore {
         if counts, data.freeInspectionID == nil { data.freeInspectionID = inspectionID }
         let files = storePhotos(images, inspectionID: inspectionID, station: station)
         let old = before?.photos ?? []
+        // Beispiel und echte Auswertung werden nie gemischt.
+        let last = before.flatMap { $0.done && $0.isDemo == isDemo ? $0 : nil }
+        var unused: [String] = []
         change(inspectionID) { inspection in
             let earlier = inspection.findings.filter { $0.station == station }
             inspection.findings.removeAll { $0.station == station }
-            let photos = images.isEmpty ? old : files
-            let found = analysis.findings(for: station, photoCount: photos.count)
-            // Dieselben Fotos, neu ausgewertet: „Stimmt nicht“ und die Antwort zu doppelten Schäden gelten weiter.
-            inspection.findings.append(contentsOf: images.isEmpty ? Self.carried(from: earlier, to: found) : found)
+            let found = analysis.findings(for: station, photoCount: images.isEmpty ? old.count : files.count)
+            let merged: Merged
+            if images.isEmpty {
+                // Dieselben Fotos, neu ausgewertet: „Stimmt nicht“ und die Antwort zu doppelten Schäden gelten weiter.
+                let kept = earlier.filter { $0.isCarried == true }
+                merged = Merged(findings: Self.carried(from: earlier.filter { $0.isCarried != true }, to: found) + kept, photos: old)
+            } else {
+                merged = Self.merged(earlier: last == nil ? [] : earlier, found: found, station: station,
+                                     sawFront: analysis.treadFront != nil, sawRear: analysis.treadRear != nil,
+                                     keepsTread: Self.isLowTreadKept(last, analysis), old: old, new: files)
+            }
+            let photos = merged.photos
+            unused = old.filter { !photos.contains($0) }
+            inspection.findings.append(contentsOf: merged.findings)
+            let active = inspection.warningLights
+            let kept = station == .interior && last != nil
+                ? active.filter { light in inspection.isStopLight(light) && !analysis.warningLights.contains { WarningLamp.isSame($0, light) } } : []
+            let lights = analysis.warningLights + kept
             inspection.update(station) { record in
                 record.done = !unclear
                 record.skipped = false
@@ -361,22 +391,82 @@ final class GarageStore {
                 record.retakeTip = analysis.retakeTip.trimmed.isEmpty ? nil : analysis.retakeTip
                 record.summary = analysis.summary
                 if counts { record.analyses += 1 }
-                record.treadFrontMm = analysis.treadFront
-                record.treadRearMm = analysis.treadRear
-                record.odometerKm = analysis.odometer
+                // Je Achse der niedrigste gesehene Wert: Das Foto der Hinterreifen sagt nichts über die vorderen.
+                record.treadFrontMm = [last?.treadFrontMm, analysis.treadFront].compactMap { $0 }.min()
+                record.treadRearMm = [last?.treadRearMm, analysis.treadRear].compactMap { $0 }.min()
+                record.odometerKm = analysis.odometer ?? last?.odometerKm
                 // „Ging aus“ gilt weiter, wenn dieselben Leuchten nur neu ausgewertet wurden.
-                if Set(record.warningLights) != Set(analysis.warningLights) || !images.isEmpty {
+                if Set(record.warningLights) != Set(lights) || !images.isEmpty {
                     record.warningLightsCleared = nil
                     record.clearedLights = nil
                 }
-                record.warningLights = analysis.warningLights
+                record.confirmedLights = record.confirmedLights?.filter(lights.contains)
+                record.warningLights = lights
                 record.analyzedAt = now
                 record.isDemo = isDemo
             }
         }
         if !isDemo { notePaint(analysis.paintColor, station: station, inspectionID: inspectionID) }
-        if !images.isEmpty { removePhotos(old.filter { !files.contains($0) }, inspectionID: inspectionID) }
+        if !images.isEmpty { removePhotos(unused, inspectionID: inspectionID) }
         return !unclear
+    }
+
+    struct Merged {
+        var findings: [Finding]
+        var photos: [String]
+    }
+
+    /// Gilt ein früher gesehenes, zu niedriges Profil weiter, bleibt auch das Foto dazu.
+    private static func isLowTreadKept(_ last: StationRecord?, _ new: StationAnalysis) -> Bool {
+        [(last?.treadFrontMm, new.treadFront), (last?.treadRearMm, new.treadRear)].contains { old, new in
+            guard let old, old < Rules.legalTreadMm else { return false }
+            return new.map { $0 > old } ?? true
+        }
+    }
+
+    /// Weiteres Foto derselben Station. Es bleiben: jede gesehene Gefahr und bei den Reifen alles zur Achse, die das neue Foto nicht zeigt.
+    /// Sieht die KI dieselbe Stelle wieder, gilt der ernstere der beiden Funde. Was nicht stimmt, nimmt „Stimmt nicht“ heraus.
+    nonisolated static func merged(earlier: [Finding], found: [Finding], station: StationID, sawFront: Bool, sawRear: Bool,
+                                   keepsTread: Bool, old: [String], new: [String]) -> Merged {
+        func isWheel(_ f: Finding) -> Bool { f.kind == "tire" || f.kind == "brake" }
+        func isMatch(_ a: Finding, _ b: Finding) -> Bool {
+            func agree(_ x: String?, _ y: String?) -> Bool {
+                let vague: Set<String> = ["", "other", "unknown"]
+                guard let x, let y, !vague.contains(x), !vague.contains(y) else { return true }
+                return x == y
+            }
+            return a.kind == b.kind && (a.title == b.title || (agree(a.part, b.part) && agree(a.side, b.side)))
+        }
+        let sees = (front: sawFront || found.contains { CarPart.of($0) == .frontWheel }, rear: sawRear || found.contains { CarPart.of($0) == .rearWheel })
+        func isUnseenAxle(_ f: Finding) -> Bool {
+            guard station == .tires else { return false }
+            switch CarPart.of(f) {
+            case .frontWheel: return !sees.front
+            case .rearWheel: return !sees.rear
+            default: return !(sees.front && sees.rear)
+            }
+        }
+        /// Ohne Fundstelle gilt das erste Foto, wie bei `image(of:)`.
+        func photo(_ f: Finding) -> String? { old.indices.contains(f.photoIndex ?? 0) ? old[f.photoIndex ?? 0] : nil }
+        var result = found
+        var kept: [Finding] = []
+        for finding in earlier where !finding.dismissed {
+            let isDanger = finding.severity == .critical || (isWheel(finding) && finding.isFlag)
+            guard isDanger || isUnseenAxle(finding) else { continue }
+            let twins = result.filter { isMatch($0, finding) }
+            if twins.contains(where: { $0.severity.rank >= finding.severity.rank }) { continue }
+            result.removeAll { twin in twins.contains { $0.id == twin.id } }
+            kept.append(finding)
+        }
+        let needed = Set(kept.compactMap { photo($0) })
+        // Höchstens vier frühere Fotos ohne eigenen Fund; die mit Fund bleiben immer.
+        let spare = station == .tires && (keepsTread || !(sees.front && sees.rear)) ? Set(old.filter { !needed.contains($0) }.prefix(4)) : []
+        let photos = new + old.filter { (needed.contains($0) || spare.contains($0)) && !new.contains($0) }
+        for i in kept.indices {
+            kept[i].isCarried = true
+            kept[i].photoIndex = photo(kept[i]).flatMap { photos.firstIndex(of: $0) }
+        }
+        return Merged(findings: result + kept, photos: photos)
     }
 
     /// Neue Funde derselben Fotos den früheren zuordnen: gleicher Titel und gleiche Art, sonst Art, Bauteil und Seite, wenn es je genau
@@ -519,7 +609,8 @@ final class GarageStore {
         let stamp = Int(Date().timeIntervalSince1970)
         var names: [String] = []
         for (index, image) in images.prefix(4).enumerated() {
-            let name = "\(station.rawValue)-\(stamp)-\(index).jpg"
+            // Mit Zufallsteil: Zwei Aufnahmen in derselben Sekunde dürfen sich nicht überschreiben.
+            let name = "\(station.rawValue)-\(stamp)-\(index)-\(UUID().uuidString.prefix(6)).jpg"
             guard let jpeg = Self.downscaled(image).jpegData(compressionQuality: 0.7) else { continue }
             do {
                 try jpeg.write(to: folder.appendingPathComponent(name), options: [.atomic, .completeFileProtection])

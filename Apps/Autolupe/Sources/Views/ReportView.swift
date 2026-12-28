@@ -101,6 +101,8 @@ struct ReportView: View {
         let sums = CarSums(inspection, car)
         return VStack(alignment: .leading, spacing: 0) {
             if inspection.hasSample, !sums.hasRange { SampleTag().frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 6) }
+            // Erst fragen, dann urteilen.
+            if !inspection.handbrakeQuestions.isEmpty { HandbrakeQuestion(inspectionID: inspection.id).padding(.bottom, 14) }
             TitleText(text: T(Rules.verdict(inspection, listedKm: car.mileageKm).key))
             if !inspection.driveStops.isEmpty { StopNotice(stops: inspection.driveStops).padding(.top, 14) }
             if isLarge {
@@ -120,6 +122,9 @@ struct ReportView: View {
                 SameDamageList(inspectionID: inspection.id).padding(.vertical, 8)
             }
             if !inspection.uncheckedLines.isEmpty { UncheckedNote(lines: inspection.uncheckedLines).padding(.vertical, 14) }
+            if inspection.issues(at: .tires).contains(.lowTread) || !inspection.gaps(at: .tires).isEmpty || !StationText.treadChecks(inspection).isEmpty {
+                TreadChecks(inspectionID: inspection.id).padding(.bottom, 14)
+            }
             if !isLarge {
                 if sums.hasRange {
                     Rectangle().fill(Lupe.fg).frame(height: 2).accessibilityHidden(true)
@@ -484,6 +489,7 @@ enum ReportExport {
             for stop in stops { blocks.append(.paragraph(stop.text + (stop.isBrakeLight ? " " + T("stop.handbrake") : ""))) }
         }
         for issue in inspection.issues where !issue.isStop { blocks.append(.paragraph(issue.text)) }
+        for line in StationText.treadChecks(inspection) { blocks.append(.paragraph(line)) }
         var facts: [(String, String)] = [(T("ms.walk"), T("walk.done", inspection.doneCount))]
         if sums.hasRange { facts.append((T("report.range"), sums.rangeText)) }
         if !car.vin.isEmpty { facts.append((T("form.vin"), car.vin)) }

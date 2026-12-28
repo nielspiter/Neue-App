@@ -48,6 +48,7 @@ struct StationResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 photos
                 VStack(alignment: .leading, spacing: 0) {
+                    if station == .interior, !output.isInconclusive { HandbrakeQuestion(inspectionID: inspectionID).padding(.bottom, 16) }
                     if !stops.isEmpty { StopNotice(stops: stops).padding(.bottom, 16) }
                     if let finding = selected {
                         detail(finding)
@@ -96,8 +97,11 @@ struct StationResultView: View {
         store.apply(output, station: station, images: isNew ? scan.images : [], to: inspectionID,
                     isDemo: scan.isDemo, countsAnalysis: isNew)
         selectedID = list.first?.id
-        page = selected?.photoIndex ?? 0
+        show(selected?.photoIndex)
     }
+
+    /// Übernommene Funde gehören zu einem früheren Foto, das hier nicht liegt.
+    private func show(_ index: Int?) { page = index.flatMap { scan.images.indices.contains($0) ? $0 : nil } ?? 0 }
 
     // MARK: Foto
 
@@ -145,7 +149,7 @@ struct StationResultView: View {
                     LupeRule()
                     LinkRow(title: other.title, value: other.amountText) {
                         selectedID = other.id
-                        if let index = other.photoIndex { page = index }
+                        if let index = other.photoIndex { show(index) }
                     }
                 }
             }
@@ -200,6 +204,7 @@ struct StationResultView: View {
             if let tread = inspection?.tread, station == .tires {
                 TreadNote(tread: tread).padding(.top, 20)
             }
+            if station == .tires { TreadChecks(inspectionID: inspectionID).padding(.top, 12) }
             if let km = output.odometer {
                 LupeStack(spacing: 4) {
                     Text(T("result.odometer")).font(.body).foregroundStyle(Lupe.fg)
@@ -208,7 +213,7 @@ struct StationResultView: View {
                 }
                 .frame(minHeight: 52)
             }
-            if !output.warningLights.isEmpty {
+            if station == .interior, inspection?.record(.interior).warningLights.isEmpty == false {
                 WarningLights(inspectionID: inspectionID)
                     .padding(.top, 16)
             }
@@ -324,36 +329,56 @@ struct WarningLights: View {
         let active = inspection?.warningLights ?? []
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(Set(inspection?.record(.interior).warningLights ?? [])).sorted(), id: \.self) { name in
-                row(name, isOn: active.contains(name))
+                // Zur Bremsleuchte steht oben die Frage mit eigenen Antworten.
+                if inspection?.handbrakeQuestions.contains(name) != true {
+                    row(name, isOn: active.contains(name), isStop: inspection?.isStopLight(name) == true)
+                }
             }
         }
     }
 
-    private func row(_ name: String, isOn: Bool) -> some View {
+    private func hint(_ name: String) -> String {
+        if WarningLamp.isOilLevel(name) { return "lamp.oil.hint" }
+        if WarningLamp.isService(name) { return "lamp.service.hint" }
+        return WarningLamp.level(name) == .unknown ? "result.warnings.unknown" : "result.warnings.hint"
+    }
+
+    /// Antworten, die zur Leuchte passen: Eine Erinnerung an den Service geht nicht mit dem Motorstart aus.
+    private func action(_ name: String, isOn: Bool) -> String {
+        guard isOn else { return "result.warnings.on" }
+        if WarningLamp.isLitByHandbrake(name) { return "lamp.ask.no" }
+        return WarningLamp.isService(name) || WarningLamp.isOilLevel(name) ? "lamp.settle" : "result.warnings.off"
+    }
+
+    private func done(_ name: String) -> String {
+        if WarningLamp.isLitByHandbrake(name) { return "lamp.released" }
+        return WarningLamp.isService(name) || WarningLamp.isOilLevel(name) ? "lamp.settled" : "result.warnings.cleared"
+    }
+
+    private func row(_ name: String, isOn: Bool, isStop: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if isOn {
-                let level = WarningLamp.level(name)
-                if level == .stop {
+                if isStop {
                     Label(T("issue.lights", name), systemImage: "exclamationmark.octagon.fill").lupe(.rowTitle).foregroundStyle(Lupe.warn)
                 } else {
                     IssueLine(text: T("issue.lights", name))
-                    Text(T(level == .unknown ? "result.warnings.unknown" : "result.warnings.hint")).lupe(.body).foregroundStyle(Lupe.mute)
+                    Text(T(hint(name))).lupe(.body).foregroundStyle(Lupe.mute)
                 }
             } else {
-                Text(T("result.warnings.cleared", name)).lupe(.rowTitle).foregroundStyle(Lupe.mute)
+                Text(T(done(name), name)).lupe(.rowTitle).foregroundStyle(Lupe.mute)
             }
             Button {
                 store.setWarningLight(name, cleared: isOn, in: inspectionID)
                 Haptics.tick()
             } label: {
-                Text(T(isOn ? "result.warnings.off" : "result.warnings.on"))
+                Text(T(action(name, isOn: isOn)))
                     .lupe(.bodyStrong).foregroundStyle(Lupe.ac)
                     .multilineTextAlignment(.leading)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(name + ": " + T(isOn ? "result.warnings.off" : "result.warnings.on"))
+            .accessibilityLabel(name + ": " + T(action(name, isOn: isOn)))
         }
         .fixedSize(horizontal: false, vertical: true)
     }

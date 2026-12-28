@@ -38,8 +38,16 @@ enum StationText {
         if let tip = inspection.openTip(at: station) { parts.append(tip) }
         // Ein Foto entwarnt beim Profil nie: Auch ohne Auffälligkeit bleibt „bitte nachmessen“.
         if station == .tires, parts.isEmpty, let tread = inspection.tread { parts.append(T(tread.key)) }
+        parts += treadChecks(inspection, station)
         let text = parts.isEmpty ? T("result.verdict.clear") : sentences(parts)
         return record.isDemo ? T("demo.tag") + ": " + text : text
+    }
+
+    /// „Vorn von dir nachgemessen.“
+    static func treadChecks(_ inspection: Inspection, _ station: StationID = .tires) -> [String] {
+        let record = inspection.record(.tires)
+        guard station == .tires, record.done else { return [] }
+        return [record.treadFrontChecked == true ? T("tread.front.checked") : nil, record.treadRearChecked == true ? T("tread.rear.checked") : nil].compactMap { $0 }
     }
 
     /// Sätze aneinanderreihen, ohne doppelten Punkt.
@@ -66,12 +74,12 @@ enum StationText {
     static func verdict(_ inspection: Inspection, _ station: StationID) -> String {
         if inspection.driveStops(at: station).contains(where: \.forbidsDriving) { return T("stop.title") }
         let active = inspection.findings(at: station).filter(\.counts)
-        if active.contains(where: { $0.severity == .critical && $0.confidence != .low }) { return T("result.verdict.workshop") }
+        if active.contains(where: { ($0.severity == .critical && $0.confidence != .low && $0.kind != "warning_light") || ($0.kind == "brake" && $0.isFlag) }) { return T("result.verdict.workshop") }
         switch inspection.state(station) {
         case .flag: return T("result.verdict.flag")
         case .check: return T("result.verdict.check")
         case .unchecked: return T("result.verdict.unchecked")
-        case .clear, .open: return T(station == .tires ? "result.verdict.tires" : "result.verdict.clear")
+        case .clear, .open: return T(station == .tires && inspection.tread != nil ? "result.verdict.tires" : "result.verdict.clear")
         }
     }
 

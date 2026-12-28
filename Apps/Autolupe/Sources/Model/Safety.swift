@@ -8,13 +8,14 @@ enum WarningLamp {
         case check
         /// Farbe nicht bekannt: beide Fälle erklären.
         case unknown
+        /// Handbremse: erst fragen, ob die Leuchte beim Lösen ausgeht. Im Stand brennt sie bei jedem gesunden Auto.
+        case ask
         /// Rot (Öldruck, Bremse, Kühlmittel, Batterie/Ladung) oder ausdrücklich rot.
         case stop
     }
 
     static func level(_ name: String) -> Level {
-        // „Start-Stopp“ ist eine Komfortfunktion, kein „STOP“.
-        let text = folded(name).replacingOccurrences(of: #"start\W{0,3}stopp?"#, with: "startautomatik", options: .regularExpression)
+        let text = cleaned(name)
         // „ABS und Bremse“ sind zwei Leuchten in einem Wort: Die ernstere zählt.
         let parts = text.replacingOccurrences(of: #"[,;/+&]| (?:und|and|et|y|e|en|i) "#, with: "|", options: .regularExpression)
             .split(separator: "|").map(String.init)
@@ -27,10 +28,37 @@ enum WarningLamp {
         return !matches(text, assistants) && matches(text, brake)
     }
 
+    /// Leuchtet auch bei angezogener Handbremse: die Handbremse selbst und die allgemeine Bremsleuchte, nicht der Flüssigkeitsstand.
+    static func isLitByHandbrake(_ name: String) -> Bool {
+        isBrake(name) && !matches(folded(name), #"flussig|fluid|liquid|vloei|plyn"#)
+    }
+
+    /// Dieselbe Warnung unter anderem Namen („Öldruck“, „Öldruckwarnleuchte“).
+    static func isSame(_ a: String, _ b: String) -> Bool {
+        let a = cleaned(a), b = cleaned(b)
+        return a == b || [oil, brake, coolant, battery].contains { matches(a, $0) && matches(b, $0) }
+    }
+
+    /// Erinnerung statt Störung: Ölwechsel, Service.
+    static func isService(_ name: String) -> Bool { matches(cleaned(name), service) && level(name) == .check }
+
+    static func isOilLevel(_ name: String) -> Bool { matches(cleaned(name), oil) && matches(cleaned(name), oilLevel) && level(name) == .check }
+
+    /// „Start-Stopp“ und „Feux stop“ enthalten kein „STOP“, „kein roter Alarm“ ist nicht rot.
+    private static func cleaned(_ name: String) -> String {
+        [(#"start\W{0,3}stopp?|stopp?\W{0,3}start"#, "startautomatik"), (#"\bfeux?\W(?:de\W)?stop"#, "bremslicht"),
+         (#"\b(?:kein\w*|no|not|pas de|aucune?|ningun\w*|nessun\w*|sem|nenhum\w*|geen|brak)\W+(?:rot\w*|red|rouge\w*|roj[oa]\w*|ross[oa]|vermelh\w*|rood|rode|czerwon\w*)\b"#, "")]
+            .reduce(folded(name)) { $0.replacingOccurrences(of: $1.0, with: $1.1, options: .regularExpression) }
+    }
+
     private static func single(_ text: String) -> Level {
         if matches(text, beltOrDoor) { return .check }
+        if matches(text, handbrake) { return .ask }
         if matches(text, red) { return .stop }
-        if matches(text, yellow) || matches(text, wear) || matches(text, assistants) || matches(text, key) { return .check }
+        if matches(text, yellow) || matches(text, wear) || matches(text, assistants) || matches(text, key) || matches(text, bulb) { return .check }
+        // Ölwechsel und Ölstand sind keine Störung des Öldrucks.
+        if matches(text, oil), matches(text, service) || matches(text, oilLevel), !matches(text, pressure) { return .check }
+        if matches(text, otherTemperature) { return .check }
         if [oil, brake, coolant, battery].contains(where: { matches(text, $0) }) { return .stop }
         return matches(text, known) ? .check : .unknown
     }
@@ -55,15 +83,24 @@ enum WarningLamp {
     private static let battery = #"batter|bateri|\baccu|akumulat|ladekontroll|ladeleuchte|ladesystem|lichtmaschine|generator|alternat|alternad|charging|\bdynamo|ladowan"#
     private static let assistants = #"\babs\b|anti-?\s?(?:blo[ck]|lock)|notbrems|bremsassist|brake assist|emergency brak|freinage d.?urgence|frenad[ao] de emergencia|frenata di? ?.?emergenza|travagem de emerg|noodrem|hamowania awar"#
     /// Belagverschleiß ist eine Service-Meldung; ein ernster Fund an der Bremse stoppt trotzdem (`Inspection.driveStops`).
+    private static let handbrake = #"(?:hand|feststell|park)brems|(?:parking|park|hand) ?brak|\bepb\b|electronic parking|frein\w* (?:a main|a mano|de stationnement|de parking)|\bfren\w* (?:de mano|a mano|de estacionamiento|di stazionamento|manuale)|(?:travao|freio) (?:de mao|de estacionamento)|(?:hand|parkeer)rem|hamul\w* (?:reczn|postoj)"#
+    private static let bulb = #"bremslicht|brems\w*birne|remlicht|\bbulb|gluhlampe|gluhbirne|ampoule|bombilla|lampadina|lampada (?:fundida|queimada)|gloeilamp|zarowk"#
+    private static let service = #"wechsel|service|wartung|inspektion|\bchange|vidange|cambio|\btroca|mudanca|ververs|wymian|fallig|\bdue\b"#
+    private static let oilLevel = #"stand|level|niveau|nivel|livello|\bpeil|poziom"#
+    private static let pressure = #"druck|pressure|press[aeio]|presion|cisnien"#
+    /// Temperaturen, die nichts über die Kühlung des Motors sagen: draußen und im Abgas.
+    private static let otherTemperature = #"(?=.*temperat)(?:.*(?:au(?:ss|ß)en|abgas|exhaust|outside|ambient|exterieur|echappement|exterior|escape|esterna|scarico|externa|buiten|uitlaat|zewnetrz|spalin))"#
     private static let wear = #"belag|\bpads?\b|plaquette|pastiglie|pastilla|pastilha|blokken|klock"#
     private static let beltOrDoor = #"gurt|seat ?belt|ceinture|cintur|gordel|\bpas(?:y|ow)?\b|\btur(?:en)?\b|\bdoors?\b|\bportes?\b|puerta|\bport[ae]\b|portiera|deur|drzwi"#
     private static let key = #"schlussel|\bkey|\bcle\b|llave|chiave|chave|sleutel|klucz"#
-    private static let known = #"airbag|\bsrs\b|\bes[pc]\b|\bdsc\b|traction|traktion|traccion|trazione|tracao|motor|engine|moteur|silnik|\bmil\b|reifendruck|tpms|rdks|ty?i?re pressure|pneu|bandenspanning|opon|partikel|\bdpf\b|\bfap\b|vorgluh|glow|adblue|service|wartung|tank|fuel|kraftstoff|startautomatik"#
+    private static let known = #"airbag|\bsrs\b|\bes[pc]\b|\bdsc\b|traction|traktion|traccion|trazione|tracao|motor|engine|moteur|silnik|\bmil\b|reifendruck|tpms|rdks|ty?i?re pressure|pneu|bandenspanning|opon|partikel|\bdpf\b|\bfap\b|vorgluh|glow|adblue|service|wartung|vidange|tank|fuel|kraftstoff|startautomatik"#
 }
 
 /// Grund, nicht (weiter) zu fahren. Steht vor allem anderen an Station, Garage, Bericht, Checkliste und PDF.
 enum DriveStop: Hashable, Sendable {
     case light(String)
+    /// Allgemeine Bremsleuchte, bevor die Handbremse geklärt ist.
+    case brakeLight(String)
     case brake(String)
     /// Ernster Reifenschaden: keine Probefahrt.
     case tire(String)
@@ -76,7 +113,7 @@ enum DriveStop: Hashable, Sendable {
 
     var text: String {
         switch self {
-        case .light(let name): return T("stop.light", name)
+        case .light(let name), .brakeLight(let name): return T("stop.light", name)
         case .brake(let name): return T("stop.brake", name)
         case .tire(let name): return T("stop.tire", name)
         }
@@ -87,7 +124,7 @@ enum DriveStop: Hashable, Sendable {
 
     /// Die Bremsleuchte brennt auch bei angezogener Handbremse.
     var isBrakeLight: Bool {
-        if case .light(let name) = self { return WarningLamp.isBrake(name) }
+        if case .brakeLight = self { return true }
         return false
     }
 }
@@ -116,7 +153,7 @@ extension Inspection {
     func driveStops(at station: StationID) -> [DriveStop] {
         guard record(station).done else { return [] }
         var list: [DriveStop] = station == .interior
-            ? warningLights.filter { WarningLamp.level($0) == .stop }.map { .light($0) } : []
+            ? warningLights.filter(isStopLight).map { asksHandbrake($0) ? .brakeLight($0) : .light($0) } : []
         for finding in findings where finding.station == station && finding.counts {
             if finding.kind == "warning_light" {
                 let isListed = record(station).warningLights.contains { finding.title.localizedCaseInsensitiveContains($0) }
@@ -128,6 +165,16 @@ extension Inspection {
         }
         return list
     }
+
+    private func isConfirmed(_ light: String) -> Bool { (record(.interior).confirmedLights ?? []).contains(light) }
+
+    /// Rote Leuchte, oder Handbremsleuchte, die auch bei gelöster Handbremse brennt.
+    func isStopLight(_ light: String) -> Bool { WarningLamp.level(light) == .stop || isConfirmed(light) }
+
+    private func asksHandbrake(_ light: String) -> Bool { WarningLamp.isLitByHandbrake(light) && !isConfirmed(light) }
+
+    /// Leuchten, zu denen die App vor dem Urteil fragt: „Leuchtet das auch bei gelöster Handbremse?“
+    var handbrakeQuestions: [String] { record(.interior).done ? warningLights.filter(asksHandbrake) : [] }
 
     var driveStops: [DriveStop] { StationID.allCases.flatMap { driveStops(at: $0) } }
 
@@ -142,12 +189,10 @@ extension Inspection {
             let sawDisplay = record.odometerKm != nil || !record.warningLights.isEmpty
             return record.retakeTip != nil || !sawDisplay ? [.lights] : []
         case .tires:
-            switch (record.treadFrontMm, record.treadRearMm) {
-            case (nil, nil): return [.tread]
-            case (nil, _): return [.treadFront]
-            case (_, nil): return [.treadRear]
-            default: return []
-            }
+            let hasFront = record.treadFrontMm != nil || record.treadFrontChecked == true
+            let hasRear = record.treadRearMm != nil || record.treadRearChecked == true
+            if !hasFront, !hasRear { return [.tread] }
+            return hasFront ? (hasRear ? [] : [.treadRear]) : [.treadFront]
         default:
             // Neben einem Fund ist der Foto-Tipp nur ein Wunsch; ohne Fund war die Station nicht zu beurteilen.
             let hasFinding = findings.contains { $0.station == station && $0.counts }

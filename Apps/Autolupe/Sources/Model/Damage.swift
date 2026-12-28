@@ -43,7 +43,10 @@ enum Damage {
             // Ein Bauteil fehlt: möglich nur, wenn beide Stationen dieselbe Ecke zeigen.
             return isNeighbour(a.station, b.station) ? .unsure : .different
         }
-        guard partA == partB else { return .different }
+        guard partA == partB else {
+            // Ein Riss an der Ecke: einmal „Stoßfänger“, einmal „Kotflügel“ genannt. Nur bei gleicher Art, angrenzenden Bauteilen und Stationen fragen.
+            return a.kind == b.kind && isNeighbour(a.station, b.station) && isAdjacent(partA, partB) ? .unsure : .different
+        }
         return a.kind == b.kind && sideA != nil && sideA == sideB ? .same : .unsure
     }
 
@@ -62,6 +65,13 @@ enum Damage {
         return Set([a, b]).isSubset(of: ["crack", "glass"]) || Set([a, b]).isSubset(of: ["crack", "light"])
     }
 
+    private static func isAdjacent(_ a: CarPart, _ b: CarPart) -> Bool {
+        // Nur die Ecken: Tür und Kotflügel lassen sich auf Fotos gut unterscheiden.
+        let pairs: [Set<CarPart>] = [[.frontBumper, .fender], [.frontBumper, .headlight], [.fender, .headlight],
+                                     [.rearBumper, .rearQuarter], [.rearBumper, .taillight], [.rearQuarter, .taillight]]
+        return pairs.contains([a, b])
+    }
+
     private static func isNeighbour(_ a: StationID, _ b: StationID) -> Bool {
         let ring: [StationID] = [.front, .fenderFR, .sideR, .rearR, .rear, .rearL, .sideL, .fenderFL]
         if let i = ring.firstIndex(of: a), let j = ring.firstIndex(of: b) { return abs(i - j) == 1 || abs(i - j) == ring.count - 1 }
@@ -72,12 +82,24 @@ enum Damage {
         return false
     }
 
-    private static func isLinked(_ a: Finding, _ b: Finding, _ answers: [String: Bool]) -> Bool {
+    /// `sure`: nur, was sicher derselbe Schaden ist (eindeutig oder vom Nutzer bestätigt).
+    private static func isLinked(_ a: Finding, _ b: Finding, _ answers: [String: Bool], sure: Bool) -> Bool {
         guard a.station != b.station else { return false }
-        return answers[key(a.id, b.id)] ?? (relation(a, b) != .different)
+        return answers[key(a.id, b.id)] ?? (sure ? relation(a, b) == .same : relation(a, b) != .different)
     }
 
-    /// Zählende Funde nach Schaden geordnet. In einer Gruppe passt jeder zu jedem; die Reihenfolge der Eingabe spielt keine Rolle.
+    /// Können zwei Schäden derselbe sein? Eine mögliche Paarung genügt, solange nichts dagegen spricht.
+    private static func canBeSame(_ first: [Finding], _ second: [Finding], _ answers: [String: Bool]) -> Bool {
+        let pairs = first.flatMap { a in second.map { (a, $0) } }
+        let isRuledOut = pairs.contains { a, b in
+            if a.station == b.station || answers[key(a.id, b.id)] == false { return true }
+            guard let sideA = side(a), let sideB = side(b) else { return false }
+            return sideA != sideB && sideA != "center" && sideB != "center"
+        }
+        return !isRuledOut && pairs.contains { isLinked($0, $1, answers, sure: false) }
+    }
+
+    /// Zählende Funde nach Schaden geordnet; die Reihenfolge der Eingabe spielt keine Rolle.
     static func groups(_ findings: [Finding], answers: [String: Bool] = [:]) -> [[Finding]] {
         // Genau verortete Funde zuerst, damit ein ungenauer sich an sie hängt und nicht zwei verschiedene verbindet.
         func rank(_ f: Finding) -> Int { (CarPart.of(f) == nil ? 2 : 0) + (side(f) == nil ? 1 : 0) }
@@ -90,10 +112,14 @@ enum Damage {
         var groups: [[Finding]] = []
         for finding in sorted {
             let place = groups.firstIndex { group in group.contains { answers[key($0.id, finding.id)] == true } && !group.contains { answers[key($0.id, finding.id)] == false } }
-                ?? groups.firstIndex { group in group.allSatisfy { isLinked($0, finding, answers) } }
+                ?? groups.firstIndex { group in group.allSatisfy { isLinked($0, finding, answers, sure: true) } }
             if let place { groups[place].append(finding) } else { groups.append([finding]) }
         }
-        return groups
+        // Erst danach die Zweifelsfälle, damit sie nicht zwischen zwei sichere geraten. Jede sichere Gruppe gilt dabei als ein Schaden.
+        return groups.reduce(into: [[[Finding]]]()) { result, group in
+            let place = result.firstIndex { other in other.allSatisfy { canBeSame($0, group, answers) } }
+            if let place { result[place].append(group) } else { result.append([group]) }
+        }.map { $0.flatMap { $0 } }
     }
 
     /// Betrag eines Schadens: der höchste seiner Funde. `sure` ohne unsichere Funde (für die Untergrenze der Summe).

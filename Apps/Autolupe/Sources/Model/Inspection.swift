@@ -137,6 +137,8 @@ struct Finding: Codable, Identifiable, Hashable, Sendable {
     /// Fundstelle auf einem Foto der Station, falls die Auswertung sie nennt: Foto-Nummer ab 0, Lage 0…1 von links oben.
     /// Freiwillig, damit ältere gespeicherte Berichte lesbar bleiben.
     var photoIndex: Int?
+    /// Von einem früheren Foto übernommen: Ein weiteres Foto löscht eine einmal gesehene Gefahr nicht.
+    var isCarried: Bool?
     var spotX: Double?
     var spotY: Double?
     /// Arbeit, die der Betrag bezahlt („Ausbeulen ohne Lackieren“). Freiwillig wie die Fundstelle.
@@ -187,12 +189,19 @@ struct StationRecord: Codable, Hashable, Sendable {
     var warningLightsCleared: Bool?
     /// Einzelne Leuchten, die ausgingen. Freiwillig, damit ältere Berichte lesbar bleiben.
     var clearedLights: [String]?
+    /// Leuchten, die laut Nutzer auch bei gelöster Handbremse brennen.
+    var confirmedLights: [String]?
+    /// Vom Nutzer nachgemessen, Profil reicht. Gilt vor der Schätzung aus dem Foto.
+    var treadFrontChecked: Bool?
+    var treadRearChecked: Bool?
 }
 
 /// Auffälligkeit aus Messwerten statt aus einem Fund der KI. Station, Karte, Bericht und Vergleich zeigen dieselbe.
 enum StationIssue: Hashable, Sendable {
     /// Rote Leuchten: nicht weiterfahren. Der volle Hinweis steht in `Inspection.driveStops`.
     case stopLights([String])
+    /// Handbremse: erst lösen, dann urteilen.
+    case handbrakeLights([String])
     /// Leuchten, deren Farbe sich aus dem Namen nicht ergibt: beide Fälle erklären.
     case unknownLights([String])
     /// Gelbe Leuchten: vor dem Kauf klären.
@@ -204,7 +213,7 @@ enum StationIssue: Hashable, Sendable {
     /// Warnleuchten haben einen eigenen Baustein mit „geht aus“.
     var isWarningLight: Bool {
         switch self {
-        case .stopLights, .unknownLights, .warningLights: return true
+        case .stopLights, .handbrakeLights, .unknownLights, .warningLights: return true
         case .lowTread, .odometer: return false
         }
     }
@@ -218,6 +227,7 @@ enum StationIssue: Hashable, Sendable {
     var text: String {
         switch self {
         case .stopLights(let names): return DriveStop.light(names.joined(separator: ", ")).text
+        case .handbrakeLights(let names): return T("lamp.handbrake", names.joined(separator: ", "))
         case .unknownLights(let names): return T("issue.lights", names.joined(separator: ", ")) + ". " + T("result.warnings.unknown")
         case .warningLights(let names): return T("issue.lights", names.joined(separator: ", "))
         case .lowTread: return T("issue.tread")
@@ -301,8 +311,10 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
         case .interior:
             var list: [StationIssue] = []
             if !isFound("warning_light") {
-                func named(_ level: WarningLamp.Level) -> [String] { warningLights.filter { WarningLamp.level($0) == level } }
-                if !named(.stop).isEmpty { list.append(.stopLights(named(.stop))) }
+                func named(_ level: WarningLamp.Level) -> [String] { warningLights.filter { !isStopLight($0) && WarningLamp.level($0) == level } }
+                let stops = warningLights.filter(isStopLight)
+                if !stops.isEmpty { list.append(.stopLights(stops)) }
+                if !named(.ask).isEmpty { list.append(.handbrakeLights(named(.ask))) }
                 if !named(.unknown).isEmpty { list.append(.unknownLights(named(.unknown))) }
                 if !named(.check).isEmpty { list.append(.warningLights(named(.check))) }
             }
@@ -369,8 +381,9 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
         if lowest < Rules.legalTreadMm { return .veryLow }
         return lowest < Rules.recommendedTreadMm ? .low : .fine
     }
-    var treadFront: Double? { record(.tires).treadFrontMm }
-    var treadRear: Double? { record(.tires).treadRearMm }
+    /// Geschätztes Profil je Achse; `nil`, wenn nicht gesehen oder vom Nutzer nachgemessen.
+    var treadFront: Double? { record(.tires).treadFrontChecked == true ? nil : record(.tires).treadFrontMm }
+    var treadRear: Double? { record(.tires).treadRearChecked == true ? nil : record(.tires).treadRearMm }
     var odometer: Double? { record(.interior).odometerKm }
     /// Warnleuchten, die auf den Fotos des Innenraums leuchten und noch nicht geklärt sind.
     var warningLights: [String] {
@@ -410,16 +423,16 @@ enum Rules {
             low += range.sure
             high += range.high
         }
-        var isCapped = false
+        var top = Double.infinity
         if let price = askingPrice, price > 0 {
             let cap = price * maxDiscountShare
-            isCapped = high > cap
+            // Abgerundet, sonst stünde doch mehr als der Höchstanteil da.
+            top = (cap / 50).rounded(.down) * 50
             low = min(low, cap)
             high = min(high, cap)
         }
         low = (low / 50).rounded(.down) * 50
-        // Gedeckelt wird abgerundet, sonst stünde doch mehr als der Höchstanteil da.
-        high = (high / 50).rounded(isCapped ? .down : .up) * 50
+        high = min((high / 50).rounded(.up) * 50, top)
         return (min(low, high), high)
     }
 
@@ -460,12 +473,18 @@ enum Rules {
         // Hier zählt jeder Fund für sich: Zusammengelegt wird nur beim Betrag.
         let counted = inspection.findings.filter(\.counts)
         if inspection.driveStops.contains(where: \.forbidsDriving) { return .doNotDrive }
-        let critical = counted.filter { $0.severity == .critical }
+        // Eine Leuchte, die kein Stopp ist (Handbremse, Service), wird geklärt, auch wenn die KI sie als ernst meldet.
+        let critical = counted.filter { $0.severity == .critical && $0.kind != "warning_light" }
+        let lamps = counted.contains { $0.kind == "warning_light" }
         if critical.contains(where: { $0.confidence != .low }) { return .workshopFirst }
-        if !critical.isEmpty || !inspection.warningLights.isEmpty { return .clarifyFirst }
+        // Deutlich verschlissene Bremsen sieht sich erst eine Werkstatt an.
+        if counted.contains(where: { $0.kind == "brake" && $0.isFlag }) { return .workshopFirst }
+        if !critical.isEmpty || lamps || !inspection.warningLights.isEmpty { return .clarifyFirst }
         if odometerConflict(read: inspection.odometer, listed: listedKm ?? inspection.listedKm) { return .clarifyFirst }
+        // Ein klarer Fund entscheidet auch bei Lücken; „zu wenig gesehen“ heißt es nur ohne einen.
+        if isTreadIllegal(inspection) || counted.contains(where: \.isFlag) { return .withDiscount }
         if !inspection.isConclusive { return .tooEarly }
-        return counted.isEmpty && !isTreadIllegal(inspection) ? .unremarkable : .withDiscount
+        return counted.isEmpty ? .unremarkable : .withDiscount
     }
 
     /// Abgelesener Tacho und Inserat liegen deutlich auseinander: mehr als 2.000 km und mehr als 3 %.

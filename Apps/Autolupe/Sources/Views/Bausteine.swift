@@ -499,6 +499,80 @@ struct StopNotice: View {
     }
 }
 
+/// Frage vor dem Urteil: Im Stand leuchtet die Bremsleuchte bei jedem Auto mit angezogener Handbremse.
+struct HandbrakeQuestion: View {
+    @Environment(GarageStore.self) private var store
+    let inspectionID: UUID
+
+    var body: some View {
+        let names = store.inspection(inspectionID)?.handbrakeQuestions ?? []
+        if !names.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(names, id: \.self) { row($0) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func row(_ name: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("issue.lights", name)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+            Text(T("lamp.ask")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
+            Text(T("lamp.ask.hint")).lupe(.body).foregroundStyle(Lupe.mute)
+            answer(T("lamp.ask.no")) { store.setWarningLight(name, cleared: true, in: inspectionID) }
+            answer(T("lamp.ask.yes")) { store.confirmLight(name, in: inspectionID) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func answer(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            Haptics.tick()
+        } label: {
+            Text(title).lupe(.bodyStrong).foregroundStyle(Lupe.ac)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Je Achse „nachgemessen“: schließt die Lücke, die ein Foto nicht schließen kann.
+struct TreadChecks: View {
+    @Environment(GarageStore.self) private var store
+    let inspectionID: UUID
+
+    var body: some View {
+        let record = store.inspection(inspectionID)?.record(.tires)
+        if let record, record.done {
+            VStack(alignment: .leading, spacing: 4) {
+                row(front: true, isChecked: record.treadFrontChecked == true)
+                row(front: false, isChecked: record.treadRearChecked == true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func row(front: Bool, isChecked: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if isChecked { Text(T(front ? "tread.front.checked" : "tread.rear.checked")).lupe(.body).foregroundStyle(Lupe.mute) }
+            Button {
+                store.setTreadChecked(front: front, !isChecked, in: inspectionID)
+                Haptics.tick()
+            } label: {
+                Text(T(isChecked ? "tread.uncheck" : front ? "tread.front.check" : "tread.rear.check")).lupe(.bodyStrong).foregroundStyle(Lupe.ac)
+                    .multilineTextAlignment(.leading)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Auffälliger Messwert oder gelbe Leuchte: eine Zeile mit Dreieck.
 struct IssueLine: View {
     let text: String

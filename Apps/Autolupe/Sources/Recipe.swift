@@ -110,7 +110,8 @@ enum AppRecipe {
             tips: station.tipKeys.map { T($0) },
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3")],
             extraShots: [
-                ExtraShot(title: T("scan.extra.1"), hint: T("scan.extra.hint")),
+                // Ein Foto zeigt fast immer nur eine Achse.
+                station == .tires ? ExtraShot(title: T("scan.extra.rear"), hint: T("tip.tires.1")) : ExtraShot(title: T("scan.extra.1"), hint: T("scan.extra.hint")),
                 ExtraShot(title: T("scan.extra.2"), hint: T("scan.extra.hint")),
                 ExtraShot(title: T("scan.extra.3"), hint: T("scan.extra.hint"))
             ],

@@ -135,7 +135,7 @@ final class PruefungTests: XCTestCase {
     // MARK: R2 Rote Leuchten und Bremse
 
     func testRedLampsAreFixedInTheApp() {
-        let stop = ["Öldruck", "Oeldruck", "Motoröl", "Bremse", "Bremsflüssigkeit", "Handbremse", "Kühlmitteltemperatur", "Batterie", "Ladekontrolle",
+        let stop = ["Öldruck", "Oeldruck", "Motoröl", "Bremse", "Bremsflüssigkeit", "Kühlmitteltemperatur", "Batterie", "Ladekontrolle",
                     "Motor überhitzt", "STOP", "Rote Warnleuchte", "ABS und Bremse", "ABS, Bremse", "Oil pressure", "Brake", "Coolant temperature", "Battery charging",
                     "Pression d'huile", "Frein", "Température du liquide de refroidissement", "Batterie", "Presión de aceite", "Freno", "Batería",
                     "Pressione olio", "Freni", "Temperatura refrigerante", "Pressão do óleo", "Travão", "Bateria", "Oliedruk", "Rem", "Remsysteem", "Accu",
@@ -336,7 +336,11 @@ final class PruefungTests: XCTestCase {
             var again = first
             again.id = UUID()
             again.station = .fenderFL
-            let rest = list.filter { ![StationID.front, .fenderFL].contains($0.station) && $0.part != "front_bumper" && $0.part != nil }
+            // Ohne Zweifelsfälle: Nach denen fragt die App (testOneCrackOnTwoPartsIsAsked).
+            let rest = list.filter {
+                ![StationID.front, .fenderFL].contains($0.station) && $0.part != "front_bumper" && $0.part != nil
+                    && Damage.relation($0, first) != .unsure && Damage.relation($0, again) != .unsure
+            }
             let once = Rules.negotiation(rest + [first], askingPrice: nil), twice = Rules.negotiation(rest + [first, again], askingPrice: nil)
             XCTAssertEqual([once.low, once.high], [twice.low, twice.high], "Runde \(round): doppelt gezählt")
         }
@@ -394,7 +398,232 @@ final class PruefungTests: XCTestCase {
         XCTAssertEqual(Set(collected), ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID"])
     }
 
+    // MARK: L1 Handbremse, Service und Ölstand sind kein „Nicht fahren“
+
+    /// Liste des Prüfers vom 28.12.2026, in acht Sprachen, geschrieben ohne Kenntnis der Umsetzung.
+    private let dangerous = [
+            "Öldruck", "Öldruckwarnleuchte", "Motoröldruck", "Ölkanne rot", "Bremssystem", "Bremswarnleuchte", "Bremsflüssigkeit",
+            "Bremsanlage (rot)", "Kühlmitteltemperatur", "Kühlwassertemperatur", "Motortemperatur zu hoch", "Kühlmittelstand", "Batterie",
+            "Ladekontrolle", "Ladekontrollleuchte", "Lichtmaschine", "STOP", "Rote Warnleuchte", "Lenkung (rot)", "Oil pressure",
+            "Engine oil pressure warning", "Brake system", "Brake warning light", "Brake fluid low", "Coolant temperature", "Engine overheating",
+            "Battery", "Charging system", "Alternator", "Red warning triangle", "Pression d'huile", "Système de freinage", "Liquide de frein",
+            "Température du liquide de refroidissement", "Batterie (charge)", "Témoin rouge STOP", "Surchauffe moteur", "Presión de aceite",
+            "Sistema de frenos", "Líquido de frenos", "Temperatura del refrigerante", "Batería", "Pressione dell'olio", "Impianto frenante",
+            "Liquido freni", "Temperatura liquido di raffreddamento", "Batteria", "Alternatore", "Pressão do óleo", "Sistema de travagem", "Travões",
+            "Temperatura do líquido de arrefecimento", "Bateria", "Oliedruk", "Remsysteem", "Remvloeistof", "Koelvloeistoftemperatuur", "Accu",
+            "Ciśnienie oleju", "Układ hamulcowy", "Płyn hamulcowy", "Temperatura płynu chłodzącego", "Akumulator", "Ładowanie akumulatora"
+    ]
+    private let harmless = [
+            "Motorkontrollleuchte", "Motorkontrollleuchte (gelb)", "ABS", "ESP", "Airbag", "Reifendruck", "Reifendruckkontrolle",
+            "Bremsbelagverschleiß", "Bremsbeläge abgenutzt", "Service fällig", "Ölwechsel fällig", "Ölstand niedrig", "Scheibenwaschwasser",
+            "Gurtwarnung", "Glühlampe defekt", "Abblendlicht defekt", "Partikelfilter", "AdBlue", "Tankreserve", "Vorglühanlage",
+            "Schlüsselbatterie schwach", "Batterie im Schlüssel leer", "Handbremse", "Feststellbremse angezogen", "Tür offen",
+            "Start-Stopp-Automatik", "Start-Stop deaktiviert", "Außentemperatur", "Check engine", "Tire pressure", "Brake pad wear",
+            "Oil change due", "Key battery low", "Parking brake", "Start-stop off", "Stop-start system unavailable", "Seat belt", "Voyant moteur",
+            "Pression des pneus", "Usure des plaquettes de frein", "Frein de stationnement", "Vidange d'huile", "Testigo del motor",
+            "Presión de los neumáticos", "Freno de mano", "Desgaste de pastillas de freno", "Spia motore", "Pressione pneumatici", "Freno a mano",
+            "Usura pastiglie freni", "Pressão dos pneus", "Travão de mão", "Bandenspanning", "Handrem", "Motorstoring", "Kontrolka silnika",
+            "Ciśnienie w oponach", "Hamulec postojowy", "Automatische Notbremsung nicht verfügbar", "Notbremsassistent", "Auto Hold",
+            "Bremslicht defekt", "Brake light bulb", "Kein roter Alarm", "Reduzierte Leistung", "Collision warning brake assist", "Abgastemperatur"
+    ]
+
+    func testExaminersListOfLamps() {
+        XCTAssertEqual(dangerous.count, 64)
+        XCTAssertEqual(harmless.count, 67)
+        for name in dangerous { XCTAssertEqual(WarningLamp.level(name), .stop, name) }
+        for name in harmless { XCTAssertNotEqual(WarningLamp.level(name), .stop, name) }
+        for name in ["Handbremse", "Handbremse (rot)", "Parkbremse", "Feststellbremse angezogen", "Parking brake", "Hand brake on", "Frein de stationnement",
+                     "Frein à main", "Freno de mano", "Freno de estacionamiento", "Freno a mano", "Freno di stazionamento", "Travão de mão", "Handrem",
+                     "Parkeerrem", "Hamulec postojowy", "Hamulec ręczny"] {
+            XCTAssertEqual(WarningLamp.level(name), .ask, name)
+        }
+        for name in ["Handbremse, Öldruck", "Bremssystem / Handbremse", "Ölstand und Öldruck", "Kein Öldruck", "No brake fluid", "Öl", "Niedriger Öldruck, Ölwechsel"] {
+            XCTAssertEqual(WarningLamp.level(name), .stop, name)
+        }
+        XCTAssertTrue(WarningLamp.isService("Ölwechsel fällig") && WarningLamp.isService("Vidange d'huile") && WarningLamp.isService("Service"))
+        XCTAssertTrue(WarningLamp.isOilLevel("Ölstand niedrig"))
+        XCTAssertFalse(WarningLamp.isOilLevel("Öldruck"))
+    }
+
+    @MainActor
+    private func interior(_ lights: [String]) -> (GarageStore, UUID) {
+        let store = freshStore()
+        let id = store.startInspection(for: store.save(Car(name: "A")).id, now: now).id
+        store.apply(StationAnalysis(odometerVisible: true, odometerKm: 90_000, warningLights: lights), station: .interior, images: [], to: id, isDemo: false,
+                    countsAnalysis: false, now: now)
+        return (store, id)
+    }
+
+    @MainActor
+    func testHandbrakeIsAskedBeforeTheVerdict() throws {
+        let (store, id) = interior(["Handbremse"])
+        var seen = try XCTUnwrap(store.inspection(id))
+        XCTAssertEqual(seen.handbrakeQuestions, ["Handbremse"])
+        XCTAssertTrue(seen.driveStops.isEmpty)
+        XCTAssertEqual(Rules.verdict(seen), .clarifyFirst)
+        XCTAssertFalse(pdf(seen).joined().contains(T("stop.title")), "auch im PDF kein Stopp vor der Antwort")
+        XCTAssertTrue(pdf(seen).contains(T("lamp.handbrake", "Handbremse")))
+        store.setWarningLight("Handbremse", cleared: true, in: id)
+        seen = try XCTUnwrap(store.inspection(id))
+        XCTAssertTrue(seen.handbrakeQuestions.isEmpty)
+        XCTAssertEqual(seen.state(.interior), .clear)
+        store.confirmLight("Handbremse", in: id)
+        seen = try XCTUnwrap(store.inspection(id))
+        XCTAssertEqual(seen.driveStops, [.light("Handbremse")], "bei gelöster Handbremse gilt der Stopp")
+        XCTAssertEqual(Rules.verdict(seen), .doNotDrive)
+        XCTAssertTrue(seen.handbrakeQuestions.isEmpty)
+    }
+
+    @MainActor
+    func testPlainBrakeLightStopsUntilAnswered() throws {
+        let (store, id) = interior(["Bremse"])
+        XCTAssertEqual(store.inspection(id)?.driveStops, [.brakeLight("Bremse")])
+        XCTAssertEqual(store.inspection(id)?.handbrakeQuestions, ["Bremse"])
+        store.setWarningLight("Bremse", cleared: true, in: id)
+        XCTAssertEqual(store.inspection(id)?.driveStops, [])
+        for name in ["Öldruck", "Bremsflüssigkeit"] {
+            let (other, otherID) = interior([name])
+            XCTAssertEqual(other.inspection(otherID)?.driveStops, [.light(name)])
+            XCTAssertEqual(other.inspection(otherID)?.handbrakeQuestions, [], name)
+        }
+    }
+
+    @MainActor
+    func testServiceReminderIsNoStop() throws {
+        let (store, id) = interior(["Service fällig", "Ölstand niedrig", "Ölwechsel fällig"])
+        let seen = try XCTUnwrap(store.inspection(id))
+        XCTAssertTrue(seen.driveStops.isEmpty)
+        XCTAssertEqual(Rules.verdict(seen), .clarifyFirst)
+    }
+
+    // MARK: L2 Reifen in mehreren Fotos
+
+    private func picture() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 40, height: 30)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 40, height: 30))
+        }
+    }
+
+    @MainActor
+    private func tires(_ steps: [StationAnalysis]) throws -> (GarageStore, UUID, Inspection) {
+        let store = freshStore()
+        let id = store.startInspection(for: store.save(Car(name: "A")).id, now: now).id
+        for step in steps {
+            store.apply(step, station: .tires, images: [picture()], to: id, isDemo: false, countsAnalysis: true, now: now)
+        }
+        return (store, id, try XCTUnwrap(store.inspection(id)))
+    }
+
+    @MainActor
+    func testDangerOnOneAxleSurvivesThePhotoOfTheOther() throws {
+        let front = StationAnalysis(treadVisible: true, treadFrontMm: 1.2), rear = StationAnalysis(treadVisible: true, treadRearMm: 6)
+        for order in [[front, rear], [rear, front], [front, rear, StationAnalysis(treadVisible: true, treadFrontMm: 6, treadRearMm: 6)]] {
+            let (store, id, seen) = try tires(order)
+            XCTAssertEqual(seen.issues(at: .tires), [.lowTread])
+            XCTAssertTrue(seen.gaps(at: .tires).isEmpty)
+            XCTAssertEqual(seen.record(.tires).photos.count, order.count, "beide Achsen behalten ihr Foto")
+            XCTAssertEqual(Rules.verdict(seen), .withDiscount, "klarer Fund: kein „zu wenig gesehen“")
+            store.setTreadChecked(front: true, true, in: id)
+            let measured = try XCTUnwrap(store.inspection(id))
+            XCTAssertTrue(measured.issues(at: .tires).isEmpty)
+            XCTAssertTrue(pdf(measured).contains(T("tread.front.checked")))
+        }
+    }
+
+    @MainActor
+    func testDangerousTyreFindingSurvivesAndCanBeDismissed() throws {
+        func bulge(_ part: String, _ severity: String) -> StationAnalysis {
+            StationAnalysis(findings: [.init(location: "Beule " + part, kind: "tire", severity: severity, confidence: "high", reason: "", sellerQuestion: "",
+                                             discountLow: 100, discountHigh: 200, photo: 1, spotX: 0.5, spotY: 0.5, part: part)])
+        }
+        let (store, id, seen) = try tires([bulge("front_wheel", "critical"), bulge("rear_wheel", "minor")])
+        XCTAssertEqual(seen.findings.count, 2)
+        XCTAssertEqual(seen.driveStops, [.tire("Beule front_wheel")])
+        let old = try XCTUnwrap(seen.findings.first { $0.isCarried == true })
+        XCTAssertEqual(old.photoIndex, 1, "zeigt weiter auf sein eigenes Foto")
+        XCTAssertNotNil(store.image(seen.record(.tires).photos[1], inspectionID: id))
+        // Dieselbe Stelle noch einmal, harmloser eingeschätzt: Es bleibt bei der ernsteren Aussage, gezählt einmal.
+        let (_, _, again) = try tires([bulge("front_wheel", "critical"), bulge("front_wheel", "minor")])
+        XCTAssertEqual(again.findings.map(\.severity), [.critical])
+        // Neu auswerten derselben Fotos lässt den übernommenen Fund stehen.
+        store.apply(bulge("rear_wheel", "minor"), station: .tires, images: [], to: id, isDemo: false, countsAnalysis: false, now: now)
+        XCTAssertEqual(store.inspection(id)?.driveStops, [.tire("Beule front_wheel")])
+        store.setDismissed(old.id, in: id, true)
+        XCTAssertEqual(store.inspection(id)?.driveStops, [])
+        store.apply(bulge("rear_wheel", "minor"), station: .tires, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+        XCTAssertEqual(store.inspection(id)?.driveStops, [], "„Stimmt nicht“ gilt")
+    }
+
+    @MainActor
+    func testRedLampSurvivesAnotherPhotoUntilCleared() {
+        let (store, id) = interior(["Öldruck"])
+        let blank = StationAnalysis(odometerVisible: true, odometerKm: 90_000)
+        store.apply(blank, station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+        XCTAssertEqual(store.inspection(id)?.driveStops, [.light("Öldruck")])
+        store.apply(StationAnalysis(warningLights: ["Öldruckwarnleuchte"]), station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+        XCTAssertEqual(store.inspection(id)?.driveStops, [.light("Öldruckwarnleuchte")], "nicht zweimal")
+        XCTAssertEqual(store.inspection(id)?.odometer, 90_000)
+        store.setWarningLight("Öldruckwarnleuchte", cleared: true, in: id)
+        store.apply(blank, station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+        XCTAssertEqual(store.inspection(id)?.driveStops, [])
+    }
+
+    func testClearFindingGivesAVerdictDespiteGaps() {
+        var inspection = with([found(.front, "Riss", kind: "crack", .major, "high", 500, 900)])
+        inspection.update(.tires) { ($0.treadFrontMm, $0.treadRearMm) = (6, nil) }
+        XCTAssertEqual(Rules.verdict(inspection), .withDiscount)
+        XCTAssertFalse(inspection.isConclusive, "im Vergleich weiter kein Vorteil")
+        inspection.findings = [found(.front, "Kratzer", .minor)]
+        XCTAssertEqual(Rules.verdict(inspection), .tooEarly)
+        inspection.findings = [found(.tires, "Bremsbeläge fast weg", kind: "brake", .major)]
+        XCTAssertEqual(Rules.verdict(inspection), .workshopFirst)
+    }
+
     // MARK: Kleine Punkte
+
+    /// Ein Riss an der Ecke, einmal „Stoßfänger“, einmal „Kotflügel“ genannt: nachfragen, bis dahin einmal zählen.
+    func testOneCrackOnTwoPartsIsAsked() {
+        let a = found(.front, "Riss", kind: "crack", part: "front_bumper", side: "left"), b = found(.fenderFL, "Riss", kind: "crack", part: "fender", side: "left")
+        XCTAssertEqual(Damage.relation(a, b), .unsure)
+        var inspection = with([a, b])
+        XCTAssertEqual(CarSums(inspection, Car()).high, 200)
+        inspection.sameDamage = [Damage.key(a.id, b.id): false]
+        XCTAssertEqual(CarSums(inspection, Car()).high, 400)
+        XCTAssertEqual(Damage.relation(a, found(.fenderFL, kind: "dent", part: "fender", side: "left")), .different, "andere Art")
+        XCTAssertEqual(Damage.relation(a, found(.fenderFR, kind: "crack", part: "fender", side: "right")), .different, "andere Seite")
+        XCTAssertEqual(Damage.relation(a, found(.rearL, kind: "crack", part: "rear_bumper", side: "left")), .different, "weit weg")
+        // Ein Zweifelsfall trennt nie zwei sichere Zwillinge.
+        var twin = a
+        twin.id = UUID()
+        twin.station = .fenderFL
+        let other = found(.fenderFR, kind: "crack", .major, "high", 900, 1_000, part: "fender")
+        XCTAssertEqual(CarSums(findings: [a, twin, other], asking: nil).high, 1_200)
+        // Ein möglicher Zwilling der sicheren beiden zählt bis zur Antwort nicht extra.
+        let vague = found(.fenderFL, "Riss", kind: "crack", part: "headlight", side: "left")
+        XCTAssertEqual(CarSums(findings: [a, vague], asking: nil).high, 200)
+        XCTAssertTrue(Damage.links([a, vague], answers: [:]).contains(where: \.asks))
+    }
+
+    func testConsentPromisesBlackingOutOnlyWhereItExists() throws {
+        let words = ["de": ["Kofferraum", "Motorraum", "Reifen", "Profil"], "en": ["boot", "engine bay", "tyres", "Profile"], "fr": ["coffre", "moteur", "pneus", "profil"],
+                     "es": ["maletero", "motor", "neumáticos", "perfil"], "it": ["bagagliaio", "motore", "pneumatici", "profilo"],
+                     "pt": ["bagageira", "motor", "pneus", "perfil"], "nl": ["kofferbak", "motor", "banden", "profiel"], "pl": ["bagażniku", "silniku", "oponach", "profilu"]]
+        for language in languages {
+            let text = try XCTUnwrap(table(language)["scan.consent"])
+            for word in words[language] ?? ["fehlt"] { XCTAssertTrue(text.contains(word), "\(language) \(word)") }
+        }
+    }
+
+    func testSumJustBelowTheCapIsNotRoundedAboveIt() {
+        XCTAssertEqual(Rules.negotiation([found(.front, "Fund", .major, "high", 2_000, 2_380)], askingPrice: 6_848).high, 2_350)
+        for price in stride(from: 500.0, through: 12_000, by: 37) {
+            for high in stride(from: 100.0, through: 4_000, by: 130) {
+                let range = Rules.negotiation([found(.front, "Fund", .major, "high", 50, high)], askingPrice: price)
+                XCTAssertLessThanOrEqual(range.high, price * Rules.maxDiscountShare, "\(price) \(high)")
+            }
+        }
+    }
 
     func testCapNeverExceedsItsShare() {
         for price in stride(from: 500.0, through: 30_000, by: 137) {
@@ -413,7 +642,7 @@ final class PruefungTests: XCTestCase {
             StationAnalysis(findings: [.init(location: title, kind: "scratch", severity: severity, confidence: "high", reason: "", sellerQuestion: "",
                                              discountLow: 100, discountHigh: 200)])
         }
-        store.apply(answer("Kratzer"), station: .front, images: [UIImage()], to: id, isDemo: false, countsAnalysis: true, now: now)
+        store.apply(answer("Kratzer"), station: .front, images: [picture()], to: id, isDemo: false, countsAnalysis: true, now: now)
         let first = try XCTUnwrap(store.inspection(id)?.findings.first)
         store.setDismissed(first.id, in: id, true)
         store.apply(answer("Kratzer am Rand"), station: .front, images: [], to: id, isDemo: false, countsAnalysis: true, now: now)
