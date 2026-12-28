@@ -60,3 +60,46 @@ Alle Tests in `Tests/NachpruefungTests.swift`.
 2. Fotos einsammeln und ansehen, bisher ist keines angesehen. Besonders: „Heute“ mit Dauer (auch größte Schrift), Ergebnis mit Marke, Rückfrage beim Löschen (wird im Fotosatz nicht aufgenommen).
 3. Neue Texte in FR, ES, IT, PT, NL und PL hat kein Muttersprachler gelesen.
 4. Die Kopfzeile „Bei n ist sie unsicher“ zählt auch Wörter, bei denen nur unsere Prüfung den Widerspruch fand; der Satz am Wort nennt den richtigen Grund.
+
+# Nachtrag Lauf 2 (28.12.2026)
+
+- App-Zweig `claude/sprachen-leitbild`, Commit `553c17b79a9e758cc6fce7b9187715252740cea7`.
+- Prüfzweig `claude/pruef-wortfang2`, Commit `2db64070224ce6a0449b5d46064657522a3f5524`: CI-Lauf **52265216917**, Fotolauf **52265229137** (voller Satz, ein Teil). Beide bei Übergabe gestartet, Ergebnis nicht abgewartet.
+- Unter Linux gerechnet: 98 Tests, 0 rot (Logik und Schilder-Anordnung). Nicht gerechnet: 14 alte und `testReasonHasItsOwnPageAndIsAskedOnce` (brauchen App oder Bilder). Die Ansichten sind nur auf Schreibfehler gelesen, nicht übersetzt; das leistet erst der CI-Lauf. Texte: `check_strings.py` „Übersetzungen OK“, 8 Sprachen.
+- Gegenprobe: Änderung zurückgenommen, Test scheitert. Gemacht für alle Punkte unten außer den dort genannten.
+
+| Punkt | Änderung | Test (`Tests/Lauf2Tests.swift`) |
+|---|---|---|
+| E1 | Titel und eine Hinweiszeile („Beispiel · Vorschläge der KI, 1 unsicher“), Marke mit Maske weg. Nur das gefragte Schild ist dunkel. Eine Antwortreihe, Links darunter. Knopf einzeilig: „5 Wörter sichern“, nach der Antwort 6 | `testSaveButtonCounts…`; Aussehen nur im Foto |
+| E2 | Höchstens drei rote Schilder je Foto (große, weit auseinander liegende Dinge), Rest 12-pt-Punkte. Punkt „Tisch“ liegt jetzt auf der freien Tischfläche vorn | `testFirstDayShowsAtMostThree…`, `testFirstDayThreadsAreShort…` (Café, 8 Sprachen, drei Breiten, Faden bis 60 pt), `testTablePoint…` |
+| E3 | Eigene Seite `GrundFrageView`: Fotostreifen, fünf Zeilen je 64 pt. Der Kern gibt das nicht her, darum fragt die App den Grund vor dessen Fragebogen | `testReasonHasItsOwnPage…` (läuft nur in der CI, keine Gegenprobe) |
+| E4 | Größte Schrift: Hauptknopf fest in Heute, Tippen, Satz, Rückmeldung; Ergebnis und Plan hatten das schon, dort Foto und Texte kleiner. Fotos: Tippen 120, Satz 160, Plan 180, Ergebnis 200, Heute 220 pt. „Weiß ich nicht“ rollt bei Tippen und Satz mit. Reiter in einer Zeile | `testSmallPhotoLeavesRoom…` (Höhe und Schild bei Aufgaben); fester Knopf nur im Foto zu sehen |
+| E5 | Letzte sieben Tage, heute rechts | `testStreakShowsTheLastSevenDays` |
+| E6 | Legende weg, nur rote Punkte; darunter „3 fehlen“, „4 von 6 sitzen“ oder, wenn noch nichts sitzt, „6 Wörter“ | `testPhotoStatusIsWrittenOut` |
+| Fotoskript | `00-erster-tag-fotos` steht zweimal in `screenshots.txt`, das zweite Bild zählt (wie schon bei `00-erster-tag`) | im Fotosatz ansehen |
+| k1 | OK und Korrektur entfernen ein widersprechendes Geschlecht oder setzen das sicher bekannte | `testConfirmingClears…` |
+| k2 | „l'uovo“, „l'orecchio“ mit „f“ fragen nach | `testUovoWithWrongGenderAsks` |
+| k3 | Die genannten richtigen Wörter fragen nicht mehr nach | `testCorrectWordsAreNotQuestioned` (mit Gegenbeispielen) |
+| k4 | Gleiches Wort, andere Übersetzung, schon geübt: „Du lernst dieses Wort schon als … Ist es dasselbe?“ | `testKnownWordWithOtherTranslation…` |
+| k5 | `-seedDemo` nur in der Entwicklerfassung | kein Test: im Test-Bau immer Entwicklerfassung |
+| Datenschutz | Geräte-Kennung in `PrivacyInfo.xcprivacy` (nicht verknüpft, kein Verfolgen) | `testPrivacyFileNamesThePhotoAndTheDeviceID` |
+
+## E5: Fachfehler oder Beispieldaten?
+
+Weder noch bei der Zahl: Die Serie war richtig gerechnet. Der Fehler lag in der Anzeige. Sie zeigte die Kalenderwoche ab Montag, und die Fotos entstanden an einem Montag; jeder echte Nutzer hätte montags dasselbe gesehen. Zusätzlich angepasst: Die Beispieldaten hatten einen freien Tag, jetzt sechs Tage ohne Lücke, damit Zahl und gefüllte Felder gleich sind.
+
+## Entscheidungen Lauf 2
+
+- **Zahl im Knopf** = Wörter, die in die Runde kommen. Das offene Wort wird weiter mitgesichert und wartet im Foto auf das OK; die Hinweiszeile nennt es. Ist alles offen, heißt der Knopf „Foto sichern“.
+- **„Anderes Wort“** bleibt ein Link unter den zwei Antworten (Berichte A und B), keine dritte Kachel (C): Zu dritt wäre jedes Feld nur gut 110 pt breit.
+- **Übrige Fragen** (Niveau, Zeit): im Kern von Kacheln auf Zeilen gestellt, damit der Fragebogen einheitlich ist. Der Zähler des Kerns zählt nur noch diese zwei. In `APP.md` steht jetzt „Antworten rows“ statt „tiles“.
+- **k4** fragt nur, wenn das Wort schon geübt wurde, und nur wenn kein unsicheres Wort zuerst dran ist.
+- „die Mädchen, die Mädchen“ und einige Mehrzahlen wie „Küchen“ fragen weiter nach; das ist die vorsichtige Seite.
+- Kein alter Test geändert oder entfernt. Kern, Proxy und gemeinsame Skripte unverändert.
+
+## Offen nach Lauf 2
+
+1. CI und Fotos abwarten und ansehen, vor allem `04-ergebnis`, `00-erster-tag`, `01c-frage-2`, `10-ich`, `05-fotos` und alle `g-`Bilder. Bei größter Schrift sind die Maße gerechnet, nicht gesehen.
+2. Bericht B, D6 (leere Wörterliste am ersten Tag) war nicht beauftragt und ist nicht gebaut.
+3. Neue Texte in FR, ES, IT, PT, NL, PL hat kein Muttersprachler gelesen.
+4. „Vor dem Hochladen“ oben gilt unverändert.
