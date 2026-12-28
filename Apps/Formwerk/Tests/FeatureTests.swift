@@ -193,9 +193,21 @@ final class FeatureTests: XCTestCase {
         XCTAssertFalse(expecting.isVisible(OnboardingAnswers(values: ["sex": "male"])))
     }
 
+    /// Unter der letzten Frage steht der Preis: nie unter einer Frage zum Schutz, egal was geantwortet wurde.
+    func testLastQuestionIsNeutralForEveryAnswer() {
+        for sex in ["male", "female", "other"] { for feel in [nil, "good", "often", "struggle", "skip"] as [String?] {
+            var answers = OnboardingAnswers(values: ["sex": sex])
+            answers["bodyFeel"] = feel
+            let shown = AppRecipe.questions.filter { $0.isVisible(answers) }
+            XCTAssertEqual(shown.last?.id, "experience", "\(sex) \(feel ?? "-")")
+            XCTAssertTrue(shown.contains { $0.id == "bodyFeel" })
+            XCTAssertEqual(shown.contains { $0.id == "numbers" }, feel != "struggle")
+        } }
+    }
+
     /// Vor dem ersten Ergebnis steht nur, was das Ergebnis oder den Schutz ändert; der Rest hat gültige Vorgaben.
     func testQuestionnaireAsksOnlyWhatChangesTheFirstResult() {
-        XCTAssertEqual(AppRecipe.questions.map(\.id), ["goal", "sex", "expecting", "birthYear", "height", "weight", "experience", "bodyFeel", "numbers"])
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["goal", "sex", "expecting", "birthYear", "height", "weight", "bodyFeel", "numbers", "experience"])
         let p = plan([:])
         XCTAssertEqual(p.trainingDays, 3)
         XCTAssertEqual(p.rhythmWeeks, 2)
@@ -224,6 +236,10 @@ final class FeatureTests: XCTestCase {
         let index = AppRecipe.resumeIndex(saved: 8, answers: old)
         XCTAssertEqual(AppRecipe.questions.filter { $0.isVisible(old) }[index].id, "bodyFeel")
         XCTAssertEqual(AppRecipe.resumeIndex(saved: 2, answers: old), 2)
+        // Auch wer bisher bei der Erfahrung stand (vor der Frage zum Körperbild), wird danach gefragt.
+        var before = old
+        before["experience"] = nil
+        XCTAssertEqual(AppRecipe.questions.filter { $0.isVisible(before) }[AppRecipe.resumeIndex(saved: 5, answers: before)].id, "bodyFeel")
     }
 
     /// Mit Schutzhinweis steht auf der Bezahlseite nie die eigene Veränderung.

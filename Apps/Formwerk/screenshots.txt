@@ -6,7 +6,8 @@ light
 01b-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 01c-einstieg-pl -shotStage 0 -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 1d-schwangerschaft -shotStage 0 -shotQuestion 2
-1a-koerperbild -shotStage 0 -shotQuestion 7
+1a-koerperbild -shotStage 0 -shotQuestion 6
+1a-letzte-frage -shotStage 0 -shotQuestion 8
 1e-schwangerschaft-groesste-schrift -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 2a-start-leer -shotStage 2 -startTab home
 5a-verlauf-leer -shotStage 2 -startTab progress

@@ -196,14 +196,6 @@ enum AppRecipe {
                 })
             ),
             OnboardingQuestion(
-                id: "experience", title: T("q.exp.title"),
-                kind: .choice([
-                    OnboardingOption("beginner", title: T("q.exp.beginner"), subtitle: T("q.exp.beginner.sub")),
-                    OnboardingOption("intermediate", title: T("q.exp.intermediate"), subtitle: T("q.exp.intermediate.sub")),
-                    OnboardingOption("advanced", title: T("q.exp.advanced"), subtitle: T("q.exp.advanced.sub"))
-                ])
-            ),
-            OnboardingQuestion(
                 id: "bodyFeel", title: T("q.feel.title"), subtitle: T("q.feel.sub"),
                 kind: .choice([
                     OnboardingOption("good", title: T("q.feel.good")),
@@ -220,6 +212,15 @@ enum AppRecipe {
                 ]),
                 // Wer angibt, sehr mit dem Körperbild zu kämpfen, bekommt keine Körperfett-Zahlen (änderbar im Profil).
                 isVisible: { $0["bodyFeel"] != "struggle" }
+            ),
+            // Zuletzt eine neutrale Frage: Unter der letzten nennt der Kern den Preis, und der gehört nicht unter die Frage zum Körperbild.
+            OnboardingQuestion(
+                id: "experience", title: T("q.exp.title"),
+                kind: .choice([
+                    OnboardingOption("beginner", title: T("q.exp.beginner"), subtitle: T("q.exp.beginner.sub")),
+                    OnboardingOption("intermediate", title: T("q.exp.intermediate"), subtitle: T("q.exp.intermediate.sub")),
+                    OnboardingOption("advanced", title: T("q.exp.advanced"), subtitle: T("q.exp.advanced.sub"))
+                ])
             )
         ]
     }

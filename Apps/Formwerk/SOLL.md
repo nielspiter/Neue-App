@@ -127,7 +127,7 @@ Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht 
 | A16 Mehr als ChatGPT | erfüllt | 12-Wochen-Plan, Termine und Eiweiß-Spanne werden auf dem Gerät gerechnet (`Plan.swift`, mit Tests); Vergleichsbild zum Teilen |
 | A17 Datenschutz-Satz vor erstem Foto, Export frei | teilweise | Sätze im Fragebogen, nicht vor der Kamera; kein Export aller Fotos und Werte |
 | A21 ⛔ Zustimmung vor erstem Foto an die KI | offen | Fehlt im Kern. Hier besonders wichtig: Körperfotos sind Gesundheitsdaten (`APP.md`, offene Punkte) |
-| A18 Fragebogen kurz, jede Frage nützt | erfüllt | 8 Fragen (Frauen 9), jede ändert Auswertung oder Schutz; Trainingstage, Foto-Abstand und Wunsch-Schwerpunkt mit Vorgabe im Profil |
+| A18 Fragebogen kurz, jede Frage nützt | erfüllt | 8 Fragen (Frauen 9), jede ändert Auswertung oder Schutz; Trainingstage, Foto-Abstand und Wunsch-Schwerpunkt mit Vorgabe im Profil. Zuletzt die neutrale Frage zur Erfahrung, weil darunter der Preis steht |
 | A19 ⛔ Technik sauber | teilweise | Dunkel in Ordnung (`Formwerk-9-start-dunkel.jpg`); schwebende Menüleiste verdeckt Werte und Schalter (`Formwerk-5-vergleich.jpg`, `Formwerk-6-fortschritt.jpg`, `Formwerk-7-profil.jpg`); große Schrift und Stufe 1 nicht geprüft |
 | A20 ⛔ Eigenständig, Altersfreigabe, Schutz, keine Gesamtnote | teilweise | Eigene Variante, 18+, starker Schutz; aber „Form-Index von 10“ wirkt als Gesamtnote für den Körper |
 
