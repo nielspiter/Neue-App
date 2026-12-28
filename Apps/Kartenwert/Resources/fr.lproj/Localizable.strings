@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "État";
-"fix.footer" = "La modification reste sur ton iPhone. Pour une autre édition, l’ancien prix ne vaut plus. Si seul l’état change, nous demandons si ton propre prix vaut encore.";
+"fix.footer" = "La modification reste sur ton iPhone. Pour une autre édition, l’ancien prix du marché ne vaut plus. Si tu as saisi ton propre prix, nous demandons s’il vaut encore.";
 "fix.language" = "Langue";
 "fix.language.ph" = "ex. français";
 "fix.name" = "Nom";
@@ -595,7 +595,7 @@
 "choose.read" = "Nous lisons %@. C’est bien ça ?";
 "binder.mine" = "Mes cartes";
 "grade.pick" = "Quel coin ressemble au tien ?";
-"grade.examples" = "Images de comparaison : exemples créés par IA.";
+"grade.examples" = "Images de comparaison créées par IA.";
 "history.since" = "%1$@ depuis %2$@";
 "history.without.one" = "%d pièce sans historique";
 "history.without.few" = "%d pièces sans historique";
@@ -617,7 +617,6 @@
 "bundle.doubt" = "Authenticité non vérifiée : %@.";
 "value.caveat" = "Le prix du marché ne tient pas compte de l’état.";
 "grading.limits" = "Les frais de vente ne sont pas déduits. La note n’est connue qu’après l’examen de la carte.";
-"grade.price" = "Si tu as saisi un prix toi-même, nous te demanderons ensuite s’il vaut encore.";
 "result.care" = "Pour qu’elle garde sa valeur";
 "profile.redo" = "Répondre à nouveau aux questions";
 "binder.extra.one" = "%1$@ et %2$d carte spéciale";
@@ -629,10 +628,10 @@
 "value.doubt.one" = "Pour %d pièce, l’authenticité n’est pas vérifiée.";
 "value.doubt.few" = "Pour %d pièces, l’authenticité n’est pas vérifiée.";
 "value.doubt.other" = "Pour %d pièces, l’authenticité n’est pas vérifiée.";
-"keep.own" = "Ton prix de %@ valait pour l’ancien état. Le garder ou le retirer ?";
-"keep.graded" = "Ton prix avec note de %@ valait pour l’ancien état. Le garder ou le retirer ?";
-"keep.yes" = "Garder";
-"keep.no" = "Retirer";
+"keep.own" = "Ton prix de %@ est-il toujours valable ?";
+"keep.graded" = "Ton prix avec note de %@ est-il toujours valable ?";
+"keep.yes" = "Garder %@";
+"keep.no" = "Retirer le prix";
 "price.offline" = "Pas de connexion à la base de prix pour le moment. Réessaie plus tard.";
 "price.unknown.offline" = "Pas de connexion à la base de prix pour le moment. Nous redemanderons à la prochaine ouverture.";
 "price.unknown.notAsked" = "Nous n’avons pas encore demandé le prix du marché.";
@@ -643,3 +642,9 @@
 "checked.hint" = "Ne le saisis que si un spécialiste n’a rien trouvé à redire. Nous ne le contrôlons pas et ne confirmons pas l’authenticité. L’avertissement disparaît et l’annonce indique la vérification selon le propriétaire, avec la date.";
 "checked.line" = "Vérifiée le %@ selon le propriétaire";
 "checked.remove" = "Retirer la mention";
+"price.market.short" = "Prix du marché, sans l’état";
+"start.line.one" = "%d pièce, prix du marché, sans l’état";
+"start.line.few" = "%d pièces, prix du marché, sans l’état";
+"start.line.other" = "%d pièces, prix du marché, sans l’état";
+"grade.mine" = "Ta carte";
+"listing.price.fromOwn.open" = "Suggéré d’après ton propre prix. Il date d’avant ta dernière modification de la carte ; vérifie qu’il convient encore. C’est toi qui fixes le prix.";

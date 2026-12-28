@@ -245,33 +245,48 @@ struct Authenticity: Codable, Equatable {
     var note: String
 }
 
-/// Selbst eingetragener Preis. Er gilt für den Zustand, bei dem er eingetragen wurde. Ändert sich der Zustand, bleibt er stehen, bis der
-/// Nutzer „Behalten“ oder „Entfernen“ wählt; zurück beim alten Zustand gilt wieder der alte Stand.
+/// Selbst eingetragener Preis. Er gilt für die Ausgabe und den Zustand, bei denen er eingetragen wurde. Ändert sich eins davon, bleibt er
+/// stehen, bis der Nutzer „Behalten“ oder „Entfernen“ wählt; zurück beim alten Stand gilt wieder der alte Preis.
 struct UserPrice: Equatable {
     var value: Double = 0
     var at: Date?
     var memory = Memory()
 
     struct Memory: Codable, Equatable {
-        /// Zustände, für die der Preis gilt; leer, solange der Zustand nie geändert wurde.
+        /// Stände (`state`), für die der Preis gilt; leer, solange nie etwas geändert wurde. Ältere Fassungen merkten sich nur den Zustand.
         var grades: [String] = []
-        /// Mit „Entfernen“ gelöschter Preis, falls der Nutzer zum alten Zustand zurückkehrt.
+        /// Mit „Entfernen“ gelöschter Preis, falls der Nutzer zum alten Stand zurückkehrt.
         var removed: Double = 0
         var removedAt: Date?
 
         init() {}
         init(_ data: Data?) { self = data.flatMap { try? JSONDecoder().decode(Memory.self, from: $0) } ?? Memory() }
         var data: Data? { self == Memory() ? nil : try? JSONEncoder().encode(self) }
+
+        /// Ein Eintrag ohne Ausgabe (ältere Fassung) gilt für die Ausgabe, die die Karte seither hat.
+        func covers(_ state: String) -> Bool {
+            grades.contains { $0 == state || (!$0.contains(UserPrice.mark) && $0 == UserPrice.grade(of: state)) }
+        }
     }
 
-    /// Gilt der Preis auch für diesen Zustand? Solange das offen ist, fragt die App.
-    func isOpen(for grade: String) -> Bool { value > 0 && !memory.grades.isEmpty && !memory.grades.contains(grade) }
+    private static let mark = "#"
+
+    /// Zustand und Ausgabe in einem Wort, z. B. „near_mint#magic|Alpha|12||English“.
+    static func state(grade: String, edition: [String]) -> String { grade + mark + edition.joined(separator: "|") }
+
+    private static func grade(of state: String) -> String { state.components(separatedBy: mark).first ?? state }
+
+    /// Gilt der Preis auch für diesen Stand? Solange das offen ist, fragt die App.
+    func isOpen(for state: String) -> Bool { value > 0 && !memory.grades.isEmpty && !memory.covers(state) }
 
     mutating func move(from old: String, to new: String) {
         guard old != new else { return }
+        // Einträge älterer Fassungen gehören zur bisherigen Ausgabe; ab jetzt steht sie dabei.
+        let edition = String(old.dropFirst(Self.grade(of: old).count))
+        memory.grades = memory.grades.map { $0.contains(Self.mark) ? $0 : $0 + edition }
         if value > 0 {
             if memory.grades.isEmpty { memory.grades = [old] }
-        } else if memory.removed > 0, memory.grades.contains(new) {
+        } else if memory.removed > 0, memory.covers(new) {
             value = memory.removed
             at = memory.removedAt
             memory.removed = 0
@@ -279,8 +294,8 @@ struct UserPrice: Equatable {
         }
     }
 
-    mutating func keep(for grade: String) {
-        if isOpen(for: grade) { memory.grades.append(grade) }
+    mutating func keep(for state: String) {
+        if isOpen(for: state) { memory.grades.append(state) }
     }
 
     mutating func remove() {
@@ -320,6 +335,8 @@ final class CollectedCard {
     var marketAsOf: Date?
     /// Letzte Abfrage, auch wenn nichts gefunden wurde: So fragt die App nicht ständig nach Karten ohne Marktpreis.
     var marketTriedAt: Date?
+    /// Die Datenbank kennt mehrere Ausgaben, nennt aber nur einen gemeinsamen Preis; `nil` = nein oder nie gefragt.
+    var marketIsShared: Bool?
     /// Beleg-Link zum Marktpreis (Kartenseite bei der Quelle).
     var marketLink: String = ""
     /// Niedrigster und höchster Durchschnitt derselben Quelle (0 = die Quelle nennt nur einen Wert).
@@ -347,7 +364,7 @@ final class CollectedCard {
     /// Kürzel des Sets und Sprache der Karte für die Ordnerseiten; `nil` bei Karten aus älteren Fassungen (`fillBinderKeys`).
     var printedSetCode: String?
     var printedLanguage: String?
-    /// Für welchen Zustand die eigenen Preise gelten (JSON aus `UserPrice.Memory`).
+    /// Für welche Ausgabe und welchen Zustand die eigenen Preise gelten (JSON aus `UserPrice.Memory`).
     var ownPriceMemory: Data?
     var gradedPriceMemory: Data?
     /// Tag, an dem der Besitzer die Karte nach eigener Angabe hat prüfen lassen.
@@ -392,7 +409,9 @@ final class CollectedCard {
     func note(_ answer: LiveAnswer, now: Date = .now) {
         switch answer {
         case .found(let quote): apply(quote)
-        case .nothing: marketTriedAt = now
+        case .nothing, .shared:
+            marketTriedAt = now
+            marketIsShared = answer == .shared ? true : nil
         case .offline: break
         }
     }
@@ -405,6 +424,7 @@ final class CollectedCard {
         marketSource = quote.source
         marketCheckedAt = quote.fetchedAt
         marketTriedAt = quote.fetchedAt
+        marketIsShared = nil
         marketAsOf = quote.asOf
         marketLink = quote.link?.absoluteString ?? ""
         priceHistory = PricePoint.merge(priceHistory, with: quote)
@@ -428,8 +448,8 @@ final class CollectedCard {
     }
 
     /// Andere Ausgabe gewählt oder Angaben korrigiert (ohne neue Auswertung). Ändern sich Spiel, Set, Nummer, Ausführung oder Sprache,
-    /// fallen alle alten Preise weg, auch selbst eingetragene. Ändert sich nur der Zustand, bleibt der Marktpreis stehen, denn er hängt
-    /// nicht vom Zustand ab; bei eigenen Preisen fragt die App nach (`UserPrice`).
+    /// fallen Marktpreis und Verlauf weg. Ändert sich nur der Zustand, bleibt der Marktpreis stehen, denn er hängt nicht vom Zustand ab.
+    /// Eigene Preise verschwinden nie still: Die App fragt nach (`UserPrice`), auch wenn nur ein Schreibfehler berichtigt wurde.
     func update(to changed: CardAnalysis) {
         let old = analysis
         analysisData = try? JSONEncoder().encode(identityConfirmed ? changed : changed.confirmed())
@@ -453,14 +473,12 @@ final class CollectedCard {
             marketCheckedAt = nil
             marketAsOf = nil
             marketTriedAt = nil
+            marketIsShared = nil
             priceHistoryData = nil
         }
-        if let old, sameEdition {
-            own.move(from: old.condition.safeGrade, to: changed.condition.safeGrade)
-            graded.move(from: old.condition.safeGrade, to: changed.condition.safeGrade)
-        } else {
-            own = UserPrice()
-            graded = UserPrice()
+        if let old {
+            own.move(from: Self.priceState(old), to: Self.priceState(changed))
+            graded.move(from: Self.priceState(old), to: Self.priceState(changed))
         }
     }
 
@@ -483,8 +501,13 @@ final class CollectedCard {
         }
     }
 
-    /// Zustand, nach dem sich die Frage „Behalten oder entfernen?“ richtet.
-    var priceGrade: String { analysis?.condition.safeGrade ?? "" }
+    /// Ausgabe und Zustand, nach denen sich die Frage „Gilt dein Preis noch?“ richtet.
+    var priceState: String { analysis.map(Self.priceState) ?? "" }
+
+    private static func priceState(_ analysis: CardAnalysis) -> String {
+        let card = analysis.card
+        return UserPrice.state(grade: analysis.condition.safeGrade, edition: [card.game, card.setName, card.number, card.variant, card.language])
+    }
 
     /// Die erkannte Ausgabe stimmt. Preise bleiben, wie sie sind.
     func confirmIdentity() {

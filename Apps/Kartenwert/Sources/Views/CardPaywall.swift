@@ -103,7 +103,7 @@ struct CardPaywall: View {
                     KWFirstScreen(sizes: [108, 94, 82, 70, 0]) { width in offer(fan: width) }
                 }
             } dock: {
-                // Betrag, Tag und Knopf stehen immer fest unten, auch in sehr großer Schrift.
+                // In sehr großer Schrift steht nur der Knopf fest; Betrag und Tag stehen dann beim gewählten Abo.
                 VStack(spacing: 0) {
                     if let offer = selected { purchase(offer) }
                     if !isLarge { finePrint.padding(.top, 8) }
@@ -136,12 +136,14 @@ struct CardPaywall: View {
     /// Betrag und Tag der Abbuchung, direkt darunter der Knopf.
     private func purchase(_ offer: Offer) -> some View {
         VStack(spacing: 0) {
-            VStack(spacing: 1) {
-                terms(offer)
-                if !isLarge, let line = Self.reminder(trialDays: offer.trialDays, canRemind: promise != .none) { small(line) }
+            if !isLarge {
+                VStack(spacing: 1) {
+                    terms(offer)
+                    if let line = Self.reminder(trialDays: offer.trialDays, canRemind: promise != .none) { small(line) }
+                }
+                .multilineTextAlignment(.center)
+                .padding(.bottom, 10)
             }
-            .multilineTextAlignment(isLarge ? .leading : .center)
-            .padding(.bottom, isLarge ? 6 : 10)
             buyButton(offer)
         }
     }
@@ -150,8 +152,8 @@ struct CardPaywall: View {
     private func terms(_ offer: Offer) -> some View {
         let text = offer.terms(now: CoreClock.now)
         return Text(text)
-            // Steht fest über dem Knopf und bleibt darum in sehr großer Schrift bei 34, sonst verdeckte er die Preise.
-            .font(.system(size: KWStyle.fitted(text, size: min(KWStyle.scaled(15, .subheadline), 34), width: KWStyle.narrowest), weight: .medium))
+            // In sehr großer Schrift höchstens 26 wie die übrigen Zeilen am Abo, damit beides ohne Rollen zu lesen ist.
+            .font(.system(size: KWStyle.fitted(text, size: min(KWStyle.scaled(15, .subheadline), 26), width: KWStyle.narrowest), weight: .medium))
             .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(isLarge ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
@@ -318,6 +320,15 @@ struct CardPaywall: View {
                 .font(.system(size: KWStyle.fitted(detail, size: detailSize, width: KWStyle.narrowest)))
                 .foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
+            if isOn {
+                terms(offer).padding(.top, 6)
+                // Ohne Gratis-Tage steht die Verlängerung schon in der Zeile darüber.
+                if offer.trialDays > 0 {
+                    Text(T("paywall.renews"))
+                        .font(.system(size: KWStyle.fitted(T("paywall.renews"), size: detailSize, width: KWStyle.narrowest)))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -330,7 +341,13 @@ struct CardPaywall: View {
             if isBuying {
                 ProgressView().tint(KWStyle.onFg)
             } else {
-                Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
+                let title = Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
+                if isLarge {
+                    // Eine Zeile, höchstens 28 groß, Knopf 60 hoch.
+                    title.font(.system(size: 28, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6).frame(minHeight: 40)
+                } else {
+                    title
+                }
             }
         }
         .buttonStyle(.kwFilled)
@@ -340,7 +357,8 @@ struct CardPaywall: View {
     private var finePrint: some View {
         VStack(alignment: isLarge ? .leading : .center, spacing: isLarge ? 14 : 0) {
             if isLarge {
-                ForEach(Self.notes(trialDays: selected?.trialDays ?? 0, canRemind: promise != .none), id: \.self) { small($0) }
+                // Die Verlängerung steht schon beim gewählten Abo.
+                ForEach(Self.notes(trialDays: selected?.trialDays ?? 0, canRemind: promise != .none).filter { $0 != T("paywall.renews") }, id: \.self) { small($0) }
             } else if (selected?.trialDays ?? 0) > 0 {
                 small(T("paywall.renews"))
             }

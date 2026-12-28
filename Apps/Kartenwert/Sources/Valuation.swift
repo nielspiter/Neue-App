@@ -436,7 +436,8 @@ enum Valuation {
         case .market(_, let quote):
             let isWorn = card.analysis?.condition.isLikeNew == false
             return T("listing.price.fromMarket", quote.stamp) + " " + T(isWorn ? "live.caveat.condition" : "value.caveat")
-        case .own: return T("listing.price.fromOwn")
+        // Nach geänderter Ausgabe oder geändertem Zustand ist offen, ob der eigene Preis noch gilt.
+        case .own: return T(card.own.isOpen(for: card.priceState) ? "listing.price.fromOwn.open" : "listing.price.fromOwn")
         case .unknown, .open: return T("listing.price.none")
         }
     }

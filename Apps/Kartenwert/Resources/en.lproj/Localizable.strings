@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Condition";
-"fix.footer" = "Your change stays on your iPhone. For a different edition, the old price no longer applies. If only the condition changes, we ask whether your own price still applies.";
+"fix.footer" = "Your change stays on your iPhone. For a different edition, the old market price no longer applies. If you entered your own price, we ask whether it still applies.";
 "fix.language" = "Language";
 "fix.language.ph" = "e.g. German";
 "fix.name" = "Name";
@@ -595,7 +595,7 @@
 "choose.read" = "We read %@. Is that right?";
 "binder.mine" = "Only mine";
 "grade.pick" = "Which corner looks like yours?";
-"grade.examples" = "Comparison pictures: examples, made with AI.";
+"grade.examples" = "Comparison pictures made with AI.";
 "history.since" = "%1$@ since %2$@";
 "history.without.one" = "%d piece without history";
 "history.without.few" = "%d pieces without history";
@@ -617,7 +617,6 @@
 "bundle.doubt" = "Authenticity not verified: %@.";
 "value.caveat" = "The market price does not consider condition.";
 "grading.limits" = "Selling fees are not deducted. The grade is only known after the card has been checked.";
-"grade.price" = "If you entered a price yourself, we will then ask whether it still applies.";
 "result.care" = "Keep it valuable";
 "profile.redo" = "Answer the questions again";
 "binder.extra.one" = "%1$@ and %2$d special card";
@@ -629,10 +628,10 @@
 "value.doubt.one" = "For %d piece, authenticity is not verified.";
 "value.doubt.few" = "For %d pieces, authenticity is not verified.";
 "value.doubt.other" = "For %d pieces, authenticity is not verified.";
-"keep.own" = "Your price of %@ was for the old condition. Keep or remove it?";
-"keep.graded" = "Your price with grade of %@ was for the old condition. Keep or remove it?";
-"keep.yes" = "Keep";
-"keep.no" = "Remove";
+"keep.own" = "Is your price of %@ still right?";
+"keep.graded" = "Is your price with grade of %@ still right?";
+"keep.yes" = "Keep %@";
+"keep.no" = "Remove price";
 "price.offline" = "No connection to the price database right now. Try again later.";
 "price.unknown.offline" = "No connection to the price database right now. We will ask again the next time you open it.";
 "price.unknown.notAsked" = "We have not looked up the market price yet.";
@@ -643,3 +642,9 @@
 "checked.hint" = "Only enter this if an expert found nothing wrong. We do not verify it and do not confirm authenticity. The authenticity notice goes away, and the listing says it was checked according to the owner, with the date.";
 "checked.line" = "Checked on %@ according to the owner";
 "checked.remove" = "Remove entry";
+"price.market.short" = "Market price, any condition";
+"start.line.one" = "%d piece, market price, any condition";
+"start.line.few" = "%d pieces, market price, any condition";
+"start.line.other" = "%d pieces, market price, any condition";
+"grade.mine" = "Your card";
+"listing.price.fromOwn.open" = "Suggested from your own price. You entered it before your last change to this card; check whether it still fits. You set the price.";

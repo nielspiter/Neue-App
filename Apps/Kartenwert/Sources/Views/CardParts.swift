@@ -161,7 +161,7 @@ enum PriceRefresher {
             switch await refresh(card, context: context) {
             case .found: updated += 1
             case .offline: silent.insert(card.gameKind)
-            case .nothing, nil: break
+            case .nothing, .shared, nil: break
             }
             try? await Task.sleep(nanoseconds: 150_000_000)
         }

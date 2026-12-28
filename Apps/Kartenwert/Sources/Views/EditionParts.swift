@@ -502,7 +502,7 @@ struct EditionCards: View {
     }
 }
 
-/// Wie sicher die Ausgabe ist: eine leise Zeile unter dem Namen.
+/// Wie sicher die Ausgabe ist. Unsicheres steht direkt unter dem Namen, sonst steht die Zeile unter „Mehr“.
 struct SureLine: View {
     let confidence: Confidence
     /// Vom Nutzer bestätigt, gewählt oder eingetragen.
@@ -511,10 +511,13 @@ struct SureLine: View {
     var body: some View {
         let text = Self.text(confidence, isOwn: isOwn)
         Text(text)
-            .font(KWStyle.body(13, relativeTo: .footnote, fitting: text)).foregroundStyle(KWStyle.mute)
+            .font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.mute)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    /// Unsicher und nicht bestätigt: Das muss man sehen, ohne zu rollen.
+    static func isUrgent(_ sure: (confidence: Confidence, isOwn: Bool)) -> Bool { !sure.isOwn && sure.confidence != .high }
 
     static func text(_ confidence: Confidence, isOwn: Bool) -> String {
         if isOwn { return T("sure.own") }

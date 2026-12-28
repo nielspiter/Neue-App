@@ -21,23 +21,24 @@ Verkaufen oder Grading lohnt.
 1. **Marktpreis:** genau die Zahl der Datenbank, mit Quelle, Datum und Link. Nur für Magic (Scryfall), Pokémon (TCGdex) und
    Yu-Gi-Oh! (YGOPRODeck), nur in Euro und nur, wenn Name, Nummer, Set und Ausführung zusammenpassen. Im Zweifel kein Preis.
    Nennt die Datenbank mehrere Durchschnitte (TCGdex: gestern, 7 und 30 Tage), steht dort die Spanne daraus und der Marktpreis darin.
-   Zu welchem Zustand der Preis gehört, sagt keine der drei Datenbanken; direkt an der Zahl steht darum „Marktpreis, Zustand nicht berücksichtigt“, darunter Quelle und Weg zu verkauften Karten in einer Zeile (untereinander nur, wenn es nicht passt).
+   Zu welchem Zustand der Preis gehört, sagt keine der drei Datenbanken; direkt an der Zahl steht darum „Marktpreis ohne Zustand“, darunter je eine Zeile für die Quelle mit Datum und für den Weg zu verkauften Karten.
    Die Skala heißt „Letzte 30 Tage“. Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
 2. **Eigener Preis:** vom Nutzer eingetragen, mit Datum. Er geht vor.
 3. Sonst **„Preis unbekannt“**. Ist die Ausgabe nicht bestätigt: „offen“. Ohne Nachfrage gilt nur eine Erkennung mit „high“.
-4. **Preise verfallen**, sobald sich Spiel, Set, Nummer, Ausführung oder Sprache ändern, auch selbst eingetragene. Ändert sich nur der
-   Zustand, bleibt der Marktpreis stehen. Beim eigenen Preis und beim Preis mit Note fragt die App „Behalten oder entfernen?“; bis zur Antwort
-   bleibt er stehen, und zurück beim alten Zustand gilt der alte Stand. Dasselbe gilt für den eigenen Preis einer Münze.
+4. **Marktpreise verfallen**, sobald sich Spiel, Set, Nummer, Ausführung oder Sprache ändern. Ändert sich nur der Zustand, bleiben sie stehen.
+   Beim eigenen Preis und beim Preis mit Note fragt die App in beiden Fällen „Gilt dein Preis von … noch?“; bis zur Antwort bleibt er stehen,
+   auch das Verkaufsblatt sagt es dazu, und zurück beim alten Stand gilt wieder der alte Preis. Dasselbe gilt für den eigenen Preis einer Münze.
 5. **Echtheit offen:** Fällt auf dem Foto etwas auf, gibt es keinen Preisvorschlag, keinen Verkaufsrat und kein Grading-Urteil. Inserat, Paket und
    Summe nennen es. Die App bestätigt nichts und schließt nichts aus, sondern sagt, wer es prüfen kann.
    Trägt der Besitzer ein, wann er das Stück hat prüfen lassen, steht dort und im Inserat „Laut Besitzer geprüft am …“, nie „echt“; dann entfallen die Sperren.
 6. **Nicht gefunden** steht nur da, wenn die Datenbank geantwortet hat. Ohne Verbindung sagt die App das und fragt beim nächsten Öffnen wieder.
+   „Mehrere Ausgaben“ (Yu-Gi-Oh!) steht nur da, wenn die Datenbank wirklich mehrere kennt.
 
 Ist keine Auswertung eingerichtet, sagt die App das. Ein Beispiel-Ergebnis gibt es nur für automatische Bildschirmfotos in Testfassungen.
 
 Eine Schätzung der KI erscheint nie als Betrag und zählt nie mit. Sie löst höchstens den Satz aus, dass sich ein Blick auf echte
 Verkäufe lohnt. Nennt ein freier Satz der KI einen Betrag, wird er nicht gezeigt (`Valuation.remark`). Summen nennen immer, wie viele
-Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht mitgezählt.
+Stücke einen Preis haben, sobald einer fehlt. Auf dem Start steht unter der Summe genau eine Zeile; antippen zeigt alles Weitere. Fremde Währungen werden nicht umgerechnet und nicht mitgezählt.
 
 ## Eigener Nutzen
 - **Ausgabe klären:** Bei unsicherer Erkennung eine Frage nach einem sichtbaren Merkmal (Ja, Nein, Weiß nicht) oder eine Liste mit den

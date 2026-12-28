@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Stan";
-"fix.footer" = "Zmiana zostaje na twoim iPhonie. Przy innym wydaniu stara cena przestaje obowiązywać. Jeśli zmieni się tylko stan, zapytamy, czy twoja cena nadal obowiązuje.";
+"fix.footer" = "Zmiana zostaje na twoim iPhonie. Przy innym wydaniu stara cena rynkowa przestaje obowiązywać. Jeśli masz wpisaną własną cenę, zapytamy, czy nadal obowiązuje.";
 "fix.language" = "Język";
 "fix.language.ph" = "np. polski";
 "fix.name" = "Nazwa";
@@ -595,7 +595,7 @@
 "choose.read" = "Odczytujemy %@. Zgadza się?";
 "binder.mine" = "Tylko moje";
 "grade.pick" = "Który róg wygląda jak twój?";
-"grade.examples" = "Zdjęcia porównawcze: przykłady stworzone przez AI.";
+"grade.examples" = "Zdjęcia porównawcze stworzone przez AI.";
 "history.since" = "%1$@ od: %2$@";
 "history.without.one" = "%d sztuka bez historii";
 "history.without.few" = "%d sztuki bez historii";
@@ -617,7 +617,6 @@
 "bundle.doubt" = "Autentyczność niesprawdzona: %@.";
 "value.caveat" = "Cena rynkowa nie uwzględnia stanu.";
 "grading.limits" = "Opłaty za sprzedaż nie są odliczone. Ocena jest znana dopiero po sprawdzeniu karty.";
-"grade.price" = "Jeśli cena jest wpisana przez ciebie, zapytamy potem, czy nadal obowiązuje.";
 "result.care" = "Jak zachować wartość";
 "profile.redo" = "Odpowiedz ponownie na pytania";
 "binder.extra.one" = "%1$@ i %2$d karta specjalna";
@@ -629,10 +628,10 @@
 "value.doubt.one" = "Dla %d sztuki autentyczność nie jest sprawdzona.";
 "value.doubt.few" = "Dla %d sztuk autentyczność nie jest sprawdzona.";
 "value.doubt.other" = "Dla %d sztuk autentyczność nie jest sprawdzona.";
-"keep.own" = "Twoja cena %@ dotyczyła poprzedniego stanu. Zachować czy usunąć?";
-"keep.graded" = "Twoja cena z oceną %@ dotyczyła poprzedniego stanu. Zachować czy usunąć?";
-"keep.yes" = "Zachowaj";
-"keep.no" = "Usuń";
+"keep.own" = "Czy twoja cena %@ nadal obowiązuje?";
+"keep.graded" = "Czy twoja cena z oceną %@ nadal obowiązuje?";
+"keep.yes" = "Zachowaj %@";
+"keep.no" = "Usuń cenę";
 "price.offline" = "Teraz brak połączenia z bazą cen. Spróbuj później.";
 "price.unknown.offline" = "Teraz brak połączenia z bazą cen. Zapytamy ponownie przy następnym otwarciu.";
 "price.unknown.notAsked" = "Nie pobraliśmy jeszcze ceny rynkowej.";
@@ -643,3 +642,9 @@
 "checked.hint" = "Wpisz to tylko wtedy, gdy specjalista nie miał zastrzeżeń. Nie sprawdzamy tego i nie potwierdzamy autentyczności. Ostrzeżenie znika, a w ogłoszeniu jest informacja o sprawdzeniu według właściciela, z datą.";
 "checked.line" = "Według właściciela sprawdzona %@";
 "checked.remove" = "Usuń wpis";
+"price.market.short" = "Cena rynkowa bez stanu";
+"start.line.one" = "%d sztuka, cena rynkowa bez stanu";
+"start.line.few" = "%d sztuki, cena rynkowa bez stanu";
+"start.line.other" = "%d sztuk, cena rynkowa bez stanu";
+"grade.mine" = "Twoja karta";
+"listing.price.fromOwn.open" = "Propozycja na podstawie twojej własnej ceny. Pochodzi sprzed ostatniej zmiany danych karty; sprawdź, czy nadal pasuje. Cenę ustalasz ty.";

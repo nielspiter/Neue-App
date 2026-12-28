@@ -17,6 +17,8 @@ struct PriceLookupView: View {
     enum Outcome: Equatable {
         case found(LiveQuote)
         case nothing
+        /// Mehrere Ausgaben, nur ein gemeinsamer Preis.
+        case shared
         case offline
     }
 
@@ -81,6 +83,8 @@ struct PriceLookupView: View {
                             .padding(.vertical, 6)
                         case .nothing:
                             Text(T("lookup.none")).font(.subheadline).foregroundStyle(KWStyle.mute)
+                        case .shared:
+                            Text(T("price.unknown.yugioh")).font(.subheadline).foregroundStyle(KWStyle.mute)
                         case .offline:
                             Text(T("price.offline")).font(.subheadline).foregroundStyle(KWStyle.mute)
                         }
@@ -111,6 +115,7 @@ struct PriceLookupView: View {
             outcome = .found(quote)
             Haptics.success()
         case .nothing: outcome = .nothing
+        case .shared: outcome = .shared
         case .offline: outcome = .offline
         }
     }

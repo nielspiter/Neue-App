@@ -158,7 +158,7 @@ final class CollectedCoin {
     /// Selbst eingetragener Preis je Stück (0 = keiner), mit Datum. Einen Marktpreis für Münzen gibt es nicht.
     var ownPrice: Double = 0
     var ownPriceAt: Date?
-    /// Für welchen Zustand der eigene Preis gilt (JSON aus `UserPrice.Memory`).
+    /// Für welche Ausgabe und welchen Zustand der eigene Preis gilt (JSON aus `UserPrice.Memory`).
     var ownPriceMemory: Data?
     /// Tag, an dem der Besitzer die Münze nach eigener Angabe hat prüfen lassen.
     var checkedAt: Date?
@@ -176,21 +176,16 @@ final class CollectedCoin {
         analysisData.flatMap { try? JSONDecoder().decode(CoinAnalysis.self, from: $0) }
     }
 
-    /// Angaben korrigiert oder andere Münze gewählt. Wird es eine andere Münze, gilt der eingetragene Preis nicht mehr.
-    /// Ändert sich nur der Zustand, fragt die App nach (`UserPrice`).
+    /// Angaben korrigiert oder andere Münze gewählt. Ändern sich Ausgabe oder Zustand, fragt die App, ob der eingetragene Preis noch gilt
+    /// (`UserPrice`).
     func update(to changed: CoinAnalysis) {
-        let stored = analysis, old = stored?.coin
+        let old = analysis
         analysisData = try? JSONEncoder().encode(identityConfirmed ? changed : changed.confirmed())
         name = changed.coin.name
         country = changed.coin.country
         year = changed.coin.year
         identityConfirmed = true
-        if old?.year != changed.coin.year || old?.mintMark != changed.coin.mintMark || old?.country != changed.coin.country
-            || old?.variant != changed.coin.variant {
-            own = UserPrice()
-        } else if let stored {
-            own.move(from: stored.condition.grade, to: changed.condition.grade)
-        }
+        if let old { own.move(from: Self.priceState(old), to: Self.priceState(changed)) }
     }
 
     var own: UserPrice {
@@ -202,7 +197,13 @@ final class CollectedCoin {
         }
     }
 
-    var priceGrade: String { analysis?.condition.grade ?? "" }
+    /// Ausgabe und Zustand, nach denen sich die Frage „Gilt dein Preis noch?“ richtet.
+    var priceState: String { analysis.map(Self.priceState) ?? "" }
+
+    private static func priceState(_ analysis: CoinAnalysis) -> String {
+        let coin = analysis.coin
+        return UserPrice.state(grade: analysis.condition.grade, edition: [coin.year, coin.mintMark, coin.country, coin.variant])
+    }
 
     /// Münzen aus älteren Fassungen: Damals fragte die App nur bei „low“ nach. Ohne offene Frage hat der Nutzer sie also selbst bestätigt.
     func adoptOldConfirmation() {

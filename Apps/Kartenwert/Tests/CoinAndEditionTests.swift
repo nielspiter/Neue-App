@@ -70,7 +70,7 @@ final class CoinAndEditionTests: XCTestCase {
         XCTAssertEqual(CoinValuation.count(of: [sure, open]), 3)
     }
 
-    func testAnotherCoinDropsTheOldPrice() throws {
+    func testAnotherCoinAsksAboutTheOldPrice() throws {
         let container = try ModelContainer(for: CollectedCoin.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let piece = CollectedCoin(analysis: try coin(), photo: nil)
         container.mainContext.insert(piece)
@@ -80,17 +80,20 @@ final class CoinAndEditionTests: XCTestCase {
         XCTAssertEqual(piece.ownPrice, 6, "Nichts geändert")
         piece.update(to: analysis.with(coin: analysis.coin, grade: "fine"))
         XCTAssertEqual(piece.ownPrice, 6, "Anderer Zustand: Der Preis bleibt, die App fragt nach")
-        XCTAssertTrue(piece.own.isOpen(for: piece.priceGrade))
+        XCTAssertTrue(piece.own.isOpen(for: piece.priceState))
         piece.own.remove()
         XCTAssertEqual(piece.priceBasis, .unknown)
         piece.update(to: analysis)
         XCTAssertEqual(piece.ownPrice, 6, "Zurück beim alten Zustand gilt der alte Stand")
-        XCTAssertFalse(piece.own.isOpen(for: piece.priceGrade))
+        XCTAssertFalse(piece.own.isOpen(for: piece.priceState))
         let candidate = try XCTUnwrap(analysis.alternatives?.first)
         piece.update(to: analysis.choosing(candidate))
         XCTAssertEqual(piece.year, "1974")
         XCTAssertEqual(piece.name, "5 Mark Kursmünze", "Ohne neuen Namen bleibt der alte")
-        XCTAssertEqual(piece.ownPrice, 0)
+        XCTAssertEqual(piece.ownPrice, 6, "Nichts verschwindet ohne Rückfrage")
+        XCTAssertTrue(piece.own.isOpen(for: piece.priceState))
+        piece.own.remove()
+        XCTAssertEqual(piece.priceBasis, .unknown)
     }
 
     /// Datenblatt: Münzen nutzen das eigene Rezept, aber keine zusätzlichen Angaben.

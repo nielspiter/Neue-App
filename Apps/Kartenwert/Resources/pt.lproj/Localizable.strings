@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Estado";
-"fix.footer" = "A alteração fica no teu iPhone. Com outra edição, o preço antigo deixa de valer. Se só mudar o estado, perguntamos se o teu preço ainda vale.";
+"fix.footer" = "A alteração fica no teu iPhone. Com outra edição, o preço de mercado antigo deixa de valer. Se introduziste o teu próprio preço, perguntamos se ainda vale.";
 "fix.language" = "Idioma";
 "fix.language.ph" = "ex.: português";
 "fix.name" = "Nome";
@@ -595,7 +595,7 @@
 "choose.read" = "Lemos %@. Está certo?";
 "binder.mine" = "Só as minhas";
 "grade.pick" = "Que canto se parece com o teu?";
-"grade.examples" = "Imagens de comparação: exemplos criados com IA.";
+"grade.examples" = "Imagens de comparação criadas com IA.";
 "history.since" = "%1$@ desde %2$@";
 "history.without.one" = "%d peça sem histórico";
 "history.without.few" = "%d peças sem histórico";
@@ -617,7 +617,6 @@
 "bundle.doubt" = "Autenticidade não verificada: %@.";
 "value.caveat" = "O preço de mercado não considera o estado.";
 "grading.limits" = "As taxas de venda não estão descontadas. A nota só se sabe depois da avaliação da carta.";
-"grade.price" = "Se indicaste tu um preço, perguntamos depois se ainda vale.";
 "result.care" = "Para manter o valor";
 "profile.redo" = "Responder às perguntas de novo";
 "binder.extra.one" = "%1$@ e %2$d carta especial";
@@ -629,10 +628,10 @@
 "value.doubt.one" = "Em %d peça, a autenticidade não está verificada.";
 "value.doubt.few" = "Em %d peças, a autenticidade não está verificada.";
 "value.doubt.other" = "Em %d peças, a autenticidade não está verificada.";
-"keep.own" = "O teu preço de %@ valia para o estado anterior. Manter ou remover?";
-"keep.graded" = "O teu preço com nota de %@ valia para o estado anterior. Manter ou remover?";
-"keep.yes" = "Manter";
-"keep.no" = "Remover";
+"keep.own" = "O teu preço de %@ ainda vale?";
+"keep.graded" = "O teu preço com nota de %@ ainda vale?";
+"keep.yes" = "Manter %@";
+"keep.no" = "Remover o preço";
 "price.offline" = "De momento sem ligação à base de preços. Tenta mais tarde.";
 "price.unknown.offline" = "De momento sem ligação à base de preços. Voltamos a perguntar na próxima abertura.";
 "price.unknown.notAsked" = "Ainda não consultámos o preço de mercado.";
@@ -643,3 +642,9 @@
 "checked.hint" = "Indica isto só se um especialista não encontrou problemas. Não o confirmamos nem garantimos a autenticidade. O aviso desaparece e o anúncio indica a verificação segundo o proprietário, com a data.";
 "checked.line" = "Verificada em %@ segundo o proprietário";
 "checked.remove" = "Remover a indicação";
+"price.market.short" = "Preço de mercado, sem o estado";
+"start.line.one" = "%d peça, preço de mercado, sem o estado";
+"start.line.few" = "%d peças, preço de mercado, sem o estado";
+"start.line.other" = "%d peças, preço de mercado, sem o estado";
+"grade.mine" = "A tua carta";
+"listing.price.fromOwn.open" = "Sugestão a partir do teu próprio preço. É anterior à tua última alteração na carta; vê se ainda faz sentido. És tu que defines o preço.";

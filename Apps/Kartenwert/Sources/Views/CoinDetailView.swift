@@ -7,6 +7,7 @@ import PhotoCore
 struct CoinDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Bindable var coin: CollectedCoin
     var onDeleted: () -> Void = {}
 
@@ -72,23 +73,23 @@ struct CoinDetailView: View {
         KWPage(top: 0) {
             KWFirstScreen(sizes: CoinHeader.sizes, next: "more") { size in
                 CoinHeader(image: picture, analysis: analysis, size: size)
-                SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
+                if SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
                 PriceBlock(basis: coin.priceBasis, currency: coin.currencyCode, unknownText: UnknownPrice.text(analysis), size: 64).padding(.top, 12)
                 PriceNotes(basis: coin.priceBasis, currency: coin.currencyCode, quantity: coin.quantity).padding(.top, coin.quantity > 1 ? 6 : 0)
-                if coin.own.isOpen(for: coin.priceGrade) {
-                    PriceQuestion(text: T("keep.own", valueText(coin.ownPrice, currency: coin.currencyCode))) { answer(keeps: $0) }.padding(.top, 8)
-                }
+                // In sehr großer Schrift rollt der Fuß mit; dort steht die Frage gleich hier.
+                if isPriceOpen, typeSize.isAccessibilitySize { priceQuestion.padding(.top, 12) }
                 // Ohne Preis ist der Weg zu verkauften Stücken der nächste Schritt; mit Preis steht er weiter unten.
                 if !coin.priceBasis.isProven { soldLink(analysis) }
-                CoinFactsSection(analysis: analysis, image: picture, checkedAt: coin.checkedAt, onChecked: { date in
-                    coin.checkedAt = date
-                    save()
-                })
+                CoinFactsSection(analysis: analysis, image: picture, checkedAt: coin.checkedAt, onChecked: setChecked)
                 .padding(.top, coin.priceBasis.isProven ? 16 : 6)
             }
             VStack(alignment: .leading, spacing: 18) {
                 if coin.priceBasis.isProven { soldLink(analysis).padding(.vertical, -10) }
                 CoinPhotoNotes(analysis: analysis)
+                if !SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
+                if analysis.authenticity.concerns, !coin.hasDoubt {
+                    AuthenticityState(authenticity: analysis.authenticity, coin: analysis.coin, checkedAt: coin.checkedAt, onChange: setChecked)
+                }
                 Stepper(value: Binding(get: { coin.quantity }, set: { coin.quantity = $0; save() }), in: 1...999) {
                     Text(T("result.quantity", coin.quantity)).font(KWStyle.body(17)).monospacedDigit()
                 }
@@ -98,8 +99,29 @@ struct CoinDetailView: View {
             .padding(.top, 18)
             .id("more")
         } dock: {
-            Button(T(coin.priceBasis.isProven ? "coin.price.change" : "coin.price.add")) { showPrice = true }.buttonStyle(.kwFilled)
+            if !isPriceOpen {
+                Button(T(coin.priceBasis.isProven ? "coin.price.change" : "coin.price.add")) { showPrice = true }.buttonStyle(.kwFilled)
+            } else if !typeSize.isAccessibilitySize {
+                priceQuestion
+            }
         }
+    }
+
+    private func sure(_ analysis: CoinAnalysis) -> (confidence: Confidence, isOwn: Bool) {
+        (Confidence(analysis.identificationConfidence), analysis.confirmedByUser == true)
+    }
+
+    private func setChecked(_ date: Date?) {
+        coin.checkedAt = date
+        save()
+    }
+
+    /// Ausgabe oder Zustand geändert: Gilt der eigene Preis noch?
+    private var isPriceOpen: Bool { coin.own.isOpen(for: coin.priceState) }
+
+    private var priceQuestion: some View {
+        let amount = valueText(coin.ownPrice, currency: coin.currencyCode)
+        return PriceQuestion(text: T("keep.own", amount), amount: amount) { answer(keeps: $0) }
     }
 
     @ViewBuilder
@@ -116,10 +138,9 @@ struct CoinDetailView: View {
         save()
     }
 
-    /// Gilt der eigene Preis auch für den neuen Zustand?
     private func answer(keeps: Bool) {
         withAnimation {
-            if keeps { coin.own.keep(for: coin.priceGrade) } else { coin.own.remove() }
+            if keeps { coin.own.keep(for: coin.priceState) } else { coin.own.remove() }
         }
         save()
     }
@@ -225,7 +246,8 @@ struct CoinFactsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if analysis.authenticity.concerns {
+            // Nach der Prüfung steht der Eintrag des Besitzers weiter unten.
+            if analysis.authenticity.concerns, checkedAt == nil {
                 AuthenticityState(authenticity: analysis.authenticity, coin: analysis.coin, checkedAt: checkedAt, onChange: onChecked).padding(.bottom, 16)
             }
             KWHairline()

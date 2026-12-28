@@ -178,6 +178,20 @@ struct InspectionScores: View {
     }
 }
 
+/// Die vier Noten mit Überschrift „Vom Foto geschätzt“, wo oben der eigene Zustand des Nutzers steht.
+struct PhotoScores: View {
+    let condition: CardCondition
+    let guides: CenteringGuides?
+    let onTap: (InspectionPart) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            KWSectionTitle(T("cond.byPhoto"))
+            InspectionScores(condition: condition, guides: guides, onTap: onTap)
+        }
+    }
+}
+
 /// Zustand in Worten, gefundene Spuren und woher das Urteil kommt.
 struct ConditionNotes: View {
     let condition: CardCondition

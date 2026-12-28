@@ -25,6 +25,13 @@ enum ScreenshotSupport {
     private static var showsChecked: Bool { isOn("shotChecked") }
     private static var showsDoubt: Bool { isOn("shotDoubt") || showsChecked }
     static var isShotScan: Bool { isOn("shotScan") }
+    /// Das Lesen der Karte bleibt stehen (`-shotScan YES -shotReading YES`).
+    static var showsReading: Bool { isOn("shotReading") }
+
+    /// Eine Antwort, die so lange auf sich warten lässt, bis das Lesen fotografiert ist.
+    struct HeldAnswer: Decodable {
+        init(from decoder: Decoder) throws { Thread.sleep(forTimeInterval: 90) }
+    }
 
     /// In der Fassung für den App Store sind alle Schalter aus.
     private static func isOn(_ key: String) -> Bool {

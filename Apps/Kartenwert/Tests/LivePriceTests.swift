@@ -67,6 +67,9 @@ final class LivePriceTests: XCTestCase {
         let two = data(#"{"data":[{"card_sets":[{"set_code":"LOB-EN005"},{"set_code":"SDK-001"}],"card_prices":[{"cardmarket_price":"0.50"}]}]}"#)
         XCTAssertNil(LivePrices.yugiohPrice(two, number: "SDK-001"), "Ein Preis für mehrere Drucke sagt nichts über diesen")
         XCTAssertNil(LivePrices.yugiohPrice(data("{}"), number: ""))
+        XCTAssertTrue(LivePrices.yugiohIsShared(two))
+        XCTAssertFalse(LivePrices.yugiohIsShared(one))
+        XCTAssertFalse(LivePrices.yugiohIsShared(data("{}")))
     }
 
     func testSupportedGamesLanguagesAndCurrency() {

@@ -44,8 +44,10 @@ enum ValueSize {
     /// Abstand der zwei wertvollsten Stücke in der ersten Reihe.
     static let topGap: CGFloat = 26
     /// Größtes Bild; ein Stück allein bleibt bei `alone`.
-    static let highest: CGFloat = 200
+    static let highest: CGFloat = 176
     static let alone: CGFloat = 184
+    /// Größen zum Probieren auf dem Start, die größte zuerst: So passen beide Reihen mit Name und Betrag über die Leiste.
+    static let sizes: [CGFloat] = [176, 170, 164, 158, 152, 146, 140, 132, 124]
     /// Schmalste Spalte, damit Name und Betrag Platz haben.
     static let column: CGFloat = 88
     /// Kleinstes Bild; darunter wäre das Motiv nicht mehr zu erkennen.
@@ -97,6 +99,8 @@ struct ValueWall<Destination: View>: View {
     /// Absteigend nach Betrag.
     let pieces: [ValuePiece]
     let currency: String
+    /// Größtes Bild, wenn der Platz reicht.
+    var wanted: CGFloat = ValueSize.highest
     @ViewBuilder let destination: (UUID) -> Destination
     @State private var width: CGFloat = 353
 
@@ -125,7 +129,7 @@ struct ValueWall<Destination: View>: View {
         let rows = [top, bottom].map { row in row.map { (value: $0.value, isCoin: $0.isCoin) } }
         // Die Gruppe der übrigen Stücke braucht in der zweiten Reihe eine Spalte.
         let room = rest.isEmpty ? width : width - ValueSize.column - ValueSize.gap
-        let wanted = pieces.count == 1 ? ValueSize.alone : ValueSize.highest
+        let wanted = pieces.count == 1 ? self.wanted * ValueSize.alone / ValueSize.highest : self.wanted
         let highest = pieces.first?.value ?? 0
         let first = ValueSize.largest(rows: [rows[0]], available: width, wanted: wanted, gap: ValueSize.topGap)
         // Dasselbe Maß für die zweite Reihe: Passt sie nicht, werden beide Reihen kleiner.
@@ -155,7 +159,7 @@ struct ValueWall<Destination: View>: View {
                 NavigationLink { destination(piece.id) } label: {
                     VStack(alignment: .leading, spacing: 9) {
                         picture(piece, sizes[index]).frame(height: height, alignment: .bottomLeading)
-                        caption(piece)
+                        caption(piece, isStack: ValueSize.behind(piece.count, isCoin: piece.isCoin, width: sizes[index]) > 0)
                     }
                     .frame(width: max(sizes[index], ValueSize.column), alignment: .leading)
                     .contentShape(Rectangle())
@@ -169,22 +173,23 @@ struct ValueWall<Destination: View>: View {
         }
     }
 
-    private func caption(_ piece: ValuePiece) -> some View {
+    /// Name und Betrag. Trägt das Bild keine Anzahl (Münze, sehr kleine Karte), steht sie vor dem Namen.
+    private func caption(_ piece: ValuePiece, isStack: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(piece.name)
+            Text(Self.title(piece, isStack: isStack))
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 .minimumScaleFactor(0.8)
             Text(valueText(shownAmount(piece.value), currency: currency)).font(KWStyle.price(17, relativeTo: .headline))
                 .minimumScaleFactor(0.7)
-            if let note = note(piece) {
-                Text(note).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
-                    .minimumScaleFactor(0.7)
-            }
         }
         .lineLimit(1)
     }
 
-    /// „2 × 21 €“ bei Mehrfachen; „Deine Angabe“ bei einem selbst eingetragenen Preis.
+    static func title(_ piece: ValuePiece, isStack: Bool) -> String {
+        piece.count > 1 && !isStack ? "\(piece.count)\u{00A0}×\u{00A0}" + piece.name : piece.name
+    }
+
+    /// „2 × 21 €“ bei Mehrfachen; „Dein Preis“ bei einem selbst eingetragenen Preis. Nur für VoiceOver und in sehr großer Schrift.
     private func note(_ piece: ValuePiece) -> String? {
         let own = piece.isOwnPrice ? T("basis.own") : ""
         let unit = valueText(piece.unit, currency: currency)

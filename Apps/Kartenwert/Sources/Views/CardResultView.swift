@@ -22,6 +22,7 @@ struct CardResultView: View {
     @State private var live: LiveQuote?
     @State private var triedAt: Date?
     @State private var isOffline = false
+    @State private var isShared = false
     @State private var isLoading = false
     @State private var cut: CardCut?
     @State private var guides: CenteringGuides?
@@ -173,7 +174,7 @@ struct CardResultView: View {
     private var result: some View {
         // Die Karte beginnt zwischen den beiden Knöpfen der Kopfleiste.
         KWPage(top: 0, pinsAlways: true, lift: 27) {
-            KWFirstScreen(sizes: [238, 230, 222, 213, 204, 196, 188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
+            KWFirstScreen(sizes: [212, 204, 196, 188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
             more.id("more")
         } dock: {
             Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
@@ -190,15 +191,19 @@ struct CardResultView: View {
             RevealedCard(image: picture, name: analysis.card.name, parts: analysis.card.parts, width: width, angle: angle,
                          showsFront: showsFront, onPicture: { inspected = .surface })
         }
-        SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
+        if SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline)),
+                   unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline, isShared: isShared)),
                    soldURL: Valuation.soldItemsURL(analysis))
             // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
             .padding(.top, typeSize.isAccessibilitySize ? 24 : basis.isProven ? 0 : 12)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
         KWHairline().padding(.top, 8).padding(.bottom, 10)
         conditionRow
+    }
+
+    private var sure: (confidence: Confidence, isOwn: Bool) {
+        (Confidence(analysis.identificationConfidence), analysis.confirmedByUser == true)
     }
 
     private var conditionRow: some View {
@@ -210,8 +215,13 @@ struct CardResultView: View {
     @ViewBuilder
     private var more: some View {
         VStack(alignment: .leading, spacing: 18) {
-            InspectionScores(condition: analysis.condition, guides: guides) { inspected = $0 }
+            if analysis.condition.isOwn == true {
+                PhotoScores(condition: analysis.condition, guides: guides) { inspected = $0 }
+            } else {
+                InspectionScores(condition: analysis.condition, guides: guides) { inspected = $0 }
+            }
             ConditionNotes(condition: analysis.condition)
+            if !SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
             if let rank = expectedRank {
                 KWHairline()
                 RankRow(rank: rank)
@@ -276,6 +286,7 @@ struct CardResultView: View {
         live = nil
         triedAt = nil
         isOffline = false
+        isShared = false
         // Eine abgebrochene Abfrage (Angaben geändert) lässt keinen Ladekreis stehen.
         isLoading = false
         if isDemo {
@@ -290,6 +301,7 @@ struct CardResultView: View {
         if case .found(let quote) = answer { live = quote }
         // Ohne Verbindung wurde nicht gesucht.
         isOffline = answer == .offline
+        isShared = answer == .shared
         triedAt = isOffline ? nil : .now
         // Schon abgelegt, während die Antwort unterwegs war.
         if let saved, saved.modelContext != nil {
@@ -308,7 +320,10 @@ struct CardResultView: View {
         card.largePhoto = (cut?.card).flatMap { ImagePrep.resized($0, maxSide: 1_400).jpegData(compressionQuality: 0.8) }
         card.cornerPhotos = (cut?.corners ?? []).compactMap { $0.jpegData(compressionQuality: 0.85) }
         card.centering = guides
-        if let live, confirmed { card.apply(live) } else { card.marketTriedAt = triedAt }
+        if let live, confirmed { card.apply(live) } else {
+            card.marketTriedAt = triedAt
+            card.marketIsShared = isShared ? true : nil
+        }
         context.insert(card)
         try? context.save()
         withAnimation { saved = card }

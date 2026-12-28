@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Der Preis eines Stücks: große Zahl, daneben die Skala der letzten 30 Tage. Direkt darunter steht, dass es der Marktpreis ist und der
-/// Zustand nicht darin steckt, dann in einer Zeile Quelle und Stand und der Weg zu verkauften Karten. Die Quelle antippen erklärt,
+/// Zustand nicht darin steckt, dann je eine Zeile für Quelle mit Stand und für den Weg zu verkauften Karten. Die Quelle antippen erklärt,
 /// wie der Preis entsteht, und führt zum Beleg. Ohne belegten Preis steht dort „Preis unbekannt“, nie eine geschätzte Zahl.
 struct PriceBlock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -16,7 +16,7 @@ struct PriceBlock: View {
     var unknownText = T("price.unknown.detail")
     /// Schriftgröße des Betrags.
     var size: CGFloat = 84
-    /// Verkaufte Karten zum Vergleichen; steht beim Marktpreis neben der Quelle.
+    /// Verkaufte Karten zum Vergleichen; steht beim Marktpreis unter der Quelle.
     var soldURL: URL?
     @State private var showsSource = false
 
@@ -101,63 +101,39 @@ struct PriceBlock: View {
         return isLarge ? min(size, 26) : size
     }
 
-    /// Ein Satz direkt an der Zahl, darunter Quelle und Verkäufe in einer Zeile. Passt das nicht, stehen sie untereinander.
+    /// Drei Zeilen untereinander: was die Zahl heißt, woher sie kommt, der Weg zu verkauften Karten.
     private func sourceLine(_ quote: LiveQuote) -> some View {
-        let meaning = T("price.market.single")
         let isLarge = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 0) {
-            Text(meaning)
+            Text(T("price.market.short"))
                 .font(.system(size: Self.meaningSize(isLarge: isLarge), weight: .medium))
                 .foregroundStyle(KWStyle.fg)
-            if isLarge {
-                source(quote).padding(.top, 8)
-                sold
-            } else {
-                sourceAndSold(quote)
-            }
+            source(quote).padding(.top, isLarge ? 8 : 0)
+            sold
         }
         // In sehr großer Schrift Abstand: Skala und Text kleben sonst aneinander.
         .padding(.top, isLarge ? 16 : 4)
     }
-
-    /// Die Quelle darf neben dem Link zweizeilig stehen (Name, darunter Stand): So bleibt die Zeile 44 hoch und die Karte darüber groß.
-    private func sourceAndSold(_ quote: LiveQuote) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                source(quote).fixedSize()
-                Spacer(minLength: 0)
-                sold.fixedSize()
-            }
-            HStack(spacing: 12) {
-                source(quote).frame(idealWidth: Self.sourceWidth, maxWidth: .infinity, alignment: .leading)
-                sold.fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                source(quote)
-                sold.padding(.top, -10)
-            }
-        }
-    }
-
-    /// So viel Platz braucht die zweizeilige Quelle mindestens neben dem Link.
-    private static let sourceWidth: CGFloat = 132
 
     @ViewBuilder
     private var sold: some View {
         if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL) }
     }
 
-    /// Quelle und Stand; antippen erklärt den Preis.
+    /// Quelle und Stand, außer in sehr großer Schrift immer eine Zeile; antippen erklärt den Preis.
     private func source(_ quote: LiveQuote) -> some View {
         let stamp = quote.stamp
         // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
         let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold)
         return Button { showsSource = true } label: {
             (Text(stamp) + arrow)
-                .font(KWStyle.body(13, relativeTo: .footnote, fitting: stamp, width: KWStyle.narrowest - 40))
+                .font(KWStyle.body(15, relativeTo: .subheadline, fitting: stamp, width: KWStyle.narrowest - 40))
                 .foregroundStyle(KWStyle.mute)
                 .multilineTextAlignment(.leading)
-                .frame(minHeight: 44, alignment: .leading)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                // Nie kleiner als 13.
+                .minimumScaleFactor(0.87)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -483,24 +459,27 @@ struct CheckedSheet: View {
     }
 }
 
-/// „Dein Preis von 25 € galt für den alten Zustand. Behalten oder entfernen?“ Nichts verschwindet, bevor der Nutzer antwortet.
+/// „Gilt dein Preis von 110 € noch?“ Der eine Hauptknopf behält ihn, der leise darunter entfernt ihn. Nichts verschwindet vor der Antwort.
 struct PriceQuestion: View {
     let text: String
+    /// Der fragliche Betrag; er steht auf dem Hauptknopf.
+    let amount: String
     /// `true` = behalten.
     let onAnswer: (Bool) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(text).font(KWStyle.body(15, relativeTo: .subheadline)).fixedSize(horizontal: false, vertical: true)
-            KWButtonPair {
-                Button(T("keep.no")) { onAnswer(false) }.buttonStyle(.kwPill)
-            } second: {
-                Button(T("keep.yes")) { onAnswer(true) }.buttonStyle(.kwPill)
-            }
+        VStack(spacing: 0) {
+            Text(text)
+                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: text))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 12)
+            Button(T("keep.yes", amount)) { onAnswer(true) }.buttonStyle(.kwFilled)
+            Button(T("keep.no")) { onAnswer(false) }.buttonStyle(.kwCenteredLink)
         }
         .foregroundStyle(KWStyle.fg)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
     }
 }

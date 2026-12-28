@@ -67,7 +67,7 @@ struct GradeSheet: View {
     }
 }
 
-/// Zustand wählen: zu jeder Stufe ein Beispielbild derselben Kartenecke, von makellos bis beschädigt; oben, wenn vorhanden, die eigene Ecke.
+/// Zustand wählen: oben fest das eigene Foto, darunter rollen die Beispielbilder derselben Kartenecke, von makellos bis beschädigt.
 struct GradePage: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -84,53 +84,64 @@ struct GradePage: View {
     static func photo(_ grade: String) -> String { "stufe-\((CardCondition.grades.firstIndex(of: grade) ?? 0) + 1)" }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                question
-                ForEach(CardCondition.grades, id: \.self) { option($0) }
-                Text(T("grade.examples") + " " + T("grade.price"))
-                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            if let corner { mine(corner) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("grade.pick"))
+                        .font(KWStyle.body(20, weight: .semibold, relativeTo: .title3, fitting: T("grade.pick")))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.bottom, 4)
+                    ForEach(CardCondition.grades, id: \.self) { option($0) }
+                    Text(T("grade.examples"))
+                        .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(KWStyle.fg)
+                .padding(.horizontal, KWStyle.side)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
-            .foregroundStyle(KWStyle.fg)
-            .padding(.horizontal, KWStyle.side)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
         }
         .kwScreen()
         .navigationTitle(T("fix.condition"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Beispiele und eigene Ecke: gleich groß, gleicher Ausschnitt. Nur so lässt sich vergleichen.
+    /// Alle Beispiele sind gleich groß.
     private var cropSize: CGSize { typeSize.isAccessibilitySize ? CGSize(width: 220, height: 160) : CGSize(width: 104, height: 76) }
 
-    /// So nah, dass man Papierfasern erkennt, und so weit, dass der Knick der letzten Stufe im Bild liegt; für alle gleich.
-    private static let zoom: CGFloat = 1.2
+    /// So nah, dass nur die Ecke im Bild ist und kein Schriftzug ablenkt. Die letzte Stufe zeigt mehr, sonst läge ihr Knick außerhalb.
+    static func zoom(_ grade: String) -> CGFloat { grade == CardCondition.grades.last ? 1.2 : 1.7 }
 
-    /// Die eigene Ecke steht genau über den Beispielen, daneben die Frage.
-    private var question: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
-        return layout {
-            if let corner {
-                CornerCrop(image: corner.image, corner: corner.index, zoom: Self.zoom)
-                    .frame(width: cropSize.width, height: cropSize.height)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("choose.photo"))
-                    .accessibilityAddTraits(.isImage)
+    /// Die eigene Ecke in voller Breite; sie bleibt stehen, während die Beispiele rollen.
+    private func mine(_ corner: Corner) -> some View {
+        CornerCrop(image: corner.image, corner: corner.index)
+            .frame(height: typeSize.isAccessibilitySize ? 136 : 152)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(alignment: .bottomLeading) {
+                // Liegt auf einem Foto und bleibt darum auch im dunklen Modus weiß.
+                Text(T("grade.mine"))
+                    .font(.system(size: min(KWStyle.scaled(13, .footnote), 24), weight: .semibold))
+                    .foregroundStyle(Color(uiColor: KWStyle.uiColor(0x111317)))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(.white, in: Capsule())
+                    .padding(10)
             }
-            Text(T("grade.pick"))
-                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: T("grade.pick")))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-        }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("grade.mine"))
+            .accessibilityAddTraits(.isImage)
+            .padding(.horizontal, KWStyle.side)
+            .padding(.top, 8)
+            .padding(.bottom, 4)
     }
 
     @ViewBuilder
     private func example(_ value: String) -> some View {
         if let image = ScreenshotSupport.photo(Self.photo(value)).flatMap({ UIImage(data: $0) }) {
-            CornerCrop(image: image, corner: 2, zoom: Self.zoom)
+            CornerCrop(image: image, corner: 2, zoom: Self.zoom(value))
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
         }

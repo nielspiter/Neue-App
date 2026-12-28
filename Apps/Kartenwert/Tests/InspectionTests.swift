@@ -168,12 +168,73 @@ final class InspectionTests: XCTestCase {
         }
         XCTAssertEqual(ValueSize.largest(rows: examples[0], available: 353, wanted: 176), 176, "Das Beispiel nutzt die volle Größe")
         let first = ValueSize.largest(rows: [examples[0][0]], available: 353, wanted: ValueSize.highest, gap: ValueSize.topGap)
-        XCTAssertEqual(first, 184, accuracy: 1, "Die ersten zwei füllen die Breite")
+        XCTAssertEqual(first, ValueSize.highest, "Die ersten zwei stehen in voller Größe nebeneinander")
         XCTAssertEqual(ValueSize.largest(rows: [examples[0][1]], available: 353, wanted: first, highest: 96), first, "Die zweite Reihe passt im selben Maß")
         XCTAssertEqual(ValueSize.spread([100, 100, 93], available: 353), 30, accuracy: 0.01)
         XCTAssertEqual(ValueSize.spread([180, 180], available: 353), ValueSize.gap)
         XCTAssertEqual(ValueWall<EmptyView>.shown(5), 5)
         XCTAssertEqual(ValueWall<EmptyView>.shown(6), 4, "Vier Stücke und eine Gruppe für den Rest")
+    }
+
+    /// Nie eine halbe Zeile über der Leiste: Jeder Block endet über dem Auslauf oder beginnt erst unter dem sichtbaren Teil.
+    func testStartNeverCutsALine() {
+        for height in stride(from: CGFloat(480), through: 820, by: 7) {
+            for main in [CGFloat(300), 560, 640, 900] {
+                let others: [CGFloat] = [68, 0, 112, 16]
+                let tops = StartLayout.places(main: main, others: others, height: height).tops
+                for (top, size) in zip(tops, others) where size > 0 {
+                    XCTAssertTrue((top + size <= height - StartLayout.fade) || (top >= height), "\(height), \(main): \(top)")
+                }
+            }
+        }
+        XCTAssertEqual(StartLayout.places(main: 500, others: [0, 50], height: 700).tops, [500, 528], "Leere Blöcke brauchen keinen Abstand")
+        XCTAssertEqual(ValueSize.sizes.first, ValueSize.highest)
+    }
+
+    /// Unter der Summe steht genau eine Zeile; fehlen Preise, nennt sie das.
+    func testSumHasOneHonestLine() {
+        var summary = Valuation.Summary()
+        summary.pieceCount = 8
+        summary.pricedCount = 8
+        XCTAssertEqual(SumSheet.line(summary), TN("count.pieces", 8), "Nur eigene Preise: kein Wort vom Marktpreis")
+        summary.marketCount = 7
+        XCTAssertEqual(SumSheet.line(summary), TN("start.line", 8))
+        summary.pricedCount = 6
+        XCTAssertEqual(SumSheet.line(summary), TN("start.unpriced", 8, 8, 2))
+        summary.oldCount = 1
+        summary.doubtCount = 1
+        summary.foreignCount = 1
+        XCTAssertEqual(SumSheet.unpriced(summary), 1)
+        XCTAssertEqual(SumSheet.notes(summary, showsSizes: true).count, 5, "Alles Weitere steht im Blatt")
+    }
+
+    /// Trägt das Bild keine Anzahl, steht sie vor dem Namen.
+    func testCountIsAlwaysVisible() {
+        func piece(_ count: Int) -> ValuePiece { ValuePiece(id: UUID(), name: "Lepus", photo: nil, isCoin: false, count: count, unit: 1, isOwnPrice: false) }
+        XCTAssertEqual(ValueWall<EmptyView>.title(piece(1), isStack: false), "Lepus")
+        XCTAssertEqual(ValueWall<EmptyView>.title(piece(3), isStack: true), "Lepus")
+        XCTAssertTrue(ValueWall<EmptyView>.title(piece(3), isStack: false).hasPrefix("3"))
+    }
+
+    /// Beim Lesen steht das eigene Foto scharf und hell da.
+    func testReadingShowsTheCardClearly() {
+        XCTAssertEqual(AppRecipe.theme.layout.discovery, .calm)
+    }
+
+    /// Noten vom Foto stehen nur dann oben, wenn auch der Zustand vom Foto stammt und an der Echtheit nichts offen ist.
+    func testScoresLeaveTheTopForAnOwnCondition() throws {
+        var condition = try XCTUnwrap(ScreenshotSupport.demoAnalysis).condition
+        XCTAssertTrue(CardDetailView.scoresOnTop(condition, hasDoubt: false))
+        XCTAssertFalse(CardDetailView.scoresOnTop(condition, hasDoubt: true))
+        condition.isOwn = true
+        XCTAssertFalse(CardDetailView.scoresOnTop(condition, hasDoubt: false))
+    }
+
+    /// Alle Beispielecken im selben Ausschnitt; nur die letzte zeigt mehr, damit ihr Knick zu sehen ist.
+    func testExampleCornersShareOneCrop() {
+        XCTAssertEqual(CardCondition.grades.count, 7)
+        XCTAssertEqual(Set(CardCondition.grades.dropLast().map { GradePage.zoom($0) }).count, 1)
+        XCTAssertLessThan(GradePage.zoom("poor"), GradePage.zoom("near_mint"))
     }
 
     /// Mehrfache liegen als Stapel, damit das große Bild nicht nach einer teuren Karte aussieht.
@@ -251,6 +312,10 @@ final class InspectionTests: XCTestCase {
             let meaning = bundle.localizedString(forKey: "price.market.single", value: "", table: nil)
             XCTAssertEqual(meaning.first?.isUppercase, true, "\(code): Die Zeile am Preis beginnt groß")
             XCTAssertTrue(meaning.contains(","), "\(code): Marktpreis und dass der Zustand nicht darin steckt")
+            let short = bundle.localizedString(forKey: "price.market.short", value: "", table: nil)
+            XCTAssertEqual(short.first?.isUppercase, true, "\(code): Die Zeile am Preis beginnt groß")
+            XCTAssertLessThanOrEqual(short.count, 40, "\(code): eine Zeile")
+            XCTAssertEqual(bundle.localizedString(forKey: "keep.yes", value: "", table: nil).components(separatedBy: "%@").count, 2, "\(code): Der Knopf nennt den Betrag")
             let text = bundle.localizedString(forKey: "cond.byYou.scores", value: "", table: nil)
             XCTAssertTrue(text.contains("%1$@") && text.contains("%2$d") && text.contains("10"), code)
         }

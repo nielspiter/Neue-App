@@ -18,6 +18,30 @@ struct RootView: View {
     private var kind: ItemKind { ItemKind(rawValue: kindRaw) ?? .card }
 
     var body: some View {
+        Group {
+            // Fotos einer Unterseite zeigen sie direkt: Ein Blatt über dem Start erschien nicht verlässlich.
+            if shotSheet == nil { shell } else { shotContent }
+        }
+        .badgeCelebration(store: badges)
+        .onAppear(perform: prepareShots)
+        .fullScreenCover(isPresented: $showScan) {
+            Group {
+                switch kind {
+                case .coin: coinScan
+                case .card: if ScreenshotSupport.showsReading { heldScan } else { cardScan }
+                }
+            }
+            .environment(\.theme, AppRecipe.scanTheme)
+        }
+        .reviewPrompt(core: core, isBusy: showScan)
+        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+            guard wants else { return }
+            core.wantsImmediateScan = false
+            openScan()
+        }
+    }
+
+    private var shell: some View {
         KWShell(
             tabs: [
                 ShellTab(id: "start", title: T("tab.start"), systemImage: "house") {
@@ -37,24 +61,6 @@ struct RootView: View {
             scanTitle: T("shell.identify"),
             onScan: openScan
         )
-        .badgeCelebration(store: badges)
-        .onAppear(perform: prepareShots)
-        .fullScreenCover(isPresented: Binding(get: { shotSheet != nil }, set: { if !$0 { shotSheet = nil } })) { shotContent }
-        .fullScreenCover(isPresented: $showScan) {
-            Group {
-                switch kind {
-                case .coin: coinScan
-                case .card: cardScan
-                }
-            }
-            .environment(\.theme, AppRecipe.scanTheme)
-        }
-        .reviewPrompt(core: core, isBusy: showScan)
-        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
-            guard wants else { return }
-            core.wantsImmediateScan = false
-            openScan()
-        }
     }
 
     private func openScan() { showScan = true }
@@ -89,6 +95,16 @@ struct RootView: View {
         }
     }
 
+    /// Nur für Bildschirmfotos: Die Auswertung bleibt beim Lesen stehen.
+    private var heldScan: some View {
+        ScanFlowView<ScreenshotSupport.HeldAnswer, EmptyView>(
+            config: AppRecipe.scanConfig(answers: OnboardingStore.load(), face: captureFace(.card)),
+            countsAsScan: { _ in false },
+            rejection: { _ in nil },
+            onClose: { showScan = false }
+        ) { _ in EmptyView() }
+    }
+
     private var coinScan: some View {
         ScanFlowView<CoinAnalysis, CoinResultView>(
             config: AppRecipe.coinScanConfig(
@@ -118,10 +134,7 @@ struct RootView: View {
         guard let sheet = ScreenshotSupport.sheet else { return }
         shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
         shotCoins = (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? []
-        // Ohne Bewegung: Sonst zeigt ein Foto die halb hereingefahrene Seite.
-        var still = Transaction()
-        still.disablesAnimations = true
-        withTransaction(still) { shotSheet = sheet }
+        shotSheet = sheet
     }
 
     @ViewBuilder

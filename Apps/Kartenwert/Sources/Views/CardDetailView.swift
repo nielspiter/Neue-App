@@ -128,10 +128,15 @@ struct CardDetailView: View {
 
     private func content(_ analysis: CardAnalysis) -> some View {
         KWPage(top: 0) {
-            KWFirstScreen(sizes: [234, 224, 214, 206, 198, 188, 176, 162, 148, 134, 118, 102], next: "more") { width in first(analysis, width: width) }
+            KWFirstScreen(sizes: [210, 202, 194, 186, 176, 162, 148, 134, 118, 102, 88, 74], next: "more") { width in first(analysis, width: width) }
             more(analysis).id("more")
         } dock: {
-            Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
+            // Solange ein eigener Preis fraglich ist, geht es nur darum; danach steht hier wieder „Karte verkaufen“.
+            if openPrice == nil {
+                Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
+            } else if !typeSize.isAccessibilitySize {
+                priceQuestion
+            }
         }
     }
 
@@ -140,62 +145,77 @@ struct CardDetailView: View {
     private func first(_ analysis: CardAnalysis, width: CGFloat) -> some View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
                    onPicture: { inspected = .surface })
-        SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
+        if SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: 64, soldURL: Valuation.soldItemsURL(analysis))
             .padding(.top, card.priceBasis.isProven ? 4 : 12)
-        // Beim Marktpreis steht der Weg zu den Verkäufen neben der Quelle, ohne Preis ist er hier der nächste Schritt.
+        // Beim Marktpreis steht der Weg zu den Verkäufen unter der Quelle, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
             if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
             KWJump(title: T("coin.price.add"), target: "own")
         }
-        priceQuestions
-        if analysis.authenticity.concerns {
-            AuthenticityState(authenticity: analysis.authenticity, checkedAt: card.checkedAt) { date in
-                card.checkedAt = date
-                save()
-            }
-            .padding(.top, 8)
-        }
+        // In sehr großer Schrift rollt der Fuß mit; dort steht die Frage gleich hier.
+        if typeSize.isAccessibilitySize { priceQuestion.padding(.top, 12) }
+        if card.hasDoubt { authenticity(analysis).padding(.top, 8) }
         // Oben der Preis mit seiner Quelle, unter der Linie der eigene Zustand.
         KWHairline().padding(.top, 6).padding(.bottom, 8)
         conditionBlock(analysis)
     }
 
-    private var search: UnknownPrice.Search { UnknownPrice.Search(triedAt: card.marketTriedAt ?? card.marketCheckedAt, isOffline: isOffline) }
+    private var search: UnknownPrice.Search { UnknownPrice.Search(triedAt: card.marketTriedAt ?? card.marketCheckedAt, isOffline: isOffline, isShared: card.marketIsShared == true) }
 
-    /// Nach einer Änderung des Zustands: Gelten die eigenen Preise noch? Bis zur Antwort bleiben sie stehen.
-    @ViewBuilder
-    private var priceQuestions: some View {
-        let grade = card.priceGrade
-        if card.own.isOpen(for: grade) {
-            PriceQuestion(text: T("keep.own", valueText(card.ownPrice, currency: card.currencyCode))) { answer(\.own, keeps: $0) }.padding(.top, 8)
+    private func sure(_ analysis: CardAnalysis) -> (confidence: Confidence, isOwn: Bool) {
+        (Confidence(analysis.identificationConfidence), analysis.confirmedByUser == true)
+    }
+
+    /// Auffälliges oben, „Laut Besitzer geprüft“ unter „Mehr“.
+    private func authenticity(_ analysis: CardAnalysis) -> some View {
+        AuthenticityState(authenticity: analysis.authenticity, checkedAt: card.checkedAt) { date in
+            card.checkedAt = date
+            save()
         }
+    }
+
+    /// Nach einer Änderung von Ausgabe oder Zustand: Gilt der eigene Preis noch? Bis zur Antwort bleibt er stehen. Eine Frage nach der anderen.
+    private var openPrice: ReferenceWritableKeyPath<CollectedCard, UserPrice>? {
+        let state = card.priceState
+        if card.own.isOpen(for: state) { return \CollectedCard.own }
         // Den Preis mit Note gibt es auf dieser Seite nur bei Karten, die noch keine Note haben.
-        if card.storage != "graded", card.graded.isOpen(for: grade) {
-            PriceQuestion(text: T("keep.graded", valueText(card.gradedPrice, currency: card.currencyCode))) { answer(\.graded, keeps: $0) }.padding(.top, 8)
+        if card.storage != "graded", card.graded.isOpen(for: state) { return \CollectedCard.graded }
+        return nil
+    }
+
+    @ViewBuilder
+    private var priceQuestion: some View {
+        if let price = openPrice {
+            let amount = valueText(card[keyPath: price].value, currency: card.currencyCode)
+            PriceQuestion(text: T(price == \CollectedCard.own ? "keep.own" : "keep.graded", amount), amount: amount) { answer(price, keeps: $0) }
         }
     }
 
     private func answer(_ price: ReferenceWritableKeyPath<CollectedCard, UserPrice>, keeps: Bool) {
         withAnimation {
-            if keeps { card[keyPath: price].keep(for: card.priceGrade) } else { card[keyPath: price].remove() }
+            if keeps { card[keyPath: price].keep(for: card.priceState) } else { card[keyPath: price].remove() }
         }
         save()
     }
 
     /// Zustand, darunter die vier Noten („8 von 10“). Dass er nicht im Preis steckt, steht oben direkt an der Zahl.
     private func conditionBlock(_ analysis: CardAnalysis) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let showsScores = Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt)
+        return VStack(alignment: .leading, spacing: 0) {
             // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
-            ConditionRow(condition: analysis.condition, showsScores: true,
+            ConditionRow(condition: analysis.condition, showsScores: showsScores || typeSize.isAccessibilitySize,
                          onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
-            if !typeSize.isAccessibilitySize {
+            if showsScores, !typeSize.isAccessibilitySize {
                 InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
                     .padding(.top, 6)
             }
         }
     }
+
+    /// Die vier Noten stammen vom Foto. Hat der Nutzer den Zustand selbst eingestellt oder ist die Echtheit offen, stehen sie unter „Mehr“.
+    static func scoresOnTop(_ condition: CardCondition, hasDoubt: Bool) -> Bool { condition.isOwn != true && !hasDoubt }
 
     static func isMarket(_ basis: Valuation.PriceBasis) -> Bool {
         if case .market = basis { return true }
@@ -205,7 +225,12 @@ struct CardDetailView: View {
     /// Alles Weitere folgt beim Rollen.
     private func more(_ analysis: CardAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 20) {
+            if !Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt) {
+                PhotoScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
+            }
             ConditionNotes(condition: analysis.condition)
+            if !SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
+            if analysis.authenticity.concerns, !card.hasDoubt { authenticity(analysis) }
             PriceNotes(basis: card.priceBasis, currency: card.currencyCode, quantity: card.quantity,
                        languageCaveat: Valuation.languageCaveat(analysis.card), alsoMarket: card.liveQuote,
                        tip: Valuation.tip(for: card))
@@ -324,8 +349,12 @@ enum UnknownPrice {
     /// „Nicht gefunden“ steht nur da, wenn wirklich gesucht wurde.
     enum Search {
         case done, offline, notYet
+        /// Gefunden, aber nur ein gemeinsamer Preis für mehrere Ausgaben.
+        case shared
 
-        init(triedAt: Date?, isOffline: Bool) { self = isOffline ? .offline : triedAt == nil ? .notYet : .done }
+        init(triedAt: Date?, isOffline: Bool, isShared: Bool = false) {
+            self = isOffline ? .offline : triedAt == nil ? .notYet : isShared ? .shared : .done
+        }
     }
 
     static func text(_ analysis: CardAnalysis, currency: String = "EUR", search: Search = .done) -> String {
@@ -339,7 +368,8 @@ enum UnknownPrice {
         switch search {
         case .offline: return T("price.unknown.offline")
         case .notYet: return T("price.unknown.notAsked")
-        case .done: return T(card.gameKind == .yugioh ? "price.unknown.yugioh" : "price.unknown.database")
+        case .shared: return T("price.unknown.yugioh")
+        case .done: return T("price.unknown.database")
         }
     }
 }

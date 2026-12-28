@@ -84,17 +84,22 @@ struct CoinResultView: View {
         }
     }
 
+    private var sure: (confidence: Confidence, isOwn: Bool) {
+        (Confidence(analysis.identificationConfidence), analysis.confirmedByUser == true)
+    }
+
     private var result: some View {
         KWPage(top: 0) {
             KWFirstScreen(sizes: CoinHeader.sizes, next: "more") { size in
                 CoinHeader(image: image, analysis: analysis, size: size) { showEdit = true }
-                SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
+                if SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
                 PriceBlock(basis: .unknown, currency: currency, unknownText: UnknownPrice.text(analysis)).padding(.top, 12)
                 if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
                 CoinFactsSection(analysis: analysis, image: image).padding(.top, 6)
             }
             VStack(alignment: .leading, spacing: 18) {
                 CoinPhotoNotes(analysis: analysis)
+                if !SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
                 Stepper(value: $quantity, in: 1...99) {
                     Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit()
                 }

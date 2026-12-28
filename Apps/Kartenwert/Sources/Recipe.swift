@@ -26,7 +26,8 @@ enum AppRecipe {
                 onboardingCentered: false,
                 entry: .straightToScan,
                 paywall: .calm,
-                discovery: .beam,
+                // Das eigene Foto steht hell und scharf in der Mitte, statt hinter Strahl und Schleier zu verschwinden.
+                discovery: .calm,
                 captureFrame: .portrait,
                 roadmap: .cards,
                 profile: .list

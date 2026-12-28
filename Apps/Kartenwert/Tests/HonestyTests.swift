@@ -100,6 +100,12 @@ final class HonestyTests: XCTestCase {
         }
     }
 
+    /// Unsicheres steht oben am Namen, alles andere unter „Mehr“.
+    func testOnlyAnUncertainEditionIsUrgent() {
+        XCTAssertTrue(SureLine.isUrgent((confidence: .low, isOwn: false)) && SureLine.isUrgent((confidence: .medium, isOwn: false)))
+        XCTAssertFalse(SureLine.isUrgent((confidence: .high, isOwn: false)) || SureLine.isUrgent((confidence: .low, isOwn: true)))
+    }
+
     // MARK: N3, Echtheit
 
     func testDoubtStopsThePriceSuggestion() throws {
@@ -202,6 +208,17 @@ final class HonestyTests: XCTestCase {
         let types = try XCTUnwrap(root["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
         let dates = try XCTUnwrap(types.first { $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryFileTimestamp" })
         XCTAssertEqual(dates["NSPrivacyAccessedAPITypeReasons"] as? [String], ["C617.1"])
+    }
+
+    /// Mit jedem Foto geht eine zufällige Geräte-Kennung an den Vermittler: Auch das steht in der Datei.
+    func testPrivacyFileNamesTheDeviceID() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let root = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let types = try XCTUnwrap(root["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        let device = try XCTUnwrap(types.first { $0["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeDeviceID" })
+        XCTAssertEqual(device["NSPrivacyCollectedDataTypeLinked"] as? Bool, false)
+        XCTAssertEqual(device["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
+        XCTAssertEqual(device["NSPrivacyCollectedDataTypePurposes"] as? [String], ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
     }
 
     // MARK: K4, Beträge in freien Texten

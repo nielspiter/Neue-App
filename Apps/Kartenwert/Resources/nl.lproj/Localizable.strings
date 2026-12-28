@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Staat";
-"fix.footer" = "De wijziging blijft op je iPhone. Bij een andere editie geldt de oude prijs niet meer. Verandert alleen de staat, dan vragen we of je eigen prijs nog geldt.";
+"fix.footer" = "De wijziging blijft op je iPhone. Bij een andere editie geldt de oude marktprijs niet meer. Heb je zelf een prijs ingevuld, dan vragen we of die nog klopt.";
 "fix.language" = "Taal";
 "fix.language.ph" = "bijv. Nederlands";
 "fix.name" = "Naam";
@@ -595,7 +595,7 @@
 "choose.read" = "We lezen %@. Klopt dat?";
 "binder.mine" = "Alleen de mijne";
 "grade.pick" = "Welke hoek lijkt op die van jou?";
-"grade.examples" = "Vergelijkingsfoto’s: voorbeelden, gemaakt met AI.";
+"grade.examples" = "Vergelijkingsfoto’s gemaakt met AI.";
 "history.since" = "%1$@ sinds %2$@";
 "history.without.one" = "%d stuk zonder verloop";
 "history.without.few" = "%d stuks zonder verloop";
@@ -617,7 +617,6 @@
 "bundle.doubt" = "Echtheid niet gecontroleerd: %@.";
 "value.caveat" = "De marktprijs houdt geen rekening met de staat.";
 "grading.limits" = "Verkoopkosten zijn niet afgetrokken. Het cijfer staat pas vast na de beoordeling.";
-"grade.price" = "Heb je zelf een prijs ingevuld, dan vragen we daarna of die nog geldt.";
 "result.care" = "Zo blijft hij waardevol";
 "profile.redo" = "Vragen opnieuw beantwoorden";
 "binder.extra.one" = "%1$@ en %2$d speciale kaart";
@@ -629,10 +628,10 @@
 "value.doubt.one" = "Bij %d stuk is de echtheid niet gecontroleerd.";
 "value.doubt.few" = "Bij %d stuks is de echtheid niet gecontroleerd.";
 "value.doubt.other" = "Bij %d stuks is de echtheid niet gecontroleerd.";
-"keep.own" = "Jouw prijs van %@ gold voor de oude staat. Behouden of verwijderen?";
-"keep.graded" = "Jouw prijs met cijfer van %@ gold voor de oude staat. Behouden of verwijderen?";
-"keep.yes" = "Behouden";
-"keep.no" = "Verwijderen";
+"keep.own" = "Klopt je prijs van %@ nog?";
+"keep.graded" = "Klopt je prijs met cijfer van %@ nog?";
+"keep.yes" = "%@ behouden";
+"keep.no" = "Prijs verwijderen";
 "price.offline" = "Nu geen verbinding met de prijsdatabase. Probeer het later nog eens.";
 "price.unknown.offline" = "Nu geen verbinding met de prijsdatabase. Bij de volgende keer openen vragen we het opnieuw.";
 "price.unknown.notAsked" = "We hebben de marktprijs nog niet opgehaald.";
@@ -643,3 +642,9 @@
 "checked.hint" = "Vul dit alleen in als een expert niets heeft aangemerkt. Wij controleren het niet en bevestigen de echtheid niet. De melding verdwijnt en in de advertentie staat de controle volgens de eigenaar, met de datum.";
 "checked.line" = "Volgens de eigenaar gecontroleerd op %@";
 "checked.remove" = "Vermelding verwijderen";
+"price.market.short" = "Marktprijs, los van de staat";
+"start.line.one" = "%d stuk, marktprijs, los van de staat";
+"start.line.few" = "%d stuks, marktprijs, los van de staat";
+"start.line.other" = "%d stuks, marktprijs, los van de staat";
+"grade.mine" = "Jouw kaart";
+"listing.price.fromOwn.open" = "Voorstel op basis van je eigen prijs. Die is van vóór je laatste wijziging aan de kaart; kijk of hij nog klopt. Jij bepaalt de prijs.";

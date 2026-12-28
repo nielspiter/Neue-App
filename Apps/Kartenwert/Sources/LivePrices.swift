@@ -36,6 +36,8 @@ struct LiveQuote: Equatable {
 enum LiveAnswer: Equatable {
     case found(LiveQuote)
     case nothing
+    /// Die Datenbank kennt mehrere Ausgaben dieser Karte, nennt aber nur einen gemeinsamen Preis (YGOPRODeck).
+    case shared
     /// Kein Netz, oder die Datenbank antwortet gerade nicht.
     case offline
 }
@@ -88,7 +90,9 @@ enum LivePrices {
                 found = try await pokemon(card, session: session)
                 source = "TCGdex"
             case .yugioh:
-                found = try await yugioh(card, session: session)
+                let data = try await yugioh(card, session: session)
+                if let data, yugiohIsShared(data) { return .shared }
+                found = data.flatMap { yugiohPrice($0, number: card.number) }
                 source = "YGOPRODeck"
             default:
                 return .nothing
@@ -164,11 +168,10 @@ enum LivePrices {
         return tcgdexPrice(matches[0].json, finish: card.finish, isFirstEdition: card.isFirstEdition, link: tcgdexLink(id: matches[0].id))
     }
 
-    private static func yugioh(_ card: CardFacts, session: URLSession) async throws -> Found? {
+    private static func yugioh(_ card: CardFacts, session: URLSession) async throws -> Data? {
         var components = URLComponents(string: "https://db.ygoprodeck.com/api/v7/cardinfo.php")
         components?.queryItems = [URLQueryItem(name: "name", value: card.lookupName)]
-        guard let data = try await get(components?.url, session: session) else { return nil }
-        return yugiohPrice(data, number: card.number)
+        return try await get(components?.url, session: session)
     }
 
     // MARK: Auswerten (ohne Netz, damit es sich testen lässt)
@@ -321,6 +324,15 @@ enum LivePrices {
         let code = yugiohCode(prints[0]["set_code"] as? String ?? ""), wanted = yugiohCode(printed)
         if !wanted.isEmpty, code != wanted { return nil }
         return Found(value: value, link: safeLink(cards[0]["ygoprodeck_url"] as? String), asOf: nil)
+    }
+
+    /// Mehrere Ausgaben, aber nur ein Preis: Dann sagt die App genau das statt „nicht gefunden“.
+    static func yugiohIsShared(_ data: Data) -> Bool {
+        guard let json = object(data), let cards = json["data"] as? [[String: Any]], cards.count == 1,
+              let prints = cards[0]["card_sets"] as? [[String: Any]],
+              let prices = (cards[0]["card_prices"] as? [[String: Any]])?.first,
+              let value = number(prices["cardmarket_price"]) else { return false }
+        return prints.count > 1 && value > 0
     }
 
     /// „LOB-DE005“ und „LOB-EN005“ sind dieselbe Nummer in zwei Sprachen: „LOB-005“.
