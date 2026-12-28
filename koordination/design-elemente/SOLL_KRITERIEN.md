@@ -2,7 +2,7 @@
 
 Auftrag des Inhabers, 28.12.2026: Aus der Analyse der Branchenführer entsteht eine Tabelle, was sich wie stark auswirkt. Daraus folgt je App ein Soll. Dann wird der jetzige Stand jeder App dagegen geprüft und angepasst. „Es soll Spaß machen, aber ich komme auch zu dem, was ich eigentlich haben will.“
 
-**Stand:** Kriterien und Prüffragen stehen. Die Gewichte kommen aus `ERFOLGSFAKTOREN.md` (Analyse läuft) und unterscheiden sich je Art der App. Bis dahin keine Gesamtnoten danach vergeben.
+**Stand:** Kriterien und Gewichte stehen. Bewertung des Ist-Stands läuft.
 
 ## 1. Kriterien
 
@@ -21,9 +21,36 @@ Auftrag des Inhabers, 28.12.2026: Aus der Analyse der Branchenführer entsteht e
 | 11 | **Wiederkommen** | Warum öffne ich die App nächste Woche wieder? | Ein ehrlicher Grund: neuer Stand, Fortschritt, Erinnerung auf Wunsch. Bei seltenem Bedarf ausdrücklich „nicht nötig“ | Ansicht nach 1, 7 und 30 Tagen mit Beispieldaten |
 | 12 | **Vertrauen** | Glaube ich der App? | Quelle, Unsicherheit und Umgang mit Daten sind an der richtigen Stelle sichtbar | Angaben gegen Quelltext und Quellen |
 
-## 2. Gewichte je Art der App
+## 2. Gewichte je Art der App (Prozent)
 
-Folgt aus der Analyse. Vorgesehene Arten: tägliche Gewohnheit, Ergebnis auf Abruf (Foto rein, Antwort raus), Lernen, Werkzeug, Geld und Handel, Gesundheit und Vorsicht.
+Abgeleitet aus `ERFOLGSFAKTOREN.md`. Schätzung von Claude nach den vier Analysen, keine Messung. Wird angepasst, sobald echte Nutzerdaten da sind.
+
+| Kriterium | Sofort-Ergebnis | Gewohnheit | Lernen | Werkzeug | Geld und Handel | Ernst und selten |
+|---|--:|--:|--:|--:|--:|--:|
+| Ergebnis | 22 | 16 | 18 | 24 | 20 | 22 |
+| Schnell am Ziel | 18 | 12 | 12 | 16 | 12 | 14 |
+| Klarer nächster Schritt | 10 | 8 | 10 | 10 | 10 | 14 |
+| Keine Verwirrung | 8 | 8 | 8 | 10 | 10 | 12 |
+| Richtige Funktionen | 5 | 6 | 6 | 7 | 8 | 7 |
+| Gute Umsetzung | 8 | 8 | 8 | 10 | 8 | 8 |
+| Spaß | 4 | 7 | 10 | 2 | 3 | 1 |
+| Design | 7 | 8 | 7 | 5 | 5 | 4 |
+| Geben und Fordern | 5 | 7 | 6 | 3 | 5 | 3 |
+| Bezahlseite | 6 | 7 | 6 | 6 | 6 | 4 |
+| Wiederkommen | 3 | 9 | 7 | 2 | 5 | 1 |
+| Vertrauen | 4 | 4 | 2 | 5 | 8 | 10 |
+| **Summe** | 100 | 100 | 100 | 100 | 100 | 100 |
+
+**Zuordnung:**
+
+- **Sofort-Ergebnis:** Estimaro, Pictolex, Sepalio, Murento, Valtago, Menüwahl, Haarbild, Farbsaison, Entdeckerfuchs, Restlos, Listinta, Spurenfrei, Stilfaden, Etapio, Gradino, Klarilo, Finmetra, Leichtraum, FotoSaldo
+- **Gewohnheit:** Kalorama, Ketoblick, Grünteller, Trinota, Calendula, Setfolio, Formwerk, Lächelcheck, Lapio, Tintono, Aspekta, Lucevia, Rasenrat, CookTab, TensiNote, PlanDuo
+- **Lernen:** Etavo, TintaTempo, NotaVolta, Margino
+- **Werkzeug:** Zapuno, Homevia, Fonotinta, ManuLinea, Folenda, Pakuno, Avinota, VentoMap, Kilovia, Metriva
+- **Geld und Handel:** Quedo, Belego, LimitBell, Etikami
+- **Ernst und selten:** Habgut, Restitu, Briefklar, Alternio, Pfotencheck, Rondaro
+
+**Design wirkt doppelt:** Klarheit, Führung und Tempo sind Design und stecken in den Kriterien 2 bis 4. Zeile „Design“ meint Wertigkeit und Eigenart. Billig oder KI-Look bleibt ein Ausschluss, unabhängig vom Gewicht.
 
 ## 3. Regeln für die Bewertung
 

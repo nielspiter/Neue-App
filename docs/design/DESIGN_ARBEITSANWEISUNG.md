@@ -67,7 +67,7 @@ KI-Prüfer geben zu gute Noten, für schlichte leere Seiten ebenso wie für eine
 
 | Datei | Inhalt |
 |---|---|
-| `koordination/design-elemente/ERFOLGSFAKTOREN.md` | Warum Marktführer erfolgreich sind (in Arbeit) |
+| `koordination/design-elemente/ERFOLGSFAKTOREN.md` | Warum Marktführer erfolgreich sind |
 | `koordination/design-elemente/SOLL_KRITERIEN.md` | Zwölf Kriterien mit Prüffragen; danach wird jede App gemessen |
 | `koordination/design-elemente/REIHENFOLGE.md` | Reihenfolge der Überarbeitung |
 | `koordination/design-elemente/AUFTRAG_INHABER.md` | Stufenplan der laufenden Verbesserung |
