@@ -42,6 +42,18 @@ enum CalmNote {
         (["auge", "eye", "oeil", "yeux", "ojo", "occhi", "olho", "oog", "ogen", "oko", "oczy"], ["ganz", "sehr", "stark", "extrem", "total", "very", "really", "tres", "muy", "molto", "muito", "erg", "heel", "bardzo"]),
         (["nase", "nose", "nez", "nariz", "naso", "neus", "nos"], ["lauft", "running", "runny", "coule", "cola", "corre", "loopt", "cieknie"])
     ]
+    /// „tombe“, „cae“, „fällt“: Fell, Krallen, Zähne, Federn, Krusten und Zecken fallen aus, ein Tier fällt um. Ohne Akzente sieht „il est tombé“ (gestürzt) genauso aus.
+    private static let falls: Set<String> = [
+        "fallt", "fallen", "falls", "falling", "fall", "tombe", "tombent", "cae", "caen", "cade", "cadono", "cai", "caem", "valt", "vallen", "wypada", "wypadaja"
+    ]
+    /// Was ausfallen darf, als Wortanfänge.
+    private static let shed = [
+        "haar", "fell", "krall", "zahn", "milchz", "zeck", "krust", "schupp", "feder", "wimper", "schnurrhaar", "winterfell", "unterwoll", "buschel", "warze",
+        "hair", "fur", "coat", "claw", "nail", "tooth", "teeth", "tick", "scab", "crust", "feather", "whisker", "clump", "poil", "pelage", "griffe", "ongle", "dents", "tique", "croute", "plume", "moustache", "touffe",
+        "pelo", "pelaje", "diente", "garrapata", "costra", "pluma", "bigote", "mechon", "peli", "mantello", "unghi", "artigl", "dente", "denti", "zecc", "crost", "piume", "baffi", "ciuff",
+        "unha", "carraca", "bigode", "tufo", "vacht", "nagel", "tand", "teek", "teken", "korst", "veren", "snorha", "pluk",
+        "siers", "wlos", "pazur", "zab", "zeby", "kleszcz", "strup", "pior", "wasy", "kepk"
+    ]
     private static let joins: Set<String> = ["und", "aber", "and", "but", "et", "mais", "y", "pero", "e", "ma", "mas", "en", "maar", "i", "ale"]
     private static let only: Set<String> = ["nur", "only", "just", "seulement", "solo", "so", "alleen", "tylko", "viel", "lot", "beaucoup", "mucho", "molto", "muito", "veel", "duzo"]
     private static let likes: Set<String> = [
@@ -159,6 +171,16 @@ enum CalmNote {
                     return false
                 }
             }
+            for i in words.indices where CalmNote.falls.contains(words[i]) {
+                // Nur bis zum nächsten „und“: „son poil tombe et il tombe“.
+                // Italienisch „i“ ist ein Artikel („cadono i denti“), polnisch „i“ heißt „und“.
+                let ends = ["cade", "cadono"].contains(words[i]) ? CalmNote.joins.subtracting(["i"]) : CalmNote.joins
+                let from = words[..<i].lastIndex(where: ends.contains).map { $0 + 1 } ?? 0
+                let to = words[i...].firstIndex(where: ends.contains) ?? words.count
+                // Niederländisch „haar“ heißt auch „ihr“: „valt op haar zij“ ist ein Sturz, „haar valt uit“ nicht.
+                let isHer = ["valt", "vallen"].contains(words[i]) && !words[from..<to].contains("uit")
+                guard words[from..<to].contains(where: { word in !(isHer && word == "haar") && CalmNote.shed.contains { word.hasPrefix($0) } }) else { return false }
+            }
             func has(_ starts: [String]) -> Bool { words.contains { word in starts.contains { word.hasPrefix($0) } } }
             if !words.contains(where: CalmNote.likes.contains), CalmNote.pairs.contains(where: { has($0.first) && has($0.second) }) { return false }
             if words.contains(where: pale.contains), words.contains(where: { word in swelling.contains(word) || gums.contains { word.hasPrefix($0) } }) { return false }
@@ -254,8 +276,9 @@ enum CalmNote {
         swelling: eye eyes paw paws leg ear chest belly tummy stomach throat neck face head
         size: small big large tiny
         spots: spot lump bump wart scab patch pimple scar mole redness
-        loses: sheds shedding loses losing
-        coat: hair fur more lot
+        words: sheds shedding more lot
+        loses: loses losing
+        coat: hair fur
         units: day days week weeks month months year years cm mm
         phrases: shaking his head; shaking her head; shakes his head; shakes her head; not painful; does not hurt; doesnt hurt; bad breath; chocolate lab; chocolate labrador; limps a little; limping a little; ate his food; ate her food; ate a carrot; ate a treat; one; two; three; few
         words: we our this that these those there when where if because now lately recently currently but so to be being got gets getting has had goes going into as like really pretty bit all every other another \

@@ -51,7 +51,60 @@ final class Nachpruefung6Tests: XCTestCase {
         }
     }
 
+    /// Salz, Shampoo und Farbe fragen in jeder Sprache nach (Nachprüfung zu Lauf 6, K2).
+    func testSaltShampooAndPaintAsk() {
+        let notes = [
+            "de": ["leckt Streusalz", "leckt Salz von der Straße", "leckt das Salz von den Pfoten", "Shampoo getrunken beim Baden", "hat Shampoo geschluckt", "Farbe im Maul", "hat Lack im Maul"],
+            "en": ["licks road salt", "licked salt off his paws", "drank shampoo", "shampoo swallowed", "paint in his mouth", "he has paint in the mouth"],
+            "fr": ["lèche le sel de la route", "il a léché du sel", "a bu du shampoing", "a avalé du shampooing", "peinture dans la gueule"],
+            "es": ["lame la sal de la carretera", "ha lamido la sal", "bebió champú", "ha bebido champú", "pintura en la boca"],
+            "it": ["lecca il sale della strada", "ha leccato il sale", "ha bevuto lo shampoo", "vernice in bocca"],
+            "pt": ["lambe o sal da estrada", "lambeu sal", "bebeu champô", "engoliu champô", "tinta na boca"],
+            "nl": ["likt strooizout van zijn poten", "heeft zout gelikt", "heeft shampoo gedronken", "verf in zijn bek"],
+            "pl": ["liże sól z ulicy", "lizał sól z łap", "wypił szampon", "farba w pysku", "wypiła szamponu trochę"]
+        ]
+        for (language, texts) in notes {
+            for text in texts {
+                let found = read(text, language)
+                XCTAssertTrue((found.questions + found.alarms).contains { ["poison", "swallowed"].contains($0) }, "\(language): \(text)")
+                XCTAssertFalse(found.isCalm, text)
+            }
+        }
+    }
+
     // MARK: Wortliste
+
+    /// „il est tombé“ sieht ohne Akzent aus wie „son poil tombe“: Umfallen ist nie ruhig, Ausfallen von Fell und Zähnen schon (Nachprüfung zu Lauf 6, K1).
+    func testFallingOverIsNotShedding() {
+        let falls = [
+            "de": ["ist heute Morgen zweimal gefallen", "fällt um", "fällt immer wieder", "Beim Laufen fällt er um", "fällt hin", "fällt auf die Seite", "fällt vom Sofa", "verliert Haare und fällt um", "fällt um, Haare fallen aus"],
+            "en": ["he falls over", "fell twice this morning", "she falls to the side", "falls off the couch", "keeps falling", "he falls and gets up again", "loses hair and falls over", "falls down a lot"],
+            "fr": ["il est tombé deux fois ce matin", "elle tombe sur le côté", "il tombe souvent", "est tombé du canapé", "ses pattes tombent", "tombe en marchant", "son poil tombe et il tombe", "elle est tombée hier", "il tombe", "la chienne tombe depuis hier"],
+            "es": ["se cae", "se cae de lado", "se ha caído dos veces esta mañana", "se cae al caminar", "cae del sofá", "se cae mucho", "le cae el pelo y se cae", "se cae desde ayer"],
+            "it": ["cade", "cade di lato", "è caduto due volte stamattina", "cade spesso", "cade una volta al giorno", "cade quando cammina", "perde pelo e cade", "cade da ieri", "perde l’equilibrio"],
+            "pt": ["cai", "cai de lado", "caiu duas vezes esta manhã", "cai muito", "cai quando anda", "cai do sofá", "perde pelo e cai", "cai desde ontem"],
+            "nl": ["valt om", "valt op haar zij", "is vanmorgen twee keer gevallen", "valt vaak", "valt van de bank", "haar haren vallen uit en ze valt om", "hij valt", "valt op haar poot", "valt sinds gisteren"],
+            "pl": ["upada", "przewraca się", "upadł dwa razy dziś rano", "wypadł z okna", "spadł z kanapy", "sierść wypada i pada", "pada na bok", "wypada"]
+        ]
+        let sheds = [
+            "de": ["Fell fällt aus", "Haare fallen büschelweise aus", "Zecke entfernt, eine Kruste fällt ab"],
+            "en": ["fur falls out in clumps"],
+            "fr": ["son poil tombe", "ses poils tombent beaucoup", "ses dents de lait tombent"],
+            "es": ["se le cae el pelo", "se le caen los dientes de leche", "se le cae mucho pelo"],
+            "it": ["gli cade il pelo", "cadono i denti da latte"],
+            "pt": ["cai o pelo", "caem os dentes de leite"],
+            "nl": ["haar valt uit", "zijn vacht valt uit", "haren vallen in plukken uit"],
+            "pl": ["sierść wypada kępkami", "wypadają zęby mleczne"]
+        ]
+        for (language, texts) in falls {
+            for text in texts {
+                for note in [text] + (occasions[language] ?? []).prefix(2).flatMap({ ["\($0), \(text)", "\(text). \($0)"] }) {
+                    XCTAssertFalse(CalmNote.isUnderstood(note) && read(note, language).isCalm, "\(language): \(note)")
+                }
+            }
+        }
+        for (language, texts) in sheds { for text in texts { XCTAssertTrue(CalmNote.isUnderstood(text) && read(text, language).isCalm, "\(language): \(text)") } }
+    }
 
     private let occasions = [
         "de": ["Zecke entfernt", "nur ein Routinecheck", "ist in der Mauser", "häutet sich gerade", "Kinnakne", "mag die neue Bürste nicht"],
