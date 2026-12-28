@@ -213,6 +213,7 @@ Budget (Inhaber 22.12.): Zugang 1 behält 15 % seines Wochenkontingents übrig. 
 48. **Adresswörter mit Doppelpunkt schwärzen die ganze Zeile** (Briefklar N22): „Termin am 14.12. um 9 Uhr, Adresse: …“ verliert die Frist. „Anschrift“ und „Adresse“ nur aufnehmen, wenn die App keine Fristen oder Termine liest; sonst Test mit Fristsätzen in 8 Sprachen.
 49. **28.12., 16:25 UTC: 63 eigene wartende GitHub-Läufe abgebrochen** (alte Foto-Läufe und Prüfläufe, deren App inzwischen auf `claude/funktion-<app>` oder mit Kern-Paketen weiter ist). In den Zeilen genannte Laufnummern von vor 13 Uhr gelten damit nicht mehr, wenn kein Ergebnis dabeisteht. Fotos je App erst wieder nach dem Design-Umbau, Prüflauf je App genau einer auf dem Endstand (Zweige `claude/pruef-<app>-kern`).
 50. **`autoAnalyzeAfterFirstShot` gehört in `ScanFlowConfig` vor `context:`** (Zutatenklar und Trinota bauten deshalb nicht). Bei Aufrufen von `ScanFlowView` den Ergebnis-Typ nicht festschreiben, sondern `{ (scan: ScanResult<…>) in` verwenden, sobald an der Ansicht noch ein `.environment` o. Ä. hängt.
+51. **28.12., 18:40 UTC: Die GitHub-Warteschlange ist leer.** Chat „Fertigstellung“ testet deshalb nacheinander den letzten Stand von 31 Zweigen `claude/funktion-<app>` (Wegwerf-Zweige `claude/pruef-<app>-end`, höchstens 7 zugleich). Bitte dieselben Stände nicht zusätzlich testen. Fehler werden hier in der Zeile der App gemeldet.
 
 ## Wenn die Designnoten stehen bleiben (24.12., erprobt an Paketlotse)
 Zwei Runden ohne bessere Note: nicht weiter im Programm flicken.
