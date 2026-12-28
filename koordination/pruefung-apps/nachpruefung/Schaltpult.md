@@ -1521,3 +1521,70 @@ Außer B1 keine gefunden.
 
 **Wartet auf Fotos:** 30s, 30t (Urteil auf kleinem iPhone mit größter Schrift), 30u (Marke gelesen, noch nicht sicher), 84c (Hinweis ohne Verbindung), 92e (Pause dunkel), 30o bis 30q.
 **Nur am Gerät:** Verzögerung echter Fernseher, Antworten des echten Dienstes (B2, B3), Samsung mit ungültigem Schlüssel, Koppeln und Erlaubnis-Fenster von iOS.
+
+# Schaltpult (Zapuno) – 28.12., Funktion nach Lauf 18
+**Urteil: BESTANDEN am Quelltext, gilt erst mit grünem Prüflauf.** Kein schwerer oder mittlerer Mangel gefunden. B1 bis B4 sind behoben, wie gemeldet. Neu notiert: 5 kleine Punkte (C1 bis C5).
+
+**Stand:** 0409dc0a5537efa234742caa30941dc364199080, verglichen mit 5a82654d4 (nur die Änderungen). Kern und Proxy unverändert. Pfade ab `Apps/Schaltpult/`.
+**Belegt durch:** Lesen des Quelltexts; `Guide.swift` und `StationTrail.swift` unter Linux übersetzt und alt gegen neu gerechnet; Platz auf der Tastatur-Seite in Python nachgerechnet (Ersatzschrift, Tastaturhöhen 260 und 336 pt wie im Test des Bauers, nicht gemessen). Nichts lief auf einem Gerät oder im Simulator. `check_strings.py`: „Übersetzungen OK“.
+**Prüflauf 52199433305** (Prüfzweig 31da6f53b; weicht vom App-Zweig nur in CI-Dateien und Foto-Skript ab): @@CI@@
+**Geänderte Ansichten gelesen:** keinen Typ- oder Übersetzungsfehler gefunden. Das ersetzt den Bau nicht.
+
+## Gemeldete Punkte
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| B1 Sendernamen nach Menütasten | bestanden, Rest siehe C2 | `StationTrail.swift`, `disturbed`, `moved`. Zweimal OK im Abstand von 58 s, dann zehnmal alle 4 s: 9 Paare statt 0. 7 s Pfeile, dann zehnmal: 10 statt 0. Test `testLangsamerFernseherHinktNieEinenSenderNach` |
+| B2 LG bis 2015 | bestanden | `Guide.swift`, `verdict`. 506.880 Kombinationen: `webos` mit Jahr 1 bis 2015 ist nie „Passt“ |
+| B3 Widersprüche | bestanden | `isAtOdds`, `isForeignSystem`. In denselben Kombinationen: nie eine feste Aussage bei fremdem System oder NetCast ab 2016. Alle Änderungen gegenüber Lauf 17 gehen von einer festen Aussage zu „Noch nicht sicher“, keine umgekehrt; gesucht wird bei Samsung und LG immer die Marke vom Schild |
+| B4 Marke vom Schild | bestanden | `brandName`: Bei Samsung, LG, Sony und Philips steht in keiner Kombination ein anderer Name da. TCL, Hisense durch `testUrteilNurWennGelesen`. Was als Gratis-Prüfung zählt (`isRead`), ist unverändert |
+| E1 Schloss und Halten | bestanden, siehe C3 | `TafelView.swift`, `TafelEdit`, `LockHint` |
+| E2 Tippfeld beim Öffnen | bestanden, siehe C1, C4 | `KeyboardView.swift`, `KeyboardStage`, `send` |
+| E4 Neue Adresse | bestanden | `RootView.swift`, `Dialogs`, `MovePage`: „Ja“ ruft `adopt(alter, gefundener)`, „Nein“ `addNew(gefundener)`, Kreuz und Wegwischen ändern nichts. Dieselben Aufrufe wie vorher; „Nein“ führt wie bisher ohne Voll-Version zur Bezahlseite |
+| E5 Preis auf der Begrüßung | bestanden, siehe C5 | `IntroView.swift`, `price`: fest über „Weiter“, außerhalb des rollenden Teils. Beide Preise kommen aus `Offers`, derselben Quelle wie auf der Bezahlseite (`FullView.swift`); eine Abweichung ist nicht möglich |
+
+**E1 im Einzelnen**
+- **Ältere Person ohne Hinweiszeile:** Ja, sie findet es heraus. Das Schloss ist immer zu sehen, ein Tipp macht daraus 3 s „Gedrückt halten“ an derselben Stelle, und beim Halten füllt sich die Taste. Die Dauer steht nirgends mehr, die Füllung zeigt sie. Am Menschen nicht erprobt.
+- **VoiceOver, Schaltersteuerung, Sprachsteuerung:** Einmal auslösen öffnet und schließt (`accessibilityAction`), ohne Halten. Wie vorher.
+- **Gast aus Versehen:** Ein Tipp öffnet nie, es braucht 2 s ohne Verrutschen. Offen öffnet ein Kreis nur das Eingabefenster mit „Abbrechen“. Mit VoiceOver schützt das Schloss nicht, wie vorher.
+- „Stumm“ und „Prüfen“ verschwinden nicht mehr.
+
+**E2 im Einzelnen**
+- **Ohne Texteingabe** (Sony, Philips), ausgeschaltet oder ohne Verbindung: Die iPhone-Tastatur bleibt zu, Pfeile und Tasten sind da.
+- **Pfeile:** liegen über der iPhone-Tastatur; Ausnahmen in C1. Das Zeichen im Feld schließt sie jederzeit.
+- **Wechsel mitten im Tippen:** Fällt die Verbindung aus, geht der Fernseher aus oder die App nach hinten, bleibt der Text stehen. Den Fernseher wechseln kann man auf dieser Seite nicht.
+- **Scheitert das Senden,** bleibt der Text ebenfalls stehen. Beim Schließen der Seite und bei „Ziffern“ geht er wie bisher verloren.
+
+## Offen (alle klein)
+- **C1 (klein, neu) Auf 320 pt breiten iPhones fehlen Pfeile und OK zeitweise, solange die iPhone-Tastatur offen ist.** Nur mit Anzeigezoom „Größerer Text“.
+  Beleg: `KeyboardStage.init` setzt die Höhe auf 0, wenn weniger als 140 pt bleiben. Die Zeilen darüber zählt `opensTyping` nur unter 600 pt Höhe mit.
+  Ablauf 1, 320 × 568: Suchwort tippen, runder Knopf „Senden“. „Gesendet.“ nimmt 28 pt, es bleiben 122: Pfeile und OK verschwinden, genau wenn man OK braucht. Mit „Senden“ auf der iPhone-Tastatur geht diese zu, dann ist alles da.
+  Ablauf 2, 320 × 693: Mit Google TV oder solange eine App läuft, öffnet die Seite nach den Tastaturmaßen des Tests ganz ohne Pfeile. Ob die echte Tastatur dort so hoch ist, ist ungemessen; ab etwa 317 pt Höhe tritt es bei laufender App ein.
+  Kein Schaden, ein Tipp auf das Zeichen im Feld hilft. In Lauf 17 behielten die Pfeile mindestens 160 pt.
+  Lösung: Reicht der Platz nicht, zuerst „Gesendet.“, den Hinweis und „Ziffern“ weglassen, erst dann die Pfeile; oder nach dem Senden die iPhone-Tastatur schließen.
+  Test: `testTippenUndWischenMitLuft` bei offener Tastatur auch mit „Gesendet.“, mit dem Google-TV-Hinweis und mit 54 pt für „Ziffern“ rechnen: Höhe nie 0. Heute rechnet er dort ohne diese Zeilen und ohne große Schrift.
+- **C2 (klein, neu, nur am Gerät zu klären) „Ein Pfeil wechselt keinen Sender“ ist angenommen, nicht belegt.** Schaltet ein Fernseher im laufenden Programm mit hoch/runter um, kann danach ein falsches Paar stehen.
+  Gerechnet, je 20.000 dichte Folgen aus „Sender vor“ und umschaltenden Pfeilen: flotter Fernseher (bis 1 s) 132 Folgen mit falschem Paar statt 0, langsamer (bis 5,9 s) 3.540 statt 0. Schalten Pfeile nicht um, 0 wie vorher; bei schwankender Verzögerung 4 statt 2 Folgen, bei 3.437 statt 2.419 Paaren.
+  Lösung: an LG, Sony und Philips ausprobieren; schaltet einer um, dort hoch/runter wieder wie OK behandeln. Test: dieselbe Folge mit umschaltenden Pfeilen.
+- **C3 (klein, neu) Offen sagt nichts mehr, dass man jetzt einen Kreis antippen soll.** Es bleiben „Fertig“ und blaue Ringe; VoiceOver liest die Kreise wie gesperrt („ARD, 1“), obwohl der Doppeltipp jetzt ändert. Früher stand dort „Sender antippen zum Ändern“, auch für VoiceOver lesbar.
+  Lösung: den Kreisen offen den VoiceOver-Hinweis „Ändern“ geben (`FavouriteKey`), den Text gibt es schon (`tafel.edit.short`). Test: Wort des Kreises, offen gegen gesperrt.
+- **C4 (klein, schon vorher da) Wer während des Sendens weitertippt, verliert das Neue.** Beleg: `send` leert das Feld nach Erfolg ganz, das Feld bleibt dabei offen. Betrifft vor allem Roku, das jeden Buchstaben einzeln schickt.
+  Lösung: nur den gesendeten Anfang entfernen. Test: Text während des Sendens verlängern, der Rest bleibt.
+- **C5 (klein, neu) Wer „Weiter“ tippt, bevor der App Store geantwortet hat, sieht den Preis im Einstieg nicht mehr.** Dann steht ehrlich „Den Preis … sehen Sie, bevor irgendetwas abgebucht wird“, unter den Marken erscheint er aber nicht mehr nach. Das Laden beginnt erst mit der Begrüßung (`IntroView`, `loadProducts`).
+  Lösung: den Satz unter den Marken nur zeigen, wenn er auf der Begrüßung fehlte. Test: Preis kommt erst auf der zweiten Seite an.
+
+Bekannt und vom Bauer selbst genannt: Wer OK im Menü öfter als alle 6 s drückt und danach zügig umschaltet, sieht weiter keine Namen (nachgerechnet, 0 von 10). War vorher ebenso.
+
+## Verlorene Funktionen
+Keine Taste und kein Weg. Weggefallen sind Sätze: „Sender antippen zum Ändern“ (C3), „Kreis antippen und Sender eintragen“ (die Kreise sagen „Sender wählen“), „2 Sekunden“ beim Schloss und bei der neuen Adresse „Name und Kopplung bleiben“. Sie bleiben weiterhin, es steht nur nicht mehr da.
+
+## Wurden Tests abgeschwächt? Nein; eine Grenze ist weiter gefasst
+- **LG mit Fire TV jetzt „Noch nicht sicher“: berechtigt.** Fire TV gehört nicht zu den LG-Systemen, die Auskunft widerspricht sich also. „Passt nicht“ prüft der Test weiter, mit Panasonic und mit NetCast 2012 und 2013. `none` mit „maybe“: ebenso berechtigt, so in B3 verlangt.
+- **24 statt 30 pt Rand: berechtigt.** Gilt nur unter 160 pt Höhe, die es vorher nicht gab. Alle alten Höhen verlangen weiter 30, die neuen (145, 150, 157) prüfen Zahl, Zeichen und Abstand mit.
+- **Weiter gefasst:** Bei geschlossener Tastatur verlangt `testTippenUndWischenMitLuft` auf niedrigen iPhones ohne laufende App 160 statt 210 pt für die Wischfläche. Die Aussage „mindestens 160“ kann dort nie scheitern, weil die Rechnung selbst nie weniger liefert; wirksam bleibt „nichts ragt hinaus“. Vorschlag: ohne laufende App wieder 200 verlangen.
+- **Gestellte Uhr: strenger als in Lauf 17.** Suche: nach 29,9 s noch da, nach 30 s Schluss, auch nach Neustart. „Sender vor“: verlangt genau 2,8 s. Schnelles Zappen: die echten 6 s der App, genau eine Nachfrage. In der App bleibt es bei der gewöhnlichen Uhr (`Connector.sleep`, `TVStore.fadeSleep`, `zapSleep`).
+- **`nurGesendet`** vergleicht wieder streng. Die Mindestzahlen gezeigter Namen sind angehoben.
+- **Entfernt:** `testHinweisAuchOhneVerbindung` und die Längen der entfallenen Sätze. Berechtigt, der Hinweis verdrängt nichts mehr.
+- **Samsung über echte Leitung:** neuer Test, schließt die in Lauf 17 notierte Lücke. Die 2,5 s beim Aufbau prüft er nicht, das sagt der Bauer selbst.
+
+**Wartet auf Fotos** (Lauf 52199431910): 13, 13c bis 13f, 57a, 68e, 76a, 86, 86h bis 86j (Tastatur-Seite), 36, 36a, 36b, 37, 83c, 83d, 90g (Schloss), 38, 38a, 90f (neue Adresse), 08, 60, 68f, 82k, 82l (Preis auf der Begrüßung), 34b, 34c, 84b („Play“). Für C1 gibt es kein Foto: 320 × 693 und „Gesendet.“ fehlen im Satz.
+**Nur am Gerät:** ob die Schreibmarke beim Öffnen wirklich im Feld steht, echte Höhe der iPhone-Tastatur mit Anzeigezoom (C1), Pfeile im laufenden Programm (C2), Halten mit zittriger Hand, VoiceOver.

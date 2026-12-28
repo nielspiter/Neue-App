@@ -218,5 +218,6 @@ Die wichtigsten fehlenden, nach Wirkung:
 ## 6. Nicht prüfbar
 
 - Übersetzen und Tests auf diesem Stand (kein Lauf), Zustellung der Mitteilungen, Lichtmesser am Gerät.
+- Die Quellen zu M3 und M4 (RHS, Illinois, RIVM, NPIS, HSE, BfR) lagen nur als Auszüge der Websuche vor, die Seiten selbst waren gesperrt. Vor dem Einbau an der Quelle nachlesen, besonders den Weg für die Bevölkerung in den Niederlanden.
 - Güte echter Bestimmungen, Gift-Einstufungen und Gießabstände.
 - Wartet auf Fotos: Gift-Felder bei größter Schrift, Ergebnis bei „unsicher“, Hinweis „Mitteilungen ausgeschaltet“, Startkacheln, Fotos im Verlauf, Doktor mit neuem Foto.
