@@ -48,6 +48,15 @@
 "help.beat.detail" = "Linea di assistenza britannica per i disturbi alimentari.";
 "help.anadus.detail" = "Aiuto gratuito per i disturbi alimentari negli Stati Uniti.";
 "help.988.detail" = "Linea di crisi negli Stati Uniti, 24 ore su 24.";
+"help.at.detail" = "Consulenza gratuita e anonima sui disturbi alimentari in Austria.";
+"help.aes.detail" = "Associazione specializzata nei disturbi alimentari in Svizzera, anche per i familiari.";
+"help.143.detail" = "Raggiungibile 24 ore su 24, anonimo e riservato.";
+"help.fr.detail" = "Ascolto telefonico sui disturbi alimentari in Francia, in francese.";
+"help.it.detail" = "Consulenza gratuita e anonima sui disturbi alimentari in Italia, in italiano.";
+"help.pl.detail" = "Aiuto gratuito e anonimo per adulti in crisi emotiva in Polonia, in polacco.";
+"help.pt.detail" = "Consulenza psicologica in Portogallo, in portoghese. Tasto 4 dopo l'annuncio.";
+"help.ie.detail" = "Linea di aiuto per i disturbi alimentari in Irlanda, anche per i familiari.";
+"help.directory.detail" = "Elenco di linee di ascolto gratuite, ordinate per Paese.";
 "help.website" = "Sito web";
 "help.emergency" = "In caso di emergenza chiama subito il 112.";
 "disclaimer.medical" = "Tutti i valori sono stime e non costituiscono un parere medico. Per questioni di salute rivolgiti a un medico.";
