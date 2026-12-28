@@ -60,3 +60,135 @@ Zwischen beiden Ständen kamen keine Tests dazu. Darum hier kein „bestanden“
 - Rezept abwärtsverträglich: nur Zusätze, alte Felder bleiben (proxy/test/zeilenweise.test.ts). Hier 92 von 98 Vermittler-Tests grün; die 6 übrigen gehören zu Wiederwert und scheitern nur an meiner Kopie ohne dessen Datei. In 51065252907 ist der Schritt „Übersetzungen und Proxy“ grün.
 - Liste „Funde der Nachprüfer“ am Quelltext: keine nicht öffentlichen iOS-Felder, keine Erinnerungen, Beispielpreise nur im Test-Bau, Texte in 8 Sprachen vollständig (check_strings OK). Fragebogen-Antwort wirkt. Offen: Beispielpreis Paket 4,99 statt 9,99 € (Kern, nur Bilder), Anbieter-Name auf der Datenschutzseite (Inhaber).
 - Am Gerät oder erst mit Bildern prüfbar: Kamera verweigert, kein Netz, große Schrift, dunkel, „Ich“ ganz unten, Bezahlseite, Lineal-Geste. KI-Erkennung ungeprüft (P1).
+
+# 28.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Quelltext gelesen; Textlogik, „Namen und Daten“, Datumsangaben und Wortsuche unter Linux nachgerechnet. Kein iPhone, kein Mac, keine echte KI-Antwort.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Letzter grüner Prüflauf bei GitHub | `1a6becd66` (22.12.) | Lauf 51004664740, 29 Tests |
+| Letzter Prüflauf überhaupt | `a231529bd` (22.12.) | Lauf 51120941200 **rot**: `testReadingPositionOnFourthPageWithLongLines` („Oben steht 2-18“) |
+| Letzter Stand mit grünen Tests laut Commit-Text | `a6c4ed2b8` (26.12., 09:36 UTC) | „87 Tests grün“, kein Lauf dazu bei GitHub |
+| Heute | `b3d287f64` (26.12., 17:36 UTC) | **kein Prüflauf**; zehn Commits später, rund 1900 neue Zeilen; 106 Tests im Quelltext |
+
+Pfade ohne Ordner liegen unter `Apps/Zeilenweise/Sources/` oder `Sources/Views/`.
+
+**Urteil: nicht bestanden.** Kein schwerer Mangel. Berichtigungen des Nutzers sind in gesicherten Seiten gut geschützt, P8 bis P15 sind am Quelltext behoben. Es bleiben neun mittlere Mängel; die wichtigsten: Unsicherheit verschwindet beim Teilen (Q1), ein unsicheres Datum steht ohne „?“ da (Q3), Spalten und quer aufgenommene Seiten passen nicht zum Text (Q5, Q6).
+
+## 1. Alte Aufgaben
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| P1 Erkennung an echten Seiten | offen, wartet auf Inhaber | nie gemessen; die Kernleistung bleibt unbelegt |
+| P2 Lesart durchziehen | am Quelltext bestanden | PageLogic:416-428, 507-553; nachgerechnet: „Hansen“ → „Jansen“ kommt in Zeile, Person und Ereignis an, Übersetzung gilt als alt. Rest: Q3, K1 |
+| P3, P11 Lesestand, auch Seite 3–4 | am Quelltext behoben, letzter GitHub-Lauf dazu war rot | ReadingView:46-128; Test mit vier Seiten und langen Zeilen ist da |
+| P4 Zeile von Hand ändern | bestanden | LineEditView:157-165; `testHandEditShowsInFolderCopyAndPDF` (App, Kopie, PDF) |
+| P5 Streifen verschieben, N1 | bestanden | PageLogic:479-498; `testMovedStripShowsAnotherPartOfThePhoto`, `testMovingLinesDownAndBackRestoresEveryPlace` |
+| P6 andere Zielsprache, neu übersetzen | **abgeschaltet**, wartet auf Inhaber | LineTranslator:10; bietet nur vorhandene Sprachen an, sendet nichts (`testNothingIsSentWhileTheSwitchIsOff`). Store-Text verspricht es nicht. Folge: K1 |
+| P7 App-Eintrag bei Apple | offen, wartet auf Inhaber | in UEBERGABE.md weiter als offen geführt |
+| P8 gleiche Wörter | bestanden | nachgerechnet: „N. N. und N. Meyer“ → „H. N. und N. Meyer“; drei Tests |
+| P9 Wahl zurücknehmen | bestanden | PageLogic:407, 431; WordDetailView:57; `testDecidedWordStaysReachableAndCanBeUndone` |
+| P10 Name ändert das Datum | bestanden | `DateWords`; `testChangedNameNeverMovesTheDate`, `testAgeNeverMovesTheDayButTheRealDayDoes` |
+| P12 Verlust ohne Warnung | bestanden | RootView:211-246; eigene Übersetzung wird nie überschrieben (PageLogic `store`, nachgerechnet). Rest: Q9 |
+| P13 Datenschutztexte | bestanden | App in 8 Sprachen, STORE.md und Datenschutzseite sagen dasselbe; Land, Hinweis und Kennung genannt. Datenblatt für Apple: nur C617.1 fehlt (Q8) |
+| P14 blasse, fleckige Seite | am Quelltext bestanden | Ink:189-256, Foto als Ausweg, Schalter „Zeilen als Foto zeigen“; am echten Papier ungeprüft |
+| P15 Monatszähler | bestanden | PageCount; drei Tests |
+| N2, N3 | ruhen mit P6 | Code ist angepasst |
+| N4 feinere Bilder für die KI | offen, wartet auf Inhaber (Kosten) | Rezept ohne `detail` |
+| N5 lange Zeilen, N6 doppelte Zeilennummer | bestanden | LineTranslator `pieces`; Models:43-51, `testTwoLinesWithTheSameNumberStaySeparate` |
+
+## 2. Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Unsichere Wörter in Abschrift und heutiger Schreibweise | bestanden | gepunktet, mit Lesarten; Leiste „N Wörter prüfen“ |
+| Dasselbe in Übersetzung, Kopie, PDF | nicht bestanden | Q1 |
+| Nie glatt erfunden | halb | Anweisung an die KI ist streng; App lässt aber Angaben der KI fallen (Q2, Q3) |
+| Unlesbare Seite heißt unlesbar | halb | Lücken werden gezählt und gezeigt, die Seite kostet aber (Q4) |
+| Reihenfolge der Zeilen, mehrere Seiten | bestanden | Reihenfolge der KI bleibt; Seitenzahl in App und Kopie. PDF: K2 |
+| Spalten, Rand, gedrehtes Foto | nicht bestanden | Q5, Q6 |
+| Berichtigung bleibt nach Sichern und Neustart | bestanden | als eigener Datensatz neben der Lesung; nachgerechnet: vor und nach dem Sichern gleich |
+| Alte Daten | bestanden mit Rest | 29.2.1712 und 31.12.1799 richtig, unmögliche Tage bleiben stehen. Rest: K3 |
+| Löschen | bestanden mit Rest | Mappe, Fotos, Änderungen weg, `testDeletingEverythingLeavesNoPagesOrChoices`. Rest: K4 |
+| Sicherung | kein eigener Export der Mappe | wird nirgends versprochen; es bleibt die normale iPhone-Sicherung |
+| Lebende Personen | bestanden | Hinweis auf der Datenschutzseite; Anbieter-Angaben dort fehlen noch (Inhaber) |
+| Bau ohne KI-Adresse | nicht bestanden | Q7 |
+| 8 Sprachen | bestanden | `check_strings.py`: Übersetzungen OK |
+
+**Verloren durch den Umbau:** das Lesbarkeits-Lineal (sicher, unsicher, unlesbar je Zeile), Folge ist Q2; das Leselineal (absichtlich entfernt). Sonst nichts.
+**Tests:** 29 → 59 → 106. Entfernt nur `testRulerLeavesHalfTheLineAsHandwriting` (Lineal weg) und `testPhotoSwitchShowsTheOriginalCut` (ersetzt durch `testInkIsShownAndThePhotoStaysAvailable`). Nichts abgeschwächt gefunden.
+
+## 3. Mittlere Mängel
+
+### Q1, mittel: Beim Teilen sieht Unsicheres sicher aus
+- **Häufigkeit:** bei jeder geteilten Seite mit offenen Wörtern.
+- **Ablauf:** Taufeintrag mit unsicherem Tag und Nachnamen, „Kopieren“, „Teilen“ oder „Als PDF teilen“. Nachgerechnet: „den 14. März 1843 Johann Hansen“, ohne Zeichen. Der Fußsatz „Unsichere Stellen bitte im Original prüfen“ sagt nicht, welche.
+- Dasselbe in der Übersetzung in der App: Der Text zeigt keine Markierung, nur die Handschrift darüber. Wer die App in einer anderen Sprache als der des Briefs nutzt, sieht die Übersetzung zuerst (Samples:78-83).
+- **Ursache:** PageLogic `plainText` und `PDFExport` (ReadingView) fragen die offenen Wörter nicht ab; ReadingView:560.
+- **Lösung:** Offene Wörter mit „[?]“ oder Unterstreichung ausgeben, bei Übersetzungen die Zeile kennzeichnen („unsicher: Hansen“).
+- **Test:** Kopie und PDF-Text einer Seite mit offenem Wort enthalten das Zeichen; nach der Wahl nicht mehr.
+
+### Q2, mittel: „Diese Zeile ist unsicher“ von der KI wird nirgends gezeigt
+- **Ablauf:** Die KI meldet je Zeile sicher, unsicher oder unlesbar. Nennt sie dazu kein einzelnes Wort, steht die Zeile glatt da: nachgerechnet 0 Markierungen, 0 offene Wörter. Seit das Lineal weg ist, liest keine Stelle der App das Feld (`legibility` nur in Models:87-117). Wie oft die KI so antwortet, ist ungeprüft.
+- **Lösung:** Zeilen mit „unsicher“ ohne offenes Wort und „unlesbar“ ohne Lücke unter dem Text kennzeichnen und in der Leiste mitzählen; nach Handänderung weg.
+- **Test:** Zeile „unsure“ ohne Wörter ist gekennzeichnet und zählt.
+
+### Q3, mittel: Unsicheres Datum steht ohne „?“ in „Namen und Daten“
+- **Ablauf:** Tag „14“ ist in der Zeile als unsicher markiert, das Ereignis selbst meldet die KI als sicher. Nachgerechnet: „14. März 1843, Taufe“ ohne „?“, auch in „Liste kopieren“. Bei Personen prüft die App das selbst, bei Datum und Ort nicht (Facts:60-61 gegen :70-72).
+- **Lösung:** Ereignis gilt als unsicher, solange in seiner Zeile ein offenes Wort in Datum, Ort, Person oder Zitat vorkommt.
+- **Test:** genau dieser Taufeintrag: „?“ da; nach der Wahl weg.
+
+### Q4, mittel: Ganz unlesbare Seite kostet eine von drei Gratis-Seiten
+- **Ablauf:** Blasse oder unscharfe Seite, die KI liefert nur „[...]“. Nachgerechnet: gilt als brauchbar (Models:62), zählt und erscheint als Ergebnis.
+- **Lösung:** Brauchbar nur, wenn mindestens ein lesbares Wort dasteht. Sonst eigener Hinweis „Seite nicht lesbar, sie zählt nicht“; „Keine Handschrift erkannt“ wäre falsch.
+- **Test:** Lesung nur aus Lücken ist nicht brauchbar und zählt nicht.
+
+### Q5, mittel: Kirchenbuch mit Spalten zeigt das falsche Wort
+- **Häufigkeit:** Tabellen mit Spalten sind bei Kirchenbüchern und Doppelseiten üblich, und damit wirbt die App.
+- **Ablauf:** Jede Zeile hat nur oben und unten, kein links und rechts; der Streifen läuft über die ganze Breite. Nachgerechnet mit zwei Spalten zu je drei Wörtern, gelesen nur die linke: Wort 2 wird in der rechten Spalte gefunden (550–764 statt 130–215). „Welches Wort ist das?“ zeigt dann ein fremdes Wort als Beleg, ebenso „Namen und Daten“.
+- **Ursache:** Schema in `zeilenweise.ts` ohne waagerechte Lage, keine Anweisung zu Spalten und Randnotizen; Ink:348-365 verteilt die Wörter immer auf die ganze Breite.
+- **Lösung:** `left` und `right` je Zeile liefern lassen, Reihenfolge der Spalten vorgeben, nur in diesem Bereich schneiden und suchen. Bis dahin bei schlecht passender Wortzahl kein Wort markieren, sondern die Zeile zeigen.
+- **Test:** Bild mit zwei Spalten: Wort 2 der linken Zeile liegt links; ohne Lage keine Markierung.
+
+### Q6, mittel: Quer gehaltenes iPhone ergibt ein liegendes Foto
+- **Häufigkeit:** Postkarten, Urkunden und Doppelseiten sind quer; man dreht dafür das iPhone.
+- **Ablauf:** Die Kamera folgt der Drehung nur auf dem iPad (Kern Camera:28-30, 237). Das Foto kommt um 90 Grad gedreht an. Waagerechte Streifen schneiden dann quer durch alle Zeilen, Streifen und Text gehören nicht zusammen. Es gibt keinen Dreh-Knopf, und die KI erfährt nichts. Bilder aus der Fotos-App mit Drehangabe sind in Ordnung (Models:365).
+- **Lösung:** Drehung auch auf dem iPhone übernehmen oder vor dem Senden „Drehen“ anbieten. Kern-Änderung, betrifft alle Foto-Apps.
+- **Test:** Aufnahme quer ergibt ein Bild, das breiter als hoch ist. Am Gerät prüfen.
+
+### Q7, mittel: Ohne KI-Adresse erscheint ein Beispiel als Ergebnis des eigenen Fotos
+- **Ablauf:** Bau ohne Adresse, eigene Seite fotografieren: Es öffnet sich „Fanny an Wilhelm“ mit dem Beispielbild, ohne das Wort „Beispiel“ auf der Leseseite, und lässt sich in die Mappe legen (RootView:231-235, ReadingView:485). Gratis-Seite wird keine verbraucht (RootView:49), verschickt wird nichts.
+- **Lösung:** Außerhalb von Fotoläufen „Zurzeit nicht möglich, es wurde nichts verschickt“ zeigen.
+- **Test:** ohne Adresse, eigenes Foto: Fehlerhinweis, kein Eintrag, Zähler unverändert.
+
+### Q8, mittel, vor dem Hochladen: Grund C617.1 fehlt
+- **Ort:** `Resources/PrivacyInfo.xcprivacy` nennt nur CA92.1. Der Kern liest Dateizeiten (`AI/ResultCache.swift`:40, 62-65).
+- **Lösung:** Dateizeiten mit C617.1 eintragen. **Test:** `testPrivacyManifestNamesEverythingSent` um beide Gründe erweitern.
+
+### Q9, mittel: Frische Lesung geht verloren, wenn iOS die App im Hintergrund beendet
+- **Ablauf:** Seite gelesen, Wörter berichtigt, noch nicht „In die Mappe“ getippt, dann länger in einer anderen App nachgeschlagen. Beendet iOS die App, sind Lesung, Berichtigungen und das Kamerafoto weg; die Seite ist verbraucht. Gesichert wird im Hintergrund nur eine Seite aus der Mappe (ReadingView:266). Wie oft iOS das tut, ist hier nicht messbar.
+- **Lösung:** beim Wechsel in den Hintergrund als Entwurf sichern und beim nächsten Start anbieten.
+- **Test:** Entwurf mit Änderungen schreiben, neu laden: gleicher Text, gleiche Wahl.
+
+## 4. Kleine Mängel
+
+| ID | Mangel | Lösung |
+|---|---|---|
+| K1 | Nach jeder Berichtigung steht an der Übersetzung dauerhaft „mit alter Lesart“, auch in Kopie und PDF. Neu übersetzen ist aus. Stimmt die Übersetzung noch, lässt sich das nicht bestätigen: Sichern ohne Textänderung hilft nicht (nachgerechnet) | in „Zeile ändern“ ein Tipp „Übersetzung passt“ |
+| K2 | PDF mehrerer Seiten: Zeile 1 kommt mehrfach vor, ohne Seitenzahl; die Kopie schreibt „2/1“ | Seitenzahl wie in der App |
+| K3 | „1843-03“ und der 29.2.1700 (im alten Kalender gültig) erscheinen in Rohform. Die Anweisung sagt nichts zu „7ber“ = September, Festtagen, Revolutionskalender und altem Kalender | „März 1843“ schreiben; in der Anweisung: Umgerechnetes als unsicher melden |
+| K4 | „Seite löschen“ sagt „Seite und Fotos löschen“. Die gelesene Antwort (Text ohne Foto) bleibt im Zwischenspeicher, bis 80 neuere da sind oder alles gelöscht wird; nach 14 Tagen wird sie nur nicht mehr benutzt (ResultCache:38-70) | Eintrag mitlöschen, abgelaufene Dateien entfernen (Kern) |
+| K5 | „? = Datum nur erschlossen“ steht auch bei unsicheren Namen; ein vom Nutzer entschiedener Name behält das „?“ | „? = unsicher, bitte im Original prüfen“; nach der Wahl entfernen |
+| K6 | Scheitert das Sichern (Speicher voll), geschieht beim Tippen auf „In die Mappe“ nichts (ReadingView `save`, RootView:253) | Hinweis zeigen |
+| K7 | Datenschutzseite nennt einen Menüpunkt „Abo, Rechtliches, Daten löschen“, den es nicht mehr gibt | „Ich“ → „Alle Daten löschen“ |
+
+## 5. Vor der Freigabe
+
+- **Rezept:** Auf dem Sammelzweig (`870de4ef4`) liegt noch die alte Fassung ohne genaue Wortstelle und ohne Zeile je Ereignis. Wird sie benutzt, sind gleiche Wörter einer Zeile nicht einzeln wählbar und Ereignisse schlechter zuzuordnen; die App fällt sauber auf „Zeile ändern“ zurück. Fassung 2 vor dem Hochladen veröffentlichen, am besten gleich mit Q5 und K3.
+- **Voller GitHub-Testlauf** auf dem Endstand, der letzte war rot.
+- **Store-Text:** verspricht nichts Abgeschaltetes. „Unsichere Wörter sind gepunktet unterstrichen“ stimmt in der Übersetzung nicht (Q1). „Liest Kurrent, Sütterlin, Kirchenbuch-Latein“ ist bis P1 unbelegt.
+
+**Wichtigste fehlende Tests:** (1) Kopie und PDF zeigen offene Wörter, (2) unsicheres Datum trägt „?“, (3) nur Lücken kostet nichts, (4) zwei Spalten, (5) liegendes Foto, (6) ohne KI-Adresse kein Beispiel, (7) Zeile „unsicher“ ohne Wort, (8) PDF mit zwei Seiten, (9) Entwurf übersteht das Beenden.
+
+**Nicht prüfbar:** Lesegüte und Zeilenlage an echten Seiten (P1), Kamera quer am Gerät, Vorlesen, Verhalten bei wenig Speicher, Bezahlen. Tests des Vermittlers liefen hier nicht (Pakete fehlen im Arbeitsbaum). **Wartet auf Fotos:** Leseseite, Wort-Detail, „Zeile ändern“, „Namen und Daten“, Mappe, größte Schrift, dunkel.
