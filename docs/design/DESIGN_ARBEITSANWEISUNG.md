@@ -19,7 +19,7 @@ Ein Element zählt nur dann als Erfolgsfaktor, wenn es den Unterschied zu einem 
 
 **Schwächen der Marktführer werden unsere Vorteile (Inhaber, 28.12.2026, gilt für jedes Softwareprojekt):** Die Kernfunktion des Marktführers zu beherrschen ist nur die Grundlage. Je Projekt werden außerdem
 1. die Nachteile des Marktführers über alle Kriterien klar und mit Beleg benannt (Ergebnis, schnell am Ziel, Verwirrung, Funktionen, Design, Wiederkommen, Bezahlseite, Vertrauen),
-2. Platz 2 und 3 geprüft: Was machen sie klar besser? Anregung, keine Kopie; oft gibt es eine vierte, bessere Lösung,
+2. Vorteile **und** Nachteile von Marktführer, Platz 2 und Platz 3 nebeneinandergestellt, dazu ehrlich, wo wir stehen. Was sie besser machen, ist Anregung, keine Kopie; auch die Nachteile von Platz 2 und 3 werden möglichst zu eigenen Stärken; oft gibt es eine vierte, bessere Lösung,
 3. daraus drei bis fünf eigene Vorteile festgelegt, jeder so genau, dass er baubar und messbar ist.
 
 *Umsetzen:* jede reine Verbesserung für den Nutzer und jede einfache Zusatzfunktion mit klarem Mehrwert. *Weglassen und aufschreiben, warum:* was auch schaden kann (überfrachtet, verwirrt, bricht Konzept oder einheitlichen Stil), was kaum Mehrwert bringt oder extrem viel Aufwand kostet. Kein Wettlauf um die Zahl der Funktionen, keine Mischung von Stilen mehrerer Wettbewerber.

@@ -29,4 +29,4 @@ Kacheln, Bilder und Liste stehen vom besten zum schwächsten Design. Die Seite s
 Gibt es nichts Neues: nichts hochladen, still beenden.
 Sicht nach außen: Die Seite nie öffentlich teilen.
 
-`vergleich.json`: Tabelle „Unsere Apps gegen die Konkurrenz“ (Abschnitt `#vergleich`, Wunsch des Inhabers: muss im Leitstand bleiben). Je App Noten wir/Marktführer nach elf Kriterien (`K`, `n`), gezählte Funktionen (`m`), Lücken, Plan. Nach jeder neuen Bewertung mit `design-elemente/SOLL_IST.md` gleichziehen.
+`vergleich.json`: Tabelle „Unsere Apps gegen die Konkurrenz“ (Abschnitt `#vergleich`, Wunsch des Inhabers: muss im Leitstand bleiben). Je App Noten wir/Marktführer nach elf Kriterien (`K`, `n`), gezählte Funktionen (`m`), Lücken, Plan. Die Einzelheiten beim Antippen (Stand, Vor- und Nachteile der Top 3, Soll-Zeilen) kommen aus `vorteile.json` (`stand`, `kern`, `m_plus`, `schwaechen`, `p2`, `p3`, `soll`, `lernen`, `offen`). Nach jeder neuen Bewertung mit `design-elemente/SOLL_IST.md` gleichziehen.

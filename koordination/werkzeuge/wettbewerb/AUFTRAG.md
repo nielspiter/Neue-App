@@ -20,6 +20,17 @@ Ergebnis als JSON-Liste:
 ## Zweiter Schritt: hinterfragen
 Jede Schwäche nach `WIRTSCHAFT.md` einordnen (`art`, `grund`), jeden Vorteil auf Einnahmen prüfen (`umsatz`), dazu `uebernehmen`: kritisierte Dinge, die wir bewusst ehrlich übernehmen.
 
+## Dritter Schritt: Vergleich nebeneinander
+- "stand": wo WIR heute stehen, 2 kurze Sätze: was konkret schon geht, was konkret noch fehlt oder nicht geprüft ist (aus Kernfunktionen und Feld umbau).
+- "kern": was den Marktführer ausmacht, 1 Satz (warum nehmen ihn so viele?).
+- "m_plus": 2–4 Vorteile des Marktführers {"was","beleg"}.
+- "p2": {"kern": 1 Satz, "plus":[1–3 {"was","beleg"}], "minus":[1–4 {"was","beleg","art","grund"}]}; "p3" ebenso. art = echt|gewollt|grenze|unklar nach WIRTSCHAFT.md, grund max 12 Wörter. Kein Beleg: leere Liste und "luecke": kurzer Satz, was fehlt. Nichts erfinden, nichts aus Allgemeinwissen.
+- "soll": 4–8 Zeilen, der Kern der Sache: {"aus": ["M"|"P2"|"P3", ...], "nachteil": der konkrete Nachteil (max 14 Wörter), "antwort": was wir konkret machen (max 25 Wörter, baubar), "staerke": wie es als Stärke klingt, Nutzersicht (max 10 Wörter), "v": Nummer des vorhandenen Vorteils (Zahl) oder null, "neu": nur wenn v null: {"titel","krit","aufwand":"klein|mittel|groß","abnahme","ja_noetig":bool}}.
+  Nur echte und täuschende Nachteile beantworten; jeden echten Nachteil des Marktführers, der baubar zu lösen ist, und möglichst je mindestens einen von Platz 2 und 3. Derselbe Nachteil bei mehreren = eine Zeile mit mehreren in "aus". Vorhandenen Vorteil verwenden, wenn er passt; neue höchstens 2 je App und nur, wenn klarer Mehrwert, einfach, kein Überfrachten, kein Server, Daten bleiben auf dem Handy, nichts aus "weglassen". Jeder vorhandene Vorteil soll möglichst in einer Zeile vorkommen.
+- "offen": 0–3 echte Nachteile, die wir bewusst NICHT lösen {"was","warum"}.
+- "lernen": 1–2 Stärken der Top 3, die wir übernehmen oder erreichen müssen {"was","von"}.
+krit ist eins von: Ergebnis, Schnell am Ziel, Verwirrung, Funktionen, Design, Wiederkommen, Bezahlseite, Vertrauen. beleg kurz, z. B. "3 Bewertungen 2025–26" oder "Video". Einzelstimme als solche kennzeichnen. Einfaches Deutsch, kein "Pack/Paket" als Quellenwort, keine internen Kürzel (FM1, s0, v1) in Texten, keine Fremdwörter wie Paywall/Tracking/Feature.
+
 ## Technik
 `mitbewerber.txt`: je App die App-Store-Kennungen von Marktführer, Platz 2, Platz 3 (Auswahl von Claude nach Zahl der Bewertungen und gleicher Aufgabe, keine amtliche Rangliste). `rev.py` holt die hilfreichsten Bewertungen (DE, US), `pack.py` baut die Belegpakete (Pfade anpassen), `check.py` prüft das Ergebnis. Die Suche von Apple sperrt nach etwa 40 schnellen Abfragen; langsam abfragen.
 Dünn belegt (28.12.2026): Briefklar, Grünteller, Lächelcheck, Murento, Pfotencheck (keine Schwäche belegt), Menüwahl, Trinota (eine). Dort eigene Tests des Marktführers nachholen. ManuLinea und Restitu haben einen unpassenden Marktführer; neu bestimmen.
