@@ -500,7 +500,7 @@ struct Z2PaywallPage: View {
 
     private var sampleOffers: [Z2PaywallOffer] {
         let config: SubscriptionConfig = core.purchases.config
-        let money = FloatingPointFormatStyle<Double>.Currency(code: "EUR").locale(AppLanguage.locale)
+        let money = FloatingPointFormatStyle<Double>.Currency(code: "EUR").locale(TextLanguage.numbers)
         let free: String = Double(0).formatted(money.precision(.fractionLength(0)))
         let yearly = Z2PaywallOffer(id: config.yearlyID, isYearly: true, price: config.sampleYearlyPrice.formatted(money),
                                     freePrice: free, perMonth: (config.sampleYearlyPrice / 12).formatted(money),
@@ -516,15 +516,15 @@ struct Z2PaywallPage: View {
         if let yearly = purchases.yearly {
             let share: Decimal = yearly.price / 12
             let isCheaper: Bool = purchases.monthly.map { share > 0 && share < $0.price } ?? false
-            out.append(offer(yearly, isYearly: true, perMonth: isCheaper ? share.formatted(yearly.priceFormatStyle) : nil))
+            out.append(offer(yearly, isYearly: true, perMonth: isCheaper ? Money.store(share, style: yearly.priceFormatStyle) : nil))
         }
         if let monthly = purchases.monthly { out.append(offer(monthly, isYearly: false, perMonth: nil)) }
         return out
     }
 
     private func offer(_ product: Product, isYearly: Bool, perMonth: String?) -> Z2PaywallOffer {
-        let free: String = Decimal(0).formatted(product.priceFormatStyle.precision(.fractionLength(0)))
-        return Z2PaywallOffer(id: product.id, isYearly: isYearly, price: product.displayPrice, freePrice: free, perMonth: perMonth,
+        let free: String = Money.store(0, style: product.priceFormatStyle.precision(.fractionLength(0)))
+        return Z2PaywallOffer(id: product.id, isYearly: isYearly, price: product.textPrice, freePrice: free, perMonth: perMonth,
                               trialDays: core.purchases.trialDays(for: product))
     }
 
