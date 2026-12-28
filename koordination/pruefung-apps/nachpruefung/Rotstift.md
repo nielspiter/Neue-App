@@ -436,3 +436,100 @@ R1 bis R4 brauchen eine KI, die eine falsche Antwort als richtig wertet; das dü
 - Bau und Tests dieses Standes: Lauf 52199022692 war beim Schreiben noch in der Warteschlange (Übersetzungen und Proxy grün). Der vorige Lauf 52196750967 ist grün.
 - Wie oft die KI eine falsche Antwort als richtig wertet: braucht echte Blätter.
 - Wartet auf Fotos: Gründe zur Form, Satz unter dem Lösungsweg bei großer Schrift.
+
+# 28.12., Lauf 3
+
+Stand 89394d0cf gegen b048eff02 (R1 bis R5, Extras, Schwärzung, übernommene Kern-Teile). Rechen- und Schwärzungscode beider Stände unter Linux ausgeführt, mit neuen eigenen Listen. Oberfläche, KI-Rezept und Datenschutzseite gelesen. Lauf 52260704469: Übersetzungen und Proxy grün, Kern-Tests und App-Bau noch in der Warteschlange. **Bau und Tests dieses Standes sind damit unbelegt.**
+
+**Urteil: am Quelltext nicht bestanden, nur wegen S1 (mittel).** S1 ist nicht neu, fiel aber bisher nicht auf. R1 bis R5 sind behoben. Kein schwerer Mangel.
+
+## 1. Rechnen
+
+115 neue Aufgaben (7 weitere gestrichen, weil sie schon in den alten Listen standen):
+
+| Gruppe | Zahl | richtige Antwort, KI sagt richtig: unnötig offen | richtige Antwort, KI sagt falsch: unbemerkt | falsche Antwort, KI sagt richtig: unbemerkt | gleicher Fehler in Antwort und Lösung, Haken: unbemerkt |
+|---|---|---|---|---|---|
+| Plus, Minus, Mal, Geteilt | 24 | 0 | 0 | 0 | 0 |
+| Mit Rest | 12 | 0 | 0 | 0 | 3 |
+| Komma | 12 | 0 | 0 | 0 | 0 |
+| Brüche | 10 | 0 | 0 | 0 | 0 |
+| Einheiten, Geld, Zeit | 20 | 0 | 0 | 0 | 3 |
+| Prozent | 7 | 0 | 0 | 0 | 2 |
+| Klammern, Hochzahl | 12 | 0 | 0 | 0 | 0 |
+| Runden, Schätzen | 7 | 0 | 0 | 0 | 7 |
+| Andere Schreibweisen | 11 | 0 | 0 | 0 | 3 |
+| Summe | 115 | **0** | **0** | **0** | 18 |
+
+- Spalte 3 und 4 gelten, wenn die Lösung der KI stimmt. Die 18 brauchen eine KI, die denselben Fehler wie das Kind macht, bei Aufgaben, die die App nicht rechnet (Text, Runden, Flächen). Wie bisher klein.
+- Andere richtige Schreibweisen blieben zu, kein Text wurde umgeschrieben, das Eingabefeld des Kindes urteilte immer richtig.
+- Alte Liste mit 277 Aufgaben: unnötig offen 0, gleicher Fehler bemerkt 249. Die Zahlen des Bauers stimmen.
+
+| Punkt | Urteil | Beleg (128 gezielte Einzelfälle zu R1 bis R5 und den Extras, 107 wie erwartet, Rest unten) |
+|---|---|---|
+| R1 | behoben | vergessener Rest wird in allen 7 eigenen Fällen gefragt, auch „mit Rest“ und bei gleicher Lösung; Rest T1 |
+| R2 | behoben | 14 von 14, auch „auf 2 Nachkommastellen“, „2 d.p.“ |
+| R3 | behoben | gerechnete Größen fragen ab jeder Abweichung; jetzt etwas zu eng, T2 |
+| R4 | behoben | „Finde das Doppelte“, „die nächste Primzahl“ fragen; zu eng, T2 |
+| R5 | behoben | 23 von 25; die zwei übrigen („In wie vielen Minuten“, „Wie viele Meter“) sind vertretbar |
+| Extras | behoben | Hochzahl, £, $, „por“, „24:6“; Uhrzeit, Maßstab und Verhältnis bleiben in Ruhe |
+
+## 2. Schwärzung
+
+Eigene, erfundene Zeilen im oberen Drittel. Geprüft ist die Regel, nicht die Texterkennung auf Handschrift.
+
+| | vorher (b048eff02) | jetzt |
+|---|---|---|
+| Name mit Feldwort | 16 von 18 | **18 von 18** |
+| Name ohne Feldwort („Emil Sandner“, „Finn Ott 7b“, „Schüler Mia“) | 3 von 12 | **1 von 12** |
+| Klasse | 7 von 11 | 7 von 11 |
+| Schule | 0 von 15 | 7 von 15 |
+| Anschrift, Telefon, Geburtstag | 1 von 18 | 9 von 18 |
+| Lehrkraft, Unterschrift | 1 von 7 | 4 von 7 |
+| Kopfzeilen in anderen Sprachen | 20 von 32 | 27 von 32 |
+| **Persönliches überdeckt, Einzelzeilen** | 48 von 113 | **73 von 113** (40 bleiben offen) |
+| Gewöhnliche Aufgaben und Lösungen frei | 60 von 62 | **62 von 62** |
+| Sätze mit Feldwort frei | 5 von 38 | **8 von 38** (30 überdeckt) |
+
+- Die 55 von 59 des Bauers gelten für Zeilen mit Feldwort. Zählt man übliche Zeilen ohne Feldwort mit, sind es rund zwei Drittel.
+- Der Balken reicht bis zum rechten Rand. In zwei Spalten verdeckt „a) Die Klasse hat 24 Kinder“ auch „b) 7 · 8 = 56“ daneben.
+- Unter einem leeren „Name:“ wird die erste kurze Lösung verdeckt („83“, „Hund“, „a) 48“).
+- **Folge für den Nutzer:** Er sieht jede Seite mit den Balken, bevor etwas hinausgeht, kann mit dem Finger weitere ziehen und Balken antippen; „So geht es hinaus“ zeigt genau das gesendete Bild (Redaction.swift `RedactionView`, `OutgoingPreview`). Ein offener Name ist damit sichtbar und von Hand zu überdecken.
+- **Versprechen:** stimmt. Die App sagt „wo wir sie gefunden haben“ und „Schau in der Vorschau nach“, die Datenschutzseite „eine Hilfe, keine Garantie: Bitte prüfe die Vorschau“. APP.md nennt die Lücke ohne Feldwort. Nirgends steht, dass alles gefunden wird.
+
+## 3. Mängel
+
+### S1 (mittel, schon vorher so): Eine verdeckte Aufgabe wird nicht bemerkt
+- **Ablauf:** Englischblatt, oben „What is your name? My name is Ben.“ Die App legt einen Balken darüber, der Nutzer hält ihn für richtig und tippt „So senden“. Die KI erfährt nicht, dass schwarze Balken von der App stammen. Das Rezept kennt für ein leeres Feld nur „unanswered“; „check“ verlangt es bei schwer lesbarer Schrift. Kommt „unanswered“ mit „sure“, zeigt die App ein Kreuz, 0 Punkte und „Nicht bearbeitet“, obwohl das Kind geantwortet hat. Punkte und Note werden zu niedrig. Ist nur der Aufgabentext verdeckt („Die Klasse 4b sammelt 120 Euro“), urteilt die KI ohne die Frage.
+- **Häufigkeit:** 30 von 38 Sätzen mit „Klasse“, „Name“, „Datum“, „class“ im oberen Drittel. „My name is …“ und „Ich gehe in die 3. Klasse“ sind typische erste Sätze. Was die KI genau antwortet, ist nicht geprüft (kein echtes Blatt).
+- **Fundstelle:** proxy/src/recipes/correction.ts (Regeln zu `student_answer`, `certainty`, kein Wort zu Balken); Recipe.swift `scanConfig`; Models.swift `needsCheck`; Text `scan.redact.hint`; `task.noAnswer`.
+- **Lösung (klein, ohne Kern):** (1) Im Rezept: „Schwarze Balken hat die App zum Schutz gelegt. Verdeckt einer eine Aufgabe oder Antwort ganz oder teilweise: nie als nicht bearbeitet oder falsch werten, certainty ‚check‘, in reading_note sagen, dass die Stelle verdeckt ist.“ (2) In `scan.redact.hint` in 8 Sprachen: „Liegt ein Balken über einer Aufgabe, tippe ihn weg, sonst kann sie nicht bewertet werden.“
+- **Test:** Proxy-Test, dass der Satz im Rezept steht; Rezepttest mit einem Blatt, auf dem „My name is Ben.“ verdeckt ist: Aufgabe offen statt 0 Punkte.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Fundstelle | Lösung |
+|---|---|---|
+| T1 | Unnötig offen: „80 : 9 = 8,89“ bei Lösung „8 Rest 8“, „80 : 9 ≈ 9“ bei Lösung 8,9. Ohne „=“ bleibt „24:5“ mit 4/4 zu, „8 R“ ohne Zahl ebenso (AnswerCheck `forgetsRemainder`, `doubt`) | Gerundete Kommazahl wie „3,4“ zulassen; „≈“ nicht vergleichen |
+| T2 | Unnötig offen seit R3/R4: „Nenne ein Vielfaches von 7“, „einen Teiler von 12“, „eine Zahl größer als 50“ (vorher zu); „Bitte miss“, „Miss nach“ am Ende. Schon vorher: Winkel 44° und 45°, Kreisfläche in cm² (`asksForExample`, `tolerance`, `isClose`) | „Vielfaches“, „Teiler“, „Zahl größer/kleiner/zwischen“ bei „nenne“ zulassen; „miss“ auch im Satz; ° und cm² vergleichen |
+| T3 | Offen trotz Feldwort: „Tel. 0664 …“, „Tel: …“, „Telefonnummer:“, „E-Mail:“, „geb. am“, „Unterschrift:“, „Kl 5b“, „Wohnhaft in“, „Schule“ ohne Doppelpunkt mit Eintrag darunter (Recipe `redactionKeywords`) | „tel:“, „telefonnummer“, „e-mail“, „geb.“, „geburtstag“, „unterschrift“ ergänzen |
+| T4 | Schlechter als vorher: „Schüler Mia“, „Schülerin Nele 4a“, „Leerling Daan“ (Preis dafür, dass „Ein Schüler kauft 3 Hefte“ frei bleibt; der Tausch ist richtig) | Im Kern: Feldwort am Zeilenanfang, danach nur Name und höchstens Klasse |
+| T5 | Schulen ohne Listenwort: „VS“, „NMS“, „GS“, „Schule am Park“, „Pestalozzischule“, „Montessorischule“ | Kürzel am Zeilenanfang ergänzen; Rest bleibt Handarbeit |
+| T6 | „Lindenweg 12“ unter „Anschrift“ bleibt offen (Kern `looksLikeEntry`); bestätigt, auch „5400 Hallein“ darunter | Im Kern: unter Anschrift keine Aufgabennummer annehmen |
+| T7 | Datenschutzseite und Hinweis nennen nur Name, Klasse, Datum; Schule, Lehrkraft und Anschrift werden jetzt auch gesucht. Untertrieben, nicht falsch | Bei der nächsten Textrunde ergänzen |
+
+Nur oberes Drittel: Ein Name weiter unten (ab 35 % der Höhe) wird nie gefunden. Die Datenschutzseite sagt „oben auf dem Blatt“, also ehrlich.
+
+## 4. Geänderte Test-Erwartungen
+
+Beide richtig, nicht abgeschwächt: „10 : 3 = 3“ steht jetzt in `testForgottenRemainderIsAsked` und muss offen werden (strenger, von R1 verlangt); „Miss in Minuten“ verlangt die Einheit min (R5). Kern-Tests nur ergänzt. `testTasksAndSolutionsStayReadable` prüft bei Sätzen mit „Klasse“, „Name“, „Datum“ nichts; das Thema fehlt dort also, statt als bekannte Lücke dazustehen. Der alte `testRedactionKnowsNameFieldsInEveryLanguage` sucht nur Wortteile und prüft die neue Regel nicht; das übernimmt `SchwaerzungTests`.
+
+## 5. Was verloren ging
+
+Keine Funktion. Nur weniger stiller Spielraum (T2) und drei Schreibweisen ohne Doppelpunkt (T4). Dazugekommen: Schule, Anschrift, Lehrkraft; Antworten auf Niederländisch und Polnisch; Zwischenergebnisse nicht mehr in der Geräte-Sicherung.
+
+## 6. Baubarkeit von `SchwaerzungTests`
+
+Beim Lesen kein Fehler. `Redaction.rects` und `covers` sind intern, `AppRecipe.redactionKeywords` auch; `@testable` macht beide sichtbar, weil der Test im Debug-Bau läuft und der Kern als Quelltext-Paket mitgebaut wird. Das Testziel in project.yml hängt nur an der App; andere Tests dort importieren den Kern schon so. Unter Linux mit dem echten Regelcode: 7 Prüfungen, 0 rot. Gleiches Muster in Briefklar (`NachpruefungKernTests`), dort wurden aber alle Läufe abgebrochen, also kein Beleg. Gewissheit gibt erst der App-Bau in 52260704469.
+
+## 7. Nicht prüfbar
+Bau und Tests, Texterkennung auf echten Heften, Verhalten der KI bei verdeckten Stellen, Übersetzungen von `form.improper` und `form.percent` durch Muttersprachler.
