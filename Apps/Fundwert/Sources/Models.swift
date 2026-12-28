@@ -33,6 +33,8 @@ struct AntiqueAnalysis: Codable, Equatable {
     /// Fehlen sie, zeigt die App nichts dazu.
     var damageSpots: [DamageSpot]?
     var rarity: String?
+    /// 28.12.2026 (freiwillig): was vor einem Verkauf mit einer Behörde zu klären ist (`Klaerung`).
+    var clarify: [String]?
 
     enum CodingKeys: String, CodingKey {
         case isAntiqueOrArt = "is_antique_or_art", object, period, reproductionRisk = "reproduction_risk"
@@ -40,7 +42,7 @@ struct AntiqueAnalysis: Codable, Equatable {
         case careTips = "care_tips", searchQuery = "search_query", note
         case identification, valueConfidence = "value_confidence", valueBasis = "value_basis", dealerPrice = "dealer_price"
         case periodReason = "period_reason", alternatives, valueByCondition = "value_by_condition", answer
-        case damageSpots = "damage_spots", rarity
+        case damageSpots = "damage_spots", rarity, clarify = "clarify_before_sale"
     }
 
     /// Brauchbar heißt: Fundstück erkannt und eine Wertspanne größer null.
@@ -317,6 +319,10 @@ final class Find {
     var heirRaw: String = ""
     /// Nachlass aufteilen: wer sich das Stück wünscht (Kennungen, mit Komma getrennt).
     var wishRaw: String = ""
+    /// Weitere Fotos derselben Einschätzung (Marke, Unterseite, Schaden), als JSON gespeichert.
+    @Attribute(.externalStorage) var morePhotosData: Data?
+    /// Gesichertes Beispiel-Ergebnis einer früheren Fassung: kein eigenes Stück, zählt nirgends mit (`Beispiel`).
+    var beispiel: Bool = false
 
     init(analysis: AntiqueAnalysis, photo: Data?, askingPrice: Double = 0) {
         self.title = analysis.object.title
@@ -350,6 +356,19 @@ final class Find {
         set { evidenceData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
     }
 
+    var morePhotos: [Data] {
+        get { Fotoliste.lesen(morePhotosData) }
+        set { morePhotosData = Fotoliste.schreiben(newValue) }
+    }
+
+    /// Fotos für „Neu einschätzen“ und Fragen, höchstens vier: das Hauptfoto, dann Belegfotos (später und gezielt aufgenommen),
+    /// dann die weiteren Fotos der ersten Einschätzung.
+    var sendefotos: [Data] {
+        guard let photo else { return [] }
+        let belege = evidence.sorted { $0.key < $1.key }.map(\.value)
+        return Array(([photo] + belege + morePhotos).prefix(4))
+    }
+
     var isFleaFind: Bool { askingPrice > 0 }
 
     var questions: [PieceQuestion] {
@@ -368,9 +387,17 @@ final class Find {
     func apply(_ newAnalysis: AntiqueAnalysis) {
         let renamed = analysis.map { $0.object.title != title } ?? false
         analysisData = try? JSONEncoder().encode(newAnalysis)
+        // Ab jetzt eine echte Einschätzung zum eigenen Foto.
+        beispiel = false
         if !renamed { title = newAnalysis.object.title }
         valueFeedback = ""
         let ids = Set(newAnalysis.checklist.map(\.id))
         checked = checked.intersection(ids)
     }
+}
+
+/// Mehrere Fotos in einem Feld.
+enum Fotoliste {
+    static func lesen(_ data: Data?) -> [Data] { data.flatMap { try? JSONDecoder().decode([Data].self, from: $0) } ?? [] }
+    static func schreiben(_ fotos: [Data]) -> Data? { fotos.isEmpty ? nil : try? JSONEncoder().encode(fotos) }
 }

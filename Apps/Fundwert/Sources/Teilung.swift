@@ -24,12 +24,20 @@ enum Teilung {
     struct Item: Identifiable, Equatable {
         let id: UUID
         let title: String
-        /// `nil` = kein verlässlicher Wert (oder andere Währung).
+        /// `nil` = zählt nicht mit; der Grund steht in `offen`.
         let value: PriceEstimate?
         var heir: String = ""
         var wishes: [String] = []
         /// Wertzeile für Listen („Geschätzt …“, „Gutachten …“).
         var valueLine = ""
+        /// Währung der Schätzung, wenn das Stück deshalb nicht mitzählt; leer = Wert unklar.
+        var fremdeWaehrung = ""
+
+        /// Warum das Stück nicht mitzählt; `nil`, wenn es mitzählt.
+        var offen: String? {
+            guard value == nil else { return nil }
+            return fremdeWaehrung.isEmpty ? T("split.novalue") : T("split.foreign", fremdeWaehrung)
+        }
     }
 
     struct Person: Identifiable, Equatable {
@@ -42,6 +50,8 @@ enum Teilung {
     struct Line: Identifiable, Equatable {
         let person: Person
         var count = 0
+        /// Davon ohne Wert in dieser Rechnung (unklar oder andere Währung).
+        var openCount = 0
         var low: Double = 0
         var typical: Double = 0
         var high: Double = 0
@@ -66,9 +76,11 @@ enum Teilung {
         heirs.sorted { $0.createdAt < $1.createdAt }.map { Person(id: $0.id.uuidString, name: $0.name, weight: max($0.weight, 1)) }
     }
 
-    /// Was sich aufteilen lässt: Stücke der Sammlung und Möbel, nichts Verkauftes.
-    static func available(finds: [Find]) -> [Find] { finds.filter { $0.inCollection && $0.decision != .sold } }
-    static func available(pieces: [Piece]) -> [Piece] { pieces.filter { $0.decision != .sold } }
+    /// Was sich aufteilen lässt: Stücke der Sammlung und Möbel, nichts Verkauftes und kein gesichertes Beispiel.
+    static func available(finds: [Find]) -> [Find] {
+        finds.filter { $0.inCollection && !$0.beispiel && $0.decision != .sold }
+    }
+    static func available(pieces: [Piece]) -> [Piece] { pieces.filter { !$0.beispiel && $0.decision != .sold } }
 
     static func currency(finds: [Find], pieces: [Piece]) -> String {
         let first: [String] = available(finds: finds).compactMap { reliable($0)?.currency }
@@ -79,13 +91,14 @@ enum Teilung {
     static func items(finds: [Find], pieces: [Piece]) -> [Item] {
         let main = currency(finds: finds, pieces: pieces)
         func sameCurrency(_ value: PriceEstimate?) -> PriceEstimate? { value?.currency == main ? value : nil }
+        func foreign(_ value: PriceEstimate?) -> String { value.map { $0.currency == main ? "" : $0.currency } ?? "" }
         let first = available(finds: finds).map { find in
             Item(id: find.id, title: find.title, value: sameCurrency(reliable(find)), heir: find.heirRaw,
-                 wishes: ids(find.wishRaw), valueLine: Valuation.valueLine(for: find))
+                 wishes: ids(find.wishRaw), valueLine: Valuation.valueLine(for: find), fremdeWaehrung: foreign(reliable(find)))
         }
         let second = available(pieces: pieces).map { piece in
             Item(id: piece.id, title: piece.title, value: sameCurrency(reliable(piece)), heir: piece.heirRaw,
-                 wishes: ids(piece.wishRaw), valueLine: Selling.valueLine(for: piece))
+                 wishes: ids(piece.wishRaw), valueLine: Selling.valueLine(for: piece), fremdeWaehrung: foreign(reliable(piece)))
         }
         return first + second
     }
@@ -133,6 +146,7 @@ enum Teilung {
             var line = Line(person: person)
             for item in given where item.heir == person.id {
                 line.count += 1
+                if item.value == nil { line.openCount += 1 }
                 line.low += item.value?.low ?? 0
                 line.typical += item.value?.typical ?? 0
                 line.high += item.value?.high ?? 0
@@ -195,6 +209,31 @@ enum Teilung {
     /// Ausgleich gerundet, weil die Werte Schätzungen sind.
     static func rounded(_ amount: Double) -> Double { max(RestoreMath.rounded(amount), 5) }
 
+    // MARK: Was noch offen ist
+
+    /// Zugeteilte Stücke, die in der Rechnung fehlen, je eine Zeile: „Gemälde: noch ohne Wert, bei Bernd“.
+    static func openLines(_ items: [Item], _ people: [Person]) -> [String] {
+        items.compactMap { item in
+            guard let person = people.first(where: { $0.id == item.heir }), item.value == nil else { return nil }
+            return item.fremdeWaehrung.isEmpty ? T("split.missing", item.title, person.name)
+                : T("split.missing.foreign", item.title, item.fremdeWaehrung, person.name)
+        }
+    }
+
+    /// Fertig verteilt heißt: Jedes Stück hat eine Person und einen Wert. Nur dann darf „gerecht verteilt“ dastehen.
+    static func isComplete(_ items: [Item], _ people: [Person]) -> Bool {
+        let known = Set(people.map(\.id))
+        return !items.isEmpty && items.allSatisfy { known.contains($0.heir) && $0.value != nil }
+    }
+
+    /// Der Satz, wenn niemand etwas zahlen muss.
+    static func evenText(_ items: [Item], _ people: [Person]) -> String {
+        isComplete(items, people) ? T("split.even") : T("split.even.open")
+    }
+
+    /// Warum kleine Unterschiede nicht genannt sind.
+    static func roundedText(currency: String) -> String { T("split.rounded", Geld.format(5, currency: currency)) }
+
     // MARK: Liste zum Teilen
 
     /// Die ganze Aufteilung als Text, für alle Beteiligten.
@@ -207,7 +246,11 @@ enum Teilung {
             let own = items.filter { $0.heir == line.person.id }
             if own.isEmpty { result.append("• " + T("split.nothing")) }
             result += own.map { "• \($0.title). \($0.valueLine)" }
-            if line.high > 0 { result.append(T("split.sum", Money.span(estimate(line, currency)))) }
+            if line.high > 0 {
+                result.append(T("split.sum", Money.span(estimate(line, currency))))
+            } else if line.openCount > 0 {
+                result.append(T("split.sum", T("split.unknown")))
+            }
         }
         let known = Set(people.map(\.id))
         let open = items.filter { !known.contains($0.heir) }
@@ -217,10 +260,19 @@ enum Teilung {
             result += open.map { "• \($0.title). \($0.valueLine)" }
         }
         let moves = transfers(lines)
-        if !moves.isEmpty {
+        let missing = openLines(items, people)
+        let counted = lines.contains { $0.high > 0 }
+        if people.count > 1, counted || !missing.isEmpty {
             result.append("")
             result.append(T("split.balance"))
-            result += moves.map { transferText($0, currency: currency) }
+            if counted {
+                result += moves.isEmpty ? [evenText(items, people)] : moves.map { transferText($0, currency: currency) }
+            }
+            if !missing.isEmpty {
+                result.append(T("split.missing.head"))
+                result += missing.map { "• " + $0 }
+            }
+            if counted { result.append(roundedText(currency: currency)) }
         }
         result.append("")
         result.append(T("split.note"))

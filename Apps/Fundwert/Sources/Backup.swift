@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import PhotoCore
+import UserNotifications
 
 /// Eigener Ordner für Dateien zum Teilen (PDF, Tabelle, Sicherung). Nach dem Teilen und beim Löschen aller Daten wird er geleert,
 /// damit keine Kopie der Sammlung liegen bleibt.
@@ -24,7 +25,10 @@ enum Loeschen {
     static func alles(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) throws {
         for find in try context.fetch(FetchDescriptor<Find>()) { context.delete(find) }
         for piece in try context.fetch(FetchDescriptor<Piece>()) {
-            Reminders.cancel(["listed-" + piece.id.uuidString])
+            let id = "listed-" + piece.id.uuidString
+            Reminders.cancel([id])
+            // Auch eine schon zugestellte Mitteilung nennt das Möbel mit Namen.
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id])
             context.delete(piece)
         }
         for heir in try context.fetch(FetchDescriptor<Heir>()) { context.delete(heir) }
@@ -65,6 +69,9 @@ enum Backup {
         /// Ab 24.12.: Nachlass aufteilen (fehlt in älteren Dateien).
         var heirRaw: String?
         var wishRaw: String?
+        /// Ab 28.12.: weitere Fotos und Kennzeichen für ein Beispiel (fehlen in älteren Dateien).
+        var morePhotosData: Data?
+        var beispiel: Bool?
     }
 
     /// Person aus „Nachlass aufteilen“.
@@ -106,6 +113,9 @@ enum Backup {
         /// Ab 24.12.: Nachlass aufteilen (fehlt in älteren Dateien).
         var heirRaw: String?
         var wishRaw: String?
+        /// Ab 28.12.: weitere Fotos und Kennzeichen für ein Beispiel (fehlen in älteren Dateien).
+        var morePhotosData: Data?
+        var beispiel: Bool?
     }
 
     struct File: Codable {
@@ -117,6 +127,74 @@ enum Backup {
         var pieces: [PieceEntry]?
         /// Ab 24.12.: Personen der Aufteilung; fehlt in älteren Sicherungen.
         var heirs: [HeirEntry]?
+        /// Beim Lesen: Einträge, die sich nicht lesen ließen. Steht nicht in der Datei.
+        var unlesbar = 0
+
+        enum CodingKeys: String, CodingKey { case app, version, exportedAt, finds, pieces, heirs }
+
+        init(exportedAt: Date, finds: [Entry], pieces: [PieceEntry]? = nil, heirs: [HeirEntry]? = nil) {
+            self.exportedAt = exportedAt
+            self.finds = finds
+            self.pieces = pieces
+            self.heirs = heirs
+        }
+
+        /// Ein beschädigter Eintrag macht nicht die ganze Sicherung unbrauchbar: Er wird übersprungen und gezählt.
+        init(from decoder: Decoder) throws {
+            let box = try decoder.container(keyedBy: CodingKeys.self)
+            app = try box.decode(String.self, forKey: .app)
+            version = try box.decode(Int.self, forKey: .version)
+            exportedAt = try box.decode(Date.self, forKey: .exportedAt)
+            let findList = try box.decode([Einzeln<Entry>].self, forKey: .finds)
+            let pieceList = try box.decodeIfPresent([Einzeln<PieceEntry>].self, forKey: .pieces)
+            let heirList = try box.decodeIfPresent([Einzeln<HeirEntry>].self, forKey: .heirs)
+            finds = findList.compactMap(\.wert)
+            pieces = pieceList?.compactMap(\.wert)
+            heirs = heirList?.compactMap(\.wert)
+            unlesbar = findList.count - finds.count + (pieceList?.count ?? 0) - (pieces?.count ?? 0)
+        }
+    }
+
+    /// Ein Eintrag, der beim Lesen scheitern darf.
+    private struct Einzeln<Wert: Decodable>: Decodable {
+        let wert: Wert?
+        init(from decoder: Decoder) throws { wert = try? Wert(from: decoder) }
+    }
+
+    /// Was beim Einspielen passiert ist.
+    struct Ergebnis: Equatable {
+        var neu = 0
+        /// Einträge, die sich nicht lesen ließen.
+        var unlesbar = 0
+        /// Möbel, die noch zum Verkauf stehen und deren Erinnerung in der Zukunft liegt.
+        var erinnerungen: [Erinnerung] = []
+
+        var meldung: String {
+            let first = neu == 0 ? (unlesbar == 0 ? T("backup.restored.none") : "") : TZ("backup.restored", neu, neu)
+            return [first, unlesbar == 0 ? "" : TZ("backup.unreadable", unlesbar, unlesbar)].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+    }
+
+    struct Erinnerung: Equatable {
+        let id: String
+        let name: String
+        let am: Date
+    }
+
+    /// Zehn Tage nach dem Inserieren, 18 Uhr, wie `Reminders.scheduleOnce(afterDays:)`; `nil`, wenn nichts mehr zu erinnern ist.
+    static func erinnerung(_ piece: Piece, now: Date = .now, calendar: Calendar = .current) -> Erinnerung? {
+        guard piece.decision == .sell, !piece.beispiel, let listed = piece.listedAt,
+              let day = calendar.date(byAdding: .day, value: 10, to: listed),
+              let date = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day), date > now else { return nil }
+        return Erinnerung(id: "listed-" + piece.id.uuidString, name: piece.title, am: date)
+    }
+
+    /// Erinnerungen ans Inserat stecken nicht in der Sicherung und werden deshalb neu gesetzt.
+    static func setze(_ erinnerungen: [Erinnerung]) async {
+        guard !erinnerungen.isEmpty, await Reminders.requestPermission() else { return }
+        for item in erinnerungen {
+            await Reminders.scheduleOnce(id: item.id, at: item.am, title: T("mw.reminder.title"), body: T("mw.reminder.body", item.name))
+        }
     }
 
     static func entry(_ p: Piece) -> PieceEntry {
@@ -126,7 +204,8 @@ enum Backup {
                    ownNote: p.ownNote, askingPrice: p.askingPrice, channel: p.channel, listedAt: p.listedAt,
                    soldPrice: p.soldPrice, soldAt: p.soldAt, workDone: p.workDone, ownCondition: p.ownCondition,
                    ownCost: p.ownCost, listingEdited: p.listingEdited, purchasePrice: p.purchasePrice,
-                   purchaseDate: p.purchaseDate, heirRaw: p.heirRaw, wishRaw: p.wishRaw)
+                   purchaseDate: p.purchaseDate, heirRaw: p.heirRaw, wishRaw: p.wishRaw,
+                   morePhotosData: p.morePhotosData, beispiel: p.beispiel)
     }
 
     static func entry(_ find: Find) -> Entry {
@@ -135,7 +214,8 @@ enum Backup {
               decisionRaw: find.decisionRaw, inCollection: find.inCollection, askingPrice: find.askingPrice,
               paidPrice: find.paidPrice, appraisedValue: find.appraisedValue, notes: find.notes, ownerFacts: find.ownerFacts,
               questionsData: find.questionsData, checkedValue: find.checkedValue, shelf: find.shelf,
-              valueFeedback: find.valueFeedback, heirRaw: find.heirRaw, wishRaw: find.wishRaw)
+              valueFeedback: find.valueFeedback, heirRaw: find.heirRaw, wishRaw: find.wishRaw,
+              morePhotosData: find.morePhotosData, beispiel: find.beispiel)
     }
 
     static func encode(_ finds: [Find], pieces: [Piece] = [], heirs: [Heir] = [], now: Date = .now) throws -> Data {
@@ -166,7 +246,11 @@ enum Backup {
     /// Gibt die Zahl der neuen Stücke zurück.
     @discardableResult
     static func restore(_ file: File, existing: Set<UUID>, into context: ModelContext) -> Int {
-        var added = 0
+        spieleEin(file, existing: existing, into: context).neu
+    }
+
+    static func spieleEin(_ file: File, existing: Set<UUID>, into context: ModelContext, now: Date = .now) -> Ergebnis {
+        var ergebnis = Ergebnis(unlesbar: file.unlesbar)
         // Personen zuerst, ohne Doppelte; sie zählen nicht als Stücke.
         let known = Set(((try? context.fetch(FetchDescriptor<Heir>())) ?? []).map(\.id))
         for person in file.heirs ?? [] where !known.contains(person.id) {
@@ -177,7 +261,10 @@ enum Backup {
         }
         for e in file.pieces ?? [] where !existing.contains(e.id) {
             guard let data = e.analysisData,
-                  let analysis = try? JSONDecoder().decode(FurnitureAppraisal.self, from: data) else { continue }
+                  let analysis = try? JSONDecoder().decode(FurnitureAppraisal.self, from: data) else {
+                ergebnis.unlesbar += 1
+                continue
+            }
             let p = Piece(analysis: analysis, photo: e.photo, photoCount: e.photoCount)
             p.id = e.id; p.createdAt = e.createdAt; p.title = e.title; p.decisionRaw = e.decisionRaw
             p.planRaw = e.planRaw; p.doItYourself = e.doItYourself; p.width = e.width; p.height = e.height
@@ -186,12 +273,17 @@ enum Backup {
             p.soldAt = e.soldAt; p.workDone = e.workDone; p.ownCondition = e.ownCondition; p.ownCost = e.ownCost
             p.listingEdited = e.listingEdited; p.purchasePrice = e.purchasePrice; p.purchaseDate = e.purchaseDate
             p.heirRaw = e.heirRaw ?? ""; p.wishRaw = e.wishRaw ?? ""
+            p.morePhotosData = e.morePhotosData; p.beispiel = e.beispiel ?? false
             context.insert(p)
-            added += 1
+            ergebnis.neu += 1
+            if let item = erinnerung(p, now: now) { ergebnis.erinnerungen.append(item) }
         }
         for entry in file.finds where !existing.contains(entry.id) {
             guard let data = entry.analysisData,
-                  let analysis = try? JSONDecoder().decode(AntiqueAnalysis.self, from: data) else { continue }
+                  let analysis = try? JSONDecoder().decode(AntiqueAnalysis.self, from: data) else {
+                ergebnis.unlesbar += 1
+                continue
+            }
             let find = Find(analysis: analysis, photo: entry.photo, askingPrice: entry.askingPrice)
             find.id = entry.id
             find.createdAt = entry.createdAt
@@ -211,9 +303,11 @@ enum Backup {
             find.valueFeedback = entry.valueFeedback ?? ""
             find.heirRaw = entry.heirRaw ?? ""
             find.wishRaw = entry.wishRaw ?? ""
+            find.morePhotosData = entry.morePhotosData
+            find.beispiel = entry.beispiel ?? false
             context.insert(find)
-            added += 1
+            ergebnis.neu += 1
         }
-        return added
+        return ergebnis
     }
 }

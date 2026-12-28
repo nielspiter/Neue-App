@@ -17,7 +17,7 @@ ehrliche Datenangabe, keine festen Preise, nur Gebautes). Längen in eckigen Kla
 - Flohmarkt: „Gegenangebot“ heißt jetzt „Vorschlag zum Handeln“ (App-Text „Biete etwa …“); Urteile wie in der App: lohnt sich, lohnt sich wenn echt, Wert unklar, lieber liegen lassen.
 - Gesamtwert: „unklare Stücke getrennt gezählt“ ersetzt durch „unklare Stücke zählen nicht mit“ (so steht es in `collection.unclear`).
 - Gekürzt wegen der 4000 Zeichen (Funktion bleibt in der App, steht nur nicht mehr im Text): Einleitungssatz mit Erbstück/Haushaltsauflösung (steht im Untertitel),
-  Punkt „Du weißt mehr? Ergänze und lass neu einschätzen“, Beispiele „für Versicherung oder Erbengemeinschaft“, Aufzählung der sieben Leitfäden.
+  Punkt „Du weißt mehr? Ergänze und lass neu einschätzen“, Beispiele „für Versicherung oder Erbengemeinschaft“, Aufzählung der acht Leitfäden.
 - Entfernt, weil nicht belegt: „Grün wird ein Urteil nur, wenn die Echtheit belegt ist“ und „Wert nach Zustand“ (im Code nicht eindeutig gefunden).
 
 - 24.12.2026: Punkt „Nachlass aufteilen“ aufgenommen (`Teilung.swift`), dafür die Aufzählung der Menüpunkte gestrichen (wegen 4000 Zeichen).
@@ -25,7 +25,7 @@ ehrliche Datenangabe, keine festen Preise, nur Gebautes). Längen in eckigen Kla
 ## Alte Funktionen, die im Code NICHT gefunden wurden (gestrichen)
 
 Keine. Alle Punkte der alten Fassung sind belegt: PDF (`export.pdf`, `FindDetailView`, `CollectionView`), Tabelle CSV (`export.csv`), Regale
-(`shelf.*`), Suche (`search.prompt`), Leitfäden (sieben: Fotos, Marken, Porzellan, Silber, Kopien, Pflege, Verkaufen; `AntiqueGuidesView`),
+(`shelf.*`), Suche (`search.prompt`), Leitfäden (acht: Fotos, Marken, Porzellan, Silber, Kopien, Pflege, Verkaufen, vor dem Verkauf klären; `AntiqueGuidesView`),
 Möbel-Bereich (`Sources/Furniture`), Flohmarkt-Urteil (`FleaMarketView`), „Verkaufte Stücke ansehen“ und „Ähnliche Bilder suchen“ (`SoldItems.swift`),
 Merkmal-Checkliste, Mappe für Gutachter, Anfrage an Auktionshaus und Anzeigentext, Sicherung (`Backup.swift`), Fragen zum Stück, 3 Gratis-Einschätzungen,
 10 am Tag und 100 im Monat (`FairUse`), Jahresabo mit 7 Tagen und Monatsabo (`Recipe.swift`). Das Wort „Bestandsliste“ steht nicht mehr im Text (die Liste heißt jetzt Tabelle/CSV).
@@ -70,7 +70,7 @@ DEINE SAMMLUNG
 • Bericht je Stück und Sammlung als PDF, die ganze Liste als Tabelle (CSV).
 • Fertige Anfrage an ein Auktionshaus oder ein Anzeigentext, zum Kopieren oder Teilen.
 • Möbel mit eigener Rechnung: so lassen, auffrischen oder herrichten.
-• Sieben Leitfäden ohne Internet, von guten Fotos bis Verkaufen.
+• Acht Leitfäden ohne Internet, von guten Fotos bis Verkaufen.
 • Nachlass aufteilen: Personen und Wünsche eintragen, Vorschlag mit gerechtem Ausgleich bekommen, Liste teilen. Die Namen bleiben auf dem iPhone.
 
 WANN DU BESSER EINEN PROFI FRAGST
@@ -127,7 +127,7 @@ YOUR COLLECTION
 • Report per piece and for the whole collection as PDF, the full list as a table (CSV).
 • Ready-made enquiry to an auction house or a listing text, to copy or share.
 • Furniture with its own sums: leave as is, refresh or restore.
-• Seven offline guides, from good photos to selling.
+• Eight offline guides, from good photos to selling.
 • Divide an estate: enter people and wishes, get a suggested split with a fair settlement, share the list. The names stay on the iPhone.
 
 WHEN TO ASK A PROFESSIONAL
@@ -184,7 +184,7 @@ TA COLLECTION
 • Rapport PDF par objet ou pour toute la collection, liste en tableau (CSV).
 • Demande prête pour une maison de ventes ou texte d'annonce, à partager.
 • Meubles avec calcul à part : laisser, rafraîchir ou restaurer.
-• Sept guides sans internet, des bonnes photos à la vente.
+• Huit guides sans internet, des bonnes photos à la vente.
 • Partager un héritage : souhaits, proposition équitable, liste à envoyer.
 
 QUAND DEMANDER À UN PROFESSIONNEL
@@ -241,7 +241,7 @@ TU COLECCIÓN
 • Informe por pieza y de toda la colección en PDF, la lista completa como tabla (CSV).
 • Consulta lista para una casa de subastas o texto de anuncio, para copiar o compartir.
 • Muebles con su propio cálculo: dejar como están, renovar o restaurar.
-• Siete guías sin internet, de buenas fotos a vender.
+• Ocho guías sin internet, de buenas fotos a vender.
 • Repartir una herencia: deseos, propuesta con compensación justa, lista para enviar.
 
 CUÁNDO PREGUNTAR A UN PROFESIONAL
@@ -298,7 +298,7 @@ LA TUA COLLEZIONE
 • Scheda per oggetto e per l'intera collezione in PDF, elenco completo come tabella (CSV).
 • Richiesta pronta per una casa d'aste o testo d'annuncio, da copiare o condividere.
 • Mobili con un calcolo a parte: lasciare così, rinfrescare o restaurare.
-• Sette guide senza internet, dalle buone foto alla vendita.
+• Otto guide senza internet, dalle buone foto alla vendita.
 • Dividere un'eredità: persone e desideri, proposta con conguaglio equo, elenco da condividere. I nomi restano sull'iPhone.
 
 QUANDO CHIEDERE A UN ESPERTO
@@ -355,7 +355,7 @@ A TUA COLEÇÃO
 • Relatório por peça e de toda a coleção em PDF, lista completa como tabela (CSV).
 • Pedido pronto para uma casa de leilões ou texto de anúncio, para copiar ou partilhar.
 • Móveis com cálculo próprio: deixar como estão, renovar ou restaurar.
-• Sete guias sem internet, das boas fotos à venda.
+• Oito guias sem internet, das boas fotos à venda.
 • Dividir uma herança: pessoas e desejos, sugestão com compensação justa, lista para partilhar. Os nomes ficam no iPhone.
 
 QUANDO PERGUNTAR A UM PROFISSIONAL
@@ -412,7 +412,7 @@ JE COLLECTIE
 • Rapport per stuk en voor de hele collectie als pdf, de volledige lijst als tabel (CSV).
 • Kant-en-klare aanvraag voor een veilinghuis of advertentietekst, om te kopiëren of te delen.
 • Meubels met een eigen berekening: laten zoals het is, opknappen of laten restaureren.
-• Zeven gidsen zonder internet, van goede foto's tot verkopen.
+• Acht gidsen zonder internet, van goede foto's tot verkopen.
 • Nalatenschap verdelen: wensen, voorstel met eerlijke verrekening, lijst om te delen.
 
 WANNEER JE BETER EEN EXPERT VRAAGT
@@ -469,7 +469,7 @@ TWOJA KOLEKCJA
 • Raport dla przedmiotu i całej kolekcji jako PDF, pełna lista jako tabela (CSV).
 • Gotowe zapytanie do domu aukcyjnego albo tekst ogłoszenia, do skopiowania lub udostępnienia.
 • Meble z osobnym rachunkiem: zostawić, odświeżyć albo odnowić.
-• Siedem poradników bez internetu, od dobrych zdjęć po sprzedaż.
+• Osiem poradników bez internetu, od dobrych zdjęć po sprzedaż.
 • Podział spadku: osoby i życzenia, propozycja, wyrównanie, lista do wysłania.
 
 KIEDY LEPIEJ ZAPYTAĆ EKSPERTA

@@ -91,28 +91,37 @@ struct PieceDetailView: View {
     private func content(_ analysis: FurnitureAppraisal) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if piece.decision == .sold {
+                if piece.beispiel || piece.decision == .sold {
                     Festwert(titel: piece.title, wert: .von(piece), foto: StueckFoto(piece: piece))
                 } else {
                     DecisionCard(foto: StueckFoto(piece: piece), titel: piece.title, analysis: analysis, photoCount: piece.photoCount,
                                  skill: skill, goal: goal, diy: $piece.doItYourself, ownCost: piece.ownCost)
                 }
+                if piece.beispiel { BeispielHinweis(text: T("example.note.furniture")) }
+                if !klaerung.isEmpty { KlaerungBlock(arten: klaerung) }
                 VStack(spacing: 0) {
                     Rectangle().fill(Inv.line).frame(height: 1)
-                    decisionRow
-                    if !heirs.isEmpty, piece.decision != .sold {
+                    if !piece.beispiel { decisionRow }
+                    if !heirs.isEmpty, !piece.beispiel, piece.decision != .sold {
                         Button { showAssign = true } label: {
                             InvZeile(title: T("split.who.gets"), detail: heirs.first { $0.id.uuidString == piece.heirRaw }?.name ?? T("split.nobody"))
                         }
                         .buttonStyle(.plain)
                     }
-                    InvAbschnitt(title: T("detail.plan")) {
-                        RoadmapView(steps: steps(analysis))
-                        if reminderSet { StatusPunkt(text: T("mw.reminder.set"), color: Inv.good) }
+                    if !piece.morePhotos.isEmpty {
+                        InvAbschnitt(title: T("photos.more")) { WeitereFotos(fotos: $piece.morePhotos, onChange: persist) }
+                    }
+                    if !piece.beispiel {
+                        InvAbschnitt(title: T("detail.plan")) {
+                            RoadmapView(steps: steps(analysis))
+                            if reminderSet { StatusPunkt(text: T("mw.reminder.set"), color: Inv.good) }
+                        }
                     }
                     InvAbschnitt(title: T("mw.detail.measure"), detail: piece.hasMeasurements ? piece.measurements.line : "") { measurements }
                     InvAbschnitt(title: T("mw.detail.own")) { ownFacts(analysis) }
-                    Button { showListing = true } label: { InvZeile(title: T("mw.detail.listing")) }.buttonStyle(.plain)
+                    if !piece.beispiel, klaerung.isEmpty {
+                        Button { showListing = true } label: { InvZeile(title: T("mw.detail.listing")) }.buttonStyle(.plain)
+                    }
                 }
                 if Selling.needsAppraiser(analysis) { AppraiserNote() }
                 Text(T("mw.result.disclaimer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
@@ -122,6 +131,9 @@ struct PieceDetailView: View {
             .padding(.bottom, 28)
         }
     }
+
+    /// Was vor einem Verkauf mit einer Behörde zu klären ist; dann gibt es keinen Anzeigentext.
+    private var klaerung: [Klaerung] { piece.beispiel ? [] : Klaerung.fuer(piece) }
 
     // MARK: Entscheidung
 
@@ -187,16 +199,25 @@ struct PieceDetailView: View {
             return [
                 RoadmapStep(id: "measure", title: T("mw.step.measure"), detail: T("mw.step.measure.d"),
                             state: piece.hasMeasurements ? .done : .current),
-                RoadmapStep(id: "list", title: T("mw.step.list"), detail: T("mw.step.list.d", channel?.name ?? T("mw.channel.local")),
-                            state: piece.listedAt != nil ? .done : piece.hasMeasurements ? .current : .upcoming,
-                            actionTitle: piece.listedAt != nil ? nil : channel?.sellLink() != nil ? T("mw.step.list.open") : T("mw.step.list.done"),
-                            action: { listNow(channel) }),
+                listStep(channel),
                 RoadmapStep(id: "sold", title: T("mw.step.sold"), detail: T("mw.step.sold.d"),
                             state: piece.decision == .sold ? .done : piece.listedAt != nil ? .current : .upcoming,
                             actionTitle: piece.decision == .sold ? nil : T("mw.step.sold.action"),
                             action: enterSold)
             ]
         }
+    }
+
+    /// Inserieren; solange etwas mit einer Behörde zu klären ist, steht dieser Schritt an seiner Stelle.
+    private func listStep(_ channel: SaleChannel?) -> RoadmapStep {
+        guard klaerung.isEmpty else {
+            return RoadmapStep(id: "list", title: T("clear.title"), detail: T("clear.lead"), state: .current)
+        }
+        let listed = piece.listedAt != nil
+        let action = channel?.sellLink() != nil ? T("mw.step.list.open") : T("mw.step.list.done")
+        return RoadmapStep(id: "list", title: T("mw.step.list"), detail: T("mw.step.list.d", channel?.name ?? T("mw.channel.local")),
+                           state: listed ? .done : piece.hasMeasurements ? .current : .upcoming,
+                           actionTitle: listed ? nil : action, action: { listNow(channel) })
     }
 
     private func listNow(_ channel: SaleChannel?) {

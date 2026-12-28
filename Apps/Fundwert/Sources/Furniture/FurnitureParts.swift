@@ -198,7 +198,7 @@ struct ChannelList: View {
         var parts = [TZ("mw.channel.days", max(quote.sellDays, 1), max(quote.sellDays, 1))]
         if quote.channel == analysis.bestChannel { parts.insert(T("mw.channel.best"), at: 0) }
         if let channel, channel.fee > 0 {
-            parts.append(T("mw.channel.payout", Geld.format(channel.payout(estimate.typical), currency: analysis.currency)))
+            parts.append(T("mw.channel.payout", Geld.grob(channel.payout(estimate.typical), currency: analysis.currency)))
         }
         return parts.joined(separator: " · ")
     }

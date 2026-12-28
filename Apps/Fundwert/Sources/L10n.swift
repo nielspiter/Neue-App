@@ -110,8 +110,16 @@ enum Datum {
 /// Geldbeträge in der Sprache der App (nicht des iPhones): Der Kern nimmt sonst die Region des Geräts, und ein französischer Text zeigt „1.090 €“.
 /// In dieser App immer diese beiden statt `Money.format` und `Money.range` verwenden.
 enum Geld {
+    /// Genau: 12,50 bleibt 12,50; ganze Beträge stehen ohne Nachkommastellen da.
     static func format(_ value: Double, currency: String = "EUR") -> String {
-        Money.format(value, currency: currency, locale: FundLanguage.locale)
+        Money.format(value, currency: currency, cents: hatCent(value), locale: FundLanguage.locale)
+    }
+
+    /// Für gerechnete Beträge aus Schätzungen: auf ganze Beträge gerundet, damit keine Scheingenauigkeit entsteht.
+    static func grob(_ value: Double, currency: String = "EUR") -> String { format(value.rounded(), currency: currency) }
+
+    static func hatCent(_ value: Double) -> Bool {
+        value.isFinite && abs(value) < 1_000_000_000 && Int((value * 100).rounded()) % 100 != 0
     }
 
     static func range(_ estimate: PriceEstimate) -> String {

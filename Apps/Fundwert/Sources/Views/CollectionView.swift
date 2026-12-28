@@ -220,6 +220,13 @@ struct CollectionView: View {
         return Preisskala.gemeinsam(gezeigt, sammlung: Stueckwert.sammlung(finds, pieces))
     }
 
+    /// Stücke, die nicht in der gezeigten Summe stecken.
+    private var fehlt: Int {
+        guard moebel else { return Valuation.totals(of: visibleFinds).missingCount }
+        let sum = Selling.summary(of: pieces)
+        return sum.unclear + sum.foreign + sum.example
+    }
+
     /// Ergebnis der gezeigten Stücke: Spanne und wie viele darin stecken.
     private var ergebnis: (titel: String, wert: PriceEstimate)? {
         if moebel {
@@ -242,6 +249,9 @@ struct CollectionView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(ergebnis.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                         Text(T("inv.stamp.estimated")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                        if fehlt > 0 {
+                            Text(TZ("collection.missing", fehlt, fehlt)).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                        }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 } trailing: {
@@ -261,9 +271,11 @@ struct CollectionView: View {
     private var hinweise: some View {
         let sum = Selling.summary(of: pieces), totals = Valuation.totals(of: visibleFinds)
         let unklar = moebel ? sum.unclear : totals.unclearCount, fremd = moebel ? sum.foreign : totals.foreignCount
+        let beispiele = moebel ? sum.example : totals.exampleCount
         return VStack(alignment: .leading, spacing: 8) {
             if unklar > 0 { StatusPunkt(text: TZ("collection.unclear", unklar, unklar), color: Inv.offen) }
             if fremd > 0 { StatusPunkt(text: TZ("collection.foreign", fremd, fremd), color: Inv.offen) }
+            if beispiele > 0 { StatusPunkt(text: TZ("collection.example", beispiele, beispiele), color: Inv.offen) }
             if !moebel, !finds.isEmpty {
                 Text(T("collection.total.hint")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)

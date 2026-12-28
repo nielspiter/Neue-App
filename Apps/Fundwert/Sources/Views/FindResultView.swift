@@ -10,7 +10,8 @@ struct FindResultView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    let image: UIImage
+    /// Alle Fotos der Einschätzung; das erste ist das Hauptfoto.
+    let images: [UIImage]
     let analysis: AntiqueAnalysis
     let isDemo: Bool
     /// Preis am Flohmarkt-Stand (0 = normale Einschätzung).
@@ -35,9 +36,9 @@ struct FindResultView: View {
     /// Der Satz zum Brett steht nur beim ersten Ergebnis mit Wert da.
     @AppStorage("fundwert.shelfRead") private var brettGelesen = false
 
-    init(image: UIImage, analysis: AntiqueAnalysis, isDemo: Bool, askingPrice: Double, markLookup: Bool = false,
+    init(images: [UIImage], analysis: AntiqueAnalysis, isDemo: Bool, askingPrice: Double, markLookup: Bool = false,
          onRetake: @escaping () -> Void, onDone: @escaping (String?) -> Void) {
-        self.image = image
+        self.images = images
         self.analysis = analysis
         self.isDemo = isDemo
         self.askingPrice = askingPrice
@@ -49,9 +50,15 @@ struct FindResultView: View {
         _stage = State(initialValue: Valuation.stages.contains(shot) ? shot : Valuation.conditionStage(analysis.condition))
     }
 
+    private var image: UIImage { images[0] }
+    /// Was vor einem Verkauf mit einer Behörde zu klären ist; dann gibt es keinen Verkaufsrat.
+    private var klaerung: [Klaerung] { savedFind.map { Klaerung.fuer($0) } ?? Klaerung.fuer(analysis) }
+    private var eigenerWert: Double { savedFind?.checkedValue ?? 0 }
     private var isFlea: Bool { askingPrice > 0 }
     private var undetermined: Bool { Valuation.isUndetermined(analysis) }
-    private var priceCall: Valuation.PriceCall { Valuation.priceCall(for: analysis, price: askingPrice) }
+    private var priceCall: Valuation.PriceCall {
+        savedFind.flatMap { Valuation.priceCall(for: $0) } ?? Valuation.priceCall(for: analysis, price: askingPrice)
+    }
 
     var body: some View {
         NavigationStack {
@@ -78,7 +85,7 @@ struct FindResultView: View {
             }
             .sheet(isPresented: $showCatalog) {
                 NavigationStack {
-                    CatalogSheet(analysis: analysis)
+                    CatalogSheet(analysis: analysis, klaerung: klaerung)
                         .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showCatalog = false } } }
                 }
             }
@@ -106,7 +113,7 @@ struct FindResultView: View {
             Button(T("detail.catalog")) { showCatalog = true }
             Button(T("result.ask")) { keep(); showAsk = true }
             Button(T("refine.card.title")) { keep(); showRefine = true }
-            if let url = SoldItems.url(for: analysis) {
+            if klaerung.isEmpty, let url = SoldItems.url(for: analysis) {
                 Button(T("sold.button")) { page = WebPage(url: url) }
             }
         } label: {
@@ -154,6 +161,8 @@ struct FindResultView: View {
                         .onDisappear { brettGelesen = true }
                     }
                     if gross, isFlea || undetermined { VStack(spacing: 12) { actions }.padding(.top, 24) }
+                    if !klaerung.isEmpty { KlaerungBlock(arten: klaerung).padding(.top, 20) }
+                    if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.top, 16) }
                     rows.padding(.top, 20).id("rows")
                     if isDemo {
                         Text(CoreText.current("demo.pill")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
@@ -198,7 +207,7 @@ struct FindResultView: View {
 
     private var fleaBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            FleaVerdict(analysis: analysis, asking: askingPrice, call: priceCall).padding(.top, 6)
+            FleaVerdict(analysis: analysis, asking: askingPrice, call: priceCall, checkedValue: eigenerWert, klaeren: !klaerung.isEmpty).padding(.top, 6)
             Group {
                 if undetermined {
                     StueckAufBrett(foto: StueckFoto(image: image), hoehe: 200)
@@ -222,8 +231,8 @@ struct FindResultView: View {
     private var fleaText: String {
         var parts: [String] = []
         if let pruefung { parts.append(Valuation.sentences(pruefung.why, 1)) }
-        if Valuation.fleaOffer(for: analysis, asking: askingPrice, call: priceCall) != nil {
-            parts.append(Valuation.fleaHeadline(for: analysis, asking: askingPrice, call: priceCall) + ". " + T("flea.offer.note"))
+        if Valuation.fleaOffer(for: analysis, asking: askingPrice, call: priceCall, checkedValue: eigenerWert) != nil {
+            parts.append(Valuation.fleaHeadline(for: analysis, asking: askingPrice, call: priceCall, checkedValue: eigenerWert) + ". " + T("flea.offer.note"))
         }
         if pruefung != nil { parts.append(T("flea.task.hint")) }
         return parts.filter { !$0.isEmpty }.joined(separator: " ")
@@ -244,7 +253,7 @@ struct FindResultView: View {
                 InvLink(title: T("result.none.retake"), action: retake)
                 line(T("flea.task.hint"), secondary: true)
             }
-            if !undetermined, let url = SoldItems.url(for: analysis) {
+            if !undetermined, klaerung.isEmpty, let url = SoldItems.url(for: analysis) {
                 Button { page = WebPage(url: url) } label: { InvZeile(title: T("sold.button")) }.buttonStyle(.plain)
             }
             InvAbschnitt(title: T("short.why"), startsOpen: ScreenshotSupport.opensRows) {
@@ -252,7 +261,7 @@ struct FindResultView: View {
                 if let extra = facts { line(extra, secondary: true) }
                 InvLink(title: T("detail.catalog")) { showCatalog = true }
             }
-            if !undetermined {
+            if !undetermined, klaerung.isEmpty {
                 InvAbschnitt(title: T("short.sell")) { line(Valuation.sellText(analysis)) }
             }
         }
@@ -297,6 +306,8 @@ struct FindResultView: View {
         if let savedFind { return savedFind }
         // Volle Größe wie beim Verschicken: Das Foto wird groß gezeigt und für Fragen und neue Einschätzungen gebraucht.
         let find = Find(analysis: analysis, photo: ImagePrep.uploadJPEG(image) ?? ImagePrep.thumbnailJPEG(image), askingPrice: askingPrice)
+        find.morePhotos = images.dropFirst().compactMap { ImagePrep.uploadJPEG($0) }
+        find.beispiel = isDemo
         context.insert(find)
         savedFind = find
         return find

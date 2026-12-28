@@ -35,10 +35,10 @@ enum AppRecipe {
 
     /// Dienste der App in der gezeigten Sprache. Nach einem Sprachwechsel neu erzeugen: Die Texte stecken darin.
     @MainActor
-    static func makeCore() -> CoreServices {
+    static func makeCore(defaults: UserDefaults = .standard) -> CoreServices {
         applyLanguage()
-        let demo = FundLanguage.resource("DemoFind", "json").flatMap { try? Data(contentsOf: $0) }
-        return CoreServices(config: config, paywall: paywall, demoResult: demo)
+        // Ein Beispiel nur für Bildschirmfotos. Sonst meldet der Kern ohne Adresse einen Fehler und zählt nichts.
+        return CoreServices(config: config, paywall: paywall, demoResult: Beispiel.daten("DemoFind", defaults: defaults))
     }
 
     /// Kern-Texte, Datum und Sprache der KI-Antworten folgen sofort der gezeigten Sprache. Immer die gezeigte Sprache setzen,
@@ -63,7 +63,9 @@ enum AppRecipe {
             "trial.today.detail": T("core.trial.today", FairUse.dailyCap, FairUse.monthlyCap),
             // Kurz, damit die drei Verweise der Bezahlseite in einer Zeile stehen.
             "paywall.restore": T("core.paywall.restore"),
-            "settings.delete.message": T("core.delete.message")
+            "settings.delete.message": T("core.delete.message"),
+            // Ohne Adresse des KI-Dienstes: ehrlich sagen, dass nichts verschickt und nichts gezählt wurde.
+            "error.notConfigured": T("core.error.notConfigured")
         ]
     }
 
@@ -183,6 +185,8 @@ enum AppRecipe {
 @MainActor
 enum Achievements {
     static func evaluate(finds: [Find], badges: BadgeStore) {
+        // Beispiele früherer Fassungen sind keine eigenen Stücke.
+        let finds = finds.filter { !$0.beispiel }
         let collection = finds.filter(\.inCollection)
         badges.evaluate("first_find", when: !finds.isEmpty)
         badges.evaluate("first_mark", when: finds.contains { !($0.analysis?.marks.isEmpty ?? true) })

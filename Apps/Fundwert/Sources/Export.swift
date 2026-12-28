@@ -7,6 +7,7 @@ extension Valuation {
     /// Der Wert eines Stücks in einer Zeile, mit Herkunft (Gutachten, selbst nachgesehen, Schätzung, offen).
     static func valueLine(for find: Find) -> String {
         guard let analysis = find.analysis else { return T("export.value.none") }
+        if find.beispiel { return T("export.example") }
         let currency = analysis.value.normalized.currency
         if find.appraisedValue > 0 { return T("inventory.appraised", Geld.format(find.appraisedValue, currency: currency)) }
         if find.checkedValue > 0 { return T("detail.checked", Geld.format(find.checkedValue, currency: currency)) }
@@ -21,7 +22,11 @@ extension Valuation {
         let rows = finds.map { find -> String in
             let analysis = find.analysis
             let estimate = analysis?.value.normalized
-            let showRange = analysis.map { !isUndetermined($0) } ?? false
+            // Ein Beispiel ist kein eigenes Stück: keine Beträge, nur der Hinweis in „Herkunft des Werts“.
+            let showRange = !find.beispiel && (analysis.map { !isUndetermined($0) } ?? false)
+            let appraised = find.beispiel ? 0 : find.appraisedValue
+            let checked = find.beispiel ? 0 : find.checkedValue
+            let hasAmount = showRange || appraised > 0 || checked > 0 || find.paidPrice > 0
             let cells: [String] = [
                 find.title,
                 analysis?.object.categoryTitle ?? "",
@@ -29,8 +34,9 @@ extension Valuation {
                 analysis?.object.material ?? "",
                 showRange ? Money.plain(estimate?.low ?? 0) : "",
                 showRange ? Money.plain(estimate?.high ?? 0) : "",
-                find.appraisedValue > 0 ? Money.plain(find.appraisedValue) : "",
-                find.checkedValue > 0 ? Money.plain(find.checkedValue) : "",
+                appraised > 0 ? Money.plain(appraised) : "",
+                checked > 0 ? Money.plain(checked) : "",
+                hasAmount ? estimate?.currency ?? "" : "",
                 valueSource(find),
                 analysis?.condition.title ?? "",
                 find.shelf,
@@ -48,6 +54,7 @@ extension Valuation {
     /// Woher der Wert stammt, in Worten (Spalte der Tabelle).
     static func valueSource(_ find: Find) -> String {
         guard let analysis = find.analysis else { return "" }
+        if find.beispiel { return T("export.example") }
         if find.appraisedValue > 0 { return T("export.source.appraisal") }
         if find.checkedValue > 0 { return T("export.source.checked") }
         if isUndetermined(analysis) { return T("export.source.undetermined") }
@@ -57,8 +64,16 @@ extension Valuation {
 }
 
 extension Money {
-    /// Zahl ohne Währungszeichen und Tausenderpunkt (für Tabellen).
-    static func plain(_ value: Double) -> String { String(Int(value.rounded())) }
+    /// Zahl ohne Währungszeichen und Tausenderpunkt (für Tabellen und zum Vorfüllen von Feldern). Cent bleiben erhalten, mit dem
+    /// Dezimalzeichen der Sprache; `SoldItems.parse` liest beides zurück.
+    static func plain(_ value: Double) -> String {
+        guard value.isFinite, abs(value) < 1_000_000_000 else { return "" }
+        guard Geld.hatCent(value) else { return String(Int(value.rounded())) }
+        let cents = Int((abs(value) * 100).rounded())
+        let sign = value < 0 ? "-" : ""
+        let rest = cents % 100
+        return sign + String(cents / 100) + (FundLanguage.locale.decimalSeparator ?? ",") + (rest < 10 ? "0" : "") + String(rest)
+    }
 }
 
 /// Angaben im Bericht zu einem Stück, auf so viele Seiten verteilt, wie sie brauchen: Lange Notizen werden nie abgeschnitten.
@@ -80,6 +95,8 @@ enum BerichtSeiten {
             if !value.isEmpty { result.append(Fact(label: label, value: value)) }
         }
         if let analysis = find.analysis {
+            let klaerung = Klaerung.fuer(find)
+            add(T("clear.title"), klaerung.map(\.text).joined(separator: " "))
             add(T("result.condition"), analysis.condition.summary.isEmpty ? analysis.condition.title : analysis.condition.summary)
             add(T("dossier.damages"), analysis.condition.damages.joined(separator: "; "))
             add(T("dossier.marks"), analysis.marks.map { "\($0.name) (\($0.location))" }.joined(separator: "; "))
@@ -95,6 +112,12 @@ enum BerichtSeiten {
             }
         }
         return result
+    }
+
+    /// Weitere Fotos und Belegfotos für eigene Seiten, sechs je Seite.
+    static func weitereFotos(_ find: Find) -> [[Data]] {
+        let alle = find.morePhotos + find.evidence.sorted { $0.key < $1.key }.map(\.value)
+        return stride(from: 0, to: alle.count, by: 6).map { Array(alle[$0..<min($0 + 6, alle.count)]) }
     }
 
     static func height(_ fact: Fact) -> CGFloat {
@@ -157,8 +180,13 @@ enum PDFReport {
 
     static func piece(_ find: Find) -> URL? {
         let pages = BerichtSeiten.split(BerichtSeiten.facts(find))
-        let views = pages.enumerated().map { index, facts in
-            AnyView(PiecePage(find: find, facts: facts, pageNumber: index + 1, pageCount: pages.count))
+        let fotos = BerichtSeiten.weitereFotos(find)
+        let count = pages.count + fotos.count
+        var views = pages.enumerated().map { index, facts in
+            AnyView(PiecePage(find: find, facts: facts, pageNumber: index + 1, pageCount: count))
+        }
+        for (index, seite) in fotos.enumerated() {
+            views.append(AnyView(PhotoPage(title: find.title, fotos: seite, pageNumber: pages.count + index + 1, pageCount: count)))
         }
         return render(views, name: T("export.pdf.piece.file", safeName(find.title)))
     }
@@ -256,6 +284,32 @@ private struct PiecePage: View {
     }
 }
 
+/// Weitere Fotos und Belegfotos, zwei nebeneinander.
+private struct PhotoPage: View {
+    let title: String
+    let fotos: [Data]
+    let pageNumber: Int
+    let pageCount: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title).font(.system(size: 13, weight: .bold)).foregroundStyle(.black)
+            ForEach(0..<((fotos.count + 1) / 2), id: \.self) { row in
+                HStack(spacing: 14) {
+                    ForEach(Array(fotos.dropFirst(row * 2).prefix(2).enumerated()), id: \.offset) { _, data in
+                        if let image = UIImage(data: data) {
+                            Image(uiImage: image).resizable().scaledToFit().frame(width: 250, height: 215)
+                        }
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            ReportFooter(page: "\(pageNumber)/\(pageCount)")
+        }
+        .padding(40)
+    }
+}
+
 private struct CollectionPage: View {
     let finds: [Find]
     let all: [Find]
@@ -267,10 +321,10 @@ private struct CollectionPage: View {
             if pageNumber == 1 {
                 Text(T("export.pdf.collection.title")).font(.system(size: 22, weight: .bold)).foregroundStyle(.black)
                 let totals = Valuation.totals(of: all)
-                Text(TZ("inventory.total", totals.count, Money.span(totals.estimate), totals.count)).font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.black)
-                if totals.unclearCount > 0 {
-                    Text(TZ("collection.unclear", totals.unclearCount, totals.unclearCount)).font(.system(size: 10)).foregroundStyle(.black.opacity(0.7))
+                let lines = Valuation.sumLines(totals)
+                ForEach(lines.indices, id: \.self) { index in
+                    Text(lines[index]).font(.system(size: index == 0 ? 12 : 10, weight: index == 0 ? .semibold : .regular))
+                        .foregroundStyle(.black.opacity(index == 0 ? 1 : 0.7))
                 }
                 Text(Datum.lang(.now)).font(.system(size: 10)).foregroundStyle(.black.opacity(0.55))
                     .padding(.bottom, 6)

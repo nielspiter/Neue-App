@@ -91,16 +91,28 @@ struct TeilungView: View {
     private func balance(_ moves: [Teilung.Transfer], items: [Teilung.Item], people: [Teilung.Person], currency: String) -> some View {
         let known = Set(people.map(\.id))
         let given = items.contains { known.contains($0.heir) && $0.value != nil }
-        if people.count > 1, given {
+        let missing = Teilung.openLines(items, people)
+        if people.count > 1, given || !missing.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 CatalogHeading(T("split.balance"))
-                if moves.isEmpty {
-                    StatusPunkt(text: T("split.even"), color: Inv.good)
+                if !given {
+                    EmptyView()
+                } else if moves.isEmpty {
+                    StatusPunkt(text: Teilung.evenText(items, people), color: Teilung.isComplete(items, people) ? Inv.good : Inv.offen)
                 } else {
                     ForEach(moves.indices, id: \.self) { index in
                         Text(Teilung.transferText(moves[index], currency: currency)).font(InvFont.text(17)).foregroundStyle(Inv.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                }
+                if !missing.isEmpty {
+                    Text(T("split.missing.head")).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(missing.indices, id: \.self) { index in StatusPunkt(text: missing[index], color: Inv.offen) }
+                }
+                if given {
+                    Text(Teilung.roundedText(currency: currency)).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -258,6 +270,8 @@ private struct HeirRow: View {
             } trailing: {
                 if line.high > 0 {
                     Text(Money.span(Teilung.estimate(line, currency))).font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
+                } else if line.openCount > 0 {
+                    Text(T("split.unknown")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
                 }
             }
             GeometryReader { geo in
@@ -277,7 +291,8 @@ private struct HeirRow: View {
             .accessibilityHidden(true)
             // Band und Strich in Worten; so braucht die Seite keine Legende.
             if line.target > 0 {
-                Text(T("split.fair", Geld.format(line.typical, currency: currency), Geld.format(line.target, currency: currency)))
+                Text(T("split.fair", line.typical > 0 || line.openCount == 0 ? Geld.format(line.typical, currency: currency) : T("split.unknown"),
+                       Geld.grob(line.target, currency: currency)))
                     .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue).monospacedDigit()
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
@@ -308,9 +323,9 @@ private struct SplitRow: View {
             if let stueck {
                 Brettzeile(stueck: stueck, skala: nil) {
                     Text(status).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.stamp).lineLimit(2)
-                    Text(item.value.map { Money.span($0) } ?? T("split.novalue"))
+                    Text(item.value.map { Money.span($0) } ?? item.offen ?? "")
                         .font(item.value == nil ? InvFont.text(15, relativeTo: .subheadline) : InvFont.wert(20, relativeTo: .title3))
-                        .foregroundStyle(item.value == nil ? Inv.blue : Inv.ink).monospacedDigit().lineLimit(1)
+                        .foregroundStyle(item.value == nil ? Inv.blue : Inv.ink).monospacedDigit().lineLimit(item.value == nil ? 2 : 1)
                 }
             }
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue).accessibilityHidden(true)

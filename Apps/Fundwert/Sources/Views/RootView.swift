@@ -84,6 +84,8 @@ struct RootView: View {
         if let start = ScreenshotSupport.startTab {
             if start == "flea" { showFlea = true } else if start == "split" { showSplit = true } else { tab = start }
         }
+        // Frühere Fassungen haben ohne Adresse des KI-Dienstes Beispiele wie eigene Stücke gesichert.
+        Beispiel.markiere(context: context)
         ScreenshotSupport.resetSeedIfChanged(context: context)
         ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         ScreenshotSupport.seedPieces(context: context)
@@ -133,7 +135,7 @@ struct RootView: View {
             config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice, markLookup: marke, modes: modes),
             countsAsScan: { output in
                 // Auch eine erkannte Marke ohne Wert ist ein Ergebnis und zählt.
-                let usable = output.isShowable
+                let usable = output.isShowable && !core.analysis.isDemo
                 if usable { FairUse.recordIfSubscribed(core) }
                 return usable
             },
@@ -141,7 +143,8 @@ struct RootView: View {
         ) { scan in
             let stand = scan.isDemo && askingPrice > 0 ? ScreenshotSupport.standbeispiel : nil
             FindResultView(
-                image: stand?.image ?? scan.image, analysis: stand?.analysis ?? Valuation.stabilized(scan.output), isDemo: scan.isDemo,
+                images: stand.map { [$0.image] } ?? scan.images, analysis: stand?.analysis ?? ScreenshotSupport.mitKlaerung(Valuation.stabilized(scan.output), isDemo: scan.isDemo),
+                isDemo: scan.isDemo,
                 askingPrice: askingPrice,
                 markLookup: marke,
                 onRetake: scan.retake,
@@ -160,14 +163,14 @@ struct RootView: View {
         ScanFlowView<FurnitureAppraisal, AppraisalResultView>(
             config: FurnitureRecipe.scanConfig(answers: OnboardingStore.load(), knownFacts: furnitureRequest.knownFacts, modes: modes),
             countsAsScan: { output in
-                let usable = output.isUsable
+                let usable = output.isUsable && !core.analysis.isDemo
                 if usable { FairUse.recordIfSubscribed(core) }
                 return usable
             },
             onClose: { showScan = false }
         ) { scan in
             AppraisalResultView(
-                images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
+                images: scan.images, analysis: Valuation.stabilized(scan.output), isDemo: scan.isDemo,
                 onRetake: scan.retake,
                 onDone: { saved in
                     if saved { UserDefaults.standard.set("furniture", forKey: "fundwert.collectionMode"); tab = "collection" }
@@ -205,7 +208,7 @@ enum ScreenshotSupport {
     }
 
     /// Stand der Beispiele: Ändert sich an ihnen etwas, werden alte Beispiele beim nächsten Bild ersetzt.
-    private static let seedVersion = "7"
+    private static let seedVersion = "8"
 
     /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Passen Sprache, Aufteilung oder Stand nicht mehr, werden die
     /// Beispiele gelöscht und neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
@@ -215,7 +218,8 @@ enum ScreenshotSupport {
         let key = "fundwert.seedLanguage"
         // `-shotEmpty YES`: leerer Start; danach werden die Beispiele wieder angelegt.
         let wanted = defaults.bool(forKey: "shotEmpty") ? ""
-            : [seedVersion, FundLanguage.effective, defaults.string(forKey: "shotSplit") ?? "", defaults.string(forKey: "shotAsk") ?? ""].joined(separator: "|")
+            : [seedVersion, FundLanguage.effective, defaults.string(forKey: "shotSplit") ?? "", defaults.string(forKey: "shotAsk") ?? "",
+               defaults.string(forKey: "shotCase") ?? ""].joined(separator: "|")
         guard (defaults.string(forKey: key) ?? "-") != wanted else { return }
         try? context.deleteEach(Find.self)
         try? context.deleteEach(Piece.self)
@@ -312,6 +316,17 @@ enum ScreenshotSupport {
         return (image, analysis)
     }
 
+    /// `-shotCase clear`: Ergebnis und Stück mit dem Hinweis „Vor dem Verkauf klären“; `open`: ein zugeteiltes Stück ohne Wert;
+    /// `example`: gesichertes Beispiel einer früheren Fassung.
+    private static var shotCase: String { UserDefaults.standard.string(forKey: "shotCase") ?? "" }
+
+    static func mitKlaerung(_ analysis: AntiqueAnalysis, isDemo: Bool) -> AntiqueAnalysis {
+        guard isDemo, shotCase == "clear" else { return analysis }
+        var result = analysis
+        result.clarify = [Klaerung.species.rawValue]
+        return result
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo"), !defaults.bool(forKey: "shotEmpty"),
@@ -319,7 +334,8 @@ enum ScreenshotSupport {
               let demo = demoAuswertung() else { return }
         for (index, sample) in Sample.liste.enumerated() {
             let piece = sample.stueck
-            let analysis = auswertung(demo, piece)
+            var analysis = mitKlaerung(auswertung(demo, piece), isDemo: index == 0)
+            if index == 1, shotCase == "open" { analysis.valueConfidence = Certainty.low.rawValue }
             let find = Find(analysis: analysis, photo: demoPhoto("demo-\(piece.rawValue)"), askingPrice: sample.asking)
             find.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3, to: .now) ?? .now
             // Kurzer Name, wie ihn sich ein Besitzer gibt; die ganze Bestimmung steht im Stück.
@@ -333,6 +349,7 @@ enum ScreenshotSupport {
             // Zwei Regale, damit die Auswahl über der Sammlung auf den Bildschirmfotos zu sehen ist.
             if index < 3 { find.shelf = index == 1 ? T("sample.shelf.attic") : T("sample.shelf.living") }
             find.decision = sample.decision
+            find.beispiel = index == 0 && shotCase == "example"
             if sample.decision != nil { find.stage = .decided }
             context.insert(find)
         }

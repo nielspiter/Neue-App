@@ -15,6 +15,9 @@ struct AntiqueGuide: Identifiable, Hashable {
     static func == (lhs: AntiqueGuide, rhs: AntiqueGuide) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
+    /// Vor dem Verkauf klären: geschützte Arten, Waffen, Zeichen verbotener Organisationen.
+    static let clear = AntiqueGuide(id: "clear", symbol: "checkmark.shield")
+
     static let all: [AntiqueGuide] = [
         AntiqueGuide(id: "photo", symbol: "camera"),
         AntiqueGuide(id: "marks", symbol: "seal"),
@@ -22,7 +25,8 @@ struct AntiqueGuide: Identifiable, Hashable {
         AntiqueGuide(id: "silver", symbol: "fork.knife"),
         AntiqueGuide(id: "copies", symbol: "doc.on.doc"),
         AntiqueGuide(id: "care", symbol: "hand.raised"),
-        AntiqueGuide(id: "selling", symbol: "arrow.triangle.branch")
+        AntiqueGuide(id: "selling", symbol: "arrow.triangle.branch"),
+        clear
     ]
 }
 

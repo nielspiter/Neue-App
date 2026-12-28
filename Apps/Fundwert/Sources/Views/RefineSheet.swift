@@ -103,7 +103,7 @@ struct RefineSheet: View {
                 KnopfLeiste {
                     Button(isWorking ? T("refine.working") : T("refine.run")) { Task { await run() } }
                         .buttonStyle(.haupt)
-                        .disabled(facts.isEmpty || isWorking || find.photo == nil)
+                        .disabled((facts.isEmpty && !find.beispiel) || isWorking || find.photo == nil)
                 }
             }
             .navigationTitle(T("refine.title"))
@@ -130,6 +130,11 @@ struct RefineSheet: View {
     }
 
     private func run() async {
+        // Ohne KI-Dienst nichts überschreiben und nichts zählen.
+        guard !core.analysis.isDemo else {
+            errorText = T("core.error.notConfigured")
+            return
+        }
         guard core.gate.canScan else {
             showPaywall = true
             return
@@ -138,14 +143,14 @@ struct RefineSheet: View {
             errorText = message
             return
         }
-        guard let photo = find.photo else { return }
+        let images = find.sendefotos
+        guard !images.isEmpty else { return }
         isWorking = true
         errorText = nil
         defer { isWorking = false }
-        let images = [photo] + find.evidence.sorted { $0.key < $1.key }.map(\.value).prefix(3)
-        let context: [String: String] = ["owner_facts": facts]
+        let context: [String: String] = facts.isEmpty ? [:] : ["owner_facts": facts]
         do {
-            let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: Array(images), context: context)
+            let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: images, context: context)
             guard result.isUsable else {
                 errorText = result.note.isEmpty ? T("refine.unusable") : result.note
                 return

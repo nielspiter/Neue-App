@@ -28,6 +28,7 @@ struct AppraisalResultView: View {
     private var skill: Skill { Skill(answers: answers) }
     private var goal: Goal { Goal(rawValue: answers["goal"] ?? "") ?? .decide }
     private var photoCount: Int { images.count }
+    private var klaerung: [Klaerung] { Klaerung.fuer(analysis) }
 
     init(images: [UIImage], analysis: FurnitureAppraisal, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
         #if DEBUG
@@ -110,11 +111,12 @@ struct AppraisalResultView: View {
                 DecisionCard(foto: StueckFoto(image: images[0]), titel: analysis.piece.title, analysis: analysis, photoCount: photoCount,
                              skill: skill, goal: goal, diy: $diy, waechst: true)
                 if gross { speichern.padding(.top, 8) }
+                if !klaerung.isEmpty { KlaerungBlock(arten: klaerung) }
                 VStack(spacing: 0) {
                     Rectangle().fill(Inv.line).frame(height: 1)
                     InvAbschnitt(title: T("short.why")) { identification }
                     InvAbschnitt(title: T("short.missing")) { missing }
-                    if goal != .buy { InvAbschnitt(title: T("short.sell")) { ChannelList(analysis: analysis) } }
+                    if goal != .buy, klaerung.isEmpty { InvAbschnitt(title: T("short.sell")) { ChannelList(analysis: analysis) } }
                 }
                 Text(T("mw.result.disclaimer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)
@@ -233,6 +235,8 @@ struct AppraisalResultView: View {
 
     private func save() {
         let piece = Piece(analysis: analysis, photo: ImagePrep.uploadJPEG(images[0]), photoCount: photoCount)
+        piece.morePhotos = images.dropFirst().compactMap { ImagePrep.uploadJPEG($0) }
+        piece.beispiel = isDemo
         piece.doItYourself = diy
         piece.plan = RestoreMath.recommendation(analysis, diy: diy, skill: skill)
         context.insert(piece)

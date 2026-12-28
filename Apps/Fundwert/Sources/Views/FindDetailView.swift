@@ -43,6 +43,8 @@ struct FindDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     header
+                    if find.beispiel { BeispielHinweis(text: T("example.note")) }
+                    if !klaerung.isEmpty { KlaerungBlock(arten: klaerung) }
                     nextStep(proxy: proxy)
                     sections(proxy: proxy)
                 }
@@ -107,7 +109,7 @@ struct FindDetailView: View {
         .sheet(isPresented: $showCatalog) {
             if let analysis = find.analysis {
                 NavigationStack {
-                    CatalogSheet(analysis: analysis)
+                    CatalogSheet(analysis: analysis, klaerung: klaerung)
                         .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showCatalog = false } } }
                 }
             }
@@ -197,6 +199,8 @@ struct FindDetailView: View {
         }
     }
 
+    private var klaerung: [Klaerung] { find.beispiel ? [] : Klaerung.fuer(find) }
+
     /// Wert und Stück auf dem Brett wie im Ergebnis. Ein eigener Wert ersetzt die Schätzung.
     @ViewBuilder
     private var header: some View {
@@ -219,6 +223,15 @@ struct FindDetailView: View {
     /// Genau ein nächster Schritt als Knopf.
     @ViewBuilder
     private func nextStep(proxy: ScrollViewProxy) -> some View {
+        if find.beispiel {
+            Button(T("refine.run")) { showRefine = true }.buttonStyle(.haupt)
+        } else {
+            stufenknopf(proxy: proxy)
+        }
+    }
+
+    @ViewBuilder
+    private func stufenknopf(proxy: ScrollViewProxy) -> some View {
         switch Valuation.stage(of: find) {
         case .estimated, .checked:
             let done = Valuation.stage(of: find) == .checked
@@ -255,7 +268,7 @@ struct FindDetailView: View {
 
     @ViewBuilder
     private func zeilen(proxy: ScrollViewProxy) -> some View {
-        if let analysis = find.analysis {
+        if let analysis = find.analysis, !find.beispiel {
             InvFach(title: T("detail.checklist"), detail: checkCount(analysis), open: $checksOpen) { checklist(analysis) }
                 .id("checklist")
             Button { showAsk = true } label: {
@@ -263,20 +276,26 @@ struct FindDetailView: View {
             }
             .buttonStyle(.plain)
             Button { showRefine = true } label: { InvZeile(title: T("refine.card.title")) }.buttonStyle(.plain)
+            if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.vertical, 12) }
             InvAbschnitt(title: T("sold.heading")) {
                 if find.appraisedValue <= 0, find.checkedValue <= 0, !Valuation.isUndetermined(analysis) {
                     PlausibilityRow(feedback: $find.valueFeedback, onChange: save)
                 }
-                SoldItemsBox(analysis: analysis, checkedValue: $find.checkedValue, onChange: save)
+                SoldItemsBox(analysis: analysis, checkedValue: $find.checkedValue, onChange: save, zeigtVerkaeufe: klaerung.isEmpty)
             }
-            if !Valuation.isUndetermined(analysis) {
+            if !Valuation.isUndetermined(analysis), klaerung.isEmpty {
                 Button { showNextText = true } label: {
                     InvZeile(title: Valuation.appraisalAdvised(analysis) ? T("inquiry.button") : T("listing.button"))
                 }
                 .buttonStyle(.plain)
             }
         }
-        InvAbschnitt(title: T("detail.plan"), detail: Valuation.stageText(find)) { RoadmapView(steps: steps(proxy: proxy)) }
+        if !find.morePhotos.isEmpty {
+            InvAbschnitt(title: T("photos.more")) { WeitereFotos(fotos: $find.morePhotos, onChange: save) }
+        }
+        if !find.beispiel {
+            InvAbschnitt(title: T("detail.plan"), detail: Valuation.stageText(find)) { RoadmapView(steps: steps(proxy: proxy)) }
+        }
         // Eingetragenes bleibt änderbar: Gutachten und Entscheidung lassen sich berichtigen oder zurücknehmen.
         if find.appraisedValue > 0 {
             Button(action: enterAppraisal) {
@@ -287,7 +306,7 @@ struct FindDetailView: View {
         if let decision = find.decision {
             Button { showDecision = true } label: { InvZeile(title: T("decision.row"), detail: decision.title) }.buttonStyle(.plain)
         }
-        if !heirs.isEmpty, find.inCollection, find.decision != .sold {
+        if !heirs.isEmpty, !find.beispiel, find.inCollection, find.decision != .sold {
             Button { showAssign = true } label: {
                 InvZeile(title: T("split.who.gets"), detail: heirs.first { $0.id.uuidString == find.heirRaw }?.name ?? T("split.nobody"))
             }
@@ -521,6 +540,8 @@ struct EvidencePhoto: View {
 /// Die vollständige Einschätzung zum Nachlesen: alles, was im Ergebnis bewusst nicht auf dem ersten Bild steht.
 struct CatalogSheet: View {
     let analysis: AntiqueAnalysis
+    /// Mit den eigenen Angaben des Besitzers ermittelt; steht etwas darin, gibt es keinen Verkaufsweg.
+    var klaerung: [Klaerung] = []
 
     private var byline: String {
         [analysis.object.maker, analysis.object.style, analysis.object.origin, analysis.object.material]
@@ -565,8 +586,13 @@ struct CatalogSheet: View {
                 ConditionNote(condition: analysis.condition)
                 VStack(alignment: .leading, spacing: 8) {
                     CatalogHeading(T("result.advice"))
-                    KeyValueRow(T("result.channel"), value: analysis.selling.channelTitle)
-                    if !analysis.selling.note.isEmpty { paragraph(analysis.selling.note) }
+                    if !klaerung.isEmpty {
+                        KlaerungBlock(arten: klaerung)
+                    } else {
+                        KeyValueRow(T("result.channel"), value: analysis.selling.channelTitle)
+                        if !analysis.selling.note.isEmpty { paragraph(analysis.selling.note) }
+                    }
+                    if let metall = Valuation.metalHint(analysis) { paragraph(metall) }
                     ForEach(analysis.careTips, id: \.self) { paragraph($0) }
                 }
                 if Valuation.appraisalAdvised(analysis) { AppraisalNote(appraisal: analysis.appraisal) }

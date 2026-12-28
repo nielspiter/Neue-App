@@ -28,9 +28,11 @@ struct FurnitureAppraisal: Codable, Equatable {
     var note: String
     /// Holzart bzw. Oberfläche mit eigener Sicherheitsstufe (neu, optional für ältere Einträge).
     var wood: WoodFact?
+    /// 28.12.2026 (freiwillig): was vor einem Verkauf mit einer Behörde zu klären ist (`Klaerung`).
+    var clarify: [String]?
 
     enum CodingKeys: String, CodingKey {
-        case wood
+        case wood, clarify = "clarify_before_sale"
         case isFurniture = "is_furniture", photoQuality = "photo_quality", piece, attribution
         case attributionConfidence = "attribution_confidence", attributionReason = "attribution_reason", clues
         case missingChecks = "missing_checks", condition, value, valueConfidence = "value_confidence"
@@ -235,6 +237,9 @@ final class Piece {
     /// Nachlass aufteilen: wer das Möbel bekommt und wer es sich wünscht (wie bei `Find`).
     var heirRaw: String = ""
     var wishRaw: String = ""
+    /// Weitere Fotos derselben Einschätzung und Kennzeichen für ein gesichertes Beispiel (wie bei `Find`).
+    @Attribute(.externalStorage) var morePhotosData: Data?
+    var beispiel: Bool = false
 
     init(analysis: FurnitureAppraisal, photo: Data?, photoCount: Int) {
         self.title = analysis.piece.title
@@ -246,6 +251,11 @@ final class Piece {
 
     var analysis: FurnitureAppraisal? {
         analysisData.flatMap { try? JSONDecoder().decode(FurnitureAppraisal.self, from: $0) }
+    }
+
+    var morePhotos: [Data] {
+        get { Fotoliste.lesen(morePhotosData) }
+        set { morePhotosData = Fotoliste.schreiben(newValue) }
     }
 
     var decision: PieceDecision {
@@ -261,7 +271,8 @@ final class Piece {
     /// Einschätzung mit den eigenen Angaben des Besitzers (Zustand). Wird gespeichert, nicht neu ausgewertet.
     var effectiveAnalysis: FurnitureAppraisal? {
         guard let analysis else { return nil }
-        return ConditionAdjust.apply(analysis, ownGrade: ownCondition)
+        // Feste Preisstufen wie bei allen Stücken, auch nach selbst gewähltem Zustand und bei früher gesicherten Möbeln.
+        return Valuation.stabilized(ConditionAdjust.apply(analysis, ownGrade: ownCondition))
     }
 
     var hasMeasurements: Bool { width > 0 && height > 0 && depth > 0 }

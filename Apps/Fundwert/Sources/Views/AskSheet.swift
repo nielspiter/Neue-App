@@ -30,7 +30,9 @@ struct AskSheet: View {
     /// Vorschläge: zuerst Fragen zu Stellen an genau diesem Stück, dann allgemeine; höchstens fünf.
     private var suggestions: [String] {
         let places = find.analysis.map { Stellenfrage.zu($0).map(\.text) } ?? []
-        return Array((places + ["ask.s.clean", "ask.s.sell", "ask.s.copy", "ask.s.history", "ask.s.appraiser"].map { T($0) }).prefix(5))
+        // Keine Frage nach dem Verkauf vorschlagen, wenn vorher etwas mit einer Behörde zu klären ist.
+        let sell = Klaerung.fuer(find).isEmpty ? ["ask.s.sell"] : []
+        return Array((places + (["ask.s.clean"] + sell + ["ask.s.copy", "ask.s.history", "ask.s.appraiser"]).map { T($0) }).prefix(5))
     }
 
     var body: some View {
@@ -95,6 +97,10 @@ struct AskSheet: View {
     }
 
     private func send() async {
+        guard !core.analysis.isDemo else {
+            errorText = T("core.error.notConfigured")
+            return
+        }
         guard core.gate.canScan else {
             showPaywall = true
             return
@@ -103,14 +109,14 @@ struct AskSheet: View {
             errorText = message
             return
         }
-        guard let photo = find.photo else { return }
+        let images = find.sendefotos
+        guard !images.isEmpty else { return }
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         isWorking = true
         errorText = nil
         defer { isWorking = false }
-        let images = [photo] + find.evidence.sorted { $0.key < $1.key }.map(\.value).prefix(3)
         do {
-            let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: Array(images),
+            let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: images,
                                                          context: Self.requestContext(question: text, ownerFacts: find.ownerFacts))
             let answer = (result.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !answer.isEmpty else {

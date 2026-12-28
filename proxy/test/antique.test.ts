@@ -22,3 +22,15 @@ test("answers in all eight app languages", () => {
   assert.deepEqual(["de", "en", "fr", "es", "it", "pt", "nl", "pl"].map(languageName),
     ["German", "English", "French", "Spanish", "Italian", "Portuguese", "Dutch", "Polish"]);
 });
+
+test("antique: protected species, weapons and banned symbols are flagged, without selling advice or legal claims", () => {
+  const schema = recipe.schema as any;
+  assert.deepEqual(schema.properties.clarify_before_sale.items.enum, ["protected_species", "weapon", "banned_symbol"]);
+  assert.ok(schema.required.includes("clarify_before_sale"));
+  const text = recipe.system("de");
+  assert.match(text, /Never state or imply that owning or selling it is allowed or forbidden/);
+  assert.match(text, /ask the responsible authority before any sale/);
+  assert.match(text, /set selling\.best_channel to "keep"/);
+  assert.match(text, /including answer/);
+  assert.match(text, /on every try: 1, 2, 3, 5, 10,/);
+});

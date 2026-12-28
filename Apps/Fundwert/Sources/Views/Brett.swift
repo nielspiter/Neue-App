@@ -171,7 +171,7 @@ struct Stueckwert: Equatable {
         let row = Valuation.rowValue(find)
         guard let analysis = find.analysis else { return Stueckwert(hinweis: row.note) }
         let currency = analysis.value.normalized.currency
-        let own = Valuation.ownValue(find)
+        let own = find.beispiel ? 0 : Valuation.ownValue(find)
         if own > 0 {
             return Stueckwert(spanne: PriceEstimate(low: own, typical: own, high: own, currency: currency), eigen: true, hinweis: row.note)
         }
@@ -181,6 +181,7 @@ struct Stueckwert: Equatable {
 
     static func von(_ piece: Piece) -> Stueckwert {
         guard let analysis = piece.effectiveAnalysis else { return Stueckwert(hinweis: T("row.unclear")) }
+        if piece.beispiel { return Stueckwert(unklar: true, hinweis: T("row.example")) }
         let value = analysis.value.asIs.normalized
         if piece.decision == .sold {
             // Ohne eingetragenen Verkaufspreis steht nur „verkauft“ da, nie „0 €“.

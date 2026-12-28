@@ -67,16 +67,20 @@ struct FleaVerdict: View {
     let analysis: AntiqueAnalysis
     let asking: Double
     let call: Valuation.PriceCall
+    var checkedValue: Double = 0
+    /// Erst mit einer Behörde zu klären: kein Kaufrat, und das ist auch der Grund, der dasteht.
+    var klaeren = false
 
     /// „Nur, wenn es echt ist: um 1870 bis 1900“
     private var bedingung: String {
+        if klaeren { return T("clear.flea") }
         let text = T("flea.status.\(call.rawValue)")
         return call == .worthIfGenuine && !analysis.period.label.isEmpty ? text + ": " + analysis.period.label : text
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(Valuation.fleaDeal(for: analysis, asking: asking, call: call))
+            Text(klaeren ? T("clear.title") : Valuation.fleaDeal(for: analysis, asking: asking, call: call, checkedValue: checkedValue))
                 .font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                 .lineLimit(3).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -102,6 +106,7 @@ extension Valuation {
     /// Betrag und kleine Angabe dazu für Listen. Unklare Werte sehen nie sicher aus (Messlatte Nr. 37).
     static func rowValue(_ find: Find) -> (amount: String, note: String, unclear: Bool) {
         guard let analysis = find.analysis else { return ("", T("row.unclear"), true) }
+        if find.beispiel { return ("", T("row.example"), true) }
         let currency = analysis.value.normalized.currency
         if find.appraisedValue > 0 { return (Geld.format(find.appraisedValue, currency: currency), T("row.appraised"), false) }
         if find.checkedValue > 0 { return (Geld.format(find.checkedValue, currency: currency), T("row.checked"), false) }

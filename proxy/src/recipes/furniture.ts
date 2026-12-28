@@ -77,6 +77,7 @@ export const recipe: AnalysisRecipe = {
       note: str,
     })),
     best_channel: oneOf(...CHANNELS),
+    clarify_before_sale: arr(oneOf("protected_species", "weapon", "banned_symbol")),
     transport: oneOf("parcel", "freight", "pickup_only"),
     listing: obj({ title: str, description: str, keywords: arr(str) }),
     search_query: str,
@@ -104,6 +105,7 @@ Value:
 ${PRICE_RULES}
 - Furniture specifics: dealer and gallery prices (Pamono, 1stDibs, vintage shops) are asking prices of professionals; private sellers usually get roughly a third to a half of that. Large, heavy pieces sell slower and lower because buyers must pick them up. Ordinary old furniture without maker (e.g. "Gelsenkirchener Barock", standard oak wardrobes, mass-produced chipboard) is often worth very little or nothing; say so plainly.
 - value.as_is: sold price in the current state. value.refreshed: after simple care (cleaning, oiling or waxing, tightening, small fixes). value.restored: after professional restoration. Refreshing or restoring a piece whose value lies in its original surface can LOWER the value: then refreshed/restored may be lower than as_is and keep_original_finish is true.
+- Rounding for all value and channel prices: use only these steps so that the same piece gets the same numbers on every try: 1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000, then thousands.
 - value.dealer_asking: what vintage dealers and design shops typically ASK for comparable pieces. This is shown separately and never as the owner's price.
 - value_confidence: "high" only with clear maker evidence and a well-known market. value_reason: one sentence why this range (e.g. comparable sold prices of this type and era, condition).
 - work: 0 to 5 tasks that this piece needs, each with level ("refresh" = doable at home, "restore" = repair or refinishing), DIY material cost range, workshop cost range (labour included, typical German workshop prices), diy_hours and skill. Give wide, rounded ranges (no cents); these are rough estimates, the owner must get a quote. Be realistic: re-upholstering a chair at a workshop often costs 150 to 400, refinishing a sideboard 400 to 1200.
@@ -112,6 +114,8 @@ ${PRICE_RULES}
 Selling:
 - channels: exactly one entry for each of ${CHANNELS.join(", ")}. kleinanzeigen = local private sale with pickup, the main place for furniture in Germany; ebay = good for small pieces that can be shipped and for sought-after design; auction = design or art auction house, only worthwhile for proven designer pieces or antiques of high value (seller commission is charged, the app deducts it); dealer = immediate sale to a vintage dealer or buyer, fast but low. sell_days for the typical price. note: one short sentence why it fits or not.
 - best_channel: where this piece most likely sells best for a private person.
+- clarify_before_sale: list every group the object (or a visible part, inlay, mark or symbol) plausibly belongs to: "protected_species" (real ivory, tortoiseshell, rhino horn, walrus or narwhal tusk, protected furs, taxidermy, Brazilian rosewood), "weapon" (real firearms, edged weapons, ammunition, including antique or decorative ones; not a mere depiction or a toy), "banned_symbol" (symbols of banned organisations, e.g. Nazi swastika or SS runes). A mere colour such as "ivory-coloured" does not count. Empty list if none applies.
+- If clarify_before_sale is not empty: leave listing.title and listing.description empty, listing.keywords an empty list and every channels note empty, and give no selling advice in any other field. Never state or imply that owning or selling it is allowed or forbidden, and do not cite laws, cut-off dates or exemptions; only say that the owner should ask the responsible authority before any sale.
 - transport: "parcel" for small items, "freight" for pieces that need a freight forwarder, "pickup_only" for large pieces.
 - listing.title at most 60 characters. listing.description: 3 to 5 short honest sentences a private seller can paste: what it is, era and style, material, condition with every visible flaw, pickup or shipping. Do not write measurements or placeholders for them; the app appends the measurements the owner enters. Never invent a maker. If the maker is not proven, write "in the style of" instead of the name. listing.keywords: 3 to 6 search words.
 - search_query: 2 to 5 words to find comparable sold pieces (type, style, era, maker if proven).

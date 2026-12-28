@@ -66,6 +66,8 @@ struct SoldItemsBox: View {
     /// Selbst nachgesehener Wert (0 = keiner).
     @Binding var checkedValue: Double
     var onChange: () -> Void = {}
+    /// `false` = kein Verweis auf Verkäufe (wenn vorher etwas mit einer Behörde zu klären ist).
+    var zeigtVerkaeufe = true
 
     @State private var page: WebPage?
     /// Nur nach den verkauften Stücken nach dem eigenen Wert fragen, nicht nach der Bildersuche.
@@ -75,9 +77,11 @@ struct SoldItemsBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("sold.lead")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                .fixedSize(horizontal: false, vertical: true)
-            if let url = SoldItems.url(for: analysis) {
+            if zeigtVerkaeufe {
+                Text(T("sold.lead")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if zeigtVerkaeufe, let url = SoldItems.url(for: analysis) {
                 InvLink(title: T("sold.button")) { askAfterClose = true; page = WebPage(url: url) }
             }
             if let similar = SoldItems.similarImagesURL(for: analysis) {

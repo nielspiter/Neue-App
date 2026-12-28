@@ -218,6 +218,8 @@ enum Selling {
 
     /// Fertiger Anzeigentext mit Maßen, Transport und Privatverkauf-Hinweis.
     static func listingText(_ analysis: FurnitureAppraisal, measurements: Measurements, ownMaker: String, ownNote: String) -> String {
+        // Kein Anzeigentext, solange etwas mit der zuständigen Behörde zu klären ist.
+        if !Klaerung.fuer(analysis, eigenes: [ownMaker, ownNote]).isEmpty { return T("clear.lead") }
         var parts = [analysis.listing.description]
         let maker = makerForListing(analysis, ownMaker: ownMaker)
         if !maker.isEmpty && !analysis.listing.description.localizedCaseInsensitiveContains(maker) {
@@ -240,12 +242,12 @@ enum Selling {
             let aiMaker = [analysis.piece.designer, analysis.piece.maker].first(where: { !$0.isEmpty }) ?? ""
             let maker = piece.ownMaker.isEmpty ? aiMaker : piece.ownMaker
             let era = piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra
-            let row = [piece.title, maker, era, T("mw.attribution.\(analysis.attribution)"), Money.plain(v.low), Money.plain(v.typical), Money.plain(v.high),
-                       v.currency, piece.decision.title, piece.measurements.isComplete ? piece.measurements.line : "",
+            let row = [piece.title, maker, era, T("mw.attribution.\(analysis.attribution)"), piece.beispiel ? "" : Money.plain(v.low), piece.beispiel ? "" : Money.plain(v.typical),
+                       piece.beispiel ? "" : Money.plain(v.high), v.currency, piece.decision.title, piece.measurements.isComplete ? piece.measurements.line : "",
                        piece.purchasePrice > 0 ? Money.plain(piece.purchasePrice) : "",
                        piece.purchaseDate.map(Datum.kurz) ?? "",
                        // Messlatte Nr. 37: Sicherheit von Wert und Einordnung wandert mit in den Export.
-                       FurnitureCertainty.title(analysis.valueConfidence, photoCount: piece.photoCount),
+                       piece.beispiel ? T("export.example") : FurnitureCertainty.title(analysis.valueConfidence, photoCount: piece.photoCount),
                        FurnitureCertainty.title(analysis.attributionConfidence, photoCount: piece.photoCount)]
             lines.append(row.map { "\"" + $0.replacingOccurrences(of: "\"", with: "'") + "\"" }.joined(separator: ";"))
         }
@@ -265,6 +267,8 @@ enum Selling {
         var unclear = 0
         /// In anderer Währung geschätzt: nicht in der Summe.
         var foreign = 0
+        /// Gesicherte Beispiele früherer Fassungen: nie in der Summe.
+        var example = 0
         var currency = "EUR"
     }
 
@@ -285,6 +289,7 @@ enum Selling {
     /// Wert eines Möbels in einer Zeile, für Listen zum Teilen.
     static func valueLine(for piece: Piece) -> String {
         guard let analysis = piece.effectiveAnalysis else { return T("export.value.none") }
+        if piece.beispiel { return T("export.example") }
         let range = analysis.value.asIs.normalized
         if piece.decision == .sold {
             return piece.soldPrice > 0 ? T("piece.sold.for", Geld.format(piece.soldPrice, currency: range.currency)) : T("mw.decision.sold")
@@ -294,8 +299,12 @@ enum Selling {
 
     static func summary(of pieces: [Piece]) -> Summary {
         var s = Summary()
-        s.currency = Valuation.mainCurrency(pieces.filter { $0.decision != .sold && !isUnclear($0) }.compactMap { $0.analysis?.currency })
+        s.currency = Valuation.mainCurrency(pieces.filter { !$0.beispiel && $0.decision != .sold && !isUnclear($0) }.compactMap { $0.analysis?.currency })
         for piece in pieces {
+            if piece.beispiel {
+                s.example += 1
+                continue
+            }
             s.count += 1
             switch piece.decision {
             case .open: s.open += 1

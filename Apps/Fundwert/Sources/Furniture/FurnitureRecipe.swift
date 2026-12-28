@@ -9,12 +9,11 @@ enum FurnitureRecipe {
     /// Nur für Beispiel-Ergebnisse ohne eingerichteten Vermittler (Bildschirmfotos): Der Dienst der App kennt nur ein Beispiel.
     /// Sonst läuft der Bereich Möbel über den Dienst der App (`ScanFlowConfig.recipeID`), damit Abo und Gratis-Zähler sofort stimmen.
     @MainActor
-    static func makeCore() -> CoreServices {
+    static func makeCore(defaults: UserDefaults = .standard) -> CoreServices {
         AppRecipe.applyLanguage()
         var config = AppRecipe.config
         config.id = recipeID
-        let demo = FundLanguage.resource("DemoPiece", "json").flatMap { try? Data(contentsOf: $0) }
-        return CoreServices(config: config, paywall: AppRecipe.paywall, demoResult: demo)
+        return CoreServices(config: config, paywall: AppRecipe.paywall, demoResult: Beispiel.daten("DemoPiece", defaults: defaults))
     }
 
     /// Die Reihenfolge der Fotos, damit die KI weiß, was sie sieht.
@@ -125,6 +124,7 @@ enum Skill: String, CaseIterable {
 @MainActor
 enum FurnitureAchievements {
     static func evaluate(pieces: [Piece], badges: BadgeStore) {
+        let pieces = pieces.filter { !$0.beispiel }
         badges.evaluate("first_piece", when: !pieces.isEmpty)
         badges.evaluate("detective", when: pieces.contains { $0.photoCount >= 3 })
         badges.evaluate("decided", when: pieces.contains { $0.decision != .open })

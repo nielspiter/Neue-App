@@ -127,18 +127,19 @@ den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
 | `context.description` | nur wenn eingetippt (normale Einschätzung) | freie Beschreibung des Besitzers | ja, gewollt (eigenes Wissen) |
 | `context.flea_market` | nur im Flohmarkt-Modus | „yes“ | nein; der **Stand-Preis wird nicht gesendet**, das Urteil rechnet das Gerät |
 | `context.mark_lookup` | nur beim kurzen Weg „Marke zeigen“ | „yes“ | nein; Rezept formuliert Zuschreibungen nur als „ähnelt“ |
-| `context.owner_facts` | nur bei „Neu einschätzen“ und bei „Frage zum Stück“ (wenn vorher eingetragen) | Marke, Material, Maße, Herkunft wie eingetippt; dazu bis zu 3 Belegfotos aus der Mediathek | ja, gewollt (A11, P4) |
-| `context.user_question` | nur bei „Frage zum Stück“ | die eingetippte Frage; dazu gespeichertes Foto und bis zu 3 Belegfotos | nein, beantwortet nur die Frage; die gespeicherte Einschätzung bleibt unverändert |
+| `context.owner_facts` | nur bei „Neu einschätzen“ und bei „Frage zum Stück“ (wenn vorher eingetragen) | Marke, Material, Maße, Herkunft wie eingetippt; dazu das gespeicherte Hauptfoto und bis zu 3 weitere gespeicherte Fotos dieses Stücks (zuerst Belegfotos, dann die weiteren Fotos der ersten Einschätzung), zusammen höchstens 4 | ja, gewollt (A11, P4) |
+| `context.user_question` | nur bei „Frage zum Stück“ | die eingetippte Frage; dazu dieselben gespeicherten Fotos wie bei `context.owner_facts`, höchstens 4 | nein, beantwortet nur die Frage; die gespeicherte Einschätzung bleibt unverändert |
 | Bereich Möbel: Fotos (1 bis 4) und `context.photos` | jede Möbel-Einschätzung | Reihenfolge der Fotos als fester englischer Satz | nein |
 | Bereich Möbel: `context.skill` | jede Möbel-Einschätzung | Geschick (Standard „kann reinigen, ölen, leimen“) | nur für Arbeiten und Kosten, nicht für den Wert |
 | Bereich Möbel: `context.goal` | wenn im Fragebogen ein Ziel gewählt ist (derzeit fragt Estimaro es nicht, also nie) | behalten / verkaufen / herrichten als englischer Satz | nur für Rat und Arbeiten, nicht für Bestimmung und Wert |
 | Bereich Möbel: `context.preferred_channels` | wenn im Fragebogen Verkaufswege gewählt sind (derzeit nie) | z. B. „kleinanzeigen, ebay“ | nur für die Reihenfolge der Verkaufswege |
 | Bereich Möbel: `context.description` | nur wenn eingetippt oder bei „Ich weiß mehr“ | eigene Angaben (Stempel, Hersteller) | ja, gewollt; Rezept wertet sie als Hinweis, nicht als Beleg |
 
-Von der KI zurück (22.12.2026, freiwillig): `rarity` (Seltenheit) und `damage_spots` (Ort sichtbarer Schäden im ersten Foto). Beides wird
+Von der KI zurück (freiwillig): `rarity` (Seltenheit), `damage_spots` (Ort sichtbarer Schäden im ersten Foto) und seit 28.12.2026
+`clarify_before_sale` (Hinweis auf geschützte Arten, Waffen oder verbotene Zeichen). Alles wird
 nur gezeigt, wenn es geliefert wurde. Das Freistellen des Stücks macht das iPhone selbst, dafür wird nichts gesendet.
 
-Nie gesendet: Namen, Anteile, Wünsche und Zuteilung beim Aufteilen eines Nachlasses, selbst nachgesehener Wert, Maße, Kaufpreis der Möbel, Notizen, gespeicherte Fragen und Antworten, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
+Nie gesendet: Namen, Anteile, Wünsche und Zuteilung beim Aufteilen eines Nachlasses, selbst nachgesehener Wert, Maße, Kaufpreis der Möbel, Notizen, gespeicherte Fragen und Antworten, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos und weitere gespeicherte Fotos außer bei „Neu einschätzen“ und „Frage zum Stück“.
 „Verkaufte Stücke ansehen“ öffnet eBay in der App (Safari-Ansicht) mit dem Suchbegriff der Einschätzung; eBay sieht
 dabei nur diesen Suchbegriff wie bei jeder Suche im Browser, Estimaro schickt eBay nichts weiter. „Ähnliche Bilder suchen“
 öffnet ebenso die Google-Bildersuche mit demselben Suchbegriff als Text; das Foto wird dabei nicht gesendet.

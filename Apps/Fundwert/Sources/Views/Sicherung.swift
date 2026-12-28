@@ -55,9 +55,13 @@ private struct Sicherungsablauf: ViewModifier {
             let file = try Backup.decode(Data(contentsOf: url))
             let existing = Set((try? context.fetch(FetchDescriptor<Find>()))?.map(\.id) ?? [])
                 .union((try? context.fetch(FetchDescriptor<Piece>()))?.map(\.id) ?? [])
-            let added = Backup.restore(file, existing: existing, into: context)
+            let ergebnis = Backup.spieleEin(file, existing: existing, into: context)
             try? context.save()
-            meldung = added == 0 ? T("backup.restored.none") : TZ("backup.restored", added, added)
+            // Auch in einer alten Sicherung können Beispiele stecken.
+            Beispiel.markiere(context: context)
+            meldung = ergebnis.meldung
+            let erinnerungen = ergebnis.erinnerungen
+            Task { await Backup.setze(erinnerungen) }
         } catch {
             meldung = T("backup.failed")
         }

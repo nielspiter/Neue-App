@@ -63,7 +63,7 @@ DEINE SAMMLUNG
 • Bericht je Stück und Sammlung als PDF, die ganze Liste als Tabelle, zum Beispiel für die Versicherung oder die Erbengemeinschaft.
 • Fertige Anfrage an ein Auktionshaus oder ein Anzeigentext, zum Kopieren oder Teilen.
 • Möbel mit eigener Rechnung: behalten, auffrischen oder herrichten lassen.
-• Sieben Leitfäden ohne Internet: gute Fotos, Marken lesen, Porzellan, Silber, Kopien erkennen, Pflege, Verkaufen.
+• Acht Leitfäden ohne Internet: gute Fotos, Marken lesen, Porzellan, Silber, Kopien erkennen, Pflege, Verkaufen, vor dem Verkauf klären.
 
 WANN DU BESSER EINEN PROFI FRAGST
 Bei hohen Werten, bedeutenden Herstellern oder unklarer Echtheit sagt Fundwert dir das und hilft mit einer Mappe für Gutachter oder Auktionshaus. Die App ersetzt kein Gutachten.
@@ -116,7 +116,7 @@ YOUR COLLECTION
 • Report per piece and for the collection as PDF, the whole list as a table, for example for insurance or the family.
 • Ready-made enquiry to an auction house or a listing text, to copy or share.
 • Furniture with its own sums: keep, refresh or have it restored.
-• Seven offline guides: good photos, reading marks, porcelain, silver, spotting copies, care, selling.
+• Eight offline guides: good photos, reading marks, porcelain, silver, spotting copies, care, selling, what to check before selling.
 
 WHEN TO ASK A PROFESSIONAL
 For high values, important makers or unclear authenticity, Fundwert tells you so and helps with a folder for an appraiser or auction house. The app does not replace an appraisal.
@@ -145,7 +145,7 @@ PREMIUM
 3. Verkaufte Stücke und eigener Wert (`2-ergebnis`, gescrollt). „Vergleichen mit echten Verkäufen“
 4. Sammlung mit Regalen und Gesamtwert (`3-sammlung`). „Deine Sammlung, als Spanne“
 5. Merkmal-Checkliste (`5-detail`). „Hinweise auf Original oder Nachbildung“
-6. Leitfäden (`6-leitfaeden`). „Sieben Leitfäden, auch ohne Netz“
+6. Leitfäden (`6-leitfaeden`). „Acht Leitfäden, auch ohne Netz“
 
 ## Hinweise für die Apple-Prüfung (Entwurf)
 

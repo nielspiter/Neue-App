@@ -4,6 +4,10 @@ Auftrag: `koordination/start/fundwert.md` und Leitbild-Verfahren (`docs/LEITBILD
 Projekt-id: `fundwert` (https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fundwert). Zweig `claude/fundwert-leitbild` (von `claude/project-thread-hebc7k`),
 Commits `[skip ci]`. Entscheidungen: `koordination/entscheidungen/fundwert.md` (cznay1). Projektseite nur über `koordination/projektseite/projekte/fundwert.json`.
 
+## Stand 28.12.2026
+- Nachbesserung N1 bis N4 und 11 kleine Punkte gebaut (siehe `VERLAUF.md`). Prüflauf über den Wegwerf-Zweig `claude/pruef-fundwert1`.
+- Vor einer neuen Testversion: Rezepte `antique` und `furniture` veröffentlichen (neues Feld `clarify_before_sale`, Preisstufen ab 1). Ohne das greift in der App nur die feste Wortliste.
+
 ## Stand
 - App ist schon weit (Sammelzweig): Bestimmen mit bis zu 4 Fotos, Flohmarkt-Urteil, Sammlung/Vitrine, Bereich Möbel, Fragen zum Stück, 908 Texte DE/EN.
 - Leitbild **AntiqSnap** (Abgleich Curio), WorthPoint als vorläufiger Führer verworfen (Begründung `LEITBILD.md` Abschnitt 1).

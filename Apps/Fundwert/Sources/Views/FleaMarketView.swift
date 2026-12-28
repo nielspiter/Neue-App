@@ -48,7 +48,7 @@ struct FleaMarketView: View {
                         onCheck(price)
                     }
                     .buttonStyle(.haupt)
-                    .disabled(price < 1)
+                    .disabled(price <= 0)
                     if finds.isEmpty {
                         Text(T("flea.tips.2")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                             .fixedSize(horizontal: false, vertical: true)
@@ -115,7 +115,7 @@ struct FleaRow: View {
             Text(T(find.paidPrice > 0 ? "flea.paid" : "flea.asking", Geld.format(find.standpreis, currency: currency)))
                 .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).monospacedDigit().lineLimit(1)
             if let call = Valuation.priceCall(for: find) {
-                StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color)
+                StatusPunkt(text: Klaerung.fuer(find).isEmpty ? T("flea.status.\(call.rawValue)") : T("clear.title"), color: call.color)
             }
         }
         .contentShape(Rectangle())
