@@ -551,9 +551,9 @@
 "inbox.read" = "Read the odometer";
 "difference.check" = "No trip forgotten, only a measuring deviation";
 "difference.checked" = "Checked on %@: no trip forgotten, only a measuring deviation (own statement).";
-"difference.fill" = "Add the missing trip";
+"difference.fill" = "Add a forgotten trip";
 "difference.correct" = "Correct the reading";
-"difference.rule" = "Only small differences can be confirmed: up to about 1 km plus 2% of the distance measured since the last odometer reading, 10 km at most. Kilometres and readings stay unchanged. The confirmation appears with its date in the PDF, the spreadsheet and the change log. Whether it is sufficient is up to the tax office.";
+"difference.rule" = "Only add trips that really took place. Only small differences can be confirmed: up to about 1 km plus 3% of the distance measured since the last odometer reading, 10 km at most. Kilometres and readings stay unchanged. The confirmation appears with its date in the PDF, the spreadsheet and the change log. The total of confirmed differences counts: if it gets too large in a month or year, it stays on the list to check. Whether the confirmation is sufficient is up to the tax office.";
 "difference.checked.count" = "%ld measuring deviations checked";
 "difference.checked.count.one" = "%ld measuring deviation checked";
 "inbox.head.checked" = "All in the book, %ld measuring deviations checked";
@@ -565,6 +565,12 @@
 "change.check" = "%@: no trip forgotten, only a measuring deviation (own statement)";
 "reason.check.undone" = "Confirmation withdrawn";
 "reason.check.lapsed" = "Trip or reading in this section changed";
+"difference.checked.sum" = "%@ in total";
+"difference.checked.part" = "Of which checked (own statement)";
+"gap.maybe.title" = "The odometer shows %@ km more";
+"gap.maybe.line" = "A forgotten trip or only a measuring deviation.";
+"gap.maybe.action" = "Clarify";
+"inbox.deviating" = "Check trip";
 "kern.paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "kern.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "kern.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";

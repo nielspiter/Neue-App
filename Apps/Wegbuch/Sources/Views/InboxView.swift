@@ -270,7 +270,7 @@ struct InboxView: View {
         return {
             switch step {
             case .gap(let gap):
-                sheet = .closing(gap, trips: store.trips)
+                sheet = .closing(gap, trips: store.trips, vehicleID: store.drivingVehicleID)
             case .trip(let trip):
                 // Gerade erst eingetragen: jetzt ins Buch, damit das Blatt den gültigen Stand zeigt.
                 if store.pending.contains(trip.id) { store.commitPending() }
@@ -505,7 +505,7 @@ struct InboxView: View {
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(gap.km), km: gap.km,
                       start: gap.fromKm, end: gap.toKm, beforeKm: around.beforeKm, afterKm: around.afterKm)
             if !gap.tripIDs.isEmpty || gap.mayBeMeasuring { Text(ReportBuilder.gapText(gap)).wegNote().wegMargin().padding(.top, 12) }
-            Button(Sheet.closingTitle(gap)) { sheet = .closing(gap, trips: store.trips) }
+            Button(Sheet.closingTitle(gap)) { sheet = .closing(gap, trips: store.trips, vehicleID: store.drivingVehicleID) }
                 .buttonStyle(WegButtonStyle())
                 .wegMargin()
                 .padding(.top, 20)
@@ -536,7 +536,17 @@ struct InboxView: View {
                 .accessibilityElement(children: .combine)
                 .padding(.top, 14)
             }
-            if state.hasDifferences { WegRow(T("inbox.differences")) { sheet = .differences(nil, T("inbox.differences.all")) }.padding(.top, 8) }
+            if let trip = state.deviating {
+                WegRow(T("inbox.deviating"), sub: trip.localStart.dayYear + ", " + TripText.deviation(trip, trips: store.trips)) { sheet = .edit(trip) }
+                    .padding(.top, 8)
+            }
+            if state.hasDifferences {
+                WegRow(T("inbox.differences"), sub: state.checkedText) {
+                    sheet = .differences(nil, T("inbox.differences.all"), vehicleID: store.drivingVehicleID)
+                }
+                .padding(.top, 8)
+            }
+            if state.plateMissing { WegRow(T("report.needs.plate")) { openReport(0) }.padding(.top, 8) }
             if state.needsReading { WegRow(T("inbox.read")) { sheet = .odometer }.padding(.top, 8) }
             Button(T("plus.record")) { sheet = .record }
                 .buttonStyle(WegButtonStyle(kind: isOver ? .soft : .main))
@@ -748,6 +758,14 @@ struct InboxState {
     private(set) var needsReading = false
     /// Unterschiede zum Tacho, offene oder bestätigte: Der Weg dorthin steht mit da.
     private(set) var hasDifferences = false
+    /// Zahl der als Messabweichung bestätigten Abschnitte.
+    private(set) var checked = 0
+    /// Was davon geprüft ist, mit der Summe in Kilometern.
+    private(set) var checkedText: String?
+    /// Die jüngste Fahrt, deren Tacho deutlich von den gemessenen Kilometern abweicht.
+    private(set) var deviating: Trip?
+    /// Auch das Kennzeichen steht in der Prüfliste.
+    private(set) var plateMissing = false
     /// „lückenlos“ unter dem Bild: nie, solange irgendwo im Buch eine Messabweichung nur bestätigt ist.
     private(set) var isSeamless = false
     /// Der Monat im Bild, wenn nichts offen ist.
@@ -758,7 +776,7 @@ struct InboxState {
         stand = store.suggestedOdoStart(vehicleID: vehicleID)
         let incomplete = store.incompleteTrips.count
         let mine = store.trips.filter { !$0.deleted && $0.vehicleID == vehicleID }
-        let gaps = Rules.gaps(mine, readings: store.readings, vehicleID: vehicleID, startingInMonthOf: now)
+        let gaps = Rules.gaps(mine, readings: store.readings, vehicleID: vehicleID, startingInMonthOf: now, checks: store.checks)
         var first: OdometerGap?
         isPressing = open.first.map { Rules.daysLeft($0, now: now) <= 1 } ?? false
         if let running = store.running {
@@ -775,8 +793,9 @@ struct InboxState {
             line = nil
         } else if let gap = gaps.first {
             kind = .gaps
-            title = T("gap.title", gap.km.kmShort)
-            line = gaps.count > 1 ? TN("trips.gaps", gaps.count) : T("inbox.head.gaps")
+            // Kann es ein Messfehler sein, fehlt vielleicht gar keine Fahrt.
+            title = T(gap.mayBeMeasuring ? "gap.maybe.title" : "gap.title", gap.km.kmShort)
+            line = gaps.count > 1 ? TN("trips.gaps", gaps.count) : T(gap.mayBeMeasuring ? "gap.maybe.line" : "inbox.head.gaps")
             first = gap
         } else if mine.isEmpty {
             kind = .first
@@ -787,13 +806,17 @@ struct InboxState {
             // Eingeordnet heißt noch nicht vollständig: „Alles im Buch“ nur, wenn der Tacho es belegt.
             let book: BookState = Rules.bookState(store.roadTrips, readings: store.readings, vehicleID: vehicleID, now: now,
                                                   checks: store.checks)
-            title = !book.isWhole ? T("inbox.head.sorted") : book.checked > 0 ? TN("inbox.head.checked", book.checked) : T("inbox.head.done")
+            plateMissing = store.drivingVehicle?.plate.trimmed.isEmpty ?? true
+            title = !book.isWhole || plateMissing ? T("inbox.head.sorted") : book.checked > 0 ? TN("inbox.head.checked", book.checked) : T("inbox.head.done")
             hasDifferences = book.hasDifferences
-            let notes: [String] = Self.notes(book)
+            checked = book.checked
+            checkedText = ReportBuilder.checkedText(book.checked, book.checkedKm)
+            deviating = book.deviating.first
+            let notes: [String] = Self.notes(book) + (plateMissing ? [T("report.needs.plate")] : [])
             line = notes.isEmpty ? nil : notes.joined(separator: "\n")
             needsReading = book.needsReading
             month = book.month
-            isSeamless = book.checked == 0 && (book.month?.isSeamless ?? false)
+            isSeamless = book.checked == 0 && book.deviating.isEmpty && book.deviations == 0 && (book.month?.isSeamless ?? false)
         }
         self.gap = first
     }
@@ -803,11 +826,18 @@ struct InboxState {
         var result: [String] = []
         if book.conflicts > 0 { result.append(TN("report.needs.conflicts", book.conflicts)) }
         if book.overlaps > 0 { result.append(TN("report.needs.overlaps", book.overlaps)) }
+        let deviations: Int = book.deviating.count + book.deviations
+        if deviations > 0 { result.append(TN("report.needs.deviations", deviations)) }
         if let other = book.other {
             var parts: [String] = []
-            if other.missing > 0 { parts.append(T("gap.missing", other.missing.kmShort)) }
+            if other.missing > 0 { parts.append(T(other.isDoubt ? "gap.maybe.title" : "gap.missing", other.missing.kmShort)) }
             if !other.differenceKm.isEmpty { parts.append(T("report.difference") + " " + ReportBuilder.differenceValue(other.differenceKm)) }
             result.append(other.date.monthTitle + ": " + parts.joined(separator: ", "))
+        }
+        // Nennt schon ein Monat seinen Unterschied, ist die Summe dieselbe Sache.
+        if let drift = book.drift, book.other == nil, book.month?.differenceKm.isEmpty ?? true {
+            let period: String = (drift.isYear ? ReportBuilder.year(containing: drift.date) : ReportBuilder.month(containing: drift.date)).title
+            result.append(period.capitalizedFirst + ": " + T("report.needs.drift") + " " + ReportBuilder.differenceValue([drift.km]))
         }
         if book.needsReading { result.append(T("inbox.unread")) }
         return result
@@ -818,9 +848,9 @@ extension Rules {
     /// Lücken, nach denen im Monat von `date` weitergefahren oder der Stand abgelesen wurde (ältere mahnt die Startseite nicht
     /// mehr an).
     static func gaps(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, startingInMonthOf date: Date,
-                     calendar: Calendar = .current) -> [OdometerGap] {
+                     calendar: Calendar = .current, checks: [DifferenceCheck] = []) -> [OdometerGap] {
         guard let month = calendar.dateInterval(of: .month, for: date) else { return [] }
-        return gaps(trips, readings: readings, vehicleID: vehicleID, in: month)
+        return spans(trips, readings: readings, vehicleID: vehicleID, in: month, checks: checks).filter(\.isGap).map(\.gap)
     }
 }
 

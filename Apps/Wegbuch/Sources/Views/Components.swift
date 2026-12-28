@@ -99,6 +99,12 @@ struct TripDoubts: View {
 
 /// Texte rund um eine Fahrt.
 enum TripText {
+    /// „gemessen 12 km, Tacho 52 km“.
+    static func deviation(_ trip: Trip, trips: [Trip]) -> String {
+        guard let found = Rules.kmDeviation(trip, trips: trips) else { return "" }
+        return T("trip.deviation.km", found.measured.kmShort, found.odo.kmShort)
+    }
+
     static func route(_ trip: Trip) -> String {
         let parts = [trip.from, trip.to].filter { !$0.trimmed.isEmpty }
         // Der Pfeil bleibt beim Ziel, nie allein am Zeilenende.

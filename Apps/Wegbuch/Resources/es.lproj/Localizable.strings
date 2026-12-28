@@ -551,9 +551,9 @@
 "inbox.read" = "Anotar el cuentakilómetros";
 "difference.check" = "Ningún viaje olvidado, solo desviación de medición";
 "difference.checked" = "Revisado el %@: ningún viaje olvidado, solo desviación de medición (declaración propia).";
-"difference.fill" = "Añadir el viaje que falta";
+"difference.fill" = "Añadir un viaje olvidado";
 "difference.correct" = "Corregir la lectura";
-"difference.rule" = "Solo se pueden confirmar diferencias pequeñas: hasta 1 km aproximadamente más el 2 % de la distancia medida desde la última lectura, 10 km como máximo. Los kilómetros y las lecturas no cambian. La confirmación aparece con su fecha en el PDF, la tabla y el registro de cambios. Hacienda decide si es suficiente.";
+"difference.rule" = "Añade solo viajes que hiciste de verdad. Solo se pueden confirmar diferencias pequeñas: hasta 1 km aproximadamente más el 3 % de la distancia medida desde la última lectura, 10 km como máximo. Los kilómetros y las lecturas no cambian. La confirmación aparece con su fecha en el PDF, la tabla y el registro de cambios. El total de diferencias confirmadas cuenta: si es demasiado grande en un mes o un año, queda pendiente de revisar. Hacienda decide si la confirmación es suficiente.";
 "difference.checked.count" = "%ld desviaciones de medición revisadas";
 "difference.checked.count.one" = "%ld desviación de medición revisada";
 "inbox.head.checked" = "Todo en el libro, %ld desviaciones de medición revisadas";
@@ -565,6 +565,12 @@
 "change.check" = "%@: ningún viaje olvidado, solo desviación de medición (declaración propia)";
 "reason.check.undone" = "Confirmación retirada";
 "reason.check.lapsed" = "Viaje o lectura modificados en este tramo";
+"difference.checked.sum" = "%@ en total";
+"difference.checked.part" = "De ello, revisado (declaración propia)";
+"gap.maybe.title" = "El cuentakilómetros marca %@ km más";
+"gap.maybe.line" = "Un viaje olvidado o solo una desviación de medición.";
+"gap.maybe.action" = "Aclarar";
+"inbox.deviating" = "Revisar el viaje";
 "kern.paywall.unavailable" = "No se pudieron cargar las suscripciones. Comprueba tu conexión a internet.";
 "kern.trial.reminder.detail" = "Te avisaremos con una notificación de que la prueba termina pronto.";
 "kern.trial.reminder.detail.ask" = "Si permites las notificaciones, te avisaremos de que la prueba termina pronto.";

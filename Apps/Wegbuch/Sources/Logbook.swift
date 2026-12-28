@@ -226,9 +226,11 @@ struct StandSection: Equatable, Hashable, Sendable {
     var isClosed = false
     /// Kilometer mit gerechneten Ständen oder ohne Stand.
     var measured: Double = 0
-    /// Tacho minus Fahrten, soweit es keine Lücke ist.
+    /// Tacho minus Fahrten.
     var differenceKm: Double = 0
-    /// Klein genug und ohne Lücke: Es kann eine reine Messabweichung sein.
+    /// Spielraum durch gerundete Stände (`StandSpan.rounding`).
+    var rounding: Double = 0
+    /// Klein genug: Es kann eine reine Messabweichung sein.
     var isCheckable = false
 }
 
@@ -364,10 +366,10 @@ enum Rules {
     /// Lücken unter dieser Größe (Rundung des Tachos) werden nicht gemeldet.
     static let gapTolerance = 1.0
 
-    /// Größter Unterschied, der sich als Messabweichung bestätigen lässt. Es gilt dieselbe Grenze wie zwischen Unterschied und Lücke:
-    /// Was darüber liegt, zeigt die App als fehlende Fahrt und darf nicht zugleich als harmlos gelten. Mehr als 10 km nie, das ist auch
-    /// nach langer Strecke eine Fahrt.
+    /// Größter Unterschied, der sich als Messabweichung bestätigen lässt: soweit die App selbst einen Messfehler für möglich hält
+    /// (`checkShare`, dieselbe Grenze wie `mayBeMeasuring`). Mehr als 10 km nie, das ist auch nach langer Strecke eine Fahrt.
     static let checkMaximum = 10.0
+    static let checkShare = 0.03
 
     /// So weit dürfen Tacho und `measured` gemessene Kilometer auseinanderliegen: 2 Prozent der Strecke laut Tacho, dazu 1 km, weil ein
     /// Tacho nur ganze Kilometer zeigt.
@@ -582,7 +584,7 @@ enum Rules {
             let rounding: Double = group.map { result[$0].rounding }.max() ?? 0
             let limit: Double = tolerance(measured) + rounding
             // Bis 3 Prozent bleibt es eine Lücke, der Text sagt aber dazu, dass es ein Messfehler sein kann.
-            let doubt: Double = tolerance(measured, share: 0.03) + rounding
+            let doubt: Double = tolerance(measured, share: checkShare) + rounding
             for sign in [1.0, -1.0] {
                 var sum: Double = 0
                 for index in group.filter({ result[$0].gap.km * sign > result[$0].tolerance }).sorted(by: { abs(result[$0].gap.km) < abs(result[$1].gap.km) }) {
@@ -596,18 +598,22 @@ enum Rules {
         for (_, group) in Dictionary(grouping: result.indices, by: { section[$0] }) {
             var own: StandSection = sections[section[group[0]]]
             own.measured = calculatedKm[section[group[0]]] + group.reduce(0) { $0 + result[$1].gap.inTrips }
-            own.differenceKm = group.reduce(0) { $0 + result[$1].difference }
-            let size: Double = group.reduce(0) { $0 + abs(result[$1].difference) }
-            let rounding: Double = group.map { result[$0].rounding }.max() ?? 0
-            own.isCheckable = own.isClosed && size > 0.001 && size <= min(checkMaximum, tolerance(own.measured) + rounding)
-                && !group.contains { result[$0].isGap || result[$0].isDeviation }
+            own.differenceKm = group.reduce(0) { $0 + result[$1].gap.km }
+            own.rounding = group.map { result[$0].rounding }.max() ?? 0
+            let size: Double = group.reduce(0) { $0 + abs(result[$1].gap.km) }
+            own.isCheckable = own.isClosed && size > 0.001 && size <= min(checkMaximum, tolerance(own.measured, share: checkShare) + own.rounding)
+                && !group.contains { (result[$0].isGap || result[$0].isDeviation) && !result[$0].gap.mayBeMeasuring }
                 && !doubled.contains { own.fromTime <= $0.gap.fromTime && $0.gap.fromTime < own.toTime }
             let check: DifferenceCheck? = !own.isCheckable ? nil : checks.first {
                 $0.isActive && $0.vehicleID == vehicleID && $0.covers(own) && $0.mark == mark(own, trips: mine, readings: readings, vehicleID: vehicleID)
             }
             for index in group {
                 result[index].section = own
-                if abs(result[index].difference) > 0.001 { result[index].checkedTime = check?.time }
+                guard let check, abs(result[index].gap.km) > 0.001 else { continue }
+                // Bestätigt ist es keine Lücke mehr, sondern ein Unterschied. Die Kilometer bleiben dieselben.
+                result[index].checkedTime = check.time
+                result[index].isMeasuring = true
+                result[index].gap.mayBeMeasuring = false
             }
         }
         let known: Set<String?> = Set(mine.map(\.timeZone))
@@ -648,6 +654,40 @@ enum Rules {
     /// Zahl der bestätigten Abschnitte.
     static func checkedCount(_ spans: [StandSpan]) -> Int {
         Set(spans.filter { $0.checkedTime != nil }.compactMap(\.section)).count
+    }
+
+    /// Summe der bestätigten Abweichungen, je Abschnitt einmal; heben sie sich auf, stehen Mehr und Weniger da.
+    static func checkedKm(_ spans: [StandSpan]) -> [Double] {
+        let km: [Double] = spans.filter { $0.checkedTime != nil }.map(\.difference)
+        let sum: Double = km.reduce(0, +)
+        guard abs(sum) < 1, km.contains(where: { abs($0) >= 1 }) else { return km.isEmpty ? [] : [sum] }
+        return [km.filter { $0 > 0 }.reduce(0, +), km.filter { $0 < 0 }.reduce(0, +)].filter { $0 != 0 }
+    }
+
+    /// Was einzeln Messungenauigkeit ist, kann sich summieren: Kilometer, wenn es im Zeitraum zu viele sind, sonst 0. Doppeltes und
+    /// einzelne Abweichungen sind eigene Punkte. Unbestätigte dürfen 1 km und 2 Prozent ausmachen, zusammen mit bestätigten 3 Prozent:
+    /// So viel erlaubt schon die einzelne Bestätigung, weniger wäre ein Widerspruch.
+    static func drift(_ spans: [StandSpan], driven: Double) -> Double {
+        let counted: [StandSpan] = spans.filter { !$0.isGap && !$0.isDoubled && !$0.isDeviation }
+        let checked: [StandSpan] = counted.filter { $0.checkedTime != nil }
+        let all: Double = counted.reduce(0) { $0 + $1.difference }
+        let open: Double = all - checked.reduce(0) { $0 + $1.difference }
+        if !checked.isEmpty {
+            // Ein Abschnitt kann im Monat davor begonnen haben: Seine Kilometer zählen für die Grenze mit.
+            let sections = Set(checked.compactMap(\.section))
+            let measured: Double = max(driven - all, sections.reduce(0) { $0 + $1.measured })
+            if abs(all) > tolerance(measured, share: checkShare) + (sections.map(\.rounding).max() ?? 0) { return all }
+        }
+        return abs(open) > tolerance(driven - open) ? open : 0
+    }
+
+    /// Fahrten, deren Tacho deutlich von den gemessenen Kilometern abweicht (`kmDeviation`), älteste zuerst.
+    static func kmDeviations(_ trips: [Trip], vehicleID: String) -> [Trip] {
+        let mine: [Trip] = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }
+        let recognised: [Trip] = mine.filter { $0.origin == .automatic }
+        // Andere Fahrten zählen nur, wenn die Fahrt selbst nicht gemessen ist.
+        return mine.filter { kmDeviation($0, trips: ($0.gpsKm ?? $0.routeKm) == nil ? recognised : []) != nil }
+            .sorted { $0.startTime < $1.startTime }
     }
 
     /// Die eine Regel für Tage und Monate: Eine Fahrt zählt an dem Tag, den die Uhr vor Ort beim Losfahren zeigte, ein abgelesener

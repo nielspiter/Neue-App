@@ -322,18 +322,18 @@ struct TripsView: View {
         } words: {
             layout {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
+                    Text(T(gap.mayBeMeasuring ? "gap.maybe.title" : "gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
                     Text(T("range", gap.fromKm.odo, gap.toKm.odo)).weg(.note).foregroundStyle(W.mute)
                     if !gap.tripIDs.isEmpty || gap.mayBeMeasuring { Text(ReportBuilder.gapText(gap)).weg(.note).foregroundStyle(W.mute) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-                Button(Sheet.closingTitle(gap)) { sheet = .closing(gap, trips: store.trips) }
+                Button(Sheet.closingTitle(gap)) { sheet = .closing(gap, trips: store.trips, vehicleID: store.activeVehicleID) }
                     .buttonStyle(WegSmallButtonStyle(ink: W.acText))
                     .lineLimit(1)
                     .fixedSize()
-                    .accessibilityHint(gap.tripIDs.isEmpty ? T("gap.hint") : "")
+                    .accessibilityHint(gap.tripIDs.isEmpty && !gap.mayBeMeasuring ? T("gap.hint") : "")
             }
         }
     }

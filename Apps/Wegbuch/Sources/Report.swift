@@ -146,6 +146,11 @@ enum ReportBuilder {
         return differenceText(span) + " " + T("difference.checked", Date(timeIntervalSince1970: time).dayYear)
     }
 
+    /// „3 Messabweichungen geprüft, zusammen +12 km“; `nil`, wenn keine bestätigt ist.
+    static func checkedText(_ count: Int, _ km: [Double]) -> String? {
+        count == 0 ? nil : TN("difference.checked.count", count) + ", " + T("difference.checked.sum", differenceValue(km))
+    }
+
     /// Kilometer mit Vorzeichen.
     static func signed(_ km: Double) -> String { (km < 0 ? "−" : "+") + abs(km).km }
 
@@ -193,6 +198,9 @@ enum ReportBuilder {
             (T("report.missingKm"), counted(check.gapKm, check.gaps))
         ]
         if abs(sum.difference) >= 0.05 { result.append((T("report.difference"), signed(sum.difference) + " km")) }
+        // Nur zur Auskunft: Die geprüften stecken im Unterschied schon drin.
+        if let text = checkedText(facts.checked, facts.checkedKm) { result.append((T("difference.checked.part"), text)) }
+        if check.driftKm != 0 { result.append((T("report.needs.drift"), differenceValue([check.driftKm]))) }
         result.append((T("report.drivenAll"), sum.driven.km + " km"))
         // Reicht die Strecke zwischen zwei Ständen über die Grenze des Zeitraums, passen Stände und Summe nur hiermit zusammen.
         if facts.earlierKm > 0 { result.append((T("report.earlierKm"), facts.earlierKm.km + " km")) }
@@ -372,8 +380,18 @@ enum ReportBuilder {
                          (style.number(span.difference), true), (T("report.difference"), false), ("", false), ("", false), ("", false),
                          ("", false), (differenceNote(span), false)])
         }
+        // Die Summe der geprüften steht als Vermerk, ohne Zahl in der Kilometerspalte: Dort zählt schon jede Zeile einzeln.
+        let notes: [String] = [checkedText(facts.checked, facts.checkedKm),
+                               facts.check.driftKm == 0 ? nil : T("report.needs.drift") + ": " + differenceValue([facts.check.driftKm])].compactMap { $0 }
+        let total: [String] = notes.map { note in
+            var cells: [(text: String, isNumber: Bool)] = tableColumns.map { _ in ("", false) }
+            cells[5].text = car
+            cells[11].text = T("report.difference")
+            cells[16].text = note
+            return line(cells)
+        }
         let header: String = tableColumns.map { field(T($0)) }.joined(separator: style.separator)
-        return ([header] + lines + rest).joined(separator: "\n")
+        return ([header] + lines + rest + total).joined(separator: "\n")
     }
 
     /// CSV-Datei mit Kennzeichen für UTF-8 am Anfang, damit Excel Umlaute richtig zeigt.

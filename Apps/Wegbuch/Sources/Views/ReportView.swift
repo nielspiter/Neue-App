@@ -245,8 +245,10 @@ struct ReportView: View {
         return VStack(alignment: .leading, spacing: 0) {
             // Keine Aufgabe, nur eine Auskunft: deshalb ohne Zeichen und über der Überschrift. Ist die Summe ein Prüfpunkt, steht sie dort.
             if check.driftKm == 0 && (!facts.differenceKm.isEmpty || facts.checked > 0) {
-                WegRow(T("report.difference"), sub: facts.checked > 0 ? TN("difference.checked.count", facts.checked) : nil,
-                       value: facts.differenceKm.isEmpty ? "" : ReportBuilder.differenceValue(facts.differenceKm)) { sheet = .differences(period.interval, period.title) }
+                WegRow(T("report.difference"), sub: ReportBuilder.checkedText(facts.checked, facts.checkedKm),
+                       value: facts.differenceKm.isEmpty ? "" : ReportBuilder.differenceValue(facts.differenceKm)) {
+                    sheet = .differences(period.interval, period.title, vehicleID: store.activeVehicleID)
+                }
                     .padding(.bottom, check.isEmpty ? 0 : 14)
             }
             if facts.isComplete {
@@ -263,9 +265,9 @@ struct ReportView: View {
                 }
             }
             if check.gaps > 0 {
-                WegRow(TN("report.needs.gaps", check.gaps), value: T("report.km", check.gapKm.kmShort), mark: .hole) {
+                WegRow(TN("report.needs.gaps", check.gaps), sub: gaps.contains(where: \.mayBeMeasuring) ? T("gap.maybe") : nil, value: T("report.km", check.gapKm.kmShort), mark: .hole) {
                     // Eine einzige Lücke gleich schließen, sonst in „Fahrten“ auswählen.
-                    if gaps.count == 1, let gap = gaps.first { sheet = .closing(gap, trips: store.trips) } else { openTab("trips") }
+                    if gaps.count == 1, let gap = gaps.first { sheet = .closing(gap, trips: store.trips, vehicleID: store.activeVehicleID) } else { openTab("trips") }
                 }
             }
             if check.conflicts > 0 {
@@ -275,11 +277,21 @@ struct ReportView: View {
                 WegRow(TN("report.needs.overlaps", check.overlaps), mark: .open) { openTab("trips") }
             }
             if check.deviations > 0 {
-                WegRow(TN("report.needs.deviations", check.deviations), mark: .open) { openTab("trips") }
+                WegRow(TN("report.needs.deviations", check.deviations), mark: .open) {
+                    // Eine einzige Fahrt gleich öffnen.
+                    if check.deviations == 1, let trip = facts.trips.first(where: { facts.deviations.contains($0.id) }) {
+                        sheet = .edit(trip)
+                    } else if facts.deviations.isEmpty {
+                        sheet = .differences(period.interval, period.title, vehicleID: store.activeVehicleID)
+                    } else {
+                        openTab("trips")
+                    }
+                }
             }
             if check.driftKm != 0 {
-                WegRow(T("report.needs.drift"), value: ReportBuilder.differenceValue([check.driftKm]), mark: .open) {
-                    sheet = .differences(period.interval, period.title)
+                WegRow(T("report.needs.drift"), sub: ReportBuilder.checkedText(facts.checked, facts.checkedKm),
+                       value: ReportBuilder.differenceValue([check.driftKm]), mark: .open) {
+                    sheet = .differences(period.interval, period.title, vehicleID: store.activeVehicleID)
                 }
             }
             if check.plateMissing {
@@ -358,7 +370,7 @@ struct DifferencesPage: View {
             Rules.spans(store.trips, readings: store.readings, vehicleID: vehicleID, in: $0, checks: store.checks)
         } ?? Rules.spans(store.trips, readings: store.readings, vehicleID: vehicleID, checks: store.checks)
         // Neueste oben; was noch offen ist, zuerst.
-        return all.filter { abs($0.difference) >= 0.05 }.sorted {
+        return all.filter { (abs($0.difference) >= 0.05) || ($0.isGap && $0.gap.mayBeMeasuring) }.sorted {
             ($0.checkedTime == nil ? 1 : 0, $0.gap.toTime) > ($1.checkedTime == nil ? 1 : 0, $1.gap.toTime)
         }
     }
@@ -388,7 +400,7 @@ struct DifferencesPage: View {
                     Text(ReportBuilder.differenceNote(span)).wegNote()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text(ReportBuilder.differenceValue([span.difference])).weg(.cellFigure).foregroundStyle(W.fg).fixedSize()
+                Text(ReportBuilder.differenceValue([span.gap.km])).weg(.cellFigure).foregroundStyle(W.fg).fixedSize()
             }
             .accessibilityElement(children: .combine)
             actions(span)
@@ -408,7 +420,10 @@ struct DifferencesPage: View {
                 }
             }
             // Zeigt der Tacho weniger als die Fahrten, fehlt keine Fahrt.
-            if span.difference > 0 {
+            if span.gap.km > 0 {
+                if !span.isDoubled, let trip = Rules.nextToComplete(span.gap, trips: store.trips) {
+                    WegTextButton(title: T("gap.stands")) { onOpen(trip.isOpen ? .edit(trip) : .complete(trip)) }
+                }
                 WegTextButton(title: T("difference.fill")) {
                     onOpen(span.gap.tripIDs.isEmpty ? .fillGap(span.gap.fromKm, span.gap.toKm) : .newTrip)
                 }
@@ -428,7 +443,7 @@ struct DifferencesPage: View {
         guard let trip = store.trips.first(where: {
             !$0.deleted && $0.vehicleID == vehicleID
                 && (($0.startTime == section.toTime && $0.odoStart == section.toKm) || ($0.endTime == section.toTime && $0.odoEnd == section.toKm))
-        }) else { return nil }
+        }) ?? store.trips.first(where: { $0.id == (span.gap.beforeTripID ?? span.gap.afterTripID) }) else { return nil }
         return { onOpen(.edit(trip)) }
     }
 }

@@ -18,18 +18,22 @@ enum Sheet: Identifiable {
     case complete(Trip)
     case odometer
     case record
-    /// Unterschiede zum Tacho in einem Zeitraum (nil = ganzes Buch) und dessen Name.
-    case differences(DateInterval?, String)
+    /// Unterschiede zum Tacho in einem Zeitraum (nil = ganzes Buch), dessen Name und das Fahrzeug.
+    case differences(DateInterval?, String, vehicleID: String)
 
     /// Weg, eine Lücke zu schließen: Stehen dazwischen Fahrten ohne Tachostand, deren Stände der Reihe nach ergänzen, sonst würden
     /// dieselben Kilometer ein zweites Mal eingetragen.
-    static func closing(_ gap: OdometerGap, trips: [Trip]) -> Sheet {
+    /// Kann es auch ein Messfehler sein, führt der Weg zur Seite mit allen Möglichkeiten: Sonst trüge jemand eine Fahrt ein, die es nie gab.
+    static func closing(_ gap: OdometerGap, trips: [Trip], vehicleID: String) -> Sheet {
+        if gap.mayBeMeasuring { return .differences(nil, T("inbox.differences.all"), vehicleID: vehicleID) }
         guard let trip = Rules.nextToComplete(gap, trips: trips) else { return .fillGap(gap.fromKm, gap.toKm) }
         return trip.isOpen ? .edit(trip) : .complete(trip)
     }
 
     /// Beschriftung dazu.
-    static func closingTitle(_ gap: OdometerGap) -> String { gap.tripIDs.isEmpty ? T("gap.fill") : T("gap.stands") }
+    static func closingTitle(_ gap: OdometerGap) -> String {
+        gap.mayBeMeasuring ? T("gap.maybe.action") : gap.tripIDs.isEmpty ? T("gap.fill") : T("gap.stands")
+    }
 
     var id: String {
         switch self {
@@ -125,10 +129,8 @@ struct RootView: View {
                 }
             case .record:
                 RecordSheet()
-            case .differences(let interval, let period):
-                // Der Bericht zeigt das gewählte Fahrzeug, der Eingang das, mit dem gefahren wird.
-                DifferencesPage(interval: interval, period: period,
-                                vehicleID: interval == nil ? store.drivingVehicleID : store.activeVehicleID) { next in
+            case .differences(let interval, let period, let vehicleID):
+                DifferencesPage(interval: interval, period: period, vehicleID: vehicleID) { next in
                     sheet = nil
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { open(next) }
                 }
@@ -261,11 +263,11 @@ struct RootView: View {
             let gap = Rules.gaps(store.trips, readings: store.readings, vehicleID: store.drivingVehicleID).first { !$0.tripIDs.isEmpty }
             guard name != "stands", let gap, let next = Rules.nextToComplete(gap, trips: store.trips) else { break }
             if name == "standsForm" {
-                sheet = .closing(gap, trips: store.trips)
+                sheet = .closing(gap, trips: store.trips, vehicleID: store.drivingVehicleID)
             } else if let proposal = Rules.odoProposal(for: next, trips: store.trips, readings: store.readings) {
                 store.update(Rules.taking(proposal, for: next), reason: T("reason.completed"))
             }
-        case "difference", "differences", "unread", "checked", "checkedList":
+        case "difference", "differences", "unread", "checked", "checkedList", "doubt", "doubtList":
             // Eine lange Fahrt mit gerechnetem Ende, danach abgelesen: Der Tacho zeigt 2 km mehr (mit `-shotAllDone YES`).
             let id = store.drivingVehicleID
             var trip = DemoData.detected(store)[1]
@@ -275,12 +277,25 @@ struct RootView: View {
             store.add(trip, now: trip.end)
             guard let proposal = Rules.odoProposal(for: trip, trips: store.trips, readings: store.readings) else { break }
             store.update(Rules.taking(proposal, for: trip), reason: T("reason.completed"))
-            // `unread`: danach nicht mehr abgelesen.
-            if name != "unread" { store.addReading(OdometerReading(vehicleID: id, time: DemoData.at(12, 21, 20, 0), value: proposal.end + 2)) }
+            // `unread`: danach nicht mehr abgelesen. `doubt`: so viel mehr, dass es eine Fahrt oder ein Messfehler sein kann.
+            func read(_ more: Double) -> OdometerReading { OdometerReading(vehicleID: id, time: DemoData.at(12, 21, 20, 0), value: proposal.end + more) }
+            let more: Double = !name.hasPrefix("doubt") ? 2 : (3...10).map(Double.init).first { km in
+                Rules.gaps(store.trips, readings: store.readings + [read(km)], vehicleID: id).contains(where: \.mayBeMeasuring)
+            } ?? 5
+            if name != "unread" { store.addReading(read(more)) }
             if name.hasPrefix("checked"), let span = Rules.spans(store.trips, readings: store.readings, vehicleID: id).last(where: {
                 $0.section?.isCheckable ?? false
             }) { store.confirmDifference(span, vehicleID: id) }
-            if name == "differences" || name == "checkedList" { sheet = .differences(nil, T("inbox.differences.all")) }
+            if name == "differences" || name.hasSuffix("List") { sheet = .differences(nil, T("inbox.differences.all"), vehicleID: id) }
+        case "deviation":
+            // Eine Fahrt vergessen, die nächste erkannt, das Ende abgelesen: gemessen 12 km, Tacho 52 km.
+            var trip = DemoData.detected(store)[1]
+            trip.gpsKm = 12
+            trip.odoStart = store.suggestedOdoStart(vehicleID: store.drivingVehicleID)
+            trip.odoEnd = trip.odoStart.map { $0 + 52 }
+            trip.startTime = DemoData.at(12, 22, 18, 0)
+            trip.endTime = DemoData.at(12, 22, 18, 24)
+            store.add(trip, now: trip.end)
         case "booked":
             if let first = store.openTrips.first { store.stageClassify(first, as: .business) }
         default: break

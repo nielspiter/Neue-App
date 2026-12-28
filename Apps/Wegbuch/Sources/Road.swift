@@ -112,19 +112,41 @@ struct BookState: Equatable, Sendable {
     let other: Rest?
     /// Abschnitte, deren Unterschied jemand als Messabweichung bestätigt hat, im ganzen Buch.
     let checked: Int
+    /// Die Summe dieser Abweichungen.
+    let checkedKm: [Double]
+    /// Fahrten, deren Tacho deutlich von den gemessenen Kilometern abweicht, die jüngste zuerst.
+    let deviating: [Trip]
+    /// Unterschiede, die dieselbe Prüfung brauchen, aber zu keiner einzelnen Fahrt gehören.
+    let deviations: Int
+    /// Ein Jahr, sonst ein Monat, in dem die Unterschiede zusammen zu groß sind (`Rules.drift`), auch wenn sie bestätigt sind.
+    let drift: Drift?
+    /// Irgendwo im Buch steht eine Lücke, die auch ein Messfehler sein kann.
+    let hasDoubt: Bool
+
+    struct Drift: Equatable, Sendable {
+        /// Beginn des Zeitraums.
+        let date: Date
+        let isYear: Bool
+        let km: Double
+    }
 
     struct Rest: Equatable, Sendable {
         let date: Date
         let missing: Double
         let differenceKm: [Double]
+        /// Alles Fehlende kann auch ein Messfehler sein.
+        var isDoubt = false
     }
 
     /// Seit der letzten Fahrt hat niemand den Tacho abgelesen: Ob eine Fahrt fehlt, weiß die App dann nicht.
     var needsReading: Bool { month.map { !$0.isRead } ?? false }
     /// Es gibt Unterschiede zum Ansehen, offene oder bestätigte.
-    var hasDifferences: Bool { checked > 0 || !(month?.differenceKm.isEmpty ?? true) || !(other?.differenceKm.isEmpty ?? true) }
-    /// Nur dann heißt es „Alles im Buch“.
-    var isWhole: Bool { (month?.isSettled ?? false) && conflicts == 0 && overlaps == 0 && other == nil }
+    var hasDifferences: Bool { checked > 0 || deviations > 0 || hasDoubt || drift != nil || !(month?.differenceKm.isEmpty ?? true) || !(other?.differenceKm.isEmpty ?? true) }
+    /// Nur dann heißt es „Alles im Buch“: wenn auch die Prüfliste (`TaxCheck`) in keinem Monat und keinem Jahr etwas nennt. Offene
+    /// Fahrten, fehlende Angaben und das Kennzeichen prüft `InboxState`.
+    var isWhole: Bool {
+        (month?.isSettled ?? false) && conflicts == 0 && overlaps == 0 && other == nil && deviating.isEmpty && deviations == 0 && drift == nil
+    }
 }
 
 /// Ein Stück im Monatsbild. Passt eine Fahrt nicht mehr in die Reihe, läuft sie in der nächsten weiter.
@@ -335,7 +357,8 @@ extension Rules {
             month.holds(localTime($0, trips: mine))
         }
         let complete: Bool = list.allSatisfy { RoadKind($0) != .open } && doubtful.isDisjoint(with: ids) && !misread
-            && !spans.contains(where: \.isDeviation)
+            && !spans.contains(where: \.isDeviation) && kmDeviations(mine, vehicleID: vehicleID).allSatisfy { !ids.contains($0.id) }
+            && drift(spans, driven: RoadSum(list, gaps: open, differences: spans).driven) == 0
         let difference: [Double] = visibleDifference(spans)
         let isRead: Bool = list.max { $0.endTime < $1.endTime }.map { final in
             readings.contains { $0.vehicleID == vehicleID && !($0.deleted ?? false) && $0.time >= final.endTime }
@@ -361,15 +384,37 @@ extension Rules {
         }
         var other: BookState.Rest?
         for (date, list) in months.sorted(by: { $0.key > $1.key }) where other == nil {
-            let missing: Double = list.filter(\.isGap).reduce(0) { $0 + $1.gap.km }
+            let open: [OdometerGap] = list.filter(\.isGap).map(\.gap)
+            let missing: Double = open.reduce(0) { $0 + $1.km }
             // Den Unterschied des gezeigten Monats nennt schon die Zeile unter seinem Bild.
             let difference: [Double] = date == month?.date ? [] : visibleDifference(list)
-            if missing > 0 || !difference.isEmpty { other = BookState.Rest(date: date, missing: missing, differenceKm: difference) }
+            if missing > 0 || !difference.isEmpty {
+                other = BookState.Rest(date: date, missing: missing, differenceKm: difference, isDoubt: open.allSatisfy(\.mayBeMeasuring))
+            }
         }
+        let deviating: [Trip] = kmDeviations(mine, vehicleID: vehicleID).reversed()
         return BookState(month: month,
                          conflicts: odoConflicts(mine, readings: readings, vehicleID: vehicleID).count
                             + readingConflicts(mine, readings: readings, vehicleID: vehicleID).count,
-                         overlaps: overlapping(mine, vehicleID: vehicleID).count, other: other, checked: checkedCount(all))
+                         overlaps: overlapping(mine, vehicleID: vehicleID).count, other: other, checked: checkedCount(all),
+                         checkedKm: checkedKm(all), deviating: deviating, deviations: all.filter(\.isDeviation).count,
+                         drift: drift(months, trips: mine, starts: starts, calendar: calendar),
+                         hasDoubt: all.contains { $0.isGap && $0.gap.mayBeMeasuring })
+    }
+
+    /// Der jüngste Zeitraum, dessen Unterschiede zusammen zu groß sind; ein Jahr geht vor. Dieselbe Rechnung wie im Bericht.
+    private static func drift(_ months: [Date: [StandSpan]], trips: [Trip], starts: [UUID: Date], calendar: Calendar) -> BookState.Drift? {
+        for unit in [Calendar.Component.year, .month] {
+            func start(_ date: Date) -> Date { calendar.dateInterval(of: unit, for: date)?.start ?? date }
+            let spans: [Date: [StandSpan]] = Dictionary(months.map { (start($0.key), $0.value) }, uniquingKeysWith: +)
+            let driven: [Date: [Trip]] = Dictionary(grouping: trips) { start(starts[$0.id] ?? $0.start) }
+            for (date, list) in spans.sorted(by: { $0.key > $1.key }) where list.contains(where: { abs($0.difference) > 0.001 }) {
+                let sum = RoadSum(driven[date] ?? [], gaps: list.filter(\.isGap).map(\.gap), differences: list)
+                let km: Double = drift(list, driven: sum.driven)
+                if km != 0 { return BookState.Drift(date: date, isYear: unit == .year, km: km) }
+            }
+        }
+        return nil
     }
 
     /// Verteilt das Band auf gleich lange Reihen, sodass ein geschlossenes Rechteck entsteht. Alle Stücke haben denselben
@@ -598,6 +643,8 @@ struct ReportFacts: Equatable, Sendable {
     var isComplete: Bool { check.isEmpty && differenceKm.isEmpty }
     /// Als Messabweichung bestätigte Abschnitte.
     var checked: Int { Rules.checkedCount(differences) }
+    /// Die Summe dieser Abweichungen in Kilometern.
+    var checkedKm: [Double] { Rules.checkedKm(differences) }
 
     init(_ all: [Trip], readings: [OdometerReading], vehicle: Vehicle, in interval: DateInterval, checks: [DifferenceCheck] = []) {
         let id: String = vehicle.id
@@ -621,12 +668,10 @@ struct ReportFacts: Equatable, Sendable {
         for trip in list where !trip.deleted { found[trip.id] = Rules.kmDeviation(trip, trips: all)?.measured }
         measured = found
         deviations = Set(found.keys)
-        // Was einzeln Messungenauigkeit ist, kann sich summieren (Doppeltes und einzelne Abweichungen sind eigene Punkte).
-        let drift: Double = differences.filter { !$0.isDoubled && !$0.isDeviation && $0.checkedTime == nil }.reduce(0) { $0 + $1.difference }
         sum = RoadSum(list, gaps: gaps, differences: differences)
         check = TaxCheck(list, gaps: gaps, conflicts: conflicts.count + readingConflicts.count, overlaps: overlaps.count,
                          deviations: deviations.count + differences.filter(\.isDeviation).count,
-                         driftKm: abs(drift) > Rules.tolerance(sum.driven - drift) ? drift : 0,
+                         driftKm: Rules.drift(differences, driven: sum.driven),
                          plateMissing: vehicle.plate.trimmed.isEmpty)
     }
 }

@@ -551,9 +551,9 @@
 "inbox.read" = "Tachostand ablesen";
 "difference.check" = "Keine Fahrt vergessen, nur Messabweichung";
 "difference.checked" = "Geprüft am %@: keine Fahrt vergessen, nur Messabweichung (eigene Angabe).";
-"difference.fill" = "Fahrt nachtragen";
+"difference.fill" = "Vergessene Fahrt nachtragen";
 "difference.correct" = "Stand berichtigen";
-"difference.rule" = "Bestätigen lassen sich nur kleine Unterschiede: bis etwa 1 km plus 2 % der gemessenen Strecke seit dem letzten abgelesenen Stand, höchstens 10 km. Kilometer und Stände bleiben dabei unverändert. Die Bestätigung steht mit Datum in PDF, Tabelle und Änderungsprotokoll. Ob sie genügt, entscheidet das Finanzamt.";
+"difference.rule" = "Tragen Sie nur Fahrten nach, die es wirklich gab. Bestätigen lassen sich nur kleine Unterschiede: bis etwa 1 km plus 3 % der gemessenen Strecke seit dem letzten abgelesenen Stand, höchstens 10 km. Kilometer und Stände bleiben dabei unverändert. Die Bestätigung steht mit Datum in PDF, Tabelle und Änderungsprotokoll. Die Summe der bestätigten Unterschiede zählt mit: Wird sie im Monat oder Jahr zu groß, bleibt sie zu prüfen. Ob die Bestätigung genügt, entscheidet das Finanzamt.";
 "difference.checked.count" = "%ld Messabweichungen geprüft";
 "difference.checked.count.one" = "%ld Messabweichung geprüft";
 "inbox.head.checked" = "Alles im Buch, %ld Messabweichungen geprüft";
@@ -565,6 +565,12 @@
 "change.check" = "%@: keine Fahrt vergessen, nur Messabweichung (eigene Angabe)";
 "reason.check.undone" = "Bestätigung zurückgenommen";
 "reason.check.lapsed" = "Fahrt oder Stand im Abschnitt geändert";
+"difference.checked.sum" = "zusammen %@";
+"difference.checked.part" = "Davon geprüft (eigene Angabe)";
+"gap.maybe.title" = "Der Tacho zeigt %@ km mehr";
+"gap.maybe.line" = "Eine vergessene Fahrt oder nur eine Messabweichung.";
+"gap.maybe.action" = "Klären";
+"inbox.deviating" = "Fahrt prüfen";
 "kern.paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfen Sie Ihre Internetverbindung.";
 "kern.trial.reminder.detail" = "Wir erinnern Sie per Mitteilung, dass der Test bald endet.";
 "kern.trial.reminder.detail.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie, dass der Test bald endet.";

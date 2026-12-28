@@ -551,9 +551,9 @@
 "inbox.read" = "Leggere il contachilometri";
 "difference.check" = "Nessun viaggio dimenticato, solo scarto di misura";
 "difference.checked" = "Verificato il %@: nessun viaggio dimenticato, solo scarto di misura (dichiarazione propria).";
-"difference.fill" = "Aggiungi il viaggio mancante";
+"difference.fill" = "Aggiungi un viaggio dimenticato";
 "difference.correct" = "Correggi la lettura";
-"difference.rule" = "Si possono confermare solo piccole differenze: fino a circa 1 km più il 2% della distanza misurata dall'ultima lettura, al massimo 10 km. Chilometri e letture restano invariati. La conferma compare con la data nel PDF, nella tabella e nel registro delle modifiche. Se basta, lo decide il fisco.";
+"difference.rule" = "Aggiungi solo viaggi realmente fatti. Si possono confermare solo piccole differenze: fino a circa 1 km più il 3% della distanza misurata dall'ultima lettura, al massimo 10 km. Chilometri e letture restano invariati. La conferma compare con la data nel PDF, nella tabella e nel registro delle modifiche. Il totale delle differenze confermate conta: se in un mese o in un anno diventa troppo grande, resta da controllare. Se la conferma basta, lo decide il fisco.";
 "difference.checked.count" = "%ld scarti di misura verificati";
 "difference.checked.count.one" = "%ld scarto di misura verificato";
 "inbox.head.checked" = "Tutto nel registro, %ld scarti di misura verificati";
@@ -565,6 +565,12 @@
 "change.check" = "%@: nessun viaggio dimenticato, solo scarto di misura (dichiarazione propria)";
 "reason.check.undone" = "Conferma ritirata";
 "reason.check.lapsed" = "Viaggio o lettura modificati in questo tratto";
+"difference.checked.sum" = "%@ in totale";
+"difference.checked.part" = "Di cui verificato (dichiarazione propria)";
+"gap.maybe.title" = "Il contachilometri segna %@ km in più";
+"gap.maybe.line" = "Un viaggio dimenticato o solo uno scarto di misura.";
+"gap.maybe.action" = "Chiarisci";
+"inbox.deviating" = "Controlla il viaggio";
 "kern.paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
 "kern.trial.reminder.detail" = "Ti avviseremo con una notifica che la prova sta per terminare.";
 "kern.trial.reminder.detail.ask" = "Se consenti le notifiche, ti avviseremo che la prova sta per terminare.";

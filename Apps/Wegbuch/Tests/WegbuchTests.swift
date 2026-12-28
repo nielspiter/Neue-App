@@ -2896,6 +2896,7 @@ final class WegbuchTests: XCTestCase {
     func testInboxHeadNamesTheDifference() throws {
         for (total, key) in [(122.0, "inbox.head.sorted"), (120, "inbox.head.done")] {
             let store = makeStore("head\(Int(total))")
+            givePlate(store)
             store.addReading(reading(1000, date(2026, 12, 1), vehicle: store.activeVehicleID))
             var t = detected(date(2026, 12, 5), km: 120, purpose: .privat)
             t.vehicleID = store.activeVehicleID
@@ -2996,6 +2997,7 @@ final class WegbuchTests: XCTestCase {
     @MainActor
     private func inboxStore(_ name: String, november: Double, december: Double, read: Bool, drivesInDecember: Bool = true) throws -> LogbookStore {
         let store = makeStore(name)
+        givePlate(store)
         let id = store.activeVehicleID
         var odo: Double = 1000
         func readNow(_ time: Date) { store.addReading(reading(odo, time, vehicle: id), now: time) }
@@ -3087,6 +3089,274 @@ final class WegbuchTests: XCTestCase {
         }
     }
 
+    /// Ohne Kennzeichen ist die Prüfliste nicht leer, also heißt es auch nicht „Alles im Buch“.
+    @MainActor
+    private func givePlate(_ store: LogbookStore) {
+        guard var vehicle = store.activeVehicle else { return XCTFail("kein Fahrzeug") }
+        vehicle.plate = "BI-X 1"
+        XCTAssertTrue(store.saveVehicle(vehicle))
+    }
+
+    // MARK: Eingang und Prüfliste sagen dasselbe
+
+    /// Prüflisten aller Monate und Jahre mit Fahrten oder Ständen: genau die Zeiträume, die der Bericht anbietet.
+    @MainActor
+    private func checkLists(_ store: LogbookStore) -> [(period: ReportBuilder.Period, facts: ReportFacts)] {
+        guard let vehicle = store.activeVehicle else { return [] }
+        let dates: [Date] = store.trips.map(\.start) + store.readings.map { Date(timeIntervalSince1970: $0.time) }
+        var result: [String: (period: ReportBuilder.Period, facts: ReportFacts)] = [:]
+        for day in dates {
+            for period in [ReportBuilder.month(containing: day), ReportBuilder.year(containing: day)] where result[period.title] == nil {
+                result[period.title] = (period, ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval,
+                                                            checks: store.checks))
+            }
+        }
+        return Array(result.values)
+    }
+
+    /// N6: eine Fahrt vergessen, die nächste erkannt, ihr Ende abgelesen. Eingang und Monat nennen es und führen zur Fahrt.
+    @MainActor
+    func testDeviatingTripKeepsTheBookFromBeingWhole() throws {
+        for (missing, isDeviating) in [(40.0, true), (8, true), (0, false)] {
+            let store = makeStore("n6\(Int(missing))")
+            givePlate(store)
+            let id = store.activeVehicleID, now = date(2026, 12, 20)
+            store.addReading(reading(1000, date(2026, 12, 1), vehicle: id), now: now)
+            var t = detected(date(2026, 12, 5), km: 12, purpose: .privat)
+            t.vehicleID = id
+            t.from = "A"
+            t.to = "B"
+            t.odoStart = 1000
+            t.odoEnd = 1012 + missing
+            XCTAssertTrue(store.add(t, now: now))
+            let state = InboxState(store: store, open: [], now: now)
+            XCTAssertEqual(state.title, T(isDeviating ? "inbox.head.sorted" : "inbox.head.done"), "\(missing)")
+            XCTAssertEqual(state.line, isDeviating ? TN("report.needs.deviations", 1) : nil)
+            XCTAssertEqual(state.deviating?.id, isDeviating ? t.id : nil)
+            XCTAssertEqual(state.isSeamless, !isDeviating)
+            XCTAssertEqual(state.month?.isSeamless, !isDeviating)
+            for (_, facts) in checkLists(store) { XCTAssertEqual(facts.check.count, isDeviating ? 1 : 0) }
+
+            // Auch im nächsten Monat bleibt es stehen, bis es geklärt ist.
+            let later = date(2027, 1, 20)
+            var other = trip(date(2027, 1, 10), odo: (1012 + missing, 1032 + missing), purpose: .privat, vehicle: id)
+            other.from = "A"
+            other.to = "B"
+            XCTAssertTrue(store.add(other, now: later))
+            let next = InboxState(store: store, open: [], now: later)
+            XCTAssertEqual([next.month?.back ?? -1, Int(next.month?.km ?? 0)], [0, 20], "Der Januar steht im Bild")
+            XCTAssertEqual(next.title, T(isDeviating ? "inbox.head.sorted" : "inbox.head.done"), "\(missing)")
+            XCTAssertEqual(next.isSeamless, !isDeviating)
+        }
+    }
+
+    /// Fehlt nur das Kennzeichen, nennt der Eingang genau das.
+    @MainActor
+    func testMissingPlateIsNamed() throws {
+        let store = try inboxStore("plate", november: 0, december: 0, read: true)
+        var vehicle = try XCTUnwrap(store.activeVehicle)
+        vehicle.plate = " "
+        store.saveVehicle(vehicle)
+        let state = InboxState(store: store, open: [], now: date(2026, 12, 20))
+        XCTAssertEqual([state.title, state.line], [T("inbox.head.sorted"), T("report.needs.plate")])
+        XCTAssertTrue(state.plateMissing)
+    }
+
+    /// N7: 330 km gemessen. Wo die App selbst einen Messfehler für möglich hält, gibt es einen Weg ohne neue Fahrt.
+    @MainActor
+    func testDoubtfulGapCanBeCheckedAndIsNotCalledMissing() throws {
+        let now = date(2026, 12, 20)
+        for (more, isDoubt, isChecked) in [(8.0, false, true), (10, true, true), (15, false, false)] {
+            let store = makeStore("n7\(Int(more))")
+            givePlate(store)
+            let id = store.activeVehicleID
+            store.addReading(reading(1000, date(2026, 12, 1), vehicle: id), now: now)
+            for day in 2...11 {
+                var t = detected(date(2026, 12, day), km: 33, purpose: .privat)
+                t.vehicleID = id
+                t.from = "A"
+                t.to = "B"
+                let proposal = try XCTUnwrap(Rules.odoProposal(for: t, trips: store.trips, readings: store.readings))
+                store.add(Rules.inheritingEstimate(Rules.taking(proposal, for: t), trips: store.trips, readings: store.readings), now: now)
+            }
+            store.addReading(reading(1330 + more, date(2026, 12, 12), vehicle: id), now: now)
+            let before = InboxState(store: store, open: [], now: now)
+            XCTAssertNotEqual(before.title, T("inbox.head.done"), "\(more)")
+            XCTAssertEqual(before.title == T("gap.maybe.title", 10.0.kmShort), isDoubt, "\(more)")
+            XCTAssertEqual(before.title == T("gap.title", 15.0.kmShort), more == 15, "\(more)")
+            if isDoubt {
+                // Im Januar wird der Dezember mit denselben vorsichtigen Worten genannt, und der Weg dorthin steht mit da.
+                let probe = Rules.bookState(store.trips + [trip(date(2027, 1, 5), odo: (1340, 1360), purpose: .privat, vehicle: id)],
+                                            readings: store.readings, vehicleID: id, now: date(2027, 1, 6))
+                XCTAssertEqual(probe.other?.isDoubt, true)
+                XCTAssertTrue(probe.hasDifferences)
+            }
+            let trips = store.trips
+            let sum: Double? = checkLists(store).first?.facts.sum.driven
+            let span = Rules.spans(store.trips, readings: store.readings, vehicleID: id).first { $0.section?.isCheckable ?? false && abs($0.gap.km) > 1 }
+            XCTAssertEqual(span != nil, isChecked, "\(more)")
+            guard let span else { continue }
+            XCTAssertTrue(store.confirmDifference(span, vehicleID: id, now: now))
+            let after = InboxState(store: store, open: [], now: now)
+            XCTAssertEqual(after.title, TN("inbox.head.checked", 1), "\(more)")
+            XCTAssertEqual(after.checkedText, ReportBuilder.checkedText(1, [more]))
+            XCTAssertEqual(store.trips, trips)
+            for (_, facts) in checkLists(store) {
+                XCTAssertTrue(facts.check.isEmpty, "\(more)")
+                XCTAssertEqual(facts.gaps, [])
+                XCTAssertEqual(facts.checkedKm, [more])
+                XCTAssertEqual(facts.sum.driven, sum ?? 0, accuracy: 0.001)
+                XCTAssertEqual(facts.sum.difference, more, accuracy: 0.001)
+            }
+            // Zurückgenommen ist alles wie vorher.
+            let checked = try XCTUnwrap(Rules.spans(store.trips, readings: store.readings, vehicleID: id, checks: store.checks).first { $0.checkedTime != nil })
+            XCTAssertTrue(store.withdrawCheck(checked, vehicleID: id, now: now))
+            XCTAssertEqual(InboxState(store: store, open: [], now: now).title, before.title)
+        }
+    }
+
+    /// k19: Bestätigte Abweichungen werden zusammengezählt. 360-mal 2 km bleiben ein Prüfpunkt, zwölfmal 10 km nicht.
+    @MainActor
+    func testManyCheckedDifferencesAreAddedUp() throws {
+        for (count, days, km, more, isDrift) in [(60, 1, 33.0, 2.0, true), (360, 1, 33, 2, true), (12, 30, 1000, 10, false)] {
+            var odo: Double = 1000
+            let first = date(2026, 1, 1, 1)
+            func day(_ offset: Int, _ hour: Int) -> Date { cal.date(byAdding: DateComponents(day: offset, hour: hour - 1), to: first) ?? first }
+            var readings = [reading(odo, first)]
+            var trips: [Trip] = []
+            for index in 0..<count {
+                var t = detected(day(index * days, 9), km: km, minutes: 600, purpose: .privat)
+                t.from = "A"
+                t.to = "B"
+                trips.append(t)
+                odo += km + more
+                readings.append(reading(odo, day(index * days, 22)))
+            }
+            trips = completed(trips, readings).map { var t = $0; t.from = "A"; t.to = "B"; return t }
+            let open = Rules.spans(trips, readings: readings, vehicleID: car.id)
+            let checks: [DifferenceCheck] = open.compactMap { Rules.check($0, trips: trips, readings: readings, vehicleID: car.id, now: day(364, 9)) }
+            XCTAssertEqual(checks.count, count)
+            var vehicle = car
+            vehicle.plate = "BI-X 1"
+            let year = ReportBuilder.year(containing: day(5, 9), calendar: cal)
+            let facts = ReportFacts(trips, readings: readings, vehicle: vehicle, in: year.interval, checks: checks)
+            let total = Double(count) * more
+            XCTAssertEqual(facts.checked, count)
+            XCTAssertEqual(facts.checkedKm.reduce(0, +), total, accuracy: 0.001)
+            XCTAssertEqual(facts.check.driftKm, isDrift ? total : 0, accuracy: 0.001)
+            let state = Rules.bookState(trips, readings: readings, vehicleID: car.id, now: day(364, 9), calendar: cal, checks: checks)
+            XCTAssertEqual(state.isWhole, !isDrift)
+            XCTAssertEqual(state.drift?.isYear, isDrift ? true : nil)
+            // Summe in PDF-Kopf und Tabelle, ohne die Kilometerspalte zu verändern.
+            let text = try XCTUnwrap(ReportBuilder.checkedText(count, [total]))
+            let head = ReportBuilder.summary(facts, vehicle: vehicle, period: year, range: (1000, odo))
+            XCTAssertEqual(head.first { $0.0 == T("difference.checked.part") }?.1, text)
+            XCTAssertEqual(head.contains { $0.0 == T("report.needs.drift") }, isDrift)
+            let csv: String = ReportBuilder.csv(facts: facts, vehicle: vehicle, style: .style(for: "de"))
+            XCTAssertTrue(csv.contains(text))
+            XCTAssertEqual(csv.contains(T("report.needs.drift")), isDrift)
+            XCTAssertEqual(columnSum(facts), facts.sum.driven, accuracy: 0.11 * Double(count))
+        }
+    }
+
+    /// Zufällige Bücher: „Alles im Buch“ nur, wenn die Prüfliste in jedem Monat und jedem Jahr leer ist, und mit ihr PDF und Tabelle.
+    @MainActor
+    func testWholeBookMeansEveryCheckListIsEmpty() throws {
+        // Große Läufe nur von Hand: WEG_BOOKS="100-140".
+        let wanted: [Int] = (ProcessInfo.processInfo.environment["WEG_BOOKS"] ?? "0-2").split(separator: "-").compactMap { Int($0) }
+        let books = (wanted.first ?? 0)...(wanted.last ?? 2)
+        var whole = 0, checked = 0, deviating = 0, drifting = 0, doubtful = 0
+        for book in books {
+            var random = UInt64(book) &* 0x9E37_79B9_7F4A_7C15 &+ 1
+            func next(_ limit: Int) -> Int {
+                random ^= random << 13
+                random ^= random >> 7
+                random ^= random << 17
+                return Int(random % UInt64(limit))
+            }
+            let store = makeStore("random\(book)")
+            if book % 10 != 9 { givePlate(store) }
+            let id = store.activeVehicleID
+            let start = date(2026, 11, 20, 1)
+            var odo: Double = 1000, now = start
+            store.addReading(reading(odo, start, vehicle: id), now: start)
+            /// So viel misst der Standort zu wenig.
+            let short: Double = 1 - Double(next(4)) / 100
+            /// Manche lesen fast täglich ab und bestätigen alles.
+            let isCareful: Bool = book % 3 == 0
+            /// Kurze Wege, bei denen täglich 1 km unter den Tisch fällt: einzeln eine Messabweichung, zusammen zu viel.
+            let isLeaky: Bool = book % 6 == 0
+            for step in 0..<45 {
+                now = start.addingTimeInterval(Double(step + 1) * 86_400)
+                switch next(isCareful ? 14 : 20) {
+                case 0: odo += Double(1 + next(isCareful ? 3 : 45))
+                case 1 where !isCareful:
+                    if let t = store.trips.filter({ !$0.deleted }).last { store.delete(t, reason: "doppelt", now: now) }
+                case 2 where !isCareful:
+                    store.addReading(reading(odo - 30, now, vehicle: id), now: now)
+                case 3 where !isCareful:
+                    if var t = store.trips.filter({ !$0.deleted }).last {
+                        t.gpsKm = (t.gpsKm ?? 0) + 7
+                        store.update(t, reason: "Messung", now: now)
+                    }
+                default:
+                    let km = Double(10 + next(isLeaky ? 10 : 90))
+                    if isLeaky { odo += 1 }
+                    let origin: Double = store.suggestedOdoStart(vehicleID: id) ?? odo
+                    odo += km
+                    var t = detected(now.addingTimeInterval(-7200), km: (km * short * 10).rounded() / 10, minutes: 60, purpose: .privat)
+                    t.vehicleID = id
+                    t.from = "A"
+                    t.to = "B"
+                    if next(5) == 0 {
+                        // Beginn übernommen, Ende abgelesen: Eine vergessene Fahrt steckt jetzt in dieser.
+                        t.odoStart = min(origin.rounded(), odo)
+                        t.odoEnd = odo
+                    } else if let proposal = Rules.odoProposal(for: t, trips: store.trips, readings: store.readings) {
+                        t = Rules.inheritingEstimate(Rules.taking(proposal, for: t), trips: store.trips, readings: store.readings)
+                    }
+                    store.add(t, now: now)
+                }
+                if isCareful || next(3) == 0 { store.addReading(reading(odo, now, vehicle: id), now: now) }
+                for span in Rules.spans(store.trips, readings: store.readings, vehicleID: id, checks: store.checks)
+                    where (span.section?.isCheckable ?? false) && span.checkedTime == nil && (isCareful || next(2) == 0) {
+                    store.confirmDifference(span, vehicleID: id, now: now)
+                }
+                let state = InboxState(store: store, open: store.openTrips, now: now)
+                let isWhole: Bool = state.title == T("inbox.head.done") || state.title == TN("inbox.head.checked", state.checked)
+                guard isWhole || state.isSeamless || step % 9 == 0 else { continue }
+                let lists = checkLists(store)
+                deviating += lists.contains { !$0.facts.deviations.isEmpty } ? 1 : 0
+                drifting += lists.contains { $0.facts.check.driftKm != 0 && $0.facts.checked > 0 } ? 1 : 0
+                doubtful += Rules.gaps(store.trips, readings: store.readings, vehicleID: id).contains(where: \.mayBeMeasuring) ? 1 : 0
+                guard isWhole || state.isSeamless else { continue }
+                whole += isWhole ? 1 : 0
+                checked += store.checks.isEmpty ? 0 : 1
+                for (period, facts) in lists where isWhole {
+                    let name = "Buch \(book), Schritt \(step), \(period.title)"
+                    XCTAssertTrue(facts.check.isEmpty, name)
+                    XCTAssertEqual(facts.differenceKm, [], name)
+                    let csv: String = ReportBuilder.csv(facts: facts, vehicle: store.activeVehicle ?? car)
+                    let head: String = ReportBuilder.summary(facts, vehicle: store.activeVehicle ?? car, period: period, range: (nil, nil)).map { $0.0 }.joined()
+                    for key in ["csv.gap.remark", "trip.conflict", "trip.overlap", "trip.deviation", "report.needs.drift"] {
+                        XCTAssertFalse(csv.contains(T(key)), name + key)
+                        XCTAssertFalse(head.contains(T(key)), name + key)
+                    }
+                }
+                // „lückenlos“ steht nur unter dem gezeigten Monat, aber nie neben einer beanstandeten Fahrt oder Bestätigung.
+                if state.isSeamless {
+                    XCTAssertTrue(store.checks.isEmpty && lists.allSatisfy { $0.facts.check.deviations == 0 }, "Buch \(book), Schritt \(step)")
+                }
+            }
+        }
+        // Sonst prüfte der Test nichts.
+        XCTAssertGreaterThan(whole, books.count)
+        XCTAssertGreaterThan(checked, 0)
+        XCTAssertGreaterThan(deviating, 0)
+        XCTAssertGreaterThan(drifting, 0)
+        print("Zufallsbücher: ganz \(whole), mit Bestätigung \(checked), abweichende Fahrt \(deviating), Summe \(drifting), Zweifel \(doubtful)")
+    }
+
     // MARK: Messabweichung geprüft
 
     /// Abschnitte mit einem Unterschied, wie auf der Seite „Unterschiede zum Tacho“.
@@ -3155,6 +3425,9 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(book(100, -2), [true])
         XCTAssertEqual(book(100, 3), [true], "1 km und 2 Prozent des Tachos")
         XCTAssertEqual(book(100, 8), [false], "Lücke: Fahrt nachtragen oder Stand berichtigen")
+        XCTAssertEqual(book(330, 10), [true], "Lücke, die auch ein Messfehler sein kann")
+        XCTAssertEqual(book(330, -10), [true], "ebenso, wenn der Tacho weniger zeigt")
+        XCTAssertEqual(book(330, 15), [false])
         XCTAssertEqual(book(10, 5), [false])
         XCTAssertEqual(book(900, 9.9), [true])
         XCTAssertEqual(book(900, 11), [false], "Mehr als 10 km nie, auch wenn es noch keine Lücke ist")
@@ -3360,6 +3633,7 @@ final class WegbuchTests: XCTestCase {
 
         // Zwei Fahrten zur selben Zeit mit eigenen, abgelesenen Ständen.
         let twice = makeStore("stateTwice")
+        givePlate(twice)
         for (index, odo) in [(1000.0, 1020.0), (1020, 1040)].enumerated() {
             twice.add(trip(date(2026, 12, 2).addingTimeInterval(Double(index) * 300), odo: odo, purpose: .privat, vehicle: twice.activeVehicleID))
         }

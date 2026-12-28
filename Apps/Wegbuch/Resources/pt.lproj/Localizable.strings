@@ -551,9 +551,9 @@
 "inbox.read" = "Ler o conta-quilómetros";
 "difference.check" = "Nenhuma viagem esquecida, só desvio de medição";
 "difference.checked" = "Verificado a %@: nenhuma viagem esquecida, só desvio de medição (declaração própria).";
-"difference.fill" = "Adicionar a viagem em falta";
+"difference.fill" = "Adicionar uma viagem esquecida";
 "difference.correct" = "Corrigir a leitura";
-"difference.rule" = "Só é possível confirmar pequenas diferenças: até cerca de 1 km mais 2% da distância medida desde a última leitura, no máximo 10 km. Os quilómetros e as leituras não mudam. A confirmação aparece com a data no PDF, na tabela e no registo de alterações. Se é suficiente, decidem as Finanças.";
+"difference.rule" = "Adicione apenas viagens que aconteceram de facto. Só é possível confirmar pequenas diferenças: até cerca de 1 km mais 3% da distância medida desde a última leitura, no máximo 10 km. Os quilómetros e as leituras não mudam. A confirmação aparece com a data no PDF, na tabela e no registo de alterações. O total das diferenças confirmadas conta: se for demasiado grande num mês ou num ano, continua por verificar. Se a confirmação é suficiente, decidem as Finanças.";
 "difference.checked.count" = "%ld desvios de medição verificados";
 "difference.checked.count.one" = "%ld desvio de medição verificado";
 "inbox.head.checked" = "Tudo no livro, %ld desvios de medição verificados";
@@ -565,6 +565,12 @@
 "change.check" = "%@: nenhuma viagem esquecida, só desvio de medição (declaração própria)";
 "reason.check.undone" = "Confirmação retirada";
 "reason.check.lapsed" = "Viagem ou leitura alterada neste troço";
+"difference.checked.sum" = "%@ no total";
+"difference.checked.part" = "Dos quais verificado (declaração própria)";
+"gap.maybe.title" = "O conta-quilómetros marca mais %@ km";
+"gap.maybe.line" = "Uma viagem esquecida ou só um desvio de medição.";
+"gap.maybe.action" = "Esclarecer";
+"inbox.deviating" = "Verificar a viagem";
 "kern.paywall.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
 "kern.trial.reminder.detail" = "Enviamos-lhe uma notificação a avisar que o teste termina em breve.";
 "kern.trial.reminder.detail.ask" = "Se permitir notificações, avisamos que o teste termina em breve.";

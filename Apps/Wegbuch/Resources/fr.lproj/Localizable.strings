@@ -551,9 +551,9 @@
 "inbox.read" = "Relever le compteur";
 "difference.check" = "Aucun trajet oublié, simple écart de mesure";
 "difference.checked" = "Vérifié le %@ : aucun trajet oublié, simple écart de mesure (déclaration personnelle).";
-"difference.fill" = "Ajouter le trajet manquant";
+"difference.fill" = "Ajouter un trajet oublié";
 "difference.correct" = "Corriger le relevé";
-"difference.rule" = "Seuls les petits écarts peuvent être confirmés : jusqu'à environ 1 km plus 2 % de la distance mesurée depuis le dernier relevé, 10 km au maximum. Les kilomètres et les relevés restent inchangés. La confirmation figure avec sa date dans le PDF, le tableau et le journal des modifications. L'administration fiscale décide si elle suffit.";
+"difference.rule" = "N'ajoutez que des trajets qui ont vraiment eu lieu. Seuls les petits écarts peuvent être confirmés : jusqu'à environ 1 km plus 3 % de la distance mesurée depuis le dernier relevé, 10 km au maximum. Les kilomètres et les relevés restent inchangés. La confirmation figure avec sa date dans le PDF, le tableau et le journal des modifications. Le total des écarts confirmés compte : s'il devient trop grand sur un mois ou un an, il reste à vérifier. L'administration fiscale décide si la confirmation suffit.";
 "difference.checked.count" = "%ld écarts de mesure vérifiés";
 "difference.checked.count.one" = "%ld écart de mesure vérifié";
 "inbox.head.checked" = "Tout est inscrit, %ld écarts de mesure vérifiés";
@@ -565,6 +565,12 @@
 "change.check" = "%@ : aucun trajet oublié, simple écart de mesure (déclaration personnelle)";
 "reason.check.undone" = "Confirmation retirée";
 "reason.check.lapsed" = "Trajet ou relevé modifié dans cette section";
+"difference.checked.sum" = "%@ au total";
+"difference.checked.part" = "Dont vérifié (déclaration personnelle)";
+"gap.maybe.title" = "Le compteur indique %@ km de plus";
+"gap.maybe.line" = "Un trajet oublié ou un simple écart de mesure.";
+"gap.maybe.action" = "Clarifier";
+"inbox.deviating" = "Vérifier le trajet";
 "kern.paywall.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "kern.trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
 "kern.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappellerons que l'essai se termine bientôt.";
