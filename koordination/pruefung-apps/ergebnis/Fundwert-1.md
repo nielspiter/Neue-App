@@ -1,5 +1,42 @@
 # Fundwert (Estimaro): Nachbesserung 1 nach der Funktionsprüfung vom 28.12.
 
+# Runde 2 (28.12., gilt vor allem, was darunter steht)
+
+**Stand:** `claude/fundwert-leitbild`, Commit `c5e234a7fe6643650839294d470b90144b794b0d`.
+**Prüfzweig:** `claude/pruef-fundwert2`, Commit `55a521644d6dbb6bc515dddbef2c77abf3a34586`.
+**Läufe:** Bau und Tests [52206619331](https://github.com/nielspiter/Neue-App/actions/runs/52206619331), voller Fotosatz [52206633596](https://github.com/nielspiter/Neue-App/actions/runs/52206633596). Die Läufe 52203833629 und 52203850713 aus Runde 1 sind abgebrochen, bevor die App gebaut wurde.
+**Offen bei Übergabe: ob die App baut und alle Tests durchlaufen.** Keine Oberfläche dieser Runde wurde bisher gesehen.
+
+| Punkt | Änderung | Test (`NachpruefungTests`) |
+| --- | --- | --- |
+| M1 fester Satz | „Bei Tierprodukten, Waffen, Militaria, Ausgrabungsfunden und altem Kulturgut vor dem Verkauf bei der Behörde nachfragen.“ mit Verweis auf den Leitfaden, 8 Sprachen: unter „So verkaufen“, in der vollständigen Einschätzung, beim Nachsehen verkaufter Stücke im gesicherten Stück, über Anzeigen- und Anfragetext, bei den Möbel-Verkaufswegen, im Schritt „Inserieren“ und über dem Möbel-Anzeigentext. Steht nicht im kopierten Text selbst. | `testAPieceWithoutAnyHit…` (Texte), `testTheFixedSentenceIsDrawn` (Baustein). Dass er an jeder Stelle steht, prüft kein Test, nur Fotos und Augenschein |
+| M1 vierte Gruppe | Ausgrabungsfunde und Kulturgut in App, Leitfaden (fünfter Abschnitt) und beiden KI-Rezepten; dort auch Koralle, Krokodil- und Schlangenleder, Felle, Pottwalzahn, leere Geschosshülsen, Orden der NS-Zeit. | je ein Proxy-Test, `testOverlooked…` |
+| M1 Wörter | Die im Prüfbericht genannten übersehenen Beispiele lösen den Hinweis aus, die 10 Fehlalarme und „kein Elfenbein“ nicht mehr. Die vollen Listen des Prüfers (75 und 67) lagen nicht vor. | `testOverlooked…`, `testFalseAlarmsAreGone` |
+| k1 Aufheben | „Trifft nicht zu“ oder „Habe nachgefragt“, je Stück, schon vor dem Sichern. Danach sind Verkaufswege und Anzeigentext wieder da; der Hinweis bleibt klein mit „Zurücknehmen“, der feste Satz bleibt. In Bericht und Sicherung enthalten. | `testTheOwnerCanLift…`, `testTheFurnitureListing…` |
+| k2 Datenschutz-Datei | „Other User Content“, nicht verknüpft, kein Tracking, App-Funktion. | `testPrivacyFileNames…` |
+| k3 Auktionshaus | Nicht mehr genannt, solange der Hinweis offen ist; ebenso der Gutachter-Hinweis bei Möbeln. | `testNoAuctionHouse…` (Regel, Fundstücke) |
+| k4 Sicherung | Beschädigte Personen zählen mit. | `testABrokenEntry…` |
+| k5 Möbel-Beispiel | Währungsfeld in der Tabelle leer. | `testTheFurnitureExample…` |
+
+**Geprüft unter Linux (mit Ersatzteilen):** 28 Tests aus `NachpruefungTests`, 31 aus `FundwertTests`, 18 aus `PruefungTests`, 16 aus `FurnitureTests`, 0 Fehler. Zwei neue Darstellungstests und sechs alte Tests liefen dort nicht. Proxy 97 Tests ohne Fehler, Typprüfung und `check_strings.py` ohne Fehler. Dabei fiel eine Zeile in `Backup.swift` auf, die der Übersetzer nicht verarbeiten konnte; sie ist geändert.
+
+**Entscheidungen**
+- Aufgehoben sind nur die Gruppen, die dann dastehen. Meldet eine neue Einschätzung oder eigene Angabe eine weitere, erscheint der Hinweis wieder.
+- Die KI nennt bei einem Hinweis keinen Verkaufsweg. Nach dem Aufheben steht deshalb „Die Einschätzung nennt für dieses Stück keinen Verkaufsweg“ statt „Behalten“; der Möbel-Anzeigentext entsteht dann aus der Bestimmung.
+- „Römische Münze“ und Ähnliches zählt nur, wenn Zeit und Gegenstand zusammen genannt sind. Bei Möbeln zählen Kulturgut-Wörter außer Ikonen nur über die KI. Alte Gefäße ohne solche Wörter deckt nur der feste Satz ab.
+- Antworten der KI auf Fragen zum Stück tragen den festen Satz nicht.
+
+**Offen**
+- Vor dem Hochladen veröffentlichen: Rezepte `antique` und `furniture`.
+- App Store Connect: Geräte-Kennung und „Andere Benutzerinhalte“ angeben.
+- Neue Texte in sieben Sprachen nicht gegengelesen.
+
+**Quellen Kulturgut (nur über die Websuche gefunden, Seiten nicht im Volltext gelesen):** [Kulturgutschutzgesetz](https://www.gesetze-im-internet.de/kgsg/BJNR191410016.html), [§ 41](https://www.gesetze-im-internet.de/kgsg/__41.html), [§ 42](https://www.gesetze-im-internet.de/kgsg/__42.html), [Handreichung der Bundesregierung](https://www.bundesregierung.de/resource/blob/974430/445498/25fefab3862065478b87ab635c69ed2d/2017-05-10-handreichung-kgsg-kurzfassung-data.pdf?download=1). Fundmeldung regeln die Länder; die App nennt deshalb keine Vorschrift.
+
+---
+
+# Runde 1
+
 **Stand:** Zweig `claude/fundwert-leitbild`, Commit `61d348c47667ebad5ad8e846a25ad5df1e0e1cb8` (vorher `83be11f453a2b0b519cfa6b4ea50c49a8927ef09`).
 **Prüfzweig:** `claude/pruef-fundwert1`, Commit `146f8dc2cf98a4f2bfdc861badf388847c80b629`.
 **Läufe:** Bau und Tests [52203833629](https://github.com/nielspiter/Neue-App/actions/runs/52203833629), voller Fotosatz [52203850713](https://github.com/nielspiter/Neue-App/actions/runs/52203850713).

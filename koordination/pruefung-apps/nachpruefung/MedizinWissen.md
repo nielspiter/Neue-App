@@ -196,3 +196,69 @@ Keine gefunden.
 ## 7. Nicht prüfbar
 Xcode-Bau und Testlauf, Texterkennung auf echten Seiten (die Schwärzung liest nur Deutsch und Englisch, andere Sprachen können Akzente verlieren), Wiederöffnen nach Beenden durch iOS, Umstellung einer echten alten Datenbank, veröffentlichte KI-Anweisung.
 **Wartet auf Fotos:** Schwärzen mit neuem Hinweis in größter Schrift, Karte „Auf deinem Foto nicht gefunden“, Runde mit grauen Streifen, Fallfrage ohne Begründung.
+
+# 28.12., Kern-Schwärzung und Rückfrage
+Stand `650227aff6cbcef4a6a8123394bf800b4cadb5c6` gegen `514e5c1a890ba1d60c79b9da20ea0da16d73ab8e`. „Alt“ ist der Kern vor `d582369ad` (`c6dc4be75`). Unter Linux nachgerechnet, nicht mit Xcode gebaut. Alle Kopf- und Harmlos-Zeilen in Abschnitt 1 sind neu und vor Ansicht von Muster und Tests geschrieben; der Nachtrag entstand danach, um Lücken gezielt zu suchen.
+
+## Empfehlung
+| Kern-Commit | übernehmen? |
+|---|---|
+| `d582369ad` + `af0e80ddc` (Wortsuche) | **Nein, noch nicht.** Es bleiben Namen lesbar, die der alte Kern geschwärzt hat (S1, mittel). Kleine Ergänzung nötig, unten nachgerechnet. `d582369ad` allein nie übernehmen |
+| `d378dc054` (Rückfrage) | **Ja** |
+| `3632b5fb7` (nicht in die Sicherung) | **Ja**, geänderte Zeilen gleich `2937236bb` |
+
+MedizinWissen selbst kann beide Such-Commits behalten: eigene Wortliste, siehe Abschnitt 4.
+
+## 1. Wortsuche: alt gegen neu
+| Zeilen | alt schwarz | neu schwarz | verloren |
+|---|---|---|---|
+| 117 Kopfzeilen, Rotstift-Liste | 109 | 102 | 7 |
+| 71 Kopfzeilen, Briefklar-Liste | 38 | 36 | 2 |
+| 71 Kopfzeilen, `letterFields` | 51 | 50 | 1 |
+| 25 Kopfzeilen Nachtrag, Rotstift-Liste | 23 | 10 | 13 |
+| 92 harmlose Aufgabenzeilen, Rotstift | 72 | 30 | keine neu schwarz |
+| 50 harmlose Briefzeilen, Briefklar | 4 | 3 | keine neu schwarz |
+| 50 harmlose Briefzeilen, `letterFields` | 16 | 11 | keine neu schwarz |
+
+R1 der vorigen Runde ist damit zum größten Teil behoben („Namen: Lena, Max“, „Apellidos: García“, „Achternaam Jansen“, „Surname Smith“ sind wieder schwarz), und gewöhnlicher Text bleibt viel öfter lesbar.
+
+**S1 mittel (Rotstift): Diese Namen bleiben jetzt lesbar:**
+- „Zuname: Muster“, „Vor- und Zuname: Mia Muster“, „Vor-/Zuname: …“, „Zuname“ allein. Häufig auf deutschen und österreichischen Blättern. Ursache: Vor dem Feldwort werden mindestens drei Buchstaben verlangt (wegen „Update“), „Zu“ hat zwei.
+- „Namen der Gruppe: Mia, Ben“, „Namen aller Gruppenmitglieder: …“, „Names of group members: …“.
+- Klein geschriebene Einträge nach der Mehrzahl: „Namen lena, max“, „Leerlingen daan en eva“, „Alumnos ana y luis“, „Apellidos garcía“.
+- „Klassenarbeit Nr. 1 Mia Muster 7b“, „Klassenarbeit von Mia Muster“, „Klassenbuch-Nr. 12 Mia Muster“. Nummern: „Schülernummer 4711“, „Schülernr. 12“, „Leerlingnummer 12345“.
+- Der Mensch sieht das Blatt vorher; der Schaden entsteht, wenn er sich auf die Balken verlässt.
+
+**Lösung (mit den Zeilen dieser und der vorigen Runde nachgerechnet, nicht mit Xcode):** „zuname“ in `nameFields`; dazu vier Muster in `announces`:
+1. Mehrzahl am Zeilenanfang, dann höchstens 30 Zeichen bis zum Doppelpunkt.
+2. Mehrzahl am Zeilenanfang, dann ein Wort und Komma oder „und/and/et/y/e/en/i“.
+3. Feldwort als Wortanfang am Zeilenanfang, dann höchstens 12 Zeichen und zwei großgeschriebene Namen am Ende oder vor Komma, Klammer, Ziffer.
+4. Feldwort + „nummer/nr/number“ + Ziffer.
+
+Ergebnis bei Rotstift: 237 Kopfzeilen, 4 statt 25 verloren („Apellidos garcía“, „Classmate: Max“ und zwei zusammengeklebte: „NameLena“, „DatumLena“). Harmlose Zeilen 31 statt 30 schwarz. Test: die Zeilen oben fest in `testEveryHeaderCoveredBeforeStaysCovered`.
+
+**S2 klein (Briefklar):** Kein Name betroffen, nur „Versichertennummern der Kinder A123, B456“, „Sozialversicherungsnummern der Kinder: 12, 13“ und zusammengeklebt „VersichertennummerA123456789“; in `letterFields` auch „Accountnummer 4711“, „IBANDE12 3456“.
+
+**S3 klein, neu: Zeile unter einem alleinstehenden Feldwort.** Ist „Name:“ leer oder die Handschrift nicht erkannt, wird die kurze Zeile dicht darunter schwarz: Überschrift „Bruchrechnen“, „Die Eiszeit“, oder eine Rechnung „3+4=7“ unter „Datum:“. Bei größerem Abstand nicht. Im Brief mit Feldwörtern nebeneinander und Werten darunter wird rechts vom Geburtsdatum auch „120,00 Euro“ schwarz. Sichtbar und antippbar, dafür sind echte Namen in eigener Zeile jetzt verdeckt, die der alte Kern offen ließ. Lösung: Zeilen mit Rechenzeichen ausnehmen, Balken einer Zeile darunter nur so breit wie die Zeile selbst.
+
+**S4 klein: Tempo.** MedizinWissen hat jetzt 7316 Stichwörter; 50 Zeilen brauchen unter Linux 1,3 s, die alte Suche mit derselben Liste 0,4 s. Bei vier dichten Seiten wartet man spürbar vor dem Senden (am iPhone nicht gemessen). Rotstift: 0,04 s für 200 Zeilen. Lösung: `line.lowercased()` einmal je Zeile statt je Stichwort.
+
+## 2. Rückfrage `d378dc054`
+- **Andere Apps unverändert: bestanden (gelesen).** Neuer Parameter mit Vorgabe `nil`, alte Aufrufe übersetzen weiter; ohne Vorgabe ist `asksBeforeRemoving` immer `false`, Antippen und „Rückgängig“ entfernen sofort wie bisher. Nur MedizinWissen setzt die Rückfrage. `RedactionView` erscheint nur bei Apps mit `redaction` (`ScanFlow.swift:561`).
+- **Knopf: bestanden (gelesen).** Antippen und „Rückgängig“ gehen denselben Weg; selbst gezogene Balken verschwinden sofort. Der Knopf arbeitet mit dem übergebenen Wert, nicht mit dem beim Schließen geleerten Zustand.
+- **Zwei Seiten: bestanden (gelesen).** Seite und Balken werden zusammen gemerkt, erkannte Balken je Seite; entfernt wird auf der richtigen Seite.
+- **VoiceOver:** Balken behalten Namen und Hinweis, Doppeltippen führt zur selben Rückfrage, Frage und Knopf sind gewöhnlicher Text. Am Gerät nicht prüfbar. Klein, schon vorher so: Der Balken wird nicht als Taste angesagt.
+- Texte in 8 Sprachen vorhanden und ehrlich („Dann werden sie mitgeschickt“). **Der Rest von N1 ist damit erledigt.**
+
+## 3. Sicherung `3632b5fb7`
+Geänderte Zeilen Zeichen für Zeichen gleich mit `2937236bb8a0cabc16895ff62481c88ee0a48842`. Die App nimmt zusätzlich ihren eigenen Ordner für Angefangenes aus.
+
+## 4. App: M1 bis M4
+| Punkt | Ergebnis |
+|---|---|
+| M1 | „geb. 1821“ bleibt lesbar; 17 statt 18 von 107 Skriptzeilen schwarz. Rest („Generic name: …“, „Patient: a 45-year-old man“) als vorsichtige Seite entschieden, nicht gezählt |
+| M2 | behoben: „Geb.dat.:“, „NHS No:“, „Anschrift:“, „Patient Müller, Hans“, „Versichertennummer (KVNR)“, „MRN-1234“. Von 90 Köpfen offen: 6 („Patienten-Name Erika Beispiel“, „Patientenaufkleber …“, „Patienteninformation …“, „Geburtsdatum/-ort 01.02.1950“, zwei mit Lesefehler). Klein |
+| M3 | behoben für ein fehlendes Wort („erniedrigt“ statt „erhöht“: markiert, Wortlaut des Fotos), „3/drei“ und „CO₂“. Klein bleibt: vertauschte Wörter („TSH erniedrigt, fT4 erhöht“ statt umgekehrt) fallen nicht auf; ein einziges falsch gelesenes Wort im Zitat führt jetzt zu „bitte prüfen“ |
+| M4 | behoben (gelesen): eigenes Kennzeichen `isDiscarded`, keine Auswertung beim Schließen, kein Stand abgelegt; Test ergänzt |
+
+Kein alter Test entfernt oder abgeschwächt. `check_strings.py`: „Übersetzungen OK“. Schreibprüfung der Quellen und Tests ohne Fehler. Keine verlorene Funktion gefunden.
