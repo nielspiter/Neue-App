@@ -329,3 +329,39 @@ Grundlage: Code gelesen, Logik unter Linux übersetzt (83 vorhandene Tests, 0 Fe
 ### Lauf
 - 52201304168 (Prüfzweig `9bc95c2301e45ae72a12fab4678b6a4b0857fcb7`, App-Code gleich, nur Lauf-Einstellungen anders), Stand 28.12., 01:25 UTC: Übersetzungen und Vermittler grün, „App bauen (Wandklar)“ wartet noch auf einen Rechner. **Bau und iPhone-Tests sind damit nicht belegt.**
 - **Wartet auf Fotos:** Lauf 52201622694.
+
+## 28.12., Nachprüfung Lauf 4 (X1–X3)
+
+Geprüft: `9f728a4f5198257b2cada9341eee8818af596b75` gegen `824bd7b508b2184d3f2e89eb86eb0367f8e3f88e`, nur die Änderungen.
+Grundlage: Code gelesen, Logik unter Linux übersetzt (86 vorhandene Tests, 0 Fehler), eigene Fälle und 3.000 eigene Zufallsverläufe mit 42.000 Schritten (3.442 Rückfragen, 1.774 Berichtigungen, 828 Zurücknahmen). Oberfläche nur gelesen.
+
+**Urteil: am Quelltext bestanden. X1 bis X3 sind behoben, kein schwerer oder mittlerer Mangel, ein neuer kleiner (X4). Bau und iPhone-Tests dieses Stands sind noch nicht belegt.**
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| X1 Hinweis aus dem ersten Bild | bestanden | Der frühere Fall (50/20/15, mildes Folgefoto, „Nein“ bei Wäsche und Fenstern) fragt jetzt nach, der Hinweis bleibt. In 42.000 Schritten verschwand kein Wasser-Hinweis ohne ausdrückliche Angabe (vorher 6-mal) |
+| X2 „Angabe zurücknehmen“ | bestanden | „Ja“, „behoben“, „Nein“, zurückgenommen → im Check steht wieder „Ja“ und lässt sich berichtigen |
+| X3 Frage nennen | bestanden, Oberfläche gelesen | Die Rückfrage nennt Frage und Antwort (CauseCheckView `changeMessage`), gezählte Antworten sind gekennzeichnet, „Meine Antwort war falsch“ rollt zur ersten. Jeder Hinweis aus Antworten hatte in den Verläufen eine Kennzeichnung |
+
+### Geht ein Wasser- oder Strom-Hinweis still verloren?
+- Nein. In 2.474 Schritten mit offenem Wasserschaden und nötigen Fachleuten stand „Läuft noch Wasser“ samt Strom immer an erster Stelle, und nie ohne offenen Schaden.
+- Einzeln gerechnet: Wasserschaden → „behoben“ (Satz weg) → ruhiges Foto → zurückgenommen (Satz wieder da) → neue Prüfung mit Schaden nur im ersten Bild (Satz bleibt).
+- Mit Haken „Fachleute“ bleibt der Satz weg, wenn die nächste Prüfung direkt danach denselben Schaden zeigt. Das ist die bekannte Regel, kein stiller Verlust. Lag ein ruhiges Foto dazwischen, kommt die Warnung zurück (W2).
+
+### Neuer kleiner Mangel
+- **X4, klein, sehr selten:** Im Grenzfall 50/20/15 kann ein früheres „Nein“ (Wäsche, Fenster) noch zählen, während im Check schon „Ja“ steht, etwa nach „behoben“, neuer Antwort und Zurücknehmen (23 von 42.000 Schritten). Der Hinweis nennt das richtige „Nein“ und sagt „tippe die richtige an“. Die richtige ist aber schon gewählt; Antippen fragt zwar nach, löscht sie danach aber. Die Warnung bleibt bis dahin, also strenge Seite.
+  - **Lösung:** Weicht die gezählte Antwort von der angezeigten ab, soll das Antippen der angezeigten sie bestätigen statt löschen. Test mit dieser Reihe.
+
+### Tests
+- **`testFixedStatementCanBeTakenBack`: berechtigt, nicht abgeschwächt.** Das alte „Nein“ war genau X2. Der Test vergleicht jetzt alle Antworten statt einer und prüft zusätzlich die Kennzeichnung.
+- **`DataSheetTests`: gleich streng.** Nur die Behandlung als „vielleicht nicht vorhanden“ ist weg, alle Vergleiche stehen unverändert da. Die Zustimmung wird weiter gegeben und im zweiten Teil entzogen.
+- **Übersetzungsfehler:** beim Lesen keinen weiteren gefunden.
+  - Doppelte Namen aus Kern und App: nur `AppLanguage` und `Style`. `Style` kommt in den Tests nicht vor, `AppLanguage` steht jetzt überall mit Modul. In einem kleinen Nachbau unter Linux war der Name auch ohne Modul kein Fehler; die Änderung schadet nicht.
+  - Hauptfaden: Alle Tests, die Ansichten oder Hauptfaden-Teile direkt nutzen, sind markiert. `MeasureSheet.centimeters` ist ausdrücklich davon ausgenommen.
+  - Nicht optionale Werte: `aiService` war die einzige Stelle.
+  - Beleg aus dem inzwischen roten Lauf 52201304168 (Stand davor): einziger gemeldeter Fehler ist `DataSheetTests.swift:50`. Ob die übrigen Testdateien dort zu Ende übersetzt wurden, zeigt das gekürzte Protokoll nicht.
+- `check_strings.py`: „Übersetzungen OK“. Verlorene Funktionen: keine gefunden.
+
+### Läufe (Stand 28.12., nur angesehen)
+- 52266865498 (Prüfzweig `a247bc86915cb9226d5c255fc2b0f300f603018d`, App-Code gleich): Übersetzungen und Vermittler grün, „App bauen (Wandklar)“ wartet auf einen Rechner.
+- 52267068130 (Fotos): wartet auf einen Rechner. **Wartet auf Fotos:** `z1j`, `z1p`, `g12`.
