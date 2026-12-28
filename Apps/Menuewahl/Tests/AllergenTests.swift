@@ -249,7 +249,7 @@ final class AllergenTests: XCTestCase {
     }
 
     func testFalseAlarmsAndMissedDishes() {
-        for (gericht, restriction) in [("Pommes noisette", Restriction.nuts), ("Nussbraten vom Kalb", .nuts), ("Maisbrot", .gluten), ("Buttersalat", .lactose)] {
+        for (gericht, restriction) in [("Pommes noisette", Restriction.nuts), ("Nussbraten vom Kalb", .nuts), ("Maisbrot", .gluten), ("Buttersalat", .lactose), ("Vegetable sharing platter", .seafood)] {
             XCTAssertTrue(bleibt(gericht, restriction), gericht)
         }
         for (gericht, restriction) in [

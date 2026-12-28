@@ -90,7 +90,7 @@ struct Allergenwoerter {
             pissaladiere, brandade, rollmops, labskaus, kibbeling, lekkerbek, gravlax, graved, gravad, tarama, fischsauc, fish sauce, nam pla, nuoc mam, nuoc cham, tom yum, tom yam, tom kha, tom ka, som tam, som tum,
             =larb, =laab, pad thai, phad thai, padthai, kimchi, =pho, bun cha, thai curry, thaicurry, massaman, panang, grunes curry, rotes curry, green curry, red curry, fritto misto, cataplana, zarzuela
             """,
-            nicht: "rape rosse, cime di rape"),
+            nicht: "rape rosse, cime di rape, sharing"),
         "seafood": Allergenwoerter(
             offen: """
             meeresfr, seafood, fruits de mer, frutti di mare, =mare, marisc, zeevrucht, owoce morza, owocami morza, owocow morza, schalentier, krustentier, krebs, weichtier, crustac, crostace, mollus, molusc,

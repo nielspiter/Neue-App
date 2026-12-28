@@ -85,9 +85,13 @@ test("menu: all eight app languages get answers in their own language", () => {
   for (const [code, name] of Object.entries(expected)) assert.match(recipe.system(code), new RegExp(`full name in ${name}\\.`), code);
 });
 
-test("menu: the note is reported for the app and returned word for word", () => {
+test("menu: the note is reported for the app but its wording never comes back", () => {
   const schema = recipe.schema as any;
-  assert.ok(schema.required.includes("note_check") && schema.required.includes("user_note"));
+  assert.ok(schema.required.includes("note_check"));
+  // Die App legt Antworten auf dem iPhone ab: Der Wortlaut der Notiz gehört nicht hinein.
+  assert.ok(!("user_note" in schema.properties) && !schema.required.includes("user_note"));
+  assert.doesNotMatch(recipe.system("de"), /user_note/);
+  assert.equal(recipe.finalize, undefined);
   const check = schema.properties.note_check;
   assert.deepEqual(check.required, ["health", "needs", "other", "pregnant"]);
   for (const id of ["tree_nuts", "gluten", "dairy", "pork", "vegetarian", "vegan"]) assert.ok(check.properties.needs.items.enum.includes(id), id);
@@ -97,8 +101,4 @@ test("menu: the note is reported for the app and returned word for word", () => 
   assert.match(system, /otherwise "unsure"/);
   const text = recipe.userText(cleanContext({ description: "Meine Tochter hat eine Nussallergie" }), "de");
   assert.match(text, /someone else at the table\. Report it in note_check/);
-  // Was das Modell in `user_note` schreibt, zählt nicht.
-  const result = recipe.finalize!({ is_menu: true, user_note: "erfunden" }, cleanContext({ description: " Meine Tochter hat eine Nussallergie " })) as any;
-  assert.deepEqual(result, { is_menu: true, user_note: "Meine Tochter hat eine Nussallergie" });
-  assert.equal((recipe.finalize!({ user_note: "erfunden" }, {}) as any).user_note, "");
 });

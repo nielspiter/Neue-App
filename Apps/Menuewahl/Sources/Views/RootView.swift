@@ -65,8 +65,8 @@ struct RootView: View {
         ScanFlowView<MenuAnalysis, MenuResultView>(
             config: AppRecipe.scanConfig(answers: OnboardingStore.load(), hunger: Hunger(rawValue: hungerRaw) ?? .normal,
                                          taste: TasteMemory.context(visits: Array(visits.prefix(40))), isRepeat: zaehler.wiederholung),
-            // Gezählt wird nach der Prüfung am Gerät: Passt nichts, kostet die Karte nichts.
-            countsAsScan: { zaehler.zaehlt($0, profile: DinerProfile(answers: OnboardingStore.load())) },
+            // Gezählt wird nach der Prüfung am Gerät, mit der Notiz: Passt nichts, kostet die Karte nichts.
+            countsWithNote: { zaehler.zaehlt($0.mitNotiz($1), profile: DinerProfile(answers: OnboardingStore.load())) },
             onClose: { showScan = false }
         ) { scan in
             MenuResultView(

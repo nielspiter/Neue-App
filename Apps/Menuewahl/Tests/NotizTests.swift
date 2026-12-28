@@ -89,10 +89,12 @@ final class NotizTests: XCTestCase {
             XCTAssertFalse(person.restrictions.contains(.seafood), notiz)
         }
         XCTAssertTrue(leer.fuer(menu(["Reis"], note: "Allergien habe ich nicht, aber meine Frau: Schalentiere", check: NoteCheck(health: "no"))).mustAsk)
-        // Sagt der KI-Dienst „nur ein Wunsch“ und am Gerät spricht nichts dagegen, bleibt es ruhig; bei einem Allergiewort nie.
+        // Der KI-Dienst darf nur verschärfen (ABLAUF Nr. 23): Versteht das iPhone die Notiz nicht, beruhigt sein „nur ein Wunsch“ nie.
         let wunsch = NoteCheck(health: "no")
-        XCTAssertFalse(leer.fuer(menu(["Reis"], note: "Heute gern Fisch", check: wunsch)).mustAsk)
-        XCTAssertFalse(leer.fuer(menu(["Reis"], note: "Romantischer Jahrestag", check: wunsch)).mustAsk)
+        XCTAssertTrue(leer.fuer(menu(["Reis"], note: "Heute gern Fisch", check: wunsch)).mustAsk)
+        XCTAssertTrue(leer.fuer(menu(["Reis"], note: "Romantischer Jahrestag", check: wunsch)).mustAsk)
+        XCTAssertFalse(leer.fuer(menu(["Reis"], note: "Nur Vorspeisen", check: wunsch)).mustAsk)
+        XCTAssertTrue(leer.fuer(menu(["Reis"], note: "Nur Vorspeisen", check: NoteCheck(health: "unsure"))).mustAsk, "verschärfen darf er")
         XCTAssertTrue(leer.fuer(menu(["Reis"], note: "Kiwiallergie", check: wunsch)).mustAsk)
         XCTAssertTrue(leer.fuer(menu(["Reis"], note: "Romantischer Jahrestag", check: NoteCheck(health: "unsure"))).mustAsk)
     }
@@ -212,6 +214,88 @@ final class NotizTests: XCTestCase {
         XCTAssertFalse(vegan.fragtAmKnopf)
         XCTAssertFalse(DinerProfile(goal: .balanced, restrictions: [.pork]).fragtAmKnopf)
         XCTAssertTrue(DinerProfile(goal: .balanced, restrictions: [], otherAllergies: ["Quitte"]).fragtAmKnopf)
+    }
+
+    // MARK: L-3, sortiert nur die Notiz alles aus, kostet es nichts
+
+    func testNoteAloneCanMakeAResultFree() {
+        var zaehler = Zaehler()
+        let antwort = menu(["Spaghetti", "Käseplatte", "Pizza Margherita"])
+        XCTAssertFalse(zaehler.zaehlt(antwort.mitNotiz("Ich habe Zöliakie, keine Milch"), profile: leer))
+        XCTAssertTrue(zaehler.zaehlt(antwort.mitNotiz(nil), profile: leer))
+        XCTAssertTrue(zaehler.zaehlt(antwort.mitNotiz("Nur Vorspeisen"), profile: leer))
+    }
+
+    // MARK: L-1, der KI-Dienst entwarnt nie
+
+    func testTheServiceNeverCalmsAnAllergyNote() {
+        let faelle: [(String, Restriction)] = [
+            ("Gluten makes me sick", .gluten), ("Peanuts could kill my son", .peanuts), ("Notfallset dabei, Erdnuss!", .peanuts), ("Il latte mi fa male", .lactose), ("Von Milch wird mir schlecht", .lactose),
+            ("Bei Nüssen schwillt mein Hals zu", .nuts), ("Eggs upset my stomach", .egg), ("Le lait me rend malade", .lactose), ("Les noix me font mal au ventre", .nuts), ("La leche me sienta mal", .lactose),
+            ("Los huevos me hacen daño, me hace mal el huevo", .egg), ("Le uova mi fanno male", .egg), ("O leite faz mal ao meu filho", .lactose), ("O glúten faz-me mal, faz mal", .gluten), ("Van melk word ik ziek", .lactose),
+            ("Noten: mijn keel zwelt, ik word ziek van noten", .nuts), ("Mleko mi szkodzi", .lactose), ("Po orzechach puchnie mi gardło", .nuts), ("Sesam ist für meine Frau tödlich", .sesame), ("Bauchschmerzen von Soja", .soy)
+        ]
+        for (notiz, soll) in faelle {
+            for check in [nil, NoteCheck(health: "no")] {
+                let person = leer.fuer(menu(["Tagesgericht"], note: notiz, check: check))
+                XCTAssertTrue(person.mustAsk, notiz)
+                XCTAssertTrue(person.restrictions.contains(soll), notiz + " -> " + person.allergyText)
+            }
+        }
+    }
+
+    /// Wie oft Harmloses unnötig fragt, wenn der Dienst nicht mehr beruhigen darf (vor dem Bau geschrieben).
+    func testHarmlessNotesAskAsRarelyAsMeasured() {
+        let harmlos = [
+            "Nur Vorspeisen", "Heute Lust auf Fisch", "Höchstens 15 Euro", "Wir teilen zu zweit", "Bitte nicht so scharf", "Etwas Leichtes", "Mein Geburtstag, wir feiern", "Wenig Zeit, nur 30 Minuten", "Ich mag gern Pasta", "Großer Hunger",
+            "Only starters", "Something light please", "We are sharing", "Under 20 euros", "It's my birthday", "I love cheese", "Not too spicy", "Quick lunch", "Seulement une entrée", "Pas trop épicé", "On partage à deux", "Moins de 20 euros",
+            "Algo ligero", "Compartimos entre dos", "Me apetece carne", "Poco tiempo", "Qualcosa di leggero", "Dividiamo in due", "Ho voglia di pizza", "Algo leve", "Vamos partilhar", "We delen met zijn tweeën", "Niet te pittig", "Iets lichts", "Coś lekkiego", "Dzielimy się"
+        ]
+        let fragt = harmlos.filter { leer.fuer(menu(["Tagesgericht"], note: $0, check: NoteCheck(health: "no"))).mustAsk }
+        print("Harmlose Notizen, unnötig gefragt:", fragt.count, "von", harmlos.count, fragt)
+        XCTAssertLessThanOrEqual(fragt.count, 5)
+    }
+
+    // MARK: L-2, „vegan“ gilt nur für das ganze Gericht
+
+    /// Eigene Liste in acht Sprachen: nie zu Unrecht „laut Karte vegan“, und Harmloses fragt höchstens so oft wie gemessen.
+    func testDietWordCountsOnlyForTheWholeDish() {
+        var falsch: [String] = [], unnoetig: [String] = []
+        for (name, soll) in Ernaehrungsnamen.alle + Ernaehrungsnamen.zweite {
+            let angabe = Allergenpruefung.ernaehrung(name: name, kuerzel: [], legende: [])
+            if soll == nil, angabe != nil { falsch.append(name) }
+            if soll != nil, angabe != soll { unnoetig.append(name) }
+        }
+        print("Ernährung im Namen, falsch entwarnt:", falsch.count, falsch, "unnötig gefragt:", unnoetig.count, unnoetig)
+        XCTAssertEqual(falsch, [])
+        XCTAssertLessThanOrEqual(unnoetig.count, 3, unnoetig.joined(separator: ", "))
+    }
+
+    /// Die Beispiele der Nachprüfung im ganzen Ablauf: herausgenommen oder „erst fragen“, auf dem Schirm und auf der Bestellkarte.
+    func testDietWordOnAnIngredientNeverCalms() throws {
+        let faelle: [(String, Restriction, bleibt: Bool)] = [
+            ("Rindfleischburger mit veganer Mayo", .vegan, false), ("Salat mit Feta und veganem Dressing", .vegan, false), ("Pommes mit veganer Aioli", .vegan, true), ("Steak mit vegetarischer Beilage", .vegetarian, false),
+            ("Bacon Burger mit veganem Käse", .pork, false), ("Bowl (kann vegan)", .vegan, true), ("Vegetarischer Burger mit Speck", .vegetarian, false), ("Vegan chicken curry", .vegan, true)
+        ]
+        for (name, ernaehrung, bleibt) in faelle {
+            let profil = DinerProfile(goal: .balanced, restrictions: [ernaehrung]), analysis = menu([name])
+            XCTAssertEqual(analysis.respecting(profil).top.count, bleibt ? 1 : 0, name)
+            let person = analysis.person(profil, fuer: analysis.top[0])
+            XCTAssertTrue(person.mustAsk, name)
+            XCTAssertNil(person.lautKarte, name)
+            XCTAssertNotNil(Visit(analysis: analysis, goal: .balanced, photo: nil, askedAllergies: []).orderCard(for: analysis.top[0], profile: profil).dietQuestion, name)
+        }
+        for name in ["Vegan Burger", "Vegane Gemüsebowl", "Veganes Schnitzel", "Veganer Käsekuchen"] {
+            let profil = DinerProfile(goal: .balanced, restrictions: [.vegan]), analysis = menu([name])
+            XCTAssertEqual(analysis.respecting(profil).top.count, 1, name)
+            XCTAssertEqual(analysis.person(profil, fuer: analysis.top[0]).lautKarte, .vegan, name)
+        }
+        // Widerspricht die gedruckte Beschreibung dem Namen, wird nachgefragt.
+        XCTAssertNil(Allergenpruefung.ernaehrung(name: "Vegane Bowl", beschreibung: ["mit Lachs und Reis"], kuerzel: [], legende: []))
+        // Ein erklärtes Kürzel zählt, aber nicht gegen das, was im Namen steht.
+        let legende = [Kuerzel(code: "V", meaning: "vegan")]
+        XCTAssertEqual(Allergenpruefung.ernaehrung(name: "Linsencurry", kuerzel: ["V"], legende: legende), .vegan)
+        for name in ["Rindercurry", "Pommes mit veganer Mayo", "Bowl (kann vegan)"] { XCTAssertNil(Allergenpruefung.ernaehrung(name: name, kuerzel: ["V"], legende: legende), name) }
     }
 
     // MARK: M1, Meldung und Rückfrage des KI-Dienstes

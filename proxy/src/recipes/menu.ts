@@ -15,7 +15,7 @@ const ASKED = [
 export const recipe: AnalysisRecipe = {
   id: "menu",
   // 2: Kürzel, Legende, gedruckte Beschreibung, tierische Bestandteile, eigener Satz (28.12.2026).
-  // 3: Notiz an der Kamera zählt wie das Profil: `user_note` im Wortlaut und `note_check` (28.12.2026).
+  // 3: Notiz an der Kamera zählt wie das Profil (`note_check`). Ihr Wortlaut kommt nicht zurück; die App liest ihn selbst (28.12.2026).
   version: "3",
   schemaName: "menu_choice",
   // Kürzel und Legenden sind klein gedruckt: Die App schickt 2048 statt 1280 Bildpunkte, und der Anbieter soll sie auch nutzen.
@@ -68,7 +68,6 @@ export const recipe: AnalysisRecipe = {
       other: arr(str),
       pregnant: bool,
     }),
-    user_note: str,
     tip: str,
   }),
   system: (language) => `You are the menu coach inside an app that helps people order well in restaurants.
@@ -134,7 +133,6 @@ Rules:
   Mind negation: "no allergies", "keine Allergien", "not pregnant" name nothing; "no allergies except nuts" names nuts.
   health: "yes" if the note names any of this, "no" only if it is clearly just a wish about the meal or there is no note, otherwise "unsure".
   If someone is pregnant, never put dishes with raw or undercooked fish, meat or egg, raw milk cheese or alcohol into "top".
-- user_note: always an empty string.
 - allergy_question: only if the user has allergies, in the profile or in the note: one short, polite question to the staff in the language of the menu,
   naming each allergy, asking whether the chosen dish contains it and whether it can be prepared without it.
   If the user gives a sentence of their own that names an allergy or intolerance, the question names that one too.
@@ -143,9 +141,6 @@ Rules:
   allergy_question_translation: the same in ${languageName(language)}. Without allergies both are empty strings.
 - tip: one short, general ordering tip for this kind of restaurant.
 - Never give medical advice. Write all text except order_phrase, allergy_question, dishes_read, description, codes and legend in ${languageName(language)}.`,
-  // Der Wortlaut kommt aus der Anfrage, nicht vom Modell: Die App liest ihn am Gerät noch einmal selbst.
-  finalize: (result, ctx) =>
-    result && typeof result === "object" ? { ...result, user_note: (ctx.description ?? "").trim() } : result,
   userText: (ctx) => {
     const lines = ["Pick my best dishes from this menu, at most 3."];
     lines.push(`Goal: ${ctx.goal ?? "balanced"}.`);

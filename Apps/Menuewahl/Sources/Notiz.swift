@@ -1,8 +1,8 @@
 import Foundation
 
 /// Was die Notiz an der Kamera über Allergien, Unverträglichkeiten, Schwangerschaft und Ernährung sagt (acht Sprachen).
-/// Zwei Quellen, die sich nur ergänzen: diese Wortregeln am Gerät und die Meldung des KI-Dienstes (`note_check`). Was keine von beiden
-/// sicher versteht, gilt als „unklar“: Dann wird gefragt, und die Notiz steht im Wortlaut auf der Bestellkarte.
+/// Zwei Quellen: diese Wortregeln am Gerät und die Meldung des KI-Dienstes (`note_check`). Der Dienst darf nur verschärfen, nie entwarnen: Was das
+/// iPhone nicht selbst sicher versteht, gilt als „unklar“, auch wenn der Dienst „harmlos“ meldet. Dann wird gefragt, und die Notiz steht im Wortlaut auf der Bestellkarte.
 enum Notiz {
     enum Lage: Equatable {
         /// Jedes Wort verstanden und nichts dabei, was eine Einschränkung sein kann („nur Vorspeisen“, „keine Allergien“).
@@ -19,8 +19,6 @@ enum Notiz {
         var schwanger = false
         /// Neben dem Erkannten steht etwas, das die Wortregeln nicht kennen („Nüsse und Kiwi“).
         var rest = false
-        /// Allergiewort oder Verbot, auch ohne erkannte Zutat: Dann reicht ein „harmlos“ des KI-Dienstes nicht.
-        var verdacht = false
     }
 
     // MARK: Wörter (klein, ohne Akzente)
@@ -29,13 +27,19 @@ enum Notiz {
 
     /// Allergie oder Unverträglichkeit, auch mitten im Wort („Nussallergie“).
     private static let allergie = [
-        "allerg", "alerg", "alerj", "unvertrag", "intoler", "intoller", "nietoler", "uczul", "overgevoelig", "nadwrazliw", "anaphyla", "anafyla", "anafila", "epipen",
+        "allerg", "alerg", "alerj", "unvertrag", "intoler", "intoller", "nietoler", "uczul", "overgevoelig", "nadwrazliw", "anaphyla", "anafyla", "anafila", "epipen", "notfallset", "allergiepass",
         // „Reagiert auf Ei“, „bekommt Ausschlag von Nüssen“
         "reag", "react", "reakt", "reakc", "reacc", "reazion", "reacao", "reacoes", "ausschlag", "atemnot", "quaddel", "urtic", "orticari", "=rash", "=hives",
         "ronchas", "wysypk", "uitslag"
     ]
     /// „Verträgt keine Milch“: gilt auch neben „nicht“, außer jemand verträgt alles.
     private static let vertraegt = ["vertrag", "supporte", "tolera", "tollera", "verdraag", "verdrag", "toleruj", "znosi"]
+    /// „Gluten makes me sick“, „il latte mi fa male“: zählt nur, wenn im selben Gedanken eine Zutat steht.
+    private static let schadet = [
+        "krank", " sick", " ill ", "malade", " ziek", "schwill", "schwell", "swell", "swollen", "gonfi", "hincha", "incha", "enfle", "gonfle", "opgezwollen", "opuch", "puchn", " kill", "bringt um", "umbring", "todlich", "deadly", "mortel", "mortal",
+        " fa male", " fanno male", " fa stare male", "sienta mal", "sientan mal", "hace mal", "hacen mal", "hace dano", "fait mal", "font mal", "faz mal", "faz me mal", "fazem me mal", "fazem mal", "cai mal", "szkodz", "bauchschmerz", "bauchweh", "bauchkrampf", " upset", "stomach",
+        "mal de ventre", "mal di pancia", "dolor de", "dor de", "buikpijn", "misselijk", "brzuch", "schlecht", " ubel", "nausea", "vomit", "erbrech", "erbrich", "juck", "itch", "duszn"
+    ]
     private static let alles = menge("alles everything tout todo tutto tudo wszystko")
     private static let zoeliakie = ["zoliak", "zoeliak", "coeliac", "coeliak", "coeliaq", "celiac", "celiak", "celiach", "sprue"]
     private static let schwanger = ["schwanger", "pregnan", "enceinte", "grossesse", "embaraz", "incinta", "gravid", "zwanger", "ciaz", "ciezarn"]
@@ -86,6 +90,14 @@ enum Notiz {
     middag graag wil willen zin trek de het een met voor van iets alles veel weinig meer erg voorgerecht voorgerechten hoofdgerecht hoofdgerechten deel delen licht klein kleine groot grote honger snel tijd
     pittig heet warm koud eten eet gerecht gerechten salade groenten alstublieft bekende
     ja my on ona nas mi moja moj moje nasza nasz corka syn dziecko dzieci zona maz mama tata matka ojciec brat siostra przyjaciel przyjaciolka przyjaciele ktos mam ma mamy jestem jest i lub albo tez tylko dzis dzisiaj
+    are too euros trop moins entre vamos cos lekkiego lichts geburtstag feiern feier hochzeitstag arbeit pause mittagspause stunde stunden minuten budget preis preiswert billig satt sattes lange spat zusammen beide person personen personne leute kollegen eltern grosseltern
+    birthday celebrate celebrating anniversary work break hour hours minutes budget price cheap people persons together both colleagues parents max maximum half portion portions
+    anniversaire feter travail pause heure heures minutes prix cher ensemble deux personnes collegues parents demi portions moins
+    cumpleanos celebrar celebramos aniversario trabajo hora horas minutos precio barato juntos dos personas padres media racion menos
+    compleanno festeggiare festeggiamo anniversario lavoro ora ore minuti prezzo economico insieme due persone colleghi genitori mezza porzione meno
+    aniversario celebrar trabalho hora horas minutos preco barato juntos dois duas pessoas colegas pais meia dose menos
+    verjaardag vieren werk uur minuten prijs goedkoop samen personen collega ouders halve portie minder
+    urodziny swietujemy rocznica praca godzina minut cena tanio razem dwie dwa osoby osob rodzice pol porcji mniej
     wieczorem obiad kolacja prosze chce chcemy chcialbym chcialabym ochote ochota na z dla cos wszystko duzo malo wiecej bardzo przystawka przystawki danie dania glowne dziele dzielimy dzielic lekkie lekki
     maly mala male duzy duza duze glodny glodna szybko czas ostre ostry pikantne gorace zimne jesc jem salatka warzywa znanych od sie w
     """)
@@ -206,6 +218,10 @@ enum Notiz {
                     if hat(wort, ohneSchwein) { dazu([.pork]); befund.rest = true }
                 }
             }
+            if !teil.zutaten.isEmpty || !teil.andere.isEmpty {
+                let satz = " " + worte.joined(separator: " ") + " "
+                if schadet.contains(where: { satz.contains($0) }) { teil.allergie = true }
+            }
             teil.verbot = worte.contains { verneiner.contains($0) || istFrei($0) }
             teile.append(teil)
         }
@@ -234,7 +250,6 @@ enum Notiz {
         }
         let allergieOhneZutat = mitAllergie && !erkannt
         befund.rest = befund.rest || fremd || offen || allergieOhneZutat
-        befund.verdacht = mitAllergie || (offen && verneintDavor) || ((fremd || offen) && teile.contains { $0.verbot && !$0.verneinteAllergie })
         if erkannt || befund.schwanger { befund.lage = .erkannt } else { befund.lage = befund.rest ? .unklar : .harmlos }
         return befund
     }
@@ -282,13 +297,13 @@ extension DinerProfile {
             }
         }
         auch(befund.andere.map { $0.name(AppLanguageChoice.current) })
-        // Der Dienst liest nur den Anfang einer langen Notiz: Dann beruhigt seine Meldung nicht.
+        // Der Dienst liest nur den Anfang einer langen Notiz; die App sagt das.
         person.notizZuLang = notiz.utf16.count > Notiz.dienstLiest
         var unklar = false
         switch befund.lage {
         case .harmlos: break
         case .erkannt: unklar = befund.rest
-        case .unklar: unklar = befund.verdacht || analysis.noteCheck?.health != "no" || person.notizZuLang
+        case .unklar: unklar = true
         }
         person.schwanger = person.schwanger || befund.schwanger
         if let meldung = analysis.noteCheck {
@@ -358,7 +373,9 @@ extension MenuAnalysis {
 
     /// Was die Karte selbst über dieses Gericht sagt: „vegan“ oder „vegetarisch“.
     func lautKarte(_ dish: TopDish) -> Restriction? {
-        Allergenpruefung.ernaehrung(name: dish.printedName, kuerzel: dish.codes + (listEntry(for: dish)?.codes ?? []), legende: legend)
+        let eintrag = listEntry(for: dish)
+        return Allergenpruefung.ernaehrung(name: dish.printedName, beschreibung: [dish.printedDescription, eintrag?.printedDescription ?? ""] + dish.watchOut,
+                                           kuerzel: dish.codes + (eintrag?.codes ?? []), legende: legend)
     }
 
     /// Die Angaben für ein einzelnes Gericht: Steht „vegan“ auf der Karte, muss danach niemand fragen. Eine Allergie bleibt immer.
@@ -375,7 +392,7 @@ extension MenuAnalysis {
         guard person.mustAsk else { return nil }
         let ernaehrung = person.zuFragen.filter { !$0.isAllergy }
         let genannt = top.contains { self.person(person, fuer: $0).lautKarte != nil } || dishFits.contains { fit in
-            let angabe = Allergenpruefung.ernaehrung(name: fit.name, kuerzel: fit.codes, legende: legend)
+            let angabe = Allergenpruefung.ernaehrung(name: fit.name, beschreibung: [fit.printedDescription], kuerzel: fit.codes, legende: legend)
             return angabe != nil && ernaehrung.contains { $0 != .vegan || angabe == .vegan }
         }
         guard genannt, !ernaehrung.isEmpty else { return T("result.unclear", person.allergyText) }
