@@ -147,6 +147,7 @@ extension TaskResult {
         case .sameValue: return T("open.doubt.sameValue")
         case .differs: return T("open.doubt.differs")
         case .unclear: return T("open.doubt.unclear")
+        case .covered: return T("open.doubt.covered")
         }
     }
 }

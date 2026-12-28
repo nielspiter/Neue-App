@@ -32,10 +32,10 @@
 /* Kamera */
 "scan.title" = "Fotografa il compito";
 "scan.tip.1" = "Pagina intera, dritta dall'alto, ben illuminata";
-"scan.tip.2" = "Margino cerca nome e classe e li oscura. Controlla nell'anteprima che tutto sia coperto";
+"scan.tip.2" = "Margino cerca nome, classe, scuola e indirizzo e li oscura. Controlla nell'anteprima che tutto sia coperto";
 "scan.tip.3" = "Più pagine? Continua semplicemente a fotografare";
 "scan.describe" = "Nota senza nomi, es. «solo esercizio 2»";
-"scan.redact.hint" = "Nome, classe e data sono già coperti dove li abbiamo trovati. Margino non riconosce i volti: passaci sopra il dito, e anche su ogni altro dato personale. Tocca una barra per toglierla.";
+"scan.redact.hint" = "Nome, classe, scuola, indirizzo e data sono già coperti dove li abbiamo trovati. Margino non riconosce i volti: passaci sopra il dito, e anche su ogni altro dato personale. Se una barra copre un esercizio, toccala per toglierla, altrimenti non si può valutare.";
 "scan.page.2" = "Pagina 2";
 "scan.page.3" = "Pagina 3";
 "scan.page.hint" = "Fotografa la pagina successiva o tocca Fine";
@@ -152,7 +152,7 @@
 "home.free" = "Ancora %d gratis";
 "home.free.none" = "Gratis finite";
 "home.first.body" = "Fotografa un compito. Margino segna dove c’è un errore e fa una domanda.";
-"home.privacy" = "Per l’analisi la foto va a %@. Prima il tuo iPhone cerca nome e classe in alto sul foglio e li oscura. Controlla nell’anteprima che sia tutto coperto.";
+"home.privacy" = "Per l’analisi la foto va a %@. Prima il tuo iPhone cerca nome, classe, scuola e indirizzo in alto sul foglio e li oscura. Controlla nell’anteprima che sia tutto coperto.";
 "next.discuss" = "Guardare il compito insieme";
 "next.understand" = "Capire gli errori";
 "next.practice" = "Fare gli esercizi";
@@ -311,6 +311,7 @@
 "open.doubt.same" = "Risposta e soluzione sono uguali, ma l'IA non l'ha segnata come giusta. Guarda il foglio, per favore.";
 "open.doubt.differs" = "Risposta e soluzione sono diverse, ma l'IA l'ha segnata come giusta. Guarda il foglio, per favore.";
 "open.doubt.unclear" = "Questo esercizio si può leggere in modi diversi e dà risultati diversi. Guarda il foglio, per favore.";
+"open.doubt.covered" = "Forse qui c'è una barra nera. Guarda sul foglio che cosa c'è sotto, per favore.";
 "reading.chosen" = "Scelto: %@";
 "reading.open" = "Margino non può inserirlo o valutarlo con certezza. La risposta sul foglio è giusta?";
 "remark.right" = "Letto così, confermato a mano come giusto.";

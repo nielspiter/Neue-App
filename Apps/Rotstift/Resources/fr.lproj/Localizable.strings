@@ -32,10 +32,10 @@
 /* Kamera */
 "scan.title" = "Photographier le devoir";
 "scan.tip.1" = "Page entière, bien droite vue d'en haut, bien éclairée";
-"scan.tip.2" = "Margino cherche le nom et la classe et les masque. Vérifiez dans l'aperçu que tout est caché";
+"scan.tip.2" = "Margino cherche le nom, la classe, l'école et l'adresse et les masque. Vérifiez dans l'aperçu que tout est caché";
 "scan.tip.3" = "Plusieurs pages ? Continuez simplement à photographier";
 "scan.describe" = "Remarque sans nom : « seulement ex. 2 »";
-"scan.redact.hint" = "Le nom, la classe et la date sont déjà masqués là où nous les avons trouvés. Margino ne détecte pas les visages : passez le doigt dessus, ainsi que sur toute autre information personnelle. Touchez une barre pour la supprimer.";
+"scan.redact.hint" = "Le nom, la classe, l'école, l'adresse et la date sont déjà masqués là où nous les avons trouvés. Margino ne détecte pas les visages : passez le doigt dessus, ainsi que sur toute autre information personnelle. Si une barre cache un exercice, touchez-la pour l'enlever, sinon il ne peut pas être corrigé.";
 "scan.page.2" = "Page 2";
 "scan.page.3" = "Page 3";
 "scan.page.hint" = "Photographiez la page suivante ou touchez Terminé";
@@ -152,7 +152,7 @@
 "home.free" = "Encore %d gratuites";
 "home.free.none" = "Gratuites épuisées";
 "home.first.body" = "Photographie un devoir. Margino marque là où ça coince et pose une question.";
-"home.privacy" = "Pour l’analyse, la photo part chez %@. Avant, ton iPhone cherche le nom et la classe en haut de la feuille et les masque. Vérifie dans l’aperçu que tout est bien caché.";
+"home.privacy" = "Pour l’analyse, la photo part chez %@. Avant, ton iPhone cherche le nom, la classe, l’école et l’adresse en haut de la feuille et les masque. Vérifie dans l’aperçu que tout est bien caché.";
 "next.discuss" = "Regarder le devoir ensemble";
 "next.understand" = "Comprendre les erreurs";
 "next.practice" = "Faire les exercices";
@@ -311,6 +311,7 @@
 "open.doubt.same" = "La réponse et la solution sont identiques, mais l'IA ne l'a pas comptée comme juste. Regardez la feuille, s'il vous plaît.";
 "open.doubt.differs" = "La réponse et la solution sont différentes, mais l'IA l'a comptée comme juste. Regardez la feuille, s'il vous plaît.";
 "open.doubt.unclear" = "Cet exercice peut se lire de plusieurs façons, avec des résultats différents. Regardez la feuille, s'il vous plaît.";
+"open.doubt.covered" = "Une barre noire cache peut-être cet endroit. Regardez sur la feuille ce qu'il y a dessous, s'il vous plaît.";
 "reading.chosen" = "Choisi : %@";
 "reading.open" = "Margino ne peut pas l'insérer ou l'évaluer avec certitude. La réponse sur la feuille est-elle juste ?";
 "remark.right" = "Lu ainsi, confirmé comme juste à la main.";

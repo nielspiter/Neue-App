@@ -110,11 +110,16 @@ struct CorrectionAnalysis: Codable, Equatable {
 
     /// Neues Ergebnis der KI: Aufgaben, deren Urteil nicht zur eigenen Prüfung passt, warten auf einen Menschen.
     /// Schon offene bleiben, wie sie sind.
-    func rechecked() -> CorrectionAnalysis {
-        guard !isOpenWork else { return self }
+    /// `bars`: schwarze Balken je Seite des gesendeten Fotos. Was darunter liegen kann, wartet immer auf einen Menschen.
+    func rechecked(bars: [[CGRect]] = []) -> CorrectionAnalysis {
         var checked = self
-        for index in tasks.indices where !tasks[index].needsCheck && !tasks[index].confirmed && !tasks[index].excluded {
+        func isDecided(_ task: TaskResult) -> Bool { task.confirmed || task.excluded || task.unreadable }
+        for index in tasks.indices where !isOpenWork && !tasks[index].needsCheck && !isDecided(tasks[index]) {
             checked.tasks[index].doubtRaw = AnswerCheck.doubt(about: tasks[index]).rawValue
+        }
+        let covered = Set(CoveredTasks.find(tasks, bars: bars) + tasks.indices.filter { tasks[$0].isCovered })
+        for index in covered where !isDecided(tasks[index]) && checked.tasks[index].doubt == .none {
+            checked.tasks[index].doubtRaw = TaskResult.Doubt.covered.rawValue
         }
         return checked
     }
@@ -161,6 +166,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var chosenReading: String = ""
     /// Vermerk zur Entscheidung, siehe `Remark` (nur auf dem Gerät; fehlt bei älteren Arbeiten).
     private(set) var remarkRaw: String = ""
+    /// Die KI sagt, dass ein schwarzer Balken einen Teil der Aufgabe verdeckt (fehlt bei älteren Arbeiten).
+    var isCovered: Bool = false
     /// Wo die Antwort auf dem Blatt steht (für die Korrekturzeichen auf dem Foto); fehlt bei älteren Arbeiten → keine Marke.
     var mark: TaskMark?
 
@@ -178,6 +185,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case differs
         /// Die Aufgabe lässt sich verschieden lesen, und die Antwort oder Lösung passt nicht zur üblichen Lesart („6 : 1/2 = 3“).
         case unclear
+        /// Ein schwarzer Balken der Schwärzung liegt über der Stelle.
+        case covered
     }
 
     var doubt: Doubt { Doubt(rawValue: doubtRaw) ?? .none }
@@ -189,7 +198,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case number, question, studentAnswer = "student_answer", correctAnswer = "correct_answer", verdictRaw = "verdict"
         case pointsAwarded = "points_awarded", pointsMax = "points_max", errorType = "error_type"
         case explanationChild = "explanation_child", thinkQuestion = "think_question_child", hintChild = "hint_child", noteAdult = "note_adult"
-        case certainty, readingNote = "reading_note", confirmed, unreadable, excluded, doubtRaw = "doubt", mark
+        case certainty, readingNote = "reading_note", confirmed, unreadable, excluded, doubtRaw = "doubt", mark, isCovered = "covered"
         case chosenReading = "chosen_reading", remarkRaw = "remark"
     }
 
@@ -215,6 +224,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
         doubtRaw = (try? c.decodeIfPresent(String.self, forKey: .doubtRaw)) ?? ""
         chosenReading = (try? c.decodeIfPresent(String.self, forKey: .chosenReading)) ?? ""
         remarkRaw = (try? c.decodeIfPresent(String.self, forKey: .remarkRaw)) ?? ""
+        isCovered = (try? c.decodeIfPresent(Bool.self, forKey: .isCovered)) ?? false
         // Ungültige oder fehlende Position (Seite 0, Werte außerhalb 0…1): keine Marke, nie ein Fehler beim Laden.
         mark = (try? c.decodeIfPresent(TaskMark.self, forKey: .mark))?.flatMap { $0.isValid ? $0 : nil }
     }

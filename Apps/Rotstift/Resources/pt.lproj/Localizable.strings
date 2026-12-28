@@ -32,10 +32,10 @@
 /* Kamera */
 "scan.title" = "Fotografar trabalho";
 "scan.tip.1" = "Página inteira, direita, de cima, bem iluminada";
-"scan.tip.2" = "O Margino procura o nome e a turma e tapa-os. Vê na pré-visualização se está tudo coberto";
+"scan.tip.2" = "O Margino procura o nome, a turma, a escola e a morada e tapa-os. Vê na pré-visualização se está tudo coberto";
 "scan.tip.3" = "Várias páginas? Continua simplesmente a fotografar";
 "scan.describe" = "Nota sem nomes, p. ex. «só exercício 2»";
-"scan.redact.hint" = "O nome, a turma e a data já estão tapados onde os encontrámos. O Margino não deteta rostos: passa o dedo por cima deles e de tudo o que for pessoal. Toca numa barra para a remover.";
+"scan.redact.hint" = "O nome, a turma, a escola, a morada e a data já estão tapados onde os encontrámos. O Margino não deteta rostos: passa o dedo por cima deles e de tudo o que for pessoal. Se uma barra tapar um exercício, toca nela para a tirar, senão ele não pode ser corrigido.";
 "scan.page.2" = "Página 2";
 "scan.page.3" = "Página 3";
 "scan.page.hint" = "Fotografa a página seguinte ou toca em Concluído";
@@ -152,7 +152,7 @@
 "home.free" = "Ainda %d grátis";
 "home.free.none" = "Sem grátis";
 "home.first.body" = "Fotografa um trabalho de casa. O Margino marca onde há um erro e faz uma pergunta.";
-"home.privacy" = "Para a análise, a foto vai para %@. Antes disso, o teu iPhone procura o nome e a turma no topo da folha e tapa-os. Confirma na pré-visualização se está tudo tapado.";
+"home.privacy" = "Para a análise, a foto vai para %@. Antes disso, o teu iPhone procura o nome, a turma, a escola e a morada no topo da folha e tapa-os. Confirma na pré-visualização se está tudo tapado.";
 "next.discuss" = "Ver o trabalho juntos";
 "next.understand" = "Perceber os erros";
 "next.practice" = "Resolver os exercícios";
@@ -311,6 +311,7 @@
 "open.doubt.same" = "A resposta e a solução são iguais, mas a IA não a deu como certa. Vê a folha, por favor.";
 "open.doubt.differs" = "A resposta e a solução são diferentes, mas a IA contou-a como certa. Vê a folha, por favor.";
 "open.doubt.unclear" = "Este exercício pode ler-se de várias formas e dá resultados diferentes. Vê a folha, por favor.";
+"open.doubt.covered" = "Pode haver uma barra preta neste sítio. Vê na folha o que está por baixo, por favor.";
 "reading.chosen" = "Escolhido: %@";
 "reading.open" = "O Margino não consegue inserir ou avaliar isto com segurança. A resposta na folha está certa?";
 "remark.right" = "Lido assim, confirmado à mão como certo.";

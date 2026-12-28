@@ -106,6 +106,14 @@ struct QuantityTask {
 
     /// Länge, Gewicht oder Inhalt, höchstens `share` auseinander.
     static func isClose(_ a: String, _ b: String, within share: Fraction?) -> Bool {
+        guard share != nil else { return false }
+        // Winkel auf 2° genau, Flächen wie Längen.
+        for unit in ["°", "mm²", "cm²", "dm²", "km²", "m²"] where a.hasSuffix(unit) && b.hasSuffix(unit) {
+            guard let x = SumReader.numbers(String(a.dropLast(unit.count)).trimmingCharacters(in: .whitespaces)).first,
+                  let y = SumReader.numbers(String(b.dropLast(unit.count)).trimmingCharacters(in: .whitespaces)).first,
+                  let apart = Fraction.sum(x, y.negative), let limit = unit == "°" ? Fraction(2) : share.flatMap({ Fraction.product($0, max(x, y)) }) else { return false }
+            return max(apart, apart.negative) <= limit
+        }
         guard let x = read(a.lowercased()), let y = read(b.lowercased()), x.1 == y.1, [.length, .mass, .volume].contains(x.1),
               let apart = Fraction.sum(x.0, y.0.negative), let limit = share.flatMap({ Fraction.product($0, max(x.0, y.0)) }) else { return false }
         return max(apart, apart.negative) <= limit

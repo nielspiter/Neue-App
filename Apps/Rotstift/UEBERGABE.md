@@ -4,6 +4,7 @@
 ## Nachprüfung 28.12., Lauf 2 (28.12.2026)
 - P1: `Sources/SumReader.swift` rechnet mit genauen Brüchen, gemischten Zahlen, Klammern, Rest und Lücken. „6 : 1/2“: übliche Lesart gilt, offen (`Doubt.unclear`) nur, wenn eine Zahl nur zur anderen Lesart passt. Einfache Größen und Prozent: `Sources/QuantityReader.swift`. `TaskResult.settle` ersetzt keine Lösung mehr; `isSolutionDoubtful` nennt den Widerspruch.
 - P2, P4: Lesarten auch als Teil der Antwort (`ReadingChoice`), sonst offen mit `chosenReading`; Vermerke `TaskResult.remarks`. P3: Fehlersammlung nutzt `TextReviewCard(onlyMistakes:)`. P5 gerundet, P6 `Doubt.differs`, P7 Satz aus dem berichtigten Text, P8 „¿“, P9 `decidePartly()`.
+- S1 (Lauf 3): verdeckte Aufgaben bleiben offen (`covered` im Rezept, `Sources/CoveredTasks.swift`, `VerdeckteAufgabenTests`). Vor dem Hochladen der App muss das Rezept mit `mark` und `covered` veröffentlicht sein.
 - R1 bis R5 (nach Lauf 2): vergessener Rest wird immer gefragt, Spielraum beim Runden und Messen nur mit Anlass, mehr verlangte Formen. Schwärzen: neue Kern-Fassung, eigene Wörter für Schule und Anschrift in `AppRecipe.redactionKeywords`, Beispiele in `SchwaerzungTests`.
 - Q1 bis Q6 (nach Lauf 2): verlangte Form `Sources/FormCheck.swift`, `Doubt.sameValue`, gerundete und gemessene Werte zulassen (`isRounded`, `isClose`), Ziffer in einer Zahl wählbar, Satz unter dem Lösungsweg.
 - Feste Aufgabenliste: `Tests/RechenListe.swift` (277 + 80, nur ergänzen), Tests: `Tests/Nachpruefung2Tests.swift`.

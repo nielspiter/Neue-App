@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UIKit
 import SwiftData
 import PhotoCore
 
@@ -22,11 +23,23 @@ final class ResultDraft {
 
     /// Was die Ergebnis-Ansicht zeigen soll. Neue Aufnahme: die Auswertung der KI, auf dem iPhone nachgeprüft. Antwort auf eine Rückfrage zur
     /// selben Aufnahme: die bisherige Arbeitskopie mit der neuen Antwort. Ändert nichts (darf beim Zeichnen laufen).
-    func shownAnalysis(for output: CorrectionAnalysis, question: String?, captureID: UUID) -> CorrectionAnalysis {
+    /// `images`: die gesendeten, geschwärzten Fotos; leer im Beispiel, dort gehören die Stellen nicht zum Foto.
+    func shownAnalysis(for output: CorrectionAnalysis, question: String?, captureID: UUID, images: [UIImage] = []) -> CorrectionAnalysis {
         guard question != nil, captureID == self.captureID, let analysis else {
-            return output.rechecked()
+            return output.rechecked(bars: bars(of: captureID, images))
         }
         return analysis.merging(reply: output)
+    }
+
+    /// Einmal je Aufnahme gesucht, weil die Ansicht oft neu gezeichnet wird.
+    @ObservationIgnored private var found: (id: UUID, bars: [[CGRect]])?
+
+    private func bars(of id: UUID, _ images: [UIImage]) -> [[CGRect]] {
+        guard !images.isEmpty else { return [] }
+        if let found, found.id == id { return found.bars }
+        let bars = CoveredTasks.bars(in: images)
+        found = (id, bars)
+        return bars
     }
 
     /// Die Ergebnis-Ansicht erscheint. Bei einer neuen Aufnahme ist die gespeicherte Arbeit eine andere.

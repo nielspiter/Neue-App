@@ -35,8 +35,10 @@ enum AnswerCheck {
         if missesForm { return .none }
         // Gerundet oder ein Beispiel von vielen: Zwei verschiedene Zahlen können richtig sein.
         var isFree = mayBeRounded(task) || QuantityTask.isClose(lastPart(answer), lastPart(solution), within: tolerance(task.question))
-            || asksForExample(task.question)
+            || asksForExample(task.question) || isRoughly(task)
         if isRight && forgetsRemainder(task, sum) { return .differs }
+        // „24:5“ ohne „=“ mit 4: gilt als Teilung, sobald die Lösung der ganze Teil ist.
+        if isRight, let sum, sum.isWholePart(solution), same(answer, solution) { return .computed }
         if let sum = usable(sum, solution), let fit = sum.fit(answer) {
             if isRight && fit == .no { return .computed }
             if !isRight && fit == .exact && !isUnreduced { return isOtherWriting ? .sameValue : .computed }
@@ -65,9 +67,12 @@ enum AnswerCheck {
 
     /// Die Lösung hat einen Rest, die Antwort ist nur eine Zahl („8“ statt „8 Rest 2“).
     private static func forgetsRemainder(_ task: TaskResult, _ sum: SumTask?) -> Bool {
-        guard let rest = remainder(lastPart(task.correctAnswer)), rest.1 > 0, !answers(in: task.studentAnswer).isEmpty else { return false }
-        // „17 : 5 = 3,4“ ist auch richtig, wenn kein Rest verlangt ist.
-        return sum?.fit(task.studentAnswer) != .exact
+        guard let rest = remainder(lastPart(task.correctAnswer)), rest.1 > 0 else { return false }
+        // „8 R“: Der Rest fehlt.
+        if SumReader.matches(lastPart(task.studentAnswer).lowercased(), "[0-9]+,? ?(?:rest|r|rem|remainder|reste|resto|reszta|reszty)[.:]?") { return true }
+        guard !answers(in: task.studentAnswer).isEmpty else { return false }
+        // „17 : 5 = 3,4“ und gerundet „80 : 9 = 8,89“ sind auch richtig, wenn kein Rest verlangt ist.
+        return ![.exact, .rounded].contains(sum?.fit(task.studentAnswer))
     }
 
     /// Die Teilung aus „Rechne mit Rest: 50 : 6 =“.
@@ -114,6 +119,13 @@ enum AnswerCheck {
         return max(apart, apart.negative) <= half
     }
 
+    /// „80 : 9 ≈ 9“ bei Lösung 8,9: Wie grob, ist nicht gesagt. Bis zu einem Zehntel Abstand keine Rückfrage.
+    private static func isRoughly(_ task: TaskResult) -> Bool {
+        guard task.question.contains("≈"), let a = answers(in: task.studentAnswer).first, let b = answers(in: task.correctAnswer).first,
+              let apart = Fraction.sum(a, b.negative), let limit = Fraction(1, 10).flatMap({ Fraction.product($0, max(b, b.negative)) }) else { return false }
+        return max(apart, apart.negative) <= limit
+    }
+
     /// Ohne eigene Rechnung gilt nur Prozent oder Bruch gegen Kommazahl als gerundet, und nur ohne genannte Genauigkeit.
     private static func mayBeRounded(_ task: TaskResult) -> Bool {
         let (a, b) = (lastPart(task.studentAnswer), lastPart(task.correctAnswer))
@@ -136,7 +148,7 @@ enum AnswerCheck {
 
     /// Gemessenes, Gezeichnetes und Geschätztes darf um 2,5 % abweichen, Kreise um 1 % (3,14 oder π). Sonst nichts.
     private static func tolerance(_ question: String) -> Fraction? {
-        if has("(?:^|[.:!;)]) *(?:miss|messe|messt|zeichne|zeichnet|schätze|schätzt|measure|draw|estimate|mesure[rz]?|dessine[rz]?|trace[rz]?|estime[rz]?"
+        if has("\\bmiss nach\\b|(?:^|[.:!;),]|\\b(?:bitte|und|dann|please|and|then)) *(?:miss|messe|messt|zeichne|zeichnet|schätze|schätzt|measure|draw|estimate|mesure[rz]?|dessine[rz]?|trace[rz]?|estime[rz]?"
             + "|mide|dibuja|estima|misura|disegna|stima|mede|desenha|meet|teken|schat|zmierz|narysuj|oszacuj)\\b", question) { return Fraction(1, 40) }
         return has("\\b(?:kreis\\w*|circles?|circumference|cercles?|círculos?|circunferencia\\w*|circunferência\\w*|cerchi\\w*|circonferenz\\w*|cirkel\\w*|kół|koł[aoe]\\w*|okrę?ąg|okręg\\w*)\\b", question)
             ? Fraction(1, 100) : nil
@@ -145,8 +157,9 @@ enum AnswerCheck {
     /// „Nenne eine gerade Zahl“, „ein Beispiel“: Die Lösung der KI ist nur eine von vielen.
     private static func asksForExample(_ question: String) -> Bool {
         has("\\b(?:nenne|nennt|name|give|nomme|donne|nombra|di|escribe|nomina|indica|dai|noem|geef|podaj|wymień) (?:mir |me )?(?:(?:ein|eine|einen|an?|any|un|una|une|um|uma|een|jakąś|dowoln\\w+) )?(?:\\w+ )?"
-            + "(?:gerade|ungerade|primzahl|beispiel|even|odd|prime|example|pair|impair|premier|exemple|par|impar|primo|ejemplo|pari|dispari|esempio|exemplo|oneven|priemgetal|voorbeeld|parzyst\\w+|nieparzyst\\w+|pierwsz\\w+|przykład)\\b", question)
-            && !has("\\b(?:nenne|nennt|name|give|nomme|donne|nombra|di|nomina|indica|dai|noem|geef) (?:die|der|das|the|le|la|les|el|il|o|a|de|het) ", question)
+            + "(?:gerade|ungerade|primzahl|beispiel|even|odd|prime|example|pair|impair|premier|exemple|par|impar|primo|ejemplo|pari|dispari|esempio|exemplo|oneven|priemgetal|voorbeeld|parzyst\\w+|nieparzyst\\w+|pierwsz\\w+|przykład|vielfaches|teiler|multiple|factor|diviseur|divisor|múltiplo|multiplo|divisore|veelvoud|deler|wielokrotność|dzielnik"
+            + "|(?:zahl|number|nombre|número|numero|getal|liczbę),? (?:größer|kleiner|zwischen|greater|bigger|larger|less|smaller|between|plus|entre|mayor|menor|maggiore|minore|tra|maior|groter|kleiner|tussen|większą|mniejszą|między))\\b", question)
+            && !has("\\b(?:nenne|nennt|name|give|nomme|donne|nombra|di|nomina|indica|dai|noem|geef) (?:die|der|das|the|le|la|les|el|il|o|de|het) ", question)
     }
 
     private static func usable(_ sum: SumTask?, _ solution: String) -> SumTask? {

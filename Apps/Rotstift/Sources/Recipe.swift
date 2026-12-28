@@ -97,7 +97,7 @@ enum AppRecipe {
         "apelido", "turma",
         "naam", "klas:", "klas :", "groep:", "leerlingnummer",
         "imię", "imie i", "nazwisko", "klasa",
-        "kl.", "schüler/in", "schülernummer", "schülernr", "student name", "student id", "anschrift", "wohnort", "heft gehört", "heft von"
+        "kl.", "kl", "tel.", "telefonnummer", "handynummer", "geb.", "unterschrift", "wohnhaft", "nms", "brg", "gs", "schüler/in", "schülernummer", "schülernr", "student name", "student id", "anschrift", "wohnort", "heft gehört", "heft von"
     ] + (pupils + schoolAndAddress).flatMap { [$0 + ":", $0 + " :"] } + schools
 
     /// Nur als Feld („Schüler: Mia“): Sonst wäre jede Sachaufgabe wie „Ein Schüler kauft 3 Hefte“ überdeckt.
@@ -107,14 +107,14 @@ enum AppRecipe {
         "leerling", "leerlingen", "uczeń", "uczen", "uczennica"
     ]
     private static let schoolAndAddress = [
-        "schule", "lehrer", "lehrerin", "lehrkraft", "adresse", "straße", "strasse", "wohnhaft", "plz", "ort", "telefon", "tel.", "handy",
+        "schule", "lehrer", "lehrerin", "lehrkraft", "adresse", "straße", "strasse", "wohnhaft", "plz", "ort", "telefon", "tel", "handy", "e-mail", "email", "geburtstag", "vs", "ms",
         "school", "teacher", "grade", "address", "phone", "école", "ecole", "enseignant", "enseignante", "maître", "maîtresse", "téléphone",
         "escuela", "colegio", "maestro", "maestra", "profesor", "profesora", "dirección", "direccion", "teléfono", "scuola", "insegnante", "indirizzo",
         "escola", "professor", "professora", "morada", "endereço", "telefone", "leerkracht", "juf", "meester", "adres", "telefoon", "szkoła", "szkola", "nauczyciel", "nauczycielka"
     ]
     /// Schulname ohne Feldwort: „Volksschule Musterdorf“.
     private static let schools = [
-        "grundschule", "volksschule", "mittelschule", "hauptschule", "realschule", "gesamtschule", "oberschule", "musikschule", "gymnasium",
+        "grundschule", "volksschule", "mittelschule", "hauptschule", "realschule", "gesamtschule", "oberschule", "musikschule", "montessorischule", "gymnasium",
         "primary school", "elementary school", "middle school", "high school", "école primaire", "école élémentaire", "école maternelle",
         "scuola primaria", "scuola media", "escola básica", "escola primária", "basisschool", "szkoła podstawowa"
     ]

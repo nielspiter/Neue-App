@@ -482,6 +482,12 @@ struct SumTask {
         return apart.contains { max($0, $0.negative) <= half } ? .rounded : .no
     }
 
+    /// „24:5“ ohne „=“ und 4: der ganze Teil einer Teilung, die nicht aufgeht.
+    func isWholePart(_ text: String) -> Bool {
+        guard needsAgreement, let (a, b) = division, a > b, a % b > 0 else { return false }
+        return AnswerCheck.answers(in: text) == Set([Fraction(a / b)].compactMap { $0 })
+    }
+
     /// „8.30 + 0.45 = 9.15“: mit Punkt geschriebene Uhrzeiten, die Lösung passt nur als Uhrzeit.
     static func isClock(_ question: String, _ solution: String) -> Bool {
         let time = "[0-9]{1,2}[.:][0-5][0-9]"

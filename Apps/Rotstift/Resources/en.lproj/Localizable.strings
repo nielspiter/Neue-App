@@ -32,10 +32,10 @@
 /* Kamera */
 "scan.title" = "Photograph the work";
 "scan.tip.1" = "Whole page straight from above, in good light";
-"scan.tip.2" = "Margino looks for name and class and blacks them out. Check the preview to make sure everything is covered";
+"scan.tip.2" = "Margino looks for name, class, school and address and blacks them out. Check the preview to make sure everything is covered";
 "scan.tip.3" = "Several pages? Just keep taking photos";
 "scan.describe" = "Note without names, e.g. \"only task 2\"";
-"scan.redact.hint" = "Name, class and date are already covered where we found them. Margino does not detect faces: drag your finger over them and over anything else personal. Tap a bar to remove it.";
+"scan.redact.hint" = "Name, class, school, address and date are already covered where we found them. Margino does not detect faces: drag your finger over them and over anything else personal. If a bar covers a task, tap it away, otherwise that task cannot be marked.";
 "scan.page.2" = "Page 2";
 "scan.page.3" = "Page 3";
 "scan.page.hint" = "Photograph the next page or tap done";
@@ -152,7 +152,7 @@
 "home.free" = "%d free left";
 "home.free.none" = "No free ones left";
 "home.first.body" = "Photograph some homework. Margino marks where it goes wrong and asks a question about it.";
-"home.privacy" = "For the check, the photo goes to %@. Before that, your iPhone looks for name and class at the top of the sheet and blacks them out. Check the preview to make sure everything is covered.";
+"home.privacy" = "For the check, the photo goes to %@. Before that, your iPhone looks for name, class, school and address at the top of the sheet and blacks them out. Check the preview to make sure everything is covered.";
 "next.discuss" = "Look at the work together";
 "next.understand" = "Understand the mistakes";
 "next.practice" = "Solve the exercises";
@@ -311,6 +311,7 @@
 "open.doubt.same" = "The answer and the solution are the same, but the AI did not mark it as correct. Please look at the sheet.";
 "open.doubt.differs" = "The answer and the solution are different, but the AI marked it as correct. Please look at the sheet.";
 "open.doubt.unclear" = "This task can be read in different ways, with different results. Please look at the sheet.";
+"open.doubt.covered" = "A black bar may be covering this spot. Please look at the sheet to see what is under it.";
 "reading.chosen" = "Chosen: %@";
 "reading.open" = "Margino can't safely insert or judge this. Is the answer on the sheet correct?";
 "remark.right" = "Read this way, confirmed as correct by hand.";

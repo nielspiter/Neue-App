@@ -49,7 +49,8 @@ struct RootView: View {
                 AnyView(CorrectionResultView(
                     images: ScreenshotSupport.shotImages ?? scan.images,
                     // Antwort auf eine Rückfrage: nur die Antwort kommt dazu, Entscheidungen und Punkte bleiben.
-                    analysis: draft.shownAnalysis(for: scan.output, question: scan.question, captureID: scan.captureID),
+                    analysis: draft.shownAnalysis(for: scan.output, question: scan.question, captureID: scan.captureID,
+                                                   images: scan.isDemo ? [] : scan.images),
                     captureID: scan.captureID,
                     draft: draft,
                     isDemo: scan.isDemo && !ScreenshotSupport.showsAsk,

@@ -32,10 +32,10 @@
 /* Kamera */
 "scan.title" = "Arbeit fotografieren";
 "scan.tip.1" = "Ganze Seite gerade von oben, gut beleuchtet";
-"scan.tip.2" = "Margino sucht Name und Klasse und schwärzt sie. Schau in der Vorschau nach, ob alles verdeckt ist";
+"scan.tip.2" = "Margino sucht Name, Klasse, Schule und Anschrift und schwärzt sie. Schau in der Vorschau nach, ob alles verdeckt ist";
 "scan.tip.3" = "Mehrere Seiten? Danach einfach weiter fotografieren";
 "scan.describe" = "Hinweis ohne Namen, z. B. „nur Aufgabe 2“";
-"scan.redact.hint" = "Name, Klasse und Datum sind schon überdeckt, wo wir sie gefunden haben. Gesichter erkennt Margino nicht: Zieh mit dem Finger darüber, auch über alles andere Persönliche. Tippe einen Balken an, um ihn zu entfernen.";
+"scan.redact.hint" = "Name, Klasse, Schule, Anschrift und Datum sind schon überdeckt, wo wir sie gefunden haben. Gesichter erkennt Margino nicht: Zieh mit dem Finger darüber, auch über alles andere Persönliche. Liegt ein Balken über einer Aufgabe, tippe ihn weg, sonst kann sie nicht bewertet werden.";
 "scan.page.2" = "Seite 2";
 "scan.page.3" = "Seite 3";
 "scan.page.hint" = "Nächste Seite fotografieren oder fertig tippen";
@@ -152,7 +152,7 @@
 "home.free" = "Noch %d gratis";
 "home.free.none" = "Gratis verbraucht";
 "home.first.body" = "Fotografiere eine Hausaufgabe. Margino markiert, wo es hakt, und stellt dazu eine Frage.";
-"home.privacy" = "Zur Auswertung geht das Foto an %@. Vorher sucht dein iPhone oben auf dem Blatt nach Name und Klasse und schwärzt sie. Schau in der Vorschau nach, ob alles verdeckt ist.";
+"home.privacy" = "Zur Auswertung geht das Foto an %@. Vorher sucht dein iPhone oben auf dem Blatt nach Name, Klasse, Schule und Anschrift und schwärzt sie. Schau in der Vorschau nach, ob alles verdeckt ist.";
 "next.discuss" = "Arbeit gemeinsam ansehen";
 "next.understand" = "Fehler verstehen";
 "next.practice" = "Übungsaufgaben lösen";
@@ -311,6 +311,7 @@
 "open.doubt.same" = "Antwort und Lösung sind gleich, die KI hat sie trotzdem nicht als richtig gewertet. Schau bitte aufs Blatt.";
 "open.doubt.differs" = "Antwort und Lösung sind verschieden, die KI hat sie trotzdem als richtig gewertet. Schau bitte aufs Blatt.";
 "open.doubt.unclear" = "Diese Aufgabe lässt sich verschieden lesen und ergibt dann Verschiedenes. Schau bitte aufs Blatt.";
+"open.doubt.covered" = "Hier liegt vielleicht ein schwarzer Balken. Schau bitte aufs Blatt, was darunter steht.";
 "reading.chosen" = "Gewählt: %@";
 "reading.open" = "Margino kann das nicht sicher einsetzen oder beurteilen. Stimmt die Antwort auf dem Blatt?";
 "remark.right" = "So gelesen, von Hand als richtig bestätigt.";

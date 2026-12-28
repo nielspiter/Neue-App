@@ -411,8 +411,12 @@ final class Nachpruefung2Tests: XCTestCase {
             XCTAssertTrue(try checked(task(question, read: read, right: right, verdict: "correct")).needsCheck, question + " " + read)
         }
         for (question, read, right) in [("50 : 6 ≈", "8", "8"), ("Rechne ungefähr: 50 : 6", "8", "8"), ("50 : 6 =", "8 Rest 2", "8 R 2"),
-                                        ("Rechne mit Rest: 48 : 6 =", "8", "8 Rest 0"), ("Rechne mit Rest: 50 : 6 =", "8 Rest 2", "8 Rest 2"), ("17 : 5 =", "3,4", "3 Rest 2")] {
+                                        ("Rechne mit Rest: 48 : 6 =", "8", "8 Rest 0"), ("Rechne mit Rest: 50 : 6 =", "8 Rest 2", "8 Rest 2"), ("17 : 5 =", "3,4", "3 Rest 2"),
+                                        ("80 : 9 =", "8,89", "8 Rest 8"), ("80 : 9 ≈", "9", "8,9"), ("24:6", "4", "4")] {
             XCTAssertEqual(try checked(task(question, read: read, right: right, verdict: "correct")).doubt, .none, question)
+        }
+        for (question, read, right) in [("24:5", "4", "4"), ("50 : 6 =", "8 R", "8 Rest 2"), ("80 : 9 ≈", "50", "8,9")] {
+            XCTAssertTrue(try checked(task(question, read: read, right: right, verdict: "correct")).needsCheck, question)
         }
     }
 
@@ -423,12 +427,17 @@ final class Nachpruefung2Tests: XCTestCase {
                                         ("Wie weit fährt der Zug?", "98 km", "100 km"), ("Umfang des Rechtecks", "82 cm", "80 cm"), ("Wie viel Wasser?", "40 l", "41 l"),
                                         ("Where do the trains meet?", "98 km", "100 km"), ("Umfang des Kreises", "19,2 cm", "18,85 cm"),
                                         ("Finde einen gemeinsamen Nenner von 1/4 und 1/6", "10", "12"), ("Find a number that is half of 18", "8", "9"),
-                                        ("Nenne die gerade Zahl zwischen 5 und 7", "8", "6")] {
+                                        ("Nenne die gerade Zahl zwischen 5 und 7", "8", "6"),
+                                        ("Miss den Winkel", "40°", "45°"), ("Berechne den Winkel", "44°", "45°"), ("Fläche des Rechtecks", "27 cm²", "28 cm²"),
+                                        ("Nenne das kleinste Vielfache von 7", "14", "7")] {
             XCTAssertTrue(try checked(task(question, read: read, right: right, verdict: "correct")).needsCheck, question)
         }
         for (question, read, right) in [("a) Miss die Strecke", "4,9 cm", "5 cm"), ("Zeichne und miss", "7,1 cm", "7 cm"), ("Umfang des Kreises", "18,84 cm", "18,85 cm"),
                                         ("Name an even number", "8", "4"), ("Nenne ein Beispiel für eine Primzahl", "7", "3"), ("Nomme un nombre pair", "8", "4"),
-                                        ("2 : 3 =", "0,7", "0,67"), ("Anteil", "0,33", "1/3")] {
+                                        ("2 : 3 =", "0,7", "0,67"), ("Anteil", "0,33", "1/3"),
+                                        ("Nenne ein Vielfaches von 7", "21", "14"), ("Nenne einen Teiler von 12", "4", "3"), ("Nenne eine Zahl größer als 50", "60", "51"),
+                                        ("Name a multiple of 7", "21", "14"), ("Bitte miss die Strecke", "4,9 cm", "5 cm"), ("Wie lang ist die Strecke? Miss nach", "4,9 cm", "5 cm"),
+                                        ("Miss den Winkel", "44°", "45°"), ("Fläche des Kreises", "78,5 cm²", "78,54 cm²")] {
             XCTAssertEqual(try checked(task(question, read: read, right: right, verdict: "correct")).doubt, .none, question)
         }
     }
