@@ -23,7 +23,7 @@ enum SpurenfreiMigrationPlan: SchemaMigrationPlan {
 
 enum SpurenfreiStore {
     /// Das Schema der aktuellen Fassung.
-    static var schema: Schema { Schema(versioned: SpurenfreiSchemaV1.self) }
+    static var schema: Schema { Schema(versionedSchema: SpurenfreiSchemaV1.self) }
 
     /// Container über das versionierte Schema mit Umstellungsplan. Ohne eigene Konfiguration derselbe Speicherort wie
     /// vorher `.modelContainer(for: Check.self)` (Standard-Datenbank der App).
