@@ -39,6 +39,6 @@ Zweig `claude/pruef-kern-paket2`, Stand **e628bc3ed0dad2a0d96becc75608721b0d97d8
 - 54 Zweige vorausgerechnet: 40 ohne neuen Konflikt, 14 mit einer Stelle in `PaywallView.swift`, Blattkunde zusätzlich in `ScanFlow.swift`.
 
 ## Prüfläufe
-- 52284302332 steht auf dem Endstand. Der erste Start 52283853462 auf 510dc6e25 ist mein eigener; er war überholt und hielt den neuen auf, deshalb habe ich ihn abgebrochen.
+- 52284302332 steht auf dem Endstand. Der erste Start 52283853462 auf 510dc6e25 ist mein eigener und überholt. Abbruch angefordert, von GitHub nach fünf Minuten noch nicht ausgeführt. **Solange er wartet, beginnt der neue nicht** (gleicher Zweig, Zustand „pending“). Bitte nachsehen; notfalls 52283853462 erneut abbrechen.
 - In 52283853462 ist „Übersetzungen und Proxy“ **rot**, im neuen Lauf ist dasselbe zu erwarten: `Apps/Restitu` hat keine Übersetzungen, die Korrektur dafür (41a6a9c07) gehört nicht zum Kern und fehlt auf dem Zweig. Mit ihr gerechnet: Übersetzungen OK. Maßgeblich ist der Teil „Kern-Tests“.
 - 52277748630 (Paket 1) nicht angefasst. 52271569919 (Kern-Foto) steht seit 11:12 Uhr UTC auf abgebrochen, nicht von mir.
