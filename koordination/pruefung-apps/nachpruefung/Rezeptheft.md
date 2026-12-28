@@ -92,3 +92,86 @@ Pfade ohne Angabe: `Apps/Rezeptheft/Sources/`.
 - **Mac:** ob dieser Stand baut und alle 139 Tests grün sind.
 - **Fotos:** alle; es gibt noch keine.
 - **iPhone:** Texterkennung an echten Kochbuchseiten (Spalten, Brüche), echte Links großer Rezeptseiten, Zeitgeber bei gesperrtem Bildschirm und Stummschaltung, Kauf mit Apple-Testkonto.
+
+---
+
+# 28.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten.
+**Stand:** `claude/rezepte-leitbild`, Commit `0453f18dccf11178ae266d867536229a1ab32645`, verglichen mit `50f8c67e1`.
+
+**Urteil: nicht bestanden, aber nahe dran.** Kein schwerer Mangel mehr, 4 mittlere, 12 kleine. N1, N3, N4, N5, N7 und N8 sind behoben, N2 und N6 nur zum Teil. Einer der vier mittleren (R2, bei Zeiten) ist durch den Umbau neu entstanden.
+
+**Wie geprüft:** Eigene Zeilen in acht Sprachen geschrieben, bevor die Muster des Bauers angesehen wurden: 225 Zutatenzeilen und 85 Zeitangaben. Danach gezielt nachgelegt: 193 Zutatenzeilen, 136 Zeitangaben, rund 70 Einkaufsgruppen, 40 Personenangaben, 9 Angaben im Webseiten-Format, 14 ganze Rezepttexte, 26 Temperatur- und Zeitzeilen. Alles unter Linux mit den echten Dateien gerechnet, die Problemzeilen auch mit dem alten Stand. Ansichten nur gelesen. Die Zeilen sind nach üblicher Schreibweise verfasst, nicht aus echten Rezepten abgeschrieben.
+
+**Prüflauf:** 52199355127 (Bau und Tests) und 52199400648 (Fotos) warten um 01:14 UTC noch auf einen Mac. **Ob die Ansichten übersetzen und die Tests auf dem Mac grün sind, ist offen.** Beim Lesen der geänderten Ansichten keinen Typ- oder Übersetzungsfehler gefunden; zwei verdächtige Stellen (gleicher Name für Rückfrage und Funktion, Liste der startbaren Timer) als Nachbau übersetzt, in Ordnung.
+
+## 1. Gezählt
+
+| Frage | Ergebnis |
+|---|---|
+| Menge falsch gelesen und still als sicher geführt | erste Liste (225): keine falsche Zahl; 2 Zeilen ohne Menge gelten als sicher („le jus d'un citron“, „l EL Senf“). Nachgelegt: alle Formen „1 … und eine halbe“ in ES, PT, FR, IT, PL (R1), Schrägstrich-Spannen bis 10 (R2), Temperaturzeilen (R4) |
+| Einheit nicht erkannt, Text bleibt richtig stehen | 18 Zeilen (K1) |
+| Falsch zusammengezählt (Einkauf) | 1 Gruppe: „Mehl“ + „Mehl, für Allergiker glutenfrei“ → 500 g Mehl, der Zusatz steht darunter (K2) |
+| Falsche Menge nach Änderung der Personenzahl | nur R1, R2, R4; dazu bleibt „le jus d'un citron“ ohne Hinweis gleich (K3) |
+| Falsche Kochzeit | erste Liste (85): 2 falsch, 1 ohne Timer; nachgelegt: R2 und K4 |
+
+## 2. Mängel
+
+### Mittel
+
+| Nr. | Häufigkeit | Ablauf und Ursache | Lösung und Test |
+|---|---|---|---|
+| R1 „Eineinhalb“ hinter der Einheit (Rest von N2, schon vorher so) | auf Spanisch, Portugiesisch, Französisch und Italienisch übliche Schreibweise | „2 tazas y media de harina“ → 2 Tassen, Name „y media de harina“, gilt als sicher. Doppelte Personenzahl: „4 Tassen y media de harina“ statt 5. Ebenso „1 xícara e meia“, „1 kg e mezzo“, „1 tasse et demie“, „1 litre et demi“, „1 szklanka i pół“, „1 kg 500 de farine“. Im Einkauf eigene Zeile neben „harina“. Bei Zeiten ist dieselbe Form gelöst (`NumberReader.andHalf`), bei Mengen wird sie nicht benutzt (Ingredients.swift, `leading` nach `readUnit`) | Nach der Einheit `andHalf` lesen und dazurechnen. Beginnt der Name danach noch mit „y media“, „e mezzo“ … oder einer Zahl: nachfragen. Test: je Sprache eine Zeile, × 1 und × 2 |
+| R2 „8/10 Minuten“ wird ein Bruch (bei Zeiten **neu durch den Umbau**) | auf Italienisch üblich („8/10 minuti“, „4/5 cucchiai“), auch in FR, ES, NL | „Lessare 8/10 minuti“ → Timer **48 Sekunden**; „5/10 min“ → 30 Sekunden; „2/3 minuti“ → 40 Sekunden. Der alte Stand hatte 10, 10 und 3 Minuten. Bei Mengen (schon vorher so): „4/5 cucchiai di olio“ → 0,8 EL, „5/6 Tomaten“ → 0,83, beides sicher. „10/12“ wird richtig nachgefragt. Ursache: Zahlen.swift, `fromDigits` nimmt jeden Nenner aus 2, 3, 4, 5, 6, 8, 10, 16 | Brüche nur 1/2, 1/3, 2/3, 1/4, 3/4, 1/8, 3/8, 5/8, 7/8, 1/5, 1/6, 1/16. Alles andere („4/5“, „5/6“, „8/10“) ist eine Spanne oder wird nachgefragt. Vor Minuten auch „2/3“ und „3/4“ als Spanne, vor Stunden als Bruch. Test: diese Zeilen |
+| R3 Personenzahl aus „1“, „1 Springform“ (Rest von N6) | Kuchen, Brot und Gebäck von Seiten mit dem verbreiteten WordPress-Zusatz WP Recipe Maker, der die Angabe doppelt schreibt (als Zahl und als Text; [Beleg](https://github.com/the-artifabrian/quartermaster/issues/377), nicht an einer echten Seite abgerufen) | `["1","1 Springform"]` → **1 Portion, bekannt**, keine Rückfrage. Für 4 Personen eingeplant: aus 1 kg Quark werden wieder 4 kg. `["12","12 Muffins"]` → 12 Portionen, beim Einplanen für 4 nur ein Drittel. RecipeReader.swift `draft(from:)` nimmt den ersten lesbaren Eintrag, also die nackte Zahl. Der Test des Bauers prüft nur den einfachen Text | Gibt es einen Eintrag mit Wörtern, entscheidet nur dieser; die nackte Zahl gilt nur allein. Test: `["1","1 Springform"]` und `["12","12 Muffins"]` unbekannt mit Originalangabe, `["4","4 Portionen"]` = 4 |
+| R4 Temperatur und Backzeit werden mit umgerechnet (schon vorher so) | Texte und Karten ohne Überschrift „Zubereitung“, auf denen unter den Zutaten „180 °C 60 Min.“ steht | „180 °C 60 Min.“ ist eine sichere Zutat mit Menge 180. Doppelte Personenzahl: „**360 °C** 60 Min.“; „350°F 25 min“ → 700; „Gasstufe 4“ → 8; „45 Min. bei 180 °C“ → 90 Min. Steht auch auf der Einkaufsliste. In den Schritten bleiben °C, °F und Gasstufe immer unverändert | Folgt auf die erste Zahl °, °C, °F, „Grad“, „F“, Minuten oder Stunden, oder steht „Gasstufe“, „Gas Mark“, „Stufe“ davor: keine Zutat, sondern Schritt; mindestens nie umrechnen und nicht einkaufen. Test: diese Zeilen, dazu ein ganzer Text ohne Überschrift |
+
+### Klein
+
+| Nr. | Punkt |
+|---|---|
+| K1 | Einheiten nicht erkannt: „Eßlöffel“ (alte Schreibung, häufig in alten Kochbüchern), „Pfd.“, „Tas.“, „Pr.“, „P.“, „T“, „t“, „c.“, „C“, „tblsp.“, „cuill.“, „łyż.“, „szkl.“, „etti“, „pond“, „250 gMehl“. Anzeige und Umrechnung stimmen, zählt aber nicht mit „EL“ zusammen. „1 Msp.“ wird als „1 Prise“ angezeigt |
+| K2 | „Mehl, für Allergiker glutenfrei“ zählt mit „Mehl“ zusammen, weil „für“ als Verwendung gilt. Der Zusatz steht unter der Zeile. Wörter wie „glutenfrei“, „laktosefrei“, „vegan“, „ohne“ sollten immer trennen |
+| K3 | „le jus d'un citron“, „le zeste d'un citron“ (mit Artikel) haben keine Menge und gelten als sicher; „l EL Senf“ vom Foto ebenso |
+| K4 | Zeiten zu kurz oder zu lang: „three-quarters of an hour“ mit Bindestrich → 1 Stunde statt 45 Min. (neu, vorher kein Timer), „un'ora e tre quarti“, „une heure un quart“ und „1 Stunde 30“ → 1 Stunde, „3 Minuten 30 Sekunden“ → zwei Timer. Kein Timer: „hora y media“, „20'“, „eine knappe Stunde“, „przez godzinę“ |
+| K5 | **Sicherung:** Die App nennt sie „Alle Rezepte sichern“ (Englisch „Back up all recipes“), darunter „Als Textdatei, lesbar in jeder App“. Dass Fotos, Kochbücher und Plan fehlen und es kein Zurückspielen gibt, sagt sie **nicht**. Klein nur, weil beim Handywechsel das iPhone-Backup greift. Ein Satz genügt: „Ohne Fotos, Kochbücher und Plan. Zum Aufheben, nicht zum Zurückspielen.“ |
+| K6 | „Alle Daten löschen“ räumt die zuletzt erzeugte Sicherungsdatei im Zwischenspeicher nicht weg (Components.swift:199, ProfileView `deleteAll`); iOS löscht sie irgendwann selbst |
+| K7 | Ältere gespeicherte Rezepte mit geratener Personenzahl (Vorgabe 2, oder 1 aus „1 Springform“) gelten als bekannt und werden weiter umgerechnet, ohne Hinweis. Betrifft nur, wer die App vor diesem Stand benutzt hat; abhelfen kann man nur unter „Bearbeiten“ |
+| K8 | „Portionenzahl unbekannt. Mengen wie im Original.“ sagt nicht, dass man sie unter „Bearbeiten“ nachtragen kann |
+| K9 | „Für eine Springform (26 cm)“ (Zahlwort) wird eine Zutat mit Rückfrage; mit „1“ richtig |
+| K10 | „Allergiehinweis: enthält Nüsse und Ei“ und „Contains: gluten, egg, milk“ unter den Zutaten werden eine sichere Zutat und landen auf der Einkaufsliste. Geht nicht verloren |
+| K11 | „Kartoffeln, mehligkochend“ steht im Gang Vorrat (wegen „mehl“) |
+| K12 | Rückfragen, die nicht nötig wären: „2 Dosen Kichererbsen à 240 g Abtropfgewicht“, „1 Dose passierte Tomaten 400 g“, „Farina 00 250 g“, „evtl. 1 EL Honig“ |
+
+## 3. N1 bis N8
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N1 Zeiten mit Bruch | **behoben**, neuer Fehler R2 | „1/2 Stunde“ 30 Min., „1 1/2 hours“ 90, „3/4 Std.“ 45, „1½“, „anderthalb“, „1:30 Std.“, „1h30“, „mezz'ora“, „półtorej godziny“. Der Knopf nennt die gelesene Dauer und darunter den Wortlaut |
+| N2 Zahl nicht am Anfang | **teilweise**: R1, R4 | „ca. 1,5 kg“, „environ 600 g“, „Uova 3“, „Latte intero 200 ml“, „Zucchine 2-3“, „Saft einer halben Orange“ richtig, auch × 2. „1 Eigelb + 1 EL Milch“, „je 1 TL …“, „2O0 g“, „I/2 l“ werden nachgefragt |
+| N3 Zusätze und Allergene | **behoben**, Rest K2 | glutenfrei, laktosefrei, vegan, eifrei, milchfrei, ungesalzen in Klammern, nach Komma und vor dem Wort: in allen Sprachen getrennt |
+| N4 Dose | **behoben** | „1 Dose Tomaten (400 g)“, „300 g Tomaten“ und „1 Dose Tomaten“ bleiben getrennt mit Vermerk, Gang Vorrat |
+| N5 Spannen | **behoben** | „2-3“ × 2 = „4–6“; Einkauf 2–3 + 4 = 6–7 |
+| N6 Personenzahl | **teilweise**: R3 | „1 Springform“, „12 Muffins“, „24 cookies“, „1 loaf“ allein: unbekannt mit Rückfrage; „4-6 Personen“, „serves 12“, „Für zwei Personen“ richtig |
+| N7 Zwei gleiche Timer | **behoben** im Code | nach Schritt und Stelle erkannt (CookTimers `startable`), Schritt in Zeile und Mitteilung |
+| N8 Datenschutz-Datei | **behoben** | CA92.1 und C617.1 vorhanden, Test liest die Datei im Bündel |
+
+## 4. Weitere Schwerpunkte
+
+- **Drei richtiggestellte Tests: berechtigt.** `testCanAsksForSize`, `testTwoCansStayTwoCans` (früher `testTwoCansDoubleTheAmount`) und `testCountTimesSize` schrieben das in N4 beanstandete Verhalten fest. Die neuen Erwartungen prüfen mehr als vorher (Zahl, Einheit, Größe, Name). Keiner entfernt: 139 alte bleiben, 37 neue in `ZeilenTests.swift`.
+- **Unbekannte Personenzahl:** Rückfrage mit Originalangabe, „Weiß ich nicht“ gilt; Plan und Einkauf rechnen dann nicht um. Nachtragen passt bereits geplante Einträge an.
+- **Löschen:** Rezept verschwindet auch aus Plan, Einkauf und Timern, mit Nachfrage; Kochbuch löschen lässt Rezepte stehen, Speicherfehler wird jetzt gemeldet. Rest K6.
+- **Ohne KI-Adresse:** entfällt weiter, die App hat keine KI. Beispielrezepte gibt es nur über Startargumente für Bildschirmfotos, nie als eigenes Ergebnis.
+- **Temperaturen** in Schritten (°C, °F, Umluft, Gasstufe) bleiben wörtlich und werden nie als Zeit gelesen; nur R4.
+- **Was das Gerät verlässt:** unverändert; die Sicherung geht nur über das Teilen-Blatt des Nutzers.
+- `check_strings.py`: „Übersetzungen OK“.
+- **Verlorene Funktionen:** keine gefunden.
+
+## 5. Nicht prüfbar
+
+Mac: Bau und 176 Tests. iPhone: Kameraabbruch und gesperrte Kamera, Texterkennung an echten Karten und Spalten, Teilen-Blatt der Sicherung, zwei Timer bei gesperrtem Bildschirm. Fotos: noch keine.
+
+## 6. Für alle Apps
+
+Wer Zahlen liest: „8/10 minuti“ (Spanne, kein Bruch) und „1 taza y media“ in die Tests. Wer Rezeptdaten von Webseiten liest: Personenzahl als Liste aus Zahl und Text.
