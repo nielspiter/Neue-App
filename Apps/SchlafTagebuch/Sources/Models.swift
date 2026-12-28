@@ -2,10 +2,41 @@ import Foundation
 import SwiftData
 
 /// Abend-Notiz: was vor dem Schlafen war. Nur zum eigenen Vergleich, keine Bewertung.
-enum EveningNote: String, CaseIterable, Identifiable, Codable, Sendable {
-    case coffee, alcohol, sport, stress, lateMeal, screen
+/// Sechs feste und beliebige eigene. Eine eigene trägt ihren Namen im Rohwert: Sie bleibt in alten Nächten lesbar, auch wenn sie nicht mehr
+/// zur Auswahl steht.
+struct EveningNote: Hashable, Identifiable, Sendable {
+    let rawValue: String
+
+    static let coffee = EveningNote(fixed: "coffee")
+    static let alcohol = EveningNote(fixed: "alcohol")
+    static let sport = EveningNote(fixed: "sport")
+    static let stress = EveningNote(fixed: "stress")
+    static let lateMeal = EveningNote(fixed: "lateMeal")
+    static let screen = EveningNote(fixed: "screen")
+    static let fixed: [EveningNote] = [.coffee, .alcohol, .sport, .stress, .lateMeal, .screen]
+
+    private static let ownPrefix = "own:"
+    static let maxLength = 24
+
+    private init(fixed: String) { rawValue = fixed }
+
+    /// Aus gespeicherten Daten; Unbekanntes fällt weg.
+    init?(rawValue: String) {
+        let isFixed = Self.fixed.contains { $0.rawValue == rawValue }
+        guard isFixed || (rawValue.hasPrefix(Self.ownPrefix) && rawValue.count > Self.ownPrefix.count) else { return nil }
+        self.rawValue = rawValue
+    }
+
+    /// Eigene Notiz. Der Name steht verschlüsselt im Rohwert, damit Komma und Strich die gespeicherten Listen nicht zerteilen.
+    init?(own name: String) {
+        let clean = name.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let short = clean.prefix(Self.maxLength).trimmingCharacters(in: .whitespaces)
+        guard !short.isEmpty, let coded = short.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return nil }
+        rawValue = Self.ownPrefix + coded
+    }
 
     var id: String { rawValue }
+    var isOwn: Bool { rawValue.hasPrefix(Self.ownPrefix) }
 
     var title: String {
         switch self {
@@ -15,7 +46,43 @@ enum EveningNote: String, CaseIterable, Identifiable, Codable, Sendable {
         case .stress: return T("note.stress")
         case .lateMeal: return T("note.lateMeal")
         case .screen: return T("note.screen")
+        default:
+            let coded = String(rawValue.dropFirst(Self.ownPrefix.count))
+            return coded.removingPercentEncoding ?? coded
         }
+    }
+
+    /// Feste zuerst in ihrer Reihenfolge, dann die eigenen nach Namen.
+    static func ordered(_ notes: Set<EveningNote>) -> [EveningNote] {
+        fixed.filter { notes.contains($0) }
+            + notes.filter(\.isOwn).sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+    }
+
+    static func decode(_ raw: some StringProtocol) -> [EveningNote] { raw.split(separator: ",").compactMap { EveningNote(rawValue: String($0)) } }
+    static func encode(_ notes: [EveningNote]) -> String { notes.map(\.rawValue).joined(separator: ",") }
+}
+
+/// Eigene Notizen, die zur Auswahl stehen (`AlarmSettings.ownNotesKey`). Nur auf dem iPhone.
+enum OwnNotes {
+    static let limit = 12
+
+    /// Legt eine an. Gibt es sie schon (auch als feste), kommt die vorhandene zurück; `nil` = kein Name oder die Liste ist voll.
+    static func add(_ name: String, to raw: inout String) -> EveningNote? {
+        guard let note = EveningNote(own: name) else { return nil }
+        let list = EveningNote.decode(raw)
+        if let known = (EveningNote.fixed + list).first(where: { $0.title.localizedCaseInsensitiveCompare(note.title) == .orderedSame }) { return known }
+        guard list.count < limit else { return nil }
+        raw = EveningNote.encode(list + [note])
+        return note
+    }
+
+    /// Nimmt sie aus der Auswahl. Nächte, in denen sie steht, bleiben unverändert.
+    static func remove(_ note: EveningNote, from raw: inout String) { raw = EveningNote.encode(EveningNote.decode(raw).filter { $0 != note }) }
+
+    /// Was zur Auswahl steht, dazu alles, was in dieser Nacht schon gewählt ist.
+    static func choices(_ raw: String, selected: Set<EveningNote>) -> [EveningNote] {
+        let known = EveningNote.fixed + EveningNote.decode(raw)
+        return known + EveningNote.ordered(selected).filter { !known.contains($0) }
     }
 }
 
@@ -163,12 +230,12 @@ final class Night {
         self.bedtime = bedtime
         self.alarmTime = alarmTime
         self.windowMinutes = windowMinutes
-        self.notesRaw = notes.map(\.rawValue).joined(separator: ",")
+        self.notesRaw = EveningNote.encode(notes)
     }
 
     var notes: [EveningNote] {
-        get { notesRaw.split(separator: ",").compactMap { EveningNote(rawValue: String($0)) } }
-        set { notesRaw = newValue.map(\.rawValue).joined(separator: ",") }
+        get { EveningNote.decode(notesRaw) }
+        set { notesRaw = EveningNote.encode(newValue) }
     }
 
     var latency: Latency {

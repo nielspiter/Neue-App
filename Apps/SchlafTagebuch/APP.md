@@ -22,7 +22,8 @@ Schlafprotokoll als PDF für den Arzttermin.
 - Sanfter Wecker ohne Messung: Ton beginnt im Fenster (0 bis 40 Min, am Griff unter der Uhrzeit einstellbar) leise und wird bis zur Weckzeit voll laut; Schlummern endet nie vor der gestellten Weckzeit;
   Sicherung, falls die App beendet wurde: ab iOS 26 ein Ersatzwecker des iPhones (AlarmKit, 1 Min nach der Weckzeit), dazu sechs Mitteilungen mit Ton.
   Beide ziehen beim Schlummern und Ändern mit um und sind nach „Ton aus“ weg.
-- Abend-Notizen (Kaffee, Alkohol, Sport, Stress, spät gegessen, Bildschirm) und Morgen-Eintrag wie im Papier-Schlaftagebuch.
+- Abend-Notizen (Kaffee, Alkohol, Sport, Stress, spät gegessen, Bildschirm, dazu bis zu zwölf eigene) und Morgen-Eintrag wie im Papier-Schlaftagebuch.
+- Eigene Notizen stehen in Vergleich, Tabelle und Protokoll, aber nie als Satz „ging es besser“: Es könnte ein Medikament sein.
 - Vergleich der Abende als zwei Sonnen („mit Sport: Gut, ohne: Okay“) mit dem Satz „Das kann auch Zufall sein“.
 - Schlafprotokoll der letzten 14 Nächte als PDF zum Teilen (Arzttermin).
 

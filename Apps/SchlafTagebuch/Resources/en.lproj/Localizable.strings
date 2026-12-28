@@ -349,3 +349,7 @@
 "window.quiet" = "%@ quiet";
 "zone.now" = "Times are for %@.";
 "zone.use" = "Switch to %@";
+"note.own" = "Your own note";
+"note.own.example" = "e.g. afternoon nap";
+"note.own.remove" = "Remove from the choices";
+"note.own.hint" = "Touch and hold your own note to remove it from the choices. It stays in earlier nights.";

@@ -349,3 +349,7 @@
 "window.quiet" = "%@ suave";
 "zone.now" = "Horas válidas para %@.";
 "zone.use" = "Cambiar a %@";
+"note.own" = "Nota propia";
+"note.own.example" = "p. ej. siesta";
+"note.own.remove" = "Quitar de la lista";
+"note.own.hint" = "Mantén pulsada una nota propia para quitarla de la lista. Se conserva en las noches anteriores.";

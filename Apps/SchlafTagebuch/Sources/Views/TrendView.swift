@@ -173,8 +173,9 @@ struct TrendView: View {
     }
 
     /// Der Vergleich, der oben steht: am liebsten einer, der guttat, sonst der deutlichste. Zu kleine Unterschiede sagen nichts.
+    /// Eigene Notizen nie: „Medikament: morgens ging es besser“ wäre eine Aussage, die die App nicht machen darf. Sie stehen unten in der Liste.
     static func lead(_ items: [SleepMath.NoteComparison]) -> SleepMath.NoteComparison? {
-        let clear = items.filter { abs($0.withNote - $0.withoutNote) >= TrendStatement.minimumDifference }
+        let clear = items.filter { !$0.note.isOwn && abs($0.withNote - $0.withoutNote) >= TrendStatement.minimumDifference }
         return clear.first { $0.withNote > $0.withoutNote } ?? clear.first
     }
 
@@ -351,9 +352,16 @@ struct TrendView: View {
 
     // MARK: Vergleich der Abende (Plus)
 
+    /// Die deutlichsten Vergleiche, dazu alle eigenen Notizen: Wer eine anlegt, will sie hier sehen.
+    static func listed(_ items: [SleepMath.NoteComparison], without shown: EveningNote?) -> [SleepMath.NoteComparison] {
+        let rest = items.filter { $0.note != shown }
+        let count = shown == nil ? 3 : 2
+        return Array(rest.prefix(count)) + rest.dropFirst(count).filter(\.note.isOwn)
+    }
+
     /// `shown` steht schon oben; ohne weitere Vergleiche entfällt der Teil dann.
     @ViewBuilder private func comparison(without shown: EveningNote?) -> some View {
-        let items = Array(SleepMath.comparisons(facts).filter { $0.note != shown }.prefix(shown == nil ? 3 : 2))
+        let items = Self.listed(SleepMath.comparisons(facts), without: shown)
         if shown == nil || !items.isEmpty { comparisonList(items).padding(.top, 34) }
     }
 

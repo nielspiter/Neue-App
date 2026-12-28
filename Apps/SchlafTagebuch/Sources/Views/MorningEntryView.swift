@@ -181,7 +181,7 @@ struct MorningDraft: Identifiable, Equatable {
         target.latency = latency
         target.wakeupCount = wakeups
         target.memo = memo
-        target.notes = EveningNote.allCases.filter { notes.contains($0) }
+        target.notes = EveningNote.ordered(notes)
     }
 }
 
@@ -631,7 +631,7 @@ struct MorningEntryView: View {
     }
 
     private var noteText: String {
-        EveningNote.allCases.filter { draft.notes.contains($0) }.map(\.title).joined(separator: ", ")
+        EveningNote.ordered(draft.notes).map(\.title).joined(separator: ", ")
     }
 }
 

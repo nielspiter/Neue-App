@@ -96,7 +96,7 @@ enum SleepMath {
 
     /// Alle Vergleiche, größter Unterschied zuerst.
     static func comparisons(_ nights: [NightFacts]) -> [NoteComparison] {
-        EveningNote.allCases.compactMap { compare(nights, note: $0) }
+        EveningNote.ordered(nights.reduce(into: []) { $0.formUnion($1.notes) }).compactMap { compare(nights, note: $0) }
             .sorted { abs($0.withNote - $0.withoutNote) > abs($1.withNote - $1.withoutNote) }
     }
 

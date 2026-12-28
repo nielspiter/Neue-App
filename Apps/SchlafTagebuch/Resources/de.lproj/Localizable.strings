@@ -349,3 +349,7 @@
 "window.quiet" = "%@ leise";
 "zone.now" = "Uhrzeiten gelten für %@.";
 "zone.use" = "Auf %@ umstellen";
+"note.own" = "Eigene Notiz";
+"note.own.example" = "z. B. Mittagsschlaf";
+"note.own.remove" = "Aus der Auswahl nehmen";
+"note.own.hint" = "Eigene Notiz gedrückt halten, um sie aus der Auswahl zu nehmen. In früheren Nächten bleibt sie stehen.";

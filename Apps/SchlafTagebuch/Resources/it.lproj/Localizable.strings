@@ -349,3 +349,7 @@
 "window.quiet" = "%@ piano";
 "zone.now" = "Orari validi per %@.";
 "zone.use" = "Passa a %@";
+"note.own" = "Nota personale";
+"note.own.example" = "ad es. sonnellino";
+"note.own.remove" = "Togli dalla lista";
+"note.own.hint" = "Tieni premuta una nota personale per toglierla dalla lista. Resta nelle notti precedenti.";

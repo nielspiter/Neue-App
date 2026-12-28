@@ -349,3 +349,7 @@
 "window.quiet" = "%@ zacht";
 "zone.now" = "Tijden gelden voor %@.";
 "zone.use" = "Overschakelen naar %@";
+"note.own" = "Eigen notitie";
+"note.own.example" = "bijv. middagdutje";
+"note.own.remove" = "Uit de lijst halen";
+"note.own.hint" = "Houd een eigen notitie ingedrukt om die uit de lijst te halen. In eerdere nachten blijft ze staan.";

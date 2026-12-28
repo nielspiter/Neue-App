@@ -19,7 +19,7 @@ enum SleepProtocol {
             let latency = night.latencyMinutes > 0 ? (Latency(rawValue: night.latencyMinutes)?.title ?? "–") : "–"
             let wakeups = night.wakeups.map { String($0) } ?? "–"
             let feeling = (1...5).contains(night.feeling) ? "\(night.feeling)/5" : "–"
-            let notes = EveningNote.allCases.filter { night.notes.contains($0) }.map(\.title).joined(separator: ", ")
+            let notes = EveningNote.ordered(night.notes).map(\.title).joined(separator: ", ")
             return [day, bed, wake, inBed, duration, latency, wakeups, feeling, notes.isEmpty ? "–" : notes]
         }
     }

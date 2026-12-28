@@ -85,7 +85,7 @@ enum EveningDraft {
 
     static func encode(_ notes: Set<EveningNote>, now: Date = .now) -> String {
         guard !notes.isEmpty else { return "" }
-        let names = EveningNote.allCases.filter { notes.contains($0) }.map(\.rawValue).joined(separator: ",")
+        let names = EveningNote.encode(EveningNote.ordered(notes))
         return "\(Int(now.timeIntervalSince1970))|\(names)"
     }
 
@@ -94,7 +94,7 @@ enum EveningDraft {
         guard parts.count == 2, let saved = Double(parts[0]) else { return [] }
         let age = now.timeIntervalSince1970 - saved
         guard age > -60, age < hours * 3600 else { return [] }
-        return parts[1].split(separator: ",").compactMap { EveningNote(rawValue: String($0)) }
+        return EveningNote.decode(parts[1])
     }
 
     /// Notizen für die beginnende Nacht; danach ist der Zettel leer.
@@ -129,21 +129,64 @@ struct EveningSheet: View {
     }
 }
 
-/// Auswahl der Abend-Notizen als Chips.
+/// Auswahl der Abend-Notizen als Chips, zuletzt „+ Eigene Notiz“.
 struct NoteChips: View {
     @Binding var selection: Set<EveningNote>
+    @AppStorage(AlarmSettings.ownNotesKey) private var own = ""
+    @State private var isAdding = false
+    @State private var name = ""
 
     var body: some View {
-        FlowLayout(spacing: 8) {
-            ForEach(EveningNote.allCases) { note in
-                let on = selection.contains(note)
-                Button {
-                    if on { selection.remove(note) } else { selection.insert(note) }
-                } label: { ChipLabel(text: note.title, on: on) }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
+        VStack(alignment: .leading, spacing: 12) {
+            FlowLayout(spacing: 8) {
+                ForEach(OwnNotes.choices(own, selected: selection)) { note in
+                    if note.isOwn {
+                        chip(note).contextMenu {
+                            Button(T("note.own.remove"), role: .destructive) { remove(note) }
+                        }
+                    } else {
+                        chip(note)
+                    }
+                }
+                if EveningNote.decode(own).count < OwnNotes.limit {
+                    Button {
+                        name = ""
+                        isAdding = true
+                    } label: { ChipLabel(text: "+ " + T("note.own"), on: false) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("note.own"))
+                }
+            }
+            if !own.isEmpty {
+                Text(T("note.own.hint")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .alert(T("note.own"), isPresented: $isAdding) {
+            TextField(T("note.own.example"), text: $name)
+            Button(T("common.done"), action: add)
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+
+    private func chip(_ note: EveningNote) -> some View {
+        let on = selection.contains(note)
+        return Button {
+            if on { selection.remove(note) } else { selection.insert(note) }
+        } label: { ChipLabel(text: note.title, on: on) }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// Neu angelegt gilt gleich für diesen Abend.
+    private func add() {
+        guard let note = OwnNotes.add(name, to: &own) else { return }
+        selection.insert(note)
+    }
+
+    private func remove(_ note: EveningNote) {
+        OwnNotes.remove(note, from: &own)
+        selection.remove(note)
     }
 }
 

@@ -349,3 +349,7 @@
 "window.quiet" = "%@ cicho";
 "zone.now" = "Godziny dla strefy: %@.";
 "zone.use" = "Przełącz na: %@";
+"note.own" = "Własna notatka";
+"note.own.example" = "np. drzemka";
+"note.own.remove" = "Usuń z listy";
+"note.own.hint" = "Przytrzymaj własną notatkę, aby usunąć ją z listy. We wcześniejszych nocach pozostanie.";
