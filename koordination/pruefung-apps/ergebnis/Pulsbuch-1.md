@@ -2,7 +2,7 @@
 
 **Stand:** App-Zweig `claude/blutdruck-leitbild`, Commit `0bb9491260d632f891fd30d1fdaa338841c45f81` (vorher 2f975d312).
 **Prüflauf:** Zweig `claude/pruef-pulsbuch1`, Commit `e49b66c5dedb5a2147ddc1ee779ad262580665fd`. Bau und Tests: Lauf 52193125384. Voller Fotosatz: Lauf 52193124024.
-Beide waren bei Übergabe gestartet, **ein Ergebnis liegt noch nicht vor**.
+**Beide abgebrochen, bevor ein Bau begann** (überholt durch die Nachbesserung unten).
 **Vorher selbst geprüft:** Texte-Prüfung in Ordnung. 18 der 23 neuen Tests liefen vorab unter Linux mit nachgebauter Datenbank in drei Zeitzonen
 (649 Prüfungen, keine Abweichung). Die App selbst, die Ansichten, das PDF, das Öffnen älterer Daten und die vorhandenen Tests sind noch nirgends
 gebaut oder gelaufen. Der Kern ist unverändert.
@@ -34,13 +34,41 @@ scheitert, wurde nicht einzeln ausprobiert; viele rufen Teile auf, die es vorher
 ## Entscheidungen
 - Die Karte 140/90 bleibt wählbar. Eine stille Umrechnung gibt es nicht, ein Urteil dazu auch nicht.
 - Der Hinweis öffnet sich nur bei Messungen der letzten 24 Stunden, nicht bei nachgetragenen alten Werten.
-- Schwangerschaft: ab 140/90 am selben Tag die Praxis anrufen, ab 160/110 sofort ärztliche Hilfe (AWMF 015-018).
+- Schwangerschaft: überholt, siehe N4 in der Nachbesserung.
 
 ## Offen
-- **Fachlich gegenlesen** vor dem Verkauf: Satz zur Schwangerschaft und Notruf-Liste. Die amtlichen Seiten ließen sich hier nicht öffnen; gelesen
+- **Fachlich gegenlesen** vor dem Verkauf: Satz zur Schwangerschaft (neue Fassung unten) und Notruf-Liste. Die amtlichen Seiten ließen sich hier nicht öffnen; gelesen
   wurden nur Auszüge in der Suche (EU-Kommission, ch.ch, nhs.uk, cdc.gov, alberta.ca, gob.mx, gov.br, healthdirect.gov.au, govt.nz, AWMF).
 - Texte in den sieben anderen Sprachen hat keine Muttersprache gegengelesen.
 - Ohne Test: Erinnerungen, echtes Lesen und Schreiben in Apple Health, Tippen durch die Ansichten.
 - Nach „Alle Daten löschen“ bleibt ein Zähler des Kerns für die Bewertungsfrage bis zum Neustart im Arbeitsspeicher (nur mit Kern-Änderung lösbar).
 - Name, Anschrift, E-Mail und Verkaufsländer sind weiter offen.
 - `scripts/aktive_apps.txt` auf dem App-Zweig vor dem Einmischen zurücksetzen (stand schon vorher so).
+
+# Nachbesserung vom 28.12. (N4 und R1 bis R6)
+
+**Stand:** App-Zweig `claude/blutdruck-leitbild`, Commit `59774df27b89f0e77b7f50e3be76493272933fdb`.
+**Prüflauf:** Zweig `claude/pruef-pulsbuch2`, Commit `1437298b207cd907bf65e8e23054c40c4fb0c21a`. Bau und Tests: Lauf 52195166486. Voller Fotosatz: Lauf 52195165363.
+Beide gestartet, **ein Ergebnis liegt noch nicht vor**.
+**Vorher selbst geprüft:** Texte-Prüfung in Ordnung. 22 der jetzt 27 Tests in `SicherheitTests.swift` liefen unter Linux mit nachgebauter Datenbank in
+drei Zeitzonen (679 Prüfungen, keine Abweichung). Texte in 8 Sprachen, PDF, Datenschutz-Datei und ältere Daten prüft erst der Lauf auf GitHub.
+Die App ist weiter noch nirgends gebaut. Der Kern ist unverändert.
+
+| Punkt | Änderung | Test |
+|---|---|---|
+| N4 Schwangerschaft | Satz in 8 Sprachen neu, wie vorgegeben: eigene Grenzen, ab 135/85 zu Hause die Praxis anrufen, ab 160/110 sofort Hilfe, die Praxis geht vor. Durchgesehen: Der Satz steht nur in der Anleitung; Warnhinweis, PDF, Mitteilungen und Store-Text nennen die Schwangerschaft nicht. | `testGoalTextsNameHomeInEveryLanguage`: 135/85 und 160/110 ja, 140/90 nein, je Sprache |
+| R1 Grund | Verlauf, Tagesblatt und Bericht nennen denselben kurzen Grund wie „Heute“. | `testHigherTargetCountsOnlyWhenConfirmed` (nur der Satz; dass er auf den drei Seiten steht, hat keinen Test) |
+| R2 Notruf | Unter dem Hinweis klein: „Notruf Schweiz: 144. Im Ausland: örtlicher Notruf.“ Kein Standort. Ohne bekannte Nummer entfällt die Zeile. | `testEmergencyNumberNamesItsCountry`, `testNoLanguageCarriesItsOwnNumber` |
+| R3 Kopie | Ist eine von zwei gleichen Messungen im selben Augenblick gelöscht, berichtigt oder zugeordnet, kommt die andere nicht als neue. | `testDeletedCopyStaysDeleted` |
+| R4 Höheres Ziel | Schalter „Meine Praxis hat dieses Ziel für zu Hause genannt“ an Zielfrage und Zielseite, ab Werk aus. Nur mit ihm wird verglichen. Ändert man die Zahlen, ist neu zu bestätigen. Alte Ziele gelten als nicht bestätigt. | `testHigherTargetCountsOnlyWhenConfirmed` (Regel und Speichern, nicht das Antippen) |
+| R5 Sehr hoher Einzelwert | Eine solche Tageszeit zählt nicht als „Im Ziel“: Zählung, Punkte im Verlauf und in der Wochenliste, PDF. „Heute“ zeigt dann kein Urteil. | `testVeryHighReadingIsNeverInTarget` |
+| R6 Leere Zeile | Entfernt. | `testHigherTargetCountsOnlyWhenConfirmed` |
+
+**Entscheidungen und Rest**
+- Die Diagramme zeigen weiter das reine Mittel. Bei R5 kann dort also ein Punkt in der Zielfläche stehen, den die Zählung nicht mitzählt.
+  Das Mittel der ganzen Woche und der Zeitraum-Vergleich sind ebenfalls unverändert.
+- R4 hat keine eigene Obergrenze: Einstellbar sind höchstens 180/110, und wer das bestätigt, wird damit verglichen. Bitte mit gegenlesen.
+- R3: Rundet eine App die Zeit auf Minuten, stehen weiterhin beide Messungen da. Sie zusammenzulegen könnte eine echte Messung verlieren.
+- N4: Der Warnhinweis beginnt für alle bei 180 oder 110. Er weiß nichts von einer Schwangerschaft und meldet sich deshalb bei 160 bis 179 oben
+  nicht. Wie vorgegeben wurde dafür keine Funktion gebaut.
+- Kein neues Foto für R1 und R4 mit Schalter an; die Zielfrage mit 140/90 zeigt den Schalter ausgeschaltet.

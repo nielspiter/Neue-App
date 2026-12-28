@@ -301,7 +301,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Name international:** „Spurenfrei“ ist nur deutsch verständlich; ein Name für die anderen 7 Sprachen wird gebraucht (Vorschlag folgt im Bericht).
 
 ### Aus der Nachtrunde Zugang 2, 28.12.
-- **TensiNote (Pulsbuch):** In welchen Ländern soll die App verkauft werden? Davon hängt die Liste der Notrufnummern ab. Vor dem Verkauf sollte eine medizinische Fachperson die Sätze zu Zielwerten und Schwangerschaft gegenlesen.
+- **TensiNote (Pulsbuch):** In welchen Ländern soll die App verkauft werden? Davon hängt die Liste der Notrufnummern ab. Vor dem Verkauf sollte eine medizinische Fachperson die Sätze zu Zielwerten und Schwangerschaft gegenlesen. Dazu gehören die Fragen: Soll der Warnhinweis in der Schwangerschaft schon ab 160/110 kommen (heute für alle erst ab 180 oder 110)? Bis zu welchem Wert darf man ein von der Praxis genanntes Ziel eintragen?
 - **Listinta (Zutatenklar):** Vor dem Verkauf sollte jemand Sachkundiges die Einordnung der Zutaten für halal und koscher gegenlesen.
 - **Calendula (Zyklus):** Ihr Ja zur Anzeige der fruchtbaren Tage (als Schätzung, nicht als Verhütung).
 - **KI-Dienst veröffentlichen, bevor diese Apps hochgeladen werden:** Listinta, Pictolex, Etapio, Murento, Margino, NotaVolta, Klarilo (dort besonders wichtig: die alte Fassung kürzt lange Nachrichten und erkennt keine Krise). Technisch vorbereitet; ausgelöst wird es erst mit Ihrem Ja.
