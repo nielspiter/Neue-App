@@ -329,6 +329,45 @@ final class LogbookStore {
         return write { try book.correct(line.index, with: BookItem.odometer(reading), reason: reason, at: now) }
     }
 
+    /// Gültige Bestätigungen „nur Messabweichung“.
+    var checks: [DifferenceCheck] { items.values.compactMap(\.check).filter(\.isActive) }
+
+    /// Bestätigt, dass in diesem Abschnitt keine Fahrt fehlt. Nichts wird umgerechnet; die Angabe steht als eigene Zeile mit Zeitpunkt im Buch.
+    @discardableResult
+    func confirmDifference(_ span: StandSpan, vehicleID: String, now: Date = WegClock.now) -> Bool {
+        guard let check = Rules.check(span, trips: trips, readings: readings, vehicleID: vehicleID, now: now) else { return false }
+        return write { try book.append(BookItem.check(check), at: now) }
+    }
+
+    /// Nimmt die Bestätigung zurück, als sichtbare Korrekturzeile.
+    @discardableResult
+    func withdrawCheck(_ span: StandSpan, vehicleID: String, now: Date = WegClock.now) -> Bool {
+        guard let section = span.section, let found = items.first(where: {
+            $0.value.check.map { $0.isActive && $0.vehicleID == vehicleID && $0.covers(section) } ?? false
+        }), var check = found.value.check else { return false }
+        check.withdrawn = true
+        return write { try book.correct(found.key, with: BookItem.check(check), reason: T("reason.check.undone"), at: now) }
+    }
+
+    /// Hat sich in einem bestätigten Abschnitt eine Fahrt oder ein Stand geändert, fällt die Bestätigung weg, mit eigener Zeile zum
+    /// selben Zeitpunkt. Misslingt das Schreiben, gilt sie trotzdem nicht: Der Prüfwert passt nicht mehr.
+    private func dropOutdatedChecks() {
+        let active = items.compactMap { item in item.value.check.flatMap { $0.isActive ? (index: item.key, check: $0) : nil } }
+            .sorted { $0.index < $1.index }
+        guard !active.isEmpty, let now = book.chain.entries.last?.date else { return }
+        var valid: [String: [StandSection]] = [:]
+        for id in Set(active.map(\.check.vehicleID)) {
+            valid[id] = Rules.spans(trips, readings: readings, vehicleID: id, checks: checks).filter { $0.checkedTime != nil }.compactMap(\.section)
+        }
+        var changed = false
+        for (index, check) in active where !(valid[check.vehicleID] ?? []).contains(where: check.covers) {
+            var next = check
+            next.withdrawn = true
+            if (try? book.correct(index, with: BookItem.check(next), reason: T("reason.check.lapsed"), at: now)) != nil { changed = true }
+        }
+        if changed { reload() }
+    }
+
     /// Ändert eine Fahrt als sichtbare Korrekturzeile mit Grund.
     @discardableResult
     func update(_ trip: Trip, reason: String, now: Date = WegClock.now) -> Bool {
@@ -674,6 +713,7 @@ final class LogbookStore {
             if wasLocked { loadSettings() }
             fileState = book.fileState
             reload()
+            dropOutdatedChecks()
             planReminders()
             return true
         } catch is SealedChain.Problem {

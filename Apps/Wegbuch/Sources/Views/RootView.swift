@@ -18,6 +18,8 @@ enum Sheet: Identifiable {
     case complete(Trip)
     case odometer
     case record
+    /// Unterschiede zum Tacho in einem Zeitraum (nil = ganzes Buch) und dessen Name.
+    case differences(DateInterval?, String)
 
     /// Weg, eine Lücke zu schließen: Stehen dazwischen Fahrten ohne Tachostand, deren Stände der Reihe nach ergänzen, sonst würden
     /// dieselben Kilometer ein zweites Mal eingetragen.
@@ -41,6 +43,7 @@ enum Sheet: Identifiable {
         case .complete(let trip): return "complete-\(trip.id)"
         case .odometer: return "odo"
         case .record: return "record"
+        case .differences: return "differences"
         }
     }
 
@@ -122,6 +125,13 @@ struct RootView: View {
                 }
             case .record:
                 RecordSheet()
+            case .differences(let interval, let period):
+                // Der Bericht zeigt das gewählte Fahrzeug, der Eingang das, mit dem gefahren wird.
+                DifferencesPage(interval: interval, period: period,
+                                vehicleID: interval == nil ? store.drivingVehicleID : store.activeVehicleID) { next in
+                    sheet = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { open(next) }
+                }
             }
         }
         .reviewPrompt(core: core, isBusy: sheet != nil)
@@ -255,7 +265,7 @@ struct RootView: View {
             } else if let proposal = Rules.odoProposal(for: next, trips: store.trips, readings: store.readings) {
                 store.update(Rules.taking(proposal, for: next), reason: T("reason.completed"))
             }
-        case "difference", "differences", "unread":
+        case "difference", "differences", "unread", "checked", "checkedList":
             // Eine lange Fahrt mit gerechnetem Ende, danach abgelesen: Der Tacho zeigt 2 km mehr (mit `-shotAllDone YES`).
             let id = store.drivingVehicleID
             var trip = DemoData.detected(store)[1]
@@ -267,6 +277,10 @@ struct RootView: View {
             store.update(Rules.taking(proposal, for: trip), reason: T("reason.completed"))
             // `unread`: danach nicht mehr abgelesen.
             if name != "unread" { store.addReading(OdometerReading(vehicleID: id, time: DemoData.at(12, 21, 20, 0), value: proposal.end + 2)) }
+            if name.hasPrefix("checked"), let span = Rules.spans(store.trips, readings: store.readings, vehicleID: id).last(where: {
+                $0.section?.isCheckable ?? false
+            }) { store.confirmDifference(span, vehicleID: id) }
+            if name == "differences" || name == "checkedList" { sheet = .differences(nil, T("inbox.differences.all")) }
         case "booked":
             if let first = store.openTrips.first { store.stageClassify(first, as: .business) }
         default: break

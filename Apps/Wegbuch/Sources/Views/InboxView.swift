@@ -528,7 +528,7 @@ struct InboxView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    Text(T(month.isSeamless ? "inbox.month.closed" : "inbox.inMonth", month.date.monthName)).wegSection()
+                    Text(T(state.isSeamless ? "inbox.month.closed" : "inbox.inMonth", month.date.monthName)).wegSection()
                     if !month.differenceKm.isEmpty {
                         Text(T("report.difference") + ": " + ReportBuilder.differenceValue(month.differenceKm)).wegNote().padding(.top, 4)
                     }
@@ -536,6 +536,7 @@ struct InboxView: View {
                 .accessibilityElement(children: .combine)
                 .padding(.top, 14)
             }
+            if state.hasDifferences { WegRow(T("inbox.differences")) { sheet = .differences(nil, T("inbox.differences.all")) }.padding(.top, 8) }
             if state.needsReading { WegRow(T("inbox.read")) { sheet = .odometer }.padding(.top, 8) }
             Button(T("plus.record")) { sheet = .record }
                 .buttonStyle(WegButtonStyle(kind: isOver ? .soft : .main))
@@ -745,6 +746,10 @@ struct InboxState {
     let stand: Double?
     /// Nichts offen, aber seit der letzten Fahrt nicht abgelesen: Der Weg zum Ablesen steht mit da.
     private(set) var needsReading = false
+    /// Unterschiede zum Tacho, offene oder bestätigte: Der Weg dorthin steht mit da.
+    private(set) var hasDifferences = false
+    /// „lückenlos“ unter dem Bild: nie, solange irgendwo im Buch eine Messabweichung nur bestätigt ist.
+    private(set) var isSeamless = false
     /// Der Monat im Bild, wenn nichts offen ist.
     private(set) var month: BookMonth?
 
@@ -780,12 +785,15 @@ struct InboxState {
         } else {
             kind = .done
             // Eingeordnet heißt noch nicht vollständig: „Alles im Buch“ nur, wenn der Tacho es belegt.
-            let book: BookState = Rules.bookState(store.roadTrips, readings: store.readings, vehicleID: vehicleID, now: now)
-            title = T(book.isWhole ? "inbox.head.done" : "inbox.head.sorted")
+            let book: BookState = Rules.bookState(store.roadTrips, readings: store.readings, vehicleID: vehicleID, now: now,
+                                                  checks: store.checks)
+            title = !book.isWhole ? T("inbox.head.sorted") : book.checked > 0 ? TN("inbox.head.checked", book.checked) : T("inbox.head.done")
+            hasDifferences = book.hasDifferences
             let notes: [String] = Self.notes(book)
             line = notes.isEmpty ? nil : notes.joined(separator: "\n")
             needsReading = book.needsReading
             month = book.month
+            isSeamless = book.checked == 0 && (book.month?.isSeamless ?? false)
         }
         self.gap = first
     }

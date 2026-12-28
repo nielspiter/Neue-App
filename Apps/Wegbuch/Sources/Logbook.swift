@@ -147,6 +147,13 @@ enum BookItem: Codable, Equatable, Sendable {
     case vehicle(VehicleRecord)
     /// Ereignis am Buch selbst (eingelesene Sicherung).
     case event(BookEvent)
+    /// „Keine Fahrt vergessen, nur Messabweichung“ zu einem Abschnitt.
+    case check(DifferenceCheck)
+
+    var check: DifferenceCheck? {
+        if case .check(let value) = self { return value }
+        return nil
+    }
 
     var vehicle: VehicleRecord? {
         if case .vehicle(let value) = self { return value }
@@ -182,6 +189,47 @@ struct VehicleRecord: Codable, Equatable, Sendable {
         plate = vehicle.plate.trimmed
         retired = vehicle.isRetired
     }
+}
+
+/// Eigene Angabe zu einem kleinen Unterschied zwischen Tacho und Fahrten: Es fehlt keine Fahrt, es ist nur eine Messabweichung.
+/// Sie rechnet nichts um. Sie gilt für genau diesen Abschnitt, solange darin alles bleibt, wie es war (`mark`).
+struct DifferenceCheck: Codable, Equatable, Sendable {
+    var vehicleID: String
+    var fromKm: Double
+    var toKm: Double
+    var fromTime: Double
+    var toTime: Double
+    /// Tacho minus Fahrten.
+    var differenceKm: Double
+    /// Prüfwert der Fahrten und Stände des Abschnitts (`Rules.mark`).
+    var mark: String
+    /// Wann bestätigt.
+    var time: Double
+    /// Zurückgenommen oder durch eine Änderung hinfällig.
+    var withdrawn: Bool?
+
+    var isActive: Bool { !(withdrawn ?? false) }
+
+    func covers(_ section: StandSection) -> Bool {
+        fromKm == section.fromKm && toKm == section.toKm && fromTime == section.fromTime && toTime == section.toTime
+            && abs(differenceKm - section.differenceKm) < 0.001
+    }
+}
+
+/// Abschnitt zwischen zwei abgelesenen Ständen.
+struct StandSection: Equatable, Hashable, Sendable {
+    var fromKm: Double
+    var fromTime: Double
+    var toKm: Double
+    var toTime: Double
+    /// Endet an einem abgelesenen Stand.
+    var isClosed = false
+    /// Kilometer mit gerechneten Ständen oder ohne Stand.
+    var measured: Double = 0
+    /// Tacho minus Fahrten, soweit es keine Lücke ist.
+    var differenceKm: Double = 0
+    /// Klein genug und ohne Lücke: Es kann eine reine Messabweichung sein.
+    var isCheckable = false
 }
 
 /// Eingelesene Sicherung: Was sie ersetzt hat, bleibt nachvollziehbar.
@@ -280,6 +328,10 @@ struct StandSpan: Equatable, Sendable {
 
     /// Der Rest passt zur Messungenauigkeit aller gerechneten Kilometer seit dem letzten abgelesenen Stand.
     var isMeasuring = false
+    /// Der Abschnitt zwischen abgelesenen Ständen, in dem der Unterschied liegt.
+    var section: StandSection?
+    /// Wann jemand bestätigt hat, dass keine Fahrt fehlt (`DifferenceCheck`). Die Kilometer bleiben unverändert stehen.
+    var checkedTime: Double?
 
     /// Bis hierher ist ein Unterschied Messungenauigkeit, dazu das Runden.
     var tolerance: Double { Rules.tolerance(gap.inTrips) + rounding }
@@ -311,6 +363,11 @@ enum Rules {
     static let freeTripsPerMonth = 15
     /// Lücken unter dieser Größe (Rundung des Tachos) werden nicht gemeldet.
     static let gapTolerance = 1.0
+
+    /// Größter Unterschied, der sich als Messabweichung bestätigen lässt. Es gilt dieselbe Grenze wie zwischen Unterschied und Lücke:
+    /// Was darüber liegt, zeigt die App als fehlende Fahrt und darf nicht zugleich als harmlos gelten. Mehr als 10 km nie, das ist auch
+    /// nach langer Strecke eine Fahrt.
+    static let checkMaximum = 10.0
 
     /// So weit dürfen Tacho und `measured` gemessene Kilometer auseinanderliegen: 2 Prozent der Strecke laut Tacho, dazu 1 km, weil ein
     /// Tacho nur ganze Kilometer zeigt.
@@ -421,7 +478,7 @@ enum Rules {
     /// Die eine Rechnung hinter allen Kilometern: was der Tacho zwischen zwei aufeinanderfolgenden Ständen eines Fahrzeugs zeigt
     /// und was davon schon in Fahrten ohne Tachostand steht. Dazu Kilometer, die doppelt erfasst sind, weil Fahrten sich
     /// überschneiden. Mit `RoadSum` zählt so jeder Kilometer genau einmal: Alles zusammen ist der letzte minus der erste Stand.
-    static func spans(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String) -> [StandSpan] {
+    static func spans(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, checks: [DifferenceCheck] = []) -> [StandSpan] {
         let mine: [Trip] = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }
         var stretches: [Stretch] = mine.compactMap { trip in
             switch (trip.odoStart, trip.odoEnd) {
@@ -459,11 +516,22 @@ enum Rules {
         // Abschnitte zwischen abgelesenen Ständen: Kilometer mit gerechnetem Stand und der Abschnitt jeder Strecke in `result`.
         var calculatedKm: [Double] = [0]
         var section: [Int] = []
+        var sections: [StandSection] = stretches.first.map {
+            [StandSection(fromKm: $0.from, fromTime: $0.startTime, toKm: $0.from, toTime: $0.startTime)]
+        } ?? []
+        /// Hier wurde abgelesen: Der Abschnitt endet, der nächste beginnt.
+        func turn(_ value: Double, _ time: Double) {
+            calculatedKm.append(0)
+            sections[sections.count - 1].toKm = value
+            sections[sections.count - 1].toTime = time
+            sections[sections.count - 1].isClosed = true
+            sections.append(StandSection(fromKm: value, fromTime: time, toKm: value, toTime: time))
+        }
         func pass(_ next: Stretch) {
-            if !next.startIsCalculated { calculatedKm.append(0) }
+            if !next.startIsCalculated { turn(next.from, next.startTime) }
             guard next.isTrip, next.startIsCalculated || next.endIsCalculated else { return }
             calculatedKm[calculatedKm.count - 1] += next.to - next.from
-            if !next.endIsCalculated { calculatedKm.append(0) }
+            if !next.endIsCalculated { turn(next.to, next.endTime) }
         }
         if var reached = stretches.first {
             pass(reached)
@@ -524,6 +592,24 @@ enum Rules {
                 }
             }
         }
+        // Was sich als Messabweichung bestätigen lässt, und was bestätigt ist.
+        for (_, group) in Dictionary(grouping: result.indices, by: { section[$0] }) {
+            var own: StandSection = sections[section[group[0]]]
+            own.measured = calculatedKm[section[group[0]]] + group.reduce(0) { $0 + result[$1].gap.inTrips }
+            own.differenceKm = group.reduce(0) { $0 + result[$1].difference }
+            let size: Double = group.reduce(0) { $0 + abs(result[$1].difference) }
+            let rounding: Double = group.map { result[$0].rounding }.max() ?? 0
+            own.isCheckable = own.isClosed && size > 0.001 && size <= min(checkMaximum, tolerance(own.measured) + rounding)
+                && !group.contains { result[$0].isGap || result[$0].isDeviation }
+                && !doubled.contains { own.fromTime <= $0.gap.fromTime && $0.gap.fromTime < own.toTime }
+            let check: DifferenceCheck? = !own.isCheckable ? nil : checks.first {
+                $0.isActive && $0.vehicleID == vehicleID && $0.covers(own) && $0.mark == mark(own, trips: mine, readings: readings, vehicleID: vehicleID)
+            }
+            for index in group {
+                result[index].section = own
+                if abs(result[index].difference) > 0.001 { result[index].checkedTime = check?.time }
+            }
+        }
         let known: Set<String?> = Set(mine.map(\.timeZone))
         return (result + doubled).map { span in
             var next = span
@@ -531,6 +617,37 @@ enum Rules {
             next.gap.zone = known.count > 1 ? zone(at: span.gap.toTime, trips: mine, vehicleID: vehicleID) : mine.first?.timeZone
             return next
         }
+    }
+
+    /// Prüfwert über alles, was in einem Abschnitt Kilometer, Zeit oder Stand bestimmt. Zweck und Anlass gehören nicht dazu: Sie zu
+    /// ergänzen ändert nichts daran, ob eine Fahrt fehlt.
+    static func mark(_ section: StandSection, trips: [Trip], readings: [OdometerReading], vehicleID: String) -> String {
+        func text(_ value: Double?) -> String { value.map { "\($0)" } ?? "-" }
+        let driven: [String] = trips.filter {
+            !$0.deleted && $0.vehicleID == vehicleID && $0.endTime > section.fromTime && $0.startTime < section.toTime
+        }.map {
+            [$0.id.uuidString, "\($0.startTime)", "\($0.endTime)", text($0.odoStart), text($0.odoEnd), "\($0.distance)", text($0.gpsKm),
+             "\($0.startIsEstimated)", "\($0.endIsEstimated)"].joined(separator: ",")
+        }
+        let read: [String] = readings.filter {
+            $0.vehicleID == vehicleID && !($0.deleted ?? false) && $0.time >= section.fromTime && $0.time <= section.toTime
+        }.map { "\($0.time),\($0.value)" }
+        // FNV-1a: Es geht nur ums Wiedererkennen; gegen Verändern schützt die Kette.
+        let hash: UInt64 = (driven + read).sorted().joined(separator: ";").utf8.reduce(0xcbf2_9ce4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
+        return String(hash, radix: 16)
+    }
+
+    /// Bestätigung für den Abschnitt eines Unterschieds; `nil`, wenn er zu groß ist, eine Lücke enthält oder nicht abgelesen endet.
+    static func check(_ span: StandSpan, trips: [Trip], readings: [OdometerReading], vehicleID: String, now: Date) -> DifferenceCheck? {
+        guard let section = span.section, section.isCheckable, span.checkedTime == nil else { return nil }
+        return DifferenceCheck(vehicleID: vehicleID, fromKm: section.fromKm, toKm: section.toKm, fromTime: section.fromTime,
+                               toTime: section.toTime, differenceKm: section.differenceKm,
+                               mark: mark(section, trips: trips, readings: readings, vehicleID: vehicleID), time: now.timeIntervalSince1970)
+    }
+
+    /// Zahl der bestätigten Abschnitte.
+    static func checkedCount(_ spans: [StandSpan]) -> Int {
+        Set(spans.filter { $0.checkedTime != nil }.compactMap(\.section)).count
     }
 
     /// Die eine Regel für Tage und Monate: Eine Fahrt zählt an dem Tag, den die Uhr vor Ort beim Losfahren zeigte, ein abgelesener
@@ -551,9 +668,10 @@ enum Rules {
     }
 
     /// Dasselbe für einen Zeitraum: alles, was darin endet. Dort beginnt die nächste Fahrt oder dort wurde der Stand abgelesen.
-    static func spans(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, in interval: DateInterval) -> [StandSpan] {
+    static func spans(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, in interval: DateInterval,
+                      checks: [DifferenceCheck] = []) -> [StandSpan] {
         let starts: [UUID: Date] = Dictionary(trips.map { ($0.id, $0.localStart) }, uniquingKeysWith: { first, _ in first })
-        return spans(trips, readings: readings, vehicleID: vehicleID).filter { span in
+        return spans(trips, readings: readings, vehicleID: vehicleID, checks: checks).filter { span in
             let date: Date = span.gap.beforeTripID.flatMap { starts[$0] } ?? span.gap.localEnd
             return interval.holds(date)
         }

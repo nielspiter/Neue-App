@@ -22,10 +22,10 @@ struct TripsView: View {
         let selected = month.flatMap { m in months.first { $0 == m } } ?? months.last ?? Self.startOfMonth(WegClock.now)
         let list = sorted(all.filter { Self.startOfMonth($0.localStart) == selected })
         let interval = Calendar.current.dateInterval(of: .month, for: selected) ?? DateInterval(start: selected, duration: 0)
-        let spans = Rules.spans(all, readings: readings, vehicleID: vehicleID, in: interval)
+        let spans = Rules.spans(all, readings: readings, vehicleID: vehicleID, in: interval, checks: store.checks)
         let gaps = spans.filter(\.isGap).map(\.gap)
         let deviations = spans.filter(\.isDeviation)
-        let differences = spans.filter { !$0.isDeviation && !Rules.visibleDifference([$0]).isEmpty }
+        let differences = spans.filter { !$0.isDeviation && (!Rules.visibleDifference([$0]).isEmpty || $0.checkedTime != nil) }
         let conflicts = Rules.odoConflicts(all, readings: readings, vehicleID: vehicleID)
         let overlaps = Rules.overlapping(all, vehicleID: vehicleID)
         let misread = Rules.readingConflicts(all, readings: readings, vehicleID: vehicleID)
@@ -46,7 +46,7 @@ struct TripsView: View {
                         }
                         ForEach(Array(differences.enumerated()), id: \.offset) { _, span in
                             Text(T("report.difference") + ": " + ReportBuilder.differenceValue([span.difference]) + ". "
-                                + ReportBuilder.differenceText(span)).wegNote().padding(.top, 12)
+                                + ReportBuilder.differenceNote(span)).wegNote().padding(.top, 12)
                         }
                         if let problem = store.chainProblem {
                             Text(chainText(problem)).weg(.bodyStrong).foregroundStyle(W.danger)

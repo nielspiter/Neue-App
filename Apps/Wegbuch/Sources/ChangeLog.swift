@@ -63,6 +63,8 @@ enum ChangeLog {
                 list = changes(from: a, to: b)
             } else if let a = before?.vehicle, let b = after?.vehicle {
                 list = changes(from: a, to: b)
+            } else if let a = before?.check, let b = after?.check, a.isActive != b.isActive {
+                list = [FieldChange(titleKey: "report.difference", old: T("difference.state.checked"), new: T("difference.state.open"))]
             }
             result.append(ChangeLine(entry: entry, changes: list))
             if after != nil { before = after }

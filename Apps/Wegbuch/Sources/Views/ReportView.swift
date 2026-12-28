@@ -34,8 +34,6 @@ struct ReportView: View {
     /// Freier Zeitraum: Vorjahr oder von–bis.
     @State private var custom: ReportBuilder.Period?
     @State private var pickingPeriod = false
-    /// Blatt mit allen Abschnitten, in denen Tacho und Fahrten auseinanderliegen.
-    @State private var showingDifferences = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Erster Eintrag des gezeigten Fahrzeugs (Fahrt oder abgelesener Stand).
@@ -75,7 +73,7 @@ struct ReportView: View {
         let _ = store.dayStamp
         let period = self.period
         let vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
-        let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval)
+        let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval, checks: store.checks)
         let gaps = facts.gaps
         let readingDone = store.readings.contains { $0.vehicleID == vehicle.id && period.interval.holds(Date(timeIntervalSince1970: $0.time)) }
         NavigationStack {
@@ -125,8 +123,6 @@ struct ReportView: View {
                     select(.custom)
                 }
             }
-            .sheet(isPresented: $showingDifferences) { DifferencesPage(spans: facts.differences, period: period.title) }
-            .task { await openForShot() }
             .onChange(of: "\(period.title)-\(store.chain.entries.count)-\(vehicle.id)-\(store.dayStamp)") { _, _ in
                 if isVisible { prepareFiles() } else { pdfURL = nil; csvURL = nil }
             }
@@ -143,7 +139,7 @@ struct ReportView: View {
     private func prepareFiles() {
         let period = self.period
         let vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
-        let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval)
+        let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval, checks: store.checks)
         pdfURL = ReportBuilder.file(ReportBuilder.pdf(store: store, vehicle: vehicle, period: period), name: fileName(period, "pdf"))
         csvURL = ReportBuilder.file(ReportBuilder.csvFile(facts: facts, vehicle: vehicle), name: fileName(period, "csv"))
     }
@@ -248,8 +244,9 @@ struct ReportView: View {
         let check: TaxCheck = facts.check
         return VStack(alignment: .leading, spacing: 0) {
             // Keine Aufgabe, nur eine Auskunft: deshalb ohne Zeichen und über der Überschrift. Ist die Summe ein Prüfpunkt, steht sie dort.
-            if !facts.differenceKm.isEmpty && check.driftKm == 0 {
-                WegRow(T("report.difference"), value: ReportBuilder.differenceValue(facts.differenceKm)) { showingDifferences = true }
+            if check.driftKm == 0 && (!facts.differenceKm.isEmpty || facts.checked > 0) {
+                WegRow(T("report.difference"), sub: facts.checked > 0 ? TN("difference.checked.count", facts.checked) : nil,
+                       value: facts.differenceKm.isEmpty ? "" : ReportBuilder.differenceValue(facts.differenceKm)) { sheet = .differences(period.interval, period.title) }
                     .padding(.bottom, check.isEmpty ? 0 : 14)
             }
             if facts.isComplete {
@@ -282,22 +279,13 @@ struct ReportView: View {
             }
             if check.driftKm != 0 {
                 WegRow(T("report.needs.drift"), value: ReportBuilder.differenceValue([check.driftKm]), mark: .open) {
-                    showingDifferences = true
+                    sheet = .differences(period.interval, period.title)
                 }
             }
             if check.plateMissing {
                 WegRow(T("report.needs.plate"), mark: .open) { openTab("more") }
             }
         }
-    }
-
-    /// Nur für Bildschirmfotos (`-shotOpen differences`).
-    private func openForShot() async {
-        #if DEBUG
-        guard UserDefaults.standard.string(forKey: "shotOpen") == "differences" else { return }
-        try? await Task.sleep(nanoseconds: 600_000_000)
-        showingDifferences = true
-        #endif
     }
 
     // MARK: Teilen und Siegel
@@ -352,11 +340,28 @@ struct ReportView: View {
     }
 }
 
-/// Unterschiede zum Tacho, Abschnitt für Abschnitt, dieselben wie im PDF.
-private struct DifferencesPage: View {
-    let spans: [StandSpan]
+/// Unterschiede zum Tacho, Abschnitt für Abschnitt, dieselben wie im PDF. Kleine lassen sich als Messabweichung bestätigen; bei
+/// größeren hilft nur, die Fahrt nachzutragen oder den Stand zu berichtigen.
+struct DifferencesPage: View {
+    /// nil = ganzes Buch.
+    let interval: DateInterval?
     let period: String
+    let vehicleID: String
+    /// Schließt das Blatt und öffnet das nächste.
+    let onOpen: (Sheet) -> Void
+    @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @State private var editing: ReadingLine?
+
+    private var spans: [StandSpan] {
+        let all: [StandSpan] = interval.map {
+            Rules.spans(store.trips, readings: store.readings, vehicleID: vehicleID, in: $0, checks: store.checks)
+        } ?? Rules.spans(store.trips, readings: store.readings, vehicleID: vehicleID, checks: store.checks)
+        // Neueste oben; was noch offen ist, zuerst.
+        return all.filter { abs($0.difference) >= 0.05 }.sorted {
+            ($0.checkedTime == nil ? 1 : 0, $0.gap.toTime) > ($1.checkedTime == nil ? 1 : 0, $1.gap.toTime)
+        }
+    }
 
     var body: some View {
         WegPage(T("report.difference"), note: period.capitalizedFirst, onLeave: { dismiss() }) {
@@ -364,28 +369,67 @@ private struct DifferencesPage: View {
                 Text(T("difference.why")).weg(.body).foregroundStyle(W.fg)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 10)
-                ForEach(Array(spans.filter { abs($0.difference) >= 0.05 }.enumerated()), id: \.offset) { _, span in
-                    row(span)
-                }
+                if let error = store.lastError { Text(error).wegNote(W.danger).padding(.bottom, 10) }
+                ForEach(Array(spans.enumerated()), id: \.offset) { _, span in row(span) }
+                Text(T("difference.rule")).wegNote().padding(.top, 16)
             }
             .wegMargin()
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
+        .sheet(item: $editing) { line in ReadingForm(line: line) }
     }
 
     private func row(_ span: StandSpan) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(span.gap.localEnd.dayYear).weg(.body).foregroundStyle(W.fg)
-                Text(ReportBuilder.differenceText(span)).wegNote()
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(span.gap.localEnd.dayYear).weg(.body).foregroundStyle(W.fg)
+                    Text(ReportBuilder.differenceNote(span)).wegNote()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(ReportBuilder.differenceValue([span.difference])).weg(.cellFigure).foregroundStyle(W.fg).fixedSize()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(ReportBuilder.differenceValue([span.difference])).weg(.cellFigure).foregroundStyle(W.fg).fixedSize()
+            .accessibilityElement(children: .combine)
+            actions(span)
         }
         .padding(.vertical, 12)
         .overlay(alignment: .bottom) { WegRule() }
-        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func actions(_ span: StandSpan) -> some View {
+        if span.checkedTime != nil {
+            WegTextButton(title: T("undo.action")) { store.withdrawCheck(span, vehicleID: vehicleID) }
+        } else {
+            if span.section?.isCheckable ?? false {
+                WegTextButton(title: T("difference.check")) {
+                    if store.confirmDifference(span, vehicleID: vehicleID) { Haptics.tick() }
+                }
+            }
+            // Zeigt der Tacho weniger als die Fahrten, fehlt keine Fahrt.
+            if span.difference > 0 {
+                WegTextButton(title: T("difference.fill")) {
+                    onOpen(span.gap.tripIDs.isEmpty ? .fillGap(span.gap.fromKm, span.gap.toKm) : .newTrip)
+                }
+            }
+            if !span.isDoubled, let correct = correction(span) { WegTextButton(title: T("difference.correct"), action: correct) }
+        }
+    }
+
+    /// Der Stand am Ende des Abschnitts: abgelesen eingetragen oder Beginn einer Fahrt.
+    private func correction(_ span: StandSpan) -> (() -> Void)? {
+        guard let section = span.section else { return nil }
+        if let line = store.readingLines.first(where: {
+            $0.reading.vehicleID == vehicleID && $0.reading.time == section.toTime && $0.reading.value == section.toKm
+        }) {
+            return { editing = line }
+        }
+        guard let trip = store.trips.first(where: {
+            !$0.deleted && $0.vehicleID == vehicleID
+                && (($0.startTime == section.toTime && $0.odoStart == section.toKm) || ($0.endTime == section.toTime && $0.odoEnd == section.toKm))
+        }) else { return nil }
+        return { onOpen(.edit(trip)) }
     }
 }
 

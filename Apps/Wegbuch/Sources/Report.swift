@@ -46,15 +46,26 @@ enum ReportBuilder {
     static func changeRows(chain: SealedChain, vehicles: [Vehicle], vehicleID: String, period: Period,
                            trips: [Trip] = []) -> [[String]] {
         func name(_ id: String) -> String { vehicles.first { $0.id == id }?.name ?? "–" }
+        func end(_ check: DifferenceCheck) -> Date {
+            Rules.localTime(OdometerReading(vehicleID: check.vehicleID, time: check.toTime, value: check.toKm), trips: trips)
+        }
+        func subjectOf(_ check: DifferenceCheck) -> String { T("report.difference") + " " + end(check).dayYear }
         func belongs(_ item: BookItem) -> Bool {
             if let trip = item.trip { return trip.vehicleID == vehicleID && period.interval.holds(trip.localStart) }
             if let vehicle = item.vehicle { return vehicle.id == vehicleID }
+            if let check = item.check { return check.vehicleID == vehicleID && period.interval.holds(end(check)) }
             guard let reading = item.reading else { return false }
             return reading.vehicleID == vehicleID && period.interval.holds(Rules.localTime(reading, trips: trips))
         }
         var found: [(number: Int, row: [String])] = []
         for entry in chain.entries where entry.corrects == nil {
-            guard let event = ChangeLog.item(entry)?.event else { continue }
+            let item: BookItem? = ChangeLog.item(entry)
+            // Eine Bestätigung ändert nichts am Monat; sie steht hier als eigene Zeile mit ihrem Zeitpunkt.
+            if let item, let check = item.check, belongs(item) {
+                found.append((entry.index, [entry.date.dayYear + " " + entry.date.timeShort, subjectOf(check),
+                                            T("change.check", differenceValue([check.differenceKm])), T("difference.state.checked")]))
+            }
+            guard let event = item?.event else { continue }
             found.append((entry.index, [entry.date.dayYear + " " + entry.date.timeShort, T("change.book"), ChangeLog.text(event),
                                         T("backup.title")]))
         }
@@ -71,6 +82,8 @@ enum ReportBuilder {
                 subject = T("odo.value") + " " + Rules.localTime(reading, trips: trips).dayYear
             } else if let vehicle = current.vehicle {
                 subject = T("report.vehicle") + " " + vehicle.name
+            } else if let check = current.check {
+                subject = subjectOf(check)
             } else {
                 subject = "–"
             }
@@ -125,6 +138,12 @@ enum ReportBuilder {
     static func differenceText(_ span: StandSpan) -> String {
         if span.isDoubled { return T("difference.doubled", span.gap.inTrips.kmShort) }
         return T("difference.text", span.gap.fromKm.odo, span.gap.toKm.odo, span.gap.total.kmShort, span.gap.inTrips.kmShort)
+    }
+
+    /// Dasselbe mit der Bestätigung und ihrem Datum, wenn es eine gibt.
+    static func differenceNote(_ span: StandSpan) -> String {
+        guard let time = span.checkedTime else { return differenceText(span) }
+        return differenceText(span) + " " + T("difference.checked", Date(timeIntervalSince1970: time).dayYear)
     }
 
     /// Kilometer mit Vorzeichen.
@@ -183,7 +202,7 @@ enum ReportBuilder {
 
     @MainActor
     static func pdf(store: LogbookStore, vehicle: Vehicle, period: Period) -> Data {
-        let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval)
+        let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval, checks: store.checks)
         // Gerechnete Stände sind schon in der Spalte zu erkennen, nicht nur am Vermerk.
         func stand(_ value: Double?) -> String { value.map { (facts.estimated.contains($0) ? "≈ " : "") + $0.odo } ?? "–" }
         let severalZones: Bool = zones(facts.trips).count > 1
@@ -230,7 +249,7 @@ enum ReportBuilder {
             blocks.append(.table(ReportTable(columns: [
                 .init(T("report.col.date")), .init(T("csv.remark"), share: 4), .init(T("report.col.km"), alignment: .right)
             ], rows: differences.map {
-                [$0.gap.localEnd.dayYear, differenceText($0), signed($0.difference)]
+                [$0.gap.localEnd.dayYear, differenceNote($0), signed($0.difference)]
             })))
         }
         if !facts.readingConflicts.isEmpty {
@@ -351,7 +370,7 @@ enum ReportBuilder {
             return line([(day.string(from: date), false), ("", false), ("", false), ("", false), ("", false), (car, false), ("", false),
                          ("", false), (span.isDoubled ? "" : stand(span.gap.fromKm), true), (span.isDoubled ? "" : stand(span.gap.toKm), true),
                          (style.number(span.difference), true), (T("report.difference"), false), ("", false), ("", false), ("", false),
-                         ("", false), (differenceText(span), false)])
+                         ("", false), (differenceNote(span), false)])
         }
         let header: String = tableColumns.map { field(T($0)) }.joined(separator: style.separator)
         return ([header] + lines + rest).joined(separator: "\n")

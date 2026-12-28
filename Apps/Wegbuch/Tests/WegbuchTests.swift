@@ -3087,6 +3087,229 @@ final class WegbuchTests: XCTestCase {
         }
     }
 
+    // MARK: Messabweichung geprüft
+
+    /// Abschnitte mit einem Unterschied, wie auf der Seite „Unterschiede zum Tacho“.
+    @MainActor
+    private func open(_ store: LogbookStore) -> [StandSpan] {
+        Rules.spans(store.trips, readings: store.readings, vehicleID: store.activeVehicleID, checks: store.checks)
+            .filter { abs($0.difference) >= 0.05 && $0.checkedTime == nil }
+    }
+
+    /// Zustandstabelle, zweiter Teil: dieselben Bücher, nachdem alles bestätigt ist, was sich bestätigen lässt.
+    @MainActor
+    func testEveryStateOfTheInboxAfterChecking() throws {
+        let now = date(2026, 12, 20)
+        let done = T("inbox.head.done"), sorted = T("inbox.head.sorted"), unread = T("inbox.unread")
+        let lacks: String = date(2026, 11, 1).monthTitle + ": " + T("gap.missing", 40.0.kmShort)
+        func checked(_ count: Int) -> String { TN("inbox.head.checked", count) }
+        let table: [(read: Bool, november: Double, december: Double, checks: Int, title: String, lines: [String], seamless: Bool)] = [
+            (true, 0, 0, 0, done, [], true),
+            (true, 0, 3, 1, checked(1), [], false),
+            (true, 5, 0, 1, checked(1), [], false),
+            (true, 5, 3, 2, checked(2), [], false),
+            (true, 40, 0, 0, sorted, [lacks], true),
+            (true, 40, 3, 1, sorted, [lacks], false),
+            (false, 0, 3, 1, sorted, [unread], false),
+            (false, 5, 0, 1, sorted, [unread], false),
+            (false, 5, 3, 2, sorted, [unread], false),
+            (false, 40, 3, 1, sorted, [lacks, unread], false)
+        ]
+        for (index, row) in table.enumerated() {
+            let name = "Zeile \(index + 1)"
+            let store = try inboxStore("checked\(index)", november: row.november, december: row.december, read: row.read)
+            let before = store.trips
+            var count = 0
+            while let span = open(store).first(where: { $0.section?.isCheckable ?? false }), count < 9 {
+                XCTAssertTrue(store.confirmDifference(span, vehicleID: store.activeVehicleID, now: now), name)
+                count += 1
+            }
+            XCTAssertEqual(count, row.checks, name)
+            let state = InboxState(store: store, open: [], now: now)
+            XCTAssertEqual(state.title, row.title, name)
+            XCTAssertEqual(state.line, row.lines.isEmpty ? nil : row.lines.joined(separator: "\n"), name)
+            XCTAssertEqual(state.isSeamless, row.seamless, name)
+            if row.december > 0 { XCTAssertEqual(state.month?.isSeamless, false, name) }
+            XCTAssertEqual(state.month?.differenceKm, [], name)
+            XCTAssertEqual(state.hasDifferences, row.checks > 0, name)
+            XCTAssertEqual(store.trips, before, name + ": Es wird nichts umgerechnet")
+        }
+    }
+
+    /// Nur kleine Unterschiede: bis zur Lücke, höchstens 10 km, und nur zwischen abgelesenen Ständen.
+    func testOnlySmallDifferencesCanBeChecked() throws {
+        func offered(_ trips: [Trip], _ readings: [OdometerReading]) -> [Bool] {
+            Rules.spans(trips, readings: readings, vehicleID: car.id).filter { $0.isGap || abs($0.difference) > 0.001 }.map { span in
+                let isOffered: Bool = Rules.check(span, trips: trips, readings: readings, vehicleID: car.id, now: date(2026, 12, 20)) != nil
+                XCTAssertEqual(isOffered, span.section?.isCheckable, "Regel und Knopf")
+                return isOffered
+            }
+        }
+        /// `km` gemessen ohne Tachostand, der Tacho zeigt `more` mehr.
+        func book(_ km: Double, _ more: Double) -> [Bool] {
+            var drive = detected(date(2026, 12, 2), km: km, minutes: 120, purpose: .privat)
+            drive.vehicleID = car.id
+            return offered([drive], [reading(1000, date(2026, 12, 1)), reading(1000 + km + more, date(2026, 12, 3))])
+        }
+        XCTAssertEqual(book(100, 2), [true])
+        XCTAssertEqual(book(100, -2), [true])
+        XCTAssertEqual(book(100, 3), [true], "1 km und 2 Prozent des Tachos")
+        XCTAssertEqual(book(100, 8), [false], "Lücke: Fahrt nachtragen oder Stand berichtigen")
+        XCTAssertEqual(book(10, 5), [false])
+        XCTAssertEqual(book(900, 9.9), [true])
+        XCTAssertEqual(book(900, 11), [false], "Mehr als 10 km nie, auch wenn es noch keine Lücke ist")
+        // Im selben Abschnitt fehlen 40 km: erst die Lücke klären, dann den Rest von 2 km bestätigen.
+        var first = trip(date(2026, 12, 2), minutes: 90, odo: (1000, 1100), purpose: .privat, vehicle: car.id)
+        first.odoEstimates = [1100]
+        var second = trip(date(2026, 12, 3), minutes: 90, odo: (1140, 1240), purpose: .privat, vehicle: car.id)
+        second.odoEstimates = [1140, 1240]
+        let start = reading(1000, date(2026, 12, 1)), end = reading(1242, date(2026, 12, 4))
+        XCTAssertEqual(offered([first, second], [start, end]), [false, false])
+
+        // Ohne eine Fahrt dazwischen ist jeder Kilometer eine Lücke.
+        XCTAssertFalse(offered([], [reading(1000, date(2026, 12, 1)), reading(1005, date(2026, 12, 3))]).contains(true))
+    }
+
+    /// Bestätigen, zurücknehmen, und was eine Änderung im Abschnitt auslöst. Alles steht im Buch.
+    @MainActor
+    func testCheckFallsAwayWhenTheSectionChanges() throws {
+        let now = date(2026, 12, 20)
+        func fresh(_ name: String) throws -> LogbookStore {
+            let store = try inboxStore(name, november: 5, december: 3, read: true)
+            for span in open(store) { XCTAssertTrue(store.confirmDifference(span, vehicleID: store.activeVehicleID, now: now)) }
+            XCTAssertEqual(store.checks.count, 2)
+            return store
+        }
+        func reasons(_ store: LogbookStore) -> [String] { store.chain.entries.compactMap(\.reason) }
+
+        // Rückgängig: eine Korrekturzeile, die andere Bestätigung bleibt; danach geht es noch einmal.
+        let undone = try fresh("undo")
+        let id = undone.activeVehicleID
+        let span = try XCTUnwrap(Rules.spans(undone.trips, readings: undone.readings, vehicleID: id, checks: undone.checks).last { $0.checkedTime != nil })
+        XCTAssertFalse(undone.confirmDifference(span, vehicleID: id, now: now), "schon bestätigt")
+        XCTAssertTrue(undone.withdrawCheck(span, vehicleID: id, now: now))
+        XCTAssertEqual(undone.checks.count, 1)
+        XCTAssertEqual(reasons(undone).last, T("reason.check.undone"))
+        XCTAssertFalse(undone.withdrawCheck(span, vehicleID: id, now: now))
+        XCTAssertEqual(InboxState(store: undone, open: [], now: now).title, T("inbox.head.sorted"))
+        XCTAssertTrue(undone.confirmDifference(try XCTUnwrap(open(undone).first), vehicleID: id, now: now))
+        XCTAssertEqual(InboxState(store: undone, open: [], now: now).title, TN("inbox.head.checked", 2))
+        XCTAssertNil(undone.chainProblem)
+
+        // Zweck oder Ziel ändern nichts an den Kilometern.
+        let same = try fresh("same")
+        var renamed = try XCTUnwrap(same.trips.min { $0.startTime < $1.startTime })
+        renamed.purpose = .commute
+        renamed.to = "C"
+        XCTAssertTrue(same.update(renamed, reason: "Ziel", now: now))
+        XCTAssertEqual(same.checks.count, 2)
+
+        // Eine Fahrt im November ändern, löschen, nachtragen oder den Stand berichtigen: nur dieser Abschnitt ist betroffen.
+        let changes: [(String, (LogbookStore) throws -> Void)] = [
+            ("gemessen", { store in
+                var t = try XCTUnwrap(store.trips.min { $0.startTime < $1.startTime })
+                t.gpsKm = (t.gpsKm ?? 33) + 1
+                XCTAssertTrue(store.update(t, reason: "Messung", now: now))
+            }),
+            ("Zeit", { store in
+                var t = try XCTUnwrap(store.trips.min { $0.startTime < $1.startTime })
+                t.endTime += 60
+                XCTAssertTrue(store.update(t, reason: "Zeit", now: now))
+            }),
+            ("gelöscht", { store in
+                let t = try XCTUnwrap(store.trips.min { $0.startTime < $1.startTime })
+                store.delete(t, reason: "doppelt", now: now)
+            }),
+            ("nachgetragen", { store in
+                var t = self.detected(self.date(2026, 11, 20), km: 2, purpose: .privat)
+                t.vehicleID = store.activeVehicleID
+                XCTAssertTrue(store.add(t, now: now))
+            }),
+            ("Stand", { store in
+                let line = try XCTUnwrap(store.readingLines.first { $0.reading.time == self.date(2026, 11, 29).timeIntervalSince1970 })
+                var next = line.reading
+                next.value -= 1
+                XCTAssertTrue(store.correctReading(line, to: next, reason: "vertippt", now: now))
+            }),
+            ("abgelesen", { store in
+                XCTAssertTrue(store.addReading(self.reading(1165, self.date(2026, 11, 5, 23), vehicle: store.activeVehicleID), now: now))
+            })
+        ]
+        for (index, change) in changes.enumerated() {
+            let store = try fresh("change\(index)")
+            try change.1(store)
+            XCTAssertFalse(store.checks.contains { $0.toTime <= date(2026, 11, 30).timeIntervalSince1970 }, change.0)
+            XCTAssertEqual(reasons(store).filter { $0 == T("reason.check.lapsed") }.count, 2 - store.checks.count, change.0)
+            XCTAssertNotEqual(InboxState(store: store, open: [], now: now).title, TN("inbox.head.checked", 2), change.0)
+            XCTAssertNil(store.chainProblem, change.0)
+        }
+    }
+
+    /// Bericht: Der Unterschied bleibt mit dem Datum der Bestätigung stehen, Summen und Stände bleiben gleich. Ein abgeschlossener
+    /// Monat bekommt nur Zeilen im Änderungsprotokoll.
+    @MainActor
+    func testCheckIsNamedInReportAndLogOfAClosedMonth() throws {
+        let store = try inboxStore("report", november: 5, december: 0, read: true)
+        let id = store.activeVehicleID
+        let vehicle = try XCTUnwrap(store.activeVehicle)
+        let period = ReportBuilder.month(containing: date(2026, 11, 15))
+        func facts() -> ReportFacts {
+            ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval, checks: store.checks)
+        }
+        func log(_ day: Date) -> [[String]] {
+            ReportBuilder.changeRows(chain: store.chain, vehicles: store.vehicles, vehicleID: id,
+                                     period: ReportBuilder.month(containing: day), trips: store.trips)
+        }
+        let before = facts(), entries = store.chain.entries, oldLog = log(date(2026, 11, 15))
+        XCTAssertFalse(before.isComplete)
+        let now = date(2026, 12, 20)
+        XCTAssertTrue(store.confirmDifference(try XCTUnwrap(open(store).first), vehicleID: id, now: now))
+        let after = facts()
+        XCTAssertEqual(after.differences.map(\.difference), before.differences.map(\.difference))
+        XCTAssertEqual(after.sum.difference, before.sum.difference, accuracy: 0.001)
+        XCTAssertEqual(after.differenceKm, [])
+        XCTAssertEqual(after.checked, 1)
+        XCTAssertEqual(Array(store.chain.entries.dropLast()), entries, "Alles Frühere bleibt Zeile für Zeile stehen")
+
+        let note: String = T("difference.checked", now.dayYear)
+        let span = try XCTUnwrap(after.differences.first { $0.checkedTime != nil })
+        XCTAssertTrue(ReportBuilder.differenceNote(span).hasSuffix(note))
+        let csv: String = ReportBuilder.csv(facts: after, vehicle: vehicle)
+        XCTAssertTrue(csv.contains(note))
+
+        let added = log(date(2026, 11, 15))
+        XCTAssertEqual(Array(added.dropLast()), oldLog)
+        let row = try XCTUnwrap(added.last)
+        XCTAssertTrue(row[0].hasPrefix(now.dayYear), "Zeitpunkt der Bestätigung")
+        XCTAssertTrue(row[2].contains(ReportBuilder.differenceValue([5])))
+        XCTAssertEqual(log(date(2026, 12, 15)).count, 0, "steht im Monat des Abschnitts")
+        XCTAssertTrue(store.withdrawCheck(span, vehicleID: id, now: now))
+        XCTAssertEqual(log(date(2026, 11, 15)).count, oldLog.count + 2)
+        XCTAssertEqual(log(date(2026, 11, 15)).last?.last, T("reason.check.undone"))
+    }
+
+    /// Sicherung mit und ohne Bestätigung; ein Buch ohne sie liest sich wie bisher.
+    @MainActor
+    func testBackupWithAndWithoutChecks() throws {
+        let now = date(2026, 12, 20)
+        for isChecked in [false, true] {
+            let store = try inboxStore("save\(isChecked)", november: 5, december: 0, read: true)
+            if isChecked { XCTAssertTrue(store.confirmDifference(try XCTUnwrap(open(store).first), vehicleID: store.activeVehicleID, now: now)) }
+            let data = try XCTUnwrap(ReportBuilder.backup(store: store, now: now))
+            let payloads: [String] = store.chain.entries.map { String(decoding: $0.payload, as: UTF8.self) }
+            XCTAssertEqual(payloads.contains { $0.hasPrefix("{\"check\"") }, isChecked)
+            let other = makeStore("load\(isChecked)")
+            XCTAssertTrue(other.restore(try XCTUnwrap(ReportBuilder.readBackup(data)), now: now))
+            XCTAssertEqual(other.trips, store.trips)
+            XCTAssertEqual(other.checks, store.checks)
+            XCTAssertEqual(other.checks.count, isChecked ? 1 : 0)
+            XCTAssertEqual(InboxState(store: other, open: [], now: now).title, isChecked ? TN("inbox.head.checked", 1) : T("inbox.head.sorted"))
+            // Auch die nächste Eintragung lässt sie gelten.
+            XCTAssertTrue(other.addReading(reading(1665, date(2026, 12, 19), vehicle: other.activeVehicleID), now: now))
+            XCTAssertEqual(other.checks.count, isChecked ? 1 : 0)
+        }
+    }
+
     /// Im neuen Monat noch nicht gefahren: Der vorige steht im Bild, mit denselben Regeln.
     @MainActor
     func testInboxBeforeTheFirstTripOfTheMonth() throws {
