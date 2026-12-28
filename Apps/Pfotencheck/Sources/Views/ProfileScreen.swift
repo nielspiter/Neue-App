@@ -255,6 +255,7 @@ struct CheckupDateSheet: View {
             Button(T("checkup.dontKnow")) { dismiss() }.buttonStyle(QuietButtonStyle())
         }
         .presentationDetents([.medium, .large])
+        .onAppear { if let last = pet.lastCheckup { date = last } }
     }
 }
 

@@ -54,7 +54,7 @@ struct PetSetupView: View {
                         }
                 }
                 VStack(alignment: .leading, spacing: 18) {
-                    planItem(T("setup.plan.checkup"), checkupText)
+                    planItem(T("setup.plan.checkup"), T("setup.plan.checkup.d", Triage.checkupIntervalMonths(age)))
                     planItem(T("setup.plan.round"), concerns.isEmpty ? T("setup.plan.round.d")
                              : T("setup.plan.round.first", concerns.map { Spots.areaName($0, species) }.joined(separator: ", ")))
                     if age != .adult || species.isFragile { planItem(T("setup.plan.careful"), T("setup.plan.careful.d")) }
@@ -69,15 +69,6 @@ struct PetSetupView: View {
         .scrollDismissesKeyboard(.interactively)
         .paper()
         .bottomAction { Button(T("setup.next"), action: finish).buttonStyle(.primary) }
-    }
-
-    private var checkupText: String {
-        let months = Triage.checkupIntervalMonths(age)
-        let last = Triage.estimatedLastCheckup(answer: answers["checkup"])
-        if let next = Triage.nextCheckup(last: last, ageGroup: age), next > .now {
-            return T("setup.plan.checkup.next", months, Dates.month(next))
-        }
-        return T("setup.plan.checkup.due", months)
     }
 
     private func planItem(_ title: String, _ detail: String) -> some View {

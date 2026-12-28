@@ -13,14 +13,6 @@
 "q.welcome.title" = "Est-ce grave ?";
 "q.species.title" = "De quel animal s’agit-il ?";
 "q.age.title" = "Quel âge a votre animal ?";
-"q.concerns.title" = "À quoi voulez-vous faire attention ?";
-"q.concerns.none" = "Rien de particulier";
-"q.checkup.title" = "À quand remonte la dernière visite de contrôle ?";
-"q.checkup.sub" = "Un vaccin, par exemple. On en déduit la date de la prochaine.";
-"q.checkup.lt6" = "Au cours des 6 derniers mois";
-"q.checkup.lt12" = "Il y a 6 à 12 mois";
-"q.checkup.gt12" = "Il y a plus d’un an";
-"q.checkup.unknown" = "Je ne sais pas";
 "species.dog" = "Chien";
 "species.cat" = "Chat";
 "species.rabbit" = "Lapin";
@@ -70,8 +62,7 @@
 "setup.pet.title" = "Comment s’appelle votre animal ?";
 "pet.namePlaceholder" = "Nom";
 "setup.plan.checkup" = "Visites de contrôle";
-"setup.plan.checkup.next" = "Tous les %1$d mois, la prochaine en %2$@.";
-"setup.plan.checkup.due" = "Tous les %d mois. Ce serait le bon moment.";
+"setup.plan.checkup.d" = "Tous les %d mois. Indiquez la date de la dernière sous « Dossier », « Prochaine visite ».";
 "setup.plan.round" = "Un petit coup d’œil chaque semaine";
 "setup.plan.round.d" = "Yeux, oreilles, bouche, pattes, pelage : l’app indique le tour.";
 "setup.plan.round.first" = "D’abord : %@. Puis le reste à tour de rôle.";
@@ -247,6 +238,7 @@
 "checkup.due" = "À faire maintenant";
 "checkup.ask" = "Visite de contrôle : %@";
 "checkup.done" = "Faite aujourd’hui";
+"checkup.enter" = "Saisir la date de la dernière";
 "history.photos" = "%d photos";
 "history.pair.first" = "Première photo";
 "history.pair.latest" = "Photo de contrôle";

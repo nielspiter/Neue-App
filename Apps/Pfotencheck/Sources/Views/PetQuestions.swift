@@ -2,7 +2,8 @@ import StoreKit
 import SwiftUI
 import PhotoCore
 
-/// Vier kurze Fragen vor dem ersten Tier. Die Tierart wählt man am Gesicht, die Stellen am Tier: genau so, wie es später in der App geht.
+/// Zwei kurze Fragen vor dem ersten Tier: Tierart und Alter ändern die Warnzeichen und wie früh die App zum Tierarzt rät.
+/// Die letzte Vorsorge trägt man in der Akte ein (`checkupDialog`), sie ändert nur den Termin.
 struct PetQuestions: View {
     let onBack: () -> Void
     let onFinish: () -> Void
@@ -19,15 +20,17 @@ struct PetQuestions: View {
     /// Auf dem Sofafoto reicht der Kopf bis an den Bildrand; im kleinen Kreis steht deshalb das Porträt.
     @State private var dogPortrait = DemoPet.portraitLook()
 
-    enum Step: Int, CaseIterable { case species, age, concerns, checkup }
+    enum Step: Int, CaseIterable { case species, age }
 
     init(onBack: @escaping () -> Void, onFinish: @escaping () -> Void) {
         self.onBack = onBack
         self.onFinish = onFinish
         var known = OnboardingStore.load()
         Self.fillForShot(&known)
+        // Antwort einer früheren Fassung: Sie gehörte zum vorigen Tier und darf nicht zum nächsten wandern.
+        known["checkup"] = nil
         _answers = State(initialValue: known)
-        // Bildschirmfotos: `-shotQuestion 0…3`. Sonst dort weiter, wo die erste Antwort fehlt.
+        // Bildschirmfotos: `-shotQuestion 0…1`. Sonst dort weiter, wo die erste Antwort fehlt.
         if let shot = UserDefaults.standard.string(forKey: "shotQuestion").flatMap(Int.init) {
             _step = State(initialValue: Step(rawValue: shot) ?? .species)
         } else {
@@ -35,19 +38,16 @@ struct PetQuestions: View {
         }
     }
 
-    /// Bildschirmfotos springen mitten in die Fragen: Dann gelten Hund und Maul als schon beantwortet, wie auf dem echten Weg.
+    /// Bildschirmfotos springen mitten in die Fragen: Dann gilt der Hund als schon gewählt, wie auf dem echten Weg.
     private static func fillForShot(_ answers: inout OnboardingAnswers) {
         guard let shot = UserDefaults.standard.string(forKey: "shotQuestion").flatMap(Int.init) else { return }
         if shot > 0, answers["species"] == nil { answers["species"] = Species.dog.rawValue }
-        if shot > 1, answers["concerns"] == nil { answers["concerns"] = BodyArea.mouth.rawValue }
     }
 
     private static func key(_ step: Step) -> String {
         switch step {
         case .species: return "species"
         case .age: return "age"
-        case .concerns: return "concerns"
-        case .checkup: return "checkup"
         }
     }
 
@@ -67,8 +67,6 @@ struct PetQuestions: View {
                     switch step {
                     case .species: speciesPage
                     case .age: agePage
-                    case .concerns: concernsPage
-                    case .checkup: checkupPage
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,10 +78,6 @@ struct PetQuestions: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .paper()
-        .bottomAction(when: step == .concerns) {
-            Button(T("setup.next")) { next(from: .concerns) }.buttonStyle(.primary)
-                .disabled(answers["concerns"] == nil)
-        }
     }
 
     private var topBar: some View {
@@ -178,57 +172,10 @@ struct PetQuestions: View {
             WordOption(id: "adult", title: T("age.adult")),
             WordOption(id: "senior", title: T("age.senior"), detail: T("age.senior.sub"))
         ], step: .age)
-    }
-
-    @ViewBuilder
-    private var checkupPage: some View {
-        title(T("q.checkup.title"), T("q.checkup.sub"))
-        if let look { calmHead(look) }
-        rows(["lt6", "lt12", "gt12", "unknown"].map { WordOption(id: $0, title: T("q.checkup.\($0)")) }, step: .checkup)
         // Der Preis steht schon hier, nicht erst nach den Fragen.
         if !core.purchases.hasAccess {
             Text(priceHint).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Das Tier von eben ohne Marken: Hier geht es um den Termin, nicht um eine Stelle.
-    private func calmHead(_ look: PetLook) -> some View {
-        GeometryReader { geo in
-            let side: CGFloat = 86
-            let box = CGRect(x: side, y: 14, width: geo.size.width - side * 2, height: geo.size.height - 20)
-            let close = look.isCutout ? PhotoStage.closeUp(look.anchors, in: box) : nil
-            let stage = close ?? PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
-            PetPhoto(look: look, stage: stage, fadesBelow: close != nil)
-        }
-        .frame(height: 200)
-            .overlay(alignment: .bottomTrailing) {
-                Text(T("welcome.example")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
-            }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-
-    /// Hund und Katze zeigen die Stellen am Beispiel, der Rest und alle anderen Tiere als Wörter.
-    @ViewBuilder
-    private var concernsPage: some View {
-        let mapped: [BodyArea] = look.map { ConcernMap.areas($0.anchors) } ?? []
-        let chosen = answers.list("concerns")
-        title(T("q.concerns.title"))
-        VStack(alignment: .leading, spacing: 14) {
-            if let look {
-                ConcernMap(look: look, areas: mapped, species: species, chosen: Set(chosen)) { toggle($0.rawValue) }
-                    .frame(height: 330)
-            }
-            Text((look == nil ? "" : T("welcome.example") + " · ") + CoreText.current("onboarding.multiple"))
-                .font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            FlowLayout(spacing: 8) {
-                ForEach([BodyArea.eye, .ear, .mouth, .paw, .skin, .coat, .figure].filter { !mapped.contains($0) }) { area in
-                    WordChip(title: Spots.areaName(area, species), selected: chosen.contains(area.rawValue)) { toggle(area.rawValue) }
-                }
-                WordChip(title: T("q.concerns.none"), selected: chosen.contains("none")) { toggle("none") }
-            }
         }
     }
 
@@ -269,7 +216,7 @@ struct PetQuestions: View {
 
     /// Kurz sichtbar gewählt, dann von selbst weiter.
     private func choose(_ value: String, _ from: Step) {
-        // Anderes Tier: Die Stellen von vorher könnten nicht mehr passen.
+        // Anderes Tier: Stellen aus einer früheren Fassung des Fragebogens könnten nicht mehr passen.
         if from == .species, answers["species"] != value { answers["concerns"] = nil }
         answers[Self.key(from)] = value
         OnboardingStore.save(answers)
@@ -277,24 +224,6 @@ struct PetQuestions: View {
             try? await Task.sleep(nanoseconds: 280_000_000)
             next(from: from)
         }
-    }
-
-    private func toggle(_ value: String) {
-        answers["concerns"] = Self.toggled(value, in: answers.list("concerns"))
-    }
-
-    /// „Nichts Bestimmtes“ schließt alles andere aus. Ohne Auswahl `nil`.
-    static func toggled(_ value: String, in list: [String]) -> String? {
-        var next = list
-        if let index = next.firstIndex(of: value) {
-            next.remove(at: index)
-        } else if value == "none" {
-            next = ["none"]
-        } else {
-            next.removeAll { $0 == "none" }
-            next.append(value)
-        }
-        return next.isEmpty ? nil : next.joined(separator: ",")
     }
 
     /// `from` schützt vor doppeltem Weiterspringen bei zweimal schnellem Tippen.
@@ -351,95 +280,5 @@ private struct ExampleFace: View {
         .aspectRatio(1, contentMode: .fit)
         .clipShape(Circle())
         .accessibilityHidden(true)
-    }
-}
-
-/// Stellen am Beispieltier zum Antippen: das Wort daneben, eine Linie, der Ring wird blau.
-struct ConcernMap: View {
-    let look: PetLook
-    let areas: [BodyArea]
-    let species: Species
-    let chosen: Set<String>
-    let onToggle: (BodyArea) -> Void
-
-    private static let label: CGFloat = 86
-
-    static func areas(_ anchors: PetAnchors) -> [BodyArea] {
-        [BodyArea.eye, .ear, .mouth, .paw].filter { anchors.point($0, side: nil) != nil }
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            let size = geo.size
-            // Über dem Kopf steht der Name des Auges.
-            let box = CGRect(x: Self.label, y: 38, width: size.width - Self.label * 2, height: size.height - 44)
-            let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
-            ZStack(alignment: .topLeading) {
-                PetPhoto(look: look, stage: stage) { tap($0) }
-                ForEach(areas) { area in
-                    if let point = look.anchors.point(area, side: nil) {
-                        let above: CGFloat? = area == .eye ? AnchorNames.eyeHeight(look, stage: stage) : nil
-                        spot(area, at: stage.place(point), width: size.width, eyeAt: above, inward: eyeShift(stage))
-                    }
-                }
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-    }
-
-    /// So weit zur Stirn hin knickt die Linie zum Auge ab, damit sie das Ohr nicht kreuzt.
-    private func eyeShift(_ stage: PhotoStage) -> CGFloat {
-        guard let left = look.anchors.points["eye.left"], let right = look.anchors.points["eye.right"] else { return 0 }
-        return abs(stage.place(left).x - stage.place(right).x) * 0.3
-    }
-
-    private static func shift(_ area: BodyArea) -> CGFloat {
-        switch area {
-        case .eye: return -12
-        case .mouth: return 24
-        case .paw: return -8
-        default: return 0
-        }
-    }
-
-    @ViewBuilder
-    private func spot(_ area: BodyArea, at place: CGPoint, width: CGFloat, eyeAt: CGFloat?, inward: CGFloat) -> some View {
-        let isOn = chosen.contains(area.rawValue)
-        // Auge und Maul liegen dicht untereinander: rechts beschriftet und etwas auseinandergezogen.
-        let isLeft = area == .ear || area == .paw
-        let y: CGFloat = eyeAt ?? (place.y + Self.shift(area))
-        let via: CGPoint? = eyeAt.map { CGPoint(x: place.x - inward, y: $0) }
-        let color: Color = isOn ? Palette.action : Palette.done
-        LinkLine(from: CGPoint(x: isLeft ? Self.label + 4 : width - Self.label - 4, y: y), to: place, via: via, endGap: isOn ? 16 : 11,
-                 color: color, width: isOn ? 2 : 1.2)
-            .id("\(area.rawValue)\(isOn)")
-        if isOn {
-            SpotRing(color: Palette.action, diameter: 26, width: 3.5).position(place).allowsHitTesting(false)
-        } else {
-            SpotDot().position(place).allowsHitTesting(false)
-        }
-        Button {
-            Haptics.tick()
-            onToggle(area)
-        } label: {
-            Text(Spots.areaName(area, species)).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(isOn ? Palette.action : Palette.ink)
-                .lineLimit(3)
-                .minimumScaleFactor(0.8)
-                .multilineTextAlignment(isLeft ? .trailing : .leading)
-                .frame(width: Self.label, alignment: isLeft ? .trailing : .leading)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-        .position(x: isLeft ? Self.label / 2 : width - Self.label / 2, y: y)
-    }
-
-    private func tap(_ point: PhotoPoint) {
-        let near = areas.compactMap { area in look.anchors.point(area, side: nil).map { (area: area, distance: look.anchors.distance($0, point)) } }
-            .min { $0.distance < $1.distance }
-        guard let near, near.distance <= 0.1 else { return }
-        Haptics.tick()
-        onToggle(near.area)
     }
 }

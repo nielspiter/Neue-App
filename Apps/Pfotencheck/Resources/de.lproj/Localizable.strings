@@ -13,14 +13,6 @@
 "q.welcome.title" = "Ist das schlimm?";
 "q.species.title" = "Um welches Tier geht es?";
 "q.age.title" = "Wie alt ist dein Tier?";
-"q.concerns.title" = "Worauf möchtest du besonders achten?";
-"q.concerns.none" = "Nichts Bestimmtes";
-"q.checkup.title" = "Wann war die letzte Vorsorge beim Tierarzt?";
-"q.checkup.sub" = "Zum Beispiel eine Impfung. Daraus ergibt sich, wann die nächste dran ist.";
-"q.checkup.lt6" = "In den letzten 6 Monaten";
-"q.checkup.lt12" = "Vor 6 bis 12 Monaten";
-"q.checkup.gt12" = "Vor mehr als einem Jahr";
-"q.checkup.unknown" = "Weiß ich nicht";
 "species.dog" = "Hund";
 "species.cat" = "Katze";
 "species.rabbit" = "Kaninchen";
@@ -70,8 +62,7 @@
 "setup.pet.title" = "Wie heißt dein Tier?";
 "pet.namePlaceholder" = "Name";
 "setup.plan.checkup" = "Vorsorge beim Tierarzt";
-"setup.plan.checkup.next" = "Alle %1$d Monate, die nächste im %2$@.";
-"setup.plan.checkup.due" = "Alle %d Monate. Ein Termin wäre jetzt gut.";
+"setup.plan.checkup.d" = "Alle %d Monate. Wann die letzte war, trägst du unter „Akte“, „Nächste Vorsorge“ ein.";
 "setup.plan.round" = "Jede Woche ein kurzer Blick";
 "setup.plan.round.d" = "Augen, Ohren, Maul, Pfoten, Fell: Die App sagt, was dran ist.";
 "setup.plan.round.first" = "Zuerst: %@. Danach kommt der Rest an die Reihe.";
@@ -247,6 +238,7 @@
 "checkup.due" = "Jetzt fällig";
 "checkup.ask" = "Vorsorge für %@";
 "checkup.done" = "Heute erledigt";
+"checkup.enter" = "Datum der letzten eintragen";
 "history.photos" = "%d Fotos";
 "history.pair.first" = "Erstes Foto";
 "history.pair.latest" = "Kontrollfoto";

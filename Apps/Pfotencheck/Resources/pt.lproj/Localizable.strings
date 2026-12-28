@@ -13,14 +13,6 @@
 "q.welcome.title" = "É grave?";
 "q.species.title" = "De que animal se trata?";
 "q.age.title" = "Que idade tem o seu animal?";
-"q.concerns.title" = "A que quer estar mais atento?";
-"q.concerns.none" = "Nada em especial";
-"q.checkup.title" = "Quando foi a última consulta de rotina?";
-"q.checkup.sub" = "Por exemplo, uma vacina. Assim se sabe quando é a próxima.";
-"q.checkup.lt6" = "Nos últimos 6 meses";
-"q.checkup.lt12" = "Há 6 a 12 meses";
-"q.checkup.gt12" = "Há mais de um ano";
-"q.checkup.unknown" = "Não sei";
 "species.dog" = "Cão";
 "species.cat" = "Gato";
 "species.rabbit" = "Coelho";
@@ -70,8 +62,7 @@
 "setup.pet.title" = "Como se chama o seu animal?";
 "pet.namePlaceholder" = "Nome";
 "setup.plan.checkup" = "Consultas de rotina";
-"setup.plan.checkup.next" = "A cada %1$d meses, a próxima em %2$@.";
-"setup.plan.checkup.due" = "A cada %d meses. Agora seria uma boa altura.";
+"setup.plan.checkup.d" = "A cada %d meses. Registe a data da última em «Ficha», «Próxima consulta».";
 "setup.plan.round" = "Uma olhadela por semana";
 "setup.plan.round.d" = "Olhos, orelhas, boca, patas, pelo: a app diz o que se segue.";
 "setup.plan.round.first" = "Primeiro: %@. Depois, o resto por ordem.";
@@ -247,6 +238,7 @@
 "checkup.due" = "Está na altura";
 "checkup.ask" = "Consulta de rotina: %@";
 "checkup.done" = "Feita hoje";
+"checkup.enter" = "Registar a data da última";
 "history.photos" = "%d fotografias";
 "history.pair.first" = "Primeira fotografia";
 "history.pair.latest" = "Fotografia de controlo";

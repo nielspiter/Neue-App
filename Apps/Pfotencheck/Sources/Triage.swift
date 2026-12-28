@@ -209,7 +209,7 @@ enum Triage {
         return calendar.date(byAdding: .month, value: checkupIntervalMonths(ageGroup), to: last)
     }
 
-    /// Ungefähres Datum der letzten Vorsorge aus der Antwort im Fragebogen.
+    /// Ungefähres Datum der letzten Vorsorge aus der Antwort im Fragebogen früherer Fassungen (wer beim Update gerade sein Tier anlegt).
     static func estimatedLastCheckup(answer: String?, now: Date = .now, calendar: Calendar = .current) -> Date? {
         switch answer {
         case "lt6": return calendar.date(byAdding: .month, value: -3, to: now)

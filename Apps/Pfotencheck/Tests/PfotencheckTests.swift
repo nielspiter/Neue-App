@@ -607,14 +607,23 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertEqual(group.firstAndLatest.map(\.id), [first.id, second.id], "das ältere Foto steht links")
     }
 
-    func testConcernQuestion() throws {
-        XCTAssertEqual(PetQuestions.toggled("eye", in: ["none"]), "eye")
-        XCTAssertEqual(PetQuestions.toggled("none", in: ["eye", "ear"]), "none")
-        XCTAssertEqual(PetQuestions.toggled("ear", in: ["eye"]), "eye,ear")
-        XCTAssertNil(PetQuestions.toggled("eye", in: ["eye"]))
-        let dog = try XCTUnwrap(DemoPet.dogLook()), cat = try XCTUnwrap(DemoPet.catLook())
-        XCTAssertEqual(ConcernMap.areas(dog.anchors), [.eye, .ear, .mouth, .paw])
-        XCTAssertEqual(ConcernMap.areas(cat.anchors), [.eye, .ear, .mouth, .paw])
+    /// Vor dem ersten Check steht nur, was Warnzeichen und Dringlichkeit ändert: Tierart und Alter.
+    func testQuestionsBeforeTheFirstCheck() throws {
+        XCTAssertEqual(PetQuestions.Step.allCases, [.species, .age])
+        for look in [try XCTUnwrap(DemoPet.dogLook()), try XCTUnwrap(DemoPet.catLook())] {
+            for area in [BodyArea.eye, .ear, .mouth, .paw] { XCTAssertNotNil(look.anchors.point(area, side: nil), area.rawValue) }
+        }
+    }
+
+    /// Ohne Angabe behauptet die App keinen Termin; mit dem Datum aus der Akte rechnet sie wie bisher.
+    func testCheckupIsEnteredLater() throws {
+        XCTAssertNil(Triage.estimatedLastCheckup(answer: nil))
+        let pet = Pet(name: "Mia", species: .cat, ageGroup: .senior)
+        XCTAssertNil(Triage.nextCheckup(last: pet.lastCheckup, ageGroup: pet.ageGroup))
+        let last = Date(timeIntervalSince1970: 1_790_000_000)
+        pet.lastCheckup = last
+        let next = try XCTUnwrap(Triage.nextCheckup(last: pet.lastCheckup, ageGroup: pet.ageGroup))
+        XCTAssertEqual(Calendar.current.dateComponents([.month], from: last, to: next).month, 6)
     }
 
     func testRecognisedPointsBecomeAnchors() throws {

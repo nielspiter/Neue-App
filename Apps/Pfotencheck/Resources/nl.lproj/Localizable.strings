@@ -13,14 +13,6 @@
 "q.welcome.title" = "Is dit erg?";
 "q.species.title" = "Om welk dier gaat het?";
 "q.age.title" = "Hoe oud is je dier?";
-"q.concerns.title" = "Waar wil je extra op letten?";
-"q.concerns.none" = "Niets speciaals";
-"q.checkup.title" = "Wanneer was de laatste controle bij de dierenarts?";
-"q.checkup.sub" = "Bijvoorbeeld een inenting. Zo weten we wanneer de volgende is.";
-"q.checkup.lt6" = "In de laatste 6 maanden";
-"q.checkup.lt12" = "6 tot 12 maanden geleden";
-"q.checkup.gt12" = "Meer dan een jaar geleden";
-"q.checkup.unknown" = "Weet ik niet";
 "species.dog" = "Hond";
 "species.cat" = "Kat";
 "species.rabbit" = "Konijn";
@@ -70,8 +62,7 @@
 "setup.pet.title" = "Hoe heet je dier?";
 "pet.namePlaceholder" = "Naam";
 "setup.plan.checkup" = "Controle bij de dierenarts";
-"setup.plan.checkup.next" = "Elke %1$d maanden, de volgende in %2$@.";
-"setup.plan.checkup.due" = "Elke %d maanden. Nu is een goed moment.";
+"setup.plan.checkup.d" = "Elke %d maanden. Vul de datum van de laatste in onder ‘Dossier’, ‘Volgende controle’.";
 "setup.plan.round" = "Elke week even kijken";
 "setup.plan.round.d" = "Ogen, oren, bek, poten, vacht: de app zegt wat aan de beurt is.";
 "setup.plan.round.first" = "Eerst: %@. Daarna komt de rest aan de beurt.";
@@ -247,6 +238,7 @@
 "checkup.due" = "Nu aan de beurt";
 "checkup.ask" = "Controle: %@";
 "checkup.done" = "Vandaag gedaan";
+"checkup.enter" = "Datum van de laatste invullen";
 "history.photos" = "%d foto’s";
 "history.pair.first" = "Eerste foto";
 "history.pair.latest" = "Controlefoto";

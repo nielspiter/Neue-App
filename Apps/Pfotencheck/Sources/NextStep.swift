@@ -21,7 +21,7 @@ enum NextStep: Equatable {
         return .look(suggestedArea(checks, concerns: concerns, species: species))
     }
 
-    /// Bereich, der am längsten nicht angesehen wurde; Sorgen-Bereiche aus dem Fragebogen zuerst.
+    /// Bereich, der am längsten nicht angesehen wurde; Sorgen-Bereiche aus dem Fragebogen früherer Fassungen zuerst.
     static func suggestedArea(_ checks: [HealthCheck], concerns: [BodyArea], species: Species) -> BodyArea {
         let usual: [BodyArea] = [.eye, .ear, .mouth, .paw, .coat, .skin, .figure]
         let rotation = concerns + usual.filter { !concerns.contains($0) }

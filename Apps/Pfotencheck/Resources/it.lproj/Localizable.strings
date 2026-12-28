@@ -13,14 +13,6 @@
 "q.welcome.title" = "È grave?";
 "q.species.title" = "Di che animale si tratta?";
 "q.age.title" = "Quanti anni ha il tuo animale?";
-"q.concerns.title" = "A che cosa vuoi fare più attenzione?";
-"q.concerns.none" = "Niente in particolare";
-"q.checkup.title" = "Quando è stato l’ultimo controllo dal veterinario?";
-"q.checkup.sub" = "Per esempio un vaccino. Da qui si ricava quando tocca il prossimo.";
-"q.checkup.lt6" = "Negli ultimi 6 mesi";
-"q.checkup.lt12" = "Da 6 a 12 mesi fa";
-"q.checkup.gt12" = "Più di un anno fa";
-"q.checkup.unknown" = "Non lo so";
 "species.dog" = "Cane";
 "species.cat" = "Gatto";
 "species.rabbit" = "Coniglio";
@@ -70,8 +62,7 @@
 "setup.pet.title" = "Come si chiama il tuo animale?";
 "pet.namePlaceholder" = "Nome";
 "setup.plan.checkup" = "Controlli dal veterinario";
-"setup.plan.checkup.next" = "Ogni %1$d mesi, il prossimo a %2$@.";
-"setup.plan.checkup.due" = "Ogni %d mesi. Adesso sarebbe il momento giusto.";
+"setup.plan.checkup.d" = "Ogni %d mesi. Inserisci la data dell’ultimo in «Scheda», «Prossimo controllo».";
 "setup.plan.round" = "Un’occhiata ogni settimana";
 "setup.plan.round.d" = "Occhi, orecchie, bocca, zampe, pelo: l’app ti dice che cosa tocca.";
 "setup.plan.round.first" = "Prima: %@. Poi il resto a turno.";
@@ -247,6 +238,7 @@
 "checkup.due" = "Da fare adesso";
 "checkup.ask" = "Controllo: %@";
 "checkup.done" = "Fatto oggi";
+"checkup.enter" = "Inserisci la data dell’ultimo";
 "history.photos" = "%d foto";
 "history.pair.first" = "Prima foto";
 "history.pair.latest" = "Foto di controllo";
