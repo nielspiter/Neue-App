@@ -117,3 +117,11 @@ Stufenplan und Eichung durch den Inhaber (Quedo zu hoch bewertet): `design-eleme
 - Alle Soll-Anforderungen, festgelegten Regeln, Entscheidungen und Stände werden zentral abgelegt, damit beide Zugänge sie haben. Das gehört zur routinemäßigen Arbeit jeder Runde, ohne Erinnerung.
 - Technisches hier in `koordination/`, Privates in Google Drive „Claude Google/Zentrale“. Auch Arbeitsaufträge, Skripte und Zwischenergebnisse, ohne die der andere nicht weitermachen kann.
 - Zugang 1 übernimmt die Hauptarbeit ab Mittwoch, 30.12.2026, 11:00 Wien. Das Kontingent von Zugang 2 erneuert sich am Samstag, 02.01.2027, 9:00 Wien. Einstieg: `UEBERGABE_ZUGAENGE.md`.
+
+## Schwächen der Marktführer in eigene Vorteile verwandeln (28.12.2026, dauerhaft, bindend, jedes Softwareprojekt)
+- Die Kernfunktion des Marktführers zu beherrschen reicht nicht. Je App werden seine Nachteile **über alle Kriterien** (schnell am Ziel, Verwirrung, Funktionsweise, Design, Wiederkommen, Bezahlseite, Vertrauen …) ultraklar benannt und in **mehrere** eigene Vorteile verwandelt.
+- Zusätzlich zwei weitere Mitbewerber je App (Platz 2 und 3) prüfen: Was machen sie klar besser? Als Anregung nutzen, nicht 1:1 übernehmen; oft gibt es eine vierte, bessere Lösung.
+- **Umsetzen:** alles, was eine reine Verbesserung für den Nutzer ist, und einfach umzusetzende Zusatzfunktionen mit erkennbarem Mehrwert.
+- **Weglassen:** was auch schaden kann (überfrachtet, verwirrt, passt nicht zum Konzept, bricht den einheitlichen Stil), was keinen klaren Mehrwert bringt oder extrem viel Aufwand kostet. Kein Wettlauf um die Zahl der Funktionen.
+- Ergebnis kommt schriftlich ins Soll-Konzept jeder App, in den Leitstand und in die dauerhafte Arbeitsanweisung.
+
