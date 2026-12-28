@@ -222,3 +222,65 @@ Pfade ohne Ordner liegen unter `Apps/GainPlate/Sources/` oder `Sources/Views/`.
 | P19 | halb: Testmodus ist noch an (`TestFeatures.inThisBuild`), die Sperre vor dem Einreichen greift |
 
 **Nicht prüfbar:** Bau des heutigen Stands, KI-Antworten, Kamera, Widget, Mitteilungen, Apple Health und Kauf am Gerät. Nur teilweise gelesen: Fortschritt nach dem letzten Commit, Formular für eigene Gerichte, Rezeptseite.
+
+# 28.12., Funktion nach Lauf 3
+
+Geprüft: `890fcb84ab2989e508443d3114a3db315292db3a` gegen `24227ff5141266c2c4cba55d240de62382510f2c`, alle Änderungen gelesen. Wochenplan, Foto-Zeitpunkt und Wochen-Abgleich mit dem echten Rechen-Code unter Linux nachgerechnet. Prüflauf 52216920228: Übersetzungen und Vermittler grün, **App-Bau offen** (wartet in der Schlange). Fotolauf nicht angesehen. Kein iPhone, kein Mac.
+
+**Urteil: nicht bestanden.** Eine Zeile lässt sich nicht übersetzen (B1, schwer), also entsteht keine App. Dazu ein mittlerer Mangel (N5). N1 bis N3 und K1 bis K11 sind im Quelltext gelöst, mit den Resten unten. Keine verlorene Funktion, kein Test abgeschwächt.
+
+## 1. Neue Mängel
+
+### B1, schwer: Der Stand lässt sich nicht bauen
+- **Ort:** `Sources/Plan.swift:148`: `guard need > 0, need < lowest, kcalTarget > (need * usual)…`
+- **Ursache:** Der Übersetzer liest `need < lowest, kcalTarget > (` als Typ-Klammern. Meldung: „cannot specialize a non-generic definition“. Mit Swift 6.0.3 unter Linux nachgestellt, auch mit dieser Zeile allein. Der Übersetzer des Prüflaufs ist neuer; dort steht das Ergebnis noch aus, ich erwarte denselben Fehler. Die Prüfung des Bauers auf Schreibfehler hat das nicht gezeigt.
+- **Lösung:** `(need < lowest)` in Klammern oder zwei getrennte `guard`. Mit der Klammer übersetzt die Datei; so wurde hier weitergerechnet. Dasselbe Muster gibt es sonst nirgends in App, Tests und Kern.
+- **Test:** der Bau selbst. Der wartende Prüflauf ist mit diesem Stand voraussichtlich vergeblich.
+
+### N5, mittel: Trotz „trifft zu“ schlägt die App Schwangeren später weniger Essen vor
+- **Häufigkeit:** selten, aber mit möglichem Schaden: Ziel Halten, Körperumbau oder Aufbauen, „trifft zu“ angegeben, Gewicht regelmäßig eingetragen.
+- **Nachgerechnet:** Frau, 65 kg, 168 cm, nimmt 0,3 kg je Woche zu, wie in einer Schwangerschaft üblich. Halten und Körperumbau: Vorschlag 1.860 → 1.680 kcal. Aufbauen bei 0,5 kg je Woche: 2.050 → 1.890 kcal.
+- **Ursache:** Der Wochen-Abgleich fragt die Antwort nicht ab (`WeeklyCheck.swift`, `evaluate`). Der neue Hinweis steht nur einmal auf der Plan-Seite nach dem Fragebogen (PlanRevealView:183).
+- **Lösung:** Bei „trifft zu“ nie eine Senkung vorschlagen, wie schon bei Essstörung. Hinweis dauerhaft bei „Ziel“ zeigen.
+- **Test:** beide Fälle oben: kein Vorschlag nach unten.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| K12 | Tagessumme zählt fehlendes Eiweiß als 0, ohne es zu sagen | siehe K4 unten |
+| K13 | Foto aus der Mediathek gilt als „jetzt“ aufgenommen. Ein Bild von gestern steht unter heute, ohne Rückfrage. War schon vorher so; das vorbereitete Angebot `offeredDay` wird nirgends gesetzt | Aufnahmedatum lesen und den Tag anbieten |
+| K14 | Kleine Portionen, feste Wassermenge: „700 ml Wasser“ beim Linseneintopf steht auch bei halber Portion da. Betrifft sechs nicht-leichte Rezepte, dazu 10 g Öl in einem Schritt | Menge mitrechnen oder „mit Wasser bedecken“ |
+| K15 | Der Plan trifft jetzt die Kalorien, liefert bei kleinem Ziel aber wenig Eiweiß: 82 g bei 1.740 kcal, 71 g ohne Fleisch und Fisch. Bei 60 kg sind 1,8 g je kg 108 g | leichte, eiweißreiche Gerichte zulassen oder den Abstand nennen |
+| K16 | Gesundheitsangaben in STORE.md falsch, siehe Abschnitt 3 | angleichen |
+
+## 2. Gemeldete Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 ohne KI-Adresse | bestanden (Quelltext) | Beispiel nur bei Bildschirmfotos (GainPlateApp:27); eine Sperre vor allen Schätzwegen (PremiumRules:168); nichts gezählt, nichts eintragbar |
+| N2 Foto-Zeitpunkt | bestanden, Rest K13 | 50.000 Zufallskarten, 7 Zeitzonen, bis 7 Tage alt: 0-mal falscher Tag, falsche Mahlzeit oder Zukunft. 23:55 geöffnet 0:05 bleibt am alten Tag |
+| N2 mehrere offene Karten | bestanden (Quelltext) | Zeitpunkt, Zone und Ziel liegen je Karte (PendingMeals); vor jedem Öffnen neu gesetzt, danach gelöscht |
+| N3 Wochenplan | bestanden, Reste K14, K15 | 7.168 Zufallstage, 1.300 bis 4.500 kcal, alle 128 Ausschluss-Kombinationen: größte Abweichung 5,9 %, nichts Ausgeschlossenes, kein leerer Platz |
+| N3 Abwechslung | bestanden | 28 verschiedene Gerichte je Woche; ohne Fleisch, Fisch, Milch und Ei 22; mit allen sieben Ausschlüssen nur 8 |
+| N3 unsinnige Portionen | bestanden | kleinster Faktor 0,4; Eier erscheinen immer als ganze Stück, mindestens eins |
+| N3 „Passt zu mir“ | bestanden | nur Beerenquark ab 3.300 kcal verfehlt den Anteil, und das steht da |
+| N4 Hilfe-Nummern | passt zur App | alle acht Sprachen vorhanden, Aufruf unverändert; Nummern selbst prüft Ketoblick |
+| K1 Geräte-Kennung, K2 Löschen | bestanden | Datei, Seite in Deutsch und Englisch, Rückfrage in acht Sprachen. Die Rückfrage nennt die Kennung nicht, die Seite schon |
+| K3 Gesundheitsfrage | teilweise | Frage bei jedem Ziel; Rest N5 |
+| K4 fehlender Nährwert | teilweise | Suche, Strichcode, Etikett und Eintrag sagen „keine Angabe“; Rest K12 |
+| K5 Soja | bestanden | auch als Filter und Kennzeichen; neues Gericht passt zu den Nährwerten |
+| K6 Untergrenze | gelöst, sobald B1 behoben ist | Rechnung und Text richtig |
+| K7 Eiweiß, K8 Lizenz, K10 STORE.md, K11 Pause | bestanden | Quelltext und Texte |
+| K9 Reise | bestanden für Mahlzeiten | Zone am Eintrag und in der Sicherung; alte Einträge werden nur gestempelt. Wiegungen, Maße, Wasser offen: klein |
+| Schutz-Prüfung | bestanden | `testGroupHeaderSpokenTexts` in acht Sprachen und über dieselbe Regel wie die Ansicht; strenger als früher |
+
+**Geänderte Tests:** nicht abgeschwächt. `GainPlanTests` und `RecompGoalTests` folgen der neuen Regel, `Z2ErrorStatesTests` verlangt jetzt einen eigenen Fall statt „noch einmal“, `Z2Gp0355bDishValuesTests` zählt 109 statt 108 Gerichte.
+
+## 3. Einstufungen
+
+- **K4, Tagessumme: klein (K12).** Der Satz „Das zählt nicht mit“ steht beim Produkt und beim Eintrag. In der Tagessumme sieht man nicht, dass etwas fehlt; das Eiweiß wirkt dort zu niedrig. Die Kalorien stimmen. Lösung: ein Satz an der Summe, zum Beispiel „1 Eintrag ohne Eiweiß-Angabe“.
+- **K3, Schwangerschaft und Diabetes: Der Hinweis allein reicht nicht (N5, mittel).** Eine Sperre ist nicht nötig, weil Abnehmen aus ist und das Startziel nicht unter dem gerechneten Bedarf liegt. Der spätere Vorschlag, weniger zu essen, muss aber weg. Für Diabetes fehlt ein Satz, dass geschätzte Kohlenhydrate nicht zum Berechnen von Insulin taugen.
+- **Gesundheitsangaben: `store-vorbereitung-block-2.md` hat recht, STORE.md nicht.** Bei jeder Teller- und Text-Schätzung gehen die heute noch offenen Kalorien und das offene Eiweiß mit (Recipe:187-191, `proxy/src/recipes/gainplate.ts:142`). STORE.md sagt „nein“ und nennt nur Apple Health; das stimmt nur für Gewicht, Maße und Health-Werte. Auch `PrivacyInfo.xcprivacy` nennt es nicht. Entweder an allen drei Stellen angeben oder die zwei Werte nicht mehr senden; sie dienen nur dem Tipp. Dasselbe gilt für den Suchverlauf: Block 2 will ihn angeben, die Datei nennt ihn nicht. Vor dem Hochladen klären.
+
+**Nicht prüfbar:** Bau und Tests (Lauf offen), Fotos, Kamera, Reise am echten iPhone, Übersetzungen durch Muttersprachler, ob die Hilfe-Nummern stimmen.
