@@ -150,3 +150,49 @@ Auch die alten kleinen Punkte sind behoben: Mitteilungen planen bei jedem Öffne
 ## 5. Nicht prüfbar
 - **Wartet auf Prüflauf und Fotos:** Bau und 101 Tests zum heutigen Stand, alle Bildschirme, dunkel, große Schrift.
 - **Braucht ein iPhone:** Kamera, Kompass, Standort „einmal erlauben“, Ortssuche und Zeitzonen von Apple, Eintreffen der Mitteilungen, KI-Auswertung, Kauf, Update eines alten Tagebuchs (neues Feld `zoneID`).
+
+# 28.12., Funktion nach Lauf 1
+
+Geprüft: `69f0278f4ca4ce0fdaa586819e4cff96ace74b23` gegen `a94e3839237ef00db7c1dd743a01cc67f3463c54`, am Quelltext und mit Swift unter Linux. Ich habe nichts gebaut oder geändert.
+
+**Urteil: Funktion am Quelltext bestanden. Kein schwerer, kein mittlerer Mangel, sechs kleine.** Der Nachweis durch Bau und Tests fehlt noch: Lauf 52205550402 war beim Nachsehen nicht fertig (siehe unten).
+
+## 1. Die alten Punkte
+| Punkt | Ergebnis | Beleg |
+| --- | --- | --- |
+| M1 Beispiel als Ergebnis | **behoben** | Beispiel nur mit `-shotScan` (Recipe:115). Ohne Adresse wirft der Kern `notConfigured`; `recordSuccessfulScan` (ScanFlow:678) wird nicht erreicht. Meldung in 8 Sprachen: nichts verschickt, ohne Foto eintragen. Diesen Weg gibt es (RootView:75). |
+| K1 Letzter Standort | behoben | SkyScreen:132 nimmt `place.title` (SkyPlace:47) |
+| K2 Prüfnotiz | behoben | Zeile unter der Zeichnung, „Look deeper“ und „How it's calculated“ gibt es in der App (TodayView:115, 220; ProofView:85) |
+| K3 Hilfe | verbessert, Rest k1 | Abschnitt 2 |
+| K4 `C617.1` | behoben | PrivacyInfo.xcprivacy |
+| K5 16. Geburtstag | behoben | nachgerechnet: Vortag 23:01 nein, Geburtstag 0:01 ja; 29. Februar richtig |
+| K6 Zeitumstellung | behoben, Rest k3 | 17.472 Uhrzeiten um alle Umstellungen in 6 Zeitzonen: normal, doppelt, fehlend jedes Mal richtig erkannt |
+| K7 Sicherung, Export | erklärt, Rest k2 | Profil, Datenschutz- und Hilfeseite |
+| K8 Person ändern | behoben | ChartScreen:436-449; Formular vorbelegt, bei Fehler bleibt das Alte |
+
+Himmelsrechnung, Tagestexte, Kern, Proxy und Skripte: unverändert (Dateivergleich leer). Alte Tests: keiner geändert, `NachbesserungTests` ist dazugekommen. `check_strings.py`: „Übersetzungen OK“. Verlorene Funktionen: keine.
+
+## 2. K3: Hilfe bei Krisen
+- **Wortliste:** Von meinen 31 ernsten Sätzen (viele absichtlich umschrieben) erkennt sie 10, 21 nicht, zum Beispiel „Ich halte das nicht mehr aus“, „Es wäre besser, wenn es mich nicht gäbe“, „I dont wanna be alive“, „I cut myself again“, „Je n'en peux plus de vivre“, „ik wil niet meer“. Die 110 von 110 des Bauers gelten nur für seine eigenen Sätze; das schreibt er selbst.
+- **Fehlalarme:** 1 von 20 gewöhnlichen Tagebuchsätzen („Das neue Projekt macht keinen Sinn mehr“). Von 30 absichtlich kniffligen Sätzen 9, etwa „Ich wäre fast tot umgefallen vor Schreck“, „Ohne mich lief die Feier besser als gedacht“. Nicht übertrieben: Es erscheint nur ein ruhiger Hinweis.
+- **Leise Zeile:** Sie steht bei jedem Eintrag und jeder Änderung direkt unter dem Textfeld, ohne Bedingung (DiaryViews:77), dazu im Profil. Sie rollt mit dem Inhalt. Auf kleinen iPhones mit Foto oder offener Tastatur kann sie verdeckt sein; das zeigen erst Fotos oder ein Gerät.
+- **Weg zur Nummer:** Zeile antippen, Hinweis öffnet sich, dort findahelpline.com antippen. Die App selbst zeigt keine Nummer. Laut Suchergebnis leitet die Seite von selbst ins eigene Land weiter; öffnen konnte ich sie hier nicht (Adresse gesperrt). Ohne Netz gibt es keine Nummer.
+
+## 3. K6: Sommer 1945
+In der App steht nur „Zeitzone: Europe/Berlin, damals UTC+3“. Die Erklärung steht allein auf der Hilfeseite, und die ist noch nicht veröffentlicht. Der Rat dort stimmt (12:00 Uhr bei UTC+2 ist 13:00 Uhr bei UTC+3, also eine Stunde später eingeben) und ist verständlich, hat aber zwei Lücken: Er gilt nur vom 24. Mai bis 24. September 1945, und ab 23 Uhr muss auch das Datum einen Tag weiter.
+
+## 4. Kleine Mängel
+| Nr. | Was, wie oft, Folge | Lösung und Test |
+| --- | --- | --- |
+| k1 | Hilfe führt nur zu einer Internetseite, nicht zu einer Nummer; ohne Netz zu nichts. Selten, aber dann wichtig. Wiegt mehr als die anderen, weil die Liste viele Sätze verpasst (DiaryViews:168-192) | Krisen-Nummer des eingestellten Landes zum Antippen, sonst das Verzeichnis; „Nachgefragt“ hat schon eine Nummernliste je Land (`Sources/Safety.swift`), vor dem Übernehmen nachsehen. Test: Deutschland zeigt seine Nummer, unbekanntes Land das Verzeichnis |
+| k2 | „Nur so kommen sie auf ein neues iPhone“ stimmt nicht: Die direkte Übertragung von iPhone zu iPhone nimmt App-Daten auch ohne Sicherung mit. Kein Schaden (`data.backup`, 8 Sprachen; support.html) | „Mit der Sicherung oder der direkten Übertragung …“. Test: Text nennt beide Wege |
+| k3 | Sommer 1945: kein Hinweis in der App, Zeitraum und Tageswechsel fehlen auf der Hilfeseite. Sehr selten | Bei Berliner Zeit und UTC+3 im Jahr 1945 eine Zeile unter dem Ort; Zeitraum nennen. Test: 15.7.1945 mit Zeile, 15.7.1946 ohne |
+| k4 | Geläufige Sätze ergänzen: „wenn es mich nicht gäbe“, „mich vermissen, wenn ich weg“, „dont wanna be alive“, „cut myself“, „plus de vivre“, „aguento mais viver“ | Test mit diesen Sätzen |
+| k5 | „keinen Sinn mehr“ allein löst aus, auch bei Vertrag, Projekt, Diät | nur mit „Leben“ oder „alles“. Test: Projekt nein, „Mein Leben hat keinen Sinn mehr“ ja |
+| k6 | Ein gesicherter Eintrag zeigt Hilfe nur bei Worttreffer, die leise Zeile fehlt dort (DiaryViews:727) | `HelpOffer` auch dort. Test: Eintrag ohne Treffer hat die Zeile |
+
+## 5. Ansichten und Läufe
+- Geänderte Ansichten auf Typen, Reihenfolge der Angaben und Texte gelesen: kein Fehler gefunden. `BirthClock`, `AgeRule` und `SupportCheck` übersetzen unter Linux ohne Fehler; die Oberfläche lässt sich hier nicht übersetzen.
+- LAUFSTAND
+- **Wartet auf Fotos:** `11-profil-hilfe`, `10-vergleich-aendern`, Eintragen mit Foto und Tastatur auf kleinem iPhone, zwei Zeilen unter dem Ort bei großer Schrift.
+- **Braucht iPhone oder echte KI:** wie im vorigen Abschnitt. Name, Anschrift und E-Mail auf den Seiten trägt der Inhaber ein.

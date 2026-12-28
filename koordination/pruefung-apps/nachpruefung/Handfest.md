@@ -68,3 +68,124 @@ Keine Tests abgeschaltet oder aufgeweicht (Vergleich mit `c159e3bc`). P7 und P8 
 - Datei der Fassung 18: `testDataOfTheOldVersionStillLoads` grün.
 - Liste der Nachprüfer im Quelltext: Löschtext nennt die gespeicherten Daten, Zwischendateien werden gelöscht (Test), Erinnerung zeigt nie fälschlich „an“, keine verbotenen iOS-Felder, Fragebogen-Antworten wirken, Texte in 8 Sprachen vollständig (`check_strings.py`).
 - **Nicht prüfbar ohne Bilder/Gerät:** Bezahlseite, „Mehr“ ganz unten, dunkel, große Schrift, lange Texte, kein Netz, verweigerte Erlaubnis, echter Mail-Versand, KI-Foto.
+
+---
+
+# 28.12., Funktion nach Umbau
+Frische Nachprüfung nur der Funktion, keine Design-Noten. Schwerpunkt Geld und Recht. Am App-Code wurde nichts geändert.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Geprüft | `f82096f29` (`claude/handfest-erechnung`) | **kein Prüflauf auf dem Mac** zu diesem Stand; Quelltext gelesen, Rechnungs-Code auf Linux übersetzt und gerechnet |
+| Letzter grüner Lauf | `4a3b44a70` (22.12.) | CI 51110370034; seither alle Commits mit „[skip ci]“ |
+| Letzter Stand mit gemeldeten grünen Tests | `1e4f388c6` (26.12.) | nur Angabe im Commit („195 Tests grün“), kein Lauf dazu. Die vier Commits danach heißen selbst „ungetestet“ |
+
+**Urteil: nicht bestanden, kein schwerer Mangel.** Beträge, Steuer, Nummern, Storno und E-Rechnung stimmen. P1–P6 und P9–P16 sind im Quelltext und in den nachgestellten Abläufen behoben. Offen sind sechs mittlere Mängel: Beispiel auf dem eigenen Foto, fehlende Apple-Angabe, Skonto-Widerspruch, 0 Prozent im PDF, Leistungsdatum bei Abschlägen, altes Rechnungsdatum. Vor der Freigabe muss außerdem ein Mac-Lauf grün sein.
+
+## 1. Rechnen und E-Rechnung
+- **Eigene Zufallsfälle:** 1500 Aufträge mit zusammen 5144 Belegen (2180 Abschläge, 1153 Schlussrechnungen, 847 Rechnungen, 964 Stornos). Enthalten: 19, 7 und 0 %, § 19, § 13b, gemischte Sätze, Rabatt 0–50 %, bis zu drei Abschläge, Zahlungen, Kopien. Unabhängig in Python nachgerechnet: **0 Abweichungen auf den Cent** zwischen Nachrechnung, Summenblock des PDF (`DocumentSums`) und XML. Das fertige PDF selbst ließ sich auf Linux nicht erzeugen.
+- **Regeln:** alle 5144 XML bestehen das Schema, EN 16931 und XRechnung 3.0.2 (beiliegendes KoSIT-Regelwerk, Fassung 2026-08-31).
+- **Zweiter, fremder Prüfer:** Mustang 2.27.0 (Maven): 17 von 17 Stichproben gültig, eine absichtlich verfälschte Datei abgelehnt. Regeln aus factur-x 7.10 (PyPI): 55 Stichproben. Mit der XRechnung-Kennung beanstandet dieses Regelwerk nur die Kennung selbst, die es nicht kennt; mit der allgemeinen EN-16931-Kennung 0 Fehler.
+- **Skript des Bauers wiederholt:** 17 Beispiele und 13 Grenzfälle gültig, 9 Grenzfälle von der Prüfliste gesperrt, 4 Gegenproben zu Recht abgelehnt.
+
+## 2. Alte Aufgaben P1–P16
+„Nachgestellt“ heißt: Ablauf mit dem App-Code auf Linux ausgeführt.
+
+| ID | Stand | Beleg |
+|---|---|---|
+| P1 | bestanden (Quelltext) | Hauptknopf führt zur Lücke, dann zum Senden (`SendSituation`, `testMainButtonLeadsToTheGapThenSends`) |
+| P2 | bestanden | nachgestellt; auch der Weg über die Kopie, siehe P9 |
+| P3 | bestanden | Tests zum PDF-Text weiter vorhanden (BlattTests.swift:26, 37) |
+| P4 | bestanden | nachgestellt: gestellte Rechnung und Storno nicht änderbar, nicht löschbar; Menü folgt `rights` (BillingStore.swift:338) |
+| P5 | bestanden (Quelltext) | keine Erinnerung für Storno und stornierte Rechnung |
+| P6 | bestanden | Skript selbst ausgeführt; im grünen Lauf 51110370034 enthalten |
+| P7, P8 | offen, Inhaber | ZUGFeRD-Entscheidung, echtes KI-Foto |
+| P9 | bestanden | nachgestellt: beide Abläufe ergeben 149,94 |
+| P10 | bestanden | nachgestellt: Entwurf wird nicht abgezogen (214,20); nach der Schlussrechnung ist der Abschlag gesperrt |
+| P11 | bestanden | nachgestellt in beide Richtungen (180,00 und 214,20), Artikel werden mit angeglichen |
+| P12 | bestanden | nachgestellt: neue Anschrift bleibt, zwei gleiche Namen bleiben zwei Kunden |
+| P13 | bestanden | nachgestellt: zweiter Lesefehler legt zweite Sicherung an; Hinweis im Quelltext. Rest siehe K4 |
+| P14 | bestanden | Fälle im Skript: gesperrt oder gültig |
+| P15 | bestanden | nachgestellt: XML nach Neustart, Zahlung und Firmenwechsel gleich; gesendete Datei wird nicht überschrieben |
+| P16 | bestanden | nachgestellt: Zahlung am Entwurf nicht möglich; Entwurf mit alter Zahlung nicht löschbar |
+
+Die kleineren Punkte vom 22.12. sind ebenfalls behoben (falsche IBAN sperrt auch das PDF, Leerzeichen in der Nummer, Land wählbar, Abschläge über 100 %). Offen bleiben die Platzhalter für Name und E-Mail auf der Datenschutzseite (Inhaber).
+
+## 3. Funktionen vorher und heute
+| Funktion | Ergebnis |
+|---|---|
+| Rechnung, Angebot, Abschlag, Schlussrechnung, Storno, Kopie | vorhanden |
+| Prüfliste, PDF, XRechnung, Zahlcode, CSV für den Steuerberater | vorhanden |
+| Zahlungen, Überfälligkeit, Erinnerung | vorhanden; eigene Mahnstufen gab es nie |
+| Kunden, Artikel, Aufmaß, Unterschrift, Fotos | vorhanden |
+| KI-Vorschläge | zählen erst nach Übernahme, sperren vorher das Senden der Rechnung |
+| Entfernt | nur toter Code einer früheren Reparatur-App (Angebotsprüfer, Reparaturplan) samt sieben Tests; zwei Tests des ersetzten Lineals |
+
+**Verlorene Funktionen: keine gefunden.** **Tests:** 200 heute statt 120 beim letzten grünen Lauf. Kein Test zu Geld oder Recht wurde entfernt oder abgeschwächt. **Sprachen:** `check_strings.py` in Ordnung. **Datenblatt:** stimmt mit dem überein, was das Gerät verlässt (Fotos, Beschreibung, Gewerk, Sprache und Region, zufällige Gerätekennung). Rechnungs- und Kundendaten bleiben auf dem Gerät.
+
+## 4. Neue Mängel
+### N1, mittel: Ein Bau ohne KI-Adresse zeigt ein Beispiel als Ergebnis des eigenen Fotos
+- **Häufigkeit:** jedes Foto in einem Bau ohne Adresse. `testflight.yml` setzt die Adresse; betroffen sind Test-Baue und ein Bau mit fehlender Einstellung.
+- **Ablauf:** eigenes Foto aufnehmen → Beispiel-Positionen erscheinen mit einer kleinen Hinweiszeile → „Übernehmen“ schreibt sie in die echte Rechnung. Eine Gratis-Prüfung ist verbraucht.
+- **Ursache:** HandfestApp.swift:10-13 übergibt das Beispiel immer; PhotoSuggestionView.swift:117 zeigt nur einen Hinweis und sperrt nichts; ScanFlow.swift:673 (Kern) zählt mit.
+- **Lösung:** Beispiel nur für Bildschirmfotos übergeben, sonst „Auswertung noch nicht eingerichtet“ zeigen.
+- **Test:** ohne Adresse und mit eigenem Foto: kein Ergebnis, keine neue Position, Gratis-Zähler unverändert.
+
+### N2, mittel: Pflichtangabe C617.1 fehlt
+- **Häufigkeit:** betrifft jede Einreichung; Apple kann den Upload beanstanden.
+- **Ursache:** `Resources/PrivacyInfo.xcprivacy` nennt nur CA92.1. Der Kern liest aber Dateidaten (`AI/ResultCache.swift:41, 62, 65`) und hat keine eigene Angabe.
+- **Lösung:** `NSPrivacyAccessedAPICategoryFileTimestamp` mit `C617.1` ergänzen.
+- **Test:** Datei im Test lesen und beide Gründe verlangen.
+
+### N3, mittel: Skonto widerspricht sich in der E-Rechnung
+- **Häufigkeit:** Skonto ist im Handwerk üblich; trifft alle, die es in die Notiz schreiben.
+- **Ablauf (nachgestellt):** Notiz „2 % Skonto bei Zahlung innerhalb von 10 Tagen.“ → in derselben XML steht zugleich „Zahlbar ohne Abzug bis 15.12.2026“. Die Prüfliste ist grün. Streit um den Abzug liegt nahe.
+- **Ursache:** fester Text in XRechnung.swift:134 und 137; ein Skonto-Feld gibt es nicht. Die App verspricht es auch nirgends.
+- **Lösung:** neutral „Zahlbar bis …“ schreiben. Besser: Feld für Skonto (Prozent, Tage), gleich in PDF und XML (dort als `#SKONTO#`-Zeile).
+- **Test:** Notiz mit Skonto: XML enthält „ohne Abzug“ nicht; mit Feld: PDF und XML nennen dieselben Werte und bestehen die XRechnung-Regeln.
+
+### N4, mittel: PDF nennt den Steuersatz 0 Prozent nicht
+- **Häufigkeit:** jede Photovoltaik-Rechnung an Privatkunden, also Alltag bei Elektro und Dach.
+- **Ablauf (nachgestellt):** Position mit 0 % → Spalte Steuer zeigt „–“, der Summenblock nur „Netto“, kein Hinweis, Prüfliste grün. Die XML nennt 0 % richtig. Bei einem Privatkunden gibt es aber nur das PDF.
+- **Ursache:** LetterPDF.swift:248 behandelt 0 % wie steuerfrei; `DocumentSums` zeigt nur Sätze der Art „normal“. § 14 Abs. 4 Nr. 8 UStG verlangt den Steuersatz.
+- **Lösung:** „0 %“ in der Spalte, Zeile „MwSt. 0 %: 0,00 €“ und Hinweis „§ 12 Abs. 3 UStG“.
+- **Test:** PDF-Text mit 0 % allein und gemischt mit 19 % enthält „0 %“ in Position und Summe.
+
+### N5, mittel: Abschlag vor der Arbeit trägt ein erfundenes Leistungsdatum
+- **Häufigkeit:** jede Anzahlung vor Arbeitsbeginn.
+- **Ablauf (nachgestellt):** Angebot → Abschlag 30 % → Leistungsdatum ist automatisch der Rechnungstag. PDF und XML behaupten damit eine Leistung, die noch nicht erbracht ist. Leeren lässt sich das Feld nicht, die Prüfliste ist grün.
+- **Ursache:** BillingStore.swift:719 (`offer.serviceDate ?? date`); DocumentEditorView.swift:597 füllt ein leeres Feld wieder.
+- **Lösung:** bei Abschlägen „Leistung voraussichtlich im …“ oder „Leistung noch nicht erbracht“ statt eines festen Tages. Wortlaut dem Steuerberater zeigen (UStAE 14.8).
+- **Test:** neuer Abschlag trägt kein Leistungsdatum von heute, PDF und XML nennen dieselbe Angabe, XML bleibt gültig.
+
+### N6, mittel: Alter Entwurf geht mit altem Datum hinaus und ist sofort überfällig
+- **Häufigkeit:** immer, wenn ein Entwurf liegen bleibt; der Schaden wächst mit den Tagen.
+- **Ablauf (nachgestellt):** Entwurf vom 1.12., gesendet am 28.12. → Rechnungsdatum 01.12., fällig 15.12., Zustand sofort „überfällig“. Die App bietet dann gleich „Kunden erinnern“ an. Das Ausstellungsdatum stimmt nicht. Von Hand lässt es sich ändern, die Seite „Senden“ zeigt es nur an und warnt nicht.
+- **Ursache:** `markSent` (BillingStore.swift:546) übernimmt das alte Datum ohne Rückfrage; die Prüfliste kennt den Fall nicht.
+- **Lösung:** vor dem Senden fragen: „Rechnungsdatum auf heute setzen?“, Fälligkeit wandert mit.
+- **Test:** Entwurf 27 Tage alt: Rückfrage erscheint; nach „Ja“ Datum heute, Fälligkeit heute plus Zahlungsziel, nicht überfällig.
+
+### Kleine Mängel
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| K1 | Angebot mit schon gesendetem Abschlag lässt sich ohne Warnung löschen (nachgestellt). Danach kennt keine Schlussrechnung den Abschlag mehr. Selten, dann aber teuer | Löschen sperren oder deutlich warnen; Test: Angebot mit gesendetem Abschlag bleibt |
+| K2 | CSV für den Steuerberater enthält Entwürfe mit vollem Betrag, nur die Statusspalte sagt es (nachgestellt) | Entwürfe weglassen; Test: CSV ohne Entwurf |
+| K3 | Storno-XML sagt „Zahlbar ohne Abzug bis …“ und nennt die eigene IBAN | beim Storno weglassen; Test: kein „Zahlbar“ bei Typ 381, Regeln weiter bestanden |
+| K4 | Nach beschädigter Datei darf eine früher vergebene Nummer von Hand wieder eingetragen werden, Prüfliste grün (nachgestellt). Die automatische Nummer macht richtig weiter | Prüfliste gegen alle je benutzten Nummern; Test: alte Nummer gesperrt |
+| K5 | „Alle Daten löschen“ beginnt wieder bei 001, ohne das zu sagen. Es rät zum Sichern, bietet aber nur das Teilen einzelner Belege | letzte Nummer nennen, Sammel-Ausgabe aller PDF und XML; Test: Text nennt die Nummer |
+| K6 | Eigene Nummernformate werden nicht fortgeführt, es kommt immer RE-JAHR-NNN | letztes Format weiterzählen; Test mit „2026/17“ |
+| K7 | Nur ein Leistungstag, kein Zeitraum | Feld „bis“; Test: Zeitraum in PDF und XML |
+| K8 | Sehr lange Texte im PDF: Eine Position höher als eine Seite oder ein Absatz über 300 Punkte läuft in die Fußzeile (LetterPDF.swift:84, 141). Nur gelesen | Absätze über Seiten teilen; Test: letzter Satz steht im PDF-Text und über der Fußzeile |
+| K9 | Leeres Angebot ohne Firma, Kunde und Position gilt als sendbar (nachgestellt) | mindestens Firma und eine Position verlangen; Test dazu |
+| K10 | Nach dem Wechsel zum Kleinunternehmer zeigt ein schon gesendetes Angebot neue Beträge mit altem Briefkopf (nachgestellt) | Firma beim Angleichen mitziehen; Test: beide passen zusammen |
+
+## 5. Ohne Befund
+- Nummern: in allen Zufallsfällen einmalig. Storno hat eine eigene Nummer; gestellte Nummern werden nie neu vergeben. Wird ein mittlerer Entwurf gelöscht, bleibt eine Lücke; verlangt ist nur „einmalig“.
+- Überzahlung gilt als bezahlt, Teilzahlung ändert die gesendete Datei nicht.
+- Löschtext weist auf die Aufbewahrungspflicht hin, Mitteilungen zeigen weder Namen noch Betrag.
+
+## 6. Nicht prüfbar
+- **Wartet auf Mac-Lauf:** Übersetzen der ganzen App und alle 200 Tests zu diesem Stand.
+- **Wartet auf Fotos:** Aussehen des PDF, lange Texte und Sonderzeichen auf dem Blatt, Umbruch der Mengenspalte, neue Bezahlseite, große Schrift.
+- **Wartet auf Gerät oder Inhaber:** Mail-Versand, Mitteilungen, Wiederherstellen aus dem iPhone-Backup, echtes KI-Foto, Angaben auf der Datenschutzseite.
+- Die KoSIT-Ablagen auf GitHub sind von hier gesperrt; ersatzweise liefen das beiliegende Regelwerk und die beiden Prüfer oben.
