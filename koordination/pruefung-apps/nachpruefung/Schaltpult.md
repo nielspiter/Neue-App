@@ -1527,7 +1527,7 @@ Außer B1 keine gefunden.
 
 **Stand:** 0409dc0a5537efa234742caa30941dc364199080, verglichen mit 5a82654d4 (nur die Änderungen). Kern und Proxy unverändert. Pfade ab `Apps/Schaltpult/`.
 **Belegt durch:** Lesen des Quelltexts; `Guide.swift` und `StationTrail.swift` unter Linux übersetzt und alt gegen neu gerechnet; Platz auf der Tastatur-Seite in Python nachgerechnet (Ersatzschrift, Tastaturhöhen 260 und 336 pt wie im Test des Bauers, nicht gemessen). Nichts lief auf einem Gerät oder im Simulator. `check_strings.py`: „Übersetzungen OK“.
-**Prüflauf 52199433305** (Prüfzweig 31da6f53b; weicht vom App-Zweig nur in CI-Dateien und Foto-Skript ab): @@CI@@
+**Prüflauf 52199433305** (Prüfzweig 31da6f53b; weicht vom App-Zweig nur in CI-Dateien und Foto-Skript ab): Übersetzungen und Proxy grün, der App-Bau wartet am 28.12. um 01:38 UTC noch auf einen Mac. **Bau und Tests sind also nicht belegt.**
 **Geänderte Ansichten gelesen:** keinen Typ- oder Übersetzungsfehler gefunden. Das ersetzt den Bau nicht.
 
 ## Gemeldete Punkte
@@ -1575,7 +1575,7 @@ Außer B1 keine gefunden.
 Bekannt und vom Bauer selbst genannt: Wer OK im Menü öfter als alle 6 s drückt und danach zügig umschaltet, sieht weiter keine Namen (nachgerechnet, 0 von 10). War vorher ebenso.
 
 ## Verlorene Funktionen
-Keine Taste und kein Weg. Weggefallen sind Sätze: „Sender antippen zum Ändern“ (C3), „Kreis antippen und Sender eintragen“ (die Kreise sagen „Sender wählen“), „2 Sekunden“ beim Schloss und bei der neuen Adresse „Name und Kopplung bleiben“. Sie bleiben weiterhin, es steht nur nicht mehr da.
+Keine Taste und kein Weg. Weggefallen sind Sätze: „Sender antippen zum Ändern“ (C3), „Kreis antippen und Sender eintragen“ (die Kreise sagen „Sender wählen“), „2 Sekunden“ beim Schloss und bei der neuen Adresse „Name und Kopplung bleiben“. Name und Kopplung bleiben weiterhin erhalten, es steht nur nicht mehr da.
 
 ## Wurden Tests abgeschwächt? Nein; eine Grenze ist weiter gefasst
 - **LG mit Fire TV jetzt „Noch nicht sicher“: berechtigt.** Fire TV gehört nicht zu den LG-Systemen, die Auskunft widerspricht sich also. „Passt nicht“ prüft der Test weiter, mit Panasonic und mit NetCast 2012 und 2013. `none` mit „maybe“: ebenso berechtigt, so in B3 verlangt.
