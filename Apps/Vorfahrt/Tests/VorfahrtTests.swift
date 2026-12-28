@@ -561,8 +561,13 @@ final class VorfahrtTests: XCTestCase {
         let christmas = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 25, hour: 12)))
         let weeks = DayGrid.weeks(done: [], today: christmas, exam: day(14, from: christmas), calendar: cal)
         let list = DayGrid.monthColumns(weeks, calendar: cal)
-        XCTAssertEqual(list.map { $0.column }, [0, 1])
+        // Die Woche vom 28. Dezember bis 3. Januar beginnt noch im Dezember: „Jan“ steht erst unter der Woche ab 4. Januar.
+        XCTAssertEqual(list.map { $0.column }, [0, 2])
         XCTAssertEqual(list.map { cal.component(.month, from: $0.date) }, [12, 1])
+        // Endet das Bild mit dieser Woche, bekommt der Januar trotzdem seinen Namen.
+        let short = DayGrid.monthColumns(DayGrid.weeks(done: [], today: christmas, exam: day(8, from: christmas), calendar: cal), calendar: cal)
+        XCTAssertEqual(short.map { $0.column }, [0, 1])
+        XCTAssertEqual(short.map { cal.component(.month, from: $0.date) }, [12, 1])
         XCTAssertTrue(DayGrid.needsShortMonths([0, 1]))
         XCTAssertFalse(DayGrid.needsShortMonths([0, 4]))
         XCTAssertTrue(DayGrid.needsShortMonths([0, 3, 7]))
@@ -1226,5 +1231,195 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertTrue(line.contains(T("today.mixReview", 9)) && line.contains(T("today.mixNew", 6)))
         XCTAssertTrue(line.contains(T(mix.topics[0].titleKey)))
         XCTAssertEqual(TodayView.mixLine((review: 0, fresh: 0, topics: [])), "")
+    }
+
+    // MARK: Design, Runde 1 (28.12.2026)
+
+    /// E1: Unter dem Urteil stehen mit Schätzung nur zwei Zeilen, der Vorbehalt immer offen; alles Belegte geht hinter „So rechnen wir“
+    /// nicht verloren. Ohne Schätzung bleibt das Belegte offen stehen.
+    @MainActor func testExamPageShowsTwoShortLines() throws {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        for q in store.bank.prefix(20) { store.record(q, correct: true, now: noon) }
+        let early = ExamHomeView.statement(store)
+        XCTAssertEqual(early.below, [try XCTUnwrap(early.facts)])
+        XCTAssertTrue(early.behind.isEmpty)
+        store.seedDemo(now: noon)
+        XCTAssertTrue(store.hasEstimate)
+        inEveryLanguage { lang in
+            let s = ExamHomeView.statement(store)
+            XCTAssertEqual(s.below, [T("today.estimateNote")], lang)
+            XCTAssertEqual(s.behind, [s.facts], lang)
+            // Bei 13 pt passen rund 55 Zeichen in eine Zeile.
+            XCTAssertLessThanOrEqual(s.main.count, 48, lang)
+            XCTAssertLessThanOrEqual(s.below[0].count, 55, lang)
+        }
+    }
+
+    /// E1: Titel, Urteil, zwei Zeilen, Fahrbahn und beide Knöpfe bleiben 16 pt über der Menüleiste (iPhone mit 402 x 874 pt, Leiste ab 785).
+    @MainActor func testExamButtonsFitAboveTheBar() {
+        let text: CGFloat = 217, results: CGFloat = ExamLanes.height + ExamLanes.numbers, buttons: CGFloat = 2 * ExamHomeView.gap + 124
+        XCTAssertLessThanOrEqual(text + results + buttons, 785 - 16)
+        // Auch auf dem kleinsten iPhone (375 x 667 pt, Leiste ab 611, Text endet bei 178) sind beide Knöpfe ganz zu sehen.
+        XCTAssertLessThanOrEqual(178 + results + buttons, 611)
+    }
+
+    private func distance(_ p: CGPoint, _ r: CGRect) -> CGFloat {
+        let dx: CGFloat = max(r.minX - p.x, max(0, p.x - r.maxX))
+        let dy: CGFloat = max(r.minY - p.y, max(0, p.y - r.maxY))
+        return (dx * dx + dy * dy).squareRoot()
+    }
+
+    /// E2: Keine Tagesstraße ist auf einem 402 pt breiten iPhone höher als 380 pt, Fahrbahn samt Rand liegt ganz im Bild,
+    /// und die Zahl berührt die Fahrbahn nicht.
+    @MainActor func testDayRoadsLeaveRoomBelow() {
+        for (i, form) in RoadForm.all.enumerated() {
+            let high = form.height * 402 / RoadForm.designWidth
+            XCTAssertTrue((360...380).contains(high), "Straße \(i): \(high)")
+            XCTAssertEqual(form.width, 78, "Straße \(i)")
+            let half: CGFloat = form.width / 2 + 6
+            let seen: [CGPoint] = form.track.points.filter { $0.x >= 0 && $0.x <= RoadForm.designWidth }
+            let heights: [CGFloat] = seen.map { $0.y }
+            let top: CGFloat = heights.min() ?? -1000, bottom: CGFloat = heights.max() ?? 1000
+            XCTAssertGreaterThanOrEqual(top, half, "Straße \(i)")
+            XCTAssertLessThanOrEqual(bottom + half, form.height, "Straße \(i)")
+            let wide: CGFloat = form.place == .middle ? 150 : 165
+            let room: CGFloat = RoadForm.designWidth - wide
+            let x: CGFloat = form.place == .left ? 24 : (form.place == .right ? room - 24 : room / 2)
+            let number = CGRect(x: x, y: form.numberY + 14, width: wide, height: 86)
+            let near = form.track.points.map { distance($0, number) }.min() ?? 0
+            XCTAssertGreaterThan(near, half, "Straße \(i)")
+        }
+    }
+
+    /// E2: Der Sprachhinweis steht nur, wo es die Fragen nicht in der App-Sprache gibt, und nur bis er geschlossen wird; dann kommt das Schild.
+    @MainActor func testContentHintReplacesTheSign() {
+        XCTAssertTrue(ContentHint.isOpen(seen: false, app: "pl"))
+        XCTAssertFalse(ContentHint.isOpen(seen: true, app: "pl"))
+        for lang in ContentLang.codes { XCTAssertFalse(ContentHint.isOpen(seen: false, app: lang)) }
+    }
+
+    /// E3: Jede richtige Antwort trägt nach dem Prüfen einen Haken, auch die übersehene; nur falsch Gewähltes ein Kreuz.
+    @MainActor func testEveryRightAnswerHasACheck() {
+        XCTAssertEqual(AnswerBox.symbol(.right, chosen: true), "checkmark")
+        XCTAssertEqual(AnswerBox.symbol(.missed, chosen: false), "checkmark")
+        XCTAssertEqual(AnswerBox.symbol(.wrong, chosen: true), "xmark")
+        XCTAssertNil(AnswerBox.symbol(.neutral, chosen: false))
+        XCTAssertNil(AnswerBox.symbol(nil, chosen: false))
+        inEveryLanguage { if $0 == "de" { XCTAssertEqual(T("quiz.state.missed"), "Fehlte") } }
+    }
+
+    /// E3: Nach dem Prüfen steht die Frage noch da, bei jeder Frage; das Bild einer Kreuzung behält seine Größe.
+    @MainActor func testQuestionStaysAfterChecking() throws {
+        for lang in ["de", "en"] {
+            for q in bank(lang) {
+                let kept = QuestionBody.kept(q)
+                XCTAssertFalse(kept.isEmpty, q.id)
+                XCTAssertTrue(q.text.hasSuffix(kept), q.id)
+                if q.scene == nil { XCTAssertEqual(kept, q.text, q.id) }
+            }
+        }
+        let p35 = try XCTUnwrap(bank("de").first { $0.id == "p35" })
+        XCTAssertEqual(QuestionBody.kept(p35), "Wen müssen Sie durchfahren lassen?")
+        XCTAssertLessThanOrEqual(JunctionView(scene: .right).height, 220)
+    }
+
+    /// E4: Wer an zwei Fünfern scheitert, liest an der Linie genau das und nie „Bestanden bis 10“.
+    @MainActor func testFivesCaptionNamesTheReason() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        let fives = ExamLanes.Lane(store.sampleExam(wrong: ["e01", "p01"], date: noon))
+        XCTAssertTrue(fives.fives)
+        inEveryLanguage { lang in
+            XCTAssertEqual(ResultLane.caption(fives), T("exam.fivesLine"), lang)
+            XCTAssertNotEqual(T("exam.fivesLine"), "exam.fivesLine", lang)
+            XCTAssertFalse(ResultLane.caption(fives).contains("10"), lang)
+            XCTAssertTrue(fives.spoken.contains(T("exam.fivesLine")), lang)
+            for other in [lane(4), lane(10), lane(11)] { XCTAssertEqual(ResultLane.caption(other), T("exam.passLine", 10), lang) }
+        }
+    }
+
+    /// E4: Geschlossen zeigt der Pfeil nach unten, offen nach oben; Thema und Punkte stehen immer da.
+    @MainActor func testMistakeRowArrowAndDetail() throws {
+        XCTAssertEqual(MistakeRow.arrow(open: false), "chevron.down")
+        XCTAssertEqual(MistakeRow.arrow(open: true), "chevron.up")
+        let e01 = try XCTUnwrap(bank("de").first { $0.id == "e01" })
+        inEveryLanguage { lang in
+            XCTAssertTrue(MistakeRow.detail(e01).contains(T(e01.topic.titleKey)) && MistakeRow.detail(e01).contains("5"), lang)
+        }
+    }
+
+    /// E5: „Heute“ steht unter der Woche, in der heute liegt.
+    @MainActor func testTodayIsUnderItsWeek() throws {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = Calendar.current.timeZone
+        let monday = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 28, hour: 9)))
+        let weeks = DayGrid.weeks(done: [day(-10, from: monday)], today: monday, exam: day(38, from: monday), calendar: cal)
+        let column = try XCTUnwrap(DayGrid.todayColumn(weeks, now: monday, calendar: cal))
+        XCTAssertTrue(weeks[column].days.contains(.today))
+        XCTAssertEqual(weeks[column].monday, cal.startOfDay(for: monday))
+        XCTAssertEqual(DayGrid.todayColumn(weeks, now: day(6, from: monday), calendar: cal), column)
+        XCTAssertEqual(DayGrid.todayColumn(weeks, now: day(7, from: monday), calendar: cal), column + 1)
+        XCTAssertNil(DayGrid.todayColumn(weeks, now: day(400, from: monday), calendar: cal))
+        // Derselbe Kalender wie auf dem Foto: „Jan“ eine Spalte rechts von „Heute“.
+        XCTAssertEqual(DayGrid.monthColumns(weeks, calendar: cal).map { $0.column }, [0, column + 1, column + 5])
+    }
+
+    /// M1: Die beiden Pannen-Fragen sagen genau, was § 15 StVO regelt.
+    func testBreakdownSourcesAreExact() throws {
+        for lang in ["de", "en"] {
+            let b02 = try XCTUnwrap(bank(lang).first { $0.id == "b02" }).explanation, b08 = try XCTUnwrap(bank(lang).first { $0.id == "b08" }).explanation
+            XCTAssertTrue(b02.contains(lang == "de" ? "§ 15 nennt etwa 100 m bei schnellem Verkehr" : "§ 15 names about 100 m for fast traffic"), lang)
+            XCTAssertTrue(b08.contains(lang == "de" ? "Warnblinker und Warndreieck: StVO § 15" : "hazard lights and warning triangle: StVO § 15"), lang)
+        }
+    }
+
+    /// M3: Der Hinweis erscheint einmal je Ausfall, egal auf welcher Seite, und nach einem neuen Ausfall wieder.
+    @MainActor func testSaveWarningAppearsOncePerFailure() {
+        let nav = AppNav()
+        XCTAssertFalse(nav.needsSaveWarning(failed: false))
+        XCTAssertTrue(nav.needsSaveWarning(failed: true))
+        XCTAssertFalse(nav.needsSaveWarning(failed: true))
+        XCTAssertFalse(nav.needsSaveWarning(failed: false))
+        XCTAssertTrue(nav.needsSaveWarning(failed: true))
+        XCTAssertEqual(Notice.saveFailed.text, T("data.saveFailed"))
+    }
+
+    /// M4: Nur eine heute begonnene Prüfung verbraucht die Gratis-Prüfung von heute, also steht der Satz auch nur dann da.
+    @MainActor func testQuitTextNamesTheFreeExamOnlyToday() throws {
+        let store = LearningStore(bank: bank("de"), url: nil), midnight = Calendar.current.startOfDay(for: day(1))
+        var draft = store.startExam(now: midnight.addingTimeInterval(-600))
+        let before = midnight.addingTimeInterval(-60), after = midnight.addingTimeInterval(60)
+        XCTAssertFalse(ExamRunView.quitText(draft, limited: true, now: before).contains(T("exam.quit.free")))
+        let q = try XCTUnwrap(draft.questions(from: store.bank).first)
+        if q.isNumber { draft.setNumber(1, in: q.id) } else { draft.toggle(0, in: q.id) }
+        XCTAssertTrue(ExamRunView.quitText(draft, limited: true, now: before).contains(T("exam.quit.free")))
+        XCTAssertFalse(ExamRunView.quitText(draft, limited: false, now: before).contains(T("exam.quit.free")))
+        XCTAssertEqual(ExamRunView.quitText(draft, limited: true, now: after), T("exam.quit.msg"))
+    }
+
+    /// Unter dem Startknopf steht, wie viele Übungsprüfungen heute noch gratis sind; danach, dass es morgen weitergeht.
+    @MainActor func testFreeExamsLeftAreShown() throws {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        XCTAssertTrue(ExamHomeView.note(store, hasAccess: false, now: noon).contains(T("exam.freeLeft", FreeLimits.examsPerDay)))
+        XCTAssertEqual(ExamHomeView.note(store, hasAccess: true, now: noon), T("exam.own", 30))
+        var draft = store.startExam(now: noon)
+        XCTAssertEqual(ExamHomeView.note(store, hasAccess: false, now: noon), T("exam.own", 30), "Eine angefangene Prüfung wartet")
+        let q = try XCTUnwrap(draft.questions(from: store.bank).first)
+        if q.isNumber { draft.setNumber(1, in: q.id) } else { draft.toggle(0, in: q.id) }
+        store.submitExam(draft, now: noon)
+        XCTAssertEqual(ExamHomeView.note(store, hasAccess: false, now: noon), T("exam.freeUsed"))
+        XCTAssertTrue(ExamHomeView.note(store, hasAccess: false, now: day(1)).contains(T("exam.freeLeft", 1)))
+    }
+
+    /// Die Schild-Kamera schickt Foto und zufällige Geräte-Kennung; beides ist gemeldet, nichts davon verknüpft oder zum Verfolgen.
+    func testPrivacyManifestNamesWhatIsSent() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let list = try XCTUnwrap(NSDictionary(contentsOf: url)?["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        XCTAssertEqual(Set(list.compactMap { $0["NSPrivacyCollectedDataType"] as? String }),
+                       ["NSPrivacyCollectedDataTypeDeviceID", "NSPrivacyCollectedDataTypePhotosorVideos"])
+        for item in list {
+            XCTAssertEqual(item["NSPrivacyCollectedDataTypeLinked"] as? Bool, false)
+            XCTAssertEqual(item["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
+            XCTAssertEqual(item["NSPrivacyCollectedDataTypePurposes"] as? [String], ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
+        }
     }
 }

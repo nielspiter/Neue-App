@@ -43,6 +43,7 @@
 "exam.failedShort" = "reprovado";
 "exam.fiveNote" = "Se o carro fica antes da linha apesar de os pontos chegarem, falharam duas perguntas de 5\U00A0pontos.";
 "exam.fiveRule" = "Duas perguntas de 5\U00A0pontos erradas significam sempre: não aprovado (FeV alemã, anexo 7).";
+"exam.fivesLine" = "Duas perguntas de 5\U00A0pontos erradas";
 "exam.freeLeft" = "Hoje ainda %ld\U00A0exame de treino grátis";
 "exam.freeUsed" = "O exame grátis de hoje já foi usado. Amanhã há outro.";
 "exam.history" = "Exames anteriores";
@@ -110,14 +111,11 @@
 "limit.left.one" = "Hoje ainda %ld\U00A0pergunta grátis";
 "limit.text" = "Amanhã há mais %ld\U00A0perguntas grátis. «Até ao exame» retira o limite.";
 "limit.title" = "As suas %ld\U00A0perguntas grátis de hoje estão feitas.";
-"me.about" = "data aproximada";
 "me.auto" = "automático";
 "me.change" = "alterar";
 "me.consent.given" = "Retirar o consentimento para fotos";
 "me.consent.none" = "Sem consentimento para fotos. Será perguntado antes da próxima.";
 "me.contentLanguage" = "Idioma das perguntas";
-"me.daysLeft" = "faltam %ld\U00A0dias";
-"me.daysLeft.one" = "falta %ld\U00A0dia";
 "me.delete" = "Eliminar todos os dados";
 "me.delete.msg" = "São eliminados o progresso, perguntas guardadas, exames de treino, data do exame, lembrete, resultados de sinais e o seu consentimento. A sua compra mantém-se na Apple, as fotos grátis usadas continuam contadas.";
 "me.delete.title" = "Eliminar todos os dados?";
@@ -130,7 +128,6 @@
 "me.legsDone" = "%ld\U00A0etapas feitas";
 "me.legsDone.one" = "%ld\U00A0etapa feita";
 "me.local" = "O seu progresso está neste iPhone, sem conta e sem anúncios. Só quando fotografa um sinal é que essa foto vai para %@ para reconhecimento.";
-"me.noDate" = "por definir";
 "me.noDateYet" = "Ainda sem data";
 "me.owned" = "desbloqueado";
 "me.perDay" = "Perguntas por dia";
@@ -194,7 +191,6 @@
 "quiz.flag" = "Guardar pergunta";
 "quiz.minutesLeft" = "faltam %ld\U00A0min de treino";
 "quiz.next" = "Seguinte";
-"quiz.points" = "pontos";
 "quiz.quit.msg" = "As suas respostas até aqui ficam guardadas.";
 "quiz.quit.title" = "Terminar a ronda?";
 "quiz.quit.yes" = "Terminar";
@@ -202,7 +198,7 @@
 "quiz.rule" = "A regra";
 "quiz.scene.a11y" = "Cruzamento visto de cima: o seu carro é amarelo e vem de baixo.";
 "quiz.several" = "Pode haver várias corretas, %ld\U00A0pontos";
-"quiz.state.missed" = "Também é correta";
+"quiz.state.missed" = "Faltava";
 "quiz.state.right" = "Certo";
 "quiz.state.wrong" = "Escolha errada";
 "quiz.submit.msg" = "As %ld\U00A0perguntas estão respondidas. Depois já não pode alterar nada.";
@@ -221,6 +217,7 @@
 "result.cost" = "O que custou pontos";
 "result.failed" = "Não aprovado.";
 "result.kicker" = "Exame de treino de %@";
+"result.mistake" = "%@, %ld\U00A0pontos de erro";
 "result.noDetail" = "Não há respostas guardadas deste exame.";
 "result.noMistakes" = "Sem erros. Tudo certo.";
 "result.ok" = "%ld de no máximo %ld\U00A0pontos de erro.";

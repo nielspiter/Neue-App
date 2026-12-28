@@ -15,6 +15,9 @@ struct Notice: Identifiable {
     var actions: [Action] = []
     /// Beschriftung zum Schließen ohne Folgen.
     var cancel: String = T("common.cancel")
+
+    /// Der Lernstand lässt sich nicht speichern (iPhone voll).
+    static var saveFailed: Notice { Notice(title: T("me.section.learn"), text: T("data.saveFailed"), cancel: T("common.close")) }
 }
 
 extension View {

@@ -10,14 +10,15 @@ struct LaneScale: Equatable {
     /// So weit bleibt die Automitte mindestens von der Linie weg: Kein Auto steht darauf (betrifft nur die Zahlen direkt an der Grenze).
     let gap: CGFloat
 
-    static let fullStep: CGFloat = 17
+    /// Größter Maßstab der drei Spuren auf „Prüfung“: So passt auch 19 zu 9 Fehlerpunkten auf die niedrige Fahrbahn.
+    static let fullStep: CGFloat = 14.7
 
     /// Alle Prüfungen müssen auf die Fahrbahn passen; sind sie weit auseinander, wird der Maßstab für alle gleich kleiner.
-    static func fit(_ lanes: [ExamLanes.Lane], length: CGFloat, minLine: CGFloat, gap: CGFloat) -> LaneScale {
+    static func fit(_ lanes: [ExamLanes.Lane], length: CGFloat, minLine: CGFloat, gap: CGFloat, full: CGFloat = fullStep) -> LaneScale {
         let room = gap + 3
         let ahead = lanes.filter(\.passed).map { CGFloat($0.limit - $0.points) + 0.5 }.max() ?? 0
         let behind = lanes.filter { $0.points > $0.limit }.map { CGFloat($0.points - $0.limit) - 0.5 }.max() ?? 0
-        var step = min(fullStep, (length - 2 * room) / max(1, ahead + behind))
+        var step = min(full, (length - 2 * room) / max(1, ahead + behind))
         // Auch direkt vor der Linie bleibt ein ganzes Auto (halbe Länge 17) auf der Fahrbahn.
         step = min(step, (length - room - gap - 17) / max(1, ahead))
         let line = max(minLine, ahead * step + room)
@@ -42,6 +43,8 @@ struct ExamLanes: View {
         let points: Int
         let limit: Int
         let passed: Bool
+        /// Nur an zwei falschen Fragen mit 5 Punkten gescheitert, die Punkte hätten gereicht.
+        let fives: Bool
 
         init(_ r: ExamRecord) {
             id = r.id
@@ -49,12 +52,13 @@ struct ExamLanes: View {
             points = r.errorPoints
             limit = r.rules.maxPoints
             passed = r.passed
+            fives = r.failedByFives
         }
 
         /// Für Vorlesehilfen und Tests.
         var spoken: String {
             let day = date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))
-            return day + ": " + (passed ? T("exam.passedShort") : T("exam.failedShort")) + ", " + T("result.ruler.a11y", points, limit)
+            return day + ": " + (passed ? T("exam.passedShort") : T("exam.failedShort")) + ", " + T("result.ruler.a11y", points, limit) + (fives ? ", " + T("exam.fivesLine") : "")
         }
     }
 
@@ -65,11 +69,14 @@ struct ExamLanes: View {
 
     /// Maße auf einer Breite von 393 pt.
     static let slots = 3
-    static let height: CGFloat = 232
+    /// Niedrig genug, dass darunter beide Knöpfe ganz über der Menüleiste stehen.
+    static let height: CGFloat = 200
+    /// Fehlerpunkte und Tag unter den Spuren.
+    static let numbers: CGFloat = 74
     static let left: CGFloat = 105
     static let laneWidth: CGFloat = 88
-    static let carScale: CGFloat = 0.62
-    static func scale(_ lanes: [Lane]) -> LaneScale { .fit(lanes, length: height, minLine: 58, gap: 25) }
+    static let carScale: CGFloat = 0.55
+    static func scale(_ lanes: [Lane]) -> LaneScale { .fit(lanes, length: height, minLine: 48, gap: 22) }
 
     var body: some View {
         let scale = Self.scale(lanes)
@@ -105,7 +112,7 @@ struct ExamLanes: View {
                 .offset(x: Self.left * k)
             }
         }
-        .frame(height: Self.height + (lanes.isEmpty ? 0 : 82), alignment: .top)
+        .frame(height: Self.height + (lanes.isEmpty ? 0 : numbers), alignment: .top)
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
@@ -159,12 +166,15 @@ struct ResultLane: View {
 
     static let height: CGFloat = 92
     static let carScale: CGFloat = 0.92
-    static func scale(_ lane: ExamLanes.Lane) -> LaneScale { .fit([lane], length: 393, minLine: 130, gap: 37) }
+    static func scale(_ lane: ExamLanes.Lane) -> LaneScale { .fit([lane], length: 393, minLine: 130, gap: 37, full: 17) }
+
+    /// Beschriftung der Ziellinie. Wer an zwei Fünfern scheitert, hätte nach Punkten bestanden: Dann steht hier der wahre Grund.
+    static func caption(_ lane: ExamLanes.Lane) -> String { lane.fives ? T("exam.fivesLine") : T("exam.passLine", lane.limit) }
 
     var body: some View {
         let scale = Self.scale(lane)
         VStack(alignment: .trailing, spacing: 6) {
-            Text(T("exam.passLine", lane.limit)).font(AppFont.text(14, weight: .semibold, relativeTo: .footnote)).foregroundStyle(Palette.ink)
+            Text(Self.caption(lane)).font(AppFont.text(14, weight: .semibold, relativeTo: .footnote)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             Canvas { base, size in
@@ -177,7 +187,9 @@ struct ResultLane: View {
                     ctx.fill(Path(CGRect(x: 0, y: y, width: 393, height: 2)), with: .color(.white.opacity(0.9)))
                 }
                 Checker.draw(ctx, in: CGRect(x: x - 7, y: 13, width: 14, height: h - 26), rows: 10, columns: 2)
-                CarArt.draw(ctx, at: CGPoint(x: x + scale.distance(lane), y: h / 2), angle: 0, scale: Self.carScale)
+                // Haltebalken: Das Auto darf nicht über die Linie, obwohl die Punkte gereicht hätten.
+                if lane.fives { ctx.fill(Path(CGRect(x: x - 11, y: 13, width: 4, height: h - 26)), with: .color(Palette.bad)) }
+                CarArt.draw(ctx, at: CGPoint(x: x + scale.distance(lane) - (lane.fives ? 8 : 0), y: h / 2), angle: 0, scale: Self.carScale)
             }
             .frame(height: Self.height)
         }

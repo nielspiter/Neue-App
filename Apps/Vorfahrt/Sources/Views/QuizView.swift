@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Eine Frage: Kreuzung oder Schild randlos oben (nur wenn die Frage eines hat), Text, Antworten oder Zahlenfeld.
-/// Vorher die Lage klein, der Fragesatz groß; nach dem Prüfen das Urteil groß, bei Kreuzungen die Reihenfolge. Gemeinsam für Übung, Übungsprüfung und Nachlesen.
+/// Vorher die Lage klein, der Fragesatz groß; nach dem Prüfen bleibt die Frage über dem Urteil stehen, bei Kreuzungen folgt die Reihenfolge. Gemeinsam für Übung, Übungsprüfung und Nachlesen.
 struct QuestionBody: View {
     let question: Question
     @Binding var selected: Set<Int>
@@ -48,17 +48,18 @@ struct QuestionBody: View {
         return selected.contains { q.answers.indices.contains($0) && !q.answers[$0].correct } ? .wrongPick : .missed
     }
 
+    /// Was nach dem Prüfen von der Frage stehen bleibt: der ganze Text, bei Kreuzungen der Fragesatz, denn die Lage zeigt das Bild.
+    static func kept(_ q: Question) -> String { q.scene == nil ? q.text : QuizView.parts(q.text).question }
+
     private var verdict: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Über einer Kreuzung bleibt das Bild stehen, es ist die Frage. Sonst steht sie hier ganz, nie abgeschnitten.
-            if question.scene == nil {
-                Text(question.text).font(AppFont.text(15)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .padding(.bottom, 6)
-            }
+            Text(Self.kept(question)).font(AppFont.text(16, weight: .semibold)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityLabel(question.text)
+                .padding(.bottom, 4)
             Text(T("quiz.\(Self.verdict(question, selected: selected, number: Self.parse(number)).rawValue)"))
-                .font(AppFont.number(38)).tracking(-1).foregroundStyle(Palette.ink)
+                .font(AppFont.number(30)).tracking(-0.7).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityAddTraits(.isHeader)
@@ -116,13 +117,13 @@ struct QuestionFigure: View {
 
     var body: some View {
         if let scene = question.scene {
-            JunctionView(scene: scene, sign: question.sign, showsOrder: revealed, size: large ? .large : revealed ? .checked : .normal)
+            JunctionView(scene: scene, sign: question.sign, showsOrder: revealed, size: large ? .large : .normal)
                 .overlay(alignment: .topTrailing) {
                     if let sign = question.sign { SignView(number: sign, size: large ? 48 : 56).padding(12) }
                 }
         } else if let sign = question.sign {
-            let height: CGFloat = revealed || large ? 180 : 214
-            let size: CGFloat = revealed || large ? 138 : 166
+            // Vor und nach dem Prüfen gleich groß, damit nichts springt.
+            let height: CGFloat = 180, size: CGFloat = 138
             ZStack(alignment: .top) {
                 Palette.sky
                 Rectangle().fill(Color(hex: 0x9AA3AD)).frame(width: 8, height: height / 2).offset(y: height / 2)
@@ -134,7 +135,7 @@ struct QuestionFigure: View {
 }
 
 /// Eine Antwort mit Kästchen, nur Haarlinien, keine Kästen. Nach dem Prüfen gibt es vier Zustände, jeder mit einem Wort:
-/// gewählt und richtig, übersehen (leer mit kräftigem Rand, denn es war nicht angekreuzt), falsch gewählt (rotes Kreuz), sonst zurückhaltend.
+/// gewählt und richtig (gefüllt, weißer Haken), übersehen (Haken in Tinte, nicht gefüllt, denn es war nicht angekreuzt), falsch gewählt (rotes Kreuz), sonst zurückhaltend.
 struct AnswerRow: View {
     enum Outcome: Equatable { case right, missed, wrong, neutral }
 
@@ -163,7 +164,7 @@ struct AnswerRow: View {
         }
     }
 
-    /// Vermerk und Begründung in einem Absatz: „Gehört auch dazu. Beim Linksabbiegen …“
+    /// Vermerk und Begründung in einem Absatz: „Fehlte. Beim Linksabbiegen …“
     private var reason: Text? {
         let because = why.map { Text($0).font(AppFont.text(14, relativeTo: .footnote)).foregroundColor(Palette.muted) }
         guard let note else { return because }
@@ -205,10 +206,10 @@ struct AnswerBox: View {
         let s = min(side, 30)
         let shape = RoundedRectangle(cornerRadius: s * 0.3)
         ZStack {
-            if let fill { shape.fill(fill) } else { shape.strokeBorder(edge, lineWidth: outcome == .missed ? 3 : 1.6) }
-            if let symbol {
+            if let fill { shape.fill(fill) } else { shape.strokeBorder(edge, lineWidth: outcome == .missed ? 2 : 1.6) }
+            if let symbol = Self.symbol(outcome, chosen: chosen) {
                 Image(systemName: symbol).font(.system(size: s * 0.5, weight: .bold))
-                    .foregroundStyle(outcome == .wrong ? Palette.bad : Palette.onAccent)
+                    .foregroundStyle(outcome == .wrong ? Palette.bad : outcome == .missed ? Palette.ink : Palette.onAccent)
             }
         }
         .frame(width: s, height: s)
@@ -232,11 +233,12 @@ struct AnswerBox: View {
         }
     }
 
-    private var symbol: String? {
+    /// Nach dem Prüfen trägt jede richtige Antwort einen Haken, auch die übersehene.
+    static func symbol(_ outcome: AnswerRow.Outcome?, chosen: Bool) -> String? {
         switch outcome {
-        case .right: "checkmark"
+        case .right, .missed: "checkmark"
         case .wrong: "xmark"
-        case .missed, .neutral: nil
+        case .neutral: nil
         case nil: chosen ? "checkmark" : nil
         }
     }

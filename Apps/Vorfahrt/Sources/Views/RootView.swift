@@ -26,6 +26,14 @@ final class AppNav {
     var paywall = UserDefaults.standard.bool(forKey: "showPaywall")
     /// Von selbst abgegebene Prüfung, deren Ergebnis noch gezeigt werden soll.
     var finished: ExamRecord?
+    /// Der Hinweis „lässt sich nicht speichern“ erscheint einmal je Ausfall, auf der Seite, die gerade zu sehen ist.
+    private var saveWarned = false
+
+    func needsSaveWarning(failed: Bool) -> Bool {
+        defer { saveWarned = failed }
+        return failed && !saveWarned
+    }
+
     /// Eine Seite braucht den ganzen Bildschirm (Schild erkannt): Leiste und oberer Rand treten zurück.
     var fullPage = false
 
@@ -119,7 +127,8 @@ struct RootView: View {
         }
         .onChange(of: phase) { _, p in if p == .active { refresh() } }
         .onChange(of: store.saveFailed) { _, failed in
-            if failed { notice = Notice(title: T("me.section.learn"), text: T("data.saveFailed"), cancel: T("common.close")) }
+            // Über einer laufenden Runde oder Prüfung zeigt ihn `SessionView`.
+            if nav.session == nil, nav.needsSaveWarning(failed: failed) { notice = .saveFailed }
         }
         .onChange(of: core.purchases.hasAccess) { _, _ in store.setAccess(core.purchases.hasAccess) }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in refresh() }
@@ -206,6 +215,8 @@ struct SessionView: View {
     @State private var record: ExamRecord?
     @State private var wrong: [Question]?
     @State private var readinessBefore: Readiness.Estimate?
+    @State private var notice: Notice?
+    @Environment(AppNav.self) private var nav
 
     var body: some View {
         Group {
@@ -229,6 +240,10 @@ struct SessionView: View {
             }
         }
         .asphalt()
+        .onChange(of: store.saveFailed, initial: true) { _, failed in
+            if nav.needsSaveWarning(failed: failed) { notice = .saveFailed }
+        }
+        .notice($notice)
         .onAppear {
             if UserDefaults.standard.string(forKey: "shotOpen") == "legdone" {
                 store.seedLegDone()

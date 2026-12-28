@@ -26,7 +26,7 @@ struct ProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenTitle(text: T("tab.me")).padding(.bottom, 14)
+                ScreenTitle(text: T("tab.me")).padding(.bottom, 6)
                 examBlock
                 title(T("me.section.learn"))
                 row(T("exam.kind"), T(store.examRules.kind.titleKey)) { showKinds = true }
@@ -84,9 +84,12 @@ struct ProfileView: View {
 
     // MARK: Bausteine
 
+    /// Höhe jeder Zeile; niedrig genug, dass der Preis der Vollversion ganz über der Menüleiste steht.
+    private static let rowHeight: CGFloat = 50
+
     private func title(_ t: String) -> some View {
         Text(t).font(AppFont.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            .padding(.top, 24).padding(.bottom, 2)
+            .padding(.top, 20).padding(.bottom, 2)
     }
 
     private func row(_ title: String, _ value: String = "", symbol: String = "chevron.right", color: Color = Palette.ink,
@@ -105,7 +108,7 @@ struct ProfileView: View {
                     if big { Spacer(minLength: 8) }
                     if !symbol.isEmpty { Chevron(symbol: symbol) }
                 }
-                .padding(.vertical, 8).frame(minHeight: 52).contentShape(Rectangle())
+                .padding(.vertical, 8).frame(minHeight: Self.rowHeight).contentShape(Rectangle())
             }
             .buttonStyle(QuietPress())
             StopLine()
@@ -129,7 +132,6 @@ struct ProfileView: View {
 
     private var examBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("me.yourExam")).font(AppFont.body).foregroundStyle(Palette.muted)
             pair {
                 Text(examDate).font(AppFont.number(46)).tracking(-1.4).foregroundStyle(Palette.ink).minimumScaleFactor(0.5).lineLimit(big ? 2 : 1)
                     .accessibilityAddTraits(.isHeader)
@@ -139,27 +141,18 @@ struct ProfileView: View {
                 .fixedSize(horizontal: false, vertical: true)
             // Bei großer Schrift erst Datum und Resttage, dann der Knopf: Die beiden gehören zusammen.
             if big { changeDate }
-            DayGrid().padding(.top, 20)
+            DayGrid().padding(.top, 14)
         }
     }
 
     private var examDate: String {
-        store.data.examDate.map { $0.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) } ?? T("me.noDate")
+        store.data.examDate.map { $0.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) } ?? T("me.noDateYet")
     }
 
     private var changeDate: some View { UnderlineButton(title: T("me.change")) { editDate = true } }
 
-    private var dayLine: String {
-        switch store.examDay() {
-        case .none: return T("plan.noDate")
-        case .past: return RoadText.days(store)
-        case .today: return T("road.captionToday")
-        case .ahead(let n):
-            let done = store.data.doneDays.count
-            let days = T("me.daysLeft", n) + (store.data.examDateIsRough == true ? " (" + T("me.about") + ")" : "")
-            return done > 0 ? days + ", " + T("me.legsDone", done) : days
-        }
-    }
+    /// „Noch 38 Tage bis zur Prüfung“, sagt damit auch, was das große Datum ist. Die Zahl der Etappen steht unter dem Bild.
+    private var dayLine: String { store.examDay() == .none ? T("plan.noDate") : RoadText.days(store) }
 
     // MARK: Erinnerung
 
@@ -183,7 +176,7 @@ struct ProfileView: View {
                 Toggle(T("remind.title"), isOn: Binding { store.data.reminderMinutes != nil } set: { setReminder($0 ? 18 * 60 : nil) })
                     .labelsHidden().tint(Palette.toggle).padding(.trailing, 2)
             }
-            .frame(minHeight: 52)
+            .frame(minHeight: Self.rowHeight)
             if let minutes = store.data.reminderMinutes {
                 if !isReminderOn {
                     Text(T("remind.blocked")).font(AppFont.small).foregroundStyle(Palette.warn).fixedSize(horizontal: false, vertical: true)
@@ -232,7 +225,7 @@ struct ProfileView: View {
                 if !big { Spacer(minLength: 8) }
                 Text(core.purchases.hasLifetime ? T("me.owned") : T("me.test.on")).font(AppFont.body).foregroundStyle(Palette.ok)
             }
-            .padding(.vertical, 8).frame(minHeight: 54)
+            .padding(.vertical, 8).frame(minHeight: Self.rowHeight)
             StopLine()
         } else {
             row(T("buy.title"), FullVersion.samplePrice ?? core.purchases.lifetime?.displayPrice ?? "") { nav.paywall = true }

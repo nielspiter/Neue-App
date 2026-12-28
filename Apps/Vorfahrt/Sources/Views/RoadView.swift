@@ -98,6 +98,8 @@ struct RoadForm: Equatable, Sendable {
     let numberY: CGFloat
 
     static let designWidth: CGFloat = 393
+    /// Höhe jeder Tagesstraße: Darunter haben Knopf, Vorschau und Schild des Tages (oder der Sprachhinweis) über der Menüleiste Platz.
+    static let dayHeight: CGFloat = 366
 
     static let all: [RoadForm] = [snake(false), bend(false), hollow, snake(true), bend(true)]
 
@@ -105,35 +107,35 @@ struct RoadForm: Equatable, Sendable {
     static func of(stage: Int) -> RoadForm { all[max(0, stage - 1) % all.count] }
 
     private static func snake(_ mirrored: Bool) -> RoadForm {
-        let track = RoadTrack(start: CGPoint(x: -60, y: 384), [
-            .line(CGPoint(x: 60, y: 384)),
-            .curve(CGPoint(x: 236, y: 384), CGPoint(x: 176, y: 128), CGPoint(x: 330, y: 128)),
-            .line(CGPoint(x: 460, y: 128))
+        let track = RoadTrack(start: CGPoint(x: -60, y: 318), [
+            .line(CGPoint(x: 60, y: 318)),
+            .curve(CGPoint(x: 236, y: 318), CGPoint(x: 176, y: 90), CGPoint(x: 330, y: 90)),
+            .line(CGPoint(x: 460, y: 90))
         ], mirroredIn: mirrored ? designWidth : nil)
-        return RoadForm(track: track, first: 0.19, last: 0.805, height: 430, width: 78, place: mirrored ? .right : .left, numberY: 58)
+        return RoadForm(track: track, first: 0.196, last: 0.8, height: dayHeight, width: 78, place: mirrored ? .right : .left, numberY: 14)
     }
 
     private static func bend(_ mirrored: Bool) -> RoadForm {
-        let track = RoadTrack(start: CGPoint(x: -60, y: 404), [
-            .line(CGPoint(x: 172, y: 404)),
-            .arc(CGPoint(x: 172, y: 244), 160, 90, -90),
-            .line(CGPoint(x: -60, y: 84))
+        let track = RoadTrack(start: CGPoint(x: -60, y: 318), [
+            .line(CGPoint(x: 204, y: 318)),
+            .arc(CGPoint(x: 204, y: 190), 128, 90, -90),
+            .line(CGPoint(x: -60, y: 62))
         ], mirroredIn: mirrored ? designWidth : nil)
-        return RoadForm(track: track, first: 0.095, last: 0.841, height: 452, width: 78, place: mirrored ? .right : .left, numberY: 180)
+        return RoadForm(track: track, first: 0.099, last: 0.834, height: dayHeight, width: 78, place: mirrored ? .right : .left, numberY: 126)
     }
 
     /// Mulde: Die Ziellinie liegt auf dem geraden Stück, nie in der Kurve.
     private static let hollow: RoadForm = {
-        let track = RoadTrack(start: CGPoint(x: -60, y: 84), [
-            .line(CGPoint(x: 4, y: 84)),
-            .arc(CGPoint(x: 4, y: 146), 62, -90, 0),
-            .line(CGPoint(x: 66, y: 246)),
-            .arc(CGPoint(x: 196.5, y: 246), 130.5, 180, 0),
-            .line(CGPoint(x: 327, y: 146)),
-            .arc(CGPoint(x: 389, y: 146), 62, 180, 270),
-            .line(CGPoint(x: 460, y: 84))
+        let track = RoadTrack(start: CGPoint(x: -60, y: 62), [
+            .line(CGPoint(x: 4, y: 62)),
+            .arc(CGPoint(x: 4, y: 124), 62, -90, 0),
+            .line(CGPoint(x: 66, y: 187.5)),
+            .arc(CGPoint(x: 196.5, y: 187.5), 130.5, 180, 0),
+            .line(CGPoint(x: 327, y: 124)),
+            .arc(CGPoint(x: 389, y: 124), 62, 180, 270),
+            .line(CGPoint(x: 460, y: 62))
         ])
-        return RoadForm(track: track, first: 0.1, last: 0.765, height: 430, width: 78, place: .middle, numberY: 112)
+        return RoadForm(track: track, first: 0.104, last: 0.737, height: dayHeight, width: 78, place: .middle, numberY: 58)
     }()
 
     /// Flach, für sehr große Schrift: Der Zähler steht dort unter der Straße, darum braucht sie keinen Platz für die Zahl.

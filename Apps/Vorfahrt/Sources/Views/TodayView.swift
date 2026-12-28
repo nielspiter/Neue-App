@@ -29,13 +29,17 @@ struct TodayView: View {
                     if !blocked, remaining > 0 {
                         Text(Self.mixLine(store.legMix())).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                            // Nie größer als die Zeile unter dem Titel.
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     }
                     // Erst kurz vor der Grenze: Vorher stört die Zahl nur neben „7 von 15“.
                     if !blocked, let left = store.practiceLeft(), left <= 3 {
                         Text(T("limit.left", left)).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 10)
                     }
-                    if !hintSeen, !["de", "en"].contains(AppLang.current) { ContentHint { hintSeen = true }.padding(.top, 12) }
-                    if let daySign { signOfTheDay(daySign).padding(.top, 12) }
+                    // Beides zusammen passt nicht über die Leiste: Bis der Hinweis zu ist, steht er an der Stelle des Schilds.
+                    if ContentHint.isOpen(seen: hintSeen, app: AppLang.current) {
+                        ContentHint { hintSeen = true }.padding(.top, 14)
+                    } else if let daySign { signOfTheDay(daySign).padding(.top, 14) }
                 }
                 .padding(.horizontal, 24).padding(.top, big ? 20 : 18)
             }
@@ -118,7 +122,7 @@ struct TodayView: View {
     private func signOfTheDay(_ s: SignInfo) -> some View {
         Button { detail = s } label: {
             HStack(spacing: big ? 12 : 16) {
-                SignView(number: s.number, size: big ? 64 : 56)
+                SignView(number: s.number, size: big ? 64 : 48)
                 VStack(alignment: .leading, spacing: 0) { signName; signQuestion }
                 Spacer(minLength: big ? 0 : 8)
                 Chevron()
@@ -126,7 +130,7 @@ struct TodayView: View {
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             // Darüber passte die Frage nicht mehr neben das Zeichen.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .padding(.vertical, 16).contentShape(Rectangle())
+            .padding(.vertical, 8).contentShape(Rectangle())
         }
         .buttonStyle(QuietPress())
         .accessibilityElement(children: .ignore)
@@ -180,6 +184,9 @@ struct TodayView: View {
 struct ContentHint: View {
     var onClose: (() -> Void)?
     @AppStorage(ContentLang.key) private var content = ""
+
+    /// Nur in App-Sprachen, in denen es die Fragen nicht gibt, und bis er geschlossen wird.
+    static func isOpen(seen: Bool, app: String) -> Bool { !seen && !ContentLang.codes.contains(app) }
 
     var body: some View {
         let english = ContentLang.resolve(choice: content, app: AppLang.current) == "en"

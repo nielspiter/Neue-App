@@ -3,7 +3,7 @@ import SwiftUI
 /// Kreuzung von oben, randlos: eigenes Auto gelb (von unten), andere Autos blau oder grau, Pfeile zeigen, wohin jeder will.
 /// Nach dem Prüfen stehen Zahlen neben den Autos: in dieser Reihenfolge wird gefahren.
 struct JunctionView: View {
-    enum Size { case normal, checked, large }
+    enum Size { case normal, large }
 
     let scene: JunctionScene
     /// Verkehrszeichen der Frage, falls es eines gibt.
@@ -14,12 +14,12 @@ struct JunctionView: View {
 
     enum Car: Hashable { case own, fromRight, fromLeft, oncoming }
 
-    var height: CGFloat { switch size { case .normal: 264; case .checked: 220; case .large: 200 } }
-    private var half: CGFloat { switch size { case .normal: 49; case .checked: 44; case .large: 36 } }
-    private var carScale: CGFloat { switch size { case .normal: 1.12; case .checked: 0.98; case .large: 0.78 } }
+    var height: CGFloat { switch size { case .normal: 220; case .large: 200 } }
+    private var half: CGFloat { switch size { case .normal: 44; case .large: 36 } }
+    private var carScale: CGFloat { switch size { case .normal: 0.98; case .large: 0.78 } }
     /// Näher an die Kreuzung, damit kein Auto am Rand abgeschnitten ist.
-    private var closer: CGFloat { switch size { case .normal: 0; case .checked: 3; case .large: 7 } }
-    private var middle: CGFloat { switch size { case .normal: 128; case .checked: 106; case .large: 100 } }
+    private var closer: CGFloat { switch size { case .normal: 3; case .large: 7 } }
+    private var middle: CGFloat { switch size { case .normal: 106; case .large: 100 } }
 
     /// Wer steht wo und biegt links ab?
     static func cars(_ s: JunctionScene) -> [(car: Car, turnsLeft: Bool)] {

@@ -43,6 +43,7 @@
 "exam.failedShort" = "niezdany";
 "exam.fiveNote" = "Jeśli auto stoi przed linią mimo dobrego wyniku, dwa pytania za 5\U00A0punktów były błędne.";
 "exam.fiveRule" = "Dwa błędne pytania za 5\U00A0punktów zawsze oznaczają: niezdany (niemiecka FeV, załącznik 7).";
+"exam.fivesLine" = "Dwa błędne pytania za 5\U00A0punktów";
 "exam.freeLeft" = "Darmowe egzaminy próbne na dziś: %ld";
 "exam.freeUsed" = "Dzisiejszy darmowy egzamin jest wykorzystany. Jutro będzie nowy.";
 "exam.history" = "Poprzednie egzaminy";
@@ -110,14 +111,11 @@
 "limit.left.one" = "Darmowe pytania na dziś: %ld";
 "limit.text" = "Jutro znowu %ld\U00A0darmowych pytań. „Do egzaminu” znosi limit.";
 "limit.title" = "Darmowe pytania na dziś (%ld) są zrobione.";
-"me.about" = "termin przybliżony";
 "me.auto" = "automatycznie";
 "me.change" = "zmień";
 "me.consent.given" = "Cofnij zgodę na zdjęcia znaków";
 "me.consent.none" = "Brak zgody na zdjęcia. Zapytamy przed następnym zdjęciem.";
 "me.contentLanguage" = "Język pytań";
-"me.daysLeft" = "pozostało dni: %ld";
-"me.daysLeft.one" = "pozostał %ld\U00A0dzień";
 "me.delete" = "Usuń wszystkie dane";
 "me.delete.msg" = "Usunięte zostaną postępy, zapisane pytania, egzaminy próbne, termin egzaminu, przypomnienie, wyniki znaków i twoja zgoda. Zakup pozostaje w Apple, a wykorzystane darmowe zdjęcia pozostają policzone.";
 "me.delete.title" = "Usunąć wszystkie dane?";
@@ -130,7 +128,6 @@
 "me.legsDone" = "zaliczone etapy: %ld";
 "me.legsDone.one" = "%ld\U00A0etap zaliczony";
 "me.local" = "Twoje postępy są na tym iPhonie, bez konta i bez reklam. Tylko gdy fotografujesz znak, to jedno zdjęcie trafia do %@ w celu rozpoznania.";
-"me.noDate" = "brak";
 "me.noDateYet" = "Jeszcze bez terminu";
 "me.owned" = "odblokowane";
 "me.perDay" = "Pytania dziennie";
@@ -194,7 +191,6 @@
 "quiz.flag" = "Zapisz pytanie";
 "quiz.minutesLeft" = "jeszcze %ld\U00A0min ćwiczenia";
 "quiz.next" = "Dalej";
-"quiz.points" = "pkt";
 "quiz.quit.msg" = "Twoje dotychczasowe odpowiedzi zostają zapisane.";
 "quiz.quit.title" = "Zakończyć rundę?";
 "quiz.quit.yes" = "Zakończ";
@@ -202,7 +198,7 @@
 "quiz.rule" = "Zasada";
 "quiz.scene.a11y" = "Skrzyżowanie z góry: twój samochód jest żółty i jedzie z dołu.";
 "quiz.several" = "Możliwa więcej niż jedna odpowiedź, %ld\U00A0pkt";
-"quiz.state.missed" = "To też poprawna odpowiedź";
+"quiz.state.missed" = "Pominięta";
 "quiz.state.right" = "Dobrze";
 "quiz.state.wrong" = "Błędnie wybrane";
 "quiz.submit.msg" = "Odpowiedziano na wszystkie %ld\U00A0pytań. Potem nic już nie zmienisz.";
@@ -221,6 +217,7 @@
 "result.cost" = "Co kosztowało punkty";
 "result.failed" = "Niezdany.";
 "result.kicker" = "Egzamin próbny z %@";
+"result.mistake" = "%@, %ld\U00A0pkt ujemnych";
 "result.noDetail" = "Dla tego egzaminu nie zapisano odpowiedzi.";
 "result.noMistakes" = "Bez błędów. Wszystko dobrze.";
 "result.ok" = "%ld z maks. %ld\U00A0punktów ujemnych.";

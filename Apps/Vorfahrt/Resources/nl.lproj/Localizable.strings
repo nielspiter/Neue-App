@@ -43,6 +43,7 @@
 "exam.failedShort" = "gezakt";
 "exam.fiveNote" = "Staat de auto vóór de streep terwijl de punten genoeg waren, dan waren twee vragen van 5\U00A0punten fout.";
 "exam.fiveRule" = "Twee foute vragen van 5\U00A0punten betekenen altijd: gezakt (Duitse FeV, bijlage 7).";
+"exam.fivesLine" = "Twee vragen van 5\U00A0punten fout";
 "exam.freeLeft" = "Vandaag nog %ld\U00A0gratis proefexamen";
 "exam.freeUsed" = "Het gratis examen van vandaag is op. Morgen is er een nieuw.";
 "exam.history" = "Eerdere examens";
@@ -110,14 +111,11 @@
 "limit.left.one" = "Vandaag nog %ld\U00A0gratis vraag";
 "limit.text" = "Morgen krijg je weer %ld\U00A0gratis vragen. ‘Tot je examen’ heft de limiet op.";
 "limit.title" = "Je %ld\U00A0gratis vragen van vandaag zijn klaar.";
-"me.about" = "datum bij benadering";
 "me.auto" = "automatisch";
 "me.change" = "wijzigen";
 "me.consent.given" = "Toestemming voor bordfoto’s intrekken";
 "me.consent.none" = "Geen toestemming voor bordfoto’s. Je wordt gevraagd vóór de volgende foto.";
 "me.contentLanguage" = "Taal van de vragen";
-"me.daysLeft" = "nog %ld\U00A0dagen";
-"me.daysLeft.one" = "nog %ld\U00A0dag";
 "me.delete" = "Alle gegevens wissen";
 "me.delete.msg" = "Gewist worden je voortgang, bewaarde vragen, proefexamens, examendatum, herinnering, opgeslagen bordresultaten en je toestemming. Je aankoop blijft bij Apple, gebruikte gratis foto’s blijven geteld.";
 "me.delete.title" = "Alle gegevens wissen?";
@@ -130,7 +128,6 @@
 "me.legsDone" = "%ld\U00A0etappes klaar";
 "me.legsDone.one" = "%ld\U00A0etappe klaar";
 "me.local" = "Je voortgang staat op deze iPhone, zonder account en zonder reclame. Alleen als je een bord fotografeert, gaat die ene foto naar %@ voor herkenning.";
-"me.noDate" = "open";
 "me.noDateYet" = "Nog geen datum";
 "me.owned" = "ontgrendeld";
 "me.perDay" = "Vragen per dag";
@@ -194,7 +191,6 @@
 "quiz.flag" = "Vraag bewaren";
 "quiz.minutesLeft" = "nog %ld\U00A0min oefentijd";
 "quiz.next" = "Verder";
-"quiz.points" = "punten";
 "quiz.quit.msg" = "Je antwoorden tot nu toe blijven bewaard.";
 "quiz.quit.title" = "Ronde stoppen?";
 "quiz.quit.yes" = "Stoppen";
@@ -202,7 +198,7 @@
 "quiz.rule" = "De regel erachter";
 "quiz.scene.a11y" = "Kruispunt van boven: jouw auto is geel en komt van onderen.";
 "quiz.several" = "Meerdere antwoorden mogelijk, %ld\U00A0punten";
-"quiz.state.missed" = "Hoort er ook bij";
+"quiz.state.missed" = "Gemist";
 "quiz.state.right" = "Goed";
 "quiz.state.wrong" = "Fout gekozen";
 "quiz.submit.msg" = "Alle %ld\U00A0vragen zijn beantwoord. Daarna kun je niets meer wijzigen.";
@@ -221,6 +217,7 @@
 "result.cost" = "Wat punten kostte";
 "result.failed" = "Niet geslaagd.";
 "result.kicker" = "Proefexamen van %@";
+"result.mistake" = "%@, %ld\U00A0foutpunten";
 "result.noDetail" = "Van dit examen zijn geen losse antwoorden bewaard.";
 "result.noMistakes" = "Geen fouten. Alle vragen goed.";
 "result.ok" = "%ld van maximaal %ld\U00A0foutpunten.";

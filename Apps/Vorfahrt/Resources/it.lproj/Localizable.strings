@@ -43,6 +43,7 @@
 "exam.failedShort" = "bocciato";
 "exam.fiveNote" = "Se l’auto resta prima della linea anche se i punti bastavano, erano sbagliate due domande da 5\U00A0punti.";
 "exam.fiveRule" = "Due domande da 5\U00A0punti sbagliate significano sempre: non superato (FeV tedesca, allegato 7).";
+"exam.fivesLine" = "Due domande da 5\U00A0punti sbagliate";
 "exam.freeLeft" = "Oggi ancora %ld\U00A0esame di prova gratis";
 "exam.freeUsed" = "L’esame gratis di oggi è già usato. Domani ce n’è un altro.";
 "exam.history" = "Esami precedenti";
@@ -110,14 +111,11 @@
 "limit.left.one" = "Oggi ancora %ld\U00A0domanda gratis";
 "limit.text" = "Domani altre %ld\U00A0domande gratis. «Fino all’esame» toglie il limite.";
 "limit.title" = "Hai finito le %ld\U00A0domande gratis di oggi.";
-"me.about" = "data approssimativa";
 "me.auto" = "automatico";
 "me.change" = "modifica";
 "me.consent.given" = "Revoca il consenso per le foto";
 "me.consent.none" = "Nessun consenso per le foto. Ti verrà chiesto prima della prossima.";
 "me.contentLanguage" = "Lingua delle domande";
-"me.daysLeft" = "mancano %ld\U00A0giorni";
-"me.daysLeft.one" = "manca %ld\U00A0giorno";
 "me.delete" = "Elimina tutti i dati";
 "me.delete.msg" = "Vengono eliminati progressi, domande salvate, esami di prova, data d’esame, promemoria, risultati dei cartelli e il tuo consenso. Il tuo acquisto resta presso Apple, le foto gratis usate restano conteggiate.";
 "me.delete.title" = "Eliminare tutti i dati?";
@@ -130,7 +128,6 @@
 "me.legsDone" = "%ld\U00A0tappe fatte";
 "me.legsDone.one" = "%ld\U00A0tappa fatta";
 "me.local" = "I tuoi progressi sono su questo iPhone, senza account né pubblicità. Solo quando fotografi un cartello, quella foto va a %@ per il riconoscimento.";
-"me.noDate" = "da fissare";
 "me.noDateYet" = "Ancora nessuna data";
 "me.owned" = "sbloccato";
 "me.perDay" = "Domande al giorno";
@@ -194,7 +191,6 @@
 "quiz.flag" = "Salva domanda";
 "quiz.minutesLeft" = "ancora %ld\U00A0min di prova";
 "quiz.next" = "Avanti";
-"quiz.points" = "punti";
 "quiz.quit.msg" = "Le tue risposte fin qui restano salvate.";
 "quiz.quit.title" = "Terminare il giro?";
 "quiz.quit.yes" = "Termina";
@@ -202,7 +198,7 @@
 "quiz.rule" = "La regola";
 "quiz.scene.a11y" = "Incrocio dall’alto: la tua auto è gialla e arriva dal basso.";
 "quiz.several" = "Più risposte possibili, %ld\U00A0punti";
-"quiz.state.missed" = "Anche questa è giusta";
+"quiz.state.missed" = "Mancava";
 "quiz.state.right" = "Giusto";
 "quiz.state.wrong" = "Scelta sbagliata";
 "quiz.submit.msg" = "Hai risposto a tutte le %ld\U00A0domande. Dopo non potrai più cambiare nulla.";
@@ -221,6 +217,7 @@
 "result.cost" = "Cosa è costato punti";
 "result.failed" = "Non superato.";
 "result.kicker" = "Esame di prova del %@";
+"result.mistake" = "%@, %ld\U00A0punti di errore";
 "result.noDetail" = "Per questo esame non sono salvate le singole risposte.";
 "result.noMistakes" = "Nessun errore. Tutte le domande giuste.";
 "result.ok" = "%ld su massimo %ld\U00A0punti di errore.";

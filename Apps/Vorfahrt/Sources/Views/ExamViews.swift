@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Prüfung: was belegt ist (gesehene Fragen, geübte Themen, Fehler), ab der Hälfte der Fragen dazu die Schätzung mit ihrem Vorbehalt, die letzten drei Übungsprüfungen als Fahrspuren vor und
-/// hinter der Ziellinie und der Knopf, den das Urteil empfiehlt. Rechenweg, Regeln und deren Stand stehen hinter „So rechnen wir“.
+/// Prüfung: das Urteil und zwei kurze Zeilen (Schätzung und ihr Vorbehalt; vor der Hälfte der Fragen stattdessen das Belegte), die letzten
+/// drei Übungsprüfungen als Fahrspuren vor und hinter der Ziellinie und die beiden Knöpfe. Alles Weitere steht hinter „So rechnen wir“.
 struct ExamHomeView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -13,6 +13,8 @@ struct ExamHomeView: View {
     @State private var showAll = false
 
     private static let laneCount = 3
+    /// Abstand über und unter den Fahrspuren.
+    static let gap: CGFloat = 16
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
@@ -43,8 +45,8 @@ struct ExamHomeView: View {
                     }
                     .padding(.horizontal, 24).padding(.top, 20)
                 } else {
-                    results.padding(.top, 20)
-                    actions.padding(.top, 20)
+                    results.padding(.top, Self.gap)
+                    actions.padding(.top, Self.gap)
                 }
             }
             .padding(.top, ScreenTitle.top).padding(.bottom, 32)
@@ -66,18 +68,19 @@ struct ExamHomeView: View {
                 }
             }
             button
-            Text(note)
+            Text(Self.note(store, hasAccess: core.purchases.hasAccess))
                 .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 24)
     }
 
-    private var note: String {
-        if freeUsedUp { return T("exam.freeUsed") }
+    /// Eigene Fragen und, ohne Vollversion, wie viele Übungsprüfungen heute noch frei sind.
+    static func note(_ store: LearningStore, hasAccess: Bool, now: Date = .now) -> String {
         let own = T("exam.own", store.examRules.count)
-        guard !core.purchases.hasAccess, store.data.openExam == nil else { return own }
-        return own + ". " + T("exam.freeLeft", FreeLimits.examsPerDay - store.examsToday()) + "."
+        guard !hasAccess, store.data.openExam == nil else { return own }
+        let left = FreeLimits.examsPerDay - store.examsToday(now: now)
+        return left > 0 ? own + ". " + T("exam.freeLeft", left) + "." : T("exam.freeUsed")
     }
 
     private var howButton: some View {
@@ -93,7 +96,8 @@ struct ExamHomeView: View {
 
     private var how: some View {
         let rules = store.examRules
-        var lines: [String] = []
+        var lines = Self.statement(store).behind
+        if let focus { lines.append(T("exam.shakiest", T(focus.titleKey))) }
         if store.hasEstimate {
             let r = store.readiness
             lines.append(T("exam.basis", r.answers) + " " + T("today.certainty", T("certainty.\(r.confidence)")) + ".")
@@ -132,13 +136,11 @@ struct ExamHomeView: View {
             Text(store.hasEstimate ? T("exam.level.\(level.rawValue)") : T("today.noEstimate"))
                 .font(AppFont.number(28)).tracking(-0.6).foregroundStyle(Palette.ink)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            // Erst der Satz zum Urteil samt Vorbehalt, dann das Belegte; das Thema ist das des Knopfs darunter.
+            // Zwei kurze Zeilen. Der Vorbehalt steht immer offen neben den Prozenten; was am unsichersten ist, sagt der Knopf darunter.
             let s = Self.statement(store)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(s.main).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                if let caveat = s.caveat { Text(caveat).font(AppFont.body).foregroundStyle(Palette.ink) }
-                if let facts = s.facts { Text(facts).font(AppFont.body).foregroundStyle(Palette.muted) }
-                if let focus { Text(T("exam.shakiest", T(focus.titleKey))).font(AppFont.body).foregroundStyle(Palette.muted) }
+                ForEach(s.below, id: \.self) { Text($0).font(AppFont.text(13, relativeTo: .footnote)).foregroundStyle(Palette.muted) }
                 if showsNewRules { Text(T("exam.stand")).font(AppFont.body).foregroundStyle(Palette.ink).padding(.top, 6) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -150,6 +152,10 @@ struct ExamHomeView: View {
         let main: String
         let caveat: String?
         let facts: String?
+        /// Offen unter dem ersten Satz: der Vorbehalt, ohne Schätzung das Belegte.
+        var below: [String] { [caveat ?? facts].compactMap { $0 } }
+        /// Hinter „So rechnen wir“: das Belegte, sobald eine Schätzung da ist.
+        var behind: [String] { caveat == nil ? [] : [facts].compactMap { $0 } }
     }
 
     /// Prozente stehen nur da, wenn genug Fragen gesehen sind, und dann immer mit dem Vorbehalt daneben.
@@ -333,12 +339,16 @@ struct ExamRunView: View {
 
     private func askQuit() {
         typing = false
-        // Gratis zählt die begonnene Prüfung für heute; das steht da, bevor jemand sie verwirft.
-        let used = store.practiceLimit != nil && draft.answeredCount > 0
-        notice = Notice(title: T("exam.quit.title"), text: T("exam.quit.msg") + (used ? " " + T("exam.quit.free") : ""), actions: [
+        notice = Notice(title: T("exam.quit.title"), text: Self.quitText(draft, limited: store.practiceLimit != nil), actions: [
             .init(title: T("exam.quit.later")) { dismiss() },
             .init(title: T("exam.quit.discard"), weight: .danger) { submitted = true; store.discardExam(draft); dismiss() }
         ])
+    }
+
+    /// Gratis zählt die begonnene Prüfung für ihren Starttag; das steht da, bevor jemand sie verwirft. Eine von gestern kostet heute nichts.
+    static func quitText(_ draft: ExamDraft, limited: Bool, now: Date = .now) -> String {
+        let used = limited && draft.answeredCount > 0 && Calendar.current.isDate(draft.start, inSameDayAs: now)
+        return T("exam.quit.msg") + (used ? " " + T("exam.quit.free") : "")
     }
 
     private func askSubmit() {
@@ -477,6 +487,7 @@ struct ExamResultView: View {
     let onDone: () -> Void
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let wrong = record.wrong(in: store.bank).sorted { $0.points > $1.points }
@@ -490,8 +501,8 @@ struct ExamResultView: View {
                         Text(T("result.kicker", RoadText.glued(record.date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)))))
                             .font(AppFont.body).foregroundStyle(Palette.muted)
                         Text(record.passed ? T("result.passed") : T("result.failed"))
-                            .font(AppFont.number(52)).tracking(-1.5).foregroundStyle(Palette.ink)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility1).minimumScaleFactor(0.6)
+                            .font(AppFont.number(40)).tracking(-1.2).foregroundStyle(Palette.ink)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.6)
                             .padding(.top, 2).accessibilityAddTraits(.isHeader)
                         Text(Self.summary(record)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
@@ -539,7 +550,7 @@ struct ExamResultView: View {
             Text(T("result.noMistakes")).font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 28)
         } else {
             Text(T("result.cost")).font(AppFont.section).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader).padding(.top, 32)
+                .accessibilityAddTraits(.isHeader).padding(.top, 24)
             // Gleich unter der Überschrift, wie nach einer Etappe: Am Seitenende stand der Satz halb am Fuß.
             if isLatest, wrong.contains(where: { !(record.answers?[$0.id] ?? ExamAnswer()).isEmpty }) {
                 Text(T("result.back")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
@@ -566,7 +577,7 @@ struct ExamResultView: View {
     }
 }
 
-/// Eine falsche Frage: was angekreuzt war und was richtig ist; Antippen zeigt Zeichen und Begründung.
+/// Eine falsche Frage mit Thema und Fehlerpunkten; Antippen zeigt, was angekreuzt war, was richtig ist, Zeichen und Begründung.
 struct MistakeRow: View {
     enum Kind: Equatable { case wrong, right, missed }
     struct Line: Equatable { let text: String; let kind: Kind }
@@ -574,23 +585,18 @@ struct MistakeRow: View {
     let question: Question
     let answer: ExamAnswer
     @State private var open = false
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 14))
         Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
             VStack(alignment: .leading, spacing: 8) {
-                layout {
-                    Text(question.text).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    Text(question.text).font(AppFont.text(16, weight: .semibold)).foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text("\(question.points)\u{00A0}" + T("quiz.points")).font(AppFont.body).foregroundStyle(Palette.muted)
-                        .lineLimit(1).fixedSize()
-                    Chevron(symbol: open ? "chevron.up" : "chevron.down")
+                    Chevron(symbol: Self.arrow(open: open))
                 }
-                Text(Self.topic(question)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                ForEach(Array(Self.lines(question, answer).enumerated()), id: \.offset) { _, l in line(l) }
+                Text(Self.detail(question)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                 if open {
+                    ForEach(Array(Self.lines(question, answer).enumerated()), id: \.offset) { _, l in line(l) }
                     if let sign = question.sign { SignView(number: sign, size: 72).padding(.top, 4) }
                     Text(question.explanation).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                 }
@@ -615,6 +621,12 @@ struct MistakeRow: View {
             }
         }
     }
+
+    /// Pfeil nach unten = hier geht es auf, nach oben = hier geht es zu.
+    static func arrow(open: Bool) -> String { open ? "chevron.up" : "chevron.down" }
+
+    /// „Eignung, 5 Fehlerpunkte“, immer zu sehen.
+    static func detail(_ q: Question) -> String { T("result.mistake", topic(q), q.points) }
 
     /// Thema der Frage; die Ladentexte versprechen es je Fehler.
     static func topic(_ q: Question) -> String { T(q.topic.titleKey) }

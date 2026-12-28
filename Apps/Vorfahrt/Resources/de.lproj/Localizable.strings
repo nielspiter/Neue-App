@@ -43,6 +43,7 @@
 "exam.failedShort" = "nicht bestanden";
 "exam.fiveNote" = "Wo das Auto trotz genug Punkten vor der Linie steht, waren zwei Fragen mit 5\U00A0Punkten falsch.";
 "exam.fiveRule" = "Zwei falsche Fragen mit 5\U00A0Punkten heißen immer: nicht bestanden (FeV Anlage 7).";
+"exam.fivesLine" = "Zwei 5-Punkte-Fragen falsch";
 "exam.freeLeft" = "Heute noch %ld\U00A0Übungsprüfung gratis";
 "exam.freeUsed" = "Die Gratis-Prüfung für heute ist verbraucht. Morgen gibt es eine neue.";
 "exam.history" = "Bisherige Prüfungen";
@@ -110,14 +111,11 @@
 "limit.left.one" = "Heute noch %ld\U00A0Gratis-Frage";
 "limit.text" = "Morgen geht es mit %ld\U00A0neuen Gratis-Fragen weiter. Ohne Grenze üben Sie mit „Bis zur Prüfung“.";
 "limit.title" = "Ihre %ld\U00A0Gratis-Fragen für heute sind geschafft.";
-"me.about" = "ungefährer Termin";
 "me.auto" = "automatisch";
 "me.change" = "ändern";
 "me.consent.given" = "Zustimmung für Schild-Fotos zurücknehmen";
 "me.consent.none" = "Keine Zustimmung für Schild-Fotos. Vor dem nächsten Foto werden Sie gefragt.";
 "me.contentLanguage" = "Sprache der Fragen";
-"me.daysLeft" = "noch %ld\U00A0Tage";
-"me.daysLeft.one" = "noch %ld\U00A0Tag";
 "me.delete" = "Alle Daten löschen";
 "me.delete.msg" = "Gelöscht werden Lernstand, gemerkte Fragen, Übungsprüfungen, Prüfungstermin, Erinnerung, gespeicherte Schild-Ergebnisse und Ihre Zustimmung. Ihr Kauf bleibt bei Apple bestehen, verbrauchte Gratis-Fotos bleiben gezählt.";
 "me.delete.title" = "Alle Daten löschen?";
@@ -130,7 +128,6 @@
 "me.legsDone" = "%ld\U00A0Etappen geschafft";
 "me.legsDone.one" = "%ld\U00A0Etappe geschafft";
 "me.local" = "Ihr Lernstand liegt auf diesem iPhone, ohne Konto und ohne Werbung. Nur wenn Sie ein Schild fotografieren, geht dieses eine Foto zur Erkennung an %@.";
-"me.noDate" = "offen";
 "me.noDateYet" = "Noch kein Termin";
 "me.owned" = "freigeschaltet";
 "me.perDay" = "Fragen am Tag";
@@ -194,7 +191,6 @@
 "quiz.flag" = "Frage merken";
 "quiz.minutesLeft" = "noch %ld\U00A0Min. Übungszeit";
 "quiz.next" = "Weiter";
-"quiz.points" = "Punkte";
 "quiz.quit.msg" = "Ihre Antworten bis hierher bleiben gespeichert.";
 "quiz.quit.title" = "Runde beenden?";
 "quiz.quit.yes" = "Beenden";
@@ -202,7 +198,7 @@
 "quiz.rule" = "Regel dazu";
 "quiz.scene.a11y" = "Kreuzung von oben: Ihr Auto ist gelb und kommt von unten.";
 "quiz.several" = "Mehrere Antworten möglich, %ld\U00A0Punkte";
-"quiz.state.missed" = "Gehört auch dazu";
+"quiz.state.missed" = "Fehlte";
 "quiz.state.right" = "Richtig";
 "quiz.state.wrong" = "Falsch gewählt";
 "quiz.submit.msg" = "Alle %ld\U00A0Fragen sind beantwortet. Danach können Sie nichts mehr ändern.";
@@ -221,6 +217,7 @@
 "result.cost" = "Was Punkte gekostet hat";
 "result.failed" = "Nicht bestanden.";
 "result.kicker" = "Übungsprüfung vom %@";
+"result.mistake" = "%@, %ld\U00A0Fehlerpunkte";
 "result.noDetail" = "Zu dieser Prüfung sind keine einzelnen Antworten gespeichert.";
 "result.noMistakes" = "Keine Fehler. Alle Fragen richtig.";
 "result.ok" = "%ld von höchstens %ld\U00A0Fehlerpunkten.";

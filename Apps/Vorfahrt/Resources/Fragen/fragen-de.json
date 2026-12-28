@@ -837,7 +837,7 @@
     "why": "Dort warnt es zu spät, und Sie stehen in Gefahr."
    }
   ],
-  "explanation": "Richtwerte: innerorts etwa 50 m, außerorts etwa 100 m, Autobahn etwa 200 m. Warnweste anziehen, hinter die Schutzplanke (Pflicht zum Absichern: StVO § 15)."
+  "explanation": "Richtwerte: innerorts etwa 50 m, außerorts etwa 100 m, Autobahn etwa 200 m. StVO § 15 nennt etwa 100 m bei schnellem Verkehr; auf der Autobahn sind rund 200 m üblich. Warnweste anziehen, hinter die Schutzplanke."
  },
  {
   "id": "b03",
@@ -1972,7 +1972,7 @@
     "why": "Ein auffahrendes Auto trifft Sie sonst im Wagen."
    }
   ],
-  "explanation": "Erst sichern: Warnblinker, Weste, raus auf der vom Verkehr abgewandten Seite, hinter die Schutzplanke, dann Warndreieck und Notruf (StVO § 15)."
+  "explanation": "Erst sichern: Warnblinker, Weste, raus auf der vom Verkehr abgewandten Seite, hinter die Schutzplanke, dann Warndreieck und Notruf (Warnblinker und Warndreieck: StVO § 15)."
  },
  {
   "id": "b09",

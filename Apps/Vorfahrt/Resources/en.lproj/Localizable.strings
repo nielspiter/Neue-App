@@ -43,6 +43,7 @@
 "exam.failedShort" = "failed";
 "exam.fiveNote" = "Where the car stops short of the line despite few enough points, two 5-point questions were wrong.";
 "exam.fiveRule" = "Two wrong 5-point questions always mean: not passed (German FeV, Annex 7).";
+"exam.fivesLine" = "Two 5-point questions wrong";
 "exam.freeLeft" = "%ld\U00A0free practice exam left today";
 "exam.freeUsed" = "You’ve used today’s free exam. There’s a new one tomorrow.";
 "exam.history" = "Past exams";
@@ -110,14 +111,11 @@
 "limit.left.one" = "%ld\U00A0free question left today";
 "limit.text" = "Tomorrow you get %ld\U00A0free questions again. “Until your exam” lifts the limit.";
 "limit.title" = "You’ve done today’s %ld\U00A0free questions.";
-"me.about" = "approximate date";
 "me.auto" = "automatic";
 "me.change" = "change";
 "me.consent.given" = "Withdraw consent for sign photos";
 "me.consent.none" = "No consent for sign photos. You will be asked before the next photo.";
 "me.contentLanguage" = "Language of questions";
-"me.daysLeft" = "%ld\U00A0days left";
-"me.daysLeft.one" = "%ld\U00A0day left";
 "me.delete" = "Delete all data";
 "me.delete.msg" = "This deletes your progress, saved questions, practice exams, exam date, reminder, stored sign results and your consent. Your purchase stays with Apple, used free photos stay counted.";
 "me.delete.title" = "Delete all data?";
@@ -130,7 +128,6 @@
 "me.legsDone" = "%ld\U00A0stages done";
 "me.legsDone.one" = "%ld\U00A0stage done";
 "me.local" = "Your progress is on this iPhone, with no account and no ads. Only when you photograph a sign does that one photo go to %@ for recognition.";
-"me.noDate" = "not set";
 "me.noDateYet" = "No date yet";
 "me.owned" = "unlocked";
 "me.perDay" = "Questions a day";
@@ -194,7 +191,6 @@
 "quiz.flag" = "Save question";
 "quiz.minutesLeft" = "%ld\U00A0min practice time left";
 "quiz.next" = "Next";
-"quiz.points" = "points";
 "quiz.quit.msg" = "Your answers so far stay saved.";
 "quiz.quit.title" = "End this round?";
 "quiz.quit.yes" = "End";
@@ -202,7 +198,7 @@
 "quiz.rule" = "The rule behind it";
 "quiz.scene.a11y" = "Junction from above: your car is yellow and comes from below.";
 "quiz.several" = "More than one answer possible, %ld\U00A0points";
-"quiz.state.missed" = "This one belongs too";
+"quiz.state.missed" = "Missed";
 "quiz.state.right" = "Correct";
 "quiz.state.wrong" = "Wrongly chosen";
 "quiz.submit.msg" = "All %ld\U00A0questions are answered. You can’t change anything afterwards.";
@@ -221,6 +217,7 @@
 "result.cost" = "What cost points";
 "result.failed" = "Not passed.";
 "result.kicker" = "Practice exam of %@";
+"result.mistake" = "%@, %ld\U00A0error points";
 "result.noDetail" = "No individual answers are stored for this exam.";
 "result.noMistakes" = "No mistakes. All questions correct.";
 "result.ok" = "%ld of at most %ld\U00A0error points.";

@@ -43,6 +43,7 @@
 "exam.failedShort" = "échoué";
 "exam.fiveNote" = "Si la voiture s’arrête avant la ligne malgré un total suffisant, c’est que deux questions à 5\U00A0points étaient fausses.";
 "exam.fiveRule" = "Deux questions à 5\U00A0points fausses signifient toujours\U00A0: échec (FeV allemande, annexe 7).";
+"exam.fivesLine" = "Deux questions à 5\U00A0points fausses";
 "exam.freeLeft" = "Encore %ld\U00A0examen blanc gratuit aujourd’hui";
 "exam.freeUsed" = "L’examen gratuit d’aujourd’hui est utilisé. Il y en aura un nouveau demain.";
 "exam.history" = "Examens passés";
@@ -110,14 +111,11 @@
 "limit.left.one" = "Encore %ld\U00A0question gratuite aujourd’hui";
 "limit.text" = "Demain, %ld\U00A0nouvelles questions gratuites. « Jusqu’à l’examen\U00A0» supprime la limite.";
 "limit.title" = "Vos %ld\U00A0questions gratuites du jour sont terminées.";
-"me.about" = "date approximative";
 "me.auto" = "automatique";
 "me.change" = "modifier";
 "me.consent.given" = "Retirer le consentement pour les photos";
 "me.consent.none" = "Pas de consentement pour les photos. La question vous sera posée avant la prochaine.";
 "me.contentLanguage" = "Langue des questions";
-"me.daysLeft" = "encore %ld\U00A0jours";
-"me.daysLeft.one" = "encore %ld\U00A0jour";
 "me.delete" = "Supprimer toutes les données";
 "me.delete.msg" = "Sont supprimés\U00A0: progression, questions marquées, examens blancs, date d’examen, rappel, résultats de panneaux et votre consentement. Votre achat reste chez Apple, les photos gratuites utilisées restent comptées.";
 "me.delete.title" = "Supprimer toutes les données\U00A0?";
@@ -130,7 +128,6 @@
 "me.legsDone" = "%ld\U00A0étapes terminées";
 "me.legsDone.one" = "%ld\U00A0étape terminée";
 "me.local" = "Votre progression se trouve sur cet iPhone, sans compte ni publicité. Seule la photo d’un panneau que vous prenez est envoyée à %@ pour la reconnaissance.";
-"me.noDate" = "à fixer";
 "me.noDateYet" = "Pas encore de date";
 "me.owned" = "débloqué";
 "me.perDay" = "Questions par jour";
@@ -194,7 +191,6 @@
 "quiz.flag" = "Marquer la question";
 "quiz.minutesLeft" = "encore %ld\U00A0min d’entraînement";
 "quiz.next" = "Suivant";
-"quiz.points" = "points";
 "quiz.quit.msg" = "Vos réponses jusqu’ici restent enregistrées.";
 "quiz.quit.title" = "Arrêter la série\U00A0?";
 "quiz.quit.yes" = "Arrêter";
@@ -202,7 +198,7 @@
 "quiz.rule" = "La règle";
 "quiz.scene.a11y" = "Carrefour vu d’en haut\U00A0: votre voiture est jaune et arrive par le bas.";
 "quiz.several" = "Plusieurs réponses possibles, %ld\U00A0points";
-"quiz.state.missed" = "Elle en fait aussi partie";
+"quiz.state.missed" = "Oubliée";
 "quiz.state.right" = "Juste";
 "quiz.state.wrong" = "Choisie à tort";
 "quiz.submit.msg" = "Vous avez répondu aux %ld\U00A0questions. Vous ne pourrez plus rien modifier.";
@@ -221,6 +217,7 @@
 "result.cost" = "Ce qui a coûté des points";
 "result.failed" = "Non réussi.";
 "result.kicker" = "Examen blanc du %@";
+"result.mistake" = "%@, %ld\U00A0points de faute";
 "result.noDetail" = "Aucune réponse détaillée n’est enregistrée pour cet examen.";
 "result.noMistakes" = "Aucune erreur. Toutes les questions sont justes.";
 "result.ok" = "%ld\U00A0points de faute sur %ld\U00A0au plus.";

@@ -837,7 +837,7 @@
     "why": "There it warns too late, and you stand in danger."
    }
   ],
-  "explanation": "Guide values: in town about 50 m, outside towns about 100 m, motorway about 200 m. Wear a safety vest, get behind the barrier (duty to secure the vehicle: StVO § 15)."
+  "explanation": "Guide values: in town about 50 m, outside towns about 100 m, motorway about 200 m. StVO § 15 names about 100 m for fast traffic; on the motorway about 200 m is common practice. Wear a safety vest, get behind the barrier."
  },
  {
   "id": "b03",
@@ -1972,7 +1972,7 @@
     "why": "A car running into yours would hit you inside."
    }
   ],
-  "explanation": "Secure first: hazard lights, vest, get out on the side away from traffic, behind the barrier, then warning triangle and emergency call (StVO § 15)."
+  "explanation": "Secure first: hazard lights, vest, get out on the side away from traffic, behind the barrier, then warning triangle and emergency call (hazard lights and warning triangle: StVO § 15)."
  },
  {
   "id": "b09",
