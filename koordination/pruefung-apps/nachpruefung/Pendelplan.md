@@ -85,3 +85,66 @@ Häufigkeit: jede Foto-Auswertung. Lösung (Kern): Ordner ausschließen, vollen 
 - KMK-Dateien für 13 Länder (kmk.org im Netz gesperrt).
 - Datenschutz- und Hilfeseite haben noch Platzhalter für Name, Anschrift und E-Mail (Sache des Inhabers).
 - Wartet auf Fotos: Oberfläche nach dem Umbau.
+
+## 28.12., Funktion nach Lauf 1
+
+Nachprüfer: frischer Unter-Agent, hat nichts gebaut. Nur Funktion, keine Design-Noten.
+Geprüft: `cbd6072af877ff9a83198474f345fbdb2600998a` gegen `1131d7494108659ea865be208fcb3e72675192cf`, Kern-Änderung `2937236bb8a0cabc16895ff62481c88ee0a48842`.
+
+**Urteil: Funktion am Quelltext bestanden, unter Vorbehalt.** Kein schwerer, kein mittlerer Mangel gefunden. **Der Bau ist noch nicht belegt:** GitHub-Lauf 52196635386 stand um 01:11 UTC noch in der Warteschlange (App-Bau und App-Tests nicht begonnen; Übersetzungen und Proxy grün). Schlägt er fehl, gilt das Urteil nicht.
+**Die Kern-Tests laufen dort gar nicht** (Status „skipped“, siehe N5).
+
+### 1. Gemeldete Mängel
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 | behoben | `Resources/PrivacyInfo.xcprivacy` nennt CA92.1 und C617.1 |
+| N2 | behoben (Quelltext) | Beispiel nur im Testbau mit `-shotScan` (Views/RootView.swift, `sampleLetter`). Ohne Adresse bricht der Kern vor jedem Netzzugriff ab (AI/AnalysisClient.swift, `analyzeDetailed`), die Meldung „nicht verschickt“ stimmt |
+| N3 | behoben | nachgerechnet, siehe 2. Rückfrage mit Zahl vor dem Sichern, Abbrechen speichert nichts (Views/PlanWizard.swift, `finish`) |
+| N4 | behoben | 16 Kombinationen aus Schaltern und Bereichen: Notiz und Ausgang („später“) nur nach Einschalten. Kalenderdatei bekommt gar keine Notizen. Große Vorschau, PDF und Text kommen aus denselben Zeilen (`lines()`); Schalter und Bereiche werden nicht gespeichert, es gibt also keine alten Einstellungen |
+| N5 | Hauptpunkt behoben, Test noch nie gelaufen | siehe 3 |
+| K1 | behoben | 60.801 zufällige Ausgaben in 3.000 Listen, siehe 2 |
+| K2, K3 | behoben | ohne Datum ist „Sichern“ gesperrt, fremder Betrag bleibt leer (Views/ExpensesScreen.swift, `missesDay`, `foreign`) |
+| K4 | behoben | siehe 2 |
+| K5 | behoben | siehe 2 |
+| K6, K7, K9 | behoben | Hinweise vorhanden, 8 Sprachen |
+| K8 | behoben | Model/Records.swift, `FamilyEvent.range`, `EventDays`; letzter Tag ist vor dem Sichern sichtbar und änderbar |
+| K10 | nicht eigens gelesen | nur der Test `testStoreTextsMatchTheApp` |
+
+### 2. Eigene Rechnung (Linux, echte Rechen-Dateien)
+1.200 Zufallsreihen über je zwei Jahre ab 4.1.2027. Jede Reihe mischt Planwechsel, früheren Beginn, Ferienteilung ein und aus, Bundesland, eigene Ferien und Tausch. Eigene Buchführung der vergangenen Nächte, alle sechs Rhythmen.
+
+| Prüfung | Fälle | Fehler |
+|---|---|---|
+| Vergangenheit bleibt bei Planwechsel | 8.513 | 0 |
+| Vergangenheit bleibt bei Ferienteilung, Land, eigenen Ferien | 17.347 | 0 |
+| Zahl der Nächte in der Warnung | 2.880 | 0 |
+| Berechnen der Warnung (dann Abbrechen) ändert nichts | 2.883 | 0 |
+| Nächte vor dem früheren Beginn unverändert | 898.384 | 0 |
+| Neues Muster ab dem Beginn | 366.160 | 0 |
+| Teilung ein, aus, ein am selben Tag | 174.840 | 0 |
+| Tausch: genannte Nächte / ausgeglichen | 2.970 / 2.574 | 0 |
+| Nach Sichern und Laden gleich | 5.223 | 0 |
+| Geld: Anteile, Saldo, Summen auf den Cent | 60.801 Ausgaben | 0 |
+
+Die 13 Tests aus `NachpruefungRechnungTests` liefen auch hier unter Linux ohne Fehler. Alte Tests wurden nicht geändert oder entfernt, nur neue ergänzt.
+Alte Dateien ohne die neuen Felder lassen sich lesen (`testOlderDataReadsWithoutLoss`).
+
+### 3. N5 im gemeinsamen Kern
+- **Vorhandener Ordner:** wird beim nächsten Speichern gekennzeichnet, nicht schon beim Start. Wer nach dem Update nie wieder fotografiert, behält den alten Ordner in der Sicherung.
+- **Nach `clear()`:** Der Ordner wird gelöscht; das nächste Speichern legt ihn neu an und kennzeichnet ihn vor dem Schreiben.
+- **Neue Dateien im Ordner:** Das Kennzeichen hängt am Ordner; ersetzt werden nur Dateien darin. Dasselbe Verfahren nutzt die App für ihre eigenen Daten (Model/DataStore.swift, `prepare`).
+- **Fehler oder langsamer Start:** nein. Aufruf nur nach einer erfolgreichen Auswertung, ein kleiner Schreibvorgang, Fehler werden übergangen. Beim Start läuft nichts davon.
+- **Test:** Aufbau richtig (neue Adresse je Abfrage, vorher „nein“, danach „ja“, alter Inhalt bleibt). Ohne die Änderung müsste er scheitern. **Gelaufen ist er noch nie:** Auf App-Zweigen baut `scripts/changed_apps.sh` nur die eigene App, der Schritt „Kern-Tests“ wird übersprungen.
+- **Empfehlung:** Übernahme ist vertretbar, vorher die Kern-Tests einmal auf dem Kern- oder Sammelzweig oder dem Mac laufen lassen.
+
+### 4. Kleine Mängel
+- **R1 (selten, offen aus N5):** Dateischutz „complete“ und Löschen abgelaufener Ergebnisse fehlen weiter; über 14 Tage alte Ergebnisse liegen ungenutzt auf dem iPhone, bis 80 überschritten sind oder alles gelöscht wird. Lösung: in `prune` auch nach Alter löschen. Test: 15 Tage alter Eintrag ist nach dem Speichern weg.
+- **R2 (selten):** alter Ordner erst beim nächsten Speichern gekennzeichnet, siehe 3. Lösung: beim Lesen mit kennzeichnen. Betrifft nur schon ausgelieferte Apps.
+- **R3 (selten):** Ist schon ein künftiger Plan eingetragen (ab 1.8.) und man wählt beim Ändern einen früheren künftigen Tag (5.7.), entfällt der geplante Wechsel ohne Hinweis. Vergangenes bleibt unberührt. Lösung: ein Satz im Assistenten. Test: geplanter Plan, früherer künftiger Beginn, Hinweis erscheint.
+
+### 5. Nicht prüfbar oder offen
+- Bau, 10 Tests aus `NachpruefungTests` und alle älteren App-Tests: warten auf den Lauf. Beim Lesen der geänderten Ansichten kein Typ- oder Übersetzungsfehler gefunden; das ersetzt keinen Bau. Alle fest benannten Texte sind in 8 Sprachen vorhanden, `scripts/check_strings.py`: OK.
+- Aussehen des PDF, echte Lesequalität von Briefen und Belegen.
+- Die ergänzten Ferientage sind nicht gegen eine amtliche Quelle verglichen.
+- Wartet auf Fotos: Fotosatz 52196659640.

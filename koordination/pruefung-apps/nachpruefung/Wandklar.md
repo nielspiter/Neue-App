@@ -239,3 +239,55 @@ Ausgangslage ohne weitere Angabe: Beispiel-Befund, niemand empfindlich.
 - echte KI-Antworten, Kamera, Datum aus echten iPhone-Fotos, Mitteilungen, Kauf
 - Güte der neuen Übersetzungen
 - **Wartet auf Fotos:** Der Fotolauf 52193953875 ist abgebrochen, weil der Rechner GitHub nicht erreichte (kein Fehler der App). Er muss neu gestartet werden.
+
+## 28.12., Funktion nach Lauf 2
+
+Geprüft: `0622c2d85fcbf6b150e45a3ce86ac0b9a195f549` gegen `f8dd318ea3ea71677d7f6238894ab81275e055d8`, nur die Änderungen.
+Grundlage: Code gelesen, Logik unter Linux übersetzt (77 vorhandene Tests, 0 Fehler), dazu eigene Fälle und 1.500 eigene Zufallsverläufe mit 18.000 Schritten. Die Oberfläche ist nur gelesen.
+
+**Urteil: P1 und P2 sind im Kern behoben. Kein schwerer Mangel, ein neuer mittlerer (W1): Eine falsche Antwort lässt sich nicht berichtigen, ohne etwas Unwahres zu bestätigen.**
+
+### Je Punkt
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| P1 Haken „Fachleute“ | bestanden, eine kleine Lücke (W2) | Neuer Grund, erneuter Wasserschaden im einzelnen Foto und Wachstum bringen die Warnung zurück (Models `visitHolds`) |
+| P2 Wasser-Hinweis | bestanden | In 18.000 Schritten verschwand kein Grund ohne „Ursache ist behoben“, und nie kam „selbst entfernen“ nach einem ernsten Grund. Gemischt waren Fotos, Rückfragen, Folgefotos, alte und nachgeholte Fotos, Antworten, Haken und Öffnen aus Versehen. Einzige Abweichung in einem Gegenlauf: Gleichstand der Ursachen unter 40 %, den die App nicht als Wasser wertet |
+| P3 Wieder öffnen | bestanden | „Nein, versehentlich abgeschlossen“ ändert keinen Grund (Zufallsverläufe) |
+| P4, P5 | bestanden | 400 → 0 → 300 ist „wieder da“; der Haken wird ab dem Foto beim Besuch verglichen |
+| P6, P7 | bestanden, gelesen | SpotStore:23-28; PhotoDateViews:32. Bedienung nicht geprüft |
+| Lücke a, Foto als Datei | bestanden, gelesen | Ablage beim Scheitern, Angebot beim Start (RootView:89-99), das Blatt lässt sich nicht wegwischen, „Alle Daten löschen“ entfernt die Datei |
+| Lücke b, Folgefoto ohne Netz | bestanden, gelesen | FindingResultView:491 |
+
+### Neue Mängel
+
+**W1, mittel: Ein versehentliches „Ja“ lässt sich nicht berichtigen**
+- **Häufigkeit:** gelegentlich. Neun Fragen am Stück; „nach Regen“ und „unten an der Wand“ genügen je allein.
+- **Ablauf (gerechnet):** Stelle mit „selbst entfernen“, „Ja“ bei „nach Regen“ gespeichert → Fachleute. Danach auf „Nein“ geändert, Antwort gelöscht oder neues Foto → weiter Fachleute mit „Foto oder Antworten deuten auf ein mögliches Leck“, obwohl weder Foto noch Antworten das noch tun.
+- **Finden:** Vor dem Speichern lässt sich jede Antwort frei ändern. Danach steht der Knopf direkt unter „Antworten ändern“ und ist auffindbar.
+- **Wortlaut:** passt nicht zum Versehen. Die Rückfrage verlangt „nur, wenn das Leck oder die Feuchte gefunden und behoben ist“. Wer ehrlich ist, bricht ab und bleibt bei der Fachfirma. Wer bestätigt, liest danach „Ursache behoben, von dir angegeben am …“. Das ist falsch, und es hebt auch echte Hinweise aus Fotos auf.
+- **Lösung:** Zweite Wahl in der Rückfrage, zum Beispiel „Meine Antwort war falsch“, nur wenn der Hinweis aus Antworten stammt. Sie löscht nur den gemerkten Hinweis (`waterNoted`) und die Wasser-Antworten, setzt kein Datum und lässt Hinweise aus Fotos stehen. Der Schutz bleibt, denn es ist eine ausdrückliche Angabe.
+- **Test:** 60/8/7, „Ja“, „Antwort war falsch“ → wieder „selbst entfernen“, `causeFixedAt` leer. Gegenprobe 45/25/20 mit denselben Schritten → Fachleute bleiben.
+
+| Nr. | Schwere, Häufigkeit | Was | Lösung und Test |
+|---|---|---|---|
+| W2 | klein, selten | Nach dem Haken zeigt eine neue Prüfung wieder „Jetzt handeln“ oder Wasserschaden, aber nur im ersten Bild, das Folgefoto ist milder: Der Haken bleibt. Nur wenn es denselben Grund schon vor dem Haken gab (12 von 18.000 Schritten) | In `visitHolds` die akuten Gründe aus `earlierInScan` mitzählen. Test: Wasserschaden, Haken, ruhiges Foto, Prüfung mit Wasserschaden und ruhigem Folgefoto → Warnung |
+| W3 | klein, selten | „Ursache ist behoben“ lässt sich nicht zurücknehmen | Rückgängig anbieten oder Hinweis in der Rückfrage |
+| W4 | klein, gelegentlich | Nach Wasserschaden und „behoben“ beginnt „Heute tun“ weiter mit „Läuft noch Wasser: Hahn zudrehen“, auch bei ruhigem neuem Foto, bis der Haken „Fachleute“ gesetzt ist | Satz nach „behoben“ weglassen, solange kein neuer Schaden kommt; Test dafür |
+| W5 | klein, selten | War die Fläche auf dem ersten Foto 0, bleibt langsames Wachstum unerwähnt: 0, 300, 500, 900 → „unklar“; ohne die 0 → „größer“. Die Empfehlung ist in beiden Fällen gleich | Ersten Vergleich mit dem ersten Foto über 0 beginnen; Test mit dieser Reihe |
+
+### „Ursache ist behoben“
+- **Aus Versehen antippen:** unwahrscheinlich, es braucht Knopf und Rückfrage.
+- **Neuer Hinweis danach (gerechnet):** Ein neues Foto mit 45/25/20 bringt die Warnung zurück, auch wenn der Haken „Fachleute“ schon gesetzt war. 50/20/15 bringt sie nicht zurück; das liegt unter der Schwelle und ist richtig.
+- Andere Gründe wie der Rat der KI bleiben bestehen.
+
+### Tests
+- **Geänderter Wiederkehr-Test (400, 0, 500 statt 0, 500): berechtigt.** Ohne frühere Sichtung ist nichts „wieder da“; genau das war P3. Die alte Reihe deckt `testReturnNeedsAnEarlierSighting` ab. Sonst wurde kein alter Test geändert oder entfernt.
+- `check_strings.py`: „Übersetzungen OK“.
+
+### Nicht prüfbar
+- Ob die App baut: siehe Lauf unten. Bedienung, echte KI-Antworten, Kamera und eine echte alte Datenbank.
+- **Wartet auf Fotos:** Lauf 52199566832.
+
+### Lauf
+- 52199419259 (Prüfzweig `f08895a30ea23adf55361525c82061551f4b1838`, App-Code gleich, nur Lauf-Einstellungen anders), Stand 28.12., 01:11 UTC: Übersetzungen und Vermittler grün, „App bauen (Wandklar)“ wartet noch auf einen Rechner. **Bau und iPhone-Tests sind damit nicht belegt.**
