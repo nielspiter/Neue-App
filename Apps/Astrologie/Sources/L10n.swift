@@ -39,6 +39,26 @@ enum AspektaLanguage {
         return Locale(components: parts)
     }
 
+    /// Schreibweise von Zahlen und Preisen: immer die der Texte („34,99 €“ im deutschen Satz, auch wenn im iPhone die USA eingestellt sind;
+    /// iOS nimmt sonst Komma und Punkt der Region). Das Land zählt nur, wenn man die Sprache dort spricht, etwa Deutsch in der Schweiz.
+    static var numbers: Locale { numbers(language: effective, device: .current) }
+
+    static func numbers(language: String, device: Locale) -> Locale {
+        guard let region = device.region?.identifier, homes[language]?.contains(region) == true else { return Locale(identifier: language) }
+        return locale(language: language, device: device)
+    }
+
+    private static let homes: [String: Set<String>] = [
+        "de": ["DE", "AT", "CH", "LI", "LU", "BE", "IT"],
+        "en": ["US", "GB", "IE", "CA", "AU", "NZ", "IN", "SG", "HK", "ZA", "MT", "PH", "NG", "KE"],
+        "fr": ["FR", "BE", "CH", "LU", "CA", "MC"],
+        "es": ["ES", "MX", "AR", "CO", "CL", "PE", "UY", "PY", "BO", "EC", "VE", "CR", "PA", "GT", "HN", "NI", "SV", "DO", "CU", "PR", "US"],
+        "it": ["IT", "CH", "SM", "VA"],
+        "pt": ["BR", "PT", "AO", "MZ"],
+        "nl": ["NL", "BE", "SR"],
+        "pl": ["PL"]
+    ]
+
     /// Wahl merken: Bezahlseite und allgemeine Seiten wechseln sofort (`CoreText`). Die bevorzugte Sprache dieser App gilt spätestens ab dem
     /// nächsten Start auch für die Rückfragen von iOS und die Antworten der KI (Kern sendet `Locale.preferredLanguages`).
     static func choose(_ code: String) {
@@ -97,14 +117,14 @@ extension String {
 
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AspektaLanguage.locale)) }
+    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AspektaLanguage.numbers)) }
     /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AspektaLanguage.locale)) }
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AspektaLanguage.numbers)) }
 }
 
 extension Double {
     /// Anteil 0…1 als ganze Prozentzahl in der Schreibweise der Sprache, z. B. „97 %“.
-    var percent: String { formatted(.percent.precision(.fractionLength(0)).locale(AspektaLanguage.locale)) }
+    var percent: String { formatted(.percent.precision(.fractionLength(0)).locale(AspektaLanguage.numbers)) }
 }
 
 /// Zeile „Sprache“ im Profil.

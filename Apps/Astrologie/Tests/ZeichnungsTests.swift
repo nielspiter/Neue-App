@@ -413,10 +413,49 @@ final class ZeichnungsTests: XCTestCase {
         XCTAssertEqual(monthly.buttonPrice, monthly.priceText())
         XCTAssertEqual(yearly.reminderDay, 5)
         XCTAssertNil(monthly.reminderDay)
+        for text in [yearly.price, monthly.price] { XCTAssertTrue(text.contains(",") && !text.contains("."), text) }
         let charge = yearly.charge(now: evening)
         XCTAssertTrue(charge.contains("29.\u{00A0}Dezember"), charge)
         XCTAssertTrue(charge.contains("34,99\u{00A0}€ pro Jahr"), charge)
         XCTAssertFalse(monthly.charge(now: evening).contains("29."))
+    }
+
+    /// Zahlen und Preise folgen der Sprache der Texte, nicht der Region des iPhones (GitHub-Mac: Englisch, USA).
+    func testNumbersFollowTheLanguageOfTheTexts() {
+        func price(_ language: String, _ device: String) -> String {
+            34.99.formatted(.currency(code: "EUR").locale(AspektaLanguage.numbers(language: language, device: Locale(identifier: device))))
+        }
+        for device in ["en_US", "de_US", "de_DE", "en_GB", "ja_JP", "en"] { XCTAssertEqual(price("de", device), "34,99\u{00A0}€", device) }
+        for device in ["de_DE", "en_US", "en_DE", "fr_FR"] { XCTAssertEqual(price("en", device), "€34.99", device) }
+        for language in ["fr", "es", "it", "pt", "nl", "pl"] { XCTAssertTrue(price(language, "ja_JP").contains("34,99"), language) }
+        // Wo man die Sprache spricht, bleibt die Schreibweise des Landes.
+        let zurich = Locale(identifier: "de_CH")
+        XCTAssertEqual(AspektaLanguage.numbers(language: "de", device: zurich), zurich)
+        XCTAssertEqual(AspektaLanguage.numbers(language: "de", device: Locale(identifier: "en_AT")).region?.identifier, "AT")
+        // Auch Prozent, Grad und Stimmung.
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        XCTAssertEqual(72.5.oneDecimal, "72,5")
+        XCTAssertEqual(0.97.percent, "97\u{00A0}%")
+        UserDefaults.standard.set("en", forKey: AspektaLanguage.key)
+        XCTAssertEqual(72.5.oneDecimal, "72.5")
+        XCTAssertEqual(0.97.percent, "97%")
+    }
+
+    /// Betrag und Währung kommen immer von Apple, auch wenn Sprache der App und Land des Kontos nicht zusammenpassen.
+    func testApplesPriceKeepsAmountAndCurrency() throws {
+        func text(_ amount: String, _ code: String, _ locale: String, _ apple: String?) throws -> String {
+            AspektaPlan.money(try XCTUnwrap(Decimal(string: amount)), style: Decimal.FormatStyle.Currency(code: code, locale: Locale(identifier: locale)), apple: apple)
+        }
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        XCTAssertEqual(try text("34.99", "EUR", "de_DE", "34,99 €"), "34,99 €", "Apples Text bleibt unverändert")
+        XCTAssertEqual(try text("34.99", "USD", "en_US", "$34.99"), "34,99\u{00A0}$")
+        XCTAssertEqual(try text("34.99", "USD", "de_US", "34.99 $"), "34,99\u{00A0}$")
+        XCTAssertEqual(try text("34.99", "EUR", "en_US", nil), "34,99\u{00A0}€")
+        XCTAssertEqual(try text("5000", "JPY", "ja_JP", "¥5,000").filter(\.isNumber), "5000")
+        XCTAssertEqual(try text("990", "TWD", "zh_TW", "$990").filter(\.isNumber), "990", "keine erfundenen Nachkommastellen")
+        UserDefaults.standard.set("en", forKey: AspektaLanguage.key)
+        XCTAssertEqual(try text("34.99", "EUR", "de_DE", "34,99 €"), "€34.99")
+        XCTAssertEqual(try text("29.99", "GBP", "en_GB", "£29.99"), "£29.99")
     }
 
     func testWelcomeComesOnlyBeforeTheFirstQuestion() {

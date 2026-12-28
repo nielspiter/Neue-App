@@ -69,11 +69,12 @@ struct AspektaPlan: Identifiable {
         var result: [AspektaPlan] = []
         if let yearly = purchases.yearly {
             let monthly: Decimal = yearly.price / 12
-            result.append(AspektaPlan(id: yearly.id, isYearly: true, price: yearly.displayPrice, perMonth: monthly.formatted(yearly.priceFormatStyle),
+            result.append(AspektaPlan(id: yearly.id, isYearly: true, price: money(yearly.price, style: yearly.priceFormatStyle, apple: yearly.displayPrice),
+                                      perMonth: money(monthly, style: yearly.priceFormatStyle),
                                       trialDays: purchases.trialDays(for: yearly), product: yearly))
         }
         if let monthly = purchases.monthly {
-            result.append(AspektaPlan(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+            result.append(AspektaPlan(id: monthly.id, isYearly: false, price: money(monthly.price, style: monthly.priceFormatStyle, apple: monthly.displayPrice), perMonth: nil,
                                       trialDays: purchases.trialDays(for: monthly), product: monthly))
         }
         return result
@@ -87,7 +88,17 @@ struct AspektaPlan: Identifiable {
         ]
     }
 
-    static func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(AspektaLanguage.locale)) }
+    static func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(AspektaLanguage.numbers)) }
+
+    /// Betrag und Währung sind immer die von Apple; nur die Schreibweise folgt der Sprache der Texte. Passt Apples Text (`apple`) schon dazu, bleibt er, wie er ist.
+    static func money(_ amount: Decimal, style: Decimal.FormatStyle.Currency, apple: String? = nil) -> String {
+        let wanted = AspektaLanguage.numbers
+        if let apple, style.locale.language.languageCode == wanted.language.languageCode,
+           AspektaLanguage.numbers(language: AspektaLanguage.effective, device: style.locale).region == style.locale.region { return apple }
+        // Schreibt Apple den Preis ohne Nachkommastellen (etwa in Taiwan), bleibt es dabei.
+        let isWhole = apple.map { $0.filter(\.isNumber) == "\(amount)" } ?? false
+        return isWhole ? amount.formatted(style.locale(wanted).precision(.fractionLength(0))) : amount.formatted(style.locale(wanted))
+    }
 }
 
 /// Das Beispiel auf der Bezahlseite: 56 Tage, an vier davon stand der Mond quer. Keine echten Tage, und so beschriftet.
