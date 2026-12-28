@@ -139,26 +139,33 @@ struct HoloShine: View {
 /// Fragt Marktpreise für gespeicherte Karten ab und speichert sie.
 @MainActor
 enum PriceRefresher {
-    /// Höchstens einmal am Tag je Karte; auch eine erfolglose Abfrage wird gemerkt.
-    static func refresh(_ card: CollectedCard, context: ModelContext) async -> Bool {
-        guard Valuation.canAskMarket(card), let analysis = card.analysis else { return false }
-        let quote = await LivePrices.fetch(for: analysis.card, currency: card.currencyCode)
+    /// Höchstens einmal am Tag je Karte; auch eine Suche ohne Treffer wird gemerkt, eine Abfrage ohne Verbindung nicht. `nil` = nicht gefragt.
+    static func refresh(_ card: CollectedCard, context: ModelContext) async -> LiveAnswer? {
+        guard Valuation.canAskMarket(card), let analysis = card.analysis else { return nil }
+        let answer = await LivePrices.fetch(for: analysis.card, currency: card.currencyCode)
         // Während der Abfrage gelöscht oder korrigiert: Der Preis gehört nicht mehr zu dieser Karte.
-        guard !card.isDeleted, card.modelContext != nil, card.analysis?.card == analysis.card else { return false }
-        if let quote { card.apply(quote) } else { card.marketTriedAt = .now }
+        guard !card.isDeleted, card.modelContext != nil, card.analysis?.card == analysis.card else { return nil }
+        card.note(answer)
         try? context.save()
-        return quote != nil
+        return answer
     }
 
     /// Mehrere Karten nacheinander, mit kleiner Pause (die Datenbanken bitten darum).
-    static func refreshAll(_ cards: [CollectedCard], context: ModelContext) async -> Int {
+    static func refreshAll(_ cards: [CollectedCard], context: ModelContext) async -> (updated: Int, isOffline: Bool) {
         var updated = 0
+        // Antwortet eine Datenbank nicht, wird sie für die übrigen Karten desselben Spiels nicht weiter gefragt.
+        var silent: Set<CardGame> = []
         for card in cards {
             if Task.isCancelled { break }
-            if await refresh(card, context: context) { updated += 1 }
+            guard !silent.contains(card.gameKind) else { continue }
+            switch await refresh(card, context: context) {
+            case .found: updated += 1
+            case .offline: silent.insert(card.gameKind)
+            case .nothing, nil: break
+            }
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
-        return updated
+        return (updated, !silent.isEmpty)
     }
 }
 

@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Zustand";
-"fix.footer" = "Die Änderung bleibt auf deinem iPhone. Ändern sich Ausgabe oder Zustand, gilt der alte Preis nicht mehr.";
+"fix.footer" = "Die Änderung bleibt auf deinem iPhone. Bei einer anderen Ausgabe gilt der alte Preis nicht mehr. Ändert sich nur der Zustand, fragen wir, ob dein eigener Preis noch gilt.";
 "fix.language" = "Sprache";
 "fix.language.ph" = "z. B. Deutsch";
 "fix.name" = "Name";
@@ -617,7 +617,7 @@
 "bundle.doubt" = "Echtheit nicht geprüft: %@.";
 "value.caveat" = "Der Marktpreis berücksichtigt den Zustand nicht.";
 "grading.limits" = "Verkaufsgebühren sind nicht abgezogen. Welche Note die Karte bekommt, steht erst nach der Prüfung fest.";
-"grade.price" = "Ändert sich der Zustand, gilt der alte Preis nicht mehr.";
+"grade.price" = "Hast du selbst einen Preis eingetragen, fragen wir danach, ob er noch gilt.";
 "result.care" = "So bleibt sie wertvoll";
 "profile.redo" = "Fragen neu beantworten";
 "binder.extra.one" = "%1$@ und %2$d Sonderkarte";
@@ -629,3 +629,17 @@
 "value.doubt.one" = "Bei %d Stück ist die Echtheit nicht geprüft.";
 "value.doubt.few" = "Bei %d Stück ist die Echtheit nicht geprüft.";
 "value.doubt.other" = "Bei %d Stück ist die Echtheit nicht geprüft.";
+"keep.own" = "Dein Preis von %@ galt für den alten Zustand. Behalten oder entfernen?";
+"keep.graded" = "Dein Preis mit Note von %@ galt für den alten Zustand. Behalten oder entfernen?";
+"keep.yes" = "Behalten";
+"keep.no" = "Entfernen";
+"price.offline" = "Gerade keine Verbindung zur Preis-Datenbank. Versuch es später noch einmal.";
+"price.unknown.offline" = "Gerade keine Verbindung zur Preis-Datenbank. Beim nächsten Öffnen fragen wir noch einmal.";
+"price.unknown.notAsked" = "Den Marktpreis haben wir noch nicht abgerufen.";
+"price.unknown.currency" = "Marktpreise gibt es hier nur in Euro.";
+"checked.button" = "Ich habe sie prüfen lassen";
+"checked.title" = "Prüfung eintragen";
+"checked.date" = "Geprüft am";
+"checked.hint" = "Trag das nur ein, wenn ein Fachmann nichts beanstandet hat. Wir prüfen es nicht nach und bestätigen die Echtheit nicht. Der Hinweis zur Echtheit fällt weg, im Inserat steht „Laut Besitzer geprüft“ mit dem Datum.";
+"checked.line" = "Laut Besitzer geprüft am %@";
+"checked.remove" = "Eintrag entfernen";

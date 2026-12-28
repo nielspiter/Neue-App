@@ -158,6 +158,10 @@ final class CollectedCoin {
     /// Selbst eingetragener Preis je Stück (0 = keiner), mit Datum. Einen Marktpreis für Münzen gibt es nicht.
     var ownPrice: Double = 0
     var ownPriceAt: Date?
+    /// Für welchen Zustand der eigene Preis gilt (JSON aus `UserPrice.Memory`).
+    var ownPriceMemory: Data?
+    /// Tag, an dem der Besitzer die Münze nach eigener Angabe hat prüfen lassen.
+    var checkedAt: Date?
 
     init(analysis: CoinAnalysis, photo: Data?) {
         self.name = analysis.coin.name
@@ -172,7 +176,8 @@ final class CollectedCoin {
         analysisData.flatMap { try? JSONDecoder().decode(CoinAnalysis.self, from: $0) }
     }
 
-    /// Angaben korrigiert oder andere Münze gewählt. Wird es eine andere Münze oder ein anderer Zustand, gilt der eingetragene Preis nicht mehr.
+    /// Angaben korrigiert oder andere Münze gewählt. Wird es eine andere Münze, gilt der eingetragene Preis nicht mehr.
+    /// Ändert sich nur der Zustand, fragt die App nach (`UserPrice`).
     func update(to changed: CoinAnalysis) {
         let stored = analysis, old = stored?.coin
         analysisData = try? JSONEncoder().encode(identityConfirmed ? changed : changed.confirmed())
@@ -181,10 +186,28 @@ final class CollectedCoin {
         year = changed.coin.year
         identityConfirmed = true
         if old?.year != changed.coin.year || old?.mintMark != changed.coin.mintMark || old?.country != changed.coin.country
-            || old?.variant != changed.coin.variant || stored?.condition.grade != changed.condition.grade {
-            ownPrice = 0
-            ownPriceAt = nil
+            || old?.variant != changed.coin.variant {
+            own = UserPrice()
+        } else if let stored {
+            own.move(from: stored.condition.grade, to: changed.condition.grade)
         }
+    }
+
+    var own: UserPrice {
+        get { UserPrice(value: ownPrice, at: ownPriceAt, memory: UserPrice.Memory(ownPriceMemory)) }
+        set {
+            ownPrice = newValue.value
+            ownPriceAt = newValue.at
+            ownPriceMemory = newValue.memory.data
+        }
+    }
+
+    var priceGrade: String { analysis?.condition.grade ?? "" }
+
+    /// Münzen aus älteren Fassungen: Damals fragte die App nur bei „low“ nach. Ohne offene Frage hat der Nutzer sie also selbst bestätigt.
+    func adoptOldConfirmation() {
+        guard identityConfirmed, let analysis, analysis.confirmedByUser == nil, Confidence(analysis.identificationConfidence) == .low else { return }
+        confirmIdentity()
     }
 
     /// Die erkannte Münze stimmt.
@@ -195,8 +218,7 @@ final class CollectedCoin {
 
     func setOwnPrice(_ value: Double, now: Date = .now) {
         guard abs(value - ownPrice) > 0.001 else { return }
-        ownPrice = max(value, 0)
-        ownPriceAt = value > 0 ? now : nil
+        own = UserPrice(value: max(value, 0), at: value > 0 ? now : nil)
     }
 }
 
@@ -207,7 +229,7 @@ extension CollectedCoin: Priced {
     }
     var paidPerPiece: Double { 0 }
     var isOffered: Bool { false }
-    var hasDoubt: Bool { analysis?.authenticity.concerns == true }
+    var hasDoubt: Bool { checkedAt == nil && analysis?.authenticity.concerns == true }
 }
 
 enum CoinValuation {

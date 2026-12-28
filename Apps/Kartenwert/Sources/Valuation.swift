@@ -9,7 +9,7 @@ protocol Priced {
     /// Bezahlt je Stück (0 = nicht angegeben).
     var paidPerPiece: Double { get }
     var isOffered: Bool { get }
-    /// Auf dem Foto ist etwas an der Echtheit aufgefallen.
+    /// Auf dem Foto ist etwas an der Echtheit aufgefallen, und der Besitzer hat das Stück noch nicht prüfen lassen.
     var hasDoubt: Bool { get }
 }
 
@@ -18,7 +18,7 @@ extension CollectedCard: Priced {
     var priceBasis: Valuation.PriceBasis { Valuation.basis(of: self) }
     var paidPerPiece: Double { purchasePrice }
     var isOffered: Bool { forTrade }
-    var hasDoubt: Bool { analysis?.authenticity.concerns == true }
+    var hasDoubt: Bool { checkedAt == nil && analysis?.authenticity.concerns == true }
 }
 
 /// Rechenlogik rund um Wert, Sammlung und Grading (ohne Oberfläche, damit sie sich gut testen lässt).
@@ -99,10 +99,32 @@ enum Valuation {
     }
 
     /// Freier Satz der KI. Nennt er einen Betrag, in Ziffern oder in Worten, erscheint er nicht: Beträge kommen nur aus belegten Preisen.
-    static func remark(_ text: String) -> String {
+    /// Der Nennwert der erkannten Münze ist kein Preis („Die 2 Euro Münze ist am Rand abgenutzt“).
+    static func remark(_ text: String, of coin: CoinFacts? = nil) -> String {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let found = [amountInDigits, amountInWords].contains { trimmed.range(of: $0, options: [.regularExpression, .caseInsensitive]) != nil }
+        let checked = coin.map { withoutFaceValue(trimmed, of: $0) } ?? trimmed
+        let found = [amountInDigits, amountInWords].contains { checked.range(of: $0, options: [.regularExpression, .caseInsensitive]) != nil }
         return found ? "" : trimmed
+    }
+
+    /// Je Währung: Wörter und Zeichen hinter der Zahl, Zeichen vor der Zahl.
+    private static let moneyWords: [(after: String, before: String)] = [
+        (#"euro\w*|eur|€"#, "€"), (#"dollar\w*|dólar\w*|dolar\w*|usd|\$"#, #"\$"#), (#"franken\w*|francs?|francos?|franchi|franco|frank\w*|chf"#, "chf"),
+        (#"pfund\w*|pounds?|livres?|libras?|sterlin\w*|pond|funt\w*|gbp|£"#, "£"), (#"złot\w*|zł|pln"#, "pln")
+    ]
+
+    /// Nimmt nur den Nennwert der Münze heraus: gleiche Zahl und gleiche Währung. Jeder andere Betrag bleibt stehen.
+    private static func withoutFaceValue(_ text: String, of coin: CoinFacts) -> String {
+        let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
+        for source in [coin.denomination, coin.name] {
+            for money in moneyWords {
+                guard let amount = source.range(of: #"(?<![\d.,])\d+(?=[\s-]*("# + money.after + #")(?!\w))"#, options: options) else { continue }
+                let number = String(source[amount])
+                return text.replacingOccurrences(of: #"(?<![\d.,])"# + number + #"[\s-]*("# + money.after + #")(?!\w)|("# + money.before + #")\s*"# + number
+                                                    + #"(?![\d.,]*\d)"#, with: " ", options: options)
+            }
+        }
+        return text
     }
 
     private static let amountInDigits = #"\d\s*(€|euro|eur\b|\$|usd|£|gbp|zł|pln|chf|dollar|dólar|franken|pfund\b|pounds?\b)|(€|\$|£|\b(eur|usd|chf|gbp|pln))\s*\d"#
@@ -430,6 +452,7 @@ enum Valuation {
         let flaws = analysis.condition.shownFlaws
         if !flaws.isEmpty { lines.append(T("listing.flaws", flaws.joined(separator: ", "))) }
         if card.hasDoubt { lines.append(T("listing.doubt")) }
+        if analysis.authenticity.concerns, let checkedAt = card.checkedAt { lines.append(T("checked.line", dateText(checkedAt)) + ".") }
         if card.quantity > 1 { lines.append(T("listing.quantity", card.quantity)) }
         if card.storage != "binder" { lines.append(T("listing.storage", T("storage.\(card.storage)"))) }
         if let askingPrice, askingPrice > 0 {

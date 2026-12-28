@@ -1,8 +1,9 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Derzeit 28 Fotos.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Derzeit 31 Fotos.
 # Nummern und Namen wie im Entwurf. Eigene Schalter:
 # -seedDemo YES (Beispielsammlung, ersetzt vorhandene Stücke), -shotEmpty YES (leere Sammlung), -shotFreeUsed YES (ohne Abo, alle Gratis-
 # Bestimmungen verbraucht), -core.devUnlock YES (mit Abo), -startTab start|binder|value|profile, -shotSheet detail|edition|coin|listing|bundle|lookup,
-# -shotInspect centering|corners|edges|surface, -shotMeasure YES, -shotFiled YES (Karte abgelegt), -shotEnd YES (Seite ganz unten), -shotEdit YES, -shotGrades YES (Zustand wählen).
+# -shotInspect centering|corners|edges|surface, -shotMeasure YES, -shotFiled YES (Karte abgelegt), -shotEnd YES (Seite ganz unten), -shotEdit YES, -shotGrades YES (Zustand wählen),
+# -shotPriceAsk YES (eigener Preis nach geändertem Zustand), -shotDoubt YES (auffällige Karte), -shotChecked YES (danach geprüft).
 # Die Store-Fotos der übrigen Sprachen stehen in store/screenshots-sprachen.txt.
 light
 # Entwurfsbilder 01 bis 08 (09 und 10 weiter unten: anderes Aussehen, größte Schrift)
@@ -30,6 +31,9 @@ light
 20-muenze -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet coin
 27-nur-meine -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab binder -kartenwert.binderLayout mine
 28-zustand -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail -shotInspect corners -shotGrades YES
+29-preisfrage -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail -shotPriceAsk YES
+30-echtheit -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail -shotDoubt YES
+31-geprueft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail -shotChecked YES
 21-profil -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab profile
 # Engste Seiten in langen Sprachen
 22-fr-ergebnis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr

@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Condizione";
-"fix.footer" = "La modifica resta sul tuo iPhone. Se cambia l’edizione o lo stato, il vecchio prezzo non vale più.";
+"fix.footer" = "La modifica resta sul tuo iPhone. Con un’altra edizione il vecchio prezzo non vale più. Se cambia solo lo stato, chiediamo se il tuo prezzo vale ancora.";
 "fix.language" = "Lingua";
 "fix.language.ph" = "es. italiano";
 "fix.name" = "Nome";
@@ -617,7 +617,7 @@
 "bundle.doubt" = "Autenticità non verificata: %@.";
 "value.caveat" = "Il prezzo di mercato non considera lo stato.";
 "grading.limits" = "Le commissioni di vendita non sono detratte. Il voto si conosce solo dopo l’esame della carta.";
-"grade.price" = "Se cambia lo stato, il vecchio prezzo non vale più.";
+"grade.price" = "Se hai inserito tu un prezzo, poi ti chiediamo se vale ancora.";
 "result.care" = "Per mantenerne il valore";
 "profile.redo" = "Rispondi di nuovo alle domande";
 "binder.extra.one" = "%1$@ e %2$d carta speciale";
@@ -629,3 +629,17 @@
 "value.doubt.one" = "Per %d pezzo l’autenticità non è verificata.";
 "value.doubt.few" = "Per %d pezzi l’autenticità non è verificata.";
 "value.doubt.other" = "Per %d pezzi l’autenticità non è verificata.";
+"keep.own" = "Il tuo prezzo di %@ valeva per lo stato precedente. Tenerlo o rimuoverlo?";
+"keep.graded" = "Il tuo prezzo con voto di %@ valeva per lo stato precedente. Tenerlo o rimuoverlo?";
+"keep.yes" = "Tieni";
+"keep.no" = "Rimuovi";
+"price.offline" = "Al momento nessuna connessione al database dei prezzi. Riprova più tardi.";
+"price.unknown.offline" = "Al momento nessuna connessione al database dei prezzi. Chiederemo di nuovo alla prossima apertura.";
+"price.unknown.notAsked" = "Non abbiamo ancora richiesto il prezzo di mercato.";
+"price.unknown.currency" = "Qui i prezzi di mercato esistono solo in euro.";
+"checked.button" = "L’ho fatta controllare";
+"checked.title" = "Inserisci un controllo";
+"checked.date" = "Controllata il";
+"checked.hint" = "Inseriscilo solo se un esperto non ha trovato nulla da ridire. Non lo verifichiamo e non confermiamo l’autenticità. L’avviso scompare e l’annuncio indica il controllo secondo il proprietario, con la data.";
+"checked.line" = "Controllata il %@ secondo il proprietario";
+"checked.remove" = "Rimuovi l’annotazione";

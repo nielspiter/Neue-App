@@ -88,6 +88,25 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertEqual(BinderPages.sets([german, card("Promos", "26/197", code: "SV3", language: "DE")]).count, 2, "Gleiche Sprache, anderer Name")
     }
 
+    /// „&“ und „und“ im Set-Namen sind dasselbe, in jeder Sprache; andere Namen bleiben getrennt.
+    func testAndInTheSetNameMakesNoSecondBinder() {
+        for (first, second) in [("Karmesin & Purpur", "Karmesin und Purpur"), ("Scarlet & Violet", "Scarlet and Violet"), ("Écarlate & Violet", "Écarlate et Violet"),
+                                ("Escarlata & Púrpura", "Escarlata y Púrpura"), ("Scarlatto&Violetto", "Scarlatto e Violetto")] {
+            XCTAssertEqual(BinderPages.sets([entry("1/198", set: first), entry("2/198", set: second)]).count, 1, first)
+        }
+        XCTAssertEqual(BinderPages.sets([entry("1/198", set: "Karmesin & Purpur"), entry("2/198", set: "Karmesin")]).count, 2)
+        XCTAssertNotEqual(BinderPages.plainSet("Serie E"), BinderPages.plainSet("Serie &"), "Ein einzelner Buchstabe am Ende gehört zum Namen")
+    }
+
+    /// Eine falsch gelesene Set-Größe macht aus dem Set kein kleines mit Sonderkarten.
+    func testMisreadSetSizeDoesNotShrinkTheSet() throws {
+        let sheet = try XCTUnwrap(BinderPages.sheets([entry("150/197"), entry("20/19")]).first)
+        XCTAssertEqual(sheet.total, 197)
+        XCTAssertEqual(sheet.owned, 2)
+        XCTAssertEqual(sheet.extra, 0)
+        XCTAssertEqual(BinderPages.sheets([entry("5/19"), entry("6/19"), entry("7/197")]).first?.total, 19, "Sonst zählt die häufigste")
+    }
+
     func testNinePocketsFitOnTheScreen() {
         // Freie Fläche auf iPhone 16 und SE (ohne Kopfzeile und Menüleiste).
         for size in [CGSize(width: 393, height: 649), CGSize(width: 375, height: 533)] {

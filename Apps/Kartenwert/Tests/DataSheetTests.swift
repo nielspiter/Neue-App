@@ -11,12 +11,18 @@ final class DataSheetTests: XCTestCase {
         static var requests: [(request: URLRequest, body: Data)] = []
         static var answer = Data("{}".utf8)
         static var status = 400
+        /// Gesetzt: Die Anfrage kommt gar nicht erst an.
+        static var failure: URLError?
 
         override class func canInit(with request: URLRequest) -> Bool { true }
         override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
         override func startLoading() {
             Self.requests.append((request, Self.readBody(request)))
+            if let failure = Self.failure {
+                client?.urlProtocol(self, didFailWithError: failure)
+                return
+            }
             let response = HTTPURLResponse(url: request.url!, statusCode: Self.status, httpVersion: nil, headerFields: nil)!
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: Self.answer)
@@ -45,6 +51,7 @@ final class DataSheetTests: XCTestCase {
         super.setUp()
         Recorder.requests = []
         Recorder.status = 400
+        Recorder.failure = nil
         Recorder.answer = Data("{}".utf8)
     }
 
@@ -146,6 +153,35 @@ final class DataSheetTests: XCTestCase {
     func testYugiohLookupSendsOnlyTheName() async {
         _ = await LivePrices.fetch(for: facts(game: .yugioh, name: "Dark Magician", setCode: "LOB", number: "LOB-EN005"), currency: "EUR", session: session())
         checkLookups(host: "db.ygoprodeck.com", allowedQuery: ["name"], allowedValues: ["Dark Magician"])
+    }
+
+    /// „Nichts gefunden“ sagt nur eine Datenbank, die geantwortet hat.
+    func testOnlyAnAnswerCountsAsASearch() async {
+        let cards = [facts(game: .magic, name: "Lightning Bolt", setCode: "M10", number: "146"),
+                     facts(game: .pokemon, name: "Charizard ex", setCode: "SV03", number: "125/197"),
+                     facts(game: .yugioh, name: "Dark Magician", setCode: "LOB", number: "LOB-EN005")]
+        func answers() async -> [LiveAnswer] {
+            var result: [LiveAnswer] = []
+            for card in cards { result.append(await LivePrices.fetch(for: card, currency: "EUR", session: session())) }
+            return result
+        }
+        for status in [400, 404] {
+            Recorder.status = status
+            let found = await answers()
+            XCTAssertEqual(found, [.nothing, .nothing, .nothing], "\(status)")
+        }
+        for status in [429, 500, 503] {
+            Recorder.status = status
+            let found = await answers()
+            XCTAssertEqual(found, [.offline, .offline, .offline], "\(status)")
+        }
+        Recorder.status = 200
+        Recorder.answer = Data("<html>Anmelden</html>".utf8)
+        let login = await answers()
+        XCTAssertEqual(login, [.offline, .offline, .offline], "Anmeldeseite eines WLANs")
+        Recorder.failure = URLError(.notConnectedToInternet)
+        let offline = await answers()
+        XCTAssertEqual(offline, [.offline, .offline, .offline])
     }
 
     func testNoLookupForOtherGamesOrCurrencies() async {

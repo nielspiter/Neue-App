@@ -14,6 +14,7 @@ struct CardDetailView: View {
     var onDeleted: () -> Void = {}
 
     @State private var loadingLive = false
+    @State private var isOffline = false
     @State private var image: UIImage?
     @State private var corners: [UIImage] = []
     @State private var inspected: InspectionPart?
@@ -141,17 +142,46 @@ struct CardDetailView: View {
                    onPicture: { inspected = .surface })
         SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), size: 64, soldURL: Valuation.soldItemsURL(analysis))
+                   unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: 64, soldURL: Valuation.soldItemsURL(analysis))
             .padding(.top, card.priceBasis.isProven ? 4 : 12)
         // Beim Marktpreis steht der Weg zu den Verkäufen neben der Quelle, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
             if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
             KWJump(title: T("coin.price.add"), target: "own")
         }
-        if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
+        priceQuestions
+        if analysis.authenticity.concerns {
+            AuthenticityState(authenticity: analysis.authenticity, checkedAt: card.checkedAt) { date in
+                card.checkedAt = date
+                save()
+            }
+            .padding(.top, 8)
+        }
         // Oben der Preis mit seiner Quelle, unter der Linie der eigene Zustand.
         KWHairline().padding(.top, 6).padding(.bottom, 8)
         conditionBlock(analysis)
+    }
+
+    private var search: UnknownPrice.Search { UnknownPrice.Search(triedAt: card.marketTriedAt ?? card.marketCheckedAt, isOffline: isOffline) }
+
+    /// Nach einer Änderung des Zustands: Gelten die eigenen Preise noch? Bis zur Antwort bleiben sie stehen.
+    @ViewBuilder
+    private var priceQuestions: some View {
+        let grade = card.priceGrade
+        if card.own.isOpen(for: grade) {
+            PriceQuestion(text: T("keep.own", valueText(card.ownPrice, currency: card.currencyCode))) { answer(\.own, keeps: $0) }.padding(.top, 8)
+        }
+        // Den Preis mit Note gibt es auf dieser Seite nur bei Karten, die noch keine Note haben.
+        if card.storage != "graded", card.graded.isOpen(for: grade) {
+            PriceQuestion(text: T("keep.graded", valueText(card.gradedPrice, currency: card.currencyCode))) { answer(\.graded, keeps: $0) }.padding(.top, 8)
+        }
+    }
+
+    private func answer(_ price: ReferenceWritableKeyPath<CollectedCard, UserPrice>, keeps: Bool) {
+        withAnimation {
+            if keeps { card[keyPath: price].keep(for: card.priceGrade) } else { card[keyPath: price].remove() }
+        }
+        save()
     }
 
     /// Zustand, darunter die vier Noten („8 von 10“). Dass er nicht im Preis steckt, steht oben direkt an der Zahl.
@@ -259,7 +289,7 @@ struct CardDetailView: View {
         guard !loadingLive, Valuation.canAskMarket(card) else { return }
         // Einen vorhandenen Preis nicht gegen einen Ladekreis tauschen.
         loadingLive = !card.priceBasis.isProven
-        _ = await PriceRefresher.refresh(card, context: context)
+        isOffline = await PriceRefresher.refresh(card, context: context) == .offline
         loadingLive = false
     }
 }
@@ -291,13 +321,25 @@ struct KWMenuRow<Content: View>: View {
 
 /// Warum es keinen Preis gibt, in einem Satz.
 enum UnknownPrice {
-    static func text(_ analysis: CardAnalysis) -> String {
-        let reason: String
-        switch analysis.card.gameKind {
-        case .yugioh: reason = T("price.unknown.yugioh")
-        case .magic, .pokemon: reason = T("price.unknown.database")
-        default: reason = T("price.unknown.detail")
-        }
+    /// „Nicht gefunden“ steht nur da, wenn wirklich gesucht wurde.
+    enum Search {
+        case done, offline, notYet
+
+        init(triedAt: Date?, isOffline: Bool) { self = isOffline ? .offline : triedAt == nil ? .notYet : .done }
+    }
+
+    static func text(_ analysis: CardAnalysis, currency: String = "EUR", search: Search = .done) -> String {
+        let reason = why(analysis.card, currency: currency, search: search)
         return Valuation.deservesLook(analysis) ? reason + " " + T("price.unknown.look") : reason
+    }
+
+    private static func why(_ card: CardFacts, currency: String, search: Search) -> String {
+        guard [.magic, .pokemon, .yugioh].contains(card.gameKind), LivePrices.isSupported(card, currency: "EUR") else { return T("price.unknown.detail") }
+        guard currency == "EUR" else { return T("price.unknown.currency") }
+        switch search {
+        case .offline: return T("price.unknown.offline")
+        case .notYet: return T("price.unknown.notAsked")
+        case .done: return T(card.gameKind == .yugioh ? "price.unknown.yugioh" : "price.unknown.database")
+        }
     }
 }

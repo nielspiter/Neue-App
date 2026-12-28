@@ -19,6 +19,11 @@ enum ScreenshotSupport {
     static var showsMeasure: Bool { isOn("shotMeasure") }
     /// Nahansicht mit offener Wahl des Zustands (`-shotGrades YES`).
     static var showsGrades: Bool { isOn("shotGrades") }
+    /// Beispielkarte mit eigenem Preis und danach geändertem Zustand (`-shotPriceAsk YES`), mit auffälligem Foto (`-shotDoubt YES`) oder
+    /// danach geprüft (`-shotChecked YES`).
+    private static var asksForPrice: Bool { isOn("shotPriceAsk") }
+    private static var showsChecked: Bool { isOn("shotChecked") }
+    private static var showsDoubt: Bool { isOn("shotDoubt") || showsChecked }
     static var isShotScan: Bool { isOn("shotScan") }
 
     /// In der Fassung für den App Store sind alle Schalter aus.
@@ -192,6 +197,7 @@ enum ScreenshotSupport {
             analysis.identificationConfidence = "low"
             analysis.alternatives = [CardCandidate(name: sample.name, setName: sample.set, number: "72", variant: T("demo.variant"))]
         }
+        if isMain, showsDoubt { analysis.authenticity = Authenticity(concerns: true, note: "") }
         let card = CollectedCard(analysis: analysis, photo: photo("sample-\(sample.image)"))
         card.largePhoto = card.photo
         if isMain {
@@ -218,6 +224,11 @@ enum ScreenshotSupport {
         if sample.own > 0 {
             card.ownPrice = sample.own
             card.ownPriceAt = Date(timeIntervalSinceNow: -2 * 86_400)
+        }
+        if isMain, showsChecked { card.checkedAt = card.createdAt }
+        if isMain, asksForPrice {
+            card.setOwnPrice(110)
+            card.update(to: analysis.with(facts: analysis.card, grade: "played"))
         }
         context.insert(card)
     }

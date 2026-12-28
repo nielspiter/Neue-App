@@ -21,6 +21,7 @@ struct CardResultView: View {
     @State private var quantity = 1
     @State private var live: LiveQuote?
     @State private var triedAt: Date?
+    @State private var isOffline = false
     @State private var isLoading = false
     @State private var cut: CardCut?
     @State private var guides: CenteringGuides?
@@ -191,7 +192,8 @@ struct CardResultView: View {
         }
         SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), soldURL: Valuation.soldItemsURL(analysis))
+                   unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline)),
+                   soldURL: Valuation.soldItemsURL(analysis))
             // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
             .padding(.top, typeSize.isAccessibilitySize ? 24 : basis.isProven ? 0 : 12)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
@@ -273,6 +275,7 @@ struct CardResultView: View {
         guard confirmed, saved == nil else { return }
         live = nil
         triedAt = nil
+        isOffline = false
         // Eine abgebrochene Abfrage (Angaben geändert) lässt keinen Ladekreis stehen.
         isLoading = false
         if isDemo {
@@ -281,14 +284,16 @@ struct CardResultView: View {
         }
         guard LivePrices.isSupported(analysis.card, currency: currency) else { return }
         isLoading = true
-        let quote = await LivePrices.fetch(for: analysis.card, currency: currency)
+        let answer = await LivePrices.fetch(for: analysis.card, currency: currency)
         guard !Task.isCancelled else { return }
         isLoading = false
-        live = quote
-        triedAt = .now
+        if case .found(let quote) = answer { live = quote }
+        // Ohne Verbindung wurde nicht gesucht.
+        isOffline = answer == .offline
+        triedAt = isOffline ? nil : .now
         // Schon abgelegt, während die Antwort unterwegs war.
         if let saved, saved.modelContext != nil {
-            if let quote { saved.apply(quote) } else { saved.marketTriedAt = triedAt }
+            saved.note(answer)
             try? context.save()
         }
     }

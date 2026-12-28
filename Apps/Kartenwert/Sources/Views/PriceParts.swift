@@ -389,11 +389,14 @@ struct SoldItemsLink: View {
 /// Bestätigt nichts und schließt nichts aus, sondern sagt, wer es prüfen kann.
 struct AuthenticityNote: View {
     let authenticity: Authenticity
-    var isCoin = false
+    /// Gesetzt bei Münzen; ihr Nennwert ist kein Preis.
+    var coin: CoinFacts?
+    /// „Ich habe sie prüfen lassen“; nur bei Stücken der Sammlung.
+    var onChecked: (() -> Void)?
 
     /// Was auffiel (ohne Beträge) und wer das Stück prüfen kann.
-    static func lines(_ authenticity: Authenticity, isCoin: Bool) -> [String] {
-        let note = Valuation.remark(authenticity.note)
+    static func lines(_ authenticity: Authenticity, isCoin: Bool, coin: CoinFacts? = nil) -> [String] {
+        let note = Valuation.remark(authenticity.note, of: coin)
         return [note.isEmpty ? T(isCoin ? "coin.authenticity.body" : "result.authenticity.body") : note,
                 T(isCoin ? "coin.authenticity.who" : "result.authenticity.who")]
     }
@@ -402,13 +405,103 @@ struct AuthenticityNote: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(T("result.authenticity"), systemImage: "exclamationmark.circle")
                 .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-            ForEach(Self.lines(authenticity, isCoin: isCoin), id: \.self) { Text($0).font(KWStyle.body(15, relativeTo: .subheadline)) }
+            ForEach(Self.lines(authenticity, isCoin: coin != nil, coin: coin), id: \.self) { Text($0).font(KWStyle.body(15, relativeTo: .subheadline)) }
+            if let onChecked { Button(T("checked.button"), action: onChecked).buttonStyle(.kwLink) }
         }
         .foregroundStyle(KWStyle.fg)
         .fixedSize(horizontal: false, vertical: true)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .kwSurface()
+    }
+}
+
+/// Auffälliges Stück der Sammlung: erst der Hinweis, nach der Angabe des Besitzers „Laut Besitzer geprüft am …“. Die App sagt nie „echt“.
+struct AuthenticityState: View {
+    let authenticity: Authenticity
+    var coin: CoinFacts?
+    let checkedAt: Date?
+    /// `nil` = noch nicht in der Sammlung, dann nur der Hinweis.
+    var onChange: ((Date?) -> Void)?
+    @State private var showsDate = false
+
+    var body: some View {
+        Group {
+            if let checkedAt {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(T("checked.line", dateText(checkedAt))).font(KWStyle.body(15, relativeTo: .subheadline))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button(T("fix.short")) { showsDate = true }.buttonStyle(.kwLink)
+                }
+                .foregroundStyle(KWStyle.fg)
+            } else {
+                AuthenticityNote(authenticity: authenticity, coin: coin, onChecked: onChange == nil ? nil : { showsDate = true })
+            }
+        }
+        .sheet(isPresented: $showsDate) { CheckedSheet(date: checkedAt) { onChange?($0) } }
+    }
+}
+
+/// Wann der Besitzer das Stück hat prüfen lassen.
+struct CheckedSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let isNew: Bool
+    let onSave: (Date?) -> Void
+    @State private var date: Date
+
+    init(date: Date?, onSave: @escaping (Date?) -> Void) {
+        isNew = date == nil
+        self.onSave = onSave
+        _date = State(initialValue: date ?? .now)
+    }
+
+    var body: some View {
+        NavigationStack {
+            KWPage(top: 12) {
+                VStack(alignment: .leading, spacing: 12) {
+                    DatePicker(T("checked.date"), selection: $date, in: ...Date.now, displayedComponents: .date)
+                        .environment(\.locale, AppLang.locale)
+                        .font(KWStyle.body(17))
+                    Text(T("checked.hint")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !isNew { Button(T("checked.remove")) { finish(nil) }.buttonStyle(.kwLink) }
+                }
+            } dock: {
+                Button(T("common.save")) { finish(date) }.buttonStyle(.kwFilled)
+            }
+            .navigationTitle(T("checked.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func finish(_ value: Date?) {
+        onSave(value)
+        dismiss()
+    }
+}
+
+/// „Dein Preis von 25 € galt für den alten Zustand. Behalten oder entfernen?“ Nichts verschwindet, bevor der Nutzer antwortet.
+struct PriceQuestion: View {
+    let text: String
+    /// `true` = behalten.
+    let onAnswer: (Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(text).font(KWStyle.body(15, relativeTo: .subheadline)).fixedSize(horizontal: false, vertical: true)
+            KWButtonPair {
+                Button(T("keep.no")) { onAnswer(false) }.buttonStyle(.kwPill)
+            } second: {
+                Button(T("keep.yes")) { onAnswer(true) }.buttonStyle(.kwPill)
+            }
+        }
+        .foregroundStyle(KWStyle.fg)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -776,7 +869,7 @@ struct SingleListingSheet: View {
 
     var body: some View {
         let listing = Valuation.singleListing(card, askingPrice: price > 0 ? price : nil)
-        let doubt = card.analysis.map(\.authenticity).flatMap { $0.concerns ? $0 : nil }
+        let doubt = card.hasDoubt ? card.analysis?.authenticity : nil
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {

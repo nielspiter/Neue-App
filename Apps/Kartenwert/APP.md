@@ -25,9 +25,13 @@ Verkaufen oder Grading lohnt.
    Die Skala heißt „Letzte 30 Tage“. Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
 2. **Eigener Preis:** vom Nutzer eingetragen, mit Datum. Er geht vor.
 3. Sonst **„Preis unbekannt“**. Ist die Ausgabe nicht bestätigt: „offen“. Ohne Nachfrage gilt nur eine Erkennung mit „high“.
-4. **Preise verfallen**, sobald sich Spiel, Set, Nummer, Ausführung, Sprache oder Zustand ändern, auch selbst eingetragene.
+4. **Preise verfallen**, sobald sich Spiel, Set, Nummer, Ausführung oder Sprache ändern, auch selbst eingetragene. Ändert sich nur der
+   Zustand, bleibt der Marktpreis stehen. Beim eigenen Preis und beim Preis mit Note fragt die App „Behalten oder entfernen?“; bis zur Antwort
+   bleibt er stehen, und zurück beim alten Zustand gilt der alte Stand. Dasselbe gilt für den eigenen Preis einer Münze.
 5. **Echtheit offen:** Fällt auf dem Foto etwas auf, gibt es keinen Preisvorschlag, keinen Verkaufsrat und kein Grading-Urteil. Inserat, Paket und
    Summe nennen es. Die App bestätigt nichts und schließt nichts aus, sondern sagt, wer es prüfen kann.
+   Trägt der Besitzer ein, wann er das Stück hat prüfen lassen, steht dort und im Inserat „Laut Besitzer geprüft am …“, nie „echt“; dann entfallen die Sperren.
+6. **Nicht gefunden** steht nur da, wenn die Datenbank geantwortet hat. Ohne Verbindung sagt die App das und fragt beim nächsten Öffnen wieder.
 
 Ist keine Auswertung eingerichtet, sagt die App das. Ein Beispiel-Ergebnis gibt es nur für automatische Bildschirmfotos in Testfassungen.
 

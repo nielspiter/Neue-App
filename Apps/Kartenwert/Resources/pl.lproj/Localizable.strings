@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Stan";
-"fix.footer" = "Zmiana zostaje na twoim iPhonie. Jeśli zmieni się wydanie lub stan, stara cena przestaje obowiązywać.";
+"fix.footer" = "Zmiana zostaje na twoim iPhonie. Przy innym wydaniu stara cena przestaje obowiązywać. Jeśli zmieni się tylko stan, zapytamy, czy twoja cena nadal obowiązuje.";
 "fix.language" = "Język";
 "fix.language.ph" = "np. polski";
 "fix.name" = "Nazwa";
@@ -617,7 +617,7 @@
 "bundle.doubt" = "Autentyczność niesprawdzona: %@.";
 "value.caveat" = "Cena rynkowa nie uwzględnia stanu.";
 "grading.limits" = "Opłaty za sprzedaż nie są odliczone. Ocena jest znana dopiero po sprawdzeniu karty.";
-"grade.price" = "Jeśli zmieni się stan, stara cena przestaje obowiązywać.";
+"grade.price" = "Jeśli cena jest wpisana przez ciebie, zapytamy potem, czy nadal obowiązuje.";
 "result.care" = "Jak zachować wartość";
 "profile.redo" = "Odpowiedz ponownie na pytania";
 "binder.extra.one" = "%1$@ i %2$d karta specjalna";
@@ -629,3 +629,17 @@
 "value.doubt.one" = "Dla %d sztuki autentyczność nie jest sprawdzona.";
 "value.doubt.few" = "Dla %d sztuk autentyczność nie jest sprawdzona.";
 "value.doubt.other" = "Dla %d sztuk autentyczność nie jest sprawdzona.";
+"keep.own" = "Twoja cena %@ dotyczyła poprzedniego stanu. Zachować czy usunąć?";
+"keep.graded" = "Twoja cena z oceną %@ dotyczyła poprzedniego stanu. Zachować czy usunąć?";
+"keep.yes" = "Zachowaj";
+"keep.no" = "Usuń";
+"price.offline" = "Teraz brak połączenia z bazą cen. Spróbuj później.";
+"price.unknown.offline" = "Teraz brak połączenia z bazą cen. Zapytamy ponownie przy następnym otwarciu.";
+"price.unknown.notAsked" = "Nie pobraliśmy jeszcze ceny rynkowej.";
+"price.unknown.currency" = "Ceny rynkowe są tu dostępne tylko w euro.";
+"checked.button" = "Była już sprawdzana";
+"checked.title" = "Wpisz sprawdzenie";
+"checked.date" = "Data sprawdzenia";
+"checked.hint" = "Wpisz to tylko wtedy, gdy specjalista nie miał zastrzeżeń. Nie sprawdzamy tego i nie potwierdzamy autentyczności. Ostrzeżenie znika, a w ogłoszeniu jest informacja o sprawdzeniu według właściciela, z datą.";
+"checked.line" = "Według właściciela sprawdzona %@";
+"checked.remove" = "Usuń wpis";

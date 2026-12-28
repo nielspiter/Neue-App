@@ -113,6 +113,7 @@ struct RootView: View {
         ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         // Einmalig für Karten aus älteren Fassungen: Danach findet der Ordner auch Sets mit anderem Sprachnamen zusammen.
         for card in (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? [] { card.fillBinderKeys() }
+        for coin in (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? [] { coin.adoptOldConfirmation() }
         try? context.save()
         guard let sheet = ScreenshotSupport.sheet else { return }
         shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []

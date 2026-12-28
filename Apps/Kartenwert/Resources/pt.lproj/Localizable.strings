@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Estado";
-"fix.footer" = "A alteração fica no teu iPhone. Se mudar a edição ou o estado, o preço antigo deixa de valer.";
+"fix.footer" = "A alteração fica no teu iPhone. Com outra edição, o preço antigo deixa de valer. Se só mudar o estado, perguntamos se o teu preço ainda vale.";
 "fix.language" = "Idioma";
 "fix.language.ph" = "ex.: português";
 "fix.name" = "Nome";
@@ -617,7 +617,7 @@
 "bundle.doubt" = "Autenticidade não verificada: %@.";
 "value.caveat" = "O preço de mercado não considera o estado.";
 "grading.limits" = "As taxas de venda não estão descontadas. A nota só se sabe depois da avaliação da carta.";
-"grade.price" = "Se o estado mudar, o preço antigo deixa de valer.";
+"grade.price" = "Se indicaste tu um preço, perguntamos depois se ainda vale.";
 "result.care" = "Para manter o valor";
 "profile.redo" = "Responder às perguntas de novo";
 "binder.extra.one" = "%1$@ e %2$d carta especial";
@@ -629,3 +629,17 @@
 "value.doubt.one" = "Em %d peça, a autenticidade não está verificada.";
 "value.doubt.few" = "Em %d peças, a autenticidade não está verificada.";
 "value.doubt.other" = "Em %d peças, a autenticidade não está verificada.";
+"keep.own" = "O teu preço de %@ valia para o estado anterior. Manter ou remover?";
+"keep.graded" = "O teu preço com nota de %@ valia para o estado anterior. Manter ou remover?";
+"keep.yes" = "Manter";
+"keep.no" = "Remover";
+"price.offline" = "De momento sem ligação à base de preços. Tenta mais tarde.";
+"price.unknown.offline" = "De momento sem ligação à base de preços. Voltamos a perguntar na próxima abertura.";
+"price.unknown.notAsked" = "Ainda não consultámos o preço de mercado.";
+"price.unknown.currency" = "Aqui só há preços de mercado em euros.";
+"checked.button" = "Mandei verificá-la";
+"checked.title" = "Indicar uma verificação";
+"checked.date" = "Verificada em";
+"checked.hint" = "Indica isto só se um especialista não encontrou problemas. Não o confirmamos nem garantimos a autenticidade. O aviso desaparece e o anúncio indica a verificação segundo o proprietário, com a data.";
+"checked.line" = "Verificada em %@ segundo o proprietário";
+"checked.remove" = "Remover a indicação";

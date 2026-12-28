@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Estado";
-"fix.footer" = "El cambio se queda en tu iPhone. Si cambia la edición o el estado, el precio anterior ya no vale.";
+"fix.footer" = "El cambio se queda en tu iPhone. Con otra edición, el precio anterior ya no vale. Si solo cambia el estado, preguntamos si tu propio precio sigue valiendo.";
 "fix.language" = "Idioma";
 "fix.language.ph" = "p. ej. español";
 "fix.name" = "Nombre";
@@ -617,7 +617,7 @@
 "bundle.doubt" = "Autenticidad sin comprobar: %@.";
 "value.caveat" = "El precio de mercado no tiene en cuenta el estado.";
 "grading.limits" = "Las comisiones de venta no están restadas. La nota solo se sabe tras la revisión de la carta.";
-"grade.price" = "Si cambia el estado, el precio anterior ya no vale.";
+"grade.price" = "Si has introducido tú un precio, después te preguntamos si sigue valiendo.";
 "result.care" = "Para que conserve su valor";
 "profile.redo" = "Responder de nuevo a las preguntas";
 "binder.extra.one" = "%1$@ y %2$d carta especial";
@@ -629,3 +629,17 @@
 "value.doubt.one" = "En %d pieza, la autenticidad está sin comprobar.";
 "value.doubt.few" = "En %d piezas, la autenticidad está sin comprobar.";
 "value.doubt.other" = "En %d piezas, la autenticidad está sin comprobar.";
+"keep.own" = "Tu precio de %@ valía para el estado anterior. ¿Mantenerlo o quitarlo?";
+"keep.graded" = "Tu precio con nota de %@ valía para el estado anterior. ¿Mantenerlo o quitarlo?";
+"keep.yes" = "Mantener";
+"keep.no" = "Quitar";
+"price.offline" = "Ahora no hay conexión con la base de precios. Inténtalo más tarde.";
+"price.unknown.offline" = "Ahora no hay conexión con la base de precios. Volveremos a preguntar la próxima vez que la abras.";
+"price.unknown.notAsked" = "Aún no hemos consultado el precio de mercado.";
+"price.unknown.currency" = "Aquí solo hay precios de mercado en euros.";
+"checked.button" = "La he hecho comprobar";
+"checked.title" = "Anotar una comprobación";
+"checked.date" = "Comprobada el";
+"checked.hint" = "Anótalo solo si un experto no encontró nada raro. No lo comprobamos ni confirmamos la autenticidad. El aviso desaparece y el anuncio indica la comprobación según el propietario, con la fecha.";
+"checked.line" = "Comprobada el %@ según el propietario";
+"checked.remove" = "Quitar la anotación";

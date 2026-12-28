@@ -245,6 +245,52 @@ struct Authenticity: Codable, Equatable {
     var note: String
 }
 
+/// Selbst eingetragener Preis. Er gilt für den Zustand, bei dem er eingetragen wurde. Ändert sich der Zustand, bleibt er stehen, bis der
+/// Nutzer „Behalten“ oder „Entfernen“ wählt; zurück beim alten Zustand gilt wieder der alte Stand.
+struct UserPrice: Equatable {
+    var value: Double = 0
+    var at: Date?
+    var memory = Memory()
+
+    struct Memory: Codable, Equatable {
+        /// Zustände, für die der Preis gilt; leer, solange der Zustand nie geändert wurde.
+        var grades: [String] = []
+        /// Mit „Entfernen“ gelöschter Preis, falls der Nutzer zum alten Zustand zurückkehrt.
+        var removed: Double = 0
+        var removedAt: Date?
+
+        init() {}
+        init(_ data: Data?) { self = data.flatMap { try? JSONDecoder().decode(Memory.self, from: $0) } ?? Memory() }
+        var data: Data? { self == Memory() ? nil : try? JSONEncoder().encode(self) }
+    }
+
+    /// Gilt der Preis auch für diesen Zustand? Solange das offen ist, fragt die App.
+    func isOpen(for grade: String) -> Bool { value > 0 && !memory.grades.isEmpty && !memory.grades.contains(grade) }
+
+    mutating func move(from old: String, to new: String) {
+        guard old != new else { return }
+        if value > 0 {
+            if memory.grades.isEmpty { memory.grades = [old] }
+        } else if memory.removed > 0, memory.grades.contains(new) {
+            value = memory.removed
+            at = memory.removedAt
+            memory.removed = 0
+            memory.removedAt = nil
+        }
+    }
+
+    mutating func keep(for grade: String) {
+        if isOpen(for: grade) { memory.grades.append(grade) }
+    }
+
+    mutating func remove() {
+        memory.removed = value
+        memory.removedAt = at
+        value = 0
+        at = nil
+    }
+}
+
 /// Eine Karte in der Sammlung. Liegt nur auf dem iPhone.
 @Model
 final class CollectedCard {
@@ -301,6 +347,11 @@ final class CollectedCard {
     /// Kürzel des Sets und Sprache der Karte für die Ordnerseiten; `nil` bei Karten aus älteren Fassungen (`fillBinderKeys`).
     var printedSetCode: String?
     var printedLanguage: String?
+    /// Für welchen Zustand die eigenen Preise gelten (JSON aus `UserPrice.Memory`).
+    var ownPriceMemory: Data?
+    var gradedPriceMemory: Data?
+    /// Tag, an dem der Besitzer die Karte nach eigener Angabe hat prüfen lassen.
+    var checkedAt: Date?
 
     init(analysis: CardAnalysis, photo: Data?) {
         self.name = analysis.card.name
@@ -320,8 +371,10 @@ final class CollectedCard {
 
     /// Karten aus älteren Fassungen: Kürzel und Sprache einmal aus der gespeicherten Antwort nachtragen.
     func fillBinderKeys() {
-        guard printedSetCode == nil, let facts = analysis?.card else { return }
-        setBinderKeys(facts)
+        guard printedSetCode == nil, let analysis else { return }
+        setBinderKeys(analysis.card)
+        // Früher fragte die App nur bei „low“ nach. Eine solche Karte ohne offene Frage hat der Nutzer also selbst bestätigt.
+        if identityConfirmed, analysis.confirmedByUser == nil, Confidence(analysis.identificationConfidence) == .low { confirmIdentity() }
     }
 
     /// Was die Ordnerseiten von der Karte wissen müssen.
@@ -334,6 +387,15 @@ final class CollectedCard {
     }
 
     var gameKind: CardGame { CardGame(rawValue: game) ?? .other }
+
+    /// Antwort einer Abfrage übernehmen. Ohne Verbindung wurde nicht gesucht: Dann darf die App gleich wieder fragen.
+    func note(_ answer: LiveAnswer, now: Date = .now) {
+        switch answer {
+        case .found(let quote): apply(quote)
+        case .nothing: marketTriedAt = now
+        case .offline: break
+        }
+    }
 
     func apply(_ quote: LiveQuote) {
         marketPrice = quote.trend
@@ -365,9 +427,9 @@ final class CollectedCard {
         set { priceHistoryData = try? JSONEncoder().encode(newValue) }
     }
 
-    /// Andere Ausgabe gewählt oder Angaben korrigiert (ohne neue Auswertung). Ändern sich Spiel, Set, Nummer, Ausführung, Sprache oder
-    /// Zustand, fallen alle alten Preise weg, auch selbst eingetragene. Der Verlauf der Marktpreise bleibt nur bei derselben Ausgabe
-    /// stehen; er hängt nicht vom Zustand ab.
+    /// Andere Ausgabe gewählt oder Angaben korrigiert (ohne neue Auswertung). Ändern sich Spiel, Set, Nummer, Ausführung oder Sprache,
+    /// fallen alle alten Preise weg, auch selbst eingetragene. Ändert sich nur der Zustand, bleibt der Marktpreis stehen, denn er hängt
+    /// nicht vom Zustand ab; bei eigenen Preisen fragt die App nach (`UserPrice`).
     func update(to changed: CardAnalysis) {
         let old = analysis
         analysisData = try? JSONEncoder().encode(identityConfirmed ? changed : changed.confirmed())
@@ -382,8 +444,7 @@ final class CollectedCard {
             $0.card.game == new.game && $0.card.setName == new.setName && $0.card.number == new.number && $0.card.variant == new.variant
                 && $0.card.language == new.language
         } ?? false
-        let sameName = old?.card.name == new.name, sameCondition = old?.condition.safeGrade == changed.condition.safeGrade
-        if !sameName || !sameEdition || !sameCondition {
+        if old?.card.name != new.name || !sameEdition {
             marketPrice = 0
             marketLow = 0
             marketHigh = 0
@@ -392,15 +453,38 @@ final class CollectedCard {
             marketCheckedAt = nil
             marketAsOf = nil
             marketTriedAt = nil
+            priceHistoryData = nil
         }
-        if !sameName || !sameEdition { priceHistoryData = nil }
-        if !sameEdition || !sameCondition {
-            ownPrice = 0
-            ownPriceAt = nil
-            gradedPrice = 0
-            gradedPriceAt = nil
+        if let old, sameEdition {
+            own.move(from: old.condition.safeGrade, to: changed.condition.safeGrade)
+            graded.move(from: old.condition.safeGrade, to: changed.condition.safeGrade)
+        } else {
+            own = UserPrice()
+            graded = UserPrice()
         }
     }
+
+    var own: UserPrice {
+        get { UserPrice(value: ownPrice, at: ownPriceAt, memory: UserPrice.Memory(ownPriceMemory)) }
+        set {
+            ownPrice = newValue.value
+            ownPriceAt = newValue.at
+            ownPriceMemory = newValue.memory.data
+        }
+    }
+
+    /// Preis mit Note.
+    var graded: UserPrice {
+        get { UserPrice(value: gradedPrice, at: gradedPriceAt, memory: UserPrice.Memory(gradedPriceMemory)) }
+        set {
+            gradedPrice = newValue.value
+            gradedPriceAt = newValue.at
+            gradedPriceMemory = newValue.memory.data
+        }
+    }
+
+    /// Zustand, nach dem sich die Frage „Behalten oder entfernen?“ richtet.
+    var priceGrade: String { analysis?.condition.safeGrade ?? "" }
 
     /// Die erkannte Ausgabe stimmt. Preise bleiben, wie sie sind.
     func confirmIdentity() {
@@ -416,14 +500,12 @@ final class CollectedCard {
     /// Preis eintragen; 0 löscht ihn. Dasselbe noch einmal ändert das Datum nicht.
     func setOwnPrice(_ value: Double, now: Date = .now) {
         guard abs(value - ownPrice) > 0.001 else { return }
-        ownPrice = max(value, 0)
-        ownPriceAt = value > 0 ? now : nil
+        own = UserPrice(value: max(value, 0), at: value > 0 ? now : nil)
     }
 
     func setGradedPrice(_ value: Double, now: Date = .now) {
         guard abs(value - gradedPrice) > 0.001 else { return }
-        gradedPrice = max(value, 0)
-        gradedPriceAt = value > 0 ? now : nil
+        graded = UserPrice(value: max(value, 0), at: value > 0 ? now : nil)
     }
 
     var liveQuote: LiveQuote? {

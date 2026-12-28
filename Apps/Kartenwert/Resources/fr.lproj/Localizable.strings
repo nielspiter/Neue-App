@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "État";
-"fix.footer" = "La modification reste sur ton iPhone. Si l’édition ou l’état change, l’ancien prix ne vaut plus.";
+"fix.footer" = "La modification reste sur ton iPhone. Pour une autre édition, l’ancien prix ne vaut plus. Si seul l’état change, nous demandons si ton propre prix vaut encore.";
 "fix.language" = "Langue";
 "fix.language.ph" = "ex. français";
 "fix.name" = "Nom";
@@ -617,7 +617,7 @@
 "bundle.doubt" = "Authenticité non vérifiée : %@.";
 "value.caveat" = "Le prix du marché ne tient pas compte de l’état.";
 "grading.limits" = "Les frais de vente ne sont pas déduits. La note n’est connue qu’après l’examen de la carte.";
-"grade.price" = "Si l’état change, l’ancien prix ne vaut plus.";
+"grade.price" = "Si tu as saisi un prix toi-même, nous te demanderons ensuite s’il vaut encore.";
 "result.care" = "Pour qu’elle garde sa valeur";
 "profile.redo" = "Répondre à nouveau aux questions";
 "binder.extra.one" = "%1$@ et %2$d carte spéciale";
@@ -629,3 +629,17 @@
 "value.doubt.one" = "Pour %d pièce, l’authenticité n’est pas vérifiée.";
 "value.doubt.few" = "Pour %d pièces, l’authenticité n’est pas vérifiée.";
 "value.doubt.other" = "Pour %d pièces, l’authenticité n’est pas vérifiée.";
+"keep.own" = "Ton prix de %@ valait pour l’ancien état. Le garder ou le retirer ?";
+"keep.graded" = "Ton prix avec note de %@ valait pour l’ancien état. Le garder ou le retirer ?";
+"keep.yes" = "Garder";
+"keep.no" = "Retirer";
+"price.offline" = "Pas de connexion à la base de prix pour le moment. Réessaie plus tard.";
+"price.unknown.offline" = "Pas de connexion à la base de prix pour le moment. Nous redemanderons à la prochaine ouverture.";
+"price.unknown.notAsked" = "Nous n’avons pas encore demandé le prix du marché.";
+"price.unknown.currency" = "Les prix du marché n’existent ici qu’en euros.";
+"checked.button" = "Je l’ai fait vérifier";
+"checked.title" = "Saisir une vérification";
+"checked.date" = "Vérifiée le";
+"checked.hint" = "Ne le saisis que si un spécialiste n’a rien trouvé à redire. Nous ne le contrôlons pas et ne confirmons pas l’authenticité. L’avertissement disparaît et l’annonce indique la vérification selon le propriétaire, avec la date.";
+"checked.line" = "Vérifiée le %@ selon le propriétaire";
+"checked.remove" = "Retirer la mention";

@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Condition";
-"fix.footer" = "Your change stays on your iPhone. If the edition or condition changes, the old price no longer applies.";
+"fix.footer" = "Your change stays on your iPhone. For a different edition, the old price no longer applies. If only the condition changes, we ask whether your own price still applies.";
 "fix.language" = "Language";
 "fix.language.ph" = "e.g. German";
 "fix.name" = "Name";
@@ -617,7 +617,7 @@
 "bundle.doubt" = "Authenticity not verified: %@.";
 "value.caveat" = "The market price does not consider condition.";
 "grading.limits" = "Selling fees are not deducted. The grade is only known after the card has been checked.";
-"grade.price" = "If the condition changes, the old price no longer applies.";
+"grade.price" = "If you entered a price yourself, we will then ask whether it still applies.";
 "result.care" = "Keep it valuable";
 "profile.redo" = "Answer the questions again";
 "binder.extra.one" = "%1$@ and %2$d special card";
@@ -629,3 +629,17 @@
 "value.doubt.one" = "For %d piece, authenticity is not verified.";
 "value.doubt.few" = "For %d pieces, authenticity is not verified.";
 "value.doubt.other" = "For %d pieces, authenticity is not verified.";
+"keep.own" = "Your price of %@ was for the old condition. Keep or remove it?";
+"keep.graded" = "Your price with grade of %@ was for the old condition. Keep or remove it?";
+"keep.yes" = "Keep";
+"keep.no" = "Remove";
+"price.offline" = "No connection to the price database right now. Try again later.";
+"price.unknown.offline" = "No connection to the price database right now. We will ask again the next time you open it.";
+"price.unknown.notAsked" = "We have not looked up the market price yet.";
+"price.unknown.currency" = "Market prices are only available in euros here.";
+"checked.button" = "I have had it checked";
+"checked.title" = "Enter a check";
+"checked.date" = "Checked on";
+"checked.hint" = "Only enter this if an expert found nothing wrong. We do not verify it and do not confirm authenticity. The authenticity notice goes away, and the listing says it was checked according to the owner, with the date.";
+"checked.line" = "Checked on %@ according to the owner";
+"checked.remove" = "Remove entry";

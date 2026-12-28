@@ -95,11 +95,21 @@ enum BinderPages {
         return text.replacingOccurrences(of: "(?<![0-9.])0+(?=[0-9])", with: "", options: .regularExpression)
     }
 
+    /// Set-Name zum Vergleichen: „Karmesin & Purpur“ und „Karmesin und Purpur“ sind dasselbe, in jeder der acht Sprachen.
+    static func plainSet(_ name: String) -> String {
+        let words = name.lowercased().replacingOccurrences(of: "&", with: " & ").split(whereSeparator: \.isWhitespace).map(String.init)
+        let ands: Set<String> = ["und", "and", "et", "y", "e", "en", "i"]
+        // Nur zwischen zwei Wörtern, nie als einzelner Buchstabe am Anfang oder Ende.
+        return words.enumerated().map { index, word in
+            index > 0 && index < words.count - 1 && ands.contains(word) ? "&" : word
+        }.joined(separator: " ")
+    }
+
     /// Je Set ein Ordner, das größte zuerst. Karten mit demselben Set-Namen gehören zusammen. Heißt das Set in einer anderen Sprache
     /// anders, entscheidet das Kürzel. Steht auf den Karten eine andere Set-Größe, bleiben sie getrennt.
     static func sets(_ entries: [BinderEntry]) -> [BinderSet] {
         let groups = Dictionary(grouping: entries) { entry in
-            entry.game + "|" + entry.set.trimmingCharacters(in: .whitespaces).lowercased()
+            entry.game + "|" + plainSet(entry.set)
         }
         var found: [Cluster] = []
         for (key, members) in groups.sorted(by: { $0.key < $1.key }) {
@@ -152,7 +162,8 @@ enum BinderPages {
         return counts.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
     }
 
-    private static func total(_ entries: [BinderEntry]) -> Int? { most(entries.compactMap { printed($0.number)?.total }) }
+    /// Bei Gleichstand die größere: Eine falsch gelesene „20/19“ macht aus 197 Karten sonst 19.
+    private static func total(_ entries: [BinderEntry]) -> Int? { most(entries.compactMap { printed($0.number)?.total }.map { -$0 }).map { -$0 } }
 
     private static func title(_ entries: [BinderEntry]) -> String { most(entries.map { $0.set.trimmingCharacters(in: .whitespaces) }) ?? "" }
 

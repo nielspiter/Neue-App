@@ -134,6 +134,66 @@ final class HonestyTests: XCTestCase {
         }
     }
 
+    // MARK: K12, vom Besitzer geprüft
+
+    /// Nach der Angabe des Besitzers gibt es wieder einen Vorschlag; das Inserat nennt seine Angabe mit Datum und sagt nie „echt“.
+    func testCheckedByTheOwnerEndsTheDoubt() throws {
+        let card = try make("Fragliche", market: 40, doubt: true), day = Date(timeIntervalSince1970: 1_790_000_000)
+        card.storage = "graded"
+        XCTAssertTrue(card.hasDoubt, "Die Aufbewahrung allein sagt nichts über die Echtheit")
+        card.checkedAt = day
+        XCTAssertFalse(card.hasDoubt)
+        XCTAssertEqual(Valuation.suggestedAskingPrice(card), 40)
+        XCTAssertEqual(Valuation.summary(of: [card]).doubtCount, 0)
+        inEveryLanguage { code in
+            let text = Valuation.singleListing(card).text
+            XCTAssertFalse(text.contains(T("listing.doubt")), code)
+            XCTAssertTrue(text.contains(T("checked.line", dateText(day))), code)
+        }
+        let old = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(old, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        XCTAssertTrue(T("checked.line", dateText(day)).hasPrefix("Laut Besitzer geprüft am"))
+        XCTAssertFalse(Valuation.singleListing(card).text.lowercased().contains("echt"))
+        card.checkedAt = nil
+        XCTAssertNil(Valuation.suggestedAskingPrice(card), "Eintrag entfernt: Der Hinweis ist wieder da")
+        let sure = try make(market: 40)
+        sure.checkedAt = day
+        XCTAssertFalse(Valuation.singleListing(sure).text.contains(T("checked.line", dateText(day))), "Nur bei auffälligen Karten")
+    }
+
+    func testCheckedCoinHasNoDoubt() throws {
+        var analysis = try XCTUnwrap(ScreenshotSupport.demoCoin)
+        analysis.authenticity = Authenticity(concerns: true, note: "")
+        let coin = CollectedCoin(analysis: analysis, photo: nil)
+        container.mainContext.insert(coin)
+        XCTAssertTrue(coin.hasDoubt)
+        coin.checkedAt = .now
+        XCTAssertFalse(coin.hasDoubt)
+    }
+
+    // MARK: K14, alte Bestätigungen
+
+    /// Früher fragte die App nur bei „low“ nach: Ohne offene Frage hat der Nutzer das Stück bestätigt.
+    func testOldConfirmationsStayConfirmed() throws {
+        let cases: [(raw: String, isOpen: Bool, expected: Bool?)] = [("low", false, true), ("low", true, nil), ("medium", false, nil), ("high", false, nil)]
+        for (raw, isOpen, expected) in cases {
+            let card = try make { $0.identificationConfidence = raw }
+            card.printedSetCode = nil
+            card.identityConfirmed = !isOpen
+            card.fillBinderKeys()
+            XCTAssertEqual(card.analysis?.confirmedByUser, expected, raw)
+            var analysis = try XCTUnwrap(ScreenshotSupport.demoCoin)
+            analysis.identificationConfidence = raw
+            analysis.confirmedByUser = nil
+            let coin = CollectedCoin(analysis: analysis, photo: nil)
+            container.mainContext.insert(coin)
+            coin.identityConfirmed = !isOpen
+            coin.adoptOldConfirmation()
+            XCTAssertEqual(coin.analysis?.confirmedByUser, expected, raw)
+        }
+    }
+
     // MARK: N4, Datenschutz-Datei
 
     func testPrivacyFileNamesTheFileDates() throws {
@@ -153,6 +213,25 @@ final class HonestyTests: XCTestCase {
         }
         for text in ["Drei Ecken sind weiß.", "One corner is worn.", "Zwei Kratzer auf der Rückseite", "Nummer 125/197", "Card from 1999", "Aus dem Set mit hundert Karten"] {
             XCTAssertEqual(Valuation.remark(text), text)
+        }
+    }
+
+    /// Der Nennwert der erkannten Münze ist kein Preis; jeder andere Betrag bleibt verborgen.
+    func testFaceValueOfTheCoinIsNoPrice() throws {
+        func coin(_ denomination: String, name: String = "Kursmünze") throws -> CoinFacts {
+            var facts = try XCTUnwrap(ScreenshotSupport.demoCoin).coin
+            facts.denomination = denomination
+            facts.name = name
+            return facts
+        }
+        let euro = try coin("2 Euro"), franc = try coin("5 Franken"), dollar = try coin("1 Dollar"), named = try coin("", name: "2 Euro Gedenkmünze Hamburg")
+        for (text, facts) in [("Die 2 Euro Münze ist am Rand abgenutzt", euro), ("Bei 5 Franken Stücken ist der Rand oft stumpf.", franc),
+                              ("This 1 dollar coin is worn at the rim.", dollar), ("Die 2 € Münze hat Kratzer.", named)] {
+            XCTAssertEqual(Valuation.remark(text, of: facts), text)
+            XCTAssertEqual(Valuation.remark(text), "", "Ohne Münze bleibt es ein Betrag")
+        }
+        for text in ["Die 2 Euro Münze bringt 25 Euro.", "Sie ist 12 Euro wert.", "Worth 2 dollars.", "Etwa 2,50 Euro", "Die 2 Euro Münze bringt zwanzig Euro."] {
+            XCTAssertEqual(Valuation.remark(text, of: euro), "", text)
         }
     }
 

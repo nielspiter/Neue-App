@@ -17,6 +17,7 @@ struct PriceLookupView: View {
     enum Outcome: Equatable {
         case found(LiveQuote)
         case nothing
+        case offline
     }
 
     static let games: [CardGame] = [.magic, .pokemon, .yugioh]
@@ -80,6 +81,8 @@ struct PriceLookupView: View {
                             .padding(.vertical, 6)
                         case .nothing:
                             Text(T("lookup.none")).font(.subheadline).foregroundStyle(KWStyle.mute)
+                        case .offline:
+                            Text(T("price.offline")).font(.subheadline).foregroundStyle(KWStyle.mute)
                         }
                     }
                     .listRowBackground(KWStyle.soft)
@@ -100,14 +103,15 @@ struct PriceLookupView: View {
     private func search() async {
         let asked = facts
         isLoading = true
-        let quote = await LivePrices.fetch(for: asked, currency: "EUR")
+        let answer = await LivePrices.fetch(for: asked, currency: "EUR")
         isLoading = false
         guard asked == facts else { return }
-        if let quote {
+        switch answer {
+        case .found(let quote):
             outcome = .found(quote)
             Haptics.success()
-        } else {
-            outcome = .nothing
+        case .nothing: outcome = .nothing
+        case .offline: outcome = .offline
         }
     }
 }

@@ -32,6 +32,14 @@ struct LiveQuote: Equatable {
     }
 }
 
+/// Ergebnis einer Abfrage. „Nichts gefunden“ heißt, dass die Datenbank geantwortet hat; ohne Antwort wurde nicht gesucht.
+enum LiveAnswer: Equatable {
+    case found(LiveQuote)
+    case nothing
+    /// Kein Netz, oder die Datenbank antwortet gerade nicht.
+    case offline
+}
+
 /// Ausführung einer Karte. Jede hat einen eigenen Marktpreis; sie werden nie gegeneinander getauscht.
 enum CardFinish: Equatable {
     case normal, foil, reverse, etched
@@ -67,25 +75,30 @@ enum LivePrices {
         }
     }
 
-    static func fetch(for card: CardFacts, currency: String, session: URLSession = .shared) async -> LiveQuote? {
-        guard isSupported(card, currency: currency) else { return nil }
+    static func fetch(for card: CardFacts, currency: String, session: URLSession = .shared) async -> LiveAnswer {
+        guard isSupported(card, currency: currency) else { return .nothing }
         let found: Found?
         let source: String
-        switch card.gameKind {
-        case .magic:
-            found = await magic(card, session: session)
-            source = "Scryfall"
-        case .pokemon:
-            found = await pokemon(card, session: session)
-            source = "TCGdex"
-        case .yugioh:
-            found = await yugioh(card, session: session)
-            source = "YGOPRODeck"
-        default:
-            return nil
+        do {
+            switch card.gameKind {
+            case .magic:
+                found = try await magic(card, session: session)
+                source = "Scryfall"
+            case .pokemon:
+                found = try await pokemon(card, session: session)
+                source = "TCGdex"
+            case .yugioh:
+                found = try await yugioh(card, session: session)
+                source = "YGOPRODeck"
+            default:
+                return .nothing
+            }
+        } catch {
+            return .offline
         }
-        guard let found, found.value > 0 else { return nil }
-        return LiveQuote(trend: found.value, currency: "EUR", source: source, fetchedAt: .now, link: found.link, asOf: found.asOf, low: found.low, high: found.high)
+        guard let found, found.value > 0 else { return .nothing }
+        return .found(LiveQuote(trend: found.value, currency: "EUR", source: source, fetchedAt: .now, link: found.link, asOf: found.asOf,
+                                low: found.low, high: found.high))
     }
 
     struct Found: Equatable {
@@ -98,39 +111,44 @@ enum LivePrices {
 
     // MARK: Abfragen
 
-    private static func get(_ url: URL?, session: URLSession) async -> Data? {
+    /// Antwort der Datenbank; `nil`, wenn sie die Karte nicht kennt (404, bei YGOPRODeck 400). Alles andere ist keine Auskunft und wirft.
+    private static func get(_ url: URL?, session: URLSession) async throws -> Data? {
         guard let url else { return nil }
         var request = URLRequest(url: url, timeoutInterval: 8)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("Valtago/1.0", forHTTPHeaderField: "User-Agent")
-        guard let result = try? await session.data(for: request),
-              (result.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return result.0
+        let (data, response) = try await session.data(for: request)
+        switch (response as? HTTPURLResponse)?.statusCode {
+        // Auch die Anmeldeseite eines WLANs meldet 200; sie ist kein JSON.
+        case 200 where (try? JSONSerialization.jsonObject(with: data)) != nil: return data
+        case 400, 404: return nil
+        default: throw URLError(.badServerResponse)
+        }
     }
 
     /// Set und Nummer bekannt: genau diese Karte, und der Name muss stimmen. Sonst Suche über alle Drucke; nur ein
     /// einziger Treffer zählt.
-    private static func magic(_ card: CardFacts, session: URLSession) async -> Found? {
+    private static func magic(_ card: CardFacts, session: URLSession) async throws -> Found? {
         let set = card.setCode.lowercased().trimmingCharacters(in: .whitespaces)
         let number = collectorNumber(card.number)
         if !set.isEmpty, !number.isEmpty {
-            guard let data = await get(URL(string: "https://api.scryfall.com/cards/\(encode(set))/\(encode(number))"), session: session),
+            guard let data = try await get(URL(string: "https://api.scryfall.com/cards/\(encode(set))/\(encode(number))"), session: session),
                   let json = object(data) else { return nil }
             return magicPrice(json, name: card.lookupName, finish: card.finish)
         }
         var components = URLComponents(string: "https://api.scryfall.com/cards/search")
         components?.queryItems = [URLQueryItem(name: "q", value: magicQuery(name: card.lookupName, set: set, number: number)),
                                   URLQueryItem(name: "unique", value: "prints")]
-        guard let data = await get(components?.url, session: session), let json = object(data),
+        guard let data = try await get(components?.url, session: session), let json = object(data),
               let hits = json["data"] as? [[String: Any]], hits.count == 1 else { return nil }
         return magicPrice(hits[0], name: card.lookupName, finish: card.finish)
     }
 
-    private static func pokemon(_ card: CardFacts, session: URLSession) async -> Found? {
+    private static func pokemon(_ card: CardFacts, session: URLSession) async throws -> Found? {
         let language = card.lookupLanguage
         var components = URLComponents(string: "https://api.tcgdex.net/v2/\(language)/cards")
         components?.queryItems = [URLQueryItem(name: "name", value: "eq:\(card.lookupName)")]
-        guard let list = await get(components?.url, session: session) else { return nil }
+        guard let list = try await get(components?.url, session: session) else { return nil }
         let ids = tcgdexCandidates(list, number: card.number)
         guard !ids.isEmpty, ids.count <= 6 else { return nil }
         let total = printedTotal(card.number)
@@ -138,7 +156,7 @@ enum LivePrices {
         guard ids.count == 1 || total != nil else { return nil }
         var matches: [(id: String, json: [String: Any])] = []
         for id in ids {
-            guard let data = await get(URL(string: "https://api.tcgdex.net/v2/\(language)/cards/\(encode(id))"), session: session),
+            guard let data = try await get(URL(string: "https://api.tcgdex.net/v2/\(language)/cards/\(encode(id))"), session: session),
                   let json = object(data) else { return nil }
             if tcgdexSetFits(json, total: total) { matches.append((id, json)) }
         }
@@ -146,10 +164,10 @@ enum LivePrices {
         return tcgdexPrice(matches[0].json, finish: card.finish, isFirstEdition: card.isFirstEdition, link: tcgdexLink(id: matches[0].id))
     }
 
-    private static func yugioh(_ card: CardFacts, session: URLSession) async -> Found? {
+    private static func yugioh(_ card: CardFacts, session: URLSession) async throws -> Found? {
         var components = URLComponents(string: "https://db.ygoprodeck.com/api/v7/cardinfo.php")
         components?.queryItems = [URLQueryItem(name: "name", value: card.lookupName)]
-        guard let data = await get(components?.url, session: session) else { return nil }
+        guard let data = try await get(components?.url, session: session) else { return nil }
         return yugiohPrice(data, number: card.number)
     }
 

@@ -98,7 +98,8 @@ struct CoinResultView: View {
                 Stepper(value: $quantity, in: 1...99) {
                     Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit()
                 }
-                if !Valuation.remark(analysis.note).isEmpty { small(Valuation.remark(analysis.note)) }
+                let note = Valuation.remark(analysis.note, of: analysis.coin)
+                if !note.isEmpty { small(note) }
                 if isDemo { small(T("result.demo")) }
             }
             .padding(.top, 18)

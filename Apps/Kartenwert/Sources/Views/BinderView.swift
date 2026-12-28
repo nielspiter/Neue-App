@@ -278,9 +278,10 @@ struct BinderView: View {
             return
         }
         refreshing = true
-        let updated = await PriceRefresher.refreshAll(targets, context: context)
+        let result = await PriceRefresher.refreshAll(targets, context: context)
         refreshing = false
-        show(updated > 0 ? TN("binder.refreshed", updated) : T("binder.refresh.nothing"))
+        let found = result.updated > 0 ? TN("binder.refreshed", result.updated) : ""
+        show(result.isOffline ? [found, T("price.offline")].filter { !$0.isEmpty }.joined(separator: " ") : found.isEmpty ? T("binder.refresh.nothing") : found)
     }
 
     private func show(_ text: String) {

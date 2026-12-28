@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Staat";
-"fix.footer" = "De wijziging blijft op je iPhone. Verandert de editie of de staat, dan geldt de oude prijs niet meer.";
+"fix.footer" = "De wijziging blijft op je iPhone. Bij een andere editie geldt de oude prijs niet meer. Verandert alleen de staat, dan vragen we of je eigen prijs nog geldt.";
 "fix.language" = "Taal";
 "fix.language.ph" = "bijv. Nederlands";
 "fix.name" = "Naam";
@@ -617,7 +617,7 @@
 "bundle.doubt" = "Echtheid niet gecontroleerd: %@.";
 "value.caveat" = "De marktprijs houdt geen rekening met de staat.";
 "grading.limits" = "Verkoopkosten zijn niet afgetrokken. Het cijfer staat pas vast na de beoordeling.";
-"grade.price" = "Verandert de staat, dan geldt de oude prijs niet meer.";
+"grade.price" = "Heb je zelf een prijs ingevuld, dan vragen we daarna of die nog geldt.";
 "result.care" = "Zo blijft hij waardevol";
 "profile.redo" = "Vragen opnieuw beantwoorden";
 "binder.extra.one" = "%1$@ en %2$d speciale kaart";
@@ -629,3 +629,17 @@
 "value.doubt.one" = "Bij %d stuk is de echtheid niet gecontroleerd.";
 "value.doubt.few" = "Bij %d stuks is de echtheid niet gecontroleerd.";
 "value.doubt.other" = "Bij %d stuks is de echtheid niet gecontroleerd.";
+"keep.own" = "Jouw prijs van %@ gold voor de oude staat. Behouden of verwijderen?";
+"keep.graded" = "Jouw prijs met cijfer van %@ gold voor de oude staat. Behouden of verwijderen?";
+"keep.yes" = "Behouden";
+"keep.no" = "Verwijderen";
+"price.offline" = "Nu geen verbinding met de prijsdatabase. Probeer het later nog eens.";
+"price.unknown.offline" = "Nu geen verbinding met de prijsdatabase. Bij de volgende keer openen vragen we het opnieuw.";
+"price.unknown.notAsked" = "We hebben de marktprijs nog niet opgehaald.";
+"price.unknown.currency" = "Marktprijzen zijn er hier alleen in euro.";
+"checked.button" = "Ik heb hem laten controleren";
+"checked.title" = "Controle invullen";
+"checked.date" = "Gecontroleerd op";
+"checked.hint" = "Vul dit alleen in als een expert niets heeft aangemerkt. Wij controleren het niet en bevestigen de echtheid niet. De melding verdwijnt en in de advertentie staat de controle volgens de eigenaar, met de datum.";
+"checked.line" = "Volgens de eigenaar gecontroleerd op %@";
+"checked.remove" = "Vermelding verwijderen";

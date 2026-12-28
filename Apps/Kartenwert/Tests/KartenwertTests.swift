@@ -156,20 +156,68 @@ final class KartenwertTests: XCTestCase {
         XCTAssertTrue(Valuation.canAskMarket(card), "Für die neue Ausgabe darf sofort gefragt werden")
     }
 
-    /// Ein anderer Zustand hat einen anderen Preis: Der alte gilt nicht mehr, nur der Verlauf der Marktpreise bleibt.
-    func testChangingTheConditionDropsTheOldPrices() throws {
-        let card = try make(market: 40, own: 55)
-        card.setGradedPrice(120)
-        let analysis = try XCTUnwrap(card.analysis)
-        card.update(to: analysis.with(facts: analysis.card, grade: analysis.condition.safeGrade))
-        XCTAssertEqual(card.priceBasis.unit, 55, "Ohne Änderung bleibt der Preis")
-        card.update(to: analysis.with(facts: analysis.card, grade: "played"))
+    /// Nur der Zustand ändert sich: Der Marktpreis hängt nicht davon ab und bleibt. Eigene Preise bleiben, bis der Nutzer „Entfernen“ wählt.
+    func testChangingTheConditionKeepsThePricesUntilTheUserDecides() throws {
+        let day = Date(timeIntervalSinceNow: -3 * 86_400)
+        let card = try make(market: 40, own: 55, at: day)
+        card.setGradedPrice(120, now: day)
+        let analysis = try XCTUnwrap(card.analysis), first = analysis.condition.safeGrade
+        let quote = try XCTUnwrap(card.liveQuote)
+        func set(_ grade: String) { card.update(to: analysis.with(facts: analysis.card, grade: grade)) }
+
+        set(first)
+        XCTAssertFalse(card.own.isOpen(for: card.priceGrade), "Ohne Änderung keine Frage")
+        set("played")
         XCTAssertEqual(card.analysis?.condition.grade, "played")
-        XCTAssertEqual(card.priceBasis, .unknown)
-        XCTAssertNil(card.liveQuote)
-        XCTAssertEqual(card.gradedPrice, 0)
-        XCTAssertEqual(card.priceHistory.count, 1, "Der Marktpreis hängt nicht vom Zustand ab")
-        XCTAssertTrue(Valuation.canAskMarket(card), "Der Marktpreis lässt sich sofort neu holen")
+        XCTAssertEqual(card.liveQuote, quote, "Preis, Quelle und Datum des Marktpreises bleiben")
+        XCTAssertEqual(card.priceHistory.count, 1)
+        XCTAssertEqual(card.priceBasis, .own(unit: 55, date: day), "Der eigene Preis verschwindet nicht still")
+        XCTAssertEqual(card.gradedPrice, 120)
+        XCTAssertTrue(card.own.isOpen(for: card.priceGrade) && card.graded.isOpen(for: card.priceGrade), "Für beide fragt die App nach")
+        set(first)
+        XCTAssertFalse(card.own.isOpen(for: card.priceGrade) || card.graded.isOpen(for: card.priceGrade), "Zurück beim alten Zustand ist nichts mehr offen")
+
+        set("played")
+        card.own.remove()
+        card.graded.keep(for: card.priceGrade)
+        XCTAssertEqual(card.priceBasis, .market(unit: 40, quote: quote), "Ohne eigenen Preis gilt wieder der Marktpreis")
+        XCTAssertEqual(card.gradedPrice, 120)
+        XCTAssertFalse(card.graded.isOpen(for: card.priceGrade))
+        set(first)
+        XCTAssertEqual(card.priceBasis, .own(unit: 55, date: day), "Zurücktippen stellt den alten Stand her")
+        XCTAssertEqual(card.gradedPriceAt, day)
+    }
+
+    /// Ein neu eingetragener Preis gilt für den jetzigen Zustand; der entfernte kommt dann nicht wieder.
+    func testNewOwnPriceAnswersTheQuestion() throws {
+        let card = try make(own: 55)
+        let analysis = try XCTUnwrap(card.analysis)
+        card.update(to: analysis.with(facts: analysis.card, grade: "played"))
+        card.setOwnPrice(20)
+        XCTAssertFalse(card.own.isOpen(for: card.priceGrade))
+        card.update(to: analysis)
+        XCTAssertEqual(card.ownPrice, 20)
+        XCTAssertTrue(card.own.isOpen(for: card.priceGrade), "Der neue Preis galt für den anderen Zustand")
+    }
+
+    /// „Nicht gefunden“ nur nach einer echten Suche; ohne Verbindung darf sofort wieder gefragt werden.
+    func testWithoutConnectionNothingCountsAsSearched() throws {
+        let card = try make()
+        card.note(.offline)
+        XCTAssertNil(card.marketTriedAt)
+        XCTAssertTrue(Valuation.canAskMarket(card))
+        card.note(.nothing)
+        XCTAssertNotNil(card.marketTriedAt)
+        XCTAssertFalse(Valuation.canAskMarket(card))
+
+        var analysis = try demo()
+        analysis.card.game = "magic"
+        analysis.card.language = "English"
+        let missing = T("price.unknown.database")
+        XCTAssertTrue(UnknownPrice.text(analysis, search: .init(triedAt: .now, isOffline: false)).hasPrefix(missing))
+        XCTAssertTrue(UnknownPrice.text(analysis, search: .init(triedAt: nil, isOffline: true)).hasPrefix(T("price.unknown.offline")))
+        XCTAssertTrue(UnknownPrice.text(analysis, search: .init(triedAt: nil, isOffline: false)).hasPrefix(T("price.unknown.notAsked")))
+        XCTAssertTrue(UnknownPrice.text(analysis, currency: "USD", search: .init(triedAt: nil, isOffline: false)).hasPrefix(T("price.unknown.currency")))
     }
 
     /// Spiel, Set und Nummer: Jede einzelne Änderung lässt alle alten Preise verfallen.

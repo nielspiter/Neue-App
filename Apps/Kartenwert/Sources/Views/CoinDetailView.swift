@@ -75,9 +75,16 @@ struct CoinDetailView: View {
                 SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
                 PriceBlock(basis: coin.priceBasis, currency: coin.currencyCode, unknownText: UnknownPrice.text(analysis), size: 64).padding(.top, 12)
                 PriceNotes(basis: coin.priceBasis, currency: coin.currencyCode, quantity: coin.quantity).padding(.top, coin.quantity > 1 ? 6 : 0)
+                if coin.own.isOpen(for: coin.priceGrade) {
+                    PriceQuestion(text: T("keep.own", valueText(coin.ownPrice, currency: coin.currencyCode))) { answer(keeps: $0) }.padding(.top, 8)
+                }
                 // Ohne Preis ist der Weg zu verkauften Stücken der nächste Schritt; mit Preis steht er weiter unten.
                 if !coin.priceBasis.isProven { soldLink(analysis) }
-                CoinFactsSection(analysis: analysis, image: picture).padding(.top, coin.priceBasis.isProven ? 16 : 6)
+                CoinFactsSection(analysis: analysis, image: picture, checkedAt: coin.checkedAt, onChecked: { date in
+                    coin.checkedAt = date
+                    save()
+                })
+                .padding(.top, coin.priceBasis.isProven ? 16 : 6)
             }
             VStack(alignment: .leading, spacing: 18) {
                 if coin.priceBasis.isProven { soldLink(analysis).padding(.vertical, -10) }
@@ -105,6 +112,14 @@ struct CoinDetailView: View {
             coin.update(to: analysis.choosing(candidate))
         } else {
             coin.confirmIdentity()
+        }
+        save()
+    }
+
+    /// Gilt der eigene Preis auch für den neuen Zustand?
+    private func answer(keeps: Bool) {
+        withAnimation {
+            if keeps { coin.own.keep(for: coin.priceGrade) } else { coin.own.remove() }
         }
         save()
     }
@@ -204,10 +219,15 @@ struct CoinFactsSection: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let analysis: CoinAnalysis
     var image: UIImage?
+    var checkedAt: Date?
+    /// Nur bei Münzen der Sammlung: Der Besitzer trägt ein, wann er sie hat prüfen lassen.
+    var onChecked: ((Date?) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity, isCoin: true).padding(.bottom, 16) }
+            if analysis.authenticity.concerns {
+                AuthenticityState(authenticity: analysis.authenticity, coin: analysis.coin, checkedAt: checkedAt, onChange: onChecked).padding(.bottom, 16)
+            }
             KWHairline()
             if typeSize.isAccessibilitySize {
                 rows
@@ -356,7 +376,7 @@ struct CoinPhotoNotes: View {
     let analysis: CoinAnalysis
 
     var body: some View {
-        let notes = [analysis.condition.wear, analysis.condition.scratches, analysis.condition.toning].map { Valuation.remark($0) }.filter { !$0.isEmpty }
+        let notes = [analysis.condition.wear, analysis.condition.scratches, analysis.condition.toning].map { Valuation.remark($0, of: analysis.coin) }.filter { !$0.isEmpty }
         VStack(alignment: .leading, spacing: 6) {
             ForEach(notes, id: \.self) { Text(ConditionText.sentence($0)) }
             Text(T("coin.photoNote"))
