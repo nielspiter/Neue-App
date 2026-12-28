@@ -183,17 +183,17 @@ public struct OnboardingFlow: View {
             let trial = core.purchases.trialDays(for: product)
             // Ohne Gratis-Auswertungen steht kein Gratis-Zähler im Satz.
             if free == 0 {
-                if trial > 0 { return L("onboarding.price.nofree.trial", product.displayPrice, PlanOffer.periodName(product), trial) }
-                return L("onboarding.price.nofree", product.displayPrice, PlanOffer.periodName(product))
+                if trial > 0 { return L("onboarding.price.nofree.trial", product.textPrice, PlanOffer.periodName(product), trial) }
+                return L("onboarding.price.nofree", product.textPrice, PlanOffer.periodName(product))
             }
-            if trial > 0 { return L("onboarding.price.trial", free, product.displayPrice, PlanOffer.periodName(product), trial) }
-            return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
+            if trial > 0 { return L("onboarding.price.trial", free, product.textPrice, PlanOffer.periodName(product), trial) }
+            return L("onboarding.price", free, product.textPrice, PlanOffer.periodName(product))
         }
         // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann den geplanten Beispielpreis zeigen,
         // damit prüfbar ist, dass der Preis schon hier steht.
         #if DEBUG
         if UserDefaults.standard.object(forKey: "shotStage") != nil, !core.purchases.config.yearlyID.isEmpty {
-            let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR"))
+            let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(TextLanguage.numbers))
             let trial = core.purchases.config.trialDays
             if free == 0 {
                 if trial > 0 { return L("onboarding.price.nofree.trial", sample, L("period.year"), trial) }
@@ -515,7 +515,7 @@ struct NumberInput: View {
     }
 
     private var display: String {
-        step < 1 ? value.formatted(.number.precision(.fractionLength(1))) : value.formatted(.number.precision(.fractionLength(0)))
+        step < 1 ? value.formatted(.number.precision(.fractionLength(1)).locale(TextLanguage.numbers)) : value.formatted(.number.precision(.fractionLength(0)).locale(TextLanguage.numbers))
     }
 
     private func change(_ delta: Double) {
