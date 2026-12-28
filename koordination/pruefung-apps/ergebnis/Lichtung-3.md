@@ -5,7 +5,7 @@ App-Zweig `claude/speicher-leitbild`, Commit `a388330cb9ef5cae662b6cb4a7fa01cf63
 
 | Lauf auf `claude/pruef-lichtung3` (`1264e9f8d`) | Stand bei Übergabe |
 |---|---|
-| CI 52192180031 | läuft |
+| CI 52192180031 | abgebrochen, siehe Nachbesserung unten |
 | Fotos 52192178693 (voller Satz, ein Mac) | läuft |
 
 Der Prüfzweig hat den Zusatzschritt „Testzahl belegen“ (Zeilen „Executed“, bestandene und rote Testfälle in der Zusammenfassung des Laufs).
@@ -45,3 +45,31 @@ Der Prüfzweig hat den Zusatzschritt „Testzahl belegen“ (Zeilen „Executed�
 
 **Nicht geprüft:** echtes iPhone, echter Kauf, VoiceOver, neue Texte nicht muttersprachlich gelesen.
 **Regel verletzt:** einmal `sed -n` nur zum Lesen benutzt; geändert wurde damit nichts.
+
+# Nachbesserung M1, S1–S4 (28.12.)
+App-Zweig `claude/speicher-leitbild`, Commit `872417c3df612c9ccfb37039ffabc3aaa66faa1a`. Ersetzt oben den Stand `a388330cb`. **Für iOS noch nicht kompiliert.**
+
+| Lauf | Stand bei Übergabe |
+|---|---|
+| CI 52192180031 (`1264e9f8d`, alter Stand) | wartete noch auf einen Mac, abgebrochen |
+| CI 52194056041 (`8931f6fb4`, neuer Stand, `claude/pruef-lichtung3`) | angefordert |
+| Fotos 52192178693 (voller Satz, alter Stand) | Bau lief schon, läuft zu Ende |
+| Fotos 52194058242 (`0a5105680`, neuer Stand, `claude/pruef-lichtung3b`): 03c, 06c, 07b, 08c, 21d und alle, die mit 25 beginnen | angefordert |
+
+Der zweite Prüfzweig war nötig, weil ein neuer Fotolauf auf demselben Zweig den laufenden abbräche. Für 03c, 06c, 07b, 08c, 21d und 25* gelten nur die Bilder aus 52194058242.
+
+| Punkt | Änderung | Test |
+|---|---|---|
+| M1 | „bleiben“ lässt alles weg, was vorgeschlagen, vorgemerkt, alter Screenshot oder unter „Abgelaufen“ ist. Betrachtet werden nur die 8 neuesten Fotos (leerer Start 12), nichts rückt nach; bei null entfällt der Block samt Satz | `testPhotosThatStayAreNeverProposed` (alle fünf Bereiche, frische Serie, null), `testMissingPhotosAreNotFilledUp` |
+| S1 | „Ich“ prüft Erinnerung und Preis bei jedem Wechsel dorthin und jeder Rückkehr in die App | `testReminderIsCheckedOnEveryVisit` (nur die Regel, kein Bedien-Test) |
+| S2 | bleibt nur Verschontes, zeigt der Start „Hier ist schon aufgeräumt“, die Zeile zum Bereich bleibt darunter. Abgewähltes sicheres Ticket heißt „1 Bild“ statt „1 zum Prüfen“ | `testOnlySparedCopiesMeansNothingToDo` (nicht die Ticket-Beschriftung) |
+| S3 | „Mon.“, „J.“, „expires“, „läuft“, Mitte, Anfang, Jahreszeiten, MHD, Vignette, auch in anderen Sprachen; Gelesenes wird neu gelesen (Fassung 7) | `testFutureDateIsNeverAnOldScreenshot` erweitert, mit Gegenbeispielen |
+| S4 | beide Hinweise als zwei kurze Sätze unter „Ich“, „Abo, Datenschutz, Hilfe“, Abschnitt Hilfe | `testHelpTextsInEveryLanguage` |
+
+**Tests:** 204 im Quelltext. Unter Linux 179 gerechnet, dieselben sechs rot wie oben; `testResetLeavesOnlyTheFreeCounter` im Nachbau weiter zeitweise rot (hier 2 von 4 Wiederholungen), im Prüflauf beachten. `check_strings.py`: OK.
+**Gegenprobe:** M1, S2 und S3 werden ohne die Änderung rot. Für S1 und S4 nicht gemacht.
+
+**Entscheidungen**
+- S4 steht unter Hilfe und nicht im „i“ des Starts: Dort gilt aus E6 höchstens drei Sätze plus Stand. Die Serienliste bleibt unberührt.
+- In den Beispieldaten bleibt bei vier der fünf leeren Bereiche eine Reihe mit vier Bildern, bei „Abgelaufen“ zwei. Für das Foto 06c sind die Bilder des geleerten Bereichs auch aus der Mediathek der Beispiele genommen, sonst stünde dort die abgelaufene Bordkarte.
+- Der Satz „Deine neuesten Bilder bleiben“ ist unverändert, auch wenn neue Bilder ausgelassen sind.
