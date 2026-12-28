@@ -92,6 +92,7 @@ struct RootView: View {
                 .opacity(isOn ? 1 : 0)
                 .allowsHitTesting(isOn)
                 .accessibilityHidden(!isOn)
+                .environment(\.isPageShown, isOn)
         }
     }
 

@@ -108,6 +108,31 @@ final class AchterDurchgangTests: XCTestCase {
         }
     }
 
+    // MARK: Verdeckte Hauptseiten
+
+    /// Verdeckte Seiten sind für VoiceOver weg, gezeigte da. Geprüft an der echten Navigation, nicht am SwiftUI-Zusatz.
+    @MainActor func testHiddenPageIsHiddenFromVoiceOver() async throws {
+        func root(_ isShown: Bool) -> AnyView {
+            AnyView(NavigationStack { Text("Seite").hiddenWithItsPage() }.environment(\.isPageShown, isShown))
+        }
+        func navigation(_ controller: UIViewController) -> UINavigationController? {
+            if let found = controller as? UINavigationController { return found }
+            for child in controller.children { if let found = navigation(child) { return found } }
+            return nil
+        }
+        let host = UIHostingController(rootView: root(true))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for isShown in [true, false, true] {
+            host.rootView = root(isShown)
+            for _ in 0..<50 where navigation(host)?.view.accessibilityElementsHidden != !isShown { try await Task.sleep(nanoseconds: 100_000_000) }
+            XCTAssertEqual(try XCTUnwrap(navigation(host)).view.accessibilityElementsHidden, !isShown)
+        }
+    }
+
     // MARK: R2, R3
 
     /// Einschalten, iOS fragt, die Rückkehr in die App prüft, erst danach steht die Erinnerung (Nachprüfung 28.12.2026, R2).

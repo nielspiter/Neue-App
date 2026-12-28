@@ -161,6 +161,9 @@ final class EchteMediathekUITests: XCTestCase {
         // Weg-Stapel: Löschen abbrechen – nichts gezählt, kein Fehler
         let open = app.buttons["marked.open"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 10), "Vorgemerktes fehlt in der Liste")
+        // Der Start bleibt im Hintergrund stehen, darf für VoiceOver aber nicht da sein: Auch er hat diese Zeile.
+        XCTAssertEqual(app.buttons.matching(identifier: "marked.open").count, 1, "Die verdeckte Seite ist noch bedienbar")
+        XCTAssertFalse(app.buttons["start.primary"].exists, "Knopf der verdeckten Seite")
         open.tap()
         let delete = app.buttons["pass.delete"].firstMatch
         XCTAssertTrue(delete.waitForExistence(timeout: 10))

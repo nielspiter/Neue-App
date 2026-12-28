@@ -155,31 +155,42 @@ final class ExpirySafetyTests: XCTestCase {
     }
 
     /// Von Anfang bis Ende: gezeichneter Screenshot → Apples Texterkennung → Ablauf. SOLL V1: ≥ 80 % Datum richtig, 0 falsch sicher.
+    /// Im Simulator dauert ein Bild rund 15 Sekunden (28.12.2026: 146 Bilder, 36 Minuten), darum hier sechs: feste Grenzfälle und eines mit
+    /// festem Startwert. Alle Sätze prüfen die Tests darüber als Text. Alle Bilder: `TEST_RUNNER_LICHTUNG_ALLE_BILDER=1 xcodebuild test …`.
     func testDrawnScreenshotsThroughTextRecognition() throws {
-        guard let probe = LibraryScanner.recognizeText(draw("Bordkarte Wien")), probe.lowercased().contains("bordkarte") else {
-            return XCTFail("Texterkennung liefert im Simulator nichts")
-        }
-        var right = 0
+        let counter = Self.traps + Self.stillValid + GegenbeispieleTests.reviewer + GegenbeispieleTests.own.sorted { $0.key < $1.key }.flatMap(\.value)
+        let isFull = ProcessInfo.processInfo.environment["LICHTUNG_ALLE_BILDER"] != nil
+        // Deutsch und Englisch, Datum in Ziffern und in Worten.
+        let expired = isFull ? Self.expired : Array(Self.expired.prefix(2))
+        // Ein Ticket mit Ziffern, eines mit Monatsnamen.
+        let clear = isFull ? GegenbeispieleTests.clear : [GegenbeispieleTests.clear[2], GegenbeispieleTests.clear[4]]
+        // Hin- und Rückfahrt mit Preis, dazu ein ausgelostes Gegenbeispiel.
+        let mustStay = isFull ? counter : [Self.stillValid[0], counter[Self.drawnPick(of: counter.count, seed: 20_261_228)]]
+
         var wrong: [String] = []
-        for s in Self.expired {
+        for (i, s) in expired.enumerated() {
             let captured = cal.date(byAdding: .day, value: -10, to: day(s.y, s.m, s.d))!
             let text = LibraryScanner.recognizeText(draw(s.text)) ?? ""
-            let f = eval(text, captured)
-            if f?.expiresOn == day(s.y, s.m, s.d) { right += 1 } else { wrong.append(text) }
+            if i == 0, !text.lowercased().contains("bordkarte") { return XCTFail("Texterkennung liefert im Simulator nichts") }
+            if eval(text, captured)?.expiresOn != day(s.y, s.m, s.d) { wrong.append(text) }
         }
-        XCTAssertGreaterThanOrEqual(Double(right) / Double(Self.expired.count), 0.8, "Nicht erkannt: \(wrong)")
-        for trap in Self.traps {
-            let text = LibraryScanner.recognizeText(draw(trap)) ?? ""
-            XCTAssertNotEqual(eval(text, day(2026, 9, 28))?.isSure, true, "Falsch sicher: \(text)")
-        }
+        XCTAssertGreaterThanOrEqual(Double(expired.count - wrong.count) / Double(expired.count), 0.8, "Nicht erkannt: \(wrong)")
         // Klare Tickets sollen auch nach der Texterkennung noch erkannt werden, sonst wäre „sicher vorbei“ immer leer.
-        let clear = GegenbeispieleTests.clear
         let sure = clear.filter { eval(LibraryScanner.recognizeText(draw($0)) ?? "", day(2026, 10, 1))?.isSure == true }
         XCTAssertGreaterThanOrEqual(sure.count, clear.count / 2, "Nur erkannt: \(sure)")
-        for sample in Self.stillValid + GegenbeispieleTests.reviewer + GegenbeispieleTests.own.values.flatMap({ $0 }) {
+        for sample in mustStay {
             let text = LibraryScanner.recognizeText(draw(sample)) ?? ""
-            XCTAssertNotEqual(eval(text, day(2026, 10, 1))?.isSure, true, "Falsch sicher: \(text)")
+            XCTAssertFalse(text.isEmpty, "Nichts gelesen: \(sample)")
+            for captured in [day(2026, 9, 28), day(2026, 10, 1)] { XCTAssertNotEqual(eval(text, captured)?.isSure, true, "Falsch sicher: \(text)") }
         }
+    }
+
+    /// Fester Startwert statt `random`: Jeder Lauf zeichnet dasselbe Bild.
+    static func drawnPick(of count: Int, seed: UInt64) -> Int {
+        var z = seed &+ 0x9E37_79B9_7F4A_7C15
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return Int((z ^ (z >> 31)) % UInt64(count))
     }
 
     private func draw(_ text: String) -> CGImage {

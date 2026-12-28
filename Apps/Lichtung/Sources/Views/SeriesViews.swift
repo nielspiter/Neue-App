@@ -12,6 +12,7 @@ struct SeriesTab: View {
                 if store.hasAccess { SeriesListView(open: { path.append($0) }, go: { path = [.area($0)] }) } else { AccessView() }
             }
             .shotReady(.page("series"))
+            .hiddenWithItsPage()
             .startDestinations($path)
         }
     }

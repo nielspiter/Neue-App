@@ -17,6 +17,8 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
 - **Tests** geben `LibraryStore` immer `folder: ownFolder` mit (`Tests/TestOrdner.swift`), sonst schreibt ein früherer Test verspätet in den laufenden.
 - **Dateien früherer Fassungen** berechnen `ReportArchive.old` und `ReadingCache.old` selbst; beim Erhöhen der Fassung ist nichts nachzutragen.
 - **Zahl nach „Sommer“, „Anfang“, „Vignette“** (`ExpiryParser.season`) zählt nur ohne Einheit und höchstens zehn Jahre voraus als Jahr.
+- **Verdeckte Hauptseiten** brauchen `.hiddenWithItsPage()` im `NavigationStack`; `accessibilityHidden` außen herum wirkt dort nicht.
+- **Gezeichnete Screenshots** (`ExpirySafetyTests`): im Simulator rund 15 s je Bild, darum sechs. Alle mit `TEST_RUNNER_LICHTUNG_ALLE_BILDER=1`.
 - Bleibt nur Verschontes (`StartView.reviewed`), gilt der Start als aufgeräumt; die Zeile dorthin bleibt.
 
 ## Stand 27.12.2026 (sechster Durchgang, Nachprüfung N1–N3, K1–K7)

@@ -28,6 +28,7 @@ struct MeView: View {
                 settings.padding(.top, 10)
             }
             .shotReady(.page("me"))
+            .hiddenWithItsPage()
             .navigationDestination(for: MeRoute.self) { _ in AboutPage().shotReady(.page("about")) }
             // Die Seite bleibt beim Wechseln stehen, darum hängt beides daran, dass sie zu sehen ist (Nachprüfung 28.12.2026, S1).
             .task(id: isShown) { if isShown { await core.purchases.loadProducts() } }
