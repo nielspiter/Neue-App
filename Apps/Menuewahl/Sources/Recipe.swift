@@ -69,8 +69,13 @@ enum AppRecipe {
         )
     }
 
-    static func scanConfig(answers: OnboardingAnswers, hunger: Hunger, taste: [String: String] = [:], isRepeat: Bool = false) -> ScanFlowConfig {
-        ScanFlowConfig(
+    static func scanConfig(answers: OnboardingAnswers, hunger: Hunger, taste: [String: String] = [:], isRepeat: Bool = false,
+                           mehrereSeiten: Bool = false, onMehrereSeiten: (() -> Void)? = nil) -> ScanFlowConfig {
+        // Schalter unter dem Auslöser: an = die Kamera wartet auf Seite 2 und 3, aus = eine Seite, sofort auswerten.
+        let schalter = onMehrereSeiten.map {
+            AlternateEntry(title: T(mehrereSeiten ? "scan.pages.on" : "scan.pages"), systemImage: mehrereSeiten ? "checkmark" : "plus", action: $0)
+        }
+        return ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
@@ -85,8 +90,23 @@ enum AppRecipe {
             isFreeOfCharge: isRepeat,
             // Kürzel und Legenden sind klein gedruckt.
             sendsFineDetail: true,
+            // Ein misslungenes Foto kostet nichts: dunkel oder unscharf fällt auf dem iPhone auf, unlesbare Karten zählt `Zaehler` nicht.
+            autoAnalyzeAfterFirstShot: !mehrereSeiten,
+            alternateEntries: schalter.map { [$0] } ?? [],
             context: { DinerProfile(answers: answers).context(hunger: hunger).merging(taste) { current, _ in current } }
         )
+    }
+
+    /// Für Seiten aus einem PDF: Sie sind nie verwackelt oder dunkel. Die Prüfung ruht nur bis zum Start dieser Auswertung
+    /// (`beimStart`), jedes Foto danach wird wieder geprüft.
+    static func ohneFotoPruefung(_ config: ScanFlowConfig, beimStart: @escaping () -> Void) -> ScanFlowConfig {
+        var pdf = config
+        pdf.checksPhotoQuality = false
+        pdf.context = {
+            beimStart()
+            return config.context()
+        }
+        return pdf
     }
 
     static var badges: [Badge] { [

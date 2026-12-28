@@ -42,7 +42,16 @@
 "scan.button" = "Menukaart fotograferen";
 "scan.tip.1" = "Houd de iPhone recht boven de kaart.";
 "scan.tip.2" = "Eén pagina per foto, de tekst moet goed leesbaar zijn.";
-"scan.tip.3" = "Direct daarna kun je meer pagina’s toevoegen.";
+"scan.tip.3" = "Meer dan één pagina? Zet onderaan ‘Meer pagina’s’ aan vóór de eerste foto.";
+"scan.pages" = "Meer pagina’s";
+"scan.pages.on" = "Meer pagina’s: aan";
+"pdf.gesperrt.title" = "Deze pdf is beveiligd met een wachtwoord";
+"pdf.gesperrt.d" = "Menüwahl kan hem niet lezen. Er is niets verstuurd en niets geteld. Fotografeer de kaart of kies een ander bestand.";
+"pdf.leer.title" = "In deze pdf valt niets te lezen";
+"pdf.leer.d" = "De eerste pagina’s zijn leeg of het bestand is beschadigd. Er is niets verstuurd en niets geteld. Fotografeer de kaart of kies een ander bestand.";
+"pdf.long.title" = "Alleen de eerste drie pagina’s";
+"pdf.long.d" = "De pdf heeft %d pagina’s. Menüwahl leest er hooguit drie. Gerechten op de andere pagina’s ontbreken in het resultaat.";
+"pdf.long.go" = "Drie pagina’s analyseren";
 "scan.step.1" = "Menukaart lezen …";
 "scan.step.2" = "Gerechten met je doel vergelijken …";
 "scan.step.3" = "Controleren waar je op wilt letten …";
@@ -83,6 +92,7 @@
 
 "table.scan.title" = "Wat bestel je vandaag?";
 "table.scan.sub" = "Kies het bord dat bij je honger past.";
+"table.pdf" = "Menukaart als pdf openen";
 "table.hunger" = "Hoeveel honger?";
 "table.open.title" = "Nog open: %@";
 
@@ -326,7 +336,7 @@
 "result.codes.some" = "Op de kaart staan codes zonder uitleg. Vraag het, of fotografeer ook de pagina met de legenda.";
 "result.nofit.free" = "Deze kaart telt niet als gratis analyse.";
 "result.read.free" = "Eén keer per kaart telt de nieuwe foto niet extra.";
-"scan.consent.note" = "Ook je doel, je allergieën en je voeding, wat je niet lust, je honger, je notitie en de namen van gerechten die je hebt beoordeeld, worden meegestuurd.";
+"scan.consent.note" = "Ook je doel, je allergieën en je voeding, wat je niet lust, je honger, je notitie en de namen van gerechten die je hebt beoordeeld, worden meegestuurd. Open je een menukaart als pdf, dan gaan er tot drie pagina’s als afbeelding mee.";
 "scan.off.title" = "Op dit moment niet mogelijk";
 "scan.off.d" = "Menüwahl kan nu geen menukaarten analyseren. Er is niets verstuurd en niets geteld. Je restaurants en je balans blijven werken.";
 "language.title" = "Taal";

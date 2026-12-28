@@ -17,7 +17,8 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 | Farben | Schwarz `#14151A` für Schrift und Knöpfe (dunkel Weiß), Zitronengelb nur als feine Linien im hellen Tischtuch, dunkel auf Anthrazit (Einstieg, Bezahlseite, Am Tisch, Zielfrage, Ergebnis, Bestellen, Bilanz, Ich, leere Seiten) |
 
 ## Eigener Nutzen
-- Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Bis zu drei Seiten pro Karte.
+- Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Eine Seite wird nach dem Auslösen sofort ausgewertet; für bis zu drei Seiten schaltet man in der Kamera „Mehrere Seiten“ ein.
+- Karte als PDF (`KartePDF`): „Karte als PDF öffnen“ auf der Hauptseite, bis zu drei Seiten werden auf dem iPhone zu Bildern und gehen denselben Weg wie Fotos. Kennwort, leere Datei und mehr als drei Seiten sagt die App vorher. Eine Notiz ist auf diesem Weg nicht möglich; das Profil gilt.
 - Ergebnis: das beste Gericht auf einem großen Teller (Beispielbild oder Zutaten aus dem Namen), darüber Name wie gedruckt, Preis, Lob und Eigenschaften, darunter die übrigen Vorschläge als kurze Zeilen, die man auf
   den Teller holt. Die Allergiewarnung steht im selben Satz wie das Lob und zusätzlich fest über dem Hauptknopf. Hauptknopf
   „Satz zum Bestellen zeigen“. Begründung, Bestell-Tipps und Kalorien als Spanne („Mehr dazu“), „Lieber nicht“ mit Grund, Foto und alle gelesenen Gerichte liegen unter „Alle Gerichte ansehen“.
@@ -72,7 +73,7 @@ Gespeichert wird nur auf dem iPhone. Die Antworten des Dienstes (auch `note_chec
 
 | Wann | Feld | An wen | Wozu |
 | --- | --- | --- | --- |
-| Je Auswertung | 1 bis 3 Fotos der Speisekarte, lange Seite höchstens 2048 Punkte (feine Schrift, Kürzel) | Proxy → KI-Dienst (OpenAI) | Gerichte, Kürzel und Legende lesen |
+| Je Auswertung | 1 bis 3 Fotos der Speisekarte oder bis zu 3 Seiten eines selbst gewählten PDF als Bild (die Datei nicht), lange Seite höchstens 2048 Punkte (feine Schrift, Kürzel) | Proxy → KI-Dienst (OpenAI) | Gerichte, Kürzel und Legende lesen |
 | Je Auswertung | Ziel (`goal`), Einschränkungen (`restrictions`), davon Allergien (`allergies`), auch selbst eingetippte | Proxy → KI-Dienst | Vorschläge sortieren, Allergie-Nachfrage formulieren |
 | Je Auswertung, wenn eingetragen | „Mag ich nicht“ (`dislikes`, freier Text, höchstens 10 Einträge) | Proxy → KI-Dienst | Gerichte mit dieser Hauptzutat nicht vorschlagen |
 | Je Auswertung, wenn nicht „normal“ | Hunger (`hunger`) | Proxy → KI-Dienst | Portionsgröße |

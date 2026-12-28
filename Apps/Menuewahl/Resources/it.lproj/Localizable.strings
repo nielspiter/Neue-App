@@ -42,7 +42,16 @@
 "scan.button" = "Fotografa il menù";
 "scan.tip.1" = "Tieni l’iPhone dritto sopra il menù.";
 "scan.tip.2" = "Una pagina per foto, il testo deve essere ben leggibile.";
-"scan.tip.3" = "Subito dopo puoi aggiungere altre pagine.";
+"scan.tip.3" = "Più di una pagina? Prima della prima foto attiva «Più pagine» in basso.";
+"scan.pages" = "Più pagine";
+"scan.pages.on" = "Più pagine: sì";
+"pdf.gesperrt.title" = "Questo PDF è protetto da password";
+"pdf.gesperrt.d" = "Menüwahl non può leggerlo. Non è stato inviato né conteggiato nulla. Fotografa il menù o scegli un altro file.";
+"pdf.leer.title" = "In questo PDF non c’è nulla da leggere";
+"pdf.leer.d" = "Le prime pagine sono vuote o il file è danneggiato. Non è stato inviato né conteggiato nulla. Fotografa il menù o scegli un altro file.";
+"pdf.long.title" = "Solo le prime tre pagine";
+"pdf.long.d" = "Il PDF ha %d pagine. Menüwahl ne legge al massimo tre. I piatti delle altre pagine mancheranno nel risultato.";
+"pdf.long.go" = "Analizza tre pagine";
 "scan.step.1" = "Leggo il menù …";
 "scan.step.2" = "Confronto i piatti con il tuo obiettivo …";
 "scan.step.3" = "Controllo cosa vuoi evitare …";
@@ -83,6 +92,7 @@
 
 "table.scan.title" = "Cosa ordini oggi?";
 "table.scan.sub" = "Scegli il piatto in base alla fame.";
+"table.pdf" = "Apri un menù in PDF";
 "table.hunger" = "Quanta fame?";
 "table.open.title" = "Ancora aperto: %@";
 
@@ -326,7 +336,7 @@
 "result.codes.some" = "Nel menù ci sono sigle senza spiegazione. Chiedi, oppure fotografa anche la pagina con la legenda.";
 "result.nofit.free" = "Questo menù non conta come analisi gratuita.";
 "result.read.free" = "Una volta per menù la nuova foto non conta in più.";
-"scan.consent.note" = "Vengono inviati anche il tuo obiettivo, le tue allergie e la tua alimentazione, ciò che non ti piace, la tua fame, la tua nota e i nomi dei piatti che hai valutato.";
+"scan.consent.note" = "Vengono inviati anche il tuo obiettivo, le tue allergie e la tua alimentazione, ciò che non ti piace, la tua fame, la tua nota e i nomi dei piatti che hai valutato. Se apri un menù in PDF, fino a tre delle sue pagine vengono inviate come immagini.";
 "scan.off.title" = "Al momento non è possibile";
 "scan.off.d" = "Menüwahl al momento non può analizzare menù. Non è stato inviato né contato nulla. I tuoi ristoranti e il bilancio continuano a funzionare.";
 "language.title" = "Lingua";

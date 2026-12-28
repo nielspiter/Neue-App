@@ -42,7 +42,16 @@
 "scan.button" = "Fotografiar la carta";
 "scan.tip.1" = "Sujeta el iPhone recto sobre la carta.";
 "scan.tip.2" = "Una página por foto; el texto debe leerse bien.";
-"scan.tip.3" = "Puedes añadir más páginas justo después.";
+"scan.tip.3" = "¿Más de una página? Activa abajo «Varias páginas» antes de la primera foto.";
+"scan.pages" = "Varias páginas";
+"scan.pages.on" = "Varias páginas: sí";
+"pdf.gesperrt.title" = "Este PDF está protegido con contraseña";
+"pdf.gesperrt.d" = "Menüwahl no puede leerlo. No se ha enviado ni contado nada. Haz una foto de la carta o elige otro archivo.";
+"pdf.leer.title" = "No hay nada que leer en este PDF";
+"pdf.leer.d" = "Las primeras páginas están vacías o el archivo está dañado. No se ha enviado ni contado nada. Haz una foto de la carta o elige otro archivo.";
+"pdf.long.title" = "Solo las tres primeras páginas";
+"pdf.long.d" = "El PDF tiene %d páginas. Menüwahl lee tres como máximo. Los platos de las demás páginas faltarán en el resultado.";
+"pdf.long.go" = "Analizar tres páginas";
 "scan.step.1" = "Leyendo la carta …";
 "scan.step.2" = "Comparando los platos con tu objetivo …";
 "scan.step.3" = "Comprobando lo que quieres evitar …";
@@ -83,6 +92,7 @@
 
 "table.scan.title" = "¿Qué pides hoy?";
 "table.scan.sub" = "Elige el plato según tu hambre.";
+"table.pdf" = "Abrir una carta en PDF";
 "table.hunger" = "¿Cuánta hambre?";
 "table.open.title" = "Pendiente: %@";
 
@@ -326,7 +336,7 @@
 "result.codes.some" = "La carta tiene códigos sin explicación. Pregunta o fotografía también la página con la leyenda.";
 "result.nofit.free" = "Esta carta no cuenta como análisis gratuito.";
 "result.read.free" = "Una vez por carta, la nueva foto no cuenta aparte.";
-"scan.consent.note" = "También se envían tu objetivo, tus alergias y tu alimentación, lo que no te gusta, tu hambre, tu nota y los nombres de los platos que has valorado.";
+"scan.consent.note" = "También se envían tu objetivo, tus alergias y tu alimentación, lo que no te gusta, tu hambre, tu nota y los nombres de los platos que has valorado. Si abres una carta en PDF, se envían hasta tres de sus páginas como imagen.";
 "scan.off.title" = "No es posible por ahora";
 "scan.off.d" = "Menüwahl no puede analizar cartas en este momento. No se ha enviado ni contado nada. Tus restaurantes y tu balance siguen funcionando.";
 "language.title" = "Idioma";

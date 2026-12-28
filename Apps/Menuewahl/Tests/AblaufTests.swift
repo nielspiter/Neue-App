@@ -56,11 +56,16 @@ final class AblaufTests: XCTestCase {
         let defaults = try speicher("mw.consent")
         XCTAssertTrue(Einwilligung.mussNeuFragen(defaults))
         XCTAssertFalse(Einwilligung.mussNeuFragen(defaults), "nur einmal")
+        // Wer der Fassung ohne PDF zugestimmt hat, wird ebenfalls noch einmal gefragt.
+        defaults.set(2, forKey: Einwilligung.schluessel)
+        XCTAssertTrue(Einwilligung.mussNeuFragen(defaults))
+        XCTAssertFalse(Einwilligung.mussNeuFragen(defaults))
     }
 
     func testConsentNamesAllergiesInEveryLanguage() throws {
         let worte = ["de": "Allergien", "en": "allergies", "fr": "allergies", "es": "alergias", "it": "allergie", "pt": "alergias", "nl": "allergieën", "pl": "alergie"]
         for language in sprachen { XCTAssertTrue(try XCTUnwrap(texte(language)["scan.consent.note"]).contains(worte[language]!), language) }
+        for language in sprachen { XCTAssertTrue(try XCTUnwrap(texte(language)["scan.consent.note"]).uppercased().contains("PDF"), language) }
     }
 
     @MainActor

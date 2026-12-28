@@ -42,7 +42,16 @@
 "scan.button" = "Speisekarte fotografieren";
 "scan.tip.1" = "Halte das iPhone gerade über die Karte.";
 "scan.tip.2" = "Eine Seite pro Foto, die Schrift sollte gut lesbar sein.";
-"scan.tip.3" = "Weitere Seiten kannst du gleich danach anhängen.";
+"scan.tip.3" = "Mehr als eine Seite? Vor dem ersten Foto unten „Mehrere Seiten“ einschalten.";
+"scan.pages" = "Mehrere Seiten";
+"scan.pages.on" = "Mehrere Seiten: an";
+"pdf.gesperrt.title" = "Das PDF ist mit einem Kennwort geschützt";
+"pdf.gesperrt.d" = "Menüwahl kann es nicht lesen. Es wurde nichts verschickt und nichts gezählt. Fotografiere die Karte oder wähle eine andere Datei.";
+"pdf.leer.title" = "In diesem PDF ist nichts zu lesen";
+"pdf.leer.d" = "Die ersten Seiten sind leer, oder die Datei ist beschädigt. Es wurde nichts verschickt und nichts gezählt. Fotografiere die Karte oder wähle eine andere Datei.";
+"pdf.long.title" = "Nur die ersten drei Seiten";
+"pdf.long.d" = "Das PDF hat %d Seiten. Menüwahl liest höchstens drei. Gerichte auf den übrigen Seiten fehlen im Ergebnis.";
+"pdf.long.go" = "Drei Seiten auswerten";
 "scan.step.1" = "Lese die Speisekarte …";
 "scan.step.2" = "Vergleiche die Gerichte mit deinem Ziel …";
 "scan.step.3" = "Prüfe, worauf du achten willst …";
@@ -83,6 +92,7 @@
 
 "table.scan.title" = "Was bestellst du heute?";
 "table.scan.sub" = "Nimm den Teller, der zum Hunger passt.";
+"table.pdf" = "Karte als PDF öffnen";
 "table.hunger" = "Wie hungrig?";
 "table.open.title" = "Noch offen: %@";
 
@@ -326,7 +336,7 @@
 "result.codes.some" = "Auf der Karte stehen Kürzel ohne Erklärung. Bitte fragen oder die Seite mit der Legende mitfotografieren.";
 "result.nofit.free" = "Diese Karte zählt nicht als Gratis-Auswertung.";
 "result.read.free" = "Einmal je Karte zählt das neue Foto nicht extra.";
-"scan.consent.note" = "Mitgeschickt werden auch dein Ziel, deine Allergien und deine Ernährung, was du nicht magst, dein Hunger, deine Notiz und die Namen von Gerichten, die du bewertet hast.";
+"scan.consent.note" = "Mitgeschickt werden auch dein Ziel, deine Allergien und deine Ernährung, was du nicht magst, dein Hunger, deine Notiz und die Namen von Gerichten, die du bewertet hast. Öffnest du eine Karte als PDF, gehen bis zu drei Seiten daraus als Bild mit.";
 "scan.off.title" = "Zurzeit nicht möglich";
 "scan.off.d" = "Menüwahl kann gerade keine Speisekarten auswerten. Es wurde nichts verschickt und nichts gezählt. Deine Restaurants und die Bilanz funktionieren weiter.";
 "language.title" = "Sprache";

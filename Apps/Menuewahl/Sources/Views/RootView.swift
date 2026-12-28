@@ -12,6 +12,11 @@ struct RootView: View {
     @State private var tab = RootView.tabNachSprachwechsel ?? "table"
     @State private var showScan = false
     @State private var zaehler = Zaehler()
+    /// Schalter in der Kamera: Die Karte hat mehr als eine Seite.
+    @State private var mehrereSeiten = false
+    @State private var showPDF = false
+    /// Seiten aus einem PDF, mit denen der nächste Ablauf statt der Kamera beginnt.
+    @State private var pdfSeiten: [UIImage] = []
     /// Besuch, den ein neues Foto derselben Karte ersetzt.
     @State private var ersetzt: Visit?
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
@@ -20,7 +25,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "table", title: T("tab.table"), systemImage: "fork.knife") {
-                    TableView(onScan: { showScan = true }, onShowProfile: { tab = "profile" })
+                    TableView(onScan: { showScan = true }, onPDF: { showPDF = true }, onShowProfile: { tab = "profile" })
                 },
                 ShellTab(id: "places", title: T("tab.places"), systemImage: "mappin.and.ellipse") {
                     PlacesView(onScan: { showScan = true })
@@ -49,10 +54,17 @@ struct RootView: View {
             if ScanService.canScan(configured: core.analysis.proxy.isConfigured) && !ScreenshotSupport.showsScanOff { scanFlow } else { ScanUnavailableView { showScan = false } }
         }
         .onChange(of: showScan) { _, offen in
-            guard offen else { return }
+            guard offen else {
+                // Auch wer ohne Auswertung schließt: Der nächste Ablauf beginnt wieder mit der Kamera.
+                pdfSeiten = []
+                return
+            }
             zaehler = Zaehler()
             ersetzt = nil
+            mehrereSeiten = false
         }
+        .modifier(KartePDFWahl(istOffen: $showPDF) { pdfSeiten = $0 })
+        .onChange(of: pdfSeiten.count) { _, seiten in if seiten > 0 { showScan = true } }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -61,10 +73,18 @@ struct RootView: View {
         }
     }
 
+    private var scanConfig: ScanFlowConfig {
+        let config = AppRecipe.scanConfig(answers: OnboardingStore.load(), hunger: Hunger(rawValue: hungerRaw) ?? .normal,
+                                          taste: TasteMemory.context(visits: Array(visits.prefix(40))), isRepeat: zaehler.wiederholung,
+                                          mehrereSeiten: mehrereSeiten, onMehrereSeiten: { mehrereSeiten.toggle() })
+        guard !pdfSeiten.isEmpty else { return config }
+        return AppRecipe.ohneFotoPruefung(config) { pdfSeiten = [] }
+    }
+
     private var scanFlow: some View {
         ScanFlowView<MenuAnalysis, MenuResultView>(
-            config: AppRecipe.scanConfig(answers: OnboardingStore.load(), hunger: Hunger(rawValue: hungerRaw) ?? .normal,
-                                         taste: TasteMemory.context(visits: Array(visits.prefix(40))), isRepeat: zaehler.wiederholung),
+            config: scanConfig,
+            presetImages: pdfSeiten,
             // Gezählt wird nach der Prüfung am Gerät, mit der Notiz: Passt nichts, kostet die Karte nichts.
             countsWithNote: { zaehler.zaehlt($0.mitNotiz($1), profile: DinerProfile(answers: OnboardingStore.load())) },
             onClose: { showScan = false }

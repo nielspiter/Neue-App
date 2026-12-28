@@ -11,6 +11,8 @@ struct TableView: View {
     @AppStorage(Hunger.storageKey) private var hungerRaw = Hunger.normal.rawValue
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
     let onScan: () -> Void
+    /// Karte als PDF aus „Dateien“ öffnen.
+    let onPDF: () -> Void
     let onShowProfile: () -> Void
 
     private var hunger: Hunger { Hunger(rawValue: hungerRaw) ?? .normal }
@@ -192,6 +194,9 @@ struct TableView: View {
 
     @ViewBuilder private var rows: some View {
         VStack(spacing: 0) {
+            Button(action: onPDF) { Zeile(titel: T("table.pdf")) }
+                .accessibilityIdentifier("table.pdf")
+            Haarlinie()
             Button(action: onShowProfile) {
                 Zeile(titel: profile.summary, wert: T("table.edit"), wertIstAktion: true, pfeil: false)
             }

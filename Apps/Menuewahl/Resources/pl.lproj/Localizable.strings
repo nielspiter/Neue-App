@@ -42,7 +42,16 @@
 "scan.button" = "Sfotografuj menu";
 "scan.tip.1" = "Trzymaj iPhone’a prosto nad menu.";
 "scan.tip.2" = "Jedna strona na zdjęcie, tekst powinien być czytelny.";
-"scan.tip.3" = "Zaraz potem możesz dodać kolejne strony.";
+"scan.tip.3" = "Więcej niż jedna strona? Przed pierwszym zdjęciem włącz na dole „Kilka stron”.";
+"scan.pages" = "Kilka stron";
+"scan.pages.on" = "Kilka stron: tak";
+"pdf.gesperrt.title" = "Ten PDF jest chroniony hasłem";
+"pdf.gesperrt.d" = "Menüwahl nie może go odczytać. Nic nie zostało wysłane ani policzone. Zrób zdjęcie menu albo wybierz inny plik.";
+"pdf.leer.title" = "W tym pliku PDF nie ma nic do odczytania";
+"pdf.leer.d" = "Pierwsze strony są puste albo plik jest uszkodzony. Nic nie zostało wysłane ani policzone. Zrób zdjęcie menu albo wybierz inny plik.";
+"pdf.long.title" = "Tylko pierwsze trzy strony";
+"pdf.long.d" = "Plik PDF ma %d stron. Menüwahl czyta najwyżej trzy. Dań z pozostałych stron nie będzie w wyniku.";
+"pdf.long.go" = "Przeanalizuj trzy strony";
 "scan.step.1" = "Czytam menu …";
 "scan.step.2" = "Porównuję dania z twoim celem …";
 "scan.step.3" = "Sprawdzam, czego unikasz …";
@@ -83,6 +92,7 @@
 
 "table.scan.title" = "Co dziś zamawiasz?";
 "table.scan.sub" = "Wybierz talerz według głodu.";
+"table.pdf" = "Otwórz menu jako PDF";
 "table.hunger" = "Jaki głód?";
 "table.open.title" = "Jeszcze otwarte: %@";
 
@@ -326,7 +336,7 @@
 "result.codes.some" = "W menu są oznaczenia bez wyjaśnienia. Zapytaj albo sfotografuj też stronę z legendą.";
 "result.nofit.free" = "To menu nie liczy się jako darmowa analiza.";
 "result.read.free" = "Raz na każde menu nowe zdjęcie nie liczy się dodatkowo.";
-"scan.consent.note" = "Wysyłane są też: twój cel, alergie i dieta, to, czego nie lubisz, twój głód, notatka i nazwy ocenionych dań.";
+"scan.consent.note" = "Wysyłane są też: twój cel, alergie i dieta, to, czego nie lubisz, twój głód, notatka i nazwy ocenionych dań. Jeśli otworzysz menu jako PDF, do trzech jego stron zostanie wysłanych jako obrazy.";
 "scan.off.title" = "Chwilowo niemożliwe";
 "scan.off.d" = "Menüwahl nie może teraz analizować menu. Nic nie wysłano i niczego nie policzono. Twoje restauracje i bilans nadal działają.";
 "language.title" = "Język";

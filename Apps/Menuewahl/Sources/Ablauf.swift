@@ -6,9 +6,9 @@ enum ScanService {
     static func canScan(configured: Bool, _ defaults: UserDefaults = .standard) -> Bool { configured || usesSample(defaults) }
 }
 
-/// Zustimmung zur Auswertung: Seit Fassung 2 nennt sie Allergien und die übrigen Angaben ausdrücklich. Wer früher zugestimmt hat, wird einmal neu gefragt.
+/// Zustimmung zur Auswertung: Seit Fassung 2 nennt sie Allergien und die übrigen Angaben ausdrücklich, seit Fassung 3 auch Seiten aus einem PDF. Wer früher zugestimmt hat, wird einmal neu gefragt.
 enum Einwilligung {
-    static let fassung = 2
+    static let fassung = 3
     static let schluessel = "menuewahl.consentVersion"
 
     /// `true` genau einmal je Fassung.

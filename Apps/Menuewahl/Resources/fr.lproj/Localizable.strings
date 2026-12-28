@@ -42,7 +42,16 @@
 "scan.button" = "Photographier la carte";
 "scan.tip.1" = "Tiens l’iPhone bien droit au-dessus de la carte.";
 "scan.tip.2" = "Une page par photo, le texte doit être bien lisible.";
-"scan.tip.3" = "Tu peux ajouter d’autres pages juste après.";
+"scan.tip.3" = "Plus d’une page ? Active « Plusieurs pages » en bas avant la première photo.";
+"scan.pages" = "Plusieurs pages";
+"scan.pages.on" = "Plusieurs pages : oui";
+"pdf.gesperrt.title" = "Ce PDF est protégé par un mot de passe";
+"pdf.gesperrt.d" = "Menüwahl ne peut pas le lire. Rien n’a été envoyé ni compté. Photographie la carte ou choisis un autre fichier.";
+"pdf.leer.title" = "Il n’y a rien à lire dans ce PDF";
+"pdf.leer.d" = "Les premières pages sont vides ou le fichier est endommagé. Rien n’a été envoyé ni compté. Photographie la carte ou choisis un autre fichier.";
+"pdf.long.title" = "Seulement les trois premières pages";
+"pdf.long.d" = "Le PDF a %d pages. Menüwahl en lit trois au maximum. Les plats des autres pages manqueront dans le résultat.";
+"pdf.long.go" = "Analyser trois pages";
 "scan.step.1" = "Lecture de la carte …";
 "scan.step.2" = "Comparaison des plats avec ton objectif …";
 "scan.step.3" = "Vérification de ce que tu évites …";
@@ -83,6 +92,7 @@
 
 "table.scan.title" = "Que commandes-tu aujourd’hui ?";
 "table.scan.sub" = "Choisis l’assiette selon ta faim.";
+"table.pdf" = "Ouvrir une carte en PDF";
 "table.hunger" = "Quelle faim ?";
 "table.open.title" = "Encore ouvert : %@";
 
@@ -326,7 +336,7 @@
 "result.codes.some" = "La carte contient des codes sans explication. Demande, ou photographie aussi la page avec la légende.";
 "result.nofit.free" = "Cette carte ne compte pas comme analyse gratuite.";
 "result.read.free" = "Une fois par carte, la nouvelle photo ne compte pas en plus.";
-"scan.consent.note" = "Sont aussi envoyés ton objectif, tes allergies et ton alimentation, ce que tu n’aimes pas, ta faim, ta note et les noms des plats que tu as évalués.";
+"scan.consent.note" = "Sont aussi envoyés ton objectif, tes allergies et ton alimentation, ce que tu n’aimes pas, ta faim, ta note et les noms des plats que tu as évalués. Si tu ouvres une carte en PDF, jusqu’à trois de ses pages sont envoyées sous forme d’image.";
 "scan.off.title" = "Impossible pour le moment";
 "scan.off.d" = "Menüwahl ne peut pas analyser de cartes en ce moment. Rien n’a été envoyé ni compté. Tes restaurants et ton bilan restent disponibles.";
 "language.title" = "Langue";

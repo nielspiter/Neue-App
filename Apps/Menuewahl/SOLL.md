@@ -161,7 +161,7 @@ Eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
 | Menu Order AI | Bestell-Kniffe je Gericht | gebaut |
 | Menu Order AI | Ziele (leicht, viel Eiweiß, wenig Kohlenhydrate) | gebaut |
 | Speisekarten Übersetzer | Mehrere Seiten auf einmal | gebaut (bis drei) |
-| Speisekarten Übersetzer | Foto aus einer anderen App teilen (Karte von der Webseite) | fehlt (Auswahl aus Fotos geht über den Kern) |
+| Speisekarten Übersetzer | Foto aus einer anderen App teilen (Karte von der Webseite) | teilweise: PDF aus „Dateien“ (28.12.2026), Auswahl aus Fotos über den Kern; „Teilen an“ fehlt (eigenes Erweiterungs-Ziel nötig) |
 | MenuGuide | Zahl der gelesenen Gerichte, antippbar zur Liste | gebaut |
 | Nellie, VikSchewa | Viele Einschränkungen und freie „mag ich nicht“-Wörter | gebaut: 15 Einträge, alle 14 EU-Allergene (Fisch, Krebs- und Weichtiere als ein Eintrag) |
 | Nellie | Unpassende Gerichte nie oben | gebaut, auf dem iPhone nachgeprüft |

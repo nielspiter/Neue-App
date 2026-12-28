@@ -42,7 +42,16 @@
 "scan.button" = "Photograph the menu";
 "scan.tip.1" = "Hold your iPhone straight above the menu.";
 "scan.tip.2" = "One page per photo, the text should be easy to read.";
-"scan.tip.3" = "You can add more pages right afterwards.";
+"scan.tip.3" = "More than one page? Turn on “Several pages” below before the first photo.";
+"scan.pages" = "Several pages";
+"scan.pages.on" = "Several pages: on";
+"pdf.gesperrt.title" = "This PDF is password-protected";
+"pdf.gesperrt.d" = "Menüwahl can’t read it. Nothing was sent and nothing was counted. Photograph the menu or choose another file.";
+"pdf.leer.title" = "There is nothing to read in this PDF";
+"pdf.leer.d" = "The first pages are empty or the file is damaged. Nothing was sent and nothing was counted. Photograph the menu or choose another file.";
+"pdf.long.title" = "First three pages only";
+"pdf.long.d" = "The PDF has %d pages. Menüwahl reads three at most. Dishes on the other pages will be missing from the result.";
+"pdf.long.go" = "Analyse three pages";
 "scan.step.1" = "Reading the menu …";
 "scan.step.2" = "Comparing dishes with your goal …";
 "scan.step.3" = "Checking what you want to avoid …";
@@ -83,6 +92,7 @@
 
 "table.scan.title" = "What are you ordering today?";
 "table.scan.sub" = "Pick the plate that fits your hunger.";
+"table.pdf" = "Open a menu as a PDF";
 "table.hunger" = "How hungry?";
 "table.open.title" = "Still open: %@";
 
@@ -326,7 +336,7 @@
 "result.codes.some" = "The menu has codes without an explanation. Please ask, or photograph the page with the key as well.";
 "result.nofit.free" = "This menu does not count as a free analysis.";
 "result.read.free" = "Once per menu, the new photo does not count extra.";
-"scan.consent.note" = "Your goal, your allergies and diet, what you don’t like, your hunger, your note and the names of dishes you rated are sent along too.";
+"scan.consent.note" = "Your goal, your allergies and diet, what you don’t like, your hunger, your note and the names of dishes you rated are sent along too. If you open a menu as a PDF, up to three of its pages are sent as images.";
 "scan.off.title" = "Not possible at the moment";
 "scan.off.d" = "Menüwahl cannot analyse menus right now. Nothing was sent and nothing was counted. Your restaurants and your record still work.";
 "language.title" = "Language";
