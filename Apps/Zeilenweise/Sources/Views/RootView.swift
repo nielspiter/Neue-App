@@ -58,17 +58,13 @@ struct RootView: View {
             DraftScreen(draft: found, onSaved: { tab = RootTab.home.rawValue }, onClose: { openedDraft = nil })
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<HandwritingReading, AnyView>(
-                config: AppRecipe.scanConfig(),
+            ScanScreen(
                 countsAsScan: { output in
                     // Probe-Auswertungen zeigen das Beispiel und kosten nichts.
                     guard AppRecipe.counts(output, isDemo: core.analysis.isDemo) else { return false }
                     // Im Abo zählt die App selbst (der Kern zählt nur Gratis- und Paket-Seiten).
                     if core.purchases.hasAccess { PageAllowance.record(output.fingerprint, month: .own, pack: .own) }
                     return true
-                },
-                rejection: { output in
-                    AppRecipe.rejection(of: output)
                 },
                 onClose: { showScan = false }
             ) { scan in

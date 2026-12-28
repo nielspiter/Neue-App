@@ -16,7 +16,7 @@ struct DictionaryView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 Text(T("tab.dictionary")).font(Typo.screenTitle).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
-                searchField.padding(.top, 14).padding(.bottom, 24)
+                SearchField(title: T("dict.search"), text: $query).padding(.top, 14).padding(.bottom, 24)
                 if query.isEmpty {
                     findings
                     RuleLabel(text: T("dict.all")).padding(.top, 8).padding(.bottom, 10)
@@ -37,27 +37,6 @@ struct DictionaryView: View {
         .scrollDismissesKeyboard(.interactively)
         .deskBackground()
         .keepsClockClear()
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 10) {
-            TextField(T("dict.search"), text: $query, prompt: Text(T("dict.search")).foregroundStyle(Ink.muted))
-                .font(Typo.body)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .submitLabel(.search)
-            if !query.isEmpty {
-                Button { query = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(Ink.muted).frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("dict.clear"))
-            }
-        }
-        .padding(.leading, 18)
-        .padding(.trailing, query.isEmpty ? 18 : 2)
-        .frame(minHeight: 48)
-        .background(Ink.hair, in: Capsule())
     }
 
     private var entries: [GlossaryEntry] {

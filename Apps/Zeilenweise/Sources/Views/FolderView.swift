@@ -11,14 +11,25 @@ struct FolderView: View {
     @State private var opened: SavedDocument?
     @State private var sample: PageSource?
     @State private var showsFacts = false
+    @State private var query = ""
 
     var body: some View {
         let people = Folder.people(documents)
         let selected = people.contains(person) ? person : ""
-        let list = sources(of: selected)
+        let all = sources(of: selected)
+        // Bei einer einzigen Seite gibt es nichts zu suchen.
+        let searches = documents.count > 1
+        let list = searches ? FolderSearch.matches(query, in: all) : all
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                head(people: people, selected: selected, sources: list)
+                head(people: people, selected: selected, sources: all)
+                if searches {
+                    SearchField(title: T("folder.search"), text: $query).padding(.horizontal, StyleMetrics.margin).padding(.bottom, 20)
+                    if list.isEmpty {
+                        Text(T("folder.search.none")).font(Typo.body).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, StyleMetrics.margin)
+                    }
+                }
                 ForEach(list) { source in
                     Button { open(source) } label: { FolderRow(source: source) }.buttonStyle(.plain)
                 }
@@ -26,13 +37,14 @@ struct FolderView: View {
             .padding(.top, 14)
             .padding(.bottom, StyleMetrics.endPadding)
         }
+        .scrollDismissesKeyboard(.interactively)
         .deskBackground()
         .keepsClockClear()
         .safeAreaInset(edge: .bottom, spacing: 0) { ScanBar(action: onScan) }
         .fullScreenCover(item: $opened) { DocumentScreen(document: $0) }
         .fullScreenCover(item: $sample) { SampleScreen(source: $0) }
         .fullScreenCover(isPresented: $showsFacts) {
-            FactsView(sources: list, person: selected == T("folder.noPerson") ? "" : selected, onBack: { showsFacts = false })
+            FactsView(sources: all, person: selected == T("folder.noPerson") ? "" : selected, onBack: { showsFacts = false })
         }
     }
 

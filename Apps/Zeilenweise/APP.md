@@ -52,6 +52,10 @@ Zeile ändern und Originalfoto: `Sources/Views/LineEditView.swift`. Gelesene Sei
 und `Resources/core-sie.json`. Vier echte Beispiele
 (`Sources/Samples.swift`, Quellen in `BILDNACHWEISE.md` und in der App unter „Ich“, „Bildnachweise“); sie kosten keine Seite.
 
+Eingang „PDF aus Dateien“ unten an der Kamera (`Sources/Views/ScanScreen.swift`, `Sources/PDFPages.swift`): bis zu 4 Seiten werden auf dem iPhone
+Bilder und gehen nach einer Rückfrage als `presetImages` in denselben Kern-Ablauf (Zustimmung, Foto-Prüfung, Zählung unverändert); die PDF verlässt das iPhone nicht.
+Mappe durchsuchen ab zwei Seiten (`Sources/FolderSearch.swift`): Abschrift, heutige Schreibweise, Übersetzungen, Titel, Namen, Orte, mit den eigenen Änderungen.
+
 ## Fotos vor dem Store
 - Ein echtes Familienstück in Kurrent (Feldpost oder Brief um 1916) mit Einwilligung der Familie und geprüfter Umschrift, Foto ab 2400 px Breite.
   Bis dahin zeigt die App nur Stücke aus öffentlichen Sammlungen.

@@ -271,3 +271,12 @@
 "draft.missing" = "Ein Foto fehlt, weil das iPhone es nicht mehr sichern konnte.";
 "draft.open" = "Weiterlesen";
 "core.error.notConfigured" = "Zurzeit nicht möglich. Es wurde nichts verschickt.";
+"scan.pdf" = "PDF aus „Dateien“";
+"scan.pdf.title" = "PDF lesen lassen?";
+"scan.pdf.read" = "Lesen lassen";
+"scan.pdf.first" = "Gelesen werden die ersten %d Seiten.";
+"scan.pdf.sent" = "Die Seiten gehen als Bilder an den KI-Dienst, genau wie Fotos.";
+"scan.pdf.broken.title" = "Die PDF lässt sich nicht öffnen";
+"scan.pdf.broken.text" = "Sie ist leer, beschädigt oder mit einem Passwort geschützt. Es wurde nichts gesendet.";
+"folder.search" = "In der Mappe suchen";
+"folder.search.none" = "Keine Seite gefunden. Versuchen Sie ein kürzeres Wort oder eine andere Schreibweise.";

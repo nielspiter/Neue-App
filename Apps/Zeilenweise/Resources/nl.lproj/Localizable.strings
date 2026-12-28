@@ -271,3 +271,12 @@
 "draft.missing" = "Er ontbreekt een foto, omdat de iPhone die niet op tijd kon bewaren.";
 "draft.open" = "Verder lezen";
 "core.error.notConfigured" = "Op dit moment niet mogelijk. Er is niets verstuurd.";
+"scan.pdf" = "PDF uit Bestanden";
+"scan.pdf.title" = "PDF laten lezen?";
+"scan.pdf.read" = "Laten lezen";
+"scan.pdf.first" = "De eerste %d pagina's worden gelezen.";
+"scan.pdf.sent" = "De pagina's gaan als afbeeldingen naar de AI-dienst, net als foto's.";
+"scan.pdf.broken.title" = "De PDF kan niet worden geopend";
+"scan.pdf.broken.text" = "Hij is leeg, beschadigd of beveiligd met een wachtwoord. Er is niets verzonden.";
+"folder.search" = "Zoeken in de map";
+"folder.search.none" = "Geen pagina gevonden. Probeer een korter woord of een andere spelling.";

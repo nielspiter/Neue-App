@@ -81,7 +81,8 @@ enum AppRecipe {
         )
     }
 
-    static func scanConfig() -> ScanFlowConfig {
+    /// `onPDF`: Eingang „PDF aus Dateien“ unten an der Kamera, auch wenn die Kamera nicht erlaubt ist.
+    static func scanConfig(onPDF: (() -> Void)? = nil) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -97,6 +98,7 @@ enum AppRecipe {
             consentNote: T("consent.note"),
             // Feine Handschrift braucht schärfere Fotos (Kosten je Seite: Hürde H4, SOLL.md 13).
             sendsFineDetail: true,
+            alternateEntry: onPDF.map { open in AlternateEntry(title: T("scan.pdf"), action: open) },
             context: { ["target_language": TargetLanguage.current] },
             capturePrivacyLine: T("scan.privacy"),
             // Flach über dem Tisch kennt das iPhone seine Lage nicht: von Hand drehen, bevor die Seite eine Lesung kostet.

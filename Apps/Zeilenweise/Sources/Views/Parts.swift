@@ -28,6 +28,33 @@ struct FlowTabs: Layout {
     }
 }
 
+/// Suchfeld für Wörterbuch und Mappe.
+struct SearchField: View {
+    let title: String
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            TextField(title, text: $text, prompt: Text(title).foregroundStyle(Ink.muted))
+                .font(Typo.body)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Ink.muted).frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("dict.clear"))
+            }
+        }
+        .padding(.leading, 18)
+        .padding(.trailing, text.isEmpty ? 18 : 2)
+        .frame(minHeight: 48)
+        .background(Ink.hair, in: Capsule())
+    }
+}
+
 /// Schalter als Pille: gewählt in der Akzentfarbe gefüllt, sonst grau.
 struct PillLabel: View {
     let title: String

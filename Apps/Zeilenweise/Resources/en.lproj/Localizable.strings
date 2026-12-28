@@ -271,3 +271,12 @@
 "draft.missing" = "A photo is missing because the iPhone could not store it in time.";
 "draft.open" = "Continue reading";
 "core.error.notConfigured" = "Not possible at the moment. Nothing was sent.";
+"scan.pdf" = "PDF from Files";
+"scan.pdf.title" = "Have the PDF read?";
+"scan.pdf.read" = "Read";
+"scan.pdf.first" = "The first %d pages will be read.";
+"scan.pdf.sent" = "The pages go to the AI service as images, just like photos.";
+"scan.pdf.broken.title" = "The PDF can't be opened";
+"scan.pdf.broken.text" = "It is empty, damaged or protected with a password. Nothing was sent.";
+"folder.search" = "Search the folder";
+"folder.search.none" = "No page found. Try a shorter word or another spelling.";

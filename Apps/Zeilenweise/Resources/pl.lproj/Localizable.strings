@@ -271,3 +271,12 @@
 "draft.missing" = "Brakuje zdjęcia, ponieważ iPhone nie zdążył go zapisać.";
 "draft.open" = "Czytaj dalej";
 "core.error.notConfigured" = "Chwilowo niemożliwe. Nic nie zostało wysłane.";
+"scan.pdf" = "PDF z aplikacji Pliki";
+"scan.pdf.title" = "Odczytać plik PDF?";
+"scan.pdf.read" = "Odczytaj";
+"scan.pdf.first" = "Odczytane zostaną pierwsze strony: %d.";
+"scan.pdf.sent" = "Strony trafiają do usługi AI jako obrazy, tak samo jak zdjęcia.";
+"scan.pdf.broken.title" = "Nie można otworzyć pliku PDF";
+"scan.pdf.broken.text" = "Jest pusty, uszkodzony lub chroniony hasłem. Nic nie zostało wysłane.";
+"folder.search" = "Szukaj w teczce";
+"folder.search.none" = "Nie znaleziono strony. Proszę spróbować krótszego słowa lub innej pisowni.";
