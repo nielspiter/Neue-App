@@ -193,6 +193,6 @@ In der App steht nur „Zeitzone: Europe/Berlin, damals UTC+3“. Die Erklärung
 
 ## 5. Ansichten und Läufe
 - Geänderte Ansichten auf Typen, Reihenfolge der Angaben und Texte gelesen: kein Fehler gefunden. `BirthClock`, `AgeRule` und `SupportCheck` übersetzen unter Linux ohne Fehler; die Oberfläche lässt sich hier nicht übersetzen.
-- LAUFSTAND
+- Lauf 52205550402, Stand 28.12., 02:16 UTC: Übersetzungen und Proxy grün. „App bauen (Astrologie)“ war nicht fertig, der Lauf stand auf „queued“. **Ob die App baut und `NachbesserungTests` durchläuft, ist offen.** Der Lauf baut `6b4eaa5b8`; an der App selbst fehlt dort nichts, nur zwei Zeilen der Hilfeseite sind älter.
 - **Wartet auf Fotos:** `11-profil-hilfe`, `10-vergleich-aendern`, Eintragen mit Foto und Tastatur auf kleinem iPhone, zwei Zeilen unter dem Ort bei großer Schrift.
 - **Braucht iPhone oder echte KI:** wie im vorigen Abschnitt. Name, Anschrift und E-Mail auf den Seiten trägt der Inhaber ein.
