@@ -157,6 +157,10 @@ struct TaskResult: Codable, Equatable, Identifiable {
     /// Warum die App die Aufgabe selbst offen gestellt hat: Das Urteil der KI passt nicht zur eigenen Prüfung
     /// (nur auf dem Gerät, nicht von der KI; fehlt bei älteren Arbeiten).
     var doubtRaw: String = ""
+    /// Gewählte Lesart, die sich nicht sicher einsetzen oder beurteilen ließ (nur auf dem Gerät; fehlt bei älteren Arbeiten).
+    var chosenReading: String = ""
+    /// Vermerk zur Entscheidung, siehe `Remark` (nur auf dem Gerät; fehlt bei älteren Arbeiten).
+    private(set) var remarkRaw: String = ""
     /// Wo die Antwort auf dem Blatt steht (für die Korrekturzeichen auf dem Foto); fehlt bei älteren Arbeiten → keine Marke.
     var mark: TaskMark?
 
@@ -168,6 +172,10 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case computed
         /// Antwort und Lösung sind gleich, trotzdem nicht als richtig gewertet (nicht nachgerechnet).
         case same
+        /// Antwort und Lösung sind verschieden, trotzdem als richtig gewertet (nicht nachgerechnet).
+        case differs
+        /// Die Aufgabe lässt sich verschieden lesen („6 : 1/2“): nicht nachgerechnet.
+        case unclear
     }
 
     var doubt: Doubt { Doubt(rawValue: doubtRaw) ?? .none }
@@ -180,6 +188,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case pointsAwarded = "points_awarded", pointsMax = "points_max", errorType = "error_type"
         case explanationChild = "explanation_child", thinkQuestion = "think_question_child", hintChild = "hint_child", noteAdult = "note_adult"
         case certainty, readingNote = "reading_note", confirmed, unreadable, excluded, doubtRaw = "doubt", mark
+        case chosenReading = "chosen_reading", remarkRaw = "remark"
     }
 
     init(from decoder: Decoder) throws {
@@ -202,6 +211,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
         unreadable = try c.decodeIfPresent(Bool.self, forKey: .unreadable) ?? false
         excluded = try c.decodeIfPresent(Bool.self, forKey: .excluded) ?? false
         doubtRaw = (try? c.decodeIfPresent(String.self, forKey: .doubtRaw)) ?? ""
+        chosenReading = (try? c.decodeIfPresent(String.self, forKey: .chosenReading)) ?? ""
+        remarkRaw = (try? c.decodeIfPresent(String.self, forKey: .remarkRaw)) ?? ""
         // Ungültige oder fehlende Position (Seite 0, Werte außerhalb 0…1): keine Marke, nie ein Fehler beim Laden.
         mark = (try? c.decodeIfPresent(TaskMark.self, forKey: .mark))?.flatMap { $0.isValid ? $0 : nil }
     }
@@ -213,39 +224,99 @@ struct TaskResult: Codable, Equatable, Identifiable {
     /// Die KI war unsicher oder ihr Urteil passte nicht zur eigenen Prüfung (gilt auch noch nach der Entscheidung).
     var wasUnsure: Bool { certainty == "check" || !readingNote.isEmpty || doubt != .none }
 
-    /// Offene Aufgabe entscheiden: richtig (volle Punkte) oder falsch (0 Punkte). Die Antwort folgt der Entscheidung.
+    /// Offene Aufgabe entscheiden: richtig (volle Punkte) oder falsch (0 Punkte). Passt eine Lesart aus dem Hinweis zur
+    /// Entscheidung, ist sie die Antwort; sonst bleibt die gelesene stehen, mit Vermerk.
     mutating func decide(correct: Bool) {
-        settle(reading: ReadingChoice.answer(for: self, correct: correct), correct: correct)
+        settle(answer: ReadingChoice.answer(for: self, correct: correct), correct: correct)
     }
 
-    /// „Was steht da?“ beantwortet: Die gewählte Lesart ist die Antwort, das Urteil folgt aus ihr.
+    /// „Was steht da?“ beantwortet: Die gewählte Lesart kommt in die Antwort, das Urteil folgt aus ihr. Lässt sie sich nicht
+    /// sicher einsetzen oder beurteilen, bleibt die Aufgabe offen und zeigt die gewählte Lesart.
     mutating func decide(reading: String) {
-        settle(reading: reading, correct: ReadingChoice.isRight(reading, for: self))
+        let answer = ReadingChoice.answer(with: reading, for: self)
+        if let answer, let correct = AnswerCheck.judge(answer, for: self) {
+            if answer == studentAnswer && isPartlyOpen && !correct { return decidePartly() }
+            return settle(answer: answer, correct: correct)
+        }
+        // Genau so hat die KI gelesen und geurteilt, nichts spricht dagegen.
+        if let answer, answer == studentAnswer, doubt == .none {
+            if isPartlyOpen { return decidePartly() }
+            return settle(answer: answer, correct: verdict == .correct)
+        }
+        if let answer { studentAnswer = answer }
+        chosenReading = reading
+        confirmed = false
+        unreadable = false
+        excluded = false
     }
 
-    /// Text, Zeichen und Punkte aus einer Angabe; Liste, Mappe und PDF lesen alle von hier.
-    private mutating func settle(reading: String, correct: Bool) {
+    /// Die KI hat Teilpunkte vergeben, sie stehen als dritte Wahl neben „richtig“ und „falsch“.
+    var isPartlyOpen: Bool { needsCheck && verdict == .partly && pointsAwarded > 0 && pointsAwarded < pointsMax }
+
+    /// Teilpunkte der KI übernehmen.
+    mutating func decidePartly() {
+        guard verdict == .partly else { return }
+        remarkRaw = ""
+        confirmed = true
+        unreadable = false
+        excluded = false
+    }
+
+    /// Text, Zeichen und Punkte aus einer Angabe; Liste, Mappe und PDF lesen alle von hier. Die Lösung bleibt immer die gelesene.
+    private mutating func settle(answer: String, correct: Bool) {
         let before = self
-        studentAnswer = reading
-        if let own = AnswerCheck.result(of: PracticeSheet.normalized(question)) {
-            let solution = AnswerCheck.readings(of: correctAnswer)
-            if !solution.isEmpty && !solution.contains(own) { correctAnswer = AnswerCheck.text(own, like: question) }
-        }
+        studentAnswer = answer
         unreadable = false
         excluded = false
         verdictRaw = correct ? Verdict.correct.rawValue : Verdict.wrong.rawValue
         pointsAwarded = correct ? pointsMax : 0
         if correct { errorType = ErrorType.none.rawValue }
         confirmed = true
-        // Erklärung, Tipp und Fehlerart der KI galten dem alten Urteil oder der alten Lesart.
-        if (before.verdict == .correct) != correct || studentAnswer != before.studentAnswer || correctAnswer != before.correctAnswer {
+        let contradicts = AnswerCheck.contradictsSolution(self)
+        if contradicts { doubtRaw = Doubt.computed.rawValue }
+        // Erklärung, Tipp und Fehlerart der KI galten dem alten Urteil, der alten Lesart oder einer Lösung, die nicht stimmt.
+        if (before.verdict == .correct) != correct || studentAnswer != before.studentAnswer || contradicts {
             explanationChild = ""
             thinkQuestion = ""
             hintChild = ""
             noteAdult = ""
             errorType = ErrorType.none.rawValue
         }
+        let judged = AnswerCheck.judge(answer, for: self)
+        if correct {
+            remark = judged == false || (judged == nil && (before.verdict != .correct || !chosenReading.isEmpty)) ? .right : .none
+        } else {
+            remark = judged == true || (judged == nil && before.verdict == .correct) ? .wrong : .none
+        }
     }
+
+    /// Vermerk, wenn die Entscheidung nicht zum gelesenen Text passt.
+    enum Remark: String {
+        case none = ""
+        /// Als richtig bestätigt, obwohl etwas anderes gelesen wurde.
+        case right
+        /// Gelesen wurde das Richtige, auf dem Blatt stimmt es nicht.
+        case wrong
+    }
+
+    private(set) var remark: Remark {
+        get { Remark(rawValue: remarkRaw) ?? .none }
+        set { remarkRaw = newValue.rawValue }
+    }
+
+    /// Was zur gelesenen Antwort dazugehört, damit Text und Zeichen sich nie wortlos widersprechen (Ergebnis, Mappe, PDF, Kind).
+    var remarks: [String] {
+        guard !excluded else { return [] }
+        var list = chosenReading.isEmpty ? [] : [T("reading.chosen", chosenReading)]
+        if !needsCheck && remark != .none { list.append(T("remark.\(remark.rawValue)")) }
+        return list
+    }
+
+    /// Die Lösung der KI widerspricht der eigenen Rechnung: Sie gilt nirgends als richtig.
+    var isSolutionDoubtful: Bool { doubt == .computed && AnswerCheck.contradictsSolution(self) }
+
+    /// „Richtig ist 56“ oder der Hinweis, dass die Lösung der KI nicht zur Rechnung passt.
+    var solutionText: String { isSolutionDoubtful ? T("remark.solution", correctAnswer) : T("task.right.is", correctAnswer) }
 
     /// Die Stelle ist auch für Menschen nicht lesbar: bleibt offen, die Note bleibt gesperrt.
     mutating func markUnreadable() {
@@ -271,6 +342,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
             if pointsAwarded >= pointsMax { verdictRaw = Verdict.correct.rawValue }
             else if pointsAwarded > 0 { verdictRaw = Verdict.partly.rawValue }
             else if verdict != .unanswered { verdictRaw = Verdict.wrong.rawValue }
+            let judged = AnswerCheck.judge(studentAnswer, for: self)
+            remark = verdict == .correct && judged == false ? .right : verdict == .wrong && judged == true ? .wrong : .none
         }
     }
 
@@ -646,13 +719,22 @@ struct TextReview: Codable, Equatable {
         let corrections: [Int]
     }
 
-    /// Alle Sätze mit Fehlern. Jede Verbesserung steht genau an ihrer Stelle, von hinten nach vorn eingesetzt.
+    private static func sentences(_ text: String) -> [Range<String.Index>] {
+        var result: [Range<String.Index>] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { _, range, _, _ in result.append(range) }
+        return result
+    }
+
+    /// Alle Sätze mit Fehlern. Die Lösung ist der Satz aus dem berichtigten Text; passt der nicht sicher dazu, steht jede
+    /// Verbesserung genau an ihrer Stelle.
     func fixedSentences() -> [Sentence] {
         let spots = markedRanges()
+        let sentences = TextReview.sentences(originalText)
+        let whole = TextReview.sentences(correctedText).map { correctedText[$0].trimmingCharacters(in: .whitespacesAndNewlines) }
         var result: [Sentence] = []
-        originalText.enumerateSubstrings(in: originalText.startIndex..., options: .bySentences) { _, range, _, _ in
+        for (number, range) in sentences.enumerated() {
             let inside = spots.filter { range.lowerBound <= $0.range.lowerBound && $0.range.upperBound <= range.upperBound }
-            guard !inside.isEmpty else { return }
+            guard !inside.isEmpty else { continue }
             var fixed = ""
             var cursor = range.lowerBound
             for spot in inside {
@@ -661,11 +743,18 @@ struct TextReview: Codable, Equatable {
                 cursor = spot.range.upperBound
             }
             fixed += String(originalText[cursor..<range.upperBound])
+            // Fällt ein Wort ganz weg, bleibt keine doppelte Lücke stehen.
+            fixed = fixed.replacingOccurrences(of: " {2,}", with: " ", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            // Gleich viele Sätze und alle genannten Verbesserungen darin: Dann ist es derselbe Satz, auch mit Fehlern, die die KI
+            // nur einmal genannt hat („ein guter hund“).
+            if whole.count == sentences.count, inside.allSatisfy({ spot in
+                let new = spot.correction.corrected.trimmingCharacters(in: .whitespaces)
+                return new.isEmpty || !TextReview.wholeWords(new, in: whole[number]).isEmpty
+            }) { fixed = whole[number] }
             result.append(Sentence(
                 original: originalText[range].trimmingCharacters(in: .whitespacesAndNewlines),
-                // Fällt ein Wort ganz weg, bleibt keine doppelte Lücke stehen.
-                fixed: fixed.replacingOccurrences(of: " {2,}", with: " ", options: .regularExpression)
-                    .trimmingCharacters(in: .whitespacesAndNewlines),
+                fixed: fixed,
                 corrections: inside.map(\.index)))
         }
         return result

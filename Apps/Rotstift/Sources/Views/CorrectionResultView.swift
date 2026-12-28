@@ -402,6 +402,7 @@ struct CorrectionResultView: View {
                     MarginRow(.right, vertical: 10) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text((task.question + " " + task.studentAnswer).keepingSums).sized(17).monospacedDigit().wraps()
+                            RemarkLines(task: task)
                             if !task.explanationChild.isEmpty {
                                 Text(task.explanationChild).sized(15).foregroundStyle(Color.subtleText).wraps()
                             }

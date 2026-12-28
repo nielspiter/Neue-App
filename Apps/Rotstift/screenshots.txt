@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). 27 Bilder, möglichst nicht mehr.
 light
 01-einstieg -shotStage 0
 02-heute -shotStage 2 -seedDemo YES -shotDecided YES
@@ -15,6 +15,7 @@ light
 13-ergebnis-lesung -shotStage 2 -seedDemo YES -shotScan YES -shotAudience adult
 14-ergebnis-note -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotAudience adult
 15-text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAudience adult
+25-text-kind -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAudience child
 16-arbeit -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder -shotDetail YES
 17-lernstand -shotStage 2 -seedDemo YES -shotDecided YES -startTab progress
 18-sammlung -shotStage 2 -seedDemo YES -shotDecided YES -startTab progress -shotOpen collection

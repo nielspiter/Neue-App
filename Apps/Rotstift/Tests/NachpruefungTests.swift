@@ -113,10 +113,12 @@ final class NachpruefungTests: XCTestCase {
         var right = try task("7 · 8 =", read: "56", right: "54", verdict: "wrong")
         right.decide(correct: true)
         XCTAssertEqual(right.studentAnswer, "56")
-        XCTAssertEqual(right.correctAnswer, "56", "die falsche Lösung der KI bleibt nicht stehen")
+        XCTAssertEqual(right.correctAnswer, "54", "nie durch eine selbst gerechnete Zahl ersetzt (28.12., P1)")
+        XCTAssertTrue(right.isSolutionDoubtful, "gilt aber nirgends als richtig")
         var unknown = try task("7 · 8 =", read: "56", right: "56", verdict: "wrong")
         unknown.decide(correct: false)
-        XCTAssertEqual(unknown.studentAnswer, "?", "nie „7 · 8 = 56“ als falsch")
+        XCTAssertEqual(unknown.studentAnswer, "56", "die gelesene Zahl geht nie verloren (28.12., P4)")
+        XCTAssertEqual(unknown.remarks, [T("remark.wrong")], "nie „7 · 8 = 56“ ohne Vermerk als falsch")
     }
 
     // MARK: N3 – Ohne Adresse des KI-Dienstes kein Beispiel

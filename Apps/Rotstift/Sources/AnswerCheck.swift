@@ -2,190 +2,199 @@ import Foundation
 
 /// Prüft eine Antwort auf dem iPhone, ohne Netz: nur bei Aufgaben, die Margino eindeutig selbst nachrechnen kann
 /// („7 · 8 =“). Bei allem anderen gibt es kein Eingabefeld, damit nie eine richtige Antwort als falsch gilt.
-/// Die Eingabe wird nicht gespeichert, nicht gesendet und ändert weder Punkte noch Note.
+/// Die Eingabe wird nicht gespeichert, nicht gesendet und ändert weder Punkte noch Note. Das eigene Ergebnis ersetzt nie eine
+/// Antwort oder Lösung; bei einem Widerspruch wartet die Aufgabe auf einen Menschen.
 enum AnswerCheck {
-    /// Ergebnis der Aufgabe, wenn sie eine reine Rechnung mit „=“ am Ende ist, die richtige Antwort eine einzelne Zahl ist
-    /// und beides übereinstimmt. Sonst `nil` = kein Eingabefeld.
-    static func expected(for task: TaskResult) -> Decimal? {
-        guard let result = result(of: task.question) else { return nil }
-        return readings(of: task.correctAnswer).contains(result) ? result : nil
-    }
+    /// Ergebnis der Aufgabe, wenn sie eine reine Rechnung mit „=“ am Ende ist, die richtige Antwort eine einzelne ganze Zahl oder
+    /// Dezimalzahl ist und beides genau übereinstimmt. Sonst `nil` = kein Eingabefeld.
+    static func expected(for task: TaskResult) -> Decimal? { expectedNumber(for: task)?.decimal }
 
-    /// Eigenes Ergebnis einer reinen Rechnung mit „=“ am Ende, unabhängig von der Lösung der KI; sonst `nil`.
-    static func result(of question: String) -> Decimal? {
-        let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard question.hasSuffix("=") else { return nil }
-        return value(of: String(question.dropLast()))
+    private static func expectedNumber(for task: TaskResult) -> Fraction? {
+        let solution = task.correctAnswer
+        guard task.question.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("="), !isFraction(solution),
+              let sum = SumTask(task.question, answer: ""), sum.fit(solution) == .exact else { return nil }
+        let fitting = SumReader.numbers(solution).filter { SumTask.isExact($0, in: sum) }
+        return fitting.count == 1 ? fitting[0] : nil
     }
 
     /// Passt das Urteil der KI nicht zu dem, was sich auf dem iPhone prüfen lässt? Dann entscheidet ein Mensch; still
     /// umgedreht wird nichts, auch die Abschrift kann falsch sein.
     static func doubt(about task: TaskResult) -> TaskResult.Doubt {
-        let read = answers(in: task.studentAnswer)
-        let solution = readings(of: task.correctAnswer)
-        let isRight = task.verdict == .correct
-        if let own = result(of: PracticeSheet.normalized(task.question)) {
-            if !solution.isEmpty && !solution.contains(own) { return .computed }
-            if !read.isEmpty && read.contains(own) != isRight { return .computed }
-        }
-        // Auch ohne eigene Rechnung: Antwort und Lösung sind gleich, das Urteil heißt trotzdem nicht „richtig“.
         let answer = task.studentAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
-        let same = answer == task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines) || !read.isDisjoint(with: solution)
-        return !isRight && !answer.isEmpty && same ? .same : .none
+        let solution = task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isRight = task.verdict == .correct
+        // Ein ungekürzter Bruch darf „teilweise richtig“ sein.
+        let isUnreduced = task.verdict == .partly && answer != solution && (isFraction(answer) || isFraction(solution))
+        let sum = SumTask(task.question, answer: answer)
+        if contradictsSolution(task) { return .computed }
+        if let sum = usable(sum, solution), let fit = sum.fit(answer) {
+            if isRight && fit == .no { return .computed }
+            if !isRight && fit == .exact && !isUnreduced { return .computed }
+        }
+        // Auch ohne eigene Rechnung: Urteil, Antwort und Lösung der KI passen nicht zusammen.
+        if !isRight && !answer.isEmpty && !isUnreduced && same(answer, solution) { return .same }
+        if isRight && differs(answer, solution) { return .differs }
+        return sum?.isUnclear == true && !answer.isEmpty ? .unclear : .none
     }
 
-    /// Zahl der Antwort; bei einem Weg mit „=“ („12 + 2 = 14“) die letzte.
-    static func answers(in text: String) -> Set<Decimal> {
-        guard let last = text.lastIndex(of: "=") else { return readings(of: text) }
-        return readings(of: String(text[text.index(after: last)...]))
+    /// Die Lösung der KI passt nicht zur eigenen Rechnung. Sie bleibt stehen, gilt aber nirgends als richtig.
+    static func contradictsSolution(_ task: TaskResult) -> Bool {
+        guard let sum = SumTask(task.question, answer: task.studentAnswer), !sum.needsAgreement else { return false }
+        return sum.fit(task.correctAnswer) == .no
     }
 
-    /// Eigenes Ergebnis als Text, mit dem Komma oder Punkt der Aufgabe (sonst wie in der Sprache der App).
-    static func text(_ value: Decimal, like question: String) -> String {
-        let plain = NSDecimalNumber(decimal: value).stringValue
-        let comma = question.contains(",") || (!question.contains(".") && AppSprache.locale.decimalSeparator == ",")
-        return comma ? plain.replacingOccurrences(of: ".", with: ",") : plain
+    private static func usable(_ sum: SumTask?, _ solution: String) -> SumTask? {
+        guard let sum, !sum.isUnclear else { return nil }
+        if sum.needsAgreement, ![.exact, .rounded].contains(sum.fit(solution)) { return nil }
+        return sum.narrowed(to: solution)
     }
+
+    /// Ist diese Antwort richtig? Zuerst nach der eigenen Rechnung, sonst nach der Lösung der KI. `nil`: lässt sich nicht sagen
+    /// (freie Antworten können auch in anderen Worten stimmen).
+    static func judge(_ answer: String, for task: TaskResult) -> Bool? {
+        let answer = answer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let solution = task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !answer.isEmpty else { return nil }
+        let fit = usable(SumTask(task.question, answer: answer), solution)?.fit(answer)
+        if fit == .exact { return true }
+        if fit == .no { return false }
+        if same(answer, solution) { return true }
+        return differs(answer, solution) ? false : nil
+    }
+
+    /// Gleicher Text oder dieselbe Zahl („1,5“ und „1.5“, „2/4“ und „1/2“).
+    static func same(_ a: String, _ b: String) -> Bool {
+        a == b || !answers(in: a).isDisjoint(with: answers(in: b))
+    }
+
+    /// Verschiedene Zahlen, sonst gleich geschrieben: „48 cm“ und „345 cm“, „3 Rest 1“ und „3 R 2“. Verschiedene Wörter oder
+    /// Einheiten („60 min“ und „1 h“) sagen nichts; dieselben Zahlen in anderer Reihenfolge auch nicht.
+    static func differs(_ a: String, _ b: String) -> Bool {
+        // „5 + 7 = 12“ und „7“: Die gesuchte Zahl steht mitten im Weg.
+        if a.contains("=") != b.contains("=") {
+            let (way, number) = a.contains("=") ? (a, readings(of: b)) : (b, readings(of: a))
+            if number.isEmpty || skeleton(way).numbers.contains(where: { !number.isDisjoint(with: $0) }) { return false }
+        }
+        let (a, b) = (lastPart(a), lastPart(b))
+        guard !a.isEmpty, !b.isEmpty, !same(a, b) else { return false }
+        if !SumReader.numbers(a).isEmpty && !SumReader.numbers(b).isEmpty { return true }
+        if let x = remainder(a), let y = remainder(b) { return x != y }
+        if case .value(let x) = SumReader.outcome(a), case .value(let y) = SumReader.outcome(b) { return Set(x).isDisjoint(with: y) }
+        let (x, y) = (skeleton(a), skeleton(b))
+        guard x.words == y.words, x.numbers.count == y.numbers.count else { return false }
+        var rest = y.numbers
+        for number in x.numbers {
+            guard let index = rest.firstIndex(where: { !Set($0).isDisjoint(with: number) }) else { return true }
+            rest.remove(at: index)
+        }
+        return false
+    }
+
+    /// „345 cm“ → „#cm“ und 345.
+    private static func skeleton(_ text: String) -> (words: String, numbers: [[Fraction]]) {
+        var numbers: [[Fraction]] = []
+        var words = ""
+        var rest = Substring(SumReader.plain(text))
+        while let range = rest.range(of: "[1-9][0-9]{0,2}( [0-9]{3})+(?![0-9])|[0-9]+([.,'’][0-9]+)*", options: .regularExpression) {
+            words += rest[..<range.lowerBound] + "#"
+            numbers.append(SumReader.numbers(String(rest[range])))
+            rest = rest[range.upperBound...]
+        }
+        return ((words + rest).filter { !$0.isWhitespace }.lowercased(), numbers)
+    }
+
+    /// „3 Rest 2“, „3 R2“, „3 remainder 2“.
+    static func remainder(_ text: String) -> (Int, Int)? {
+        let text = SumReader.plain(text).lowercased()
+        guard SumReader.matches(text, "[0-9]+,? ?(?:rest|r\\.?|rem\\.?|remainder|reste|resto|reszta|reszty)[: ]*[0-9]+") else { return nil }
+        let numbers = text.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        return numbers.count == 2 ? (numbers[0], numbers[1]) : nil
+    }
+
+    /// Bei einem Weg mit „=“ („12 + 2 = 14“) der letzte Teil.
+    static func lastPart(_ text: String) -> String {
+        SumReader.plain(text.lastIndex(of: "=").map { String(text[text.index(after: $0)...]) } ?? text)
+    }
+
+    /// Zahl der Antwort; bei einem Weg mit „=“ die letzte.
+    static func answers(in text: String) -> Set<Fraction> { readings(of: lastPart(text)) }
 
     static func isRight(_ input: String, for task: TaskResult) -> Bool {
-        guard let expected = expected(for: task) else { return false }
+        guard let expected = expectedNumber(for: task) else { return false }
         return readings(of: input).contains(expected)
     }
 
     /// Welche Zahlen eine Schreibweise meinen kann: „1.200“ ist je nach Land 1200 oder 1,2.
-    static func readings(of text: String) -> Set<Decimal> {
-        let cleaned = clean(text)
-        guard !cleaned.isEmpty else { return [] }
-        var result = Set<Decimal>()
-        // „.5“ und „,5“ gelten wie „0,5“ (in englischen Schulen üblich).
-        if cleaned.range(of: "^-?([0-9]+([.,][0-9]+)?|[.,][0-9]+)$", options: .regularExpression) != nil,
-           let number = decimal(cleaned.replacingOccurrences(of: ",", with: ".")) {
-            result.insert(number)
-        }
-        if cleaned.range(of: "^-?[0-9]{1,3}([.,'’][0-9]{3})+$", options: .regularExpression) != nil,
-           let number = decimal(cleaned.filter { $0.isNumber || $0 == "-" }) {
-            result.insert(number)
-        }
-        return result
-    }
+    static func readings(of text: String) -> Set<Fraction> { Set(SumReader.numbers(text)) }
 
-    /// Wert einer Rechnung aus Zahlen und + − · : (Punkt vor Strich, von links). `nil`, sobald etwas anderes vorkommt
-    /// oder eine Teilung nicht aufgeht.
-    static func value(of expression: String) -> Decimal? {
-        guard let tokens = tokens(expression), tokens.numbers.count >= 2 else { return nil }
-        var sums: [Decimal] = [tokens.numbers[0]]
-        for (index, sign) in tokens.signs.enumerated() {
-            let next = tokens.numbers[index + 1]
-            switch sign {
-            case "+": sums.append(next)
-            case "-": sums.append(-next)
-            case "*": sums[sums.count - 1] *= next
-            default:
-                guard next != 0 else { return nil }
-                let part = sums[sums.count - 1] / next
-                guard part * next == sums[sums.count - 1] else { return nil }
-                sums[sums.count - 1] = part
-            }
-        }
-        return sums.reduce(0, +)
-    }
+    private static func isFraction(_ text: String) -> Bool { SumReader.plain(text).contains { "/⁄".contains($0) } }
 
     /// Ob für diese Zahl der Ziffernblock genügt.
     static func isPlainNumber(_ value: Decimal) -> Bool {
         value >= 0 && !NSDecimalNumber(decimal: value).stringValue.contains(".")
     }
-
-    private static func tokens(_ expression: String) -> (numbers: [Decimal], signs: [Character])? {
-        var numbers: [Decimal] = []
-        var signs: [Character] = []
-        var digits = ""
-        for character in clean(expression) + "\n" {
-            if character.isASCII && character.isNumber || character == "." || character == "," {
-                digits.append(character)
-                continue
-            }
-            // Mehrdeutige Zahlen („1.200“) rechnen wir nicht nach.
-            let found = readings(of: digits)
-            guard found.count == 1, let number = found.first else { return nil }
-            numbers.append(number)
-            digits = ""
-            if character == "\n" { break }
-            guard let sign = sign(character) else { return nil }
-            signs.append(sign)
-        }
-        return numbers.count == signs.count + 1 ? (numbers, signs) : nil
-    }
-
-    private static func sign(_ character: Character) -> Character? {
-        switch character {
-        case "+": return "+"
-        case "-": return "-"
-        case "·", "×", "*", "x", "∙", "⋅": return "*"
-        case ":", "÷", "/": return ":"
-        default: return nil
-        }
-    }
-
-    /// Leerzeichen weg, lange Striche als Minus.
-    private static func clean(_ text: String) -> String {
-        String(text.filter { !$0.isWhitespace }).replacingOccurrences(of: "−", with: "-").replacingOccurrences(of: "–", with: "-")
-    }
-
-    private static func decimal(_ text: String) -> Decimal? {
-        let full = text.hasPrefix(".") ? "0" + text : text.hasPrefix("-.") ? "-0" + text.dropFirst() : text
-        return Decimal(string: full, locale: Locale(identifier: "en_US_POSIX"))
-    }
 }
 
-/// „Was steht da?“: die beiden Lesarten einer unsicheren Stelle als zwei Flächen („124“ und „144“).
+/// „Was steht da?“: die beiden Lesarten einer unsicheren Stelle als zwei Flächen („124“ und „144“). Die Stelle kann die ganze
+/// Antwort sein oder ein Teil davon („ligt“ im Satz, „1“ in „x = 1“).
 enum ReadingChoice {
     static let maxLength = 12
+
+    private struct Pair {
+        /// So gelesen, wie es in der Antwort steht.
+        let read: String
+        let other: String
+        let isWhole: Bool
+    }
 
     /// Die beiden Lesarten aus dem Hinweis, auch wenn die KI schon die richtige gelesen hat; die kleinere zuerst, damit die
     /// Reihenfolge nichts verrät. Sonst `nil`: dann entscheidet man „richtig“ oder „falsch“.
     static func options(for task: TaskResult) -> [String]? {
+        guard let pair = pair(for: task) else { return nil }
+        if let a = AnswerCheck.readings(of: pair.read).min(), let b = AnswerCheck.readings(of: pair.other).min() {
+            return a <= b ? [pair.read, pair.other] : [pair.other, pair.read]
+        }
+        return [pair.read, pair.other].sorted()
+    }
+
+    private static func pair(for task: TaskResult) -> Pair? {
         let read = task.studentAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
         let right = task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !read.isEmpty, !task.readingNote.isEmpty else { return nil }
-        let other: String
-        if let found = alternative(to: read, in: task.readingNote) {
-            other = found
+        // Schon gewählt: Dann bleibt nur noch „richtig“ oder „falsch“.
+        guard !read.isEmpty, !task.readingNote.isEmpty, task.chosenReading.isEmpty else { return nil }
+        let found = alternatives(in: task.readingNote)
+        var pair: Pair?
+        if let (_, other) = found.first(where: { same($0.0, read) }) {
+            pair = Pair(read: read, other: other, isWhole: true)
         } else if !right.isEmpty, !same(read, right), mentions(read, in: task.readingNote), mentions(right, in: task.readingNote) {
-            other = right
-        } else {
-            return nil
+            pair = Pair(read: read, other: right, isWhole: true)
+        } else if let (part, other) = found.first(where: { !places(of: $0.0, in: read).isEmpty }) {
+            pair = Pair(read: part, other: other, isWhole: false)
         }
-        guard read.count <= maxLength, other.count <= maxLength else { return nil }
-        if let a = AnswerCheck.readings(of: read).min(), let b = AnswerCheck.readings(of: other).min() {
-            return a <= b ? [read, other] : [other, read]
-        }
-        return [read, other].sorted()
+        return pair.flatMap { $0.read.count <= maxLength && $0.other.count <= maxLength ? $0 : nil }
+    }
+
+    /// Die ganze Antwort mit der gewählten Lesart. `nil`: Es ist nicht sicher, welche Stelle gemeint ist.
+    static func answer(with option: String, for task: TaskResult) -> String? {
+        guard let pair = pair(for: task), !pair.isWhole else { return option }
+        let read = task.studentAnswer
+        guard let place = places(of: pair.read, in: read).first, places(of: pair.other, in: read).isEmpty else { return nil }
+        if option == pair.read { return read }
+        guard places(of: pair.read, in: read).count == 1 else { return nil }
+        return read.replacingCharacters(in: place, with: option)
     }
 
     /// Richtig nach der eigenen Rechnung; kann Margino die Aufgabe nicht rechnen, nach der Lösung.
     static func isRight(_ option: String, for task: TaskResult) -> Bool {
-        if let own = AnswerCheck.result(of: PracticeSheet.normalized(task.question)) {
-            let numbers = AnswerCheck.answers(in: option)
-            if !numbers.isEmpty { return numbers.contains(own) }
-        }
-        return same(option.trimmingCharacters(in: .whitespacesAndNewlines),
-                    task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines))
+        answer(with: option, for: task).flatMap { AnswerCheck.judge($0, for: task) } ?? false
     }
 
-    /// Welche Antwort zur Entscheidung „richtig“ oder „falsch“ gehört, damit Text und Zeichen nie auseinanderlaufen.
-    /// „?“: Die gelesene Zahl wäre richtig, auf dem Blatt steht aber etwas anderes, das niemand genannt hat.
+    /// Welche Antwort zur Entscheidung „richtig“ oder „falsch“ gehört: die gelesene oder, wenn nur sie passt, die andere Lesart
+    /// aus dem Hinweis. Nie etwas, das niemand gelesen hat.
     static func answer(for task: TaskResult, correct: Bool) -> String {
-        if let options = options(for: task) {
-            if isRight(task.studentAnswer, for: task) == correct { return task.studentAnswer }
-            if let fitting = options.first(where: { isRight($0, for: task) == correct }) { return fitting }
-        }
-        guard let own = AnswerCheck.result(of: PracticeSheet.normalized(task.question)) else { return task.studentAnswer }
-        let read = AnswerCheck.answers(in: task.studentAnswer)
-        if correct {
-            let isEmpty = task.studentAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            return isEmpty || (!read.isEmpty && !read.contains(own)) ? AnswerCheck.text(own, like: task.question) : task.studentAnswer
-        }
-        return read.contains(own) ? "?" : task.studentAnswer
+        guard let options = options(for: task), AnswerCheck.judge(task.studentAnswer, for: task) != correct else { return task.studentAnswer }
+        let whole = options.compactMap { answer(with: $0, for: task) }
+        return whole.first { AnswerCheck.judge($0, for: task) == correct } ?? task.studentAnswer
     }
 
     /// Gleiche Schreibweise oder dieselbe Zahl („1,5“ und „1.5“).
@@ -195,29 +204,39 @@ enum ReadingChoice {
 
     private static func isNumber(_ text: String) -> Bool { !AnswerCheck.readings(of: text).isEmpty }
 
+    /// Fundstellen als ganze Zahl oder ganzes Wort („1“ nicht in „1,5“, „go“ nicht in „good“).
+    private static func places(of part: String, in text: String) -> [Range<String.Index>] {
+        guard isNumber(part) else { return TextReview.wholeWords(part, in: text) }
+        var result: [Range<String.Index>] = []
+        var from = text.startIndex
+        while let range = text.range(of: "[0-9]+([.,'’/][0-9]+)*", options: .regularExpression, range: from..<text.endIndex) {
+            if text[range] == part { result.append(range) }
+            from = range.upperBound
+        }
+        return result
+    }
+
     private static func mentions(_ text: String, in note: String) -> Bool {
         guard isNumber(text) else { return note.contains(text) }
         return matches("(?<![0-9])-?[0-9]+([.,'’][0-9]+)*", in: note).contains { same($0[0], text) }
     }
 
-    /// Die andere Seite von „124 oder 144?“, wenn eine Seite genau so gelesen wurde.
-    private static func alternative(to read: String, in note: String) -> String? {
+    /// Beide Seiten von „124 oder 144?“, je einmal in beiden Richtungen.
+    private static func alternatives(in note: String) -> [(String, String)] {
         var words = ["oder", "or", "ou", "oppure", "lub", "albo", "czy"]
         // Kurze Wörter nur in ihrer Sprache: „2 of 144“ heißt im Englischen etwas anderes.
         if ["es", "it"].contains(AppSprache.code) { words.append("o") }
         if AppSprache.code == "nl" { words.append("of") }
-        for part in matches("(?i)(\\S+)\\s+(?:" + words.joined(separator: "|") + ")\\s+(\\S+)", in: note) {
+        return matches("(?i)(\\S+)\\s+(?:" + words.joined(separator: "|") + ")\\s+(\\S+)", in: note).flatMap { part -> [(String, String)] in
             let (a, b) = (bare(part[1]), bare(part[2]))
-            guard !a.isEmpty, !b.isEmpty, !same(a, b), isNumber(a) == isNumber(b) else { continue }
-            if same(a, read) { return b }
-            if same(b, read) { return a }
+            guard !a.isEmpty, !b.isEmpty, !same(a, b), isNumber(a) == isNumber(b) else { return [] }
+            return [(a, b), (b, a)]
         }
-        return nil
     }
 
     /// Ohne Anführungszeichen, Klammern und Satzzeichen am Rand.
     private static func bare(_ text: String) -> String {
-        let quotes = CharacterSet(charactersIn: "„“”\"«»‚‘’'‹›()[]")
+        let quotes = CharacterSet(charactersIn: "„“”\"«»‚‘’'‹›()[]¿¡")
         let marks = quotes.union(CharacterSet(charactersIn: "?!.,;:"))
         var scalars = Array(text.unicodeScalars)
         while let first = scalars.first, quotes.contains(first) { scalars.removeFirst() }

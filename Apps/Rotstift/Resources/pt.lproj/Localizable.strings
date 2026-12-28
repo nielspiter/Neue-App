@@ -309,6 +309,14 @@
 "open.read" = "Lido assim: %@";
 "open.doubt.computed" = "O Margino fez a conta: a avaliação da IA não bate certo aqui. Vê a folha, por favor.";
 "open.doubt.same" = "A resposta e a solução são iguais, mas a IA não a deu como certa. Vê a folha, por favor.";
+"open.doubt.differs" = "A resposta e a solução são diferentes, mas a IA contou-a como certa. Vê a folha, por favor.";
+"open.doubt.unclear" = "Este exercício pode ler-se de várias formas, por isso o Margino não faz a conta. Vê a folha, por favor.";
+"reading.chosen" = "Escolhido: %@";
+"reading.open" = "O Margino não consegue inserir ou avaliar isto com segurança. A resposta na folha está certa?";
+"remark.right" = "Lido assim, confirmado à mão como certo.";
+"remark.wrong" = "Lido assim, mas na folha não está certo.";
+"remark.solution" = "A solução da IA (%@) não bate certo com a conta. Faz a conta, por favor.";
+"task.decide.partly" = "Em parte (%@)";
 "source.open" = "Ver folha";
 "source.compare" = "Comparar foto e transcrição";
 "source.title" = "Foto e transcrição";

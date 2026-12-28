@@ -91,6 +91,10 @@ struct OpenCheckCard: View {
             if task.unreadable {
                 Text(T("task.unreadable.body")).sized(15).foregroundStyle(Color.subtleText).wraps().padding(.top, 8)
             }
+            if !task.chosenReading.isEmpty {
+                RemarkLines(task: task).padding(.top, 8)
+                Text(T("reading.open")).sized(15).foregroundStyle(Color.subtleText).wraps().padding(.top, 2)
+            }
             choices(options).padding(.top, 16)
             lastWay.padding(.top, 12)
         }
@@ -109,6 +113,9 @@ struct OpenCheckCard: View {
             DecisionRowLayout(spacing: 10) {
                 Button(T("task.decide.correct")) { apply { $0.decide(correct: true) } }.buttonStyle(ChoiceButtonStyle(small: true))
                 Button(T("task.decide.wrong")) { apply { $0.decide(correct: false) } }.buttonStyle(ChoiceButtonStyle(small: true))
+                if task.isPartlyOpen {
+                    Button(task.partlyTitle) { apply { $0.decidePartly() } }.buttonStyle(ChoiceButtonStyle(small: true))
+                }
             }
         }
     }
@@ -137,6 +144,8 @@ extension TaskResult {
         case .none: return ""
         case .computed: return T("open.doubt.computed")
         case .same: return T("open.doubt.same")
+        case .differs: return T("open.doubt.differs")
+        case .unclear: return T("open.doubt.unclear")
         }
     }
 }
@@ -196,8 +205,15 @@ struct ReadingFlow: View {
         )
     }
 
+    /// Eine gewählte Lesart, die sich nicht einsetzen ließ, bleibt auf derselben Seite: Dort folgt „richtig“ oder „falsch“.
+    static func staysOpen(_ task: TaskResult?) -> Bool {
+        guard let task else { return false }
+        return task.needsCheck && !task.unreadable && !task.chosenReading.isEmpty
+    }
+
     private func advance() {
         onChange()
+        if ReadingFlow.staysOpen(correction.analysis?.tasks[safe: order[safe: position] ?? -1]) { return }
         if position < order.count - 1 {
             withAnimation(.easeInOut(duration: 0.25)) { position += 1 }
         } else {

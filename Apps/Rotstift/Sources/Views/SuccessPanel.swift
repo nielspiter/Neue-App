@@ -10,7 +10,7 @@ struct SolvedSum: Equatable, Identifiable {
         id = index
         let isSum = task.question.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("=")
         sum = isSum ? task.question.withoutEquals : ""
-        result = task.correctAnswer
+        result = task.isSolutionDoubtful ? "?" : task.correctAnswer
     }
 
     var spoken: String { sum.isEmpty ? result : sum + " = " + result }

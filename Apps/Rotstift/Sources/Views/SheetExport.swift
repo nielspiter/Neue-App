@@ -201,27 +201,41 @@ struct CorrectionSheetPage {
             : pointsText(analysis.pointsAwarded, analysis.pointsMax)
     }
 
+    /// Eine Zeile unter der Aufgabe; `strong` = kräftig, `quiet` = grau.
+    struct Line: Equatable {
+        let text: String
+        var size: CGFloat = 11
+        var strong = false
+        var quiet = false
+    }
+
+    /// Antwort samt Vermerk, danach Stand, Lösung und Fehlerart.
+    static func lines(_ task: TaskResult) -> [Line] {
+        var list = [Line(text: T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer))]
+        list += task.remarks.map { Line(text: $0, quiet: true) }
+        if task.excluded {
+            list.append(Line(text: T("excluded.short"), strong: true, quiet: true))
+        } else if task.needsCheck {
+            // Offen: weder Kreuz noch Punkte noch Fehlerursache.
+            list.append(Line(text: T("sheet.open"), strong: true))
+        } else {
+            if task.verdict != .correct && !task.correctAnswer.isEmpty {
+                list.append(Line(text: task.isSolutionDoubtful ? task.solutionText : T("sheet.correct", task.correctAnswer)))
+            }
+            if !task.noteAdult.isEmpty { list.append(Line(text: task.noteAdult, quiet: true)) }
+            if task.errorKind != .none { list.append(Line(text: task.errorKind.title, size: 10, strong: true)) }
+        }
+        return list
+    }
+
     private func row(_ task: TaskResult) -> some View {
         HStack(alignment: .top, spacing: 10) {
             sign(task).frame(width: 18, height: 18)
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(task.number)  \(task.question)").font(.system(size: 12, weight: .semibold))
-                Text(T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer)).font(.system(size: 11))
-                if task.excluded {
-                    Text(T("excluded.short")).font(.system(size: 11, weight: .semibold)).foregroundStyle(gray)
-                } else if task.needsCheck {
-                    // Offen: weder Kreuz noch Punkte noch Fehlerursache.
-                    Text(T("sheet.open")).font(.system(size: 11, weight: .semibold)).foregroundStyle(ink)
-                } else {
-                    if task.verdict != .correct && !task.correctAnswer.isEmpty {
-                        Text(T("sheet.correct", task.correctAnswer)).font(.system(size: 11))
-                    }
-                    if !task.noteAdult.isEmpty {
-                        Text(task.noteAdult).font(.system(size: 11)).foregroundStyle(gray)
-                    }
-                    if task.errorKind != .none {
-                        Text(task.errorKind.title).font(.system(size: 10, weight: .semibold)).foregroundStyle(ink)
-                    }
+                ForEach(Array(CorrectionSheetPage.lines(task).enumerated()), id: \.offset) { _, line in
+                    Text(line.text).font(.system(size: line.size, weight: line.strong ? .semibold : .regular))
+                        .foregroundStyle(line.quiet ? gray : ink)
                 }
             }
             Spacer(minLength: 0)

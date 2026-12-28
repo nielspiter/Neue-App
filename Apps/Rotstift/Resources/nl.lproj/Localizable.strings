@@ -309,6 +309,14 @@
 "open.read" = "Zo gelezen: %@";
 "open.doubt.computed" = "Margino heeft het zelf nagerekend: het oordeel van de AI klopt hier niet. Kijk even op het blad.";
 "open.doubt.same" = "Antwoord en oplossing zijn gelijk, maar de AI heeft het niet goed gerekend. Kijk even op het blad.";
+"open.doubt.differs" = "Het antwoord en de oplossing zijn verschillend, maar de AI rekende het goed. Kijk even op het blad.";
+"open.doubt.unclear" = "Deze opgave kun je op verschillende manieren lezen, daarom rekent Margino haar niet na. Kijk even op het blad.";
+"reading.chosen" = "Gekozen: %@";
+"reading.open" = "Margino kan dit niet zeker invullen of beoordelen. Klopt het antwoord op het blad?";
+"remark.right" = "Zo gelezen, met de hand als goed bevestigd.";
+"remark.wrong" = "Zo gelezen, maar op het blad klopt het niet.";
+"remark.solution" = "De oplossing van de AI (%@) past niet bij de som. Reken het zelf na.";
+"task.decide.partly" = "Deels (%@)";
 "source.open" = "Blad bekijken";
 "source.compare" = "Foto en afschrift vergelijken";
 "source.title" = "Foto en afschrift";

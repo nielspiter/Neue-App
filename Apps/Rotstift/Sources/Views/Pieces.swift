@@ -144,6 +144,20 @@ func pointsText(_ awarded: Double, _ maximum: Double) -> String {
     T(maximum == 1 ? "task.points.one" : "task.points", awarded.points, maximum.points)
 }
 
+extension TaskResult {
+    /// „Teilweise (1 von 2 Punkten)“.
+    var partlyTitle: String { T("task.decide.partly", pointsText(pointsAwarded, pointsMax)) }
+}
+
+/// Vermerke zur gelesenen Antwort („So gelesen, auf dem Blatt stimmt es nicht.“), klein unter der Antwort.
+struct RemarkLines: View {
+    let task: TaskResult
+
+    var body: some View {
+        ForEach(task.remarks, id: \.self) { Text($0).sized(15).foregroundStyle(Color.subtleText).wraps() }
+    }
+}
+
 /// Eine Aufgabe in der Elternansicht: eigene Heftzeile, Lösung („Nur für Eltern“), Punkte und Hinweis.
 /// Aufgeklappt mit Abschrift, Fehlerart, Herkunft der Bewertung und den Reglern für die Punkte.
 struct TaskCard: View {
@@ -194,7 +208,7 @@ struct TaskCard: View {
     }
 
     private var title: String {
-        if isMistake && !task.correctAnswer.isEmpty { return T("task.right.is", task.correctAnswer) }
+        if isMistake && !task.correctAnswer.isEmpty { return task.solutionText }
         let answer = task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer
         return task.needsCheck ? task.label : [task.question, answer].filter { !$0.isEmpty }.joined(separator: " ")
     }
@@ -215,6 +229,7 @@ struct TaskCard: View {
                     RowChevron(name: "chevron.down", flipped: expanded)
                 }
             }
+            RemarkLines(task: task)
             if isMistake && !task.noteAdult.isEmpty {
                 Text(task.noteAdult.keepingSums).sized(15).foregroundStyle(Color.subtleText).wraps()
             }
@@ -276,6 +291,7 @@ struct TaskCard: View {
         FlowLayout(spacing: 8) {
             Button(T("task.decide.correct")) { decide { $0.decide(correct: true) } }
             Button(T("task.decide.wrong")) { decide { $0.decide(correct: false) } }
+            if task.isPartlyOpen { Button(task.partlyTitle) { decide { $0.decidePartly() } } }
             if task.unreadable {
                 Button(T("task.decide.exclude")) { decide { $0.exclude() } }
             } else {
@@ -477,6 +493,8 @@ struct TextReviewCard: View {
     /// Fürs Kind: erst die gelben Stellen mit Fehlerart und Regel, die Verbesserung je Stelle auf Tippen. Die ganzen Fassungen
     /// stehen nur in der Elternansicht.
     var forChild = false
+    /// Nur die einzelnen Fehler, ohne den ganzen Text (Fehlersammlung: Der Text steht dort schon als Foto).
+    var onlyMistakes = false
     @State private var copied: String?
     /// Stellen (Nummern in `corrections`), deren Verbesserung das Kind sehen wollte.
     @State private var revealed = Set<Int>()
@@ -485,19 +503,23 @@ struct TextReviewCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MarginRow {
-                VStack(alignment: .leading, spacing: 10) {
-                    BlockTitle(T("text.title"))
-                    Text(marked).lineSpacing(6).textSelection(.enabled).sized(17).wraps()
+            if !onlyMistakes {
+                MarginRow {
+                    VStack(alignment: .leading, spacing: 10) {
+                        BlockTitle(T("text.title"))
+                        Text(marked).lineSpacing(6).textSelection(.enabled).sized(17).wraps()
+                    }
                 }
             }
             ForEach(Array(review.corrections.enumerated()), id: \.offset) { index, correction in
                 row(correction, index: index)
             }
-            ForEach(versions.indices, id: \.self) { version(title: versions[$0].title, text: versions[$0].text) }
-            if !feedback.isEmpty { MarginRow { Text(feedback).sized(17).wraps() } }
-            // Ehrlich: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
-            MarginRow { Text(T("text.limit")).sized(13).foregroundStyle(Color.subtleText).wraps() }
+            if !onlyMistakes {
+                ForEach(versions.indices, id: \.self) { version(title: versions[$0].title, text: versions[$0].text) }
+                if !feedback.isEmpty { MarginRow { Text(feedback).sized(17).wraps() } }
+                // Ehrlich: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
+                MarginRow { Text(T("text.limit")).sized(13).foregroundStyle(Color.subtleText).wraps() }
+            }
         }
     }
 

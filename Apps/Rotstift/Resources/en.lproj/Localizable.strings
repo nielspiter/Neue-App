@@ -309,6 +309,14 @@
 "open.read" = "Read as: %@";
 "open.doubt.computed" = "Margino did the sum itself: the AI's verdict doesn't fit here. Please look at the sheet.";
 "open.doubt.same" = "The answer and the solution are the same, but the AI did not mark it as correct. Please look at the sheet.";
+"open.doubt.differs" = "The answer and the solution are different, but the AI marked it as correct. Please look at the sheet.";
+"open.doubt.unclear" = "This task can be read in different ways, so Margino doesn't check the sum. Please look at the sheet.";
+"reading.chosen" = "Chosen: %@";
+"reading.open" = "Margino can't safely insert or judge this. Is the answer on the sheet correct?";
+"remark.right" = "Read this way, confirmed as correct by hand.";
+"remark.wrong" = "Read this way, but on the sheet it is not correct.";
+"remark.solution" = "The AI's solution (%@) doesn't fit the sum. Please work it out yourself.";
+"task.decide.partly" = "Partly (%@)";
 "source.open" = "View sheet";
 "source.compare" = "Compare photo and transcript";
 "source.title" = "Photo and transcript";
