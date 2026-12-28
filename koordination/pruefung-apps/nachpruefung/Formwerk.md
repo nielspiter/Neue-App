@@ -357,3 +357,96 @@ Taille −10 % in 12 Wochen: 88 % sorgfältig, 43 % locker (Lauf 1: 92 / 48 %), 
 - Nur am iPhone mit echten Fotos: wie sicher Vision Ohren von hinten, Hals bei weiter Kleidung und Knöchel findet, also die wahre Zahl der Ablehnungen; ob die Linie Haare einschließt; ein halbes Gesicht im Spiegel; zweite Person im Hintergrund.
 - N6: Erkennen Minderjähriger ohne Gesicht, Messung an Testbildern vor der Freigabe. Ebenso die wahre Schwankung beim Körperfett.
 - Das Rezept der Körperanalyse und die Datenschutzseite müssen vor der App veröffentlicht sein.
+
+# 28.12., Funktion nach Lauf 3
+
+Stand 45ae70790 gegen 4c64e8e1f. Quelltext aller Änderungen gelesen, Rechenteil (Linie, Reihen, Kopf-Regel) mit dem Original-Code unter Linux selbst nachgerechnet. Vision, Ansichten und echte Fotos laufen hier nicht.
+
+**Urteil: Am Quelltext bestanden.** R1 bis R5 sind behoben, kein schwerer oder mittlerer Mangel offen. Drei kleine Reste (S1 bis S3). Ob die App baut und die Tests grün sind, zeigen erst die Läufe (Abschnitt 6).
+
+## 1. R1: Schräges Startfoto
+
+Selbst gerechnet, Körper unverändert, 7 Fotos in 12 Wochen, je 210 Reihen mit neuen Zufallszahlen. Nur Meldungen über die Schultern.
+
+| Startfoto | letztes Foto falsch, sorgfältig / locker | irgendwann falsch | Lauf 2, letztes Foto |
+|---|---|---|---|
+| gerade | 0 / 0 % | 0 / 0,5 % | |
+| 15 Grad | 1 / 1 % | 10 / 3 % | |
+| 20 Grad | 6 / 7 % | **60 / 26 %** | 57 / 14 % |
+| 25 Grad | 2 / 3 % | **31 / 21 %** | 71 / 22 % |
+| 30 Grad | 0 / 1 % | 2 / 4 % | 68 / 10 % |
+| 25 Grad, altes Foto ohne gemessene Neigung | 0,5 / 6 % | 15 / 16 % | |
+
+Die dauerhafte falsche Aussage ist weg, die Zahlen des Bauers stimmen in der Größenordnung.
+
+**Die offene Schwäche ist hinnehmbar, Einstufung klein (S1):**
+- Die falsche Meldung steht im Mittel nur bei **einem** Foto (1,1) und nennt +5 bis +6 %, nicht mehr +11 oder +15 %. Beim letzten Foto sind 93 bis 98 % der Reihen richtig.
+- Sie braucht ein Startfoto in einem engen Bereich um 20 bis 25 Grad.
+- Trotzdem fällt sie auf die ersten Wochen, wenn man am neugierigsten ist.
+
+**Kleinster sinnvoller Schritt:** Eine Schulter-Zahl erst nennen, wenn mindestens **drei** passende Fotos nach dem Startfoto da sind, vorher „noch unsicher“. Genau dann kann die neue Sprung-Prüfung greifen. Das ist eine Bedingung in `PhotoSeries.comparison`. Mit dieser Änderung in meiner Kopie gerechnet:
+
+| | jetzt | mit dem Schritt |
+|---|---|---|
+| Start 20 Grad, irgendwann falsch | 60 / 26 % | **13 / 7 %** |
+| Start 25 Grad, irgendwann falsch | 31 / 21 % | **2 / 4 %** |
+| echte +5 % in 12 Wochen, am Ende genannt | 42 / 14 % | 41 / 10 % |
+| echte +8 % in 24 Wochen | 97 / 51 % | 97 / 51 % |
+| echte +12 % in einem Jahr | 98 / 47 % | 97 / 44 % |
+
+Er kostet also fast nichts, echte Zunahmen kommen höchstens ein Foto später. Test: Startfoto 20 Grad, zwei gerade Fotos danach: keine Zahl. Bestehende Tests mit nur zwei Fotos nach dem Start müssen dafür angepasst werden. Kein Grund, die Freigabe aufzuhalten; beim nächsten Lauf mitnehmen.
+
+## 2. R2: Kann ein erkennbares Gesicht hinausgelangen?
+
+**Kein Weg gefunden.** Gelesen und nachgerechnet (je 4.000 Versuche, Punkte um 0,8 / 1,6 % der Körperhöhe verstreut):
+
+| Weg | Ergebnis |
+|---|---|
+| „Ohne dieses Foto auswerten“ | verdeckt alle übrigen Fotos neu, samt zweiter Gesichtssuche und Vorschau. Gesendet werden nur diese Kopien. Fehlt vorn, geht nichts. Das weggelassene Foto bleibt nur auf dem iPhone. |
+| danach zurück, neu auswerten, „neu einschätzen“ | nimmt wieder alle Fotos und prüft neu; „neu einschätzen“ nutzt die verdeckten Kopien |
+| Rückenfoto ohne Ohren | 100 % gesendet, Kopf in 0 % offen, auch Kopf gesenkt oder Hals 6 % zu hoch geschätzt |
+| Foto von vorn auf dem Platz für den Rücken | Gesicht erkannt: normale Regel, 0 % offen. Gesicht nicht erkannt: abgelehnt. Vertauscht Vision dabei links und rechts, wird trotzdem alles über dem Hals verdeckt, 0 % offen. |
+| Seitenfoto auf dem Platz für den Rücken | 0 % offen oder abgelehnt |
+| Rückenfoto auf dem Platz für die Seite | abgelehnt, „Ohne dieses Foto“ hilft |
+| zwei Personen, iPhone vor dem Gesicht, Hände am Kopf | nie gesendet, wie bisher |
+| geteiltes Bild | vorab verdeckt mit derselben Regel. Nicht sicher: kein Bild. Beim Wechsel von Foto, Ansicht oder Schalter wird das alte Bild zuerst gelöscht. Offenes Gesicht nur, wenn man den Schalter selbst ausschaltet; das steht dann da. |
+
+**Grenzen:** Eine zweite Person im Hintergrund, die keine der Suchen findet, bleibt sichtbar. Die Vorschau nennt das jetzt. Beim Teilen gibt es keine große Vorschau.
+
+**Ablehnungen jetzt:** Rücken mit langen Haaren 0 % (vorher 100 %), vorn 0 %, Seite 1 bis 12 %, vorgeschobener Kopf etwa 50 bis 90 %, langes Kleid ohne Knöchel und unsicherer Hals immer. Jeder Rat passt jetzt zum Foto, und bei Seite und Rücken geht es mit einem Tipp weiter.
+
+## 3. R3 bis R5
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| R3 | **behoben** | Bezahlseite, Zeile unter „Ich“, Preis auf der Plan-Seite und `buy` fragen alle `Care.allowsAssessment`: schwanger, niedriges Gewicht, ohne Angaben. Statt Preisen steht der Grund, was gratis bleibt und „Käufe wiederherstellen“. Laufendes Abo bleibt sichtbar. Der Knopf in den weiteren Einstellungen kommt aus dem Kern und führt auf diese Seite: hinnehmbar. |
+| R4 | **behoben** | siehe Abschnitt 2 |
+| R5 | **behoben** | Hals 4 % zu hoch von der Seite: auf 0,1 % gerundet 0 % offen, bei beiden Streuungen (vorher 42 %), schlechtester Einzelfall 96 % verdeckt. Dutt ohne Linie: 0 % (vorher 3 bis 11 %). Vorschau nennt Tätowierung und Hintergrund. |
+
+## 4. Tests
+
+- **`testBigChangeCountsOnce…` (R1): berechtigt.** Der alte Test verlangte, dass +12 % sofort nach dem Startfoto gilt; das war der Fehler R1. Neu wird ein Anstieg über mehrere Fotos verlangt. Alle Fälle „keine Veränderung“ sind geblieben, einer ist dazugekommen.
+- `testCrookedFirstPhotoNeverShowsGrowth` prüft erst ab dem dritten Foto danach. Der Name verspricht mehr: Die Schwäche S1 liegt genau davor. Mit dem Schritt aus Abschnitt 1 ab dem ersten Foto prüfen.
+- Der Streuungstest wurde von 1,5 auf 1,2 % gesenkt, offen genannt. Bei lockeren Aufnahmen steht +12 % in einem Jahr am Ende nur in 47 % der Reihen da (Bauer: 81 %; ich rechne mit 13 Fotos im Jahr, sein Verlauf kann dichter sein). Das ist Vorsicht, kein falscher Satz.
+- `testFaceIsCoveredWithMargin` prüft wieder ein Gesicht am Bildrand. `testNothingIsSentWithoutAHead` prüft alle drei Plätze. Kein Test entfernt.
+- **Sperr-Test nach fb3600268: gleich streng.** Unverändert geprüft: ohne Nachweis nicht einschaltbar und nicht zu öffnen, von selbst nur eine Frage, nach Neustart gesperrt. Neu: ohne iPhone-Code bleibt es zu, ohne das System zu fragen. In der App selbst ist die Sperre eher strenger. Ausschalten verlangt im Quelltext weiter den Nachweis, das prüft der Test wie bisher nicht eigens.
+
+## 5. Neue Fehler, Verlorenes, Typfehler
+
+| Nr. | Klein | Lösung |
+|---|---|---|
+| S1 | falsche Schulter-Zahl zwischendurch bei Startfoto um 20 bis 25 Grad | Abschnitt 1 |
+| S2 | „Vergleich teilen“ bei alten, angeschnittenen Fotos: Kopf nicht sicher, also kein Bild. Der Hinweis nennt beide Auswege (Linie teilen oder Schalter aus). Gewollt. | keine |
+| S3 | Beim Teilen läuft das Verdecken bei jedem Wechsel neu; der Knopf ist so lange grau, ohne Erklärung. | „Bild wird vorbereitet“ zeigen |
+
+- **Verlorene Funktionen:** keine. Das Rückenfoto bei langen Haaren ist zurück.
+- **Nutzen:** gestiegen: weniger Sackgassen, Teilen ohne Gesicht, die KI erfährt, welche Fotos wirklich da sind.
+- **Texte:** 499 je Sprache, in allen 8 dieselben Schlüssel, `check_strings.py` in Ordnung.
+- **Typfehler:** Ansichten und `FaceCover` gelesen, keiner gefunden. Muster `a < b, c > (…)`: kein Treffer. `@MainActor`: `LockCheck` trägt die Angabe an beiden Fragen, die Tests dazu laufen in einer `@MainActor`-Klasse, gebaut wird im Swift-5-Modus: in Ordnung. Rechenteil übersetzt.
+
+## 6. Offen
+
+- **Läufe 52268611554 (Prüflauf) und 52268632686 (Fotos), nur angesehen:** „Übersetzungen und Proxy“ grün, die App wird in beiden gerade gebaut. **Bau, App-Tests und Fotos sind noch nicht belegt**, auch nicht der Sperr-Test auf dem Mac.
+- Am iPhone mit echten Fotos: wie sicher Vision Hals und Schultern von hinten findet, ob es links und rechts verwechselt, wie viele Fotos wirklich abgelehnt werden.
+- N6 (Minderjährige ohne Gesicht erkennen) weiter ungelöst, Messung an Testbildern vor der Freigabe.
+- Rezept der Körperanalyse, `privacy.html` und `support.html` vor der App veröffentlichen.
