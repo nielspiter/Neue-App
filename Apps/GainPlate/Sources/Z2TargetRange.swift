@@ -476,7 +476,7 @@ extension Z2TargetRange {
         guard !protection, plan.style != .manual, !plan.isGoalLocked, plan.currentPhase == .gain else {
             return lifted(plan: plan, range: range, protection: protection)
         }
-        // N8: Ein selbst gesetztes Kalorienziel rückt nie von selbst; zu niedrige Werte regelt `EffectProtection.handAdjusted`.
+        // N8: Ein selbst gesetztes Kalorienziel rückt nie von selbst; zu niedrige hebt `TargetPriority.protected` an (N10).
         guard !plan.own.contains(.kcal), plan.kcalTarget < range.low || plan.kcalTarget > range.high else { return nil }
         var next: GainPlan = plan
         next.kcalTarget = (((range.low + range.high) / 2) / 10).rounded() * 10

@@ -64,6 +64,8 @@ struct GainPlateApp: App {
                     let made: GainPlan = P8Questionnaire.adjust(GainPlan.make(from: NewQuestionnaire.planAnswers(answers)), answers: answers)
                     // N8: selbst gesetzte Tagesziele bleiben auch hier; der Plan fragt danach mit beiden Zahlen.
                     planStore.plan = OwnTargets.afterQuestionnaire(made, old: planStore.plan)
+                    // N10: Der Schutz geht vor, mit Meldung.
+                    TargetPriority.protect(planStore: planStore, currentKg: made.startWeight)
                 },
                 plan: { _, next in
                     // Paket P8: vor dem Plan die Grundlagen (überspringbar) und einmal das Angebot „Apple Health verbinden“.

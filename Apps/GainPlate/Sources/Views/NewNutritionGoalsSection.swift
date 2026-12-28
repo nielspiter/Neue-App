@@ -31,10 +31,10 @@ struct NewNutritionGoalsSection: View {
             }
         }
         .sheet(item: $editing) { field in
-            NewGoalValueSheet(field: field, current: values.value(field)) { newValue in
+            NewGoalValueSheet(field: field, current: values.value(field), plan: planStore.plan) { newValue in
                 guard let current = planStore.plan else { return }
                 let next = NutritionGoalEdit.applying(field, newValue, to: NutritionGoalEdit.values(current))
-                planStore.plan = NutritionGoalEdit.apply(next, to: current)
+                planStore.plan = NutritionGoalEdit.apply(next, to: current, carbsTyped: field == .carbs)
             }
         }
     }
@@ -98,6 +98,8 @@ struct NewGoalValueSheet: View {
     @Environment(\.dismiss) private var dismiss
     let field: NutritionGoalField
     let current: Double
+    /// Plan, um eine Verschiebung selbst gesetzter Kohlenhydrate vorher anzusagen (N12).
+    var plan: GainPlan? = nil
     let onSave: (Double) -> Void
     @State private var input: String = ""
     @FocusState private var focused: Bool
@@ -129,6 +131,11 @@ struct NewGoalValueSheet: View {
                         if let parsed, NutritionGoalEdit.clamp(parsed, field) != parsed {
                             Text(T("ns.goals.clamped", plain(NutritionGoalEdit.clamp(parsed, field))))
                                 .foregroundStyle(Color.surfaceSecondary)
+                        }
+                        // Kohlenhydrate selbst eintippen ist die Wahl; nur bei Kalorien und Eiweiß wandern sie mit.
+                        if let parsed, let plan, field != .carbs {
+                            let values = NutritionGoalEdit.applying(field, parsed, to: NutritionGoalEdit.values(plan))
+                            OwnCarbsLine(move: TargetPriority.carbsMove(from: plan, to: NutritionGoalEdit.apply(values, to: plan)), plan: plan)
                         }
                     }
                 }

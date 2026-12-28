@@ -130,7 +130,10 @@ enum PersonalDataUpdate {
         let checked: (plan: GainPlan, reason: SafetyNotice.Reason?) =
             TargetWeightGuard.changingHeight(plan, to: plan.heightCm, currentKg: weight)
         plan = checked.plan
-        let notice: SafetyNotice.Reason? = EffectProtection.adjustNotice(old: old, new: plan) ?? checked.reason
+        // N10: Der Schutz geht vor dem eigenen Ziel, mit Meldung.
+        let raised = TargetPriority.protected(plan, currentKg: weight)
+        if let raised { plan = raised.plan }
+        let notice: SafetyNotice.Reason? = raised?.reason ?? EffectProtection.adjustNotice(old: old, new: plan) ?? checked.reason
         return Result(plan: plan, answers: answers, notice: notice, rejection: nil)
     }
 

@@ -219,6 +219,8 @@ struct DailyTargetsView: View {
                   planLocked: planStore.plan?.isGoalLocked ?? false)
     }
 
+    @AppStorage(SafetyNotice.storageKey) private var safetyNotice = ""
+
     /// N8: Was hier eingestellt wird, gilt als selbst gesetzt.
     private func setOwn(_ field: NutritionGoalField, _ change: (inout GainPlan) -> Void) {
         guard var plan = planStore.plan else { return }
@@ -238,6 +240,8 @@ struct DailyTargetsView: View {
             if let plan = planStore.plan, !OwnTargets.questions(plan).isEmpty {
                 Section { OwnTargetQuestions(inList: true) }
             }
+            // N10: Hebt der Schutz ein hier eingetragenes Tagesziel an, steht der Grund gleich da.
+            if !safetyNotice.isEmpty { Section { SafetyNoticeCard() } }
             if let plan = planStore.plan {
                 if plan.isGoalLocked {
                     Section { GoalLockNotice() }

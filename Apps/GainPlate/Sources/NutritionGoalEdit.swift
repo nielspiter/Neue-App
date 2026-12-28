@@ -94,9 +94,10 @@ enum NutritionGoalEdit {
     }
 
     /// Von Hand geändert: Die bearbeiteten Werte gelten ab jetzt als selbst gesetzt (`OwnTargets`).
-    static func apply(_ v: Values, to plan: GainPlan) -> GainPlan {
-        var p: GainPlan = OwnTargets.marking(OwnTargets.edited(from: values(plan), to: v), in: plan)
+    static func apply(_ v: Values, to plan: GainPlan, carbsTyped: Bool = false) -> GainPlan {
+        var p: GainPlan = OwnTargets.marking(OwnTargets.edited(from: values(plan), to: v, carbsTyped: carbsTyped), in: plan)
         p.set(v)
+        p.movedCarbs = nil
         return p
     }
 }

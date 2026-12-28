@@ -59,7 +59,7 @@ struct P9SafetyAdjust: ViewModifier {
             }
             // Von Hand gesetztes Tagesziel unter dem Verbrauch: dieselben Grenzen wie beim Abnehmen (Gesundheitsfrage,
             // Alter, Schutzfall, BMI, Tempo), auch ohne Wiegung (dann mit dem Startgewicht).
-            if let hand = EffectProtection.handAdjusted(plan, currentKg: trend ?? plan.startWeight) {
+            if let hand = TargetPriority.protected(plan, currentKg: trend ?? plan.startWeight) {
                 SafetyNotice.save(hand.reason)
                 planStore.plan = hand.plan
                 return

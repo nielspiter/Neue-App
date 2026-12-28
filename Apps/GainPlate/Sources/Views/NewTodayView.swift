@@ -173,6 +173,8 @@ struct NewTodayView: View {
                 // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
                 SafetyNoticeCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                TargetNoticeCard()
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 if showsNumbers, Z2Balance.isOn() {
                     // GP-0291 (Soll-Video 9.12.): Kalorien-Bilanz statt Ring; Wasser und weitere Nährwerte nur, wenn der
                     // Schalter `Z2Balance.hidesExtras` aus ist (dann als Wisch-Seiten wie bisher).

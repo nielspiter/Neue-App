@@ -6080,3 +6080,9 @@
 "gp412.own.keep" = "Mein Ziel behalten";
 "gp412.own.take" = "Vorschlag übernehmen";
 "gp412.unchanged" = "Deine Angaben sind unverändert. Dein Plan bleibt, wie er ist.";
+
+/* N12, 28.12.: verschobene selbst gesetzte Kohlenhydrate */
+"gp413.carbs.change" = "Deine Kohlenhydrate ändern sich dabei von %1$@ auf %2$@.";
+"gp413.carbs.change.calm" = "Deine selbst gesetzten Kohlenhydrate ändern sich dabei.";
+"gp413.carbs.moved" = "Damit die Rechnung aufgeht, liegen deine selbst gesetzten Kohlenhydrate jetzt bei %2$@ statt %1$@.";
+"gp413.carbs.moved.calm" = "Damit die Rechnung aufgeht, haben sich deine selbst gesetzten Kohlenhydrate geändert.";

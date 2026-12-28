@@ -230,6 +230,7 @@ struct GoalModeView: View {
             LabeledContent(T("g29.phase.preview"), value: T("gx.goal.kcal.value", plan.kcalTarget.whole, next.kcalTarget.whole))
                 .monospacedDigit()
         }
+        OwnCarbsLine(move: TargetPriority.carbsMove(from: plan, to: next), plan: plan).font(.footnote)
     }
 
     private func phaseNowText(_ plan: GainPlan) -> String {

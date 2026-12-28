@@ -294,6 +294,9 @@ struct GoalEditorView: View {
                     LabeledContent(T("gx.goal.kcal"),
                                    value: T("gx.goal.kcal.value", plan.kcalTarget.whole, preview.kcalTarget.whole))
                         .monospacedDigit()
+                    OwnCarbsLine(move: TargetPriority.carbsMove(from: plan, to: GoalChange.apply(preview, to: plan, currentKg: plan.startWeight,
+                                                                                                 restart: false)), plan: plan)
+                        .font(GPText.caption.font)
                     Text(T(plan.isLosing ? "all1.goal.kcal.d" : "gx.goal.kcal.d")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
