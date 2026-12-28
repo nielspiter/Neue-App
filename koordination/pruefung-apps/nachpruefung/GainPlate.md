@@ -393,3 +393,48 @@ Geprüft: `246ff658ec916685492eefdf0c5429091b54aeff` gegen `715d252bc1b78edee18f
 
 **Offen:** Eiweiß-Änderung des Bauers, Prüflauf mit Bedien-Test, Übernahme alter Daten auf iOS, Aussehen (wartet auf Fotos).
 **Nicht prüfbar:** Bau und Tests auf iOS, Verhalten am echten iPhone, Übersetzungen durch Muttersprachler.
+
+# 28.12., Nachtrag zu Runde 5 (N7, T3, T4, Widget)
+
+Geprüft: `ac7c68f8e9fa4b0b25451eb01df4daafa34b93e0` gegen `246ff658ec916685492eefdf0c5429091b54aeff`. Änderungen an Quelltext und Tests gelesen; Angabe, Eiweiß, „Angaben ändern“ und „Neu berechnen“ mit dem echten Rechen-Code unter Linux nachgerechnet.
+
+**Urteil: am Quelltext nicht bestanden, nur wegen N8.** N7, T3, T4 und der Widget-Fund sind behoben. N8 ist kein Rückschritt, das Verhalten gab es schon vorher; es wurde erst durch die Frage nach dem eigenen Ziel sichtbar.
+
+## 1. Mängel
+
+### N8, mittel: Das eigene Eiweißziel wird ohne Ansage ersetzt
+- **Ablauf 1:** Körperumbau, 65 kg, „trifft zu“, eigenes Ziel 60 g (zum Beispiel aus der Arztpraxis). Unter „Angaben“ auf „Speichern“ tippen, ohne etwas zu ändern: 117 g. Bei „Nichts davon“ werden es 130 g. „Neu berechnen“ macht dasselbe (`PersonalDataUpdate.swift:155`, `Z2Recalculate.swift:152`).
+- **Weiß der Nutzer das vorher? Nein.** Unter „Neu berechnen“ steht sogar „deine eigenen Einstellungen bleiben“ (`gp302.footer`). Das Ergebnis zeigt nur Kalorien, kein Eiweiß. Unter „Angaben“ steht nur, dass Ziel, Tempo und Zielgewicht bleiben; danach heißt es „neu gerechnet“.
+- **Leicht auszulösen:** Der Knopf „Speichern“ steht direkt unter der Ernährungsform. Wer nur diese ändert, tippt ihn wahrscheinlich an (`NewPersonalDataView.swift:51`).
+- **Auch betroffen:** „Mein Ziel behalten“ und „Nein, so lassen“ gelten danach nicht mehr.
+- **Häufigkeit:** selten (eigenes Ziel und neu gerechnet). Bei Nierenerkrankung ist ein Schaden möglich, weil der Wert still steigt.
+- **Lösung:** Ein eigenes Ziel behalten oder vor dem Speichern fragen („Dein Eiweißziel 60 g behalten oder 117 g übernehmen?“). Ohne geänderte Angaben gar nicht neu rechnen. Den Satz in `gp302.footer` in acht Sprachen richtigstellen.
+- **Test:** eigenes Ziel 60, 100 und 160 g, beide Angaben, beide Wege: Wert bleibt oder es wird gefragt.
+
+### N9, klein: Alter Plan mit „eher mehr Eiweiß“ wird zu tief gesetzt
+- **Ablauf:** Plan aus einer früheren Fassung, Körperumbau, „trifft zu“, „eher mehr“. Beim ersten Start sinkt das Ziel, bei 78 kg von 156 auf 140 g. Die direkte Angabe ergibt 156 g.
+- **Ursache:** Der gewünschte Zuschlag ergibt genau den Wert der höheren Stufe (`HealthProtein.swift`, `valueBeforeAutomaticRaise`). Die App hält ihn für ihre eigene Erhöhung. Bei anderen alten Plänen mit Vorliebe kann aus demselben Grund auch das Angebot nach „Nichts davon“ um eine Stufe abweichen.
+- **Folge:** einmalig, zur vorsichtigen Seite, mit Meldung. „Neu berechnen“ stellt den Wert richtig.
+- **Lösung:** bei Plänen ohne Merker die gespeicherte Vorliebe mitlesen. Test: alter Plan, „trifft zu“, „eher mehr“ bleibt gleich.
+
+## 2. Geprüfte Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N7 Angabe bleibt | bestanden | 8.000 zufällige Abläufe, 44.078 Schritte: ändern, Angaben ändern, neu berechnen, Begrüßung, alte und neue Sicherung, Neustart. „Trifft zu“ ging nie verloren, beide Orte immer gleich |
+| N7 Eiweiß wie direkte Angabe | bestanden | Pläne dieser Fassung ohne eigenes Ziel: 0 Abweichungen. Alte Pläne: 159 Schritte weichen ab (N9). Nie still höher durch Angabe oder Neustart |
+| Zweites Gerät, iCloud | entfällt | Die App hat keinen Abgleich zwischen Geräten. Der Weg geht über die Sicherung |
+| Vertippt, Rückweg | bestanden | „Nichts davon“ und Angebot annehmen ergibt den normalen Wert, auch nach einer Sicherung. In 8.000 Abläufen wichen 110 ab: 108 alte Pläne (N9), 2 neue. Diese zwei hatten eine Größe mit Untergewicht; der Schutz bleibt dort wie bisher bestehen |
+| Rückweg nach Sicherung | bestanden, mit Hinweis | Eine alte Sicherung mit „Nichts davon“ hebt „trifft zu“ nicht auf. Man muss die Angabe danach selbst ändern; sie steht auf dem Plan und den Ziel-Seiten |
+| T3 | bestanden | Der Faktor unter 1 gilt nur in der Gegenprobe, die normalen Grenzen sind unverändert |
+| T4 | bestanden am Quelltext | dreimal neu geöffnet, gleicher Eintrag, gleiche Werte, gleiches Datum |
+| Widget | bestanden am Quelltext | `DeviceSync` schreibt Tageswerte und die Ziele der nächsten sieben Tage, auch in der neuen Oberfläche; gleiche Rechnung wie die alte Heute-Seite, darum kein Widerspruch. Der Schutz-Merker wird weiter geschrieben |
+| Satz auf dem Plan | bestanden | „höhere Stufe“ nur noch, wenn sie gilt (`PlanRevealView.swift:93`) |
+| Verlorene Funktionen | keine gefunden | |
+| Übersetzbarkeit | nichts gefunden | Muster `a < b, c > (…)` kommt in den Änderungen nicht vor; geprüfte Rechen-Dateien übersetzen unter Linux. Ansichten nur gelesen |
+| Tests | nicht abgeschwächt | Der geänderte Runde-5-Test gibt nur den Plan-Speicher mit |
+| Texte | bestanden | `check_strings.py`: Übersetzungen OK |
+
+**Prüflauf 52263935546** (Prüfzweig `88f158c83`): Übersetzungen erfolgreich, der App-Bau wartet noch auf einen Rechner. Kein Ergebnis zu den Tests.
+**Offen:** Prüflauf, Aussehen der neuen Hinweise (wartet auf Fotos).
+**Nicht prüfbar:** Bau und Tests auf iOS, Widget und Uhr am echten Gerät, Übersetzungen durch Muttersprachler.
