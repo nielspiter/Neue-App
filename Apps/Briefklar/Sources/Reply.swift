@@ -20,8 +20,9 @@ enum ReplyTemplates {
     }
 
     /// Ehrlicher Hinweis, wofür eine Vorlage nicht reicht.
-    static func caution(_ kind: Kind, analysis: LetterAnalysis, country: String = Letters.country) -> String? {
+    static func caution(_ kind: Kind, analysis: LetterAnalysis, country: String = Letters.country, checked: Set<String> = []) -> String? {
         switch kind {
+        case .ai: return ScamCheck.evidence(for: analysis, country: country, checked: checked).isEmpty ? nil : T("scam.advice")
         case .extensionRequest:
             let hasRemedy = analysis.letterType == "decision" || analysis.allDeadlines.contains { $0.kind == "objection" }
             return hasRemedy ? T("writer.note.noExtension") : nil
@@ -46,17 +47,19 @@ enum ReplyTemplates {
     }
 
     /// Zahlungsforderung, die man erst prüfen sollte: Inkasso, Mahnung oder Zweifel am Brief.
-    static func isDoubtfulClaim(_ analysis: LetterAnalysis, country: String = Letters.country) -> Bool {
+    static func isDoubtfulClaim(_ analysis: LetterAnalysis, country: String = Letters.country, checked: Set<String> = []) -> Bool {
         if analysis.sender.kind == "debt_collector" || analysis.letterType == "warning" { return true }
         if analysis.letterType == "reminder", !analysis.amounts.isEmpty { return true }
-        return NextMove.isSuspicious(analysis, country: country)
+        // Ein Bescheid oder eine Kündigung bleibt, was er ist: Dort hilft kein Schreiben zur Forderung.
+        guard Remedy.find(for: analysis) == nil, !Termination.applies(to: analysis) else { return false }
+        return ScamCheck.hidesDemand(analysis.deadline.kind, in: analysis, country: country, checked: checked)
     }
 
-    /// Entwurf der KI, wenn er zum Brief passen kann. Nie ein Widerspruch ans Amt, wenn der Brief eine Klage nennt,
-    /// und keine Antwort auf einen Brief mit Warnzeichen.
+    /// Entwurf der KI, wenn er zum Brief passen kann. Nie ein Widerspruch ans Amt, wenn der Brief eine Klage nennt.
+    /// Warnzeichen verdrängen ihn nicht, dann steht ein Hinweis dabei.
     static func aiReply(for analysis: LetterAnalysis, country: String = Letters.country) -> LetterAnalysis.Reply? {
         let reply = analysis.reply
-        guard reply.needed, !reply.body.isEmpty, !NextMove.isSuspicious(analysis, country: country) else { return nil }
+        guard reply.needed, !reply.body.isEmpty else { return nil }
         let used = Remedy.words(in: reply.subject + "\n" + reply.body)
         if let remedy = Remedy.find(for: analysis), !used.isEmpty {
             // Ein anderes Wort als im Brief, oder ein Rechtsmittel, das nicht mit einem Brief ans Amt geht.
@@ -67,18 +70,21 @@ enum ReplyTemplates {
 
     /// Welche Bausteine zu diesem Brief passen (der KI-Entwurf zuerst, wenn es ihn gibt; bei zweifelhaften Forderungen
     /// zuerst die Bitte um einen Nachweis). Für Klage und Berufung gibt es keine Vorlage.
-    static func kinds(for analysis: LetterAnalysis, country: String = Letters.country) -> [Kind] {
+    static func kinds(for analysis: LetterAnalysis, country: String = Letters.country, checked: Set<String> = []) -> [Kind] {
         var kinds: [Kind] = []
-        let isDoubtful = isDoubtfulClaim(analysis, country: country)
+        let isDoubtful = isDoubtfulClaim(analysis, country: country, checked: checked)
         let allowsObjection = Remedy.find(for: analysis)?.hasTemplate ?? true
         if isDoubtful { kinds.append(.proof) }
         if aiReply(for: analysis, country: country) != nil { kinds.append(.ai) }
         if allowsObjection, analysis.letterType == "decision" || analysis.deadline.kind == "objection" { kinds.append(.objection) }
-        if analysis.deadline.kind != "none" { kinds.append(.extensionRequest) }
+        // Beim Gericht hilft keine Verlängerung. Andere Fristen im selben Brief dürfen sie behalten.
+        let allowsExtension = allowsObjection || analysis.allDeadlines.contains { ["respond", "submit_documents"].contains($0.kind) }
+        if !allowsObjection { kinds.append(.documents) }
+        if analysis.deadline.kind != "none", allowsExtension { kinds.append(.extensionRequest) }
         if !analysis.amounts.isEmpty || ["bill", "reminder", "warning"].contains(analysis.letterType) { kinds.append(.instalments) }
-        kinds.append(.documents)
+        if !kinds.contains(.documents) { kinds.append(.documents) }
         for kind in Kind.allCases where kind != .ai && !kinds.contains(kind) {
-            if kind == .proof || (kind == .objection && !allowsObjection) { continue }
+            if kind == .proof || (kind == .objection && !allowsObjection) || (kind == .extensionRequest && !allowsExtension) { continue }
             kinds.append(kind)
         }
         return kinds

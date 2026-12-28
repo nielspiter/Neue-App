@@ -230,7 +230,8 @@ final class NachpruefungTests: XCTestCase {
 
     func testRegisteredLetterInAustriaMayArriveNextDay() {
         XCTAssertEqual(DeadlineRules.receiptOffsetDays(country: "AT", quote: "binnen vier Wochen nach Zustellung"), 1)
-        XCTAssertEqual(DeadlineRules.receiptOffsetDays(country: "AT", quote: "binnen vier Wochen"), 3)
+        XCTAssertEqual(DeadlineRules.receiptOffsetDays(country: "AT", quote: "binnen vier Wochen"), 1, "ohne Rückschein-Hinweis vorsichtig")
+        XCTAssertEqual(DeadlineRules.receiptOffsetDays(country: "AT", quote: ""), 3)
         XCTAssertEqual(DeadlineRules.receiptOffsetDays(country: "DE", quote: "nach Bekanntgabe"), 4)
     }
 
@@ -263,28 +264,34 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(item.title, T("title.check"))
         XCTAssertFalse(Headline(item, now: .now).what.contains("ahlung"))
         for detailed in [true, false] {
-            let spoken = Spoken.text(analysis, detailed: detailed, country: "DE")
+            let spoken = Spoken.text(analysis, detailed: detailed, country: "DE", isDoubtful: item.isDoubtful)
             XCTAssertTrue(spoken.hasPrefix(T("scam.title")))
             let advice = try XCTUnwrap(spoken.range(of: T("scam.advice")))
             let claim = try XCTUnwrap(spoken.range(of: T("scam.claim")))
             XCTAssertLessThan(advice.lowerBound, claim.lowerBound)
             XCTAssertFalse(spoken.contains(analysis.inOneSentence))
-            XCTAssertFalse(spoken.contains(analysis.ifIgnored))
+            // Was passiert, wenn man nichts tut, bleibt gesagt, aber erst als Behauptung des Briefs.
+            XCTAssertFalse(spoken[..<claim.lowerBound].contains(analysis.ifIgnored))
+            XCTAssertTrue(spoken.contains(analysis.ifIgnored))
             // Vor der Einordnung steht kein Betrag.
             XCTAssertFalse(spoken[..<claim.lowerBound].contains("490"))
         }
-        // Mitteilung: ans Prüfen erinnern, nicht ans Zahlen.
+        // Mitteilung: nennt die Frist, nicht die Forderung, und sagt „zuerst prüfen“.
+        XCTAssertFalse(item.reminderTitle.contains("ahlung"))
         for offset in ReminderPlan.offsets {
             let fire = ReminderFire(id: "x", date: .now, daysBefore: offset, isOpen: false)
-            XCTAssertEqual(ReminderPlan.text(fire, title: "490 € zahlen", suspect: "Muster"), T("notify.check.sender", "Muster"))
-            XCTAssertEqual(ReminderPlan.heading(fire, isSuspicious: true), T("title.check"))
-            XCTAssertTrue(ReminderPlan.text(fire, title: "Steuer").contains("Steuer"))
+            let plain = ReminderPlan.text(fire, title: item.reminderTitle)
+            let text = ReminderPlan.text(fire, title: item.reminderTitle, isDoubtful: true)
+            XCTAssertTrue(text.hasPrefix(plain))
+            XCTAssertTrue(text.hasSuffix(T("notify.check")))
         }
+        // Der Entwurf bleibt, mit Warnung.
         var withReply = analysis
-        withReply.reply = .init(needed: true, subject: "Zahlung", body: "Ich zahle 490 €.")
-        XCTAssertNil(ReplyTemplates.aiReply(for: withReply, country: "DE"))
+        withReply.reply = .init(needed: true, subject: "Ihr Schreiben", body: "Bitte erklären Sie die Forderung.")
+        XCTAssertNotNil(ReplyTemplates.aiReply(for: withReply, country: "DE"))
+        XCTAssertEqual(ReplyTemplates.caution(.ai, analysis: withReply, country: "DE"), T("scam.advice"))
         // Ein unauffälliger Brief wird wie bisher vorgelesen.
-        XCTAssertTrue(Spoken.text(try demo(), detailed: true, country: "DE").hasPrefix(try demo().inOneSentence))
+        XCTAssertTrue(Spoken.text(try demo(), detailed: true, country: "DE", isDoubtful: false).hasPrefix(try demo().inOneSentence))
     }
 
     // MARK: N5 Werte in Vorlagen
@@ -364,10 +371,10 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertTrue(item.needsLook)
         XCTAssertEqual(analysis.neededHelp.level, "lawyer")
         XCTAssertEqual(analysis.neededHelp.topic, "labour")
-        XCTAssertTrue(Spoken.text(analysis, detailed: false, country: "DE").contains("drei Wochen"))
+        XCTAssertTrue(Spoken.text(analysis, detailed: false, country: "DE", isDoubtful: false).contains("drei Wochen"))
         var other = analysis
         other.sender.kind = "landlord"
-        XCTAssertFalse(Termination.applies(to: other))
+        XCTAssertEqual(Termination.kind(of: other), .home, "der Vermieter hat seine eigene Regel")
         XCTAssertFalse(Termination.applies(to: try demo()))
     }
 

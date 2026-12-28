@@ -149,9 +149,8 @@ struct ReplyBlock: View {
         return ReplyTemplates.withoutUncertain(reply.body, analysis: analysis, checked: item.checkedValues)
     }
 
-    /// Warum es keinen Entwurf gibt: beim Gericht ein anderer Weg, bei Warnzeichen erst prüfen, sonst nicht nötig.
+    /// Warum es keinen Entwurf gibt: beim Gericht ein anderer Weg, sonst nicht nötig.
     private var emptyText: String {
-        if item.isSuspicious { return T("scam.advice") }
         if let remedy = Remedy.find(for: analysis), !remedy.hasTemplate {
             return remedy.whereText + " " + remedy.helpText(country: item.rulesCountry)
         }
@@ -160,6 +159,7 @@ struct ReplyBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if !ScamCheck.evidence(for: analysis, country: item.rulesCountry, checked: item.checkedValues).isEmpty { WarningText(T("scam.advice")) }
             if text.isEmpty {
                 Text(emptyText).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -272,15 +272,26 @@ struct LegalNote: View {
 
 /// Warnzeichen für einen gefälschten Brief. Sagt nie „gefälscht“, nur was auffällt und wie man es prüft.
 struct ScamBlock: View {
-    let signs: [String]
+    @Environment(\.modelContext) private var context
+    @Bindable var item: LetterCase
+    let analysis: LetterAnalysis
 
     var body: some View {
+        let signs = ScamCheck.warnings(for: analysis, country: item.rulesCountry, checked: item.checkedValues)
+        // Eine falsch gelesene Kontonummer ist nur ein Hinweis zum Vergleichen.
+        ForEach(ScamCheck.hints(for: analysis, checked: item.checkedValues), id: \.self) { WarningText($0) }
         if !signs.isEmpty {
             PlainSection(title: T("scam.title")) {
                 ForEach(Array(signs.enumerated()), id: \.offset) { _, sign in
                     WarningText(sign)
                 }
                 Text(T("scam.advice")).font(.post(.body)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                Button(T("scam.clear")) {
+                    Haptics.tick()
+                    item.clearSuspicion()
+                    try? context.save()
+                }
+                .buttonStyle(.textLink)
             }
             .padding(.bottom, 8)
         }

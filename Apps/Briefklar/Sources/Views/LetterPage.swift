@@ -49,8 +49,8 @@ struct LetterPage<Extra: View, Foot: View>: View {
     private var plan: DeadlineRules.Plan { item.rule(for: analysis.deadline, in: analysis) }
     private var isAppointment: Bool { analysis.deadline.kind == "appear" }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var scamSigns: [String] { ScamCheck.signs(for: analysis, country: item.rulesCountry) }
-    private var isSuspicious: Bool { !scamSigns.isEmpty }
+    /// Warnzeichen: Was der Brief sagt, steht nur als seine Behauptung da. Frist, Gericht und Kündigung bleiben immer sichtbar.
+    private var isDoubtful: Bool { item.isDoubtful }
 
     var body: some View {
         ScrollView {
@@ -58,7 +58,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if !warning.isEmpty { WarningText(warning) }
                     // Zweifel am Brief zuerst: noch vor Frist und Betrag.
-                    ScamBlock(signs: scamSigns)
+                    ScamBlock(item: item, analysis: analysis)
                 }
                 .padding(.horizontal, Post.margin)
                 hero
@@ -141,7 +141,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
         }
     }
 
-    /// Was zu tun ist und wie lange noch. Wirkt der Brief verdächtig, steht hier keine Aufforderung.
+    /// Was zu tun ist und wie lange noch. Bei Warnzeichen steht hier „erst prüfen“ statt einer Zahlungsaufforderung.
     private var summaryLines: some View {
         VStack(alignment: .leading, spacing: 4) {
             if item.isClosed {
@@ -149,16 +149,15 @@ struct LetterPage<Extra: View, Foot: View>: View {
                     .font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
             }
             if day != nil {
-                if !isSuspicious {
-                    Text(actionText).font(.post(fixed: min(actionSize, 42))).foregroundStyle(Palette.ink)
-                }
-                if !item.isClosed, !isSuspicious {
+                Text(item.hidesDemand(analysis.deadline.kind) ? T("action.check").sentenceStart : actionText)
+                    .font(.post(fixed: min(actionSize, 42))).foregroundStyle(Palette.ink)
+                if !item.isClosed {
                     Text(Letters.countdownText(daysLeft, isAppointment: isAppointment).sentenceStart)
                         .font(.post(size: 17, strong: daysLeft < 0)).foregroundStyle(Palette.ink)
                 }
             } else {
                 Text(item.noDayText).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
-                if !analysis.inOneSentence.isEmpty, !isSuspicious {
+                if !analysis.inOneSentence.isEmpty, !isDoubtful {
                     Text(analysis.inOneSentence).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
                         .readingDirection(of: analysis.inOneSentence)
                         .padding(.top, 14)
@@ -166,13 +165,13 @@ struct LetterPage<Extra: View, Foot: View>: View {
             }
             if !item.isClosed {
                 // Klage oder Berufung: Wohin, bis wann und wer hilft, gleich hier.
-                if analysis.deadline.kind == "objection", !isSuspicious {
+                if analysis.deadline.kind == "objection" {
                     RemedyBlock(deadline: analysis.deadline, until: day, isEstimated: isEstimated, country: item.rulesCountry).padding(.top, 14)
                 }
-                if Termination.applies(to: analysis), !isSuspicious { TerminationBlock(country: item.rulesCountry).padding(.top, 14) }
+                if let kind = Termination.kind(of: analysis) { TerminationBlock(kind: kind, country: item.rulesCountry).padding(.top, 14) }
             }
             // Eine fehlende oder unlesbare Seite kann eine Frist enthalten.
-            if !analysis.note.isEmpty { WarningText(analysis.note).padding(.top, 14) }
+            if let hint = analysis.pageHint { WarningText(hint).padding(.top, 14) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -214,7 +213,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
     /// Zwei bis drei Sätze der Erklärung, gleich lesbar. Bei größter Schrift nur der erste.
     private var plainWords: String {
         // Bei Zweifeln wiederholt die App nicht, was der Brief verlangt.
-        if isSuspicious { return T("scam.row") }
+        if isDoubtful { return T("scam.row") }
         return isLarge ? Letters.firstSentence(analysis.summary) : Letters.firstSentences(analysis.summary)
     }
 
@@ -256,7 +255,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
     }
 
     private func otherTitle(_ other: LetterAnalysis.Deadline) -> String {
-        if isSuspicious { return T("scam.claim") }
+        if item.hidesDemand(other.kind) { return T("scam.claim") }
         return other.kind == "objection" ? T("row.disagree") : T("deadline.also", Letters.deadlineKindLabel(other.kind))
     }
 
@@ -288,14 +287,14 @@ struct LetterPage<Extra: View, Foot: View>: View {
     }
 
     private var factsDetail: String {
-        if isSuspicious { return "" }
+        if isDoubtful { return "" }
         if let amount = analysis.amounts.first { return "\(amount.label): \(Letters.money(amount))" }
         return analysis.references.first?.label ?? ""
     }
 
     /// „Steuerbescheid 2025, vom 20. Nov. 2026“
     private var letterLine: String {
-        let subject = isSuspicious ? Letters.letterTypeLabel("other") : analysis.subject.isEmpty ? Letters.letterTypeLabel(analysis.letterType) : analysis.subject
+        let subject = item.hidesTitle ? Letters.letterTypeLabel("other") : analysis.subject.isEmpty ? Letters.letterTypeLabel(analysis.letterType) : analysis.subject
         guard let date = analysis.letterDay(now: item.createdAt) else { return subject }
         return "\(subject), \(T("letter.dated", date.dayMonthYear))"
     }
@@ -401,7 +400,7 @@ struct LetterCalendar: View {
 
     var body: some View {
         if let date = item.deadline {
-            CalendarSheet(title: title, date: date, time: item.mainTime, notes: item.isSuspicious ? T("scam.advice") : analysis.deadline.description, onClose: onClose)
+            CalendarSheet(title: title, date: date, time: item.mainTime, notes: item.hidesDemand(analysis.deadline.kind) ? T("scam.advice") : analysis.deadline.description, onClose: onClose)
                 .ignoresSafeArea()
         }
     }
@@ -527,14 +526,15 @@ struct RemedyBlock: View {
     }
 }
 
-/// Kündigung vom Arbeitgeber: fester Hinweis auf die Frist im Gesetz, ohne gerechnetes Datum.
+/// Kündigung vom Arbeitgeber oder Vermieter: fester Hinweis auf die Frist im Gesetz, ohne gerechnetes Datum.
 struct TerminationBlock: View {
+    let kind: Termination.Kind
     let country: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            WarningText(T("termination.title"))
-            Text(Termination.text(country: country)).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+            WarningText(Termination.title(kind))
+            Text(Termination.text(country: country, kind: kind)).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
         }
         .fixedSize(horizontal: false, vertical: true)
     }

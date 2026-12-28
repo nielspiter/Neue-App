@@ -33,7 +33,7 @@ test("letter: Rechtsmittel bleiben, was im Brief steht, und Klagen werden nie vo
   for (const word of ["Klage", "Berufung", "Revision", "Vorlageantrag", "Rechtsvorschlag", "Rekurs"]) assert.match(system, new RegExp(word));
   assert.match(system, /Never replace one remedy with another/);
   assert.match(system, /never draft it: needed false/);
-  assert.equal(recipe.version, "3");
+  assert.equal(recipe.version, "4");
 });
 
 test("letter: kein geratenes Briefdatum, kein Schuldanerkenntnis, Kündigung mit Beratung", () => {
@@ -41,5 +41,19 @@ test("letter: kein geratenes Briefdatum, kein Schuldanerkenntnis, Kündigung mit
   assert.match(system, /leave letter_date "" and never guess it/);
   assert.match(system, /never write anything that acknowledges the debt/);
   assert.match(system, /dismissal by an employer: level "lawyer", topic "labour"/);
-  assert.match(system, /If scam_signs is not empty: needed false/);
+});
+
+test("letter: Warnzeichen verdrängen weder Frist noch Antwort, und eine unleserliche IBAN ist keines", () => {
+  const system = recipe.system("de");
+  assert.match(system, /If scam_signs is not empty, still report every deadline, step and remedy/);
+  assert.match(system, /never agrees to pay/);
+  assert.match(system, /wrong check digit is NOT a sign/);
+  assert.match(system, /never list the same observation twice/);
+  assert.doesNotMatch(system, /scam_signs is not empty: needed false/);
+});
+
+test("letter: Kündigung vom Vermieter und ohne das Wort wird benannt", () => {
+  const system = recipe.system("de");
+  assert.match(system, /termination or eviction by a landlord: level "lawyer", topic "tenancy"/);
+  assert.match(system, /when the letter avoids the word/);
 });

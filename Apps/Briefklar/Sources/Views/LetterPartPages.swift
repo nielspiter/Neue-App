@@ -47,8 +47,8 @@ struct LetterPartView: View {
             DeadlinePage(item: item, analysis: analysis, isFound: isFound(0), hasPhoto: hasPhoto, isSaved: isSaved, onOpen: onOpen, onBack: onBack, onSave: save)
         case .facts:
             SubPage(title: T("result.facts"), onBack: onBack) {
-                ScamBlock(signs: ScamCheck.signs(for: analysis, country: item.rulesCountry))
-                if item.isSuspicious { ClaimHeading() }
+                ScamBlock(item: item, analysis: analysis)
+                if item.isDoubtful { ClaimHeading() }
                 FactsBlock(amounts: analysis.amounts, references: analysis.references, item: item)
             }
         case .reply:
@@ -74,8 +74,8 @@ struct LetterPartView: View {
     private func other(_ index: Int) -> some View {
         let deadline = analysis.otherDeadlines[index]
         return SubPage(title: deadline.kind == "objection" ? T("row.disagree") : Letters.deadlineKindLabel(deadline.kind).sentenceStart, onBack: onBack) {
-            if item.isSuspicious { ScamBlock(signs: ScamCheck.signs(for: analysis, country: item.rulesCountry)) }
-            OtherDeadline(deadline: deadline, plan: item.rule(for: deadline, in: analysis), isSuspicious: item.isSuspicious, isFound: isFound(index + 1), hasPhoto: hasPhoto)
+            if item.hidesDemand(deadline.kind) { ScamBlock(item: item, analysis: analysis) }
+            OtherDeadline(deadline: deadline, plan: item.rule(for: deadline, in: analysis), hidesDemand: item.hidesDemand(deadline.kind), isFound: isFound(index + 1), hasPhoto: hasPhoto)
             if item.receivedAt == nil, item.receiptDeadline(in: analysis) != nil, item.rule(for: deadline, in: analysis).asksForReceipt {
                 PostRow(title: T("receipt.title"), detail: item.rule(for: deadline, in: analysis).needsDay ? T("row.receipt.needed") : T("row.estimated.sub"), strong: true) { onOpen(.part(.receipt)) }.padding(.top, 20)
             }
@@ -86,10 +86,12 @@ struct LetterPartView: View {
                     Haptics.success()
                     item.confirm(deadline)
                     save()
+                    // Sonst sagte die Mitteilung weiter „voraussichtlich“.
+                    if isSaved { Task { await ReminderPlan.sync(item) } }
                 }
                 .padding(.top, 10)
             }
-            if deadline.kind == "objection", !item.isSuspicious {
+            if deadline.kind == "objection" {
                 let plan = item.rule(for: deadline, in: analysis)
                 RemedyBlock(deadline: deadline, until: plan.date, isEstimated: plan.isEstimated, country: item.rulesCountry).padding(.vertical, 20)
                 if Remedy.find(for: deadline)?.hasTemplate ?? true {
@@ -116,19 +118,19 @@ struct WordsPage: View {
     let onCompleteStep: () -> Void
     let onUndoStep: () -> Void
 
-    private var isSuspicious: Bool { NextMove.isSuspicious(analysis, country: item.rulesCountry) }
+    private var isDoubtful: Bool { item.isDoubtful }
     private var isAppointment: Bool { analysis.deadline.kind == "appear" }
 
     var body: some View {
         SubPage(title: T("result.plain"), accessory: AnyView(readButton), onBack: onBack) {
             FoldColumn {
-                ScamBlock(signs: ScamCheck.signs(for: analysis, country: item.rulesCountry))
+                ScamBlock(item: item, analysis: analysis)
                 headline
-                if isSuspicious { ClaimHeading().padding(.top, 14) }
+                if isDoubtful { ClaimHeading().padding(.top, 14) }
                 Text(analysis.summary).font(.post(size: 18)).foregroundStyle(Palette.ink).lineSpacing(4).readingDirection(of: analysis.summary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
-                if !analysis.ifIgnored.isEmpty, !isSuspicious {
+                if !analysis.ifIgnored.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         heading(T("result.ifIgnored"))
                         Text(analysis.ifIgnored.sentenceStart).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
@@ -137,12 +139,14 @@ struct WordsPage: View {
                     }
                     .padding(.top, 20)
                 }
-                if Termination.applies(to: analysis), !isSuspicious { TerminationBlock(country: item.rulesCountry).padding(.top, 20) }
-                if !item.steps.isEmpty, !isSuspicious {
+                if let kind = Termination.kind(of: analysis) { TerminationBlock(kind: kind, country: item.rulesCountry).padding(.top, 20) }
+                if !item.steps.isEmpty {
+                    // Auch die Schritte können zum Zahlen auffordern: Sie stehen noch einmal klar unter „Das behauptet der Brief“.
+                    if isDoubtful { ClaimHeading().padding(.top, 24) }
                     StepsBlock(steps: item.steps, completed: item.isClosed ? item.steps.count : item.completedSteps,
                                canComplete: isSaved && !item.isClosed, onComplete: onCompleteStep, onUndo: onUndoStep)
                 }
-                if let index = analysis.otherDeadlines.firstIndex(where: { $0.kind == "objection" }), !isSuspicious {
+                if let index = analysis.otherDeadlines.firstIndex(where: { $0.kind == "objection" }) {
                     PostRow(title: T("row.disagree"), detail: Remedy.label(for: analysis.otherDeadlines[index])) { onOpen(.other(index)) }
                         .overlay(alignment: .bottom) { Rule() }
                         .padding(.top, item.steps.isEmpty ? 24 : -1)
@@ -163,7 +167,7 @@ struct WordsPage: View {
 
     private var readButton: some View {
         RoundButton(symbol: reader.isSpeaking ? "stop.fill" : "speaker.wave.2", label: reader.isSpeaking ? T("read.stop") : T("read.start")) {
-            reader.toggle(Spoken.text(analysis, detailed: detailed, country: item.rulesCountry))
+            reader.toggle(Spoken.text(analysis, detailed: detailed, country: item.rulesCountry, checked: item.checkedValues, isDoubtful: isDoubtful))
         }
     }
 
@@ -180,7 +184,7 @@ struct WordsPage: View {
             VStack(alignment: .leading, spacing: 10) {
                 MarkedDate(text: isAppointment ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth),
                            isOpen: item.deadlineIsOpen, font: .post(fixed: size), seed: 4)
-                if !isSuspicious {
+                if !item.hidesDemand(analysis.deadline.kind) {
                     Text(Letters.actionText(analysis.deadline, in: analysis).sentenceStart)
                         .font(.post(fixed: size)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -217,15 +221,15 @@ struct WordsPage: View {
 
 /// Was „Vorlesen“ spricht. Bei Warnzeichen zuerst Warnung und Rat, und was der Brief verlangt, nur als seine Behauptung.
 enum Spoken {
-    static func text(_ analysis: LetterAnalysis, detailed: Bool, country: String) -> String {
-        let signs = ScamCheck.signs(for: analysis, country: country)
+    static func text(_ analysis: LetterAnalysis, detailed: Bool, country: String, checked: Set<String> = [], isDoubtful: Bool) -> String {
+        let signs = ScamCheck.warnings(for: analysis, country: country, checked: checked)
+        let ignored = analysis.ifIgnored.isEmpty ? "" : "\(T("result.ifIgnored")): \(analysis.ifIgnored)"
+        let notice = Termination.kind(of: analysis).map { "\(Termination.title($0)) \(Termination.text(country: country, kind: $0))" } ?? ""
         let points = detailed ? analysis.keyPoints : []
         let parts: [String]
-        if !signs.isEmpty {
-            parts = [Headline.sentence(T("scam.title"))] + signs.map(Headline.sentence) + [T("scam.advice"), T("scam.claim") + ":", analysis.summary] + points
+        if isDoubtful {
+            parts = [Headline.sentence(T("scam.title"))] + signs.map(Headline.sentence) + [T("scam.advice"), notice, T("scam.claim") + ":", analysis.summary, ignored] + points
         } else {
-            let ignored = analysis.ifIgnored.isEmpty ? "" : "\(T("result.ifIgnored")): \(analysis.ifIgnored)"
-            let notice = Termination.applies(to: analysis) ? "\(T("termination.title")) \(Termination.text(country: country))" : ""
             parts = [analysis.inOneSentence, notice, analysis.summary, ignored] + points
         }
         return parts.filter { !$0.isEmpty }.joined(separator: " ")
@@ -268,7 +272,7 @@ struct DeadlinePage: View {
                 reasons
             }
             .padding(.bottom, 20)
-            if analysis.deadline.kind == "objection", !item.isSuspicious {
+            if analysis.deadline.kind == "objection" {
                 RemedyBlock(deadline: analysis.deadline, until: item.deadline, isEstimated: item.deadlineIsOpen, country: item.rulesCountry)
                     .padding(.bottom, 20)
             }
@@ -327,7 +331,8 @@ struct OtherDeadline: View {
     @Environment(\.today) private var today
     let deadline: LetterAnalysis.Deadline
     let plan: DeadlineRules.Plan
-    var isSuspicious = false
+    /// Warnzeichen: nicht wiederholen, was der Brief verlangt.
+    var hidesDemand = false
     let isFound: Bool
     let hasPhoto: Bool
 
@@ -337,12 +342,12 @@ struct OtherDeadline: View {
                 MarkedDate(text: deadline.kind == "appear" ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth),
                            isOpen: plan.isEstimated, font: .post(.title, strong: true), seed: 2)
                     .padding(.top, 8)
-                if !isSuspicious { Text(status(date)).font(.post(size: 17)).foregroundStyle(Palette.ink) }
+                Text(status(date)).font(.post(size: 17)).foregroundStyle(Palette.ink)
             } else {
                 Text(T("hero.unclear")).font(.post(.title, strong: true)).foregroundStyle(Palette.ink)
                 Text(plan.missingQuote ? T("deadline.notFound.body") : plan.needsDay ? LetterCase.needsDayText(plan) : T("deadline.noPeriod.body")).font(.post(size: 17)).foregroundStyle(Palette.ink)
             }
-            if !deadline.description.isEmpty, !isSuspicious {
+            if !deadline.description.isEmpty, !hidesDemand {
                 Text(deadline.description).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).readingDirection(of: deadline.description)
             }
             QuoteText(quote: deadline.quote, isFound: isFound, hasPhoto: hasPhoto)

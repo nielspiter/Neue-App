@@ -56,7 +56,13 @@ final class MarkerTests: XCTestCase {
             XCTAssertEqual(move(kind, asks: true, reply: true, suspicious: true), .finish, kind)
         }
         var analysis = try demo()
-        analysis.references.append(.init(label: "IBAN", value: "DE89 3704 0044 0532 0130 01"))
+        // Zwei unabhängige Zeichen; eine falsch gelesene IBAN allein ist nur ein Hinweis (Nachpruefung2Tests).
+        analysis.scamSignsRaw = ["Zahlung per Gutschein verlangt", "Kein Aktenzeichen"]
+        analysis.otherDeadlinesRaw = nil
+        analysis.deadline.kind = "pay"
+        analysis.deadline.basis = "fixed_date"
+        analysis.deadline.date = "2027-03-10"
+        analysis.deadline.quote = "Zahlen Sie bis zum 10.3.2027."
         let item = LetterCase(analysis: analysis, pages: [])
         XCTAssertEqual(NextMove.pick(for: item, analysis, asksReminder: true), .finish)
         XCTAssertEqual(Headline(item, now: item.createdAt).what, Headline.sentence(T("action.check")))

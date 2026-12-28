@@ -9,16 +9,17 @@ enum DeadlineRules {
 
     /// Tage nach dem Briefdatum, an denen ein normal verschickter Brief als angekommen gilt.
     /// Deutschland: 4 Tage (§ 41 VwVfG, § 122 AO, seit 1.1.2025). Österreich und Schweiz: Briefe gelten erst
-    /// mit der Zustellung; ohne bekanntes Datum schlagen wir 3 Tage (AT) oder 1 Tag (CH) vor, der Nutzer bestätigt das echte Datum.
+    /// mit der Zustellung; ohne bekanntes Datum schlagen wir 1 Tag vor (AT ohne Fristsatz 3), der Nutzer bestätigt das echte Datum.
     /// Vermieter, Firmen, Gerichte und Bußgeldstellen (förmliche Zustellung) haben keine solche Regel: dort nur 1 Tag, damit die
     /// vorgeschlagene Frist nie zu spät liegt.
     static func receiptOffsetDays(country: String, senderKind: String = "authority", quote: String = "") -> Int {
         guard postalRuleKinds.contains(senderKind) else { return 1 }
-        // „nach Zustellung“: Es zählt der Tag auf dem Umschlag oder Rückschein, der kann schon der nächste sein (auch in Österreich).
+        // „nach Zustellung“: Es zählt der Tag auf dem Umschlag oder Rückschein, der kann schon der nächste sein.
         if QuotePeriod.isFormalDelivery(quote) { return 1 }
         switch country {
         case "DE": return 4
-        case "AT": return 3
+        // Sobald ein Fristsatz da ist, vorsichtig 1 Tag: Ob mit oder ohne Rückschein (3 Werktage, § 26 ZustG), weiß die App nicht.
+        case "AT": return quote.isEmpty ? 3 : 1
         default: return 1
         }
     }
@@ -202,6 +203,29 @@ enum DeadlineRules {
             }
         }
         return text
+    }
+}
+
+/// Der Brief lag bei der Post: Dann zählt meist nicht der Tag, an dem man ihn geholt hat.
+/// AT: erster Tag der Abholfrist (§ 17 Abs. 3 ZustG). DE: Tag, an dem der Zettel abgegeben wurde (§ 181 Abs. 1 ZPO).
+/// CH: spätestens der siebte Tag nach dem erfolglosen Versuch (Art. 138 Abs. 3 ZPO, Art. 20 Abs. 2bis VwVG).
+enum Deposit {
+    /// In Deutschland nur bei förmlicher Zustellung; in Österreich und der Schweiz kommt das bei jeder Behörde vor.
+    static func asks(country: String, senderKind: String, quote: String) -> Bool {
+        let isFormal = QuotePeriod.isFormalDelivery(quote) || ["court", "police"].contains(senderKind)
+        switch country {
+        case "DE": return isFormal
+        case "AT", "CH": return isFormal || DeadlineRules.postalRuleKinds.contains(senderKind)
+        default: return false
+        }
+    }
+
+    static func text(country: String) -> String {
+        switch country {
+        case "AT": return T("deposit.AT")
+        case "CH": return T("deposit.CH")
+        default: return T("deposit.DE")
+        }
     }
 }
 

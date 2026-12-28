@@ -327,7 +327,7 @@ final class LetterCase {
     }
 
     /// Ändert sich dieser Text, müssen die Mitteilungen neu geplant werden.
-    var reminderKey: String { dueDates.map { "\(Letters.dayString($0.date))\($0.isOpen)" }.joined() + (isClosed ? "x" : "") }
+    var reminderKey: String { dueDates.map { "\(Letters.dayString($0.date))\($0.isOpen)" }.joined() + (isClosed ? "x" : "") + (isDoubtful ? "?" : "") }
 
     /// Uhrzeit des Haupttermins. Hat der Nutzer den Tag selbst gesetzt, gilt die Uhrzeit aus dem Brief nicht mehr sicher.
     var mainTime: ClockTime? { deadlineManual ? nil : analysis?.deadline.time }
@@ -401,6 +401,15 @@ final class LetterCase {
         deadlineConfirmed = !plan.isEstimated
     }
 
+    /// Der Nutzer weiß den Tag nicht (Brief lag bei der Post): vorsichtig schätzen, bis er ihn nennt.
+    func clearReceipt() {
+        receivedAt = nil
+        guard !deadlineManual, let analysis else { return }
+        let plan = rule(for: analysis.deadline, in: analysis)
+        deadline = plan.date
+        deadlineConfirmed = !plan.isEstimated
+    }
+
     /// Was oben auf der Seite steht: ein Tag, „unklar“ (Brief nennt eine Frist, die App kann sie nicht rechnen) oder keine Frist.
     enum MainDeadline: Equatable {
         case dated(Date)
@@ -428,8 +437,18 @@ final class LetterCase {
         }
     }
 
-    /// Der Brief wirkt verdächtig: Dann übernimmt die App nirgends, was er verlangt.
-    var isSuspicious: Bool { analysis.map { NextMove.isSuspicious($0, country: rulesCountry) } ?? false }
+    /// Mehrere unabhängige Warnzeichen, und der Nutzer hat nicht „Stimmt“ getippt.
+    var isSuspicious: Bool { analysis.map { ScamCheck.isSuspicious($0, country: rulesCountry, checked: checkedValues) } ?? false }
+    /// Zu dieser Art Frist „erst prüfen“ statt der Forderung sagen.
+    func hidesDemand(_ kind: String) -> Bool {
+        analysis.map { ScamCheck.hidesDemand(kind, in: $0, country: rulesCountry, checked: checkedValues) } ?? false
+    }
+    /// Der Betreff könnte selbst die Zahlungsaufforderung sein. Ein Bescheid mit Rechtsmittel und eine Kündigung behalten ihren Namen.
+    var hidesTitle: Bool { analysis.map { hidesDemand($0.deadline.kind) } ?? false && !isTermination }
+    /// Was der Brief sagt, nur als seine Behauptung zeigen.
+    var isDoubtful: Bool { isSuspicious || hidesTitle }
+    /// Der Nutzer hat den Brief geprüft: „Stimmt, der Brief ist echt.“
+    func clearSuspicion() { checkedValues.insert(ScamCheck.clearedKey) }
     var isTermination: Bool { analysis.map(Termination.applies) ?? false }
     /// Kein Tag, aber trotzdem ansehen: unklare Frist oder Kündigung.
     var needsLook: Bool { isUnclear || (deadline == nil && isTermination) }
@@ -449,19 +468,25 @@ final class LetterCase {
 
     /// Was statt eines Tages in Start und Liste steht.
     var noDayShort: String {
-        if isUnclear { return T("deadline.unclear.short") }
-        return isTermination ? T("termination.short") : T("deadline.none.short")
+        if let kind = analysis.flatMap(Termination.kind) { return kind == .job ? T("termination.short") : T("termination.home.short") }
+        return isUnclear ? T("deadline.unclear.short") : T("deadline.none.short")
     }
 
     /// Frist ist nur vorgeschlagen (Ankunftstag nicht bestätigt): überall „geschätzt“ und neutral zeigen.
     var deadlineIsOpen: Bool { deadline != nil && !deadlineConfirmed }
 
-    var urgency: Urgency { analysis?.urgencyLevel ?? .medium }
+    var urgency: Urgency { isTermination ? .high : analysis?.urgencyLevel ?? .medium }
 
     /// Titel für Listen, Mitteilungen und Kalender, z. B. "Steuerbescheid 2025". Bei Warnzeichen neutral:
     /// Der Betreff könnte selbst die Zahlungsaufforderung sein.
     var title: String {
-        if isSuspicious { return T("title.check") }
+        if hidesTitle { return T("title.check") }
         return subject.isEmpty ? sender : subject
+    }
+
+    /// Name des Briefs in der Mitteilung: bei Warnzeichen der Absender statt des Betreffs.
+    var reminderTitle: String {
+        guard hidesTitle else { return title }
+        return sender.isEmpty ? T("notify.letter") : T("notify.letter.sender", sender)
     }
 }

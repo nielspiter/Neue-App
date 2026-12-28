@@ -33,7 +33,7 @@ struct ReplyWriterView: View {
 
     /// Passende Vorlagen; ein früher gespeicherter Entwurf bleibt wählbar.
     private var kinds: [ReplyTemplates.Kind] {
-        let fitting = ReplyTemplates.kinds(for: analysis, country: item.rulesCountry)
+        let fitting = ReplyTemplates.kinds(for: analysis, country: item.rulesCountry, checked: item.checkedValues)
         return isLoaded && !fitting.contains(kind) ? fitting + [kind] : fitting
     }
 
@@ -100,7 +100,7 @@ struct ReplyWriterView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 Text(kind == .ai ? T("writer.template.ai") : T("writer.template.fixed"))
-                if let caution = ReplyTemplates.caution(kind, analysis: analysis, country: item.rulesCountry), !caution.isEmpty {
+                if let caution = ReplyTemplates.caution(kind, analysis: analysis, country: item.rulesCountry, checked: item.checkedValues), !caution.isEmpty {
                     Text(caution).foregroundStyle(Palette.ink).bold()
                 }
             }

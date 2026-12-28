@@ -35,13 +35,19 @@ light
 21-klage-antwort -shotStage 2 -seedDemo YES -shotSample court -shotOpen YES -shotPart reply
 22-betrug -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES
 22-betrug-worte -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES -shotPart words
+21-klage-iban -shotStage 2 -seedDemo YES -shotSample misread -shotOpen YES
+21-klage-iban-daten -shotStage 2 -seedDemo YES -shotSample misread -shotOpen YES -shotPart facts
 22-betrug-start -shotStage 2 -seedDemo YES -shotSample scam
 22-betrug-schreiben -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES -shotPart reply -shotWriter YES
 23-kuendigung -shotStage 2 -seedDemo YES -shotSample termination -shotOpen YES
 23-kuendigung-briefe -shotStage 2 -seedDemo YES -shotSample termination -startTab letters
+23-vermieter -shotStage 2 -seedDemo YES -shotSample landlord -shotOpen YES
+23-vermieter-briefe -shotStage 2 -seedDemo YES -shotSample landlord -startTab letters
 24-ohne-briefdatum -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES
 24-ohne-briefdatum-ankunft -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -shotPart receipt
 24-ohne-briefdatum-frist -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -shotPart deadline
+26-post-frage -shotStage 2 -seedDemo YES -shotSample deposit -shotOpen YES -shotPart receipt
+26-post-ja -shotStage 2 -seedDemo YES -shotSample deposit -shotOpen YES -shotPart receipt -shotDeposit yes
 25-dienst-fehlt -shotStage 2 -shotUnavailable YES
 30-start-kleine-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 30-brief-kleine-schrift -shotStage 2 -seedDemo YES -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
@@ -56,6 +62,7 @@ light
 31-klage-gross -shotStage 2 -seedDemo YES -shotSample court -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-betrug-gross -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-kuendigung-gross -shotStage 2 -seedDemo YES -shotSample termination -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-post-ja-gross -shotStage 2 -seedDemo YES -shotSample deposit -shotOpen YES -shotPart receipt -shotDeposit yes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-ohne-briefdatum-gross -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES -startTab home
@@ -71,6 +78,7 @@ dark
 18-klage-dunkel -shotStage 2 -seedDemo YES -shotSample court -shotOpen YES
 18-betrug-dunkel -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES
 18-kuendigung-dunkel -shotStage 2 -seedDemo YES -shotSample termination -shotOpen YES
+18-post-ja-dunkel -shotStage 2 -seedDemo YES -shotSample deposit -shotOpen YES -shotPart receipt -shotDeposit yes
 18-ohne-briefdatum-dunkel -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES
 18-schreiben-dunkel -shotStage 2 -seedDemo YES -shotOpen YES -shotPart reply -shotWriter YES
 18-dienst-fehlt-dunkel -shotStage 2 -shotUnavailable YES

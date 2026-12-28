@@ -72,9 +72,9 @@ enum ReminderPlan {
             + ["briefklar.\(id.uuidString).early", "briefklar.\(id.uuidString).day"]
     }
 
-    /// - Parameter suspect: Absender, wenn der Brief Warnzeichen hat. Dann erinnert die Mitteilung ans Prüfen, nie ans Zahlen.
-    static func text(_ fire: ReminderFire, title: String, suspect: String? = nil) -> String {
-        if let suspect { return suspect.isEmpty ? T("notify.check") : T("notify.check.sender", suspect) }
+    /// - Parameter isDoubtful: Der Brief hat Warnzeichen. Die Mitteilung nennt trotzdem die Frist und sagt dazu, dass man erst prüfen soll.
+    static func text(_ fire: ReminderFire, title: String, isDoubtful: Bool = false) -> String {
+        if isDoubtful { return text(fire, title: title) + " " + T("notify.check") }
         if fire.isAppointment, !fire.isOpen {
             switch fire.daysBefore {
             case 0: return T("notify.day.appear", title)
@@ -92,8 +92,7 @@ enum ReminderPlan {
         }
     }
 
-    static func heading(_ fire: ReminderFire, isSuspicious: Bool = false) -> String {
-        if isSuspicious { return T("title.check") }
+    static func heading(_ fire: ReminderFire) -> String {
         if fire.isAppointment { return T("notify.title.appear") }
         return fire.daysBefore == 0 ? T("notify.title.today") : T("notify.title")
     }
@@ -115,8 +114,8 @@ enum ReminderPlan {
     static func sync(_ item: LetterCase) async -> ReminderState {
         guard item.modelContext != nil else { return .nothing }
         // Werte vor dem ersten Warten lesen: Der Brief kann währenddessen gelöscht werden.
-        let id = item.id, title = item.title, wanted = item.remindersOn, closed = item.isClosed
-        let suspect = item.isSuspicious ? item.sender : nil
+        let id = item.id, title = item.reminderTitle, wanted = item.remindersOn, closed = item.isClosed
+        let isDoubtful = item.isDoubtful
         let dueDates = closed ? [] : item.dueDates
         let fires = ReminderPlan.fires(id: id, dueDates: dueDates)
         let permission = await Reminders.promise()
@@ -124,7 +123,7 @@ enum ReminderPlan {
         var planned: [Date] = []
         if wanted, permission == .sure {
             for fire in fires {
-                await Reminders.scheduleOnce(id: fire.id, at: fire.date, title: heading(fire, isSuspicious: suspect != nil), body: text(fire, title: title, suspect: suspect))
+                await Reminders.scheduleOnce(id: fire.id, at: fire.date, title: heading(fire), body: text(fire, title: title, isDoubtful: isDoubtful))
             }
             // Während des Planens gelöscht oder erledigt: nichts stehen lassen.
             if item.modelContext == nil || item.isClosed {

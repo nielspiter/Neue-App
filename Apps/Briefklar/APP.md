@@ -33,7 +33,7 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   Tippen auf „erinnern“; die Seite zeigt den wirklich geplanten nächsten Zeitpunkt.
 - Start in Klartext: „Am Freitag um 10:30 Uhr zum Termin gehen.“, darunter die weiteren Briefe nach Frist.
 - Der Hauptknopf im Brief passt zur Sache: erinnern, Zahlungsdaten ansehen, Kalender, Antwort schreiben oder fertig (`NextMove`).
-  Zahlen kann die App nicht; bei Betrugszeichen lenkt kein Knopf zum Zahlen.
+  Zahlen kann die App nicht; bei Betrugszeichen lenkt kein Knopf zum Zahlen, die Frist bleibt aber überall genannt.
 - Hilfe-Bereich: „Was tun, wenn …“ (Frist verpasst, kann nicht zahlen, nicht einverstanden, verstehe es nicht,
   Betrugsverdacht) und Beratungsstellen je Land (Verbraucherzentrale, Schuldnerberatung, Mieterbund, VdK,
   Beratungshilfe, Arbeiterkammer …).
@@ -45,13 +45,18 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   Wochenende, verschiebt die App ihn nicht (bei Steuer wäre es erlaubt): Die Frist endet dann eher zu früh als zu spät.
 - Förmliche Zustellung („Zustellung“ im Satz, Gericht, Bußgeldstelle): keine 4 Tage, es zählt der Tag auf dem Umschlag (§ 180 ZPO).
 - Fristende Samstag, Sonntag, landesweiter Feiertag: nächster Werktag (§ 31 Abs. 3 VwVfG, § 193 BGB). Termine bleiben.
-- AT: Vorschlag 3 Tage (§ 26 ZustG nennt 3 Werktage), bei „Zustellung“ im Satz 1 Tag (Rückschein), bei Behörden enden Fristen auch am Karfreitag und am 24.12. nicht (§ 33 AVG).
+- AT: Sobald ein Fristsatz da ist, Vorschlag 1 Tag (mit Rückschein kann der Brief am nächsten Tag da sein; § 26 ZustG nennt sonst 3 Werktage), bei Behörden enden Fristen auch am Karfreitag und am 24.12. nicht (§ 33 AVG).
 - CH: Vorschlag 1 Tag, nur der 1. August verschiebt; kantonale Feiertage kennt die App nicht (Ende eher zu früh).
+- Brief lag bei der Post (`Deposit`): Die App fragt danach und nimmt den Abholtag nicht ungeprüft. AT: erster Tag der Abholfrist (§ 17 Abs. 3 ZustG).
+  DE, nur förmliche Zustellung: Tag, an dem die Mitteilung kam (§ 181 ZPO). CH: Abholtag, höchstens der siebte Tag nach dem ersten Versuch
+  (Art. 138 Abs. 3 ZPO). „Ich weiß den Tag nicht“: vorsichtig geschätzt und so benannt.
 - Ohne lesbares Briefdatum (oder mit einem Datum in der Zukunft) nennt die App keinen Tag und plant keine Erinnerung, bis der Ankunftstag angetippt ist.
 - „ab Rechnungsdatum“, „ab Datum dieses Schreibens“: zählt ab dem Briefdatum und bleibt geschätzt, bis der Nutzer das Datum bestätigt.
 - Rechtsmittel heißen immer wie im Brief (`Remedy.swift`). Klage, Berufung, Revision: keine Vorlage, sondern wohin, bis wann, wer hilft.
 - Kündigung vom Arbeitgeber: fester Hinweis ohne gerechnetes Datum. DE § 4 KSchG (drei Wochen ab Zugang), AT § 105 ArbVG
   (je nach Betriebsrat ein bis zwei Wochen), CH Art. 336b OR (Einsprache bis Ende der Kündigungsfrist, Klage in 180 Tagen). Vor dem Start von einer rechtskundigen Person lesen lassen.
+- Kündigung vom Vermieter: eigener fester Hinweis. DE § 574b BGB, AT § 33 MRG, CH Art. 273 OR. Beide Kündigungen erkennt die App in acht Sprachen
+  auch ohne das Wort („Das Mietverhältnis endet“, „Räumen Sie die Wohnung“), Drohungen und Bestätigungen zählen nicht. Auch dies vor dem Start rechtlich lesen lassen.
 - Das iPhone liest den Zeitraum selbst im zitierten Satz. Weicht er von der KI ab, gilt das frühere Ende, und die Frist bleibt offen.
 
 ## Rechtliche Grenze
@@ -59,7 +64,9 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   und auf der Hilfe-Seite.
 - Die KI empfiehlt bei ernsten Fällen (Gericht, Kündigung, Vollstreckung, hohe Beträge) ausdrücklich Beratung oder
   einen Anwalt; die App zeigt dann passende Stellen.
-- Bei Warnzeichen wiederholt die App nirgends als eigene Aussage, was der Brief verlangt (Seite, Vorlesen, Mitteilung, Kalender, Liste).
+- Betrugsverdacht erst ab zwei unabhängigen Zeichen; bei einer Zahlungsforderung genügt eines für „erst prüfen“. Eine falsch gelesene IBAN ist nur ein Hinweis.
+  Verdacht verdrängt nie Frist, Gericht, Kündigung, Schritte oder Entwurf; „Stimmt, der Brief ist echt“ hebt ihn auf.
+- Bei Verdacht steht, was der Brief verlangt, nur unter „Das behauptet der Brief“, nie als eigene Aussage der App.
 - Vorlagen enthalten unsicher gelesene Werte nur als Lücke. Ratenzahlung nur mit Hinweis und „ohne Anerkennung einer Rechtspflicht“;
   bei Inkasso und Mahnung steht „Forderung nachweisen lassen“ zuerst.
 - Antwortentwürfe erfinden keine Begründungen; bei Widersprüchen nur allgemein („Begründung reiche ich nach“).

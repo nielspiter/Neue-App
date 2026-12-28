@@ -26,10 +26,10 @@ struct Headline: Equatable {
         note = item.sender.isEmpty ? status.sentenceStart : "\(item.sender), \(status)"
     }
 
-    /// Was zu tun ist. Bei Zweifeln am Brief steht hier nie „zahlen“, sondern „erst prüfen“.
+    /// Was zu tun ist. Bei Warnzeichen steht hier nie „zahlen“, sondern „erst prüfen“; ein Rechtsmittel bleibt genannt.
     private static func what(_ due: DueDate, _ item: LetterCase) -> String {
         guard let analysis = item.analysis else { return item.title }
-        if NextMove.isSuspicious(analysis, country: item.rulesCountry) { return T("action.check") }
+        if item.hidesDemand(due.kind) { return T("action.check") }
         // Die Handlung gehört zu genau der Frist, die gezeigt wird.
         let deadline = analysis.allDeadlines.first { $0.kind == due.kind && $0.quote == due.quote } ?? analysis.deadline
         return Letters.actionText(deadline, in: analysis)
@@ -96,14 +96,12 @@ enum NextMove: Equatable {
     }
 
     static func pick(for item: LetterCase, _ analysis: LetterAnalysis, asksReminder: Bool) -> NextMove {
-        pick(kind: analysis.deadline.kind, hasDate: item.deadline != nil, isUnclear: item.isUnclear, asksReminder: asksReminder,
+        // Auch bei Warnzeichen zuerst der Ankunftstag: Sonst bleibt die Frist unbekannt.
+        let needsArrival = item.mainDeadline == .needsDay && item.rule(for: analysis.deadline, in: analysis).asksForReceipt
+        if needsArrival { return .askArrival }
+        return pick(kind: analysis.deadline.kind, hasDate: item.deadline != nil, isUnclear: item.isUnclear, asksReminder: asksReminder,
              needsReply: ReplyTemplates.aiReply(for: analysis, country: item.rulesCountry) != nil, hasPaymentData: !analysis.amounts.isEmpty || !analysis.references.isEmpty,
-             isSuspicious: isSuspicious(analysis, country: item.rulesCountry),
-             needsArrival: item.mainDeadline == .needsDay && item.rule(for: analysis.deadline, in: analysis).asksForReceipt)
-    }
-
-    static func isSuspicious(_ analysis: LetterAnalysis, country: String) -> Bool {
-        !ScamCheck.signs(for: analysis, country: country).isEmpty
+             isSuspicious: item.hidesDemand(analysis.deadline.kind))
     }
 
     /// Beschriftung; bei `finish` entscheidet die Seite („Fertig“ oder „Brief ist erledigt“).
