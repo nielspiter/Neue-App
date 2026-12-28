@@ -20,7 +20,7 @@ struct HistoryView: View {
     @State private var path: [HistoryPage] = HistoryView.shotPath
 
     /// Zahl der abgeschlossenen Zyklen in der Übersicht (dazu der laufende), ohne Abo.
-    static let shownCycles = 6
+    static let shownCycles = HistoryText.shownRows - 1
     static let daysBefore = 5
     static let patternCycles = 5
 
@@ -39,7 +39,7 @@ struct HistoryView: View {
         let facts = store.facts
         let spans = store.spans(logs)
         let allRows = CycleReport.rows(logs: values, limit: nil, facts: facts)
-        let rows = Array(allRows.prefix(Self.shownCycles + 1))
+        let rows = Array(allRows.prefix(HistoryText.shownRows))
         let bars = Array(CycleBar.make(rows: rows, today: store.today).reversed())
         let hasCycle = bars.contains { !$0.isRunning }
         return NavigationStack(path: $path) {
@@ -86,7 +86,7 @@ struct HistoryView: View {
 
     @ViewBuilder private func summary(_ rows: [CycleReport.Row]) -> some View {
         let lengths = CycleReport.countedLengths(rows)
-        let advice = HistoryText.advice(lengths: lengths, periods: rows.filter { !$0.isOnlyStart }.map(\.periodLength))
+        let advice = HistoryText.advice(rows)
         if let s = CycleSummary.make(completed: lengths) {
             VStack(alignment: .leading, spacing: 0) {
                 NoteText(s.count == 1 ? T("hist.head.label.one") : T("hist.head.label"), font: Typo.body)
@@ -190,6 +190,9 @@ struct HistoryView: View {
 
 /// Sätze zum Verlauf, nur aus abgeschlossenen Zyklen und ehrlich bei wenigen oder stark schwankenden.
 enum HistoryText {
+    /// Sechs abgeschlossene Zyklen und der laufende.
+    static let shownRows = 7
+
     /// „im Schnitt 29, der jetzige läuft seit 24 Tagen“.
     static func detail(_ s: CycleSummary, running: Int?) -> String {
         var parts: [String] = []
@@ -209,12 +212,25 @@ enum HistoryText {
 
     /// Rat zur Ärztin, unabhängig vom Schwanken: zwei Zyklen unter 21 oder über 35 Tagen, oder eine der letzten drei
     /// Blutungen über 7 Tagen. `periods`: neueste zuerst.
-    static func advice(lengths: [Int], periods: [Int]) -> [String] {
+    /// `suspected`: weitere Längen, die nicht im Durchschnitt zählen; sie rechnen hier mit. `isUnsure`: Darunter kann eine
+    /// Länge sein, in der ein Eintrag fehlt.
+    static func advice(lengths: [Int], suspected: [Int] = [], isUnsure: Bool = false, periods: [Int]) -> [String] {
         var result: [String] = []
+        // Bei schwankenden Zyklen steht der Rat schon im Satz dazu (`note`), aber nur aus den gezählten Längen.
         let varies = (lengths.max() ?? 0) - (lengths.min() ?? 0) > 7
-        if !varies, lengths.filter({ $0 < 21 || $0 > 35 }).count >= 2 { result.append(T("hist.length.note")) }
+        if isUnsure || !varies, (lengths + suspected).filter({ $0 < 21 || $0 > 35 }).count >= 2 {
+            result.append(T(isUnsure ? "hist.length.note.unsure" : "hist.length.note"))
+        }
         if periods.prefix(3).contains(where: { $0 > 7 }) { result.append(T("hist.bleeding.note")) }
         return result
+    }
+
+    /// Rat aus allen abgeschlossenen Zyklen ohne positiven Test. Was die App nur vermutet, darf ihn nicht verschweigen.
+    static func advice(_ rows: [CycleReport.Row]) -> [String] {
+        let done = rows.filter { $0.cycleLength != nil && $0.judged != .positiveTest }
+        return advice(lengths: CycleReport.countedLengths(rows), suspected: done.filter { !$0.isCounted }.compactMap(\.cycleLength),
+                      isUnsure: done.contains { !$0.isConfirmed && ($0.cycleLength ?? 0) > CycleMath.gapThreshold },
+                      periods: rows.filter { !$0.isOnlyStart }.map(\.periodLength))
     }
 
     static func bar(_ bar: CycleBar) -> String {
@@ -569,6 +585,8 @@ struct HistoryLedger: View {
             }
             if rows.contains(where: { $0.cycleLength != nil && !$0.isCounted }) { NoteText(T("report.skipped")).padding(.top, 14) }
             if rows.contains(where: \.isOnlyStart) { NoteText(T("report.onlyStart")).padding(.top, 14) }
+            // Ältere Fassungen haben manchen Beginn als „1 Tag“ vermerkt: sagen, wo sich das ändern lässt.
+            if rows.contains(where: { $0.periodLength == 1 && !$0.isOnlyStart }) { NoteText(T("hist.oneDay")).padding(.top, 14) }
         }
     }
 
@@ -670,7 +688,7 @@ struct HistoryLedger: View {
     /// Erste Notiz im Zyklus, sonst die häufigsten Merkmale, sonst „–“.
     private func noteText(_ row: CycleReport.Row) -> String {
         if !row.note.isEmpty { return row.note }
-        let top = row.topSymptoms.prefix(2).map(\.standaloneTitle)
+        let top = (row.topSymptoms + row.wellbeing).prefix(2).map(\.standaloneTitle)
         return top.isEmpty ? "–" : top.joined(separator: ", ")
     }
 }
@@ -807,10 +825,13 @@ struct ReportSheet: View {
         return cycles == 1 ? T("report.preview.pdf.one") : T("report.preview.pdf", cycles)
     }
 
-    /// „Zyklus 28 · Periode 5 · Krämpfe, müde“, in den Worten der Tabelle.
+    /// „Zyklus 28 · Periode 5 · Häufigste Beschwerden: Krämpfe, müde · Wohlbefinden: ruhig“, in den Worten der Tabelle.
     private func lineText(_ line: CycleReport.Content.Line) -> String {
-        let text = T("report.col.cycle") + " " + line.cycle + NoBreak.dot + T("report.col.period") + " " + line.period
-        return line.symptoms.isEmpty ? text : text + NoBreak.dot + line.symptoms
+        var text = T("report.col.cycle") + " " + line.cycle + NoBreak.dot + T("report.col.period") + " " + line.period
+        for (title, value) in [("report.col.symptoms", line.symptoms), ("report.col.wellbeing", line.wellbeing)] where !value.isEmpty {
+            text += NoBreak.dot + T(title) + ": " + value
+        }
+        return text
     }
 
     // MARK: Teilen

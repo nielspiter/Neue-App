@@ -224,7 +224,7 @@
 "report.format.pdf" = "PDF per la dottoressa";
 "report.format.csv" = "Tabella (CSV)";
 "report.preview" = "Anteprima · ecco cosa verrà condiviso";
-"report.preview.pdf" = "%d cicli completi e quello in corso con inizio, durata, mestruazioni e sintomi più frequenti, più medie e temperatura basale. Nessuna nota.";
+"report.preview.pdf" = "%d cicli completi e quello in corso con inizio, durata, mestruazioni, sintomi più frequenti e benessere, più medie e temperatura basale. Nessuna nota.";
 "report.preview.csv" = "%d giorni con tutto ciò che hai registrato: mestruazioni, sanguinamento, sintomi, anche sesso, pillola e test, più temperatura e note.";
 "report.preview.more" = "… e altri %d cicli";
 "me.calc.cycles" = "calcolato da %d cicli";
@@ -304,7 +304,7 @@
 "me.calc.cycles.one" = "calcolato da 1 ciclo";
 "me.calc.periods.one" = "calcolato da 1 mestruazione";
 "report.preview.more.one" = "… e 1 altro ciclo";
-"report.preview.pdf.one" = "1 ciclo completo e quello in corso con inizio, durata, mestruazioni e sintomi più frequenti, più medie e temperatura basale. Nessuna nota.";
+"report.preview.pdf.one" = "1 ciclo completo e quello in corso con inizio, durata, mestruazioni, sintomi più frequenti e benessere, più medie e temperatura basale. Nessuna nota.";
 "report.preview.csv.one" = "1 giorno con tutto ciò che hai registrato: mestruazioni, sanguinamento, sintomi, anche sesso, pillola e test, più temperatura e note.";
 "cal.add.change" = "Modifica registrazione";
 "cal.upcoming.anyDay" = "possibile ogni giorno";
@@ -332,7 +332,7 @@
 "rem.neutral.body" = "Dai un’occhiata al tuo calendario.";
 "rem.neutral.daily" = "Il tuo promemoria quotidiano.";
 "report.page" = "Pagina %1$d di %2$d";
-"report.preview.pdf.none" = "Il ciclo in corso con inizio, mestruazioni e sintomi più frequenti, più la temperatura basale. Nessuna nota.";
+"report.preview.pdf.none" = "Il ciclo in corso con inizio, mestruazioni, sintomi più frequenti e benessere, più la temperatura basale. Nessuna nota.";
 "report.rangeDays" = "Da %1$d a %2$d giorni";
 "report.skipped" = "* Non conta nella media, per esempio perché probabilmente manca una registrazione.";
 "source.cycle" = "Ciclo mestruale: durata e fasi";
@@ -454,3 +454,10 @@
 "me.lock.none" = "Il tuo iPhone non ha ancora un codice. Impostalo prima nelle impostazioni.";
 "lock.open" = "Sblocca";
 "lock.reason" = "Perché solo tu veda le tue registrazioni.";
+"hist.length.note.unsure" = "Alcuni tuoi cicli sono durati meno di 21 o più di 35 giorni. Se non manca nessuna registrazione, parlane con la tua ginecologa.";
+"hist.oneDay" = "Le mestruazioni sono durate più di 1 giorno? Tocca il giorno nel calendario: lì puoi aggiungere giorni o lasciare aperta la durata.";
+"cal.length.one" = "1 giorno";
+"cal.length.unknown" = "solo l’inizio, durata sconosciuta";
+"cal.length.isOne" = "È stato solo questo giorno";
+"cal.length.isUnknown" = "Non so quanto è durato";
+"report.col.wellbeing" = "Benessere";

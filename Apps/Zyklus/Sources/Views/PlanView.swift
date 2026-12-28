@@ -22,6 +22,7 @@ struct PlanView: View {
                 MonthPick(day: $start, range: CycleMath.add(-Self.daysBack, to: store.today)...store.today,
                           periodLength: store.settings.usualPeriod)
                     .padding(.top, 20)
+                NoteText(T("first.footer", store.settings.usualPeriod)).padding(.top, 8)
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.top, 24)

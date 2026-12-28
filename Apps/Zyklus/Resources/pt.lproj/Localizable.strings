@@ -224,7 +224,7 @@
 "report.format.pdf" = "PDF para a médica";
 "report.format.csv" = "Tabela (CSV)";
 "report.preview" = "Pré-visualização · isto será partilhado";
-"report.preview.pdf" = "%d ciclos completos e o atual com início, duração, menstruação e sintomas mais frequentes, além de médias e temperatura basal. Sem notas.";
+"report.preview.pdf" = "%d ciclos completos e o atual com início, duração, menstruação, sintomas mais frequentes e bem-estar, além de médias e temperatura basal. Sem notas.";
 "report.preview.csv" = "%d dias com tudo o que registaste: menstruação, sangramento, sintomas, também sexo, pílula e testes, além de temperatura e notas.";
 "report.preview.more" = "… e mais %d ciclos";
 "me.calc.cycles" = "calculado a partir de %d ciclos";
@@ -304,7 +304,7 @@
 "me.calc.cycles.one" = "calculado a partir de 1 ciclo";
 "me.calc.periods.one" = "calculado a partir de 1 menstruação";
 "report.preview.more.one" = "… e mais 1 ciclo";
-"report.preview.pdf.one" = "1 ciclo completo e o atual com início, duração, menstruação e sintomas mais frequentes, além de médias e temperatura basal. Sem notas.";
+"report.preview.pdf.one" = "1 ciclo completo e o atual com início, duração, menstruação, sintomas mais frequentes e bem-estar, além de médias e temperatura basal. Sem notas.";
 "report.preview.csv.one" = "1 dia com tudo o que registaste: menstruação, sangramento, sintomas, também sexo, pílula e testes, além de temperatura e notas.";
 "cal.add.change" = "Alterar registo";
 "cal.upcoming.anyDay" = "possível a qualquer dia";
@@ -332,7 +332,7 @@
 "rem.neutral.body" = "Dá uma vista de olhos ao teu calendário.";
 "rem.neutral.daily" = "O teu lembrete diário.";
 "report.page" = "Página %1$d de %2$d";
-"report.preview.pdf.none" = "O ciclo a decorrer com início, menstruação e sintomas mais frequentes, além da temperatura basal. Sem notas.";
+"report.preview.pdf.none" = "O ciclo a decorrer com início, menstruação, sintomas mais frequentes e bem-estar, além da temperatura basal. Sem notas.";
 "report.rangeDays" = "%1$d a %2$d dias";
 "report.skipped" = "* Não conta para a média, por exemplo porque provavelmente falta um registo.";
 "source.cycle" = "Ciclo menstrual: duração e fases";
@@ -454,3 +454,10 @@
 "me.lock.none" = "O teu iPhone ainda não tem código. Define-o primeiro nas definições do iPhone.";
 "lock.open" = "Desbloquear";
 "lock.reason" = "Para que só tu vejas os teus registos.";
+"hist.length.note.unsure" = "Vários dos teus ciclos duraram menos de 21 ou mais de 35 dias. Se não faltar nenhum registo, fala com a tua ginecologista.";
+"hist.oneDay" = "Uma menstruação durou mais de 1 dia? Toca no dia dela no calendário: aí podes acrescentar dias ou deixar a duração em aberto.";
+"cal.length.one" = "1 dia";
+"cal.length.unknown" = "só o início, duração desconhecida";
+"cal.length.isOne" = "Foi só este dia";
+"cal.length.isUnknown" = "Não sei quanto durou";
+"report.col.wellbeing" = "Bem-estar";

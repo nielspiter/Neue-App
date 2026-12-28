@@ -195,7 +195,7 @@ struct CalendarView: View {
     /// Flächen der Periode und der fruchtbaren Tage hinter einer Woche.
     private func bands(_ monday: Date, _ marks: Marks) -> some View {
         let week = (-1...7).map { mark(CycleMath.add($0, to: monday), marks) }
-        return WeekBands(period: WeekRun.make(week.map(\.isOnBand)), fertile: WeekRun.make(week.map { $0.kind == .fertile }),
+        return WeekBands(period: WeekRun.make(week.map(\.isOnBand)), fertile: WeekRun.make(week.map(\.isFertile)),
                          isLarge: isLarge)
     }
 
@@ -241,9 +241,9 @@ struct CalendarView: View {
             if let flow { parts.append(flow.title) }
         case .likely: parts.append(T("plant.day.likely"))
         case .possible: parts.append(T("plant.day.possible"))
-        case .fertile: parts.append(marks.ovulation.contains(d) ? T("legend.ovulation") : T("flower.fertile"))
-        case .none: break
+        case .fertile, .none: break
         }
+        if mark.isFertile { parts.append(marks.ovulation.contains(d) ? T("legend.ovulation") : T("flower.fertile")) }
         if mark.hasEntry { parts.append(T("legend.entry")) }
         return parts.joined(separator: ", ")
     }
@@ -281,6 +281,21 @@ struct CalendarView: View {
         let estimate = estimateText(d, marks)
         if !estimate.isEmpty { RuledRow(T("cal.day.estimate")) { Text(estimate) } }
         if let log { loggedRows(log) }
+        oneDay(d)
+    }
+
+    /// Eine vergangene Periode aus einem einzigen Tag: sagen, ob das ihre Dauer ist, und beides ändern lassen. Weitere Tage
+    /// kommen über „Periodentage ändern“ dazu.
+    @ViewBuilder private func oneDay(_ d: Date) -> some View {
+        if let span = store.spans(logs).last(where: { $0.contains(d) }), span.length == 1,
+           Diary.endedFlag(span.start) || span.end < CycleMath.add(-1, to: today) {
+            RuledRow(T("legend.period")) { Text(T(span.isOnlyStart ? "cal.length.unknown" : "cal.length.one")) }
+            LinkButton(title: T(span.isOnlyStart ? "cal.length.isOne" : "cal.length.isUnknown")) {
+                Diary.endPeriod(startedOn: span.start, isLengthKnown: span.isOnlyStart)
+                store.noteChange()
+                Haptics.tick()
+            }
+        }
     }
 
     private func dayName(_ name: String) -> some View {
@@ -429,13 +444,8 @@ struct CalendarView: View {
     }
 
     private func saveEdit() {
-        Diary.setPeriodDays(editDays, inMonthsOf: Date.distantPast...today, in: context)
+        Diary.saveCalendar(editDays, today: today, in: context)
         guard store.noteChange() else { return }
-        // Nachgetragene Perioden gelten als beendet (keine automatische Fortführung).
-        for s in CycleMath.spans(fromDays: editDays) where s.end < today { Diary.endPeriod(startedOn: s.start) }
-        // Reicht die bearbeitete Periode bis heute, läuft sie wieder.
-        if let last = CycleMath.spans(fromDays: editDays).last, last.end == today { Diary.reopenPeriod(startedOn: last.start) }
-        store.noteChange()
         editing = false
         Haptics.success()
     }
@@ -488,7 +498,7 @@ struct DayCell: View {
     private var digitColor: Color {
         if isSelected { return Palette.onInk }
         guard isDimmed else { return Palette.ink }
-        return mark.isOnBand || mark.kind == .fertile ? Palette.ink.opacity(0.7) : Palette.mute
+        return mark.isOnBand || mark.isFertile ? Palette.ink.opacity(0.7) : Palette.mute
     }
 
     /// Schmierblutung zählt nicht zur Periode: ein kleiner Kreis für sich, kein Band.

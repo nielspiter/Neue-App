@@ -224,7 +224,7 @@
 "report.format.pdf" = "PDF dla lekarki";
 "report.format.csv" = "Tabela (CSV)";
 "report.preview" = "Podgląd · to zostanie udostępnione";
-"report.preview.pdf" = "Zakończone cykle (%d) i bieżący: początek, długość, okres i najczęstsze objawy, a także średnie i temperatura podstawowa. Bez notatek.";
+"report.preview.pdf" = "Zakończone cykle (%d) i bieżący: początek, długość, okres, najczęstsze objawy i samopoczucie, a także średnie i temperatura podstawowa. Bez notatek.";
 "report.preview.csv" = "%d dni ze wszystkim, co zapisałaś: okres, krwawienie, objawy, także seks, tabletki i testy, a do tego temperatura i notatki.";
 "report.preview.more" = "… i więcej cykli: %d";
 "me.calc.cycles" = "obliczone z %d cykli";
@@ -304,7 +304,7 @@
 "me.calc.cycles.one" = "obliczone z 1 cyklu";
 "me.calc.periods.one" = "obliczone z 1 okresu";
 "report.preview.more.one" = "… i jeszcze 1 cykl";
-"report.preview.pdf.one" = "1 zakończony cykl i bieżący: początek, długość, okres i najczęstsze objawy, a także średnie i temperatura podstawowa. Bez notatek.";
+"report.preview.pdf.one" = "1 zakończony cykl i bieżący: początek, długość, okres, najczęstsze objawy i samopoczucie, a także średnie i temperatura podstawowa. Bez notatek.";
 "report.preview.csv.one" = "1 dzień ze wszystkim, co zapisałaś: okres, krwawienie, objawy, także seks, tabletki i testy, a do tego temperatura i notatki.";
 "cal.add.change" = "Zmień wpis";
 "cal.upcoming.anyDay" = "możliwy każdego dnia";
@@ -332,7 +332,7 @@
 "rem.neutral.body" = "Zajrzyj do swojego kalendarza.";
 "rem.neutral.daily" = "Twoje codzienne przypomnienie.";
 "report.page" = "Strona %1$d z %2$d";
-"report.preview.pdf.none" = "Bieżący cykl: początek, okres i najczęstsze objawy, a także temperatura podstawowa. Bez notatek.";
+"report.preview.pdf.none" = "Bieżący cykl: początek, okres, najczęstsze objawy i samopoczucie, a także temperatura podstawowa. Bez notatek.";
 "report.rangeDays" = "od %1$d do %2$d dni";
 "report.skipped" = "* Nie liczy się do średniej, na przykład dlatego, że prawdopodobnie brakuje wpisu.";
 "source.cycle" = "Cykl miesiączkowy: długość i fazy";
@@ -454,3 +454,10 @@
 "me.lock.none" = "Twój iPhone nie ma jeszcze kodu. Najpierw ustaw go w ustawieniach iPhone’a.";
 "lock.open" = "Odblokuj";
 "lock.reason" = "Aby tylko ty widziała swoje wpisy.";
+"hist.length.note.unsure" = "Kilka twoich cykli trwało mniej niż 21 lub ponad 35 dni. Jeśli nie brakuje żadnego wpisu, porozmawiaj z ginekolożką.";
+"hist.oneDay" = "Okres trwał dłużej niż 1 dzień? Stuknij jego dzień w kalendarzu: możesz tam dodać dni lub zostawić długość nieokreśloną.";
+"cal.length.one" = "1 dzień";
+"cal.length.unknown" = "tylko początek, długość nieznana";
+"cal.length.isOne" = "To był tylko ten dzień";
+"cal.length.isUnknown" = "Nie wiem, jak długo";
+"report.col.wellbeing" = "Samopoczucie";

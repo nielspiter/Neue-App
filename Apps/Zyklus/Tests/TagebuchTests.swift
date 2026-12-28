@@ -776,7 +776,7 @@ final class RechnenTests: XCTestCase {
         let plan = ReminderPlan(periodSoon: true, fertile: true)
         let dates = plan.dates(for: f, settings: CycleSettings(), showsFertile: true, now: d(12, 6))
         XCTAssertEqual(dates.period.map(CycleMath.day), d(12, 27), "zwei Tage vor dem 29. Dezember")
-        XCTAssertEqual(dates.fertile.map(CycleMath.day), d(12, 10))
+        XCTAssertEqual(dates.fertile.map(CycleMath.day), d(12, 7), "ohne eigene Zyklen drei Tage früher (Nachprüfung K12)")
         XCTAssertNil(plan.dates(for: f, settings: CycleSettings(), showsFertile: false, now: d(12, 6)).fertile)
         var paused = CycleSettings()
         paused.paused = true

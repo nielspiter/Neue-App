@@ -224,7 +224,7 @@
 "report.format.pdf" = "PDF pour ta gynéco";
 "report.format.csv" = "Tableau (CSV)";
 "report.preview" = "Aperçu · voici ce qui sera partagé";
-"report.preview.pdf" = "%d cycles terminés et le cycle en cours avec début, durée, règles et symptômes les plus fréquents, plus les moyennes et la température basale. Aucune note.";
+"report.preview.pdf" = "%d cycles terminés et le cycle en cours avec début, durée, règles, symptômes les plus fréquents et bien-être, plus les moyennes et la température basale. Aucune note.";
 "report.preview.csv" = "%d jours avec tout ce que tu as noté : règles, saignement, symptômes, mais aussi sexe, pilule et tests, plus température et notes.";
 "report.preview.more" = "… et %d autres cycles";
 "me.calc.cycles" = "calculé à partir de %d cycles";
@@ -304,7 +304,7 @@
 "me.calc.cycles.one" = "calculé à partir d’un cycle";
 "me.calc.periods.one" = "calculé à partir d’une seule période de règles";
 "report.preview.more.one" = "… et 1 autre cycle";
-"report.preview.pdf.one" = "1 cycle terminé et le cycle en cours avec début, durée, règles et symptômes les plus fréquents, plus les moyennes et la température basale. Aucune note.";
+"report.preview.pdf.one" = "1 cycle terminé et le cycle en cours avec début, durée, règles, symptômes les plus fréquents et bien-être, plus les moyennes et la température basale. Aucune note.";
 "report.preview.csv.one" = "1 jour avec tout ce que tu as noté : règles, saignement, symptômes, mais aussi sexe, pilule et tests, plus température et notes.";
 "cal.add.change" = "Modifier la saisie";
 "cal.upcoming.anyDay" = "possible chaque jour";
@@ -332,7 +332,7 @@
 "rem.neutral.body" = "Pense à regarder ton calendrier.";
 "rem.neutral.daily" = "Ton rappel quotidien.";
 "report.page" = "Page %1$d sur %2$d";
-"report.preview.pdf.none" = "Le cycle en cours avec début, règles et symptômes les plus fréquents, plus la température basale. Aucune note.";
+"report.preview.pdf.none" = "Le cycle en cours avec début, règles, symptômes les plus fréquents et bien-être, plus la température basale. Aucune note.";
 "report.rangeDays" = "%1$d à %2$d jours";
 "report.skipped" = "* Ne compte pas dans la moyenne, par exemple parce qu’il manque sans doute une saisie.";
 "source.cycle" = "Cycle menstruel : durée et phases";
@@ -454,3 +454,10 @@
 "me.lock.none" = "Ton iPhone n’a pas encore de code. Définis-en d’abord un dans les réglages.";
 "lock.open" = "Déverrouiller";
 "lock.reason" = "Pour que toi seule voies tes saisies.";
+"hist.length.note.unsure" = "Plusieurs de tes cycles ont duré moins de 21 ou plus de 35 jours. S’il ne manque aucune saisie, parles-en à ta gynécologue.";
+"hist.oneDay" = "Des règles ont duré plus d’un jour ? Touche leur jour dans le calendrier : tu peux y ajouter des jours ou laisser la durée ouverte.";
+"cal.length.one" = "1 jour";
+"cal.length.unknown" = "seulement le début, durée inconnue";
+"cal.length.isOne" = "C’était seulement ce jour";
+"cal.length.isUnknown" = "Je ne sais pas combien de temps";
+"report.col.wellbeing" = "Bien-être";

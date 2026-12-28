@@ -33,8 +33,10 @@ final class CycleMathTests: XCTestCase {
         XCTAssertNil(f.periodDay)
         XCTAssertEqual(f.nextStart, d(2026, 12, 31))
         XCTAssertEqual(f.ovulation, d(2026, 12, 17))
-        XCTAssertEqual(f.fertile, d(2026, 12, 12)...d(2026, 12, 18))
-        XCTAssertEqual(f.phase, .follicular)
+        // Ohne zwei eigene Zyklen drei Tage früher und später, wie beim Beginn der Periode (Nachprüfung K12).
+        XCTAssertEqual(f.fertile, d(2026, 12, 9)...d(2026, 12, 21))
+        XCTAssertEqual(f.phase, .fertile)
+        XCTAssertEqual(CycleMath.forecast(periods: p, today: d(2026, 12, 8), usualCycle: 30, usualPeriod: 5).phase, .follicular)
         XCTAssertEqual(f.daysUntilNext(from: d(2026, 12, 10)), 21)
     }
 
@@ -90,7 +92,7 @@ final class CycleMathTests: XCTestCase {
         let p = [PeriodSpan(start: d(2026, 12, 1), length: 5)]
         let r = CycleMath.projected(periods: p, today: d(2026, 12, 2), usualCycle: 28, usualPeriod: 4, cycles: 2)
         XCTAssertEqual(r.ovulation, [d(2026, 12, 15), d(2027, 1, 12)])
-        XCTAssertEqual(r.fertile.count, 14)
+        XCTAssertEqual(r.fertile.count, 13 + 19, "ohne eigene Zyklen breiter, mit jedem Zyklus voraus mehr (Nachprüfung K12)")
     }
 }
 
@@ -287,12 +289,12 @@ final class DesignV31LogicTests: XCTestCase {
 
     func testUpcomingFertileShiftsPastWindow() {
         let p = [PeriodSpan(start: d(2026, 12, 1), length: 5)]
-        // Zyklus 28 → Eisprung 15. Dez., Fenster 10.–16. Dez.
+        // Zyklus 28 → Eisprung 15. Dez., Fenster 10.–16. Dez., ohne eigene Zyklen drei Tage mehr auf jeder Seite, danach sechs.
         let during = CycleMath.forecast(periods: p, today: d(2026, 12, 12))
-        XCTAssertEqual(CycleMath.upcomingFertile(during, today: d(2026, 12, 12))?.window, d(2026, 12, 10)...d(2026, 12, 16))
+        XCTAssertEqual(CycleMath.upcomingFertile(during, today: d(2026, 12, 12))?.window, d(2026, 12, 7)...d(2026, 12, 19))
         let after = CycleMath.forecast(periods: p, today: d(2026, 12, 20))
         let next = CycleMath.upcomingFertile(after, today: d(2026, 12, 20))
-        XCTAssertEqual(next?.window, d(2027, 1, 7)...d(2027, 1, 13))
+        XCTAssertEqual(next?.window, d(2027, 1, 1)...d(2027, 1, 19))
         XCTAssertEqual(next?.ovulation, d(2027, 1, 12))
         XCTAssertGreaterThanOrEqual(next!.window.upperBound, d(2026, 12, 20))
     }

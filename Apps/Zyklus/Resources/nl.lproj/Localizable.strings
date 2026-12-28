@@ -224,7 +224,7 @@
 "report.format.pdf" = "PDF voor je arts";
 "report.format.csv" = "Tabel (CSV)";
 "report.preview" = "Voorbeeld · dit wordt gedeeld";
-"report.preview.pdf" = "%d afgeronde cycli en de lopende met begin, lengte, menstruatie en meest voorkomende klachten, plus gemiddelden en basale temperatuur. Geen notities.";
+"report.preview.pdf" = "%d afgeronde cycli en de lopende met begin, lengte, menstruatie, meest voorkomende klachten en welzijn, plus gemiddelden en basale temperatuur. Geen notities.";
 "report.preview.csv" = "%d dagen met alles wat je hebt ingevoerd: menstruatie, bloeding, klachten, ook seks, pil en tests, plus temperatuur en notities.";
 "report.preview.more" = "… en nog %d cycli";
 "me.calc.cycles" = "berekend uit %d cycli";
@@ -304,7 +304,7 @@
 "me.calc.cycles.one" = "berekend uit 1 cyclus";
 "me.calc.periods.one" = "berekend uit 1 menstruatie";
 "report.preview.more.one" = "… en nog 1 cyclus";
-"report.preview.pdf.one" = "1 afgeronde cyclus en de lopende met begin, lengte, menstruatie en meest voorkomende klachten, plus gemiddelden en basale temperatuur. Geen notities.";
+"report.preview.pdf.one" = "1 afgeronde cyclus en de lopende met begin, lengte, menstruatie, meest voorkomende klachten en welzijn, plus gemiddelden en basale temperatuur. Geen notities.";
 "report.preview.csv.one" = "1 dag met alles wat je hebt ingevoerd: menstruatie, bloeding, klachten, ook seks, pil en tests, plus temperatuur en notities.";
 "cal.add.change" = "Invoer wijzigen";
 "cal.upcoming.anyDay" = "elke dag mogelijk";
@@ -332,7 +332,7 @@
 "rem.neutral.body" = "Kijk even in je kalender.";
 "rem.neutral.daily" = "Je dagelijkse herinnering.";
 "report.page" = "Pagina %1$d van %2$d";
-"report.preview.pdf.none" = "De lopende cyclus met begin, menstruatie en meest voorkomende klachten, plus de basale temperatuur. Geen notities.";
+"report.preview.pdf.none" = "De lopende cyclus met begin, menstruatie, meest voorkomende klachten en welzijn, plus de basale temperatuur. Geen notities.";
 "report.rangeDays" = "%1$d tot %2$d dagen";
 "report.skipped" = "* Telt niet mee in het gemiddelde, bijvoorbeeld omdat er waarschijnlijk invoer ontbreekt.";
 "source.cycle" = "Menstruatiecyclus: lengte en fasen";
@@ -454,3 +454,10 @@
 "me.lock.none" = "Je iPhone heeft nog geen code. Stel die eerst in bij de iPhone-instellingen.";
 "lock.open" = "Ontgrendelen";
 "lock.reason" = "Zodat alleen jij je invoer ziet.";
+"hist.length.note.unsure" = "Meerdere van je cycli duurden korter dan 21 of langer dan 35 dagen. Ontbreekt er geen invoer, praat dan met je gynaecoloog.";
+"hist.oneDay" = "Duurde een menstruatie langer dan 1 dag? Tik in de kalender op die dag: daar kun je dagen toevoegen of de duur open laten.";
+"cal.length.one" = "1 dag";
+"cal.length.unknown" = "alleen het begin, duur onbekend";
+"cal.length.isOne" = "Het was alleen deze dag";
+"cal.length.isUnknown" = "Ik weet niet hoe lang";
+"report.col.wellbeing" = "Welzijn";
