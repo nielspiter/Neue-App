@@ -73,7 +73,7 @@ Prüflauf 52271892023, voller Fotosatz 52271897500, beide Ergebnisse offen. Abge
 - Alte Pläne haben keinen Merker. Was von der Rechnung abweicht, gilt als selbst gesetzt. Im Zweifel fragt die App einmal zu viel.
 - Ein übernommener Wochen-Abgleich gilt als eigene Wahl.
 - Ein Phasenwechsel ändert die Kalorien weiter, zeigt aber jetzt überall vorher beide Zahlen (nicht im Schutzfall). Eiweiß und Fett bleiben.
-- Ausnahme: Schutzregeln heben ein zu niedriges Kalorienziel weiter mit Meldung an.
+- Ausnahme: Schutzregeln heben ein zu niedriges Kalorienziel weiter mit Meldung an. (Berichtigung: Im geführten Programm stimmte das in diesem Stand nicht, siehe N10 im nächsten Nachtrag.)
 - Kohlenhydrate bekommen keine eigene Frage. Wer einen anderen Vorschlag übernimmt, verschiebt sie als Ausgleich, auch selbst gesetzte.
 - Das eigene Tempo zählt jetzt auch beim Neuberechnen in die Kalorien. Vorher rechnete die Seite mit dem Standard-Tempo.
 - Im Schutzfall und zahlenarm fragt die App ohne Zahlen.
@@ -81,3 +81,46 @@ Prüflauf 52271892023, voller Fotosatz 52271897500, beide Ergebnisse offen. Abge
 **Geprüft:** Rechen-Dateien unter Linux übersetzt, mit einfachem Ersatz für XCTest und einige Nebenteile. 19 der 23 Tests aus `Nachpruefung28EiweissTests` ausgeführt: 9163 Vergleiche, 0 Fehler. Dazu 18 bestehende Tests zu „Angaben ändern“ und „Neu berechnen“: 17 ohne Fehler, einer scheiterte nur, weil er Quelldateien liest, die in der Probe fehlen. Übersetzungen OK, Syntax der geänderten Dateien ohne Fehler.
 **Geänderte alte Tests:** `testOlderPlanWithoutMarksIsLoweredToo` legt den alten Plan jetzt mit seinen Antworten in den Speicher, wie in der App. `Z2Gp0345StartTests` sucht die neue Zeile, prüft aber dieselbe Reihenfolge.
 **Nicht geprüft:** Bau auf iOS, alle Ansichten und ihr Aussehen, Text- und Quellen-Tests, übrige Tests der App, Übersetzungen durch Muttersprachler. Kein Rezept zu veröffentlichen.
+
+# Nachtrag: Gesundheitsschutz vor eigenem Ziel (N10 bis N13, N9-Rest)
+
+App-Zweig: `a937ffa0bcad19c4f01478c6bfc827a7019a761b`
+Prüfzweig `claude/pruef-gainplate7`: `5745d3e42f6c9abe83386bcdcb7a907c4e321c9b`
+Prüflauf 52285948792, Ergebnis offen. 52271892023 und Fotolauf 52271897500 (Stand davor) stehen gelassen. Kein neuer Fotolauf: neu sind nur einzelne Zeilen und Karten in seltenen Zuständen.
+
+| Punkt | Lösung | Test |
+|---|---|---|
+| Rangfolge | `TargetPriority` legt sie an einer Stelle fest: Schutz, eigenes Ziel, Vorschlag | `testEveryWayUsesTheOnePriority` |
+| N10 | Eigene Kalorien unter der Grenze werden auch geführt und im Schutzfall angehoben, mit der vorhandenen Meldung | `testOwnKcalBelowTheLimitAreRaisedWithNotice`, `testProtectionThroughNewDetailsComesFirst` |
+| N11 | „Trifft zu“ und mehr als der vorsichtige Wert: auf jedem Weg die Gesundheitsfrage, auch nach dem Fragebogen und bei alten Plänen | `testHealthQuestionComesOnEveryWay`, `testOlderPlanCalculatedWithAnotherWeight` |
+| N12 | Eigene Kohlenhydrate: automatisch gleicht Fett aus. Geht das nicht, nennt die App beide Zahlen. Vor einer Wahl steht die Zeile ebenfalls da | `testOwnCarbsNeverMoveWithoutBothNumbers` |
+| N12, Zusatzfund | Kohlenhydrate galten als selbst gesetzt, obwohl sie nur Ausgleich waren. Jetzt nur, wenn jemand sie einträgt | `testCarbsCountAsOwnOnlyWhenTyped` |
+| N13 | Ist die Gesundheitsfrage zuständig, entfällt die allgemeine Eiweiß-Frage | in den Tests zu N11 |
+| N9-Rest | Alte Pläne mit „eher mehr“ bekommen die volle Stufe | `testOlderPlansOfferTheFullLevel` |
+| Zufall | 300 Abläufe mit je 14 Schritten, 800 bis 6000 kcal, 20 bis 300 g: Schutz geht nie verloren, eigenes Ziel ändert sich nie ohne Meldung oder Wahl | `testRandomWaysKeepProtectionAndOwnTargets` |
+
+## Vergleich mit ac7c68f8e
+
+6996 Fälle (jede fünfte Kombination aus Person, Ziel, Angabe, Stil, eigenen Werten und Weg), beide Stände gerechnet. Unter der Schutzgrenze: vorher 324, jetzt 0. Keine Gesundheitsfrage und keine Meldung fiel weg. Im geführten Programm liegt bei „trifft zu“ kein Eiweiß ohne Frage über dem vorsichtigen Wert.
+
+| Unterschied | Fälle | Grund |
+|---|---|---|
+| Kalorien höher, eigene Werte | 1529 | Eigenes Ziel bleibt stehen, oder ein zu niedriges wird jetzt angehoben |
+| Kalorien niedriger, eigene Werte | 1390 (davon 263 ohne Meldung) | Früher ersetzte die Rechnung das eigene Ziel oder zog es in den Sollbereich. Jetzt nur bis zur Schutzgrenze: Verbrauch × 0,9. Ohne Meldung: Das eigene Ziel liegt schon darüber und bleibt |
+| Kalorien niedriger, Schutzfall | 222 (weitere 30 ohne Meldung) | Aufbau: früher der Vorschlag mit Zuschlag, jetzt das eigene Ziel, mindestens der volle Verbrauch |
+| Kalorien höher ohne eigene Kalorien | 3 | Früher rückte der Plan in den Sollbereich nach, jetzt bleibt der gerechnete Vorschlag. Ursache nicht einzeln nachverfolgt |
+| Eiweiß anders | 1155 | Eigenes Eiweiß bleibt stehen (N8) |
+| Eiweiß höher bei „trifft zu“ | 637 | Früher still ersetzt, jetzt bleibt es stehen und die Gesundheitsfrage kommt |
+| Eiweiß niedriger bei „trifft zu“ | 382 | Eigener Wert unter dem vorsichtigen Wert bleibt |
+| Tempo-Bremse greift zusätzlich | 39 | Aufbau mit eigenen Kalorien unter dem Verbrauch, Gewicht fällt |
+
+**Eigene Entscheidungen**
+- Schutz geht auch vor einem gesperrten Ziel.
+- Eine bewusste Antwort auf die Gesundheitsfrage gilt bis zum behaltenen Wert. Ein höheres Ziel fragt wieder. Wer schon in ac7c68f8e geantwortet hat, wird einmal erneut gefragt.
+- Alter Plan mit bekanntem Gewicht der letzten Rechnung: Eine Stufe der App wird auf den vorsichtigen Wert gesenkt, mit Hinweis. Ohne dieses Gewicht kommt die Frage.
+- Sehr niedriges eigenes Eiweiß (z. B. 20 g) bleibt stehen. Eine Untergrenze war nicht Teil des Auftrags.
+- Im Schutzfall und zahlenarm steht die Kohlenhydrat-Ansage ohne Zahlen.
+
+**Geprüft:** Rechen-Dateien unter Linux übersetzt, mit einfachem Ersatz für XCTest und Nebenteile. Rechen-Tests aus `Nachpruefung28EiweissTests` samt Zufallsabläufen: 7923 Prüfungen, 0 Fehler. Vier bestehende Test-Dateien (Angaben ändern, Neu berechnen, Schutzregeln, Sollbereich), ohne 8 dort nicht übersetzbare Tests: 38 ohne Fehler, 28 einzelne Fehler in den übrigen. Der Stand ac7c68f8e liefert in derselben Probe genau dieselben Fehler. Übersetzungen OK, Syntax ohne Fehler.
+**Geänderte alte Tests:** `testOlderPlanKeepsOwnTargets` nutzt 2700 statt 2300 kcal, weil 2300 unter der Schutzgrenze liegt. `testRandomWaysNeverChangeOwnTargetsSilently` ist durch den strengeren Zufallstest ersetzt.
+**Nicht geprüft:** Bau auf iOS, Ansichten und ihr Aussehen, Text- und Quellen-Tests als Lauf, übrige Tests der App, Übersetzungen durch Muttersprachler. Kein Rezept zu veröffentlichen.
