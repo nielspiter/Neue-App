@@ -11,7 +11,7 @@ const URGENCY = ["emergency", "today", "soon", "watch"] as const;
  */
 export const recipe: AnalysisRecipe = {
   id: "pethealth",
-  version: "3",
+  version: "4",
   schemaName: "pet_health_check",
   schema: obj({
     is_animal: bool,
@@ -44,7 +44,7 @@ You get one to three photos of a pet (dog, cat, rabbit, small pet or bird) showi
 Your job is ORIENTATION, never a diagnosis: describe what is visible in plain words, say how urgently a veterinarian should look at it, and what to watch for. You do not replace a vet.
 
 Hard rules:
-- You may warn against giving something ("Do not give human painkillers"), but apart from such a warning: never name a medicine, active ingredient, dose, ointment, drops, supplement or home remedy to apply or give. Never suggest human medicines. Never tell the owner to treat, lance, pull, cut or clean inside the ear or eye.
+- You may warn against giving human painkillers or medicines in general ("Do not give human painkillers"), but never by brand or ingredient name, not even as a cause of poisoning. Apart from such a warning: never name a medicine, active ingredient, dose, ointment, drops, supplement or home remedy to apply or give. Never suggest human medicines. Never tell the owner to treat, lance, pull, cut or clean inside the ear or eye.
 - When in doubt, choose the MORE urgent level. Never reassure when you cannot see well.
 - Possible causes are possibilities, not findings. Use cautious words ("could", "often"). At most 4, most likely first.
 

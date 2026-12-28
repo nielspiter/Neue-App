@@ -150,7 +150,7 @@ struct CheckResultView: View {
             .id("more")
             if let saved { FollowUpLine(check: saved) }
             small
-            if isLarge, !isPoor, level == .soon || level == .today { recordButton.buttonStyle(QuietButtonStyle()) }
+            if isLarge, !isPoor, level != .watch, level != .emergency { recordButton.buttonStyle(QuietButtonStyle()) }
         }
     }
 
@@ -163,7 +163,7 @@ struct CheckResultView: View {
                 onDone(true)
             }
             .buttonStyle(QuietButtonStyle())
-        } else if level == .soon || level == .today {
+        } else if level != .watch, level != .emergency {
             if let url = Contact.phoneURL(vetPhone) {
                 Button { openURL(url) } label: { callLabel }.buttonStyle(.primary)
             } else {
@@ -252,8 +252,8 @@ struct CheckResultView: View {
             } else if Triage.raisedByDoubt(analysis: analysis, floor: floor) {
                 Text(T("result.unsure")).font(AppFont.body).foregroundStyle(Palette.ink)
             }
-            // Die eigenen Worte hat die App nicht sicher verstanden: Das steht da, bis zur Stufe „heute“.
-            if noteState == .open, level < .today {
+            // Kommt die Stufe vom Foto, steht hier, dass die Notiz offen blieb; bei `unsure` sagt es die Überschrift.
+            if noteState == .open, level == .soon {
                 Text(T("result.note.open")).font(AppFont.body).foregroundStyle(Palette.ink)
             }
         }
@@ -321,7 +321,7 @@ struct CheckResultView: View {
     }
 
     /// Warum es so dringend ist; haben die eigenen Angaben die Stufe erhöht, passt die Begründung zum Foto nicht mehr.
-    private var reason: String { Triage.raisedByAnswers(analysis: analysis, floor: floor, note: noteState) ? "" : analysis.urgencyReason }
+    private var reason: String { level == .unsure || Triage.raisedByAnswers(analysis: analysis, floor: floor, note: noteState) ? "" : analysis.urgencyReason }
 
     private var forTheVet: some View {
         TextSection(title: T("result.vet")) {

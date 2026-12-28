@@ -71,9 +71,11 @@ Punkte nach einem Bildwechsel in `Sources/DemoPet.swift` neu setzen.
 - Hitzschlag erst kühlen, dann fahren: Hall u. a. 2023, PMC10385239.
 
 ### Freie Notiz: nur Verstandenes bleibt ruhig (seit Lauf 2, 28.12.2026)
-Eine Liste des Gefährlichen reicht nicht (ABLAUF Nr. 23). `CalmNote` kennt alltägliche Wörter je Sprache; ist ein Wort unbekannt, fragt die App nach
-Atmung und Bewusstsein, Gift oder Medikament, Krampf, Unfall oder kein Urin (`NoteCheck.fixedQuestions`). Bis zur Antwort gilt „heute“. Nach dreimal „Nein“ bleibt der Satz „Im Zweifel die Praxis
-anrufen“ stehen, und „Weiter beobachten“ gibt es nur, wenn auch die KI die Notiz eindeutig harmlos findet. Neue Wörter nur aufnehmen, wenn sie in keinem Satz ein Notfall sein können.
+Eine Liste des Gefährlichen reicht nicht (ABLAUF Nr. 23). `CalmNote` kennt alltägliche Wörter je Sprache; ist ein Wort unbekannt oder fehlt ein alltägliches Thema
+(„kann nur noch liegen“), fragt die App seit Lauf 3: plötzlich viel schlechter? etwas passiert, verschluckt oder zu heiß? Bauch dicker, presst oder würgt vergeblich, kann nicht pinkeln?
+(`NoteCheck.fixedQuestions`), dazu was die Notiz selbst nahelegt. Bis zur Antwort gilt „heute“. Nach lauter „Nein“ heißt das Ergebnis `unsure`: „Nicht sicher einzuordnen, im Zweifel heute
+anrufen“, in neutralem Grau. Die Antwort der KI zur Notiz (`note_emergency`) hebt nur an; „no“ ändert nichts. Neue Wörter nur aufnehmen, wenn sie in keinem Satz ein Notfall sein können.
+Gelb zählt nur bei Zähnen als alltäglich, Weiß und Grau nicht an Auge oder Zahnfleisch.
 
 | Liste (vorher geschrieben) | Erste Messung |
 |---|---|
@@ -84,6 +86,22 @@ anrufen“ stehen, und „Weiter beobachten“ gibt es nur, wenn auch die KI die
 | 28 Notfälle, Gegenprobe nach dem Bau | 1 still („one eye is bigger than the other“), danach behoben |
 | 30 harmlose, Gegenprobe | 20 ruhig, 10 mit Fragen; danach 29 ruhig |
 | 24 harmlose, zweite Gegenprobe, nichts nachgebessert | 19 ruhig, 5 mit Fragen, kein Alarm |
+
+Lauf 3 (Listen in `Tests/Fallliste.swift`):
+
+| Liste | Erste Messung | Nach dem Ausbau |
+|---|---|---|
+| 80 Notfälle (`lauf3Gefahr`), vor dem Umbau geschrieben | alter Code: 1 still, 23 ohne passende Frage | 0 still; 26 Alarm, 24 Zusatzfrage, 30 über eine der drei Fragen |
+| 80 harmlose (`lauf3Harmlos`), vor dem Umbau geschrieben | alter Code: 79 mit Fragen; nach dem ersten Ausbau 5 | 0 mit Fragen, alle acht Sprachen. **Diese Liste hat beim Ausbau geholfen, die Zahl ist geschönt** |
+| 80 harmlose, blind (`lauf3Blind`) | 44 mit Fragen: de 7, en 3, fr 6, es 5, it 6, pt 4, nl 6, pl 7 von je 10 | 2 |
+| 80 harmlose, blind (`lauf3Blind3`) | 53 mit Fragen: de 6, en 7, fr 6, es 7, it 6, pt 6, nl 7, pl 8 | 1 |
+| 80 harmlose, blind (`lauf3Blind4`) | 52 mit Fragen: de 6, en 6, fr 7, es 6, it 7, pt 6, nl 7, pl 7; darunter 2 falsche Alarme (it, nl), behoben | 3 |
+| 80 harmlose, blind (`lauf3Blind5`), danach kein Wort mehr ergänzt | **65 mit Fragen: de 9, en 7, fr 7, es 8, it 8, pt 9, nl 7, pl 10**, kein Alarm | unverändert |
+| 64 Notfälle aus Alltagswörtern (`lauf3Alltagswort`) | 4 still (weißes Auge) | 0 still |
+| 43 Notfälle nur aus erlaubten Wörtern (`lauf3Gegenprobe`), gezielt gesucht | 12 still | 0 still |
+| 64 Notfälle, blind (`lauf3Gefahr2`) | 0 still | unverändert |
+
+**Ehrlich:** Bei neuen, frei formulierten harmlosen Notizen fragt die App weiter meistens nach, nicht nur bei jeder vierten. Solange jedes Wort bekannt sein muss, sinkt das nur mit mehr Wörtern.
 
 ### Quellen je Eintrag, Stand 28.12.2026
 **Alle nur aus Suchauszügen**, nicht selbst gelesen: Die Seiten sind aus der Arbeitsumgebung gesperrt. Vor dem Start selbst öffnen und tierärztlich
@@ -101,8 +119,9 @@ durchsehen lassen (B3).
 | Atemnot, Zusammenbruch, Blutung, Augenverletzung, Hitze, kein Urin, Bruch, Erbrechen | alle | AVMA „13 animal emergencies“ | nur Suchauszug |
 | Dicker, harter Bauch | Hund; Kaninchen | AVMA; PetMD „Bloat in rabbits“ | nur Suchauszug; für Katze und Kleintier **Quelle offen** |
 | Blut in Urin, Kot, Erbrochenem; Unfall, Verschlucktes, Schwellung im Gesicht, blasses Zahnfleisch | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
-| Gewicht: 10 Prozent ungewollter Verlust | alle | AAHA, Leitlinien zur Ernährungsbeurteilung | nur Suchauszug; die Grenzen 7 Prozent (zweimal in Folge, nur benannt), 12 Prozent Zunahme und die höheren Grenzen unter 200 g sind eigene Festlegungen gegen das Schwanken der Waage |
+| Gewicht: 10 Prozent ungewollter Verlust | alle | AAHA, Leitlinien zur Ernährungsbeurteilung | nur Suchauszug; die Grenzen 7 Prozent (einmal: „noch einmal wiegen“, zweimal in Folge: benannt), 12 Prozent Zunahme und die höheren Grenzen unter 200 g (Anruf erst nach zwei Wägungen 15 Prozent unter dem Schnitt oder einem Sprung um 30 Prozent) sind eigene Festlegungen gegen das Schwanken der Waage |
 | Jungtier ohne Zunahme (Hund, Katze, Kaninchen, erste fünf Monate) | s. links | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
+| Schwarzer Kot wie Teer, Eiter aus der Scheide oder Pressen ohne Junges, gelbe Haut oder Augen, plötzlich blind (seit Lauf 3) | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
 | Maden im Fell | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
 
 ### Nummern (`Sources/PoisonHelp.swift`), Stand 28.12.2026, alle nur aus Suchauszügen
@@ -131,7 +150,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angabe
 | Je Auswertung, wenn angekreuzt, in der Notiz erkannt oder auf Nachfrage bejaht | Warnzeichen als englische Stichworte (`signs`) | Proxy → KI-Dienst | Notfall; das Gerät stuft unabhängig davon selbst auf „sofort“ |
 | Je Auswertung, wenn ein Tier angelegt ist | Tierart (`species`), Altersgruppe (`age_group`), Gewicht (`weight_kg`), Vorerkrankungen (`conditions`, freier Text, höchstens 200 Zeichen) | Proxy → KI-Dienst | Einordnung. **Nicht** gesendet: Name des Tiers (seit Runde 1) |
 | Nur beim Kontrollfoto | Früherer Befund: vor wie vielen Tagen, Überschrift, Stufe (`previous`) | Proxy → KI-Dienst | Vergleich. **Kann das Urteil färben** (Anker): offen, ob nur „vorher-Foto vorhanden“ gesendet werden soll; Prüfung im Freigabetest mit und ohne `previous` |
-| Je Auswertung, wenn eingetragen | Freie Notiz (`description`, höchstens 300 Zeichen) | Proxy → KI-Dienst | Zusatzinfo; das iPhone prüft sie vorher selbst. Die KI antwortet getrennt, ob darin ein Notfall steht (`note_emergency`), das iPhone wertet das aus |
+| Je Auswertung, wenn eingetragen | Freie Notiz (`description`, höchstens 300 Zeichen) | Proxy → KI-Dienst | Zusatzinfo; das iPhone prüft sie vorher selbst. Die KI antwortet getrennt, ob darin ein Notfall steht (`note_emergency`), das iPhone hebt die Stufe bei „yes“ an und senkt sie nie |
 | Nur bei „Darf mein Tier das?“ mit Foto | 1 Foto des Etiketts, Lebensmittels oder der Pflanze, Tierart (`species`), Gewicht (`weight_kg`), „schon gefressen“ (`ate_already`), eingetippter Text (`description`) | Proxy (Rezept `petfood`) → KI-Dienst | Zutaten lesen, Giftiges nennen. Eintippen allein bleibt auf dem iPhone (feste Gift-Liste); nichts davon wird gespeichert |
 | Nie | Foto des Tiers für Start und Akte (`Pet.portrait`, `cutout`), erkannte Punkte, angetippte Stellen | bleibt auf dem iPhone | Freistellen und Erkennen macht iOS selbst (Vision); wird mit dem Tier gelöscht |
 | Nie | Impfungen, Wurmkuren, Termine, Gewichtsverlauf, „gestorben am“ | bleibt auf dem iPhone | Akte und Erinnerungen |

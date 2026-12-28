@@ -54,6 +54,7 @@ extension Urgency {
         case .emergency: return Palette.dynamic(0xCC2B2B, 0xFF6F68)
         case .today: return Palette.dynamic(0xE0620D, 0xFF9145)
         case .soon: return Palette.dynamic(0xE39A00, 0xF0B02E)
+        case .unsure: return Palette.dynamic(0x6E7480, 0xA3A9B5)
         case .watch: return Palette.dynamic(0x1E9E57, 0x46C782)
         }
     }

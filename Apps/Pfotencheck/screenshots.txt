@@ -35,6 +35,7 @@ gift-ergebnis-kein-tier -shotStage 2 -seedDemo YES -shotScan YES -shotResult non
 ohne-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES -app.language de
 ergebnis-schwaches-foto -shotStage 2 -seedDemo YES -shotScan YES -shotResult limited -app.language de
 ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult unsure -app.language de
+ergebnis-notiz-unklar -shotStage 2 -seedDemo YES -shotScan YES -shotResult open -app.language de
 nicht-auf-der-liste -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language de
 impfungen -shotStage 2 -seedDemo YES -startTab history -shotCare YES -app.language de
 verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language de
@@ -57,6 +58,7 @@ dunkel-gift-ergebnis-kein-tier -shotStage 2 -seedDemo YES -shotScan YES -shotRes
 dunkel-ohne-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES -app.language de
 dunkel-ergebnis-schwaches-foto -shotStage 2 -seedDemo YES -shotScan YES -shotResult limited -app.language de
 dunkel-ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult unsure -app.language de
+dunkel-ergebnis-notiz-unklar -shotStage 2 -seedDemo YES -shotScan YES -shotResult open -app.language de
 dunkel-nicht-auf-der-liste -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language de
 dunkel-impfungen -shotStage 2 -seedDemo YES -startTab history -shotCare YES -app.language de
 dunkel-verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language de
@@ -84,6 +86,7 @@ gross-gift-ergebnis-kein-tier -shotStage 2 -seedDemo YES -shotScan YES -shotResu
 gross-ohne-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-ergebnis-schwaches-foto -shotStage 2 -seedDemo YES -shotScan YES -shotResult limited -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult unsure -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ergebnis-notiz-unklar -shotStage 2 -seedDemo YES -shotScan YES -shotResult open -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-nicht-auf-der-liste -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-impfungen -shotStage 2 -seedDemo YES -startTab history -shotCare YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -130,6 +133,7 @@ en-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language en
 en-bezahlen -shotStage 2 -seedDemo YES -showPaywall YES -app.language en
 fr-wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language fr
 fr-notiz-gift -shotStage 2 -seedDemo YES -shotSetup note -app.language fr
+fr-ergebnis-notiz-unklar -shotStage 2 -seedDemo YES -shotScan YES -shotResult open -app.language fr
 fr-notiz-fragen -shotStage 2 -seedDemo YES -shotSetup ask -app.language fr
 fr-verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language fr
 pl-wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language pl

@@ -110,15 +110,21 @@ struct MonthlyCheckView: View {
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             Sentences(items: findings.map { T($0) })
-            Text(T(findings.contains("checkin.find.fragile") ? "checkin.noticed.now"
-                   : findings.allSatisfy { MonthlyCheck.mild.contains($0) } ? "checkin.noticed.watch" : "checkin.noticed.next"))
-                .font(AppFont.strong).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            if let url = Contact.phoneURL(vetPhone) {
-                Button(T("emergency.callVet")) { openURL(url) }.buttonStyle(.secondary)
-            } else {
-                Button(T("vet.find")) { openURL(Contact.practiceMapURL) }.buttonStyle(.secondary)
-            }
+            // „Nicht zugenommen“ sagt selbst, was zu tun ist; bei einem fast ausgewachsenen Tier wäre der Rat zum Anruf falsch.
+            if findings != ["checkin.find.youngFlat"] { advice(findings) }
+        }
+    }
+
+    @ViewBuilder
+    private func advice(_ findings: [String]) -> some View {
+        Text(T(findings.contains("checkin.find.fragile") ? "checkin.noticed.now"
+               : findings.allSatisfy { MonthlyCheck.mild.contains($0) } ? "checkin.noticed.watch" : "checkin.noticed.next"))
+            .font(AppFont.strong).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+        if let url = Contact.phoneURL(vetPhone) {
+            Button(T("emergency.callVet")) { openURL(url) }.buttonStyle(.secondary)
+        } else {
+            Button(T("vet.find")) { openURL(Contact.practiceMapURL) }.buttonStyle(.secondary)
         }
     }
 

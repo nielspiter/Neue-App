@@ -63,7 +63,7 @@ final class Nachpruefung1Tests: XCTestCase {
         var session = CheckSession()
         session.note = "hat was Komisches gefressen"
         let open = Triage.applyNote(&session, species: .dog, language: "de")
-        XCTAssertEqual(open, NoteCheck.fixedQuestions)
+        XCTAssertEqual(open, NoteCheck.fixedQuestions + ["poison"], "Gift steht seit Lauf 3 nicht mehr in den festen Fragen, also eigens gefragt")
         XCTAssertTrue(session.flags.isEmpty)
         XCTAssertEqual(Triage.floor(session: session, species: .dog, ageGroup: .adult), .today, "unbeantwortet heißt nie grün")
         session.noteAnswered = true
@@ -129,7 +129,7 @@ final class Nachpruefung1Tests: XCTestCase {
             weight *= 0.93
         }
         XCTAssertEqual(found[0], [])
-        XCTAssertEqual(found[1], [], "7 Prozent einmal sind noch im Rahmen der Schwankung (Nachprüfung 2, k4)")
+        XCTAssertEqual(found[1], ["checkin.find.weightSlight"], "7 Prozent werden benannt")
         for month in 2..<7 { XCTAssertEqual(found[month], ["checkin.find.weightDown"], "Monat \(month)") }
     }
 
@@ -239,7 +239,7 @@ final class Nachpruefung1Tests: XCTestCase {
         answer.untilVet = ["Gib 5 mg Prednisolon.", "Stelle trocken halten.", "Trag eine Salbe auf.", "Give 2 drops into the ear."]
         answer.note = "Ibuprofen lindert den Schmerz."
         let clean = answer.withoutMedication
-        XCTAssertEqual(clean.untilVet, ["Stelle trocken halten."])
+        XCTAssertEqual(clean.untilVet, ["Stelle trocken halten.", T("advice.noMeds")])
         XCTAssertEqual(clean.note, "")
         XCTAssertEqual(clean.urgency, "today")
         for calm in ["Lauwarm trinken lassen.", "Leine kurz halten, 2 Tage schonen.", "Keep the paw dry.", "Halskragen gegen Lecken."] {

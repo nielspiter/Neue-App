@@ -88,20 +88,24 @@ enum NoteCheck {
                 let eating = words.indices.filter { i in ingest.contains { hasStem(words[i], $0) } }
                 let poisons = words.indices.filter { !FoodSafety.matches(in: [words[$0]], species: species, language: language).isEmpty }
                 let denied = [eating, poisons].contains { spots in !spots.isEmpty && spots.allSatisfy { isNegated(words, at: $0) } }
-                if ate { add("poison", !denied) } else if toxins.contains(where: { !everyday.contains($0.id) }) { add("poison", false) }
+                if ate { add("poison", !denied) } else { add("poison", false) }
             } else if ateSomething(words) {
                 // Etwas gefressen, das keine Liste kennt: nachfragen statt schweigen.
                 add("poison", false)
             }
         }
-        let isCalm = alarms.isEmpty && !today && CalmNote.isUnderstood(note)
+        // „gelb“, „schwarzer Kot“, „sieht nichts“ und „nur ein Tropfen“ bleiben offen, auch wenn jedes Wort für sich alltäglich ist.
+        let isCalm = alarms.isEmpty && !today && Set(questions).isDisjoint(with: neverCalm) && CalmNote.isUnderstood(note)
         return Reading(alarms: alarms, questions: isCalm ? [] : questions.filter { !alarms.contains($0) }, raisesToday: today, isCalm: isCalm)
     }
 
-    /// Drei feste Fragen, sobald eine Notiz nicht sicher alltäglich ist: Atmung und Bewusstsein, Gift, Krampf oder Unfall oder kein Urin.
-    static let fixedQuestions = ["ask_breath", "poison", "ask_acute"]
+    private static let neverCalm: Set<String> = ["yellow", "black_stool", "blind", "urine"]
+
+    /// Drei feste Fragen, sobald eine Notiz nicht sicher alltäglich ist. Sie wiederholen die Liste der Warnzeichen davor nicht, sondern fangen,
+    /// was dort leicht übersehen wird: plötzlich schlechter; etwas passiert, verschluckt, zu heiß; dicker Bauch, vergebliches Pressen und Würgen.
+    static let fixedQuestions = ["ask_worse", "ask_event", "ask_belly"]
     /// Diese Zeichen stecken schon in den drei Fragen.
-    static let coveredByFixed: Set<String> = ["breathing", "collapse", "poison", "accident", "urine"]
+    static let coveredByFixed: Set<String> = ["accident", "swallowed", "heat", "belly", "urine"]
 
     /// „hat … gefressen“, ohne dass es um den Appetit geht („hat gut gefressen“).
     private static func ateSomething(_ words: [String]) -> Bool {
@@ -245,9 +249,12 @@ enum NoteCheck {
 
     fileprivate static func hasStem(_ word: String, _ stem: String) -> Bool {
         if stem == "#" { return (Int(word) ?? 0) >= 3 }
-        if stem.count <= 3 { return word == stem }
+        // Der erste Buchstabe muss immer stimmen; das spart bei vielen Regeln fast alle Vergleiche.
+        guard word.utf8.first == stem.utf8.first else { return false }
+        if stem.utf8.count <= 3 { return word == stem }
         if word.hasPrefix(stem) { return true }
-        return stem.count >= 7 && stem != "schlaff" && Fold.startsClose(word, stem)
+        // „schlaff“ ist fast „schlaf“, „mordida“ (gebissen) fast „morbida“ (weich).
+        return stem.count >= 7 && stem != "schlaff" && !word.hasPrefix("morbid") && Fold.startsClose(word, stem)
     }
 
     fileprivate static let negations: Set<String> = [
@@ -320,7 +327,7 @@ enum NoteCheck {
     breathing | frage | atmet schnell/komisch/laut; keuch; breathing fast/weird/funny; wheez; respire vite; respira rapido; respira veloce; ademt snel; oddycha szybko; husten/hustet/coughing/tousse; piept atmen
     breathing | klar | cant/cannot/hardly/barely/struggl/trouble/difficult/labored/laboured/heavy/heavily/stopped/hard breath; not breathing !normal; gasp; open mouth breath; boca aberta/abierta; bocca aperta; gueule ouverte; open bek; otwart pysk/pyszczek; chok !chocolate; suffocat; tongue/gums/lips blue/purple
     breathing | klar | respire/respirer plus/pas/mal/peine/difficil; etouff; suffoqu; langue bleu; respira/respirar no/mal/dificult/cuesta/apenas; ahoga; asfixi; lengua azul/morada; respira/respirare/respiro non/male/fatica/difficolt/affann; soffoc; lingua blu/viola
-    breathing | klar | respira/respirar nao/mal/dificuld/custo/custa; sufoc; falta ar; lingua azul/roxa; geen/nauwelijks lucht; ademt/ademen/ademhaling/adem niet/moeilijk/zwaar/nauwelijks/slecht; benauwd; stikt/stikken; gewurgd; tong blauw/paars
+    breathing | klar | respira/respirar nao/mal/dificuld/custo/custa; sufoc; falta ar; lingua azul/roxa; geen/nauwelijks lucht; ademt/ademen/ademhaling/adem niet/moeilijk/zwaar/nauwelijks; ademt/ademen/ademhaling slecht; benauwd; stikt/stikken; gewurgd; tong blauw/paars
     breathing | klar | oddych/oddech nie/ciezko/trudno/ledwo/problem; dusi; dusznosc; jezyk siny/niebiesk/fiolet
     collapse | klar | krampft/krampfe/krampfend/krampfen/krampfanf; krampf !mager; epilep; anfall !hust; umgekippt; umgefallen; umgeklappt; zusammengebroch; zusammengesackt; zusammengeklappt; schaum maul/mund/schnauze/vorm; zuckt/zuckungen/zucken !schlaf ganz/ganzen/korper/unkontrolliert; zusammenbruch; kollabier; ohnmacht; bewusstlos; steht nicht auf; kommt/kann nicht aufstehen/hoch/stehen/laufen/hinterlaufe/beine; bewegt nicht/kaum; kalt bewegt/reagiert; steif ganz/ganzen/korper; seite strampelt/rudert; reagiert/ansprechbar nicht/kaum; taumel; torkel; schwankt; wankt; zittert ganz/ganzen/uberall/komplett; liegt nur/seite reagiert/apathisch; leblos
     collapse | frage | steif; zuckt/zuckungen; zittert/zittern; apathisch; teilnahmslos; shaking/trembling/tremor; faint; lethargic; tremble; abattu; tiembla/temblando/temblores; ataque; trema/tremori; treme/tremer; trilt/rilt; sloom; drzy/drzenie; apatyczn; sehr schlapp; ganz schlapp
@@ -358,6 +365,18 @@ enum NoteCheck {
     urine | klar | cant/cannot/unable/not/wont/isnt/trouble/strain/trying pee/peeing/urinate/urinating; strain/keeps litter/litterbox; no urine/pee; blocked bladder/cat
     urine | klar | arrive/peut/fait pas/plus uriner/pipi/urine; force litiere; puede/consigue/logra/hace no orinar/mear/pis/pipi/orina; orina no; esfuerza arenero/orinar; riesce/fa non pipi/urinare/urina; urina non; sforza lettiera/urinare
     urine | klar | consegue/faz nao urinar/xixi/mijar; urina nao; forca areia/caixa; kan/lukt niet plassen/urineren/pissen; plast niet; perst kattenbak; probeert plassen; probuje sikac/siku/wysikac; prova/cerca urinare/pipi; tenta urinar; intenta orinar/mear; essaie uriner/pipi; moze nie wysikac/wysiusiac/sikac/siusiac/siku/mocz/moczu/zalatwic; sika nie; napina kuwec
+    belly | klar | bauch/bauchlein/magen riesig/riesen/doppelt/explodier; belly/tummy/stomach blew/enormous/huge/balloon/doubled; ventre enorme/double/ballon; barriga/vientre/tripa/panza enorme/globo; pancia/addome enorme/pallone; barriga/ventre balao; buik enorm/ballon; brzuch/brzuszek ogromn/balon
+    urine | frage | nur/bloss tropfchen/tropfen; only/just drop/drops/dribble; juste/seulement/que goutte/gouttes; solo gota/gotas; solo goccia/gocce; so/apenas gota/gotas; maar/alleen druppel/druppels/druppeltje; tylko kropel/kropl
+    black_stool | klar | teerstuhl; kot/haufen/stuhl/kacke/kacka teer/pechschwarz; poop/poo/stool/stools tar/tarry; selles/crottes/caca goudron; caca/heces/cacas alquitran; cacca/feci catrame; coco/fezes alcatrao; poep/ontlasting teer; kupa/kupy/kal/stolec smola/smolist
+    black_stool | frage | kot/haufen/stuhl/kacke/kacka schwarz; poop/poo/stool/stools black; selles/crottes/caca noir; caca/heces negr; cacca/feci nera/nere; coco/fezes pret; poep/ontlasting zwart; kupa/kupy/kal/stolec czarn
+    discharge | klar | eiter/eitrig scheide/vulva/scham/vagina; presst/presse/wehen welpe/kitten/baby/junge; pus vulva/vagina/private/privates; discharge vulva/vagina; straining/pushing puppies/puppy/kitten; pus vulve/vagin; pousse chiot/chaton; empuja cachorro; pus vulva/vagina; spinge cuccioli/cucciolo; pus vulva; etter/pus vulva/vagina; perst pup/pups/puppy; ropa/ropna pochw/srom; prze szczeni
+    yellow | frage | gelb/gelbe/gelben/gelblich/gelblichen/gelbstich auge/augen/ohr/ohren/haut/zahnfleisch/augenweiss !schmalz !ausfluss !sekret !schleim; yellow/yellowish eye/eyes/ear/ears/skin/gums !wax !discharge !goo; jaune/jaunes/jaunatre oeil/yeux/oreille/oreilles/peau/gencive; amarill ojo/ojos/oreja/orejas/piel/encia; giall occhi/occhio/orecchi/pelle/gengiv
+    yellow | frage | amarel olho/olhos/orelha/orelhas/pele/gengiv; geel/gele/gelig oog/ogen/oor/oren/huid/tandvlees; zolt oko/oczy/ucho/uszy/uszu/skor/dziasl; gelbsucht; jaundice; jaunisse; ictericia; ittero; geelzucht; zoltaczk
+    blind | frage | blind; erblindet; sieht nichts/nix; bumping walls/furniture/into; voit plus/rien; aveugle; ciego/ciega; no ve; cieco/cieca; vede piu/niente/nulla; cego/cega; ve nada; ziet niets/niks/opeens; oslep; slepy/slepa; widzi nic/nie
+    swallowed | klar | faden/schnur/band/string/thread po/after/popo/hintern/bum/butt/bottom; pfirsichkern/obstkern/kern geschluckt/verschluckt/gefressen
+    fracture | klar | zieht hinterbein/hinterbeine/bein/beine/pfote nach
+    eye_injury | frage | auge/augen weiss/weisse/grau/graue/blau/bluish !haar !fell; eye/eyes white/gray/grey/bluish !hair !fur; oeil/yeux blanc/blanche/gris/bleu !poil; ojo/ojos blanc/gris/azul !pelo; occhio/occhi bianc/grigi/azzurr !pelo !peli; olho/olhos branc/cinzent/azul !pelo; oog/ogen wit/witte/grijs/blauw !haar !haren; oko/oczy bial/siwe/szare/niebiesk !siers
+    eye_injury | klar | auge/augen zugeschwoll/geschwoll/zu; eye/eyes swollen/shut
     belly | klar | bauch/magen/bauchlein dick/dicker/dicken/hart/harter/harten/prall/praller/aufgeblaht/geblaht/gespannt/aufgegast/geschwoll/ballon !knubbel !knoten !beule !etwas; brechen/erbrechen/kotzen kommt nichts/nix; blahbauch; magendreh; aufgegast; wurgt/wurgen nichts/nix/nicht/erfolg/standig/ganze/dauernd/immer
     belly | frage | bauch/magen dick/dicker/hart/harter; wurgt; wurgen; bauch weh; retches; gagging
     belly | klar | belly/stomach/abdomen/tummy swollen/bloated/hard/tight/distended/huge/swelling !lump !bump; bloat; retching; dry heav; throw/throwing/vomit nothing; gdv; twisted stomach

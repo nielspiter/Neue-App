@@ -70,14 +70,16 @@ struct BodyCondition: Codable, Equatable {
 // MARK: - Feste Auswahl
 
 enum Urgency: String, CaseIterable, Comparable, Codable {
-    case watch, soon, today, emergency
+    /// `unsure`: eigene Worte, die weder als harmlos noch als Notfall zu verstehen sind. Neutral, nie grün.
+    case watch, unsure, soon, today, emergency
 
     var rank: Int {
         switch self {
         case .watch: return 0
-        case .soon: return 1
-        case .today: return 2
-        case .emergency: return 3
+        case .unsure: return 1
+        case .soon: return 2
+        case .today: return 3
+        case .emergency: return 4
         }
     }
 
@@ -232,6 +234,8 @@ struct CheckIn: Codable, Equatable {
 /// Monatsblick: drei Fragen im Monat, verglichen mit den eigenen früheren Antworten des Tiers (wie eine Akte, nur kürzer).
 enum MonthlyCheck {
     static let interval: TimeInterval = 30 * 24 * 3600
+    /// Ab diesem Abstand gelten zwei Antworten als zwei Monate.
+    private static let month: TimeInterval = 21 * 24 * 3600
 
     /// Fällig, wenn es noch keinen Monatsblick gab (Tier seit mindestens einer Woche angelegt) oder der letzte 30 Tage her ist.
     static func isDue(_ checkIns: [CheckIn], petCreated: Date, now: Date = .now) -> Bool {
@@ -240,14 +244,16 @@ enum MonthlyCheck {
     }
 
     /// Einmalige Abweichungen: Sie werden benannt, aber erst ein Anhalten ist ein Grund für den Anruf.
-    static let mild: Set<String> = ["checkin.find.less", "checkin.find.more", "checkin.find.drinkingLess", "checkin.find.calmer", "checkin.find.restless", "checkin.find.weightSlight"]
+    static let mild: Set<String> = ["checkin.find.less", "checkin.find.more", "checkin.find.drinkingLess", "checkin.find.calmer", "checkin.find.restless", "checkin.find.weightSlight", "checkin.find.weightTwice",
+                                    "checkin.find.youngFlat"]
 
     /// Jede Abweichung als Text-Schlüssel, die wichtigste zuerst. Leer heißt: Alles war wie sonst.
     /// `fragile`: Kaninchen, Kleintiere und Vögel; weniger Appetit ist bei ihnen sofort ein Grund anzurufen.
     /// `isYoung`: Zunahme gehört zum Wachsen. `expectsGain`: Bleibt sie aus, wird das gemeldet.
     static func findings(_ checkIns: [CheckIn], fragile: Bool = false, isYoung: Bool = false, expectsGain: Bool = false) -> [String] {
         guard let latest = checkIns.last else { return [] }
-        let previous = checkIns.dropLast().last
+        // Nachwiegen nach ein bis zwei Wochen ist kein neuer Monat: „zwei Monate in Folge“ zählt ab drei Wochen Abstand.
+        let previous = checkIns.dropLast().last { latest.date.timeIntervalSince($0.date) >= Self.month }
         var result: [String] = []
         let weight = weightFindings(checkIns, isYoung: isYoung, expectsGain: expectsGain)
         if fragile, latest.appetite == "less" { return ["checkin.find.fragile"] + weight }
@@ -264,43 +270,51 @@ enum MonthlyCheck {
         return result.filter { !mild.contains($0) } + result.filter { mild.contains($0) }
     }
 
-    /// Eine Küchen- oder Personenwaage schwankt um zwei bis drei Prozent, bei einem Hamster um mehr. Deshalb zählt nicht eine einzelne Wägung
-    /// gegen das höchste Gewicht, sondern: ein Sprung gegen den Schnitt der letzten beiden, oder zwei Wägungen in Folge unter dem früheren Gewicht
-    /// (Schnitt der drei höchsten in zwölf Monaten). 10 Prozent ungewollten Verlust nennt die Leitlinie der AAHA als Warnzeichen.
+    /// Eine Küchen- oder Personenwaage schwankt um zwei bis drei Prozent, bei einem Hamster um mehr. Deshalb:
+    /// ein Sprung um 10 Prozent gegen den Schnitt der letzten beiden Monatswerte, oder zwei Wägungen in Folge 10 Prozent unter dem früheren Gewicht
+    /// führen zum Anruf (10 Prozent ungewollten Verlust nennt die Leitlinie der AAHA als Warnzeichen). Ab 7 Prozent bittet die App ums Nachwiegen.
+    /// Unter 200 g gilt ein einzelner Sprung erst ab 30 Prozent, sonst zählt die Bestätigung durch eine zweite Wägung.
+    /// Verglichen wird mit Wägungen, die mindestens drei Wochen alt sind: Nachwiegen verdrängt den alten Wert nicht.
     private static func weightFindings(_ checkIns: [CheckIn], isYoung: Bool, expectsGain: Bool) -> [String] {
         let day: TimeInterval = 24 * 3600
         guard let latest = checkIns.last, latest.weightKg > 0 else { return [] }
         let earlier = checkIns.dropLast().filter { $0.weightKg > 0 }
         guard let first = earlier.first, let before = earlier.last else { return [] }
-        let now = latest.weightKg
-        let year = earlier.filter { latest.date.timeIntervalSince($0.date) <= 366 * day }.map(\.weightKg)
+        func age(_ entry: CheckIn) -> TimeInterval { latest.date.timeIntervalSince(entry.date) }
         func mean(_ values: [Double]) -> Double { values.reduce(0, +) / Double(max(values.count, 1)) }
-        // Wer beim ersten Wiegen jung war, ist nach einem Jahr ausgewachsen, auch wenn das Alter nicht nachgetragen ist.
-        let grows = isYoung && latest.date.timeIntervalSince(first.date) < 365 * day
-        let base = grows || year.isEmpty ? before.weightKg : mean(Array(year.suffix(2)))
-        let isTiny = now < 0.2
-        let sharp = isTiny ? 0.2 : 0.1, slow = isTiny ? 0.15 : 0.1, slight = isTiny ? 0.12 : 0.07, gain = isTiny ? 0.2 : 0.12
         // Kleiner Spielraum gegen Rundung: 4,5 statt 5,0 kg sind genau 10 Prozent.
         func isBelow(_ value: Double, _ reference: Double, _ share: Double) -> Bool { value <= reference * (1 - share + 0.0001) }
-        if isBelow(now, base, sharp) { return ["checkin.find.weightDown"] }
-        let older = year.dropLast().sorted(by: >).prefix(3)
+
+        let now = latest.weightKg
+        var old = earlier.filter { age($0) >= Self.month && age($0) <= 366 * day }
+        if old.isEmpty { old = age(before) > 366 * day ? [before] : [first] }
+        // Wer beim ersten Wiegen jung war, ist nach einem Jahr ausgewachsen, auch wenn das Alter nicht nachgetragen ist.
+        let grows = isYoung && age(first) < 365 * day
+        let base = grows ? max(before.weightKg, old.last?.weightKg ?? 0) : mean(old.suffix(2).map(\.weightKg))
+        let isTiny = now < 0.2
+        let jump = isTiny ? 0.3 : 0.1, steady = isTiny ? 0.15 : 0.1, slight = isTiny ? 0.15 : 0.07, gain = isTiny ? 0.3 : 0.12
+
+        if isBelow(now, base, jump) { return ["checkin.find.weightDown"] }
+        let confirmed = max(now, before.weightKg)
+        let older = old.filter { $0 != before }.map(\.weightKg)
         if !older.isEmpty {
-            let reference = mean(Array(older)), lastTwo = max(now, before.weightKg)
-            if isBelow(lastTwo, reference, slow) { return ["checkin.find.weightDown"] }
-            if isBelow(lastTwo, reference, slight) { return ["checkin.find.weightSlight"] }
+            // Bei kleinen Tieren der Schnitt: Die höchsten Werte wären dort vor allem Ausreißer der Waage.
+            let reference = mean(isTiny ? Array(older.suffix(6)) : Array(older.sorted(by: >).prefix(3)))
+            if isBelow(confirmed, reference, steady) { return ["checkin.find.weightDown"] }
+            if isBelow(confirmed, reference, slight) { return ["checkin.find.weightTwice"] }
         }
+        if isBelow(now, base, slight) { return ["checkin.find.weightSlight"] }
         if grows {
             // Nur in den ersten fünf Monaten nach dem ersten Wiegen: Danach ist vor allem ein kleines Tier vielleicht schon ausgewachsen.
-            let isFlat = latest.date.timeIntervalSince(before.date) >= 14 * day && now <= before.weightKg * 1.01
-            return expectsGain && isFlat && latest.date.timeIntervalSince(first.date) <= 150 * day ? ["checkin.find.youngFlat"] : []
+            let isFlat = age(first) >= Self.month && now <= base * 1.01
+            return expectsGain && isFlat && age(first) <= 150 * day ? ["checkin.find.youngFlat"] : []
         }
         return now >= base * (1 + gain - 0.0001) ? ["checkin.find.weightUp"] : []
     }
 
-    /// Neue Antwort anhängen. Ist die letzte keine drei Wochen her, ersetzt sie diese: Zweimal am selben Tag geantwortet
-    /// ist kein „zwei Monate in Folge“. Ein früher gewogenes Gewicht bleibt dabei erhalten.
+    /// Neue Antwort anhängen. Nur am selben Tag ersetzt sie die letzte (eine Korrektur); ein dort gewogenes Gewicht bleibt dabei erhalten.
     static func adding(_ entry: CheckIn, to checkIns: [CheckIn]) -> [CheckIn] {
-        guard let last = checkIns.last, entry.date.timeIntervalSince(last.date) < 21 * 24 * 3600 else { return checkIns + [entry] }
+        guard let last = checkIns.last, entry.date.timeIntervalSince(last.date) < 20 * 3600 else { return checkIns + [entry] }
         var new = entry
         if new.weightKg == 0 { new.weightKg = last.weightKg }
         return Array(checkIns.dropLast()) + [new]

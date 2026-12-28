@@ -56,7 +56,7 @@ enum Triage {
     }
 
     /// Weitere Zeichen, die nur die Prüfung der Notiz meldet; die Liste zum Ankreuzen bleibt dadurch kurz.
-    static let noteFlags = ["accident", "swallowed", "allergy", "gums", "maggots", "ask_breath", "ask_acute"]
+    static let noteFlags = ["accident", "swallowed", "allergy", "gums", "maggots", "black_stool", "discharge", "yellow", "blind", "ask_worse", "ask_event", "ask_belly"]
 
     /// Was die Notiz für das Ergebnis bedeutet.
     enum NoteState {
@@ -112,13 +112,13 @@ enum Triage {
         return floor(session: answered, species: species, ageGroup: ageGroup) >= .today
     }
 
-    /// Endgültige Dringlichkeit: das Strengere aus KI und eigenen Angaben. Meldet die KI einen Notfall in der Notiz, gilt er; bleibt eine
-    /// nicht verstandene Notiz auch für sie unklar, heißt es mindestens „in den nächsten Tagen“.
+    /// Endgültige Dringlichkeit: das Strengere aus KI und eigenen Angaben. Die Antwort der KI zur Notiz darf nur anheben (ABLAUF Nr. 23):
+    /// „yes“ gilt als Notfall, jede andere, auch „no“, ändert nichts. Eine nicht verstandene Notiz heißt nie „Weiter beobachten“.
     /// Ist das Foto schlecht oder die Einschätzung unsicher, gibt es kein "nur beobachten".
     static func finalUrgency(analysis: PetCheckAnalysis, floor: Urgency, note: NoteState = .none) -> Urgency {
         if note != .none, analysis.noteEmergency == "yes" { return .emergency }
         var level = max(Urgency(raw: analysis.urgency), floor)
-        if note == .open, analysis.noteEmergency != "no" { level = max(level, .soon) }
+        if note == .open { level = max(level, .unsure) }
         if analysis.photoQuality == "poor" || analysis.confidenceLevel == .low { level = max(level, .soon) }
         return level
     }

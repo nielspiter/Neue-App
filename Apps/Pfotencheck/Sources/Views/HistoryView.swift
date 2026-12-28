@@ -697,7 +697,7 @@ struct CheckDetailView: View {
     private var next: some View {
         if check.isOpen {
             VStack(alignment: .leading, spacing: 18) {
-                if check.urgency >= .soon, !check.vetVisited {
+                if check.urgency >= .unsure, !check.vetVisited {
                     Text(check.urgency.advice).font(AppFont.body).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if check.urgency == .emergency { EmergencyActions() }

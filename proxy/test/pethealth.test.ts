@@ -39,13 +39,15 @@ test("petfood: medicines are never fine, doses are removed", () => {
 
 test("pethealth: warnings and poisoning reasons stay, advice goes", () => {
   const keep = [
-    "Gib keine Schmerzmittel für Menschen.", "Hat Ibuprofen gefressen: Das kann die Nieren schädigen.", "Vergiftung durch Schmerzmittel", "2 Tropfen Blut im Urin.",
-    "Löse kein Erbrechen aus.", "Never give human painkillers.", "Do not induce vomiting.", "Ne donnez jamais de paracétamol.", "No le des ibuprofeno.",
-    "Non dare mai ibuprofene.", "Não dê paracetamol.", "Geef nooit ibuprofen.", "Nie podawaj ibuprofenu.",
+    "Gib keine Schmerzmittel für Menschen.", "Hat Schmerzmittel gefressen: Das kann die Nieren schädigen.", "Vergiftung durch Schmerzmittel", "2 Tropfen Blut im Urin.",
+    "Löse kein Erbrechen aus.", "Never give human painkillers.", "Do not induce vomiting.", "Ne donnez jamais d’antidouleur.", "No le des analgésicos.",
+    "Non dare mai antidolorifici.", "Geef nooit pijnstillers.", "Frisst gern Kohlenhydrate.",
   ];
   const drop = [
     "Gib ihm Kohletabletten.", "Trag Zinkoxid auf.", "Mach Erbrechen mit Salz.", "Gib Aspirin, wenn es nicht besser wird.", "Zögere nicht Ibuprofen zu geben.",
     "Keine Salbe, sondern Aspirin.", "Bei Vergiftung hilft Aktivkohle.", "Gib nicht mehr als 5 mg.", "Induce vomiting with salt.", "Faites vomir le chien.", "Give 2 drops into the ear.",
+    "Ibuprofen ist giftig, nutze lieber Metacam.", "Bei Vergiftung Aktivkohle bereithalten.", "Vergiftung: Aktivkohle bindet Gift.", "Hat Ibuprofen gefressen: Das kann die Nieren schädigen.",
+    "Ne donnez jamais de paracétamol.", "No le des ibuprofeno.", "Non dare mai ibuprofene.", "Não dê paracetamol.", "Geef nooit ibuprofen.", "Nie podawaj ibuprofenu.",
   ];
   const out = recipe.finalize!({ until_vet: [...keep, ...drop] }, {}) as any;
   assert.deepEqual(out.until_vet, keep);

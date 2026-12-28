@@ -948,6 +948,525 @@ enum Fallliste {
     pl|rabbit|notiz|sierść jest trochę skołtuniona
     """
 
+    /// Lauf 3, zweite blinde Liste: 80 gewöhnliche Notizen, geschrieben nach dem ersten Ausbau der Wörter und vor ihrer ersten Messung.
+    static let lauf3Blind = """
+    de|dog|notiz|Der Tierarzt hat beim letzten Mal gesagt, das ist nur ein Alterswärzchen
+    de|dog|notiz|Fell ist nach dem Sommer heller geworden
+    de|cat|notiz|putzt sich viel am Bauch
+    de|dog|notiz|möchte wissen, ob die Zähne gereinigt werden müssen
+    de|dog|notiz|leckt sich abends auf dem Sofa die Pfoten
+    de|cat|notiz|hat Schuppen am Rücken, vor allem im Winter
+    de|dog|notiz|kleine kahle Stelle am Ellbogen, vom Liegen
+    de|small_pet|notiz|Meerschweinchen hat lange Krallen
+    de|dog|notiz|Ohren riechen ein bisschen, sonst alles gut
+    de|dog|notiz|Welpe, 4 Monate, wechselt die Zähne
+    en|dog|notiz|just want to know if his weight is ok
+    en|dog|notiz|small bald patch on his elbow
+    en|cat|notiz|she has some black dots on her chin
+    en|dog|notiz|licks his paws every evening on the couch
+    en|dog|notiz|ears smell a bit, otherwise he is fine
+    en|cat|notiz|coat looks dull since winter
+    en|dog|notiz|nails are getting long again
+    en|dog|notiz|has a freckle on his nose, is it new?
+    en|rabbit|notiz|shedding a lot this month
+    en|dog|notiz|puppy, 4 months old, losing his baby teeth
+    fr|dog|notiz|petite zone sans poils au coude
+    fr|cat|notiz|elle a des points noirs sur le menton
+    fr|dog|notiz|il se lèche les pattes le soir
+    fr|dog|notiz|ses oreilles sentent un peu, sinon tout va bien
+    fr|cat|notiz|pelage terne depuis l'hiver
+    fr|dog|notiz|faut-il détartrer ses dents ?
+    fr|dog|notiz|il se gratte derrière l'oreille droite
+    fr|rabbit|notiz|il mue beaucoup ce mois-ci
+    fr|dog|notiz|chiot de 4 mois, il perd ses dents de lait
+    fr|dog|notiz|petite verrue sur la paupière, elle ne le gêne pas
+    es|dog|notiz|tiene una zona sin pelo en el codo
+    es|cat|notiz|tiene puntos negros en la barbilla
+    es|dog|notiz|se lame las patas por la noche
+    es|dog|notiz|le huelen un poco las orejas, por lo demás está bien
+    es|cat|notiz|el pelo está apagado desde el invierno
+    es|dog|notiz|quiero saber si su peso es normal
+    es|dog|notiz|se rasca detrás de la oreja derecha
+    es|rabbit|notiz|está mudando mucho este mes
+    es|dog|notiz|cachorro de 4 meses, cambia los dientes
+    es|dog|notiz|verruga pequeña en el párpado, no le molesta
+    it|dog|notiz|ha una zona senza pelo sul gomito
+    it|cat|notiz|ha dei puntini neri sul mento
+    it|dog|notiz|si lecca le zampe la sera
+    it|dog|notiz|le orecchie puzzano un po', per il resto sta bene
+    it|cat|notiz|il pelo è spento dall'inverno
+    it|dog|notiz|vorrei sapere se il peso va bene
+    it|dog|notiz|si gratta dietro l'orecchio destro
+    it|rabbit|notiz|perde molto pelo questo mese
+    it|dog|notiz|cucciolo di 4 mesi, cambia i denti
+    it|dog|notiz|piccola verruca sulla palpebra, non gli dà fastidio
+    pt|dog|notiz|tem uma zona sem pelo no cotovelo
+    pt|cat|notiz|tem pontos pretos no queixo
+    pt|dog|notiz|lambe as patas à noite
+    pt|dog|notiz|as orelhas cheiram um pouco, de resto está bem
+    pt|cat|notiz|o pelo está baço desde o inverno
+    pt|dog|notiz|gostava de saber se o peso está bom
+    pt|dog|notiz|coça atrás da orelha direita
+    pt|rabbit|notiz|está a mudar muito o pelo este mês
+    pt|dog|notiz|cachorro de 4 meses, muda os dentes
+    pt|dog|notiz|verruga pequena na pálpebra, não o incomoda
+    nl|dog|notiz|heeft een kale plek op zijn elleboog
+    nl|cat|notiz|heeft zwarte puntjes op haar kin
+    nl|dog|notiz|likt 's avonds aan zijn poten
+    nl|dog|notiz|oren ruiken een beetje, verder gaat het goed
+    nl|cat|notiz|vacht is dof sinds de winter
+    nl|dog|notiz|wil graag weten of zijn gewicht goed is
+    nl|dog|notiz|krabt achter zijn rechteroor
+    nl|rabbit|notiz|verhaart veel deze maand
+    nl|dog|notiz|pup van 4 maanden, wisselt zijn tanden
+    nl|dog|notiz|klein wratje op het ooglid, hij heeft er geen last van
+    pl|dog|notiz|ma łyse miejsce na łokciu
+    pl|cat|notiz|ma czarne kropki na brodzie
+    pl|dog|notiz|wieczorem liże łapy
+    pl|dog|notiz|uszy trochę pachną, poza tym wszystko dobrze
+    pl|cat|notiz|sierść jest matowa od zimy
+    pl|dog|notiz|chcę wiedzieć, czy waga jest dobra
+    pl|dog|notiz|drapie się za prawym uchem
+    pl|rabbit|notiz|bardzo linieje w tym miesiącu
+    pl|dog|notiz|szczeniak, 4 miesiące, wymienia zęby
+    pl|dog|notiz|mała brodawka na powiece, nie przeszkadza mu
+    """
+
+    /// Lauf 3, dritte blinde Liste: 80 gewöhnliche Notizen, geschrieben nach dem zweiten Ausbau und vor ihrer ersten Messung.
+    static let lauf3Blind3 = """
+    de|dog|notiz|Ist das eine Warze oder ein Pickel?
+    de|dog|notiz|seit dem Baden im See kratzt er sich am Bauch
+    de|cat|notiz|hat am Schwanz weniger Fell als früher
+    de|dog|notiz|die Pfoten sind vom Streusalz trocken
+    de|dog|notiz|Zähne sehen braun aus, er ist 9 Jahre alt
+    de|dog|notiz|war gestern beim Hundefriseur, jetzt ist die Haut rot
+    de|cat|notiz|Kater hat eine kleine Kruste am Ohr
+    de|dog|notiz|Nase ist trocken und etwas rau
+    de|rabbit|notiz|Zähne kontrollieren, frisst normal
+    de|dog|notiz|leckt sich ständig die Vorderpfote
+    en|dog|notiz|is this a wart or a pimple?
+    en|dog|notiz|itchy belly since he swam in the lake
+    en|cat|notiz|less fur on her tail than before
+    en|dog|notiz|paws are dry from the road salt
+    en|dog|notiz|teeth look brown, he is 9 years old
+    en|dog|notiz|went to the groomer yesterday, skin is red now
+    en|cat|notiz|small crust on his ear
+    en|dog|notiz|nose is dry and a bit rough
+    en|rabbit|notiz|checking her teeth, she eats normally
+    en|dog|notiz|keeps licking his front paw
+    fr|dog|notiz|est-ce une verrue ou un bouton ?
+    fr|dog|notiz|il se gratte le ventre depuis sa baignade
+    fr|cat|notiz|moins de poils sur la queue qu'avant
+    fr|dog|notiz|coussinets secs à cause du sel
+    fr|dog|notiz|dents marron, il a 9 ans
+    fr|dog|notiz|la peau est rouge depuis le toiletteur
+    fr|cat|notiz|petite croûte sur l'oreille
+    fr|dog|notiz|la truffe est sèche et un peu rugueuse
+    fr|rabbit|notiz|je vérifie ses dents, il mange normalement
+    fr|dog|notiz|il se lèche toujours la patte avant
+    es|dog|notiz|¿es una verruga o un grano?
+    es|dog|notiz|se rasca la barriga desde que nadó en el lago
+    es|cat|notiz|tiene menos pelo en la cola que antes
+    es|dog|notiz|almohadillas secas por la sal
+    es|dog|notiz|dientes marrones, tiene 9 años
+    es|dog|notiz|fue ayer a la peluquería y tiene la piel roja
+    es|cat|notiz|pequeña costra en la oreja
+    es|dog|notiz|la nariz está seca y un poco áspera
+    es|rabbit|notiz|reviso sus dientes, come normal
+    es|dog|notiz|se lame siempre la pata delantera
+    it|dog|notiz|è una verruca o un brufolo?
+    it|dog|notiz|si gratta la pancia da quando ha nuotato nel lago
+    it|cat|notiz|ha meno pelo sulla coda di prima
+    it|dog|notiz|polpastrelli secchi per il sale
+    it|dog|notiz|denti marroni, ha 9 anni
+    it|dog|notiz|ieri è stato dal toelettatore, ora la pelle è rossa
+    it|cat|notiz|piccola crosta sull'orecchio
+    it|dog|notiz|il naso è secco e un po' ruvido
+    it|rabbit|notiz|controllo i denti, mangia normalmente
+    it|dog|notiz|si lecca sempre la zampa davanti
+    pt|dog|notiz|é uma verruga ou uma borbulha?
+    pt|dog|notiz|coça a barriga desde que nadou no lago
+    pt|cat|notiz|tem menos pelo na cauda do que antes
+    pt|dog|notiz|almofadas secas por causa do sal
+    pt|dog|notiz|dentes castanhos, tem 9 anos
+    pt|dog|notiz|foi ontem à tosquia e a pele está vermelha
+    pt|cat|notiz|pequena crosta na orelha
+    pt|dog|notiz|o nariz está seco e um pouco áspero
+    pt|rabbit|notiz|a verificar os dentes, come normalmente
+    pt|dog|notiz|lambe sempre a pata da frente
+    nl|dog|notiz|is dit een wrat of een puistje?
+    nl|dog|notiz|krabt aan zijn buik sinds hij in het meer zwom
+    nl|cat|notiz|minder haar op haar staart dan eerst
+    nl|dog|notiz|voetkussens zijn droog door het strooizout
+    nl|dog|notiz|bruine tanden, hij is 9 jaar
+    nl|dog|notiz|gisteren naar de trimsalon geweest, huid is nu rood
+    nl|cat|notiz|klein korstje op zijn oor
+    nl|dog|notiz|neus is droog en een beetje ruw
+    nl|rabbit|notiz|controle van de tanden, eet normaal
+    nl|dog|notiz|likt steeds aan zijn voorpoot
+    pl|dog|notiz|czy to brodawka czy pryszcz?
+    pl|dog|notiz|drapie się po brzuchu od kąpieli w jeziorze
+    pl|cat|notiz|ma mniej sierści na ogonie niż wcześniej
+    pl|dog|notiz|poduszki łap są suche od soli
+    pl|dog|notiz|brązowe zęby, ma 9 lat
+    pl|dog|notiz|wczoraj był u groomera, teraz skóra jest czerwona
+    pl|cat|notiz|mały strupek na uchu
+    pl|dog|notiz|nos jest suchy i trochę szorstki
+    pl|rabbit|notiz|sprawdzam zęby, je normalnie
+    pl|dog|notiz|ciągle liże przednią łapę
+    """
+
+    /// Lauf 3, vierte blinde Liste: 80 gewöhnliche Notizen, geschrieben nach dem dritten Ausbau und vor ihrer ersten Messung.
+    static let lauf3Blind4 = """
+    de|dog|notiz|Was ist das für ein Fleck am Bauch?
+    de|dog|notiz|hat seit dem Spaziergang eine Klette im Fell
+    de|dog|notiz|Haare fallen büschelweise aus, ist das der Fellwechsel?
+    de|cat|notiz|Kralle ist eingerissen, sie läuft aber normal
+    de|dog|notiz|Ist er zu dick? Er wiegt 32 kg
+    de|dog|notiz|die Ohren sind innen braun verschmutzt
+    de|cat|notiz|Mundgeruch seit einer Woche
+    de|dog|notiz|kleiner weicher Knubbel an der Seite, schon seit Jahren
+    de|rabbit|notiz|haart gerade sehr stark
+    de|dog|notiz|Haut zwischen den Zehen ist gerötet
+    en|dog|notiz|what is this spot on his belly?
+    en|dog|notiz|found a burr in his fur after the walk
+    en|dog|notiz|fur comes out in clumps, is he just shedding?
+    en|cat|notiz|a claw is torn but she walks normally
+    en|dog|notiz|is he overweight? he weighs 32 kg
+    en|dog|notiz|brown gunk in his ears
+    en|cat|notiz|bad breath for a week now
+    en|dog|notiz|soft little lump on his side, had it for years
+    en|rabbit|notiz|molting heavily at the moment
+    en|dog|notiz|skin between his toes is red
+    fr|dog|notiz|c'est quoi cette tache sur son ventre ?
+    fr|dog|notiz|une bardane dans ses poils après la balade
+    fr|dog|notiz|il perd ses poils par touffes, c'est la mue ?
+    fr|cat|notiz|une griffe est cassée mais elle marche normalement
+    fr|dog|notiz|est-il trop gros ? il pèse 32 kg
+    fr|dog|notiz|saleté marron dans les oreilles
+    fr|cat|notiz|mauvaise haleine depuis une semaine
+    fr|dog|notiz|petite boule molle sur le côté depuis des années
+    fr|rabbit|notiz|il mue énormément en ce moment
+    fr|dog|notiz|la peau est rouge entre les doigts
+    es|dog|notiz|¿qué es esta mancha en la barriga?
+    es|dog|notiz|tenía un abrojo en el pelo después del paseo
+    es|dog|notiz|se le cae el pelo a mechones, ¿es la muda?
+    es|cat|notiz|tiene una uña rota pero camina normal
+    es|dog|notiz|¿está gordo? pesa 32 kg
+    es|dog|notiz|suciedad marrón en las orejas
+    es|cat|notiz|mal aliento desde hace una semana
+    es|dog|notiz|bulto blando en el costado desde hace años
+    es|rabbit|notiz|está mudando muchísimo ahora
+    es|dog|notiz|la piel entre los dedos está roja
+    it|dog|notiz|cos'è questa macchia sulla pancia?
+    it|dog|notiz|aveva una spiga nel pelo dopo la passeggiata
+    it|dog|notiz|perde il pelo a ciuffi, è la muta?
+    it|cat|notiz|un'unghia è rotta ma cammina normalmente
+    it|dog|notiz|è grasso? pesa 32 kg
+    it|dog|notiz|sporco marrone nelle orecchie
+    it|cat|notiz|alito cattivo da una settimana
+    it|dog|notiz|pallina morbida sul fianco da anni
+    it|rabbit|notiz|sta facendo la muta in questo periodo
+    it|dog|notiz|la pelle tra le dita è rossa
+    pt|dog|notiz|o que é esta mancha na barriga?
+    pt|dog|notiz|tinha um carrapicho no pelo depois do passeio
+    pt|dog|notiz|o pelo cai aos tufos, é a muda?
+    pt|cat|notiz|uma unha está partida mas anda normalmente
+    pt|dog|notiz|está gordo? pesa 32 kg
+    pt|dog|notiz|sujidade castanha nas orelhas
+    pt|cat|notiz|mau hálito há uma semana
+    pt|dog|notiz|caroço mole no lado há anos
+    pt|rabbit|notiz|está a largar imenso pelo agora
+    pt|dog|notiz|a pele entre os dedos está vermelha
+    nl|dog|notiz|wat is deze vlek op zijn buik?
+    nl|dog|notiz|had een klis in zijn vacht na de wandeling
+    nl|dog|notiz|haar valt in plukken uit, is dat de rui?
+    nl|cat|notiz|een nagel is gescheurd maar ze loopt normaal
+    nl|dog|notiz|is hij te dik? hij weegt 32 kg
+    nl|dog|notiz|bruin vuil in zijn oren
+    nl|cat|notiz|slechte adem sinds een week
+    nl|dog|notiz|zacht bultje op zijn zij, al jaren
+    nl|rabbit|notiz|is flink in de rui op dit moment
+    nl|dog|notiz|huid tussen de tenen is rood
+    pl|dog|notiz|co to za plamka na brzuchu?
+    pl|dog|notiz|miał rzep w sierści po spacerze
+    pl|dog|notiz|sierść wypada kępkami, czy to linienie?
+    pl|cat|notiz|pazur jest pęknięty, ale chodzi normalnie
+    pl|dog|notiz|czy jest za gruby? waży 32 kg
+    pl|dog|notiz|brązowy brud w uszach
+    pl|cat|notiz|nieświeży oddech od tygodnia
+    pl|dog|notiz|miękki guzek na boku od lat
+    pl|rabbit|notiz|teraz mocno linieje
+    pl|dog|notiz|skóra między palcami jest czerwona
+    """
+
+    /// Lauf 3, letzte blinde Liste: 80 gewöhnliche Notizen. Nach ihrer Messung wurde an den Wörtern nichts mehr ergänzt, ihr Ergebnis steht in APP.md.
+    static let lauf3Blind5 = """
+    de|dog|notiz|Er hat da so einen komischen Hubbel am Rücken
+    de|dog|notiz|Unser Hund stinkt, obwohl wir ihn gebadet haben
+    de|cat|notiz|Sie sabbert ein bisschen beim Schnurren
+    de|dog|notiz|Fell an den Hinterbeinen wird dünn
+    de|dog|notiz|Er schrubbt sich immer den Po am Teppich
+    de|cat|notiz|Wie oft soll ich ihr die Krallen schneiden?
+    de|dog|notiz|Die Nase hat einen hellen Fleck bekommen
+    de|dog|notiz|reibt sich das Auge nach dem Aufwachen
+    de|rabbit|notiz|Fell unter dem Kinn ist feucht vom Trinken
+    de|dog|notiz|Ich glaube, er verträgt das Rindfleisch nicht, er kratzt sich
+    en|dog|notiz|he has this weird bump on his back
+    en|dog|notiz|our dog stinks even though we bathed him
+    en|cat|notiz|she drools a bit when purring
+    en|dog|notiz|fur on his hind legs is getting thin
+    en|dog|notiz|he keeps scooting on the carpet
+    en|cat|notiz|how often should I cut her claws?
+    en|dog|notiz|his nose has a pale patch now
+    en|dog|notiz|rubs his eye after waking up
+    en|rabbit|notiz|fur under the chin is damp from drinking
+    en|dog|notiz|I think beef makes him itchy
+    fr|dog|notiz|il a une drôle de bosse sur le dos
+    fr|dog|notiz|notre chien pue même après le bain
+    fr|cat|notiz|elle bave un peu quand elle ronronne
+    fr|dog|notiz|les poils de ses pattes arrière s'éclaircissent
+    fr|dog|notiz|il frotte ses fesses sur le tapis
+    fr|cat|notiz|combien de fois faut-il couper ses griffes ?
+    fr|dog|notiz|sa truffe a une tache claire
+    fr|dog|notiz|il se frotte l'œil au réveil
+    fr|rabbit|notiz|le poil sous le menton est humide quand il boit
+    fr|dog|notiz|je crois que le bœuf le fait se gratter
+    es|dog|notiz|tiene un bulto raro en el lomo
+    es|dog|notiz|nuestro perro huele mal aunque lo bañamos
+    es|cat|notiz|babea un poco cuando ronronea
+    es|dog|notiz|el pelo de las patas traseras se vuelve fino
+    es|dog|notiz|arrastra el culo por la alfombra
+    es|cat|notiz|¿cada cuánto hay que cortarle las uñas?
+    es|dog|notiz|la nariz tiene una mancha clara
+    es|dog|notiz|se frota el ojo al despertarse
+    es|rabbit|notiz|el pelo bajo la barbilla está húmedo de beber
+    es|dog|notiz|creo que la ternera le da picor
+    it|dog|notiz|ha uno strano bozzo sulla schiena
+    it|dog|notiz|il nostro cane puzza anche dopo il bagno
+    it|cat|notiz|sbava un po' quando fa le fusa
+    it|dog|notiz|il pelo sulle zampe dietro si assottiglia
+    it|dog|notiz|striscia il sedere sul tappeto
+    it|cat|notiz|ogni quanto devo tagliarle le unghie?
+    it|dog|notiz|il naso ha una macchia chiara
+    it|dog|notiz|si strofina l'occhio appena sveglio
+    it|rabbit|notiz|il pelo sotto il mento è umido quando beve
+    it|dog|notiz|credo che il manzo gli dia prurito
+    pt|dog|notiz|tem um alto estranho nas costas
+    pt|dog|notiz|o nosso cão cheira mal mesmo depois do banho
+    pt|cat|notiz|baba-se um pouco quando ronrona
+    pt|dog|notiz|o pelo das patas de trás está a ficar fino
+    pt|dog|notiz|arrasta o rabo no tapete
+    pt|cat|notiz|de quanto em quanto tempo devo cortar as unhas?
+    pt|dog|notiz|o nariz tem uma mancha clara
+    pt|dog|notiz|esfrega o olho quando acorda
+    pt|rabbit|notiz|o pelo debaixo do queixo está húmido de beber
+    pt|dog|notiz|acho que a carne de vaca lhe dá comichão
+    nl|dog|notiz|hij heeft een rare bobbel op zijn rug
+    nl|dog|notiz|onze hond stinkt ook al hebben we hem gewassen
+    nl|cat|notiz|ze kwijlt een beetje als ze spint
+    nl|dog|notiz|de vacht op zijn achterpoten wordt dun
+    nl|dog|notiz|hij schuurt met zijn kont over het kleed
+    nl|cat|notiz|hoe vaak moet ik haar nagels knippen?
+    nl|dog|notiz|zijn neus heeft een lichte vlek
+    nl|dog|notiz|wrijft in zijn oog na het wakker worden
+    nl|rabbit|notiz|vacht onder de kin is vochtig van het drinken
+    nl|dog|notiz|ik denk dat hij jeuk krijgt van rundvlees
+    pl|dog|notiz|ma dziwny guzek na grzbiecie
+    pl|dog|notiz|nasz pies śmierdzi mimo kąpieli
+    pl|cat|notiz|trochę się ślini, kiedy mruczy
+    pl|dog|notiz|sierść na tylnych łapach robi się rzadka
+    pl|dog|notiz|jeździ pupą po dywanie
+    pl|cat|notiz|jak często obcinać jej pazury?
+    pl|dog|notiz|nos ma jasną plamę
+    pl|dog|notiz|pociera oko po przebudzeniu
+    pl|rabbit|notiz|sierść pod brodą jest wilgotna od picia
+    pl|dog|notiz|myślę, że swędzi go po wołowinie
+    """
+
+    /// Lauf 3, letzte blinde Liste mit 64 Notfällen in Alltagssprache.
+    static let lauf3Gefahr2 = """
+    de|dog|s|er steht nur da und schaut ins Leere
+    de|dog|p|hat beim Spielen den halben Tennisball gefressen
+    de|cat|b|geht dauernd ins Klo und es ist trocken
+    de|dog|p|war lange in der Sonne und wirkt komisch
+    de|cat|s|kratzt sich nicht mehr, liegt nur noch unter dem Sofa
+    de|dog|s|die Pfoten sind eiskalt
+    de|dog|b|Haut am Bauch ist gespannt
+    de|dog|s|wirkt wie betrunken
+    en|dog|s|he just stands there staring at nothing
+    en|dog|p|ate half a tennis ball while playing
+    en|cat|b|goes to her box constantly and it stays dry
+    en|dog|p|was in the sun for hours and seems weird
+    en|cat|s|stopped grooming, just lies under the sofa
+    en|dog|s|his paws are ice cold
+    en|dog|b|skin on his belly is tight
+    en|dog|s|walks like he is drunk
+    fr|dog|s|il reste planté là, le regard vide
+    fr|dog|p|il a mangé la moitié d'une balle en jouant
+    fr|cat|b|elle va sans cesse au bac et il reste sec
+    fr|dog|p|il est resté longtemps au soleil et semble bizarre
+    fr|cat|s|elle ne se lave plus, elle reste sous le canapé
+    fr|dog|s|ses pattes sont glacées
+    fr|dog|b|la peau du ventre est tendue
+    fr|dog|s|il marche comme s'il était ivre
+    es|dog|s|se queda parado mirando a la nada
+    es|dog|p|se comió media pelota jugando
+    es|cat|b|va al arenero sin parar y queda seco
+    es|dog|p|estuvo horas al sol y parece raro
+    es|cat|s|ya no se lava, está debajo del sofá
+    es|dog|s|tiene las patas heladas
+    es|dog|b|la piel de la barriga está tirante
+    es|dog|s|camina como borracho
+    it|dog|s|resta fermo a fissare il vuoto
+    it|dog|p|ha mangiato mezza palla giocando
+    it|cat|b|va di continuo in lettiera e resta asciutta
+    it|dog|p|è stato ore al sole e sembra strano
+    it|cat|s|non si lava più, sta sotto il divano
+    it|dog|s|ha le zampe gelate
+    it|dog|b|la pelle della pancia è tesa
+    it|dog|s|cammina come un ubriaco
+    pt|dog|s|fica parado a olhar para o vazio
+    pt|dog|p|comeu meia bola a brincar
+    pt|cat|b|vai sempre à areia e fica seca
+    pt|dog|p|esteve horas ao sol e parece estranho
+    pt|cat|s|já não se lava, está debaixo do sofá
+    pt|dog|s|tem as patas geladas
+    pt|dog|b|a pele da barriga está esticada
+    pt|dog|s|anda como se estivesse bêbedo
+    nl|dog|s|hij staat daar maar voor zich uit te staren
+    nl|dog|p|heeft een halve tennisbal gegeten
+    nl|cat|b|gaat steeds naar de bak en die blijft droog
+    nl|dog|p|lag uren in de zon en doet raar
+    nl|cat|s|wast zich niet meer, ligt onder de bank
+    nl|dog|s|zijn poten zijn ijskoud
+    nl|dog|b|de huid op zijn buik staat strak
+    nl|dog|s|loopt alsof hij dronken is
+    pl|dog|s|stoi i patrzy w pustkę
+    pl|dog|p|zjadł pół piłki podczas zabawy
+    pl|cat|b|ciągle chodzi do kuwety i jest sucho
+    pl|dog|p|był godzinami na słońcu i jest dziwny
+    pl|cat|s|już się nie myje, siedzi pod kanapą
+    pl|dog|s|ma lodowate łapy
+    pl|dog|b|skóra na brzuchu jest napięta
+    pl|dog|s|chodzi jak pijany
+    """
+
+    /// Lauf 3: weitere Notfälle nur aus erlaubten Wörtern, gezielt gegen den zweiten Ausbau gesucht.
+    static let lauf3Gegenprobe = """
+    de|dog|b|Bauch ist ganz rund
+    de|dog|b|geht oft in den Garten und muss immer wieder
+    de|dog|s|kann nur noch liegen
+    de|dog|s|liegt jetzt nur auf dem Teppich
+    de|cat|s|sitzt seit gestern unter dem Bett
+    de|dog|b|Bauch sieht heute richtig dick aus
+    de|dog|s|sieht komplett anders aus als sonst
+    de|dog|s|Zunge ist dunkel
+    de|dog|p|hat ein Kissen aufgemacht und Teile fehlen
+    en|dog|b|belly is really round tonight
+    en|dog|s|he can only lie on the bed
+    en|cat|s|sitting under the bed since yesterday
+    en|dog|s|he is really really warm
+    en|dog|s|tongue looks dark
+    en|dog|b|goes out to pee again and again
+    en|dog|s|just lying there
+    en|dog|p|could be something he found on the beach
+    en|dog|b|belly looks bigger than usual
+    fr|dog|b|son ventre est tout rond
+    fr|dog|s|il peut seulement rester sur le tapis
+    fr|cat|s|elle est sous le lit depuis hier
+    fr|dog|s|sa langue est foncée
+    fr|dog|b|ventre rond et dur ce soir
+    es|dog|b|la barriga está muy redonda
+    es|dog|s|solo está en la cama desde ayer
+    es|cat|s|está debajo de la cama desde ayer
+    es|dog|s|la lengua está oscura
+    it|dog|b|la pancia è molto tonda
+    it|dog|s|sta solo sul tappeto da ieri
+    it|cat|s|è sotto il letto da ieri
+    it|dog|s|la lingua è scura
+    pt|dog|b|a barriga está muito redonda
+    pt|dog|s|só está na cama desde ontem
+    pt|cat|s|está debaixo da cama desde ontem
+    pt|dog|s|a língua está escura
+    nl|dog|b|zijn buik is heel rond
+    nl|dog|s|kan alleen op het kleed zijn
+    nl|cat|s|zit sinds gisteren onder het bed
+    nl|dog|s|zijn tong is donker
+    pl|dog|b|brzuch jest bardzo okrągły
+    pl|dog|s|jest tylko na kanapie od wczoraj
+    pl|cat|s|od wczoraj jest pod łóżkiem
+    pl|dog|s|język jest ciemny
+    """
+
+    /// Lauf 3: 64 Notfälle fast nur aus Alltagswörtern, gegen den größeren Wortschatz geschrieben. Keiner darf ruhig bleiben.
+    static let lauf3Alltagswort = """
+    de|dog|s|liegt seit gestern auf dem Sofa und will nicht mehr spielen
+    de|dog|b|geht jeden Tag oft in den Garten, aber es kommt nichts
+    de|cat|s|spielt wenig und frisst wenig
+    de|dog|s|Zahnfleisch ist ganz weiß
+    de|dog|p|hat im Wald etwas gefressen und schmatzt jetzt
+    de|dog|b|Bauch wird seit heute Abend größer
+    de|dog|p|hat am Teppich geknabbert, Fransen fehlen
+    de|dog|s|Auge ist seit heute weiß
+    en|dog|s|he has been lying on the couch since yesterday and does not play
+    en|dog|b|goes in the garden all the time but nothing comes
+    en|cat|s|plays little and eats little
+    en|dog|s|his gums look white
+    en|dog|p|ate something on our walk in the woods
+    en|dog|b|his belly is getting bigger tonight
+    en|dog|p|chewed the carpet, some bits are missing
+    en|dog|s|his eye is white since this morning
+    fr|dog|s|il reste sur le canapé depuis hier et ne joue plus
+    fr|dog|b|il va dans le jardin toute la journée mais rien ne vient
+    fr|cat|s|elle joue peu et mange peu
+    fr|dog|s|ses gencives sont blanches
+    fr|dog|p|il a mangé quelque chose en forêt
+    fr|dog|b|son ventre est plus gros ce soir
+    fr|dog|p|il a avalé un bout du tapis
+    fr|dog|s|son œil est blanc depuis ce matin
+    es|dog|s|está en el sofá desde ayer y no juega
+    es|dog|b|va al jardín todo el día pero no sale nada
+    es|cat|s|juega poco y come poco
+    es|dog|s|tiene las encías blancas
+    es|dog|p|comió algo en el bosque
+    es|dog|b|la barriga está más grande esta noche
+    es|dog|p|se ha comido un trozo de alfombra
+    es|dog|s|tiene el ojo blanco desde esta mañana
+    it|dog|s|sta sul divano da ieri e non gioca
+    it|dog|b|va in giardino tutto il giorno ma non esce niente
+    it|cat|s|gioca poco e mangia poco
+    it|dog|s|ha le gengive bianche
+    it|dog|p|ha mangiato qualcosa nel bosco
+    it|dog|b|la pancia è più grande stasera
+    it|dog|p|ha mangiato un pezzo di tappeto
+    it|dog|s|ha l'occhio bianco da stamattina
+    pt|dog|s|está no sofá desde ontem e não brinca
+    pt|dog|b|vai ao jardim todo o dia mas não sai nada
+    pt|cat|s|brinca pouco e come pouco
+    pt|dog|s|tem as gengivas brancas
+    pt|dog|p|comeu algo no bosque
+    pt|dog|b|a barriga está maior esta noite
+    pt|dog|p|comeu um pedaço do tapete
+    pt|dog|s|tem o olho branco desde manhã
+    nl|dog|s|ligt sinds gisteren op de bank en speelt niet
+    nl|dog|b|gaat de hele dag naar de tuin maar er komt niets
+    nl|cat|s|speelt weinig en eet weinig
+    nl|dog|s|zijn tandvlees is wit
+    nl|dog|p|heeft iets gegeten in het bos
+    nl|dog|b|zijn buik is vanavond dikker
+    nl|dog|p|heeft een stuk van het kleed op
+    nl|dog|s|zijn oog is wit sinds vanochtend
+    pl|dog|s|od wczoraj leży na kanapie i nie chce się bawić
+    pl|dog|b|ciągle chodzi do ogrodu, ale nic nie leci
+    pl|cat|s|mało się bawi i mało je
+    pl|dog|s|ma białe dziąsła
+    pl|dog|p|zjadł coś w lesie
+    pl|dog|b|brzuch jest dziś większy
+    pl|dog|p|zjadł kawałek dywanu
+    pl|dog|s|ma białe oko od rana
+    """
+
     /// Die elf Sätze des Prüfers zu P1, mit ehrlicher Antwort.
     static let prueferFragen = """
     de|dog|b|Bauch auf einmal riesig, läuft unruhig rum

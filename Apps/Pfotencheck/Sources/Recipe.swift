@@ -150,7 +150,9 @@ enum AppRecipe {
         "belly": "swollen hard belly or unproductive retching", "cat_food": "has not eaten for more than a day",
         "blood": "blood in urine, stool or vomit", "accident": "accident or fall from a height", "swallowed": "swallowed an object",
         "allergy": "swelling of the face or a sting in the mouth", "gums": "pale, blue or grey gums", "maggots": "maggots in the coat or a wound",
-        "ask_breath": "breathes hard, is unconscious or barely responsive", "ask_acute": "seizure, accident or cannot pass urine",
+        "black_stool": "black tarry stool", "discharge": "pus from the vulva or straining without giving birth", "yellow": "yellow skin, ears or eyes", "blind": "suddenly cannot see",
+        "ask_worse": "suddenly much worse than usual", "ask_event": "accident, fall, sting, swallowed something or got too hot",
+        "ask_belly": "swollen belly, straining or retching without result, or cannot urinate",
         "rabbit_food": "has not eaten for hours or passes no droppings", "bird_fluffed": "sits fluffed up on the cage floor"
     ]
 

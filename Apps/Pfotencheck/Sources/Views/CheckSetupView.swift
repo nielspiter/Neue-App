@@ -119,7 +119,7 @@ struct CheckSetupView: View {
         session.followUpOf = request.followUpOf
         if isFollowUp { step = .flags }
         isZoomed = zooms(to: session.area)
-        // Bildschirmfotos: `-shotSetup what|flags|general|emergency`; `note` = eine Notiz mit Gift führt zur Notfall-Seite, `ask` = zu den drei Fragen.
+        // Bildschirmfotos: `-shotSetup what|flags|general|emergency`; `note` = eine Notiz mit Gift führt zur Notfall-Seite, `ask` = zu den Nachfragen.
         if let raw = UserDefaults.standard.string(forKey: "shotSetup") {
             if raw == "ask" {
                 step = .general
