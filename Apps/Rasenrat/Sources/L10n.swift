@@ -17,7 +17,13 @@ enum AppLocale {
     /// Regionen, in denen die Sprache zu Hause ist; sonst gilt die erste.
     private static let homes: [String: [String]] = [
         "de": ["DE", "AT", "CH", "LI", "LU", "BE"],
-        "en": ["GB", "US", "IE", "CA", "AU", "NZ", "ZA"]
+        "en": ["GB", "US", "IE", "CA", "AU", "NZ", "ZA"],
+        "fr": ["FR", "BE", "CH", "LU", "CA"],
+        "es": ["ES", "MX", "AR", "CL", "UY", "PE", "CO"],
+        "it": ["IT", "CH"],
+        "pt": ["PT", "BR"],
+        "nl": ["NL", "BE"],
+        "pl": ["PL"]
     ]
 
     static func make(language: String, region: String?) -> Locale {

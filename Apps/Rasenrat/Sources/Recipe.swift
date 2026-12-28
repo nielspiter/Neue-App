@@ -53,7 +53,8 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        texts: ["error.notConfigured": T("core.error.notConfigured")]
     )
 
     /// Pflichtangabe des Kerns; gezeigt wird überall die eigene Seite `RasenPaywall`.

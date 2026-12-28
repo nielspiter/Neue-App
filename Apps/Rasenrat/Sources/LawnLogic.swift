@@ -52,6 +52,8 @@ enum Material: String, CaseIterable, Identifiable {
     }
 
     var step: Double { self == .lime ? 10 : 1 }
+    /// Nach dem Streuen Kinder und Tiere fernhalten.
+    var needsPetNote: Bool { self == .fertilizer || self == .lime }
     var isWater: Bool { self == .water }
 }
 
@@ -97,10 +99,20 @@ struct CareTask: Identifiable, Equatable {
     /// Passt besonders zu den gefundenen Problemen oder Sorgen.
     var isFocus = false
 
-    var titleKey: String { "care.\(id)" }
-    var detailKey: String { "care.\(id).d" }
+    /// Schritte, die nur ein Befund auslöst und die nur in diesem Monat gelten, auch außerhalb ihres Fensters im Kalender.
+    static let findingOnly: Set<String> = ["water_dry", "weeds_dig_now", "mow_right", "rinse"]
+
+    var isFindingOnly: Bool { Self.findingOnly.contains(id) }
+    var feedSlot: FeedSlot? { FeedSlot(rawValue: id) }
+
+    /// „water_dry“ heißt überall wie „water“, „weeds_dig_now“ wie „weeds_dig“.
+    static func textID(_ id: String) -> String { ["water_dry": "water", "weeds_dig_now": "weeds_dig"][id] ?? id }
+
+    private var textID: String { Self.textID(id) }
+    var titleKey: String { "care.\(textID)" }
+    var detailKey: String { "care.\(textID).d" }
     /// Als Aufforderung auf der Startseite: „Jetzt nachsäen“.
-    var nowKey: String { "care.\(id).now" }
+    var nowKey: String { "care.\(textID).now" }
 }
 
 /// Erzeugt den Pflegekalender passend zum Rasen. Alles auf dem Gerät, ohne KI.
@@ -115,20 +127,21 @@ enum CareCalendar {
         let weeds = problems.contains("weeds") || worries.contains("weeds")
         let bare = problems.contains("bare_patches") || problems.contains("dog_urine") || worries.contains("bare")
         let thin = problems.contains("thatch") || worries.contains("thin")
-        let patches = problems.contains("yellowing") || problems.contains("brown_patches") || problems.contains("drought")
-            || worries.contains("patches")
+        // „yellowing“ steht hier nur, wenn Nährstoffmangel wahrscheinlich ist (`Diagnosis`). Flecken allein heißen nicht „düngen“.
+        let hungry = problems.contains("yellowing")
+        let dry = problems.contains("drought") || worries.contains("patches")
         let grubs = problems.contains("grubs")
-        let compacted = problems.contains("compaction") || profile.use == .family
+        let compacted = problems.contains("compaction") || profile.use == .family || profile.soil == .clay
 
         var list: [CareTask] = [
             CareTask(id: "mower_service", months: [2], symbol: profile.mower == .robot ? "gearshape.2.fill" : "wrench.and.screwdriver.fill", material: nil),
             CareTask(id: "soil_test", months: [3], symbol: "testtube.2", material: moss ? .lime : nil, isFocus: moss),
             CareTask(id: "first_mow", months: [3, 4], symbol: "scissors", material: nil),
-            CareTask(id: "feed_spring", months: [4], symbol: "leaf.fill", material: .fertilizer, isFocus: thin || weeds || patches),
+            CareTask(id: "feed_spring", months: [4], symbol: "leaf.fill", material: .fertilizer, isFocus: thin || weeds || hungry),
             CareTask(id: "weeds_dig", months: [5, 6], symbol: "hand.raised.fill", material: nil, isFocus: weeds),
-            CareTask(id: "feed_summer", months: [6], symbol: "leaf.fill", material: .fertilizer),
-            CareTask(id: "water", months: [6, 7, 8], symbol: "drop.fill", material: .water, isFocus: patches),
-            CareTask(id: "feed_autumn", months: [9, 10], symbol: "leaf.fill", material: .fertilizer),
+            CareTask(id: "feed_summer", months: [6], symbol: "leaf.fill", material: .fertilizer, isFocus: hungry),
+            CareTask(id: "water", months: [6, 7, 8], symbol: "drop.fill", material: .water, isFocus: dry),
+            CareTask(id: "feed_autumn", months: [9, 10], symbol: "leaf.fill", material: .fertilizer, isFocus: hungry),
             CareTask(id: "leaves", months: [10, 11], symbol: "wind", material: nil),
             CareTask(id: "last_mow", months: [10, 11], symbol: "scissors", material: nil),
             CareTask(id: "winter_rest", months: [12, 1], symbol: "snowflake", material: nil)
@@ -137,9 +150,10 @@ enum CareCalendar {
         if profile.use != .new && (moss || thin || profile.use == .ornamental) {
             list.append(CareTask(id: "scarify", months: [4, 5], symbol: "line.3.horizontal.decrease", material: nil, isFocus: moss || thin))
         }
-        if bare || thin || moss || profile.use == .new || profile.use == .shade {
+        // Neuer Rasen ist schon gesät oder verlegt: nur Lücken nachsäen. Die Neuansaat steht im Mengenrechner.
+        if bare || thin || moss || profile.use == .shade {
             list.append(CareTask(id: "overseed", months: [4, 5, 9], symbol: "circle.grid.cross.fill",
-                                 material: profile.use == .new ? .seedNew : .seedRepair, isFocus: bare || profile.use == .new))
+                                 material: .seedRepair, isFocus: bare))
         }
         if compacted {
             list.append(CareTask(id: "aerate", months: [9], symbol: "square.stack.3d.down.forward.fill", material: nil, isFocus: problems.contains("compaction")))
@@ -176,6 +190,9 @@ enum CareCalendar {
         var seen = Set<Int>()
         return shifted.filter { seen.insert($0).inserted }
     }
+
+    /// Wachstumszeit, April bis Oktober, auf der Südhalbkugel um sechs Monate verschoben.
+    static func isGrowing(_ month: Int, southern: Bool) -> Bool { (4...10).contains(Hemisphere.shift(month, southern: southern)) }
 
     /// Aufgaben in diesem Monat.
     static func tasks(in month: Int, of all: [CareTask]) -> [CareTask] {
@@ -242,8 +259,15 @@ enum CareCalendar {
         marks.contains(markKey(task, year: year, month: month))
     }
 
+    /// Ein Fenster über den Jahreswechsel gehört zu dem Jahr, in dem es beginnt: Winterruhe im Januar hakt nicht den Dezember ab.
     static func markKey(_ task: CareTask, year: Int, month: Int) -> String {
-        CareMark.key(task.id, year, window: windowIndex(task.months, month: month))
+        if task.isFindingOnly { return CareMark.key(task.id, year, window: month) }
+        let all = windows(task.months), index = windowIndex(task.months, month: month)
+        if all.indices.contains(index), let position = all[index].firstIndex(of: month), let first = all[index].first,
+           position > 0, month < first {
+            return CareMark.key(task.id, year - 1, window: index)
+        }
+        return CareMark.key(task.id, year, window: index)
     }
 }
 
@@ -258,24 +282,56 @@ struct MainStep: Equatable {
         "moss": ["scarify", "overseed", "soil_test"],
         "thatch": ["scarify", "overseed"],
         "bare_patches": ["overseed"],
-        "dog_urine": ["overseed", "water"],
+        "dog_urine": ["overseed"],
         "yellowing": ["feed_spring", "feed_summer", "feed_autumn"],
-        "brown_patches": ["water", "overseed"],
+        // Braune Stellen haben viele Ursachen; `Diagnosis` macht daraus das passende Problem.
+        "brown_patches": [],
         "drought": ["water"],
         "weeds": ["weeds_dig"],
         "grubs": ["nematodes"],
         "compaction": ["aerate"],
         "too_much_shade": ["shade_cut", "overseed"],
-        "mowing": ["first_mow", "last_mow"]
+        "mowing": ["mow_right"]
     ]
 
-    static func make(analysis: LawnAnalysis, profile: LawnProfile, month: Int, southern: Bool) -> MainStep? {
-        var kinds = analysis.problems.map(\.kind)
-        if kinds.isEmpty && !analysis.weeds.isEmpty { kinds = ["weeds"] }
+    /// Schritte, die bei passendem Befund in der ganzen Wachstumszeit sofort gelten, nicht erst im Fenster des Kalenders.
+    private static func immediate(_ kind: String, tasks: [CareTask], month: Int, southern: Bool) -> MainStep? {
+        let growing = CareCalendar.isGrowing(month, southern: southern)
+        func inWindow(_ id: String) -> CareTask? { tasks.first { $0.id == id && $0.months.contains(month) } }
+        func extra(_ id: String, _ symbol: String, _ material: Material? = nil) -> MainStep {
+            MainStep(task: CareTask(id: id, months: [month], symbol: symbol, material: material, isFocus: true), monthsAway: 0)
+        }
+        switch kind {
+        case "drought":
+            if let task = inWindow("water") { return MainStep(task: task, monthsAway: 0) }
+            return growing ? extra("water_dry", "drop.fill", .water) : nil
+        case "weeds":
+            if let task = inWindow("weeds_dig") { return MainStep(task: task, monthsAway: 0) }
+            return growing ? extra("weeds_dig_now", "hand.raised.fill") : nil
+        case "mowing":
+            return growing ? extra("mow_right", "scissors") : nil
+        case "dog_urine":
+            if let task = inWindow("overseed") { return MainStep(task: task, monthsAway: 0) }
+            return growing ? extra("rinse", "drop.fill") : nil
+        default:
+            return nil
+        }
+    }
+
+    /// - Parameter isFresh: Der Befund ist höchstens sechs Wochen alt. Trockenheit und Schnitt gelten danach nicht mehr.
+    static func make(analysis: LawnAnalysis, profile: LawnProfile, month: Int, southern: Bool, answer: SpotAnswer? = nil,
+                     recentlyFed: Bool = false, isFresh: Bool = true) -> MainStep? {
+        let diagnosis = Diagnosis.make(analysis, answer: answer, recentlyFed: recentlyFed)
+        // Erst die Antwort, dann der Rat.
+        guard !diagnosis.asks else { return nil }
+        let kinds = isFresh ? diagnosis.kinds : diagnosis.kinds.filter { !Diagnosis.shortLived.contains($0) }
         let tasks = CareCalendar.tasks(profile: profile, problems: Set(kinds), southern: southern)
         func byID(_ id: String) -> CareTask? { tasks.first { $0.id == id } }
 
         for kind in kinds {
+            if isFresh, let step = immediate(kind, tasks: tasks, month: month, southern: southern) { return step }
+            // Bei Trockenheit und falschem Schnitt gibt es außerhalb der Wachstumszeit nichts zu tun.
+            if kind == "drought" || kind == "mowing" { continue }
             let candidates = (taskFor[kind] ?? []).compactMap(byID)
             // Unter den passenden Aufgaben die, deren Zeitfenster am nächsten liegt; bei Gleichstand die erste.
             if let best = candidates.enumerated().min(by: { lhs, rhs in
@@ -297,6 +353,24 @@ enum Spots {
         return checks.sorted { $0.date > $1.date }
             .map(\.spot)
             .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    }
+
+    /// Ein Verlauf gehört immer zu einer Stelle; verschiedene Stellen nebeneinander sähen wie eine Verbesserung aus.
+    struct Course: Identifiable {
+        var id: String { spot.lowercased() }
+        let spot: String
+        /// Älteste zuerst, höchstens sechs.
+        let checks: [LawnCheck]
+    }
+
+    /// Verläufe aller Stellen mit mindestens zwei Rasenfotos, zuletzt fotografierte zuerst. Leerer Name = ganzer Rasen.
+    static func courses(_ all: [LawnCheck]) -> [Course] {
+        let lawn = all.filter(\.countsForTraits).sorted { $0.date > $1.date }
+        var seen = Set<String>()
+        return lawn.map(\.spot).filter { seen.insert($0.lowercased()).inserted }.compactMap { spot in
+            let own = checks(spot, in: lawn)
+            return own.count >= 2 ? Course(spot: spot, checks: Array(own.suffix(6))) : nil
+        }
     }
 
     /// Prüfungen einer Stelle, älteste zuerst.

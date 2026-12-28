@@ -1,0 +1,131 @@
+{
+  "is_lawn": true,
+  "view": "spot",
+  "photo_quality": "good",
+  "reject_reason": "none",
+  "headline": "Musgo e terra nua junto à vedação",
+  "traits": {
+    "density": {
+      "level": "weak",
+      "reason": "À sombra vê-se terra entre a relva; ao sol o relvado é denso."
+    },
+    "color": {
+      "level": "good",
+      "reason": "Verde intenso, mesmo à sombra."
+    },
+    "moss": {
+      "level": "weak",
+      "reason": "Várias almofadas de musgo na faixa de sombra."
+    },
+    "weeds": {
+      "level": "good",
+      "reason": "Só algumas plantinhas junto à vedação."
+    }
+  },
+  "share_affected": "half",
+  "problems": [
+    {
+      "kind": "moss",
+      "severity": "medium",
+      "title": "Musgo",
+      "causes": [
+        {
+          "name": "pouca luz",
+          "likelihood": "likely",
+          "seen": "O musgo só cresce à sombra da vedação; ao sol, mesmo ao lado, o relvado é denso.",
+          "check": "Conta as horas de sol nesse sítio. Menos de quatro por dia é pouco para relva normal.",
+          "kind": "light"
+        },
+        {
+          "name": "solo compactado e húmido",
+          "likelihood": "possible",
+          "seen": "Entre a relva vê-se terra aberta e escura.",
+          "check": "Espeta uma pá: se custar e a água ficar parada depois da chuva, o solo está compactado.",
+          "kind": "compaction"
+        },
+        {
+          "name": "solo ácido",
+          "likelihood": "less_likely",
+          "seen": "Não se vê na foto.",
+          "check": "Um teste de solo do centro de jardinagem mostra o pH. Só depois aplicar cal.",
+          "kind": "acid_soil"
+        }
+      ]
+    },
+    {
+      "kind": "bare_patches",
+      "severity": "medium",
+      "title": "terra nua",
+      "causes": [
+        {
+          "name": "pouca luz",
+          "likelihood": "likely",
+          "seen": "As falhas estão na mesma faixa de sombra que o musgo.",
+          "check": "Compara com um sítio soalheiro: se lá a relva for densa, é da luz.",
+          "kind": "light"
+        }
+      ]
+    }
+  ],
+  "weeds": [
+    {
+      "name": "Trevo-branco",
+      "botanical": "Trifolium repens",
+      "confidence": "sure",
+      "spread": "some",
+      "indicator": "O trevo aparece muitas vezes quando falta azoto ao relvado.",
+      "solutions": [
+        {
+          "method": "care",
+          "step": "Cortar mais alto, a cerca de 4 a 5 cm, para a relva ficar mais densa"
+        },
+        {
+          "method": "natural",
+          "step": "Adubar; assim a relva abafa-o"
+        },
+        {
+          "method": "by_hand",
+          "step": "Rasgar os tufos maiores com o ancinho e ressemear a falha"
+        }
+      ]
+    },
+    {
+      "name": "Dente-de-leão",
+      "botanical": "Taraxacum officinale",
+      "confidence": "likely",
+      "spread": "single",
+      "indicator": "O dente-de-leão gosta de solos ricos e um pouco compactados.",
+      "solutions": [
+        {
+          "method": "by_hand",
+          "step": "Arrancar com a raiz toda"
+        },
+        {
+          "method": "care",
+          "step": "Cortar antes da floração para não se semear"
+        }
+      ]
+    }
+  ],
+  "not_from_photo": [
+    "Só uma análise mostra se o solo é ácido."
+  ],
+  "note": "",
+  "marks": [
+    {
+      "kind": "shade",
+      "x": 0.545,
+      "y": 0.5
+    },
+    {
+      "kind": "moss",
+      "x": 0.245,
+      "y": 0.375
+    },
+    {
+      "kind": "thin",
+      "x": 0.43,
+      "y": 0.7
+    }
+  ]
+}

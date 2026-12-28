@@ -21,7 +21,7 @@ struct CareCalendarView: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        let book = LawnBook(checks: checks, marks: marks, stand: stand)
+        let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
         NavigationStack(path: $path) {
             Group {
                 if isLarge { page(book) } else { page(book).bottomBar(fade: 12) { addButton } }
@@ -35,14 +35,17 @@ struct CareCalendarView: View {
         }
         .sheet(isPresented: $addingEntry) { DiaryEntrySheet() }
         .onAppear {
-            // Nur für Bildschirmfotos (`-shotCalc YES`, `-shotDiary YES`, `-shotMonth 4`, `-shotLane 4`).
+            // Nur für Bildschirmfotos (`-shotCalc YES`, `-shotMaterial lime`, `-shotYear YES`, `-shotDiary YES`, `-shotMonth 4`, `-shotLane 4`).
             let defaults = UserDefaults.standard
             if path.isEmpty, defaults.bool(forKey: "shotDiary") { path = [.diary] }
+            if path.isEmpty, defaults.bool(forKey: "shotYear") { path = [.year] }
             if lane == nil, (1...12).contains(defaults.integer(forKey: "shotLane")) { lane = defaults.integer(forKey: "shotLane") }
             if path.isEmpty, (1...12).contains(defaults.integer(forKey: "shotMonth")) {
                 path = [.month(defaults.integer(forKey: "shotMonth"), year: Heute.year)]
             }
-            if defaults.bool(forKey: "shotCalc"), calculatorMaterial == nil { calculatorMaterial = .fertilizer }
+            if defaults.bool(forKey: "shotCalc"), calculatorMaterial == nil {
+                calculatorMaterial = defaults.string(forKey: "shotMaterial").flatMap(Material.init(rawValue:)) ?? .fertilizer
+            }
         }
     }
 
@@ -69,7 +72,7 @@ struct CareCalendarView: View {
                 monthBlock(picked, state, book).padding(.top, 22)
                 links.padding(.top, 14)
                 calculator.padding(.top, 30)
-                ReminderToggle(tasks: book.tasks).wholeLine().padding(.top, 22)
+                ReminderToggle(tasks: book.tasks, done: book.markKeys).wholeLine().padding(.top, 22)
                 notes.wholeLine().padding(.top, 14)
             }
             .padding(.horizontal, Rasen.margin)
@@ -119,7 +122,9 @@ struct CareCalendarView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            ShareLink(item: PlanText.make(tasks: book.tasks, profile: book.profile, year: book.year)) {
+            ShareLink(item: PlanText.make(tasks: book.tasks, profile: book.profile, year: book.year) { task in
+                task.feedSlot.map { book.feedPlan($0) } ?? book.plan(task, wholeLawn: seedsWholeLawn)
+            }) {
                 RoundIcon(symbol: "square.and.arrow.up")
             }
             .buttonStyle(.plain)
@@ -195,11 +200,12 @@ struct CareCalendarView: View {
 struct YearListView: View {
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
+    @Query private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
 
     var body: some View {
-        let book = LawnBook(checks: checks, marks: marks, stand: stand)
+        let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
         ScrollView {
             VStack(spacing: 0) {
                 ForEach(1...12, id: \.self) { month in
@@ -229,11 +235,12 @@ struct MonthView: View {
     let year: Int
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
+    @Query private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
 
     var body: some View {
-        let book = LawnBook(checks: checks, marks: marks, stand: stand)
+        let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
         let steps = book.monthSteps(month, year: year, wholeLawn: seedsWholeLawn)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -311,12 +318,14 @@ struct MonthSteps: View {
             }
             .buttonStyle(.plain)
             .padding(.leading, -10)
-            .accessibilityLabel(done ? T("step.undo") : T("step.markDone", T(step.titleKey)))
+            // Ein Eintrag im Tagebuch lässt sich nur dort zurücknehmen.
+            .disabled(step.byDiary)
+            .accessibilityLabel(step.byDiary ? T("step.byDiary") : (done ? T("step.undo") : T("step.markDone", T(step.titleKey))))
             NavigationLink(value: Route.step(task.id, month: month, year: year)) {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(T(step.titleKey)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-                        if step.prep == nil { Text(detail(task)).font(.subheadline).foregroundStyle(Rasen.mute) }
+                        if step.prep == nil { Text(step.byDiary ? T("step.byDiary") : detail(task)).font(.subheadline).foregroundStyle(Rasen.mute) }
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -333,6 +342,7 @@ struct MonthSteps: View {
 
     /// Menge, wenn es eine gibt; dazu ob der Schritt zu diesem Rasen besonders passt.
     private func detail(_ task: CareTask) -> String {
+        if month == book.month, year == book.year, let block = book.block(task) { return block.text }
         var parts: [String] = []
         if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
             parts.append(T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area)))
@@ -345,8 +355,13 @@ struct MonthSteps: View {
 }
 
 /// Mengenrechner: Fläche bestätigen, Wert von der Packung einstellen, Gesamtmenge mit Warnung bei zu viel.
+/// Beim Dünger zählt der Stickstoff: Gehalt und Art der Packung einstellen, mehr als die Grenze lässt sich nicht wählen.
 struct CalculatorView: View {
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
+    @Query private var marks: [CareMark]
+    @Query private var entries: [DiaryEntry]
+    @AppStorage(Stand.key) private var stand = 0
     let material: Material
 
     @State private var area: Double = LawnProfile(answers: OnboardingStore.load()).area
@@ -357,26 +372,18 @@ struct CalculatorView: View {
         _perSquareMeter = State(initialValue: PackValue.value(material))
     }
 
-    private var result: Calculator.Result { Calculator.compute(material, perSquareMeter: perSquareMeter, area: area) }
     private var unit: String { material.isWater ? T("calc.unit.water") : T("calc.unit.grams") }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    let parts = Calculator.parts(material, total: result.total)
-                    BigNumber(parts.value, parts.unit, size: 72)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(T("calc.total")) \(parts.value) \(parts.unit)")
-                    if result.warns { note(T("calc.warn.\(material.rawValue)"), color: Rasen.warn).padding(.bottom, 8) }
-                    stepper(T("calc.area"), "\(Calculator.number(area)) m²", value: $area, range: 5...20_000, step: area >= 500 ? 50 : 5)
-                    Hairline()
-                    stepper(T("calc.per"), "\(Int(perSquareMeter)) \(unit)", value: $perSquareMeter, range: material.range, step: material.step)
-                    note(T("calc.per.footer", Int(material.perSquareMeter), unit), color: Rasen.mute).padding(.bottom, 12)
+                    if material == .fertilizer { fertilizer } else { simple }
                     Hairline()
                     Text(T("calc.hint.\(material.rawValue)")).font(.body).foregroundStyle(Rasen.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 14)
+                    if material.needsPetNote { SafetyNotes(iron: material == .fertilizer).padding(.top, 10) }
                 }
                 .padding(.horizontal, Rasen.margin)
                 .padding(.bottom, 24)
@@ -389,6 +396,47 @@ struct CalculatorView: View {
                 PackValue.save(new, for: material)
                 Stand.bump()
             }
+        }
+    }
+
+    private func total(_ result: Calculator.Result) -> some View {
+        let parts = Calculator.parts(material, total: result.total)
+        return BigNumber(parts.value, parts.unit, size: 72)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(T("calc.total")) \(parts.value) \(parts.unit)")
+    }
+
+    private var areaStepper: some View {
+        stepper(T("calc.area"), "\(Calculator.number(area)) m²", value: $area, range: 5...20_000, step: area >= 500 ? 50 : 5)
+    }
+
+    @ViewBuilder private var simple: some View {
+        let result = Calculator.compute(material, perSquareMeter: perSquareMeter, area: area)
+        total(result)
+        if result.warns { note(T("calc.warn.\(material.rawValue)"), color: Rasen.warn).padding(.bottom, 8) }
+        areaStepper
+        Hairline()
+        stepper(T("calc.per"), "\(Int(perSquareMeter)) \(unit)", value: $perSquareMeter, range: material.range, step: material.step)
+        note(T("calc.per.footer", Int(material.perSquareMeter), unit), color: Rasen.mute).padding(.bottom, 12)
+    }
+
+    /// Gerechnet für die Gabe, die jetzt oder als Nächstes dran ist.
+    @ViewBuilder private var fertilizer: some View {
+        let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
+        let slot = book.nextFeed
+        note(T("feed.for", T("care.\(slot.rawValue)")), color: Rasen.mute)
+        if let dose = book.feed.dose(slot), dose.grams > 0 {
+            total(StepPlan(material: .fertilizer, spot: nil, area: area, perSquareMeter: dose.grams, dose: dose).result)
+            if let task = book.tasks.first(where: { $0.feedSlot == slot }), let block = book.block(task) {
+                note(block.text, color: Rasen.warn).padding(.bottom, 8)
+            }
+            areaStepper
+            Hairline()
+            FeedSettings(dose: dose, year: book.feed).padding(.vertical, 12)
+        } else {
+            Text(FeedBlock.yearLimit.text).font(.body).foregroundStyle(Rasen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 12)
         }
     }
 
@@ -407,25 +455,27 @@ struct CalculatorView: View {
     }
 }
 
-/// Der Jahresplan als Text zum Teilen oder Drucken (frei, auch ohne Abo).
+/// Der Jahresplan als Text zum Teilen oder Drucken (frei, auch ohne Abo). Jede Gabe steht genau einmal mit Menge da.
 enum PlanText {
-    static func make(tasks: [CareTask], profile: LawnProfile, year: Int) -> String {
+    static func make(tasks: [CareTask], profile: LawnProfile, year: Int, plan: (CareTask) -> StepPlan?) -> String {
         var lines = [T("share.title", String(year)), T("share.sub", Int(profile.area), T("use.\(profile.use.rawValue)")), ""]
         for month in 1...12 {
             let monthTasks = CareCalendar.tasks(in: month, of: tasks)
             guard !monthTasks.isEmpty else { continue }
             lines.append(MonthName.long(month).uppercased())
-            for task in monthTasks {
-                var line = "• " + T(task.titleKey)
-                if let material = task.material, task.id != "soil_test" {
-                    let total = Calculator.compute(material, perSquareMeter: PackValue.value(material), area: profile.area).total
-                    line += " (" + Calculator.format(material, total: total) + ")"
-                }
-                lines.append(line)
-            }
+            for task in monthTasks { lines.append("• " + T(task.titleKey) + suffix(task, month: month, plan: plan)) }
             lines.append("")
         }
+        if tasks.contains(where: { $0.material == .water }) { lines += [T("water.ban"), ""] }
         lines.append(T("calendar.source", CareCalendar.tableVersion))
         return lines.joined(separator: "\n")
+    }
+
+    /// Menge im ersten Monat des Zeitfensters, danach „falls noch nicht erledigt“. Wasser gilt je Woche.
+    private static func suffix(_ task: CareTask, month: Int, plan: (CareTask) -> StepPlan?) -> String {
+        guard task.material != nil, let plan = plan(task) else { return "" }
+        let window = CareCalendar.windows(task.months).first { $0.contains(month) }
+        guard window?.first == month else { return plan.material.isWater ? "" : " (" + T("share.ifOpen") + ")" }
+        return " (" + T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area)) + ")"
     }
 }

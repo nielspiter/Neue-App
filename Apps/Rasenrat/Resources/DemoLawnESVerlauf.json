@@ -1,0 +1,109 @@
+[
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Ralo y pálido después del invierno",
+    "traits": {
+      "density": {
+        "level": "weak",
+        "reason": "Se ve tierra en varios sitios."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Se alternan zonas verdes y pajizas."
+      },
+      "moss": {
+        "level": "fair",
+        "reason": "Algunas manchas de musgo verde amarillento."
+      },
+      "weeds": {
+        "level": "fair",
+        "reason": "Algunas flores y rosetas de diente de león."
+      }
+    },
+    "share_affected": "quarter",
+    "problems": [
+      {
+        "kind": "moss",
+        "severity": "low",
+        "title": "Manchas de musgo",
+        "causes": [
+          {
+            "name": "suelo compactado y húmedo",
+            "likelihood": "possible",
+            "seen": "Musgo y tierra abierta están uno junto a otro.",
+            "check": "Clava una pala: si cuesta y el agua se encharca tras la lluvia, el suelo está compactado.",
+            "kind": "compaction"
+          }
+        ]
+      }
+    ],
+    "weeds": [],
+    "not_from_photo": [
+      "Solo un análisis muestra si el suelo es ácido."
+    ],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Más denso, algunas zonas aún claras",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Apenas se ve tierra."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Verde intenso con manchas más claras."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "No se ve musgo."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "No se ven malas hierbas."
+      }
+    },
+    "share_affected": "small",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Denso y de verde uniforme",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "La cubierta de hierba está cerrada."
+      },
+      "color": {
+        "level": "good",
+        "reason": "Verde uniforme."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "No se ve musgo."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "No se ven malas hierbas."
+      }
+    },
+    "share_affected": "none",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  }
+]

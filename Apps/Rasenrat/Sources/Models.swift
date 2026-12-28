@@ -33,8 +33,9 @@ struct LawnAnalysis: Codable, Equatable {
     /// Aufgeräumt: höchstens drei Probleme mit je höchstens drei Ursachen (wahrscheinlichste zuerst),
     /// höchstens vier Unkräuter, Lösungen biologisch zuerst, höchstens drei Fundstellen im Bild, jede Art einmal.
     var cleaned: LawnAnalysis {
-        var copy = self
-        copy.problems = Array(problems.prefix(3)).map { problem in
+        let source = withoutAllClear
+        var copy = source
+        copy.problems = Array(source.problems.prefix(3)).map { problem in
             var problem = problem
             problem.causes = Array(problem.causes
                 .filter { !$0.name.isEmpty }
@@ -48,12 +49,12 @@ struct LawnAnalysis: Codable, Equatable {
                 .map { $0.element })
             return problem
         }
-        copy.weeds = Array(weeds.prefix(4)).map { weed in
+        copy.weeds = Array(source.weeds.prefix(4)).map { weed in
             var weed = weed
             weed.solutions = WeedMethod.ordered(weed.solutions.filter { !$0.step.isEmpty })
             return weed
         }
-        copy.notFromPhoto = Array(notFromPhoto.filter { !$0.isEmpty }.prefix(3))
+        copy.notFromPhoto = Array(source.notFromPhoto.filter { !$0.isEmpty }.prefix(3))
         var seen = Set<PhotoMark.Kind>()
         copy.marks = marks.map { list in
             Array(list.filter { mark in
@@ -155,6 +156,8 @@ struct Weed: Codable, Equatable, Hashable, Identifiable {
     var spread: String
     var indicator: String
     var solutions: [WeedSolution]
+    /// „yes“, „possible“ oder „unknown“. Freiwillig: Ältere Antworten und Befunde haben das Feld nicht.
+    var toxic: String?
 }
 
 struct WeedSolution: Codable, Equatable, Hashable {
@@ -273,6 +276,8 @@ final class LawnCheck {
     var headline: String = ""
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
+    /// Antwort auf die Frage zu gelben oder braunen Stellen (`SpotAnswer`); leer = noch keine.
+    var answerRaw: String = ""
 
     init(analysis: LawnAnalysis, mode: CheckMode, spot: String, photo: Data?) {
         self.modeRaw = mode.rawValue
@@ -283,6 +288,7 @@ final class LawnCheck {
     }
 
     var mode: CheckMode { CheckMode(rawValue: modeRaw) ?? .lawn }
+    var answer: SpotAnswer? { SpotAnswer(rawValue: answerRaw) }
 
     var analysis: LawnAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(LawnAnalysis.self, from: $0) }

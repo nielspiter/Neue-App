@@ -200,6 +200,27 @@ enum DemoPhoto {
         Bundle.main.url(forResource: T("demo.file"), withExtension: "json").flatMap { try? Data(contentsOf: $0) }
     }
 
+    /// Beispiel-Befund als Antwort im Foto-Ablauf: nur in Testfassungen für Bildschirmfotos (`-seedDemo YES`, `-shotScan YES`).
+    static func shotResult(_ defaults: UserDefaults = .standard) -> Data? {
+        #if DEBUG
+        // `-shotNoService YES`: die ehrliche Meldung ohne Adresse des KI-Dienstes.
+        if defaults.bool(forKey: "shotNoService") { return nil }
+        return defaults.bool(forKey: "seedDemo") || defaults.bool(forKey: "shotScan")
+            ? (defaults.bool(forKey: "shotAsk") ? askJSON : resultJSON) : nil
+        #else
+        return nil
+        #endif
+    }
+
+    /// Für das Bild der kurzen Frage (`-shotAsk YES`): gelbe Stellen ohne klare Ursache.
+    private static var askJSON: Data? {
+        guard let data = resultJSON, var demo = try? JSONDecoder().decode(LawnAnalysis.self, from: data) else { return nil }
+        demo.headline = T("worry.patches")
+        demo.problems = [LawnProblem(kind: "yellowing", severity: "medium", title: T("mark.yellow"), causes: [])]
+        demo.marks = nil
+        return try? JSONEncoder().encode(demo)
+    }
+
     /// Dieselbe Stelle dreimal, als Beispiel für den Verlauf.
     static var courseJSON: Data? {
         Bundle.main.url(forResource: T("demo.file") + "Verlauf", withExtension: "json").flatMap { try? Data(contentsOf: $0) }

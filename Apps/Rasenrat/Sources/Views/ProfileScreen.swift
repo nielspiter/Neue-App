@@ -10,6 +10,7 @@ struct ProfileScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
+    @Query private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     @State private var profile = LawnProfile(answers: OnboardingStore.load())
     @State private var backupURL: URL?
@@ -24,7 +25,7 @@ struct ProfileScreen: View {
                 Section {
                     lawn.listRowSeparator(.hidden)
                     pickers
-                    ReminderToggle(tasks: LawnBook(checks: checks, marks: marks, stand: stand).tasks)
+                    ReminderToggle(tasks: book.tasks, done: book.markKeys)
                 }
                 backupSection
                 badgeSection
@@ -59,8 +60,21 @@ struct ProfileScreen: View {
             OnboardingStore.save(answers)
             Stand.bump()
         }
-        .onChange(of: stand) { _, _ in reload() }
+        .onChange(of: stand) { _, _ in
+            reload()
+            backupURL = nil
+        }
+        // Eine alte Sicherung nie weitergeben: Nach jeder Änderung und bei jedem Besuch wird neu geschrieben.
+        .onChange(of: contentStamp) { _, _ in backupURL = nil }
+        .onDisappear { backupURL = nil }
         .onAppear(perform: reload)
+    }
+
+    private var book: LawnBook { LawnBook(checks: checks, marks: marks, entries: entries, stand: stand) }
+
+    /// Ändert sich mit jedem Befund, Haken, Eintrag, Stellennamen und jeder Antwort.
+    private var contentStamp: [String] {
+        checks.map { "\($0.id)\($0.spot)\($0.answerRaw)" } + marks.map(\.key) + entries.map { "\($0.id)" }
     }
 
     /// Die Fläche lässt sich auch auf der Schritt-Seite ändern.
@@ -78,7 +92,7 @@ struct ProfileScreen: View {
                 .accessibilityHidden(true)
                 .padding(.top, 8)
             areaRow.padding(.top, 12)
-            Text(T("profile.area.sum", amount(.seedRepair), amount(.fertilizer)))
+            Text(T("profile.area.sum", amount(.seedRepair), book.feedPlan(book.nextFeed)?.text ?? "0 g"))
                 .font(.subheadline).foregroundStyle(Rasen.mute)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)

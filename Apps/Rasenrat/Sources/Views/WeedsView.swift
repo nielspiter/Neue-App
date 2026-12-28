@@ -7,6 +7,7 @@ struct WeedsView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
+    @Query private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     let onScan: (CheckMode, String) -> Void
 
@@ -14,7 +15,7 @@ struct WeedsView: View {
 
     var body: some View {
         let finds = WeedFind.collect(checks)
-        let tasks = LawnBook(checks: checks, marks: marks, stand: stand).tasks
+        let tasks = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand).tasks
         NavigationStack(path: $path) {
             Group {
                 if typeSize.isAccessibilitySize { page(finds, tasks) } else { page(finds, tasks).bottomBar(fade: 12) { button } }
@@ -22,6 +23,10 @@ struct WeedsView: View {
             .rasenPage()
             .toolbar(.hidden, for: .navigationBar)
             .rasenRoutes(onScan: onScan)
+        }
+        .onAppear {
+            // Nur für Bildschirmfotos (`-shotWeed YES`): das erste Unkraut im Einzelnen.
+            if path.isEmpty, UserDefaults.standard.bool(forKey: "shotWeed"), let first = finds.first { path = [.weed(first.id)] }
         }
     }
 
@@ -90,6 +95,11 @@ private struct WeedTile: View {
         VStack(alignment: .leading, spacing: 0) {
             WidePhoto(data: find.photo, showsExample: isExample || DemoPhoto.isSeeded)
             Text(find.weed.name).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink).wholeLine().padding(.top, 10)
+            // Wie sicher und ob giftig, schon in der Liste.
+            Text([T("confidence.\(find.weed.confidence)"), find.weed.warning.short].compactMap { $0 }.joined(separator: ", "))
+                .font(.subheadline.weight(find.weed.warning == .unknown ? .regular : .semibold))
+                .foregroundStyle(find.weed.warning == .unknown ? Rasen.mute : Rasen.warn)
+                .wholeLine()
             if let first = find.weed.solutions.first {
                 Text(first.step).font(.body).foregroundStyle(Rasen.ink).multilineTextAlignment(.leading).wholeLine()
                 SeasonBar(months: WeedSeason.months(for: first.kind, tasks: tasks)).wholeLine().padding(.top, 10)

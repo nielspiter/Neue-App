@@ -1,0 +1,131 @@
+{
+  "is_lawn": true,
+  "view": "spot",
+  "photo_quality": "good",
+  "reject_reason": "none",
+  "headline": "Mousse et terre nue près de la clôture",
+  "traits": {
+    "density": {
+      "level": "weak",
+      "reason": "À l’ombre, la terre apparaît entre les brins ; au soleil, le gazon est dense."
+    },
+    "color": {
+      "level": "good",
+      "reason": "Vert intense, même à l’ombre."
+    },
+    "moss": {
+      "level": "weak",
+      "reason": "Plusieurs coussins de mousse dans la bande d’ombre."
+    },
+    "weeds": {
+      "level": "good",
+      "reason": "Seulement quelques petites plantes près de la clôture."
+    }
+  },
+  "share_affected": "half",
+  "problems": [
+    {
+      "kind": "moss",
+      "severity": "medium",
+      "title": "Mousse",
+      "causes": [
+        {
+          "name": "trop peu de lumière",
+          "likelihood": "likely",
+          "seen": "La mousse ne pousse qu’à l’ombre de la clôture ; au soleil juste à côté, le gazon est dense.",
+          "check": "Compte les heures de soleil à cet endroit. Moins de quatre par jour, c’est trop peu pour un gazon normal.",
+          "kind": "light"
+        },
+        {
+          "name": "sol tassé et humide",
+          "likelihood": "possible",
+          "seen": "Entre les brins, on voit de la terre nue et sombre.",
+          "check": "Enfonce une bêche : si c’est dur et que l’eau stagne après la pluie, le sol est tassé.",
+          "kind": "compaction"
+        },
+        {
+          "name": "sol acide",
+          "likelihood": "less_likely",
+          "seen": "Impossible à voir sur la photo.",
+          "check": "Un test de sol de la jardinerie indique le pH. Ne chaule qu’ensuite.",
+          "kind": "acid_soil"
+        }
+      ]
+    },
+    {
+      "kind": "bare_patches",
+      "severity": "medium",
+      "title": "terre nue",
+      "causes": [
+        {
+          "name": "trop peu de lumière",
+          "likelihood": "likely",
+          "seen": "Les trous se trouvent dans la même bande d’ombre que la mousse.",
+          "check": "Compare avec un endroit ensoleillé : si l’herbe y est dense, c’est la lumière.",
+          "kind": "light"
+        }
+      ]
+    }
+  ],
+  "weeds": [
+    {
+      "name": "Trèfle blanc",
+      "botanical": "Trifolium repens",
+      "confidence": "sure",
+      "spread": "some",
+      "indicator": "Le trèfle apparaît souvent quand le gazon manque d’azote.",
+      "solutions": [
+        {
+          "method": "care",
+          "step": "Tondre plus haut, à 4 ou 5 cm environ, pour que l’herbe s’épaississe"
+        },
+        {
+          "method": "natural",
+          "step": "Fertiliser, l’herbe prend alors le dessus"
+        },
+        {
+          "method": "by_hand",
+          "step": "Déchirer les grosses touffes au râteau et regarnir le trou"
+        }
+      ]
+    },
+    {
+      "name": "Pissenlit",
+      "botanical": "Taraxacum officinale",
+      "confidence": "likely",
+      "spread": "single",
+      "indicator": "Le pissenlit aime les sols riches et plutôt tassés.",
+      "solutions": [
+        {
+          "method": "by_hand",
+          "step": "Extraire avec toute la racine"
+        },
+        {
+          "method": "care",
+          "step": "Tondre avant la floraison pour qu’il ne se ressème pas"
+        }
+      ]
+    }
+  ],
+  "not_from_photo": [
+    "Seule une analyse du sol montre s’il est acide."
+  ],
+  "note": "",
+  "marks": [
+    {
+      "kind": "shade",
+      "x": 0.545,
+      "y": 0.5
+    },
+    {
+      "kind": "moss",
+      "x": 0.245,
+      "y": 0.375
+    },
+    {
+      "kind": "thin",
+      "x": 0.43,
+      "y": 0.7
+    }
+  ]
+}

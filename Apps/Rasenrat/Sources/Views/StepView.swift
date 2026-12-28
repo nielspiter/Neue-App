@@ -14,13 +14,15 @@ struct StepView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
+    @Query private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
+    @State private var showsLime = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        let book = LawnBook(checks: checks, marks: marks, stand: stand)
+        let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
         if let task = book.tasks.first(where: { $0.id == taskID }) {
             page(task, book)
         } else {
@@ -41,10 +43,17 @@ struct StepView: View {
                     Text(MonthSpan.text(task.months)).font(.subheadline).foregroundStyle(Rasen.mute)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 2)
-                    if let plan = book.plan(task, wholeLawn: seedsWholeLawn) { amounts(task, plan, book).padding(.top, 14) }
+                    if let block = book.block(task) {
+                        Text(block.text).font(.body.weight(.semibold)).foregroundStyle(Rasen.warn)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 14)
+                    } else if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
+                        amounts(task, plan, book).padding(.top, 14)
+                    }
                     if isLarge { doneButton(task, book, isDone).padding(.top, 20) }
                     steps(task, book).padding(.top, 14)
                     if task.id == "soil_test" { limeNote.padding(.top, 12) }
+                    if task.feedSlot != nil || task.id == "soil_test" { SafetyNotes(iron: task.feedSlot != nil).padding(.top, 12) }
                 }
                 .padding(.horizontal, Rasen.margin)
                 .padding(.top, 10)
@@ -71,22 +80,38 @@ struct StepView: View {
     private func amounts(_ task: CareTask, _ plan: StepPlan, _ book: LawnBook) -> some View {
         let parts = plan.parts
         return VStack(alignment: .leading, spacing: 10) {
-            if StepPlan.allowsSpot(task), !book.seedSpot.isEmpty { scopeSwitch(book.seedSpot) }
+            if StepPlan.allowsSpot(task) { scopeSwitch(scopeName(book)) }
             BigNumber(parts.value, parts.unit, size: 84)
-            AmountStepper(value: T("plan.area", Int(plan.area)), hint: areaHint(plan),
-                          label: T("calc.area")) { up in changeArea(plan, up: up) }
-            AmountStepper(value: T(plan.material.isWater ? "plan.per.water" : "plan.per.grams", Int(plan.perSquareMeter)),
-                          hint: T("step.source.\(plan.material.rawValue)"), label: T("calc.per")) { up in changePer(plan, up: up) }
-            Text(plan.result.warns ? T("calc.warn.\(plan.material.rawValue)") : T("step.pack"))
-                .font(.footnote.weight(plan.result.warns ? .semibold : .regular))
-                .foregroundStyle(plan.result.warns ? Rasen.warn : Rasen.mute)
-                .fixedSize(horizontal: false, vertical: true)
+            if plan.spotParts.isEmpty {
+                AmountStepper(value: T("plan.area", Int(plan.area)), hint: T("step.area.lawn"),
+                              label: T("calc.area")) { up in changeArea(plan.area, up: up) }
+            }
+            ForEach(plan.spotParts) { part in
+                AmountStepper(value: T("plan.area", Int(part.area)), hint: areaHint(part),
+                              label: T("calc.area")) { up in changeSpot(part, up: up) }
+            }
+            if let dose = plan.dose { FeedSettings(dose: dose, year: book.feed) } else { packRow(plan) }
         }
     }
 
-    private func areaHint(_ plan: StepPlan) -> String {
-        guard let spot = plan.spot else { return T("step.area.lawn") }
-        return SpotArea.isSet(spot) ? T("step.area.spot", spot) : T("step.area.guess", spot)
+    @ViewBuilder private func packRow(_ plan: StepPlan) -> some View {
+        AmountStepper(value: T(plan.material.isWater ? "plan.per.water" : "plan.per.grams", Int(plan.perSquareMeter)),
+                      hint: T("step.source.\(plan.material.rawValue)"), label: T("calc.per")) { up in changePer(plan, up: up) }
+        Text(plan.result.warns ? T("calc.warn.\(plan.material.rawValue)") : T("step.pack"))
+            .font(.footnote.weight(plan.result.warns ? .semibold : .regular))
+            .foregroundStyle(plan.result.warns ? Rasen.warn : Rasen.mute)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func areaHint(_ part: SpotPart) -> String {
+        let name = part.name.isEmpty ? T("spot.affected") : part.name
+        return SpotArea.isSet(part.name) ? T("step.area.spot", name) : T("step.area.guess", name)
+    }
+
+    /// Name der einen betroffenen Stelle, sonst „Betroffene Stellen“.
+    private func scopeName(_ book: LawnBook) -> String {
+        let parts = book.seedParts
+        return parts.count == 1 && !parts[0].name.isEmpty ? parts[0].name : T("spot.affected")
     }
 
     /// „Am Zaun“ oder „Ganzer Rasen“.
@@ -123,17 +148,17 @@ struct StepView: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    private func changeArea(_ plan: StepPlan, up: Bool) {
-        let next = StepPlan.changedArea(plan.area, up: up)
-        if let spot = plan.spot {
-            SpotArea.save(next, for: spot)
-        } else {
-            var answers = OnboardingStore.load()
-            var profile = LawnProfile(answers: answers)
-            profile.area = max(next, 5)
-            profile.apply(to: &answers)
-            OnboardingStore.save(answers)
-        }
+    private func changeSpot(_ part: SpotPart, up: Bool) {
+        SpotArea.save(StepPlan.changedArea(part.area, up: up), for: part.name)
+        Stand.bump()
+    }
+
+    private func changeArea(_ area: Double, up: Bool) {
+        var answers = OnboardingStore.load()
+        var profile = LawnProfile(answers: answers)
+        profile.area = max(StepPlan.changedArea(area, up: up), 5)
+        profile.apply(to: &answers)
+        OnboardingStore.save(answers)
         Stand.bump()
     }
 
@@ -160,25 +185,44 @@ struct StepView: View {
     }
 
     private func stepLines(_ task: CareTask, _ book: LawnBook) -> [String] {
-        guard StepPlan.allowsSpot(task) else { return Sentences.split(T(task.detailKey)) }
-        var lines = [T("care.overseed.s1"), T("care.overseed.s2"), T("care.overseed.s3"), T("care.overseed.s4")]
-        if let analysis = book.latest?.analysis, !seedsWholeLawn || book.seedSpot.isEmpty, Advice.isShade(analysis, profile: book.profile) {
+        guard StepPlan.allowsSpot(task) else {
+            let soil = task.material == .water && ["sand", "clay"].contains(book.profile.soil.rawValue) ? [T("soil.water.\(book.profile.soil.rawValue)")] : []
+            return Sentences.split(T(task.detailKey)) + soil
+        }
+        var lines = [T("care.overseed.s1"), T("care.overseed.s2"), T("care.overseed.s3"), T("care.overseed.s4"), T("care.overseed.s5")]
+        if !seedsWholeLawn, book.seedsInShade {
             lines.insert(T("advice.sun"), at: 0)
         }
         return lines
     }
 
     private var limeNote: some View {
-        Text(T("calendar.limeAfterTest")).font(.subheadline).foregroundStyle(Rasen.mute)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("calendar.limeAfterTest")).font(.subheadline).foregroundStyle(Rasen.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 10)
+            Hairline()
+            // Direkt zur Menge, ohne Umweg über den Kalender.
+            Button { showsLime = true } label: { LinkRow(title: T("calc.title"), value: T("material.lime")) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("step.lime")
+            Hairline()
+        }
+        .sheet(isPresented: $showsLime) { CalculatorView(material: .lime).presentationDetents([.medium, .large]) }
     }
 
-    private func doneButton(_ task: CareTask, _ book: LawnBook, _ isDone: Bool) -> some View {
-        Button {
-            CareMarks.set(task, done: !isDone, month: month, year: year, marks: marks, context: context, badges: badges)
-            if !isDone { dismiss() }
-        } label: { Text(isDone ? T("step.undo") : T("step.markDone", T(task.titleKey))) }
-            .buttonStyle(PillStyle(kind: isDone ? .soft : .ink))
-            .accessibilityIdentifier("step.done")
+    @ViewBuilder private func doneButton(_ task: CareTask, _ book: LawnBook, _ isDone: Bool) -> some View {
+        if book.isByDiary(task, month: month, year: year) {
+            NavigationLink(value: Route.diary) { Text(T("step.byDiary")) }
+                .buttonStyle(PillStyle(kind: .soft))
+                .accessibilityIdentifier("step.done")
+        } else {
+            Button {
+                CareMarks.set(task, done: !isDone, month: month, year: year, marks: marks, context: context, badges: badges)
+                if !isDone { dismiss() }
+            } label: { Text(isDone ? T("step.undo") : T("step.markDone", T(task.titleKey))) }
+                .buttonStyle(PillStyle(kind: isDone ? .soft : .ink))
+                .accessibilityIdentifier("step.done")
+        }
     }
 }

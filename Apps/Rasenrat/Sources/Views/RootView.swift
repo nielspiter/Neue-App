@@ -7,6 +7,11 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
+    @Query private var marks: [CareMark]
+    @Query private var entries: [DiaryEntry]
+    @AppStorage(Stand.key) private var stand = 0
+    @AppStorage(CareReminders.storageKey) private var remindersOn = false
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var tab = "lawn"
     @State private var mode: CheckMode = .lawn
@@ -46,12 +51,24 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         }
         .fullScreenCover(isPresented: $showScan) { scanFlow }
+        // Erinnerungen folgen dem Plan: beim Start, beim Zurückkommen und nach jeder Änderung.
+        .task(id: reminderStamp) {
+            guard remindersOn, scenePhase != .background else { return }
+            let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
+            await CareReminders.refresh(book.tasks, done: book.markKeys)
+        }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
             start(.lawn, spot: DemoPhoto.isSeeded ? T("demo.spot") : "")
         }
+    }
+
+    private var reminderStamp: String {
+        guard remindersOn else { return "" }
+        let found = checks.map { "\($0.id)\($0.spot)\($0.answerRaw)" } + marks.map(\.key) + entries.map { "\($0.id)" }
+        return "\(stand) \(scenePhase == .background) \(Heute.year)-\(Heute.month) \(found.joined())"
     }
 
     private var scanFlow: some View {

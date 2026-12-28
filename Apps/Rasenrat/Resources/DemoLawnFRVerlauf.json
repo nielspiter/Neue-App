@@ -1,0 +1,109 @@
+[
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Clairsemé et pâle après l’hiver",
+    "traits": {
+      "density": {
+        "level": "weak",
+        "reason": "On voit de la terre à plusieurs endroits."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Du vert et des zones jaune paille alternent."
+      },
+      "moss": {
+        "level": "fair",
+        "reason": "Quelques taches de mousse vert-jaune."
+      },
+      "weeds": {
+        "level": "fair",
+        "reason": "Quelques fleurs et rosettes de pissenlit."
+      }
+    },
+    "share_affected": "quarter",
+    "problems": [
+      {
+        "kind": "moss",
+        "severity": "low",
+        "title": "Taches de mousse",
+        "causes": [
+          {
+            "name": "sol tassé et humide",
+            "likelihood": "possible",
+            "seen": "Mousse et terre nue sont côte à côte.",
+            "check": "Enfonce une bêche : si c’est dur et que l’eau stagne après la pluie, le sol est tassé.",
+            "kind": "compaction"
+          }
+        ]
+      }
+    ],
+    "weeds": [],
+    "not_from_photo": [
+      "Seule une analyse du sol montre s’il est acide."
+    ],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Plus dense, quelques zones encore pâles",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "On ne voit presque plus de terre."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Vert intense avec des taches plus claires."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Pas de mousse visible."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Pas de mauvaises herbes visibles."
+      }
+    },
+    "share_affected": "small",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Dense et d’un vert régulier",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Le tapis d’herbe est fermé."
+      },
+      "color": {
+        "level": "good",
+        "reason": "Vert régulier."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Pas de mousse visible."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Pas de mauvaises herbes visibles."
+      }
+    },
+    "share_affected": "none",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  }
+]

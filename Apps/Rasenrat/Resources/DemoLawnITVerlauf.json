@@ -1,0 +1,109 @@
+[
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Rado e pallido dopo l’inverno",
+    "traits": {
+      "density": {
+        "level": "weak",
+        "reason": "In più punti si vede la terra."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Si alternano zone verdi e color paglia."
+      },
+      "moss": {
+        "level": "fair",
+        "reason": "Qualche macchia di muschio verde-giallo."
+      },
+      "weeds": {
+        "level": "fair",
+        "reason": "Qualche fiore e rosetta di tarassaco."
+      }
+    },
+    "share_affected": "quarter",
+    "problems": [
+      {
+        "kind": "moss",
+        "severity": "low",
+        "title": "Macchie di muschio",
+        "causes": [
+          {
+            "name": "terreno compatto e umido",
+            "likelihood": "possible",
+            "seen": "Muschio e terra aperta sono uno accanto all’altra.",
+            "check": "Infila una vanga: se entra a fatica e l’acqua ristagna dopo la pioggia, il terreno è compatto.",
+            "kind": "compaction"
+          }
+        ]
+      }
+    ],
+    "weeds": [],
+    "not_from_photo": [
+      "Solo un test mostra se il terreno è acido."
+    ],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Più fitto, alcune zone ancora chiare",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Quasi non si vede più terra."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Verde intenso con macchie più chiare."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Nessun muschio visibile."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Nessuna erbaccia visibile."
+      }
+    },
+    "share_affected": "small",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Fitto e di un verde uniforme",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Il manto erboso è chiuso."
+      },
+      "color": {
+        "level": "good",
+        "reason": "Verde uniforme."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Nessun muschio visibile."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Nessuna erbaccia visibile."
+      }
+    },
+    "share_affected": "none",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  }
+]

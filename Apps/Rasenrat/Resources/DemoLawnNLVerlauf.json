@@ -1,0 +1,109 @@
+[
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Dun en bleek na de winter",
+    "traits": {
+      "density": {
+        "level": "weak",
+        "reason": "Op meerdere plekken is aarde te zien."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Groene en strokleurige plekken wisselen elkaar af."
+      },
+      "moss": {
+        "level": "fair",
+        "reason": "Enkele geelgroene mosvlekken."
+      },
+      "weeds": {
+        "level": "fair",
+        "reason": "Een paar bloemen en rozetten van paardenbloem."
+      }
+    },
+    "share_affected": "quarter",
+    "problems": [
+      {
+        "kind": "moss",
+        "severity": "low",
+        "title": "Mosvlekken",
+        "causes": [
+          {
+            "name": "verdichte, vochtige grond",
+            "likelihood": "possible",
+            "seen": "Mos en open aarde liggen naast elkaar.",
+            "check": "Steek er een spade in: gaat dat zwaar en blijft er na regen water staan, dan is de grond verdicht.",
+            "kind": "compaction"
+          }
+        ]
+      }
+    ],
+    "weeds": [],
+    "not_from_photo": [
+      "Alleen een bodemtest laat zien of de grond zuur is."
+    ],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Dichter, enkele plekken nog licht",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Nauwelijks nog aarde te zien."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Diepgroen met lichtere vlekken."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Geen mos te zien."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Geen onkruid te zien."
+      }
+    },
+    "share_affected": "small",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Dicht en gelijkmatig groen",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "De grasmat is gesloten."
+      },
+      "color": {
+        "level": "good",
+        "reason": "Gelijkmatig groen."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Geen mos te zien."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Geen onkruid te zien."
+      }
+    },
+    "share_affected": "none",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  }
+]

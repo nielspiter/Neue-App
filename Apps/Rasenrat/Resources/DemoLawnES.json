@@ -1,0 +1,131 @@
+{
+  "is_lawn": true,
+  "view": "spot",
+  "photo_quality": "good",
+  "reject_reason": "none",
+  "headline": "Musgo y tierra desnuda junto a la valla",
+  "traits": {
+    "density": {
+      "level": "weak",
+      "reason": "A la sombra se ve tierra entre la hierba; al sol el césped es denso."
+    },
+    "color": {
+      "level": "good",
+      "reason": "Verde intenso, también a la sombra."
+    },
+    "moss": {
+      "level": "weak",
+      "reason": "Varias almohadillas de musgo en la franja de sombra."
+    },
+    "weeds": {
+      "level": "good",
+      "reason": "Solo algunas plantitas junto a la valla."
+    }
+  },
+  "share_affected": "half",
+  "problems": [
+    {
+      "kind": "moss",
+      "severity": "medium",
+      "title": "Musgo",
+      "causes": [
+        {
+          "name": "muy poca luz",
+          "likelihood": "likely",
+          "seen": "El musgo crece solo a la sombra de la valla; al sol, justo al lado, el césped es denso.",
+          "check": "Cuenta las horas de sol en ese sitio. Menos de cuatro al día es poco para un césped normal.",
+          "kind": "light"
+        },
+        {
+          "name": "suelo compactado y húmedo",
+          "likelihood": "possible",
+          "seen": "Entre la hierba se ve tierra abierta y oscura.",
+          "check": "Clava una pala: si cuesta y el agua se encharca tras la lluvia, el suelo está compactado.",
+          "kind": "compaction"
+        },
+        {
+          "name": "suelo ácido",
+          "likelihood": "less_likely",
+          "seen": "No se puede ver en la foto.",
+          "check": "Un test de suelo del centro de jardinería muestra el pH. Encala solo después.",
+          "kind": "acid_soil"
+        }
+      ]
+    },
+    {
+      "kind": "bare_patches",
+      "severity": "medium",
+      "title": "tierra desnuda",
+      "causes": [
+        {
+          "name": "muy poca luz",
+          "likelihood": "likely",
+          "seen": "Los huecos están en la misma franja de sombra que el musgo.",
+          "check": "Compara con un sitio soleado: si allí la hierba es densa, es por la luz.",
+          "kind": "light"
+        }
+      ]
+    }
+  ],
+  "weeds": [
+    {
+      "name": "Trébol blanco",
+      "botanical": "Trifolium repens",
+      "confidence": "sure",
+      "spread": "some",
+      "indicator": "El trébol suele aparecer cuando al césped le falta nitrógeno.",
+      "solutions": [
+        {
+          "method": "care",
+          "step": "Segar más alto, a unos 4 o 5 cm, para que la hierba se espese"
+        },
+        {
+          "method": "natural",
+          "step": "Abonar; así la hierba lo desplaza"
+        },
+        {
+          "method": "by_hand",
+          "step": "Romper las matas grandes con el rastrillo y resembrar el hueco"
+        }
+      ]
+    },
+    {
+      "name": "Diente de león",
+      "botanical": "Taraxacum officinale",
+      "confidence": "likely",
+      "spread": "single",
+      "indicator": "Al diente de león le gustan los suelos ricos y algo compactados.",
+      "solutions": [
+        {
+          "method": "by_hand",
+          "step": "Sacarlo con toda la raíz"
+        },
+        {
+          "method": "care",
+          "step": "Segar antes de que florezca para que no se siembre"
+        }
+      ]
+    }
+  ],
+  "not_from_photo": [
+    "Solo un análisis muestra si el suelo es ácido."
+  ],
+  "note": "",
+  "marks": [
+    {
+      "kind": "shade",
+      "x": 0.545,
+      "y": 0.5
+    },
+    {
+      "kind": "moss",
+      "x": 0.245,
+      "y": 0.375
+    },
+    {
+      "kind": "thin",
+      "x": 0.43,
+      "y": 0.7
+    }
+  ]
+}

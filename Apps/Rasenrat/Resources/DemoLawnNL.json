@@ -1,0 +1,131 @@
+{
+  "is_lawn": true,
+  "view": "spot",
+  "photo_quality": "good",
+  "reject_reason": "none",
+  "headline": "Mos en kale aarde bij het hek",
+  "traits": {
+    "density": {
+      "level": "weak",
+      "reason": "In de schaduw zie je aarde tussen de sprieten; in de zon is het gazon dicht."
+    },
+    "color": {
+      "level": "good",
+      "reason": "Diepgroen, ook in de schaduw."
+    },
+    "moss": {
+      "level": "weak",
+      "reason": "Meerdere moskussens in de schaduwstrook."
+    },
+    "weeds": {
+      "level": "good",
+      "reason": "Alleen wat losse plantjes bij het hek."
+    }
+  },
+  "share_affected": "half",
+  "problems": [
+    {
+      "kind": "moss",
+      "severity": "medium",
+      "title": "Mos",
+      "causes": [
+        {
+          "name": "te weinig licht",
+          "likelihood": "likely",
+          "seen": "Het mos groeit alleen in de schaduw van het hek; in de zon ernaast is het gazon dicht.",
+          "check": "Tel de zonuren op deze plek. Minder dan vier per dag is te weinig voor gewoon gras.",
+          "kind": "light"
+        },
+        {
+          "name": "verdichte, vochtige grond",
+          "likelihood": "possible",
+          "seen": "Tussen de sprieten ligt open, donkere aarde.",
+          "check": "Steek er een spade in: gaat dat zwaar en blijft er na regen water staan, dan is de grond verdicht.",
+          "kind": "compaction"
+        },
+        {
+          "name": "zure grond",
+          "likelihood": "less_likely",
+          "seen": "Niet te zien op de foto.",
+          "check": "Een bodemtest uit het tuincentrum toont de pH. Pas daarna kalken.",
+          "kind": "acid_soil"
+        }
+      ]
+    },
+    {
+      "kind": "bare_patches",
+      "severity": "medium",
+      "title": "kale aarde",
+      "causes": [
+        {
+          "name": "te weinig licht",
+          "likelihood": "likely",
+          "seen": "De gaten liggen in dezelfde schaduwstrook als het mos.",
+          "check": "Vergelijk met een zonnige plek: is het gras daar dicht, dan ligt het aan het licht.",
+          "kind": "light"
+        }
+      ]
+    }
+  ],
+  "weeds": [
+    {
+      "name": "Witte klaver",
+      "botanical": "Trifolium repens",
+      "confidence": "sure",
+      "spread": "some",
+      "indicator": "Klaver komt vaak als het gazon stikstof tekortkomt.",
+      "solutions": [
+        {
+          "method": "care",
+          "step": "Hoger maaien, ongeveer 4 tot 5 cm, zodat het gras dichter wordt"
+        },
+        {
+          "method": "natural",
+          "step": "Bemesten, dan verdringt het gras de klaver"
+        },
+        {
+          "method": "by_hand",
+          "step": "Grotere pollen met de hark openscheuren en het gat inzaaien"
+        }
+      ]
+    },
+    {
+      "name": "Paardenbloem",
+      "botanical": "Taraxacum officinale",
+      "confidence": "likely",
+      "spread": "single",
+      "indicator": "Paardenbloem houdt van voedselrijke, eerder verdichte grond.",
+      "solutions": [
+        {
+          "method": "by_hand",
+          "step": "Met de hele wortel uitsteken"
+        },
+        {
+          "method": "care",
+          "step": "Voor de bloei maaien, zodat ze zich niet uitzaait"
+        }
+      ]
+    }
+  ],
+  "not_from_photo": [
+    "Alleen een bodemtest laat zien of de grond zuur is."
+  ],
+  "note": "",
+  "marks": [
+    {
+      "kind": "shade",
+      "x": 0.545,
+      "y": 0.5
+    },
+    {
+      "kind": "moss",
+      "x": 0.245,
+      "y": 0.375
+    },
+    {
+      "kind": "thin",
+      "x": 0.43,
+      "y": 0.7
+    }
+  ]
+}

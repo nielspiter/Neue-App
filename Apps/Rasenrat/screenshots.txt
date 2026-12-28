@@ -37,3 +37,103 @@ light
 11-rasen-englisch -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (en)
 11b-kalender-englisch -shotStage 2 -seedDemo YES -startTab calendar -shotDate 2027-09-11 -AppleLanguages (en)
 11c-bezahlseite-englisch -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2027-09-11 -AppleLanguages (en)
+# Weitere Hauptseiten hell.
+12-ohne-ki-adresse -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES -shotDate 2027-09-11
+12-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotOffline YES -shotDate 2027-09-11
+12-dienst-fehler -shotStage 2 -seedDemo YES -shotScan YES -shotError YES -shotDate 2027-09-11
+12-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotDate 2027-09-11
+12-befunde -shotStage 2 -seedDemo YES -shotFindings YES -shotDate 2027-09-11
+12-jahr -shotStage 2 -seedDemo YES -startTab calendar -shotYear YES -shotDate 2027-09-11
+12-tagebuch -shotStage 2 -seedDemo YES -startTab calendar -shotDiary YES -shotDate 2027-09-11
+12-rechner-kalk -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotMaterial lime -shotDate 2027-09-11
+12-unkraut-einzeln -shotStage 2 -seedDemo YES -startTab weeds -shotWeed YES -shotDate 2027-09-11
+# d- = jede Hauptseite dunkel.
+dark
+d-schritt-nachsaeen -shotStage 2 -seedDemo YES -shotStep overseed -shotDate 2027-09-11
+d-schritt-duenger -shotStage 2 -seedDemo YES -shotStep feed_autumn -shotDate 2027-09-11
+d-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotDate 2027-09-11
+d-stelle -shotStage 2 -seedDemo YES -shotSpot YES -shotDate 2027-09-11
+d-verlauf -shotStage 2 -seedDemo YES -shotCourse YES -shotDate 2027-09-11
+d-befunde -shotStage 2 -seedDemo YES -shotFindings YES -shotDate 2027-09-11
+d-monat -shotStage 2 -seedDemo YES -startTab calendar -shotMonth 4 -shotDate 2027-09-11
+d-jahr -shotStage 2 -seedDemo YES -startTab calendar -shotYear YES -shotDate 2027-09-11
+d-tagebuch -shotStage 2 -seedDemo YES -startTab calendar -shotDiary YES -shotDate 2027-09-11
+d-rechner-duenger -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotDate 2027-09-11
+d-rechner-kalk -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotMaterial lime -shotDate 2027-09-11
+d-unkraut -shotStage 2 -seedDemo YES -startTab weeds -shotDate 2027-09-11
+d-unkraut-einzeln -shotStage 2 -seedDemo YES -startTab weeds -shotWeed YES -shotDate 2027-09-11
+d-ich -shotStage 2 -seedDemo YES -startTab profile -shotDate 2027-09-11
+d-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2027-09-11
+d-einstieg -shotStage 0 -shotDate 2027-09-11
+d-fragebogen -shotStage 0 -shotQuestion 2 -shotDate 2027-09-11
+d-rasenplan -shotStage 1 -shotDate 2027-09-11
+light
+# g- = größte Schrift.
+g-schritt-nachsaeen -shotStage 2 -seedDemo YES -shotStep overseed -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-schritt-duenger -shotStage 2 -seedDemo YES -shotStep feed_autumn -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-stelle -shotStage 2 -seedDemo YES -shotSpot YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-verlauf -shotStage 2 -seedDemo YES -shotCourse YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-befunde -shotStage 2 -seedDemo YES -shotFindings YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-kalender -shotStage 2 -seedDemo YES -startTab calendar -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-monat -shotStage 2 -seedDemo YES -startTab calendar -shotMonth 4 -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-jahr -shotStage 2 -seedDemo YES -startTab calendar -shotYear YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-tagebuch -shotStage 2 -seedDemo YES -startTab calendar -shotDiary YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-rechner-duenger -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-rechner-kalk -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotMaterial lime -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-unkraut -shotStage 2 -seedDemo YES -startTab weeds -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-unkraut-einzeln -shotStage 2 -seedDemo YES -startTab weeds -shotWeed YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-ich -shotStage 2 -seedDemo YES -startTab profile -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-fragebogen -shotStage 0 -shotQuestion 2 -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-rasenplan -shotStage 1 -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# k- = Maß eines kleinen iPhones (375 mal 667 Punkte).
+k-rasen -shotStage 2 -seedDemo YES -shotSmall YES -shotDate 2027-09-11
+k-schritt-nachsaeen -shotStage 2 -seedDemo YES -shotStep overseed -shotSmall YES -shotDate 2027-09-11
+k-schritt-duenger -shotStage 2 -seedDemo YES -shotStep feed_autumn -shotSmall YES -shotDate 2027-09-11
+k-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotSmall YES -shotDate 2027-09-11
+k-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotSmall YES -shotDate 2027-09-11
+k-stelle -shotStage 2 -seedDemo YES -shotSpot YES -shotSmall YES -shotDate 2027-09-11
+k-verlauf -shotStage 2 -seedDemo YES -shotCourse YES -shotSmall YES -shotDate 2027-09-11
+k-befunde -shotStage 2 -seedDemo YES -shotFindings YES -shotSmall YES -shotDate 2027-09-11
+k-kalender -shotStage 2 -seedDemo YES -startTab calendar -shotSmall YES -shotDate 2027-09-11
+k-monat -shotStage 2 -seedDemo YES -startTab calendar -shotMonth 4 -shotSmall YES -shotDate 2027-09-11
+k-jahr -shotStage 2 -seedDemo YES -startTab calendar -shotYear YES -shotSmall YES -shotDate 2027-09-11
+k-tagebuch -shotStage 2 -seedDemo YES -startTab calendar -shotDiary YES -shotSmall YES -shotDate 2027-09-11
+k-rechner-duenger -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotSmall YES -shotDate 2027-09-11
+k-rechner-kalk -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotMaterial lime -shotSmall YES -shotDate 2027-09-11
+k-unkraut -shotStage 2 -seedDemo YES -startTab weeds -shotSmall YES -shotDate 2027-09-11
+k-unkraut-einzeln -shotStage 2 -seedDemo YES -startTab weeds -shotWeed YES -shotSmall YES -shotDate 2027-09-11
+k-ich -shotStage 2 -seedDemo YES -startTab profile -shotSmall YES -shotDate 2027-09-11
+k-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotSmall YES -shotDate 2027-09-11
+k-einstieg -shotStage 0 -shotSmall YES -shotDate 2027-09-11
+k-fragebogen -shotStage 0 -shotQuestion 2 -shotSmall YES -shotDate 2027-09-11
+k-rasenplan -shotStage 1 -shotSmall YES -shotDate 2027-09-11
+# s-<Sprache> = Start und Ergebnis in jeder weiteren Sprache; Französisch und Polnisch (lange Wörter) auch auf engen Seiten.
+s-en-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (en)
+s-en-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -AppleLanguages (en)
+s-fr-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (fr)
+s-fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -AppleLanguages (fr)
+s-es-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (es)
+s-es-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -AppleLanguages (es)
+s-it-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (it)
+s-it-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -AppleLanguages (it)
+s-pt-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (pt)
+s-pt-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -AppleLanguages (pt)
+s-nl-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (nl)
+s-nl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -AppleLanguages (nl)
+s-pl-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (pl)
+s-pl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -AppleLanguages (pl)
+s-fr-kalender -shotStage 2 -seedDemo YES -startTab calendar -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
+s-fr-rechner-duenger -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
+s-fr-unkraut-einzeln -shotStage 2 -seedDemo YES -startTab weeds -shotWeed YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
+s-fr-ich -shotStage 2 -seedDemo YES -startTab profile -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
+s-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
+s-fr-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
+s-fr-schritt-nachsaeen -shotStage 2 -seedDemo YES -shotStep overseed -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
+s-pl-kalender -shotStage 2 -seedDemo YES -startTab calendar -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
+s-pl-rechner-duenger -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
+s-pl-unkraut-einzeln -shotStage 2 -seedDemo YES -startTab weeds -shotWeed YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
+s-pl-ich -shotStage 2 -seedDemo YES -startTab profile -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
+s-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
+s-pl-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
+s-pl-schritt-nachsaeen -shotStage 2 -seedDemo YES -shotStep overseed -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)

@@ -81,6 +81,7 @@ export const recipe: AnalysisRecipe = {
         confidence: oneOf("sure", "likely", "unsure"),
         spread: oneOf("single", "some", "many"),
         indicator: str,
+        toxic: oneOf("yes", "possible", "unknown"),
         solutions: arr(obj({ method: oneOf("natural", "by_hand", "care"), step: str })),
       }),
     ),
@@ -97,6 +98,9 @@ Hard rules:
 - NEVER name or recommend any herbicide, weed killer, pesticide, fungicide, insecticide, iron sulphate moss killer, "weed and feed" product, brand or active ingredient. Many are banned or restricted in private gardens.
 - NEVER recommend vinegar, salt, washing soda, bleach or boiling water on lawn or soil.
 - Only non-chemical ways: digging out with the root, weed puller, raking, scarifying, aerating, overseeding, mowing height, watering, ordinary lawn fertiliser without herbicide, a soil pH test before liming, beneficial nematodes against grubs, more light.
+- Yellow or brown grass does NOT mean hunger. Suggest feeding only if the grass is pale over a larger area and drought, animal urine and recent feeding are ruled out or named as the other causes to check first. NEVER suggest feeding dry, drought-stressed or recently fed grass.
+- Safety: many garden plants and fungi are poisonous. NEVER write that a plant or fungus is harmless, safe, non-toxic or edible, never suggest eating it or feeding it to animals, in any field. If you are not sure whether it is poisonous, set toxic "possible" or "unknown", never leave a doubt out.
+- NEVER identify mushrooms: do not name a species, not even as a guess. Report them only as problem kind "fungus" with a neutral title in the output language (like "Mushrooms in the lawn") and never list them under weeds.
 - Never claim more than the photo shows. Grass species, nutrient deficiency, soil pH, grubs, fungus and dog urine can NOT be confirmed from a photo: list them as "possible" at most and give the check that settles it (e.g. "Lift a piece of turf: white C-shaped larvae = grubs", "Soil test kit from the garden centre", "Pull a blade: does it break off rotten at the base?").
 - Every statement must refer to something visible in the photo or to an answer of the owner. No generic advice like "mow and water regularly".
 
@@ -108,7 +112,7 @@ Fields:
 - traits: density (closed sward), color (even fresh green), moss, weeds. level "good", "fair", "weak", or "not_visible" if the photo does not show it (e.g. a weed close-up). For moss and weeds "good" means little or none. reason: one short sentence naming what you see.
 - share_affected: rough share of the visible lawn that is affected: "none", "small", "quarter", "half", "most".
 - problems: 0 to 3 visible problems, most important first. title: short plain name. causes: 2 or 3 possible causes, ordered by likelihood ("likely", "possible", "less_likely"; never more certain than "likely"). seen: what in the photo points to it. check: how the owner can tell this cause apart in one short sentence. kind: the category of the cause: "light" (too little light), "compaction", "wet", "acid_soil", "nutrients", "drought", "heat", "mowing", "wear" (foot traffic, play), "animals" (dog urine, moles), "pests" (grubs), "disease" (fungus), "age" (thatch, old turf) or "other".
-- weeds: 0 to 4 weeds or wild plants, most frequent first. name: common name in the output language. botanical: botanical name. confidence. spread. indicator: one short sentence what the plant says about soil or care. solutions: 2 to 4 steps, each with method "natural" (strengthen the grass so it crowds the weed out, nematodes, pH after a test), "by_hand" or "care" (mowing height, feeding, overseeding, watering). Natural first. No amounts.
+- weeds: 0 to 4 weeds or wild plants, most frequent first. name: common name in the output language. botanical: botanical name. confidence. spread. indicator: one short sentence what the plant says about soil or care. toxic: "yes" if the plant, or a similar plant it is easily confused with, is poisonous to people or animals (e.g. ragwort, autumn crocus, buttercup, foxglove, hemlock, hogweed, spurge, horsetail), "possible" if some parts or relatives are or you are not sure, otherwise "unknown"; there is no value for "not poisonous". solutions: 2 to 4 steps, each with method "natural" (strengthen the grass so it crowds the weed out, nematodes, pH after a test), "by_hand" or "care" (mowing height, feeding, overseeding, watering). Natural first. No amounts.
 - not_from_photo: 0 to 3 short sentences about what cannot be judged from this photo and how to find out.
 - note: one short sentence about what limited the assessment, or an empty string.
 - marks: 0 to 3 places in the FIRST photo that show what your finding is based on, each kind at most once: "shade" (a clearly visible shadow on the lawn), "moss", "thin" (thin or patchy grass), "bare" (bare soil), "weeds", "yellow", "brown" (discoloured grass) or "fungus". x and y: the centre of that place as fractions of the image width (x, 0 = left edge, 1 = right edge) and height (y, 0 = top edge, 1 = bottom edge). The point must lie exactly on what the kind names. If you are not sure where it is, leave it out. Empty list for a single weed or an unusable photo.

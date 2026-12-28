@@ -1,0 +1,109 @@
+[
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Rzadki i blady po zimie",
+    "traits": {
+      "density": {
+        "level": "weak",
+        "reason": "W kilku miejscach widać ziemię."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Zielone i słomkowe miejsca się przeplatają."
+      },
+      "moss": {
+        "level": "fair",
+        "reason": "Pojedyncze żółtozielone plamy mchu."
+      },
+      "weeds": {
+        "level": "fair",
+        "reason": "Kilka kwiatów i rozet mniszka."
+      }
+    },
+    "share_affected": "quarter",
+    "problems": [
+      {
+        "kind": "moss",
+        "severity": "low",
+        "title": "Plamy mchu",
+        "causes": [
+          {
+            "name": "ubita, wilgotna gleba",
+            "likelihood": "possible",
+            "seen": "Mech i odkryta ziemia leżą obok siebie.",
+            "check": "Wbij szpadel: jeśli idzie ciężko, a po deszczu stoi woda, gleba jest ubita.",
+            "kind": "compaction"
+          }
+        ]
+      }
+    ],
+    "weeds": [],
+    "not_from_photo": [
+      "Tylko badanie pokaże, czy gleba jest kwaśna."
+    ],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Gęstszy, niektóre miejsca jeszcze jasne",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Ziemi prawie już nie widać."
+      },
+      "color": {
+        "level": "fair",
+        "reason": "Soczysta zieleń z jaśniejszymi plamami."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Mchu nie widać."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Chwastów nie widać."
+      }
+    },
+    "share_affected": "small",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  },
+  {
+    "is_lawn": true,
+    "view": "overview",
+    "photo_quality": "good",
+    "reject_reason": "none",
+    "headline": "Gęsty i równomiernie zielony",
+    "traits": {
+      "density": {
+        "level": "good",
+        "reason": "Darń jest zwarta."
+      },
+      "color": {
+        "level": "good",
+        "reason": "Równomierna zieleń."
+      },
+      "moss": {
+        "level": "good",
+        "reason": "Mchu nie widać."
+      },
+      "weeds": {
+        "level": "good",
+        "reason": "Chwastów nie widać."
+      }
+    },
+    "share_affected": "none",
+    "problems": [],
+    "weeds": [],
+    "not_from_photo": [],
+    "note": ""
+  }
+]

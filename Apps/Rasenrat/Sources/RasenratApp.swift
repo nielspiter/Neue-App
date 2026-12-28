@@ -10,13 +10,15 @@ struct RasenratApp: App {
     init() {
         AppRoot.prepareForShots()
         FirstUse.markIfNeeded()
-        let demo = DemoPhoto.resultJSON
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        // Das Beispiel gibt es nur für automatische Bildschirmfotos. Ohne Adresse des KI-Dienstes sagt die App sonst ehrlich,
+        // dass es gerade nicht geht (`core.error.notConfigured`); nichts wird verschickt, gespeichert oder gezählt.
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoPhoto.shotResult()))
     }
 
     var body: some Scene {
         WindowGroup {
             AppRoot()
+                .smallShot()
                 .environment(core)
                 .environment(badges)
                 .environment(\.theme, AppRecipe.theme)
@@ -25,6 +27,24 @@ struct RasenratApp: App {
                 .environment(\.paywallPage, { close in AnyView(RasenPaywall(onClose: close)) })
         }
         .modelContainer(for: [LawnCheck.self, CareMark.self, DiaryEntry.self])
+    }
+}
+
+private extension View {
+    /// Nur für Bildschirmfotos im Testbau: die App im Maß eines kleinen iPhones (375 mal 667 Punkte).
+    @ViewBuilder func smallShot() -> some View {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotSmall") {
+            safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 20) }
+                .frame(width: 375, height: 667)
+                .clipped()
+                .border(Color.gray)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }
 
@@ -50,33 +70,78 @@ enum CareReminders {
 
     static var isOn: Bool { UserDefaults.standard.bool(forKey: storageKey) }
 
-    /// Plant für jedes Zeitfenster einer Aufgabe eine Erinnerung zu dessen Beginn.
-    static func schedule(_ tasks: [CareTask]) {
-        let defaults = UserDefaults.standard
-        // Bei automatischen Bildschirmfotos keine Mitteilungs-Abfrage.
-        guard !defaults.bool(forKey: "shotScan"), !defaults.bool(forKey: "seedDemo") else { return }
-        Task {
-            guard await Reminders.requestPermission() else {
-                await MainActor.run { UserDefaults.standard.set(false, forKey: Self.storageKey) }
-                return
-            }
-            Self.cancelAll()
-            for task in tasks {
-                for (window, date) in CareCalendar.reminderDates(for: task, after: Heute.now).enumerated() {
-                    await Reminders.scheduleOnce(id: Self.id(task.id, window: window), at: date, title: T(task.titleKey), body: T(task.detailKey))
+    /// Eine geplante Mitteilung.
+    struct Planned: Equatable {
+        let id: String
+        let date: Date
+        let titleKey: String
+        let bodyKey: String
+    }
+
+    /// Je Zeitfenster die nächsten zwei Termine, erledigte ausgelassen. Neu geplant wird bei jedem Start und jeder Änderung,
+    /// so hören die Erinnerungen nicht nach einem Jahr auf. iOS nimmt höchstens 64 Mitteilungen an.
+    static func plan(_ tasks: [CareTask], done: Set<String>, after now: Date, calendar: Calendar = .current) -> [Planned] {
+        var result: [Planned] = []
+        for task in tasks where !task.isFindingOnly {
+            for (window, first) in CareCalendar.reminderDates(for: task, after: now, calendar: calendar).enumerated() {
+                for turn in 0..<2 {
+                    guard let date = calendar.date(byAdding: .year, value: turn, to: first) else { continue }
+                    let day = calendar.dateComponents([.year, .month], from: date)
+                    guard let year = day.year, let month = day.month,
+                          !CareCalendar.isDone(task, marks: done, year: year, month: month) else { continue }
+                    result.append(Planned(id: id(task.id, window: window, turn: turn), date: date, titleKey: task.titleKey, bodyKey: task.detailKey))
                 }
             }
+        }
+        return Array(result.sorted { $0.date < $1.date }.prefix(limit))
+    }
+
+    static let limit = 60
+
+    /// Bei automatischen Bildschirmfotos keine Mitteilungs-Abfrage.
+    private static var isShot: Bool {
+        UserDefaults.standard.bool(forKey: "shotScan") || UserDefaults.standard.bool(forKey: "seedDemo")
+    }
+
+    /// Schalter eingeschaltet: um Erlaubnis fragen und planen. `false` = Mitteilungen sind nicht erlaubt.
+    static func turnOn(_ tasks: [CareTask], done: Set<String>) async -> Bool {
+        guard !isShot else { return true }
+        guard await Reminders.requestPermission() else { return false }
+        await submit(tasks, done: done)
+        return true
+    }
+
+    /// Beim Start und nach jeder Änderung an Plan, Haken oder Angaben. Fragt nie nach der Erlaubnis; ist sie weg, steht der Schalter auf aus.
+    static func refresh(_ tasks: [CareTask], done: Set<String>) async {
+        guard isOn, !isShot else { return }
+        switch await Reminders.promise() {
+        case .sure: break
+        // Die Frage nach der Erlaubnis steht gerade offen (`turnOn`).
+        case .ifAllowed: return
+        case .none:
+            UserDefaults.standard.set(false, forKey: storageKey)
+            cancelAll()
+            return
+        }
+        await submit(tasks, done: done)
+    }
+
+    private static func submit(_ tasks: [CareTask], done: Set<String>) async {
+        cancelAll()
+        for item in plan(tasks, done: done, after: Heute.now) {
+            guard !Task.isCancelled, isOn else { return }
+            await Reminders.scheduleOnce(id: item.id, at: item.date, title: T(item.titleKey), body: T(item.bodyKey))
         }
     }
 
     static func cancelAll() {
-        Reminders.cancel(allTaskIDs.flatMap { task in (0..<3).map { Self.id(task, window: $0) } })
+        Reminders.cancel(allTaskIDs.flatMap { task in (0..<3).flatMap { window in (0..<2).map { id(task, window: window, turn: $0) } } })
     }
 
     static let allTaskIDs = ["mower_service", "soil_test", "first_mow", "feed_spring", "weeds_dig", "feed_summer", "water",
                              "feed_autumn", "leaves", "last_mow", "winter_rest", "scarify", "overseed", "aerate", "nematodes", "shade_cut"]
 
-    private static func id(_ taskID: String, window: Int) -> String {
-        window == 0 ? "rasen.care.\(taskID)" : "rasen.care.\(taskID).\(window)"
+    private static func id(_ taskID: String, window: Int, turn: Int) -> String {
+        "rasen.care.\(taskID)" + (window == 0 ? "" : ".\(window)") + (turn == 0 ? "" : ".next")
     }
 }

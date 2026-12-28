@@ -49,7 +49,7 @@ struct DiaryItem: Identifiable, Equatable {
 
     static func merge(marks: [CareMark], entries: [DiaryEntry]) -> [DiaryItem] {
         let fromMarks = marks.map { mark in
-            DiaryItem(id: "m-" + mark.key, date: mark.date, title: T("care.\(CareMark.taskID(of: mark.key))"),
+            DiaryItem(id: "m-" + mark.key, date: mark.date, title: T("care.\(CareTask.textID(CareMark.taskID(of: mark.key)))"),
                       note: "", entryID: nil)
         }
         let fromEntries = entries.map { entry in
@@ -142,6 +142,7 @@ enum PackValue {
 
     static func reset() {
         for material in Material.allCases { UserDefaults.standard.removeObject(forKey: key(material)) }
+        FeedPacks.reset()
     }
 }
 
@@ -157,6 +158,8 @@ struct Backup: Codable, Equatable {
         var headline: String
         var analysis: Data?
         var photo: Data?
+        /// Antwort auf die Frage zu gelben Stellen; fehlt in älteren Sicherungen.
+        var answer: String?
     }
     struct Mark: Codable, Equatable {
         var key: String
@@ -179,6 +182,8 @@ struct Backup: Codable, Equatable {
     var packValues: [String: Double] = [:]
     /// Größe der Stellen; fehlt in älteren Sicherungen.
     var spotAreas: [String: Double]?
+    /// Angaben von der Dünger-Packung; fehlen in älteren Sicherungen.
+    var feedPacks: [String: Double]?
 
     struct Counts: Equatable {
         var checks = 0
@@ -208,7 +213,7 @@ struct Backup: Codable, Equatable {
         backup.answers = OnboardingStore.load().values
         backup.checks = ((try? context.fetch(FetchDescriptor<LawnCheck>())) ?? []).map {
             Check(id: $0.id, date: $0.date, mode: $0.modeRaw, spot: $0.spot, headline: $0.headline,
-                  analysis: $0.analysisData, photo: $0.photo)
+                  analysis: $0.analysisData, photo: $0.photo, answer: $0.answerRaw)
         }
         backup.marks = ((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map { Mark(key: $0.key, date: $0.date) }
         backup.entries = ((try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []).map {
@@ -216,6 +221,7 @@ struct Backup: Codable, Equatable {
         }
         backup.packValues = PackValue.all
         backup.spotAreas = SpotArea.all
+        backup.feedPacks = FeedPacks.all
         return backup
     }
 
@@ -235,6 +241,12 @@ struct Backup: Codable, Equatable {
         return backup
     }
 
+    /// Auf einem neuen iPhone (noch keine Befunde, Haken oder Einträge) gelten Fläche und Angaben aus der Sicherung,
+    /// nicht die Antworten, die man beim ersten Start schnell angetippt hat. Sonst bleibt Eigenes.
+    static func merged(own: [String: String], backup: [String: String], isFresh: Bool) -> [String: String] {
+        own.merging(backup) { mine, saved in isFresh ? saved : mine }
+    }
+
     /// Fügt hinzu, was noch fehlt. Vorhandenes bleibt, nichts wird doppelt angelegt.
     @MainActor
     @discardableResult
@@ -249,6 +261,7 @@ struct Backup: Codable, Equatable {
             check.id = item.id
             check.date = item.date
             check.headline = item.headline
+            check.answerRaw = item.answer ?? ""
             context.insert(check)
             counts.checks += 1
         }
@@ -263,12 +276,12 @@ struct Backup: Codable, Equatable {
             counts.entries += 1
         }
         if !answers.isEmpty {
-            var current = OnboardingStore.load()
-            for (key, value) in answers where current.values[key] == nil { current.values[key] = value }
-            OnboardingStore.save(current)
+            let isFresh = haveChecks.isEmpty && haveMarks.isEmpty && haveEntries.isEmpty
+            OnboardingStore.save(OnboardingAnswers(values: Self.merged(own: OnboardingStore.load().values, backup: answers, isFresh: isFresh)))
         }
         PackValue.restore(packValues)
         SpotArea.restore(spotAreas ?? [:])
+        FeedPacks.restore(feedPacks ?? [:])
         Stand.bump()
         try? context.save()
         return counts
@@ -294,8 +307,12 @@ enum FindingText {
         }
         if !analysis.weeds.isEmpty {
             lines.append("")
-            lines.append(T("share.finding.weeds") + " " + analysis.weeds.map(\.name).joined(separator: ", "))
+            lines.append(T("share.finding.weeds") + " " + analysis.weeds.map { weed in
+                [weed.name, T("confidence.\(weed.confidence)"), weed.warning.short].compactMap { $0 }.joined(separator: ", ")
+            }.joined(separator: "; "))
+            lines.append(T("safety.never"))
         }
+        if analysis.showsFungus { lines.append(T("safety.fungus")) }
         lines.append("")
         lines.append(T("share.finding.footer"))
         return lines.joined(separator: "\n")

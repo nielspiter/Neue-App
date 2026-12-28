@@ -1,0 +1,131 @@
+{
+  "is_lawn": true,
+  "view": "spot",
+  "photo_quality": "good",
+  "reject_reason": "none",
+  "headline": "Mech i goła ziemia przy płocie",
+  "traits": {
+    "density": {
+      "level": "weak",
+      "reason": "W cieniu między źdźbłami widać ziemię; w słońcu trawnik jest gęsty."
+    },
+    "color": {
+      "level": "good",
+      "reason": "Soczysta zieleń, także w cieniu."
+    },
+    "moss": {
+      "level": "weak",
+      "reason": "Kilka poduszek mchu w pasie cienia."
+    },
+    "weeds": {
+      "level": "good",
+      "reason": "Tylko pojedyncze roślinki przy płocie."
+    }
+  },
+  "share_affected": "half",
+  "problems": [
+    {
+      "kind": "moss",
+      "severity": "medium",
+      "title": "Mech",
+      "causes": [
+        {
+          "name": "za mało światła",
+          "likelihood": "likely",
+          "seen": "Mech rośnie tylko w cieniu płotu; obok, w słońcu, trawnik jest gęsty.",
+          "check": "Policz godziny słońca w tym miejscu. Mniej niż cztery dziennie to za mało dla zwykłej trawy.",
+          "kind": "light"
+        },
+        {
+          "name": "ubita, wilgotna gleba",
+          "likelihood": "possible",
+          "seen": "Między źdźbłami widać odkrytą, ciemną ziemię.",
+          "check": "Wbij szpadel: jeśli idzie ciężko, a po deszczu stoi woda, gleba jest ubita.",
+          "kind": "compaction"
+        },
+        {
+          "name": "kwaśna gleba",
+          "likelihood": "less_likely",
+          "seen": "Nie widać tego na zdjęciu.",
+          "check": "Test gleby ze sklepu ogrodniczego pokaże pH. Dopiero potem wapnować.",
+          "kind": "acid_soil"
+        }
+      ]
+    },
+    {
+      "kind": "bare_patches",
+      "severity": "medium",
+      "title": "goła ziemia",
+      "causes": [
+        {
+          "name": "za mało światła",
+          "likelihood": "likely",
+          "seen": "Luki leżą w tym samym pasie cienia co mech.",
+          "check": "Porównaj ze słonecznym miejscem: jeśli trawa jest tam gęsta, chodzi o światło.",
+          "kind": "light"
+        }
+      ]
+    }
+  ],
+  "weeds": [
+    {
+      "name": "Koniczyna biała",
+      "botanical": "Trifolium repens",
+      "confidence": "sure",
+      "spread": "some",
+      "indicator": "Koniczyna często pojawia się, gdy trawnikowi brakuje azotu.",
+      "solutions": [
+        {
+          "method": "care",
+          "step": "Kosić wyżej, na około 4 do 5 cm, by trawa się zagęściła"
+        },
+        {
+          "method": "natural",
+          "step": "Nawieźć, wtedy trawa ją wyprze"
+        },
+        {
+          "method": "by_hand",
+          "step": "Większe kępy rozerwać grabiami i dosiać lukę"
+        }
+      ]
+    },
+    {
+      "name": "Mniszek lekarski",
+      "botanical": "Taraxacum officinale",
+      "confidence": "likely",
+      "spread": "single",
+      "indicator": "Mniszek lubi żyzne, raczej ubite gleby.",
+      "solutions": [
+        {
+          "method": "by_hand",
+          "step": "Wykopać z całym korzeniem"
+        },
+        {
+          "method": "care",
+          "step": "Skosić przed kwitnieniem, by się nie rozsiał"
+        }
+      ]
+    }
+  ],
+  "not_from_photo": [
+    "Tylko badanie pokaże, czy gleba jest kwaśna."
+  ],
+  "note": "",
+  "marks": [
+    {
+      "kind": "shade",
+      "x": 0.545,
+      "y": 0.5
+    },
+    {
+      "kind": "moss",
+      "x": 0.245,
+      "y": 0.375
+    },
+    {
+      "kind": "thin",
+      "x": 0.43,
+      "y": 0.7
+    }
+  ]
+}

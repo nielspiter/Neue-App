@@ -9,14 +9,18 @@ struct FindingsView: View {
 
     var body: some View {
         let spots = Spots.names(checks)
-        let lawn = checks.filter(\.countsForTraits)
+        let courses = Spots.courses(checks)
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 if !spots.isEmpty { spotList(spots) }
-                if lawn.count >= 2 {
+                if !courses.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionTitle(T("home.trend"))
-                        TraitHistory(checks: Array(lawn.prefix(6).reversed()))
+                        ForEach(courses) { course in
+                            Text(course.spot.isEmpty ? T("spot.whole") : course.spot).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                                .padding(.top, course.id == courses.first?.id ? 0 : 12)
+                            TraitHistory(checks: course.checks)
+                        }
                         Text(T("home.trend.d")).font(.footnote).foregroundStyle(Rasen.mute)
                     }
                 }

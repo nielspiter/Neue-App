@@ -9,6 +9,7 @@ struct LawnHomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
+    @Query private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
     let onScan: (CheckMode, String) -> Void
@@ -21,7 +22,7 @@ struct LawnHomeView: View {
     /// So weit reicht die Bahn über den Seitenanfang hinaus, unter die Statusleiste.
     private static let overhang: CGFloat = 160
 
-    private var book: LawnBook { LawnBook(checks: checks, marks: marks, stand: stand) }
+    private var book: LawnBook { LawnBook(checks: checks, marks: marks, entries: entries, stand: stand) }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -35,12 +36,13 @@ struct LawnHomeView: View {
         .onAppear(perform: openForShots)
     }
 
-    /// Nur für Bildschirmfotos (`-shotSpot YES`, `-shotCourse YES`, `-shotStep overseed`).
+    /// Nur für Bildschirmfotos (`-shotSpot YES`, `-shotCourse YES`, `-shotStep overseed`, `-shotFindings YES`).
     private func openForShots() {
         let defaults = UserDefaults.standard
         guard path.isEmpty else { return }
         if defaults.bool(forKey: "shotSpot") { path = [.spot(T("demo.spot"))] }
         if defaults.bool(forKey: "shotCourse") { path = [.spot(T("demo.spot.back"))] }
+        if defaults.bool(forKey: "shotFindings") { path = [.findings] }
         if let step = defaults.string(forKey: "shotStep") { path = [.step(step, month: Heute.month, year: Heute.year)] }
     }
 
@@ -189,26 +191,36 @@ struct LawnHomeView: View {
         let words = StepWords.make(task, advice: book.advice(for: task, wholeLawn: seedsWholeLawn))
         return VStack(alignment: .leading, spacing: 16) {
             NavigationLink(value: Route.step(task.id, month: book.month, year: book.year)) {
-                nowText(task, words, book.plan(task, wholeLawn: seedsWholeLawn))
+                nowText(task, words, book.plan(task, wholeLawn: seedsWholeLawn), block: book.block(task))
             }
             .buttonStyle(.plain)
-            Button { complete(task, book) } label: { Text(T("home.markDone")) }
-                .buttonStyle(PillStyle(kind: .soft, height: 48))
-                .accessibilityLabel(T("step.markDone", T(words.title)))
+            if book.block(task) == nil {
+                Button { complete(task, book) } label: { Text(T("home.markDone")) }
+                    .buttonStyle(PillStyle(kind: .soft, height: 48))
+                    .accessibilityLabel(T("step.markDone", T(words.title)))
+            }
         }
     }
 
-    private func nowText(_ task: CareTask, _ words: StepWords, _ plan: StepPlan?) -> some View {
+    private func nowText(_ task: CareTask, _ words: StepWords, _ plan: StepPlan?, block: FeedBlock?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: 6) {
-                Text(T(words.title)).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
+                Text(T(block == nil ? words.title : task.titleKey)).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Chevron()
             }
-            if let plan {
+            if let block {
+                Text(block.text).font(.subheadline).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            } else if let plan {
                 amount(plan)
+                if plan.material.isWater {
+                    Text(T("water.ban.short")).font(.subheadline).foregroundStyle(Rasen.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } else {
                 Text(Sentences.split(T(task.detailKey)).first ?? "").font(.subheadline).foregroundStyle(Rasen.mute)
                     .fixedSize(horizontal: false, vertical: true)
@@ -382,6 +394,7 @@ struct LawnHomeView: View {
 
     /// Wie lange noch Zeit ist; sonst die Menge.
     private func laterLine(_ task: CareTask, _ book: LawnBook) -> String? {
+        if let block = book.block(task) { return block.text }
         if let end = CareCalendar.windowEnd(task, month: book.month), end != book.month { return T("home.until", MonthName.long(end)) }
         guard let plan = book.plan(task, wholeLawn: seedsWholeLawn) else { return nil }
         return T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area))
@@ -420,103 +433,6 @@ private struct StepRing: View {
 private struct NowTopKey: PreferenceKey {
     static let defaultValue: CGFloat? = nil
     static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) { value = nextValue() ?? value }
-}
-
-/// Alles, was mehrere Seiten aus Befunden, Haken und Angaben ableiten.
-struct LawnBook {
-    let checks: [LawnCheck]
-    let marks: [CareMark]
-    let month: Int
-    let year: Int
-    let profile: LawnProfile
-    let tasks: [CareTask]
-    let markKeys: Set<String>
-    /// Schritt aus dem letzten Befund.
-    let step: MainStep?
-    /// Letztes Rasenfoto (kein Unkraut).
-    let latest: LawnCheck?
-
-    /// - Parameter stand: nur damit die Ansicht nach Änderungen an Mengen und Angaben neu rechnet.
-    init(checks: [LawnCheck], marks: [CareMark], stand: Int = 0) {
-        self.checks = checks
-        self.marks = marks
-        month = Heute.month
-        year = Heute.year
-        profile = LawnProfile(answers: OnboardingStore.load())
-        latest = checks.filter(\.countsForTraits).max { $0.date < $1.date }
-        let problems = Set(latest?.analysis?.problems.map(\.kind) ?? [])
-        tasks = CareCalendar.tasks(profile: profile, problems: problems, southern: Hemisphere.isSouthern())
-        markKeys = Set(marks.map(\.key))
-        if let analysis = latest?.analysis {
-            step = MainStep.make(analysis: analysis, profile: profile, month: month, southern: Hemisphere.isSouthern())
-        } else {
-            step = nil
-        }
-    }
-
-    var agenda: MonthAgenda { agenda(month) }
-
-    func agenda(_ wanted: Int) -> MonthAgenda {
-        MonthAgenda.make(month: wanted, year: year, tasks: tasks, marks: markKeys, preferred: wanted == month ? step?.task.id : nil)
-    }
-
-    /// Gemähter Anteil je Monatsbahn dieses Jahres.
-    var shares: [CGFloat] { YearShares.make(tasks: tasks, marks: markKeys, year: year, first: firstMonth) }
-
-    /// Erster Monat dieses Jahres mit der App; Fotos und Haken von früher zählen mit.
-    var firstMonth: Int {
-        let dates = checks.map(\.date) + marks.map(\.date) + [FirstUse.date]
-        return YearShares.firstMonth(start: dates.min() ?? FirstUse.date, year: year, current: month)
-    }
-
-    /// Arbeiten eines Schritts. Nur im laufenden Monat und nur, wenn der letzte Befund dazu gehört, sind es mehrere.
-    func steps(_ task: CareTask, month wanted: Int, year wantedYear: Int, wholeLawn: Bool) -> [WorkStep] {
-        let isDone = CareCalendar.isDone(task, marks: markKeys, year: wantedYear, month: wanted)
-        let isNow = wanted == month && wantedYear == year
-        return WorkStep.make(task, advice: isNow ? advice(for: task, wholeLawn: wholeLawn) : nil, isDone: isDone, donePreps: donePreps(task))
-    }
-
-    /// Alle Arbeiten eines Monats, gemacht und offen.
-    func monthSteps(_ wanted: Int, year wantedYear: Int, wholeLawn: Bool) -> [WorkStep] {
-        CareCalendar.tasks(in: wanted, of: tasks).flatMap { steps($0, month: wanted, year: wantedYear, wholeLawn: wholeLawn) }
-    }
-
-    /// Dieselben Namen wie auf der Startseite.
-    func titles(_ tasks: [CareTask], month: Int, year: Int, wholeLawn: Bool, openOnly: Bool) -> [String] {
-        tasks.flatMap { steps($0, month: month, year: year, wholeLawn: wholeLawn) }
-            .filter { !openOnly || !$0.isDone }
-            .map { T($0.titleKey) }
-    }
-
-    /// Abgehakte Vorarbeiten; ein neueres Foto mit demselben Befund macht sie wieder offen.
-    private func donePreps(_ task: CareTask) -> Set<String> {
-        let since = latest?.date ?? .distantPast
-        return Set(PrepWork.names.keys.filter { prep in
-            let key = PrepWork.markKey(prep, for: task, year: year, month: month)
-            return marks.contains { $0.key == key && $0.date >= since }
-        })
-    }
-
-    /// Rat aus dem letzten Befund, wenn er jetzt gilt und zu diesem Schritt gehört.
-    /// Gilt die Menge für den ganzen Rasen, passt der Rat zur geprüften Stelle nicht.
-    func advice(for task: CareTask, wholeLawn: Bool) -> Advice? {
-        guard !wholeLawn || seedSpot.isEmpty || !StepPlan.allowsSpot(task) else { return nil }
-        guard let step, step.monthsAway == 0, step.task.id == task.id, let analysis = latest?.analysis else { return nil }
-        return Advice.make(analysis, step: step, profile: profile)
-    }
-
-    /// Die Stelle, für die nachgesät wird; leer = ganzer Rasen.
-    var seedSpot: String { StepPlan.spot(of: latest) }
-
-    func plan(_ task: CareTask, wholeLawn: Bool) -> StepPlan? {
-        StepPlan.make(task, lawnArea: profile.area, spot: seedSpot, wholeLawn: wholeLawn)
-    }
-
-    func upcoming(limit: Int) -> [MonthLine] {
-        MonthLine.upcoming(from: month, year: year, tasks: tasks, marks: markKeys, limit: limit)
-    }
-
-    var doneCount: Int { tasks.filter { CareCalendar.isDone($0, marks: markKeys, year: year, month: month) }.count }
 }
 
 /// Haken setzen und wieder wegnehmen.

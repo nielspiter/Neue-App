@@ -201,6 +201,7 @@ struct WeedInfo: View {
             }
             if !weed.botanical.isEmpty { Text(weed.botanical).font(.subheadline).italic().foregroundStyle(Rasen.mute) }
             Text("\(T("confidence.\(weed.confidence)")), \(T("spread.\(weed.spread)"))").font(.subheadline).foregroundStyle(Rasen.mute)
+            PlantNotes(warning: weed.warning).padding(.top, 10)
             if !weed.indicator.isEmpty {
                 Text(weed.indicator).font(.body).foregroundStyle(Rasen.ink).padding(.top, 10)
             }
@@ -219,6 +220,88 @@ struct WeedInfo: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Ruhiger Warnhinweis unter jeder Bestimmung. Der Satz „Nie essen oder verfüttern“ steht immer da.
+struct PlantNotes: View {
+    let warning: PlantWarning
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let text = warning.text { Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.warn) }
+            Text(T("safety.never")).font(.subheadline).foregroundStyle(Rasen.ink)
+            if warning != .unknown { Text(T("safety.emergency")).font(.subheadline).foregroundStyle(Rasen.ink) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("plant.warning")
+    }
+}
+
+/// Nach Dünger und Kalk: Kinder und Tiere fernhalten; dazu Eisensulfat im Moosvernichter-Dünger.
+struct SafetyNotes: View {
+    let iron: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("safety.pets"))
+            if iron { Text(T("safety.iron")) }
+        }
+        .font(.subheadline)
+        .foregroundStyle(Rasen.ink)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Angaben von der Dünger-Packung: Stickstoff, Art und Menge je m². Mehr als die Grenze lässt sich nicht einstellen.
+struct FeedSettings: View {
+    let dose: FeedDose
+    let year: FeedYear
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AmountStepper(value: T("feed.percent", Int(dose.percent)), hint: T(dose.isAssumed ? "feed.percent.assumed" : "feed.percent.own"),
+                          label: T("feed.percent.label")) { up in changePercent(up) }
+            Picker(T("feed.kind"), selection: Binding(get: { dose.isOrganic }, set: { setOrganic($0) })) {
+                Text(T("feed.kind.mineral")).tag(false)
+                Text(T("feed.kind.organic")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            AmountStepper(value: T("plan.per.grams", Int(dose.grams)), hint: T("feed.nitrogen", Self.number(dose.nitrogen)),
+                          label: T("calc.per")) { up in changeGrams(up) }
+            Text(T("feed.year", Self.number(year.total), Self.number(year.limit)))
+                .font(.footnote).foregroundStyle(Rasen.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    static func number(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...1)).locale(AppLocale.current)) }
+
+    private func changePercent(_ up: Bool) {
+        var pack = FeedPacks.pack(dose.slot)
+        let range = Nitrogen.percentRange
+        pack.percent = min(max(dose.percent + (up ? 1 : -1), range.lowerBound), range.upperBound)
+        // Der eigene Wert je m² gehörte zum alten Gehalt.
+        pack.grams = nil
+        save(pack)
+    }
+
+    private func setOrganic(_ value: Bool) {
+        var pack = FeedPacks.pack(dose.slot)
+        pack.isOrganic = value
+        save(pack)
+    }
+
+    private func changeGrams(_ up: Bool) {
+        var pack = FeedPacks.pack(dose.slot)
+        pack.grams = min(max(dose.grams + (up ? 1 : -1), Nitrogen.smallestGrams), dose.maxGrams)
+        save(pack)
+    }
+
+    private func save(_ pack: FeedPack) {
+        FeedPacks.save(pack, for: dose.slot)
+        Stand.bump()
     }
 }
 
@@ -400,20 +483,45 @@ struct SectionTitle: View {
 /// Erinnern am Monatsanfang, im Kalender und auf „Ich“.
 struct ReminderToggle: View {
     let tasks: [CareTask]
+    let done: Set<String>
     @AppStorage(CareReminders.storageKey) private var isOn = false
+    /// Mitteilungen sind in den iPhone-Einstellungen ausgeschaltet.
+    @State private var isDenied = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
-        Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("calendar.reminders")).font(.body).foregroundStyle(Rasen.ink)
-                Text(T("calendar.reminders.d")).font(.footnote).foregroundStyle(Rasen.mute)
+        VStack(alignment: .leading, spacing: 0) {
+            Toggle(isOn: $isOn) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("calendar.reminders")).font(.body).foregroundStyle(Rasen.ink)
+                    Text(T("calendar.reminders.d")).font(.footnote).foregroundStyle(Rasen.mute)
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .tint(Rasen.halm)
+            .padding(.vertical, 10)
+            if isDenied {
+                Text(T("calendar.reminders.denied")).font(.footnote).foregroundStyle(Rasen.warn)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("calendar.reminders.settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Rasen.ink)
+                .frame(minHeight: 44)
+                .buttonStyle(.plain)
+            }
         }
-        .tint(Rasen.halm)
-        .padding(.vertical, 10)
         .onChange(of: isOn) { _, on in
-            if on { CareReminders.schedule(tasks) } else { CareReminders.cancelAll() }
+            guard on else { return CareReminders.cancelAll() }
+            isDenied = false
+            Task {
+                let allowed = await CareReminders.turnOn(tasks, done: done)
+                if !allowed {
+                    isOn = false
+                    isDenied = true
+                }
+            }
         }
     }
 }

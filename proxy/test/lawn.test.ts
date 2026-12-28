@@ -26,3 +26,16 @@ test("lawn: marks point at a place in the photo with a kind the app can name", (
   assert.deepEqual([...mark.required].sort(), ["kind", "x", "y"]);
   for (const kind of mark.properties.kind.enum) assert.ok(recipe.system("de").includes(`"${kind}"`), kind);
 });
+
+test("lawn: poisonous plants carry a warning field without an all-clear", () => {
+  const weed = (recipe.schema as any).properties.weeds.items;
+  assert.deepEqual(weed.properties.toxic.enum, ["yes", "possible", "unknown"]);
+  assert.ok(weed.required.includes("toxic"));
+  const prompt = recipe.system("de");
+  assert.match(prompt, /NEVER write that a plant or fungus is harmless, safe, non-toxic or edible/);
+  assert.match(prompt, /NEVER identify mushrooms/);
+});
+
+test("lawn: yellow grass is not fed blindly", () => {
+  assert.match(recipe.system("en"), /NEVER suggest feeding dry, drought-stressed or recently fed grass/);
+});

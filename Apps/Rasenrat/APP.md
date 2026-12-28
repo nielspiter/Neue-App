@@ -24,12 +24,15 @@ benutzen wollen oder dürfen.
 - **Ursachen mit Probe:** je Problem bis zu drei Ursachen (wahrscheinlich / möglich / eher nicht), jeweils „woran erkannt“
   und „so prüfst du es“ (z. B. Sode anheben, Spatenprobe, Bodentest). Dazu „Am Foto nicht zu klären“.
 - **Fundstellen im Foto:** bis zu drei Schilder (z. B. „Schatten“, „Moos“, „Lückig“) genau dort, wo die KI es im ersten Foto sieht (`marks` im Rezept `lawn`; fehlt das Feld, fehlen nur die Schilder).
-- **Hauptschritt:** Die Startseite nennt die Schritte des Befunds als zwei Zeilen zum Abhaken (leerer Kreis vor „Moos ausrechen“ und „Schattenrasen nachsäen“, die Menge erst beim zweiten); der Kalender nennt dieselben Arbeiten. Der zweite Haken hakt den Kalender-Schritt ab, der erste gilt bis zum nächsten Foto. Startseite, Ergebnis und Schritt-Seite nennen Aufgabe, Zeitfenster und Menge, gerechnet auf dem iPhone. Nachsäen gilt für die geprüfte Stelle (10 m² angenommen, einstellbar) oder den ganzen Rasen; bei zu wenig Licht heißt der Rat Schattenrasen, vorher Sonnenstunden zählen.
+- **Hauptschritt:** Die Startseite nennt die Schritte des Befunds als zwei Zeilen zum Abhaken (leerer Kreis vor „Moos ausrechen“ und „Schattenrasen nachsäen“, die Menge erst beim zweiten); der Kalender nennt dieselben Arbeiten. Der zweite Haken hakt den Kalender-Schritt ab, der erste gilt bis zum nächsten Foto. Startseite, Ergebnis und Schritt-Seite nennen Aufgabe, Zeitfenster und Menge, gerechnet auf dem iPhone. Nachsäen gilt nur für die betroffenen Stellen (je Stelle eigene Fläche; beim ganzen Rasen aus dem Anteil im Foto geschätzt, ohne Befund 10 m² angenommen, einstellbar) oder auf Wunsch für den ganzen Rasen; bei zu wenig Licht heißt der Rat Schattenrasen, vorher Sonnenstunden zählen.
 - **Stellen-Verlauf:** Fotos einer Stelle zuordnen („Am Zaun“), Vorher und Jetzt nebeneinander, Merkmal-Verlauf.
   Nachkontrollen einer gespeicherten Stelle zählen nicht als Gratis-Auswertung und gehen auch, wenn diese verbraucht sind.
 - **Unkraut-Bestimmung** mit Zeigerwert und Lösungen in fester Reihenfolge: natürlich → von Hand → Pflege.
 - **Jahres-Pflegekalender** aus fester Tabelle (Stand 11/2026, „bitte selbst prüfen“), angepasst an Nutzung, Sonne,
   Klima (mild / durchschnittlich / rau), Probleme und Südhalbkugel; Haken und Erinnerungen je Zeitfenster (Nachsäen im Frühjahr hakt den Herbst nicht ab); Erinnerungen nur lokal; Plan als Text teilen.
+- **Düngen nur mit Grund:** Bei gelben oder braunen Stellen fragt die App kurz nach (trocken, Tier, frisch gedüngt, blass, weiß nicht). Dünger rät sie nur bei wahrscheinlichem Nährstoffmangel und nie bei Trockenheit, Tierurin oder in den sechs Wochen nach einer Düngung. Einträge im Tagebuch zählen wie Haken.
+- **Stickstoff statt Gramm:** Gehalt und Art der Packung einstellbar, Grenze je Gabe und im Jahr; mehr lässt sich nicht wählen. Bis zur Eingabe rechnet die App vorsichtig mit 28 %.
+- **Warnhinweise:** Bei jeder Pflanze „Nie essen oder verfüttern“, bei Giftpflanzen (feste Liste auf dem Gerät und Angabe der KI) ein ruhiger Warnhinweis. „Harmlos“ und „essbar“ werden aus Antworten entfernt. Pilze bestimmt die App nie. Nach Dünger und Kalk: Kinder und Tiere fernhalten; Eisensulfat nur als Warnung, ohne Menge.
 - **Mengenrechner** gratis und ohne Foto: Dünger, Nachsaat, Neuansaat, Kalk, Wasser; Wert je m² änderbar, Warnung bei
   zu viel. Die KI nennt nie Mengen.
 - „Wir verkaufen nichts: keine Marken, keine Provision“ unter „Ich“.
@@ -55,8 +58,9 @@ und nur nach der Zustimmung (Kern) und nur wenn der Nutzer auf „Auswerten“ t
 | `month`, `hemisphere` | je Auswertung | dto. | Jahreszeit |
 | `description` (freier Text, nur wenn eingegeben) | je Auswertung | dto. | Ergänzung des Nutzers |
 | `app`, `locale`, `region` (Kern) | je Auswertung | dto. | Rezept und Sprache |
+| Zufällige Gerätekennung (Kern, Kopfzeile `x-device-id`) | je Auswertung | nur Vermittler | Grenze je Minute gegen Missbrauch, nicht dauerhaft gespeichert |
 
-Bewusst **nicht** gesendet: Fläche, Boden, Mäher, Sorgen aus dem Fragebogen, Name der Stelle, frühere Ergebnisse
+Bewusst **nicht** gesendet: Fläche, Boden, Mäher, Tagebuch, Angaben zur Dünger-Packung, die Antwort auf die Frage zu gelben Stellen, Sorgen aus dem Fragebogen, Name der Stelle, frühere Ergebnisse
 (würden das Urteil färben; den Vergleich mit dem letzten Foto rechnet das Gerät). Kein Standort.
 Noch offen (Messlatte 3.0, Regel 4): am gebauten Stand prüfen, dass vor der Zustimmung und nach Ablehnung kein Aufruf
 erfolgt und der Vermittler keine Fotos protokolliert. Bis dahin gilt A17 als „teilweise“.
@@ -78,14 +82,32 @@ erfolgt und der Vermittler keine Fotos protokolliert. Bis dahin gilt A17 als „
 - Nachsaat 20 g je m², Spanne 10 bis 25 g: Hauert, Datenblatt Rasennachsaat (https://docs.hauert.com/ch/datasheets/rasennachsaat_de.pdf). In der App ohne Markennamen: „Packungen nennen 10 bis 25 g“.
 - Neuansaat 25 g je m²: Bayerische Landesanstalt für Weinbau und Gartenbau, Basiswissen Rasenbau, 2016 (https://www.lwg.bayern.de/mam/cms06/landespflege/dateien/basiswissen_rasenbau.pdf).
 - Wasser 15 bis 20 l je m², Moos und Schatten: dieselbe Stelle, Rasenpflege, 2016 (https://www.lwg.bayern.de/mam/cms06/landespflege/dateien/rasenpflege.pdf).
-- Dünger und Kalk weiter ohne geprüfte Quelle; so steht es auch in der App.
+- Kalk weiter ohne geprüfte Quelle; so steht es auch in der App.
+
+## Quellen der Düngermengen (28.12.2026)
+Alle Quellen **nur Suchauszug**, nicht selbst im Ganzen gelesen: Die Seiten von LWG und Hauert waren aus der Arbeitsumgebung gesperrt. Vor dem Store selbst nachlesen.
+
+| Regel in der App | Wert | Quelle |
+|---|---|---|
+| Höchstens je Gabe, mineralisch | 5 g N je m² | Plantura (https://www.plantura.garden/rasen/duengen/stickstoffduenger-fuer-rasen); Bayerische Gartenakademie, zitiert bei https://www.garden-shop.at/bewaesserung-duengung/duengerrechner/ |
+| Höchstens je Gabe, organisch | 10 g N je m² | LWG, Rasenpflege (https://www.lwg.bayern.de/mam/cms06/landespflege/dateien/rasenpflege.pdf); im Auszug bleibt offen, ob je Gabe oder im Jahr |
+| Höchstens im Jahr | 20 g N je m² | Deutsche Rasengesellschaft, Gebrauchsrasen 10 bis 20 g (https://rasengesellschaft.de/rasenthema-detailansicht/rasenthema-dezember-2013) und 15 bis 28 g (https://rasengesellschaft.de/rasenthema-detailansicht/maerz-2022-03); Landwirtschaftskammer Niedersachsen 20 bis 25 g in 3 bis 5 Gaben (https://www.lwk-niedersachsen.de/gartenakademie/news/38976_Einen_schoenen_dichtgruenen_Rasen) |
+| Höchstens im Jahr, Schatten | 10 g N je m² | keine Quelle, eigene vorsichtige Festlegung |
+| Pause zwischen zwei Düngungen | 6 Wochen | keine Quelle, eigene vorsichtige Festlegung |
+| Eisensulfat: Flecken, Kinder, Tiere | Warnung, keine Menge | RHS (https://www.rhs.org.uk/advice/profile?pid=422), Lawnsmith |
+| Giftpflanzen | feste Warnliste, nicht vollständig | BfR, Risiko Pflanze (https://www.bfr.bund.de/cm/350/risiko-pflanze-einschaetzung-und-hinweise.pdf) |
 
 ## Fotos vor dem Store
 - Weißklee: seit 25.12.2026 ein echtes Foto (`demo-klee.jpg`, Pexels-Lizenz, Herkunft in `BILDNACHWEISE.md`).
 - Eigene Handyfotos statt der Beispiele: Moos und kahle Erde am Zaun, dieselbe Stelle sechs Wochen nach dem Nachsäen, blühender Weißklee, Löwenzahn als Rosette mit gelber Blüte.
 - Der Mäher ist ein Handmäher; für Mähroboter-Besitzer fehlt eine eigene Zeichnung.
 
+## Sprachen
+Acht Sprachen: DE, EN, FR, ES, IT, PT, NL, PL (App-Texte, Beispiele, Warnlisten, Datenschutz- und Hilfeseite, `docs/store-texte.md`). FR, ES, IT, PT, NL und PL sind noch nicht von Muttersprachlern gegengelesen.
+
 ## Offene Punkte
+- Rezept `lawn` im Proxy veröffentlichen, bevor diese Fassung hochgeladen wird (Feld `toxic`, Regeln zu Gift, Pilzen und Dünger).
+- Quellen der Düngermengen selbst lesen (siehe oben).
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/rasenrat/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 
