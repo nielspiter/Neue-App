@@ -319,7 +319,7 @@ struct QuestionsView: View {
     private var priceHint: String {
         if let product = core.purchases.yearly ?? core.purchases.monthly {
             let period = coreText(product.id == core.purchases.yearly?.id ? "period.year" : "period.month")
-            return Self.priceHint(price: product.displayPrice, period: period, trial: core.purchases.trialDays(for: product))
+            return Self.priceHint(price: product.textPrice, period: period, trial: core.purchases.trialDays(for: product))
         }
         #if DEBUG
         // Bildschirmfotos: Im Simulator liefert Apple keinen Preis, dann der geplante Beispielpreis.
