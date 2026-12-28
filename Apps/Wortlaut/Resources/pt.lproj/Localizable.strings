@@ -394,3 +394,6 @@
 "intent.record.description" = "Abre o Fonotinta e inicia uma gravação. Antes, a app pergunta pelo consentimento.";
 "intent.stop.title" = "Parar gravação";
 "live.stale" = "Abrir o Fonotinta";
+"import.resume.title" = "Importação interrompida";
+"import.resume.body" = "Ainda por importar: %@. O Fonotinta foi fechado antes de terminar. Quer importar a gravação agora? O seu ficheiro fica inalterado em qualquer caso.";
+"import.resume.go" = "Importar agora";

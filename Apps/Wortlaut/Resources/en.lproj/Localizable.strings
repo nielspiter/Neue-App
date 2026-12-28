@@ -394,3 +394,6 @@
 "intent.record.description" = "Opens Fonotinta and starts a recording. The app asks for consent first.";
 "intent.stop.title" = "Stop recording";
 "live.stale" = "Open Fonotinta";
+"import.resume.title" = "Import interrupted";
+"import.resume.body" = "Not imported yet: %@. Fonotinta was closed before it finished. Do you want to import the recording now? Your file stays unchanged either way.";
+"import.resume.go" = "Import now";

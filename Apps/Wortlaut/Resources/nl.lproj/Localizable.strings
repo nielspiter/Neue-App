@@ -394,3 +394,6 @@
 "intent.record.description" = "Opent Fonotinta en start een opname. De app vraagt eerst naar de toestemming.";
 "intent.stop.title" = "Opname stoppen";
 "live.stale" = "Fonotinta openen";
+"import.resume.title" = "Overnemen onderbroken";
+"import.resume.body" = "Nog niet overgenomen: %@. Fonotinta werd eerder afgesloten. Wilt u de opname nu overnemen? Uw bestand blijft in elk geval ongewijzigd.";
+"import.resume.go" = "Nu overnemen";

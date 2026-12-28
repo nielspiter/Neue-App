@@ -166,12 +166,72 @@ final class FunktionTests: XCTestCase {
         ImportInbox.discard(own, inbox: inbox)
         XCTAssertFalse(FileManager.default.fileExists(atPath: copy.path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: own.path), "Eine gewählte Datei gehört dem Nutzer")
-        // Beim Start: Frisches bleibt (es wird vielleicht gerade übergeben), Altes geht.
+        // Beim Start geht nur Halbfertiges. Was im Eingang liegt, verschwindet erst nach der Rückfrage, nie still.
         try Data("x".utf8).write(to: copy)
-        ImportInbox.clearLeftovers(inbox: inbox, working: working)
+        try FileManager.default.createDirectory(at: working, withIntermediateDirectories: true)
+        ImportInbox.clearLeftovers(working: working)
         XCTAssertTrue(FileManager.default.fileExists(atPath: copy.path))
-        ImportInbox.clearLeftovers(inbox: inbox, working: working, now: .now.addingTimeInterval(2 * 86_400))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: copy.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: working.path))
+    }
+
+    private func resumeDefaults() throws -> UserDefaults {
+        let name = "wortlaut.tests.resume"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    /// App während der Übernahme beendet: Der nächste Start (neuer `ImportInbox`) bietet die geteilte und die gewählte Datei wieder an.
+    func testInterruptedImportIsOfferedAgain() async throws {
+        let folder = root.appendingPathComponent("Inbox"), defaults = try resumeDefaults()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let shared = folder.appendingPathComponent("Memo.wav"), chosen = try soundFile("Auswahl.wav")
+        try FileManager.default.copyItem(at: chosen, to: shared)
+        let before = ImportInbox(inbox: folder, defaults: defaults)
+        before.add(shared)
+        before.add(chosen)
+        before.add(chosen)
+        XCTAssertEqual(before.files.count, 2, "nicht doppelt")
+        let running = try XCTUnwrap(before.takeFirst())
+        before.findInterrupted(importing: running)
+        XCTAssertTrue(before.interrupted.isEmpty, "Was gerade läuft oder ansteht, ist nicht unterbrochen")
+
+        let after = ImportInbox(inbox: folder, defaults: defaults)
+        after.findInterrupted()
+        XCTAssertEqual(after.interrupted.map(\.lastPathComponent), ["Memo.wav", "Auswahl.wav"])
+        XCTAssertTrue(after.files.isEmpty, "Erst fragen, dann beginnen")
+        after.resumeInterrupted()
+        XCTAssertTrue(after.interrupted.isEmpty)
+        while let next = after.takeFirst() {
+            let job = ImportJob(store: store, transcribe: transcriber(speaking("Wieder da")), working: working, inbox: after, freeBytes: { nil })
+            let done = await job.run(next, languageCode: "de-DE")
+            XCTAssertNotNil(done, next.lastPathComponent)
+        }
+        after.findInterrupted()
+        XCTAssertTrue(after.interrupted.isEmpty, "Fertiges kommt nicht wieder")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: shared.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: chosen.path), "Das Original bleibt")
+    }
+
+    func testDiscardedInterruptedImportDoesNotComeBack() throws {
+        let folder = root.appendingPathComponent("Inbox"), defaults = try resumeDefaults()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let shared = folder.appendingPathComponent("a.m4a"), chosen = root.appendingPathComponent("b.m4a")
+        for url in [shared, chosen] { try Data("x".utf8).write(to: url) }
+        ImportInbox(inbox: folder, defaults: defaults).add(chosen)
+        let next = ImportInbox(inbox: folder, defaults: defaults)
+        next.findInterrupted()
+        XCTAssertEqual(next.interrupted.count, 2)
+        // Dieselbe Datei wird gerade noch einmal geteilt: Sie steht dann nur einmal an.
+        next.add(shared)
+        XCTAssertEqual(next.interrupted.map(\.lastPathComponent), ["b.m4a"])
+        next.dropInterrupted()
+        next.clear()
+        next.findInterrupted()
+        XCTAssertTrue(next.interrupted.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: shared.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: chosen.path))
+        XCTAssertTrue(T("import.resume.body", "Memo").contains("Memo"))
     }
 
     func testDeleteEverythingAlsoEmptiesTheInbox() throws {

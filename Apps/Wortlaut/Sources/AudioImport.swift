@@ -3,21 +3,100 @@ import Observation
 import SwiftUI
 
 /// Tondateien, die in die App sollen: über „Teilen“ aus Sprachmemos, Mail oder Dateien, oder über „Datei wählen“.
+/// Der Auftrag überlebt das Ende der App: Geteiltes liegt als Kopie im Eingang, für Gewähltes ist ein Verweis gemerkt. Beides verschwindet erst,
+/// wenn die Übernahme zu Ende ist; was beim nächsten Start noch da ist, bietet die App wieder an.
 @MainActor
 @Observable
 final class ImportInbox {
     static let shared = ImportInbox()
 
-    private(set) var files: [URL] = []
+    /// Verweise auf gewählte Dateien, deren Übernahme noch nicht zu Ende ist (Pfad → Verweis von iOS).
+    nonisolated static let key = "wortlaut.imports"
 
-    func add(_ url: URL) { files.append(url) }
+    private(set) var files: [URL] = []
+    /// Beim letzten Mal nicht fertig geworden: Die App fragt, ob es weitergehen soll. Von selbst beginnt sie nicht, sonst könnte eine Datei,
+    /// an der die App abstürzt, jeden Start abstürzen lassen.
+    private(set) var interrupted: [URL] = []
+    @ObservationIgnored private let inbox: URL
+    @ObservationIgnored private let defaults: UserDefaults
+
+    init(inbox: URL = ImportInbox.folder, defaults: UserDefaults = .standard) {
+        self.inbox = inbox
+        self.defaults = defaults
+    }
+
+    func add(_ url: URL) {
+        interrupted.removeAll { Self.path($0) == Self.path(url) }
+        guard !files.contains(where: { Self.path($0) == Self.path(url) }) else { return }
+        files.append(url)
+        remember(url)
+    }
+
     func takeFirst() -> URL? { files.isEmpty ? nil : files.removeFirst() }
 
     /// Doch nicht übernehmen: die Kopien löschen, die iOS für die App angelegt hat.
     func clear() {
-        files.forEach { Self.discard($0) }
+        files.forEach { finish($0) }
         files = []
     }
+
+    /// Übernommen, abgebrochen oder nicht lesbar: Dieser Auftrag ist zu Ende.
+    func finish(_ url: URL) {
+        Self.discard(url, inbox: inbox)
+        chosen[Self.path(url)] = nil
+    }
+
+    /// Beim Start: Was liegt vom letzten Mal noch da? `importing` = wird gerade übernommen.
+    func findInterrupted(importing: URL? = nil) {
+        func date(_ url: URL) -> Date { (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast }
+        let copies = (try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: [.creationDateKey],
+                                                                   options: .skipsHiddenFiles)) ?? []
+        var found = copies.sorted { date($0) < date($1) }
+        for (path, mark) in chosen {
+            var isStale = false
+            chosen[path] = nil
+            // Die Datei gibt es nicht mehr: Dann ist auch nichts mehr zu übernehmen.
+            guard let url = try? URL(resolvingBookmarkData: mark, bookmarkDataIsStale: &isStale) else { continue }
+            chosen[Self.path(url)] = mark
+            found.append(url)
+        }
+        var busy = files
+        if let importing { busy.append(importing) }
+        let taken = Set(busy.map { Self.path($0) })
+        interrupted = found.filter { !taken.contains(Self.path($0)) }
+    }
+
+    func resumeInterrupted() {
+        let again = interrupted
+        interrupted = []
+        again.forEach { add($0) }
+    }
+
+    func dropInterrupted() {
+        interrupted.forEach { finish($0) }
+        interrupted = []
+    }
+
+    /// „Alles löschen“: Die Dateien selbst räumt `Removal`.
+    func forgetAll() {
+        files = []
+        interrupted = []
+    }
+
+    private var chosen: [String: Data] {
+        get { defaults.dictionary(forKey: Self.key) as? [String: Data] ?? [:] }
+        set { if newValue.isEmpty { defaults.removeObject(forKey: Self.key) } else { defaults.set(newValue, forKey: Self.key) } }
+    }
+
+    /// Eine Kopie im Eingang findet sich von selbst wieder; für eine Datei von außerhalb braucht es einen Verweis.
+    private func remember(_ url: URL) {
+        guard Self.path(url.deletingLastPathComponent()) != Self.path(inbox) else { return }
+        let isScoped = url.startAccessingSecurityScopedResource()
+        defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+        if let mark = try? url.bookmarkData() { chosen[Self.path(url)] = mark }
+    }
+
+    nonisolated private static func path(_ url: URL) -> String { url.resolvingSymlinksInPath().standardizedFileURL.path }
 
     /// Hier legt iOS Dateien ab, die über „Teilen“ kommen.
     nonisolated static var folder: URL {
@@ -26,20 +105,12 @@ final class ImportInbox {
 
     /// Löscht nur die Kopie im eigenen Eingang, nie die Datei, die jemand in „Dateien“ gewählt hat.
     nonisolated static func discard(_ url: URL, inbox: URL = ImportInbox.folder) {
-        let parent = url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL.path
-        guard parent == inbox.resolvingSymlinksInPath().standardizedFileURL.path else { return }
+        guard path(url.deletingLastPathComponent()) == path(inbox) else { return }
         try? FileManager.default.removeItem(at: url)
     }
 
-    /// Reste, falls die App beim Übernehmen beendet wurde. Frische Dateien im Eingang bleiben: Sie werden vielleicht gerade übergeben.
-    nonisolated static func clearLeftovers(inbox: URL = ImportInbox.folder, working: URL = AudioImport.folder, now: Date = .now) {
-        try? FileManager.default.removeItem(at: working)
-        let old = now.addingTimeInterval(-86_400)
-        for url in (try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [] {
-            let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
-            if let date, date < old { try? FileManager.default.removeItem(at: url) }
-        }
-    }
+    /// Halbfertiges, falls die App beim Übernehmen beendet wurde. Der Eingang bleibt: Darüber entscheidet die Rückfrage (`findInterrupted`).
+    nonisolated static func clearLeftovers(working: URL = AudioImport.folder) { try? FileManager.default.removeItem(at: working) }
 }
 
 /// Macht aus einer fremden Tondatei eine wie aus der eigenen Aufnahme (m4a, mono). Dabei fallen fremde Angaben in der Datei
@@ -147,13 +218,15 @@ final class ImportJob {
     @ObservationIgnored private let store: RescueStore
     @ObservationIgnored private let transcribe: TranscriptWork.Run
     @ObservationIgnored private let working: URL
+    @ObservationIgnored private let inbox: ImportInbox
     @ObservationIgnored private let freeBytes: () -> Int64?
 
     init(store: RescueStore = .standard, transcribe: TranscriptWork.Run? = nil, working: URL = AudioImport.folder,
-         freeBytes: @escaping () -> Int64? = { Storage.freeBytes() }) {
+         inbox: ImportInbox? = nil, freeBytes: @escaping () -> Int64? = { Storage.freeBytes() }) {
         self.store = store
         self.transcribe = transcribe ?? TranscriptWork.onDevice
         self.working = working
+        self.inbox = inbox ?? .shared
         self.freeBytes = freeBytes
     }
 
@@ -169,7 +242,7 @@ final class ImportJob {
         let folder = working.appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer {
             try? FileManager.default.removeItem(at: folder)
-            ImportInbox.discard(source)
+            inbox.finish(source)
         }
         do {
             let ready = try await AudioImport.prepare(source, in: folder, freeBytes: freeBytes(), now: now) { [weak self] share in

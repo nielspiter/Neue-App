@@ -394,3 +394,6 @@
 "intent.record.description" = "Öffnet Fonotinta und startet eine Aufnahme. Vorher fragt die App nach dem Einverständnis.";
 "intent.stop.title" = "Aufnahme beenden";
 "live.stale" = "Fonotinta öffnen";
+"import.resume.title" = "Übernahme unterbrochen";
+"import.resume.body" = "Noch nicht übernommen: %@. Fonotinta wurde vorher beendet. Möchten Sie die Tonaufnahme jetzt übernehmen? Ihre Datei bleibt in jedem Fall unverändert.";
+"import.resume.go" = "Jetzt übernehmen";

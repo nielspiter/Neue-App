@@ -373,10 +373,11 @@ enum Removal {
         TranscriptWork.shared.forget(nil)
         SummaryWork.shared.forget(nil)
         store.clearAll()
+        ImportInbox.shared.forgetAll()
         for folder in [store.recordings, temporary, inbox] {
             for url in contents(of: folder) { try? FileManager.default.removeItem(at: url) }
         }
-        for key in [RecentSearches.storageKey, "wortlaut.use", "core.onboarding.answers"] { defaults.removeObject(forKey: key) }
+        for key in [RecentSearches.storageKey, "wortlaut.use", "core.onboarding.answers", ImportInbox.key] { defaults.removeObject(forKey: key) }
         let left = ((try? context.fetchCount(FetchDescriptor<Conversation>())) ?? 1) + ((try? context.fetchCount(FetchDescriptor<Folder>())) ?? 1)
         return left == 0 && contents(of: store.recordings).isEmpty && !FileManager.default.fileExists(atPath: store.base.path)
     }

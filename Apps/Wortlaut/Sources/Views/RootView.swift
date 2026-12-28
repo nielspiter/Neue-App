@@ -20,6 +20,8 @@ struct RootView: View {
     @State private var showImporter = false
     /// Für eine geteilte Datei fehlte ein Gratis-Gespräch; nach der Bezahlseite entscheidet sich, ob es weitergeht.
     @State private var importNeedsPlus = false
+    /// Eine Übernahme vom letzten Mal wurde nicht fertig: weitermachen oder verwerfen?
+    @State private var asksResume = false
     /// Nach dem Schließen eines Blatts geht es hier weiter (zwei Blätter gleichzeitig zeigt iOS nicht).
     @State private var startsNext = false
     @State private var path = NavigationPath()
@@ -32,7 +34,7 @@ struct RootView: View {
     @MainActor private static var didSeed = false
     @MainActor private static var didRescue = false
 
-    var body: some View { answersOutside(pages) }
+    var body: some View { resumesImports(answersOutside(pages)) }
 
     /// Was von außen kommt: geteilte Tondateien, Kurzbefehl und Widget. (Getrennt von `pages`, sonst wird der Ausdruck dem Übersetzer zu lang.)
     private func answersOutside(_ content: some View) -> some View {
@@ -51,8 +53,26 @@ struct RootView: View {
                 TranscriptWork.shared.recorder(isOpen: isOpen, reason: T("transcript.redo.import"))
                 SummaryWork.shared.recorder(isOpen: isOpen)
             }
-            .task(id: ImportState(files: ImportInbox.shared.files.count, isBusy: importing != nil || showRecorder || showPlus)) { await takeNextImport() }
+            .task(id: ImportState(files: ImportInbox.shared.files.count, isBusy: importing != nil || showRecorder || showPlus || asksResume)) {
+                await takeNextImport()
+            }
             .task(id: RecordRequest.shared.askedAt) { await answerRecordRequest() }
+    }
+
+    private func resumesImports(_ content: some View) -> some View {
+        let inbox = ImportInbox.shared
+        let isBusy = importing != nil || showRecorder || showPlus || !inbox.files.isEmpty
+        return content
+            .task(id: ImportState(files: inbox.interrupted.count, isBusy: isBusy)) {
+                guard !inbox.interrupted.isEmpty, !isBusy, await FreeScreen.wait(), !inbox.interrupted.isEmpty else { return }
+                asksResume = true
+            }
+            .alert(T("import.resume.title"), isPresented: $asksResume) {
+                Button(T("import.resume.go")) { inbox.resumeInterrupted() }
+                Button(T("rec.discard"), role: .destructive) { inbox.dropInterrupted() }
+            } message: {
+                Text(T("import.resume.body", inbox.interrupted.map { AudioImport.name(of: $0) }.joined(separator: ", ")))
+            }
     }
 
     private var pages: some View {
@@ -171,7 +191,7 @@ struct RootView: View {
     }
 
     private func takeNextImport() async {
-        guard importing == nil, !showRecorder, !showPlus, !ImportInbox.shared.files.isEmpty else { return }
+        guard importing == nil, !showRecorder, !showPlus, !asksResume, !ImportInbox.shared.files.isEmpty else { return }
         guard await FreeScreen.wait() else { return }
         guard Allowance.canRecord(dates: counted, hasAccess: core.purchases.hasPlus) else {
             if importNeedsPlus { ImportInbox.shared.clear() } else { showPlus = true }
@@ -264,6 +284,7 @@ struct RootView: View {
         // Reste vom letzten Teilen, falls die App dabei beendet wurde.
         Exporter.clearShared()
         if importing == nil { ImportInbox.clearLeftovers() }
+        ImportInbox.shared.findInterrupted(importing: importing?.url)
         LiveRecording.endLeftovers()
         await rescue()
     }

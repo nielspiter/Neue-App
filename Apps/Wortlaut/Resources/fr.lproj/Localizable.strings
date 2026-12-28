@@ -394,3 +394,6 @@
 "intent.record.description" = "Ouvre Fonotinta et démarre un enregistrement. L’app demande d’abord l’accord de tous.";
 "intent.stop.title" = "Arrêter l’enregistrement";
 "live.stale" = "Ouvrir Fonotinta";
+"import.resume.title" = "Importation interrompue";
+"import.resume.body" = "Pas encore importé : %@. Fonotinta a été fermé avant la fin. Voulez-vous importer l’enregistrement maintenant ? Votre fichier reste inchangé dans tous les cas.";
+"import.resume.go" = "Importer maintenant";
