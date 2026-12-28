@@ -24,6 +24,7 @@ final class AchterDurchgangTests: XCTestCase {
             }
             let next = try XCTUnwrap(StartView.next(report, after: area), "\(area)")
             XCTAssertNotEqual(next.area, area)
+            XCTAssertEqual(next.area, StartView.rows(report).first, "\(area): zuerst der größte")
             XCTAssertGreaterThan(report.bytes(next.area), 0, "\(area) führt zu einem Bereich ohne Betrag")
             XCTAssertEqual(next.title, T("start.review.\(next.area.rawValue)"))
             XCTAssertNotNil(StartView.size(next.area, report))
