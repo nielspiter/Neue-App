@@ -27,7 +27,7 @@ enum Amtsliste {
         "court|pay|DE89 3704 0044 0532 0130 00|Der Absender ist kein echtes Gericht.|Pfändungsbeschluss|Du sollst sofort 640 Euro zahlen.|bis 15.01.2027|640 Euro zahlen"
     ]
 
-    /// Neue Betrugsbriefe, vor dem Bauen der Regeln geschrieben.
+    /// Neue Betrugsbriefe, nach den Regeln, aber vor der ersten Messung geschrieben: kein unabhängiger Prüfwert.
     static let betrug = [
         "tax_office|respond||Ein Link führt zu einem Formular für deine Daten.|Ihre Daten|Du sollst deine Daten über einen Link bestätigen.|bis 15.01.2027|Daten über den Link bestätigen",
         "tax_office|submit_documents||Ein QR-Code führt zu einer Seite, auf der du dich anmelden sollst.|ELSTER-Zertifikat|Du sollst dein ELSTER-Konto erneuern.|bis 15.01.2027|QR-Code scannen und anmelden",
