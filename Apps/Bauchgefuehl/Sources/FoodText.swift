@@ -53,6 +53,8 @@ enum FoodText {
     static func saysZeroPercent(_ part: String) -> Bool { has(part, zeroPattern) && !has(part, otherZero) }
 
     private static func isOnlyMarker(_ segment: String) -> Bool {
+        // „Hähnchen, durchgegart“
+        if saysDone(segment), words(segment.replacingOccurrences(of: done, with: " ", options: .regularExpression)).isEmpty { return true }
         guard saysAlcoholFree(segment) || saysZeroPercent(segment) else { return false }
         let rest = segment.replacingOccurrences(of: freePattern, with: " ", options: .regularExpression)
         return words(rest).allSatisfy { ["alk", "alc", "vol", "er", "es", "e", "en", "a", "o", "e", "te", "we", "ca", "co"].contains($0) }
@@ -62,6 +64,12 @@ enum FoodText {
 
     private static let rawWord = "(?<!\\p{L})(roh(e[nrsm]?)?|raw|uncooked|crus?|crues?|crud[oaie]s?|cruas?|rauwe?|surow(y|a|e|ą|ego|ych))(?!\\p{L})"
     static func saysRaw(_ part: String) -> Bool { has(part, rawWord) }
+
+    /// Wörter in einem Namen, bei denen die Zubereitung selbst das Risiko sein kann.
+    static func soundsRisky(_ name: String) -> Bool {
+        saysRaw(name) || words(name).contains(where: KnownFoods.touchesRisk) || has(name, "(?<!\\p{L})(bier|räucher|rillette|brandade|faux gras|tarama|pâté|pate(?!\\p{L}))|(?<!\\p{L})di mare(?!\\p{L})|geräuchert|(?<!\\p{L})(smoked|cured|raw|rare|unpasteuri[sz]ed|home ?made|fermented)|fumé|ahumad|affumicat|fumad|defumad|gerookt|wędzon|marin|gebeizt|gravad|graved|hausgemacht|selbst ?gemacht"
+            + "|(?<!\\p{L})(maison|caser[oa]s?|caseir[oa]s?|domow\\p{L}*)(?!\\p{L})|fatt[oa] in casa|zelfgemaakt|fermentiert|fermenté|rosa|medium|tee(?!\\p{L})|(?<!\\p{L})(tea|thé|té|tè|chá|thee|herbat\\p{L}*|tisane|infusi\\p{L}*|elixier|tinktur|tropfen|drops)(?!\\p{L})")
+    }
 
     // MARK: Ausnahmen je Eintrag der Tabelle
 
@@ -85,21 +93,44 @@ enum FoodText {
     private static let rawStyle = "(tatar|tartare?|carpaccio)"
     private static let of = "(?:\\s+(?:de|di|da|do|of|van|von|vom|aus|z|ze|la|el|al|alla|à|del|della)|\\s+d['’])*"
 
+    /// Mayonnaise mit Kräutern, kein rohes Fleisch: Danach fragt der Eintrag `mayo` („aus dem Glas?“).
+    private static let tartareSauce = "sauce\\s+tartare?|tartare?[\\s-]*(sauce|soße|sosse|saus)|tatar(en)?[\\s-]*(sauce|soße|sosse|saus)|tartaarsaus|salsa\\s+t[aá]rtar|molho\\s+t[aá]rtar|sos\\s+tatarski"
+
+    static func isTartareSauce(_ part: String) -> Bool { has(part, tartareSauce) }
+
+    /// Pflanzlicher „Käse“ in allen Sprachen, auch „Camembert végétal“.
+    private static let plantBased = "\(vegan)|\(start)(pflanzlich|végétal|vegetal|plantaardig|roślinn|plant[- ]based)"
+    private static let cheeseWord = "käse|cheese|fromage|queso|formaggio|queijo|kaas|\(start)ser(em|a)?(?!\\p{L})|camembert|\(start)brie|feta|harzer|gorgonzola|roquefort|mozzarella|ricotta|gouda|cheddar|parmesan|parmigiano|blauschimmel|limburger|münster|halloumi"
+    static func isVeganCheese(_ part: String) -> Bool { ["veg", "vég", "weg", "pflanz", "plant", "rośl"].contains(where: part.contains) && has(part, plantBased) && !has(part, negated) && has(part, cheeseWord) }
+
+    /// Ausdrücklich ganz durchgegart: Damit ist die Frage beantwortet. „Gebraten“ allein sagt das nicht.
+    private static let done = "durch(ge)?gegart|durchgegart|durchgebraten|durcherhitzt|well[- ]done|cooked through|fully cooked|bien cuite?s? à cœur|muy hech[oa]|bien hech[oa]|ben cott[oaie]|bem passad[oa]|doorbakken|doorgegaard|dobrze wysmażon"
+    private static func saysDone(_ part: String) -> Bool {
+        has(part, "\(start)(\(done))") && !has(part, "\(start)(nicht|kaum|fast|halb|not|nearly|half|pas|no|non|poco|não|niet|nie|bijna)\\s+(\\p{L}+\\s+)?(\(done))")
+    }
+    private static let pasteurised = "(?<!\\p{L})(pasteuri[sz]|pastöri|pasteurisé|pasteurizad|pastorizzat|gepasteuriseerd|pasteryzow)"
+
     /// Sauce tartare und Tatar oder Carpaccio aus Gemüse und Obst sind kein rohes Fleisch.
     private static func isPlantTartare(_ part: String, in whole: String) -> Bool {
-        if has(part, "sauce\\s+tartare|tartare?\\s+sauce|salsa\\s+tartar|tatarensauce|tartarsau") { return true }
+        if has(part, tartareSauce) { return true }
         // „Avocado-Tatar mit Lachs“: Der Fisch daneben ist wahrscheinlich roh.
         guard !has(whole, animals) else { return false }
-        return has(part, "(\(plants))\\p{L}*[\\s-]*\(rawStyle)") || has(part, "\(rawStyle)\(of)[\\s-]*(rote[nr]?\\s+)?(\(plants))")
+        return has(part, "(\(plants))\\p{L}*[\\s-]*\(rawStyle)") || has(part, "\(rawStyle)\(of)[\\s-]+(rote[nr]?\\s+)?(\(plants))")
     }
 
     private static let exceptions: [String: String] = [
+        "meat": "(?<!\\p{L})(beefsteaktomat|beef tomato|carne de membrillo|veggie|vegetable)",
+        "egg": "\(pasteurised)|(hard|hart)[- ]?(boiled|gekocht)",
+        "cheese": "\(pasteurised)|cheese ?cake|käsekuchen|käsesahne|cheese ?burger",
+        "ham": "\(start)(gekocht|cooked)|\(start)cuit|blanc|cocid|york|cott[oa]|cozid|gekookt|gotowan|konserwow",
+        "mayo": "aus (dem|einem) (glas|päckchen)|aus der (tube|flasche)|(from|in) a jar|en (pot|bocal|sachet)|de (bote|sobre|frasco|pacote)|in (vasetto|bustina)|uit (een )?pot|ze słoika",
+        "mussels": "(?<!\\p{L})muschelnudel",
+        "shrimp": "crab ?sticks|krebsfleisch-sticks|surimi",
         "oysters": "austernpilz|austernseitling|austernsau|austernso|oyster (mushroom|sauce)|oesterzwam|sauce d['’]huître|salsa de ostras|salsa di ostriche",
         // „Poudre à lever“ ist Backpulver.
         "liver": "à lever",
         "sprouts": "brussels?[- ]sprout",
         "sushi": "vegetar|veggie|vegan|végétar|wegetar",
-        "meat": "(?<!\\p{L})(beefsteaktomat|beef tomato|carne de membrillo)",
         "rawham": "serrano[- ](chil|pepper)|(chile|chili|pimiento|jalape\\p{L}*) serrano|(jamón|prosciutto|presunto) (cocido|cotto|cozido)",
         "coffee": "\(decaf)|kaffeekuchen|coffee cake",
         "greentea": decaf
@@ -109,15 +140,18 @@ enum FoodText {
     /// Meint das Reizwort hier etwas Harmloses?
     static func isExempt(_ entry: LexiconEntry, _ part: String, in whole: String) -> Bool {
         if !has(part, negated) {
-            let isVegan = has(part, vegan)
+            let isVegan = has(part, vegan) || (entry.category == .dairy && has(part, plantBased))
             if [.meat, .fish].contains(entry.category), isVegan || has(part, vegetarian) { return true }
             // Rohes Mehl, Lakritz und Keime aus dem Automaten bleiben auch vegan ein Thema.
             if isVegan, [.dairy, .eggs].contains(entry.category), !["dough", "liquorice", "softice"].contains(entry.id) { return true }
         }
+        // „Leche en polvo“ ist Milchpulver, „polvo“ allein Tintenfisch.
+        if entry.id == "fish", part == "polvo", has(whole, "(en|in) polvo") { return true }
         if entry.id == "mett" {
             let clear = entry.keywords.contains { !["tatar", "tartare", "carpaccio"].contains($0) && Lexicon.has(part, $0) }
             return !clear && isPlantTartare(part, in: whole)
         }
+        if ["meat", "chicken", "fish", "egg"].contains(entry.id), saysDone(part) { return true }
         return exceptions[entry.id].map { has(part, $0) } ?? false
     }
 

@@ -9,11 +9,12 @@ enum Remedies {
         "ibuprofen", "ibuprofène", "ibuprofeno", "ibuprom", "ibuflam", "nurofen", "advil", "dolormin", "aspirin", "aspirine", "aspirina", "acetylsalicyl", "acétylsalicyl",
         "acetilsalic", "paracetamol", "paracétamol", "paracetamolo", "acetaminophen", "tylenol", "doliprane", "panadol", "apap", "diclofenac", "voltaren",
         "naproxen", "novalgin", "metamizol", "nolotil", "naproksen", "diklofenak", "codein", "tramadol", "thomapyrin", "grippostad", "wick medinait", "vicks", "nyquil", "strepsils", "pseudoephedrin",
+        "ibuprofin", "ibuprophen", "vomex", "dimenhydrinat", "l-thyroxin", "thyroxin", "levothyrox", "euthyrox", "lewotyroksyna", "metformin", "metformina", "penicillin", "pénicilline", "penicilina", "penicylina", "dulcolax", "bisacodyl",
         "omeprazol", "pantoprazol", "rennie", "gaviscon", "buscopan", "imodium", "loperamid", "cetirizin", "loratadin", "amoxicillin", "antibioti", "antybiotyk", "cortison",
         "kortison", "hydrocortison", "isotretinoin", "roaccutan", "accutane", "tretinoin", "adapalen", "methotrexat", "valproat", "sertralin", "citalopram", "melatonin", "mélatonine",
         // Ergänzung
         "retinol", "rétinol", "retynol", "retinal", "retinyl", "lebertran", "cod liver oil", "huile de foie de morue", "aceite de hígado de bacalao",
-        "olio di fegato di merluzzo", "óleo de fígado de bacalhau", "levertraan", "tran z wątroby", "olej z wątroby dorsza", "femibion", "elevit", "folio forte", "ashwagandha",
+        "olio di fegato di merluzzo", "óleo de fígado de bacalhau", "levertraan", "tran z wątroby", "olej z wątroby dorsza", "femibion", "elevit", "floradix", "kräuterblut", "orthomol", "folio forte", "ashwagandha",
         "spirulina", "chlorella", "kreatin", "creatine", "creatina",
         // Heilkräuter und -mittel
         "johanniskraut", "st john's wort", "st johns wort", "st. john's wort", "millepertuis", "hierba de san juan", "hipérico", "iperico", "erva de são joão",
@@ -24,7 +25,7 @@ enum Remedies {
         "aceite de ricino", "olio di ricino", "óleo de rícino", "wonderolie", "olej rycynowy", "sennes", "senna", "séné", "schüßler", "globuli", "homöopath", "homeopat", "homéopath",
         "bachblüten", "cbd", "teebaumöl", "tea tree oil",
         // Kosmetik
-        "shampoo", "shampooing", "champú", "szampon", "lippenstift", "lipstick", "rouge à lèvres", "pintalabios", "rossetto", "batom", "szminka", "nagellack", "nail polish",
+        "bepanthen", "bepanthol", "nivea", "shampoo", "shampooing", "champú", "szampon", "lippenstift", "lipstick", "rouge à lèvres", "pintalabios", "rossetto", "batom", "szminka", "nagellack", "nail polish",
         "vernis à ongles", "esmalte de uñas", "smalto per unghie", "nagellak", "lakier do paznokci", "haarfarbe", "hair dye", "coloration cheveux", "tinte de pelo", "tinta per capelli", "haarverf",
         "farba do włosów", "sonnencreme", "sonnenmilch", "sunscreen", "sun cream", "crème solaire", "protector solar", "crema solare", "protetor solar", "zonnebrand",
         "krem do twarzy", "hautcreme", "gesichtscreme", "handcreme", "nachtcreme", "tagescreme", "anti-aging", "face cream", "hand cream", "night cream", "crème visage", "crème de nuit",
@@ -50,9 +51,13 @@ enum Remedies {
     private static let vitamins = "^\\W*(vitamine?|vitamina|witamina|folsäure|folic acid|acide folique|ácido fólico|acido folico|foliumzuur|kwas foliowy|eisenpräparat|iron supplement|magnesium|magnésium|magnesio|magnésio|magnez|omega[- ]?3|fischöl|fish oil|huile de poisson|jodid|zink|zinc|eisen)(\\W|$)"
 
     static func isRemedy(_ name: String) -> Bool {
+        isRemedy(ingredient: name) || startsWord("spirulina", in: name.lowercased()) || FoodText.has(name, vitamins)
+    }
+
+    /// Eine einzelne Zutat: Vitamine, Eisen und Folsäure stecken in Energydrinks, Cornflakes und Leberwurst und machen daraus kein Mittel.
+    static func isRemedy(ingredient name: String) -> Bool {
         let text = name.lowercased().replacingOccurrences(of: "’", with: "'")
-        if (names + declared).contains(where: { startsWord($0, in: text) }) { return true }
-        if FoodText.has(text, vitamins) { return true }
+        if (names.filter { $0 != "spirulina" } + declared).contains(where: { startsWord($0, in: text) }) { return true }
         return FoodText.has(text, shapes) && !FoodText.has(text, notShapes)
     }
 
@@ -60,7 +65,8 @@ enum Remedies {
     static func isDeclared(onLabel text: String) -> Bool {
         let label = text.lowercased().replacingOccurrences(of: "’", with: "'")
         // Als Farbstoff steckt die Alge auch in Fruchtgummi.
-        return (names.filter { $0 != "spirulina" } + declared).contains { startsWord($0, in: label) }
+        // „Retinylacetat“ ist zugesetztes Vitamin A (Margarine).
+        return (names.filter { !["spirulina", "retinyl"].contains($0) } + declared).contains { startsWord($0, in: label) }
     }
 
     /// Beim Tippen in der Suche: „Ibup“ genügt.

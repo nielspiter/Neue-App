@@ -191,7 +191,7 @@
 "lex.fruit" = "Obst und Gemüse, gut gewaschen";
 "lex.fruit.d" = "Sehr empfohlen. Gründlich waschen, um Erde und Keime zu entfernen.";
 "lex.delisalad" = "Feinkostsalate (Nudel-, Kartoffelsalat)";
-"lex.delisalad.d" = "Aus der Theke schwer einzuschätzen. Selbst gemacht und gekühlt ist die bessere Wahl.";
+"lex.delisalad.d" = "Aus der offenen Theke schwer einzuschätzen. Selbst gemacht oder aus der frisch geöffneten Packung und gekühlt ist die bessere Wahl.";
 "lex.honey" = "Honig";
 "lex.honey.d" = "Für dich in Ordnung. Erst Babys unter einem Jahr sollen keinen Honig bekommen.";
 
@@ -274,7 +274,7 @@
 "lexq.tiramisu" = "Ist es bestimmt ohne rohes Ei gemacht?";
 "lexq.sprouts" = "Werden sie gekocht oder gebraten?";
 "lexq.frozenberries" = "Werden sie vor dem Essen aufgekocht?";
-"lexq.delisalad" = "Ist er selbst gemacht und durchgehend gekühlt?";
+"lexq.delisalad" = "Selbst gemacht oder aus der frisch geöffneten Packung, und immer gekühlt?";
 "risk.listeria" = "Risiko: Listerien";
 "risk.toxoplasma" = "Risiko: Toxoplasmose";
 "risk.salmonella" = "Risiko: Salmonellen";
@@ -984,6 +984,7 @@
 "core.error.notConfigured" = "Zurzeit nicht möglich, es wurde nichts verschickt.";
 "closing.sub" = "Dein Abo läuft weiter, bis du es kündigst. Das geht hier, wann immer du magst.";
 "source.bzfe" = "Bundeszentrum für Ernährung und BfR, Stand Dezember 2026, zu prüfen bis Ende 2027";
+"source.spf" = "Santé publique France, Ausbruch 2022, zu prüfen bis Ende 2027";
 "lex.rindcheese" = "Käse mit klebriger Rinde, Sauermilchkäse (Harzer, Limburger)";
 "lex.rindcheese.d" = "Auch aus pasteurisierter Milch nicht zu empfehlen: Auf der klebrigen Rinde können sich Listerien vermehren. Nur durch und durch heiß erhitzt eine Möglichkeit.";
 "lex.sushi" = "Sushi (allgemein)";
@@ -1000,3 +1001,25 @@
 "lexq.egg" = "Sind Eiweiß und Dotter ganz fest?";
 "lex.pantry" = "Salz, Zucker, Öl, Gewürze, Backzutaten";
 "lex.pantry.d" = "In üblicher Küchenmenge passt das. Bei Salz jodiertes nehmen.";
+"lex.cheese" = "Käse (ohne Sorte)";
+"lex.cheese.d" = "Passt, wenn der Käse aus pasteurisierter Milch ist und ein Hart- oder Schnittkäse ist. Weichkäse und Käse mit klebriger Rinde stehen einzeln in der Liste.";
+"lexq.cheese" = "Ist es ein Hart- oder Schnittkäse aus pasteurisierter Milch?";
+"lex.vegancheese" = "Veganer Käse";
+"lex.vegancheese.d" = "Kommt darauf an. Vegane Sorten aus rohem Mandel- oder Cashew-Ansatz waren schon mit Listerien belastet. Durcherhitzt passt er.";
+"lexq.vegancheese" = "Ist er durcherhitzt, zum Beispiel überbacken?";
+"lex.ham" = "Schinken (ohne Sorte)";
+"lex.ham.d" = "Passt, wenn es Kochschinken ist. Roher oder geräucherter Schinken lieber nicht.";
+"lexq.ham" = "Ist es gekochter Schinken?";
+"lex.mayo" = "Mayonnaise, Remoulade, Sauce tartare";
+"lex.mayo.d" = "Aus Glas oder Päckchen mit erhitztem Ei: passt. Selbst gemacht oder im Restaurant oft mit rohem Eigelb: lieber nicht.";
+"lexq.mayo" = "Ist sie aus Glas oder Päckchen?";
+"lex.dressing" = "Dressing, Salatsoße";
+"lex.dressing.d" = "Passt, wenn kein rohes Ei darin ist. Essig und Öl oder eine Flasche aus dem Laden sind in Ordnung.";
+"lexq.dressing" = "Ist es ohne rohes Ei, zum Beispiel aus der Flasche?";
+"lex.salad" = "Salat (ohne Angabe)";
+"lex.salad.d" = "Passt, wenn er frisch gewaschen ist und nur Gemüse darin ist. Aus dem Beutel oder von der Theke lieber nicht.";
+"lexq.salad" = "Ist er frisch gewaschen und nur aus Gemüse?";
+"lexq.chicken" = "Ist es innen ganz durch, nicht mehr rosa?";
+"result.cut" = "Die Liste ist zu lang, ich habe nur den Anfang geprüft. Lies den Rest bitte selbst. Ein neues Foto ändert daran nichts. Diese Prüfung zählt nicht als Gratis-Prüfung.";
+"act.part" = "Nicht alles geprüft";
+"ask.onlylisted" = "Den Namen kennt die App nicht. Ist nur das drin, was in der Liste steht?";

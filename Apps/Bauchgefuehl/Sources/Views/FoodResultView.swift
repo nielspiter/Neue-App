@@ -397,6 +397,7 @@ struct CheckDetailContent: View {
 
     private var reason: String {
         if verdict == .ok { return answers.isEmpty ? T("result.ok.sub") : T("result.ok.answered") }
+        if verdict == .caution, analysis.isListCut, open == nil { return T("result.cut") }
         // Nichts Einzelnes mehr offen, aber die Liste war nicht ganz zu lesen: das sagen, statt den alten Grund zu wiederholen.
         if verdict == .caution, analysis.isListIncomplete, ResultHeadline.yellowItem(analysis, answers: answers) == nil { return T("result.incomplete") }
         if isUnlisted, ResultHeadline.yellowItem(analysis, answers: answers) == nil, let label = SafetyRules.unknownLabelReason(analysis) { return label }

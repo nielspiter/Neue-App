@@ -38,18 +38,40 @@ struct FoodCheckAnalysis: Codable, Equatable {
 
     /// Medikament, Nahrungsergänzung, Heilkraut oder Kosmetik: Das prüft die App selbst, gleich was die KI meldet. Kein Urteil.
     /// Der Dienst meldet dann oft „kein Essen“; Name und Zutaten kommen trotzdem mit.
+    /// Eine rote Zutat geht vor: Der Energydrink mit Vitaminen und die Leberwurst mit Vitamin A bleiben Rot.
     var isRemedy: Bool {
-        Remedies.isRemedy(dishName) || items.contains { Remedies.isRemedy($0.name) } || Remedies.isDeclared(onLabel: labelText)
+        if Remedies.isRemedy(dishName) { return true }
+        if Remedies.isDeclared(onLabel: labelText) { return !SafetyRules.isRed(dishName) }
+        // Eine Vitamin-Tablette neben dem Teller ist ein Mittel; auf einer Packung ist „Vitamin C“ eine Zutat.
+        let found = items.filter { Remedies.isRemedy(ingredient: $0.name) || (!isPackage && Remedies.isRemedy($0.name)) }
+        guard !found.isEmpty else { return false }
+        return !SafetyRules.isRed(dishName) && !items.contains { !found.contains($0) && (Verdict(raw: $0.status) == .avoid || SafetyRules.isRed($0.name)) }
     }
 
     /// Zutatenliste nicht ganz gelesen. Der Dienst meldet „high“ nur, wenn die ganze Liste lesbar war. Solange etwas fehlt,
     /// kann keine Antwort zu einer einzelnen Zutat das Ergebnis Grün machen.
     var isListIncomplete: Bool {
-        let text = labelText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !isListCut else { return false }
         // Eine Packung ohne ganz gelesene Zutatenliste passt nie, auch wenn die KI „ok“ meldet.
-        if isPackage { return confidence != "high" || text.isEmpty || text.hasSuffix("…") || text.hasSuffix("...") }
-        return confidence != "high" && Verdict(raw: verdict) != .ok && !text.isEmpty
+        if isPackage { return confidence != "high" || label.isEmpty }
+        return confidence != "high" && Verdict(raw: verdict) != .ok && !label.isEmpty
     }
+
+    private var label: String { labelText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// So lang darf der Dienst den Text höchstens zurückgeben (`label_text` im Rezept). Die ältere Fassung kürzt schon bei 400.
+    static let labelLimits = [400, 1_500]
+
+    /// Die Liste war zu lesen, aber zu lang: Der Dienst hat sie gekürzt („…“), also ist nur der Anfang geprüft.
+    /// Vergisst er das Zeichen, verrät es die Länge knapp unter der Grenze ohne Punkt am Ende.
+    var isListCut: Bool {
+        guard isPackage, confidence != "low", !label.isEmpty else { return false }
+        if label.hasSuffix("…") || label.hasSuffix("...") { return confidence == "high" || label.count >= 300 }
+        return !label.hasSuffix(".") && Self.labelLimits.contains { label.count >= $0 * 95 / 100 && label.count <= $0 + 20 }
+    }
+
+    /// Zählt als Gratis-Prüfung. Eine zu lange Liste nicht: Ein zweites Foto brächte dasselbe Ergebnis.
+    var countsAsCheck: Bool { isUsable && !isListCut }
 
     /// Was auf dem Etikett steht und nicht in der geprüften Liste.
     var unknownOnLabel: [String] { isPackage ? KnownFoods.unknownOnLabel(labelText) : [] }
@@ -72,6 +94,10 @@ struct FoodItem: Codable, Equatable, Hashable, Identifiable {
     var question: String
     var ifYes: String
     var ifNo: String
+    /// Einträge der Tabelle, die sich durch die Packung erledigt haben (Ei im Keks). Wird nicht gespeichert, siehe `SafetyRules.settled`.
+    var settled: Set<String> = []
+    /// Nur der Name des Gerichts: Die Tabelle kennt ihn nicht, aber alle genannten Zutaten. Wird nicht gespeichert, siehe `SafetyRules.isOnlyATitle`.
+    var isTitle = false
 
     enum CodingKeys: String, CodingKey {
         case name, status, risk, reason, saferOption = "safer_option", question, ifYes = "if_yes", ifNo = "if_no"

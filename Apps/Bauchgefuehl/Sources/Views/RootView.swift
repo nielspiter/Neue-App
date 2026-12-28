@@ -60,7 +60,7 @@ struct MainTabs: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FoodCheckAnalysis, FoodResultView>(
                 config: AppRecipe.scanConfig(caffeineToday: Caffeine.total(caffeine, on: day.now)),
-                countsAsScan: { $0.isUsable },
+                countsAsScan: { $0.countsAsCheck },
                 onClose: { showScan = false }
             ) { scan in
                 FoodResultView(

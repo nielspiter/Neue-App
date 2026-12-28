@@ -151,9 +151,15 @@ final class VorpruefungTests: XCTestCase {
                      "tartare de tomates", "carpaccio di zucchine", "Avocado-Tatar", "Weingummi", "Malzbier", "Schweinebraten", "Rosenkohl", "Virgin Mojito", "Tofu-Tatar", "Weinbergschnecken", "Rotweinessig"] {
             XCTAssertNotEqual(SafetyRules.baseVerdict(item(name)), .avoid, name)
         }
-        for name in ["Cocktailtomaten", "Rote-Bete-Carpaccio", "Sauce tartare", "Tomaten-Tatar", "Zimtschnecke", "Apfelkuchen mit Zimt", "Zimt",
-                     "Bier alkoholfrei 0,0 %", "Alkoholfreies Bier 0,0 %", "Austernpilze", "Veganer Camembert"] {
+        for name in ["Cocktailtomaten", "Rote-Bete-Carpaccio", "Tomaten-Tatar", "Zimtschnecke", "Apfelkuchen mit Zimt", "Zimt",
+                     "Bier alkoholfrei 0,0 %", "Alkoholfreies Bier 0,0 %", "Austernpilze"] {
             XCTAssertEqual(SafetyRules.baseVerdict(item(name)), .ok, name)
+        }
+        // Berichtigt am 28.12.2026: Hier stand „Passt“, das war sachlich falsch. Sauce tartare enthält selbst gemacht oft rohes Eigelb;
+        // veganer Käse aus rohem Nuss-Ansatz hat 2022 einen Listerien-Ausbruch ausgelöst (NEJM, QUELLEN.md). Nicht Rot, aber mit Frage.
+        for name in ["Sauce tartare", "Veganer Camembert"] {
+            XCTAssertEqual(SafetyRules.baseVerdict(item(name)), .caution, name)
+            XCTAssertNotNil(SafetyRules.decidingQuestion(item(name)), name)
         }
     }
 

@@ -191,7 +191,7 @@
 "lex.fruit" = "Fruit en groente, goed gewassen";
 "lex.fruit.d" = "Sterk aanbevolen. Goed wassen, om aarde en bacteriën te verwijderen.";
 "lex.delisalad" = "Kant-en-klare salades (pasta-, aardappelsalade)";
-"lex.delisalad.d" = "Van de toonbank is dit moeilijk in te schatten. Zelfgemaakt en gekoeld is de betere keuze.";
+"lex.delisalad.d" = "Uit de open toonbank moeilijk in te schatten. Zelfgemaakt of uit een net geopend pak en gekoeld is de betere keuze.";
 "lex.honey" = "Honing";
 "lex.honey.d" = "Voor jou is het goed. Alleen baby’s jonger dan een jaar mogen geen honing krijgen.";
 
@@ -274,7 +274,7 @@
 "lexq.tiramisu" = "Is het zeker zonder rauw ei gemaakt?";
 "lexq.sprouts" = "Worden ze gekookt of gebakken?";
 "lexq.frozenberries" = "Worden ze voor het eten opgekookt?";
-"lexq.delisalad" = "Is hij zelfgemaakt en steeds gekoeld bewaard?";
+"lexq.delisalad" = "Zelfgemaakt of uit een net geopend pak, en steeds gekoeld?";
 "risk.listeria" = "Risico: listeria";
 "risk.toxoplasma" = "Risico: toxoplasmose";
 "risk.salmonella" = "Risico: salmonella";
@@ -984,6 +984,7 @@
 "core.error.notConfigured" = "Nu niet mogelijk, er is niets verstuurd.";
 "closing.sub" = "Je abonnement loopt door tot je het opzegt. Dat kan hier, wanneer je maar wilt.";
 "source.bzfe" = "Duits federaal voedingscentrum en BfR, december 2026, te herzien vóór eind 2027";
+"source.spf" = "Santé publique France, uitbraak van 2022, te controleren vóór eind 2027";
 "lex.rindcheese" = "Kaas met kleverige korst (Limburger, Munster)";
 "lex.rindcheese.d" = "Ook van gepasteuriseerde melk af te raden: op de kleverige korst kan listeria groeien. Alleen als hij door en door heet is.";
 "lex.sushi" = "Sushi (algemeen)";
@@ -1000,3 +1001,25 @@
 "lexq.egg" = "Zijn eiwit en dooier helemaal gestold?";
 "lex.pantry" = "Zout, suiker, olie, specerijen, bakingrediënten";
 "lex.pantry.d" = "In normale keukenhoeveelheden prima. Kies gejodeerd zout.";
+"lex.cheese" = "Kaas (soort onbekend)";
+"lex.cheese.d" = "Past als de kaas van gepasteuriseerde melk is en een harde of halfharde kaas is. Zachte kaas en kaas met plakkerige korst staan apart in de lijst.";
+"lexq.cheese" = "Is het een harde of halfharde kaas van gepasteuriseerde melk?";
+"lex.vegancheese" = "Veganistische kaas";
+"lex.vegancheese.d" = "Hangt ervan af. Veganistische kaas van rauwe amandelen of cashewnoten was al eens besmet met listeria. Goed doorverhit past hij.";
+"lexq.vegancheese" = "Is hij goed doorverhit, bijvoorbeeld uit de oven?";
+"lex.ham" = "Ham (soort onbekend)";
+"lex.ham.d" = "Past als het gekookte ham is. Rauwe of gerookte ham liever niet.";
+"lexq.ham" = "Is het gekookte ham?";
+"lex.mayo" = "Mayonaise, remoulade, tartaarsaus";
+"lex.mayo.d" = "Uit pot of pakje is het ei verhit: past. Zelfgemaakt of in een restaurant zit er vaak rauwe dooier in: liever niet.";
+"lexq.mayo" = "Is hij uit een pot of pakje?";
+"lex.dressing" = "Dressing, slasaus";
+"lex.dressing.d" = "Past als er geen rauw ei in zit. Olie en azijn of een fles uit de winkel is goed.";
+"lexq.dressing" = "Is het zonder rauw ei, bijvoorbeeld uit een fles?";
+"lex.salad" = "Salade (niet nader genoemd)";
+"lex.salad.d" = "Past als hij vers gewassen is en er alleen groente in zit. Liever niet uit een zak of van een saladebar.";
+"lexq.salad" = "Is hij vers gewassen en alleen van groente?";
+"lexq.chicken" = "Is het van binnen helemaal gaar, niet meer roze?";
+"result.cut" = "De lijst is te lang, ik heb alleen het begin gecontroleerd. Lees de rest zelf. Een nieuwe foto verandert dat niet. Deze controle telt niet als gratis controle.";
+"act.part" = "Niet alles gecontroleerd";
+"ask.onlylisted" = "De app kent deze naam niet. Zit er alleen in wat in de lijst staat?";

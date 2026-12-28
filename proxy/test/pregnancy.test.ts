@@ -26,3 +26,9 @@ test("pregnancy: medicines, supplements, herbs and cosmetics are never rated", (
 test("pregnancy: sticky rind cheese is avoided even when pasteurised", () => {
   assert.match(recipe.system("de"), /sticky smear rind .* even when made from pasteurised milk \(Harzer, .*Limburger/);
 });
+
+test("pregnancy: long ingredient lists are copied up to 1500 characters", () => {
+  const system = recipe.system("de");
+  assert.match(system, /at most 1500 characters/);
+  assert.match(system, /shortening does not lower confidence/);
+});

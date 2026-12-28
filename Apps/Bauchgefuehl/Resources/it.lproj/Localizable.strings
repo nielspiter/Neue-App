@@ -191,7 +191,7 @@
 "lex.fruit" = "Frutta e verdura, ben lavate";
 "lex.fruit.d" = "Molto consigliate. Lavale a fondo per togliere terra e germi.";
 "lex.delisalad" = "Insalate di gastronomia (di pasta, di patate)";
-"lex.delisalad.d" = "Dal banco è difficile da valutare. Fatta in casa e tenuta al fresco è la scelta migliore.";
+"lex.delisalad.d" = "Dal banco è difficile da valutare. Meglio fatta in casa o da una confezione appena aperta, e al fresco.";
 "lex.honey" = "Miele";
 "lex.honey.d" = "Per te va bene. Solo i bambini sotto un anno non devono prendere miele.";
 
@@ -274,7 +274,7 @@
 "lexq.tiramisu" = "È sicuramente fatto senza uovo crudo?";
 "lexq.sprouts" = "Vengono bolliti o saltati in padella?";
 "lexq.frozenberries" = "Vengono bolliti prima di mangiarli?";
-"lexq.delisalad" = "È fatta in casa e sempre tenuta al fresco?";
+"lexq.delisalad" = "Fatta in casa o da una confezione appena aperta, e sempre al fresco?";
 "risk.listeria" = "Rischio: listeria";
 "risk.toxoplasma" = "Rischio: toxoplasmosi";
 "risk.salmonella" = "Rischio: salmonella";
@@ -984,6 +984,7 @@
 "core.error.notConfigured" = "Al momento non è possibile, non è stato inviato nulla.";
 "closing.sub" = "Il tuo abbonamento continua finché non lo disdici. Puoi farlo qui, quando vuoi.";
 "source.bzfe" = "Centro federale tedesco per la nutrizione e BfR, dicembre 2026, da rivedere entro fine 2027";
+"source.spf" = "Santé publique France, focolaio del 2022, da rivedere entro fine 2027";
 "lex.rindcheese" = "Formaggi a crosta lavata (Taleggio, Limburger)";
 "lex.rindcheese.d" = "Sconsigliati anche se di latte pastorizzato: sulla crosta appiccicosa può crescere la listeria. Solo se ben caldi anche all'interno.";
 "lex.sushi" = "Sushi (in generale)";
@@ -1000,3 +1001,25 @@
 "lexq.egg" = "Albume e tuorlo sono ben sodi?";
 "lex.pantry" = "Sale, zucchero, olio, spezie, ingredienti per dolci";
 "lex.pantry.d" = "Nelle normali quantità da cucina, sì. Scegli sale iodato.";
+"lex.cheese" = "Formaggio (tipo non indicato)";
+"lex.cheese.d" = "Va bene se il formaggio è di latte pastorizzato ed è duro o semiduro. I formaggi molli e a crosta appiccicosa hanno una voce propria.";
+"lexq.cheese" = "È un formaggio duro o semiduro di latte pastorizzato?";
+"lex.vegancheese" = "Formaggio vegano";
+"lex.vegancheese.d" = "Dipende. Alcuni formaggi vegani a base di mandorle o anacardi crudi sono già stati contaminati da listeria. Ben riscaldato, va bene.";
+"lexq.vegancheese" = "È ben riscaldato, per esempio gratinato?";
+"lex.ham" = "Prosciutto (tipo non indicato)";
+"lex.ham.d" = "Va bene se è prosciutto cotto. Meglio evitare quello crudo o affumicato.";
+"lexq.ham" = "È prosciutto cotto?";
+"lex.mayo" = "Maionese, salsa tartara";
+"lex.mayo.d" = "In vasetto o bustina è con uovo trattato termicamente: va bene. Fatta in casa o al ristorante ha spesso tuorlo crudo: meglio di no.";
+"lexq.mayo" = "È in vasetto o in bustina?";
+"lex.dressing" = "Condimento per insalata";
+"lex.dressing.d" = "Va bene se non contiene uovo crudo. Olio e aceto o un prodotto confezionato vanno bene.";
+"lexq.dressing" = "È senza uovo crudo, per esempio confezionato?";
+"lex.salad" = "Insalata (non specificata)";
+"lex.salad.d" = "Va bene se appena lavata e solo di verdure. Meglio non in busta né dal buffet.";
+"lexq.salad" = "È appena lavata e solo di verdure?";
+"lexq.chicken" = "È ben cotto anche all'interno, non più rosato?";
+"result.cut" = "L'elenco è troppo lungo, ho controllato solo l'inizio. Leggi tu il resto. Un'altra foto non cambia nulla. Questo controllo non conta tra quelli gratuiti.";
+"act.part" = "Non tutto controllato";
+"ask.onlylisted" = "L'app non conosce questo nome. C'è solo quello che è nell'elenco?";

@@ -191,7 +191,7 @@
 "lex.fruit" = "Fruit and vegetables, well washed";
 "lex.fruit.d" = "Highly recommended. Wash thoroughly to remove soil and germs.";
 "lex.delisalad" = "Deli salads (pasta, potato salad)";
-"lex.delisalad.d" = "Hard to judge from the counter. Homemade and chilled is the better choice.";
+"lex.delisalad.d" = "Hard to judge from an open counter. Homemade, or from a freshly opened pack, and chilled is the better choice.";
 "lex.honey" = "Honey";
 "lex.honey.d" = "Fine for you. Only babies under one year should not have honey.";
 
@@ -274,7 +274,7 @@
 "lexq.tiramisu" = "Is it definitely made without raw egg?";
 "lexq.sprouts" = "Will they be boiled or fried?";
 "lexq.frozenberries" = "Will they be brought to the boil before eating?";
-"lexq.delisalad" = "Is it homemade and kept chilled the whole time?";
+"lexq.delisalad" = "Homemade or from a freshly opened pack, and always kept chilled?";
 "risk.listeria" = "Risk: listeria";
 "risk.toxoplasma" = "Risk: toxoplasmosis";
 "risk.salmonella" = "Risk: salmonella";
@@ -984,6 +984,7 @@
 "core.error.notConfigured" = "Not possible right now, nothing was sent.";
 "closing.sub" = "Your subscription continues until you cancel it. You can do that here whenever you like.";
 "source.bzfe" = "German Federal Centre for Nutrition and BfR, as of December 2026, to be reviewed by end of 2027";
+"source.spf" = "Santé publique France, 2022 outbreak, to be reviewed by end of 2027";
 "lex.rindcheese" = "Smear-ripened and sour milk cheese (Limburger, Munster)";
 "lex.rindcheese.d" = "Not recommended even when made from pasteurised milk: listeria can grow on the sticky rind. Only an option when heated until steaming hot all the way through.";
 "lex.sushi" = "Sushi (in general)";
@@ -1000,3 +1001,25 @@
 "lexq.egg" = "Are the white and yolk completely firm?";
 "lex.pantry" = "Salt, sugar, oil, spices, baking ingredients";
 "lex.pantry.d" = "Fine in normal cooking amounts. Choose iodised salt.";
+"lex.cheese" = "Cheese (type not given)";
+"lex.cheese.d" = "Fine if the cheese is made from pasteurised milk and is a hard or semi-hard cheese. Soft and sticky-rind cheeses have their own entries.";
+"lexq.cheese" = "Is it a hard or semi-hard cheese made from pasteurised milk?";
+"lex.vegancheese" = "Vegan cheese";
+"lex.vegancheese.d" = "It depends. Vegan cheeses made from raw almonds or cashews have been contaminated with listeria before. Heated through, it's fine.";
+"lexq.vegancheese" = "Is it heated through, for example baked?";
+"lex.ham" = "Ham (type not given)";
+"lex.ham.d" = "Fine if it is cooked ham. Not cured or smoked raw ham.";
+"lexq.ham" = "Is it cooked ham?";
+"lex.mayo" = "Mayonnaise, remoulade, tartar sauce";
+"lex.mayo.d" = "From a jar or packet it is made with heat-treated egg and is fine. Homemade or in restaurants it often contains raw yolk: better not.";
+"lexq.mayo" = "Is it from a jar or packet?";
+"lex.dressing" = "Dressing, salad sauce";
+"lex.dressing.d" = "Fine if it contains no raw egg. Oil and vinegar or a shop-bought bottle are fine.";
+"lexq.dressing" = "Is it free of raw egg, for example from a bottle?";
+"lex.salad" = "Salad (not specified)";
+"lex.salad.d" = "Fine if it is freshly washed and contains only vegetables. Not from a bag or a salad bar.";
+"lexq.salad" = "Is it freshly washed and only vegetables?";
+"lexq.chicken" = "Is it cooked all the way through, no longer pink?";
+"result.cut" = "The list is too long, so I only checked the beginning. Please read the rest yourself. A new photo won't change that. This check does not count as a free check.";
+"act.part" = "Not everything checked";
+"ask.onlylisted" = "The app doesn't know this name. Does it contain only what is listed?";

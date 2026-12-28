@@ -191,7 +191,7 @@
 "lex.fruit" = "Fruits et légumes bien lavés";
 "lex.fruit.d" = "Très recommandés. Lave-les soigneusement pour enlever la terre et les germes.";
 "lex.delisalad" = "Salades de traiteur (pâtes, pommes de terre)";
-"lex.delisalad.d" = "Difficiles à juger au comptoir. Faites maison et gardées au frais, c'est un meilleur choix.";
+"lex.delisalad.d" = "Difficile à juger au rayon traiteur. Faite maison ou d'un paquet tout juste ouvert, et gardée au frais, c'est mieux.";
 "lex.honey" = "Miel";
 "lex.honey.d" = "C'est bon pour toi. Seuls les bébés de moins d'un an ne doivent pas en recevoir.";
 
@@ -274,7 +274,7 @@
 "lexq.tiramisu" = "Es-tu sûre qu'il est fait sans œuf cru ?";
 "lexq.sprouts" = "Sont-elles cuites ou poêlées ?";
 "lexq.frozenberries" = "Sont-ils bouillis avant d'être mangés ?";
-"lexq.delisalad" = "Est-elle faite maison et gardée au frais en continu ?";
+"lexq.delisalad" = "Faite maison ou d'un paquet tout juste ouvert, et toujours au frais ?";
 "risk.listeria" = "Risque : listéria";
 "risk.toxoplasma" = "Risque : toxoplasmose";
 "risk.salmonella" = "Risque : salmonelles";
@@ -984,6 +984,7 @@
 "core.error.notConfigured" = "Impossible pour le moment, rien n'a été envoyé.";
 "closing.sub" = "Ton abonnement continue jusqu'à ce que tu le résilies. Tu peux le faire ici, quand tu veux.";
 "source.bzfe" = "Centre fédéral allemand de la nutrition et BfR, décembre 2026, à revoir d'ici fin 2027";
+"source.spf" = "Santé publique France, épidémie de 2022, à revoir d'ici fin 2027";
 "lex.rindcheese" = "Fromages à croûte lavée (munster, époisses)";
 "lex.rindcheese.d" = "Déconseillés même au lait pasteurisé : la listeria peut se développer sur la croûte collante. Seulement bien chauds à cœur.";
 "lex.sushi" = "Sushis (en général)";
@@ -1000,3 +1001,25 @@
 "lexq.egg" = "Le blanc et le jaune sont-ils bien fermes ?";
 "lex.pantry" = "Sel, sucre, huile, épices, ingrédients de pâtisserie";
 "lex.pantry.d" = "En quantité habituelle de cuisine, oui. Choisis du sel iodé.";
+"lex.cheese" = "Fromage (type non précisé)";
+"lex.cheese.d" = "Convient si le fromage est au lait pasteurisé et à pâte dure ou pressée. Les fromages à pâte molle ou à croûte collante ont leur propre fiche.";
+"lexq.cheese" = "Est-ce un fromage à pâte dure ou pressée, au lait pasteurisé ?";
+"lex.vegancheese" = "Fromage végétal";
+"lex.vegancheese.d" = "Cela dépend. Des fromages végétaux à base d'amandes ou de noix de cajou crues ont déjà été contaminés par la listeria. Bien chauffé, il convient.";
+"lexq.vegancheese" = "Est-il bien chauffé, par exemple gratiné ?";
+"lex.ham" = "Jambon (type non précisé)";
+"lex.ham.d" = "Convient s'il s'agit de jambon cuit. Pas de jambon cru ou fumé.";
+"lexq.ham" = "Est-ce du jambon cuit ?";
+"lex.mayo" = "Mayonnaise, rémoulade, sauce tartare";
+"lex.mayo.d" = "En pot ou en sachet, l'œuf est chauffé : elle convient. Faite maison ou au restaurant, elle contient souvent du jaune cru : à éviter.";
+"lexq.mayo" = "Est-elle en pot ou en sachet ?";
+"lex.dressing" = "Sauce salade";
+"lex.dressing.d" = "Convient sans œuf cru. Huile et vinaigre ou une bouteille du commerce, c'est bon.";
+"lexq.dressing" = "Est-elle sans œuf cru, par exemple en bouteille ?";
+"lex.salad" = "Salade (non précisée)";
+"lex.salad.d" = "Convient si elle est fraîchement lavée et ne contient que des légumes. Pas en sachet ni du buffet.";
+"lexq.salad" = "Est-elle fraîchement lavée et seulement de légumes ?";
+"lexq.chicken" = "Est-ce bien cuit à cœur, plus du tout rosé ?";
+"result.cut" = "La liste est trop longue, je n'ai vérifié que le début. Lis le reste toi-même. Une nouvelle photo n'y changera rien. Cette vérification n'est pas décomptée de tes essais gratuits.";
+"act.part" = "Tout n'est pas vérifié";
+"ask.onlylisted" = "L'appli ne connaît pas ce nom. N'y a-t-il que ce qui est indiqué dans la liste ?";

@@ -191,7 +191,7 @@
 "lex.fruit" = "Owoce i warzywa, dobrze umyte";
 "lex.fruit.d" = "Bardzo polecane. Myj dokładnie, żeby usunąć ziemię i drobnoustroje.";
 "lex.delisalad" = "Sałatki gotowe (makaronowa, ziemniaczana)";
-"lex.delisalad.d" = "Z lady trudno ocenić. Domowa i schłodzona to lepszy wybór.";
+"lex.delisalad.d" = "Z lady trudno ocenić. Lepiej domowa lub ze świeżo otwartego opakowania, schłodzona.";
 "lex.honey" = "Miód";
 "lex.honey.d" = "Dla ciebie w porządku. Tylko niemowlętom poniżej roku nie wolno dawać miodu.";
 
@@ -274,7 +274,7 @@
 "lexq.tiramisu" = "Czy na pewno jest zrobione bez surowego jajka?";
 "lexq.sprouts" = "Czy będą ugotowane lub podsmażone?";
 "lexq.frozenberries" = "Czy zostaną zagotowane przed jedzeniem?";
-"lexq.delisalad" = "Czy jest domowa i cały czas schłodzona?";
+"lexq.delisalad" = "Domowa lub ze świeżo otwartego opakowania i cały czas schłodzona?";
 "risk.listeria" = "Ryzyko: listeria";
 "risk.toxoplasma" = "Ryzyko: toksoplazmoza";
 "risk.salmonella" = "Ryzyko: salmonella";
@@ -984,6 +984,7 @@
 "core.error.notConfigured" = "Obecnie niemożliwe, nic nie zostało wysłane.";
 "closing.sub" = "Twoja subskrypcja trwa, dopóki jej nie anulujesz. Możesz to zrobić tutaj, kiedy zechcesz.";
 "source.bzfe" = "Niemieckie Federalne Centrum Żywienia i BfR, grudzień 2026, do sprawdzenia do końca 2027";
+"source.spf" = "Santé publique France, ognisko z 2022 r., do sprawdzenia do końca 2027 r.";
 "lex.rindcheese" = "Sery maziowe i kwaśne (limburski, harceński)";
 "lex.rindcheese.d" = "Niezalecane nawet z mleka pasteryzowanego: na lepkiej skórce może rozwijać się listeria. Tylko gorące w całości.";
 "lex.sushi" = "Sushi (ogólnie)";
@@ -1000,3 +1001,25 @@
 "lexq.egg" = "Czy białko i żółtko są całkiem ścięte?";
 "lex.pantry" = "Sól, cukier, olej, przyprawy, dodatki do pieczenia";
 "lex.pantry.d" = "W zwykłych ilościach kuchennych w porządku. Wybieraj sól jodowaną.";
+"lex.cheese" = "Ser (bez podanego rodzaju)";
+"lex.cheese.d" = "W porządku, jeśli ser jest z mleka pasteryzowanego i jest twardy lub półtwardy. Sery miękkie i z lepką skórką mają osobne wpisy.";
+"lexq.cheese" = "Czy to ser twardy lub półtwardy z mleka pasteryzowanego?";
+"lex.vegancheese" = "Ser wegański";
+"lex.vegancheese.d" = "To zależy. W serach wegańskich z surowych migdałów lub nerkowców wykrywano już listerię. Dobrze podgrzany jest w porządku.";
+"lexq.vegancheese" = "Czy jest dobrze podgrzany, na przykład zapieczony?";
+"lex.ham" = "Szynka (bez podanego rodzaju)";
+"lex.ham.d" = "W porządku, jeśli to szynka gotowana. Surowej lub wędzonej lepiej nie.";
+"lexq.ham" = "Czy to szynka gotowana?";
+"lex.mayo" = "Majonez, remulada, sos tatarski";
+"lex.mayo.d" = "Ze słoika lub saszetki zawiera jajko po obróbce cieplnej: w porządku. Domowy lub w restauracji często ma surowe żółtko: lepiej nie.";
+"lexq.mayo" = "Czy jest ze słoika lub z saszetki?";
+"lex.dressing" = "Dressing, sos do sałatki";
+"lex.dressing.d" = "W porządku, jeśli nie ma w nim surowego jajka. Oliwa z octem lub gotowy sos z butelki są w porządku.";
+"lexq.dressing" = "Czy jest bez surowego jajka, na przykład z butelki?";
+"lex.salad" = "Sałatka (bez szczegółów)";
+"lex.salad.d" = "W porządku, jeśli jest świeżo umyta i zawiera same warzywa. Lepiej nie z torebki ani z baru.";
+"lexq.salad" = "Czy jest świeżo umyta i z samych warzyw?";
+"lexq.chicken" = "Czy w środku jest całkiem wypieczone, już nie różowe?";
+"result.cut" = "Lista jest za długa, sprawdzono tylko początek. Resztę przeczytaj proszę samodzielnie. Nowe zdjęcie tego nie zmieni. To sprawdzenie nie liczy się jako darmowe.";
+"act.part" = "Nie wszystko sprawdzone";
+"ask.onlylisted" = "Aplikacja nie zna tej nazwy. Czy jest w tym tylko to, co na liście?";

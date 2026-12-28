@@ -59,7 +59,7 @@ final class NachpruefungTests: XCTestCase {
     }
 
     func testUnknownFoodIsNotSureWhateverIsAnswered() throws {
-        for name in ["Zorbelfrucht", "Käse", "Fleischpastete Hausart", "Nudeln mit Soße", "Wasserkefir", "Kombucha", "geheimnisvolle Paste", "Buddha", "Pão de deus",
+        for name in ["Zorbelfrucht", "Fleischpastete Hausart", "Nudeln mit Soße", "Wasserkefir", "Kombucha", "geheimnisvolle Paste", "Buddha", "Pão de deus",
                      "Reis mit Zorbel", "Suppe", "roher Teig", "Muskatnuss", "Petersilie Tee", "thé au persil", "Fenchel Tee"] {
             let plate = analysis([item(name, "caution", question: "Alles gut?")], verdict: "caution")
             XCTAssertNotEqual(SafetyRules.finalVerdict(plate, answers: best(plate)), .ok, name)
@@ -104,8 +104,14 @@ final class NachpruefungTests: XCTestCase {
     }
 
     func testRawAndUnclearWordsAreNeverHarmless() {
-        for word in ["roh", "roher", "raw", "cru", "crudo", "crua", "rauw", "surowy", "geräuchert", "smoked", "mariniert", "hausgemacht", "Käse", "cheese", "fromage", "queso", "formaggio", "queijo", "kaas", "ser"] {
+        for word in ["roh", "roher", "raw", "cru", "crudo", "crua", "rauw", "surowy", "geräuchert", "smoked", "mariniert", "hausgemacht"] {
             XCTAssertFalse(KnownFoods.unknownWords(word).isEmpty, word)
+        }
+        // Seit U5 (28.12.2026) nicht mehr unbekannt, sondern mit der entscheidenden Frage; ohne Antwort weiter nie „Passt“.
+        for word in ["Käse", "cheese", "fromage", "queso", "formaggio", "queijo", "kaas", "ser"] {
+            XCTAssertEqual(SafetyRules.baseVerdict(item(word)), .caution, word)
+            XCTAssertEqual(SafetyRules.decidingQuestion(item(word))?.entryID, "cheese", word)
+            XCTAssertEqual(SafetyRules.itemVerdict(item(word), answers: [word: false]), .avoid, word)
         }
     }
 

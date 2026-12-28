@@ -191,7 +191,7 @@
 "lex.fruit" = "Fruta e legumes, bem lavados";
 "lex.fruit.d" = "Muito recomendado. Lava bem, para tirar a terra e os micróbios.";
 "lex.delisalad" = "Saladas prontas (de massa, de batata)";
-"lex.delisalad.d" = "Do balcão, é difícil de avaliar. Feita em casa e mantida fria, é a melhor escolha.";
+"lex.delisalad.d" = "Do balcão é difícil de avaliar. Melhor caseira ou de embalagem acabada de abrir, e fria.";
 "lex.honey" = "Mel";
 "lex.honey.d" = "Para ti está bem. Só os bebés com menos de um ano não devem receber mel.";
 
@@ -274,7 +274,7 @@
 "lexq.tiramisu" = "Tens a certeza de que é feito sem ovo cru?";
 "lexq.sprouts" = "Vão ser cozidos ou salteados?";
 "lexq.frozenberries" = "Vão ser fervidos antes de comer?";
-"lexq.delisalad" = "É feita em casa e sempre mantida fria?";
+"lexq.delisalad" = "Caseira ou de embalagem acabada de abrir, e sempre fria?";
 "risk.listeria" = "Risco: listéria";
 "risk.toxoplasma" = "Risco: toxoplasmose";
 "risk.salmonella" = "Risco: salmonela";
@@ -984,6 +984,7 @@
 "core.error.notConfigured" = "De momento não é possível, nada foi enviado.";
 "closing.sub" = "A tua subscrição continua até a cancelares. Podes fazê-lo aqui, quando quiseres.";
 "source.bzfe" = "Centro Federal de Nutrição alemão e BfR, dezembro de 2026, a rever até ao fim de 2027";
+"source.spf" = "Santé publique France, surto de 2022, a rever até ao final de 2027";
 "lex.rindcheese" = "Queijos de casca lavada (Limburger, Munster)";
 "lex.rindcheese.d" = "Não recomendados mesmo com leite pasteurizado: na casca pegajosa pode crescer listéria. Só muito quentes por dentro.";
 "lex.sushi" = "Sushi (em geral)";
@@ -1000,3 +1001,25 @@
 "lexq.egg" = "A clara e a gema estão bem firmes?";
 "lex.pantry" = "Sal, açúcar, óleo, especiarias, ingredientes de pastelaria";
 "lex.pantry.d" = "Em quantidades normais de cozinha, sim. Escolhe sal iodado.";
+"lex.cheese" = "Queijo (tipo não indicado)";
+"lex.cheese.d" = "Está bem se o queijo for de leite pasteurizado e for duro ou semiduro. Os queijos moles e de casca pegajosa têm entrada própria.";
+"lexq.cheese" = "É um queijo duro ou semiduro de leite pasteurizado?";
+"lex.vegancheese" = "Queijo vegano";
+"lex.vegancheese.d" = "Depende. Alguns queijos veganos de amêndoa ou caju crus já tiveram listéria. Bem aquecido, está bem.";
+"lexq.vegancheese" = "Está bem aquecido, por exemplo gratinado?";
+"lex.ham" = "Fiambre ou presunto (tipo não indicado)";
+"lex.ham.d" = "Está bem se for fiambre cozido. Melhor evitar presunto cru ou fumado.";
+"lexq.ham" = "É fiambre cozido?";
+"lex.mayo" = "Maionese, molho tártaro";
+"lex.mayo.d" = "De frasco ou pacote leva ovo tratado com calor: está bem. Caseira ou no restaurante leva muitas vezes gema crua: melhor não.";
+"lexq.mayo" = "É de frasco ou pacote?";
+"lex.dressing" = "Molho para salada";
+"lex.dressing.d" = "Está bem se não tiver ovo cru. Azeite e vinagre ou um molho embalado estão bem.";
+"lexq.dressing" = "Não tem ovo cru, por exemplo de garrafa?";
+"lex.salad" = "Salada (não especificada)";
+"lex.salad.d" = "Está bem se for lavada na hora e só tiver legumes. Melhor não de pacote nem de bufete.";
+"lexq.salad" = "Foi lavada na hora e é só de legumes?";
+"lexq.chicken" = "Está bem cozinhado por dentro, já nada rosado?";
+"result.cut" = "A lista é demasiado longa, só verifiquei o início. Lê o resto, por favor. Outra foto não muda nada. Esta verificação não conta como gratuita.";
+"act.part" = "Nem tudo verificado";
+"ask.onlylisted" = "A app não conhece este nome. Só leva o que está na lista?";

@@ -191,7 +191,7 @@
 "lex.fruit" = "Fruta y verdura, bien lavadas";
 "lex.fruit.d" = "Muy recomendadas. Lávalas a fondo para quitar tierra y gérmenes.";
 "lex.delisalad" = "Ensaladas preparadas (de pasta, de patata)";
-"lex.delisalad.d" = "Del mostrador es difícil de valorar. Hecha en casa y bien fría es mejor opción.";
+"lex.delisalad.d" = "Del mostrador es difícil de valorar. Mejor casera o de un envase recién abierto, y siempre fría.";
 "lex.honey" = "Miel";
 "lex.honey.d" = "Para ti está bien. Solo los bebés menores de un año no deben tomar miel.";
 
@@ -274,7 +274,7 @@
 "lexq.tiramisu" = "¿Seguro que está hecho sin huevo crudo?";
 "lexq.sprouts" = "¿Se cuecen o se saltean?";
 "lexq.frozenberries" = "¿Se hierven antes de comerlos?";
-"lexq.delisalad" = "¿Está hecha en casa y siempre fría?";
+"lexq.delisalad" = "¿Casera o de un envase recién abierto, y siempre fría?";
 "risk.listeria" = "Riesgo: listeria";
 "risk.toxoplasma" = "Riesgo: toxoplasmosis";
 "risk.salmonella" = "Riesgo: salmonela";
@@ -984,6 +984,7 @@
 "core.error.notConfigured" = "Ahora no es posible, no se ha enviado nada.";
 "closing.sub" = "Tu suscripción sigue activa hasta que la canceles. Puedes hacerlo aquí cuando quieras.";
 "source.bzfe" = "Centro Federal de Nutrición alemán y BfR, diciembre de 2026, a revisar antes de finales de 2027";
+"source.spf" = "Santé publique France, brote de 2022, por revisar antes de finales de 2027";
 "lex.rindcheese" = "Quesos de corteza lavada (Limburger, Munster)";
 "lex.rindcheese.d" = "No se recomiendan ni siquiera de leche pasteurizada: en la corteza pegajosa puede crecer listeria. Solo muy calientes por dentro.";
 "lex.sushi" = "Sushi (en general)";
@@ -1000,3 +1001,25 @@
 "lexq.egg" = "¿Están la clara y la yema bien cuajadas?";
 "lex.pantry" = "Sal, azúcar, aceite, especias, ingredientes de repostería";
 "lex.pantry.d" = "En cantidades normales de cocina, sí. Elige sal yodada.";
+"lex.cheese" = "Queso (sin especificar)";
+"lex.cheese.d" = "Va bien si el queso es de leche pasteurizada y es duro o semicurado. Los quesos blandos y los de corteza pegajosa tienen su propia ficha.";
+"lexq.cheese" = "¿Es un queso duro o semicurado de leche pasteurizada?";
+"lex.vegancheese" = "Queso vegano";
+"lex.vegancheese.d" = "Depende. Algunos quesos veganos de almendra o anacardo crudos ya han tenido listeria. Bien calentado, va bien.";
+"lexq.vegancheese" = "¿Está bien calentado, por ejemplo gratinado?";
+"lex.ham" = "Jamón (sin especificar)";
+"lex.ham.d" = "Va bien si es jamón cocido. Mejor no el curado ni el ahumado crudo.";
+"lexq.ham" = "¿Es jamón cocido?";
+"lex.mayo" = "Mayonesa, salsa tártara";
+"lex.mayo.d" = "De bote o sobre lleva huevo tratado con calor: va bien. Casera o en restaurantes suele llevar yema cruda: mejor no.";
+"lexq.mayo" = "¿Es de bote o de sobre?";
+"lex.dressing" = "Aliño, salsa para ensalada";
+"lex.dressing.d" = "Va bien si no lleva huevo crudo. Aceite y vinagre o uno envasado van bien.";
+"lexq.dressing" = "¿No lleva huevo crudo, por ejemplo de botella?";
+"lex.salad" = "Ensalada (sin especificar)";
+"lex.salad.d" = "Va bien si está recién lavada y solo lleva verduras. Mejor no de bolsa ni de bufé.";
+"lexq.salad" = "¿Está recién lavada y es solo de verduras?";
+"lexq.chicken" = "¿Está bien hecho por dentro, ya nada rosado?";
+"result.cut" = "La lista es demasiado larga y solo he revisado el principio. Lee el resto tú misma. Otra foto no lo cambia. Esta comprobación no cuenta como gratuita.";
+"act.part" = "No se ha revisado todo";
+"ask.onlylisted" = "La app no conoce este nombre. ¿Lleva solo lo que aparece en la lista?";
