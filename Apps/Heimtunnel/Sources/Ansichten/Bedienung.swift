@@ -60,12 +60,13 @@ enum TunnelBedienung {
 
     /// Zuhause geändert. Mit neuem Zugang führte der laufende Tunnel noch zum alten Router: Er beginnt neu. Ein neuer Name stört ihn nicht.
     static func geaendert(_ home: HomeTunnel, zugangNeu: Bool, autoSchutz e: AutoSchutzEinstellungen?, tunnel: TunnelController) async {
+        let stand = tunnel.trennStand
         let angenommen = await aenderungSchreiben(home, autoSchutz: e, tunnel: tunnel)
         // Bei iOS steht noch der alte Zugang: Vor dem nächsten Verbinden schreibt die App den neuen noch einmal.
         if zugangNeu, !angenommen { tunnel.zugangMerken(home.id) }
         guard zugangNeu, angenommen, tunnel.fehlerKey == nil, tunnel.laufendeID == home.id, tunnel.eingerichteteID == home.id else { return }
         vonHandGestartet = true
-        await tunnel.neuVerbinden(autoSchutz: e, pauseBleibt: true)
+        await tunnel.neuVerbinden(autoSchutz: e, pauseBleibt: true, seit: stand)
         if tunnel.fehlerKey != nil { vonHandGestartet = false }
     }
 
@@ -84,12 +85,12 @@ enum TunnelBedienung {
 
     /// „Jetzt neu verbinden“: den hängenden Tunnel beenden und gleich neu starten.
     static func neuVerbinden(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
-        let auto = plus.hatPlus ? daten.autoSchutz : nil
+        let auto = plus.hatPlus ? daten.autoSchutz : nil, stand = tunnel.trennStand
         if let home = daten.zuhause.first(where: { $0.id == tunnel.zugangOffen }), tunnel.eingerichteteID == home.id {
             guard await tunnel.uebernehmenPauseBleibt(home, autoSchutz: auto) else { return }
         }
         vonHandGestartet = true
-        await tunnel.neuVerbinden(autoSchutz: auto)
+        await tunnel.neuVerbinden(autoSchutz: auto, seit: stand)
         if tunnel.fehlerKey != nil { vonHandGestartet = false }
     }
 
@@ -98,7 +99,8 @@ enum TunnelBedienung {
         let demo = UserDefaults.standard.bool(forKey: "seedDemo") ? daten.aktivesZuhause?.id : nil
         return autoStand(plus: plus.hatPlus, schalter: daten.autoSchutz.aktiv, eingerichtet: tunnel.eingerichteteID ?? demo,
                          regelnAktiv: tunnel.regelnAktiv, pausiert: tunnel.autoPausiert, zustand: tunnel.zustand, befund: daten.letzterBefund,
-                         mobilfunk: daten.autoSchutz.mobilfunkSchuetzen, fehler: tunnel.fehlerKey != nil, ruht: tunnel.anmeldung != nil)
+                         mobilfunk: daten.autoSchutz.mobilfunkSchuetzen, fehler: tunnel.fehlerKey != nil, ruht: tunnel.anmeldung != nil,
+                         gewaehlt: daten.aktivesZuhause?.id)
     }
 
     /// Alles, was „Unterwegs“, die WLAN-Prüfung und „Ich“ über Schutz, Auto-Schutz und Notbremse sagen, kommt aus diesem einen Wert.
@@ -121,6 +123,7 @@ enum TunnelBedienung {
         let warEingerichtet = tunnel.eingerichteteID == home.id, warGewaehlt = daten.aktivesZuhause?.id == home.id
         if !warEingerichtet, tunnel.laufendeID == home.id { await tunnel.laufendenBeenden() }
         daten.entfernen(home)
+        if let neu = daten.aktivesZuhause { tunnel.gewaehlt(neu.id) }
         // Ein falsches Kennwort dort sagt nichts über das nächste Zuhause.
         if warEingerichtet || warGewaehlt { tunnel.fehlerVergessen() }
         if warEingerichtet {
@@ -135,13 +138,14 @@ enum TunnelBedienung {
         if home.art == .wireGuard, !daten.zuhause.contains(where: { $0.art == .wireGuard }) { tunnel.bescheidVergessen() }
     }
 
-    /// Neues Ziel gewählt: Auch der Auto-Schutz soll dorthin führen. Eine laufende Verbindung wird dafür nicht gekappt.
+    /// Neues Ziel gewählt: Auch der Auto-Schutz soll dorthin führen. Eine laufende Verbindung wird dafür nicht gekappt, ein bloßer Versuch zum
+    /// vorigen endet: Sonst versuchte iOS es dort immer weiter.
     static func zielWaehlen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
         if daten.aktivesZuhause?.id != home.id { tunnel.fehlerVergessen() }
         daten.aktiveID = home.id
         tunnel.gewaehlt(home.id)
         guard autoSchutzZeigtAufAnderes(ziel: home.id, eingerichtet: tunnel.eingerichteteID, autoAn: plus.hatPlus && daten.autoSchutz.aktiv),
-              tunnel.zustand == .aus, !tunnel.autoPausiert else { return }
+              tunnel.zustand == .aus || (tunnel.zustand == .verbindet && !tunnel.unterbrochen), !tunnel.autoPausiert else { return }
         // Steht inzwischen doch ein Tunnel, bleibt er: iOS bekommt das neue Ziel dann beim nächsten Verbinden.
         _ = await tunnel.uebernehmenWennFrei(home, autoSchutz: daten.autoSchutz)
     }
@@ -177,7 +181,7 @@ enum TunnelBedienung {
     /// nicht, wohin er führt; dann nennt sie keinen Namen. In Belegbildern gilt das gewählte.
     static func ziel(daten: AppDaten, tunnel: TunnelController) -> HomeTunnel? {
         let d = UserDefaults.standard
-        if tunnel.laufendeID == nil, tunnel.zustand == .verbunden || tunnel.zustand == .verbindet,
+        if tunnel.laufendeID == nil, [.verbunden, .verbindet, .trennt].contains(tunnel.zustand),
            !d.bool(forKey: "seedDemo"), !d.bool(forKey: "demoVerbunden") { return nil }
         return laufendesZiel(daten.zuhause, gewaehlt: daten.aktivesZuhause, eingerichtet: tunnel.laufendeID, zustand: tunnel.zustand)
     }
@@ -193,6 +197,8 @@ enum TunnelBedienung {
     /// Was über den Auto-Schutz gesagt werden darf (N2). Solange kein Tunnel steht, nennt das Wort den Grund und nie „an“.
     enum AutoStand: Equatable {
         case aus, nochAn, pausiert, nichtEingerichtet, an, startetGleich, versucht, vertraut, nurWLAN, amKabel, ruht, bereit
+        /// Hier verbindet iOS von selbst, aber noch zu einem anderen Zuhause als dem gewählten (`start.auto.other` sagt es).
+        case zuAnderem
 
         var key: String {
             switch self {
@@ -207,7 +213,7 @@ enum TunnelBedienung {
             case .nurWLAN: return "route.phone.autowifi"
             case .amKabel: return "route.phone.autocable"
             case .ruht: return "route.phone.autorests"
-            case .bereit: return "route.phone.autoready"
+            case .bereit, .zuAnderem: return "route.phone.autoready"
             }
         }
 
@@ -217,7 +223,7 @@ enum TunnelBedienung {
             case .aus, .nochAn, .pausiert, .nichtEingerichtet, .ruht: return key
             // Im Mobilfunk nennt es gleich die Grenze: „an“ hieße dort, er schütze gerade.
             case .nurWLAN: return key
-            case .an, .startetGleich, .versucht, .vertraut, .amKabel, .bereit: return "route.phone.autoon"
+            case .an, .startetGleich, .versucht, .vertraut, .amKabel, .bereit, .zuAnderem: return "route.phone.autoon"
             }
         }
 
@@ -229,7 +235,7 @@ enum TunnelBedienung {
             case .nurWLAN: return "start.auto.wifi"
             case .amKabel: return "start.auto.cable"
             case .ruht: return "start.auto.rests"
-            case .aus, .nochAn, .pausiert, .nichtEingerichtet, .an, .vertraut, .bereit: return nil
+            case .aus, .nochAn, .pausiert, .nichtEingerichtet, .an, .vertraut, .bereit, .zuAnderem: return nil
             }
         }
 
@@ -240,7 +246,7 @@ enum TunnelBedienung {
     /// „an“ nur, wenn der Tunnel steht und iOS die Regeln eines eingerichteten Zuhauses wirklich eingeschaltet hat; „aus“ nur, wenn iOS keine mehr hat.
     static func autoStand(plus: Bool, schalter: Bool, eingerichtet: UUID?, regelnAktiv: Bool, pausiert: Bool,
                           zustand: TunnelZustand = .verbunden, befund: WLANBefund? = nil, mobilfunk: Bool = false, fehler: Bool = false,
-                          ruht: Bool = false) -> AutoStand {
+                          ruht: Bool = false, gewaehlt: UUID? = nil) -> AutoStand {
         let beiIOS = regelnAktiv && eingerichtet != nil
         guard plus, schalter else { return beiIOS ? .nochAn : .aus }
         if pausiert { return .pausiert }
@@ -254,9 +260,11 @@ enum TunnelBedienung {
             if befund.netz == .keines { return .bereit }
             if !mobilfunk { return .nurWLAN }
         }
-        if fehler { return .versucht }
+        // „Startet gleich“ und „versucht es weiter“ hießen: zum gewählten.
+        let anderes = gewaehlt != nil && gewaehlt != eingerichtet
+        if fehler { return anderes && zustand == .aus ? .zuAnderem : .versucht }
         guard zustand == .aus, let befund, befund.sicherheit != .unbekannt else { return .bereit }
-        return .startetGleich
+        return anderes ? .zuAnderem : .startetGleich
     }
 
     /// iOS verbindet von selbst noch zu einem anderen Zuhause als dem gewählten.
