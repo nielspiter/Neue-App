@@ -398,7 +398,7 @@ enum LookupAnswer: Equatable {
 }
 
 extension LivePrices {
-    /// So viele Karten stehen höchstens zur Auswahl. Für jede fragt die App einmal nach Set und Preis.
+    /// So viele Karten stehen höchstens zur Auswahl, solange die Set-Größe fehlt. Für jede fragt die App einmal nach Set und Preis.
     static let mostChoices = 8
 
     /// Sprachen, in denen ein Pokémon-Name gesucht wird: die der App und Englisch. Zur Datenbank gehen nur Name und Sprache des Namens.
@@ -440,8 +440,9 @@ extension LivePrices {
             }
         }
         guard !ids.isEmpty else { return .nothing }
-        guard ids.count <= mostChoices else { return .tooMany }
         let total = printedTotal(card.number)
+        // Mit der ganzen Nummer („25/102“) grenzt erst die Set-Größe ein; sie steht nur bei der einzelnen Karte.
+        guard total != nil || ids.count <= mostChoices else { return .tooMany }
         var hits: [LookupHit] = []
         var isComplete = true
         for entry in ids {

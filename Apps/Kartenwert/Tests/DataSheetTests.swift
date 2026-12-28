@@ -224,6 +224,24 @@ final class DataSheetTests: XCTestCase {
         XCTAssertEqual(none, .nothing)
     }
 
+    /// Häufiger Name mit der ganzen Nummer: Die App verlangt sie nicht noch einmal, sondern vergleicht die Set-Größe aller Treffer.
+    func testFullNumberIsEnoughForACommonName() async {
+        let ids = (1...12).map { "s\($0)-25" }
+        let list = ids.map { #"{"id":"\#($0)","localId":"25"}"# }.joined(separator: ",")
+        Recorder.pages = ["/v2/en/cards": Data("[\(list)]".utf8)]
+        for (index, id) in ids.enumerated() {
+            Recorder.pages["/v2/en/cards/\(id)"] = page("Pikachu", set: "Set \(index + 1)", local: "25", official: 101 + index, trend: 3)
+        }
+        let full = await LivePrices.lookup(typed("Pikachu", "25/110"), languages: ["en"], session: session())
+        guard case .found(let hit) = full else { return XCTFail("\(full)") }
+        XCTAssertEqual(hit.facts.setName, "Set 10")
+        XCTAssertEqual(hit.facts.number, "25/110")
+        let short = await LivePrices.lookup(typed("Pikachu", "25"), languages: ["en"], session: session())
+        XCTAssertEqual(short, .tooMany, "Ohne Set-Größe fehlt noch etwas")
+        let wrong = await LivePrices.lookup(typed("Pikachu", "25/999"), languages: ["en"], session: session())
+        XCTAssertEqual(wrong, .nothing)
+    }
+
     /// Ein Name, der in beiden Sprachen gleich ist, ergibt eine Karte, und ihre Sprache bleibt offen.
     func testSameNameInBothLanguagesCountsOnce() async {
         let list = Data(#"[{"id":"base1-58","localId":"58"}]"#.utf8), card = page("Pikachu", set: "Grundset", local: "58", official: 102, trend: nil)
