@@ -149,7 +149,8 @@ public struct AnalysisClient: Sendable {
                 switch status {
                 case 200:
                     let envelope = try JSONDecoder().decode(Envelope<Output>.self, from: data)
-                    ResultCache.store(data, for: cacheKey)
+                    // Zustimmung während der Auswertung zurückgenommen: Dann bleibt auch diese Antwort nicht liegen.
+                    if consentService.map({ AIConsent.isGiven(for: $0) }) ?? true { ResultCache.store(data, for: cacheKey) }
                     return (envelope.result, false)
                 case 429:
                     throw AnalysisError.rateLimited
