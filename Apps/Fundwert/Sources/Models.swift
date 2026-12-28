@@ -391,6 +391,7 @@ final class Find {
         analysisData = try? JSONEncoder().encode(newAnalysis)
         // Ab jetzt eine echte Einschätzung zum eigenen Foto.
         beispiel = false
+        klaerungRaw = Klaerung.nachNeuerEinschaetzung(klaerungRaw, gemeldet: newAnalysis.clarify ?? [])
         if !renamed { title = newAnalysis.object.title }
         valueFeedback = ""
         let ids = Set(newAnalysis.checklist.map(\.id))

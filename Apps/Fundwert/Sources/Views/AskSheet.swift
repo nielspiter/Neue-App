@@ -118,6 +118,7 @@ struct AskSheet: View {
         do {
             let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: images,
                                                          context: Self.requestContext(question: text, ownerFacts: find.ownerFacts))
+            Klaerung.ergaenze(find, aus: result)
             let answer = (result.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !answer.isEmpty else {
                 errorText = result.note.isEmpty ? T("ask.empty") : result.note
@@ -178,6 +179,7 @@ private struct QuestionBubble: View {
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            VerkaufHinweis()
             ShareLink(item: "\(item.question)\n\n\(item.answer)") {
                 Text(T("ask.share")).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold))
                     .foregroundStyle(Inv.stamp).frame(minHeight: 44)

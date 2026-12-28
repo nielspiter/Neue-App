@@ -29,7 +29,7 @@ struct AppraisalResultView: View {
     private var skill: Skill { Skill(answers: answers) }
     private var goal: Goal { Goal(rawValue: answers["goal"] ?? "") ?? .decide }
     private var photoCount: Int { images.count }
-    private var gefunden: [Klaerung] { saved.map { Klaerung.gefunden($0) } ?? Klaerung.fuer(analysis) }
+    private var gefunden: [Klaerung.Befund] { saved.map { Klaerung.gefunden($0) } ?? Klaerung.gefunden(analysis) }
     private var klaerung: [Klaerung] { Klaerung.offen(gefunden, saved?.klaerungRaw ?? freigabe) }
     /// Aufheben geht schon vor dem Sichern; beim Sichern wandert die Antwort mit.
     private var aufheben: Binding<String> {

@@ -22,19 +22,65 @@ enum Klaerung: String, CaseIterable, Identifiable {
         var text: String { T("clear.lifted.\(rawValue)") }
     }
 
-    /// Gespeicherte Form, z. B. „no:weapon,protected_species“. Sie gilt nur für diese Gruppen; kommt später eine neue dazu, steht der Hinweis wieder da.
-    static func freigabe(_ antwort: Antwort, _ arten: [Klaerung]) -> String {
-        antwort.rawValue + ":" + arten.map(\.rawValue).joined(separator: ",")
+    /// Eine gefundene Gruppe und worauf sie beruht: Meldung der KI (`ki`) oder ein Wort der Liste, je mit Anzahl.
+    struct Befund: Equatable {
+        let art: Klaerung
+        var belege: [String: Int] = [:]
+    }
+
+    /// Gespeicherte Form, z. B. „no:weapon=ki#1+*sabel#2“. Sie gilt nur für diese Gruppen und diese Belege; kommt später eine Gruppe
+    /// oder ein Beleg dazu, steht der Hinweis wieder da.
+    static func freigabe(_ antwort: Antwort, _ gefunden: [Befund]) -> String {
+        antwort.rawValue + ":" + gefunden.map { befund in
+            befund.art.rawValue + "=" + befund.belege.sorted { $0.key < $1.key }.map { "\($0.key)#\($0.value)" }.joined(separator: "+")
+        }.joined(separator: ",")
     }
 
     static func antwort(_ freigabe: String) -> Antwort? { freigabe.split(separator: ":").first.flatMap { Antwort(rawValue: String($0)) } }
 
     /// Was nach der Antwort noch offen ist.
-    static func offen(_ gefunden: [Klaerung], _ freigabe: String) -> [Klaerung] {
+    static func offen(_ gefunden: [Befund], _ freigabe: String) -> [Klaerung] {
+        let bekannt = belege(freigabe)
+        return gefunden.filter { befund in
+            guard let alt = bekannt[befund.art.rawValue] else { return true }
+            return befund.belege.contains { $0.value > alt[$0.key] ?? 0 }
+        }.map(\.art)
+    }
+
+    private static func belege(_ freigabe: String) -> [String: [String: Int]] {
         let parts = freigabe.split(separator: ":")
-        guard antwort(freigabe) != nil, parts.count == 2 else { return gefunden }
-        let done = Set(parts[1].split(separator: ",").map(String.init))
-        return gefunden.filter { !done.contains($0.rawValue) }
+        guard antwort(freigabe) != nil, parts.count == 2 else { return [:] }
+        var result: [String: [String: Int]] = [:]
+        for gruppe in parts[1].split(separator: ",") {
+            let teile = gruppe.split(separator: "=", omittingEmptySubsequences: false)
+            guard teile.count == 2 else { continue }
+            var words: [String: Int] = [:]
+            for wort in teile[1].split(separator: "+") {
+                let paar = wort.split(separator: "#")
+                if paar.count == 2 { words[String(paar[0])] = Int(paar[1]) }
+            }
+            result[String(teile[0])] = words
+        }
+        return result
+    }
+
+    /// Meldet eine neue Einschätzung die Gruppe noch einmal, zählt die alte Antwort für diese Gruppe nicht mehr.
+    static func nachNeuerEinschaetzung(_ freigabe: String, gemeldet: [String]) -> String {
+        guard let antwort = antwort(freigabe) else { return "" }
+        let bleibt = belege(freigabe).filter { !gemeldet.contains($0.key) }
+        let rest = allCases.compactMap { art in bleibt[art.rawValue].map { Befund(art: art, belege: $0) } }
+        return rest.isEmpty ? "" : self.freigabe(antwort, rest)
+    }
+
+    /// Die Antwort auf eine Frage meldet die Gruppen mit. Eine neue kommt zum Stück, dann steht der Hinweis überall.
+    static func ergaenze(_ find: Find, aus antwort: AntiqueAnalysis) {
+        guard var analysis = find.analysis else { return }
+        let alt = analysis.clarify ?? []
+        let neu = allCases.map(\.rawValue).filter { (antwort.clarify ?? []).contains($0) && !alt.contains($0) }
+        guard !neu.isEmpty else { return }
+        analysis.clarify = alt + neu
+        guard let data = try? JSONEncoder().encode(analysis) else { return }
+        find.analysisData = data
     }
 
     /// Noch offene Punkte: Sie sperren Verkaufsweg, Anzeigentext und Kaufrat.
@@ -43,7 +89,10 @@ enum Klaerung: String, CaseIterable, Identifiable {
 
     // MARK: Prüfen
 
-    static func fuer(_ analysis: AntiqueAnalysis, eigenes: [String] = []) -> [Klaerung] {
+    static func fuer(_ analysis: AntiqueAnalysis, eigenes: [String] = []) -> [Klaerung] { gefunden(analysis, eigenes: eigenes).map(\.art) }
+    static func fuer(_ analysis: FurnitureAppraisal, eigenes: [String] = []) -> [Klaerung] { gefunden(analysis, eigenes: eigenes).map(\.art) }
+
+    static func gefunden(_ analysis: AntiqueAnalysis, eigenes: [String] = []) -> [Befund] {
         let object = analysis.object
         let marken = analysis.marks.flatMap { [$0.name, $0.meaning] }
         let stueck = [object.title, object.material, object.style]
@@ -53,45 +102,56 @@ enum Klaerung: String, CaseIterable, Identifiable {
                        sachtexte: (dargestellt ? [] : stueck) + eigenes)
     }
 
-    static func gefunden(_ find: Find) -> [Klaerung] {
+    static func gefunden(_ find: Find) -> [Befund] {
         guard let analysis = find.analysis else { return [] }
         let umbenannt = find.title != analysis.object.title
-        return fuer(analysis, eigenes: (umbenannt ? [find.title] : []) + [find.ownerFacts, find.notes])
+        return gefunden(analysis, eigenes: (umbenannt ? [find.title] : []) + [find.ownerFacts, find.notes])
     }
 
-    static func fuer(_ analysis: FurnitureAppraisal, eigenes: [String] = []) -> [Klaerung] {
+    static func gefunden(_ analysis: FurnitureAppraisal, eigenes: [String] = []) -> [Befund] {
         let piece = analysis.piece
         let stueck = [piece.title, piece.kind, piece.style, analysis.wood?.name ?? ""] + piece.materials
         // Ein Gewehrschrank ist keine Waffe, ein Tisch auf Amphoren kein Fund: Bei Möbeln zählt dafür nur die Angabe der KI.
         return treffer(ki: analysis.clarify ?? [], texte: stueck + analysis.clues.map(\.clue) + eigenes, sachtexte: [])
     }
 
-    static func gefunden(_ piece: Piece) -> [Klaerung] {
+    static func gefunden(_ piece: Piece) -> [Befund] {
         guard let analysis = piece.analysis else { return [] }
-        return fuer(analysis, eigenes: [piece.title, piece.ownNote, piece.ownMaker])
+        let umbenannt = piece.title != analysis.piece.title
+        return gefunden(analysis, eigenes: (umbenannt ? [piece.title] : []) + [piece.ownNote, piece.ownMaker])
     }
 
-    private static func treffer(ki: [String], texte: [String], sachtexte: [String]) -> [Klaerung] {
+    private static func treffer(ki: [String], texte: [String], sachtexte: [String]) -> [Befund] {
         // Listen fragen beim Zeichnen oft nach demselben Stück: Ergebnis merken.
         let key = [ki, texte, sachtexte].map { $0.joined(separator: "\u{1F}") }.joined(separator: "\u{1E}") as NSString
-        if let known = speicher.object(forKey: key) as? [String] { return known.compactMap(Klaerung.init(rawValue:)) }
+        if let known = speicher.object(forKey: key) { return known.befunde }
         let found = suche(ki: ki, texte: texte, sachtexte: sachtexte)
-        speicher.setObject(found.map(\.rawValue) as NSArray, forKey: key)
+        speicher.setObject(Merkzettel(found), forKey: key)
         return found
     }
 
-    private static let speicher = NSCache<NSString, NSArray>()
+    private final class Merkzettel {
+        let befunde: [Befund]
+        init(_ befunde: [Befund]) { self.befunde = befunde }
+    }
 
-    private static func suche(ki: [String], texte: [String], sachtexte: [String]) -> [Klaerung] {
-        allCases.filter { art in
-            if ki.contains(art.rawValue) { return true }
+    private static let speicher = NSCache<NSString, Merkzettel>()
+
+    private static func suche(ki: [String], texte: [String], sachtexte: [String]) -> [Befund] {
+        allCases.compactMap { art in
+            var belege: [String: Int]
             switch art {
-            case .species: return enthaelt(texte, arten, ohne: nurFarbe)
-            case .symbol: return enthaelt(texte, zeichenwoerter, ohne: [])
-            case .weapon: return enthaelt(sachtexte, waffen, ohne: keineWaffe)
+            case .species: belege = zaehle(texte, arten, ohne: nurFarbe)
+            case .symbol: belege = zaehle(texte, zeichenwoerter, ohne: [])
+            case .weapon: belege = zaehle(sachtexte, waffen, ohne: keineWaffe)
             case .culture:
-                return enthaelt(texte, ikonen, ohne: keinFund) || enthaelt(sachtexte, kulturgut, ohne: keinFund) || fundstueck(sachtexte)
+                belege = zaehle(texte, ikonen, ohne: keinFund)
+                let funde = sachtexte.map(ohneStil)
+                belege.merge(zaehle(funde, kulturgut, ohne: keinFund)) { $0 + $1 }
+                belege.merge(fundstuecke(funde)) { $0 + $1 }
             }
+            if ki.contains(art.rawValue) { belege["ki"] = 1 }
+            return belege.isEmpty ? nil : Befund(art: art, belege: belege)
         }
     }
 
@@ -107,12 +167,15 @@ enum Klaerung: String, CaseIterable, Identifiable {
 
     /// `wort*` = Wortanfang, `*wort*` = auch mitten im Wort (deutsche Zusammensetzungen), sonst das ganze Wort.
     /// „Kein Elfenbein“, „Imitat“ und „faux ivory“ zählen nicht.
-    private static func enthaelt(_ texte: [String], _ liste: [String], ohne ausnahmen: [String]) -> Bool {
-        texte.contains { text in
+    /// Ergebnis: jedes gefundene Wort mit der Zahl der Texte, in denen es steht.
+    private static func zaehle(_ texte: [String], _ liste: [String], ohne ausnahmen: [String]) -> [String: Int] {
+        var result: [String: Int] = [:]
+        for text in texte where !text.isEmpty {
             var rest = einfach(text)
             for ausnahme in ausnahmen { rest = rest.replacingOccurrences(of: ausnahme, with: " ") }
-            return liste.contains { kommtVor($0, in: rest) }
+            for wort in liste where kommtVor(wort, in: rest) { result[wort, default: 0] += 1 }
         }
+        return result
     }
 
     private static func kommtVor(_ wort: String, in text: String) -> Bool {
@@ -156,12 +219,30 @@ enum Klaerung: String, CaseIterable, Identifiable {
                                                  "und", "in", "z", "is", "il", "la", "el", "the"]
 
     /// Zeit und Gegenstand im selben Text, z. B. „römische Münze“. Einzeln sagen beide nichts.
-    private static func fundstueck(_ texte: [String]) -> Bool {
-        texte.contains { text in
+    private static func fundstuecke(_ texte: [String]) -> [String: Int] {
+        var result: [String: Int] = [:]
+        for text in texte where !text.isEmpty {
             let rest = einfach(text)
-            return zeiten.contains { kommtVor($0, in: rest) } && dinge.contains { kommtVor($0, in: rest) }
+            guard let zeit = zeiten.first(where: { kommtVor($0, in: rest) }) else { continue }
+            for ding in dinge where kommtVor(ding, in: rest) { result[zeit + " " + ding, default: 0] += 1 }
         }
+        return result
     }
+
+    /// „Im römischen Stil“ oder „style romain“ ist nicht römisch: die Zeitangabe neben dem Wort „Stil“ fällt weg.
+    private static func ohneStil(_ text: String) -> String {
+        var words = einfach(text).split(separator: " ").map(String.init)
+        for index in words.indices where stilwort.contains(words[index]) {
+            for nachbar in [index - 1, index + 1] where words.indices.contains(nachbar) {
+                let wort = " " + words[nachbar] + " "
+                if (zeiten + stilzeiten).contains(where: { kommtVor($0, in: wort) }) { words[nachbar] = "" }
+            }
+        }
+        return words.filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    private static let stilwort: Set<String> = ["stil", "stils", "stile", "style", "styled", "estilo", "stijl", "styl", "stylu"]
+    private static let stilzeiten = ["etruskisch*", "etruscan", "etrusque*", "etrusc*", "etrusk*", "archaologisch*"]
 
     /// Elfenbein, Schildpatt, Zähne, Horn, Felle und Leder geschützter Tiere, rote Koralle, Rio-Palisander, ausgestopfte Tiere.
     /// Figuren solcher Tiere zählen nicht.
@@ -172,28 +253,28 @@ enum Klaerung: String, CaseIterable, Identifiable {
         "jaguarfell*", "tigerfell*", "luchsfell*", "luchsmantel*", "luchspelz*", "robbenfell*", "seehundfell*", "eisbarenfell*",
         "krokodilleder*", "krokoleder*", "kroko tasche*", "krokotasche*", "krokodiltasche*", "alligatorleder*", "pythonleder*",
         "schlangenleder*", "rote koralle*", "roter koralle*", "rote korallen", "edelkoralle*", "korallenkette*", "korallenast*",
-        "korallenzweig*", "schildkrotenpanzer*", "schildkrotpanzer*", "pottwal*", "walzahn*", "walknochen*", "scrimshaw*",
+        "korallenzweig*", "schildkrotenpanzer*", "schildkrotpanzer*", "pottwal*", "ausgestopfter fasan", "walzahn*", "walknochen*", "scrimshaw*",
         "ivory", "ivories", "tortoiseshell", "tortoise shell", "turtle shell", "walrus tusk*", "narwhal tusk*", "rhino horn*",
         "rhinoceros horn*", "brazilian rosewood", "rio rosewood", "taxiderm*", "whalebone", "whale tooth", "whale teeth", "sperm whale*",
-        "stuffed bird*", "stuffed owl*", "stuffed fox*", "mounted bird*", "ocelot*", "leopard skin*", "leopard fur*", "leopard coat*",
+        "stuffed bird*", "stuffed owl*", "stuffed fox*", "stuffed pheasant*", "mounted bird*", "ocelot*", "leopard skin*", "leopard fur*", "leopard coat*",
         "leopard pelt*", "tiger skin*", "jaguar skin*", "lynx fur*", "lynx coat*", "sealskin*", "seal fur*", "polar bear skin*",
         "crocodile leather", "crocodile skin*", "crocodile bag*", "crocodile handbag*", "alligator leather", "alligator skin*",
         "alligator bag*", "python skin*", "snakeskin*", "red coral*", "coral necklace*", "coral branch*",
         "ivoire*", "ecaille de tortue", "carapace de tortue", "dent de morse", "dent de narval", "dent de cachalot", "cachalot",
         "corne de rhinoceros", "palissandre de rio", "palissandre du bresil", "taxidermi*", "empaille*", "naturalises",
-        "oiseau naturalise", "animal naturalise", "peau de leopard", "manteau de leopard", "manteau en leopard", "peau de tigre",
+        "oiseau naturalise", "animal naturalise", "peau de leopard", "manteau de leopard", "fourrure en leopard", "fourrure de leopard", "fourrure de jaguar", "peau de jaguar", "manteau en leopard", "peau de tigre",
         "fourrure d ocelot", "cuir de crocodile", "peau de crocodile", "cuir d alligator", "peau de python", "corail rouge",
         "collier de corail", "branche de corail",
         "marfil*", "carey", "concha de tortuga", "caparazon de tortuga", "colmillo de morsa", "diente de cachalote", "cachalote",
         "cuerno de rinoceronte", "palisandro de rio", "palisandro de brasil", "palo de rosa de brasil", "disecad*", "piel de leopardo",
-        "abrigo de leopardo", "piel de tigre", "piel de ocelote", "ocelote", "piel de cocodrilo", "cuero de cocodrilo",
+        "abrigo de leopardo", "piel de jaguar", "abrigo de jaguar", "piel de tigre", "piel de ocelote", "ocelote", "piel de cocodrilo", "cuero de cocodrilo",
         "bolso de cocodrilo", "piel de serpiente", "piel de piton", "coral rojo", "collar de coral", "rama de coral",
         "avorio", "avori", "in tartaruga", "di tartaruga", "zanna di tricheco", "dente di narvalo", "dente di capodoglio", "capodoglio",
         "corno di rinoceronte", "palissandro brasiliano", "palissandro di rio", "tassidermi*", "impagliat*", "imbalsamat*",
         "pelle di leopardo", "pelliccia di leopardo", "pelliccia di ocelot", "pelle di tigre", "pelle di coccodrillo",
         "borsa di coccodrillo", "pelle di serpente", "pelle di pitone", "corallo rosso", "collana di corallo", "ramo di corallo",
         "*ivoor*", "schildpad*", "walrustand*", "potvis*", "walvistand*", "neushoornhoorn*", "rio palissander*", "braziliaans palissander",
-        "opgezet dier", "opgezette*", "opgezet vogel*", "luipaardvel*", "luipaardbont*", "luipaardjas*", "tijgervel*", "ocelotbont*",
+        "opgezet dier", "opgezette*", "opgezet vogel*", "luipaardvel*", "luipaardbont*", "luipaardjas*", "van luipaard", "van jaguar", "jaguarvel*", "tijgervel*", "ocelotbont*",
         "krokodillenleer*", "krokodillenleren", "krokodillenle*", "krokodilleer*", "slangenleer*", "rood koraal", "rode koraal",
         "bloedkoraal*", "koralen ketting",
         "kosc sloniowa", "kosci sloniowej", "koscia sloniowa", "szylkret*", "kiel morsa", "kly morsa", "zab kaszalota", "zeba kaszalota",
@@ -202,7 +283,7 @@ enum Klaerung: String, CaseIterable, Identifiable {
         "skora krokodyla", "skory krokodyla", "skory krokodylej", "skora weza", "skory weza", "koral czerwony", "czerwony koral",
         "czerwonego korala", "skorupa zolwia",
         "marfim", "marfins", "em tartaruga", "de tartaruga", "dente de cachalote", "chifre de rinoceronte", "jacaranda da bahia",
-        "pau rosa do brasil", "embalsamad*", "empalhad*", "pele de leopardo", "casaco de leopardo", "pele de tigre", "pele de ocelote",
+        "pau rosa do brasil", "embalsamad*", "empalhad*", "pele de leopardo", "casaco de leopardo", "pele de jaguar", "casaco de jaguar", "pele de onca", "casaco de onca", "pele de tigre", "pele de ocelote",
         "jaguatirica", "pele de crocodilo", "couro de crocodilo", "mala de crocodilo", "pele de cobra", "coral vermelho", "colar de coral"
     ]
 
@@ -227,10 +308,10 @@ enum Klaerung: String, CaseIterable, Identifiable {
     private static let waffen: [String] = [
         "*pistole*", "*revolver*", "*gewehr*", "*flinte", "muskete*", "sabel", "*reitersabel", "offizierssabel", "degen", "*schwert",
         "schwerter", "*dolch", "dolche", "bajonett*", "*bajonett", "*munition*", "patronen", "patronenhulse*", "handgranate*",
-        "granathulse*", "granatenhulse*", "kartuschenhulse*", "artilleriehulse*", "artilleriegranate*", "schusswaffe*", "stichwaffe*",
+        "granathulse*", "granatenhulse*", "kartuschenhulse*", "artilleriehulse*", "artilleriegranate*", "vorderlader*", "hirschfanger*", "katana*", "wakizashi*", "schusswaffe*", "stichwaffe*",
         "hiebwaffe*",
         "pistol", "pistols", "rifle*", "shotgun*", "firearm*", "musket*", "sword", "swords", "sabre", "saber", "dagger*", "bayonet*",
-        "ammunition", "ammo", "hand grenade*", "artillery shell*", "shell case*", "shell casing*", "trench art", "flintlock*",
+        "ammunition", "ammo", "hand grenade*", "artillery shell*", "shell case*", "shell casing*", "trench art", "flintlock*", "muzzleloader*", "muzzle loader*", "muzzle loading",
         "pistolet*", "fusil", "fusils", "carabine*", "mousquet*", "sabre*", "epee", "epees", "poignard*", "baionnette*", "munitions",
         "grenade a main", "obus", "arme a feu", "armes a feu", "arme blanche", "armes blanches",
         "pistola*", "escopeta*", "carabina*", "mosquete", "mosquetes", "sable", "espada*", "punal*", "bayoneta*", "municion*",
@@ -251,13 +332,13 @@ enum Klaerung: String, CaseIterable, Identifiable {
         "epees croisees", "espadas cruzadas", "spade incrociate", "gekruiste zwaarden", "skrzyzowane miecze", "skrzyzowanych mieczy",
         "pistolengriff", "pistolenform", "gewehrschrank", "waffenschrank", "gewehrstander", "spielzeuggewehr", "spielzeugpistole",
         "spielzeugrevolver", "holzschwert", "fusil a aiguiser", "fusil de boucher", "fusil de cuisine", "zwaardleli", "toy pistol",
-        "toy rifle", "toy sword", "rifle cabinet", "pistol grip", "pistolet a eau", "pistola de juguete", "pistola giocattolo",
+        "toy rifle", "toy sword", "rifle cabinet", "pistol grip", "pistolet a eau", "fusil jouet", "fusil en jouet", "fusil de jouet", "fusil d enfant", "fusil pour enfant", "jouet fusil", "pistolet jouet", "carabine jouet", "fusil a bouchon", "pistola de juguete", "pistola giocattolo",
         "speelgoedpistool", "speelgoedgeweer", "karabinerhaken"
     ]
 
     /// Zeichen verbotener Organisationen aus der Zeit des Nationalsozialismus.
     private static let zeichenwoerter: [String] = [
-        "*hakenkreuz*", "ns zeit", "ns abzeichen", "ns dolch", "ns orden", "ss runen", "sigrunen", "nsdap", "hitlerjugend", "wehrmacht*",
+        "*hakenkreuz*", "ns zeit", "ns abzeichen", "ns dolch", "ns orden", "ss runen", "ss emblem*", "ss zeichen", "ss abzeichen", "ss helm*", "ss dolch*", "ss totenkopf*", "ss insignia", "ss emblema", "emblema ss", "embleme ss", "insigne ss", "sigrunen", "nsdap", "hitlerjugend", "wehrmacht*",
         "waffen ss", "drittes reich", "dritten reich", "dritten reiches", "dritten reichs", "eisernes kreuz", "eisernen kreuz",
         "mutterkreuz*",
         "swastika*", "nazi", "nazis", "third reich", "hitler*", "iron cross 1939", "1939 iron cross", "german iron cross",
@@ -294,7 +375,7 @@ enum Klaerung: String, CaseIterable, Identifiable {
     /// Hersteller „Amphora“ in Turn-Teplitz, Amphorenform, Design-Ikone.
     private static let keinFund: [String] = [
         "amphora turn", "turn teplitz", "amphora werk", "riessner", "amphorenvase", "amphorenform", "design ikone", "designikone",
-        "stilikone", "moderne ikone"
+        "stilikone", "moderne ikone", "popkultur ikone", "popikone", "pop ikone", "kultikone", "ikone der popkultur", "ikone des pop", "ikone der moderne", "ikone des design", "ikone der mode", "design ikoon", "designikoon", "ikoon van de popcultuur", "ikoon van het design", "ikona popkultury", "ikona designu", "ikona stylu", "ikona mody"
     ]
 
     /// Zeiten, die nur zusammen mit einem Gegenstand aus `dinge` zählen.

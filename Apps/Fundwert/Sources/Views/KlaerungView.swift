@@ -4,15 +4,17 @@ import PhotoCore
 /// Hinweis „Vor dem Verkauf klären“ statt Verkaufsrat und Anzeigentext: bei der zuständigen Behörde fragen, mit Leitfaden.
 /// Mit `freigabe` kann der Mensch ihn aufheben; dann bleibt er klein stehen und lässt sich zurücknehmen.
 struct KlaerungBlock: View {
-    let gefunden: [Klaerung]
+    let gefunden: [Klaerung.Befund]
     /// Leer = nur lesen (in der vollständigen Einschätzung).
     var freigabe: Binding<String>?
     @State private var showGuide = false
 
-    init(gefunden: [Klaerung], freigabe: Binding<String>? = nil) {
+    init(gefunden: [Klaerung.Befund], freigabe: Binding<String>? = nil) {
         self.gefunden = gefunden
         self.freigabe = freigabe
     }
+
+    init(arten: [Klaerung]) { self.init(gefunden: arten.map { Klaerung.Befund(art: $0) }) }
 
     private var offen: [Klaerung] { Klaerung.offen(gefunden, freigabe?.wrappedValue ?? "") }
 

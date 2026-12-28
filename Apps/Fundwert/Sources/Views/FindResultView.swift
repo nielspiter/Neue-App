@@ -54,7 +54,7 @@ struct FindResultView: View {
     private var image: UIImage { images[0] }
     /// Was vor einem Verkauf mit einer Behörde zu klären ist; dann gibt es keinen Verkaufsrat.
     private var klaerung: [Klaerung] { Klaerung.offen(gefunden, savedFind?.klaerungRaw ?? freigabe) }
-    private var gefunden: [Klaerung] { savedFind.map { Klaerung.gefunden($0) } ?? Klaerung.fuer(analysis) }
+    private var gefunden: [Klaerung.Befund] { savedFind.map { Klaerung.gefunden($0) } ?? Klaerung.gefunden(analysis) }
     /// Aufheben geht schon vor dem Sichern; beim Sichern wandert die Antwort mit.
     private var aufheben: Binding<String> {
         Binding(get: { savedFind?.klaerungRaw ?? freigabe }, set: { neu in
@@ -267,6 +267,8 @@ struct FindResultView: View {
             }
             if !undetermined, klaerung.isEmpty, let url = SoldItems.url(for: analysis) {
                 Button { page = WebPage(url: url) } label: { InvZeile(title: T("sold.button")) }.buttonStyle(.plain)
+                VerkaufHinweis().padding(.top, 10)
+                Rectangle().fill(Inv.line).frame(height: 1)
             }
             InvAbschnitt(title: T("short.why"), startsOpen: ScreenshotSupport.opensRows) {
                 line(Valuation.whyText(analysis))

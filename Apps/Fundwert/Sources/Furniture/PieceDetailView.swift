@@ -135,7 +135,7 @@ struct PieceDetailView: View {
     }
 
     /// Was vor einem Verkauf mit einer Behörde zu klären ist; dann gibt es keinen Anzeigentext.
-    private var gefunden: [Klaerung] { Klaerung.gefunden(piece) }
+    private var gefunden: [Klaerung.Befund] { Klaerung.gefunden(piece) }
     private var klaerung: [Klaerung] { piece.beispiel ? [] : Klaerung.fuer(piece) }
 
     // MARK: Entscheidung

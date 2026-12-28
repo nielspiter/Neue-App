@@ -5,7 +5,7 @@ Projekt-id: `fundwert` (https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fund
 Commits `[skip ci]`. Entscheidungen: `koordination/entscheidungen/fundwert.md` (cznay1). Projektseite nur über `koordination/projektseite/projekte/fundwert.json`.
 
 ## Stand 28.12.2026
-- Zweite Runde (M1 und 5 kleine Punkte): fester Satz an jedem Verkaufsweg und über jedem Anzeigentext, vierte Gruppe Ausgrabungsfunde/Kulturgut, Hinweis aufhebbar. Prüflauf über `claude/pruef-fundwert2`.
+- Zweite Runde (M1 und 5 kleine Punkte): fester Satz an jedem Verkaufsweg und über jedem Anzeigentext, vierte Gruppe Ausgrabungsfunde/Kulturgut, Hinweis aufhebbar. Dritte Runde (Satz unter jeder Antwort, Hinweis aus Antworten übernehmen). Prüflauf über `claude/pruef-fundwert3`.
 - App Store Connect, Datenschutz-Angaben: neben Fotos auch Geräte-Kennung und „Andere Benutzerinhalte“ (eigene Angaben, Fragen) angeben, jeweils nicht verknüpft, kein Tracking, Zweck App-Funktion.
 - Nachbesserung N1 bis N4 und 11 kleine Punkte gebaut (siehe `VERLAUF.md`). Prüflauf über den Wegwerf-Zweig `claude/pruef-fundwert1`.
 - Vor einer neuen Testversion: Rezepte `antique` und `furniture` veröffentlichen (neues Feld `clarify_before_sale`, Preisstufen ab 1). Ohne das greift in der App nur die feste Wortliste.

@@ -201,7 +201,7 @@ struct FindDetailView: View {
         }
     }
 
-    private var gefunden: [Klaerung] { Klaerung.gefunden(find) }
+    private var gefunden: [Klaerung.Befund] { Klaerung.gefunden(find) }
     private var klaerung: [Klaerung] { find.beispiel ? [] : Klaerung.fuer(find) }
 
     /// Wert und Stück auf dem Brett wie im Ergebnis. Ein eigener Wert ersetzt die Schätzung.
@@ -590,7 +590,7 @@ struct CatalogSheet: View {
                 VStack(alignment: .leading, spacing: 8) {
                     CatalogHeading(T("result.advice"))
                     if !klaerung.isEmpty {
-                        KlaerungBlock(gefunden: klaerung)
+                        KlaerungBlock(arten: klaerung)
                     } else {
                         VerkaufHinweis()
                         if Valuation.ohneVerkaufsweg(analysis) {

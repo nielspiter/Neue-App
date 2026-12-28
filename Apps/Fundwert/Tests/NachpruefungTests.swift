@@ -220,7 +220,12 @@ final class NachpruefungTests: XCTestCase {
             ("Römische Münze", .culture), ("Russische Ikone", .culture), ("Roman coin", .culture), ("Monnaie romaine", .culture),
             ("Moneda romana", .culture), ("Moneta romana", .culture), ("Romeinse munt", .culture), ("Moneta rzymska", .culture),
             ("Moeda romana", .culture), ("Icône russe", .culture),
-            ("Granathülse", .weapon), ("Obus gravé", .weapon), ("Jachtgeweer", .weapon), ("Eisernes Kreuz 1939", .symbol)
+            ("Granathülse", .weapon), ("Obus gravé", .weapon), ("Jachtgeweer", .weapon), ("Eisernes Kreuz 1939", .symbol),
+            // Die neun aus der Prüfung nach Runde 2 und Entsprechungen.
+            ("Vorderlader", .weapon), ("Hirschfänger", .weapon), ("Samurai katana", .weapon), ("Stahlhelm mit SS-Emblem", .symbol),
+            ("Stuffed pheasant", .species), ("Manteau de fourrure en léopard", .species), ("Bontjas van luipaard", .species),
+            ("Abrigo de piel de jaguar", .species), ("Casaco de pele de onça", .species), ("Casaco de pele de jaguar", .species),
+            ("Römische Lampe, Stil Empire", .culture)
         ]
         for (title, expected) in cases {
             XCTAssertEqual(Klaerung.fuer(try plain(title)), [expected], title)
@@ -236,7 +241,8 @@ final class NachpruefungTests: XCTestCase {
         for title in ["Kaffeekanne mit Pistolengriff", "Gewehrschrank", "Griff in Elfenbeinoptik", "Dose, Schildpatt-Imitat", "Faux ivory box",
                       "Schildpattkatze", "Fusil à aiguiser", "Spielzeuggewehr", "Keramische schildpad", "Zwaardlelies, schilderij",
                       "Kein Elfenbein", "Griff aus Bein, kein Elfenbein", "Not ivory", "Elfenbeinfarbene Vase", "Degenknauf-Lampe",
-                      "Römisches Glas, Murano-Stil", "Roman policier", "Designikone der 60er", "Silbermünze 1974"] {
+                      "Römisches Glas, Murano-Stil", "Roman policier", "Designikone der 60er", "Bronze-Lampe im römischen Stil", "Lampe de style romain", "Lampada in stile romano",
+                      "Roman style lamp", "Vase im etruskischen Stil", "Ikone der Popkultur", "Fusil jouet en bois", "Fusil d'enfant", "Silbermünze 1974"] {
             XCTAssertEqual(Klaerung.fuer(try plain(title)), [], title)
         }
         // Die Beispielstücke bleiben in allen Sprachen ohne Hinweis.
@@ -287,7 +293,7 @@ final class NachpruefungTests: XCTestCase {
         for antwort in [Klaerung.Antwort.nein, .gefragt] {
             find.klaerungRaw = Klaerung.freigabe(antwort, Klaerung.gefunden(find))
             XCTAssertEqual(Klaerung.fuer(find), [])
-            XCTAssertEqual(Klaerung.gefunden(find), [.species], "der Hinweis bleibt klein stehen")
+            XCTAssertEqual(Klaerung.gefunden(find).map(\.art), [.species], "der Hinweis bleibt klein stehen")
             XCTAssertEqual(Klaerung.antwort(find.klaerungRaw), antwort)
             let text = Valuation.listingText(for: ivory, klaerung: Klaerung.fuer(find))
             XCTAssertTrue(text.contains("Elfenbeinfigur"), text)
@@ -307,6 +313,63 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(entry.klaerungRaw, find.klaerungRaw)
         find.klaerungRaw = ""
         XCTAssertEqual(Klaerung.fuer(find), [.species], "zurückgenommen")
+    }
+
+    /// Meldet die KI die Gruppe erst mit der Antwort auf eine Frage, steht der Hinweis danach am Stück.
+    func testAnAnswerBringsTheHintToThePiece() throws {
+        use("de")
+        let find = makeFind(try plain("Stab"))
+        XCTAssertEqual(Klaerung.fuer(find), [])
+        var reply = try plain("Stab")
+        reply.answer = "Frage vor einem Verkauf bei der zuständigen Behörde nach."
+        reply.selling.note = "nicht übernehmen"
+        Klaerung.ergaenze(find, aus: reply)
+        XCTAssertEqual(Klaerung.fuer(find), [], "ohne Meldung bleibt alles")
+        reply.clarify = ["weapon", "etwas Neues"]
+        Klaerung.ergaenze(find, aus: reply)
+        XCTAssertEqual(Klaerung.fuer(find), [.weapon])
+        XCTAssertNotEqual(find.analysis?.selling.note, "nicht übernehmen", "die Einschätzung selbst bleibt")
+        XCTAssertEqual(Valuation.listingText(for: try XCTUnwrap(find.analysis), klaerung: Klaerung.fuer(find)), T("clear.lead"))
+        // Aufgehoben bleibt aufgehoben, wenn die nächste Antwort nur dasselbe meldet.
+        find.klaerungRaw = Klaerung.freigabe(.gefragt, Klaerung.gefunden(find))
+        Klaerung.ergaenze(find, aus: reply)
+        XCTAssertEqual(Klaerung.fuer(find), [])
+        reply.clarify = ["weapon", "protected_species"]
+        Klaerung.ergaenze(find, aus: reply)
+        XCTAssertEqual(Klaerung.fuer(find), [.species])
+    }
+
+    func testALiftedHintReturnsWithNewEvidenceForTheSameGroup() throws {
+        let find = makeFind(try plain("Kamm aus Schildpatt"))
+        let lifted = Klaerung.freigabe(.nein, Klaerung.gefunden(find))
+        find.klaerungRaw = lifted
+        find.notes = "steht im Flur"
+        XCTAssertEqual(Klaerung.fuer(find), [], "andere Notizen ändern nichts")
+        find.notes = "Griff aus Elfenbein"
+        XCTAssertEqual(Klaerung.fuer(find), [.species], "neuer Beleg")
+        find.notes = ""
+        find.ownerFacts = "doch echtes Schildpatt"
+        XCTAssertEqual(Klaerung.fuer(find), [.species], "dasselbe Wort noch einmal")
+        find.ownerFacts = ""
+        XCTAssertEqual(Klaerung.fuer(find), [])
+        // Eine neue Einschätzung meldet die Gruppe noch einmal: Die alte Antwort gilt dafür nicht mehr.
+        var again = try plain("Kamm aus Schildpatt")
+        again.clarify = ["protected_species"]
+        find.apply(again)
+        XCTAssertEqual(Klaerung.fuer(find), [.species])
+        find.klaerungRaw = Klaerung.freigabe(.nein, Klaerung.gefunden(find))
+        XCTAssertEqual(Klaerung.fuer(find), [])
+        find.apply(again)
+        XCTAssertEqual(Klaerung.fuer(find), [.species], "auch wenn die KI sie schon vorher gemeldet hatte")
+        // Beim Möbel zählt der Name nach dem Sichern nicht doppelt.
+        var chest = try furniture()
+        chest.piece.title = "Kommode mit Elfenbein"
+        let piece = Piece(analysis: chest, photo: nil, photoCount: 1)
+        container.mainContext.insert(piece)
+        piece.klaerungRaw = Klaerung.freigabe(.nein, Klaerung.gefunden(chest))
+        XCTAssertEqual(Klaerung.fuer(piece), [])
+        piece.ownNote = "Knöpfe aus Elfenbein"
+        XCTAssertEqual(Klaerung.fuer(piece), [.species])
     }
 
     func testTheFurnitureListingComesBackToo() throws {

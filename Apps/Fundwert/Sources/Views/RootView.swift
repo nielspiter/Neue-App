@@ -350,7 +350,7 @@ enum ScreenshotSupport {
             if index < 3 { find.shelf = index == 1 ? T("sample.shelf.attic") : T("sample.shelf.living") }
             find.decision = sample.decision
             find.beispiel = index == 0 && shotCase == "example"
-            if index == 0, shotCase == "cleared" { find.klaerungRaw = Klaerung.freigabe(.gefragt, [.species]) }
+            if index == 0, shotCase == "cleared" { find.klaerungRaw = Klaerung.freigabe(.gefragt, Klaerung.gefunden(find)) }
             if sample.decision != nil { find.stage = .decided }
             context.insert(find)
         }
