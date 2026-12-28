@@ -59,6 +59,7 @@ struct Z2GoalRangeView: View {
                     note(T("gp305.reminder"), symbol: "arrow.clockwise")
                 }
                 HealthNote()
+                OwnTargetQuestions()
                 goalPicker
                 if let range {
                     needCard(range)

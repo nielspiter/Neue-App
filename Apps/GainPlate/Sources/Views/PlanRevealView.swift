@@ -92,6 +92,7 @@ struct PlanRevealView: View {
         if RecompGoal.isActive(plan) && plan.style == .guided {
             // „Höhere Stufe“ nur, wenn sie auch gilt: Nach einer geänderten Angabe ist sie zunächst nur angeboten.
             return RecompGoal.raisesProtein(plan: plan, healthAnswer: LoseHealthCheck.answer()) && HealthProtein.offeredRaise(plan) == nil
+                && !plan.own.contains(.protein)
                 ? "recomp.protein" : "recomp.protein.kept"
         }
         return TrainingExperience.planNoteKey(plan.trainingExperience, goal: plan.goal)
@@ -183,6 +184,8 @@ struct PlanRevealView: View {
                 // Nachprüfung 28.12. (K3): Schwangerschaft, Stillzeit, Diabetes …: bei jedem Ziel vorher ärztlich klären.
                 // N5, N6: dieselbe Angabe (`HealthNote`) wie später auf den Ziel-Seiten, bei jeder Antwort sichtbar und änderbar.
                 HealthNote().id("health")
+                // N8: eigenes Tagesziel gegen den neuen Vorschlag, wenn der Fragebogen noch einmal lief.
+                OwnTargetQuestions()
 
                 // GP-0133 (Nr. 30): Mikronährstoffe zum Aufklappen, nicht im Schutzfall und nicht zahlenarm.
                 if Z2PlanMicros.shows(plan: plan, on: Z2Start.isOn()) {

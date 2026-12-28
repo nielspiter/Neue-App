@@ -4622,7 +4622,7 @@
 "pd1.name" = "Naam";
 "pd1.reanswer" = "Vragen opnieuw beantwoorden";
 "pd1.reanswer.confirmTitle" = "Vragen opnieuw beantwoorden?";
-"pd1.reanswer.message" = "Je beantwoordt de vragen opnieuw en krijgt een nieuw plan. Alles wat je hebt bijgehouden blijft bewaard.";
+"pd1.reanswer.message" = "Je beantwoordt de vragen opnieuw en krijgt een nieuw plan. Alles wat je hebt bijgehouden blijft bewaard. Dagdoelen die je zelf hebt ingesteld, blijven staan tot je een nieuw voorstel overneemt.";
 "pd1.reanswer.confirm" = "Opnieuw beantwoorden";
 "pd1.estimated" = "geschat";
 
@@ -5477,7 +5477,7 @@
 "gp302.goal" = "Doel";
 "gp302.weight" = "Gewicht";
 "gp302.activity" = "Dagelijkse activiteit";
-"gp302.footer" = "Kalorama rekent op dezelfde manier als toen je voor het eerst de vragen beantwoordde. Je gewicht telt hier alleen mee voor de berekening en wordt niet opgeslagen als weging. Je startdatum en instellingen blijven hetzelfde.";
+"gp302.footer" = "Kalorama rekent op dezelfde manier als toen je voor het eerst de vragen beantwoordde. Je gewicht telt hier alleen mee voor de berekening en wordt niet opgeslagen als weging. Je startdatum en instellingen blijven hetzelfde. Dagdoelen die je zelf hebt ingesteld, blijven staan tot je een nieuw voorstel overneemt.";
 "gp302.result" = "Zo zou je doel eruitzien";
 "gp302.target" = "Dagdoel";
 "gp302.loseBlocked" = "Afvallen is hier nu niet beschikbaar. Kalorama rekent daarom met ‘Op gewicht blijven’.";
@@ -6073,3 +6073,10 @@
 "gp411.protein.offer" = "Voor lichaamsrecompositie rekent Kalorama normaal met meer eiwit. Wil je je doel verhogen?";
 "gp411.protein.offer.yes" = "Ja, verhogen";
 "gp411.protein.offer.no" = "Nee, zo laten";
+
+/* N8, 28.12.: selbst gesetzte Tagesziele gegen einen neuen Vorschlag */
+"gp412.own.question" = "%1$@: je eigen doel is %2$@, het nieuwe voorstel is %3$@. Welk doel moet gelden?";
+"gp412.own.calm" = "%@: er is een nieuw voorstel. Wil je je eigen doel houden?";
+"gp412.own.keep" = "Mijn doel houden";
+"gp412.own.take" = "Voorstel overnemen";
+"gp412.unchanged" = "Je gegevens zijn niet veranderd. Je plan blijft zoals het is.";

@@ -29,31 +29,44 @@ enum HealthProtein {
         return (P8Questionnaire.proteinReferenceKg(plan) * perKg).rounded()
     }
 
-    /// Hat die App das jetzige Ziel selbst erhöht? Dann der Wert davor, sonst `nil`.
+    /// Hat die App das jetzige Ziel selbst erhöht? Dann der Wert davor, sonst `nil`. Ein selbst gesetztes Ziel zählt nie dazu,
+    /// auch nicht, wenn Kohlenhydrate und Fett selbst gesetzt sind (dann steht das Eiweiß damit fest).
     static func valueBeforeAutomaticRaise(_ plan: GainPlan) -> Double? {
-        if let before = plan.proteinBeforeRaise, let raised = plan.proteinRaised {
-            return abs(plan.proteinTarget - raised) < tolerance ? before : nil
-        }
-        guard plan.proteinFormula == nil, plan.isRecomp else { return nil }
-        let raised: Double = RecompGoal.protein(current: 0, weightKg: plan.referenceWeightKg)
-        if abs(plan.proteinTarget - raised) < tolerance { return min(cautious(plan), raised) }
-        // Älterer Plan mit der Vorliebe „eher mehr“: beide Werte um dieselbe Stufe höher.
+        guard !plan.own.contains(.protein), !plan.own.isSuperset(of: [.carbs, .fat]),
+              let before = plan.proteinBeforeRaise, let raised = plan.proteinRaised else { return nil }
+        return abs(plan.proteinTarget - raised) < tolerance ? before : nil
+    }
+
+    /// Ältere Pläne kennen ihre Eiweiß-Stufen nicht (N9): aus den Angaben des Plans und der gespeicherten Vorliebe nachtragen.
+    static func withMarks(_ plan: GainPlan, preference: P8Questionnaire.ProteinPreference) -> GainPlan {
+        guard plan.proteinFormula == nil else { return plan }
         let kg: Double = P8Questionnaire.proteinReferenceKg(plan)
-        let more: Double = P8Questionnaire.ProteinPreference.more.deltaPerKg
-        guard kg > 0, abs(plan.proteinTarget - P8Questionnaire.shiftedProtein(raised, delta: more, referenceKg: kg)) < tolerance
-        else { return nil }
-        return min(P8Questionnaire.shiftedProtein(cautious(plan), delta: more, referenceKg: kg), plan.proteinTarget)
+        guard kg > 0 else { return plan }
+        func level(_ protein: Double) -> Double {
+            preference == .standard ? protein : P8Questionnaire.shiftedProtein(protein, delta: preference.deltaPerKg, referenceKg: kg)
+        }
+        let plain: Double = cautious(plan)
+        let formula: Double = level(plain)
+        var p = plan
+        p.proteinFormula = formula
+        guard plan.isRecomp, RecompGoal.raisesProtein(plan: plan, healthAnswer: LoseHealthCheck.none) else { return p }
+        // Aus dem Fragebogen verschiebt die Vorliebe beide Stufen; später in der App begonnen gilt der feste Wert.
+        let asked: Double = level(max(plain, (kg * RecompGoal.proteinPerKg).rounded()))
+        let started: Double = RecompGoal.protein(current: formula, weightKg: plan.referenceWeightKg)
+        let raised: Double = (plan.goal == .maintain) && abs(plan.proteinTarget - started) >= tolerance ? asked
+            : (abs(plan.proteinTarget - asked) < tolerance ? asked : started)
+        if raised > formula {
+            p.proteinBeforeRaise = formula
+            p.proteinRaised = raised
+        }
+        return p
     }
 
     /// Nimmt nur die eigene Erhöhung der App zurück.
     static func loweringAutomaticRaise(_ plan: GainPlan) -> GainPlan {
         guard let before = valueBeforeAutomaticRaise(plan), plan.proteinTarget > before + tolerance else { return plan }
         var p = plan
-        if p.proteinFormula == nil { p.proteinFormula = before }
-        if p.proteinRaised == nil {
-            p.proteinBeforeRaise = before
-            p.proteinRaised = plan.proteinTarget
-        }
+        p.dropSuggestion(.protein)
         return settingProtein(before, in: p)
     }
 
@@ -74,6 +87,9 @@ enum HealthProtein {
     /// Antwort „übernehmen“ auf die Frage nach dem eigenen Ziel.
     static func acceptingCautious(_ plan: GainPlan) -> GainPlan {
         var p: GainPlan = settingProtein(min(plan.proteinTarget, cautious(plan)), in: plan)
+        // Ausdrücklich übernommen: Der Wert gehört wieder der Rechnung.
+        p.own.remove(.protein)
+        p.dropSuggestion(.protein)
         if plan.style != .guided {
             let perKg: Double = cautiousPerKg(plan)
             p.dayTargets = (1...7).map { weekday in
@@ -89,26 +105,34 @@ enum HealthProtein {
     static func offeredRaise(_ plan: GainPlan) -> Double? {
         guard plan.style == .guided, RecompGoal.isActive(plan),
               RecompGoal.raisesProtein(plan: plan, healthAnswer: LoseHealthCheck.none) else { return nil }
-        // Neuere Pläne ohne Merker haben keine höhere Stufe (z. B. schon viel Eiweiß durch Trainingserfahrung).
-        guard let raised = plan.proteinRaised
-                ?? (plan.proteinFormula == nil ? RecompGoal.protein(current: 0, weightKg: plan.referenceWeightKg) : nil) else { return nil }
+        // Ohne Merker gibt es keine höhere Stufe (z. B. schon viel Eiweiß durch Trainingserfahrung).
+        guard let raised = plan.proteinRaised else { return nil }
         return raised > plan.proteinTarget + tolerance ? raised : nil
     }
 
     static func acceptingRaise(_ plan: GainPlan) -> GainPlan {
         guard let raised = offeredRaise(plan) else { return plan }
         var p = plan
-        p.proteinBeforeRaise = plan.proteinTarget
+        p.proteinBeforeRaise = min(plan.proteinTarget, cautious(plan))
         p.proteinRaised = raised
+        p.own.remove(.protein)
+        p.dropSuggestion(.protein)
         return settingProtein(raised, in: p)
     }
+
+    /// „Mein Ziel behalten“ und „Nein, so lassen“ gelten auch bei jeder späteren Rechnung.
+    static func keeping(_ plan: GainPlan) -> GainPlan { OwnTargets.keeping(.protein, in: plan) }
 
     /// Neue Angabe auf den Plan anwenden.
     static func change(_ plan: GainPlan, to answer: String) -> Change {
         if answer == LoseHealthCheck.applies {
-            let next: GainPlan = loweringAutomaticRaise(plan)
+            var next: GainPlan = loweringAutomaticRaise(plan)
+            // Ein offener Vorschlag aus einer früheren Rechnung darf nicht über dem vorsichtigen Wert liegen.
+            if let open = next.suggestedTargets?.protein, open > cautious(plan) + tolerance {
+                next.suggestedTargets?.set(cautious(plan), .protein)
+            }
             if ownIsHigher(next) { return Change(plan: next, pending: .ask) }
-            return Change(plan: next, pending: next == plan ? nil : .lowered)
+            return Change(plan: next, pending: next.proteinTarget == plan.proteinTarget ? nil : .lowered)
         }
         return Change(plan: plan, pending: offeredRaise(plan) == nil ? nil : .offer)
     }
@@ -130,11 +154,16 @@ enum HealthProtein {
         plan.proteinRaised = made.proteinRaised
     }
 
-    /// Kalorien und Fett bleiben, die Kohlenhydrate gleichen aus.
+    /// Kalorien und Fett bleiben, die Kohlenhydrate gleichen aus. Sind sie selbst gesetzt, gleicht das Fett aus.
     private static func settingProtein(_ value: Double, in plan: GainPlan) -> GainPlan {
         guard value != plan.proteinTarget else { return plan }
         var p = plan
         p.proteinTarget = value
+        let fat: Double = ((p.kcalTarget - value * 4 - p.carbsTarget * 4) / 9).rounded()
+        if p.own.contains(.carbs), !p.own.contains(.fat), NutritionGoalField.fat.range.contains(fat) {
+            p.fatTarget = fat
+            return p
+        }
         p.carbsTarget = GoalModes.carbs(kcal: p.kcalTarget, plan: p)
         return p
     }
@@ -145,12 +174,20 @@ enum HealthProtein {
     @MainActor
     static func answer(_ value: String, planStore: PlanStore) {
         guard value != LoseHealthCheck.answer() else { return }
+        OwnTargets.migrate(planStore: planStore)
         HealthAnswer.write(value)
         guard let plan = planStore.plan else {
             UserDefaults.standard.removeObject(forKey: pendingKey)
             return
         }
         apply(change(plan, to: value), planStore: planStore)
+    }
+
+    /// Nach „Körperumbau beginnen“ in der App: Blieb ein selbst gesetztes Eiweiß stehen, die höhere Stufe anbieten.
+    @MainActor
+    static func noteRecompStart(planStore: PlanStore) {
+        guard let plan = planStore.plan, LoseHealthCheck.answer() == LoseHealthCheck.none else { return }
+        apply(change(plan, to: LoseHealthCheck.none), planStore: planStore)
     }
 
     /// Plan setzen und merken, was noch zu sagen oder zu fragen ist.

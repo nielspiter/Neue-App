@@ -4622,7 +4622,7 @@
 "pd1.name" = "Imię";
 "pd1.reanswer" = "Odpowiedz ponownie na pytania";
 "pd1.reanswer.confirmTitle" = "Odpowiedzieć ponownie na pytania?";
-"pd1.reanswer.message" = "Odpowiesz jeszcze raz na pytania i dostaniesz nowy plan. Twoje wpisy zostaną zachowane.";
+"pd1.reanswer.message" = "Odpowiesz jeszcze raz na pytania i dostaniesz nowy plan. Twoje wpisy zostaną zachowane. Cele dzienne ustawione przez Ciebie pozostają, dopóki nie przyjmiesz nowej propozycji.";
 "pd1.reanswer.confirm" = "Odpowiedz ponownie";
 "pd1.estimated" = "szacunkowo";
 
@@ -5477,7 +5477,7 @@
 "gp302.goal" = "Cel";
 "gp302.weight" = "Waga";
 "gp302.activity" = "Codzienna aktywność";
-"gp302.footer" = "Kalorama liczy tak samo jak po Twoich odpowiedziach na pierwsze pytania. Podana tu waga służy tylko do obliczeń i nie trafi do historii pomiarów. Data rozpoczęcia i Twoje ustawienia się nie zmienią.";
+"gp302.footer" = "Kalorama liczy tak samo jak po Twoich odpowiedziach na pierwsze pytania. Podana tu waga służy tylko do obliczeń i nie trafi do historii pomiarów. Data rozpoczęcia i Twoje ustawienia się nie zmienią. Cele dzienne ustawione przez Ciebie pozostają, dopóki nie przyjmiesz nowej propozycji.";
 "gp302.result" = "Tak wyglądałby Twój cel";
 "gp302.target" = "Cel dzienny";
 "gp302.loseBlocked" = "Opcja „Schudnąć” jest tu na razie niedostępna, więc Kalorama przyjmuje cel „Utrzymać wagę”.";
@@ -6073,3 +6073,10 @@
 "gp411.protein.offer" = "Przy rekompozycji sylwetki Kalorama zwykle przyjmuje więcej białka. Chcesz podnieść swój cel?";
 "gp411.protein.offer.yes" = "Tak, podnieś";
 "gp411.protein.offer.no" = "Nie, zostaw";
+
+/* N8, 28.12.: selbst gesetzte Tagesziele gegen einen neuen Vorschlag */
+"gp412.own.question" = "%1$@: Twój własny cel to %2$@, nowa propozycja to %3$@. Który ma obowiązywać?";
+"gp412.own.calm" = "%@: jest nowa propozycja. Chcesz zachować własny cel?";
+"gp412.own.keep" = "Zachowaj mój cel";
+"gp412.own.take" = "Przyjmij propozycję";
+"gp412.unchanged" = "Twoje dane się nie zmieniły. Twój plan pozostaje bez zmian.";

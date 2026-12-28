@@ -61,7 +61,9 @@ struct GainPlateApp: App {
                     // GP-0345: Wer den ersten Plan bekommt, kannte die alte Regel nie: Karte „Neu: dein Sollbereich“ gilt als gesehen.
                     Z2StartDone.applyRangeIntro(hadPlan: planStore.plan != nil)
                     // Paket P8 (Nr. 43): Trainingsart und Eiweiß-Vorliebe verfeinern den Plan.
-                    planStore.plan = P8Questionnaire.adjust(GainPlan.make(from: NewQuestionnaire.planAnswers(answers)), answers: answers)
+                    let made: GainPlan = P8Questionnaire.adjust(GainPlan.make(from: NewQuestionnaire.planAnswers(answers)), answers: answers)
+                    // N8: selbst gesetzte Tagesziele bleiben auch hier; der Plan fragt danach mit beiden Zahlen.
+                    planStore.plan = OwnTargets.afterQuestionnaire(made, old: planStore.plan)
                 },
                 plan: { _, next in
                     // Paket P8: vor dem Plan die Grundlagen (überspringbar) und einmal das Angebot „Apple Health verbinden“.

@@ -4622,7 +4622,7 @@
 "pd1.name" = "Nome";
 "pd1.reanswer" = "Voltar a responder às perguntas";
 "pd1.reanswer.confirmTitle" = "Voltar a responder às perguntas?";
-"pd1.reanswer.message" = "Voltas a responder às perguntas e recebes um novo plano. Os teus registos são mantidos.";
+"pd1.reanswer.message" = "Voltas a responder às perguntas e recebes um novo plano. Os teus registos são mantidos. Os objetivos diários que definiste mantêm-se até aceitares uma nova sugestão.";
 "pd1.reanswer.confirm" = "Responder de novo";
 "pd1.estimated" = "estimado";
 
@@ -5477,7 +5477,7 @@
 "gp302.goal" = "Objetivo";
 "gp302.weight" = "Peso";
 "gp302.activity" = "Atividade diária";
-"gp302.footer" = "O Kalorama usa o mesmo cálculo de quando respondeste às perguntas iniciais. O peso que indicares aqui só serve para o cálculo e não fica registado como pesagem. A tua data de início e as tuas definições mantêm-se.";
+"gp302.footer" = "O Kalorama usa o mesmo cálculo de quando respondeste às perguntas iniciais. O peso que indicares aqui só serve para o cálculo e não fica registado como pesagem. A tua data de início e as tuas definições mantêm-se. Os objetivos diários que definiste mantêm-se até aceitares uma nova sugestão.";
 "gp302.result" = "O teu objetivo ficaria assim";
 "gp302.target" = "Meta diária";
 "gp302.loseBlocked" = "A opção «Perder peso» não está disponível aqui de momento. O Kalorama usa «Manter o peso» para o cálculo.";
@@ -6073,3 +6073,10 @@
 "gp411.protein.offer" = "Para a recomposição corporal, o Kalorama costuma contar com mais proteína. Queres aumentar o teu objetivo?";
 "gp411.protein.offer.yes" = "Sim, aumentar";
 "gp411.protein.offer.no" = "Não, deixar assim";
+
+/* N8, 28.12.: selbst gesetzte Tagesziele gegen einen neuen Vorschlag */
+"gp412.own.question" = "%1$@: o teu objetivo é %2$@ e a nova sugestão é %3$@. Qual queres usar?";
+"gp412.own.calm" = "%@: há uma nova sugestão. Queres manter o teu próprio objetivo?";
+"gp412.own.keep" = "Manter o meu objetivo";
+"gp412.own.take" = "Usar a sugestão";
+"gp412.unchanged" = "Os teus dados não mudaram. O teu plano fica como está.";

@@ -4622,7 +4622,7 @@
 "pd1.name" = "Nome";
 "pd1.reanswer" = "Rispondi di nuovo alle domande";
 "pd1.reanswer.confirmTitle" = "Rispondere di nuovo alle domande?";
-"pd1.reanswer.message" = "Rispondi di nuovo alle domande per ottenere un nuovo piano. Le tue registrazioni non andranno perse.";
+"pd1.reanswer.message" = "Rispondi di nuovo alle domande per ottenere un nuovo piano. Le tue registrazioni non andranno perse. Gli obiettivi giornalieri che hai impostato restano finché non accetti una nuova proposta.";
 "pd1.reanswer.confirm" = "Rispondi di nuovo";
 "pd1.estimated" = "stimato";
 
@@ -5477,7 +5477,7 @@
 "gp302.goal" = "Obiettivo";
 "gp302.weight" = "Peso";
 "gp302.activity" = "Attività quotidiana";
-"gp302.footer" = "Kalorama usa lo stesso calcolo del questionario iniziale. Il peso che inserisci qui serve solo al calcolo e non viene salvato come pesata. La data di inizio e le tue impostazioni restano invariate.";
+"gp302.footer" = "Kalorama usa lo stesso calcolo del questionario iniziale. Il peso che inserisci qui serve solo al calcolo e non viene salvato come pesata. La data di inizio e le tue impostazioni restano invariate. Gli obiettivi giornalieri che hai impostato restano finché non accetti una nuova proposta.";
 "gp302.result" = "Ecco quale sarebbe il tuo obiettivo";
 "gp302.target" = "Obiettivo giornaliero";
 "gp302.loseBlocked" = "Per ora non puoi scegliere di perdere peso qui. Kalorama usa quindi «Mantenere il peso» per il calcolo.";
@@ -6073,3 +6073,10 @@
 "gp411.protein.offer" = "Per la ricomposizione corporea Kalorama prevede di solito più proteine. Vuoi aumentare il tuo obiettivo?";
 "gp411.protein.offer.yes" = "Sì, aumenta";
 "gp411.protein.offer.no" = "No, lascia così";
+
+/* N8, 28.12.: selbst gesetzte Tagesziele gegen einen neuen Vorschlag */
+"gp412.own.question" = "%1$@: il tuo obiettivo è %2$@, la nuova proposta è %3$@. Quale vuoi usare?";
+"gp412.own.calm" = "%@: c’è una nuova proposta. Vuoi mantenere il tuo obiettivo?";
+"gp412.own.keep" = "Mantieni il mio obiettivo";
+"gp412.own.take" = "Usa la proposta";
+"gp412.unchanged" = "I tuoi dati sono invariati. Il tuo piano resta com’è.";

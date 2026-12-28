@@ -32,6 +32,14 @@ enum HealthAnswer {
         OnboardingStore.save(answers)
     }
 
+    /// Dieselbe Regel für das Zielgewicht: „Begrüßung noch einmal“ zeigt es vorgewählt und darf kein altes zurückbringen (N8).
+    static func noteTargetWeight(_ plan: GainPlan?) {
+        var answers: OnboardingAnswers = OnboardingStore.load()
+        guard let plan, answers["target"] != nil else { return }
+        answers["target"] = String(plan.targetWeight)
+        OnboardingStore.save(answers)
+    }
+
     /// Nach dem Fragebogen: Die Antwort von eben gilt; wurde die Frage nicht beantwortet, bleibt die bisherige Angabe.
     static func adopt(_ result: OnboardingAnswers) -> OnboardingAnswers {
         guard let value = cautious([result[answerID]]) ?? LoseHealthCheck.answer() else { return result }
@@ -46,6 +54,7 @@ enum HealthAnswer {
     /// „Trifft zu“ geht dabei nie verloren.
     @MainActor
     static func reconcile(planStore: PlanStore, earlier: String? = nil) {
+        OwnTargets.migrate(planStore: planStore)
         guard let value = cautious([current(), earlier]) else { return }
         let changed: Bool = value != LoseHealthCheck.answer()
         write(value)

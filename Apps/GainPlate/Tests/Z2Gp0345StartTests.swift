@@ -187,7 +187,7 @@ final class Z2Gp0345StartTests: XCTestCase {
         XCTAssertTrue(d.bool(forKey: Z2RangeIntro.seenKey))
         let app = try source("GainPlateApp.swift")
         let call = try XCTUnwrap(app.range(of: "Z2StartDone.applyRangeIntro(hadPlan: planStore.plan != nil)"))
-        let assign = try XCTUnwrap(app.range(of: "planStore.plan = P8Questionnaire.adjust("))
+        let assign = try XCTUnwrap(app.range(of: "planStore.plan = OwnTargets.afterQuestionnaire("))
         XCTAssertLessThan(call.lowerBound, assign.lowerBound, "vor dem Setzen des Plans prüfen, ob schon einer da war")
     }
 

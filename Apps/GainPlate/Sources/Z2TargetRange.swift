@@ -476,7 +476,8 @@ extension Z2TargetRange {
         guard !protection, plan.style != .manual, !plan.isGoalLocked, plan.currentPhase == .gain else {
             return lifted(plan: plan, range: range, protection: protection)
         }
-        guard plan.kcalTarget < range.low || plan.kcalTarget > range.high else { return nil }
+        // N8: Ein selbst gesetztes Kalorienziel rückt nie von selbst; zu niedrige Werte regelt `EffectProtection.handAdjusted`.
+        guard !plan.own.contains(.kcal), plan.kcalTarget < range.low || plan.kcalTarget > range.high else { return nil }
         var next: GainPlan = plan
         next.kcalTarget = (((range.low + range.high) / 2) / 10).rounded() * 10
         next.carbsTarget = GoalModes.carbs(kcal: next.kcalTarget, plan: plan)
@@ -489,7 +490,7 @@ extension Z2TargetRange {
     /// auf die untere Grenze anheben, beim Zunehmen und beim Halten. Nie senken; manuell, gesperrt, Schutzfall, Abnehmen
     /// und Definieren bleiben unberührt. `nil` = nichts zu tun.
     static func lifted(plan: GainPlan, range: Range, protection: Bool) -> GainPlan? {
-        guard !protection, plan.style != .manual, !plan.isGoalLocked,
+        guard !protection, plan.style != .manual, !plan.isGoalLocked, !plan.own.contains(.kcal),
               plan.currentPhase == .gain || plan.currentPhase == .maintain, plan.kcalTarget < range.low else { return nil }
         var next: GainPlan = plan
         next.kcalTarget = range.low

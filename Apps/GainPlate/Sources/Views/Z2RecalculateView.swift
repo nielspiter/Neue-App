@@ -15,6 +15,10 @@ struct Z2RecalculateView: View {
     @State private var offsets: Z2TargetRange.Offsets = .init(lower: 0, upper: 0)
     @State private var ownOffsets = false
     @State private var saved = false
+    /// N8: Vorschläge zu selbst gesetzten Zielen, die übernommen werden sollen; sonst bleibt das eigene Ziel.
+    @State private var adopted: Set<NutritionGoalField> = []
+    /// Ergebnis beim Speichern: Danach sind die Angaben „unverändert“, die Seite zeigt aber weiter das Übernommene.
+    @State private var savedPreview: Z2Recalculate.Preview?
     /// GP-0315: zwei Schritte wie von Niels beschrieben: erst die Angaben, dann „Berechnen“ und das Ergebnis.
     @State private var showsResult = false
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -31,10 +35,13 @@ struct Z2RecalculateView: View {
         Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first), protection: protection)
     }
     private var preview: Z2Recalculate.Preview? {
+        if saved, let savedPreview { return savedPreview }
         guard let input, let plan = planStore.plan else { return nil }
         return Z2Recalculate.preview(input, plan: plan, answers: HealthAnswer.answers(), protection: protection,
-                                     custom: ownOffsets ? offsets : Z2TargetRange.customOffsets(for: input.goal))
+                                     custom: ownOffsets ? offsets : Z2TargetRange.customOffsets(for: input.goal), adopt: adopted)
     }
+    /// Gibt es etwas zu speichern? Bei unveränderten Angaben nur mit gewähltem Vorschlag oder eigenem Bereich.
+    private func hasNews(_ preview: Z2Recalculate.Preview) -> Bool { !preview.unchanged || !adopted.isEmpty || ownOffsets }
     private func hardLower(_ preview: Z2Recalculate.Preview) -> Double {
         guard let plan = preview.plan, let range = preview.range, let input else { return -Z2TargetRange.maxOffset }
         return Z2TargetRange.hardLowerOffset(goal: range.goal, needKcal: range.need,
@@ -51,14 +58,14 @@ struct Z2RecalculateView: View {
                         resultCard(preview)
                         Button(T("gp302.save")) { save() }
                             .buttonStyle(SurfacePrimaryButtonStyle())
-                            .disabled(preview.plan == nil || preview.loseBlocked || saved)
+                            .disabled(preview.plan == nil || preview.loseBlocked || saved || !hasNews(preview))
                         if saved {
                             Label(T("gp302.saved"), systemImage: "checkmark.circle")
                                 .font(.subheadline)
                                 .foregroundColor(style.primaryText.color)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        Button(T("gp315.back")) { Z2Motion.change { showsResult = false; saved = false } }
+                        Button(T("gp315.back")) { Z2Motion.change { showsResult = false; saved = false; savedPreview = nil; adopted = [] } }
                             .buttonStyle(SurfaceSecondaryButtonStyle())
                     } else {
                         stepLine(T("gp315.step1"))
@@ -70,7 +77,7 @@ struct Z2RecalculateView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if let preview, preview.rejection != nil { resultCard(preview) }
-                        Button(T("gp315.calculate")) { Z2Motion.change { showsResult = true } }
+                        Button(T("gp315.calculate")) { Z2Motion.change { adopted = []; showsResult = true } }
                             .buttonStyle(SurfacePrimaryButtonStyle())
                             .disabled(preview?.plan == nil)
                     }
@@ -195,6 +202,7 @@ struct Z2RecalculateView: View {
                 resultLine(T("gp302.bmr"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(preview.bmrKcal)))
                 resultLine(T("gp300.goal.need"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need)))
                 resultLine(T("gp302.target"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(plan.kcalTarget)))
+                resultLine(T("macro.protein"), "\(plan.proteinTarget.whole) g")
                 resultLine(T("gp300.goal.range"),
                            Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 Z2RangeHandles(offsets: Binding(
@@ -214,6 +222,18 @@ struct Z2RecalculateView: View {
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                if preview.unchanged {
+                    Text(T("gp412.unchanged"))
+                        .font(.footnote)
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(preview.questions) { question in
+                    OwnTargetChoice(question: question, plan: plan, taken: adopted.contains(question.field)) { takes in
+                        if takes { adopted.insert(question.field) } else { adopted.remove(question.field) }
+                    }
+                    .disabled(saved)
                 }
                 DisclosureGroup(T("gp302.how")) {
                     Text(Z2Units.relabel(howText(preview, plan: plan)))
@@ -302,6 +322,7 @@ struct Z2RecalculateView: View {
             if let range = preview.range, ownOffsets {
                 Z2TargetRange.saveCustom(Z2TargetRange.limited(offsets, hardLower: hardLower(preview)), for: range.goal)
             }
+            savedPreview = preview
             Z2Motion.change { saved = true }
             // GP-0313: Ansage für VoiceOver.
             UIAccessibility.post(notification: .announcement, argument: T("gp313.saved.announce"))

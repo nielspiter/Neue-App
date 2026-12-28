@@ -48,6 +48,7 @@ struct NewPersonalDataView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .surfaceCard()
                 }
+                OwnTargetQuestions()
                 eatingCard
                 Button(T("pd1.save")) { save() }
                     .buttonStyle(SurfacePrimaryButtonStyle())
@@ -194,7 +195,7 @@ struct NewPersonalDataView: View {
         let kg: Double? = weights.last?.kg
         let result: PersonalDataUpdate.Result = PersonalDataUpdate.save(input, planStore: planStore, currentKg: kg)
         if result.isSaved {
-            message = T("pd1.saved")
+            message = T(result.unchanged ? "gp412.unchanged" : "pd1.saved")
             notice = result.notice
         }
     }

@@ -4622,7 +4622,7 @@
 "pd1.name" = "Nombre";
 "pd1.reanswer" = "Volver a responder a las preguntas";
 "pd1.reanswer.confirmTitle" = "¿Volver a responder a las preguntas?";
-"pd1.reanswer.message" = "Vuelve a responder a las preguntas para obtener un nuevo plan. Tus registros se conservan.";
+"pd1.reanswer.message" = "Vuelve a responder a las preguntas para obtener un nuevo plan. Tus registros se conservan. Los objetivos diarios que hayas fijado se mantienen hasta que aceptes una nueva propuesta.";
 "pd1.reanswer.confirm" = "Volver a responder";
 "pd1.estimated" = "estimado";
 
@@ -5477,7 +5477,7 @@
 "gp302.goal" = "Objetivo";
 "gp302.weight" = "Peso";
 "gp302.activity" = "Actividad diaria";
-"gp302.footer" = "Kalorama usa el mismo cálculo que cuando respondiste a las preguntas iniciales. El peso que indiques aquí solo se usa para el cálculo y no se añade a tu registro de peso. Tu fecha de inicio y tus ajustes no cambian.";
+"gp302.footer" = "Kalorama usa el mismo cálculo que cuando respondiste a las preguntas iniciales. El peso que indiques aquí solo se usa para el cálculo y no se añade a tu registro de peso. Tu fecha de inicio y tus ajustes no cambian. Los objetivos diarios que hayas fijado se mantienen hasta que aceptes una nueva propuesta.";
 "gp302.result" = "Así quedaría tu objetivo";
 "gp302.target" = "Objetivo diario";
 "gp302.loseBlocked" = "Por ahora no puedes elegir «Perder peso» aquí, así que Kalorama usa «Mantener el peso» para el cálculo.";
@@ -6073,3 +6073,10 @@
 "gp411.protein.offer" = "Para la recomposición corporal, Kalorama suele calcular con más proteínas. ¿Quieres subir tu objetivo?";
 "gp411.protein.offer.yes" = "Sí, subirlo";
 "gp411.protein.offer.no" = "No, dejarlo así";
+
+/* N8, 28.12.: selbst gesetzte Tagesziele gegen einen neuen Vorschlag */
+"gp412.own.question" = "%1$@: tu objetivo es %2$@ y la nueva propuesta es %3$@. ¿Cuál quieres usar?";
+"gp412.own.calm" = "%@: hay una nueva propuesta. ¿Quieres mantener tu propio objetivo?";
+"gp412.own.keep" = "Mantener mi objetivo";
+"gp412.own.take" = "Usar la propuesta";
+"gp412.unchanged" = "Tus datos no han cambiado. Tu plan se queda como está.";

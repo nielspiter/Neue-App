@@ -56,6 +56,8 @@ enum PersonalDataUpdate {
         /// Ruhige Meldung der Schutzregeln, wenn sie etwas geändert haben (`SafetyNoticeCard`).
         let notice: SafetyNotice.Reason?
         let rejection: Rejection?
+        /// Dieselben Angaben wie vorher: nichts gerechnet, nichts geändert (N8).
+        var unchanged = false
 
         var isSaved: Bool { plan != nil }
     }
@@ -79,6 +81,9 @@ enum PersonalDataUpdate {
         if let reason = rejection(for: input, now: now) {
             return Result(plan: nil, answers: stored, notice: nil, rejection: reason)
         }
+        if input == current(plan: old, answers: stored, now: now) {
+            return Result(plan: old, answers: stored, notice: nil, rejection: nil, unchanged: true)
+        }
         let weight: Double = (currentKg ?? 0) > 0 ? (currentKg ?? 0) : old.startWeight
 
         // Neue Antworten: Angaben ersetzen, Ziel und Zielgewicht aus dem Plan (nicht aus alten Antworten).
@@ -87,18 +92,7 @@ enum PersonalDataUpdate {
         answers["birthYear"] = String(input.birthYear)
         answers["height"] = String(Int(input.heightCm.rounded()))
 
-        var forPlan: OnboardingAnswers = answers
-        forPlan["weight"] = String(weight)
-        forPlan["goal"] = old.goalFocus == RecompGoal.raw ? RecompGoal.raw : old.goal.rawValue
-        // GP-0342: ohne Freigabe rechnet „Angaben ändern“ nie einen Abnehm-Plan neu.
-        if forPlan["goal"] == GainPlan.Goal.lose.rawValue, !LoseRules.offered { forPlan["goal"] = GainPlan.Goal.maintain.rawValue }
-        forPlan["target"] = String(old.targetWeight)
-        if forPlan["edHistory"] == nil, old.edCaution { forPlan["edHistory"] = "skip" }
-        if let experience = old.trainingExperience { forPlan["trainingExperience"] = experience }
-
-        // Dieselbe Rechnung wie nach dem Fragebogen (`GainPlateApp`), mit dem alten Starttag.
-        let made: GainPlan = P8Questionnaire.adjust(
-            GainPlan.make(from: NewQuestionnaire.planAnswers(forPlan), now: old.startDate), answers: forPlan)
+        let made: GainPlan = remade(plan: old, answers: answers, weight: weight)
 
         var plan: GainPlan = old
         plan.sex = made.sex
@@ -118,14 +112,7 @@ enum PersonalDataUpdate {
             plan.targetWeight = made.targetWeight
             applyTargets(from: made, to: &plan)
         } else if usesBaseTargets(old) {
-            var next: GainPlan = made
-            // Tempo bleibt wie eingestellt; der Unterschied zum Standard-Tempo geht in die kcal (wie `GoalChange`).
-            if old.goal.isGain, abs(old.weeklyGainKg - made.weeklyGainKg) > 0.001 {
-                let delta: Double = GoalChange.kcalDelta(fromPace: made.weeklyGainKg, toPace: old.weeklyGainKg)
-                next.kcalTarget = max(made.kcalTarget + delta, ProgramRules.kcalRange.lowerBound)
-                next.carbsTarget = GoalModes.carbs(kcal: next.kcalTarget, plan: made)
-            }
-            applyTargets(from: next, to: &plan)
+            applyTargets(from: keepingPace(of: old, in: made), to: &plan)
         } else if old.style != .manual {
             // Eigene Einstellungen (Halten nach Aufbau, Definieren, Wochen-Abgleich): kcal um den Unterschied im
             // Verbrauch verschieben, Tempo und Ziele bleiben.
@@ -135,6 +122,9 @@ enum PersonalDataUpdate {
             plan.kcalTarget = min(max(kcal, ProgramRules.kcalRange.lowerBound), ProgramRules.kcalRange.upperBound)
             plan.carbsTarget = GoalModes.carbs(kcal: plan.kcalTarget, plan: plan)
         }
+
+        // N8: Selbst gesetzte Ziele bleiben; weicht die Rechnung ab, steht ihr Vorschlag zur Wahl.
+        plan = OwnTargets.merged(plan, old: old)
 
         // Schutz: neue Größe prüfen (BMI unter 17,5 = Schutzfall, Definieren endet, Zielgewicht nie unter BMI 18,5).
         let checked: (plan: GainPlan, reason: SafetyNotice.Reason?) =
@@ -158,6 +148,41 @@ enum PersonalDataUpdate {
         HealthProtein.copyMarks(from: made, to: &plan)
     }
 
+    /// Dieselbe Rechnung wie nach dem Fragebogen (`GainPlateApp`): Ziel, Zielgewicht und Starttag aus dem Plan, Rest aus den Antworten.
+    private static func remade(plan old: GainPlan, answers: OnboardingAnswers, weight: Double) -> GainPlan {
+        var forPlan: OnboardingAnswers = answers
+        forPlan["weight"] = String(weight)
+        forPlan["goal"] = old.goalFocus == RecompGoal.raw ? RecompGoal.raw : old.goal.rawValue
+        // GP-0342: ohne Freigabe rechnet „Angaben ändern“ nie einen Abnehm-Plan neu.
+        if forPlan["goal"] == GainPlan.Goal.lose.rawValue, !LoseRules.offered { forPlan["goal"] = GainPlan.Goal.maintain.rawValue }
+        forPlan["target"] = String(old.targetWeight)
+        if forPlan["edHistory"] == nil, old.edCaution { forPlan["edHistory"] = "skip" }
+        if let experience = old.trainingExperience { forPlan["trainingExperience"] = experience }
+
+        return P8Questionnaire.adjust(
+            GainPlan.make(from: NewQuestionnaire.planAnswers(forPlan), now: old.startDate), answers: forPlan)
+    }
+
+    /// Tempo bleibt wie eingestellt; der Unterschied zum Standard-Tempo geht in die kcal (wie `GoalChange`).
+    static func keepingPace(of old: GainPlan, in made: GainPlan) -> GainPlan {
+        guard old.goal.isGain, abs(old.weeklyGainKg - made.weeklyGainKg) > 0.001 else { return made }
+        var next: GainPlan = made
+        let delta: Double = GoalChange.kcalDelta(fromPace: made.weeklyGainKg, toPace: old.weeklyGainKg)
+        next.kcalTarget = max(made.kcalTarget + delta, ProgramRules.kcalRange.lowerBound)
+        next.carbsTarget = GoalModes.carbs(kcal: next.kcalTarget, plan: made)
+        return next
+    }
+
+    /// Ziele, wie die Rechnung sie zum heutigen Plan ergäbe (zum Erkennen selbst gesetzter Werte in älteren Plänen).
+    static func rebuilt(plan: GainPlan, answers stored: OnboardingAnswers, now: Date = .now) -> GainPlan {
+        var answers: OnboardingAnswers = stored
+        let input: Input = current(plan: plan, answers: stored, now: now)
+        answers["sex"] = input.sex.rawValue
+        answers["birthYear"] = String(input.birthYear)
+        answers["height"] = String(Int(input.heightCm.rounded()))
+        return keepingPace(of: plan, in: remade(plan: plan, answers: answers, weight: plan.startWeight))
+    }
+
     // MARK: Ablage
 
     /// Rechnet neu und legt das Ergebnis ab: Antworten des Fragebogens (Kern) und Plan. Die Meldung der Schutzregeln
@@ -168,7 +193,7 @@ enum PersonalDataUpdate {
             return Result(plan: nil, answers: HealthAnswer.answers(), notice: nil, rejection: nil)
         }
         let result: Result = apply(input, plan: plan, answers: HealthAnswer.answers(), currentKg: currentKg)
-        guard let next = result.plan else { return result }
+        guard let next = result.plan, !result.unchanged else { return result }
         OnboardingStore.save(result.answers)
         planStore.plan = next
         if let reason = result.notice { SafetyNotice.save(reason) }

@@ -4622,7 +4622,7 @@
 "pd1.name" = "Nom";
 "pd1.reanswer" = "Reprendre le questionnaire";
 "pd1.reanswer.confirmTitle" = "Reprendre le questionnaire ?";
-"pd1.reanswer.message" = "Réponds à nouveau aux questions pour obtenir un nouveau plan. Tes saisies sont conservées.";
+"pd1.reanswer.message" = "Réponds à nouveau aux questions pour obtenir un nouveau plan. Tes saisies sont conservées. Les objectifs quotidiens que tu as fixés toi-même restent jusqu’à ce que tu acceptes une nouvelle proposition.";
 "pd1.reanswer.confirm" = "Reprendre";
 "pd1.estimated" = "estimé";
 
@@ -5477,7 +5477,7 @@
 "gp302.goal" = "Objectif";
 "gp302.weight" = "Poids";
 "gp302.activity" = "Activité quotidienne";
-"gp302.footer" = "Kalorama utilise le même calcul qu’après tes premières réponses. Le poids saisi ici sert uniquement au calcul et n’est pas enregistré comme pesée. Ta date de début et tes réglages restent inchangés.";
+"gp302.footer" = "Kalorama utilise le même calcul qu’après tes premières réponses. Le poids saisi ici sert uniquement au calcul et n’est pas enregistré comme pesée. Ta date de début et tes réglages restent inchangés. Les objectifs quotidiens que tu as fixés toi-même restent jusqu’à ce que tu acceptes une nouvelle proposition.";
 "gp302.result" = "Voici à quoi ressemblerait ton objectif";
 "gp302.target" = "Objectif quotidien";
 "gp302.loseBlocked" = "L’objectif « Perdre du poids » n’est pas disponible ici pour l’instant. Kalorama utilise donc « Maintenir mon poids » pour le calcul.";
@@ -6073,3 +6073,10 @@
 "gp411.protein.offer" = "Pour la recomposition corporelle, Kalorama prévoit sinon plus de protéines. Veux-tu augmenter ton objectif ?";
 "gp411.protein.offer.yes" = "Oui, augmenter";
 "gp411.protein.offer.no" = "Non, laisser ainsi";
+
+/* N8, 28.12.: selbst gesetzte Tagesziele gegen einen neuen Vorschlag */
+"gp412.own.question" = "%1$@ : ton propre objectif est de %2$@, la nouvelle proposition est de %3$@. Que veux-tu garder ?";
+"gp412.own.calm" = "%@ : il y a une nouvelle proposition. Veux-tu garder ton propre objectif ?";
+"gp412.own.keep" = "Garder mon objectif";
+"gp412.own.take" = "Accepter la proposition";
+"gp412.unchanged" = "Tes informations sont inchangées. Ton plan reste tel quel.";

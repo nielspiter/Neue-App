@@ -89,6 +89,10 @@ struct GainPlan: Codable, Equatable {
     /// Gesundheits-Angabe zurückführt und die höhere Stufe wieder angeboten werden kann.
     var proteinBeforeRaise: Double? = nil
     var proteinRaised: Double? = nil
+    /// Selbst gesetzte Tagesziele (`OwnTargets`): Eine neue Rechnung ändert sie nicht, sondern fragt. `nil` bei älteren Plänen.
+    var ownTargets: [String]? = nil
+    /// Offene Vorschläge zu selbst gesetzten Zielen, bis jemand wählt.
+    var suggestedTargets: OwnTargets.Suggestion? = nil
 
     /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
@@ -266,6 +270,7 @@ struct GainPlan: Codable, Equatable {
             appetite: answers["appetite"]
         )
         plan.trainingExperience = experience?.rawValue
+        plan.ownTargets = []
         plan.proteinFormula = unraised
         // Beide Werte auch dann merken, wenn die höhere Stufe jetzt nicht gilt: Nach „Nichts davon“ wird sie angeboten.
         if raises(LoseHealthCheck.none), raised > unraised {

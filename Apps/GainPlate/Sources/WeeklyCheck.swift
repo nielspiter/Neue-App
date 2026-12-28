@@ -255,7 +255,8 @@ struct WeeklyCheck: Equatable {
         let fat: Double = p.fatTarget
         let carbs: Double = ((newTarget - protein * 4 - fat * 9) / 4).rounded()
         p.carbsTarget = max(carbs, 0)
-        return p
+        // Ausdrücklich übernommen: Eine spätere Rechnung aus den Angaben ersetzt diesen Wert nicht still.
+        return OwnTargets.marking([.kcal], in: p)
     }
 
     /// Wann zuletzt übernommen oder weggeklickt; danach eine Woche Ruhe.
