@@ -1,5 +1,32 @@
 # Rotstift (Margino), Lauf 2, 28.12.2026
 
+## Nachtrag 4: U1 bis U5 und weggelassene Aufgaben (gilt vor allem, was weiter unten steht)
+
+**Stand:** App-Zweig `claude/hausaufgaben-leitbild` `c8b94deeddaf1e56d97d7e80b916d33862a6055b`. Prüfzweig `claude/pruef-rotstift5` `1fd04f5ea9c90676742ffaff7a1d2d7cefb727c7`. **Prüflauf 52267847731** (mit Kern-Tests), beim Schreiben ohne Ergebnis. Abgebrochen: 52264791785 (App-Bau und Kern-Tests hatten nicht begonnen). Der Fotolauf 52264796404 wartet weiter und zeigt den Stand davor; neu sind nur einzelne Textzeilen.
+
+**Noch kein Nachweis, dass dieser Stand baut und die Tests grün sind.** Geprüft: Texte in 8 Sprachen, Schreibprüfung. Unter Linux mit teils nachgebauter Umgebung: Rechentests 5984 Prüfungen, verdeckte Aufgaben 69, `SchwaerzungTests`, jeweils 0 Fehler. Nicht gelaufen: der Test mit echtem Bild, der Hinweis-Test in 8 Sprachen und die Oberfläche.
+
+| Nr. | Stand |
+|---|---|
+| U1 | `@MainActor` steht jetzt vor der ganzen Klasse. Den Fehler unter Linux nachgestellt: ohne die Zeile meldet der Übersetzer ihn, mit ihr nicht. `NachpruefungTests` und `Nachpruefung2Tests` waren schon ausgezeichnet, `SchwaerzungTests` braucht es nicht |
+| U2 | „kl“ allein gestrichen, „Kl.“ bleibt. Dafür „kl 1“ bis „kl 9“, damit „Kl 5b“ weiter überdeckt wird, ohne „Klebe“ zu treffen. Die fünf Zeilen stehen im Test und bleiben frei. Meine zwei Listen sind Zeile für Zeile unverändert (66 von 70, 55 von 59). **Die 87 von 113 konnte ich nicht nachmessen**, die Liste des Prüfers liegt mir nicht vor |
+| U3 | Hingenommen. Vier Zeilen dieser Art als bekannte Lücke im Test, damit jetzt 24 erwartete Fehlschläge statt 20 |
+| U4 | „Verdeckt“ statt „Nicht bearbeitet“, vor und nach der Entscheidung, in der App und im PDF, 8 Sprachen |
+| U5 | Kommentar berichtigt, Verweis auf Nachtrag 3 |
+
+**Zwei kleine Punkte aus dem Nachtrag des Prüfers, mit erledigt**
+- „≈“ lässt nur noch 5 % Abstand zu; „22 : 7 ≈ 3,41“ und „398 + 203 ≈ 660“ werden gefragt.
+- Eine falsche oder leere Aufgabe wird auch gefragt, wenn der Balken dicht über ihrer Stelle und unter der Aufgabe davor liegt (Frage verdeckt). Die erste Aufgabe unter dem Kopf ist ausgenommen, sonst käme die Rückfrage dort ständig. Bei ihr bleibt der Fall also unbemerkt.
+
+### Aufgabe, die die KI ganz weglässt
+Eine Lücke in den Nummern allein taugt nicht: „S. 12 Nr. 3, 5, 7“ ist bei Hausaufgaben üblich, der Hinweis käme dort immer falsch. Umgesetzt ist er deshalb nur, wenn **zusätzlich ein schwarzer Balken zwischen beiden Nachbarn** auf derselben Seite liegt: „Zwischen Aufgabe 1 und 3 liegt vielleicht ein schwarzer Balken. Steht darunter eine Aufgabe, wurde sie nicht erkannt.“ Er steht bei der Note, in der Mappe, in der Kinderansicht und im PDF. Punkte, Note und Urteile ändern sich nicht.
+- **Nicht gemeldet:** Lücken ohne Balken, die erste oder letzte Aufgabe, Lücken über einen Seitenwechsel, zwei Spalten, freie Texte und Nummern wie „1b“ auf „3a“.
+- **Möglicher unnötiger Hinweis:** ein geschwärztes Datum zwischen „Nr. 3“ und „Nr. 5“ mitten auf der Seite. Der Satz bleibt dann richtig, weil er nichts behauptet.
+
+**Zahlen:** Liste mit 277 Aufgaben unverändert: unnötig offen 0, falsche Haken bemerkt 270, falsche Lösung mit Kreuz bemerkt 252. 80 Brüche unverändert ohne Fehler.
+
+**Offen:** Das Rezept mit `mark` und `covered` muss vor dem Hochladen der App veröffentlicht sein. Neue Texte hat kein Muttersprachler gelesen. Wie die KI sich an echten Blättern mit Balken verhält, ist nicht geprüft. Sätze mit Feldwort und Lösungen unter leeren Feldern bleiben Sache des Kerns.
+
 ## Nachtrag 3: verdeckte Aufgaben (S1) und T1 bis T7 (gilt vor allem, was weiter unten steht)
 
 **Stand:** App-Zweig `claude/hausaufgaben-leitbild` `b7d0abf670c91a7ac16d6034483ec44544b13fba`. Prüfzweig `claude/pruef-rotstift4` `04f7c944bd10507a1cce989e1b26896e53e4be3e`. **Prüflauf 52264791785** (mit Kern-Tests) und **voller Fotosatz 52264796404**, beim Schreiben ohne Ergebnis. Abgebrochen: 52260704469 (App-Bau hatte nicht begonnen) und der alte Fotolauf 52196008042.
