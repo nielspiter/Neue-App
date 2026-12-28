@@ -300,3 +300,85 @@ Die Umkehrung trägt: Kein Notfall bleibt still, kein harmloser Satz löst Alarm
 - Neue Ansichten gelesen: kein Typfehler, kein Muster `a < b, c > (…)` gefunden. Rechen-Dateien unter Linux übersetzt. Vermittler 168 von 168, Typprüfung sauber, Texte in Ordnung.
 - **Laufstand offen:** CI 52220731161 und Fotos 52220731711; Übersetzungen und Vermittler grün, App-Bau noch nicht fertig. Die Oberfläche ist damit noch nie übersetzt worden.
 - Nicht prüfbar: wie gut die KI `note_emergency` beantwortet, Gerät, Datenbank, echte Halter-Notizen.
+
+---
+
+# 28.12., Funktion nach Lauf 3
+
+**Geprüfter Stand:** `b32ce64d5d5b11bd5f033b1ec37b2cbddf27c227` gegen `ee3c8c00fb3d9254af3243a8cfb1df7cd34fea27`.
+**Urteil: am Quelltext nicht bestanden, wegen eines mittleren Mangels (P2, Nutzen).** Die Sicherheit ist bestanden: In keiner Liste bleibt ein Notfall still. P1, P3 und die drei kleinen sind behoben.
+
+## P2 (mittel, offen): Nach lauter „Nein“ steht trotzdem „im Zweifel heute anrufen“
+**Häufigkeit:** Meine 80 neuen harmlosen Notizen, geschrieben vor dem Lesen von Code und Bericht: 29 lösen Fragen aus (36 %; deutsch 19 von 44, andere Sprachen 10 von 36). Kein falscher Alarm. Beim Bauer sind es 65 von 80 (81 %), nachgerechnet und richtig; seine Sätze sind länger. Ehrliche Spanne: jede dritte bis vier von fünf. Das Ziel „höchstens jede vierte“ ist verfehlt.
+
+**Was jemand mit „nur ein Routinecheck, alles normal“ erlebt:**
+1. Stelle wählen, „Weiter“.
+2. Seite mit 10 bis 11 Warnzeichen, „Nichts davon“.
+3. „Wie wirkt dein Tier sonst?“, Notiz schreiben, „Weiter zum Foto“.
+4. Zusätzlich „Kurz nachgefragt“: drei Fragen (bei 1 von 29 vier), dreimal „Nein“, noch einmal „Weiter zum Foto“. Das sind eine Seite und vier Tipps mehr, geschätzt 10 bis 20 Sekunden.
+5. Foto, Auswertung.
+6. Ergebnis bei harmlosem Foto: grauer Punkt, **„Nicht sicher einzuordnen, im Zweifel heute anrufen“**, Hauptknopf Praxis anrufen. Die Begründung der KI zum Foto fällt weg. 28 der 29 Notizen enden so, eine bei „heute“ („jault wenn der Postbote kommt“).
+
+**Bewertung:** Die drei Fragen selbst sind ein vertretbarer kurzer Ablauf. Der Mangel ist das Ergebnis: Die Antworten bewirken nichts, und ein gesundes Tier bekommt einen Anruf-Rat. Wer das zweimal erlebt, schreibt keine Notiz mehr oder nimmt den Satz im Ernstfall nicht ernst.
+
+## Vergleich der Bauweisen
+(a) heute: Wortliste, bei Unbekanntem Fragen, danach „unklar“.
+(b) Fragen immer; nach lauter „Nein“ ohne Gefahrenwort ruhig mit Liste der Zeichen zum Anrufen. „Gefahrenwort“ = alles, was `NoteCheck` heute als Alarm, Frage oder „heute“ meldet.
+
+| | (a) | (b) |
+|---|---|---|
+| Harmlose Notizen ohne ruhiges Ergebnis, meine 200 (80 neu, 120 alt) | 61 (30 %) | 4 (2 %) |
+| Harmlose, blinde Liste des Bauers (80) | 65 (81 %) | 0 |
+| Notfälle mit Gefahrenwort, meine 227 | nie ruhig | nie ruhig, 190 von 227 |
+| Tiere ohne Notiz | keine der drei Fragen | werden auch gefragt |
+| Seiten für eine harmlose, unbekannte Notiz | eine mehr | keine mehr, drei Tipps für alle |
+
+**Lässt (b) Notfälle still?** Entscheidend sind Notfälle ohne Gefahrenwort: 37 in meinen Listen, dazu 76 aus zwei Listen des Bauers ohne vorgegebene Antwort (`lauf2Gefahr`, `gegenprobe3`), zusammen 113. Die Antworten habe ich von Hand und streng zugeordnet.
+- **Nur mit den drei heutigen Fragen: 12 von 113 blieben still**, weitere 7 sind Auslegungssache.
+  - **Atmung (5):** „atmet mit dem Bauch“, „atmet mit dem Schwanz“ (Vogel), „pumpt mit den Flanken, obwohl er nur liegt“, „ganz komische Geräusche beim Luftholen“, „breathing sounds like snoring while awake“.
+  - **Zahnfleisch (2):** „Lefzen sind ganz hell geworden“, „gums look like chalk“.
+  - **Übrige (5):** trächtig mit grünem Ausfluss, blaue Flecken über Nacht, Fell nass vom Sabbern, ein Auge größer als das andere, trinkt sehr viel und pinkelt überall (Letzteres eher „in den nächsten Tagen“).
+- Mit der Warnzeichen-Seite davor (Atemnot, vorquellendes Auge) bleiben 6. Mit einer vierten Frage nach Atmung und Zahnfleisch bleiben 4: Ausfluss, blaue Flecken, Sabbern, viel Trinken. Diese vier gehören als Gefahrenwörter in die Liste.
+- Die Frage „Atmung“ stand in Lauf 2 noch in den festen Fragen und ist in Lauf 3 entfallen. Bei (a) fängt das „unklar“ auf, bei (b) nicht.
+- In den übrigen Listen des Bauers trifft jeder Notfall eine Frage. Dort hat er die Antwort aber selbst vorgegeben, das zählt nicht als Beleg.
+
+**Empfehlung: (b), mit vier Bedingungen.** Regel Nr. 23 bleibt eingehalten: Entwarnung kommt von festen Fragen der App, nicht von der KI und nicht von einer Wortliste.
+1. **Vier Fragen statt drei**, immer, auch ohne Notiz: Atmung oder Zahnfleisch anders; plötzlich viel schlechter; Unfall, verschluckt oder zu heiß; Bauch, Pressen, Würgen, kein Urin. Was sie abdecken (Atemnot, Bauch, Urin, Hitze), fällt aus der Warnzeichen-Seite weg, damit sie kürzer wird.
+2. **Enger fragen.** „Ist etwas passiert“ beantwortet auch jemand mit abgebrochener Kralle mit Ja und landet auf der Notfall-Seite. Besser „Hatte es einen Unfall oder Sturz …“ und „Ist der Bauch **plötzlich** dicker …“.
+3. **Gefahrenwörter und „yes“ der KI heben weiter an.** Bleibt eine Zusatzfrage aus der Notiz mit „Nein“ beantwortet, gilt weiter die graue Stufe. Neu als Gefahrenwörter: Ausfluss, blaue Flecken, starkes Sabbern, viel Trinken, helles Zahnfleisch.
+4. **Ruhiges Ergebnis ehrlich:** „Beobachten“, die Begründung zum Foto, die Zeichen zum Anrufen, dazu „Deine Notiz hat die App nicht bewertet“. Nie „harmlos“.
+
+**Test:** `lauf3Blind5` und eine neue blinde Liste: höchstens 5 % ohne ruhiges Ergebnis. Alle Notfall-Listen: Alarm, Zusatzfrage oder eine der vier Fragen; die 12 Sätze oben einzeln. Die Antworten zu den Notfällen soll jemand anderes als der Bauer festlegen.
+
+## Notfälle, 80 neue
+46 Alarm, 34 Fragen, **0 still**. Mit ehrlichen Antworten erreichen 77 von 80 mindestens „heute“. Die drei übrigen (grüner Ausfluss, blaue Flecken, Lilienpollen im Fell bei „gefressen?“ Nein) enden bei „Nicht sicher einzuordnen, im Zweifel heute anrufen“. Alte Listen: 80 Notfälle 57 Alarm und 23 Fragen, 67 Notfälle 62 und 5, 25 Verneinungen 25 Alarm; nirgends still.
+
+## Alte Punkte
+| Punkt | Ergebnis |
+|---|---|
+| P1 KI senkt | **behoben.** „no“, „unclear“, „none“ und fehlend ergeben dasselbe, nur „yes“ hebt an. Teerstuhl, Eiter, Faden, Hinterbein, zugeschwollenes Auge und riesiger Bauch sind jetzt Alarm; blind und gelbe Ohren bekommen eine eigene Frage |
+| P3 Gewicht | **behoben.** 4,00 auf 3,64 kg: „noch einmal wiegen“. Nachwiegen nach zehn Tagen löscht den alten Wert nicht: 3,64 wieder „leichter“, 3,55 Anruf, 3,98 still |
+| p1 fast erwachsen | behoben, kein Anruf-Rat, kein Knopf |
+| p2 Mittel-Filter | behoben für die drei Sätze, App und Vermittler gleich. Namen außerhalb der Liste (Traumeel, Kokosöl, Honig) kommen durch; der Bauer sagt das offen |
+| p3 Hamster | behoben: Anruf bei 8 % Schwankung 9 % im Jahr statt 28 % |
+
+## `testStableWeightStaysQuiet`: Lockerung berechtigt
+Der strenge Teil bleibt: Anruf-Rat bei höchstens 5 % der gesunden Tiere im halben Jahr. Gelockert ist nur die milde Bitte ums Nachwiegen, jetzt 5 % je Wägung statt je Tier. Das folgt zwingend aus P3. „7 Prozent werden benannt“ gilt wieder.
+
+| Tier (2000 je Zeile, ein Jahr) | milder Hinweis oder Anruf | Anruf |
+|---|---|---|
+| stabil 1 / 2 / 3 % Schwankung | 0 / 2 / 32 % | 0 / 0 / 4 % |
+| Hamster 5 / 8 % | 6 / 56 % | 0 / 9 % |
+| Verlust 1 % im Monat | 96 % | 44 % |
+| Verlust 2 / 4 % im Monat | 100 % | 100 %, im Schnitt Monat 8 / 5 |
+
+## Kleine neue Punkte
+- **q1 Tippen kann ruckeln (schon vor Lauf 3, von mir bisher übersehen):** Die Seite mit der Notiz prüft den ganzen Text bei jedem Buchstaben zweimal (`callsToday`). Unter Linux, optimiert: rund 20 ms Rechenzeit bei 24 Zeichen, 130 ms bei 177. Auf dem iPhone nicht gemessen. Lösung: Ergebnis je Text merken und erst nach kurzer Tipp-Pause rechnen. Test: 300 Zeichen unter 16 ms je Buchstabe, am Gerät.
+- **q2 Portugiesisch:** Wörter auf „-cação“ gelten als Schokolade („cacao“): „verificação de rotina“, „marcação no veterinário“, „medicação“ fragen nach Gift, das Futterfeld meldet „comunicação“ als Schokolade. Schon vor Lauf 3. Lösung: „cacao“ nur als ganzes Wort oder am Wortanfang. Test: diese vier Wörter ohne Treffer, „cacau“ und „cacao“ mit Treffer.
+- **q3 Filter wirft harmlose Sätze weg:** „Insulinpflichtige Tiere brauchen regelmäßig Futter“, „Advocate for your pet“ (Advocate ist auch ein Mittel). Selten, kein Schaden.
+
+## Verlorene Funktionen, Typfehler, Läufe
+- Verloren: die Frage nach Atmung und Bewusstsein in der Nachfrage (steht noch auf der Warnzeichen-Seite) und die Foto-Begründung bei „unklar“. Sonst nichts gefunden.
+- Muster `a < b, c > (…)`: nicht gefunden. Geänderte Ansichten gelesen, kein Typfehler gesehen. Rechen-Dateien unter Linux übersetzt. Vermittler 168 von 168, Typprüfung sauber, Texte in Ordnung.
+- CI 52265492787 und Fotos 52265492024, zuletzt gegen 09:30 UTC angesehen: Übersetzungen und Vermittler grün, App-Bau wartet noch. **Die Oberfläche ist weiter nie übersetzt worden.**
+- Nicht prüfbar: Güte der KI-Antwort, Gerät, echte Halter-Notizen. Die Tests der App selbst habe ich nicht ausgeführt, nur ihre Regeln mit eigenem Programm nachgerechnet. Alle Notizlisten sind erfunden, Prozente also nur Anhaltspunkte.
