@@ -1,3 +1,4 @@
+import PhotoCore
 import XCTest
 @testable import Menuewahl
 
