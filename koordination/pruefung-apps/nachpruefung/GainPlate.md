@@ -338,3 +338,58 @@ Geprüft: `715d252bc1b78edee18fdd39e3e8811f05462bef` gegen `890fcb84ab2989e50844
 - **Zerbrechlich:** Ändert der Kern die Größe, fällt die Erkennung aus. Ein Test wacht darüber. Besser wäre, der Kern gibt Herkunft und Aufnahmezeit mit.
 
 **Nicht prüfbar:** Bedienung der neuen Frage und Kamera am echten iPhone, Aussehen (wartet auf Fotos, Lauf 52220496639 offen), Übersetzungen durch Muttersprachler.
+
+# 28.12., Funktion nach Runde 5
+
+Geprüft: `246ff658ec916685492eefdf0c5429091b54aeff` gegen `715d252bc1b78edee18fdd39e3e8811f05462bef`. Alle Änderungen an Quelltext, Tests und Texten gelesen; Wochen-Abgleich, „Angaben ändern“ und „Neu berechnen“ mit dem echten Rechen-Code unter Linux nachgerechnet. Prüflauf 52261071285 (Prüfzweig `6d2473b75`) wartet noch auf einen Rechner, Fotolauf 52260941011 ebenso.
+
+**Urteil: am Quelltext nicht bestanden.** N6 ist für den Wochen-Abgleich behoben, K17, K18 und T1 sind gelöst, T2 ist vertretbar. Ein mittlerer Mangel bleibt (N7): Die geänderte Gesundheits-Angabe gilt nicht überall. Dazu gehört auch die Eiweiß-Änderung, die beim Bauer noch läuft.
+
+## 1. Mängel
+
+### N7, mittel: Die neue Angabe wird an einer zweiten Stelle nicht mitgeändert
+- **Ursache:** Die Angabe liegt doppelt: unter `gain.lose.health` und in den Fragebogen-Antworten (`loseHealth`). `HealthNote.swift` ändert nur die erste. Rechnungen aus den Antworten nehmen weiter die alte.
+- **Fall 1, Eiweiß:** Körperumbau, 65 kg, mit „Nichts davon“ gestartet: 130 g Eiweiß. Später „trifft zu“: Es bleibt bei 130 g. Auch nach „Angaben ändern“ (`PersonalDataUpdate.swift:101`) und „Neu berechnen“ (`Z2Recalculate.swift:113`) sind es wieder 130 g. Richtig wären 117 g, wie bei „trifft zu“ im Fragebogen.
+- **Fall 2, Angabe geht verloren:** „Begrüßung noch einmal“ im Profil öffnet den Fragebogen mit den alten Antworten. „Nichts davon“ ist vorgewählt. Wer weitertippt, überschreibt „trifft zu“ (`GainPlateApp.swift:51`). Danach senkt der Abgleich wieder.
+- **Fall 3, falscher Satz:** Auf dem Plan steht nach dem Wechsel „Eiweiß bleibt wie beim Halten“, die Zahl darüber ist aber die erhöhte (`PlanRevealView.swift:93`).
+- **Häufigkeit:** selten (Körperumbau oder erneute Begrüßung, und Angabe geändert). Bei Nierenerkrankung ist ein Schaden möglich.
+- **Stand:** Dass das Eiweiß beim Wechsel sinken soll, ist bekannt und beim Bauer. Ein Commit dazu lag bei Prüfende nicht auf dem App-Zweig, er ist also **ungeprüft und offen**. Die Absenkung allein reicht nicht, weil „Neu berechnen“ sie rückgängig macht.
+- **Lösung:** Beim Ändern beide Stellen schreiben, am besten über eine gemeinsame Funktion. Dazu das automatisch erhöhte Eiweiß zurücknehmen, ein selbst gewähltes aber lassen und den Grund nennen.
+- **Test:** „Nichts davon“ → „trifft zu“, danach „Angaben ändern“, „Neu berechnen“ und Fragebogen erneut: überall 117 g und „trifft zu“. Den Rückweg ebenso.
+
+### Kleine Mängel
+
+| Nr. | Befund | Lösung |
+|---|---|---|
+| T3 | Die neue Gegenprobe `testRealSlowdownExceedsTheLimit` wird auf einem schnelleren Rechner grundlos rot. Die Wochenleiste brauchte im schnellsten gemessenen Lauf laut Test 7,6 ms, mal 9 sind 68 ms. Ist ein Mac um gut ein Viertel schneller, liegt sie unter 50 ms. Der Rechnerfaktor geht nie unter 1 | In der Gegenprobe den Faktor auch unter 1 zulassen |
+| T4 | Der Übernahme-Test für alte Berichtigungen öffnet den Speicher nur einmal | Nach der Übernahme zweimal neu öffnen: ein Eintrag, gleiche Werte, gleiches Datum |
+
+## 2. Gemeldete Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N6 Ort | bestanden | Zeile oder Hinweis auf dem Plan und allen drei Ziel-Seiten, ohne Bedingung (PlanRevealView:184, Z2GoalRangeView:61, GoalViews:122, GoalFineTuneView:230). Die Frage hängt jetzt am festen Rahmen und geht beim Wechsel nicht verloren |
+| N6 Wechsel, Abgleich | bestanden | 4.050 eigene Fälle: nie beantwortet, „Nichts davon“, „trifft zu“, je drei Antworten nacheinander, fünf Ziele, fünf Verläufe. Bei „trifft zu“ 0 Senkungen, sonst 1.512 |
+| N6 sofort wirksam | bestanden (Quelltext) | Heute, Fortschritt, Abgleich-Karte und Grundlage beobachten die Angabe. Die zwei Schutz-Ansichten ohne Beobachtung heben nur an |
+| N6 Eiweiß und Fragebogen | **nicht bestanden** | N7 |
+| K17 Text | bestanden | „nur“ ist weg; Sprache, Region und Geräte-Kennung stehen da, acht Sprachen, auch beim Link |
+| K18 Bedien-Test | bestanden am Quelltext, Lauf offen | Echter Weg bis zum Eintrag am Vortag, prüft auch, dass Heute gleich bleibt. Schalter nur in Debug. Läuft nur auf dem Prüfzweig |
+| T1 Datenkarte | bestanden, strenger | verlangt vier echte Datenflüsse und verbietet „Tageswerte“ |
+| T2 Zeitmessung | vertretbar | siehe Abschnitt 3 |
+| `changedAt`, alte Daten | bestanden am Quelltext, Lauf offen | `originalName: "updated"` ist der vorgesehene Weg für eine Umbenennung. Die Übernahme geschieht einmal; danach passt der Speicher, weitere Starts ändern nichts. Je Code gibt es nur eine Berichtigung, ein falsches altes Datum hätte also keine Folge |
+| `changedAt`, alte Sicherung | bestanden | In der Datei heißt das Feld weiter `updated`, alte und neue Sicherungen sind in beide Richtungen lesbar; fehlt es, gilt jetzt |
+| Notruf Norwegen | passt zur App | 113 und 112, Test angepasst; Nummer hier nicht nachgeprüft |
+| Übersetzbarkeit | nichts gefunden | Das Muster `a < b, c > (…)` kommt nicht vor, Reihenfolge der neuen Angaben stimmt an allen Aufrufen, geprüfte Rechen-Dateien übersetzen unter Linux. Ansichten nur gelesen |
+| Nutzen (Nr. 27) | bestanden | nichts weggefallen, die Angabe ist jetzt für alle erreichbar. Der Hinweis auf fehlende Werte bleibt; nur die Wochenleiste, die ihn nie zeigte, überspringt das Zählen |
+
+**Geänderte Tests:** nicht abgeschwächt. Der alte K3-Test verlangte die Bedingung, die N6 abschafft; die neue Erwartung ist richtig.
+
+## 3. T2: Ist der Test ehrlich strenger?
+
+- **Auf dem üblichen Mac gleich streng:** Die Grenzen bleiben bei 50 und 100 ms. Neu und gut ist die Gegenprobe mit Bremse.
+- **Auf langsamen Rechnern lockerer als vorher:** Die Grenze wächst mit. Das ist gewollt, denn sonst misst der Test den Rechner statt der App.
+- **Nicht strenger:** Bei der Tagessumme fällt weiter erst das 3- bis 4-Fache auf. Der Bericht sagt das offen.
+- **Lücke `Meal.date`:** Würde nur das Lesen des Datums langsamer, wüchse die Grenze mit und der Test bliebe grün. Das ist ein einfaches gespeichertes Feld, also unwahrscheinlich. Klein, kein Mangel. Wer sie schließen will, misst die Vergleichsarbeit an einer Liste reiner Datumswerte.
+
+**Offen:** Eiweiß-Änderung des Bauers, Prüflauf mit Bedien-Test, Übernahme alter Daten auf iOS, Aussehen (wartet auf Fotos).
+**Nicht prüfbar:** Bau und Tests auf iOS, Verhalten am echten iPhone, Übersetzungen durch Muttersprachler.
