@@ -75,13 +75,13 @@ struct WLANAnsicht: View {
                         .padding(.top, 8)
                 }
                 urteil(befund)
-                    .padding(.top, 10)
+                    .padding(.top, platz.schmal ? 6 : 10)
                 if befund.anmeldeseite == .vermutet {
                     anmeldeSchritte
                         .padding(.top, 26)
                 }
                 protokoll(befund)
-                    .padding(.top, 18)
+                    .padding(.top, platz.schmal ? 8 : 18)
                 wieGeprueft
                 if !vertrauenImDetail(befund) {
                     vertrauenZeile(befund)
@@ -181,7 +181,7 @@ struct WLANAnsicht: View {
     /// „Café Hawelka · geprüft um 9:41“.
     private var ortZeile: String {
         let befund = daten.letzterBefund
-        let name = (befund?.name ?? T(befund?.netzKey ?? "check.unknownNetwork")).nurAmLeerzeichen
+        let name = (befund?.name ?? T(befund?.netzKey ?? "check.unknownNetwork")).unterRoehre
         guard let zeit = daten.letztePruefung else { return name }
         return name + " · " + T("check.time", zeit.uhrzeit)
     }
@@ -230,34 +230,49 @@ struct WLANAnsicht: View {
         }
     }
 
-    /// Die Statuszeile steht auf dem Platz des Rats, wenn der nur vom Warten auf den Tunnel spricht; nennt er einen Weg, steht er darunter.
+    /// Der Rat spricht nur vom Warten auf den Tunnel, er nennt keinen anderen Weg.
     static func ersetztRat(_ rat: String) -> Bool { rat == T("check.advice.bank") || rat == T("check.advice.building") }
+
+    /// Was unter „Café Hawelka · geprüft um 9:41“ steht: kräftig, was der Tunnel tut, darunter, was das für dich heißt.
+    /// Der Umriss-Knopf steht nie ohne „startet gleich von selbst“, und nach einem Fehlversuch steht nie nur der Fehler da.
+    static func zeilen(status: (key: String, rot: Bool)?, rat: String, fehlerKey: String?, startetVonSelbst: Bool) -> (kopf: (key: String, rot: Bool)?, rat: String?) {
+        if let status {
+            guard ersetztRat(rat) else { return (kopf: status, rat: rat) }
+            guard rat == T("check.advice.bank") else { return (kopf: status, rat: nil) }
+            guard status.rot, let fehlerKey else { return (kopf: status, rat: rat) }
+            let noch = T("check.advice.notyet")
+            return (kopf: status, rat: fehlerKey == "error.server.noanswer" ? noch + " " + T("check.advice.router") : noch)
+        }
+        guard startetVonSelbst else { return (kopf: nil, rat: rat) }
+        return (kopf: (key: "start.auto.soon", rot: false), rat: rat == T("start.auto.soon") ? nil : rat)
+    }
 
     @ViewBuilder
     private func urteil(_ befund: WLANBefund) -> some View {
+        let hatZuhause = daten.aktivesZuhause != nil
         let rat = Self.rat(befund, zustand: tunnel.zustand, unterbrochen: tunnel.unterbrochen, fehler: tunnel.fehlerKey != nil,
-                           hatZuhause: daten.aktivesZuhause != nil, startetVonSelbst: startetVonSelbst)
-        if let status = Self.status(tunnel.zustand, unterbrochen: tunnel.unterbrochen, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil) {
-            if Self.ersetztRat(rat) {
-                ZStack(alignment: .topLeading) {
-                    // Hält den Platz, damit die Liste darunter beim Wechsel nicht springt.
-                    ratZeile(T("check.advice.bank")).hidden()
-                    statusZeile(status.key, rot: status.rot)
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    statusZeile(status.key, rot: status.rot)
-                    ratZeile(rat)
-                }
+                           hatZuhause: hatZuhause, startetVonSelbst: startetVonSelbst)
+        let z = Self.zeilen(status: Self.status(tunnel.zustand, unterbrochen: tunnel.unterbrochen, fehlerKey: tunnel.fehlerKey, hatZuhause: hatZuhause),
+                            rat: rat, fehlerKey: tunnel.fehlerKey, startetVonSelbst: startetVonSelbst)
+        ZStack(alignment: .topLeading) {
+            // Hält im offenen WLAN den Platz, damit die Liste darunter beim Wechsel nicht springt.
+            if !gross, tunnel.zustand != .verbunden, Self.ratKey(befund) == "check.advice.bank" {
+                urteilZeilen((key: "start.auto.soon", rot: false), T("check.advice.bank")).hidden()
             }
-        } else {
-            ratZeile(rat)
+            urteilZeilen(z.kopf, z.rat)
+        }
+    }
+
+    private func urteilZeilen(_ kopf: (key: String, rot: Bool)?, _ rat: String?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let kopf { statusZeile(kopf.key, rot: kopf.rot) }
+            if let rat { ratZeile(rat) }
         }
     }
 
     private func ratZeile(_ text: String) -> some View {
         Text(text.fest)
-            .ht(.satz, HTStyle.Farbe.text)
+            .ht(platz.schmal ? .zusatz : .satz, HTStyle.Farbe.text)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

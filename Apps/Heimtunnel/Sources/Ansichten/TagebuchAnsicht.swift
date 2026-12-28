@@ -281,7 +281,7 @@ struct TagebuchAnsicht: View {
         let rechts = Text(dauer).ht(.zusatz, e.geschuetzt ? HTStyle.Farbe.leise : HTStyle.Farbe.schlecht).accessibilityLabel(laut)
         return HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
-                Text((e.wlanName ?? T("diary.cellular")).nurAmLeerzeichen)
+                Text((e.wlanName ?? T("diary.cellular")).unterRoehre)
                     .ht(.zeile, HTStyle.Farbe.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(e.wlanName ?? T("diary.cellular"))

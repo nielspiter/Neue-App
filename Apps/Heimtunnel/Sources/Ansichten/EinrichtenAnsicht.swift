@@ -169,12 +169,18 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    /// Nach „Anmeldung abgelehnt“: direkt zu den Angaben, so wie sie eingegeben wurden.
-    private func zugangPruefen() {
+    /// Wo die Angabe steht, an der es lag: bei einer unbekannten Adresse die Adresse, sonst Konto und Kennwort.
+    static func pruefSeite(_ grund: String?, art: TunnelArt) -> Seite {
+        if art == .wireGuard { return .gelesen }
+        return grund == "error.server.notfound" ? .adresse : .zugang
+    }
+
+    /// Nach einem Fehler, der an den Angaben liegt: direkt dorthin, so wie sie eingegeben wurden.
+    private func zugangPruefen(_ grund: String?) {
         guard let home = daten.zuhause.first(where: { $0.id == fertigID }) else { return schliessen() }
         nachbessern = home
         fehlerAnzeigen = false
-        wechseln(home.art == .wireGuard ? .gelesen : .zugang)
+        wechseln(Self.pruefSeite(grund, art: home.art))
     }
 
     private func wechseln(_ ziel: Seite) {
@@ -190,14 +196,23 @@ struct EinrichtenAnsicht: View {
             // Mit offener Tastatur zählt nur, was man schreibt: Titel, Feld und Knopf sind dann ganz zu sehen.
             if !tippt {
                 BauRoehre(stand: abschnitte, schritte: stand?.von ?? 4, groesse: RoehrenGroesse.einrichten(platz, gross: gross), mitHaus: seite != .frage)
-                    .padding(.bottom, platz.klein ? 6 : 10)
-                Text((stand.map { T("setup.step", $0.fertig + 1, $0.von) } ?? T("setup.pick.lead")).fest)
-                    .ht(.zusatz, HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, seite == .frage ? 6 : (platz.klein ? 0 : 2))
+                    .padding(.bottom, stand == nil ? 16 : (platz.klein ? 6 : 10))
+                if let stand {
+                    Text(T("setup.step", stand.fertig + 1, stand.von).fest)
+                        .ht(.zusatz, HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, platz.klein ? 0 : 2)
+                }
             }
             HTTitel(titel)
                 .padding(.top, tippt && !engeZeilen ? 6 : 0)
+            // Erst die Frage, dann wie lange es dauert und wo es am besten geht.
+            if seite == .frage {
+                Text(T("setup.pick.lead").fest)
+                    .ht(.zusatz, HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
             Group {
                 switch seite {
                 case .frage: frage

@@ -12,6 +12,7 @@ enum TunnelBedienung {
 
     static func verbinden(_ home: HomeTunnel, autoSchutz auto: AutoSchutzEinstellungen?, tunnel: TunnelController) async {
         vonHandGestartet = true
+        tunnel.gewaehlt(home.id)
         // Auch nach einer Anmeldung alles neu schreiben: Dann gelten Notbremse und alle Regeln wieder, bevor der Tunnel startet.
         let zugangNeu = tunnel.zugangOffen == home.id
         if tunnel.eingerichteteID != home.id || tunnel.anmeldung != nil || zugangNeu {
@@ -138,6 +139,7 @@ enum TunnelBedienung {
     static func zielWaehlen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
         if daten.aktivesZuhause?.id != home.id { tunnel.fehlerVergessen() }
         daten.aktiveID = home.id
+        tunnel.gewaehlt(home.id)
         guard autoSchutzZeigtAufAnderes(ziel: home.id, eingerichtet: tunnel.eingerichteteID, autoAn: plus.hatPlus && daten.autoSchutz.aktiv),
               tunnel.zustand == .aus, !tunnel.autoPausiert else { return }
         // Steht inzwischen doch ein Tunnel, bleibt er: iOS bekommt das neue Ziel dann beim nächsten Verbinden.
@@ -384,7 +386,7 @@ struct TunnelWippe: View {
     @EnvironmentObject private var tunnel: TunnelController
     @EnvironmentObject private var plus: PlusStore
     let zeigeEinrichten: () -> Void
-    /// Der Tunnel käme gleich von selbst: Der Knopf ist die Abkürzung, kein Muss. Darum nur mit Rand.
+    /// Der Tunnel käme gleich von selbst: Der Knopf ist die Abkürzung, kein Muss. Darum nur mit Rand und mit eigenem Wort.
     var kommtVonSelbst = false
     /// Die Notbremse hält das Internet an: „Notbremse aussetzen …“ fragt damit nach.
     var bremseFragen: (() -> Void)?
@@ -392,6 +394,9 @@ struct TunnelWippe: View {
 
     /// Wort auf dem Hauptknopf ohne Tunnel, auf jeder Seite dasselbe.
     static func startKey(fehler: Bool) -> String { fehler ? "start.button.retry" : "start.button.on" }
+
+    /// Startet der Tunnel gleich von selbst, ist der Knopf nur die Abkürzung, und das sagt er auch. Nach einem Fehler nie.
+    static func istAbkuerzung(vonSelbst: Bool, fehler: Bool) -> Bool { vonSelbst && !fehler }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -438,11 +443,12 @@ struct TunnelWippe: View {
                 .buttonStyle(HTTrennKnopf())
                 .disabled(true)
         case .aus, .nichtEingerichtet:
-            let start = Button(T(Self.startKey(fehler: tunnel.fehlerKey != nil))) {
+            let abkuerzung = Self.istAbkuerzung(vonSelbst: kommtVonSelbst, fehler: tunnel.fehlerKey != nil)
+            let start = Button(T(abkuerzung ? "start.button.now" : Self.startKey(fehler: tunnel.fehlerKey != nil))) {
                 Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
             }
             .accessibilityHint(Text(T("start.sub.target", home.name)))
-            if kommtVonSelbst, tunnel.fehlerKey == nil {
+            if abkuerzung {
                 start.buttonStyle(HTTrennKnopf())
             } else {
                 start.buttonStyle(HTHauptKnopf())

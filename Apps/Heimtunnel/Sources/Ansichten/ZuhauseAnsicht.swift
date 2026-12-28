@@ -28,7 +28,7 @@ struct ZuhauseAnsicht: View {
                     }
                     if !weitere.isEmpty {
                         weitereListe
-                            .padding(.top, gross ? 44 : (platz.schmal ? 12 : (platz.klein ? 24 : 32)))
+                            .padding(.top, gross ? 24 : (platz.schmal ? 12 : (platz.klein ? 24 : 32)))
                     }
                     if !plus.hatPlus {
                         Text(T("homes.footer.free").fest)
@@ -101,7 +101,12 @@ struct ZuhauseAnsicht: View {
     private func istNutzbar(_ home: HomeTunnel) -> Bool { plus.freischaltung.nutzbar(daten.zuhause).contains(home) }
 
     /// Der Blick durch den Tunnel ist der Blickfang der Seite; bei sehr großer Schrift geht der Text vor.
-    private var blickHoehe: CGFloat { platz.schmal ? 78 : (gross || platz.klein ? 112 : 160) }
+    private var blickHoehe: CGFloat { Self.blickHoehe(platz, gross: gross) }
+
+    static func blickHoehe(_ platz: HTPlatz, gross: Bool) -> CGFloat {
+        if platz.klein, gross { return 72 }
+        return platz.schmal ? 78 : (gross || platz.klein ? 112 : 160)
+    }
 
     // MARK: Standard-Ziel
 
@@ -128,7 +133,7 @@ struct ZuhauseAnsicht: View {
             VStack(alignment: .leading, spacing: platz.klein ? 6 : 10) {
                 // Derselbe Tunnel wie auf „Unterwegs“, von vorn: geschlossen und mit Licht nur, solange er dorthin steht.
                 TunnelBlick(steht: zustand.punkt == .gruen, hoehe: blickHoehe)
-                Text(home.name.nurAmLeerzeichen)
+                Text(home.name.unterRoehre)
                     .ht(.ziel, nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(Text(home.name))
@@ -172,12 +177,6 @@ struct ZuhauseAnsicht: View {
             Text(T("homes.more").fest)
                 .ht(.zeileStark, HTStyle.Farbe.text)
                 .accessibilityAddTraits(.isHeader)
-            // Der Satz steht, wo er gebraucht wird: über der Liste. 320 breit schöbe er das nächste Zuhause ganz unter den Knopf.
-            if plus.hatPlus, !platz.schmal {
-                Text(T("homes.footer.plus").fest)
-                    .ht(.zusatz, HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             Color.clear.frame(height: 8)
             ForEach(weitere) { home in
                 Haarlinie()
@@ -201,17 +200,8 @@ struct ZuhauseAnsicht: View {
                     zeigeBezahlseite()
                 }
             } label: {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(home.name.nurAmLeerzeichen)
-                        .ht(.zeile, nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(alignment: .firstTextBaseline, spacing: 7) {
-                        if let punkt = zustand.punkt { ZustandsPunkt(farbe: punkt.farbe, groesse: 8, zu: .zusatz) }
-                        Text(unter.fest)
-                            .ht(.zusatz, HTStyle.Farbe.leise)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+                zeilenText(home.name, unter: unter, punkt: zustand.punkt, nutzbar: nutzbar,
+                           waehlbar: Self.zeigtWahl(nutzbar: nutzbar, trennen: aktion(home, nutzbar: nutzbar) == .trennen))
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -229,6 +219,52 @@ struct ZuhauseAnsicht: View {
         .contextMenu {
             Button(T("homes.edit")) { bearbeiten(home) }
             Button(T("homes.delete"), role: .destructive) { zuLoeschen = home }
+        }
+    }
+
+    /// „Als Ziel“ steht in der Zeile selbst, wo ein Tipp es wählt: nicht an einem gesperrten Zuhause und nicht neben „Trennen“.
+    static func zeigtWahl(nutzbar: Bool, trennen: Bool) -> Bool { nutzbar && !trennen }
+
+    /// Name und Art, rechts „Als Ziel“. 320 breit steht es in der zweiten Zeile, bei sehr großer Schrift gleich unter dem Namen: So bleibt der
+    /// Name ganz.
+    @ViewBuilder
+    private func zeilenText(_ name: String, unter: String, punkt: LeuchtenFarbe?, nutzbar: Bool, waehlbar: Bool) -> some View {
+        let titel = Text(name.unterRoehre)
+            .ht(.zeile, nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
+            .fixedSize(horizontal: false, vertical: true)
+        let art = HStack(alignment: .firstTextBaseline, spacing: 7) {
+            if let punkt { ZustandsPunkt(farbe: punkt.farbe, groesse: 8, zu: .zusatz) }
+            Text(unter.fest)
+                .ht(.zusatz, HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        let wahl = Text(T("homes.choose").fest)
+            .ht(.plus, HTStyle.Farbe.text)
+            .fixedSize()
+        if gross {
+            VStack(alignment: .leading, spacing: 1) {
+                titel
+                if waehlbar { wahl }
+                art
+            }
+        } else if platz.schmal {
+            VStack(alignment: .leading, spacing: 1) {
+                titel
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    art
+                    Spacer(minLength: 0)
+                    if waehlbar { wahl }
+                }
+            }
+        } else {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 1) {
+                    titel
+                    art
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if waehlbar { wahl }
+            }
         }
     }
 

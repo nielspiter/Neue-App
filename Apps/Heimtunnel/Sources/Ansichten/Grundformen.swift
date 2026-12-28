@@ -7,6 +7,11 @@ struct HTPlatz: Equatable {
     var schmal = false
     /// Mehr Höhe als sonst in seiner Klasse (iPhone mini, Plus und Pro Max): Die Röhre auf „Unterwegs“ darf eine Stufe größer sein.
     var hoch = false
+    /// Breite des Fensters; 0 = nicht gemessen.
+    var breite: CGFloat = 0
+
+    /// Breite zwischen den Rändern der Seite, ungemessen die des schmalsten iPhones der Klasse.
+    var zeile: CGFloat { (breite > 0 ? breite : (schmal ? 320 : 375)) - 2 * HTStyle.Mass.rand }
 
     init(klein: Bool = false, schmal: Bool = false) {
         self.klein = klein
@@ -17,6 +22,7 @@ struct HTPlatz: Equatable {
     init(_ groesse: CGSize, raender: EdgeInsets) {
         klein = groesse.height + raender.top + raender.bottom < 700
         schmal = groesse.width < 360
+        breite = groesse.width
     }
 }
 

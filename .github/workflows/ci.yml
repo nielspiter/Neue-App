@@ -145,4 +145,4 @@ jobs:
           auswahl=$(printf '%s' "$MSG" | grep -o '\[fotos:[^]]*\]' | head -1 | sed -E 's/^\[fotos:(.*)\]$/\1/' || true)
           echo "Fotos für $APPS, Auswahl: ${auswahl:-alle}"
           gh workflow run screenshots.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
-            -f auswahl="$auswahl" -f teile=1 -f apps="$APPS"
+            -f auswahl="$auswahl" -f teile=3 -f apps="$APPS"

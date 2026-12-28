@@ -313,20 +313,24 @@ final class Runde11Tests: XCTestCase {
 
     // MARK: Design
 
-    /// Lange WLAN-Namen: Anfang und Ende bleiben, kurze Namen bleiben ganz.
-    func testLangeNamenVerlierenNurDieMitte() {
-        let name = "WIFIonICE-Gastzugang_Bibliothek-Nord", alle = NamenWort.fassungen(name)
-        XCTAssertEqual(alle.first, name)
-        for kurz in alle.dropFirst() {
-            let teile = kurz.components(separatedBy: "…")
-            XCTAssertEqual(teile.count, 2)
-            XCTAssertTrue(name.hasPrefix(teile[0]) && name.hasSuffix(teile[1]), kurz)
-            XCTAssertGreaterThanOrEqual(min(teile[0].count, teile[1].count), 4, kurz)
+    /// Lange WLAN-Namen, in jeder Breite: höchstens zwei Zeilen, nichts ragt hinaus, getrennt nur an einer Fuge, und wenn etwas fehlt, dann das
+    /// Ende. Kurze Namen bleiben ganz. (Seit der Prüfung vom 28.12.; vorher fehlte die Mitte.)
+    func testLangeNamenBrechenNieImWort() {
+        for name in ["WIFIonICE-Gastzugang_Bibliothek-Nord", "Donaudampfschifffahrtsgesellschaft", "Hotel Zur Goldenen Birne Gastzugang Nord", "Gast_Bibliothek", "Café Hawelka"] {
+            for weite in stride(from: 90.0, through: 300, by: 7) as StrideThrough<CGFloat> {
+                let zeilen = NamenZeilen.von(name, weite: weite, punkt: 15), wo = "\(name) \(weite): \(zeilen)"
+                XCTAssertTrue((1...2).contains(zeilen.count), wo)
+                for z in zeilen { XCTAssertLessThanOrEqual(NamenZeilen.breite(z, 15), weite, wo) }
+                let text = zeilen.joined().filter { $0 != " " }
+                XCTAssertFalse(text.dropLast().contains("…"), wo)
+                XCTAssertTrue(name.filter { $0 != " " }.hasPrefix(text.filter { $0 != "…" }), wo)
+                if zeilen.count == 2 {
+                    let erste = zeilen[0], danach = name.dropFirst(erste.count).first
+                    XCTAssertTrue(erste.hasSuffix("-") || erste.hasSuffix("_") || danach == " ", wo)
+                }
+            }
         }
-        XCTAssertEqual(alle.map(\.count), alle.map(\.count).sorted(by: >))
-        XCTAssertLessThanOrEqual(alle.last?.count ?? 99, 11, "passt auch auf 320 Breite")
-        XCTAssertEqual(NamenWort.fassungen("Café Hawelka"), ["Café Hawelka"])
-        XCTAssertEqual(NamenWort.fassungen("Gast_Bibliothek").count, 3)
+        XCTAssertEqual(NamenZeilen.von("Café Hawelka", weite: 140, punkt: 15), ["Café Hawelka"])
     }
 
     /// Der Umbruch eines mehrzeiligen Felds kommt nie ins Kennwort und heißt „Weiter“.

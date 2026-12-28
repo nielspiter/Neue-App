@@ -102,6 +102,10 @@ x4d3-zugang-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -d
 x4e2-name-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3 -demoTastatur YES -demoBreite 320
 x4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES -demoBreite 320
 x4i-erstes-licht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES -demoBreite 320
+x1-start -seedDemo YES -plus YES -demoBreite 320
+x2-wlan-pruefung -seedDemo YES -plus YES -startTab check -demoBreite 320
+x12-lange-namen -seedDemo YES -plus YES -demoLang YES -demoBreite 320
+x12b-lange-namen-zuhause -seedDemo YES -plus YES -demoLang YES -startTab homes -demoBreite 320
 x4i2-erste-verbindung -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand verbindet -demoBreite 320
 x4i4-falsches-kennwort -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort -demoBreite 320
 x4i8-grund-notbremse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand hotel -plus YES -demoBreite 320
