@@ -509,7 +509,7 @@
 "care.noPush" = "Por eso no calculamos un déficit de calorías ni mostramos rachas ni insignias.";
 "q.sglt2.brands" = "Algunas marcas son %@. Las combinaciones con metformina también cuentan, por ejemplo %@.";
 "q.insulin.title" = "¿Usas insulina u otro medicamento que pueda causar una bajada de azúcar?";
-"q.insulin.sub" = "Por ejemplo, insulina, glimepirida, gliclazida, glibenclamida o repaglinida. Las combinaciones que los contienen también cuentan. Si solo tomas otra cosa para la diabetes, por ejemplo metformina o una inyección de GLP-1, elige «No, pero otro medicamento para la diabetes». Si tienes dudas, elige «No lo sé con seguridad». Ketoblick no da consejos sobre medicamentos, epilepsia ni embarazo; eso lo aclara tu consulta médica.";
+"q.insulin.sub" = "Por ejemplo, insulina, glimepirida, gliclazida, glibenclamida o repaglinida, también en combinaciones. Las inyecciones que llevan insulina y GLP-1 a la vez, por ejemplo %@, cuentan como «Sí». Si solo tomas otra cosa para la diabetes, por ejemplo metformina o una inyección de GLP-1 sin insulina, elige «No, pero otro medicamento para la diabetes». Si tienes dudas, elige «No lo sé con seguridad».";
 "q.pressure.title" = "¿Tomas medicamentos para la tensión alta?";
 "q.pressure.sub" = "Comer menos hidratos puede bajar aún más la tensión.";
 "care.insulin.title" = "Aclara antes la dosis con tu médico";

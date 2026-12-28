@@ -94,14 +94,19 @@ enum Recipe {
         Badge(id: "week_full", title: T("badge.week_full"), detail: T("badge.week_full.d"), systemImage: "calendar.badge.checkmark")
     ]
 
-    /// Handelsnamen einzeln und als Kombi-Mittel.
-    static var brandText: String {
-        T("q.sglt2.brands", MedNames.sglt2(region: AppLanguage.region), MedNames.combined(region: AppLanguage.region))
+    /// Erklärung zu einer Frage nach Medikamenten, mit den Handelsnamen im Land des iPhones.
+    static func medsNote(_ id: String) -> String {
+        let region = AppLanguage.region
+        switch id {
+        case "sglt2": return T("q.sglt2.sub") + " " + T("q.sglt2.brands", MedNames.sglt2(region: region), MedNames.combined(region: region))
+        case "insulin": return T("q.insulin.sub", MedNames.insulinCombined(region: region))
+        default: return T("q.\(id).sub")
+        }
     }
 
-    private static func yesNoUnsure(_ id: String, extra: String = "") -> OnboardingQuestion {
+    private static func yesNoUnsure(_ id: String) -> OnboardingQuestion {
         OnboardingQuestion(
-            id: id, title: T("q.\(id).title"), subtitle: T("q.\(id).sub") + extra,
+            id: id, title: T("q.\(id).title"), subtitle: medsNote(id),
             kind: .choice(KetoPlan.medsOptions(id).map { OnboardingOption($0, title: T("q.meds.\($0)")) })
         )
     }
@@ -153,7 +158,7 @@ enum Recipe {
                     OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"))
                 ])
             ),
-            yesNoUnsure("sglt2", extra: " " + brandText),
+            yesNoUnsure("sglt2"),
             yesNoUnsure("insulin"),
             yesNoUnsure("pressure"),
             yesNoUnsure("kidney"),

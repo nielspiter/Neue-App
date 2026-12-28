@@ -509,7 +509,7 @@
 "care.noPush" = "Daarom rekenen we geen calorietekort en tonen we geen reeksen of badges.";
 "q.sglt2.brands" = "Merknamen zijn bijvoorbeeld %@. Combinaties met metformine tellen ook mee, bijvoorbeeld %@.";
 "q.insulin.title" = "Gebruik je insuline of een ander medicijn dat een te lage bloedsuiker kan geven?";
-"q.insulin.sub" = "Bijvoorbeeld insuline, glimepiride, gliclazide, tolbutamide of repaglinide. Combinaties hiermee tellen ook mee. Gebruik je alleen iets anders tegen diabetes, bijvoorbeeld metformine of een GLP-1-injectie, kies dan “Nee, maar wel een ander diabetesmedicijn”. Twijfel je, kies dan “Weet ik niet zeker”. Ketoblick geeft geen advies over medicijnen, epilepsie of zwangerschap; dat bespreek je met je arts.";
+"q.insulin.sub" = "Bijvoorbeeld insuline, glimepiride, gliclazide, tolbutamide of repaglinide, ook in combinaties. Injecties met insuline én GLP-1 samen, bijvoorbeeld %@, tellen als “Ja”. Gebruik je alleen iets anders tegen diabetes, bijvoorbeeld metformine of een GLP-1-injectie zonder insuline, kies dan “Nee, maar wel een ander diabetesmedicijn”. Twijfel je, kies dan “Weet ik niet zeker”.";
 "q.pressure.title" = "Gebruik je medicijnen tegen hoge bloeddruk?";
 "q.pressure.sub" = "Minder koolhydraten eten kan je bloeddruk nog verder verlagen.";
 "care.insulin.title" = "Bespreek eerst de dosis met je arts";

@@ -509,7 +509,7 @@
 "care.noPush" = "Dlatego nie liczymy deficytu kalorii i nie pokazujemy serii ani odznak.";
 "q.sglt2.brands" = "Nazwy handlowe to na przykład %@. Liczą się też leki złożone z metforminą, na przykład %@.";
 "q.insulin.title" = "Czy bierzesz insulinę lub inny lek, który może wywołać zbyt niski cukier?";
-"q.insulin.sub" = "Na przykład insulinę, glimepiryd, gliklazyd lub repaglinid. Liczą się też leki złożone z nimi. Jeśli bierzesz tylko coś innego na cukrzycę, na przykład metforminę lub zastrzyk GLP-1, wybierz „Nie, ale inny lek na cukrzycę”. W razie wątpliwości wybierz „Nie wiem dokładnie”. Ketoblick nie udziela porad o lekach, padaczce ani ciąży; to wyjaśni twój lekarz.";
+"q.insulin.sub" = "Na przykład insulinę, glimepiryd, gliklazyd lub repaglinid, także w lekach złożonych. Zastrzyki zawierające jednocześnie insulinę i GLP-1, na przykład %@, liczą się jako „Tak”. Jeśli bierzesz tylko coś innego na cukrzycę, na przykład metforminę lub zastrzyk GLP-1 bez insuliny, wybierz „Nie, ale inny lek na cukrzycę”. W razie wątpliwości wybierz „Nie wiem dokładnie”.";
 "q.pressure.title" = "Czy bierzesz leki na nadciśnienie?";
 "q.pressure.sub" = "Mniejsza ilość węglowodanów może dodatkowo obniżyć ciśnienie.";
 "care.insulin.title" = "Najpierw ustal dawkę z lekarzem";

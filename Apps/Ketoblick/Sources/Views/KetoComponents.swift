@@ -89,6 +89,19 @@ struct PlanCautions: View {
     }
 }
 
+/// Mit Insulin direkt bei den Werten, nicht erst im Kleingedruckten: Daraus keine Dosis berechnen.
+struct DoseWarning: View {
+    var body: some View {
+        Text(T("care.dose"))
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Tone.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(Tone.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
 /// Die drei Fragen zu Medikamenten: für alle, die früher nur die Sammelfrage beantwortet haben, und unter „Ich“ jederzeit zum Ändern.
 struct MedsSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -110,7 +123,7 @@ struct MedsSheet: View {
                         Text(T("q.\(id).title")).font(.body.weight(.semibold))
                         ForEach(KetoPlan.medsOptions(id), id: \.self) { value in row(id, value) }
                     } footer: {
-                        Text(note(id))
+                        Text(Recipe.medsNote(id))
                     }
                 }
             }
@@ -123,10 +136,6 @@ struct MedsSheet: View {
             }
             .alert(T("meds.missing"), isPresented: $showsMissing) { Button(T("common.done"), role: .cancel) {} }
         }
-    }
-
-    private func note(_ id: String) -> String {
-        T("q.\(id).sub") + (id == "sglt2" ? " " + Recipe.brandText : "")
     }
 
     private func row(_ id: String, _ value: String) -> some View {
@@ -490,6 +499,7 @@ struct ManualAddSheet: View {
                     Text(values.steps(name: nil)).font(.footnote).foregroundStyle(.secondary)
                 }
             }
+            if planStore.showsDoseWarning { Text(T("care.dose")).font(.subheadline.weight(.semibold)) }
         } footer: {
             if usesLabel { Text(label.problem == .conflict ? T("manual.missing.conflict") + " " + labelNote : labelNote) }
         }

@@ -509,7 +509,7 @@
 "care.noPush" = "Per questo non calcoliamo un deficit calorico e non mostriamo serie né distintivi.";
 "q.sglt2.brands" = "Nomi commerciali, per esempio: %@. Valgono anche le combinazioni con metformina, per esempio %@.";
 "q.insulin.title" = "Usi insulina o un altro farmaco che può causare ipoglicemia?";
-"q.insulin.sub" = "Per esempio insulina, glimepiride, gliclazide, glibenclamide o repaglinide. Valgono anche le combinazioni che li contengono. Se prendi solo altro per il diabete, per esempio metformina o un’iniezione di GLP-1, scegli «No, ma un altro farmaco per il diabete». Se hai dubbi, scegli «Non lo so con certezza». Ketoblick non dà consigli su farmaci, epilessia o gravidanza; di questo parla con il tuo medico.";
+"q.insulin.sub" = "Per esempio insulina, glimepiride, gliclazide, glibenclamide o repaglinide, anche in combinazione. Le iniezioni che contengono insieme insulina e GLP-1, per esempio %@, contano come «Sì». Se prendi solo altro per il diabete, per esempio metformina o un’iniezione di GLP-1 senza insulina, scegli «No, ma un altro farmaco per il diabete». Se hai dubbi, scegli «Non lo so con certezza».";
 "q.pressure.title" = "Prendi farmaci per la pressione alta?";
 "q.pressure.sub" = "Mangiare meno carboidrati può abbassare ancora la pressione.";
 "care.insulin.title" = "Chiarisci prima la dose con il medico";

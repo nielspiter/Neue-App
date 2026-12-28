@@ -61,10 +61,12 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
 - Ab 18 (Geburtsjahr im Fragebogen). Hinweis „keine medizinische Beratung“, eigener Text mit „kein Rat zu Medikamenten“.
 - **SGLT2-Hemmer** (Wirkstoffe auf „-gliflozin“): eigene Frage, unabhängig vom Grund der Einnahme. „Ja“ und „weiß nicht“ führen zum selben Hinweis:
   Ketoazidose ist auch bei normalem Blutzucker möglich, Warnzeichen, dann sofort Notruf, nichts eigenmächtig absetzen.
-  Nur Tagebuch: keine Grenze, kein Urteil, keine Tausche, keine Richtwerte, kein Defizit, keine Serien und Abzeichen. Handelsnamen je Land, auch Kombi-Mittel mit Metformin (Xigduo, Synjardy): `MedNames`.
+  Nur Tagebuch: keine Grenze, kein Urteil, keine Tausche, keine Richtwerte, kein Defizit, keine Serien und Abzeichen. Handelsnamen je Land, auch Kombi-Mittel mit Metformin (Xigduo, Synjardy, Schweiz Jardiance Met, Polen Diaflix Combo): `MedNames`.
 - **Insulin oder andere Mittel, die Unterzucker auslösen können** (Ja oder „weiß nicht“): ebenso nur Tagebuch. Eine Grenze gibt es nur, wenn die Person
   den mit ihrer Praxis vereinbarten Wert unter „Ich“ selbst einträgt (20 bis 400 g, kein Vorschlag). Unter 50 g fragt die App nach, ob die Praxis genau diesen Wert vereinbart hat.
-  Auch dann keine Tausche, kein Defizit, keine Serien. Im Hinweis und bei jedem Ergebnis steht, dass niemand aus den geschätzten Werten eine Insulin-Dosis berechnen soll.
+  Auch dann keine Tausche, kein Defizit, keine Serien. Dass niemand aus den Werten eine Insulin-Dosis
+  berechnen soll, steht im Hinweis („Heute“, Plan), beim Ergebnis, bei „Selbst eintragen“, im Verlauf, im Kalender und in jeder Zeile der Tabelle.
+  Spritzen mit Insulin und GLP-1 zugleich (Suliqua, in USA und Kanada Soliqua, dazu Xultophy) zählen als „Ja“ und sind genannt.
 - **Anderes Mittel gegen Diabetes** (z. B. Metformin oder GLP-1-Spritze, eigene Antwort bei der Insulin-Frage): Hinweis, vor Keto mit der Praxis zu sprechen,
   und kein Rat zum Weglassen; Grenze, Tausche und Abzeichen bleiben.
 - Die Antworten zu Medikamenten sind unter „Ich“ jederzeit änderbar (`MedsSheet`).

@@ -435,6 +435,14 @@ final class LogicTests: XCTestCase {
                     // M3: Dosis-Satz bei Insulin, „weiß nicht“ und offener Frage.
                     if takesInsulin == true || !isAsked { XCTAssertTrue(plan.showsDoseWarning, place) }
                     if takesInsulin == false, sglt2 != nil, isAsked { XCTAssertFalse(plan.showsDoseWarning, place) }
+                    // K22: Karte auf „Heute“ und im Plan (nur mit `hasCaution`), Tabelle in jeder Zeile.
+                    if plan.showsDoseWarning { XCTAssertTrue(plan.hasCaution, place) }
+                    let rows = KetoExport.csv(meals: Array(meals.prefix(2)), plan: plan, doseText: "KEINE DOSIS").split(separator: "\n")
+                    XCTAssertEqual(rows.dropFirst().filter { $0.hasSuffix(";\"KEINE DOSIS\"") }.count, plan.showsDoseWarning ? 2 : 0, place)
+                    XCTAssertEqual(rows[0].hasSuffix(";note"), plan.showsDoseWarning, place)
+                    // K23: Eine offene Seite „Etappen“ schließt sich ohne Belohnungen.
+                    XCTAssertEqual(HistoryPage.open([.journey], showsRewards: plan.showsRewards), isDiary || isRisky ? [] : [.journey], place)
+                    XCTAssertEqual(HistoryPage.open([.month], showsRewards: plan.showsRewards), [.month], place)
                     // M2: Bezahlseite und Analyse-Schritte versprechen nur, was es gibt.
                     let page = PaywallText(plan: plan)
                     let promises = !isDiary && !isRisky
@@ -508,6 +516,14 @@ final class LogicTests: XCTestCase {
         for region in ["DE", "AT", "FR", "IT", "ES", "PT", "NL", "PL", "GB", "US", "CA", "??"] {
             let names = MedNames.combined(region: region)
             XCTAssertTrue(names.contains("Xigduo") && names.contains("Synjardy"), region)
+        }
+        // K25: In der Schweiz heißt Synjardy „Jardiance Met“.
+        XCTAssertEqual(MedNames.combined(region: "CH"), "Xigduo, Jardiance Met")
+        XCTAssertTrue(MedNames.combined(region: "PL").contains("Diaflix Combo"))
+        // K24: Spritzen mit Insulin und GLP-1 zugleich.
+        for region in ["DE", "AT", "CH", "FR", "IT", "ES", "PT", "NL", "PL", "GB", "US", "CA", "??"] {
+            let first = ["US", "CA"].contains(region) ? "Soliqua" : "Suliqua"
+            XCTAssertEqual(MedNames.insulinCombined(region: region), first + ", Xultophy", region)
         }
     }
 

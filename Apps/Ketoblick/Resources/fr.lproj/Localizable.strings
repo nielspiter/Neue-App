@@ -509,7 +509,7 @@
 "care.noPush" = "C’est pourquoi nous ne prévoyons pas de déficit calorique et n’affichons ni séries ni badges.";
 "q.sglt2.brands" = "Noms de marque, par exemple : %@. Les associations avec la metformine comptent aussi, par exemple %@.";
 "q.insulin.title" = "Prends-tu de l’insuline ou un autre médicament qui peut provoquer une hypoglycémie ?";
-"q.insulin.sub" = "Par exemple insuline, glimépiride, gliclazide, glibenclamide ou répaglinide. Les associations qui en contiennent comptent aussi. Si tu prends seulement autre chose contre le diabète, par exemple de la metformine ou une injection de GLP-1, choisis « Non, mais un autre médicament contre le diabète ». En cas de doute, choisis « Je ne sais pas exactement ». Ketoblick ne donne aucun conseil sur les médicaments, l’épilepsie ou la grossesse ; c’est à voir avec ton médecin.";
+"q.insulin.sub" = "Par exemple insuline, glimépiride, gliclazide, glibenclamide ou répaglinide, aussi en association. Les injections qui contiennent à la fois de l’insuline et un GLP-1, par exemple %@, comptent comme « Oui ». Si tu prends seulement autre chose contre le diabète, par exemple de la metformine ou une injection de GLP-1 sans insuline, choisis « Non, mais un autre médicament contre le diabète ». En cas de doute, choisis « Je ne sais pas exactement ».";
 "q.pressure.title" = "Prends-tu des médicaments contre l’hypertension ?";
 "q.pressure.sub" = "Manger moins de glucides peut faire baisser encore la tension.";
 "care.insulin.title" = "Vois d’abord la dose avec ton médecin";

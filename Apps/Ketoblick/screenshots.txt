@@ -61,6 +61,10 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 27-heute-neu-fragen -shotStage 2 -seedDemo YES -seedPlan oldmeds -startTab today
 27-medikamente -shotStage 2 -seedDemo YES -seedPlan oldmeds -startTab today -shotMeds YES
 27-ich-rueckfrage -shotStage 2 -seedDemo YES -seedPlan insulin -startTab profile -shotPracticeConfirm YES
+27-selbst-eintragen-insulin -shotStage 2 -seedDemo YES -seedPlan insulin -shotManual YES
+27-verlauf-insulin -shotStage 2 -seedDemo YES -seedPlan insulin -startTab week
+27-kalender-insulin -shotStage 2 -seedDemo YES -seedPlan insulin -startTab week -shotPage month
+27-verlauf-insulin-gross -shotStage 2 -seedDemo YES -seedPlan insulin -startTab week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 27-ergebnis-insulin -shotStage 2 -seedDemo YES -seedPlan insulin -shotScan YES
 27-heute-anderes-mittel -shotStage 2 -seedDemo YES -seedPlan other -startTab today
 27-bezahlseite-tagebuch -shotStage 2 -seedDemo YES -seedPlan sglt2 -showPaywall YES

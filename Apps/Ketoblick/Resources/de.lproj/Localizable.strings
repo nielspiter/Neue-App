@@ -509,7 +509,7 @@
 "care.noPush" = "Deshalb rechnen wir kein Kaloriendefizit ein und zeigen keine Serien und Abzeichen.";
 "q.sglt2.brands" = "Handelsnamen sind zum Beispiel %@. Kombi-Mittel mit Metformin zählen auch, zum Beispiel %@.";
 "q.insulin.title" = "Nimmst du Insulin oder ein anderes Mittel, das Unterzucker auslösen kann?";
-"q.insulin.sub" = "Zum Beispiel Insulin, Glimepirid, Gliclazid, Glibenclamid oder Repaglinid. Kombi-Mittel damit zählen auch. Nimmst du nur etwas anderes gegen Diabetes, zum Beispiel Metformin oder eine GLP-1-Spritze, wähle „Nein, aber ein anderes Mittel gegen Diabetes“. Bist du unsicher, wähle „Weiß ich nicht genau“. Ketoblick gibt keinen Rat zu Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis.";
+"q.insulin.sub" = "Zum Beispiel Insulin, Glimepirid, Gliclazid, Glibenclamid oder Repaglinid, auch in Kombi-Mitteln. Spritzen mit Insulin und GLP-1 zugleich, zum Beispiel %@, zählen als „Ja“. Nimmst du nur etwas anderes gegen Diabetes, zum Beispiel Metformin oder eine reine GLP-1-Spritze, wähle „Nein, aber ein anderes Mittel gegen Diabetes“. Bist du unsicher, wähle „Weiß ich nicht genau“.";
 "q.pressure.title" = "Nimmst du Mittel gegen Bluthochdruck?";
 "q.pressure.sub" = "Weniger Kohlenhydrate können den Blutdruck zusätzlich senken.";
 "care.insulin.title" = "Erst die Dosis mit der Praxis klären";

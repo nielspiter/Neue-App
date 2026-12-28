@@ -59,6 +59,7 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertTrue(ids.contains("kidney"))
         let sglt2 = Recipe.questions.first { $0.id == "sglt2" }
         XCTAssertTrue(sglt2?.subtitle?.contains("Jardiance") ?? false, "Namen, die auf der Packung stehen")
+        XCTAssertTrue(Recipe.questions.first { $0.id == "insulin" }?.subtitle?.contains("Xultophy") ?? false, "Insulin mit GLP-1")
         for language in Self.languages {
             let texts = try strings(language)
             let question = try XCTUnwrap(texts["q.sglt2.sub"]).lowercased()
@@ -281,6 +282,29 @@ final class NachpruefungTests: XCTestCase {
 
     // MARK: M3, K19, K20
 
+    /// K22: jeder Ort, an dem Werte stehen, zeigt den Dosis-Satz. Wann er gilt, prüft `LogicTests` für jede Antwort.
+    func testEveryPlaceWithValuesShowsTheDoseSentence() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/Views")
+        func part(_ file: String, from start: String, to end: String) throws -> String {
+            let text = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            let from = try XCTUnwrap(text.range(of: start), "\(file): \(start)")
+            let rest = text[from.upperBound...]
+            return String(rest[..<(rest.range(of: end)?.lowerBound ?? rest.endIndex)])
+        }
+        let shown = "if planStore.showsDoseWarning { DoseWarning()"
+        XCTAssertTrue(try part("KetoResultView.swift", from: "private var content", to: "private var isBlocked").contains(shown), "Ergebnis")
+        XCTAssertTrue(try part("WeekView.swift", from: "private var filled", to: "// MARK").contains(shown), "Tagebuch")
+        XCTAssertTrue(try part("WeekView.swift", from: "struct MonthView", to: "// MARK").contains(shown), "Monat")
+        XCTAssertTrue(try part("WeekView.swift", from: "ShareLink(", to: "RoundGlyph").contains("plan: planStore.plan, doseText: T(\"care.dose\")"), "Teilen")
+        XCTAssertTrue(try part("KetoComponents.swift", from: "private var carbSection", to: "footer:")
+            .contains("if planStore.showsDoseWarning { Text(T(\"care.dose\"))"), "Selbst eintragen")
+        let card = try part("KetoComponents.swift", from: "struct PlanCautions", to: "struct DoseWarning")
+        XCTAssertEqual(card.components(separatedBy: "T(\"care.dose\")").count - 1, 2, "Karte zu Insulin und Karte zur offenen Frage")
+        for file in ["TodayView.swift", "KetoPlanView.swift"] {
+            XCTAssertTrue(try part(file, from: "var body", to: "// MARK").contains("PlanCautions(plan: plan)"), file)
+        }
+    }
+
     func testDoseSentenceAndMedicineNamesInEveryLanguage() throws {
         for language in Self.languages {
             let table = try strings(language)
@@ -289,6 +313,8 @@ final class NachpruefungTests: XCTestCase {
             XCTAssertTrue(question.contains("GLP-1") && question.lowercased().contains("metform"), language)
             XCTAssertTrue(question.contains(try XCTUnwrap(table["q.meds.other"])), "Die Frage nennt die Antwort wörtlich: \(language)")
             XCTAssertTrue(question.contains(try XCTUnwrap(table["q.meds.unsure"])), language)
+            XCTAssertTrue(question.contains(try XCTUnwrap(table["q.meds.yes"])), language)
+            XCTAssertEqual(question.components(separatedBy: "%@").count, 2, "Platz für Suliqua und Xultophy: \(language)")
             let brands = try XCTUnwrap(table["q.sglt2.brands"])
             XCTAssertEqual(brands.components(separatedBy: "%@").count, 3, language)
             XCTAssertTrue(brands.lowercased().contains("metform"), language)

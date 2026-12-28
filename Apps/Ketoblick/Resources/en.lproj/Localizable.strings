@@ -509,7 +509,7 @@
 "care.noPush" = "That is why we don’t plan a calorie deficit and don’t show streaks or badges.";
 "q.sglt2.brands" = "Brand names include %@. Combination tablets with metformin count too, for example %@.";
 "q.insulin.title" = "Do you take insulin or another medicine that can cause low blood sugar?";
-"q.insulin.sub" = "For example insulin, glimepiride, gliclazide, glipizide, glyburide or repaglinide. Combination tablets with these count too. If you only take something else for diabetes, for example metformin or a GLP-1 injection, choose “No, but another diabetes medicine”. If you are unsure, choose “Not sure”. Ketoblick gives no advice on medication, epilepsy or pregnancy; please ask your doctor.";
+"q.insulin.sub" = "For example insulin, glimepiride, gliclazide, glipizide, glyburide or repaglinide, also in combination medicines. Injections that contain both insulin and GLP-1, for example %@, count as “Yes”. If you only take something else for diabetes, for example metformin or a GLP-1 injection without insulin, choose “No, but another diabetes medicine”. If you are unsure, choose “Not sure”.";
 "q.pressure.title" = "Do you take medication for high blood pressure?";
 "q.pressure.sub" = "Eating fewer carbs can lower blood pressure further.";
 "care.insulin.title" = "Settle the dose with your doctor first";

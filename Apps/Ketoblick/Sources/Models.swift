@@ -543,8 +543,15 @@ enum CarbLight: String, CaseIterable {
 
 /// Tagebuch als Tabelle (CSV) zum Teilen: immer frei, Daten werden nie eingesperrt.
 enum KetoExport {
-    /// - Parameter showsCalories: `false` bei Hinweis auf eine Essstörung: Dann fehlt die Spalte ganz.
-    static func csv(meals: [KetoMeal], showsCalories: Bool = true) -> String {
+    /// Tabelle passend zum Plan. Mit Insulin steht der Satz zur Dosis in jeder Zeile, weil einzelne Zeilen weitergegeben werden.
+    static func csv(meals: [KetoMeal], plan: KetoPlan?, doseText: String) -> String {
+        csv(meals: meals, showsCalories: plan?.showsCalories ?? true, note: plan?.showsDoseWarning ?? false ? doseText : nil)
+    }
+
+    /// - Parameters:
+    ///   - showsCalories: `false` bei Hinweis auf eine Essstörung: Dann fehlt die Spalte ganz.
+    ///   - note: Text für eine letzte Spalte; `nil` = keine solche Spalte.
+    static func csv(meals: [KetoMeal], showsCalories: Bool = true, note: String? = nil) -> String {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
         func clean(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
@@ -556,13 +563,13 @@ enum KetoExport {
         // Schätzungen bleiben auch im Export Schätzungen: Spanne und Quelle stehen in jeder Zeile.
         let energy = showsCalories ? ["kcal"] : []
         var lines = [(["date", "meal", "net_carbs_g", "net_carbs_low_g", "net_carbs_high_g", "estimate", "fiber_g", "protein_g", "fat_g"]
-            + energy + ["source", "carbs_saved_g"]).joined(separator: ";")]
+            + energy + ["source", "carbs_saved_g"] + (note == nil ? [] : ["note"])).joined(separator: ";")]
         for meal in meals {
             let range = meal.netRange
             let values = [formatter.string(from: meal.date), clean(meal.name), number(meal.netCarbs), number(range.low),
                           number(range.high), meal.isEstimate ? "yes" : "no", number(meal.fiber), number(meal.protein), number(meal.fat)]
-            lines.append((values + (showsCalories ? [number(meal.kcal)] : []) + [meal.confidence, number(meal.carbsSaved)])
-                .joined(separator: ";"))
+            let end = [meal.confidence, number(meal.carbsSaved)] + (note.map { [clean($0)] } ?? [])
+            lines.append((values + (showsCalories ? [number(meal.kcal)] : []) + end).joined(separator: ";"))
         }
         return lines.joined(separator: "\n")
     }

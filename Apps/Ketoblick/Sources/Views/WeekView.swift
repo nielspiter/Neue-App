@@ -4,13 +4,10 @@ import PhotoCore
 
 /// Verlauf: jeder Tag eine kleine Dose im selben Maßstab, darunter Etappen, Zahlen der Woche und das Tagebuch.
 struct WeekView: View {
-    /// Unterseiten.
-    private enum Page: Hashable { case journey, month }
-
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \KetoMeal.date) private var meals: [KetoMeal]
-    @State private var path: [Page] = []
+    @State private var path: [HistoryPage] = []
     @State private var editMeal: KetoMeal?
 
     let onScan: () -> Void
@@ -26,7 +23,7 @@ struct WeekView: View {
         NavigationStack(path: $path) {
             page
                 .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: Page.self) { page in
+                .navigationDestination(for: HistoryPage.self) { page in
                     switch page {
                     case .journey: JourneyView(onScan: onScan)
                     case .month: MonthView()
@@ -34,7 +31,9 @@ struct WeekView: View {
                 }
         }
         .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
+        .onChange(of: showsRewards) { _, shows in path = HistoryPage.open(path, showsRewards: shows) }
         .onAppear {
+            path = HistoryPage.open(path, showsRewards: showsRewards)
             // Nur für Bildschirmfotos: `-shotPage journey|month` öffnet die Unterseite.
             switch UserDefaults.standard.string(forKey: "shotPage") {
             case "journey": if path.isEmpty, showsRewards { path = [.journey] }
@@ -68,7 +67,7 @@ struct WeekView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             if !meals.isEmpty {
-                ShareLink(item: KetoExport.csv(meals: meals, showsCalories: planStore.plan?.showsCalories ?? true), preview: SharePreview(T("export.title"))) {
+                ShareLink(item: KetoExport.csv(meals: meals, plan: planStore.plan, doseText: T("care.dose")), preview: SharePreview(T("export.title"))) {
                     RoundGlyph(systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.plain)
@@ -121,6 +120,7 @@ struct WeekView: View {
         WeekBoxes(days: week, meals: meals, showsLevel: showsRewards).padding(.top, isLarge ? 16 : 4)
         links.padding(.top, 14)
         if isLarge { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto).padding(.top, 20) }
+        if planStore.showsDoseWarning { DoseWarning().padding(.top, 20) }
         numbers.padding(.top, 28)
         diary.padding(.top, 28)
     }
@@ -362,6 +362,7 @@ struct MonthView: View {
                         Text(line).font(.body).foregroundStyle(Tone.mute).fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                if planStore.showsDoseWarning { DoseWarning() }
                 calendar(days)
                 VStack(alignment: .leading, spacing: 10) {
                     if showsRewards {

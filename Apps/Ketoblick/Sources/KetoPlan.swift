@@ -275,7 +275,8 @@ extension KetoPlan {
 
 /// Übliche Handelsnamen im Land des iPhones, damit man das Mittel an der Packung erkennt; Kombi-Mittel eigens, weil dort viele nur an
 /// Metformin denken. Quellen (nur Suchauszug, 28.12.2026): US dailymed.nlm.nih.gov, diatribe.org, Wikipedia; CA canada.ca, canjhealthtechnol.ca;
-/// GB nice.org.uk, medicines.org.uk; FR ansm.sante.fr; IT aifa.gov.it; ES euskadi.eus; DE akdae.de; NL asz.nl; EU-weit ema.europa.eu.
+/// GB nice.org.uk, medicines.org.uk; FR ansm.sante.fr; IT aifa.gov.it; ES euskadi.eus; DE akdae.de; NL asz.nl; EU-weit ema.europa.eu;
+/// CH swissmedic.ch, compendium.ch, ch.oddb.org; PL mp.pl, doz.pl, polpharma.pl. Insulin mit GLP-1: EU ema.europa.eu, US ajmc.com, CA pdf.hres.ca.
 enum MedNames {
     static func sglt2(region: String) -> String {
         switch region.uppercased() {
@@ -291,8 +292,15 @@ enum MedNames {
         case "US": return "Xigduo XR, Synjardy, Invokamet, Trijardy XR"
         case "CA": return "Xigduo, Synjardy, Invokamet"
         case "ES", "IT": return "Xigduo, Ebymect, Synjardy"
+        case "CH": return "Xigduo, Jardiance Met"
+        case "PL": return "Xigduo, Synjardy, Diaflix Combo"
         default: return "Xigduo, Synjardy"
         }
+    }
+
+    /// Spritzen mit Insulin und GLP-1 zugleich: Sie zählen als Insulin, auch wenn man sie für eine reine GLP-1-Spritze hält.
+    static func insulinCombined(region: String) -> String {
+        ["US", "CA"].contains(region.uppercased()) ? "Soliqua, Xultophy" : "Suliqua, Xultophy"
     }
 }
 
@@ -330,6 +338,16 @@ enum ScanSteps {
     }
 }
 
+/// Unterseiten im Verlauf.
+enum HistoryPage: Hashable {
+    case journey, month
+
+    /// „Etappen“ gibt es nur mit Belohnungen. Ändert sich die Antwort unter „Ich“, schließt sich die offene Seite.
+    static func open(_ pages: [HistoryPage], showsRewards: Bool) -> [HistoryPage] {
+        pages.filter { $0 != .journey || showsRewards }
+    }
+}
+
 /// Lädt und speichert den Plan.
 @MainActor
 @Observable
@@ -363,6 +381,7 @@ final class PlanStore {
     var allowsLess: Bool { plan?.allowsLess ?? true }
     var allowsSwaps: Bool { plan?.allowsSwaps ?? true }
     var showsRewards: Bool { plan?.showsRewards ?? true }
+    var showsDoseWarning: Bool { plan?.showsDoseWarning ?? false }
 
     private func remember() {
         guard plan != nil else {
