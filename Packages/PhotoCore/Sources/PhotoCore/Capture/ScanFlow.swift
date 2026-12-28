@@ -155,6 +155,10 @@ public struct ScanResult<Output> {
     public let captureID: UUID
     /// Entfernungs-Messung des Hauptfotos, wenn `ScanFlowConfig.measuresDepth` an ist und das Gerät sie liefert.
     public let depth: DepthReading?
+    /// Aufnahmezeit des Hauptfotos: bei einem Kamerafoto der Moment des Auslösens, bei einem Foto aus der Mediathek die
+    /// Angabe im Foto. `nil` = das Foto nennt keine oder die App hat es selbst vorgegeben (`presetImages`).
+    /// Bleibt auf dem iPhone; der Kern sendet sie nie an den KI-Dienst.
+    public let capturedAt: Date?
 
     public var image: UIImage { images[0] }
     public var canReanalyze: Bool { reanalysesLeft > 0 }
@@ -292,6 +296,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var captureID = UUID()
     /// Entfernungs-Messung des Hauptfotos (`nil` = keine).
     @State private var depth: DepthReading?
+    /// Aufnahmezeit des Hauptfotos (`nil` = unbekannt). Nur für die App, nie Teil der Anfrage.
+    @State private var capturedAt: Date?
     /// Die App lag während der laufenden Auswertung im Hintergrund.
     @State private var leftWhileAnalyzing = false
     /// Diese Auswertung wurde nach einem Abbruch im Hintergrund schon einmal still wiederholt.
@@ -342,6 +348,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             _phase = State(initialValue: .result(resuming.images, output))
             _captureID = State(initialValue: resuming.id)
             _depth = State(initialValue: resuming.depth)
+            _capturedAt = State(initialValue: resuming.capturedAt)
             _presetUsed = State(initialValue: true)
         }
         self.result = result
@@ -409,6 +416,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         measuresDepth: config.measuresDepth,
                         privacyText: config.capturePrivacyLine,
                         onDepth: { depth = $0 },
+                        onCapturedAt: { capturedAt = $0 },
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
@@ -448,7 +456,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         question: question,
                         ask: { text in ask(images, question: text) },
                         captureID: captureID,
-                        depth: depth
+                        depth: depth,
+                        capturedAt: capturedAt
                     ))
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 case .rejected(let images, let rejection):
@@ -651,7 +660,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     }
 
     /// Kontext für die Auswertung, beim Start festgehalten (die Auswertung kann die Ansicht überdauern).
-    private func analysisContext() -> [String: String] {
+    /// Die Aufnahmezeit gehört nicht hinein: Sie bleibt auf dem iPhone.
+    func analysisContext() -> [String: String] {
         var context = config.context()
         if let depth { context.merge(config.depthContext(depth)) { current, _ in current } }
         let trimmed = userDescription.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -688,7 +698,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         let offersPaywall = core.config.theme.layout.entry == .planThenPaywall
         let core = core
         let flow = self
-        let scan = PendingScan<Output>(id: id, images: images, depth: depth) {
+        let scan = PendingScan<Output>(id: id, images: images, depth: depth, capturedAt: capturedAt) {
             func failure(_ reason: ScanFailure.Reason) -> ScanFailure {
                 ScanFailure(captureID: id, images: images, reason: reason, userDescription: description)
             }
