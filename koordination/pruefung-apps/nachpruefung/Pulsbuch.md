@@ -208,3 +208,24 @@ Derselbe Nachprüfer. Stand `59774df27b89f0e77b7f50e3be76493272933fdb` gegen `0b
 - **Lösung:** ein kurzer Satz, wo es vorkommt: „Eine Messung war sehr hoch, deshalb nicht im Ziel.“ Test mit dieser Reihe.
 
 **Tests:** Ein Test geändert (Schwangerschaft), zu Recht und strenger. Neu sind vier. Unter Linux wiederholt (drei Zeitzonen, je 676 Prüfungen, 0 Fehler), ohne die drei Zeilen, die Ansichten brauchen. `testHigherTargetCountsOnlyWhenConfirmed` prüft keine Obergrenze. `check_strings.py`: „Übersetzungen OK“. Beim Lesen kein Übersetzungsfehler gefunden.
+
+
+# 28.12., Nachbesserung 2
+
+Derselbe Nachprüfer. Stand `fe37a0d05ad96d3d926e0137c2a59b8976912122` gegen `59774df27`, nur N5 und R7.
+
+**Urteil: N5 und R7 behoben, keine neuen Mängel gefunden. Endgültig bestanden erst, wenn Lauf 52198062563 grün ist.** Der App-Bau dort war um 00:59 UTC noch nicht gestartet (wartet auf einen Mac); Übersetzungen und Proxy sind grün. Der Lauf gehört zu `61e412a0c`, das ist dieser Stand plus drei Dateien für die Läufe, gleicher App-Code.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N5 Obergrenze | **behoben** | alle 11.763 Kombinationen (jedes einstellbare Ziel, Bestätigung fehlt / nein / ja, einmal gespeichert und wieder geladen): verglichen wird ohne Bestätigung bis 135/85, mit Bestätigung bis 145/85, sonst nie. 22,5 Millionen Paare aus Ziel und Messwert: nie „Im Ziel“ ab der jeweiligen Grenze. Eine alte Bestätigung für 180/110 bleibt wirkungslos |
+| Alle Stellen über `compared` | ja | gelesen: Heute, Verlauf, Tagesblatt, Bericht mit Vergleich, Woche geschafft, Eintragen, Personenkarte, Kaufseite, PDF. Das eingetragene Ziel wird sonst nur angezeigt oder bearbeitet |
+| Satz zu 135/85 | behoben | steht auch bei eingeschaltetem Schalter da |
+| Text bei 140/90 | verständlich | „Ziele über 145 oben oder 85 unten vergleicht TensiNote nicht“: 140 passt, 90 nicht, „oder“ macht das klar. Der Text sagt auch, dass das Ziel gespeichert bleibt und man nach dem Ziel für zu Hause fragen soll. Der Schalter erscheint dann nicht |
+| R7 Satz bei Widerspruch | behoben | 60.000 Zufallsreihen: Der Satz kommt genau dann, wenn eine Tageszeit im Mittel unter dem Ziel liegt, aber wegen eines sehr hohen Wertes nicht zählt (12.006-mal), sonst nie. Eingebaut in Heute, Verlauf, Tagesblatt, Bericht, Woche geschafft, PDF |
+
+**Nur Geschmack, kein Mangel:** Bei 140/90 nennt Heute nur 135/85, die Zielseite auch 145/85. Bei „Woche geschafft“ wird der Satz nicht mit eingeblendet, sondern steht von Anfang an da.
+
+**Tests:** keiner abgeschwächt, der PDF-Test ist strenger. Unter Linux wiederholt (drei Zeitzonen, je 30.519 Prüfungen, 0 Fehler), ohne die Zeilen, die Ansichten brauchen. `check_strings.py`: „Übersetzungen OK“, neue Texte in 8 Sprachen gelesen.
+
+**Nicht geprüft:** Anzeige der neuen Sätze auf dem Gerät und im fertigen PDF; dafür gibt es von diesem Stand noch keine Fotos. Der Stand davor (`59774df27`) wurde im Fotolauf 52195165363 fehlerfrei gebaut, das sagt über die neuen Änderungen nichts. Die Quelle für 145/85 (NICE NG136) bleibt ein Suchauszug.
