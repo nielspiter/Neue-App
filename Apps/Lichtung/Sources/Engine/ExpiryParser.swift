@@ -433,11 +433,22 @@ enum ExpiryParser {
     /// „12/27“, „12-27“, „12.27“, „09 / ’28“: Monat mit zweistelligem Jahr (Nachprüfung 27.12.2026, N3).
     private static let shortMonthYear = compile(#"(?<!\d)(?<!\d[.:/,-])(0?[1-9]|1[0-2])[^\S\n]?([./-])[^\S\n]?['‘´`]?(\d{2})(?![\d:]|[^\S\n]?[./,-]\d)"#)
     /// „Dez 27“, „Dezember ’27“, „déc. 27“; nicht „Nov 27, 2025“ und nicht „Oktober 14:30“.
-    private static let nameShortYear = compile(#"(?<!\p{L})(\p{L}{3,})\.?[^\S\n]*[/-]?[^\S\n]*['‘´`]?(\d{2})(?![\d:]|[.,]\d|(?:st|nd|rd|th)(?!\p{L})|,?\s+(?:de\s+)?(?:19|20)\d{2}(?!\d))"#)
+    /// Auch „dezembro de 27“ und „diciembre del 27“ (F3).
+    private static let nameShortYear = compile(#"(?<!\p{L})(\p{L}{3,})\.?[^\S\n]*(?:del?[^\S\n]+)?[/-]?[^\S\n]*['‘´`]?(\d{2})(?![\d:]|[.,]\d|(?:st|nd|rd|th)(?!\p{L})|,?\s+(?:de\s+)?(?:19|20)\d{2}(?!\d))"#)
     /// „Saison 26/27“
     private static let shortSeason = compile(#"(?<!\d)(?<!\d[.:/,-])(\d{2})/(\d{2})(?![\d:]|[./,-]\d)"#)
     /// „Sommer ’27“
     private static let apostropheYear = compile(#"(?<![\p{L}\d])['‘´`](\d{2})(?![\d'‘´`])"#)
+    /// „01/25-12/27“: Es zählt der zweite Monat (F3).
+    private static let monthRange = compile(#"(?<!\d)(?:0?[1-9]|1[0-2])[./]\d{2}[^\S\n]?[-–—][^\S\n]?(0?[1-9]|1[0-2])[./](\d{2})(?!\d)"#)
+    /// „EXP 12 27“: Monat und Jahr nur mit Leerraum getrennt, darum nur hinter einem Wort für die Gültigkeit (F3).
+    private static let spacedMonthYear = compile(#"(?<!\p{L})(?:exp\p{L}*|thru|until|gültig bis|bis|hasta|até|fino al|jusqu'au|tot|do)\.?[^\S\n]*:?\s*(0?[1-9]|1[0-2])[^\S\n]+(\d{2})(?![\d:]|[.,/-]\d|[^\S\n]*(?:uhr|h|am|pm|€|\$|£|%)(?!\p{L}))"#)
+    /// „Ende 27“, „Q3 27“, „KW 45/27“ (F3): Es zählt das Jahresende.
+    private static let partOfYear = compile(#"(?<!\p{L})(?:(?:jahres)?ende|end(?: of)?|fin(?:ales)?|fine|final|fim|eind(?:e)?|koni\p{L}+|q[1-4]|[1-4]\.?[^\S\n]?quartal|(?:kw|cw|wk|week|woche|sem\p{L}*|settimana|tydz\p{L}*)\.?[^\S\n]*\d{1,2})[^\S\n]*(?:del?[^\S\n]+)?[/.-]?[^\S\n]*['‘´`]?(\d{2})(?![\d:]|[.,/-]\d)"#)
+    /// „24 Monate Garantie“, „3 Jahre gültig“ (F3): Der Beginn kann im Bild fehlen, darum lässt sich das Ende nicht ausrechnen.
+    private static let promise = regex(["garantie*", "gewährleistung*", "warranty", "guarantee*", "garantía", "garantia", "garanzia", "gwarancj*",
+                                        "gültig*", "einlösbar*", "valid*", "valable*", "válid*", "geldig*", "ważn*"])
+    private static let duration = compile(#"(?<![\p{L}\d])(?:\d{1,3}|eine?[nmrs]?|zwei|drei|vier|fünf|zehn|one|two|three|four|five|ten|une?|deux|trois|quatre|cinq|dix|una?o?|dos|tres|cuatro|cinco|diez|due|tre|quattro|cinque|dieci|uma?|dois|três|quatro|dez|[eé][eé]n|twee|drie|vijf|tien|jeden|dwa|trzy|pięć)[^\S\n-]*-?[^\S\n]*(?:monat\p{L}*|jahr\p{L}*|months?|years?|mois|ans?|années?|mes(?:es)?|años?|mes[ei]|ann[oi]|mês|anos?|maand(?:en)?|jaar|jaren|miesi\p{L}+|rok|roku|lata?)(?!\p{L})"#)
     /// „09.35 Uhr“, „9.35 am“
     private static let clockAfter = compile(#"^[^\S\n]*(?:uhr|h|am|pm|uur)(?!\p{L})"#)
     private static let untilAnywhere = compile(#"(?<!\p{L})(?:bis|until|till|through|thru|exp|jusqu'au|hasta|fino al|até|tot|do)(?!\p{L})"#)
@@ -492,6 +503,11 @@ enum ExpiryParser {
             add(year: 2000 + number(m, 2))
         }
         for m in apostropheYear.matches(in: low, range: whole) { add(year: 2000 + number(m, 1)) }
+        for m in monthRange.matches(in: low, range: whole) { add(month: number(m, 1), year: 2000 + number(m, 2)) }
+        for m in spacedMonthYear.matches(in: low, range: whole) where free(m.range) { add(month: number(m, 1), year: 2000 + number(m, 2)) }
+        for m in partOfYear.matches(in: low, range: whole) { add(year: 2000 + number(m, 1)) }
+        // Garantie oder Gültigkeit über Monate oder Jahre: nie vorschlagen, auch wenn der genannte Tag (Kauf, Ausgabe) vorbei ist.
+        if hit(promise, low), hit(duration, low) { add(year: limit) }
         return days.max()
     }
 

@@ -104,10 +104,22 @@ final class GegenbeispieleTests: XCTestCase {
         "Bordkarte\nFlug OS 231\nVIE BER\n18.10.2026\nBER JFK", "Bordkarte\nFlug OS 231\nWien ↔ Berlin\n18.10.2026",
     ]
 
+    /// Zeichen für Hin und Zurück, die in keiner Liste standen, und zwei Züge (Nachprüfung 27.12.2026, F2).
+    static let bothWays: [String] = ["Wien ⟺ Graz", "Wien ⇵ Graz", "Wien 🔄 Graz", "Wien ⭤ Graz", "Wien = Graz", "Wien ≥ Graz", "Wien z Graz", "Wien < Graz", "Wien von Graz",
+         "Wien nach Graz 🔄", "Wien nach Graz ⇵", "→ Wien nach Graz", "Wien nach Graz\nRJ 653\nRJ 760", "RJ 653\nICE 27"].map {
+        "Zugticket\n" + $0 + "\nAbfahrt 18.10.2026 08:12\nPlatz 61"
+    }
+
+    /// Dieselbe Karte mit einer eindeutigen Strecke bleibt sicher.
+    static let plain: [String] = ["Wien nach Graz", "Wien – Graz", "Wien → Graz", "Wien > Graz", "Wien -> Graz", "Wien / Graz", "Wien\nGraz", "z Wien do Graz",
+                                  "Wien (VIE) – Berlin (BER)", "Wien nach Graz\nRJ 653", "Wien nach Graz\nRJ 653\nRJ653"].map {
+        "Zugticket\n" + $0 + "\nAbfahrt 18.10.2026 08:12\nPlatz 61"
+    }
+
     private func sure(_ text: String) -> Bool { ExpiryParser.evaluate(text: text, captured: day(2026, 10, 1), calendar: cal)?.isSure == true }
 
     func testFullyUnderstoodTicketsAreSure() {
-        for text in Self.clear {
+        for text in Self.clear + Self.plain {
             XCTAssertTrue(sure(text), text)
             XCTAssertEqual(ExpiryParser.evaluate(text: text, captured: day(2026, 10, 1), calendar: cal)?.expiresOn, day(2026, 10, 18), text)
         }
@@ -129,7 +141,7 @@ final class GegenbeispieleTests: XCTestCase {
     }
 
     func testKnownWordsWithOpenMeaningAreNotSure() {
-        for text in Self.tricky { XCTAssertFalse(sure(text), text) }
+        for text in Self.tricky + Self.bothWays { XCTAssertFalse(sure(text), text) }
     }
 
     /// Bordkarten gibt es erst kurz vor dem Flug. Liegt der Tag Monate voraus, stimmt etwas nicht.
@@ -149,7 +161,11 @@ final class GegenbeispieleTests: XCTestCase {
                      "Saison 2026/27", "Warranty until March 12, 2028", "TÜV 12-03-28", "Konzert\nTour 2027",
                      // Monat mit zweistelligem Jahr (Nachprüfung 27.12.2026, N3)
                      "gültig bis 12/27", "VALID THRU 12/27", "EXP 09/28", "EXP:09/28", "bis 12.27", "bis 12-27", "valable jusqu’au 12/27", "läuft ab 04.31", "gültig bis Dez 27",
-                     "gültig bis Dezember ’27", "valid thru Mar 28", "Gutschein 25 €\n12/27", "Gutschein\nWert 25 € gültig bis 12.27", "Saison 26/27", "Sommer ’27"]
+                     "gültig bis Dezember ’27", "valid thru Mar 28", "Gutschein 25 €\n12/27", "Gutschein\nWert 25 € gültig bis 12.27", "Saison 26/27", "Sommer ’27",
+                     // Zeiträume, „de 27“, Quartal, Woche und Dauer (Nachprüfung 27.12.2026, F3)
+                     "gültig 01/25-12/27", "gültig 01/25 – 12/27", "válido até dezembro de 27", "válido hasta diciembre de 27", "bis Ende 27", "gültig bis Q3 27",
+                     "KW 45/27", "EXP 12 27", "24 Monate Garantie, Kauf 03.05.2025", "Gutschein, 3 Jahre gültig", "Gutschein\nein Jahr gültig ab Kauf 03.05.2025",
+                     "2 year warranty", "garantie 2 ans", "garantía de 3 años", "garanzia 24 mesi", "garantia de 2 anos", "2 jaar garantie", "gwarancja 24 miesiące"]
         for text in texts {
             var r = LibraryReport()
             let item = LibItem(id: "s", bytes: 1, date: old, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)
@@ -161,7 +177,7 @@ final class GegenbeispieleTests: XCTestCase {
         }
         // Gegenprobe: ohne Datum oder mit einem vergangenen bleibt es ein alter Screenshot.
         for text in ["Rezept Linsensuppe", "Arzttermin 12.03.2026", "Highscore 98 Punkte", "Pizza 9.50 €", "Summe 12.80", "Treffen 9.35 Uhr", "iOS 17.40", "Bus 10:45",
-                     "Nov 27, 2025", "gültig bis 09/25"] {
+                     "Nov 27, 2025", "gültig bis 09/25", "gültig 01/24-09/25", "bis Ende 25", "Garantie abgelehnt", "Urlaub 3 Jahre her", "KW 45"] {
             var r = LibraryReport()
             r.items = [LibItem(id: "s", bytes: 1, date: old, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)]
             r.readings = ["s": ScreenshotReading(finding: ExpiryParser.evaluate(text: text, captured: old), latest: ExpiryParser.furthestDay(in: text, captured: old))]

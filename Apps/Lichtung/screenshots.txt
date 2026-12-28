@@ -15,7 +15,7 @@ light
 02f-start-vorgemerkt-unten -shotStage 2 -seedDemo YES -shotMarked YES -shotBottom YES
 03-serien -shotStage 2 -seedDemo YES -startTab series
 03b-serien-vorgemerkt -shotStage 2 -seedDemo YES -startTab series -shotMarked YES
-03c-serien-leer -shotStage 2 -seedDemo YES -startTab series -shotState empty
+03c-serien-leer -shotStage 2 -seedDemo YES -startTab series -shotState areaEmpty
 03d-serien-ende -shotStage 2 -seedDemo YES -startTab series -shotBottom YES
 04-serie -shotStage 2 -seedDemo YES -startTab serie
 04b-serie-warum -shotStage 2 -seedDemo YES -startTab serie -shotDialog why
@@ -24,17 +24,18 @@ light
 05b-geloescht-hilfe -shotStage 2 -seedDemo YES -shotBalance YES -shotDialog help
 06-abgelaufen -shotStage 2 -seedDemo YES -startTab expired
 06b-abgelaufen-nur-pruefen -shotStage 2 -seedDemo YES -startTab expired -shotState nothingSure
-06c-abgelaufen-leer -shotStage 2 -seedDemo YES -startTab expired -shotState empty
+06c-abgelaufen-leer -shotStage 2 -seedDemo YES -startTab expired -shotState areaEmpty
 06d-abgelaufen-ende -shotStage 2 -seedDemo YES -startTab expired -shotBottom YES
 07-duplikate -shotStage 2 -seedDemo YES -startTab duplicates
-07b-duplikate-leer -shotStage 2 -seedDemo YES -startTab duplicates -shotState empty
+07b-duplikate-leer -shotStage 2 -seedDemo YES -startTab duplicates -shotState areaEmpty
 07c-duplikate-ende -shotStage 2 -seedDemo YES -startTab duplicates -shotBottom YES
 08-grosse-videos -shotStage 2 -seedDemo YES -startTab videos
 08b-grosse-videos-gewaehlt -shotStage 2 -seedDemo YES -startTab videos -shotPicked YES
-08c-grosse-videos-leer -shotStage 2 -seedDemo YES -startTab videos -shotState empty
+08c-grosse-videos-leer -shotStage 2 -seedDemo YES -startTab videos -shotState areaEmpty
 21-alte-screenshots -shotStage 2 -seedDemo YES -startTab old
 21b-alte-screenshots-gewaehlt -shotStage 2 -seedDemo YES -startTab old -shotPicked YES
 21c-alte-screenshots-ungelesen -shotStage 2 -seedDemo YES -startTab old -shotUnread YES
+21d-alte-screenshots-leer -shotStage 2 -seedDemo YES -startTab old -shotState areaEmpty
 09-durchgang -shotStage 2 -seedDemo YES -startTab pass
 09b-durchgang-leer -shotStage 2 -seedDemo YES -startTab pass -shotState empty
 09c-durchgang-ohne-zugriff -shotStage 2 -seedDemo YES -startTab pass -shotAccess ask

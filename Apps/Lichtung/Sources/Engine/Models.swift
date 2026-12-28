@@ -277,6 +277,9 @@ struct LibraryReport: Codable {
     /// Bilder, die dasselbe zeigen (Serie und Kopien zusammen), das beste zuerst. Bleibt stehen, auch wenn welche gelöscht werden:
     /// Die letzte Prüfung vor dem Löschen sieht daran, ob von einem Motiv noch etwas übrig ist.
     var motifs: [[String]] = []
+    /// Verschonte Kopien und abgewählte Tickets: stehen weiter auf ihren Seiten, zählen aber nicht mehr zu „können weg“ (F4).
+    /// nil = keine (auch in gespeicherten Durchsichten früherer Fassungen).
+    var spared: Set<String>? = nil
     var scannedAt: Date = .now
     /// Wie viele Bilder und Videos angesehen wurden.
     var scannedCount: Int = 0
@@ -321,6 +324,7 @@ struct LibraryReport: Codable {
             return next
         }
         var r = self
+        r.spared = choices.spared
         r.expired = expired.filter { open($0.item) }
         r.oldScreenshots = oldScreenshots.filter(open)
         r.videos = videos.filter(open)
@@ -381,10 +385,11 @@ struct LibraryReport: Codable {
 
     /// Vorschläge eines Bereichs (was „Löschen“ dort vorausgewählt hätte). Alte Screenshots und Videos wählt man selbst.
     func proposal(_ area: AreaKind) -> [LibItem] {
+        func open(_ item: LibItem) -> Bool { spared?.contains(item.id) != true }
         switch area {
-        case .expired: return expired.filter(\.isSure).map(\.item)
+        case .expired: return expired.filter(\.isSure).map(\.item).filter(open)
         case .series: return series.flatMap { $0.deletable().map(\.item) }
-        case .duplicates: return duplicates.flatMap(\.extras)
+        case .duplicates: return duplicates.flatMap(\.extras).filter(open)
         case .oldScreenshots, .videos: return []
         }
     }

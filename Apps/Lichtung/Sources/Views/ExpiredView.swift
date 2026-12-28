@@ -10,6 +10,8 @@ struct ExpiredView: View {
     @State private var didPreselect = false
     @State private var busy = false
     @State private var viewing: LibItem?
+    /// Von der leeren Seite weiter zum nächsten Bereich.
+    let go: (AreaKind) -> Void
 
     var body: some View {
         let shots = store.report?.expired ?? []
@@ -18,11 +20,11 @@ struct ExpiredView: View {
         // Der Betrag steht schon neben „Sicher vorbei“. Unten erscheint er erst, wenn die Auswahl davon abweicht.
         let isPreset = Set(chosen.map(\.id)) == Set(sure.map(\.id))
         LPage(title: T("expired.title"), head: .sub,
-              foot: shots.isEmpty ? nil : AnyView(foot(chosen.map(\.item), showsAmount: !isPreset)), footRolls: false) {
+              foot: shots.isEmpty ? AnyView(EmptyFoot(area: .expired, go: go)) : AnyView(foot(chosen.map(\.item), showsAmount: !isPreset)), footRolls: false) {
             if store.report == nil {
                 ScanningBlock()
             } else if shots.isEmpty {
-                Text(T("expired.empty")).lFont(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+                EmptyArea(text: T("expired.empty"))
             } else {
                 StrokeBar(marks: (sure + check).map { selected.contains($0.id) ? .goes : .open }).padding(.top, 10)
                 StrokeLegend(parts: legend(chosen.count, of: shots.count), role: .small, size: 20).padding(.top, 6)

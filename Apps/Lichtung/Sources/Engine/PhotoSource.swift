@@ -394,7 +394,7 @@ enum ReportArchive {
     /// Bei jeder Änderung am Aufbau des Berichts oder an den Regeln für Vorschläge erhöhen.
     static let version = 2
     /// Dateien früherer Fassungen
-    private static let old = ["durchsicht-v1-3.plist", "durchsicht-v1-4.plist", "durchsicht-v2-4.plist"]
+    private static let old = ["durchsicht-v1-3.plist", "durchsicht-v1-4.plist", "durchsicht-v2-4.plist", "durchsicht-v2-5.plist"]
 
     static var url: URL? { CacheFile.url("durchsicht-v\(version)-\(ReadingCache.version).plist") }
 

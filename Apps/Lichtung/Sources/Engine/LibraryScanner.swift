@@ -265,7 +265,7 @@ final class LibraryScanner {
 /// Merkt sich gelesene Screenshots auf diesem iPhone (Zwischenspeicher, nicht im Backup), damit jeder nur einmal gelesen wird.
 enum ReadingCache {
     /// Bei jeder Änderung an `ExpiryParser` erhöhen, dann wird neu gelesen.
-    static let version = 5
+    static let version = 6
 
     static var url: URL? { CacheFile.url("gelesen-v\(version).plist") }
     static func load(from file: URL? = nil) -> [String: ScreenshotReading] { CacheFile.load([String: ScreenshotReading].self, from: file ?? url) ?? [:] }
@@ -274,6 +274,6 @@ enum ReadingCache {
     static func clear() {
         CacheFile.remove(url)
         // Reste früherer Fassungen
-        for old in ["gelesen-v1.json", "gelesen-v2.json", "gelesen-v3.plist", "gelesen-v4.plist"] { CacheFile.remove(CacheFile.url(old)) }
+        for old in ["gelesen-v1.json", "gelesen-v2.json", "gelesen-v3.plist", "gelesen-v4.plist", "gelesen-v5.plist"] { CacheFile.remove(CacheFile.url(old)) }
     }
 }

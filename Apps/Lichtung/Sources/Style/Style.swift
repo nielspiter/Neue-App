@@ -37,8 +37,17 @@ enum LStyle {
     /// Zeichen „bleibt“ und „geht“ auf Bildern: in Hell und Dunkel gleich
     static let stay = dynamic(0x12151B, 0x12151B)
     static let away = dynamic(0xC62828, 0xC62828)
-    /// Flächen im Balken der großen Zahl, der größte zuerst; derselbe Ton steht vor der Zeile des Bereichs.
-    static let shares = [dynamic(0xC62828, 0xFF7A70), dynamic(0xE06A64, 0xC9544C), dynamic(0xEFA29C, 0x8A3B37), dynamic(0x7F1717, 0xFFC4BE)]
+    /// Fester Ton je Bereich im Balken und vor seiner Zeile, gleich welcher gerade der größte ist: Sonst tauschen Bereiche nach dem Vormerken
+    /// die Farbe (Gestaltung 28.12.2026, E2). nil und Videos stehen in keinem gezählten Bereich.
+    static func tone(_ area: AreaKind?) -> Color {
+        switch area {
+        case .series?: return dynamic(0xC62828, 0xFF7A70)
+        case .duplicates?: return dynamic(0xE06A64, 0xC9544C)
+        case .oldScreenshots?: return dynamic(0xEFA29C, 0x8A3B37)
+        case .expired?: return dynamic(0x7F1717, 0xFFC4BE)
+        case .videos?, nil: return ring
+        }
+    }
     static let openRing = dynamic(0x7A8291, 0x7A8291)
 
     // MARK: Maße
@@ -54,6 +63,10 @@ enum LStyle {
 
     /// Höhe der Kopfzeile: Um die runden Knöpfe bleibt immer Luft, sonst schneidet die Kante sie oben flach ab.
     static func headHeight(large: Bool) -> CGFloat { large ? 64 : 52 }
+
+    /// iPhones mit 667 Punkten Höhe: Dort entfällt, was nur schmückt, damit das Nötige ohne Rollen zu sehen ist.
+    static func isShort(_ height: CGFloat) -> Bool { height < 700 }
+    @MainActor static var isShortScreen: Bool { isShort(UIScreen.main.bounds.height) }
 
     /// Höhe des Bildschirms gegenüber dem Entwurf (852): Auf kleinen iPhones geben die Bilder nach, nicht der Text.
     @MainActor static func fitted(_ height: CGFloat, least: CGFloat) -> CGFloat {
@@ -84,6 +97,8 @@ enum LFont {
     case body, strong
     /// Nebentext: 15
     case small, smallStrong
+    /// Angabe neben einer Überschrift: 13
+    case tiny
     /// Betrag im Fuß: 26 leicht
     case amount
 }
@@ -100,6 +115,7 @@ private struct LFontModifier: ViewModifier {
         case .strong: content.font(.custom(LType.strong, size: 17, relativeTo: .body))
         case .small: content.font(.custom(LType.regular, size: 15, relativeTo: .subheadline))
         case .smallStrong: content.font(.custom(LType.strong, size: 15, relativeTo: .subheadline))
+        case .tiny: content.font(.custom(LType.regular, size: 13, relativeTo: .footnote))
         case .amount: content.font(.custom(LType.light, size: 26, relativeTo: .title)).tracking(-0.6)
         }
     }
@@ -385,8 +401,8 @@ extension StrokeBar {
     init(marks: [PassMark], height: CGFloat = 26) { self.init(sections: [marks], height: height) }
 
     /// Das Band im Kleinen neben einem Text: eine Serie, ein Beispiel.
-    static func small(_ marks: [PassMark]) -> some View {
-        StrokeBar(sections: [marks], height: 15).frame(width: CGFloat(min(marks.count, 20)) * 5)
+    static func small(_ marks: [PassMark], most: Int = 20) -> some View {
+        StrokeBar(sections: [marks], height: 15).frame(width: CGFloat(min(marks.count, most)) * 5)
     }
 }
 
@@ -394,11 +410,14 @@ extension StrokeBar {
 /// Bild (`StrokeBar`). Der Ton jeder Fläche steht als `SpaceKey` vor der Zeile des Bereichs.
 /// Nach dem Löschen ist der gelöschte Teil jeder Fläche grau; `fall` von 0 bis 1 lässt ihn von links her verblassen.
 struct SpaceBand: View, Animatable {
-    /// Der größte zuerst.
+    /// Der größte zuerst. Der Bereich bestimmt nur den Ton.
+    let areas: [AreaKind?]
     let bytes: [Int64]
     /// Davon gelöscht, je Bereich. Leer = nichts.
     var freed: [Int64] = []
     var height: CGFloat = 26
+    /// Der gewählte Abschnitt ist so hoch wie der Balken, die übrigen sind niedriger und stehen unten bündig. nil = alle gleich hoch.
+    var selected: Int? = nil
     var fall: Double = 1
 
     var animatableData: Double {
@@ -406,7 +425,10 @@ struct SpaceBand: View, Animatable {
         set { fall = newValue }
     }
 
-    static func tone(_ rank: Int) -> Color { LStyle.shares[min(max(0, rank), LStyle.shares.count - 1)] }
+    /// Höhe eines Abschnitts: 26 gewählt, 18 die übrigen.
+    static func partHeight(_ index: Int, selected: Int?, of height: CGFloat) -> CGFloat {
+        selected == nil || selected == index ? height : (height * 18 / 26).rounded()
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -414,8 +436,9 @@ struct SpaceBand: View, Animatable {
             let gone = SpaceLayout.goneShares(bytes, freed: freed)
             Canvas { context, size in
                 for rank in parts.indices {
-                    let rect = CGRect(x: parts[rank].start, y: 0, width: parts[rank].width, height: size.height)
-                    draw(rect, tone: Self.tone(rank), gone: CGFloat(gone[rank]), context)
+                    let high = Self.partHeight(rank, selected: selected, of: size.height)
+                    let rect = CGRect(x: parts[rank].start, y: size.height - high, width: parts[rank].width, height: high)
+                    draw(rect, tone: LStyle.tone(areas.indices.contains(rank) ? areas[rank] : nil), gone: CGFloat(gone[rank]), context)
                 }
             }
         }
@@ -436,8 +459,8 @@ struct SpaceBand: View, Animatable {
     }
 }
 
-/// Der Balken zum Wählen: Über jeder Fläche liegt ein Knopf mit Name, Anzahl und Betrag. Alle Flächen sind gleich hoch, denn nur die Breite
-/// ist Speicherplatz; die gewählte ist blau unterstrichen, und an der Linie steht der Name des Bereichs.
+/// Der Balken zum Wählen: Über jeder Fläche liegt ein Knopf mit Name, Anzahl und Betrag. Die gewählte Fläche ist höher; wie sie heißt, steht
+/// einmal darunter in der Zeile mit demselben Ton.
 struct GroupBand: View {
     struct Part: Equatable {
         let area: AreaKind
@@ -453,60 +476,27 @@ struct GroupBand: View {
     let height: CGFloat
     let onPick: (AreaKind) -> Void
 
-    /// Höhe des Namens an der Linie, wächst mit der Schrift.
-    @ScaledMetric(relativeTo: .subheadline) private var nameHeight: CGFloat = 20
-
-    private static let line: CGFloat = 3
-    private static let lineGap: CGFloat = 5
-    /// Luft zwischen Name und Bild.
-    private static let air: CGFloat = 8
-    /// Unter den Flächen: Linie, Name und Luft. Gehört zur Tippfläche, die so mindestens 44 hoch ist.
-    private var below: CGFloat { Self.lineGap + Self.line + 2 + nameHeight + Self.air }
+    /// Die Tippfläche ist mindestens 44 hoch. Was dem Balken fehlt, nimmt sie sich je zur Hälfte darüber und darunter.
+    private var reach: CGFloat { max(44, height) }
 
     var body: some View {
-        SpaceBand(bytes: parts.map(\.bytes), height: height)
-            .padding(.bottom, below)
+        SpaceBand(areas: parts.map(\.area), bytes: parts.map(\.bytes), height: height, selected: selected)
             .overlay {
                 GeometryReader { geo in
-                    let segments = SpaceLayout.segments(parts.map(\.bytes), width: geo.size.width)
-                    let widths = SpaceLayout.touchWidths(SpaceLayout.slotWidths(segments))
-                    ZStack(alignment: .topLeading) {
-                        if let selected, segments.indices.contains(selected) {
-                            choice(segments[selected], name: parts[selected].area.title, whole: geo.size.width)
-                        }
-                        HStack(spacing: 0) {
-                            ForEach(parts.indices, id: \.self) { i in button(i, width: widths[i]) }
-                        }
+                    let widths = SpaceLayout.touchWidths(SpaceLayout.slotWidths(SpaceLayout.segments(parts.map(\.bytes), width: geo.size.width)))
+                    HStack(spacing: 0) {
+                        ForEach(parts.indices, id: \.self) { i in button(i, width: widths[i]) }
                     }
+                    .offset(y: (height - reach) / 2)
                 }
             }
-    }
-
-    /// Linie genau so breit wie die Fläche, darunter der Name. Liegt die Fläche rechts der Mitte, endet er mit der Linie, sonst beginnt er mit ihr:
-    /// So hat auch der Name einer schmalen Fläche am Rand Platz.
-    private func choice(_ segment: SpaceLayout.Segment, name: String, whole: CGFloat) -> some View {
-        let isRight = segment.start + segment.width / 2 > whole / 2
-        let room = isRight ? segment.end : whole - segment.start
-        let textStart = isRight ? 0 : segment.start
-        let lineTop = height + Self.lineGap
-        return ZStack(alignment: .topLeading) {
-            Capsule().fill(LStyle.acFill)
-                .frame(width: segment.width, height: Self.line)
-                .offset(x: segment.start, y: lineTop)
-            Text(name).lFont(.smallStrong).foregroundStyle(LStyle.link)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: max(1, room), height: nameHeight, alignment: isRight ? .trailing : .leading)
-                .offset(x: textStart, y: lineTop + Self.line + 2)
-        }
-        // Der Knopf darüber sagt Name und Wahl.
-        .accessibilityHidden(true)
     }
 
     private func button(_ index: Int, width: CGFloat) -> some View {
         let part = parts[index]
         let label = [part.area.title, TCount("series.count", part.count), part.sum].joined(separator: ", ")
         return Button { onPick(part.area) } label: {
-            Color.clear.frame(width: width, height: height + below).contentShape(Rectangle())
+            Color.clear.frame(width: width, height: reach).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -517,11 +507,11 @@ struct GroupBand: View {
 
 /// Kleine Fläche im Ton eines Bereichs: verbindet die Zeile mit ihrem Stück im Balken.
 struct SpaceKey: View {
-    let rank: Int
+    let area: AreaKind
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 12
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(SpaceBand.tone(rank))
+        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(LStyle.tone(area))
             .frame(width: 12, height: min(side, 24))
             .accessibilityHidden(true)
     }

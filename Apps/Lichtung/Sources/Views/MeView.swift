@@ -26,7 +26,8 @@ struct MeView: View {
                 account.padding(.top, 16)
                 settings.padding(.top, 10)
             }
-            .navigationDestination(for: MeRoute.self) { _ in AboutPage() }
+            .shotReady(.page("me"))
+            .navigationDestination(for: MeRoute.self) { _ in AboutPage().shotReady(.page("about")) }
             .task { await core.purchases.loadProducts() }
             // Der Schalter zeigt nur „ein“, wenn die Erinnerung wirklich geplant ist und erscheinen darf.
             .task { if !store.isDemo, reminderOn, !(await LibraryStore.reminderIsActive()) { reminderOn = false } }

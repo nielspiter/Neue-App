@@ -50,6 +50,7 @@ struct SaldoDialog: View {
             .background { HeightReader { height = $0 } }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .shotReady(.dialog)
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
         .presentationBackground(LStyle.bg)

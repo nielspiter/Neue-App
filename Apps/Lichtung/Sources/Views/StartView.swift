@@ -12,20 +12,40 @@ enum StartRoute: Hashable {
 
 extension View {
     /// Dieselben Ziele hinter Start und Serien.
-    func startDestinations(_ path: Binding<[StartRoute]>) -> some View {
-        navigationDestination(for: StartRoute.self) { route in
-            switch route {
-            case .area(let area): AreaScreen(area: area, open: { path.wrappedValue.append($0) })
-            case .series(let id): SeriesDetailView(seriesID: id)
-            case .marked: MarkedView()
+    func startDestinations(_ path: Binding<[StartRoute]>) -> some View { modifier(StartDestinations(path: path)) }
+}
+
+private struct StartDestinations: ViewModifier {
+    @Environment(LibraryStore.self) private var store
+    @Binding var path: [StartRoute]
+
+    func body(content: Content) -> some View {
+        content.navigationDestination(for: StartRoute.self) { route in
+            Group {
+                switch route {
+                case .area(let area): AreaScreen(area: area, open: { path.append($0) }, go: go)
+                case .series(let id): SeriesDetailView(seriesID: id)
+                case .marked: MarkedView()
+                }
             }
+            .shotReady(.page(ScreenshotSupport.startTab ?? ""))
+        }
+    }
+
+    /// Von einem leeren Bereich weiter: Der nächste tritt an seine Stelle, „Zurück“ führt zum Start und nicht auf die leere Seite.
+    private func go(_ area: AreaKind) {
+        if area == .series {
+            path = []
+            store.tab = "series"
+        } else {
+            path = [.area(area)]
         }
     }
 }
 
-/// Start: die große Zahl, darunter der Balken, der sie nach Speicherplatz teilt. Antippen wählt einen Bereich: Name an der Linie, Bildfläche und
-/// Hauptknopf wechseln mit. Darunter je Bereich eine ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur großen Zahl und
-/// stehen darum als eigener Block unter den gezählten Bereichen.
+/// Start: die große Zahl, darunter der Balken, der sie nach Speicherplatz teilt. Antippen wählt einen Bereich: Höhe des Abschnitts, Bildfläche,
+/// erste Zeile und Hauptknopf wechseln mit. Darunter je Bereich eine ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur
+/// großen Zahl; das steht klein unter ihrem Namen.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
@@ -90,17 +110,33 @@ struct StartView: View {
             default: return nil
             }
         }()
-        let first: AreaKind
-        if let wanted, report.bytes(wanted) > 0 {
-            first = wanted
-        } else if let top = rows(report).first {
-            first = top
-        } else if report.count(.videos) > 0 {
-            first = .videos
-        } else {
-            return nil
+        if let wanted, report.bytes(wanted) > 0 { return (T("start.review.\(wanted.rawValue)"), wanted) }
+        return steps(report).first.map { (T("start.review.\($0.rawValue)"), $0) }
+    }
+
+    /// Bereiche, in denen es etwas zu tun gibt: zuerst nach Größe, dann was noch zu prüfen oder zu lesen ist, dann große Videos. Ganz am Ende,
+    /// was schon durchgesehen ist und bleiben soll (verschonte Kopien, abgewählte Tickets).
+    static func steps(_ report: LibraryReport) -> [AreaKind] {
+        let all = rows(report)
+        let rest = all.filter { report.bytes($0) == 0 }
+        func isDone(_ area: AreaKind) -> Bool {
+            switch area {
+            case .duplicates: return true
+            case .expired: return report.expired.allSatisfy(\.isSure)
+            default: return false
+            }
         }
-        return (T("start.review.\(first.rawValue)"), first)
+        return all.filter { report.bytes($0) > 0 } + rest.filter { !isDone($0) } + (report.count(.videos) > 0 ? [.videos] : []) + rest.filter(isDone)
+    }
+
+    /// Wohin es von einem leeren Bereich aus weitergeht; nil = nirgends mehr etwas.
+    static func next(_ report: LibraryReport, after area: AreaKind) -> (title: String, area: AreaKind)? {
+        steps(report).first { $0 != area }.map { (T("start.review.\($0.rawValue)"), $0) }
+    }
+
+    /// Betrag, wie er in der Zeile steht; nil, wo es noch keinen gibt.
+    static func size(_ area: AreaKind, _ report: LibraryReport) -> String? {
+        report.bytes(area) > 0 ? Fmt.size(amounts(report)[area] ?? report.sum(area)) : nil
     }
 
     // MARK: Seite
@@ -110,7 +146,7 @@ struct StartView: View {
         let foot = Button {
             if let primary { open(primary.area) } else { onPass() }
         } label: {
-            primaryLabel(primary?.title ?? T("start.passRow", Fmt.month(report.passMonth)), size: primary.map { size($0.area, report) })
+            PrimaryLabel(title: primary?.title ?? T("start.passRow", Fmt.month(report.passMonth)), size: primary.flatMap { Self.size($0.area, report) })
         }
         .buttonStyle(LButtonStyle())
         .accessibilityIdentifier("start.primary")
@@ -123,21 +159,6 @@ struct StartView: View {
         .refreshable { await store.scan() }
         .saldoDialog($showsInfo, title: T("start.info"), message: explanation(report))
         .onAppear { if ScreenshotSupport.opens("info") { showsInfo = true } }
-    }
-
-    /// Der Knopf sagt, was er bringt: „Serien durchsehen 1,05 GB“, derselbe Betrag wie in der Zeile. Bei Bedienhilfen-Schrift ohne Betrag,
-    /// damit der feste Knopf eine Zeile bleibt; der Betrag steht in der Zeile des Bereichs.
-    private func primaryLabel(_ title: String, size: String?) -> some View {
-        HStack(spacing: 9) {
-            Text(title)
-            if let size, !typeSize.isAccessibilitySize { Text(size).lFont(.body) }
-        }
-        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-        .frame(maxWidth: .infinity)
-    }
-
-    private func size(_ area: AreaKind, _ report: LibraryReport) -> String {
-        Fmt.size(Self.amounts(report)[area] ?? report.sum(area))
     }
 
     /// Serien haben einen eigenen Menüpunkt; dort geht es auch vom Start aus weiter.
@@ -160,21 +181,23 @@ struct StartView: View {
         let photos: Int = parts.reduce(0) { $0 + $1.count }
         let canGo: String = T("start.canGo") + ", " + count(photos)
         let selected: Int? = parts.firstIndex { $0.area == shown }
-        BigNumber(bytes: main.bytes, isEstimate: main.isEstimate)
-            .padding(.top, 6)
+        BigNumber(bytes: main.bytes, isEstimate: main.isEstimate, size: LStyle.isShortScreen ? 64 : 76)
+            .padding(.top, LStyle.isShortScreen ? 0 : 6)
+            .padding(.bottom, LStyle.isShortScreen ? -8 : 0)
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
         infoButton(onlyVideos ? T("start.onlyVideos") : canGo)
         if !parts.isEmpty {
             GroupBand(parts: parts, selected: selected, height: typeSize.isAccessibilitySize ? 34 : 26) { picked = $0 }
                 .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
+                .padding(.bottom, 12)
         }
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(132, least: 108))
+                    NextPicture(parts: NextPicture.parts(shown, report), height: Self.pictureHeight(large: typeSize.isAccessibilitySize, screen: UIScreen.main.bounds.height))
                         // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
                         .id(shown)
-                    row(shown, report, isNext: true)
+                    row(shown, report, isNext: true).padding(.top, 16)
                 }
                 .contentShape(Rectangle())
             }
@@ -197,22 +220,20 @@ struct StartView: View {
             ThinRule()
             unread($0, report)
         }
-        if shown != .videos, report.bytes(.videos) > 0 { videoBlock(report) }
+        if shown != .videos, report.bytes(.videos) > 0 {
+            ThinRule()
+            Button { open(.videos) } label: { row(.videos, report) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(AreaText.detail(.videos, report))
+                .accessibilityIdentifier("start.area.videos")
+        }
     }
 
-    /// Eigener Block für das, was nicht in der großen Zahl steckt.
-    private func videoBlock(_ report: LibraryReport) -> some View {
-        Button { open(.videos) } label: {
-            row(.videos, report)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(RoundedRectangle(cornerRadius: LStyle.fieldRadius, style: .continuous).fill(LStyle.card))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(AreaText.detail(.videos, report))
-        .accessibilityIdentifier("start.area.videos")
-        .padding(.top, 8)
+    /// Höhe der Bildfläche. Auf kleinen iPhones 72, damit auch „Große Videos“ ohne Rollen zu sehen ist.
+    static func pictureHeight(large: Bool, screen: CGFloat) -> CGFloat {
+        if large { return 150 }
+        return LStyle.isShort(screen) ? 72 : max(108, 132 + min(0, screen - 852))
     }
 
     /// Die gezählten Bereiche außer dem nächsten Schritt, der größte zuerst.
@@ -222,12 +243,11 @@ struct StartView: View {
 
     /// Ton aus dem Balken, Name und Betrag. Videos wählt man selbst, sie haben ein Abspielzeichen statt des Tons.
     private func row(_ area: AreaKind, _ report: LibraryReport, isNext: Bool = false) -> some View {
-        let rank = Self.rows(report).firstIndex(of: area)
         let title = Text(area.title).lFont(isNext ? .strong : .body).foregroundStyle(LStyle.fg)
-        let sum = Text(size(area, report)).lFont(.body).foregroundStyle(LStyle.mute)
+        let sum = Text(Self.size(area, report) ?? "").lFont(.body).foregroundStyle(LStyle.mute)
         return HStack(spacing: 10) {
             Group {
-                if let rank { SpaceKey(rank: rank) } else {
+                if area != .videos { SpaceKey(area: area) } else {
                     Image(systemName: "play.fill").font(.system(size: 11)).foregroundStyle(LStyle.ring).accessibilityHidden(true)
                 }
             }
@@ -241,15 +261,11 @@ struct StartView: View {
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             } else {
-                if area == .videos {
-                    // In langen Sprachen steht der Zusatz unter dem Namen.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) { title; videoNote }.lineLimit(1).fixedSize()
-                        VStack(alignment: .leading, spacing: 0) { title; videoNote }.lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                } else {
-                    title.lineLimit(1).minimumScaleFactor(0.7)
+                VStack(alignment: .leading, spacing: 0) {
+                    title
+                    if area == .videos { videoNote }
                 }
+                .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
                 sum.lineLimit(1).fixedSize()
             }
@@ -306,11 +322,20 @@ struct StartView: View {
     /// Ein Bereich ohne Betrag: Dann steht da, was zu tun ist, und nicht „0 MB“.
     private func unread(_ area: AreaKind, _ report: LibraryReport) -> some View {
         Button { open(area) } label: {
-            LineRow(title: area.title, value: area == .expired ? T("expired.unsure", report.expired.count) : T("old.badge"), opens: true, minHeight: 44)
+            LineRow(title: area.title, value: Self.openValue(area, report), opens: true, minHeight: 44)
         }
         .buttonStyle(.plain)
         .accessibilityHint(AreaText.detail(area, report))
         .accessibilityIdentifier("start.area.\(area.rawValue)")
+    }
+
+    /// „8 zum Prüfen“, „3 Kopien“ (alle verschont), „ungelesen“
+    static func openValue(_ area: AreaKind, _ report: LibraryReport) -> String {
+        switch area {
+        case .expired: return T("expired.unsure", report.expired.count)
+        case .duplicates: return TCount("dups.copies", report.count(.duplicates))
+        default: return T("old.badge")
+        }
     }
 
     /// Nichts gefunden: Zu sehen sind die eigenen Bilder, die bleiben, und das ist ein gutes Ergebnis.
@@ -319,7 +344,7 @@ struct StartView: View {
             BigNumber(bytes: 0).padding(.top, 6)
             Text(T("start.empty.title")).lFont(.section).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             Text(T("start.empty.body")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-            keptGrid(Self.newest(report, without: store.choices.trashIDs)).padding(.bottom, 16)
+            KeptGrid(photos: Self.newest(report, without: store.choices.trashIDs)).padding(.bottom, 16)
             if let first = store.ledger.firstMonth.flatMap({ Ledger.date(ofMonth: $0) }) {
                 LineRow(title: T("start.since", Fmt.month(first)),
                         value: Fmt.size(ByteSum(bytes: store.ledger.totalFreed, isEstimate: store.ledger.totalIsEstimate)), mutedTitle: true, minHeight: 36)
@@ -330,24 +355,10 @@ struct StartView: View {
     }
 
     /// Die neuesten Fotos, ohne Vorgemerktes. Volle Reihen zu vier, höchstens drei; bei weniger als vier Fotos eine kurze Reihe.
-    static func newest(_ report: LibraryReport, without away: Set<String>) -> [LibItem] {
-        let photos = report.items.filter { !$0.isVideo && !away.contains($0.id) }.prefix(12)
+    static func newest(_ report: LibraryReport, without away: Set<String>, most: Int = 12) -> [LibItem] {
+        let photos = report.items.filter { !$0.isVideo && !away.contains($0.id) }.prefix(most)
         let whole = photos.count < 4 ? photos.count : photos.count / 4 * 4
         return Array(photos.prefix(whole))
-    }
-
-    @ViewBuilder private func keptGrid(_ photos: [LibItem]) -> some View {
-        if !photos.isEmpty {
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 4)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T("start.empty.kept")).lFont(.strong).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
-                LazyVGrid(columns: columns, spacing: 4) {
-                    ForEach(photos) { Tile(item: $0).frame(maxWidth: .infinity).frame(height: LStyle.fitted(70, least: 54)).verdict(.stays, size: 20) }
-                }
-                .accessibilityHidden(true)
-            }
-            .padding(.top, 24)
-        }
     }
 
     /// Vorgemerktes zählt nicht mehr in die große Zahl. Damit es niemand vergisst, steht es hier.
@@ -361,15 +372,10 @@ struct StartView: View {
         }
     }
 
-    /// Alles zur großen Zahl an einer Stelle: was sie zählt, was angesehen wurde und was noch nicht.
+    /// Hinter dem „i“: drei kurze Sätze zur großen Zahl und der Stand der Suche. Was noch nicht verglichen ist, steht auf den Seiten selbst.
     private func explanation(_ report: LibraryReport) -> String {
         let whole = Fmt.size(ByteSum(bytes: report.scannedBytes, isEstimate: report.scannedIsEstimate))
-        var parts = [T("start.saldo.note"), T("band.note"), T("start.footer", Fmt.number(report.scannedCount), whole) + " (" + T("start.asOf", Fmt.stamp(report.scannedAt)) + ")"]
-        if report.scannedIsEstimate { parts.append(T("start.footer.estimate")) }
-        if report.seriesUnchecked > 0 { parts.append(T("start.seriesUnchecked", Fmt.number(report.seriesUnchecked))) }
-        if report.copiesUnchecked > 0 { parts.append(T("start.copiesUnchecked", Fmt.number(report.copiesUnchecked))) }
-        parts.append(T("start.pull"))
-        return parts.joined(separator: "\n\n")
+        return T("start.saldo.note") + "\n\n" + T("start.footer", Fmt.number(report.scannedCount), whole) + " (" + T("start.asOf", Fmt.stamp(report.scannedAt)) + ")"
     }
 
     private var limitedHint: some View {
@@ -399,14 +405,16 @@ enum AreaText {
 struct AreaScreen: View {
     let area: AreaKind
     let open: (StartRoute) -> Void
+    /// Von einem leeren Bereich weiter zum nächsten.
+    let go: (AreaKind) -> Void
 
     var body: some View {
         switch area {
-        case .expired: ExpiredView()
-        case .series: SeriesListView(open: open)
-        case .duplicates: DuplicatesView()
-        case .oldScreenshots: OldScreenshotsView()
-        case .videos: VideosView()
+        case .expired: ExpiredView(go: go)
+        case .series: SeriesListView(open: open, go: go)
+        case .duplicates: DuplicatesView(go: go)
+        case .oldScreenshots: OldScreenshotsView(go: go)
+        case .videos: VideosView(go: go)
         }
     }
 }

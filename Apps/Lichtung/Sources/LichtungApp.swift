@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 import UserNotifications
 
@@ -12,6 +13,8 @@ struct LichtungApp: App {
     private let notifications: NotificationOpener
 
     init() {
+        // Auf Bildschirmfotos steht jede Seite sofort, ohne Übergang.
+        if ShotCurtain.shared.goal != nil { UIView.setAnimationsEnabled(false) }
         let store = LibraryStore()
         _store = State(initialValue: store)
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
@@ -60,4 +63,6 @@ enum ScreenshotSupport {
     static func opens(_ name: String) -> Bool { DemoLibrary.isOn && UserDefaults.standard.string(forKey: "shotDialog") == name }
     /// `-shotPicked YES`: zwei Einträge sind schon gewählt (Listen ohne Vorauswahl). Nur mit Beispieldaten.
     static var picks: Bool { DemoLibrary.isOn && UserDefaults.standard.bool(forKey: "shotPicked") }
+    /// `-shotWipe YES`: die Rückfrage „Kein Bild bliebe übrig“ über dem Durchgang.
+    static var asksWipe: Bool { DemoLibrary.isOn && UserDefaults.standard.bool(forKey: "shotWipe") }
 }

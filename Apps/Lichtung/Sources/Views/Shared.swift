@@ -27,8 +27,12 @@ enum Fmt {
         isSameYear(date, now) ? dayMonthLong(date) : glued(formatter("dMMMMy").string(from: date))
     }
     /// "Montag, 12. Okt.", in früheren Jahren mit Jahr. Umbrochen wird höchstens nach dem Wochentag.
-    static func weekday(_ date: Date, now: Date = LichtClock.now) -> String {
-        let text = formatter(isSameYear(date, now) ? "EEEEdMMM" : "EEEEdMMMy").string(from: date)
+    static func weekday(_ date: Date, now: Date = LichtClock.now) -> String { weekday(date, "EEEE", now) }
+    /// "Mo., 12. Okt."
+    static func weekdayShort(_ date: Date, now: Date = LichtClock.now) -> String { weekday(date, "EEE", now) }
+
+    private static func weekday(_ date: Date, _ name: String, _ now: Date) -> String {
+        let text = formatter(name + (isSameYear(date, now) ? "dMMM" : "dMMMy")).string(from: date)
         let whole = text.prefix(1).uppercased() + String(text.dropFirst())
         guard let comma = whole.range(of: ", ") else { return whole }
         return String(whole[..<comma.upperBound]) + glued(String(whole[comma.upperBound...]))
@@ -211,6 +215,7 @@ struct LichtSheets: ViewModifier {
             }
             .sheet(isPresented: Binding(get: { active && store.limitReached }, set: { store.limitReached = $0 })) {
                 LimitSheet()
+                    .shotReady(.limit)
                     .environment(store)
                     .environment(core)
             }

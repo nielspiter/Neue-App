@@ -35,7 +35,9 @@ struct PassView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .lichtSheets(active: true)
         .onAppear(perform: rebuild)
-        .task { await store.showWipeForPhoto() }
+        .onceShown(if: ScreenshotSupport.asksWipe) { store.showWipeForPhoto() }
+        .shotReady(.page("pass"))
+        .shotCurtain()
         .onChange(of: store.reportVersion) { _, _ in rebuild() }
         // Nach jeder Entscheidung stimmen auch die Hinweise wieder: „ein besseres Bild bleibt“ steht nur da, wenn es noch so ist.
         .onChange(of: store.choices) { _, _ in hints = store.report?.passHints() ?? [:] }

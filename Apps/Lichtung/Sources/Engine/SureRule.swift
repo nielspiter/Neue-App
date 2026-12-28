@@ -86,6 +86,7 @@ enum SureRule {
     private static let openEnd = compile(#"^[^\S\n]*(?:[–—-]|\.\.|…|→|\+)(?!\s*\d{1,2}:\d{2})"#)
 
     private static let flight = compile(#"(?<![\p{L}\p{N}])"# + codes(airlines) + #"[^\S\n]?(?!20[2-9]\d)\d{1,4}(?![\p{L}\p{N}])"#, anyCase: false)
+    private static let train = compile(#"(?<![\p{L}\p{N}.,:/])"# + codes(trains) + #"[^\S\n]?\d{1,5}(?![\p{L}\p{N}])"#, anyCase: false)
     private static let seat = compile(#"(?<![\p{L}\p{N}])(?:sitzplatz|sitz|platz|seat|siège|place|asiento|plaza|posto|lugar|assento|stoel|miejsce)\s*:?\s*\d{1,3}[^\S\n]?[a-k]?(?![\p{L}\p{N}€$£%]|[^\S\n][€$£%]|[.,:/-]\d)"#)
     /// Beschriftung mit Wert, Uhrzeit, Kürzel, Name. Alles davon wird gestrichen.
     private static let values: [NSRegularExpression] = [
@@ -95,7 +96,6 @@ enum SureRule {
         compile(#"(?<![\p{L}\p{N}.,:/])[12]\.?[^\S\n]?(?:klasse|class|classe|clase|klas|klasa)(?![\p{L}\p{N}])"#),
         compile(#"(?<![\d.,:/])(?:[01]?\d|2[0-3]):[0-5]\d(?:[^\S\n]?(?:uhr|h|am|pm)(?![\p{L}\p{N}]))?(?![\d:.,/])"#),
         compile(#"(?<![\p{L}\p{N}.,:/])(?:0?\d|1\d|2[0-3])h[0-5]\d(?![\p{L}\p{N}])"#),
-        compile(#"(?<![\p{L}\p{N}.,:/])"# + codes(trains) + #"[^\S\n]?\d{1,5}(?![\p{L}\p{N}])"#, anyCase: false),
         // Ort zu Ort: „von Wien nach Berlin“. Die Verhältniswörter zählen nur vor einem bekannten Ort, nie vor einem Tag.
         compile(#"(?<![\p{L}\p{N}])(?:von|nach|from|to|de|à|a|da|para|van|naar|z|do)\s+(?="# + words(places) + #")"#),
         compile(#"(?<![\p{L}\p{N}])(?i:von|nach|from|to|de|à|a|da|para|van|naar|z|do)\s+(?="# + codes(airports) + #"(?!\p{L}))"#, anyCase: false),
@@ -107,8 +107,9 @@ enum SureRule {
         // Platz ohne Beschriftung: 14A
         compile(#"(?<![\p{L}\p{N}.,:/])\d{1,2}[A-K](?![\p{L}\p{N}])"#, anyCase: false),
     ]
-    /// Was nach dem Streichen übrig bleiben darf: nur Leerraum und Satzzeichen ohne Aussage.
-    private static let leftover = compile(#"[\p{L}\p{N}%€$£¥+?*…§&]"#)
+    /// Was nach dem Streichen nicht übrig bleiben darf: alles außer Leerraum und Satzzeichen ohne Aussage. Umgekehrt gefragt, denn eine
+    /// Liste verdächtiger Zeichen hätte Lücken („⟺“, „⇵“, „🔄“; Nachprüfung 27.12.2026, F2).
+    private static let leftover = compile(#"[^\s.,:;|()/·•'"„“”–—-]"#)
 
     // MARK: Strecke
 
@@ -141,25 +142,42 @@ enum SureRule {
     private static let airportCode = compile(#"(?<![\p{L}\p{N}])"# + codes(airports) + #"(?![\p{L}\p{N}])"#, anyCase: false)
     /// „MUSTER/ANNA “ vor „MRS“: Das ist die Anrede und nicht Marseille. „LYS/CDG MRS“ sind dagegen drei Orte.
     private static let nameBefore = compile(#"(?<!\p{L})(?!"# + codes(airports) + "/" + codes(airports) + #"(?!\p{L}))\p{Lu}{2,}/\p{Lu}{2,}[^\S\n]$"#, anyCase: false)
-    /// Zeichen für Hin und Zurück.
-    private static let bothWays = compile(#"[↔⇄⇆⇌⇋⇔⟷⮂⮀]|<\s*[-–—=]*\s*>"#)
+    /// Was zwischen Start und Ziel stehen darf: Leerraum, ein Strich, ein Pfeil in Leserichtung oder ein eindeutiges Wort. Jedes andere Zeichen
+    /// („↔“, „=“, „≥“, „z“) kann Hin und Zurück heißen oder die Richtung umdrehen (F2).
+    private static let between = compile(#"^\s*(?:-|–|—|/|→|>|[-–—]>|nach|to|à|a|para|naar|do)?\s*$"#)
 
     /// Höchstens eine Strecke: Start und Ziel, danach kein Ort mehr. „Wien nach Graz … Graz nach Wien“ und „VIE BER … BER JFK“ sind zwei
     /// Strecken, und die zweite kann noch offen sein (Nachprüfung 27.12.2026, N2). Auch dieselbe Strecke ein zweites Mal ist unklar.
-    static func isOneWay(_ text: String) -> Bool {
+    static func isOneWay(_ text: String) -> Bool { route(text) != nil }
+
+    /// Die Stelle zwischen Start und Ziel; leer, wenn höchstens ein Ort vorkommt. nil = nicht eindeutig eine Strecke.
+    private static func route(_ text: String) -> NSRange? {
         let ns = text as NSString
         let whole = NSRange(location: 0, length: ns.length)
-        guard bothWays.firstMatch(in: text, range: whole) == nil else { return false }
         let found = (placeName.matches(in: text, range: whole) + airportCode.matches(in: text, range: whole)).map(\.range)
         var stops: [String] = []
+        var link = NSRange(location: 0, length: 0)
+        var end = 0
         for range in found.sorted(by: { $0.location < $1.location }) {
             let name = ns.substring(with: range).lowercased()
             if name == "mrs", nameBefore.firstMatch(in: text, range: NSRange(location: 0, length: range.location)) != nil { continue }
             let stop = town[name].map { "\($0)" } ?? name
             // „Wien (VIE)“ ist ein Halt, nicht zwei.
-            if stops.last != stop { stops.append(stop) }
+            if stops.last != stop {
+                stops.append(stop)
+                if stops.count == 2 { link = NSRange(location: end, length: range.location - end) }
+            }
+            end = range.location + range.length
         }
-        return stops.count <= 2
+        guard stops.count == 2 else { return stops.count < 2 ? link : nil }
+        // „Wien (VIE) – Berlin (BER)“: Die Klammer um das Kürzel gehört zum Ort.
+        let words = ns.substring(with: link).replacingOccurrences(of: "[()]", with: " ", options: .regularExpression)
+        return between.firstMatch(in: words, range: NSRange(location: 0, length: link.length)) == nil ? nil : link
+    }
+
+    /// Der Pfeil zwischen den Orten ist verstanden. An anderer Stelle bleibt er stehen und gilt als unverstanden.
+    private static func blankArrow(in rest: NSMutableString, _ link: NSRange) {
+        for arrow in ["→", ">"] { rest.replaceOccurrences(of: arrow, with: " ", options: [], range: link) }
     }
 
     // MARK: Entscheidung
@@ -182,7 +200,9 @@ enum SureRule {
             if has(openEnd, in: ns.substring(from: end)) { return false }
         }
 
-        guard isOneWay(text) else { return false }
+        guard let link = route(text) else { return false }
+        // Höchstens ein Zug: „RJ 653“ und „RJ 760“ sind Hin- und Rückfahrt oder ein Umstieg (F2).
+        guard Set(train.matches(in: text, range: whole).map { ns.substring(with: $0.range).filter { !$0.isWhitespace } }).count <= 1 else { return false }
 
         if has(boarding, in: text) {
             // Bordkarten gibt es erst kurz vor dem Flug, und nur eine Flugnummer: kein Weiterflug an einem anderen Tag.
@@ -209,7 +229,8 @@ enum SureRule {
                 blank(NSRange(location: end + m.range.location, length: m.range.length))
             }
         }
-        let steps = [flight, seat] + values + [known]
+        let steps = [flight, train, seat] + values + [known]
+        blankArrow(in: rest, link)
         for step in steps {
             for match in step.matches(in: rest as String, range: whole) { blank(match.range) }
         }

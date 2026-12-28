@@ -46,7 +46,11 @@ struct IntroView: View {
                 .padding(.top, 8).padding(.bottom, 24)
             VStack(alignment: .leading, spacing: large ? 28 : 14) {
                 example(T("kind.boardingPass"), T("why.boardingPass", Fmt.dayMonth(DemoLibrary.date(2026, 12, 3))), [.goes]) {
-                    signed(DemoLook(head: "OS 211 VIE-BER"), .goes)
+                    if BoardingStub.fits(side) {
+                        BoardingStub().pictureEdge(LStyle.thumbRadius, strong: true).verdict(.goes)
+                    } else {
+                        signed(DemoLook(head: "OS 211 VIE-BER"), .goes)
+                    }
                 }
                 example(T("intro.series.title"), T("intro.series"), [PassMark.stays] + [PassMark](repeating: .goes, count: 6)) {
                     HStack(spacing: 3) {
@@ -124,6 +128,46 @@ struct IntroView: View {
         answers["goal"] = id
         OnboardingStore.save(answers)
         onFinish()
+    }
+}
+
+/// Die Bordkarte als Kurzfassung für kleine iPhones: Kopf mit Flugnummer, Strecke und Zeiten. Aus der hohen Karte ausgeschnitten wären
+/// oben und unten Zeilen halbiert (Gestaltung 28.12.2026, E3).
+struct BoardingStub: View {
+    /// Unter dieser Höhe passt die hohe Karte nicht mehr bis zu den Zeiten.
+    static func fits(_ side: CGFloat) -> Bool { side < 110 }
+
+    private let ink = Color(red: 0x12 / 255, green: 0x15 / 255, blue: 0x1B / 255)
+    private let quiet = Color(red: 0x5E / 255, green: 0x66 / 255, blue: 0x73 / 255)
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("211").font(.custom(LType.strong, fixedSize: 15)).foregroundStyle(Color.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(Color(red: 0x1F / 255, green: 0x3A / 255, blue: 0x5F / 255))
+            VStack(spacing: 0) {
+                HStack(spacing: 6) {
+                    Text("VIE").font(.custom(LType.strong, fixedSize: 19))
+                    Spacer(minLength: 0)
+                    Image(systemName: "airplane").font(.system(size: 12)).foregroundStyle(quiet)
+                    Spacer(minLength: 0)
+                    Text("BER").font(.custom(LType.strong, fixedSize: 19))
+                }
+                .foregroundStyle(ink)
+                HStack {
+                    Text("06:55")
+                    Spacer(minLength: 0)
+                    Text("08:10")
+                }
+                .font(.custom(LType.regular, fixedSize: 12)).foregroundStyle(quiet)
+            }
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .frame(maxHeight: .infinity)
+            .background(Color.white)
+        }
     }
 }
 

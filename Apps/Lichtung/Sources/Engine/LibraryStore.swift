@@ -94,6 +94,12 @@ final class LibraryStore {
     /// Zustände für die Bildschirmfotos, je Startargument einer.
     private func prepareDemo() {
         let shot = UserDefaults.standard
+        // Gleich der richtige Reiter, ohne Umweg über den Start.
+        switch shot.string(forKey: "startTab") {
+        case "series", "serie": tab = "series"
+        case "me", "about": tab = "me"
+        default: break
+        }
         switch shot.string(forKey: "shotAccess") {
         case "limited": access = .limited
         case "denied": access = .denied
@@ -109,6 +115,17 @@ final class LibraryStore {
             isScanning = true
             progress = 0.42
             return
+        case "areaEmpty":
+            // Nur der gezeigte Bereich ist leer; der Hauptknopf führt zum nächsten mit Fund.
+            switch shot.string(forKey: "startTab") {
+            case "series": base?.series = []
+            case "expired": base?.expired = []
+            case "duplicates": base?.duplicates = []
+            case "videos": base?.videos = []
+            case "old": base?.oldScreenshots = []
+            default: break
+            }
+            rederive()
         case "nothingSure":
             base?.expired.removeAll(where: \.isSure)
             rederive()
@@ -164,10 +181,9 @@ final class LibraryStore {
                                       remaining: report?.proposed ?? ByteSum())
     }
 
-    /// Nur Bildschirmfoto (`-shotWipe YES`): die Rückfrage „Kein Bild bliebe übrig“, sobald der Durchgang offen ist.
-    func showWipeForPhoto() async {
+    /// Nur Bildschirmfoto (`-shotWipe YES`): die Rückfrage „Kein Bild bliebe übrig“, sobald der Durchgang ganz offen ist.
+    func showWipeForPhoto() {
         guard isDemo, UserDefaults.standard.bool(forKey: "shotWipe"), let s = base?.series.first else { return }
-        try? await Task.sleep(nanoseconds: 900_000_000)
         wipe = WipeWarning(items: s.members.map(\.item), keep: [s.members[s.keepIndex].id], premium: false)
     }
 
@@ -253,8 +269,11 @@ final class LibraryStore {
     }
 
     /// Serie: Dieses Bild bleibt. Gilt auch für „alle Vorschläge löschen“ und nach einem Neustart.
+    /// Wie `rescue` in allen gemerkten früheren Ständen: „Zurücknehmen“ einer anderen Serie darf diese Wahl nicht verlieren (F1).
     func choose(_ id: String, in series: PhotoSeries) {
-        decide { $0.choose(id, among: series.members.map(\.id)) }
+        let members = series.members.map(\.id)
+        for i in passHistory.indices { passHistory[i].choose(id, among: members) }
+        decide { $0.choose(id, among: members) }
     }
 
     /// „Alle behalten“: Serie verschwindet aus den Vorschlägen und kommt bei der nächsten Durchsicht nicht wieder.

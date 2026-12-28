@@ -14,12 +14,15 @@ struct BalanceView: View {
     @State private var fall: Double = 0
     @State private var showsHelp = false
 
+    /// Ohne Bewegung steht der Balken sofort fertig da, ebenso auf Bildschirmfotos.
+    private var isStill: Bool { reduceMotion || ShotCurtain.shared.goal != nil }
+
     var body: some View {
         LPage(title: "", head: .bare, trailing: AnyView(share), foot: AnyView(done), footRolls: false) {
             Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("balance.count")
-            SpaceBand(bytes: result.areas.map(\.total), freed: result.areas.map(\.freed), fall: reduceMotion ? 1 : fall).padding(.top, 18)
+            SpaceBand(areas: result.areas.map(\.kind), bytes: result.areas.map(\.total), freed: result.areas.map(\.freed), fall: isStill ? 1 : fall).padding(.top, 18)
             VStack(alignment: .leading, spacing: 2) {
                 BigNumber(bytes: result.bytes, isEstimate: result.isEstimate)
                 Text(T("balance.free")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
@@ -42,8 +45,10 @@ struct BalanceView: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .onAppear { withAnimation(.easeIn(duration: 1.1).delay(0.35)) { fall = 1 } }
-        .onAppear { if ScreenshotSupport.opens("help") { showsHelp = true } }
+        .onceShown(if: ScreenshotSupport.opens("help")) { showsHelp = true }
+        .shotReady(.balance)
         .saldoDialog($showsHelp, title: T("balance.undoTitle"), message: helpText)
+        .shotCurtain()
     }
 
     /// Aus jeder durchgesehenen Serie das Bild, das geblieben ist.
@@ -107,7 +112,7 @@ struct ResultCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
-            SpaceBand(bytes: result.areas.map(\.total), freed: result.areas.map(\.freed), height: 40).padding(.top, 18)
+            SpaceBand(areas: result.areas.map(\.kind), bytes: result.areas.map(\.total), freed: result.areas.map(\.freed), height: 40).padding(.top, 18)
             Text(result.freeLine).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 18)
             Text("FotoSaldo").lFont(.smallStrong).foregroundStyle(LStyle.mute).padding(.top, 18)
         }

@@ -10,13 +10,15 @@ struct VideosView: View {
     @State private var busy = false
     @State private var viewing: LibItem?
     @State private var width: CGFloat = 353
+    /// Von der leeren Seite weiter zum nächsten Bereich.
+    let go: (AreaKind) -> Void
 
     var body: some View {
         let videos = store.report?.videos ?? []
         let chosen = videos.filter { selected.contains($0.id) }
-        LPage(title: T("videos.title"), head: .sub, foot: videos.isEmpty ? nil : AnyView(foot(chosen)), footRolls: false) {
+        LPage(title: T("videos.title"), head: .sub, foot: videos.isEmpty ? AnyView(EmptyFoot(area: .videos, go: go)) : AnyView(foot(chosen)), footRolls: false) {
             if videos.isEmpty {
-                Text(T("videos.empty")).lFont(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+                EmptyArea(text: T("videos.empty"))
             } else {
                 Text(videos.count == 1 ? TCount("videos.count", 1) : T("videos.sum", videos.count, Fmt.size(videos)))
                     .lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
@@ -51,13 +53,11 @@ struct VideosView: View {
 
     private func field(_ videos: [LibItem]) -> some View {
         let layout = SpaceLayout.videos(videos.map(\.bytes), width: width)
-        return ZStack(alignment: .topLeading) {
+        return FixedField(height: layout.height) {
             ForEach(Array(zip(videos, layout.tiles)), id: \.0.id) { video, rect in
                 tile(video, rect.size).offset(x: rect.minX, y: rect.minY)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .frame(height: layout.height, alignment: .topLeading)
         .background { GeometryReader { geo in Color.clear.onAppear { measure(geo.size.width) }.onChange(of: geo.size.width) { _, new in measure(new) } } }
     }
 
@@ -117,6 +117,20 @@ struct VideosView: View {
     }
 }
 
+/// Fläche mit frei gesetzten Kacheln. Sie nimmt genau die angebotene Breite, auch wenn die Kacheln noch für ein breiteres iPhone gerechnet
+/// sind: Sonst schöben sie die ganze Seite über den Rand (Gestaltung 28.12.2026, E3).
+struct FixedField<Tiles: View>: View {
+    let height: CGFloat
+    @ViewBuilder let tiles: () -> Tiles
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .overlay(alignment: .topLeading) { ZStack(alignment: .topLeading) { tiles() } }
+    }
+}
+
 /// Dreieck auf einem Vorschaubild: Das ist ein Video.
 struct PlayMark: View {
     let size: CGFloat
@@ -142,7 +156,7 @@ enum VideoText {
     }
 }
 
-/// Exakt gleiche Bilder: Das Original bleibt immer, die Kopien sind vorgewählt. Antippen nimmt eine Kopie heraus.
+/// Exakt gleiche Bilder: Eines bleibt immer, die anderen sind vorgewählt. Antippen nimmt eine Kopie heraus.
 struct DuplicatesView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -150,14 +164,16 @@ struct DuplicatesView: View {
     @State private var viewing: LibItem?
     /// Kopien, die doch bleiben sollen. Im Speicher der App, damit sie beim nächsten Öffnen nicht wieder vorgewählt sind.
     private var spared: Set<String> { store.choices.spared ?? [] }
+    /// Von der leeren Seite weiter zum nächsten Bereich.
+    let go: (AreaKind) -> Void
 
     var body: some View {
         let groups = store.report?.duplicates ?? []
         let copies = groups.flatMap(\.extras)
         let away = copies.filter { !spared.contains($0.id) }
-        LPage(title: AreaKind.duplicates.title, head: .sub, foot: groups.isEmpty ? nil : AnyView(foot(away)), footRolls: false) {
+        LPage(title: AreaKind.duplicates.title, head: .sub, foot: groups.isEmpty ? AnyView(EmptyFoot(area: .duplicates, go: go)) : AnyView(foot(away)), footRolls: false) {
             if groups.isEmpty {
-                Text(T("dups.empty")).lFont(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+                EmptyArea(text: T("dups.empty"))
             } else {
                 Text(TCount("dups.count", copies.count)).lFont(.body).foregroundStyle(LStyle.mute)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
@@ -169,6 +185,7 @@ struct DuplicatesView: View {
                 Hint(T("dups.hint")).padding(.top, 20)
                 AfterNote()
             }
+            if let left = store.report?.copiesUnchecked, left > 0 { Hint(T("start.copiesUnchecked", Fmt.number(left))).padding(.top, 20) }
         }
         .mediaViewer($viewing)
     }
@@ -177,7 +194,7 @@ struct DuplicatesView: View {
         item.id != g.items.first?.id && !item.isProtected && !spared.contains(item.id)
     }
 
-    /// Links groß das Original mit Haken, daneben klein die Kopien. Wie viele gehen, zählt die Zeile darüber einmal für die Gruppe.
+    /// Links groß das bleibende Bild mit Haken, daneben klein die Kopien. Wie viele gehen, zählt die Zeile darüber einmal für die Gruppe.
     private func group(_ g: DuplicateGroup) -> some View {
         let copies = Array(g.items.dropFirst())
         let beside = Array(copies.prefix(6)), below = Array(copies.dropFirst(6))
@@ -247,6 +264,8 @@ struct OldScreenshotsView: View {
     @State private var selected: Set<String> = []
     @State private var busy = false
     @State private var viewing: LibItem?
+    /// Von der leeren Seite weiter zum nächsten Bereich.
+    let go: (AreaKind) -> Void
 
     var body: some View {
         let shots = store.report?.oldScreenshots ?? []
@@ -255,24 +274,24 @@ struct OldScreenshotsView: View {
         let allOn = !read.isEmpty && read.allSatisfy { selected.contains($0) }
         let chosen = shots.filter { selected.contains($0.id) }
 
-        LPage(title: AreaKind.oldScreenshots.title, head: .sub, foot: shots.isEmpty ? nil : AnyView(foot(chosen)), footRolls: false) {
-            Text(TCount("old.detail", shots.count)).lFont(.body).foregroundStyle(LStyle.mute)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-            if !shots.isEmpty { StrokeBar(marks: shots.map { selected.contains($0.id) ? .goes : .open }).padding(.top, 12) }
-            if !unread.isEmpty { unreadNote(unread.count).padding(.top, 14) }
-            if !read.isEmpty {
-                TextLink(title: allOn ? T("expired.selectNone") : T("expired.selectAll")) {
+        LPage(title: AreaKind.oldScreenshots.title, head: .sub,
+              foot: shots.isEmpty ? AnyView(EmptyFoot(area: .oldScreenshots, go: go)) : AnyView(foot(chosen)), footRolls: false) {
+            if !shots.isEmpty { Hint(TCount("old.detail", shots.count)).padding(.top, 2) }
+            if !unread.isEmpty { unreadLine(unread.count) }
+            if shots.isEmpty {
+                EmptyArea(text: T("old.empty"))
+            } else {
+                pickLine(chosen.count, of: shots.count, title: read.isEmpty ? nil : T(allOn ? "expired.selectNone" : "expired.selectAll")) {
                     if allOn { selected.subtract(read) } else { selected.formUnion(read) }
                 }
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 2 : 3), spacing: 6) {
-                ForEach(shots) { cell($0, isUnread: unread.contains($0.id)) }
-            }
-            .padding(.top, read.isEmpty ? 14 : 4)
-            if !shots.isEmpty {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 2 : 3), spacing: 6) {
+                    ForEach(shots) { cell($0, isUnread: unread.contains($0.id)) }
+                }
+                .padding(.top, 4)
                 Hint(T("gesture.hint")).padding(.top, 20)
-                AfterNote()
             }
+            if !unread.isEmpty { Hint(T(nextUnread > 0 ? "old.unread" : "old.unreadable", unread.count)).padding(.top, shots.isEmpty ? 20 : 8) }
+            if !shots.isEmpty { AfterNote() }
         }
         .mediaViewer($viewing)
         .onAppear { if ScreenshotSupport.picks { selected = Set(shots.prefix(2).map(\.id)) } }
@@ -289,19 +308,40 @@ struct OldScreenshotsView: View {
         }
     }
 
-    /// „230 noch nicht gelesen“ und der Knopf zum Nachlesen.
-    private func unreadNote(_ count: Int) -> some View {
-        let next = store.report?.nextUnread(limit: LibraryScanner.screenshotsPerRun).count ?? 0
-        return VStack(alignment: .leading, spacing: 0) {
-            ThinRule().padding(.bottom, 12)
-            Text(T(next > 0 ? "old.unread" : "old.unreadable", count)).lFont(.small).foregroundStyle(LStyle.fg)
-                .fixedSize(horizontal: false, vertical: true)
+    /// So viele Screenshots liest der nächste Tipp.
+    private var nextUnread: Int { store.report?.nextUnread(limit: LibraryScanner.screenshotsPerRun).count ?? 0 }
+
+    /// Angabe links, blauer Befehl rechts, zusammen 44 hoch; bei Bedienhilfen-Schrift untereinander.
+    private func line<Command: View>(_ text: String, @ViewBuilder command: () -> Command) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Text(text).lFont(.small).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            command()
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    }
+
+    private func command(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).lFont(.smallStrong).foregroundStyle(LStyle.link).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// „2 von 212 gewählt“ und daneben „Alle wählen“. `title` nil = noch keiner gelesen, dann lässt sich nicht alles auf einmal wählen.
+    private func pickLine(_ chosen: Int, of all: Int, title: String?, action: @escaping () -> Void) -> some View {
+        line(T("old.picked", chosen, all)) { if let title { command(title, action: action).accessibilityIdentifier("old.all") } }
+    }
+
+    /// „71 noch nicht gelesen“ und daneben „Jetzt lesen“; warum das zählt, steht am Ende der Seite.
+    private func unreadLine(_ count: Int) -> some View {
+        line(T("old.unreadShort", count)) {
             if store.isReading {
-                ShareBar(fraction: store.progress).padding(.vertical, 18)
-            } else if next > 0 {
-                TextLink(title: T("old.readMore", next)) { Task { await store.readMoreScreenshots() } }.disabled(store.isScanning)
+                ShareBar(fraction: store.progress).frame(maxWidth: 120)
+            } else if nextUnread > 0 {
+                command(T("old.readNow")) { Task { await store.readMoreScreenshots() } }.disabled(store.isScanning)
             }
-            ThinRule().padding(.top, next > 0 ? 0 : 12)
         }
     }
 
@@ -310,7 +350,7 @@ struct OldScreenshotsView: View {
         return Tile(item: shot)
             .frame(maxWidth: .infinity)
             .frame(height: 132)
-            .verdict(on ? .goes : .open)
+            .verdict(on ? .goes : .open, size: 22)
             .overlay(alignment: .bottomLeading) {
                 if isUnread {
                     Text(T("old.badge")).font(.custom(LType.strong, fixedSize: 12)).lineLimit(1).minimumScaleFactor(0.7)

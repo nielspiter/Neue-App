@@ -9,8 +9,9 @@ struct SeriesTab: View {
     var body: some View {
         NavigationStack(path: $path) {
             Group {
-                if store.hasAccess { SeriesListView(open: { path.append($0) }) } else { AccessView() }
+                if store.hasAccess { SeriesListView(open: { path.append($0) }, go: { path = [.area($0)] }) } else { AccessView() }
             }
+            .shotReady(.page("series"))
             .startDestinations($path)
         }
     }
@@ -22,18 +23,18 @@ struct SeriesListView: View {
     @Environment(CoreServices.self) private var core
     @State private var busy = false
     let open: (StartRoute) -> Void
+    /// Von der leeren Seite weiter zum nächsten Bereich.
+    let go: (AreaKind) -> Void
 
     var body: some View {
         let series = store.report?.series ?? []
         let proposal = store.report?.proposal(.series) ?? []
         let marked = store.trashItems()
-        LPage(title: T("series.title"), foot: series.isEmpty ? nil : AnyView(foot(series)), footRolls: false, hasMenu: true) {
+        LPage(title: T("series.title"), foot: series.isEmpty ? AnyView(EmptyFoot(area: .series, go: go)) : AnyView(foot(series)), footRolls: false, hasMenu: true) {
             if store.report == nil {
                 ScanningBlock()
             } else {
-                Text(intro(series.count, proposal.count)).lFont(.body).foregroundStyle(LStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-                if !series.isEmpty { Hint(T("series.strokes")).padding(.top, 2) }
+                if series.isEmpty { EmptyArea(text: T("series.empty")) } else { Hint(intro(series.count, proposal.count)).padding(.top, 2) }
                 if !marked.isEmpty { MarkedRow(items: marked) { open(.marked) }.padding(.top, 8) }
                 LazyVStack(alignment: .leading, spacing: 18) {
                     ForEach(series) { s in
@@ -48,13 +49,13 @@ struct SeriesListView: View {
                     deleteAll(proposal).padding(.top, 20)
                     AfterNote()
                 }
+                if let left = store.report?.seriesUnchecked, left > 0 { Hint(T("start.seriesUnchecked", Fmt.number(left))).padding(.top, 20) }
             }
         }
     }
 
     private func intro(_ series: Int, _ photos: Int) -> String {
-        if series == 0 { return T("series.empty") }
-        return series == 1 ? T("series.intro.one", photos) : T("series.intro", series, photos)
+        series == 1 ? T("series.intro.one", photos) : T("series.intro", series, photos)
     }
 
     /// Fest steht nur „Durchsehen“; „Alle löschen“ folgt am Ende der Liste, wenn man alle gesehen hat.
@@ -82,7 +83,7 @@ struct SeriesListView: View {
     }
 }
 
-/// Eine Serie in der Liste: Tag, ein Strich je Bild und Größe, darunter das bleibende Bild mit Haken und bis zu vier von denen, die gehen, mit Papierkorb.
+/// Eine Serie in der Liste: Tag, „6 von 7 weg“, ein Strich je Bild (der schwarze zuerst) und Größe, darunter das bleibende Bild mit Haken und bis zu vier von denen, die gehen, mit Papierkorb.
 private struct SeriesRow: View {
     let series: PhotoSeries
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -91,11 +92,12 @@ private struct SeriesRow: View {
         let away = series.members.enumerated().filter { $0.offset != series.keepIndex }.map(\.element.item)
         VStack(alignment: .leading, spacing: 0) {
             if typeSize.isAccessibilitySize {
-                LineRow(title: SeriesText.title(series), value: size, strongTitle: true, opens: true)
+                LineRow(title: SeriesText.title(series), value: SeriesText.away(series) + ", " + size, strongTitle: true, opens: true)
             } else {
-                HStack(spacing: 10) {
-                    Text(SeriesText.title(series)).lFont(.strong).foregroundStyle(LStyle.fg)
-                    StrokeBar.small(series.strokes)
+                HStack(spacing: 8) {
+                    Text(SeriesText.short(series)).lFont(.strong).foregroundStyle(LStyle.fg)
+                    Text(SeriesText.away(series)).lFont(.tiny).foregroundStyle(LStyle.mute)
+                    StrokeBar.small(series.keptFirst, most: 8)
                     Spacer(minLength: 0)
                     Text(size).lFont(.body).foregroundStyle(LStyle.mute)
                     Chevron()
@@ -138,11 +140,17 @@ private struct SeriesRow: View {
 enum SeriesText {
     /// „Montag, 12. Okt.“
     static func title(_ s: PhotoSeries) -> String { s.date.map { Fmt.weekday($0) } ?? TCount("series.count", s.members.count) }
+    /// „Mo., 12. Okt.“ in der Liste, damit Anzahl und Striche daneben Platz haben
+    static func short(_ s: PhotoSeries) -> String { s.date.map { Fmt.weekdayShort($0) } ?? TCount("series.count", s.members.count) }
+    /// „6 von 7 weg“
+    static func away(_ s: PhotoSeries) -> String { T("series.away", s.deletable().count, s.members.count) }
 }
 
 extension PhotoSeries {
     /// Ein Strich je Bild in der Reihenfolge der Aufnahme: schwarz bleibt, rot geht.
     var strokes: [PassMark] { members.enumerated().map { $0.offset == keepIndex || $0.element.item.isProtected ? .stays : .goes } }
+    /// Dieselben Striche für die Liste: was bleibt immer zuerst, wie das große Bild links.
+    var keptFirst: [PassMark] { strokes.filter { $0 == .stays } + strokes.filter { $0 != .stays } }
 }
 
 /// Kleines Herz: in der Fotos-App als Favorit markiert.

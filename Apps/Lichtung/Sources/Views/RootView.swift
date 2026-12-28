@@ -19,6 +19,8 @@ struct AppRoot: View {
             }
         }
         .tint(LStyle.link)
+        .shotCurtain()
+        .task { await ShotCurtain.shared.giveUp() }
         .fullScreenCover(isPresented: $core.isPaywallPresented) {
             SaldoPaywall { core.isPaywallPresented = false }
         }
@@ -35,6 +37,8 @@ struct RootView: View {
     @State private var startPath: [StartRoute] = []
     @State private var seriesPath: [StartRoute] = []
     @State private var mePath: [MeRoute] = []
+    /// Schon geöffnete Seiten bleiben im Hintergrund stehen, damit sie ihre Stelle behalten.
+    @State private var opened: Set<String> = []
 
     private var isOnMainPage: Bool {
         switch store.tab {
@@ -47,14 +51,14 @@ struct RootView: View {
     var body: some View {
         @Bindable var store = store
         VStack(spacing: 0) {
-            TabView(selection: $store.tab) {
-                StartView(path: $startPath, onPass: { store.showsPass = true })
-                    .toolbar(.hidden, for: .tabBar).tag("start")
-                SeriesTab(path: $seriesPath)
-                    .toolbar(.hidden, for: .tabBar).tag("series")
-                MeView(path: $mePath)
-                    .toolbar(.hidden, for: .tabBar).tag("me")
+            // Kein `TabView`: Dessen Leiste stand beim Start kurz als leere helle Kapsel über dem eigenen Menü, bevor sie sich ausblenden
+            // ließ (Prüfung 28.12.2026, G1).
+            ZStack {
+                main("start") { StartView(path: $startPath, onPass: { store.showsPass = true }) }
+                main("series") { SeriesTab(path: $seriesPath) }
+                main("me") { MeView(path: $mePath) }
             }
+            .onChange(of: store.tab, initial: true) { _, tab in opened.insert(tab) }
             if isOnMainPage { MenuRow(selection: $store.tab, onPass: { store.showsPass = true }) }
         }
         .background(LStyle.bg.ignoresSafeArea())
@@ -80,7 +84,18 @@ struct RootView: View {
         .onAppear(perform: openForPhoto)
     }
 
-    /// Startargument für Bildschirmfotos: gleich die richtige Seite öffnen.
+    /// Eine Hauptseite: entsteht beim ersten Öffnen, danach nur noch aus- und eingeblendet.
+    @ViewBuilder private func main<Page: View>(_ id: String, @ViewBuilder page: () -> Page) -> some View {
+        let isOn = store.tab == id
+        if isOn || opened.contains(id) {
+            page()
+                .opacity(isOn ? 1 : 0)
+                .allowsHitTesting(isOn)
+                .accessibilityHidden(!isOn)
+        }
+    }
+
+    /// Startargument für Bildschirmfotos: gleich die richtige Seite öffnen (den Reiter wählt schon `LibraryStore`).
     private func openForPhoto() {
         switch ScreenshotSupport.startTab {
         case "expired": startPath = [.area(.expired)]
@@ -88,14 +103,9 @@ struct RootView: View {
         case "duplicates": startPath = [.area(.duplicates)]
         case "old": startPath = [.area(.oldScreenshots)]
         case "marked": startPath = [.marked]
-        case "series": store.tab = "series"
         case "serie":
-            store.tab = "series"
             if let first = store.report?.series.first { seriesPath = [.series(first.id)] }
-        case "me": store.tab = "me"
-        case "about":
-            store.tab = "me"
-            mePath = [.about]
+        case "about": mePath = [.about]
         case "pass": store.showsPass = true
         default: break
         }

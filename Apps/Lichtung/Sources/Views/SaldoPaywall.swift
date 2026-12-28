@@ -126,10 +126,12 @@ struct SaldoPaywall: View {
             if proposed > 0, let report = store.report {
                 let free = min(proposed, store.freeLeft)
                 let pictures = Array(FieldArea.all(report).flatMap { $0.items.prefix(2) }.prefix(3))
-                HStack(spacing: SpaceLayout.gap) {
-                    ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(64, least: 48)) }
+                if Self.showsPictures(screen: UIScreen.main.bounds.height) {
+                    HStack(spacing: SpaceLayout.gap) {
+                        ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(64, least: 48)) }
+                    }
+                    .padding(.bottom, 6)
                 }
-                .padding(.bottom, 6)
                 LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 34)
                 // Ein Kontingent, darum ein Balken und kein Strichband.
                 ShareBar(fraction: Double(free) / Double(proposed)).padding(.top, 2).padding(.bottom, 10)
@@ -137,6 +139,10 @@ struct SaldoPaywall: View {
             Hint(T("kern.paywall.free"))
         }
     }
+
+    /// Auf kleinen iPhones ohne Bilder und mit flacheren Karten: Preis, Laufzeit, Ablauf und Kündigung stehen dort ganz über dem Knopf (E5).
+    static func showsPictures(screen: CGFloat) -> Bool { !LStyle.isShort(screen) }
+    static func planHeight(screen: CGFloat) -> CGFloat { LStyle.isShort(screen) ? 60 : 66 }
 
     private func plan(_ offer: PaywallOffer, on: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: LStyle.photoRadius, style: .continuous)
@@ -155,7 +161,7 @@ struct SaldoPaywall: View {
             .foregroundStyle(LStyle.fg)
             .padding(.horizontal, 16)
             .padding(.vertical, large ? 12 : 8)
-            .frame(minHeight: 66)
+            .frame(minHeight: Self.planHeight(screen: UIScreen.main.bounds.height))
             .background(shape.fill(on ? LStyle.tint : LStyle.bg))
             .overlay(shape.strokeBorder(on ? LStyle.acFill : LStyle.line, lineWidth: on ? 2 : 1))
             .contentShape(shape)

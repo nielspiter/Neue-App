@@ -19,6 +19,7 @@ struct MediaViewer: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+                .shotReady(.viewer)
             if let player {
                 VideoPlayer(player: player)
                     .ignoresSafeArea(edges: .bottom)

@@ -18,7 +18,10 @@ enum UITestSupport {
     static func scrollDownIfAsked() async {
         guard UserDefaults.standard.bool(forKey: "shotBottom") else { return }
         func scrolls(_ view: UIView) -> [UIScrollView] { ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrolls) }
-        for _ in 0..<6 {
+        // Lange Seiten wachsen beim Rollen. Fertig ist es, wenn das Ende zweimal hintereinander an derselben Stelle liegt.
+        defer { ShotCurtain.shared.arrived(.bottom) }
+        var last: CGFloat?
+        for _ in 0..<20 {
             try? await Task.sleep(nanoseconds: 500_000_000)
             let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
             // Liegt etwas darüber (Bezahlseite, Durchgang), ist nur das gemeint.
@@ -29,6 +32,8 @@ enum UITestSupport {
             guard let longest else { continue }
             let end = longest.contentSize.height - longest.bounds.height + longest.adjustedContentInset.bottom
             longest.setContentOffset(CGPoint(x: 0, y: end), animated: false)
+            if let last, abs(last - end) < 1 { return }
+            last = end
         }
     }
 

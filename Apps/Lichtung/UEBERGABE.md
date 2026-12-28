@@ -3,7 +3,17 @@
 Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/speicher-leitbild` (von hebc7k) · Koordination auf `cznay1`
 (koordination/projektseite/projekte/speicher.json, entscheidungen/speicher.md, HUERDEN.md).
 
-## Stand 27.12.2026 (sechster Durchgang, Nachprüfung N1–N3, K1–K7) – ZUERST LESEN
+## Stand 27.12.2026 (siebter Durchgang, F1–F5, E1–E6, G1) – ZUERST LESEN
+- **Farben je Bereich fest** (`LStyle.tone(_:)`), nicht nach Rang. `SpaceBand.selected` macht den gewählten Abschnitt höher.
+- **Leerer Bereich**: `EmptyArea` + `EmptyFoot` (`Style/EmptyPage.swift`). Der Hauptknopf führt über `StartView.next` nur zu einem Bereich, nie zum Löschen.
+- **Kein `TabView` mehr** (`RootView.main`): Seiten entstehen beim ersten Öffnen und bleiben dann stehen.
+- **Kleine iPhones** (Höhe unter 700, `LStyle.isShort`): Bezahlseite ohne Bilder, Start mit niedriger Vorschau, Bordkarte als `BoardingStub`.
+- **Fotos** löst der fertige Zustand aus (`ShotCurtain`): neue Ansichten mit `.shotReady(...)` melden, sonst hebt sich der Vorhang erst nach 12 s.
+  `-shotState areaEmpty` leert nur den gezeigten Bereich.
+- **Eigene Wahl bleibt nach Rückgängig** (`choose` ändert auch `passHistory`); Verschontes zählt nicht in `proposal`. `ReadingCache.version` = 6.
+- Garantie und Gültigkeit über Monate oder Jahre werden nie als „vorbei“ vorgeschlagen (`ExpiryParser`).
+
+## Stand 27.12.2026 (sechster Durchgang, Nachprüfung N1–N3, K1–K7)
 - **„Doch behalten“** läuft über `LibraryStore.rescue`, nicht über `keep`: Es gilt auch in allen Ständen von `passHistory`.
 - **„Sicher vorbei“ nur bei höchstens einer Strecke** (`SureRule.isOneWay`): nach dem Ziel darf kein Ort mehr folgen. Neue Orte auch in `sameTown` eintragen.
 - **Monat mit zweistelligem Jahr** („12/27“, „Dez 27“) zählt in `ExpiryParser.furthestDay`. `ReadingCache.version` = 5: Screenshots werden einmal neu gelesen.
