@@ -8,15 +8,15 @@
 "ok": true
 },
 "Laechelcheck": {
-"sha": "d52f1c23ae5a9d6d94c7501194467954c14331ab",
+"sha": "2b8776b266ef62a4c5b2db0dcd6c8fc5b9868a82",
 "ok": true
 },
 "Gruenteller": {
-"sha": "7b174f2d1d894e76c6928debfcea309668225c1a",
+"sha": "a9fd73cedba089f7632380e71a885dcb21da4d34",
 "ok": true
 },
 "Haarbild": {
-"sha": "7c954e5f8fbd966530c5afe102214624e64e38ea",
+"sha": "208ff42eea2b607671a3099d066d575645765025",
 "ok": true
 },
 "Stilfaden": {
@@ -36,11 +36,11 @@
 "ok": true
 },
 "Menuewahl": {
-"sha": "aabfbdce1f317ef65372ce12c6cc1af64b532b50",
+"sha": "e4f5d3617ec4b8bb687bff5bf405c05087226f35",
 "ok": true
 },
 "Formwerk": {
-"sha": "1cda4342ea98fc080049ffb7376d4c4628bfae71",
+"sha": "f9c0b01590e882d4945434f39738466b8c61b5db",
 "ok": true
 },
 "Rotstift": {
@@ -48,63 +48,63 @@
 "ok": true
 },
 "Wandklar": {
-"sha": "d3d93edfb09650f84dd801c83e706c3dd95ecd77",
-"ok": false
+"sha": "bb1a383315f98e300b29931ca8f8162b37261a44",
+"ok": true
 },
 "Handfest": {
-"sha": "479672eb98c4742399f1ff5a85db8d0dbbf68ad2",
+"sha": "ac58b1d69f066f461da2df42eb2b09ef91e41c01",
 "ok": true
 },
 "Schaltpult": {
-"sha": "7f113696714eca42adc70a91de42fb19ccd4f20d",
-"ok": false
+"sha": "5827d32702313df583abbf01f9045809d2dd8378",
+"ok": true
 },
 "Fangbuch": {
-"sha": "0af95df05fece5a028e7c42cb927450de8ae09bc",
-"ok": false
+"sha": "06594b10659e74c628639b4efc79d3ba65c7b997",
+"ok": true
 },
 "Rezeptheft": {
-"sha": "b0d6f8f2d545dc94c3cb7721c06848fcc1a76ffc",
-"ok": false
+"sha": "4d78de4e013ce9ae3305a7bf1db972fa27b55247",
+"ok": true
 },
 "Wiederwert": {
-"sha": "d9deae01fdebd8f0a05efed58c3eaf9928020a9e",
-"ok": false
+"sha": "6fd52bf91e7e50995638639355df44c9890a4526",
+"ok": true
 },
 "Fundwert": {
 "sha": "74a4b52d1ccc99caa1cbff4c0adc62194cd3defd",
 "ok": true
 },
 "Ketoblick": {
-"sha": "8102bcd537ee22823f1d6e0ad636311700f3faf5",
+"sha": "fb9339ea4f19907f7c706b92e577353d982ebcef",
 "ok": true
 },
 "Kartenwert": {
-"sha": "2e6fa3c500e17535dcf0d91e4c5aa002ab55b5f6",
+"sha": "ca383cbe3a64c520f3b4a351262ec88e180b1ea3",
 "ok": true
 },
 "Astrologie": {
-"sha": "f70729c3cef8443412c6d1c1da3e2bf4111321da",
-"ok": false
+"sha": "8815e380ccc668f0e7852c210d46159b8935e20e",
+"ok": true
 },
 "Preiswacht": {
-"sha": "2afe688064a970171e576b35fbf0363cc8052454",
-"ok": false
+"sha": "2e09536c06df86d317955c4aa8731b56d2def5d9",
+"ok": true
 },
 "BibelGlaube": {
-"sha": "711640e514bc729c0746909d207b05328c94adab",
-"ok": false
+"sha": "4eaef655f96183d5139627e526ba0ff852c7e187",
+"ok": true
 },
 "Hausakte": {
-"sha": "7393c7a07ca8596fbd4a8181760bbdb5c617a935",
+"sha": "eaab3353c1c134710b60f9aaf87a37aa8f6bdf93",
 "ok": true
 },
 "Hausrunde": {
-"sha": "73cc3d7d1d0bcc505746a5fb956c468d4c9398ea",
+"sha": "7cf5fae3055bb62a369d6038511d89188a4744e5",
 "ok": true
 },
 "MedizinWissen": {
-"sha": "99165599987851adf2e1dd0711cefd4cda440af0",
+"sha": "caec8e4fe08180234ffe353a9ccbd2abc28ecc35",
 "ok": true
 },
 "Paketlotse": {
@@ -112,19 +112,19 @@
 "ok": true
 },
 "Pulsbuch": {
-"sha": "915941260881fa7c4241e2be65d005accdc1803b",
+"sha": "db521d1a39869ca2937a0cbd7dc236cf7a845ec3",
 "ok": true
 },
 "Startbahn": {
-"sha": "003a9f9e45a1ef114cac8a4ead3a95da197da0df",
+"sha": "1ea950edfce7ed362dcdc34a2b69db9f1d4ac2af",
 "ok": true
 },
 "Monatsrest": {
-"sha": "6828c17ef52fb086a1e33949b108fc061aa388af",
-"ok": false
+"sha": "57a56aa9ff05dc035a67d3ba84c41deabdb591fd",
+"ok": true
 },
 "Boerse": {
-"sha": "e93b478cfac0045d8151a263bf00384c774503e3",
+"sha": "c8e4979c05028136921633d92fbe2e57311b6726",
 "ok": true
 },
 "Zyklus": {
@@ -132,11 +132,11 @@
 "ok": true
 },
 "JagdKarte": {
-"sha": "1f6734bd82e0c12e5ac1ba988ed59faf16090fc4",
-"ok": false
+"sha": "79b68eb9f625d382587fa6cb7fa97e2a8e857174",
+"ok": true
 },
 "Lichtung": {
-"sha": "681d9da83dc8426829ab085d75ebbed5fcc78aba",
+"sha": "6b08f1545a5239022ae3c0f1cc26eedaf292ed9b",
 "ok": false
 },
 "Pendelplan": {
@@ -148,8 +148,8 @@
 "ok": true
 },
 "Zeilenweise": {
-"sha": "864281cc02679eb7407344231d3adf25db49c12d",
-"ok": false
+"sha": "fe45ef3dd48c677eb83de28111bd83b9c4f4a348",
+"ok": true
 },
 "Blattkunde": {
 "sha": "a71eb6fc6635ac9c4dbd145b34350da60973c35a",
@@ -158,5 +158,25 @@
 "Restitu": {
 "sha": "7e40d5f3dd84ba64710c9943cd8d81921fe9d701",
 "ok": true
+},
+"Verabredet": {
+"sha": "9d59d70825d72858bfd719549e9bf5d54f43b14e",
+"ok": true
+},
+"Wortfang": {
+"sha": "376a37d537176d38283818d9581e07ad4fbf1bb7",
+"ok": true
+},
+"Heimtunnel": {
+"sha": "67aa1eeaf25d3fc45f7a4ce909ee355b683f96e4",
+"ok": true
+},
+"Lichtprobe": {
+"sha": "ebdb162b4b69fdbd6079fa3f9dd7ee65903af888",
+"ok": true
+},
+"Vorfahrt": {
+"sha": "09cf9c346e5278dfac45bd50f189da56b9227490",
+"ok": false
 }
 }

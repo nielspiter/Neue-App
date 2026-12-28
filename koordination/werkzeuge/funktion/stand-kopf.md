@@ -10,5 +10,7 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 4. Danach die Aufgaben ohne Umbau (Spalte „Offen“) und die eigenen Vorteile aus `design-elemente/VORTEILE.md` nach `1_BAUEN.md`.
 5. Vor TestFlight, nicht vorher: Kennungen und App-Gruppen der neuen Erweiterungen bei Apple, Eintrag in `scripts/asc_faehigkeiten.json`; neue Bildschirmfotos.
 
+„Mac-Test“ umfasst auch Läufe auf den Macs von GitHub (seit 28.12. abends, Zweige `claude/pruef-<app>-end`).
+
 | App | Letzter Commit | Nachprüfung | Mac-Test | Offen |
 |---|---|---|---|---|
