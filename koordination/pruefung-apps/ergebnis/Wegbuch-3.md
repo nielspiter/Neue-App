@@ -160,3 +160,52 @@ Zusätzlich 37: Eingang ohne Ablesen.
 - Ergebnis beider Läufe, Fotos einsammeln und ansehen, besonders 33 bis 37.
 - k18: Auf der Hilfeseite fehlt die E-Mail-Adresse (Sache des Inhabers).
 - Die offenen Punkte aus Lauf 3 und die Grenze aus Lauf 4 gelten weiter.
+
+---
+
+# Nachtrag Lauf 7: Messabweichung geprüft (28.12.2026)
+
+**Stand:** `claude/fahrtenbuch-leitbild`, Commit `ab5aa1fc697118cd6be24be32bd8f26226dbc0db`.
+**Prüflauf:** `claude/pruef-wegbuch7`, Commit `25e13e42522bde2369c7462fff12fa64e0c153b5`. CI 52219771111, Fotosatz 52219770799, beide gestartet, Ergebnis offen. Die Läufe 52215826332 und 52215825604 sind abgebrochen; ob ihr App-Bau schon begonnen hatte, ist vor dem Abbruch nicht noch einmal nachgesehen worden.
+**Lokal (Linux):** 178 Tests in Berlin, New York und Indien. Rot ist nur `testPdfContainsData`, weil dort kein PDF entsteht. 16 weitere Tests laufen nur auf dem Mac. Nach den Läufen in New York und Indien kamen noch zwei Prüfungen in bestehende Tests, diese liefen nur in Berlin. Die Ansichten sind nur auf Schreibfehler geprüft, seit Lauf 2 hat sie kein Mac übersetzt.
+
+## Änderungen
+| Punkt | Änderung | Test |
+|---|---|---|
+| Bestätigen | Seite „Unterschied zum Tacho“: „Keine Fahrt vergessen, nur Messabweichung“ bei kleinen Unterschieden. Dazu „Fahrt nachtragen“ (nur wenn der Tacho mehr zeigt) und „Stand berichtigen“, über der Grenze nur diese beiden. Weg dorthin vom Eingang („Unterschiede ansehen“) und vom Bericht | Regel: `testOnlySmallDifferencesCanBeChecked`; Knöpfe nur gelesen |
+| Nichts umgerechnet | Die Bestätigung ist eine eigene Zeile im Buch. Fahrten, Stände und Summen bleiben | `testEveryStateOfTheInboxAfterChecking`, `testCheckIsNamedInReportAndLogOfAClosedMonth` |
+| PDF und CSV | Der Unterschied bleibt stehen, dazu „Geprüft am …: keine Fahrt vergessen, nur Messabweichung (eigene Angabe).“ | CSV und Text geprüft; PDF nutzt denselben Text, nur gelesen |
+| Abgeschlossener Monat | Alle früheren Zeilen bleiben gleich, dazu eine Zeile mit Zeitpunkt im Änderungsprotokoll des Monats, in dem der Abschnitt endet | `testCheckIsNamedInReportAndLogOfAClosedMonth` |
+| Wegfall | Fahrt geändert, gelöscht oder nachgetragen, Stand berichtigt oder dazwischen abgelesen: Die Bestätigung fällt weg, mit eigener Protokollzeile. Zweck oder Ziel ändern lässt sie stehen | `testCheckFallsAwayWhenTheSectionChanges` (sechs Änderungen) |
+| Rückgängig | Als Korrekturzeile, danach erneut möglich | derselbe |
+| Sicherung | Mit und ohne Bestätigung einlesbar | `testBackupWithAndWithoutChecks` |
+
+**Gegenprobe:** acht Stellen einzeln zurückgenommen, zu jeder wird ein Test rot. Zwei blieben zuerst grün (Lücke im selben Abschnitt, „lückenlos“ beim Monat selbst); dafür sind Prüfungen ergänzt.
+**Alte Tests:** unverändert.
+
+## Die Grenze
+Etwa 1 km plus 2 % der gemessenen Strecke seit dem letzten abgelesenen Stand, dazu bis 1 km für das Runden gerechneter Stände, höchstens 10 km.
+Das ist enger als der Vorschlag (2 km oder 3 %). Grund: Genau ab dieser Grenze zeigt die App den Unterschied als fehlende Kilometer. Mit 3 % hieße dasselbe Stück zugleich „Hier fehlen … km“ und „nur Messabweichung“.
+**Folge:** Zwischen 2 und 3 % sagt der Lückentext weiter, es könne ein Messfehler sein, bestätigen lässt es sich dort aber nicht. Auch 2 km auf 10 km Strecke gelten als Lücke.
+**Grenze der Aussage:** Eine vergessene kurze Fahrt kann in der Abweichung stecken. Deshalb steht überall „eigene Angabe“.
+
+## Zustandstabelle, Ergänzung
+| Zustand nach dem Bestätigen | Überschrift | Zeile darunter | Unter dem Monatsbild |
+|---|---|---|---|
+| Abgelesen, alle Unterschiede bestätigt | **Alles im Buch, n Messabweichungen geprüft** | – | im Dezember |
+| Abgelesen, dazu eine Lücke im früheren Monat | Alle Fahrten eingeordnet | November: … km fehlen | im Dezember |
+| Ungelesen, Unterschiede bestätigt | Alle Fahrten eingeordnet | Ob eine fehlt, zeigt der nächste abgelesene Tachostand | im Dezember |
+| Ungelesen, dazu eine Lücke im früheren Monat | Alle Fahrten eingeordnet | beide Zeilen | im Dezember |
+| Zurückgenommen oder weggefallen | wie vor dem Bestätigen | wie vorher | wie vorher |
+
+## Entscheidungen
+- Gezählt wird im ganzen Buch. Solange irgendwo eine Bestätigung gilt, steht nirgends „lückenlos“, auch nicht bei einem Monat ohne Unterschied.
+- Bestätigt wird der Abschnitt zwischen zwei abgelesenen Ständen, nicht der einzelne Unterschied darin.
+- Unter der Seite steht: „Ob sie genügt, entscheidet das Finanzamt.“
+
+## Bilder
+Zusätzlich 38 (Eingang nach dem Bestätigen) und 39 (Liste mit „Rückgängig“). 35 zeigt die Liste mit dem Knopf.
+
+## Offen
+- Ergebnis beider Läufe, Fotos einsammeln und ansehen, besonders 33 bis 39.
+- Die offenen Punkte der früheren Läufe gelten weiter.
