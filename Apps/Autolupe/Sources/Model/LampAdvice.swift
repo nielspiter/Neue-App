@@ -26,7 +26,11 @@ enum LampAdvice: String, Sendable, CaseIterable {
         let text = WarningLamp.cleaned(name)
         if WarningLamp.isCharge(name) || WarningLamp.matches(text, turtle) { return .charge }
         let isOff = WarningLamp.matches(text, off)
-        return rows.first { WarningLamp.matches(text, $0.1) && ($0.0 != .stabilityOff || isOff) }?.0
+        // Sitzheizung („Calentador de asiento“) und heiße Bremse („Brake disc glowing“) sind kein Vorglühen.
+        let isOtherHeat = WarningLamp.matches(text, seatOrBrake)
+        return rows.first {
+            WarningLamp.matches(text, $0.1) && ($0.0 != .stabilityOff || isOff) && ($0.0 != .glow || !isOtherHeat)
+        }?.0
     }
 
     /// „ABS und ESP“ steht für die Regelung, „Reifen“ vor „Verschleiß“, Abgas vor Motor.
@@ -48,6 +52,7 @@ enum LampAdvice: String, Sendable, CaseIterable {
     private static let turtle = #"schildkrote|turtle|tortue|tortuga|tartaruga|schildpad|\bzolw"#
     private static let light = #"(?:abblend|fern|stand|brems|ruck|tagfahr|nebel|kennzeichen)\w*(?:licht|leucht)|scheinwerfer|blinker|head ?(?:light|lamp)|(?:tail|fog|turn|brake|reversing) ?(?:light|lamp|signal)|\bphares?\b|clignotants?$|\bfaros?\b|\bfar[io]\b|\bfarois\b|\bfarol\b|koplamp|achterlicht|dimlicht|grootlicht|reflektor|swiatl"#
     private static let glowNames = #"vorgluh|\bglow|prechauff|calentador|precalent|candelette|preriscald|preaquec|voorgloei|swiec\w* zarow"#
+    private static let seatOrBrake = #"sitz|\bseat|siege|asiento|sedil|assento|\bbanco|stoel|fotel|siedze|brems|\bbrak|\bfrein|\bfren|freio|travao|travoes|\brem(?:schij|blok|men)|hamul"#
     private static let lightControls = #"(?:fern|kurven|abbiege|abblend)licht\w*(?:assist|automat|regel)|(?:fernlicht|licht) assist|leuchtweit|kurvenlicht|abbiegelicht|(?:high|main) ?beam assist|automatic high ?beam|headl\w+ (?:level|range|adjust)|(?:cornering|bending) light|adaptive (?:front|head|light)|\bafs\b|matrix"#
         + #"|feux? (?:de route )?(?:adaptatif|automatique|directionnel)|(?:correct\w*|reglage) (?:de |des |de la )?(?:portee|phares)|faros? (?:adaptativ|direccional)|(?:regulacion|ajuste) (?:de )?(?:los )?faros|asistente de luces|fari adattiv|(?:regolazione|assetto) (?:dei )?fari|assistente (?:abbaglianti|maximos)|farois adaptativ|regulacao (?:dos )?farois"#
         + #"|koplamp(?:hoogte|verstel)|bochtverlichting|adaptieve koplamp|grootlichtassist|asystent swiatel|swiatla (?:adaptacyjne|skretne)|doswietlanie|(?:regulacja|poziomowanie) (?:swiatel|reflektorow)"#

@@ -1098,6 +1098,16 @@ final class PruefungTests: XCTestCase {
         XCTAssertEqual(LampSign(name: "Tür nicht geschlossen", color: "red").note, .opening)
     }
 
+    /// Sitzheizung und heiße Bremse bekommen nicht den Satz zum Vorglühen.
+    func testSeatHeaterAndGlowingBrakeAreNotPreheating() {
+        for name in ["Calentador de asiento", "Brake disc glowing", "Glowing brakes", "Seat glow indicator", "Bremse glow"] {
+            XCTAssertNotEqual(LampAdvice.named(name), .glow, name)
+        }
+        for name in ["Vorglühlampe", "Glow plug", "Calentadores", "Luz de precalentamiento"] {
+            XCTAssertEqual(LampAdvice.named(name), .glow, name)
+        }
+    }
+
     /// K2, K4: Kamera, Steller und Vorglühen sind keine Glühbirne.
     @MainActor
     func testLightControlsAndGlowPlugAreNoBulb() throws {
