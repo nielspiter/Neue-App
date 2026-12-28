@@ -103,9 +103,6 @@
 "auth.risk.medium" = "Hard to say for sure";
 "auth.risk.high" = "Careful, often copied";
 "auth.disclaimer" = "Whether it is an original or a reproduction cannot be settled from photos, only on the object itself.";
-"check.found" = "Visible in the photo";
-"check.unclear" = "Partly visible";
-"check.not_visible" = "Not photographed yet";
 "check.check" = "Mark as checked";
 "check.uncheck" = "Unmark as checked";
 "check.why" = "Why does it matter?";
@@ -160,7 +157,7 @@
 "detail.delete.confirm" = "Delete object with all photos?";
 "detail.appraised" = "Appraisal: %@";
 "detail.checklist" = "Details checklist";
-"detail.checklist.hint" = "Tick off what you've checked on the object and attach a photo to the most important points. This builds your file for the appraiser.";
+"detail.checklist.hint" = "Tick off what you have checked. Photos go into your file for the appraiser.";
 "detail.checklist.empty" = "There are no further details to check for this object.";
 "detail.flea" = "From the flea market";
 "detail.flea.asking" = "Asked";
@@ -313,13 +310,13 @@
 "scan.extra.signature.hint" = "Optional: stamp, hallmark, signature or label as sharp as possible.";
 "flea.bar.asking" = "asking price";
 "core.consent.title" = "Before we look at your piece";
-"core.consent.send.title" = "The photos of your piece go to %@";
+"core.consent.send.title" = "Your photo goes to %@";
 "core.consent.send.detail" = "Only so the AI can assess mark, period and value. The transfer is encrypted via our relay service at Cloudflare, without location or camera data, together with your answer about your situation (e.g. inheritance or flea market). We do not store the photos or use them for training. The AI service may retain requests briefly.";
-"core.consent.local.title" = "Your collection stays with you";
+"core.consent.local.title" = "Your collection stays here";
 "core.consent.local.detail" = "Estimaro saves your collection, evidence photos, notes and appraisal values only on this iPhone. There is no account.";
 "core.consent.control.title" = "You can withdraw anytime";
 "core.consent.agree" = "Got it, photograph the piece";
-"core.capture.private" = "The photos go to the AI service only for the assessment. We do not store them or use them for training; the service may retain requests briefly. Your collection stays on your iPhone.";
+"core.capture.private" = "The photos go to the AI service only for the assessment. We do not store them.";
 "core.onboarding.price" = "%1$d assessments are free. After that Estimaro costs %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "core.onboarding.price.free" = "%d assessments are free. You see the subscription price before anything is charged.";
 "result.refine" = "Know more? Add mark, material or size";
@@ -1057,7 +1054,6 @@
 "split.gets" = "Goes to: %@";
 "split.nobody" = "Nobody yet";
 "split.wished" = "Wanted by: %@";
-"split.novalue" = "Value unclear, not counted";
 "split.assign" = "Assign";
 "split.who.wishes" = "Who would like it?";
 "split.who.gets" = "Who gets it?";
@@ -1130,7 +1126,6 @@
 "ask.at.value" = "Does this lower the value?";
 "ask.at.age" = "Does this say anything about its age?";
 "ask.at.hidden" = "What should I look for there?";
-"inv.shelf.read" = "Blue runs from the lowest to the highest price.";
 "flea.paid" = "Paid: %@";
 
 /* 28.12.2026: Klärung vor dem Verkauf, Beispiele, Aufteilen mit offenen Stücken, Metallwert */
@@ -1165,7 +1160,6 @@
 "backup.unreadable" = "%d entries were damaged and are missing.";
 "backup.unreadable.one" = "One entry was damaged and is missing.";
 "photos.more" = "More photos";
-"split.unknown" = "unknown";
 "split.foreign" = "Other currency (%@), not counted";
 "split.missing" = "%1$@: no value yet, with %2$@";
 "split.missing.foreign" = "%1$@: in another currency (%2$@), with %3$@";
@@ -1184,3 +1178,20 @@
 "clear.sell.open" = "The assessment names no way to sell this piece.";
 "guide.clear.s5.h" = "Excavation finds and old cultural property";
 "guide.clear.s5.b" = "Old coins, brooches, lamps, vessels or icons may be excavation finds or protected cultural property. Rules on reporting, ownership, export and selling differ by country. Ask the heritage or culture authority and note where the piece comes from.";
+
+/* 28.12.2026, Gestaltung: Zustimmung, Stand, Aufteilen mit fehlendem Wert */
+"core.consent.send.lead" = "Encrypted, without location or camera data.";
+"core.consent.store.title" = "We do not store it";
+"core.consent.store.lead" = "%@ may retain requests briefly to detect misuse.";
+"core.consent.local.lead" = "Only on this iPhone, no account.";
+"core.consent.control.detail" = "You can withdraw your consent anytime in the profile.";
+"core.consent.fine" = "No photo is sent without your consent.";
+"flea.genuine.limit" = "If it is genuine, it is worth it up to %@.";
+"flea.small" = "A suggestion, not a promise. A photo uses one assessment.";
+"split.value.missing" = "No value yet";
+"split.value.enter" = "Enter value";
+"split.value.enter.for" = "Enter value: %@";
+"split.value.title" = "What is it worth?";
+"split.value.message" = "Enter what you think is right, for example from sold listings or an appraisal. Your value replaces the estimate.";
+"split.fair.open" = "A fair share would be %@ so far.";
+"split.wait" = "Evening out is only possible once every assigned object has a value.";

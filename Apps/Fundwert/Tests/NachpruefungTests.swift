@@ -421,7 +421,7 @@ final class NachpruefungTests: XCTestCase {
         let text = Teilung.text(items, [anna, bernd], currency: "EUR")
         XCTAssertTrue(text.contains("Gemälde: noch ohne Wert, bei Bernd"), text)
         XCTAssertFalse(text.contains(T("split.even")), text)
-        XCTAssertTrue(text.contains(T("split.even.open")), text)
+        XCTAssertTrue(text.contains(T("split.wait")), "ohne Wert gibt es noch keinen Ausgleich: " + text)
         XCTAssertFalse(Teilung.isComplete(items, [anna, bernd]))
         XCTAssertEqual(Teilung.evenText(Array(items.prefix(2)), [anna, bernd]), T("split.even"))
         XCTAssertEqual(Teilung.evenText([items[0], items[1], item("Teller", 20, "")], [anna, bernd]), T("split.even.open"), "noch nicht zugeteilt")
@@ -432,7 +432,7 @@ final class NachpruefungTests: XCTestCase {
         let items = [item("Vase", 200, "A"), item("Gemälde", nil, "B")]
         XCTAssertEqual(Teilung.lines(items, [anna, bernd]).last?.openCount, 1)
         let text = Teilung.text(items, [anna, bernd], currency: "EUR")
-        XCTAssertTrue(text.contains(T("split.sum", T("split.unknown"))), text)
+        XCTAssertTrue(text.contains(T("split.value.missing")), text)
         XCTAssertNil(text.range(of: "(^|[^0-9.,])0\\s*€", options: .regularExpression), text)
     }
 
@@ -443,7 +443,7 @@ final class NachpruefungTests: XCTestCase {
         let foreign = try XCTUnwrap(items.first { $0.id == franc.id })
         XCTAssertEqual(foreign.offen, T("split.foreign", "CHF"))
         XCTAssertNil(items[0].offen)
-        XCTAssertEqual(item("Gemälde", nil, "").offen, T("split.novalue"))
+        XCTAssertEqual(item("Gemälde", nil, "").offen, T("split.value.missing"))
         let text = Teilung.text([item("Vase", 200, "A"), item("Kreuz", nil, "B", foreign: "CHF")], [anna, bernd], currency: "EUR")
         XCTAssertTrue(text.contains("Kreuz: in anderer Währung (CHF), bei Bernd"), text)
     }

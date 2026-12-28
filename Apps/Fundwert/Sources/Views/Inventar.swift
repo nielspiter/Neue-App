@@ -50,6 +50,8 @@ enum Inv {
     static let offen = dynamic(0x7A8594, 0x9AA3B0)
     static let good = dynamic(0x1E8E5A, 0x45C486)
     static let bad = dynamic(0xC8372D, 0xFF6B5E)
+    /// Schrift „Wert fehlt“ beim Aufteilen (auf Weiß 5:1).
+    static let fehlt = dynamic(0xA86400, 0xF0B93A)
     /// Eckenradius der Karten.
     static let radius: CGFloat = 20
     /// Seitenrand aller Bildschirme.
@@ -546,12 +548,15 @@ struct Leiste: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var auswahl: String
 
+    /// Kennung, Schlüssel des Titels und Zeichen je Reiter.
+    static let reiter: [(id: String, titel: String, art: Leistenzeichen.Art)] = [
+        ("discover", "tab.start", .start), ("questions", "tab.questions", .fragen),
+        ("collection", "tab.collection", .sammlung), ("profile", "tab.profile", .profil)
+    ]
+
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            reiter("discover", T("tab.start"), .start)
-            reiter("questions", T("tab.questions"), .fragen)
-            reiter("collection", T("tab.collection"), .sammlung)
-            reiter("profile", T("tab.profile"), .profil)
+            ForEach(Self.reiter, id: \.id) { reiter($0.id, T($0.titel), $0.art) }
         }
         .padding(.top, 4)
         .overlay(alignment: .top) { Rectangle().fill(Inv.line).frame(height: 1) }

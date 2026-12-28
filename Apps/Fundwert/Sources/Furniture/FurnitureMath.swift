@@ -244,7 +244,7 @@ enum Selling {
         var lines = [T("mw.export.header")]
         for piece in pieces {
             guard let analysis = piece.effectiveAnalysis else { continue }
-            let v = analysis.value.asIs.normalized
+            let v = wert(piece) ?? analysis.value.asIs.normalized
             let aiMaker = [analysis.piece.designer, analysis.piece.maker].first(where: { !$0.isEmpty }) ?? ""
             let maker = piece.ownMaker.isEmpty ? aiMaker : piece.ownMaker
             let era = piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra
@@ -254,7 +254,8 @@ enum Selling {
                        piece.purchasePrice > 0 ? Money.plain(piece.purchasePrice) : "",
                        piece.purchaseDate.map(Datum.kurz) ?? "",
                        // Messlatte Nr. 37: Sicherheit von Wert und Einordnung wandert mit in den Export.
-                       piece.beispiel ? T("export.example") : FurnitureCertainty.title(analysis.valueConfidence, photoCount: piece.photoCount),
+                       piece.beispiel ? T("export.example") : piece.checkedValue > 0 ? T("export.source.checked")
+                        : FurnitureCertainty.title(analysis.valueConfidence, photoCount: piece.photoCount),
                        FurnitureCertainty.title(analysis.attributionConfidence, photoCount: piece.photoCount)]
             lines.append(row.map { "\"" + $0.replacingOccurrences(of: "\"", with: "'") + "\"" }.joined(separator: ";"))
         }
@@ -279,8 +280,15 @@ enum Selling {
         var currency = "EUR"
     }
 
-    private static func isUnclear(_ piece: Piece) -> Bool {
-        FurnitureCertainty.level(piece.analysis?.valueConfidence ?? "low", photoCount: piece.photoCount) == "low"
+    /// Der Wert, mit dem gerechnet wird: selbst nachgesehen, sonst die Schätzung mit dem selbst gewählten Zustand. `nil` ohne Auswertung.
+    static func wert(_ piece: Piece) -> PriceEstimate? {
+        guard let value = piece.effectiveAnalysis?.value.asIs.normalized else { return nil }
+        let own = piece.checkedValue
+        return own > 0 ? PriceEstimate(low: own, typical: own, high: own, currency: value.currency) : value
+    }
+
+    static func isUnclear(_ piece: Piece) -> Bool {
+        piece.checkedValue <= 0 && FurnitureCertainty.level(piece.analysis?.valueConfidence ?? "low", photoCount: piece.photoCount) == "low"
     }
 
     /// Entscheidung setzen oder ändern: Was nur zu einem Verkauf gehört, fällt weg, wenn nicht mehr verkauft wird.
@@ -301,6 +309,7 @@ enum Selling {
         if piece.decision == .sold {
             return piece.soldPrice > 0 ? T("piece.sold.for", Geld.format(piece.soldPrice, currency: range.currency)) : T("mw.decision.sold")
         }
+        if piece.checkedValue > 0 { return T("detail.checked", Geld.format(piece.checkedValue, currency: range.currency)) }
         return isUnclear(piece) ? T("export.value.unclear", Geld.range(range)) : T("inventory.estimated", Geld.range(range))
     }
 
@@ -326,8 +335,8 @@ enum Selling {
                 s.unclear += 1
                 continue
             }
-            // Mit dem selbst gewählten Zustand, wie in der Liste und im Stück.
-            if let v = piece.effectiveAnalysis?.value.asIs.normalized {
+            // Mit dem eigenen Wert oder dem selbst gewählten Zustand, wie in der Liste und im Stück.
+            if let v = wert(piece) {
                 guard v.currency == s.currency else {
                     s.foreign += 1
                     continue

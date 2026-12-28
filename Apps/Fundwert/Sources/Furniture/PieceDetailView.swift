@@ -22,6 +22,7 @@ struct PieceDetailView: View {
     /// Text und Termin der Erinnerung nur, wenn iOS sie wirklich geplant hat.
     @State private var reminderSet = false
     @State private var showAssign = false
+    @State private var showValue = false
     @Query(sort: \Heir.createdAt) private var heirs: [Heir]
 
     private let answers = OnboardingStore.load()
@@ -78,6 +79,7 @@ struct PieceDetailView: View {
                 persist()
             }
         }
+        .eigenerWert(isPresented: $showValue, wert: piece.checkedValue) { piece.checkedValue = $0; persist() }
         .confirmationDialog(T("mw.detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("mw.detail.delete"), role: .destructive) {
                 Reminders.cancel(["listed-" + piece.id.uuidString])
@@ -104,6 +106,14 @@ struct PieceDetailView: View {
                 VStack(spacing: 0) {
                     Rectangle().fill(Inv.line).frame(height: 1)
                     if !piece.beispiel { decisionRow }
+                    if !piece.beispiel, piece.decision != .sold, piece.checkedValue > 0 || Selling.isUnclear(piece) {
+                        // Ohne sichere Schätzung trägt der Mensch selbst ein, was es wert ist; ein eigener Wert bleibt änderbar.
+                        Button { showValue = true } label: {
+                            InvZeile(title: piece.checkedValue > 0 ? T("export.source.checked") : T("split.value.enter"),
+                                     detail: piece.checkedValue > 0 ? Geld.format(piece.checkedValue, currency: analysis.currency) : "")
+                        }
+                        .buttonStyle(.plain)
+                    }
                     if !heirs.isEmpty, !piece.beispiel, piece.decision != .sold {
                         Button { showAssign = true } label: {
                             InvZeile(title: T("split.who.gets"), detail: heirs.first { $0.id.uuidString == piece.heirRaw }?.name ?? T("split.nobody"))
@@ -252,9 +262,9 @@ struct PieceDetailView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(T("mw.detail.own.d")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                 .fixedSize(horizontal: false, vertical: true)
-            field(T("mw.detail.own.maker"), text: $piece.ownMaker)
-            field(T("mw.detail.own.era"), text: $piece.ownEra)
-            field(T("mw.detail.own.note"), text: $piece.ownNote)
+            field(T("mw.detail.own.maker"), text: piece.ownMaker) { piece.ownMaker = $0 }
+            field(T("mw.detail.own.era"), text: piece.ownEra) { piece.ownEra = $0 }
+            field(T("mw.detail.own.note"), text: piece.ownNote) { piece.ownNote = $0 }
             Reihe(alignment: .center) {
                 Text(T("mw.detail.own.condition")).font(InvFont.text(17)).foregroundStyle(Inv.ink)
             } trailing: {
@@ -277,9 +287,12 @@ struct PieceDetailView: View {
         }
     }
 
-    private func field(_ label: String, text: Binding<String>) -> some View {
-        TextField(label, text: text, axis: .vertical)
-            .font(InvFont.text(17))
+    private func field(_ label: String, text: String, set: @escaping (String) -> Void) -> some View {
+        Notizfeld(platzhalter: label, text: text) { neu in
+            guard piece.modelContext != nil else { return }
+            set(neu)
+            persist()
+        }
             .padding(.horizontal, 16).padding(.vertical, 12)
             .background(Inv.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }

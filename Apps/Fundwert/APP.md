@@ -90,7 +90,8 @@ Alle Beispielbilder sind mit KI erzeugt (`BILDNACHWEISE.md`) und als Beispiel be
 - App-ID, App in App Store Connect und zwei Abos (Jahr, Monat) wie in `docs/EINRICHTUNG.md`.
 
 ## Wünsche an den Kern
-- Zustimmungs-Seite ohne Schild-Kachel, ruhige Fassung ohne getönte Symbolflächen.
+- Eigene Zustimmungs-Seite (`Views/ZustimmungView.swift`): ein Fund auf dem Brett, drei kurze Absätze, „Mehr dazu“ und beide Datenschutz-Links. Sie steht vor der Kamera; der Kern sieht danach eine erteilte Zustimmung.
+- Hauptbereich mit eigenem Seitenwechsel statt `TabView` (dessen Systemleiste erschien ab iOS 26 als leere Kapsel).
 - Kern-Texte öffentlich in einer gewünschten Sprache lesbar machen; Estimaro liest dafür die Textdatei des Kern-Pakets (`CoreTexts`).
 - Kamera-Zusatzfoto direkt aus einer Checklisten-Zeile starten (heute über die Fotomediathek gelöst).
 - Öffentliche Funktion, um eine Neu-Einschätzung als Scan zu zählen (heute zählt „Neu einschätzen“ nicht, ist aber nur

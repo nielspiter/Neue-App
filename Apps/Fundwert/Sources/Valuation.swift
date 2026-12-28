@@ -321,6 +321,25 @@ enum Valuation {
         return T("flea.deal", Geld.format(asking, currency: currency), Geld.format(offer, currency: currency))
     }
 
+    /// Die beiden Zeilen unter dem Brett am Stand: was herauskommt, wenn die Prüfung gut ausgeht (sonst, warum man prüft), und klein, was
+    /// Gebot und neues Foto sind.
+    static func fleaSatz(for analysis: AntiqueAnalysis, asking: Double, call: PriceCall, checkedValue: Double = 0,
+                         pruefung: CheckItem?) -> (satz: String, klein: String) {
+        let gebot = fleaOffer(for: analysis, asking: asking, call: call, checkedValue: checkedValue) != nil
+        var satz = ""
+        if gebot {
+            let limit = checkedValue > 0 ? checkedValue : fleaLimit(analysis.value, asking: asking)
+            let betrag = Geld.format(limit, currency: analysis.value.normalized.currency)
+            satz = T(call == .worthIfGenuine ? "flea.genuine.limit" : "flea.limit", betrag) + (call == .worthIfGenuine ? "" : ".")
+        } else if let pruefung {
+            // Nur, wenn es in eine Zeile passt; ganz steht der Grund im gesicherten Stück.
+            let grund = sentences(pruefung.why, 1)
+            if grund.count <= 52 { satz = grund }
+        }
+        let klein = gebot && pruefung != nil ? T("flea.small") : gebot ? T("flea.offer.note") : pruefung != nil ? T("flea.task.hint") : ""
+        return (satz, klein)
+    }
+
     // MARK: Kurze Texte
 
     /// Höchstens `count` Sätze, damit unter dem Preis nie ein Textblock steht. Der volle Text bleibt in der ganzen Einschätzung.

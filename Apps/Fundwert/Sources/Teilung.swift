@@ -19,7 +19,7 @@ final class Heir {
 
 /// Aufteilen ohne Oberfläche und ohne KI (gut testbar): Wer bekommt was, wie viel ist das wert, und welcher Ausgleich macht es gerecht?
 /// Gerechnet wird mit dem mittleren Schätzwert; ein Gutachten oder selbst nachgesehener Wert geht vor. Stücke mit unklarem Wert lassen
-/// sich zuteilen, zählen aber nicht in die Rechnung.
+/// sich zuteilen; einen Ausgleich gibt es dann erst, wenn ihr Wert eingetragen ist.
 enum Teilung {
     struct Item: Identifiable, Equatable {
         let id: UUID
@@ -36,8 +36,11 @@ enum Teilung {
         /// Warum das Stück nicht mitzählt; `nil`, wenn es mitzählt.
         var offen: String? {
             guard value == nil else { return nil }
-            return fremdeWaehrung.isEmpty ? T("split.novalue") : T("split.foreign", fremdeWaehrung)
+            return wertFehlt ? T("split.value.missing") : T("split.foreign", fremdeWaehrung)
         }
+
+        /// Kein Wert, auch keiner in anderer Währung: Der Mensch kann ihn eintragen.
+        var wertFehlt: Bool { value == nil && fremdeWaehrung.isEmpty }
     }
 
     struct Person: Identifiable, Equatable {
@@ -52,6 +55,8 @@ enum Teilung {
         var count = 0
         /// Davon ohne Wert in dieser Rechnung (unklar oder andere Währung).
         var openCount = 0
+        /// Davon ganz ohne Wert (`Item.wertFehlt`).
+        var missingCount = 0
         var low: Double = 0
         var typical: Double = 0
         var high: Double = 0
@@ -121,9 +126,7 @@ enum Teilung {
     }
 
     private static func reliable(_ piece: Piece) -> PriceEstimate? {
-        guard let analysis = piece.effectiveAnalysis,
-              FurnitureCertainty.level(analysis.valueConfidence, photoCount: piece.photoCount) != "low" else { return nil }
-        let value = analysis.value.asIs.normalized
+        guard !Selling.isUnclear(piece), let value = Selling.wert(piece) else { return nil }
         return value.isZero ? nil : value
     }
 
@@ -147,6 +150,7 @@ enum Teilung {
             for item in given where item.heir == person.id {
                 line.count += 1
                 if item.value == nil { line.openCount += 1 }
+                if item.wertFehlt { line.missingCount += 1 }
                 line.low += item.value?.low ?? 0
                 line.typical += item.value?.typical ?? 0
                 line.high += item.value?.high ?? 0
@@ -220,6 +224,12 @@ enum Teilung {
         }
     }
 
+    /// Zugeteilte Stücke ohne Wert. Solange es welche gibt, wäre jeder Ausgleichsbetrag falsch: Dann steht keiner da.
+    static func ohneWert(_ items: [Item], _ people: [Person]) -> [Item] {
+        let known = Set(people.map(\.id))
+        return items.filter { known.contains($0.heir) && $0.wertFehlt }
+    }
+
     /// Fertig verteilt heißt: Jedes Stück hat eine Person und einen Wert. Nur dann darf „gerecht verteilt“ dastehen.
     static func isComplete(_ items: [Item], _ people: [Person]) -> Bool {
         let known = Set(people.map(\.id))
@@ -229,6 +239,13 @@ enum Teilung {
     /// Der Satz, wenn niemand etwas zahlen muss.
     static func evenText(_ items: [Item], _ people: [Person]) -> String {
         isComplete(items, people) ? T("split.even") : T("split.even.open")
+    }
+
+    /// Band und Strich einer Person in Worten. Fehlt ein Wert oder zählt keiner, steht nur der gerechte Anteil da.
+    static func fairText(_ line: Line, currency: String) -> String {
+        let fair = Geld.grob(line.target, currency: currency)
+        if line.missingCount > 0 || (line.openCount > 0 && line.typical <= 0) { return T("split.fair.open", fair) }
+        return T("split.fair", Geld.format(line.typical, currency: currency), fair)
     }
 
     /// Warum kleine Unterschiede nicht genannt sind.
@@ -248,9 +265,8 @@ enum Teilung {
             result += own.map { "• \($0.title). \($0.valueLine)" }
             if line.high > 0 {
                 result.append(T("split.sum", Money.span(estimate(line, currency))))
-            } else if line.openCount > 0 {
-                result.append(T("split.sum", T("split.unknown")))
             }
+            if line.missingCount > 0 { result.append(T("split.value.missing")) }
         }
         let known = Set(people.map(\.id))
         let open = items.filter { !known.contains($0.heir) }
@@ -261,13 +277,15 @@ enum Teilung {
         }
         let moves = transfers(lines)
         let missing = openLines(items, people)
-        let counted = lines.contains { $0.high > 0 }
+        let wartet = !ohneWert(items, people).isEmpty
+        let counted = !wartet && lines.contains { $0.high > 0 }
         if people.count > 1, counted || !missing.isEmpty {
             result.append("")
             result.append(T("split.balance"))
             if counted {
                 result += moves.isEmpty ? [evenText(items, people)] : moves.map { transferText($0, currency: currency) }
             }
+            if wartet { result.append(T("split.wait")) }
             if !missing.isEmpty {
                 result.append(T("split.missing.head"))
                 result += missing.map { "• " + $0 }

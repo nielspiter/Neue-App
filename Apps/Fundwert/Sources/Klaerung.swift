@@ -12,6 +12,15 @@ enum Klaerung: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var text: String { T("clear.\(rawValue)") }
+    /// Kurzer Name der Gruppe, derselbe wie im Leitfaden.
+    var name: String {
+        switch self {
+        case .species: return T("guide.clear.s1.h")
+        case .weapon: return T("guide.clear.s2.h")
+        case .symbol: return T("guide.clear.s3.h")
+        case .culture: return T("guide.clear.s5.h")
+        }
+    }
 
     // MARK: Aufheben
 
@@ -38,11 +47,14 @@ enum Klaerung: String, CaseIterable, Identifiable {
 
     static func antwort(_ freigabe: String) -> Antwort? { freigabe.split(separator: ":").first.flatMap { Antwort(rawValue: String($0)) } }
 
-    /// Was nach der Antwort noch offen ist.
+    /// Was nach der Antwort noch offen ist. „Trifft nicht zu“: Auch dasselbe Wort an einer weiteren Stelle zählt wieder. „Habe nachgefragt“:
+    /// Ein Wort, zu dem gefragt wurde, ist erledigt, sonst brächte schon die Notiz „Elfenbein laut Behörde ok“ den Hinweis zurück.
     static func offen(_ gefunden: [Befund], _ freigabe: String) -> [Klaerung] {
         let bekannt = belege(freigabe)
+        let gefragt = antwort(freigabe) == .gefragt
         return gefunden.filter { befund in
             guard let alt = bekannt[befund.art.rawValue] else { return true }
+            if gefragt { return befund.belege.keys.contains { alt[$0] == nil } }
             return befund.belege.contains { $0.value > alt[$0.key] ?? 0 }
         }.map(\.art)
     }
@@ -141,7 +153,9 @@ enum Klaerung: String, CaseIterable, Identifiable {
         allCases.compactMap { art in
             var belege: [String: Int]
             switch art {
-            case .species: belege = zaehle(texte, arten, ohne: nurFarbe)
+            case .species:
+                belege = zaehle(texte, arten, ohne: nurFarbe)
+                belege.merge(felle(texte)) { $0 + $1 }
             case .symbol: belege = zaehle(texte, zeichenwoerter, ohne: [])
             case .weapon: belege = zaehle(sachtexte, waffen, ohne: keineWaffe)
             case .culture:
@@ -218,6 +232,20 @@ enum Klaerung: String, CaseIterable, Identifiable {
     private static let fuellwort: Set<String> = ["d", "de", "di", "en", "es", "e", "of", "to", "von", "van", "aus", "echtes", "echte", "real", "genuine", "a", "l",
                                                  "und", "in", "z", "is", "il", "la", "el", "the"]
 
+    /// „Bontjas van luipaard“: Das Tier zählt nur mit einem Wort für Pelz, Jacke oder Fell im selben Text. „Bronzen beeld van luipaard“ und
+    /// „mascotte van Jaguar“ sind frei.
+    private static func felle(_ texte: [String]) -> [String: Int] {
+        var result: [String: Int] = [:]
+        for text in texte where !text.isEmpty {
+            let rest = einfach(text)
+            guard fellwort.contains(where: { kommtVor($0, in: rest) }) else { continue }
+            for tier in ["van luipaard", "van jaguar"] where kommtVor(tier, in: rest) { result[tier, default: 0] += 1 }
+        }
+        return result
+    }
+
+    private static let fellwort: [String] = ["bont*", "*bont", "jas", "jassen", "*jas", "*jassen", "vel", "vellen", "*vel", "*vellen"]
+
     /// Zeit und Gegenstand im selben Text, z. B. „römische Münze“. Einzeln sagen beide nichts.
     private static func fundstuecke(_ texte: [String]) -> [String: Int] {
         var result: [String: Int] = [:]
@@ -274,7 +302,7 @@ enum Klaerung: String, CaseIterable, Identifiable {
         "pelle di leopardo", "pelliccia di leopardo", "pelliccia di ocelot", "pelle di tigre", "pelle di coccodrillo",
         "borsa di coccodrillo", "pelle di serpente", "pelle di pitone", "corallo rosso", "collana di corallo", "ramo di corallo",
         "*ivoor*", "schildpad*", "walrustand*", "potvis*", "walvistand*", "neushoornhoorn*", "rio palissander*", "braziliaans palissander",
-        "opgezet dier", "opgezette*", "opgezet vogel*", "luipaardvel*", "luipaardbont*", "luipaardjas*", "van luipaard", "van jaguar", "jaguarvel*", "tijgervel*", "ocelotbont*",
+        "opgezet dier", "opgezette*", "opgezet vogel*", "luipaardvel*", "luipaardbont*", "luipaardjas*", "jaguarvel*", "tijgervel*", "ocelotbont*",
         "krokodillenleer*", "krokodillenleren", "krokodillenle*", "krokodilleer*", "slangenleer*", "rood koraal", "rode koraal",
         "bloedkoraal*", "koralen ketting",
         "kosc sloniowa", "kosci sloniowej", "koscia sloniowa", "szylkret*", "kiel morsa", "kly morsa", "zab kaszalota", "zeba kaszalota",

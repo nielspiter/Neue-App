@@ -103,9 +103,6 @@
 "auth.risk.medium" = "Difícil de asegurar";
 "auth.risk.high" = "Ojo, se copia mucho";
 "auth.disclaimer" = "Si es un original o una reproducción no se puede decidir con fotos, solo con el objeto en la mano.";
-"check.found" = "Visible en la foto";
-"check.unclear" = "Visible en parte";
-"check.not_visible" = "Aún sin fotografiar";
 "check.check" = "Marcar como comprobado";
 "check.uncheck" = "Quitar la marca de comprobado";
 "check.why" = "¿Por qué importa?";
@@ -160,7 +157,7 @@
 "detail.delete.confirm" = "¿Eliminar el objeto con todas sus fotos?";
 "detail.appraised" = "Tasación: %@";
 "detail.checklist" = "Lista de comprobación de detalles";
-"detail.checklist.hint" = "Marca lo que has comprobado en el objeto y adjunta una foto a los puntos más importantes. Así creas tu ficha para el tasador.";
+"detail.checklist.hint" = "Marca lo que has comprobado. Las fotos van a tu ficha para el tasador.";
 "detail.checklist.empty" = "No quedan más detalles por comprobar en este objeto.";
 "detail.flea" = "Del rastro";
 "detail.flea.asking" = "Pedían";
@@ -313,13 +310,13 @@
 "scan.extra.signature.hint" = "Opcional: sello, contraste, firma o etiqueta lo más nítidos posible.";
 "flea.bar.asking" = "precio pedido";
 "core.consent.title" = "Antes de mirar tu pieza";
-"core.consent.send.title" = "Las fotos de tu pieza se envían a %@";
+"core.consent.send.title" = "Tu foto se envía a %@";
 "core.consent.send.detail" = "Solo para que la IA tase marca, época y valor. El envío va cifrado a través de nuestro servicio intermediario en Cloudflare, sin datos de ubicación ni de la cámara, junto con tu respuesta sobre tu situación (p. ej. herencia o rastro). No guardamos las fotos ni las usamos para entrenar. El servicio de IA puede conservar las solicitudes brevemente.";
-"core.consent.local.title" = "Tu colección se queda contigo";
+"core.consent.local.title" = "Tu colección se queda aquí";
 "core.consent.local.detail" = "Estimaro guarda tu colección, fotos de prueba, notas y valores de tasación solo en este iPhone. No hay cuenta.";
 "core.consent.control.title" = "Puedes retirar tu consentimiento cuando quieras";
 "core.consent.agree" = "Entendido, fotografiar la pieza";
-"core.capture.private" = "Las fotos solo se envían al servicio de IA para la valoración. No las guardamos ni las usamos para entrenar; el servicio puede conservar las solicitudes brevemente. Tu colección se queda en tu iPhone.";
+"core.capture.private" = "Las fotos solo van al servicio de IA para la valoración. No las guardamos.";
 "core.onboarding.price" = "%1$d valoraciones son gratis. Después Estimaro cuesta %2$@ por %3$@, cancela cuando quieras. Antes no se cobra nada.";
 "core.onboarding.price.free" = "%d valoraciones son gratis. Ves el precio de la suscripción antes de que se cobre nada.";
 "result.refine" = "¿Sabes más? Añade marca, material o tamaño";
@@ -1057,7 +1054,6 @@
 "split.gets" = "Para: %@";
 "split.nobody" = "Nadie todavía";
 "split.wished" = "Lo desea: %@";
-"split.novalue" = "Valor incierto, no cuenta";
 "split.assign" = "Asignar";
 "split.who.wishes" = "¿Quién lo desea?";
 "split.who.gets" = "¿Quién se lo queda?";
@@ -1130,7 +1126,6 @@
 "ask.at.value" = "¿Esto le quita valor?";
 "ask.at.age" = "¿Dice algo sobre su antigüedad?";
 "ask.at.hidden" = "¿En qué debo fijarme ahí?";
-"inv.shelf.read" = "El azul va del precio más bajo al más alto.";
 "flea.paid" = "Pagado: %@";
 
 /* 28.12.2026: Klärung vor dem Verkauf, Beispiele, Aufteilen mit offenen Stücken, Metallwert */
@@ -1165,7 +1160,6 @@
 "backup.unreadable" = "%d entradas estaban dañadas y faltan.";
 "backup.unreadable.one" = "Una entrada estaba dañada y falta.";
 "photos.more" = "Más fotos";
-"split.unknown" = "desconocido";
 "split.foreign" = "Otra moneda (%@), no cuenta";
 "split.missing" = "%1$@: aún sin valor, para %2$@";
 "split.missing.foreign" = "%1$@: en otra moneda (%2$@), para %3$@";
@@ -1184,3 +1178,20 @@
 "clear.sell.open" = "La valoración no indica ninguna vía de venta para esta pieza.";
 "guide.clear.s5.h" = "Hallazgos arqueológicos y bienes culturales antiguos";
 "guide.clear.s5.b" = "Monedas, fíbulas, lámparas, vasijas o iconos antiguos pueden ser hallazgos arqueológicos o bienes culturales protegidos. Las normas sobre declaración, propiedad, exportación y venta cambian según el país. Pregunta a la autoridad de patrimonio o cultura y anota de dónde procede la pieza.";
+
+/* 28.12.2026, Gestaltung: Zustimmung, Stand, Aufteilen mit fehlendem Wert */
+"core.consent.send.lead" = "Cifrada, sin datos de ubicación ni de la cámara.";
+"core.consent.store.title" = "Nosotros no la guardamos";
+"core.consent.store.lead" = "%@ puede conservar las solicitudes brevemente para detectar abusos.";
+"core.consent.local.lead" = "Solo en este iPhone, sin cuenta.";
+"core.consent.control.detail" = "Puedes retirar tu consentimiento cuando quieras en el perfil.";
+"core.consent.fine" = "Sin tu consentimiento no se envía ninguna foto.";
+"flea.genuine.limit" = "Si es auténtico, vale la pena hasta %@.";
+"flea.small" = "Sugerencia sin garantía. La foto gasta una valoración.";
+"split.value.missing" = "Falta el valor";
+"split.value.enter" = "Anotar valor";
+"split.value.enter.for" = "Anotar valor: %@";
+"split.value.title" = "¿Cuánto vale?";
+"split.value.message" = "Anota lo que te parezca correcto, por ejemplo según anuncios vendidos o una tasación. Tu valor sustituye a la estimación.";
+"split.fair.open" = "Lo justo serían %@ por ahora.";
+"split.wait" = "La compensación solo es posible cuando todos los objetos asignados tengan un valor.";

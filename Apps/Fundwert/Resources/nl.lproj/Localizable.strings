@@ -103,9 +103,6 @@
 "auth.risk.medium" = "Moeilijk met zekerheid te zeggen";
 "auth.risk.high" = "Pas op, wordt vaak nagemaakt";
 "auth.disclaimer" = "Of het een origineel of een reproductie is, kun je niet aan foto's zien, alleen aan het voorwerp zelf.";
-"check.found" = "Zichtbaar op de foto";
-"check.unclear" = "Deels zichtbaar";
-"check.not_visible" = "Nog niet gefotografeerd";
 "check.check" = "Als gecontroleerd markeren";
 "check.uncheck" = "Markering ongedaan maken";
 "check.why" = "Waarom is dit belangrijk?";
@@ -160,7 +157,7 @@
 "detail.delete.confirm" = "Voorwerp met alle foto's verwijderen?";
 "detail.appraised" = "Taxatie: %@";
 "detail.checklist" = "Checklist met details";
-"detail.checklist.hint" = "Vink af wat je aan het voorwerp hebt gecontroleerd en voeg bij de belangrijkste punten een foto toe. Zo bouw je je dossier voor de taxateur op.";
+"detail.checklist.hint" = "Vink af wat je hebt gecontroleerd. Foto’s komen in je dossier voor de taxateur.";
 "detail.checklist.empty" = "Er zijn geen verdere details om bij dit voorwerp te controleren.";
 "detail.flea" = "Van de rommelmarkt";
 "detail.flea.asking" = "Gevraagd";
@@ -313,13 +310,13 @@
 "scan.extra.signature.hint" = "Optioneel: stempel, keurmerk, signatuur of etiket zo scherp mogelijk.";
 "flea.bar.asking" = "vraagprijs";
 "core.consent.title" = "Voordat we naar je stuk kijken";
-"core.consent.send.title" = "De foto's van je stuk gaan naar %@";
+"core.consent.send.title" = "Je foto gaat naar %@";
 "core.consent.send.detail" = "Alleen zodat de AI merkteken, periode en waarde kan beoordelen. De overdracht is versleuteld via onze doorgeefdienst bij Cloudflare, zonder locatie- of cameragegevens, samen met je antwoord over je situatie (bijv. erfenis of rommelmarkt). Wij slaan de foto's niet op en gebruiken ze niet om te trainen. De AI-dienst kan verzoeken kort bewaren.";
-"core.consent.local.title" = "Je collectie blijft bij jou";
+"core.consent.local.title" = "Je collectie blijft hier";
 "core.consent.local.detail" = "Estimaro bewaart je collectie, bewijsfoto's, notities en getaxeerde waarden alleen op deze iPhone. Er is geen account.";
 "core.consent.control.title" = "Je kunt altijd intrekken";
 "core.consent.agree" = "Begrepen, fotografeer het stuk";
-"core.capture.private" = "De foto's gaan alleen voor de beoordeling naar de AI-dienst. Wij slaan ze niet op en gebruiken ze niet om te trainen; de dienst kan verzoeken kort bewaren. Je collectie blijft op je iPhone.";
+"core.capture.private" = "De foto’s gaan alleen voor de inschatting naar de AI-dienst. Wij slaan ze niet op.";
 "core.onboarding.price" = "%1$d beoordelingen zijn gratis. Daarna kost Estimaro %2$@ per %3$@, op elk moment opzegbaar. Daarvoor wordt niets afgeschreven.";
 "core.onboarding.price.free" = "%d beoordelingen zijn gratis. Je ziet de abonnementsprijs voordat er iets wordt afgeschreven.";
 "result.refine" = "Weet je meer? Voeg merkteken, materiaal of afmeting toe";
@@ -1057,7 +1054,6 @@
 "split.gets" = "Gaat naar: %@";
 "split.nobody" = "Nog niemand";
 "split.wished" = "Gewenst door: %@";
-"split.novalue" = "Waarde onduidelijk, telt niet mee";
 "split.assign" = "Toewijzen";
 "split.who.wishes" = "Wie wil het graag?";
 "split.who.gets" = "Wie krijgt het?";
@@ -1130,7 +1126,6 @@
 "ask.at.value" = "Verlaagt dit de waarde?";
 "ask.at.age" = "Zegt dit iets over de leeftijd?";
 "ask.at.hidden" = "Waar moet ik daar op letten?";
-"inv.shelf.read" = "Blauw loopt van de laagste tot de hoogste prijs.";
 "flea.paid" = "Betaald: %@";
 
 /* 28.12.2026: Klärung vor dem Verkauf, Beispiele, Aufteilen mit offenen Stücken, Metallwert */
@@ -1165,7 +1160,6 @@
 "backup.unreadable" = "%d items waren beschadigd en ontbreken.";
 "backup.unreadable.one" = "Eén item was beschadigd en ontbreekt.";
 "photos.more" = "Meer foto's";
-"split.unknown" = "onbekend";
 "split.foreign" = "Andere munt (%@), telt niet mee";
 "split.missing" = "%1$@: nog zonder waarde, bij %2$@";
 "split.missing.foreign" = "%1$@: in een andere munt (%2$@), bij %3$@";
@@ -1184,3 +1178,20 @@
 "clear.sell.open" = "De inschatting noemt geen verkoopweg voor dit stuk.";
 "guide.clear.s5.h" = "Opgravingsvondsten en oud cultuurgoed";
 "guide.clear.s5.b" = "Oude munten, fibula's, lampen, vaatwerk of iconen kunnen bodemvondsten of beschermd cultuurgoed zijn. De regels voor melden, eigendom, uitvoer en verkoop verschillen per land. Vraag het de erfgoed- of cultuurinstantie en noteer waar het stuk vandaan komt.";
+
+/* 28.12.2026, Gestaltung: Zustimmung, Stand, Aufteilen mit fehlendem Wert */
+"core.consent.send.lead" = "Versleuteld, zonder locatie- of cameragegevens.";
+"core.consent.store.title" = "Wij slaan hem niet op";
+"core.consent.store.lead" = "%@ kan verzoeken kort bewaren om misbruik te herkennen.";
+"core.consent.local.lead" = "Alleen op deze iPhone, zonder account.";
+"core.consent.control.detail" = "Je toestemming trek je op elk moment in via je profiel.";
+"core.consent.fine" = "Zonder jouw toestemming wordt er geen foto verstuurd.";
+"flea.genuine.limit" = "Is het echt, dan is het de moeite waard tot %@.";
+"flea.small" = "Suggestie, geen garantie. Foto telt als inschatting.";
+"split.value.missing" = "Waarde ontbreekt";
+"split.value.enter" = "Waarde invoeren";
+"split.value.enter.for" = "Waarde invoeren: %@";
+"split.value.title" = "Wat is het waard?";
+"split.value.message" = "Voer in wat je juist vindt, bijvoorbeeld op basis van verkochte advertenties of een taxatie. Jouw waarde vervangt de schatting.";
+"split.fair.open" = "Eerlijk zou tot nu toe %@ zijn.";
+"split.wait" = "Verrekenen kan pas als elk toegewezen voorwerp een waarde heeft.";

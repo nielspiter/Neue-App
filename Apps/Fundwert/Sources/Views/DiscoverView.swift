@@ -166,11 +166,13 @@ struct Brettzeile<Angaben: View>: View {
                     brett(platz.mitte / max(geo.size.width, 1))
                     VStack(alignment: .leading, spacing: 1) {
                         titel
-                        angaben()
+                        // Der Name behält seine Größe. Fehlt Platz, wird er gekürzt, nicht der Preis.
+                        Group { angaben() }.layoutPriority(1)
                     }
                     .minimumScaleFactor(0.6)
                     .multilineTextAlignment(.leading)
                     .frame(width: platz.text, alignment: .leading)
+                    .frame(maxHeight: hoehe - 3 - tiefe * 0.6, alignment: .bottom)
                     .padding(.bottom, kante + tiefe + 3 + schildhoehe)
                 }
             }
@@ -189,6 +191,7 @@ struct Brettzeile<Angaben: View>: View {
 
     private var titel: some View {
         Text(stueck.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+            .minimumScaleFactor(1)
     }
 
     private func brett(_ stelle: CGFloat?) -> some View {

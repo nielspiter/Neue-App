@@ -126,6 +126,36 @@ struct SoldItemsBox: View {
     }
 }
 
+/// Eigenen Wert eintragen, ändern oder löschen (0 = keiner); Beträge gelten in jeder Schreibweise.
+private struct EigenerWert: ViewModifier {
+    @Binding var offen: Bool
+    let wert: Double
+    let sichern: (Double) -> Void
+    @State private var eingabe = ""
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: offen) { _, jetzt in if jetzt { eingabe = wert > 0 ? Money.plain(wert) : "" } }
+            .alert(T("split.value.title"), isPresented: $offen) {
+                TextField(T("flea.bought.field"), text: $eingabe).keyboardType(.decimalPad)
+                Button(T("common.save")) {
+                    let neu = SoldItems.parse(eingabe)
+                    if neu > 0 { sichern(neu) }
+                }
+                if wert > 0 { Button(T("sold.entry.remove"), role: .destructive) { sichern(0) } }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("split.value.message"))
+            }
+    }
+}
+
+extension View {
+    func eigenerWert(isPresented: Binding<Bool>, wert: Double, sichern: @escaping (Double) -> Void) -> some View {
+        modifier(EigenerWert(offen: isPresented, wert: wert, sichern: sichern))
+    }
+}
+
 /// Vorschau des Textes; oben umschaltbar zwischen Anfrage ans Auktionshaus und Anzeigentext.
 struct NextStepPreview: View {
     @Environment(\.dismiss) private var dismiss

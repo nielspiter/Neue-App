@@ -8,10 +8,13 @@ struct KlaerungBlock: View {
     /// Leer = nur lesen (in der vollständigen Einschätzung).
     var freigabe: Binding<String>?
     @State private var showGuide = false
+    /// Zugeklappt stehen Titel, Grund und Bitte da; aufgeklappt auch die zuständige Stelle, der Leitfaden und die Antworten.
+    @State private var auf: Bool
 
-    init(gefunden: [Klaerung.Befund], freigabe: Binding<String>? = nil) {
+    init(gefunden: [Klaerung.Befund], freigabe: Binding<String>? = nil, startsOpen: Bool = true) {
         self.gefunden = gefunden
         self.freigabe = freigabe
+        _auf = State(initialValue: startsOpen)
     }
 
     init(arten: [Klaerung]) { self.init(gefunden: arten.map { Klaerung.Befund(art: $0) }) }
@@ -35,26 +38,49 @@ struct KlaerungBlock: View {
 
     private func hinweis(_ arten: [Klaerung]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            StatusPunkt(text: T("clear.title"), color: Inv.warn, size: 17)
-            Text(T("clear.lead")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            ForEach(arten) { art in
-                Text(art.text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            InvLink(title: T("clear.guide")) { showGuide = true }
-            if let freigabe {
-                KnopfPaar {
-                    Button(T("clear.no")) { freigabe.wrappedValue = Klaerung.freigabe(.nein, gefunden) }.buttonStyle(.leise)
-                    Button(T("clear.asked")) { freigabe.wrappedValue = Klaerung.freigabe(.gefragt, gefunden) }.buttonStyle(.leise)
+            Button { withAnimation(.easeOut(duration: 0.2)) { auf.toggle() } } label: { kopf(arten) }
+                .buttonStyle(.plain)
+                .accessibilityValue(auf ? T("inv.section.open") : T("inv.section.closed"))
+            if auf {
+                ForEach(arten) { art in
+                    Text(art.text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                InvLink(title: T("clear.guide")) { showGuide = true }
+                if let freigabe {
+                    KnopfPaar {
+                        Button(T("clear.no")) { freigabe.wrappedValue = Klaerung.freigabe(.nein, gefunden) }.buttonStyle(.leise)
+                        Button(T("clear.asked")) { freigabe.wrappedValue = Klaerung.freigabe(.gefragt, gefunden) }.buttonStyle(.leise)
+                    }
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Inv.card, in: RoundedRectangle.invCard)
+        .padding(.vertical, 12)
+        .overlay(alignment: .top) { Rectangle().fill(Inv.line).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         .accessibilityElement(children: .contain)
         .klaerungsLeitfaden($showGuide)
+    }
+}
+
+extension KlaerungBlock {
+    /// Immer zu sehen: worum es geht und dass vor einem Verkauf die Behörde zu fragen ist.
+    fileprivate func kopf(_ arten: [Klaerung]) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle().fill(Inv.warn).frame(width: 9, height: 9).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("clear.title")).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                Text(arten.map(\.name).joined(separator: " · ")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
+                Text(T("clear.lead")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue)
+                .rotationEffect(.degrees(auf ? 180 : 0)).accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
     }
 }
 

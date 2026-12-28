@@ -16,6 +16,9 @@ struct TeilungView: View {
     @State private var editing: HeirDraft?
     @State private var assigning: Teilung.Item?
     @State private var confirmReset = false
+    /// Stück, dessen Wert gerade eingetragen wird.
+    @State private var bewerten: Teilung.Item?
+    @State private var zeigtWert = false
 
     private var people: [Teilung.Person] { Teilung.people(heirs) }
     private var items: [Teilung.Item] { Teilung.items(finds: finds, pieces: pieces) }
@@ -29,7 +32,7 @@ struct TeilungView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    if people.isEmpty { intro } else { overview(lines, currency) }
+                    if people.isEmpty { intro } else { overview(lines, Teilung.ohneWert(items, people), currency) }
                     if !people.isEmpty {
                         balance(Teilung.transfers(lines), items: items, people: people, currency: currency)
                         list(items, people)
@@ -59,6 +62,9 @@ struct TeilungView: View {
             .sheet(item: $assigning) { item in
                 AssignSheet(item: item, people: people) { heir, wishes in store(item.id, heir: heir, wishes: wishes) }
             }
+            .eigenerWert(isPresented: $zeigtWert, wert: 0) { wert in
+                if let bewerten { setze(wert, bewerten.id) }
+            }
             .confirmationDialog(T("split.reset.confirm"), isPresented: $confirmReset, titleVisibility: .visible) {
                 Button(T("split.reset"), role: .destructive, action: reset)
             }
@@ -76,12 +82,19 @@ struct TeilungView: View {
         }
     }
 
-    private func overview(_ lines: [Teilung.Line], _ currency: String) -> some View {
+    private func overview(_ lines: [Teilung.Line], _ ohneWert: [Teilung.Item], _ currency: String) -> some View {
         let top = max(lines.map { max($0.typical, $0.target) }.max() ?? 0, 1)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(lines) { line in
-                Button { edit(line.person.id) } label: { HeirRow(line: line, top: top, currency: currency) }
-                    .buttonStyle(.plain)
+                VStack(alignment: .leading, spacing: 0) {
+                    Button { edit(line.person.id) } label: { HeirRow(line: line, top: top, currency: currency) }
+                        .buttonStyle(.plain)
+                    ForEach(ohneWert.filter { $0.heir == line.person.id }) { item in
+                        InvLink(title: T("split.value.enter.for", item.title)) { werteEin(item) }
+                    }
+                }
+                .padding(.bottom, 8)
+                .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
             }
             InvLink(title: T("split.person.add")) { editing = HeirDraft() }.padding(.top, 6)
         }
@@ -90,12 +103,16 @@ struct TeilungView: View {
     @ViewBuilder
     private func balance(_ moves: [Teilung.Transfer], items: [Teilung.Item], people: [Teilung.Person], currency: String) -> some View {
         let known = Set(people.map(\.id))
-        let given = items.contains { known.contains($0.heir) && $0.value != nil }
+        // Fehlt ein Wert, wäre jeder Betrag falsch: Dann steht nur da, woran es liegt.
+        let wartet = !Teilung.ohneWert(items, people).isEmpty
+        let given = !wartet && items.contains { known.contains($0.heir) && $0.value != nil }
         let missing = Teilung.openLines(items, people)
         if people.count > 1, given || !missing.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 CatalogHeading(T("split.balance"))
-                if !given {
+                if wartet {
+                    StatusPunkt(text: T("split.wait"), color: Inv.offen)
+                } else if !given {
                     EmptyView()
                 } else if moves.isEmpty {
                     StatusPunkt(text: Teilung.evenText(items, people), color: Teilung.isComplete(items, people) ? Inv.good : Inv.offen)
@@ -105,7 +122,8 @@ struct TeilungView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                if !missing.isEmpty {
+                // Wessen Wert fehlt, steht schon oben bei der Person.
+                if !wartet, !missing.isEmpty {
                     Text(T("split.missing.head")).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(missing.indices, id: \.self) { index in StatusPunkt(text: missing[index], color: Inv.offen) }
@@ -143,7 +161,7 @@ struct TeilungView: View {
         }
     }
 
-    /// Genau ein Hauptknopf: erst Personen, dann Stücke, dann der Vorschlag, am Ende die Liste zum Teilen.
+    /// Genau ein Hauptknopf: erst Personen, dann Stücke, dann fehlende Werte, dann der Vorschlag, am Ende die Liste zum Teilen.
     @ViewBuilder
     private func mainButton(_ items: [Teilung.Item], _ people: [Teilung.Person], _ currency: String) -> some View {
         let proposal = Teilung.suggestion(items, people)
@@ -151,6 +169,8 @@ struct TeilungView: View {
             Button(T("split.person.add")) { editing = HeirDraft() }.buttonStyle(.haupt)
         } else if items.isEmpty {
             Button(T("inv.start.capture")) { dismiss(); onScan() }.buttonStyle(.haupt)
+        } else if let item = Teilung.ohneWert(items, people).first {
+            Button(T("split.value.enter")) { werteEin(item) }.buttonStyle(.haupt)
         } else if !proposal.isEmpty {
             Button(T("split.suggest")) { take(proposal) }.buttonStyle(.haupt)
         } else {
@@ -161,6 +181,11 @@ struct TeilungView: View {
 
     private func menu(_ items: [Teilung.Item], _ people: [Teilung.Person], _ currency: String) -> some View {
         Menu {
+            // Steht als Hauptknopf gerade „Wert eintragen“, bleibt der Vorschlag hier erreichbar.
+            let proposal = Teilung.suggestion(items, people)
+            if !proposal.isEmpty, !Teilung.ohneWert(items, people).isEmpty {
+                Button { take(proposal) } label: { Label(T("split.suggest"), systemImage: "wand.and.stars") }
+            }
             ShareLink(item: Teilung.text(items, people, currency: currency), subject: Text(T("split.title"))) {
                 Label(T("split.share"), systemImage: "square.and.arrow.up")
             }
@@ -207,6 +232,18 @@ struct TeilungView: View {
             piece.heirRaw = heir
             piece.wishRaw = wishes.joined(separator: ",")
         }
+        try? context.save()
+    }
+
+    private func werteEin(_ item: Teilung.Item) {
+        bewerten = item
+        zeigtWert = true
+    }
+
+    /// Selbst eingetragener Wert, wie im Stück unter „Selbst nachgesehen“; dort lässt er sich ändern und löschen.
+    private func setze(_ wert: Double, _ id: UUID) {
+        if let find = finds.first(where: { $0.id == id }) { find.checkedValue = wert }
+        if let piece = pieces.first(where: { $0.id == id }) { piece.checkedValue = wert }
         try? context.save()
     }
 
@@ -270,13 +307,18 @@ private struct HeirRow: View {
             } trailing: {
                 if line.high > 0 {
                     Text(Money.span(Teilung.estimate(line, currency))).font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
-                } else if line.openCount > 0 {
-                    Text(T("split.unknown")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
+                }
+                if line.missingCount > 0 {
+                    Text(T("split.value.missing")).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.fehlt)
                 }
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Inv.tint).frame(height: 10)
+                    if line.missingCount > 0, line.typical <= 0 {
+                        Capsule().strokeBorder(Inv.offen.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [4, 3])).frame(height: 10)
+                    } else {
+                        Capsule().fill(Inv.tint).frame(height: 10)
+                    }
                     if line.typical > 0 {
                         Capsule().fill(Inv.stamp).frame(width: max(geo.size.width * CGFloat(line.typical / top), 10), height: 10)
                     }
@@ -291,15 +333,14 @@ private struct HeirRow: View {
             .accessibilityHidden(true)
             // Band und Strich in Worten; so braucht die Seite keine Legende.
             if line.target > 0 {
-                Text(T("split.fair", line.typical > 0 || line.openCount == 0 ? Geld.format(line.typical, currency: currency) : T("split.unknown"),
-                       Geld.grob(line.target, currency: currency)))
+                Text(Teilung.fairText(line, currency: currency))
                     .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue).monospacedDigit()
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
         .contentShape(Rectangle())
-        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("split.person.edit"))
     }
@@ -325,7 +366,7 @@ private struct SplitRow: View {
                     Text(status).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.stamp).lineLimit(2)
                     Text(item.value.map { Money.span($0) } ?? item.offen ?? "")
                         .font(item.value == nil ? InvFont.text(15, relativeTo: .subheadline) : InvFont.wert(20, relativeTo: .title3))
-                        .foregroundStyle(item.value == nil ? Inv.blue : Inv.ink).monospacedDigit().lineLimit(item.value == nil ? 2 : 1)
+                        .foregroundStyle(item.wertFehlt ? Inv.fehlt : item.value == nil ? Inv.blue : Inv.ink).monospacedDigit().lineLimit(item.value == nil ? 2 : 1)
                 }
             }
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue).accessibilityHidden(true)

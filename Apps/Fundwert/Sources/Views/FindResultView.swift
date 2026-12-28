@@ -34,8 +34,9 @@ struct FindResultView: View {
     @State private var freigabe = ""
     /// Gewählter Zustand; Start ist der vom Foto.
     @State private var stage: String
-    /// Der Satz zum Brett steht nur beim ersten Ergebnis mit Wert da.
-    @AppStorage("fundwert.shelfRead") private var brettGelesen = false
+    /// Untere Kante des freien Platzes über den Knöpfen (Bildschirm-Koordinaten); 0 = noch nicht gemessen.
+    @State private var unten: CGFloat = 0
+    @Environment(\.accessibilityVoiceOverEnabled) private var liestVor
 
     init(images: [UIImage], analysis: AntiqueAnalysis, isDemo: Bool, askingPrice: Double, markLookup: Bool = false,
          onRetake: @escaping () -> Void, onDone: @escaping (String?) -> Void) {
@@ -167,15 +168,16 @@ struct FindResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isFlea { fleaBlock } else if undetermined { openBlock } else {
                         Wertblock(analysis: analysis, foto: StueckFoto(image: image),
-                                  titel: analysis.object.title, stage: $stage, waechst: true, erklaert: !brettGelesen) {
+                                  titel: analysis.object.title, stage: $stage, waechst: true, zeigtSchaeden: false) {
                             if gross { actions.padding(.vertical, 12) }
                         }
-                        .onDisappear { brettGelesen = true }
                     }
                     if gross, isFlea || undetermined { VStack(spacing: 12) { actions }.padding(.top, 24) }
-                    if !gefunden.isEmpty { KlaerungBlock(gefunden: gefunden, freigabe: aufheben).padding(.top, 20) }
+                    if !gefunden.isEmpty, !(isFlea && !klaerung.isEmpty) {
+                        KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: gross).padding(.top, 12).id("klaerung")
+                    }
+                    rows.padding(.top, klaerung.isEmpty ? 12 : 0).id("rows")
                     if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.top, 16) }
-                    rows.padding(.top, 20).id("rows")
                     if isDemo {
                         Text(CoreText.current("demo.pill")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                             .padding(.top, 16)
@@ -185,10 +187,15 @@ struct FindResultView: View {
                 .padding(.bottom, 24)
             }
             .onAppear {
-                // Nur für automatische Bildschirmfotos: `-shotScroll rows` zeigt den unteren Teil des Ergebnisses.
-                if UserDefaults.standard.string(forKey: "shotScroll") == "rows" {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { proxy.scrollTo("rows", anchor: .top) }
+                // Nur für automatische Bildschirmfotos: `-shotScroll rows` zeigt den unteren Teil des Ergebnisses, `klaerung` den Hinweis.
+                if let ziel = UserDefaults.standard.string(forKey: "shotScroll"), ["rows", "klaerung"].contains(ziel) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { proxy.scrollTo(ziel, anchor: .top) }
                 }
+            }
+        }
+        .background {
+            GeometryReader { geo in
+                Color.clear.onChange(of: geo.frame(in: .global).maxY, initial: true) { _, neu in unten = neu }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { if !gross { KnopfLeiste(linie: false) { actions } } }
@@ -228,26 +235,29 @@ struct FindResultView: View {
                 }
             }
             .padding(.top, 20)
-            VStack(alignment: .leading, spacing: 3) {
-                if let pruefung {
-                    Text(pruefung.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-                }
-                Text(fleaText).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+            // Ist etwas mit einer Behörde zu klären, ist das der eine Hinweis; sonst die Prüfung am Stück.
+            if klaerung.isEmpty { fleaRat } else {
+                KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: gross).padding(.top, 16).id("klaerung")
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 20)
         }
     }
 
-    /// Warum prüfen, woher das Gebot kommt; und dass ein neues Foto als Einschätzung zählt.
-    private var fleaText: String {
-        var parts: [String] = []
-        if let pruefung { parts.append(Valuation.sentences(pruefung.why, 1)) }
-        if Valuation.fleaOffer(for: analysis, asking: askingPrice, call: priceCall, checkedValue: eigenerWert) != nil {
-            parts.append(Valuation.fleaHeadline(for: analysis, asking: askingPrice, call: priceCall, checkedValue: eigenerWert) + ". " + T("flea.offer.note"))
+    /// Höchstens drei Zeilen: was zu prüfen ist, was dann gilt, und klein, was Gebot und Foto bedeuten.
+    private var fleaRat: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if let pruefung {
+                Text(pruefung.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+            }
+            let text = Valuation.fleaSatz(for: analysis, asking: askingPrice, call: priceCall, checkedValue: eigenerWert, pruefung: pruefung)
+            if !text.satz.isEmpty {
+                Text(text.satz).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+            }
+            if !text.klein.isEmpty {
+                Text(text.klein).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+            }
         }
-        if pruefung != nil { parts.append(T("flea.task.hint")) }
-        return parts.filter { !$0.isEmpty }.joined(separator: " ")
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 16)
     }
 
     private var risk: String { ["low", "medium", "high"].contains(analysis.reproductionRisk) ? analysis.reproductionRisk : "medium" }
@@ -255,32 +265,49 @@ struct FindResultView: View {
 
     // MARK: Zeilen
 
+    /// Am Stand sagt schon „Nur, wenn es echt ist“ mit der Prüfung darunter, worum es geht; dort steht der Nachbau nicht noch einmal.
+    private var zeigtNachbau: Bool { !isFlea || (pruefung == nil && priceCall != .leave) }
+    private var verkauf: Bool { !undetermined && klaerung.isEmpty }
+
+    /// Zuerst Nachbau und Verkaufsweg, die beiden Zeilen des ersten Bilds. Eine Zeile, die über den Knöpfen nicht ganz zu sehen ist, fehlt
+    /// dort ganz, bis man schiebt.
     private var rows: some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(Inv.line).frame(height: 1)
-            InvAbschnitt(title: T("flea.repro.\(risk)"), dot: riskColor) {
-                CatalogHeading(T("short.missing"))
-                line(Valuation.missingText(analysis))
-                InvLink(title: T("refine.card.title")) { keep(); showRefine = true }
-                InvLink(title: T("result.none.retake"), action: retake)
-                line(T("flea.task.hint"), secondary: true)
+        let kante = gross || liestVor ? 0 : unten
+        return VStack(spacing: 0) {
+            if klaerung.isEmpty { Rectangle().fill(Inv.line).frame(height: 1) }
+            if zeigtNachbau {
+                InvAbschnitt(title: T("flea.repro.\(risk)"), dot: riskColor) {
+                    CatalogHeading(T("short.missing"))
+                    line(Valuation.missingText(analysis))
+                    InvLink(title: T("refine.card.title")) { keep(); showRefine = true }
+                    InvLink(title: T("result.none.retake"), action: retake)
+                    line(T("flea.task.hint"), secondary: true)
+                }
+                .nurGanz(bis: kante)
             }
-            if !undetermined, klaerung.isEmpty, let url = SoldItems.url(for: analysis) {
-                Button { page = WebPage(url: url) } label: { InvZeile(title: T("sold.button")) }.buttonStyle(.plain)
-                VerkaufHinweis().padding(.top, 10)
-                Rectangle().fill(Inv.line).frame(height: 1)
-            }
-            InvAbschnitt(title: T("short.why"), startsOpen: ScreenshotSupport.opensRows) {
-                line(Valuation.whyText(analysis))
-                if let extra = facts { line(extra, secondary: true) }
-                InvLink(title: T("detail.catalog")) { showCatalog = true }
-            }
-            if !undetermined, klaerung.isEmpty {
+            if verkauf {
                 InvAbschnitt(title: T("short.sell")) {
                     VerkaufHinweis()
                     line(Valuation.sellText(analysis, klaerung: klaerung))
                 }
+                .nurGanz(bis: kante)
             }
+            if verkauf, let url = SoldItems.url(for: analysis) {
+                // Der Satz gehört zum Verweis: beide sind zusammen zu sehen oder zusammen nicht.
+                VStack(spacing: 0) {
+                    Button { page = WebPage(url: url) } label: { InvZeile(title: T("sold.button")) }.buttonStyle(.plain)
+                    VerkaufHinweis().padding(.top, 10)
+                    Rectangle().fill(Inv.line).frame(height: 1)
+                }
+                .nurGanz(bis: kante, kopf: .infinity)
+            }
+            InvAbschnitt(title: T("short.why"), startsOpen: ScreenshotSupport.opensRows) {
+                line(Valuation.whyText(analysis))
+                if !analysis.schaeden.isEmpty { StatusPunkt(text: T("vitrine.spot", analysis.schaeden), color: Inv.warn) }
+                if let extra = facts { line(extra, secondary: true) }
+                InvLink(title: T("detail.catalog")) { showCatalog = true }
+            }
+            .nurGanz(bis: kante)
         }
     }
 
@@ -374,8 +401,8 @@ struct Wertblock<Knopf: View>: View {
     /// Gewählter Zustand: `damaged`, `used` oder `very_good`.
     @Binding var stage: String
     var waechst = false
-    /// Beim ersten Ergebnis: ein Satz, wie man das Brett liest.
-    var erklaert = false
+    /// Im Ergebnis stehen die Schäden unter „Woran erkannt“, damit die wichtigen Zeilen ins erste Bild passen.
+    var zeigtSchaeden = true
     /// Steht gleich unter Name und Datierung, damit der Hauptknopf bei größter Schrift im ersten Bild ist.
     @ViewBuilder let knopf: () -> Knopf
 
@@ -395,18 +422,14 @@ struct Wertblock<Knopf: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4)
             Brettvergleich(foto: foto, stufen: Valuation.stufen(analysis), eigene: eigene,
-                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst, erklaert: erklaert)
-                .padding(.top, 20)
+                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst)
+                .padding(.top, 12)
             // Gehört zum Foto, nicht zum gewählten Zustand: steht deshalb immer da.
-            if !schaeden.isEmpty {
-                StatusPunkt(text: T("vitrine.spot", schaeden), color: Inv.warn).padding(.top, 12)
+            if zeigtSchaeden, !analysis.schaeden.isEmpty {
+                StatusPunkt(text: T("vitrine.spot", analysis.schaeden), color: Inv.warn).padding(.top, 12)
             }
         }
     }
-
-    /// Was auf dem Foto beschädigt ist, in Worten.
-    /// Festes Leerzeichen vor dem Punkt: Er bleibt am Zeilenende und beginnt nie eine Zeile.
-    private var schaeden: String { analysis.visibleSpots.map(\.label).filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ") }
 
     /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
     private var zeile: String {
@@ -418,6 +441,19 @@ struct Wertblock<Knopf: View>: View {
 extension Wertblock where Knopf == EmptyView {
     init(analysis: AntiqueAnalysis, foto: StueckFoto, titel: String, stage: Binding<String>) {
         self.init(analysis: analysis, foto: foto, titel: titel, stage: stage) { EmptyView() }
+    }
+}
+
+private extension AntiqueAnalysis {
+    /// Was auf dem Foto beschädigt ist, in Worten.
+    /// Festes Leerzeichen vor dem Punkt: Er bleibt am Zeilenende und beginnt nie eine Zeile.
+    var schaeden: String { visibleSpots.map(\.label).filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ") }
+}
+
+extension View {
+    /// Zeigt eine Zeile erst, wenn sie über `kante` ganz zu sehen ist, bei aufgeklapptem Inhalt ihr Kopf (`FindDetailView.zeileDa`).
+    func nurGanz(bis kante: CGFloat, kopf: CGFloat = 60) -> some View {
+        visualEffect { inhalt, geo in inhalt.opacity(FindDetailView.zeileDa(geo.frame(in: .global), bis: kante, kopf: kopf)) }
     }
 }
 
@@ -446,22 +482,6 @@ struct Festwert: View {
             StueckAufBrett(foto: foto, teil: skala.flatMap { wert.teil($0) }, hoehe: 200, tiefe: 28, kante: 11).padding(.top, 20)
             if let skala { SkalaAchse(skala: skala, wert: wert.spanne, unklar: wert.unklar).padding(.top, 8) }
         }
-    }
-}
-
-/// Stand eines Merkmals laut Foto als Punkt.
-struct CheckStatusIcon: View {
-    let status: String
-
-    var body: some View {
-        let (color, label): (Color, String) = {
-            switch status {
-            case "found": return (Inv.good, T("check.found"))
-            case "unclear": return (Inv.offen, T("check.unclear"))
-            default: return (Inv.line, T("check.not_visible"))
-            }
-        }()
-        Circle().fill(color).frame(width: 9, height: 9).accessibilityLabel(label)
     }
 }
 

@@ -242,6 +242,8 @@ final class Piece {
     var beispiel: Bool = false
     /// Hinweis „Vor dem Verkauf klären“ vom Menschen aufgehoben (`Klaerung.freigabe`); leer = nicht aufgehoben.
     var klaerungRaw: String = ""
+    /// Selbst nachgesehener Wert (0 = keiner), wie bei `Find`: geht der Schätzung vor.
+    var checkedValue: Double = 0
 
     init(analysis: FurnitureAppraisal, photo: Data?, photoCount: Int) {
         self.title = analysis.piece.title

@@ -103,9 +103,6 @@
 "auth.risk.medium" = "Nicht sicher zu sagen";
 "auth.risk.high" = "Vorsicht, oft nachgemacht";
 "auth.disclaimer" = "Original oder Nachbau lässt sich am Foto nicht sicher klären, nur am Stück selbst.";
-"check.found" = "Auf dem Foto sichtbar";
-"check.unclear" = "Teilweise sichtbar";
-"check.not_visible" = "Noch nicht fotografiert";
 "check.check" = "Als geprüft markieren";
 "check.uncheck" = "Nicht mehr als geprüft markieren";
 "check.why" = "Warum wichtig?";
@@ -160,7 +157,7 @@
 "detail.delete.confirm" = "Stück mit allen Fotos löschen?";
 "detail.appraised" = "Gutachten: %@";
 "detail.checklist" = "Merkmal-Checkliste";
-"detail.checklist.hint" = "Hake ab, was du am Stück geprüft hast, und hänge zu den wichtigsten Punkten ein Foto an. So entsteht deine Mappe für den Gutachter.";
+"detail.checklist.hint" = "Hake ab, was du geprüft hast. Fotos kommen in deine Mappe für den Gutachter.";
 "detail.checklist.empty" = "Für dieses Stück gibt es keine weiteren Merkmale zu prüfen.";
 "detail.flea" = "Vom Flohmarkt";
 "detail.flea.asking" = "Verlangt";
@@ -313,13 +310,13 @@
 "scan.extra.signature.hint" = "Optional: Stempel, Punze, Signatur oder Etikett so scharf wie möglich.";
 "flea.bar.asking" = "verlangter Preis";
 "core.consent.title" = "Bevor wir dein Stück anschauen";
-"core.consent.send.title" = "Die Fotos deines Stücks gehen an %@";
+"core.consent.send.title" = "Dein Foto geht an %@";
 "core.consent.send.detail" = "Nur damit die KI Marke, Zeit und Wert einschätzen kann. Die Übertragung läuft verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort- und Kameradaten, mit deiner Antwort zur Lage (z. B. Erbe oder Flohmarkt). Wir speichern die Fotos nicht und nutzen sie nicht zum Training. Der KI-Dienst kann Anfragen kurz vorhalten.";
-"core.consent.local.title" = "Deine Sammlung bleibt bei dir";
+"core.consent.local.title" = "Deine Sammlung bleibt hier";
 "core.consent.local.detail" = "Deine Sammlung, Belegfotos, Notizen und Gutachten-Werte speichert Estimaro nur auf diesem iPhone. Ein Konto gibt es nicht.";
 "core.consent.control.title" = "Jederzeit widerrufbar";
 "core.consent.agree" = "Verstanden, Stück fotografieren";
-"core.capture.private" = "Die Fotos gehen nur zur Einschätzung an den KI-Dienst. Wir speichern sie nicht und nutzen sie nicht zum Training; der Dienst kann Anfragen kurz vorhalten. Deine Sammlung bleibt auf dem iPhone.";
+"core.capture.private" = "Die Fotos gehen nur zur Einschätzung an den KI-Dienst. Wir speichern sie nicht.";
 "core.onboarding.price" = "%1$d Einschätzungen sind gratis. Danach kostet Estimaro %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "core.onboarding.price.free" = "%d Einschätzungen sind gratis. Den Abo-Preis siehst du, bevor etwas abgebucht wird.";
 "result.refine" = "Du weißt mehr? Marke, Material oder Maße ergänzen";
@@ -1057,7 +1054,6 @@
 "split.gets" = "Bekommt: %@";
 "split.nobody" = "Noch niemand";
 "split.wished" = "Wunsch von: %@";
-"split.novalue" = "Wert unklar, zählt nicht mit";
 "split.assign" = "Zuteilen";
 "split.who.wishes" = "Wer wünscht es sich?";
 "split.who.gets" = "Wer bekommt es?";
@@ -1130,7 +1126,6 @@
 "ask.at.value" = "Mindert das den Wert?";
 "ask.at.age" = "Sagt das etwas über das Alter?";
 "ask.at.hidden" = "Worauf soll ich dort achten?";
-"inv.shelf.read" = "Blau reicht vom kleinsten bis zum größten Preis.";
 "flea.paid" = "Bezahlt: %@";
 
 /* 28.12.2026: Klärung vor dem Verkauf, Beispiele, Aufteilen mit offenen Stücken, Metallwert */
@@ -1165,7 +1160,6 @@
 "backup.unreadable" = "%d Einträge waren beschädigt und fehlen.";
 "backup.unreadable.one" = "Ein Eintrag war beschädigt und fehlt.";
 "photos.more" = "Weitere Fotos";
-"split.unknown" = "unbekannt";
 "split.foreign" = "Andere Währung (%@), zählt nicht mit";
 "split.missing" = "%1$@: noch ohne Wert, bei %2$@";
 "split.missing.foreign" = "%1$@: in anderer Währung (%2$@), bei %3$@";
@@ -1184,3 +1178,20 @@
 "clear.sell.open" = "Die Einschätzung nennt für dieses Stück keinen Verkaufsweg.";
 "guide.clear.s5.h" = "Ausgrabungsfunde und altes Kulturgut";
 "guide.clear.s5.b" = "Alte Münzen, Fibeln, Lampen, Gefäße oder Ikonen können Bodenfunde oder geschütztes Kulturgut sein. Je nach Land gelten eigene Regeln für Meldung, Eigentum, Ausfuhr und Verkauf. Frage die Denkmal- oder Kulturbehörde und halte fest, woher das Stück kommt.";
+
+/* 28.12.2026, Gestaltung: Zustimmung, Stand, Aufteilen mit fehlendem Wert */
+"core.consent.send.lead" = "Verschlüsselt, ohne Standort- und Kameradaten.";
+"core.consent.store.title" = "Wir speichern es nicht";
+"core.consent.store.lead" = "%@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
+"core.consent.local.lead" = "Nur auf diesem iPhone, ohne Konto.";
+"core.consent.control.detail" = "Deine Zustimmung nimmst du jederzeit im Profil zurück.";
+"core.consent.fine" = "Ohne deine Zustimmung wird kein Foto übertragen.";
+"flea.genuine.limit" = "Ist es echt, lohnt es sich bis %@.";
+"flea.small" = "Vorschlag, keine Zusage. Foto zählt als Einschätzung.";
+"split.value.missing" = "Wert fehlt";
+"split.value.enter" = "Wert eintragen";
+"split.value.enter.for" = "Wert eintragen: %@";
+"split.value.title" = "Was ist es wert?";
+"split.value.message" = "Trag ein, was du für richtig hältst, zum Beispiel nach verkauften Angeboten oder einem Gutachten. Dein Wert ersetzt die Schätzung.";
+"split.fair.open" = "Gerecht wären bisher %@.";
+"split.wait" = "Ein Ausgleich ist erst möglich, wenn alle zugeteilten Stücke einen Wert haben.";

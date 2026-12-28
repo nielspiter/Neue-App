@@ -118,6 +118,7 @@ enum Backup {
         var morePhotosData: Data?
         var beispiel: Bool?
         var klaerungRaw: String?
+        var checkedValue: Double?
     }
 
     struct File: Codable {
@@ -210,7 +211,7 @@ enum Backup {
                    soldPrice: p.soldPrice, soldAt: p.soldAt, workDone: p.workDone, ownCondition: p.ownCondition,
                    ownCost: p.ownCost, listingEdited: p.listingEdited, purchasePrice: p.purchasePrice,
                    purchaseDate: p.purchaseDate, heirRaw: p.heirRaw, wishRaw: p.wishRaw,
-                   morePhotosData: p.morePhotosData, beispiel: p.beispiel, klaerungRaw: p.klaerungRaw)
+                   morePhotosData: p.morePhotosData, beispiel: p.beispiel, klaerungRaw: p.klaerungRaw, checkedValue: p.checkedValue)
     }
 
     static func entry(_ find: Find) -> Entry {
@@ -280,6 +281,7 @@ enum Backup {
             p.heirRaw = e.heirRaw ?? ""; p.wishRaw = e.wishRaw ?? ""
             p.morePhotosData = e.morePhotosData; p.beispiel = e.beispiel ?? false
             p.klaerungRaw = e.klaerungRaw ?? ""
+            p.checkedValue = e.checkedValue ?? 0
             context.insert(p)
             ergebnis.neu += 1
             if let item = erinnerung(p, now: now) { ergebnis.erinnerungen.append(item) }

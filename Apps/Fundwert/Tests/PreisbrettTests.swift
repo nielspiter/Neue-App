@@ -130,9 +130,9 @@ final class PreisbrettTests: XCTestCase {
         let estimate = PriceEstimate(low: 1090, typical: 2000, high: 12500, currency: "EUR")
         for option in FundLanguage.options {
             UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
-            let locale = Locale(identifier: option.id)
+            let locale = FundLanguage.locale(option.id)
             XCTAssertEqual(Geld.format(12500), Money.format(12500, currency: "EUR", locale: locale), option.id)
-            XCTAssertEqual(Geld.range(estimate), Money.range(estimate, locale: locale), option.id)
+            XCTAssertEqual(Geld.range(estimate), Geld.spanne(Geld.format(1090), Geld.format(12500)), option.id)
             XCTAssertEqual(Money.span(estimate), Geld.range(estimate), option.id)
             XCTAssertEqual(SoldItems.parse(Geld.format(12500)), 12500, option.id)
         }
@@ -341,7 +341,9 @@ final class PreisbrettTests: XCTestCase {
     // MARK: Texte
 
     func testNewTextsExistInAllLanguages() {
-        let keys = ["split.fair", "vitrine.if", "vitrine.fair", "inv.shelf.read", "flea.paid", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.3.k", "sample.4.k", "sample.5.k",
+        let keys = ["split.fair", "split.fair.open", "split.wait", "split.value.missing", "split.value.enter", "split.value.enter.for", "split.value.title", "split.value.message",
+                    "flea.genuine.limit", "flea.small", "core.consent.send.lead", "core.consent.store.title", "core.consent.store.lead", "core.consent.local.lead",
+                    "core.consent.control.detail", "core.consent.fine", "vitrine.if", "vitrine.fair", "flea.paid", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.3.k", "sample.4.k", "sample.5.k",
                     "sample.6.k", "sample.7.k",
                     "cam.free", "cam.left", "cam.piece", "cam.mark", "welcome.title", "welcome.text", "start.title", "ask.at.repair", "ask.at.value", "ask.at.age", "ask.at.hidden",
                     "start.capture", "start.flea", "collection.finds", "collection.sum", "group.none", "group.century", "paywall.used",

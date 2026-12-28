@@ -189,7 +189,8 @@ struct Stueckwert: Equatable {
             let sold = PriceEstimate(low: piece.soldPrice, typical: piece.soldPrice, high: piece.soldPrice, currency: value.currency)
             return Stueckwert(spanne: sold, eigen: true, hinweis: T("mw.pieces.sold.for"))
         }
-        let unclear = FurnitureCertainty.level(analysis.valueConfidence, photoCount: piece.photoCount) == "low"
+        if piece.checkedValue > 0, let own = Selling.wert(piece) { return Stueckwert(spanne: own, eigen: true, hinweis: T("row.checked")) }
+        let unclear = Selling.isUnclear(piece)
         return Stueckwert(spanne: value, unklar: unclear,
                           hinweis: unclear ? T("row.unclear") : piece.decision == .open ? T("row.estimate") : piece.decision.title)
     }
@@ -688,8 +689,9 @@ struct Brettvergleich: View {
     @Binding var auswahl: String
     var unklar = false
     var waechst = false
-    /// Beim ersten Ergebnis: ein Satz, wie man das Brett liest.
-    var erklaert = false
+
+    /// Höhe des Stücks: So passen auf üblichen iPhones auch die Zeilen „Nachbau“ und „So verkaufen“ ins erste Bild; auf kleinen steht es niedriger.
+    static func hoehe(gross: Bool, bildschirm: CGFloat) -> CGFloat { gross ? 160 : bildschirm < 750 ? 120 : 176 }
 
     private var gross: Bool { typeSize.isAccessibilitySize }
 
@@ -699,14 +701,10 @@ struct Brettvergleich: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: gross ? 160 : 202, tiefe: 28, kante: 11, waechst: waechst)
+            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: Self.hoehe(gross: gross, bildschirm: UIScreen.main.bounds.height), tiefe: 28, kante: 11, waechst: waechst)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
             achse.padding(.top, 8)
-            if erklaert {
-                Text(T("inv.shelf.read")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-            }
-            if stufen.count > 1 { wahl.padding(.top, 10) }
+            if stufen.count > 1 { wahl.padding(.top, 8) }
         }
     }
 

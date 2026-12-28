@@ -26,7 +26,10 @@ enum FundLanguage {
         return "en"
     }
 
-    static var locale: Locale { Locale(identifier: effective) }
+    static var locale: Locale { locale(effective) }
+
+    /// Schreibweise von Beträgen und Datum. Die Texte sind europäisches Portugiesisch; „pt“ allein hieße für das System Brasilien („€ 150“).
+    static func locale(_ language: String) -> Locale { Locale(identifier: language == "pt" ? "pt_PT" : language) }
 
     /// Wahl speichern. Texte, Datum und KI-Antworten folgen sofort (`CoreText.apply` in `AppRecipe.makeCore`). Zusätzlich die bevorzugte
     /// Sprache dieser App setzen, damit nach dem nächsten Start auch Systemfenster (z. B. die Fotoauswahl) diese Sprache sprechen.
@@ -108,7 +111,8 @@ enum Datum {
 }
 
 /// Geldbeträge in der Sprache der App (nicht des iPhones): Der Kern nimmt sonst die Region des Geräts, und ein französischer Text zeigt „1.090 €“.
-/// In dieser App immer diese beiden statt `Money.format` und `Money.range` verwenden.
+/// In dieser App immer diese beiden statt `Money.format` und `Money.range` verwenden: `Money.range` setzt das Zeichen auch dort mitten in
+/// die Spanne, wo es vorn steht („150–€400“).
 enum Geld {
     /// Genau: 12,50 bleibt 12,50; ganze Beträge stehen ohne Nachkommastellen da.
     static func format(_ value: Double, currency: String = "EUR") -> String {
@@ -122,8 +126,20 @@ enum Geld {
         value.isFinite && abs(value) < 1_000_000_000 && Int((value * 100).rounded()) % 100 != 0
     }
 
+    /// Spanne wie „150–400 €“, „€150–400“ oder „€ 150–400“, ohne Nachkommastellen.
     static func range(_ estimate: PriceEstimate) -> String {
-        Money.range(estimate, locale: FundLanguage.locale)
+        let value = estimate.normalized
+        return spanne(Money.format(value.low, currency: value.currency, locale: FundLanguage.locale),
+                      Money.format(value.high, currency: value.currency, locale: FundLanguage.locale))
+    }
+
+    /// Setzt zwei Beträge in der Schreibweise des Systems zusammen: Was vor der ersten Ziffer steht, nur vor dem kleinen Betrag, was nach
+    /// der letzten Ziffer steht, nur hinter dem großen. So steht das Zeichen je Sprache an seiner Stelle und nie nach dem Strich.
+    static func spanne(_ low: String, _ high: String) -> String {
+        guard let ende = low.lastIndex(where: { $0.isNumber }), let anfang = high.firstIndex(where: { $0.isNumber }) else {
+            return low + "–" + high
+        }
+        return String(low[...ende]) + "–" + String(high[anfang...])
     }
 }
 

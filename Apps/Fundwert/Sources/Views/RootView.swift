@@ -26,6 +26,9 @@ struct RootView: View {
     @State private var showFlea = false
     /// Nachlass aufteilen: eigenes Blatt, ohne KI.
     @State private var showSplit = false
+    /// Schon geöffnete Seiten. Sie bleiben beim Wechsel stehen, wo man war.
+    @State private var besucht: Set<String> = []
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -63,36 +66,65 @@ struct RootView: View {
         }
     }
 
+    static let reiter = Leiste.reiter.map(\.id)
+
+    /// Eigener Wechsel statt `TabView`: Dessen Systemleiste war zwar ausgeblendet, stand ab iOS 26 aber manchmal trotzdem als leere Kapsel
+    /// über unserer Leiste, und ein Wechsel gleich nach dem Start blieb ohne Wirkung.
     private var seiten: some View {
-        TabView(selection: $tab) {
-            DiscoverView(onScan: { oeffne(.stueck) }, onFlea: { showFlea = true })
-                .toolbar(.hidden, for: .tabBar)
-                .tag("discover")
-            QuestionsView(onScan: { oeffne(.stueck) })
-                .toolbar(.hidden, for: .tabBar)
-                .tag("questions")
-            CollectionView(onScan: { oeffne(.stueck) }, onFurniture: { oeffne(.moebel) }, onSplit: { showSplit = true })
-                .toolbar(.hidden, for: .tabBar)
-                .tag("collection")
-            ProfileScreen()
-                .toolbar(.hidden, for: .tabBar)
-                .tag("profile")
+        ZStack {
+            ForEach(Self.reiter.filter { $0 == tab || besucht.contains($0) }, id: \.self) { id in
+                let vorn = id == tab
+                seite(id)
+                    .opacity(vorn ? 1 : 0)
+                    .allowsHitTesting(vorn)
+                    .accessibilityHidden(!vorn)
+                    .zIndex(vorn ? 1 : 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onChange(of: tab, initial: true) { alt, neu in
+            besucht.formUnion([alt, neu])
+            // Die Tastatur gehört zur alten Seite.
+            if alt != neu { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+        }
+    }
+
+    @ViewBuilder
+    private func seite(_ id: String) -> some View {
+        switch id {
+        case "questions": QuestionsView(onScan: { oeffne(.stueck) })
+        case "collection": CollectionView(onScan: { oeffne(.stueck) }, onFurniture: { oeffne(.moebel) }, onSplit: { showSplit = true })
+        case "profile": ProfileScreen()
+        default: DiscoverView(onScan: { oeffne(.stueck) }, onFlea: { showFlea = true })
         }
     }
 
     private func prepare() {
-        if let start = ScreenshotSupport.startTab {
-            if start == "flea" { showFlea = true } else if start == "split" { showSplit = true } else { tab = start }
-        }
         // Frühere Fassungen haben ohne Adresse des KI-Dienstes Beispiele wie eigene Stücke gesichert.
         Beispiel.markiere(context: context)
         ScreenshotSupport.resetSeedIfChanged(context: context)
         ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         ScreenshotSupport.seedPieces(context: context)
         ScreenshotSupport.seedHeirs(context: context)
+        // Erst wenn die Beispiele liegen, die gewünschte Seite öffnen; ein Blatt erst, wenn der Start steht, sonst verschluckt iOS es.
+        guard let start = ScreenshotSupport.startTab else { return }
+        if Self.reiter.contains(start) { tab = start }
+        guard ["flea", "split"].contains(start) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            if start == "flea" { showFlea = true } else { showSplit = true }
+        }
     }
 
     // MARK: Kamera
+
+    /// Eigene Seite zur Zustimmung vor der ersten Kamera. Wann sie kommt, entspricht dem Kern (`ScanFlowView`), der sonst seine eigene zeigte:
+    /// Ohne freie Einschätzung steht die Bezahlseite davor.
+    private var brauchtZustimmung: Bool {
+        let defaults = UserDefaults.standard
+        let foto = (defaults.bool(forKey: "shotScan") && !defaults.bool(forKey: "shotConsent")) || defaults.bool(forKey: "shotCameraPreview")
+            || defaults.string(forKey: "shotCamera") == "denied"
+        return !core.hasAIConsent && core.gate.canScan && !foto
+    }
 
     /// Kamera öffnen; mit Abo gilt die faire Grenze. Ohne freie Einschätzung zeigt der Foto-Ablauf zuerst die Bezahlseite.
     private func oeffne(_ was: Aufnahme, preis: Double = 0) {
@@ -123,10 +155,23 @@ struct RootView: View {
 
     @ViewBuilder
     private var kamera: some View {
-        switch aufnahme {
-        case .moebel: moebelScan
-        case .stueck: fundScan(marke: false)
-        case .marke: fundScan(marke: true)
+        if brauchtZustimmung {
+            ZustimmungView(hinweis: aufnahme == .moebel ? T("mw.consent.note") : nil, onAgree: {
+                core.giveAIConsent()
+                // Nur bei Beispiel-Ergebnissen hat der Bereich Möbel einen eigenen Dienst; die Zustimmung gilt für beide.
+                furnitureDemo?.giveAIConsent()
+            }, onDecline: { showScan = false })
+        } else {
+            Group {
+                switch aufnahme {
+                case .moebel: moebelScan
+                case .stueck: fundScan(marke: false)
+                case .marke: fundScan(marke: true)
+                }
+            }
+            // Der Kern setzt den Satz zum Datenschutz unter dem Auslöser in seiner kleinsten Schrift (11 pt). Eine Stufe größer sind es 13 pt;
+            // das Ergebnis behält die Schriftgröße des iPhones.
+            .dynamicTypeSize(max(typeSize, .xLarge))
         }
     }
 
@@ -156,6 +201,7 @@ struct RootView: View {
                     scan.close()
                 }
             )
+            .dynamicTypeSize(typeSize)
         }
     }
 
@@ -177,6 +223,7 @@ struct RootView: View {
                     scan.close()
                 }
             )
+            .dynamicTypeSize(typeSize)
         }
         .environment(core.analysis.isDemo ? furnitureDemo ?? core : core)
         .environment(furnitureRequest)
@@ -208,7 +255,7 @@ enum ScreenshotSupport {
     }
 
     /// Stand der Beispiele: Ändert sich an ihnen etwas, werden alte Beispiele beim nächsten Bild ersetzt.
-    private static let seedVersion = "8"
+    private static let seedVersion = "9"
 
     /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Passen Sprache, Aufteilung oder Stand nicht mehr, werden die
     /// Beispiele gelöscht und neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
@@ -241,6 +288,8 @@ enum ScreenshotSupport {
         var chair = demo
         chair.piece.title = T("mw.seed.chair")
         let second = Piece(analysis: chair, photo: demoPhoto("demo-stuhl"), photoCount: 1)
+        // Kurzer Name wie bei den Fundstücken; die ganze Bestimmung steht im Stück.
+        second.title = Beispielstueck.stuhl.titel
         second.decision = .refresh
         second.createdAt = Calendar.current.date(byAdding: .day, value: -10, to: .now) ?? .now
         context.insert(second)

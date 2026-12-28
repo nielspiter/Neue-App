@@ -263,9 +263,9 @@ struct FindDetailView: View {
     }
 
     /// 1, sobald die Zeile über `kante` ganz zu sehen ist, sonst 0; bei aufgeklapptem Inhalt zählt nur ihr Kopf. `kante` 0 = immer sichtbar.
-    nonisolated static func zeileDa(_ zeile: CGRect, bis kante: CGFloat) -> Double {
+    nonisolated static func zeileDa(_ zeile: CGRect, bis kante: CGFloat, kopf: CGFloat = 60) -> Double {
         guard kante > 0 else { return 1 }
-        let fehlt = zeile.minY + min(zeile.height, 60) - kante
+        let fehlt = zeile.minY + min(zeile.height, kopf) - kante
         return Double(min(max(1 - fehlt / 6, 0), 1))
     }
 
@@ -412,12 +412,14 @@ struct FindDetailView: View {
     }
 
     private var notes: some View {
-        TextField(T("detail.notes.placeholder"), text: $find.notes, axis: .vertical)
-            .lineLimit(3...8)
-            .font(InvFont.text(17))
-            .padding(14)
-            .background(Inv.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .onChange(of: find.notes) { _, _ in try? context.save() }
+        Notizfeld(platzhalter: T("detail.notes.placeholder"), text: find.notes) { neu in
+            guard find.modelContext != nil else { return }
+            find.notes = neu
+            try? context.save()
+        }
+        .lineLimit(3...8)
+        .padding(14)
+        .background(Inv.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func save() {
@@ -435,48 +437,30 @@ struct CheckRow: View {
 
     @State private var pick: PhotosPickerItem?
     @State private var expanded = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isChecked: Bool { find.checked.contains(item.id) }
 
+    /// Haken, Name mit einer Zeile, wo man nachsieht, rechts Kamera oder Belegfoto. Warum es wichtig ist, steht nach einem Tippen darunter.
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 12) {
-                    Button {
-                        Haptics.tick()
-                        var set = find.checked
-                        if isChecked { set.remove(item.id) } else { set.insert(item.id) }
-                        find.checked = set
-                        onChange()
-                    } label: {
-                        Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
-                            .font(.title2)
-                            .foregroundStyle(isChecked ? Inv.stamp : Inv.blue)
-                            .frame(width: 44, height: 44, alignment: .topLeading)
-                            .contentShape(Rectangle())
-                    }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 0) {
+                haken
+                Button { withAnimation(.easeOut(duration: 0.2)) { expanded.toggle() } } label: { text }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(isChecked ? T("check.uncheck") : T("check.check"))
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(item.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(isChecked ? Inv.blue : Inv.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 4)
-                            CheckStatusIcon(status: item.status)
-                        }
-                        Text(item.place)
-                            .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if expanded {
-                            Text(item.why).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
-                        }
-                        InvLink(title: expanded ? T("check.less") : T("check.why")) { withAnimation { expanded.toggle() } }
-                    }
+                    .accessibilityHint(expanded ? T("check.less") : T("check.why"))
+                beleg
+            }
+            if expanded {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.why).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if find.evidence[item.id] != nil { EvidencePhoto(find: find, key: item.id, onChange: onChange) }
                 }
-                evidence
+                .padding(.leading, 36)
             }
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 10)
         .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         .onChange(of: pick) { _, newValue in
             guard let newValue else { return }
@@ -494,20 +478,98 @@ struct CheckRow: View {
         }
     }
 
-    @ViewBuilder
-    private var evidence: some View {
-        HStack(spacing: 12) {
-            if find.evidence[item.id] != nil {
-                EvidencePhoto(find: find, key: item.id, onChange: onChange)
-            } else {
-                PhotosPicker(selection: $pick, matching: .images) {
-                    Text(T("check.photo.add")).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold))
-                        .foregroundStyle(Inv.stamp).frame(minHeight: 44)
-                }
-            }
-            Spacer()
+    private var haken: some View {
+        Button {
+            Haptics.tick()
+            var set = find.checked
+            if isChecked { set.remove(item.id) } else { set.insert(item.id) }
+            find.checked = set
+            onChange()
+        } label: {
+            Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 24))
+                .foregroundStyle(isChecked ? Inv.stamp : Inv.blue)
+                .frame(width: 24, height: 24)
+                // Sichtbar 24 pt mit 12 pt Abstand, zu treffen auf 44 pt Höhe und bis an den Text.
+                .frame(width: 36, height: 44, alignment: .topLeading)
+                .contentShape(Rectangle())
         }
-        .padding(.leading, 56)
+        .buttonStyle(.plain)
+        .accessibilityLabel((isChecked ? T("check.uncheck") : T("check.check")) + ": " + item.title)
+    }
+
+    private var text: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(item.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(isChecked ? Inv.blue : Inv.ink)
+            Text(item.place).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+        }
+        // Zusammengeklappt höchstens zwei Zeilen je Text, damit alle Merkmale auf einen Bildschirm passen; nach dem Tippen steht alles da.
+        .lineLimit(expanded || typeSize.isAccessibilitySize ? nil : 2)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+        .contentShape(Rectangle())
+    }
+
+    /// Ein Zeichen je Zeile: Kamera, solange kein Belegfoto da ist, danach das Foto selbst (Tippen zeigt es mit „Foto entfernen“).
+    @ViewBuilder
+    private var beleg: some View {
+        if let data = find.evidence[item.id], let image = UIImage(data: data) {
+            Button { withAnimation(.easeOut(duration: 0.2)) { expanded = true } } label: {
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("check.photo.saved") + ": " + item.title)
+        } else {
+            PhotosPicker(selection: $pick, matching: .images) {
+                Image(systemName: "camera").font(.system(size: 22)).foregroundStyle(Inv.stamp)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .accessibilityLabel(T("check.photo.add") + ": " + item.title)
+        }
+    }
+}
+
+/// Mehrzeiliges Feld für eigene Notizen. Der Text gilt erst, wenn das Feld verlassen wird: Beim Tippen soll kein Hinweis aufblitzen, der sich
+/// auf ein halbes Wort bezieht. Verlassen heißt auch: Seite zu, Zeile zugeklappt oder App im Hintergrund.
+struct Notizfeld: View {
+    @Environment(\.scenePhase) private var phase
+    let platzhalter: String
+    let text: String
+    let uebernehmen: (String) -> Void
+    @State private var entwurf: String
+    /// Zuletzt übernommener Text.
+    @State private var stand: String
+    @FocusState private var aktiv: Bool
+
+    init(platzhalter: String, text: String, uebernehmen: @escaping (String) -> Void) {
+        self.platzhalter = platzhalter
+        self.text = text
+        self.uebernehmen = uebernehmen
+        _entwurf = State(initialValue: text)
+        _stand = State(initialValue: text)
+    }
+
+    var body: some View {
+        TextField(platzhalter, text: $entwurf, axis: .vertical)
+            .font(InvFont.text(17))
+            .focused($aktiv)
+            .onChange(of: aktiv) { _, jetzt in if !jetzt { sichern() } }
+            .onChange(of: phase) { _, neu in if neu != .active { sichern() } }
+            .onChange(of: text) { _, neu in
+                guard !aktiv else { return }
+                entwurf = neu
+                stand = neu
+            }
+            .onDisappear(perform: sichern)
+    }
+
+    private func sichern() {
+        guard entwurf != stand else { return }
+        stand = entwurf
+        uebernehmen(entwurf)
     }
 }
 

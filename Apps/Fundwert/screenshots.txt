@@ -52,7 +52,10 @@ light
 6-aufteilen-offen -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -shotCase open
 6-stueck-beispiel -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode finds -shotDetail YES -shotCase example
 6-sammlung-beispiel -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode finds -shotCase example
-G-ergebnis-klaeren-gross -shotStage 2 -seedDemo YES -shotScan YES -shotCase clear -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-ergebnis-klaeren-gross -shotStage 2 -seedDemo YES -shotScan YES -shotCase clear -shotScroll klaerung -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-standpreis-klaeren -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES -shotCase clear
+3-zustimmung-pl -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -fundwert.language pl
+3-zustimmung-gross -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 F-pl-aufteilen-offen -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -shotCase open -fundwert.language pl
 # Store-Bilder je Sprache (16.12.2026): App-Texte über -fundwert.language, Beispieldaten je Sprache; Kern-Seiten nicht dabei.
 9s-de-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language de
