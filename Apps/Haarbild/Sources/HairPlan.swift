@@ -31,6 +31,7 @@ struct HairPlan: Codable, Equatable {
 
     /// Länge des Beobachtungs-Zeitraums (Haar wächst langsam: Veränderung sieht man erst nach Monaten).
     static let blockWeeks = 24
+    /// So viele Schritte füllt ein Check höchstens auf. Was schon übernommen ist, bleibt auch, wenn später ein Grundschritt dazukommt.
     static let maxRoutine = 6
 
     var sex: Sex
@@ -122,9 +123,7 @@ struct HairPlan: Codable, Equatable {
             plan.hasWashes = old.hasWashes
         }
         if plan.currentCare.isEmpty { plan.currentCare = old.currentCare }
-        plan.routine = plan.base
-        let room = max(Self.maxRoutine - plan.routine.count, 0)
-        plan.routine += old.routine.filter(\.fromCheck).prefix(room)
+        plan.routine = plan.base + old.routine.filter(\.fromCheck)
         return plan
     }
 
@@ -163,8 +162,7 @@ struct HairPlan: Codable, Equatable {
         let deleted = Set(base.map(\.id)).subtracting(present)
         let fromChecks = routine.filter(\.fromCheck)
         change(&self)
-        let steps = base.filter { !deleted.contains($0.id) }
-        routine = steps + fromChecks.prefix(max(Self.maxRoutine - steps.count, 0))
+        routine = base.filter { !deleted.contains($0.id) } + fromChecks
     }
 
     /// Wie oft eine Empfehlung der KI pro Woche gemeint ist.

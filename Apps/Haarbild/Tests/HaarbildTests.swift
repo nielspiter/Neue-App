@@ -128,6 +128,21 @@ final class HaarbildTests: XCTestCase {
         XCTAssertTrue(again.routine.contains { $0.id == "doctor" })
     }
 
+    /// Übernommene Vorschläge verschwinden nicht, wenn eine Antwort Grundschritte ergänzt, und bleiben auch nach neuem Fragebogen.
+    func testAnswersNeverDropAdoptedSuggestions() {
+        var p = plan(["concern": "temples", "sex": "male"])
+        p.adopt(["Eins", "Zwei", "Drei", "Vier"].map { CareSuggestion(title: $0, detail: "", reason: "", frequency: "weekly") })
+        let adopted = p.routine.filter(\.fromCheck).map(\.title)
+        XCTAssertEqual(adopted, ["Eins", "Zwei", "Drei"], "Beim Übernehmen gilt die Höchstzahl")
+        p.answer { $0.hairType = "curly" }
+        p.answer { $0.currentCare = ["doctor"] }
+        XCTAssertEqual(p.routine.filter(\.fromCheck).map(\.title), adopted)
+        XCTAssertTrue(p.routine.contains { $0.id == "moisture" })
+        XCTAssertEqual(plan(["concern": "crown", "sex": "male"]).keeping(p).routine.filter(\.fromCheck).map(\.title), adopted)
+        p.answer { $0.hairType = "straight" }
+        XCTAssertEqual(p.routine.filter(\.fromCheck).map(\.title), adopted)
+    }
+
     /// Plan einer früheren Fassung: kein neues Feld, alle Antworten zählen weiter.
     func testOldPlanStillLoadsAndCountsAsAnswered() throws {
         let old = plan(["hairType": "wavy", "washes": "4", "care": "massage"])
