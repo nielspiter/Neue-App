@@ -125,3 +125,101 @@ Frischer Prüfer, nichts gebaut. Stand `61696c659aac375ccb1078ac6ba80aebfbdab4a1
 - **Vermittler-Tests:** für `smile` gibt es keinen eigenen. Der allgemeine Test lief hier nicht, weil eine erzeugte Datei fehlt.
 - **Am Gerät:** Kamera, Weißabgleich der Frontkamera, Mitteilungen.
 - **Braucht Inhaber:** Name, Anschrift und E-Mail auf der Datenschutzseite (Platzhalter).
+
+# 28.12., Funktion nach Lauf 1
+
+Geprüft: Stand `4d31e4c30b53926424d43215db7f2e96e15a9075` gegen `61696c659aac375ccb1078ac6ba80aebfbdab4a1`. Unabhängig, ohne Änderung am Code. Rechenteile (Regel, Lichtmessung, Termine, Alter) aus dem echten Quelltext unter Linux übersetzt und mit eigenen Bildern und Zufallsreihen gerechnet. Oberfläche nur gelesen.
+
+**Urteil: nicht bestanden, aber deutlich besser.** Kein schwerer Mangel. N1, N2 (Regeln), N3, N5, N6, N7 und K1 bis K9 sind behoben. Offen sind vier mittlere Mängel, zwei davon neu durch den Umbau (M1, M2).
+
+## 1. Alte Mängel
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 „verändert“ nur über der Unsicherheit | bestanden, Empfehlung in Abschnitt 3 | 57.600 Kombinationen aus Stufe, Spanne und Güte: 0 Verstöße. Nie „heller“ bei überlappenden Spannen, nie unter 4/6/7 Stufen, nie mit einem Foto, das nicht zählt |
+| N2 schlechtes Licht zählt nicht | Regeln bestanden, Messung mit neuem Fehler **M1** | Zu dunkel, gemischt, gelb, blau, überbelichtet: zählt nicht. Fenster im Hintergrund täuscht nicht mehr. Bart, dunkle und helle Haut, Schatten auf dem Blatt: richtig |
+| N3 kein Beispiel als eigenes Ergebnis | bestanden | `demoData` liefert im verkauften Bau immer nichts; ohne KI-Adresse kommt `ScanOffView` |
+| N4 Erinnerungen | Zahnarzt bestanden, Foto **nicht bestanden (M2)** | Zahnarzt: vier Antworten, Wechsel 12 auf 6 Monate und Löschen richtig geplant. 35.303 Bestände in acht Zeitzonen: 0 Fehler bei Einzelterminen |
+| N5 Aufhellung unter 18 | bestanden, Reste klein (S1, S2) | 16, 17 und „wird dieses Jahr 18“ mit allen fünf Antworten: keine Methode, Takt 28, kein Beginn. Auch wer das Geburtsjahr später ändert, verliert Methode und Beginn. Die KI darf Aufhellen nie empfehlen |
+| N6 Angaben für Apple | bestanden | C617.1, Geräte-Kennung, eigener Text eingetragen |
+| N7 acht Sprachen | bestanden (nicht von Muttersprachlern gelesen) | je 406 Texte, gleiche Schlüssel und Platzhalter, nichts unübersetzt; Kamera-Satz, Hilfe- und Datenschutzseite achtfach |
+| K1 bis K9 | bestanden | K1 Kairo, Beirut, Havanna ohne Fehler; K2/K5 fünf Rezept-Tests selbst ausgeführt, alle grün; K3 bis K9 gelesen, K6 und K7 auch gerechnet. K3 hat keinen Test |
+
+**Geänderte alte Tests:** nicht abgeschwächt, die neuen Erwartungen zu Schwelle, Farbstich und Texten sind strenger und richtig. Ausnahme: `testDemoDecodes` und `testDemoSeriesMatchesDesign` wurden an die geschönten Beispieldaten angepasst (M3). Der neue N1-Test prüft nur einen einzelnen Vergleich, nicht acht Wochen.
+
+**Typfehler:** in den neuen und geänderten Ansichten keine gefunden (nur gelesen).
+
+## 2. Mittlere Mängel, wichtigster zuerst
+
+### M1 (neu): Helle cremefarbene Wand wird für das Blatt gehalten
+- **Ablauf:** Neutrales Tageslicht, weißes Blatt neben der Wange, dahinter eine cremefarbene Wand. Die Messung sucht von beiden Mundwinkeln nach außen und nimmt die nächste helle, gleichmäßige Fläche (LightCheck, `paper(in:)`). Das ist oft die Wand auf der anderen Seite. Die App schreibt dann „Auf dem Blatt siehst du es: gelb statt weiß“, und das Foto zählt nicht.
+- **Gerechnet** (Selfie, Mund 18 % der Bildbreite, Licht neutral):
+
+| Wand | Blatt deckt die Wange | Blatt beginnt neben der Wange (6 Abstände) |
+|---|---|---|
+| creme (0,86/0,80/0,68) | richtig | 6 von 6 falsch „gelblich“ |
+| hellcreme (0,88/0,85/0,78) | richtig | 6 von 6 falsch „gelblich“ |
+| weiß, kräftig beige, Holz | richtig | richtig |
+
+- **Häufigkeit:** jeder mit cremefarbener Wand, und zwar bei jedem Foto am selben Platz. Die App rät selbst zu „ein Blatt neben die Wange“ und „immer am selben Ort“. Schaden: falsche Aussage, Verlauf bleibt leer, bezahlte Auswertung ohne Nutzen.
+- **Lösung:** auf beiden Seiten alle Papier-Flächen sammeln und die hellste und farbloseste nehmen, nicht die nächste. Widersprechen sich zwei helle Flächen, „nicht gemessen“ (höchstens mittel) statt „gelblich“.
+- **Test:** neutrales Blatt neben der Wange vor cremefarbener Wand ergibt nie „gelblich“; gelbes Blatt vor weißem Fenster bleibt „gelblich“.
+
+### M2 (neu): Überfällige Foto-Erinnerung kommt täglich oder gar nicht, statt im Takt
+- **Ablauf:** Ist das Foto überfällig oder zählt noch keines, setzt jeder Neustart der App den Termin auf „morgen 10 Uhr“ (RootView `prepareShots`, Care `reminderDates`) und löscht den alten.
+- **Gerechnet**, Takt 7 Tage, App jeden Tag neu gestartet, drei Wochen:
+
+| App geöffnet | letztes Foto 1. März | noch kein zählendes Foto |
+|---|---|---|
+| täglich 12 Uhr | 15 Mitteilungen | 21 Mitteilungen |
+| täglich 8 Uhr | 1 Mitteilung | **keine** |
+
+- **Häufigkeit:** Getränke-Tagebuch und Putz-Protokoll laden zum täglichen Öffnen ein. Bleibt die App im Hintergrund offen, ist es seltener. Zugesagt ist „Dann erinnern wir wöchentlich“. Wer genervt abschaltet, verliert auch die Zahnarzt-Erinnerung.
+- **Lösung:** wie beim Zahnarzt den geplanten Termin merken: Ein noch ausstehender bleibt, nach einer Mitteilung kommt die nächste erst einen Takt später.
+- **Test:** 21 Tage lang täglich um 8 und um 12 Uhr neu planen ergibt in beiden Fällen drei Mitteilungen.
+
+### M3: Beispielreihe zeigt mehr, als die App aus den Bildern lesen würde
+- `BILDNACHWEISE.md` nennt gemessen rund 8 / 9 / 6 / 6. Die Beispieldaten wurden von 9, 9, 6, 6 auf **9, 9, 5, 5** gestellt, damit die neue Regel „4 Stufen heller“ meldet. Mit den gemessenen Stufen wären es 2 bis 3, also „Kein sicherer Unterschied“. Eigene grobe Messung an den Schneidezähnen, auf das Blatt bezogen: 10 / 11 / 7 / 8, Abstand ebenfalls nur 2 bis 4 Stufen.
+- **Einstufung: mittel.** Kunden sehen die Stufen nicht in der App, aber auf den Store-Bildern (Heute, Verlauf, Vergleich, Ergebnis). Dort wäre es eine Werbeaussage, die das Produkt so nicht liefert. Muss vor den Store-Bildern behoben sein.
+- **Lösung:** Bilder neu machen, die wirklich mindestens 4 Stufen auseinanderliegen, oder die gemessenen Stufen zeigen und „Kein sicherer Unterschied“ als ehrliches Beispiel nehmen. Nie die Zahl an die Regel anpassen.
+- **Test:** Stufe jedes Beispiels gleich der in `BILDNACHWEISE.md` gemessenen.
+
+### M4: Die Bezahlseite sagt nicht, wie grob der Vergleich ist
+- **In der App ehrlich:** Regel mit 4 bis 7 Stufen, „Wir nehmen an … Gemessen ist das noch nicht“ (Ergebnis unter „Mehr“, Vergleich), „Kleine Veränderungen sieht ein Handyfoto nicht“. Auch der Store-Entwurf sagt es.
+- **Bezahlseite unverändert:** „Jede Woche vergleichen“, „Heller geworden oder nur Licht?“, darunter zwei Fotos mit deutlichem Unterschied. Kein Wort, dass erst ab etwa 4 Stufen etwas gemeldet wird. Selbst bei echten 3 Stufen bleibt die Antwort in zwei von drei Vergleichen „Kein sicherer Unterschied“.
+- **Häufigkeit:** jeder Käufer. **Lösung:** ein Satz neben dem Beispiel in acht Sprachen: „Geschätzt, nicht gemessen. Kleine Veränderungen erkennt ein Handyfoto oft nicht.“ **Test:** Satz steht auf der Bezahlseite, normale und größte Schrift.
+
+## 3. N1: Wäre „zwei Aufnahmen in Folge“ besser?
+
+60.000 Zufallsreihen je Wert, neun wöchentliche Fotos, alle gut vergleichbar, Schätzfehler 1,2 Stufen wie von der App angenommen. Echte Aufhellung verteilt auf vier Wochen. Erste Zahl: Vergleich in Woche 8, in Klammern: mindestens einmal in acht Wochen.
+
+| Regel | Fehlalarm | erkennt 3 Stufen | 4 Stufen | 5 Stufen |
+|---|---|---|---|---|
+| jetzt: ein Foto gegen das erste, ab 4 | 3,4 % (17,9 %) | 34 % (69 %) | 56 % (88 %) | 76 % (97 %) |
+| ab 4, zweimal in Folge | 0,5 % (2,5 %) | 19 % (37 %) | 39 % (64 %) | 63 % (84 %) |
+| ab 3, zweimal in Folge | 4,4 % (15,5 %) | 45 % (70 %) | 70 % (89 %) | 88 % (97 %) |
+| **Mittel der ersten zwei gegen Mittel der letzten zwei, ab 3,5** | **0,8 % (3,4 %)** | 31 % (56 %) | 58 % (83 %) | 82 % (96 %) |
+| dasselbe ab 3 | 2,4 % (9,7 %) | 46 % (73 %) | 73 % (92 %) | 91 % (99 %) |
+
+- Die Fehlalarm-Zahlen des Bauers stimmen (eigene Rechnung bei Fehler 1,5: 8,4 % und 38,5 %, seine 8,6 % und 39,0 %).
+- Bloß „zwei in Folge“ hilft nicht auf beiden Seiten: weniger Fehlalarme nur gegen viel weniger Erkennung. Grund: Ein falsch geschätztes erstes Foto verfälscht jeden späteren Vergleich.
+- **Empfehlung: Mittel aus je zwei zählenden Fotos, ab 3,5 Stufen.** Fehlalarme in acht Wochen sinken von 18 auf 3 von 100, die Erkennung in Woche 8 bleibt etwa gleich. Für mittel vergleichbare Fotos (Fehler 2,0) ab 5: Fehlalarm 1,7 % (7,3 %) statt 1,1 % (6,3 %), Erkennung von 5 Stufen 42 % statt 19 %.
+- Bis vier Fotos zählen, die jetzige Regel behalten oder „noch zu früh“ sagen. Der Vergleich zweier selbst gewählter Fotos bleibt bei der jetzigen Regel.
+- **Grenze:** Gilt nur, wenn die Fehler von Foto zu Foto zufällig sind. Der echte Fehler der KI ist weiter ungemessen; bei 2,0 meldet die jetzige Regel in 68 von 100 Fällen mindestens einmal falsch. Der Freigabetest bleibt nötig. Kein Mangel, sondern Verbesserung.
+
+## 4. Kleine Mängel
+
+| Nr. | Ablauf | Lösung |
+|---|---|---|
+| S1 | Das Ziel „Aufhellung verfolgen“ wird vor dem Geburtsjahr angeboten. Mit 16 oder 17 gewählt, fällt es später still weg; der Grund steht erst unter „Aufhellung“ | nach dem Geburtsjahr in einem Satz sagen |
+| S2 | Hinweise zu Schwangerschaft, Dauer und Schmerz stehen offen auf der Seite „Aufhellung“, im Ergebnis nur eingeklappt. Wer im Fragebogen „Streifen“ wählt, sieht sie weder dort noch im Plan | im Plan zeigen, sobald eine Methode gewählt ist |
+| S3 | Methode gewechselt (Streifen, später Praxis): alter Beginn bleibt, die Bilanz schreibt der neuen Methode die ganze Zeit zu. War schon vorher so; Datum ist von Hand änderbar | beim Wechsel nach dem Beginn fragen |
+| S4 | Sind Mitteilungen abgelehnt, sagt es die Zahnarzt-Seite, die Seiten Takt und Aufhellung nicht | gleicher Satz auch dort |
+
+## 5. Nicht prüfbar, offen
+
+- **Läufe auf GitHub offen:** 52215282264 (Bau und Tests) und 52215298623 (Bildschirmfotos) standen beim Ansehen am 28.12. in der Warteschlange. Nicht abgewartet.
+- **Wartet auf Fotos:** alle Bildschirme, dazu Umbruch der sechs neuen Sprachen.
+- **KI ungeprüft:** ob die Stufe stimmt und wie stark sie schwankt; Regeln zu Spange, Kronen, Lippenstift und Flecken sind nur als Anweisung gelesen.
+- **M1 nur mit gerechneten Bildern** und den Beispielbildern geprüft, nicht mit echten Selfies.
+- **Quellen zum Aufhellen** hat laut `APP.md` noch niemand im Original gelesen; fachliches Gegenlesen fehlt.
