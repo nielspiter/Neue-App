@@ -106,6 +106,8 @@ enum AppRecipe {
             descriptionPrompt: T("scan.describe"),
             extraShots: [ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint"))],
             consentNote: T("consent.note"),
+            // Ein Foto reicht meist: gleich auswerten. Wer das Etikett dazu will, wählt vorher „Weitere Fotos“.
+            autoAnalyzeAfterFirstShot: true,
             context: {
                 var context: [String: String] = [:]
                 if let due = Pregnancy.storedDue {
@@ -127,9 +129,7 @@ enum AppRecipe {
                 context["answer_language"] = AppLanguage.code
                 if caffeineToday > 0 { context["caffeine_today_mg"] = String(caffeineToday) }
                 return context
-            },
-            // Ein Foto reicht meist: gleich auswerten. Wer das Etikett dazu will, wählt vorher „Weitere Fotos“.
-            autoAnalyzeAfterFirstShot: true
+            }
         )
     }
 
