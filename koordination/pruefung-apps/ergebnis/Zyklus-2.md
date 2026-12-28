@@ -71,3 +71,38 @@ Grundlage `cb213bc59`. Neuer Stand `6b8a059a157f4c5f3b14a289f9c32783385de63d` au
 
 ## Offen
 Bau und Tests mit Xcode, Fotos, Prüfung am Gerät; ob Motiv 42 den Auswahldialog zeigt, klärt erst das Foto. Marke, Anschrift, Ja des Inhabers zu den fruchtbaren Tagen.
+
+# Nachtrag Lauf 4 (28.12.)
+
+**Stand:** App-Zweig `55d0b6ff1c3d12b4e29ab4f7093b67c2365aaf71`, Prüfzweig `claude/pruef-zyklus3` `b0d9ad879036bfb26537bdeb71630798baf6a7ad`. Prüflauf 52262932720 läuft, Ergebnis offen. Der volle Fotosatz startet aus diesem Lauf.
+
+## Roter Prüflauf 52197324789
+`NachpruefungTests.swift`, Zeilen 325 und 792: Aufruf direkt an einer Zahl. Das Xcode der CI lehnt das ab, das Swift 6.0.3 unter Linux nicht. Eingeklammert; in den anderen Testdateien kommt das Muster nicht vor. Weitere Fehler nur in Xcode sind möglich, der Bau brach dort ab.
+
+## Belege
+- **Linux:** 143 Tests, 0 Fehler (Rechen-, Tagebuch- und Berichtsteil wirklich übersetzt; Tests, die Ansichten brauchen, laufen dort nicht). Ansichten nur syntaktisch gelesen, nicht übersetzt.
+- **Gegenprobe:** acht Änderungen gemeinsam zurückgenommen; für K18, K19, E1, E2 (Hinweis, Zahl), E4 und E5 schlug je der passende Test an. **E3 schlug nicht an**: Das Beispiel enthielt kein Wort mit Trennstelle. Test mit „Schlaflosigkeit“ verschärft, die Gegenprobe dafür nicht wiederholt.
+- **Texte:** 8 Sprachen, `check_strings.py`: Übersetzungen OK; nicht von Muttersprachlern gelesen.
+
+## Je Punkt
+| Nr. | Änderung | Test |
+|---|---|---|
+| E1 | Kurze Frage („Hattest du vom 25. bis 28. Dez. noch deine Periode?“), zwei gleich breite Knöpfe „Ja“/„Nein“; der letzte Tag wird in einem Blatt von unten gefragt, ebenso bei „Periode beendet“ | `testOpenQuestionNamesTheDays` (nur Text) |
+| E2 | Ein Hinweis unter dem Bild mit „Nachtragen“ und „Stimmt so“; „Ø 40“ rechts an der Linie, Zahlen ausgespart; Bild 20 pt niedriger. Ob „Nachtragen“ ohne Scrollen passt, zeigt erst Foto 45 | `testHistoryShowsOneHint`, `testAverageLabelMatchesTheHead` |
+| E3 | Zwei Zeilen je Zyklus, umbrochen wird nur zwischen den Angaben; Kopfleiste deckend | `testPreviewLinesAreShort` (nur Text) |
+| E4 | Ab zehn Tagen keine Ziffern in der Säule, nur Anfang und Ende mit Monat; Säule höher | `testFertileWindowNamesOnlyItsEnds` |
+| E5 | Spalte „Beschwerden“, feste Spaltenbreiten. Die Leere über dem Titel kam vom Foto (ans Ende gerollt), nicht von der App; Motiv 47 rollt nicht mehr | `testTableColumnHoldsOnlySymptoms` |
+| K18 | Einzeln und verspätet eingetragen: „Heute“ fragt bis sieben Tage nach dem letzten Tag nach dem Ende. Eingetragen wird nichts von selbst | `testDaysLoggedLateAreAskedAbout` |
+| K19 | Die Zeile „Ø“ bleibt, Periode „–“, wenn keine Dauer bekannt ist | `testAverageRowStaysWithoutKnownLengths` |
+
+## Entscheidungen
+- Mehrere lange Zyklen: Der Hinweis nennt den jüngsten, nach der Antwort den nächsten. Der Rat zur Ärztin steht höchstens einmal darin.
+- Fruchtbare Fenster unter zehn Tagen behalten ihre Ziffern. „Nicht zur Verhütung“ bleibt stehen.
+- Notizen und Wohlbefinden stehen nicht mehr in der Tabelle; Notizen bleiben am Tag im Kalender.
+- Nicht gebaut, weil nicht im Auftrag: Pfeil „Periode“ (Bericht A, D6), Kalender (Bericht C, D4).
+
+## Geänderter Test (bitte ansehen)
+`testRandomDiariesNeverInventALength` rechnet auf Apple-Geräten 12 statt 60 Tagebücher (Laufzeitregel), unter Linux weiter 60. Prüfungen und Schwellen sind gleich. Mit 12 lief er unter Linux in der Gegenprobe ohne Fehler.
+
+## Offen
+Bau und Tests mit Xcode, Fotos, Laufzeit der Tests auf dem Mac, Prüfung am Gerät, Marke, Anschrift, Ja des Inhabers zu den fruchtbaren Tagen.
