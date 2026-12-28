@@ -122,12 +122,12 @@ enum IngredientFormat {
     /// Menge zum Lesen aus der Entfernung: „1 Liter“ statt „1 l“ (die Eins und das kleine L sehen gleich aus).
     static func bigAmount(_ line: IngredientLine) -> String {
         guard line.unit == .l, line.prefix == nil, let q = line.quantity else { return amount(line) }
-        return [line.approx, Quantity.range(line.lower, q), T(q > 1 ? "unit.l.long.pl" : "unit.l.long")].compactMap { $0 }.joined(separator: " ")
+        return [line.approx, Quantity.range(line.lower, q), T(q > 1 ? "unit.l.long.pl" : "unit.l.long", in: line.language)].compactMap { $0 }.joined(separator: " ")
     }
 
     static func name(_ line: IngredientLine) -> String {
         if line.quantity == nil && !line.confident { return line.raw }
-        let name = Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit)
+        let name = Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit, language: line.language ?? AppLanguage.current)
         guard let prefix = line.prefix else { return name + Quantity.size(line) }
         return [prefix, Quantity.text(line), name].joined(separator: " ")
     }

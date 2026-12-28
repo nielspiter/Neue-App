@@ -305,6 +305,73 @@ final class NachpruefungTests: XCTestCase {
     }
 }
 
+/// Einheiten und Mehrzahl folgen dem Rezept, nicht der App: Jeder Test läuft mit jeder App-Sprache.
+final class RezeptSpracheTests: XCTestCase {
+    /// Ein kleines Rezept je Sprache und dieselben Zeilen für doppelt so viele Personen.
+    static let rezepte: [String: [String: String]] = [
+        "de": ["1 EL Honig": "2 EL Honig", "1 TL Salz": "2 TL Salz", "1 Tasse Mehl": "2 Tassen Mehl", "1 Dose Tomaten (400 g)": "2 Dosen Tomaten (je 400 g)",
+               "1 Zwiebel": "2 Zwiebeln", "1 Zehe Knoblauch": "2 Zehen Knoblauch", "200 g Mehl": "400 g Mehl"],
+        "en": ["1 tbsp honey": "2 tbsp honey", "1 tsp salt": "2 tsp salt", "1 can tomatoes (400 g)": "2 cans tomatoes (400 g each)", "1 onion": "2 onions",
+               "1 clove garlic": "2 cloves garlic"],
+        "fr": ["1 cuillère à soupe de miel": "2 c. à s. miel", "1 tasse de farine": "2 tasses farine", "1 gousse d’ail": "2 gousses ail", "1 oignon": "2 oignons"],
+        "es": ["1 cucharada de miel": "2 cdas miel", "1 taza de harina": "2 tazas harina", "1 diente de ajo": "2 dientes ajo", "1 cebolla": "2 cebollas"],
+        "it": ["1 cucchiaio di miele": "2 cucchiai miele", "1 tazza di farina": "2 tazze farina", "1 spicchio di aglio": "2 spicchi aglio", "1 cipolla": "2 cipolle"],
+        "pt": ["1 colher de sopa de mel": "2 c. sopa mel", "1 lata de feijão": "2 latas feijão", "1 dente de alho": "2 dentes alho", "1 cebola": "2 cebolas"],
+        "nl": ["1 eetlepel honing": "2 el honing", "1 kopje bloem": "2 kopjes bloem", "1 teentje knoflook": "2 teentjes knoflook", "1 ui": "2 uien"],
+        "pl": ["1 łyżka miodu": "2 łyżki miodu", "1 szklanka mąki": "2 szklanki mąki", "1 ząbek czosnku": "2 ząbki czosnku", "1 cebula": "2 cebule"]
+    ]
+
+    private func inEveryAppLanguage(_ check: (String) throws -> Void) rethrows {
+        let before = UserDefaults.standard.string(forKey: AppLanguage.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLanguage.key) }
+        for app in AppLanguage.codes {
+            UserDefaults.standard.set(app, forKey: AppLanguage.key)
+            try check(app)
+        }
+    }
+
+    func testRecipeKeepsItsLanguage() {
+        inEveryAppLanguage { app in
+            for (language, lines) in Self.rezepte {
+                let texts = lines.keys.sorted()
+                for (text, line) in zip(texts, IngredientParser.parseAll(texts)) {
+                    XCTAssertEqual(line.language, language, "\(app): \(text)")
+                    XCTAssertEqual(IngredientFormat.full(line.scaled(by: 2)), lines[text] ?? "", app)
+                }
+            }
+        }
+    }
+
+    /// Auch eine einzelne Zeile („evtl. 1 EL Honig“) bleibt in ihrer Sprache.
+    func testSingleLineKeepsItsLanguage() {
+        inEveryAppLanguage { app in
+            XCTAssertEqual(IngredientFormat.full(IngredientParser.parse("evtl. 1 EL Honig").scaled(by: 2)), "evtl. 2 EL Honig", app)
+            XCTAssertEqual(IngredientFormat.full(IngredientParser.parse("1 tbsp honey").scaled(by: 2)), "2 tbsp honey", app)
+        }
+    }
+
+    func testConvertedUnitsKeepTheLanguage() {
+        inEveryAppLanguage { app in
+            let milk = IngredientParser.parseAll(["500 ml Milch", "1 EL Zucker"])[0]
+            XCTAssertTrue(IngredientFormat.full(UnitSystem.convert(milk, to: .us)).contains("Tassen Milch"), app)
+        }
+    }
+
+    func testShoppingListAndQuestionKeepTheLanguage() {
+        inEveryAppLanguage { app in
+            let lines = ShoppingMerger.merge(["1 EL Honig", "2 EL Honig"].map { .init(line: IngredientParser.parse($0), recipe: $0) })
+            XCTAssertEqual(lines.map(ShoppingMerger.formatted), ["3 EL Honig"], app)
+            let options = ReviewQuestion.make(for: IngredientParser.parse("2 Dosen Tomaten"))?.options.map(\.replacement) ?? []
+            XCTAssertEqual(options.first, "2 Dosen Tomaten (je 400 g)", app)
+        }
+    }
+
+    /// Ohne Hinweis im Text gilt die Sprache der App.
+    func testNoHintFollowsTheApp() {
+        XCTAssertNil(IngredientParser.parse("200 g Tofu").language)
+    }
+}
+
 /// Gespeicherte Rezepte nach der Nachprüfung vom 28.12.
 @MainActor
 final class NachpruefungSpeicherTests: XCTestCase {

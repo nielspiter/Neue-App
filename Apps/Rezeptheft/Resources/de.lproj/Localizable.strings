@@ -23,6 +23,8 @@
 "unit.piece" = "Stück";
 "unit.handful" = "Handvoll";
 "unit.jar" = "Glas";
+"unit.tsp.pl" = "TL";
+"unit.tbsp.pl" = "EL";
 "unit.cup.pl" = "Tassen";
 "unit.pinch.pl" = "Prisen";
 "unit.clove.pl" = "Zehen";

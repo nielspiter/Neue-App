@@ -23,6 +23,8 @@
 "unit.piece" = "pezzo";
 "unit.handful" = "manciata";
 "unit.jar" = "barattolo";
+"unit.tsp.pl" = "cucchiaini";
+"unit.tbsp.pl" = "cucchiai";
 "unit.cup.pl" = "tazze";
 "unit.pinch.pl" = "pizzichi";
 "unit.clove.pl" = "spicchi";

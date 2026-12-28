@@ -452,7 +452,7 @@ final class ReviewQuestionTests: XCTestCase {
 
     func testTwoCansStayTwoCans() {
         let q = ReviewQuestion.make(for: IngredientParser.parse("2 Dosen Kichererbsen"))
-        XCTAssertEqual(q?.options.first?.replacement, "2 Dosen Kichererbsen (" + T("amount.each", "400 g") + ")")
+        XCTAssertEqual(q?.options.first?.replacement, "2 Dosen Kichererbsen (je 400 g)")
         let answered = IngredientParser.parse(q?.options.first?.replacement ?? "")
         XCTAssertEqual(answered.quantity, 2)
         XCTAssertEqual(answered.unit, .can)

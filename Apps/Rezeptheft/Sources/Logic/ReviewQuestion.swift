@@ -39,7 +39,7 @@ struct ReviewQuestion: Equatable, Sendable {
            !(unit == .pack && isSmallSachet(line.name)) {
             let options = list.map { grams -> Option in
                 let size = "\(grams) g"
-                return Option(label: size, replacement: line.raw + " (" + (q > 1 ? T("amount.each", size) : size) + ")")
+                return Option(label: size, replacement: line.raw + " (" + Quantity.each(size, count: q, language: line.language) + ")")
             }
             return ReviewQuestion(kind: .size(unit), options: options)
         }

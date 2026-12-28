@@ -72,6 +72,13 @@ enum AppLanguage {
     }
 }
 
+/// Text in der Sprache eines Rezepts (Einheiten); nil = Sprache der App.
+func T(_ key: String, in language: String?) -> String {
+    guard let language, language != AppLanguage.current, let path = Bundle.main.path(forResource: language, ofType: "lproj"),
+          let bundle = Bundle(path: path) else { return T(key) }
+    return bundle.localizedString(forKey: key, value: nil, table: nil)
+}
+
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
 func T(_ key: String) -> String {
     AppLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)

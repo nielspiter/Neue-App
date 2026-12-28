@@ -23,6 +23,8 @@
 "unit.piece" = "szt.";
 "unit.handful" = "garść";
 "unit.jar" = "słoik";
+"unit.tsp.pl" = "łyżeczki";
+"unit.tbsp.pl" = "łyżki";
 "unit.cup.pl" = "szklanki";
 "unit.pinch.pl" = "szczypty";
 "unit.clove.pl" = "ząbki";

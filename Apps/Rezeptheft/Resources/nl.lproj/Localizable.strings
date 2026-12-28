@@ -23,6 +23,8 @@
 "unit.piece" = "stuk";
 "unit.handful" = "handje";
 "unit.jar" = "pot";
+"unit.tsp.pl" = "tl";
+"unit.tbsp.pl" = "el";
 "unit.cup.pl" = "kopjes";
 "unit.pinch.pl" = "snufjes";
 "unit.clove.pl" = "teentjes";

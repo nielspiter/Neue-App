@@ -24,7 +24,7 @@ struct RecipeDraft: Equatable, Sendable {
     /// Zutatenzeilen, die das Foto nur undeutlich hergab.
     var doubtful: Set<String> = []
 
-    var parsedIngredients: [IngredientLine] { ingredients.map(IngredientParser.parse) }
+    var parsedIngredients: [IngredientLine] { IngredientParser.parseAll(ingredients) }
     var uncertainCount: Int { parsedIngredients.filter { !$0.confident && $0.isFood }.count }
     var isUsable: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty && (!ingredients.isEmpty || !steps.isEmpty) }
 }

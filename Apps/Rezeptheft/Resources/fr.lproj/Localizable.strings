@@ -23,6 +23,8 @@
 "unit.piece" = "pièce";
 "unit.handful" = "poignée";
 "unit.jar" = "bocal";
+"unit.tsp.pl" = "c. à c.";
+"unit.tbsp.pl" = "c. à s.";
 "unit.cup.pl" = "tasses";
 "unit.pinch.pl" = "pincées";
 "unit.clove.pl" = "gousses";

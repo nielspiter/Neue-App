@@ -37,14 +37,17 @@ enum MeasureUnit: String, Codable, CaseIterable, Sendable {
     }
 
     /// Kurzform für die Anzeige (übersetzt).
-    var label: String { T("unit.\(rawValue)") }
+    var label: String { label(in: nil) }
+
+    /// `language`: Sprache des Rezepts; nil = Sprache der App.
+    func label(in language: String?) -> String { T("unit.\(rawValue)", in: language) }
 
     /// Kurzform passend zur Menge: Mehrzahl ab mehr als 1, wo eine Mehrzahlform hinterlegt ist (Stück-Einheiten, Tasse) („2 Tassen“, „3 gousses“).
-    func label(for quantity: Double?) -> String {
-        guard let q = quantity, q > 1 else { return label }
+    func label(for quantity: Double?, in language: String? = nil) -> String {
+        guard let q = quantity, q > 1 else { return label(in: language) }
         let key = "unit.\(rawValue).pl"
-        let plural = T(key)
-        return plural == key ? label : plural
+        let plural = T(key, in: language)
+        return plural == key ? label(in: language) : plural
     }
 
     /// Einheiten aus mehreren Wörtern (längste zuerst), z. B. „c. à s.“, „colher de sopa“, „fl oz“.
@@ -114,7 +117,7 @@ struct PackSize: Equatable, Hashable, Sendable {
     var value: Double
     var unit: MeasureUnit
 
-    var label: String { Quantity.format(value) + " " + unit.label(for: value) }
+    func label(in language: String?) -> String { Quantity.format(value) + " " + unit.label(for: value, in: language) }
 }
 
 /// Eine zerlegte Zutatenzeile („400 g Tomaten aus der Dose“ → 400 · g · Tomaten aus der Dose).
@@ -144,6 +147,8 @@ struct IngredientLine: Equatable, Sendable {
     var localCup = false
     /// Zwischenüberschrift („Für den Teig:“), keine Zutat.
     var isHeading = false
+    /// Sprache des Rezepts, für Einheiten und Mehrzahl. nil = nicht erkennbar, dann die der App.
+    var language: String?
     /// Temperatur, Backzeit oder Allergiehinweis zwischen den Zutaten: bleibt wörtlich stehen, wird nie umgerechnet und nie eingekauft.
     var isNote = false
     /// Etwas, das man abmisst und einkauft.
@@ -203,6 +208,22 @@ enum IngredientParser {
     /// Zerlegt eine Zeile. Zahlen liest `NumberReader`. Was nicht erkannt wird, bleibt als Name stehen (nichts geht verloren);
     /// was eine Zahl enthält, die nicht sicher zuzuordnen ist, bleibt wörtlich stehen und wird nachgefragt.
     static func parse(_ input: String) -> IngredientLine {
+        var line = read(input)
+        line.language = RezeptSprache.language(of: line.raw, unit: line.unit, recipe: RezeptSprache.detect([line.raw]))
+        return line
+    }
+
+    /// Alle Zeilen eines Rezepts; seine Sprache ergibt sich aus allen Zeilen zusammen.
+    static func parseAll(_ inputs: [String]) -> [IngredientLine] {
+        let recipe = RezeptSprache.detect(inputs)
+        return inputs.map { input in
+            var line = read(input)
+            line.language = RezeptSprache.language(of: line.raw, unit: line.unit, recipe: recipe)
+            return line
+        }
+    }
+
+    private static func read(_ input: String) -> IngredientLine {
         let raw = cleanLine(input)
         let text = cleanLine(NumberReader.normalized(raw))
         var line = IngredientLine(quantity: nil, unit: nil, name: raw, raw: raw, confident: false)
@@ -1094,10 +1115,12 @@ struct ShoppingLine: Identifiable, Equatable, Sendable {
     /// Zusätze, die im Namen nicht stehen („fein gewürfelt“).
     var note: String?
     var localCup = false
+    /// Sprache des Rezepts, aus dem die Zeile kommt.
+    var language: String?
 
     /// Die Menge als Zutatenzeile (für Anzeige und Umrechnung).
     var amountLine: IngredientLine {
-        IngredientLine(quantity: quantity, unit: unit, name: name, raw: name, confident: true, lower: lower, approx: approx, size: size, localCup: localCup)
+        IngredientLine(quantity: quantity, unit: unit, name: name, raw: name, confident: true, lower: lower, approx: approx, size: size, localCup: localCup, language: language)
     }
 }
 
@@ -1193,7 +1216,7 @@ enum ShoppingMerger {
                     unmerged: noneItems.filter { !$0.line.confident }.map(\.line.raw),
                     aisle: Aisle.classify(first),
                     parts: unique(noneItems.map(\.recipe)).map { ShoppingPart(recipe: $0, quantity: nil) },
-                    note: note(names)))
+                    note: note(names), language: first.language))
             } else {
                 lines[0].unmerged += noneItems.map(\.line.raw)
                 lines[0].recipes = unique(lines[0].recipes + noneItems.map(\.recipe))
@@ -1235,10 +1258,11 @@ enum ShoppingMerger {
             aisle: Aisle.classify(lines[0]),
             parts: parts(items, unit: unit),
             lower: hasRange ? total { $0.lower ?? $0.quantity } : nil,
-            approx: items.count == 1 ? lines[0].approx : lines.compactMap(\.approx).first.map { _ in T("amount.about") },
+            approx: items.count == 1 ? lines[0].approx : lines.compactMap(\.approx).first.map { _ in T("amount.about", in: lines[0].language) },
             size: lines[0].size,
             note: note(lines),
-            localCup: lines[0].localCup)
+            localCup: lines[0].localCup,
+            language: lines[0].language)
     }
 
     /// Teilmengen je Rezept, umgerechnet in die Einheit der Summe (gleiches Rezept zweimal geplant → zusammengezählt).
@@ -1353,15 +1377,20 @@ enum Quantity {
     /// Menge mit Einheit und allem, was dazugehört: „ca. 500 g“, „2–3“, „1 gehäufter EL“, „8 EL“.
     static func text(_ line: IngredientLine) -> String {
         guard let q = line.quantity else { return "" }
-        return [line.approx, range(line.lower, q), line.beforeUnit, line.unit?.label(for: q), line.afterUnit]
+        return [line.approx, range(line.lower, q), line.beforeUnit, line.unit?.label(for: q, in: line.language), line.afterUnit]
             .compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// „je 400 g“ ab zwei Gebinden, sonst „400 g“.
+    static func each(_ size: String, count: Double, language: String?) -> String {
+        count > 1 ? T("amount.each", in: language).replacingOccurrences(of: "%@", with: size) : size
     }
 
     /// „ (je 400 g)“ bzw. bei einem einzelnen Gebinde „ (400 g)“ hinter dem Namen; ebenso die zweite Angabe derselben Menge „ (60 g)“.
     static func size(_ line: IngredientLine) -> String {
-        if let also = line.also { return " (" + also.label + ")" }
+        if let also = line.also { return " (" + also.label(in: line.language) + ")" }
         guard let size = line.size else { return "" }
-        return " (" + ((line.quantity ?? 1) > 1 ? T("amount.each", size.label) : size.label) + ")"
+        return " (" + each(size.label(in: line.language), count: line.quantity ?? 1, language: line.language) + ")"
     }
 }
 

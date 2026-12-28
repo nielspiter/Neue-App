@@ -73,8 +73,7 @@ struct AddToShoppingSheet: View {
         let keys = stapleKeys
         let f = factor
         var out: [Row] = []
-        for (index, text) in recipe.ingredients.enumerated() {
-            let line = IngredientParser.parse(text)
+        for (index, line) in recipe.ingredientRows.enumerated() {
             // „Für den Teig:“, „180 °C 60 Min.“ und Allergiehinweise sind nichts zum Kaufen.
             if !line.isFood { continue }
             out.append(Row(id: index, line: line.scaled(by: f), staple: keys.contains(line.key)))

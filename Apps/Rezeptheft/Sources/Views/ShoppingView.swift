@@ -66,12 +66,15 @@ struct ShoppingView: View {
         var note: String?
         /// „Tasse“ ohne genormtes Maß: wird nicht umgerechnet.
         var localCup = false
+        /// Sprache des Rezepts, für die Einheit.
+        var language: String?
 
         /// Teilmenge dieser Zeile in den gewählten Maßen.
         func text(_ quantity: Double?, _ lower: Double?) -> String {
             var line = IngredientLine(quantity: quantity, unit: unit, name: "", raw: "", confident: true)
             line.lower = lower
             line.localCup = localCup
+            line.language = language
             return IngredientFormat.amount(UnitSystem.convert(line, to: Prefs.units))
         }
 
@@ -114,11 +117,12 @@ struct ShoppingView: View {
         var result: [Item] = rows.filter { $0.state != .cleared }.map { row in
             let line = row.line
             var item = Item(id: "line:" + line.id, source: .line(row), amount: IngredientFormat.amount(UnitSystem.convert(line.amountLine, to: Prefs.units)),
-                            name: Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit) + Quantity.size(line.amountLine),
+                            name: Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit, language: line.language ?? AppLanguage.current) + Quantity.size(line.amountLine),
                             recipes: line.recipes, unmerged: line.unmerged, aisle: line.aisle,
                             checked: row.state == .checked, parts: line.parts, unit: line.unit)
             item.note = line.note
             item.localCup = line.localCup
+            item.language = line.language
             item.had = row.had.map {
                 T("shop.had", item.text($0, nil), IngredientFormat.amount(UnitSystem.convert(row.full.amountLine, to: Prefs.units)))
             }
@@ -134,6 +138,7 @@ struct ShoppingView: View {
                             recipes: [], unmerged: [], aisle: Aisle(rawValue: extra.aisle) ?? .other, checked: extra.checked)
             if split {
                 item.unit = parsed.unit
+                item.language = parsed.language
             }
             return item
         }

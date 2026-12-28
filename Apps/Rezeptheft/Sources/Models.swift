@@ -58,7 +58,7 @@ final class SavedRecipe {
     var parsedIngredients: [IngredientLine] { ingredientRows.filter(\.isFood) }
 
     /// Alle Zeilen wie im Rezept, mit Zwischenüberschriften („Für den Teig“), Stelle für Stelle wie `ingredients`.
-    var ingredientRows: [IngredientLine] { ingredients.map(IngredientParser.parse) }
+    var ingredientRows: [IngredientLine] { IngredientParser.parseAll(ingredients) }
 
     /// Portionen beim Einplanen: der Haushalt. Ist die Portionenzahl des Rezepts unbekannt, die ganze Menge wie im Rezept.
     func plannedServings(household: Int) -> Int { servingsKnown ? max(1, household) : max(1, servings) }
@@ -341,8 +341,7 @@ enum ShoppingBuilder {
             guard let recipe = byID[extra.recipeID] else { continue }
             let factor = Double(extra.servings) / Double(max(1, recipe.servings))
             let skipped = Set(extra.skipped)
-            for text in recipe.ingredients where !skipped.contains(text) {
-                let line = IngredientParser.parse(text)
+            for (text, line) in zip(recipe.ingredients, recipe.ingredientRows) where !skipped.contains(text) {
                 guard line.isFood, !staples.contains(line.key) else { continue }
                 items.append(.init(line: line.scaled(by: factor), recipe: recipe.title))
             }

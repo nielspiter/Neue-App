@@ -23,6 +23,8 @@
 "unit.piece" = "ud.";
 "unit.handful" = "puñado";
 "unit.jar" = "tarro";
+"unit.tsp.pl" = "cdtas";
+"unit.tbsp.pl" = "cdas";
 "unit.cup.pl" = "tazas";
 "unit.pinch.pl" = "pizcas";
 "unit.clove.pl" = "dientes";

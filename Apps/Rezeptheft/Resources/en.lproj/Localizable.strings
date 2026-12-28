@@ -23,6 +23,8 @@
 "unit.piece" = "piece";
 "unit.handful" = "handful";
 "unit.jar" = "jar";
+"unit.tsp.pl" = "tsp";
+"unit.tbsp.pl" = "tbsp";
 "unit.cup.pl" = "cups";
 "unit.pinch.pl" = "pinches";
 "unit.clove.pl" = "cloves";

@@ -1,7 +1,7 @@
 import Foundation
 
 /// „2 Zwiebeln“ statt „2 Zwiebel“: Beim Umrechnen der Portionen und beim Zusammenzählen ändert sich die Zahl, der Name muss mitgehen.
-/// Nur für häufige Zutaten, die man einzeln zählt, in der Sprache der App. Unbekanntes bleibt, wie es im Rezept steht.
+/// Nur für häufige Zutaten, die man einzeln zählt, in der Sprache des Rezepts. Unbekanntes bleibt, wie es im Rezept steht.
 enum Mehrzahl {
     static func name(_ name: String, quantity: Double?, unit: MeasureUnit?, language: String = AppLanguage.current) -> String {
         guard unit == nil, let quantity, quantity > 0, let table = tables[language] else { return name }
@@ -22,6 +22,15 @@ enum Mehrzahl {
         words[words.count - 1] = upper ? new.prefix(1).uppercased() + String(new.dropFirst()) : new
         return words.joined(separator: " ") + gap + tail
     }
+
+    /// Sprachen, in denen diese Zutat vorkommt.
+    static func languages(_ word: String) -> Set<String>? { byWord[word.lowercased()] }
+
+    private static let byWord: [String: Set<String>] = {
+        var out: [String: Set<String>] = [:]
+        for (language, table) in tables { for word in table.keys { out[word, default: []].insert(language) } }
+        return out
+    }()
 
     /// Polnisch hat zwei Mehrzahlen („2 cebule“, „5 cebul“) und bei Brüchen eine eigene Form: dort bleibt der Name stehen.
     private static func pick(_ forms: [String], quantity: Double, language: String) -> String? {

@@ -23,6 +23,8 @@
 "unit.piece" = "unid.";
 "unit.handful" = "mão-cheia";
 "unit.jar" = "frasco";
+"unit.tsp.pl" = "c. chá";
+"unit.tbsp.pl" = "c. sopa";
 "unit.cup.pl" = "chávenas";
 "unit.pinch.pl" = "pitadas";
 "unit.clove.pl" = "dentes";

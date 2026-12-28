@@ -29,7 +29,7 @@ enum ZutatCache {
         let key = hasher.finalize()
         if let known = recipes[key] { return known }
         if recipes.count > 400 { recipes.removeAll() }
-        let made = Zutaten.make(title: title, ingredients: ingredients.map(IngredientParser.parse).filter(\.isFood), steps: steps)
+        let made = Zutaten.make(title: title, ingredients: IngredientParser.parseAll(ingredients).filter(\.isFood), steps: steps)
         recipes[key] = made
         return made
     }

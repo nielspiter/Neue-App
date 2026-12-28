@@ -801,7 +801,7 @@ final class ZusatzTests: XCTestCase {
         XCTAssertEqual(lines.first { $0.unit == .g }?.quantity, 400)
         let two = merged("2 Dosen à 400 g Tomaten | 1 Dose Tomaten (400 g)")[0]
         XCTAssertEqual(two.quantity, 3)
-        XCTAssertTrue(ShoppingMerger.formatted(two).contains(T("amount.each", "400 g")))
+        XCTAssertTrue(ShoppingMerger.formatted(two).contains("je 400 g"))
     }
 
     /// Was auf der Liste steht, wird wieder genauso gelesen (Bild im Laden).
