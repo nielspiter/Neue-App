@@ -8,7 +8,7 @@ Dieses Repo ist öffentlich: nichts Privates hier, das gehört in Google Drive �
 
 | Zugang | Zuletzt | Belegt | Nächster Schritt |
 |---|---|---|---|
-| Zugang 2 | 28.12.2026, 01:20 | Apps Nr. 2, 4–13, 15, 16, 22, 30–43 sowie 57 und 58 (eigener Chat) | Zehn Apps warten nach bestandener Funktion auf Fotos und Design (Nr. 4, 5, 8, 9, 10, 16, 22, 35, 36, 37); im Bau 2, 6, 12, 15; Nr. 30–34 und 38–43 in Prüfung oder im Bau. Genauer Stand: ABLAUF.md, Zeile „In Arbeit“ |
+| Zugang 2 | 28.12.2026, 01:55 | Apps Nr. 2, 4–13, 15, 16, 22, 28–43 sowie 57 und 58 (eigener Chat) | Zehn Apps warten nach bestandener Funktion auf Fotos und Design (Nr. 4, 5, 8, 9, 10, 16, 22, 35, 36, 37); im Bau 2, 6, 12, 15; Nr. 28–34, 38 und 40 in Prüfung oder im Bau; Funktion am Quelltext bestanden, Testlauf offen: 12, 41, 42, 43; Design 9/9/9/8/8 bei 5 und 7, dort Umbau läuft. Genauer Stand: ABLAUF.md, Zeile „In Arbeit“ |
 | Zugang 1 | bis 27.12.2026 vormittags | nichts (keine Tokens bis 30.12., 11:00 Wien) | siehe unten |
 
 ## Start von Zugang 1 am 30.12.2026
