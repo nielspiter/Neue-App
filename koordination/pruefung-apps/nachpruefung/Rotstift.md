@@ -607,3 +607,41 @@ Keine Funktion. Der Satz „Tippe einen Balken an, um ihn zu entfernen“ ist im
 
 ### Nicht prüfbar
 Bau und Tests; `testResultAsksForTaskUnderBar` mit echtem Bild; ob die KI `covered` zuverlässig setzt; der längere Hinweis bei großer Schrift (wartet auf Fotos).
+
+## Zweiter Nachtrag, 28.12.: Stand c8b94deed gegen b7d0abf67
+
+**Urteil: am Quelltext bestanden.** Kein schwerer, kein mittlerer Mangel. Bau und Tests auf dem Mac sind weiter ohne Nachweis: Lauf 52267847731 hat Übersetzungen und Proxy grün, Kern-Tests und App-Bau warten noch.
+
+### U1 bis U5
+
+| Nr. | Urteil | Beleg |
+|---|---|---|
+| U1 | behoben | `@MainActor` steht vor der Klasse. Unter Linux mit den echten Testdateien übersetzt und gelaufen: `VerdeckteAufgabenTests` (ohne den Bild-Test und den Hinweis-Test) und `SchwaerzungTests`, zusammen 11 Tests, 100 Prüfungen, 0 rot, 24 erwartete Fehlschläge. Gegenprobe ohne die Zeile: wieder der Übersetzungsfehler |
+| U2 | behoben | alle fünf „Kl…“-Zeilen frei, „Kl 5b“ weiter überdeckt |
+| U3 | hingenommen | vier Zeilen ehrlich als bekannte Lücke im Test |
+| U4 | behoben | „Verdeckt“ in App und PDF, vor und nach der Entscheidung (`TaskResult.answerText`); wirklich leere Aufgaben heißen weiter „Nicht bearbeitet“ |
+| U5 | behoben | Kommentar stimmt jetzt |
+
+**Übrige Testdateien:** `Nachpruefung2Tests` unter Linux auf Typen geprüft: gemeldet werden nur Namen aus der Oberfläche, die dort fehlen, kein echter Typfehler. Im geänderten Stück ist nichts auffällig. Die anderen sieben Testklassen sind seit a00be14d3 unverändert, dem Stand des grünen Laufs 52196750967. In keiner ruft ein nicht ausgezeichneter Test einen `@MainActor`-Typ auf (alle 10 Klassen durchsucht). Oberfläche und Bild-Test lassen sich hier nicht übersetzen.
+
+### Zahlen neu gemessen
+- **Schwärzung: weiter 87 von 113**, Zeile für Zeile gleich wie zuvor. Gewöhnliche Aufgaben frei 62 von 62, Sätze mit Feldwort frei 8 von 38. In der Zusatzliste mit schwierigen Zeilen 16 von 28 frei (zuvor 8).
+- **Rechnen, 115 eigene Aufgaben:** unnötig offen 0, richtige Antwort mit Kreuz unbemerkt 0, falscher Haken unbemerkt 0 (zuvor 1). 277 alte Aufgaben unverändert.
+
+### Neue Teile
+
+| Teil | Ergebnis |
+|---|---|
+| „≈“ mit 5 % | „22 : 7 ≈ 3,41“ und „398 + 203 ≈ 660“ werden gefragt, „80 : 9 ≈ 9“ und „≈ 601“ bleiben zu. Kein verlorenes richtiges Urteil |
+| Rückfrage dicht unter einem Balken | wirkt nur bei „falsch“ und „nicht bearbeitet“; eine richtige Aufgabe an derselben Stelle behält ihren Haken. Die erste Aufgabe unter dem Kopf bleibt in Ruhe. Preis: Eine wirklich falsche Aufgabe unter einem geschwärzten Datum mitten auf der Seite wird einmal gefragt, vertretbar |
+| Hinweis auf weggelassene Aufgabe | „1, 3“ mit Balken dazwischen: Hinweis. „3, 5, 7“ ohne Balken oder nur mit schwarzem Kopf: keiner. Punkte, Note und Urteile bleiben gleich. Der Satz behauptet nichts („vielleicht“, „Steht darunter eine Aufgabe“) |
+
+- **Fehlalarme auf normalen Bildern:** keine (Schrift, Tabelle, Schatten, dunkler Tisch, Tafelfoto).
+- **V1 (klein, selten):** Bei sehr dicken Tabellenlinien, fast schwarzer Tafel oder Bildschirm im Dunkelmodus findet die Suche 11 bis 109 „Balken“. Dort werden jetzt auch falsch gelöste Aufgaben gefragt (8 bis 15 von 16, vorher nur leere), und bei „Nr. 1, 3, 5 …“ steht in jeder Lücke ein Hinweis (7 von 7). Kein falsches Urteil, aber viele Fingertipps. Lösung: Findet die Suche auf einer Seite mehr als etwa 10 Balken, die Seite nicht auswerten; mehr legt der Nutzer kaum. Test: Seite im Dunkelmodus ergibt keine Balken.
+- **Bekannter Rest, klein:** Meldet die KI `covered` nicht, bleiben unbemerkt: verdeckte Frage der ersten Aufgabe, Balken mehr als 4 % der Seitenhöhe über der Antwort, teilweise gelesene Antwort neben dem Balken oder ohne Stelle.
+
+### Vor dem Einreichen
+1. Grüner App-Bau mit Tests (52267847731).
+2. Rezept mit `mark` und `covered` vor der App veröffentlichen.
+3. Ein echtes Blatt mit verdeckter Aufgabe an der KI prüfen; die Datenschutzseite neu veröffentlichen.
+4. Fotos ansehen: längerer Hinweis beim Schwärzen und der neue Hinweis bei großer Schrift.
