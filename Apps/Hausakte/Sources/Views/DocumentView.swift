@@ -377,6 +377,8 @@ struct ValueRow: View {
     var isLink = true
     /// Kleiner Hinweis unter dem Wert.
     var hint: String?
+    /// Höchstens so viele Zeilen hat der Hinweis; bei sehr großer Schrift eine mehr.
+    var hintLines: Int?
     var minHeight: CGFloat = 50
     /// Breite der Beschriftung; dann steht der Wert links daneben statt am rechten Rand.
     var labelWidth: CGFloat?
@@ -395,8 +397,10 @@ struct ValueRow: View {
         self.hasLine = hasLine
     }
 
-    init(title: String, color: Color = Palette.ink, isLink: Bool = true, minHeight: CGFloat = 50) {
+    init(title: String, hint: String? = nil, hintLines: Int? = nil, color: Color = Palette.ink, isLink: Bool = true, minHeight: CGFloat = 50) {
         value = title
+        self.hint = hint
+        self.hintLines = hintLines
         self.color = color
         self.isLink = isLink
         self.minHeight = minHeight
@@ -436,7 +440,10 @@ struct ValueRow: View {
         VStack(alignment: side, spacing: 1) {
             Text(value).font(Typo.fitting(value, 17, label == nil || labelWidth != nil ? .medium : .regular, inset: label == nil || typeSize.isAccessibilitySize ? 90 : 190))
                 .foregroundStyle(color)
-            if let hint { Text(hint).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub) }
+            if let hint {
+                Text(hint).font(label == nil ? Typo.text(15, .regular, .subheadline) : Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
+                    .lineLimit(hintLines.map { typeSize.isAccessibilitySize ? $0 + 1 : $0 })
+            }
         }
         .multilineTextAlignment(side == .trailing ? .trailing : .leading)
     }

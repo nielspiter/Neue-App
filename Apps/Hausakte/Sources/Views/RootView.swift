@@ -178,12 +178,11 @@ struct RootView: View {
     /// Papiere, deren Ablegen unterbrochen wurde, eines nach dem anderen wieder zeigen.
     private func offerPending() {
         guard !AppClock.isDemo, isFree, !store.isUnreadable else { return }
-        let done = Set(store.docs.map(\.id)).union(store.index.trashed ?? [])
         Task {
-            let inbox = await ScanInbox.waiting(filed: done)
+            let found = await Recovery.offer(in: store)
             guard isFree else { return }
             intake.replacing = nil
-            guard let next = Recovery.next(in: store, inbox: inbox) else { return }
+            guard let next = found else { return }
             if next.source.pageCount == 0 { lost = next } else { scanned = next }
         }
     }

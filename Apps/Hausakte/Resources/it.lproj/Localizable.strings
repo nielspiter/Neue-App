@@ -164,8 +164,9 @@
 "archive.empty.title" = "Archivi il primo documento";
 "archive.empty.scan" = "Scansiona un documento";
 "deadlines.off" = "Promemoria disattivati";
-"deadlines.allow" = "Consenti";
 "deadlines.turnOn" = "Attiva";
+"deadlines.allowAll" = "Consenti i promemoria";
+"deadlines.turnOnAll" = "Attiva i promemoria";
 "emergency.failed" = "Non è stato possibile creare il PDF. La memoria dell’iPhone è piena?";
 "me.price.year" = "%@ all’anno";
 "me.price.once" = "%@ una tantum";
@@ -269,6 +270,7 @@
 "folder.deadlines.one" = "Manca la scadenza";
 "folder.deadlines.few" = "Mancano %d scadenze";
 "deadline.missing" = "Manca la scadenza";
+"deadline.missingFor" = "%@: manca la scadenza";
 "folder.gaps" = "Mancano %d documenti";
 "folder.gaps.one" = "Manca %d documento";
 "folder.gaps.few" = "Mancano %d documenti";
@@ -333,12 +335,11 @@
 "emergency.for.doctor" = "Medico di famiglia";
 "emergency.for.neighbor" = "Vicini";
 "emergency.custom.detail" = "Scegliere le singole cartelle";
-"emergency.pages" = "pagine in un solo PDF";
-"emergency.pages.one" = "pagina in un solo PDF";
-"emergency.pages.few" = "pagine in un solo PDF";
 "emergency.editContacts" = "Modifica %d contatti";
 "emergency.editContacts.one" = "Modifica %d contatto";
 "emergency.editContacts.few" = "Modifica %d contatti";
+"emergency.purpose.family" = "L’essenziale per la famiglia, in un solo PDF.";
+"emergency.purpose" = "I documenti più importanti, in un solo PDF.";
 "emergency.missing" = "Mancano ancora %d documenti";
 "emergency.missing.one" = "Manca ancora %d documento";
 "emergency.missing.few" = "Mancano ancora %d documenti";

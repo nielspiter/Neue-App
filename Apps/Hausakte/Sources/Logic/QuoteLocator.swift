@@ -122,7 +122,7 @@ enum QuoteLocator {
         let line: UIImage
         let rows: Int
         let sheet: SheetGeometry
-        /// Dunkle Schrift auf hellem Grund (fast immer). Im Dunkeln wird sie umgekehrt.
+        /// Dunkle Schrift auf hellem Grund (fast immer). Frei stehend im Dunkeln wird sie umgekehrt.
         let isLight: Bool
 
         init(page: UIImage, line: UIImage, rows: Int, sheet: SheetGeometry) {
@@ -350,9 +350,18 @@ enum PageThumbs {
 
     static func clear() { cache.removeAllObjects() }
 
+    /// Die Seite, wenn sie schon gezeichnet ist.
+    static func known(_ source: PaperSource, pixels: CGFloat, isCard: Bool = false) -> UIImage? {
+        cache.object(forKey: pageKey(source, pixels, isCard))
+    }
+
+    private static func pageKey(_ source: PaperSource, _ pixels: CGFloat, _ isCard: Bool) -> NSString {
+        "\(source.key)|\(Int(pixels))\(isCard ? "|karte" : "")" as NSString
+    }
+
     /// `isCard`: Liegt auf dem Bogen nur eine Karte, dann die Karte ohne das Weiß darum.
     static func page(for source: PaperSource, pixels: CGFloat, isCard: Bool = false) async -> UIImage? {
-        let key = "\(source.key)|\(Int(pixels))\(isCard ? "|karte" : "")" as NSString
+        let key = pageKey(source, pixels, isCard)
         if let hit = cache.object(forKey: key) { return hit }
         let made = await Task.detached(priority: .utility) { () -> UIImage? in
             guard let page = source.document?.page(at: 0) else { return nil }
@@ -540,7 +549,8 @@ struct SpotLayout: Equatable {
     }
 }
 
-/// Zeichnet die kleine Vorschau einer Fundstelle (`SpotLayout`). Im Dunkeln ist der Streifen dunkelviolett mit heller Schrift, wie überall.
+/// Zeichnet die kleine Vorschau einer Fundstelle (`SpotLayout`). Auf Papier ist der Streifen auch im Dunkeln hell mit dunkler Schrift, wie auf den großen
+/// Seiten (`onPaper`).
 enum PaperSpot {
     static func layout(_ found: QuoteLocator.Found) -> SpotLayout? {
         guard let page = found.page.cgImage, let text = found.line.cgImage else { return nil }
@@ -578,30 +588,23 @@ enum PaperSpot {
                 UIColor.black.withAlphaComponent(0.07).setFill()
                 UIRectFillUsingBlendMode(CGRect(origin: .zero, size: size), .normal)
             }
-            strip(found, text, layout, isDark, ctx.cgContext)
+            strip(text, layout, ctx.cgContext)
         }
     }
 
-    private static func strip(_ found: QuoteLocator.Found, _ text: CGImage, _ layout: SpotLayout, _ isDark: Bool, _ cg: CGContext) {
-        let light = UIColor(red: 247 / 255, green: 240 / 255, blue: 252 / 255, alpha: 1)
-        let dark = UIColor(red: 42 / 255, green: 28 / 255, blue: 56 / 255, alpha: 1)
-        let ground = isDark ? dark : light
+    private static func strip(_ text: CGImage, _ layout: SpotLayout, _ cg: CGContext) {
+        // Dieselben Werte wie `Palette.tint` im Hellen.
+        let ground = UIColor(red: 245 / 255, green: 236 / 255, blue: 253 / 255, alpha: 1)
         ground.setFill()
         UIBezierPath(roundedRect: layout.lens, cornerRadius: 10).fill()
         let wide = CGFloat(text.width), start = wide * (1 - layout.share)
         let area = CGRect(x: start, y: 0, width: wide - start, height: CGFloat(text.height)).integral
         guard let part = text.cropping(to: area) else { return }
-        let picture = UIImage(cgImage: part)
-        if isDark {
-            let shown = found.isLight ? inverted(picture) : picture
-            shown.draw(in: layout.line, blendMode: .screen, alpha: 1)
-        } else {
-            picture.draw(in: layout.line, blendMode: .multiply, alpha: 1)
-        }
+        UIImage(cgImage: part).draw(in: layout.line, blendMode: .multiply, alpha: 1)
         cg.setBlendMode(.normal)
-        bracket(layout.lens, leading: false, isDark, in: cg)
+        bracket(layout.lens, leading: false, in: cg)
         guard layout.share < 1 else {
-            bracket(layout.lens, leading: true, isDark, in: cg)
+            bracket(layout.lens, leading: true, in: cg)
             return
         }
         // Passt nur das Ende hinein, läuft die Zeile links weich aus, statt mitten im Buchstaben abzubrechen.
@@ -611,21 +614,6 @@ enum PaperSpot {
         cg.clip(to: layout.line)
         cg.drawLinearGradient(fade, start: CGPoint(x: layout.line.minX, y: 0), end: CGPoint(x: layout.line.minX + 90, y: 0), options: [])
         cg.restoreGState()
-    }
-
-    /// Helle Schrift auf Schwarz, ohne Farbe: Auf Dunkelviolett gelegt bleibt nur die Schrift stehen.
-    private static func inverted(_ image: UIImage) -> UIImage {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.opaque = true
-        let area = CGRect(origin: .zero, size: image.size)
-        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
-            image.draw(in: area)
-            UIColor.white.setFill()
-            UIRectFillUsingBlendMode(area, .difference)
-            UIColor.gray.setFill()
-            UIRectFillUsingBlendMode(area, .saturation)
-        }
     }
 
     /// Leere Zeilen in den Spalten der Fundstelle, je Papierpunkt.
@@ -646,7 +634,7 @@ enum PaperSpot {
     }
 
     /// Eine Seite der Klammer, wie `BracketShape` auf den großen Ausschnitten.
-    private static func bracket(_ box: CGRect, leading: Bool, _ isDark: Bool, in cg: CGContext) {
+    private static func bracket(_ box: CGRect, leading: Bool, in cg: CGContext) {
         let edge = leading ? box.minX : box.maxX
         let arm: CGFloat = leading ? 26 : -26, bend: CGFloat = leading ? 10 : -10
         let path = CGMutablePath()
@@ -656,10 +644,8 @@ enum PaperSpot {
         path.addLine(to: CGPoint(x: edge, y: box.maxY - 10))
         path.addQuadCurve(to: CGPoint(x: edge + bend, y: box.maxY), control: CGPoint(x: edge, y: box.maxY))
         path.addLine(to: CGPoint(x: edge + arm, y: box.maxY))
-        // Dieselben Werte wie `Palette.mark`.
-        let light = UIColor(red: 154 / 255, green: 59 / 255, blue: 217 / 255, alpha: 1)
-        let dark = UIColor(red: 197 / 255, green: 139 / 255, blue: 242 / 255, alpha: 1)
-        cg.setStrokeColor((isDark ? dark : light).cgColor)
+        // Dieselben Werte wie `Palette.mark` im Hellen.
+        cg.setStrokeColor(UIColor(red: 154 / 255, green: 59 / 255, blue: 217 / 255, alpha: 1).cgColor)
         cg.setLineWidth(9)
         cg.addPath(path)
         cg.strokePath()

@@ -52,6 +52,8 @@ light
 57-reihenfolge-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -shotScreen reihenfolge -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 58-nicht-gesichert -shotStage 2 -shotReady YES -seedDemo YES -shotScreen ungesichert -shotReminders YES
 59-seiten-verloren -shotStage 2 -shotReady YES -seedDemo YES -shotScreen verloren
+60-it-abgelegt -shotStage 2 -shotReady YES -seedDemo YES -shotScreen abgelegt -shotReminders YES -app.language it
+61-es-fristen -shotStage 2 -shotReady YES -seedDemo YES -startTab deadlines -app.language es
 dark
 45-akte-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotReminders YES
 46-ablegen-dunkel -shotStage 2 -shotReady YES -seedDemo YES -shotScreen ablegen -shotReminders YES
@@ -62,3 +64,5 @@ dark
 51-bezahlseite-dunkel -shotStage 2 -shotReady YES -seedDemo YES -showPaywall YES
 52-papier-dunkel -shotStage 2 -shotReady YES -seedDemo YES -shotScreen papier -shotReminders YES
 53-einstieg-dunkel -shotStage 0
+62-pt-notfallmappe-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab emergency -app.language pt
+63-nl-name-dunkel -shotStage 2 -shotReady YES -seedDemo YES -shotScreen name -shotReminders YES -app.language nl

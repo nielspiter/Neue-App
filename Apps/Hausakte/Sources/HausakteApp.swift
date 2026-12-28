@@ -4,7 +4,7 @@ import PhotoCore
 
 @main
 struct HausakteApp: App {
-    @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+    @State private var core = AppRecipe.core()
     @State private var store: DocStore
     @State private var nav: AppNav
     /// Sprachauswahl unter „Ich“: Wechsel zeichnet die ganze App neu, ohne Neustart. Reiter und Papier bleiben (`nav`).

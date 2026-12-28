@@ -107,6 +107,15 @@ enum Typo {
         return fixed(fittingSize(text, scaled(size, .body), weight, width: max(width, 60)), weight)
     }
 
+    /// Passt `text` (15) links neben eine Pille mit `title`, in höchstens zwei Zeilen und ohne ein Wort zu trennen?
+    static func fits(_ text: String, beside title: String, width: CGFloat) -> Bool {
+        let size = scaled(15, .subheadline)
+        func length(_ s: String, _ weight: Font.Weight) -> CGFloat { (s as NSString).size(withAttributes: [.font: uiFont(size, weight)]).width }
+        let rest = width - length(title, .semibold) - 36 - 12
+        guard rest > 0, fittingSize(text, size, .semibold, width: rest) == size else { return false }
+        return length(text, .semibold) <= rest * 1.75
+    }
+
     static func fittingSize(_ text: String, _ size: CGFloat, _ weight: Font.Weight, width: CGFloat) -> CGFloat {
         let font = uiFont(size, weight)
         let words = text.split { $0.isWhitespace }.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }
@@ -401,6 +410,38 @@ struct PillButtonStyle: ButtonStyle {
     }
 }
 
+/// Antwortzeile, die beim Antippen gleich weiterführt (Pfeil rechts, kein Kreis); gedrückt hellviolett.
+struct ChoiceButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        configuration.label
+            .background(configuration.isPressed ? Palette.tint : Palette.card, in: shape)
+            .overlay(shape.strokeBorder(Palette.hair, lineWidth: 1))
+            .contentShape(shape)
+    }
+}
+
+/// Nebenaktion neben einem Text („Frist eintragen“, „Erinnerungen einschalten“): violett, ohne Fläche, 44 hoch.
+struct TextLinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.mark)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+extension ButtonStyle where Self == ChoiceButtonStyle {
+    static var choice: ChoiceButtonStyle { ChoiceButtonStyle() }
+}
+
+extension ButtonStyle where Self == TextLinkButtonStyle {
+    static var textLink: TextLinkButtonStyle { TextLinkButtonStyle() }
+}
+
 extension ButtonStyle where Self == SlabButtonStyle {
     static var slab: SlabButtonStyle { SlabButtonStyle() }
 }
@@ -502,26 +543,15 @@ extension ToggleStyle where Self == InkToggleStyle {
 struct ReminderLine: View {
     let text: String
     @Environment(AppNav.self) private var nav
-    @Environment(DocStore.self) private var store
-    @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let isLarge = typeSize.isAccessibilitySize
         if let status = nav.reminders, status != .on {
-            let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-            layout {
-                sentence(T("deadlines.off"), symbol: "bell.slash")
-                if !isLarge { Spacer(minLength: 0) }
-                Button(status == .denied ? T("deadlines.allow") : T("deadlines.turnOn")) {
-                    Task {
-                        await nav.enableReminders(store: store) {
-                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                        }
-                    }
+            HStack(spacing: 7) {
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: "bell.slash").font(.system(size: 16)).foregroundStyle(Palette.quiet).accessibilityHidden(true)
                 }
-                .buttonStyle(.pill)
-                .accessibilityIdentifier("turnOnReminders")
+                ReminderSwitch(status: status)
             }
         } else {
             sentence(text, symbol: "bell").opacity(nav.reminders == nil ? 0 : 1)
@@ -537,6 +567,28 @@ struct ReminderLine: View {
         }
         .foregroundStyle(Palette.quiet)
         .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
+    }
+}
+
+/// „Erinnerungen einschalten“: sagt zugleich, dass sie aus sind, und führt zur Erlaubnis oder in die Einstellungen.
+struct ReminderSwitch: View {
+    let status: ReminderStatus
+    @Environment(AppNav.self) private var nav
+    @Environment(DocStore.self) private var store
+    @Environment(\.openURL) private var openURL
+
+    static func title(_ status: ReminderStatus) -> String { status == .denied ? T("deadlines.allowAll") : T("deadlines.turnOnAll") }
+
+    var body: some View {
+        Button(Self.title(status)) {
+            Task {
+                await nav.enableReminders(store: store) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            }
+        }
+        .buttonStyle(.textLink)
+        .accessibilityIdentifier("turnOnReminders")
     }
 }
 

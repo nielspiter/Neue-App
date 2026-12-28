@@ -164,8 +164,9 @@
 "archive.empty.title" = "File your first document";
 "archive.empty.scan" = "Scan a document";
 "deadlines.off" = "Reminders are off";
-"deadlines.allow" = "Allow";
 "deadlines.turnOn" = "Turn on";
+"deadlines.allowAll" = "Allow reminders";
+"deadlines.turnOnAll" = "Turn on reminders";
 "emergency.failed" = "The PDF couldn’t be created. Is your iPhone storage full?";
 "me.price.year" = "%@ per year";
 "me.price.once" = "%@ one-time";
@@ -269,6 +270,7 @@
 "folder.deadlines.one" = "Deadline missing";
 "folder.deadlines.few" = "%d deadlines missing";
 "deadline.missing" = "Deadline missing";
+"deadline.missingFor" = "%@: deadline missing";
 "folder.gaps" = "%d documents missing";
 "folder.gaps.one" = "%d document missing";
 "folder.gaps.few" = "%d documents missing";
@@ -333,12 +335,11 @@
 "emergency.for.doctor" = "Family doctor";
 "emergency.for.neighbor" = "Neighbours";
 "emergency.custom.detail" = "Choose folders one by one";
-"emergency.pages" = "pages in one PDF";
-"emergency.pages.one" = "page in one PDF";
-"emergency.pages.few" = "pages in one PDF";
 "emergency.editContacts" = "Edit %d contacts";
 "emergency.editContacts.one" = "Edit %d contact";
 "emergency.editContacts.few" = "Edit %d contacts";
+"emergency.purpose.family" = "The essentials for your family, in one PDF.";
+"emergency.purpose" = "Your most important papers, in one PDF.";
 "emergency.missing" = "%d documents still missing";
 "emergency.missing.one" = "%d document still missing";
 "emergency.missing.few" = "%d documents still missing";

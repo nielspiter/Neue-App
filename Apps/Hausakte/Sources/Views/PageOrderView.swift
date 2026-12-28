@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Vom Einlesen bis zum Ablegen: bei mehreren Fotos zuerst die Reihenfolge der Seiten, dann „Ablegen“.
 struct FilingFlow: View {
@@ -58,6 +59,12 @@ struct PageOrderView: View {
         return out
     }
 
+    /// Die Seiten in der Folge dieser Kennungen (nach dem Ziehen). Keine geht verloren, auch wenn eine Kennung fehlt.
+    static func ordered(_ pages: [Page], by ids: [Int]) -> [Page] {
+        let known = ids.compactMap { id in pages.first { $0.id == id } }
+        return known + pages.filter { !ids.contains($0.id) }
+    }
+
     /// Woran eine Seite zu erkennen ist, ohne sie zu sehen: ihre erste Zeile mit einem Wort.
     static func firstLine(of image: UIImage) async -> String {
         let scale = min(1, 1200 / max(image.size.width, image.size.height, 1))
@@ -87,16 +94,7 @@ struct PageOrderView: View {
                     .padding(.top, 4)
             }
             .padding(.horizontal, 20).padding(.top, 5).padding(.bottom, 10)
-            List {
-                ForEach(Array(pages.enumerated()), id: \.element.id) { i, page in
-                    row(page, number: i + 1)
-                }
-                .onMove { pages.move(fromOffsets: $0, toOffset: $1) }
-                .listRowBackground(Palette.paper)
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .environment(\.editMode, .constant(.active))
+            PageOrderList(pages: $pages)
         }
         .bottomButton(isPinned: true) {
             Button(T("common.continue")) { onDone(pages.map(\.image)) }
@@ -106,18 +104,118 @@ struct PageOrderView: View {
         .background(Palette.paper.ignoresSafeArea())
         .task(id: isSpoken) { await readFirstLines() }
     }
+}
 
-    private func row(_ page: Page, number: Int) -> some View {
-        HStack(spacing: 16) {
+/// Eine Seite in der Liste: Bild und Nummer. VoiceOver stellt ohne Ziehen um.
+private struct PageOrderRow: View {
+    let page: PageOrderView.Page
+    let number: Int
+    let onMove: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: PageOrderList.gap) {
             PageThumb(image: page.image)
             Text(T("order.page", number)).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(page.spoken(number))
-        .accessibilityAction(named: T("order.up")) { pages = Self.moved(pages, page.id, by: -1) }
-        .accessibilityAction(named: T("order.down")) { pages = Self.moved(pages, page.id, by: 1) }
+        .accessibilityAction(named: T("order.up")) { onMove(-1) }
+        .accessibilityAction(named: T("order.down")) { onMove(1) }
+    }
+}
+
+/// Die Seiten mit den Griffen von iOS. Als Liste aus UIKit, weil sich nur dort die Farbe der Griffe setzen lässt: In einer `List` sind sie so
+/// blass, dass man sie übersieht. Ziehen, Weiterrollen am Rand und VoiceOver kommen von iOS. Linien und Griffe enden bündig mit dem Knopf darunter.
+struct PageOrderList: UIViewRepresentable {
+    static let gap: CGFloat = 16
+    /// Breite des kleinen Bilds; die Linien beginnen unter dem Text.
+    static let thumb = CGSize(width: 60, height: 85)
+
+    @Binding var pages: [PageOrderView.Page]
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UICollectionView {
+        let coordinator = context.coordinator
+        var config = UICollectionLayoutListConfiguration(appearance: .plain)
+        config.backgroundColor = .clear
+        config.itemSeparatorHandler = { [weak coordinator] path, standard in
+            var line = standard
+            line.topSeparatorVisibility = .hidden
+            line.bottomSeparatorVisibility = path.item + 1 == coordinator?.parent.pages.count ? .hidden : .visible
+            line.bottomSeparatorInsets = NSDirectionalEdgeInsets(top: 0, leading: Self.thumb.width + Self.gap, bottom: 0, trailing: 0)
+            line.color = UIColor(Palette.hair)
+            return line
+        }
+        let layout = UICollectionViewCompositionalLayout { _, environment in
+            let section = NSCollectionLayoutSection.list(using: config, layoutEnvironment: environment)
+            section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20)
+            return section
+        }
+        let view = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        view.backgroundColor = .clear
+        view.allowsSelection = false
+        coordinator.connect(view)
+        return view
+    }
+
+    func updateUIView(_ view: UICollectionView, context: Context) {
+        context.coordinator.parent = self
+        context.coordinator.show()
+    }
+
+    @MainActor
+    final class Coordinator {
+        var parent: PageOrderList
+        private var source: UICollectionViewDiffableDataSource<Int, Int>?
+
+        init(_ parent: PageOrderList) { self.parent = parent }
+
+        func connect(_ view: UICollectionView) {
+            let cell = UICollectionView.CellRegistration<UICollectionViewListCell, Int> { [weak self] cell, _, id in
+                self?.fill(cell, id)
+            }
+            let source = UICollectionViewDiffableDataSource<Int, Int>(collectionView: view) { view, path, id in
+                view.dequeueConfiguredReusableCell(using: cell, for: path, item: id)
+            }
+            source.reorderingHandlers.canReorderItem = { _ in true }
+            source.reorderingHandlers.didReorder = { [weak self] change in self?.reorder(change.finalSnapshot.itemIdentifiers) }
+            self.source = source
+        }
+
+        /// Reihenfolge und Nummern wie in `pages`.
+        func show() {
+            guard let source else { return }
+            let ids = parent.pages.map(\.id), isNew = source.snapshot().numberOfItems == 0
+            var snapshot = NSDiffableDataSourceSnapshot<Int, Int>()
+            snapshot.appendSections([0])
+            snapshot.appendItems(ids)
+            if !isNew { snapshot.reconfigureItems(ids) }
+            source.apply(snapshot, animatingDifferences: !isNew)
+        }
+
+        func reorder(_ ids: [Int]) {
+            parent.pages = PageOrderView.ordered(parent.pages, by: ids)
+        }
+
+        private func fill(_ cell: UICollectionViewListCell, _ id: Int) {
+            guard let i = parent.pages.firstIndex(where: { $0.id == id }) else { return }
+            let row = PageOrderRow(page: parent.pages[i], number: i + 1) { [weak self] step in
+                guard let self else { return }
+                self.parent.pages = PageOrderView.moved(self.parent.pages, id, by: step)
+            }
+            cell.contentConfiguration = UIHostingConfiguration { row.dynamicTypeSize(...Typo.largest) }.margins(.all, 0)
+            var ground = UIBackgroundConfiguration.clear()
+            ground.backgroundColor = UIColor(Palette.paper)
+            cell.backgroundConfiguration = ground
+            cell.preservesSuperviewLayoutMargins = false
+            cell.directionalLayoutMargins = .zero
+            let handle = UICellAccessory.ReorderOptions(reservedLayoutWidth: .actual, tintColor: UIColor(Palette.sub), showsVerticalSeparator: false)
+            cell.accessories = [.reorder(displayed: .always, options: handle)]
+        }
     }
 }
 
@@ -125,7 +223,7 @@ struct PageOrderView: View {
 private struct PageThumb: View {
     let image: UIImage
     @State private var small: UIImage?
-    private static let box = CGSize(width: 84, height: 112)
+    private static let box = PageOrderList.thumb
 
     var body: some View {
         ZStack {

@@ -1696,8 +1696,8 @@ final class DeviceReviewTests: XCTestCase {
         XCTAssertTrue(blank[Int(beside.from)] && blank[Int(beside.to)], "\(beside)")
     }
 
-    /// Die Klammer im Dunkeln: heller Text auf Dunkelviolett, im Hellen dunkler Text auf Hellviolett.
-    func testSpotFollowsTheAppearance() async throws {
+    /// Auf Papier ist der Streifen im Hellen wie im Dunkeln hellviolett mit dunkler Schrift; im Dunkeln ist nur das Papier darum etwas gedämpft (E1).
+    func testSpotStaysLightInTheDark() async throws {
         for paper in [DemoPaper.Kind.receipt, .passport, .registration] {
             let quote = try XCTUnwrap(DemoPaper.quote(paper))
             let hit = await QuoteLocator.find(.draft(DemoPaper.pdf(paper)), quote: quote, page: 1)
@@ -1711,7 +1711,11 @@ final class DeviceReviewTests: XCTestCase {
                 let place = CGRect(x: layout.line.maxX + 4, y: layout.lens.midY - 6, width: 12, height: 12).integral
                 let field = try XCTUnwrap(image.cgImage?.cropping(to: place))
                 let tone = try XCTUnwrap(QuoteLocator.ground(of: UIImage(cgImage: field))).reduce(0, +) / 3
-                if isDark { XCTAssertLessThan(tone, 0.35, "\(paper)") } else { XCTAssertGreaterThan(tone, 0.7, "\(paper)") }
+                XCTAssertGreaterThan(tone, 0.9, "\(paper), dunkel: \(isDark)")
+                // Die Schrift der Zeile bleibt dunkel genug: mindestens 4,5 zu 1.
+                let words = try XCTUnwrap(image.cgImage?.cropping(to: layout.line.integral))
+                let gray = try XCTUnwrap(PaperHead.measured(words)?.values.min())
+                XCTAssertLessThan(Double(gray) / 255, 0.45, "\(paper), dunkel: \(isDark)")
             }
         }
     }
@@ -1901,7 +1905,7 @@ final class DeviceReviewTests: XCTestCase {
             XCTAssertEqual(both, [], code)
         }
         inEveryLanguage { code in
-            XCTAssertFalse(T("emergency.pages", count: 6).contains("6"), code + ": Die Zahl steht schon davor")
+            XCTAssertTrue(T("doc.pages", count: 6).contains("6"), code + ": „Familie, 6 Seiten“ nennt die Zahl nur hier")
         }
     }
 }
@@ -2826,5 +2830,321 @@ final class InterruptionTests: XCTestCase {
         let image = try XCTUnwrap(renderer.uiImage)
         let text = TextFold.fold(await TextRecognizer.recognize(image))
         XCTAssertTrue(text.contains("resiliable") && text.contains("15"), text)
+    }
+
+    // MARK: R1–R5
+
+    private func folder(_ name: String) -> URL { inbox.appendingPathComponent(name) }
+
+    private func words(_ pending: ScanInbox.Pending?) async -> [String] {
+        guard case .images(let images)? = pending?.source else { return [] }
+        var out: [String] = []
+        for image in images { out.append(await TextRecognizer.recognize(image).uppercased()) }
+        return out
+    }
+
+    /// App-Ende, während die alte Reihenfolge schon halb gelöscht war: Die neue liegt ganz daneben und gilt, ohne Hinweis.
+    func testHalfDeletedOldOrderGivesWay() async throws {
+        let id = UUID(), images = ["ALPHA", "BRAVO", "CHARLIE"].map { scanImage([$0 + " SEITE"]) }
+        for lost in 1...3 {
+            ScanInbox.clear(in: inbox)
+            XCTAssertTrue(save(images.reversed(), id: id, stopAfter: 3))
+            try fm.moveItem(at: folder(id.uuidString), to: folder(id.uuidString + ".3.teil"))
+            let other = UUID()
+            XCTAssertTrue(save(images, id: other, stopAfter: 3))
+            try fm.moveItem(at: folder(other.uuidString), to: folder(id.uuidString))
+            for n in 1...lost { try fm.removeItem(at: folder(id.uuidString).appendingPathComponent("page-00\(n)-of-003.jpg")) }
+            let found = pending()
+            XCTAssertEqual(found.map(\.id), [id], "\(lost) gelöscht")
+            XCTAssertNil(found.first?.gap, "\(lost) gelöscht")
+            let texts = await words(found.first)
+            XCTAssertEqual(texts.count, 3)
+            XCTAssertTrue(texts.first?.contains("CHARLIE") ?? false, "\(texts)")
+        }
+    }
+
+    /// Was schon zum Löschen umbenannt ist, kommt nach einem Abbruch nicht mit Lücke wieder.
+    func testDiscardedFolderDoesNotComeBack() throws {
+        let id = UUID()
+        XCTAssertTrue(save(pages(2), id: id, stopAfter: 2))
+        try fm.moveItem(at: folder(id.uuidString), to: folder(id.uuidString + "." + UUID().uuidString + ".weg"))
+        XCTAssertTrue(pending().isEmpty)
+        XCTAssertTrue(try fm.contentsOfDirectory(atPath: inbox.path).isEmpty, "geräumt")
+    }
+
+    func testShortBirthYearIsNoDeadline() {
+        for text in ["Date of birth\nDate of expiry\n01 AUG/AOÛT 45\n14 JAN/JAN 33", "Geburtsdatum\nGültig bis\n01.08.45",
+                     "Date of birth\nDate de naissance\nDate of expiry\nDate d'expiration\n01 AUG/AOÛT 45\n14 JAN/JAN 33"] {
+            XCTAssertNil(date(text), text)
+        }
+        XCTAssertEqual(date("Date of birth\nDate of expiry\n14.01.2033"), day(2033, 1, 14), "volle Jahreszahl")
+        XCTAssertEqual(date("Date of birth 01.02.1980\nDate of expiry\n14 JAN/JAN 33"), day(2033, 1, 14), "Geburtsdatum steht schon da")
+    }
+
+    func testNumberWithUnitIsNoYear() {
+        for line in ["Kündbar bis 3. März, 2030 Uhr", "Valable jusqu'au 3 mars, 2040 francs"] { XCTAssertNil(date(line), line) }
+        XCTAssertEqual(date("Gültig bis 3. März, 2039 hier"), day(2039, 3, 3))
+    }
+
+    /// Neu gescannt bei vollem Speicher, abgelegt und vor dem Räumen beendet: Nach dem Neustart wartet nichts, auch keine PDF des alten Papiers.
+    func testReplacedPaperIsForgottenAfterARestart() async throws {
+        let store = DocStore(root: root), old = UUID(), new = UUID()
+        try store.add(doc("Neu", id: new), pdf: linePDF(["NEU"]))
+        try PDFMaker.pdf(from: pages(2)).write(to: store.pdfURL(old))
+        XCTAssertFalse(save(pages(5), id: old, stopAfter: 2))
+        let full = Intake(dir: inbox) { _, _ in throw Full() }
+        full.replacing = old
+        await secure(full, pages(5), id: new, store: store)
+        let offered = await Recovery.offer(in: DocStore(root: root), dir: inbox)
+        XCTAssertNil(offered)
+        XCTAssertTrue(DocStore(root: root).orphans.isEmpty)
+        XCTAssertEqual(DocStore(root: root).docs.map(\.id), [new])
+    }
+
+    /// Vor dem Ablegen beendet, vom neuen Scan ist keine Seite da: Es wartet nur das alte Papier, nicht dasselbe zweimal.
+    func testEmptyRescanDoesNotWaitTwice() async {
+        let store = DocStore(root: root), old = UUID(), new = UUID()
+        XCTAssertFalse(save(pages(3), id: old, stopAfter: 1))
+        let full = Intake(dir: inbox) { _, _ in throw Full() }
+        full.replacing = old
+        await secure(full, pages(3), id: new, store: store)
+        let left = await ScanInbox.waiting(filed: [], in: inbox)
+        XCTAssertEqual(left.map(\.id), [old])
+    }
+
+    /// „Ablegen“ mit geretteten Seiten vermerkt das, bevor die PDF entsteht; danach ist die Zwischenablage leer.
+    func testFilingTheRestLeavesItsMarkFirst() async throws {
+        let id = UUID(), store = DocStore(root: root), intake = Intake(dir: inbox)
+        XCTAssertFalse(save(pages(3), id: id, stopAfter: 2))
+        // Ein Verzeichnis, das sich nicht lesen lässt: Das Ablegen scheitert nach dem Vermerk.
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        try Data("kaputt".utf8).write(to: store.indexURL)
+        XCTAssertThrowsError(try intake.file(doc("Pass", id: id), pdf: linePDF(["PASS"]), isRest: true, store: DocStore(root: root)))
+        XCTAssertEqual(pending().first?.isAccepted, true)
+        try fm.removeItem(at: store.indexURL)
+        try intake.file(doc("Pass", id: id), pdf: linePDF(["PASS"]), isRest: true, store: store)
+        XCTAssertEqual(store.docs.map(\.id), [id])
+        let left = await ScanInbox.waiting(filed: [], in: inbox)
+        XCTAssertTrue(left.isEmpty)
+    }
+}
+
+/// Dritte Designrunde 28.12.2026 (E1–E8), gemessen am gezeichneten Bild.
+@MainActor
+final class ThirdDesignTests: XCTestCase {
+    private var root: URL!
+
+    override func setUp() async throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+    }
+
+    override func tearDown() async throws { try? FileManager.default.removeItem(at: root) }
+
+    /// Zeichnet eine Ansicht bildschirmfüllend und wartet, bis `isReady` stimmt (höchstens 20 s).
+    private func shot(_ view: some View, isDark: Bool = false, until isReady: (UIImage) async -> Bool) async throws -> UIImage {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .alert + 2
+        window.overrideUserInterfaceStyle = isDark ? .dark : .light
+        window.rootViewController = UIHostingController(rootView: view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        var image = UIImage()
+        for _ in 0..<20 {
+            try await Task.sleep(for: .seconds(1))
+            image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            if await isReady(image) { break }
+        }
+        return image
+    }
+
+    private func read(_ image: UIImage) async -> String { await TextRecognizer.read(pages: [image]).texts.joined(separator: "\n") }
+
+    private func speak(_ code: String) {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        UserDefaults.standard.set(code, forKey: AppLang.key)
+        addTeardownBlock {
+            if let before { UserDefaults.standard.set(before, forKey: AppLang.key) } else { UserDefaults.standard.removeObject(forKey: AppLang.key) }
+        }
+    }
+
+    private func contrast(_ one: Color, _ two: Color, isDark: Bool) -> Double {
+        func light(_ color: Color) -> Double {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: isDark ? .dark : .light)).getRed(&r, green: &g, blue: &b, alpha: &a)
+            let parts = [r, g, b].map { v in v <= 0.03928 ? Double(v) / 12.92 : pow((Double(v) + 0.055) / 1.055, 2.4) }
+            return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+        }
+        let values = [light(one), light(two)].sorted()
+        return (values[1] + 0.05) / (values[0] + 0.05)
+    }
+
+    // MARK: E1
+
+    /// Im Dunkeln: Der Streifen auf dem Papier bleibt hell, der frei stehende ist dunkel.
+    func testLensIsLightOnPaperInTheDark() async throws {
+        let quote = try XCTUnwrap(DemoPaper.quote(.liability)), data = DemoPaper.pdf(.liability)
+        let hit = await QuoteLocator.find(.draft(data), quote: quote, page: 1)
+        let found = try XCTUnwrap(hit)
+        let width: CGFloat = 240, lens: CGFloat = 258
+        for (frame, isPaper) in [(FoundLayout.Frame.page(lens: lens), true), (.line, false)] {
+            let layout = FoundLayout.make(found.sheet, line: found.line.size, rows: found.rows, frame: frame, width: width)
+            let view = FoundLine(source: .draft(data), quote: quote, frame: frame, width: width)
+                .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.black).ignoresSafeArea()
+            /// Rechts neben der Zeile, vor der Klammer.
+            func tone(_ image: UIImage) -> Double {
+                let top = (image.size.height - (isPaper ? layout.height : layout.lens.height)) / 2
+                let y = top + (isPaper ? layout.upper + layout.air : 0) + layout.lens.height / 2
+                let x = image.size.width / 2 + layout.lens.width / 2 - 14
+                let place = CGRect(x: (x - 2) * 3, y: (y - 2) * 3, width: 12, height: 12)
+                guard let part = image.cgImage?.cropping(to: place), let ground = QuoteLocator.ground(of: UIImage(cgImage: part)) else { return 0 }
+                return Double(ground.reduce(0, +) / 3)
+            }
+            let image = try await shot(view, isDark: true) { isPaper ? tone($0) > 0.93 : (0.08...0.3).contains(tone($0)) }
+            if isPaper { XCTAssertGreaterThan(tone(image), 0.93) } else { XCTAssertTrue((0.08...0.3).contains(tone(image)), "\(tone(image))") }
+        }
+    }
+
+    // MARK: E2
+
+    /// Dieselbe Handlung heißt in „Fristen“ wie auf dem Papier, und die Rechnung steht dort nicht doppelt.
+    func testNextDeadlineSaysWhatItDoes() async throws {
+        speak("de")
+        let end = Calendar.current.date(byAdding: .day, value: 150, to: .now) ?? .now
+        let line = "Kündigungsfrist 3 Monate zum " + end.numeric
+        let deadline = try XCTUnwrap(DeadlineFinder.find(pages: [line])?.deadline)
+        XCTAssertEqual(deadline.kind.doneButton, deadline.kind.doneTitle)
+        let sum = try XCTUnwrap(deadline.reckoning?.sum())
+        let store = DocStore(root: root)
+        try store.add(Doc(title: "Hausrat", kind: .contents, folder: .insurance, pageCount: 1, pageTexts: [line], deadline: deadline), pdf: linePDF([line]))
+        var text = ""
+        _ = try await shot(DeadlinesView().environment(store).environment(AppNav())) { image in
+            text = await self.read(image)
+            return text.contains("3 Monate zum")
+        }
+        XCTAssertTrue(text.contains(T("deadline.setCancelled")), text)
+        XCTAssertFalse(text.contains(sum.replacingOccurrences(of: "\u{00A0}", with: " ")), text)
+    }
+
+    /// Text und Knopf stehen nur nebeneinander, wenn kein Wort getrennt wird; sonst rückt der Knopf darunter.
+    func testStepBreaksBeforeWordsDo() {
+        let title = "Als gekündigt markieren"
+        XCTAssertTrue(Typo.fits("Erinnerung am 18. Januar", beside: title, width: 362))
+        XCTAssertFalse(Typo.fits("Erinnerung am 18. Januar", beside: title, width: 240))
+    }
+
+    // MARK: E3
+
+    /// Auswahlkreise gibt es nur, wo danach ein Knopf bestätigt: Bezahlseite und „Für wen“ in der Notfallmappe.
+    func testCirclesOnlyWhereAButtonConfirms() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/Views")
+        let files = try FileManager.default.contentsOfDirectory(at: views, includingPropertiesForKeys: nil)
+        let used = try files.filter { try String(contentsOf: $0, encoding: .utf8).contains("RadioMark(") }.map(\.lastPathComponent).sorted()
+        XCTAssertEqual(used, ["EmergencyView.swift", "FullAccessView.swift"])
+    }
+
+    // MARK: E4
+
+    /// Wozu die Mappe da ist, welche Papiere fehlen und wie viele Seiten es sind, steht da, ohne etwas anzutippen.
+    func testBinderNamesWhatIsMissing() async throws {
+        speak("de")
+        let store = DocStore(root: root)
+        try store.add(Doc(title: "Personalausweis Jana", kind: .idCard, folder: .ids, pageCount: 1, pageTexts: ["x"]), pdf: linePDF(["AUSWEIS"]))
+        let missing = store.missingKinds(in: EmergencyBinder.Recipient.family.folders)
+        var text = ""
+        _ = try await shot(EmergencyView().environment(store).environment(AppRecipe.core()).environment(AppNav())) { image in
+            text = await self.read(image)
+            return text.contains("Familie")
+        }
+        XCTAssertTrue(text.contains("für Ihre Familie"), text)
+        XCTAssertTrue(text.contains("Familie, "), text)
+        let first = try XCTUnwrap(missing.first?.title)
+        XCTAssertTrue(text.contains(first), first + " fehlt in: " + text)
+    }
+
+    /// Mit vier Seiten daneben ist das Titelblatt fast halb so breit wie der Bildschirm.
+    func testCoverIsLargeEnough() {
+        let fit = PageFit.make(4, total: 353, widest: (353 * 0.476).rounded())
+        XCTAssertEqual(fit.cover, 168, accuracy: 1)
+        XCTAssertEqual(fit.columns, 2)
+        XCTAssertEqual(fit.rows, 2)
+    }
+
+    // MARK: E5
+
+    func testHandlesAreVisibleAndOrderIsKept() {
+        XCTAssertGreaterThanOrEqual(contrast(Palette.sub, Palette.paper, isDark: false), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(Palette.sub, Palette.paper, isDark: true), 4.5)
+        let list = PageOrderView.numbered((1...3).map { scanImage(["SEITE \($0)"]) })
+        XCTAssertEqual(PageOrderView.ordered(list, by: [2, 0, 1]).map(\.id), [2, 0, 1])
+        XCTAssertEqual(PageOrderView.ordered(list, by: [2, 0]).map(\.id), [2, 0, 1], "keine Seite geht verloren")
+    }
+
+    // MARK: E6
+
+    /// Die rote Zeile nennt das Papier; auch bei langem Namen bleibt ihr Ende.
+    func testMissingLineNamesThePaper() throws {
+        func paper(_ title: String) -> Doc { Doc(title: title, kind: .carInsurance, folder: .car, pageCount: 1, pageTexts: ["x"]) }
+        inEveryLanguage { code in
+            let one = MissingLine.text([paper("Kfz-Versicherung, Tarno")])
+            XCTAssertTrue(one.hasPrefix("Kfz-Versicherung"), code + ": " + one)
+            XCTAssertFalse(one.contains("Tarno") || one.contains("%"), code + ": " + one)
+            let two = MissingLine.text([paper("A"), paper("B")])
+            XCTAssertTrue(two.hasPrefix(T("me.papers", count: 2)), code + ": " + two)
+            let end = one.dropFirst("Kfz-Versicherung".count)
+            let long = MissingLine.text([paper(String(repeating: "Lang", count: 20))])
+            XCTAssertTrue(long.hasSuffix(end) && long.count < 60, code + ": " + long)
+        }
+        XCTAssertGreaterThanOrEqual(contrast(Palette.warn, Palette.paper, isDark: false), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(Palette.warn, Palette.paper, isDark: true), 4.5)
+    }
+
+    // MARK: E7
+
+    /// Die Restzeit steht auf dem Start in jeder Sprache da, auch neben einem langen Namen.
+    func testTimeLeftIsAlwaysThere() async throws {
+        let store = DocStore(root: root)
+        let date = Calendar.current.date(byAdding: .day, value: 38, to: .now) ?? .now
+        let deadline = Deadline(kind: .cancelBy, date: date, certainty: .manual)
+        for code in AppLang.codes {
+            speak(code)
+            let doc = Doc(title: "Assurance habitation", kind: .contents, folder: .insurance, pageCount: 1, pageTexts: ["x"], deadline: deadline)
+            let head = DeadlineHead(doc: doc, deadline: deadline, today: .now, hasTimeLeft: true, isCompact: true, size: 60)
+                .environment(store).frame(width: 335, alignment: .leading).padding(20).background(Color.white)
+            let renderer = ImageRenderer(content: head)
+            renderer.scale = 3
+            let image = try XCTUnwrap(renderer.uiImage)
+            let text = TextFold.fold(await read(image))
+            let word = try XCTUnwrap(timeLeftText(38).split(separator: " ").max { $0.count < $1.count })
+            XCTAssertTrue(text.contains(TextFold.fold(String(word))), code + ": " + word + " fehlt in: " + text)
+        }
+    }
+
+    // MARK: E8
+
+    /// Eine schon gezeichnete Seite steht sofort da; der Stapel nach dem Ablegen kennt das Papier darunter.
+    func testDrawnPagesAreThereAtOnce() async throws {
+        let store = DocStore(root: root)
+        let saved = try store.add(Doc(title: "A", kind: .other, folder: .home, pageCount: 1, pageTexts: ["x"]), pdf: linePDF(["A"]))
+        let source = PaperSource.file(store.pdfURL(for: saved))
+        XCTAssertNil(PageThumbs.known(source, pixels: 760))
+        _ = await PageThumbs.page(for: source, pixels: 760)
+        XCTAssertNotNil(PageThumbs.known(source, pixels: 760))
+        XCTAssertEqual(store.newest(except: UUID())?.id, saved.id)
+        XCTAssertNil(store.newest(except: saved.id))
+    }
+
+    /// Nach dem Ablegen ist das Papier vom ersten Bild an zu sehen, nicht erst, wenn die Fundstelle gefunden ist.
+    func testPaperIsNeverBlankWhileSearching() async throws {
+        let page = scanImage(["VERSICHERUNGSSCHEIN"])
+        let view = FoundLine(source: .draft(linePDF(["Gültig bis 14.04.2039"])), quote: "Gültig bis 14.04.2039", frame: .page(lens: 258), width: 240, waiting: page)
+        let renderer = ImageRenderer(content: view.padding(20).background(Color.white))
+        renderer.scale = 4
+        let text = await read(try XCTUnwrap(renderer.uiImage))
+        XCTAssertTrue(text.uppercased().contains("VERSICHERUNG"), text)
     }
 }

@@ -15,6 +15,9 @@ enum AppRecipe {
     /// Kennung für den Kern (Speicher-Schlüssel, Bezahlseite). Kein KI-Dienst: Alles läuft auf dem iPhone.
     static let appID = "hausakte"
 
+    /// Kaufstand und Bezahlseite, einmal je App-Start.
+    @MainActor static func core() -> CoreServices { CoreServices(config: config, paywall: paywall) }
+
     /// Schrift und Seitenfarbe gelten auch für alles, was der Kern zeichnet.
     static let theme: Theme = {
         var theme = base
@@ -75,7 +78,7 @@ enum AppRecipe {
 }
 
 /// Grundstil „Klammer“ (Entwurf 25.12.2026, BAU.md): kühler heller Grund, darauf nur echte Papiere. Violett heißt „lesen“:
-/// Klammer und Scannen in der Leiste, sonst nichts; Hauptknöpfe sind überall dunkel (Ausnahme: der Platz für „Voll“ auf der Bezahlseite). Rot nur für Fristen, die fehlen,
+/// Klammer und Scannen in der Leiste, dazu kleine Textknöpfe ohne Fläche (`textLink`), sonst nichts; Hauptknöpfe sind überall dunkel (Ausnahme: der Platz für „Voll“ auf der Bezahlseite). Rot nur für Fristen, die fehlen,
 /// abgelaufen sind oder in höchstens sieben Tagen enden. Alle Farben nur hier.
 enum Palette {
     /// Grund jedes Bildschirms.
@@ -97,7 +100,7 @@ enum Palette {
     static let onTab = dynamic(0xFFFFFF, 0x1A0E24)
     /// Klammer.
     static let mark = dynamic(0x9A3BD9, 0xC58BF2)
-    /// Grund der Klammer im Dunkeln.
+    /// Grund der Klammer und gedrückter Antwortzeilen.
     static let tint = dynamic(0xF5ECFD, 0x2A1C38)
     static let warn = dynamic(0xCB2340, 0xFF6B7F)
     /// Gesperrter Hauptknopf.

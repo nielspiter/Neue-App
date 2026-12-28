@@ -90,7 +90,8 @@ enum DeadlineFinder {
             let folded = lines.map(TextFold.fold)
             for i in lines.indices {
                 let context = Context(prev: i > 0 ? folded[i - 1] : "", line: folded[i],
-                                      next: i + 1 < lines.count ? folded[i + 1] : "", now: now, calendar: calendar)
+                                      next: i + 1 < lines.count ? folded[i + 1] : "", isBelowBirth: isBelowBirth(i, in: folded), now: now,
+                                      calendar: calendar)
                 for (kind, regex) in kindPatterns {
                     guard let r = context.evaluate(kind, regex) else { continue }
                     var quote = lines[i].trimmingCharacters(in: .whitespaces)
@@ -107,6 +108,21 @@ enum DeadlineFinder {
             }
         }
         return hits
+    }
+
+    private static let birthWords = words(["geburt\\p{L}*", "geboren", "birth", "born", "naissance", "nacimiento", "nascita", "nascimento",
+                                           "geboorte\\p{L}*", "urodzenia"])
+
+    /// Steht direkt über dieser Beschriftung die für das Geburtsdatum, beide ohne eigenes Datum? Dann folgt darunter zuerst das Geburtsdatum.
+    /// Dazwischen darf dieselbe Beschriftung in einer zweiten Sprache stehen.
+    static func isBelowBirth(_ i: Int, in folded: [String]) -> Bool {
+        var at = i - 1
+        while at >= 0, !folded[at].contains(where: \.isNumber) {
+            if birthWords?.firstMatch(in: folded[at], range: NSRange(location: 0, length: (folded[at] as NSString).length)) != nil { return true }
+            guard hasKeyword(folded[at]) else { return false }
+            at -= 1
+        }
+        return false
     }
 
     /// Steht in der Zeile irgendein Schlüsselwort?
@@ -352,8 +368,10 @@ enum DeadlineFinder {
         private let lineRange: NSRange
         private let line: String
         private let next: String
+        private let isBelowBirth: Bool
 
-        init(prev: String, line: String, next: String, now: Date, calendar: Calendar) {
+        init(prev: String, line: String, next: String, isBelowBirth: Bool = false, now: Date, calendar: Calendar) {
+            self.isBelowBirth = isBelowBirth
             self.now = now
             self.calendar = calendar
             self.line = line
@@ -454,6 +472,8 @@ enum DeadlineFinder {
         }
 
         private func accept(_ kind: Deadline.Kind, _ c: Candidate) -> Result? {
+            // „45“ kann hier 1945 sein: lieber keine Frist als ein Geburtstag.
+            if isBelowBirth, !c.found.sameLine, !hasFullYear(text(c.found.location, c.found.end)) { return nil }
             var link = DeadlineFinder.link(c.gap, strict: c.keyBefore, purchase: kind == .warrantyEnd)
             if !c.keyBefore {
                 // Datum steht vor dem Schlüsselwort: Dazwischen darf nichts Fremdes stehen.
@@ -485,6 +505,8 @@ enum DeadlineFinder {
             r.usesNext = !c.found.sameLine
             return r
         }
+
+        private func hasFullYear(_ date: String) -> Bool { date.range(of: "\\d{4}", options: .regularExpression) != nil }
 
         /// Kündigung: nur mit klarem Bezug („3 Monate vor Ablauf …“, „6 Wochen zum …“, „kündbar bis …“).
         private func cancel(_ c: Candidate, link: Link, clean: Bool) -> Result? {
@@ -609,7 +631,8 @@ enum DateScan {
     private static let dayPart = "(?<!\\d)(\\d{1,2})(?:\\.\\s*|(?:\\s?(?:er|st|nd|rd|th)|(?:ste|de|ro|e|o)|\\.?\\s?[°º]|\\.o)?\\s+)(?:(?:de|of)\\s+)?"
     /// Zwischen Monat und Jahr: „March 2039“, „marzo del 2039“, „March, 2039“. Nach einem Komma kann auch ein Betrag oder Messwert stehen
     /// („3 mars, 2000 euros“); das ist kein Jahr.
-    private static let yearLead = "(?:\\s+(?:del?\\s+)?|,\\s+(?=\\d{4}(?!\\d|[.,]\\d|\\s?(?:[€$£%]|eur|usd|gbp|pln|zl|km|kwh|stk|st\\.))))"
+    private static let yearLead = "(?:\\s+(?:del?\\s+)?|,\\s+(?=\\d{4}(?!\\d|[.,]\\d|\\s?(?:[€$£%]|eur|usd|gbp|pln|zl|km|kwh|stk|st\\.|"
+        + "(?:uhr|h|hrs?|hours?|heures?|chf|fr|francs?|franken|dollars?)(?![\\p{L}])))))"
     /// „03 MAR/MARS 2039“ auf mehrsprachigen Ausweisen, auch mit drei Monaten. Nur hier darf das Jahr zweistellig sein.
     private static let pairedDMY = regex(dayPart + "(" + pairAlternation + ")\\.?\\s*/\\s*(" + pairAlternation + ")\\.?(?:\\s*/\\s*(" + pairAlternation
         + ")\\.?)?\\s+(\\d{4}|\\d{2}(?!\\s\\d))(?!\\d)")

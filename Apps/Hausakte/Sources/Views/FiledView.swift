@@ -6,6 +6,8 @@ import PhotoCore
 /// Von hier geht es zum nächsten Papier oder zurück in die Akte. Fehlt die Frist, steht hier der Weg, sie einzutragen.
 struct FiledView: View {
     let docID: UUID
+    /// Seine erste Seite, schon beim Ablegen gezeichnet: Sie steht da, bis die Fundstelle gefunden ist.
+    var paper: UIImage?
     let onNext: () -> Void
     let onDone: () -> Void
 
@@ -52,7 +54,7 @@ struct FiledView: View {
 
     private func pile(_ doc: Doc) -> some View {
         ZStack(alignment: .top) {
-            if let below = store.docs.filter({ $0.id != doc.id }).max(by: { $0.created < $1.created }) {
+            if let below = store.newest(except: doc.id) {
                 PageMini(url: store.pdfURL(for: below), width: sheetWidth, radius: 6)
                     .rotationEffect(.degrees(4))
                     .offset(x: 10, y: -8)
@@ -71,9 +73,10 @@ struct FiledView: View {
 
     @ViewBuilder private func sheet(_ doc: Doc) -> some View {
         if let d = doc.deadline, let quote = d.quote, (d.page ?? 1) == 1 {
-            FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, frame: .page(lens: sheetWidth + 18), width: sheetWidth)
+            FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, frame: .page(lens: sheetWidth + 18), width: sheetWidth,
+                      waiting: paper)
         } else {
-            PageMini(url: store.pdfURL(for: doc), width: sheetWidth, radius: 6)
+            PageMini(url: store.pdfURL(for: doc), width: sheetWidth, radius: 6, waiting: paper)
         }
     }
 

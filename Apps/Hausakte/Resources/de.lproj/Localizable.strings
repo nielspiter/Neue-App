@@ -164,8 +164,9 @@
 "archive.empty.title" = "Legen Sie Ihr erstes Papier ab";
 "archive.empty.scan" = "Papier scannen";
 "deadlines.off" = "Erinnerungen sind aus";
-"deadlines.allow" = "Erlauben";
 "deadlines.turnOn" = "Einschalten";
+"deadlines.allowAll" = "Erinnerungen erlauben";
+"deadlines.turnOnAll" = "Erinnerungen einschalten";
 "emergency.failed" = "Das PDF ließ sich nicht erstellen. Ist der iPhone-Speicher voll?";
 "me.price.year" = "%@ im Jahr";
 "me.price.once" = "%@ einmalig";
@@ -269,6 +270,7 @@
 "folder.deadlines.one" = "Frist fehlt";
 "folder.deadlines.few" = "%d Fristen fehlen";
 "deadline.missing" = "Frist fehlt";
+"deadline.missingFor" = "%@: Frist fehlt";
 "folder.gaps" = "%d Papiere fehlen";
 "folder.gaps.one" = "%d Papier fehlt";
 "folder.gaps.few" = "%d Papiere fehlen";
@@ -333,12 +335,11 @@
 "emergency.for.doctor" = "Hausarztpraxis";
 "emergency.for.neighbor" = "Nachbarn";
 "emergency.custom.detail" = "Mappen einzeln wählen";
-"emergency.pages" = "Seiten in einem PDF";
-"emergency.pages.one" = "Seite in einem PDF";
-"emergency.pages.few" = "Seiten in einem PDF";
 "emergency.editContacts" = "%d Kontakte ändern";
 "emergency.editContacts.one" = "%d Kontakt ändern";
 "emergency.editContacts.few" = "%d Kontakte ändern";
+"emergency.purpose.family" = "Das Wichtigste für Ihre Familie, als ein PDF.";
+"emergency.purpose" = "Ihre wichtigsten Papiere, als ein PDF.";
 "emergency.missing" = "%d Papiere fehlen noch";
 "emergency.missing.one" = "%d Papier fehlt noch";
 "emergency.missing.few" = "%d Papiere fehlen noch";

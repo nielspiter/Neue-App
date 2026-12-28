@@ -33,8 +33,11 @@ struct DeadlinesView: View {
                         .padding(.top, 14)
                 }
                 missingList
-                ForEach(DeadlineYear.groups(Array(upcoming.dropFirst()))) { group in
-                    head(String(group.year)).padding(.top, 20)
+                let years = DeadlineYear.groups(Array(upcoming.dropFirst()))
+                let isCrowded = !store.missingDeadlines.isEmpty
+                ForEach(years) { group in
+                    // Über der Jahreszahl immer 28 Luft; Zeilen bringen davon schon einen Teil mit.
+                    head(String(group.year)).padding(.top, group.id == years.first?.id && !isCrowded ? 28 : 19)
                     rows(group.docs)
                 }
                 doneList
@@ -51,7 +54,7 @@ struct DeadlinesView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        DeadlineHead(doc: doc, deadline: d, today: nav.today, hasTimeLeft: true)
+                        DeadlineHead(doc: doc, deadline: d, today: nav.today, hasTimeLeft: true, hasReckoning: d.quote == nil)
                         proof(doc, d).padding(.top, 12)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,12 +64,7 @@ struct DeadlinesView: View {
                 .accessibilityElement(children: .combine)
                 .modifier(DeadlineActions(doc: doc) { editing = doc })
                 // Sichtbar wie bei Abgelaufenem; wer nur tippt, fände es unter langem Drücken nicht.
-                Button(T("deadline.markDone")) { store.finish(doc) }
-                    .buttonStyle(.pill)
-                    .fixedSize(horizontal: !isLarge, vertical: false)
-                    .accessibilityLabel(T("deadline.markDone") + ": " + doc.title)
-                    .accessibilityIdentifier("nextDone")
-                    .padding(.top, 14)
+                DeadlineStep(doc: doc, deadline: d).padding(.top, 12)
             }
             // Je Papier ein eigener Knopf: Der nächste übernimmt keinen angefangenen Tipp.
             .id(doc.id)
@@ -82,15 +80,11 @@ struct DeadlinesView: View {
         }
     }
 
-    /// Nur wenn etwas zu wissen oder zu tun ist: Erinnerungen sind aus, oder nicht zu jeder Frist kommt eine.
+    /// Nur wenn nicht zu jeder Frist eine Erinnerung kommt. Sind sie aus, steht der Schritt dagegen schon bei der nächsten Frist (`DeadlineStep`).
     @ViewBuilder private func reminders(_ docs: [Doc]) -> some View {
         let active = ReminderPlanner.activeCount(docs: docs, status: .on, ledger: ReminderPlanner.ledger())
-        if let status = nav.reminders {
-            if status != .on {
-                ReminderLine(text: "").padding(.top, 14)
-            } else if let text = Self.remindSentence(active: active, dated: docs.count) {
-                ReminderLine(text: text).padding(.top, 14)
-            }
+        if nav.reminders == .on, let text = Self.remindSentence(active: active, dated: docs.count) {
+            ReminderLine(text: text).padding(.top, 14)
         }
     }
 
@@ -119,10 +113,14 @@ struct DeadlinesView: View {
     @ViewBuilder private func overdueList(_ docs: [Doc]) -> some View {
         head(T("deadlines.overdue")).padding(.top, 20)
         ForEach(Array(docs.enumerated()), id: \.element.id) { i, doc in
-            let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 10))
+            let title = doc.deadline?.kind.doneButton ?? T("deadline.markDone")
+            // „Als gekündigt markieren“ ist zu lang für einen Platz neben dem Namen.
+            let isLong = doc.deadline?.kind == .cancelBy
+            let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : isLong ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 0)) : AnyLayout(HStackLayout(spacing: 10))
             layout {
                 Button { nav.openDoc = doc } label: { DeadlineRow(doc: doc, today: nav.today, isOverdue: true) }.buttonStyle(.plain)
-                Button(T("deadline.markDone")) { store.finish(doc) }.buttonStyle(.pill).padding(.bottom, isLarge ? 16 : 0)
+                Button(title) { store.finish(doc) }.buttonStyle(.pill).padding(.bottom, isLarge ? 16 : isLong ? 12 : 0)
                     .fixedSize(horizontal: !isLarge, vertical: false)
             }
             .modifier(DeadlineActions(doc: doc) { editing = doc })
@@ -150,7 +148,7 @@ struct DeadlinesView: View {
                     .accessibilityLabel(T("archive.all", missing.count) + ", " + T("deadline.missing"))
                 }
             }
-            .padding(.top, 16)
+            .padding(.top, 19)
         }
     }
 
@@ -198,6 +196,44 @@ struct DeadlinesView: View {
     }
 }
 
+/// Unter der nächsten Frist in einer Zeile: links, wann erinnert wird (sind Erinnerungen aus, der Schritt dagegen), rechts der Knopf zum
+/// Abhaken, benannt wie auf dem Papier. Wo beides nicht nebeneinander passt, steht der Knopf darunter.
+struct DeadlineStep: View {
+    let doc: Doc
+    let deadline: Deadline
+    @Environment(DocStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let title = deadline.kind.doneButton
+        let sentence = reminderText(deadline, docID: doc.id, status: .on)
+        let left = nav.reminders.map { $0 == .on ? sentence : ReminderSwitch.title($0) } ?? sentence
+        let isRow = !isLarge && Typo.fits(left, beside: title, width: Typo.contentWidth)
+        let layout = isRow ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(alignment: .leading, spacing: isLarge ? 12 : 4))
+        layout {
+            reminder(sentence).frame(maxWidth: .infinity, alignment: .leading)
+            Button(title) { store.finish(doc) }
+                .buttonStyle(.pill)
+                .fixedSize(horizontal: !isLarge, vertical: false)
+                .accessibilityLabel(title + ": " + doc.title)
+                .accessibilityIdentifier("nextDone")
+                .frame(maxWidth: isRow || isLarge ? nil : .infinity, alignment: .trailing)
+        }
+    }
+
+    @ViewBuilder private func reminder(_ sentence: String) -> some View {
+        if let status = nav.reminders, status != .on {
+            ReminderSwitch(status: status)
+        } else {
+            Text(sentence).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
+                .fixedSize(horizontal: false, vertical: true)
+                .opacity(nav.reminders == nil ? 0 : 1)
+        }
+    }
+}
+
 /// Ein Papier, auf dem keine Frist erkannt wurde: eintragen oder (langes Drücken) „Hat keine Frist“.
 struct MissingDeadlineRow: View {
     let doc: Doc
@@ -223,7 +259,7 @@ struct MissingDeadlineRow: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             Button(T("deadline.add"), action: onEnter)
-                .buttonStyle(.pill)
+                .buttonStyle(.textLink)
                 .fixedSize(horizontal: !isLarge, vertical: false)
                 .accessibilityLabel(T("deadline.add") + ": " + doc.title)
         }
@@ -336,6 +372,9 @@ struct DeadlineActions: ViewModifier {
 }
 
 extension Deadline.Kind {
+    /// Kleiner Knopf in „Fristen“: bei Verträgen mit demselben Wort wie auf dem Papier, sonst kurz „Erledigt“.
+    var doneButton: String { self == .cancelBy ? T("deadline.setCancelled") : T("deadline.markDone") }
+
     /// Hauptknopf auf dem Papier: „Als gekündigt markieren“ bei Verträgen, sonst „Als erledigt markieren“.
     var doneTitle: String { self == .cancelBy ? T("deadline.setCancelled") : T("deadline.setDone") }
 }

@@ -55,6 +55,9 @@ final class DocStore {
     func pdfURL(for doc: Doc) -> URL { root.appendingPathComponent(doc.fileName) }
     func pdfURL(_ id: UUID) -> URL { root.appendingPathComponent(id.uuidString + ".pdf") }
 
+    /// Das zuletzt abgelegte Papier außer diesem.
+    func newest(except id: UUID) -> Doc? { docs.filter { $0.id != id }.max { $0.created < $1.created } }
+
     func docs(in folder: Folder) -> [Doc] {
         index.docs.filter { $0.folder == folder }.sorted { $0.created > $1.created }
     }

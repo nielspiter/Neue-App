@@ -164,8 +164,9 @@
 "archive.empty.title" = "Berg uw eerste document op";
 "archive.empty.scan" = "Document scannen";
 "deadlines.off" = "Herinneringen staan uit";
-"deadlines.allow" = "Toestaan";
 "deadlines.turnOn" = "Inschakelen";
+"deadlines.allowAll" = "Herinneringen toestaan";
+"deadlines.turnOnAll" = "Herinneringen inschakelen";
 "emergency.failed" = "De pdf kon niet worden gemaakt. Is de iPhone-opslag vol?";
 "me.price.year" = "%@ per jaar";
 "me.price.once" = "%@ eenmalig";
@@ -269,6 +270,7 @@
 "folder.deadlines.one" = "Termijn ontbreekt";
 "folder.deadlines.few" = "%d termijnen ontbreken";
 "deadline.missing" = "Termijn ontbreekt";
+"deadline.missingFor" = "%@: termijn ontbreekt";
 "folder.gaps" = "%d documenten ontbreken";
 "folder.gaps.one" = "%d document ontbreekt";
 "folder.gaps.few" = "%d documenten ontbreken";
@@ -333,12 +335,11 @@
 "emergency.for.doctor" = "Huisarts";
 "emergency.for.neighbor" = "Buren";
 "emergency.custom.detail" = "Mappen afzonderlijk kiezen";
-"emergency.pages" = "pagina’s in één pdf";
-"emergency.pages.one" = "pagina in één pdf";
-"emergency.pages.few" = "pagina’s in één pdf";
 "emergency.editContacts" = "%d contacten wijzigen";
 "emergency.editContacts.one" = "%d contact wijzigen";
 "emergency.editContacts.few" = "%d contacten wijzigen";
+"emergency.purpose.family" = "Het belangrijkste voor uw familie, in één pdf.";
+"emergency.purpose" = "Uw belangrijkste documenten, in één pdf.";
 "emergency.missing" = "Nog %d documenten ontbreken";
 "emergency.missing.one" = "Nog %d document ontbreekt";
 "emergency.missing.few" = "Nog %d documenten ontbreken";

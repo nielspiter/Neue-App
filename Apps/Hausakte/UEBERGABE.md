@@ -19,6 +19,12 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - Fotos: `-shotReady YES` in `screenshots.txt` lässt `scripts/screenshots.sh` auf das Kennzeichen der App warten (`ShotSignal`). Neue Ansichten, die lesen
   oder zeichnen, ihre Arbeit in `ShotSignal.during { }` einschließen.
 
+- Dritte Runde (28.12.2026, E1–E8, R1–R5): Was auf Papier liegt, bekommt `onPaper()` und sieht im Dunkeln aus wie im Hellen; nur die frei stehende
+  Zeile wird dunkel. Antwortzeilen, die gleich weiterführen, haben einen Pfeil (`.choice`); Kreise nur, wo danach ein Knopf bestätigt. Nebenaktionen
+  neben Text sind Textknöpfe (`.textLink`). Knopf zum Abhaken heißt überall wie `Deadline.Kind.doneButton`.
+- Die Reihenfolge-Seite ist eine Liste aus UIKit (`PageOrderList`), weil die Griffe in SwiftUI zu blass sind. Die Notfallmappe zeigt vier Seiten, „+N“ öffnet alle.
+- Ablegen immer über `Intake.file`, Wiederanbieten über `Recovery.offer`: Nur so bleibt nach einem Abbruch kein ersetztes Papier übrig. `.weg` = zum Löschen umbenannt.
+
 ## Stand 24.12.2026, vierter Durchgang (Papier und Mappen)
 - Bildwelt in `Views/Paper.swift`: `FolderStage` (Mappe aus Karton), `PageSheet`/`PaperPeek` (echte Seiten), `bracketed()` (Klammer). Keine weißen Karten mehr;
   Zeilen stehen mit `openRows()` direkt auf dem Grund. Die Bezahlseite ist selbst ein Papier, die Bedingung des Kaufs steht in der Klammer.

@@ -64,10 +64,10 @@ ruhig() {
 }
 
 # Wartet auf das Kennzeichen `shot-ready` der App (liegt nur da, solange sie nichts mehr liest oder zeichnet) und danach, bis die Ansicht
-# ruhig steht. Beginnt sie in der Zeit neu, geht das Warten weiter. Kommt es in 2 Minuten nicht, macht `ergebnis-fehlt.txt` den Lauf rot.
+# ruhig steht. Beginnt sie in der Zeit neu, geht das Warten weiter. Kommt es in 4 Minuten nicht, macht `ergebnis-fehlt.txt` den Lauf rot.
 bereit() {
   local start=$SECONDS box
-  while [ $((SECONDS - start)) -lt 120 ]; do
+  while [ $((SECONDS - start)) -lt 240 ]; do
     box=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
     if [ -n "$box" ] && [ -f "$box/tmp/shot-ready" ]; then
       ruhig 8

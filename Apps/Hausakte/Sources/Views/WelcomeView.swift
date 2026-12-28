@@ -66,7 +66,8 @@ struct WelcomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Nur für Bildschirmfotos der CI: `-shotQuestion 1` beginnt auf der zweiten Seite.
     @State private var page = min(UserDefaults.standard.integer(forKey: "shotQuestion"), 1)
-    @State private var picked: Folder?
+    /// Ein zweiter Tipp, während die Kamera aufgeht, zählt nicht.
+    @State private var isAnswered = false
 
     private struct Choice: Identifiable {
         let folder: Folder
@@ -184,33 +185,27 @@ struct WelcomeView: View {
 
     private func choiceRow(_ choice: Choice) -> some View {
         Button { pick(choice.folder) } label: {
-            HStack(spacing: 14) {
-                RadioMark(on: picked == choice.folder)
-                Text(choice.title).font(Typo.fitting(choice.title, 17, .medium, inset: isLarge ? 130 : 190)).foregroundStyle(Palette.ink)
+            HStack(spacing: 12) {
+                Text(choice.title).font(Typo.fitting(choice.title, 17, .medium, inset: isLarge ? 110 : 160)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if !isLarge { PageMini(source: SamplePapers.source(choice.paper), width: 44, radius: 3) }
+                Chevron()
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
-            .surfaceBox(18)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(picked == choice.folder ? .isSelected : [])
+        .buttonStyle(.choice)
     }
 
-    /// Der Punkt füllt sich kurz, dann öffnet sich die Kamera.
+    /// Merkt sich die Mappe und öffnet gleich die Kamera.
     private func pick(_ folder: Folder) {
-        guard picked == nil else { return }
+        guard !isAnswered else { return }
+        isAnswered = true
         Haptics.tick()
-        picked = folder
         UserDefaults.standard.set(folder.rawValue, forKey: Prefs.firstFolderKey)
-        Task {
-            try? await Task.sleep(for: .milliseconds(220))
-            onFinish(true)
-        }
+        onFinish(true)
     }
 
     /// Was gratis ist; der Preis steht nur da, wenn Apple ihn geliefert hat.

@@ -219,7 +219,7 @@ struct CompactDeadline: View {
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
                 .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
-                if let status = nav.reminders, status != .on { ReminderLine(text: "").padding(.top, 12) }
+                if let status = nav.reminders, status != .on { ReminderLine(text: "").padding(.top, 6) }
             }
         }
     }
@@ -282,7 +282,7 @@ struct DeadlineHead: View {
     let today: Date
     /// In „Fristen“ steht die Restzeit rechts in der Titelzeile.
     var hasTimeLeft = false
-    /// Auf dem Start bleibt die Titelzeile einzeilig: Passt die Restzeit nicht daneben, steht sie nur in „Fristen“.
+    /// Auf dem Start bleibt die Titelzeile einzeilig: Passt die Restzeit nicht daneben, steht sie neben dem Datum, sonst darunter.
     var isCompact = false
     /// Größe des Datums bei normaler Schrift.
     var size: CGFloat = 68
@@ -296,21 +296,26 @@ struct DeadlineHead: View {
         let days = daysUntil(deadline.date, from: today)
         let color = isUrgent(days) ? Palette.warn : Palette.ink
         VStack(alignment: .leading, spacing: 0) {
-            if isCompact, !isLarge {
+            if isCompact, !isLarge, hasTimeLeft {
                 ViewThatFits(in: .horizontal) {
-                    titleRow(days, hasTime: hasTimeLeft)
-                    headline
+                    VStack(alignment: .leading, spacing: 4) {
+                        titleRow(days, hasTime: true)
+                        dateRow(color)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        headline
+                        dateRow(color, time: days)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        headline
+                        dateRow(color)
+                        timeLeft(days).padding(.top, 2)
+                    }
                 }
             } else {
                 titleRow(days, hasTime: hasTimeLeft && !isLarge)
+                dateRow(color).padding(.top, isLarge ? 8 : 4)
             }
-            HStack(spacing: 8) {
-                BigText(text: isLarge ? deadline.date.plainShortDay(from: today) : deadline.date.plainDay(from: today), size: size, limit: 94,
-                        width: Typo.contentWidth - (isLarge ? 32 : 24), color: color)
-                Spacer(minLength: 0)
-                Chevron()
-            }
-            .padding(.top, isLarge ? 8 : 4)
             // Im Papier steht ein anderes Datum: Die Rechnung dazwischen erklärt beide.
             if hasReckoning, let sum = deadline.reckoning?.sum(from: today) {
                 Text(sum).font(Typo.text(16)).foregroundStyle(Palette.quiet)
@@ -325,6 +330,23 @@ struct DeadlineHead: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Das große Datum mit Pfeil; `time`: Resttage rechts davor, auf seiner Grundlinie.
+    private func dateRow(_ color: Color, time: Int? = nil) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let day = isLarge ? deadline.date.plainShortDay(from: today) : deadline.date.plainDay(from: today)
+        return HStack(spacing: 8) {
+            HStack(alignment: .lastTextBaseline, spacing: 12) {
+                BigText(text: day, size: size, limit: 94, width: Typo.contentWidth - (isLarge ? 32 : 24), color: color)
+                if let time {
+                    Spacer(minLength: 0)
+                    timeLeft(time).fixedSize()
+                }
+            }
+            Spacer(minLength: 0)
+            Chevron()
+        }
     }
 
     private func titleRow(_ days: Int, hasTime: Bool) -> some View {
@@ -362,9 +384,24 @@ struct TileDeadline: View {
     }
 }
 
+/// Rote Zeile unter einer Mappe: welchem Papier die Frist fehlt („Kfz-Versicherung: Frist fehlt“); bei mehreren, wie vielen.
+enum MissingLine {
+    static func text(_ missing: [Doc]) -> String {
+        guard missing.count == 1, let doc = missing.first else {
+            return T("deadline.missingFor", T("me.papers", count: missing.count))
+        }
+        return T("deadline.missingFor", short(doc.shortTitle))
+    }
+
+    /// Ein sehr langer Name wird gekürzt, damit das Ende der Zeile immer zu lesen ist.
+    static func short(_ name: String, limit: Int = 28) -> String {
+        name.count <= limit ? name : name.prefix(limit - 1).trimmingCharacters(in: .whitespaces) + "…"
+    }
+}
+
 /// Alle Mappen in fester Reihenfolge, je zwei nebeneinander; bei sehr großer Schrift als Zeilen.
 struct FolderGrid: View {
-    /// „Frist eintragen“ unter einer Mappe, mit ihren Papieren ohne Frist.
+    /// Tipp auf die rote Zeile unter einer Mappe, mit ihren Papieren ohne Frist.
     let onEnter: ([Doc]) -> Void
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -402,7 +439,7 @@ struct FolderGrid: View {
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
-                    status(folder, count: docs.count)
+                    status(folder, count: docs.count, isNamed: !missing.isEmpty)
                         .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 }
                 .frame(width: width, alignment: .leading)
@@ -411,20 +448,18 @@ struct FolderGrid: View {
             }
             .buttonStyle(.plain)
             if !missing.isEmpty {
-                enterButton(missing, folder, font: Typo.inColumn(T("deadline.add"), 15, .medium, columns: 2))
+                enterButton(missing, folder, font: Typo.inColumn(MissingLine.text(missing), 13, .medium, columns: 2))
                     .multilineTextAlignment(.leading)
             }
         }
         .frame(width: width, alignment: .leading)
     }
 
-    private func nextDeadline(_ folder: Folder) -> Deadline? {
-        store.upcoming(from: nav.today).first { $0.folder == folder }?.deadline
-    }
-
-    @ViewBuilder private func status(_ folder: Folder, count: Int) -> some View {
-        if let next = nextDeadline(folder) {
-            TileDeadline(kind: next.kind.shortLabel, day: next.date.plainShortDay(from: nav.today))
+    /// `isNamed`: Darunter fehlt einem anderen Papier die Frist. Dann nennt auch diese Zeile ihr Papier („TÜV Familienauto fällig 30. Apr“).
+    @ViewBuilder private func status(_ folder: Folder, count: Int, isNamed: Bool) -> some View {
+        if let doc = store.upcoming(from: nav.today).first(where: { $0.folder == folder }), let next = doc.deadline {
+            TileDeadline(kind: (isNamed ? MissingLine.short(doc.shortTitle) + " " : "") + next.kind.shortLabel,
+                         day: next.date.plainShortDay(from: nav.today))
         } else {
             Text(count == 0 ? T("folder.empty") : T("me.papers", count: count)).fixedSize(horizontal: false, vertical: true)
         }
@@ -465,7 +500,7 @@ struct FolderGrid: View {
 
     private func enterButton(_ missing: [Doc], _ folder: Folder, font: Font) -> some View {
         Button { onEnter(missing) } label: {
-            Text(T("deadline.add")).font(font).foregroundStyle(Palette.warn)
+            Text(MissingLine.text(missing)).font(font).foregroundStyle(Palette.warn)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6).padding(.bottom, 22)
                 .contentShape(Rectangle())
@@ -473,7 +508,8 @@ struct FolderGrid: View {
                 .padding(.top, -5).padding(.bottom, -22)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("deadline.add") + ": " + folder.title)
+        .accessibilityLabel(MissingLine.text(missing) + ", " + folder.title)
+        .accessibilityHint(T("deadline.add"))
     }
 }
 

@@ -65,6 +65,8 @@ struct LensCard: ViewModifier {
     var size: Size = .normal
     /// Zu = um die Zeile gelegt; offen steht sie links und rechts daneben.
     var closed = true
+    /// Liegt auf einem Papier. Dann bleibt der Streifen auch im Dunkeln hell (`onPaper`) und wirft dort keinen Schatten.
+    var hasShadow = true
     @Environment(\.colorScheme) private var scheme
 
     private var radius: CGFloat { size == .small ? 5 : 6 }
@@ -76,12 +78,9 @@ struct LensCard: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: radius, style: .circular)
         content
             .background {
-                ZStack {
-                    // Im Dunkeln dunkelviolett; die Schrift darauf ist hell (`LensInk`).
-                    shape.fill(isDark ? Palette.tint : Color.white)
-                    if !isDark { shape.fill(Paper.violet.opacity(0.075)) }
-                }
-                .shadow(color: isDark ? .clear : Color(red: 60 / 255, green: 30 / 255, blue: 90 / 255).opacity(0.17), radius: 11, y: 8)
+                // Frei stehend im Dunkeln dunkelviolett; die Schrift darauf ist hell (`LensInk`).
+                shape.fill(Palette.tint)
+                .shadow(color: isDark || !hasShadow ? .clear : Color(red: 60 / 255, green: 30 / 255, blue: 90 / 255).opacity(0.17), radius: 11, y: 8)
             }
             .overlay {
                 HStack(spacing: 0) {
@@ -114,9 +113,12 @@ private struct LensInk: ViewModifier {
 }
 
 extension View {
-    func lensCard(_ size: LensCard.Size = .normal, closed: Bool = true) -> some View {
-        modifier(LensCard(size: size, closed: closed))
+    func lensCard(_ size: LensCard.Size = .normal, closed: Bool = true, hasShadow: Bool = true) -> some View {
+        modifier(LensCard(size: size, closed: closed, hasShadow: hasShadow))
     }
+
+    /// Papier ist auch im Dunkeln hell. Was darauf liegt, sieht deshalb immer aus wie im Hellen: Ein dunkler Streifen wirkte dort wie geschwärzt.
+    func onPaper() -> some View { environment(\.colorScheme, .light) }
 
     /// Läuft unten auf dieser Höhe weich aus; Schatten und Rand oben und an den Seiten bleiben.
     func fadesOut(_ height: CGFloat) -> some View {
@@ -136,8 +138,6 @@ extension View {
 }
 
 enum Paper {
-    /// Violett auf hellem Papier.
-    static let violet = Color(red: 154 / 255, green: 59 / 255, blue: 217 / 255)
     /// Höhe zu Breite von DIN A4.
     static let ratio: CGFloat = 842.0 / 595.0
 }
@@ -145,7 +145,7 @@ enum Paper {
 private struct PaperLook: ViewModifier {
     let radius: CGFloat
     let isMini: Bool
-    /// `false`, wenn das Bild schon für das Dunkle gezeichnet ist.
+    /// `false`, wenn das Bild schon für das Dunkle gezeichnet ist (Fundstelle heller als das Papier darum).
     let dims: Bool
     @Environment(\.colorScheme) private var scheme
 
@@ -245,13 +245,15 @@ struct FoundLine: View {
     var fades = false
     /// Auch bei sehr großer Schrift das Bild zeigen, dann nur die Klammer ohne Seite.
     var keepsImage = false
-    /// Das Papier, solange die Stelle gesucht wird; ohne Angabe ein leeres Blatt.
+    /// Das Papier, solange die Stelle gesucht wird; ohne Angabe wird es selbst geladen (`paper`).
     var waiting: UIImage?
     /// Meldet, ob die Stelle im Bild liegt, unmittelbar bevor sie erscheint.
     var onLocated: ((Bool) -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
+    @State private var paper: UIImage?
     @State private var found: QuoteLocator.Found?
     @State private var missing = false
     @State private var open = false
@@ -265,8 +267,18 @@ struct FoundLine: View {
                 fallback
             } else if let found {
                 if isLarge { lensOnly(found) } else if frame == .line { strip(found) } else { split(found) }
-            } else if let waiting, !isLarge {
-                PageTop(image: waiting, height: waitingHeight).frame(height: waitingHeight, alignment: .top)
+            } else if !isLarge, let image = placeholder {
+                switch frame {
+                case .page:
+                    // Die ganze Seite, an der sich gleich die Fundstelle öffnet: nie ein leeres Blatt.
+                    Image(uiImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                        .frame(width: width, height: width * Paper.ratio)
+                        .background(Color.white)
+                        .paperSheet(sheetRadius)
+                        .frame(height: waitingHeight, alignment: .top)
+                default:
+                    PageTop(image: image, height: waitingHeight, width: width).frame(height: waitingHeight, alignment: .top)
+                }
             } else {
                 (frame == .line ? Palette.tint : Color.white).frame(width: width, height: waitingHeight).paperSheet(sheetRadius)
             }
@@ -275,6 +287,14 @@ struct FoundLine: View {
         .accessibilityLabel(T("found.spoken", quote))
         .task(id: "\(source.key)|\(page)|\(quote)|\(isLarge)") { await ShotSignal.during { await load() } }
     }
+
+    /// Solange die Stelle gesucht wird, ist schon das Papier zu sehen. Die frei stehende Zeile zeigt keins.
+    private var placeholder: UIImage? {
+        if frame == .line { return nil }
+        return waiting ?? paper ?? (page == 1 ? PageThumbs.known(source, pixels: Self.paperPixels) : nil)
+    }
+
+    private static let paperPixels: CGFloat = 760
 
     @ViewBuilder private var fallback: some View {
         if case .page = frame, !isLarge, case .file(let url) = source {
@@ -326,7 +346,8 @@ struct FoundLine: View {
             .fadesOut(fades ? min(38, l.lower) : 0)
             lens(found, l.line)
                 .frame(width: l.lens.width, height: l.lens.height)
-                .lensCard(l.lens.width < 240 ? .small : .normal, closed: open)
+                .lensCard(l.lens.width < 240 ? .small : .normal, closed: open, hasShadow: scheme != .dark)
+                .onPaper()
                 .opacity(open ? 1 : 0)
                 .offset(y: l.upper + l.air)
         }
@@ -374,6 +395,9 @@ struct FoundLine: View {
 
     private func load() async {
         guard !isLarge || keepsImage else { return }
+        if !isLarge, frame != .line, page == 1, waiting == nil, found == nil {
+            paper = await PageThumbs.page(for: source, pixels: Self.paperPixels)
+        }
         let hit = await QuoteLocator.find(source, quote: quote, page: page)
         var letters: CGRect?
         if let hit, hit.rows == 1, !readings.isEmpty {
@@ -414,32 +438,38 @@ struct PageMini: View {
     var radius: CGFloat = 2.5
     /// Mehrere Seiten: Dann bleibt der Bogen, denn dahinter schauen weitere hervor.
     var isStack = false
+    /// Steht da, bis die Seite gezeichnet ist.
+    var waiting: UIImage?
     @State private var image: UIImage?
 
-    init(source: PaperSource, width: CGFloat, radius: CGFloat = 2.5, isStack: Bool = false) {
+    init(source: PaperSource, width: CGFloat, radius: CGFloat = 2.5, isStack: Bool = false, waiting: UIImage? = nil) {
+        self.waiting = waiting
         self.source = source
         self.width = width
         self.radius = radius
         self.isStack = isStack
     }
 
-    init(url: URL, width: CGFloat, radius: CGFloat = 2.5, isStack: Bool = false) {
-        self.init(source: .file(url), width: width, radius: radius, isStack: isStack)
+    init(url: URL, width: CGFloat, radius: CGFloat = 2.5, isStack: Bool = false, waiting: UIImage? = nil) {
+        self.init(source: .file(url), width: width, radius: radius, isStack: isStack, waiting: waiting)
     }
 
     private var showsCard: Bool { width < 100 && !isStack }
+    private var pixels: CGFloat { width > 60 ? 760 : 360 }
+    /// Schon gezeichnete Seiten stehen sofort da, ohne einen Moment leeres Papier.
+    private var shown: UIImage? { image ?? PageThumbs.known(source, pixels: pixels, isCard: showsCard) ?? waiting }
 
     /// Höhe des Papiers: eine Seite A4, eine Karte so flach, wie sie ist.
     private var sheetHeight: CGFloat {
-        guard showsCard, let size = image?.size, size.width > size.height else { return width * Paper.ratio }
+        guard showsCard, let size = shown?.size, size.width > size.height else { return width * Paper.ratio }
         return width * size.height / size.width
     }
 
     var body: some View {
         ZStack {
             Color.white
-            if let image {
-                Image(uiImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+            if let shown {
+                Image(uiImage: shown).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
             }
         }
         .frame(width: width, height: sheetHeight)
@@ -447,7 +477,7 @@ struct PageMini: View {
         .frame(width: width, height: width * Paper.ratio)
         .accessibilityHidden(true)
         .task(id: source.key) {
-            await ShotSignal.during { image = await PageThumbs.page(for: source, pixels: width > 60 ? 760 : 360, isCard: showsCard) }
+            await ShotSignal.during { image = await PageThumbs.page(for: source, pixels: pixels, isCard: showsCard) }
         }
     }
 }
@@ -557,6 +587,9 @@ struct MarkedName: View {
     let name: String
     let mark: Range<Int>?
     var size: CGFloat = 19
+    var weight: Font.Weight = .medium
+    /// Was neben dem Namen schon belegt ist, samt Rändern der Seite.
+    var inset: CGFloat = 130
 
     private struct Word: Identifiable {
         let id: Int
@@ -577,14 +610,14 @@ struct MarkedName: View {
     }
 
     var body: some View {
-        let font = Typo.fitting(name, size, .medium, inset: 130)
+        let font = Typo.fitting(name, size, weight, inset: inset)
         FlowRow(spacing: 6) {
             ForEach(words) { word in
                 HStack(spacing: 0) {
                     Text(word.before)
                     if !word.marked.isEmpty {
                         Text(word.marked).overlay(alignment: .bottom) {
-                            Rectangle().fill(Palette.mark).frame(height: 2.5).offset(y: 1)
+                            Rectangle().fill(Palette.mark).frame(height: 3).offset(y: 2)
                         }
                     }
                     Text(word.after)

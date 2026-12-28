@@ -110,7 +110,7 @@ struct FilingView: View {
 
     var body: some View {
         if let filedID {
-            FiledView(docID: filedID, onNext: onNext, onDone: onClose).transition(.opacity)
+            FiledView(docID: filedID, paper: preview, onNext: onNext, onDone: onClose).transition(.opacity)
         } else {
             filing
         }
@@ -137,6 +137,10 @@ struct FilingView: View {
         .background(Palette.paper.ignoresSafeArea())
         .task { await ShotSignal.during { await process() } }
         .task { await nav.refreshReminders() }
+        .task {
+            // Liegt nach dem Ablegen unter dem neuen Papier (`FiledView`): Dann ist es schon gezeichnet.
+            if let below = store.newest(except: id) { _ = await PageThumbs.page(for: .file(store.pdfURL(for: below)), pixels: 760) }
+        }
         .onAppear { showGap = gap != nil && UserDefaults.standard.string(forKey: "shotScreen") != "luecketext" }
         .alert(gap?.text ?? "", isPresented: $showGap) {
             Button(T("inbox.rescan"), action: onRescan)
@@ -241,7 +245,7 @@ struct FilingView: View {
                     }
                     if let quote {
                         FoundLine(source: .draft(d.pdf), quote: quote, page: d.deadline?.page ?? 1, frame: .top(Self.paperHeight),
-                                  width: Typo.contentWidth, fades: true, onLocated: located)
+                                  width: Typo.contentWidth, fades: true, waiting: preview, onLocated: located)
                             .opacity(proof == .found ? 1 : 0)
                     }
                 }
@@ -489,10 +493,9 @@ struct FilingView: View {
         // Frist selbst entfernt oder „Hat keine Frist“: später nicht danach fragen.
         if d.deadline == nil, touched.contains("deadline") { doc.noDeadline = true }
         let hadDeadline = d.deadline != nil
-        if gap != nil { intake.acceptRest(id) }
         let saved: Doc
         do {
-            saved = try store.add(doc, pdf: d.pdf)
+            saved = try intake.file(doc, pdf: d.pdf, isRest: gap != nil, store: store)
         } catch {
             saveFailed = true
             return
@@ -513,7 +516,6 @@ struct FilingView: View {
         if d.deadline?.remind == true {
             Task { [store, nav] in await nav.askForReminders(store: store) }
         }
-        intake.filed(id, store: store)
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { filedID = saved.id }
     }
 }
@@ -553,12 +555,14 @@ struct DateSlot: View {
 struct PageTop: View {
     let image: UIImage
     let height: CGFloat
+    /// Ohne Angabe die ganze Inhaltsbreite.
+    var width: CGFloat?
     /// Die Höhe ist schon gemessen (`settled`).
     var isSettled = false
     @State private var shown: CGFloat?
 
     var body: some View {
-        let width = Typo.contentWidth
+        let width = self.width ?? Typo.contentWidth
         let whole = width * image.size.height / max(image.size.width, 1)
         Image(uiImage: image).resizable().interpolation(.high)
             .frame(width: width, height: whole)
@@ -624,8 +628,7 @@ struct NameQuestion: Equatable {
     let page: Int
 }
 
-/// „Heißt der Absender so?“: oben die Stelle im Papier, darunter beide Lesarten als volle Antwortzeilen. Antippen wählt und führt
-/// weiter.
+/// „Heißt der Absender so?“: oben die Stelle im Papier, darunter beide Lesarten als volle Antwortzeilen mit Pfeil. Antippen führt gleich weiter.
 struct NameQuestionView: View {
     let question: NameQuestion
     let pdf: Data
@@ -634,7 +637,8 @@ struct NameQuestionView: View {
     let onAnswer: (String?) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var picked: String?
+    /// Ein zweiter Tipp während des Wechsels zählt nicht.
+    @State private var isAnswered = false
     @State private var isWriting = false
     @State private var text = ""
     @FocusState private var isFocused: Bool
@@ -689,20 +693,17 @@ struct NameQuestionView: View {
 
     private func option(_ name: String, _ mark: Range<Int>?) -> some View {
         Button { pick(name) } label: {
-            HStack(spacing: 14) {
-                RadioMark(on: picked == name)
-                MarkedName(name: name, mark: mark)
+            HStack(spacing: 12) {
+                MarkedName(name: name, mark: mark, size: 22, weight: .semibold, inset: typeSize.isAccessibilitySize ? 110 : 100)
                 Spacer(minLength: 0)
+                Chevron()
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 66 : 56, alignment: .leading)
-            .surfaceBox(16)
-            .contentShape(Rectangle())
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.choice)
         .accessibilityLabel(name)
         .accessibilityValue(spelled(name, mark))
-        .accessibilityAddTraits(picked == name ? .isSelected : [])
     }
 
     /// VoiceOver spricht „Komau“ und „Kornau“ fast gleich: die unsicheren Buchstaben einzeln dazu.
@@ -728,15 +729,11 @@ struct NameQuestionView: View {
         }
     }
 
-    /// Der Punkt füllt sich kurz, dann geht es weiter.
     private func pick(_ name: String) {
-        guard picked == nil else { return }
+        guard !isAnswered else { return }
+        isAnswered = true
         Haptics.tick()
-        picked = name
-        Task {
-            try? await Task.sleep(for: .milliseconds(220))
-            onAnswer(name)
-        }
+        onAnswer(name)
     }
 }
 
