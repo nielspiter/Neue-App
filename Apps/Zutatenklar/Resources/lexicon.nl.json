@@ -252,7 +252,7 @@
   "winevinegar": {
     "name": "Wijnazijn",
     "why": "Azijn is geen alcohol meer; de meeste interpretaties staan hem toe. Voor koosjer heeft hij als druivenproduct toezicht nodig.",
-    "ask": ""
+    "ask": "Waarvan is de azijn in uw product gemaakt, bevat hij nog alcohol en staat hij onder koosjer toezicht?"
   },
   "insectprotein": {
     "name": "Insecten",
@@ -1093,5 +1093,15 @@
     "name": "Bakpoeder",
     "why": "Mengsel van zuiveringszout, een zuur en zetmeel. Het zuur is soms wijnsteen, dat kan voor koosjer tellen.",
     "ask": ""
+  },
+  "peperoni": {
+    "name": "Peperoni (groente of salami)",
+    "why": "In het Duits en Italiaans is peperoni een groente. Op sommige verpakkingen is het een salami, vaak met varkensvlees.",
+    "ask": "Is ‘peperoni’ in uw product de groente of een salami, en als het salami is, van welk dier?"
+  },
+  "anis": {
+    "name": "Specerij of likeur (anís)",
+    "why": "In het Spaans, Portugees en Italiaans is het woord de specerij, maar ook een anijsdrank. De verpakking zegt niet wat bedoeld is.",
+    "ask": "Is ‘anís’ in uw product de specerij of een likeur?"
   }
 }

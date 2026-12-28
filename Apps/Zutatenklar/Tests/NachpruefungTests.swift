@@ -66,7 +66,7 @@ final class NachpruefungTests: XCTestCase {
     func testRestPhotosAreFreeAndSaySo() {
         XCTAssertTrue(AppRecipe.scanConfig(rest: true).isFreeOfCharge)
         XCTAssertFalse(AppRecipe.scanConfig().isFreeOfCharge)
-        XCTAssertTrue(AppRecipe.scanConfig(rest: true).tips.contains(T("scan.rest.free")))
+        XCTAssertTrue(AppRecipe.scanConfig(rest: true).tips.contains(T("scan.rest.free", RestPhoto.freePerCheck)))
     }
 
     // MARK: N3 Volltext gegen Aufzählung

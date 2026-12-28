@@ -358,13 +358,15 @@ final class Lexicon {
     /// Abschnitte, in denen gesucht wird: Ein Wort hinter dem Komma gehört nicht zum Wort davor.
     private static let breaks = CharacterSet(charactersIn: ",;:()[]{}/•·*")
 
-    private func search(in text: String) -> Hits {
+    private func search(in printed: String) -> Hits {
         var result = Hits()
+        let (text, homonyms) = Homonyms.open(in: Homonyms.cleared(printed))
         var sure = Set<String>()
         func add(_ entry: LexiconEntry, open: Bool = false) {
             if !result.entries.contains(where: { $0.id == entry.id }) { result.entries.append(entry) }
             if open { result.open.insert(entry.id) } else { sure.insert(entry.id) }
         }
+        for id in homonyms { if let entry = entries.first(where: { $0.id == id }) { add(entry) } }
         for number in Self.numbers(in: text) { if let entry = entry(forENumber: number) { add(entry) } }
         let whole = " " + Self.fold(text) + " "
         // „Met“ ist nur allein der Honigwein; auf Niederländisch heißt es „mit“.
@@ -397,7 +399,7 @@ final class Lexicon {
         result.carrierAlcohol = flavoured && result.entries.contains { $0.origins == [.alcohol] }
         if result.carrierAlcohol { result.entries.removeAll { $0.origins == [.alcohol] } }
         result.open.subtract(sure)
-        result.unknownPart = !result.entries.isEmpty && rest.contains { !isExplained($0) }
+        result.unknownPart = !result.entries.isEmpty && (rest.contains { !isExplained($0) } || holdsOpen(text, found: rest))
         return result
     }
 
@@ -522,14 +524,75 @@ final class Lexicon {
     /// Nur bekannte Wörter, auch wenn sie nichts beweisen: „pflanzliche Öle“, „Gewürze“ vor einer Klammer.
     func isGeneric(_ text: String) -> Bool { isKnown(Self.fold(text)).known }
 
-    func isPlain(_ text: String) -> Bool {
-        if plainNames.contains(Self.fold(text)) { return true }
+    func isPlain(_ printed: String) -> Bool {
+        if plainNames.contains(Self.fold(printed)) { return true }
+        let text = Homonyms.cleared(printed)
+        guard !holdsOpen(text) else { return false }
         let bare = text.replacingOccurrences(of: #"\d+([.,]\d+)?\s*%?"#, with: " ", options: .regularExpression)
         // „Natursauerteig (Roggen, Wasser)“, „Trennmittel: Reismehl“: Jeder Abschnitt muss für sich feststehen, bloße Bezeichnungen dürfen dabei sein.
         let sections = bare.components(separatedBy: Self.breaks).map { Self.fold($0) }.filter { !$0.isEmpty }
         let named = sections.filter { plainNames.contains($0) }
         if !named.isEmpty { return sections.allSatisfy { plainNames.contains($0) || isKnown($0).known } }
         return isKnown(Self.fold(bare)).sure
+    }
+
+    // MARK: Vage Wörter, die einen Abschnitt offen halten (Nachprüfung k1)
+
+    private static func words(_ text: String) -> Set<String> { Set(text.split(whereSeparator: \.isWhitespace).map { fold(String($0)) }) }
+    /// Fleisch oder Gemüse, auch neben anderem: „Filet mit Pfeffer“.
+    private static let alwaysVague = words("hack gehakt filet filets fillet fillets filete filetes filetto filetti filé filés")
+    /// Offen, wenn der Abschnitt sonst nichts sagt: „Weizenmehl, Fett“, „farina, grassi“.
+    private static let vagueAlone = words("""
+    fett fette haut rind hart eiweiß eiweiss protein proteine proteins fat fats skin graisse graisses peau protéine protéines grasa grasas piel proteína proteínas grasso grassi pelle proteina
+    gordura gorduras pele vet vetten huid eiwit eiwitten tłuszcz tłuszcze skóra białko białka crudo cotto
+    """)
+    private static let emulsifiers = words("emulgator emulgatoren emulgatory emulsifier emulsifiers émulsifiant émulsifiants emulgente emulgentes emulsionante emulsionantes emulsionanti")
+    private static let proteinStarts = ["protein", "eiweiss", "eiweiß", "eiwit", "bialk"].map(fold)
+    private static let tasteStarts = ["vanil", "vainill", "vanigl", "baunilh", "wanili", "kakao", "cacao", "cocoa", "cacau", "schoko", "choco", "erdbeer", "strawberr", "fraise", "fresa", "fragol",
+                                      "morango", "aardbei", "truskawk", "banan", "kaffee", "coffee", "zimt"].map(fold)
+    /// Fertige Mischungen, deren Rezept offen ist: Currypaste enthält oft Garnelen (k6).
+    private static let openDishes = ["curry paste", "currypaste", "curry-paste", "curry pasta", "pasta de curry", "pâte de curry", "pasta di curry", "pasta curry", "kerriepasta"].map(fold)
+
+    /// „Fett“, „Haut“, „Protein“ allein: Woher es kommt, steht nicht da.
+    func isVague(_ text: String) -> Bool {
+        let folded = Self.fold(text), state = isKnown(folded)
+        return state.known && !state.sure && folded.split(whereSeparator: { $0 == " " || $0 == "-" }).contains { Self.vagueAlone.contains(String($0)) }
+    }
+
+    /// Steht in einem Abschnitt nur ein vages Wort, beweist das Bekannte daneben nichts dafür. `found`: die Abschnitte nach der Suche in der
+    /// Tabelle; was dort gefunden wurde („filet de saumon“), erklärt das Wort. Ohne Funde zählt auch „Emulgator“ allein.
+    private func holdsOpen(_ text: String, found: [String]? = nil) -> Bool {
+        let whole = Self.fold(text)
+        if Self.openDishes.contains(where: { (" " + whole + " ").contains(" " + $0) }) { return true }
+        var sections: [(folded: String, end: Character)] = []
+        var current = ""
+        for sign in text + "," {
+            guard sign.unicodeScalars.allSatisfy(Self.breaks.contains) else { current.append(sign); continue }
+            let folded = Self.fold(current)
+            if !folded.isEmpty { sections.append((folded, sign)) } else if let last = sections.indices.last, "([".contains(sign) { sections[last].end = sign }
+            current = ""
+        }
+        for (index, section) in sections.enumerated() {
+            if let found, found.indices.contains(index), found[index].contains(where: { "#§¿".contains($0) }) { continue }
+            let tokens = section.folded.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init).filter { $0.contains(where: \.isLetter) }
+            // „Korn“ allein ist Getreide oder Schnaps.
+            if tokens == ["korn"] || tokens.contains(where: Self.alwaysVague.contains) { return true }
+            // „Vanille Proteinpulver“: Der Geschmack sagt nicht, woraus das Eiweiß ist.
+            let sure = tokens.filter { isKnown($0).sure }
+            if tokens.contains(where: { token in Self.proteinStarts.contains { token.hasPrefix($0) } && !isKnown(token).sure }),
+               sure.allSatisfy({ token in Self.tasteStarts.contains { token.hasPrefix($0) } }), sections.count > 1 || !sure.isEmpty {
+                if !isAnnounced(section.end, next: index + 1 < sections.count ? sections[index + 1].folded : nil) { return true }
+            }
+            guard isVague(section.folded) || (found == nil && isKnown(section.folded).known && !isKnown(section.folded).sure && tokens.contains(where: Self.emulsifiers.contains)) else { continue }
+            if !isAnnounced(section.end, next: index + 1 < sections.count ? sections[index + 1].folded : nil) { return true }
+        }
+        return false
+    }
+
+    /// „Fett (Palm)“, „Emulgator: Sonnenblume“: Was gemeint ist, folgt gleich.
+    private func isAnnounced(_ end: Character, next: String?) -> Bool {
+        guard "([:{".contains(end), let next else { return false }
+        return plainNames.contains(next) || isKnown(next).sure || !entries(inText: next).isEmpty
     }
 
     /// Ist jedes Wort bekannt, und ist eines dabei, das für sich etwas beweist?
@@ -567,8 +630,15 @@ final class Lexicon {
     static func statesPlant(_ text: String) -> Bool {
         let words = fold(text).split(separator: " ").map(String.init)
         guard !words.contains(where: { ["nicht", "not", "non", "no", "pas", "niet", "nie"].contains($0) }) else { return false }
-        let starts = ["pflanzlich", "vegan", "vegetal", "vegetabl", "plantaardig", "roslinn", "plant-based"]
-        return words.contains { word in starts.contains { word.hasPrefix($0) } }
+        let starts = ["pflanzlich", "vegan", "plantaardig", "roslinn", "plant-based"]
+        let exact: Set<String> = ["vegetal", "vegetale", "vegetable"]
+        // „vegetales“, „vegetali“ heißen auch „Gemüse“: Nur nach einer Mehrzahl ist es das Eigenschaftswort („grasas vegetales“).
+        let plural: Set<String> = ["vegetales", "vegetais", "vegetali", "vegetaux"]
+        return words.enumerated().contains { index, word in
+            if exact.contains(word) || starts.contains(where: { word.hasPrefix($0) }) { return true }
+            guard plural.contains(word), index > 0, let last = words[index - 1].last else { return false }
+            return word == "vegetali" ? last == "i" : last == "s" || last == "x"
+        }
     }
 
     /// Suche im Lexikon (Name, Nummer, Suchwort).

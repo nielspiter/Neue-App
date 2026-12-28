@@ -20,7 +20,7 @@ Hersteller, wenn die Herkunft unklar ist.
 ## So funktioniert es
 - Die KI **liest nur**: Text der Zutatenliste, jede Zutat einzeln, E-Nummer, Herkunft (wenn sie draufsteht), Alkohol,
   Siegel, „kann Spuren enthalten“, Lesbarkeit.
-- Das **Urteil rechnet die App selbst** auf dem iPhone mit ihrer Zutaten-Tabelle (`Resources/Lexicon.json`, 219
+- Das **Urteil rechnet die App selbst** auf dem iPhone mit ihrer Zutaten-Tabelle (`Resources/Lexicon.json`, 221
   Einträge, erzeugt mit `python3 tools/make_lexicon.py Resources`; Zusatzstoffe der zweiten Runde in `tools/zusatzstoffe.py`) und dem Profil. Gleicher Text ergibt immer dasselbe Ergebnis.
 - Das **Profil wird nie verschickt** (die Ernährungsweise verrät die Religion). Der Proxy bekommt nur das Foto, die
   Sprache und das Land.
@@ -44,6 +44,7 @@ Hersteller, wenn die Herkunft unklar ist.
   oder einzeln zurücknehmen („steht nicht als Zutat auf der Packung“). Zurückgenommenes steht am Ergebnis und in jedem geteilten Text und lässt sich
   umkehren. Der gelesene Volltext bleibt bei jeder Berichtigung erhalten.
 - Alltägliche Zutaten in acht Sprachen stehen in `tools/alltag.py` (nur Namen, die für sich allein eindeutig sind). Was danach offen bleibt, nennt den Grund.
+- Gleich geschriebene Wörter mit zwei Bedeutungen („peperoni“, „anís“) bleiben offen und fragen nach; Zusatz oder Sprache der Liste entscheiden (`Sources/Homonyms.swift`).
 - Hinweise auf der Packung (Bio-Anbau, Fettdruck, Lagerung, Herkunft, Füllmenge) erkennt `Sources/LabelNotes.swift`. Ein unbekanntes Wort darin bleibt offen.
 - Ohne eingerichtete Dienst-Adresse zeigt die App „Zurzeit nicht möglich“, bevor ein Foto entsteht. Das Beispiel gibt es nur für automatische Bildschirmfotos.
 - Zutaten werden nach ganzen Wörtern und Zusammensetzungen gesucht, nicht nach Teilstücken („latte“ trifft „Blätterteig“ nicht). Was der Name

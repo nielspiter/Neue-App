@@ -96,6 +96,11 @@ enum PlantWording {
         almendra almendras amêndoa amêndoas mandorla mandorle amande amandes cajou caju anacardo anacardos anacardi noisette noisettes nocciola nocciole
         avellana avellanas avelã avelãs pistache pistaches pistacho pistachos pistacchio noix nuez noce noci pois piselli
         """)
+        let savoury = list("""
+        champiñones champiñón champignon champignons setas funghi cogumelos espárragos asperges asparagi espargos calabaza zucca abóbora potiron verduras verdure
+        legumes légumes tomate tomates pomodoro espinacas épinards spinaci puerros poireaux
+        """)
+        let enSavoury = list("mushroom mushrooms tomato asparagus celery broccoli spinach leek pumpkin vegetable vegetables onion")
         let grains = list("almendra almendras amêndoa mandorla mandorle amande amandes coco cocco avena avoine aveia arroz riz riso cajou caju anacardo anacardos anacardi")
         return [
             start + "(?:\(plants))(?:n|en)?-?(?:\(heads))" + end,
@@ -104,6 +109,9 @@ enum PlantWording {
             start + "(?:\(nutCreams))(?:n|en|s)?-?(?:creme|cream|rahm|room)" + end,
             start + "(?:\(enNuts))[ -]cream" + end,
             start + "(?:\(romanceCream)) (?:de |di |d'|al |alla |alle |aux |à la )(?:la |le |l'|les )?(?:\(romanceNuts))" + end,
+            // „crema de champiñones“, „cream of mushroom“: oft mit Sahne (k6).
+            start + "(?:\(romanceCream)) (?:de |di |d'|ai |agli |aux |con )(?:la |le |l'|les )?(?:\(savoury))" + end,
+            start + "cream of (?:\(enSavoury))" + end,
             start + "(?:\(romance))\(of)(?:\(grains))" + end
         ].map(regex)
     }()
@@ -138,7 +146,13 @@ enum PlantWording {
 
     private static let veganStarts = ["vegan", "wegansk", "wegańsk"].map { Lexicon.fold($0) }
     private static let beforeStarts = ["pflanzlich", "plantaardig", "plantbased", "roślinn"].map { Lexicon.fold($0) }
-    private static let afterStarts = ["végétal", "vegetal", "vegetais", "végétaux", "roślinn", "pflanzlich"].map { Lexicon.fold($0) }
+    private static let afterStarts = ["roślinn", "pflanzlich"].map { Lexicon.fold($0) }
+    /// Nur die Einzahl: „vegetales“, „vegetais“ und „vegetali“ heißen auch „Gemüse“ („jamón vegetales“ ohne Komma, Nachprüfung k5).
+    private static let afterWords: Set<String> = ["vegetal", "vegetale"]
+    private static let afterPlurals: Set<String> = ["vegetales", "vegetais", "vegetali", "vegetaux"]
+    /// Bei Milchwörtern in der Mehrzahl ist es immer das Eigenschaftswort („natas vegetais“).
+    private static let milkPlurals: Set<String> = ["natas", "cremas", "cremes", "leches", "laits", "leites", "quesos", "queijos", "fromages", "formaggi", "yogures", "yogurts", "yaourts",
+                                                   "iogurtes", "margarinas", "mantequillas", "manteigas", "beurres", "burri", "panne"]
     private static let negations: Set<String> = ["nicht", "not", "non", "no", "pas", "niet", "nie", "kein", "keine"]
 
     /// Steht direkt vor oder hinter dem Wort „vegan“ oder „pflanzlich“? „Huile végétale, beurre“ zählt nicht: Das Wort gehört zum Öl.
@@ -149,7 +163,10 @@ enum PlantWording {
         }
         if starts(index - 1, veganStarts) || starts(index + 1, veganStarts) || starts(index - 1, beforeStarts) { return true }
         // „Sahne pflanzliches Öl“ (fehlendes Komma): Folgt noch ein Hauptwort, gehört das Eigenschaftswort dazu.
-        return starts(index + 1, afterStarts) && index + 2 >= words.count
+        guard words.indices.contains(index + 1), !negations.contains(words[index]) else { return false }
+        let next = words[index + 1]
+        let states = starts(index + 1, afterStarts) || afterWords.contains(next) || (afterPlurals.contains(next) && milkPlurals.contains(words[index]))
+        return states && index + 2 >= words.count
     }
 
     private static let openEndings = ["aroma", "aromen", "gewürz", "gewürze", "gewürzmischung", "geschmack", "ersatz", "alternative", "imitat",
@@ -166,6 +183,9 @@ enum PlantWording {
         if openEndings.contains(where: { words[index].hasSuffix($0) }) { return true }
         func opens(_ i: Int) -> Bool { words.indices.contains(i) && openStarts.contains { words[i].hasPrefix($0) } }
         if opens(index + 1) || opens(index - 1) { return true }
+        // „salchichas vegetales“: vegetarische Würstchen oder Würstchen und Gemüse ohne Komma dazwischen. Offen.
+        if words.indices.contains(index + 1), afterPlurals.contains(words[index + 1]), let last = words[index].last,
+           "sx".contains(last) || ["salsicce", "polpette", "bistecche", "cotolette", "wurstel"].contains(words[index]) { return true }
         return words.indices.contains(index - 1) && links.contains(words[index - 1]) && opens(index - 2)
     }
 }
@@ -300,32 +320,57 @@ enum LabelText {
     /// „aus biologischem Anbau“ zählen nicht, Unbekanntes schon: Auch das könnte ein Tier sein.
     static func missing(_ reading: LabelReading, lexicon: Lexicon = .shared) -> [ReadIngredient] {
         guard !reading.rawText.isEmpty else { return [] }
-        let key = [reading.rawText] + reading.ingredients.map { "\($0.printed)|\($0.name)|\($0.eNumber)|\($0.alcohol)" }
-            + ["¦"] + reading.mayContain + ["¦"] + reading.settledTexts
+        var key = [reading.rawText, reading.product.labelLanguage]
+        for item in reading.ingredients { key.append("\(item.printed)|\(item.name)|\(item.eNumber)|\(item.alcohol)") }
+        key.append("¦")
+        key.append(contentsOf: reading.mayContain)
+        key.append("¦")
+        key.append(contentsOf: reading.settledTexts)
         return lexicon.cachedGaps(key.joined(separator: "\n")) { find(reading, lexicon: lexicon) }
     }
 
+    /// Die Wörter eines gefalteten Textes. An einer Ziffer mitten im Wort wird nicht getrennt („Spe0k“, „jam6n“ sind verlesene Wörter);
+    /// Mengen und Nummern („100g“, „b12“) sind keine (Nachprüfung k2).
+    static func ownWords(_ fold: String) -> [String] {
+        fold.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).flatMap { token -> [String] in
+            let digits = token.filter(\.isNumber).count
+            guard digits > 0 else { return [String(token)] }
+            let letters = token.count - digits
+            if digits <= 2, letters >= 3, token.first?.isLetter == true || (digits == 1 && !units.contains(String(token.dropFirst()))) { return [String(token)] }
+            return token.split(whereSeparator: \.isNumber).map(String.init)
+        }
+    }
+    private static let units: Set<String> = ["kcal", "gramm", "gram", "grams", "liter", "litre", "prozent"]
+
     private static func find(_ reading: LabelReading, lexicon: Lexicon) -> [ReadIngredient] {
         let listed = reading.ingredients.map { Lexicon.fold($0.printed) } + reading.ingredients.map { Lexicon.fold($0.name) }
-        var covered = Set(reading.ingredients.flatMap { item in
-            (lexicon.matches(item) + lexicon.entries(inText: item.name)).map(\.id)
-        })
+        var covered = Set<String>()
+        for item in reading.ingredients {
+            let looked = Homonyms.localized(item, language: reading.product.labelLanguage)
+            covered.formUnion(lexicon.matches(looked).map(\.id))
+            covered.formUnion(lexicon.entries(inText: looked.name).map(\.id))
+        }
         // Käse ist Milch, und die Frage nach dem Lab steckt schon im Käse.
         if covered.contains("cheese") || covered.contains("microrennet") { covered.formUnion(["dairy", "rennet"]) }
         if reading.ingredients.contains(where: { $0.alcohol || lexicon.mentionsCarrierAlcohol($0) }) { covered.insert("e1510") }
         // Zurückgenommenes und Berichtigtes: die ganze Zeile und, was darin zwischen Kommas und Klammern steht.
         var seen = Set(reading.settledTexts.flatMap { [$0] + split($0) }.map(Lexicon.fold))
-        let words = Set(listed.flatMap { $0.split(whereSeparator: { !$0.isLetter }).map(String.init) })
+        let words = Set(listed.flatMap(Self.ownWords))
+        /// Steht das Wort in der Aufzählung? Ein verlesenes mit Ziffer („M1lch“) zählt auch neben dem richtigen („Milch“).
+        func isListed(_ word: String) -> Bool {
+            words.contains(word) || (word.contains(where: \.isNumber) && words.contains { OverrideCarry.distance(Array(word), Array($0)) <= 1 })
+        }
 
         /// `known`: nur melden, was die Tabelle kennt.
         func gap(_ text: String, known: Bool = false, except: Set<String> = []) -> ReadIngredient? {
             let fold = Lexicon.fold(text)
             guard !fold.isEmpty, seen.insert(fold).inserted, !listed.contains(where: { " \($0) ".contains(" \(fold) ") }) else { return nil }
-            let entries = lexicon.entries(inText: LabelNotes.neutral(text))
+            let localized = Homonyms.localized(text, language: reading.product.labelLanguage)
+            let entries = lexicon.entries(inText: LabelNotes.neutral(localized))
             if entries.isEmpty {
-                let own = fold.split(whereSeparator: { !$0.isLetter }).map(String.init).filter { $0.count > 3 }
-                guard !known, !own.isEmpty, !isHeading(text, in: reading.rawText, lexicon: lexicon), !lexicon.isPlain(text), !lexicon.isLabel(text),
-                      !own.contains(where: words.contains), !LabelNotes.isNote(text, lexicon: lexicon) else { return nil }
+                let own = Self.ownWords(fold).filter { $0.count > 3 }
+                guard !known, !own.isEmpty, !isHeading(text, in: reading.rawText, lexicon: lexicon), !lexicon.isPlain(localized), !lexicon.isLabel(text) || lexicon.isVague(text),
+                      !own.contains(where: isListed), !LabelNotes.isNote(text, lexicon: lexicon) else { return nil }
             } else if entries.allSatisfy({ covered.contains($0.id) || except.contains($0.id) }) {
                 return nil
             }

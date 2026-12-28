@@ -252,7 +252,7 @@
   "winevinegar": {
     "name": "Ocet winny",
     "why": "Ocet nie jest już alkoholem; większość interpretacji na niego zezwala. Jako produkt z winogron wymaga nadzoru, by był koszerny.",
-    "ask": ""
+    "ask": "Z czego zrobiony jest ocet w Państwa produkcie, czy zawiera jeszcze alkohol i czy podlega nadzorowi koszernemu?"
   },
   "insectprotein": {
     "name": "Owady",
@@ -1093,5 +1093,15 @@
     "name": "Proszek do pieczenia",
     "why": "Mieszanka sody, kwasu i skrobi. Kwasem bywa kamień winny, co może mieć znaczenie dla koszerności.",
     "ask": ""
+  },
+  "peperoni": {
+    "name": "Peperoni (warzywo lub salami)",
+    "why": "Po niemiecku i włosku peperoni to warzywo. Na niektórych opakowaniach to słowo oznacza salami, często z wieprzowiną.",
+    "ask": "Czy „peperoni” w Państwa produkcie to warzywo czy salami, a jeśli salami, to z jakiego zwierzęcia?"
+  },
+  "anis": {
+    "name": "Przyprawa lub likier (anís)",
+    "why": "Po hiszpańsku, portugalsku i włosku to słowo oznacza przyprawę, ale też wódkę anyżową. Opakowanie nie mówi, o co chodzi.",
+    "ask": "Czy „anís” w Państwa produkcie to przyprawa czy likier?"
   }
 }

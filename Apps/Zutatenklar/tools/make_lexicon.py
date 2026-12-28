@@ -97,7 +97,7 @@ add("rennet", "", ["lab", "kälberlab", "tierisches lab", "rennet", "animal renn
     "Lab zum Dicklegen von Käse stammt ohne Zusatz meist aus dem Kälbermagen.", "Rennet without a qualifier usually comes from calves' stomachs.",
     "Verwenden Sie tierisches Lab oder mikrobielles Lab, und wenn tierisch, von halal oder koscher geschlachteten Tieren?",
     "Do you use animal or microbial rennet, and if animal, from halal or kosher slaughtered animals?", group="ingredient")
-add("microrennet", "", ["mikrobielles lab", "labaustauschstoff", "labersatz", "microbial rennet", "vegetarian rennet"], "Mikrobielles Lab", "Microbial rennet", ["microbial"], OK, OK, OK, OK,
+add("microrennet", "", ["mikrobielles lab", "labaustauschstoff", "lab-austauschstoff", "labersatz", "microbial rennet", "vegetarian rennet"], "Mikrobielles Lab", "Microbial rennet", ["microbial"], OK, OK, OK, OK,
     "Lab aus Mikroorganismen statt aus dem Kälbermagen.", "Rennet made by microorganisms instead of from calves.", group="ingredient")
 add("cheese", "", ["käse", "hartkäse", "parmesan", "parmigiano", "grana padano", "pecorino", "emmentaler", "gouda", "schafskäse", "ziegenkäse", "feta", "mozzarella", "cheddar", "cheese"], "Käse", "Cheese", ["dairy"], UN, UN, UN, NO,
     "Käse wird oft mit tierischem Lab hergestellt; welches Lab, steht selten auf der Packung.", "Cheese is often made with animal rennet; which one is rarely stated.",
@@ -290,6 +290,17 @@ for id, texts in alltag.TEXTS.items():
     for i, lang in enumerate(LANGUAGES, 2):
         second_names[lang][id] = {**translations[lang][id], "why": texts["why"][i], "ask": texts["ask"][i]}
 
+for id, ask in alltag.ASKS.items():
+    by_id[id].update(ask_de=ask[0], ask_en=ask[1])
+    for i, lang in enumerate(LANGUAGES, 2):
+        second_names[lang][id] = {**translations[lang][id], "ask": ask[i]}
+for id, (keys, origins, halal, kosher, vegetarian, vegan, names, why, ask) in alltag.HOMONYMS.items():
+    E.append(dict(id=id, e="", keys=keys, de=names[0], en=names[1], origins=origins, halal=halal, kosher=kosher, vegetarian=vegetarian, vegan=vegan,
+                  why_de=why[0], why_en=why[1], ask_de=ask[0], ask_en=ask[1], group="ingredient"))
+    WHOLE |= set(keys)
+    for i, lang in enumerate(LANGUAGES, 2):
+        second_names[lang][id] = {"name": names[i], "why": why[i], "ask": ask[i]}
+
 # Schlichte Lebensmittel, deren Name schon sagt, dass sie pflanzlich, mineralisch oder vergoren sind. Eine Zutat gilt nur
 # dann als schlicht, wenn JEDES ihrer Wörter hier steht. Alles andere bleibt „fraglich“, auch wenn die KI „pflanzlich“ vermutet.
 # `parts`: Wortteile für Zusammensetzungen (Deutsch, Niederländisch: „Weizen|voll|korn|mehl“). `words`: ganze Wörter.
@@ -414,7 +425,7 @@ WORDS += """kochsalz siedesalz speisesalz steinsalz jodsalz traubenzucker milchf
  veganistische plantaardig
  pełnoziarnista semolina pszenicy durum słodu jęczmiennego proszku szpinak sałata białko białka grochu sojowe wegańska wegańskie wegański wiórki pieczarki boczniaki drożdżowy cytryny jabłkowy daktyle
 """.split()
-PLAIN = {"parts": sorted(set(PARTS) - {"wein"}), "words": sorted(set(WORDS) - {"salsa"}), "weak": sorted((set(WEAK) | set("kidney öle graisses huiles aceites grasas grasa oli grassi óleos gorduras oliën vetten vet oleje tłuszcze".split())) - {"agave", "raps"} - set(PLANT)),
+PLAIN = {"parts": sorted(set(PARTS) - {"wein"}), "words": sorted(set(WORDS) - {"salsa", "peperoni", "anice"}), "weak": sorted((set(WEAK) | set("kidney öle graisses huiles aceites grasas grasa oli grassi óleos gorduras oliën vetten vet oleje tłuszcze".split())) - {"agave", "raps"} - set(PLANT)),
          "names": alltag.ALL_NAMES}
 
 # Prüfung

@@ -252,7 +252,7 @@
   "winevinegar": {
     "name": "Vinaigre de vin",
     "why": "Le vinaigre n'est plus de l'alcool ; la plupart des interprétations l'admettent. Pour le casher, en tant que produit du raisin, il nécessite une supervision.",
-    "ask": ""
+    "ask": "À partir de quoi le vinaigre de votre produit est-il fabriqué, contient-il encore de l'alcool et est-il sous surveillance casher ?"
   },
   "insectprotein": {
     "name": "Insectes",
@@ -1093,5 +1093,15 @@
     "name": "Poudre à lever",
     "why": "Mélange de bicarbonate, d'un acide et d'amidon. L'acide est parfois de la crème de tartre, ce qui peut compter pour le casher.",
     "ask": ""
+  },
+  "peperoni": {
+    "name": "Peperoni (légume ou salami)",
+    "why": "En allemand et en italien, peperoni est un légume. Sur certains emballages, le mot désigne un salami, souvent au porc.",
+    "ask": "Dans votre produit, « peperoni » désigne-t-il le légume ou un salami et, si c'est un salami, de quel animal ?"
+  },
+  "anis": {
+    "name": "Épice ou liqueur (anís)",
+    "why": "En espagnol, en portugais et en italien, le mot désigne l'épice mais aussi un alcool à l'anis. L'emballage ne précise pas.",
+    "ask": "Dans votre produit, « anís » désigne-t-il l'épice ou une liqueur ?"
   }
 }

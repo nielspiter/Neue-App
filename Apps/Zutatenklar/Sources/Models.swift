@@ -25,6 +25,8 @@ struct LabelReading: Codable, Equatable {
     var gapless: Bool? = nil
     /// Was die Person ausdrücklich zurückgenommen hat („Steht nicht als Zutat auf der Packung“), so wie es gedruckt war. Steht am Ergebnis.
     var notIngredients: [String]? = nil
+    /// Dieselben Zutaten mit allem, was gelesen wurde (Herkunft, Alkohol), falls sie „doch draufstehen“.
+    var takenBackItems: [ReadIngredient]? = nil
     /// Verlesene Textstellen des Volltextes, die die Person berichtigt hat („Sa1z“ → „Salz“). Der Volltext selbst bleibt, wie er gelesen wurde.
     var corrected: [String]? = nil
     /// Wie oft schon ein Rest derselben Packung dazukam.
@@ -34,7 +36,7 @@ struct LabelReading: Codable, Equatable {
         case isIngredientList = "is_ingredient_list", readable, product, rawText = "raw_text", ingredients, seals
         case mayContain = "may_contain", photoTip = "photo_tip", joined, confirmed
         case showsStart = "shows_start", showsEnd = "shows_end", gapless
-        case notIngredients = "not_ingredients", corrected, restPhotos = "rest_photos"
+        case notIngredients = "not_ingredients", takenBackItems = "taken_back", corrected, restPhotos = "rest_photos"
     }
 
     /// Wie gut die Liste gelesen ist, in Worten.
@@ -98,14 +100,22 @@ struct LabelReading: Codable, Equatable {
         var copy = self
         var known = Set((notIngredients ?? []).map(Lexicon.fold))
         copy.notIngredients = (notIngredients ?? []) + missing.map(\.printed).filter { known.insert(Lexicon.fold($0)).inserted }
+        let kept = Set((takenBackItems ?? []).map { Lexicon.fold($0.printed) })
+        copy.takenBackItems = (takenBackItems ?? []) + missing.filter { !kept.contains(Lexicon.fold($0.printed)) }
         return copy
+    }
+
+    /// Eine zurückgenommene Zutat, wie sie gelesen wurde.
+    func takenBackItem(_ printed: String) -> ReadIngredient? {
+        takenBackItems?.first { Lexicon.fold($0.printed) == Lexicon.fold(printed) }
     }
 
     /// „Steht doch drauf“: Die zurückgenommene Zutat kommt in die Liste und zählt wieder.
     func restoring(_ printed: String) -> LabelReading {
         var copy = self
         copy.notIngredients = (notIngredients ?? []).filter { Lexicon.fold($0) != Lexicon.fold(printed) }
-        return copy.adding([ReadIngredient.typed(printed)])
+        copy.takenBackItems = takenBackItems?.filter { Lexicon.fold($0.printed) != Lexicon.fold(printed) }
+        return copy.adding([takenBackItem(printed) ?? ReadIngredient.typed(printed)])
     }
 
     /// Zurückgenommenes, das nicht wieder in der Liste steht.

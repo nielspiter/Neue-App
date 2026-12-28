@@ -168,10 +168,11 @@ enum TextEdit {
         var copy = reading
         copy.ingredients = lines.map { line in
             let key = Lexicon.fold(line)
-            guard let items = known[key], let first = items.first else { return ReadIngredient.typed(line) }
+            guard let items = known[key], let first = items.first else { return reading.takenBackItem(line) ?? ReadIngredient.typed(line) }
             if items.count > 1 { known[key] = Array(items.dropFirst()) }
             return first
         }
+        let language = reading.product.labelLanguage
         // Der gelesene Volltext bleibt: Er ist der Beleg für alles, was die Aufzählung ausgelassen hat (Nachprüfung M1).
         let oldKeys = Set(reading.ingredients.map(Rules.key)), newKeys = Set(copy.ingredients.map(Rules.key))
         var added = copy.ingredients.filter { !oldKeys.contains(Rules.key($0)) }
@@ -180,9 +181,11 @@ enum TextEdit {
         for item in reading.ingredients where !newKeys.contains(Rules.key(item)) && seen.insert(Rules.key(item)).inserted {
             if let index = added.firstIndex(where: { OverrideCarry.isSame(item, $0) }) {
                 // Lesefehler berichtigt: Die alte Schreibweise im Volltext ist damit erklärt, sonst nichts.
-                added.remove(at: index)
+                let new = added.remove(at: index)
+                if let place = copy.ingredients.firstIndex(of: new) { copy.ingredients[place] = carried(from: item, to: new) }
+                removed += dropped(from: item, in: new, language: language)
                 copy.corrected = (copy.corrected ?? []) + [item.printed]
-            } else if !Lexicon.shared.isPlain(item) {
+            } else if matters(item, language: language) {
                 // Gestrichen: Das ist eine Entscheidung der Person und bleibt am Ergebnis sichtbar.
                 removed.append(item)
             }
@@ -190,6 +193,38 @@ enum TextEdit {
         // „E471“ allein gestrichen, aber in „Emulgator (E471)“ noch da: nichts zurückgenommen.
         let listed = copy.ingredients.map { " \(Rules.key($0)) " }
         return copy.ignoring(removed.filter { item in !listed.contains { $0.contains(" \(Rules.key(item)) ") } })
+    }
+
+    /// War die Zeile irgendwo nicht „passt“ oder nicht schlicht? Dann verschwindet sie nie ohne Vermerk (Nachprüfung k3).
+    private static func matters(_ item: ReadIngredient, language: String) -> Bool {
+        let looked = Homonyms.localized(item, language: language)
+        return !Lexicon.shared.isPlain(looked) || Diet.allCases.contains { Rules.evaluate(looked, override: nil, diet: $0, strictness: .strict).verdict != .fits }
+    }
+
+    /// Ein berichtigter Lesefehler behält, was die Packung sagt: Herkunft und Alkohol.
+    private static func carried(from old: ReadIngredient, to new: ReadIngredient) -> ReadIngredient {
+        var item = new
+        item.alcohol = new.alcohol || old.alcohol
+        if !new.sourceStated, old.sourceStated || !Lexicon.shared.entries(inText: old.printed).isEmpty {
+            item.source = old.source
+            item.sourceStated = old.sourceStated
+        }
+        return item
+    }
+
+    /// Was aus einer langen Zeile mit Klammer weggefallen ist: kein Lesefehler, sondern gestrichen.
+    private static func dropped(from old: ReadIngredient, in new: ReadIngredient, language: String) -> [ReadIngredient] {
+        let before = LabelText.items(old.printed).map(ReadIngredient.typed), after = LabelText.items(new.printed).map(ReadIngredient.typed)
+        let kept = Set(after.map(Rules.key)), known = Set(before.map(Rules.key))
+        var added = after.filter { !known.contains(Rules.key($0)) }
+        return before.filter { !kept.contains(Rules.key($0)) }.flatMap { part -> [ReadIngredient] in
+            guard let index = added.firstIndex(where: { OverrideCarry.isSame(part, $0) }) else { return matters(part, language: language) ? [part] : [] }
+            // „Paprika Zwiebel Xyz“ → „Paprika Zwiebel“: Ein ganzes Wort weniger ist auch gestrichen, „Zuk ker“ → „Zucker“ nicht.
+            let old = Rules.key(part).split(separator: " ").map(String.init), new = Rules.key(added.remove(at: index)).split(separator: " ").map(String.init)
+            guard new.count < old.count, old.joined().count - new.joined().count > 1 else { return [] }
+            return old.filter { word in !new.contains { OverrideCarry.distance(Array(word), Array($0)) * 4 <= max(word.count, $0.count) } }
+                .map(ReadIngredient.typed).filter { matters($0, language: language) }
+        }
     }
 }
 
