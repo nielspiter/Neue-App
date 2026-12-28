@@ -27,6 +27,7 @@ struct LPage<Content: View>: View {
     var hasMenu = false
     /// Die Kopfzeile rollt nicht mit: Das Schließen-Kreuz bleibt immer erreichbar.
     var pinsHead = false
+    @Environment(\.isPageShown) private var isPageShown
     @ViewBuilder let content: () -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var contentHeight: CGFloat = 0
@@ -73,7 +74,8 @@ struct LPage<Content: View>: View {
                 if isScrolled { if pinsHead { ThinRule() } else { topFade } }
             }
             if !rollsFoot, let foot {
-                foot
+                // Auf einer verdeckten Hauptseite behält der Fuß nur seinen Platz; sonst fand VoiceOver den Hauptknopf weiter.
+                Group { if isPageShown { foot } else { foot.hidden() } }
                     .padding(.horizontal, LStyle.gutter)
                     .padding(.top, 12)
                     .padding(.bottom, hasMenu ? 12 : 8)
