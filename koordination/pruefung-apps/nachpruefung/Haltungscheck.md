@@ -191,3 +191,70 @@ Zwei Lücken: Der Gang im Test beugt die Hüfte gar nicht (fest 165 Grad) und gi
 Alle geänderten Ansichten auf Typ- und Übersetzungsfehler gelesen: keiner gefunden, keine Reste entfernter Namen. Keine verlorene Funktion, nichts Neues verlässt das Gerät. Lauf 52204353583 (`a911f6c8`, App-Ordner gleich wie `d92ca6825`): Übersetzungen und Proxy grün, der Bau der App wartete beim letzten Nachsehen noch auf einen Rechner. **Ob die App baut und die Tests grün sind, ist damit offen.**
 
 Nicht prüfbar: echte Videos, Mitternacht am Gerät, Aussehen (wartet auf Fotos).
+
+# 28.12., Funktion nach Lauf 2
+
+Geprüft: `d16f93182` gegen `d92ca6825`. Eigenes Körpermodell mit neuen Zufallswerten, alter und neuer Stand mit denselben Fällen, je Fall 400 Videos (300 bei den Zusatzfällen, 1000 beim reinen Gehen). Alles gerechnet, kein echtes Video. Lesehilfe: „flach“ heißt, das Knie beugt sich nur bis 110 bis 130 Grad.
+
+**Urteil: noch nicht bestanden.** N6, N7 und K10 bis K15 sind behoben. Die Änderung für K14 (selten, klein) bringt aber einen neuen mittleren Mangel (N8).
+
+## 1. Die gemeldeten Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N6 Kreuzheben mit Gang | bestanden | 1, 2 und 8 Hebungen, 0, 2 und 4,5 Sekunden Gang, beide Seiten: 0 % nicht beurteilt, 0 % falsch. Vorher bei einer Hebung nach 4,5 Sekunden 99 % falsch |
+| N7 hinteres Bein vorn | bei tiefen Ausfallschritten bestanden | Knie 90 Grad: höchstens 5 % nicht beurteilt, höchstens 1 % falsch, vorher 75 bis 100 % nicht beurteilt. Bei flachen siehe N8 |
+| K10 „ohne Gewicht“ gemerkt | bestanden | Ausfallschritt fragt nicht wieder, Kniebeuge, Bankdrücken und Beinpresse weiter. Siehe K16 |
+| K11 Schmerzfrage | bestanden, im Code gelesen | `Plan.swift:31`, die Frage vor beiden Wegen, eine Routine zu starten. Fenster nur am Gerät prüfbar |
+| K12, K13 | bestanden | Texte in 8 Sprachen, `check_strings.py` in Ordnung |
+| K14 nur Gehen | bestanden, aber siehe N8 | 1000 Videos je Übung und Richtung: weniger als 1 % beurteilt, vorher bis 28 % |
+| K15 „1.050“ | bestanden | 320.000 Werte in 8 Sprachen hin und zurück ohne Fehler; 62,5 und 62.5 gehen überall |
+
+## 2. Alle sechs Übungen, beide Seiten
+
+Knie, Hüfte und Ellbogen an der normalen Tiefe; Gang 0, 2 und 4,5 Sekunden.
+
+| Fall | vorher nicht beurteilt | jetzt nicht beurteilt | jetzt falsch |
+|---|---|---|---|
+| 2 Wiederholungen (2, 4 und 6,5 Sekunden) | bis 19 % (Kreuzheben 31 %, hinteres Bein 100 %) | bis 5 % | bis 2 % |
+| 8 Wiederholungen | 0 % (Kreuzheben 17 %, hinteres Bein 98 %) | 0 % | 0 % |
+| 1 Wiederholung (kein Kreuzheben) | 82 bis 100 % | 98 bis 100 %, so gewollt | selten |
+| Unterarmstütz | 0 % | 0 % | 0 % |
+
+**Zwei Wiederholungen: nicht schlechter, sondern deutlich besser.** Die Seite macht keinen Unterschied. Einzige Kehrseite bei sehr schlechter Erkennung: Es wird öfter geurteilt, dadurch beim Drücken mit Gang auch öfter falsch (von etwa 4 auf 12 von 100 Videos im schlechtesten Fall). Bei Kniebeuge und Liegestütz sinkt der Anteil falscher Urteile. Klein.
+
+Sehr schnelle Wiederholungen (0,8 Sekunden in einem 20-Sekunden-Video) werden seltener beurteilt als vorher (83 bis 100 statt 62 bis 96 %). Ab einer Sekunde immer. Klein, bei so wenigen Bildern ist Schweigen richtig.
+
+## 3. Neuer Mangel
+
+### N8, mittel: Flache Ausfallschritte und aufrechte flache Kniebeugen werden nicht mehr beurteilt (neu durch K14)
+- **Ablauf:** Fünf klare Wiederholungen, aber nicht tief genug, also genau der Fehler, den die App finden soll. Statt „Noch nicht tief genug“ kommt: „Dafür waren zu wenige klare Wiederholungen zu sehen.“ Das stimmt nicht, und das nächste Video hilft auch nicht.
+
+| Fall, Knie 115 bis 120 Grad | Lauf 1 | Lauf 2 |
+|---|---|---|
+| Ausfallschritt, vorderes Bein, Knie über den Fuß geschoben (Schienbein 25 bis 30 Grad) | 0 bis 2 % nicht beurteilt | **82 bis 98 %** |
+| Ausfallschritt, Schienbein 20 Grad | 0 % | 10 bis 29 % |
+| Ausfallschritt, hinteres Bein vorn | 98 % | 96 bis 100 % (bei 110 Grad 43 %) |
+| Kniebeuge aufrecht (Schienbein 33, Rumpf 13 Grad) | 0 % | **86 bis 95 %** |
+| Kniebeuge mit normal geneigtem Rumpf | 0 % | 0 % |
+
+- **Häufigkeit:** Zu flach ist ein typischer Anfängerfehler. Betroffen sind flache Ausfallschritte mit dem hinteren Bein zur Kamera oder weit vorgeschobenem Knie und aufrechte Kniebeugen, etwa mit Hantel vor der Brust. Gewöhnliche Kniebeugen nicht. Wie oft bei echten Videos, ist offen.
+- **Ursache:** `isInPose`: Beugt sich das Knie nur bis über 110 Grad, darf die Hüfte höchstens 15 Grad gestreckter sein. Bei aufrechtem Rumpf ist sie das von Natur aus.
+- **Lösung:** Gehen am Becken erkennen, nicht am Winkel. Beim Gehen bleibt es fast auf einer Höhe, bei Kniebeuge und Ausfallschritt sinkt es. Zusätzlich zählen lassen, wenn das Becken im Bild gegenüber dem Beginn der Wiederholung um mindestens 8 % der Beinhöhe (Hüfte bis Knöchel) sinkt. Nachgerechnet: alle Fälle oben 0 % nicht beurteilt und 0 % falsch, reines Gehen weiter unter 1 % beurteilt, zwei Wiederholungen mit Gang weiter richtig.
+- **Test:** Ausfallschritt mit Knie 120 und Schienbein 25, hinteres Bein mit Knie 120, Kniebeuge mit Knie 120, Schienbein 33 und Rumpf 13: beurteilt und als zu wenig tief gemeldet. `testWalkingAloneIsNeverJudged` bleibt. Der Test für K14 (Knie 116, Hüfte 138, ohne Körperpunkte) muss Körperpunkte bekommen, denn diese Winkel hat auch eine echte flache Wiederholung.
+
+## 4. Die gestellten Fragen
+
+- **Kreuzheben, eine Wiederholung zu viel: klein (K17).** Die Zahl steht nur unter „Mehr zum Video“ (`VideoReportView:282`). Sie geht nicht ins Tagebuch, nicht in Rekorde und nicht in Vorschläge; gespeichert werden nur Winkel und Bild. Aus einer Hebung werden aber „2 Wiederholungen“. Lösung: beim Kreuzheben die Zahl weglassen oder das erste Bücken abziehen.
+- **Schmerzfrage nach 14 Tagen: weder lästig noch gefährlich.** Sie kommt nur bei Leuten, die Schmerzen angegeben haben, höchstens alle zwei Wochen, ein Tipp genügt. „Nein“ legt kein Gewicht auf, es erlaubt nur wieder Vorschläge. Ohne Antwort bleibt die Bremse. Beim leeren Training kommt sie nicht, dort bleibt die Bremse ebenfalls.
+- **„Ohne Gewicht“ gemerkt: nicht gefährlich, selten ungünstig (K16).** Es gilt für alle 32 Übungen mit Kurzhantel, Kettlebell oder sonstigem Gerät, auch Kurzhantel-Bankdrücken und Bizepscurls. Wer dort beim ersten Mal in Eile „Ohne Gewicht eintragen“ tippt, wird nie wieder gefragt. Die Person hat es selbst gewählt und sieht die 0. Besser nur bei Ausfallschritten, Bulgarischer Kniebeuge, Aufsteigen und Ähnlichem merken.
+
+## 5. Tests, Bau, Ansichten
+
+Keine alte Prüfung abgeschwächt oder entfernt; die drei geänderten Zeilen in `testTooFewClearRepsAreNotJudged` folgen nur dem neuen Aufruf und prüfen mehr. Die neue Übungsreihe ist gut, kennt aber nur eine Tiefe je Übung, deshalb fiel N8 nicht auf.
+
+Geänderte Ansichten auf Typ- und Übersetzungsfehler gelesen: keiner gefunden. Am Gerät ansehen: Start aus der Routinen-Liste mit Schmerzfrage, dort schließen sich Frage und Liste direkt nacheinander.
+
+Lauf 52207481544 (`d5826c00`, App-Ordner gleich wie `d16f93182`): Übersetzungen und Proxy grün, der App-Bau wartete beim letzten Nachsehen noch. Lauf 52204353583 ist abgebrochen, bevor der Bau begann. **Ob die App baut und die Tests grün sind, ist weiter offen.**
+
+Nicht prüfbar: echte Videos, die neuen Fenster, Aussehen (wartet auf Fotos).

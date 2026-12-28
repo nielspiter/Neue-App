@@ -252,3 +252,54 @@ Nur die Wortliste, ohne KI. Die 30 neuen Beispiele sind aufgeschrieben, bevor ic
 - In App Store Connect Geräte-Kennung und „Andere Benutzerinhalte“ angeben. Angaben zum Verantwortlichen fehlen weiter (Inhaber).
 - Güte der KI bei heiklen Stücken, Übernahme vorhandener Daten auf einem iPhone, Kauf, Kamera.
 - Wartet auf Fotos: Hinweis mit zwei Knöpfen (auch größte Schrift, längste Sprache), aufgehobener Hinweis, fester Satz an den sieben Stellen.
+
+---
+
+# 28.12., Funktion nach Runde 3
+
+**Stand:** `02c5404ad95c3f095f703bd77d781a0397617484` gegen `c5e234a7fe6643650839294d470b90144b794b0d`. Nur M2, die vier kleinen Mängel und neue Fehler durch die Änderung.
+**Urteil: Funktion bestanden, sobald der Bau grün ist.** Kein schwerer, kein mittlerer Mangel. Drei neue kleine. Lauf 52207606894: Übersetzungen und Proxy grün, „App bauen (Fundwert)“ wartet noch. Bisher ist kein Bau der Runden 1 bis 3 bestätigt.
+
+## 1. Punkte aus Runde 2
+
+| Punkt | Ergebnis |
+|---|---|
+| M2 Antworten auf Fragen | **behoben.** Der Satz steht unter jeder Antwort, auch bei alten (gelesen). Meldet die KI mit der Antwort eine neue Gruppe, kommt sie zum Stück und sperrt Verkaufsweg, Anzeigentext und Kaufrat (nachgerechnet und Test). Unbekannte Gruppen werden verworfen, der Rest der Einschätzung bleibt. Beim Teilen geht der Satz nicht mit: vertretbar. Dass der Satz im Blatt steht, prüft kein Test |
+| k1 eBay | **behoben** an der Zeile. Der Menüpunkt trägt den Satz nicht, das ist vertretbar: reiner Preisvergleich |
+| k2 Aufgehobenes | **behoben.** Neuer Beleg oder erneute Meldung nach „Neu einschätzen“ bringt den Hinweis zurück. 20.000 Zufallsfälle: 0 Fehler (Aufheben schließt immer, Notiz ohne Bezug ändert nichts, neue Gruppe öffnet) |
+| k3 Fehlalarme | **behoben.** Echte Funde („Römische Öllampe“, „Römische Amphore im Stil der Kaiserzeit“, „Ikone, Christus Pantokrator“) werden weiter erkannt |
+| k4 Wörter | **behoben.** 75 heikle: 0 übersehen. 67 harmlose: 0 Fehlalarme. 19 neue heikle: 5 übersehen (Fuchs, Nerz; vertretbar). 11 neue harmlose: 0. Die Wörter wurden nach diesen Listen ergänzt, das belegt nichts über andere Stücke |
+
+## 2. Kommt der aufgehobene Hinweis lästig oft wieder?
+
+**Nein.** Buchstabe für Buchstabe durchgespielt, Elfenbeinfigur, bei beiden Antworten gleich:
+
+| Eingabe nach dem Aufheben | Hinweis |
+|---|---|
+| „Von Oma geerbt, steht im Flur“, „Behörde sagt, Verkauf ist erlaubt“, „Kein Elfenbein, ist Knochen“ | bleibt weg |
+| „Elfenbein laut Behörde ok, Bescheid liegt bei“ | kommt einmal wieder |
+| Danach „Elfenbein“ noch mehrmals in derselben Notiz | bleibt nach einem weiteren Tipp weg |
+| Umbenannt in „Omas Figur“ | bleibt weg |
+| Umbenannt in „Omas Elfenbeinfigur“ | kommt einmal wieder |
+| „Neu einschätzen“, KI meldet die Gruppe wieder | kommt jedes Mal wieder, auch nach „Habe nachgefragt“. Vertretbar, weil selten und ein Tipp |
+
+## 3. Neue kleine Mängel
+
+| Nr. | Ablauf und Häufigkeit | Lösung und Test |
+|---|---|---|
+| k1 | Nach „Habe nachgefragt“ schreibt jemand die Auskunft auf („Elfenbein laut Behörde ok“) oder nennt das Stück „Omas Elfenbeinfigur“: Der Hinweis kommt zurück, obwohl nichts Neues bekannt ist. Gelegentlich, ein Tipp, kein Schaden | Nach „Habe nachgefragt“ zählt ein Wort, das schon Beleg war, in Notiz und Name nicht noch einmal. Test mit diesen beiden Eingaben |
+| k2 | Der Hinweis erscheint schon beim Tippen, sobald das Wort dasteht; bei „Elfenbein-Imitat“ blitzt er auf und verschwindet. Er steht oben auf der Seite, das Notizfeld darunter kann dabei wegrutschen (auf dem Gerät nicht gesehen). Selten | Notiz erst nach dem Verlassen des Feldes auswerten |
+| k3 | Neue Fehlalarme durch die Wörter „van luipaard“, „van jaguar“ und „ss abzeichen“: „Bronzen beeld van luipaard“, „Motorkapmascotte van Jaguar“, „SS Abzeichen Dampfer“. Selten, ein Tipp | „van luipaard/jaguar“ nur zusammen mit „bont“, „jas“, „vel“ zählen. „SS“ so lassen |
+
+## 4. Ansichten, Tests, Rest
+
+- Ansichten gelesen: Alle Aufrufe passen zur neuen Form (`KlaerungBlock` mit Befunden oder Gruppen, Ergebnis, Stück, Möbel, Katalogblatt, Bildschirmfoto-Modus). Kein Typfehler gefunden. `Klaerung.swift` mit Ersatzteilen übersetzt, alle Swift-Dateien der App ohne Schreibfehler eingelesen. Das ersetzt den Bau nicht.
+- Aufheben vor dem Sichern wandert richtig mit, bei Fundstück und Möbel (gelesen).
+- Tests: zwei neue, zwei Beispiellisten erweitert, eine Zeile an die neue Form angepasst. Keiner entfernt oder abgeschwächt. Selbst ausgeführt: Proxy 97, 0 rot; `check_strings.py` „Übersetzungen OK“.
+- Kern, Proxy und Texte unverändert. **Verlorene Funktionen:** keine.
+
+## 5. Vor dem Hochladen, nicht prüfbar
+
+- Lauf 52207606894 muss grün sein, sonst gilt dieses Urteil nicht. Der Prüfzweig (`a7bccde50255432536817d156e92f9a205042944`) hat denselben App-Stand, Unterschied nur Lauf-Dateien und App-Liste.
+- Rezepte `antique` und `furniture` vorher veröffentlichen; ohne sie meldet die KI auch in Antworten nichts. Übrige Punkte wie nach Runde 2.
+- Wartet auf Fotos: Fragen-Blatt mit Satz unter der Antwort, Satz unter der eBay-Zeile, dazu alles aus Runde 2.
