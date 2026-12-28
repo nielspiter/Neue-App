@@ -1,5 +1,7 @@
 # Lächelcheck: Nachbesserung 2 (M1 bis M4, S1 bis S4, Vergleichsregel) nach der Nachprüfung vom 28.12.
 
+> **Es gilt der Nachtrag am Ende** (Vergleich erst ab dem vierten zählenden Foto). Stand, Läufe und Vergleichsregel weiter oben sind überholt.
+
 **Stand:** Zweig `claude/laechelcheck-leitbild`, Commit `8da3efc6440a0e0a2e621e3e7cd9df4215b09961` (vorher `4d31e4c30b53926424d43215db7f2e96e15a9075`).
 **Prüfzweig:** `claude/pruef-laechelcheck2`, Commit `9f68793a452c174de9b7f599b52ab158212637ff`, gebaut aus genau diesem Stand.
 **Läufe:** Bau und Tests [52217923142](https://github.com/nielspiter/Neue-App/actions/runs/52217923142), voller Fotosatz [52217940119](https://github.com/nielspiter/Neue-App/actions/runs/52217940119) (142 Fotos).
@@ -34,7 +36,7 @@
 ## M2 gerechnet
 2.520 Reihen über 8 Wochen, täglicher Start zu sechs festen und zufälligen Uhrzeiten, mit und ohne zählendes Foto, sechs Zeitzonen, Takt 7, 14 und 28: 0 Fehler. Takt 7 mit Start um 8 oder 12 Uhr: immer 8 Mitteilungen.
 
-## Vergleichsregel gerechnet
+## Vergleichsregel gerechnet (überholt, siehe Nachtrag)
 **Der Schätzfehler ist angenommen, nicht gemessen.** Neun wöchentliche gute Fotos, Zahlen in Prozent. Erste Zahl: Woche 8, in Klammern: mindestens einmal in acht Wochen.
 | Fehler je Foto | Fehlalarm neu | Fehlalarm vorher | 3 Stufen erkannt, neu | 5 Stufen erkannt, neu |
 | --- | --- | --- | --- | --- |
@@ -60,3 +62,47 @@ Die beiden späteren Bilder wurden schon früher mit helleren Zähnen erzeugt (s
 2. Schätzfehler, KI und Lichtmessung mit echten Fotos messen.
 3. Name, Anschrift und E-Mail auf den Hilfeseiten (Inhaber).
 4. Muttersprachler, Zahnarztpraxis, Quellen im Original.
+
+# Nachtrag: Vergleich erst ab dem vierten zählenden Foto (Entscheidung des Koordinators)
+
+**Stand:** `claude/laechelcheck-leitbild`, Commit `18061229ec49d991c92cce8c31b91acaeecdada5`.
+**Prüfzweig:** `claude/pruef-laechelcheck2`, Commit `5cb4a71a9c9c2e124a65bd2a5d617e81754cca90` (dieser Stand, nur Mac-Art, Zeitgrenze und App-Liste anders).
+**Läufe:** Bau und Tests [52218781897](https://github.com/nielspiter/Neue-App/actions/runs/52218781897), voller Fotosatz [52218797479](https://github.com/nielspiter/Neue-App/actions/runs/52218797479) (146 Fotos). Nicht abgewartet: **Ob die App baut und die Tests durchlaufen, ist offen.**
+**Abgebrochen:** 52217923142 und 52217940119, der App-Bau hatte in beiden noch nicht begonnen.
+
+## Was sich geändert hat
+| Stelle | Neu |
+| --- | --- |
+| Heute, Verlauf | „Noch zu früh für einen Vergleich“, „Noch 1 Foto, das zählt (3 von 4)“, dazu die letzte Stufe mit Spanne |
+| Ergebnis, Foto 1 bis 3 | Oben die aktuelle Stufe, Fotos untereinander, dann der Fortschritt (auch schon beim ersten Foto). Fotoqualität und Tipp stehen offen da |
+| Bilanz der Aufhellung | Braucht vier zählende Fotos, davon zwei seit dem Beginn; vorher „noch zu früh“ |
+| Bezahlseite | „Ein sicherer Vergleich geht erst ab dem vierten Foto, das zählt. Kleine Veränderungen bleiben oft unerkannt.“, acht Sprachen |
+| Plan | „Erster Vergleich ab …“ nennt den Tag des vierten Fotos, vorher den des zweiten |
+| Hilfeseiten, Store-Texte | Regel in acht Sprachen; im Store auch, dass der Vergleich erst nach den drei Gratis-Einschätzungen kommt |
+
+Die alte Regel für zwei einzelne Fotos ist samt Tests und Texten entfernt. Zwei Folgen davon, von mir entschieden:
+- **Vergleichen, „Letztes Mal“:** Die Fotos stehen nebeneinander, darüber „Nur zum Anschauen“ und „Zwei einzelne Fotos reichen nicht für eine Aussage“.
+- **Ergebnis:** Der zweite Satz „Seit … Stufen heller“ gegen das letzte Foto entfällt.
+
+## Neu gerechnet
+**Der Schätzfehler ist angenommen, nicht gemessen.** 100.000 Reihen je Feld mit dem echten App-Code, neun wöchentliche gute Fotos, Prozent. Erste Zahl: Woche 8, in Klammern: mindestens einmal in acht Wochen.
+| Fehler je Foto | Fehlalarm | 3 Stufen erkannt | 4 Stufen erkannt | 5 Stufen erkannt |
+| --- | --- | --- | --- | --- |
+| 0,8 | 0,0 (0,1) | 23 (44) | 61 (84) | 91 (99) |
+| 1,2 | 0,8 (3,4) | 31 (56) | 58 (83) | 82 (96) |
+| 1,5 | 3,3 (12,6) | 34 (61) | 57 (82) | 77 (94) |
+
+Mittel vergleichbare Fotos bei Fehler 2,0: Fehlalarm 1,8 (7,6), 5 Stufen erkannt 42 (69).
+
+## Tests
+- Neu: `testNoVerdictBeforeTheFourthPhoto`, `testStoryNeedsFourPhotos`, `testPairOfPhotosIsNeverJudged`.
+- Auf die neue Erwartung: `testMeansOfTwoDecideFromFourPhotos`, `testBalanceStartsWithTheLastPhotoBeforeWhitening`, `testDemoSeriesShowsTheRealAnswer`, `testFalseAlarmsOfTheWholeSeries` (jetzt auch „mindestens einmal in acht Wochen“ unter 5 von 100 bei guten Fotos).
+- Entfernt mit der alten Regel: `testTrendNeedsMoreThanNoise`, `testStoryComparesNewestWithFirst`, `testFalseAlarmsStayBelowFivePercent`.
+- Ohne Test, nur Ansicht: offene Fotoqualität und Tipp im Ergebnis, Datum im Plan, Lage des Satzes auf der Bezahlseite.
+- Unter Linux gelaufen ist nur die Rechnung. Von Ansichten und Tests ist die Schreibweise geprüft, `check_strings.py` meldet „Übersetzungen OK“.
+
+## Für die Nachprüfung
+- Der längere Satz auf der Bezahlseite: passt alles ins erste Bild, auch bei größter Schrift und in FR, NL, PL?
+- Neue Fotos `22` bis `22d`: Verlauf, Vergleich und Ergebnis vor dem vierten zählenden Foto.
+- Die Vergleichs-Aussage kommt frühestens mit dem ersten bezahlten Foto. Das steht im Store und sinngemäß auf der Bezahlseite.
+- Alles unter „Offen“ oben gilt weiter.
