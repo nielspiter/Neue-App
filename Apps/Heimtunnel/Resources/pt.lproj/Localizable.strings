@@ -129,7 +129,6 @@
 "homes.edit.title" = "Editar casa";
 "homes.empty" = "Ainda não há casa. Configura a tua FRITZ!Box ou o teu router.";
 "homes.footer.free" = "Uma casa é grátis. Com o Plus, podes adicionar quantas quiseres, como a casa de férias ou a dos teus pais.";
-"homes.footer.plus" = "Toca numa casa para a escolher como destino.";
 "homes.locked" = "Disponível com Plus";
 "homes.more" = "Outras casas";
 "homes.select.hint" = "Escolher como destino de «Túnel para casa»";
@@ -470,7 +469,7 @@
 "limit.pause.sub" = "Até abrires o Homevia depois do tempo. Sem tempo escolhido, até voltares a ligar.";
 "limit.notice" = "O Homevia só te pode avisar com WireGuard.";
 "start.portal.brake" = "Inicia sessão e volta; depois o corte volta a funcionar.";
-"setup.pick.lead" = "Cerca de 3 minutos. De preferência em casa, se ainda precisares do router.";
+"setup.pick.lead" = "Cerca de 3 minutos, de preferência em casa.";
 "setup.prep.1.sub" = "na rede de casa, depois entra";
 "limits.title" = "Quando não atua a proteção?";
 "setup.wg.name" = "Nome desta casa";
@@ -514,3 +513,7 @@
 "setup.done.later" = "Mais tarde";
 "setup.done.background" = "Continuar em segundo plano";
 "check.state.building" = "A abrir o túnel …";
+"check.advice.notyet" = "Não abras ainda o banco nem o e-mail.";
+"check.advice.router" = "O teu router está ligado?";
+"start.button.now" = "Não esperar, ligar já";
+"homes.choose" = "Escolher";

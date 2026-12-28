@@ -11,8 +11,8 @@ struct FertigSeite: View {
     let zuhauseID: UUID?
     let schritte: Int
     let angelegt: TunnelBedienung.Angelegt
-    /// „Zugang prüfen“: zurück zu den Angaben, alles bleibt ausgefüllt.
-    let zugangPruefen: () -> Void
+    /// „Zugang prüfen“: zurück zu der Angabe, an der es lag (nach dem Fehler), alles bleibt ausgefüllt.
+    let zugangPruefen: (String?) -> Void
     let schliessen: () -> Void
     @State private var bereit = false
     @State private var versuch = ErsterVersuch()
@@ -103,7 +103,7 @@ struct FertigSeite: View {
             VStack(alignment: .trailing, spacing: 10) {
                 BauRoehre(stand: CGFloat(max(1, schritte - 1)), schritte: schritte, groesse: groesse(haelt: haelt))
                 if let home {
-                    Text(home.name.nurAmLeerzeichen)
+                    Text(home.name.unterRoehre)
                         .ht(.name, HTStyle.Farbe.text)
                         .multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
@@ -128,7 +128,7 @@ struct FertigSeite: View {
 
     private func tippen(_ key: String) {
         switch key {
-        case "start.fail.access": zugangPruefen()
+        case "start.fail.access": zugangPruefen(versuch.grund)
         case "start.button.retry", "start.button.on": nochmal()
         default: schliessen()
         }

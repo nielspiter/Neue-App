@@ -129,7 +129,6 @@
 "homes.edit.title" = "Edit home";
 "homes.empty" = "No home yet. Set up your FRITZ!Box or router.";
 "homes.footer.free" = "One home is free. With Plus, add as many as you like, including a holiday flat or your parents’ home.";
-"homes.footer.plus" = "Tap a home to make it the destination.";
 "homes.locked" = "Available with Plus";
 "homes.more" = "Other homes";
 "homes.select.hint" = "Choose as destination for “Tunnel home”";
@@ -470,7 +469,7 @@
 "limit.pause.sub" = "Until you open Homevia after the time is up. Without a time, until you connect again.";
 "limit.notice" = "Homevia can only alert you with WireGuard.";
 "start.portal.brake" = "Sign in and come back, then the kill switch works again.";
-"setup.pick.lead" = "About 3 minutes. Best done at home if you still need your router.";
+"setup.pick.lead" = "About 3 minutes, best done at home.";
 "setup.prep.1.sub" = "on your home network, then sign in";
 "limits.title" = "When doesn’t auto-protect work?";
 "setup.wg.name" = "Name for this home";
@@ -514,3 +513,7 @@
 "setup.done.later" = "Later";
 "setup.done.background" = "Continue in the background";
 "check.state.building" = "Setting up the tunnel …";
+"check.advice.notyet" = "Don’t open your bank or email yet.";
+"check.advice.router" = "Is your router on?";
+"start.button.now" = "Don’t wait, connect now";
+"homes.choose" = "Choose";

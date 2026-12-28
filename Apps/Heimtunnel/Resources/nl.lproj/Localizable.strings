@@ -129,7 +129,6 @@
 "homes.edit.title" = "Thuis bewerken";
 "homes.empty" = "Nog geen thuisnetwerk ingesteld. Stel je FRITZ!Box of router in.";
 "homes.footer.free" = "Eén thuisnetwerk is gratis. Met Plus kun je er zoveel toevoegen als je wilt, bijvoorbeeld dat van je vakantiehuis of je ouders.";
-"homes.footer.plus" = "Tik op een thuisnetwerk om het als bestemming te kiezen.";
 "homes.locked" = "Beschikbaar met Plus";
 "homes.more" = "Andere thuizen";
 "homes.select.hint" = "Kiezen als bestemming voor ‘Naar huis tunnelen’";
@@ -470,7 +469,7 @@
 "limit.pause.sub" = "Tot je Homevia opent als de tijd om is. Zonder gekozen tijd tot je weer verbindt.";
 "limit.notice" = "Homevia kan je alleen met WireGuard waarschuwen.";
 "start.portal.brake" = "Meld je aan en kom terug, dan werkt de noodstop weer.";
-"setup.pick.lead" = "Zo’n 3 minuten. Het best thuis als je je router nog nodig hebt.";
+"setup.pick.lead" = "Zo’n 3 minuten, het best thuis.";
 "setup.prep.1.sub" = "in je thuisnetwerk, dan aanmelden";
 "limits.title" = "Wanneer werkt de beveiliging niet?";
 "setup.wg.name" = "Naam voor dit huis";
@@ -514,3 +513,7 @@
 "setup.done.later" = "Later";
 "setup.done.background" = "Op de achtergrond verder";
 "check.state.building" = "Tunnel wordt opgebouwd …";
+"check.advice.notyet" = "Open je bank en e-mail nog niet.";
+"check.advice.router" = "Staat je router aan?";
+"start.button.now" = "Niet wachten, nu verbinden";
+"homes.choose" = "Kiezen";

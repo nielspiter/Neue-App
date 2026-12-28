@@ -64,6 +64,7 @@ struct StartAnsicht: View {
 
     static func platz(_ groesse: CGSize) -> HTPlatz {
         var p = HTPlatz(klein: istKlein(groesse.height), schmal: groesse.width < 360)
+        p.breite = groesse.width
         p.hoch = !p.schmal && (p.klein ? groesse.height >= 640 : groesse.height >= 770 && groesse.width >= 420)
         return p
     }
@@ -103,7 +104,8 @@ struct StartAnsicht: View {
             if gross { Spacer(minLength: 0) }
         }
         .padding(.horizontal, HTStyle.Mass.rand)
-        .padding(.bottom, HTStyle.Mass.eng)
+        // Bei sehr großer Schrift endet die Seite mit der Zeile „WLAN → Zuhause“: Sie klebt nicht an der Linie der Frage.
+        .padding(.bottom, gross ? 16 : HTStyle.Mass.eng)
     }
 
     /// Sehr große Schrift, und die Zeitwahl der Pause auf 320 Breite: Da rückt die Röhre an den Text heran, damit alles darunter zu sehen ist.
@@ -384,7 +386,7 @@ struct StartAnsicht: View {
     }
 
     private func satz(_ text: String, stark: Bool = false) -> some View {
-        Text(text.replacingOccurrences(of: zielName, with: zielName.nurAmLeerzeichen).fest)
+        Text(text.replacingOccurrences(of: zielName, with: zielName.unterRoehre).fest)
             .ht(stark ? .zustand : .satz, stark ? HTStyle.Farbe.text : satzFarbe)
             .accessibilityLabel(Text(text))
             .fixedSize(horizontal: false, vertical: true)
@@ -518,7 +520,7 @@ struct StartAnsicht: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 13)
                 .accessibilityAddTraits(.isHeader)
-            if !platz.schmal, !(gross && platz.klein) {
+            if Self.erklaertBescheid(platz, gross: gross) {
                 Text(T("lost.ask.text").fest)
                     .ht(.zusatz, HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
@@ -536,6 +538,9 @@ struct StartAnsicht: View {
                 .padding(.bottom, platz.klein ? 12 : 16)
         }
     }
+
+    /// Die Frage erklärt sich selbst: Wo der Platz knapp ist, geht vor, wohin der Tunnel führt. VoiceOver liest die Erklärung bei „Ja“ vor.
+    static func erklaertBescheid(_ platz: HTPlatz, gross: Bool) -> Bool { !platz.schmal && !gross }
 
     private func bescheidKnopf(_ key: String, _ ja: Bool) -> some View {
         Button(T(key)) { Task { await tunnel.bescheidSetzen(ja) } }

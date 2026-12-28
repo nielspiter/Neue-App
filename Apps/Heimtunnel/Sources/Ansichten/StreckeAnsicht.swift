@@ -19,6 +19,8 @@ struct StreckeAnsicht: View {
     var zumZiel: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
     @Environment(\.dynamicTypeSize) private var schriftGroesse
+    @Environment(\.htPlatz) private var platz
+    @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
 
     private var wlanOffen: Bool {
         guard let b = befund else { return false }
@@ -94,10 +96,13 @@ struct StreckeAnsicht: View {
 
     private var namen: some View {
         let ziel = zuhauseName ?? T("route.home")
-        return NamenReihe {
-            NamenWort(text: T("route.phone"), seite: .leading, leise: true)
-            NamenWort(text: ortName, seite: .center)
-            NamenWort(text: ziel, seite: .trailing)
+        let schrift = HTRolle.name.schrift(platz, gross: false, faktor: faktor)
+        let plan = NamenPlan.von(telefon: T("route.phone"), ort: ortName, ziel: ziel, breite: platz.zeile, pfeil: zumZiel == nil ? 0 : NamenReihe.pfeil,
+                                 punkt: schrift.punkt)
+        return NamenReihe(mitTelefon: plan.mitTelefon, zeilenHoehe: schrift.hoehe) {
+            if plan.mitTelefon { NamenWort(zeilen: [T("route.phone")], seite: .leading, leise: true) }
+            NamenWort(zeilen: plan.ort, seite: plan.mitTelefon ? .center : .leading)
+            NamenWort(zeilen: plan.ziel, seite: .trailing)
             if zumZiel != nil {
                 Zeichen(art: .rechts, groesse: 12, strich: 2.2, farbe: HTStyle.Farbe.leise, zu: .name)
             }
@@ -147,47 +152,96 @@ struct StreckeAnsicht: View {
     static func weg(von ort: String, nach ziel: String) -> String { ort.unterRoehre + " →\u{00A0}" + ziel.unterRoehre }
 }
 
-/// Ein Name unter der Röhre: 15 pt halbfett, höchstens zwei Zeilen. Passt er nicht, fehlt etwas in der Mitte: Anfang und Ende unterscheiden
-/// ein WLAN vom nächsten. Das iPhone kennt jeder: Es steht leiser da.
-struct NamenWort: View {
-    let text: String
-    let seite: Alignment
-    var leise = false
-    @Environment(\.htPlatz) private var platz
-    @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
+/// Namen in höchstens zwei Zeilen, überall nach derselben Regel: Umbruch am Leerzeichen, in einem langen Namen nach „-“ und „_“, nie mitten im
+/// Wort. Passt es dann noch nicht, fehlt das Ende.
+enum NamenZeilen {
+    static func breite(_ s: String, _ punkt: CGFloat) -> CGFloat { HTMessung.breite(s, punkt: punkt, gewicht: .semibold) + 1 }
 
-    var body: some View {
-        let fassungen = Self.fassungen(text)
-        // Nimmt die erste Fassung, die in die Höhe passt, die `NamenReihe` anbietet (zwei Zeilen).
-        ViewThatFits(in: .vertical) {
-            ForEach(fassungen, id: \.self) { wort($0) }
-            wort(fassungen.last ?? text).lineLimit(2)
+    static func von(_ name: String, weite: CGFloat, punkt: CGFloat) -> [String] {
+        var zeilen: [String] = [], jetzt = ""
+        for stueck in stuecke(name, weite: weite, punkt: punkt) {
+            let probe = jetzt + stueck
+            if jetzt.isEmpty || breite(probe.trimmingCharacters(in: .whitespaces), punkt) <= weite {
+                jetzt = probe
+            } else if zeilen.isEmpty {
+                zeilen.append(jetzt)
+                jetzt = stueck
+            } else {
+                // Alles Weitere gehört zur zweiten Zeile und wird dort am Ende gekürzt.
+                jetzt = probe
+            }
         }
-        .layoutValue(key: WortBreite.self, value: HTMessung.laengstesWort(text.unterRoehre, punkt: schrift.punkt, gewicht: .semibold) + 1)
+        zeilen.append(jetzt)
+        zeilen = zeilen.map { $0.trimmingCharacters(in: .whitespaces) }
+        // Schon das erste Wort ist zu lang: Danach kommt nichts mehr.
+        if let erste = zeilen.first, breite(erste, punkt) > weite { return [gekuerzt(erste, weite: weite, punkt: punkt)] }
+        return zeilen.map { gekuerzt($0, weite: weite, punkt: punkt) }
     }
 
-    private func wort(_ s: String) -> some View {
-        Text(s.unterRoehre)
-            .fontWeight(leise ? .regular : nil)
-            .ht(.name, leise ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
-            .multilineTextAlignment(seite == .leading ? .leading : (seite == .trailing ? .trailing : .center))
+    static func istGanz(_ zeilen: [String], _ name: String) -> Bool {
+        zeilen.joined().filter { $0 != " " } == name.filter { $0 != " " }
     }
 
-    /// Der ganze Name, dann immer kürzere mit gleich viel Anfang und Ende: „WIFIonICE-Gastz…hek-Nord“.
-    static func fassungen(_ name: String) -> [String] {
-        let n = name.count
-        guard n > 14 else { return [name] }
-        let halbe = stride(from: min(20, (n - 2) / 2), through: 5, by: -1)
-        return [name] + halbe.map { h in
-            String(name.prefix(h)).trimmingCharacters(in: .whitespaces) + "…" + String(name.suffix(h)).trimmingCharacters(in: .whitespaces)
+    /// Wörter samt Leerzeichen dahinter; eines, das allein nicht in die Zeile passt, in Teilen nach „-“ und „_“.
+    private static func stuecke(_ name: String, weite: CGFloat, punkt: CGFloat) -> [String] {
+        let woerter = name.split(separator: " ").map(String.init)
+        return woerter.enumerated().flatMap { nr, wort -> [String] in
+            var teile = [wort]
+            if breite(wort, punkt) > weite {
+                teile = [""]
+                for z in wort {
+                    teile[teile.count - 1].append(z)
+                    if z == "-" || z == "_" { teile.append("") }
+                }
+                teile.removeAll { $0.isEmpty }
+            }
+            if nr < woerter.count - 1 { teile[teile.count - 1] += " " }
+            return teile
         }
     }
 
-    private var schrift: HTRolle.Schrift { HTRolle.name.schrift(platz, gross: false, faktor: faktor) }
+    private static func gekuerzt(_ zeile: String, weite: CGFloat, punkt: CGFloat) -> String {
+        guard breite(zeile, punkt) > weite else { return zeile }
+        var rest = zeile
+        while rest.count > 1, breite(rest + "…", punkt) > weite { rest.removeLast() }
+        return rest.trimmingCharacters(in: .whitespaces) + "…"
+    }
 }
 
-private struct WortBreite: LayoutValueKey {
-    static let defaultValue: CGFloat = 0
+/// Was unter der Röhre steht. Passt der Name des WLANs nicht ganz zwischen iPhone und Ziel, entfällt „iPhone“ (es ist gezeichnet), und der Name
+/// beginnt am linken Rand.
+struct NamenPlan: Equatable {
+    let mitTelefon: Bool
+    let ort: [String]
+    let ziel: [String]
+
+    static func von(telefon: String, ort: String, ziel: String, breite: CGFloat, pfeil: CGFloat, punkt: CGFloat) -> NamenPlan {
+        let wort = HTMessung.laengstesWort(ziel, punkt: punkt, gewicht: .semibold) + 1
+        var rechtsZeilen = NamenZeilen.von(ziel, weite: NamenReihe.zielPlatz(breite: breite, pfeil: pfeil, wort: wort), punkt: punkt)
+        // Bevor am Ziel etwas fehlt, bekommt es die halbe Breite.
+        if !NamenZeilen.istGanz(rechtsZeilen, ziel) { rechtsZeilen = NamenZeilen.von(ziel, weite: breite / 2 - pfeil, punkt: punkt) }
+        let zielBreite = rechtsZeilen.map { NamenZeilen.breite($0, punkt) }.max() ?? 0
+        let rechts = breite - pfeil - zielBreite - NamenReihe.abstand
+        let links = NamenZeilen.breite(telefon, punkt) + NamenReihe.abstand
+        let mitte = NamenZeilen.von(ort, weite: NamenReihe.mitte(breite: breite, links: links, rechts: rechts, eine: breite), punkt: punkt)
+        if NamenZeilen.istGanz(mitte, ort) { return NamenPlan(mitTelefon: true, ort: mitte, ziel: rechtsZeilen) }
+        return NamenPlan(mitTelefon: false, ort: NamenZeilen.von(ort, weite: rechts, punkt: punkt), ziel: rechtsZeilen)
+    }
+}
+
+/// Ein Name unter der Röhre: 15 pt halbfett, die Zeilen stehen fest. Das iPhone kennt jeder: Es steht leiser da.
+struct NamenWort: View {
+    let zeilen: [String]
+    let seite: TextAlignment
+    var leise = false
+
+    var body: some View {
+        Text(zeilen.joined(separator: "\n"))
+            .fontWeight(leise ? .regular : nil)
+            .ht(.name, leise ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
+            .multilineTextAlignment(seite)
+            .fixedSize()
+    }
 }
 
 /// Unter der Röhre: links das iPhone, rechts das Ziel mit festem Platz für den Pfeil, dazwischen das WLAN, wenn es geht in der Mitte.
@@ -215,52 +269,36 @@ struct NamenReihe: Layout {
         (max(breite * 0.45 - pfeil, min(wort, breite * 0.5 - pfeil))).rounded(.down)
     }
 
-    private struct Lage {
-        var telefon: CGSize = .zero
-        var ziel: CGSize = .zero
-        var ort: CGSize = .zero
-        var ortX: CGFloat = 0
-        var platzOrt: CGFloat = 0
-        var zweiZeilen: CGFloat = 0
-        var platzZiel: CGFloat = 0
-        var pfeil: CGFloat = 0
-    }
+    /// Ohne Telefon beginnt der Name des WLANs am linken Rand.
+    var mitTelefon = true
 
-    private func lage(_ breite: CGFloat, _ teile: Subviews) -> Lage {
-        var l = Lage()
-        guard teile.count >= 3 else { return l }
-        l.pfeil = teile.count > 3 ? Self.pfeil : 0
-        // Angeboten werden immer zwei Zeilen: Längere Namen kürzen sich selbst (`NamenWort`).
-        l.zweiZeilen = teile[0].sizeThatFits(ProposedViewSize(width: nil, height: nil)).height * 2 + 2
-        l.telefon = teile[0].sizeThatFits(ProposedViewSize(width: breite * 0.4, height: l.zweiZeilen))
-        l.platzZiel = Self.zielPlatz(breite: breite, pfeil: l.pfeil, wort: teile[2][WortBreite.self])
-        l.ziel = teile[2].sizeThatFits(ProposedViewSize(width: l.platzZiel, height: l.zweiZeilen))
-        let links = l.telefon.width + Self.abstand, rechts = breite - l.pfeil - l.ziel.width - Self.abstand
-        let eine = teile[1].sizeThatFits(ProposedViewSize(width: nil, height: nil)).width
-        l.platzOrt = Self.mitte(breite: breite, links: links, rechts: rechts, eine: eine).rounded(.up)
-        l.ort = teile[1].sizeThatFits(ProposedViewSize(width: l.platzOrt, height: l.zweiZeilen))
-        let mitte = Self.ortMitte(breite: breite, links: links, rechts: rechts, weite: l.ort.width)
-        l.ortX = max(links, mitte - l.ort.width / 2)
-        return l
+    private func teile(_ s: Subviews) -> (telefon: LayoutSubview?, ort: LayoutSubview, ziel: LayoutSubview, pfeil: LayoutSubview?)? {
+        let ab = mitTelefon ? 1 : 0
+        guard s.count >= ab + 2 else { return nil }
+        return (mitTelefon ? s[0] : nil, s[ab], s[ab + 1], s.count > ab + 2 ? s[ab + 2] : nil)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let breite = proposal.width ?? 335, l = lage(breite, subviews)
-        return CGSize(width: breite, height: max(l.telefon.height, l.ziel.height, l.ort.height))
+        CGSize(width: proposal.width ?? 335, height: subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0)
     }
 
     func placeSubviews(in rahmen: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard subviews.count >= 3 else { return }
-        let l = lage(rahmen.width, subviews)
-        subviews[0].place(at: rahmen.origin, anchor: .topLeading, proposal: ProposedViewSize(width: rahmen.width * 0.4, height: l.zweiZeilen))
-        subviews[1].place(at: CGPoint(x: rahmen.minX + l.ortX, y: rahmen.minY), anchor: .topLeading, proposal: ProposedViewSize(width: l.platzOrt, height: l.zweiZeilen))
-        subviews[2].place(at: CGPoint(x: rahmen.maxX - l.pfeil, y: rahmen.minY), anchor: .topTrailing, proposal: ProposedViewSize(width: l.platzZiel, height: l.zweiZeilen))
-        if subviews.count > 3 {
-            // An der letzten Zeile des Ziels, Spitze am Rand (im Raster von 24 endet das Zeichen bei 15,5).
-            let zeile = subviews[2].sizeThatFits(ProposedViewSize(width: nil, height: nil)).height
-            subviews[3].place(at: CGPoint(x: rahmen.maxX + 3, y: rahmen.minY + l.ziel.height - zeile / 2), anchor: .trailing, proposal: .unspecified)
+        guard let t = teile(subviews) else { return }
+        let pfeil = t.pfeil == nil ? 0 : Self.pfeil, ort = t.ort.sizeThatFits(.unspecified), ziel = t.ziel.sizeThatFits(.unspecified)
+        var x: CGFloat = 0
+        if let telefon = t.telefon {
+            telefon.place(at: rahmen.origin, anchor: .topLeading, proposal: .unspecified)
+            let links = telefon.sizeThatFits(.unspecified).width + Self.abstand, rechts = rahmen.width - pfeil - ziel.width - Self.abstand
+            x = max(links, Self.ortMitte(breite: rahmen.width, links: links, rechts: rechts, weite: ort.width) - ort.width / 2)
         }
+        t.ort.place(at: CGPoint(x: rahmen.minX + x, y: rahmen.minY), anchor: .topLeading, proposal: .unspecified)
+        t.ziel.place(at: CGPoint(x: rahmen.maxX - pfeil, y: rahmen.minY), anchor: .topTrailing, proposal: .unspecified)
+        // An der letzten Zeile des Ziels, Spitze am Rand (im Raster von 24 endet das Zeichen bei 15,5).
+        t.pfeil?.place(at: CGPoint(x: rahmen.maxX + 3, y: rahmen.minY + ziel.height - zeilenHoehe / 2), anchor: .trailing, proposal: .unspecified)
     }
+
+    /// Höhe einer Zeile.
+    var zeilenHoehe: CGFloat = 20
 }
 
 extension String {
@@ -269,11 +307,13 @@ extension String {
         split(separator: " ", omittingEmptySubsequences: false).map { wort in wort.map { String($0) }.joined(separator: "\u{2060}") }.joined(separator: " ")
     }
 
-    /// Für die schmalen Spalten unter der Röhre: Ein langer Name ohne Leerzeichen darf nach Bindestrich und Unterstrich brechen,
-    /// erst dann mitten im Wort.
+    /// Namen im Fließtext und in der Zeile bei größter Schrift: Ein kurzes Wort bricht nie, ein langes nur nach Bindestrich und Unterstrich,
+    /// solange seine Teile in die Zeile passen.
     var unterRoehre: String {
-        guard !contains(" "), count > 16 else { return nurAmLeerzeichen }
-        return replacingOccurrences(of: "-", with: "-\u{200B}").replacingOccurrences(of: "_", with: "_\u{200B}")
+        split(separator: " ", omittingEmptySubsequences: false).map { wort -> String in
+            guard wort.count > 16 else { return String(wort).nurAmLeerzeichen }
+            return wort.replacingOccurrences(of: "-", with: "-\u{200B}").replacingOccurrences(of: "_", with: "_\u{200B}")
+        }.joined(separator: " ")
     }
 }
 

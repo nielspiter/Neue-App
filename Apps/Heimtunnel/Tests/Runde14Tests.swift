@@ -149,14 +149,6 @@ final class Runde14Tests: XCTestCase {
         vpn.regeln = AutoSchutzRegeln.regeln(auto)
         let tunnel = await neuerTunnel(vpn)
         XCTAssertTrue(tunnel.autoPausiert)
-        // iOS lehnt ab: Alles bleibt, wie es war, und der Fehler steht da.
-        vpn.behaelt = true
-        await tunnel.ersetzen(durch: hof, autoSchutz: auto)
-        XCTAssertEqual(KonfigName.id(aus: vpn.name), wien.id)
-        XCTAssertTrue(tunnel.autoPausiert)
-        XCTAssertNotNil(tunnel.fehlerKey)
-        vpn.behaelt = false
-
         await TunnelBedienung.loeschen(wien, daten: daten, tunnel: tunnel, autoSchutz: auto)
         await ruhe()
         XCTAssertEqual(KonfigName.id(aus: vpn.name), hof.id)
@@ -376,5 +368,154 @@ final class Runde14Tests: XCTestCase {
         XCTAssertEqual(tunnel.fehlerKey, "error.server.noanswer")
         tunnel.netzGewechselt()
         XCTAssertEqual(tunnel.fehlerKey, "error.server.noanswer")
+    }
+
+    // MARK: - Prüfung vom 28.12.
+
+    // MARK: O1
+
+    /// Während „Verbindet …“ nach Wien wird Hof gewählt: Was in Wien scheitert, steht nicht bei Hof.
+    func testFehlerEinesLaufendenVersuchsBleibtBeiSeinemZuhause() async {
+        let daten = neueDaten([wien, hof]), vpn = IOSVPN(wien), plus = PlusStore()
+        vpn.setzen(.connecting)
+        let tunnel = await neuerTunnel(vpn)
+        XCTAssertEqual(tunnel.versuchID, wien.id)
+        await TunnelBedienung.zielWaehlen(hof, daten: daten, tunnel: tunnel, plus: plus)
+        vpn.setzen(.disconnected)
+        await ruhe()
+        tunnel.fehlerMelden("error.auth")
+        XCTAssertNil(tunnel.fehlerKey)
+        // Ein eigener Versuch dorthin sagt seinen Fehler, und zurück in Wien gilt auch dessen wieder.
+        tunnel.fehlerMelden("error.auth", von: hof.id)
+        XCTAssertEqual(tunnel.fehlerKey, "error.auth")
+        await TunnelBedienung.zielWaehlen(wien, daten: daten, tunnel: tunnel, plus: plus)
+        XCTAssertNil(tunnel.fehlerKey)
+        tunnel.fehlerMelden("error.auth", von: wien.id)
+        XCTAssertEqual(tunnel.fehlerKey, "error.auth")
+    }
+
+    // MARK: O2
+
+    func testZugangPruefenOeffnetDieSeiteMitDemFehler() {
+        for art in [TunnelArt.fritzIPSec, .ikev2] {
+            XCTAssertEqual(EinrichtenAnsicht.pruefSeite("error.auth", art: art), .zugang)
+            XCTAssertEqual(EinrichtenAnsicht.pruefSeite("error.server.notfound", art: art), .adresse)
+            XCTAssertEqual(EinrichtenAnsicht.pruefSeite(nil, art: art), .zugang)
+        }
+        XCTAssertEqual(EinrichtenAnsicht.pruefSeite("error.server.notfound", art: .wireGuard), .gelesen)
+    }
+
+    // MARK: O3
+
+    func testNachgeschriebenerZugangGiltAuchFuerDenStehendenTunnel() async {
+        let vpn = IOSVPN(wien)
+        vpn.regeln = AutoSchutzRegeln.regeln(auto)
+        vpn.auto = true
+        vpn.setzen(.connected, seit: Date(timeIntervalSinceNow: -300))
+        let tunnel = await neuerTunnel(vpn)
+        var neu = wien
+        neu.serverAdresse = "neu.myfritz.net"
+        vpn.lehntAb = true
+        await TunnelBedienung.geaendert(neu, zugangNeu: true, autoSchutz: auto, tunnel: tunnel)
+        XCTAssertEqual(vpn.tunnelAdresse, "a.myfritz.net")
+        vpn.lehntAb = false
+        await tunnel.abgleichen(neu, autoSchutz: auto)
+        await ruhe()
+        XCTAssertEqual(vpn.tunnelAdresse, "neu.myfritz.net")
+        XCTAssertEqual(tunnel.zustand, .verbunden)
+        XCTAssertNil(tunnel.zugangOffen)
+        // Beim nächsten Öffnen ist nichts mehr zu tun: Der Tunnel bleibt.
+        let starts = vpn.gestartet
+        await tunnel.abgleichen(neu, autoSchutz: auto)
+        XCTAssertEqual(vpn.gestartet, starts)
+    }
+
+    // MARK: O4
+
+    /// iOS nimmt das Löschen nicht an: Das nächste Zuhause kommt trotzdem an dieselbe Stelle, die Pause bleibt.
+    func testAbgelehntesLoeschenLaesstNichtDasAlteStehen() async throws {
+        let ende = Date(timeIntervalSinceNow: 1_800)
+        UserDefaults.standard.set(ende, forKey: AutoPause.speicherSchluessel)
+        let daten = neueDaten([wien, hof]), vpn = IOSVPN(wien)
+        vpn.regeln = AutoSchutzRegeln.regeln(auto)
+        vpn.behaelt = true
+        let tunnel = await neuerTunnel(vpn)
+        await TunnelBedienung.loeschen(wien, daten: daten, tunnel: tunnel, autoSchutz: auto)
+        await ruhe()
+        XCTAssertEqual(KonfigName.id(aus: vpn.name), hof.id)
+        XCTAssertEqual(tunnel.eingerichteteID, hof.id)
+        XCTAssertFalse(vpn.auto)
+        XCTAssertTrue(tunnel.autoPausiert)
+        XCTAssertEqual(try XCTUnwrap(tunnel.pauseBis).timeIntervalSince(ende), 0, accuracy: 1)
+        XCTAssertEqual(vpn.gestartet, 0)
+        XCTAssertNil(tunnel.fehlerKey)
+        // Nimmt iOS gar nichts an, sagt es der Fehler.
+        vpn.lehntAb = true
+        await tunnel.ersetzen(durch: wien, autoSchutz: auto)
+        XCTAssertNotNil(tunnel.fehlerKey)
+    }
+
+    // MARK: E1 und E3, größte Schrift
+
+    func testGroessteSchriftZeigtWegUndWeitereZuhause() {
+        let normal = HTPlatz(), klein = HTPlatz(klein: true), schmal = HTPlatz(klein: true, schmal: true)
+        for platz in [normal, klein, schmal] { XCTAssertFalse(StartAnsicht.erklaertBescheid(platz, gross: true)) }
+        XCTAssertTrue(StartAnsicht.erklaertBescheid(normal, gross: false))
+        XCTAssertTrue(StartAnsicht.erklaertBescheid(klein, gross: false))
+        XCTAssertLessThanOrEqual(ZuhauseAnsicht.blickHoehe(klein, gross: true), 72)
+        XCTAssertEqual(ZuhauseAnsicht.blickHoehe(klein, gross: false), 112)
+        // Der Zielwechsel steht an der Zeile, außer wo ein Tipp etwas anderes tut.
+        XCTAssertTrue(ZuhauseAnsicht.zeigtWahl(nutzbar: true, trennen: false))
+        XCTAssertFalse(ZuhauseAnsicht.zeigtWahl(nutzbar: false, trennen: false))
+        XCTAssertFalse(ZuhauseAnsicht.zeigtWahl(nutzbar: true, trennen: true))
+    }
+
+    // MARK: E2
+
+    func testLangerWLANNameStehtGanzUnterDerRoehre() {
+        let wlan = "WIFIonICE-Gastzugang_Bibliothek-Nord", ziel = "Ferienwohnung Attersee Südufer"
+        for (breite, punkt) in [(335, 15), (350, 15), (400, 15), (280, 13)] as [(CGFloat, CGFloat)] {
+            let p = NamenPlan.von(telefon: "iPhone", ort: wlan, ziel: ziel, breite: breite, pfeil: 12, punkt: punkt)
+            XCTAssertFalse(p.mitTelefon)
+            XCTAssertEqual(p.ziel.joined(separator: " "), ziel, "\(breite)")
+            if breite > 300 { XCTAssertEqual(p.ort, ["WIFIonICE-Gastzugang_", "Bibliothek-Nord"], "\(breite)") }
+            let links = p.ort.map { NamenZeilen.breite($0, punkt) }.max() ?? 0, rechts = p.ziel.map { NamenZeilen.breite($0, punkt) }.max() ?? 0
+            XCTAssertLessThanOrEqual(links + 12 + rechts + 12, breite, "\(breite)")
+            let kurz = NamenPlan.von(telefon: "iPhone", ort: "Café Hawelka", ziel: "FRITZ!Box Wien", breite: breite, pfeil: 12, punkt: punkt)
+            XCTAssertTrue(kurz.mitTelefon)
+            XCTAssertEqual(kurz.ort.joined(separator: " "), "Café Hawelka")
+        }
+        XCTAssertEqual("Gast WIFIonICE-Gastzugang_Nord".unterRoehre.filter { $0 == "\u{200B}" }.count, 2, "auch mit Leerzeichen im Namen")
+    }
+
+    // MARK: E4 und E6
+
+    func testRatUndKnopfPassenZusammen() {
+        XCTAssertTrue(TunnelWippe.istAbkuerzung(vonSelbst: true, fehler: false))
+        XCTAssertFalse(TunnelWippe.istAbkuerzung(vonSelbst: true, fehler: true))
+        XCTAssertFalse(TunnelWippe.istAbkuerzung(vonSelbst: false, fehler: false))
+        for sprache in AppLanguageChoice.supported {
+            UserDefaults.standard.set(sprache, forKey: AppLanguageChoice.storageKey)
+            for key in ["start.button.now", "homes.choose", "check.advice.notyet", "check.advice.router", "setup.pick.lead"] { XCTAssertNotEqual(T(key), key, sprache) }
+            let bank = T("check.advice.bank"), bald = T("start.auto.soon")
+            // Gescheitert: Ursache rot, darunter der Rat.
+            let rot = WLANAnsicht.zeilen(status: (key: "start.fail.noanswer", rot: true), rat: bank, fehlerKey: "error.server.noanswer", startetVonSelbst: false)
+            XCTAssertEqual(rot.kopf?.key, "start.fail.noanswer")
+            XCTAssertEqual(rot.rat, T("check.advice.notyet") + " " + T("check.advice.router"))
+            let kennwort = WLANAnsicht.zeilen(status: (key: "setup.done.auth", rot: true), rat: bank, fehlerKey: "error.auth", startetVonSelbst: false)
+            XCTAssertEqual(kennwort.rat, T("check.advice.notyet"))
+            // Startet gleich: Das steht da, und der Rat zur Bank wartet weiter auf den stehenden Tunnel.
+            let gleich = WLANAnsicht.zeilen(status: nil, rat: bank, fehlerKey: nil, startetVonSelbst: true)
+            XCTAssertEqual(gleich.kopf?.key, "start.auto.soon")
+            XCTAssertEqual(gleich.rat, bank)
+            XCTAssertNil(WLANAnsicht.zeilen(status: nil, rat: bald, fehlerKey: nil, startetVonSelbst: true).rat, "nicht zweimal")
+            let ruhig = WLANAnsicht.zeilen(status: nil, rat: bank, fehlerKey: nil, startetVonSelbst: false)
+            XCTAssertNil(ruhig.kopf)
+            XCTAssertEqual(ruhig.rat, bank)
+            // Knopf und Hinweis der Frage stehen in einer Zeile.
+            XCTAssertLessThanOrEqual(HTMessung.breite(T("start.button.now"), punkt: 18, gewicht: .semibold), 335 - 32, sprache)
+            XCTAssertLessThanOrEqual(HTMessung.breite(T("start.button.now"), punkt: 16, gewicht: .semibold), 280 - 16, sprache)
+            XCTAssertLessThanOrEqual(HTMessung.breite(T("setup.pick.lead"), punkt: 15, gewicht: .regular), 335, sprache)
+        }
     }
 }

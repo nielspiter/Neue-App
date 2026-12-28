@@ -77,6 +77,10 @@ final class TunnelController: ObservableObject {
     private var zielAblegen = false
     /// Zählt, wie oft ein Fehler vergessen wurde: Eine Antwort von iOS auf einen Versuch davor zählt dann nicht mehr.
     private var fehlerStand = 0
+    /// Wohin der laufende oder letzte Versuch führt: Sein Fehler gehört diesem Zuhause.
+    private(set) var versuchID: UUID?
+    /// Während eines Versuchs dorthin wurde ein anderes Zuhause gewählt: Scheitert er, steht der Fehler nicht beim neuen.
+    private var abgewaehltID: UUID?
     /// Dieses Zuhause hat in der App einen neuen Zugang, bei iOS steht noch der alte: vor dem nächsten Verbinden schreiben. Überlebt den Neustart.
     private(set) var zugangOffen: UUID? = UserDefaults.standard.string(forKey: TunnelController.zugangSchluessel).flatMap(UUID.init(uuidString:))
     static let zugangSchluessel = "heimtunnel.zugangOffen"
@@ -199,17 +203,21 @@ final class TunnelController: ObservableObject {
     /// bleiben unberührt. Nimmt iOS es an und liest es trotzdem anders zurück, lässt die App es dabei: sonst schriebe sie bei jedem Öffnen.
     func abgleichen(_ home: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen) async {
         guard !demoVerbunden, !beispiel else { return }
-        await nacheinander { await self.abgleichenJetzt(home, e) }
+        // Der laufende Tunnel führt noch zur alten Adresse: Er beginnt neu, wie nach dem Ändern selbst.
+        if await nacheinander({ await self.abgleichenJetzt(home, e) }) { await neuVerbinden(autoSchutz: e, pauseBleibt: true) }
     }
 
-    private func abgleichenJetzt(_ home: HomeTunnel, _ e: AutoSchutzEinstellungen) async {
-        guard e.aktiv, geladen, !veraltet, anmeldung == nil, eingerichteteID == home.id, manager.isEnabled else { return }
+    /// Wahr, wenn ein neuer Zugang bei iOS ankam, während der Tunnel dorthin noch mit dem alten läuft.
+    private func abgleichenJetzt(_ home: HomeTunnel, _ e: AutoSchutzEinstellungen) async -> Bool {
+        guard e.aktiv, geladen, !veraltet, anmeldung == nil, eingerichteteID == home.id, manager.isEnabled else { return false }
+        let zugangNeu = zugangOffen == home.id
         let soll = RegelStand(e, nurHeimnetz: home.nurHeimnetz == true)
-        guard zugangOffen == home.id || (beiIOS != soll && vergeblich != soll) else { return }
+        guard zugangNeu || (beiIOS != soll && vergeblich != soll) else { return false }
         let vorher = fehlerKey
-        guard await uebernehmenJetzt(home, autoSchutz: e, pausiert: autoPausiert) else { return }
+        guard await uebernehmenJetzt(home, autoSchutz: e, pausiert: autoPausiert) else { return false }
         if fehlerKey == nil { fehlerKey = vorher }
         vergeblich = beiIOS == soll ? nil : soll
+        return zugangNeu && laufendeID == home.id && manager.laeuft
     }
 
     private var beiIOS: RegelStand {
@@ -351,9 +359,11 @@ final class TunnelController: ObservableObject {
         await nacheinander { () -> Void in
             let pausiert = self.autoPausiert && e.aktiv, ende = self.pauseBis
             await self.entfernenJetzt()
-            // iOS hat das Löschen nicht angenommen: Alles steht noch wie vorher da, und der Fehler sagt es.
-            guard self.eingerichteteID == nil else { return }
+            // Auch wenn iOS das Löschen nicht annimmt, kommt das nächste an dieselbe Stelle: Sonst versuchte iOS weiter das gelöschte, dessen
+            // Kennwörter es nicht mehr gibt, und mit Notbremse stünde das Internet still. Geht auch das nicht, sagt es der Fehler.
             guard await self.uebernehmenJetzt(naechstes, autoSchutz: e, pausiert: pausiert) else { return }
+            // Was iOS zum beendeten Versuch noch nachreicht, gehört zu dem gelöschten Zuhause.
+            self.fehlerVergessen()
             guard self.autoPausiert, let ende else { return }
             self.pauseSetzen(ende)
             if ende > Date() { await self.pauseMelden() }
@@ -817,6 +827,7 @@ final class TunnelController: ObservableObject {
         if neu == .verbindet {
             if !derselbe || laufendeID == nil { laufendeID = unterbrochen ? zielDesStehenden(iosSeit) : eingerichteteID }
             zielAblegen = false
+            versuchID = laufendeID
         } else if neu == .aus || neu == .nichtEingerichtet {
             laufendeID = nil
             zielAblegen = false
@@ -890,22 +901,31 @@ final class TunnelController: ObservableObject {
     /// Warum die Verbindung zuletzt endete (iOS 16+), als einfacher Satz.
     private func letztenFehlerHolen() {
         let eigene = manager is NETunnelProviderManager
-        let stand = fehlerStand
+        let stand = fehlerStand, zuhause = versuchID
         manager.connection.fetchLastDisconnectError { [weak self] error in
             guard let error else { return }
             let key: String?
             if eigene, let gemerkt = TunnelStartFehler.gemerkt() { key = gemerkt.textKey } else { key = Fehlertexte.schluessel(fuer: error) }
             Task { @MainActor [weak self] in
                 guard let self, self.fehlerStand == stand else { return }
-                self.fehlerMelden(key)
+                self.fehlerMelden(key, von: zuhause)
             }
         }
     }
 
     /// Die Antwort von iOS kommt später: Läuft oder steht inzwischen ein neuer Versuch, gehört der Fehler zum alten.
-    func fehlerMelden(_ key: String?) {
+    func fehlerMelden(_ key: String?) { fehlerMelden(key, von: versuchID) }
+
+    /// `zuhause`: wohin der Versuch ging. Ist inzwischen ein anderes gewählt, sagt sein Fehler dort nichts.
+    func fehlerMelden(_ key: String?, von zuhause: UUID?) {
         guard let key, zustand == .aus || zustand == .nichtEingerichtet else { return }
+        if let zuhause, zuhause == abgewaehltID { return }
         fehlerKey = key
+    }
+
+    /// Dieses Zuhause ist jetzt gewählt. Läuft noch ein Versuch zu einem anderen, gehört dessen Fehler nicht hierher.
+    func gewaehlt(_ id: UUID) {
+        if zustand == .verbindet, let laufendeID, laufendeID != id { abgewaehltID = laufendeID } else if abgewaehltID == id { abgewaehltID = nil }
     }
 
     /// Der Fehler gehörte zu einem Zuhause, das nicht mehr gewählt oder gelöscht ist.
