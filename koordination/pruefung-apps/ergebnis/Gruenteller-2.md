@@ -50,3 +50,35 @@ weiter, nicht erneut eingegriffen. Fotolauf 52214288049 wartete noch und ist abg
 - Hilfe-Nummern: Quellen laut Kern-Commit nur aus Suchauszügen, vor dem Hochladen nachsehen.
 - K10 (Name, Anschrift) beim Inhaber; Nährwerte durch eine Fachperson; Texte durch Muttersprachler.
 - Vor dem Hochladen den Vermittler mit Rezept `vegan` und `types.ts` neu veröffentlichen.
+
+## Nachtrag Lauf 3 (28.12.2026)
+
+App-Stand `6043e61d9ecde59a49fb58292f473c25ef609792`, Prüfzweig `claude/pruef-gruenteller3` (`ca01bd433ea6aff4be1f0e840c224eed4bcacdd2`).
+
+**Roter Test in 52216671662:** Die Deckung war richtig: Sonntag bis Samstag, sieben Kalendertage. Falsch war nur der geschriebene Tag, denn gerechnet
+wurde in Berliner Zeit, geschrieben in der Zeitzone des Rechners. In der App sind beide gleich, dort trat der Fehler nicht auf. Der Text nimmt jetzt
+dieselbe Zeitzone wie die Rechnung. Neuer Test: sechs Zeitzonen, drei Uhrzeiten, genau sieben Tage, Samstag, 28. im Text.
+
+| Punkt | Änderung | Test (scheitert ohne die Änderung) |
+|---|---|---|
+| P1 | Haken ohne Angabe zählen nur an ihrem Tag, `stampOld` entfällt | `testOldTicksCoverOnlyTheirDay` (ersetzt `testOldTicksAreStampedOnce`, der das Gegenteil verlangte) |
+| P1, Nachtragen | Überschrift bei B12: „Wochendosis nachtragen“ oder „Tages-Tablette nachtragen“, 8 Sprachen | `testCatchUpNamesTheDose` (kein Gegenversuch, prüft Schlüssel und Texte, nicht die Ansicht) |
+| P2 | Die Zeile eines Tellers kennt die übrigen Mahlzeiten und Haken des Tages | `testPlateRowFollowsTheDay` |
+| P3 | Calcium nur als ganzes Wort | `testDrinkExtrasAreReadInEveryLanguage` |
+| P4 | Spray, dazu Pulver, Lutschtablette, Ampulle, Spritze gelten als Präparat | derselbe |
+| P5 | „mit B12“ rechnet nur B12: drei neue Einträge (Pflanzen-, Hafer-, Mandeldrink mit B12) | derselbe und `testEveryFoodIsFoundByItsOwnWords` |
+
+**Entscheidungen:** Wer in einer alten Fassung wirklich eine Wochendosis hakte, sieht jetzt zu wenig statt zu viel und kann nachtragen.
+„Angereichert“ allein heißt weiter mit Calcium; „angereichert mit B12“ zählt nur B12. Zwei bestehende Testerwartungen und die Wortlisten sind für P5
+angepasst („soy milk with B12“, Mandelmilch mit B12). Sie verlangten Calcium, das niemand genannt hat.
+
+**Kern:** e8c1ea99c, dann 62617f06e übernommen (b2a1e7da4 war drin). Nicht selbst getestet, die Kern-Tests brauchen den Mac.
+
+**Geprüft:** Linux 74 Tests ohne Fehler in Berlin, UTC, Los Angeles und Tokio; die UTC-Fassung ist der Endstand. Gegenversuche für Zeitzone, Dauer und P1 bis P5
+schlugen an. Übersetzungen OK. Die Ansichten sind unter Linux nur auf Schreibfehler geprüft, nicht übersetzt.
+
+**Läufe:** CI 52261157281, Fotosatz 52261158685 (sichtbar geändert: Überschrift beim Nachtragen). 52216670541 läuft weiter, sein App-Bau war fertig;
+er zeigt den alten Stand.
+
+**Offen:** Ergebnis beider Läufe; Fotos ansehen, vor allem 60, 61, 67, 88, 89, 114, 115; Gerät; Fachperson; Muttersprachler für die neuen Texte;
+Quellen der Hilfe-Nummern; K10; Vermittler neu veröffentlichen.
