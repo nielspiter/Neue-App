@@ -266,6 +266,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     let config: ScanFlowConfig
     let presetImages: [UIImage]
     let countsAsScan: (Output) -> Bool
+    let countsWithNote: ((Output, String?) -> Bool)?
     let rejection: (Output) -> ScanRejection?
     let onFailure: ((ScanFailure) -> Void)?
     let fallback: ScanFallback?
@@ -308,6 +309,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     ///     „Neues Foto" im Ergebnis öffnet die Kamera.
     ///   - countsAsScan: `false` zurückgeben, wenn das Ergebnis unbrauchbar ist (z. B. "kein Essen erkannt").
     ///     Dann wird keine Gratis-Analyse verbraucht.
+    ///   - countsWithNote: wie `countsAsScan`, bekommt dazu die Notiz aus der Kamera (wie `ScanResult.userDescription`). Ist sie
+    ///     angegeben, gilt sie statt `countsAsScan`; für Apps, deren Ergebnis von der Notiz abhängt.
     ///   - rejection: einen Tipp zurückgeben, wenn das Foto nicht zum Zweck der App passt oder nichts erkannt wurde.
     ///     Dann zeigt der Kern den Tipp und bietet ein neues Foto an; das Ergebnis der App erscheint nicht.
     ///   - onFailure: wird bei jedem gescheiterten Versuch und bei jedem abgelehnten Foto aufgerufen, mit den Fotos
@@ -324,6 +327,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         config: ScanFlowConfig,
         presetImages: [UIImage] = [],
         countsAsScan: @escaping (Output) -> Bool = { _ in true },
+        countsWithNote: ((Output, String?) -> Bool)? = nil,
         rejection: @escaping (Output) -> ScanRejection? = { _ in nil },
         onFailure: ((ScanFailure) -> Void)? = nil,
         fallback: ScanFallback? = nil,
@@ -336,6 +340,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         // Tests im Simulator (`-qaPhoto <Name>`, nur Debug): mitgeliefertes Foto statt Kamera.
         self.presetImages = Array((presetImages.isEmpty ? QA.photos : presetImages).prefix(4))
         self.countsAsScan = countsAsScan
+        self.countsWithNote = countsWithNote
         self.rejection = rejection
         self.onFailure = onFailure
         self.fallback = fallback
@@ -685,7 +690,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         try Task.checkCancellation()
         if let rejected = rejection(output) { return .rejected(rejected) }
         // Neu auswerten und schon gespeicherte Ergebnisse kosten keine Gratis-Auswertung.
-        guard countsAsScan(output), !reanalysis else { return .output(output, counted: false) }
+        let counts = countsWithNote?(output, Self.note(context["description"] ?? "")) ?? countsAsScan(output)
+        guard counts, !reanalysis else { return .output(output, counted: false) }
         if !fromCache, !config.isFreeOfCharge { core.gate.recordSuccessfulScan() }
         core.noteSuccessfulScan()
         return .output(output, counted: true)

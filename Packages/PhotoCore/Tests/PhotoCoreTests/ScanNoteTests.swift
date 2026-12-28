@@ -82,6 +82,31 @@ final class ScanNoteTests: XCTestCase {
         XCTAssertEqual(probe.results.last?.userDescription, note)
     }
 
+    /// Die freiwillige Prüfung mit Notiz gilt statt der einfachen; ohne sie zählt es wie bisher.
+    func testCountingCanUseTheNote() async throws {
+        let core = services()
+        let hadConsent = core.hasAIConsent
+        core.giveAIConsent()
+        defer { if !hadConsent { core.withdrawAIConsent() } }
+        for (counts, usesNote, expected) in [(true, true, 0), (false, false, 0), (true, false, 1)] {
+            let probe = Probe()
+            var notes: [String?] = []
+            let withNote: ((Int, String?) -> Bool)? = usesNote ? { _, note in
+                notes.append(note)
+                return false
+            } : nil
+            let before = core.positiveMoments
+            let shown = window(ScanFlowView<Int, Page>(
+                config: ScanFlowConfig(title: "t", tips: [], analyzingSteps: ["s"], checksPhotoQuality: false, isFreeOfCharge: true, context: { ["description": " Zöliakie "] }),
+                presetImages: [ImagePrep.placeholder(color: .red)], countsAsScan: { _ in counts }, countsWithNote: withNote, onClose: {}
+            ) { Page(scan: $0, probe: probe) }.environment(core))
+            defer { shown.isHidden = true }
+            try await wait(for: 1, probe)
+            XCTAssertEqual(core.positiveMoments - before, expected)
+            XCTAssertEqual(notes, usesNote ? ["Zöliakie"] : [])
+        }
+    }
+
     /// Foto aus der Mediathek oder vorgegeben, ohne Notiz: `nil`.
     func testNoNoteIsNil() async throws {
         let core = services()
