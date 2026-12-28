@@ -521,3 +521,26 @@ Bei mir sind 301 Fälle milder, 29 strenger. 28 sind neu „Passt“, davon 25 d
 
 ## 4. Nicht prüfbar
 Mac-Bau, App-Tests, Fotos, echte KI-Antworten. `check_strings.py`: Übersetzungen OK. Offen wie bisher: NP8, K9, Rezept vor der App veröffentlichen, fachliche Abnahme.
+
+
+---
+
+# Nachprüfung 28.12.2026, U9, K28, K29
+
+Stand `cbf633eb0d35cac1a504bdad1d18394d0ad387a4`, nur der Unterschied zu `467a6142588d974d89c12dbea10d4bdf4a611e7f`. Gerechnet unter Linux gegen `721cf81a46d8931ad0e23442dcbf270a0bcdea70`, 19.647 Fälle. Neue Namen vor dem Lesen der Änderung aufgeschrieben: 1.455 Salatnamen und 32 Obstteller-Namen in acht Sprachen. Annahme: Die KI meldet immer „ok“.
+
+**Bestanden: JA.** Ein kleiner Rest (K30).
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| U9, „aus der Packung“ | behoben | 1.455 Namen, allein, als Gericht mit [Kopfsalat, Croutons], als Packung mit [Feldsalat, Walnüsse] und als Zutat neben Brot: kein einziges „Passt“ ohne Antwort. Allein und als Gericht nachgerechnet: Nach falscher Antwort wird es nie „Passt“ |
+| U9, das Ganze | behoben | „in der Packung“, „in a bag“, „en bolsa“, „in busta“: Alle 297 Namen dieser Art, die allein rot waren, sind es geblieben |
+| Frage | richtig | Text in acht Sprachen gelesen, sinngleich |
+| K28 | behoben | 30 von 32 Namen fragen „selbst frisch geschnitten?“, auch neben Melone und Trauben. „Coppa di frutta“ ist rot wie vorher, „Fruitplateau“ „Nicht sicher“ oder Titelfragen |
+| K29 | behoben | `pruefe_seiten.py` läuft ohne Fehler und verbietet jetzt die alten Aussagen |
+| Vorher rot oder mit Frage, jetzt „Passt“ | 1 von 19.647 | K30 |
+| Harmlose Teller | unverändert | 159 Teller: nur „Salade niçoise“ und „Salade lyonnaise“ fragen neu, gewollt (K22) |
+
+**K30 (klein, aus Runde 5, nicht aus U9):** Foto nur vom Etikett, Name „Salade lyonnaise“ oder „Salade niçoise“, gelesene Zutat nur Käse: früher die Frage „frisch gewaschen?“, jetzt „Passt“. Auf dem Etikett gibt es keine Titelfragen, und seit K22 zählt der Name nicht mehr als Salat. Konstruiert: Mit Salat, Tomaten oder Bohnen in der Liste war es schon vorher „Passt“; als Packung oder Gericht ist es „Nicht sicher“. Lösung: „salade“ mit unbekanntem Zusatz auch auf dem Etikett wie „Salat“ fragen lassen.
+
+Nicht prüfbar: Mac-Bau, App-Tests, Fotos, echte KI-Antworten. `check_strings.py`: Übersetzungen OK.
