@@ -11,11 +11,12 @@ enum Nachbarsuche {
     static func url(_ watch: Watch) -> URL? {
         let name = watch.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name.caseInsensitiveCompare(watch.displayShop) != .orderedSame else { return nil }
-        var teile = URLComponents(string: "https://www.google.com/search")
-        teile?.queryItems = [URLQueryItem(name: "q", value: name)]
+        guard var teile = URLComponents(string: "https://www.google.com/search") else { return nil }
+        teile.queryItems = [URLQueryItem(name: "q", value: name)]
         // Ein „+“ im Namen käme sonst als Leerzeichen an.
-        teile?.percentEncodedQuery = teile?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
-        return teile?.url
+        let frage = teile.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        teile.percentEncodedQuery = frage
+        return teile.url
     }
 
     /// Merkt sich, für welche Wache gerade gesucht wird.
