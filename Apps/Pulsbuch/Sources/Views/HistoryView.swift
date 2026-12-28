@@ -43,7 +43,12 @@ struct HistoryView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period).padding(.top, isLarge ? 12 : 0)
-                    if shown.isEmpty { emptyState } else { list(shown) }
+                    if shown.isEmpty {
+                        emptyState
+                    } else {
+                        if people.active.practiceTarget != nil { PracticeReason(person: people.active).padding(.top, 16) }
+                        list(shown)
+                    }
                     // Größte Schrift: Die Legende rollt mit, sonst nähme sie der Liste ein Drittel der Seite.
                     if hasLegend, isLarge { legend.padding(.top, 28) }
                 }
@@ -238,9 +243,9 @@ struct HistoryDay: Identifiable {
 
     func measured(_ part: Daypart) -> [ReadingValue] { parts.first { $0.part == part }?.readings ?? [] }
 
-    /// Liegt ein Mittel dieses Tages nicht im Ziel?
+    /// Ist eine Tageszeit dieses Tages nicht im Ziel?
     func misses(_ target: TargetRange) -> Bool {
-        parts.contains { part in Insights.average(part.readings).map { !target.check($0).isUnder } ?? false }
+        parts.contains { !Insights.isInTarget($0.readings, target: target) }
     }
 
     /// Neuester Tag zuerst.
@@ -343,10 +348,12 @@ private struct HistoryRow: View {
     private func figure(_ part: Daypart, _ mean: Average) -> some View {
         let shown = mean.shown(target)
         let check = target?.check(mean) ?? TargetCheck()
+        // Der Punkt sagt dasselbe wie die Zählung darüber: Auch eine Tageszeit mit einem sehr hohen Wert ist nicht im Ziel.
+        let isOver = target.map { !Insights.isInTarget(item.measured(part), target: $0) } ?? false
         return HStack(spacing: 0) {
-            if !isLarge || !check.isUnder {
+            if !isLarge || isOver {
                 Color.clear.frame(width: isLarge ? 34 : Self.mark, height: 1)
-                    .overlay(alignment: .leading) { if !check.isUnder { DotMark(color: Praxis.over) } }
+                    .overlay(alignment: .leading) { if isOver { DotMark(color: Praxis.over) } }
             }
             InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 46 : 25, width: isLarge ? 220 : 90), check: check)
         }

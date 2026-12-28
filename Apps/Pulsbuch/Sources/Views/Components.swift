@@ -11,6 +11,37 @@ struct PracticeGoalNote: View {
     }
 }
 
+/// Wo ein Ziel über 135/85 gewählt wird: der Hinweis und darunter die Bestätigung, dass die Praxis es für zu Hause genannt hat.
+/// Aus ist die Vorgabe; erst mit ihr wird verglichen.
+struct PracticeGoalConfirm: View {
+    @Binding var isConfirmed: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !isConfirmed { PracticeGoalNote() }
+            Toggle(isOn: $isConfirmed) {
+                Text(T("goal.home.confirm")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .tint(Praxis.action)
+            .accessibilityIdentifier("goal.home.confirm")
+        }
+    }
+}
+
+/// Ein kurzer Satz statt des Vergleichs, wenn das Ziel für die Praxis gedacht ist. Sonst steht hier nichts.
+struct PracticeReason: View {
+    let person: Person
+
+    var body: some View {
+        if let reason = person.practiceReason {
+            Text(reason).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("goal.reason")
+        }
+    }
+}
+
 /// Neutraler Hinweis bei sehr hohen Werten: was jetzt zu tun ist, keine Deutung.
 /// Inhalt nach dem Patientenblatt der Nationalen VersorgungsLeitlinie Hypertonie (leitlinien.de).
 struct VeryHighNotice: View {
@@ -39,6 +70,7 @@ struct VeryHighNotice: View {
             Text(value.map { "\(T("veryhigh.title")): \($0)" } ?? T("veryhigh.title")).font(Praxis.text(17, .semibold))
             Text(T("veryhigh.text")).font(Praxis.text(17))
             Text(EmergencyCall.text()).font(Praxis.text(17, .semibold))
+            if let place = EmergencyCall.place() { Text(place).font(Praxis.text(15, relativeTo: .footnote)) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)

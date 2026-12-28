@@ -78,7 +78,7 @@
 "guide.open" = "How to measure correctly";
 "guide.sources" = "Sources";
 "guide.threshold" = "What the European guidelines say: for home readings, an average of 135/85 mmHg or more counts as raised, at the doctor’s 140/90 or more. Other limits may apply in your country. Your doctor decides with you which value is right for you.";
-"guide.pregnancy" = "Lower limits apply in pregnancy: from 140/90 mmHg, call your doctor the same day. From 160/110 mmHg, get medical help at once.";
+"guide.pregnancy" = "Pregnancy has its own limits. From 135/85 at home, please call your doctor; from 160/110, get help at once. What your doctor tells you comes first.";
 "guide.title" = "How to measure correctly";
 "health.failed" = "Apple Health did not respond. Please try again.";
 "health.footer" = "This brings in readings that your monitor’s own app saves to Apple Health. Applies to your own readings, not to other people you added. Covers the last year.";
@@ -275,6 +275,7 @@
 "value.top" = "Upper";
 "veryhigh.emergency" = "Call %@ at once for breathlessness, chest tightness, confusion, paralysis, or trouble seeing or speaking.";
 "veryhigh.emergency.local" = "Call your local emergency number at once for breathlessness, chest tightness, confusion, paralysis, or trouble seeing or speaking.";
+"veryhigh.emergency.place" = "Emergency number, %@: %@. Abroad: the local emergency number.";
 "veryhigh.close" = "I have read this, close";
 "veryhigh.text" = "Stay seated and calm, and measure again after about 30 minutes. If it is no better, call your doctor. If you are pregnant, get medical help straight away.";
 "veryhigh.title" = "Very high reading";
@@ -289,7 +290,8 @@
 "goal.short" = "Target below %d";
 "goal.over" = "%d above";
 "goal.over.named" = "%1$@ %2$d above target";
-"goal.practice" = "Targets above 135/85 are usually meant for readings at the doctor’s. At home, an average of 135/85 or more counts as raised. TensiNote keeps your target unchanged but does not compare against it. Ask your doctor for your target at home.";
+"goal.practice" = "Targets above 135/85 are usually meant for readings at the doctor’s. At home, an average of 135/85 or more counts as raised. TensiNote keeps your target unchanged but does not compare against it. Ask your doctor for your target at home. If your doctor gave it expressly for home, confirm that where you set the target.";
+"goal.home.confirm" = "My doctor gave me this target for home";
 "goal.practice.today" = "No comparison: your target %@ is above the limit for home readings (135/85).";
 "next.today" = "Next reading today, %@";
 "next.today.evening" = "Next reading this evening";

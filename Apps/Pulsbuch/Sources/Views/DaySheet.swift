@@ -30,6 +30,7 @@ struct DaySheet: View {
                     if isLarge { stacked(shown) } else { chart(shown) }
                     means(shown)
                     remarks(shown)
+                    if people.active.practiceTarget != nil { PracticeReason(person: people.active).padding(.top, 12) }
                     Text(target.map { T("day.hint.goal", "\($0.systolicBelow)/\($0.diastolicBelow)") } ?? T("day.hint"))
                         .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                         .fixedSize(horizontal: false, vertical: true)

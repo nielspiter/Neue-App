@@ -50,6 +50,7 @@ struct ReportView: View {
                                 band(chosen, all: shown, values: values, height: height)
                             }
                         }
+                        if people.active.practiceTarget != nil { PracticeReason(person: people.active) }
                         if isLocked { locked }
                         if period != .all, !isLocked { comparison(everything) }
                     }

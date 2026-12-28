@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Welche Nummer der Hinweis bei sehr hohen Werten nennt. Es zählt das Land, das im iPhone eingestellt ist, nie die Sprache:
 /// Portugiesisch spricht man auch in Brasilien. Steht das Land nicht in der Liste, nennt der Hinweis keine Nummer, sondern den
@@ -23,6 +24,14 @@ enum EmergencyCall {
     static func number(region: String?) -> String? {
         guard let code = region?.uppercased() else { return nil }
         return union.contains(code) ? "112" : others[code]
+    }
+
+    /// Zu welchem Land die Nummer gehört, und was auf Reisen gilt: Das iPhone kennt nur das eingestellte Land, nicht den Aufenthaltsort.
+    /// `nil`, wenn der Hinweis keine Nummer nennt.
+    static func place(region: String? = Locale.current.region?.identifier) -> String? {
+        guard let region, let number = number(region: region),
+              let country = LanguageChoice.locale.localizedString(forRegionCode: region.uppercased()) else { return nil }
+        return T("veryhigh.emergency.place", country, number)
     }
 
     static func text(region: String? = Locale.current.region?.identifier) -> String {

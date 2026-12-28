@@ -78,7 +78,7 @@
 "guide.open" = "So messen Sie richtig";
 "guide.sources" = "Quellen";
 "guide.threshold" = "Zur Einordnung in den europäischen Leitlinien: Bei Messungen zu Hause gilt ein Mittel ab 135/85 mmHg als erhöht, in der Praxis ab 140/90. Welcher Wert für Sie richtig ist, legt Ihre Arztpraxis mit Ihnen fest.";
-"guide.pregnancy" = "In der Schwangerschaft gelten niedrigere Grenzen: Rufen Sie schon ab 140/90 mmHg am selben Tag Ihre Arztpraxis an. Ab 160/110 mmHg holen Sie sofort ärztliche Hilfe.";
+"guide.pregnancy" = "In der Schwangerschaft gelten eigene Grenzen. Ab 135/85 zu Hause bitte die Praxis anrufen, ab 160/110 sofort Hilfe holen. Was Ihre Praxis Ihnen sagt, geht vor.";
 "guide.title" = "So messen Sie richtig";
 "health.failed" = "Apple Health hat nicht geantwortet. Bitte versuchen Sie es noch einmal.";
 "health.footer" = "So kommen Werte an, die Ihr Messgerät über seine eigene App in Apple Health ablegt. Gilt für „Meine Werte“, nicht für weitere Personen. Übernommen wird das letzte Jahr.";
@@ -275,6 +275,7 @@
 "value.top" = "Oben";
 "veryhigh.emergency" = "Sofort Notruf %@ bei Atemnot, starker Brustenge, Verwirrtheit, Lähmung, Seh- oder Sprechstörung.";
 "veryhigh.emergency.local" = "Sofort den örtlichen Notruf rufen bei Atemnot, starker Brustenge, Verwirrtheit, Lähmung, Seh- oder Sprechstörung.";
+"veryhigh.emergency.place" = "Notruf %@: %@. Im Ausland: örtlicher Notruf.";
 "veryhigh.close" = "Gelesen, Hinweis schließen";
 "veryhigh.text" = "Bleiben Sie ruhig sitzen und messen Sie nach etwa 30 Minuten noch einmal. Ist der Wert dann nicht besser, rufen Sie Ihre Arztpraxis an. In der Schwangerschaft gleich ärztliche Hilfe holen.";
 "veryhigh.title" = "Sehr hoher Wert";
@@ -289,7 +290,8 @@
 "goal.short" = "Ziel unter %d";
 "goal.over" = "%d über Ziel";
 "goal.over.named" = "%1$@ %2$d über Ziel";
-"goal.practice" = "Ziele über 135/85 sind meist für Messungen in der Praxis gedacht. Zu Hause gilt ein Mittel ab 135/85 als erhöht. TensiNote speichert Ihr Ziel unverändert, vergleicht aber nicht damit. Fragen Sie in Ihrer Arztpraxis nach dem Ziel für zu Hause.";
+"goal.practice" = "Ziele über 135/85 sind meist für Messungen in der Praxis gedacht. Zu Hause gilt ein Mittel ab 135/85 als erhöht. TensiNote speichert Ihr Ziel unverändert, vergleicht aber nicht damit. Fragen Sie in Ihrer Arztpraxis nach dem Ziel für zu Hause. Hat Ihre Praxis es ausdrücklich für zu Hause genannt, bestätigen Sie das beim Ziel.";
+"goal.home.confirm" = "Meine Praxis hat dieses Ziel für zu Hause genannt";
 "goal.practice.today" = "Kein Vergleich: Ihr Ziel %@ liegt über der Grenze für zu Hause (135/85).";
 "next.today" = "Nächste Messung heute, %@";
 "next.today.evening" = "Nächste Messung heute Abend";

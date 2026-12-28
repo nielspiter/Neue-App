@@ -78,7 +78,7 @@
 "guide.open" = "Jak mierzyć prawidłowo";
 "guide.sources" = "Źródła";
 "guide.threshold" = "Co mówią europejskie wytyczne: w pomiarach domowych średnia od 135/85 mmHg uchodzi za podwyższoną, w gabinecie od 140/90. Właściwą wartość ustala lekarz razem z pacjentem.";
-"guide.pregnancy" = "W ciąży obowiązują niższe granice: już od 140/90 mmHg należy tego samego dnia zadzwonić do lekarza. Od 160/110 mmHg od razu szukać pomocy lekarskiej.";
+"guide.pregnancy" = "W ciąży obowiązują osobne granice. Od 135/85 w domu należy zadzwonić do lekarza, od 160/110 od razu szukać pomocy. Najważniejsze jest to, co mówi lekarz.";
 "guide.title" = "Jak mierzyć prawidłowo";
 "health.failed" = "Apple Health nie odpowiada. Proszę spróbować ponownie.";
 "health.footer" = "W ten sposób trafiają tu wyniki, które aplikacja ciśnieniomierza zapisuje w Apple Health. Dotyczy własnych wyników, nie innych osób. Obejmuje ostatni rok.";
@@ -275,6 +275,7 @@
 "value.top" = "Górne";
 "veryhigh.emergency" = "Od razu dzwonić pod %@ przy duszności, silnym ucisku w klatce, splątaniu, niedowładzie, zaburzeniach widzenia lub mowy.";
 "veryhigh.emergency.local" = "Od razu dzwonić pod lokalny numer alarmowy przy duszności, silnym ucisku w klatce, splątaniu, niedowładzie, zaburzeniach widzenia lub mowy.";
+"veryhigh.emergency.place" = "Numer alarmowy, %@: %@. Za granicą: lokalny numer alarmowy.";
 "veryhigh.close" = "Przeczytane, zamknij";
 "veryhigh.text" = "Proszę spokojnie posiedzieć i zmierzyć ponownie po około 30 minutach. Jeśli wynik się nie poprawi, zadzwonić do lekarza. W ciąży od razu szukać pomocy lekarskiej.";
 "veryhigh.title" = "Bardzo wysoki wynik";
@@ -289,7 +290,8 @@
 "goal.short" = "Cel poniżej %d";
 "goal.over" = "%d powyżej";
 "goal.over.named" = "%1$@ %2$d powyżej celu";
-"goal.practice" = "Cele powyżej 135/85 dotyczą zwykle pomiarów w gabinecie. W domu średnia od 135/85 uchodzi za podwyższoną. TensiNote zachowuje cel bez zmian, ale z nim nie porównuje. O cel dla pomiarów w domu należy zapytać lekarza.";
+"goal.practice" = "Cele powyżej 135/85 dotyczą zwykle pomiarów w gabinecie. W domu średnia od 135/85 uchodzi za podwyższoną. TensiNote zachowuje cel bez zmian, ale z nim nie porównuje. O cel dla pomiarów w domu należy zapytać lekarza. Jeśli lekarz podał go wyraźnie dla domu, można to potwierdzić przy celu.";
+"goal.home.confirm" = "Lekarz podał ten cel dla pomiarów w domu";
 "goal.practice.today" = "Bez porównania: cel %@ przekracza granicę dla pomiarów w domu (135/85).";
 "next.today" = "Następny pomiar dziś, %@";
 "next.today.evening" = "Następny pomiar dziś wieczorem";

@@ -55,6 +55,8 @@ struct GoalQuestionView: View {
     @Environment(People.self) private var people
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var choice: Choice?
+    /// Das gewählte Ziel über 135/85 gilt laut Praxis für zu Hause.
+    @State private var isConfirmed = false
     @State private var showsEditor = false
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
@@ -75,7 +77,7 @@ struct GoalQuestionView: View {
                     } else {
                         HStack(spacing: 10) { ForEach(Self.presets, id: \.systolicBelow) { card($0) } }
                     }
-                    if let target = choice?.target, !target.isForHome { PracticeGoalNote() }
+                    if choice?.target?.isAboveHomeLimit == true { PracticeGoalConfirm(isConfirmed: $isConfirmed) }
                     other
                     row(.later, T("q.target.unknown"), T("q.target.unknown.sub"))
                 }
@@ -86,7 +88,7 @@ struct GoalQuestionView: View {
             } foot: {
                 Button {
                     guard let choice else { return }
-                    people.setTarget(choice.target, for: Person.mainID)
+                    people.setTarget(choice.target?.confirmed(isConfirmed), for: Person.mainID)
                     onContinue()
                 } label: { Text(T("q.finish")) }
                     .buttonStyle(ActionButtonStyle())
@@ -106,7 +108,10 @@ struct GoalQuestionView: View {
             #endif
         }
         .sheet(isPresented: $showsEditor) {
-            TargetEditor(person: Person(id: Person.mainID, name: "", target: choice?.target)) { choice = .other($0) }
+            TargetEditor(person: Person(id: Person.mainID, name: "", target: choice?.target?.confirmed(isConfirmed))) {
+                choice = .other($0.confirmed(false))
+                isConfirmed = $0.forHome == true
+            }
         }
     }
 
@@ -182,6 +187,7 @@ struct GoalQuestionView: View {
 
     private func pick(_ value: Choice) {
         Haptics.tick()
+        if choice != value { isConfirmed = false }
         choice = value
     }
 }

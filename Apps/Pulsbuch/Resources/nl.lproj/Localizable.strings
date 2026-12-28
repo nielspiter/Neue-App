@@ -78,7 +78,7 @@
 "guide.open" = "Zo meet u goed";
 "guide.sources" = "Bronnen";
 "guide.threshold" = "Wat de Europese richtlijnen zeggen: thuis geldt een gemiddelde vanaf 135/85 mmHg als verhoogd, bij de arts vanaf 140/90. Uw arts bepaalt samen met u welke waarde voor u goed is.";
-"guide.pregnancy" = "Tijdens de zwangerschap gelden lagere grenzen: bel vanaf 140/90 mmHg dezelfde dag uw arts. Zoek vanaf 160/110 mmHg meteen medische hulp.";
+"guide.pregnancy" = "Tijdens de zwangerschap gelden eigen grenzen. Bel vanaf 135/85 thuis uw arts, zoek vanaf 160/110 meteen hulp. Wat uw arts u zegt, gaat voor.";
 "guide.title" = "Zo meet u goed";
 "health.failed" = "Apple Health reageerde niet. Probeer het opnieuw.";
 "health.footer" = "Zo komen waarden binnen die de app van uw meter in Apple Health opslaat. Geldt voor uw eigen waarden, niet voor andere personen. Omvat het afgelopen jaar.";
@@ -275,6 +275,7 @@
 "value.top" = "Boven";
 "veryhigh.emergency" = "Bel meteen %@ bij benauwdheid, een zwaar drukkend gevoel op de borst, verwardheid, verlamming of problemen met zien of praten.";
 "veryhigh.emergency.local" = "Bel meteen het lokale alarmnummer bij benauwdheid, een zwaar drukkend gevoel op de borst, verwardheid, verlamming of problemen met zien of praten.";
+"veryhigh.emergency.place" = "Alarmnummer, %@: %@. In het buitenland: het lokale alarmnummer.";
 "veryhigh.close" = "Gelezen, melding sluiten";
 "veryhigh.text" = "Blijf rustig zitten en meet na ongeveer 30 minuten opnieuw. Is de waarde niet beter, bel dan uw arts. Bent u zwanger, zoek dan meteen medische hulp.";
 "veryhigh.title" = "Zeer hoge waarde";
@@ -289,7 +290,8 @@
 "goal.short" = "Doel onder %d";
 "goal.over" = "%d erboven";
 "goal.over.named" = "%1$@ %2$d boven doel";
-"goal.practice" = "Doelen boven 135/85 zijn meestal bedoeld voor metingen in de praktijk. Thuis geldt een gemiddelde vanaf 135/85 als verhoogd. TensiNote bewaart uw doel ongewijzigd, maar vergelijkt er niet mee. Vraag uw arts naar uw doel voor thuis.";
+"goal.practice" = "Doelen boven 135/85 zijn meestal bedoeld voor metingen in de praktijk. Thuis geldt een gemiddelde vanaf 135/85 als verhoogd. TensiNote bewaart uw doel ongewijzigd, maar vergelijkt er niet mee. Vraag uw arts naar uw doel voor thuis. Heeft uw arts het uitdrukkelijk voor thuis genoemd, bevestig dat dan bij het doel.";
+"goal.home.confirm" = "Mijn arts heeft dit doel voor thuis genoemd";
 "goal.practice.today" = "Geen vergelijking: uw doel %@ ligt boven de grens voor thuis (135/85).";
 "next.today" = "Volgende meting vandaag, %@";
 "next.today.evening" = "Volgende meting vanavond";

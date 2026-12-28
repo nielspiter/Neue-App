@@ -155,6 +155,12 @@ struct MeView: View {
 
     // MARK: Mein Ziel
 
+    /// Kleine Zeilen unter dem Ziel: wessen es ist und wofür es gilt. Leer, wenn es nichts zu sagen gibt.
+    static func goalNote(_ person: Person, hasSeveral: Bool) -> String {
+        [hasSeveral ? T("me.target.person", person.title) : "", person.homeTarget != nil ? T("me.goal.note") : ""]
+            .filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
     private var goal: some View {
         let target = people.active.target
         return VStack(alignment: .leading, spacing: 14) {
@@ -177,9 +183,9 @@ struct MeView: View {
                 }
             }
             if let target, !target.isForHome { PracticeGoalNote() }
-            if target != nil || people.hasSeveral {
-                Text([people.hasSeveral ? T("me.target.person", people.active.title) : "", target?.isForHome == true ? T("me.goal.note") : ""]
-                    .filter { !$0.isEmpty }.joined(separator: "\n"))
+            let note = Self.goalNote(people.active, hasSeveral: people.hasSeveral)
+            if !note.isEmpty {
+                Text(note)
                     .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -667,6 +673,8 @@ struct TargetEditor: View {
     @State private var on: Bool
     @State private var upper: Int
     @State private var lower: Int
+    /// Nur für genau diese Zahlen: Wer sie ändert, bestätigt neu.
+    @State private var isConfirmed: Bool
 
     init(person: Person, onDone: ((TargetRange) -> Void)? = nil) {
         self.person = person
@@ -675,6 +683,7 @@ struct TargetEditor: View {
         let start = Self.start(person.target)
         _upper = State(initialValue: start.systolicBelow)
         _lower = State(initialValue: start.diastolicBelow)
+        _isConfirmed = State(initialValue: person.target?.forHome == true && person.target?.numbers == start.numbers)
     }
 
     static let uppers = 100...180
@@ -696,7 +705,7 @@ struct TargetEditor: View {
                     if on {
                         Stepper(value: $upper, in: Self.uppers, step: 5) { limit(upper, T("value.top"), spoken: T("target.sys", upper)) }
                         Stepper(value: $lower, in: Self.lowers(upper), step: 5) { limit(lower, T("value.bottom"), spoken: T("target.dia", lower)) }
-                        if !TargetRange(systolicBelow: upper, diastolicBelow: lower).isForHome { PracticeGoalNote() }
+                        if TargetRange(systolicBelow: upper, diastolicBelow: lower).isAboveHomeLimit { PracticeGoalConfirm(isConfirmed: $isConfirmed) }
                     }
                 } header: {
                     Text(T("q.target.home")).font(Praxis.text(17)).foregroundStyle(Praxis.ink).textCase(nil)
@@ -708,14 +717,18 @@ struct TargetEditor: View {
             .scrollContentBackground(.hidden)
             .background(Praxis.paper)
             .tint(Praxis.ink)
-            .onChange(of: upper) { _, value in lower = Swift.min(lower, Self.lowers(value).upperBound) }
+            .onChange(of: upper) { _, value in
+                lower = Swift.min(lower, Self.lowers(value).upperBound)
+                isConfirmed = false
+            }
+            .onChange(of: lower) { _, _ in isConfirmed = false }
             .navigationTitle(T("me.goal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.done")) {
-                        let target = TargetRange(systolicBelow: upper, diastolicBelow: lower)
+                        let target = TargetRange(systolicBelow: upper, diastolicBelow: lower).confirmed(isConfirmed)
                         if let onDone { onDone(target) } else { people.setTarget(on ? target : nil, for: person.id) }
                         dismiss()
                     }

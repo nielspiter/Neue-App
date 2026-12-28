@@ -19,6 +19,8 @@ struct Person: Codable, Equatable, Identifiable, Sendable {
     var homeTarget: TargetRange? { target.flatMap { $0.isForHome ? $0 : nil } }
     /// Das eingetragene Ziel, wenn es nicht verglichen wird.
     var practiceTarget: TargetRange? { target.flatMap { $0.isForHome ? nil : $0 } }
+    /// Warum nicht verglichen wird, in einem Satz. Steht überall, wo sonst der Vergleich stünde.
+    var practiceReason: String? { practiceTarget.map { T("goal.practice.today", $0.numbers) } }
 
     var birthDate: Date? { born.flatMap { AppClock.parse($0 + "T12:00:00") } }
 

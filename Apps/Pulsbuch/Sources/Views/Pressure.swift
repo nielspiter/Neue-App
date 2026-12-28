@@ -952,8 +952,8 @@ struct WeekList: View {
         let mean = Insights.average(day.readings, part)
         let isOpen = Insights.isOpen(part, on: day.day, now: now)
         let missing = isOpen ? T("today.open") : T("history.nothing")
-        // Eine Regel wie in Verlauf, Woche und Bericht: Der Punkt eines Mittels, das nicht im Ziel ist, ist Himbeere.
-        let isOver = mean.flatMap { mean in target.map { !$0.check(mean).isUnder } } ?? false
+        // Eine Regel wie im Verlauf: Der Punkt einer Tageszeit, die nicht im Ziel ist, ist Himbeere.
+        let isOver = target.map { mean != nil && !Insights.isInTarget(day.readings.filter { $0.daypart == part }, target: $0) } ?? false
         let spoken = mean.map { Spoken.mean($0, target: target) } ?? missing
         return HStack(spacing: 9) {
             if let mean {

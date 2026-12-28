@@ -141,25 +141,24 @@ struct TodayView: View {
         if isLarge { large(sitting, now: now, isResting: isResting) } else { normal(sitting, now: now, height: height, isResting: isResting) }
     }
 
-    /// Urteil über das Mittel. Nicht nach einem sehr hohen Wert: Mit den Messungen danach kann das Mittel im Ziel liegen, und „Im Ziel“
+    /// Urteil über das Mittel. Nicht nach einem sehr hohen Wert und nicht „Im Ziel“, wenn einer in dieser Tageszeit liegt: Mit den Messungen danach kann das Mittel im Ziel liegen, und „Im Ziel“
     /// über dem Hinweis wäre eine Entwarnung. Bei einem Ziel für die Praxis steht hier, warum es kein Urteil gibt.
     @ViewBuilder
-    private func verdict(_ mean: Average, base: CGFloat, isResting: Bool) -> some View {
+    private func verdict(_ sitting: Insights.Sitting, base: CGFloat, isResting: Bool) -> some View {
         if isResting {
             EmptyView()
         } else if let target {
-            GoalSentence(isUnder: target.check(mean).isUnder, base: base).padding(.top, isLarge ? 0 : 6)
-        } else if let entered = people.active.practiceTarget {
-            Text(T("goal.practice.today", entered.numbers)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, isLarge ? 0 : 6)
-                .accessibilityIdentifier("today.practice")
+            if let isUnder = Insights.verdict(sitting, target: target) {
+                GoalSentence(isUnder: isUnder, base: base).padding(.top, isLarge ? 0 : 6)
+            }
+        } else if people.active.practiceTarget != nil {
+            PracticeReason(person: people.active).padding(.top, isLarge ? 0 : 6)
         }
     }
 
     private func normal(_ sitting: Insights.Sitting, now: Date, height: CGFloat, isResting: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            verdict(sitting.mean, base: 28, isResting: isResting)
+            verdict(sitting, base: 28, isResting: isResting)
             caption(sitting, now: now).padding(.top, 4)
             MeasureFigure(mean: sitting.mean, part: sitting.part, target: target, height: height, progress: grown)
                 .padding(.top, 22)
@@ -174,7 +173,7 @@ struct TodayView: View {
         let details = Self.details(sitting)
         let excess = target.map { Excess(sitting.mean, target: $0).lines } ?? []
         return VStack(alignment: .leading, spacing: 10) {
-            verdict(sitting.mean, base: 22, isResting: isResting)
+            verdict(sitting, base: 22, isResting: isResting)
             when(sitting, now: now)
             LargeMeasure(mean: sitting.mean, part: sitting.part, target: target, progress: grown)
                 .accessibilityIdentifier("today.value")

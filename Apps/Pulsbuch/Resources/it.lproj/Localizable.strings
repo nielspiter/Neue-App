@@ -78,7 +78,7 @@
 "guide.open" = "Come misurare correttamente";
 "guide.sources" = "Fonti";
 "guide.threshold" = "Che cosa dicono le linee guida europee: a casa una media da 135/85 mmHg è considerata alta, in ambulatorio da 140/90. Il valore giusto per Lei lo stabilisce il Suo medico con Lei.";
-"guide.pregnancy" = "In gravidanza i limiti sono più bassi: già da 140/90 mmHg chiami il medico il giorno stesso. Da 160/110 mmHg chieda subito aiuto medico.";
+"guide.pregnancy" = "In gravidanza valgono limiti propri. Da 135/85 a casa chiami il medico; da 160/110 chieda subito aiuto. Quello che Le dice il Suo medico viene prima.";
 "guide.title" = "Come misurare correttamente";
 "health.failed" = "Apple Health non ha risposto. Riprovi.";
 "health.footer" = "Così arrivano i valori che l’app del Suo misuratore salva in Apple Health. Vale per i Suoi valori, non per altre persone. Comprende l’ultimo anno.";
@@ -275,6 +275,7 @@
 "value.top" = "Massima";
 "veryhigh.emergency" = "Chiami subito il %@ in caso di affanno, forte oppressione al petto, confusione, paralisi o disturbi della vista o della parola.";
 "veryhigh.emergency.local" = "Chiami subito il numero di emergenza locale in caso di affanno, forte oppressione al petto, confusione, paralisi o disturbi della vista o della parola.";
+"veryhigh.emergency.place" = "Numero di emergenza, %@: %@. All’estero: il numero di emergenza locale.";
 "veryhigh.close" = "Ho letto, chiudi l’avviso";
 "veryhigh.text" = "Resti seduto e tranquillo e misuri di nuovo dopo circa 30 minuti. Se non migliora, chiami il Suo medico. In gravidanza chieda subito aiuto medico.";
 "veryhigh.title" = "Valore molto alto";
@@ -289,7 +290,8 @@
 "goal.short" = "Obiettivo < %d";
 "goal.over" = "%d sopra";
 "goal.over.named" = "%1$@ %2$d sopra l’obiettivo";
-"goal.practice" = "Gli obiettivi sopra 135/85 sono di solito pensati per l’ambulatorio. A casa una media da 135/85 è considerata alta. TensiNote conserva il Suo obiettivo invariato, ma non fa confronti con esso. Chieda al Suo medico l’obiettivo per casa.";
+"goal.practice" = "Gli obiettivi sopra 135/85 sono di solito pensati per l’ambulatorio. A casa una media da 135/85 è considerata alta. TensiNote conserva il Suo obiettivo invariato, ma non fa confronti con esso. Chieda al Suo medico l’obiettivo per casa. Se il Suo medico lo ha indicato espressamente per casa, lo confermi nell’obiettivo.";
+"goal.home.confirm" = "Il mio medico ha indicato questo obiettivo per casa";
 "goal.practice.today" = "Nessun confronto: il Suo obiettivo %@ supera il limite per casa (135/85).";
 "next.today" = "Prossima misurazione oggi, %@";
 "next.today.evening" = "Prossima misurazione stasera";

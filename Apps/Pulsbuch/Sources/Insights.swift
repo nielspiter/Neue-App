@@ -58,6 +58,9 @@ struct TargetCheck: Equatable, Sendable {
 struct TargetRange: Equatable, Codable, Sendable {
     var systolicBelow: Int
     var diastolicBelow: Int
+    /// `true`: Die Person hat bestätigt, dass ihre Praxis genau diese Zahlen für zu Hause genannt hat. Nur über 135/85 nötig; sonst und
+    /// bei früher gespeicherten Zielen leer.
+    var forHome: Bool?
 
     /// Die EINE Regel der App für „unter dem Ziel“: ein Wert ist erst darunter, wenn er kleiner ist als die Zahl vom Arzt.
     /// Strich, Farbe, Satz, Zählung, Bericht und PDF fragen alle hier; nirgends sonst wird mit dem Ziel verglichen.
@@ -74,11 +77,17 @@ struct TargetRange: Equatable, Codable, Sendable {
     /// „140/90“
     var numbers: String { "\(systolicBelow)/\(diastolicBelow)" }
 
-    /// Ab 135/85 gilt ein Mittel zu Hause als erhöht (`guide.threshold`). Höher darf ein Ziel für zu Hause nicht liegen, sonst stünde
-    /// „Im Ziel“ an Werten, die die eigene Anleitung erhöht nennt.
+    /// Ab 135/85 gilt ein Mittel zu Hause als erhöht (`guide.threshold`). Ein höheres Ziel gilt nur, wenn die Person bestätigt, dass es für
+    /// zu Hause genannt wurde. Sonst stünde „Im Ziel“ an Werten, die die eigene Anleitung erhöht nennt.
     static let homeLimit = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+    var isAboveHomeLimit: Bool { systolicBelow > Self.homeLimit.systolicBelow || diastolicBelow > Self.homeLimit.diastolicBelow }
     /// `false`: Das Ziel ist wohl für die Praxis gedacht (z. B. „unter 140/90“). Es bleibt gespeichert, wird aber nicht verglichen.
-    var isForHome: Bool { systolicBelow <= Self.homeLimit.systolicBelow && diastolicBelow <= Self.homeLimit.diastolicBelow }
+    var isForHome: Bool { !isAboveHomeLimit || forHome == true }
+
+    /// Dasselbe Ziel mit oder ohne die Bestätigung. Bis 135/85 braucht es keine.
+    func confirmed(_ isConfirmed: Bool) -> TargetRange {
+        TargetRange(systolicBelow: systolicBelow, diastolicBelow: diastolicBelow, forHome: isConfirmed && isAboveHomeLimit ? true : nil)
+    }
 
     /// Frühere Ablage aus der Zeit vor mehreren Personen; wird beim ersten Start übernommen.
     static let legacyKey = "pulsbuch.target"
@@ -404,11 +413,26 @@ enum Insights {
         }
     }
 
-    /// An wie vielen Tagen das Mittel dieser Tageszeit im Ziel lag, von wie vielen gemessenen. Verglichen wird ungerundet, wie überall.
+    static func hasVeryHigh(_ readings: [ReadingValue]) -> Bool {
+        readings.contains { isVeryHigh(systolic: $0.systolic, diastolic: $0.diastolic) }
+    }
+
+    /// Ist eine Tageszeit im Ziel? Ihr Mittel liegt darunter, und keine einzelne Messung war sehr hoch: 182/84, 110/70, 110/70 ist es nicht.
+    static func isInTarget(_ sitting: [ReadingValue], target: TargetRange) -> Bool {
+        guard let mean = average(sitting) else { return false }
+        return target.check(mean).isUnder && !hasVeryHigh(sitting)
+    }
+
+    /// Das Urteil über die neueste Tageszeit. `nil` = keines: Das Mittel läge im Ziel, aber eine Messung darin war sehr hoch.
+    static func verdict(_ sitting: Sitting, target: TargetRange) -> Bool? {
+        guard target.check(sitting.mean).isUnder else { return false }
+        return hasVeryHigh(sitting.readings) ? nil : true
+    }
+
+    /// An wie vielen Tagen diese Tageszeit im Ziel lag, von wie vielen gemessenen. Verglichen wird ungerundet, wie überall.
     static func daysInTarget(_ readings: [ReadingValue], _ part: Daypart, target: TargetRange, calendar: Calendar = .current) -> (hits: Int, days: Int) {
         let grouped = Dictionary(grouping: readings.filter { $0.daypart == part }) { calendar.startOfDay(for: $0.date) }
-        let means = grouped.values.compactMap { average($0) }
-        return (means.filter { target.check($0).isUnder }.count, means.count)
+        return (grouped.values.filter { isInTarget($0, target: target) }.count, grouped.count)
     }
 
     /// „20 von 28 Tagen im Ziel“. Auf dem Bildschirm in zwei Zeilen, im PDF in einer.

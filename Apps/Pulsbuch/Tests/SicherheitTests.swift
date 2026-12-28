@@ -74,6 +74,32 @@ final class SicherheitTests: XCTestCase {
         XCTAssertEqual(People(defaults: defaults).active.homeTarget, home)
     }
 
+    /// Ein höheres Ziel gilt erst, wenn die Person es für zu Hause bestätigt. Früher gespeicherte Ziele sind nicht bestätigt.
+    @MainActor
+    func testHigherTargetCountsOnlyWhenConfirmed() throws {
+        let entered = TargetRange(systolicBelow: 145, diastolicBelow: 85)
+        XCTAssertFalse(entered.isForHome)
+        XCTAssertTrue(entered.confirmed(true).isForHome)
+        XCTAssertEqual(entered.confirmed(true).confirmed(false), entered)
+        XCTAssertEqual(home.confirmed(true), home, "Bis 135/85 ist nichts zu bestätigen")
+
+        let old = try JSONDecoder().decode(TargetRange.self, from: Data(#"{"systolicBelow":140,"diastolicBelow":90}"#.utf8))
+        XCTAssertEqual(old, practice)
+        XCTAssertFalse(old.isForHome)
+
+        let defaults = try freshDefaults()
+        let people = People(defaults: defaults)
+        people.setTarget(entered, for: Person.mainID)
+        XCTAssertEqual(people.active.practiceReason, T("goal.practice.today", "145/85"))
+        XCTAssertEqual(MeView.goalNote(people.active, hasSeveral: false), "", "Keine leere Zeile")
+        people.setTarget(entered.confirmed(true), for: Person.mainID)
+        let again = People(defaults: defaults).active
+        XCTAssertEqual(again.homeTarget?.numbers, "145/85", "Die Bestätigung bleibt gespeichert")
+        XCTAssertNil(again.practiceReason)
+        XCTAssertEqual(MeView.goalNote(again, hasSeveral: false), T("me.goal.note"))
+        XCTAssertEqual(again.homeTarget?.check(systolic: 142, diastolic: 80).isUnder, true)
+    }
+
     func testPracticeTargetInPDFIsNotCompared() throws {
         let readings = [value(date(14, 7), 138, 88)]
         func text(_ target: TargetRange?) throws -> String {
@@ -97,8 +123,11 @@ final class SicherheitTests: XCTestCase {
             for key in ["q.target.home", "goal.practice"] { XCTAssertTrue(try XCTUnwrap(texts[key]).lowercased().contains(word), "\(code) \(key)") }
             XCTAssertTrue(try XCTUnwrap(texts["goal.practice"]).contains("135/85"), code)
             XCTAssertTrue(try XCTUnwrap(texts["goal.practice.today"]).contains("%@"), code)
-            // Schwangerschaft: eigene, niedrigere Grenzen.
-            XCTAssertTrue(try XCTUnwrap(texts["guide.pregnancy"]).contains("160/110"), code)
+            // Schwangerschaft: die Grenze für zu Hause, nie die aus der Praxis.
+            let pregnancy = try XCTUnwrap(texts["guide.pregnancy"])
+            XCTAssertTrue(pregnancy.contains("135/85"), code)
+            XCTAssertTrue(pregnancy.contains("160/110"), code)
+            XCTAssertFalse(pregnancy.contains("140/90"), code)
         }
     }
 
@@ -123,10 +152,21 @@ final class SicherheitTests: XCTestCase {
         for code in LanguageChoice.codes {
             let texts = try table(code)
             XCTAssertTrue(try XCTUnwrap(texts["veryhigh.emergency"]).contains("%@"), code)
-            for key in ["veryhigh.emergency", "veryhigh.emergency.local"] {
+            XCTAssertEqual(try XCTUnwrap(texts["veryhigh.emergency.place"]).components(separatedBy: "%@").count, 3, "\(code): Land und Nummer")
+            for key in ["veryhigh.emergency", "veryhigh.emergency.local", "veryhigh.emergency.place"] {
                 XCTAssertNil(try XCTUnwrap(texts[key]).rangeOfCharacter(from: .decimalDigits), "\(code) \(key)")
             }
         }
+    }
+
+    /// Neben der Nummer steht ihr Land, und was auf Reisen gilt. Ohne Nummer steht dort nichts.
+    func testEmergencyNumberNamesItsCountry() throws {
+        for (region, number) in ["CH": "144", "DE": "112", "GB": "999"] {
+            let country = try XCTUnwrap(LanguageChoice.locale.localizedString(forRegionCode: region))
+            XCTAssertEqual(EmergencyCall.place(region: region), T("veryhigh.emergency.place", country, number))
+        }
+        XCTAssertNil(EmergencyCall.place(region: "JP"))
+        XCTAssertNil(EmergencyCall.place(region: nil))
     }
 
     // MARK: N3, Apples Datenschutz-Datei
@@ -199,6 +239,20 @@ final class SicherheitTests: XCTestCase {
         XCTAssertNotNil(Insights.veryHigh(readings, now: date(14, 7, 7)))
     }
 
+    /// Eine Tageszeit mit sehr hohem Einzelwert zählt nirgends als „Im Ziel“, auch wenn ihr Mittel darunter liegt.
+    func testVeryHighReadingIsNeverInTarget() throws {
+        let high = [value(date(14, 7), 182, 84), value(date(14, 7, 3), 110, 70), value(date(14, 7, 6), 110, 70)]
+        let calm = [value(date(13, 7), 128, 80), value(date(13, 7, 3), 126, 78)]
+        XCTAssertFalse(Insights.isInTarget(high, target: home))
+        XCTAssertTrue(Insights.isInTarget(calm, target: home))
+        let found = Insights.daysInTarget(high + calm, .morning, target: home, calendar: calendar)
+        XCTAssertEqual(found.hits, 1)
+        XCTAssertEqual(found.days, 2)
+        XCTAssertNil(Insights.verdict(try XCTUnwrap(Insights.newestSitting(high, calendar: calendar)), target: home))
+        XCTAssertEqual(Insights.verdict(try XCTUnwrap(Insights.newestSitting(calm, calendar: calendar)), target: home), true)
+        XCTAssertEqual(HistoryDay.days(high + calm, calendar: calendar).map { $0.misses(home) }, [true, false])
+    }
+
     /// An Tagen mit sehr hohem Wert: keine Feier, kein Abzeichen, keine Bewertungsfrage.
     @MainActor
     func testQuietDay() {
@@ -241,6 +295,18 @@ final class SicherheitTests: XCTestCase {
         let a = candidate("a", date(14, 7)), copy = candidate("copy", date(14, 7))
         XCTAssertEqual(HealthMerge.toImport([a, copy], known: [], ignored: []).map(\.id), ["a"])
         XCTAssertEqual(HealthMerge.toImport([copy], known: [known("a", a.date)], ignored: []), [])
+    }
+
+    /// Zwei Apps legen dieselbe Messung ab: Ist eine gelöscht, berichtigt oder zugeordnet, kommt die andere nicht als neue herein.
+    func testDeletedCopyStaysDeleted() {
+        let a = candidate("a", date(14, 7)), copy = candidate("copy", date(14, 7)), other = candidate("b", date(14, 9))
+        for order in [[a, copy, other], [copy, a, other]] {
+            XCTAssertEqual(HealthMerge.toImport(order, known: [], ignored: ["a"]).map(\.id), ["b"], "gelöscht")
+            var corrected = known("a", date(14, 7, 5))
+            corrected.systolic = 130
+            XCTAssertEqual(HealthMerge.toImport(order, known: [corrected], ignored: []).map(\.id), ["b"], "berichtigt")
+            XCTAssertEqual(HealthMerge.plan(order, known: [], ignored: [], matched: ["a"]).fresh.map(\.id), ["b"], "zugeordnet")
+        }
     }
 
     @MainActor

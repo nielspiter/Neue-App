@@ -12,6 +12,11 @@ enum HealthMerge {
         var diastolic: Int
         var pulse: Int
         var utcOffset: Int?
+
+        /// Gleiche Werte im selben Augenblick: dieselbe Messung.
+        func isSame(_ upper: Int, _ lower: Int, at moment: Date) -> Bool {
+            systolic == upper && diastolic == lower && abs(date.timeIntervalSince(moment)) < 1
+        }
     }
 
     /// Schon vorhandene Messung, gegen die geprüft wird.
@@ -44,6 +49,9 @@ enum HealthMerge {
     /// - Gleiche Werte im selben Augenblick sind eine einzige: Eine andere App hat sie doppelt oder unter neuer Kennung abgelegt.
     static func plan(_ candidates: [Candidate], known: [Known], ignored: Set<String>, matched: Set<String>) -> Plan {
         let knownIDs = Set(known.map(\.healthID))
+        // Steht dieselbe Messung zweimal in Apple Health und ist eine davon übernommen, gelöscht oder zugeordnet, ist die andere es auch.
+        // So bleibt Gelöschtes gelöscht, auch wenn die Messung in der App vorher berichtigt wurde.
+        let settled = candidates.filter { knownIDs.contains($0.id) || ignored.contains($0.id) || matched.contains($0.id) }
         let imported = known.filter { !$0.healthID.isEmpty }
         let byHand = known.filter(\.healthID.isEmpty)
         var seen = Set<String>()
@@ -52,8 +60,9 @@ enum HealthMerge {
             guard !knownIDs.contains(item.id), !ignored.contains(item.id), seen.insert(item.id).inserted else { continue }
             let pulse = item.pulse > 0 ? item.pulse : nil
             guard Insights.check(systolic: item.systolic, diastolic: item.diastolic, pulse: pulse) == .ok else { continue }
-            let isTwin = imported.contains { $0.systolic == item.systolic && $0.diastolic == item.diastolic && isSameMoment($0.date, item.date) }
-                || open.contains { $0.systolic == item.systolic && $0.diastolic == item.diastolic && isSameMoment($0.date, item.date) }
+            let isTwin = imported.contains { item.isSame($0.systolic, $0.diastolic, at: $0.date) }
+                || open.contains { item.isSame($0.systolic, $0.diastolic, at: $0.date) }
+                || (!matched.contains(item.id) && settled.contains { item.isSame($0.systolic, $0.diastolic, at: $0.date) })
             if !isTwin { open.append(item) }
         }
         // Jeder Eintrag von Hand bekommt höchstens eine Messung. Eine früher zugeordnete geht vor, sonst fiele nun die andere weg.
@@ -74,8 +83,6 @@ enum HealthMerge {
         result.fresh = open.filter { !result.matched.contains($0.id) && !matched.contains($0.id) }
         return result
     }
-
-    private static func isSameMoment(_ first: Date, _ second: Date) -> Bool { abs(first.timeIntervalSince(second)) < 1 }
 }
 
 /// Apple Health in beide Richtungen, beides ab Werk aus und einzeln schaltbar. Alles geschieht auf dem iPhone.
