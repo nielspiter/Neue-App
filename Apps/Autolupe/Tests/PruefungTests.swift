@@ -1049,7 +1049,7 @@ final class PruefungTests: XCTestCase {
         for (name, key, action) in [("Motorkontrollleuchte", "engine", "result.warnings.off"), ("Airbag", "airbag", "result.warnings.off"), ("Gurtstraffer", "airbag", "result.warnings.off"),
                                     ("Airbag fault, service required", "airbag", "result.warnings.off"), ("ABS", "stability", "result.warnings.off"), ("ESP", "stability", "result.warnings.off"),
                                     ("ESP aus", "stabilityOff", "lamp.settle"), ("ESP off", "stabilityOff", "lamp.settle"), ("Reifendruck", "tire", "lamp.settle"),
-                                    ("Bremsbelag", "pads", "lamp.settle"), ("Partikelfilter", "exhaust", "lamp.settle"), ("Vorglühanlage", "exhaust", "lamp.settle"),
+                                    ("Bremsbelag", "pads", "lamp.settle"), ("Partikelfilter", "exhaust", "lamp.settle"), ("Vorglühanlage", "glow", "result.warnings.off"),
                                     ("Lenkung", "drivetrain", "lamp.settle"), ("Getriebe", "drivetrain", "lamp.settle"), ("Hochvoltsystem", "drivetrain", "lamp.settle"),
                                     ("Zahnriemen", "drivetrain", "lamp.settle"), ("Abblendlicht defekt", "bulb", "lamp.settle"), ("Bremslicht defekt", "bulb", "lamp.settle"),
                                     ("Schildkröte", "charge", "lamp.settle")] {
@@ -1078,6 +1078,78 @@ final class PruefungTests: XCTestCase {
             XCTAssertEqual(LampSign(name: name, color: "yellow").level, .stop, name)
         }
         XCTAssertEqual(LampSign(name: "Remote battery low", color: "yellow").note, .info)
+    }
+
+    /// K1: Eine Verneinung macht aus „laden“ das Gegenteil. Sie darf nie zum Rat werden.
+    func testNegationNeverBecomesAdvice() {
+        for name in ["Hochvoltbatterie nicht laden", "Akku nicht laden", "Do not recharge battery", "Do not charge battery", "EV battery low, do not charge", "Ne pas recharger la batterie",
+                     "No recargar la batería de tracción", "Non ricaricare la batteria di trazione", "Não recarregar a bateria", "Batterij niet opladen", "Nie ładować baterii trakcyjnej"] {
+            for color in [nil, "red", "yellow", "white"] {
+                for kind in [nil, LampKind.refill, .indicator] {
+                    XCTAssertNotEqual(LampSign(name: name, color: color, kind: kind).advice, .charge, name)
+                    XCTAssertNil(LampSign(name: name, color: color, kind: kind).note, name)
+                }
+            }
+        }
+        for name in ["Nicht tanken", "Do not refuel", "Ne pas faire le plein", "Do not open hood", "Motorhaube nicht offen", "Não abrir o capô"] {
+            for color in [nil, "red", "yellow"] { XCTAssertNil(LampSign(name: name, color: color).note, name) }
+        }
+        XCTAssertEqual(LampSign(name: "No fuel", color: "yellow").note, .refill)
+        XCTAssertEqual(LampSign(name: "Tür nicht geschlossen", color: "red").note, .opening)
+    }
+
+    /// K2, K4: Kamera, Steller und Vorglühen sind keine Glühbirne.
+    @MainActor
+    func testLightControlsAndGlowPlugAreNoBulb() throws {
+        for (name, key) in [("Fernlichtassistent Störung", "exhaust"), ("Scheinwerfer Leuchtweite", "exhaust"), ("Leuchtweitenregulierung", "exhaust"), ("Kurvenlicht defekt", "exhaust"),
+                            ("High beam assist fault", "exhaust"), ("Headlight levelling fault", "exhaust"), ("Asystent świateł awaria", "exhaust"), ("Bochtverlichting defect", "exhaust"),
+                            ("Vorglühlampe", "glow"), ("Vorglühen blinkt", "glow"), ("Glow plug", "glow"), ("Préchauffage", "glow"), ("Spia candelette", "glow"),
+                            ("Abblendlicht defekt", "bulb"), ("Glühlampe defekt", "bulb"), ("Nebelscheinwerfer defekt", "bulb")] {
+            let (store, id) = interior([(name, "yellow", "other")])
+            XCTAssertEqual(store.inspection(id)?.lampHint(name), "lamp.\(key).hint", name)
+        }
+        XCTAssertEqual(LampSign(name: "Vorglühlampe", color: "red").level, .look, "wie die Vorglühanlage")
+    }
+
+    /// K3, K4: der wichtige Teil steht in jeder Sprache da.
+    func testTyreAndGlowSentencesNameTheDanger() throws {
+        for (language, flat, flashes) in [("de", "platt: nicht fahren", "blinkt"), ("en", "flat: do not drive", "flashes"), ("fr", "à plat : ne roulez pas", "clignote"),
+                                          ("es", "desinflado: no conduzcas", "parpadea"), ("it", "a terra: non guidare", "lampeggia"), ("pt", "em baixo: não conduza", "piscar"),
+                                          ("nl", "lek: niet rijden", "knippert"), ("pl", "bez powietrza: nie jedź", "miga")] {
+            let texts = try table(language)
+            XCTAssertTrue(try XCTUnwrap(texts["lamp.tire.hint"]).contains(flat), language)
+            XCTAssertTrue(try XCTUnwrap(texts["lamp.glow.hint"]).contains(flashes), language)
+        }
+        for name in ["Reifenpanne", "Flat tyre"] { XCTAssertEqual(LampSign(name: name, color: "yellow").advice, .tire, name) }
+    }
+
+    /// K5: leeres Elektroauto, weitere Namen. Ohne Fahrakku im Namen bleibt es die Starterbatterie.
+    func testMoreNamesForALowDriveBattery() {
+        for name in ["HV battery low", "Charge battery soon", "Batteria di trazione scarica", "Niski poziom baterii trakcyjnej", "High voltage battery low", "Ladezustand niedrig",
+                     "Batterie haute tension faible", "Batería de tracción descargada"] {
+            let sign = LampSign(name: name, color: "yellow")
+            XCTAssertEqual(sign.level, .check, name)
+            XCTAssertEqual(sign.advice, .charge, name)
+            XCTAssertNil(sign.note, name)
+            XCTAssertGreaterThanOrEqual(LampSign(name: name, color: "red").level.rawValue, WarningLamp.Level.look.rawValue, name)
+        }
+        for name in ["Battery voltage low", "Batteria scarica", "Low battery charge", "Batterie déchargée", "HV battery fault", "HV battery coolant low"] {
+            XCTAssertEqual(LampSign(name: name, color: name == "HV battery fault" ? "red" : "yellow").level, .stop, name)
+        }
+    }
+
+    /// K6: fehlende Wörter aus der Messung des Prüfers und eigene.
+    func testMissingDoorBeltAndTankWords() {
+        for name in ["Auto mit offenen Türen", "Türwarnleuchte", "Frunk", "Frunk open", "Porta-malas", "Porta-malas aberto"] { XCTAssertEqual(LampSign(name: name, color: "red").note, .opening, name) }
+        for name in ["Gurtwarner", "Gurtwarner Beifahrer", "Rücksitzgurt", "Rücksitzgurte"] { XCTAssertEqual(LampSign(name: name, color: "red").note, .belt, name) }
+        for name in ["Restreichweite", "Diesel", "Gas low", "Faire le plein", "Fare rifornimento", "Gazole bas"] {
+            XCTAssertEqual(LampSign(name: name, color: "yellow").note, .refill, name)
+            XCTAssertEqual(LampSign(name: name, color: "red").level, .check, name)
+        }
+        for name in ["Gas", "Gasgeruch", "Rauch aus Frunk", "Diesel leak", "Water in diesel", "Diesel exhaust fluid low", "Rücksitzgurt Airbag"] {
+            for color in [nil, "red", "yellow"] { XCTAssertNil(LampSign(name: name, color: color).note, name) }
+        }
+        for name in ["Sedile riscaldato", "Podgrzewanie fotela"] { XCTAssertEqual(LampSign(name: name, color: "yellow").note, .info, name) }
     }
 
     /// J7: Komfort und Erinnerungen in acht Sprachen.

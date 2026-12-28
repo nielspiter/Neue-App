@@ -70,7 +70,7 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
   zweimal: Die ernstere Leuchte gilt. Offene Fragen stehen auch auf der Checkliste zur Probefahrt. Sollwerte: Tabelle des Prüfers in `testEveryCommonLamp`.
 - **Tür, Gurt, Tank (Lauf 7):** `LampWords` vergleicht ganze Wörter. Ein Wort nennt das Teil, jedes andere muss auf der Füllwortliste stehen; ein fremdes Wort („Seitenairbag Tür“) hebt die Entwarnung auf.
 - **Motorleuchte (Lauf 7):** Sagt der Name „blinkt“ oder „Zündaussetzer“, ist es ein Stopp. Sonst fragt die App „Blinkt sie?“ (ein Tipp). Ja = Stopp, übersteht weitere Fotos; Nein entwarnt nicht.
-- **Sätze je Gruppe (Lauf 7):** `LampAdvice` wählt nach dem Namen einen festen Satz und den passenden Knopf. Er ändert nie die Stufe. Leeres Elektroauto in Gelb = laden.
+- **Sätze je Gruppe (Lauf 7):** `LampAdvice` wählt nach dem Namen einen festen Satz und den passenden Knopf. Er ändert nie die Stufe. Leeres Elektroauto in Gelb = laden; eine Verneinung („nicht laden“) schließt das aus. Leuchtweite, Kurvenlicht und Lichtassistenten sind keine Birne, Vorglühen hat einen eigenen Satz.
 - **Weiteres Foto (28.12.):** löscht keine gesehene Gefahr. Reifen je Achse zusammengeführt, je Achse gilt der niedrigste Wert (`GarageStore.merged`);
   heraus geht es nur durch „nachgemessen“, „Stimmt nicht“ oder „ging aus“. Ein klarer Fund ergibt ab 9 fertigen Stationen auch bei Lücken ein Urteil, im Vergleich aber keinen Vorteil.
 - **Derselbe Schaden (28.12.):** `Damage` legt gleiche Funde zweier Stationen zusammen (höherer Betrag); im Zweifel, auch bei zwei Bauteilen einer Ecke, fragt die App und zählt bis zur Antwort einmal.

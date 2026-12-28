@@ -522,7 +522,7 @@
 "lamp.airbag.hint" = "The airbag or belt tensioner may not work in a crash. Have it repaired before you buy.";
 "lamp.stability.hint" = "ABS or ESP may not be working. Brake carefully and have it checked before you buy.";
 "lamp.stabilityOff.hint" = "Often just switched off with the button. Press the button. If it stays on, have it checked.";
-"lamp.tire.hint" = "Check the tyre pressure and reset the display. If it comes back, a tyre is leaking or a sensor is faulty.";
+"lamp.tire.hint" = "If a tyre is flat: do not drive. Check the tyre pressure and reset the display. If it comes back, a tyre is leaking or a sensor is faulty.";
 "lamp.pads.hint" = "The brake pads are due. Have them checked before the test drive and settle the price before you buy.";
 "lamp.exhaust.hint" = "This can get expensive. Have a workshop check it before you buy.";
 "lamp.drivetrain.hint" = "Have a workshop check it before the test drive.";
@@ -533,3 +533,4 @@
 "lamp.blink.no" = "No, it stays lit";
 "lamp.blink.undo" = "Not flashing after all";
 "stop.blink" = "Engine light flashing: %@. Stop safely, switch off the engine, do not drive on. Otherwise the catalytic converter can overheat.";
+"lamp.glow.hint" = "If it does not go out or it flashes, there is usually a fault. Have a workshop read the fault memory before you buy.";

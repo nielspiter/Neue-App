@@ -522,7 +522,7 @@
 "lamp.airbag.hint" = "Airbag oder Gurtstraffer können bei einem Unfall ausfallen. Vor dem Kauf reparieren lassen.";
 "lamp.stability.hint" = "ABS oder ESP regelt vielleicht nicht. Vorsichtig bremsen und vor dem Kauf prüfen lassen.";
 "lamp.stabilityOff.hint" = "Oft nur mit der Taste abgeschaltet. Taste drücken. Bleibt sie an, prüfen lassen.";
-"lamp.tire.hint" = "Reifendruck prüfen und Anzeige zurücksetzen. Kommt sie wieder, ist ein Reifen undicht oder ein Sensor defekt.";
+"lamp.tire.hint" = "Ist ein Reifen platt: nicht fahren. Sonst Reifendruck prüfen und Anzeige zurücksetzen. Kommt sie wieder, ist ein Reifen undicht oder ein Sensor defekt.";
 "lamp.pads.hint" = "Die Bremsbeläge sind fällig. Vor der Probefahrt prüfen lassen und den Preis vor dem Kauf klären.";
 "lamp.exhaust.hint" = "Das kann teuer werden. Vor dem Kauf in der Werkstatt prüfen lassen.";
 "lamp.drivetrain.hint" = "Vor der Probefahrt in der Werkstatt prüfen lassen.";
@@ -533,3 +533,4 @@
 "lamp.blink.no" = "Nein, sie leuchtet dauerhaft";
 "lamp.blink.undo" = "Blinkt doch nicht";
 "stop.blink" = "Motorleuchte blinkt: %@. Sicher anhalten, Motor aus, nicht weiterfahren. Sonst kann der Katalysator überhitzen.";
+"lamp.glow.hint" = "Geht sie nicht aus oder blinkt sie, liegt meist ein Defekt vor. Vor dem Kauf in der Werkstatt den Fehlerspeicher auslesen lassen.";

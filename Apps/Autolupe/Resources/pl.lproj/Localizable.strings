@@ -522,7 +522,7 @@
 "lamp.airbag.hint" = "Poduszka powietrzna lub napinacz pasa może nie zadziałać przy wypadku. Zleć naprawę przed zakupem.";
 "lamp.stability.hint" = "ABS lub ESP może nie działać. Hamuj ostrożnie i zleć sprawdzenie przed zakupem.";
 "lamp.stabilityOff.hint" = "Często tylko wyłączone przyciskiem. Naciśnij przycisk. Jeśli świeci dalej, zleć sprawdzenie.";
-"lamp.tire.hint" = "Sprawdź ciśnienie w oponach i zresetuj wskaźnik. Jeśli wróci, opona traci powietrze lub czujnik jest uszkodzony.";
+"lamp.tire.hint" = "Jeśli opona jest bez powietrza: nie jedź. Sprawdź ciśnienie w oponach i zresetuj wskaźnik. Jeśli wróci, opona traci powietrze lub czujnik jest uszkodzony.";
 "lamp.pads.hint" = "Klocki hamulcowe są do wymiany. Zleć ich sprawdzenie przed jazdą próbną i ustal cenę przed zakupem.";
 "lamp.exhaust.hint" = "To może być drogie. Przed zakupem zleć sprawdzenie w warsztacie.";
 "lamp.drivetrain.hint" = "Przed jazdą próbną zleć sprawdzenie w warsztacie.";
@@ -533,3 +533,4 @@
 "lamp.blink.no" = "Nie, świeci stale";
 "lamp.blink.undo" = "Jednak nie miga";
 "stop.blink" = "Kontrolka silnika miga: %@. Zatrzymaj się bezpiecznie, wyłącz silnik, nie jedź dalej. Inaczej katalizator może się przegrzać.";
+"lamp.glow.hint" = "Jeśli nie gaśnie lub miga, zwykle jest usterka. Przed zakupem zleć w warsztacie odczyt pamięci błędów.";

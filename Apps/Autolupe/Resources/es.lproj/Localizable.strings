@@ -522,7 +522,7 @@
 "lamp.airbag.hint" = "El airbag o el pretensor puede fallar en un accidente. Haz que lo reparen antes de comprar.";
 "lamp.stability.hint" = "Puede que el ABS o el ESP no funcione. Frena con cuidado y haz que lo revisen antes de comprar.";
 "lamp.stabilityOff.hint" = "A menudo solo está desactivado con el botón. Púlsalo. Si sigue encendido, haz que lo revisen.";
-"lamp.tire.hint" = "Comprueba la presión de los neumáticos y reinicia el aviso. Si vuelve, un neumático pierde aire o falla un sensor.";
+"lamp.tire.hint" = "Si un neumático está desinflado: no conduzcas. Comprueba la presión de los neumáticos y reinicia el aviso. Si vuelve, un neumático pierde aire o falla un sensor.";
 "lamp.pads.hint" = "Toca cambiar las pastillas de freno. Haz que las revisen antes de la prueba y aclara el precio antes de comprar.";
 "lamp.exhaust.hint" = "Puede salir caro. Haz que lo revise un taller antes de comprar.";
 "lamp.drivetrain.hint" = "Haz que lo revise un taller antes de la prueba de conducción.";
@@ -533,3 +533,4 @@
 "lamp.blink.no" = "No, está fijo";
 "lamp.blink.undo" = "Al final no parpadea";
 "stop.blink" = "El testigo del motor parpadea: %@. Para en un lugar seguro, apaga el motor y no sigas. Si no, el catalizador puede sobrecalentarse.";
+"lamp.glow.hint" = "Si no se apaga o parpadea, suele haber una avería. Haz que un taller lea la memoria de averías antes de comprar.";

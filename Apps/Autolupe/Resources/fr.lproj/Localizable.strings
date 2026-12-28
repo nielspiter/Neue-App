@@ -522,7 +522,7 @@
 "lamp.airbag.hint" = "L'airbag ou le prétensionneur peut ne pas fonctionner en cas d'accident. Faites réparer avant l'achat.";
 "lamp.stability.hint" = "L'ABS ou l'ESP ne fonctionne peut-être pas. Freinez prudemment et faites vérifier avant l'achat.";
 "lamp.stabilityOff.hint" = "Souvent simplement désactivé avec la touche. Appuyez dessus. S'il reste allumé, faites vérifier.";
-"lamp.tire.hint" = "Vérifiez la pression des pneus et réinitialisez l'affichage. S'il revient, un pneu fuit ou un capteur est défectueux.";
+"lamp.tire.hint" = "Si un pneu est à plat : ne roulez pas. Vérifiez la pression des pneus et réinitialisez l'affichage. S'il revient, un pneu fuit ou un capteur est défectueux.";
 "lamp.pads.hint" = "Les plaquettes de frein sont à changer. Faites-les vérifier avant l'essai et clarifiez le prix avant l'achat.";
 "lamp.exhaust.hint" = "Cela peut coûter cher. Faites vérifier par un garage avant l'achat.";
 "lamp.drivetrain.hint" = "Faites vérifier par un garage avant l'essai.";
@@ -533,3 +533,4 @@
 "lamp.blink.no" = "Non, il reste allumé en continu";
 "lamp.blink.undo" = "Ne clignote pas finalement";
 "stop.blink" = "Voyant moteur clignotant : %@. Arrêtez-vous en sécurité, coupez le moteur, ne repartez pas. Sinon le catalyseur peut surchauffer.";
+"lamp.glow.hint" = "S'il ne s'éteint pas ou s'il clignote, il y a le plus souvent un défaut. Faites lire la mémoire des défauts par un garage avant l'achat.";
