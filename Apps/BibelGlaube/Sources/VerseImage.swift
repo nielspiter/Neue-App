@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
-import CoreTransferable
-import UniformTypeIdentifiers
+import LinkPresentation
 import PhotoCore
 
 /// Vers als Bild zum Teilen: oben im Dunkelblau der Vers in der Leseschrift, darunter Stelle und Ausgabe, unten frei das Buch (dieselben
@@ -124,35 +123,70 @@ struct VerseImage: Hashable, Sendable {
     }
 }
 
-extension VerseImage: Transferable {
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .jpeg) { image in
-            guard let data = image.render()?.jpegData(compressionQuality: 0.92) else { throw CocoaError(.fileWriteUnknown) }
-            return data
-        }
-        .suggestedFileName("Lucevia.jpg")
-    }
-}
-
 /// „Teilen“ mit Auswahl: als Text oder als Bild. Passt der Text auf kein Bild, teilt der Knopf gleich den Text.
 struct VerseShare<Sign: View>: View {
     let text: String
     let image: VerseImage?
     @ViewBuilder let sign: Sign
+    @State private var picture: SharedPicture?
 
     var body: some View {
         if let image {
             Menu {
-                ShareLink(item: image, preview: SharePreview(image.source)) { Label(T("share.image"), systemImage: "photo") }
+                Button {
+                    picture = image.render().map { SharedPicture(image: $0, title: image.source) }
+                } label: { Label(T("share.image"), systemImage: "photo") }
                 ShareLink(item: text) { Label(T("share.text"), systemImage: "text.quote") }
             } label: {
                 sign
             }
             .accessibilityLabel(T("action.share"))
+            .sheet(item: $picture) { PictureSheet(picture: $0).presentationDetents([.medium, .large]).ignoresSafeArea() }
         } else {
             ShareLink(item: text) { sign }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("action.share"))
+        }
+    }
+}
+
+struct SharedPicture: Identifiable {
+    let id = UUID()
+    let image: UIImage
+    let title: String
+}
+
+/// Teilen-Blatt des iPhones für das Bild. „Bild sichern“ fehlt mit Absicht: Lucevia greift nicht auf Fotos zu (Datenschutz-Seite), und ohne
+/// die Erlaubnis dafür bräche iOS die App dort ab.
+struct PictureSheet: UIViewControllerRepresentable {
+    let picture: SharedPicture
+    static let left: [UIActivity.ActivityType] = [.saveToCameraRoll, .assignToContact]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: [Item(picture)], applicationActivities: nil)
+        controller.excludedActivityTypes = Self.left
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+
+    /// Das Bild mit „Psalm 23,1 · Lutherbibel 1912“ als Titel im Blatt.
+    private final class Item: NSObject, UIActivityItemSource {
+        private let picture: SharedPicture
+
+        init(_ picture: SharedPicture) { self.picture = picture }
+
+        func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { picture.image }
+
+        func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? { picture.image }
+
+        func activityViewController(_ controller: UIActivityViewController, subjectForActivityType type: UIActivity.ActivityType?) -> String { picture.title }
+
+        func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
+            let data = LPLinkMetadata()
+            data.title = picture.title
+            data.imageProvider = NSItemProvider(object: picture.image)
+            return data
         }
     }
 }

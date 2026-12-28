@@ -994,6 +994,13 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertNil(VerseImage.make([], in: .luther1912))
     }
 
+    /// „Weder Kamera noch Fotos“ gilt weiter: Das Teilen-Blatt bietet kein „Bild sichern“ an, und die App fragt nie nach den Fotos.
+    func testSharingAnImageNeverTouchesThePhotos() {
+        XCTAssertTrue(PictureSheet.left.contains(.saveToCameraRoll))
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "NSPhotoLibraryAddUsageDescription"))
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "NSPhotoLibraryUsageDescription"))
+    }
+
     /// Erster Start: keine Pflichtfragen. Wer früher mitten im Fragebogen aufgehört hat, landet auch in der App.
     func testNoRequiredQuestions() throws {
         let suite = "bibel.start.\(UUID().uuidString)"

@@ -1,3 +1,2 @@
 "CFBundleDisplayName" = "Lucevia";
 "NSCameraUsageDescription" = "Aparat służy tylko do zdjęć robionych w aplikacji.";
-"NSPhotoLibraryAddUsageDescription" = "Lucevia zapisuje obraz z wersetem w Twoich zdjęciach tylko wtedy, gdy wybierzesz to przy udostępnianiu. Aplikacja nie odczytuje innych zdjęć.";

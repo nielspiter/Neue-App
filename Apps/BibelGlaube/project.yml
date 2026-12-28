@@ -41,8 +41,6 @@ targets:
         CFBundleDisplayName: "Lucevia"
         # Apple verlangt den Text, weil der gemeinsame Kern Kamera-Code enthält (Fehler 90683).
         NSCameraUsageDescription: "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden."
-        # Pflicht, weil „Bild sichern“ im Teilen-Blatt sonst abstürzt. Nur Schreiben, keine Fotos lesen.
-        NSPhotoLibraryAddUsageDescription: "Lucevia sichert ein Vers-Bild nur dann in deinen Fotos, wenn du es beim Teilen auswählst. Andere Fotos liest die App nicht."
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de

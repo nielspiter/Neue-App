@@ -1,3 +1,2 @@
 "CFBundleDisplayName" = "Lucevia";
 "NSCameraUsageDescription" = "De camera wordt alleen gebruikt voor foto’s die in de app worden gemaakt.";
-"NSPhotoLibraryAddUsageDescription" = "Lucevia bewaart een afbeelding met een vers alleen in je foto’s als je dat bij het delen kiest. De app leest geen andere foto’s.";
