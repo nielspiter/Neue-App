@@ -185,3 +185,57 @@ Stand `810a826334d369db7a19b20f656f01be89b59463`, verglichen mit `7cb645442`. Nu
 - Fachperson: Protein 1,0 g je kg (Grundwert 0,8) und stillend 1,2; Eisen für 16- bis 18-Jährige; Grenze 51 Jahre; 40-mg-Hinweis (EFSA 15 bis 17 Jahre: 35). Originale von DGE und EFSA weiter nicht erreicht.
 - Am Gerät: Tageswechsel, Mitteilungen, Kauf, echte KI-Antworten.
 - Wartet auf Fotos: Wochendosis, Schwangerschaft, Algen, ohne KI-Adresse.
+
+## 28.12., Funktion nach Lauf 2
+
+Stand `d31826bc158f7486e11b70f0cbaf1b89267c3f37`, verglichen mit `810a826334d369db7a19b20f656f01be89b59463`. Nur Funktion: Quelltext gelesen, Rechenteile unter Linux übersetzt und nachgerechnet, Vermittler-Tests und Textprüfung ausgeführt.
+
+**Urteil: bestanden.** Schwer: keine. Mittel: keine. N1 bis N6 sind behoben, es bleiben fünf kleine Punkte.
+
+### N1 bis N6
+
+| Nr. | Ergebnis | Beleg |
+| --- | --- | --- |
+| N1 „gut“ neben „unklar“ | behoben, Rest siehe P2 | 20000 Zufallstage mit Algen, Tablette und mehreren Mahlzeiten: Teller, Woche und Export ohne Widerspruch, kein Teller „gut“ an einem unklaren Tag. 360 µg plus Tablette: Teller „unklar“, kein Satz „gut durch deine Ergänzung“ |
+| N2 Zusätze am Drink | behoben, Rest siehe P3 | „Hafermilch mit Calcium und B12“ zählt 240 mg und 0,76 µg; „ohne B12“, „nicht angereichert“ und „B12-Tablette“ zählen nicht mit; alle 1252 Wörter der Listen finden ihr Lebensmittel |
+| N3 grüne Bohnen | behoben | „grüner Bohnensalat“ wird genannt statt gerechnet, „weiße Bohnen“ zählen weiter |
+| N4 Umschalten | behoben für neue Haken, Rest siehe P1 | 5000 Zufallstagebücher mit eigener Dosis je Haken: 0 Abweichungen |
+| N5 „diese Woche“ | behoben | `DoseStory` nennt Tag und Ende |
+| N6 neue Wochendosis | behoben | am sechsten Tag kommt eine Dosis dazu; zurücknehmen trifft nur die von heute; ab dem siebten Tag ist der Haken leer |
+
+### Alte Haken beim ersten Start (gefragt)
+
+**Ja, das kann rückwirkend etwas „gedeckt“ machen, was es nicht war.** Einstufung: **klein**, solange die App nicht im Store ist.
+
+- **P1** `Models.swift:242-247`, Aufruf in `RootView.swift`. Wer früher Tages-Tabletten abhakte und vor dem Update auf Wochendosis umstellte, dessen alte Haken gelten danach je sieben Tage. Nachgerechnet mit einer Tages-Tablette je Woche: B12 richtig 0,14 „noch Platz“, nach dem Stempeln 1,00 „gut“. Anders als vorher lässt es sich durch Zurückschalten nicht mehr aufheben.
+  - Warum klein: Betroffen sind nur Haken aus Testfassungen vor diesem Stand, und nur nach einem Umschalten. Für heute wirkt es höchstens sechs Tage nach dem letzten Haken, danach nur noch im Verlauf. Gegenüber Lauf 1 wird nichts schlechter angezeigt. Käme die App vorher in den Store, wäre es mittel.
+  - Lösung: alte Haken ohne Angabe als Tages-Dosis stempeln. Dann zeigt die App im Zweifel zu wenig statt zu viel. Test: alter Haken plus Einstellung Wochendosis deckt nur seinen Tag (`testOldTicksAreStampedOnce` schreibt heute das Gegenteil fest).
+  - Verwandt: „Haken nachtragen“ nimmt immer die jetzt eingestellte Dosis (`WeekView.swift:479`). Wer heute umstellt und die Tablette von gestern nachträgt, bekommt dafür sieben Tage. Lösung: die Art der Dosis in der Überschrift nennen.
+
+### Weitere kleine Punkte
+
+- **P2 Zeile in der Liste.** `PlateStory.strongest` (`PlateFill.swift:266`, benutzt in `Components.swift:283`) kennt die übrigen Mahlzeiten und Haken des Tages nicht. An einem Tag mit Algen kann unter einem anderen Teller „Jod: gut“ stehen, beim Antippen „Jod: unklar“. Das braucht Jod als stärksten Nährstoff; mit einer Portion Jodsalz kommt es bei 14190 Dreier-Tellern aus der Tabelle nie vor, erst ab anderthalb Portionen. Die Aussage des Bauers, alle Stellen folgten einer Regel, stimmt hier nicht. Lösung: den Tag mitgeben.
+- **P3 „Hafermilch mit Calciumtofu“** und „mit Calciumtablette“ zählen als Haferdrink mit Calcium, das Wort verschwindet ohne Hinweis (`FoodLexicon.calcium` mit Stern). Lösung: nur ganze Wörter.
+- **P4 „mit B12-Spray“** zählt als Drink mit Calcium und B12 (0,76 µg, macht das Feld nicht voll). „Spray“ fehlt in der Liste der Präparate.
+- **P5 „Hafermilch mit B12“** rechnet 240 mg Calcium mit, obwohl nur B12 genannt ist. Der Eintrag heißt sichtbar „mit Calcium und B12“, ist also erkennbar und änderbar.
+
+### Übernommene Commits
+
+Alle drei sind inhaltsgleich mit den genannten Vorlagen (Prüfsumme der Änderung verglichen).
+
+- Niederländisch, Polnisch: bestanden, die eigene Lösung in `vegan.ts` ist sauber entfernt.
+- Textprüfung: bestanden, endet jetzt mit 0. Sie überspringt nur Ordner ohne `project.yml`.
+- Hilfe-Nummern: **passt zur App.** Die Hilfe ist eingeschaltet, die Ansicht kommt mit Einträgen ohne Nummer oder ohne Adresse zurecht, alle acht Sprachen haben die Texte, App und Hilfeseiten nennen keine eigenen Nummern. Spanien und Niederlande sehen nur das Verzeichnis, obwohl die App Spanisch und Niederländisch spricht. Die Nummern selbst habe ich nicht geprüft (Ketoblick).
+
+### Tests und neue Fehler
+
+- Geänderte Tests: bestanden. Es kamen nur Tests dazu, kein alter wurde geändert oder entfernt.
+- Vermittler-Tests 169 von 169. Je Sprache 537 Texte, keiner fehlt, Platzhalter gleich.
+- Neue Ansichten nur gelesen, keine Typfehler gefunden. Verlorene Funktionen: keine.
+
+### Offen, kein Mangel
+
+- CI 52216671662 und Fotolauf 52216670541: offen, nicht abgewartet. App- und Kern-Tests nicht selbst ausgeführt.
+- Am Gerät: Übernahme alter Haken, Tageswechsel, Mitteilungen, Kauf, echte KI-Antworten.
+- Wartet auf Fotos: Algen mit Jod-Tablette, „Neu genommen“ schmal und groß.
+- Fachfragen und K10 wie nach Lauf 1.
