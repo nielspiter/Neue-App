@@ -311,5 +311,6 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Aspekta (Astrologie) und Klarilo (Nachgefragt):** Vor dem Verkauf jede Krisen-Nummer auf der Seite der jeweiligen Stelle bestätigen.
 - **Grünteller:** Vor dem Verkauf eine Ernährungsfachkraft über die Tagesziele und die Hinweise zu B12, Jod und Schwangerschaft schauen lassen.
 - **Briefklar:** Vor dem Verkauf jemanden mit Rechtskenntnis über Fristen, Klage-Hinweise und die Antwortvorlagen schauen lassen.
+- **Metriva (Handfest):** Drei Sätze auf den Rechnungen vom Steuerberater bestätigen lassen: Leistung „noch nicht erbracht“, Skonto und 0 % Steuer.
 - **Sepalio (Blattkunde):** Vor dem Verkauf jede Giftnotruf-Nummer einmal auf der Seite der jeweiligen Stelle bestätigen (macht Claude, sobald die Seiten erreichbar sind).
 - **Name, Anschrift und E-Mail des Anbieters** fehlen weiter auf den Hilfe- und Datenschutzseiten vieler Apps (einmal für alle).
