@@ -2,30 +2,46 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Erklärt, warum ein Ziel über 135/85 nicht verglichen wird. Die Zahl bleibt, wie sie eingetragen wurde.
+/// Was zu einem Ziel über 135/85 zu sagen ist (`TargetRange.explanation`). Die Zahl bleibt, wie sie eingetragen wurde.
 struct PracticeGoalNote: View {
+    let target: TargetRange
+
     var body: some View {
-        Text(T("goal.practice")).font(Praxis.text(15, .semibold, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("goal.practice")
+        if let text = target.explanation {
+            Text(text).font(Praxis.text(15, target.compared == nil ? .semibold : .regular, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("goal.practice")
+        }
     }
 }
 
-/// Wo ein Ziel über 135/85 gewählt wird: der Hinweis und darunter die Bestätigung, dass die Praxis es für zu Hause genannt hat.
+/// Wo ein Ziel über 135/85 gewählt wird: der Hinweis und, nur bis 145/85, die Bestätigung, dass die Praxis es für zu Hause genannt hat.
 /// Aus ist die Vorgabe; erst mit ihr wird verglichen.
 struct PracticeGoalConfirm: View {
+    let target: TargetRange
     @Binding var isConfirmed: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !isConfirmed { PracticeGoalNote() }
-            Toggle(isOn: $isConfirmed) {
-                Text(T("goal.home.confirm")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+            PracticeGoalNote(target: target.confirmed(isConfirmed))
+            if target.canConfirm {
+                Toggle(isOn: $isConfirmed) {
+                    Text(T("goal.home.confirm")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .tint(Praxis.action)
+                .accessibilityIdentifier("goal.home.confirm")
             }
-            .tint(Praxis.action)
-            .accessibilityIdentifier("goal.home.confirm")
         }
+    }
+}
+
+/// „Eine Messung war sehr hoch, deshalb nicht im Ziel.“
+struct SingleHighNote: View {
+    var body: some View {
+        Text(T("goal.single")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("goal.single")
     }
 }
 

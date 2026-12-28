@@ -16,9 +16,9 @@ struct Person: Codable, Equatable, Identifiable, Sendable {
 
     /// Womit Messungen verglichen werden. `nil` ohne Ziel und bei einem Ziel über der Grenze für zu Hause: Dann stehen nur die Werte da,
     /// und die App sagt, warum. Jede Ansicht vergleicht hiermit; `target` ist nur, was eingetragen wurde.
-    var homeTarget: TargetRange? { target.flatMap { $0.isForHome ? $0 : nil } }
+    var homeTarget: TargetRange? { target?.compared }
     /// Das eingetragene Ziel, wenn es nicht verglichen wird.
-    var practiceTarget: TargetRange? { target.flatMap { $0.isForHome ? nil : $0 } }
+    var practiceTarget: TargetRange? { target?.compared == nil ? target : nil }
     /// Warum nicht verglichen wird, in einem Satz. Steht überall, wo sonst der Vergleich stünde.
     var practiceReason: String? { practiceTarget.map { T("goal.practice.today", $0.numbers) } }
 

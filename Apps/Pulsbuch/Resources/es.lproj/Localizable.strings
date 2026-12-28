@@ -290,7 +290,11 @@
 "goal.short" = "Objetivo < %d";
 "goal.over" = "%d por encima";
 "goal.over.named" = "%1$@ %2$d por encima del objetivo";
-"goal.practice" = "Los objetivos por encima de 135/85 suelen estar pensados para la consulta. En casa, una media desde 135/85 se considera alta. TensiNote guarda su objetivo sin cambios, pero no compara con él. Pregunte a su médico por su objetivo en casa. Si su médico lo indicó expresamente para casa, confírmelo en el objetivo.";
+"goal.practice" = "Los objetivos por encima de 135/85 suelen estar pensados para la consulta. En casa, una media desde 135/85 se considera alta. TensiNote guarda su objetivo sin cambios, pero no compara con él. Pregunte a su médico por su objetivo en casa.";
+"goal.practice.confirm" = "Si su médico lo indicó expresamente para casa, confírmelo en el objetivo.";
+"goal.practice.most" = "TensiNote no compara con objetivos por encima de 145 en la alta o de 85 en la baja.";
+"goal.home.raised" = "En casa, una media desde 135/85 se considera alta.";
+"goal.single" = "Una medición fue muy alta, por eso no está dentro del objetivo.";
 "goal.home.confirm" = "Mi médico me indicó este objetivo para casa";
 "goal.practice.today" = "Sin comparación: su objetivo %@ supera el límite para casa (135/85).";
 "next.today" = "Próxima medición hoy, %@";

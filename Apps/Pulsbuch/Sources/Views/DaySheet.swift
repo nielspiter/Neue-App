@@ -29,6 +29,7 @@ struct DaySheet: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isLarge { stacked(shown) } else { chart(shown) }
                     means(shown)
+                    if Insights.hidesVeryHigh(shown.map(\.value), target: target) { SingleHighNote().padding(.top, 12) }
                     remarks(shown)
                     if people.active.practiceTarget != nil { PracticeReason(person: people.active).padding(.top, 12) }
                     Text(target.map { T("day.hint.goal", "\($0.systolicBelow)/\($0.diastolicBelow)") } ?? T("day.hint"))

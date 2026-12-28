@@ -7,7 +7,7 @@ enum DoctorReport {
                     now: Date = AppClock.now) -> Data {
         let entered = target
         // Ein Ziel über der Grenze für zu Hause steht im Kopf, verglichen wird damit nicht.
-        let target = entered.flatMap { $0.isForHome ? $0 : nil }
+        let target = entered?.compared
         let selected = Insights.within(readings, days: period.days, now: now).sorted { $0.date < $1.date }
         let days = Insights.chartDays(selected, period: period, now: now)
         var blocks: [ReportBlock] = []
@@ -23,6 +23,7 @@ enum DoctorReport {
             blocks.append(.drawing(height: chart.height, draw: { chart.draw(in: $0) }))
             if let target { blocks.append(.drawing(height: 20, draw: { ReportChart.legend(target, in: $0) })) }
             blocks.append(.note(target.map { T("report.chart.goal", $0.text) } ?? T("report.chart.span")))
+            if Insights.hidesVeryHigh(selected, target: target) { blocks.append(.note(T("goal.single"))) }
             blocks.append(.keyValues(summary(selected, target: target)))
         }
         if period == .week, !selected.isEmpty {

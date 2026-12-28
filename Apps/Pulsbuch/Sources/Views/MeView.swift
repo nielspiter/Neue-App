@@ -182,7 +182,7 @@ struct MeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if let target, !target.isForHome { PracticeGoalNote() }
+            if let target, target.isAboveHomeLimit { PracticeGoalNote(target: target) }
             let note = Self.goalNote(people.active, hasSeveral: people.hasSeveral)
             if !note.isEmpty {
                 Text(note)
@@ -705,7 +705,8 @@ struct TargetEditor: View {
                     if on {
                         Stepper(value: $upper, in: Self.uppers, step: 5) { limit(upper, T("value.top"), spoken: T("target.sys", upper)) }
                         Stepper(value: $lower, in: Self.lowers(upper), step: 5) { limit(lower, T("value.bottom"), spoken: T("target.dia", lower)) }
-                        if TargetRange(systolicBelow: upper, diastolicBelow: lower).isAboveHomeLimit { PracticeGoalConfirm(isConfirmed: $isConfirmed) }
+                        let chosen = TargetRange(systolicBelow: upper, diastolicBelow: lower)
+                        if chosen.isAboveHomeLimit { PracticeGoalConfirm(target: chosen, isConfirmed: $isConfirmed) }
                     }
                 } header: {
                     Text(T("q.target.home")).font(Praxis.text(17)).foregroundStyle(Praxis.ink).textCase(nil)

@@ -77,7 +77,12 @@ struct HistoryView: View {
 
     private var legend: some View {
         Group {
-            if let target { OverKey(target: target) }
+            if let target {
+                VStack(alignment: .leading, spacing: 4) {
+                    OverKey(target: target)
+                    if Insights.hidesVeryHigh(selected, target: target) { SingleHighNote() }
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

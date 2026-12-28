@@ -24,7 +24,7 @@ struct PlanView: View {
                     if let target = people.active.target {
                         Text(T("today.goal", target.text)).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                             .fixedSize(horizontal: false, vertical: true)
-                        if !target.isForHome { PracticeGoalNote() }
+                        if target.isAboveHomeLimit { PracticeGoalNote(target: target) }
                     }
                     NotADoctorLine()
                 }

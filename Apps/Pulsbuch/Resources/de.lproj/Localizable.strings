@@ -290,7 +290,11 @@
 "goal.short" = "Ziel unter %d";
 "goal.over" = "%d über Ziel";
 "goal.over.named" = "%1$@ %2$d über Ziel";
-"goal.practice" = "Ziele über 135/85 sind meist für Messungen in der Praxis gedacht. Zu Hause gilt ein Mittel ab 135/85 als erhöht. TensiNote speichert Ihr Ziel unverändert, vergleicht aber nicht damit. Fragen Sie in Ihrer Arztpraxis nach dem Ziel für zu Hause. Hat Ihre Praxis es ausdrücklich für zu Hause genannt, bestätigen Sie das beim Ziel.";
+"goal.practice" = "Ziele über 135/85 sind meist für Messungen in der Praxis gedacht. Zu Hause gilt ein Mittel ab 135/85 als erhöht. TensiNote speichert Ihr Ziel unverändert, vergleicht aber nicht damit. Fragen Sie in Ihrer Arztpraxis nach dem Ziel für zu Hause.";
+"goal.practice.confirm" = "Hat Ihre Praxis es ausdrücklich für zu Hause genannt, bestätigen Sie das beim Ziel.";
+"goal.practice.most" = "Ziele über 145 oben oder 85 unten vergleicht TensiNote nicht.";
+"goal.home.raised" = "Zu Hause gilt ein Mittel ab 135/85 als erhöht.";
+"goal.single" = "Eine Messung war sehr hoch, deshalb nicht im Ziel.";
 "goal.home.confirm" = "Meine Praxis hat dieses Ziel für zu Hause genannt";
 "goal.practice.today" = "Kein Vergleich: Ihr Ziel %@ liegt über der Grenze für zu Hause (135/85).";
 "next.today" = "Nächste Messung heute, %@";

@@ -81,12 +81,28 @@ struct TargetRange: Equatable, Codable, Sendable {
     /// zu Hause genannt wurde. Sonst stünde „Im Ziel“ an Werten, die die eigene Anleitung erhöht nennt.
     static let homeLimit = TargetRange(systolicBelow: 135, diastolicBelow: 85)
     var isAboveHomeLimit: Bool { systolicBelow > Self.homeLimit.systolicBelow || diastolicBelow > Self.homeLimit.diastolicBelow }
-    /// `false`: Das Ziel ist wohl für die Praxis gedacht (z. B. „unter 140/90“). Es bleibt gespeichert, wird aber nicht verglichen.
-    var isForHome: Bool { !isAboveHomeLimit || forHome == true }
 
-    /// Dasselbe Ziel mit oder ohne die Bestätigung. Bis 135/85 braucht es keine.
+    /// Höher gilt kein Ziel für zu Hause, auch nicht bestätigt: das höchste, das eine Leitlinie für Messungen zu Hause nennt
+    /// (NICE NG136, ab 80 Jahren unter 145/85). Darüber stünde „Im Ziel“ an klar zu hohen Werten.
+    static let homeMost = TargetRange(systolicBelow: 145, diastolicBelow: 85)
+    /// Über 135/85, aber noch bis 145/85: Hier darf die Person bestätigen, dass die Praxis es für zu Hause genannt hat.
+    var canConfirm: Bool { isAboveHomeLimit && systolicBelow <= Self.homeMost.systolicBelow && diastolicBelow <= Self.homeMost.diastolicBelow }
+
+    /// Die EINE Stelle, die entscheidet, ob mit einem Ziel verglichen wird. `nil`: Es bleibt gespeichert, wird aber nicht verglichen
+    /// (z. B. „unter 140/90“ aus der Praxis). Eine gespeicherte Bestätigung über 145/85 zählt nicht.
+    var compared: TargetRange? { !isAboveHomeLimit || (canConfirm && forHome == true) ? self : nil }
+
+    /// Dasselbe Ziel mit oder ohne die Bestätigung. Sie gibt es nur, wo sie zählt.
     func confirmed(_ isConfirmed: Bool) -> TargetRange {
-        TargetRange(systolicBelow: systolicBelow, diastolicBelow: diastolicBelow, forHome: isConfirmed && isAboveHomeLimit ? true : nil)
+        TargetRange(systolicBelow: systolicBelow, diastolicBelow: diastolicBelow, forHome: isConfirmed && canConfirm ? true : nil)
+    }
+
+    /// Was beim Ziel dazu steht. Bis 135/85 nichts; bestätigt, dass zu Hause trotzdem ab 135/85 als erhöht gilt; sonst, warum nicht
+    /// verglichen wird und ob sich das bestätigen lässt.
+    var explanation: String? {
+        guard isAboveHomeLimit else { return nil }
+        if compared != nil { return T("goal.home.raised") }
+        return T("goal.practice") + " " + T(canConfirm ? "goal.practice.confirm" : "goal.practice.most")
     }
 
     /// Frühere Ablage aus der Zeit vor mehreren Personen; wird beim ersten Start übernommen.
@@ -427,6 +443,17 @@ enum Insights {
     static func verdict(_ sitting: Sitting, target: TargetRange) -> Bool? {
         guard target.check(sitting.mean).isUnder else { return false }
         return hasVeryHigh(sitting.readings) ? nil : true
+    }
+
+    /// Gibt es eine Tageszeit, deren Mittel im Ziel läge, die wegen einer sehr hohen Messung aber nicht zählt? Dann steht ein Satz dabei,
+    /// sonst widersprächen sich Bild und Zählung.
+    static func hidesVeryHigh(_ readings: [ReadingValue], target: TargetRange?, calendar: Calendar = .current) -> Bool {
+        guard let target, hasVeryHigh(readings) else { return false }
+        return Dictionary(grouping: readings) { calendar.startOfDay(for: $0.date) }.values.contains { day in
+            dayparts(day).contains { part in
+                hasVeryHigh(part.readings) && (average(part.readings).map { target.check($0).isUnder } ?? false)
+            }
+        }
     }
 
     /// An wie vielen Tagen diese Tageszeit im Ziel lag, von wie vielen gemessenen. Verglichen wird ungerundet, wie überall.

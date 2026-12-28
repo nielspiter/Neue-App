@@ -82,6 +82,7 @@ struct WeekDoneView: View {
                 Spacer(minLength: 16)
             }
             own(shown.flatMap(\.readings)).opacity(isComplete ? 1 : 0)
+            if Insights.hidesVeryHigh(shown.flatMap(\.readings), target: target) { SingleHighNote().padding(.top, 6) }
             // Fehlen mehrere Messungen, steht ihre Zahl schon beim Mittel.
             if Insights.missing(columns).count < 2 {
                 Text(Self.sentence(columns).withoutWidow)

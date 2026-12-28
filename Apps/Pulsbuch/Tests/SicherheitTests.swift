@@ -78,14 +78,14 @@ final class SicherheitTests: XCTestCase {
     @MainActor
     func testHigherTargetCountsOnlyWhenConfirmed() throws {
         let entered = TargetRange(systolicBelow: 145, diastolicBelow: 85)
-        XCTAssertFalse(entered.isForHome)
-        XCTAssertTrue(entered.confirmed(true).isForHome)
+        XCTAssertNil(entered.compared)
+        XCTAssertEqual(entered.confirmed(true).compared, entered.confirmed(true))
         XCTAssertEqual(entered.confirmed(true).confirmed(false), entered)
         XCTAssertEqual(home.confirmed(true), home, "Bis 135/85 ist nichts zu bestätigen")
 
         let old = try JSONDecoder().decode(TargetRange.self, from: Data(#"{"systolicBelow":140,"diastolicBelow":90}"#.utf8))
         XCTAssertEqual(old, practice)
-        XCTAssertFalse(old.isForHome)
+        XCTAssertNil(old.compared)
 
         let defaults = try freshDefaults()
         let people = People(defaults: defaults)
@@ -98,6 +98,33 @@ final class SicherheitTests: XCTestCase {
         XCTAssertNil(again.practiceReason)
         XCTAssertEqual(MeView.goalNote(again, hasSeveral: false), T("me.goal.note"))
         XCTAssertEqual(again.homeTarget?.check(systolic: 142, diastolic: 80).isUnder, true)
+    }
+
+    /// Über 145/85 steht nie „Im Ziel“, auch nicht mit Schalter oder schon gespeicherter Bestätigung. Alle einstellbaren Ziele.
+    @MainActor
+    func testConfirmedTargetHasALimit() throws {
+        for upper in TargetEditor.uppers {
+            for lower in TargetEditor.lowers(upper) {
+                let plain = TargetRange(systolicBelow: upper, diastolicBelow: lower)
+                let stored = TargetRange(systolicBelow: upper, diastolicBelow: lower, forHome: true)
+                let data = try JSONEncoder().encode(Person(id: "", name: "", target: stored))
+                let person = try JSONDecoder().decode(Person.self, from: data)
+                XCTAssertEqual(person.target?.numbers, plain.numbers, "Bleibt gespeichert")
+                let fits = upper <= 145 && lower <= 85
+                XCTAssertEqual(person.homeTarget != nil, fits, plain.numbers)
+                XCTAssertEqual(plain.confirmed(true).compared != nil, fits, plain.numbers)
+                XCTAssertEqual(person.practiceReason == nil, fits, plain.numbers)
+                if let compared = person.homeTarget {
+                    XCTAssertFalse(compared.check(systolic: 145, diastolic: 60).isUnder, plain.numbers)
+                    XCTAssertFalse(compared.check(systolic: 110, diastolic: 85).isUnder, plain.numbers)
+                }
+                // Ab 135/85 gilt zu Hause als erhöht: Das steht bei jedem höheren Ziel, mit und ohne Bestätigung.
+                let isAbove = upper > 135 || lower > 85
+                XCTAssertEqual(plain.canConfirm, isAbove && fits, plain.numbers)
+                XCTAssertEqual(stored.explanation, !isAbove ? nil : fits ? T("goal.home.raised") : T("goal.practice") + " " + T("goal.practice.most"))
+                XCTAssertEqual(plain.explanation, !isAbove ? nil : T("goal.practice") + " " + T(fits ? "goal.practice.confirm" : "goal.practice.most"))
+            }
+        }
     }
 
     func testPracticeTargetInPDFIsNotCompared() throws {
@@ -113,6 +140,10 @@ final class SicherheitTests: XCTestCase {
         XCTAssertFalse(shown.contains(bare(T("report.inTarget"))))
         let compared = try text(home)
         XCTAssertTrue(compared.contains(bare(T("report.inTarget"))))
+        // Eine gespeicherte Bestätigung über 145/85 ändert auch im PDF nichts.
+        let tooHigh = try text(TargetRange(systolicBelow: 180, diastolicBelow: 110, forHome: true))
+        XCTAssertTrue(tooHigh.contains(bare(T("report.practice"))))
+        XCTAssertFalse(tooHigh.contains(bare(T("report.inTarget"))))
         XCTAssertFalse(compared.contains(bare(T("report.practice"))))
     }
 
@@ -121,7 +152,10 @@ final class SicherheitTests: XCTestCase {
         for (code, word) in words {
             let texts = try table(code)
             for key in ["q.target.home", "goal.practice"] { XCTAssertTrue(try XCTUnwrap(texts[key]).lowercased().contains(word), "\(code) \(key)") }
-            XCTAssertTrue(try XCTUnwrap(texts["goal.practice"]).contains("135/85"), code)
+            for key in ["goal.practice", "goal.home.raised"] { XCTAssertTrue(try XCTUnwrap(texts[key]).contains("135/85"), "\(code) \(key)") }
+            let most = try XCTUnwrap(texts["goal.practice.most"])
+            XCTAssertTrue(most.contains("145") && most.contains("85"), code)
+            XCTAssertFalse(try XCTUnwrap(texts["goal.single"]).isEmpty, code)
             XCTAssertTrue(try XCTUnwrap(texts["goal.practice.today"]).contains("%@"), code)
             // Schwangerschaft: die Grenze für zu Hause, nie die aus der Praxis.
             let pregnancy = try XCTUnwrap(texts["guide.pregnancy"])
@@ -250,6 +284,11 @@ final class SicherheitTests: XCTestCase {
         XCTAssertEqual(found.days, 2)
         XCTAssertNil(Insights.verdict(try XCTUnwrap(Insights.newestSitting(high, calendar: calendar)), target: home))
         XCTAssertEqual(Insights.verdict(try XCTUnwrap(Insights.newestSitting(calm, calendar: calendar)), target: home), true)
+        // Der Satz dazu steht nur, wo Mittel und Zählung auseinandergehen.
+        XCTAssertTrue(Insights.hidesVeryHigh(high + calm, target: home, calendar: calendar))
+        XCTAssertFalse(Insights.hidesVeryHigh(calm, target: home, calendar: calendar))
+        XCTAssertFalse(Insights.hidesVeryHigh([high[0]] + calm, target: home, calendar: calendar), "Das Mittel selbst ist darüber")
+        XCTAssertFalse(Insights.hidesVeryHigh(high, target: nil, calendar: calendar))
         XCTAssertEqual(HistoryDay.days(high + calm, calendar: calendar).map { $0.misses(home) }, [true, false])
     }
 

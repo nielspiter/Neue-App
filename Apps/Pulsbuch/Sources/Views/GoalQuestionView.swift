@@ -77,7 +77,7 @@ struct GoalQuestionView: View {
                     } else {
                         HStack(spacing: 10) { ForEach(Self.presets, id: \.systolicBelow) { card($0) } }
                     }
-                    if choice?.target?.isAboveHomeLimit == true { PracticeGoalConfirm(isConfirmed: $isConfirmed) }
+                    if let target = choice?.target, target.isAboveHomeLimit { PracticeGoalConfirm(target: target, isConfirmed: $isConfirmed) }
                     other
                     row(.later, T("q.target.unknown"), T("q.target.unknown.sub"))
                 }

@@ -126,6 +126,7 @@ struct TodayView: View {
                 Spacer(minLength: isLarge ? 28 : 20)
                 if let next { nextLine(next).padding(.bottom, 28) }
                 week(now: now, height: plan.week)
+                if hidesInWeek(now: now, besides: isResting ? nil : sitting) { SingleHighNote().padding(.top, 6) }
                 Spacer(minLength: 0)
             }
         }
@@ -141,7 +142,8 @@ struct TodayView: View {
         if isLarge { large(sitting, now: now, isResting: isResting) } else { normal(sitting, now: now, height: height, isResting: isResting) }
     }
 
-    /// Urteil über das Mittel. Nicht nach einem sehr hohen Wert und nicht „Im Ziel“, wenn einer in dieser Tageszeit liegt: Mit den Messungen danach kann das Mittel im Ziel liegen, und „Im Ziel“
+    /// Urteil über das Mittel. Nicht nach einem sehr hohen Wert und nicht „Im Ziel“, wenn einer in dieser Tageszeit liegt:
+    /// Mit den Messungen danach kann das Mittel im Ziel liegen, und „Im Ziel“
     /// über dem Hinweis wäre eine Entwarnung. Bei einem Ziel für die Praxis steht hier, warum es kein Urteil gibt.
     @ViewBuilder
     private func verdict(_ sitting: Insights.Sitting, base: CGFloat, isResting: Bool) -> some View {
@@ -150,6 +152,8 @@ struct TodayView: View {
         } else if let target {
             if let isUnder = Insights.verdict(sitting, target: target) {
                 GoalSentence(isUnder: isUnder, base: base).padding(.top, isLarge ? 0 : 6)
+            } else {
+                SingleHighNote().padding(.top, isLarge ? 0 : 6)
             }
         } else if people.active.practiceTarget != nil {
             PracticeReason(person: people.active).padding(.top, isLarge ? 0 : 6)
@@ -292,6 +296,13 @@ struct TodayView: View {
         } else {
             sevenDays(columns, now: now, height: height)
         }
+    }
+
+    /// Zählt in dieser Woche eine Tageszeit nicht, obwohl ihr Punkt im Ziel steht? Was schon beim Urteil oben steht, nicht noch einmal.
+    private func hidesInWeek(now: Date, besides sitting: Insights.Sitting?) -> Bool {
+        let values = readings.map(\.value)
+        let week = (Self.runningWeek(values, now: now) ?? Insights.weekColumns(values, now: now)).flatMap(\.readings)
+        return Insights.hidesVeryHigh(week.filter { !(sitting?.readings.contains($0) ?? false) }, target: target)
     }
 
     private static func runningWeek(_ values: [ReadingValue], now: Date) -> [WeekColumn]? {
