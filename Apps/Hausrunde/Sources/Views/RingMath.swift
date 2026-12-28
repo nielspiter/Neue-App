@@ -156,6 +156,13 @@ struct RingPicture: Sendable, Equatable {
         for free in [8, 16, 24, 32] as [CGFloat] where free <= spare && lacksRoom() {
             out = drawn(shape: shape, size: size, count: count, best: best, style: style, verdicts: verdicts, most: most, reversed: reversed, ringsToo: ringsToo, free: free)
         }
+        guard style.namesBest, out.bestPlace(bestSize, beside: out.markBox(nameSize))?.isVivid == true else { return out }
+        // Steht das Wort an einem farbigen Stück, macht eine etwas kleinere Runde Platz an einem grauen; hilft das nicht, bleibt sie groß.
+        for free in [8, 16, 24] as [CGFloat] where free <= spare {
+            let less = drawn(shape: shape, size: size, count: count, best: best, style: style, verdicts: verdicts, most: most, reversed: reversed, ringsToo: ringsToo, free: free)
+            let mark = less.markBox(nameSize)
+            if mark != nil || !less.parts.contains(where: \.isMost), less.bestPlace(bestSize, beside: mark)?.isVivid == false { return less }
+        }
         return out
     }
 
@@ -381,11 +388,13 @@ struct RingPicture: Sendable, Equatable {
         return nil
     }
 
-    /// Wo „Bestzeit“ steht: außen neben der Runde, mit dem kürzesten Strich zum grünen Ring, lieber oben als unten, frei von `mark` („km 6“). `edge`: Ende des Strichs.
-    func bestPlace(_ text: CGSize, beside mark: CGRect?) -> (box: CGRect, foot: CGPoint, edge: CGPoint)? {
+    /// Wo „Bestzeit“ steht: außen neben der Runde, mit dem kürzesten Strich zum grünen Ring, lieber oben als unten, frei von `mark` („km 6“).
+    /// Am liebsten kreuzt er ein graues Stück: Über einem farbigen sähe es aus, als hieße dieses „Bestzeit“. `edge`: Ende des Strichs.
+    func bestPlace(_ text: CGSize, beside mark: CGRect?) -> (box: CGRect, foot: CGPoint, edge: CGPoint, isVivid: Bool)? {
         guard let best = rings.first(where: { $0.isBest && !$0.isNewest }), let outer = rings.last?.points, outer.count > 8, line.count > 1 else { return nil }
+        let vivid = parts.filter { !$0.isBack && $0.verdict != .even }.flatMap(\.points)
         let thick = parts.filter(\.isMost).flatMap(\.points), frame = CGRect(origin: .zero, size: size)
-        var found: (cost: CGFloat, box: CGRect, foot: CGPoint, edge: CGPoint)?
+        var found: (cost: CGFloat, box: CGRect, foot: CGPoint, edge: CGPoint, isVivid: Bool)?
         for k in 0..<36 {
             guard let box = place(text, at: k * outer.count / 36, of: outer, ring: outer), frame.contains(box) else { continue }
             if let mark, box.intersects(mark.insetBy(dx: -8, dy: -4)) { continue }
@@ -394,10 +403,11 @@ struct RingPicture: Sendable, Equatable {
             // Der Strich kreuzt nur den Ring dieses Laufs, nie den dicken Kilometer oder „km 6“.
             let stem = (0...12).map { CGPoint(x: foot.x + (edge.x - foot.x) * CGFloat($0) / 12, y: foot.y + (edge.y - foot.y) * CGFloat($0) / 12) }
             if stem.contains(where: { p in thick.contains { hypot($0.x - p.x, $0.y - p.y) < 8 } || mark?.insetBy(dx: -4, dy: 0).contains(p) == true }) { continue }
-            let cost = hypot(edge.x - foot.x, edge.y - foot.y) + (box.midY > size.height / 2 ? 10 : 0)
-            if cost < found?.cost ?? .infinity { found = (cost: cost, box: box, foot: foot, edge: edge) }
+            let isVivid = stem.contains { p in vivid.contains { hypot($0.x - p.x, $0.y - p.y) < 5 } }
+            let cost = hypot(edge.x - foot.x, edge.y - foot.y) + (box.midY > size.height / 2 ? 10 : 0) + (isVivid ? 24 : 0)
+            if cost < found?.cost ?? .infinity { found = (cost: cost, box: box, foot: foot, edge: edge, isVivid: isVivid) }
         }
-        return found.map { (box: $0.box, foot: $0.foot, edge: $0.edge) }
+        return found.map { (box: $0.box, foot: $0.foot, edge: $0.edge, isVivid: $0.isVivid) }
     }
 
     /// Der nächste Streckenpunkt, ohne Rücksicht auf hin und zurück: Eine offene Strecke hat nur einen Weg.

@@ -331,8 +331,14 @@ struct SummaryView: View {
         }
         if let meters = look.bestShort { remark(T("best.short", meters)).padding(.top, 4) }
         if look.isStartUnsure { remark(T("sum.unsure", T(Prefs.miles ? "split.mi" : "split.km", 1))).padding(.top, 4) }
-        else if look.whole.isEmpty, RouteVerdict.each(look.gaps).contains(.unknown) { remark(T("sum.dotted")).padding(.top, 4) }
+        else if showsDots(look) { remark(T("sum.dotted")).padding(.top, 4) }
         if let pause = unknownPause { remark(T("sum.unknownpause", Units.pause(pause))).padding(.top, 4) }
+    }
+
+    /// Nur wenn die Zeichnung gerade graue Punkte hat: Der Ring einer neuen Bestzeit ist einfarbig.
+    private func showsDots(_ look: Look) -> Bool {
+        if showsRing, let ring = look.ring { return ring.last.hasUnknown }
+        return look.whole.isEmpty && RouteVerdict.each(look.gaps).contains(.unknown)
     }
 
     private var newBest: some View {
