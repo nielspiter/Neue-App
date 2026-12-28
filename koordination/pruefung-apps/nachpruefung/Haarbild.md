@@ -365,3 +365,76 @@ Harmlos falsch, ohne N9: „Alle Checks auf einmal nachgeholt“, „O cabelo ca
 ## Nicht prüfbar
 - Läufe 52266974216 (Bau und Tests) und 52266973221 (Fotos) auf `f2386eb00750c0110ded6feeaf4bf3314e7a2276`: beide in der Warteschlange, App-Bau noch nicht begonnen. Ergebnis offen.
 - Die Ansichten sind weiter nirgends übersetzt. Platz des längeren Texts in größter Schrift, Streuung der echten KI, Sprachgefühl der neuen Texte.
+
+# 28.12., Funktion nach Lauf 4
+
+**Stand:** `7648d6d6e919eb47ead903e5d5218ac4f7b436f5` gegen `5c66a9daa420749a8a8962b616cd8c191bf75ccc`.
+**Urteil: am Quelltext nicht bestanden, wegen eines Mangels (N10, mittel), mit einem Satz zu beheben.** N9, K18, K19, K21 sind behoben, K20 weitgehend. Der Schalter ist der richtige Weg, dabei ist aber ein Schutz verloren gegangen.
+
+## Neuer Mangel, mittel
+**N10. Wer plötzlichen Ausfall nur aufschreibt und den Schalter nicht antippt, bekommt von der App selbst keinen Rat zur Praxis mehr** (Fund 40).
+Alt gegen neu, echter Quelltext, „Mir fallen plötzlich büschelweise Haare aus“:
+
+| | Lauf 3 | Lauf 4, Schalter aus |
+|---|---|---|
+| Beim Tippen | sofort „Das gehört in eine Hautarztpraxis“ | „Geht es dir um Haarausfall? Wenn dieser Satz gerade auf dich zutrifft, schalte ihn ein.“ Kein Wort zur Praxis als Rat, nur „Freiwillig … im Bericht für die Praxis“ |
+| Im Ergebnis | derselbe Hinweis, auch bei unbrauchbarem Foto | dieselbe Bitte, bei unbrauchbarem Foto gar nichts |
+| Heute und Einzelansicht | Hinweis gespeichert | nichts, auch der Schalter ist dort nicht mehr zu finden |
+
+Übrig bleibt nur die KI: Ihr Rezept verlangt bei plötzlichem Ausfall einen Arzthinweis, dann steht „Nach deiner Notiz empfiehlt die Auswertung einen Termin …“ da und bleibt gespeichert. Vergisst sie es oder scheitert die Auswertung, steht nirgends ein Rat. Bei Schmerzen, Narben, Wunden, Rötung und runden Stellen ist der Schutz dagegen erhalten: 11 von 11 eigenen Sätzen alt wie neu erkannt, als Frage mit Rat.
+Der neue Test `testTextNeverBecomesAStatementAboutHairLoss` schreibt den Verlust sogar fest: Er verlangt auch für die 30 ernsten Sätze, dass kein Hinweis kommt.
+**Empfehlung:** `loss.ask` um einen allgemeinen Satz ergänzen, der niemandem etwas unterstellt: „Plötzlicher oder starker Ausfall gehört bald in eine Hautarztpraxis, auch wenn auf dem Foto nichts zu sehen ist.“ Diese offene Frage zusammen mit dem Schalter auch bei unbrauchbarem Foto zeigen und am Check merken, damit sie auf „Heute“ und in der Einzelansicht steht, bis jemand antwortet. Nicht ins PDF, nicht in den geteilten Text. Test: ernster Satz, Schalter aus, KI ohne Arzthinweis → der Rat steht da.
+
+## 1. Behauptet die App noch etwas aus Freitext?
+**Selbst nicht mehr.** „Du hast angegeben“ und „Selbst angegeben“ (PDF) hängen nur am Schalter. Alle anderen Funde aus dem Text sind Fragen und werden weder geteilt noch gedruckt.
+Rest: freie Sätze der KI (`answer`, `summary`, `pattern`) können eine Notiz aufgreifen; Antwort und Zusammenfassung stehen auch im geteilten Text. Klein, der Bauer nennt es für die Antwort. Ersetzt wird nur der Grund des Arzthinweises, das ist richtig.
+
+Worterkennung mit meinen Sätzen aus Lauf 3 und 21 neuen („alt“: als Ausfall erkannt, „neu“: macht auf den Schalter aufmerksam):
+
+| | alt | neu |
+|---|---|---|
+| plötzlicher oder starker Ausfall, 60 Sätze | 34 | **56** |
+| 21 neue, schwierigere Sätze | 7 | 3 |
+| harmlos, 51 Sätze | 11 falsche Behauptungen | 27 mal nur eine freiwillige Frage |
+
+**Klein (K22):** Fünf Sätze erkannte die alte Fassung, die neue nicht: „Von heute auf morgen ist der Ansatz dünner“, „Overnight my hairline got thinner“, „Patches appeared all at once“ (fragt aber nach runden Stellen), „De um dia para o outro tenho menos cabelo“, „Z dnia na dzień mam mniej włosów“. Die alten Wörter „über Nacht“, „von heute auf morgen“, „overnight“, „de um dia para o outro“, „z dnia na dzien“, „raptown“ wieder aufnehmen, dazu „łysieję“, „careca“, „calvo“, „going bald“.
+
+## 2. Alte Notizen
+Gut gelöst. Gespeichertes bleibt unverändert. Aus „pain,sudden“ wird unter „Kurz nachgefragt“: „Trifft das gerade auf dich zu: Schmerzen, plötzlicher oder starker Ausfall? Dann lass es in einer Hautarztpraxis ansehen …“. Verständlich, nichts still umgedeutet, nicht mehr im PDF.
+**Klein (K23):** Ein „Nein“ ist nicht vorgesehen. Wer verneinen will, muss den Schalter ein- und wieder ausschalten; die Frage nach Schmerzen lässt sich gar nicht schließen. Ein Knopf „Trifft nicht zu“ genügt.
+
+## 3. Geänderte Tests
+- `BestaetigungTests`: berechtigt. Schmerz, Narbe und runde Stellen werden weiter geprüft, für Ausfall prüft der Test nun den Schalter.
+- `LangzeitTests`: berechtigt, ein Satz. Die Gegenprobe fehlt dort, steht aber in `PraxisTests`.
+- Ersetzter Worttest: berechtigt, denn er verlangte genau die Behauptung aus N9. Die neuen Tests sind umfangreicher. Lücke wie bei N10 beschrieben.
+
+## 4. K18, K19, K21 und Stichproben der Rechnung
+- **K18 behoben.** Hinweis zum ersten Foto bei unverändertem Haar 14 % statt 34 % (0,6 / 0,4), 26 % statt 52 % (0,75 / 0,5), 30 % statt 50 % (mit Ausreißern). 8, 5, 5, 6, 5, 7, 6 bleibt durchgehend „nicht sicher“ ohne Abzeichen.
+- **K19 behoben.** Der geteilte Text enthält denselben Rat, eine offene Frage nicht.
+- **K21 behoben.** 7, 4, 4, 4, 3, 2, 2 ergibt „deutlich lichter“ neben „sehr licht“.
+- **Rechnung bestätigt**, eigener Zufall, 2.000 Reihen, 7 Checks. Die letzte Zeile je Streuung hat der Bauer nicht gerechnet:
+
+| Streuung | Aufnahme | „nicht sicher“ | falsch | minus 3 | minus 2 | langsam |
+|---|---|---|---|---|---|---|
+| 0,6 / 0,4 | ein Foto (jetzt) | 48 % | 2,0 % | 98 % | 67 % | 57 % |
+| | zwei, gleiches Licht | 25 % | 0,1 % | 99 % | 66 % | 57 % |
+| | zwei, anderes Licht | 18 % | 0,0 % | 100 % | 65 % | 58 % |
+| | zwei, KI irrt halb gemeinsam | 36 % | 0,4 % | 99 % | 65 % | 56 % |
+| 0,75 / 0,5 | ein Foto (jetzt) | 64 % | 5,8 % | 95 % | 62 % | 53 % |
+| | zwei, gleiches Licht | 44 % | 1,0 % | 97 % | 63 % | 54 % |
+| | zwei, anderes Licht | 36 % | 0,2 % | 98 % | 66 % | 55 % |
+| | zwei, KI irrt halb gemeinsam | 55 % | 2,4 % | 96 % | 62 % | 54 % |
+| 0,6 / 0,4 mit 10 % Ausreißern | ein Foto (jetzt) | 60 % | 9,1 % | 88 % | 58 % | 52 % |
+| | zwei, gleiches Licht | 46 % | 3,1 % | 94 % | 59 % | 53 % |
+
+Zwei Fotos je Check helfen also auch, wenn die KI sich halb gemeinsam irrt, dann aber nur etwa halb so viel. Die Entscheidung, erst zu messen und nichts zu bauen, ist richtig.
+
+## 5. Neue Fehler, verlorene Funktionen, Typfehler
+- **Verloren:** der eigene Rat der App bei aufgeschriebenem Ausfall (N10). Sonst nichts; „Selbst angegeben“ für Schmerzen und Narben im PDF fällt bewusst weg.
+- Bei unbrauchbarem Foto und auf der Seite „lieber noch einmal“ erscheint der Schalter nicht (Teil von N10).
+- Typfehler: beim Lesen keine gefunden, Muster `a < b, c > (…)` nicht vorhanden, `@MainActor` an allen betroffenen Testklassen. Zwei auffällige Stellen (`contains(where: text.contains)`, `init?` mit Weiterleitung) nachgestellt und unter Linux mit Swift 6.0.3 geprüft: in Ordnung. Die Logik übersetzt.
+- `check_strings.py`: Übersetzungen OK. Der Vermittler ist unverändert.
+
+## Nicht prüfbar
+- Läufe 52276268213 (Bau und Tests) und 52276265998 (Fotos) auf `cb0a91511e6c6086d342ed7335bec02442d49df2`: in der Warteschlange, App-Bau nicht begonnen. Ergebnis offen.
+- Die Ansichten sind weiter nirgends übersetzt. Ob die echte KI bei plötzlichem Ausfall immer einen Arzthinweis gibt, ihre Streuung, Sprachgefühl der neuen Texte.
