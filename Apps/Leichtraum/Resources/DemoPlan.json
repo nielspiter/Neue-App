@@ -49,7 +49,7 @@
    "title": "Karton leeren und falten",
    "zone": "Boden",
    "why": "weil diese Fläche am schnellsten frei wird",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Kleidung aus dem Karton nehmen.",
@@ -61,7 +61,7 @@
    "title": "Bücher und Kleidung vom Boden auf vier Stapel legen",
    "zone": "Boden",
    "why": "weil du danach siehst, was wirklich zurück soll",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Alles vom Boden auf das Bett legen.",
@@ -73,7 +73,7 @@
    "title": "Bücher im Regal durchsehen",
    "zone": "Regal",
    "why": "weil dann wieder alle Bücher gerade stehen",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Bücher herausnehmen.",
@@ -85,7 +85,7 @@
    "title": "Den Kleiderstuhl leeren",
    "zone": "Stuhl",
    "why": "so wird aus dem Stapel wieder ein Stuhl",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Getragenes in die Wäsche legen",
@@ -98,7 +98,7 @@
   {
    "name": "Pappkarton",
    "zone": "Boden",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Brauchst du den Karton noch?",
    "suggestion": "trash",
    "reason": "er nimmt den meisten Platz am Boden ein",
@@ -112,7 +112,7 @@
   {
    "name": "Rosa Korb",
    "zone": "Regal",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Wofür brauchst du ihn?",
    "suggestion": "sell",
    "reason": "er steht nur auf einer anderen Kiste",
@@ -126,7 +126,7 @@
   {
    "name": "Grauer Pullover",
    "zone": "Boden",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Trägst du ihn noch?",
    "suggestion": "donate",
    "reason": "er liegt am Boden statt im Schrank",
@@ -140,7 +140,7 @@
   {
    "name": "Bücherstapel",
    "zone": "Boden",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Liest du sie noch einmal?",
    "suggestion": "donate",
    "reason": "am Boden haben sie keinen festen Platz",
@@ -154,7 +154,7 @@
   {
    "name": "Dunkelblaues Shirt",
    "zone": "Stuhl",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Trägst du es noch?",
    "suggestion": "keep",
    "reason": "es liegt griffbereit auf dem Stuhl",
@@ -168,7 +168,7 @@
   {
    "name": "Grüne Box",
    "zone": "Regal",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Weißt du, was darin ist?",
    "suggestion": "keep",
    "reason": "sie steht ordentlich im Regal",
@@ -182,7 +182,7 @@
   {
    "name": "Heller Strickpullover",
    "zone": "Stuhl",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Passt er noch zu deinem Alltag?",
    "suggestion": "sell",
    "reason": "gut erhaltener Strick findet oft Käufer",
@@ -196,7 +196,7 @@
   {
    "name": "Hellblaues Sweatshirt",
    "zone": "Stuhl",
-   "sure": false,
+   "hazard": "none", "sure": false,
    "question": "Würdest du es heute noch kaufen?",
    "suggestion": "donate",
    "reason": "es liegt ganz unten im Stapel",

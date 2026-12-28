@@ -319,6 +319,8 @@
 "care.battery.local" = "Pilas y baterías gastadas: pregunta en el punto de recogida local dónde llevarlas.";
 "care.electronics.shop" = "El punto limpio recoge aparatos rotos. Las tiendas grandes de electrónica también recogen los pequeños.";
 "care.electronics.local" = "Aparatos rotos: pregunta en el punto de recogida local dónde llevarlos.";
+"care.gas" = "Gas, aerosoles, mecheros y productos inflamables: pregunta en el punto limpio dónde llevarlos. No toques la munición y llama a la policía.";
+"care.unsure" = "No está claro qué es. En caso de duda, pregunta en el punto limpio antes de darlo.";
 "care.chemical" = "Pinturas, barnices y limpiadores fuertes: pregunta en el punto de recogida local dónde llevarlos.";
 "care.data" = "Puede que aún tenga tus datos. Guárdalos y bórralos antes de darlo.";
 "care.papers" = "Lee con calma los papeles importantes. Con documentos de identidad antiguos, pregunta a la autoridad que los expidió.";
@@ -326,6 +328,8 @@
 "care.memory" = "Los recuerdos no tienen prisa. Guárdalos hasta que lo tengas claro.";
 "care.task.medicine" = "Juntar los medicamentos";
 "care.task.battery" = "Juntar las pilas";
+"care.task.gas" = "Aerosoles y mecheros: preguntar primero";
+"care.task.unsure" = "Apartar lo que no está claro y preguntar";
 "care.task.chemical" = "Juntar pinturas y limpiadores";
 "care.task.data" = "Apartar los aparatos con datos";
 "care.task.papers" = "Juntar los papeles";

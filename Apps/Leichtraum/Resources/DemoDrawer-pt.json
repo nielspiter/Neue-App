@@ -43,7 +43,8 @@
    "steps": [
     "Testar as pilhas e pôr as gastas na caixa de recolha",
     "Levar as canetas para o escritório"
-   ]
+   ],
+   "hazard": "none"
   },
   {
    "title": "Rever as miudezas do meio",
@@ -54,7 +55,8 @@
    "steps": [
     "Pôr tudo em cima de um pano",
     "Ver peça a peça"
-   ]
+   ],
+   "hazard": "none"
   },
   {
    "title": "Arrumar os utensílios lado a lado",
@@ -64,7 +66,8 @@
    "minutes_max": 10,
    "steps": [
     "Pôr um organizador e arrumar lá os utensílios"
-   ]
+   ],
+   "hazard": "none"
   }
  ],
  "items": [
@@ -81,7 +84,8 @@
    "top": 65.82,
    "width": 11.33,
    "height": 13.18,
-   "cutout": "ding-batterien"
+   "cutout": "ding-batterien",
+   "hazard": "battery"
   },
   {
    "name": "Chave de fendas",
@@ -95,7 +99,8 @@
    "top": 60.0,
    "width": 15.9,
    "height": 18.9,
-   "cutout": "ding-schraubenzieher"
+   "cutout": "ding-schraubenzieher",
+   "hazard": "none"
   },
   {
    "name": "Fita-cola",
@@ -109,7 +114,8 @@
    "top": 58.01,
    "width": 11.82,
    "height": 10.74,
-   "cutout": "ding-klebeband"
+   "cutout": "ding-klebeband",
+   "hazard": "none"
   },
   {
    "name": "Esferográficas",
@@ -123,7 +129,8 @@
    "top": 66.8,
    "width": 21.78,
    "height": 25.59,
-   "cutout": "ding-stifte"
+   "cutout": "ding-stifte",
+   "hazard": "none"
   },
   {
    "name": "Chaves",
@@ -137,7 +144,8 @@
    "top": 51.3,
    "width": 10.0,
    "height": 13.1,
-   "cutout": ""
+   "cutout": "",
+   "hazard": "none"
   }
  ],
  "changes": [

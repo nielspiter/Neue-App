@@ -29,7 +29,8 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 - Dinge erscheinen freigestellt. Das rechnet das iPhone selbst (Vision), dafür wird nichts übertragen; ohne saubere Kontur bleibt der Fotoausschnitt.
 - Vorher/Nachher mit Schieberegler. Die KI bekommt beide Fotos; Veränderungen nennt die App nur, wenn die KI denselben Raum sicher erkennt, sonst fragt sie.
   „Geschafft“ ist ein Raum nur, wenn alle Aufgaben abgehakt sind oder der Mensch es sagt.
-- Vorsicht: Batterien, Medikamente, Farben, Geräte, Datenträger, Papiere, Erinnerungen und Fremdes schlägt die App nie zum Entsorgen vor, sondern sagt, wohin damit.
+- Vorsicht: Batterien, Medikamente, Gas und Brennbares, Farben und Chemie, Geräte, Datenträger, Papiere, Erinnerungen und Fremdes schlägt die App nie zum Entsorgen vor, sondern sagt, wohin damit.
+  Weiß die KI nicht, was es ist, heißt es „Frag im Zweifel beim Wertstoffhof nach“, nie „Entsorgen“ oder „Spenden“.
 - Liste der Stapel je Raum und Liste aller losgelassenen Dinge zum Teilen, immer frei.
 
 ## Abgrenzung
@@ -50,7 +51,7 @@ beschriftet (`BILDNACHWEISE.md`). Wer sie tauscht, misst die Lagen in `DemoPlan`
 `Welcome.swift` neu.
 
 ## Offene Punkte
-- Vermittler `declutter` Fassung 3 veröffentlichen, **bevor** ein neuer Bau hochgeladen wird (Vergleich mit zwei Fotos, Vorsicht-Regel, acht Sprachen). Danach Lage der Zonen und den Vergleich an 20 echten Fotos prüfen.
+- Vermittler `declutter` Fassung 4 veröffentlichen, **bevor** ein neuer Bau hochgeladen wird (Vergleich mit zwei Fotos, feste Gefahrgruppe je Ding, acht Sprachen). Danach Lage der Zonen, die Gefahrgruppen (auch Gas, Feuerzeug, Medikament) und den Vergleich an 20 echten Fotos prüfen.
 - Store-Texte, App-Texte und Hilfeseiten in FR, ES, IT, PT, NL und PL von Muttersprachlern gegenlesen lassen (`docs/store-texte-sprachen.md`).
 - Quellen der Vorsicht-Sätze im Original nachlesen (bisher nur Suchauszüge, siehe unten).
 - Name, Anschrift und Support-E-Mail in `docs/leichtraum/privacy.html` und `support.html` (Niels).
@@ -86,7 +87,19 @@ es nicht; `always_keep` lenkt nur die Vorschläge Richtung „behalten“. Noch 
 
 ## Vorsicht-Regel: Quellen (Stand 28.12.2026)
 
-Die Regel rechnet das iPhone (`Sources/Care.swift`, Wortlisten je Sprache in `Resources/Care.json`), der Vermittler prüft zusätzlich.
+Zwei Seiten prüfen, die vorsichtigere gilt, keine hebt die Warnung der anderen auf:
+
+1. Die KI meldet je Ding und Aufgabe eine feste Gefahrgruppe (`hazard`): Gas/Druckbehälter, Batterie, Farbe/Lösemittel, Chemie, Medikament, Elektro,
+   Leuchtmittel, Brennbares, keine, unsicher. Ein unbekannter Wert zählt als „unsicher“. Fehlt das Feld (alte Antwort) und kennt auch das iPhone das Ding nicht,
+   wird aus „Entsorgen“ oder „Spenden“ der Satz zum Nachfragen.
+2. Das iPhone prüft den Namen selbst (`Sources/Care.swift`, Wortlisten je Sprache in `Resources/Care.json`): ganze Wörter und ihr Zusammenhang
+   („Pile di riviste“ ist ein Stapel, „Pile scariche“ sind Batterien). Der Vermittler fängt nur die klarsten Fälle.
+
+Messung am 28.12. (Listen vor der Änderung geschrieben, allein die Wortliste, KI meldet „keine“): 100 gefährliche Dinge in acht Sprachen vorher 444 von 800
+erkannt, 150 harmlose vorher 24 von 1200 falsch gewarnt; nachher 800 und 0, weil die Wortliste daran ergänzt wurde. Aussagekräftiger ist die zweite Probe,
+geschrieben nach der ersten Ergänzung und vor ihrer Messung: 59 von 80 gefährlichen erkannt, 4 von 80 harmlosen falsch eingeordnet (danach ergänzt).
+Neue Wörter wird die Liste also immer wieder nicht kennen; dafür ist die Meldung der KI da, und die ist noch nicht an echten Fotos geprüft.
+
 Genannt wird je Land nur, was belegt ist; sonst „Frag bei der örtlichen Sammelstelle“. **Alle Quellen: nur Suchauszug**, die Seiten selbst
 ließen sich in der Arbeitsumgebung nicht öffnen.
 
@@ -99,4 +112,6 @@ ließen sich in der Arbeitsumgebung nicht öffnen.
 | Batterien: örtliche Sammelstelle fragen | AT, GB, PT, US und alle übrigen | nicht eindeutig genug belegt |
 | Geräte: Wertstoffhof, große Elektro-Geschäfte | DE | verbraucherzentrale.de |
 | Geräte, Farben: örtliche Sammelstelle fragen | alle übrigen, Farben überall | je Ort verschieden |
+| Gas, Spraydosen, Feuerzeuge, Brennbares, Unklares: beim Wertstoffhof fragen | überall gleich | je Ort verschieden, deshalb nur „frag nach“ |
+| Munition: liegen lassen, Polizei anrufen | überall gleich | DE: anwalt.de, anwalt-suchservice.de, helpster.de (nur zweite Hand); andere Länder nicht belegt |
 | Datenträger, Papiere, Fremdes, Erinnerungen | überall gleich | keine Rechtsaussage |

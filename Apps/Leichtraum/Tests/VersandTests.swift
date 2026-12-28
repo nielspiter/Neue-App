@@ -140,6 +140,28 @@ final class VersandTests: XCTestCase {
         XCTAssertEqual(context["before_summary"], space.summary)
     }
 
+    /// k1: Kommt nach „Abbrechen“ oder „Neues Foto“ ein einzelnes neues Foto, geht es wieder nur zusammen mit dem Vorher-Foto hinaus.
+    func testANewAfterPhotoNeverTravelsAlone() throws {
+        let shots = AfterShots(), before = picture(260, 200)
+        XCTAssertTrue(shots.shouldClose(), "ohne Foto schließt „Schließen“")
+        shots.take([picture(120, 200)], before: before)
+        XCTAssertEqual(shots.images.map(\.size.width), [120, 260])
+        XCTAssertFalse(shots.shouldClose(), "nach der Übergabe bleibt die Seite offen")
+        XCTAssertTrue(shots.shouldClose(), "danach schließt sie wieder")
+        // Abgebrochen, neues Foto aus der Kamera des zweiten Schritts.
+        shots.isRunning = true
+        let first = shots.round
+        shots.take([picture(140, 200)], before: before)
+        XCTAssertEqual(shots.images.map(\.size.width), [140, 260], "das neue und das Vorher-Foto")
+        XCTAssertEqual(shots.round, first + 1, "frischer Ablauf")
+        XCTAssertFalse(shots.isRunning)
+        // „Noch einmal“ schickt beide Fotos: Das Paar bleibt, wie es ist.
+        shots.take(shots.images, before: picture(999, 200))
+        XCTAssertEqual(shots.images.map(\.size.width), [140, 260])
+        shots.reset()
+        XCTAssertTrue(shots.images.isEmpty && shots.shouldClose() && !shots.isRunning)
+    }
+
     /// Datenblatt: Mehr Felder als diese verlassen das iPhone nicht.
     func testOnlyTheDataSheetIsSent() async throws {
         AppRecipe.alwaysKeep = ["Blaue Vase", "Hocker"]

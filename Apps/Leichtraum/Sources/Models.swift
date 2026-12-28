@@ -228,6 +228,8 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
     var box: PhotoBox?
     /// Braucht das Ding Vorsicht (Batterie, Medikament, Ausweis …)? Dann schlägt die App nie „Entsorgen“ vor.
     var care: Care?
+    /// Gefahrgruppe, wie die KI sie gemeldet hat; `nil`, wenn die Antwort das Feld noch nicht hatte.
+    var hazard: Hazard?
     /// Nur in den Beispielen: Name des mitgelieferten Freistellers. Er füllt `box` genau aus.
     /// Leer heißt: Vom Ding ist zu wenig zu sehen, es bleibt beim rechteckigen Ausschnitt.
     var cutout: String?
@@ -241,7 +243,7 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
     var isGone: Bool { isDone && (decision ?? .keep) != .keep }
 
     enum CodingKeys: String, CodingKey {
-        case name, zone, sure, question, suggestion, reason, worthALook = "worth_a_look", decision, isDone = "is_done", cutout, care
+        case name, zone, sure, question, suggestion, reason, worthALook = "worth_a_look", decision, isDone = "is_done", cutout, care, hazard
     }
 
     init(name: String, zone: String, sure: Bool = true, question: String = "", suggestion: Decision = .keep,
@@ -264,8 +266,8 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
         decision = try? c.decodeIfPresent(Decision.self, forKey: .decision)
         isDone = try c.decodeIfPresent(Bool.self, forKey: .isDone) ?? false
         cutout = try c.decodeIfPresent(String.self, forKey: .cutout)
-        // Unbekanntes und „none“ heißt: keine Vorsicht gemeldet.
-        care = try? c.decodeIfPresent(Care.self, forKey: .care)
+        care = Care.told(try? c.decodeIfPresent(String.self, forKey: .care))
+        hazard = try? c.decodeIfPresent(Hazard.self, forKey: .hazard)
         box = try? PhotoBox(from: decoder)
     }
 
@@ -282,6 +284,7 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
         try c.encode(isDone, forKey: .isDone)
         try c.encodeIfPresent(cutout, forKey: .cutout)
         try c.encodeIfPresent(care, forKey: .care)
+        try c.encodeIfPresent(hazard, forKey: .hazard)
         try box?.encode(to: encoder)
     }
 }
@@ -299,11 +302,13 @@ struct PlanTask: Codable, Equatable, Hashable, Identifiable {
     var isOwn: Bool = false
     /// Kommt darin etwas vor, das Vorsicht braucht? Dann steht der Satz dazu bei der Aufgabe.
     var care: Care?
+    /// Gefahrgruppe, wie die KI sie gemeldet hat; `nil`, wenn die Antwort das Feld noch nicht hatte.
+    var hazard: Hazard?
 
     var id: String { title + "|" + zone }
 
     enum CodingKeys: String, CodingKey {
-        case title, zone, why, minutesMin = "minutes_min", minutesMax = "minutes_max", steps, isDone = "is_done", isOwn = "is_own", care
+        case title, zone, why, minutesMin = "minutes_min", minutesMax = "minutes_max", steps, isDone = "is_done", isOwn = "is_own", care, hazard
     }
 
     init(title: String, zone: String, why: String = "", minutesMin: Int = 10, minutesMax: Int = 15, steps: [String] = [],
@@ -320,7 +325,8 @@ struct PlanTask: Codable, Equatable, Hashable, Identifiable {
         steps = try c.decodeIfPresent([String].self, forKey: .steps) ?? []
         isDone = try c.decodeIfPresent(Bool.self, forKey: .isDone) ?? false
         isOwn = try c.decodeIfPresent(Bool.self, forKey: .isOwn) ?? false
-        care = try? c.decodeIfPresent(Care.self, forKey: .care)
+        care = Care.told(try? c.decodeIfPresent(String.self, forKey: .care))
+        hazard = try? c.decodeIfPresent(Hazard.self, forKey: .hazard)
         (minutesMin, minutesMax) = Tally.cleanRange(
             try c.decodeIfPresent(Int.self, forKey: .minutesMin) ?? 10,
             try c.decodeIfPresent(Int.self, forKey: .minutesMax) ?? 15

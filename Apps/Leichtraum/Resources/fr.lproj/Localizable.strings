@@ -319,6 +319,8 @@
 "care.battery.local" = "Piles et batteries usagées : demandez au point de collecte local où les déposer.";
 "care.electronics.shop" = "La déchèterie reprend les appareils cassés. Les grands magasins d’électroménager reprennent aussi les petits.";
 "care.electronics.local" = "Appareils cassés : demandez au point de collecte local où les déposer.";
+"care.gas" = "Gaz, aérosols, briquets et produits inflammables : demandez à la déchèterie où les déposer. Ne touchez pas aux munitions et appelez la police.";
+"care.unsure" = "On ne sait pas bien ce que c’est. En cas de doute, demandez à la déchèterie avant de vous en séparer.";
 "care.chemical" = "Peintures, vernis et nettoyants puissants : demandez au point de collecte local où les déposer.";
 "care.data" = "Vos données peuvent encore s’y trouver. Sauvegardez-les et effacez-les avant de vous en séparer.";
 "care.papers" = "Relisez les papiers importants tranquillement. Pour d’anciennes pièces d’identité, demandez à l’autorité qui les a délivrées.";
@@ -326,6 +328,8 @@
 "care.memory" = "Les souvenirs ont le temps. Gardez-les jusqu’à ce que vous soyez sûr de votre choix.";
 "care.task.medicine" = "Rassembler les médicaments";
 "care.task.battery" = "Rassembler les piles";
+"care.task.gas" = "Aérosols et briquets : demander d’abord";
+"care.task.unsure" = "Mettre de côté ce qui n’est pas clair et demander";
 "care.task.chemical" = "Rassembler peintures et nettoyants";
 "care.task.data" = "Mettre de côté les appareils avec des données";
 "care.task.papers" = "Rassembler les papiers";

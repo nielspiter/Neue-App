@@ -59,7 +59,7 @@
    "title": "Vider et plier le carton",
    "zone": "Sol",
    "why": "car c’est la surface qui se libère le plus vite",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Sortir les vêtements du carton.",
@@ -71,7 +71,7 @@
    "title": "Trier livres et vêtements du sol en quatre piles",
    "zone": "Sol",
    "why": "car vous verrez ensuite ce qui doit vraiment revenir",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Poser sur le lit tout ce qui est par terre.",
@@ -83,7 +83,7 @@
    "title": "Passer en revue les livres de l’étagère",
    "zone": "Étagère",
    "why": "car tous les livres tiendront de nouveau droit",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Sortir les livres.",
@@ -95,7 +95,7 @@
    "title": "Vider la chaise à vêtements",
    "zone": "Chaise",
    "why": "et la pile redevient une chaise",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Mettre au linge ce qui a été porté",
@@ -108,7 +108,7 @@
   {
    "name": "Carton",
    "zone": "Sol",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Avez-vous encore besoin du carton ?",
    "suggestion": "trash",
    "reason": "il prend le plus de place au sol",
@@ -122,7 +122,7 @@
   {
    "name": "Panier rose",
    "zone": "Étagère",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "À quoi vous sert-il ?",
    "suggestion": "sell",
    "reason": "il est seulement posé sur une autre boîte",
@@ -136,7 +136,7 @@
   {
    "name": "Pull gris",
    "zone": "Sol",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Le portez-vous encore ?",
    "suggestion": "donate",
    "reason": "il est par terre au lieu d’être dans l’armoire",
@@ -150,7 +150,7 @@
   {
    "name": "Pile de livres",
    "zone": "Sol",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Les relirez-vous ?",
    "suggestion": "donate",
    "reason": "par terre, ils n’ont pas de vraie place",
@@ -164,7 +164,7 @@
   {
    "name": "T-shirt bleu foncé",
    "zone": "Chaise",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Le portez-vous encore ?",
    "suggestion": "keep",
    "reason": "il est à portée de main sur la chaise",
@@ -178,7 +178,7 @@
   {
    "name": "Boîte verte",
    "zone": "Étagère",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Savez-vous ce qu’il y a dedans ?",
    "suggestion": "keep",
    "reason": "elle est bien rangée sur l’étagère",
@@ -192,7 +192,7 @@
   {
    "name": "Pull en maille clair",
    "zone": "Chaise",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Va-t-il encore avec votre quotidien ?",
    "suggestion": "sell",
    "reason": "la maille en bon état trouve souvent preneur",
@@ -206,7 +206,7 @@
   {
    "name": "Sweat bleu clair",
    "zone": "Chaise",
-   "sure": false,
+   "hazard": "none", "sure": false,
    "question": "L’achèteriez-vous encore aujourd’hui ?",
    "suggestion": "donate",
    "reason": "il est tout en bas de la pile",

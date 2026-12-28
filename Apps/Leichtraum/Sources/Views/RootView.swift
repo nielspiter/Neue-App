@@ -65,7 +65,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             afterFor = nil
-            shots.images = []
+            shots.reset()
             if let pendingJob { job = pendingJob; self.pendingJob = nil }
         }) {
             scanFlow(afterFor)
@@ -105,7 +105,7 @@ struct RootView: View {
 
     private func openCamera(after space: Space?) {
         guard ServiceGate.isOpen(core.config.proxy) else { showsNoService = true; return }
-        shots.images = []
+        shots.reset()
         afterFor = space
         showScan = true
     }
@@ -119,17 +119,20 @@ struct RootView: View {
                     config: config,
                     countsAsScan: { _ in false },
                     // Die Auswertung mit nur einem Foto wird angehalten, bevor sie beginnt; gleich danach gehen beide Fotos los.
-                    handOff: { pending in
-                        pending.cancel()
-                        shots.images = AfterShots.pair(after: pending.images, before: before)
-                    },
-                    onClose: { if shots.images.isEmpty { showScan = false } }
+                    handOff: withBefore(before),
+                    onClose: { if shots.shouldClose() { showScan = false } }
                 ) { result($0, target) }
             } else {
                 ScanFlowView<DeclutterPlan, PlanResultView>(
-                    config: Self.checked(config), presetImages: shots.images,
-                    countsAsScan: { _ in false }, onClose: { showScan = false }
+                    config: shots.isRunning ? config : Self.checked(config), presetImages: shots.images,
+                    countsAsScan: { _ in false },
+                    // Nach „Abbrechen“ oder „Neues Foto“ öffnet der Ablauf seine Kamera: Auch dieses Foto geht nur zusammen mit dem Vorher-Foto hinaus.
+                    handOff: shots.isRunning ? withBefore(before) : nil,
+                    onClose: { if shots.shouldClose() { showScan = false } }
                 ) { result($0, target) }
+                .id(shots.round)
+                // Der Ablauf hat die beiden Fotos beim Erscheinen schon losgeschickt.
+                .onAppear { shots.isRunning = true }
             }
         } else {
             ScanFlowView<DeclutterPlan, PlanResultView>(
@@ -138,6 +141,13 @@ struct RootView: View {
                 countsAsScan: { target == nil && $0.isUsable },
                 onClose: { showScan = false }
             ) { result($0, target) }
+        }
+    }
+
+    private func withBefore(_ before: UIImage) -> (PendingScan<DeclutterPlan>) -> Void {
+        { pending in
+            pending.cancel()
+            shots.take(pending.images, before: before)
         }
     }
 
@@ -150,7 +160,7 @@ struct RootView: View {
 
     private func result(_ scan: ScanResult<DeclutterPlan>, _ target: Space?) -> PlanResultView {
         PlanResultView(image: scan.image, plan: scan.output, isDemo: scan.isDemo, photos: scan.images.count, afterFor: target,
-                       onRetake: { if shots.images.isEmpty { scan.retake() } else { shots.images = [] } }, onDone: { exit in
+                       onRetake: { if shots.images.isEmpty { scan.retake() } else { shots.reset() } }, onDone: { exit in
             switch exit {
             case .close: break
             case .openSpace: tab = "spaces"

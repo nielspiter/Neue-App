@@ -112,3 +112,64 @@ test("declutter: the AI writes in all eight languages of the app", () => {
   const names = { de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish" };
   for (const [code, name] of Object.entries(names)) assert.match(recipe.system(code), new RegExp(`Write all text in [A-Za-z ]*${name}\\.`));
 });
+
+// Dieselben Listen prüft der App-Test `VorsichtTests`: So geht alles Harmlose durch Vermittler und App.
+const list = (name: string) => JSON.parse(readFileSync(new URL(`../../Apps/Leichtraum/Tests/${name}.json`, import.meta.url), "utf8"));
+const guard = (over: Record<string, unknown>) => (recipe.finalize!(answer({ items: [{ ...item("X", "trash", "none"), ...over }] }), {}) as any).items[0];
+const GROUPS = ["gas", "battery", "paint", "chemical", "medicine", "electronics", "lamp", "flammable", "none", "unsure"];
+
+test("declutter: every item and task carries one fixed danger group", () => {
+  const props = (recipe.schema as any).properties;
+  for (const part of [props.items, props.tasks]) {
+    assert.deepEqual(part.items.properties.hazard.enum, GROUPS);
+    assert.ok(part.items.required.includes("hazard"));
+  }
+  const text = recipe.system("de");
+  for (const group of GROUPS) assert.ok(text.includes(`"${group}"`), group);
+  for (const word of ["under pressure", "ammunition", "lighters", "antifreeze", "mercury", "pile of books"]) assert.ok(text.includes(word), word);
+});
+
+test("declutter: ordinary things in eight languages keep their suggestion", () => {
+  const names: string[] = [...list("HarmlosBeispiele").rows.flat(), ...Object.values(list("ZweiteProbe").harmlos).flat() as string[],
+    "Piles of clothes", "Two piles of magazines", "Piles of paper on the desk", "Coperta in pile", "Maglione di pile", "Pila grande de ropa"];
+  assert.ok(names.length >= 1286);
+  for (const name of names) {
+    for (const suggestion of ["trash", "donate", "sell", "keep"]) {
+      const sent = { ...item(name, suggestion, "none"), hazard: "none" };
+      assert.deepEqual(guard(sent), sent, name);
+    }
+  }
+});
+
+test("declutter: a reported danger group is never taken back", () => {
+  const names: string[] = [...list("HarmlosBeispiele").rows.flat(), ...list("GefahrBeispiele").rows.flatMap((row: string[]) => row.slice(1))];
+  names.forEach((name, index) => {
+    const hazard = GROUPS.filter((g) => g !== "none")[index % 9];
+    for (const suggestion of ["trash", "donate", "sell"]) {
+      const out = guard({ name, suggestion, hazard });
+      assert.notEqual(out.hazard, "none", name);
+      assert.notEqual(out.suggestion, "trash", name);
+      if (!["electronics", "lamp"].includes(out.hazard)) assert.equal(out.suggestion, "keep", name);
+      if (!["unsure", "electronics", "lamp"].includes(hazard)) assert.equal(out.hazard, hazard, name);
+    }
+  });
+});
+
+test("declutter: unknown groups count as unsure, a missing field stays missing", () => {
+  assert.deepEqual([guard({ hazard: "explosive" }).hazard, guard({ hazard: "explosive" }).suggestion], ["unsure", "keep"]);
+  assert.deepEqual([guard({ hazard: "unsure", suggestion: "donate" }).suggestion, guard({ hazard: "unsure", suggestion: "donate" }).reason], ["keep", ""]);
+  // Die App fragt bei einer Antwort ohne das Feld selbst nach; der Vermittler erfindet kein „none“.
+  assert.equal("hazard" in guard({ name: "Graues Ding" }), false);
+  const tasks = (recipe.finalize!(answer({ tasks: [{ title: "A", hazard: "bombe" }, { title: "B", hazard: "gas" }, { title: "C" }] }), {}) as any).tasks;
+  assert.deepEqual(tasks, [{ title: "A", hazard: "unsure" }, { title: "B", hazard: "gas" }, { title: "C" }]);
+});
+
+test("declutter: the clearest dangers are caught even if the AI says none", () => {
+  const clear = ["Gasflasche", "Campinggas", "Propane canister", "Gas bottle", "Bouteille de gaz", "Bombona de butano", "Bombola del gas", "Botija de gás", "Gasfles", "Butla gazowa",
+    "Feuerzeug", "Lighters", "Briquet", "Mechero", "Accendino", "Isqueiro", "Aansteker", "Zapalniczka", "Leere Batterien", "Piles usagées", "Pilas gastadas", "Pilhas gastas", "Pile scariche"];
+  for (const name of clear) {
+    const out = guard({ name, hazard: "none" });
+    assert.notEqual(out.hazard, "none", name);
+    assert.equal(out.suggestion, "keep", name);
+  }
+});

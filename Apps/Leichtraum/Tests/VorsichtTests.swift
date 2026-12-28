@@ -114,8 +114,14 @@ final class VorsichtTests: XCTestCase {
     func testOrdinaryThingsAreUntouched() throws {
         for language in Fixture.languages {
             let words = try Fixture.words(language)
-            for item in try Fixture.demo("DemoPlan", language).items {
-                XCTAssertEqual(CareGuard.item(item, words), item, "\(language): \(item.name)")
+            for name in ["DemoPlan", "DemoDrawer", "DemoAfter"] {
+                let demo = try Fixture.demo(name, language)
+                for item in demo.items {
+                    var wanted = item
+                    // Bei den Batterien im Beispiel steht statt der Begründung der Satz, wohin damit.
+                    if item.care != nil { wanted.reason = "" }
+                    XCTAssertEqual(CareGuard.item(item, words), wanted, "\(name) \(language): \(item.name)")
+                }
             }
         }
     }
@@ -189,6 +195,199 @@ final class VorsichtTests: XCTestCase {
             XCTAssertEqual(Set(ready.items.map(\.id)).count, ready.items.count, "Start \(seed): zwei gleiche Namen")
             for item in ready.items where item.care != nil { XCTAssertNotEqual(item.suggestion, .trash, "Start \(seed): \(item.name)") }
             XCTAssertEqual(ready.prepared(words), ready, "Start \(seed): zweimal geprüft ändert sich etwas")
+        }
+    }
+
+    // MARK: Gefahrgruppe der KI und eigene Prüfung
+
+    private static let danger: Set<Care> = [.medicine, .battery, .gas, .chemical, .electronics, .unsure]
+
+    /// Zeilen der Listen: vor der Änderung geschrieben, je Zeile dasselbe Ding in acht Sprachen.
+    private func rows(_ file: String) throws -> [[String]] { try XCTUnwrap(try Fixture.test(file)["rows"] as? [[String]], file) }
+
+    private func second(_ key: String, _ language: String) throws -> [String] {
+        try XCTUnwrap((try Fixture.test("ZweiteProbe")[key] as? [String: [String]])?[language], "\(key) \(language)")
+    }
+
+    private func item(_ name: String, _ suggestion: Decision, _ hazard: Hazard?) -> PlanItem {
+        var item = PlanItem(name: name, zone: "A", suggestion: suggestion, reason: "r", worthALook: true)
+        item.hazard = hazard
+        return item
+    }
+
+    /// M1: 100 gefährliche Dinge in acht Sprachen. Auch wenn die KI „keine Gefahr“ meldet, bleibt keines ohne Hinweis.
+    func testDangerousThingsAlwaysGetAHint() throws {
+        let all = try rows("GefahrBeispiele")
+        XCTAssertGreaterThanOrEqual(all.count, 100)
+        for (index, language) in Fixture.languages.enumerated() {
+            let words = try Fixture.words(language)
+            for name in all.map({ $0[index + 1] }) + (try second("gefahr", language)) {
+                for hazard in [nil, Hazard.none] {
+                    for suggestion in [Decision.trash, .donate] {
+                        let ready = CareGuard.item(item(name, suggestion, hazard), words)
+                        let care = try XCTUnwrap(ready.care, "\(language): \(name)")
+                        XCTAssertTrue(Self.danger.contains(care), "\(language): \(name) ist \(care)")
+                        XCTAssertNotEqual(ready.shownSuggestion, .trash, "\(language): \(name)")
+                        if care != .electronics { XCTAssertNil(ready.shownSuggestion, "\(language): \(name)") }
+                    }
+                }
+            }
+        }
+    }
+
+    /// M2: 150 harmlose Dinge in acht Sprachen (Kleidung, Bücher, Küche). Keines bekommt eine Warnung, der Vorschlag bleibt.
+    func testOrdinaryThingsGetNoWarning() throws {
+        let all = try rows("HarmlosBeispiele")
+        XCTAssertGreaterThanOrEqual(all.count, 150)
+        for (index, language) in Fixture.languages.enumerated() {
+            let words = try Fixture.words(language)
+            for name in all.map({ $0[index] }) {
+                for suggestion in [Decision.trash, .donate] {
+                    let before = item(name, suggestion, Hazard.none)
+                    XCTAssertEqual(CareGuard.item(before, words), before, "\(language): \(name)")
+                }
+            }
+            for name in try second("harmlos", language) {
+                if let care = words.care(for: name) { XCTAssertFalse(Self.danger.contains(care), "\(language): \(name) ist \(care)") }
+            }
+        }
+    }
+
+    /// Die Warnung der KI gilt für jedes Ding, auch für eines, das harmlos klingt.
+    func testAWarningIsNeverTakenBack() throws {
+        for language in Fixture.languages {
+            let words = try Fixture.words(language), index = try XCTUnwrap(Fixture.languages.firstIndex(of: language))
+            let warnings = Hazard.allCases.filter { $0 != .none }
+            for (number, row) in try rows("HarmlosBeispiele").enumerated() {
+                let hazard = warnings[(number + index) % warnings.count]
+                let ready = CareGuard.item(item(row[index], .trash, hazard), words)
+                XCTAssertEqual(ready.care, hazard.care, row[index])
+                XCTAssertNotEqual(ready.shownSuggestion, .trash, row[index])
+            }
+            XCTAssertEqual(CareGuard.item(item("X", .donate, .unsure), words).shownSuggestion, nil, language)
+        }
+        XCTAssertEqual(CareGuard.item(item("Leere Batterien", .donate, .unsure), try Fixture.words("de")).care, .battery)
+        XCTAssertEqual(CareGuard.item(item("Toaster", .donate, .unsure), try Fixture.words("de")).care, .unsure, "die vorsichtigere Seite gilt")
+    }
+
+    /// Antworten ohne das Feld (alter Vermittler) und unbekannte Werte: nie „Entsorgen“ oder „Spenden“ ohne Hinweis.
+    func testOldAndUnknownAnswersStaySafe() throws {
+        let words = try Fixture.words("de")
+        func read(_ more: String, _ suggestion: String) throws -> PlanItem {
+            let json = #"{"name":"Graues Ding","zone":"A","suggestion":"\#(suggestion)"\#(more)}"#
+            return CareGuard.item(try JSONDecoder().decode(PlanItem.self, from: Data(json.utf8)), words)
+        }
+        for more in ["", #","care":"none""#, #","hazard":null"#, #","hazard":"unsure""#, #","hazard":"explosive""#, #","hazard":7"#, #","care":"explosive","hazard":"none""#] {
+            for suggestion in ["trash", "donate"] {
+                let ready = try read(more, suggestion)
+                XCTAssertEqual(ready.care, .unsure, "\(more) \(suggestion)")
+                XCTAssertNil(ready.shownSuggestion, more)
+                // Gespeichert, geladen und noch einmal geprüft: gleiches Ergebnis.
+                let again = try JSONDecoder().decode(PlanItem.self, from: JSONEncoder().encode(ready))
+                XCTAssertEqual(again, ready, more)
+                XCTAssertEqual(CareGuard.item(again, words), ready, more)
+            }
+        }
+        XCTAssertNil(try read("", "keep").care)
+        XCTAssertNil(try read(#","hazard":"none""#, "donate").care)
+        XCTAssertEqual(try read(#","hazard":"none""#, "donate").suggestion, .donate)
+    }
+
+    // MARK: Aufgaben
+
+    private func task(_ title: String, _ steps: [String], _ hazard: Hazard?, care: Care? = nil) -> PlanTask {
+        var task = PlanTask(title: title, zone: "A", steps: steps)
+        task.hazard = hazard
+        task.care = care
+        return task
+    }
+
+    /// M1: Die Meldung der KI bleibt auch bei Aufgaben stehen, und der Schritt schickt nichts in den Müll, selbst bei einem unbekannten Wort.
+    func testTasksKeepTheWarningOfTheAI() throws {
+        let words = try Fixture.words("de")
+        let gas = CareGuard.task(task("Balkon freiräumen", ["Gasflasche in den Müll geben"], .chemical), words)
+        XCTAssertEqual(gas.care, .gas)
+        XCTAssertEqual(gas.steps, [Care.gas.note])
+        for hazard in Hazard.allCases {
+            guard let care = hazard.care else { continue }
+            let ready = CareGuard.task(task("Zeug entsorgen", ["Hinstellen", "Graues Ding in den Müll geben"], hazard), words)
+            XCTAssertEqual(ready.care, care)
+            XCTAssertEqual(ready.title, T("care.task.\(care.rawValue)"))
+            XCTAssertEqual(ready.steps, ["Hinstellen", care.note])
+            XCTAssertEqual(CareGuard.task(ready, words), ready)
+        }
+        XCTAssertEqual(CareGuard.task(task("Balkon", ["Graues Ding in den Müll geben"], nil, care: .chemical), words).steps, [Care.chemical.note])
+        // Ohne Wortliste gilt die Meldung ebenso.
+        XCTAssertEqual(CareGuard.task(task("Balkon", ["Hinstellen"], .gas), nil).care, .gas)
+        // Alte Antwort ohne das Feld: Der Schritt bleibt, der Satz zum Nachfragen steht dabei.
+        let old = CareGuard.task(task("Balkon", ["Graues Ding in den Müll geben"], nil), words)
+        XCTAssertEqual(old.care, .unsure)
+        XCTAssertEqual(old.steps, ["Graues Ding in den Müll geben"])
+        XCTAssertEqual(CareGuard.task(old, words), old)
+        XCTAssertNil(CareGuard.task(task("Balkon", ["Altes Papier in den Müll geben"], Hazard.none), words).care)
+    }
+
+    /// k2: Eine Kiste („bin“) oder eine Decke („throw“) ist kein Müll, der Mülleimer bleibt einer.
+    func testABoxIsNotTheTrash() throws {
+        let words = try Fixture.words("en")
+        for text in ["Put all cables in one storage bin", "Sort photos into a bin", "Throw a blanket over the printer", "Put the chargers in a labelled bin"] {
+            XCTAssertFalse(words.saysTrash(text), text)
+            XCTAssertEqual(CareGuard.task(task(text, [text], Hazard.none), words).steps, [text])
+            XCTAssertEqual(CareGuard.task(task(text, [text], Hazard.none), words).title, text)
+        }
+        for text in ["Put them in the bin", "Throw the batteries into a bin", "Batteries go in the trash", "Bin", "Toss old cables", "Put it in the recycling bin"] {
+            XCTAssertTrue(words.saysTrash(text), text)
+        }
+        let others = ["de": "Einen Korb füllen, wirf einen Blick auf die Kabel", "fr": "Jeter un œil aux câbles", "es": "Pon los cables en un contenedor de plástico",
+                      "it": "Metti i cavi nel cestino di vimini", "pt": "Pôr os cabos num caixote de arrumação", "nl": "Gooi een blik op de kabels", "pl": "Włóż ręczniki do kosza na pranie"]
+        for (language, text) in others { XCTAssertFalse(try Fixture.words(language).saysTrash(text), "\(language): \(text)") }
+    }
+
+    /// k3: Nennt der Schritt selbst etwas anderes, bleibt er stehen. „In den Müll“ allein meint das Ding davor.
+    func testOtherStepsStayAsTheyAre() throws {
+        let words = try Fixture.words("de")
+        let steps = ["Leere Batterien einsammeln", "Verpackungen in den Müll"]
+        XCTAssertEqual(CareGuard.task(task("Schublade leeren", steps, .battery), words).steps, steps)
+        XCTAssertEqual(CareGuard.task(task("Batterien und Verpackungen sortieren", steps, nil), words).steps, steps)
+        XCTAssertEqual(CareGuard.task(task("Schublade leeren", [steps[0], "Alles in den Müll"], .battery), words).steps, [steps[0], Care.battery.note])
+        XCTAssertEqual(CareGuard.task(task("Batterien sortieren", ["Zusammenlegen", "Die leeren dann in den Müll"], .battery), words).steps, ["Zusammenlegen", Care.battery.note])
+    }
+
+    /// Die eigenen Sätze werden als ihre Art erkannt, sonst käme beim zweiten Prüfen etwas anderes heraus.
+    func testOwnDangerSentencesAreRecognised() throws {
+        for language in Fixture.languages {
+            let texts = try Fixture.texts(language), words = try Fixture.words(language)
+            for care in [Care.medicine, .battery, .gas, .chemical] {
+                for key in ["care.task.\(care.rawValue)", care.noteKey(region: "DE"), care.noteKey(region: "")] {
+                    XCTAssertEqual(words.care(for: try XCTUnwrap(texts[key], key)), care, "\(language) \(key)")
+                }
+            }
+            for key in ["care.unsure", "care.task.unsure"] { XCTAssertNil(words.care(for: try XCTUnwrap(texts[key], key)), "\(language) \(key)") }
+        }
+    }
+
+    /// Zufällige Aufgaben: Die Vorsicht wird nie schwächer als die Meldung der KI, kein Schritt schickt Erkanntes in den Müll, und noch einmal prüfen ändert nichts.
+    func testRandomTasksKeepEveryWarning() throws {
+        // In der Sprache der App, denn in ihr schreibt sie auch die Sätze.
+        let language = AppText.language, index = try XCTUnwrap(Fixture.languages.firstIndex(of: language))
+        let danger = try rows("GefahrBeispiele").map { $0[index + 1] }, plain = try rows("HarmlosBeispiele").map { $0[index] }
+        let words = try Fixture.words(language)
+        let bin = try XCTUnwrap(["de": "in den Müll", "en": "in the trash", "fr": "à la poubelle", "es": "a la basura", "it": "nella spazzatura",
+                                 "pt": "no lixo", "nl": "in de prullenbak", "pl": "do śmieci"][language])
+        for seed in 1...400 {
+            var dice = Dice(seed)
+            func text() -> String {
+                let thing = (Bool.random(using: &dice) ? danger : plain).randomElement(using: &dice)!
+                return [thing, "\(thing) \(bin)", "\(thing), 1, 2, 3", bin].randomElement(using: &dice)!
+            }
+            let before = task(text(), (0..<Int.random(in: 0...5, using: &dice)).map { _ in text() }, ([nil] + Hazard.allCases).randomElement(using: &dice)!)
+            let ready = CareGuard.task(before, words)
+            let told = before.hazard?.care
+            XCTAssertEqual(Care.stronger(ready.care, told), ready.care, "Start \(seed)")
+            if let told, told != .unsure { XCTAssertNotNil(ready.care, "Start \(seed)") }
+            for step in ready.steps + [ready.title] { XCTAssertFalse(CareGuard.isTrashAdvice(step, words), "Start \(seed): \(step)") }
+            XCTAssertEqual(ready.steps.count, before.steps.count, "Start \(seed)")
+            XCTAssertEqual(CareGuard.task(ready, words), ready, "Start \(seed)")
         }
     }
 

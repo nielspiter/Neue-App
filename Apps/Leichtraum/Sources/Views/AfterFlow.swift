@@ -21,6 +21,31 @@ enum ServiceGate {
 @Observable
 final class AfterShots {
     var images: [UIImage] = []
+    /// Zählt die Auswertungen mit beiden Fotos; jede beginnt mit einem frischen Ablauf.
+    private(set) var round = 0
+    /// Die Auswertung mit beiden Fotos läuft schon. Was danach aus dem Ablauf kommt, ist ein neues Foto oder ein neuer Versuch.
+    var isRunning = false
+    private var isHandedOver = false
+
+    /// Fotos aus dem Ablauf übernehmen: Ein einzelnes neues Foto bekommt immer das Vorher-Foto dazu, nie geht es allein hinaus.
+    func take(_ new: [UIImage], before: UIImage) {
+        images = new.count > 1 ? new : Self.pair(after: new, before: before)
+        round += 1
+        isRunning = false
+        isHandedOver = true
+    }
+
+    /// Der Kern schließt nach jeder Übergabe; dieses eine Mal bleibt die Seite offen. Jedes andere Schließen gilt.
+    func shouldClose() -> Bool {
+        defer { isHandedOver = false }
+        return !isHandedOver
+    }
+
+    func reset() {
+        images = []
+        isRunning = false
+        isHandedOver = false
+    }
 
     static func pair(after: [UIImage], before: UIImage) -> [UIImage] { Array(after.prefix(1)) + [before] }
 

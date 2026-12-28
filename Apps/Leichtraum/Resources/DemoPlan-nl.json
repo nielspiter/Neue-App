@@ -59,7 +59,7 @@
    "title": "Doos leegmaken en vouwen",
    "zone": "Vloer",
    "why": "omdat dit stuk het snelst vrij is",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Kleding uit de doos halen.",
@@ -71,7 +71,7 @@
    "title": "Boeken en kleding van de vloer op vier stapels leggen",
    "zone": "Vloer",
    "why": "omdat je daarna ziet wat echt terug moet",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Alles van de vloer op het bed leggen.",
@@ -83,7 +83,7 @@
    "title": "Boeken in het rek bekijken",
    "zone": "Rek",
    "why": "omdat dan alle boeken weer rechtop staan",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Boeken eruit halen.",
@@ -95,7 +95,7 @@
    "title": "De kledingstoel leegmaken",
    "zone": "Stoel",
    "why": "zo wordt de stapel weer een stoel",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Gedragen kleding in de was doen",
@@ -108,7 +108,7 @@
   {
    "name": "Kartonnen doos",
    "zone": "Vloer",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Heb je de doos nog nodig?",
    "suggestion": "trash",
    "reason": "die neemt de meeste ruimte op de vloer in",
@@ -122,7 +122,7 @@
   {
    "name": "Roze mand",
    "zone": "Rek",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Waar heb je die voor nodig?",
    "suggestion": "sell",
    "reason": "die staat alleen op een andere doos",
@@ -136,7 +136,7 @@
   {
    "name": "Grijze trui",
    "zone": "Vloer",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Draag je die nog?",
    "suggestion": "donate",
    "reason": "die ligt op de vloer in plaats van in de kast",
@@ -150,7 +150,7 @@
   {
    "name": "Stapel boeken",
    "zone": "Vloer",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Lees je ze nog een keer?",
    "suggestion": "donate",
    "reason": "op de vloer hebben ze geen vaste plek",
@@ -164,7 +164,7 @@
   {
    "name": "Donkerblauw shirt",
    "zone": "Stoel",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Draag je het nog?",
    "suggestion": "keep",
    "reason": "het ligt voor het grijpen op de stoel",
@@ -178,7 +178,7 @@
   {
    "name": "Groene doos",
    "zone": "Rek",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Weet je wat erin zit?",
    "suggestion": "keep",
    "reason": "die staat netjes in het rek",
@@ -192,7 +192,7 @@
   {
    "name": "Lichte gebreide trui",
    "zone": "Stoel",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Past die nog bij je dagelijks leven?",
    "suggestion": "sell",
    "reason": "goed bewaard breiwerk vindt vaak een koper",
@@ -206,7 +206,7 @@
   {
    "name": "Lichtblauwe sweater",
    "zone": "Stoel",
-   "sure": false,
+   "hazard": "none", "sure": false,
    "question": "Zou je die vandaag nog kopen?",
    "suggestion": "donate",
    "reason": "die ligt helemaal onderop",

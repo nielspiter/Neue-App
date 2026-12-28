@@ -59,7 +59,7 @@
    "title": "Vaciar y doblar la caja",
    "zone": "Suelo",
    "why": "porque es la zona que antes queda libre",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Sacar la ropa de la caja.",
@@ -71,7 +71,7 @@
    "title": "Repartir libros y ropa del suelo en cuatro montones",
    "zone": "Suelo",
    "why": "porque después verás qué debe volver a su sitio",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Poner en la cama todo lo que hay en el suelo.",
@@ -83,7 +83,7 @@
    "title": "Repasar los libros de la estantería",
    "zone": "Estantería",
    "why": "porque así todos los libros vuelven a estar rectos",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Sacar los libros.",
@@ -95,7 +95,7 @@
    "title": "Vaciar la silla de la ropa",
    "zone": "Silla",
    "why": "así el montón vuelve a ser una silla",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Poner a lavar lo usado",
@@ -108,7 +108,7 @@
   {
    "name": "Caja de cartón",
    "zone": "Suelo",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "¿Todavía necesitas la caja?",
    "suggestion": "trash",
    "reason": "es lo que más sitio ocupa en el suelo",
@@ -122,7 +122,7 @@
   {
    "name": "Cesta rosa",
    "zone": "Estantería",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "¿Para qué la necesitas?",
    "suggestion": "sell",
    "reason": "solo está encima de otra caja",
@@ -136,7 +136,7 @@
   {
    "name": "Jersey gris",
    "zone": "Suelo",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "¿Todavía te lo pones?",
    "suggestion": "donate",
    "reason": "está en el suelo y no en el armario",
@@ -150,7 +150,7 @@
   {
    "name": "Pila de libros",
    "zone": "Suelo",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "¿Los volverás a leer?",
    "suggestion": "donate",
    "reason": "en el suelo no tienen un sitio fijo",
@@ -164,7 +164,7 @@
   {
    "name": "Camiseta azul oscuro",
    "zone": "Silla",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "¿Todavía te la pones?",
    "suggestion": "keep",
    "reason": "está a mano en la silla",
@@ -178,7 +178,7 @@
   {
    "name": "Caja verde",
    "zone": "Estantería",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "¿Sabes qué hay dentro?",
    "suggestion": "keep",
    "reason": "está ordenada en la estantería",
@@ -192,7 +192,7 @@
   {
    "name": "Jersey de punto claro",
    "zone": "Silla",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "¿Encaja todavía en tu día a día?",
    "suggestion": "sell",
    "reason": "el punto bien conservado suele encontrar comprador",
@@ -206,7 +206,7 @@
   {
    "name": "Sudadera azul claro",
    "zone": "Silla",
-   "sure": false,
+   "hazard": "none", "sure": false,
    "question": "¿La comprarías hoy?",
    "suggestion": "donate",
    "reason": "está abajo del todo en el montón",

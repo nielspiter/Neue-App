@@ -49,7 +49,7 @@
    "title": "Empty the box and fold it",
    "zone": "Floor",
    "why": "because this surface is free fastest",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Take the clothes out of the box.",
@@ -61,7 +61,7 @@
    "title": "Sort books and clothes from the floor into four piles",
    "zone": "Floor",
    "why": "because then you see what should really go back",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Put everything from the floor on the bed.",
@@ -73,7 +73,7 @@
    "title": "Go through the books on the shelf",
    "zone": "Shelf",
    "why": "because then all books stand upright again",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Take the books out.",
@@ -85,7 +85,7 @@
    "title": "Empty the clothes chair",
    "zone": "Chair",
    "why": "this turns the pile back into a chair",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Put worn clothes in the laundry",
@@ -98,7 +98,7 @@
   {
    "name": "Cardboard box",
    "zone": "Floor",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Do you still need the box?",
    "suggestion": "trash",
    "reason": "it takes up the most floor space",
@@ -112,7 +112,7 @@
   {
    "name": "Pink crate",
    "zone": "Shelf",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "What do you need it for?",
    "suggestion": "sell",
    "reason": "it only stands on top of another box",
@@ -126,7 +126,7 @@
   {
    "name": "Grey sweater",
    "zone": "Floor",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Do you still wear it?",
    "suggestion": "donate",
    "reason": "it lies on the floor instead of in the wardrobe",
@@ -140,7 +140,7 @@
   {
    "name": "Stack of books",
    "zone": "Floor",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Will you read them again?",
    "suggestion": "donate",
    "reason": "they have no fixed place on the floor",
@@ -154,7 +154,7 @@
   {
    "name": "Navy shirt",
    "zone": "Chair",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Do you still wear it?",
    "suggestion": "keep",
    "reason": "it lies within reach on the chair",
@@ -168,7 +168,7 @@
   {
    "name": "Green box",
    "zone": "Shelf",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Do you know what is inside?",
    "suggestion": "keep",
    "reason": "it stands neatly on the shelf",
@@ -182,7 +182,7 @@
   {
    "name": "Light knit sweater",
    "zone": "Chair",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Does it still fit your daily life?",
    "suggestion": "sell",
    "reason": "well-kept knitwear often finds buyers",
@@ -196,7 +196,7 @@
   {
    "name": "Light blue sweatshirt",
    "zone": "Chair",
-   "sure": false,
+   "hazard": "none", "sure": false,
    "question": "Would you still buy it today?",
    "suggestion": "donate",
    "reason": "it lies at the very bottom of the pile",

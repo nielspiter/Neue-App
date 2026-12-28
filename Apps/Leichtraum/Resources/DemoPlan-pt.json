@@ -59,7 +59,7 @@
    "title": "Esvaziar e dobrar a caixa",
    "zone": "Chão",
    "why": "porque é a área que fica livre mais depressa",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Tirar a roupa da caixa.",
@@ -71,7 +71,7 @@
    "title": "Dividir livros e roupa do chão em quatro montes",
    "zone": "Chão",
    "why": "porque depois vê o que deve mesmo voltar",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Pôr em cima da cama tudo o que está no chão.",
@@ -83,7 +83,7 @@
    "title": "Rever os livros da estante",
    "zone": "Estante",
    "why": "porque assim os livros voltam a ficar direitos",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Tirar os livros.",
@@ -95,7 +95,7 @@
    "title": "Esvaziar a cadeira da roupa",
    "zone": "Cadeira",
    "why": "assim o monte volta a ser uma cadeira",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Pôr para lavar o que foi usado",
@@ -108,7 +108,7 @@
   {
    "name": "Caixa de cartão",
    "zone": "Chão",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Ainda precisa da caixa?",
    "suggestion": "trash",
    "reason": "é o que ocupa mais espaço no chão",
@@ -122,7 +122,7 @@
   {
    "name": "Cesto cor-de-rosa",
    "zone": "Estante",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Para que precisa dele?",
    "suggestion": "sell",
    "reason": "está apenas em cima de outra caixa",
@@ -136,7 +136,7 @@
   {
    "name": "Camisola cinzenta",
    "zone": "Chão",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Ainda a veste?",
    "suggestion": "donate",
    "reason": "está no chão e não no armário",
@@ -150,7 +150,7 @@
   {
    "name": "Pilha de livros",
    "zone": "Chão",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Vai voltar a lê-los?",
    "suggestion": "donate",
    "reason": "no chão não têm um lugar fixo",
@@ -164,7 +164,7 @@
   {
    "name": "T-shirt azul-escura",
    "zone": "Cadeira",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Ainda a veste?",
    "suggestion": "keep",
    "reason": "está à mão na cadeira",
@@ -178,7 +178,7 @@
   {
    "name": "Caixa verde",
    "zone": "Estante",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Sabe o que está lá dentro?",
    "suggestion": "keep",
    "reason": "está arrumada na estante",
@@ -192,7 +192,7 @@
   {
    "name": "Camisola de malha clara",
    "zone": "Cadeira",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Ainda faz parte do seu dia a dia?",
    "suggestion": "sell",
    "reason": "a malha bem conservada encontra muitas vezes comprador",
@@ -206,7 +206,7 @@
   {
    "name": "Sweatshirt azul-clara",
    "zone": "Cadeira",
-   "sure": false,
+   "hazard": "none", "sure": false,
    "question": "Comprava-a hoje?",
    "suggestion": "donate",
    "reason": "está no fundo do monte",

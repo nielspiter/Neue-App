@@ -1,0 +1,199 @@
+{
+ "note": "Zweite Probe, geschrieben nach der ersten Erweiterung der Wortlisten und vor ihrer Messung (28.12.).",
+ "gefahr": {
+  "de": [
+   "Alte Propangasflasche vom Grill",
+   "Gasnachfüller für Feuerzeuge",
+   "Kiste mit Chinaböllern",
+   "Möbelpolitur",
+   "WD-40 Sprühöl",
+   "Schachtel Ibuprofen",
+   "Akkus vom Akkuschrauber",
+   "Düngerkonzentrat",
+   "Halbe Flasche Domestos",
+   "Grillkohleanzünder flüssig"
+  ],
+  "en": [
+   "Calor gas bottle",
+   "Zippo fuel",
+   "Old can of WD-40",
+   "Box of ibuprofen",
+   "Can of deck stain",
+   "Laptop battery",
+   "Bottle of rubbing alcohol",
+   "Ant poison",
+   "Party poppers and bangers",
+   "Compact fluorescent lamp"
+  ],
+  "fr": [
+   "Bonbonne de camping-gaz",
+   "Vieux briquet Zippo",
+   "Bidon de white-spirit",
+   "Boîte de Doliprane",
+   "Pile de montre",
+   "Batterie de perceuse",
+   "Pot de lasure",
+   "Alcool à 90 degrés",
+   "Feux de Bengale",
+   "Destop"
+  ],
+  "es": [
+   "Bombona pequeña de camping",
+   "Mechero de gasolina",
+   "Bote de barniz abierto",
+   "Caja de ibuprofeno",
+   "Pila de reloj",
+   "Batería del portátil",
+   "Amoníaco para limpiar",
+   "Veneno para hormigas",
+   "Tracas de feria",
+   "Alcohol de 96 grados"
+  ],
+  "it": [
+   "Bomboletta di gas per fornello",
+   "Accendini usati",
+   "Latta di smalto",
+   "Scatola di Tachipirina",
+   "Pila dell'orologio",
+   "Batteria del trapano",
+   "Alcol a 90 gradi",
+   "Insetticida per formiche",
+   "Botti di Capodanno",
+   "Lampadine rotte"
+  ],
+  "pt": [
+   "Garrafa pequena de gás de campismo",
+   "Isqueiro a gasolina",
+   "Lata de verniz aberta",
+   "Caixa de Ben-u-ron",
+   "Pilha do relógio",
+   "Bateria do portátil",
+   "Lixívia e amoníaco",
+   "Veneno para formigas",
+   "Bombinhas de Carnaval",
+   "Álcool a 96 graus"
+  ],
+  "nl": [
+   "Klein gasflesje voor de camping",
+   "Zippo aansteker",
+   "Open blik beits",
+   "Doosje paracetamol",
+   "Horlogebatterij",
+   "Accu van de boormachine",
+   "Spiritus en ammoniak",
+   "Mierenpoeder",
+   "Doos met rotjes",
+   "Kapotte spaarlampen"
+  ],
+  "pl": [
+   "Mała butla turystyczna",
+   "Stara zapalniczka Zippo",
+   "Otwarta puszka bejcy",
+   "Opakowanie Apapu",
+   "Bateria do zegarka",
+   "Akumulator od wiertarki",
+   "Spirytus techniczny",
+   "Proszek na mrówki",
+   "Pudełko petard",
+   "Przepalone żarówki"
+  ]
+ },
+ "harmlos": {
+  "de": [
+   "Strickjacke in Pastellfarben",
+   "Turm aus Schuhkartons",
+   "Aufkleberbogen",
+   "Plätzchenausstecher",
+   "Lackierte Holzkiste",
+   "Gasthausschild aus Holz",
+   "Gewürzregal",
+   "Pillow-Bezug",
+   "Tagesdecke",
+   "Batik-Shirt"
+  ],
+  "en": [
+   "Lighter summer blanket",
+   "Stack of sweaters",
+   "Matching socks",
+   "Drugstore tote bag",
+   "Tablet-shaped notebook",
+   "Painted wooden box",
+   "Battery-free wall clock",
+   "Gas station toy set",
+   "Piles of toys",
+   "Fuel station playset"
+  ],
+  "fr": [
+   "Grande pile de pulls",
+   "Pulls peints à la main",
+   "Gazette ancienne",
+   "Batterie de cuisine",
+   "Moule à tarte",
+   "Nappe colorée",
+   "Pile de coussins",
+   "Vêtements pastel",
+   "Essuie-tout",
+   "Bottes fourrées"
+  ],
+  "es": [
+   "Pila enorme de jerséis",
+   "Dos pilas de cuadernos",
+   "Ropa de colores pastel",
+   "Batería de cocina",
+   "Botella de agua",
+   "Gorra de cuero",
+   "Molde de silicona",
+   "Pila de cojines",
+   "Caja pintada a mano",
+   "Zapatos de fiesta"
+  ],
+  "it": [
+   "Felpa in pile",
+   "Pila enorme di maglioni",
+   "Batteria di pentole",
+   "Pantaloni di pile",
+   "Borsa di vernice rossa",
+   "Scatola dipinta a mano",
+   "Pile di asciugamani",
+   "Quaderni colorati",
+   "Tazza di latta",
+   "Coperta a quadri"
+  ],
+  "pt": [
+   "Pilha enorme de camisolas",
+   "Duas pilhas de almofadas",
+   "Garrafa térmica",
+   "Bateria de cozinha",
+   "Roupa em tons pastel",
+   "Caixa pintada à mão",
+   "Carteira de verniz",
+   "Lata de bolachas",
+   "Forma de silicone",
+   "Manta aos quadrados"
+  ],
+  "nl": [
+   "Hoge stapel truien",
+   "Gekleurde kussens",
+   "Kleurige mokken",
+   "Slakom",
+   "Lakense tas",
+   "Stapel puzzels",
+   "Koektrommel",
+   "Gestreepte deken",
+   "Theelepels",
+   "Houten kist"
+  ],
+  "pl": [
+   "Wysoki stos swetrów",
+   "Kolorowe poduszki",
+   "Lazurowa sukienka",
+   "Rakieta tenisowa",
+   "Deska do prasowania",
+   "Puszka po ciastkach",
+   "Granatowe spodnie",
+   "Kwasek cytrynowy",
+   "Klejnoty zabawkowe",
+   "Pudełko malowane"
+  ]
+ }
+}

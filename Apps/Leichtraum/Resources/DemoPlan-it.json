@@ -59,7 +59,7 @@
    "title": "Svuotare e piegare lo scatolone",
    "zone": "Pavimento",
    "why": "perché è lo spazio che si libera prima",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Togliere i vestiti dallo scatolone.",
@@ -71,7 +71,7 @@
    "title": "Dividere libri e vestiti a terra in quattro mucchi",
    "zone": "Pavimento",
    "why": "perché poi vedi che cosa deve davvero tornare",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Mettere sul letto tutto ciò che è a terra.",
@@ -83,7 +83,7 @@
    "title": "Guardare i libri sullo scaffale",
    "zone": "Scaffale",
    "why": "perché così tutti i libri stanno di nuovo dritti",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Togliere i libri.",
@@ -95,7 +95,7 @@
    "title": "Svuotare la sedia dei vestiti",
    "zone": "Sedia",
    "why": "così il mucchio torna a essere una sedia",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Mettere a lavare ciò che è stato indossato",
@@ -108,7 +108,7 @@
   {
    "name": "Scatolone",
    "zone": "Pavimento",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Ti serve ancora lo scatolone?",
    "suggestion": "trash",
    "reason": "occupa più spazio di tutto a terra",
@@ -122,7 +122,7 @@
   {
    "name": "Cestino rosa",
    "zone": "Scaffale",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "A che cosa ti serve?",
    "suggestion": "sell",
    "reason": "sta solo sopra un’altra scatola",
@@ -136,7 +136,7 @@
   {
    "name": "Maglione grigio",
    "zone": "Pavimento",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Lo metti ancora?",
    "suggestion": "donate",
    "reason": "è a terra invece che nell’armadio",
@@ -150,7 +150,7 @@
   {
    "name": "Pila di libri",
    "zone": "Pavimento",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Li rileggerai?",
    "suggestion": "donate",
    "reason": "a terra non hanno un posto fisso",
@@ -164,7 +164,7 @@
   {
    "name": "Maglietta blu scuro",
    "zone": "Sedia",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "La metti ancora?",
    "suggestion": "keep",
    "reason": "è a portata di mano sulla sedia",
@@ -178,7 +178,7 @@
   {
    "name": "Scatola verde",
    "zone": "Scaffale",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Sai che cosa c’è dentro?",
    "suggestion": "keep",
    "reason": "è in ordine sullo scaffale",
@@ -192,7 +192,7 @@
   {
    "name": "Maglione chiaro a maglia",
    "zone": "Sedia",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "È ancora adatto alle tue giornate?",
    "suggestion": "sell",
    "reason": "la maglia ben tenuta trova spesso acquirenti",
@@ -206,7 +206,7 @@
   {
    "name": "Felpa azzurra",
    "zone": "Sedia",
-   "sure": false,
+   "hazard": "none", "sure": false,
    "question": "La compreresti ancora oggi?",
    "suggestion": "donate",
    "reason": "è in fondo al mucchio",

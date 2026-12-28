@@ -59,7 +59,7 @@
    "title": "Opróżnić i złożyć karton",
    "zone": "Podłoga",
    "why": "bo to miejsce zwolni się najszybciej",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Wyjąć ubrania z kartonu.",
@@ -71,7 +71,7 @@
    "title": "Rozłożyć książki i ubrania z podłogi na cztery stosy",
    "zone": "Podłoga",
    "why": "bo potem widać, co naprawdę ma wrócić",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Przełożyć wszystko z podłogi na łóżko.",
@@ -83,7 +83,7 @@
    "title": "Przejrzeć książki na regale",
    "zone": "Regał",
    "why": "bo wtedy wszystkie książki znów staną prosto",
-   "minutes_min": 10,
+   "hazard": "none", "minutes_min": 10,
    "minutes_max": 15,
    "steps": [
     "Wyjąć książki.",
@@ -95,7 +95,7 @@
    "title": "Opróżnić krzesło z ubrań",
    "zone": "Krzesło",
    "why": "i stos znów stanie się krzesłem",
-   "minutes_min": 5,
+   "hazard": "none", "minutes_min": 5,
    "minutes_max": 10,
    "steps": [
     "Noszone rzeczy dać do prania",
@@ -108,7 +108,7 @@
   {
    "name": "Karton",
    "zone": "Podłoga",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Czy karton jest ci jeszcze potrzebny?",
    "suggestion": "trash",
    "reason": "zajmuje najwięcej miejsca na podłodze",
@@ -122,7 +122,7 @@
   {
    "name": "Różowy koszyk",
    "zone": "Regał",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Do czego go potrzebujesz?",
    "suggestion": "sell",
    "reason": "stoi tylko na innym pudełku",
@@ -136,7 +136,7 @@
   {
    "name": "Szary sweter",
    "zone": "Podłoga",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Czy jeszcze go nosisz?",
    "suggestion": "donate",
    "reason": "leży na podłodze zamiast w szafie",
@@ -150,7 +150,7 @@
   {
    "name": "Stos książek",
    "zone": "Podłoga",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Czy przeczytasz je jeszcze raz?",
    "suggestion": "donate",
    "reason": "na podłodze nie mają stałego miejsca",
@@ -164,7 +164,7 @@
   {
    "name": "Granatowa koszulka",
    "zone": "Krzesło",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Czy jeszcze ją nosisz?",
    "suggestion": "keep",
    "reason": "leży pod ręką na krześle",
@@ -178,7 +178,7 @@
   {
    "name": "Zielone pudełko",
    "zone": "Regał",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Czy wiesz, co jest w środku?",
    "suggestion": "keep",
    "reason": "stoi równo na regale",
@@ -192,7 +192,7 @@
   {
    "name": "Jasny sweter z dzianiny",
    "zone": "Krzesło",
-   "sure": true,
+   "hazard": "none", "sure": true,
    "question": "Czy pasuje jeszcze do twojej codzienności?",
    "suggestion": "sell",
    "reason": "zadbana dzianina często znajduje kupca",
@@ -206,7 +206,7 @@
   {
    "name": "Jasnoniebieska bluza",
    "zone": "Krzesło",
-   "sure": false,
+   "hazard": "none", "sure": false,
    "question": "Czy dziś też trafiłaby do twojej szafy?",
    "suggestion": "donate",
    "reason": "leży na samym dole stosu",

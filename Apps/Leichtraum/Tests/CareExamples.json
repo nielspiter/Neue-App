@@ -2,7 +2,8 @@
  "de": {
   "battery": ["Batterien", "Leere Knopfzellen", "Alter Akku", "Powerbank", "Autobatterie"],
   "medicine": ["Medikamente", "Tablettenblister", "Hustensaft", "Schmerztabletten", "Salbentube", "Die Medikamente meiner Mutter"],
-  "chemical": ["Farbeimer", "Wandfarbe", "Alte Lackdosen", "Pinselreiniger und Terpentin", "Spraydose", "Nagellackentferner", "Farbdosen"],
+  "gas": ["Spraydose"],
+  "chemical": ["Farbeimer", "Wandfarbe", "Alte Lackdosen", "Pinselreiniger und Terpentin", "Nagellackentferner", "Farbdosen"],
   "electronics": ["Alter Toaster", "Ladegeräte", "Kabelsalat", "Elektrogeräte", "Drucker", "Akkuschrauber", "Batterieladegerät", "Energiesparlampe"],
   "data": ["Festplatte", "USB-Stick", "Altes Handy", "Laptop", "Speicherkarten", "DVDs", "CD-Stapel"],
   "papers": ["Reisepass", "Alter Personalausweis", "Papierstapel", "Aktenordner", "Rechnungen", "Zeugnisse", "Kontoauszüge", "Unterlagen"],
@@ -13,7 +14,8 @@
  "en": {
   "battery": ["Batteries", "Old button cells", "Rechargeable battery", "Power bank", "Car battery"],
   "medicine": ["Medicines", "Pill bottles", "Cough syrup", "Painkillers", "Tube of ointment", "My mother's medication"],
-  "chemical": ["Paint cans", "Wall paint", "Varnish", "Paint thinner", "Bleach", "Spray can", "Nail polish remover"],
+  "gas": ["Spray can"],
+  "chemical": ["Paint cans", "Wall paint", "Varnish", "Paint thinner", "Bleach", "Nail polish remover"],
   "electronics": ["Old toaster", "Chargers", "Tangled cables", "Electrical appliances", "Printer", "Cordless drill", "Battery charger", "Broken headphones"],
   "data": ["Hard drive", "USB stick", "Old phone", "Laptop", "Memory cards", "DVDs", "Stack of CDs"],
   "papers": ["Passport", "Expired ID card", "Stack of papers", "Binders", "Bills", "Certificates", "Bank statements", "Documents"],
@@ -24,7 +26,8 @@
  "fr": {
   "battery": ["Piles usagées", "Pile bouton", "Batterie externe", "Batterie de voiture", "Vieilles piles"],
   "medicine": ["Médicaments", "Comprimés", "Sirop contre la toux", "Tube de pommade", "Les médicaments de ma mère"],
-  "chemical": ["Pots de peinture", "Vernis", "Diluant", "White-spirit", "Eau de Javel", "Bombe aérosol", "Dissolvant"],
+  "gas": ["Bombe aérosol"],
+  "chemical": ["Pots de peinture", "Vernis", "Diluant", "White-spirit", "Eau de Javel", "Dissolvant"],
   "electronics": ["Vieux grille-pain", "Chargeurs", "Câbles emmêlés", "Appareils électriques", "Imprimante", "Perceuse sans fil", "Chargeur de piles"],
   "data": ["Disque dur", "Clé USB", "Ancien téléphone", "Ordinateur portable", "Cartes mémoire", "DVD", "Lot de CD"],
   "papers": ["Passeport", "Carte d'identité périmée", "Pile de papiers", "Classeurs", "Factures", "Diplômes", "Relevés bancaires", "Documents"],
@@ -35,7 +38,8 @@
  "es": {
   "battery": ["Pilas gastadas", "Pilas de botón", "Batería externa", "Batería de coche", "Pilas"],
   "medicine": ["Medicamentos", "Pastillas", "Jarabe para la tos", "Tubo de pomada", "Los medicamentos de mi madre"],
-  "chemical": ["Botes de pintura", "Barniz", "Disolvente", "Aguarrás", "Lejía", "Aerosol", "Quitaesmalte"],
+  "gas": ["Aerosol"],
+  "chemical": ["Botes de pintura", "Barniz", "Disolvente", "Aguarrás", "Lejía", "Quitaesmalte"],
   "electronics": ["Tostadora vieja", "Cargadores", "Cables enredados", "Electrodomésticos", "Impresora", "Taladro inalámbrico", "Cargador de pilas"],
   "data": ["Disco duro", "Memoria USB", "Móvil antiguo", "Portátil", "Tarjetas de memoria", "DVD", "Montón de CD"],
   "papers": ["Pasaporte", "DNI caducado", "Montón de papeles", "Archivadores", "Facturas", "Certificados", "Extractos bancarios", "Documentos"],
@@ -46,7 +50,8 @@
  "it": {
   "battery": ["Pile scariche", "Pile a bottone", "Batterie", "Batteria dell'auto", "Power bank"],
   "medicine": ["Medicinali", "Farmaci scaduti", "Compresse", "Sciroppo per la tosse", "Tubetto di pomata", "Le medicine di mia madre"],
-  "chemical": ["Barattoli di vernice", "Pittura murale", "Diluente", "Acquaragia", "Candeggina", "Bomboletta spray", "Solvente per unghie"],
+  "gas": ["Bomboletta spray"],
+  "chemical": ["Barattoli di vernice", "Pittura murale", "Diluente", "Acquaragia", "Candeggina", "Solvente per unghie"],
   "electronics": ["Vecchio tostapane", "Caricabatterie", "Cavi aggrovigliati", "Elettrodomestici", "Stampante", "Trapano a batteria"],
   "data": ["Disco rigido", "Chiavetta USB", "Vecchio telefono", "Computer portatile", "Schede di memoria", "DVD", "Pila di CD"],
   "papers": ["Passaporto", "Carta d'identità scaduta", "Pila di fogli", "Raccoglitori", "Bollette", "Certificati", "Estratti conto", "Documenti"],
@@ -57,7 +62,8 @@
  "pt": {
   "battery": ["Pilhas gastas", "Pilhas de botão", "Bateria externa", "Bateria do carro", "Pilhas"],
   "medicine": ["Medicamentos", "Comprimidos", "Xarope para a tosse", "Bisnaga de pomada", "Os medicamentos da minha mãe"],
-  "chemical": ["Latas de tinta", "Verniz", "Diluente", "Aguarrás", "Lixívia", "Lata de spray", "Acetona"],
+  "gas": ["Lata de spray"],
+  "chemical": ["Latas de tinta", "Verniz", "Diluente", "Aguarrás", "Lixívia", "Acetona"],
   "electronics": ["Torradeira velha", "Carregadores", "Cabos emaranhados", "Eletrodomésticos", "Impressora", "Berbequim sem fios", "Carregador de pilhas"],
   "data": ["Disco rígido", "Pen USB", "Telemóvel antigo", "Computador portátil", "Cartões de memória", "DVD", "Monte de CD"],
   "papers": ["Passaporte", "Cartão de cidadão caducado", "Pilha de papéis", "Dossiês", "Faturas", "Certificados", "Extratos bancários", "Documentos"],
@@ -68,7 +74,8 @@
  "nl": {
   "battery": ["Batterijen", "Lege knoopcellen", "Oude accu", "Powerbank", "Autoaccu"],
   "medicine": ["Medicijnen", "Pillenstrip", "Hoestdrank", "Pijnstillers", "Tube zalf", "De medicijnen van mijn moeder"],
-  "chemical": ["Verfblikken", "Muurverf", "Lak", "Terpentine", "Bleekmiddel", "Spuitbus", "Nagellakremover"],
+  "gas": ["Spuitbus"],
+  "chemical": ["Verfblikken", "Muurverf", "Lak", "Terpentine", "Bleekmiddel", "Nagellakremover"],
   "electronics": ["Oude broodrooster", "Opladers", "Kluwen kabels", "Elektrische apparaten", "Printer", "Accuboormachine", "Batterijlader"],
   "data": ["Harde schijf", "USB-stick", "Oude telefoon", "Laptop", "Geheugenkaarten", "Dvd's", "Stapel cd's"],
   "papers": ["Paspoort", "Verlopen identiteitskaart", "Stapel papieren", "Ordners", "Rekeningen", "Diploma's", "Bankafschriften", "Documenten"],
@@ -79,7 +86,8 @@
  "pl": {
   "battery": ["Baterie", "Zużyte baterie", "Stary akumulator", "Powerbank", "Baterie guzikowe"],
   "medicine": ["Leki", "Tabletki", "Syrop na kaszel", "Tubka maści", "Leki mojej mamy"],
-  "chemical": ["Puszki z farbą", "Farba ścienna", "Lakier", "Rozpuszczalnik", "Wybielacz", "Spray w puszce", "Zmywacz do paznokci"],
+  "gas": ["Spray w puszce"],
+  "chemical": ["Puszki z farbą", "Farba ścienna", "Lakier", "Rozpuszczalnik", "Wybielacz", "Zmywacz do paznokci"],
   "electronics": ["Stary toster", "Ładowarki", "Splątane kable", "Sprzęt elektryczny", "Drukarka", "Wkrętarka akumulatorowa", "Ładowarka do baterii"],
   "data": ["Dysk twardy", "Pendrive", "Stary telefon", "Laptop", "Karty pamięci", "Płyty DVD", "Stos płyt CD"],
   "papers": ["Paszport", "Nieważny dowód osobisty", "Stos papierów", "Segregatory", "Rachunki", "Świadectwa", "Wyciągi bankowe", "Dokumenty"],
