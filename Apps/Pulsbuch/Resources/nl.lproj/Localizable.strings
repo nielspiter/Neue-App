@@ -336,6 +336,7 @@
 /* Medikamente */
 "meds.title" = "Medicijnen";
 "meds.add" = "Medicijn toevoegen";
+"meds.name" = "Naam";
 "meds.dose" = "Dosering";
 "meds.since" = "Sinds wanneer";
 "meds.since.date" = "sinds %@";

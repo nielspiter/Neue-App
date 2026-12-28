@@ -108,4 +108,13 @@ final class MedikamenteTests: XCTestCase {
         let table = DoctorReport.medicationTable([Medication(name: "Testamin")])
         XCTAssertEqual(table.rows, [["Testamin", "–", "–"]])
     }
+
+    /// Ein Medikament hat eine eigene Beschriftung: „Imię i nazwisko“ (Vor- und Nachname) gilt im Polnischen nur für Menschen.
+    func testMedicationNameIsNotAPersonName() throws {
+        XCTAssertEqual(DoctorReport.medicationTable([Medication(name: "Testamin")]).columns.first?.title, T("meds.name"))
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "pl", ofType: "lproj"))
+        let polish = try XCTUnwrap(Bundle(path: path))
+        XCTAssertEqual(polish.localizedString(forKey: "meds.name", value: nil, table: nil), "Nazwa leku")
+        XCTAssertEqual(polish.localizedString(forKey: "report.name", value: nil, table: nil), "Imię i nazwisko")
+    }
 }

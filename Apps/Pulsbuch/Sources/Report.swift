@@ -90,7 +90,7 @@ enum DoctorReport {
 
     static func medicationTable(_ medications: [Medication]) -> ReportTable {
         ReportTable(columns: [
-            .init(T("report.name"), share: 1.6), .init(T("meds.dose"), share: 1.6), .init(T("meds.since"), share: 1)
+            .init(T("meds.name"), share: 1.6), .init(T("meds.dose"), share: 1.6), .init(T("meds.since"), share: 1)
         ], rows: medications.map { entry in
             [entry.name, entry.dose.isEmpty ? "–" : entry.dose, entry.sinceDate?.shown(date: .numeric, time: .omitted) ?? "–"]
         })

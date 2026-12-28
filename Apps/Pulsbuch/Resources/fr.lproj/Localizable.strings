@@ -336,6 +336,7 @@
 /* Medikamente */
 "meds.title" = "Médicaments";
 "meds.add" = "Ajouter un médicament";
+"meds.name" = "Nom";
 "meds.dose" = "Dose";
 "meds.since" = "Depuis quand";
 "meds.since.date" = "depuis le %@";

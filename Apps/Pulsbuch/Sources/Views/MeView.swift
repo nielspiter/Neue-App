@@ -727,7 +727,7 @@ struct MedicationSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(T("report.name"), text: $entry.name).accessibilityIdentifier("meds.name")
+                    TextField(T("meds.name"), text: $entry.name).accessibilityIdentifier("meds.name")
                     TextField(T("meds.dose"), text: $entry.dose).accessibilityIdentifier("meds.dose")
                     Toggle(T("meds.since"), isOn: $hasSince).tint(Praxis.action)
                     if hasSince {
