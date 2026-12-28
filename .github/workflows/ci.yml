@@ -59,7 +59,7 @@ jobs:
     name: Kern-Tests
     needs: list-apps
     if: needs.list-apps.outputs.core == 'true' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
       - name: Xcode-Version
@@ -94,7 +94,7 @@ jobs:
     name: App bauen
     needs: [list-apps, vorrang]
     if: always() && needs.list-apps.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.list-apps.outputs.apps != '[]' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
-    runs-on: macos-26
+    runs-on: macos-26-intel
     permissions:
       contents: write
     strategy:
@@ -116,6 +116,13 @@ jobs:
           xcodebuild test -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
             -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd-${{ matrix.app }}" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test-${{ matrix.app }}.log" | tail -n 120
+      - name: Testzahl belegen
+        if: always()
+        run: |
+          LOG="$RUNNER_TEMP/test-${{ matrix.app }}.log"
+          { grep -E "Executed [0-9]+ tests?|\*\* TEST (SUCCEEDED|FAILED)" "$LOG" || echo "keine Executed-Zeile"
+            echo "bestandene Testfaelle: $(grep -cE "Test [Cc]ase .* passed" "$LOG" || true)"
+            echo "rote Testfaelle: $(grep -cE "Test [Cc]ase .* failed" "$LOG" || true)"; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Rote Tests mit Namen
         if: failure()
         working-directory: Apps/${{ matrix.app }}
