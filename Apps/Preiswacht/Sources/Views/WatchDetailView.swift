@@ -446,11 +446,28 @@ struct WatchDetailView: View {
             }
             if watch.isPurchased {
                 taste(T("bought.done"), Palette.accent) { verlasse { $0.archived = true } }.accessibilityIdentifier("archivePurchase")
-            } else if Pruefstand.hatLink(watch) {
+            } else {
+                sucheAnderswo
+            }
+            if !watch.isPurchased, Pruefstand.hatLink(watch) {
                 taste(T("shops.add"), Palette.accent, action: tippeShop).accessibilityIdentifier("addShop")
             }
             taste(T(watch.isPurchased ? "bought.delete" : "watch.delete"), Palette.up) { fragtLoeschen = true }.accessibilityIdentifier("deleteWatch")
             GaugeRule()
+        }
+    }
+
+    /// Ein Tipp öffnet die Suche nach dem Produkt im Browser; eine von dort geteilte Seite kommt zu dieser Wache.
+    @ViewBuilder private var sucheAnderswo: some View {
+        if let suche = Nachbarsuche.url(watch) {
+            Button {
+                Nachbarsuche.merke(watch.uuid)
+                openURL(suche)
+            } label: {
+                Zeile(titel: T("search.button"), zusatz: T("search.hint"), farbe: Palette.accent, weight: .medium) { EmptyView() }
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("searchShops")
         }
     }
 

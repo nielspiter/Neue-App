@@ -307,6 +307,18 @@ enum WatchService {
         return waiting
     }
 
+    /// Nach „Bei anderen Shops suchen“ geteilte Seiten: Sie werden weitere Shops derselben Wache, keine neuen Wachen, und brauchen deshalb
+    /// keinen Gratis-Platz. Zurück kommen die Links, die wirklich neu dazugekommen sind.
+    static func adoptFound(_ links: [String], for watch: Watch, context: ModelContext, fetcher: PriceFetcher = PriceFetcher(),
+                           center: AlertCenter = SystemAlertCenter()) async -> [String] {
+        let neu = links.filter { watch.addLink($0) }
+        guard !neu.isEmpty else { return [] }
+        try? context.save()
+        await check(watch, fetcher: fetcher, center: center)
+        try? context.save()
+        return neu
+    }
+
     /// Hintergrundprüfung (BGAppRefresh): eigener Speicher-Zugang, weil sie ohne Oberfläche läuft.
     static func backgroundRefresh(container: ModelContainer) async {
         let context = container.mainContext

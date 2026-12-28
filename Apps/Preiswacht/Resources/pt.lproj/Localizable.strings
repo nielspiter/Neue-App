@@ -288,3 +288,9 @@
 "shops.known" = "Este link já está na lista.";
 "variant.row" = "Versão";
 "add.keepShort" = "Só guardar";
+"search.button" = "Procurar noutras lojas";
+"search.hint" = "Abre o Google com o nome do produto. Partilhe uma página adequada com o LimitBell e ela é adicionada aqui como outra loja.";
+"search.added.title" = "Loja adicionada";
+"search.added.text" = "A página partilhada pertence agora a “%@”.";
+"search.added.own" = "Outro produto: vigiar à parte";
+"sheet.out.3" = "Só se tocar em “Procurar noutras lojas”: o seu navegador abre o Google com o nome do produto. A app não acrescenta nenhum identificador.";

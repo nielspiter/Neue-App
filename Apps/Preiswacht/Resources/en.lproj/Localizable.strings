@@ -288,3 +288,9 @@
 "shops.known" = "This link is already in the list.";
 "variant.row" = "Version";
 "add.keepShort" = "Just save";
+"search.button" = "Search other shops";
+"search.hint" = "Opens Google with the product name. Share a matching page with LimitBell and it is added to this watch as another shop.";
+"search.added.title" = "Shop added";
+"search.added.text" = "The shared page now belongs to “%@”.";
+"search.added.own" = "Different product: separate watch";
+"sheet.out.3" = "Only if you tap “Search other shops”: your browser opens Google with the product name. The app adds no identifier.";

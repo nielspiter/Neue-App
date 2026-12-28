@@ -288,3 +288,9 @@
 "shops.known" = "Deze link staat al in de lijst.";
 "variant.row" = "Uitvoering";
 "add.keepShort" = "Alleen bewaren";
+"search.button" = "Zoeken bij andere winkels";
+"search.hint" = "Opent Google met de productnaam. Deel een passende pagina met LimitBell en die komt hier als extra winkel bij.";
+"search.added.title" = "Winkel toegevoegd";
+"search.added.text" = "De gedeelde pagina hoort nu bij ‘%@’.";
+"search.added.own" = "Ander product: apart volgen";
+"sheet.out.3" = "Alleen als u op ‘Zoeken bij andere winkels’ tikt: uw browser opent Google met de productnaam. De app voegt geen kenmerk toe.";

@@ -288,3 +288,9 @@
 "shops.known" = "Dieser Link steht schon in der Liste.";
 "variant.row" = "Ausführung";
 "add.keepShort" = "Nur merken";
+"search.button" = "Bei anderen Shops suchen";
+"search.hint" = "Öffnet Google mit dem Produktnamen. Teilen Sie eine passende Seite mit LimitBell, kommt sie als weiterer Shop zu dieser Wache.";
+"search.added.title" = "Shop hinzugefügt";
+"search.added.text" = "Die geteilte Seite gehört jetzt zu „%@“.";
+"search.added.own" = "Anderes Produkt: eigene Wache";
+"sheet.out.3" = "Nur wenn Sie „Bei anderen Shops suchen“ antippen: Ihr Browser öffnet Google mit dem Produktnamen. Die App hängt keine Kennung an.";

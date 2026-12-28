@@ -88,6 +88,7 @@ Die Einordnung der Kennung ist die vorsichtige Lesart; rechtlich prüfen lassen.
 | Link einfügen oder teilen | `AddWatchView.fetchLink`, `Share/ShareViewController.swift`, `WatchService.adoptShared` |
 | Mitteilung direkt nach einer Prüfung, nur mit erlaubten Mitteilungen | `Sources/WatchService.swift` (`notifyIfNeeded`) |
 | Prüfung beim Öffnen gratis (höchstens stündlich je Seite), im Hintergrund mit Plus, ohne Link nie | `Sources/Views/RootView.swift` (`refresh`), `PriceRules.minInterval`, `Sources/PreiswachtApp.swift` (`BackgroundCheck`), Test `testChecksHappenOnlyWhenTheTextsSaySo` |
+| Suche bei anderen Shops nur auf Antippen, im Browser, ohne Kennung | `Sources/Nachbarsuche.swift`, Test `testSearchLinkCarriesOnlyTheNameAndExpires` |
 | Zeit der letzten Prüfung | `Sources/Pruefstand.swift` (nur gelesene Preise; ein gescheiterter Versuch heißt so) |
 | mehrere Shops, günstigster oben | `Sources/Models.swift` (`rankedLinks`) |
 | Preistreppe mit tiefstem Preis | `Sources/Views/Treppen.swift`, `GoldLine.swift`, `WatchDetailView.swift` |

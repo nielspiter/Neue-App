@@ -10,9 +10,12 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @Query private var watches: [Watch]
     @State private var nav = AppNav()
+    /// Gerade kam eine Seite aus der Suche bei anderen Shops zu ihrer Wache.
+    @State private var fund: Fund?
     @Environment(\.rand) private var rand
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
 
+    private var zeigtFund: Binding<Bool> { Binding(get: { fund != nil }, set: { if !$0 { fund = nil } }) }
     private var activeCount: Int { watches.filter { !$0.archived && !$0.isPurchased }.count }
 
     var body: some View {
@@ -35,6 +38,12 @@ struct RootView: View {
         .sheet(isPresented: $nav.showAdd) { AddWatchView() }
         .environment(nav)
         .reviewPrompt(core: core, isBusy: nav.showAdd)
+        .alert(T("search.added.title"), isPresented: zeigtFund, presenting: fund) { f in
+            Button(role: .cancel) {} label: { Text(verbatim: "OK") }
+            Button(T("search.added.own")) { Task { await trenne(f) } }
+        } message: { f in
+            Text(T("search.added.text", f.name))
+        }
         .onAppear {
             ShotDemo.seedIfNeeded(context)
             if let t = ShotDemo.tab { nav.tab = t }
@@ -142,18 +151,49 @@ struct RootView: View {
         }
     }
 
-    /// Links, die aus Safari oder einer Shop-App geteilt wurden, als Wachen anlegen. Ohne freien Gratis-Platz warten sie,
-    /// und die Bezahlseite erscheint einmal.
+    /// Links, die aus Safari oder einer Shop-App geteilt wurden: Nach „Bei anderen Shops suchen“ kommen sie als weitere Shops zu dieser Wache,
+    /// sonst werden sie eigene Wachen. Ohne freien Gratis-Platz warten sie, und die Bezahlseite erscheint einmal.
     private func takeShared() async {
         let new = ShareInbox.shared.drain()
         let waiting = UserDefaults.standard.stringArray(forKey: Prefs.waitingLinksKey) ?? []
         guard !new.isEmpty || !waiting.isEmpty else { return }
         UserDefaults.standard.set([String](), forKey: Prefs.waitingLinksKey)
         if !new.isEmpty { nav.tab = .watch }
-        let left = await WatchService.adoptShared(waiting + new, context: context, hasAccess: core.purchases.hasAccess)
-        UserDefaults.standard.set(left, forKey: Prefs.waitingLinksKey)
-        if left.contains(where: { new.contains($0) }) { Kasse.shared.offen = true }
+        if !new.isEmpty, let gesucht = gesuchteWache() {
+            Nachbarsuche.vergiss()
+            let vorher = gesucht.jetzigerStand
+            let hinzu = await WatchService.adoptFound(new, for: gesucht, context: context)
+            if !hinzu.isEmpty { fund = Fund(watch: gesucht, name: gesucht.name, vorher: vorher, links: hinzu) }
+            await alsEigeneWachen(waiting, neu: [])
+        } else {
+            await alsEigeneWachen(waiting + new, neu: new)
+        }
         if !new.isEmpty { _ = await Reminders.requestPermission() }
+    }
+
+    /// `neu`: gerade erst geteilt. Nur für sie geht die Bezahlseite auf, wenn kein Platz frei ist.
+    private func alsEigeneWachen(_ links: [String], neu: [String]) async {
+        let left = await WatchService.adoptShared(links, context: context, hasAccess: core.purchases.hasAccess)
+        // Inzwischen kann schon ein anderer Link warten.
+        let andere = (UserDefaults.standard.stringArray(forKey: Prefs.waitingLinksKey) ?? []).filter { !left.contains($0) }
+        UserDefaults.standard.set(andere + left, forKey: Prefs.waitingLinksKey)
+        if left.contains(where: { neu.contains($0) }) { Kasse.shared.offen = true }
+    }
+
+    /// Die Wache, für die der Nutzer zuletzt gesucht hat, solange es sie noch gibt.
+    private func gesuchteWache() -> Watch? {
+        guard let id = Nachbarsuche.ziel() else { return nil }
+        let alle = (try? context.fetch(FetchDescriptor<Watch>())) ?? []
+        return alle.first { $0.uuid == id && !$0.archived && !$0.isPurchased }
+    }
+
+    /// Die geteilte Seite war doch ein anderes Produkt: Die Wache wird wie vorher, der Link bekommt eine eigene.
+    private func trenne(_ f: Fund) async {
+        if f.watch.modelContext != nil, !f.watch.isDeleted {
+            f.watch.zurueck(auf: f.vorher)
+            try? context.save()
+        }
+        await alsEigeneWachen(f.links, neu: f.links)
     }
 }
 

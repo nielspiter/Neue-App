@@ -69,6 +69,8 @@ enum Prefs {
     static let backgroundKey = "preis.background"
     /// Geteilte Links, für die gerade kein Gratis-Platz frei ist.
     static let waitingLinksKey = "preis.waitingLinks"
+    /// Für welche Wache gerade bei anderen Shops gesucht wird (`Nachbarsuche`).
+    static let searchKey = "preis.search"
     /// Die Goldlinie hat einmal gezeigt, dass sie sich ziehen lässt.
     static let goldHintKey = "preis.goldHint"
     /// Der Wunschpreis wurde schon einmal gezogen: „Wunschpreis ziehen“ steht danach nie wieder.
@@ -78,7 +80,7 @@ enum Prefs {
 
     /// Alles, was diese App und ihr Kern in den Einstellungen ablegen und was „Alle Daten löschen“ entfernt. `backgroundKey` setzt die App
     /// beim nächsten Öffnen aus dem Abo neu.
-    static let erased = [AppLang.key, alarmsKey, appearanceKey, backgroundKey, waitingLinksKey, goldHintKey, goldDraggedKey, playedHitsKey,
+    static let erased = [AppLang.key, alarmsKey, appearanceKey, backgroundKey, waitingLinksKey, searchKey, goldHintKey, goldDraggedKey, playedHitsKey,
                          "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown",
                          "core.onboarding.answers", "core.onboarding.index", "core.stage", "core.aiConsent.service"]
     /// Bleibt mit Absicht: der Testzugang (nur TestFlight), er steht wie ein Abo für den Zugang. Im Schlüsselbund bleiben die zufällige

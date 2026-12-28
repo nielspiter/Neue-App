@@ -282,6 +282,57 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(waiting, ["https://a.example/4"])
     }
 
+    /// FM3: Eine aus der Suche geteilte Seite wird ein weiterer Shop der gewählten Wache, keine neue Wache, auch ohne freien Gratis-Platz.
+    func testPageFoundBySearchJoinsTheChosenWatch() async throws {
+        let c = try container()
+        let context = c.mainContext
+        let f = fetcher(["https://a.example/p": page("200.00"), "https://b.example/x": page("150.00")])
+        for i in 1...2 { context.insert(Watch(title: "Andere \(i)", shop: "", price: 10, source: .manual)) }
+        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 200, source: .web, targetPrice: 100)
+        context.insert(w)
+        try context.save()
+        let vorher = w.jetzigerStand
+        let center = FakeCenter()
+        let hinzu = await WatchService.adoptFound(["https://b.example/x", "https://a.example/p"], for: w, context: context, fetcher: f, center: center)
+        XCTAssertEqual(hinzu, ["https://b.example/x"], "ein schon bekannter Shop kommt nicht doppelt")
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Watch>()), 3)
+        XCTAssertEqual(w.links.count, 2)
+        XCTAssertEqual(w.rankedLinks.first?.urlString, "https://b.example/x")
+        XCTAssertEqual(w.current, 150)
+        XCTAssertEqual(w.title, "Ware")
+        // „Anderes Produkt“: Die Wache ist wieder wie vorher, der Link wartet bei voller Gratis-Liste auf einen Platz.
+        w.zurueck(auf: vorher)
+        XCTAssertEqual(w.jetzigerStand, vorher)
+        let wartet = await WatchService.adoptShared(hinzu, context: context, hasAccess: false, fetcher: f, center: center)
+        XCTAssertEqual(wartet, hinzu)
+        _ = await WatchService.adoptShared(hinzu, context: context, hasAccess: true, fetcher: f, center: center)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Watch>()), 4)
+        XCTAssertEqual(w.links.count, 1)
+    }
+
+    /// FM3: Der Such-Link trägt nur den Produktnamen, und die Suche gilt eine Stunde.
+    func testSearchLinkCarriesOnlyTheNameAndExpires() throws {
+        let w = Watch(title: " Leuchte A+ & Co ", shop: "a.example", price: 80, source: .manual)
+        let url = try XCTUnwrap(Nachbarsuche.url(w))
+        XCTAssertEqual(url.scheme, "https")
+        let teile = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        XCTAssertEqual(teile.queryItems, [URLQueryItem(name: "q", value: "Leuchte A+ & Co")])
+        XCTAssertTrue(url.absoluteString.contains("%2B"), url.absoluteString)
+        XCTAssertNil(Nachbarsuche.url(Watch(title: "a.example", shop: "a.example", price: 80, source: .manual)), "nur der Shop als Name")
+        XCTAssertNil(Nachbarsuche.url(Watch(title: "", shop: "", price: 80, source: .manual)))
+
+        let suite = "test.suche.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let now = Date()
+        XCTAssertNil(Nachbarsuche.ziel(now: now, defaults: store))
+        Nachbarsuche.merke(w.uuid, now: now, defaults: store)
+        XCTAssertEqual(Nachbarsuche.ziel(now: now.addingTimeInterval(3500), defaults: store), w.uuid)
+        XCTAssertNil(Nachbarsuche.ziel(now: now.addingTimeInterval(3700), defaults: store), "später legt ein geteilter Link eine eigene Wache an")
+        Nachbarsuche.vergiss(defaults: store)
+        XCTAssertNil(Nachbarsuche.ziel(now: now, defaults: store))
+    }
+
     // D1/D2: Treppe ohne Lücke, Wunschpreis-Stufen.
     func testStairLineHasNoGaps() {
         let now = Date(), steps = stufen([349, 329, 319, 299, 284], now: now)

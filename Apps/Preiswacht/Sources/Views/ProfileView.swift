@@ -133,7 +133,7 @@ struct DataSheetView: View {
     var body: some View {
         Unterseite(titel: T("me.datasheet")) {
             teil(T("sheet.local.title"), [T("sheet.local.1"), T("sheet.local.2")])
-            teil(T("sheet.out.title"), [T("sheet.out.1"), T("sheet.out.2")])
+            teil(T("sheet.out.title"), [T("sheet.out.1"), T("sheet.out.2"), T("sheet.out.3")])
             teil(T("sheet.never.title"), [T("sheet.never.1"), T("sheet.never.2")])
         } fuss: { EmptyView() }
     }

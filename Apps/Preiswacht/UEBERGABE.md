@@ -3,6 +3,11 @@
 Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` (von hebc7k) · Prüflauf-Zweig `claude/preisalarme-leitbild-lauf`
 (nur `scripts/aktive_apps.txt` = Preiswacht, damit die CI nur diese App baut; nie einmischen).
 
+## Funktion FM3 (28.12.2026)
+- „Bei anderen Shops suchen“ in den Angaben einer Wache (`Sources/Nachbarsuche.swift`): öffnet Google im Browser, ohne Partner-Kennung.
+  Innerhalb einer Stunde geteilte Seiten kommen als weiterer Shop zu dieser Wache; „Anderes Produkt“ macht es rückgängig.
+- FM1 und FM2 (Preisdatenquelle, Verlauf) brauchen den Inhaber.
+
 ## Stand
 - Leitbild (idealo, Keepa) und Soll fertig (LEITBILD.md, SOLL.md mit „Kein KI-Look“, 4.3, Datenblatt, Hürden).
 - Erste Fassung gebaut (noch nicht kompiliert gesehen – Prüflauf gestartet): Wache-Liste, Hinzufügen (Foto per KI / Link / Hand),

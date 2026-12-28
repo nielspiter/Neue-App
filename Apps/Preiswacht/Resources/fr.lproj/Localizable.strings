@@ -288,3 +288,9 @@
 "shops.known" = "Ce lien est déjà dans la liste.";
 "variant.row" = "Version";
 "add.keepShort" = "Garder";
+"search.button" = "Chercher dans d’autres boutiques";
+"search.hint" = "Ouvre Google avec le nom du produit. Partagez une page qui convient avec LimitBell : elle s’ajoute ici comme autre boutique.";
+"search.added.title" = "Boutique ajoutée";
+"search.added.text" = "La page partagée est maintenant associée à « %@ ».";
+"search.added.own" = "Autre produit : à surveiller à part";
+"sheet.out.3" = "Seulement si vous touchez « Chercher dans d’autres boutiques » : votre navigateur ouvre Google avec le nom du produit. L’app n’ajoute aucun identifiant.";
