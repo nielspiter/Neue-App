@@ -229,6 +229,16 @@ struct FilesView: View {
                 lastBackup = BackupFile.lastBackup
             }
         }
+        .onAppear {
+            // Nur für automatische Bildschirmfotos: `-shotRestore YES` zeigt die Rückfrage mit einer etwas älteren Sicherung.
+            guard UserDefaults.standard.bool(forKey: "shotRestore") else { return }
+            var file = BackupFile.make(rooms: rooms, livingArea: 0, insuredSum: 0)
+            for index in file.rooms.indices {
+                if file.rooms[index].photos != nil { file.rooms[index].photos = [Data([1])] }
+                if !file.rooms[index].items.isEmpty { file.rooms[index].items[0].note = "–" }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { incoming = file }
+        }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data, .json]) { read($0) }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button(T("common.ok"), role: .cancel) {}
@@ -238,9 +248,7 @@ struct FilesView: View {
             Button(T("restore.new")) { apply(file, overwriting: false) }
             Button(T("restore.all"), role: .destructive) { apply(file, overwriting: true) }
         } message: { file in
-            let change = file.preview(existing: rooms)
-            let text = T("restore.message", "\(change.added)", "\(change.updated)", file.createdAt.longText)
-            Text(change.other ? "\(text) \(T("restore.other"))" : text)
+            Text(file.question(existing: rooms))
         }
     }
 

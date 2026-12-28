@@ -64,7 +64,8 @@ struct BackupFile: Codable, Equatable {
         var shape: String? = nil
         var spotX: Int? = nil
         /// Alles ab hier ist später dazugekommen und fehlt, wenn es nicht zutrifft.
-        var priceFromReceipt: Bool? = nil
+        /// Betrag vom Beleg für alle Stücke; fehlt, wenn der Preis von Hand kommt.
+        var receiptTotal: Double? = nil
         var foreignPrice: Double? = nil
         var foreignCurrency: String? = nil
         var warrantySuggested: Bool? = nil
@@ -158,6 +159,36 @@ struct BackupFile: Codable, Equatable {
         let sumDiffers = insuredSum > 0 && insured > 0 && insuredSum != insured
         let claimDiffers = claim != nil && current != nil && claim != current
         return (added, updated, roomsDiffer || sumDiffers || claimDiffers)
+    }
+
+    /// Fotos, die nur auf dem iPhone sind und beim Ersetzen wegfielen: vom Raum, von Sachen und von Belegen.
+    /// Sachen fallen nie weg; was in der Datei fehlt, bleibt.
+    func lostPhotos(existing: [Room]) -> Int {
+        let knownRooms = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let known = Dictionary(existing.flatMap(\.items).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var lost = 0
+        for record in rooms {
+            if let room = knownRooms[record.id], record.hasOtherPhotos(than: room) {
+                let kept = Set(record.photos ?? [])
+                lost += room.overviewPhotos.filter { !kept.contains($0) }.count
+            }
+            for entry in record.items {
+                guard let item = known[entry.id], !entry.matches(item) else { continue }
+                let kept = Set([entry.photo, entry.receipt].compactMap { $0 } + (entry.morePhotos ?? []) + (entry.receiptMore ?? []))
+                lost += (item.allPhotos + item.receiptPages).filter { !kept.contains($0) }.count
+            }
+        }
+        return lost
+    }
+
+    /// Text der Rückfrage: was dazukäme, was anders ist und was beim Ersetzen verloren ginge.
+    func question(existing: [Room]) -> String {
+        let change = preview(existing: existing)
+        let lost = lostPhotos(existing: existing)
+        var parts = [T("restore.message", "\(change.added)", "\(change.updated)", createdAt.longText)]
+        if change.other { parts.append(T("restore.other")) }
+        parts.append(lost > 0 ? T("restore.loss", "\(lost)") : T("restore.loss.none"))
+        return parts.joined(separator: " ")
     }
 
     /// Liest eine Sicherung ein, z. B. auf einem zweiten iPhone. Neue Einträge werden angelegt. Einträge mit gleicher
@@ -254,13 +285,13 @@ extension BackupFile.ItemRecord {
             serial: item.serial, serialHint: item.serialHint, quantity: item.quantity,
             condition: item.conditionRaw, aiLow: item.aiLow, aiHigh: item.aiHigh,
             aiConfidence: item.aiConfidence, aiReason: item.aiReason, aiValuable: item.aiValuable,
-            ownNewValue: item.ownNewValue, purchasePrice: item.purchasePrice, purchaseDate: item.purchaseDate,
+            ownNewValue: item.ownNewValue, purchasePrice: item.unitPrice, purchaseDate: item.purchaseDate,
             warrantyUntil: item.warrantyUntil, note: item.note, photo: item.photo,
             morePhotos: item.morePhotos.isEmpty ? nil : item.morePhotos, receipt: item.receipt, createdAt: item.createdAt,
             quantityConfirmed: item.quantityConfirmed ? nil : false,
             receiptUnavailable: item.receiptUnavailable ? true : nil,
             shape: item.shapeRaw, spotX: item.spotX,
-            priceFromReceipt: item.priceFromReceipt ? true : nil,
+            receiptTotal: item.receiptTotal,
             foreignPrice: item.foreignPrice, foreignCurrency: item.foreignCurrency,
             warrantySuggested: item.warrantySuggested ? true : nil,
             receiptMore: item.receiptMore.map(ReceiptPages.decode)
@@ -293,7 +324,7 @@ extension BackupFile.ItemRecord {
         item.photo = photo
         item.receipt = receipt
         item.receiptMore = receiptMore.flatMap(ReceiptPages.encode)
-        item.priceFromReceipt = priceFromReceipt ?? false
+        item.receiptTotal = receiptTotal
         item.foreignPrice = foreignPrice
         item.foreignCurrency = foreignCurrency
         item.warrantySuggested = warrantySuggested ?? false

@@ -11,7 +11,7 @@ enum Duplicates {
     }
 
     /// Dinge, von denen in einem Raum selten zwei stehen: Hier reicht dieselbe Form, auch wenn die Namen ganz verschieden sind.
-    private static let rarelyTwice: Set<String> = ["sofa", "tv", "bed", "rug", "desk", "dining_table"]
+    private static let rarelyTwice: Set<String> = ["sofa", "tv", "bed", "rug", "desk", "dining_table", "laptop"]
 
     static func mayBeSame(_ a: Traits, _ b: Traits) -> Bool {
         let first = words(head(a.name))
@@ -45,14 +45,48 @@ enum Duplicates {
     }
 
     /// Gleich, zusammengesetzt („Stehlampe“ und „Lampe“) oder nur andere Endung („Stuhl“ und „Stühle“).
-    private static func sameWord(_ a: String, _ b: String) -> Bool {
+    private static func sameWord(_ first: String, _ second: String) -> Bool {
+        let a = common(first)
+        let b = common(second)
         if a == b { return true }
         let shorter = min(a.count, b.count)
         guard shorter >= 4 else { return false }
         if a.hasSuffix(b) || b.hasSuffix(a) { return true }
-        let common = a.commonPrefix(with: b).count
-        return common >= max(4, Int((Double(max(a.count, b.count)) * 0.75).rounded(.up)))
+        let start = a.commonPrefix(with: b).count
+        return start >= max(4, Int((Double(max(a.count, b.count)) * 0.75).rounded(.up)))
     }
+
+    /// Ein Wort für alle, die dasselbe meinen: „Notebook“ → „laptop“, „Stehleuchte“ → „stehlampe“.
+    private static func common(_ word: String) -> String {
+        if let known = synonyms[word] { return known }
+        return word.hasSuffix("leuchte") ? String(word.dropLast(7)) + "lampe" : word
+    }
+
+    private static let synonyms: [String: String] = {
+        // Je Zeile dieselbe Sache in den acht Sprachen, ohne Akzente; das erste Wort steht für alle.
+        let groups = [
+            ["laptop", "notebook", "macbook", "portatil", "portatile"],
+            ["sofa", "couch", "canape", "divano", "divan", "kanapa", "bank"],
+            ["fernseher", "tv", "television", "televisor", "televiseur", "televisore", "telewizor", "televisie", "fernsehgerat", "smart-tv"],
+            ["kaffeemaschine", "kaffeevollautomat", "kaffeeautomat", "espressomaschine", "siebtragermaschine", "siebtrager", "cafetiere", "cafetera",
+             "cafeteira", "koffiemachine", "koffiezetapparaat", "ekspres"],
+            ["smartphone", "handy", "iphone", "mobiltelefon"],
+            ["tablet", "ipad"],
+            ["bildschirm", "monitor"],
+            ["fahrrad", "bike", "bicycle", "velo", "bicicleta", "bici", "bicicletta", "fiets", "rower"],
+            ["kuhlschrank", "kuhlgefrierkombination", "fridge", "refrigerator", "refrigerateur", "frigo", "frigorifero", "frigorifico", "koelkast", "lodowka"],
+            ["bild", "gemalde", "poster", "wandbild", "kunstdruck"],
+            ["sessel", "armchair", "fauteuil", "sillon", "butaca", "poltrona", "fotel"],
+            ["kommode", "sideboard", "anrichte"],
+            ["teppich", "laufer"],
+            ["schreibtisch", "burotisch"],
+            ["mikrowelle", "mikrowellenherd"],
+            ["lautsprecher", "boxen", "speaker", "soundbar"]
+        ]
+        var out: [String: String] = [:]
+        for group in groups { for word in group { out[word] = group[0] } }
+        return out
+    }()
 
     /// Farben, Stoffe und Bindewörter sagen nicht, was es ist.
     private static let fillers: Set<String> = [

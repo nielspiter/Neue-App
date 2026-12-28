@@ -82,7 +82,7 @@ enum ReceiptReader {
     static func parse(lines: [String], now: Date = .now, region: String? = Locale.current.region?.identifier) -> Suggestion {
         var out = Suggestion(date: date(in: lines, now: now), merchant: merchant(in: lines))
         // Stehen in der Summenzeile zwei Währungen, ist nicht sicher, welche Zahl zu welcher gehört: dann lieber kein Betrag.
-        if let total = total(in: lines), let currency = ReceiptCurrency.of(total: total.line, all: lines, region: region) {
+        if let total = total(in: lines), let currency = ReceiptCurrency.of(total: total.line, value: total.value, all: lines, region: region) {
             out.amount = total.value
             out.currency = currency
         }
@@ -164,6 +164,10 @@ enum ReceiptReader {
             for line in usable.reversed() where group.contains(where: { words(line).contains($0) }) {
                 if let value = amounts(in: line).max(), value > 0 { return (value, line) }
             }
+            // Ohne Cent, z. B. „499,- €“ oder „4 990 Kč“: nur in der Summenzeile und nur mit Strich oder Währung daneben.
+            for line in usable.reversed() where group.contains(where: { words(line).contains($0) }) {
+                if let value = wholeAmounts(in: line).max(), value > 0 { return (value, line) }
+            }
         }
         var best: (value: Double, line: String)?
         for line in usable {
@@ -173,6 +177,20 @@ enum ReceiptReader {
     }
 
     static let amountPattern = #"(?<![\d.,])(\d{1,3}(?:[.,\s'’\u00A0\u202F]\d{3})+|\d+)[.,](\d{2})(?![\d.,]*\d)"#
+
+    /// Beträge ohne Cent: „499,-“, „499,– €“, „4 990 Kč“, „CHF 95“.
+    static func wholeAmounts(in line: String) -> [Double] {
+        let number = #"(?<![\d.,])(\d{1,3}(?:[.,\s'’\u00A0\u202F]\d{3})+|\d+)"#
+        let end = #"(?![.,]?\d)"#
+        let mark = ReceiptCurrency.anyMark
+        let patterns = [number + #"[.,]\s?[-–—]{1,2}"#, number + end + "\\s*" + mark + "(?!\\p{L})", "(?<!\\p{L})" + mark + "\\.?\\s*" + number + end]
+        return patterns.flatMap { pattern -> [Double] in
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return [] }
+            return regex.matches(in: line, range: NSRange(line.startIndex..., in: line)).compactMap { match in
+                Range(match.range(at: 1), in: line).flatMap { Double(line[$0].filter(\.isNumber)) }
+            }
+        }
+    }
 
     /// Alle Beträge einer Zeile: "1.299,00", "1,299.00", "1 299,00", "1'299.00" oder "649.99".
     static func amounts(in line: String) -> [Double] {
@@ -192,8 +210,7 @@ extension Item {
         if let amount = found.amount, amount > 0 {
             switch found.currency {
             case .euro:
-                purchasePrice = amount / Double(count)
-                priceFromReceipt = true
+                setReceiptTotal(amount)
                 foreignPrice = nil
                 foreignCurrency = nil
             case .foreign(let mark):
@@ -225,13 +242,20 @@ enum ReceiptCurrency: Equatable {
     ]
 
     /// Zuerst zählt die Zeile mit der Summe, dann der ganze Beleg, dann das Land. nil: zwei Währungen in der Summenzeile.
-    static func of(total: String, all lines: [String], region: String?) -> ReceiptCurrency? {
+    static func of(total: String, value: Double, all lines: [String], region: String?) -> ReceiptCurrency? {
         let here = marks(in: total, isTotal: true)
         if here.count > 1 { return nil }
         if let only = here.first { return make(only) }
         let everywhere = lines.reduce(into: Set<String>()) { $0.formUnion(marks(in: $1, isTotal: false)) }
         if everywhere.count > 1 { return .unknown }
-        if let only = everywhere.first { return make(only) }
+        if let only = everywhere.first {
+            // Die Währung steht nur bei anderen Beträgen: Ist einer davon höher als die Summe oder steht sie nur bei einem einzigen,
+            // kann es eine Umrechnung sein („Betrag in EUR 102.50“ unter 95.00 Franken). Dann fragen.
+            let beside = lines.filter { marks(in: $0, isTotal: false).contains(only) }.map(ReceiptReader.amounts(in:)).filter { !$0.isEmpty }
+            let other = beside.flatMap { $0 }
+            if !other.isEmpty, !other.contains(value), beside.count == 1 || other.contains(where: { $0 > value }) { return .unknown }
+            return make(only)
+        }
         return region.map(euroRegions.contains) == true ? .euro : .unknown
     }
 
@@ -244,6 +268,13 @@ enum ReceiptCurrency: Equatable {
     private static let signs = ["zł": "zł", "£": "£", "$": "$", "₺": "₺", "¥": "¥", "₴": "₴", "₹": "₹"]
     /// Kurze Wörter, die nur direkt neben einem Betrag eine Währung sind.
     private static let besideAmount = ["zl": "zł", "kr": "kr", "kč": "Kč", "kc": "Kč", "ft": "Ft", "lei": "lei", "tl": "TL", "try": "TL", "лв": "лв"]
+
+    /// Alle Zeichen und Kürzel für einen Betrag ohne Cent in der Summenzeile.
+    static var anyMark: String {
+        let all = ["€", "eur", "euro", "fr", "sfr"] + Array(codes.keys) + Array(signs.keys) + Array(besideAmount.keys)
+        // Längere zuerst, sonst träfe „eur“ den Anfang von „euro“.
+        return "(?:" + all.sorted { ($0.count, $0) > ($1.count, $1) }.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|") + ")"
+    }
 
     /// - Parameter isTotal: Nur in der Summenzeile heißt „Fr.“ Franken; sonst ist es eher ein Freitag.
     static func marks(in line: String, isTotal: Bool) -> Set<String> {
@@ -260,7 +291,9 @@ enum ReceiptCurrency: Equatable {
         for (word, mark) in words {
             let before = "(?i)(?<!\\p{L})\(word)\\.?\\s*\(amount)"
             let after = "(?i)\(amount)\\s*\(word)(?!\\p{L})"
-            if has(before, line) || has(after, line) { found.insert(mark) }
+            // In der Summenzeile auch neben einem Betrag ohne Cent.
+            let whole = isTotal && (has("(?i)(?<!\\p{L})\(word)\\.?\\s*\\d", line) || has("(?i)\\d(?:[.,]\\s?[-–—]{1,2})?\\s*\(word)(?!\\p{L})", line))
+            if whole || has(before, line) || has(after, line) { found.insert(mark) }
         }
         return found
     }

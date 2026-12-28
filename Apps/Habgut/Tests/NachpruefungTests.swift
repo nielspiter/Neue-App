@@ -100,13 +100,13 @@ final class NachpruefungTests: XCTestCase {
 
     func testUntouchedAmountKeepsItsExactValue() {
         let chair = Item(name: "Stuhl", category: .furniture)
-        chair.purchasePrice = 100.0 / 3
-        chair.priceFromReceipt = true
+        chair.setCount(3)
+        chair.setReceiptTotal(100)
         let draft = AmountDraft()
         draft.fill(from: chair)
         draft.commit(to: chair)
         XCTAssertEqual(chair.purchasePrice, 100.0 / 3)
-        XCTAssertTrue(chair.priceFromReceipt)
+        XCTAssertEqual(chair.receiptTotal, 100)
         draft.price = ""
         draft.commit(to: chair)
         XCTAssertNil(chair.purchasePrice)
@@ -254,9 +254,8 @@ final class NachpruefungTests: XCTestCase {
         let chairs = Item(name: "Stuhl", category: .furniture)
         chairs.quantity = 4
         chairs.ownNewValue = 50
-        chairs.purchasePrice = 40
         chairs.receipt = Data([1])
-        chairs.priceFromReceipt = true
+        chairs.setReceiptTotal(160)
         var draft = ClaimDraft()
         draft.setCause(.burglary)
         draft.setCount(2, of: chairs)
@@ -274,7 +273,7 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(Export.policeLines([Export.portion(chairs, in: kind)]), ["1. 2 × Stuhl"])
         let facts = Export.facts(Export.portion(chairs, in: kind), receiptsAttached: true)
         XCTAssertEqual(facts.first, T("pdf.part", "2", "4"))
-        XCTAssertTrue(facts.contains { $0.contains(T("pdf.origin.receipt.part")) })
+        XCTAssertTrue(facts.contains { $0.contains(T("pdf.origin.receipt.part", Euro.exact(160), "4")) })
 
         let data = Export.pdfData(kind: kind, sections: [Export.Section(title: "Küche", items: [chairs])], check: nil)
         let text = try XCTUnwrap(PDFDocument(data: data)?.string)
@@ -417,7 +416,7 @@ final class NachpruefungTests: XCTestCase {
         var suggestion = ReceiptReader.parse(lines: ["DO ZAPŁATY 1 299,00 zł"], region: "PL")
         tv.take(suggestion)
         XCTAssertNil(tv.purchasePrice)
-        XCTAssertFalse(tv.priceFromReceipt)
+        XCTAssertNil(tv.receiptTotal)
         XCTAssertEqual(tv.valueSource, .none)
         XCTAssertEqual(Totals(items: [tv]).purchaseSum, 0)
         XCTAssertTrue(try XCTUnwrap(tv.foreignPriceText).hasSuffix("zł"))
@@ -429,6 +428,187 @@ final class NachpruefungTests: XCTestCase {
         lamp.take(suggestion)
         XCTAssertNil(lamp.purchasePrice)
         XCTAssertNil(lamp.foreignPrice)
+    }
+
+    // MARK: N9
+
+    private func onReceipt(_ amount: Double, count: Int) -> Item {
+        let chair = Item(name: "Stuhl", category: .furniture)
+        chair.setCount(count)
+        chair.setReceipt([Data([1])])
+        chair.take(ReceiptReader.Suggestion(amount: amount))
+        return chair
+    }
+
+    /// Der Belegbetrag bleibt fest, egal ob die Anzahl vor oder nach dem Beleg stimmt.
+    func testReceiptAmountSurvivesANewCount() {
+        let chair = onReceipt(600, count: 1)
+        let draft = AmountDraft()
+        draft.fill(from: chair)
+        for (count, each) in [(4, 150.0), (2, 300.0), (7, 600.0 / 7), (1, 600.0), (4, 150.0)] {
+            chair.setCount(count)
+            draft.fill(from: chair)
+            draft.commit(to: chair)
+            XCTAssertEqual(chair.purchaseTotal, 600)
+            XCTAssertEqual(chair.purchasePrice ?? 0, each, accuracy: 0.000_001)
+            XCTAssertEqual(chair.totalRange, ValueRange(low: 600, high: 600), "ohne anderen Wert zählt der Beleg, einmal")
+            XCTAssertEqual(Totals(items: [chair]).purchaseSum, 600)
+            XCTAssertEqual(Export.priceOrigin(Portion(chair)), T("pdf.origin.receipt"))
+        }
+        XCTAssertTrue(Export.facts(Portion(chair), receiptsAttached: true).contains("\(T("pdf.price")) \(Euro.exact(600)) (\(T("pdf.origin.receipt")))"))
+        let row = Export.csv(sections: [Export.Section(title: "A", items: [chair])]).components(separatedBy: "\r\n")[1].components(separatedBy: ";")
+        XCTAssertEqual(row[7], Euro.plain(600))
+    }
+
+    /// 100 € für drei: nirgends fehlt ein Cent.
+    func testNoCentIsLost() throws {
+        let chair = onReceipt(100, count: 3)
+        XCTAssertEqual(chair.purchaseTotal, 100)
+        XCTAssertEqual(Portion(chair, count: 1).purchaseTotal, 33.33)
+        XCTAssertEqual(Portion(chair, count: 2).purchaseTotal, 66.67)
+        chair.setReceipt([])
+        XCTAssertEqual(try XCTUnwrap(chair.purchaseTotal), 100, accuracy: 0.001, "ohne Beleg derselbe Preis, als eigene Angabe")
+        XCTAssertEqual(Export.priceOrigin(Portion(chair)), T("pdf.origin.own"))
+    }
+
+    /// Ein Teil der Stücke steht so nicht auf dem Beleg: Der Bericht nennt den ganzen Betrag dazu.
+    func testPartOfAReceiptIsNamedAsShare() {
+        let chair = onReceipt(600, count: 4)
+        var draft = ClaimDraft()
+        draft.setCause(.fire)
+        draft.toggle(chair.id)
+        draft.setCount(1, of: chair)
+        let part = draft.portion(of: chair)
+        XCTAssertEqual(part.purchaseTotal, 150)
+        XCTAssertEqual(Export.priceOrigin(part), T("pdf.origin.receipt.part", Euro.exact(600), "4"))
+        XCTAssertEqual(Totals(portions: [part]).purchaseSum, 150)
+    }
+
+    /// Von Hand eingetragen gilt je Stück; der Beleg daneben macht daraus kein „laut Beleg“.
+    func testOwnPriceStaysPerPiece() {
+        let chair = Item(name: "Stuhl", category: .furniture)
+        let draft = AmountDraft()
+        draft.price = "150"
+        draft.commit(to: chair)
+        chair.setReceipt([Data([1])])
+        chair.setCount(4)
+        XCTAssertEqual(chair.purchaseTotal, 600)
+        XCTAssertEqual(Export.priceOrigin(Portion(chair)), T("pdf.origin.own.receipt"))
+
+        let table = onReceipt(600, count: 4)
+        draft.fill(from: table)
+        draft.price = "140"
+        draft.commit(to: table)
+        XCTAssertEqual(table.purchaseTotal, 560)
+        XCTAssertEqual(Export.priceOrigin(Portion(table)), T("pdf.origin.own.receipt"))
+        // Beleg ersetzt: Der alte Betrag steht nicht auf dem neuen; übernommen gilt der neue.
+        let lamp = onReceipt(600, count: 4)
+        lamp.setReceipt([Data([2])])
+        XCTAssertEqual(lamp.purchaseTotal, 600)
+        XCTAssertEqual(Export.priceOrigin(Portion(lamp)), T("pdf.origin.own.receipt"))
+        lamp.take(ReceiptReader.Suggestion(amount: 500))
+        XCTAssertEqual(lamp.purchaseTotal, 500)
+        XCTAssertEqual(Export.priceOrigin(Portion(lamp)), T("pdf.origin.receipt"))
+    }
+
+    func testReceiptAmountIsInTheBackup() throws {
+        let phone = ModelContext(try container())
+        let room = Room(kind: .living)
+        phone.insert(room)
+        let chair = onReceipt(100, count: 3)
+        phone.insert(chair)
+        chair.room = room
+        let file = try BackupFile.decode(BackupFile.make(rooms: [room], livingArea: 0, insuredSum: 0).encoded())
+        let second = ModelContext(try container())
+        _ = file.restore(into: second, existing: [])
+        let rooms = try second.fetch(FetchDescriptor<Room>())
+        let copy = try XCTUnwrap(rooms.first?.items.first)
+        XCTAssertEqual(copy.receiptTotal, 100)
+        XCTAssertEqual(file.preview(existing: rooms).updated, 0)
+        copy.setCount(4)
+        XCTAssertEqual(copy.purchaseTotal, 100)
+    }
+
+    // MARK: K10 bis K14
+
+    func testSameThingUnderAnotherName() {
+        func same(_ a: String, _ b: String, _ kind: ItemCategory) -> Bool { Duplicates.mayBeSame(.init(name: a, category: kind), .init(name: b, category: kind)) }
+        XCTAssertTrue(same("Laptop, silber", "Notebook", .electronics))
+        XCTAssertTrue(same("Stehlampe", "Stehleuchte, schwarz", .decor))
+        XCTAssertTrue(same("Kaffeevollautomat", "Kaffeemaschine", .appliance))
+        XCTAssertTrue(same("Couch", "Sofa, grau", .furniture))
+        XCTAssertTrue(same("Kühlschrank", "Réfrigérateur", .appliance))
+        XCTAssertFalse(same("Laptop", "Tablet", .electronics))
+        XCTAssertFalse(same("Stehleuchte", "Tischlampe", .decor))
+        XCTAssertFalse(same("Bildschirm", "Bild", .electronics))
+        XCTAssertTrue(Duplicates.mayBeSame(.init(name: "ThinkPad", category: .electronics, shape: "laptop"), .init(name: "Rechner", category: .electronics, shape: "laptop")))
+    }
+
+    /// Vor dem Ersetzen steht da, wie viele Fotos wegfallen; Sachen fallen keine weg.
+    func testRestoreSaysWhatWouldBeLost() throws {
+        let context = ModelContext(try container())
+        let room = Room(kind: .living)
+        context.insert(room)
+        let tv = item("Fernseher", .electronics, in: room, context)
+        tv.photo = Data([1])
+        func add(_ byte: UInt8) {
+            let photo = RoomPhoto(data: Data([byte]))
+            context.insert(photo)
+            photo.room = room
+        }
+        add(7)
+        let file = try BackupFile.decode(BackupFile.make(rooms: [room], livingArea: 0, insuredSum: 0).encoded())
+        XCTAssertEqual(file.lostPhotos(existing: [room]), 0)
+        XCTAssertTrue(file.question(existing: [room]).contains(T("restore.loss.none")))
+        add(8)
+        add(9)
+        tv.setReceipt([Data([5])])
+        let extra = ItemPhoto(data: Data([6]))
+        context.insert(extra)
+        extra.item = tv
+        _ = item("Neu dazu", in: room, context)
+        XCTAssertEqual(file.lostPhotos(existing: [room]), 4)
+        XCTAssertTrue(file.question(existing: [room]).contains(T("restore.loss", "4")))
+        _ = file.restore(into: context, existing: [room], overwriting: true)
+        XCTAssertEqual(room.overviewPhotos, [Data([7])])
+        XCTAssertEqual(room.items.count, 2, "Die neuere Sache bleibt")
+    }
+
+    func testMovingToAnotherRoomIsAChange() throws {
+        let context = ModelContext(try container())
+        let living = Room(kind: .living)
+        let kitchen = Room(kind: .kitchen)
+        context.insert(living)
+        context.insert(kitchen)
+        let lamp = item("Lampe", .decor, in: living, context)
+        let before = ItemState(lamp)
+        XCTAssertEqual(ItemState(lamp), before)
+        lamp.room = kitchen
+        XCTAssertNotEqual(ItemState(lamp), before)
+    }
+
+    func testConvertedEuroLineIsNoProof() {
+        func currency(_ lines: [String]) -> ReceiptCurrency { ReceiptReader.parse(lines: lines, region: "DE").currency }
+        XCTAssertEqual(currency(["Total 95.00", "Betrag in EUR 102.50"]), .unknown)
+        XCTAssertEqual(currency(["Total 1 499,00", "Betrag in EUR 130,50"]), .unknown)
+        XCTAssertEqual(currency(["Fernseher 649,00 €", "Kabel 19,99 €", "Summe 668,99"]), .euro)
+        XCTAssertEqual(currency(["Fernseher 649,00 €", "Summe 649,00"]), .euro)
+        XCTAssertEqual(currency(["Preise in EUR", "Summe 649,00"]), .euro)
+    }
+
+    func testAmountsWithoutCents() {
+        func read(_ lines: [String]) -> ReceiptReader.Suggestion { ReceiptReader.parse(lines: lines, region: "DE") }
+        for text in ["Summe 499,- €", "Summe 499,-", "Summe 499,– EUR", "Gesamt 499 €", "Total € 499"] {
+            XCTAssertEqual(read([text]).amount, 499, text)
+            XCTAssertEqual(read([text]).currency, .euro, text)
+        }
+        XCTAssertEqual(read(["Celkem", "Total 4 990 Kč"]).amount, 4_990)
+        XCTAssertEqual(read(["Total 4 990 Kč"]).currency, .foreign("Kč"))
+        XCTAssertEqual(read(["Total CHF 1'299.-"]).amount, 1_299)
+        XCTAssertEqual(read(["Total CHF 1'299.-"]).currency, .foreign("CHF"))
+        XCTAssertNil(read(["Summe 3 Artikel"]).amount)
+        XCTAssertNil(read(["Kabel 20 €"]).amount, "nur in der Summenzeile")
+        XCTAssertEqual(read(["Summe 499,50 €"]).amount, 499.5)
     }
 
     // MARK: K1 bis K8

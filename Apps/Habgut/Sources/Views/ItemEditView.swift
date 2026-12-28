@@ -40,7 +40,7 @@ struct ItemEditView: View {
     @State private var mayRemind = false
     @State private var denied = false
     /// Stand beim Öffnen; nur bei einer echten Änderung wird an eine frische Sicherung erinnert.
-    @State private var before: BackupFile.ItemRecord?
+    @State private var before: ItemState?
 
     var body: some View {
         if deleted || item.isGone {
@@ -55,6 +55,14 @@ struct ItemEditView: View {
             fields.onAppear {
                 // Nur für automatische Bildschirmfotos: `-shotReceipt euro`, `foreign` oder `ask` zeigt einen gelesenen Beleg.
                 guard let kind = UserDefaults.standard.string(forKey: "shotReceipt") else { return }
+                // `count`: Beleg über 600 € für vier Stück.
+                if kind == "count" {
+                    item.setCount(4)
+                    item.setReceiptTotal(600)
+                    amounts.fill(from: item)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { reader.scrollTo("receipt.total", anchor: .center) }
+                    return
+                }
                 suggestion = ReceiptReader.Suggestion(date: .now, amount: 1_299, merchant: "Media Markt",
                                                       currency: kind == "foreign" ? .foreign("zł") : (kind == "ask" ? .unknown : .euro))
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { reader.scrollTo("receipt", anchor: .top) }
@@ -287,8 +295,10 @@ struct ItemEditView: View {
 
     private var count: Binding<Int> {
         Binding(get: { item.count }, set: {
-            item.quantity = $0
-            item.quantityConfirmed = true
+            // Erst gilt, was gerade getippt ist; danach zeigt das Feld den neu geteilten Preis je Stück.
+            commitAmounts()
+            item.setCount($0)
+            amounts.fill(from: item)
         })
     }
 
@@ -320,6 +330,11 @@ struct ItemEditView: View {
                     }
                 }
                 euroField(T("edit.price"), text: $amounts.price, field: .price).accessibilityIdentifier("item.price")
+                if let total = item.receiptTotal, item.count > 1 {
+                    Text(T("edit.receipt.total", Euro.exact(total), "\(item.count)")).font(.subheadline).foregroundStyle(Tone.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .id("receipt.total")
+                }
                 if let foreign = item.foreignPriceText {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(T("edit.foreign", foreign)).foregroundStyle(Tone.ink)
@@ -566,7 +581,7 @@ struct ItemEditView: View {
 
     private func fillFields() {
         guard !loaded else { return }
-        before = BackupFile.ItemRecord(item)
+        before = ItemState(item)
         if let value = item.purchaseDate {
             hasDate = true
             date = value
@@ -675,7 +690,8 @@ struct ItemEditView: View {
         copy.aiReason = item.aiReason
         copy.aiValuable = item.aiValuable
         copy.ownNewValue = item.ownNewValue
-        copy.purchasePrice = item.purchasePrice
+        // Der Belegbetrag gilt nur einmal: Kopiert stünde derselbe Einkauf doppelt in der Liste.
+        copy.purchasePrice = item.receiptTotal == nil ? item.purchasePrice : nil
         copy.purchaseDate = item.purchaseDate
         copy.photo = item.photo
         copy.shapeRaw = item.shapeRaw
@@ -721,7 +737,7 @@ struct ItemEditView: View {
     private func save() {
         guard loaded, !deleted, !item.isGone else { return }
         commitAmounts()
-        let now = BackupFile.ItemRecord(item)
+        let now = ItemState(item)
         if let before, before != now, !item.isBlank { ChangeLog.note() }
         before = now
         try? context.save()
@@ -738,7 +754,7 @@ extension Item {
     var isBlank: Bool {
         let noText = [name, brandModel, serial, note].allSatisfy { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         let noPictures = photo == nil && receipt == nil && extraPhotos.isEmpty
-        let noValue = aiHigh == 0 && (purchasePrice ?? 0) == 0 && (ownNewValue ?? 0) == 0
+        let noValue = aiHigh == 0 && (unitPrice ?? 0) == 0 && (ownNewValue ?? 0) == 0
         return noText && noPictures && noValue && purchaseDate == nil && warrantyUntil == nil
     }
 }

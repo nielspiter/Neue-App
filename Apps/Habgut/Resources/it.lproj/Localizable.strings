@@ -225,7 +225,7 @@
 "edit.warranty.ask" = "Se consenti le notifiche, Habgut ti avvisa prima della fine.";
 "edit.pdf" = "Questo oggetto in PDF";
 "edit.duplicate" = "Duplica";
-"edit.duplicate.footer" = "Numero di serie e scontrino non vengono duplicati.";
+"edit.duplicate.footer" = "Numero di serie, scontrino e un prezzo preso dallo scontrino non vengono duplicati.";
 "edit.delete" = "Elimina";
 "edit.delete.title" = "Eliminare questo oggetto?";
 "edit.delete.message" = "Vengono eliminati anche foto e scontrino.";
@@ -467,12 +467,15 @@
 "next.backup.changed" = "Modificato dall’ultimo backup";
 "pdf.part" = "colpiti: %1$@ di %2$@";
 "pdf.origin.own.receipt" = "dato proprio, scontrino presente";
-"pdf.origin.receipt.part" = "quota dell’importo dello scontrino";
+"pdf.origin.receipt.part" = "quota; lo scontrino riporta %1$@ per tutti i %2$@ pezzi";
 "pdf.origin.foreign" = "da scontrino, non convertito, non sommato";
 "pdf.origin.foreign.all" = "da scontrino per tutti i %@ pezzi, non convertito, non sommato";
 "claim.part" = "Quanti? %1$@ di %2$@";
 "restore.other" = "Anche stanze, foto delle stanze, somma assicurata o pratica sono diverse.";
 "restore.unsaved" = "Non è stato possibile salvare il backup, forse manca spazio. Il tuo elenco è invariato.";
+"restore.loss" = "Se riporti tutto allo stato del backup, si perdono foto presenti solo su questo iPhone: %@. Nessun oggetto va perso: ciò che manca nel backup resta.";
+"restore.loss.none" = "Non si perde nessuna foto e nessun oggetto.";
+"edit.receipt.total" = "Sullo scontrino: %1$@ per tutti i %2$@ pezzi. Se cambi la quantità, l’importo viene ridiviso.";
 "source.camera" = "Scatta una foto";
 "source.library" = "Dalla libreria foto";
 "source.file" = "PDF o immagine da File";

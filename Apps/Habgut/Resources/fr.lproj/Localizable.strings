@@ -225,7 +225,7 @@
 "edit.warranty.ask" = "Si vous autorisez les notifications, Habgut vous prévient avant la fin.";
 "edit.pdf" = "Cet objet en PDF";
 "edit.duplicate" = "Dupliquer";
-"edit.duplicate.footer" = "Le numéro de série et la facture ne sont pas dupliqués.";
+"edit.duplicate.footer" = "Le numéro de série, la facture et un prix repris de la facture ne sont pas dupliqués.";
 "edit.delete" = "Supprimer";
 "edit.delete.title" = "Supprimer cet objet ?";
 "edit.delete.message" = "Ses photos et sa facture seront aussi supprimées.";
@@ -467,12 +467,15 @@
 "next.backup.changed" = "Modifié depuis la dernière sauvegarde";
 "pdf.part" = "touchés : %1$@ sur %2$@";
 "pdf.origin.own.receipt" = "indication personnelle, facture disponible";
-"pdf.origin.receipt.part" = "part du montant de la facture";
+"pdf.origin.receipt.part" = "part ; la facture indique %1$@ pour les %2$@ pièces";
 "pdf.origin.foreign" = "selon facture, non converti, non compté";
 "pdf.origin.foreign.all" = "selon facture pour les %@ pièces, non converti, non compté";
 "claim.part" = "Combien ? %1$@ sur %2$@";
 "restore.other" = "Les pièces, leurs photos, le capital assuré ou le dossier de sinistre diffèrent aussi.";
 "restore.unsaved" = "La sauvegarde n’a pas pu être enregistrée, peut-être faute de place. Votre liste n’a pas changé.";
+"restore.loss" = "Si vous remettez tout à l’état de la sauvegarde, des photos présentes uniquement sur cet iPhone seront perdues : %@. Aucun objet ne sera perdu : ce qui manque dans la sauvegarde reste.";
+"restore.loss.none" = "Aucune photo ni aucun objet ne sera perdu.";
+"edit.receipt.total" = "Sur la facture : %1$@ pour les %2$@ pièces. Si vous changez le nombre, le montant est réparti à nouveau.";
 "source.camera" = "Prendre une photo";
 "source.library" = "Depuis la photothèque";
 "source.file" = "PDF ou image depuis Fichiers";

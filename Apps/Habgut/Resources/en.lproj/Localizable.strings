@@ -225,7 +225,7 @@
 "edit.warranty.ask" = "If you allow notifications, Habgut reminds you before it ends.";
 "edit.pdf" = "This item as PDF";
 "edit.duplicate" = "Duplicate";
-"edit.duplicate.footer" = "Serial number and receipt aren’t copied when you duplicate.";
+"edit.duplicate.footer" = "Serial number, receipt and a price taken from the receipt aren’t copied when you duplicate.";
 "edit.delete" = "Delete";
 "edit.delete.title" = "Delete this item?";
 "edit.delete.message" = "Its photos and receipt are deleted too.";
@@ -467,12 +467,15 @@
 "next.backup.changed" = "Changed since the last backup";
 "pdf.part" = "affected: %1$@ of %2$@";
 "pdf.origin.own.receipt" = "own figure, receipt available";
-"pdf.origin.receipt.part" = "share of the receipt amount";
+"pdf.origin.receipt.part" = "share; the receipt shows %1$@ for all %2$@ pieces";
 "pdf.origin.foreign" = "per receipt, not converted, not in the total";
 "pdf.origin.foreign.all" = "per receipt for all %@ pieces, not converted, not in the total";
 "claim.part" = "How many of them? %1$@ of %2$@";
 "restore.other" = "Rooms, room photos, the sum insured or the claim file differ too.";
 "restore.unsaved" = "The backup couldn’t be saved, perhaps there is no free space. Your list is unchanged.";
+"restore.loss" = "If you set everything to the backup, photos that exist only on this iPhone will be lost: %@. No items will be lost: anything missing from the backup stays.";
+"restore.loss.none" = "No photos or items will be lost.";
+"edit.receipt.total" = "On the receipt: %1$@ for all %2$@ pieces. If you change the quantity, the amount is split again.";
 "source.camera" = "Take a photo";
 "source.library" = "From your photo library";
 "source.file" = "PDF or image from Files";

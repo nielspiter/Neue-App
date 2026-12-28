@@ -30,6 +30,17 @@ struct ItemWalk {
     }
 }
 
+/// Stand einer Sache samt ihrem Raum: Auch das Umräumen ist eine Änderung, die in die Sicherung gehört.
+struct ItemState: Equatable {
+    let record: BackupFile.ItemRecord
+    let room: UUID?
+
+    init(_ item: Item) {
+        record = BackupFile.ItemRecord(item)
+        room = item.room?.id
+    }
+}
+
 /// Die zwei Betragsfelder, während getippt wird. In die Sache kommt ein Betrag erst mit `commit`, also wenn die Eingabe fertig ist.
 /// Ein eigenes Objekt, damit der letzte Stand auch beim Schließen des Blatts sicher noch da ist.
 @Observable
@@ -39,18 +50,15 @@ final class AmountDraft {
 
     func fill(from item: Item) {
         own = AmountEntry.text(item.ownNewValue)
-        price = AmountEntry.text(item.purchasePrice)
+        price = AmountEntry.text(item.unitPrice)
     }
 
     func commit(to item: Item) {
         let newOwn = AmountEntry.finish(own, old: item.ownNewValue)
         if newOwn != item.ownNewValue { item.ownNewValue = newOwn }
-        let newPrice = AmountEntry.finish(price, old: item.purchasePrice)
-        if newPrice != item.purchasePrice {
-            item.purchasePrice = newPrice
-            // Von Hand geändert: Der Preis stammt nicht mehr vom Beleg.
-            item.priceFromReceipt = false
-        }
+        let newPrice = AmountEntry.finish(price, old: item.unitPrice)
+        // Von Hand geändert: Der Preis stammt nicht mehr vom Beleg.
+        if newPrice != item.unitPrice { item.setOwnPrice(newPrice) }
         fill(from: item)
     }
 }

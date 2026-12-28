@@ -219,12 +219,12 @@ enum Export {
         return facts
     }
 
-    /// „Laut Beleg“ heißt ein Kaufpreis nur, wenn er vom Beleg übernommen und danach nicht von Hand geändert wurde.
+    /// „Laut Beleg“ heißt ein Kaufpreis nur, wenn genau dieser Betrag vom Beleg übernommen ist; ein Teil davon nennt den ganzen Betrag dazu.
     static func priceOrigin(_ portion: Portion) -> String {
         let item = portion.item
         guard item.hasReceipt else { return T("pdf.origin.own") }
-        guard item.priceFromReceipt else { return T("pdf.origin.own.receipt") }
-        return portion.isPart ? T("pdf.origin.receipt.part") : T("pdf.origin.receipt")
+        guard let total = item.receiptTotal else { return T("pdf.origin.own.receipt") }
+        return portion.isPart ? T("pdf.origin.receipt.part", Euro.exact(total), "\(item.count)") : T("pdf.origin.receipt")
     }
 
     /// Die Polizei bekommt eine Liste bei Einbruch; bei Wasser oder Sturm gehört sie nicht in die Akte.

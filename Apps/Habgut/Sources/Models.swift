@@ -184,8 +184,8 @@ final class Item {
     var ownNewValue: Double?
     /// Kaufpreis je Stück (laut Beleg oder Erinnerung).
     var purchasePrice: Double?
-    /// Der Kaufpreis wurde vom Beleg übernommen; nur dann heißt er im PDF „laut Beleg“.
-    var priceFromReceipt: Bool = false
+    /// Betrag, der für alle Stücke zusammen auf dem Beleg steht; nur er heißt im PDF „laut Beleg“. nil: Der Preis kommt von Hand.
+    var receiptTotal: Double?
     /// Kaufpreis in anderer Währung für alle Stücke zusammen, so wie er auf dem Beleg steht. Zählt in keine Summe.
     var foreignPrice: Double?
     /// Währung dazu, wie auf dem Beleg: „zł“, „CHF“.
@@ -280,11 +280,40 @@ extension Item {
     func setReceipt(_ pages: [Data], isDocument: Bool = false) {
         receipt = pages.first
         receiptMore = isDocument && !pages.isEmpty ? ReceiptPages.encode(Array(pages.dropFirst())) : nil
-        priceFromReceipt = false
+        // Der Preis selbst bleibt, jetzt als eigene Angabe.
+        setOwnPrice(unitPrice)
         foreignPrice = nil
         foreignCurrency = nil
         if receipt != nil { receiptUnavailable = false }
     }
+
+    /// Betrag vom Beleg, für alle Stücke zusammen. Er bleibt fest; der Preis je Stück ergibt sich aus der Anzahl.
+    func setReceiptTotal(_ total: Double) {
+        receiptTotal = total
+        purchasePrice = total / Double(count)
+    }
+
+    /// Von Hand eingetragener Preis je Stück. Er steht nicht (mehr) auf dem Beleg.
+    func setOwnPrice(_ price: Double?) {
+        receiptTotal = nil
+        purchasePrice = price
+    }
+
+    /// Anzahl vom Nutzer: Ein Belegbetrag verteilt sich neu, ein eigener Preis je Stück bleibt.
+    func setCount(_ new: Int) {
+        let changed = max(new, 1) != count
+        quantity = max(new, 1)
+        quantityConfirmed = true
+        if let receiptTotal {
+            setReceiptTotal(receiptTotal)
+        } else if changed, let price = purchasePrice {
+            // Rest einer früheren Teilung (33,333 …): Ab jetzt zählt der Preis so, wie er im Feld steht.
+            purchasePrice = (price * 100).rounded() / 100
+        }
+    }
+
+    /// Kaufpreis je Stück, ungerundet; vom Beleg immer aus dem festen Betrag gerechnet.
+    var unitPrice: Double? { receiptTotal.map { $0 / Double(count) } ?? purchasePrice }
 
     /// Kaufpreis in der Währung des Belegs, z. B. „1.299,00 zł“; nil, wenn er in Euro oder gar nicht bekannt ist.
     var foreignPriceText: String? {

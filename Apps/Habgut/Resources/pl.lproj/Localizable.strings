@@ -225,7 +225,7 @@
 "edit.warranty.ask" = "Jeśli zezwolisz na powiadomienia, Habgut przypomni przed końcem.";
 "edit.pdf" = "Ta rzecz jako PDF";
 "edit.duplicate" = "Powiel";
-"edit.duplicate.footer" = "Numer seryjny i paragon nie są powielane.";
+"edit.duplicate.footer" = "Numer seryjny, paragon i cena z paragonu nie są kopiowane.";
 "edit.delete" = "Usuń";
 "edit.delete.title" = "Usunąć tę rzecz?";
 "edit.delete.message" = "Zdjęcia i paragon też zostaną usunięte.";
@@ -467,12 +467,15 @@
 "next.backup.changed" = "Zmienione od ostatniej kopii";
 "pdf.part" = "szkoda: %1$@ z %2$@";
 "pdf.origin.own.receipt" = "własne dane, paragon jest";
-"pdf.origin.receipt.part" = "proporcjonalnie według paragonu";
+"pdf.origin.receipt.part" = "część; na paragonie jest %1$@ za wszystkie sztuki (%2$@)";
 "pdf.origin.foreign" = "według paragonu, nieprzeliczone, nie wlicza się do sumy";
 "pdf.origin.foreign.all" = "według paragonu za wszystkie sztuki (%@), nieprzeliczone, nie wlicza się do sumy";
 "claim.part" = "Ile z nich? %1$@ z %2$@";
 "restore.other" = "Różnią się też pokoje, zdjęcia pokoi, suma ubezpieczenia lub akta szkody.";
 "restore.unsaved" = "Nie udało się zapisać kopii, być może brakuje miejsca. Twoja lista się nie zmieniła.";
+"restore.loss" = "Jeśli przywrócisz wszystko ze stanu kopii, przepadną zdjęcia, które są tylko na tym iPhonie: %@. Żadna rzecz nie przepadnie: to, czego brakuje w kopii, zostaje.";
+"restore.loss.none" = "Nie przepadnie żadne zdjęcie ani żadna rzecz.";
+"edit.receipt.total" = "Na paragonie: %1$@ za wszystkie sztuki (%2$@). Gdy zmienisz liczbę, kwota podzieli się na nowo.";
 "source.camera" = "Zrób zdjęcie";
 "source.library" = "Z biblioteki zdjęć";
 "source.file" = "PDF lub obraz z Plików";

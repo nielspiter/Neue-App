@@ -225,7 +225,7 @@
 "edit.warranty.ask" = "Si permites las notificaciones, Habgut te avisa antes del final.";
 "edit.pdf" = "Esta cosa en PDF";
 "edit.duplicate" = "Duplicar";
-"edit.duplicate.footer" = "El número de serie y el recibo no se copian al duplicar.";
+"edit.duplicate.footer" = "El número de serie, el recibo y un precio tomado del recibo no se copian al duplicar.";
 "edit.delete" = "Eliminar";
 "edit.delete.title" = "¿Eliminar esta cosa?";
 "edit.delete.message" = "También se eliminan sus fotos y el recibo.";
@@ -467,12 +467,15 @@
 "next.backup.changed" = "Cambiado desde la última copia";
 "pdf.part" = "afectadas: %1$@ de %2$@";
 "pdf.origin.own.receipt" = "dato propio, hay recibo";
-"pdf.origin.receipt.part" = "parte proporcional del recibo";
+"pdf.origin.receipt.part" = "parte; el recibo indica %1$@ por las %2$@ piezas";
 "pdf.origin.foreign" = "según recibo, sin convertir, no se suma";
 "pdf.origin.foreign.all" = "según recibo por las %@ piezas, sin convertir, no se suma";
 "claim.part" = "¿Cuántas? %1$@ de %2$@";
 "restore.other" = "También cambian habitaciones, sus fotos, la suma asegurada o el expediente.";
 "restore.unsaved" = "No se pudo guardar la copia, quizá no queda espacio. Tu lista no ha cambiado.";
+"restore.loss" = "Si dejas todo como en la copia, se perderán fotos que solo están en este iPhone: %@. No se pierde ninguna cosa: lo que falta en la copia se queda.";
+"restore.loss.none" = "No se pierde ninguna foto ni ninguna cosa.";
+"edit.receipt.total" = "En el recibo: %1$@ por las %2$@ piezas. Si cambias la cantidad, el importe se reparte de nuevo.";
 "source.camera" = "Hacer una foto";
 "source.library" = "De la fototeca";
 "source.file" = "PDF o imagen de Archivos";

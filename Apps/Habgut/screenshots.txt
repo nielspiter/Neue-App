@@ -30,6 +30,8 @@ light
 12-beleg-fremd -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt foreign
 12-beleg-frage -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt ask
 12-schaden-teil -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimRoom YES
+12-beleg-anzahl -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt count
+12-sicherung-rueckfrage -shotStage 2 -seedDemo YES -startTab check -openFiles YES -shotRestore YES
 
 # Größte Schrift
 07-zuhause-gross -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -51,6 +53,8 @@ light
 07-ohne-dienst-gross -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-beleg-fremd-gross -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt foreign -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-schaden-teil-gross -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimRoom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-beleg-anzahl-gross -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt count -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-sicherung-rueckfrage-gross -shotStage 2 -seedDemo YES -startTab check -openFiles YES -shotRestore YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
 # Dunkel
 dark
@@ -74,6 +78,8 @@ dark
 08-ohne-dienst-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES
 08-beleg-fremd-dunkel -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt foreign
 08-schaden-teil-dunkel -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimRoom YES
+08-beleg-anzahl-dunkel -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt count
+08-sicherung-rueckfrage-dunkel -shotStage 2 -seedDemo YES -startTab check -openFiles YES -shotRestore YES
 light
 
 # Andere Sprachen (App-Sprache per Startschalter): die engsten Seiten
@@ -113,4 +119,6 @@ klein-09-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES
 klein-09-schaden-teil -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimRoom YES
 klein-10-versicherung -shotStage 2 -seedDemo YES -startTab check
 klein-10-sicherung -shotStage 2 -seedDemo YES -startTab check -openFiles YES
+klein-05-beleg-anzahl -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt count
+klein-10-sicherung-rueckfrage -shotStage 2 -seedDemo YES -startTab check -openFiles YES -shotRestore YES
 klein-11-ich -shotStage 2 -seedDemo YES -startTab profile

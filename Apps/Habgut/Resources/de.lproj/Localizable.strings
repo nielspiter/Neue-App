@@ -225,7 +225,7 @@
 "edit.warranty.ask" = "Erlaubst du Mitteilungen, erinnert Habgut dich vor dem Ende.";
 "edit.pdf" = "Diese Sache als PDF";
 "edit.duplicate" = "Duplizieren";
-"edit.duplicate.footer" = "Seriennummer und Beleg werden beim Duplizieren nicht kopiert.";
+"edit.duplicate.footer" = "Seriennummer, Beleg und ein Preis vom Beleg werden beim Duplizieren nicht kopiert.";
 "edit.delete" = "Löschen";
 "edit.delete.title" = "Diese Sache löschen?";
 "edit.delete.message" = "Fotos und Beleg werden mit gelöscht.";
@@ -467,12 +467,15 @@
 "next.backup.changed" = "Seit der letzten Sicherung geändert";
 "pdf.part" = "betroffen: %1$@ von %2$@";
 "pdf.origin.own.receipt" = "eigene Angabe, Beleg vorhanden";
-"pdf.origin.receipt.part" = "anteilig laut Beleg";
+"pdf.origin.receipt.part" = "Anteil; auf dem Beleg stehen %1$@ für alle %2$@ Stück";
 "pdf.origin.foreign" = "laut Beleg, nicht umgerechnet, zählt nicht mit";
 "pdf.origin.foreign.all" = "laut Beleg für alle %@ Stück, nicht umgerechnet, zählt nicht mit";
 "claim.part" = "Wie viele davon? %1$@ von %2$@";
 "restore.other" = "Auch Räume, Raumfotos, Versicherungssumme oder Schadensakte unterscheiden sich.";
 "restore.unsaved" = "Die Sicherung konnte nicht gespeichert werden, vielleicht ist kein Platz mehr frei. Deine Liste ist unverändert.";
+"restore.loss" = "Bringst du alles auf den Stand der Sicherung, fallen Fotos weg, die nur auf diesem iPhone sind: %@. Sachen fallen keine weg: Was in der Sicherung fehlt, bleibt.";
+"restore.loss.none" = "Es fallen weder Fotos noch Sachen weg.";
+"edit.receipt.total" = "Auf dem Beleg: %1$@ für alle %2$@ Stück. Änderst du die Anzahl, wird der Betrag neu verteilt.";
 "source.camera" = "Fotografieren";
 "source.library" = "Aus der Mediathek";
 "source.file" = "PDF oder Bild aus Dateien";

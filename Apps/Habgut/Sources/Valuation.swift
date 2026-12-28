@@ -132,7 +132,7 @@ extension Item {
     var valueSource: ValueSource {
         if let own = ownNewValue, own > 0 { return .own }
         if aiHigh > 0 { return .estimated }
-        if let price = purchasePrice, price > 0 { return .purchase }
+        if let price = unitPrice, price > 0 { return .purchase }
         return .none
     }
 
@@ -141,7 +141,7 @@ extension Item {
         switch valueSource {
         case .own: return ValueRange(low: ownNewValue ?? 0, high: ownNewValue ?? 0)
         case .estimated: return ValueRange(low: min(aiLow, aiHigh), high: max(aiLow, aiHigh))
-        case .purchase: return ValueRange(low: purchasePrice ?? 0, high: purchasePrice ?? 0)
+        case .purchase: return ValueRange(low: unitPrice ?? 0, high: unitPrice ?? 0)
         case .none: return .zero
         }
     }
@@ -201,7 +201,7 @@ extension Item {
         var missing: [String] = []
         if photo == nil { missing.append(T("missing.photo")) }
         if purchaseDate == nil { missing.append(T("missing.date")) }
-        if (purchasePrice ?? 0) <= 0, foreignPriceText == nil { missing.append(T("missing.price")) }
+        if (unitPrice ?? 0) <= 0, foreignPriceText == nil { missing.append(T("missing.price")) }
         if receipt == nil, !receiptUnavailable, unitRange.high >= Valuables.receiptWorthFrom { missing.append(T("missing.receipt")) }
         return missing
     }
@@ -230,9 +230,14 @@ struct Portion {
         isCountEstimated = false
     }
 
-    var isValueApproximate: Bool { item.valueSource == .estimated || isCountEstimated }
+    /// Ein Belegbetrag gilt für alle Stücke zusammen und ist genau, auch wenn die Anzahl nur gezählt ist.
+    var isValueApproximate: Bool {
+        if item.valueSource == .purchase, item.receiptTotal != nil { return false }
+        return item.valueSource == .estimated || isCountEstimated
+    }
 
     var totalRange: ValueRange {
+        if item.valueSource == .purchase, let paid = purchaseTotal { return ValueRange(low: paid, high: paid) }
         let unit = item.unitRange
         return ValueRange(low: unit.low * Double(count), high: unit.high * Double(count))
     }
@@ -241,7 +246,12 @@ struct Portion {
     /// damit jede Raumsumme zu den Zeilen darunter passt.
     var shownRange: ValueRange { isValueApproximate ? totalRange.rounded : totalRange }
 
+    /// Bezahlt für diese Stücke. Der Belegbetrag kommt unverändert wieder heraus, ohne Rundungsrest; nur ein Teil davon wird
+    /// auf Cent gerundet.
     var purchaseTotal: Double? {
+        if let paid = item.receiptTotal, paid > 0 {
+            return isPart ? (paid * Double(count) / Double(item.count) * 100).rounded() / 100 : paid
+        }
         guard let price = item.purchasePrice, price > 0 else { return nil }
         return price * Double(count)
     }
@@ -252,7 +262,7 @@ struct Portion {
         switch item.valueSource {
         case .own where !isCountEstimated: return valueText
         case .own, .estimated: return T("value.estimated", totalRange.headline(approximate: true))
-        case .purchase: return T("value.purchase", totalRange.headline(approximate: isCountEstimated))
+        case .purchase: return T("value.purchase", totalRange.headline(approximate: isValueApproximate))
         case .none: return T("value.none")
         }
     }

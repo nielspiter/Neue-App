@@ -252,14 +252,12 @@ enum ScreenshotSupport {
         for (index, detected) in demo.items.prefix(listed).enumerated() {
             let item = Item(detected: detected, photo: picture(detected))
             if index == 0 {
-                item.priceFromReceipt = true
-                item.purchasePrice = 1_290
+                item.setReceiptTotal(1_290)
                 item.purchaseDate = monthsAgo(30)
                 item.receipt = DemoArt.receipt(seed: 1)
             }
             if index == 1 {
-                item.priceFromReceipt = true
-                item.purchasePrice = 849
+                item.setReceiptTotal(849)
                 item.purchaseDate = monthsAgo(14)
                 item.serial = "SN-55X-0042"
                 item.receipt = DemoArt.receipt(seed: 2)

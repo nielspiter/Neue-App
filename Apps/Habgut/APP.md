@@ -36,6 +36,8 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
 - **Nichts doppelt:** Steht etwas vielleicht schon in der Liste, zeigt Habgut beide nebeneinander und fragt „Ist das dieselbe Sache?“.
 - **Belege** aus Kamera, Mediathek oder als PDF (bis 5 Seiten). Beträge in fremder Währung bleiben in dieser Währung stehen,
   werden nicht umgerechnet und zählen in keiner Summe; ist die Währung unklar, fragt Habgut nach.
+- **Belegbetrag bleibt fest:** Er gilt für alle Stücke zusammen und verteilt sich neu, wenn sich die Anzahl ändert. „Laut Beleg“ steht
+  nur an diesem Betrag, bei einem Teil der Stücke steht der ganze Betrag dazu.
 - **Teilmengen im Schadensfall:** „2 von 4 Stühlen“, gleich in App, PDF und Liste für die Polizei.
 - **Export und Sicherung immer frei:** Inventarliste als PDF nach Räumen mit Summen, Tabelle (CSV für Excel),
   Sicherungsdatei mit allem (Format versioniert und getestet), auf einem zweiten Gerät vollständig einlesbar, ohne Doppelte, Berichtigungen kommen mit.

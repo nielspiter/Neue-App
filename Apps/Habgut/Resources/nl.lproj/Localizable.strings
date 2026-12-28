@@ -225,7 +225,7 @@
 "edit.warranty.ask" = "Als je meldingen toestaat, herinnert Habgut je voor het einde.";
 "edit.pdf" = "Dit ding als pdf";
 "edit.duplicate" = "Dupliceren";
-"edit.duplicate.footer" = "Serienummer en bon worden niet mee gedupliceerd.";
+"edit.duplicate.footer" = "Serienummer, bon en een prijs van de bon worden niet mee gekopieerd.";
 "edit.delete" = "Verwijder";
 "edit.delete.title" = "Dit ding verwijderen?";
 "edit.delete.message" = "De foto’s en de bon worden ook verwijderd.";
@@ -467,12 +467,15 @@
 "next.backup.changed" = "Gewijzigd sinds de laatste back-up";
 "pdf.part" = "getroffen: %1$@ van %2$@";
 "pdf.origin.own.receipt" = "eigen opgave, bon aanwezig";
-"pdf.origin.receipt.part" = "evenredig deel van de bon";
+"pdf.origin.receipt.part" = "deel; op de bon staat %1$@ voor alle %2$@ stuks";
 "pdf.origin.foreign" = "volgens bon, niet omgerekend, telt niet mee";
 "pdf.origin.foreign.all" = "volgens bon voor alle %@ stuks, niet omgerekend, telt niet mee";
 "claim.part" = "Hoeveel ervan? %1$@ van %2$@";
 "restore.other" = "Ook kamers, kamerfoto’s, het verzekerde bedrag of het schadedossier verschillen.";
 "restore.unsaved" = "De back-up kon niet worden opgeslagen, misschien is er geen ruimte vrij. Je lijst is ongewijzigd.";
+"restore.loss" = "Als je alles terugzet naar de back-up, verdwijnen foto’s die alleen op deze iPhone staan: %@. Er verdwijnen geen spullen: wat in de back-up ontbreekt, blijft.";
+"restore.loss.none" = "Er verdwijnen geen foto’s of spullen.";
+"edit.receipt.total" = "Op de bon: %1$@ voor alle %2$@ stuks. Als je het aantal wijzigt, wordt het bedrag opnieuw verdeeld.";
 "source.camera" = "Foto maken";
 "source.library" = "Uit de fotobibliotheek";
 "source.file" = "Pdf of afbeelding uit Bestanden";
