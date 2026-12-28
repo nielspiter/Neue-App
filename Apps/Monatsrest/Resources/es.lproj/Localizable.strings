@@ -243,6 +243,8 @@
 "statement.error.large" = "El archivo es demasiado grande. Elige un periodo más corto en tu banco.";
 "damaged.title" = "Datos ilegibles";
 "damaged.text" = "No se pudo abrir el archivo guardado. Sigue sin cambios en el iPhone. Puedes restaurar una copia en «Perfil».";
+"damaged.partly.title" = "No todo se puede leer";
+"damaged.partly.text" = "Algunos datos no se pudieron leer. Faltan o aparecen en «Otros»; todo lo demás está. El archivo original sigue sin cambios en el iPhone.";
 "export.failed" = "No se pudo crear el archivo. ¿Queda espacio libre?";
 "csv.date" = "Fecha";
 "csv.amount" = "Importe";
@@ -256,6 +258,7 @@
 "backup.replace.title" = "¿Reemplazar todo por la copia?";
 "backup.replace.confirm" = "Reemplazar";
 "backup.replace.message" = "Copia del %@. Movimientos: %ld, sobres: %ld, gastos fijos: %ld. Se sobrescribirá lo que hay ahora en Quedo.";
+"backup.partly" = "Algunos datos de la copia no se pueden leer: faltarán o aparecerán en «Otros».";
 "backup.restored" = "Copia restaurada. Movimientos: %ld";
 "backup.unreadable" = "No es una copia de Quedo.";
 "backup.newer" = "Esta copia es de una versión más nueva. Actualiza Quedo primero.";

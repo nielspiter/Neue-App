@@ -243,6 +243,8 @@
 "statement.error.large" = "Het bestand is te groot. Kies bij je bank een kortere periode.";
 "damaged.title" = "Gegevens niet leesbaar";
 "damaged.text" = "Het opgeslagen bestand kon niet worden geopend. Het staat ongewijzigd op de iPhone. Onder „Profiel” kun je een back-up terugzetten.";
+"damaged.partly.title" = "Niet alles leesbaar";
+"damaged.partly.text" = "Sommige gegevens konden niet worden gelezen. Ze ontbreken of staan onder „Overig”, al het andere is er. Het oorspronkelijke bestand staat ongewijzigd op de iPhone.";
 "export.failed" = "Het bestand kon niet worden gemaakt. Is er nog ruimte vrij?";
 "csv.date" = "Datum";
 "csv.amount" = "Bedrag";
@@ -256,6 +258,7 @@
 "backup.replace.title" = "Alles vervangen door de back-up?";
 "backup.replace.confirm" = "Vervangen";
 "backup.replace.message" = "Back-up van %@. Boekingen: %ld, potjes: %ld, vaste lasten: %ld. Wat nu in Quedo staat, wordt overschreven.";
+"backup.partly" = "Sommige gegevens erin zijn niet leesbaar en ontbreken dan of staan onder „Overig”.";
 "backup.restored" = "Back-up teruggezet. Boekingen: %ld";
 "backup.unreadable" = "Dit is geen back-up van Quedo.";
 "backup.newer" = "Deze back-up komt uit een nieuwere versie. Werk Quedo eerst bij.";

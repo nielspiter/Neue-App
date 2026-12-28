@@ -29,9 +29,11 @@ struct ReceiptPhotos {
         return UIImage(contentsOfFile: folder.appendingPathComponent(name).path)
     }
 
+    /// Dateinamen aller gespeicherten Fotos.
+    var names: [String] { (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] }
+
     func keepOnly(_ names: Set<String>) {
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-        for file in files where !names.contains(file) {
+        for file in self.names where !names.contains(file) {
             try? FileManager.default.removeItem(at: folder.appendingPathComponent(file))
         }
     }

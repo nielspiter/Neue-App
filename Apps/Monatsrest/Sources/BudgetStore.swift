@@ -22,16 +22,26 @@ final class BudgetStore {
         init() {}
 
         /// Fehlende Felder nehmen ihren Startwert: Dateien älterer und neuerer Fassungen bleiben lesbar.
+        /// Was sich einzeln nicht lesen lässt, zählt `DecodeLoss`; der Rest bleibt.
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
-            entries = try c.decodeIfPresent([Entry].self, forKey: .entries) ?? []
-            pots = try c.decodeIfPresent([Pot].self, forKey: .pots) ?? []
-            fixed = try c.decodeIfPresent([FixedCost].self, forKey: .fixed) ?? []
-            monthStartDay = try c.decodeIfPresent(Int.self, forKey: .monthStartDay) ?? 1
-            currency = try c.decodeIfPresent(String.self, forKey: .currency) ?? "EUR"
-            receiptCount = try c.decodeIfPresent(Int.self, forKey: .receiptCount) ?? 0
-            receiptMonth = try c.decodeIfPresent(String.self, forKey: .receiptMonth) ?? ""
-            ownCategories = try c.decodeIfPresent([Category].self, forKey: .ownCategories) ?? []
+            func list<T: Decodable>(_ type: T.Type, _ key: CodingKeys) -> [T] {
+                one([Lossy<T>].self, key, []).compactMap(\.value)
+            }
+            func one<T: Decodable>(_ type: T.Type, _ key: CodingKeys, _ start: T) -> T {
+                do { return try c.decodeIfPresent(type, forKey: key) ?? start } catch {
+                    DecodeLoss.note(in: decoder)
+                    return start
+                }
+            }
+            entries = list(Entry.self, .entries)
+            pots = list(Pot.self, .pots)
+            fixed = list(FixedCost.self, .fixed)
+            monthStartDay = one(Int.self, .monthStartDay, 1)
+            currency = one(String.self, .currency, "EUR")
+            receiptCount = one(Int.self, .receiptCount, 0)
+            receiptMonth = one(String.self, .receiptMonth, "")
+            ownCategories = list(Category.self, .ownCategories).filter { $0.own != nil }
         }
     }
 
@@ -39,14 +49,18 @@ final class BudgetStore {
         case fresh, ok
         /// Datei da, aber noch verschlossen (iPhone gerade erst eingeschaltet): nichts überschreiben, später neu lesen.
         case locked
-        /// Datei nicht lesbar: liegt daneben als `….defekt`, die App beginnt leer und sagt es.
+        /// Datei nicht lesbar: liegt daneben als `….defekt`, die App beginnt leer und sagt es, bei jedem Start, bis es neue Daten gibt.
         case damaged
+        /// Einzelne Einträge nicht lesbar: Alles andere ist da, die ursprüngliche Datei liegt als `….defekt` daneben.
+        case partly
     }
 
     private(set) var data = Snapshot()
     private(set) var loaded: Loaded = .fresh
     /// Zählt hoch, wenn ein neuer Tag beginnt oder Uhr und Zeitzone wechseln; alle Seiten lesen `today` und zeichnen neu.
     private(set) var dayMark = 0
+    /// Die Datei auf dem iPhone ist beschädigt und noch nicht beiseitegelegt: Vorher wird nichts darübergeschrieben.
+    @ObservationIgnored private var needsCopy = false
     let url: URL
     let photos: ReceiptPhotos
     @ObservationIgnored var now: () -> Date = { MRClock.now }
@@ -61,24 +75,52 @@ final class BudgetStore {
 
     private func read() {
         guard FileManager.default.fileExists(atPath: url.path) else {
-            loaded = .fresh
+            loaded = copies.isEmpty ? .fresh : .damaged
             return
         }
         guard let raw = try? Data(contentsOf: url) else {
             loaded = .locked
             return
         }
-        guard let snap = try? JSONDecoder().decode(Snapshot.self, from: raw) else {
-            // Nie überschreiben, was vielleicht noch zu retten ist.
-            let copy = url.appendingPathExtension("defekt")
-            try? FileManager.default.removeItem(at: copy)
-            try? FileManager.default.moveItem(at: url, to: copy)
+        let decoder = JSONDecoder(), loss = DecodeLoss()
+        decoder.userInfo[DecodeLoss.key] = loss
+        guard let snap = try? decoder.decode(Snapshot.self, from: raw) else {
             loaded = .damaged
+            needsCopy = true
+            if keepCopy() { try? FileManager.default.removeItem(at: url) }
             return
         }
         data = snap
         data.fixed = snap.fixed.map { $0.atNoon() }
-        loaded = .ok
+        loaded = loss.count == 0 ? .ok : .partly
+        guard loaded == .partly else { return }
+        needsCopy = true
+        save()
+    }
+
+    /// Beiseitegelegte Dateien („monatsrest.json.defekt“, „….defekt2“ …), nie von der App überschrieben.
+    var copies: [URL] {
+        let folder = url.deletingLastPathComponent(), start = url.lastPathComponent + ".defekt"
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.filter { $0.hasPrefix(start) }.sorted().map { folder.appendingPathComponent($0) }
+    }
+
+    /// Nie überschreiben, was vielleicht noch zu retten ist. `false`: Die Kopie ist nicht gelungen, die Datei bleibt, wie sie ist.
+    private func keepCopy() -> Bool {
+        guard needsCopy, FileManager.default.fileExists(atPath: url.path) else { return true }
+        let taken = Set(copies.map(\.lastPathComponent)), start = url.lastPathComponent + ".defekt"
+        var name = start, number = 2
+        while taken.contains(name) {
+            name = start + "\(number)"
+            number += 1
+        }
+        do {
+            try FileManager.default.copyItem(at: url, to: url.deletingLastPathComponent().appendingPathComponent(name))
+            needsCopy = false
+        } catch {
+            return false
+        }
+        return true
     }
 
     /// Beim Zurückkommen, um Mitternacht, bei neuer Uhrzeit oder Zeitzone.
@@ -279,15 +321,23 @@ final class BudgetStore {
     func eraseAll() {
         data = Snapshot()
         photos.removeAll()
-        try? FileManager.default.removeItem(at: url.appendingPathExtension("defekt"))
+        for copy in copies { try? FileManager.default.removeItem(at: copy) }
+        needsCopy = false
         loaded = .ok
         save()
     }
 
     /// Bon-Fotos ohne Buchung entfernen (beim Start, damit „Rückgängig“ vorher noch alles zurückholt).
     func removeOrphanPhotos() {
-        guard loaded != .locked else { return }
-        photos.keepOnly(Set(data.entries.compactMap(\.photo)))
+        guard loaded != .locked, !needsCopy else { return }
+        // Fotos, die in einer beiseitegelegten Datei stehen, gehören zu Buchungen, die vielleicht noch zu retten sind.
+        var kept = Set(data.entries.compactMap(\.photo))
+        for copy in copies {
+            guard let raw = try? Data(contentsOf: copy) else { return }
+            let text = String(decoding: raw, as: UTF8.self)
+            kept.formUnion(photos.names.filter { text.contains($0) })
+        }
+        photos.keepOnly(kept)
     }
 
     // MARK: Sicherung
@@ -305,7 +355,7 @@ final class BudgetStore {
     }
 
     private func save() {
-        guard loaded != .locked, let raw = try? JSONEncoder().encode(data) else { return }
+        guard loaded != .locked, let raw = try? JSONEncoder().encode(data), keepCopy() else { return }
         try? raw.write(to: url, options: [.atomic, .completeFileProtection])
     }
 

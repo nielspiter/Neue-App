@@ -243,6 +243,8 @@
 "statement.error.large" = "Le fichier est trop volumineux. Choisissez une période plus courte.";
 "damaged.title" = "Données illisibles";
 "damaged.text" = "Le fichier enregistré n'a pas pu être ouvert. Il reste inchangé sur l'iPhone. Vous pouvez restaurer une sauvegarde dans « Profil ».";
+"damaged.partly.title" = "Tout n'est pas lisible";
+"damaged.partly.text" = "Certains éléments n'ont pas pu être lus. Ils manquent ou figurent sous « Autre », tout le reste est là. Le fichier d'origine reste inchangé sur l'iPhone.";
 "export.failed" = "Le fichier n'a pas pu être créé. Reste-t-il de l'espace ?";
 "csv.date" = "Date";
 "csv.amount" = "Montant";
@@ -256,6 +258,7 @@
 "backup.replace.title" = "Tout remplacer par la sauvegarde ?";
 "backup.replace.confirm" = "Remplacer";
 "backup.replace.message" = "Sauvegarde du %@. Écritures : %ld, enveloppes : %ld, frais fixes : %ld. Le contenu actuel de Quedo sera remplacé.";
+"backup.partly" = "Certains éléments de cette sauvegarde sont illisibles : ils manqueront ou figureront sous « Autre ».";
 "backup.restored" = "Sauvegarde restaurée. Écritures : %ld";
 "backup.unreadable" = "Ce n'est pas une sauvegarde de Quedo.";
 "backup.newer" = "Cette sauvegarde vient d'une version plus récente. Mettez d'abord Quedo à jour.";

@@ -1063,7 +1063,9 @@ final class WirkungTests: XCTestCase {
         let values = UserDefaults.standard
         let old = values.object(forKey: MRPrivacy.hideKey)
         defer { values.set(old, forKey: MRPrivacy.hideKey) }
-        let size = CGSize(width: 345, height: 100), ink: UInt32 = 0x20232E
+        // Breite des Textes auf diesem iPhone: Die Zahl richtet sich nach ihr. In einem schmaleren Bild stünde eine lange Zahl über
+        // und das Ganze rückte nach links.
+        let size = CGSize(width: MRGrid.inner, height: 100), ink: UInt32 = 0x20232E
         for amount in [dec("874.32"), dec("1234567.89")] {
             values.set(false, forKey: MRPrivacy.hideKey)
             let shown = BigAmount(amount, currency: "EUR")
@@ -1071,7 +1073,7 @@ final class WirkungTests: XCTestCase {
             let hidden = BigAmount(amount, currency: "EUR")
             XCTAssertEqual(try height(shown), try height(hidden))
             let a = try picture(shown, size), b = try picture(hidden, size)
-            let digits = (3..<150).flatMap { a.rows($0, [ink]) }, dots = (0..<345).filter { !b.rows($0, [ink]).isEmpty }
+            let digits = (3..<150).flatMap { a.rows($0, [ink]) }, dots = (0..<Int(size.width)).filter { !b.rows($0, [ink]).isEmpty }
             XCTAssertEqual(Double(try XCTUnwrap(dots.first)), 2, accuracy: 1)
             XCTAssertLessThan(try XCTUnwrap(dots.last), 66, "Nur drei Punkte, kein Währungszeichen")
             let rows = b.rows(8, [ink])
@@ -1082,7 +1084,7 @@ final class WirkungTests: XCTestCase {
         }
     }
 
-    private func height(_ view: some View) throws -> Int { try XCTUnwrap(ImageRenderer(content: view.frame(width: 345)).cgImage).height }
+    private func height(_ view: some View) throws -> Int { try XCTUnwrap(ImageRenderer(content: view.frame(width: MRGrid.inner)).cgImage).height }
 
     /// Die Einrichtung zeigt schon Gespeichertes von Anfang an und bietet Eingetragenes nicht noch einmal an.
     func testSetupStartsWithWhatIsStored() {

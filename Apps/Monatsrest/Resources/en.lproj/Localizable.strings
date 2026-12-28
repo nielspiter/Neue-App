@@ -243,6 +243,8 @@
 "statement.error.large" = "The file is too large. Choose a shorter period at your bank.";
 "damaged.title" = "Data can't be read";
 "damaged.text" = "The saved file could not be opened. It is still on the iPhone, unchanged. You can restore a backup under “Profile”.";
+"damaged.partly.title" = "Not everything can be read";
+"damaged.partly.text" = "Some items could not be read. They are missing or listed under “Other”, everything else is there. The original file is still on the iPhone, unchanged.";
 "export.failed" = "The file could not be created. Is there free storage?";
 "csv.date" = "Date";
 "csv.amount" = "Amount";
@@ -256,6 +258,7 @@
 "backup.replace.title" = "Replace everything with the backup?";
 "backup.replace.confirm" = "Replace";
 "backup.replace.message" = "Backup from %@. Entries: %ld, pots: %ld, fixed costs: %ld. What is in Quedo now will be overwritten.";
+"backup.partly" = "Some items in it can't be read and will be missing or listed under “Other”.";
 "backup.restored" = "Backup restored. Entries: %ld";
 "backup.unreadable" = "This is not a Quedo backup.";
 "backup.newer" = "This backup comes from a newer version. Update Quedo first.";

@@ -243,6 +243,8 @@
 "statement.error.large" = "Die Datei ist zu groß. Wähle bei deiner Bank einen kürzeren Zeitraum.";
 "damaged.title" = "Daten nicht lesbar";
 "damaged.text" = "Die gespeicherte Datei ließ sich nicht öffnen. Sie liegt unverändert auf dem iPhone. Unter „Profil“ kannst du eine Sicherung einlesen.";
+"damaged.partly.title" = "Nicht alles lesbar";
+"damaged.partly.text" = "Einzelne Einträge ließen sich nicht lesen. Sie fehlen oder stehen unter „Sonstiges“, alles andere ist da. Die ursprüngliche Datei liegt unverändert auf dem iPhone.";
 "export.failed" = "Die Datei konnte nicht erstellt werden. Ist noch Speicher frei?";
 "csv.date" = "Datum";
 "csv.amount" = "Betrag";
@@ -256,6 +258,7 @@
 "backup.replace.title" = "Alles durch die Sicherung ersetzen?";
 "backup.replace.confirm" = "Ersetzen";
 "backup.replace.message" = "Sicherung vom %@. Buchungen: %ld, Töpfe: %ld, Fixkosten: %ld. Was jetzt in Quedo steht, wird überschrieben.";
+"backup.partly" = "Einzelne Einträge darin sind nicht lesbar und fehlen dann oder stehen unter „Sonstiges“.";
 "backup.restored" = "Sicherung eingelesen. Buchungen: %ld";
 "backup.unreadable" = "Das ist keine Sicherung von Quedo.";
 "backup.newer" = "Diese Sicherung stammt aus einer neueren Fassung. Aktualisiere Quedo zuerst.";

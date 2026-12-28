@@ -69,7 +69,8 @@ struct ProfileView: View {
                 }
             } message: {
                 if let backup = restore {
-                    Text(T("backup.replace.message", backup.created.dayShortYear, backup.data.entries.count, backup.data.pots.count, backup.data.fixed.count))
+                    Text(T("backup.replace.message", backup.created.dayShortYear, backup.data.entries.count, backup.data.pots.count, backup.data.fixed.count)
+                        + (backup.isPartial ? " " + T("backup.partly") : ""))
                 }
             }
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {

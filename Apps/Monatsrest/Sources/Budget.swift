@@ -31,10 +31,9 @@ struct Category: RawRepresentable, Codable, Hashable, Identifiable, Sendable {
     init(from decoder: Decoder) throws {
         let box = try decoder.singleValueContainer()
         let raw = try box.decode(String.self)
-        guard let category = Category(rawValue: raw) else {
-            throw DecodingError.dataCorruptedError(in: box, debugDescription: "Unbekannte Kategorie")
-        }
-        self = category
+        // Eine unbekannte Kategorie nimmt keine Buchung mit: Der Betrag bleibt und steht unter „Sonstiges“.
+        if Category(rawValue: raw) == nil { DecodeLoss.note(in: decoder) }
+        self = Category(rawValue: raw) ?? .other
     }
 
     func encode(to encoder: Encoder) throws {
@@ -50,20 +49,29 @@ struct Category: RawRepresentable, Codable, Hashable, Identifiable, Sendable {
     static let signs = ["♪", "♥\u{FE0E}", "★", "✎", "✂\u{FE0E}", "✈\u{FE0E}", "☀\u{FE0E}", "☂\u{FE0E}", "⚑", "⌂", "♣\u{FE0E}", "♦\u{FE0E}", "●", "▲", "■"]
     static let longestName = 24
 
-    /// `nil` ohne Namen.
+    /// `nil` ohne sichtbaren Namen. Angenommen wird nur, was sich aus der Datei auch wieder lesen lässt.
     static func own(name: String, sign: String = "") -> Category? {
-        let clean = String(name.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(longestName)).trimmed
+        // Akzent ohne Buchstabe oder unsichtbarer Verbinder am Anfang hängt sich sonst an das Trennzeichen davor.
+        let visible = String(String.UnicodeScalarView(name.unicodeScalars.drop { $0.properties.isWhitespace || isAttached($0) }))
+        let clean = String(visible.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(longestName)).trimmed
         guard !clean.isEmpty else { return nil }
-        return Category("own|" + String(sign.filter { $0 != "|" }.prefix(1)) + "|" + clean)
+        let mark = String(sign.filter { !$0.unicodeScalars.contains("|") }.prefix(1))
+        return Category(rawValue: "own|" + mark + "|" + clean)
+    }
+
+    private static func isAttached(_ scalar: Unicode.Scalar) -> Bool {
+        scalar.properties.isGraphemeExtend || [.format, .control, .spacingMark].contains(scalar.properties.generalCategory)
     }
 
     /// Zeichen und Name einer eigenen Kategorie; `nil` bei den festen.
     var own: (sign: String, name: String)? { Self.parts(rawValue) }
 
     private static func parts(_ raw: String) -> (sign: String, name: String)? {
-        let list = raw.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false)
+        // Getrennt wird nach einzelnen Unicode-Zeichen: Ein Akzent am Anfang des Namens verschmilzt sonst mit dem „|“.
+        let list = raw.unicodeScalars.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false)
+            .map { String(String.UnicodeScalarView($0)) }
         guard list.count == 3, list[0] == "own", !list[2].isEmpty else { return nil }
-        return (sign: String(list[1]), name: String(list[2]))
+        return (sign: list[1], name: list[2])
     }
 
     /// Kategorien für Ausgaben (ohne Einnahme).
@@ -74,6 +82,24 @@ struct Category: RawRepresentable, Codable, Hashable, Identifiable, Sendable {
 
     init(receipt raw: String) {
         self = Self.known.contains(raw) ? Category(raw) : .other
+    }
+}
+
+/// Zählt beim Lesen einer Datei, was sich nicht lesen ließ. Ein einzelner kaputter Eintrag fällt weg, alle anderen bleiben.
+final class DecodeLoss: @unchecked Sendable {
+    static let key = CodingUserInfoKey(rawValue: "quedo.loss")!
+    private(set) var count = 0
+
+    static func note(in decoder: Decoder) { (decoder.userInfo[key] as? DecodeLoss)?.count += 1 }
+}
+
+/// Ein Eintrag einer Liste, der fehlen darf, ohne die Liste mitzureißen.
+struct Lossy<Value: Decodable>: Decodable {
+    let value: Value?
+
+    init(from decoder: Decoder) throws {
+        value = try? Value(from: decoder)
+        if value == nil { DecodeLoss.note(in: decoder) }
     }
 }
 

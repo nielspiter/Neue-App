@@ -10,6 +10,10 @@ struct Backup: Codable {
     var version = 1
     var created: Date
     var data: BudgetStore.Snapshot
+    /// Beim Einlesen waren einzelne Einträge nicht lesbar; steht nicht in der Datei.
+    var isPartial = false
+
+    private enum CodingKeys: String, CodingKey { case kind, version, created, data }
 
     enum Failure: Error { case notABackup, newer }
 
@@ -29,7 +33,10 @@ struct Backup: Codable {
         guard head.version <= 2 else { throw Failure.newer }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let backup = try? decoder.decode(Backup.self, from: raw) else { throw Failure.notABackup }
+        let loss = DecodeLoss()
+        decoder.userInfo[DecodeLoss.key] = loss
+        guard var backup = try? decoder.decode(Backup.self, from: raw) else { throw Failure.notABackup }
+        backup.isPartial = loss.count > 0
         return backup
     }
 }

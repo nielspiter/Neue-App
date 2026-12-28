@@ -243,6 +243,8 @@
 "statement.error.large" = "Il file è troppo grande. Scegli un periodo più breve nella tua banca.";
 "damaged.title" = "Dati non leggibili";
 "damaged.text" = "Impossibile aprire il file salvato. È ancora sull'iPhone, invariato. Puoi ripristinare un backup in «Profilo».";
+"damaged.partly.title" = "Non tutto è leggibile";
+"damaged.partly.text" = "Alcuni elementi non sono leggibili. Mancano o si trovano in «Altro»; tutto il resto c'è. Il file originale è ancora sull'iPhone, invariato.";
 "export.failed" = "Impossibile creare il file. C'è spazio libero?";
 "csv.date" = "Data";
 "csv.amount" = "Importo";
@@ -256,6 +258,7 @@
 "backup.replace.title" = "Sostituire tutto con il backup?";
 "backup.replace.confirm" = "Sostituisci";
 "backup.replace.message" = "Backup del %@. Movimenti: %ld, buste: %ld, spese fisse: %ld. Quanto c'è ora in Quedo verrà sovrascritto.";
+"backup.partly" = "Alcuni elementi del backup non sono leggibili: mancheranno o si troveranno in «Altro».";
 "backup.restored" = "Backup ripristinato. Movimenti: %ld";
 "backup.unreadable" = "Non è un backup di Quedo.";
 "backup.newer" = "Questo backup proviene da una versione più recente. Aggiorna prima Quedo.";

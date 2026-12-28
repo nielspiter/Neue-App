@@ -11,7 +11,10 @@ final class Runde11Tests: XCTestCase {
     override func tearDown() async throws {
         for key in [MRPrivacy.lockKey, MRPrivacy.hideKey] { UserDefaults.standard.removeObject(forKey: key) }
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        for name in files { try? FileManager.default.removeItem(at: dir.appendingPathComponent(name)) }
+        for name in files {
+            for end in ["", ".defekt", ".defekt2"] { try? FileManager.default.removeItem(at: dir.appendingPathComponent(name + end)) }
+            try? FileManager.default.removeItem(at: dir.appendingPathComponent("bons-" + (name as NSString).deletingPathExtension))
+        }
         files = []
     }
 
@@ -197,6 +200,101 @@ final class Runde11Tests: XCTestCase {
         XCTAssertEqual(Category(receipt: "own|♪|Musik"), .other)
         XCTAssertNil(Category(rawValue: "gibtsnicht"))
         XCTAssertEqual(Set(Category.allCases.map(\.rawValue)).count, 21)
+    }
+
+    /// Akzent ohne Buchstabe, unsichtbarer Verbinder oder Variantenzeichen am Anfang: Der Name bleibt lesbar, auch nach dem Neustart.
+    func testEveryAcceptedNameCanBeReadAgain() throws {
+        let s = store(d(2026, 12, 14))
+        for (i, start) in ["\u{0301}", "\u{200D}", "\u{FE0F}", " \u{0301}\u{200D}", "\u{200B}", "|", "|\u{0301}"].enumerated() {
+            let made = try XCTUnwrap(s.saveCategory(name: start + "Musik \(i)", sign: "♥\u{FE0E}"), "\(i)")
+            XCTAssertEqual(Category(rawValue: made.rawValue), made)
+            XCTAssertTrue(try XCTUnwrap(made.own).name.hasSuffix("Musik \(i)"))
+            s.add(Entry(amount: 10, category: made, date: d(2026, 12, 13)))
+        }
+        XCTAssertNil(Category.own(name: "\u{0301}\u{200D}", sign: "♪"), "Ohne sichtbares Zeichen ist es kein Name")
+        XCTAssertEqual(Category(rawValue: "own|♪|\u{0301}Musik")?.own?.sign, "♪", "Auch ein schon gespeicherter Name dieser Art ist lesbar")
+        let again = store(d(2026, 12, 14), file: s.url.lastPathComponent)
+        XCTAssertEqual(again.loaded, .ok)
+        XCTAssertEqual(again.data, s.data)
+        XCTAssertEqual(again.entries.count, 7)
+    }
+
+    // MARK: Beschädigte Datei
+
+    private func write(_ text: String) throws -> String {
+        let name = "runde11-\(UUID().uuidString).json"
+        files.append(name)
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: dir.appendingPathComponent(name))
+        return name
+    }
+
+    /// Eine gute Buchung, eine mit unbekannter Kategorie, eine ohne Betrag; dazu ein kaputter Topf, Fixkosten mit unbekanntem Takt
+    /// und ein Text als Monatstag.
+    private func damaged(date: String) -> String {
+        """
+        {"entries":[{"id":"\(UUID().uuidString)","amount":4.6,"isIncome":false,"category":"groceries","date":\(date),"note":"","merchant":"Bäckerei","source":"hand","items":[],"photo":"gut.jpg"},
+        {"id":"\(UUID().uuidString)","amount":7,"isIncome":false,"category":"gibtsnicht","date":\(date),"note":"","merchant":"Laden","source":"hand","items":[]},
+        {"id":"\(UUID().uuidString)","isIncome":false,"category":"groceries","date":\(date),"note":"","merchant":"Ohne Betrag","source":"hand","items":[],"photo":"kaputt.jpg"}],
+        "pots":[{"id":"keine","category":"groceries","limit":1},{"id":"\(UUID().uuidString)","category":"groceries","limit":420}],
+        "fixed":[{"id":"\(UUID().uuidString)","name":"Miete","amount":780,"category":"housing","rhythm":"daily","firstDue":\(date),"isIncome":false,"noticeMonths":0}],
+        "monthStartDay":"x","currency":"CHF"}
+        """
+    }
+
+    func testOneUnreadableEntryNeverTakesTheOthersWithIt() throws {
+        let text = damaged(date: "787000000")
+        let name = try write(text)
+        let s = store(d(2026, 12, 14), file: name)
+        XCTAssertEqual(s.loaded, .partly)
+        XCTAssertEqual(s.entries.map(\.merchant), ["Bäckerei", "Laden"])
+        XCTAssertEqual(s.entries.map(\.category), [.groceries, .other], "Der Betrag bleibt, die Kategorie wird Sonstiges")
+        XCTAssertEqual(s.pots.map(\.limit), [420])
+        XCTAssertTrue(s.fixed.isEmpty)
+        XCTAssertEqual(s.currency, "CHF")
+        // Die ursprüngliche Datei bleibt liegen, auch nach dem nächsten Speichern.
+        s.add(Entry(amount: 1, category: .other, date: d(2026, 12, 14)))
+        XCTAssertEqual(try s.copies.map { try String(contentsOf: $0, encoding: .utf8) }, [text])
+        // Beim nächsten Start ist alles lesbar und wird nicht noch einmal gemeldet.
+        let again = store(d(2026, 12, 14), file: name)
+        XCTAssertEqual(again.loaded, .ok)
+        XCTAssertEqual(again.entries.count, 3)
+        XCTAssertEqual(again.copies.count, 1)
+    }
+
+    /// Ganz unlesbar: Die Kopie bleibt, auch bei einem zweiten Mal, und die App sagt es bei jedem Start, bis es neue Daten gibt.
+    func testUnreadableFileIsNeverLostNorSilentlyReplaced() throws {
+        let name = try write("kein JSON")
+        XCTAssertEqual(store(d(2026, 12, 14), file: name).loaded, .damaged)
+        let second = store(d(2026, 12, 14), file: name)
+        XCTAssertEqual(second.loaded, .damaged, "Ohne neue Daten nicht so tun, als wäre die App neu")
+        try Data("wieder kaputt".utf8).write(to: second.url)
+        let third = store(d(2026, 12, 14), file: name)
+        XCTAssertEqual(third.loaded, .damaged)
+        XCTAssertEqual(try third.copies.map { try String(contentsOf: $0, encoding: .utf8) }, ["kein JSON", "wieder kaputt"])
+        third.eraseAll()
+        XCTAssertTrue(third.copies.isEmpty, "Alle Daten löschen löscht auch die Kopien")
+        XCTAssertEqual(store(d(2026, 12, 14), file: name).loaded, .ok)
+    }
+
+    /// Bon-Fotos zu Buchungen aus der beiseitegelegten Datei bleiben; ein Foto, das nirgends steht, wird entfernt.
+    func testPhotosOfTheKeptFileStay() throws {
+        let s = store(d(2026, 12, 14), file: try write(damaged(date: "787000000")))
+        try FileManager.default.createDirectory(at: s.photos.folder, withIntermediateDirectories: true)
+        for photo in ["gut.jpg", "kaputt.jpg", "fremd.jpg"] { try Data([1]).write(to: s.photos.folder.appendingPathComponent(photo)) }
+        s.removeOrphanPhotos()
+        XCTAssertEqual(s.photos.names.sorted(), ["gut.jpg", "kaputt.jpg"])
+    }
+
+    func testBackupWithOneUnreadableEntryStillLoadsAndSaysSo() throws {
+        let raw = "{\"kind\":\"quedo-sicherung\",\"version\":1,\"created\":\"2026-12-01T10:00:00Z\",\"data\":" + damaged(date: "\"2026-12-01T10:00:00Z\"") + "}"
+        let backup = try Backup.decode(Data(raw.utf8))
+        XCTAssertTrue(backup.isPartial)
+        XCTAssertEqual(backup.data.entries.count, 2)
+        let s = store(d(2026, 12, 14))
+        s.replaceAll(with: backup.data)
+        XCTAssertFalse(try Backup.decode(s.backup().encoded()).isPartial)
     }
 
     // MARK: Widget (FM3)

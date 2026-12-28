@@ -8,6 +8,9 @@ Besitzer ab 18.12.2026: Konto-1-Chat „1 App-Programmierung › Haushaltsbuch�
 Offen jetzt (18.12.): nur der App-Eintrag bei Apple (Niels) → dann TestFlight starten (Befehl unten, Schritt 1). Früher offen: Inhaber-Antwort App-Eintrag (dann TestFlight); danach Gerätetest-Fälle (große Schrift, offline) und Store-Bildschirmfotos.
 
 ## Stand (neueste oben)
+- 28.12.2026, Mangel der Gegenprüfung (nicht gebaut, Tests nicht gelaufen): Ein einzelner unlesbarer Eintrag fällt weg, alle anderen bleiben (`Lossy`, `DecodeLoss`);
+  unbekannte Kategorie = „Sonstiges“. Die ursprüngliche Datei bleibt als `monatsrest.json.defekt` (dann `.defekt2` …) liegen, die App sagt es. Eigene Namen werden so
+  bereinigt, dass sie sich immer wieder lesen lassen. `testHiddenAmountKeepsItsPlace` misst in der Textbreite des jeweiligen iPhones (vorher fest 345).
 - 28.12.2026, Funktionsrunde (Zweig `claude/funktion-monatsrest`, FM1 bis FM3; nur Syntax und Texte geprüft, **nicht gebaut, Tests nicht gelaufen**):
   - **Regelmäßige Abbuchungen** im Kontoauszug (`Sources/RecurringCosts.swift`): gleicher Empfänger, höchstens 15 % Unterschied, lückenlos in festem Rhythmus
     (mindestens dreimal, jährlich zweimal). Vorschlag ohne Haken; erst der Tipp legt Fixkosten an und verknüpft die Zahlungen mit ihren Terminen (nie doppelt).

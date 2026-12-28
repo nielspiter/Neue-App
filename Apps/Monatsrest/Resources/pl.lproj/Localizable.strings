@@ -243,6 +243,8 @@
 "statement.error.large" = "Plik jest za duży. Wybierz w banku krótszy okres.";
 "damaged.title" = "Nie można odczytać danych";
 "damaged.text" = "Nie udało się otworzyć zapisanego pliku. Pozostał w iPhonie bez zmian. W „Profilu” możesz przywrócić kopię.";
+"damaged.partly.title" = "Nie wszystko da się odczytać";
+"damaged.partly.text" = "Niektórych danych nie udało się odczytać. Brakuje ich albo są w kategorii „Inne”, cała reszta jest na miejscu. Pierwotny plik pozostał w iPhonie bez zmian.";
 "export.failed" = "Nie udało się utworzyć pliku. Czy jest wolne miejsce?";
 "csv.date" = "Data";
 "csv.amount" = "Kwota";
@@ -256,6 +258,7 @@
 "backup.replace.title" = "Zastąpić wszystko kopią?";
 "backup.replace.confirm" = "Zastąp";
 "backup.replace.message" = "Kopia z %@. Wpisy: %ld, koperty: %ld, koszty stałe: %ld. Obecna zawartość Quedo zostanie zastąpiona.";
+"backup.partly" = "Niektórych danych w kopii nie da się odczytać: będzie ich brakować albo trafią do kategorii „Inne”.";
 "backup.restored" = "Kopia przywrócona. Wpisy: %ld";
 "backup.unreadable" = "To nie jest kopia Quedo.";
 "backup.newer" = "Ta kopia pochodzi z nowszej wersji. Najpierw zaktualizuj Quedo.";

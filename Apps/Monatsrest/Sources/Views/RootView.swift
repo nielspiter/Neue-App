@@ -133,6 +133,8 @@ struct RootView: View {
         // Verglichen werden Verträge und Schalter: Was die Erinnerungen ändert, plant neu.
         .onChange(of: store.fixed) { _, _ in Task { await NoticeReminders.refresh(store) } }
         .onAppear(perform: prepare)
+        // War die Datei beim Start noch verschlossen, zeigt sich erst jetzt, ob sie lesbar ist.
+        .onChange(of: store.loaded) { _, _ in reportDamage() }
         .alert(message?.title ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button(T("common.done"), role: .cancel) {}
         } message: {
@@ -391,9 +393,18 @@ struct RootView: View {
             DemoData.seed(into: store, kind: values.string(forKey: "demo") ?? "")
         }
         Self.didSeed = true
-        if store.loaded == .damaged { message = Message(title: T("damaged.title"), text: T("damaged.text")) }
+        reportDamage()
         shotStart(values)
         Task { await NoticeReminders.refresh(store) }
+    }
+
+    /// Nie still leer weitermachen: Fehlt etwas, sagt es die App und nennt die Datei, die noch da ist.
+    private func reportDamage() {
+        switch store.loaded {
+        case .damaged: message = Message(title: T("damaged.title"), text: T("damaged.text"))
+        case .partly: message = Message(title: T("damaged.partly.title"), text: T("damaged.partly.text"))
+        case .fresh, .ok, .locked: break
+        }
     }
 
     /// Startargumente der CI für Bildschirmfotos (`screenshots.txt`). Ohne sie passiert hier nichts.
