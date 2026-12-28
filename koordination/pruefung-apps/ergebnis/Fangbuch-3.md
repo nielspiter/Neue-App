@@ -54,3 +54,29 @@ Bei der Übergabe lief der Bau noch und die Fotos warteten. Es gibt also noch **
 - **Polnisch:** Der Text „u góry“ (oben) ist richtig, mein Test suchte die falsche Wortform. Nur das gesuchte Wort im Test ist berichtigt.
 - **Zusätzlich laut ergänzten Regeln:** zufällige Geräte-Kennung in `PrivacyInfo.xcprivacy`, `APP.md` und `STORE.md` genannt, mit Test. Sie muss auch in den Datenschutz-Angaben von App Store Connect stehen.
 - Unter Linux wirklich gebaut und ausgeführt: Zuordnung, Aufräumen der Antwort und Regeln mit elf Fällen, darunter die drei oben. Die Tests selbst liefen dort nicht.
+
+## Nachtrag 28.12., Fotorunde (E1 bis E6 und acht kleine Punkte)
+**Neuer Stand:** `claude/fangbuch-leitbild`, Commit `3c4d5a3e3bf85cef549052c4786cf91c0ded3f58`. **Prüfzweig:** `claude/pruef-fangbuch5` (`e5125999a`), Prüflauf [52279522588](https://github.com/nielspiter/Neue-App/actions/runs/52279522588), bei der Übergabe ohne Ergebnis. Voller Fotosatz: [52279715347](https://github.com/nielspiter/Neue-App/actions/runs/52279715347), wartend. Prüflauf 52258053887 blieb stehen.
+
+**Wie weit geprüft:** Die Oberfläche dieser Runde ist nie übersetzt worden, unter Linux wurde nur ihre Schreibweise geprüft. Wirklich gebaut und ausgeführt wurden Regeln, Artnamen, Ortszeit und Sonnenrechnung. Die Tests selbst liefen noch nicht. Maße und Aussehen sind gerechnet, kein neues Foto liegt vor.
+
+| Punkt | Änderung | Test |
+| --- | --- | --- |
+| E1 Beißzeit | **Beides:** Der Simulator läuft in Weltzeit, und die App rechnete wirklich mit der Zeitzone des iPhones, auf Reisen also falsch. Jetzt gilt überall die Ortszeit des Gewässers (`WaterTime`): Sonne, Nacht, „Jetzt“, Beißzeiten, Angeltage, Jahre, Fangzeit, Fotozeit, Tabelle. Fänge außerhalb von D/A/CH merken sich ihre Zeitzone, auch in der Sicherung. Schonzeiten rechneten schon vorher mit deutschem Kalendertag. | `OrtszeitTests` (vier Orte, Sommer und Winter, iPhone auf Tokio) |
+| E2 Nachmessen | Fisch am Lineal auf der Mitte der Schätzung, Zahl in Grau, Minus/Plus geht von dort aus, ein Satz. Ohne eigene Eingabe bleibt der Hauptknopf gesperrt. | `testSuggestionIsNeverAMeasurement` |
+| E3 Fangkarte, Detail | Antwort und genau eine Zeile, Name 28 statt kleiner als die Regel, Abstand zu Foto und Kreuz. Der Vorbehalt der Quelle bleibt immer sichtbar. | `LinealTests` angepasst |
+| E4 Bezahlseite | Kleineres Bild, mehr Luft, ein Satz, Mengen klein darunter. Neu und ehrlich: In der Testzeit gelten 10 am Tag und 30 insgesamt. Große Schrift: Leistung, Preise, Bedingung, dann gleich die drei Verweise, Knopf fest. | `testPaywallNamesTheRealLimits` |
+| E5 Heute | Fotostreifen weg, jeder Fang einmal, Gewässer einmal unter dem Datum, alle Worte auf einer Höhe, Lineal größer. | `testTodayUsesTheWholePage…` |
+| E6 Fotos | 62 Motive. `02-heute` steht nicht mehr am Anfang, `08-ergebnis-geschaetzt` wartet auf das fertige Ergebnis. Kleines iPhone: Die CI hat nur ein großes, darum verkleinert ein Startargument (nur Testbau) das Fenster auf 375 × 667. Ob das im Simulator sauber aussieht, zeigen erst die Fotos 40 bis 48. | `testSmallPhoneForScreenshots` |
+
+**Kleine Punkte:** Huchen bei Bach- und Regenbogenforelle samt Schonzeiten, die nur in bestimmten Gewässern gelten; Satz „App kennt nicht alle geschützten Arten“; Fangzeit beginnt offen und `save()` sperrt selbst; Eintrag ohne Foto wartet auf das ladende Bild; Ladeanzeige; feste Liste nur noch Hinweis; fünf Namen; Datenschutzseite in den sechs fehlenden Sprachen. Tests in `FotorundeTests`, außer Ladeanzeige und Datenschutzseite.
+
+**Regeländerung, alt gegen neu verglichen (Fund 40):** alle Regionen, Arten, Sicherheiten, 24 Tage, 6 Längen, mit und ohne Alternativen. Keine neue Entwarnung, keine unbestätigte Art ohne „Art bestätigen“. **Milder in der Überschrift** ist es bei unsicherer Art: Statt „geschont“ oder „Schonzeit“ wegen einer Verwechslungsart aus der festen Liste steht nun „Art bestätigen“, die geschonte Art direkt darunter. Grund: Sonst stand das Verbot über fast jeder Forelle. „Zurückgesetzt“ bleibt vorgewählt; wer trotzdem „Entnommen“ wählt, sieht die Warnung, und der Fang ist in der Liste markiert. Nennt die Auswertung die geschonte Art selbst, gilt weiter das Verbot. Danach kam nur der Hinweistext auf mehrere Arten dazu; der große Vergleich lief davor.
+
+**Bestehende Tests geändert, weil sich die Anforderung geändert hat:** `testFixedLookalikesCountWithoutTheAnswer` (Hinweis statt Verbot), `testTodayLeavesRoomForPhotos` (Fotostreifen gibt es nicht mehr, ersetzt), Maße des gemeinsamen Lineals, eine Zeile unter der Antwort, Schlüsselliste der Texte.
+
+**Offen**
+- Fund 37: Auf keinem der gesehenen Fotos ist eine leere Kapsel. Die App nutzt aber weiter `TabView` mit verborgener Leiste, auf den neuen Fotos bitte darauf achten.
+- Nicht gebaut: schwarze Striche in der Fangliste (Bericht A, D6), nur von einem genannt.
+- Kern, nur gemeldet: dunkler, unscharfer Ladebildschirm der Auswertung (B, D3).
+- Unverändert vor dem Hochladen zu veröffentlichen: Rezept `fishing` (`fish_ends`).
