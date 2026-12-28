@@ -33,6 +33,9 @@ struct PhotoDate: Equatable {
         self.init(date: date, source: .exif)
     }
 
+    /// Vom Nutzer gewählter Tag. Erst die Wahl selbst ergibt ein Datum; „an einem anderen Tag“ allein trägt nichts ein.
+    static func chosen(_ day: Date?) -> PhotoDate? { day.map { PhotoDate(date: $0, source: .user) } }
+
     init(date: Date, source: Source) {
         self.date = date
         self.source = source

@@ -104,6 +104,9 @@ enum CauseCheck {
         return ranked.filter { water.contains($0.cause) }.reduce(0) { $0 + $1.percent } >= 40
     }
 
+    /// Fragen, die für ein Leck oder Feuchte von unten sprechen. Ist die Ursache behoben, gelten ihre alten Antworten nicht mehr.
+    static let waterQuestions = questions.filter { ($0.weights[.leak] ?? 0) > 0 || ($0.weights[.risingDamp] ?? 0) > 0 }.map(\.id)
+
     private static func order(_ cause: Cause) -> Int { Cause.allCases.firstIndex(of: cause) ?? 99 }
 
     static func encode(_ answers: [String: Answer]) -> String {

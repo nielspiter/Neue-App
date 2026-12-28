@@ -75,7 +75,11 @@ struct FollowUpSheet: View {
     let first: MoldAnalysis
     let target: Spot?
     let room: Room?
+    /// Das erste Foto lag schon ohne Auswertung im Verlauf: Mit dem Folgefoto bekommt es seinen Befund.
+    var completing: SpotStore.Rated?
     let onLetter: (Spot) -> Void
+    /// Folgefoto, dessen Auswertung gescheitert ist; `nil`, sobald ein Ergebnis da ist.
+    let onKeep: (UIImage?) -> Void
     /// Ein brauchbares Ergebnis ist da: Damit ist das freie Folgefoto verbraucht.
     let onResult: () -> Void
     let onSaved: (Spot) -> Void
@@ -86,15 +90,26 @@ struct FollowUpSheet: View {
         ScanFlowView<MoldAnalysis, AnyView>(
             config: AppRecipe.scanConfig(spot: target, room: room, isFollowUp: true, note: draft.note),
             countsAsScan: { $0.isUsable },
+            onFailure: { failure in
+                guard failure.reason != .analysis(.notConfigured) else { return }
+                onKeep(failure.image)
+            },
+            fallback: ScanFallback(title: T("keep.spot")) { failure in
+                onKeep(failure.image)
+                onClose()
+            },
             onClose: onClose
         ) { scan in
             AnyView(FindingResultView(
                 images: scan.images, analysis: Self.linked(scan.output, to: first), isDemo: scan.isDemo, target: target, presetRoom: room,
-                isFollowUp: true, draft: draft, captureID: scan.captureID, onRetake: scan.retake,
+                completing: completing, isFollowUp: true, draft: draft, captureID: scan.captureID, onRetake: scan.retake,
                 question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask, onLetter: onLetter,
                 onDone: { spot in if let spot { onSaved(spot) } else { onClose() } }
             )
-            .onAppear { if scan.output.isUsable { onResult() } }
+            .onAppear {
+                onKeep(nil)
+                if scan.output.isUsable { onResult() }
+            }
             .id("\(scan.captureID)\(scan.question ?? "")"))
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)

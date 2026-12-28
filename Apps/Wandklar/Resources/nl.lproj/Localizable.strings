@@ -595,3 +595,17 @@
 "letter.trend.returned" = "De plek was een tijd niet meer te zien en is teruggekomen.";
 "pdf.date.saved" = "Opgeslagen op %@";
 "pdf.recipient.placeholder" = "[Ontvanger: naam en adres]";
+
+/* Wasser-Hinweis, Wieder öffnen, Datum, Folgefoto */
+"water.fixed.cta" = "De oorzaak is verholpen";
+"water.fixed.note" = "De foto of je antwoorden wijzen op water uit het gebouw. De melding blijft staan tot je aangeeft dat de oorzaak is verholpen.";
+"water.fixed.title" = "Is de oorzaak echt verholpen?";
+"water.fixed.message" = "Bevestig dit alleen als het lek of het vocht is gevonden en verholpen. Je antwoorden over water in de oorzakencheck worden gewist. Laat een nieuwe foto of een nieuw antwoord weer tekenen zien, dan komt de melding terug.";
+"water.fixed.done" = "Oorzaak verholpen, door jou aangegeven op %@.";
+"reopen.title" = "Is de plek terug?";
+"reopen.message" = "Is ze terug, dan staan alle stappen en de melding aan de verhuurder weer open. Heb je per ongeluk afgesloten, dan blijft alles zoals het was.";
+"reopen.yes" = "Ja, ze is terug";
+"reopen.no" = "Nee, per ongeluk afgesloten";
+"photo.date.pick" = "Tik op de dag waarop de foto is gemaakt.";
+"photo.date.chosen" = "Gekozen: %@";
+"result.missing.kept" = "De nieuwe foto kon niet worden geanalyseerd. Ze wordt bij het opslaan aan de plek toegevoegd en je kunt de analyse daar later alsnog doen.";

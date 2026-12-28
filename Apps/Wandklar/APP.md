@@ -55,8 +55,14 @@ Verlauf einer Stelle über die Zeit.
   etwas anderes meint. Ebenso, wenn die Tiefe unklar, das Foto unsicher oder die Frage „Wer wohnt hier?“ unbeantwortet ist.
 - **Eine Entscheidungsstelle:** `RemovalDecision` führt Foto, frühere Fotos, Antworten im Ursachen-Check, Wiederkehr, Haushalt und offene
   Auswertungen zusammen. Befund, Stelle, Fahrplan, Anleitung, Start, Rückfrage und Brief lesen nur sie; die strengste Angabe gewinnt.
-  Getestet mit allen 19.683 Antwort-Kombinationen.
-- Wieder aufgetauchte Stellen („Wieder da“) brauchen immer Fachleute. Verglichen wird mit dem vorigen und dem ersten Foto, das strengere Urteil gilt;
+  Getestet mit allen 19.683 Antwort-Kombinationen und mit zufälligen Verläufen aus Befund, Antworten, Folgefoto, Kontrollfoto, Haken und
+  Wieder öffnen (`Tests/VerlaufTests.swift`).
+- **Haken „Fachleute waren da“** gilt nur für die Gründe, die beim Setzen bekannt waren. Ein neuer Grund, ein erneuter Wasserschaden, erneut
+  „Jetzt handeln“ oder Wachstum seit diesem Foto bringt die volle Warnung zurück.
+- **Hinweis auf Wasser** (Leck, Feuchte von unten): einmal erkannt, bleibt er über Rückfrage, Folgefoto, Kontrollfoto und geänderte Antworten.
+  Nur die ausdrückliche Angabe „Ursache ist behoben“ an der Stelle hebt ihn auf; neue Anzeichen bringen ihn zurück.
+- Wieder aufgetauchte Stellen („Wieder da“) brauchen immer Fachleute. Voraussetzung: Die Stelle war vorher zu sehen, oder der Nutzer bejaht beim
+  Wieder öffnen „Ist die Stelle wieder da?“. Verglichen wird mit dem vorigen und dem ersten Foto, das strengere Urteil gilt;
   wächst eine Stelle, bietet die App das Abschließen nicht an.
 - Aufnahmedatum: aus dem Foto gelesen oder erfragt, änderbar. Ein nicht bestätigtes Datum steht nie als Aufnahmedatum im Brief oder PDF.
 - Ohne Dienst-Adresse gibt es kein Beispiel-Ergebnis zum eigenen Foto, sondern die Meldung „zurzeit nicht möglich“.
@@ -104,7 +110,7 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 
 Belegt am gebauten Stand: `Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht sie Feld für Feld mit dieser Liste.
 
-Nicht gesendet: Umrisse, frühere Flächen, Name, Adresse, Absender- und Empfänger-Angaben für Briefe und PDFs, Aufnahmedatum, frühere Ergebnisse, Antworten im
+Nicht gesendet: die Angabe „Ursache ist behoben“, der Haken „Fachleute“, Umrisse, frühere Flächen, Name, Adresse, Absender- und Empfänger-Angaben für Briefe und PDFs, Aufnahmedatum, frühere Ergebnisse, Antworten im
 Ursachen-Check, schon ausgewertete Fotos aus dem Verlauf, Kaufdaten. Ein ohne Netz gespeichertes Foto geht erst zur Auswertung,
 wenn der Nutzer an der Stelle „Jetzt auswerten“ tippt. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
 und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos

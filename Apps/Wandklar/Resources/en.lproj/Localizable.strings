@@ -595,3 +595,17 @@
 "letter.trend.returned" = "The spot was no longer visible for a while and has come back.";
 "pdf.date.saved" = "Saved on %@";
 "pdf.recipient.placeholder" = "[Recipient: name and address]";
+
+/* Wasser-Hinweis, Wieder öffnen, Datum, Folgefoto */
+"water.fixed.cta" = "The cause has been fixed";
+"water.fixed.note" = "The photo or your answers point to water from the building. This notice stays until you say that the cause has been fixed.";
+"water.fixed.title" = "Has the cause really been fixed?";
+"water.fixed.message" = "Only confirm this if the leak or damp has been found and fixed. Your answers about water in the cause check will be cleared. If a new photo or answer shows signs again, the notice comes back.";
+"water.fixed.done" = "Cause fixed, as you stated on %@.";
+"reopen.title" = "Is the spot back?";
+"reopen.message" = "If it is back, all steps and the notice to the landlord start again. If you closed it by mistake, everything stays as it was.";
+"reopen.yes" = "Yes, it is back";
+"reopen.no" = "No, closed by mistake";
+"photo.date.pick" = "Tap the day the photo was taken.";
+"photo.date.chosen" = "Selected: %@";
+"result.missing.kept" = "The new photo could not be analysed. It is added to the spot when you save, and you can have it analysed there later.";

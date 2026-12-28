@@ -595,3 +595,17 @@
 "letter.trend.returned" = "Miejsce przez pewien czas nie było widoczne i pojawiło się ponownie.";
 "pdf.date.saved" = "Zapisano %@";
 "pdf.recipient.placeholder" = "[Odbiorca: nazwa i adres]";
+
+/* Wasser-Hinweis, Wieder öffnen, Datum, Folgefoto */
+"water.fixed.cta" = "Przyczyna została usunięta";
+"water.fixed.note" = "Zdjęcie lub odpowiedzi wskazują na wodę z budynku. Informacja pozostanie, dopóki nie podasz, że przyczyna została usunięta.";
+"water.fixed.title" = "Czy przyczyna naprawdę została usunięta?";
+"water.fixed.message" = "Potwierdź tylko wtedy, gdy wyciek lub wilgoć zostały znalezione i usunięte. Odpowiedzi dotyczące wody w sprawdzaniu przyczyn zostaną wyczyszczone. Jeśli nowe zdjęcie lub odpowiedź znów pokaże oznaki, informacja wróci.";
+"water.fixed.done" = "Przyczyna usunięta, według Twojej informacji z %@.";
+"reopen.title" = "Czy miejsce znów się pojawiło?";
+"reopen.message" = "Jeśli wróciło, wszystkie kroki i zgłoszenie do wynajmującego trzeba wykonać ponownie. Jeśli zamknięcie było pomyłką, wszystko zostaje bez zmian.";
+"reopen.yes" = "Tak, znów się pojawiło";
+"reopen.no" = "Nie, zamknięte przez pomyłkę";
+"photo.date.pick" = "Dotknij dnia, w którym zrobiono zdjęcie.";
+"photo.date.chosen" = "Wybrano: %@";
+"result.missing.kept" = "Nie udało się przeanalizować nowego zdjęcia. Zostanie dodane do miejsca przy zapisie, a analizę możesz tam wykonać później.";

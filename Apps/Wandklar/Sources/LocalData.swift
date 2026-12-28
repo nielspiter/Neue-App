@@ -21,5 +21,6 @@ enum LocalData {
         if hadLanguage { defaults.removeObject(forKey: "AppleLanguages") }
         if defaults === UserDefaults.standard { AppLanguage.applyToCore() }
         DefectPDF.removeFiles()
+        KeptDraft.remove()
     }
 }

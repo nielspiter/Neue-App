@@ -595,3 +595,17 @@
 "letter.trend.returned" = "Per un periodo la zona non era più visibile ed è ricomparsa.";
 "pdf.date.saved" = "Salvata il %@";
 "pdf.recipient.placeholder" = "[Destinatario: nome e indirizzo]";
+
+/* Wasser-Hinweis, Wieder öffnen, Datum, Folgefoto */
+"water.fixed.cta" = "La causa è stata risolta";
+"water.fixed.note" = "La foto o le tue risposte fanno pensare ad acqua proveniente dall'edificio. L'avviso resta finché non indichi che la causa è stata risolta.";
+"water.fixed.title" = "La causa è davvero risolta?";
+"water.fixed.message" = "Conferma solo se la perdita o l'umidità è stata trovata e risolta. Le tue risposte sull'acqua nel controllo delle cause verranno cancellate. Se una nuova foto o risposta mostra di nuovo segnali, l'avviso ritorna.";
+"water.fixed.done" = "Causa risolta, come hai indicato il %@.";
+"reopen.title" = "La zona è tornata?";
+"reopen.message" = "Se è tornata, tutti i passaggi e la segnalazione al proprietario ripartono da capo. Se l'hai chiusa per errore, tutto resta com'era.";
+"reopen.yes" = "Sì, è tornata";
+"reopen.no" = "No, chiusa per errore";
+"photo.date.pick" = "Tocca il giorno in cui è stata scattata la foto.";
+"photo.date.chosen" = "Scelto: %@";
+"result.missing.kept" = "Non è stato possibile analizzare la nuova foto. Verrà aggiunta alla zona quando salvi e potrai farla analizzare lì più tardi.";

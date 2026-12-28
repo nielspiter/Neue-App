@@ -30,6 +30,23 @@ struct MoldAnalysis: Codable, Equatable {
     /// Befunde aus derselben Prüfung, bevor ein nachgefordertes Foto kam (fehlt sonst). Sie zählen weiter für die Schutzregeln.
     var earlierInScanRaw: [MoldAnalysis]?
     var earlierInScan: [MoldAnalysis] { earlierInScanRaw ?? [] }
+    /// Der Nutzer hat nach diesem Befund ausdrücklich angegeben, dass die Ursache behoben ist (fehlt sonst).
+    /// Nur das hebt den Wasser-Hinweis dieses Befunds auf.
+    var causeFixedRaw: Bool?
+    /// Deutet dieser Befund für sich allein, ohne Antworten, auf ein Leck oder Feuchte von unten?
+    var pointsToWater: Bool { pointsToWater(with: [:]) }
+
+    /// Antworten können einen Wasser-Hinweis nur dazubringen, keinen aus dem Foto aufheben.
+    func pointsToWater(with answers: [String: CauseCheck.Answer]) -> Bool {
+        let water = ["leak", "rising_damp"], open = causeFixedRaw == true ? causes.filter { !water.contains($0.cause) } : causes
+        if let top = open.max(by: { $0.likelihood < $1.likelihood }), water.contains(top.cause), top.likelihood >= 40 { return true }
+        return CauseCheck.pointsToWater(ai: open, answers: [:]) || CauseCheck.pointsToWater(ai: open, answers: answers)
+    }
+
+    mutating func markCauseFixed() {
+        causeFixedRaw = true
+        earlierInScanRaw = earlierInScanRaw?.map { var old = $0; old.markCauseFixed(); return old }
+    }
     /// Sprache, in der die KI geschrieben hat (fehlt bei älteren Befunden).
     var languageRaw: String?
     /// Antwort auf eine Rückfrage zum Befund (fehlt ohne Rückfrage).
@@ -42,7 +59,7 @@ struct MoldAnalysis: Codable, Equatable {
         case isWallIssue = "is_wall_issue", finding, moldLikely = "mold_likely", areaCm2 = "area_cm2", depth, surface
         case causes, urgency, healthNote = "health_note", immediateSteps = "immediate_steps", removal, professional
         case tenantNote = "tenant_note", defectDescription = "defect_description", recheckDays = "recheck_days"
-        case confidence, note, earlierInScanRaw = "earlier_in_scan", languageRaw = "language"
+        case confidence, note, earlierInScanRaw = "earlier_in_scan", causeFixedRaw = "cause_fixed", languageRaw = "language"
     }
 
     /// Brauchbar heißt: Es ist wirklich eine Stelle an Wand, Decke, Fenster oder Fuge zu sehen.
@@ -62,7 +79,8 @@ struct MoldAnalysis: Codable, Equatable {
         measuredRaw = true
     }
     /// Neuer Befund zu denselben Fotos nach einer Rückfrage: Von beiden Einschätzungen gilt je Angabe die strengere.
-    func stricter(than old: MoldAnalysis) -> MoldAnalysis {
+    /// `answers`: Angaben im Ursachen-Check der Stelle, falls es sie gibt.
+    func stricter(than old: MoldAnalysis, answers: [String: CauseCheck.Answer] = [:]) -> MoldAnalysis {
         var result = self
         func higher(_ order: [String], _ a: String, _ b: String) -> String {
             (order.firstIndex(of: a) ?? 1) >= (order.firstIndex(of: b) ?? 1) ? a : b
@@ -72,6 +90,9 @@ struct MoldAnalysis: Codable, Equatable {
         result.confidence = higher(["high", "medium", "low"], confidence, old.confidence)
         result.urgency = max(aiUrgency, old.aiUrgency).rawValue
         result.removal.diyOk = removal.diyOk && old.removal.diyOk
+        // Ein Hinweis auf Wasser bleibt, auch wenn die KI die Ursachen jetzt anders gewichtet; ein Wasserschaden ebenso.
+        if (old.pointsToWater && !pointsToWater) || (old.pointsToWater(with: answers) && !pointsToWater(with: answers)) { result.causes = old.causes }
+        if old.kind == .waterDamage { result.finding.kind = old.finding.kind }
         if old.isMeasured {
             result.areaCm2 = old.areaCm2
             result.measuredRaw = true
@@ -250,6 +271,12 @@ final class Spot {
     var letterLanguage: String = ""
     /// Seit wann die Stelle wieder da ist, nachdem sie erledigt oder nicht mehr zu sehen war.
     var returnedAt: Date?
+    /// Stand beim Haken „Fachleute“: bekannte Gründe und das neueste Foto. Fehlt bei älteren Haken.
+    var visitReasonsRaw: String?
+    var visitCheckID: UUID?
+    /// Antworten im Ursachen-Check haben schon einmal auf Wasser gedeutet. Bleibt, bis der Nutzer angibt, dass die Ursache behoben ist.
+    var waterNoted: Bool = false
+    var causeFixedAt: Date?
     @Relationship(deleteRule: .cascade, inverse: \SpotCheck.spot) var checks: [SpotCheck] = []
 
     init(room: Room, label: String, kind: FindingKind) {
@@ -291,16 +318,16 @@ final class Spot {
     }
 
     /// Neuestes Foto gegen das vorige und das erste, das strengere Urteil gilt; dazu das Foto, auf dem es beruht.
-    var strictest: (comparison: Growth.Comparison, base: SpotCheck)? { Self.strictest(timeline) }
-
-    private static func strictest(_ checks: [SpotCheck]) -> (comparison: Growth.Comparison, base: SpotCheck)? {
-        Growth.strictest(checks.map(\.sample)).map { ($0.comparison, checks[$0.base]) }
+    var strictest: (comparison: Growth.Comparison, base: SpotCheck)? {
+        let checks = timeline
+        return Growth.strictest(checks.map(\.sample), zeroMeansGone: kind != .crack).map { ($0.comparison, checks[$0.base]) }
     }
+
 
     /// Dasselbe Urteil für ein gerade aufgenommenes, noch nicht gespeichertes Foto. `replacing`: Foto, dessen Auswertung nachgeholt wird.
     func strictest(with now: Growth.Sample, replacing: SpotCheck? = nil) -> (comparison: Growth.Comparison, base: SpotCheck)? {
         let before = timeline.filter { $0.id != replacing?.id }
-        return Growth.strictest(before.map(\.sample) + [now]).map { ($0.comparison, before[$0.base]) }
+        return Growth.strictest(before.map(\.sample) + [now], zeroMeansGone: kind != .crack).map { ($0.comparison, before[$0.base]) }
     }
 
     /// War die Stelle schon einmal weg (erledigt und wieder geöffnet, oder auf einem Foto nicht mehr zu sehen)?
@@ -310,23 +337,116 @@ final class Spot {
     /// „Wieder da“ steht groß da, bis Fachleute da waren; für die Schutzregeln zählt es dauerhaft.
     var showsReturn: Bool { isReturned && !isResolved && !doneSteps.contains("pro") }
 
-    /// Wächst die Stelle mit diesem Foto weiter? Dann reicht ein früherer Besuch der Fachleute nicht mehr.
-    func growsAgain(with now: Growth.Sample, replacing: SpotCheck? = nil) -> Bool {
-        let before = timeline.filter { $0.id != replacing?.id && ($0.isRated || $0.outline != nil) }.map(\.sample)
-        guard let previous = before.last, Growth.strictest(before + [now])?.comparison.trend == .growing else { return false }
-        if Growth.strictest(before)?.comparison.trend != .growing { return true }
-        return ![.stable, .shrinking, .gone].contains(Growth.compare(previous, now).trend)
-    }
-
     /// Wird die Stelle größer, bietet die App das Abschließen nicht an.
     var mayResolve: Bool { !isResolved && trend != .growing }
 
     /// Die eine Entscheidung zum Selbst-Entfernen für diese Stelle; `nil`, solange kein Foto ausgewertet ist.
-    func decision(sensitive: Bool, householdKnown: Bool = true) -> RemovalDecision? {
-        latestAnalysis.map {
-            RemovalDecision(.init(analysis: $0, earlier: earlierAnalyses, answers: causeAnswers, sensitive: sensitive,
-                                  householdKnown: householdKnown, returned: isReturned, unratedPhoto: latest?.isRated == false,
-                                  professionalDone: doneSteps.contains("pro")))
+    /// `adding`: gerade ausgewerteter, noch nicht gespeicherter Befund; `replacing`: Foto, dessen Auswertung er nachholt.
+    func decision(sensitive: Bool, householdKnown: Bool = true, adding: MoldAnalysis? = nil, outline: Outline? = nil,
+                  replacing: SpotCheck? = nil) -> RemovalDecision? {
+        let entries = history(adding: adding, outline: outline, replacing: replacing)
+        guard let analysis = entries.last(where: { $0.analysis != nil })?.analysis else { return nil }
+        let returned = isReturned(entries, adding: adding)
+        let visited = doneSteps.contains("pro")
+            && visitHolds(entries, known: reasons(entries, returned: returned, sensitive: sensitive), sensitive: sensitive)
+        return RemovalDecision(.init(analysis: analysis, earlier: Array(entries.compactMap(\.analysis).dropLast()), answers: causeAnswers,
+                                     waterNoted: waterNoted, sensitive: sensitive, householdKnown: householdKnown, returned: returned,
+                                     unratedPhoto: entries.last?.analysis == nil,
+                                     professionalDone: visited))
+    }
+
+    // MARK: Haken „Fachleute waren da“
+
+    private struct Entry {
+        var id: UUID?
+        var analysis: MoldAnalysis?
+        var sample: Growth.Sample
+    }
+
+    private func history(adding: MoldAnalysis? = nil, outline: Outline? = nil, replacing: SpotCheck? = nil) -> [Entry] {
+        var entries = timeline.filter { adding == nil || $0.id != replacing?.id }.map { Entry(id: $0.id, analysis: $0.analysis, sample: $0.sample) }
+        if let adding {
+            let outline = outline ?? replacing?.outline
+            entries.append(Entry(id: replacing?.id, analysis: adding,
+                                 sample: Growth.Sample(areaCm2: max(0, adding.areaCm2), measured: adding.isMeasured, outline: outline)))
+        }
+        return entries
+    }
+
+    private func isReturned(_ entries: [Entry], adding: MoldAnalysis?) -> Bool {
+        returnedAt != nil || (adding?.kind ?? kind) != .crack && Growth.hasReturned(entries.map(\.sample))
+    }
+
+    /// Alle ernsten Gründe aus Fotos, Antworten und Verlauf.
+    private func reasons(_ entries: [Entry], returned: Bool, sensitive: Bool) -> Set<Rules.Reason> {
+        guard let analysis = entries.last(where: { $0.analysis != nil })?.analysis else { return [] }
+        return RemovalDecision(.init(analysis: analysis, earlier: Array(entries.compactMap(\.analysis).dropLast()), answers: causeAnswers,
+                                     waterNoted: waterNoted, sensitive: sensitive, returned: returned)).reasons
+    }
+
+    /// Der Haken gilt nur für den Stand, bei dem er gesetzt wurde. Er fällt, wenn ein Grund dazukommt, ein Foto erneut einen Wasserschaden
+    /// oder „Jetzt handeln“ zeigt, oder die Stelle seither gewachsen ist.
+    private func visitHolds(_ entries: [Entry], known: Set<Rules.Reason>, sensitive: Bool) -> Bool {
+        guard doneSteps.contains("pro") else { return false }
+        let samples = entries.map(\.sample), zeroMeansGone = kind != .crack
+        // Ältere Haken ohne gemerkten Stand: Das neueste Foto zählt vorsichtshalber als neu.
+        let since = entries.firstIndex { $0.id != nil && $0.id == visitCheckID } ?? max(0, entries.count - 2)
+        let accepted = visitReasonsRaw.map(Self.decodeReasons)
+            ?? reasons(Array(entries.prefix(since + 1)), returned: isReturned(Array(entries.prefix(since + 1)), adding: nil), sensitive: sensitive)
+        guard known.isSubset(of: accepted) else { return false }
+
+        let rated = entries.suffix(from: min(since, entries.count)).compactMap(\.analysis).map { Rules.reasons($0, sensitive: sensitive).intersection(Rules.Reason.acute) }
+        for (before, now) in zip(rated, rated.dropFirst()) where !now.isSubset(of: before) { return false }
+
+        func grows(_ part: ArraySlice<Growth.Sample>) -> Bool { Growth.strictest(Array(part), zeroMeansGone: zeroMeansGone)?.comparison.trend == .growing }
+        return !grows(samples.suffix(from: min(since, samples.count))) && (grows(samples.prefix(since + 1)) || !grows(samples[...]))
+    }
+
+    private static func decodeReasons(_ raw: String) -> Set<Rules.Reason> {
+        Set(raw.split(separator: ",").compactMap { Rules.Reason(rawValue: String($0)) })
+    }
+
+    /// Haken „Fachleute waren da“ mit dem Stand von jetzt.
+    func markProfessionalVisit(sensitive: Bool) {
+        var steps = doneSteps
+        steps.insert("pro")
+        doneStepsRaw = steps.sorted().joined(separator: ",")
+        rememberVisit(sensitive: sensitive)
+    }
+
+    private func rememberVisit(sensitive: Bool) {
+        let entries = history()
+        visitReasonsRaw = reasons(entries, returned: isReturned, sensitive: sensitive).map(\.rawValue).sorted().joined(separator: ",")
+        visitCheckID = entries.last { $0.sample.rated || $0.sample.outline != nil }?.id
+    }
+
+    /// Gilt der Haken nach einer Änderung nicht mehr, steht der Schritt neu an, auch in der Liste der erledigten Schritte.
+    func dropOutdatedVisit() {
+        guard doneSteps.contains("pro") else { return }
+        let entries = history()
+        if !visitHolds(entries, known: reasons(entries, returned: isReturned, sensitive: false), sensitive: false) { doneSteps.remove("pro") }
+    }
+
+    // MARK: Hinweis auf Wasser
+
+    /// Deuten Foto oder Antworten auf Wasser im Bau, und hat noch niemand angegeben, dass die Ursache behoben ist?
+    var hasWaterHint: Bool { reasons(history(), returned: false, sensitive: false).contains(.water) }
+
+    private var answersPointToWater: Bool {
+        let answers = causeAnswers, all = allAnalyses
+        if all.isEmpty { return CauseCheck.waterSigns.contains { answers[$0] == .yes } }
+        return all.contains { $0.pointsToWater(with: answers) && !$0.pointsToWater }
+    }
+
+    /// Ausdrückliche Angabe des Nutzers: Leck oder Feuchte ist behoben. Alte Antworten zu Wasser gelten dann nicht mehr;
+    /// zeigt ein neues Foto oder eine neue Antwort wieder Anzeichen, ist der Hinweis zurück.
+    func markCauseFixed(at date: Date = .now) {
+        for check in checks { check.markCauseFixed() }
+        causeAnswersRaw = CauseCheck.encode(causeAnswers.filter { !CauseCheck.waterQuestions.contains($0.key) })
+        waterNoted = false
+        causeFixedAt = date
+        if let raw = visitReasonsRaw {
+            visitReasonsRaw = Self.decodeReasons(raw).subtracting([.water]).map(\.rawValue).sorted().joined(separator: ",")
         }
     }
 
@@ -338,14 +458,21 @@ final class Spot {
 
     var causeAnswers: [String: CauseCheck.Answer] {
         get { CauseCheck.decode(causeAnswersRaw) }
-        set { causeAnswersRaw = CauseCheck.encode(newValue) }
+        set {
+            // Auch ein später geändertes „Ja“ bleibt gemerkt.
+            if answersPointToWater { waterNoted = true }
+            causeAnswersRaw = CauseCheck.encode(newValue)
+            if answersPointToWater { waterNoted = true }
+            dropOutdatedVisit()
+        }
     }
 
-    /// Die Stelle ist wieder da: Fachleute und Entfernen stehen neu an.
-    func reopen() {
+    /// Wieder öffnen. `returned`: Die Stelle ist wieder da, Fachleute und Entfernen stehen neu an.
+    /// Sonst war das Abschließen ein Versehen, und alles bleibt, wie es war.
+    func reopen(returned: Bool = true) {
         guard isResolved else { return }
         resolvedAt = nil
-        markReturned()
+        if returned { markReturned() }
     }
 
     /// Die Stelle ist wieder da: Alle Schritte und die Meldung an die Vermietung stehen neu an.
@@ -365,7 +492,16 @@ final class Spot {
 
     var doneSteps: Set<String> {
         get { Set(doneStepsRaw.split(separator: ",").map(String.init)) }
-        set { doneStepsRaw = newValue.sorted().joined(separator: ",") }
+        set {
+            let had = doneSteps.contains("pro")
+            doneStepsRaw = newValue.sorted().joined(separator: ",")
+            if !newValue.contains("pro") {
+                visitReasonsRaw = nil
+                visitCheckID = nil
+            } else if !had {
+                rememberVisit(sensitive: false)
+            }
+        }
     }
 
     /// Ursachen nach KI-Einschätzung und eigenem Check, wahrscheinlichste zuerst.
@@ -440,6 +576,12 @@ final class SpotCheck {
         changed.setMeasured(widthCm: widthCm, heightCm: heightCm)
         analysisData = try? JSONEncoder().encode(changed)
         areaCm2 = changed.areaCm2
+    }
+
+    func markCauseFixed() {
+        guard var changed = analysis else { return }
+        changed.markCauseFixed()
+        analysisData = try? JSONEncoder().encode(changed)
     }
 
     var analysis: MoldAnalysis? {

@@ -595,3 +595,17 @@
 "letter.trend.returned" = "La zone n'était plus visible pendant un temps et est réapparue.";
 "pdf.date.saved" = "Enregistrée le %@";
 "pdf.recipient.placeholder" = "[Destinataire : nom et adresse]";
+
+/* Wasser-Hinweis, Wieder öffnen, Datum, Folgefoto */
+"water.fixed.cta" = "La cause est réparée";
+"water.fixed.note" = "La photo ou vos réponses font penser à de l'eau venant du bâtiment. Cette indication reste jusqu'à ce que vous indiquiez que la cause est réparée.";
+"water.fixed.title" = "La cause est-elle vraiment réparée ?";
+"water.fixed.message" = "Ne confirmez que si la fuite ou l'humidité a été trouvée et réparée. Vos réponses sur l'eau dans le contrôle des causes seront effacées. Si une nouvelle photo ou réponse montre à nouveau des signes, l'indication revient.";
+"water.fixed.done" = "Cause réparée, indiqué par vous le %@.";
+"reopen.title" = "La zone est-elle de retour ?";
+"reopen.message" = "Si elle est de retour, toutes les étapes et le signalement au bailleur sont à refaire. Si vous l'avez clôturée par erreur, tout reste comme avant.";
+"reopen.yes" = "Oui, elle est de retour";
+"reopen.no" = "Non, clôturée par erreur";
+"photo.date.pick" = "Touchez le jour où la photo a été prise.";
+"photo.date.chosen" = "Choisi : %@";
+"result.missing.kept" = "La nouvelle photo n'a pas pu être analysée. Elle sera ajoutée à la zone à l'enregistrement, et vous pourrez la faire analyser plus tard.";

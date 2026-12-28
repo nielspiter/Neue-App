@@ -6,6 +6,9 @@ import PhotoCore
 extension Spot {
     func facts(isTenant: Bool, sensitive: Bool, householdKnown: Bool = true, airingActive: Bool) -> SpotPlanner.Facts {
         let decision = decision(sensitive: sensitive, householdKnown: householdKnown)
+        var done = doneSteps
+        // Zählt der Haken „Fachleute“ nicht mehr, steht der Schritt auch im Fahrplan neu an.
+        if decision?.awaitsProfessional == true { done.remove("pro") }
         return SpotPlanner.Facts(
             checkCount: checks.count,
             causeAnswered: CauseCheck.answeredCount(causeAnswers),
@@ -15,7 +18,7 @@ extension Spot {
             needsPro: decision?.needsProfessional ?? false,
             isTenant: isTenant,
             landlordNotified: landlordNotifiedAt != nil,
-            manualDone: doneSteps,
+            manualDone: done,
             isResolved: isResolved,
             checkDue: isCheckDue || latest?.isRated == false,
             growing: trend == .growing
@@ -50,6 +53,8 @@ struct SpotDetailView: View {
     @State private var drawOn: SpotCheck?
     @State private var confirmDelete = false
     @State private var confirmResolve = false
+    @State private var confirmReopen = false
+    @State private var confirmFixed = false
     @State private var confirmPhotoDelete = false
     @State private var showEdit = false
     @State private var dating: SpotCheck?
@@ -63,7 +68,7 @@ struct SpotDetailView: View {
 
     var body: some View {
         let _ = day
-        page
+        statements
         .confirmationDialog(T("spots.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("spots.delete"), role: .destructive, action: delete)
         } message: { Text(T("spots.delete.message")) }
@@ -81,6 +86,24 @@ struct SpotDetailView: View {
             letterFor = nil
             showLetter = true
         }
+    }
+
+    /// Ausdrückliche Angaben: Stelle wieder da, Ursache behoben.
+    private var statements: some View {
+        page
+        .confirmationDialog(T("reopen.title"), isPresented: $confirmReopen, titleVisibility: .visible) {
+            Button(T("reopen.yes")) { reopen(returned: true) }
+            Button(T("reopen.no")) { reopen(returned: false) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { Text(T("reopen.message")) }
+        .confirmationDialog(T("water.fixed.title"), isPresented: $confirmFixed, titleVisibility: .visible) {
+            Button(T("water.fixed.cta")) {
+                spot.markCauseFixed()
+                Haptics.success()
+                persist()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { Text(T("water.fixed.message")) }
     }
 
     /// Getrennt von den Rückfragen, damit der Compiler die lange Kette in Teilen prüft.
@@ -199,7 +222,7 @@ struct SpotDetailView: View {
                 causes
                 ReportCard(title: T("spot.plan")) { RoadmapView(steps: roadmap) }
                 if spot.isResolved {
-                    Button(T("spot.reopen"), action: reopen)
+                    Button(T("spot.reopen")) { confirmReopen = true }
                         .buttonStyle(.chalkOutline)
                 }
                 Text(T("result.disclaimer")).font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
@@ -359,6 +382,15 @@ struct SpotDetailView: View {
                 .font(theme.font(.caption)).foregroundStyle(Style.mute)
             Button(answered > 0 ? T("spot.causes.edit") : T("spot.causes.start")) { showCause = true }
                 .buttonStyle(.chalkOutline)
+            // Den Hinweis auf Wasser hebt nur diese ausdrückliche Angabe auf, nie ein neues Foto oder ein „Nein“.
+            if spot.hasWaterHint {
+                Text(T("water.fixed.note")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("water.fixed.cta")) { confirmFixed = true }.buttonStyle(.chalkOutline)
+            } else if let fixed = spot.causeFixedAt {
+                Text(T("water.fixed.done", fixed.mediumDay)).font(theme.font(.caption)).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -406,9 +438,7 @@ struct SpotDetailView: View {
     }
 
     private func markDone(_ id: String) {
-        var steps = spot.doneSteps
-        steps.insert(id)
-        spot.doneSteps = steps
+        if id == "pro" { spot.markProfessionalVisit(sensitive: AppRecipe.isSensitive) } else { spot.doneSteps.insert(id) }
         Haptics.success()
         persist()
     }
@@ -422,8 +452,8 @@ struct SpotDetailView: View {
     }
 
     /// Wieder öffnen heißt auch: wieder ein Kontrollfoto planen.
-    private func reopen() {
-        spot.reopen()
+    private func reopen(returned: Bool) {
+        spot.reopen(returned: returned)
         let days = spot.latestAnalysis.map { Rules.recheckDays($0, sensitive: AppRecipe.isSensitive) } ?? 7
         spot.nextCheckAt = Calendar.current.date(byAdding: .day, value: days, to: .now)
         persist()
@@ -437,6 +467,7 @@ struct SpotDetailView: View {
     }
 
     private func persist() {
+        spot.dropOutdatedVisit()
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         let readings = (try? context.fetchCount(FetchDescriptor<ClimateReading>())) ?? 0

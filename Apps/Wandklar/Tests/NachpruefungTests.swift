@@ -164,7 +164,8 @@ final class NachpruefungTests: XCTestCase {
 
     func testReturningSpotNeedsProfessionals() throws {
         let context = try memory()
-        let back = try spot(context, [0, 500])
+        // Seit P3: „Wieder da“ setzt voraus, dass die Stelle vorher schon einmal zu sehen war.
+        let back = try spot(context, [400, 0, 500])
         XCTAssertEqual(back.trend, .returned)
         XCTAssertTrue(back.isReturned)
         XCTAssertEqual(back.trendLine, T("spots.trend.returned"))

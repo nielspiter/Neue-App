@@ -17,11 +17,23 @@ extension PhotoDate {
 /// „Wann ist das Foto entstanden?“ Bekanntes Datum zeigen und ändern lassen, sonst fragen.
 struct PhotoDateField: View {
     @Binding var value: PhotoDate?
+    /// „An einem anderen Tag“ getippt, aber noch kein Tag gewählt.
+    @State private var isChoosing = false
+    @State private var day: Date?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ReportLabel(text: T("photo.date.title"))
-            if let value {
+            if isChoosing {
+                // Bleibt auch nach der Wahl stehen, damit der Kalender nicht unter dem Finger verschwindet.
+                DatePicker(T("photo.date.taken"), selection: Binding(get: { day ?? .now }, set: { day = $0 }), in: ...Date.now, displayedComponents: .date)
+                    .datePickerStyle(.graphical).tint(Style.ink)
+                    .softCard(padding: 14)
+                    .onChange(of: day) { _, new in value = PhotoDate.chosen(new) }
+                Text(day.map { T("photo.date.chosen", $0.longDay) } ?? T("photo.date.pick")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("photo.date.now")) { isChoosing = false; value = PhotoDate(date: .now, source: .camera) }.buttonStyle(.chalkOutline)
+            } else if let value {
                 DatePicker(T("photo.date.taken"), selection: Binding(get: { value.date }, set: { self.value = PhotoDate(date: $0, source: .user) }),
                            in: ...Date.now, displayedComponents: .date)
                     .font(Style.text()).foregroundStyle(Style.ink).tint(Style.ink)
@@ -34,7 +46,7 @@ struct PhotoDateField: View {
                 Text(T("photo.date.why")).font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(T("photo.date.now")) { value = PhotoDate(date: .now, source: .camera) }.buttonStyle(.chalkOutline)
-                Button(T("photo.date.other")) { value = PhotoDate(date: .now, source: .user) }.buttonStyle(.chalkOutline)
+                Button(T("photo.date.other")) { isChoosing = true }.buttonStyle(.chalkOutline)
             }
         }
     }
@@ -77,14 +89,17 @@ struct KeepPhotoSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(ReminderCenter.self) private var reminders
     let photo: KeptPhoto
+    /// Gespeichert oder verworfen: Der Entwurf auf dem iPhone wird nicht mehr gebraucht.
+    var onSettled: () -> Void = {}
     let onSaved: (Spot) -> Void
     @State private var room: Room?
     @State private var label = ""
     @State private var date: PhotoDate?
     @State private var confirmDiscard = false
 
-    init(photo: KeptPhoto, onSaved: @escaping (Spot) -> Void) {
+    init(photo: KeptPhoto, onSettled: @escaping () -> Void = {}, onSaved: @escaping (Spot) -> Void) {
         self.photo = photo
+        self.onSettled = onSettled
         self.onSaved = onSaved
         _room = State(initialValue: photo.room)
         _date = State(initialValue: photo.date)
@@ -119,7 +134,7 @@ struct KeepPhotoSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled()
             .confirmationDialog(T("keep.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button(T("result.discard"), role: .destructive) { dismiss() }
+                Button(T("result.discard"), role: .destructive) { onSettled(); dismiss() }
                 Button(T("common.cancel"), role: .cancel) {}
             }
         }
@@ -140,6 +155,7 @@ struct KeepPhotoSheet: View {
         let data = photo.analysis == nil ? ImagePrep.uploadJPEG(photo.image) : ImagePrep.thumbnailJPEG(photo.image)
         SpotStore.add(photo.analysis, photo: data, outline: photo.outline, date: date, to: spot,
                       nextCheck: Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now, context: context)
+        onSettled()
         Haptics.success()
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? [], center = reminders
         Task { await center.sync(spots: all) }

@@ -24,32 +24,54 @@ enum Rules {
     /// Ein neues Foto kann aus größerem Abstand oder in schlechterem Licht harmloser aussehen. Sah ein früheres Foto derselben Stelle
     /// nach Fachleuten aus, bleibt es dabei. Ausnahme: Die Größe ist jetzt selbst gemessen, dann ersetzt sie die alte Schätzung.
     static func earlierNeedsProfessional(_ earlier: [MoldAnalysis], now: MoldAnalysis, sensitive: Bool) -> Bool {
-        earlier.contains { old in
+        !earlierReasons(earlier, now: now, sensitive: sensitive).isEmpty
+    }
+
+    /// Gründe der früheren Fotos, die mit dem neuen Foto weiter gelten.
+    static func earlierReasons(_ earlier: [MoldAnalysis], now: MoldAnalysis, sensitive: Bool) -> Set<Reason> {
+        earlier.reduce(into: []) { all, old in
             var old = old
             if now.isMeasured, !old.isMeasured {
                 old.areaCm2 = now.areaCm2
                 old.measuredRaw = true
             }
-            return needsProfessional(old, sensitive: sensitive)
+            all.formUnion(reasons(old, sensitive: sensitive))
         }
     }
 
+    /// Ernste Gründe, wegen denen Fachleute kommen sollen. Als Menge, damit der Haken „Fachleute waren da“ nur für die Gründe gilt,
+    /// die beim Setzen bekannt waren.
+    enum Reason: String, CaseIterable {
+        /// Die KI rät dazu.
+        case advised
+        case area, depth, sensitive, waterDamage, actNow, crack
+        /// Foto oder Antworten deuten auf ein Leck oder Feuchte von unten.
+        case water
+        case returned
+
+        /// Kann mit jedem Foto neu eintreten, auch wenn es das schon einmal gab.
+        static let acute: Set<Reason> = [.waterDamage, .actNow]
+    }
+
     /// Muss eine Fachfirma oder ein Fachmann ran?
-    static func needsProfessional(_ analysis: MoldAnalysis, sensitive: Bool) -> Bool {
-        if analysis.professional.needed { return true }
+    static func needsProfessional(_ analysis: MoldAnalysis, sensitive: Bool) -> Bool { !reasons(analysis, sensitive: sensitive).isEmpty }
+
+    /// Alle Gründe, die ein einzelner Befund nennt, ohne die Antworten im Ursachen-Check.
+    static func reasons(_ analysis: MoldAnalysis, sensitive: Bool) -> Set<Reason> {
+        var found: Set<Reason> = []
+        if analysis.professional.needed { found.insert(.advised) }
         // Die Fläche ist aus einem Foto ohne Maßstab nur geschätzt. Reicht die Spanne über die Grenze,
         // gibt die App keine Entwarnung (Freigabetest, Sperrfehler 1).
-        if analysis.areaCm2 >= proAreaCm2 || analysis.mayExceedAreaLimit { return true }
-        if analysis.isIntoMaterial && (moldSuspected(analysis) || analysis.kind == .dampStain) { return true }
-        if sensitive && moldSuspected(analysis) { return true }
-        if analysis.kind == .waterDamage { return true }
+        if analysis.areaCm2 >= proAreaCm2 || analysis.mayExceedAreaLimit { found.insert(.area) }
+        if analysis.isIntoMaterial && (moldSuspected(analysis) || analysis.kind == .dampStain) { found.insert(.depth) }
+        if sensitive && moldSuspected(analysis) { found.insert(.sensitive) }
+        if analysis.kind == .waterDamage { found.insert(.waterDamage) }
         // „Jetzt handeln“ und „weiter beobachten“ widersprechen sich: Was nicht warten kann, sieht sich jemand vom Fach an.
-        if analysis.aiUrgency == .actNow { return true }
+        if analysis.aiUrgency == .actNow { found.insert(.actNow) }
         // Ein feiner Riss im Putz ist Alltag; erst wenn die Einschätzung zum Handeln rät, muss jemand vom Fach schauen.
-        if analysis.kind == .crack && analysis.aiUrgency >= .actSoon { return true }
-        if let top = analysis.causes.max(by: { $0.likelihood < $1.likelihood }),
-           ["leak", "rising_damp"].contains(top.cause), top.likelihood >= 40 { return true }
-        return false
+        if analysis.kind == .crack && analysis.aiUrgency >= .actSoon { found.insert(.crack) }
+        if analysis.pointsToWater { found.insert(.water) }
+        return found
     }
 
     /// Darf die App eine Anleitung zum Selbst-Entfernen zeigen?
@@ -140,12 +162,13 @@ enum Rules {
 
     /// „Heute tun“: bis zu drei Schritte der KI. Sind Fachleute nötig, steht der Weg zu ihnen immer dabei. Bei Wasserschaden steht davor,
     /// was sofort zählt (Wasser, Strom, Notdienst); zur Miete heißt es dort: erst anrufen, dann schreiben.
-    static func todaySteps(_ analysis: MoldAnalysis, needsProfessional: Bool, isTenant: Bool) -> [String] {
+    /// `waterDamage`: ein früheres Foto zeigte einen Wasserschaden, und seither war niemand vom Fach da.
+    static func todaySteps(_ analysis: MoldAnalysis, needsProfessional: Bool, isTenant: Bool, waterDamage: Bool = false) -> [String] {
         let steps = analysis.immediateSteps.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         guard needsProfessional else { return Array(steps.prefix(3)) }
         var result = Array(steps.prefix(3))
         let call = isTenant ? T("result.today.tenant") : T("result.today.owner")
-        guard analysis.kind == .waterDamage else { return [call] + result }
+        guard analysis.kind == .waterDamage || waterDamage else { return [call] + result }
         result.insert(contentsOf: [T("result.today.water"), isTenant ? T("result.today.water.tenant") : call], at: 0)
         return result
     }
@@ -331,12 +354,17 @@ enum Growth {
 
     /// Neuestes Foto gegen das vorige und gegen das erste; das strengere Urteil gilt. Sonst fiele langsames Wachstum nie auf.
     /// `base`: Stelle des Fotos in der Reihe, auf dem das Urteil beruht.
-    static func strictest(_ samples: [Sample]) -> (comparison: Comparison, base: Int)? {
+    /// `zeroMeansGone`: Bei Rissen heißt die Fläche 0 nicht „weg“.
+    static func strictest(_ samples: [Sample], zeroMeansGone: Bool = true) -> (comparison: Comparison, base: Int)? {
         guard samples.count >= 2, let now = samples.last else { return nil }
         let usable = samples.indices.dropLast().filter { samples[$0].rated || samples[$0].outline != nil }
         guard let first = usable.first, let previous = usable.last else { return (Comparison(trend: .unknown, basis: .none), samples.count - 2) }
         let recent = compare(samples[previous], now), whole = compare(samples[first], now)
         // „Wieder da“ gilt nur dem Foto nach dem leeren; später zählt wieder der Vergleich (gemerkt bleibt es an der Stelle).
+        // „Wieder da“ geht vor „größer geworden“ und braucht eine Stelle, die vorher schon zu sehen war.
+        if zeroMeansGone, recent.trend == .returned {
+            return hasReturned(samples) ? (recent, previous) : (Comparison(trend: .unknown, basis: .none), previous)
+        }
         guard whole.trend != .returned else { return (recent, previous) }
         return weight(whole.trend) > weight(recent.trend) ? (whole, first) : (recent, previous)
     }
@@ -350,9 +378,10 @@ enum Growth {
         }
     }
 
-    /// War die Stelle auf einem ausgewerteten Foto schon weg und danach wieder zu sehen?
+    /// War die Stelle auf einem Foto zu sehen, auf einem späteren weg und danach wieder da?
     static func hasReturned(_ samples: [Sample]) -> Bool {
-        guard let gone = samples.firstIndex(where: { $0.rated && $0.areaCm2 <= 0 }) else { return false }
+        guard let seen = samples.firstIndex(where: { $0.rated && $0.areaCm2 > 0 }),
+              let gone = samples[seen...].firstIndex(where: { $0.rated && $0.areaCm2 <= 0 }) else { return false }
         return samples[gone...].contains { $0.rated && $0.areaCm2 > 0 }
     }
 

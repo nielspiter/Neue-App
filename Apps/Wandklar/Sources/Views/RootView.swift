@@ -63,11 +63,12 @@ struct RootView: View {
                 }
             }
             ScreenshotSupport.scrollToBottomIfRequested()
+            restoreKept()
         }
         .fullScreenCover(item: $scan, onDismiss: scanClosed) { request in
-            ScanSheet(request: request, onKeep: { keptWaiting = $0 }, onLetter: { letterWaiting = $0.id }, onOpen: { open($0) }, onClose: { scan = nil })
+            ScanSheet(request: request, onKeep: keep, onLetter: { letterWaiting = $0.id }, onOpen: { open($0) }, onClose: { scan = nil })
         }
-        .sheet(item: $kept) { photo in KeepPhotoSheet(photo: photo) { open($0) } }
+        .sheet(item: $kept) { photo in KeepPhotoSheet(photo: photo, onSettled: { KeptDraft.remove() }) { open($0) } }
         .reviewPrompt(core: core, isBusy: scan != nil)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -83,6 +84,18 @@ struct RootView: View {
             #endif
             startScan(nil)
         }
+    }
+
+    /// Schon beim Scheitern auf dem iPhone ablegen: Sonst wäre das Foto weg, wenn die App vor „Foto speichern“ endet.
+    private func keep(_ photo: KeptPhoto?) {
+        keptWaiting = photo
+        if let draft = photo?.draft { draft.write() } else { KeptDraft.remove() }
+    }
+
+    private func restoreKept() {
+        guard scan == nil, kept == nil, keptWaiting == nil, let draft = KeptDraft.read() else { return }
+        kept = KeptPhoto(draft, spots: (try? context.fetch(FetchDescriptor<Spot>())) ?? [])
+        if kept == nil { KeptDraft.remove() }
     }
 
     private func scanClosed() {

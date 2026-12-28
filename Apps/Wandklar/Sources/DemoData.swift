@@ -147,7 +147,6 @@ enum ScreenshotSupport {
         let joint = Spot(room: .bathroom, label: T("demo.spot3"), kind: .mold)
         joint.createdAt = daysAgo(40)
         joint.resolvedAt = daysAgo(20)
-        joint.doneSteps = ["pro"]
         context.insert(joint)
         var jointAnalysis = demo
         jointAnalysis.finding.title = T("demo.spot3.title")
@@ -158,6 +157,7 @@ enum ScreenshotSupport {
         jointAnalysis.defectDescription = ""
         jointAnalysis.areaCm2 = 80
         add(jointAnalysis, photo: "demo-fuge", days: 40, outline: DemoOutline.joint, to: joint)
+        joint.markProfessionalVisit(sensitive: AppRecipe.isSensitive)
 
         // Messwerte und Lüftungsplan.
         for (days, humidity, temperature) in [(6, 68.0, 19.5), (5, 66.0, 20.0), (4, 63.0, 20.5), (3, 61.0, 20.0), (2, 58.0, 20.5), (1, 56.0, 21.0), (0, 55.0, 21.0)] {

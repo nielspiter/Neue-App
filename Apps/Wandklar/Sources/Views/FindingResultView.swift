@@ -18,9 +18,9 @@ final class FindingDraft {
     func analysis(for id: UUID) -> MoldAnalysis? { id == captureID ? last : nil }
 
     /// Befund nach einer Rückfrage: mit der eigenen Messung und nie milder als der vorige zu denselben Fotos.
-    func applied(to analysis: MoldAnalysis, for id: UUID) -> MoldAnalysis {
+    func applied(to analysis: MoldAnalysis, for id: UUID, answers: [String: CauseCheck.Answer] = [:]) -> MoldAnalysis {
         guard id == captureID, let last else { return analysis }
-        return analysis.stricter(than: last)
+        return analysis.stricter(than: last, answers: answers)
     }
 
     func keep(outline: Outline?, analysis: MoldAnalysis, for id: UUID) {
@@ -52,6 +52,8 @@ struct FindingResultView: View {
     @State private var photoDate: PhotoDate?
     /// Gespeichertes Foto, dessen Auswertung nachgeholt wird.
     let rating: SpotCheck?
+    /// Folgefoto beim Nachholen: gespeichertes erstes Foto mit seinem Befund.
+    let completing: SpotStore.Rated?
     /// Schon das eine freie Folgefoto: Ein weiteres bietet dieser Befund nicht an.
     let isFollowUp: Bool
     let draft: FindingDraft
@@ -72,6 +74,8 @@ struct FindingResultView: View {
     @State private var showDate = false
     @State private var showFollowUp = false
     @State private var followUpUsed = false
+    /// Folgefoto ohne Auswertung (kein Netz): kommt beim Speichern mit an die Stelle.
+    @State private var keptFollowUp: UIImage?
     /// Umriss auf dem neuen Foto, vom Nutzer gezogen.
     @State private var outline: Outline?
     /// Wird nach dem Schließen des Blatts gespeichert (sonst schließen zwei Seiten gleichzeitig).
@@ -89,12 +93,13 @@ struct FindingResultView: View {
     @State private var wantsLetter = false
 
     init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?, presetRoom: Room? = nil,
-         photoDate: PhotoDate? = nil, rating: SpotCheck? = nil, isFollowUp: Bool = false, draft: FindingDraft, captureID: UUID, onRetake: @escaping () -> Void,
+         photoDate: PhotoDate? = nil, rating: SpotCheck? = nil, completing: SpotStore.Rated? = nil, isFollowUp: Bool = false, draft: FindingDraft, captureID: UUID, onRetake: @escaping () -> Void,
          question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
          onLetter: @escaping (Spot) -> Void = { _ in }, onDone: @escaping (Spot?) -> Void) {
         self.onLetter = onLetter
         _photoDate = State(initialValue: photoDate)
         self.rating = rating
+        self.completing = completing
         self.isFollowUp = isFollowUp
         self.question = question
         self.asksLeft = asksLeft
@@ -102,7 +107,7 @@ struct FindingResultView: View {
         self.images = images
         self.draft = draft
         self.captureID = captureID
-        _analysis = State(initialValue: draft.applied(to: analysis, for: captureID))
+        _analysis = State(initialValue: draft.applied(to: analysis, for: captureID, answers: target?.causeAnswers ?? [:]))
         self.isDemo = isDemo
         self.target = target
         self.presetRoom = presetRoom
@@ -113,19 +118,13 @@ struct FindingResultView: View {
                          ? (target == nil ? DemoOutline.scan : DemoOutline.cornerToday) : draft.outline(for: captureID))
     }
 
-    /// Befunde der früheren Fotos derselben Stelle.
-    private var earlier: [MoldAnalysis] { target?.allAnalyses ?? [] }
-
     private var sensitive: Bool { AppRecipe.isSensitive }
     /// Alles, was Befund, Anleitung, „Heute tun“ und Rückfrage zum Selbst-Entfernen sagen, kommt von hier.
     private var decision: RemovalDecision {
-        let answers = target?.causeAnswers ?? [:], done = target.map { $0.doneSteps.contains("pro") && !$0.growsAgain(with: currentSample, replacing: rating) } ?? false
-        return RemovalDecision(.init(analysis: analysis, earlier: earlier, answers: answers, sensitive: sensitive,
-                                     householdKnown: AppRecipe.householdKnown, returned: isReturned,
-                                     professionalDone: done))
+        target?.decision(sensitive: sensitive, householdKnown: AppRecipe.householdKnown, adding: analysis, outline: outline, replacing: rating)
+            ?? RemovalDecision(.init(analysis: analysis, sensitive: sensitive, householdKnown: AppRecipe.householdKnown))
     }
     private var strictest: (comparison: Growth.Comparison, base: SpotCheck)? { target?.strictest(with: currentSample, replacing: rating) }
-    private var isReturned: Bool { target?.isReturned == true || (analysis.kind != .crack && strictest?.comparison.trend == .returned) }
     private var ranked: [CauseCheck.Ranked] {
         CauseCheck.rank(ai: analysis.causes, answers: target?.causeAnswers ?? [:])
     }
@@ -145,7 +144,9 @@ struct FindingResultView: View {
             PhotoDateSheet(value: nil) { photoDate = $0 }.presentationDetents([.medium, .large])
         }
         .fullScreenCover(isPresented: $showFollowUp) {
-            FollowUpSheet(first: analysis, target: target, room: presetRoom, onLetter: onLetter, onResult: { followUpUsed = true }, onSaved: { onDone($0) },
+            FollowUpSheet(first: analysis, target: target, room: presetRoom,
+                          completing: rating.map { SpotStore.Rated(check: $0, analysis: analysis, outline: outline) },
+                          onLetter: onLetter, onKeep: { keptFollowUp = $0 }, onResult: { followUpUsed = true }, onSaved: { onDone($0) },
                           onClose: { showFollowUp = false })
         }
         .onChange(of: outline) { _, new in draft.keep(outline: new, analysis: analysis, for: captureID) }
@@ -300,7 +301,7 @@ struct FindingResultView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
     }
 
-    private var today: [String] { Rules.todaySteps(analysis, needsProfessional: decision.awaitsProfessional, isTenant: AppRecipe.isTenant) }
+    private var today: [String] { decision.todaySteps(isTenant: AppRecipe.isTenant) }
 
     /// Zur Miete, wenn Fachleute nötig sind: „Vermietung schriftlich informieren …“.
     private var offersLetter: Bool { decision.awaitsProfessional && AppRecipe.isTenant }
@@ -314,6 +315,10 @@ struct FindingResultView: View {
             Text(analysis.missingPhoto)
                 .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            if keptFollowUp != nil {
+                Text(T("result.missing.kept")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !isFollowUp && !followUpUsed {
                 Button(T("result.missing.retake")) { showFollowUp = true }
                     .font(Style.heading(15, relativeTo: .subheadline)).tint(Style.ink)
@@ -482,7 +487,10 @@ struct FindingResultView: View {
             context.insert(spot)
         }
         SpotStore.add(analysis, photo: images.first.flatMap(ImagePrep.thumbnailJPEG), outline: outline, date: photoDate, to: spot,
-                      replacing: rating, nextCheck: nextCheck, context: context)
+                      replacing: rating, completing: completing, nextCheck: nextCheck, context: context)
+        if let kept = keptFollowUp.flatMap({ ImagePrep.uploadJPEG($0) }) {
+            SpotStore.addUnconfirmed(kept, after: photoDate, to: spot, nextCheck: nextCheck, context: context)
+        }
         spot.remindsMe = remind
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []

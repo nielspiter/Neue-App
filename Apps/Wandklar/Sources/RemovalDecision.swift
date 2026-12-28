@@ -9,19 +9,23 @@ struct RemovalDecision: Equatable {
         var earlier: [MoldAnalysis] = []
         /// Antworten im Ursachen-Check.
         var answers: [String: CauseCheck.Answer] = [:]
+        /// Frühere Antworten haben schon auf Wasser gedeutet, und niemand hat angegeben, dass die Ursache behoben ist.
+        var waterNoted = false
         var sensitive: Bool
         var householdKnown: Bool = true
         /// Die Stelle war schon einmal weg und ist wieder da.
         var returned = false
         /// Das neueste Foto ist noch nicht ausgewertet: Bis dahin gibt es keine Anleitung.
         var unratedPhoto = false
-        /// Der Schritt „Fachleute“ ist abgehakt und die Stelle seither nicht gewachsen.
+        /// Der Schritt „Fachleute“ ist abgehakt, und seither ist kein neuer oder schlimmerer Grund dazugekommen (`Spot.decision`).
         var professionalDone = false
     }
 
     let analysis: MoldAnalysis
     let sensitive: Bool
     let step: Rules.NextStep
+    /// Alle ernsten Gründe aus Foto, früheren Fotos, Antworten und Verlauf.
+    let reasons: Set<Rules.Reason>
     let needsProfessional: Bool
     let allowsSelfRemoval: Bool
     let urgency: Urgency
@@ -33,10 +37,12 @@ struct RemovalDecision: Equatable {
         let analysis = facts.analysis
         // Befunde aus derselben Prüfung (vor dem nachgeforderten Foto) zählen wie frühere Fotos.
         let earlier = facts.earlier + (facts.earlier + [analysis]).flatMap(\.earlierInScan)
-        let byPhoto = Rules.needsProfessional(analysis, sensitive: facts.sensitive)
-        let byEarlier = Rules.earlierNeedsProfessional(earlier, now: analysis, sensitive: facts.sensitive)
-        let byWater = CauseCheck.pointsToWater(ai: analysis.causes, answers: facts.answers)
-        let needsProfessional = byPhoto || byEarlier || byWater || facts.returned
+        let byPhoto = Rules.reasons(analysis, sensitive: facts.sensitive)
+        var reasons = byPhoto.union(Rules.earlierReasons(earlier, now: analysis, sensitive: facts.sensitive))
+        // Der Wasser-Hinweis jedes Fotos zählt für sich; Antworten können nur einen dazubringen.
+        if facts.waterNoted || ([analysis] + earlier).contains(where: { $0.pointsToWater(with: facts.answers) }) { reasons.insert(.water) }
+        if facts.returned { reasons.insert(.returned) }
+        let needsProfessional = !reasons.isEmpty
         let allows = !needsProfessional && !facts.unratedPhoto
             && Rules.diyRemovalAllowed(analysis, sensitive: facts.sensitive, householdKnown: facts.householdKnown, earlier: earlier)
         let mold = Rules.moldSuspected(analysis)
@@ -54,13 +60,17 @@ struct RemovalDecision: Equatable {
         self.analysis = analysis
         sensitive = facts.sensitive
         householdKnown = facts.householdKnown
+        self.reasons = reasons
         self.needsProfessional = needsProfessional
         allowsSelfRemoval = allows
         // „Beobachten“ neben „Fachfirma holen“ wäre ein Widerspruch.
         // Waren Fachleute da, zählt wieder die Einschätzung des Fotos.
         urgency = needsProfessional && done ? analysis.aiUrgency
-            : max(Rules.urgency(analysis, sensitive: facts.sensitive), needsProfessional ? .actSoon : .observe)
-        appReason = facts.returned ? T("result.pro.returned") : (byWater && !byPhoto ? T("result.pro.water") : nil)
+            : max(Rules.urgency(analysis, sensitive: facts.sensitive), needsProfessional ? .actSoon : .observe,
+                  // Das nachgeforderte Foto gehört zur selben Prüfung: „Jetzt handeln“ vom ersten Foto gilt weiter.
+                  analysis.earlierInScan.map(\.aiUrgency).max() ?? .observe)
+        appReason = facts.returned ? T("result.pro.returned")
+            : (reasons.contains(.water) && byPhoto.subtracting([.water]).isEmpty ? T("result.pro.water") : nil)
     }
 
     var text: (title: String, body: String) { Rules.nextStepText(analysis, step: step, sensitive: sensitive, appReason: appReason) }
@@ -69,6 +79,11 @@ struct RemovalDecision: Equatable {
     var awaitsProfessional: Bool { needsProfessional && step != .professionalDone }
     /// Vor einer Antwort der KI steht der Satz der App: nicht selbst entfernen.
     var warnsBeforeAnswer: Bool { needsProfessional || step.isWarning }
+
+    /// „Heute tun“ mit Wasser, Strom und Notdienst, solange ein Wasserschaden offen ist.
+    func todaySteps(isTenant: Bool) -> [String] {
+        Rules.todaySteps(analysis, needsProfessional: awaitsProfessional, isTenant: isTenant, waterDamage: reasons.contains(.waterDamage))
+    }
 
     var urgencyReason: String {
         if step == .professionalDone { return urgency.detail }

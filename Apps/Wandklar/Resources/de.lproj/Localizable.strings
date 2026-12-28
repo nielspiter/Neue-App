@@ -595,3 +595,17 @@
 "letter.trend.returned" = "Die Stelle war zwischenzeitlich nicht mehr zu sehen und ist wieder aufgetreten.";
 "pdf.date.saved" = "Gespeichert am %@";
 "pdf.recipient.placeholder" = "[Empfänger: Name und Anschrift]";
+
+/* Wasser-Hinweis, Wieder öffnen, Datum, Folgefoto */
+"water.fixed.cta" = "Ursache ist behoben";
+"water.fixed.note" = "Foto oder Antworten deuten auf Wasser aus dem Bau. Der Hinweis bleibt, bis du angibst, dass die Ursache behoben ist.";
+"water.fixed.title" = "Ist die Ursache wirklich behoben?";
+"water.fixed.message" = "Bestätige das nur, wenn das Leck oder die Feuchte gefunden und behoben ist. Deine Antworten zu Wasser im Ursachen-Check werden geleert. Zeigt ein neues Foto oder eine neue Antwort wieder Anzeichen, kommt der Hinweis zurück.";
+"water.fixed.done" = "Ursache behoben, von dir angegeben am %@.";
+"reopen.title" = "Ist die Stelle wieder da?";
+"reopen.message" = "Ist sie wieder da, stehen alle Schritte und die Meldung an die Vermietung neu an. War das Abschließen ein Versehen, bleibt alles, wie es war.";
+"reopen.yes" = "Ja, sie ist wieder da";
+"reopen.no" = "Nein, versehentlich abgeschlossen";
+"photo.date.pick" = "Tippe auf den Tag, an dem das Foto entstanden ist.";
+"photo.date.chosen" = "Gewählt: %@";
+"result.missing.kept" = "Das neue Foto ließ sich nicht auswerten. Es kommt beim Speichern mit an die Stelle, und du kannst die Auswertung dort nachholen.";
