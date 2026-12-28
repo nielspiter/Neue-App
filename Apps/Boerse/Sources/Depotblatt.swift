@@ -51,7 +51,7 @@ enum Depotblatt {
 
     /// Regel für den Weg: Er steht nur, wenn mindestens zwei Schritte da sind, alle sichtbar, und ihre Stückzahlen genau den Bestand ergeben.
     /// Der Anschaffungswert steht daneben, wenn die Käufe ihn ergeben, nach Verkäufen anteilig gekürzt wie im Rechenkern. Nach einer
-    /// Kapitalmaßnahme bleibt er in seiner eigenen Zeile. Ist die Liste gekürzt oder fehlt ein Beleg, gibt es weder Summe noch Weg.
+    /// Kapitalmaßnahme bleibt er in seiner eigenen Zeile. `schritte`: neuester zuerst, wie auf der Seite. Ist die Liste gekürzt oder fehlt ein Beleg, gibt es weder Summe noch Weg.
     static func bestandsweg(_ schritte: [Rechner.BestandsSchritt], sichtbar: Int, stueck: Double, einstand: Double) -> Bestandsweg {
         guard schritte.count > 1, sichtbar == schritte.count, abs(schritte.reduce(0) { $0 + $1.aenderung } - stueck) < 0.000_1 else { return Bestandsweg() }
         var bezahlt = 0.0, bestand = 0.0
@@ -72,11 +72,12 @@ enum Depotblatt {
     }
 
     /// „37 € im Jahr“: die laufenden Kosten des Depots, dieselbe Zahl wie in der Auswertung, auf ganze Euro; unter 10 € mit Cent. `nil`, solange zu
-    /// einem Fonds die Kosten fehlen: Dann wäre die Summe zu klein.
+    /// einem Fonds die Kosten fehlen (die Summe wäre zu klein) oder nichts eingetragen ist, was kostet: „0 €“ klänge wie eine Zusage.
     static func kostenImJahr(_ positionen: [PositionsDaten], buchungen: [BuchungsDaten], depotgebuehr: Double, stichtag: Date) -> String? {
         guard !positionen.isEmpty, Rechner.terFehlt(positionen).fehlt == 0 else { return nil }
         let laufend = Rechner.kostenImJahr(positionen: positionen, buchungen: buchungen, depotgebuehr: depotgebuehr, stichtag: stichtag).laufend
-        return T("depot.costs.year", laufend >= 9.995 || laufend < 0.005 ? laufend.geldGanz : laufend.geld)
+        guard laufend >= 0.005 else { return nil }
+        return T("depot.costs.year", laufend >= 9.995 ? laufend.geldGanz : laufend.geld)
     }
 
     /// Rang jeder Gruppe der Auswertung nach ihrer größten Position im Depot: Dasselbe Papier hat auf allen Seiten dieselbe Farbe.
