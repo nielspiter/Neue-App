@@ -243,6 +243,8 @@
 "result.allergy.unreported" = "Allergie-Prüfung eingeschränkt: Die KI hat keine Allergene genannt, geprüft wurde nur mit Suchwörtern. Bitte jede Zutat selbst prüfen.";
 "result.diet.limited" = "Ernährungs-Prüfung nur eingeschränkt: Für deine Sprache gibt es keine Suchwörter, und die KI hat keine tierischen Zutaten genannt. Bitte jede Zutat selbst prüfen.";
 "result.diet.unreported" = "Ernährungs-Prüfung eingeschränkt: Die KI hat keine tierischen Zutaten genannt, geprüft wurde nur mit Suchwörtern. Bitte jede Zutat selbst prüfen.";
+"result.checks.limited" = "Allergie- und Ernährungs-Prüfung nur eingeschränkt: Für deine Sprache gibt es keine Suchwörter, und die KI hat weder Allergene noch tierische Zutaten genannt. Bitte jede Zutat selbst prüfen.";
+"result.checks.unreported" = "Allergie- und Ernährungs-Prüfung eingeschränkt: Die KI hat weder Allergene noch tierische Zutaten genannt, geprüft wurde nur mit Suchwörtern. Bitte jede Zutat selbst prüfen.";
 "home.cook" = "Daraus etwas kochen";
 "saved.delete" = "Rezept löschen";
 "home.cook.hint" = "Öffnet die Kamera; was bald weg muss, geht als Hinweis mit.";

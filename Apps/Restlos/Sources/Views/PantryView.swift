@@ -246,19 +246,33 @@ struct EditPantryItemSheet: View {
     }
 }
 
-/// Lauf 12 (M12): Plus/Minus für die Menge im Freitext: ändert nur eine ganze Zahl ganz vorn („1 Schale“ → „2 Schale“,
-/// „3“ → „4“), nie unter 1. Leer + Plus = „1“. Brüche („1/2 Packung“), Kommazahlen und Text ohne Zahl bleiben unberührt
+/// Lauf 12 (M12): Plus/Minus für die Menge im Freitext: ändert nur eine ganze Zahl ganz vorn („2 Schalen“ → „3 Schalen“,
+/// „3“ → „4“, „1 kg“ → „2 kg“; Lauf 13: nicht „1 Schale“ → „2 Schale“), nie unter 1. Leer + Plus = „1“. Brüche („1/2 Packung“), Kommazahlen und Text ohne Zahl bleiben unberührt
 /// (`nil` = Knopf aus). Getestet.
 enum AmountStep {
+    /// Lauf 13 (M12-Rest): Einheiten, die in der Mehrzahl gleich bleiben („1 kg“ → „2 kg“, „1 Bund“ → „2 Bund“).
+    static let sameInPlural: Set<String> = ["g", "kg", "mg", "ml", "cl", "dl", "l", "liter", "gramm", "kilo", "x", "el", "tl",
+                                            "stück", "stk", "bund", "becher", "pfund", "oz", "lb", "pck", "pkg"]
+
     static func step(_ amount: String, by delta: Int) -> String? {
         let trimmed: String = amount.trimmingCharacters(in: .whitespaces)
         if trimmed.isEmpty { return delta > 0 ? "1" : nil }
         let digits: String = String(trimmed.prefix { $0.isASCII && $0.isNumber })
         guard !digits.isEmpty, let value = Int(digits) else { return nil }
         let rest: Substring = trimmed.dropFirst(digits.count)
-        if let first = rest.first, first == "/" || first == "," || first == "." || first.isNumber { return nil }
+        // Lauf 13 (M12-Rest): auch keine Spanne („2-3 Tomaten“ würde „3-3“).
+        if let first = rest.first, first == "/" || first == "," || first == "." || first == "-" || first == "–" || first.isNumber {
+            return nil
+        }
         let next: Int = value + delta
         guard next >= 1, next <= 999 else { return nil }
+        // Lauf 13 (M12-Rest): Zwischen 1 und mehr ändert sich das Wort danach („1 Schale“ → „2 Schalen“). Die Mehrzahl kennt
+        // die App nicht sicher (acht Sprachen): dann kein Knopf, außer es folgt nichts oder eine Einheit aus `sameInPlural`.
+        if (value == 1) != (next == 1) {
+            let words: [Substring] = rest.split(separator: " ")
+            let word: String = words.first.map { $0.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")) } ?? ""
+            if !word.isEmpty && !sameInPlural.contains(word) { return nil }
+        }
         return String(next) + String(rest)
     }
 }

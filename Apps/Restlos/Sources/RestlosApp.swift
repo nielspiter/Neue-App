@@ -6,6 +6,8 @@ import PhotoCore
 struct RestlosApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    /// Lauf 13: einmal beim Start angelegt (`RestlosStore.makeContainer`).
+    private let container: ModelContainer = RestlosStore.makeContainer()
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoFridge", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -28,8 +30,9 @@ struct RestlosApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        // Dieselben Modelle wie im Test `testPantrySurvivesRestart` (RestlosStore).
-        .modelContainer(for: RestlosStore.models)
+        // Dieselben Modelle wie im Test `testPantrySurvivesRestart` (RestlosStore). Lauf 13: mit Fassung 1 und Umzugsplan
+        // (`RestlosStore.makeContainer`, Test `testLauf13SchemaVersionOne`).
+        .modelContainer(container)
     }
 }
 

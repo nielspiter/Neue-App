@@ -3402,7 +3402,9 @@ final class RestlosTests: XCTestCase {
             XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["eggs"], language: "de"), ["eggs"], name)
             XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de"), ["gluten"], name)
         }
-        let coated: RecipeIdea = idea(uses: ["Putenschnitzel"], steps: ["Die Schnitzel panieren."])
+        // Lauf 13 (AC4) geändert: „panieren“ zählt nur noch in den Zutaten (`ingredientOnly`), nicht im Schritt; die Panade
+        // selbst („Paniermehl“, „Ei“, „paniertes Schnitzel“) bleibt in den Zutaten ein Treffer (testLauf13AC4BreadingOnlyInIngredients).
+        let coated: RecipeIdea = idea(uses: ["Putenschnitzel", "Paniermehl", "Ei"], steps: ["Die Schnitzel panieren."])
         XCTAssertEqual(AllergyCheck.hits(in: coated, allergies: ["eggs"], language: "de"), ["eggs"])
         XCTAssertEqual(AllergyCheck.hits(in: coated, allergies: ["gluten"], language: "de"), ["gluten"])
         XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Paniermehl"]), allergies: ["eggs"], language: "de").isEmpty)
@@ -3444,7 +3446,9 @@ final class RestlosTests: XCTestCase {
     /// AA6 (Rückschritt aus Lauf 10): Soja-, Hafer-, Mandel-, Kokos-, Kokosmilch- und Reismilchpudding sind frei, auch vegan und
     /// im Schritt danach; Reis-, Grieß-, Vanille- und Schokopudding bleiben Treffer.
     func testLauf11AA6PlantPuddings() {
-        let plant: [String] = ["Sojapudding", "Haferpudding", "Mandelpudding", "Kokospudding", "Kokosmilchpudding", "Reismilchpudding"]
+        // Lauf 13 (AC2) geändert: „Mandelpudding“ und „Kokospudding“ sind oft Kuhmilchpudding mit Geschmack; frei nur mit Merkmal
+        // („Mandelpudding (vegan)“), jetzt Treffer in testLauf13AC2MilkRiceAndPuddings.
+        let plant: [String] = ["Sojapudding", "Haferpudding", "Kokosmilchpudding", "Reismilchpudding"]
         for name in plant {
             XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["lactose"], language: "de").isEmpty, name)
             XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: "de").isEmpty, name)
@@ -3637,7 +3641,8 @@ final class RestlosTests: XCTestCase {
     func testLauf12DesignLaterPicturesAndAmountStep() {
         XCTAssertGreaterThanOrEqual(LaterCapsule.pictureSize, 24)
         XCTAssertGreaterThan(LaterCapsule.pictureGround, LaterCapsule.pictureSize)
-        XCTAssertEqual(AmountStep.step("1 Schale", by: 1), "2 Schale")
+        // Lauf 13 (M12-Rest) geändert: „1 Schale“ + gab „2 Schale“; jetzt kein Knopf (Mehrzahl unbekannt).
+        XCTAssertNil(AmountStep.step("1 Schale", by: 1))
         XCTAssertEqual(AmountStep.step("3", by: -1), "2")
         XCTAssertNil(AmountStep.step("1 Schale", by: -1))
         XCTAssertEqual(AmountStep.step("", by: 1), "1")
@@ -3646,6 +3651,237 @@ final class RestlosTests: XCTestCase {
         XCTAssertNil(AmountStep.step("1,5 kg", by: 1))
         XCTAssertNil(AmountStep.step("etwas", by: 1))
         XCTAssertEqual(AmountStep.step("9 Eier", by: 1), "10 Eier")
+    }
+
+    // MARK: - Prüfrunde 28.12., Lauf 13
+
+    private func lactoseHits(_ name: String) -> [String] {
+        AllergyCheck.hits(in: idea(uses: [name]), allergies: ["lactose"], language: "de")
+    }
+
+    private func meatConflicts(_ uses: [String], steps: [String] = []) -> [String] {
+        DietCheck.conflicts(in: idea(uses: uses, steps: steps), diet: "vegetarian", language: "de")
+    }
+
+    /// AC1: Karte und Start-Empfehlung zeigen nur einen Hinweis. Fehlen `allergens` und `animal_products` und sind Ernährung
+    /// und Allergie gewählt, nennt dieser eine Satz beide Einschränkungen; ein Allergie-Treffer steht vor dem Ernährungs-Konflikt.
+    func testLauf13AC1OneNoteForBothLimits() throws {
+        let both: RecipeIdea = try decodeIdea(#"{"title":"Reis","uses":["Reis","Erbsen"]}"#)
+        XCTAssertTrue(both.allergensMissing)
+        XCTAssertTrue(both.animalProductsMissing)
+        XCTAssertEqual(RecipeSafety.warnings(for: both, diet: "vegan", allergies: ["nuts"], language: "de"), [T("result.checks.unreported")])
+        XCTAssertEqual(RecipeSafety.note(for: both, diet: "vegan", allergies: ["nuts"], language: "de"), T("result.checks.unreported"))
+        XCTAssertEqual(RecipeSafety.note(for: both, diet: "vegan", allergies: ["nuts"], language: "sv"), T("result.checks.limited"))
+        XCTAssertEqual(RecipeSafety.note(for: both, diet: nil, allergies: ["nuts"], language: "de"), T("result.allergy.unreported"))
+        XCTAssertEqual(RecipeSafety.note(for: both, diet: "vegan", allergies: [], language: "de"), T("result.diet.unreported"))
+        XCTAssertNil(RecipeSafety.note(for: both, diet: nil, allergies: [], language: "de"))
+        let saved = SavedRecipe(idea: both, photo: nil, language: "de")
+        XCTAssertTrue(HomeRecommendation.pick([saved], urgent: [], diet: "vegetarian", allergies: ["gluten"]) === saved)
+        XCTAssertEqual(HomeRecommendation.note(saved, diet: "vegetarian", allergies: ["gluten"]), T("result.checks.unreported"))
+        XCTAssertEqual(saved.note(diet: "vegetarian", allergies: ["gluten"]), T("result.checks.unreported"))
+        // Treffer zuerst: Allergie, dann Ernährung, dann „eingeschränkt“.
+        let bowl: RecipeIdea = try decodeIdea(#"{"title":"Bowl","uses":["Joghurt","Nüsse"]}"#)
+        let warnings: [String] = RecipeSafety.warnings(for: bowl, diet: "vegan", allergies: ["nuts"], language: "de")
+        XCTAssertEqual(warnings, [T("recipe.allergyWarn", T("q.allergies.nuts")), T("recipe.dietWarn", "Joghurt"), T("result.checks.unreported")])
+        XCTAssertEqual(RecipeSafety.note(for: bowl, diet: "vegan", allergies: ["nuts"], language: "de"), T("recipe.allergyWarn", T("q.allergies.nuts")))
+        XCTAssertNotEqual(T("result.checks.unreported"), T("result.allergy.unreported"))
+        XCTAssertNotEqual(T("result.checks.unreported"), T("result.checks.limited"))
+        for language in FoodLexicon.supported {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path), language)
+            for key in ["result.checks.unreported", "result.checks.limited"] {
+                XCTAssertNotEqual(bundle.localizedString(forKey: key, value: nil, table: nil), key, "\(language) \(key)")
+            }
+        }
+    }
+
+    /// AC2: „Milchreis“ macht kein pflanzlicher Nachbar harmlos („Mandel-Milchreis“, „Dinkelmilchreis“), nur Pflanzenmilch im
+    /// Wort („Kokosmilchreis“) oder „mit Kokosmilch“; „Mandelpudding“ und „Kokospudding“ nur mit Merkmal.
+    func testLauf13AC2MilkRiceAndPuddings() {
+        let dairy: [String] = ["Dinkelmilchreis", "Mandel-Milchreis", "Kokos-Milchreis", "Milchreis", "Mandel Milchreis", "Milchreis (Kokos)",
+                               "Mandelpudding", "Kokospudding", "Kokos-Pudding"]
+        for name in dairy {
+            XCTAssertEqual(lactoseHits(name), ["lactose"], name)
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: "de").isEmpty, name)
+        }
+        let plant: [String] = ["Mandelmilchreis", "Kokosmilchreis", "Mandelmilch-Milchreis", "Milchreis mit Kokosmilch", "Mandelpudding (vegan)",
+                               "veganer Kokospudding", "Sojapudding", "Haferpudding", "Dinkelmilch", "Dinkelmilchdrink"]
+        for name in plant {
+            XCTAssertTrue(lactoseHits(name).isEmpty, name)
+        }
+    }
+
+    /// Fleisch, das bisher nur der Hinweis „eingeschränkt“ deckte (ohne `animal_products`); Fehlfreunde bleiben frei,
+    /// „garnieren“, „marinieren“ und „panieren“ sind keine Nieren.
+    func testLauf13MeatWordsWithoutKeyword() {
+        let meat: [String] = ["Nürnberger", "Nürnberger Rostbratwürstchen", "Thüringer", "Thüringer Rostbratwurst", "Knacker", "Debrecziner",
+                              "Debreziner", "Schaschlik", "Saltimbocca", "Ossobuco", "Osso buco", "Köttbullar", "Falscher Hase", "Zunge",
+                              "Rinderzunge", "Nieren", "Schweinenieren", "Talg", "Rindertalg", "Schäufele", "Presskopf"]
+        for name in meat {
+            XCTAssertFalse(meatConflicts([name]).isEmpty, name)
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: "de").isEmpty, name)
+        }
+        for step in ["Den falschen Hasen in Scheiben schneiden.", "Die Nieren wässern.", "Die Knacker erhitzen.", "Die Zunge schälen.",
+                     "Das Schaschlik grillen."] {
+            XCTAssertFalse(meatConflicts(["Wasser"], steps: [step]).isEmpty, step)
+        }
+        let free: [String] = ["Nürnberger Lebkuchen", "Thüringer Klöße", "Thüringer Kartoffelklöße", "Katzenzungen", "Nierenbohnen", "Kidneybohnen",
+                              "Gemüseschaschlik", "Schaschlikspieße", "Knäckebrot", "Nussknacker", "Tofu-Schaschlik"]
+        for name in free {
+            XCTAssertTrue(meatConflicts([name]).isEmpty, name)
+        }
+        for step in ["Die Zucchini panieren.", "Mit Petersilie garnieren.", "Das Gemüse marinieren.", "Tofu 1 Stunde marinieren.",
+                     "Mit Kresse garnieren und servieren."] {
+            XCTAssertTrue(meatConflicts(["Wasser"], steps: [step]).isEmpty, step)
+        }
+    }
+
+    /// AC5: „gehackte“ vor einem Lebensmittel ist kein Hackfleisch (Liste `nounStops` oder ein Suchwort einer Gruppe);
+    /// ohne Lebensmittel danach bleibt es Fleisch („Gehacktes anbraten“, „Gehacktes und Zwiebeln“).
+    func testLauf13AC5ChoppedFoodIsNoMince() {
+        let foods: [String] = ["Schalotte", "Schalotten", "Peperoni", "Jalapeños", "Zucchini", "Brokkoli", "Fenchel", "Rucola", "Kohl", "Äpfel",
+                               "Birnen", "Erdbeeren", "Pflaumen", "Cranberrys", "Kuvertüre", "Kokosflocken", "Haferflocken", "rote Zwiebeln",
+                               "Haselnüsse", "Pistazien"]
+        for food in foods {
+            XCTAssertTrue(meatConflicts(["Wasser"], steps: ["Gehackte \(food) darüberstreuen."]).isEmpty, food)
+            XCTAssertTrue(meatConflicts(["gehackte \(food)"]).isEmpty, food)
+        }
+        for step in ["Gehacktes anbraten.", "Das Gehackte krümelig anbraten.", "Das Gehackte scharf anbraten.", "Gehacktes und Zwiebeln anbraten.",
+                     "Das Gehackte mit Zwiebeln anbraten.", "Gehacktes würzen.", "Das Gehackte durchbraten."] {
+            XCTAssertFalse(meatConflicts(["Wasser"], steps: [step]).isEmpty, step)
+        }
+        for name in ["500 g Gehacktes", "Gehacktes vom Rind", "Gehacktes, gemischt", "Gehacktes (Rind)", "Gehacktes gemischt"] {
+            XCTAssertFalse(meatConflicts([name]).isEmpty, name)
+        }
+    }
+
+    /// AC3: Tatar aus Gemüse („Rote-Bete-Tatar“, „Tatar von der Tomate“) ist frei; „Tatar“ zählt nur in den Zutaten.
+    /// Gegenproben: „Tatar vom Rind“, „Tatar mit Tomaten“, „Rindertatar“ (auch mit dem Schritt danach).
+    func testLauf13AC3PlantTatar() {
+        let plant: [String] = ["Rote-Bete-Tatar", "Avocado-Tatar", "Tomaten-Tatar", "Tatar von der Tomate", "Tatar von der Roten Bete",
+                               "Tomatentatar", "Rote Bete Tatar", "Gurken-Tatar"]
+        for name in plant {
+            XCTAssertTrue(meatConflicts([name]).isEmpty, name)
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: "de").isEmpty, name)
+        }
+        for name in ["Tatar", "Rindertatar", "Tatar vom Rind", "Tatar mit Tomaten", "Rinder-Tatar", "Lachs-Tatar"] {
+            XCTAssertFalse(meatConflicts([name]).isEmpty, name)
+        }
+        for step in ["Das Tatar mit Kapern anrichten.", "Das Tatar in Ringe füllen."] {
+            XCTAssertTrue(meatConflicts(["Rote-Bete-Tatar"], steps: [step]).isEmpty, step)
+        }
+        XCTAssertFalse(meatConflicts(["Rindertatar"], steps: ["Das Tatar mit Kapern anrichten."]).isEmpty)
+    }
+
+    /// AC4: „panieren“ und „Panade“ zählen nur in den Zutaten; Paniermehl, Panade und Paniertes bleiben dort Treffer.
+    func testLauf13AC4BreadingOnlyInIngredients() {
+        for step in ["Die Zucchinischeiben panieren.", "Die Auberginen panieren und braten.", "Mit der Panade umhüllen."] {
+            let recipe: RecipeIdea = idea(uses: ["Wasser"], steps: [step])
+            XCTAssertTrue(AllergyCheck.hits(in: recipe, allergies: ["eggs"], language: "de").isEmpty, step)
+            XCTAssertTrue(AllergyCheck.hits(in: recipe, allergies: ["gluten"], language: "de").isEmpty, step)
+        }
+        for name in ["Paniermehl", "Panade", "paniertes Schnitzel"] {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de"), ["gluten"], name)
+        }
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["Panade"]), allergies: ["eggs"], language: "de"), ["eggs"])
+    }
+
+    /// AC6: Streusel zum Verzieren, Reispapier-Frühlingsrollen, Tortenschmuck und Berliner Currywurst ohne Gluten; Kebabgewürz,
+    /// Gemüse-Geschnetzeltes, Gemüseaufschnitt, Wiener Grießnockerl ohne Fleisch. Gegenproben bleiben Treffer.
+    func testLauf13AC6SprinklesAndVegetarian() {
+        let glutenFree: [String] = ["Zuckerstreusel", "Schokostreusel", "bunte Streusel", "Schokoladenstreusel", "Reispapier-Frühlingsrollen",
+                                    "Frühlingsrollen aus Reispapier", "Sahne zum Tortenschmuck", "Berliner Currywurst"]
+        for name in glutenFree {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de").isEmpty, name)
+        }
+        for step in ["Mit Schokostreuseln bestreuen.", "Mit bunten Streuseln bestreuen."] {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Wasser"], steps: [step]), allergies: ["gluten"], language: "de").isEmpty, step)
+        }
+        for name in ["Streusel", "Streuselkuchen", "Schokostreuselkuchen", "Frühlingsrollen", "Berliner", "Torte", "Gemüse-Frühlingsrollen"] {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de"), ["gluten"], name)
+        }
+        for name in ["Kebabgewürz", "Zucchini-Geschnetzeltes", "Kohlrabi-Geschnetzeltes", "Gemüseaufschnitt", "Wiener Grießnockerl", "Grießnockerl"] {
+            XCTAssertTrue(meatConflicts([name]).isEmpty, name)
+        }
+        for name in ["Wiener Zwiebelrostbraten", "Kebab", "Geschnetzeltes", "Berliner Currywurst", "Aufschnitt"] {
+            XCTAssertFalse(meatConflicts([name]).isEmpty, name)
+        }
+    }
+
+    /// AA4-Rest, AA6-Rest: Bindestrich und Klammer wie das zusammengeschriebene Wort („Puten-Schnitzel“, „Schnitzel (natur)“,
+    /// „Soja-Pudding“), „Pudding mit Hafermilch“ frei. „Kokos-Pudding“ bleibt wie „Kokospudding“ ein Treffer (AC2).
+    func testLauf13AA4AA6HyphenAndNote() {
+        for name in ["Puten-Schnitzel", "Hähnchen-Schnitzel", "Schnitzel (natur)", "Naturschnitzel", "Kalbs-Schnitzel"] {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["eggs"], language: "de").isEmpty, name)
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de").isEmpty, name)
+        }
+        for name in ["Wiener Schnitzel (Kalb)", "Puten-Schnitzel, paniert", "Schnitzel", "Seitan-Schnitzel", "Wiener Schnitzel"] {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de"), ["gluten"], name)
+        }
+        for name in ["Soja-Pudding", "Mandelmilch-Pudding", "Pudding mit Hafermilch", "Vanillepudding mit Sojamilch", "Hafer-Pudding"] {
+            XCTAssertTrue(lactoseHits(name).isEmpty, name)
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: "de").isEmpty, name)
+        }
+        for name in ["Pudding mit Milch", "Vanillepudding", "Pudding (Kokos)", "Kokos-Pudding"] {
+            XCTAssertEqual(lactoseHits(name), ["lactose"], name)
+        }
+    }
+
+    /// M12-Rest: Plus/Minus nie bei einer Spanne („2-3 Tomaten“) und nicht zwischen 1 und mehr, wenn das Wort danach seine
+    /// Mehrzahl ändert („1 Schale“); Einheiten wie „kg“, „Bund“, „Stück“ bleiben gleich.
+    func testLauf13M12AmountStepRest() {
+        XCTAssertNil(AmountStep.step("2-3 Tomaten", by: 1))
+        XCTAssertNil(AmountStep.step("2–3 Tomaten", by: -1))
+        XCTAssertNil(AmountStep.step("1 Schale", by: 1))
+        XCTAssertNil(AmountStep.step("2 Schalen", by: -1))
+        XCTAssertEqual(AmountStep.step("2 Schalen", by: 1), "3 Schalen")
+        XCTAssertEqual(AmountStep.step("3 Schalen", by: -1), "2 Schalen")
+        XCTAssertEqual(AmountStep.step("1 kg", by: 1), "2 kg")
+        XCTAssertEqual(AmountStep.step("2 kg", by: -1), "1 kg")
+        XCTAssertEqual(AmountStep.step("1 Bund", by: 1), "2 Bund")
+        XCTAssertEqual(AmountStep.step("1 Stück", by: 1), "2 Stück")
+        XCTAssertEqual(AmountStep.step("1 Stk.", by: 1), "2 Stk.")
+        XCTAssertEqual(AmountStep.step("1", by: 1), "2")
+        XCTAssertEqual(AmountStep.step("1x", by: 1), "2x")
+        XCTAssertEqual(AmountStep.step("9 Eier", by: 1), "10 Eier")
+    }
+
+    /// Lauf 13: Speicher mit Fassung 1 (`RestlosSchemaV1`) und Umzugsplan; im Arbeitsspeicher geöffnet, gespeichert, gelesen.
+    /// Ein Speicher aus der Zeit ohne Fassungsnummer öffnet mit dem Plan und behält seine Daten.
+    @MainActor
+    func testLauf13SchemaVersionOne() throws {
+        XCTAssertEqual(RestlosSchemaV1.versionIdentifier, Schema.Version(1, 0, 0))
+        XCTAssertEqual(RestlosSchemaV1.models.count, 3)
+        XCTAssertEqual(RestlosStore.models.count, 3)
+        XCTAssertEqual(RestlosMigrationPlan.schemas.count, 1)
+        XCTAssertTrue(RestlosMigrationPlan.stages.isEmpty)
+        let schema: Schema = RestlosStore.schema
+        let memory = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: schema, migrationPlan: RestlosMigrationPlan.self, configurations: memory)
+        let context: ModelContext = container.mainContext
+        context.insert(PantryItem(name: "Feta", amount: "1 Packung", category: "dairy", useBy: Date(timeIntervalSince1970: 1_800_000_000),
+                                  estValue: 1.5))
+        context.insert(ShoppingItem(name: "Basilikum", fromRecipe: "Pasta"))
+        context.insert(SavedRecipe(idea: idea("Omelett", uses: ["Eier"]), photo: nil, language: "de"))
+        try context.save()
+        XCTAssertEqual(try context.fetch(FetchDescriptor<PantryItem>()).map(\.name), ["Feta"])
+        XCTAssertEqual(try context.fetch(FetchDescriptor<ShoppingItem>()).map(\.name), ["Basilikum"])
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SavedRecipe>()).first?.title, "Omelett")
+        // Alter Speicher (wie bis Lauf 12: ohne Fassung angelegt) öffnet mit dem Plan, die Daten bleiben.
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("restlos-v1-\(UUID().uuidString).store")
+        defer {
+            for suffix in ["", "-shm", "-wal"] { try? FileManager.default.removeItem(atPath: url.path + suffix) }
+        }
+        let plain = Schema(RestlosStore.models)
+        do {
+            let old = try ModelContainer(for: plain, configurations: ModelConfiguration(schema: plain, url: url))
+            let oldContext = ModelContext(old)
+            oldContext.insert(PantryItem(name: "Reis", amount: "", category: "grains", useBy: .now, estValue: 0.5))
+            try oldContext.save()
+        }
+        let reopened = try ModelContainer(for: schema, migrationPlan: RestlosMigrationPlan.self,
+                                          configurations: ModelConfiguration(schema: schema, url: url))
+        XCTAssertEqual(try ModelContext(reopened).fetch(FetchDescriptor<PantryItem>()).map(\.name), ["Reis"])
     }
 }
 

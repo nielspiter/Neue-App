@@ -243,6 +243,8 @@
 "result.allergy.unreported" = "Allergy check is limited: the AI named no allergens, so only search words were checked. Please check every ingredient yourself.";
 "result.diet.limited" = "Diet check is limited: there are no search words for your language, and the AI named no animal ingredients. Please check every ingredient yourself.";
 "result.diet.unreported" = "Diet check is limited: the AI named no animal ingredients, so only search words were checked. Please check every ingredient yourself.";
+"result.checks.limited" = "Allergy and diet check are limited: there are no search words for your language, and the AI named neither allergens nor animal ingredients. Please check every ingredient yourself.";
+"result.checks.unreported" = "Allergy and diet check are limited: the AI named neither allergens nor animal ingredients, so only search words were checked. Please check every ingredient yourself.";
 "home.cook" = "Cook something from it";
 "saved.delete" = "Delete recipe";
 "home.cook.hint" = "Opens the camera; what needs using soon is sent along as a hint.";

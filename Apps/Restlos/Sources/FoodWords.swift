@@ -227,6 +227,9 @@ struct FoodLexicon {
         /// Lauf 9 (W1): Nur ein Merkmal macht harmlos („Nudeln (glutenfrei)“, „Sahne (vegan)“), kein pflanzliches
         /// Nachbarwort („peanut butter“, „lait de coco“, „Kokos-Milch“).
         var byMarker: Bool = false
+        /// Lauf 13 (AA4, AA6): Harmlos durch ein eigenes Beiwort am ganzen Wort („Puten-Schnitzel“, „Soja-Pudding“): Die
+        /// Bindestrich-Teile („Schnitzel“) zählen für dieses Suchwort dann nicht mehr einzeln.
+        var byKeyMarker: Bool = false
     }
 
     let language: String
@@ -386,6 +389,14 @@ struct FoodLexicon {
         }
     }
 
+    /// Lauf 13 (AC5): wie `isFoodWord`, aber ohne Suchwörter, die nur mit Akzent zählen: „brät“ ohne Akzent steckt in
+    /// „anbraten“ („Gehacktes anbraten“ bleibt Fleisch).
+    func isPlainFoodWord(_ word: String) -> Bool {
+        groups.values.contains { group in
+            group.keys.contains { !$0.contains(" ") && group.accentKeys[$0] == nil && wordMatches(word, $0, compound: compound) }
+        }
+    }
+
     private func startsWithAny(_ word: String, _ prefixes: [String]) -> Bool {
         prefixes.contains { !$0.isEmpty && word.hasPrefix($0) }
     }
@@ -514,7 +525,8 @@ struct FoodLexicon {
                                                 skipping: skipping, original: originalWords?[index]) {
                     hit.word = FoodWords.original(token, in: text)
                     hits.append(hit)
-                    if !hit.exempted { wholeKeys.insert(hit.key) }
+                    // Lauf 13: auch ein über sein eigenes Beiwort harmloses ganzes Wort deckt seine Teile („Puten-Schnitzel“).
+                    if !hit.exempted || hit.byKeyMarker { wholeKeys.insert(hit.key) }
                 }
                 // Lauf 8 (U1): Bindestrich-Teile einzeln, auch die Mitte („Spinat-Ricotta-Tortellini“, „Gemüse-Lachs-Lasagne“,
                 // „Mais-Weizen-Tortillas“), mit den Teilen als Nachbarn („Soja-Joghurt“ bleibt harmlos). Ein Merkmal am Wort
@@ -578,10 +590,14 @@ struct FoodLexicon {
             if let accented: String = group.accentKeys[key], let original, !original.contains(accented) { continue }
             // Lauf 8 (U8): „macinato“ nur als Hauptwort („il macinato“), nicht „pepe macinato“.
             if group.nounKeys.contains(key) && index > 0 && !nounLead.contains(segment[index - 1]) { continue }
-            // Lauf 10 (X6): „Gehacktes Basilikum“ ist gehacktes Kraut, kein Hackfleisch.
-            if group.nounKeys.contains(key) && index + 1 < segment.count
-                && group.nounStops.contains(where: { wordMatches(segment[index + 1], $0, compound: true) }) {
-                continue
+            // Lauf 10 (X6): „Gehacktes Basilikum“ ist gehacktes Kraut, kein Hackfleisch. Lauf 13 (AC5): jedes
+            // Lebensmittel-Wort danach („gehackte Schalotten“, „gehackte Haselnüsse“): Liste `nounStops` oder ein Suchwort
+            // einer Gruppe. Fleisch danach („Gehacktes Rind“) ist selbst ein Treffer.
+            if group.nounKeys.contains(key) && index + 1 < segment.count {
+                let following: String = segment[index + 1]
+                if group.nounStops.contains(where: { wordMatches(following, $0, compound: true) }) || isPlainFoodWord(following) {
+                    continue
+                }
             }
             let head = key.split(separator: " ").first.map(String.init) ?? key
             // Lauf 8 (U1): Ein Bindestrich-Teil zählt wie das Wort allein („Joghurt-Bowl“ im Titel nach „Sojajoghurt“).
@@ -596,14 +612,18 @@ struct FoodLexicon {
             }
             var exempted: Bool = noted || isExempt(checked, index, key: key, group: group, allergy: allergy)
             let byMarker: Bool = exempted && !hasPlantNeighbor(checked, index, key: key, group: group)
+            var byKeyMarker: Bool = false
             if !exempted, let extra: [String] = group.keyMarkers[key],
                hasKeyMarker(segment, index, key: key, extra: extra, note: note) {
                 exempted = true
+                byKeyMarker = true
             }
             let afterArticle: Bool = (index > 0 && articles.contains(segment[index - 1]))
                 || (index > 1 && articles.contains(segment[index - 2]))
-            return Hit(key: key, exempted: exempted, bare: bare, word: token, afterArticle: afterArticle,
-                       referable: group.keyMarkers[key] != nil, byMarker: byMarker)
+            var hit = Hit(key: key, exempted: exempted, bare: bare, word: token, afterArticle: afterArticle,
+                          referable: group.keyMarkers[key] != nil, byMarker: byMarker)
+            hit.byKeyMarker = byKeyMarker
+            return hit
         }
         return nil
     }
@@ -640,8 +660,13 @@ struct FoodLexicon {
     /// Lauf 8 (U4, U8): Beiwort nur für dieses Suchwort („Gemüsebrühe“, „vegetable stock“, „bouillon de légumes“,
     /// „Spinat-Ricotta-Maultaschen“, „Brühe (Gemüse)“).
     func hasKeyMarker(_ segment: [String], _ index: Int, key: String, extra: [String], note: [String]) -> Bool {
-        var candidates: [String] = [segment[index]]
-        for piece: Substring in segment[index].split(separator: Character("-")) where !piece.isEmpty { candidates.append(String(piece)) }
+        let token: String = segment[index]
+        var single: [String] = []
+        for marker: String in extra where !marker.contains(" ") { single.append(marker) }
+        // Lauf 13 (AA4, AA6): Beiwörter mit Bindestrich („puten-schnitzel“, „soja-pudding“) gelten für das ganze Wort; der
+        // Bindestrich wird nicht weggelassen, denn „Mandel-Milchreis“ (Milchreis mit Mandeln) ist nicht „Mandelmilchreis“.
+        var candidates: [String] = [token]
+        for piece: Substring in token.split(separator: Character("-")) where !piece.isEmpty { candidates.append(String(piece)) }
         if index > 0 { candidates.append(segment[index - 1]) }
         let next: Int = index + key.split(separator: " ").count
         if next < segment.count {
@@ -649,7 +674,13 @@ struct FoodLexicon {
             if prepositions.contains(segment[next]) && next + 1 < segment.count { candidates.append(segment[next + 1]) }
         }
         candidates += note
-        return candidates.contains { startsWithAny($0, extra) }
+        if candidates.contains(where: { startsWithAny($0, single) }) { return true }
+        // Lauf 13 (AC3, AA6): Wendungen direkt nach dem Suchwort („Tatar von der Tomate“, „Pudding mit Hafermilch“);
+        // „Tatar mit Tomaten“ bleibt ein Treffer (keine solche Wendung).
+        for marker: String in extra where marker.contains(" ") && next < segment.count {
+            if phrase(marker, at: next, in: segment) { return true }
+        }
+        return false
     }
 
     /// Lauf 8 (U1): Merkmal am ganzen Wort mit Bindestrich, an einem seiner Teile oder direkt daneben.
@@ -957,18 +988,39 @@ enum RecipeSafety {
 
     /// Gespeichertes Rezept mit den heutigen Angaben neu geprüft: Ernährung oder Allergien können sich seit dem Speichern
     /// geändert haben (Fragebogen neu). Hinweise wie auf den Rezeptkarten, leer, wenn alles passt.
+    /// Lauf 13 (AC1): Reihenfolge Allergie-Treffer, Ernährungs-Konflikt, Hinweis „eingeschränkt“. Sind Allergie- und
+    /// Ernährungs-Prüfung beide eingeschränkt, steht das in einem Satz (`limitedNote(allergy:diet:language:)`): Karten und
+    /// Start-Empfehlung zeigen nur den ersten Hinweis (`note`), sonst fiele der zweite still weg.
     static func warnings(for idea: RecipeIdea, diet: String?, allergies: [String], language: String = AppLanguage.current) -> [String] {
         var result: [String] = []
-        let conflicts: [String] = DietCheck.conflicts(in: idea, diet: diet, language: language)
-        if !conflicts.isEmpty { result.append(T("recipe.dietWarn", conflicts.joined(separator: ", "))) }
         let hits: [String] = AllergyCheck.hits(in: idea, allergies: allergies, language: language)
         if !hits.isEmpty {
             let names: [String] = hits.map { T("q.allergies.\($0)") }
             result.append(T("recipe.allergyWarn", names.joined(separator: ", ")))
         }
-        if AllergyCheck.isLimited([idea], allergies: allergies) { result.append(AllergyCheck.limitedNote(language: language)) }
-        if DietCheck.isLimited([idea], diet: diet) { result.append(DietCheck.limitedNote(language: language)) }
+        let conflicts: [String] = DietCheck.conflicts(in: idea, diet: diet, language: language)
+        if !conflicts.isEmpty { result.append(T("recipe.dietWarn", conflicts.joined(separator: ", "))) }
+        let allergyLimited: Bool = AllergyCheck.isLimited([idea], allergies: allergies)
+        let dietLimited: Bool = DietCheck.isLimited([idea], diet: diet)
+        if let limited: String = limitedNote(allergy: allergyLimited, diet: dietLimited, language: language) { result.append(limited) }
         return result
+    }
+
+    /// Lauf 13 (AC1): ein Satz für „eingeschränkt“: Allergie, Ernährung oder beides; `nil`, wenn nichts eingeschränkt ist.
+    static func limitedNote(allergy: Bool, diet: Bool, language: String) -> String? {
+        switch (allergy, diet) {
+        case (true, true):
+            return FoodLexicon.supported.contains(language) ? T("result.checks.unreported") : T("result.checks.limited")
+        case (true, false): return AllergyCheck.limitedNote(language: language)
+        case (false, true): return DietCheck.limitedNote(language: language)
+        case (false, false): return nil
+        }
+    }
+
+    /// Lauf 13 (AC1): Der eine Hinweis auf Karte und Start-Empfehlung: Allergie-Treffer vor Ernährungs-Konflikt vor
+    /// „eingeschränkt“ (beides in einem Satz). Ein Treffer oder Konflikt warnt schon; nichts davon fällt still weg.
+    static func note(for idea: RecipeIdea, diet: String?, allergies: [String], language: String = AppLanguage.current) -> String? {
+        warnings(for: idea, diet: diet, allergies: allergies, language: language).first
     }
 
     /// Antworten aus dem Fragebogen.

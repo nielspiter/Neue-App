@@ -189,6 +189,12 @@ final class SavedRecipe {
         return RecipeSafety.warnings(for: idea, diet: diet, allergies: allergies, language: recipeLanguage)
     }
 
+    /// Lauf 13 (AC1): der eine Hinweis auf Karte und Start-Empfehlung (`RecipeSafety.note`), `nil`, wenn alles passt.
+    func note(diet: String?, allergies: [String]) -> String? {
+        guard let idea else { return nil }
+        return RecipeSafety.note(for: idea, diet: diet, allergies: allergies, language: recipeLanguage)
+    }
+
     /// Lauf 6 (Q8): Nach dem Kochen abbuchen, in der Sprache des Rezepts (`Pantry.usedBy`): „Pierś z kurczaka“ bucht den
     /// Vorrat „kurczak“ ab, auch wenn das iPhone inzwischen auf Englisch steht.
     func usedPantry(in open: [PantryItem]) -> [PantryItem] {
@@ -1108,7 +1114,44 @@ enum RestlosKeys {
 
 /// Der Speicher der App: dieselben Modelle in der App (`RestlosApp`) und in den Tests.
 enum RestlosStore {
+    static var models: [any PersistentModel.Type] { RestlosSchemaV1.models }
+
+    /// Lauf 13: Speicher mit Fassungsnummer (`RestlosSchemaV1`) und Umzugsplan (`RestlosMigrationPlan`), damit künftige
+    /// Updates die Daten Schritt für Schritt umziehen statt sie nicht mehr zu öffnen.
+    static var schema: Schema { Schema(versionedSchema: RestlosSchemaV1.self) }
+
+    /// Speicher der App. Ein Speicher mit einem älteren Modell (etwa ohne `language`, `openedAt`, `rescuedCount`) passt zu
+    /// keiner Fassung im Plan: Dann öffnet er wie bisher ohne Plan (leichter Umzug durch SwiftData), und nur wenn auch das
+    /// scheitert, startet die App mit einem leeren Speicher im Arbeitsspeicher (die Datei bleibt unberührt liegen).
+    static func makeContainer() -> ModelContainer {
+        let current: Schema = RestlosStore.schema
+        if let container = try? ModelContainer(for: current, migrationPlan: RestlosMigrationPlan.self,
+                                               configurations: ModelConfiguration(schema: current)) {
+            return container
+        }
+        if let container = try? ModelContainer(for: current, configurations: ModelConfiguration(schema: current)) {
+            return container
+        }
+        let memory = ModelConfiguration(schema: current, isStoredInMemoryOnly: true)
+        do {
+            return try ModelContainer(for: current, configurations: memory)
+        } catch {
+            fatalError("Speicher nicht verfügbar: \(error)")
+        }
+    }
+}
+
+/// Lauf 13: Fassung 1 des Speichers, genau die Modelle von heute (Namen unverändert). Ändert ein Update die Modelle,
+/// kommt eine `RestlosSchemaV2` mit eigenen Modelltypen dazu und in `RestlosMigrationPlan` eine Umzugsstufe von 1 auf 2.
+enum RestlosSchemaV1: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
     static var models: [any PersistentModel.Type] { [SavedRecipe.self, PantryItem.self, ShoppingItem.self] }
+}
+
+/// Lauf 13: Umzugsplan. Heute nur Fassung 1, noch keine Stufe.
+enum RestlosMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] { [RestlosSchemaV1.self] }
+    static var stages: [MigrationStage] { [] }
 }
 
 /// Rezepte einer Auswertung behalten, ohne sie doppelt anzulegen.

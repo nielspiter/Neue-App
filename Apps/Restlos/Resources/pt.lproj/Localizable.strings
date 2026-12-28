@@ -243,6 +243,8 @@
 "result.allergy.unreported" = "Verificação de alergias limitada: a IA não indicou alergénios, só se verificou com palavras de pesquisa. Verifica tu cada ingrediente.";
 "result.diet.limited" = "Verificação de dieta limitada: não há palavras de pesquisa para o teu idioma e a IA não indicou ingredientes de origem animal. Verifica tu cada ingrediente.";
 "result.diet.unreported" = "Verificação de dieta limitada: a IA não indicou ingredientes de origem animal, só se verificou com palavras de pesquisa. Verifica tu cada ingrediente.";
+"result.checks.limited" = "Verificação de alergias e dieta limitada: não há palavras de pesquisa para o teu idioma e a IA não indicou nem alergénios nem ingredientes de origem animal. Verifica tu cada ingrediente.";
+"result.checks.unreported" = "Verificação de alergias e dieta limitada: a IA não indicou nem alergénios nem ingredientes de origem animal, só se verificou com palavras de pesquisa. Verifica tu cada ingrediente.";
 "home.cook" = "Cozinhar algo com isto";
 "saved.delete" = "Apagar receita";
 "home.cook.hint" = "Abre a câmara; o que expira em breve segue como pista.";

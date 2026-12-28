@@ -243,6 +243,8 @@
 "result.allergy.unreported" = "Contrôle des allergies limité : l'IA n'a indiqué aucun allergène, seuls des mots de recherche ont été vérifiés. Vérifie toi-même chaque ingrédient.";
 "result.diet.limited" = "Contrôle du régime limité : il n'y a pas de mots de recherche pour ta langue et l'IA n'a indiqué aucun ingrédient d'origine animale. Vérifie toi-même chaque ingrédient.";
 "result.diet.unreported" = "Contrôle du régime limité : l'IA n'a indiqué aucun ingrédient d'origine animale, seuls des mots de recherche ont été vérifiés. Vérifie toi-même chaque ingrédient.";
+"result.checks.limited" = "Contrôle des allergies et du régime limité : il n'y a pas de mots de recherche pour ta langue et l'IA n'a indiqué ni allergène ni ingrédient d'origine animale. Vérifie toi-même chaque ingrédient.";
+"result.checks.unreported" = "Contrôle des allergies et du régime limité : l'IA n'a indiqué ni allergène ni ingrédient d'origine animale, seuls des mots de recherche ont été vérifiés. Vérifie toi-même chaque ingrédient.";
 "home.cook" = "Cuisiner avec ça";
 "saved.delete" = "Supprimer la recette";
 "home.cook.hint" = "Ouvre l'appareil photo ; ce qui doit partir vite est transmis comme indice.";

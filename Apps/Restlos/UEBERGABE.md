@@ -1,11 +1,12 @@
 # Restlos: Übergabe
 
 ## Bis fertig fehlt nur noch (Inhaber/Steuerung/Kern)
-Stand Lauf 12 (Design). App-seitig ist nichts Bekanntes offen; offen ist nur, was die App nicht selbst erledigen kann.
-- **Steuerung:** Mac-Bau, Tests (jetzt 185 + 9 neue `testLauf12Design…`) und Bildschirmfotos in der CI anstoßen und
-  prüfen (Lauf 12 ohne CI-Lauf, `[skip ci]`). Am Bild nachsehen: Start/Gerettet/Rezept ohne Inhalt unter Knopf und
-  Leiste (M1/M3/M5), Zahlen auf „Gerettet“ (M2), neue Zeichnung leerer Kühlschrank (M6), Datenschutz-Satz Seite 1 in
-  einer Zeile (M10; falls er bei 40 Zeichen doch umbricht, nur noch kürzen).
+Stand Lauf 13 (Funktion). App-seitig ist nichts Bekanntes offen; offen ist nur, was die App nicht selbst erledigen kann.
+- **Steuerung:** Mac-Bau, Tests (jetzt 194 + 10 neue `testLauf13…`) und Bildschirmfotos in der CI anstoßen und prüfen
+  (Lauf 12 und 13 ohne CI-Lauf, `[skip ci]`). Erster Bau mit `VersionedSchema`/`SchemaMigrationPlan` (Lauf 13): rot
+  wird er am ehesten in `testLauf13SchemaVersionOne` oder an den Signaturen in `Models.swift`. Am Bild nachsehen:
+  Start/Gerettet/Rezept ohne Inhalt unter Knopf und Leiste (M1/M3/M5), Zahlen auf „Gerettet“ (M2), neue Zeichnung leerer
+  Kühlschrank (M6), Datenschutz-Satz Seite 1 in einer Zeile (M10; falls er bei 40 Zeichen doch umbricht, nur noch kürzen).
 - **Steuerung (Proxy, P3):** den veröffentlichten Proxy mit `allergens` und `animal_products` je Rezept ausliefern; bis
   dahin stehen die Hinweise „Allergie-Prüfung eingeschränkt“ und neu „Ernährungs-Prüfung eingeschränkt“ bei jeder
   Auswertung. Dazu die neuen Wörter aus X1/AA1–AA3 in die Allergen-Hinweise des Prompts übernehmen.
@@ -17,6 +18,61 @@ Stand Lauf 12 (Design). App-seitig ist nichts Bekanntes offen; offen ist nur, wa
   Hauptknopf. Aus Lauf 12 dazu M7 Bezahlseite bei größter Schrift, M8 Weiß/SF auf Kern-Bildschirmen (Fragebogen,
   Zustimmung, Bezahlseite), M9 Auswahl im 2er-Raster, M10 Kern-Teil Fortschrittsbalken des Fragebogens.
 - **Bild nötig:** K12 (Menüleiste) am Bildschirmfoto der CI nachsehen.
+- **Prüfer (Entscheidung):** „Kokos-Pudding“ ist jetzt wie „Kokospudding“ ein Treffer (AC2 verlangt Merkmal; AA6-Rest
+  nannte es frei) und „panieren“ im Schritt zählt nicht mehr (AC4); beides zur sicheren bzw. vom Prüfer verlangten Seite,
+  bei Bedarf umkehren.
+
+## Prüfrunde 28.12., Lauf 13
+
+Grundlage: Nachprüfung Lauf 11/12 Funktion (AC1–AC6, AA4-/AA6-Rest, M12-Rest, Fleischwörter), Stand 1e94299ed (CI grün,
+194 Tests). Kern unverändert, kein CI-Lauf angestoßen. Nachbau `py32/port.py` (aus py30, Regeln wie unten nachgezogen):
+alle Proben py19…py32 alt/neu verglichen (3998 Proben, 77 Unterschiede, alle beabsichtigt wie unten), alle
+Literal-Kombinationen aus RestlosTests alt/neu (1,2 Mio. Aufrufe; Unterschiede nur in den neuen `testLauf13…`, in
+Schritt-Kombinationen von Lauf 11 AA4 und bei „ossobuco“ deutsch in Lauf 6 Q6, keine bestehende Zusicherung außer den drei
+mit Kommentar geänderten), Lauf-11-Listen 259/259, Lauf-13-Listen 234/234, Vorrats-Abgleich 262/262 gleich.
+
+### Geändert
+- **AC1 (stille Entwarnung):** `RecipeSafety.warnings` ordnet Allergie-Treffer, Ernährungs-Konflikt, „eingeschränkt“; sind
+  Allergie- und Ernährungs-Prüfung beide eingeschränkt, steht das in einem Satz (`result.checks.unreported`/`.limited`,
+  8 Sprachen). Karte (`RecipeDetailView`) und Start-Empfehlung (`HomeRecommendation.note`) nehmen `RecipeSafety.note`.
+- **AC2:** neues Suchwort `milchreis` (streng): „Dinkelmilchreis“, „Mandel-Milchreis“, „Kokos-Milchreis“ sind Treffer;
+  frei nur mit Pflanzenmilch im Wort („Kokosmilchreis“, „Mandelmilch-Milchreis“), „mit Kokosmilch“ oder Merkmal.
+  „Mandelpudding“, „Kokospudding“ aus den Beiwörtern von `pudding` genommen (Test Lauf 11 AA6 mit Kommentar angepasst).
+- **Fleischwörter:** Nürnberger, Thüringer, Knacker, Debrecziner/Debreziner, Schaschlik, Saltimbocca, Ossobuco/Osso buco,
+  Köttbullar, Falscher Hase, Zunge, Niere (nur Wortanfang: „garnieren“, „marinieren“, „panieren“ enden auf „nieren“),
+  Talg, Schäufele/Schäuferla, Presskopf. Fehlfreunde: Nürnberger Lebkuchen, Thüringer Klöße/Blechkuchen, Katzenzunge,
+  Nierenbohne, Nussknacker, Knackerbse, Gemüse-/Obst-/Frucht-/Halloumi-/Käse-/Paneer-Schaschlik, Schaschlikspieß/-soße.
+- **AC5:** „gehackte“ vor einem Lebensmittel ist kein Hack: `nounStops` um 50 Wörter erweitert, dazu jedes Suchwort einer
+  Gruppe (`isPlainFoodWord`, ohne Akzent-Suchwörter: „brät“ steckt in „anbraten“). „Gehacktes und Zwiebeln“ bleibt Fleisch.
+- **AC3:** `tatar` in `ingredientOnly`; Beiwörter für `tatar` (Gemüse davor, im Wort, „von der/vom/von/aus <Gemüse>“).
+  `keyMarkers` können jetzt Wendungen direkt nach dem Suchwort sein. „Tatar mit Tomaten“, „Tatar vom Rind“ bleiben Treffer.
+- **AC4:** `panier`, `panade` in `ingredientOnly` (Test Lauf 11 AA4 „coated“ mit Kommentar angepasst: Panade jetzt in den
+  Zutaten).
+- **AC6:** Zucker-/Schoko-/Schokoladen-/Regenbogenstreusel (ganze Wörter; „Schokostreuselkuchen“ bleibt), „bunte
+  Streusel“, Tortenschmuck/-deko, Berliner Currywurst/Weiße/Art ohne Gluten; Reispapier-Frühlingsrollen („aus/in
+  Reispapier“) frei. Kebabgewürz, Zucchini-/Kohlrabi-Geschnetzeltes, Gemüseaufschnitt, Wiener Grießnockerl, Wiener Luft
+  ohne Fleisch; Wiener Zwiebelrostbraten bleibt Fleisch.
+- **AA4-/AA6-Rest:** Beiwörter mit Bindestrich („puten-schnitzel“, „soja-pudding“, „mandelmilch-pudding“ …) und „natur“
+  für Schnitzel; ein so harmloses ganzes Wort deckt seine Bindestrich-Teile (`Hit.byKeyMarker`). „Pudding mit/aus
+  Hafermilch“ (und andere Pflanzenmilch) frei. Der Bindestrich wird bewusst nicht weggelassen („Mandel-Milchreis“ ≠
+  „Mandelmilchreis“).
+- **M12-Rest:** `AmountStep`: keine Spanne („2-3“, „2–3“); zwischen 1 und mehr nur ohne Wort oder mit Einheit, die gleich
+  bleibt (`sameInPlural`: g, kg, ml, l, Stück, Bund, EL, TL …). „1 Schale“ + → kein Knopf (Test Lauf 12 mit Kommentar).
+- **SwiftData:** `RestlosSchemaV1` (Fassung 1.0.0, Modelle unverändert) und `RestlosMigrationPlan` (noch ohne Stufe);
+  `RestlosStore.makeContainer()` öffnet mit Plan, sonst wie bisher ohne Plan, sonst leer im Arbeitsspeicher (Datei bleibt).
+
+### Bewusst so
+- „Kokos-Pudding“ ist ein Treffer (wie „Kokospudding“, AC2), obwohl AA6-Rest es frei nannte.
+- „Gehackte frische Kräuter“ (Beiwort dazwischen) bleibt wie vorher Fleisch; nur das direkt folgende Wort zählt.
+- „Wiener Grießnockerlsuppe“ bleibt Fleisch (Rindsuppe).
+
+### Kompilier-Risiken (kein Mac)
+- `VersionedSchema`/`SchemaMigrationPlan` mit Modellen außerhalb des Schema-Typs; `Schema(versionedSchema:)`,
+  `ModelContainer(for:migrationPlan:configurations:)`, `Schema.Version(1, 0, 0)` als `Equatable` im Test.
+- `testLauf13SchemaVersionOne`: Speicher ohne Fassung angelegt, mit Plan geöffnet (zur Laufzeit; schlägt das fehl, öffnet
+  die App ihn über den zweiten Weg ohne Plan).
+- `RestlosApp`: `private let container` mit Startwert neben eigenem `init()`.
+- `Hit` hat ein neues Feld mit Standardwert (`byKeyMarker`), weiter mit dem gleichen Initialisierer gebaut.
 
 ## Prüfrunde 28.12., Lauf 12 Design
 

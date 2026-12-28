@@ -243,6 +243,8 @@
 "result.allergy.unreported" = "Allergiecontrole beperkt: de AI noemde geen allergenen, er is alleen met zoekwoorden gecontroleerd. Controleer elk ingrediënt zelf.";
 "result.diet.limited" = "Dieetcontrole beperkt: er zijn geen zoekwoorden voor je taal en de AI noemde geen dierlijke ingrediënten. Controleer elk ingrediënt zelf.";
 "result.diet.unreported" = "Dieetcontrole beperkt: de AI noemde geen dierlijke ingrediënten, er is alleen met zoekwoorden gecontroleerd. Controleer elk ingrediënt zelf.";
+"result.checks.limited" = "Allergie- en dieetcontrole beperkt: er zijn geen zoekwoorden voor je taal en de AI noemde geen allergenen en geen dierlijke ingrediënten. Controleer elk ingrediënt zelf.";
+"result.checks.unreported" = "Allergie- en dieetcontrole beperkt: de AI noemde geen allergenen en geen dierlijke ingrediënten, er is alleen met zoekwoorden gecontroleerd. Controleer elk ingrediënt zelf.";
 "home.cook" = "Hier iets van koken";
 "saved.delete" = "Recept verwijderen";
 "home.cook.hint" = "Opent de camera; wat snel op moet, gaat als hint mee.";

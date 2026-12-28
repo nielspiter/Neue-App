@@ -23,7 +23,8 @@ enum HomeRecommendation {
 
     /// Hinweis auf der Zeile der Empfehlung (z. B. „Allergie-Prüfung eingeschränkt“), sonst `nil`.
     static func note(_ recipe: SavedRecipe, diet: String?, allergies: [String]) -> String? {
-        recipe.warnings(diet: diet, allergies: allergies).first
+        // Lauf 13 (AC1): ein Satz, auch wenn Allergie- und Ernährungs-Prüfung beide eingeschränkt sind.
+        recipe.note(diet: diet, allergies: allergies)
     }
 }
 

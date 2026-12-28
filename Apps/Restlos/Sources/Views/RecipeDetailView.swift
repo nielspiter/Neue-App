@@ -643,7 +643,8 @@ struct SavedRecipesView: View {
 
     /// J11: Passt ein gespeichertes Rezept nicht mehr zu Ernährung oder Allergien, steht es auf der Karte.
     private func warning(_ recipe: SavedRecipe, diet: String?, allergies: [String]) -> String? {
-        recipe.warnings(diet: diet, allergies: allergies).first
+        // Lauf 13 (AC1): ein Satz, Allergie-Treffer vor Ernährungs-Konflikt (`RecipeSafety.note`).
+        recipe.note(diet: diet, allergies: allergies)
     }
 
     private func delete(_ recipe: SavedRecipe) {
