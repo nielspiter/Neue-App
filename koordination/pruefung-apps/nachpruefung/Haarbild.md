@@ -166,9 +166,9 @@ Die Zahlen des Bauers stimmen. „Unter 10 %“ gilt aber nur bis zur Streuung 0
 | Regel | 0,6 / 0,4 | 0,75 / 0,5 | mit Ausreißern |
 |---|---|---|---|
 | Heute | 1,6 / 93 / 56 % | 8,3 / 88 / 58 % | 20 / 86 / 59 % |
-| Erste zwei gegen letzte zwei, ab 2 Punkten | 16,6 / 99 / – | 39,9 / 98 / 84 % | 49 / 95 / 82 % |
+| Erste zwei gegen letzte zwei, ab 2 Punkten | 16,6 / 99 / 87 % | 39,9 / 98 / 84 % | 49 / 95 / 82 % |
 | Erste zwei gegen letzte zwei, ab 2,5 | 3,2 / 94 / 66 % | 12,6 / 92 / 66 % | 28 / 90 / 67 % |
-| Erste zwei gegen letzte zwei, ab 3 | 0,3 / 81 / 41 % | 2,9 / 79 / 45 % | – |
+| Erste zwei gegen letzte zwei, ab 3 | 0,3 / 81 / 41 % | 2,9 / 79 / 45 % | 13 / 78 / 48 % |
 | **Ab Check 4 zwei gegen zwei ab 3, ab Check 6 drei gegen drei ab 2** | 1,6 / 98 / 64 % | 7,7 / 96 / 64 % | 20 / 93 / 64 % |
 
 **Empfehlung:** Zwei gegen zwei allein ist hier nicht klar besser als heute: Es erkennt mehr, meldet aber auch mehr falsch. Besser ist die letzte Zeile: gleich wenige Falschmeldungen, dafür wird minus 3 zu 96 statt 88 % und minus 2 zu 67 statt 53 % erkannt (0,75 / 0,5). Über 13 Checks steigt der langsame Rückgang von 83 auf 90 %. Nachteil: Ein sehr großer Sprung kann frühestens am vierten statt am dritten Check gemeldet werden. Das ist eine Verbesserung, kein Mangel. Endgültig erst nach echten Doppelfotos festlegen.
