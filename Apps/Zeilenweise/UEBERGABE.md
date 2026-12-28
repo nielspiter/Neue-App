@@ -7,7 +7,7 @@
 - **Spalten:** Jede Zeile hat `left` und `right` (Rezept Fassung 3). Die Werte sind geschätzt: `ColumnPlace` (`Sources/Columns.swift`) erkennt
   damit nur, ob daneben eine Spalte steht, und trennt an der Lücke. Ohne Nachbarspalte bleibt die ganze Breite. Ohne Lage werden Wörter nur markiert, wenn sie sicher passen (`WordLayout.find`).
 - **Lesestelle:** Die Rechnung „Rollstand zu Zeile“ steht ohne Ansicht in `Sources/ReadingFollow.swift` (`ReadingFollowTests`); mit echter
-  Ansicht gibt es genau einen Test. Die App wird auch in Debug optimiert gebaut (`project.yml`), sonst dauert das Freistellen je Zeile Sekunden.
+  Ansicht gibt es genau einen Test. Die App wird auch in Debug optimiert gebaut (`project.yml`), weil das Freistellen sonst auf dem GitHub-Mac zu lange dauert.
 - **Entwurf:** Eine frische Lesung liegt sofort in `DraftStore` und wird nach einem Neustart angeboten (`Sources/Draft.swift`).
 - Ohne KI-Adresse zeigt die App eine ehrliche Meldung; das Beispiel als Ergebnis gibt es nur noch in Fotoläufen.
 - **Vor dem Hochladen:** Rezept `zeilenweise` (Fassung 3) auf den Sammelzweig bringen und veröffentlichen. `zeilenweise_uebersetzen` nicht.
