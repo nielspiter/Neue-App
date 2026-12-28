@@ -101,3 +101,6 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Der Inhaber braucht dafür immer einen einfachen Link. Links: `UEBERGABE_ZUGAENGE.md`, Anleitung: `leitstand/README.md`.
 - Was ein Zugang entwickelt, muss der andere genauso können und wissen (umgekehrt ebenso). Zugang 1 soll das ab Mittwoch, 30.12.2026, 11 Uhr Wien, verwenden.
 - Der Inhaber will alle Apps auch auf seinem Mac haben (Simulator, in Xcode „DeviceHub“, iPhone 18 Pro): 58 von 59 sind drauf, Homevia fehlt (braucht das Werkzeug Go). Kurz vor dem Verkauf will er die Ablage auf privat umstellen; dann laufen die Tests auf seinem Mac.
+
+## Kein KI-Look (28.12.2026, bindend)
+„Alles, was sloppy aussieht und irgendwie billig, sollte überarbeitet werden.“ Jede App soll hochwertig, menschlich und eigen wirken, nicht wie aus einer KI. Maßstab, Noten je App und Ideen: `pruefung-apps/KI_LOOK.md`. Ziel höchstens 2 von 10. Schwächste zuerst; vor jedem Umbau den neuesten Bau ansehen, viele Fotos sind alt.
