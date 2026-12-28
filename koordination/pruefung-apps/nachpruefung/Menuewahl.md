@@ -217,3 +217,84 @@ Schwangerschaft und halal bietet die App nicht an.
 - **Wartet auf den Inhaber:** Name und Anschrift auf der Datenschutzseite.
 
 **Reihenfolge für den Bau:** M1 und M2 zusammen, dann K-b und K-c, danach K-a mit Test, zuletzt K-d bis K-f. K8 vor der Test-App.
+
+# 28.12., Funktion nach Lauf 2
+
+Stand `2bfdcfdb943517add6fe92882969efb5c936cfae`, verglichen mit `08c351a89`. Eigene Notizen vor dem Öffnen von Bericht und Code geschrieben, dann unter Linux gegen den echten Code gerechnet.
+
+**Urteil: nicht bestanden, 1 mittel, 5 klein.** M2 und die sechs kleinen Funde sind behoben. M1 ist in der App richtig gelöst, hängt aber ganz am Vermittlungsdienst: Kommt die Notiz von dort nicht zurück, schweigt die App.
+
+## 1. M1, Notiz: eigene Messung (62 Notizen, acht Sprachen)
+
+| Gruppe | Nur Gerät, KI meldet nichts | KI sagt fälschlich „harmlos“ |
+|---|---|---|
+| Allergie, auch andere Personen und Tippfehler (35) | 35 fragen | 34 fragen |
+| Schwangerschaft (5) | 5 fragen | 5 fragen |
+| Vegan, vegetarisch, Schwein, halal (4) | 4 fragen | 4 fragen |
+| Harmlos oder verneint (18) | 6 fragen unnötig | 0 fragen |
+
+- **Richtige Zutat:** 32 von 33 Allergie-Notizen mit bekannter Zutat werden genau erkannt. Ausnahme „Kind reagiert auf Ei“: bleibt „erst fragen“, nur bei falscher Entwarnung der KI still (K-1).
+- **Verneinung stimmt:** „Keine Allergien“ bleibt ruhig, „Keine Allergien außer Sellerie“ und „Keine Allergie gegen Milch, aber gegen Nüsse“ nennen genau das Richtige.
+- **Harmlos ohne Meldung der KI:** „Heute Lust auf Fisch“, „höchstens 15 Euro“, „We delen met zijn tweeën“ und drei weitere zeigen „erst fragen“. Mit richtiger Meldung ist das weg, also kein Dauerzustand.
+- Frage auf der Bestellkarte, Verlauf und „Ins Profil übernehmen“ (nur auf Knopfdruck) sind stimmig.
+
+### M1-Rest, mittel: Die App liest die eigene Notiz erst nach dem Umweg über den Dienst
+- **Am Kern nachgelesen:** Die Aussage des Bauers stimmt. Der Text liegt als private Angabe im Ablauf (`ScanFlow.swift` 284), geht nur in die Anfrage (657, 658) und steht nicht in `ScanResult`. In `ScanFailure` (204) steht er schon, die App bekommt ihn also nur beim Scheitern. Auf hebc7k ist es genauso.
+- **Folge:** Technisch nötig ist der Umweg nicht. Auf hebc7k steht heute eine Anweisung ohne Notiz und ohne `note_check`. Damit zeigt „Meine Tochter hat eine Nussallergie“ bei leerem Profil nur „Passt super“ (nachgerechnet). Mit Fassung 2 rettet nur die Rückfrage der KI. Die App kann nicht merken, dass die Notiz verloren ging.
+- **Auch mit Fassung 3:** Der Dienst kürzt auf 300 Zeichen (`index.ts`, `MAX_CONTEXT_VALUE`), das Eingabefeld hat keine Grenze. Eine Allergie am Ende einer langen Notiz fehlt dann bei der KI und in der Rückgabe. Selten.
+- **Lösung:** Der Kern gibt den Text im Ergebnis mit, wie schon beim Scheitern: ein Feld `userDescription` in `ScanResult` und eine Zeile beim Erzeugen. Andere Apps merken nichts davon. Menüwahl liest es sofort, die Rückgabe des Dienstes bleibt als zweite Quelle. Das gehört in den Kern-Strang, nicht in den App-Zweig.
+- **Bis dahin Bedingung:** Fassung 3 muss veröffentlicht sein, bevor eine Test-App hinausgeht.
+- **Test:** Antwort ohne `user_note` und ohne `note_check`, Notiz mit Nussallergie: Warnung, Frage, Pesto fliegt raus. Notiz mit 350 Zeichen und Allergie am Ende ebenso.
+
+## 2. M2, eine Regel: bestanden
+
+- Alle 15 Einschränkungen, bekannt und unbekannt, Karte italienisch, türkisch und deutsch: **0 Fehler**. Gefunden fliegt raus, sonst „erst fragen“ und eine Frage auf der Karte. „Passt“ steht nie allein. Feste Frage zu Schwein in acht Sprachen vorhanden.
+
+**Ist die App noch nützlich?** Vier gewöhnliche Karten mit 48 Gerichten, KI meldet nichts:
+
+| Angabe | Aussortiert | Bleibt mit „erst fragen“ |
+|---|---|---|
+| keine | 0 | 0, normales Lob bei allen 48 |
+| vegetarisch | 20 | 28 |
+| vegan | 28 | 20 |
+| Gluten | 17 | 31 |
+| Laktose | 12 | 36 |
+| Ei | 9 | 39 |
+| Fisch und Meeresfrüchte | 8 | 40 |
+| Nüsse | 0 | 48 |
+| Schwein | 2 | 46 |
+
+Ja, noch nützlich: Ohne Einschränkung ändert sich nichts, mit Einschränkung sortiert die App weiter und schreibt die Frage. Der Preis: Mit Einschränkung steht „erst fragen“ an **jedem** übrigen Gericht. Bei Allergien ist das richtig, bei Ernährung manchmal zu viel (K-2).
+
+## 3. Kleine Funde der letzten Runde
+
+| Fund | Ergebnis | Beleg |
+|---|---|---|
+| K-a Neues Foto | bestanden, mit Test | nachgerechnet: eigener Name, Wahl, Bewertung und Zeit bleiben, auch beim zweiten neuen Foto. Der Test prüft `Visit.ersetzt`; Löschen und Speichern in der Ansicht nur gelesen, in Ordnung |
+| K-b „free range“ | bestanden | Walnüsse und Lachs werden erkannt |
+| K-c Wörter | bestanden | alle 108 Legendenwörter richtig |
+| K-d „Veggie“ | bestanden | zählt bei Allergien nicht mehr |
+| K-e Fehlalarme | bestanden | vier genannte weg; von 52 bleiben 2 gesuchte |
+| K-f Gerichte | bestanden | 110 von 112 und 41 von 42. Kein Maß für neue Gerichte, der Bauer kannte die Fehlliste |
+
+## 4. Kleine Punkte neu
+
+- **K-1:** „reagiert auf“ und Ähnliches gilt nicht als Verdacht. Als Allergiewort aufnehmen.
+- **K-2:** „Vegane Gemüsebowl“ bei vegan zeigt „vegan bei allen Gerichten unklar“, obwohl es auf der Karte steht. Bei vegan und vegetarisch das eigene Wort der Karte anerkennen, etwa „laut Karte vegan“. Nie bei Allergien.
+- **K-3:** Bei Schwein und Ernährung stehen drei Warnungen übereinander (oben, unter dem Teller, über dem Knopf). Eine kann weg. Auf den Fotos ansehen.
+- **K-4:** Eine nicht verstandene Notiz steht unübersetzt auf der Bestellkarte, etwa deutsch auf einer italienischen. Die Frage der KI hilft, wenn sie da ist. Die App sollte dem Gast sagen, dass der Text nicht übersetzt ist.
+- **K-5:** „Erbsensuppe“ wird bei „Kein Schwein“ nicht aussortiert, es bleibt „erst fragen“. Ergänzen.
+
+## 5. Tests, Bau, neue Fehler
+
+- **Alte Tests:** keiner geändert oder abgeschwächt, nur neue dazu.
+- **Neue Ansichten:** alle Swift-Dateien der App und Tests durch die Schreibprüfung, 0 Fehler. Nach `a < b, c > (…)` gesucht und die geänderten Ansichten auf Typfehler gelesen: nichts gefunden. Prüflogik unter Linux übersetzt. Einen echten Bau ersetzt das nicht.
+- **Texte:** je 304 in acht Sprachen, keiner fehlt; Textprüfung ohne Fehler. **Proxy:** 11 von 11 (Menü und Antwortsprachen).
+- **Verlorene Funktionen:** keine.
+
+## 6. Offen
+
+- **Laufstand:** 52218175432: „Übersetzungen und Proxy“ grün, App-Bau wartet. 52218175685 (Fotos) wartet. Nicht abgewartet.
+- **KI ungeprüft:** wie gut sie `note_check` füllt. **K8 offen:** Fassung 3 auf hebc7k und veröffentlichen.
+
+**Reihenfolge:** M1-Rest im Kern, dann K-1 und K-2, zuletzt K-3 bis K-5.
