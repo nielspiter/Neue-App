@@ -86,3 +86,63 @@ Pfade ohne Ordner liegen unter `Apps/Wortfang/Sources/` oder `Sources/Views/`. �
 - Güte der KI bei echten Fotos, vor allem Artikel und Geschlecht: KI ungeprüft.
 - Stimmen, Spracherkennung, Mitteilungen und Kauf (nur auf dem iPhone).
 - Wartet auf Fotos: Ergebnis mit unsicherem Wort, „Heute“ nach geschaffter Runde, Fehlerseite ohne Netz.
+
+# 28.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut. Stand `a5f19f376` (App-Änderungen in `30a11ce71`) gegen `6b0a28c45`. Nur Funktion, keine Design-Noten. Lernlogik, Speicher und Wortprüfung unter Linux gerechnet, mit den Tests des Bauers und eigenen Listen. Oberfläche gelesen, Aufbau aller Quelldateien ohne Schreibfehler eingelesen. **Mit Xcode ist dieser Stand noch nirgends gebaut:** GitHub-Lauf 52192697756 und Fotolauf 52192696943 warten (abgefragt am 28.12.).
+
+**Urteil: Funktion am Quelltext bestanden, vorbehaltlich des grünen Prüflaufs.** Kein schwerer, kein mittlerer Mangel. N1 und N2 sind behoben, K1 bis K9 ebenfalls, bei K1 bis K3 mit kleinem Rest. Neu sind fünf kleine Mängel.
+
+## 1. Die gemeldeten Mängel
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Beispiel als eigenes Ergebnis | bestanden | `DemoDaten.beispiel` ist die einzige Quelle (WortfangApp:29). Ohne Entwickler-Schalter übersetzt liefert sie auch mit `shotScan` nichts (gerechnet). Der Kern meldet dann „nicht eingerichtet“ (AnalysisClient:111); gezählt wird erst nach einem Ergebnis (ScanFlow:670–678) |
+| N2 Grund C617.1 | bestanden | PrivacyInfo.xcprivacy gelesen, beide Gründe da |
+| K1 Korrektur ändert alles Abgeleitete | bestanden mit Rest | 14 Korrekturen gerechnet: Geschlecht, Mehrzahl, Satz und die Kopie im zweiten Foto stimmen; Rest k1 |
+| K2 falsche Artikel | bestanden mit Rest | Abschnitt 2; Reste k2 und k3 |
+| K3 gleich geschriebene Wörter | bestanden mit Rest | „die Bank“ (bench, bank) und kat/kąt haben eigenen Stand; Löschen trifft nur das gemeinte; Rest k4 |
+| K4 Löschen | bestanden | Rückfrage mit „alle Fotos“ und „nur dieses“; Wischen im Foto meint nur dieses Foto |
+| K5 Antwort zählt sofort | bestanden | alle fünf Aufgabenarten rufen `onAntwort` vor der Rückmeldung; mit der letzten Antwort ist die Runde gezählt, nur einmal |
+| K6 Schließen mitten in der Runde | bestanden | nach 7 von 8 fehlt 1; nach 5 von 8 und einem gelöschten offenen Wort: 2; wieder geöffnet: 2; alles Offene gelöscht: normale Auswahl |
+| K7 Zählung je Lernsprache, alte Daten | bestanden | alte Datei mit Zeitpunkten: Runde, Serie, 20 Wörter und Stand bleiben; nur Italienisch geübt zählt nur dort; an dem Tag beide geübt: zählt wie bisher für beide |
+| K8 auch richtig, Apostroph | bestanden | „lauto“, „l uovo“; anderes Wort mit gleicher Übersetzung zählt und wird genannt |
+| K9 Datenblatt | bestanden | mit dem Versand verglichen (AnalysisClient `RequestBody`, Recipe `context`): Foto, drei Sprachen, Niveau, Land und Kennung stehen in Datenblatt und Zustimmung, 8 Sprachen. Name der App und gewählter KI-Dienst stehen nur auf der Datenschutzseite, unerheblich |
+| K10 Platzhalter Datenschutzseite | offen | braucht Angaben des Inhabers, vor dem Einreichen |
+| Wochenzahl, Dauer | bestanden | gerechnet, Tests vorhanden |
+
+## 2. Artikel und Mehrzahl mit eigener Liste
+
+- **278 richtige Alltagswörter in 8 Sprachen, 21 unnötige Rückfragen (8 %).** Die Liste enthält absichtlich viele Sonderfälle; bei gewöhnlichen Wörtern (Tasse, uovo, dito, mano, agua, huis, œuf) kam keine.
+  - Italienisch 7: chef, chalet, champagne, champignon, pneumatico, yogurt, iogurt. Diese Regel gab es schon vorher.
+  - Deutsch 8: Mehrzahl als Grundform (Möbel, Schuhe, Kirschen, Maultaschen) und Wörter ohne Artikel (Prost, Mahlzeit, Montag, Deutsch).
+  - Portugiesisch 3: o calção, o cação, o caixa. Sonst 3: las artes, l'yeuse, le onze.
+- **53 falsche Angaben, 41 erkannt, 12 übersehen.** Übersehen wird, was in sich stimmig falsch ist („der Tür“ mit „m“, „le plage“ mit „m“). Ohne Wörterbuch ist das nicht zu finden; der Text der App verspricht es auch nicht.
+- Eine Rückfrage kostet einen Tipp und ändert nichts von selbst. Kein Schaden, daher klein.
+
+## 3. Kleine Mängel
+
+| Nr. | Ablauf, Häufigkeit | Lösung und Test |
+|---|---|---|
+| k1 | Ist nur das Geschlecht falsch („der Löffel“ mit „n“, „el agua“ mit „m“), fragt die App richtig nach. Der Nutzer sieht den richtigen Artikel und tippt „Stimmt so“; das falsche Geschlecht bleibt, der Spickzettel sagt „sächlich“. Ändern lässt es sich nirgends. Ebenso „la uovo“ mit „f“, berichtigt zu „l'uovo“: Es bleibt „f.“. Selten, die KI müsste sich selbst widersprechen | Beim Bestätigen und Berichtigen ein Geschlecht, das der Prüfung widerspricht, leeren (`alsGeprueft`, `bestaetige`, `Korrektur`). Test mit den drei Wörtern |
+| k2 | „l'uovo“ und „l'orecchio“ mit „f“ und „le uova“ gehen ohne Rückfrage durch, die App lehrt „f.“. Die Ausnahme für „le …a“ greift vor dem Vergleich (Wortpruefung, `stimmig`). Das Rezept nennt „l'uovo“ ausdrücklich „m“, daher selten | In dieser Ausnahme „m“ verlangen. Test: „f“ fragt nach, „m“ nicht |
+| k3 | Unnötige Rückfragen aus Abschnitt 2 | „lo“ vor ch und pn erlauben, calção und cação als männlich führen, im Deutschen Grundform gleich Mehrzahl nicht nach Endung prüfen. Test: diese Wörter |
+| k4 | Nennt die KI zum selben Ding einmal „die Tasse“ und einmal „die Kaffeetasse“, gelten sie als zwei Wörter. Das schon gelernte beginnt im neuen Foto von vorn und steht doppelt in der Liste. Kommt vor, kostet nur doppeltes Üben | Bei gleichem Wort mit anderer Übersetzung im Ergebnis fragen „Kennst du schon?“, oder die bekannte Übersetzung an die KI geben. Test mit zwei Fotos |
+| k5 | `-seedDemo` ersetzt eigene Fotos durch Beispiele und ist nicht auf die Entwicklerfassung begrenzt (RootView:194). Für Kunden nicht erreichbar, war schon vorher so | in `#if DEBUG` setzen |
+
+## 4. Tests, Sprachen, Oberfläche
+
+- Tests des Bauers selbst gerechnet: 71, 0 rot. Nicht gerechnet: 1 neuer (braucht den Kern) und 29 alte (Bilder, Bezahlseite, Mitteilungen).
+- Alte Tests: keiner geändert, keiner entfernt. Neu 18.
+- `check_strings.py`: „Übersetzungen OK“. Neue Texte in 8 Sprachen gelesen, Platzhalter stimmen.
+- Oberfläche auf Übersetzungsfehler gelesen: Aufrufe von Runde, Ergebnis, Wort-Blatt und Szenen passen zu den neuen Angaben, alte Aufrufe sind keine übrig. Kein Fehler gefunden; den Beweis liefert erst der Lauf.
+- Kern, Proxy und gemeinsame Skripte unverändert.
+
+**Verlorene Funktionen:** keine. Wochenzahl und Dauer sind wieder da.
+
+## 5. Vor dem Hochladen, nicht prüfbar
+
+- Prüflauf 52192697756 muss grün sein, sonst gilt dieses Urteil nicht.
+- Adresse des Netzdienstes muss im Bau stehen: `testflight.yml` warnt weiterhin nur, ohne Adresse gibt es seit N1 zu keinem Foto ein Ergebnis. Proxy-Rezept Fassung 3 zuerst veröffentlichen.
+- Wartet auf Fotos: „Heute“ mit Dauer in größter Schrift, Ergebnis mit Rückfrage zum Artikel, Löschen in zwei Fotos, Rückmeldung „ist auch richtig“, Meldung ohne Netzdienst.
+- Nur auf dem iPhone: Stimmen, Spracherkennung, Mitteilungen, Kauf. Güte der KI bei echten Fotos: ungeprüft.
