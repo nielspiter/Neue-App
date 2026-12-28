@@ -10,6 +10,7 @@ struct RootView: View {
     @Query private var flights: [Flight]
     @State private var nav = AppNav()
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,6 +39,9 @@ struct RootView: View {
         // Was in den Mitteilungen steht, entscheidet: Auch ein neues Gate, eine andere Nummer oder Strecke plant neu.
         .onChange(of: ReminderPlanner.plans(flights: flights)) { _, _ in replan() }
         .onChange(of: core.purchases.hasAccess) { _, _ in replan() }
+        // Live-Aktivität: starten geht nur, solange die App offen ist; danach folgt sie jeder geänderten Angabe.
+        .onChange(of: phase) { _, new in if new == .active { countDown() } }
+        .onChange(of: LiveCountdown.plan(flights: flights)) { _, _ in countDown() }
     }
 
     private var bar: some View {
@@ -92,6 +96,13 @@ struct RootView: View {
         #endif
         DemoData.removeAutomaticSamples(context)
         replan()
+        countDown()
+    }
+
+    private func countDown() {
+        guard !ShotTime.isShot else { return }
+        let f = flights
+        Task { await LiveCountdown.refresh(flights: f) }
     }
 
     private func replan() {

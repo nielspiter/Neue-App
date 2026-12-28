@@ -495,3 +495,6 @@
 "edit.asPlanned" = "Weer zoals gepland";
 "log.countries.one" = "Land";
 "log.airlines.one" = "Airline";
+"manual.fromEarlier" = "Route en tijden van uw vlucht op %@. Vluchtschema’s veranderen, vergelijk ze met uw boeking.";
+"live.note" = "Ingevoerde tijd, geen livegegevens";
+"sheet.local.4" = "Op de dag van de vlucht telt het toegangsscherm af tot de tijd die u hebt ingevuld. Dat berekent de iPhone zelf.";

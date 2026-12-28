@@ -495,3 +495,6 @@
 "edit.asPlanned" = "Volver a la hora prevista";
 "log.countries.one" = "País";
 "log.airlines.one" = "Aerolínea";
+"manual.fromEarlier" = "Ruta y horarios de su vuelo del %@. Los horarios cambian, compárelos con su reserva.";
+"live.note" = "Hora introducida, sin datos en directo";
+"sheet.local.4" = "El día del vuelo, la pantalla de bloqueo muestra la cuenta atrás hasta la hora que usted introdujo. La calcula el propio iPhone.";

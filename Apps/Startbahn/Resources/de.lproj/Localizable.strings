@@ -495,3 +495,6 @@
 "edit.asPlanned" = "Wieder wie geplant";
 "log.countries.one" = "Land";
 "log.airlines.one" = "Airline";
+"manual.fromEarlier" = "Strecke und Zeiten von Ihrem Flug am %@. Flugpläne ändern sich, bitte mit der Buchung vergleichen.";
+"live.note" = "Eingetragene Zeit, keine Live-Daten";
+"sheet.local.4" = "Am Flugtag zählt der Sperrbildschirm bis zu Ihrer eingetragenen Zeit herunter. Das rechnet das iPhone selbst.";

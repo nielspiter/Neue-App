@@ -45,10 +45,26 @@ struct FlightDraft: Identifiable, Equatable {
     var terminal = ""
     /// Aus der Bordkarte gelesen (dann stehen Nummer, Strecke, Tag und Sitz schon fest).
     var fromPass = false
+    /// Strecke und Zeiten stammen von diesem Tag, an dem der Nutzer dieselbe Nummer schon einmal eingetragen hat.
+    var takenFrom: Date?
 
     init(number: String = "", day: Date = Date()) {
         self.number = number
         self.day = day
+    }
+
+    /// Nummer von Hand eingetippt. Stand sie schon einmal da, sind Start, Ziel und beide Uhrzeiten vom letzten Mal vorausgefüllt und lassen sich
+    /// ändern. Sitz, Gate, Boarding und Buchungscode gehören zu dem einen Flug und bleiben leer. Beispiele zählen nicht.
+    init(number: String, day: Date, known flights: [Flight]) {
+        self.init(number: number, day: day)
+        let same = FlightNumber.normalize(number)
+        guard !same.isEmpty, let last = flights.filter({ !$0.isSample && $0.number == same }).max(by: { $0.scheduledDeparture < $1.scheduledDeparture }) else { return }
+        let earlier = FlightDraft(flight: last)
+        from = earlier.from
+        to = earlier.to
+        depText = earlier.depText
+        arrText = earlier.arrText
+        takenFrom = earlier.day
     }
 
     init(leg: BoardingPass.Leg, near now: Date = .now, calendar: Calendar = .current) {

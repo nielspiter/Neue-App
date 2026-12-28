@@ -495,3 +495,6 @@
 "edit.asPlanned" = "Torna all’orario previsto";
 "log.countries.one" = "Paese";
 "log.airlines.one" = "Compagnia";
+"manual.fromEarlier" = "Tratta e orari del suo volo del %@. Gli orari cambiano, li confronti con la prenotazione.";
+"live.note" = "Orario inserito, nessun dato in tempo reale";
+"sheet.local.4" = "Il giorno del volo la schermata di blocco mostra il conto alla rovescia fino all’orario inserito da lei. Lo calcola l’iPhone stesso.";

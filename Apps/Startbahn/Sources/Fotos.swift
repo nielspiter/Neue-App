@@ -302,7 +302,8 @@ extension DemoData {
         draft.from = "VIE"
         draft.to = state == "unknown" ? "XQZ" : "FRA"
         draft.seat = "14A"
-        draft.fromPass = state != "full"
+        draft.fromPass = state != "full" && state != "again"
+        if state == "again" { draft.takenFrom = Calendar.current.date(byAdding: .day, value: -30, to: day) }
         if state != "pass" { draft.depText = "06:50"; draft.arrText = "08:15" }
         if state == "full" { draft.leaveText = "04:20"; draft.boardingText = "06:10"; draft.gate = "F 27" }
         return draft

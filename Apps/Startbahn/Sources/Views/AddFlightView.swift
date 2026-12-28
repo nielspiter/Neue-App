@@ -115,7 +115,7 @@ struct AddFlightView: View {
     }
 
     #if DEBUG
-    /// Nur für Bildschirmfotos: `-shotNumber` Nummer eingetippt und morgen gewählt, `-shotManual full|pass|unknown` das Blatt
+    /// Nur für Bildschirmfotos: `-shotNumber` Nummer eingetippt und morgen gewählt, `-shotManual full|pass|unknown|again` das Blatt
     /// „Strecke und Zeiten“, `-shotScan live|wrong|none|denied` der Scanner.
     private func shotStart() {
         let defaults = UserDefaults.standard
@@ -274,7 +274,7 @@ struct AddFlightView: View {
     private func enter() {
         guard ready else { return }
         focused = false
-        start([FlightDraft(number: FlightNumber.display(FlightNumber.normalize(number)), day: day)])
+        start([FlightDraft(number: FlightNumber.display(FlightNumber.normalize(number)), day: day, known: flights)])
     }
 
     /// Eine oder mehrere Strecken nacheinander eintragen.

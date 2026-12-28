@@ -36,6 +36,7 @@
 33-bordkarte-kamera-aus -shotStage 2 -seedDemo YES -startTab add -shotScan denied
 34-strecke-und-zeiten -shotStage 2 -seedDemo YES -startTab add -shotManual full
 35-von-der-bordkarte-gelesen -shotStage 2 -seedDemo YES -startTab add -shotManual pass
+35b-nummer-schon-einmal-eingetragen -shotStage 2 -seedDemo YES -startTab add -shotManual again
 36-eingabe-unvollstaendig -shotStage 2 -seedDemo YES -startTab add -shotManual unknown
 37-flughafen-waehlen -shotStage 2 -seedDemo YES -startTab add -shotManual unknown -shotQuery Frank
 38-rechte -shotStage 2 -seedDemo YES -startTab rights

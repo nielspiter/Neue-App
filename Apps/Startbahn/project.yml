@@ -24,8 +24,10 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      - target: StartbahnWidget
     info:
       path: Generated/Info.plist
       properties:
@@ -38,6 +40,8 @@ targets:
         UIAppFonts: [Onest-Regular.ttf, Onest-SemiBold.ttf, Outfit-Light.ttf, Outfit-Medium.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Avinota liest mit der Kamera den Strichcode Ihrer Bordkarte. Das Bild wird nicht gespeichert und nicht übertragen."
+        # Zähler bis Boarding und Abflug auf dem Sperrbildschirm, ohne Server.
+        NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
@@ -49,6 +53,33 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Live-Aktivität am Flugtag. Nur eingetragene Zeiten, kein Netz, keine App-Gruppe nötig.
+  StartbahnWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Avinota
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.avinota.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   StartbahnTests:
     type: bundle.unit-test
     platform: iOS

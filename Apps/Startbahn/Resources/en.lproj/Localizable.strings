@@ -495,3 +495,6 @@
 "edit.asPlanned" = "Back to schedule";
 "log.countries.one" = "Country";
 "log.airlines.one" = "Airline";
+"manual.fromEarlier" = "Route and times from your flight on %@. Schedules change, please compare with your booking.";
+"live.note" = "Time you entered, no live data";
+"sheet.local.4" = "On the day of the flight, the Lock Screen counts down to the time you entered. The iPhone does this itself.";

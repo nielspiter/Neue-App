@@ -45,6 +45,10 @@ struct ManualFlightView: View {
                 if draft.fromPass {
                     Text(T("manual.fromPass")).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
                 }
+                if let earlier = draft.takenFrom {
+                    Text(T("manual.fromEarlier", earlier.dayMonthYear())).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+                        .accessibilityIdentifier("fromEarlier")
+                }
                 route.padding(.top, 16)
                 travelDay
             }

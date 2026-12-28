@@ -495,3 +495,6 @@
 "edit.asPlanned" = "Revenir à l’heure prévue";
 "log.countries.one" = "Pays";
 "log.airlines.one" = "Compagnie";
+"manual.fromEarlier" = "Trajet et horaires de votre vol du %@. Les horaires changent, veuillez comparer avec votre réservation.";
+"live.note" = "Heure saisie, pas de données en direct";
+"sheet.local.4" = "Le jour du vol, l’écran verrouillé affiche le compte à rebours jusqu’à l’heure que vous avez saisie. L’iPhone le calcule lui-même.";

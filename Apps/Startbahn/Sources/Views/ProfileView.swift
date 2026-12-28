@@ -102,14 +102,17 @@ struct ProfileView: View {
         Self.erase(context)
         // Zugestellte Mitteilungen nennen Flug und Uhrzeit.
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
-        Task { await ReminderPlanner.refresh(flights: [], hasAccess: false) }
+        Task {
+            await ReminderPlanner.refresh(flights: [], hasAccess: false)
+            await LiveCountdown.refresh(flights: [])
+        }
     }
 }
 
 /// Datenblatt der App (SOLL.md 8): was auf dem iPhone gespeichert wird und was wann hinausgeht. Drei Absätze, keine Zeichen.
 struct DataSheetView: View {
     static let parts: [(title: String, texts: [String])] = [
-        ("sheet.local.title", ["sheet.local.1", "sheet.local.2", "sheet.local.3"]), ("sheet.out.title", ["sheet.out.1"]),
+        ("sheet.local.title", ["sheet.local.1", "sheet.local.2", "sheet.local.3", "sheet.local.4"]), ("sheet.out.title", ["sheet.out.1"]),
         ("sheet.never.title", ["sheet.never.1", "sheet.never.2", "sheet.never.3"])
     ]
 
