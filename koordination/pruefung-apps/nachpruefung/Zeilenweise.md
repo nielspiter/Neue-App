@@ -275,3 +275,58 @@ Pfade ohne Ordner liegen unter `Apps/Zeilenweise/Sources/` oder `Sources/Views/`
 - **Vor dem Hochladen:** Rezept Fassung 3 übernehmen und veröffentlichen, `zeilenweise_uebersetzen` nicht.
 
 **Nicht prüfbar:** Güte der KI-Ränder und Lesung an echten Seiten, Kamera am Gerät, Entwurf nach echtem Beenden, fertiges PDF. **Wartet auf Fotos:** Leseseite mit Zeilenhinweis, „Zeile ändern“ mit „Übersetzung passt“, Entwurf-Hinweis, untere Leiste mit drei Hinweisen in größter Schrift.
+
+---
+
+# 28.12., Funktion nach Runde 2
+
+**Stand:** `5451030c8ad82d4776de2c9816c5aa53e7e784b5` gegen `5aff1c7a9c9057156aad761c9c342cf6050ccccf`. Unterschied ganz gelesen, Spalten-Rechnung unter Linux mit eigenen Fällen nachgerechnet, 8 Sprachen OK.
+
+**Urteil: Funktion BESTANDEN**, vorbehaltlich Bau und Tests auf dem Mac sowie Gerätetest der Kamera. N1 und N2 sind behoben, kein schwerer oder mittlerer Mangel offen. Vier kleine Punkte bleiben, N3 sollte vor dem Einreichen mit hinein.
+
+## 1. Die offenen Punkte
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| N1 | **behoben** | Ohne Nachbarspalte bleibt die ganze Breite. Nachgerechnet: Rand 4 % zu knapp, alle 5 Wörter zu 100 % da. Zwei Spalten, Rand 8 % zu knapp: eigene 100 %, fremde 0 %. Ausnahme siehe N3 |
+| N2 | **behoben (gelesen)** | Auf dem iPhone bleibt die Frontkamera immer beim üblichen Winkel (Camera `angle`, `isFront`), Test vorhanden. iPad wie vorher |
+| R1 | behoben | Geänderter Name verliert das „?“; ein noch offenes Wort im Namen hält es weiter |
+| R2 | behoben | Start und Mappe benutzen dieselben Zeichen (`preview`), auch im Titel |
+| R3 | behoben | Hinweis sofort, fehlende Fotos werden beim Weiterlesen genannt |
+| R4 | behoben | Löschen nimmt auch zwischengespeicherte Übersetzungen, Ausschnitte und Ausfuhren mit |
+
+## 2. Knopf „Foto drehen“
+
+- **Dreht nur das richtige Foto:** ja, immer das zuletzt aufgenommene, das groß daneben steht. Die anderen bleiben unberührt.
+- **Streifen und Text passen danach:** ja, nach dem Quelltext. Gedreht wird die Lage-Angabe. Vor dem Senden, beim Ausschneiden und beim Ablegen zeichnet die App das Bild aufrecht (`ImagePrep.resized`, `LineGeometry.upright`). KI, Streifen, Mappe und Entwurf bekommen also dasselbe Bild.
+- **Vierte Seite erst nach Tipp:** richtig so, sonst ließe sie sich nicht drehen. Der Text dazu passt aber nicht, siehe R5.
+
+## 3. Neue Punkte, alle klein
+
+- **N3, klein, aber Kern der App:** Das erste oder letzte Wort kann im Streifen fehlen, wenn die Trennung eine Wortlücke für die Spaltenlücke hält (Columns `cut`). Die Aussage „nie ein Strich“ gilt also nicht immer.
+  - Fall A, Briefschluss: Gruß links, Name rechts etwas tiefer, die Höhen überschneiden sich um mehr als 20 %. Steht der Name selbst nicht im Streifen, wird die letzte Wortlücke zur „Spalte“. Nachgerechnet: letztes Wort 0 %, Ergebnis gilt trotzdem als sicher. Umgekehrt fehlt beim Namen das erste Wort.
+  - Fall B, Register: Betrag weit rechts in der eigenen Zelle, schmale Lücke zur nächsten Spalte. Nachgerechnet: Betrag weg.
+  - Häufigkeit nicht gemessen; in den mitgelieferten Beispielen kommt es nicht vor. Der Text bleibt richtig, das ganze Foto ist erreichbar. Zeigen echte Seiten es öfter, ist es mittel.
+  - **Lösung:** Nur trennen, wenn jenseits der Lücke auch Tinte am Platz der Nachbarspalte steht und keine Tinte weit innerhalb des eigenen Bereichs verloren geht. Sonst ganz lassen und als unsicher werten.
+  - **Test:** Wörter bei 5–18, 20–32 und 34–40 %, Nachbar genannt ab 69 %, dort keine Tinte: alle drei Wörter bleiben.
+- **R5:** Nach der vierten Seite steht oben wieder „Seite fotografieren“ mit den Foto-Tipps, während der Auslöser grau ist (CaptureView `currentExtra ?? title`). Der Knopf „Auswerten“ ist da, der Weg also klar genug. Besser: „Alle 4 Seiten sind da“.
+- **R6:** Nur das letzte Foto lässt sich drehen. Wer Seite 1 erst nach Seite 2 als liegend erkennt, muss Seite 1 entfernen und neu aufnehmen; sie steht dann hinten, und die Seitenfolge stimmt nicht. Besser: Tipp auf ein kleines Bild wählt es zum Drehen aus.
+- **R7:** Vier kleine Bilder und „Auswerten“ in einer Reihe gab es bisher nie. Gerechnet etwa 380 Punkte breit, das iPhone SE hat 375. Auf Fotos und in größter Schrift ansehen.
+
+## 4. Kern `d2bebb49e` + `fd3e1f734`: für alle Apps?
+
+**Ändert sich sonst nichts?** Nach dem Quelltext ja, mit einer Einschränkung:
+- Der Knopf ist in der Voreinstellung aus. Ohne ihn endet die Aufnahme wie bisher, die neue Sperre des Auslösers greift nie. Der neue Einstellwert steht am Ende und hat eine Vorgabe, andere Apps müssen nichts ändern.
+- Vorschau, Hochformat, Frontkamera, iPad und Entfernungsmessung verhalten sich wie vorher.
+- **Einschränkung, flach über dem Tisch:** Auch dort gilt „Drehung der Rückkamera“, aber manchmal ungewollt: Das iPhone nimmt die zuletzt erkannte Lage. Ein hochkant gemeintes Foto kann liegend ankommen, was bisher nicht vorkam.
+
+**Empfehlung: JA, beide Änderungen zusammen in alle Apps übernehmen, sobald der Gerätetest bestanden ist.** Nie `d2bebb49e` allein. Apps, die Papier oder Etiketten von oben fotografieren, sollten „Foto drehen“ einschalten; das wirkt nur, wenn die App nicht gleich nach dem ersten Foto auswertet.
+**Gerätetest:** (1) Rückkamera hochkant, links quer, rechts quer, danach wieder hochkant; (2) flach über dem Tisch, gleich nach dem Öffnen und direkt nach Querhalten, je fünfmal; (3) Selfie hochkant auf iPhone 16 und 17; (4) iPad quer. Kommt bei (2) ein hochkant gehaltenes Foto öfter liegend an, erst nachbessern.
+
+## 5. Tests und Lauf
+
+- Alte Tests an die neue Trennung angepasst, keine Aussage abgeschwächt. Neu und sinnvoll: 121 ungenaue Ränder, Tabellenlinie, Frontkamera, Vierteldrehung aus allen acht Lagen, Entwurf ohne Platz. Es fehlt der Fall aus N3.
+- **Verlorene Funktionen:** keine.
+- **Lauf 52210943241** (`a76af6712`): Übersetzungen und Vermittler grün, Kern-Tests und App-Bau noch in der Warteschlange. Der Lauf 52209031230 davor wurde abgebrochen. **Oberfläche, Kamera und Entwurf sind damit noch nie übersetzt worden.** Beim Lesen keine Typfehler gefunden.
+
+**Nicht prüfbar:** Kamera und Knopf am Gerät, Ränder der KI an echten Seiten, fertiges PDF. **Wartet auf Fotos:** Start und Mappe mit „[?]“; der Knopf erscheint im Fotosatz voraussichtlich nicht.
