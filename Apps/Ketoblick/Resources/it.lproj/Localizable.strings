@@ -118,7 +118,9 @@
 "plan.style.moderate" = "Keto leggera";
 "plan.style.lowcarb" = "Low carb";
 "plan.first.title" = "I tuoi primi giorni";
-"plan.first.1" = "Giorni 1–3: bevi molto. Stanchezza o mal di testa all’inizio sono frequenti. In caso di nausea, vomito o respiro veloce, chiedi aiuto medico.";
+"plan.first.1" = "Giorni 1–3: bevi molto.";
+"plan.first.common" = "Stanchezza o mal di testa all’inizio sono frequenti.";
+"first.warning" = "In caso di nausea, vomito o respiro veloce, chiedi aiuto medico.";
 "plan.first.2" = "Dal giorno 4: verdure che crescono sopra la terra, uova, pesce, carne e grassi buoni come base.";
 "plan.first.3" = "Dalla settimana 2: gli scambi diventano abitudine. Attenzione a salse e bevande.";
 "plan.start" = "Iniziamo";
@@ -179,6 +181,7 @@
 "body.hint.title" = "Ancora nessun valore indicativo";
 "body.hint" = "Per proteine e grassi ci mancano alcuni dati fisici. Se vuoi, puoi aggiungerli in «%@».";
 "body.hint.bmi" = "Senza altezza e peso non sappiamo se il tuo peso è basso. Se lo è, parla con il tuo medico prima di una dieta.";
+"body.low.title" = "Se il tuo peso è basso";
 "profile.reminders" = "Promemoria";
 "profile.rem.meals" = "Prima di pranzo e cena";
 "profile.rem.week" = "Riepilogo della settimana la domenica";
@@ -380,7 +383,8 @@
 "journey.m14" = "14 giorni nel budget";
 "journey.m30" = "30 giorni nel budget";
 "journey.badges.count" = "%d di %d";
-"tip.start" = "Bevi abbastanza e sala un po’ di più, per esempio con una tazza di brodo. Mal di testa o stanchezza all’inizio sono frequenti e di solito passano. In caso di nausea, vomito o respiro veloce, chiedi aiuto medico.";
+"tip.start" = "Bevi abbastanza e sala un po’ di più, per esempio con una tazza di brodo.";
+"tip.start.common" = "Mal di testa o stanchezza all’inizio sono frequenti e di solito passano.";
 
 /* Bezahlseite */
 "paywall.title" = "Sapere prima se ci sta";

@@ -118,7 +118,9 @@
 "plan.style.moderate" = "Gentle keto";
 "plan.style.lowcarb" = "Low carb";
 "plan.first.title" = "Your first days";
-"plan.first.1" = "Days 1 to 3: drink plenty. Tiredness or headaches at the start are common. If you feel sick, vomit or breathe fast, get medical help.";
+"plan.first.1" = "Days 1 to 3: drink plenty.";
+"plan.first.common" = "Tiredness or headaches at the start are common.";
+"first.warning" = "If you feel sick, vomit or breathe fast, get medical help.";
 "plan.first.2" = "From day 4: above-ground vegetables, eggs, fish, meat and good fats as your base.";
 "plan.first.3" = "From week 2: swap ideas become a habit. Watch out for sauces and drinks.";
 "plan.start" = "Let's go";
@@ -179,6 +181,7 @@
 "body.hint.title" = "No guide values yet";
 "body.hint" = "For protein and fat we would need some body details. You can add them under “%@” if you like.";
 "body.hint.bmi" = "Without height and weight we cannot tell whether your weight is low. If it is, please talk to your doctor before starting a diet.";
+"body.low.title" = "If your weight is low";
 "profile.reminders" = "Reminders";
 "profile.rem.meals" = "Before lunch and dinner";
 "profile.rem.week" = "Weekly review on Sunday";
@@ -380,7 +383,8 @@
 "journey.m14" = "14 days within budget";
 "journey.m30" = "30 days within budget";
 "journey.badges.count" = "%d of %d";
-"tip.start" = "Drink enough and add a little more salt, for example with a cup of broth. Headaches or tiredness at first are common and usually pass. If you feel sick, vomit or breathe fast, get medical help.";
+"tip.start" = "Drink enough and add a little more salt, for example with a cup of broth.";
+"tip.start.common" = "Headaches or tiredness at first are common and usually pass.";
 
 /* Bezahlseite */
 "paywall.title" = "Know before you eat";

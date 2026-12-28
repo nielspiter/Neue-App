@@ -214,10 +214,8 @@ struct ProfileScreen: View {
                     }
                 }
                 if plan.limit != nil, !plan.insulinCaution { LabeledContent(T("profile.style"), value: T("plan.style.\(plan.style.rawValue)")) }
-                if plan.allowsTargets || plan.hasBodyData {
-                    Button(T("body.title")) { showBody = true }
-                        .sheet(isPresented: $showBody) { BodySheet(plan: plan) }
-                }
+                Button(T("body.title")) { showBody = true }
+                    .sheet(isPresented: $showBody) { BodySheet(plan: plan) }
                 Button(T("profile.redo")) { OnboardingStore.reset() }
             } header: {
                 Text(T("profile.goals"))

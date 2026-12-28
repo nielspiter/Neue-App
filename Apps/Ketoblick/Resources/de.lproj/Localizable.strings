@@ -118,7 +118,9 @@
 "plan.style.moderate" = "Sanftes Keto";
 "plan.style.lowcarb" = "Low-Carb";
 "plan.first.title" = "Deine ersten Tage";
-"plan.first.1" = "Tag 1 bis 3: viel trinken. Müdigkeit oder Kopfweh am Anfang sind häufig. Bei Übelkeit, Erbrechen oder schnellem Atmen hol ärztliche Hilfe.";
+"plan.first.1" = "Tag 1 bis 3: viel trinken.";
+"plan.first.common" = "Müdigkeit oder Kopfweh am Anfang sind häufig.";
+"first.warning" = "Bei Übelkeit, Erbrechen oder schnellem Atmen hol ärztliche Hilfe.";
 "plan.first.2" = "Ab Tag 4: Gemüse über der Erde, Eier, Fisch, Fleisch und gute Fette als Grundlage.";
 "plan.first.3" = "Ab Woche 2: Tausch-Ideen werden zur Gewohnheit. Achte auf Soßen und Getränke.";
 "plan.start" = "Los geht’s";
@@ -179,6 +181,7 @@
 "body.hint.title" = "Noch keine Richtwerte";
 "body.hint" = "Für Eiweiß und Fett fehlen uns Angaben zu deinem Körper. Du kannst sie freiwillig unter „%@“ ergänzen.";
 "body.hint.bmi" = "Ob dein Gewicht niedrig ist, wissen wir ohne Größe und Gewicht nicht. Ist es das, sprich vor einer Diät bitte mit deiner Ärztin oder deinem Arzt.";
+"body.low.title" = "Bei niedrigem Gewicht";
 "profile.reminders" = "Erinnerungen";
 "profile.rem.meals" = "Vor dem Mittag- und Abendessen";
 "profile.rem.week" = "Wochenrückblick am Sonntag";
@@ -380,7 +383,8 @@
 "journey.m14" = "14 Tage im Budget";
 "journey.m30" = "30 Tage im Budget";
 "journey.badges.count" = "%d von %d";
-"tip.start" = "Trink genug und salze ruhig etwas mehr, zum Beispiel mit einer Tasse Brühe. Kopfschmerzen oder Müdigkeit am Anfang sind häufig und gehen meist vorbei. Bei Übelkeit, Erbrechen oder schnellem Atmen hol ärztliche Hilfe.";
+"tip.start" = "Trink genug und salze ruhig etwas mehr, zum Beispiel mit einer Tasse Brühe.";
+"tip.start.common" = "Kopfschmerzen oder Müdigkeit am Anfang sind häufig und gehen meist vorbei.";
 
 /* Bezahlseite */
 "paywall.title" = "Vorher wissen, ob es passt";

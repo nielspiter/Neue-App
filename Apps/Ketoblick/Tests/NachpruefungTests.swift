@@ -243,6 +243,18 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertTrue(Recipe.questions.contains { $0.id == "avoid" })
     }
 
+    /// Der Satz zur ärztlichen Hilfe ist in jeder Sprache da und steht für sich, ohne die Beruhigung daneben.
+    func testWarningIsItsOwnSentenceInEveryLanguage() throws {
+        let words = ["de": "Erbrechen", "en": "vomit", "fr": "vomissements", "es": "vómitos", "it": "vomito", "pt": "vómitos", "nl": "braken", "pl": "wymiotach"]
+        for language in Self.languages {
+            let texts = try strings(language), word = try XCTUnwrap(words[language])
+            XCTAssertTrue(try XCTUnwrap(texts[FirstDays.warning]).contains(word), language)
+            for key in ["plan.first.1", "plan.first.common", "tip.start", "tip.start.common"] {
+                XCTAssertFalse(try XCTUnwrap(texts[key], "\(language) \(key)").contains(word), "\(language) \(key)")
+            }
+        }
+    }
+
     // MARK: FM1 und FM2 Kurzer Fragebogen
 
     /// Körperwerte nur beim Abnehmen, Schutzfragen immer, die letzte Frage ist eine echte Frage: Danach kommt der Plan.

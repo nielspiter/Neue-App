@@ -118,7 +118,9 @@
 "plan.style.moderate" = "Keto suave";
 "plan.style.lowcarb" = "Low carb";
 "plan.first.title" = "Os teus primeiros dias";
-"plan.first.1" = "Dias 1 a 3: bebe muito. Cansaço ou dor de cabeça no início são frequentes. Se tiveres náuseas, vómitos ou respiração rápida, procura ajuda médica.";
+"plan.first.1" = "Dias 1 a 3: bebe muito.";
+"plan.first.common" = "Cansaço ou dor de cabeça no início são frequentes.";
+"first.warning" = "Se tiveres náuseas, vómitos ou respiração rápida, procura ajuda médica.";
 "plan.first.2" = "A partir do dia 4: legumes que crescem acima da terra, ovos, peixe, carne e boas gorduras como base.";
 "plan.first.3" = "A partir da semana 2: as trocas tornam-se um hábito. Atenção aos molhos e às bebidas.";
 "plan.start" = "Começar";
@@ -179,6 +181,7 @@
 "body.hint.title" = "Ainda sem valores de referência";
 "body.hint" = "Para a proteína e a gordura faltam-nos dados corporais. Se quiseres, podes acrescentá-los em «%@».";
 "body.hint.bmi" = "Sem altura e peso não sabemos se o teu peso é baixo. Se for, fala com a tua médica ou o teu médico antes de uma dieta.";
+"body.low.title" = "Se o teu peso for baixo";
 "profile.reminders" = "Lembretes";
 "profile.rem.meals" = "Antes do almoço e do jantar";
 "profile.rem.week" = "Resumo da semana ao domingo";
@@ -380,7 +383,8 @@
 "journey.m14" = "14 dias no orçamento";
 "journey.m30" = "30 dias no orçamento";
 "journey.badges.count" = "%d de %d";
-"tip.start" = "Bebe o suficiente e usa um pouco mais de sal, por exemplo com uma chávena de caldo. Dor de cabeça ou cansaço no início são frequentes e costumam passar. Se tiveres náuseas, vómitos ou respiração rápida, procura ajuda médica.";
+"tip.start" = "Bebe o suficiente e usa um pouco mais de sal, por exemplo com uma chávena de caldo.";
+"tip.start.common" = "Dor de cabeça ou cansaço no início são frequentes e costumam passar.";
 
 /* Bezahlseite */
 "paywall.title" = "Saber antes se cabe";

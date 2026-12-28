@@ -21,9 +21,9 @@ struct KetoPlanView: View {
                 if isLarge { button }
                 if let limit = plan.limit { levels(limit) }
                 if plan.showsTargets { targets(plan) }
-                if plan.showsBodyHint { BodyHint(plan: plan) }
-                // „Müdigkeit und Kopfweh sind häufig“ wäre bei einem Schutz-Hinweis gefährlich, auch bei unbekanntem Gewicht.
-                if plan.allowsLess { firstDays }
+                if plan.showsBodyHint || plan.showsLowWeightNote { BodyHint(plan: plan) }
+                // „Müdigkeit und Kopfweh sind häufig“ wäre bei einem Schutz-Hinweis gefährlich; wann ärztliche Hilfe nötig ist, steht immer da.
+                if !FirstDays.plan(plan).isEmpty { firstDays(plan) }
                 MedicalDisclaimer(text: T("disclaimer"))
             }
             .padding(.horizontal, Metric.margin)
@@ -121,12 +121,12 @@ struct KetoPlanView: View {
     /// Richtwerte grob runden, damit sie nicht genauer wirken, als sie sind.
     static func rounded(_ value: Double, to step: Double) -> Double { (value / step).rounded() * step }
 
-    private var firstDays: some View {
+    private func firstDays(_ plan: KetoPlan) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(T("plan.first.title"))
-            Text(T("plan.first.1"))
-            Text(T("plan.first.2"))
-            Text(T("plan.first.3"))
+            ForEach(FirstDays.plan(plan), id: \.self) { keys in
+                Text(keys.map { T($0) }.joined(separator: " "))
+            }
         }
         .font(.body)
         .foregroundStyle(Tone.text)

@@ -168,8 +168,13 @@ struct MedsSheet: View {
 struct BodyHint: View {
     let plan: KetoPlan
 
+    private var text: String {
+        [plan.showsBodyHint ? T("body.hint", T("tab.profile")) : nil, plan.showsLowWeightNote ? T("body.hint.bmi") : nil]
+            .compactMap { $0 }.joined(separator: " ")
+    }
+
     var body: some View {
-        CareCard(title: T("body.hint.title"), text: T("body.hint", T("tab.profile")) + (plan.knowsBMI ? "" : " " + T("body.hint.bmi")))
+        CareCard(title: T(plan.showsBodyHint ? "body.hint.title" : "body.low.title"), text: text, showsHelp: plan.showsLowWeightNote)
     }
 }
 
@@ -193,7 +198,8 @@ struct BodySheet: View {
                     field(T("body.height"), unit: "cm", text: $entry.height)
                     field(T("body.weight"), unit: "kg", text: $entry.weight)
                 } footer: {
-                    Text(T("body.footer"))
+                    // Ohne Grenze oder mit Insulin gibt es auch mit Angaben keine Richtwerte: dann verspricht das Blatt keine.
+                    Text(plan.allowsTargets ? T("body.footer") : T("body.hint.bmi") + " " + T("q.weight.sub"))
                 }
                 Section(T("body.sex")) {
                     ForEach(BodyEntry.sexes, id: \.self) { value in

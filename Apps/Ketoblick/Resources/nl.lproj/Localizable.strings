@@ -118,7 +118,9 @@
 "plan.style.moderate" = "Mild keto";
 "plan.style.lowcarb" = "Low-carb";
 "plan.first.title" = "Je eerste dagen";
-"plan.first.1" = "Dag 1 tot 3: drink veel. Moeheid of hoofdpijn komt in het begin vaak voor. Zoek medische hulp bij misselijkheid, braken of snel ademen.";
+"plan.first.1" = "Dag 1 tot 3: drink veel.";
+"plan.first.common" = "Moeheid of hoofdpijn komt in het begin vaak voor.";
+"first.warning" = "Zoek medische hulp bij misselijkheid, braken of snel ademen.";
 "plan.first.2" = "Vanaf dag 4: groente die boven de grond groeit, eieren, vis, vlees en goede vetten als basis.";
 "plan.first.3" = "Vanaf week 2: wissels worden een gewoonte. Let op sauzen en drankjes.";
 "plan.start" = "Beginnen";
@@ -179,6 +181,7 @@
 "body.hint.title" = "Nog geen richtwaarden";
 "body.hint" = "Voor eiwit en vet missen we gegevens over je lichaam. Je kunt ze vrijwillig aanvullen onder ‘%@’.";
 "body.hint.bmi" = "Zonder lengte en gewicht weten we niet of je gewicht laag is. Is dat zo, praat dan vóór een dieet met je arts.";
+"body.low.title" = "Bij een laag gewicht";
 "profile.reminders" = "Herinneringen";
 "profile.rem.meals" = "Voor de lunch en het avondeten";
 "profile.rem.week" = "Weekoverzicht op zondag";
@@ -380,7 +383,8 @@
 "journey.m14" = "14 dagen binnen budget";
 "journey.m30" = "30 dagen binnen budget";
 "journey.badges.count" = "%d van %d";
-"tip.start" = "Drink genoeg en gebruik wat meer zout, bijvoorbeeld met een kop bouillon. Hoofdpijn of moeheid komt in het begin vaak voor en gaat meestal over. Zoek medische hulp bij misselijkheid, braken of snel ademen.";
+"tip.start" = "Drink genoeg en gebruik wat meer zout, bijvoorbeeld met een kop bouillon.";
+"tip.start.common" = "Hoofdpijn of moeheid komt in het begin vaak voor en gaat meestal over.";
 
 /* Bezahlseite */
 "paywall.title" = "Vooraf weten of het past";

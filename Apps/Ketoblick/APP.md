@@ -60,7 +60,9 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
 ## Schutz
 - **Angaben zum Körper freiwillig** (`BodySheet` unter „Ich“): Der Fragebogen fragt Größe und Gewicht nur beim Ziel „Abnehmen“, Geschlecht und Aktivität gar nicht.
   Fehlt eine Angabe, gibt es keine Richtwerte und kein Defizit; es wird nie ein Wert angenommen. Ohne Größe oder Gewicht lässt sich Untergewicht nicht ausschließen:
-  kein Rat zum Weglassen, keine allgemeinen Tipps zur Umstellung, dafür der Hinweis auf die Arztpraxis im Plan. Die Schwangerschaftsfrage geht an alle.
+  kein Rat zum Weglassen, dafür der Hinweis auf die Arztpraxis im Plan und auf „Heute“. Die Schwangerschaftsfrage geht an alle; ein „Ja“ gilt immer.
+- **Wann ärztliche Hilfe nötig ist** (Übelkeit, Erbrechen, schnelles Atmen) steht im Plan und in den ersten Tagen unter „Etappen“ bei jeder Tagesgrenze (`FirstDays`).
+  „Viel trinken“ fehlt nur bei Nierenkrankheit, Blutdruckmitteln und Essstörung; „Müdigkeit ist häufig“ steht nur ohne Schutz-Hinweis und bei bekanntem Gewicht.
 - Ab 18 (Geburtsjahr im Fragebogen). Hinweis „keine medizinische Beratung“, eigener Text mit „kein Rat zu Medikamenten“.
 - **SGLT2-Hemmer** (Wirkstoffe auf „-gliflozin“): eigene Frage, unabhängig vom Grund der Einnahme. „Ja“ und „weiß nicht“ führen zum selben Hinweis:
   Ketoazidose ist auch bei normalem Blutzucker möglich, Warnzeichen, dann sofort Notruf, nichts eigenmächtig absetzen.

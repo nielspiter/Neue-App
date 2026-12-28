@@ -118,7 +118,9 @@
 "plan.style.moderate" = "Keto doux";
 "plan.style.lowcarb" = "Low carb";
 "plan.first.title" = "Tes premiers jours";
-"plan.first.1" = "Jours 1 à 3 : bois beaucoup. Fatigue ou maux de tête sont fréquents au début. En cas de nausées, de vomissements ou de respiration rapide, consulte un médecin.";
+"plan.first.1" = "Jours 1 à 3 : bois beaucoup.";
+"plan.first.common" = "Fatigue ou maux de tête sont fréquents au début.";
+"first.warning" = "En cas de nausées, de vomissements ou de respiration rapide, consulte un médecin.";
 "plan.first.2" = "À partir du jour 4 : légumes qui poussent hors de terre, œufs, poisson, viande et bonnes graisses comme base.";
 "plan.first.3" = "À partir de la semaine 2 : les échanges deviennent une habitude. Fais attention aux sauces et aux boissons.";
 "plan.start" = "C’est parti";
@@ -179,6 +181,7 @@
 "body.hint.title" = "Pas encore de repères";
 "body.hint" = "Pour les protéines et les lipides, il nous manque des données corporelles. Tu peux les ajouter si tu veux dans « %@ ».";
 "body.hint.bmi" = "Sans taille ni poids, nous ne savons pas si ton poids est bas. Si c’est le cas, parles-en à ton médecin avant un régime.";
+"body.low.title" = "Si ton poids est bas";
 "profile.reminders" = "Rappels";
 "profile.rem.meals" = "Avant le déjeuner et le dîner";
 "profile.rem.week" = "Bilan de la semaine le dimanche";
@@ -380,7 +383,8 @@
 "journey.m14" = "14 jours dans le budget";
 "journey.m30" = "30 jours dans le budget";
 "journey.badges.count" = "%d sur %d";
-"tip.start" = "Bois assez et sale un peu plus, par exemple avec une tasse de bouillon. Maux de tête ou fatigue sont fréquents au début et passent le plus souvent. En cas de nausées, de vomissements ou de respiration rapide, consulte un médecin.";
+"tip.start" = "Bois assez et sale un peu plus, par exemple avec une tasse de bouillon.";
+"tip.start.common" = "Maux de tête ou fatigue sont fréquents au début et passent le plus souvent.";
 
 /* Bezahlseite */
 "paywall.title" = "Savoir avant si ça rentre";

@@ -507,7 +507,7 @@ final class LogicTests: XCTestCase {
     func testPlanIsADiaryExactlyWhenProtectionNeedsIt() {
         let cases: [([String: String], Bool)] = [
             ([:], false), (["sglt2": "yes"], true), (["sglt2": "unsure"], true), (["insulin": "yes"], true), (["insulin": "unsure"], true),
-            (["insulin": "other"], false), (["pressure": "yes"], false), (["pregnant": "yes"], true), (["pregnant": "yes", "sex": "male"], false)
+            (["insulin": "other"], false), (["pressure": "yes"], false), (["pregnant": "yes"], true), (["pregnant": "yes", "sex": "male"], true)
         ]
         for (changes, isDiary) in cases {
             var values = ["style": "strict", "sglt2": "no", "insulin": "no", "pressure": "no", "pregnant": "no"]
@@ -740,7 +740,7 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(again.proteinTarget, 130)
         XCTAssertNotEqual(again.fatTarget, 0)
         XCTAssertEqual(plan(["style": "moderate"], keeping: old).netCarbBudget, 50, "Neue Stufe, neues Budget")
-        XCTAssertFalse(plan(["pregnant": "yes", "sex": "male"]).pregnancyCaution, "Erst schwanger, dann männlich gewählt")
+        XCTAssertTrue(plan(["pregnant": "yes", "sex": "male"]).pregnancyCaution, "Die Frage geht an alle: Ein „Ja“ gilt immer")
     }
 
     func testExportWithoutCalories() {
@@ -865,7 +865,7 @@ final class LogicTests: XCTestCase {
             XCTAssertTrue(meds.showsTargets)
             // Leeres Blatt: wieder keine Richtwerte.
             let removed = added.settingBody(try XCTUnwrap(BodyEntry().answers), stored: stored)
-            XCTAssertFalse(removed.hasBodyData || removed.knowsBody || removed.hasDeficit || removed.allowsLess)
+            XCTAssertFalse(removed.knowsBMI || removed.knowsBody || removed.hasDeficit || removed.allowsLess)
             XCTAssertNil(removed.shownProtein)
             // Zu niedriges Gewicht schaltet den Schutz ein.
             entry.weight = "48"
@@ -893,6 +893,66 @@ final class LogicTests: XCTestCase {
         XCTAssertFalse(changed.showsTargets || changed.hasDeficit)
         // Auch neu ausgefüllt, wenn „Männlich“ nur noch im alten Plan steht.
         XCTAssertTrue(KetoPlan.make(from: stored, keeping: plan(["sex": "male"])).pregnancyCaution)
+        // Update mitten im alten Fragebogen: „Männlich“ ist schon gespeichert, das „Ja“ kommt danach.
+        var resumed = stored
+        resumed["sex"] = "male"
+        for previous in [nil, plan(["sex": "male"])] as [KetoPlan?] {
+            let own = KetoPlan.make(from: resumed, keeping: previous)
+            XCTAssertTrue(own.pregnancyCaution)
+            XCTAssertNil(own.limit)
+        }
+        // Ein fertiger alter Plan ohne diesen Schutz bleibt so, wenn nur ein Mittel dazukommt.
+        XCTAssertFalse(plan(["sex": "male"]).answering(["sglt2": "no", "insulin": "no", "pressure": "yes"], stored: resumed).pregnancyCaution)
+    }
+
+    /// Jedes Ziel, jede Schutzantwort, mit und ohne Angaben zum Körper: Wer eine Grenze hat, liest, wann ärztliche Hilfe nötig ist.
+    func testMedicalWarningIsShownToEveryoneWithALimit() {
+        let cautions: [[String: String]] = [[:], ["pressure": "yes"], ["insulin": "other"], ["insulin": "yes"], ["sglt2": "yes"], ["kidney": "yes"],
+                                            ["pregnant": "yes"], ["edHistory": "yes"], ["edHistory": "skip"]]
+        for goal in KetoPlan.Goal.offered { for style in KetoPlan.Style.allCases { for caution in cautions { for weight in [nil, "48", "80"] as [String?] {
+            var values = Self.full.merging(caution) { $1 }
+            values["goal"] = goal.rawValue
+            values["style"] = style.rawValue
+            values["weight"] = weight
+            var own = KetoPlan.make(from: OnboardingAnswers(values: values))
+            for practice in [nil, 120] as [Double?] {
+                own.practiceLimit = practice
+                let place = "\(goal) \(style) \(caution) \(weight ?? "-") \(practice ?? 0)"
+                let texts = FirstDays.plan(own).flatMap { $0 }
+                XCTAssertEqual(texts.contains(FirstDays.warning), own.limit != nil, place)
+                for day in 1...3 { XCTAssertEqual(FirstDays.tip(own, day: day).contains(FirstDays.warning), own.limit != nil, place) }
+                // Beruhigen nur, wenn nichts dagegen spricht.
+                XCTAssertEqual(texts.contains("plan.first.common"), own.allowsLess, place)
+                XCTAssertEqual(FirstDays.tip(own, day: 1).contains("tip.start.common"), own.allowsLess, place)
+                if caution["kidney"] != nil || caution["pressure"] != nil { XCTAssertFalse(texts.contains("plan.first.1"), place) }
+                if caution.isEmpty, weight != "48" {
+                    XCTAssertTrue(["plan.first.1", "plan.first.2", "plan.first.3"].allSatisfy { texts.contains($0) }, place)
+                    XCTAssertEqual(FirstDays.tip(own, day: 40), ["tip.long.title", "tip.long"], "Blutwerte prüfen lassen: \(place)")
+                }
+            }
+        } } } }
+        XCTAssertTrue(FirstDays.tip(nil, day: 1).contains(FirstDays.warning))
+    }
+
+    /// Ohne Angaben zum Körper gilt jeder Schutz-Hinweis weiter; für Untergewicht steht der Rat statt der Karte da.
+    func testEveryCautionStaysWithoutBodyDetails() {
+        let ids = ["sglt2", "insulin", "pressure", "kidney", "pregnant", "edHistory"]
+        for goal in KetoPlan.Goal.offered { for mask in 0..<(1 << ids.count) {
+            var values = Self.full
+            values["goal"] = goal.rawValue
+            for index in ids.indices where mask & (1 << index) != 0 { values[ids[index]] = "yes" }
+            let full = KetoPlan.make(from: OnboardingAnswers(values: values))
+            for id in KetoPlan.bodyQuestions { values[id] = nil }
+            let bare = KetoPlan.make(from: OnboardingAnswers(values: values))
+            func cautions(_ plan: KetoPlan) -> [Bool] {
+                [plan.sglt2Caution, plan.insulinCaution, plan.pressureCaution, plan.kidneyCaution, plan.pregnancyCaution, plan.edCaution,
+                 plan.otherDiabetesCaution, plan.showsDoseWarning, plan.needsMedsAnswers, plan.hasCaution, plan.allowsSwaps, plan.showsRewards, plan.showsCalories]
+            }
+            XCTAssertEqual(cautions(bare), cautions(full), "\(goal) \(mask)")
+            XCTAssertEqual(bare.limit, full.limit, "\(goal) \(mask)")
+            XCTAssertEqual(bare.showsLowWeightNote, !bare.edCaution, "\(goal) \(mask)")
+            XCTAssertFalse(full.showsLowWeightNote)
+        } }
     }
 
     /// Ein Plan aus der alten Fassung kennt die neuen Felder nicht und bleibt, wie er war.

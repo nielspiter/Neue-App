@@ -118,7 +118,9 @@
 "plan.style.moderate" = "Łagodne keto";
 "plan.style.lowcarb" = "Low carb";
 "plan.first.title" = "Twoje pierwsze dni";
-"plan.first.1" = "Dni 1–3: dużo pij. Zmęczenie lub ból głowy na początku są częste. Przy nudnościach, wymiotach lub szybkim oddechu poszukaj pomocy lekarskiej.";
+"plan.first.1" = "Dni 1–3: dużo pij.";
+"plan.first.common" = "Zmęczenie lub ból głowy na początku są częste.";
+"first.warning" = "Przy nudnościach, wymiotach lub szybkim oddechu poszukaj pomocy lekarskiej.";
 "plan.first.2" = "Od dnia 4: warzywa rosnące nad ziemią, jajka, ryby, mięso i dobre tłuszcze jako podstawa.";
 "plan.first.3" = "Od 2. tygodnia: zamiany stają się nawykiem. Uważaj na sosy i napoje.";
 "plan.start" = "Zaczynamy";
@@ -179,6 +181,7 @@
 "body.hint.title" = "Jeszcze bez wartości orientacyjnych";
 "body.hint" = "Do białka i tłuszczu brakuje nam danych o ciele. Możesz je dobrowolnie uzupełnić w zakładce „%@”.";
 "body.hint.bmi" = "Bez wzrostu i wagi nie wiemy, czy twoja waga jest niska. Jeśli tak, porozmawiaj z lekarzem przed rozpoczęciem diety.";
+"body.low.title" = "Przy niskiej wadze";
 "profile.reminders" = "Przypomnienia";
 "profile.rem.meals" = "Przed obiadem i kolacją";
 "profile.rem.week" = "Podsumowanie tygodnia w niedzielę";
@@ -380,7 +383,8 @@
 "journey.m14" = "14 dni w budżecie";
 "journey.m30" = "30 dni w budżecie";
 "journey.badges.count" = "%d z %d";
-"tip.start" = "Pij wystarczająco i sól trochę więcej, na przykład z filiżanką bulionu. Ból głowy lub zmęczenie na początku są częste i zwykle mijają. Przy nudnościach, wymiotach lub szybkim oddechu poszukaj pomocy lekarskiej.";
+"tip.start" = "Pij wystarczająco i sól trochę więcej, na przykład z filiżanką bulionu.";
+"tip.start.common" = "Ból głowy lub zmęczenie na początku są częste i zwykle mijają.";
 
 /* Bezahlseite */
 "paywall.title" = "Wiedzieć przed jedzeniem";

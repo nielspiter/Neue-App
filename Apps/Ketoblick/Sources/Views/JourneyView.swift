@@ -26,8 +26,8 @@ struct JourneyView: View {
                 PageTitle(T("journey.road")).padding(.bottom, -8)
                 current
                 stages
-                // Mit Schutz-Hinweis oder unbekanntem Gewicht keine allgemeinen Tipps zu Salz, Müdigkeit oder Eiweiß.
-                if planStore.allowsLess { phaseTip }
+                // Mit Schutz-Hinweis keine allgemeinen Tipps zu Salz, Müdigkeit oder Eiweiß; die Warnung bleibt.
+                phaseTip
                 VStack(alignment: .leading, spacing: 14) {
                     SectionTitle(T("journey.badges"))
                     Text(T("journey.badges.count", badges.unlocked.count, badges.all.count)).font(.body).foregroundStyle(Tone.mute)
@@ -107,18 +107,16 @@ struct JourneyView: View {
     }
 
     /// Tipp zur Phase, nach Tagen seit dem Start.
+    @ViewBuilder
     private var phaseTip: some View {
-        let key: String
-        switch daysSinceStart {
-        case ...3: key = "tip.start"
-        case 4...10: key = "tip.adapt"
-        case 11...30: key = "tip.routine"
-        default: key = "tip.long"
-        }
-        return VStack(alignment: .leading, spacing: 6) {
-            SectionTitle(T("\(key).title"))
-            Text(T("journey.day", daysSinceStart)).font(.body).foregroundStyle(Tone.mute)
-            Text(T(key)).font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
+        let keys = FirstDays.tip(planStore.plan, day: daysSinceStart)
+        if let title = keys.first {
+            VStack(alignment: .leading, spacing: 6) {
+                SectionTitle(T(title))
+                Text(T("journey.day", daysSinceStart)).font(.body).foregroundStyle(Tone.mute)
+                Text(keys.dropFirst().map { T($0) }.joined(separator: " "))
+                    .font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }

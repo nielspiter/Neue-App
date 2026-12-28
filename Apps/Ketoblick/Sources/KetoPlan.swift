@@ -77,7 +77,7 @@ struct KetoPlan: Codable, Equatable {
     var knowsBody: Bool { bodyKnown ?? true }
     /// Ohne Größe und Gewicht lässt sich Untergewicht nicht ausschließen: Dann gilt die vorsichtige Fassung.
     var knowsBMI: Bool { heightCm != nil && weightKg != nil }
-    var hasBodyData: Bool { heightCm != nil || weightKg != nil || sex != nil || activity != nil }
+
     var sglt2Caution: Bool { sglt2 ?? false }
     var kidneyCaution: Bool { kidney ?? false }
     var insulinCaution: Bool { insulin ?? false }
@@ -111,6 +111,8 @@ struct KetoPlan: Codable, Equatable {
     var showsTargets: Bool { allowsTargets && knowsBody }
     /// Hinweis, dass Angaben fehlen; nicht bei Essstörung, dort lädt die App nicht zum Eintragen des Gewichts ein.
     var showsBodyHint: Bool { allowsTargets && !knowsBody && !edCaution }
+    /// Der Rat bei Untergewicht, solange Größe oder Gewicht fehlen: für jedes Ziel, mit und ohne Grenze. Bei Essstörung steht der eigene Hinweis da.
+    var showsLowWeightNote: Bool { !knowsBMI && !edCaution }
     /// Richtwert für Eiweiß; auch bei Nierenkrankheit keiner. Ein selbst eingestellter Wert bleibt auch ohne Angaben zum Körper.
     var shownProtein: Double? { kidneyCaution || !allowsTargets || !(knowsBody || ownProtein == true) ? nil : proteinTarget }
     var shownFat: Double? { allowsTargets && (knowsBody || ownFat == true) ? fatTarget : nil }
@@ -156,9 +158,8 @@ struct KetoPlan: Codable, Equatable {
         let insulin = takes("insulin")
         let pressure = takes("pressure")
         let kidney = answers["kidney"] == "yes" || answers["kidney"] == "unsure"
-        // Die Frage geht an alle. Nur in alten Antworten steht „Ja“ neben „Männlich“ (dort verschwand die Frage danach): Das gilt nicht.
-        // Galt der Schutz schon, hebt ihn das Geschlecht nie auf.
-        let pregnant = answers["pregnant"] == "yes" && !(answers["sex"] == "male" && previous?.pregnancyCaution != true)
+        // Die Frage geht an alle: Ein „Ja“ gilt immer, egal welches Geschlecht gespeichert ist.
+        let pregnant = answers["pregnant"] == "yes"
         let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
         var startBMI: Double?
         if let height, let weight { startBMI = KetoPlan.bmi(weight: weight, heightCm: height) }
@@ -250,7 +251,12 @@ extension KetoPlan {
 
     /// Gespeicherte Antworten; ist der Fragebogen nicht mehr da, aus dem Plan zurückgerechnet. Das Geburtsjahr fragt er immer.
     private func complete(_ stored: OnboardingAnswers, now: Date) -> OnboardingAnswers {
-        guard stored["birthYear"] == nil else { return stored }
+        guard stored["birthYear"] == nil else {
+            // Für einen fertigen Plan zählt, was er sagt: Früher blieb „Ja“ gespeichert, wenn die Frage nach „Männlich“ verschwand.
+            var known = stored
+            known["pregnant"] = pregnancyCaution ? "yes" : "no"
+            return known
+        }
         let year = Calendar.current.component(.year, from: now) - age
         var answers = OnboardingAnswers(values: [
             "goal": goal.rawValue, "style": style.rawValue, "birthYear": String(year), "kidney": kidneyCaution ? "yes" : "no",
@@ -311,6 +317,34 @@ extension KetoPlan {
             ownFat = true
         }
     }
+}
+
+/// Hinweise für die ersten Tage mit weniger Kohlenhydraten, als Textschlüssel je Absatz. Der Rat, bei Übelkeit, Erbrechen oder schnellem
+/// Atmen ärztliche Hilfe zu holen, steht bei jedem Plan mit Tagesgrenze. Ohne Grenze gibt es kein Keto; dort warnen die Schutz-Hinweise.
+enum FirstDays {
+    static let warning = "first.warning"
+
+    static func plan(_ plan: KetoPlan) -> [[String]] {
+        guard plan.limit != nil else { return [] }
+        guard plan.hasCaution else { return [["plan.first.1"] + reassurance("plan.first.common", plan) + [warning], ["plan.first.2"], ["plan.first.3"]] }
+        // Wie viel man trinken soll, klärt bei Nieren und Blutdruck die Praxis; bei Essstörung raten wir es nicht.
+        let drinks = !plan.kidneyCaution && !plan.pressureCaution && !plan.edCaution
+        return [(drinks ? ["plan.first.1"] : []) + [warning]]
+    }
+
+    /// Unter „Etappen“, nach Tagen seit dem Start; der erste Schlüssel ist der Titel.
+    static func tip(_ plan: KetoPlan?, day: Int) -> [String] {
+        if let plan, plan.hasCaution { return plan.limit != nil && day <= 3 ? ["tip.start.title", warning] : [] }
+        switch day {
+        case ...3: return ["tip.start.title", "tip.start"] + reassurance("tip.start.common", plan) + [warning]
+        case 4...10: return ["tip.adapt.title", "tip.adapt"]
+        case 11...30: return ["tip.routine.title", "tip.routine"]
+        default: return ["tip.long.title", "tip.long"]
+        }
+    }
+
+    /// „Müdigkeit oder Kopfweh sind häufig“ beruhigt: nur, wenn Untergewicht ausgeschlossen ist.
+    private static func reassurance(_ key: String, _ plan: KetoPlan?) -> [String] { plan?.knowsBMI ?? true ? [key] : [] }
 }
 
 /// Das Blatt „Angaben zum Körper“ unter „Ich“: alles freiwillig, jedes Feld darf leer bleiben.

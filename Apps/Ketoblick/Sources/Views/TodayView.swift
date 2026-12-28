@@ -160,6 +160,7 @@ struct TodayView: View {
                 Text(T("today.longpress")).font(.footnote).foregroundStyle(Tone.mute)
             }
             if planStore.limit != nil { Text(T("today.measureHint")).font(.footnote).foregroundStyle(Tone.mute) }
+            if let plan = planStore.plan, plan.showsLowWeightNote { Text(T("body.hint.bmi")).font(.footnote).foregroundStyle(Tone.mute) }
             MedicalDisclaimer(text: T("disclaimer"))
         }
         .padding(.top, 28)
