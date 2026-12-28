@@ -1,6 +1,6 @@
 # Funktionsumbau: Stand je App (zuerst lesen, wenn es um F1–F4 geht)
 Erzeugt mit `werkzeuge/funktion/stand.py`, nicht von Hand ändern. Kriterien: `FUNKTION_MESSWERTE.md`. Entscheidungen des Inhabers: `FUNKTION_ENTSCHEIDUNGEN.md`.
-Umgebaut: 47 · davon unabhängig geprüft und bestanden: 42 · davon Mac-Test grün auf dem letzten Stand: 43.
+Umgebaut: 47 · davon unabhängig geprüft und bestanden: 42 · davon Mac-Test grün auf dem letzten Stand: 44.
 Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweigs plus die Funktionspunkte und ist **noch nicht** in die App-Zweige übernommen.
 
 ## So geht es weiter (jeder Zugang)
@@ -16,7 +16,7 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 |---|---|---|---|---|
 | Astrologie (Aspekta) | `8815e380c` | bestanden | grün (letzter Stand) |  |
 | Autolupe (Rondaro) | kein Umbau | – | – |  |
-| Bauchgefuehl (Trinota) | kein Umbau | – | – | FM1 offen, im nächsten Bau |
+| Bauchgefuehl (Trinota) | kein Umbau | – | – | FM1 gebaut und geprüft, GitHub grün auf dem App-Zweig (f47f5d384) |
 | BibelGlaube (Lucevia) | `4eaef655f` | bestanden | grün (letzter Stand) | Apple: Widget und App-Gruppe · Ja des Inhabers: FM4 |
 | Blattkunde (Sepalio) | `a71eb6fc6` | bestanden | grün (letzter Stand) |  · Ja des Inhabers: FM3 |
 | Boerse (Belego) | `c8e4979c0` | bestanden | grün (letzter Stand) |  · Ja des Inhabers: FM2 |
@@ -26,7 +26,7 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 | Farbsaison | `0dc8df6b5` | bestanden | grün (letzter Stand) |  |
 | Formwerk | `f9c0b0159` | bestanden | grün (letzter Stand) | FM1 liegt auf claude/funktion-formwerk-spaeter-auswerten (Fotos würden gesendet) |
 | Fundwert (Estimaro) | `74a4b52d1` | bestanden | grün (letzter Stand) |  |
-| GainPlate (Kalorama) | `c6e8a97bc` | – | – | FM1 offen, im nächsten Bau |
+| GainPlate (Kalorama) | `c6e8a97bc` | – | grün (letzter Stand) | FM1 gebaut; klare Zahl statt Spanne (c6e8a97bc) unabhängig nachprüfen |
 | Gruenteller (Grünteller) | `a9fd73ced` | bestanden | grün (letzter Stand) |  |
 | Haarbild | `208ff42ee` | bestanden | grün (letzter Stand) | FM1 Selbstauslöser braucht Änderung in Packages/PhotoCore |
 | Habgut | `df20324a2` | bestanden | grün (letzter Stand) |  · Ja des Inhabers: FM3 |
@@ -71,5 +71,5 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 | Wortfang (Pictolex) | `376a37d53` | – | grün (letzter Stand) | Etappe 1 gebaut (20 Szenen, 160 Wörter); Nachprüfung offen; 20 Szenen fehlen bis zum Ziel, Anleitung in Apps/Wortfang/UEBERGABE.md; Wörter muttersprachlich gegenlesen |
 | Wortlaut (Fonotinta) | `98cab536f` | bestanden | – | Mac-Test braucht qa/StoreTests (im Skript enthalten); Apple: Widget-Kennung |
 | Zeilenweise (ManuLinea) | `fe45ef3dd` | bestanden | grün (letzter Stand) |  |
-| Zutatenklar (Listinta) | kein Umbau | – | – | FM1 und weitere offen, im nächsten Bau |
+| Zutatenklar (Listinta) | kein Umbau | – | – | FM1, FM2 gebaut und geprüft, GitHub grün auf dem App-Zweig (20a8d8a73) |
 | Zyklus (Calendula) | `4ef18978e` | bestanden | grün (letzter Stand) | Apple: HealthKit an der App-Kennung |

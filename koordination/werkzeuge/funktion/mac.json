@@ -178,5 +178,9 @@
 "Vorfahrt": {
 "sha": "09cf9c346e5278dfac45bd50f189da56b9227490",
 "ok": false
+},
+"GainPlate": {
+"sha": "c6e8a97bc67798d1df126104ed240f1ec786c293",
+"ok": true
 }
 }

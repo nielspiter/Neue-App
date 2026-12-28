@@ -21,8 +21,8 @@
 "Spurenfrei": "FM1–FM2 offen, zuständig: Chat der App",
 "Briefklar": "FM2–FM4 offen, im nächsten Bau",
 "Entdeckerfuchs": "FM1–FM2 offen, im nächsten Bau",
-"Bauchgefuehl": "FM1 offen, im nächsten Bau",
-"GainPlate": "FM1 offen, im nächsten Bau",
-"Zutatenklar": "FM1 und weitere offen, im nächsten Bau",
+"Bauchgefuehl": "FM1 gebaut und geprüft, GitHub grün auf dem App-Zweig (f47f5d384)",
+"GainPlate": "FM1 gebaut; klare Zahl statt Spanne (c6e8a97bc) unabhängig nachprüfen",
+"Zutatenklar": "FM1, FM2 gebaut und geprüft, GitHub grün auf dem App-Zweig (20a8d8a73)",
 "Hausakte": "nach dem grünen Lauf noch geändert"
 }
