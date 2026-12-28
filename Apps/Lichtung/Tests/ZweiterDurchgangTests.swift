@@ -131,7 +131,8 @@ final class ReihenfolgenTests: XCTestCase {
         r.expired = [ExpiredShot(item: item("e", screenshot: true), kind: .ticket, expiresOn: .distantPast, dateFromText: true, confidence: 0.9, headline: "")]
         r.oldScreenshots = [item("alt", screenshot: true)]
         r.videos = [item("v", video: true)]
-        r.items += [r.expired[0].item] + r.oldScreenshots + r.videos
+        r.blurry = [item("u")]
+        r.items += [r.expired[0].item] + r.oldScreenshots + r.videos + r.blurry
         let ids = r.items.map(\.id)
         let library = FakeLibrary(ids)
         let store = self.store(library, r)

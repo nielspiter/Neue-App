@@ -21,6 +21,8 @@ protocol PhotoSource: AnyObject {
     func look(at id: String) async -> ShotMetrics?
     /// Unähnlichkeit zweier schon angesehener Fotos.
     func distance(_ a: String, _ b: String) -> Float?
+    /// Ist ein einzelnes Foto als Ganzes verwackelt? nil = keine Aussage (nur in iCloud, zu dunkel, kaum Kanten).
+    func isBlurred(_ item: LibItem) async -> Bool?
     /// In wie vielen eigenen Alben ein Bild liegt.
     func albums(of id: String) -> Int
     /// Gemessenes für das nächste Mal merken.
@@ -29,6 +31,7 @@ protocol PhotoSource: AnyObject {
 
 extension PhotoSource {
     func albums(of id: String) -> Int { 0 }
+    func isBlurred(_ item: LibItem) async -> Bool? { nil }
 }
 
 struct FileDigest: Equatable {
@@ -319,6 +322,20 @@ final class SystemPhotoSource: PhotoSource {
         return metrics
     }
 
+    func isBlurred(_ item: LibItem) async -> Bool? {
+        guard let asset = asset(item.id) else { return nil }
+        let stamp = Self.changed(asset)
+        if let hit = known[item.id], hit.changed == stamp, let answer = hit.blurred { return answer }
+        let loaded = await load(item.id, side: 512)
+        // Eine verkleinerte Fassung sieht immer weich aus: dann keine Aussage und nichts merken.
+        guard let cg = loaded.image, !loaded.degraded, !loaded.timedOut else { return nil }
+        let gray = LibraryScanner.grayscale(cg, maxSide: 256)
+        // „Keine Aussage“ gilt als nicht verwackelt, damit das Bild nicht jedes Mal neu geladen wird.
+        let answer = BlurCheck.isBlurred(gray.pixels, width: gray.width, height: gray.height) ?? false
+        remember(item.id, stamp) { $0.blurred = answer }
+        return answer
+    }
+
     func distance(_ a: String, _ b: String) -> Float? {
         guard let first = prints[a], let second = prints[b] else { return nil }
         var d: Float = 0
@@ -382,6 +399,8 @@ enum FileCache {
         var bytes: Int64?
         var sum: String?
         var print: UInt64?
+        /// Ergebnis von `BlurCheck`; nil = noch nicht angesehen (auch in Dateien früherer Fassungen).
+        var blurred: Bool?
     }
 
     static func url(in folder: URL? = nil) -> URL? { CacheFile.url("dateien-v1.plist", in: folder) }
@@ -393,7 +412,7 @@ enum FileCache {
 /// Die letzte Durchsicht. Beim nächsten Start ist sie sofort da, erneuert wird im Hintergrund (Nachprüfung 22.12.2026, Fehler 17).
 enum ReportArchive {
     /// Bei jeder Änderung am Aufbau des Berichts oder an den Regeln für Vorschläge erhöhen.
-    static let version = 2
+    static let version = 3
     /// Dateien aller früheren Fassungen, berechnet statt aufgezählt, damit keine fehlt (Nachprüfung 28.12.2026, R3).
     static var old: [String] {
         (1...version).flatMap { v in (1...ReadingCache.version).map { name(v, $0) } }.filter { $0 != name(version, ReadingCache.version) }

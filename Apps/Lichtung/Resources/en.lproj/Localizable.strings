@@ -139,7 +139,7 @@
 "videos.empty" = "No videos over 100 MB.";
 "videos.from" = "Video from %@";
 "videos.icloud" = "“about” = estimated size, because the video is only in iCloud. Deleting it then saves little space on the iPhone.";
-"videos.original" = "Large videos are deleted, not compressed.";
+"videos.original" = "Select a single video to make it smaller instead of deleting it.";
 "videos.screenRecording" = "Screen recording";
 "videos.title" = "Large videos";
 "videos.video" = "Video";
@@ -147,7 +147,7 @@
 "why.estimated" = "no date";
 "why.oneTimeCode" = "One-time code, usually short-lived";
 "why.ticket" = "Event on %@, over";
-"start.saldo.note" = "This is the sum of the areas in the bar. Large videos and unread screenshots are not counted. The space is only free once “Recently Deleted” is emptied.";
+"start.saldo.note" = "This is the sum of the areas in the bar. Large videos, blurry single photos and unread screenshots are not counted. The space is only free once “Recently Deleted” is emptied.";
 "start.saldo.a11y" = "Could go: %@";
 "series.ask" = "Which one stays?";
 "series.keepBadge" = "Stays";
@@ -326,3 +326,33 @@
 "old.readNow" = "Read now";
 "old.empty" = "No old screenshots found.";
 "series.away" = "%1$d of %2$d can go";
+/* Bereich „Unscharf“ (FM2) */
+"area.blurry" = "Blurry";
+"start.review.blurry" = "Review blurry photos";
+"blurry.count" = "%d blurry single photos to check. Nothing is preselected.";
+"blurry.count.one" = "1 blurry single photo to check. Nothing is preselected.";
+"blurry.empty" = "No blurry single photos found.";
+"blurry.unchecked" = "%@ single photos have not been checked for sharpness yet. Every scan adds more.";
+/* Große Videos verkleinern (FM1) */
+"videos.shrink" = "Make smaller instead";
+"shrink.working" = "Making the video smaller";
+"shrink.working.body" = "Keep the app open meanwhile. Everything happens on this iPhone, your original stays unchanged.";
+"shrink.result" = "The smaller version is ready";
+"shrink.result.body" = "It is saved to Photos and checked. Only then does iOS ask whether the original may be deleted.";
+"shrink.before" = "Original";
+"shrink.after" = "New version";
+"shrink.loss" = "Capture date, place and your albums stay. Lost are details above 1080p, the caption and the favorite heart.";
+"shrink.replace" = "Save and delete original";
+"shrink.keepBoth" = "Save, keep original";
+"shrink.discard" = "Discard";
+"shrink.saving" = "Saving and checking";
+"shrink.saving.body" = "Length, sound, date and place are compared with the original.";
+"shrink.failed" = "Not made smaller";
+"shrink.failed.notHere" = "The video is only in iCloud. Open it in the Photos app first, then iOS downloads it to this iPhone.";
+"shrink.failed.special" = "The app does not shrink slow motion, Cinematic or spatial videos, because what makes them special would be lost.";
+"shrink.failed.noSpace" = "There is too little free space on this iPhone. Empty “Recently Deleted” in the Photos app first. Your original is unchanged.";
+"shrink.failed.notSmaller" = "The video is already stored efficiently, shrinking would gain little. Your original is unchanged.";
+"shrink.failed.broken" = "Converting did not work. Your original is unchanged.";
+"shrink.failed.notSaved" = "The new version could not be saved to Photos. Your original is unchanged.";
+"shrink.unchecked.title" = "The original stays";
+"shrink.failed.unchecked" = "The new version is saved to Photos, but could not be shown to match the original. So nothing is deleted. Take a look at it in the Photos app.";

@@ -240,6 +240,13 @@ enum DemoLibrary {
                     demo: DemoLook(head: "", tone: 0.3, label: v.5, palette: Self.motif[v.0] ?? 0))
         }
 
+        // Verwackelte Einzelfotos: jedes zeigt wirklich eine unscharfe Aufnahme.
+        let shaken: [(motif: Int, kb: Int64, taken: Date)] = [
+            (DemoMotif.shakyBike, 3_900, date(year, 11, 24, 16, 5)), (DemoMotif.shakyCandles, 4_200, date(year, 10, 31, 21, 40)),
+            (DemoMotif.dog, 3_700, date(year, 8, 9, 10, 12)), (DemoMotif.cake, 4_000, date(year, 3, 15, 15, 30)),
+        ]
+        r.blurry = shaken.enumerated().map { i, s in photo("demo-blur-\(i)", s.kb * 1000, s.taken, tone: 0.4, flaw: .blurry, motif: s.motif) }
+
         // Durchgang: 112 Bilder im Monat, Bordkarte und Code zuerst.
         var month: [LibItem] = [r.expired[0].item, r.expired[5].item]
         // Gleichmäßig vom Monatsanfang bis jetzt (höchstens bis Monatsende), nichts in der Zukunft.

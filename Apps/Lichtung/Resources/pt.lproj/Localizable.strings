@@ -139,7 +139,7 @@
 "videos.empty" = "Nenhum vídeo acima de 100 MB.";
 "videos.from" = "Vídeo de %@";
 "videos.icloud" = "«aprox.» = tamanho estimado, porque o vídeo só está no iCloud. Apagá-lo poupa então pouco espaço no iPhone.";
-"videos.original" = "Os vídeos grandes são apagados, não reduzidos.";
+"videos.original" = "Escolhe um único vídeo para o reduzires em vez de o apagares.";
 "videos.screenRecording" = "Gravação de ecrã";
 "videos.title" = "Vídeos grandes";
 "videos.video" = "Vídeo";
@@ -147,7 +147,7 @@
 "why.estimated" = "sem data";
 "why.oneTimeCode" = "Código único, costuma durar pouco";
 "why.ticket" = "Evento a %@, passou";
-"start.saldo.note" = "É a soma das partes da barra. Os vídeos grandes e as capturas por ler não contam. O espaço só fica livre depois de esvaziar «Apagados recentemente».";
+"start.saldo.note" = "É a soma das partes da barra. Os vídeos grandes, as fotos soltas desfocadas e as capturas por ler não contam. O espaço só fica livre depois de esvaziar «Apagados recentemente».";
 "start.saldo.a11y" = "Pode sair: %@";
 "series.ask" = "Qual fica?";
 "series.keepBadge" = "Fica";
@@ -326,3 +326,33 @@
 "old.readNow" = "Ler agora";
 "old.empty" = "Nenhuma captura antiga encontrada.";
 "series.away" = "%1$d de %2$d fora";
+/* Bereich „Unscharf“ (FM2) */
+"area.blurry" = "Desfocadas";
+"start.review.blurry" = "Rever fotos desfocadas";
+"blurry.count" = "%d fotos soltas desfocadas para verificar. Nada está pré-selecionado.";
+"blurry.count.one" = "1 foto solta desfocada para verificar. Nada está pré-selecionado.";
+"blurry.empty" = "Nenhuma foto solta desfocada encontrada.";
+"blurry.unchecked" = "%@ fotos soltas ainda não foram verificadas. Cada revisão acrescenta mais.";
+/* Große Videos verkleinern (FM1) */
+"videos.shrink" = "Reduzir em vez disso";
+"shrink.working" = "A reduzir o vídeo";
+"shrink.working.body" = "Mantém a app aberta entretanto. Tudo acontece neste iPhone, o teu original fica inalterado.";
+"shrink.result" = "A versão reduzida está pronta";
+"shrink.result.body" = "É guardada em Fotografias e verificada. Só depois o iOS pergunta se o original pode ser apagado.";
+"shrink.before" = "Original";
+"shrink.after" = "Nova versão";
+"shrink.loss" = "A data, o local e os teus álbuns ficam. Perdem-se os detalhes acima de 1080p, a legenda e o coração de favorito.";
+"shrink.replace" = "Guardar e apagar o original";
+"shrink.keepBoth" = "Guardar e manter o original";
+"shrink.discard" = "Descartar";
+"shrink.saving" = "A guardar e verificar";
+"shrink.saving.body" = "Duração, som, data e local são comparados com o original.";
+"shrink.failed" = "Não reduzido";
+"shrink.failed.notHere" = "O vídeo só está no iCloud. Abre-o primeiro na app Fotografias e o iOS descarrega-o para este iPhone.";
+"shrink.failed.special" = "A app não reduz câmara lenta, vídeos Cinemáticos nem vídeos espaciais, porque perderiam o que os torna especiais.";
+"shrink.failed.noSpace" = "Não há espaço livre suficiente neste iPhone. Esvazia primeiro «Apagados recentemente» na app Fotografias. O teu original está inalterado.";
+"shrink.failed.notSmaller" = "O vídeo já está guardado de forma económica; reduzi-lo pouco pouparia. O teu original está inalterado.";
+"shrink.failed.broken" = "A conversão não resultou. O teu original está inalterado.";
+"shrink.failed.notSaved" = "Não foi possível guardar a nova versão em Fotografias. O teu original está inalterado.";
+"shrink.unchecked.title" = "O original fica";
+"shrink.failed.unchecked" = "A nova versão está em Fotografias, mas não foi possível confirmar que corresponde ao original. Por isso nada é apagado. Vê-a na app Fotografias.";

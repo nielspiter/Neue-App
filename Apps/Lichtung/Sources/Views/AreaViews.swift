@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Große Videos als Feld: Fläche ist Dateigröße. Nichts vorausgewählt, Videos wählt man selbst.
+/// Große Videos als Feld: Fläche ist Dateigröße. Nichts vorausgewählt, Videos wählt man selbst. Ein einzelnes lässt sich statt zu löschen
+/// auch verkleinern (`ShrinkSheet`).
 struct VideosView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -9,6 +10,8 @@ struct VideosView: View {
     @State private var selected: Set<String> = []
     @State private var busy = false
     @State private var viewing: LibItem?
+    /// Dieses Video wird gerade verkleinert.
+    @State private var shrinking: LibItem?
     @State private var width: CGFloat = 353
     /// Von der leeren Seite weiter zum nächsten Bereich.
     let go: (AreaKind) -> Void
@@ -37,17 +40,40 @@ struct VideosView: View {
             }
         }
         .mediaViewer($viewing)
-        .onAppear { if ScreenshotSupport.picks { selected = Set(videos.prefix(2).map(\.id)) } }
+        .sheet(item: $shrinking) { video in ShrinkSheet(video: video) { replace($0) } }
+        .onAppear {
+            if ScreenshotSupport.picks { selected = Set(videos.prefix(2).map(\.id)) }
+            if ScreenshotSupport.opens("shrink") { shrinking = videos.first }
+        }
     }
 
     private func foot(_ chosen: [LibItem]) -> some View {
-        DeleteFoot(items: chosen, busy: busy) {
-            busy = true
-            Task {
-                let ok = await deleteItems(chosen, area: .videos, store: store, core: core)
-                if ok { selected = [] }
-                busy = false
+        VStack(spacing: 4) {
+            DeleteFoot(items: chosen, busy: busy) { delete(chosen) }
+            // Geschätzt heißt: Das Video liegt nur in iCloud, hier gibt es nichts zu verkleinern.
+            if chosen.count == 1, let one = chosen.first, !one.isEstimate {
+                TextLink(title: T("videos.shrink")) { shrinking = one }
+                    .disabled(busy)
+                    .accessibilityIdentifier("videos.shrink")
             }
+        }
+    }
+
+    private func delete(_ videos: [LibItem]) {
+        busy = true
+        Task {
+            let ok = await deleteItems(videos, area: .videos, store: store, core: core)
+            if ok { selected = [] }
+            busy = false
+        }
+    }
+
+    /// Die kleinere Fassung ist gesichert und geprüft, und das Ja zum Löschen des Originals ist gegeben.
+    private func replace(_ original: LibItem) {
+        Task {
+            // Erst das Blatt schließen, dann fragt iOS nach.
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            delete([original])
         }
     }
 
@@ -360,5 +386,63 @@ struct OldScreenshotsView: View {
             }
             .pick(on: on, tap: { if on { selected.remove(shot.id) } else { selected.insert(shot.id) } }, hold: { viewing = shot })
             .accessibilityLabel([shot.date.map { Fmt.day($0) } ?? T("old.item"), isUnread ? T("old.badge") : nil].compactMap { $0 }.joined(separator: ", "))
+    }
+}
+
+/// Verwackelte Einzelfotos zum Prüfen. Nichts vorausgewählt und kein „Alle wählen“: Ein weiches Bild kann das einzige von diesem Moment sein.
+/// Groß angesehen lässt es sich behalten, dann steht es hier nicht mehr.
+struct BlurryView: View {
+    @Environment(LibraryStore.self) private var store
+    @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var selected: Set<String> = []
+    @State private var busy = false
+    @State private var viewing: LibItem?
+    /// Von der leeren Seite weiter zum nächsten Bereich.
+    let go: (AreaKind) -> Void
+
+    var body: some View {
+        let photos = store.report?.blurry ?? []
+        let chosen = photos.filter { selected.contains($0.id) }
+        LPage(title: AreaKind.blurry.title, head: .sub,
+              foot: photos.isEmpty ? AnyView(EmptyFoot(area: .blurry, go: go)) : AnyView(foot(chosen)), footRolls: false) {
+            if photos.isEmpty {
+                EmptyArea(text: T("blurry.empty"))
+            } else {
+                Text(TCount("blurry.count", photos.count)).lFont(.body).foregroundStyle(LStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 6) {
+                    ForEach(photos) { cell($0) }
+                }
+                .padding(.top, 12)
+                Hint(T("gesture.hint")).padding(.top, 20)
+                AfterNote()
+            }
+            if let left = store.report?.blurUnchecked, left > 0 { Hint(T("blurry.unchecked", Fmt.number(left))).padding(.top, 20) }
+        }
+        .mediaViewer($viewing) { store.keep($0.id) }
+        .onAppear { if ScreenshotSupport.picks { selected = Set(photos.prefix(2).map(\.id)) } }
+    }
+
+    private func foot(_ chosen: [LibItem]) -> some View {
+        DeleteFoot(items: chosen, busy: busy) {
+            busy = true
+            Task {
+                let ok = await deleteItems(chosen, area: .blurry, store: store, core: core)
+                if ok { selected = [] }
+                busy = false
+            }
+        }
+    }
+
+    private func cell(_ photo: LibItem) -> some View {
+        let on = selected.contains(photo.id)
+        return Tile(item: photo)
+            .frame(maxWidth: .infinity)
+            .frame(height: 168)
+            .verdict(on ? .goes : .open)
+            .pick(on: on, tap: { if on { selected.remove(photo.id) } else { selected.insert(photo.id) } }, hold: { viewing = photo })
+            .accessibilityLabel([photo.date.map { Fmt.day($0) }, T("reason.blurry")].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityIdentifier("blurry.photo")
     }
 }

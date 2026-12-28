@@ -139,7 +139,7 @@
 "videos.empty" = "Geen video’s boven 100 MB.";
 "videos.from" = "Video van %@";
 "videos.icloud" = "‘ca.’ = geschatte grootte, omdat de video alleen in iCloud staat. Verwijderen scheelt dan weinig ruimte op de iPhone.";
-"videos.original" = "Grote video’s worden verwijderd, niet verkleind.";
+"videos.original" = "Kies één video om die te verkleinen in plaats van te verwijderen.";
 "videos.screenRecording" = "Schermopname";
 "videos.title" = "Grote video’s";
 "videos.video" = "Video";
@@ -147,7 +147,7 @@
 "why.estimated" = "geen datum";
 "why.oneTimeCode" = "Eenmalige code, meestal kort geldig";
 "why.ticket" = "Op %@, voorbij";
-"start.saldo.note" = "Dit is de som van de delen in de balk. Grote video’s en ongelezen screenshots tellen niet mee. De ruimte komt pas vrij als ‘Recent verwijderd’ leeg is.";
+"start.saldo.note" = "Dit is de som van de delen in de balk. Grote video’s, onscherpe losse foto’s en ongelezen screenshots tellen niet mee. De ruimte komt pas vrij als ‘Recent verwijderd’ leeg is.";
 "start.saldo.a11y" = "Kan weg: %@";
 "series.ask" = "Welke blijft?";
 "series.keepBadge" = "Blijft";
@@ -326,3 +326,33 @@
 "old.readNow" = "Nu lezen";
 "old.empty" = "Geen oude screenshots gevonden.";
 "series.away" = "%1$d van %2$d weg";
+/* Bereich „Unscharf“ (FM2) */
+"area.blurry" = "Onscherp";
+"start.review.blurry" = "Onscherpe foto’s bekijken";
+"blurry.count" = "%d onscherpe losse foto’s om te bekijken. Er is niets vooraf gekozen.";
+"blurry.count.one" = "1 onscherpe losse foto om te bekijken. Er is niets vooraf gekozen.";
+"blurry.empty" = "Geen onscherpe losse foto’s gevonden.";
+"blurry.unchecked" = "%@ losse foto’s zijn nog niet op scherpte bekeken. Elke controle voegt er meer toe.";
+/* Große Videos verkleinern (FM1) */
+"videos.shrink" = "In plaats daarvan verkleinen";
+"shrink.working" = "Video wordt verkleind";
+"shrink.working.body" = "Houd de app zolang open. Alles gebeurt op deze iPhone, je origineel blijft ongewijzigd.";
+"shrink.result" = "De kleinere versie is klaar";
+"shrink.result.body" = "Ze wordt in Foto’s bewaard en gecontroleerd. Pas daarna vraagt iOS of het origineel weg mag.";
+"shrink.before" = "Origineel";
+"shrink.after" = "Nieuwe versie";
+"shrink.loss" = "Opnamedatum, plaats en je albums blijven. Details boven 1080p, het bijschrift en het favorietenhartje gaan verloren.";
+"shrink.replace" = "Bewaar en verwijder origineel";
+"shrink.keepBoth" = "Bewaar en houd origineel";
+"shrink.discard" = "Weggooien";
+"shrink.saving" = "Bewaren en controleren";
+"shrink.saving.body" = "Lengte, geluid, datum en plaats worden met het origineel vergeleken.";
+"shrink.failed" = "Niet verkleind";
+"shrink.failed.notHere" = "De video staat alleen in iCloud. Open hem eerst in de app Foto’s, dan laadt iOS hem op deze iPhone.";
+"shrink.failed.special" = "De app verkleint geen slowmotion-, film- of ruimtelijke video’s, omdat het bijzondere eraan verloren gaat.";
+"shrink.failed.noSpace" = "Er is te weinig ruimte vrij op deze iPhone. Leeg eerst ‘Recent verwijderd’ in de app Foto’s. Je origineel is ongewijzigd.";
+"shrink.failed.notSmaller" = "De video is al zuinig opgeslagen, verkleinen levert nauwelijks iets op. Je origineel is ongewijzigd.";
+"shrink.failed.broken" = "Het omzetten is niet gelukt. Je origineel is ongewijzigd.";
+"shrink.failed.notSaved" = "De nieuwe versie kon niet in Foto’s worden bewaard. Je origineel is ongewijzigd.";
+"shrink.unchecked.title" = "Origineel blijft";
+"shrink.failed.unchecked" = "De nieuwe versie staat in Foto’s, maar komt niet aantoonbaar overeen met het origineel. Daarom wordt er niets verwijderd. Bekijk haar in de app Foto’s.";

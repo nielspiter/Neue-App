@@ -1,2 +1,2 @@
-"NSPhotoLibraryUsageDescription" = "FotoSaldo lee tus fotos en el iPhone para encontrar capturas caducadas, series, duplicados y vídeos grandes. Solo se borra lo que confirmas.";
+"NSPhotoLibraryUsageDescription" = "FotoSaldo lee tus fotos en el iPhone para encontrar capturas caducadas, series, duplicados y vídeos grandes. Si lo pides, la app guarda una versión más pequeña de un vídeo. Solo se borra lo que confirmas.";
 "NSCameraUsageDescription" = "La cámara solo se usa para las fotos hechas en la app.";

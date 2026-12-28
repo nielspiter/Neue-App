@@ -32,11 +32,11 @@ final class VierterDurchgangTests: XCTestCase {
 
     /// Ausgewählt, dann in der Fotos-App das Herz gesetzt: Auch alte Screenshots und Videos bleiben dann stehen.
     func testNewFavoriteStopsDeletionInEveryArea() async {
-        for area in [AreaKind.oldScreenshots, .videos] {
+        for area in [AreaKind.oldScreenshots, .videos, .blurry] {
             var r = LibraryReport()
             let chosen = [item("a", video: area == .videos), item("b", video: area == .videos)]
             r.items = chosen
-            if area == .videos { r.videos = chosen } else { r.oldScreenshots = chosen }
+            if area == .videos { r.videos = chosen } else if area == .blurry { r.blurry = chosen } else { r.oldScreenshots = chosen }
             let library = FakeLibrary(["a", "b"], favorites: ["a"])
             let ok = await store(library, r).delete(chosen, area: area, premium: true)
             XCTAssertFalse(ok, area.rawValue)

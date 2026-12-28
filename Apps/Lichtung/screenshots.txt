@@ -32,6 +32,10 @@ light
 08-grosse-videos -shotStage 2 -seedDemo YES -startTab videos
 08b-grosse-videos-gewaehlt -shotStage 2 -seedDemo YES -startTab videos -shotPicked YES
 08c-grosse-videos-leer -shotStage 2 -seedDemo YES -startTab videos -shotState areaEmpty
+08d-video-verkleinern -shotStage 2 -seedDemo YES -startTab videos -shotDialog shrink
+26-unscharf -shotStage 2 -seedDemo YES -startTab blurry
+26b-unscharf-gewaehlt -shotStage 2 -seedDemo YES -startTab blurry -shotPicked YES
+26c-unscharf-leer -shotStage 2 -seedDemo YES -startTab blurry -shotState areaEmpty
 21-alte-screenshots -shotStage 2 -seedDemo YES -startTab old
 21b-alte-screenshots-gewaehlt -shotStage 2 -seedDemo YES -startTab old -shotPicked YES
 21c-alte-screenshots-ungelesen -shotStage 2 -seedDemo YES -startTab old -shotUnread YES

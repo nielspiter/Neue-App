@@ -44,8 +44,8 @@ private struct StartDestinations: ViewModifier {
 }
 
 /// Start: die große Zahl, darunter der Balken, der sie nach Speicherplatz teilt. Antippen wählt einen Bereich: Höhe des Abschnitts, Bildfläche,
-/// erste Zeile und Hauptknopf wechseln mit. Darunter je Bereich eine ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur
-/// großen Zahl; das steht klein unter ihrem Namen.
+/// erste Zeile und Hauptknopf wechseln mit. Darunter je Bereich eine ruhige Zeile, der größte Posten oben. Große Videos und
+/// unscharfe Fotos zählen nicht zur großen Zahl; das steht klein unter ihrem Namen.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
@@ -232,6 +232,19 @@ struct StartView: View {
                 .accessibilityHint(AreaText.detail(.videos, report))
                 .accessibilityIdentifier("start.area.videos")
         }
+        blurry(report)
+    }
+
+    /// Verwackelte Einzelfotos zum Prüfen, immer zuletzt: Die App schlägt sie nicht zum Löschen vor.
+    @ViewBuilder private func blurry(_ report: LibraryReport) -> some View {
+        if report.count(.blurry) > 0 {
+            ThinRule()
+            Button { open(.blurry) } label: { row(.blurry, report) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(AreaText.detail(.blurry, report))
+                .accessibilityIdentifier("start.area.blurry")
+        }
     }
 
     /// Höhe der Bildfläche. Auf kleinen iPhones 72, damit auch „Große Videos“ ohne Rollen zu sehen ist.
@@ -245,14 +258,15 @@ struct StartView: View {
         rows(report).filter { $0 != next && report.bytes($0) > 0 }
     }
 
-    /// Ton aus dem Balken, Name und Betrag. Videos wählt man selbst, sie haben ein Abspielzeichen statt des Tons.
+    /// Ton aus dem Balken, Name und Betrag. Videos und Unscharfes wählt man selbst, sie haben ein Zeichen statt des Tons.
     private func row(_ area: AreaKind, _ report: LibraryReport, isNext: Bool = false) -> some View {
         let title = Text(area.title).lFont(isNext ? .strong : .body).foregroundStyle(LStyle.fg)
         let sum = Text(Self.size(area, report) ?? "").lFont(.body).foregroundStyle(LStyle.mute)
+        let isOwnChoice = !LibraryReport.counted.contains(area)
         return HStack(spacing: 10) {
             Group {
-                if area != .videos { SpaceKey(area: area) } else {
-                    Image(systemName: "play.fill").font(.system(size: 11)).foregroundStyle(LStyle.ring).accessibilityHidden(true)
+                if !isOwnChoice { SpaceKey(area: area) } else {
+                    Image(systemName: area == .videos ? "play.fill" : "eye").font(.system(size: 11)).foregroundStyle(LStyle.ring).accessibilityHidden(true)
                 }
             }
             .frame(width: 12)
@@ -260,14 +274,14 @@ struct StartView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     title
                     sum
-                    if area == .videos { videoNote }
+                    if isOwnChoice { videoNote }
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     title
-                    if area == .videos { videoNote }
+                    if isOwnChoice { videoNote }
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
@@ -351,6 +365,10 @@ struct StartView: View {
             Text(T("start.empty.title")).lFont(.section).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             Text(T("start.empty.body")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             KeptGrid(photos: Self.newest(report, without: store.choices.trashIDs)).padding(.bottom, 16)
+            if report.count(.blurry) > 0 {
+                blurry(report)
+                ThinRule()
+            }
             ForEach(Self.reviewed(report), id: \.self) { area in
                 unread(area, report)
                 ThinRule()
@@ -367,7 +385,10 @@ struct StartView: View {
     /// Die neuesten Fotos, die wirklich bleiben: ohne Vorgemerktes, ohne jeden Vorschlag und ohne alles, was noch zu prüfen ist. Volle Reihen
     /// zu vier; bei weniger als vier Fotos eine kurze Reihe. Fallen neue Bilder weg, rücken keine älteren als „neueste“ nach.
     static func newest(_ report: LibraryReport, without away: Set<String>, most: Int = 12) -> [LibItem] {
-        let open = Set(LibraryReport.counted.flatMap { report.candidates($0).map(\.id) } + report.expired.map(\.id) + report.oldScreenshots.map(\.id))
+        var open = Set(LibraryReport.counted.flatMap { report.candidates($0).map(\.id) })
+        open.formUnion(report.expired.map(\.id))
+        open.formUnion(report.oldScreenshots.map(\.id))
+        open.formUnion(report.blurry.map(\.id))
         let photos = report.items.filter { !$0.isVideo }.prefix(most).filter { !away.contains($0.id) && !open.contains($0.id) }
         let whole = photos.count < 4 ? photos.count : photos.count / 4 * 4
         return Array(photos.prefix(whole))
@@ -409,6 +430,7 @@ enum AreaText {
         case .duplicates: return TCount("dups.count", r.count(.duplicates))
         case .oldScreenshots: return T("detail.old")
         case .videos: return T("detail.videos", Fmt.size(r.sum(.videos)))
+        case .blurry: return TCount("blurry.count", r.count(.blurry))
         }
     }
 }
@@ -427,6 +449,7 @@ struct AreaScreen: View {
         case .duplicates: DuplicatesView(go: go)
         case .oldScreenshots: OldScreenshotsView(go: go)
         case .videos: VideosView(go: go)
+        case .blurry: BlurryView(go: go)
         }
     }
 }

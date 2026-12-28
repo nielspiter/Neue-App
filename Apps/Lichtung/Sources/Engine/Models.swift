@@ -1,8 +1,8 @@
 import Foundation
 
-/// Bereiche der Lichtung, in der Reihenfolge der Start-Liste.
+/// Bereiche der Lichtung, in der Reihenfolge der Start-Liste. In „Unscharf“ und „Große Videos“ wählt man selbst; sie zählen nicht zur großen Zahl.
 enum AreaKind: String, CaseIterable, Identifiable, Codable {
-    case expired, series, duplicates, oldScreenshots, videos
+    case expired, series, duplicates, oldScreenshots, videos, blurry
     var id: String { rawValue }
 }
 
@@ -258,6 +258,10 @@ struct LibraryReport: Codable {
     var duplicates: [DuplicateGroup] = []
     var videos: [LibItem] = []
     var oldScreenshots: [LibItem] = []
+    /// Einzelne verwackelte Fotos (`BlurCheck`), neueste zuerst. Nur zum Prüfen, nie vorausgewählt.
+    var blurry: [LibItem] = []
+    /// So viele Einzelfotos wurden aus Zeitgründen noch nicht auf Schärfe angesehen.
+    var blurUnchecked = 0
     /// Alle angesehenen Bilder und Videos, neueste zuerst.
     var items: [LibItem] = []
     /// Erster Tag des Monats, der im Durchgang gezeigt wird.
@@ -328,6 +332,7 @@ struct LibraryReport: Codable {
         r.expired = expired.filter { open($0.item) }
         r.oldScreenshots = oldScreenshots.filter(open)
         r.videos = videos.filter(open)
+        r.blurry = blurry.filter(open)
         r.series = series.compactMap { s in
             let members = s.members.filter { !away.contains($0.id) }.map { SeriesMember(item: marked($0.item), metrics: $0.metrics) }
             return PhotoSeries.make(id: s.id, members: members, chosen: choices.keepers)
@@ -354,6 +359,7 @@ struct LibraryReport: Codable {
         for i in expired.indices { expired[i].item = expired[i].item.sized(sizes[expired[i].id]) }
         oldScreenshots = oldScreenshots.map { $0.sized(sizes[$0.id]) }
         videos = videos.map { $0.sized(sizes[$0.id]) }
+        blurry = blurry.map { $0.sized(sizes[$0.id]) }
         series = series.map { s in
             PhotoSeries(id: s.id, members: s.members.map { SeriesMember(item: $0.item.sized(sizes[$0.id]), metrics: $0.metrics) },
                         keepIndex: s.keepIndex, keepReasons: s.keepReasons)
@@ -383,14 +389,14 @@ struct LibraryReport: Codable {
         return result
     }
 
-    /// Vorschläge eines Bereichs (was „Löschen“ dort vorausgewählt hätte). Alte Screenshots und Videos wählt man selbst.
+    /// Vorschläge eines Bereichs (was „Löschen“ dort vorausgewählt hätte). Alte Screenshots, Unscharfes und Videos wählt man selbst.
     func proposal(_ area: AreaKind) -> [LibItem] {
         func open(_ item: LibItem) -> Bool { spared?.contains(item.id) != true }
         switch area {
         case .expired: return expired.filter(\.isSure).map(\.item).filter(open)
         case .series: return series.flatMap { $0.deletable().map(\.item) }
         case .duplicates: return duplicates.flatMap(\.extras).filter(open)
-        case .oldScreenshots, .videos: return []
+        case .oldScreenshots, .videos, .blurry: return []
         }
     }
 
@@ -399,11 +405,12 @@ struct LibraryReport: Codable {
         switch area {
         case .oldScreenshots: return oldScreenshots.filter { !unread.contains($0.id) }
         case .videos: return videos
+        case .blurry: return blurry
         default: return proposal(area)
         }
     }
 
-    /// Bereiche, die in die große Zahl zählen: alles außer großen Videos (die wählt man selbst).
+    /// Bereiche, die in die große Zahl zählen: alles außer großen Videos und Unscharfem (das wählt man selbst).
     static let counted: [AreaKind] = [.expired, .series, .duplicates, .oldScreenshots]
 
     /// Die eine Rechenregel für alle Summen (Start, Feld, „Gelöscht“): Jedes Bild zählt einmal, im ersten Bereich, in dem es
@@ -438,6 +445,7 @@ struct LibraryReport: Codable {
         case .duplicates: return duplicates.reduce(0) { $0 + $1.extras.count }
         case .oldScreenshots: return oldScreenshots.count
         case .videos: return videos.count
+        case .blurry: return blurry.count
         }
     }
 
@@ -539,6 +547,7 @@ struct LibraryReport: Codable {
         }
         items = items.map(updated)
         videos = videos.map(updated)
+        blurry.removeAll { library[$0.id] == true }
         series = series.compactMap { s in
             PhotoSeries.make(id: s.id, members: s.members.map { SeriesMember(item: updated($0.item), metrics: $0.metrics) })
         }
@@ -560,6 +569,7 @@ struct LibraryReport: Codable {
             return left.extras.isEmpty ? nil : left
         }
         videos.removeAll { ids.contains($0.id) }
+        blurry.removeAll { ids.contains($0.id) }
         oldScreenshots.removeAll { ids.contains($0.id) }
         items.removeAll { ids.contains($0.id) }
         unread.subtract(ids)

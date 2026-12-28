@@ -139,7 +139,7 @@
 "videos.empty" = "Nessun video oltre 100 MB.";
 "videos.from" = "Video del %@";
 "videos.icloud" = "«circa» = dimensione stimata, perché il video è solo su iCloud. Eliminarlo fa risparmiare poco spazio sull’iPhone.";
-"videos.original" = "I video grandi vengono eliminati, non ridotti.";
+"videos.original" = "Scegli un solo video per ridurlo invece di eliminarlo.";
 "videos.screenRecording" = "Registrazione schermo";
 "videos.title" = "Video grandi";
 "videos.video" = "Video";
@@ -147,7 +147,7 @@
 "why.estimated" = "senza data";
 "why.oneTimeCode" = "Codice monouso, di solito dura poco";
 "why.ticket" = "Evento il %@, passato";
-"start.saldo.note" = "È la somma delle parti della barra. I video grandi e gli screenshot non letti non contano. Lo spazio si libera solo quando svuoti «Eliminati di recente».";
+"start.saldo.note" = "È la somma delle parti della barra. I video grandi, le foto singole sfocate e gli screenshot non letti non contano. Lo spazio si libera solo quando svuoti «Eliminati di recente».";
 "start.saldo.a11y" = "Potrebbe andare: %@";
 "series.ask" = "Quale resta?";
 "series.keepBadge" = "Resta";
@@ -326,3 +326,33 @@
 "old.readNow" = "Leggi ora";
 "old.empty" = "Nessuno screenshot vecchio trovato.";
 "series.away" = "%1$d su %2$d via";
+/* Bereich „Unscharf“ (FM2) */
+"area.blurry" = "Sfocate";
+"start.review.blurry" = "Controlla le foto sfocate";
+"blurry.count" = "%d foto singole sfocate da controllare. Niente è preselezionato.";
+"blurry.count.one" = "1 foto singola sfocata da controllare. Niente è preselezionato.";
+"blurry.empty" = "Nessuna foto singola sfocata trovata.";
+"blurry.unchecked" = "%@ foto singole non sono ancora state controllate. Ogni revisione ne aggiunge altre.";
+/* Große Videos verkleinern (FM1) */
+"videos.shrink" = "Riduci invece";
+"shrink.working" = "Riduzione del video";
+"shrink.working.body" = "Tieni aperta l’app nel frattempo. Tutto avviene su questo iPhone, il tuo originale resta invariato.";
+"shrink.result" = "La versione ridotta è pronta";
+"shrink.result.body" = "Viene salvata in Foto e controllata. Solo dopo iOS chiede se l’originale può essere eliminato.";
+"shrink.before" = "Originale";
+"shrink.after" = "Nuova versione";
+"shrink.loss" = "Data, luogo e i tuoi album restano. Si perdono i dettagli oltre 1080p, la didascalia e il cuore dei preferiti.";
+"shrink.replace" = "Salva ed elimina l’originale";
+"shrink.keepBoth" = "Salva e tieni l’originale";
+"shrink.discard" = "Scarta";
+"shrink.saving" = "Salvataggio e controllo";
+"shrink.saving.body" = "Durata, audio, data e luogo vengono confrontati con l’originale.";
+"shrink.failed" = "Non ridotto";
+"shrink.failed.notHere" = "Il video è solo su iCloud. Aprilo prima nell’app Foto, così iOS lo scarica su questo iPhone.";
+"shrink.failed.special" = "L’app non riduce slow motion, video Cinema e video spaziali, perché perderebbero la loro particolarità.";
+"shrink.failed.noSpace" = "Su questo iPhone non c’è abbastanza spazio. Svuota prima «Eliminati di recente» nell’app Foto. Il tuo originale è invariato.";
+"shrink.failed.notSmaller" = "Il video è già salvato in modo compatto, ridurlo servirebbe a poco. Il tuo originale è invariato.";
+"shrink.failed.broken" = "La conversione non è riuscita. Il tuo originale è invariato.";
+"shrink.failed.notSaved" = "Non è stato possibile salvare la nuova versione in Foto. Il tuo originale è invariato.";
+"shrink.unchecked.title" = "L’originale resta";
+"shrink.failed.unchecked" = "La nuova versione è in Foto, ma non è stato possibile verificare che corrisponda all’originale. Quindi non si elimina nulla. Guardala nell’app Foto.";

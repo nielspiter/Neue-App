@@ -34,14 +34,19 @@ final class AchterDurchgangTests: XCTestCase {
         case .oldScreenshots: report.oldScreenshots = []
         case .expired: report.expired = []
         case .videos: report.videos = []
+        case .blurry: report.blurry = []
         }
         return report
     }
 
     /// Alles, was die App vorschlägt oder ansehen lässt.
     private func open(_ report: LibraryReport) -> Set<String> {
-        Set(report.series.flatMap { $0.deletable().map(\.item.id) } + report.duplicates.flatMap { $0.extras.map(\.id) }
-            + report.expired.map(\.id) + report.oldScreenshots.map(\.id))
+        var ids = Set(report.series.flatMap { $0.deletable().map(\.item.id) })
+        ids.formUnion(report.duplicates.flatMap { $0.extras.map(\.id) })
+        ids.formUnion(report.expired.map(\.id))
+        ids.formUnion(report.oldScreenshots.map(\.id))
+        ids.formUnion(report.blurry.map(\.id))
+        return ids
     }
 
     /// Unter „bleiben“ steht nichts, was zugleich vorgeschlagen, vorgemerkt oder zu prüfen ist (Nachprüfung 28.12.2026, M1).

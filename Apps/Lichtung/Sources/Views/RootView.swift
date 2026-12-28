@@ -103,6 +103,7 @@ struct RootView: View {
         case "videos": startPath = [.area(.videos)]
         case "duplicates": startPath = [.area(.duplicates)]
         case "old": startPath = [.area(.oldScreenshots)]
+        case "blurry": startPath = [.area(.blurry)]
         case "marked": startPath = [.marked]
         case "serie":
             if let first = store.report?.series.first { seriesPath = [.series(first.id)] }

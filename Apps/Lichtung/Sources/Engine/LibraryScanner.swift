@@ -4,7 +4,7 @@ import UIKit
 import CoreGraphics
 import CoreML
 
-/// Sieht die Mediathek durch und findet abgelaufene Screenshots, Serien, Kopien und große Videos.
+/// Sieht die Mediathek durch und findet abgelaufene Screenshots, Serien, Kopien, verwackelte Einzelfotos und große Videos.
 /// Alles läuft mit Apples Bilderkennung auf dem Gerät, ohne Internet. Die Bilder kommen aus einer `PhotoSource`.
 final class LibraryScanner {
     /// So viele Screenshots werden je Durchsicht neu gelesen. Der Rest ist als „noch nicht gelesen“ gekennzeichnet (Lichtung-P4).
@@ -19,10 +19,16 @@ final class LibraryScanner {
     /// Was nicht mehr drankommt, bleibt geschätzt („ca.“) oder ungeprüft und kommt beim nächsten Mal zuerst: Gemessenes ist gemerkt.
     private let budget: TimeInterval
 
-    init(source: PhotoSource = SystemPhotoSource(), videoLimit: Int64 = LibraryScanner.largeVideoBytes, budget: TimeInterval = 90) {
+    /// Die Suche nach verwackelten Einzelfotos bekommt höchstens so viele Sekunden, damit die Durchsicht kaum länger dauert. Angesehenes ist
+    /// gemerkt, jede weitere Durchsicht kommt weiter zurück.
+    private let blurBudget: TimeInterval
+
+    init(source: PhotoSource = SystemPhotoSource(), videoLimit: Int64 = LibraryScanner.largeVideoBytes, budget: TimeInterval = 90,
+         blurBudget: TimeInterval = 20) {
         self.source = source
         self.videoLimit = videoLimit
         self.budget = budget
+        self.blurBudget = blurBudget
     }
 
     // MARK: Ablauf
@@ -78,14 +84,21 @@ final class LibraryScanner {
             }
         }
         report.series.sort { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
-        progress(0.9)
+        progress(0.88)
 
-        // 6. Echte Größen für alles, was vorgeschlagen wird. Der Rest der Mediathek bleibt geschätzt.
-        let suggested = report.expired.map(\.item) + report.series.flatMap { $0.members.map(\.item) } + report.oldScreenshots
+        // 6. Verwackelte Einzelfotos, neueste zuerst. Was in einer Serie oder Kopien-Gruppe steht, wird dort beurteilt.
+        let grouped = Set(report.series.flatMap { $0.members.map(\.id) } + report.duplicates.flatMap { $0.items.map(\.id) })
+        let singles = candidates.compactMap { byID[$0.id] }.filter { !grouped.contains($0.id) && !$0.isFavorite }
+        await findBlurry(singles, into: &report) { progress(0.88 + 0.07 * $0) }
+
+        // 7. Echte Größen für alles, was vorgeschlagen wird. Der Rest der Mediathek bleibt geschätzt.
+        var suggested = report.expired.map(\.item) + report.series.flatMap { $0.members.map(\.item) }
+        suggested += report.oldScreenshots
+        suggested += report.blurry
         await measure(suggested.filter { sizes[$0.id] == nil }, into: &sizes)
         report.apply(sizes: sizes)
 
-        // 7. Große Videos, größte zuerst
+        // 8. Große Videos, größte zuerst
         report.videos = report.items.filter { $0.isVideo && $0.bytes >= videoLimit }.sorted { $0.bytes > $1.bytes }
         report.scannedBytes = report.items.reduce(0) { $0 + $1.bytes }
         report.scannedIsEstimate = report.items.contains(where: \.isEstimate)
@@ -93,6 +106,15 @@ final class LibraryScanner {
         source.finish()
         progress(1)
         return report
+    }
+
+    private func findBlurry(_ singles: [LibItem], into report: inout LibraryReport, progress: (Double) -> Void) async {
+        let end = Date().addingTimeInterval(blurBudget)
+        for (i, item) in singles.enumerated() {
+            guard Date() < end else { report.blurUnchecked = singles.count - i; return }
+            if await source.isBlurred(item) == true { report.blurry.append(item) }
+            if i % 10 == 0 { progress(Double(i) / Double(max(1, singles.count))) }
+        }
     }
 
     /// Misst der Reihe nach, bis die Zeit um ist.

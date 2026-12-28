@@ -41,7 +41,7 @@ targets:
         # IBM Plex Sans (SIL Open Font License 1.1, Resources/Fonts/IBMPlexSans-OFL.txt)
         UIAppFonts: [IBMPlexSans-Light.ttf, IBMPlexSans-Regular.ttf, IBMPlexSans-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSPhotoLibraryUsageDescription: "FotoSaldo liest deine Fotos auf dem iPhone, um abgelaufene Screenshots, Serien, Duplikate und große Videos zu finden. Gelöscht wird nur, was du bestätigst."
+        NSPhotoLibraryUsageDescription: "FotoSaldo liest deine Fotos auf dem iPhone, um abgelaufene Screenshots, Serien, Duplikate und große Videos zu finden. Auf Wunsch sichert die App eine kleinere Fassung eines Videos. Gelöscht wird nur, was du bestätigst."
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:

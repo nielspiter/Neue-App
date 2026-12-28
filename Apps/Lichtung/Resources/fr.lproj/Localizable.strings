@@ -139,7 +139,7 @@
 "videos.empty" = "Aucune vidéo de plus de 100 Mo.";
 "videos.from" = "Vidéo du %@";
 "videos.icloud" = "« env. » = taille estimée, car la vidéo est seulement dans iCloud. La supprimer fait alors gagner peu de place sur l’iPhone.";
-"videos.original" = "Les grandes vidéos sont supprimées, pas réduites.";
+"videos.original" = "Choisis une seule vidéo pour la réduire au lieu de la supprimer.";
 "videos.screenRecording" = "Enregistrement d’écran";
 "videos.title" = "Grandes vidéos";
 "videos.video" = "Vidéo";
@@ -147,7 +147,7 @@
 "why.estimated" = "sans date";
 "why.oneTimeCode" = "Code unique, vite périmé en général";
 "why.ticket" = "Date du %@, passée";
-"start.saldo.note" = "C’est la somme des parties de la barre. Les grandes vidéos et les captures non lues ne comptent pas. La place n’est libre qu’une fois « Supprimés récemment » vidé.";
+"start.saldo.note" = "C’est la somme des parties de la barre. Les grandes vidéos, les photos isolées floues et les captures non lues ne comptent pas. La place n’est libre qu’une fois « Supprimés récemment » vidé.";
 "start.saldo.a11y" = "Pourrait partir : %@";
 "series.ask" = "Laquelle garder ?";
 "series.keepBadge" = "Reste";
@@ -326,3 +326,33 @@
 "old.readNow" = "Lire";
 "old.empty" = "Aucune vieille capture trouvée.";
 "series.away" = "%1$d sur %2$d en trop";
+/* Bereich „Unscharf“ (FM2) */
+"area.blurry" = "Floues";
+"start.review.blurry" = "Revoir les photos floues";
+"blurry.count" = "%d photos isolées floues à vérifier. Rien n’est présélectionné.";
+"blurry.count.one" = "1 photo isolée floue à vérifier. Rien n’est présélectionné.";
+"blurry.empty" = "Aucune photo isolée floue trouvée.";
+"blurry.unchecked" = "%@ photos isolées n’ont pas encore été vérifiées. Chaque examen en ajoute d’autres.";
+/* Große Videos verkleinern (FM1) */
+"videos.shrink" = "Réduire plutôt";
+"shrink.working" = "Réduction de la vidéo";
+"shrink.working.body" = "Garde l’app ouverte pendant ce temps. Tout se passe sur cet iPhone, ton original reste inchangé.";
+"shrink.result" = "La version réduite est prête";
+"shrink.result.body" = "Elle est enregistrée dans Photos et vérifiée. Ensuite seulement, iOS demande si l’original peut être supprimé.";
+"shrink.before" = "Original";
+"shrink.after" = "Nouvelle version";
+"shrink.loss" = "La date, le lieu et tes albums restent. Sont perdus les détails au-delà de 1080p, la légende et le cœur des favoris.";
+"shrink.replace" = "Enregistrer et supprimer l’original";
+"shrink.keepBoth" = "Enregistrer, garder l’original";
+"shrink.discard" = "Abandonner";
+"shrink.saving" = "Enregistrement et vérification";
+"shrink.saving.body" = "Durée, son, date et lieu sont comparés à l’original.";
+"shrink.failed" = "Vidéo non réduite";
+"shrink.failed.notHere" = "La vidéo est seulement dans iCloud. Ouvre-la d’abord dans l’app Photos, iOS la chargera alors sur cet iPhone.";
+"shrink.failed.special" = "L’app ne réduit pas les ralentis, les vidéos Cinématique ni les vidéos spatiales, car leur particularité serait perdue.";
+"shrink.failed.noSpace" = "Il n’y a pas assez de place sur cet iPhone. Vide d’abord « Supprimés récemment » dans l’app Photos. Ton original est inchangé.";
+"shrink.failed.notSmaller" = "La vidéo est déjà enregistrée de façon économe, la réduire n’apporterait presque rien. Ton original est inchangé.";
+"shrink.failed.broken" = "La conversion n’a pas marché. Ton original est inchangé.";
+"shrink.failed.notSaved" = "La nouvelle version n’a pas pu être enregistrée dans Photos. Ton original est inchangé.";
+"shrink.unchecked.title" = "L’original reste";
+"shrink.failed.unchecked" = "La nouvelle version est dans Photos, mais rien ne prouve qu’elle corresponde à l’original. Rien n’est donc supprimé. Regarde-la dans l’app Photos.";

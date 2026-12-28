@@ -36,6 +36,7 @@ struct FieldArea: Identifiable {
         case .expired: return report.expired.filter(\.isSure).prefix(6).map(\.item)
         case .oldScreenshots: return Array(report.candidates(.oldScreenshots).prefix(6))
         case .videos: return Array(report.videos.prefix(6))
+        case .blurry: return Array(report.blurry.prefix(6))
         }
     }
 }
@@ -142,7 +143,7 @@ struct NextPicture: View {
             return [Part(item: original, sign: .stays)] + g.extras.prefix(2).map { Part(item: $0, sign: .goes) }
         case .expired:
             return report.expired.filter(\.isSure).prefix(3).map { Part(item: $0.item, sign: .goes) }
-        case .oldScreenshots, .videos:
+        case .oldScreenshots, .videos, .blurry:
             return FieldArea.pictures(area, report).prefix(3).map { Part(item: $0) }
         }
     }

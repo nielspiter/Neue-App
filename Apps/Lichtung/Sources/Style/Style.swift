@@ -38,14 +38,14 @@ enum LStyle {
     static let stay = dynamic(0x12151B, 0x12151B)
     static let away = dynamic(0xC62828, 0xC62828)
     /// Fester Ton je Bereich im Balken und vor seiner Zeile, gleich welcher gerade der größte ist: Sonst tauschen Bereiche nach dem Vormerken
-    /// die Farbe (Gestaltung 28.12.2026, E2). nil und Videos stehen in keinem gezählten Bereich.
+    /// die Farbe (Gestaltung 28.12.2026, E2). nil, Videos und Unscharfes stehen in keinem gezählten Bereich.
     static func tone(_ area: AreaKind?) -> Color {
         switch area {
         case .series?: return dynamic(0xC62828, 0xFF7A70)
         case .duplicates?: return dynamic(0xE06A64, 0xC9544C)
         case .oldScreenshots?: return dynamic(0xEFA29C, 0x8A3B37)
         case .expired?: return dynamic(0x7F1717, 0xFFC4BE)
-        case .videos?, nil: return ring
+        case .videos?, .blurry?, nil: return ring
         }
     }
     static let openRing = dynamic(0x7A8291, 0x7A8291)

@@ -284,7 +284,7 @@ final class DemoPaletteTests: XCTestCase {
         let copies = report.duplicates.flatMap(\.items)
         var items: [LibItem] = members + copies
         items += report.items
-        items += report.videos
+        items += report.videos + report.blurry
         let looks: [DemoLook] = items.compactMap { $0.demo }.filter { $0.head.isEmpty }
         for look in looks {
             let motif = DemoMotif.at(look.palette)

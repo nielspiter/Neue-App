@@ -139,7 +139,7 @@
 "videos.empty" = "Keine Videos über 100 MB.";
 "videos.from" = "Video vom %@";
 "videos.icloud" = "„ca.“ = Größe geschätzt, weil das Video nur in iCloud liegt. Löschen spart dann auf dem iPhone kaum Platz.";
-"videos.original" = "Große Videos werden gelöscht, nicht verkleinert.";
+"videos.original" = "Wähle ein einzelnes Video, um es zu verkleinern statt zu löschen.";
 "videos.screenRecording" = "Bildschirmaufnahme";
 "videos.title" = "Große Videos";
 "videos.video" = "Video";
@@ -147,7 +147,7 @@
 "why.estimated" = "kein Datum";
 "why.oneTimeCode" = "Einmal-Code, meist nur kurz gültig";
 "why.ticket" = "Termin am %@, vorbei";
-"start.saldo.note" = "Das ist die Summe der Bereiche im Balken. Große Videos und ungelesene Screenshots zählen nicht mit. Der Platz wird erst frei, wenn „Zuletzt gelöscht“ geleert ist.";
+"start.saldo.note" = "Das ist die Summe der Bereiche im Balken. Große Videos, unscharfe Einzelfotos und ungelesene Screenshots zählen nicht mit. Der Platz wird erst frei, wenn „Zuletzt gelöscht“ geleert ist.";
 "start.saldo.a11y" = "Könnte weg: %@";
 "series.ask" = "Welches bleibt?";
 "series.keepBadge" = "Bleibt";
@@ -326,3 +326,33 @@
 "old.readNow" = "Jetzt lesen";
 "old.empty" = "Keine alten Screenshots gefunden.";
 "series.away" = "%1$d von %2$d weg";
+/* Bereich „Unscharf“ (FM2) */
+"area.blurry" = "Unscharf";
+"start.review.blurry" = "Unscharfe Fotos durchsehen";
+"blurry.count" = "%d verwackelte Einzelfotos zum Prüfen. Nichts ist vorgewählt.";
+"blurry.count.one" = "1 verwackeltes Einzelfoto zum Prüfen. Nichts ist vorgewählt.";
+"blurry.empty" = "Keine verwackelten Einzelfotos gefunden.";
+"blurry.unchecked" = "%@ Einzelfotos sind noch nicht auf Schärfe angesehen. Mit jeder Durchsicht kommen weitere dazu.";
+/* Große Videos verkleinern (FM1) */
+"videos.shrink" = "Stattdessen verkleinern";
+"shrink.working" = "Video wird verkleinert";
+"shrink.working.body" = "Lass die App so lange offen. Alles geschieht auf diesem iPhone, dein Original bleibt unverändert.";
+"shrink.result" = "Kleinere Fassung ist fertig";
+"shrink.result.body" = "Sie wird in Fotos gesichert und geprüft. Erst danach fragt iOS, ob das Original gelöscht werden darf.";
+"shrink.before" = "Original";
+"shrink.after" = "Neue Fassung";
+"shrink.loss" = "Aufnahmedatum, Ort und eigene Alben bleiben. Verloren gehen Details über 1080p, Bildunterschrift und Favoriten-Herz.";
+"shrink.replace" = "Sichern und Original löschen";
+"shrink.keepBoth" = "Sichern, Original behalten";
+"shrink.discard" = "Verwerfen";
+"shrink.saving" = "Wird gesichert und geprüft";
+"shrink.saving.body" = "Länge, Ton, Datum und Ort werden mit dem Original verglichen.";
+"shrink.failed" = "Nicht verkleinert";
+"shrink.failed.notHere" = "Das Video liegt nur in iCloud. Öffne es zuerst in der Fotos-App, dann lädt iOS es auf dieses iPhone.";
+"shrink.failed.special" = "Zeitlupen, Kino-Videos und räumliche Videos verkleinert die App nicht, weil ihre Besonderheit verloren ginge.";
+"shrink.failed.noSpace" = "Auf diesem iPhone ist dafür zu wenig Platz frei. Leere zuerst „Zuletzt gelöscht“ in der Fotos-App. Dein Original ist unverändert.";
+"shrink.failed.notSmaller" = "Das Video ist schon sparsam gespeichert, Verkleinern brächte kaum etwas. Dein Original ist unverändert.";
+"shrink.failed.broken" = "Das Umwandeln hat nicht geklappt. Dein Original ist unverändert.";
+"shrink.failed.notSaved" = "Die neue Fassung ließ sich nicht in Fotos sichern. Dein Original ist unverändert.";
+"shrink.unchecked.title" = "Original bleibt";
+"shrink.failed.unchecked" = "Die neue Fassung ist in Fotos gesichert, stimmt aber nicht nachweisbar mit dem Original überein. Darum wird nichts gelöscht. Sieh sie dir in der Fotos-App an.";

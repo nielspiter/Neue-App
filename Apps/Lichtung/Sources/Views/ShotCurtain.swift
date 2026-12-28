@@ -33,7 +33,7 @@ final class ShotCurtain {
         if has("shotBottom") { return .bottom }
         let dialog = argument("shotDialog") ?? "", state = argument("shotState") ?? ""
         if has("shotWipe") || has("shotDeleteAsk") || ["failed", "changed"].contains(state) { return .dialog }
-        if ["info", "help", "why", "kept", "restore"].contains(dialog) { return .dialog }
+        if ["info", "help", "why", "kept", "restore", "shrink"].contains(dialog) { return .dialog }
         if ["viewer", "marked"].contains(dialog) { return .viewer }
         if has("shotBalance") { return .balance }
         if has("shotLimit") || has("shotPart") { return .limit }

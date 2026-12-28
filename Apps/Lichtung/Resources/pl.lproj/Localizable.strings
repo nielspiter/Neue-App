@@ -139,7 +139,7 @@
 "videos.empty" = "Brak filmów ponad 100 MB.";
 "videos.from" = "Film z %@";
 "videos.icloud" = "„ok.” = rozmiar szacowany, bo film jest tylko w iCloud. Usunięcie niewiele da na iPhonie.";
-"videos.original" = "Duże filmy są usuwane, nie zmniejszane.";
+"videos.original" = "Zaznacz jeden film, aby go zmniejszyć zamiast usuwać.";
 "videos.screenRecording" = "Nagranie ekranu";
 "videos.title" = "Duże filmy";
 "videos.video" = "Film";
@@ -147,7 +147,7 @@
 "why.estimated" = "brak daty";
 "why.oneTimeCode" = "Kod jednorazowy, zwykle krótko ważny";
 "why.ticket" = "Wydarzenie %@, minęło";
-"start.saldo.note" = "To suma części paska. Duże filmy i nieodczytane zrzuty nie są wliczone. Miejsce zwolni się dopiero po opróżnieniu „Ostatnio usunięte”.";
+"start.saldo.note" = "To suma części paska. Duże filmy, nieostre pojedyncze zdjęcia i nieodczytane zrzuty nie są wliczone. Miejsce zwolni się dopiero po opróżnieniu „Ostatnio usunięte”.";
 "start.saldo.a11y" = "Może zniknąć: %@";
 "series.ask" = "Które zostaje?";
 "series.keepBadge" = "Zostaje";
@@ -326,3 +326,33 @@
 "old.readNow" = "Odczytaj teraz";
 "old.empty" = "Nie znaleziono starych zrzutów.";
 "series.away" = "%1$d z %2$d do usunięcia";
+/* Bereich „Unscharf“ (FM2) */
+"area.blurry" = "Nieostre";
+"start.review.blurry" = "Przejrzyj nieostre zdjęcia";
+"blurry.count" = "Nieostre pojedyncze zdjęcia do sprawdzenia: %d. Nic nie jest zaznaczone z góry.";
+"blurry.count.one" = "Nieostre pojedyncze zdjęcia do sprawdzenia: 1. Nic nie jest zaznaczone z góry.";
+"blurry.empty" = "Nie znaleziono nieostrych pojedynczych zdjęć.";
+"blurry.unchecked" = "Pojedyncze zdjęcia jeszcze niesprawdzone pod kątem ostrości: %@. Każdy przegląd dodaje kolejne.";
+/* Große Videos verkleinern (FM1) */
+"videos.shrink" = "Zamiast tego zmniejsz";
+"shrink.working" = "Zmniejszanie filmu";
+"shrink.working.body" = "Nie zamykaj w tym czasie aplikacji. Wszystko dzieje się na tym iPhonie, oryginał pozostaje bez zmian.";
+"shrink.result" = "Mniejsza wersja jest gotowa";
+"shrink.result.body" = "Zostanie zapisana w Zdjęciach i sprawdzona. Dopiero potem iOS zapyta, czy można usunąć oryginał.";
+"shrink.before" = "Oryginał";
+"shrink.after" = "Nowa wersja";
+"shrink.loss" = "Data, miejsce i twoje albumy zostają. Przepadają szczegóły powyżej 1080p, podpis i serduszko ulubionych.";
+"shrink.replace" = "Zapisz i usuń oryginał";
+"shrink.keepBoth" = "Zapisz i zachowaj oryginał";
+"shrink.discard" = "Odrzuć";
+"shrink.saving" = "Zapisywanie i sprawdzanie";
+"shrink.saving.body" = "Długość, dźwięk, data i miejsce są porównywane z oryginałem.";
+"shrink.failed" = "Nie zmniejszono";
+"shrink.failed.notHere" = "Film jest tylko w iCloud. Otwórz go najpierw w aplikacji Zdjęcia, a iOS pobierze go na tego iPhone’a.";
+"shrink.failed.special" = "Aplikacja nie zmniejsza filmów w zwolnionym tempie, filmowych ani przestrzennych, bo straciłyby to, co w nich wyjątkowe.";
+"shrink.failed.noSpace" = "Na tym iPhonie jest za mało wolnego miejsca. Opróżnij najpierw „Ostatnio usunięte” w aplikacji Zdjęcia. Oryginał jest bez zmian.";
+"shrink.failed.notSmaller" = "Film jest już zapisany oszczędnie, zmniejszenie niewiele by dało. Oryginał jest bez zmian.";
+"shrink.failed.broken" = "Konwersja się nie udała. Oryginał jest bez zmian.";
+"shrink.failed.notSaved" = "Nie udało się zapisać nowej wersji w Zdjęciach. Oryginał jest bez zmian.";
+"shrink.unchecked.title" = "Oryginał zostaje";
+"shrink.failed.unchecked" = "Nowa wersja jest w Zdjęciach, ale nie udało się potwierdzić, że zgadza się z oryginałem. Dlatego nic nie zostanie usunięte. Obejrzyj ją w aplikacji Zdjęcia.";

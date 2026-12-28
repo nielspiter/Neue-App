@@ -91,6 +91,8 @@ final class LibraryStore {
             allowance = FreeAllowance.load(defaults)
             access = Self.currentAccess()
             choices = Choices.load(defaults)
+            // Reste eines Verkleinerns, das mit der App beendet wurde.
+            VideoShrinker.clear()
         }
     }
 
@@ -130,6 +132,7 @@ final class LibraryStore {
             case "duplicates": base?.duplicates = []
             case "videos": base?.videos = []
             case "old": base?.oldScreenshots = []
+            case "blurry": base?.blurry = []
             default: break
             }
             rederive()
@@ -783,6 +786,7 @@ final class LibraryStore {
         }
         if isDemo { return }
         ReadingCache.clear(in: folder)
+        VideoShrinker.clear()
         FileCache.clear(in: folder)
         ReportArchive.clear(in: folder)
         // Auch das gerade Angezeigte (erkannte Titelzeilen) vergessen; beim nächsten Öffnen wird neu durchgesehen.
