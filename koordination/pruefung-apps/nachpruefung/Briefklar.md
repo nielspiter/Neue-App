@@ -219,3 +219,106 @@ Vor dem Lesen des neuen Codes geschrieben: Sätze auf Deutsch, Französisch, Ita
 - KI-Lesung mit dem neuen Rezept `letter` Fassung 3 (noch nicht veröffentlicht), Kamera, Mitteilungen und Vorlesen am Gerät.
 - Rechtstexte zu N1, N6, N7, K7, K10 und N10: vor dem Start von einer rechtskundigen Person lesen lassen.
 - **Wartet auf Fotos:** Klage, Betrug, Kündigung, ohne Briefdatum, „Zurzeit nicht möglich“, Vorlage mit Lücken, große Schrift.
+
+# 28.12., Funktion nach Lauf 2
+
+Geprüft: `claude/pruefung-briefklar`, Commit `6f76bd1950b9d80f8d0f9dd56804c97515c78ac3` gegen `57d026f2faad40a5a2941ff5049112a2f1de899b`. Nur N9, N10, L1 bis L8, Kündigungen, geänderte alte Tests und neue Fehler.
+Laufstand: **offen**. Prüflauf 52217176618 (Prüfzweig, Commit `8a4957329af0c3248a0bef1cefdbf6115d02dfc4`) und Fotolauf 52217175337 stehen in der Warteschlange; grün ist bisher nur „Übersetzungen und Proxy“. Die neuen Ansichten hat noch kein Mac übersetzt.
+Gerechnet unter Linux mit dem echten Code der App. Die Angaben der KI sind dabei von mir gesetzt, ihre Lesung ist nicht geprüft.
+
+**Urteil: noch nicht bestanden. Kein schwerer, drei mittlere Mängel (N11, N12, N13).** N9 ist für echte Bescheide behoben, N10 für Österreich und die Schweiz. N11 und N12 sind neu durch Lauf 2, N13 bestand schon.
+
+## 1. Mittlere Mängel
+
+### N11, mittel (neu durch Lauf 2): Eine Ankündigung vom Vermieter wird zur Kündigung
+- **Ablauf:** Brief vom Vermieter, „Modernisierungsankündigung“, „Ankündigung einer Mieterhöhung“, „Ankündigung Wohnungsbesichtigung“ oder „Der Vermieter kündigt Bauarbeiten an“. Die App zeigt „Kündigung vom Vermieter?“ mit dem Rat, sofort zum Anwalt oder Mieterverein zu gehen, stuft den Brief als dringend ein und schreibt „jetzt prüfen“ in die Liste.
+- **Ebenso falsch:** „Du hast ein Sonderkündigungsrecht“ (steht oft bei Mieterhöhungen), „Du hast die Wohnung gekündigt. Die Übergabe ist am 31. März“, „Das Mietverhältnis endete am 31. Oktober. Du bekommst 800 Euro zurück“ (Kaution).
+- **Häufigkeit:** Alltag. Mieterhöhung, Modernisierung und Besichtigung sind häufige Vermieterbriefe. Beim Arbeitgeber gilt dasselbe für „Ankündigung Betriebsferien“; das bestand schon.
+- **Schaden:** falsche Aussage, Schreck, unnötiger Weg zur Beratung.
+- **Ursache:** `Termination.words` sucht „kündig“ an jeder Stelle im Wort (Remedy.swift 151 und 178).
+- **Lösung:** Vor der Suche „ankündig…“, „Ankündigung“, „kündigt … an“, „Sonderkündigungsrecht“ und „Kündigungsrecht“ entfernen. Eigene Kündigung („du hast … gekündigt“) und Kautionsabrechnung ausnehmen. Echte Kündigungen müssen erkannt bleiben.
+- **Test:** die sieben Sätze oben ergeben nichts; „Der Vermieter kündigt dir zum 30. Juni“, „Fristlose, hilfsweise ordentliche Kündigung“ und „Das Mietverhältnis endet am 31. März“ ergeben weiter die Kündigung.
+
+### N12, mittel (neu durch Lauf 2): Falscher Bankbrief mit QR-Code, die App wiederholt die Aufforderung ohne Warnung
+- **Ablauf:** Brief „deiner Bank“: Daten über einen QR-Code bestätigen. Die KI meldet ein Zeichen, die Art der Frist ist „antworten“ oder „Unterlagen schicken“, nicht „zahlen“. Oben steht dann als eigene Aussage der App „Bis 15. Januar Kontodaten über den QR-Code eingeben“. Der Warnkasten ist da, aber **Vorlesen nennt die Aufforderung ganz ohne Warnung**, und die Mitteilung sagt nur „In 3 Tagen: Daten bestätigen. Schau, was noch zu tun ist.“
+- **Umfang:** 7 meiner 20 Betrugsbriefe (B6, B7, B10, B12, B13, B18, B19); vier davon mit Frist und wiederholter Aufforderung. Vor Lauf 2 genügte ein Zeichen für die Warnung.
+- **Häufigkeit:** Gefälschte Bankbriefe mit QR-Code sind eine bekannte Masche. Meldet die KI zwei verschiedene Zeichen, greift der Schutz.
+- **Ursache:** `hidesDemand` lässt bei einem Zeichen nur „zahlen“ und Mahnungen zu; `Spoken.text` liest Warnungen nur bei `isDoubtful`.
+- **Lösung:** (1) Die Themen „Link/QR-Code“ und „Gutschein/Krypto“ genügen allein, bei jeder Art außer Rechtsmittel und Termin. (2) Vorlesen nennt vorhandene Warnzeichen und den Rat immer zuerst, auch bei einem einzigen.
+- **Test:** Bank, „antworten“, ein Zeichen „QR-Code“: Überschrift „erst prüfen“, Vorlesen beginnt mit der Warnung, Mitteilung mit „zuerst prüfen“; Frist und Entwurf bleiben.
+
+### N13, mittel (bestand schon, Rest von N10): Deutschland, gelber Umschlag und „nach Bekanntgabe“
+- **Ablauf:** Die Behörde stellt mit Zustellungsurkunde zu, im Brief steht aber der übliche Satz „innerhalb eines Monats nach Bekanntgabe“. Niemand zu Hause, der Brief wird Tage später bei der Post geholt. Die App fragt nicht nach der Post, sondern sagt „Kam er später? Dann tippe auf den Tag“. Der Nutzer tippt den Abholtag, die Frist gilt als **sicher**.
+- **Rechnung:** 1.436 von 1.555 solchen Zufallsfällen zu spät, ohne „geschätzt“. Es zählt der Tag des Zettels.
+- **Häufigkeit:** selten, die meisten Bescheide kommen mit normaler Post. Der Schaden ist aber eine verpasste Frist; nach der Vorgabe deshalb mittel. Beim Einschreiben mit Übergabe zählt dagegen der Abholtag.
+- **Lösung:** Keine Frage für alle. Nur wenn der Nutzer in Deutschland bei einer Behörde einen **späteren** Tag als den Vorschlag antippt, einmal die vorhandene Frage zeigen („Lag der Brief zur Abholung bei der Post?“), mit dem Hinweis auf den gelben Umschlag.
+- **Test:** Behörde, „Bekanntgabe“: Vorschlag übernehmen ohne Frage; späterer Tag nur mit Antwort; bei „Ja“ zählt der Tag des Zettels, bei „weiß nicht“ geschätzt.
+
+## 2. N9 mit eigener Liste (vor dem Lesen des Codes geschrieben)
+
+| Gruppe | Ergebnis |
+|---|---|
+| 20 echte Bescheide mit Lesefehlern | **0 als Betrug eingestuft.** 8 mit falsch gelesener IBAN: nur „bitte vergleichen“. 6 Zahlungen mit einem KI-Zeichen: „Bis 15. Januar erst prüfen“, 6 andere mit einem Zeichen: Handlung bleibt genannt |
+| Frist, Schritte, Entwurf | in allen 20 sichtbar. Schritte stehen bei Zweifel unter „Das behauptet der Brief“, der Entwurf mit Warnung. Rechtsmittel werden nie verdrängt |
+| 20 Betrugsbriefe | 19 mit Warnkasten. 11 von 12 Zahlungsforderungen zeigen „erst prüfen“ statt „zahlen“. 7 Lücken siehe N12 |
+| ohne jede Warnung | B2: Inkasso mit Konto in Litauen, wenn auch die KI nichts meldet (K15) |
+
+Ergebnis: **N9 behoben**, der Preis dafür ist N12.
+
+## 3. N10 mit eigenen Zufallsfristen
+
+- 20.000 gewöhnliche Fristen DE, AT, CH (neue Startzahl): **0 Abweichungen**.
+- 20.000 mit Zustellversuch: direkt, abgeholt am ersten, mittleren oder letzten Tag, gar nicht abgeholt.
+
+| Land und Fall | Antwort nach dem Hinweis | „Ich weiß den Tag nicht“ |
+|---|---|---|
+| AT Behörde, Gericht, Polizei | 0 zu spät | 0 zu spät, immer „geschätzt“ |
+| CH ebenso | 0 zu spät | 0 zu spät, immer „geschätzt“ |
+| DE Gericht, Polizei, „Zustellung“ | 0 zu spät | 0 zu spät, immer „geschätzt“ |
+| DE Behörde, „Bekanntgabe“ | **1.436 von 1.555 zu spät und sicher (N13)** | Frist teils bis zum 4. Tag gerechnet, immer „geschätzt“ |
+
+Die Rechnung setzt voraus, dass der Nutzer den Tag wählt, den der Hinweis nennt. Private Absender (Vermieter, Versicherung) sind nicht gewertet, dort gelten andere Regeln.
+
+**Fragt die App zu oft? Nein.** Die Frage steht nur auf der Seite „Wann kam der Brief an?“, die der Nutzer selbst öffnet. Ein gewöhnlicher Brief läuft ohne sie durch. Nur ohne lesbares Briefdatum führt der Hauptknopf dorthin. In AT und CH kommt sie auf dieser Seite bei jeder Behörde; ein Tipp, vertretbar.
+
+## 4. L1 bis L8 und Kündigungen
+
+| Punkt | Ergebnis |
+|---|---|
+| L1 Einspruch und Klage im selben Satz | behoben für die üblichen Sätze; Rest K16 |
+| L2 Ende des Arbeitsverhältnisses | behoben, acht Sprachen |
+| L3 Kündigung vom Vermieter | echte Kündigungen erkannt (Eigenbedarf, fristlos, „Mietverhältnis endet“), aber zu viele falsche: N11 |
+| L4 Gericht ohne übliches Wort | behoben |
+| L5 Klage und Vorlagen | behoben, Unterlagen zuerst, keine Verlängerung |
+| L6 Schwärzen | behoben; „né le“ am Zeilenanfang offen, vom Bauer genannt |
+| L7 „Datum stimmt“ | behoben, Mitteilung wird neu geplant |
+| L8 Datum in der Zukunft | behoben, acht Sprachen |
+| K9 Test für fehlende Seite | vorhanden |
+
+## 5. Geänderte alte Tests: nicht abgeschwächt
+
+| Test | Bewertung |
+|---|---|
+| MarkerTests, Betrugsbrief fordert nie zum Zahlen auf | richtig: zwei echte Zeichen statt der falschen IBAN; Aussage bleibt |
+| Einschreiben in Österreich (3 auf 1 Tag) | strenger, vorsichtiger |
+| Betrugsbrief wiederholt die Forderung nicht | richtig: Frist bleibt genannt, Warnung kommt davor |
+| Kündigung | richtig: Vermieter hat jetzt einen eigenen Text |
+| Proxy, Rezept `letter` | neue Fassung 4; die alte Zeile „keine Antwort bei Warnzeichen“ ist durch die gegenteilige, gewollte Regel ersetzt |
+
+Lücke in den neuen Tests: `testOrdinaryLettersAreNoTermination` enthält kein „Ankündigung“. `testDoubtNeverHidesWhatIsUrgent` schreibt für ein einzelnes Gutschein-Zeichen bei „Unterlagen schicken“ das Verhalten aus N12 fest und muss mit angepasst werden.
+
+## 6. Kleine Mängel
+
+| ID | Mangel | Lösung |
+|---|---|---|
+| K15 | Inkasso oder Firma mit ausländischem Konto ohne KI-Zeichen: kein Hinweis | ruhiger Hinweis „Konto im Ausland: bitte vergleichen“, kein Verdacht |
+| K16 | „Sie haben Widerspruch erhoben. Gegen diesen Bescheid kann Klage beim Sozialgericht eingereicht werden“: App wählt Widerspruch samt Vorlage. Vor Lauf 2 blieb der Weg offen. Selten, weil der Vorsatz im Zitat stehen muss, aber mit großem Schaden: mit beheben | „eingereicht, einreichen“ ergänzen; „haben … erhoben/eingelegt“ zählt nicht als eröffnet |
+| K17 | „Bitte räumen Sie den Keller Ihrer Wohnung“ gilt als Kündigung | „Keller“, „Treppenhaus“, „Balkon“ ausnehmen |
+| K18 | Der Knopf „Stimmt, der Brief ist echt“ löscht die Warnung mit einem Tipp, ohne Weg zurück | „Rückgängig“ anbieten |
+
+## 7. Ansichten, Sprachen, nicht prüfbar
+
+- Neue und geänderte Ansichten samt Aufrufern gelesen: **kein Typfehler gefunden**. Das ersetzt keinen Bau.
+- Alle acht Sprachen vollständig (je 458 Texte, Prüfskript ohne Fehler), neue Texte gelesen, kein Bedeutungsfehler.
+- **Nicht prüfbar:** Lesung der KI mit Rezept Fassung 4, Vorlesen und Mitteilungen am Gerät. Proxy-Tests nur gelesen. Rechtstexte zu Hinterlegung und Vermieterkündigung vor dem Start rechtskundig lesen lassen.
+- **Wartet auf Fotos:** Frage nach der Post, Kündigung vom Vermieter, IBAN-Hinweis, Betrugsbrief, große Schrift.
