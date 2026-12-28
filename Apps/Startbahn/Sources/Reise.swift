@@ -72,35 +72,50 @@ extension Plan {
         }
     }
 
-    /// Kam man nach Plan erst nach dem Abflug von `c` dort an, wo `f` beginnt? Dann gehört `f` zu einer neuen Reise und springt nicht für `c` ein.
-    /// Fiel schon der Zubringer von `c` aus, kann der spätere Flug dorthin dessen Ersatz sein und beweist nichts. `except`: Flüge, von denen man das weiß.
+    /// Kam man zwischen `c` und `f` nach Plan wieder dort an, wo beide beginnen? Dann gehören sie zu zwei Reisen, und keiner springt für den anderen
+    /// ein, gleich welcher zuerst flog. Was ausfiel oder ohne einen abflog, brachte niemanden zurück. Fiel schon der Zubringer von `c` aus, kann ein
+    /// späterer Flug dorthin dessen Ersatz sein und beweist nichts, außer er beginnt nach derselben Regel selbst neu. `except`: Flüge, von denen man
+    /// das weiß.
     static func startsAnew<F: Planned>(_ f: F, after c: F, in flights: [F], except: (F) -> Bool = { _ in false }) -> Bool {
-        let isTorn = flights.contains { ($0.isGrounded || $0.isMissed) && belongs($0, before: c) }
-        return flights.contains { x in
-            x.uuid != c.uuid && x.uuid != f.uuid && !(isTorn && x.origin != c.destination) && x.isSample == f.isSample && x.destination == f.origin && x.scheduledDeparture >= c.scheduledDeparture
-                && x.scheduledArrival <= f.scheduledDeparture && !except(x)
+        let (first, second) = f.scheduledDeparture < c.scheduledDeparture ? (f, c) : (c, f)
+        let back = flights.filter { x in
+            x.uuid != c.uuid && x.uuid != f.uuid && x.isSample == f.isSample && !x.isGrounded && !x.isMissed && x.destination == second.origin && x.scheduledArrival <= second.scheduledDeparture
+                && (first === c ? x.scheduledDeparture : x.scheduledArrival) >= first.scheduledDeparture && !except(x)
         }
+        guard !back.isEmpty, first === c else { return !back.isEmpty }
+        let torn = flights.filter { ($0.isGrounded || $0.isMissed) && belongs($0, before: c) }
+        return back.contains { x in x.origin == c.destination || torn.allSatisfy { x.origin == $0.origin && startsAnew(x, after: $0, in: flights, except: except) } }
     }
 
-    /// Derselbe Kalendertag am Abflugort.
+    /// Derselbe Kalendertag am Abflugort, oder noch in der Nacht danach.
     static func isSameDay<F: Planned>(_ a: F, _ b: F) -> Bool {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = Airports.find(a.origin)?.timeZone ?? .current
-        return cal.isDate(a.scheduledDeparture, inSameDayAs: b.scheduledDeparture)
+        return cal.isDate(a.scheduledDeparture, inSameDayAs: b.scheduledDeparture) || abs(a.scheduledDeparture.timeIntervalSince(b.scheduledDeparture)) < 6 * 3600
     }
 
     // MARK: Ersatz
 
-    /// Der eingetragene Ersatzflug für einen annullierten oder ohne den Nutzer abgeflogenen Flug: dieselbe Strecke, höchstens zwei Tage entfernt. Ist die Ankunft mit dem Ersatz
-    /// schon eingetragen, muss er auch ungefähr dann gelandet sein; sonst ist es ein anderer Flug auf derselben Strecke.
-    static func replacement<F: Planned>(for c: F, in flights: [F]) -> F? {
-        guard c.isGrounded, !c.isSample else { return nil }
-        return flights.filter { f in
-            guard f.uuid != c.uuid, !f.isSample, !f.isGrounded, !f.isMissed, f.origin == c.origin, f.destination == c.destination else { return false }
-            if let arrived = c.actualArrival, abs(f.arrival.timeIntervalSince(arrived)) > 6 * 3600 { return false }
-            return abs(f.departure.timeIntervalSince(c.scheduledDeparture)) < 2 * 86_400
-        }
-        .min { abs($0.departure.timeIntervalSince(c.scheduledDeparture)) < abs($1.departure.timeIntervalSince(c.scheduledDeparture)) }
+    /// Der eingetragene Ersatzflug für einen annullierten oder ohne den Nutzer abgeflogenen Flug, der nächste zuerst.
+    static func replacement<F: Planned>(for c: F, in flights: [F]) -> F? { nearest(to: c, flights.filter { isReplacement($0, for: c, in: flights) && !isLongBefore($0, c) }) }
+
+    /// Kann `f` der Ersatz für `c` sein: dieselbe Strecke, höchstens zwei Tage entfernt, dieselbe Reise?
+    static func isReplacement<F: Planned>(_ f: F, for c: F, in flights: [F]) -> Bool { isSameRoute(f, c) && !startsAnew(f, after: c, in: flights) }
+
+    /// Am Vorabend los kann noch der Ersatz sein. Noch früher ist es eher der Flug vom Tag davor: Das nimmt die App nicht an, sie fragt.
+    static func isLongBefore<F: Planned>(_ f: F, _ c: F) -> Bool {
+        c.actualArrival == nil && !c.cancelledEarly && c.scheduledDeparture.timeIntervalSince(f.departure) > 18 * 3600
+    }
+
+    /// Ist die Ankunft mit dem Ersatz schon eingetragen, muss er auch ungefähr dann gelandet sein; sonst ist es ein anderer Flug auf derselben Strecke.
+    fileprivate static func isSameRoute<F: Planned>(_ f: F, _ c: F) -> Bool {
+        guard c.isGrounded, !c.isSample, f.uuid != c.uuid, !f.isSample, !f.isGrounded, !f.isMissed, f.origin == c.origin, f.destination == c.destination else { return false }
+        if let arrived = c.actualArrival, abs(f.arrival.timeIntervalSince(arrived)) > 6 * 3600 { return false }
+        return abs(f.departure.timeIntervalSince(c.scheduledDeparture)) < 2 * 86_400
+    }
+
+    fileprivate static func nearest<F: Planned>(to c: F, _ flights: [F]) -> F? {
+        flights.min { abs($0.departure.timeIntervalSince(c.scheduledDeparture)) < abs($1.departure.timeIntervalSince(c.scheduledDeparture)) }
     }
 
     /// Ein Ersatz auf anderer Strecke: über einen anderen Ort ans Ziel oder gleich bis zu einem späteren Ziel derselben Reise. `skipped`: die
@@ -108,11 +123,14 @@ extension Plan {
     static func detour(for c: Flight, in flights: [Flight]) -> (way: [Flight], skipped: [Flight])? {
         guard c.isGrounded, !c.isSample else { return nil }
         let own = flights.filter { !$0.isSample && $0.uuid != c.uuid }, later = planned(after: c, in: own) { $0.stayed != true && $0.bookedTogether != false }
-        let starts = own.filter { $0.origin == c.origin && $0.destination != c.destination && abs($0.departure.timeIntervalSince(c.scheduledDeparture)) < 2 * 86_400 }
+        let starts = own.filter { $0.origin == c.origin && $0.destination != c.destination && abs($0.departure.timeIntervalSince(c.scheduledDeparture)) < 2 * 86_400 && !startsAnew($0, after: c, in: own) }
         let found = ways(from: starts, to: c.destination, not: c.origin, later: later, in: own.filter { !$0.isGrounded && !$0.isMissed })
         guard found.count == 1, !found[0].skipped.contains(where: { $0.flew == true }) else { return nil }
         return found[0]
     }
+
+    /// Zwei Flughäfen derselben Gegend, etwa Heathrow und Gatwick.
+    static func isClose(_ a: String, _ b: String) -> Bool { a == b || Airports.distanceKm(a, b).map { $0 <= 100 } ?? false }
 
     /// Der Flug, der nach Plan auf `f` folgt.
     private static func next<F: Planned>(_ f: F, _ all: [F]) -> F? { all.filter { belongs(f, before: $0) }.min { $0.scheduledDeparture < $1.scheduledDeparture } }
@@ -132,7 +150,8 @@ extension Plan {
             while way.count < 4 {
                 let at = way[way.count - 1].destination
                 if at == goal { found.append((way, [])); break }
-                if let i = later.firstIndex(where: { $0.destination == at }) { found.append((way, Array(later[...i]))); break }
+                // Ein Flughafen neben dem ersten Ziel ist kein späteres: Dort kam man nur anders an.
+                if !isClose(at, goal), let i = later.firstIndex(where: { $0.destination == at }) { found.append((way, Array(later[...i]))); break }
                 guard let n = next(way[way.count - 1], free), n.destination != origin else { break }
                 way.append(n)
             }
@@ -195,16 +214,24 @@ extension Plan {
 
     /// Ein von Hand eingetragener Flug auf der Strecke eines verlorenen Anschlusses, nach der Ankunft des ersten Flugs: Er ist der neue Anschluss.
     /// War der Umstieg nur zu kurz, genügt ein späterer Flug auf derselben Strecke, solange niemand sagt, im ersten angekommen zu sein.
-    /// `known`: Der Flug stand schon vorher da. Dann kann er zu einer anderen Reise gehören, und ein knapper Umstieg beweist nur am selben Tag etwas.
+    /// Ein knapper Umstieg beweist nur am selben Tag etwas. `known`: Der Flug stand schon vorher da und kann zu einer anderen Reise gehören.
     static func lostFlight(replacedBy new: Flight, in flights: [Flight], known: Bool = false) -> Flight? {
         flights.first { b in
             guard !b.isSample, !b.isMissed, b.uuid != new.uuid, b.origin == new.origin, b.destination == new.destination,
                   new.scheduledDeparture > b.departure, new.scheduledDeparture.timeIntervalSince(b.scheduledDeparture) < 2 * 86_400 else { return false }
             let gone = lost(b, in: flights)
-            guard let a = gone ?? (b.actualArrival == nil && (!known || isSameDay(b, new)) ? tooShort(b, in: flights) : nil), new.scheduledDeparture > a.arrival else { return false }
+            guard let a = gone ?? (b.actualArrival == nil && isSameDay(b, new) ? tooShort(b, in: flights) : nil), new.scheduledDeparture > a.arrival else { return false }
             // Wer den Flug eben erst einträgt, kann den geplanten Rückweg nicht mehr angetreten haben.
             return !startsAnew(new, after: b, in: flights) { x in !known && x.origin == b.destination || flights.contains { $0.replacedBy == x.uuid } }
         }
+    }
+
+    /// Ein Flug kommt dazu: Auf der Strecke eines verlorenen Anschlusses ist er der neue. Zeigt er, dass ein früher eingetragener zu einer anderen Reise
+    /// gehört, löst sich das wieder.
+    static func add(_ f: Flight, to flights: [Flight]) {
+        let all = flights.contains { $0.uuid == f.uuid } ? flights : flights + [f]
+        if let lost = lostFlight(replacedBy: f, in: all) { replace(lost, with: f, in: all, by: .app) }
+        relink(after: f, in: all)
     }
 
     /// Nach einer Änderung an `f`: Steht für einen Anschluss, der jetzt weg ist, schon ein neuer Flug da, gehören beide zusammen. Passt der Umstieg
@@ -445,20 +472,18 @@ struct Journey {
     /// Dieselbe Strecke, höchstens zwei Tage entfernt.
     private func same(_ c: Leg, from start: Date, in near: [Leg]) -> Leg? {
         let some = near.filter { $0.arrival >= start && (c.isGrounded || $0.departure >= start) && !returned(to: c.origin, between: c, and: $0, in: near) }
-        if c.isGrounded { return Plan.replacement(for: c, in: some) }
+        if c.isGrounded { return Plan.nearest(to: c, some.filter { Plan.isSameRoute($0, c) }) }
         return some.filter { f in
             f.uuid != c.uuid && f.origin == c.origin && f.destination == c.destination && !f.isGrounded && !f.isMissed && f.departure.timeIntervalSince(c.scheduledDeparture) < 2 * 86_400
         }
         .min { $0.departure < $1.departure }
     }
 
-    /// War man zwischen `c` und `f` nach Plan wieder am Abflugort? Dann gehört `f` zu einer anderen Reise. Was für einen anderen einsprang, und ein
-    /// weiterer Versuch, der auch ausfiel, zählen nicht.
+    /// War man zwischen `c` und `f` nach Plan wieder am Abflugort? Dann gehört `f` zu einer anderen Reise. Was für einen anderen einsprang oder
+    /// ersetzt wurde, zählt nicht.
     private func returned(to place: String, between c: Leg, and f: Leg, in near: [Leg]) -> Bool {
         near.contains { x in
             guard x.uuid != c.uuid, x.uuid != f.uuid, x.destination == place, x.replacedBy == nil, !isUsed(x), ways[x.uuid] == nil else { return false }
-            if x.isGrounded, near.contains(where: { isUsed($0) && $0.origin == x.origin && $0.destination == place }) { return false }
-            if f.scheduledDeparture < c.scheduledDeparture { return !x.isGrounded && !x.isMissed && x.arrival <= c.scheduledDeparture && x.arrival > f.arrival }
             return Plan.startsAnew(f, after: c, in: [x])
         }
     }
@@ -505,8 +530,7 @@ struct Journey {
         guard a.destination != f.origin, let way = km(a.destination, f.origin) else { return a.arrival }
         return a.arrival.addingTimeInterval(soonest ? 1200 + way * 18 : 1800 + way * 36)
     }
-    /// Zwei Flughäfen derselben Gegend, etwa Heathrow und Gatwick.
-    private static func close(_ a: String, _ b: String) -> Bool { km(a, b).map { $0 <= 100 } ?? false }
+    private static func close(_ a: String, _ b: String) -> Bool { Plan.isClose(a, b) }
 
     // MARK: Antworten
 

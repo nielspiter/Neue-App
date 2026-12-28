@@ -1,5 +1,5 @@
 # Reiseregel: in welchem Flug sitzt man?
-Gültig ab Runde 17. Umgesetzt an einer Stelle (`Sources/Reise.swift`, `Journey`), geprüft von einem Vergleichsmodell, das die App-Regel nicht kennt
+Gültig ab Runde 18. Umgesetzt an einer Stelle (`Sources/Reise.swift`, `Journey`), geprüft von einem Vergleichsmodell, das die App-Regel nicht kennt
 (`Tests/ReisemodellTests.swift`). Start, Gratis-Plätze, Erinnerungen und Logbuch fragen alle diese Regel. „Rechte“ hat eine eigene, strengere
 (`Faelle.swift`): Dort geht es um Geld, darum fragt sie, wo diese Regel nur annimmt.
 
@@ -19,11 +19,17 @@ Eine einzige Regel, für Hin- und Rückreise am selben Tag genauso wie für dies
 Daraus folgt beides, und mehr braucht es nicht (`Plan.feeds` und `Plan.startsAnew` in `Sources/Reise.swift`):
 - **Zubringer:** Ein Flug bringt einen nur so lange zu einem anderen, bis man von dort woandershin weiterflog. Der Flug vom Morgen nach Frankfurt
   führt nicht zum Rückflug am Abend. Fiel der Flug dazwischen aus, ist man noch dort.
-- **Ersatz:** Ein Flug springt nicht für einen früheren ein, wenn man vor ihm nach Plan erst wieder an seinem Abflugort ankam. Er gehört zur
-  nächsten Reise. Was selbst nur für einen anderen einsprang oder ersetzt wurde, zählt dabei nicht als Rückkehr. Fiel schon der Zubringer aus,
-  beweist nur ein Flug vom Ziel zurück eine neue Reise, denn jeder andere kann dessen Ersatz sein.
+- **Ersatz:** Zwei Flüge gehören zu zwei Reisen, wenn man zwischen ihnen nach Plan wieder an ihrem Abflugort ankam. Das gilt in beide Richtungen:
+  Weder der Flug von morgen noch der von gestern springt für den von heute ein.
+- **Was dabei als Rückkehr zählt:** nur ein Flug, der stattfand. Fiel der Rückflug aus oder ging er ohne einen ab, ist man noch dort. Was selbst
+  nur für einen anderen einsprang oder ersetzt wurde, zählt auch nicht.
+- **Schon der Zubringer fiel aus:** Ein Flug vom Ziel zurück beweist die neue Reise. Jeder andere kann der Ersatz des Zubringers sein, außer er
+  beginnt nach derselben Regel selbst eine neue Reise, etwa weil man vorher direkt nach Hause flog.
 
-Die Regel gilt für Start, Plätze, Erinnerungen, Logbuch und bei „Rechte“ überall dort, wo die App selbst einen Ersatz sucht.
+Die Regel gilt für Start, Plätze, Erinnerungen, Logbuch und bei „Rechte“ überall dort, wo die App selbst einen Ersatz sucht: für den ausgefallenen
+Flug (`Plan.replacement`, `Plan.detour`), für den Anschluss danach (`Instead`), beim Verknüpfen und bei „Mitgeflogen“.
+**Früher als geplant geflogen:** Bei „Rechte“ ist ein Flug bis 18 Stunden vor dem ausgefallenen noch der Ersatz (Vorabend). Noch früher ist es
+unklar: Dann nennt die App keinen Betrag, sondern fragt. Ist die Ankunft mit dem Ersatz eingetragen, zählt sie.
 **„Rechte“ ohne Beleg:** Ohne einen Ersatz, der nach dieser Regel zur selben Reise gehört, nennt die App keinen Betrag, sondern fragt.
 
 ## Regeln
@@ -31,13 +37,13 @@ Die Regel gilt für Start, Plätze, Erinnerungen, Logbuch und bei „Rechte“ �
    Abflugort ankam.
 2. **Wer Ersatz braucht:** ein ausgefallener Flug, einer ohne den Nutzer, einer, den man nach den Zeiten nicht mehr erreichte.
 3. **Was Ersatz sein kann,** in dieser Reihenfolge: dieselbe Strecke; ein Weg über andere Orte ans Ziel; gleich bis zu einem späteren Ziel der
-   Reise; zuletzt ein Weg ab oder zu einem anderen Flughafen in der Nähe (Zug oder Bus dazwischen), wenn er näher ans Ziel führt.
+   Reise (ein Flughafen neben dem ersten Ziel ist keins); zuletzt ein Weg ab oder zu einem anderen Flughafen in der Nähe (Zug oder Bus dazwischen), wenn er näher ans Ziel führt.
 4. **Was kein Ersatz ist:** ein Flug, mit dem eine neue Reise beginnt (siehe oben), oder einer, zu dem ein eigener Zubringer außerhalb des
    Ersatzwegs führt. „Ersatzflug: Nein“ gilt immer.
 5. **Fällt auch der Ersatz aus,** geht es ab dort um ihn, nicht mehr um den ersten Flug.
 6. **Was der Ersatz überspringt,** in dem sitzt man nicht.
-7. **Knapper Umstieg ist kein verpasster.** Nur ein eingetragener neuer Flug auf derselben Strecke, noch am selben Kalendertag, ersetzt ihn, oder
-   ein anderer Weg ans Ziel, der losging, als er noch in der Luft war. Dasselbe gilt, wenn man mit der Bahn zum Anschluss wollte.
+7. **Knapper Umstieg ist kein verpasster.** Nur ein eingetragener neuer Flug auf derselben Strecke, noch am selben Kalendertag oder in der
+   Nacht danach (unter sechs Stunden), ersetzt ihn, oder ein anderer Weg ans Ziel, der losging, als er noch in der Luft war. Dasselbe gilt, wenn man mit der Bahn zum Anschluss wollte.
 8. **Pause ab vier Stunden** nach einem ausgefallenen Flug kann ein Aufenthalt sein: Der nächste Flug zählt, wenn man auch ohne Flug dorthin
    kommen konnte. Nach einem Flug, zu dem man gar nicht erst kam, zählt er nur ab dem Ort, an dem man hängen blieb.
 9. **Landung an einem anderen Flughafen.** Von dort zum Abflugort rechnet die App mit einer halben Stunde und 100 km in der Stunde. Schneller als
@@ -65,4 +71,4 @@ Die Regel gilt für Start, Plätze, Erinnerungen, Logbuch und bei „Rechte“ �
 | Zug zum Anschluss | „Anschluss gefährdet“, weil niemand es weiß | zählt | ja | **offen: Frage** | Frage |
 | Aufenthalt | nächster Flug | zählt | ja | zählt | getrennte Reisen |
 | Rückreise am selben Tag, Anschluss dort weg | „gelandet, Anschluss weg“ | Anschluss, bis Neues da ist | nicht für den Anschluss | Anschluss nicht | eine Reise je Richtung |
-| dieselbe Strecke später noch einmal, auch morgen | jede Reise für sich | alle | alle | alle | getrennt |
+| dieselbe Strecke noch einmal, gestern oder morgen | jede Reise für sich | alle | alle | alle | getrennt |

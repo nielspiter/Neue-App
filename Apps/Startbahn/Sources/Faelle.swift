@@ -255,11 +255,11 @@ struct Instead {
         // Kommt der Ersatz erst nach dem Anschluss an, trug ein späterer Flug auf dessen Strecke weiter.
         for c in own where c.isGrounded && owner[c.uuid] == nil {
             guard let late = ways[c.uuid]?.last else { continue }
-            let free = days.around(c).filter { owner[$0.uuid] == nil && !$0.isGrounded && !$0.isMissed }
+            let near = days.around(c), free = near.filter { owner[$0.uuid] == nil && !$0.isGrounded && !$0.isMissed }
             guard let next = free.first(where: { $0.actualArrival == nil && Plan.belongs(c, before: $0) }), late.scheduledArrival > next.scheduledDeparture else { continue }
             guard let other = free.first(where: { f in
                 f.uuid != next.uuid && f.origin == next.origin && f.destination == next.destination && f.scheduledDeparture >= late.scheduledArrival
-                    && f.scheduledDeparture.timeIntervalSince(next.scheduledDeparture) < 2 * 86_400
+                    && f.scheduledDeparture.timeIntervalSince(next.scheduledDeparture) < 2 * 86_400 && !Plan.startsAnew(f, after: next, in: near)
             }) else { continue }
             ways[next.uuid] = [other]
             owner[other.uuid] = next.uuid
@@ -270,13 +270,13 @@ struct Instead {
     /// zwei Flüge in Frage, weiß die App nicht, welcher es war.
     private static func standIn(for c: Flight, in flights: [Flight]) -> Flight? {
         guard c.rerouted != false, !c.cancelledEarly, let r = Plan.replacement(for: c, in: flights) else { return nil }
-        guard !Plan.startsAnew(r, after: c, in: flights), !flights.contains(where: { $0.uuid != r.uuid && Plan.replacement(for: c, in: [$0]) != nil }) else { return nil }
+        guard !flights.contains(where: { $0.uuid != r.uuid && Plan.isReplacement($0, for: c, in: flights) }) else { return nil }
         return c.rerouted == true || c.actualArrival != nil || fits([r], for: c, in: flights) ? r : nil
     }
 
     /// Dasselbe für einen Ersatz auf anderer Strecke.
     private static func detour(for c: Flight, in flights: [Flight]) -> (way: [Flight], skipped: [Flight])? {
-        guard c.rerouted != false, !c.cancelledEarly, let d = Plan.detour(for: c, in: flights), !Plan.startsAnew(d.way[0], after: c, in: flights) else { return nil }
+        guard c.rerouted != false, !c.cancelledEarly, let d = Plan.detour(for: c, in: flights), !Plan.isLongBefore(d.way[0], c) else { return nil }
         return c.rerouted == true || fits(d.way, for: c, in: flights) ? d : nil
     }
 
@@ -342,7 +342,7 @@ struct Nearby {
         flights.flatMap { f in
             days.around(f).filter { c in
                 guard c.isGrounded, !has(flights, c), c.rerouted == nil, !c.cancelledEarly else { return false }
-                return Plan.replacement(for: c, in: [f]) != nil || Plan.detour(for: c, in: days.around(c))?.way.contains { $0.uuid == f.uuid } == true
+                return Plan.isReplacement(f, for: c, in: days.around(c)) || Plan.detour(for: c, in: days.around(c))?.way.contains { $0.uuid == f.uuid } == true
             }
         }
         .min { $0.scheduledDeparture < $1.scheduledDeparture }
@@ -359,7 +359,7 @@ struct Nearby {
         func apart(_ f: Flight?) -> Bool { f.map { $0.bookedTogether == false || $0.stayed == true } ?? false }
         let near = days.around(c.first)
         for old in near where old.cancelledEarly && !has(c.flights, old) {
-            let successor = c.flights.first { Plan.replacement(for: old, in: [$0]) != nil }
+            let successor = c.flights.first { Plan.isReplacement($0, for: old, in: near) }
             var before = near.filter { Plan.belongs($0, before: old) && $0.origin != old.destination && !apart(successor) }
             let after = near.filter { Plan.belongs(old, before: $0) && $0.destination != old.origin && !apart($0) }
             if apart(old) {

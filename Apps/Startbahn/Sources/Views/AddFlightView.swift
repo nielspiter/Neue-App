@@ -312,7 +312,7 @@ struct AddFlightView: View {
         DemoData.removeSamples(from: context)
         context.insert(f)
         // Auf der Strecke eines verlorenen Anschlusses ist er der neue Anschluss, auch wenn er hier eingetragen wird.
-        if let lost = Plan.lostFlight(replacedBy: f, in: flights) { Plan.replace(lost, with: f, in: flights, by: .app) }
+        Plan.add(f, to: flights)
         try? context.save()
         Haptics.success()
         goOn = true

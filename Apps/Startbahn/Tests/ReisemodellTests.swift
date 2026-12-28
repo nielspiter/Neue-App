@@ -64,9 +64,8 @@ final class ReisemodellTests: XCTestCase {
         }
         /// So trägt es die App ein: Ein neuer Flug auf der Strecke eines verlorenen Anschlusses gehört zu ihm.
         func dazu(_ f: Flight) {
-            let lost = Plan.lostFlight(replacedBy: f, in: w.alle)
+            Plan.add(f, to: w.alle)
             w.alle.append(f)
-            if let lost { Plan.replace(lost, with: f, in: w.alle, by: .app) }
         }
         func sitzt(_ f: Flight) { dazu(f); w.an.append(f) }
 
