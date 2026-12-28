@@ -2,6 +2,8 @@
 
 **0 = eigene Handschrift, 10 = reine KI-Schablone.** Zwei Prüfer mit verschiedenen Modellen, nur Bilder (6 je App, neuester Fotosatz), ohne alte Noten und ohne Ziel. Mittlerer Abstand der beiden 0,9 Punkte. Kein Beweis, wie eine App entstanden ist, nur wie sie wirkt. CookTab fehlt (keine Fotos). Fotodatum beachten: Bei alten Fotos ist oft schon neuer gebaut.
 
+**Dritter Prüfer ChatGPT (Ja des Inhabers 28.12.2026):** Auftrag und Bilder liegen bereit (`frage-design-ki-look-a` und `-b` in `docs/qualitaet/gegenlesen/anfrage.txt`). Lauf 28.12. gescheitert: OpenAI-Guthaben leer. Nach dem Aufladen „Konzept-Gegenlesen“ starten, Noten hier als Spalte C ergänzen. Apps 26 bis 33 stehen in beiden Paketen (Vergleich des Maßstabs). Nicht über andere Anbieter schicken, dafür gibt es kein Ja.
+
 ## Regel (Inhaber 28.12.2026)
 1. **Ziel höchstens 2,0** im Mittel zweier Prüfer, die nichts über Ziel und Vorgeschichte wissen; zusätzlich zu den fünf Design-Noten. Prüfen am neuen Fotosatz, der ohnehin entsteht, kein eigener Mac-Lauf.
 2. **Ein eigenes Motiv**, das nur zu dieser App passt und echte Daten zeigt. Es trägt Start, Einstieg, Bezahlseite und kleine Symbole.
