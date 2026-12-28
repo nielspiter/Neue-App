@@ -215,11 +215,13 @@ final class NachpruefungTests: XCTestCase {
             let check = analysis(items, dish: pick(["Teller", "Reis", "Frühstück"]), kind: kind, confidence: confidence,
                                  label: isRead ? "Zutaten: Reis, Salz" : pick(["", "Zutaten: Reis…"]), verdict: next(4) == 0 ? "caution" : "ok")
             var answers = best(check)
-            for key in answers.keys where next(3) == 0 { answers[key] = next(2) == 0 }
+            for key in answers.keys.sorted() where next(3) == 0 { answers[key] = next(2) == 0 }
             let verdict = SafetyRules.finalVerdict(check, answers: answers)
             if verdict == .ok { greens += 1 }
             let isPackage = kind == "packaged" || kind == "label"
-            if hasUnknown || hasRemedy || confidence == "low" || (isPackage && (confidence != "high" || !isRead)) {
+            // Vitamin A oder Folsäure sind auf einer Packung Zutat (Margarine, Mehl), kein Mittel: siehe `Remedies.isRemedy(ingredient:)`.
+            let isRemedy = hasRemedy && (!isPackage || names.contains { Remedies.isRemedy(ingredient: $0) })
+            if hasUnknown || isRemedy || confidence == "low" || (isPackage && (confidence != "high" || !isRead)) {
                 XCTAssertNotEqual(verdict, .ok, "Runde \(round): \(names) \(kind) \(confidence)")
             }
         }

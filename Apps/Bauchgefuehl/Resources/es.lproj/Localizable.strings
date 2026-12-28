@@ -1022,7 +1022,9 @@
 "lexq.chicken" = "¿Está bien hecho por dentro, ya nada rosado?";
 "result.cut" = "La lista es demasiado larga y solo he revisado el principio. Lee el resto tú misma. Otra foto no lo cambia. Esta comprobación no cuenta como gratuita.";
 "act.part" = "No se ha revisado todo";
-"ask.onlylisted" = "La app no conoce este nombre. ¿Lleva solo lo que aparece en la lista, sin alcohol ni huevo, carne o pescado crudos?";
+"ask.onlylisted" = "¿Lleva solo lo que aparece en la lista?";
+"ask.anyrisk" = "¿Lleva algo crudo, leche cruda, hígado o alcohol?";
+"ask.check" = "Compruébalo tú: ¿crudo? ¿Leche cruda? ¿Hígado? ¿Alcohol?";
 "lex.boozy" = "Tartas y platos, a menudo con alcohol";
 "lex.boozy.d" = "La selva negra, la fondue y platos parecidos suelen llevar alcohol, y queda algo incluso después de hornear o cocinar. Sin alcohol va bien.";
 "lexq.boozy" = "¿Es seguro que no lleva alcohol?";

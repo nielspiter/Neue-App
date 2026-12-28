@@ -10,7 +10,16 @@ enum KnownFoods {
     // MARK: Prüfen
 
     /// Wörter eines Namens, die weder in der Tabelle stehen noch harmlose Beschreibung sind. Leer = alles bekannt.
-    static func unknownWords(_ name: String) -> [String] { read(name).unknown }
+    static func unknownWords(_ name: String) -> [String] {
+        let unknown = read(withoutAskedWords(name)).unknown
+        return unknown.isEmpty && FoodText.isUnripePapaya(name) ? ["papaya"] : unknown
+    }
+
+    /// „to go“, „aus dem Beutel“, „vom Buffet“: Bei Salat und Obst fragt die Tabelle danach, überall sonst bleiben die Wörter unbekannt.
+    private static func withoutAskedWords(_ name: String) -> String {
+        if Lexicon.shopEntry(name) != nil { return FoodText.withoutShopWords(name) }
+        return FoodText.isCutFruit(name) ? FoodText.withoutServing(name) : name
+    }
 
     /// Steht das Lebensmittel eindeutig in der Tabelle? Jeder Teil („Nudeln mit Soße“) muss ein bekanntes Lebensmittel nennen;
     /// „Soße“, „Suppe“ oder „Füllung“ allein sagt nicht, was darin ist.
@@ -59,8 +68,10 @@ enum KnownFoods {
 
     /// Nur „Salat“, „gemischter Salat“: Was darin ist, bleibt offen.
     static func isOnlySalad(_ part: String) -> Bool {
-        tokens(part).allSatisfy { word in
-            risks(in: word).contains("salad") || plain.contains(word) || stems(word).contains(where: plain.contains)
+        // „Salat Bowl“, „Snack-Salat“ sagen nur, wie er serviert wird. Für Soßen gibt es einen eigenen Eintrag.
+        let isSauce = FoodText.has(part, "dressing|so(ß|ss)e|sauce|saus|(?<!\\p{L})sos(?!\\p{L})|salsa|molho|gewürz|seasoning|topping")
+        return tokens(part).allSatisfy { word in
+            risks(in: word).contains("salad") || (!isSauce && dishes.contains(word)) || plain.contains(word) || stems(word).contains(where: plain.contains)
         }
     }
 
@@ -131,6 +142,8 @@ enum KnownFoods {
             if let id = animals[piece] { return (true, [id]) }
         }
         if plantFronts.contains(where: front.hasPrefix) { return (true, []) }
+        // „Seelachsfilet“, „Kabeljaufilet“: Fisch, der in der Tabelle passt.
+        if ["whitefish", "cannedfish"].contains(owner(front)) { return (true, []) }
         let inner = resolve(front, depth: depth + 1)
         if !inner.risks.isEmpty { return inner }
         // „Orangenfilets“
@@ -211,7 +224,9 @@ enum KnownFoods {
 
     private static let cache = NSCache<NSString, NSNumber>()
 
-    private static func listed(_ name: String) -> Bool {
+    private static func listed(_ whole: String) -> Bool {
+        guard !FoodText.isUnripePapaya(whole) else { return false }
+        let name = withoutAskedWords(whole)
         let parts = FoodText.parts(name).map { read($0, in: name) }
         guard parts.contains(where: \.hasFood) else { return false }
         return parts.allSatisfy { $0.unknown.isEmpty && ($0.hasFood || !$0.hasDish) }
@@ -283,7 +298,7 @@ enum KnownFoods {
         "burger", "sandwich", "toast", "bagel", "wrap", "semmel", "baguette", "stulle", "schnitte", "schnitten", "bowl", "topf", "eintopf", "platte", "spieß", "spieße", "ragout",
         "pfannkuchen", "waffel", "waffeln", "muffin", "muffins", "strudel", "schnecke", "schnecken", "tarte", "quiche", "pizza", "puffer", "bratling", "bratlinge", "frikadelle", "frikadellen", "bällchen", "röllchen",
         "pudding", "kompott", "grütze", "konfitüre", "marmelade", "gelee", "smoothie", "shake", "eis", "dip", "aufstrich", "butter", "öl", "mehl", "stärke", "pulver", "sirup",
-        "flocken", "grieß", "tortilla", "tortillas", "platten", "extrakt", "tofu", "klößchen", "beutel", "kolben", "hörnchen", "kipferl", "stangen", "taschen", "ecken", "zopf", "kranz", "schnecken", "taler", "crumble", "glasur", "schoten", "mark", "schrot", "konzentrat", "püreepulver", "granulat", "gemüse", "omelett",
+        "flocken", "grieß", "tortilla", "tortillas", "platten", "extrakt", "tofu", "klößchen", "kolben", "hörnchen", "kipferl", "stangen", "taschen", "ecken", "zopf", "kranz", "schnecken", "taler", "crumble", "glasur", "schoten", "mark", "schrot", "konzentrat", "püreepulver", "granulat", "gemüse", "omelett",
         "cake", "cakes", "pie", "burgers", "balls",
         "saus", "soep", "taart", "plakjes", "blokjes", "koek", "koekjes", "salade", "schotel", "stamppot", "brood", "broodje", "pannenkoek", "ovenschotel", "puree", "poeder", "olie", "meel", "pannenkoeken", "crackers", "burger"
     ].sorted { $0.count > $1.count }
@@ -315,6 +330,7 @@ enum KnownFoods {
 
     static let words: [String: String] = [
         "fruit": """
+        muskatellertrauben, muskateller trauben, muskat trauben, muscat grapes, muscat raisins, raisin muscat, raisins muscat, uvas moscatel, uva moscatel, uva moscato, uvas moscato, muskaatdruiven, muscaatdruiven, winogrona muszkat
         fenchel, fenchelgemüse, fenchelknolle, linsenbolognese, gemüsebolognese, sojabolognese, holunderblütensirup, holunderblüten, elderflower cordial, melanzane alla parmigiana, parmigiana di melanzane, croquetas de espinacas
         arrabbiata, mirepoix, pebre, chermoula, harissa, ajvar, sambal, escabeche de verduras, verdure grigliate, ensalada mixta de verduras, tumbet, menestra, menestra de verduras, trinxat, tajine de légumes, légumes au four, jardineira, legumes salteados, groentecurry, groentesoep, groenteschotel, hutspot, warzywa na parze, leczo warzywne, kapuśniak, żurawiną
         jabłek, gruszek, śliwek, wiśni, czereśni, malin, truskawek, ziemniaków, marchwi, buraków, pomidorów, ogórków, papryki, cebuli, warzywa mieszane, kompot, sok owocowy
@@ -519,7 +535,7 @@ enum KnownFoods {
     /// Sagen nichts über den Inhalt. „Roh“, „geräuchert“, „mariniert“, „hausgemacht“ stehen absichtlich nicht hier.
     private static let plain: Set<String> = Set(split("""
     all, allo, aglio e olio, ajillo, al ajillo, alla griglia, alla norma, primavera, boscaiola, jardinera, campesina, estilo, forestière, paysanne, lyonnaise, niçoise, parisienne, bretonne, normande, milanaise, śląskie, śląska, wiejski, wiejska, polskie, polska, domowego, babuni, boerenstijl, oma, wiener art, badisch, bayerisch, schwäbisch, westfälisch, hausfrauenart, jägerart, bauernart, sweet, sour, süß sauer, teriyaki, tikka, masala, korma, madras, cajun, bbq, barbecue
-    basquaise, provençale, saisonnier, still, konzentrat, cup, becher, to go, schnitze, portion, portionen, schabowy, bruine, bruin, complètes, complete, madrileño, powder
+    basquaise, provençale, saisonnier, still, konzentrat, cup, becher, schnitze, portion, portionen, schabowy, bruine, bruin, complètes, complete, madrileño, powder
     mono, gousse, herb, sticks, rings, wedge, chunks, cubes, crumbs, sprig, handful, contain, waniliowy, waniliowa, czekoladowy, czekoladowa, natürliches, natürlich, ungeschwefelt, geschwefelt, konventionell, regional, saisonal, lauwarm, abgekühlt, saftig, luftig, locker, zart, bissfest, al dente
     gefüllt, geschmolzen, zerlassen, gestampft, paniert, geschmort, geröstetes, durchgegart, durchgebraten, durcherhitzt, zerkleinert, gewürfelte, geviertelt, halbiert, entsteint, entkernt, geriebene, cremig, mild, würzig, scharf, pikant, gewürzt, herzhaft, fruchtig, lecker, bunter, klassisch, traditionell, deutsch, italienisch, griechisch, französisch, spanisch, indisch, asiatisch, mexikanisch, thailändisch, türkisch, schwäbisch, bayerisch, einfach, leicht, selbstgebacken, dünn, dick, lang, kurz, passiert, konzentriert, teilentölt, entrahmt, raffiniert, kaltgepresst, nativ, pflanzlich, tierisch, jodiert, löslich, fein, grob, filet, brust, keule, schenkel, flügel, garniert, serviert, belegt, dazu, beilagen, extra, sorte, haltung, freilandhaltung, bodenhaltung, anbau, deutschland, frei, laktosefrei, glutenfrei, zuckerfrei, ofen, pur, sowie, je, nach, bei, an, für, bis, davon, anteil, enthalten, gesamt
     melted, stuffed, mashed, minced, breaded, crushed, smashed, creamy, mild, spicy, savoury, savory, seasoned, homestyle, classic, traditional, italian, greek, french, spanish, mexican, indian, asian, thai, simple, light, thin, thick, topped, served, drizzled, garnished, fillet, breast, thigh, thighs, wings, leg, drumstick, nuggets, nugget, strips, roast, stir fry, stir fried, pan, oven, garden, buddha, overnight, new, baby, garnish, sprinkle, free, gluten, dairy, reduced, enriched, modified, refined, concentrated, soluble, whole grain, iodised, no, added, a, to, for, as, per, contains, big, soft, crunchy, golden, assorted, with skin, skin
@@ -546,7 +562,7 @@ enum KnownFoods {
     quiche, tourte, tarte salée, velouté de saison, sauce, plat principal, entrée, accompagnement, croque monsieur, croque, paella, tapas, crema, puré, cazuela, salteado, guarnición, bocadillo, sándwich, empanadillas
     primo, secondo, panino, tramezzino, torta salata, crema, vellutata del giorno, sformato, sandes, sanduíche, sande, creme, empada, açorda, ensopado
     ovenschotel, tosti, stoofpot, curryschotel, tussendoortje, bijgerecht, pierogi, zapiekanka, gołąbki, krokiety, surówki, przekąska, danie główne
-    teller, bowl, schale, gericht, speise, mahlzeit, essen, frühstück, mittagessen, abendessen, abendbrot, brotzeit, snack, imbiss, pfanne, suppe, salat, soße, sosse, sauce, auflauf, pizza, burger, sandwich, lasagne, risotto, dip, dressing, füllung, belag, topping, aufstrich, creme, dessert, nachtisch, eis, getränk, riegel, gewürz, gewürze, gebäck, teig, platte, buffet, menü, belegtes
+    teller, bowl, schale, gericht, speise, mahlzeit, essen, frühstück, mittagessen, abendessen, abendbrot, brotzeit, snack, imbiss, pfanne, suppe, salat, soße, sosse, sauce, auflauf, pizza, burger, sandwich, lasagne, risotto, dip, dressing, füllung, belag, topping, aufstrich, creme, dessert, nachtisch, eis, getränk, riegel, gewürz, gewürze, gebäck, teig, platte, menü, belegtes
     plate, dish, meal, breakfast, lunch, dinner, soup, salad, filling, spread, ice, drink, bar, seasoning, pastry, platter, menu, stew, casserole
     assiette, plat, repas, petit déjeuner, déjeuner, dîner, soupe, salade, garniture, poêlée, gratin, glace, boisson
     plato, comida, desayuno, cena, sopa, ensalada, relleno, postre, helado, bebida, guiso

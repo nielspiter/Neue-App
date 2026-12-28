@@ -1022,7 +1022,9 @@
 "lexq.chicken" = "Is it cooked all the way through, no longer pink?";
 "result.cut" = "The list is too long, so I only checked the beginning. Please read the rest yourself. A new photo won't change that. This check does not count as a free check.";
 "act.part" = "Not everything checked";
-"ask.onlylisted" = "The app doesn't know this name. Does it contain only what is listed, no alcohol and no raw egg, meat or fish?";
+"ask.onlylisted" = "Does it contain only what is listed?";
+"ask.anyrisk" = "Is there anything raw, raw milk, liver or alcohol in it?";
+"ask.check" = "Check for yourself: raw? Raw milk? Liver? Alcohol?";
 "lex.boozy" = "Cakes and dishes, often with alcohol";
 "lex.boozy.d" = "Black Forest cake, trifle, cheese fondue and similar often contain alcohol, and some remains even after baking or cooking. Made without alcohol it is fine.";
 "lexq.boozy" = "Are you sure there is no alcohol in it?";

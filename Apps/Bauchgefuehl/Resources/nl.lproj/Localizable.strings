@@ -1022,7 +1022,9 @@
 "lexq.chicken" = "Is het van binnen helemaal gaar, niet meer roze?";
 "result.cut" = "De lijst is te lang, ik heb alleen het begin gecontroleerd. Lees de rest zelf. Een nieuwe foto verandert dat niet. Deze controle telt niet als gratis controle.";
 "act.part" = "Niet alles gecontroleerd";
-"ask.onlylisted" = "De app kent deze naam niet. Zit er alleen in wat in de lijst staat, zonder alcohol en zonder rauw ei, vlees of vis?";
+"ask.onlylisted" = "Zit er alleen in wat in de lijst staat?";
+"ask.anyrisk" = "Zit er iets rauws, rauwe melk, lever of alcohol in?";
+"ask.check" = "Controleer zelf: rauw? Rauwe melk? Lever? Alcohol?";
 "lex.boozy" = "Taarten en gerechten, vaak met alcohol";
 "lex.boozy.d" = "Schwarzwalder kirschtaart, kaasfondue en dergelijke bevatten vaak alcohol, en ook na bakken of koken blijft er iets over. Zonder alcohol is het prima.";
 "lexq.boozy" = "Weet je zeker dat er geen alcohol in zit?";

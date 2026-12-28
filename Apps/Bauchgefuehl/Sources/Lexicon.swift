@@ -101,8 +101,8 @@ enum Lexicon {
         LexiconEntry("sushiveg", .ok, .fish, ["maki gurke", "gurken-maki", "avocado maki", "avocado-maki", "kappa maki", "inside out vegetarisch"]),
         LexiconEntry("smokedsalmon", .caution, .fish, ["räucherlachs", "raeucherlachs", "smoked salmon", "graved", "gravlax"], yes: .ok, no: .avoid),
         LexiconEntry("hotsmoked", .caution, .fish, ["räucherforelle", "makrele geräuchert", "stremellachs", "hot-smoked", "smoked mackerel"], yes: .ok, no: .avoid),
-        LexiconEntry("tuna", .caution, .fish, ["thunfisch", "tuna"]),
-        LexiconEntry("salmoncooked", .ok, .fish, ["lachsfilet gebraten", "seelachs", "fischstäbchen", "fish fingers"]),
+        LexiconEntry("tuna", .caution, .fish, ["tonnato", "tonnata", "vitel toné", "thunfisch", "tuna"]),
+        LexiconEntry("salmoncooked", .ok, .fish, ["lachsfilet gebraten", "fischstäbchen", "fish fingers"]),
         // Fisch ohne Angabe der Garstufe: die eine Frage, die entscheidet.
         LexiconEntry("fish", .caution, .fish, ["hecht", "barsch", "saibling", "felchen", "sardellen", "anchovies", "anchovy", "stockfisch", "seezunge", "steinbutt", "wels", "sea bream", "perch", "pike", "snapper", "unagi", "räucheraal", "conger", "fisch", "lachs", "lachsfilet", "fischfilet", "forelle", "hering", "makrele", "scholle", "rotbarsch", "aal", "karpfen", "tintenfisch", "oktopus", "squid", "dorade", "wolfsbarsch", "fish", "eel", "sea bass", "salmon", "salmon fillet",
                                                "trout", "herring", "mackerel", "haddock", "fishcake"], yes: .ok, no: .avoid),
@@ -114,18 +114,19 @@ enum Lexicon {
         // Ei ohne Angabe der Garstufe.
         LexiconEntry("egg", .caution, .eggs, ["ei", "eier", "eigelb", "omelett", "omelette", "egg", "eggs", "egg yolk", "omelet"], yes: .ok, no: .avoid),
         LexiconEntry("friedegg", .caution, .eggs, ["pochiertes ei", "pochierte eier", "verlorene eier", "poached egg", "poached eggs", "eggs benedict", "egg benedict", "eier benedict", "sunny side up", "over easy", "shakshuka", "shakshouka", "onsen ei", "onsen egg", "spiegelei", "spiegeleier", "fried egg", "fried eggs"], yes: .ok, no: .avoid),
-        LexiconEntry("hardegg", .ok, .eggs, ["hartgekocht", "hart gekocht", "hard-boiled", "rührei"]),
+        LexiconEntry("hardegg", .ok, .eggs, ["hartgekocht", "hart gekocht", "hart gekochtes ei", "hart gekochte eier", "hart gekochtem ei", "hart gekochten ei", "hart gekochten eiern", "hart gekochter eier", "hard-boiled", "rührei"]),
         LexiconEntry("homemayo", .avoid, .eggs, ["hausgemachte mayonnaise", "selbst gemachte mayo", "aioli", "homemade mayo"]),
         // Mayonnaise, Remoulade und Sauce tartare ohne Angabe: aus dem Glas erhitzt, selbst gemacht oft mit rohem Eigelb.
-        LexiconEntry("mayo", .caution, .eggs, ["mayonnaise", "mayo", "remoulade", "sauce tartare", "sauce tartar", "tartar sauce", "tartare sauce", "tatarensoße", "tatarensauce", "tatarsoße", "tatarsauce", "tartarsauce", "tartarsoße"],
+        LexiconEntry("mayo", .caution, .eggs, ["salat mimosa", "mimosa salat", "mimosa-salat", "mimosasalat", "mimosa salad", "salade mimosa", "ensalada mimosa", "insalata mimosa", "salada mimosa", "sałatka mimosa", "eier mimosa", "eggs mimosa", "œufs mimosa", "oeufs mimosa", "huevos mimosa", "uova mimosa", "ovos mimosa", "jajka mimosa",
+                                           "tonnato", "tonnata", "vitel toné", "mayonnaise", "mayo", "remoulade", "sauce tartare", "sauce tartar", "tartar sauce", "tartare sauce", "tatarensoße", "tatarensauce", "tatarsoße", "tatarsauce", "tartarsauce", "tartarsoße"],
                      yes: .ok, no: .avoid),
         LexiconEntry("dressing", .caution, .eggs, ["caesar salad", "caesar-salat", "caesar salat", "dressing", "salatdressing", "salatsoße", "salatsauce", "caesar dressing", "ranch dressing"], yes: .ok, no: .caution),
         LexiconEntry("jarmayo", .ok, .eggs, ["mayonnaise aus dem glas", "jar mayo"]),
-        LexiconEntry("tiramisu", .caution, .eggs, ["lava cake", "flüssiger kern", "halbflüssiger", "key lime pie", "royal icing", "molten cake", "mousse", "carbonara", "zabaglione", "sabayon", "weinschaumcreme", "bayerische creme", "bayrisch creme", "bavarian cream", "floating island", "mascarponecreme", "mascarpone cream", "halbgefrorenes", "tiramisu", "mousse au chocolat", "zabaione", "chocolate mousse"], yes: .ok, no: .avoid),
+        LexiconEntry("tiramisu", .caution, .eggs, ["lava cake", "flüssiger kern", "halbflüssiger", "key lime pie", "royal icing", "molten cake", "mousse", "carbonara", "zabaglione", "sabayon", "weinschaumcreme", "zabajone", "trifle", "zuppa inglese", "schwarzwälder kirsch", "schwarzwälderkirsch", "black forest cake", "black forest gateau", "malakofftorte", "russische creme", "russisch creme", "welfenspeise", "bayerische creme", "bayrisch creme", "bavarian cream", "floating island", "mascarponecreme", "mascarpone cream", "halbgefrorenes", "tiramisu", "mousse au chocolat", "zabaione", "chocolate mousse"], yes: .ok, no: .avoid),
         LexiconEntry("dough", .avoid, .eggs, ["keksteig", "kuchenteig roh", "cookie dough", "roher teig"]),
-        LexiconEntry("liquorice", .caution, .eggs, ["lakritz", "liquorice", "licorice"]),
+        LexiconEntry("liquorice", .caution, .eggs, ["lakritz", "liquorice", "licorice", "salmiak", "türkisch pfeffer", "türkischer pfeffer", "tyrkisk peber", "salzige heringe"]),
         // Torten, Desserts und Soßen, in denen oft Alkohol steckt. Bereich „Pflanzen“, damit auch vegane Fassungen die Frage behalten.
-        LexiconEntry("boozy", .caution, .plants, ["schwarzwälder kirschtorte", "schwarzwälder kirsch", "herrencreme", "herrentorte", "pralinen", "käsefondue", "burgunderbraten", "burgundersoße", "black forest gateau",
+        LexiconEntry("boozy", .caution, .plants, ["tiramisu", "zabaione", "zabajone", "zabaglione", "sabayon", "malakofftorte", "russische creme", "russisch creme", "welfenspeise", "schwarzwälder kirschtorte", "schwarzwälder kirsch", "schwarzwälderkirsch", "herrencreme", "herrentorte", "pralinen", "käsefondue", "burgunderbraten", "burgundersoße", "black forest gateau",
                                                   "black forest cake", "sherry trifle", "trifle", "cheese fondue"], yes: .ok, no: .avoid),
         // Getränke
         LexiconEntry("alcohol", .avoid, .drinks, ["wein", "wine", "bier", "beer", "sekt", "prosecco", "cocktail", "likör", "schnaps"]),
@@ -179,7 +180,7 @@ enum Lexicon {
         LexiconEntry("broth", .ok, .meat, ["brühe", "hühnersuppe", "gulasch", "eintopf", "broth", "stew", "soup"]),
         LexiconEntry("roe", .avoid, .fish, ["taramosalata", "tarama", "kaviar", "fischrogen", "lachskaviar", "forellenkaviar", "caviar", "fish roe", "ikura", "tobiko"]),
         LexiconEntry("surimi", .ok, .fish, ["surimi", "crab sticks", "krebsfleisch-sticks"]),
-        LexiconEntry("whitefish", .ok, .fish, ["forelle gebraten", "kabeljau", "dorsch", "zander", "pangasius", "cod", "pollock"]),
+        LexiconEntry("whitefish", .ok, .fish, ["seelachs", "forelle gebraten", "kabeljau", "dorsch", "zander", "pangasius", "cod", "pollock"]),
         LexiconEntry("eggliqueur", .avoid, .drinks, ["eierlikör", "eggnog", "advocaat"]),
         LexiconEntry("alcfreewine", .caution, .drinks, ["alkoholfreier wein", "alkoholfreier sekt", "alcohol-free wine", "non-alcoholic wine"], yes: .ok, no: .avoid),
         LexiconEntry("cocoa", .ok, .drinks, ["kakao", "heiße schokolade", "hot chocolate", "cocoa"]),
@@ -229,11 +230,14 @@ enum Lexicon {
     private static func search(hitsFor text: String) -> [LexiconEntry] {
         let parts = FoodText.parts(text)
         let whole = text.lowercased()
+        let shop = shopEntry(whole)
         return entries.filter { entry in
             if parts.contains(where: { hit(entry, part: $0, in: whole) && !isSettled(entry, part: $0, in: whole) }) { return true }
             if isRaw(entry, parts, in: whole) { return true }
             // „Kräutertee (Fenchel, Anis)“, „Melone, geschnitten“
-            if entry.id == "fenneltea", FoodText.isTea(whole), teaEntries(whole).contains(entry.id) { return true }
+            if entry.id == "fenneltea", isFennelTea(parts, in: whole) { return true }
+            // „Salat to go“, „Obst vom Buffet“, „Insalata in busta“
+            if entry.id == shop { return true }
             if entry.id == "cutfruit", FoodText.isCutFruit(whole) { return true }
             // Stichwörter, die über ein Bindewort gehen („poke mit lachs“).
             return entry.keywords.contains { keyword in
@@ -241,6 +245,34 @@ enum Lexicon {
             } && !FoodText.isExempt(entry, whole, in: whole)
         }
     }
+
+    /// Eintrag, der nach fertig gekauftem Salat oder Obst fragt. Feinkostsalate haben ihre eigene Frage.
+    static func shopEntry(_ text: String) -> String? {
+        guard let shop = FoodText.shop(text) else { return nil }
+        if shop == .fruit { return "cutfruit" }
+        let part = text.lowercased()
+        if entries.contains(where: { $0.id == "delisalad" && hit($0, part: part, in: part) }) { return "delisalad" }
+        return shop == .bag ? "baggedsalad" : "salad"
+    }
+
+    /// Fenchel zählt nur als Tee, wenn er im selben Teil steht wie das Wort Tee, sonst nichts auf eine Mahlzeit deutet
+    /// („Fenchelsalat mit Eistee“) oder wenn Fenchel mit Anis oder Kümmel die ganze Liste ist.
+    private static func isFennelTea(_ parts: [String], in whole: String) -> Bool {
+        let named = parts.filter { FoodText.namesFennel($0) && !FoodText.isFennelDish($0) }
+        guard !named.isEmpty else { return false }
+        if named.contains(where: FoodText.isTea) || (FoodText.isTea(whole) && !isMeal(whole)) { return true }
+        return FoodText.isFennelMix(parts) && !FoodText.isSpiceMix(whole)
+    }
+
+    /// Nennt der Text etwas, das man zu einer Mahlzeit isst und nie in einen Tee gibt?
+    static func isMeal(_ text: String) -> Bool {
+        let parts = FoodText.parts(text)
+        return parts.contains { part in
+            FoodText.isFennelDish(part) || FoodText.has(part, mealWords) || entries.contains { [.meat, .fish].contains($0.category) && hit($0, part: part, in: part) }
+        }
+    }
+    private static let mealWords = "(?<!\\p{L})(reis|rice|riz|arroz|riso|risotto|rijst|ryż|nudel|pasta|spaghetti|noodle|nouille|fideos|makaron|kartoffel|potato|pommes? de terre|patat|batata|aardappel|ziemniak|couscous|brot|bread|pain|pane|pão|brood|chleb"
+        + "|karotte|möhre|carrot|carotte|zanahoria|carota|cenoura|wortel|marchew|tomat|pomodor|pomidor|zwiebel|onion|oignon|cebolla|cipoll|cebola|cebul|käse|cheese|fromage|queso|formaggio|queijo|kaas)"
 
     /// Allgemeine Einträge („Fisch“, „Fleisch“, „Ei“, „Käse“) fragen nur, wenn kein genauerer Eintrag denselben Teil schon kennt.
     static let general: Set<String> = ["meat", "chicken", "fish", "egg", "sushi", "cheese", "ham", "salad"]
@@ -285,6 +317,11 @@ enum Lexicon {
         return parts.contains { part in FoodText.saysRaw(part) && (hit(general, part: part, in: whole) || KnownFoods.names(part, as: target)) }
     }
 
+    /// Ausdrücklich Keksteig oder roh, nicht nur „Kuchenteig“.
+    static func namesDough(_ name: String) -> Bool {
+        FoodText.saysRaw(name) || entries.contains { $0.id == "dough" && $0.keywords.contains { has(name.lowercased(), $0) } }
+    }
+
     private static func hit(_ entry: LexiconEntry, part: String, in whole: String) -> Bool {
         switch entry.id {
         case "alcohol":
@@ -298,12 +335,16 @@ enum Lexicon {
         case "mayo":
             return (entry.keywords.contains { has(part, $0) } || FoodText.isTartareSauce(part) || FoodText.words(part).contains { KnownFoods.risks(in: $0).contains("mayo") })
                 && !FoodText.isExempt(entry, part, in: whole)
+        case "dough":
+            return entry.keywords.contains { has(part, $0) } || FoodText.isSweetDough(part)
         case "vegancheese":
             return entry.keywords.contains { has(part, $0) } || FoodText.isVeganCheese(part)
         default:
             // „Lachsbrötchen“, „Leberpfanne“: Steckt ein heikler Bestandteil im Wort, gilt dessen Eintrag.
             let isInside = entry.verdict != .ok && FoodText.words(part).contains { KnownFoods.risks(in: $0).contains(entry.id) }
-            return (isInside || entry.keywords.contains { has(part, $0) }) && !FoodText.isExempt(entry, part, in: whole)
+            // „Schwarzwälder-Kirsch-Dessert“: Der Bindestrich versteckt kein heikles Stichwort.
+            let isHyphenated = entry.verdict != .ok && part.contains("-") && entry.keywords.contains { $0.contains(" ") && has(part.replacingOccurrences(of: "-", with: " "), $0) }
+            return (isInside || isHyphenated || entry.keywords.contains { has(part, $0) }) && !FoodText.isExempt(entry, part, in: whole)
         }
     }
 

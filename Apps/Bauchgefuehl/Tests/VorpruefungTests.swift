@@ -75,11 +75,11 @@ final class VorpruefungTests: XCTestCase {
         let plate = analysis("ok", [item("Mascarpone"), item("Löffelbiskuit"), item("Espresso")], dish: "Tiramisu")
         XCTAssertEqual(SafetyRules.openQuestion(plate)?.entryID, "tiramisu")
         XCTAssertEqual(SafetyRules.finalVerdict(plate, answers: ["Tiramisu": false]), .avoid)
-        XCTAssertEqual(SafetyRules.finalVerdict(plate, answers: ["Tiramisu": true]), .caution, "der Espresso bleibt")
+        XCTAssertEqual(SafetyRules.finalVerdict(plate, answers: ["Tiramisu": true, "Tiramisu|boozy": true]), .caution, "der Espresso bleibt")
         // Ebenso, wenn die KI schon etwas anderes gelb gefunden hat.
         let other = analysis("caution", [item("Mascarpone", "caution", risk: "listeria", question: "Pasteurisiert?", yes: "ok", no: "avoid")], dish: "Tiramisu")
         XCTAssertEqual(SafetyRules.finalVerdict(other, answers: ["Mascarpone": true]), .caution)
-        XCTAssertEqual(SafetyRules.finalVerdict(other, answers: ["Mascarpone": true, "Tiramisu": true]), .ok)
+        XCTAssertEqual(SafetyRules.finalVerdict(other, answers: ["Mascarpone": true, "Tiramisu": true, "Tiramisu|boozy": true]), .ok)
     }
 
     func testAnswerLiftsOnlyTheRiskItAsksAbout() {

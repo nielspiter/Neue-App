@@ -1022,7 +1022,9 @@
 "lexq.chicken" = "Czy w środku jest całkiem wypieczone, już nie różowe?";
 "result.cut" = "Lista jest za długa, sprawdzono tylko początek. Resztę przeczytaj proszę samodzielnie. Nowe zdjęcie tego nie zmieni. To sprawdzenie nie liczy się jako darmowe.";
 "act.part" = "Nie wszystko sprawdzone";
-"ask.onlylisted" = "Aplikacja nie zna tej nazwy. Czy jest w tym tylko to, co na liście, bez alkoholu i bez surowego jajka, mięsa lub ryby?";
+"ask.onlylisted" = "Czy jest w tym tylko to, co na liście?";
+"ask.anyrisk" = "Czy jest w tym coś surowego, surowe mleko, wątróbka lub alkohol?";
+"ask.check" = "Sprawdź sama: surowe? Surowe mleko? Wątróbka? Alkohol?";
 "lex.boozy" = "Ciasta i dania, często z alkoholem";
 "lex.boozy.d" = "Tort szwarcwaldzki, fondue serowe i podobne często zawierają alkohol, a część zostaje nawet po pieczeniu lub gotowaniu. Bez alkoholu jest w porządku.";
 "lexq.boozy" = "Czy na pewno nie ma w tym alkoholu?";

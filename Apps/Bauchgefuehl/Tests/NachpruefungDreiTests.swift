@@ -21,9 +21,9 @@ final class NachpruefungDreiTests: XCTestCase {
     }
 
     private func isUseful(_ analysis: FoodCheckAnalysis) -> Bool { SafetyRules.finalVerdict(analysis, answers: answers(analysis)) == .ok }
-    /// Verdikt, wenn nur „Ist nur drin, was in der Liste steht?“ mit Ja beantwortet ist.
+    /// Verdikt, wenn nur die beiden Fragen zum unbekannten Namen gut beantwortet sind (bis Runde 3 war es eine).
     private func afterTitle(_ analysis: FoodCheckAnalysis) -> Verdict {
-        SafetyRules.finalVerdict(analysis, answers: answers(analysis) { $0.entryID == "title" })
+        SafetyRules.finalVerdict(analysis, answers: answers(analysis) { ["title", "titlerisk"].contains($0.entryID) })
     }
 
     // MARK: U5
@@ -145,7 +145,7 @@ final class NachpruefungDreiTests: XCTestCase {
         for code in AppLanguage.supported {
             let path = Bundle.main.path(forResource: code, ofType: "lproj")
             let bundle = path.flatMap { Bundle(path: $0) }
-            for key in ["lex.boozy", "lex.boozy.d", "lexq.boozy", "ask.onlylisted"] {
+            for key in ["lex.boozy", "lex.boozy.d", "lexq.boozy", "ask.onlylisted", "ask.anyrisk", "ask.check"] {
                 XCTAssertNotEqual(bundle?.localizedString(forKey: key, value: nil, table: nil) ?? key, key, "\(code) \(key)")
             }
         }

@@ -261,6 +261,8 @@ struct CheckDetailContent: View {
                     .font(Pass.body(14, relativeTo: .footnote))
                     .foregroundStyle(Pass.mute)
                 itemList
+                // Unbekannt ist nur ein Wort auf dem Etikett: Dann gibt es keine Zeile, neben der der Hinweis stehen kann.
+                if verdict == .caution, selfCheckName == nil, !analysis.unknownOnLabel.isEmpty { selfCheck }
                 if !analysis.labelText.isEmpty { labelText }
                 if !analysis.makeItSafe.isEmpty { lines(T("result.safe.title"), analysis.makeItSafe) }
                 if !analysis.goodForYou.isEmpty, verdict != .avoid {
@@ -526,6 +528,7 @@ struct CheckDetailContent: View {
                     Text(risk).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(level.color)
                 }
                 if !why.isEmpty { Text(why).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink) }
+                if isUnlisted, item.name == selfCheckName { selfCheck }
                 if !item.saferOption.isEmpty {
                     Text(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption)
                         .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
@@ -535,6 +538,30 @@ struct CheckDetailContent: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var selfCheckName: String? { SafetyRules.selfCheckItem(analysis, answers: answers)?.name }
+
+    /// Bei „Nicht sicher“ immer dieselbe kurze Liste zum Selbstprüfen; antippen zeigt die Erklärungen der Tabelle.
+    private var selfCheck: some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(SafetyRules.selfCheck) { entry in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.name).font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
+                        Text(entry.detail).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 6)
+        } label: {
+            Text(T("ask.check")).font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(Pass.ink)
     }
 
     @ViewBuilder

@@ -124,9 +124,12 @@ enum FoodText {
     /// Obst, das man fertig geschnitten kauft und roh isst. Bananen und Zitronenscheiben sind immer selbst geschnitten.
     private static let cutFruit = "mel[oó]n|melão|melões|meloen|cantaloup|pastèque|sandía|anguria|melancia|arbuz|mango|manga|ananas|pineapple|piña|abacaxi|papaya|papaja|kiwi|(?<!\\p{L})(apfel|äpfel|apple|pomme(?!s? de terre)|manzana|mela(?!\\p{L})|mele(?!\\p{L})|maçã|appel|jabłk)"
         + "|birne|(?<!\\p{L})pears?|poire|(?<!\\p{L})peras?|pfirsich|peach|pêche|erdbeer|strawberr|fraise|fresa|fragol|morango|aardbei|truskaw|(?<!\\p{L})(obst|früchte|fruits?|frutas?|frutta|owoc\\p{L}*)"
-    private static let cutWord = "(fertig ?)?geschnitten\\p{L}*|vorgeschnitten\\p{L}*|stücke?n?|stückchen|würfeln?|scheiben|spalten|schnitze|becher|cups?|cut|pre-cut|sliced|slices|chunks|cubes|diced|pieces|coupée?s?|découpée?s?|morceaux|tranches|cortad\\p{L}*|trozos|rodajas|tagliat\\p{L}*|pezzi|fette"
+    private static let cutWord = "(fertig ?)?geschnitten\\p{L}*|spieße?|bällchen|kugeln|platten?|teller|platter|skewers?|kebabs?|balls|spies(je|jes|en)?|schaal gesneden|vorgeschnitten\\p{L}*|stücke?n?|stückchen|würfeln?|scheiben|spalten|schnitze|becher|cups?|cut|pre-cut|sliced|slices|chunks|cubes|diced|pieces|coupée?s?|découpée?s?|morceaux|tranches|cortad\\p{L}*|trozos|rodajas|tagliat\\p{L}*|pezzi|fette"
         + "|pedaços|fatias|fatiad\\p{L}*|gesneden|stukjes|blokjes|plakjes|krojon\\p{L}*|pokrojon\\p{L}*|kawałk\\p{L}*|plastr\\p{L}*"
-    private static let cutStems = ["schnitt", "stück", "würfel", "scheib", "spalten", "schnitze", "becher", "cup", "cut", "slice", "chunk", "cube", "dice", "piece", "coup", "morceau", "tranche", "cortad", "trozo", "rodaja",
+    /// „Brochette de fruits“, „Spiedini di frutta“: Die Form steht vor dem Obst.
+    private static let cutServing = "brochettes?|plateau|billes|brochetas?|bandejas?|bolitas|spiedin[oi]|vassoio|palline|espetadas?|travessa|bolinhas|szaszłyk\\p{L}*|kulki|patera|półmisek"
+    private static let cutStems = ["spieß", "bällchen", "kugeln", "platte", "teller", "skewer", "kebab", "balls", "spies", "schaal", "brochet", "plateau", "billes", "bandeja", "bolitas", "spiedin", "vassoio", "palline", "espetada", "travessa", "bolinhas", "szaszłyk", "kulki", "patera", "półmisek",
+                                   "schnitt", "stück", "würfel", "scheib", "spalten", "schnitze", "becher", "cup", "cut", "slice", "chunk", "cube", "dice", "piece", "coup", "morceau", "tranche", "cortad", "trozo", "rodaja",
                                    "tagliat", "pezzi", "fette", "pedaço", "fatia", "gesneden", "stukje", "blokje", "plakje", "kroj", "kawał", "plastr"]
     private static let keptFruit = "getrocknet|gedörrt|trocken|dried|séch|sec[oa]?s?(?!\\p{L})|gedroogd|suszon|gekocht|gebacken|gedünstet|gebraten|cooked|baked|stewed|cuit|cocid|cott|asad|cozid|dose|konserve|canned|tinned|en conserve|almíbar|sciroppat|em calda|in blik|kuchen|cake|torte|tarte|kompott|compote|mus(?!\\p{L})|tiefkühl|frozen|selbst geschnitten|joghurt|yogurt|yaourt"
 
@@ -135,8 +138,97 @@ enum FoodText {
         // Schnell vorab: Das hier läuft beim Zeichnen oft.
         let lower = text.lowercased()
         guard cutStems.contains(where: lower.contains), !has(text, keptFruit) else { return false }
-        return has(text, "(\(cutFruit))\\p{L}*?[\\s,(-]*((in|en|a|em|w|i)\\s+)?(\(cutWord))(?!\\p{L})") || has(text, "(?<!\\p{L})(\(cutWord))\\s+((of|de|di|z)\\s+)?(\(cutFruit))")
+        return has(text, "(\(cutFruit))\\p{L}*?[\\s,(-]*((in|en|a|em|w|i)\\s+)?(\(cutWord))(?!\\p{L})") || has(text, "(?<!\\p{L})(\(cutWord)|\(cutServing))\\s+((of|de|di|z)\\s+)?(\(cutFruit))")
     }
+
+    // MARK: Fertig gekauft: to go, Beutel, Buffet, Theke, vorgeschnitten
+
+    private static let end = "(?!\\p{L})"
+    /// Aus dem Beutel oder schon geschnitten.
+    private static let packed = "beuteln?|tüten?|packung(en)?|verpackt\\p{L}*|abgepackt\\p{L}*|vorgeschnitten\\p{L}*|fertig[- ]?geschnitten\\p{L}*|bags?|bagged|pre-?packed|(pre|ready)[- ]?(cut|sliced|chopped)|sachets?|(pré|déjà |toute? )(dé)?coupé?e?s?|bolsas?|(ya |pre-?)cortad\\p{L}*"
+        + "|bust[ae]|sacchett[oi]|(già |pre-?)tagliat\\p{L}*|pacotes?|sacos?|(já |pré-?)cortad\\p{L}*|zak(je|jes|ken)?|voorgesneden|voorverpakt\\p{L}*|toreb\\p{L}*|paczk\\p{L}*|krojon\\p{L}*"
+    /// Offen angeboten oder zum Mitnehmen.
+    private static let counter = "to[- ]go|zum mitnehmen|(\\p{L}+-?)?b[uü]ff?ett?s?|(käse|frisch|kühl|feinkost|bedien)?theken?|salatbar|imbiss|kühlregal|take[- ]?(away|out)|(on the|grab (and|&)) go|counter|deli|(salad|sallad)[- ]?bar|ready[- ]to[- ]eat|à emporter|(rayon )?traiteur|bar à salades|prête?s? à manger"
+        + "|para llevar|bufés?|mostrador|barra de ensaladas|list[ao]s? para (comer|llevar)|da asporto|da portare via|(dal|al|del) banco( frigo)?|pront[aeio]|para levar|bufetes?|bufê|balcão|om mee te nemen|meeneem\\p{L}*|toonbank|saladebar|kant[- ]en[- ]klaar"
+        + "|na wynos|bufet\\p{L}*|(z |na )?lad[ayz]ie|z lady|baru? sałatkow\\p{L}*|gotow\\p{L}* do jedzenia"
+    private static let shopWay = "\(start)(\(packed)|\(counter))\(end)"
+    /// Zusammengeschrieben: „Beutelsalat“, „Salattheke“.
+    private static let shopSalad = "\(start)((beutel|tüten|fertig)salat|salat(beutel|tüte))\(end)"
+    private static let shopCounter = "\(start)((theken|büf+ett?|buf+ett?)salat|salat(theke|bar|buf+ett?|büf+ett?)|obst(theke|buf+ett?|büf+ett?))\(end)"
+    private static let leaves = "salat|salad|sallad|insalat|ensalad|sałat|\(start)(sla|rucola|rocket|arugula|roquette|rúcula|rukola|laitue|mâche|lechuga|lattuga|alface|lettuce|roszponka)\(end)"
+    private static let cutLeaves = "\(start)(geschnitten\\p{L}*|shredded|cut|sliced|chopped|coupée?s?|cortad[ao]s?|tagliat[aeo]|gesneden|(po)?krojon\\p{L}*)\(end)"
+    private static let mixedSalad = "obst|frucht|frücht|fruit|fruta|frutta|owoc"
+    /// Roh gegessenes Obst und Gemüse ohne Sorte.
+    private static let rawProduce = "\(start)(obst|früchten?|fruits?|frutas?|frutta|owoc(e|ów)?|rohkost|gemüse(sticks?|streifen|stifte)?|crudités|crudites|légumes crus|verdur[ae]s?|veg(etables?|gies?|etable sticks|gie sticks)?|legumes( crus)?|groenten?|rauwkost|warzyw[ay]?|surów\\p{L}*)\(end)"
+
+    private static let madeOfFruit = "saft|juice|\(start)(jus|zumo|succo|suco|sumo|sap|sok|gelato|helado|glace|lody|ijs)\(end)|smoothie|sorbet|eis\(end)|ice cream|marmelade|marmellata|mermelada|konfitüre|confiture|\(start)jam\(end)|dżem"
+
+    enum Shop { case bag, counter, fruit }
+    /// Salat, Obst oder Rohkost „to go“, aus dem Beutel, vom Buffet, von der Theke oder vorgeschnitten: Die Verpackung ist hier die
+    /// Gefahr (Listerien) und nie eine harmlose Beschreibung.
+    static func shop(_ text: String) -> Shop? {
+        if has(text, shopSalad) { return .bag }
+        guard has(text, shopWay) || has(text, shopCounter) else {
+            // „Geschnittener Salat“, „shredded lettuce“: Wer hat geschnitten?
+            return has(text, leaves) && !has(text, mixedSalad) && has(text, cutLeaves) ? .counter : nil
+        }
+        if has(text, leaves), !has(text, mixedSalad) { return has(text, "\(start)(\(packed))\(end)") ? .bag : .counter }
+        // Saft, Kuchen oder Eis von der Theke ist kein geschnittenes Obst: Das Wort bleibt dort unbekannt.
+        guard !has(text, keptFruit), !has(text, madeOfFruit) else { return nil }
+        if has(text, rawProduce) || has(text, shopCounter) || has(text, mixedSalad + "salat") { return .fruit }
+        // Äpfel oder Birnen im Beutel sind ganz.
+        let isWhole = has(text, "apfel|äpfel|apple|pomme|manzana|\(start)mel[ae]\(end)|maçã|appel|jabłk|birne|pear|poire|pera|pfirsich|peach|pêche|kiwi")
+        return has(text, "(\(cutFruit))\\p{L}{0,3}\(end)") && !(isWhole && !has(text, "\(start)(\(counter))\(end)")) ? .fruit : nil
+    }
+    /// Derselbe Name ohne „to go“, „aus dem Beutel“: Danach fragt schon der Eintrag der Tabelle, das Wort ist damit nicht unbekannt.
+    static func withoutShopWords(_ text: String) -> String {
+        var out = text
+        for (pattern, plain) in [("\(start)(sall?ad[- ]?bar|saladebar|bar à salades)\(end)", "salat"), (shopSalad, "salat"), (shopCounter, "salat"), (shopWay, " ")] {
+            out = out.replacingOccurrences(of: pattern, with: plain, options: [.regularExpression, .caseInsensitive])
+        }
+        return out
+    }
+
+    /// „Brochette de fruits“ ohne die Form: Nach dem Obst fragt schon der Eintrag.
+    static func withoutServing(_ text: String) -> String {
+        text.replacingOccurrences(of: "\(start)(\(cutServing)|skewers?|spies(je|jes)?)\(end)", with: " ", options: [.regularExpression, .caseInsensitive])
+    }
+
+    // MARK: Roher Teig, unreife Papaya, Fenchel
+
+    private static let sweets = "(?<!flamm)(?<!zwiebel)kuchen|waffel|gebäck|torten?|brownies?|keks|kekse|plätzchen|muffins?|cookies?|rühr|cupcakes?|blondies?"
+    private static let sweetDough = "(\(sweets))[\\s-]*teig|(ungebacken\\p{L}*|unbaked)\\s+(\(sweets))|teig (für|von|vom|zum) (\\p{L}+ )?(\(sweets))|\(start)(cakes?|brownies?|cookies?|biscuits?|muffins?|pancakes?|cupcakes?|blondies?)\\s+(batter|dough)"
+        + "|pâte\\s+(à|de|des|du)\\s+(brownies?|gâteaux?|cookies?|biscuits?|muffins?|cake)|\(start)masa\\s+(de|para)\\s+(brownies?|galletas?|bizcochos?|pastel|muffins?|magdalenas?|cookies)"
+        + "|impasto\\s+((per|della?|dei|di|del|da)\\s+)?(biscotti|tort[ae]|brownies?|muffin|cookies)|massa\\s+(de|do|para)\\s+(bolos?|brownies?|bolachas?|biscoitos?|muffins?|cookies)"
+        + "|(koekjes|koek|cake|brownie|muffin)[- ]?(deeg|beslag)|surow\\p{L}*\\s+(ciast|mas)\\p{L}*|ciasto na (ciast|brownie|muffin)\\p{L}*"
+    /// „Brownie-Teig“, „cake batter“: roher Teig mit Ei und Mehl, wie Keksteig.
+    static func isSweetDough(_ text: String) -> Bool {
+        has(text, sweetDough) && !has(text, "(?<!un)gebacken|\(start)(baked|cuite?s?|cotto|cotta)\(end)|hornead|assad|cozid|upiecz|pieczon")
+    }
+
+    /// Unreife („grüne“) Papaya steht nicht in der Tabelle, reife schon. Im Thai-Salat ist sie immer unreif.
+    static func isUnripePapaya(_ text: String) -> Bool {
+        has(text, "\(start)som t[au]m") || (has(text, "papa[yij]") && has(text, "\(start)(grün|unreif|green|unripe|raw|vertes?\(end)|verdes?\(end)|inmadur|acerb|groene?\(end)|onrijp|zielon|niedojrz)|salat|salad|insalat|ensalad|sałat"))
+    }
+
+    /// Fenchel als Gemüse („Fenchelsalat“, „gebratener Fenchel“) ist nie der Fenchel im Tee.
+    static func isFennelDish(_ part: String) -> Bool {
+        has(part, "fenchel(salat|gemüse|knollen?|suppe|cremesuppe|gratin|auflauf|risotto|püree|rohkost|pfanne|scheiben|streifen)|(ofen|schmor|brat|grill)fenchel|(gebraten|geschmort|gegrillt|gedünstet|gebacken|überbacken|mariniert)\\p{L}*\\s+fenchel"
+            + "|fennel (salad|bulbs?|soup|gratin|slaw)|(roast|grill|brais|shaved|sauté)\\p{L}*\\s+fennel|(salade|gratin|soupe|velouté|bulbes?) de fenouil|fenouils? (brais|rôti|grill|confit|poêl)|(ensalada|crema|sopa|bulbos?) de hinojo|hinojo (asad|saltead|a la)"
+            + "|(insalata|crema|zuppa|vellutata) di finocchi|finocchi\(end)|(salada|sopa|creme) de funcho|funcho (assad|grelhad|saltead)|venkel(salade|knol|soep)|(geroosterde|gegrilde|gestoofde|gebakken) venkel|(sałatka|zupa) z (fenkuł|kopr)|fenkuł\\p{L}* (piecz|dusz|grill)|(piecz|dusz|grill)\\p{L}* fenkuł")
+    }
+    private static let fennel = "fenchel|fennel|fenouil|hinojo|finocchi|funcho|erva[- ]doce|venkel|kop(er|ru|rem) włosk|fenku[łl]"
+    static func namesFennel(_ text: String) -> Bool { has(text, fennel) }
+    private static let anise = "an[ií]s|\(start)anice|anijs|anyż|aniseed|kümmel|caraway|\(start)carvi|alcaravea|cumino tedesco|alcaravia|karwij|kmin"
+    private static let herbs = "\(fennel)|\(anise)|kamill|camomil|chamomil|camomille|manzanilla|camomilla|camomila|rumian|minz|mint|menthe|menta|hortelã|munt|mięt|melisse|balm|mélisse|melisa|melissa|erva-cidreira|citroenmelisse|salbei|sage|sauge|salvia|sálvia|salie|szałwi"
+        + "|süßholz|lakritz|li(c|qu)orice|réglisse|regaliz|liquirizia|alcaçuz|zoethout|lukrecj|thym|timo|tomilho|tijm|tymian|brennnessel|nettle|ortie|ortiga|ortica|urtiga|brandnetel|pokrzyw|eisenkraut|verveine|verbena|verben|linden|tilleul|\(start)tila|tiglio|tília|lipa|hibis|hagebutt|rose ?hip"
+        + "|himbeerblätter|brombeerblätter|schafgarbe|ringelblume|lavendel|lavender|lavande|lavanda|koriander|coriander|coriandre|cilantro|coriandolo|coentro|kolendra|bockshornklee|fenugreek"
+    /// „Fenchel, Anis, Kümmel“ als ganze Liste, ohne das Wort Tee: So sieht nur ein Tee aus (oder ein Gewürz, das sich so nennt).
+    static func isFennelMix(_ parts: [String]) -> Bool {
+        let named = parts.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .:")) }.filter { !words($0).isEmpty && !has($0, "^(zutaten|ingredients|ingrédients|ingredientes|ingredienti|ingrediënten|składniki)$") }
+        return named.count > 1 && named.contains { has($0, fennel) && !isFennelDish($0) } && named.contains { has($0, anise) } && named.allSatisfy { has($0, herbs) }
+    }
+    static func isSpiceMix(_ name: String) -> Bool { has(name, "gewürz|spice|seasoning|épice|especia|spezie|specerij|kruidenmix|przypraw|\(start)brot|bread|pain|\(start)pan\(end)|pane\(end)|pão|chleb") }
 
     /// Ausdrücklich ganz durchgegart: Damit ist die Frage beantwortet. „Gebraten“ allein sagt das nicht.
     private static let done = "durch(ge)?gegart|durchgegart|durchgebraten|durcherhitzt|well[- ]done|cooked through|fully cooked|bien cuite?s? à cœur|muy hech[oa]|bien hech[oa]|ben cott[oaie]|bem passad[oa]|doorbakken|doorgegaard|dobrze wysmażon"
@@ -155,7 +247,7 @@ enum FoodText {
 
     private static let exceptions: [String: String] = [
         "meat": "(?<!\\p{L})(beefsteaktomat|beef tomato|carne de membrillo|veggie|vegetable)",
-        "egg": "\(pasteurised)|(hard|hart)[- ]?(boiled|gekocht)",
+        "egg": "\(pasteurised)|(hard|hart)[- ]?(boiled|gekocht)\\p{L}*",
         "cheese": "\(pasteurised)|cheese ?cake|käsekuchen|käsesahne|cheese ?burger",
         "ham": "\(start)(gekocht|cooked)|\(start)cuit|blanc|cocid|york|cott[oa]|cozid|gekookt|gotowan|konserwow",
         "mayo": "aus (dem|einem) (glas|päckchen)|aus der (tube|flasche)|(from|in) a jar|en (pot|bocal|sachet)|de (bote|sobre|frasco|pacote)|in (vasetto|bustina)|uit (een )?pot|ze słoika",
@@ -164,6 +256,7 @@ enum FoodText {
         "oysters": "austernpilz|austernseitling|austernsau|austernso|oyster (mushroom|sauce)|oesterzwam|sauce d['’]huître|salsa de ostras|salsa di ostriche",
         // „Poudre à lever“ ist Backpulver.
         "liver": "à lever",
+        "sausage": "(?<!\\p{L})wiener[\\s-]+(schnitzel|saftgulasch|backhendl|tafelspitz|rostbraten)|schnitzel,?\\s+(nach\\s+)?wiener\\s+art",
         "tiramisu": "mousselin|(?<!\\p{L})mousser(on|end)",
         "sprouts": "brussels?[- ]sprout",
         "sushi": "vegetar|veggie|vegan|végétar|wegetar",

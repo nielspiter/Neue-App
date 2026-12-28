@@ -203,6 +203,7 @@ final class NachpruefungZweiTests: XCTestCase {
             for id in ["cheese", "vegancheese", "ham", "mayo", "dressing", "salad"] { for key in ["lex.\(id)", "lex.\(id).d", "lexq.\(id)"] { _ = try text(code, key) } }
             _ = try text(code, "lexq.chicken")
             _ = try text(code, "ask.onlylisted")
+            _ = try text(code, "ask.anyrisk")
         }
     }
 
@@ -211,16 +212,19 @@ final class NachpruefungZweiTests: XCTestCase {
         XCTAssertEqual(SafetyRules.finalVerdict(plate("Zorbelschmaus", ["Reis", "Tomaten"])), .caution, "nie ohne Antwort")
         let dish = plate("Zorbelschmaus", ["Reis", "Tomaten"])
         XCTAssertEqual(SafetyRules.openQuestion(dish)?.text, T("ask.onlylisted"))
-        XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: ["Zorbelschmaus": true]), .ok)
+        // Seit Runde 4 zwei kurze Fragen: Erst beide gut beantwortet ergeben „Passt“.
+        XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: ["Zorbelschmaus": true]), .caution)
+        let both = ["Zorbelschmaus": true, "Zorbelschmaus|titlerisk": false]
+        XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: both), .ok)
         XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: ["Zorbelschmaus": false]), .caution)
         XCTAssertEqual(ResultHeadline.key(dish, verdict: .caution, answers: ["Zorbelschmaus": false]), "act.ask")
         // Heikle Namen, die die App nicht kennt, und eine KI, die nur Harmloses nennt.
         for name in ["Lardo", "Coppa", "Obatzda", "Schillerlocken", "Weinschaumcreme", "Rosette de Lyon", "Spundekäs"] {
             XCTAssertNotEqual(SafetyRules.finalVerdict(plate(name, ["Reis", "Tomaten"])), .ok, name)
         }
-        XCTAssertEqual(SafetyRules.finalVerdict(plate("Zorbelschmaus", ["Reis"]), answers: ["Zorbelschmaus": true]), .caution, "eine Zutat genügt nicht")
-        XCTAssertEqual(SafetyRules.finalVerdict(plate("Zorbelschmaus", ["Reis", "Zorbel"]), answers: ["Zorbelschmaus": true]), .caution)
-        XCTAssertEqual(SafetyRules.finalVerdict(plate("Zorbelschmaus", ["Reis", "Soße"]), answers: ["Zorbelschmaus": true]), .caution, "Soße sagt nicht, was darin ist")
+        XCTAssertEqual(SafetyRules.finalVerdict(plate("Zorbelschmaus", ["Reis"]), answers: both), .caution, "eine Zutat genügt nicht")
+        XCTAssertEqual(SafetyRules.finalVerdict(plate("Zorbelschmaus", ["Reis", "Zorbel"]), answers: both), .caution)
+        XCTAssertEqual(SafetyRules.finalVerdict(plate("Zorbelschmaus", ["Reis", "Soße"]), answers: both), .caution, "Soße sagt nicht, was darin ist")
         for name in ["Reis mit Zorbel", "Roher Zorbelteller", "Geräucherter Zorbel", "Zorbel maison", "Zorbel Tee", "Kibbeh nayyeh", "Haggis"] {
             XCTAssertFalse(isUseful(plate(name, ["Reis", "Tomaten"])), name)
         }

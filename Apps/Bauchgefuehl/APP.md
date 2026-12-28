@@ -55,9 +55,11 @@ Restaurant und beim Einkaufen unsicher sind, was sie essen dürfen (Rohmilchkäs
   Wortschatz dazu (`KnownFoods.swift`, acht Sprachen) stehen. Alles andere ist „Nicht sicher, frag nach“, auch wenn die KI „ok“ meldet.
   Packungen ohne ganz gelesene Zutatenliste passen nie.
   Zusammengesetzte Wörter werden zerlegt: „Lachsbrötchen“ bekommt die Frage zum Fisch, „Leberpfanne“ ist Rot. Kennt die App nur den Namen des
-  Gerichts nicht, aber alle Zutaten (mindestens zwei), fragt sie: „Ist nur drin, was in der Liste steht, ohne Alkohol und ohne rohes Ei, Fleisch oder Fisch?“
+  Gerichts nicht, aber alle Zutaten (mindestens zwei), stellt sie zwei kurze Fragen, „Ist nur drin, was in der Liste steht?“ und „Ist etwas Rohes, Rohmilch, Leber oder Alkohol dabei?“; nur Ja und dann Nein ergibt „Passt“.
+  Neben „Nicht sicher“ steht immer „Prüf selbst: roh? Rohmilch? Leber? Alkohol?“ mit den Erklärungen der Tabelle. Salat und Obst „to go“, aus dem Beutel, vom Buffet oder von der Theke fragen immer; Tiramisu und Ähnliches fragt nach Ei und Alkohol.
+  Roher Kuchen-, Keks- und Brownie-Teig ist Rot.
   Bekannte heikle Gerichte (Carbonara, Mousse, Schwarzwälder Kirschtorte, Rumtopf, Hai) schlagen immer die genannten Zutaten.
-  Im Tee zählen Fenchel und Salbei wie der Tee selbst, Mascarpone mit Löffelbiskuit fragt nach rohem Ei, geschnittenes Obst fragt immer Auf Packungen entfällt die Frage nach Ei, Mayonnaise und
+  Im Tee zählen Fenchel und Salbei wie der Tee selbst (auch „Fenchel, Anis, Kümmel“ ohne das Wort Tee), Mascarpone mit Löffelbiskuit fragt nach rohem Ei und Alkohol, geschnittenes Obst fragt immer. Auf Packungen entfällt die Frage nach Ei, Mayonnaise und
   Käse ohne Sorte. Ganze Tabelle zum Lesen und Prüfen: `docs/bauchgefuehl/tabelle-fachperson.md`.
 - **Lange Zutatenlisten:** Der Dienst gibt höchstens 1.500 Zeichen zurück (Rezept, noch nicht veröffentlicht; bisher 400). Was länger ist, heißt
   „Nicht alles geprüft“ und verbraucht keine Gratis-Prüfung. **Vor der App muss das Rezept veröffentlicht sein:** Um 400 Zeichen erkennt die App

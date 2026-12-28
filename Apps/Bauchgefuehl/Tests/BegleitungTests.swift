@@ -228,7 +228,8 @@ final class BegleitungTests: XCTestCase {
         let dish = analysis("ok", [item("Kakao", "ok")], dish: "Tiramisu")
         XCTAssertEqual(SafetyRules.finalVerdict(dish), .caution)
         XCTAssertEqual(try XCTUnwrap(SafetyRules.openQuestion(dish)).item.name, "Tiramisu")
-        XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: ["Tiramisu": true]), .ok)
+        XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: ["Tiramisu": true]), .caution, "nach dem Ei kommt der Alkohol")
+        XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: ["Tiramisu": true, "Tiramisu|boozy": true]), .ok)
         XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: ["Tiramisu": false]), .avoid)
     }
 

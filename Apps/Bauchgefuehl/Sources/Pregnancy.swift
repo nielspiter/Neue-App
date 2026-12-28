@@ -335,10 +335,13 @@ enum SafetyRules {
     static func effectiveItems(_ analysis: FoodCheckAnalysis) -> [FoodItem] {
         let settled = settled(analysis)
         let isTea = isTea(analysis)
+        let isBaked = isBaked(analysis.dishName)
         var items = analysis.items.map { item in
             var item = item
             item.settled = settled
             item.context = context(item.name, in: analysis, isTea: isTea)
+            // „Apfelkuchen“ aus „Kuchenteig“ ist gebacken. Keksteig, „cookie dough“ und Rohes bleiben Rot.
+            if isBaked, FoodText.isSweetDough(item.name), !Lexicon.namesDough(item.name) { item.settled.insert("dough") }
             return item
         }
         // Steht auf dem Etikett etwas Heikles, das die KI nicht als Zutat nennt, kommt es dazu.
@@ -353,7 +356,7 @@ enum SafetyRules {
         let name = analysis.dishName
         guard analysis.photoKind != "menu", !items.contains(where: { $0.name == name }) else { return items }
         let known = Set(items.flatMap { concerns($0.name) }.map(\.id))
-        let missing = concerns(name, except: settled).filter { !known.contains($0.id) && !isNamed($0, by: items) }
+        let missing = concerns(name, except: settled).filter { !known.contains($0.id) && !isNamed($0, in: name, by: items) }
         let addsAlcohol = AlcoholNet.contains(name) && !items.contains(where: isAlcohol)
         // Ein unbekanntes Wort im Namen des Gerichts kann eine Zutat sein, die niemand nennt. Marken auf Packungen zählen nicht.
         let isUnknown = !analysis.isPackage && !KnownFoods.unknownWords(name).isEmpty
@@ -363,6 +366,11 @@ enum SafetyRules {
         var title = added(name, settled: settled.union(covered))
         title.isTitle = isUnknown && isOnlyATitle(name, of: items)
         return [title] + items
+    }
+
+    /// Ein fertiger Kuchen, kein Teig zum Naschen.
+    private static func isBaked(_ name: String) -> Bool {
+        !concerns(name).contains { $0.id == "dough" } && KnownFoods.unknownWords(name).isEmpty && FoodText.parts(name).contains { KnownFoods.names($0, as: "baked") || Lexicon.hits($0).contains { $0.id == "baked" } }
     }
 
     /// Tee als Name, bei Packung und Getränk auch, wenn es nur auf dem Etikett oder unter den Zutaten steht.
@@ -376,12 +384,20 @@ enum SafetyRules {
     /// ist Tiramisu, auch wenn das Gericht „Dessert im Glas“ heißt.
     private static func context(_ name: String, in analysis: FoodCheckAnalysis, isTea: Bool) -> Set<String> {
         var out: Set<String> = isTea ? Lexicon.teaEntries(name) : []
+        if FoodText.namesFennel(name) {
+            let isDish = FoodText.isFennelDish(name)
+            // Ein Getränk ist keine Mahlzeit: In der Tasse bleibt Fenchel ein Tee.
+            if isDish || (!analysis.isPackage && analysis.photoKind != "drink" && Lexicon.isMeal((analysis.items.map(\.name) + [analysis.dishName]).joined(separator: ", "))) { out.remove("fenneltea") }
+            // „Fenchel, Anis, Kümmel“ unter einem Markennamen: ein Tee, auch ohne das Wort.
+            let lists = [analysis.items.map(\.name), FoodText.parts(KnownFoods.ingredients(analysis.labelText)).flatMap { $0.components(separatedBy: ",") }]
+            if !isDish, !FoodText.isSpiceMix(analysis.dishName), lists.contains(where: FoodText.isFennelMix) { out.insert("fenneltea") }
+        }
         if name.lowercased().contains("mascarpone") {
             let all = analysis.items.map(\.name).joined(separator: ", ")
             let text = "\(analysis.dishName), \(all)"
             let sponge = "löffelbiskuit|biskuit|savoiard|lady ?finger|sponge finger|boudoir|à la cuillère|soletilla|la reine|lange vinger|biszkopt|pavesini"
             let isLayered = FoodText.has(text, sponge) || (FoodText.has(text, "kakao|cocoa|cacao|cacau") && FoodText.has(text, "kaffee|espresso|coffee|café|caffè|koffie|kaw[aąy]"))
-            if isLayered, !concerns(analysis.dishName).contains(where: { $0.id == "tiramisu" }) { out.insert("tiramisu") }
+            if isLayered, !concerns(analysis.dishName).contains(where: { $0.id == "tiramisu" }) { out.formUnion(["tiramisu", "boozy"]) }
         }
         return out
     }
@@ -398,7 +414,7 @@ enum SafetyRules {
     }
 
     /// Nennt eine Zutat schon genauer, was der allgemeine Eintrag im Namen des Gerichts nur andeutet?
-    private static func isNamed(_ entry: LexiconEntry, by items: [FoodItem]) -> Bool {
+    private static func isNamed(_ entry: LexiconEntry, in name: String, by items: [FoodItem]) -> Bool {
         func hasItem(_ ids: Set<String>) -> Bool {
             items.contains { item in Lexicon.hits(item.name).contains { ids.contains($0.id) } || ids.contains { KnownFoods.names(item.name, as: $0) } }
         }
@@ -408,7 +424,8 @@ enum SafetyRules {
         case "egg": return hasItem(["softegg", "friedegg", "hardegg"])
         case "chicken": return hasItem(["chicken", "cookedham"])
         case "ham": return hasItem(["rawham", "cookedham"])
-        case "salad": return items.count > 1
+        // „Salat to go“: Die Zutaten sagen nichts darüber, ob er fertig geschnitten war.
+        case "salad": return items.count > 1 && FoodText.shop(name) == nil
         case "dressing": return hasItem(["mayo", "homemayo", "jarmayo", "pantry"])
         default: return false
         }
@@ -419,7 +436,7 @@ enum SafetyRules {
     /// nennen, das die KI übersehen hat („Lardo“, „Coppa“). Nicht bei Unbekanntem hinter „mit“ und nicht, wenn der Name nach roh,
     /// geräuchert, selbst gemacht oder Tee klingt oder wie etwas Heikles beginnt oder endet.
     private static func isOnlyATitle(_ name: String, of items: [FoodItem]) -> Bool {
-        guard items.count >= 2, items.allSatisfy({ !isUnlisted($0) }), !FoodText.soundsRisky(name) else { return false }
+        guard items.count >= 2, items.allSatisfy({ !isUnlisted($0) }), !FoodText.soundsRisky(name), !FoodText.isUnripePapaya(name) else { return false }
         return FoodText.parts(name).dropFirst().allSatisfy { KnownFoods.unknownWords($0).isEmpty }
     }
 
@@ -486,11 +503,14 @@ enum SafetyRules {
         }
         if item.isTitle {
             out.append(FoodQuestion(key: out.isEmpty ? item.name : titleKey(item), item: item, text: T("ask.onlylisted"), yes: .ok, no: .caution, entryID: titleID))
+            // Rohmilch oder Leber kann hinter „Milch“ stehen, ohne dass etwas fehlt: eigene Frage. „Ja“ heißt hier nicht „Passt“.
+            out.append(FoodQuestion(key: "\(item.name)|\(titleRiskID)", item: item, text: T("ask.anyrisk"), yes: .caution, no: .ok, entryID: titleRiskID))
         }
         return out
     }
 
     private static let titleID = "title"
+    private static let titleRiskID = "titlerisk"
     private static func titleKey(_ item: FoodItem) -> String { "\(item.name)|\(titleID)" }
 
     /// Die erste Frage zu einer gelben Zutat.
@@ -502,8 +522,9 @@ enum SafetyRules {
     /// Strengste Stufe aus allem, was offen oder beantwortet ist. Eine Antwort ersetzt nur die Stufe ihrer eigenen Frage.
     static func itemVerdict(_ item: FoodItem, answers: Answers = [:]) -> Verdict {
         let level = knownLevel(item, answers: answers)
-        // Beim bloßen Titel genügt das Ja auf „Ist nur das drin, was in der Liste steht?“.
-        let isConfirmed = questions(item).contains { $0.entryID == titleID && answers[$0.key] == true }
+        // Beim bloßen Titel müssen beide Fragen gut beantwortet sein: nichts fehlt in der Liste, und nichts Heikles ist dabei.
+        let asked = questions(item).filter { [titleID, titleRiskID].contains($0.entryID) }
+        let isConfirmed = !asked.isEmpty && asked.allSatisfy { question in answers[question.key].map { question.level($0) == .ok } ?? false }
         return isUnlisted(item) && !isConfirmed ? max(level, .caution) : level
     }
 
@@ -511,7 +532,7 @@ enum SafetyRules {
     private static func knownLevel(_ item: FoodItem, answers: Answers) -> Verdict {
         if isAlcohol(item) { return .avoid }
         let entries = concerns(item)
-        let asked = questions(item).filter { $0.entryID != titleID }
+        let asked = questions(item).filter { ![titleID, titleRiskID].contains($0.entryID) }
         var level = asked.map { $0.level(answers[$0.key]) }.max() ?? .ok
         for entry in entries where !asked.contains(where: { $0.entryID == entry.id }) { level = max(level, entry.verdict) }
         let status = aiStatus(item)
@@ -531,7 +552,12 @@ enum SafetyRules {
 
     /// Die nächste unbeantwortete Frage (strengste Zutat zuerst).
     static func openQuestion(_ analysis: FoodCheckAnalysis, answers: Answers = [:]) -> FoodQuestion? {
-        sortedItems(analysis).lazy.flatMap { questions($0) }.first { answers[$0.key] == nil }
+        sortedItems(analysis).lazy.flatMap { questions($0) }.first { question in
+            guard answers[question.key] == nil else { return false }
+            // Steht nicht alles in der Liste, ändert die zweite Frage nichts mehr.
+            guard question.entryID == titleRiskID else { return true }
+            return !questions(question.item).contains { $0.entryID == titleID && answers[$0.key] == false }
+        }
     }
 
     /// Kommt die Einstufung aus der Tabelle auf dem Gerät? Nicht, wenn die KI strenger war.
@@ -566,7 +592,17 @@ enum SafetyRules {
         // Der Satz der KI kann hier milder klingen („gut verträglich“); gezeigt wird, warum es kein „Passt“ gibt.
         if level == .caution, isOnlyUnlisted(item, answers: answers) { return T("ask.reason") }
         guard level > aiStatus(item), let entry = concerns(item).max(by: { $0.verdict < $1.verdict }) else { return item.reason }
-        return entry.detail
+        // Bei zwei Gefahren (Tiramisu: Ei und Alkohol) der Grund zu der Frage, die noch offen ist oder den Ausschlag gab.
+        let deciding = questions(item).first { $0.level(answers[$0.key]) == level }?.entryID
+        return (concerns(item).first { $0.id == deciding } ?? entry).detail
+    }
+
+    /// Was man bei „Nicht sicher“ selbst prüfen kann: roh, Rohmilch, Leber, Alkohol, mit den Erklärungen der Tabelle.
+    static let selfCheck: [LexiconEntry] = ["mett", "sushiraw", "softegg", "rawmilk", "liver", "alcohol"].compactMap { id in Lexicon.entries.first { $0.id == id } }
+
+    /// Die Zutat, neben der dieser Hinweis steht: die erste, die nicht in der geprüften Liste steht.
+    static func selfCheckItem(_ analysis: FoodCheckAnalysis, answers: Answers = [:]) -> FoodItem? {
+        sortedItems(analysis, answers: answers).first { itemVerdict($0, answers: answers) == .caution && isOnlyUnlisted($0, answers: answers) }
     }
 
     /// Zutaten nach Stufe sortiert (Rot zuerst).
@@ -648,13 +684,18 @@ enum AlcoholNet {
 
     /// Essig aus Wein ist kein Alkohol-Treffer, Weingummi und Root Beer auch nicht.
     static func isHarmless(_ part: String) -> Bool {
-        FoodText.has(part, "pizza margarita|(œufs?|oeufs?|eggs?|eier) mimosa|essig|vinegar|vinaigre|vinagre|aceto|azijn|ocet|root beer|wine gum|virgin (mojito|caipi)|sugar alcohol|zuckeralkohol|bierhefe|lievito di birra|levure de bière|levadura de cerveza|levedura de cerveja|biergist")
+        FoodText.has(part, "pizza margarita|(œufs?|oeufs?|eggs?|eier|huevos?|uova|ovos?|jajka) mimosa|essig|vinegar|vinaigre|vinagre|aceto|azijn|ocet|root beer|wine gum|virgin (mojito|caipi)|sugar alcohol|zuckeralkohol|bierhefe|lievito di birra|levure de bière|levadura de cerveza|levedura de cerveja|biergist")
     }
 
     private static func isFree(_ part: String) -> Bool { FoodText.saysAlcoholFree(part) || FoodText.saysZeroPercent(part) }
 
-    static func isAlcoholic(part: String) -> Bool {
-        !isHarmless(part) && !isFree(part) && (FoodText.words(part).contains(where: isWord) || FoodText.isDrinkCocktail(part)
+    /// Muskateller ist auch eine Traube („Uvas moscatel“, „Muscat grapes“), Mimosa auch ein Eiersalat. Nur dieses Wortpaar zählt nicht, der Rest des Teils schon.
+    private static let notDrinks = "(muskat|muscat|moscat|muscaat)\\p{L}*[\\s-]*(trauben?|weintrauben?|grapes?|raisins?|uvas?|druiven?|winogron\\p{L}*)(?!\\p{L})|(?<!\\p{L})(trauben?|grapes?|raisins?|uvas?|druiven|winogron\\p{L}*)\\s+(muskat|muscat|moscat|muszkat)\\p{L}*"
+        + "|(salat|salad|salade|insalata|ensalada|salada|sałatka)\\s+mimosa(?!\\p{L})|mimosa[\\s-]*sala(t|de?)(?!\\p{L})"
+
+    static func isAlcoholic(part text: String) -> Bool {
+        let part = text.replacingOccurrences(of: notDrinks, with: " ", options: [.regularExpression, .caseInsensitive])
+        return !isHarmless(part) && !isFree(part) && (FoodText.words(part).contains(where: isWord) || FoodText.isDrinkCocktail(part)
             // Weißweinschorle, Rotweinsoße
             || FoodText.has(part, "(rot|weiß|weiss|port|glüh)wein|weinschorle|(wein|bier)(soße|sosse|sauce)|\\p{L}likör\\p{L}|punsch(krapfen|torte|kuchen)|(?<!\\p{L})(kirschwasser\\p{L}|sekt(gelee|creme|torte|schaum|suppe|soße)|rum(rosine|topf|creme|kuchen|torte|soße|früchte))|beschwipst|christ brand|moscow mule|miód pitny|(?<!\\p{L})(champagner|likör|schnaps|whisky|whiskey|wodka|cognac|amaretto|prosecco)\\p{L}+|bloody mary|irish coffee|kir royal|piña colada|pina colada|mai tai|cuba libre|tequila sunrise|long island ice|pharisäer|rüdesheimer kaffee|caffè corretto|hot toddy|(?<!\\p{L})mon chéri"))
     }
