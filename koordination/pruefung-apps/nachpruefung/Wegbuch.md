@@ -389,3 +389,64 @@ Bücher ließen sich nicht wiederholen; die Größen passen zu den beiden Fälle
 
 **Verlorene Funktionen:** keine.
 **Nicht prüfbar:** Übersetzung der Ansichten, Öffnen des neuen Blatts, Bedienung und echtes PDF (kein Mac).
+
+# 28.12., Funktion nach Lauf 6 und 7
+
+**Stand:** ab5aa1fc697118cd6be24be32bd8f26226dbc0db gegen f3395510f. Geprüft: N5, k16, k17, die Bestätigung „Messabweichung geprüft“, geänderte Tests, neue Fehler. Am Quelltext und mit Swift für Linux.
+**GitHub:** Im Fotolauf 52219770799 wurde die App auf einem Mac gebaut: **grün**, derselbe App-Code (nur Fotoliste und Abläufe weichen ab). Damit sind die Ansichten seit Lauf 2 zum ersten Mal übersetzt. **Offen:** die Fotos dieses Laufs und der Testlauf 52219771111, „App bauen (Wegbuch)“ wartet noch auf einen Mac.
+
+**Urteil: noch nicht bestanden.** N5, k16, k17 und die Bestätigung selbst sind in Ordnung. Zwei mittlere Mängel bleiben: N6 bestand schon vorher und fiel erst jetzt auf. N7 ist k15 aus Lauf 4, neu eingestuft.
+
+## 1. Eigene Zufallsfolgen
+
+280 Bücher, 22.437 geprüfte Zustände: Fahrten mit und ohne Stand, Ablesen, vergessene Fahrten, Überschneidungen, Vertipper, Bestätigen, Ändern, Löschen, Rückgängig, Monatswechsel, Sicherung einlesen. Standort misst 0 bis 3 Prozent zu wenig.
+
+| Frage | Ergebnis |
+|---|---|
+| „Alles im Buch“ oder „lückenlos“, obwohl etwas offen ist? | 1.085-mal „Alles im Buch“. Nie bei offener Fahrt, Lücke, Widerspruch oder Überschneidung. **52-mal bei einer Fahrt, die die Prüfliste beanstandet (N6)** |
+| Ohne neuen abgelesenen Stand (N5)? | einmal: Die letzte Fahrt war nach dem Ablesen gelöscht worden. Das kann die App nicht wissen |
+| Verdeckt eine Bestätigung eine vergessene Fahrt über der Grenze? | nie, bei 1.358 Bestätigungen. Kleinere vergessene Fahrten stecken darin, das sagt die App offen („eigene Angabe“) |
+| Viele kleine zusammen? | **ja, siehe k19** |
+| Überlebt eine Bestätigung eine Änderung im Abschnitt? | nie |
+| Ändert sie Fahrten, Stände oder Summen? | nie |
+| Sicherung (928-mal eingelesen) | Zustand und Bestätigungen gleich |
+| Protokoll | Zu jeder Bestätigung und jedem Wegfall steht genau eine Zeile |
+
+## 2. Die gemeldeten Punkte
+
+| Punkt | Ergebnis |
+|---|---|
+| N5 | bestanden, Willkommenstext in acht Sprachen richtig |
+| k16, k17 | bestanden |
+| PDF, Tabelle, Protokoll | ehrlich. Der Unterschied bleibt mit Kilometern stehen, dazu Datum und „eigene Angabe“. Keine Zusage: „Ob sie genügt, entscheidet das Finanzamt.“ PDF nur am Text geprüft |
+| Alte Tests | unverändert, nur neue dazu |
+| Alle Tests unter Linux | 177 von 178 in Berlin, New York und Indien; rot nur `testPdfContainsData` (Ersatz ohne PDF). „Übersetzungen OK“ |
+| Ansichten | Muster `a < b, c > (…)` nicht gefunden, auf dem Mac gebaut |
+
+## 3. Mittlere Mängel
+
+**N6: „Alles im Buch“ und „lückenlos“, obwohl die Prüfliste eine Fahrt beanstandet.**
+
+- **Häufigkeit:** Alltag. Eine Fahrt wurde vergessen, die nächste erkannt. Der Beginn ist vorgeschlagen, das Ende liest jemand sorgfältig am Tacho ab.
+- **Ablauf, nachgerechnet:** Abgelesen 1.000, eine Fahrt von 40 km vergessen, danach 12 km erkannt, Ende 1.052 eingetragen. Eingang: „Alles im Buch“, „lückenlos im Dezember“. Prüfliste: ein Unterschied zu prüfen. Tabelle: „gemessen 12 km, Tacho 52 km“. Ebenso bei 8 km.
+- **Ursache:** `Rules.bookState` und `bookMonth` fragen Abweichungen einzelner Fahrten (`kmDeviation`) nicht ab.
+- **Lösung:** solche Fahrten wie Widersprüche behandeln: „Alle Fahrten eingeordnet“, darunter „1 Unterschied zum Tacho prüfen“, nicht „lückenlos“. Text gibt es schon (`report.needs.deviations`).
+- **Test:** der Ablauf oben mit 8 und 40 km; dazu die Regel „Alles im Buch“ nur, wenn auch die Prüfliste keinen Unterschied nennt.
+
+**N7: Zwischen 2 und 3 Prozent weiß der Nutzer nicht, was er tun soll.**
+
+- **Häufigkeit:** Alltag für jeden, dessen Standort dauerhaft 2 bis 3 Prozent weniger misst als der Tacho; dann nach fast jedem Ablesen. Wie viele das sind, ist nicht belegt.
+- **Ablauf, nachgerechnet:** 330 km gemessen, Tacho zeigt 10 km mehr. Eingang: „Hier fehlen 10 km“, dazu „Vielleicht nur ein Messfehler, keine fehlende Fahrt.“ Einziger Knopf: Lücke schließen. Die Seite mit der Erklärung der Grenze zeigt diesen Fall nicht. Bei 8 km ließe er sich bestätigen.
+- **Folge:** Der einzige angebotene Weg ist, eine Fahrt einzutragen, die es vielleicht nie gab. Sonst bleibt der Eingang bei „Hier fehlen“ stehen.
+- **Einstufung:** In Lauf 4 war das klein, empfohlen war nur ein vorsichtigerer Text. Seit es die Bestätigung gibt, reicht der Text nicht mehr.
+- **Lösung (Entscheidung nötig):** Bestätigen auch dort erlauben, wo die App selbst einen Messfehler für möglich hält (`mayBeMeasuring`, höchstens 10 km), zusammen mit k19. Oder ohne neue Erlaubnis: zweiter Knopf „Stand berichtigen“ und der Satz „Fehlt keine Fahrt, lassen Sie die Zeile so stehen.“
+- **Test:** 330 km mit 8, 10 und 15 km mehr: Bei 10 km gibt es einen Weg ohne neue Fahrt, bei 15 km nicht.
+
+## 4. Kleiner Mangel
+
+**k19: Viele kleine Bestätigungen zählt niemand zusammen.** Täglich abgelesen, jeden Tag 2 km nicht erfasst und bestätigt: „Alles im Buch, 360 Messabweichungen geprüft“, dabei fehlen 720 von 12.600 km. Vor der Bestätigung hätte die Prüfliste das gemeldet (Jahresgrenze 243 km). Wöchentlich 5 km ergeben 255 km, also gerade darüber. Der Bericht in der App nennt nur die Anzahl, die Kilometer stehen erst in PDF und Tabelle. Selten in dieser Höhe, deshalb klein.
+- **Lösung:** Neben der Anzahl die Summe zeigen („360 geprüft, zusammen +720 km“). Liegt sie im Zeitraum über der Grenze, bleibt der Prüfpunkt trotz Bestätigung stehen.
+- **Test:** 360-mal 2 km: Summe sichtbar, Prüfpunkt da. Zwölfmal 10 km (120 km): kein Prüfpunkt.
+
+**Verlorene Funktionen:** keine.
+**Nicht prüfbar:** Bedienung der neuen Knöpfe, Fotos, echtes PDF.

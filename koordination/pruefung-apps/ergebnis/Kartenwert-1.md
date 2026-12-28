@@ -1,6 +1,44 @@
 # Kartenwert (Valtago), Lauf 1: Bericht des Bauers
 
-## Nachtrag 28.12.2026: N5 und K12 bis K16 (gültiger Stand)
+## Nachtrag 2 vom 28.12.2026: E1 bis E6, K17 bis K20, Fotoansichten (gültiger Stand)
+- App-Zweig `claude/kartenwert-leitbild`: `88a37d3497dd8c8b8a071539dd67e4bdc4b901c2`
+- Prüfzweig `claude/pruef-kartenwert3`: `656f20555f012f367c2045149053ff1ff3a81a20` (nur Rechnerwahl, Zeitgrenze, App-Liste)
+- Bau und Tests: Lauf **52260690633**, bei Übergabe unterwegs. Voller Fotosatz, jetzt 32 Fotos: Lauf **52260704133**, bei Übergabe in der Warteschlange.
+- Hier geprüft: `check_strings.py` „Übersetzungen OK“; alle Swift-Dateien auf Sprachfehler gelesen; Preis-Gedächtnis (auch alte Daten), Ordner-Logik und Aufteilung des Starts mit dem Original-Code unter Linux, 55 von 55 Vergleichen richtig.
+- **Nicht geprüft:** Dieser Stand ist noch nicht mit Xcode gebaut, die App-Tests sind nicht gelaufen, kein neues Foto angesehen. Alle Maße in der Tabelle sind Vorgaben im Code, nicht am Bild nachgemessen. Dass die neuen Tests ohne die Änderung scheitern, ist nicht durch einen Gegenlauf gezeigt.
+
+| Punkt | Änderung | Test |
+|---|---|---|
+| E1 Lesen | Foto scharf und ohne Schleier in der Mitte (232 breit), Text darunter, heller Fortschrittsbalken | `testReadingShowsTheCardClearly` |
+| E2 Preisfrage | Im Fuß „Gilt dein Preis von 110 € noch?“, ein Hauptknopf „110 € behalten“, darunter Textknopf „Preis entfernen“; „Karte verkaufen“ kommt nach der Antwort zurück. Bei selbst gesetztem Zustand stehen die vier Noten unter „Mehr“, Überschrift „Vom Foto geschätzt“. Münzen ebenso | `testScoresLeaveTheTopForAnOwnCondition`, `testConditionSaysWhereItComesFrom` |
+| E3 Zustand | Eigene Ecke oben fest, volle Breite, 152 hoch, Marke „Deine Karte“; Beispiele rollen darunter, sieben gleich große Bilder, näher und ohne Schriftzug (nur die letzte Stufe zeigt mehr, sonst fehlte der Knick) | `testExampleCornersShareOneCrop` |
+| E4 Ergebnis | „Marktpreis ohne Zustand“, Quelle und „Verkaufte Karten ansehen“ je eine eigene Zeile, 15 groß (Quelle notfalls 13). „Laut Besitzer geprüft“ mit seinem „Ändern“ und „Recht sicher erkannt“ unter „Mehr“; Unsicheres bleibt oben. Kartenbild höchstens 212 breit | `testOnlyAnUncertainEditionIsUrgent`, `testConditionSaysWhereItComesFrom` |
+| E5 Start | Genau eine Zeile unter der Summe, antippen zeigt alles Weitere. Dritte Zeile unter den Bildern entfällt. Bilder werden kleiner, bis beide Reihen über die Leiste passen; was nicht ganz passt, beginnt darunter | `testStartNeverCutsALine`, `testSumHasOneHonestLine`, `testCountIsAlwaysVisible`, `testWallFitsTheScreen` |
+| E6 größte Schrift | Fuß deckend mit feiner Linie. Bezahlseite: unten nur der Knopf, eine Zeile, höchstens 28 groß; Abbuchungstag, Betrag und Verlängerung direkt beim gewählten Abo | keiner, nur am Foto 11 und 14 zu sehen |
+| K17 | Verkaufsblatt sagt, dass der eigene Preis von vor der letzten Änderung stammt | `testListingSaysWhenTheOwnPriceIsOpen` |
+| K18 | Andere Ausgabe: Marktpreis und Verlauf verfallen weiter; eigener Preis und Preis mit Note bleiben bis zur Antwort. Alte Daten bleiben lesbar | `testEveryEditionFactDropsTheMarketPriceAndAsksAboutOwnPrices`, `testChoosingAnotherPrintDropsTheMarketPriceAndAsksAboutOwnPrices`, `testAnotherCoinAsksAboutTheOldPrice`, `testOldPriceMemoryStaysReadable` |
+| K19 | „Preise auffrischen“ auf dem Start sagt, wenn keine Verbindung da ist | keiner |
+| K20 | „Mehrere Ausgaben“ nur, wenn die Datenbank wirklich mehrere nennt | `testSharedPriceIsNamedOnlyWhenItIsShared`, `testYugiohPriceOnlyForCardsWithOnePrint` |
+| Datenschutz-Datei | Geräte-Kennung ergänzt | `testPrivacyFileNamesTheDeviceID` |
+| Fotos | Unterseiten werden direkt gezeigt statt als Blatt über dem Start (16, 18, 30 und die übrigen). 17 heißt jetzt `17-ergebnis-abgelegt`, dann wartet das Fotoskript auf das Ergebnis. Neu: `32-lesen` für E1 | keiner, nur am Foto zu sehen |
+
+Entscheidungen:
+- E1: Der Lesemoment gehört dem gemeinsamen Kern, der bleibt unverändert. Genommen ist die ruhige Fassung des Kerns; sie hat einen Balken statt Punkte, der Hintergrund bleibt dunkel.
+- E3: Der Hinweis zum eigenen Preis steht nicht mehr unter den Bildern, sondern nur noch bei „Angaben ändern“.
+- E5: Fehlen Preise, sagt die eine Zeile „8 Stück, 2 ohne Preis“ statt „Marktpreis ohne Zustand“, weil die Summe sonst mehr verspricht. Offene Echtheit und alte Preise stehen erst nach dem Antippen.
+- Ist die Echtheit offen, stehen die vier Noten unter „Mehr“, damit der Hinweis Platz hat.
+- 229 € gegen 165 € (07, 13, 25): kein Widerspruch. 165 € sind die sechs Stücke mit Verlauf, 64 € die zwei ohne, zusammen 229 €; das steht dort. Nur ein Prüfer nennt es, darum nicht umgebaut.
+- Vorhandene Tests geändert, weil sich die Regel geändert hat: drei zum Verfall eigener Preise (K18, umbenannt) und das Höchstmaß der ersten Reihe (E5, 176 statt 184).
+
+Offen:
+- K21: Die Datenschutz-Seite im Netz braucht den Inhaber.
+- Vor dem Hochladen: Rezepte `cards` und `coins` veröffentlichen.
+
+---
+
+Ab hier der Nachtrag zu N5 und K12 bis K16. Läufe, Frage „Behalten oder entfernen?“ und der offene Punkt zu „Preise auffrischen“ sind durch Nachtrag 2 überholt.
+
+## Nachtrag 28.12.2026: N5 und K12 bis K16
 - App-Zweig `claude/kartenwert-leitbild`: `b4bdbc1703dc8458c8db9a57b5f6e2a2e5eb238b`
 - Prüfzweig `claude/pruef-kartenwert2`: `2dc36a151a18d1285fdf2b40661063ba56a0aad2` (nur Rechnerwahl, Zeitgrenze, App-Liste)
 - Bau und Tests: Lauf **52202359738**; „Übersetzungen und Proxy“ grün, App-Bau und App-Tests bei Übergabe in der Warteschlange

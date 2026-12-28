@@ -307,7 +307,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Listinta (Zutatenklar):** Vor dem Verkauf sollte jemand Sachkundiges die Einordnung der Zutaten für halal und koscher gegenlesen.
 - **Calendula (Zyklus):** Ihr Ja zur Anzeige der fruchtbaren Tage (als Schätzung, nicht als Verhütung).
 - **KI-Dienst veröffentlichen, bevor diese Apps hochgeladen werden:** Briefklar, Ketoblick, Menüwahl, Rasenrat, Leichtraum, Farbsaison, Habgut, Stilfaden, Haarbild, Lächelcheck, Grünteller, Entdeckerfuchs, Pfotencheck, Formwerk, Trinota, Listinta, Pictolex, Etapio, Murento, Margino, NotaVolta, Valtago, TintaTempo, Rondaro, Finmetra, Estimaro, ManuLinea, Klarilo (dort besonders wichtig: die alte Fassung kürzt lange Nachrichten und erkennt keine Krise). Technisch vorbereitet; ausgelöst wird es erst mit Ihrem Ja.
-- **Geänderte Datenschutz- und Hilfeseiten veröffentlichen:** bisher Kalorama, Pfotencheck, Formwerk; später alle Apps mit KI-Auswertung (Satz, wie lange Antworten auf dem iPhone bleiben). Erst mit Ihrem Ja.
+- **Geänderte Datenschutz- und Hilfeseiten veröffentlichen:** bisher Kalorama, Pfotencheck, Formwerk, Menüwahl, Valtago; später alle Apps mit KI-Auswertung (Satz, wie lange Antworten auf dem iPhone bleiben). Erst mit Ihrem Ja.
 - **Trinota (Bauchgefuehl):** Vor dem Verkauf sollte eine Hebamme oder Ärztin die Liste „was darf ich essen“ und die Warnzeichen gegenlesen.
 - **Haarbild:** Drei oder vier Gratis-Checks? Erst der vierte erlaubt einen Vergleich. Empfehlung des Prüfers: vier. Heute sind es drei, der Hinweis steht vor dem Kauf.
 - **Entdeckerfuchs:** Vor dem Verkauf sollte jemand mit Naturkunde-Wissen das feste Fuchs-Lexikon und die Gefahrenhinweise gegenlesen (entsteht gerade).
