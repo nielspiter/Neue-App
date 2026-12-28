@@ -80,7 +80,10 @@ final class Nachpruefung28KleineTests: XCTestCase {
             XCTAssertTrue(try text("gp408.plan.health", language).contains("Kalorama"), language)
         }
         let page = try file("Sources/Views/PlanRevealView.swift")
-        XCTAssertTrue(page.contains("LoseHealthCheck.flagged()") && page.contains("gp408.plan.health"))
+        // N6: Die Angabe steht bei jeder Antwort auf dem Plan, nicht nur bei „trifft zu“; der Hinweis kommt aus `HealthNote`.
+        XCTAssertTrue(page.contains("                HealthNote().id(\"health\")"))
+        XCTAssertFalse(page.contains("LoseHealthCheck.flagged()"))
+        XCTAssertTrue(try file("Sources/Views/HealthNote.swift").contains("gp408.plan.health"))
     }
 
     // MARK: K4 fehlender Nährwert

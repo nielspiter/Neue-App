@@ -18,6 +18,8 @@ struct NewProgressView: View {
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    /// N6: Eine geänderte Gesundheits-Angabe rechnet den Abgleich sofort neu.
+    @AppStorage(LoseHealthCheck.storageKey) private var healthAnswer = ""
     /// GP-0336: löst das Neuzeichnen aus, wenn der Vorschau-Schalter „Fünf Messstreifen“ umgelegt wird.
     @AppStorage(Z2PreviewFlags.measureStripsKey) private var previewMeasureStrips = false
     /// GP-0004: Diagrammhöhen wachsen mit der Schrift (Achsenbeschriftung bleibt ganz sichtbar).
@@ -51,7 +53,8 @@ struct NewProgressView: View {
                                 expenditure: ExpenditureSettings.decode(expSettingsData),
                                 weeklyHandled: weeklyHandled,
                                 incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
-                                weeksBack: weeksBack, dayTargets: dayTargetBook)
+                                weeksBack: weeksBack, dayTargets: dayTargetBook,
+                                healthFlag: healthAnswer == LoseHealthCheck.applies)
     }
 
     /// GP-0350: Tagesziel je Tag (`Z2DayTargets`), nur für die neue Zählung (neue Oberfläche, Stufe 2); sonst wie bisher.

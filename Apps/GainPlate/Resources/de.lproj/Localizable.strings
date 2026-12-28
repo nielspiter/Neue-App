@@ -328,7 +328,7 @@
 "text.error" = "Das hat gerade nicht geklappt. Prüf die Verbindung und versuch es noch einmal.";
 "text.notFood" = "Darin konnten wir kein Essen oder Getränk erkennen. Schreib zum Beispiel „Schüssel Nudeln mit Pesto“.";
 "text.check" = "Nur aus deinem Text geschätzt, ohne Foto ungenauer. Mengen nennen hilft.";
-"text.footer" = "Zur Schätzung geht nur dein Text hinaus, kein Foto. Zählt wie eine Foto-Auswertung.";
+"text.footer" = "Zur Schätzung geht dein Text hinaus, kein Foto. Dazu Sprache, Region und eine zufällige Geräte-Kennung. Zählt wie eine Foto-Auswertung.";
 "paywall.b.text" = "Unbegrenzt per Text beschreiben statt fotografieren";
 "paywall.b.range" = "Bei jeder Schätzung eine Circa-Zahl, eine Rückfrage und Korrektur";
 "paywall.free" = "Ohne Abo bleiben für immer gratis: Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Zahlen, Gewicht, Verlauf, Ziele, Erinnerungen, Export, Sicherung und Löschen. Der Wochen-Abgleich zeigt dir weiterhin, wie Waage und Plan zusammenpassen; der Vorschlag für ein neues Tagesziel gehört zu Premium, dein Tagesziel änderst du jederzeit selbst. Schätzungen per Foto oder Text gibt es im Test und mit Premium. Nach dem Test oder Abo-Ende bleibt alles Eingetragene lesbar; die erste Abbuchung steht mit Datum unter dem Knopf.";
@@ -3317,7 +3317,7 @@
 /* F10 (2.12.2026): Gericht aus Link, Strichcode-Werte berichtigen, Wasser und Schritte, Siri */
 "rlink.title" = "Gericht aus Link";
 "rlink.placeholder" = "Link zu einem Rezept oder Gericht einfügen, z. B. https://…/spaghetti-carbonara";
-"rlink.footer" = "Zur Schätzung geht nur die Adresse des Links (ohne den Teil nach „?“ oder „#“) und ein kurzer Titel, falls du einen mit einfügst. Die Seite wird nicht geöffnet und nichts davon wird auf unseren Servern gespeichert. Geschätzt wird eine Portion, nur aus dem Namen im Link, darum ca.-Angaben. Zählt wie eine Foto-Auswertung.";
+"rlink.footer" = "Zur Schätzung gehen die Adresse des Links (ohne den Teil nach „?“ oder „#“) und ein kurzer Titel hinaus, falls du einen mit einfügst. Dazu Sprache, Region und eine zufällige Geräte-Kennung. Die Seite wird nicht geöffnet und nichts davon wird auf unseren Servern gespeichert. Geschätzt wird eine Portion, nur aus dem Namen im Link, darum ca.-Angaben. Zählt wie eine Foto-Auswertung.";
 "rlink.notFood" = "Aus diesem Link ließ sich kein Gericht erkennen. Versuch einen Link, in dem der Name des Gerichts steht, oder beschreib es oben.";
 "rlink.check" = "Eine Portion, nur aus dem Namen im Link geschätzt (die Seite selbst wurde nicht gelesen). Alle Werte sind ca.-Angaben; prüf die Menge und berichtige sie bei Bedarf.";
 "pcorr.title" = "Werte berichtigen";
@@ -6052,10 +6052,14 @@
 "gp409.health.check" = "Der Wochen-Abgleich senkt dein Tagesziel deshalb nicht.";
 "gp409.health.diabetes" = "Bei Diabetes: Die Kohlenhydrate sind geschätzt und taugen nicht, um Insulin zu berechnen. Stimme Insulin und Mahlzeiten mit deiner Ärztin oder deinem Arzt ab.";
 "gp409.health.change" = "Angabe ändern";
-"gp409.health.change.d" = "Gemeint sind Schwangerschaft, Stillzeit, Diabetes oder eine Erkrankung.";
 "gp409.day.missing.one" = "%@: 1 Eintrag ohne Angabe";
 "gp409.day.missing.many" = "%1$@: %2$d Einträge ohne Angabe";
 "gp409.week.protein" = "Eiweiß: etwa %1$@ g, dein Ziel sind %2$@ g. Es fehlen etwa %3$@ g. Tausche ein Gericht oder iss etwas Eiweißreiches dazu.";
 "gp409.photo.when" = "Wann hast du das gegessen?";
 "gp409.photo.when.d" = "Das Foto kommt aus deiner Mediathek. Kalorama weiß nicht, wann es aufgenommen wurde.";
 "gp409.photo.other" = "Andere Zeit wählen";
+
+/* Nachprüfung 28.12. (N6): Gesundheits-Angabe auf Plan und Ziel-Seiten */
+"gp410.health.row" = "Schwangerschaft, Stillzeit, Erkrankung";
+"gp410.health.none" = "Deine Angabe: nichts davon";
+"gp410.health.open" = "Noch nicht angegeben";

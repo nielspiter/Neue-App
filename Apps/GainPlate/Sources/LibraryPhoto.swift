@@ -23,6 +23,8 @@ enum LibraryPhoto {
     static var isAutomated: Bool {
         #if DEBUG
         let defaults = UserDefaults.standard
+        // `-qaAsksWhen YES` (K18): Der Bedien-Test behandelt das Beispielfoto wie eines aus der Mediathek.
+        if defaults.bool(forKey: "qaAsksWhen") { return false }
         return ["shotScan", "shotCameraPreview", "qaShutter", "seedDemo"].contains { defaults.bool(forKey: $0) }
             || defaults.string(forKey: "qaPhoto") != nil || defaults.string(forKey: "shotPhoto") != nil
         #else

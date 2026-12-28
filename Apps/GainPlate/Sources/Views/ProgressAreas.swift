@@ -490,6 +490,8 @@ struct WeeklyBasisScreen: View {
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @Query(sort: \Meal.date) private var meals: [Meal]
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
+    /// N6: Eine geänderte Gesundheits-Angabe rechnet den Abgleich sofort neu.
+    @AppStorage(LoseHealthCheck.storageKey) private var healthAnswer = ""
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
@@ -504,7 +506,8 @@ struct WeeklyBasisScreen: View {
     private var check: WeeklyCheck? {
         guard let plan = planStore.plan else { return nil }
         return WeeklyCheck.evaluate(plan: plan, weights: exp.weights(allWeights), mealDates: mealDates,
-                                    incompleteDays: incomplete, settings: settings)
+                                    incompleteDays: incomplete, settings: settings,
+                                    healthFlag: healthAnswer == LoseHealthCheck.applies)
     }
 
     var body: some View {
@@ -534,6 +537,8 @@ struct WeeklyCheckCard: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
 
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
+    /// N6: Eine geänderte Gesundheits-Angabe rechnet den Abgleich sofort neu.
+    @AppStorage(LoseHealthCheck.storageKey) private var healthAnswer = ""
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
     @State private var showWeeklyHelp = false
@@ -553,7 +558,7 @@ struct WeeklyCheckCard: View {
         let mealDates: [Date] = meals.map(\.date)
         return WeeklyCheck.evaluate(plan: plan, weights: basisWeights, mealDates: mealDates,
                                     incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
-                                    settings: checkSettings)
+                                    settings: checkSettings, healthFlag: healthAnswer == LoseHealthCheck.applies)
     }
 
     /// Waage und Essen getrennt (G-12), unabhängig davon, ob es einen Vorschlag gibt.

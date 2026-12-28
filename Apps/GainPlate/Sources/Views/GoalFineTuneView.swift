@@ -227,7 +227,7 @@ struct DailyTargetsView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
-            if LoseHealthCheck.flagged() { Section { HealthNote(inList: true) } }
+            Section { HealthNote(inList: true) }
             if let plan = planStore.plan {
                 if plan.isGoalLocked {
                     Section { GoalLockNotice() }

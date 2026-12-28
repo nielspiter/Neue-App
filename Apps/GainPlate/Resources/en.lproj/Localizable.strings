@@ -328,7 +328,7 @@
 "text.error" = "That didn't work just now. Check your connection and try again.";
 "text.notFood" = "We couldn't find any food or drink in that. Try e.g. \"bowl of pasta with pesto\".";
 "text.check" = "Estimated from your text only, with more uncertainty than a photo. Naming amounts helps.";
-"text.footer" = "For the estimate only your text is sent, no photo. Counts like a photo analysis.";
+"text.footer" = "For the estimate your text is sent, no photo, along with language, region and a random device ID. Counts like a photo analysis.";
 "paywall.b.text" = "Unlimited text descriptions instead of photos";
 "paywall.b.range" = "An approximate number, one follow-up question and correction with every estimate";
 "paywall.free" = "Free forever without a subscription: diary, logging by hand, search, barcode, label, your own numbers, weight, history, goals, reminders, export, backup and deleting. The weekly check still shows you how the scale and your plan fit together; the suggestion for a new daily goal is part of Premium, and you can change your daily goal yourself any time. Estimates by photo or text come with the trial and with Premium. After the trial or when the subscription ends, everything you logged stays readable; the first charge is shown with its date below the button.";
@@ -3317,7 +3317,7 @@
 /* F10 (2.12.2026): Gericht aus Link, Strichcode-Werte berichtigen, Wasser und Schritte, Siri */
 "rlink.title" = "Dish from a link";
 "rlink.placeholder" = "Paste a link to a recipe or dish, e.g. https://…/spaghetti-carbonara";
-"rlink.footer" = "Only the link address (without the part after “?” or “#”) and a short title, if you paste one, are sent for the estimate. The page is not opened and none of it is stored on our servers. One serving is estimated from the name in the link only, so values are approximate. Counts like a photo analysis.";
+"rlink.footer" = "The link address (without the part after “?” or “#”) and a short title, if you paste one, are sent for the estimate, along with language, region and a random device ID. The page is not opened and none of it is stored on our servers. One serving is estimated from the name in the link only, so values are approximate. Counts like a photo analysis.";
 "rlink.notFood" = "No dish could be recognised from this link. Try a link that contains the dish name, or describe it above.";
 "rlink.check" = "One serving, estimated only from the name in the link (the page itself was not read). All values are approximate; check the amount and correct it if needed.";
 "pcorr.title" = "Correct values";
@@ -6051,10 +6051,14 @@
 "gp409.health.check" = "That is why the weekly check does not lower your daily target.";
 "gp409.health.diabetes" = "With diabetes: the carbs are estimates and must not be used to calculate insulin. Agree insulin and meals with your doctor.";
 "gp409.health.change" = "Change answer";
-"gp409.health.change.d" = "This means pregnancy, breastfeeding, diabetes or a medical condition.";
 "gp409.day.missing.one" = "%@: 1 entry without a value";
 "gp409.day.missing.many" = "%1$@: %2$d entries without a value";
 "gp409.week.protein" = "Protein: about %1$@ g, your target is %2$@ g. About %3$@ g are missing. Swap a dish or add something rich in protein.";
 "gp409.photo.when" = "When did you eat this?";
 "gp409.photo.when.d" = "The photo is from your library. Kalorama does not know when it was taken.";
 "gp409.photo.other" = "Choose another time";
+
+/* Nachprüfung 28.12. (N6): Gesundheits-Angabe auf Plan und Ziel-Seiten */
+"gp410.health.row" = "Pregnancy, breastfeeding, illness";
+"gp410.health.none" = "Your answer: none of this";
+"gp410.health.open" = "Not answered yet";

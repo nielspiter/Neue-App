@@ -329,7 +329,7 @@
 "text.error" = "Coś poszło nie tak. Sprawdź połączenie i spróbuj ponownie.";
 "text.notFood" = "Nie udało się rozpoznać żadnego jedzenia ani napoju. Spróbuj wpisać np. „miska makaronu z pesto”.";
 "text.check" = "Szacunek na podstawie samego opisu jest mniej dokładny niż ze zdjęcia. Podaj ilości, żeby poprawić wynik.";
-"text.footer" = "Do oszacowania wysyłamy tylko twój opis, bez zdjęcia. Liczy się tak samo jak analiza zdjęcia.";
+"text.footer" = "Do oszacowania wysyłamy twój opis, bez zdjęcia, a także język, region i losowy identyfikator urządzenia. Liczy się tak samo jak analiza zdjęcia.";
 "paywall.b.text" = "Opisy zamiast zdjęć bez limitu";
 "paywall.b.range" = "Przy każdym szacunku: przybliżona wartość, jedno dodatkowe pytanie i możliwość poprawki";
 "paywall.free" = "Zawsze za darmo, bez subskrypcji: dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów kreskowych, odczyt etykiet, własne wartości, pomiary wagi, historia, cele, przypomnienia, eksport, kopia zapasowa i usuwanie danych. Cotygodniowa kontrola nadal pokazuje, czy zmiany wagi są zgodne z planem. Podpowiedź nowego celu dziennego jest częścią Premium, ale możesz samodzielnie zmienić swój cel w każdej chwili. Szacowanie na podstawie zdjęcia lub opisu jest dostępne w okresie próbnym i w Premium. Po zakończeniu okresu próbnego lub subskrypcji nadal możesz przeglądać wszystkie wpisy. Kwotę i datę pierwszej płatności znajdziesz pod przyciskiem.";
@@ -3318,7 +3318,7 @@
 /* F10 (2.12.2026): Gericht aus Link, Strichcode-Werte berichtigen, Wasser und Schritte, Siri */
 "rlink.title" = "Danie z linku";
 "rlink.placeholder" = "Wklej link do przepisu lub dania, np. https://…/spaghetti-carbonara";
-"rlink.footer" = "Do oszacowania wartości wysyłamy tylko adres linku (bez fragmentu po „?” lub „#”) i krótki tytuł, jeśli go wkleisz. Nie otwieramy strony ani nie zapisujemy tych danych na naszych serwerach. Szacujemy wartości dla jednej porcji tylko na podstawie nazwy dania w linku, więc wynik jest orientacyjny. Liczy się do limitu tak samo jak analiza zdjęcia.";
+"rlink.footer" = "Do oszacowania wartości wysyłamy adres linku (bez fragmentu po „?” lub „#”) i krótki tytuł, jeśli go wkleisz, a także język, region i losowy identyfikator urządzenia. Nie otwieramy strony ani nie zapisujemy tych danych na naszych serwerach. Szacujemy wartości dla jednej porcji tylko na podstawie nazwy dania w linku, więc wynik jest orientacyjny. Liczy się do limitu tak samo jak analiza zdjęcia.";
 "rlink.notFood" = "Nie udało się rozpoznać dania z tego linku. Wypróbuj link z nazwą dania albo opisz je powyżej.";
 "rlink.check" = "Szacunek dla jednej porcji opiera się tylko na nazwie w linku, nie na treści strony. Wszystkie wartości są orientacyjne. Sprawdź ilość i w razie potrzeby ją popraw.";
 "pcorr.title" = "Popraw wartości";
@@ -6052,10 +6052,14 @@
 "gp409.health.check" = "Dlatego cotygodniowa kontrola nie obniża dziennego celu.";
 "gp409.health.diabetes" = "Przy cukrzycy: węglowodany są szacowane i nie nadają się do obliczania insuliny. Insulinę i posiłki ustal z lekarzem.";
 "gp409.health.change" = "Zmień odpowiedź";
-"gp409.health.change.d" = "Chodzi o ciążę, karmienie piersią, cukrzycę lub chorobę.";
 "gp409.day.missing.one" = "%@: 1 wpis bez danych";
 "gp409.day.missing.many" = "%1$@: wpisy bez danych: %2$d";
 "gp409.week.protein" = "Białko: około %1$@ g, a twój cel to %2$@ g. Brakuje około %3$@ g. Wymień danie lub dodaj coś bogatego w białko.";
 "gp409.photo.when" = "Kiedy to było jedzone?";
 "gp409.photo.when.d" = "Zdjęcie pochodzi z biblioteki zdjęć. Kalorama nie wie, kiedy je zrobiono.";
 "gp409.photo.other" = "Wybierz inny czas";
+
+/* Nachprüfung 28.12. (N6): Gesundheits-Angabe auf Plan und Ziel-Seiten */
+"gp410.health.row" = "Ciąża, karmienie piersią, choroba";
+"gp410.health.none" = "Twoja odpowiedź: nic z tego";
+"gp410.health.open" = "Jeszcze nie podano";

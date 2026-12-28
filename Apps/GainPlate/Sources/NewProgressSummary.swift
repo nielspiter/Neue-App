@@ -206,6 +206,7 @@ struct NewProgressSummary: Equatable {
                      expenditure: ExpenditureSettings = ExpenditureSettings(),
                      weeklyHandled: Double = 0, incompleteDays: Set<String> = [],
                      weeksBack: Int = 0, dayTargets: Z2DayTargets.Book? = nil,
+                     healthFlag: Bool = LoseHealthCheck.flagged(),
                      now: Date = .now, calendar: Calendar = .current) -> NewProgressSummary {
         let weightNumbers: Bool = ProtectionGate.showsNumbers(.progressTrend, gate)
         let sorted: [WeightEntry] = weights.filter { $0.kg > 0 }.sorted { $0.date < $1.date }
@@ -257,7 +258,7 @@ struct NewProgressSummary: Equatable {
             let list: [(date: Date, kg: Double)] = expenditure.weights(sorted.map { (date: $0.date, kg: $0.kg) })
             let check: WeeklyCheck? = WeeklyCheck.evaluate(plan: plan, weights: list, mealDates: meals.map(\.date),
                                                            incompleteDays: incompleteDays, settings: checkSettings,
-                                                           now: now, calendar: calendar)
+                                                           healthFlag: healthFlag, now: now, calendar: calendar)
             let due: Bool = checkSettings.isDue(lastHandled: weeklyHandled, now: now, calendar: calendar)
             suggestion = (check?.suggestsChange ?? false) && due
         }

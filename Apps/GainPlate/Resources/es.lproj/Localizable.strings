@@ -329,7 +329,7 @@
 "text.error" = "Algo ha fallado. Comprueba tu conexión y vuelve a intentarlo.";
 "text.notFood" = "No hemos encontrado ningún alimento ni bebida. Prueba con algo como «un bol de pasta con pesto».";
 "text.check" = "La estimación se basa solo en tu texto y es menos precisa que con una foto. Indicar las cantidades ayuda.";
-"text.footer" = "Para hacer la estimación solo se envía tu texto, sin ninguna foto. Cuenta como un análisis de foto.";
+"text.footer" = "Para hacer la estimación se envía tu texto, sin ninguna foto, junto con el idioma, la región y un identificador aleatorio del dispositivo. Cuenta como un análisis de foto.";
 "paywall.b.text" = "Describe tus comidas por escrito, sin fotos ni límites";
 "paywall.b.range" = "Cada estimación incluye una cifra aproximada, una pregunta para afinarla y la opción de corregirla";
 "paywall.free" = "Siempre gratis y sin suscripción: diario, registro manual, búsqueda, código de barras, etiqueta, valores propios, peso, historial, objetivos, recordatorios, exportación, copia de seguridad y borrado de datos. La revisión semanal sigue mostrándote si tu peso evoluciona según el plan. La sugerencia de un nuevo objetivo diario es de Premium, pero puedes cambiarlo tú en cualquier momento. Las estimaciones por foto o texto están incluidas en la prueba y en Premium. Al acabar la prueba o la suscripción, podrás seguir consultando todo lo que hayas registrado. Debajo del botón verás el primer cobro y su fecha.";
@@ -3318,7 +3318,7 @@
 /* F10 (2.12.2026): Gericht aus Link, Strichcode-Werte berichtigen, Wasser und Schritte, Siri */
 "rlink.title" = "Plato a partir de un enlace";
 "rlink.placeholder" = "Pega un enlace a una receta o un plato, p. ej., https://…/spaghetti-carbonara";
-"rlink.footer" = "Para hacer la estimación solo se envían la dirección del enlace (sin lo que va después de «?» o «#») y un título breve si lo pegas. No se abre la página ni se guarda nada de esto en nuestros servidores. Se estima una ración solo a partir del nombre que aparece en el enlace, así que los valores son aproximados. Cuenta igual que analizar una foto.";
+"rlink.footer" = "Para hacer la estimación se envían la dirección del enlace (sin lo que va después de «?» o «#») y un título breve si lo pegas, junto con el idioma, la región y un identificador aleatorio del dispositivo. No se abre la página ni se guarda nada de esto en nuestros servidores. Se estima una ración solo a partir del nombre que aparece en el enlace, así que los valores son aproximados. Cuenta igual que analizar una foto.";
 "rlink.notFood" = "No hemos podido identificar ningún plato a partir de este enlace. Prueba con uno que incluya el nombre del plato o descríbelo arriba.";
 "rlink.check" = "Se ha estimado una ración solo a partir del nombre que aparece en el enlace, sin leer la página. Todos los valores son aproximados. Revisa la cantidad y ajústala si hace falta.";
 "pcorr.title" = "Corregir valores";
@@ -6052,10 +6052,14 @@
 "gp409.health.check" = "Por eso la revisión semanal no baja tu objetivo diario.";
 "gp409.health.diabetes" = "Si tienes diabetes: los hidratos de carbono son estimados y no sirven para calcular la insulina. Acuerda la insulina y las comidas con tu médico.";
 "gp409.health.change" = "Cambiar respuesta";
-"gp409.health.change.d" = "Se refiere a embarazo, lactancia, diabetes u otra enfermedad.";
 "gp409.day.missing.one" = "%@: 1 entrada sin datos";
 "gp409.day.missing.many" = "%1$@: %2$d entradas sin datos";
 "gp409.week.protein" = "Proteínas: unos %1$@ g y tu objetivo es de %2$@ g. Faltan unos %3$@ g. Cambia un plato o añade algo rico en proteínas.";
 "gp409.photo.when" = "¿Cuándo has comido esto?";
 "gp409.photo.when.d" = "La foto es de tu fototeca. Kalorama no sabe cuándo se hizo.";
 "gp409.photo.other" = "Elegir otro momento";
+
+/* Nachprüfung 28.12. (N6): Gesundheits-Angabe auf Plan und Ziel-Seiten */
+"gp410.health.row" = "Embarazo, lactancia, enfermedad";
+"gp410.health.none" = "Tu respuesta: nada de esto";
+"gp410.health.open" = "Aún sin responder";

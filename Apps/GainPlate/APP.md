@@ -663,3 +663,11 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Wochenplan (K15):** Bleibt das Eiweiß mehr als 10 % unter dem eigenen Ziel, steht der Abstand beim Tag.
 - **Datenschutz (K16):** Restbedarf (Kalorien, Eiweiß) wird nicht mehr gesendet. Angegeben werden vier Arten, überall gleich
   (`PrivacyInfo.xcprivacy`, `STORE.md`, Block 2, Datenschutzseite): Fotos, andere Nutzerinhalte, Suchverlauf, Geräte-ID.
+
+### Runde 5 (28.12.2026): N6, K17, K18, T2
+
+- **Gesundheitsangabe (N6):** Die Angabe steht bei jeder Antwort auf dem Plan und den Ziel-Seiten (`HealthNote`): bei „trifft zu“ der ganze
+  Hinweis, sonst eine kurze Zeile. Ein Tipp öffnet dieselbe Frage wie im Fragebogen; der Wochen-Abgleich rechnet sofort damit.
+- **Text und Link (K17):** Unter dem Textfeld steht, dass auch Sprache, Region und eine zufällige Geräte-Kennung hinausgehen.
+- **Bedien-Test (K18):** `UITests/FotoZeitfrageUITests.swift` mit `-qaAsksWhen YES`: Frage, andere Zeit, Eintrag am Vortag.
+- **Zeitgrenzen (T2):** Eine eingebaute Bremse prüft, dass eine echte Verlangsamung trotz Vergleichsarbeit auffällt.

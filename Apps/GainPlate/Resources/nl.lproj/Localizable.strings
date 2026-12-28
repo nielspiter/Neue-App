@@ -329,7 +329,7 @@
 "text.error" = "Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.";
 "text.notFood" = "We konden geen eten of drinken herkennen. Probeer bijvoorbeeld ‘een kom pasta met pesto’.";
 "text.check" = "Deze schatting is alleen op je tekst gebaseerd en is minder nauwkeurig dan met een foto. Vermeld de hoeveelheden voor een betere schatting.";
-"text.footer" = "Voor de schatting versturen we alleen je tekst, geen foto. Dit telt mee als een fotoanalyse.";
+"text.footer" = "Voor de schatting versturen we je tekst, geen foto, samen met taal, regio en een willekeurige apparaat-ID. Dit telt mee als een fotoanalyse.";
 "paywall.b.text" = "Onbeperkt je eten beschrijven in plaats van fotograferen";
 "paywall.b.range" = "Bij elke schatting krijg je een indicatie, één vervolgvraag en de mogelijkheid om de schatting aan te passen";
 "paywall.free" = "Altijd gratis zonder abonnement: je dagboek, handmatig invoeren, zoeken, barcodes en etiketten scannen, eigen waarden invoeren, je gewicht bijhouden, je geschiedenis, doelen, herinneringen, exporteren, back-ups maken en gegevens verwijderen. De weekcheck laat je nog steeds zien of je gewichtsverloop bij je plan past. Een voorstel voor een nieuw dagdoel hoort bij Premium, maar je kunt je dagdoel altijd zelf aanpassen. Schatten met een foto of tekst kan tijdens de proefperiode en met Premium. Na de proefperiode of afloop van je abonnement kun je alles wat je hebt toegevoegd blijven bekijken. Onder de knop zie je het bedrag en de datum van de eerste afschrijving.";
@@ -3318,7 +3318,7 @@
 /* F10 (2.12.2026): Gericht aus Link, Strichcode-Werte berichtigen, Wasser und Schritte, Siri */
 "rlink.title" = "Gerecht via een link";
 "rlink.placeholder" = "Plak een link naar een recept of gerecht, bijv. https://…/spaghetti-carbonara";
-"rlink.footer" = "Voor de schatting versturen we alleen het linkadres (zonder het deel na ‘?’ of ‘#’) en een korte titel als je die meeplakt. We openen de pagina niet en slaan niets hiervan op onze servers op. We schatten één portie op basis van alleen de naam in de link. De waarden zijn dus bij benadering. Dit telt mee als een fotoanalyse.";
+"rlink.footer" = "Voor de schatting versturen we het linkadres (zonder het deel na ‘?’ of ‘#’) en een korte titel als je die meeplakt, samen met taal, regio en een willekeurige apparaat-ID. We openen de pagina niet en slaan niets hiervan op onze servers op. We schatten één portie op basis van alleen de naam in de link. De waarden zijn dus bij benadering. Dit telt mee als een fotoanalyse.";
 "rlink.notFood" = "We konden geen gerecht herkennen in deze link. Probeer een link met de naam van het gerecht, of beschrijf het hierboven.";
 "rlink.check" = "Eén portie, geschat op basis van alleen de naam in de link. De pagina zelf is niet gelezen. Alle waarden zijn bij benadering. Controleer de hoeveelheid en pas die zo nodig aan.";
 "pcorr.title" = "Waarden aanpassen";
@@ -6052,10 +6052,14 @@
 "gp409.health.check" = "Daarom verlaagt de weekcheck je dagdoel niet.";
 "gp409.health.diabetes" = "Bij diabetes: de koolhydraten zijn geschat en niet geschikt om insuline te berekenen. Stem insuline en maaltijden af met je arts.";
 "gp409.health.change" = "Antwoord wijzigen";
-"gp409.health.change.d" = "Het gaat om zwangerschap, borstvoeding, diabetes of een aandoening.";
 "gp409.day.missing.one" = "%@: 1 invoer zonder waarde";
 "gp409.day.missing.many" = "%1$@: %2$d keer geen waarde";
 "gp409.week.protein" = "Eiwit: ongeveer %1$@ g, je doel is %2$@ g. Er ontbreekt ongeveer %3$@ g. Wissel een gerecht of eet er iets eiwitrijks bij.";
 "gp409.photo.when" = "Wanneer heb je dit gegeten?";
 "gp409.photo.when.d" = "De foto komt uit je fotobibliotheek. Kalorama weet niet wanneer die is gemaakt.";
 "gp409.photo.other" = "Ander moment kiezen";
+
+/* Nachprüfung 28.12. (N6): Gesundheits-Angabe auf Plan und Ziel-Seiten */
+"gp410.health.row" = "Zwangerschap, borstvoeding, ziekte";
+"gp410.health.none" = "Je antwoord: niets hiervan";
+"gp410.health.open" = "Nog niet ingevuld";

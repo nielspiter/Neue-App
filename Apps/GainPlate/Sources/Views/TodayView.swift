@@ -31,6 +31,8 @@ struct TodayView: View {
     @AppStorage(TodayTileConfig.enabledKey) private var tilesOn = false
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
+    /// N6: Eine geänderte Gesundheits-Angabe rechnet den Abgleich sofort neu.
+    @AppStorage(LoseHealthCheck.storageKey) private var healthAnswer = ""
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
     @AppStorage(ProgressDefaults.streaksKey) private var streaksShown = false
     // F5: zentrale Schutzprüfung und Werkseinstellungen V4.
@@ -218,7 +220,8 @@ struct TodayView: View {
         let incomplete = DayCompleteness.incompleteDays(DayCompleteness.load())
         let mealDates: [Date] = meals.map(\.date)
         let check = WeeklyCheck.evaluate(plan: plan, weights: basis, mealDates: mealDates,
-                                         incompleteDays: incomplete, settings: settings)
+                                         incompleteDays: incomplete, settings: settings,
+                                         healthFlag: healthAnswer == LoseHealthCheck.applies)
         let due = settings.isDue(lastHandled: weeklyHandled)
         return TodaySituation.checkReady(kind: check?.kind, isDue: due, plan: plan)
     }

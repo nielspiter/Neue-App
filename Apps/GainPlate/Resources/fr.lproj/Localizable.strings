@@ -329,7 +329,7 @@
 "text.error" = "Ça n’a pas marché. Vérifie ta connexion et réessaie.";
 "text.notFood" = "On n’a reconnu ni aliment ni boisson. Essaie par exemple « un bol de pâtes au pesto ».";
 "text.check" = "L’estimation repose uniquement sur ton texte : elle est moins précise qu’avec une photo. Pour l’affiner, indique les quantités.";
-"text.footer" = "Pour l’estimation, seul ton texte est envoyé, sans photo. Ça compte comme une analyse photo.";
+"text.footer" = "Pour l’estimation, ton texte est envoyé, sans photo, avec la langue, la région et un identifiant d’appareil aléatoire. Ça compte comme une analyse photo.";
 "paywall.b.text" = "Descriptions par texte illimitées à la place des photos";
 "paywall.b.range" = "À chaque estimation : une valeur approximative, une question pour préciser et la possibilité de corriger";
 "paywall.free" = "Gratuit à vie, sans abonnement : journal, saisie manuelle, recherche, code-barres, étiquette, valeurs personnalisées, poids, historique, objectifs, rappels, export, sauvegarde et suppression. Le bilan hebdomadaire continue de te montrer si ton poids évolue comme prévu. La suggestion d’un nouvel objectif quotidien fait partie de Premium, mais tu peux toujours modifier ton objectif toi-même. Les estimations par photo ou par texte sont incluses pendant l’essai et avec Premium. Après l’essai ou la fin de l’abonnement, tu peux toujours consulter tout ce que tu as enregistré. Le montant et la date du premier prélèvement sont indiqués sous le bouton.";
@@ -3318,7 +3318,7 @@
 /* F10 (2.12.2026): Gericht aus Link, Strichcode-Werte berichtigen, Wasser und Schritte, Siri */
 "rlink.title" = "Plat à partir d’un lien";
 "rlink.placeholder" = "Colle un lien vers une recette ou un plat, par ex. https://…/spaghetti-carbonara";
-"rlink.footer" = "Pour l’estimation, seuls l’adresse du lien (sans ce qui suit « ? » ou « # ») et un titre court, si tu en colles un, sont envoyés. La page n’est pas ouverte et rien de tout ça n’est conservé sur nos serveurs. Les valeurs sont approximatives : l’estimation porte sur une portion et se base uniquement sur le nom du plat dans le lien. Ça compte comme une analyse photo.";
+"rlink.footer" = "Pour l’estimation, l’adresse du lien (sans ce qui suit « ? » ou « # ») et un titre court, si tu en colles un, sont envoyés, avec la langue, la région et un identifiant d’appareil aléatoire. La page n’est pas ouverte et rien de tout ça n’est conservé sur nos serveurs. Les valeurs sont approximatives : l’estimation porte sur une portion et se base uniquement sur le nom du plat dans le lien. Ça compte comme une analyse photo.";
 "rlink.notFood" = "Impossible d’identifier un plat à partir de ce lien. Essaie un lien qui contient le nom du plat ou décris-le ci-dessus.";
 "rlink.check" = "Une portion estimée uniquement d’après le nom dans le lien (la page n’a pas été consultée). Toutes les valeurs sont approximatives : vérifie la quantité et corrige-la si besoin.";
 "pcorr.title" = "Corriger les valeurs";
@@ -6052,10 +6052,14 @@
 "gp409.health.check" = "C’est pourquoi le bilan hebdomadaire ne baisse pas ton objectif quotidien.";
 "gp409.health.diabetes" = "En cas de diabète : les glucides sont estimés et ne conviennent pas pour calculer l’insuline. Règle l’insuline et les repas avec ton médecin.";
 "gp409.health.change" = "Modifier la réponse";
-"gp409.health.change.d" = "Il s’agit d’une grossesse, d’un allaitement, d’un diabète ou d’une maladie.";
 "gp409.day.missing.one" = "%@ : 1 entrée sans valeur";
 "gp409.day.missing.many" = "%1$@ : %2$d entrées sans valeur";
 "gp409.week.protein" = "Protéines : environ %1$@ g, ton objectif est de %2$@ g. Il manque environ %3$@ g. Change un plat ou ajoute un aliment riche en protéines.";
 "gp409.photo.when" = "Quand as-tu mangé ça ?";
 "gp409.photo.when.d" = "La photo vient de ta photothèque. Kalorama ne sait pas quand elle a été prise.";
 "gp409.photo.other" = "Choisir un autre moment";
+
+/* Nachprüfung 28.12. (N6): Gesundheits-Angabe auf Plan und Ziel-Seiten */
+"gp410.health.row" = "Grossesse, allaitement, maladie";
+"gp410.health.none" = "Ta réponse : rien de tout ça";
+"gp410.health.open" = "Pas encore renseigné";

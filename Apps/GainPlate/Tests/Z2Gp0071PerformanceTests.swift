@@ -125,6 +125,37 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
         XCTAssertLessThan(ms, limit)
     }
 
+    /// Gegenprobe (T2, 28.12.2026): Die Vergleichsarbeit darf eine echte Verlangsamung nicht verdecken. Dieselben Berechnungen der App
+    /// mit eingebauter Bremse (mehrfach ausgeführt) müssen auf jedem Rechner über derselben, dort geltenden Grenze liegen.
+    /// Die Bremsen folgen dem Abstand auf dem Apple-Chip: Tagessumme ab 11,6 ms, Wochenleiste ab 7,6 ms, alles zusammen ab 35,5 ms.
+    func testRealSlowdownExceedsTheLimit() {
+        let meals = makeMeals()
+        let week = fullWeek
+        let factor: Double = slowness(meals)
+        var sink = 0.0
+        func day() { sink += NewTodaySummary.make(plan: nil, meals: meals, day: now, calendar: calendar).eaten.kcal }
+        func strip() {
+            for i in NewTodayWeek.stripInfo(for: week, plan: nil, meals: meals, calendar: calendar) { sink += i.progress + 1 }
+        }
+        func whole() {
+            day()
+            strip()
+            sink += Double(DaysWithEntries.count(dates: meals.map(\.date), now: now, calendar: calendar))
+            sink += Double(WeekReview.content(meals: meals, weights: [(date: now, kg: 70)], plan: nil, state: .normal, now: now,
+                                              calendar: calendar).loggedDays)
+        }
+        let cases: [(name: String, brake: Int, limit: Double, work: () -> Void)] = [
+            ("Tagessumme", 6, limitMs, day), ("Wochenleiste", 9, limitMs, strip), ("Alles zusammen", 4, combinedLimitMs, whole)
+        ]
+        for c in cases {
+            let ms = medianMs(runs: 3) { for _ in 0..<c.brake { c.work() } }
+            print("GP-0071 \(c.name) mit Bremse ×\(c.brake): \(ms) ms (Grenze \(c.limit * factor))")
+            Self.results["Bremse ×\(c.brake) \(c.name)"] = ms
+            XCTAssertGreaterThan(ms, c.limit * factor, "\(c.name): Eine \(c.brake)-fach langsamere App fiele nicht auf")
+        }
+        XCTAssertGreaterThan(sink, 0)
+    }
+
     func testDaysWithEntriesUnderLimit() {
         let dates = makeMeals().map(\.date)
         var sink = 0
@@ -177,7 +208,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
 final class Z9Gp0071ReportTests: XCTestCase {
     func testPrintTimes() {
         for (name, ms) in Z2Gp0071PerformanceTests.results.sorted(by: { $0.key < $1.key }) {
-            print("GP-0071 GEMESSEN \(name): \(ms) ms (Grenze 50 ms)")
+            print("GP-0071 GEMESSEN \(name): \(ms) ms (Grenze auf dem Apple-Chip 50 ms, zusammen 100 ms)")
         }
     }
 }
