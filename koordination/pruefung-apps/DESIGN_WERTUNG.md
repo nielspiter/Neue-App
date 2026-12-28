@@ -1,5 +1,7 @@
 # Design-Wertung aller Apps, Maßstab des Inhabers (28.12.2026, geht vor KI_LOOK.md)
 
+**Abgelöst (28.12.2026):** Die Noten unten sind zu hoch, der Inhaber hat das an Quedo gezeigt. Es gilt die geeichte Rangfolge in `../design-elemente/ELEMENTE_EIGENE.md` Abschnitt A. Gründe und Schritte in der Tabelle unten bleiben brauchbar. Ablauf und Ziel (mindestens 9 von 10): `docs/design/DESIGN_ARBEITSANWEISUNG.md`.
+
 **Regel des Inhabers:** Ähnlichkeit ist kein Mangel, solange die App hochwertig, menschlich und originell wirkt; auch ein Anklang an Cal AI in einer Nische ist in Ordnung. Nicht gehen: billig und typisch KI. Grenze: Apple darf die App nicht als Wiederholung ablehnen.
 
 **Gewichte (Vorschlag Zugang 2):** hochwertig 30 %, frei von KI-Look 30 %, menschlich und originell 20 %, verständlich 10 %, aus einem Guss (Einstieg und Bezahlseite so gut wie der Rest) 10 %. Liegt hochwertig oder KI-frei unter 5, ist die Gesamtnote höchstens diese Note + 1.
