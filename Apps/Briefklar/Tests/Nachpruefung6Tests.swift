@@ -270,4 +270,14 @@ final class Nachpruefung6Tests: XCTestCase {
             }
         }
     }
+
+    /// Woher etwas kommt, ist Auskunft. Geht es um Geld, Karte oder Ausweis, wird der Satz weiter ersetzt.
+    func testWhereToGetSomethingIsInformation() throws {
+        for (text, isKept) in [("Den Antrag bekommst du auf musterstadt.de oder im Rathaus.", true), ("Il tuo ordine su libri-casa.it è partito.", true),
+                               ("Dein Geld bekommst du auf musterstadt.de.", false), ("Die Erstattung liegt auf musterstadt.de.", false)] {
+            let analysis = try letter("authority", "submit_documents", action: "Kitaplatz-Antrag einreichen", text: text)
+            XCTAssertEqual(LinkTask.safe(text, in: analysis) == text, isKept, text)
+            XCTAssertEqual(LinkTask.isUsed(in: analysis), !isKept, text)
+        }
+    }
 }

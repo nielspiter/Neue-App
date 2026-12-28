@@ -295,7 +295,7 @@ enum LinkTask {
     private static let insists = TextRule(#"\b(?:sollst|sollen|musst|müssen|muss|bitte|must|should|please|devez|doit|veuillez|debes?|devi|deve|moet|masz|trzeba|należy|proszę)\b|registrier|\bregister|inscri|regístr|registr|registe-|zarejestr"#)
     /// „Deine Zahlung bei Otto.de wurde abgelehnt“ berichtet nur.
     private static let reports = TextRule(#"\b(?:wurden?|worden|hast|hat|haben|ist|sind|war|avez|a été|ont été|hai|ha|è stat[oa]|hebt|heeft|is|werd|został\p{L}*|masz)\b"#)
-    private static let offers = TextRule(#"\b(?:kannst|können|kann|can|may|pouvez|peut|puedes?|puoi|può|pode|podes|kunt|kan|możesz|można)\b"#)
+    private static let offers = TextRule(#"\b(?:bekommst|erhältst|liegt|è (?:partit|arrivat|spedit|consegnat)[oa]|kannst|können|kann|can|may|pouvez|peut|puedes?|puoi|può|pode|podes|kunt|kan|możesz|można)\b"#)
     /// Geheimes per E-Mail schicken: nie als Aufgabe, auch wenn die Adresse sonst nur ein Name ist.
     private static let secrets = TextRule(#"\bpins?\b|\btans?\b|passw|kennwort|zugangsdat|\bcv[vc]\b|mot de passe|code secret|contraseña|palavra-passe|\bsenha\b|wachtwoord|\bhasł|kreditkarten|karten(?:nummer|daten)|card (?:number|details)|numéro de (?:la )?carte|número de (?:la )?tarjeta|numero (?:della )?carta|número do cartão|kaart(?:nummer|gegevens)|numer karty"#)
     /// Dazu die Tätigkeitswörter, die auch ohne Verhältniswort auf eine Seite führen: „shop.de aufrufen“.

@@ -79,21 +79,23 @@ final class NachpruefungKernTests: XCTestCase {
         }
     }
 
-    /// „Anschrift:“ als Feld ist verdeckt, in jeder Sprache der App. Fristsätze mit dem Wort bleiben lesbar.
-    func testAddressFieldsAreCoveredButSentencesStay() {
+    /// N22: Steht in der Zeile „Anschrift:“ oder „Adresse:“, bleibt sie samt Frist, Betrag und Termin lesbar.
+    func testDeadlinesBesideAddressWordsStayReadable() {
         let config = RedactionConfig(keywords: AppRecipe.redactedWords, searchedTopShare: 1, hint: "")
-        func box(_ y: Double, width: Double = 0.5) -> CGRect { CGRect(x: 0.1, y: y, width: width, height: 0.014) }
-        for line in ["Anschrift: Musterweg 5, 12345 Musterstadt", "Address: 5 Sample Street", "Adresse : 5 rue Exemple", "Dirección: Calle Ejemplo 5", "Indirizzo: Via Esempio 5",
-                     "Morada: Rua Exemplo 5", "Adres: Voorbeeldstraat 5", "Adres zamieszkania: ul. Przykładowa 5"] {
-            XCTAssertEqual(Redaction.rects(from: [(line, box(0.2))], config: config, year: 2026).count, 1, line)
+        for line in ["Der Widerspruch ist bis 14.12.2026 zu richten an folgende Anschrift:", "Bitte schicken Sie das Formular bis spätestens 14.12.2026 an die Adresse:",
+                     "Überweisen Sie 412,00 € bis 14.12.2026. Kontoinhaber, Adresse: Stadtkasse", "Termin am 14.12.2026 um 9 Uhr, Adresse: Rathausplatz 1",
+                     "Datum: 14.12.2026, 9:00 Uhr, Anschrift: Gericht, Saal 3", "E-Mail-Adresse: amt@stadt.de Frist: 14.12.2026",
+                     "Send the appeal by 14.12.2026 to this address:", "Envoyez le recours avant le 14.12.2026 à cette adresse :", "Envíe el recurso antes del 14.12.2026 a la siguiente dirección:",
+                     "Inviare il ricorso entro il 14.12.2026 al seguente indirizzo:", "Envie o recurso até 14.12.2026 para a seguinte morada:",
+                     "Stuur het bezwaar vóór 14.12.2026 naar dit adres:", "Odwołanie proszę wysłać do 14.12.2026 na adres:"] {
+            XCTAssertTrue(Redaction.rects(from: [(line, CGRect(x: 0.1, y: 0.2, width: 0.7, height: 0.014))], config: config, year: 2026).isEmpty, line)
         }
-        let below = [("Anschrift:", box(0.2, width: 0.1)), ("Musterweg 5", box(0.22, width: 0.15)), ("Bitte antworten Sie bis zum 14.12.2026.", box(0.5))]
-        let bars = Redaction.rects(from: below, config: config, year: 2026)
-        XCTAssertTrue(bars.contains { $0.intersects(below[1].1) })
-        XCTAssertFalse(bars.contains { $0.intersects(below[2].1) })
-        for line in ["Senden Sie den Widerspruch bis zum 14.12.2026 an die oben genannte Anschrift.", "Bitte teilen Sie Ihre neue Anschrift bis 14.12.2026 mit.",
-                     "Send it to the address above by 14 December 2026."] {
-            XCTAssertTrue(Redaction.rects(from: [(line, box(0.2))], config: config, year: 2026).isEmpty, line)
+        // Dafür sagt der Hinweis am Foto in jeder Sprache, dass man Name und Adresse selbst abdeckt.
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for (language, word) in ["de": "Name und Adresse", "en": "name and address", "fr": "nom et adresse", "es": "nombre y dirección", "it": "nome e indirizzo", "pt": "nome e morada", "nl": "naam en adres", "pl": "nazwisku i adresie"] {
+            UserDefaults.standard.set(language, forKey: AppLang.key)
+            XCTAssertTrue(T("redact.own.hint").contains(word), language)
         }
     }
 
