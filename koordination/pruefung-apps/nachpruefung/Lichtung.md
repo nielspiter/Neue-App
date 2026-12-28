@@ -374,3 +374,82 @@ Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Zuletzt nachg
 ## 6. Nicht prüfbar
 
 Texterkennung mit echten Screenshots, echter Kauf und das Schließen des Grenz-Blatts danach, Mitteilungen, iCloud, geteilte Mediathek und begrenzter Zugriff am Gerät, Alben-Abfrage von iOS bei K7, Tempo bei großer Mediathek. **Weiter offen, braucht Inhaber:** Name, Anschrift und E-Mail in privacy.html und support.html.
+
+# 28.12., Funktion nach Lauf 3
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Geprüft `a388330cb` gegen `6d2a55815`, nur die Änderungen, alle Quelltext-Änderungen gelesen. Pfade wie oben.
+
+**Urteil: Funktion noch nicht bestanden, ein mittlerer Mangel (M1).** Kein Weg zu ungewolltem Löschen gefunden, keine verlorene Funktion. F1, F2, F4 und F5 sind behoben, F3 bis auf seltene Schreibweisen. S1 bis S4 sind klein.
+
+## 1. Prüflauf
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Bau mit Xcode | **offen** | Lauf 52192180031 (`1264e9f8d`, App-Code gleich `a388330cb`): „Übersetzungen und Proxy“ grün, „App bauen (Lichtung)“ wartete bei der Prüfung noch |
+| Übersetzungsfehler beim Lesen | keine gefunden | alle geänderten Ansichten gelesen, Aufrufe und Parameter verglichen; das ersetzt keinen Bau |
+| Unter Linux gerechnet | 178 Prüfungen (mit eigenen), 172 grün | Die sechs roten scheitern am Nachbau (Beispielbilder, Kern-Texte, Webseiten und Quelltext fehlen dort, Zahlenformat), keine davon ist neu |
+| Tests abgeschwächt? | nein | Es kamen nur Tests und Sätze dazu; keine Erwartung gelockert |
+| 8 Sprachen, C617.1 | bestanden | `check_strings.py` OK; `Resources/PrivacyInfo.xcprivacy`:26 |
+
+## 2. F1 bis F5
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| F1 eigene Wahl nach „Zurücknehmen“ | bestanden | LibraryStore:273-277; 3000 Zufallsfolgen (75 000 Schritte, 9388-mal zurückgenommen, mit Neustart): nie lag ein gewähltes oder gerettetes Bild ungefragt auf dem Stapel oder in den Vorschlägen |
+| F2 nur eine eindeutige Strecke | bestanden | `route` SureRule:154. 38 eigene Sätze: alle Zeichen für Hin und Zurück, zwei Züge, dritter Ort, „Tageskarte“, „gültig 7 Tage“ sind nicht sicher |
+| F3 weitere Datumsformen | bestanden für die genannten, Rest S3 | ExpiryParser:443-451, 506-510; Gelesenes wird neu gelesen (`ReadingCache.version` 6) |
+| F4 Verschontes zählt nicht mit | bestanden, Rest S2 | Models:387-392, `testSparedCopyIsNotCounted`, `testSparedTicketIsNotCounted` |
+| F5 „Original“ | bestanden | vier Texte in 8 Sprachen; Komma in privacy.html steht |
+
+## 3. Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Hauptknopf leerer Bereiche löscht nie | bestanden | EmptyPage:61 öffnet nur einen Bereich oder den Durchgang. Ein Doppeltipp auf den Löschknopf der nächsten Seite führt höchstens zur Rückfrage von iOS |
+| „Alle wählen“ bei alten Screenshots | bestanden | nimmt weiter nur Gelesene (AreaViews:273, 284); Ungelesene tragen ihr Schild, der Hinweis steht am Seitenende; nichts vorgewählt |
+| Kurzfassung der Bordkarte | bestanden | nur ein Bild auf der Begrüßung, nicht antippbar (IntroView:49) |
+| Zurücknehmen und erneutes Öffnen | bestanden | Zufallsfolgen oben; Abgewähltes bleibt abgewählt (`restore`) |
+| Noch gültige Tickets und Belege | bestanden | „sicher“ wurde nur strenger; Garantie und Gültigkeit über Monate oder Jahre werden nie angeboten |
+| G1 eigene Seitenwahl: Stand bleibt | bestanden im Code | RootView:55-61, 88-96: Seiten bleiben stehen, Pfade und Rollstelle auch; Rückkehr in die App gleicht weiter ab (:75) |
+| G1 Wischen und Bedienhilfen | im Code richtig, am Gerät offen | verdeckte Seiten sind durchsichtig, nicht antippbar und für VoiceOver verborgen; Rückwisch-Geste läuft unverändert über die Navigation |
+| Bezahlseite kleines iPhone | bestanden im Code | Preis, Zeitplan, Verlängerung, Kündigung, Wiederherstellen, Bedingungen, Datenschutz alle da. Der Wegfall der Bilder und flachere Karten sparen 66 Punkt; im alten Bild klein-13 fehlte rund eine Zeile. Neues Bild steht aus |
+| Verlorene Funktion | keine | weggefallen sind nur Erklärtexte (S4) |
+
+## 4. Mängel
+
+### M1 (mittel): Leere Seiten zeigen Bilder mit „bleibt“, die die App zugleich zum Löschen vorschlägt
+- **Ablauf:** Ein Bereich ist leer, zum Beispiel „Abgelaufen“, andere haben Funde. Unter „Deine neuesten Bilder bleiben“ stehen die acht neuesten Bilder mit schwarzem Haken. Sind darunter Bilder einer frischen Serie, tragen dieselben Bilder einen Tipp weiter („Serien durchsehen“) den roten Papierkorb. Nachgerechnet mit einer Serie aus sechs neuen Bildern: Fünf der acht „bleibenden“ sind Löschvorschläge.
+- **Auch in den Beispieldaten:** Bei vier von fünf leeren Bereichen steht die abgelaufene Bordkarte `demo-exp-0` mit Haken unter „bleiben“; das ist auf den neuen Fotos 03c, 07b, 08c und 21d zu erwarten.
+- **Häufigkeit:** im Alltag oft: Ein leerer Bereich ist normal, und frische Serien liegen bei den neuesten Bildern. Gelöscht wird dadurch nichts, aber die Aussage ist falsch, und der schwarze Haken heißt überall sonst „bleibt“.
+- **Ursache:** EmptyPage:46 übernimmt `StartView.newest` vom ganz leeren Start. Dort gab es keine Vorschläge; ausgenommen wird nur Vorgemerktes (StartView:358).
+- **Lösung:** in `newest` auch alles aus `candidates` der gezählten Bereiche und alle „zum Prüfen“ auslassen; bleiben zu wenige, das Raster kürzen oder weglassen.
+- **Test:** für jeden leeren Bereich der Beispieldaten und für eine Serie aus den neuesten Bildern: `newest` und die Vorschläge haben kein Bild gemeinsam. `testEmptyAreaShowsTwoRowsOfPhotos` prüft heute nur Anzahl und „kein Video“.
+
+### S1 (klein): Schalter „Monatssaldo“ prüft seltener, ob er noch stimmt (Folge von G1)
+- **Ablauf:** „Ich“ öffnen, Mitteilungen in den iPhone-Einstellungen ausschalten, in die App zurück, Seite wechseln und wieder „Ich“. Der Schalter bleibt „ein“, bis die App neu startet oder man von „Abo, Datenschutz, Hilfe“ zurückkommt. Früher prüfte jeder Wechsel auf „Ich“ neu. Dasselbe gilt für das Nachladen des Preises nach einem Start ohne Netz; die Bezahlseite lädt selbst.
+- **Ursache:** MeView:31-33 (`.task`) läuft bei einer stehen bleibenden Seite nur beim ersten Öffnen. Aus dem Code geschlossen, nicht am Gerät gesehen.
+- **Lösung:** `.task(id:)` an Reiter und Rückkehr in die App binden.
+- **Test:** Bedien-Test: Reiter wechseln, Prüfung läuft erneut.
+
+### S2 (klein): Ist alles Übrige verschont, steht „0 MB, können weg, 0 Bilder“ (Rest von F4)
+- **Ablauf:** Einzige Kopie abwählen, sonst kein Fund: Der Start zeigt die Null, „1 Kopie“ und „Duplikate durchsehen“ statt „Hier ist schon aufgeräumt“. Ein abgewähltes sicheres Ticket heißt dort „1 zum Prüfen“, auf seiner Seite aber „Sicher vorbei“ (StartView:335).
+- **Lösung:** bleibt nur Durchgesehenes (`isDone`), den leeren Start zeigen und die Zeile darunter lassen.
+- **Test:** `spare("k", true)`: `primary` ist nil, `duplicates` bleibt erreichbar.
+
+### S3 (klein): seltene Schreibweisen eines künftigen Datums (Rest von F3)
+- **Ablauf:** Über ein Jahr alter Screenshot mit „Garantie 24 Mon.“, „2 J. Garantie“, „expires in 24 months“, „bis Mitte 27“, „bis Herbst 27“, „MHD 03 28“ oder „Vignette 27“ steht unter „Alte Screenshots“, und „Alle wählen“ nimmt ihn mit. Vorgewählt ist nichts.
+- **Lösung:** „Mon.“ und „J.“ als Dauer, „expires“ und „läuft“ als Zusage, „Mitte“, „Anfang“ und Jahreszeiten mit kurzem Jahr, „MHD“ vor Monat und Jahr.
+- **Test:** diese Sätze in `testFutureDateIsNeverAnOldScreenshot`.
+
+### S4 (klein): zwei Erklärungen fehlen jetzt ganz
+- Der Hinweis „Ziehe nach unten, um neu zu suchen“ und der Satz, dass „ca.“ eine geschätzte Größe heißt, sind weg. Beides wirkt noch, steht aber nirgends mehr.
+- **Lösung:** je ein kurzer Satz auf der Hilfeseite. **Test:** beide Schlüssel in 8 Sprachen vorhanden und benutzt.
+
+## 5. Wartet auf Bau und Fotos
+
+- Ergebnis von 52192180031 (Bau, alle Tests, drei Bedien-Tests) und Fotolauf 52192178693.
+- klein-13 (Kündigungssatz ganz lesbar), klein-01, klein-02, klein-08, leere Bereiche 03c, 06c, 07b, 08c, 21d, Start ohne helle Kapsel (G1).
+
+## 6. Nicht prüfbar
+
+Seitenwahl mit VoiceOver und Wischen am Gerät, echter Kauf, Texterkennung mit echten Screenshots, Mitteilungen, iCloud, begrenzter Zugriff, Tempo bei großer Mediathek. **Weiter offen, braucht Inhaber:** Name, Anschrift und E-Mail in privacy.html und support.html.
