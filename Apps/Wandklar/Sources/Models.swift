@@ -27,6 +27,11 @@ struct MoldAnalysis: Codable, Equatable {
     var measuredRaw: Bool?
     /// Welches Foto noch fehlt, damit die Einschätzung sicherer wird (fehlt bei älteren Befunden).
     var missingPhotoRaw: String?
+    /// Befunde aus derselben Prüfung, bevor ein nachgefordertes Foto kam (fehlt sonst). Sie zählen weiter für die Schutzregeln.
+    var earlierInScanRaw: [MoldAnalysis]?
+    var earlierInScan: [MoldAnalysis] { earlierInScanRaw ?? [] }
+    /// Sprache, in der die KI geschrieben hat (fehlt bei älteren Befunden).
+    var languageRaw: String?
     /// Antwort auf eine Rückfrage zum Befund (fehlt ohne Rückfrage).
     var answerRaw: String?
     var answer: String { answerRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
@@ -37,7 +42,7 @@ struct MoldAnalysis: Codable, Equatable {
         case isWallIssue = "is_wall_issue", finding, moldLikely = "mold_likely", areaCm2 = "area_cm2", depth, surface
         case causes, urgency, healthNote = "health_note", immediateSteps = "immediate_steps", removal, professional
         case tenantNote = "tenant_note", defectDescription = "defect_description", recheckDays = "recheck_days"
-        case confidence, note
+        case confidence, note, earlierInScanRaw = "earlier_in_scan", languageRaw = "language"
     }
 
     /// Brauchbar heißt: Es ist wirklich eine Stelle an Wand, Decke, Fenster oder Fuge zu sehen.
@@ -56,6 +61,34 @@ struct MoldAnalysis: Codable, Equatable {
         areaCm2 = max(0, widthCm) * max(0, heightCm)
         measuredRaw = true
     }
+    /// Neuer Befund zu denselben Fotos nach einer Rückfrage: Von beiden Einschätzungen gilt je Angabe die strengere.
+    func stricter(than old: MoldAnalysis) -> MoldAnalysis {
+        var result = self
+        func higher(_ order: [String], _ a: String, _ b: String) -> String {
+            (order.firstIndex(of: a) ?? 1) >= (order.firstIndex(of: b) ?? 1) ? a : b
+        }
+        result.moldLikely = moldLikely || old.moldLikely || old.kind == .mold
+        result.depth = higher(["surface", "unknown", "into_material"], depth, old.depth)
+        result.confidence = higher(["high", "medium", "low"], confidence, old.confidence)
+        result.urgency = max(aiUrgency, old.aiUrgency).rawValue
+        result.removal.diyOk = removal.diyOk && old.removal.diyOk
+        if old.isMeasured {
+            result.areaCm2 = old.areaCm2
+            result.measuredRaw = true
+        } else if !isMeasured {
+            result.areaCm2 = max(areaCm2, old.areaCm2)
+        }
+        if !professional.needed {
+            if old.professional.needed {
+                result.professional = old.professional
+            } else if Rules.needsProfessional(old, sensitive: false), !Rules.needsProfessional(result, sensitive: false) {
+                result.professional.needed = true
+                result.professional.reason = ""
+            }
+        }
+        return result
+    }
+
     /// Andere mögliche Erklärungen, ohne die Hauptantwort selbst.
     var alternatives: [Alternative] { (alternativesRaw ?? []).filter { $0.kind != finding.kind && !$0.tellApart.isEmpty } }
 }
@@ -213,6 +246,10 @@ final class Spot {
     var letterDraft: String = ""
     var letterDays: Int = 14
     var letterDeadline: String = ""
+    /// Sprache der Mängelanzeige (leer = Sprache der App).
+    var letterLanguage: String = ""
+    /// Seit wann die Stelle wieder da ist, nachdem sie erledigt oder nicht mehr zu sehen war.
+    var returnedAt: Date?
     @Relationship(deleteRule: .cascade, inverse: \SpotCheck.spot) var checks: [SpotCheck] = []
 
     init(room: Room, label: String, kind: FindingKind) {
@@ -231,25 +268,66 @@ final class Spot {
 
     /// „Wirkt größer als am 18. Dez.“ für Listen; bei einem Foto „Erst ein Foto“.
     var trendLine: String {
-        let points = timeline
-        guard points.count >= 2 else { return T("spots.trend.single") }
-        let before = points[points.count - 2]
-        return Growth.compare(before.sample, points[points.count - 1].sample).sentence(before.date.shortDay)
+        guard let judged = strictest else { return T("spots.trend.single") }
+        if showsReturn, judged.comparison.trend != .growing { return T("spots.trend.returned") }
+        return judged.comparison.sentence(judged.base.date.shortDay)
     }
 
     /// Alle Fotos, ältestes zuerst.
     var timeline: [SpotCheck] { checks.sorted { $0.date < $1.date } }
     var first: SpotCheck? { timeline.first }
     var latest: SpotCheck? { timeline.last }
-    var latestAnalysis: MoldAnalysis? { latest?.analysis }
-    /// Befunde aller Fotos vor dem neuesten.
-    var earlierAnalyses: [MoldAnalysis] { timeline.dropLast().compactMap(\.analysis) }
+    /// Neuestes Foto mit Auswertung.
+    var latestRated: SpotCheck? { timeline.last { $0.isRated } }
+    var latestAnalysis: MoldAnalysis? { latestRated?.analysis }
+    /// Fotos, die noch auf ihre Auswertung warten.
+    var unrated: [SpotCheck] { timeline.filter { !$0.isRated } }
+    /// Befunde aller Fotos vor dem neuesten Befund.
+    var earlierAnalyses: [MoldAnalysis] { Array(allAnalyses.dropLast()) }
     var allAnalyses: [MoldAnalysis] { timeline.compactMap(\.analysis) }
 
     var trend: Growth.Trend {
-        let points = timeline
-        guard points.count >= 2 else { return .unknown }
-        return Growth.compare(points[points.count - 2].sample, points[points.count - 1].sample).trend
+        strictest?.comparison.trend ?? .unknown
+    }
+
+    /// Neuestes Foto gegen das vorige und das erste, das strengere Urteil gilt; dazu das Foto, auf dem es beruht.
+    var strictest: (comparison: Growth.Comparison, base: SpotCheck)? { Self.strictest(timeline) }
+
+    private static func strictest(_ checks: [SpotCheck]) -> (comparison: Growth.Comparison, base: SpotCheck)? {
+        Growth.strictest(checks.map(\.sample)).map { ($0.comparison, checks[$0.base]) }
+    }
+
+    /// Dasselbe Urteil für ein gerade aufgenommenes, noch nicht gespeichertes Foto. `replacing`: Foto, dessen Auswertung nachgeholt wird.
+    func strictest(with now: Growth.Sample, replacing: SpotCheck? = nil) -> (comparison: Growth.Comparison, base: SpotCheck)? {
+        let before = timeline.filter { $0.id != replacing?.id }
+        return Growth.strictest(before.map(\.sample) + [now]).map { ($0.comparison, before[$0.base]) }
+    }
+
+    /// War die Stelle schon einmal weg (erledigt und wieder geöffnet, oder auf einem Foto nicht mehr zu sehen)?
+    /// Risse haben oft gar keine Fläche: Dort heißt 0 nicht „weg“.
+    var isReturned: Bool { returnedAt != nil || kind != .crack && Growth.hasReturned(timeline.map(\.sample)) }
+
+    /// „Wieder da“ steht groß da, bis Fachleute da waren; für die Schutzregeln zählt es dauerhaft.
+    var showsReturn: Bool { isReturned && !isResolved && !doneSteps.contains("pro") }
+
+    /// Wächst die Stelle mit diesem Foto weiter? Dann reicht ein früherer Besuch der Fachleute nicht mehr.
+    func growsAgain(with now: Growth.Sample, replacing: SpotCheck? = nil) -> Bool {
+        let before = timeline.filter { $0.id != replacing?.id && ($0.isRated || $0.outline != nil) }.map(\.sample)
+        guard let previous = before.last, Growth.strictest(before + [now])?.comparison.trend == .growing else { return false }
+        if Growth.strictest(before)?.comparison.trend != .growing { return true }
+        return ![.stable, .shrinking, .gone].contains(Growth.compare(previous, now).trend)
+    }
+
+    /// Wird die Stelle größer, bietet die App das Abschließen nicht an.
+    var mayResolve: Bool { !isResolved && trend != .growing }
+
+    /// Die eine Entscheidung zum Selbst-Entfernen für diese Stelle; `nil`, solange kein Foto ausgewertet ist.
+    func decision(sensitive: Bool, householdKnown: Bool = true) -> RemovalDecision? {
+        latestAnalysis.map {
+            RemovalDecision(.init(analysis: $0, earlier: earlierAnalyses, answers: causeAnswers, sensitive: sensitive,
+                                  householdKnown: householdKnown, returned: isReturned, unratedPhoto: latest?.isRated == false,
+                                  professionalDone: doneSteps.contains("pro")))
+        }
     }
 
     /// Erstes gegen letztes Foto (für die Mängelanzeige).
@@ -267,7 +345,14 @@ final class Spot {
     func reopen() {
         guard isResolved else { return }
         resolvedAt = nil
+        markReturned()
+    }
+
+    /// Die Stelle ist wieder da: Alle Schritte und die Meldung an die Vermietung stehen neu an.
+    func markReturned() {
+        returnedAt = .now
         doneSteps = []
+        landlordNotifiedAt = nil
     }
 
     /// Ein einzelnes Foto entfernen. Das letzte Foto bleibt immer; dann wird die ganze Stelle gelöscht.
@@ -304,22 +389,50 @@ final class SpotCheck {
     var areaCm2: Double = 0
     /// Umriss, den der Nutzer selbst um den Fleck gezogen hat (`Outline.encoded`); fehlt bei älteren Fotos.
     var outlineRaw: String?
+    /// Herkunft des Datums (`PhotoDate.Source`); fehlt bei älteren Fotos, dann ist `date` nur der Tag des Speicherns.
+    var dateSourceRaw: String?
     var spot: Spot?
 
-    init(analysis: MoldAnalysis, photo: Data?, date: Date = .now, outline: Outline? = nil) {
+    init(analysis: MoldAnalysis, photo: Data?, date: Date = .now, outline: Outline? = nil, dateSource: PhotoDate.Source? = nil) {
         self.date = date
         self.photo = photo
-        self.analysisData = try? JSONEncoder().encode(analysis)
-        self.areaCm2 = max(0, analysis.areaCm2)
+        self.dateSourceRaw = dateSource?.rawValue
         self.outlineRaw = outline?.encoded
+        rate(analysis)
     }
+
+    /// Foto ohne Auswertung (kein Netz, Dienst pausiert). Die Auswertung lässt sich nachholen.
+    init(unrated photo: Data?, date: PhotoDate) {
+        self.date = date.date
+        self.photo = photo
+        self.dateSourceRaw = date.source.rawValue
+    }
+
+    /// Auswertung eintragen, auch nachträglich.
+    func rate(_ analysis: MoldAnalysis) {
+        analysisData = try? JSONEncoder().encode(analysis)
+        areaCm2 = max(0, analysis.areaCm2)
+    }
+
+    var isRated: Bool { analysisData != nil }
+
+    /// Bestätigtes Aufnahmedatum; `nil`, wenn nur der Tag des Speicherns bekannt ist.
+    var photoDate: PhotoDate? {
+        get { dateSourceRaw.flatMap(PhotoDate.Source.init(rawValue:)).map { PhotoDate(date: date, source: $0) } }
+        set {
+            guard let newValue else { return }
+            date = newValue.date
+            dateSourceRaw = newValue.source.rawValue
+        }
+    }
+    var isDateConfirmed: Bool { photoDate != nil }
 
     var outline: Outline? {
         get { Outline(encoded: outlineRaw) }
         set { outlineRaw = newValue?.encoded }
     }
 
-    var sample: Growth.Sample { Growth.Sample(areaCm2: areaCm2, measured: isMeasured, outline: outline) }
+    var sample: Growth.Sample { Growth.Sample(areaCm2: areaCm2, measured: isMeasured, outline: outline, rated: isRated) }
 
     /// Später nachgemessen: Die eigene Messung ersetzt die Schätzung aus dem Foto, auch für die Regeln.
     func setMeasured(widthCm: Double, heightCm: Double) {

@@ -43,6 +43,8 @@ enum Rules {
         if analysis.isIntoMaterial && (moldSuspected(analysis) || analysis.kind == .dampStain) { return true }
         if sensitive && moldSuspected(analysis) { return true }
         if analysis.kind == .waterDamage { return true }
+        // „Jetzt handeln“ und „weiter beobachten“ widersprechen sich: Was nicht warten kann, sieht sich jemand vom Fach an.
+        if analysis.aiUrgency == .actNow { return true }
         // Ein feiner Riss im Putz ist Alltag; erst wenn die Einschätzung zum Handeln rät, muss jemand vom Fach schauen.
         if analysis.kind == .crack && analysis.aiUrgency >= .actSoon { return true }
         if let top = analysis.causes.max(by: { $0.likelihood < $1.likelihood }),
@@ -66,14 +68,14 @@ enum Rules {
     }
 
     /// Diese Sätze stehen immer über der Anleitung, egal was die KI schreibt.
-    static var removalSafetyNotes: [String] { [T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix"), T("guide.material")] }
+    static var removalSafetyNotes: [String] { [T("guide.safety.gear"), T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix"), T("guide.material")] }
 
     /// Dringlichkeit nach KI, von der App nie nach unten, nur nach oben korrigiert.
     static func urgency(_ analysis: MoldAnalysis, sensitive: Bool) -> Urgency {
         var level = analysis.aiUrgency
         if analysis.areaCm2 >= proAreaCm2 && moldSuspected(analysis) { level = max(level, .actNow) }
         if sensitive && moldSuspected(analysis) { level = max(level, .actSoon) }
-        if analysis.kind == .waterDamage { level = max(level, .actSoon) }
+        if needsProfessional(analysis, sensitive: sensitive) { level = max(level, .actSoon) }
         return level
     }
 
@@ -81,10 +83,14 @@ enum Rules {
     enum NextStep: Equatable {
         /// Fachleute holen; mit empfindlichen Menschen im Haushalt zusätzlich: Raum möglichst wenig nutzen.
         case professional(sensitive: Bool)
+        /// Fachleute waren da: weiter beobachten, keine Entwarnung.
+        case professionalDone
         /// Schimmel möglich, aber niemand hat gesagt, wer im Haushalt lebt: erst einmal nicht selbst entfernen.
         case askHousehold
         /// Schimmel möglich, Selbst-Entfernen nicht freigegeben (zu groß, tief, unsicher).
         case notSelf
+        /// Das neueste Foto wartet noch auf die Auswertung.
+        case unratedPhoto
         /// Riss ohne Eile: beobachten, mit den Zeichen, bei denen jemand vom Fach schauen muss.
         case watchCrack
         /// Alles andere bleibt unter Beobachtung; ausdrücklich keine Entwarnung.
@@ -94,28 +100,23 @@ enum Rules {
     }
 
     static func nextStep(_ analysis: MoldAnalysis, sensitive: Bool, householdKnown: Bool, earlier: [MoldAnalysis] = []) -> NextStep {
-        if needsProfessional(analysis, sensitive: sensitive) || earlierNeedsProfessional(earlier, now: analysis, sensitive: sensitive) {
-            return .professional(sensitive: sensitive && moldSuspected(analysis))
-        }
-        if moldSuspected(analysis) {
-            if !householdKnown { return .askHousehold }
-            return diyRemovalAllowed(analysis, sensitive: sensitive, householdKnown: householdKnown, earlier: earlier) ? .selfRemoval : .notSelf
-        }
-        return analysis.kind == .crack ? .watchCrack : .watch
+        RemovalDecision(.init(analysis: analysis, earlier: earlier, sensitive: sensitive, householdKnown: householdKnown)).step
     }
 
     /// Warum Fachleute: zuerst die Regel der App (Größe, früheres Foto), sonst die Begründung der KI, aber nur, wenn auch sie dazu rät.
     /// `nil`, wenn der Satz zu den empfindlichen Menschen schon alles sagt.
-    static func professionalReason(_ analysis: MoldAnalysis, sensitive: Bool) -> String? {
+    /// `appReason`: Grund der App außerhalb des Fotos (Wiederkehr, Antworten im Ursachen-Check).
+    static func professionalReason(_ analysis: MoldAnalysis, sensitive: Bool, appReason: String? = nil) -> String? {
         if analysis.areaCm2 >= proAreaCm2 { return T("result.pro.area") }
         if analysis.mayExceedAreaLimit { return T("result.pro.areaMaybe") }
+        if let appReason { return appReason }
         if !needsProfessional(analysis, sensitive: sensitive) { return T("result.pro.earlier") }
         if analysis.professional.needed, !analysis.professional.reason.isEmpty { return analysis.professional.reason }
         return sensitive && moldSuspected(analysis) ? nil : T("result.pro.body")
     }
 
     /// Überschrift und Begründung zum nächsten Schritt.
-    static func nextStepText(_ analysis: MoldAnalysis, step: NextStep, sensitive: Bool) -> (title: String, body: String) {
+    static func nextStepText(_ analysis: MoldAnalysis, step: NextStep, sensitive: Bool, appReason: String? = nil) -> (title: String, body: String) {
         switch step {
         case .professional(let people):
             let trade = analysis.professional.needed ? analysis.professional.trade : ""
@@ -123,10 +124,12 @@ enum Rules {
             let title = mold ? T("result.next.mold") : (trade.isEmpty ? T("result.next.pro") : T("result.pro.trade", trade))
             var parts: [String] = []
             if people { parts.append(T("result.next.sensitive")) }
-            if let reason = professionalReason(analysis, sensitive: sensitive) { parts.append(reason) }
+            if let reason = professionalReason(analysis, sensitive: sensitive, appReason: appReason) { parts.append(reason) }
             if mold, !trade.isEmpty { parts.append(T("result.pro.trade", trade) + ".") }
             if analysis.kind == .crack { parts.append(T("result.next.crack")) }
             return (title, parts.joined(separator: " "))
+        case .professionalDone: return (T("result.next.proDone"), T("result.next.proDone.body"))
+        case .unratedPhoto: return (T("result.next.ask"), T("result.next.unrated.body"))
         case .askHousehold: return (T("result.next.ask"), T("guide.unknownHousehold"))
         case .notSelf: return (T("result.next.notSelf"), T("result.next.notSelf.body"))
         case .watchCrack: return (T("result.next.watch"), T("result.next.crack"))
@@ -135,14 +138,15 @@ enum Rules {
         }
     }
 
-    /// „Heute tun“: bis zu drei Schritte der KI. Sind Fachleute nötig, steht der Weg zu ihnen immer dabei, bei Wasserschaden als Zweites,
-    /// weil dort zuerst das Wasser weg muss.
+    /// „Heute tun“: bis zu drei Schritte der KI. Sind Fachleute nötig, steht der Weg zu ihnen immer dabei. Bei Wasserschaden steht davor,
+    /// was sofort zählt (Wasser, Strom, Notdienst); zur Miete heißt es dort: erst anrufen, dann schreiben.
     static func todaySteps(_ analysis: MoldAnalysis, needsProfessional: Bool, isTenant: Bool) -> [String] {
         let steps = analysis.immediateSteps.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         guard needsProfessional else { return Array(steps.prefix(3)) }
         var result = Array(steps.prefix(3))
         let call = isTenant ? T("result.today.tenant") : T("result.today.owner")
-        result.insert(call, at: analysis.kind == .waterDamage ? min(1, result.count) : 0)
+        guard analysis.kind == .waterDamage else { return [call] + result }
+        result.insert(contentsOf: [T("result.today.water"), isTenant ? T("result.today.water.tenant") : call], at: 0)
         return result
     }
 
@@ -152,6 +156,7 @@ enum Rules {
         if analysis.areaCm2 >= proAreaCm2 && moldSuspected(analysis) && level == .actNow { return T("urg.reason.area") }
         if sensitive && moldSuspected(analysis) && analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.sensitive") }
         if analysis.kind == .waterDamage && analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.water") }
+        if analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.pro") }
         return level.detail
     }
 
@@ -174,7 +179,7 @@ enum Rules {
 
 /// Welche Stelle auf „Prüfen“ groß oben steht: zuerst, was nicht warten kann, dann was wächst, dann was fällig ist.
 enum HomeHero {
-    enum Reason: Equatable { case growing, now, due, watching }
+    enum Reason: Equatable { case growing, now, returned, due, watching }
 
     static func pick(_ spots: [Spot], sensitive: Bool) -> Spot? {
         spots.filter { !$0.isResolved }.max { rank($0, sensitive).lexicographicallyPrecedes(rank($1, sensitive)) }
@@ -192,12 +197,13 @@ enum HomeHero {
     }
 
     static func urgency(_ spot: Spot, sensitive: Bool) -> Urgency? {
-        spot.latestAnalysis.map { Rules.urgency($0, sensitive: sensitive) }
+        spot.decision(sensitive: sensitive)?.urgency
     }
 
     static func reason(_ spot: Spot, sensitive: Bool) -> Reason {
         if spot.trend == .growing { return .growing }
         if urgency(spot, sensitive: sensitive) == .actNow { return .now }
+        if spot.showsReturn { return .returned }
         return spot.isCheckDue ? .due : .watching
     }
 }
@@ -267,6 +273,8 @@ enum AreaText {
 enum Growth {
     enum Trend: Equatable {
         case unknown, growing, stable, shrinking, gone
+        /// Auf dem früheren Foto war nichts zu sehen, jetzt wieder etwas.
+        case returned
         /// Nur grobe Schätzungen, der Unterschied ist zu klein, um etwas zu sagen.
         case unclear
         /// Eine Fläche geschätzt, die andere nachgemessen: kein Vergleich.
@@ -280,6 +288,8 @@ enum Growth {
         var areaCm2: Double
         var measured = false
         var outline: Outline? = nil
+        /// `false`: Foto ohne Auswertung, die Fläche ist unbekannt (nicht null).
+        var rated = true
     }
 
     struct Comparison: Equatable {
@@ -291,6 +301,8 @@ enum Growth {
     static let measuredFactor = 1.2
     /// Umrisse hängen vom Abstand der Kamera ab: 20 % näher ergibt schon 44 % mehr Fläche im Bild. Darum erst ab dem 1,5-Fachen.
     static let outlineFactor = 1.5
+    /// Bis hierhin gelten zwei Umrisse als gleich groß, dazwischen heißt es „kein klarer Unterschied“.
+    static let outlineSame = 1.25
     /// Schätzungen aus Fotos ohne Maßstab irren leicht um die Hälfte: erst ab dem Doppelten und mindestens 100 cm² Unterschied.
     static let estimateFactor = 2.0
     static let estimateMinimumDifference: Double = 100
@@ -300,8 +312,12 @@ enum Growth {
             return Comparison(trend: trend(now.areaCm2 / before.areaCm2, factor: measuredFactor, between: .stable), basis: .measured)
         }
         if let old = before.outline, let new = now.outline, old.isComparable(to: new) {
-            return Comparison(trend: trend(new.share / old.share, factor: outlineFactor, between: .stable), basis: .outlines)
+            let ratio = new.share / old.share
+            let same = ratio < outlineSame && ratio > 1 / outlineSame
+            return Comparison(trend: trend(ratio, factor: outlineFactor, between: same ? .stable : .unclear), basis: .outlines)
         }
+        guard before.rated, now.rated else { return Comparison(trend: .unknown, basis: .none) }
+        if before.areaCm2 <= 0, now.areaCm2 > 0 { return Comparison(trend: .returned, basis: .estimate) }
         if before.measured != now.measured, before.areaCm2 > 0, now.areaCm2 > 0 {
             return Comparison(trend: .notComparable, basis: .none)
         }
@@ -311,6 +327,33 @@ enum Growth {
             return Comparison(trend: .unclear, basis: .estimate)
         }
         return Comparison(trend: trend(now.areaCm2 / before.areaCm2, factor: estimateFactor, between: .unclear), basis: .estimate)
+    }
+
+    /// Neuestes Foto gegen das vorige und gegen das erste; das strengere Urteil gilt. Sonst fiele langsames Wachstum nie auf.
+    /// `base`: Stelle des Fotos in der Reihe, auf dem das Urteil beruht.
+    static func strictest(_ samples: [Sample]) -> (comparison: Comparison, base: Int)? {
+        guard samples.count >= 2, let now = samples.last else { return nil }
+        let usable = samples.indices.dropLast().filter { samples[$0].rated || samples[$0].outline != nil }
+        guard let first = usable.first, let previous = usable.last else { return (Comparison(trend: .unknown, basis: .none), samples.count - 2) }
+        let recent = compare(samples[previous], now), whole = compare(samples[first], now)
+        // „Wieder da“ gilt nur dem Foto nach dem leeren; später zählt wieder der Vergleich (gemerkt bleibt es an der Stelle).
+        guard whole.trend != .returned else { return (recent, previous) }
+        return weight(whole.trend) > weight(recent.trend) ? (whole, first) : (recent, previous)
+    }
+
+    private static func weight(_ trend: Trend) -> Int {
+        switch trend {
+        case .growing: return 3
+        case .returned: return 2
+        case .stable, .shrinking, .gone, .unclear: return 1
+        case .unknown, .notComparable: return 0
+        }
+    }
+
+    /// War die Stelle auf einem ausgewerteten Foto schon weg und danach wieder zu sehen?
+    static func hasReturned(_ samples: [Sample]) -> Bool {
+        guard let gone = samples.firstIndex(where: { $0.rated && $0.areaCm2 <= 0 }) else { return false }
+        return samples[gone...].contains { $0.rated && $0.areaCm2 > 0 }
     }
 
     private static func trend(_ ratio: Double, factor: Double, between: Trend) -> Trend {

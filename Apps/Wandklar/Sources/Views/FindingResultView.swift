@@ -8,23 +8,25 @@ import PhotoCore
 final class FindingDraft {
     private var captureID: UUID?
     private var outline: Outline?
-    private var measuredArea: Double?
+    /// Letzter Befund zu diesen Fotos, samt eigener Messung.
+    private var last: MoldAnalysis?
+    /// Entscheidung der App, die mit der nächsten Rückfrage mitgeht.
+    let note = AskNote()
 
     func outline(for id: UUID) -> Outline? { id == captureID ? outline : nil }
 
-    /// Befund mit der eigenen Messung, falls es zu diesen Fotos eine gibt.
+    func analysis(for id: UUID) -> MoldAnalysis? { id == captureID ? last : nil }
+
+    /// Befund nach einer Rückfrage: mit der eigenen Messung und nie milder als der vorige zu denselben Fotos.
     func applied(to analysis: MoldAnalysis, for id: UUID) -> MoldAnalysis {
-        guard id == captureID, let measuredArea else { return analysis }
-        var changed = analysis
-        changed.areaCm2 = measuredArea
-        changed.measuredRaw = true
-        return changed
+        guard id == captureID, let last else { return analysis }
+        return analysis.stricter(than: last)
     }
 
     func keep(outline: Outline?, analysis: MoldAnalysis, for id: UUID) {
         captureID = id
         self.outline = outline
-        measuredArea = analysis.isMeasured ? analysis.areaCm2 : nil
+        last = analysis
     }
 }
 
@@ -46,6 +48,12 @@ struct FindingResultView: View {
     let target: Spot?
     /// Beim ersten Start vor dem Foto gewählter Raum: im Blatt „Stelle speichern“ vorgewählt.
     let presetRoom: Room?
+    /// Aufnahmedatum; `nil` = unbekannt, dann fragt die App vor dem Speichern.
+    @State private var photoDate: PhotoDate?
+    /// Gespeichertes Foto, dessen Auswertung nachgeholt wird.
+    let rating: SpotCheck?
+    /// Schon das eine freie Folgefoto: Ein weiteres bietet dieser Befund nicht an.
+    let isFollowUp: Bool
     let draft: FindingDraft
     let captureID: UUID
     let onRetake: () -> Void
@@ -61,6 +69,9 @@ struct FindingResultView: View {
     @State private var showMeasure = false
     @State private var showOutline = false
     @State private var confirmDiscard = false
+    @State private var showDate = false
+    @State private var showFollowUp = false
+    @State private var followUpUsed = false
     /// Umriss auf dem neuen Foto, vom Nutzer gezogen.
     @State private var outline: Outline?
     /// Wird nach dem Schließen des Blatts gespeichert (sonst schließen zwei Seiten gleichzeitig).
@@ -78,10 +89,13 @@ struct FindingResultView: View {
     @State private var wantsLetter = false
 
     init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?, presetRoom: Room? = nil,
-         draft: FindingDraft, captureID: UUID, onRetake: @escaping () -> Void,
+         photoDate: PhotoDate? = nil, rating: SpotCheck? = nil, isFollowUp: Bool = false, draft: FindingDraft, captureID: UUID, onRetake: @escaping () -> Void,
          question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
          onLetter: @escaping (Spot) -> Void = { _ in }, onDone: @escaping (Spot?) -> Void) {
         self.onLetter = onLetter
+        _photoDate = State(initialValue: photoDate)
+        self.rating = rating
+        self.isFollowUp = isFollowUp
         self.question = question
         self.asksLeft = asksLeft
         self.onAsk = onAsk
@@ -103,9 +117,15 @@ struct FindingResultView: View {
     private var earlier: [MoldAnalysis] { target?.allAnalyses ?? [] }
 
     private var sensitive: Bool { AppRecipe.isSensitive }
-    private var urgency: Urgency { Rules.urgency(analysis, sensitive: sensitive) }
-    private var needsPro: Bool { Rules.needsProfessional(analysis, sensitive: sensitive) || Rules.earlierNeedsProfessional(earlier, now: analysis, sensitive: sensitive) }
-    private var diyAllowed: Bool { AppRecipe.mayRemoveSelf(analysis, earlier: earlier) }
+    /// Alles, was Befund, Anleitung, „Heute tun“ und Rückfrage zum Selbst-Entfernen sagen, kommt von hier.
+    private var decision: RemovalDecision {
+        let answers = target?.causeAnswers ?? [:], done = target.map { $0.doneSteps.contains("pro") && !$0.growsAgain(with: currentSample, replacing: rating) } ?? false
+        return RemovalDecision(.init(analysis: analysis, earlier: earlier, answers: answers, sensitive: sensitive,
+                                     householdKnown: AppRecipe.householdKnown, returned: isReturned,
+                                     professionalDone: done))
+    }
+    private var strictest: (comparison: Growth.Comparison, base: SpotCheck)? { target?.strictest(with: currentSample, replacing: rating) }
+    private var isReturned: Bool { target?.isReturned == true || (analysis.kind != .crack && strictest?.comparison.trend == .returned) }
     private var ranked: [CauseCheck.Ranked] {
         CauseCheck.rank(ai: analysis.causes, answers: target?.causeAnswers ?? [:])
     }
@@ -117,6 +137,17 @@ struct FindingResultView: View {
             if analysis.isUsable { content } else { notRecognised }
         }
         .wandBackground()
+        .onAppear {
+            draft.keep(outline: outline, analysis: analysis, for: captureID)
+            draft.note.text = nil
+        }
+        .sheet(isPresented: $showDate, onDismiss: { if photoDate == nil { pending = nil } else { continueSaving() } }) {
+            PhotoDateSheet(value: nil) { photoDate = $0 }.presentationDetents([.medium, .large])
+        }
+        .fullScreenCover(isPresented: $showFollowUp) {
+            FollowUpSheet(first: analysis, target: target, room: presetRoom, onLetter: onLetter, onResult: { followUpUsed = true }, onSaved: { onDone($0) },
+                          onClose: { showFollowUp = false })
+        }
         .onChange(of: outline) { _, new in draft.keep(outline: new, analysis: analysis, for: captureID) }
         .onChange(of: analysis) { _, new in draft.keep(outline: outline, analysis: new, for: captureID) }
         .confirmationDialog(T("result.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
@@ -131,7 +162,7 @@ struct FindingResultView: View {
             .presentationDetents([.medium])
         }
         .sheet(isPresented: $showSave, onDismiss: savePending) {
-            SaveSpotSheet(image: images.first, outline: $outline, presetRoom: presetRoom, due: nextCheck) { room, label, existing, remind in
+            SaveSpotSheet(image: images.first, outline: $outline, date: $photoDate, presetRoom: presetRoom, due: nextCheck) { room, label, existing, remind in
                 pending = PendingSave(spot: existing, room: room, label: label, remind: remind, letter: wantsLetter)
                 showSave = false
             }
@@ -209,23 +240,23 @@ struct FindingResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                WallPicture(image: images.first, outline: outline, old: target?.latest?.outline, kind: analysis.kind,
+                WallPicture(image: images.first, outline: outline, old: strictest?.base.outline, kind: analysis.kind,
                             margin: typeSize.isAccessibilitySize ? 8 : 18)
                     .frame(height: typeSize.isAccessibilitySize ? 190 : 212)
                 // Auf dem Foto deckte der Hinweis den Kringel zu.
                 if isDemo { SampleNote().padding(.horizontal, Style.gutter).padding(.top, 12).padding(.bottom, typeSize.isAccessibilitySize ? 10 : 4) }
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 4) {
-                        UrgencyLine(level: urgency, large: true)
+                        UrgencyLine(level: decision.urgency, large: true)
                         PageTitle(text: headline)
-                        if let comparison, let previous = target?.latest {
-                            Text(comparison.sentence(previous.date.shortDay))
+                        if let strictest {
+                            Text(strictest.comparison.sentence(strictest.base.date.shortDay))
                                 .font(Style.text(17)).foregroundStyle(Style.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    NextStepBox(analysis: analysis, earlier: earlier)
-                    if let question, !analysis.answer.isEmpty { AnswerCard(question: question, answer: analysis.answer) }
+                    NextStepBox(decision: decision)
+                    if let question, !analysis.answer.isEmpty { AnswerCard(question: question, answer: analysis.answer, isBlocked: decision.warnsBeforeAnswer) }
                     if !today.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("result.today")).font(Style.heading(17)).foregroundStyle(Style.ink).accessibilityAddTraits(.isHeader)
@@ -238,8 +269,8 @@ struct FindingResultView: View {
                         .font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
                     if !analysis.missingPhoto.isEmpty && !isDemo { missingPhotoCard }
-                    if let target, let previous = target.latest {
-                        CompareCard(before: .init(check: previous), after: .init(image: images.first, sample: currentSample, date: .now))
+                    if let strictest {
+                        CompareCard(before: .init(check: strictest.base), after: .init(image: images.first, sample: currentSample, date: photoDate?.date))
                             // Etwas Abstand, sonst steht im ersten Bild ein schmaler Streifen dieser Fotos über dem Knopf.
                             .padding(.top, 8)
                     }
@@ -249,7 +280,10 @@ struct FindingResultView: View {
                         Hairline()
                     }
                     if !isDemo {
-                        AskCard(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
+                        AskCard(asksLeft: asksLeft, suggestions: AskCard.suggestions(decision)) { question in
+                            draft.note.text = decision.noteForAI
+                            onAsk(question)
+                        }
                     }
                     Text(T("result.rules", Rules.asOf)).font(Style.label(12, relativeTo: .caption)).foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
@@ -266,15 +300,10 @@ struct FindingResultView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
     }
 
-    private var today: [String] { Rules.todaySteps(analysis, needsProfessional: needsPro, isTenant: AppRecipe.isTenant) }
+    private var today: [String] { Rules.todaySteps(analysis, needsProfessional: decision.awaitsProfessional, isTenant: AppRecipe.isTenant) }
 
     /// Zur Miete, wenn Fachleute nötig sind: „Vermietung schriftlich informieren …“.
-    private var offersLetter: Bool { needsPro && AppRecipe.isTenant }
-
-    /// Neues Foto gegen das letzte derselben Stelle.
-    private var comparison: Growth.Comparison? {
-        target?.latest.map { Growth.compare($0.sample, currentSample) }
-    }
+    private var offersLetter: Bool { decision.awaitsProfessional && AppRecipe.isTenant }
 
     private var currentSample: Growth.Sample {
         Growth.Sample(areaCm2: analysis.areaCm2, measured: analysis.isMeasured, outline: outline)
@@ -285,15 +314,19 @@ struct FindingResultView: View {
             Text(analysis.missingPhoto)
                 .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(T("result.missing.retake"), action: onRetake)
-                .font(Style.heading(15, relativeTo: .subheadline)).tint(Style.ink)
-                .frame(minHeight: 44)
+            if !isFollowUp && !followUpUsed {
+                Button(T("result.missing.retake")) { showFollowUp = true }
+                    .font(Style.heading(15, relativeTo: .subheadline)).tint(Style.ink)
+                    .frame(minHeight: 44)
+                Text(T("result.missing.free")).font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .softCard()
     }
 
     @ViewBuilder private var why: some View {
-        ReportCard(title: T("result.why.urgency")) { paragraph(Rules.urgencyReason(analysis, sensitive: sensitive)) }
+        ReportCard(title: T("result.why.urgency")) { paragraph(decision.urgencyReason) }
         ReportCard(title: T("result.why.photo")) {
             if !analysis.finding.summary.isEmpty { paragraph(analysis.finding.summary) }
             if !analysis.finding.look.isEmpty { paragraph(analysis.finding.look) }
@@ -312,11 +345,11 @@ struct FindingResultView: View {
     }
 
     @ViewBuilder private var removal: some View {
-        if diyAllowed {
+        if decision.allowsSelfRemoval {
             RemovalSteps(removal: analysis.removal)
         } else {
             ReportCard(title: T("step.remove")) {
-                paragraph(AppRecipe.householdKnown ? T("guide.none") : T("guide.unknownHousehold"))
+                paragraph(decision.blockedText)
             }
             if !analysis.removal.avoid.isEmpty {
                 ReportCard(title: T("result.avoid")) { BulletList(items: analysis.removal.avoid, symbol: "xmark", tint: Style.bad) }
@@ -427,12 +460,19 @@ struct FindingResultView: View {
             return
         }
         pending = PendingSave(spot: target, room: target.room, label: target.label, remind: target.remindsMe, letter: letter)
+        continueSaving()
+    }
+
+    /// Erst das Datum klären, dann den Kringel, dann speichern.
+    private func continueSaving() {
+        guard photoDate != nil else { showDate = true; return }
         // Hat das letzte Foto einen Umriss, gehört zum Vergleich auch einer auf dem neuen.
-        if outline == nil, target.latest?.outline != nil, images.first != nil { showOutline = true } else { savePending() }
+        if outline == nil, target?.latest?.outline != nil, images.first != nil { showOutline = true } else { savePending() }
     }
 
     /// Speichert das Foto als neue Stelle oder im Verlauf einer bestehenden und plant das nächste Kontrollfoto.
     private func save(into existing: Spot?, room: Room, label: String, remind: Bool, letter: Bool) {
+        guard let photoDate else { return }
         Haptics.success()
         let spot: Spot
         if let existing {
@@ -441,12 +481,8 @@ struct FindingResultView: View {
             spot = Spot(room: room, label: label.trimmingCharacters(in: .whitespacesAndNewlines), kind: analysis.kind)
             context.insert(spot)
         }
-        let check = SpotCheck(analysis: analysis, photo: images.first.flatMap(ImagePrep.thumbnailJPEG), outline: outline)
-        context.insert(check)
-        check.spot = spot
-        spot.kindRaw = analysis.kind.rawValue
-        spot.reopen()
-        spot.nextCheckAt = nextCheck
+        SpotStore.add(analysis, photo: images.first.flatMap(ImagePrep.thumbnailJPEG), outline: outline, date: photoDate, to: spot,
+                      replacing: rating, nextCheck: nextCheck, context: context)
         spot.remindsMe = remind
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
@@ -484,9 +520,11 @@ struct RemovalSteps: View {
 struct ComparePhoto {
     var image: UIImage?
     var sample: Growth.Sample
-    var date: Date
+    /// `nil`: gerade aufgenommen oder gewählt, das Datum ist noch nicht bestätigt.
+    var date: Date?
+    var isDateConfirmed = true
 
-    init(image: UIImage?, sample: Growth.Sample, date: Date) {
+    init(image: UIImage?, sample: Growth.Sample, date: Date?) {
         self.image = image
         self.sample = sample
         self.date = date
@@ -494,9 +532,13 @@ struct ComparePhoto {
 
     init(check: SpotCheck) {
         self.init(image: check.photo.flatMap(UIImage.init(data:)), sample: check.sample, date: check.date)
+        isDateConfirmed = check.isDateConfirmed
     }
 
-    var dayText: String { Self.day(date) }
+    var dayText: String { date.map { Self.day($0) + (isDateConfirmed ? "" : " ?") } ?? T("photo.new") }
+
+    /// Tag eines gespeicherten Fotos; mit Fragezeichen, solange das Aufnahmedatum nicht bestätigt ist.
+    static func day(_ check: SpotCheck) -> String { day(check.date) + (check.isDateConfirmed ? "" : " ?") }
 
     static func day(_ date: Date) -> String { Calendar.current.isDateInToday(date) ? T("spots.today") : date.shortDay }
 }
@@ -617,7 +659,7 @@ struct CompareCard: View {
         VStack(alignment: .leading, spacing: 14) {
             KringelCompare(before: before, after: after, height: height)
             if showsVerdict {
-                VerdictText(comparison: comparison, since: before.date, change: Growth.percentChange(before.sample, after.sample))
+                VerdictText(comparison: comparison, since: before.date ?? .now, change: Growth.percentChange(before.sample, after.sample))
             }
         }
     }
@@ -649,7 +691,7 @@ struct VerdictText: View {
 /// Räume zum Antippen, zwei nebeneinander, bei sehr großer Schrift einer je Zeile.
 struct RoomGrid: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Binding var room: Room
+    @Binding var room: Room?
 
     var body: some View {
         let columns = Array(repeating: GridItem(.flexible()), count: typeSize.isAccessibilitySize ? 1 : 2)
@@ -677,21 +719,24 @@ struct SaveSpotSheet: View {
 
     let image: UIImage?
     @Binding var outline: Outline?
+    @Binding var date: PhotoDate?
     /// Tag des nächsten Kontrollfotos.
     let due: Date
     let onSave: (Room, String, Spot?, Bool) -> Void
 
-    @State private var room: Room
+    /// Ohne Vorauswahl: Der Raum steht später in der Mängelanzeige.
+    @State private var room: Room?
     @State private var label = ""
     @State private var remind = true
     @State private var showOutline = false
 
-    init(image: UIImage?, outline: Binding<Outline?>, presetRoom: Room? = nil, due: Date, onSave: @escaping (Room, String, Spot?, Bool) -> Void) {
+    init(image: UIImage?, outline: Binding<Outline?>, date: Binding<PhotoDate?>, presetRoom: Room? = nil, due: Date, onSave: @escaping (Room, String, Spot?, Bool) -> Void) {
         self.image = image
         _outline = outline
+        _date = date
         self.due = due
         self.onSave = onSave
-        _room = State(initialValue: presetRoom ?? .bedroom)
+        _room = State(initialValue: presetRoom)
     }
 
     var body: some View {
@@ -719,6 +764,7 @@ struct SaveSpotSheet: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    PhotoDateField(value: $date)
                     ReportLabel(text: T("save.room"))
                     RoomGrid(room: $room)
                     ReportLabel(text: T("save.label"))
@@ -732,8 +778,14 @@ struct SaveSpotSheet: View {
                     }
                     .tint(Style.ink)
                     .softCard(padding: 14)
-                    Button(T("save.cta")) { onSave(room, label, nil, remind) }
+                    Button(T("save.cta")) { if let room { onSave(room, label, nil, remind) } }
                         .buttonStyle(.chalkPrimary)
+                        .disabled(room == nil || date == nil)
+                    if room == nil || date == nil {
+                        Text(room == nil ? T("save.needsRoom") : T("save.needsDate"))
+                            .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if !openSpots.isEmpty {
                         ReportLabel(text: T("save.existing")).padding(.top, 8)
                         Text(T("save.existing.sub")).font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
@@ -744,6 +796,7 @@ struct SaveSpotSheet: View {
                                     SpotRow(spot: spot, last: spot.id == openSpots.last?.id)
                                 }
                                 .buttonStyle(.plain)
+                                .disabled(date == nil)
                             }
                         }
                     }

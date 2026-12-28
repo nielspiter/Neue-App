@@ -65,13 +65,10 @@ struct UrgencyDot: View {
 
 /// Der nächste Schritt in einer Fläche: rot, wenn Fachleute nötig sind oder niemand selbst Hand anlegen soll, sonst blassblau.
 struct NextStepBox: View {
-    let analysis: MoldAnalysis
-    var earlier: [MoldAnalysis] = []
+    let decision: RemovalDecision
 
     var body: some View {
-        let sensitive = AppRecipe.isSensitive
-        let step = Rules.nextStep(analysis, sensitive: sensitive, householdKnown: AppRecipe.householdKnown, earlier: earlier)
-        let text = Rules.nextStepText(analysis, step: step, sensitive: sensitive)
+        let text = decision.text
         VStack(alignment: .leading, spacing: 2) {
             Text(text.title).font(Style.heading(17)).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -80,7 +77,7 @@ struct NextStepBox: View {
         .foregroundStyle(Style.ink)
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(step.isWarning ? Style.warnArea : Style.soft, in: RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
+        .background(decision.step.isWarning ? Style.warnArea : Style.soft, in: RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -88,8 +85,8 @@ struct NextStepBox: View {
 extension Rules.NextStep {
     var isWarning: Bool {
         switch self {
-        case .professional, .askHousehold, .notSelf: return true
-        case .watchCrack, .watch, .selfRemoval: return false
+        case .professional, .askHousehold, .notSelf, .unratedPhoto: return true
+        case .professionalDone, .watchCrack, .watch, .selfRemoval: return false
         }
     }
 }
@@ -295,7 +292,7 @@ struct KringelStrip: View {
             VStack(spacing: 0) {
                 KringelCutout(image: check.photo.flatMap(UIImage.init(data:)), outline: check.outline, scale: scale * share)
                     .frame(minWidth: 44, minHeight: 44, alignment: .bottom)
-                Text(ComparePhoto.day(check.date))
+                Text(ComparePhoto.day(check))
                     .font(Style.text(15, relativeTo: .subheadline, bold: strong))
                     .foregroundStyle(strong ? Style.ink : Style.mute)
                     .lineLimit(1).fixedSize()
@@ -313,7 +310,9 @@ extension Growth.Comparison {
     /// „Wirkt größer als am 18. Dez.“ Nie ein Wort wie „unbedenklich“: Gleich groß oder kleiner ist keine Entwarnung.
     func sentence(_ date: String) -> String {
         switch trend {
-        case .growing: return T("spots.trend.growing", date)
+        // Kringel und Schätzungen hängen vom Abstand der Kamera ab: Nur eine Messung steht ohne Vorbehalt da.
+        case .growing: return T(basis == .measured ? "spots.trend.growing" : "spots.trend.growing.unsure", date)
+        case .returned: return T("spots.trend.returned")
         case .shrinking: return T("spots.trend.shrinking", date)
         case .stable: return T("spots.trend.stable", date)
         case .gone: return T("spots.trend.gone", date)

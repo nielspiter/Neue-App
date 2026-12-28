@@ -13,6 +13,7 @@ struct SpotsView: View {
     @Binding var letterFor: UUID?
     let onScan: () -> Void
     let onRecheck: (Spot) -> Void
+    let onRate: (Spot, SpotCheck) -> Void
     @State private var toDelete: Spot?
 
     /// Offene Stellen: was wächst zuerst, dann nach dem jüngsten Foto.
@@ -29,7 +30,7 @@ struct SpotsView: View {
     /// Ohne Fotoreihe: unveränderte, dann erledigte Stellen.
     private var quiet: [Spot] { open.filter { open.count > 1 && !Self.showsChange($0.trend) } + resolved }
 
-    static func showsChange(_ trend: Growth.Trend) -> Bool { trend == .growing || trend == .shrinking || trend == .gone }
+    static func showsChange(_ trend: Growth.Trend) -> Bool { trend == .growing || trend == .shrinking || trend == .gone || trend == .returned }
 
     var body: some View {
         NavigationStack {
@@ -64,7 +65,7 @@ struct SpotsView: View {
                 Button(T("spots.delete"), role: .destructive) { delete(spot) }
             } message: { _ in Text(T("spots.delete.message")) }
             .navigationDestination(item: $openSpot) { spot in
-                SpotDetailView(spot: spot, letterFor: $letterFor, onRecheck: { onRecheck(spot) })
+                SpotDetailView(spot: spot, letterFor: $letterFor, onRecheck: { onRecheck(spot) }, onRate: { onRate(spot, $0) })
             }
         }
     }

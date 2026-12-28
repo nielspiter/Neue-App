@@ -7,6 +7,18 @@ enum AppLanguage {
     /// Die Sprachen der ersten Fassung (koordination/SOLL.md, Nachtrag 04:30/04:40).
     static let codes = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 
+    /// Sprache nur für einen Abschnitt, z. B. die Mängelanzeige in der Sprache der Vermietung.
+    @TaskLocal static var scoped: String?
+
+    static func with<R>(_ code: String?, _ body: () throws -> R) rethrows -> R { try $scoped.withValue(code, operation: body) }
+
+    /// Sprache der Texte gerade jetzt (gewählt, für einen Abschnitt gesetzt oder die des iPhones).
+    static var currentCode: String {
+        if let code = scoped ?? selected() { return code }
+        let code = String((Bundle.main.preferredLocalizations.first ?? "en").prefix(2))
+        return codes.contains(code) ? code : "en"
+    }
+
     /// Gewählte Sprache oder nil für „Wie das iPhone“.
     static func selected(defaults: UserDefaults = .standard) -> String? {
         guard let code = defaults.string(forKey: key), codes.contains(code) else { return nil }
@@ -36,7 +48,7 @@ enum AppLanguage {
 
     /// Bundle mit den Texten der gewählten Sprache; ohne Wahl das normale Bundle (Sprache des iPhones).
     static var bundle: Bundle {
-        guard let code = selected(),
+        guard let code = scoped ?? selected(),
               let path = Bundle.main.path(forResource: code, ofType: "lproj"),
               let bundle = Bundle(path: path) else { return .main }
         return bundle
@@ -44,7 +56,7 @@ enum AppLanguage {
 
     /// Locale für Zahlen und Datum: gewählte Sprache mit der Region des iPhones, sonst die Locale des iPhones.
     static var locale: Locale {
-        guard let code = selected() else { return .current }
+        guard let code = scoped ?? selected() else { return .current }
         if let region = Locale.current.region?.identifier { return Locale(identifier: "\(code)_\(region)") }
         return Locale(identifier: code)
     }

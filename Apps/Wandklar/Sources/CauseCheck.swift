@@ -18,9 +18,11 @@ enum CauseCheck {
     struct Ranked: Equatable {
         let cause: Cause
         let percent: Int
+        /// Nur eine einzige Antwort und keine Ursache aus dem Foto: höchstens „möglich“.
+        var isThin = false
 
         /// Grobe Stufe statt scheinbar genauer Prozent (Messlatte A7, Soll F5).
-        var level: Likelihood { Likelihood(percent: percent) }
+        var level: Likelihood { isThin && percent >= 45 ? .possible : Likelihood(percent: percent) }
     }
 
     enum Likelihood: String {
@@ -82,11 +84,24 @@ enum CauseCheck {
         let positive = scores.mapValues { max($0, 0) }.filter { $0.value > 0 }
         let total = positive.values.reduce(0, +)
         guard total > 0 else { return [] }
+        let thin = aiTotal <= 0 && answers.values.filter { $0 == .yes }.count < 2
         var ranked = positive
-            .map { Ranked(cause: $0.key, percent: Int(($0.value / total * 100).rounded())) }
+            .map { Ranked(cause: $0.key, percent: Int(($0.value / total * 100).rounded()), isThin: thin) }
             .filter { $0.percent > 0 }
         ranked.sort { $0.percent != $1.percent ? $0.percent > $1.percent : order($0.cause) < order($1.cause) }
         return ranked
+    }
+
+    /// Fragen, bei denen schon ein Ja auf Wasser aus dem Bau hinweist: größer nach Regen, unten an der Wand mit Salzrand.
+    static let waterSigns = ["after_rain", "floor_level"]
+
+    /// Deuten Foto oder Antworten auf ein Leck oder Feuchte von unten? Dann hilft Entfernen nicht, die Quelle müssen Fachleute finden.
+    /// Zählt, wenn eine dieser Ursachen vorn steht, beide zusammen mindestens 40 % haben oder ein klares Zeichen mit Ja beantwortet ist.
+    static func pointsToWater(ai: [CauseEstimate], answers: [String: Answer]) -> Bool {
+        if waterSigns.contains(where: { answers[$0] == .yes }) { return true }
+        let ranked = rank(ai: ai, answers: answers), water: Set<Cause> = [.leak, .risingDamp]
+        if let top = ranked.first, water.contains(top.cause) { return true }
+        return ranked.filter { water.contains($0.cause) }.reduce(0) { $0 + $1.percent } >= 40
     }
 
     private static func order(_ cause: Cause) -> Int { Cause.allCases.firstIndex(of: cause) ?? 99 }

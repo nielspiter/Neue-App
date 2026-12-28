@@ -15,13 +15,12 @@ struct WandklarApp: App {
     @AppStorage("core.stage") private var stage = 0
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoMold", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         ScreenshotSupport.seedAnswersIfRequested()
         _ = AppLanguage.atLaunch
         // Liegen gebliebene PDFs (Name, Adresse) nach einem Absturz entfernen.
         DefectPDF.removeFiles()
         UNUserNotificationCenter.current().delegate = NotificationTap.shared
-        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
+        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: ScreenshotSupport.demoResult())
         AppLanguage.applyToCore()
         _core = State(initialValue: services)
     }

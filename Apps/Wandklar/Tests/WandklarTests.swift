@@ -381,8 +381,8 @@ final class WandklarTests: XCTestCase {
 
     /// Feuer, empfindliche Menschen und Mischen von Reinigern stehen immer dabei, auch wenn die KI nichts dazu sagt.
     func testGuideAlwaysCarriesSafetyNotes() {
-        XCTAssertEqual(Rules.removalSafetyNotes.count, 4)
-        XCTAssertEqual(Set(Rules.removalSafetyNotes), [T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix"), T("guide.material")])
+        XCTAssertEqual(Rules.removalSafetyNotes.count, 5)
+        XCTAssertEqual(Set(Rules.removalSafetyNotes), [T("guide.safety.gear"), T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix"), T("guide.material")])
         XCTAssertFalse(Rules.removalSafetyNotes.contains { $0.hasPrefix("guide.") })
     }
 

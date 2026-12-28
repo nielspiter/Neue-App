@@ -12,7 +12,7 @@ und nicht wissen, ob sie lüften, putzen, den Vermieter informieren oder eine Fa
 | Bundle-ID | `com.nielspiter.wandklar` |
 | Proxy-ID | `mold` (`proxy/src/recipes/mold.ts`) |
 | Abos | `wandklar.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wandklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
-| Gratis | 3 Befunde; Nachkontrollen gespeicherter Stellen sind frei (`Recipe.scanConfig`, `isFreeOfCharge`); alles andere ohne Abo |
+| Gratis | 3 Befunde; Nachkontrollen ausgewerteter Stellen und ein nachgefordertes Foto je Befund sind frei (`Recipe.scanConfig`, `isFreeOfCharge`); alles andere ohne Abo |
 | Aufbau | Eigene Leiste mit fünf gleich ruhigen Einträgen (`WandTabBar`), eigene Begrüßung (`WelcomePage`), dann zwei Fragen ohne Kästen (`QuestionsPage`, Antwort eingekringelt), eigene Bezahlseite (`MurentoPaywall` über den Kern-Baustein `paywallPage`), Analyse ohne Scan-Strahl (`.calm`) |
 | Farben | Grund weiß / dunkel `#0B0B0F`, Tinte `#0F1217`, blassblaue Fläche `#EFF4F9` für Eingaben und Zweitknöpfe, Himmelblau `#0EA5E9` nur für den Kringel. Orange nur „wirkt größer / bald handeln“, rote Fläche nur Warnung und Fachleute. Keine Karten, keine Schatten, kein Verlauf |
 | Markenzeichen | Der **Kringel**: Der Nutzer umfährt den Fleck mit dem Finger. Er ist Funktion, nicht Zierde: Er entscheidet den Größenvergleich. Das Foto steht randlos mit klarer Unterkante; zwischen dem alten (gestrichelt) und dem neuen Kringel ist der Zuwachs zart blau. In Listen steht nur der ausgeschnittene Fleck. Sonst heißt er „das ist gemeint“: angetippter Raum, gewählte Antwort (Haushalt, Wohnen, Ursachen), nächste Lüftzeit, offene Stellen im Profil |
@@ -40,7 +40,7 @@ und nicht wissen, ob sie lüften, putzen, den Vermieter informieren oder eine Fa
 - **Wohnklima:** Hygrometer-Werte eintragen; Bewertung, Taupunkt und geschätzte Feuchte an einer kalten Ecke
   (ab 80 % Schimmelgefahr), Verlauf mit Wohlfühlbereich 40–60 %.
 - **Mängelanzeige an den Vermieter:** fertiger Text mit Ort, Beschreibung, erstem Datum, Anzahl Fotos, Entwicklung
-  und Frist (7/14/21 Tage) zum Anpassen und Teilen als Text oder PDF; „als gemeldet“ markieren. Wachstum steht nur darin,
+  und Frist (7/14/21 Tage, bei Wasserschaden 3/7/14) in wählbarer Sprache, mit Absender und Empfänger, zum Anpassen und Teilen als Text oder PDF; „als gemeldet“ markieren. Wachstum steht nur darin,
   wenn Messungen oder Umrisse es zeigen; über Lüften und Heizen behauptet der Brief nichts.
 - **Fahrplan je Stelle:** Foto → Ursache prüfen → Lüftungsplan → entfernen *oder* Fachleute → Vermieter (nur Mieter)
   → Nachkontrolle → abschließen.
@@ -53,9 +53,17 @@ Verlauf einer Stelle über die Zeit.
   Personen im Haushalt (Kinder, Asthma/Allergie, Schwangerschaft, schwaches Immunsystem) und ohne Hinweis auf Leck
   oder aufsteigende Feuchte (Schimmelleitfaden des Umweltbundesamts). Sonst „Fachleute nötig“, auch wenn die KI
   etwas anderes meint. Ebenso, wenn die Tiefe unklar, das Foto unsicher oder die Frage „Wer wohnt hier?“ unbeantwortet ist.
-- Bei jeder Anleitung stehen fest dabei: Brandgefahr bei Alkohol, empfindliche Menschen aus dem Raum, Reiniger nie mischen.
+- **Eine Entscheidungsstelle:** `RemovalDecision` führt Foto, frühere Fotos, Antworten im Ursachen-Check, Wiederkehr, Haushalt und offene
+  Auswertungen zusammen. Befund, Stelle, Fahrplan, Anleitung, Start, Rückfrage und Brief lesen nur sie; die strengste Angabe gewinnt.
+  Getestet mit allen 19.683 Antwort-Kombinationen.
+- Wieder aufgetauchte Stellen („Wieder da“) brauchen immer Fachleute. Verglichen wird mit dem vorigen und dem ersten Foto, das strengere Urteil gilt;
+  wächst eine Stelle, bietet die App das Abschließen nicht an.
+- Aufnahmedatum: aus dem Foto gelesen oder erfragt, änderbar. Ein nicht bestätigtes Datum steht nie als Aufnahmedatum im Brief oder PDF.
+- Ohne Dienst-Adresse gibt es kein Beispiel-Ergebnis zum eigenen Foto, sondern die Meldung „zurzeit nicht möglich“.
+- Bei jeder Anleitung stehen fest dabei: FFP2-Maske, Handschuhe, Schutzbrille, Brandgefahr bei Alkohol, empfindliche Menschen aus dem Raum, Reiniger nie mischen.
 - Reihenfolge auf jedem Befund und jeder Stelle: Dringlichkeit, dann der nächste Schritt (`Rules.nextStep`), dann „Heute tun“. Sind Fachleute nötig,
-  steht der Weg zu ihnen (Miete: Vermietung schriftlich; Eigentum: anrufen) immer in „Heute tun“, bei Wasserschaden als Zweites.
+  steht der Weg zu ihnen (Miete: Vermietung schriftlich; Eigentum: anrufen) immer in „Heute tun“; bei Wasserschaden steht davor Wasser, Strom und Notdienst,
+  und zur Miete heißt es: sofort anrufen, dann schriftlich.
 - Risse: immer der Satz, dass ein Foto die Tiefe nicht zeigt und wann eine Fachperson für Bauschäden kommen muss, auch bei „Beobachten“.
 - „Prüfen“ zeigt groß die wichtigste Stelle: zuerst was nicht warten kann, dann was wächst, dann was fällig ist (`HomeHero`).
 - Kein Rat, den Fleck anzufassen, zu wischen oder zu riechen; keine Entwarnung.
@@ -87,6 +95,8 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 | `app`, `locale`, `region` | App-Kennung, Sprache und Land der App | Antwort in der richtigen Sprache und Rechtslage |
 | `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
 | `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |
+| `services` | Kennung des KI-Dienstes, dem der Nutzer zugestimmt hat | der Vermittler nutzt nur diesen Dienst |
+| `user_correction` | nur zusammen mit „Frag nach“ und nur, wenn die App vom Selbst-Entfernen abrät: ein fester englischer Satz mit dieser Entscheidung, ohne Gründe und ohne Angaben zum Haushalt | die Antwort soll der App nicht widersprechen |
 | `user_question` | nur, wenn der Nutzer im Ergebnis „Frag nach“ nutzt (höchstens 280 Zeichen, dieselben Fotos erneut) | Antwort auf die Rückfrage |
 | `housing` | Miete, Eigentumswohnung oder Haus aus dem Fragebogen | wer zuständig ist |
 | `sensitive` | nur, wenn angegeben: Kleinkinder, Lungenleiden, Schwangerschaft, schwache Abwehr | strengere Empfehlung (nie Entwarnung) |
@@ -94,8 +104,9 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 
 Belegt am gebauten Stand: `Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht sie Feld für Feld mit dieser Liste.
 
-Nicht gesendet: Umrisse, frühere Flächen, Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere Ergebnisse, Fotos aus dem Verlauf,
-Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
+Nicht gesendet: Umrisse, frühere Flächen, Name, Adresse, Absender- und Empfänger-Angaben für Briefe und PDFs, Aufnahmedatum, frühere Ergebnisse, Antworten im
+Ursachen-Check, schon ausgewertete Fotos aus dem Verlauf, Kaufdaten. Ein ohne Netz gespeichertes Foto geht erst zur Auswertung,
+wenn der Nutzer an der Stelle „Jetzt auswerten“ tippt. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
 und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos
 in Fehlerprotokolle schreibt.
 

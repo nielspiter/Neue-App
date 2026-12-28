@@ -11,27 +11,22 @@ struct RootView: View {
     @AppStorage(AppLanguage.key) private var language = ""
     /// Bleibt beim Sprachwechsel (die App wird dann neu gezeichnet) auf dem offenen Bereich.
     @SceneStorage("wandklar.tab") private var tab = "home"
-    @State private var showScan = false
-    /// Stelle, die gerade erneut fotografiert wird.
-    @State private var scanTarget: Spot?
+    @State private var scan: ScanRequest?
+    /// Foto, dessen Auswertung gescheitert ist: Nach dem Schließen fragt die App, wohin es soll.
+    @State private var keptWaiting: KeptPhoto?
+    @State private var kept: KeptPhoto?
     @State private var openSpot: Spot?
     /// Mängelanzeige nach dem Speichern: erst merken, dann öffnen, wenn die Prüfung ganz geschlossen ist (sonst zwei Seiten gleichzeitig).
     @State private var letterWaiting: UUID?
     @State private var letterFor: UUID?
-    /// Foto aus der Mediathek (Startseite „Aus Fotos wählen“), mit dem die Prüfung sofort beginnt.
-    @State private var presetPhoto: UIImage?
-    /// Raum, der beim ersten Start vor dem Foto gewählt wurde (geht als Angabe mit und ist beim Speichern vorgewählt).
-    @State private var presetRoom: Room?
-    /// Kringel und Messung der laufenden Prüfung: überstehen eine Rückfrage, nicht aber ein neues Foto.
-    @State private var draft = FindingDraft()
 
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                HomeView(onScanRoom: { startScan(nil, room: $0) }, onRecheck: { startScan($0) }, onOpen: { open($0) }, onPhoto: { startScan(nil, photo: $0) })
+                HomeView(onScanRoom: { startScan(nil, room: $0) }, onRecheck: { startScan($0) }, onOpen: { open($0) }, onPhoto: { startScan(nil, photo: $0, date: $1) })
                     .tag("home")
                     .toolbar(.hidden, for: .tabBar)
-                SpotsView(openSpot: $openSpot, letterFor: $letterFor, onScan: { startScan(nil) }, onRecheck: { startScan($0) })
+                SpotsView(openSpot: $openSpot, letterFor: $letterFor, onScan: { startScan(nil) }, onRecheck: { startScan($0) }, onRate: rate)
                     .tag("spots")
                     .toolbar(.hidden, for: .tabBar)
                 AirView()
@@ -69,29 +64,11 @@ struct RootView: View {
             }
             ScreenshotSupport.scrollToBottomIfRequested()
         }
-        .fullScreenCover(isPresented: $showScan, onDismiss: scanClosed) {
-            ScanFlowView<MoldAnalysis, AnyView>(
-                config: AppRecipe.scanConfig(spot: scanTarget, room: presetRoom),
-                presetImages: presetPhoto.map { [$0] } ?? [],
-                // Nachkontrollen sind über `isFreeOfCharge` in der ScanFlowConfig frei (siehe Recipe.scanConfig).
-                countsAsScan: { $0.isUsable },
-                onClose: { showScan = false }
-            ) { scan in
-                AnyView(FindingResultView(
-                    images: scan.images, analysis: ScreenshotSupport.adapted(scan.output, isDemo: scan.isDemo, target: scanTarget), isDemo: scan.isDemo, target: scanTarget, presetRoom: presetRoom,
-                    draft: draft, captureID: scan.captureID, onRetake: scan.retake,
-                    question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask,
-                    onLetter: { letterWaiting = $0.id },
-                    onDone: { spot in
-                        scan.close()
-                        if let spot { open(spot) }
-                    }
-                )
-                .id("\(scan.captureID)\(scan.question ?? "")"))
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .fullScreenCover(item: $scan, onDismiss: scanClosed) { request in
+            ScanSheet(request: request, onKeep: { keptWaiting = $0 }, onLetter: { letterWaiting = $0.id }, onOpen: { open($0) }, onClose: { scan = nil })
         }
-        .reviewPrompt(core: core, isBusy: showScan)
+        .sheet(item: $kept) { photo in KeepPhotoSheet(photo: photo) { open($0) } }
+        .reviewPrompt(core: core, isBusy: scan != nil)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
@@ -109,18 +86,20 @@ struct RootView: View {
     }
 
     private func scanClosed() {
-        scanTarget = nil
-        presetPhoto = nil
-        presetRoom = nil
+        kept = keptWaiting
+        keptWaiting = nil
         letterFor = letterWaiting
         letterWaiting = nil
     }
 
-    private func startScan(_ spot: Spot?, photo: UIImage? = nil, room: Room? = nil) {
-        scanTarget = spot
-        presetPhoto = photo
-        presetRoom = room
-        showScan = true
+    private func startScan(_ spot: Spot?, photo: UIImage? = nil, date: PhotoDate? = nil, room: Room? = nil) {
+        scan = ScanRequest(target: spot, photo: photo, date: date, room: room)
+    }
+
+    /// Auswertung eines ohne Netz gespeicherten Fotos nachholen.
+    private func rate(_ spot: Spot, _ check: SpotCheck) {
+        guard let image = check.photo.flatMap(UIImage.init(data:)) else { return }
+        scan = ScanRequest(target: spot, photo: image, date: check.photoDate, rating: check)
     }
 
     /// Angetippte Mitteilung: Kontrollfoto → die Stelle, Lüften → der Lüftungsplan.

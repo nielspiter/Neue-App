@@ -24,6 +24,12 @@ struct CauseCheckView: View {
                     ForEach(Array(CauseCheck.questions.enumerated()), id: \.element.id) { index, question in
                         questionCard(index: index, question: question)
                     }
+                    if ranked.isEmpty, !answers.isEmpty {
+                        ReportCard(title: T("cc.result")) {
+                            Text(T("spot.causes.none")).font(theme.font(.subheadline)).foregroundStyle(Style.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                     if !ranked.isEmpty {
                         ReportCard(title: T("cc.result")) {
                             CauseBars(ranked: ranked)
@@ -118,6 +124,22 @@ struct LetterView: View {
     @State private var showPreview = false
     @AppStorage(DefectPDF.senderNameKey) private var senderName = ""
     @AppStorage(DefectPDF.senderAddressKey) private var senderAddress = ""
+    @AppStorage(DefectPDF.recipientKey) private var recipient = ""
+    /// Sprache des Briefs; Beschriftungen der Seite bleiben in der Sprache der App.
+    @State private var language = ""
+    /// Sprache, in der der Text gerade steht.
+    @State private var written = ""
+    /// Trotz fehlender Angaben weiter: Der Nutzer hat die Warnung gesehen.
+    @State private var acceptsGaps = false
+    @State private var warnFor: Share?
+
+    private enum Share: String, Identifiable { case pdf, text; var id: String { rawValue } }
+
+    private var isWater: Bool { spot.kind == .waterDamage }
+    private var missing: [String] {
+        AppLanguage.with(language) { DefectLetter.missingFields(name: senderName, address: senderAddress, recipient: recipient, text: text) }
+    }
+    private var mustWarn: Bool { !missing.isEmpty && !acceptsGaps }
 
     var body: some View {
         NavigationStack {
@@ -125,15 +147,7 @@ struct LetterView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(T("letter.intro.sub")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
-                    Picker(T("letter.deadline"), selection: $deadlineDays) {
-                        Text(T("letter.days", "7")).tag(7)
-                        Text(T("letter.days", "14")).tag(14)
-                        Text(T("letter.days", "21")).tag(21)
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: deadlineDays) { old, new in
-                        text = DefectLetter.replacing(deadlineText(old), with: deadlineText(new), in: text)
-                    }
+                    options
                     TextEditor(text: $text)
                         .font(Style.text(16))
                         .foregroundStyle(Style.ink)
@@ -150,6 +164,8 @@ struct LetterView: View {
                             .textContentType(.name).textFieldStyle(.roundedBorder)
                         TextField(T("letter.sender.address"), text: $senderAddress, axis: .vertical)
                             .lineLimit(2...4).textContentType(.fullStreetAddress).textFieldStyle(.roundedBorder)
+                        TextField(T("letter.recipient"), text: $recipient, axis: .vertical)
+                            .lineLimit(2...5).textFieldStyle(.roundedBorder)
                         Text(T("letter.sender.note")).font(theme.font(.caption)).foregroundStyle(Style.mute)
                     }
                     if let pdf {
@@ -163,17 +179,21 @@ struct LetterView: View {
                         .buttonStyle(.chalkOutline)
                     } else {
                         Button {
-                            pdf = makePDF()
-                            Haptics.success()
+                            if mustWarn { warnFor = .pdf } else { createPDF() }
                         } label: {
                             Text(spot.checks.count == 1 ? T("letter.pdf.one") : T("letter.pdf", spot.checks.count))
                         }
                         .buttonStyle(.chalkPrimary)
                     }
-                    ShareLink(item: text) {
-                        Label(T("letter.share"), systemImage: "text.alignleft")
+                    if mustWarn {
+                        Button { warnFor = .text } label: { Label(T("letter.share"), systemImage: "text.alignleft") }
+                            .buttonStyle(.chalkOutline)
+                    } else {
+                        ShareLink(item: text) {
+                            Label(T("letter.share"), systemImage: "text.alignleft")
+                        }
+                        .buttonStyle(.chalkOutline)
                     }
-                    .buttonStyle(.chalkOutline)
                     if let photo = spot.latest?.photo, let image = UIImage(data: photo) {
                         ShareLink(item: Image(uiImage: image), preview: SharePreview(spot.title, image: Image(uiImage: image))) {
                             Label(T("letter.photo"), systemImage: "photo")
@@ -206,47 +226,119 @@ struct LetterView: View {
             }
             .onChange(of: text) { _, _ in pdf = nil; keep() }
             .onChange(of: senderName) { old, new in
-                text = DefectLetter.replacingLine(DefectLetter.signature(old), with: DefectLetter.signature(new), in: text)
+                AppLanguage.with(language) {
+                    text = DefectLetter.replacingLine(DefectLetter.signature(old), with: DefectLetter.signature(new), in: text)
+                }
                 pdf = nil
             }
+            .onChange(of: recipient) { _, _ in pdf = nil }
+            .onChange(of: language) { old, new in
+                guard !old.isEmpty, new != written else { return }
+                // Ein eigener Text wird nur nach Rückfrage durch die Fassung in der neuen Sprache ersetzt.
+                if text == build(in: written) { rebuild() } else { confirmRebuild = true }
+            }
+            .confirmationDialog(T("letter.gaps.title"), isPresented: Binding(get: { warnFor != nil }, set: { if !$0 { warnFor = nil } }),
+                                titleVisibility: .visible, presenting: warnFor) { share in
+                Button(share == .pdf ? T("letter.gaps.pdf") : T("letter.gaps.text")) {
+                    acceptsGaps = true
+                    if share == .pdf { createPDF() }
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: { _ in Text(T("letter.gaps.message", missing.map { T($0) }.joined(separator: ", "))) }
             .onDisappear {
                 DefectPDF.removeFiles()
                 try? spot.modelContext?.save()
             }
             .confirmationDialog(T("letter.rebuild"), isPresented: $confirmRebuild, titleVisibility: .visible) {
-                Button(T("letter.rebuild"), role: .destructive) { text = build() }
-                Button(T("common.cancel"), role: .cancel) {}
+                Button(T("letter.rebuild"), role: .destructive) { rebuild() }
+                Button(T("common.cancel"), role: .cancel) { language = written }
             } message: { Text(T("letter.rebuild.message")) }
             .onChange(of: senderAddress) { _, _ in pdf = nil }
         }
     }
 
+    /// Sprache und Frist, dazu Hinweise, die den Text betreffen.
+    @ViewBuilder private var options: some View {
+        if isWater { hint(T("letter.water")) }
+        Picker(T("letter.language"), selection: $language) {
+            ForEach(AppLanguage.codes, id: \.self) { Text(AppLanguage.nativeName($0)).tag($0) }
+        }
+        .tint(Style.ink)
+        if isMixed { hint(T("letter.mixed")) }
+        if spot.checks.contains(where: { !$0.isDateConfirmed }) { hint(T("letter.dates")) }
+        Picker(T("letter.deadline"), selection: $deadlineDays) {
+            ForEach(DefectLetter.deadlineChoices(water: isWater), id: \.self) { Text(T("letter.days", "\($0)")).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .onChange(of: deadlineDays) { old, new in
+            text = DefectLetter.replacing(deadlineText(old), with: deadlineText(new), in: text)
+        }
+    }
+
     /// Eigene Fassung wieder zeigen, mit neuer Frist ab heute; sonst der fertige Text zum Stand der Stelle.
     private func open() {
+        language = spot.letterLanguage.isEmpty ? AppLanguage.currentCode : spot.letterLanguage
+        written = language
+        deadlineDays = DefectLetter.suggestedDays(water: isWater)
         guard !spot.letterDraft.isEmpty else { text = build(); return }
-        deadlineDays = spot.letterDays
-        text = DefectLetter.replacing(spot.letterDeadline, with: deadlineText(spot.letterDays), in: spot.letterDraft)
+        if DefectLetter.deadlineChoices(water: isWater).contains(spot.letterDays) { deadlineDays = spot.letterDays }
+        let draft = DefectLetter.replacing(spot.letterDeadline, with: deadlineText(deadlineDays), in: spot.letterDraft)
+        text = AppLanguage.with(written) {
+            DefectLetter.refreshingPhotos(in: draft, firstSeen: spot.first?.date ?? spot.createdAt,
+                                          confirmed: spot.first?.isDateConfirmed ?? false, count: spot.checks.count)
+        }
+    }
+
+    private func rebuild() {
+        written = language
+        text = build()
+    }
+
+    private func createPDF() {
+        pdf = makePDF()
+        Haptics.success()
+    }
+
+    /// Die Beschreibung stammt von der KI und bleibt in ihrer Sprache; steht der Brief in einer anderen, sagt die App das.
+    private var isMixed: Bool {
+        guard let analysis = spot.latestAnalysis else { return false }
+        return (analysis.languageRaw ?? AppLanguage.currentCode) != language
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).softCard(padding: 12)
     }
 
     /// Nur eigene Änderungen aufheben: Der unveränderte Text entsteht jedes Mal frisch aus den Fotos.
     private func keep() {
         spot.letterDraft = text == build() ? "" : text
         spot.letterDays = deadlineDays
+        spot.letterLanguage = written
         spot.letterDeadline = deadlineText(deadlineDays)
     }
 
     private func makePDF() -> URL? {
         let photos = spot.timeline.compactMap { check -> DefectPDF.Photo? in
             guard let data = check.photo, let image = UIImage(data: data) else { return nil }
-            return DefectPDF.Photo(image: image, date: check.date, areaCm2: check.areaCm2, measured: check.isMeasured)
+            return DefectPDF.Photo(image: image, date: check.date, areaCm2: check.areaCm2, measured: check.isMeasured,
+                                   dateConfirmed: check.isDateConfirmed)
         }
-        return DefectPDF.make(senderName: senderName, senderAddress: senderAddress, text: text, photos: photos,
-                              fileName: T("pdf.filename"))
+        return AppLanguage.with(written) {
+            DefectPDF.make(senderName: senderName, senderAddress: senderAddress, recipient: recipient, text: text, photos: photos,
+                           fileName: T("pdf.filename"))
+        }
     }
 
-    private func deadlineText(_ days: Int) -> String { DefectLetter.deadline(from: .now, days: days).longDay }
+    private func deadlineText(_ days: Int) -> String {
+        AppLanguage.with(written) { DefectLetter.deadline(from: .now, days: days).longDay }
+    }
 
-    private func build() -> String {
+    private func build() -> String { build(in: written) }
+
+    private func build(in code: String) -> String { AppLanguage.with(code) { letterText() } }
+
+    private func letterText() -> String {
         let analysis = spot.latestAnalysis
         let description = (analysis?.defectDescription.isEmpty == false ? analysis?.defectDescription : analysis?.finding.summary) ?? ""
         return DefectLetter.text(DefectLetter.Input(
@@ -257,8 +349,11 @@ struct LetterView: View {
             photoCount: spot.checks.count,
             comparison: spot.trendSinceFirst,
             lastSeen: spot.latest?.date ?? spot.createdAt,
-            areaCm2: spot.latest?.areaCm2 ?? 0,
-            areaMeasured: spot.latest?.isMeasured ?? false,
+            firstSeenConfirmed: spot.first?.isDateConfirmed ?? false,
+            lastSeenConfirmed: spot.latest?.isDateConfirmed ?? false,
+            returned: spot.isReturned,
+            areaCm2: spot.latestRated?.areaCm2 ?? 0,
+            areaMeasured: spot.latestRated?.isMeasured ?? false,
             deadlineDays: deadlineDays,
             senderName: senderName,
             moldSuspected: analysis.map(Rules.moldSuspected) ?? false

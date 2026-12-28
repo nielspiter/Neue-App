@@ -4,6 +4,14 @@ Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: �
 Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
+## Stand 28.12.2026 (Mängel der Nachprüfung vom 27.12.)
+
+- Eine Entscheidungsstelle zum Selbst-Entfernen: `Sources/RemovalDecision.swift`. Alle Ansichten und die Rückfrage lesen nur sie.
+- Fotos kommen nur noch über `Sources/SpotStore.swift` in den Verlauf: mit Befund, ohne Befund (kein Netz) und beim Nachholen.
+- Aufnahmedatum (`Sources/PhotoDate.swift`) aus dem Foto oder erfragt; ältere Fotos gelten als nicht bestätigt („?“ am Datum).
+- Ohne Dienst-Adresse kein Beispiel-Ergebnis mehr (nur Debug-Bildschirmfotos). Ein nachgefordertes Foto ist frei.
+- Vor dem Hochladen: Rezept `mold.ts` dieses Zweigs veröffentlichen (Sammelzweig hat die alte Fassung) und prüfen, dass der Bau die Dienst-Adresse trägt.
+
 ## Stand 24.12.2026 (Prüfrunde)
 
 - Sicherheit: Sah ein früheres Foto nach Fachleuten aus, bleibt die Selbst-Anleitung zu (`Rules.earlierNeedsProfessional`). Messfelder starten leer.

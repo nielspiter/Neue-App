@@ -22,7 +22,7 @@ struct HomeView: View {
     let onRecheck: (Spot) -> Void
     let onOpen: (Spot) -> Void
     /// Foto aus der Mediathek: startet die Prüfung direkt mit diesem Bild.
-    let onPhoto: (UIImage) -> Void
+    let onPhoto: (UIImage, PhotoDate?) -> Void
 
     private var open: [Spot] { spots.filter { !$0.isResolved } }
     private var hero: Spot? { HomeHero.pick(spots, sensitive: AppRecipe.isSensitive) }
@@ -48,7 +48,7 @@ struct HomeView: View {
                 guard let item else { return }
                 Task {
                     if let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data) {
-                        onPhoto(image)
+                        onPhoto(image, PhotoDate.read(from: data))
                     } else {
                         photoFailed = true
                     }
@@ -64,7 +64,7 @@ struct HomeView: View {
     @ViewBuilder private func wall(_ spot: Spot) -> some View {
         let timeline = spot.timeline
         let latest = timeline.last
-        let before = timeline.count >= 2 ? timeline[timeline.count - 2] : nil
+        let before = spot.strictest?.base
         let comparable = Self.comparable(before, latest)
         Button { onOpen(spot) } label: {
             WallPicture(image: latest?.photo.flatMap(UIImage.init(data:)), outline: latest?.outline, old: comparable ? before?.outline : nil, kind: spot.kind,
@@ -75,7 +75,7 @@ struct HomeView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(T("a11y.wall", spot.title))
         if let latest, latest.outline != nil {
-            KringelLegend(old: comparable ? before.map { ComparePhoto.day($0.date) } : nil, now: ComparePhoto.day(latest.date)).padding(.top, 14)
+            KringelLegend(old: comparable ? before.map { ComparePhoto.day($0) } : nil, now: ComparePhoto.day(latest)).padding(.top, 14)
         }
         PageTitle(text: Self.headline(spot, openCount: open.count, sensitive: AppRecipe.isSensitive)).padding(.top, 14)
         if let level = HomeHero.urgency(spot, sensitive: AppRecipe.isSensitive) {
@@ -119,6 +119,7 @@ struct HomeView: View {
         switch HomeHero.reason(spot, sensitive: sensitive) {
         case .growing: return T(spot.kind == .crack ? "home.hero.growing.crack" : "home.hero.growing", spot.room.inRoom)
         case .now: return T("home.hero.now", spot.room.inRoom)
+        case .returned: return T("home.hero.returned", spot.room.inRoom)
         case .due: return T("home.hero.due", spot.room.inRoom)
         case .watching: return openCount == 1 ? T("home.head.watching.one") : T("home.head.watching", "\(openCount)")
         }

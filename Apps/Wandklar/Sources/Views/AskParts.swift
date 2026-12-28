@@ -8,6 +8,8 @@ struct AnswerCard: View {
     @Environment(\.theme) private var theme
     let question: String
     let answer: String
+    /// Die App rät vom Selbst-Entfernen ab: Das steht vor jeder Antwort der KI.
+    var isBlocked = false
 
     var body: some View {
         Group {
@@ -16,6 +18,10 @@ struct AnswerCard: View {
                     .font(theme.font(.subheadline, weight: .semibold))
                     .foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
+                if isBlocked {
+                    Text(T("ask.blocked")).font(Style.heading(17)).foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(answer)
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
@@ -24,6 +30,13 @@ struct AnswerCard: View {
         }
         .softCard()
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension AskCard {
+    /// Vorschläge zum Antippen. Die Frage nach dem Selbst-Entfernen steht nur dort, wo die App es erlaubt.
+    static func suggestions(_ decision: RemovalDecision) -> [String] {
+        (decision.allowsSelfRemoval ? [T("ask.suggest.1")] : []) + [T("ask.suggest.2"), T("ask.suggest.3")]
     }
 }
 

@@ -1,6 +1,12 @@
 import SwiftUI
 import PhotoCore
 
+/// Entscheidung der App zu einer Rückfrage („nicht selbst entfernen“). Der Vermittler reicht dieses Feld als feststehende Angabe weiter.
+final class AskNote {
+    static let contextKey = "user_correction"
+    var text: String?
+}
+
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
 enum AppRecipe {
     static let appID = "mold"
@@ -68,7 +74,7 @@ enum AppRecipe {
     static let coreTextKeys = [
         "consent.title", "consent.what.title", "consent.what.lead", "consent.details.text", "settings.delete.message",
         "capture.denied", "capture.unavailable", "capture.loadFailed", "error.offline", "error.rateLimited", "error.server",
-        "error.unreadable", "error.paused", "error.consentMissing", "disclaimer.medical", "paywall.unavailable",
+        "error.unreadable", "error.paused", "error.notConfigured", "error.consentMissing", "disclaimer.medical", "paywall.unavailable",
         "paywall.calm.free", "consent.fine", "consent.who.lead", "consent.stays.title",
         "consent.stays.lead", "quality.dark.tip", "quality.blurry.tip", "settings.cancel.help", "settings.cancel.helpFree",
         "settings.consent.none", "onboarding.price.free"
@@ -91,7 +97,9 @@ enum AppRecipe {
     /// - Parameters:
     ///   - spot: Stelle, die erneut fotografiert wird (für den Vergleich), sonst nil.
     ///   - room: beim ersten Start vorher gewählter Raum (nur ohne `spot`); geht wie bei Kontrollfotos als `room` mit.
-    static func scanConfig(spot: Spot?, room presetRoom: Room? = nil) -> ScanFlowConfig {
+    ///   - isFollowUp: Foto, um das die Auswertung selbst gebeten hat: Es kostet nichts und führt nie auf die Bezahlseite.
+    ///   - note: Entscheidung der App, die bei einer Rückfrage mitgeht.
+    static func scanConfig(spot: Spot?, room presetRoom: Room? = nil, isFollowUp: Bool = false, note: AskNote? = nil) -> ScanFlowConfig {
         let room = spot?.room ?? presetRoom
         return ScanFlowConfig(
             title: spot == nil ? T("scan.title") : T("scan.title.recheck"),
@@ -103,12 +111,14 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.room"), hint: T("scan.extra.room.hint"))
             ],
             // Nachkontrollen einer gespeicherten Stelle sind immer frei (Soll B6.4): der Fotoverlauf bleibt ohne Abo nutzbar.
-            isFreeOfCharge: spot != nil,
+            // Eine Stelle, deren Foto noch nie ausgewertet wurde, ist keine Nachkontrolle: Ihre erste Einschätzung zählt.
+            isFreeOfCharge: isFollowUp || spot?.latestAnalysis != nil,
             // Das letzte Foto der Stelle liegt halb durchscheinend über der Kamera: gleicher Abstand, gleicher Winkel.
-            referenceImages: (spot?.latest?.photo).flatMap(UIImage.init(data:)).map { [$0] } ?? [],
+            referenceImages: isFollowUp ? [] : (spot?.latest?.photo).flatMap(UIImage.init(data:)).map { [$0] } ?? [],
             context: {
                 var values = AppRecipe.context(answers: OnboardingStore.load())
                 if let room { values["room"] = room.aiName }
+                if let note = note?.text { values[AskNote.contextKey] = note }
                 // Die alte Fläche geht bewusst nicht mit: Sie würde die neue Schätzung in ihre Richtung ziehen.
                 return values
             }
@@ -137,11 +147,8 @@ enum AppRecipe {
     static var isSensitive: Bool { Rules.isSensitive(OnboardingStore.load()) }
     static var householdKnown: Bool { Rules.householdKnown(OnboardingStore.load()) }
 
-    /// Darf die Anleitung zum Selbst-Entfernen gezeigt werden (Regeln der App mit den Angaben aus dem Profil)?
-    /// `earlier`: Befunde früherer Fotos derselben Stelle.
-    static func mayRemoveSelf(_ analysis: MoldAnalysis, earlier: [MoldAnalysis] = []) -> Bool {
-        Rules.diyRemovalAllowed(analysis, sensitive: isSensitive, householdKnown: householdKnown, earlier: earlier)
-    }
+    /// Die Entscheidung zum Selbst-Entfernen mit den Angaben aus dem Profil.
+    static func decision(for spot: Spot) -> RemovalDecision? { spot.decision(sensitive: isSensitive, householdKnown: householdKnown) }
 
     static var badges: [Badge] { [
         Badge(id: "first_spot", title: T("badge.first_spot"), detail: T("badge.first_spot.d"), systemImage: "viewfinder"),

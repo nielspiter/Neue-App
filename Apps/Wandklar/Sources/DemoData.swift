@@ -53,6 +53,17 @@ enum ScreenshotSupport {
         OnboardingStore.save(answers)
     }
 
+    /// Beispiel-Ergebnis nur für die eigenen Bildschirmfotos (Debug-Bau mit Startargument). Jeder andere Bau ohne Dienst-Adresse
+    /// meldet ehrlich „zurzeit nicht möglich“, statt ein erfundenes Ergebnis zum Foto des Nutzers zu zeigen.
+    nonisolated static func demoResult(defaults: UserDefaults = .standard) -> Data? {
+        #if DEBUG
+        guard defaults.bool(forKey: "shotScan"), defaults.bool(forKey: "seedDemo") else { return nil }
+        return Bundle.main.url(forResource: "DemoMold", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        #else
+        return nil
+        #endif
+    }
+
     static func demoAnalysis() -> MoldAnalysis? {
         guard let url = Bundle.main.url(forResource: "DemoMold", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
@@ -105,7 +116,7 @@ enum ScreenshotSupport {
         let calendar = Calendar.current
         func daysAgo(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: .now) ?? .now }
         func add(_ analysis: MoldAnalysis, photo: String, days: Int, outline: Outline, to spot: Spot) {
-            let check = SpotCheck(analysis: analysis, photo: DemoPhoto.data(photo), date: daysAgo(days), outline: outline)
+            let check = SpotCheck(analysis: analysis, photo: DemoPhoto.data(photo), date: daysAgo(days), outline: outline, dateSource: .camera)
             context.insert(check)
             check.spot = spot
         }

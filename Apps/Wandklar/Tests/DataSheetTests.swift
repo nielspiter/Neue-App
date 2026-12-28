@@ -47,6 +47,12 @@ final class DataSheetTests: XCTestCase {
         Recorder.requests = []
         Recorder.status = 400
         Recorder.answer = Data("{}".utf8)
+        if let service = AppRecipe.config.aiService { AIConsent.give(for: service) }
+    }
+
+    override func tearDown() {
+        AIConsent.withdraw()
+        super.tearDown()
     }
 
     private func client() -> AnalysisClient {
@@ -54,12 +60,13 @@ final class DataSheetTests: XCTestCase {
         config.protocolClasses = [Recorder.self]
         return AnalysisClient(appID: AppRecipe.appID,
                               proxy: ProxyConfig(baseURL: URL(string: "https://vermittler.example")!, sharedSecret: "test-secret"),
+                              consentService: AppRecipe.config.aiService,
                               session: URLSession(configuration: config))
     }
 
     /// Erlaubte Felder laut Datenblatt.
-    private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
-    private let allowedContext: Set<String> = ["description", "user_question", "housing", "sensitive", "room"]
+    private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images", "services"]
+    private let allowedContext: Set<String> = ["description", "user_question", "housing", "sensitive", "room", "user_correction"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
 
     private func checkAnalysisRequest(expectImages: Int, file: StaticString = #filePath, line: UInt = #line) throws -> [String: String] {
@@ -110,6 +117,37 @@ final class DataSheetTests: XCTestCase {
         XCTAssertNil(sent["previous_area"])
         // Die eigene Bezeichnung der Stelle und Messwerte vom Hygrometer gehen nie mit.
         XCTAssertFalse(sent.values.contains { $0.contains("Muster") })
+    }
+
+    /// Der Aufbau ist derselbe wie in der App: Der Dienst, dem zugestimmt wurde, geht als `services` mit.
+    func testServicesNameTheConsentedServiceOnly() async throws {
+        let service = try XCTUnwrap(AppRecipe.config.aiService)
+        _ = try? await client().analyze(MoldAnalysis.self, imagesJPEG: [image], context: [:])
+        let body = try XCTUnwrap(Recorder.requests.first?.body)
+        let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+        XCTAssertEqual(json["services"] as? [String], [service.id])
+        Recorder.requests = []
+        AIConsent.withdraw()
+        _ = try? await client().analyze(MoldAnalysis.self, imagesJPEG: [image], context: ["description": UUID().uuidString])
+        XCTAssertTrue(Recorder.requests.isEmpty)
+    }
+
+    /// N8: Bei gesperrter Anleitung geht die Entscheidung mit, ohne Angaben über den Haushalt.
+    func testQuestionCarriesTheDecision() async throws {
+        let demo = try JSONDecoder().decode(MoldAnalysis.self, from: Data(contentsOf: XCTUnwrap(
+            Bundle.main.url(forResource: "DemoMold", withExtension: "json"))))
+        let note = AskNote()
+        let config = AppRecipe.scanConfig(spot: nil, note: note)
+        XCTAssertNil(config.context()[AskNote.contextKey])
+        note.text = RemovalDecision(.init(analysis: demo, sensitive: true)).noteForAI
+        var context = config.context()
+        context["user_question"] = "Kann ich das selbst entfernen? \(UUID().uuidString)"
+        _ = try? await client().analyze(MoldAnalysis.self, imagesJPEG: [image], context: context)
+        let sent = try checkAnalysisRequest(expectImages: 1)
+        let text = try XCTUnwrap(sent[AskNote.contextKey])
+        XCTAssertTrue(text.contains("no do-it-yourself removal"))
+        XCTAssertLessThanOrEqual(text.count, 300)
+        for word in ["child", "asthma", "pregnan", "household"] { XCTAssertFalse(text.lowercased().contains(word)) }
     }
 
     func testContextFromAnswersHasOnlyHousingAndSensitive() {

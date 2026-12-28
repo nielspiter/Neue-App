@@ -72,6 +72,11 @@ enum DefectLetter {
         /// Vergleich des ersten mit dem letzten Foto; nil bei nur einem Foto.
         var comparison: Growth.Comparison?
         var lastSeen: Date = .now
+        /// Aufnahmedatum bestätigt; sonst nennt der Brief nur, wann das Foto gespeichert wurde.
+        var firstSeenConfirmed: Bool = true
+        var lastSeenConfirmed: Bool = true
+        /// Die Stelle war zwischendurch weg.
+        var returned: Bool = false
         var areaCm2: Double
         /// Fläche selbst gemessen (sonst nur grob aus Fotos).
         var areaMeasured: Bool = false
@@ -96,8 +101,7 @@ enum DefectLetter {
             "",
             T("letter.intro", place),
             input.description,
-            input.photoCount > 1 ? T("letter.seen", input.firstSeen.longDay, "\(input.photoCount)")
-                                 : T("letter.seen.one", input.firstSeen.longDay)
+            seenLine(firstSeen: input.firstSeen, confirmed: input.firstSeenConfirmed, count: input.photoCount)
         ]
         if input.areaCm2 > 0 {
             parts.append(input.areaMeasured ? T("letter.size.measured", AreaText.value(input.areaCm2))
@@ -120,13 +124,48 @@ enum DefectLetter {
 
     /// Nur was die eigenen Fotos hergeben. Ob gelüftet und geheizt wurde, weiß die App nicht und schreibt es deshalb nicht.
     private static func trendLine(_ input: Input) -> String? {
-        guard let comparison = input.comparison, comparison.basis != .none, comparison.trend != .gone else { return nil }
+        if input.returned { return T("letter.trend.returned") }
+        // Ein ungeprüftes Datum steht nie als Tatsache im Brief.
+        guard input.firstSeenConfirmed, input.lastSeenConfirmed else { return nil }
+        guard let comparison = input.comparison, comparison.basis != .none, comparison.trend != .gone, comparison.trend != .returned else { return nil }
         let from = input.firstSeen.longDay, to = input.lastSeen.longDay
         // Aus zwei groben Schätzungen wird im Brief kein Wachstum, nur aus Messungen oder gezogenen Umrissen.
         if comparison.trend == .growing, comparison.basis != .estimate {
             return comparison.basis == .measured ? T("letter.trend.measured", from, to) : T("letter.trend.growing", from, to)
         }
         return input.areaCm2 > 0 ? T("letter.trend.still", to) : nil
+    }
+
+    static func seenLine(firstSeen: Date, confirmed: Bool, count: Int) -> String {
+        guard count > 1 else { return T(confirmed ? "letter.seen.one" : "letter.seen.one.saved", firstSeen.longDay) }
+        return T(confirmed ? "letter.seen" : "letter.seen.saved", firstSeen.longDay, "\(count)")
+    }
+
+    /// Gesicherter Entwurf: Der Satz zu Datum und Anzahl der Fotos stammt vom Tag des Entwurfs und wird auf den heutigen Stand gebracht.
+    /// Hat jemand den Satz selbst umgeschrieben, bleibt er stehen.
+    static func refreshingPhotos(in text: String, firstSeen: Date, confirmed: Bool, count: Int) -> String {
+        let patterns = ["letter.seen.one", "letter.seen.one.saved", "letter.seen", "letter.seen.saved"].map { key in
+            "^" + NSRegularExpression.escapedPattern(for: T(key))
+                .replacingOccurrences(of: "%(1\\\\\\$|2\\\\\\$)?@", with: ".{1,40}", options: .regularExpression) + "$"
+        }
+        var lines = text.components(separatedBy: "\n")
+        guard let index = lines.firstIndex(where: { line in patterns.contains { line.range(of: $0, options: .regularExpression) != nil } }) else { return text }
+        lines[index] = seenLine(firstSeen: firstSeen, confirmed: confirmed, count: count)
+        return lines.joined(separator: "\n")
+    }
+
+    /// Wählbare Fristen; bei Wasserschaden kürzer, weil jeder Tag zählt.
+    static func deadlineChoices(water: Bool) -> [Int] { water ? [3, 7, 14] : [7, 14, 21] }
+    static func suggestedDays(water: Bool) -> Int { water ? 3 : 14 }
+
+    /// Angaben, die vor dem Verschicken noch fehlen (Schlüssel der Feldnamen).
+    static func missingFields(name: String, address: String, recipient: String, text: String) -> [String] {
+        func empty(_ value: String) -> Bool { value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        var missing: [String] = []
+        if empty(name) || text.contains(T("letter.name")) { missing.append("letter.sender.name") }
+        if empty(address) { missing.append("letter.sender.address") }
+        if empty(recipient) { missing.append("letter.recipient") }
+        return missing
     }
 
     static func signature(_ name: String) -> String {
