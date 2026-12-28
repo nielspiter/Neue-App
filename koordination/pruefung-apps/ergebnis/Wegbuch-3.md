@@ -108,3 +108,55 @@ Auf dem Prüfzweig zusätzlich: 33 Eingang mit Unterschied, 34 Bericht mit Unter
 - Ergebnis beider Läufe, Fotos einsammeln und ansehen, besonders 33 bis 36 und 25/26 (längere Wörter).
 - Die Grenze aus Lauf 4 bleibt: Eine kurze vergessene Fahrt erscheint als Unterschied, nicht als Lücke.
 - Die offenen Punkte aus Lauf 3 gelten weiter.
+
+# Nachtrag, Lauf 6: N5, k16 und k17, 28.12.2026
+
+**Stand:** App-Zweig `claude/fahrtenbuch-leitbild`, Commit e8c2133d9b2df3a7692d02e2ccee74b15d887691.
+**Prüflauf:** Zweig `claude/pruef-wegbuch6` (e64defddd), Tests 52215826332, voller Fotosatz 52215825604, beide bei Übergabe ohne Ergebnis. 52212233189 und 52212232418 abgebrochen, der App-Bau hatte nicht begonnen.
+**Lokal (Linux):** 173 von 189 Tests in Berlin, New York und Indien; rot nur `testPdfContainsData` (dort kein PDF). Oberflächentests nicht gelaufen, Ansichten nur auf Schreibfehler geprüft. Übersetzungen OK (8 Sprachen).
+
+## Änderungen
+| Punkt | Änderung | Test |
+|---|---|---|
+| N5, Eingang | „Alles im Buch“ und „lückenlos“ nur, wenn der letzte Endstand abgelesen ist oder danach abgelesen wurde. Sonst „Alle Fahrten eingeordnet“ und „Ob eine fehlt, zeigt der nächste abgelesene Tachostand.“, dazu die Zeile „Tachostand ablesen“ | `testSeamlessNeedsAReadingAfterTheLastTrip`: 28 Fahrten ohne Ablesen, am 10. abgelesen, danach passend, danach 40 km mehr |
+| N5, Willkommen | „Fehlt eine, zeigt es der nächste abgelesene Tachostand.“ in 8 Sprachen | nur gelesen |
+| N5, andere Stellen | Bezahlseite, Hilfeseite, Mitteilungen, Siri-Antworten und Store-Texte durchgesehen: kein weiteres solches Versprechen | nur gelesen |
+| k16 | Fehlen in einem anderen Monat Kilometer oder weicht der Tacho ab, nennt der Eingang den jüngsten solchen Monat („November: Unterschied zum Tacho +5 km“), bis es geklärt ist | `testOlderDifferenceStaysUntilItIsSettled` |
+| Beim Durchrechnen gefunden | „Alles im Buch“ stand auch bei einer Lücke in einem früheren Monat, bei widersprüchlichen Ständen und bei überschneidenden Fahrten. Jetzt nennt der Eingang den Grund | `testInboxNamesOtherProblems`, Tabelle unten |
+| k17 | `VORSTELLUNG.md` an die Store-Texte angeglichen, `ANNAHMEN.md` A6 ergänzt | |
+
+## Alle Zustände des Eingangs
+Fest als Test: `testEveryStateOfTheInboxHasItsSentence` (18 Zustände, jeder auch mit offener Fahrt), `testInboxBeforeTheFirstTripOfTheMonth`, `testInboxNamesOtherProblems`.
+„Unterschied“ heißt ab 1 km, „ungelesen“: seit der letzten Fahrt nicht abgelesen.
+
+| Zustand | Überschrift | Zeile darunter | Unter dem Monatsbild |
+|---|---|---|---|
+| Fahrt läuft | Unterwegs seit … | Beim Beenden Tacho und Ziel eintragen | – |
+| Offene Fahrt, egal was sonst ist | … Fahrt einordnen | Frist | – |
+| Angaben fehlen | Bei … Fahrt fehlen Angaben | – | – |
+| Lücke in diesem Monat | Hier fehlen … km | Zwischen zwei Fahrten fehlen Kilometer | – |
+| Noch keine Fahrt | Begrüßung | Text zur ersten Fahrt | – |
+| Abgelesen, alles passt | **Alles im Buch** | – | **lückenlos im Dezember** |
+| Abgelesen, Unterschied in diesem Monat | Alle Fahrten eingeordnet | – | im Dezember, Unterschied zum Tacho |
+| Abgelesen, Unterschied im früheren Monat | Alle Fahrten eingeordnet | November: Unterschied zum Tacho … | lückenlos im Dezember |
+| Abgelesen, Lücke im früheren Monat | Alle Fahrten eingeordnet | November: … km fehlen | lückenlos im Dezember |
+| Ungelesen, sonst alles passend | Alle Fahrten eingeordnet | Ob eine fehlt, zeigt der nächste abgelesene Tachostand | im Dezember |
+| Ungelesen mit Unterschied oder früherer Lücke | Alle Fahrten eingeordnet | beide Zeilen | im Dezember, eigener Unterschied dazu |
+| Stände widersprechen sich | Alle Fahrten eingeordnet | … Tachostand passt nicht | je nach Monat |
+| Fahrten überschneiden sich | Alle Fahrten eingeordnet | … Fahrten überschneiden sich | je nach Monat |
+
+**Gegenprobe:** vier Stellen einzeln zurückgenommen (N5 zwei, k16, Widerspruch), jedes Mal wurden zugehörige Tests rot. Beim Widerspruch blieb die erste Gegenprobe grün; der Fall im früheren Monat ist deshalb als Test ergänzt.
+**Alte Tests:** unverändert.
+
+## Entscheidungen
+- Der Satz ist kürzer als im Auftrag: „Alle Fahrten eingeordnet“ steht schon in der Überschrift, und „erkannten“ passt nicht auf Fahrten von Hand.
+- k16 gilt für jeden früheren Monat, nicht nur den letzten. **Folge:** Ein reiner Messfehler ab 1 km lässt sich nicht wegtippen und bleibt als Zeile stehen; „Alles im Buch“ erscheint dann nicht mehr. Bei Nutzern mit Fahrterkennung kann das der Normalfall werden. Ein „so in Ordnung“ wäre eine neue Funktion und ist nicht gebaut.
+- „Keine Angaben offen“ im Bericht hängt nicht am Ablesen, es spricht nur von Angaben. Der Bericht bittet weiter um einen Stand, wenn im Zeitraum keiner abgelesen wurde.
+
+## Bilder
+Zusätzlich 37: Eingang ohne Ablesen.
+
+## Offen
+- Ergebnis beider Läufe, Fotos einsammeln und ansehen, besonders 33 bis 37.
+- k18: Auf der Hilfeseite fehlt die E-Mail-Adresse (Sache des Inhabers).
+- Die offenen Punkte aus Lauf 3 und die Grenze aus Lauf 4 gelten weiter.
