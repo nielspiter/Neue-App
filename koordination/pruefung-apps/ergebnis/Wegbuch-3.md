@@ -40,3 +40,36 @@ Fotosatz auf dem Prüfzweig neu angefordert: Lauf 52202234922. Vier neue Motive,
 - k6, Rest: Wer um Mitternacht des Monatswechsels nach Westen über eine Zeitzonengrenze fährt, kann eine spätere Fahrt im alten Monat haben. Dann passen Kopf und Summe dort weiter nicht zusammen.
 - Eine von Hand gespeicherte Fahrt ohne Kilometer und Stände bekommt keinen Vorschlag; die Stände der Lücke muss man selbst eintippen.
 - Unverändert: widersprüchliche Stände (Tippfehler) können die Summe verfälschen, die Prüfliste nennt sie. Name und Anschrift (Inhaber), Steuerberater-Prüfung.
+
+# Nachtrag, Lauf 4: N3 und k10 bis k12, 28.12.2026
+
+**Stand:** App-Zweig `claude/fahrtenbuch-leitbild`, Commit 26740986432685d8678446c8d43590e1f2c77862.
+**Prüflauf:** Zweig `claude/pruef-wegbuch4`, Lauf 52208532113, bei Übergabe noch ohne Ergebnis. Der ältere Lauf 52202142180 (Lauf 3) ist abgebrochen, der App-Bau hatte nicht begonnen.
+**Fotos:** Lauf 52202234922 läuft weiter und zeigt den Stand von Lauf 3. Neu im Aussehen sind nur eine Zeile in der Prüfliste (k11) und zwei Zahlen im Vermerk von PDF und Tabelle (k12).
+**Lokal (Linux):** 161 von 177 Tests in Berlin, New York und Indien; rot nur `testPdfContainsData`, weil es dort kein PDF gibt. Die 16 Oberflächentests und die Ansichten wurden nur auf Schreibfehler geprüft; seit Lauf 2 hat kein Mac die Ansichten übersetzt. Übersetzungen OK (8 Sprachen).
+
+## Änderungen
+| Punkt | Änderung | Test |
+|---|---|---|
+| N3 | Messfehler höchstens 1 km und 2 % der Kilometer seit dem letzten abgelesenen Stand. Was hineinpasst, steht als „Unterschied zum Tacho“, der Rest bleibt Lücke | `testMeasuringErrorOfTheChainIsNoGap`: 30 × 20 km bei 611, 640 und 590, vor und nach dem Ergänzen gleich |
+| N3, zu viel gemessen | Zeigt der Tacho etwas weniger als gerechnet, gilt der abgelesene Stand; kein falscher Widerspruch, die nächste Fahrt beginnt dort | `testReadingAfterTheChainWithinTheMeasuringError` |
+| N3, Zufall | Gleicht ein abgelesener Stand zufällig einem früheren gerechneten, bleibt der gerechnet | `testReadingThatHappensToEqualAnEarlierCalculatedStand` |
+| N3, Nachtragen | Beim Schließen einer Lücke übernommene gerechnete Stände bleiben „gerechnet“; der übrige Messfehler wird keine neue Lücke | `testClosingAGapInTheChainKeepsTheRestSmall` |
+| N3, Jahresbücher | 12 Jahre mit 0,5 bis 2 % Messfehler am Tag (zu wenig, zu viel, wechselnd), monatlich abgelesen, dazwischen über 20 fehlende Fahrten von 60 bis 139 km; vor dem Ergänzen, danach und monatlich ergänzt. Falsche Lücken 0, verdeckte 0, falsche Prüfpunkte 0, Summe gleich Tacho | `testYearBooksShowEveryRealGapAndNoOther` |
+| k10 | Umbuchen verwirft gerechnete Stände und schlägt neue vor. Danach rücken in beiden Fahrzeugen die gerechneten Stände bis zum nächsten abgelesenen nach, ebenso nach dem Löschen, je mit Zeile im Änderungsprotokoll. Abgelesene Stände ändern sich nicht | `testMovingAndDeletingRecalculatesOnlyCalculatedStands`, `testCalculatedStandsNeverMoveToAnotherVehicle` |
+| k11 | Neue Zeile „Summe der Unterschiede prüfen“ mit Kilometern, wenn die Summe im Zeitraum über 1 km und 2 % liegt | `testSmallDifferencesOfAYearAreAPoint`: 0,9 km an 336 Tagen (302 km) |
+| k12 | Ein deutlich gekürzter Endstand wird gemerkt. Der Hinweis bleibt an der Fahrt, in der Prüfliste und mit „gemessen 100 km, Tacho 90 km“ in PDF und Tabelle | `testCutProposalStaysVisible` |
+
+**Gegenprobe:** zehn Stellen einzeln zurückgenommen, jedes Mal scheiterte der Testlauf. Bei „alles als Messfehler werten“ brach er ab, statt einen einzelnen Test rot zu melden.
+Beim zufällig gleichen Stand blieb die erste Gegenprobe grün; erst der dafür ergänzte Test wird ohne die Änderung rot.
+**Alte Tests:** keine Erwartung geändert. Neuer Pflichtwert `trips` in vier Aufrufen; der Zufallstest trägt Lücken jetzt so nach wie die App (gerechnete Nachbarstände bleiben gerechnet).
+
+## Entscheidungen
+- Passen nicht alle Reste eines Abschnitts in die Toleranz, bleiben die größten Lücken. So verdeckt ein Abschnitt nie mehr als seine Toleranz.
+- Nach dem Bestätigen eines gekürzten Endstands am Tacho bleibt der Unterschied sichtbar; wer einen anderen Stand eintippt, für den gilt wieder die übliche Schwelle (5 km und 20 %).
+- `ANNAHMEN.md` A6 und A12 nachgezogen. Kern, Proxy und gemeinsame Skripte unverändert.
+
+## Offen
+- **Grenze der Regel:** Fehlt eine Fahrt, die kleiner ist als 1 km und 2 % der Kilometer seit dem letzten Ablesen (bei 1.000 km rund 21 km), lässt sie sich nicht vom Messfehler unterscheiden und steht als „Unterschied zum Tacho“ da. Öfter ablesen verkleinert die Grenze. Im Jahrestest sind die fehlenden Fahrten deshalb größer gewählt. Misst der Standort zu viel, kann auch eine etwas größere fehlende Fahrt darin verschwinden.
+- Ergebnis des Prüflaufs, Fotos einsammeln und ansehen, neue Zeile der Prüfliste am Bild prüfen.
+- Die offenen Punkte aus Lauf 3 gelten weiter.
