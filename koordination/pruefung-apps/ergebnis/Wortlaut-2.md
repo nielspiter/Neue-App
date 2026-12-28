@@ -48,3 +48,31 @@ Bericht des Bauers, 28.12.2026. Ob es reicht, entscheidet ein anderer Prüfer.
 2. Fotos: noch keines eingesammelt oder angesehen.
 3. Kaufen, Wiederherstellen und Ablauf sind weiterhin nirgends durchgelaufen.
 4. Nur am iPhone: R6 zählen, Verhalten nach Sprechpausen (N3), „TODO:“ von Apples Modell (N2), ob 180 s je Antwort passen (R5), echter Kauf.
+
+## Nachtrag 28.12.: Kauf-Test und Design-Punkte
+
+**Stand:** App-Zweig `17f311ee1d9fa9914cda88fa574b811e783dbe43`. Der Kauf-Test ist **nicht behoben**, die Ursache ist eingegrenzt. Das Ergebnis des Vergleichslaufs steht aus.
+
+### Kauf-Test („Jahresabo wurde nicht geladen“)
+- **Widerlegt:** Die Vermutung oben (App fragt Apples Laden vor dem Test-Laden) stimmt nicht. In 52192700879 lief die leere App, der Test blieb rot.
+- **Mac-Bild und Intel allein sind es nicht:** GainPlate lief am 28.12. (Auftrag 161485639887) auf demselben Bild (macos-26, 20261215.0952.1, x86_64), mit denselben Testdateien. Unter den 5 Fehlern dort ist kein Kauf-Test, 1 Test wurde übersprungen (vermutlich der Kauf selbst; der Name steht nicht im gekürzten Protokoll).
+- **Unterschied der Store-Dateien:** Kennungen und Preise, Wortlaut hat 1 Woche gratis (P1W) statt 2 (P2W) und beim Monatsabo kein Angebot. Auf GitHub war P1W mit Nachladen zweimal rot (Wortlaut), P2W mit Nachladen in allen drei gefundenen Läufen nicht rot. Auf dem Mac (iOS 27.2) war P1W einmal grün, einmal rot. Das ist ein Verdacht, kein Beweis. Der Eintrag vom 8.12. in `docs/LEHREN.md` ist also weder bestätigt noch widerlegt.
+- Beide Apps haben keine Store-Datei im Schema; das erklärt den Unterschied nicht. Meldungen von storekitd standen in keinem Protokoll.
+- **Vergleichslauf 52258653616** (`claude/pruef-wortlaut2`, ec502f4675c3f040d1b6217ead351933049d47d2, App-Stand vor den Design-Punkten): nach dem normalen Lauf sieben Durchgänge der Kauf-Prüfung mit je einer Änderung: unverändert, Jahr P2W, beide P1W, beide P2W wie GainPlate, unverändert als Gegenprobe, frischer Simulator, lokal signiert. Dazu der Fehler, den der Kern verschluckt, und die Meldungen von storekitd. Auswertung: Schritt „Kauf-Vergleich“, letzte Zeilen; Protokolle als Download `kauf-protokolle`.
+- **Lesart:** nur 2 und 4 grün = P1W; 3 und 4 grün = fehlendes Monatsangebot; 6 grün, 5 rot = Zustand des Simulators; nur 7 grün = fehlende Signatur; alles rot = Fehlertext der `KAUF-PROBE` und storekitd lesen.
+- **App ohne Preise (am Quelltext gelesen, kein eigener Test):** Sie zeigt den Hinweis `plus.noPrices` und „Erneut versuchen“, der Kaufknopf ist gesperrt, es steht kein Preis da.
+
+### Design-Punkte
+| Punkt | Änderung | Test |
+|---|---|---|
+| E1 | Kein Fehler der Beispieldaten. Beim Öffnen an einer Stelle stand bis zum Rollen (0,3 s, auf langsamen Macs länger) der erste Satz groß. Jetzt sofort der richtige Absatz, dann rollen. Dass das Foto genau diesen Zwischenstand zeigt, ist erschlossen. | `testTranscriptFollowsTheSound` (Öffnen bei 05:45, zweimal 15 s vor) |
+| E2 | Die App fragt nicht zu früh. Auslöser war das Foto `03-aufnahme-kein-platz` (echte Erkennung hinter nachgebautem Mikrofon); die Frage blieb über allen folgenden Bildern stehen. Im Fotomodus gibt es keine Systemfrage mehr. Falsch angefahrene Bilder: vermutlich zu früh ausgelöst; ein Vorhang deckt jetzt zu, bis die Ansicht ruhig ist. | `testPhotosNeverAskTheSystem`, `testFirstStartAsksOnlyAfterTheButton` |
+| E3 | „Einstellungen öffnen“ groß, „Schließen“ als Text, „…“ weg | `testDeniedMicrophoneLeadsToSettings` erweitert |
+| E4 | 20 pt zwischen den Gruppen, eine Preisaussage, nichts unter 13 pt, Pflichtangaben unverändert | nur am Foto |
+| E5 | Kein Ausblenden mehr, Zeilen laufen unter die Leiste | nur am Foto |
+| E6 | Je Frage ein Satz, „Fonotinta sendet nichts“ als eigene Aussage, graues Band weg; Unterbrochen: Knopf in fester Leiste | `testQuestionsAreShortAndSayNothingIsSent`; Leiste nur am Foto |
+| E7 | Titel und Text gekürzt, volle Breite; ausführlich steht es im Gespräch | `testNotesAboveTheListStayShort` |
+
+Geprüft: Schreibweise aller Swift-Dateien, `check_strings.py` in Ordnung, Linux 47 Tests ohne Fehler (nur Kernlogik). **Nicht gelaufen:** Bau und alle neuen Tests dieses Stands. Voller Fotolauf 52259733061 (`claude/pruef-wortlaut3`, cd8bc8c1ee769ca69fa4f608f4c76c750764d269) baut ihn, testet ihn aber nicht.
+
+**Offen:** Kauf-Test beheben, dann ein Prüflauf für den neuen Stand. Fotos ansehen. Nicht gebaut: Knopf „Zur Abspielstelle“ nach eigenem Blättern und kürzerer leerer Start (Vorschläge der Prüfer, nicht im Auftrag). Beispielpreise auf den Fotos (4,99 € im Monat, Vorgabe des Kerns) und Store-Testdatei (6,99 €) sind verschieden, die echten Preise sind noch offen.
