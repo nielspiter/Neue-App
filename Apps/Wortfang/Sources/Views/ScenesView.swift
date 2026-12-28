@@ -9,6 +9,7 @@ struct ScenesView: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
     @AppStorage(AppRecipe.minutesKey) private var minuten = 10
+    @AppStorage(AppRecipe.levelKey) private var niveau = "beginner"
     /// Leer = von selbst: eigene Fotos, wenn es welche gibt.
     @State private var wahl = ""
     @State private var sucht = false
@@ -25,7 +26,8 @@ struct ScenesView: View {
         let frage = Eingabe.normal(suche)
         return NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
+                // Erst laden, was zu sehen ist: Das Startpaket hat viele große Fotos.
+                LazyVStack(alignment: .leading, spacing: 0) {
                     SeitenKopf(titel: T("scenes.title"), symbol: sucht ? "xmark" : "magnifyingglass",
                                ansage: sucht ? T("common.close") : T("scenes.search")) {
                         sucht.toggle()
@@ -56,6 +58,7 @@ struct ScenesView: View {
                                 .accessibilityAddTraits(.isHeader)
                             raster(gruppe.szenen, stand: stand)
                         }
+                        weitere
                     }
                 }
                 .padding(.horizontal, Stil.rand)
@@ -143,6 +146,26 @@ struct ScenesView: View {
 
     private func zahl(_ scene: SceneEntry, stand: Tagesstand) -> some View {
         Text(stand.text(zu: scene)).schrift(.klein).foregroundStyle(stand.fehlen(in: scene) > 0 ? Stil.fehltText : Stil.leise).lineLimit(1)
+    }
+
+    // MARK: Nachschub
+
+    /// Die übrigen Szenen des Startpakets: Sie kommen nach und nach dazu, auf Wunsch auch gleich.
+    @ViewBuilder
+    private var weitere: some View {
+        let offen = store.ausstehend(language: target)
+        if offen > 0 {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(TN("scenes.starter.rest", offen)).schrift(.klein).foregroundStyle(Stil.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("scenes.starter.more")) {
+                    Haptics.tick()
+                    store.holeWeitere(language: target, native: Erklaersprache.code(fuer: target), niveau: niveau)
+                }
+                .buttonStyle(WortRandTaste())
+            }
+            .padding(.top, 24)
+        }
     }
 
     // MARK: Leer

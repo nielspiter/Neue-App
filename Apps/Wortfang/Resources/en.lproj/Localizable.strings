@@ -25,6 +25,14 @@
 "starter.kleidung" = "Buying clothes";
 "starter.zeit" = "Numbers and time";
 "starter.begruessung" = "Greetings";
+"starter.wohnzimmer" = "In the living room";
+"starter.schreibtisch" = "At the desk";
+"starter.markt" = "At the market";
+"starter.gedeckt" = "The laid table";
+"starter.berge" = "In the mountains";
+"starter.bauernhof" = "In the countryside";
+"starter.strand" = "At the beach";
+"starter.hafen" = "At the harbour";
 "common.cancel" = "Cancel";
 "common.close" = "Close";
 "common.save" = "Save";
@@ -61,6 +69,10 @@
 "scenes.mine.empty" = "No photos of your own yet. Take a photo of something around you, for example your kitchen.";
 "scenes.mine.catch" = "Take your first photo";
 "scenes.starter.missing" = "There is no starter pack for %@ yet. Just take your first photos with the camera.";
+"scenes.starter.more" = "Get more scenes";
+"scenes.starter.rest" = "%d more scenes are waiting. New ones are added automatically once you have practised most words.";
+"scenes.starter.rest.one" = "%d more scene is waiting. It is added automatically once you have practised most words.";
+"scenes.starter.rest.few" = "%d more scenes are waiting. New ones are added automatically once you have practised most words.";
 "scene.untitled" = "Untitled";
 "scene.words" = "%d words";
 "scene.gone" = "This photo no longer exists.";

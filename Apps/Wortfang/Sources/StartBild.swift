@@ -1,6 +1,6 @@
 import UIKit
 
-/// Fotos des Startpakets (`Resources/Startbilder`, mit KI erzeugt, siehe `BILDNACHWEISE.md`) und die Lage der Wörter darin:
+/// Fotos des Startpakets (`Resources/Startbilder`, zwölf mit KI erzeugt, acht echte und freie, siehe `BILDNACHWEISE.md`) und die Lage der Wörter darin:
 /// Mitte und Größe, Anteile 0…1. Wörter ohne Ding im Bild („morgen“, „danke“) haben keine Lage und bekommen kein Schild.
 enum StartBild {
     static func bild(_ starterID: String) -> UIImage? { UIImage(named: "start-\(starterID).jpg") }

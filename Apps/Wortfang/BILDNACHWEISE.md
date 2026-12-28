@@ -11,4 +11,4 @@ Die Fotos der Tabelle dürfen ohne Namensnennung verwendet und bearbeitet werden
 | demo-garten.jpg | Orangenbaum | gemeinfrei erklärt (PD-own) | lilith, Sammlung imazen-26 | ebenda, Nr. 11473 | verkleinert |
 | demo-abendessen.jpg | Abendessen | gemeinfrei erklärt (PD-own) | lilith, Sammlung imazen-26 | ebenda, Nr. 11633 | verkleinert |
 
-`Resources/Startbilder`: zwölf Beispielbilder, mit KI erzeugt (OpenAI), Dezember 2026; zugeschnitten. Die abgebildeten Menschen gibt es nicht.
+`Resources/Startbilder`: acht echte, freie Fotos (Urheber und Quellen in `Resources/Startbilder/LIZENZEN-Startbilder.md`) und zwölf Beispielbilder, mit KI erzeugt (OpenAI), Dezember 2026; zugeschnitten. Die abgebildeten Menschen gibt es nicht.

@@ -57,12 +57,12 @@ final class WortfangTests: XCTestCase {
 
     // MARK: Startpaket
 
-    func testStarterPackHas12ScenesWith6WordsForItalian() throws {
+    func testStarterPackHas20ScenesWith8WordsForItalian() throws {
         let pack = try XCTUnwrap(Startpaket.laden())
-        XCTAssertEqual(pack.scenes.count, 12)
+        XCTAssertEqual(pack.scenes.count, 20)
         let scenes = pack.szenen(lernsprache: "it", muttersprache: "de", now: date(1))
-        XCTAssertEqual(scenes.count, 12)
-        XCTAssertTrue(scenes.allSatisfy { $0.words.count == 6 })
+        XCTAssertEqual(scenes.count, 20)
+        XCTAssertTrue(scenes.allSatisfy { $0.words.count == 8 })
         let cafe = try XCTUnwrap(scenes.first { $0.starterID == "cafe" })
         XCTAssertEqual(cafe.words.first?.display, "il caffè")
         XCTAssertEqual(cafe.words.first?.translation, "der Kaffee")
@@ -82,17 +82,17 @@ final class WortfangTests: XCTestCase {
     func testStarterPackIsCompleteForAll8Languages() throws {
         let pack = try XCTUnwrap(Startpaket.laden())
         XCTAssertEqual(Set(pack.languages), Set(AppSprache.supported))
-        // Erlaubte bestimmte Artikel je Sprache (Einzahl; „i/le/os/as“ für Wörter, die es nur in der Mehrzahl gibt).
+        // Erlaubte bestimmte Artikel je Sprache (Einzahl; „les/las/i/os/as“ für Wörter, die es nur in der Mehrzahl gibt).
         let artikel: [String: Set<String>] = [
-            "de": ["der", "die", "das", ""], "en": ["the", ""], "fr": ["le", "la", "l'", ""],
-            "es": ["el", "la", ""], "it": ["il", "lo", "la", "l'", "i", ""], "pt": ["o", "a", "os", "as", ""],
+            "de": ["der", "die", "das", ""], "en": ["the", ""], "fr": ["le", "la", "l'", "les", ""],
+            "es": ["el", "la", "las", ""], "it": ["il", "lo", "la", "l'", "i", ""], "pt": ["o", "a", "os", "as", ""],
             "nl": ["de", "het", ""], "pl": [""]
         ]
         for language in AppSprache.supported {
             let scenes = pack.szenen(lernsprache: language, muttersprache: "de", now: date(1))
-            XCTAssertEqual(scenes.count, 12, language)
+            XCTAssertEqual(scenes.count, 20, language)
             for scene in scenes {
-                XCTAssertEqual(scene.words.count, 6, "\(language) \(scene.starterID ?? "")")
+                XCTAssertEqual(scene.words.count, 8, "\(language) \(scene.starterID ?? "")")
                 for word in scene.words {
                     XCTAssertFalse(word.lemma.isEmpty, "\(language) \(word.starterID ?? "")")
                     XCTAssertFalse(word.example.isEmpty, "\(language) \(word.starterID ?? "")")
@@ -521,7 +521,7 @@ final class WortfangTests: XCTestCase {
         let gruppen = Anlass.gruppen(starter + [bar, fremd], startszenen: starter)
         XCTAssertEqual(gruppen.map(\.code), Anlass.reihenfolge)
         XCTAssertEqual(gruppen.map(\.nummer), Array(1...gruppen.count))
-        XCTAssertEqual(gruppen.reduce(0) { $0 + $1.szenen.count }, 14)
+        XCTAssertEqual(gruppen.reduce(0) { $0 + $1.szenen.count }, 22)
         XCTAssertEqual(Anlass.gruppen([fremd], startszenen: starter).first?.nummer, 1, "Leere Anlässe fallen weg")
     }
 
@@ -743,10 +743,10 @@ final class WortfangTests: XCTestCase {
         let pack = try XCTUnwrap(Startpaket.laden())
         var szenen = pack.szenen(lernsprache: "it", muttersprache: "de", now: date(1))
         let vorrang = Reise.vorrang(scenes: szenen, datum: date(20), now: date(10), calendar: calendar)
-        XCTAssertEqual(vorrang.count, 24, "Bahnhof, Hotel, Restaurant und Weg")
+        XCTAssertEqual(vorrang.count, 32, "Bahnhof, Hotel, Restaurant und Weg")
         let hotel = try XCTUnwrap(szenen.firstIndex { $0.starterID == "hotel" })
         szenen[hotel].trip = false
-        XCTAssertEqual(Reise.vorrang(scenes: szenen, datum: date(20), now: date(10), calendar: calendar).count, 18)
+        XCTAssertEqual(Reise.vorrang(scenes: szenen, datum: date(20), now: date(10), calendar: calendar).count, 24)
         XCTAssertTrue(Reise.stehtAn(date(10, 1), now: date(10, 22), calendar: calendar))
         XCTAssertFalse(Reise.stehtAn(date(9), now: date(10), calendar: calendar), "Vorbei: verschwindet von „Heute“")
     }

@@ -20,7 +20,7 @@ Zurückstellen, wenn nach 4 Wochen Test weniger als 25 % der Testnutzer an 4 von
    Beispielsatz und Aussprache. Kein anderer Branchenführer lernt aus den eigenen Fotos; die Foto-Vokabel-Apps haben keinen Lernweg.
 2. **Wiederholung nach Plan ohne Strafe:** Wörter kommen nach festen Abständen wieder (1–3–7–14–30 Tage), Fehler verlängern nur die Übung, nie eine Sperre.
 3. **Text-Fotos:** Speisekarte, Schild, Fahrplan → Übersetzung Zeile für Zeile + „diese 5 Wörter merken?“.
-4. **Startpaket ohne Kamera:** 12 Alltagsszenen (Café, Bahnhof, Arzt …) je Sprache, damit die App vom ersten Tag an trägt.
+4. **Startpaket ohne Kamera:** 20 Szenen mit je 8 Wörtern (Café, Bahnhof, Arzt …; Ziel 40) je Sprache, damit die App vom ersten Tag an trägt.
 
 ## 4. Freigabetest (Foto-KI)
 - KI erkennt Gegenstände/Text und liefert Wort + Artikel + Mehrzahl + Beispielsatz in Zielsprache; Sicherheitsstufe je Wort (Trust-Baustein); unsichere Wörter

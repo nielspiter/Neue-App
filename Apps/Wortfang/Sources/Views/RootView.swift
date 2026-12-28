@@ -9,6 +9,8 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
+    @AppStorage(AppRecipe.levelKey) private var niveau = "beginner"
+    @AppStorage(Reise.datumKey) private var reiseDatum: Double = 0
     @Environment(\.scenePhase) private var scenePhase
     @Binding var tab: String
     @State private var showScan = false
@@ -83,6 +85,11 @@ struct RootView: View {
         }
         .onAppear(perform: prepare)
         .onChange(of: target) { _, code in startpaket(code) }
+        // Anderes Niveau oder eine Reise: Dazu gehören andere Szenen des Startpakets.
+        .onChange(of: niveau) { _, _ in startpaket(target) }
+        .onChange(of: reiseDatum) { _, _ in startpaket(target) }
+        // Nach einer Runde: Sind die meisten Wörter geübt, kommen die nächsten Szenen dazu.
+        .onChange(of: store.rundenTage.count) { _, _ in startpaket(target) }
         // Neuer Tag oder andere Zeitzone: beim Öffnen, um Mitternacht und nach dem Umstellen der Uhr.
         .onChange(of: scenePhase) { _, phase in if phase == .active { neuerStand() } }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
@@ -110,7 +117,8 @@ struct RootView: View {
 
     /// Startpaket anlegen und Übersetzungen an die Erklärsprache angleichen.
     private func startpaket(_ code: String) {
-        store.ensureStarterPack(language: code, native: Erklaersprache.code(fuer: code))
+        let reise = Reise.datum().map { Reise.stehtAn($0, now: store.jetzt) } ?? false
+        store.ensureStarterPack(language: code, native: Erklaersprache.code(fuer: code), niveau: niveau, reise: reise)
         store.uebersetzeStartpaket(native: { Erklaersprache.code(fuer: $0) })
     }
 

@@ -25,6 +25,14 @@
 "starter.kleidung" = "Kleren kopen";
 "starter.zeit" = "Getallen en tijd";
 "starter.begruessung" = "Begroeten";
+"starter.wohnzimmer" = "In de woonkamer";
+"starter.schreibtisch" = "Aan het bureau";
+"starter.markt" = "Op de markt";
+"starter.gedeckt" = "De gedekte tafel";
+"starter.berge" = "In de bergen";
+"starter.bauernhof" = "Op het platteland";
+"starter.strand" = "Op het strand";
+"starter.hafen" = "In de haven";
 "common.cancel" = "Annuleer";
 "common.close" = "Sluit";
 "common.save" = "Bewaar";
@@ -61,6 +69,10 @@
 "scenes.mine.empty" = "Nog geen eigen foto’s. Fotografeer iets om je heen, bijvoorbeeld je keuken.";
 "scenes.mine.catch" = "Eerste foto maken";
 "scenes.starter.missing" = "Voor %@ is er nog geen startpakket. Maak gewoon je eerste foto’s met de camera.";
+"scenes.starter.more" = "Meer scènes ophalen";
+"scenes.starter.rest" = "Er wachten nog %d scènes. Ze komen er vanzelf bij zodra je de meeste woorden hebt geoefend.";
+"scenes.starter.rest.one" = "Er wacht nog %d scène. Die komt er vanzelf bij zodra je de meeste woorden hebt geoefend.";
+"scenes.starter.rest.few" = "Er wachten nog %d scènes. Ze komen er vanzelf bij zodra je de meeste woorden hebt geoefend.";
 "scene.untitled" = "Zonder titel";
 "scene.words" = "%d woorden";
 "scene.gone" = "Deze foto bestaat niet meer.";

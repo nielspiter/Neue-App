@@ -1,5 +1,5 @@
 {
- "_hinweis": "Startpaket Wortfang, selbst erstellt (keine Lizenz nötig). Sprachen: de, en, es, fr, it, pt (Portugal), nl, pl. Je Sprache: [Artikel, Grundform, Mehrzahl mit Artikel, Beispielsatz, Geschlecht m/f nur, wo der Artikel es nicht verrät]. Vor Freigabe Prüfliste je Sprache (SOLL Abschnitt 4).",
+ "_hinweis": "Startpaket Wortfang, selbst erstellt (keine Lizenz nötig). Sprachen: de, en, es, fr, it, pt (Portugal), nl, pl. Je Sprache: [Artikel, Grundform, Mehrzahl mit Artikel, Beispielsatz, Geschlecht m/f nur, wo der Artikel es nicht verrät]. „stufe“: Schwierigkeit 1 bis 3. „ab“: Fassung des Pakets, mit der ein Wort dazukam (fehlt = erste). Vor Freigabe Prüfliste je Sprache (SOLL Abschnitt 4).",
  "languages": [
   "de",
   "en",
@@ -333,6 +333,114 @@
        "Poproszę rogalik."
       ]
      }
+    },
+    {
+     "id": "cafe.stuhl",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Stuhl",
+       "die Stühle",
+       "Der Stuhl ist aus Holz."
+      ],
+      "en": [
+       "the",
+       "chair",
+       "the chairs",
+       "The chair is made of wood."
+      ],
+      "it": [
+       "la",
+       "sedia",
+       "le sedie",
+       "La sedia è di legno."
+      ],
+      "fr": [
+       "la",
+       "chaise",
+       "les chaises",
+       "La chaise est en bois."
+      ],
+      "es": [
+       "la",
+       "silla",
+       "las sillas",
+       "La silla es de madera."
+      ],
+      "pt": [
+       "a",
+       "cadeira",
+       "as cadeiras",
+       "A cadeira é de madeira."
+      ],
+      "nl": [
+       "de",
+       "stoel",
+       "de stoelen",
+       "De stoel is van hout."
+      ],
+      "pl": [
+       "",
+       "krzesło",
+       "krzesła",
+       "Krzesło jest z drewna."
+      ]
+     }
+    },
+    {
+     "id": "cafe.pflanze",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Pflanze",
+       "die Pflanzen",
+       "Die Pflanze steht am Fenster."
+      ],
+      "en": [
+       "the",
+       "plant",
+       "the plants",
+       "The plant is by the window."
+      ],
+      "it": [
+       "la",
+       "pianta",
+       "le piante",
+       "La pianta è vicino alla finestra."
+      ],
+      "fr": [
+       "la",
+       "plante",
+       "les plantes",
+       "La plante est près de la fenêtre."
+      ],
+      "es": [
+       "la",
+       "planta",
+       "las plantas",
+       "La planta está junto a la ventana."
+      ],
+      "pt": [
+       "a",
+       "planta",
+       "as plantas",
+       "A planta está junto à janela."
+      ],
+      "nl": [
+       "de",
+       "plant",
+       "de planten",
+       "De plant staat bij het raam."
+      ],
+      "pl": [
+       "",
+       "roślina",
+       "rośliny",
+       "Roślina stoi przy oknie."
+      ]
+     }
     }
    ]
   },
@@ -660,6 +768,114 @@
        "Wyjście jest po lewej."
       ]
      }
+    },
+    {
+     "id": "bahnhof.dach",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Dach",
+       "die Dächer",
+       "Wir warten unter dem Dach."
+      ],
+      "en": [
+       "the",
+       "roof",
+       "the roofs",
+       "We are waiting under the roof."
+      ],
+      "it": [
+       "il",
+       "tetto",
+       "i tetti",
+       "Aspettiamo sotto il tetto."
+      ],
+      "fr": [
+       "le",
+       "toit",
+       "les toits",
+       "Nous attendons sous le toit."
+      ],
+      "es": [
+       "el",
+       "tejado",
+       "los tejados",
+       "Esperamos bajo el tejado."
+      ],
+      "pt": [
+       "o",
+       "telhado",
+       "os telhados",
+       "Esperamos debaixo do telhado."
+      ],
+      "nl": [
+       "het",
+       "dak",
+       "de daken",
+       "We wachten onder het dak."
+      ],
+      "pl": [
+       "",
+       "dach",
+       "dachy",
+       "Czekamy pod dachem."
+      ]
+     }
+    },
+    {
+     "id": "bahnhof.wolke",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Wolke",
+       "die Wolken",
+       "Am Himmel ist nur eine Wolke."
+      ],
+      "en": [
+       "the",
+       "cloud",
+       "the clouds",
+       "There is only one cloud in the sky."
+      ],
+      "it": [
+       "la",
+       "nuvola",
+       "le nuvole",
+       "In cielo c'è solo una nuvola."
+      ],
+      "fr": [
+       "le",
+       "nuage",
+       "les nuages",
+       "Il n'y a qu'un nuage dans le ciel."
+      ],
+      "es": [
+       "la",
+       "nube",
+       "las nubes",
+       "En el cielo solo hay una nube."
+      ],
+      "pt": [
+       "a",
+       "nuvem",
+       "as nuvens",
+       "Só há uma nuvem no céu."
+      ],
+      "nl": [
+       "de",
+       "wolk",
+       "de wolken",
+       "Er is maar één wolk aan de hemel."
+      ],
+      "pl": [
+       "",
+       "chmura",
+       "chmury",
+       "Na niebie jest tylko jedna chmura."
+      ]
+     }
     }
    ]
   },
@@ -982,6 +1198,114 @@
        "ser",
        "sery",
        "Ser jest pyszny."
+      ]
+     }
+    },
+    {
+     "id": "supermarkt.tomate",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Tomate",
+       "die Tomaten",
+       "Die Tomaten sind reif."
+      ],
+      "en": [
+       "the",
+       "tomato",
+       "the tomatoes",
+       "The tomatoes are ripe."
+      ],
+      "it": [
+       "il",
+       "pomodoro",
+       "i pomodori",
+       "I pomodori sono maturi."
+      ],
+      "fr": [
+       "la",
+       "tomate",
+       "les tomates",
+       "Les tomates sont mûres."
+      ],
+      "es": [
+       "el",
+       "tomate",
+       "los tomates",
+       "Los tomates están maduros."
+      ],
+      "pt": [
+       "o",
+       "tomate",
+       "os tomates",
+       "Os tomates estão maduros."
+      ],
+      "nl": [
+       "de",
+       "tomaat",
+       "de tomaten",
+       "De tomaten zijn rijp."
+      ],
+      "pl": [
+       "",
+       "pomidor",
+       "pomidory",
+       "Pomidory są dojrzałe."
+      ]
+     }
+    },
+    {
+     "id": "supermarkt.banane",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Banane",
+       "die Bananen",
+       "Eine Banane kostet nicht viel."
+      ],
+      "en": [
+       "the",
+       "banana",
+       "the bananas",
+       "A banana doesn't cost much."
+      ],
+      "it": [
+       "la",
+       "banana",
+       "le banane",
+       "Una banana non costa molto."
+      ],
+      "fr": [
+       "la",
+       "banane",
+       "les bananes",
+       "Une banane ne coûte pas cher."
+      ],
+      "es": [
+       "el",
+       "plátano",
+       "los plátanos",
+       "Un plátano no cuesta mucho."
+      ],
+      "pt": [
+       "a",
+       "banana",
+       "as bananas",
+       "Uma banana não custa muito."
+      ],
+      "nl": [
+       "de",
+       "banaan",
+       "de bananen",
+       "Een banaan kost niet veel."
+      ],
+      "pl": [
+       "",
+       "banan",
+       "banany",
+       "Banan nie kosztuje dużo."
       ]
      }
     }
@@ -1310,6 +1634,114 @@
        "Oto pana recepta."
       ]
      }
+    },
+    {
+     "id": "arzt.hand",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Hand",
+       "die Hände",
+       "Meine Hand tut weh."
+      ],
+      "en": [
+       "the",
+       "hand",
+       "the hands",
+       "My hand hurts."
+      ],
+      "it": [
+       "la",
+       "mano",
+       "le mani",
+       "Mi fa male la mano."
+      ],
+      "fr": [
+       "la",
+       "main",
+       "les mains",
+       "J'ai mal à la main."
+      ],
+      "es": [
+       "la",
+       "mano",
+       "las manos",
+       "Me duele la mano."
+      ],
+      "pt": [
+       "a",
+       "mão",
+       "as mãos",
+       "Dói-me a mão."
+      ],
+      "nl": [
+       "de",
+       "hand",
+       "de handen",
+       "Mijn hand doet pijn."
+      ],
+      "pl": [
+       "",
+       "ręka",
+       "ręce",
+       "Boli mnie ręka."
+      ]
+     }
+    },
+    {
+     "id": "arzt.stethoskop",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Stethoskop",
+       "die Stethoskope",
+       "Das Stethoskop ist kalt."
+      ],
+      "en": [
+       "the",
+       "stethoscope",
+       "the stethoscopes",
+       "The stethoscope is cold."
+      ],
+      "it": [
+       "lo",
+       "stetoscopio",
+       "gli stetoscopi",
+       "Lo stetoscopio è freddo."
+      ],
+      "fr": [
+       "le",
+       "stéthoscope",
+       "les stéthoscopes",
+       "Le stéthoscope est froid."
+      ],
+      "es": [
+       "el",
+       "estetoscopio",
+       "los estetoscopios",
+       "El estetoscopio está frío."
+      ],
+      "pt": [
+       "o",
+       "estetoscópio",
+       "os estetoscópios",
+       "O estetoscópio está frio."
+      ],
+      "nl": [
+       "de",
+       "stethoscoop",
+       "de stethoscopen",
+       "De stethoscoop is koud."
+      ],
+      "pl": [
+       "",
+       "stetoskop",
+       "stetoskopy",
+       "Stetoskop jest zimny."
+      ]
+     }
     }
    ]
   },
@@ -1635,6 +2067,114 @@
        "winda",
        "windy",
        "Winda jest tam."
+      ]
+     }
+    },
+    {
+     "id": "hotel.tuer",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Tür",
+       "die Türen",
+       "Die Tür ist offen."
+      ],
+      "en": [
+       "the",
+       "door",
+       "the doors",
+       "The door is open."
+      ],
+      "it": [
+       "la",
+       "porta",
+       "le porte",
+       "La porta è aperta."
+      ],
+      "fr": [
+       "la",
+       "porte",
+       "les portes",
+       "La porte est ouverte."
+      ],
+      "es": [
+       "la",
+       "puerta",
+       "las puertas",
+       "La puerta está abierta."
+      ],
+      "pt": [
+       "a",
+       "porta",
+       "as portas",
+       "A porta está aberta."
+      ],
+      "nl": [
+       "de",
+       "deur",
+       "de deuren",
+       "De deur is open."
+      ],
+      "pl": [
+       "",
+       "drzwi",
+       "",
+       "Drzwi są otwarte."
+      ]
+     }
+    },
+    {
+     "id": "hotel.bild",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Bild",
+       "die Bilder",
+       "Das Bild hängt über dem Bett."
+      ],
+      "en": [
+       "the",
+       "picture",
+       "the pictures",
+       "The picture is hanging above the bed."
+      ],
+      "it": [
+       "il",
+       "quadro",
+       "i quadri",
+       "Il quadro è appeso sopra il letto."
+      ],
+      "fr": [
+       "le",
+       "tableau",
+       "les tableaux",
+       "Le tableau est accroché au-dessus du lit."
+      ],
+      "es": [
+       "el",
+       "cuadro",
+       "los cuadros",
+       "El cuadro está colgado encima de la cama."
+      ],
+      "pt": [
+       "o",
+       "quadro",
+       "os quadros",
+       "O quadro está pendurado por cima da cama."
+      ],
+      "nl": [
+       "het",
+       "schilderij",
+       "de schilderijen",
+       "Het schilderij hangt boven het bed."
+      ],
+      "pl": [
+       "",
+       "obraz",
+       "obrazy",
+       "Obraz wisi nad łóżkiem."
       ]
      }
     }
@@ -1965,6 +2505,114 @@
        "Poproszę kieliszek czerwonego wina."
       ]
      }
+    },
+    {
+     "id": "restaurant.pasta",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Pasta",
+       "",
+       "Die Pasta schmeckt sehr gut."
+      ],
+      "en": [
+       "the",
+       "pasta",
+       "",
+       "The pasta tastes very good."
+      ],
+      "it": [
+       "la",
+       "pasta",
+       "",
+       "La pasta è molto buona."
+      ],
+      "fr": [
+       "les",
+       "pâtes",
+       "",
+       "Les pâtes sont très bonnes."
+      ],
+      "es": [
+       "la",
+       "pasta",
+       "",
+       "La pasta está muy buena."
+      ],
+      "pt": [
+       "a",
+       "massa",
+       "",
+       "A massa está muito boa."
+      ],
+      "nl": [
+       "de",
+       "pasta",
+       "",
+       "De pasta is erg lekker."
+      ],
+      "pl": [
+       "",
+       "makaron",
+       "",
+       "Makaron jest bardzo dobry."
+      ]
+     }
+    },
+    {
+     "id": "restaurant.tischdecke",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Tischdecke",
+       "die Tischdecken",
+       "Die Tischdecke ist sauber."
+      ],
+      "en": [
+       "the",
+       "tablecloth",
+       "the tablecloths",
+       "The tablecloth is clean."
+      ],
+      "it": [
+       "la",
+       "tovaglia",
+       "le tovaglie",
+       "La tovaglia è pulita."
+      ],
+      "fr": [
+       "la",
+       "nappe",
+       "les nappes",
+       "La nappe est propre."
+      ],
+      "es": [
+       "el",
+       "mantel",
+       "los manteles",
+       "El mantel está limpio."
+      ],
+      "pt": [
+       "a",
+       "toalha de mesa",
+       "as toalhas de mesa",
+       "A toalha de mesa está limpa."
+      ],
+      "nl": [
+       "het",
+       "tafelkleed",
+       "de tafelkleden",
+       "Het tafelkleed is schoon."
+      ],
+      "pl": [
+       "",
+       "obrus",
+       "obrusy",
+       "Obrus jest czysty."
+      ]
+     }
     }
    ]
   },
@@ -2287,6 +2935,115 @@
        "ból",
        "bóle",
        "Mam silny ból."
+      ]
+     }
+    },
+    {
+     "id": "apotheke.regal",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Regal",
+       "die Regale",
+       "Die Medikamente stehen im Regal."
+      ],
+      "en": [
+       "the",
+       "shelf",
+       "the shelves",
+       "The medicines are on the shelf."
+      ],
+      "it": [
+       "lo",
+       "scaffale",
+       "gli scaffali",
+       "Le medicine sono sullo scaffale."
+      ],
+      "fr": [
+       "l'",
+       "étagère",
+       "les étagères",
+       "Les médicaments sont sur l'étagère.",
+       "f"
+      ],
+      "es": [
+       "la",
+       "estantería",
+       "las estanterías",
+       "Los medicamentos están en la estantería."
+      ],
+      "pt": [
+       "a",
+       "prateleira",
+       "as prateleiras",
+       "Os medicamentos estão na prateleira."
+      ],
+      "nl": [
+       "de",
+       "plank",
+       "de planken",
+       "De medicijnen staan op de plank."
+      ],
+      "pl": [
+       "",
+       "półka",
+       "półki",
+       "Leki stoją na półce."
+      ]
+     }
+    },
+    {
+     "id": "apotheke.theke",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Theke",
+       "die Theken",
+       "Bitte bezahlen Sie an der Theke."
+      ],
+      "en": [
+       "the",
+       "counter",
+       "the counters",
+       "Please pay at the counter."
+      ],
+      "it": [
+       "il",
+       "bancone",
+       "i banconi",
+       "Si paga al bancone."
+      ],
+      "fr": [
+       "le",
+       "comptoir",
+       "les comptoirs",
+       "On paie au comptoir."
+      ],
+      "es": [
+       "el",
+       "mostrador",
+       "los mostradores",
+       "Se paga en el mostrador."
+      ],
+      "pt": [
+       "o",
+       "balcão",
+       "os balcões",
+       "Paga-se ao balcão."
+      ],
+      "nl": [
+       "de",
+       "toonbank",
+       "de toonbanken",
+       "U betaalt aan de toonbank."
+      ],
+      "pl": [
+       "",
+       "lada",
+       "lady",
+       "Płaci się przy ladzie."
       ]
      }
     }
@@ -2614,6 +3371,116 @@
        "Gdzie jest przystanek?"
       ]
      }
+    },
+    {
+     "id": "strasse.baum",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Baum",
+       "die Bäume",
+       "Der Baum ist sehr alt."
+      ],
+      "en": [
+       "the",
+       "tree",
+       "the trees",
+       "The tree is very old."
+      ],
+      "it": [
+       "l'",
+       "albero",
+       "gli alberi",
+       "L'albero è molto vecchio.",
+       "m"
+      ],
+      "fr": [
+       "l'",
+       "arbre",
+       "les arbres",
+       "L'arbre est très vieux.",
+       "m"
+      ],
+      "es": [
+       "el",
+       "árbol",
+       "los árboles",
+       "El árbol es muy viejo."
+      ],
+      "pt": [
+       "a",
+       "árvore",
+       "as árvores",
+       "A árvore é muito velha."
+      ],
+      "nl": [
+       "de",
+       "boom",
+       "de bomen",
+       "De boom is heel oud."
+      ],
+      "pl": [
+       "",
+       "drzewo",
+       "drzewa",
+       "Drzewo jest bardzo stare."
+      ]
+     }
+    },
+    {
+     "id": "strasse.muelleimer",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Mülleimer",
+       "die Mülleimer",
+       "Der Mülleimer steht neben der Bank."
+      ],
+      "en": [
+       "the",
+       "bin",
+       "the bins",
+       "The bin is next to the bench."
+      ],
+      "it": [
+       "il",
+       "cestino",
+       "i cestini",
+       "Il cestino è accanto alla panchina."
+      ],
+      "fr": [
+       "la",
+       "poubelle",
+       "les poubelles",
+       "La poubelle est à côté du banc."
+      ],
+      "es": [
+       "la",
+       "papelera",
+       "las papeleras",
+       "La papelera está al lado del banco."
+      ],
+      "pt": [
+       "o",
+       "caixote do lixo",
+       "os caixotes do lixo",
+       "O caixote do lixo está ao lado do banco."
+      ],
+      "nl": [
+       "de",
+       "vuilnisbak",
+       "de vuilnisbakken",
+       "De vuilnisbak staat naast de bank."
+      ],
+      "pl": [
+       "",
+       "kosz na śmieci",
+       "kosze na śmieci",
+       "Kosz na śmieci stoi obok ławki."
+      ]
+     }
     }
    ]
   },
@@ -2939,6 +3806,114 @@
        "Dziś gotuję makaron."
       ]
      }
+    },
+    {
+     "id": "kueche.fenster",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Fenster",
+       "die Fenster",
+       "Kannst du das Fenster öffnen?"
+      ],
+      "en": [
+       "the",
+       "window",
+       "the windows",
+       "Can you open the window?"
+      ],
+      "it": [
+       "la",
+       "finestra",
+       "le finestre",
+       "Puoi aprire la finestra?"
+      ],
+      "fr": [
+       "la",
+       "fenêtre",
+       "les fenêtres",
+       "Tu peux ouvrir la fenêtre ?"
+      ],
+      "es": [
+       "la",
+       "ventana",
+       "las ventanas",
+       "¿Puedes abrir la ventana?"
+      ],
+      "pt": [
+       "a",
+       "janela",
+       "as janelas",
+       "Podes abrir a janela?"
+      ],
+      "nl": [
+       "het",
+       "raam",
+       "de ramen",
+       "Kun je het raam openen?"
+      ],
+      "pl": [
+       "",
+       "okno",
+       "okna",
+       "Możesz otworzyć okno?"
+      ]
+     }
+    },
+    {
+     "id": "kueche.backofen",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Backofen",
+       "die Backöfen",
+       "Der Kuchen ist im Backofen."
+      ],
+      "en": [
+       "the",
+       "oven",
+       "the ovens",
+       "The cake is in the oven."
+      ],
+      "it": [
+       "il",
+       "forno",
+       "i forni",
+       "La torta è nel forno."
+      ],
+      "fr": [
+       "le",
+       "four",
+       "les fours",
+       "Le gâteau est dans le four."
+      ],
+      "es": [
+       "el",
+       "horno",
+       "los hornos",
+       "La tarta está en el horno."
+      ],
+      "pt": [
+       "o",
+       "forno",
+       "os fornos",
+       "O bolo está no forno."
+      ],
+      "nl": [
+       "de",
+       "oven",
+       "de ovens",
+       "De taart staat in de oven."
+      ],
+      "pl": [
+       "",
+       "piekarnik",
+       "piekarniki",
+       "Ciasto jest w piekarniku."
+      ]
+     }
     }
    ]
   },
@@ -3261,6 +4236,114 @@
        "przymierzalnia",
        "przymierzalnie",
        "Gdzie jest przymierzalnia?"
+      ]
+     }
+    },
+    {
+     "id": "kleidung.spiegel",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Spiegel",
+       "die Spiegel",
+       "Wo ist hier ein Spiegel?"
+      ],
+      "en": [
+       "the",
+       "mirror",
+       "the mirrors",
+       "Where is there a mirror here?"
+      ],
+      "it": [
+       "lo",
+       "specchio",
+       "gli specchi",
+       "C'è uno specchio qui?"
+      ],
+      "fr": [
+       "le",
+       "miroir",
+       "les miroirs",
+       "Il y a un miroir ici ?"
+      ],
+      "es": [
+       "el",
+       "espejo",
+       "los espejos",
+       "¿Hay un espejo aquí?"
+      ],
+      "pt": [
+       "o",
+       "espelho",
+       "os espelhos",
+       "Há um espelho aqui?"
+      ],
+      "nl": [
+       "de",
+       "spiegel",
+       "de spiegels",
+       "Is hier een spiegel?"
+      ],
+      "pl": [
+       "",
+       "lustro",
+       "lustra",
+       "Czy jest tu lustro?"
+      ]
+     }
+    },
+    {
+     "id": "kleidung.vorhang",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Vorhang",
+       "die Vorhänge",
+       "Bitte schließen Sie den Vorhang."
+      ],
+      "en": [
+       "the",
+       "curtain",
+       "the curtains",
+       "Please close the curtain."
+      ],
+      "it": [
+       "la",
+       "tenda",
+       "le tende",
+       "Chiuda la tenda, per favore."
+      ],
+      "fr": [
+       "le",
+       "rideau",
+       "les rideaux",
+       "Fermez le rideau, s'il vous plaît."
+      ],
+      "es": [
+       "la",
+       "cortina",
+       "las cortinas",
+       "Cierre la cortina, por favor."
+      ],
+      "pt": [
+       "a",
+       "cortina",
+       "as cortinas",
+       "Feche a cortina, por favor."
+      ],
+      "nl": [
+       "het",
+       "gordijn",
+       "de gordijnen",
+       "Doet u het gordijn dicht, alstublieft."
+      ],
+      "pl": [
+       "",
+       "zasłona",
+       "zasłony",
+       "Proszę zasunąć zasłonę."
       ]
      }
     }
@@ -3589,6 +4672,116 @@
        "Zostaję na trzy dni."
       ]
      }
+    },
+    {
+     "id": "zeit.uhr",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Uhr",
+       "die Uhren",
+       "Die Uhr geht richtig."
+      ],
+      "en": [
+       "the",
+       "clock",
+       "the clocks",
+       "The clock is right."
+      ],
+      "it": [
+       "l'",
+       "orologio",
+       "gli orologi",
+       "L'orologio va bene.",
+       "m"
+      ],
+      "fr": [
+       "l'",
+       "horloge",
+       "les horloges",
+       "L'horloge est à l'heure.",
+       "f"
+      ],
+      "es": [
+       "el",
+       "reloj",
+       "los relojes",
+       "El reloj va bien."
+      ],
+      "pt": [
+       "o",
+       "relógio",
+       "os relógios",
+       "O relógio está certo."
+      ],
+      "nl": [
+       "de",
+       "klok",
+       "de klokken",
+       "De klok loopt goed."
+      ],
+      "pl": [
+       "",
+       "zegar",
+       "zegary",
+       "Zegar chodzi dobrze."
+      ]
+     }
+    },
+    {
+     "id": "zeit.kalender",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Kalender",
+       "die Kalender",
+       "Das Datum steht im Kalender."
+      ],
+      "en": [
+       "the",
+       "calendar",
+       "the calendars",
+       "The date is in the calendar."
+      ],
+      "it": [
+       "il",
+       "calendario",
+       "i calendari",
+       "La data è sul calendario."
+      ],
+      "fr": [
+       "le",
+       "calendrier",
+       "les calendriers",
+       "La date est sur le calendrier."
+      ],
+      "es": [
+       "el",
+       "calendario",
+       "los calendarios",
+       "La fecha está en el calendario."
+      ],
+      "pt": [
+       "o",
+       "calendário",
+       "os calendários",
+       "A data está no calendário."
+      ],
+      "nl": [
+       "de",
+       "kalender",
+       "de kalenders",
+       "De datum staat op de kalender."
+      ],
+      "pl": [
+       "",
+       "kalendarz",
+       "kalendarze",
+       "Data jest w kalendarzu."
+      ]
+     }
     }
    ]
   },
@@ -3911,6 +5104,3638 @@
        "pa",
        "",
        "Pa, do zobaczenia!"
+      ]
+     }
+    },
+    {
+     "id": "begruessung.mann",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Mann",
+       "die Männer",
+       "Der Mann winkt."
+      ],
+      "en": [
+       "the",
+       "man",
+       "the men",
+       "The man is waving."
+      ],
+      "it": [
+       "l'",
+       "uomo",
+       "gli uomini",
+       "L'uomo saluta con la mano.",
+       "m"
+      ],
+      "fr": [
+       "l'",
+       "homme",
+       "les hommes",
+       "L'homme fait un signe de la main.",
+       "m"
+      ],
+      "es": [
+       "el",
+       "hombre",
+       "los hombres",
+       "El hombre saluda con la mano."
+      ],
+      "pt": [
+       "o",
+       "homem",
+       "os homens",
+       "O homem acena com a mão."
+      ],
+      "nl": [
+       "de",
+       "man",
+       "de mannen",
+       "De man zwaait."
+      ],
+      "pl": [
+       "",
+       "mężczyzna",
+       "mężczyźni",
+       "Mężczyzna macha ręką."
+      ]
+     }
+    },
+    {
+     "id": "begruessung.frau",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Frau",
+       "die Frauen",
+       "Die Frau lächelt."
+      ],
+      "en": [
+       "the",
+       "woman",
+       "the women",
+       "The woman is smiling."
+      ],
+      "it": [
+       "la",
+       "donna",
+       "le donne",
+       "La donna sorride."
+      ],
+      "fr": [
+       "la",
+       "femme",
+       "les femmes",
+       "La femme sourit."
+      ],
+      "es": [
+       "la",
+       "mujer",
+       "las mujeres",
+       "La mujer sonríe."
+      ],
+      "pt": [
+       "a",
+       "mulher",
+       "as mulheres",
+       "A mulher sorri."
+      ],
+      "nl": [
+       "de",
+       "vrouw",
+       "de vrouwen",
+       "De vrouw glimlacht."
+      ],
+      "pl": [
+       "",
+       "kobieta",
+       "kobiety",
+       "Kobieta się uśmiecha."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wohnzimmer",
+   "symbol": "sofa",
+   "stufe": 2,
+   "words": [
+    {
+     "id": "wohnzimmer.sofa",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Sofa",
+       "die Sofas",
+       "Das Sofa ist sehr bequem."
+      ],
+      "en": [
+       "the",
+       "sofa",
+       "the sofas",
+       "The sofa is very comfortable."
+      ],
+      "it": [
+       "il",
+       "divano",
+       "i divani",
+       "Il divano è molto comodo."
+      ],
+      "fr": [
+       "le",
+       "canapé",
+       "les canapés",
+       "Le canapé est très confortable."
+      ],
+      "es": [
+       "el",
+       "sofá",
+       "los sofás",
+       "El sofá es muy cómodo."
+      ],
+      "pt": [
+       "o",
+       "sofá",
+       "os sofás",
+       "O sofá é muito confortável."
+      ],
+      "nl": [
+       "de",
+       "bank",
+       "de banken",
+       "De bank zit heel lekker."
+      ],
+      "pl": [
+       "",
+       "kanapa",
+       "kanapy",
+       "Kanapa jest bardzo wygodna."
+      ]
+     }
+    },
+    {
+     "id": "wohnzimmer.kissen",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Kissen",
+       "die Kissen",
+       "Das rote Kissen ist neu."
+      ],
+      "en": [
+       "the",
+       "cushion",
+       "the cushions",
+       "The red cushion is new."
+      ],
+      "it": [
+       "il",
+       "cuscino",
+       "i cuscini",
+       "Il cuscino rosso è nuovo."
+      ],
+      "fr": [
+       "le",
+       "coussin",
+       "les coussins",
+       "Le coussin rouge est neuf."
+      ],
+      "es": [
+       "el",
+       "cojín",
+       "los cojines",
+       "El cojín rojo es nuevo."
+      ],
+      "pt": [
+       "a",
+       "almofada",
+       "as almofadas",
+       "A almofada vermelha é nova."
+      ],
+      "nl": [
+       "het",
+       "kussen",
+       "de kussens",
+       "Het rode kussen is nieuw."
+      ],
+      "pl": [
+       "",
+       "poduszka",
+       "poduszki",
+       "Czerwona poduszka jest nowa."
+      ]
+     }
+    },
+    {
+     "id": "wohnzimmer.sessel",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Sessel",
+       "die Sessel",
+       "Mein Vater sitzt gern im Sessel."
+      ],
+      "en": [
+       "the",
+       "armchair",
+       "the armchairs",
+       "My father likes sitting in the armchair."
+      ],
+      "it": [
+       "la",
+       "poltrona",
+       "le poltrone",
+       "A mio padre piace sedersi in poltrona."
+      ],
+      "fr": [
+       "le",
+       "fauteuil",
+       "les fauteuils",
+       "Mon père aime s'asseoir dans le fauteuil."
+      ],
+      "es": [
+       "el",
+       "sillón",
+       "los sillones",
+       "A mi padre le gusta sentarse en el sillón."
+      ],
+      "pt": [
+       "a",
+       "poltrona",
+       "as poltronas",
+       "O meu pai gosta de se sentar na poltrona."
+      ],
+      "nl": [
+       "de",
+       "fauteuil",
+       "de fauteuils",
+       "Mijn vader zit graag in de fauteuil."
+      ],
+      "pl": [
+       "",
+       "fotel",
+       "fotele",
+       "Mój ojciec lubi siedzieć w fotelu."
+      ]
+     }
+    },
+    {
+     "id": "wohnzimmer.lampe",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Lampe",
+       "die Lampen",
+       "Machst du bitte die Lampe an?"
+      ],
+      "en": [
+       "the",
+       "lamp",
+       "the lamps",
+       "Can you turn on the lamp, please?"
+      ],
+      "it": [
+       "la",
+       "lampada",
+       "le lampade",
+       "Accendi la lampada, per favore?"
+      ],
+      "fr": [
+       "la",
+       "lampe",
+       "les lampes",
+       "Tu allumes la lampe, s'il te plaît ?"
+      ],
+      "es": [
+       "la",
+       "lámpara",
+       "las lámparas",
+       "¿Enciendes la lámpara, por favor?"
+      ],
+      "pt": [
+       "o",
+       "candeeiro",
+       "os candeeiros",
+       "Acendes o candeeiro, por favor?"
+      ],
+      "nl": [
+       "de",
+       "lamp",
+       "de lampen",
+       "Doe je de lamp aan, alsjeblieft?"
+      ],
+      "pl": [
+       "",
+       "lampa",
+       "lampy",
+       "Zapalisz lampę?"
+      ]
+     }
+    },
+    {
+     "id": "wohnzimmer.couchtisch",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Couchtisch",
+       "die Couchtische",
+       "Das Buch liegt auf dem Couchtisch."
+      ],
+      "en": [
+       "the",
+       "coffee table",
+       "the coffee tables",
+       "The book is on the coffee table."
+      ],
+      "it": [
+       "il",
+       "tavolino",
+       "i tavolini",
+       "Il libro è sul tavolino."
+      ],
+      "fr": [
+       "la",
+       "table basse",
+       "les tables basses",
+       "Le livre est sur la table basse."
+      ],
+      "es": [
+       "la",
+       "mesa de centro",
+       "las mesas de centro",
+       "El libro está en la mesa de centro."
+      ],
+      "pt": [
+       "a",
+       "mesa de centro",
+       "as mesas de centro",
+       "O livro está na mesa de centro."
+      ],
+      "nl": [
+       "de",
+       "salontafel",
+       "de salontafels",
+       "Het boek ligt op de salontafel."
+      ],
+      "pl": [
+       "",
+       "ława",
+       "ławy",
+       "Książka leży na ławie."
+      ]
+     }
+    },
+    {
+     "id": "wohnzimmer.teppich",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Teppich",
+       "die Teppiche",
+       "Der Teppich ist bunt."
+      ],
+      "en": [
+       "the",
+       "carpet",
+       "the carpets",
+       "The carpet is colourful."
+      ],
+      "it": [
+       "il",
+       "tappeto",
+       "i tappeti",
+       "Il tappeto è colorato."
+      ],
+      "fr": [
+       "le",
+       "tapis",
+       "les tapis",
+       "Le tapis est coloré."
+      ],
+      "es": [
+       "la",
+       "alfombra",
+       "las alfombras",
+       "La alfombra es de colores."
+      ],
+      "pt": [
+       "o",
+       "tapete",
+       "os tapetes",
+       "O tapete é colorido."
+      ],
+      "nl": [
+       "het",
+       "tapijt",
+       "de tapijten",
+       "Het tapijt is kleurrijk."
+      ],
+      "pl": [
+       "",
+       "dywan",
+       "dywany",
+       "Dywan jest kolorowy."
+      ]
+     }
+    },
+    {
+     "id": "wohnzimmer.wand",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Wand",
+       "die Wände",
+       "Die Wand ist hell."
+      ],
+      "en": [
+       "the",
+       "wall",
+       "the walls",
+       "The wall is light-coloured."
+      ],
+      "it": [
+       "la",
+       "parete",
+       "le pareti",
+       "La parete è chiara."
+      ],
+      "fr": [
+       "le",
+       "mur",
+       "les murs",
+       "Le mur est clair."
+      ],
+      "es": [
+       "la",
+       "pared",
+       "las paredes",
+       "La pared es clara."
+      ],
+      "pt": [
+       "a",
+       "parede",
+       "as paredes",
+       "A parede é clara."
+      ],
+      "nl": [
+       "de",
+       "muur",
+       "de muren",
+       "De muur is licht."
+      ],
+      "pl": [
+       "",
+       "ściana",
+       "ściany",
+       "Ściana jest jasna."
+      ]
+     }
+    },
+    {
+     "id": "wohnzimmer.hochhaus",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Hochhaus",
+       "die Hochhäuser",
+       "Vom Fenster aus sieht man ein Hochhaus."
+      ],
+      "en": [
+       "the",
+       "skyscraper",
+       "the skyscrapers",
+       "You can see a skyscraper from the window."
+      ],
+      "it": [
+       "il",
+       "grattacielo",
+       "i grattacieli",
+       "Dalla finestra si vede un grattacielo."
+      ],
+      "fr": [
+       "le",
+       "gratte-ciel",
+       "les gratte-ciel",
+       "De la fenêtre, on voit un gratte-ciel."
+      ],
+      "es": [
+       "el",
+       "rascacielos",
+       "los rascacielos",
+       "Desde la ventana se ve un rascacielos."
+      ],
+      "pt": [
+       "o",
+       "arranha-céus",
+       "os arranha-céus",
+       "Da janela vê-se um arranha-céus."
+      ],
+      "nl": [
+       "de",
+       "wolkenkrabber",
+       "de wolkenkrabbers",
+       "Vanuit het raam zie je een wolkenkrabber."
+      ],
+      "pl": [
+       "",
+       "wieżowiec",
+       "wieżowce",
+       "Z okna widać wieżowiec."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "schreibtisch",
+   "symbol": "laptopcomputer",
+   "stufe": 2,
+   "words": [
+    {
+     "id": "schreibtisch.laptop",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Laptop",
+       "die Laptops",
+       "Mein Laptop ist zu langsam."
+      ],
+      "en": [
+       "the",
+       "laptop",
+       "the laptops",
+       "My laptop is too slow."
+      ],
+      "it": [
+       "il",
+       "portatile",
+       "i portatili",
+       "Il mio portatile è troppo lento."
+      ],
+      "fr": [
+       "l'",
+       "ordinateur portable",
+       "les ordinateurs portables",
+       "Mon ordinateur portable est trop lent.",
+       "m"
+      ],
+      "es": [
+       "el",
+       "portátil",
+       "los portátiles",
+       "Mi portátil es demasiado lento."
+      ],
+      "pt": [
+       "o",
+       "portátil",
+       "os portáteis",
+       "O meu portátil é demasiado lento."
+      ],
+      "nl": [
+       "de",
+       "laptop",
+       "de laptops",
+       "Mijn laptop is te traag."
+      ],
+      "pl": [
+       "",
+       "laptop",
+       "laptopy",
+       "Mój laptop jest za wolny."
+      ]
+     }
+    },
+    {
+     "id": "schreibtisch.tastatur",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Tastatur",
+       "die Tastaturen",
+       "Die Tastatur ist schwarz."
+      ],
+      "en": [
+       "the",
+       "keyboard",
+       "the keyboards",
+       "The keyboard is black."
+      ],
+      "it": [
+       "la",
+       "tastiera",
+       "le tastiere",
+       "La tastiera è nera."
+      ],
+      "fr": [
+       "le",
+       "clavier",
+       "les claviers",
+       "Le clavier est noir."
+      ],
+      "es": [
+       "el",
+       "teclado",
+       "los teclados",
+       "El teclado es negro."
+      ],
+      "pt": [
+       "o",
+       "teclado",
+       "os teclados",
+       "O teclado é preto."
+      ],
+      "nl": [
+       "het",
+       "toetsenbord",
+       "de toetsenborden",
+       "Het toetsenbord is zwart."
+      ],
+      "pl": [
+       "",
+       "klawiatura",
+       "klawiatury",
+       "Klawiatura jest czarna."
+      ]
+     }
+    },
+    {
+     "id": "schreibtisch.becher",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Becher",
+       "die Becher",
+       "Der Becher ist leer."
+      ],
+      "en": [
+       "the",
+       "mug",
+       "the mugs",
+       "The mug is empty."
+      ],
+      "it": [
+       "il",
+       "tazzone",
+       "i tazzoni",
+       "Il tazzone è vuoto."
+      ],
+      "fr": [
+       "le",
+       "mug",
+       "les mugs",
+       "Le mug est vide."
+      ],
+      "es": [
+       "el",
+       "tazón",
+       "los tazones",
+       "El tazón está vacío."
+      ],
+      "pt": [
+       "a",
+       "caneca",
+       "as canecas",
+       "A caneca está vazia."
+      ],
+      "nl": [
+       "de",
+       "mok",
+       "de mokken",
+       "De mok is leeg."
+      ],
+      "pl": [
+       "",
+       "kubek",
+       "kubki",
+       "Kubek jest pusty."
+      ]
+     }
+    },
+    {
+     "id": "schreibtisch.bleistift",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Bleistift",
+       "die Bleistifte",
+       "Hast du einen Bleistift?"
+      ],
+      "en": [
+       "the",
+       "pencil",
+       "the pencils",
+       "Do you have a pencil?"
+      ],
+      "it": [
+       "la",
+       "matita",
+       "le matite",
+       "Hai una matita?"
+      ],
+      "fr": [
+       "le",
+       "crayon",
+       "les crayons",
+       "Tu as un crayon ?"
+      ],
+      "es": [
+       "el",
+       "lápiz",
+       "los lápices",
+       "¿Tienes un lápiz?"
+      ],
+      "pt": [
+       "o",
+       "lápis",
+       "os lápis",
+       "Tens um lápis?"
+      ],
+      "nl": [
+       "het",
+       "potlood",
+       "de potloden",
+       "Heb je een potlood?"
+      ],
+      "pl": [
+       "",
+       "ołówek",
+       "ołówki",
+       "Masz ołówek?"
+      ]
+     }
+    },
+    {
+     "id": "schreibtisch.notizbuch",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Notizbuch",
+       "die Notizbücher",
+       "Ich schreibe alles in mein Notizbuch."
+      ],
+      "en": [
+       "the",
+       "notebook",
+       "the notebooks",
+       "I write everything in my notebook."
+      ],
+      "it": [
+       "il",
+       "taccuino",
+       "i taccuini",
+       "Scrivo tutto nel mio taccuino."
+      ],
+      "fr": [
+       "le",
+       "carnet",
+       "les carnets",
+       "J'écris tout dans mon carnet."
+      ],
+      "es": [
+       "el",
+       "cuaderno",
+       "los cuadernos",
+       "Lo escribo todo en mi cuaderno."
+      ],
+      "pt": [
+       "o",
+       "caderno",
+       "os cadernos",
+       "Escrevo tudo no meu caderno."
+      ],
+      "nl": [
+       "het",
+       "notitieboek",
+       "de notitieboeken",
+       "Ik schrijf alles in mijn notitieboek."
+      ],
+      "pl": [
+       "",
+       "notes",
+       "notesy",
+       "Wszystko zapisuję w notesie."
+      ]
+     }
+    },
+    {
+     "id": "schreibtisch.lineal",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Lineal",
+       "die Lineale",
+       "Mit dem Lineal wird die Linie gerade."
+      ],
+      "en": [
+       "the",
+       "ruler",
+       "the rulers",
+       "With the ruler, the line will be straight."
+      ],
+      "it": [
+       "il",
+       "righello",
+       "i righelli",
+       "Con il righello la linea viene dritta."
+      ],
+      "fr": [
+       "la",
+       "règle",
+       "les règles",
+       "Avec la règle, la ligne sera droite."
+      ],
+      "es": [
+       "la",
+       "regla",
+       "las reglas",
+       "Con la regla la línea sale recta."
+      ],
+      "pt": [
+       "a",
+       "régua",
+       "as réguas",
+       "Com a régua a linha fica direita."
+      ],
+      "nl": [
+       "de",
+       "liniaal",
+       "de linialen",
+       "Met de liniaal wordt de lijn recht."
+      ],
+      "pl": [
+       "",
+       "linijka",
+       "linijki",
+       "Z linijką linia będzie prosta."
+      ]
+     }
+    },
+    {
+     "id": "schreibtisch.bueroklammer",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Büroklammer",
+       "die Büroklammern",
+       "Die Büroklammer hält die Blätter zusammen."
+      ],
+      "en": [
+       "the",
+       "paper clip",
+       "the paper clips",
+       "The paper clip holds the sheets together."
+      ],
+      "it": [
+       "la",
+       "graffetta",
+       "le graffette",
+       "La graffetta tiene insieme i fogli."
+      ],
+      "fr": [
+       "le",
+       "trombone",
+       "les trombones",
+       "Le trombone tient les feuilles ensemble."
+      ],
+      "es": [
+       "el",
+       "clip",
+       "los clips",
+       "El clip mantiene juntas las hojas."
+      ],
+      "pt": [
+       "o",
+       "clipe",
+       "os clipes",
+       "O clipe mantém as folhas juntas."
+      ],
+      "nl": [
+       "de",
+       "paperclip",
+       "de paperclips",
+       "De paperclip houdt de blaadjes bij elkaar."
+      ],
+      "pl": [
+       "",
+       "spinacz",
+       "spinacze",
+       "Spinacz trzyma kartki razem."
+      ]
+     }
+    },
+    {
+     "id": "schreibtisch.reisszwecke",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Reißzwecke",
+       "die Reißzwecken",
+       "Die Reißzwecke hat einen grünen Kopf."
+      ],
+      "en": [
+       "the",
+       "drawing pin",
+       "the drawing pins",
+       "The drawing pin has a green head."
+      ],
+      "it": [
+       "la",
+       "puntina",
+       "le puntine",
+       "La puntina ha la testa verde."
+      ],
+      "fr": [
+       "la",
+       "punaise",
+       "les punaises",
+       "La punaise a une tête verte."
+      ],
+      "es": [
+       "la",
+       "chincheta",
+       "las chinchetas",
+       "La chincheta tiene la cabeza verde."
+      ],
+      "pt": [
+       "o",
+       "pionés",
+       "os pioneses",
+       "O pionés tem a cabeça verde."
+      ],
+      "nl": [
+       "de",
+       "punaise",
+       "de punaises",
+       "De punaise heeft een groene kop."
+      ],
+      "pl": [
+       "",
+       "pinezka",
+       "pinezki",
+       "Pinezka ma zieloną główkę."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "markt",
+   "symbol": "carrot",
+   "stufe": 2,
+   "words": [
+    {
+     "id": "markt.karotte",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Karotte",
+       "die Karotten",
+       "Ein Kilo Karotten, bitte."
+      ],
+      "en": [
+       "the",
+       "carrot",
+       "the carrots",
+       "A kilo of carrots, please."
+      ],
+      "it": [
+       "la",
+       "carota",
+       "le carote",
+       "Un chilo di carote, per favore."
+      ],
+      "fr": [
+       "la",
+       "carotte",
+       "les carottes",
+       "Un kilo de carottes, s'il vous plaît."
+      ],
+      "es": [
+       "la",
+       "zanahoria",
+       "las zanahorias",
+       "Un kilo de zanahorias, por favor."
+      ],
+      "pt": [
+       "a",
+       "cenoura",
+       "as cenouras",
+       "Um quilo de cenouras, por favor."
+      ],
+      "nl": [
+       "de",
+       "wortel",
+       "de wortels",
+       "Een kilo wortels, alstublieft."
+      ],
+      "pl": [
+       "",
+       "marchewka",
+       "marchewki",
+       "Poproszę kilogram marchewek."
+      ]
+     }
+    },
+    {
+     "id": "markt.paprika",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Paprika",
+       "die Paprikas",
+       "Die grüne Paprika ist frisch."
+      ],
+      "en": [
+       "the",
+       "pepper",
+       "the peppers",
+       "The green pepper is fresh."
+      ],
+      "it": [
+       "il",
+       "peperone",
+       "i peperoni",
+       "Il peperone verde è fresco."
+      ],
+      "fr": [
+       "le",
+       "poivron",
+       "les poivrons",
+       "Le poivron vert est frais."
+      ],
+      "es": [
+       "el",
+       "pimiento",
+       "los pimientos",
+       "El pimiento verde está fresco."
+      ],
+      "pt": [
+       "o",
+       "pimento",
+       "os pimentos",
+       "O pimento verde está fresco."
+      ],
+      "nl": [
+       "de",
+       "paprika",
+       "de paprika's",
+       "De groene paprika is vers."
+      ],
+      "pl": [
+       "",
+       "papryka",
+       "papryki",
+       "Zielona papryka jest świeża."
+      ]
+     }
+    },
+    {
+     "id": "markt.zwiebel",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Zwiebel",
+       "die Zwiebeln",
+       "Für die Suppe brauche ich eine Zwiebel."
+      ],
+      "en": [
+       "the",
+       "onion",
+       "the onions",
+       "I need an onion for the soup."
+      ],
+      "it": [
+       "la",
+       "cipolla",
+       "le cipolle",
+       "Per la zuppa mi serve una cipolla."
+      ],
+      "fr": [
+       "l'",
+       "oignon",
+       "les oignons",
+       "Il me faut un oignon pour la soupe.",
+       "m"
+      ],
+      "es": [
+       "la",
+       "cebolla",
+       "las cebollas",
+       "Para la sopa necesito una cebolla."
+      ],
+      "pt": [
+       "a",
+       "cebola",
+       "as cebolas",
+       "Para a sopa preciso de uma cebola."
+      ],
+      "nl": [
+       "de",
+       "ui",
+       "de uien",
+       "Voor de soep heb ik een ui nodig."
+      ],
+      "pl": [
+       "",
+       "cebula",
+       "cebule",
+       "Do zupy potrzebuję cebuli."
+      ]
+     }
+    },
+    {
+     "id": "markt.korb",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Korb",
+       "die Körbe",
+       "Der Korb ist voll."
+      ],
+      "en": [
+       "the",
+       "basket",
+       "the baskets",
+       "The basket is full."
+      ],
+      "it": [
+       "il",
+       "cesto",
+       "i cesti",
+       "Il cesto è pieno."
+      ],
+      "fr": [
+       "le",
+       "panier",
+       "les paniers",
+       "Le panier est plein."
+      ],
+      "es": [
+       "la",
+       "cesta",
+       "las cestas",
+       "La cesta está llena."
+      ],
+      "pt": [
+       "o",
+       "cesto",
+       "os cestos",
+       "O cesto está cheio."
+      ],
+      "nl": [
+       "de",
+       "mand",
+       "de manden",
+       "De mand is vol."
+      ],
+      "pl": [
+       "",
+       "koszyk",
+       "koszyki",
+       "Koszyk jest pełny."
+      ]
+     }
+    },
+    {
+     "id": "markt.schuessel",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Schüssel",
+       "die Schüsseln",
+       "Die gelbe Schüssel ist leer."
+      ],
+      "en": [
+       "the",
+       "bowl",
+       "the bowls",
+       "The yellow bowl is empty."
+      ],
+      "it": [
+       "la",
+       "ciotola",
+       "le ciotole",
+       "La ciotola gialla è vuota."
+      ],
+      "fr": [
+       "le",
+       "saladier",
+       "les saladiers",
+       "Le saladier jaune est vide."
+      ],
+      "es": [
+       "el",
+       "bol",
+       "los boles",
+       "El bol amarillo está vacío."
+      ],
+      "pt": [
+       "a",
+       "tigela",
+       "as tigelas",
+       "A tigela amarela está vazia."
+      ],
+      "nl": [
+       "de",
+       "kom",
+       "de kommen",
+       "De gele kom is leeg."
+      ],
+      "pl": [
+       "",
+       "miska",
+       "miski",
+       "Żółta miska jest pusta."
+      ]
+     }
+    },
+    {
+     "id": "markt.rotebete",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Rote Bete",
+       "",
+       "Aus Roter Bete macht man Salat."
+      ],
+      "en": [
+       "the",
+       "beetroot",
+       "the beetroots",
+       "You can make salad from beetroot."
+      ],
+      "it": [
+       "la",
+       "barbabietola",
+       "le barbabietole",
+       "Con la barbabietola si fa l'insalata."
+      ],
+      "fr": [
+       "la",
+       "betterave",
+       "les betteraves",
+       "Avec la betterave, on fait de la salade."
+      ],
+      "es": [
+       "la",
+       "remolacha",
+       "las remolachas",
+       "Con la remolacha se hace ensalada."
+      ],
+      "pt": [
+       "a",
+       "beterraba",
+       "as beterrabas",
+       "Com a beterraba faz-se salada."
+      ],
+      "nl": [
+       "de",
+       "biet",
+       "de bieten",
+       "Van bieten maak je salade."
+      ],
+      "pl": [
+       "",
+       "burak",
+       "buraki",
+       "Z buraków robi się sałatkę."
+      ]
+     }
+    },
+    {
+     "id": "markt.gemuese",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Gemüse",
+       "",
+       "Das Gemüse kommt aus der Region."
+      ],
+      "en": [
+       "the",
+       "vegetables",
+       "",
+       "The vegetables are locally grown."
+      ],
+      "it": [
+       "la",
+       "verdura",
+       "le verdure",
+       "La verdura viene dalla regione."
+      ],
+      "fr": [
+       "les",
+       "légumes",
+       "",
+       "Les légumes viennent de la région."
+      ],
+      "es": [
+       "la",
+       "verdura",
+       "las verduras",
+       "La verdura viene de la región."
+      ],
+      "pt": [
+       "os",
+       "legumes",
+       "",
+       "Os legumes vêm da região."
+      ],
+      "nl": [
+       "de",
+       "groente",
+       "de groenten",
+       "De groente komt uit de streek."
+      ],
+      "pl": [
+       "",
+       "warzywa",
+       "",
+       "Warzywa pochodzą z okolicy."
+      ]
+     }
+    },
+    {
+     "id": "markt.markt",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Markt",
+       "die Märkte",
+       "Samstags gehe ich auf den Markt."
+      ],
+      "en": [
+       "the",
+       "market",
+       "the markets",
+       "On Saturdays I go to the market."
+      ],
+      "it": [
+       "il",
+       "mercato",
+       "i mercati",
+       "Il sabato vado al mercato."
+      ],
+      "fr": [
+       "le",
+       "marché",
+       "les marchés",
+       "Le samedi, je vais au marché."
+      ],
+      "es": [
+       "el",
+       "mercado",
+       "los mercados",
+       "Los sábados voy al mercado."
+      ],
+      "pt": [
+       "o",
+       "mercado",
+       "os mercados",
+       "Aos sábados vou ao mercado."
+      ],
+      "nl": [
+       "de",
+       "markt",
+       "de markten",
+       "Op zaterdag ga ik naar de markt."
+      ],
+      "pl": [
+       "",
+       "targ",
+       "targi",
+       "W soboty chodzę na targ."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gedeckt",
+   "symbol": "fork.knife.circle",
+   "stufe": 2,
+   "words": [
+    {
+     "id": "gedeckt.gabel",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Gabel",
+       "die Gabeln",
+       "Die Gabel liegt links."
+      ],
+      "en": [
+       "the",
+       "fork",
+       "the forks",
+       "The fork is on the left."
+      ],
+      "it": [
+       "la",
+       "forchetta",
+       "le forchette",
+       "La forchetta è a sinistra."
+      ],
+      "fr": [
+       "la",
+       "fourchette",
+       "les fourchettes",
+       "La fourchette est à gauche."
+      ],
+      "es": [
+       "el",
+       "tenedor",
+       "los tenedores",
+       "El tenedor está a la izquierda."
+      ],
+      "pt": [
+       "o",
+       "garfo",
+       "os garfos",
+       "O garfo está à esquerda."
+      ],
+      "nl": [
+       "de",
+       "vork",
+       "de vorken",
+       "De vork ligt links."
+      ],
+      "pl": [
+       "",
+       "widelec",
+       "widelce",
+       "Widelec leży po lewej stronie."
+      ]
+     }
+    },
+    {
+     "id": "gedeckt.serviette",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Serviette",
+       "die Servietten",
+       "Kann ich noch eine Serviette haben?"
+      ],
+      "en": [
+       "the",
+       "napkin",
+       "the napkins",
+       "Can I have another napkin?"
+      ],
+      "it": [
+       "il",
+       "tovagliolo",
+       "i tovaglioli",
+       "Posso avere un altro tovagliolo?"
+      ],
+      "fr": [
+       "la",
+       "serviette de table",
+       "les serviettes de table",
+       "Je peux avoir une autre serviette de table ?"
+      ],
+      "es": [
+       "la",
+       "servilleta",
+       "las servilletas",
+       "¿Me da otra servilleta?"
+      ],
+      "pt": [
+       "o",
+       "guardanapo",
+       "os guardanapos",
+       "Pode dar-me outro guardanapo?"
+      ],
+      "nl": [
+       "het",
+       "servet",
+       "de servetten",
+       "Mag ik nog een servet?"
+      ],
+      "pl": [
+       "",
+       "serwetka",
+       "serwetki",
+       "Czy mogę dostać jeszcze jedną serwetkę?"
+      ]
+     }
+    },
+    {
+     "id": "gedeckt.kerze",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Kerze",
+       "die Kerzen",
+       "Die Kerze brennt noch."
+      ],
+      "en": [
+       "the",
+       "candle",
+       "the candles",
+       "The candle is still burning."
+      ],
+      "it": [
+       "la",
+       "candela",
+       "le candele",
+       "La candela è ancora accesa."
+      ],
+      "fr": [
+       "la",
+       "bougie",
+       "les bougies",
+       "La bougie brûle encore."
+      ],
+      "es": [
+       "la",
+       "vela",
+       "las velas",
+       "La vela sigue encendida."
+      ],
+      "pt": [
+       "a",
+       "vela",
+       "as velas",
+       "A vela ainda está acesa."
+      ],
+      "nl": [
+       "de",
+       "kaars",
+       "de kaarsen",
+       "De kaars brandt nog."
+      ],
+      "pl": [
+       "",
+       "świeca",
+       "świece",
+       "Świeca jeszcze się pali."
+      ]
+     }
+    },
+    {
+     "id": "gedeckt.tannenzapfen",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Tannenzapfen",
+       "die Tannenzapfen",
+       "Den Tannenzapfen haben wir im Wald gefunden."
+      ],
+      "en": [
+       "the",
+       "pine cone",
+       "the pine cones",
+       "We found the pine cone in the forest."
+      ],
+      "it": [
+       "la",
+       "pigna",
+       "le pigne",
+       "Abbiamo trovato la pigna nel bosco."
+      ],
+      "fr": [
+       "la",
+       "pomme de pin",
+       "les pommes de pin",
+       "Nous avons trouvé la pomme de pin dans la forêt."
+      ],
+      "es": [
+       "la",
+       "piña",
+       "las piñas",
+       "Encontramos la piña en el bosque."
+      ],
+      "pt": [
+       "a",
+       "pinha",
+       "as pinhas",
+       "Encontrámos a pinha na floresta."
+      ],
+      "nl": [
+       "de",
+       "dennenappel",
+       "de dennenappels",
+       "We hebben de dennenappel in het bos gevonden."
+      ],
+      "pl": [
+       "",
+       "szyszka",
+       "szyszki",
+       "Znaleźliśmy szyszkę w lesie."
+      ]
+     }
+    },
+    {
+     "id": "gedeckt.tablett",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Tablett",
+       "die Tabletts",
+       "Stell das bitte auf das Tablett."
+      ],
+      "en": [
+       "the",
+       "tray",
+       "the trays",
+       "Please put that on the tray."
+      ],
+      "it": [
+       "il",
+       "vassoio",
+       "i vassoi",
+       "Mettilo sul vassoio, per favore."
+      ],
+      "fr": [
+       "le",
+       "plateau",
+       "les plateaux",
+       "Pose ça sur le plateau, s'il te plaît."
+      ],
+      "es": [
+       "la",
+       "bandeja",
+       "las bandejas",
+       "Pon eso en la bandeja, por favor."
+      ],
+      "pt": [
+       "o",
+       "tabuleiro",
+       "os tabuleiros",
+       "Põe isso no tabuleiro, por favor."
+      ],
+      "nl": [
+       "het",
+       "dienblad",
+       "de dienbladen",
+       "Zet dat maar op het dienblad."
+      ],
+      "pl": [
+       "",
+       "taca",
+       "tace",
+       "Postaw to na tacy."
+      ]
+     }
+    },
+    {
+     "id": "gedeckt.sosse",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Soße",
+       "die Soßen",
+       "Die Soße schmeckt nach Pilzen."
+      ],
+      "en": [
+       "the",
+       "sauce",
+       "the sauces",
+       "The sauce tastes of mushrooms."
+      ],
+      "it": [
+       "la",
+       "salsa",
+       "le salse",
+       "La salsa sa di funghi."
+      ],
+      "fr": [
+       "la",
+       "sauce",
+       "les sauces",
+       "La sauce a un goût de champignons."
+      ],
+      "es": [
+       "la",
+       "salsa",
+       "las salsas",
+       "La salsa sabe a setas."
+      ],
+      "pt": [
+       "o",
+       "molho",
+       "os molhos",
+       "O molho sabe a cogumelos."
+      ],
+      "nl": [
+       "de",
+       "saus",
+       "de sauzen",
+       "De saus smaakt naar paddenstoelen."
+      ],
+      "pl": [
+       "",
+       "sos",
+       "sosy",
+       "Sos smakuje grzybami."
+      ]
+     }
+    },
+    {
+     "id": "gedeckt.holz",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Holz",
+       "",
+       "Der Tisch ist aus Holz."
+      ],
+      "en": [
+       "the",
+       "wood",
+       "",
+       "The table is made of wood."
+      ],
+      "it": [
+       "il",
+       "legno",
+       "",
+       "Il tavolo è di legno."
+      ],
+      "fr": [
+       "le",
+       "bois",
+       "",
+       "La table est en bois."
+      ],
+      "es": [
+       "la",
+       "madera",
+       "",
+       "La mesa es de madera."
+      ],
+      "pt": [
+       "a",
+       "madeira",
+       "",
+       "A mesa é de madeira."
+      ],
+      "nl": [
+       "het",
+       "hout",
+       "",
+       "De tafel is van hout."
+      ],
+      "pl": [
+       "",
+       "drewno",
+       "",
+       "Stół jest z drewna."
+      ]
+     }
+    },
+    {
+     "id": "gedeckt.abendessen",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Abendessen",
+       "die Abendessen",
+       "Das Abendessen ist fertig."
+      ],
+      "en": [
+       "the",
+       "dinner",
+       "the dinners",
+       "Dinner is ready."
+      ],
+      "it": [
+       "la",
+       "cena",
+       "le cene",
+       "La cena è pronta."
+      ],
+      "fr": [
+       "le",
+       "dîner",
+       "les dîners",
+       "Le dîner est prêt."
+      ],
+      "es": [
+       "la",
+       "cena",
+       "las cenas",
+       "La cena está lista."
+      ],
+      "pt": [
+       "o",
+       "jantar",
+       "os jantares",
+       "O jantar está pronto."
+      ],
+      "nl": [
+       "het",
+       "avondeten",
+       "",
+       "Het avondeten is klaar."
+      ],
+      "pl": [
+       "",
+       "kolacja",
+       "kolacje",
+       "Kolacja jest gotowa."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "berge",
+   "symbol": "mountain.2",
+   "stufe": 3,
+   "words": [
+    {
+     "id": "berge.berg",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Berg",
+       "die Berge",
+       "Der Berg ist fast 3000 Meter hoch."
+      ],
+      "en": [
+       "the",
+       "mountain",
+       "the mountains",
+       "The mountain is almost 3,000 metres high."
+      ],
+      "it": [
+       "la",
+       "montagna",
+       "le montagne",
+       "La montagna è alta quasi 3000 metri."
+      ],
+      "fr": [
+       "la",
+       "montagne",
+       "les montagnes",
+       "La montagne fait presque 3000 mètres."
+      ],
+      "es": [
+       "la",
+       "montaña",
+       "las montañas",
+       "La montaña mide casi 3000 metros."
+      ],
+      "pt": [
+       "a",
+       "montanha",
+       "as montanhas",
+       "A montanha tem quase 3000 metros."
+      ],
+      "nl": [
+       "de",
+       "berg",
+       "de bergen",
+       "De berg is bijna 3000 meter hoog."
+      ],
+      "pl": [
+       "",
+       "góra",
+       "góry",
+       "Góra ma prawie 3000 metrów."
+      ]
+     }
+    },
+    {
+     "id": "berge.see",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "See",
+       "die Seen",
+       "Der See ist sehr kalt."
+      ],
+      "en": [
+       "the",
+       "lake",
+       "the lakes",
+       "The lake is very cold."
+      ],
+      "it": [
+       "il",
+       "lago",
+       "i laghi",
+       "Il lago è molto freddo."
+      ],
+      "fr": [
+       "le",
+       "lac",
+       "les lacs",
+       "Le lac est très froid."
+      ],
+      "es": [
+       "el",
+       "lago",
+       "los lagos",
+       "El lago está muy frío."
+      ],
+      "pt": [
+       "o",
+       "lago",
+       "os lagos",
+       "O lago está muito frio."
+      ],
+      "nl": [
+       "het",
+       "meer",
+       "de meren",
+       "Het meer is erg koud."
+      ],
+      "pl": [
+       "",
+       "jezioro",
+       "jeziora",
+       "Jezioro jest bardzo zimne."
+      ]
+     }
+    },
+    {
+     "id": "berge.wald",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Wald",
+       "die Wälder",
+       "Wir gehen durch den Wald."
+      ],
+      "en": [
+       "the",
+       "forest",
+       "the forests",
+       "We are walking through the forest."
+      ],
+      "it": [
+       "il",
+       "bosco",
+       "i boschi",
+       "Camminiamo nel bosco."
+      ],
+      "fr": [
+       "la",
+       "forêt",
+       "les forêts",
+       "Nous marchons dans la forêt."
+      ],
+      "es": [
+       "el",
+       "bosque",
+       "los bosques",
+       "Caminamos por el bosque."
+      ],
+      "pt": [
+       "a",
+       "floresta",
+       "as florestas",
+       "Caminhamos pela floresta."
+      ],
+      "nl": [
+       "het",
+       "bos",
+       "de bossen",
+       "We lopen door het bos."
+      ],
+      "pl": [
+       "",
+       "las",
+       "lasy",
+       "Idziemy przez las."
+      ]
+     }
+    },
+    {
+     "id": "berge.schnee",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Schnee",
+       "",
+       "Oben liegt noch Schnee."
+      ],
+      "en": [
+       "the",
+       "snow",
+       "",
+       "There is still snow at the top."
+      ],
+      "it": [
+       "la",
+       "neve",
+       "",
+       "In alto c'è ancora la neve."
+      ],
+      "fr": [
+       "la",
+       "neige",
+       "",
+       "Il y a encore de la neige en haut."
+      ],
+      "es": [
+       "la",
+       "nieve",
+       "",
+       "Arriba todavía hay nieve."
+      ],
+      "pt": [
+       "a",
+       "neve",
+       "",
+       "Lá em cima ainda há neve."
+      ],
+      "nl": [
+       "de",
+       "sneeuw",
+       "",
+       "Boven ligt nog sneeuw."
+      ],
+      "pl": [
+       "",
+       "śnieg",
+       "",
+       "Na górze leży jeszcze śnieg."
+      ]
+     }
+    },
+    {
+     "id": "berge.stein",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Stein",
+       "die Steine",
+       "Er wirft einen Stein ins Wasser."
+      ],
+      "en": [
+       "the",
+       "stone",
+       "the stones",
+       "He throws a stone into the water."
+      ],
+      "it": [
+       "la",
+       "pietra",
+       "le pietre",
+       "Lancia una pietra nell'acqua."
+      ],
+      "fr": [
+       "la",
+       "pierre",
+       "les pierres",
+       "Il jette une pierre dans l'eau."
+      ],
+      "es": [
+       "la",
+       "piedra",
+       "las piedras",
+       "Tira una piedra al agua."
+      ],
+      "pt": [
+       "a",
+       "pedra",
+       "as pedras",
+       "Ele atira uma pedra à água."
+      ],
+      "nl": [
+       "de",
+       "steen",
+       "de stenen",
+       "Hij gooit een steen in het water."
+      ],
+      "pl": [
+       "",
+       "kamień",
+       "kamienie",
+       "On rzuca kamień do wody."
+      ]
+     }
+    },
+    {
+     "id": "berge.felsen",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Felsen",
+       "die Felsen",
+       "Der Felsen ist zu steil."
+      ],
+      "en": [
+       "the",
+       "rock",
+       "the rocks",
+       "The rock is too steep."
+      ],
+      "it": [
+       "la",
+       "roccia",
+       "le rocce",
+       "La roccia è troppo ripida."
+      ],
+      "fr": [
+       "le",
+       "rocher",
+       "les rochers",
+       "Le rocher est trop raide."
+      ],
+      "es": [
+       "la",
+       "roca",
+       "las rocas",
+       "La roca es demasiado empinada."
+      ],
+      "pt": [
+       "a",
+       "rocha",
+       "as rochas",
+       "A rocha é demasiado íngreme."
+      ],
+      "nl": [
+       "de",
+       "rots",
+       "de rotsen",
+       "De rots is te steil."
+      ],
+      "pl": [
+       "",
+       "skała",
+       "skały",
+       "Skała jest zbyt stroma."
+      ]
+     }
+    },
+    {
+     "id": "berge.himmel",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Himmel",
+       "",
+       "Der Himmel ist blau."
+      ],
+      "en": [
+       "the",
+       "sky",
+       "",
+       "The sky is blue."
+      ],
+      "it": [
+       "il",
+       "cielo",
+       "i cieli",
+       "Il cielo è blu."
+      ],
+      "fr": [
+       "le",
+       "ciel",
+       "",
+       "Le ciel est bleu."
+      ],
+      "es": [
+       "el",
+       "cielo",
+       "los cielos",
+       "El cielo está azul."
+      ],
+      "pt": [
+       "o",
+       "céu",
+       "os céus",
+       "O céu está azul."
+      ],
+      "nl": [
+       "de",
+       "lucht",
+       "de luchten",
+       "De lucht is blauw."
+      ],
+      "pl": [
+       "",
+       "niebo",
+       "",
+       "Niebo jest niebieskie."
+      ]
+     }
+    },
+    {
+     "id": "berge.natur",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Natur",
+       "",
+       "Ich bin gern in der Natur."
+      ],
+      "en": [
+       "the",
+       "nature",
+       "",
+       "I like being out in nature."
+      ],
+      "it": [
+       "la",
+       "natura",
+       "",
+       "Mi piace stare nella natura."
+      ],
+      "fr": [
+       "la",
+       "nature",
+       "",
+       "J'aime être dans la nature."
+      ],
+      "es": [
+       "la",
+       "naturaleza",
+       "",
+       "Me gusta estar en la naturaleza."
+      ],
+      "pt": [
+       "a",
+       "natureza",
+       "",
+       "Gosto de estar na natureza."
+      ],
+      "nl": [
+       "de",
+       "natuur",
+       "",
+       "Ik ben graag in de natuur."
+      ],
+      "pl": [
+       "",
+       "przyroda",
+       "",
+       "Lubię być na łonie przyrody."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "bauernhof",
+   "symbol": "leaf",
+   "stufe": 3,
+   "words": [
+    {
+     "id": "bauernhof.traktor",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Traktor",
+       "die Traktoren",
+       "Der Traktor fährt langsam."
+      ],
+      "en": [
+       "the",
+       "tractor",
+       "the tractors",
+       "The tractor is moving slowly."
+      ],
+      "it": [
+       "il",
+       "trattore",
+       "i trattori",
+       "Il trattore va piano."
+      ],
+      "fr": [
+       "le",
+       "tracteur",
+       "les tracteurs",
+       "Le tracteur roule lentement."
+      ],
+      "es": [
+       "el",
+       "tractor",
+       "los tractores",
+       "El tractor va despacio."
+      ],
+      "pt": [
+       "o",
+       "trator",
+       "os tratores",
+       "O trator anda devagar."
+      ],
+      "nl": [
+       "de",
+       "tractor",
+       "de tractors",
+       "De tractor rijdt langzaam."
+      ],
+      "pl": [
+       "",
+       "traktor",
+       "traktory",
+       "Traktor jedzie powoli."
+      ]
+     }
+    },
+    {
+     "id": "bauernhof.weg",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Weg",
+       "die Wege",
+       "Der Weg führt zum Bauernhof."
+      ],
+      "en": [
+       "the",
+       "path",
+       "the paths",
+       "The path leads to the farm."
+      ],
+      "it": [
+       "il",
+       "sentiero",
+       "i sentieri",
+       "Il sentiero porta alla fattoria."
+      ],
+      "fr": [
+       "le",
+       "chemin",
+       "les chemins",
+       "Le chemin mène à la ferme."
+      ],
+      "es": [
+       "el",
+       "camino",
+       "los caminos",
+       "El camino lleva a la granja."
+      ],
+      "pt": [
+       "o",
+       "caminho",
+       "os caminhos",
+       "O caminho leva à quinta."
+      ],
+      "nl": [
+       "de",
+       "weg",
+       "de wegen",
+       "De weg leidt naar de boerderij."
+      ],
+      "pl": [
+       "",
+       "droga",
+       "drogi",
+       "Droga prowadzi do gospodarstwa."
+      ]
+     }
+    },
+    {
+     "id": "bauernhof.feld",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Feld",
+       "die Felder",
+       "Das Feld gehört meinem Onkel."
+      ],
+      "en": [
+       "the",
+       "field",
+       "the fields",
+       "The field belongs to my uncle."
+      ],
+      "it": [
+       "il",
+       "campo",
+       "i campi",
+       "Il campo è di mio zio."
+      ],
+      "fr": [
+       "le",
+       "champ",
+       "les champs",
+       "Le champ appartient à mon oncle."
+      ],
+      "es": [
+       "el",
+       "campo",
+       "los campos",
+       "El campo es de mi tío."
+      ],
+      "pt": [
+       "o",
+       "campo",
+       "os campos",
+       "O campo é do meu tio."
+      ],
+      "nl": [
+       "het",
+       "veld",
+       "de velden",
+       "Het veld is van mijn oom."
+      ],
+      "pl": [
+       "",
+       "pole",
+       "pola",
+       "Pole należy do mojego wujka."
+      ]
+     }
+    },
+    {
+     "id": "bauernhof.gras",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Gras",
+       "die Gräser",
+       "Das Gras ist schon hoch."
+      ],
+      "en": [
+       "the",
+       "grass",
+       "",
+       "The grass is already high."
+      ],
+      "it": [
+       "l'",
+       "erba",
+       "le erbe",
+       "L'erba è già alta.",
+       "f"
+      ],
+      "fr": [
+       "l'",
+       "herbe",
+       "les herbes",
+       "L'herbe est déjà haute.",
+       "f"
+      ],
+      "es": [
+       "la",
+       "hierba",
+       "las hierbas",
+       "La hierba ya está alta."
+      ],
+      "pt": [
+       "a",
+       "erva",
+       "as ervas",
+       "A erva já está alta."
+      ],
+      "nl": [
+       "het",
+       "gras",
+       "",
+       "Het gras is al hoog."
+      ],
+      "pl": [
+       "",
+       "trawa",
+       "trawy",
+       "Trawa jest już wysoka."
+      ]
+     }
+    },
+    {
+     "id": "bauernhof.huegel",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Hügel",
+       "die Hügel",
+       "Hinter dem Hügel liegt ein Dorf."
+      ],
+      "en": [
+       "the",
+       "hill",
+       "the hills",
+       "There is a village behind the hill."
+      ],
+      "it": [
+       "la",
+       "collina",
+       "le colline",
+       "Dietro la collina c'è un paese."
+      ],
+      "fr": [
+       "la",
+       "colline",
+       "les collines",
+       "Derrière la colline, il y a un village."
+      ],
+      "es": [
+       "la",
+       "colina",
+       "las colinas",
+       "Detrás de la colina hay un pueblo."
+      ],
+      "pt": [
+       "a",
+       "colina",
+       "as colinas",
+       "Atrás da colina há uma aldeia."
+      ],
+      "nl": [
+       "de",
+       "heuvel",
+       "de heuvels",
+       "Achter de heuvel ligt een dorp."
+      ],
+      "pl": [
+       "",
+       "wzgórze",
+       "wzgórza",
+       "Za wzgórzem jest wieś."
+      ]
+     }
+    },
+    {
+     "id": "bauernhof.scheune",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Scheune",
+       "die Scheunen",
+       "Die Scheune ist rot."
+      ],
+      "en": [
+       "the",
+       "barn",
+       "the barns",
+       "The barn is red."
+      ],
+      "it": [
+       "il",
+       "fienile",
+       "i fienili",
+       "Il fienile è rosso."
+      ],
+      "fr": [
+       "la",
+       "grange",
+       "les granges",
+       "La grange est rouge."
+      ],
+      "es": [
+       "el",
+       "granero",
+       "los graneros",
+       "El granero es rojo."
+      ],
+      "pt": [
+       "o",
+       "celeiro",
+       "os celeiros",
+       "O celeiro é vermelho."
+      ],
+      "nl": [
+       "de",
+       "schuur",
+       "de schuren",
+       "De schuur is rood."
+      ],
+      "pl": [
+       "",
+       "stodoła",
+       "stodoły",
+       "Stodoła jest czerwona."
+      ]
+     }
+    },
+    {
+     "id": "bauernhof.haus",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Haus",
+       "die Häuser",
+       "Das Haus steht neben der Scheune."
+      ],
+      "en": [
+       "the",
+       "house",
+       "the houses",
+       "The house is next to the barn."
+      ],
+      "it": [
+       "la",
+       "casa",
+       "le case",
+       "La casa è accanto al fienile."
+      ],
+      "fr": [
+       "la",
+       "maison",
+       "les maisons",
+       "La maison est à côté de la grange."
+      ],
+      "es": [
+       "la",
+       "casa",
+       "las casas",
+       "La casa está al lado del granero."
+      ],
+      "pt": [
+       "a",
+       "casa",
+       "as casas",
+       "A casa fica ao lado do celeiro."
+      ],
+      "nl": [
+       "het",
+       "huis",
+       "de huizen",
+       "Het huis staat naast de schuur."
+      ],
+      "pl": [
+       "",
+       "dom",
+       "domy",
+       "Dom stoi obok stodoły."
+      ]
+     }
+    },
+    {
+     "id": "bauernhof.bauer",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Bauer",
+       "die Bauern",
+       "Der Bauer steht früh auf."
+      ],
+      "en": [
+       "the",
+       "farmer",
+       "the farmers",
+       "The farmer gets up early."
+      ],
+      "it": [
+       "il",
+       "contadino",
+       "i contadini",
+       "Il contadino si alza presto."
+      ],
+      "fr": [
+       "l'",
+       "agriculteur",
+       "les agriculteurs",
+       "L'agriculteur se lève tôt.",
+       "m"
+      ],
+      "es": [
+       "el",
+       "agricultor",
+       "los agricultores",
+       "El agricultor se levanta temprano."
+      ],
+      "pt": [
+       "o",
+       "agricultor",
+       "os agricultores",
+       "O agricultor levanta-se cedo."
+      ],
+      "nl": [
+       "de",
+       "boer",
+       "de boeren",
+       "De boer staat vroeg op."
+      ],
+      "pl": [
+       "",
+       "rolnik",
+       "rolnicy",
+       "Rolnik wstaje wcześnie."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "strand",
+   "symbol": "beach.umbrella",
+   "stufe": 3,
+   "words": [
+    {
+     "id": "strand.sonnenschirm",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Sonnenschirm",
+       "die Sonnenschirme",
+       "Der Sonnenschirm ist bunt."
+      ],
+      "en": [
+       "the",
+       "parasol",
+       "the parasols",
+       "The parasol is colourful."
+      ],
+      "it": [
+       "l'",
+       "ombrellone",
+       "gli ombrelloni",
+       "L'ombrellone è colorato.",
+       "m"
+      ],
+      "fr": [
+       "le",
+       "parasol",
+       "les parasols",
+       "Le parasol est coloré."
+      ],
+      "es": [
+       "la",
+       "sombrilla",
+       "las sombrillas",
+       "La sombrilla es de colores."
+      ],
+      "pt": [
+       "o",
+       "guarda-sol",
+       "os guarda-sóis",
+       "O guarda-sol é colorido."
+      ],
+      "nl": [
+       "de",
+       "parasol",
+       "de parasols",
+       "De parasol is kleurrijk."
+      ],
+      "pl": [
+       "",
+       "parasol",
+       "parasole",
+       "Parasol jest kolorowy."
+      ]
+     }
+    },
+    {
+     "id": "strand.meer",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Meer",
+       "die Meere",
+       "Das Meer ist heute unruhig."
+      ],
+      "en": [
+       "the",
+       "sea",
+       "the seas",
+       "The sea is rough today."
+      ],
+      "it": [
+       "il",
+       "mare",
+       "i mari",
+       "Oggi il mare è mosso."
+      ],
+      "fr": [
+       "la",
+       "mer",
+       "les mers",
+       "La mer est agitée aujourd'hui."
+      ],
+      "es": [
+       "el",
+       "mar",
+       "los mares",
+       "Hoy el mar está agitado."
+      ],
+      "pt": [
+       "o",
+       "mar",
+       "os mares",
+       "O mar hoje está agitado."
+      ],
+      "nl": [
+       "de",
+       "zee",
+       "de zeeën",
+       "De zee is vandaag onrustig."
+      ],
+      "pl": [
+       "",
+       "morze",
+       "morza",
+       "Morze jest dziś wzburzone."
+      ]
+     }
+    },
+    {
+     "id": "strand.sand",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Sand",
+       "",
+       "Der Sand ist warm."
+      ],
+      "en": [
+       "the",
+       "sand",
+       "",
+       "The sand is warm."
+      ],
+      "it": [
+       "la",
+       "sabbia",
+       "",
+       "La sabbia è calda."
+      ],
+      "fr": [
+       "le",
+       "sable",
+       "",
+       "Le sable est chaud."
+      ],
+      "es": [
+       "la",
+       "arena",
+       "",
+       "La arena está caliente."
+      ],
+      "pt": [
+       "a",
+       "areia",
+       "",
+       "A areia está quente."
+      ],
+      "nl": [
+       "het",
+       "zand",
+       "",
+       "Het zand is warm."
+      ],
+      "pl": [
+       "",
+       "piasek",
+       "",
+       "Piasek jest ciepły."
+      ]
+     }
+    },
+    {
+     "id": "strand.welle",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Welle",
+       "die Wellen",
+       "Die Wellen sind klein."
+      ],
+      "en": [
+       "the",
+       "wave",
+       "the waves",
+       "The waves are small."
+      ],
+      "it": [
+       "l'",
+       "onda",
+       "le onde",
+       "Le onde sono piccole.",
+       "f"
+      ],
+      "fr": [
+       "la",
+       "vague",
+       "les vagues",
+       "Les vagues sont petites."
+      ],
+      "es": [
+       "la",
+       "ola",
+       "las olas",
+       "Las olas son pequeñas."
+      ],
+      "pt": [
+       "a",
+       "onda",
+       "as ondas",
+       "As ondas são pequenas."
+      ],
+      "nl": [
+       "de",
+       "golf",
+       "de golven",
+       "De golven zijn klein."
+      ],
+      "pl": [
+       "",
+       "fala",
+       "fale",
+       "Fale są małe."
+      ]
+     }
+    },
+    {
+     "id": "strand.kuehlbox",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Kühlbox",
+       "die Kühlboxen",
+       "Die Getränke sind in der Kühlbox."
+      ],
+      "en": [
+       "the",
+       "cool box",
+       "the cool boxes",
+       "The drinks are in the cool box."
+      ],
+      "it": [
+       "la",
+       "borsa frigo",
+       "le borse frigo",
+       "Le bibite sono nella borsa frigo."
+      ],
+      "fr": [
+       "la",
+       "glacière",
+       "les glacières",
+       "Les boissons sont dans la glacière."
+      ],
+      "es": [
+       "la",
+       "nevera portátil",
+       "las neveras portátiles",
+       "Las bebidas están en la nevera portátil."
+      ],
+      "pt": [
+       "a",
+       "geleira",
+       "as geleiras",
+       "As bebidas estão na geleira."
+      ],
+      "nl": [
+       "de",
+       "koelbox",
+       "de koelboxen",
+       "De drankjes zitten in de koelbox."
+      ],
+      "pl": [
+       "",
+       "lodówka turystyczna",
+       "lodówki turystyczne",
+       "Napoje są w lodówce turystycznej."
+      ]
+     }
+    },
+    {
+     "id": "strand.schatten",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Schatten",
+       "die Schatten",
+       "Im Schatten ist es angenehm."
+      ],
+      "en": [
+       "the",
+       "shade",
+       "",
+       "It's pleasant in the shade."
+      ],
+      "it": [
+       "l'",
+       "ombra",
+       "le ombre",
+       "All'ombra si sta bene.",
+       "f"
+      ],
+      "fr": [
+       "l'",
+       "ombre",
+       "les ombres",
+       "Il fait bon à l'ombre.",
+       "f"
+      ],
+      "es": [
+       "la",
+       "sombra",
+       "las sombras",
+       "A la sombra se está bien."
+      ],
+      "pt": [
+       "a",
+       "sombra",
+       "as sombras",
+       "À sombra está-se bem."
+      ],
+      "nl": [
+       "de",
+       "schaduw",
+       "de schaduwen",
+       "In de schaduw is het lekker."
+      ],
+      "pl": [
+       "",
+       "cień",
+       "cienie",
+       "W cieniu jest przyjemnie."
+      ]
+     }
+    },
+    {
+     "id": "strand.strand",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Strand",
+       "die Strände",
+       "Gehen wir an den Strand?"
+      ],
+      "en": [
+       "the",
+       "beach",
+       "the beaches",
+       "Shall we go to the beach?"
+      ],
+      "it": [
+       "la",
+       "spiaggia",
+       "le spiagge",
+       "Andiamo in spiaggia?"
+      ],
+      "fr": [
+       "la",
+       "plage",
+       "les plages",
+       "On va à la plage ?"
+      ],
+      "es": [
+       "la",
+       "playa",
+       "las playas",
+       "¿Vamos a la playa?"
+      ],
+      "pt": [
+       "a",
+       "praia",
+       "as praias",
+       "Vamos à praia?"
+      ],
+      "nl": [
+       "het",
+       "strand",
+       "de stranden",
+       "Zullen we naar het strand gaan?"
+      ],
+      "pl": [
+       "",
+       "plaża",
+       "plaże",
+       "Idziemy na plażę?"
+      ]
+     }
+    },
+    {
+     "id": "strand.urlaub",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Urlaub",
+       "die Urlaube",
+       "Wir machen Urlaub am Meer."
+      ],
+      "en": [
+       "the",
+       "holiday",
+       "the holidays",
+       "We are on holiday by the sea."
+      ],
+      "it": [
+       "la",
+       "vacanza",
+       "le vacanze",
+       "Facciamo una vacanza al mare."
+      ],
+      "fr": [
+       "les",
+       "vacances",
+       "",
+       "Nous passons les vacances à la mer."
+      ],
+      "es": [
+       "las",
+       "vacaciones",
+       "",
+       "Pasamos las vacaciones en el mar."
+      ],
+      "pt": [
+       "as",
+       "férias",
+       "",
+       "Passamos as férias junto ao mar."
+      ],
+      "nl": [
+       "de",
+       "vakantie",
+       "de vakanties",
+       "We zijn op vakantie aan zee."
+      ],
+      "pl": [
+       "",
+       "urlop",
+       "urlopy",
+       "Spędzamy urlop nad morzem."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hafen",
+   "symbol": "sailboat",
+   "stufe": 3,
+   "words": [
+    {
+     "id": "hafen.boot",
+     "ab": 2,
+     "f": {
+      "de": [
+       "das",
+       "Boot",
+       "die Boote",
+       "Das Boot fährt aus dem Hafen."
+      ],
+      "en": [
+       "the",
+       "boat",
+       "the boats",
+       "The boat is leaving the harbour."
+      ],
+      "it": [
+       "la",
+       "barca",
+       "le barche",
+       "La barca esce dal porto."
+      ],
+      "fr": [
+       "le",
+       "bateau",
+       "les bateaux",
+       "Le bateau sort du port."
+      ],
+      "es": [
+       "el",
+       "barco",
+       "los barcos",
+       "El barco sale del puerto."
+      ],
+      "pt": [
+       "o",
+       "barco",
+       "os barcos",
+       "O barco sai do porto."
+      ],
+      "nl": [
+       "de",
+       "boot",
+       "de boten",
+       "De boot vaart de haven uit."
+      ],
+      "pl": [
+       "",
+       "łódź",
+       "łodzie",
+       "Łódź wypływa z portu."
+      ]
+     }
+    },
+    {
+     "id": "hafen.steg",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Steg",
+       "die Stege",
+       "Wir warten auf dem Steg."
+      ],
+      "en": [
+       "the",
+       "jetty",
+       "the jetties",
+       "We are waiting on the jetty."
+      ],
+      "it": [
+       "il",
+       "pontile",
+       "i pontili",
+       "Aspettiamo sul pontile."
+      ],
+      "fr": [
+       "le",
+       "ponton",
+       "les pontons",
+       "Nous attendons sur le ponton."
+      ],
+      "es": [
+       "el",
+       "embarcadero",
+       "los embarcaderos",
+       "Esperamos en el embarcadero."
+      ],
+      "pt": [
+       "o",
+       "pontão",
+       "os pontões",
+       "Esperamos no pontão."
+      ],
+      "nl": [
+       "de",
+       "steiger",
+       "de steigers",
+       "We wachten op de steiger."
+      ],
+      "pl": [
+       "",
+       "pomost",
+       "pomosty",
+       "Czekamy na pomoście."
+      ]
+     }
+    },
+    {
+     "id": "hafen.mast",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Mast",
+       "die Masten",
+       "Der Mast ist zwanzig Meter hoch."
+      ],
+      "en": [
+       "the",
+       "mast",
+       "the masts",
+       "The mast is twenty metres high."
+      ],
+      "it": [
+       "l'",
+       "albero maestro",
+       "gli alberi maestri",
+       "L'albero maestro è alto venti metri.",
+       "m"
+      ],
+      "fr": [
+       "le",
+       "mât",
+       "les mâts",
+       "Le mât fait vingt mètres de haut."
+      ],
+      "es": [
+       "el",
+       "mástil",
+       "los mástiles",
+       "El mástil mide veinte metros."
+      ],
+      "pt": [
+       "o",
+       "mastro",
+       "os mastros",
+       "O mastro tem vinte metros de altura."
+      ],
+      "nl": [
+       "de",
+       "mast",
+       "de masten",
+       "De mast is twintig meter hoog."
+      ],
+      "pl": [
+       "",
+       "maszt",
+       "maszty",
+       "Maszt ma dwadzieścia metrów wysokości."
+      ]
+     }
+    },
+    {
+     "id": "hafen.jacht",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Jacht",
+       "die Jachten",
+       "Die Jacht ist sehr teuer."
+      ],
+      "en": [
+       "the",
+       "yacht",
+       "the yachts",
+       "The yacht is very expensive."
+      ],
+      "it": [
+       "lo",
+       "yacht",
+       "gli yacht",
+       "Lo yacht è molto costoso."
+      ],
+      "fr": [
+       "le",
+       "yacht",
+       "les yachts",
+       "Le yacht est très cher."
+      ],
+      "es": [
+       "el",
+       "yate",
+       "los yates",
+       "El yate es muy caro."
+      ],
+      "pt": [
+       "o",
+       "iate",
+       "os iates",
+       "O iate é muito caro."
+      ],
+      "nl": [
+       "het",
+       "jacht",
+       "de jachten",
+       "Het jacht is heel duur."
+      ],
+      "pl": [
+       "",
+       "jacht",
+       "jachty",
+       "Jacht jest bardzo drogi."
+      ]
+     }
+    },
+    {
+     "id": "hafen.rettungsring",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Rettungsring",
+       "die Rettungsringe",
+       "Der Rettungsring ist orange."
+      ],
+      "en": [
+       "the",
+       "lifebuoy",
+       "the lifebuoys",
+       "The lifebuoy is orange."
+      ],
+      "it": [
+       "il",
+       "salvagente",
+       "i salvagenti",
+       "Il salvagente è arancione."
+      ],
+      "fr": [
+       "la",
+       "bouée de sauvetage",
+       "les bouées de sauvetage",
+       "La bouée de sauvetage est orange."
+      ],
+      "es": [
+       "el",
+       "salvavidas",
+       "los salvavidas",
+       "El salvavidas es naranja."
+      ],
+      "pt": [
+       "a",
+       "boia de salvação",
+       "as boias de salvação",
+       "A boia de salvação é cor de laranja."
+      ],
+      "nl": [
+       "de",
+       "reddingsboei",
+       "de reddingsboeien",
+       "De reddingsboei is oranje."
+      ],
+      "pl": [
+       "",
+       "koło ratunkowe",
+       "koła ratunkowe",
+       "Koło ratunkowe jest pomarańczowe."
+      ]
+     }
+    },
+    {
+     "id": "hafen.bruecke",
+     "ab": 2,
+     "f": {
+      "de": [
+       "die",
+       "Brücke",
+       "die Brücken",
+       "Über die Brücke kommt man zum Boot."
+      ],
+      "en": [
+       "the",
+       "bridge",
+       "the bridges",
+       "You get to the boat over the bridge."
+      ],
+      "it": [
+       "il",
+       "ponte",
+       "i ponti",
+       "Dal ponte si arriva alla barca."
+      ],
+      "fr": [
+       "le",
+       "pont",
+       "les ponts",
+       "On arrive au bateau par le pont."
+      ],
+      "es": [
+       "el",
+       "puente",
+       "los puentes",
+       "Por el puente se llega al barco."
+      ],
+      "pt": [
+       "a",
+       "ponte",
+       "as pontes",
+       "Pela ponte chega-se ao barco."
+      ],
+      "nl": [
+       "de",
+       "brug",
+       "de bruggen",
+       "Over de brug kom je bij de boot."
+      ],
+      "pl": [
+       "",
+       "most",
+       "mosty",
+       "Przez most dochodzi się do łodzi."
+      ]
+     }
+    },
+    {
+     "id": "hafen.hafen",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Hafen",
+       "die Häfen",
+       "Der Hafen ist nicht weit."
+      ],
+      "en": [
+       "the",
+       "harbour",
+       "the harbours",
+       "The harbour is not far."
+      ],
+      "it": [
+       "il",
+       "porto",
+       "i porti",
+       "Il porto non è lontano."
+      ],
+      "fr": [
+       "le",
+       "port",
+       "les ports",
+       "Le port n'est pas loin."
+      ],
+      "es": [
+       "el",
+       "puerto",
+       "los puertos",
+       "El puerto no está lejos."
+      ],
+      "pt": [
+       "o",
+       "porto",
+       "os portos",
+       "O porto não fica longe."
+      ],
+      "nl": [
+       "de",
+       "haven",
+       "de havens",
+       "De haven is niet ver."
+      ],
+      "pl": [
+       "",
+       "port",
+       "porty",
+       "Port jest niedaleko."
+      ]
+     }
+    },
+    {
+     "id": "hafen.kapitaen",
+     "ab": 2,
+     "f": {
+      "de": [
+       "der",
+       "Kapitän",
+       "die Kapitäne",
+       "Der Kapitän kennt den Weg."
+      ],
+      "en": [
+       "the",
+       "captain",
+       "the captains",
+       "The captain knows the way."
+      ],
+      "it": [
+       "il",
+       "capitano",
+       "i capitani",
+       "Il capitano conosce la strada."
+      ],
+      "fr": [
+       "le",
+       "capitaine",
+       "les capitaines",
+       "Le capitaine connaît le chemin."
+      ],
+      "es": [
+       "el",
+       "capitán",
+       "los capitanes",
+       "El capitán conoce el camino."
+      ],
+      "pt": [
+       "o",
+       "capitão",
+       "os capitães",
+       "O capitão conhece o caminho."
+      ],
+      "nl": [
+       "de",
+       "kapitein",
+       "de kapiteins",
+       "De kapitein kent de weg."
+      ],
+      "pl": [
+       "",
+       "kapitan",
+       "kapitanowie",
+       "Kapitan zna drogę."
       ]
      }
     }

@@ -25,6 +25,14 @@
 "starter.kleidung" = "Kleidung kaufen";
 "starter.zeit" = "Zahlen und Zeit";
 "starter.begruessung" = "Begrüßen";
+"starter.wohnzimmer" = "Im Wohnzimmer";
+"starter.schreibtisch" = "Am Schreibtisch";
+"starter.markt" = "Auf dem Markt";
+"starter.gedeckt" = "Der gedeckte Tisch";
+"starter.berge" = "In den Bergen";
+"starter.bauernhof" = "Auf dem Land";
+"starter.strand" = "Am Strand";
+"starter.hafen" = "Am Hafen";
 "common.cancel" = "Abbrechen";
 "common.close" = "Schließen";
 "common.save" = "Sichern";
@@ -61,6 +69,10 @@
 "scenes.mine.empty" = "Noch keine eigenen Fotos. Fotografiere etwas um dich herum, zum Beispiel deine Küche.";
 "scenes.mine.catch" = "Erstes Foto machen";
 "scenes.starter.missing" = "Für %@ gibt es noch kein Startpaket. Mach einfach deine ersten Fotos mit der Kamera.";
+"scenes.starter.more" = "Weitere Szenen holen";
+"scenes.starter.rest" = "Noch %d Szenen warten. Neue kommen von selbst dazu, sobald du die meisten Wörter geübt hast.";
+"scenes.starter.rest.one" = "Noch %d Szene wartet. Sie kommt von selbst dazu, sobald du die meisten Wörter geübt hast.";
+"scenes.starter.rest.few" = "Noch %d Szenen warten. Neue kommen von selbst dazu, sobald du die meisten Wörter geübt hast.";
 "scene.untitled" = "Ohne Titel";
 "scene.words" = "%d Wörter";
 "scene.gone" = "Dieses Foto gibt es nicht mehr.";

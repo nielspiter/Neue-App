@@ -44,7 +44,9 @@ Ohne Adresse des Netzdienstes gibt es kein Ergebnis, auch kein Beispiel. Das Bei
 „Weiß ich nicht“ zählt wie eine falsche Antwort. Ab Stufe 3 (7 Tage Pause) sitzt ein Wort.
 
 ## Fotos vor dem Store
-- Startpaket: zwölf mit KI erzeugte Fotos (Dezember 2026), quer 4:3 (Küche 1,41:1), Lagen am Bild gemessen in `Startlagen.json` ([x, y, Breite, Höhe]).
+- Startpaket: 20 Szenen mit je 8 Wörtern in 8 Sprachen. `stufe` 1 bis 3 folgt dem Niveau aus dem Fragebogen; weitere Szenen kommen zu je vier, sobald
+  weniger als 24 neue Wörter warten, oder auf Wunsch unter „Szenen“. Neue Wörter tragen `ab`; `WortSpeicher.geliefert` merkt sich, was schon ankam (auch Gelöschtes).
+- Startbilder: acht echte, freie Fotos und zwölf mit KI erzeugte (Dezember 2026), quer 4:3 (Küche 1,41:1), Lagen am Bild gemessen in `Startlagen.json` ([x, y, Breite, Höhe]).
   Querformate stehen auf „Heute“ ganz da (`Bildfeld.hoechsteHoehe`); sind es genau zwei, steht das andere groß darunter (`fotoKarten`).
 - Beispielfotos: echt und frei, siehe `BILDNACHWEISE.md`.
 

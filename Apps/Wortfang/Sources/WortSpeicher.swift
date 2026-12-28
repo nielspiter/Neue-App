@@ -24,6 +24,8 @@ final class WortSpeicher {
     private(set) var rundenSprachen: [String] = []
     /// Angefangene Tagesrunden, höchstens eine je Lernsprache.
     private(set) var angefangen: [AngefangeneRunde] = []
+    /// Wörter des Startpakets, die eine Lernsprache schon bekommen hat, auch die inzwischen gelöschten: Gelöschtes kommt nicht zurück.
+    private(set) var geliefert: [String: Set<String>] = [:]
     /// Der heutige Tag; ändert er sich (Mitternacht, andere Zeitzone), zeichnen sich alle Ansichten neu, die `jetzt` lesen.
     private(set) var tag: String
     /// Letztes Sichern misslungen (z. B. Speicher voll): Die App sagt es, statt still Daten zu verlieren.
@@ -49,6 +51,8 @@ final class WortSpeicher {
         /// Fehlt in älteren Dateien.
         var rundenSprachen: [String]?
         var angefangen: [AngefangeneRunde]?
+        /// Fehlt in Dateien aus der Zeit, als das Startpaket nur 72 Wörter hatte.
+        var geliefert: [String: [String]]?
     }
 
     /// `folder`: nur für Tests ein eigener Ordner.
@@ -134,12 +138,103 @@ final class WortSpeicher {
 
     // MARK: Ändern
 
-    /// Startpaket für die Lernsprache einmal anlegen (ohne vorhandene Szenen anzufassen).
-    func ensureStarterPack(language: String, native: String, now: Date = CoreClock.now) {
-        guard gelesen, !geloescht, !scenes.contains(where: { $0.language == language && $0.isStarter }),
-              let pack = Startpaket.laden() else { return }
-        scenes += pack.szenen(lernsprache: language, muttersprache: native, now: now)
-        save()
+    /// So viele neue Wörter des Startpakets liegen mindestens bereit (drei Runden); sonst kommen von selbst weitere Szenen dazu.
+    static let mindestVorrat = 24
+    /// So viele Szenen kommen auf einmal dazu.
+    static let nachschub = 4
+
+    /// Startpaket für die Lernsprache anlegen und aus einer neueren Fassung nachliefern. Vorhandene Wörter und ihr Lernstand bleiben, Gelöschtes
+    /// kommt nicht zurück. Freigegeben sind die Szenen des Niveaus (`niveau`), vor einer Reise auch die Reise-Szenen; die übrigen kommen zu je
+    /// vier dazu, sobald die meisten Wörter geübt sind.
+    func ensureStarterPack(language: String, native: String, niveau: String = "beginner", reise: Bool = false, now: Date = CoreClock.now) {
+        guard gelesen, !geloescht, let pack = Startpaket.laden(), pack.hat(language) else { return }
+        var geaendert = false
+        if geliefert[language] == nil {
+            // Ältere Datei: Die 72 Wörter der ersten Fassung sind schon angekommen, auch wenn manche inzwischen gelöscht sind.
+            let alt = scenes.contains { $0.language == language && $0.isStarter }
+            geliefert[language] = alt ? Set(pack.scenes.flatMap(\.words).filter { $0.ab == nil }.map(\.id)) : []
+            geaendert = true
+        }
+        let paket = pack.szenen(lernsprache: language, muttersprache: native, now: now)
+        if ergaenzeWoerter(paket, language: language) { geaendert = true }
+        let stufe = Startpaket.stufe(niveau: niveau)
+        let eigene = Set(pack.scenes.filter { ($0.stufe ?? 1) == stufe }.map(\.id))
+        if liefere(paket.filter { eigene.contains($0.starterID ?? "") }, language: language, vorn: true) { geaendert = true }
+        if reise, liefere(paket.filter { Reise.startszenen.contains($0.starterID ?? "") }, language: language) { geaendert = true }
+        while neueStartwoerter(language: language) < Self.mindestVorrat {
+            guard liefere(naechste(pack, paket, niveau: niveau, language: language), language: language) else { break }
+            geaendert = true
+        }
+        if geaendert { save() }
+    }
+
+    /// Szenen des Startpakets, die noch nicht dabei sind.
+    func ausstehend(language: String) -> Int {
+        guard let pack = Startpaket.laden(), pack.hat(language) else { return 0 }
+        return pack.scenes.filter { !istDa($0.id, $0.words.map(\.id), language: language) }.count
+    }
+
+    /// Auf Wunsch die nächsten Szenen holen, bevor die vorhandenen geübt sind.
+    func holeWeitere(language: String, native: String, niveau: String, now: Date = CoreClock.now) {
+        guard gelesen, let pack = Startpaket.laden(), pack.hat(language) else { return }
+        let paket = pack.szenen(lernsprache: language, muttersprache: native, now: now)
+        if liefere(naechste(pack, paket, niveau: niveau, language: language), language: language) { save() }
+    }
+
+    private func neueStartwoerter(language: String) -> Int {
+        scenes.filter { $0.language == language && $0.isStarter }.flatMap(\.words).filter(\.isNew).count
+    }
+
+    /// Schon geliefert: Die Szene steht da, oder eines ihrer Wörter kam schon einmal an.
+    private func istDa(_ id: String, _ woerter: [String], language: String) -> Bool {
+        if scenes.contains(where: { $0.language == language && $0.starterID == id }) { return true }
+        let schon = geliefert[language] ?? []
+        return woerter.contains { schon.contains($0) }
+    }
+
+    private func naechste(_ pack: Startpaket, _ paket: [SceneEntry], niveau: String, language: String) -> [SceneEntry] {
+        let offen = pack.reihenfolge(niveau: niveau).compactMap { id in paket.first { $0.starterID == id } }
+            .filter { !istDa($0.starterID ?? "", $0.words.compactMap(\.starterID), language: language) }
+        return Array(offen.prefix(Self.nachschub))
+    }
+
+    /// Szenen anfügen, die noch nie da waren. `vorn`: vor die übrigen Szenen des Startpakets, damit das neue Niveau zuerst drankommt.
+    private func liefere(_ neue: [SceneEntry], language: String, vorn: Bool = false) -> Bool {
+        let fehlende = neue.filter { !istDa($0.starterID ?? "", $0.words.compactMap(\.starterID), language: language) }.map { szene -> SceneEntry in
+            var szene = szene
+            szene.words = mitStand(szene.words, language: language)
+            return szene
+        }
+        guard !fehlende.isEmpty else { return false }
+        let erste = vorn ? scenes.firstIndex { $0.language == language && $0.isStarter } : nil
+        scenes.insert(contentsOf: fehlende, at: erste ?? scenes.endIndex)
+        geliefert[language, default: []].formUnion(fehlende.flatMap(\.words).compactMap(\.starterID))
+        return true
+    }
+
+    /// Neue Wörter für Szenen, die es schon gibt. Sie stehen am Ende, damit die gewohnte Reihenfolge bleibt.
+    private func ergaenzeWoerter(_ paket: [SceneEntry], language: String) -> Bool {
+        var geaendert = false
+        for szene in paket {
+            guard let s = scenes.firstIndex(where: { $0.language == language && $0.starterID == szene.starterID }) else { continue }
+            let schon = geliefert[language] ?? []
+            let neue = szene.words.filter { wort in wort.starterID.map { !schon.contains($0) } ?? false }
+            guard !neue.isEmpty else { continue }
+            scenes[s].words += mitStand(neue, language: language)
+            geliefert[language, default: []].formUnion(neue.compactMap(\.starterID))
+            geaendert = true
+        }
+        return geaendert
+    }
+
+    /// Wer ein Wort schon lernt, behält seinen Stand, statt es noch einmal von vorn zu üben.
+    private func mitStand(_ words: [WordCard], language: String) -> [WordCard] {
+        let bekannt = self.words(language: language).filter { !$0.isNew }
+        return words.map { wort -> WordCard in
+            let schluessel = Eingabe.schluessel(wort)
+            guard let zwilling = bekannt.first(where: { Eingabe.schluessel($0) == schluessel }) else { return wort }
+            return Self.uebernimm(zwilling, in: wort)
+        }
     }
 
     /// Der Hauptbereich ist (wieder) offen: Nach dem Löschen darf ein neues Startpaket kommen.
@@ -161,14 +256,8 @@ final class WortSpeicher {
                 speicherfehler = true
             }
         }
-        let bekannt = self.words(language: language).filter { !$0.isNew }
-        let mitStand = words.map { wort -> WordCard in
-            let schluessel = Eingabe.schluessel(wort)
-            guard let zwilling = bekannt.first(where: { Eingabe.schluessel($0) == schluessel }) else { return wort }
-            return Self.uebernimm(zwilling, in: wort)
-        }
         let scene = SceneEntry(title: title.trimmingCharacters(in: .whitespacesAndNewlines), language: language, date: now,
-                               photoFile: photoName, symbol: "camera", words: mitStand,
+                               photoFile: photoName, symbol: "camera", words: mitStand(words, language: language),
                                zeilen: zeilen.isEmpty ? nil : zeilen, frei: frei)
         scenes.append(scene)
         save()
@@ -354,6 +443,7 @@ final class WortSpeicher {
         rundenTage = []
         rundenSprachen = []
         angefangen = []
+        geliefert = [:]
         bilder.removeAllObjects()
         let inhalt = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         for datei in inhalt { try? FileManager.default.removeItem(at: datei) }
@@ -439,6 +529,7 @@ final class WortSpeicher {
             rundenSprachen = rundenTage.map { Self.geuebteSprache(am: $0, scenes) }
         }
         angefangen = stored.angefangen ?? []
+        geliefert = (stored.geliefert ?? [:]).mapValues { Set($0) }
         verankere()
     }
 
@@ -454,7 +545,8 @@ final class WortSpeicher {
         encoder.dateEncodingStrategy = .iso8601
         do {
             let data = try encoder.encode(Ablage(scenes: scenes, rounds: nil, rundenTage: rundenTage, rundenSprachen: rundenSprachen,
-                                                       angefangen: angefangen.isEmpty ? nil : angefangen))
+                                                       angefangen: angefangen.isEmpty ? nil : angefangen,
+                                                       geliefert: geliefert.isEmpty ? nil : geliefert.mapValues { $0.sorted() }))
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             if speicherfehler { speicherfehler = false }

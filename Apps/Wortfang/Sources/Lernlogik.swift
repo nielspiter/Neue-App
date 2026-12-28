@@ -511,6 +511,8 @@ enum RundenPlan {
     static let maxWoerter = 12
     /// Bis zu dieser Zahl füllen neue Wörter eine Runde auf.
     static let auffuellenBis = 8
+    /// So viele neue Wörter einer Szene des Startpakets stehen beieinander, bevor die nächste Szene an der Reihe ist.
+    static let neuJeSzene = 6
     /// Ab so vielen Wörtern stehen vier davon zusammen in einer Paar-Aufgabe.
     static let paareAb = 10
     /// Mit weniger Wörtern gäbe es keine sinnvollen Antworten zur Wahl.
@@ -524,13 +526,24 @@ enum RundenPlan {
     static func auswahl(_ alleWoerter: [WordCard], now: Date, limit: Int = maxWoerter, vorrang: Set<UUID> = [],
                         freiwillig: Bool = false) -> [WordCard] {
         var stelle: [UUID: Int] = [:]
-        for (index, word) in alleWoerter.enumerated() { stelle[word.id] = index }
+        // Aus jeder Szene des Startpakets kommen erst sechs neue Wörter, die übrigen nach den anderen Szenen: So zeigt eine Runde zwei Fotos.
+        var jeSzene: [Substring: Int] = [:]
+        var nachlese = Set<UUID>()
+        for (index, word) in alleWoerter.enumerated() {
+            stelle[word.id] = index
+            guard let kennung = word.starterID, let punkt = kennung.firstIndex(of: ".") else { continue }
+            let nummer = jeSzene[kennung[..<punkt], default: 0]
+            jeSzene[kennung[..<punkt]] = nummer + 1
+            if nummer >= neuJeSzene, word.isNew { nachlese.insert(word.id) }
+        }
         func frueher(_ a: WordCard, _ b: WordCard) -> Bool {
             let va = vorrang.contains(a.id), vb = vorrang.contains(b.id)
             if va != vb { return va }
             if !a.isNew, !b.isNew, a.due != b.due { return a.due < b.due }
             let eigenA = a.starterID == nil, eigenB = b.starterID == nil
             if eigenA != eigenB { return eigenA }
+            let spaetA = nachlese.contains(a.id), spaetB = nachlese.contains(b.id)
+            if spaetA != spaetB { return spaetB }
             return (stelle[a.id] ?? 0) < (stelle[b.id] ?? 0)
         }
         let words = alleWoerter.filter(\.wiederholbar)
@@ -713,9 +726,9 @@ enum Anlass {
     /// Anlass einer Szene aus dem Startpaket.
     static func vonStartszene(_ id: String) -> String {
         switch id {
-        case "cafe", "restaurant", "supermarkt": return "essen"
-        case "bahnhof", "strasse", "hotel": return "unterwegs"
-        case "kueche", "kleidung": return "zuhause"
+        case "cafe", "restaurant", "supermarkt", "markt", "gedeckt": return "essen"
+        case "bahnhof", "strasse", "hotel", "berge", "bauernhof", "strand", "hafen": return "unterwegs"
+        case "kueche", "kleidung", "wohnzimmer", "schreibtisch": return "zuhause"
         case "arzt", "apotheke": return "gesundheit"
         case "zeit", "begruessung": return "gespraech"
         default: return "andere"

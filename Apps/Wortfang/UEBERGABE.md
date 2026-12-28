@@ -3,6 +3,20 @@
 Chat: „1 App-Programmierung › Sprachen lernen“ (seit 18.12. Konto 1, `besitzer`; kein Wecker, durchgehende Runde). Zweig: claude/sprachen-leitbild (von hebc7k).
 Startauftrag: koordination/start/sprachen.md (cznay1). Entscheidungen: koordination/entscheidungen/sprachen.md. Projektseite: koordination/projektseite/projekte/sprachen.json.
 
+## Stand 28.12.2026: FM1 Größeres Startpaket, Etappe 1 (Zweig claude/funktion-wortfang, noch nicht gebaut oder getestet)
+- **Fertig**: 20 Szenen × 8 Wörter = 160 je Sprache (vorher 12 × 6 = 72). Acht neue Szenen mit freien Fotos: Wohnzimmer, Schreibtisch, Markt, gedeckter Tisch
+  (Stufe 2), Berge, Bauernhof, Strand, Hafen (Stufe 3); dazu zwei Wörter je alter Szene. Bestehende Nutzer bekommen alles nachgeliefert (`ensureStarterPack`).
+- **Offen (Ziel: 40 Szenen, rund 320 Wörter)**: 20 weitere Szenen. Themenideen: Bad, Schlafzimmer, Garten, Park, Spielplatz, Fahrrad, Auto, Flughafen, Museum, Bibliothek,
+  Schule, Sport, Bäckerei, Eisdiele, Blumenladen, Werkstatt, Post, Zoo, Winter, Kinderzimmer.
+- **Neue Wörter hinzufügen**: in `Startpaket.json` immer `"ab": 3` (nächste Fassung) setzen, sonst gelten sie bei bestehenden Nutzern als schon geliefert. Dazu Lage in
+  `Startlagen.json`, Titel `starter.<id>` in 8 Sprachen, Anlass in `Anlass.vonStartszene`, Zeile in `LIZENZEN-Startbilder.md`, Zahlen in den Tests.
+  Bild 1365 × 1024; Lagen am Bild messen und mit gezeichneten Kästen nachsehen. Kein Wort (Grundform) doppelt in einer Sprache.
+- **Fotos suchen**: Lauf `beispielfotos.yml` über `qa/beispielfotos/anfrage.json` (Zweig claude/project-thread-3eas0q, nur Schlüssel „Wortfang“); Ergebnisse dort unter
+  `qa/beispielfotos/Wortfang/kandidaten/`. Kurze Suchen aus zwei Wörtern mit `haslicense:unrestricted` gehen; lange Suchen finden nichts.
+- **Geprüfte Kandidaten, brauchbar**: w2-strand-6, w2-berge-1, w2-berge-5, w2-schreibtisch-1/4/6, w2-wohnzimmer-3, w2-bibliothek-1/5, w2-blumenladen-5/6 (kyrillisches Schild
+  wegschneiden), w1-fahrrad-1, w2-altstadt-3, w2-naehen-3/5, w2-garten-b-2, w1-spielplatz-6 (grau, nur zur Not), w1-spielplatz-2 (winziges Kind im Bild).
+- **Geprüft und verworfen**: historische und schwarzweiße Bilder, Zeichnungen, Marken (w2-schreibtisch-3/5, Spielzeug 6), erkennbare Gesichter (w2-strand-5, Spielzeug 4), schmutzige Bäder.
+
 ## Stand 24.12.2026: Funktionsprüfung und neues Aussehen (auf neuem Kern, noch nicht auf einem Mac gebaut)
 - **Plan und Tage**: Regeln siehe `APP.md`, Abschnitt „Regeln des Plans“. `WortSpeicher.jetzt` lesen, nicht `CoreClock.now`, wenn sich eine Ansicht beim
   Tageswechsel neu zeichnen soll. `RootView.neuerStand()` läuft beim Öffnen, um Mitternacht und nach Zeitumstellung.

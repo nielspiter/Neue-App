@@ -32,6 +32,121 @@ final class Lauf2Tests: XCTestCase {
         XCTAssertTrue(SchildZustand.frage.gefragt && !SchildZustand.frage.rot, "Hervorgehoben, aber nicht rot")
     }
 
+    // MARK: FM1 Größeres Startpaket
+
+    private func speicher(_ folder: URL) -> WortSpeicher { WortSpeicher(folder: folder) }
+
+    private func ordner() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString) }
+
+    /// Eine gespeicherte Datei aus der Zeit vor FM1: 12 Szenen mit den ersten sechs Wörtern, ohne Angabe, was geliefert ist.
+    private func alteDatei(_ folder: URL) throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        let erste = Set(pack.scenes.flatMap(\.words).filter { $0.ab == nil }.map(\.id))
+        XCTAssertEqual(erste.count, 72)
+        speicher(folder).ensureStarterPack(language: "it", native: "de", now: date(1))
+        let datei = folder.appendingPathComponent("wortfang.json")
+        var inhalt = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: datei)) as? [String: Any])
+        inhalt["geliefert"] = nil
+        let szenen = try XCTUnwrap(inhalt["scenes"] as? [[String: Any]])
+        inhalt["scenes"] = szenen.map { szene -> [String: Any] in
+            var szene = szene
+            let words = szene["words"] as? [[String: Any]] ?? []
+            szene["words"] = words.filter { erste.contains($0["starterID"] as? String ?? "") }
+            return szene
+        }
+        try JSONSerialization.data(withJSONObject: inhalt).write(to: datei)
+    }
+
+    private func wort(_ id: String, in store: WortSpeicher) -> WordCard? { store.words(language: "it").first { $0.starterID == id } }
+
+    /// Bestehende Nutzer bekommen die neuen Wörter; ihr Lernstand bleibt, Gelöschtes kommt nicht zurück.
+    func testExistingUsersGetNewWordsAndKeepProgress() throws {
+        let folder = ordner()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try alteDatei(folder)
+        let store = speicher(folder)
+        XCTAssertEqual(store.words(language: "it").count, 72)
+        let kaffee = try XCTUnwrap(wort("cafe.kaffee", in: store))
+        store.answer(kaffee.id, correct: true, now: date(2))
+        let gelernt = try XCTUnwrap(wort("cafe.kaffee", in: store))
+        store.deleteWord(try XCTUnwrap(wort("cafe.zucker", in: store)).id, ueberall: true)
+        store.deleteScene(try XCTUnwrap(store.sceneList(language: "it").first { $0.starterID == "zeit" }).id)
+
+        store.ensureStarterPack(language: "it", native: "de", now: date(3))
+        XCTAssertEqual(wort("cafe.kaffee", in: store), gelernt, "Lernstand unverändert")
+        XCTAssertNotNil(wort("cafe.stuhl", in: store))
+        XCTAssertNil(wort("cafe.zucker", in: store), "Gelöschtes Wort bleibt weg")
+        XCTAssertFalse(store.sceneList(language: "it").contains { $0.starterID == "zeit" }, "Gelöschte Szene bleibt weg")
+        XCTAssertEqual(store.words(language: "it").count, 11 * 8 - 1)
+
+        // Auch nach dem Neustart und beim nächsten Mal ändert sich nichts mehr.
+        store.deleteWord(try XCTUnwrap(wort("cafe.stuhl", in: store)).id, ueberall: true)
+        let neu = speicher(folder)
+        neu.ensureStarterPack(language: "it", native: "de", now: date(4))
+        XCTAssertNil(wort("cafe.stuhl", in: neu))
+        XCTAssertNil(wort("cafe.zucker", in: neu))
+        XCTAssertEqual(neu.words(language: "it").count, 11 * 8 - 2)
+        XCTAssertEqual(wort("cafe.kaffee", in: neu)?.box, gelernt.box)
+    }
+
+    func testLevelDecidesWhichScenesComeFirst() throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        for (niveau, anzahl) in [("beginner", 12), ("basics", 4), ("good", 4)] {
+            let folder = ordner()
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let store = speicher(folder)
+            store.ensureStarterPack(language: "it", native: "de", niveau: niveau, now: date(1))
+            let ids = Set(store.sceneList(language: "it").compactMap(\.starterID))
+            XCTAssertEqual(ids.count, anzahl, niveau)
+            XCTAssertEqual(ids, Set(pack.scenes.filter { ($0.stufe ?? 1) == Startpaket.stufe(niveau: niveau) }.map(\.id)), niveau)
+            XCTAssertEqual(store.ausstehend(language: "it"), 20 - anzahl, niveau)
+            XCTAssertEqual(Set(pack.reihenfolge(niveau: niveau)).count, 20, "Keine Szene geht verloren")
+        }
+    }
+
+    /// Nachschub: von selbst, wenn die meisten Wörter geübt sind, und auf Wunsch gleich.
+    func testMoreScenesArriveWhenMostWordsArePractised() {
+        let folder = ordner()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = speicher(folder)
+        store.ensureStarterPack(language: "it", native: "de", now: date(1))
+        XCTAssertEqual(store.words(language: "it").count, 96)
+        for word in store.words(language: "it").prefix(72) { store.answer(word.id, correct: true, now: date(1)) }
+        store.ensureStarterPack(language: "it", native: "de", now: date(1))
+        XCTAssertEqual(store.sceneList(language: "it").count, 12, "24 neue Wörter reichen noch")
+        if let naechstes = store.words(language: "it").first(where: \.isNew) { store.answer(naechstes.id, correct: true, now: date(1)) }
+        store.ensureStarterPack(language: "it", native: "de", now: date(1))
+        XCTAssertEqual(store.sceneList(language: "it").count, 16)
+        store.holeWeitere(language: "it", native: "de", niveau: "beginner", now: date(1))
+        XCTAssertEqual(store.sceneList(language: "it").count, 20)
+        XCTAssertEqual(store.ausstehend(language: "it"), 0)
+        store.holeWeitere(language: "it", native: "de", niveau: "beginner", now: date(1))
+        XCTAssertEqual(store.sceneList(language: "it").count, 20, "Nichts doppelt")
+    }
+
+    /// Acht Wörter je Szene, trotzdem zeigt die erste Runde zwei Fotos.
+    func testFirstRoundStillShowsTwoPhotos() throws {
+        let words = try ersterTag("it").flatMap(\.words)
+        let runde = RundenPlan.auswahl(words, now: date(28), limit: 8)
+        let szenen = runde.compactMap { $0.starterID?.split(separator: ".").first.map(String.init) }
+        XCTAssertEqual(szenen.count, 8)
+        XCTAssertEqual(Set(szenen), ["cafe", "bahnhof"])
+        XCTAssertEqual(szenen.filter { $0 == "cafe" }.count, RundenPlan.neuJeSzene)
+    }
+
+    /// Kein Wort steht zweimal im Paket, und neue Szenen zeigen mindestens sechs ihrer Wörter im Foto.
+    func testStarterPackHasNoWordTwice() throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        for sprache in AppSprache.supported {
+            let words = pack.scenes.flatMap(\.words).compactMap { $0.f[sprache] }.map { $0[0] + " " + $0[1].lowercased() }
+            XCTAssertEqual(words.count, 160, sprache)
+            XCTAssertEqual(Set(words).count, words.count, sprache)
+        }
+        for szene in pack.scenes where szene.stufe != nil {
+            XCTAssertGreaterThanOrEqual(szene.words.filter { StartBild.lage($0.id) != nil }.count, 6, szene.id)
+        }
+    }
+
     // MARK: E2 Erster Tag
 
     func testFirstDayShowsAtMostThreeRedLabels() throws {

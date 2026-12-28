@@ -25,6 +25,14 @@
 "starter.kleidung" = "Comprar ropa";
 "starter.zeit" = "Números y hora";
 "starter.begruessung" = "Saludar";
+"starter.wohnzimmer" = "En el salón";
+"starter.schreibtisch" = "En el escritorio";
+"starter.markt" = "En el mercado";
+"starter.gedeckt" = "La mesa puesta";
+"starter.berge" = "En la montaña";
+"starter.bauernhof" = "En el campo";
+"starter.strand" = "En la playa";
+"starter.hafen" = "En el puerto";
 "common.cancel" = "Cancelar";
 "common.close" = "Cerrar";
 "common.save" = "Guardar";
@@ -61,6 +69,10 @@
 "scenes.mine.empty" = "Aún no tienes fotos propias. Fotografía algo a tu alrededor, por ejemplo tu cocina.";
 "scenes.mine.catch" = "Hacer la primera foto";
 "scenes.starter.missing" = "Aún no hay paquete inicial para este idioma: %@. Haz tus primeras fotos con la cámara.";
+"scenes.starter.more" = "Añadir más escenas";
+"scenes.starter.rest" = "Quedan %d escenas más. Se añaden solas cuando hayas practicado la mayoría de las palabras.";
+"scenes.starter.rest.one" = "Queda %d escena más. Se añade sola cuando hayas practicado la mayoría de las palabras.";
+"scenes.starter.rest.few" = "Quedan %d escenas más. Se añaden solas cuando hayas practicado la mayoría de las palabras.";
 "scene.untitled" = "Sin título";
 "scene.words" = "%d palabras";
 "scene.gone" = "Esta foto ya no existe.";
