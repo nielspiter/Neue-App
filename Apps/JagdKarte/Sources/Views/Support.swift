@@ -13,7 +13,7 @@ enum ScreenshotSupport {
     }
     /// `-seedDemo YES` legt das Beispiel-Revier an und ersetzt dabei alte Beispieldaten.
     static var seedDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
-    /// `-shotOpen layers|menu|harvest|harvestFilled|sighting|facility|facilityFilled|seat|seatBest|seatRunning|seatTomorrow|draw|wind|about|data|editHarvest|logSightings|logSittings`
+    /// `-shotOpen layers|menu|harvest|harvestFilled|sighting|facility|facilityFilled|seat|seatBest|seatRunning|seatTomorrow|draw|drawFile|wind|about|data|editHarvest|logSightings|logSittings`
     static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// `-shotHour last`: letzte volle Stunde vor dem Lichtende gewählt.
     static var lastHour: Bool { UserDefaults.standard.string(forKey: "shotHour") == "last" }
@@ -87,8 +87,9 @@ enum DemoData {
               let last = calendar.dateInterval(of: .hour, for: dusk)?.start, let first = calendar.dateInterval(of: .hour, for: now)?.start else { return [] }
         return stride(from: first.timeIntervalSince1970, through: last.timeIntervalSince1970, by: 3600).map { time in
             let date = Date(timeIntervalSince1970: time)
-            if date == last { return WindStore.HourWind(date: date, direction: .w, strength: 4) }
-            return WindStore.HourWind(date: date, direction: .sw, strength: last.timeIntervalSince(date) <= 3600 ? 4 : 3)
+            let left = last.timeIntervalSince(date) / 3600
+            if date == last { return WindStore.HourWind(date: date, direction: .w, strength: 4, temperature: 3, rainChance: 0.6) }
+            return WindStore.HourWind(date: date, direction: .sw, strength: left <= 1 ? 4 : 3, temperature: 6 - abs(left - 3) / 2, rainChance: left <= 3 ? 0.3 : 0.1)
         }
     }
 
@@ -97,7 +98,7 @@ enum DemoData {
         guard let day = calendar.date(byAdding: .day, value: 1, to: now),
               let dusk = Astro.day(day, lat: center.lat, lon: center.lon, calendar: calendar).civilDusk,
               let hour = calendar.dateInterval(of: .hour, for: dusk)?.start else { return [] }
-        return [WindStore.HourWind(date: hour, direction: .ne, strength: 2)]
+        return [WindStore.HourWind(date: hour, direction: .ne, strength: 2, temperature: 1, rainChance: 0.1)]
     }
 
     @MainActor
@@ -231,7 +232,7 @@ extension Astro.LightStatus {
     }
 }
 
-/// Pflicht-Hinweis von Apple Wetter: Zeichen und Verweis auf die Datenquellen, überall dort, wo Apple-Wind steht.
+/// Pflicht-Hinweis von Apple Wetter: Zeichen und Verweis auf die Datenquellen, überall dort, wo Werte von Apple Wetter stehen.
 struct WeatherCredit: View {
     @Environment(WindStore.self) private var wind
     @Environment(\.colorScheme) private var scheme

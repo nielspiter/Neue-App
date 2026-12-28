@@ -18,7 +18,7 @@ S = {
  "entry.harvest": ("Abschuss", "Harvest"), "entry.harvest.d": ("Ort, Zeit und Sitz werden übernommen", "Place, time and stand are filled in"),
  "entry.sighting": ("Sichtung", "Sighting"), "entry.sighting.d": ("Art, Anzahl, Uhrzeit", "Species, number, time"),
  "entry.facility": ("Einrichtung", "Facility"), "entry.facility.d": ("Hochsitz, Kirrung, Wildkamera …", "High seat, bait site, trail camera …"),
- "entry.revier": ("Revier zeichnen", "Draw hunting ground"), "entry.revier.d": ("Grenze Punkt für Punkt auf der Karte", "Boundary point by point on the map"),
+ "entry.revier": ("Revier zeichnen", "Draw hunting ground"), "entry.revier.d": ("Grenze auf der Karte oder aus Datei (KML, GPX)", "Boundary on the map or from file (KML, GPX)"),
  # Wildarten
  "species.reh": ("Rehwild", "Roe deer"), "species.schwarzwild": ("Schwarzwild", "Wild boar"), "species.rotwild": ("Rotwild", "Red deer"),
  "species.damwild": ("Damwild", "Fallow deer"), "species.sikawild": ("Sikawild", "Sika deer"), "species.muffelwild": ("Muffelwild", "Mouflon"),
@@ -412,6 +412,21 @@ S = {
  "seat.today": ("Heute zeigen", "Show today"),
  "me.facilities": ("Einrichtungen: %d", "Facilities: %d"),
  "draw.redrawn": ("Neue Grenze gesichert", "New boundary saved"),
+ "draw.file": ("Aus Datei (KML, GPX)", "From file (KML, GPX)"),
+ "draw.file.hint": ("Grenze aus der Datei, etwa %@ ha. Noch nicht gesichert.", "Boundary from the file, about %@ ha. Not saved yet."),
+ "draw.file.many": ("Fläche %1$d von %2$d.", "Area %1$d of %2$d."),
+ "draw.file.holes": ("Aussparungen in der Fläche werden nicht übernommen.", "Holes in the area are not imported."),
+ "draw.file.use": ("Grenze übernehmen", "Use boundary"),
+ "draw.file.replace": ("Bisherige Grenze ersetzen", "Replace current boundary"),
+ "draw.file.next": ("Andere Fläche", "Other area"),
+ "draw.file.discard": ("Verwerfen", "Discard"),
+ "draw.file.failed": ("Datei nicht übernommen", "File not imported"),
+ "draw.file.unreadable": ("Das ist keine lesbare KML- oder GPX-Datei. Eine KMZ-Datei bitte vorher als KML sichern. Es wurde nichts geändert.", "This is not a readable KML or GPX file. Please save a KMZ file as KML first. Nothing was changed."),
+ "draw.file.noBorder": ("In der Datei ist keine Fläche, die ein Revier sein kann. Es wurde nichts geändert.", "The file contains no area that could be a hunting ground. Nothing was changed."),
+ "draw.file.tooBig": ("Die Datei ist größer als 10 MB. Es wurde nichts geändert.", "The file is larger than 10 MB. Nothing was changed."),
+ "sit.weather": ("Temperatur und Regen", "Temperature and rain"),
+ "sit.rain": ("Regen %@", "Rain %@"),
+ "sit.snow": ("Schnee %@", "Snow %@"),
 }
 
 PLIST = {

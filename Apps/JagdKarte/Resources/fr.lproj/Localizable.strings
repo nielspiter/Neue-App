@@ -16,7 +16,7 @@
 "entry.facility" = "Installation";
 "entry.facility.d" = "Mirador, agrainage, caméra de chasse …";
 "entry.revier" = "Dessiner le territoire";
-"entry.revier.d" = "Limite point par point sur la carte";
+"entry.revier.d" = "Limite sur la carte ou depuis un fichier (KML, GPX)";
 "species.reh" = "Chevreuil";
 "species.schwarzwild" = "Sanglier";
 "species.rotwild" = "Cerf élaphe";
@@ -487,3 +487,18 @@
 "seat.today" = "Voir aujourd’hui";
 "me.facilities" = "Installations : %d";
 "draw.redrawn" = "Nouvelle limite enregistrée";
+"draw.file" = "Depuis un fichier (KML, GPX)";
+"draw.file.hint" = "Limite du fichier, environ %@ ha. Pas encore enregistrée.";
+"draw.file.many" = "Surface %1$d sur %2$d.";
+"draw.file.holes" = "Les zones exclues ne sont pas reprises.";
+"draw.file.use" = "Utiliser cette limite";
+"draw.file.replace" = "Remplacer la limite actuelle";
+"draw.file.next" = "Autre surface";
+"draw.file.discard" = "Abandonner";
+"draw.file.failed" = "Fichier non importé";
+"draw.file.unreadable" = "Ce n’est pas un fichier KML ou GPX lisible. Enregistrez d’abord un fichier KMZ au format KML. Rien n’a été modifié.";
+"draw.file.noBorder" = "Le fichier ne contient aucune surface pouvant être un territoire de chasse. Rien n’a été modifié.";
+"draw.file.tooBig" = "Le fichier dépasse 10 Mo. Rien n’a été modifié.";
+"sit.weather" = "Température et pluie";
+"sit.rain" = "Pluie %@";
+"sit.snow" = "Neige %@";

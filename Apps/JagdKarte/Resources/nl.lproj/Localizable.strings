@@ -16,7 +16,7 @@
 "entry.facility" = "Voorziening";
 "entry.facility.d" = "Hoogzit, lokplaats, wildcamera …";
 "entry.revier" = "Jachtveld tekenen";
-"entry.revier.d" = "Grens punt voor punt op de kaart";
+"entry.revier.d" = "Grens op de kaart of uit bestand (KML, GPX)";
 "species.reh" = "Reewild";
 "species.schwarzwild" = "Wild zwijn";
 "species.rotwild" = "Edelhert";
@@ -487,3 +487,18 @@
 "seat.today" = "Vandaag tonen";
 "me.facilities" = "Voorzieningen: %d";
 "draw.redrawn" = "Nieuwe grens bewaard";
+"draw.file" = "Uit bestand (KML, GPX)";
+"draw.file.hint" = "Grens uit het bestand, ongeveer %@ ha. Nog niet bewaard.";
+"draw.file.many" = "Vlak %1$d van %2$d.";
+"draw.file.holes" = "Uitsparingen in het vlak worden niet overgenomen.";
+"draw.file.use" = "Grens overnemen";
+"draw.file.replace" = "Huidige grens vervangen";
+"draw.file.next" = "Ander vlak";
+"draw.file.discard" = "Verwerpen";
+"draw.file.failed" = "Bestand niet overgenomen";
+"draw.file.unreadable" = "Dit is geen leesbaar KML- of GPX-bestand. Bewaar een KMZ-bestand eerst als KML. Er is niets gewijzigd.";
+"draw.file.noBorder" = "Het bestand bevat geen vlak dat een jachtveld kan zijn. Er is niets gewijzigd.";
+"draw.file.tooBig" = "Het bestand is groter dan 10 MB. Er is niets gewijzigd.";
+"sit.weather" = "Temperatuur en regen";
+"sit.rain" = "Regen %@";
+"sit.snow" = "Sneeuw %@";

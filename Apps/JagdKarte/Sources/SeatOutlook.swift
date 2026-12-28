@@ -165,6 +165,21 @@ enum SeatRanking {
 
 /// Sätze zu Wind und Sitz, überall dieselben.
 enum SeatText {
+    /// „6°“ oder „43°“, je nach Region des iPhones.
+    static func temperature(_ celsius: Double, locale: Locale = .current) -> String {
+        let format = MeasurementFormatter()
+        format.locale = locale
+        format.unitOptions = .temperatureWithoutUnit
+        format.numberFormatter.maximumFractionDigits = 0
+        let text = format.string(from: Measurement(value: celsius, unit: UnitTemperature.celsius))
+        return text == "-0°" ? "0°" : text
+    }
+
+    /// „Regen 30 %“; gemeint ist die Wahrscheinlichkeit für diese Stunde.
+    static func rain(_ hour: WindStore.HourWind) -> String? {
+        hour.rainChance.map { T(hour.isSnow ? "sit.snow" : "sit.rain", $0.formatted(.percent.precision(.fractionLength(0)).locale(LanguageChoice.locale))) }
+    }
+
     /// „16 Uhr“ (Deutsch), „16 h“ (Französisch), „16 uur“ (Niederländisch), sonst die Uhrzeit.
     static func hour(_ date: Date, language: String = LanguageChoice.effective, calendar: Calendar = .current) -> String {
         let hour = calendar.component(.hour, from: date)

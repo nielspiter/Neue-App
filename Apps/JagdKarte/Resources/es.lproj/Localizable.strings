@@ -16,7 +16,7 @@
 "entry.facility" = "Instalación";
 "entry.facility.d" = "Torreta, cebadero, cámara …";
 "entry.revier" = "Dibujar el coto";
-"entry.revier.d" = "Límite punto a punto en el mapa";
+"entry.revier.d" = "Límite en el mapa o desde archivo (KML, GPX)";
 "species.reh" = "Corzo";
 "species.schwarzwild" = "Jabalí";
 "species.rotwild" = "Ciervo";
@@ -487,3 +487,18 @@
 "seat.today" = "Ver hoy";
 "me.facilities" = "Instalaciones: %d";
 "draw.redrawn" = "Nuevo límite guardado";
+"draw.file" = "Desde archivo (KML, GPX)";
+"draw.file.hint" = "Límite del archivo, unas %@ ha. Aún sin guardar.";
+"draw.file.many" = "Superficie %1$d de %2$d.";
+"draw.file.holes" = "Los huecos de la superficie no se importan.";
+"draw.file.use" = "Usar este límite";
+"draw.file.replace" = "Sustituir el límite actual";
+"draw.file.next" = "Otra superficie";
+"draw.file.discard" = "Descartar";
+"draw.file.failed" = "Archivo no importado";
+"draw.file.unreadable" = "No es un archivo KML o GPX legible. Guarda antes un archivo KMZ como KML. No se ha cambiado nada.";
+"draw.file.noBorder" = "El archivo no contiene ninguna superficie que pueda ser un coto. No se ha cambiado nada.";
+"draw.file.tooBig" = "El archivo supera los 10 MB. No se ha cambiado nada.";
+"sit.weather" = "Temperatura y lluvia";
+"sit.rain" = "Lluvia %@";
+"sit.snow" = "Nieve %@";

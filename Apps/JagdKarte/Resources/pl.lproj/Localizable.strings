@@ -16,7 +16,7 @@
 "entry.facility" = "Urządzenie";
 "entry.facility.d" = "Ambona, nęcisko, fotopułapka …";
 "entry.revier" = "Narysuj łowisko";
-"entry.revier.d" = "Granica punkt po punkcie na mapie";
+"entry.revier.d" = "Granica na mapie lub z pliku (KML, GPX)";
 "species.reh" = "Sarna";
 "species.schwarzwild" = "Dzik";
 "species.rotwild" = "Jeleń szlachetny";
@@ -487,3 +487,18 @@
 "seat.today" = "Pokaż dziś";
 "me.facilities" = "Urządzenia: %d";
 "draw.redrawn" = "Nowa granica zapisana";
+"draw.file" = "Z pliku (KML, GPX)";
+"draw.file.hint" = "Granica z pliku, około %@ ha. Jeszcze niezapisana.";
+"draw.file.many" = "Obszar %1$d z %2$d.";
+"draw.file.holes" = "Wycięcia w obszarze nie są przejmowane.";
+"draw.file.use" = "Użyj tej granicy";
+"draw.file.replace" = "Zastąp obecną granicę";
+"draw.file.next" = "Inny obszar";
+"draw.file.discard" = "Odrzuć";
+"draw.file.failed" = "Nie przejęto pliku";
+"draw.file.unreadable" = "To nie jest czytelny plik KML ani GPX. Plik KMZ zapisz najpierw jako KML. Nic nie zostało zmienione.";
+"draw.file.noBorder" = "W pliku nie ma obszaru, który mógłby być łowiskiem. Nic nie zostało zmienione.";
+"draw.file.tooBig" = "Plik jest większy niż 10 MB. Nic nie zostało zmienione.";
+"sit.weather" = "Temperatura i deszcz";
+"sit.rain" = "Deszcz %@";
+"sit.snow" = "Śnieg %@";

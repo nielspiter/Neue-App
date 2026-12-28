@@ -20,6 +20,7 @@ light
 17-ansitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.dusk system
 18-ich -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab me -jk.dusk system
 19-revier-zeichnen -shotStage 2 -shotOpen draw -jk.dusk system
+19b-revier-aus-datei -shotStage 2 -shotOpen drawFile -jk.dusk system
 20-wind -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen wind -wind.forecast YES -jk.dusk system
 21-sichtungen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -shotOpen logSightings -jk.dusk system
 22-sichtung -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen sighting -jk.dusk system

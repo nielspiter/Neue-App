@@ -16,7 +16,7 @@
 "entry.facility" = "Einrichtung";
 "entry.facility.d" = "Hochsitz, Kirrung, Wildkamera …";
 "entry.revier" = "Revier zeichnen";
-"entry.revier.d" = "Grenze Punkt für Punkt auf der Karte";
+"entry.revier.d" = "Grenze auf der Karte oder aus Datei (KML, GPX)";
 "species.reh" = "Rehwild";
 "species.schwarzwild" = "Schwarzwild";
 "species.rotwild" = "Rotwild";
@@ -487,3 +487,18 @@
 "seat.today" = "Heute zeigen";
 "me.facilities" = "Einrichtungen: %d";
 "draw.redrawn" = "Neue Grenze gesichert";
+"draw.file" = "Aus Datei (KML, GPX)";
+"draw.file.hint" = "Grenze aus der Datei, etwa %@ ha. Noch nicht gesichert.";
+"draw.file.many" = "Fläche %1$d von %2$d.";
+"draw.file.holes" = "Aussparungen in der Fläche werden nicht übernommen.";
+"draw.file.use" = "Grenze übernehmen";
+"draw.file.replace" = "Bisherige Grenze ersetzen";
+"draw.file.next" = "Andere Fläche";
+"draw.file.discard" = "Verwerfen";
+"draw.file.failed" = "Datei nicht übernommen";
+"draw.file.unreadable" = "Das ist keine lesbare KML- oder GPX-Datei. Eine KMZ-Datei bitte vorher als KML sichern. Es wurde nichts geändert.";
+"draw.file.noBorder" = "In der Datei ist keine Fläche, die ein Revier sein kann. Es wurde nichts geändert.";
+"draw.file.tooBig" = "Die Datei ist größer als 10 MB. Es wurde nichts geändert.";
+"sit.weather" = "Temperatur und Regen";
+"sit.rain" = "Regen %@";
+"sit.snow" = "Schnee %@";

@@ -41,6 +41,10 @@ final class WindStore {
         var direction: WindDir
         /// Beaufort; `nil` = Richtung von Hand gewählt, Stärke noch nicht.
         var strength: Int?
+        /// Aus derselben Antwort: Grad Celsius und Wahrscheinlichkeit für Niederschlag (0…1). `nil` bei Handwind.
+        var temperature: Double?
+        var rainChance: Double?
+        var isSnow = false
     }
 
     private let defaults: UserDefaults
@@ -183,7 +187,8 @@ final class WindStore {
             }
             hourly = hours.forecast.map {
                 HourWind(date: $0.date, direction: WindDir.nearest($0.wind.direction.converted(to: .degrees).value),
-                         strength: Self.beaufort($0.wind.speed.converted(to: .metersPerSecond).value))
+                         strength: Self.beaufort($0.wind.speed.converted(to: .metersPerSecond).value),
+                         temperature: $0.temperature.converted(to: .celsius).value, rainChance: $0.precipitationChance, isSnow: $0.precipitation == .snow)
             }
             hourlyFetched = Date()
             forecastFailed = false
@@ -336,6 +341,19 @@ final class WindStore {
         guard let h = wind(at: dusk ?? day, now: now) else { return WindTimeline() }
         return WindTimeline(slots: [WindSlot(date: h.date, isNow: false, direction: h.direction, strength: h.strength,
                                              isApple: true, loaded: staleLoad(now))], lightEnd: nil)
+    }
+
+    /// Temperatur und Regen für höchstens vier Stunden des Tages: heute von der laufenden Stunde bis zum Lichtende, sonst vom ersten Licht an.
+    /// Kommt aus den Stundenwerten, die für den Wind ohnehin geladen sind. Leer, wenn Apple Wetter aus oder die Vorhersage zu alt ist.
+    func weather(on day: Date, now: Date, place: Coord?) -> [HourWind] {
+        guard forecastEnabled || pinned, let hourlyFetched, now.timeIntervalSince(hourlyFetched) <= Self.staleAfter, let place else { return [] }
+        let light = Astro.day(day, lat: place.lat, lon: place.lon, calendar: calendar)
+        guard let dusk = light.civilDusk else { return [] }
+        let start = calendar.isDate(day, inSameDayAs: now) ? now : light.civilDawn ?? calendar.startOfDay(for: day)
+        let hours = hourly.filter { $0.temperature != nil && $0.date.addingTimeInterval(3600) > start && $0.date < dusk }
+        guard start < dusk, hours.count > 4 else { return start < dusk ? hours : [] }
+        let step = (hours.count - 1) / 3, last = hours.count - 1
+        return [hours[0], hours[last - 2 * step], hours[last - step], hours[last]]
     }
 
     /// Ist der jetzige Wert älter als eine Stunde? Dann steht seine Uhrzeit dabei statt „jetzt“.

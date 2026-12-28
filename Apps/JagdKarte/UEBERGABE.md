@@ -9,6 +9,13 @@ Wild-Sichtungen; keine Flurstücke/Katasterdaten. Daten bleiben auf dem Gerät.
 Arbeitszweig `claude/jagdkarte-leitbild` (von `claude/project-thread-hebc7k`). Commits nur `[skip ci]`; kein Prüflauf ohne Ja.
 Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 
+## 28.12.2026: Funktion
+- Grenze aus KML oder GPX (`Sources/BorderFile.swift`): im Zeichnen-Feld „Aus Datei“, Vorschau auf der Karte, gesichert erst mit dem Knopf.
+  Beim Neuzeichnen heißt er „Bisherige Grenze ersetzen“. KMZ und Dateien mit unlesbaren Punkten werden abgelehnt; Löcher in Flächen gibt es nicht.
+- Ansitz: Temperatur und Regen für bis zu vier Stunden aus derselben Antwort von Apple Wetter (`WindStore.weather`), ohne weitere Anfrage.
+- Am Gerät ungeprüft: Dateiauswahl (ob KML/GPX aus jeder Quelle wählbar sind) und echte Wetterwerte.
+- Nicht gebaut: Weitergabe an Mitjäger (braucht den Inhaber).
+
 ## Aktuell (27.12.2026, Nachprüfung „Funktion nach Umbau“)
 - N1 bis N13 umgesetzt, dazu: kein Eintrag in der Zukunft, Wischen in der Strecke fragt vor dem Löschen. Tests im Abschnitt „Nachprüfung 27.12.“.
 - Offen: Name, Anschrift und Support-Adresse (Inhaber), Jagdzeiten (erst mit geprüfter Tabelle), Löschen einer Einrichtung und Apple Wetter am Gerät.

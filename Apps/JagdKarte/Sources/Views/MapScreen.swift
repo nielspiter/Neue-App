@@ -79,6 +79,11 @@ struct MapScreen: View {
     @State private var redrawing: Revier?
     /// Gesetzt nach dem Neuzeichnen: die neue Größe. Die Namensfrage, die sie beim ersten Zeichnen nennt, kommt dann nicht.
     @State private var newSize: String?
+    /// Flächen aus einer Datei, noch nicht gesichert. Solange welche da sind, zeigt die Karte die Vorschau statt des Fadenkreuzes.
+    @State private var found: [BorderFile.Shape] = []
+    @State private var foundIndex = 0
+    @State private var picksFile = false
+    @State private var fileProblem: String?
     @State private var locationDenied = false
     /// Gewählte Stunde auf dem Lichtband, `nil` = jetzt.
     @State private var pickedHour: Date?
@@ -321,10 +326,10 @@ struct MapScreen: View {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
             .mapLook(look)
             .overlay {
-                if isAiming { Crosshair().allowsHitTesting(false) }
+                if isAiming, found.isEmpty { Crosshair().allowsHitTesting(false) }
             }
             .onTapGesture(coordinateSpace: .named(Self.space)) { point in
-                guard isAiming, let c = tapped(point, proxy) else { return }
+                guard isAiming, found.isEmpty, let c = tapped(point, proxy) else { return }
                 if let f = moving { move(f, to: c) } else { draft.append(c) }
             }
             .simultaneousGesture(
@@ -359,7 +364,8 @@ struct MapScreen: View {
         if draft.count >= 2 {
             MapPolyline(coordinates: (draft + [draft[0]]).map(\.clCoordinate)).stroke(lineColor, lineWidth: 2.5)
         }
-        ForEach(Array(draft.enumerated()), id: \.offset) { item in
+        // Eine Datei bringt Hunderte Punkte mit; dort genügt die Linie.
+        ForEach(Array((found.isEmpty ? draft : []).enumerated()), id: \.offset) { item in
             Annotation("", coordinate: item.element.clCoordinate) {
                 Circle().fill(AppRecipe.ink).frame(width: 14, height: 14).overlay(Circle().stroke(AppRecipe.page, lineWidth: 2))
             }
@@ -974,27 +980,89 @@ struct MapScreen: View {
                     .frame(minHeight: 44)
                 Spacer(minLength: 0)
                 // Abbrechen ist das Kreuz wie auf jeder Seite; unten steht nur, was die Punkte betrifft.
-                Button { drawing = false; draft = []; redrawing = nil } label: { RoundIcon(symbol: "xmark") }
+                Button(action: stopDrawing) { RoundIcon(symbol: "xmark") }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("common.cancel"))
             }
-            Text(T("draw.hint", draft.count)).jk(15).foregroundStyle(AppRecipe.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            Button { if let c = mapCenter { draft.append(c); Haptics.tick() } } label: { Text(T("draw.setHere")) }
-                .buttonStyle(.jkPrimary)
-                .disabled(mapCenter == nil)
-            HStack(spacing: 8) {
-                drawButton("draw.undo") { if !draft.isEmpty { draft.removeLast() } }
-                    .disabled(draft.isEmpty)
-                drawButton("draw.done", action: finishDrawing)
-                    .disabled(draft.count < 3)
-            }
+            if found.isEmpty { pointPart } else { filePart }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .jkCard()
         // Das Fadenkreuz in der Kartenmitte muss über dem Feld frei bleiben.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .fileImporter(isPresented: $picksFile, allowedContentTypes: BorderFile.types, onCompletion: readFile)
+        .alert(T("draw.file.failed"), isPresented: Binding(get: { fileProblem != nil }, set: { if !$0 { fileProblem = nil } }), presenting: fileProblem) { _ in
+            Button(T("common.done"), role: .cancel) {}
+        } message: { problem in
+            Text(problem)
+        }
+    }
+
+    /// Punkt für Punkt. Vor dem ersten Punkt steht an der Stelle von „Letzten löschen“ und „Fertig“ der Weg über eine Datei.
+    @ViewBuilder private var pointPart: some View {
+        Text(T("draw.hint", draft.count)).jk(15).foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true)
+        Button { if let c = mapCenter { draft.append(c); Haptics.tick() } } label: { Text(T("draw.setHere")) }
+            .buttonStyle(.jkPrimary)
+            .disabled(mapCenter == nil)
+        if draft.isEmpty {
+            drawButton("draw.file") { picksFile = true }
+        } else {
+            HStack(spacing: 8) {
+                drawButton("draw.undo") { if !draft.isEmpty { draft.removeLast() } }
+                drawButton("draw.done", action: finishDrawing)
+                    .disabled(draft.count < 3)
+            }
+        }
+    }
+
+    /// Vorschau einer Grenze aus einer Datei: Gesichert wird erst mit dem Knopf; er sagt, wenn dabei eine alte Grenze wegfällt.
+    @ViewBuilder private var filePart: some View {
+        Text(fileHint).jk(15).foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true)
+        Button(T(redrawing == nil ? "draw.file.use" : "draw.file.replace"), action: finishDrawing)
+            .buttonStyle(.jkPrimary)
+        HStack(spacing: 8) {
+            if found.count > 1 { drawButton("draw.file.next") { preview((foundIndex + 1) % found.count) } }
+            drawButton("draw.file.discard") { found = []; draft = [] }
+        }
+    }
+
+    private var fileHint: String {
+        var parts = [T("draw.file.hint", Geo.hectares(draft).whole)]
+        if found.count > 1 { parts.append(T("draw.file.many", foundIndex + 1, found.count)) }
+        if found.indices.contains(foundIndex), found[foundIndex].hasHoles { parts.append(T("draw.file.holes")) }
+        return parts.joined(separator: " ")
+    }
+
+    private func readFile(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        do {
+            found = try BorderFile.load(url)
+            preview(0)
+        } catch {
+            fileProblem = ((error as? BorderFile.Problem) ?? .unreadable).text
+        }
+    }
+
+    /// Zeigt eine Fläche der Datei auf der Karte, ohne etwas zu sichern.
+    private func preview(_ index: Int) {
+        guard found.indices.contains(index) else { return }
+        foundIndex = index
+        draft = found[index].points
+        let lats = draft.map(\.lat), lons = draft.map(\.lon)
+        let south = lats.min() ?? 0, north = lats.max() ?? 0, west = lons.min() ?? 0, east = lons.max() ?? 0
+        let center = CLLocationCoordinate2D(latitude: (south + north) / 2, longitude: (west + east) / 2)
+        position = .region(MKCoordinateRegion(center: center, span: MKCoordinateSpan(latitudeDelta: max((north - south) * 1.1, 0.002),
+                                                                                    longitudeDelta: max((east - west) * 1.1, 0.002))))
+    }
+
+    private func stopDrawing() {
+        drawing = false
+        draft = []
+        found = []
+        redrawing = nil
     }
 
     private func drawButton(_ key: String, action: @escaping () -> Void) -> some View {
@@ -1034,7 +1102,14 @@ struct MapScreen: View {
         moving = nil
         focus.seatID = nil
         draft = []
+        found = []
         drawing = true
+        // Foto: Vorschau einer Grenze aus einer Datei.
+        if ScreenshotSupport.open == "drawFile" {
+            found = [BorderFile.Shape(name: T("demo.revier"), points: DemoData.boundary)]
+            preview(0)
+            return
+        }
         // Foto: Die Grenze ist halb gezeichnet.
         if ScreenshotSupport.open == "draw" { draft = Array(DemoData.boundary.prefix(6)) }
         // Nur aus der Nähe: Eine Landkarte wird nicht neu ausgerichtet, dort bewegt man die Karte ohnehin zuerst.
@@ -1045,15 +1120,13 @@ struct MapScreen: View {
     private func finishDrawing() {
         guard draft.count >= 3 else { return }
         guard let r = redrawing else {
-            newName = ""
+            newName = found.indices.contains(foundIndex) ? String(found[foundIndex].name.prefix(60)) : ""
             askName = true
             return
         }
         newSize = RevierAssign.redraw(r, to: draft, known: reviere, facilities: facilities, harvests: harvests, sightings: sightings)
         try? context.save()
-        drawing = false
-        draft = []
-        redrawing = nil
+        stopDrawing()
         frameCamera()
     }
 
@@ -1065,8 +1138,7 @@ struct MapScreen: View {
         RevierAssign.apply(r, known: reviere + [r], facilities: facilities, harvests: harvests, sightings: sightings)
         try? context.save()
         revierRaw = r.id.uuidString
-        drawing = false
-        draft = []
+        stopDrawing()
     }
 
     /// Kamera auf das gewählte Revier, sonst auf den eigenen Standort. Die Ränder für Kopf und untere Karte rechnet die Karte selbst ein.

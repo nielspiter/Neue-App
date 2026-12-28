@@ -56,6 +56,7 @@ struct SitView: View {
                     }
                     lightPart(hasPlan: timeline.hasForecast && !seats.isEmpty)
                     if seats.isEmpty { noSeats } else { plan(planned(seats, timeline), timeline) }
+                    weatherPart(hasCredit: !seats.isEmpty && timeline.now?.isApple == true)
                     sunPart
                     moonPart
                     perSeatSection(seats)
@@ -331,6 +332,23 @@ struct SitView: View {
             .padding(.vertical, 16)
         }
         if !hasPlan || day == nil { JKLine() }
+    }
+
+    // MARK: Temperatur und Regen
+
+    /// Nur mit eingeschaltetem Apple Wetter; sonst steht hier nichts.
+    @ViewBuilder private func weatherPart(hasCredit: Bool) -> some View {
+        let hours = wind.weather(on: date, now: now, place: place)
+        if !hours.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("sit.weather")).jk(17, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
+                FactRow(facts: hours.map { (SeatText.hour($0.date), $0.temperature.map { SeatText.temperature($0) }) }, notes: hours.map { SeatText.rain($0) })
+                // Beim Plan darüber steht Apples Hinweis schon.
+                if !hasCredit { WeatherCredit() }
+            }
+            .padding(.vertical, 16)
+            JKLine()
+        }
     }
 
     // MARK: Sonne und Mond
@@ -613,12 +631,17 @@ private struct PlanLegend: View {
     }
 }
 
-/// Zwei bis drei Uhrzeiten nebeneinander, bei sehr großer Schrift als Zeilen.
+/// Zwei bis vier Werte nebeneinander, bei sehr großer Schrift als Zeilen.
 private struct FactRow: View {
     let facts: [(title: String, value: String?)]
+    /// Je Wert eine kleine Zeile darunter.
+    private let notes: [String?]
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(facts: [(String, String?)]) { self.facts = facts.map { (title: $0.0, value: $0.1) } }
+    init(facts: [(String, String?)], notes: [String?] = []) {
+        self.facts = facts.map { (title: $0.0, value: $0.1) }
+        self.notes = notes
+    }
 
     var body: some View {
         let stacked = typeSize.isAccessibilitySize
@@ -628,6 +651,7 @@ private struct FactRow: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(item.element.title).jk(13).foregroundStyle(AppRecipe.muted)
                     Text(item.element.value ?? "–").jk(17).monospacedDigit().foregroundStyle(AppRecipe.ink)
+                    if notes.indices.contains(item.offset), let note = notes[item.offset] { Text(note).jk(13).foregroundStyle(AppRecipe.muted) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -16,7 +16,7 @@
 "entry.facility" = "Struttura";
 "entry.facility.d" = "Altana, pasturazione, fototrappola …";
 "entry.revier" = "Disegna la riserva";
-"entry.revier.d" = "Confine punto per punto sulla mappa";
+"entry.revier.d" = "Confine sulla mappa o da file (KML, GPX)";
 "species.reh" = "Capriolo";
 "species.schwarzwild" = "Cinghiale";
 "species.rotwild" = "Cervo";
@@ -487,3 +487,18 @@
 "seat.today" = "Mostra oggi";
 "me.facilities" = "Strutture: %d";
 "draw.redrawn" = "Nuovo confine salvato";
+"draw.file" = "Da file (KML, GPX)";
+"draw.file.hint" = "Confine dal file, circa %@ ha. Non ancora salvato.";
+"draw.file.many" = "Area %1$d di %2$d.";
+"draw.file.holes" = "I vuoti nell’area non vengono importati.";
+"draw.file.use" = "Usa questo confine";
+"draw.file.replace" = "Sostituisci il confine attuale";
+"draw.file.next" = "Altra area";
+"draw.file.discard" = "Scarta";
+"draw.file.failed" = "File non importato";
+"draw.file.unreadable" = "Non è un file KML o GPX leggibile. Salva prima un file KMZ come KML. Non è stato modificato nulla.";
+"draw.file.noBorder" = "Il file non contiene un’area che possa essere una riserva. Non è stato modificato nulla.";
+"draw.file.tooBig" = "Il file supera i 10 MB. Non è stato modificato nulla.";
+"sit.weather" = "Temperatura e pioggia";
+"sit.rain" = "Pioggia %@";
+"sit.snow" = "Neve %@";

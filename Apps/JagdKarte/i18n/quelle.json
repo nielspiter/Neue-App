@@ -68,8 +68,8 @@
   "en": "Draw hunting ground"
  },
  "entry.revier.d": {
-  "de": "Grenze Punkt für Punkt auf der Karte",
-  "en": "Boundary point by point on the map"
+  "de": "Grenze auf der Karte oder aus Datei (KML, GPX)",
+  "en": "Boundary on the map or from file (KML, GPX)"
  },
  "species.reh": {
   "de": "Rehwild",
@@ -1950,6 +1950,66 @@
  "draw.redrawn": {
   "de": "Neue Grenze gesichert",
   "en": "New boundary saved"
+ },
+ "draw.file": {
+  "de": "Aus Datei (KML, GPX)",
+  "en": "From file (KML, GPX)"
+ },
+ "draw.file.hint": {
+  "de": "Grenze aus der Datei, etwa %@ ha. Noch nicht gesichert.",
+  "en": "Boundary from the file, about %@ ha. Not saved yet."
+ },
+ "draw.file.many": {
+  "de": "Fläche %1$d von %2$d.",
+  "en": "Area %1$d of %2$d."
+ },
+ "draw.file.holes": {
+  "de": "Aussparungen in der Fläche werden nicht übernommen.",
+  "en": "Holes in the area are not imported."
+ },
+ "draw.file.use": {
+  "de": "Grenze übernehmen",
+  "en": "Use boundary"
+ },
+ "draw.file.replace": {
+  "de": "Bisherige Grenze ersetzen",
+  "en": "Replace current boundary"
+ },
+ "draw.file.next": {
+  "de": "Andere Fläche",
+  "en": "Other area"
+ },
+ "draw.file.discard": {
+  "de": "Verwerfen",
+  "en": "Discard"
+ },
+ "draw.file.failed": {
+  "de": "Datei nicht übernommen",
+  "en": "File not imported"
+ },
+ "draw.file.unreadable": {
+  "de": "Das ist keine lesbare KML- oder GPX-Datei. Eine KMZ-Datei bitte vorher als KML sichern. Es wurde nichts geändert.",
+  "en": "This is not a readable KML or GPX file. Please save a KMZ file as KML first. Nothing was changed."
+ },
+ "draw.file.noBorder": {
+  "de": "In der Datei ist keine Fläche, die ein Revier sein kann. Es wurde nichts geändert.",
+  "en": "The file contains no area that could be a hunting ground. Nothing was changed."
+ },
+ "draw.file.tooBig": {
+  "de": "Die Datei ist größer als 10 MB. Es wurde nichts geändert.",
+  "en": "The file is larger than 10 MB. Nothing was changed."
+ },
+ "sit.weather": {
+  "de": "Temperatur und Regen",
+  "en": "Temperature and rain"
+ },
+ "sit.rain": {
+  "de": "Regen %@",
+  "en": "Rain %@"
+ },
+ "sit.snow": {
+  "de": "Schnee %@",
+  "en": "Snow %@"
  },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",

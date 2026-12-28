@@ -16,7 +16,7 @@
 "entry.facility" = "Facility";
 "entry.facility.d" = "High seat, bait site, trail camera …";
 "entry.revier" = "Draw hunting ground";
-"entry.revier.d" = "Boundary point by point on the map";
+"entry.revier.d" = "Boundary on the map or from file (KML, GPX)";
 "species.reh" = "Roe deer";
 "species.schwarzwild" = "Wild boar";
 "species.rotwild" = "Red deer";
@@ -487,3 +487,18 @@
 "seat.today" = "Show today";
 "me.facilities" = "Facilities: %d";
 "draw.redrawn" = "New boundary saved";
+"draw.file" = "From file (KML, GPX)";
+"draw.file.hint" = "Boundary from the file, about %@ ha. Not saved yet.";
+"draw.file.many" = "Area %1$d of %2$d.";
+"draw.file.holes" = "Holes in the area are not imported.";
+"draw.file.use" = "Use boundary";
+"draw.file.replace" = "Replace current boundary";
+"draw.file.next" = "Other area";
+"draw.file.discard" = "Discard";
+"draw.file.failed" = "File not imported";
+"draw.file.unreadable" = "This is not a readable KML or GPX file. Please save a KMZ file as KML first. Nothing was changed.";
+"draw.file.noBorder" = "The file contains no area that could be a hunting ground. Nothing was changed.";
+"draw.file.tooBig" = "The file is larger than 10 MB. Nothing was changed.";
+"sit.weather" = "Temperature and rain";
+"sit.rain" = "Rain %@";
+"sit.snow" = "Snow %@";

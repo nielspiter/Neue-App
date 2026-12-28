@@ -100,7 +100,7 @@ struct RootView: View {
                 }
             case "sighting": openEntry(.sighting, nil, nil)
             case "facility", "facilityFilled": openEntry(.facility, DemoData.center, nil)
-            case "draw": openEntry(.revier, nil, nil)
+            case "draw", "drawFile": openEntry(.revier, nil, nil)
             default: break
             }
         }
