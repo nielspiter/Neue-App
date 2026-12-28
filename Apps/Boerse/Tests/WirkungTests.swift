@@ -1106,7 +1106,8 @@ final class RundeSiebenTests: XCTestCase {
     func testHoldingPathOnlyWhenTheRowsAddUp() {
         func kauf(_ monat: Int, _ st: Double) -> BuchungsDaten { BuchungsDaten(datum: tag(monat, 5), art: .kauf, isin: isin, stueck: st, kurs: 100, betrag: st * 100, gebuehren: 1) }
         func weg(_ liste: [BuchungsDaten], sichtbar: Int? = nil, stueck: Double? = nil) -> Depotblatt.Bestandsweg {
-            let schritte = Rechner.bestandsEntstehung(liste, isin: isin).schritte
+            // Neuester zuerst, wie auf der Seite.
+            let schritte = Array(Rechner.bestandsEntstehung(liste, isin: isin).schritte.reversed())
             let p = Rechner.position(aus: liste, isin: isin, name: "", art: .etf)
             return Depotblatt.bestandsweg(schritte, sichtbar: sichtbar ?? schritte.count, stueck: stueck ?? p?.stueck ?? 0, einstand: p?.einstand ?? 0)
         }

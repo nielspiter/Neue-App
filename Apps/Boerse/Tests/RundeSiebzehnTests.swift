@@ -105,7 +105,8 @@ final class RundeSiebzehnTests: XCTestCase {
                      BuchungsDaten(datum: tag(3, 5), art: .verkauf, isin: isin, stueck: 10, kurs: 127, betrag: 1270, gebuehren: 2.90),
                      BuchungsDaten(datum: tag(4, 5), art: .kauf, isin: isin, stueck: 3, kurs: 120, betrag: 360, gebuehren: 1)]
         let p = try XCTUnwrap(Rechner.position(aus: liste, isin: isin, name: "", art: .etf))
-        let schritte = Rechner.bestandsEntstehung(liste, isin: isin).schritte
+        // Neuester zuerst, wie auf der Seite.
+        let schritte = Array(Rechner.bestandsEntstehung(liste, isin: isin).schritte.reversed())
         let weg = Depotblatt.bestandsweg(schritte, sichtbar: schritte.count, stueck: p.stueck, einstand: p.einstand)
         XCTAssertTrue(weg.summe)
         XCTAssertEqual(try XCTUnwrap(weg.betrag), p.einstand)
@@ -131,6 +132,10 @@ final class RundeSiebzehnTests: XCTestCase {
         XCTAssertEqual(Depotblatt.kostenImJahr([fonds], buchungen: [], depotgebuehr: 0, stichtag: tag(12, 20)), T("depot.costs.year", 2.0.geld), "kleine Beträge mit Cent")
         fonds.ter = nil
         XCTAssertNil(Depotblatt.kostenImJahr([fonds], buchungen: [], depotgebuehr: 15, stichtag: tag(12, 20)))
+        // Nur Aktien: ohne eingetragene Depotgebühr keine Zahl, mit einer die Gebühr.
+        let aktie = PositionsDaten(isin: "DE0007100000", name: "Muster AG", art: .aktie, stueck: 10, einstand: 500, kurs: 50, kursStand: tag(12, 1))
+        XCTAssertNil(Depotblatt.kostenImJahr([aktie], buchungen: [], depotgebuehr: 0, stichtag: tag(12, 20)))
+        XCTAssertEqual(Depotblatt.kostenImJahr([aktie], buchungen: [], depotgebuehr: 15, stichtag: tag(12, 20)), T("depot.costs.year", 15.0.geldGanz))
         XCTAssertNil(Depotblatt.kostenImJahr([], buchungen: [], depotgebuehr: 15, stichtag: tag(12, 20)))
     }
 
@@ -275,6 +280,31 @@ final class RundeSiebzehnTests: XCTestCase {
         XCTAssertNil(e.gelesenes?.stueck)
         XCTAssertNil(e.fraglich(.stueck))
         XCTAssertTrue(e.offenePruefung.contains(.stueck))
+    }
+
+    // MARK: N5, N6
+
+    /// Ein Tag unter „Wir haben für Sie gekauft“ ist keine Stückzahl.
+    func testDateBelowTheHeadlineIsNotAPieceCount() {
+        for tag in ["3. November 2026", "3 Nov. 2026", "03.11.2026 Musterstadt", "3.11.2026 Musterstadt"] {
+            for heim in ["EUR", "CHF"] {
+                let e = lies("Wir haben für Sie gekauft\n\(tag)\nStück 5\nISIN DE0007100000\nKurswert \(heim) 500,00", heim: heim)
+                XCTAssertEqual(e.gelesenes?.stueck, 5, "\(heim) \(tag)")
+            }
+        }
+    }
+
+    /// Der Bestand nach dem Kauf ist nicht das Gekaufte, auch wenn sonst keine Stückzahl dasteht.
+    func testHoldingIsNotTheTradedAmount() {
+        for bestand in ["Ihr Bestand beträgt insgesamt 120 Stück", "Neuer Gesamtbestand\n120 Stück", "Bestand 120 Stk.", "Bisher insgesamt 120 Stück"] {
+            let e = lies("Wertpapierabrechnung Kauf\nISIN DE0007100000\nStück 5\n\(bestand)\nKurswert EUR 500,00")
+            XCTAssertEqual(e.gelesenes?.stueck, 5, bestand)
+            let ohne = lies("Wertpapierabrechnung Kauf\nISIN DE0007100000\n\(bestand)\nKurswert EUR 500,00")
+            XCTAssertNil(ohne.gelesenes?.stueck, bestand)
+            XCTAssertNil(ohne.fraglich(.stueck), bestand)
+        }
+        // Bei einer Ausschüttung zählt gerade der Bestand.
+        XCTAssertEqual(lies("Dividendengutschrift\nISIN DE0007100000\nBestand 120 Stück\nBruttobetrag EUR 60,00").gelesenes?.stueck, 120)
     }
 
     // MARK: N4

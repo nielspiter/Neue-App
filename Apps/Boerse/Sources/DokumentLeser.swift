@@ -451,7 +451,9 @@ enum DokumentLeser {
         var werte = bevorzugt(genannt.filter { $0.wert > 0 }, heim)
         // Ohne Art, wie bei den gespeicherten Zeilen einer Buchung, bleibt offen, welcher Betrag zählt: Beide werden genannt.
         let auchBrutto = art == nil ? bevorzugt(alleBetraege(nach: bruttoMuster, in: zeilen, letzte: true), heim).first : nil
-        let tabellen = stueckZeilen(zeilen).filter { $0.stueck > 0 }, tabelle = tabellen.first
+        // „Ihr Bestand beträgt insgesamt 120 Stück“ zählt alles im Depot, nicht das, was gekauft oder verkauft wurde.
+        let ohneBestand = art == .kauf || art == .verkauf ? ohneBestandszeilen(zeilen) : zeilen
+        let tabellen = stueckZeilen(ohneBestand).filter { $0.stueck > 0 }, tabelle = tabellen.first
         var kurs = kursbetrag(zeilen, ausschuettung: ausschuettung)
         if let tabelle, tabelle.danach.count >= 2 {
             // Neobroker-Tabellen: „0,5873 Stk. 102,16 EUR 60,00 EUR“ (Zahl vor „Stk.“, danach Kurs und Betrag).
@@ -470,7 +472,7 @@ enum DokumentLeser {
             guard let kurs else { return false }
             return inJederWaehrung.contains { ($0.waehrung ?? heim) == (kurs.waehrung ?? heim) && ergibt(stueck: stueck, kurs: kurs.wert, betrag: $0.wert, genau: genau) }
         }
-        let stueckListe = stueckangaben(zeilen)
+        let stueckListe = stueckangaben(ohneBestand)
         var handel = Handel(stueck: tabelle?.stueck ?? stueckListe.first?.wert, stueckZeile: tabelle?.zeile ?? stueckListe.first?.zeile, kurs: kurs)
         if !belegt(handel.stueck, handel.kurs),
            let anderer = andererHandel(zeilen, stueckListe, handel.kurs, isin: ergebnis.isin, ausschuettung: ausschuettung, ohneBetrag: werte.isEmpty, belegt: { belegt($0, $1) }) {
@@ -854,10 +856,20 @@ enum DokumentLeser {
         var zeile: Int
     }
 
+    /// Dieselben Zeilen, leer an jeder Stelle, die den Bestand im Depot nennt; auch, wenn die Zahl erst unter dem Wort steht.
+    private static func ohneBestandszeilen(_ zeilen: [String]) -> [String] {
+        let nennt = zeilen.map { !treffer("\\b(?:gesamt|depot)?bestand\\b|\\bbisher", in: $0.lowercased()).isEmpty }
+        return zeilen.indices.map { i in
+            nennt[i] || (i > 0 && nennt[i - 1] && zahlen(in: zeilen[i - 1]).isEmpty && zeilen[i].first?.isNumber == true) ? "" : zeilen[i]
+        }
+    }
+
     /// Stückzahlen des Belegs, die verlässlichste zuerst: „Ausgeführt : 29 St.  Kurswert : 751,68 EUR“ nennt sie vor dem Wort, die Zahl dahinter
     /// ist Geld. „Summe St. 720“ zählt vor den einzelnen Teilausführungen. Ziffern aus Kennungen sind nie eine Stückzahl.
     private static func stueckangaben(_ zeilen: [String]) -> [Betrag] {
         let ohneKennung = zeilen.map { ersetze("\\bWKN:?\\s*[A-Z0-9]{6}\\b", in: ersetze(isinMuster, in: $0, mit: " "), mit: " ") }
+        // „3. November 2026“, „3 Nov. 2026“ und „03.11.2026 Zürich“ sind ein Tag.
+        let tag = "\\d{1,2}\\.?\\s*(?:\\d{1,2}\\.|j[aä]n|feb|mär|mar|apr|mai|jun|jul|aug|sep|okt|nov|dez)"
         let menge = "(\\d[\\d.]*(?:,\\d+)?)"
         let ausgefuehrt = "ausgeführt\\s*:?\\s*" + menge + "\\s*st\\.(?=\\s|$)"
         var davor: [Betrag] = [], uebrig = ohneKennung, teile: [Betrag] = []
@@ -869,7 +881,7 @@ enum DokumentLeser {
                 continue
             }
             // „Mischkurs von 19,35 EUR für insgesamt 1.560 Stück“ und darüber „Wir haben für Sie … gekauft“, darunter „500 N-Akt Muster AG“.
-            let insgesamt = "insgesamt\\s+" + menge + "\\s+(?:stücke?|stk|st)\\b", titel = "^" + menge + "\\s+[a-zäöü]"
+            let insgesamt = "insgesamt\\s+" + menge + "\\s+(?:stücke?|stk|st)\\b", titel = "^(?!" + tag + ")" + menge + "(?<!\\.)\\s+[a-zäöü]"
             let gehandelt = nummer > 0 && !treffer("wir haben für sie\\b.*(?:ge|ver)kauft", in: ohneKennung[nummer - 1].lowercased()).isEmpty
             if let t = treffer(insgesamt, in: klein).first ?? (gehandelt ? treffer(titel, in: klein).first : nil),
                let wert = gruppe(t, 1, in: klein).flatMap(zahl) {
