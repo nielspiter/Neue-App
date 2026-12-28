@@ -514,3 +514,90 @@ Geprüft: Commit `0a2b51484389021296e799bcb6445de883661169` gegen `cd7fbf244d70a
 
 ## 7. Nicht prüfbar
 Wartet auf Fotos: Handbuch-Frage, Gurt-Hinweis, Checkliste zur Probefahrt. Dazu Gerät und wie oft die KI Farbe und Kennung falsch liest; davon hängt die Häufigkeit von H1 und H2 ab.
+
+---
+
+# 28.12., Funktion nach Lauf 6
+
+Geprüft: Commit `8c595814c8618fd600d3b285dd12e27d77b0dc36` gegen `0a2b51484389021296e799bcb6445de883661169`. Quelltext gelesen, Logik unter Linux übersetzt und durchgerechnet. Oberfläche nur gelesen. Kein echter KI-Aufruf.
+
+**Urteil: am Quelltext NICHT bestanden.** Der Sicherheitsteil ist bestanden: H1 bis H7 sind behoben, keine geprüfte Gefahr wird übersehen. Es fehlen drei mittlere Punkte: **J1** (offene Fahrertür löst Fahrverbot aus, neu durch Lauf 6), **J2** (blinkende Motorleuchte zu mild), **J3** (Nutzen: ein Satz für fast alles). Dazu vier kleine. Alles in einem kleinen Lauf zu beheben, ohne die neue Regel zu ändern.
+
+## 1. H1 bis H7 und Tabelle
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| H1 | **bestanden** | „Kraftstoffleck“, „Płyn chłodniczy“, „Getriebe gestört“ und alle unbekannten Namen in Rot: Stopp oder Handbuch-Frage |
+| H2 | **bestanden** | Weiß ist eigene Farbe; „Hochvoltsystem Störung“ in Weiß: Handbuch-Frage |
+| H3 | **bestanden** | Bremstexte wieder Stopp, auch mit `indicator` |
+| H4 | **bestanden** | Lenkungssperre rot Stopp, auch auf Spanisch, Italienisch, Niederländisch, Polnisch mit Kennung `steering` |
+| H5 | **bestanden** | alle Zeilen der Tabelle erfüllt |
+| H6, H7 | **bestanden** | „Buckle up“ Gurt; „Tryb awaryjny“ rot Frage, „Hamulec awaryjny“ Stopp |
+
+**Tabelle neu gerechnet:** 269 Felder: 238 gleich, 31 strenger, **0 milder**. Die Zahlen des Bauers stimmen.
+
+**Die 31 strengeren Felder:**
+- **22 sachlich richtig oder vertretbar:** überhitzte Teile (9), Kühlmittel nachfüllen, Bremskraftverteilung (2), Handbremse und Parkbremse (2), ESP aus rot, Notbremsassistent rot. Service und Ölwechsel (6) als „klären“ sind sogar besser als mein Soll: Fälliger Service kostet Geld.
+- **9 leicht übertrieben, ohne Schaden:** Schlüsselbatterie, Tankreserve, Wischwasser, Nebelschlussleuchte und Glätte in Rot (je „klären“), Anhängerkupplung grün, Hochvoltbatterie gelb und ohne Farbe, Batterietemperatur gelb. Kein Änderungsbedarf, außer J5 bei der Batterie.
+
+## 2. Neue eigene Namen
+100 Namen in acht Sprachen, geschrieben vor dem Lesen, mal 20 Kennungen (auch falsche) mal 5 Farben = 10.000 Fälle: Bremse, Öldruck, Lenkung, Kühlmittel, Airbag, Batterie, Hochvolt, blinkende Motorleuchte.
+- **„Kein Mangel“: 0 von 10.000.** „Weiterfahren erlaubt“ ist nur eine Antwort des Nutzers, die App sagt es nie selbst.
+- In Rot immer Stopp oder Frage; nur Airbag bleibt bei „klären“ (richtig, kein Grund anzuhalten).
+- Mit richtiger Kennung: Öldruck, Kühlmittel, Batterie immer Stopp oder Frage, in jeder Farbe. Lenkung: Rot Stopp, Gelb klären, sonst Frage.
+- Alte Liste: 106 Gefahr-Namen mal 20 mal 5 (10.600): 0 Lücken. 3.200 Zweitfoto-Paare: nichts wurde kleiner.
+- **Gezielter Angriff auf die Listen Tür und Gurt:** Dort zählt weiter ein Teilwort, siehe J4.
+
+## 3. „Milder als Lauf 5“: vertretbar
+- **Motorkontrollleuchte und Reifendruck rot:** „Anhalten, im Handbuch nachsehen, ohne Handbuch nicht fahren“, keine Probefahrt bis zur Antwort. Das ist sicher genug und richtiger als „Nicht fahren, erst in die Werkstatt“.
+- **Gurt, Tür, Haube, Klappe rot als Hinweis:** richtig. Sie sind immer rot; ein Störungswort hebt die Entwarnung auf.
+
+## 4. Mängel
+
+### J1, mittel, neu durch Lauf 6: „Fahrertür offen“ in Rot löst Handbuch-Frage und Probefahrt-Sperre aus
+- **Häufigkeit:** oft. Bei der Besichtigung steht die Fahrertür meist offen, und viele Autos schreiben genau das ins Display. Die KI soll Texte jetzt vollständig abschreiben.
+- **Ablauf (nachgerechnet):** „Fahrertür offen“, rot, Kennung `door`: „Erst klären: Fahrertür offen. Anhalten und die Leuchte im Handbuch nachsehen, bevor du weiterfährst. Ohne Handbuch: nicht fahren.“ Dazu „Bis zur Antwort keine Probefahrt“, auch im PDF. In Lauf 5 half hier die Kennung.
+- **Umfang:** 12 von 29 geprüften Tür- und Klappennamen: Fahrertür, Beifahrertür, Schiebetür, Hecktür, Ladeklappe, Heckdeckel, „Rear hatch open“, „Sportello aperto“, „Portão traseiro aberto“, „Kofferklep open“, „Pokrywa silnika otwarta“. Gurt 4 von 15 („Belt“, „Belt warning“, „Niezapięty pas“, „Pas kierowcy“). Tanken 10 von 25 („Tank leer“, „Low fuel warning“, „Carburant bas“, „Combustible bajo“, „Carburante basso“, „Combustível baixo“ …).
+- **Ursache:** `\btur` erkennt nur „Tür“ am Wortanfang; die Kennung zählt nicht mehr.
+- **Lösung:** Wortliste ergänzen (alle Zusammensetzungen mit „tür“, Deckel, Klappe, hatch, sportello, portão, klep, pokrywa; Tank leer, low fuel warning, „bas/bajo/basso/baixo“). Die Regel „nur der Name entwarnt“ bleibt.
+- **Test:** die 26 Namen, rot: Tür und Gurt Hinweis, Tanken höchstens „klären“, keine Frage, keine Sperre.
+
+### J2, mittel: Blinkende Motorleuchte ist nur „klären“
+- **Ablauf:** „Motorkontrollleuchte blinkt“, „Check engine flashing“ und sechs weitere Sprachen, gelb: „Warnleuchte an … Bei laufendem Motor muss sie ausgehen. Bleibt sie an, erst die Ursache klären.“ „Zündaussetzer“ gelb ebenso nur beide Fälle.
+- Blinken bedeutet schwere Zündaussetzer, der Katalysator kann Schaden nehmen. Netzwelt: möglichst sofort sicher anhalten, Motor abstellen; Autobild: nicht weiterfahren (beides Suchauszug; ein Werkstattblog ist milder: Drehzahl senken, zeitnah in die Werkstatt).
+- Ein Foto zeigt kein Blinken. Deshalb muss der Satz **bei jeder gelben Motorleuchte** stehen: „Blinkt sie: nicht weiterfahren.“ Die App erwähnt Blinken nirgends.
+- **Lösung:** dieser Satz, dazu „blinkt“ (acht Sprachen) und „Zündaussetzer“ bei der Motorleuchte = Stopp.
+- **Test:** acht Namen, gelb: Stopp. Motorkontrollleuchte gelb: Satz enthält „Blinkt“.
+
+### J3, mittel (Fund 27): „Klären“ stimmt, aber die App sagt nicht, was
+- **47 von 86 gelben Feldern enden in „klären“.** Als Urteil ist das richtig: Es sind fast alles echte Mängel oder Kosten, und ein Käufer soll sie vor dem Kauf klären.
+- **Der Mangel ist der Text:** 31 der 47 bekommen denselben Satz „Bei laufendem Motor muss sie ausgehen. Bleibt sie an, erst die Ursache klären.“ Das hilft nicht, denn das Foto wird schon bei laufendem Motor gemacht. Bei Zahnriemen, Bremsbelag, Reifendruck, „ESP aus“ und „Abblendlicht defekt“ ist er falsch, ebenso der Knopf „Geht bei laufendem Motor aus“.
+- 6 weitere lesen „Leuchtet sie rot … leuchtet sie gelb …“, obwohl Gelb erkannt ist. Nur 10 haben einen eigenen, passenden Satz.
+- **Kleinster sinnvoller Schritt:** feste Sätze für die häufigsten Gruppen, in acht Sprachen, nur Text, keine neue Regel. Je Satz: was es heißt, was der Käufer jetzt tut oder fragt.
+  1. Motor: „Vor dem Kauf den Fehlerspeicher auslesen lassen. Blinkt sie: nicht weiterfahren.“
+  2. Airbag, Gurtstraffer: „Der Schutz kann ausfallen. Reparatur vom Verkäufer verlangen.“
+  3. ABS, ESP: „Bremsen geht, die Regelung kann fehlen. Bei ‚ESP aus‘ zuerst die Taste drücken.“
+  4. Reifendruck: „Druck prüfen und zurücksetzen. Kommt sie wieder: Reifen undicht oder Sensor defekt.“
+  5. Bremsbelag: „Beläge sind fällig. Preis vor dem Kauf erfragen.“
+  6. Partikelfilter, Abgas, Vorglühen: „Kann teuer werden. Werkstatt prüfen lassen.“
+  7. Lenkung, Getriebe, Fahrwerk, Hochvolt: „Vor der Probefahrt prüfen lassen.“
+  8. Licht und Birne: „Birne tauschen lassen, kleiner Posten.“
+- Die acht Sätze decken rund 30 der 37 Felder ohne passenden Text ab. Die Sätze sind Vorschläge und fachlich nicht geprüft.
+- **Test:** die gelben Felder der Tabelle: höchstens 8 von 47 mit dem allgemeinen Satz.
+
+### Klein
+- **J4: Tür- und Gurtliste prüft nur ein Teilwort**, entgegen „der ganze Name muss passen“. „Seitenairbag Tür“, „Airbag porte conducteur“, „Gurt Airbag“, „Safety belt tensioner“: „Kein Mangel“, auch in Rot, wenn die Kennung `other`, `door`, `seat_belt` oder `indicator` ist. Mit der richtigen Kennung `airbag` stimmt es. Ebenso „Rauch aus Motorhaube“ und in Gelb „Steering: door open“, „Hochvolt Tür“. Klein, weil Name und Kennung beide ungewöhnlich sein müssen; trotzdem mit J1 erledigen: Airbag, „tensioner“, Rauch, Lenkung und Hochvolt ausschließen.
+- **J5: Niedriger Ladestand beim Elektroauto** („Hochvoltbatterie Ladestand niedrig“, „Batterie laden“, „Traction battery low“), gelb: „Nicht fahren, erst in die Werkstatt“. Falsch, laden genügt. „Remote battery low“ (Schlüssel) ebenso. Alt, nicht aus Lauf 6.
+- **J6: Der große Sicherheitstest läuft auf dem Mac nur als Ausschnitt** (5 Kennungen, nur Namen der Tabelle). Die Listen gefährlicher Namen mal Kennungen prüft damit kein GitHub-Lauf mehr. Lösung: auf dem Mac alle Gefahr-Namen, dafür nur Rot und ohne Farbe.
+- **J7: Sitzheizung, Lenkradheizung, Winterreifen, Geschwindigkeitswarnung** fehlen auf der Liste harmloser Anzeigen; in Rot Handbuch-Frage. Selten rot.
+
+## 5. Tests, Funktionen, Typfehler, Prüfläufe
+- **Verlorene Funktion:** nur J1 (Kennung half bei fremden Namen). Antworten, zweites Foto, Zurücknehmen, PDF und Checkliste arbeiten wie vorher.
+- **Tests:** 107 alte und 60 aus den Prüfläufen (vorher 55). `testTheMoreCarefulSideWins` ist ersetzt; der neue Test ist strenger (Kennung darf nie mildern), aber siehe J6. Übrige Änderungen folgen den Punkten H1 bis H7 und sind berechtigt. `testEveryCommonLamp` prüft jetzt gegen meine Tabelle.
+- Proxy-Tests der App: 17 von 17. `check_strings.py`: Übersetzungen OK.
+- **Ansichten:** Lauf 6 ändert keine Ansicht. Alle Änderungen an Ansichten seit der ersten Prüfung nochmals gelesen: keine Typfehler gefunden, Muster `a < b, c > (…)` nicht vorhanden. `@MainActor`: `GarageStore` wird nur aus Ansichten, der App und gekennzeichneten Funktionen benutzt; auch alle Tests mit `GarageStore` sind gekennzeichnet. Das ersetzt keine Übersetzung.
+- App-Stand im Prüfzweig (`3cf0a99b03807d78670791b256e427c8b2e3927f`) gleich dem geprüften.
+- **Offen, 28.12. 10:01 UTC:** Bau und Tests 52268690462 und Fotosatz 52268689831, beide mit „App bauen“ in der Warteschlange; „Übersetzungen und Proxy“ grün. **Die Oberfläche aus Lauf 1 bis 6 ist noch nirgends übersetzt, die App-Tests sind unbelegt.** Empfehlung: diesen Bau auslaufen lassen und nicht für Lauf 7 abbrechen, damit Übersetzungsfehler endlich sichtbar werden.
+- **Vor dem Hochladen Pflicht:** neueste Fassung (jetzt 8) auf den Sammelzweig bringen und veröffentlichen.
+
+## 6. Nicht prüfbar
+Wartet auf Fotos: Handbuch-Frage, Gurt-Hinweis, Checkliste zur Probefahrt. Dazu Gerät und wie zuverlässig die KI Name, Farbe und Kennung liest.
