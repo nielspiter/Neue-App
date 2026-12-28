@@ -223,3 +223,79 @@ Geprüft: Stand `4d31e4c30b53926424d43215db7f2e96e15a9075` gegen `61696c659aac37
 - **KI ungeprüft:** ob die Stufe stimmt und wie stark sie schwankt; Regeln zu Spange, Kronen, Lippenstift und Flecken sind nur als Anweisung gelesen.
 - **M1 nur mit gerechneten Bildern** und den Beispielbildern geprüft, nicht mit echten Selfies.
 - **Quellen zum Aufhellen** hat laut `APP.md` noch niemand im Original gelesen; fachliches Gegenlesen fehlt.
+
+# 28.12., Funktion nach Lauf 2
+
+Geprüft: Stand `18061229ec49d991c92cce8c31b91acaeecdada5` gegen `4d31e4c30b53926424d43215db7f2e96e15a9075`, dazu `ergebnis/Laechelcheck-2.md` mit Nachtrag. Ohne Änderung am Code. Lichtmessung, Erinnerungen und Vergleichsregel aus dem echten Quelltext unter Linux übersetzt und mit eigenen Bildern und Zufallsreihen gerechnet. Oberfläche nur gelesen.
+
+**Urteil: nicht bestanden, wegen eines neuen mittleren Mangels (M5).** M1 bis M4, S1 bis S4 und der Rest von N5 sind behoben. Die Vier-Foto-Regel arbeitet richtig.
+
+## 1. Ergebnis je Punkt
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 Wand statt Blatt | bestanden, mit neuer Nebenwirkung **M5** | Tageslicht, elf Wände, Blatt auf, neben oder halb neben der Wange (660 Bilder): nie „gelblich“ oder „bläulich“ (vorher bei „neben“ 16 %, bei „halb“ 16 %) |
+| M2 Erinnerung im Takt | bestanden | 2.880 Reihen über acht Wochen, acht Zeitzonen mit Zeitumstellung, Takt 7/14/28, mehrmals täglich bis alle zwölf Tage geöffnet: 0 Fehler bei Abstand, Uhrzeit, erstem Termin und Anzahl. 400 Reisen in eine andere Zeitzone: 0 auffällig |
+| M3 Beispiele | bestanden | Selbst nachgemessen, siehe Abschnitt 4 |
+| M4 Bezahlseite | bestanden (Lage nur gelesen) | „Ein sicherer Vergleich geht erst ab dem vierten Foto, das zählt. Kleine Veränderungen bleiben oft unerkannt.“ in acht Sprachen, bei größter Schrift über den Preisen |
+| N5-Rest, S1, S2 | bestanden | Unter 18 mit Ziel „Aufhellung“: eigene Seite direkt nach dem Geburtsjahr. Hinweise zu Schwangerschaft, Dauer und Schmerz offen im Plan und im Ergebnis |
+| S3, S4 | bestanden (gelesen) | Wechsel der Methode fragt nach dem Beginn; „Mitteilungen sind aus“ auch bei Takt und Aufhellung |
+| Vergleich ab vier Fotos | bestanden | 9.721 Bestände mit Löschen und nicht zählenden Fotos: 0 Verstöße, auch in der Bilanz. Unter vier nie „heller“ oder „dunkler“, ab vier immer eine Aussage |
+| Sprachen | bestanden (nicht muttersprachlich gelesen) | je 412 Texte, gleiche Schlüssel und Platzhalter; `check_strings.py` „Übersetzungen OK“ |
+
+**Geänderte Tests:** nicht abgeschwächt. Die entfernten Tests gehörten zur alten Regel und sind durch strengere ersetzt (Fehlalarm jetzt über acht Wochen statt je Vergleich). `testWindowIsNeverThePaper`: die Haut liegt jetzt auch im Lampenlicht, das ist richtig, denn vorher war das Bild in sich widersprüchlich. **Aber:** `testWallIsNeverTheYellowPaper` schreibt mit „überbelichtetes Blatt vor Creme: unklar“ genau das Verhalten aus M5 fest.
+
+**Typfehler:** keine gefunden. Das Muster `a < b, c > (…)` kommt in App und Tests nicht vor. `LightCheck`, `Care`, `Models`, `SmileStory` und `SelfieGrid` übersetzen unter Linux, Ansichten nur gelesen.
+
+## 2. Mittlerer Mangel
+
+### M5 (neu durch M1): Überbelichtete Fotos zählen jetzt meistens mit
+- **Ablauf:** Helles Fenster, das Blatt ist reinweiß ausgebrannt. Vorher: „Blatt überbelichtet“, zählt nicht. Jetzt findet die Messung daneben noch eine andere helle Fläche, hält den Fall für unklar und sagt „nicht gemessen“ (LightCheck, `neutral(_:among:)`). „Nicht gemessen“ zählt aber als „mittel vergleichbar“.
+- **Gerechnet**, 240 Bilder je Zeile, acht Wände, Blatt auf oder neben der Wange:
+
+| Helligkeit | vorher „überbelichtet“ | jetzt „überbelichtet“ | jetzt „nicht gemessen“ (zählt) | jetzt „neutral“ (zählt) |
+|---|---|---|---|---|
+| 1,2-fach | 55 % | 17 % | 46 % | 38 % |
+| 1,3-fach | 80 % | 28 % | 62 % | 10 % |
+| 1,4-fach | 85 % | 41 % | 54 % | 5 % |
+
+- **Folge:** Ist das Blatt ausgebrannt, wirken die Zähne im Verhältnis heller. Rein rechnerisch um etwa 3 Stufen bei 1,2-fach und 5 bis 6 bei 1,3-fach. Zwei solche Fotos am Ende einer Reihe können also auch über der höheren Grenze von 5 Stufen ein falsches „heller“ ergeben. Wie die KI solche Bilder einstuft, ist ungeprüft.
+- **Nichts anderes fängt das ab:** Die KI-Anweisung kennt „zu dunkel“, aber kein „zu hell“, und die Foto-Prüfung im Kern prüft nur auf zu dunkel und unscharf.
+- **Falsche Zusage:** Der Store-Text sagt, Fotos „mit überbelichtetem Blatt zählen nicht mit“, die App sagt dasselbe („Mit Farbstich oder überbelichtet zählt ein Foto nicht mit“).
+- **Häufigkeit:** Die App schickt die Leute ans Fenster; das Blatt ist dort das Hellste im Bild. Leichte Überbelichtung ist üblich, starke seltener.
+- **Lösung:** Liegt neben dem Gesicht eine ausgebrannte Fläche und kein normal belichtetes, neutrales Blatt näher am Mund, dann „überbelichtet“, also zählt nicht. Ein Fenster hinter einem gut belichteten Blatt bleibt damit neutral.
+- **Test:** ausgebranntes Blatt vor weißer, cremefarbener, grauer und dunkler Wand ergibt immer „überbelichtet“; gutes Blatt vor Fenster bleibt „neutral“. Die Zeile „überbelichtetes Blatt vor Creme: unklar“ entsprechend ändern.
+
+## 3. Wie oft heißt es „nicht gemessen“?
+
+Gerechnete Selfies mit wechselnder Kopfgröße, Haut, Haaren, Kleidung und Lichtverlauf.
+
+| Lage | neutral | nicht gemessen | falsch abgelehnt |
+|---|---|---|---|
+| Tageslicht, Blatt auf der Wange | 88 % | 12 % | 0 % |
+| Tageslicht, Blatt neben der Wange | 88 % | 11 % | 1 % |
+| Tageslicht, Blatt halb im Bild | 91 % | 7 % | 2 % |
+| Tageslicht, helles Fenster mit im Bild | 75 % | 24 % | 1 % |
+
+- **Gewöhnliche, brauchbare Selfies: rund jedes neunte. Unter der Grenze von einem Fünftel, kein Mangel.** Am meisten vor cremefarbener (20 %), weißer, hellblauer und Holzwand (je 18 %). Mit Fenster im Bild knapp ein Viertel, das ist aber der falsche Aufbau; die App rät zum Fenster vor dem Gesicht.
+- **Wichtig:** „Nicht gemessen“ sperrt niemanden aus. Das Foto zählt als „mittel“, vier solche Fotos ergeben eine Aussage. Nur die Grenze steigt von 3,5 auf 5 Stufen.
+- **Kein Blatt im Bild:** 56 % „nicht gemessen“, 41 % „neutral“ (weiße Wand), 3 % Farbstich. Ohne Folge, solange die KI das fehlende Blatt erkennt.
+- **Lampenlicht:** 86 % richtig „gelblich“, 14 % „nicht gemessen“, vor weißer Wand 35 %, vor hellblauer 55 %. Vorher fast 100 %. Dort entscheidet allein die KI, ob das Foto zählt. Das ist der Preis von M1 und vertretbar, solange die KI Lampenlicht erkennt; mit echten Fotos prüfen.
+
+## 4. Antworten auf die übrigen Fragen
+
+- **Kann ein Verlauf dauerhaft verborgen bleiben?** Nein. Fotos und Stufen stehen immer im Verlauf, auch vor dem vierten Foto. Neustarts ändern nichts, nicht zählende Fotos werden übersprungen, sie setzen den Zähler nicht zurück. Löschen führt höchstens auf „noch zu früh“ zurück. Wer nur bei Lampenlicht fotografiert, bekommt nie einen Vergleich, aber jedes Mal den Grund. Eine Einschränkung steht unter S5.
+- **Zeigen Beispiele, Bezahlseite und Store-Bilder dieselben gemessenen Stufen?** Ja. Selbst gemessen mit demselben Verfahren wie der Test (Schneidezähne im Verhältnis zum Blatt, 96er-Raster): 11,0 / 11,4 / 8,2 / 7,9, Lampe 8,4 bis 8,8. Die Daten nennen 11, 11, 8, 8, Lampe 9. In voller Auflösung kommen 10,4 / 10,7 / 7,4 / 6,8 heraus (Lampe 7,4), also etwas heller, aber mit fast gleichem Abstand: 3,4 Stufen, knapp unter der Grenze von 3,5. „Kein sicherer Unterschied“ stimmt damit nach beiden Messungen. Ergebnis-Beispiel, Verlauf und Bezahlseite nutzen dieselbe Reihe; überall „Kein sicherer Unterschied“. Store-Bilder selbst gibt es noch nicht, sie entstehen aus dieser Reihe.
+
+## 5. Kleine Mängel
+
+| Nr. | Ablauf | Lösung |
+|---|---|---|
+| S5 | Ist eines der **ersten zwei** Fotos nur „mittel“, gilt für diesen Verlauf für immer die Grenze 5. Ist rund jedes neunte Foto „nicht gemessen“, trifft das 23 von 100 Verläufen; dazu kommen mittlere Fotos am Ende. Eine echte Änderung um 4 Stufen erkennt die App dann in Woche 8 in 41 statt 58 von 100 Fällen (Schätzfehler 1,2 angenommen) | als Anfang die ersten zwei „guten“ Fotos der ersten vier Wochen nehmen, oder im Ergebnis sagen, dass ein neuer Anfang hilft |
+| S6 | Der Plan verspricht „Erster Vergleich ab …“, nennt aber nicht, dass dafür ein viertes Foto und damit das Abo nötig ist (drei sind gratis, auch nicht zählende verbrauchen eines). Das steht erst auf der Bezahlseite und im Store | im Plan ergänzen: „Drei Einschätzungen sind gratis, der Vergleich braucht eine vierte.“ Vor dem Verkauf entscheiden |
+
+## 6. Nicht prüfbar, offen
+
+- **Läufe auf GitHub offen:** 52218781897 (Bau und Tests) und 52218797479 (Bildschirmfotos) standen beim Ansehen in der Warteschlange. Nicht abgewartet.
+- **Wartet auf Fotos:** Bezahlseite mit dem längeren Satz (alle Sprachen, größte Schrift), Seiten vor dem vierten Foto, Hinweis unter 18.
+- **Nur gerechnete Bilder:** Lichtmessung an echten Selfies, Genauigkeit der KI und ihr Umgang mit überbelichteten Fotos fehlen weiter.
