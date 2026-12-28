@@ -59,7 +59,7 @@ jobs:
     name: Kern-Tests
     needs: list-apps
     if: needs.list-apps.outputs.core == 'true' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
       - name: Xcode-Version
@@ -94,7 +94,7 @@ jobs:
     name: App bauen
     needs: [list-apps, vorrang]
     if: always() && needs.list-apps.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.list-apps.outputs.apps != '[]' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
-    runs-on: macos-26
+    runs-on: macos-26-intel
     permissions:
       contents: write
     strategy:
@@ -123,6 +123,24 @@ jobs:
           # Das gekürzte Protokoll oben zeigt rote Tests oft nicht (8.12.: 1 von 2169 rot, Name unsichtbar).
           # CoreData-Rauschen („Failed to stat path … default.store“) füllte die 60 Zeilen (8.12., Lauf 48049204801).
           grep -E "error:|failed \(|\*\* TEST FAILED|Test Case .* failed" "$RUNNER_TEMP/test-${{ matrix.app }}.log" | grep -v "CoreData:" | head -n 60 || echo "Keine Fehlerzeilen gefunden."
+
+      # Nur auf diesem Wegwerf-Prüfzweig: Ursache von „Jahresabo wurde nicht geladen“ eingrenzen.
+      - name: Kauf-Vergleich
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 60
+        working-directory: Apps/${{ matrix.app }}
+        run: |
+          grep -E "KAUF-PROBE|StoreFlowTests" "$RUNNER_TEMP/test-${{ matrix.app }}.log" | cut -c1-420 | head -n 60
+          pruef/kauf_vergleich.sh
+      - name: Kauf-Protokolle aufheben
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: kauf-protokolle
+          path: ${{ runner.temp }}/kauf
+          retention-days: 7
 
   # Bildschirmfotos laufen nicht im Prüf-Lauf (Bau 4–9 Min, Fotos 30–45 Min). Steht „[fotos]“ oder „[fotos:3s,4-]“
   # in der Commit-Nachricht, stößt dieser kleine Job den eigenen Foto-Ablauf (screenshots.yml) an. Der verteilt
