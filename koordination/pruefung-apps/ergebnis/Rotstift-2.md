@@ -1,5 +1,45 @@
 # Rotstift (Margino), Lauf 2, 28.12.2026
 
+## Nachtrag 3: verdeckte Aufgaben (S1) und T1 bis T7 (gilt vor allem, was weiter unten steht)
+
+**Stand:** App-Zweig `claude/hausaufgaben-leitbild` `b7d0abf670c91a7ac16d6034483ec44544b13fba`. Prüfzweig `claude/pruef-rotstift4` `04f7c944bd10507a1cce989e1b26896e53e4be3e`. **Prüflauf 52264791785** (mit Kern-Tests) und **voller Fotosatz 52264796404**, beim Schreiben ohne Ergebnis. Abgebrochen: 52260704469 (App-Bau hatte nicht begonnen) und der alte Fotolauf 52196008042.
+
+**Noch kein Nachweis, dass dieser Stand baut und die Tests grün sind.** Geprüft: Texte in 8 Sprachen OK, Schreibprüfung der App ohne Fehler. Unter Linux mit teils nachgebauter Umgebung: Rechentests 5982 Prüfungen, verdeckte Aufgaben 35 Prüfungen, `SchwaerzungTests`, jeweils 0 Fehler. Nicht gelaufen: der Test mit echtem Bild (`testResultAsksForTaskUnderBar`) und alles an der Oberfläche. Die 8 Proxy-Tests zum Rezept sind grün; 8 andere Proxy-Dateien ließen sich hier nicht starten (in der stichprobenweise geprüften fehlte das Paket `openai`). Im Prüflauf sind alle Übersetzungen und Proxy-Tests grün.
+
+### S1
+| Teil | Änderung | Test |
+|---|---|---|
+| (a) Rezept | Erklärt der KI, dass die App die Balken gezeichnet hat. Neues Feld `covered`. Der Nachschritt im Proxy macht daraus immer „check“, nie „falsch“ oder „nicht bearbeitet“. Ein Balken nur über Name oder Klasse im Kopf ist keine Aufgabe | 2 neue in `correction.test.ts` |
+| (b) Hinweis | „Liegt ein Balken über einer Aufgabe, tippe ihn weg, sonst kann sie nicht bewertet werden.“ | `testHintTellsToRemoveBarsOverTasks` |
+| (c) am Gerät | Umgesetzt, aber nur als zusätzliches Netz, siehe unten | `VerdeckteAufgabenTests` |
+
+**Wie weit (c) trägt.** Der Kern gibt der App die Lage der Balken nicht; sie sucht sie deshalb selbst als gleichmäßig schwarze Rechtecke auf dem gesendeten Foto. Die Stelle einer Aufgabe kommt von der KI und ist an echten Blättern nicht nachgemessen. Eine ganz verdeckte Antwort hat gar keine Stelle. Die App stellt eine Aufgabe offen, wenn
+1. ihre Stelle unter einem Balken liegt, oder
+2. nichts gelesen wurde, keine Stelle da ist und zwischen den Nachbaraufgaben ein Balken liegt.
+
+Beides führt nur zu einer Rückfrage („Hier liegt vielleicht ein schwarzer Balken. Schau bitte aufs Blatt …“), nie zu einem Urteil.
+- **Nicht bemerkt:** Nur der Aufgabentext ist verdeckt und die Antwort steht darunter; oder die KI lässt die Aufgabe ganz weg. Dort helfen nur (a) und (b).
+- **Unnötige Rückfrage:** Ist die erste Aufgabe wirklich leer und der Kopf geschwärzt, fragt die App nach.
+- **Wie die KI sich an echten Blättern verhält, ist nicht geprüft.** Der vom Prüfer gewünschte Rezepttest mit einem Blatt, auf dem „My name is Ben.“ verdeckt ist, fehlt: Er braucht den echten KI-Dienst und kostet.
+
+### T1 bis T7
+| Nr. | Stand |
+|---|---|
+| T1 | „80 : 9 = 8,89“ und „80 : 9 ≈ 9“ bleiben zu; „24:5“ mit 4 und „8 R“ werden gefragt. „≈“ lasse ich nur bis zu einem Zehntel Abstand zu, nicht unbegrenzt |
+| T2 | Vielfaches, Teiler, „Zahl größer als“, „Bitte miss“, „Miss nach“, Winkel (gemessen, 2°), Flächen in cm² |
+| T3 | Telefon, E-Mail, „geb.“, Geburtstag, Unterschrift, „Kl 5b“, „Wohnhaft in“ ergänzt. „Schule“ allein mit Eintrag darunter bleibt offen, sonst wäre jeder Satz mit „Schule“ schwarz |
+| T4, T6 | Betreffen den Kern, nicht geändert |
+| T5 | „NMS“, „GS“, „BRG“, Montessorischule; „VS“ und „MS“ nur mit Doppelpunkt oder zwei Namen danach. „Schule am Park“ und „Pestalozzischule“ bleiben Handarbeit |
+| T7 | Hinweis, Tipp, Startseite und Datenschutzseite nennen Schule und Anschrift, die Datenschutzseite auch Lehrkraft und Telefon (deutsch und englisch, Stand 28.12.). **Nicht veröffentlicht** |
+
+**Zahlen unverändert:** 277 Aufgaben: unnötig offen 0, falscher Haken bemerkt 270, falsche Lösung mit Kreuz 252. Schwärzung auf beiden eigenen Listen wie in Nachtrag 2.
+
+**Bekannte Lücken stehen jetzt im Test:** 16 Sätze mit „Klasse“, „Name“, „Datum“ und 4 Fälle unter leeren Feldern in `SchwaerzungTests`. Die Erwartung ist das richtige Verhalten („bleibt frei“), als erwarteter Fehlschlag gekennzeichnet. Behebt der Kern eine Lücke, meldet sich der Test.
+
+**Vor dem Hochladen:** zuerst das Rezept mit `mark` **und** `covered` veröffentlichen. Ohne `covered` bleibt nur das Netz am Gerät. Das Rezept liegt nur auf App- und Prüfzweigen, nicht auf `claude/project-thread-hebc7k`.
+
+**Offen:** Ergebnis beider Läufe; echte Blätter mit verdeckter Aufgabe; der längere Hinweis bei großer Schrift (auf dem Foto der Schwärzung ansehen); neue Texte in den Fremdsprachen nicht gegengelesen.
+
 ## Nachtrag 2: Schwärzung und R1 bis R5 (gilt vor allem, was weiter unten steht)
 
 **Stand:** App-Zweig `claude/hausaufgaben-leitbild` `89394d0cf78ef3eb85d85e6df8580b16bda93b98`. Prüfzweig `claude/pruef-rotstift3` `60f358b0a399fc8dfee8b7f06f2628c5b882103b`. **Prüflauf 52260704469** (Übersetzungen, Proxy, Kern-Tests, App-Bau), beim Schreiben ohne Ergebnis. 52199022692 vor Beginn des App-Baus abgebrochen. Fotolauf 52196008042 nicht angefasst; er zeigt einen Stand vor Q1 bis Q6.
