@@ -56,13 +56,26 @@ public enum Redaction {
         var result: [CGRect] = []
         for (text, box) in lines where box.minY <= config.searchedTopShare {
             let lowered = text.lowercased()
-            guard keywords.contains(where: { lowered.contains($0) }) else { continue }
+            guard keywords.contains(where: { announces($0, in: lowered) }) else { continue }
             let padding = box.height * 0.35
             let rect = CGRect(x: box.minX, y: box.minY - padding, width: 1 - box.minX, height: box.height + 2 * padding)
                 .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
             if !rect.isNull, !rect.isEmpty { result.append(rect) }
         }
         return result
+    }
+
+    /// Ob `keyword` als ganzes Wort in der Zeile steht (beide klein geschrieben): „geb." trifft „Geb.-Datum", aber nicht „Ergeb.".
+    /// Mitten im Wort zählt nur das Ende einer Feldbezeichnung, der gleich ein Eintrag folgt: „Familienname: …", „Geburtsdatum 01.02.".
+    static func announces(_ keyword: String, in line: String) -> Bool {
+        guard !keyword.isEmpty, line.contains(keyword) else { return false }
+        let word = NSRegularExpression.escapedPattern(for: keyword)
+        let startsWithLetter = keyword.first?.isLetter == true
+        let endsWithLetter = keyword.last?.isLetter == true
+        let whole = (startsWithLetter ? "(?<!\\p{L})" : "") + word + (endsWithLetter ? "(?!\\p{L})" : "")
+        if line.range(of: whole, options: .regularExpression) != nil { return true }
+        guard endsWithLetter else { return false }
+        return line.range(of: word + "(?:\\s*[:_]|\\s*\\d|\\s+\\p{L}\\d)", options: .regularExpression) != nil
     }
 
     /// Rechtecke (Anteile, Ursprung oben links) deckend schwarz ins Bild zeichnen.

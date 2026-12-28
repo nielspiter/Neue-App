@@ -440,6 +440,34 @@ final class RedactionTests: XCTestCase {
         XCTAssertLessThan(rects[0].minY, 0.05)
     }
 
+    /// Wie viele der Zeilen geschwärzt würden, wenn jede für sich oben auf der Seite steht.
+    private func covered(_ lines: [String], _ keywords: [String]) -> [String] {
+        let config = RedactionConfig(keywords: keywords, searchedTopShare: 1)
+        return lines.filter { !Redaction.rects(from: [($0, CGRect(x: 0.1, y: 0.1, width: 0.5, height: 0.03))], config: config).isEmpty }
+    }
+
+    /// Eigene Stichwörter der Brief-App, damit eine Änderung hier auch dort auffällt.
+    private let briefFields = ["geburtsdatum", "geb.", "versichertennummer", "sozialversicherungsnummer", "rentenversicherungsnummer", "date of birth", "social security"]
+
+    func testKeywordsMatchWholeWordsOnly() {
+        XCTAssertEqual(covered(["Ergeb. der Blutgasanalyse", "Ergeb.: 12 Punkte", "DNA zu mRNA im Zellkern", "Patientenaufklärung vor dem Eingriff"], ["geb.", "mrn", "patient"]), [])
+        XCTAssertEqual(covered(["Klassenarbeit Nr. 3", "Namen und Begriffe", "Classroom rules", "Der Datumsstempel"], RedactionConfig.nameFields), [])
+        XCTAssertEqual(covered(["Accounting für Anfänger"], RedactionConfig.letterFields), [])
+    }
+
+    func testRealFieldsAreStillFound() {
+        let names = ["Name:", "Name: ________", "Name Erika Beispiel", "Vor- und Nachname:", "Name, Vorname", "Klasse: 7b", "Klasse 7b", "Datum: 01.02.2026",
+                     "Schüler/in: Erika", "Schülerin: Erika", "Student: Erika", "Class 7b", "Date: 02/01/2026",
+                     "Familienname: Beispiel", "Schülername ______", "Geburtsdatum: 01.02.1950", "Geburtsdatum 01.02.1950", "Surname: Beispiel"]
+        XCTAssertEqual(covered(names, RedactionConfig.nameFields), names)
+        let letters = ["Kunden-Nr. 4711", "Kunden-Nr.: 4711", "Kundennummer 4711", "Ihre Kundennummer: 4711", "Aktenzeichen: AZ 12/34", "IBAN DE00 0000", "IBAN: DE00",
+                       "Steuernummer 12/345", "Geburtsdatum: 01.02.1950", "Versichertennummer: A123", "Krankenversichertennummer A123", "Customer number: 4711", "Account: 4711"]
+        XCTAssertEqual(covered(letters, RedactionConfig.letterFields), letters)
+        let brief = ["Geb.-Datum: 01.02.1950", "geb. 01.02.1950", "geb.: 01.02.1950", "(geb. am 01.02.1950)", "Geburtsdatum 01.02.1950", "Krankenversichertennummer: A123",
+                     "Sozialversicherungsnummer: 12", "Rentenversicherungsnummer 12", "Date of birth: 02/01/1950", "Social security number"]
+        XCTAssertEqual(covered(brief, briefFields), brief)
+    }
+
     func testApplyDrawsBlackAndKeepsSize() throws {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
