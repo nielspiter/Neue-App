@@ -133,7 +133,55 @@ enum Supplement: String, CaseIterable, Codable, Identifiable, Sendable {
     }
 }
 
-/// Persönliche Tagesziele aus dem Fragebogen. Angelehnt an die Referenzwerte von DGE/D-A-CH, ohne Gewähr.
+/// Wie lange eine abgehakte Ergänzung gilt: täglich nur an ihrem Tag, die B12-Wochendosis am Tag der Einnahme und den sechs
+/// Tagen danach. Zählt Kalendertage, damit Zeitumstellung und Reisen nichts verschieben. Einzige Stelle für diese Regel.
+enum SupplementCover {
+    static let weeklyDays = 7
+
+    static func isWeekly(_ supplement: Supplement, targets: NutrientTargets) -> Bool { supplement == .b12 && targets.b12Weekly }
+
+    static func covers(dose: Date, supplement: Supplement, day: Date, targets: NutrientTargets, calendar: Calendar = .current) -> Bool {
+        let from = calendar.startOfDay(for: dose)
+        let to = calendar.startOfDay(for: day)
+        guard let days = calendar.dateComponents([.day], from: from, to: to).day else { return false }
+        return days >= 0 && days < (isWeekly(supplement, targets: targets) ? weeklyDays : 1)
+    }
+
+    /// Letzter Tag, an dem eine Wochendosis noch gilt.
+    static func lastDay(of dose: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: weeklyDays - 1, to: calendar.startOfDay(for: dose)) ?? dose
+    }
+}
+
+/// Tage, für die sich ein vergessener Haken nachtragen lässt.
+enum CatchUp {
+    /// Gestern zuerst, sechs Tage zurück.
+    static func days(before now: Date, calendar: Calendar = .current) -> [Date] {
+        (1...6).compactMap { calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now)) }
+    }
+
+    /// Mittags eingetragen bleibt der Tag auch nach einem Wechsel der Zeitzone meist derselbe.
+    static func noon(of day: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
+    }
+}
+
+/// Schwangerschaft oder Stillzeit laut Fragebogen.
+enum LifeStage: String, Codable, Sendable {
+    case pregnant, breastfeeding
+    /// Antwort „Ja“ aus der alten Frage, die beides zusammenfasste: Es gilt jeweils der höhere Wert.
+    case either = "yes"
+}
+
+/// Vorsichtsgrenzen je Tag.
+enum SafetyLimit {
+    /// Obergrenze der D-A-CH-Gesellschaften für Jod (EFSA: 600 µg). Darüber sagt die App nie „gut“.
+    static let iodine = 500.0
+    /// EFSA 2024: bis 40 mg Eisen am Tag gelten für Erwachsene als unbedenklich.
+    static let iron = 40.0
+}
+
+/// Persönliche Tagesziele aus dem Fragebogen. Angelehnt an die Referenzwerte von DGE und ÖGE (Omega-3: US-Werte), ohne Gewähr.
 struct NutrientTargets: Codable, Equatable, Sendable {
     var daily: NutrientAmounts
     var supplements: [Supplement]
@@ -145,6 +193,12 @@ struct NutrientTargets: Codable, Equatable, Sendable {
     var createdAt: Date
     /// Gewohnheiten aus dem Fragebogen ("iodsalt", "drink", "linseed"); optional, damit ältere Daten lesbar bleiben.
     var habits: [String]? = nil
+    /// Optional, damit ältere Daten lesbar bleiben.
+    var stage: LifeStage? = nil
+    /// Stand der hinterlegten Werte; ohne Angabe die erste Fassung (siehe `upgraded`).
+    var revision: Int? = nil
+
+    static let currentRevision = 2
 
     /// Lebensmittel, die der Nutzer laut Fragebogen schon im Haus hat: nicht noch einmal vorschlagen.
     var ownedFoods: Set<String> {
@@ -165,26 +219,35 @@ struct NutrientTargets: Codable, Equatable, Sendable {
         let sex = answers["sex"] ?? "other"
         let weight = min(max(answers.double("weight") ?? 65, 35), 200)
         let age = answers.int("birthYear").map { AgeGate.age(birthYear: $0, now: now) } ?? 30
-        let proteinFactor: Double
+        let stage = sex == "male" ? nil : answers["pregnant"].flatMap(LifeStage.init(rawValue:))
+        var proteinFactor: Double
         switch answers["activity"] {
         case "low": proteinFactor = 0.9
         case "high": proteinFactor = 1.2
         default: proteinFactor = 1.0
         }
+        switch stage {
+        case .pregnant: proteinFactor = max(proteinFactor, 1.0)
+        case .breastfeeding, .either: proteinFactor = max(proteinFactor, 1.2)
+        case nil: break
+        }
         var daily = NutrientAmounts()
         daily.protein = (weight * proteinFactor).rounded()
-        switch sex {
-        case "female": daily.iron = age >= 51 ? 11 : 15
-        case "male": daily.iron = 11
-        default: daily.iron = 13
-        }
+        // Frauen vor den Wechseljahren 16, danach 14 (Alter 51 als Näherung); ohne Angabe gilt der höhere Wert.
+        daily.iron = sex == "male" ? 11 : age >= 51 ? 14 : 16
         daily.calcium = age < 19 ? 1200 : 1000
         daily.iodine = 150
         daily.b12 = 4
         switch sex {
         case "female": daily.omega3 = 1.1
         case "male": daily.omega3 = 1.6
-        default: daily.omega3 = 1.3
+        default: daily.omega3 = 1.6
+        }
+        switch stage {
+        case .pregnant: (daily.iron, daily.iodine, daily.b12, daily.omega3) = (27, 220, 4.5, 1.4)
+        case .breastfeeding: (daily.iron, daily.iodine, daily.b12, daily.omega3) = (16, 230, 5.5, 1.3)
+        case .either: (daily.iron, daily.iodine, daily.b12, daily.omega3) = (27, 230, 5.5, 1.4)
+        case nil: break
         }
         let supplements = answers.list("supplements").compactMap(Supplement.init(rawValue:))
         return NutrientTargets(
@@ -193,10 +256,34 @@ struct NutrientTargets: Codable, Equatable, Sendable {
             b12Weekly: answers["b12Rhythm"] == "weekly",
             weightKg: weight,
             newToVegan: answers["since"] == "new" || answers["since"] == "transition",
-            pregnancyCaution: answers["pregnant"] == "yes",
+            pregnancyCaution: stage != nil,
             createdAt: now,
-            habits: answers.list("habits").filter { $0 != "none" }
+            habits: answers.list("habits").filter { $0 != "none" },
+            stage: stage,
+            revision: currentRevision
         )
+    }
+
+    /// Hebt gespeicherte Ziele der ersten Fassung einmalig auf die belegten Werte. Selbst eingestellte Zahlen bleiben.
+    func upgraded(answers: OnboardingAnswers, now: Date = .now) -> NutrientTargets {
+        guard (revision ?? 1) < Self.currentRevision else { return self }
+        var next = self
+        next.revision = Self.currentRevision
+        guard let sex = answers["sex"] else { return next }
+        let fresh = Self.make(from: answers, now: now)
+        let age = answers.int("birthYear").map { AgeGate.age(birthYear: $0, now: now) } ?? 30
+        let oldIron: Double = sex == "female" ? (age >= 51 ? 11 : 15) : sex == "male" ? 11 : 13
+        let oldFactor = answers["activity"] == "low" ? 0.9 : answers["activity"] == "high" ? 1.2 : 1.0
+        if next.daily.iron == oldIron { next.daily.iron = fresh.daily.iron }
+        if next.daily.protein == (fresh.weightKg * oldFactor).rounded() { next.daily.protein = fresh.daily.protein }
+        // Diese vier ließen sich nie von Hand ändern.
+        next.daily.calcium = fresh.daily.calcium
+        next.daily.iodine = fresh.daily.iodine
+        next.daily.b12 = fresh.daily.b12
+        next.daily.omega3 = fresh.daily.omega3
+        next.stage = fresh.stage
+        next.pregnancyCaution = fresh.pregnancyCaution
+        return next
     }
 
     static let fallback = NutrientTargets.make(from: OnboardingAnswers())
@@ -205,6 +292,8 @@ struct NutrientTargets: Codable, Equatable, Sendable {
 /// Stufe eines Nährstoffs in der Woche.
 enum Light: String, Sendable {
     case green, yellow, red, empty
+    /// Jod aus Algen oder über der Obergrenze: weder „gut“ noch „noch Platz“.
+    case unclear
 
     var label: String { T("light.\(rawValue)") }
     /// Füllstand des Felds auf dem Teller: 2 = voll, 1 = teilweise, 0 = noch Platz.
@@ -212,7 +301,7 @@ enum Light: String, Sendable {
         switch self {
         case .green: return 2
         case .yellow: return 1
-        case .red, .empty: return 0
+        case .red, .empty, .unclear: return 0
         }
     }
 
@@ -239,6 +328,8 @@ struct WeekStatus: Equatable, Sendable {
         var amounts: NutrientAmounts
         /// KI war unsicher („low“). Zählt mit, wird aber überall als unsicher ausgewiesen (Messlatte Nr. 37).
         var uncertain: Bool = false
+        /// Algen dabei: Ihr Jod schwankt so stark, dass keine Zahl stimmt.
+        var seaweed: Bool = false
     }
 
     struct SupplementTaken: Sendable {
@@ -256,13 +347,18 @@ struct WeekStatus: Equatable, Sendable {
     var countedDays: Set<Date> = []
     /// Heute liegt genau eine Mahlzeit vor, die noch nicht mitzählt.
     var todayPending: Bool = false
+    /// Algen in dieser Woche.
+    var hasSeaweed: Bool = false
+    /// An einem Tag lag Jod oder Eisen über der Vorsichtsgrenze.
+    var highIodine: Bool = false
+    var highIron: Bool = false
 
     /// Ab so vielen Mahlzeiten zählt der laufende Tag im Schnitt mit.
     static let mealsUntilTodayCounts = 2
 
     var greenCount: Int { coverage.filter { $0.light == .green }.count }
     /// Wie viele Felder „noch Platz“ melden.
-    var openCount: Int { coverage.filter { $0.light.fill == 0 }.count }
+    var openCount: Int { coverage.filter { $0.light.fill == 0 && $0.light != .unclear }.count }
     /// Lücken, die größte zuerst.
     var gaps: [Coverage] { coverage.filter { $0.light == .red || $0.light == .yellow }.sorted { $0.ratio < $1.ratio } }
     func coverage(for nutrient: Nutrient) -> Coverage? { coverage.first { $0.nutrient == nutrient } }
@@ -278,7 +374,6 @@ struct WeekStatus: Equatable, Sendable {
             ?? DateInterval(start: calendar.startOfDay(for: day), duration: 7 * 86_400)
         let inWeek: (Date) -> Bool = { interval.contains($0) }
         let weekEntries = entries.filter { inWeek($0.date) }
-        let weekSupps = supplements.filter { inWeek($0.date) }
 
         var perDay: [Date: NutrientAmounts] = [:]
         for entry in weekEntries {
@@ -286,10 +381,11 @@ struct WeekStatus: Equatable, Sendable {
             perDay[key] = (perDay[key] ?? .zero) + entry.amounts
         }
         var suppDays: [Supplement: Set<Date>] = [:]
-        for taken in weekSupps {
+        for taken in supplements where inWeek(taken.date) {
             suppDays[taken.supplement, default: []].insert(calendar.startOfDay(for: taken.date))
         }
-        var days = Set(perDay.keys).union(suppDays.values.flatMap { $0 })
+        // Esstage sind nur Tage mit Mahlzeit. Ein Tag, an dem nur ein Haken gesetzt ist, sagt nichts über Protein oder Eisen.
+        var days = Set(perDay.keys)
         let today = calendar.startOfDay(for: now)
         let mealsToday = weekEntries.filter { calendar.startOfDay(for: $0.date) == today }.count
         // Der allererste erfasste Tag der Woche zählt sofort, sonst bliebe der Teller nach dem ersten Foto leer.
@@ -299,36 +395,51 @@ struct WeekStatus: Equatable, Sendable {
             days.remove(today)
             todayPending = mealsToday > 0
         }
-        guard !days.isEmpty else {
+        guard !days.isEmpty || !suppDays.isEmpty else {
             return WeekStatus(
                 weekStart: interval.start, loggedDays: 0,
                 coverage: Nutrient.allCases.map { Coverage(nutrient: $0, ratio: 0, light: .empty, averagePerDay: 0) }
             )
         }
 
+        func isCovered(_ supplement: Supplement, on day: Date) -> Bool {
+            supplements.contains {
+                $0.supplement == supplement
+                    && SupplementCover.covers(dose: $0.date, supplement: supplement, day: day, targets: targets, calendar: calendar)
+            }
+        }
+        // Für Warnungen zählt auch der laufende Tag mit seiner ersten Mahlzeit.
+        let hasSeaweed = weekEntries.contains(where: \.seaweed)
+        var highIodine = false
+        for (dayKey, amounts) in perDay {
+            let tablet = isCovered(.iodine, on: dayKey) ? targets.daily.iodine : 0
+            if amounts.iodine + tablet >= SafetyLimit.iodine { highIodine = true }
+        }
+        let highIron = perDay.values.contains { $0.iron > SafetyLimit.iron }
+
         let coverage = Nutrient.allCases.map { nutrient -> Coverage in
             let target = max(targets.daily[nutrient], 0.0001)
+            let own = Supplement.allCases.filter { $0.covers == nutrient }
+            // Beim Nährstoff einer Ergänzung zählt auch der Tag, an dem nur sie abgehakt ist.
+            let days = own.reduce(days) { $0.union(suppDays[$1] ?? []) }
+            guard !days.isEmpty else { return Coverage(nutrient: nutrient, ratio: 0, light: .empty, averagePerDay: 0) }
             var ratioSum = 0.0
             var amountSum = 0.0
             for dayKey in days {
                 var amount = perDay[dayKey]?[nutrient] ?? 0
-                for supplement in Supplement.allCases where supplement.covers == nutrient {
-                    let taken = suppDays[supplement] ?? []
-                    let weekly = supplement == .b12 && targets.b12Weekly
-                    if taken.contains(dayKey) || (weekly && !taken.isEmpty) {
-                        amount += target
-                    }
-                }
+                for supplement in own where isCovered(supplement, on: dayKey) { amount += target }
                 amountSum += amount
                 ratioSum += min(amount / target, dayCap)
             }
             let ratio = ratioSum / Double(days.count)
-            return Coverage(nutrient: nutrient, ratio: ratio, light: .from(ratio: ratio), averagePerDay: amountSum / Double(days.count))
+            let light: Light = nutrient == .iodine && (hasSeaweed || highIodine) ? .unclear : .from(ratio: ratio)
+            return Coverage(nutrient: nutrient, ratio: ratio, light: light, averagePerDay: amountSum / Double(days.count))
         }
         let counted = weekEntries.filter { days.contains(calendar.startOfDay(for: $0.date)) }
         return WeekStatus(weekStart: interval.start, loggedDays: days.count, coverage: coverage,
                           plateCount: counted.count, uncertainCount: counted.filter(\.uncertain).count,
-                          countedDays: days, todayPending: todayPending)
+                          countedDays: days, todayPending: todayPending, hasSeaweed: hasSeaweed,
+                          highIodine: highIodine, highIron: highIron)
     }
 }
 
@@ -340,7 +451,17 @@ enum GapFoods {
         var title: String { T("food.\(id)") }
         var detail: String { T("food.\(id).d") }
         /// Im Blatt des Nährstoffs steht sein Name schon oben: „ca. 2 mg je 50 g“ statt „ca. 2 mg Eisen je 50 g“.
-        var shortDetail: String { detail.replacingOccurrences(of: "g " + nutrient.inSentence + " ", with: "g ") }
+        var shortDetail: String { Self.short(detail, without: nutrient.inSentence) }
+
+        /// Zwischen Menge und Nährstoff steht je nach Sprache nichts, „de“, „di“ oder „d’“; Polnisch nennt ihn vorn mit Doppelpunkt.
+        static func short(_ detail: String, without name: String) -> String {
+            if detail.lowercased().hasPrefix(name.lowercased() + ": ") { return String(detail.dropFirst(name.count + 2)) }
+            for link in [" ", " de ", " di ", " d’"] {
+                let next = detail.replacingOccurrences(of: "g" + link + name + " ", with: "g ")
+                if next != detail { return next }
+            }
+            return detail
+        }
     }
 
     static let table: [Nutrient: [String]] = [
@@ -378,7 +499,9 @@ final class TargetsStore {
 
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.key) {
-            targets = try? JSONDecoder().decode(NutrientTargets.self, from: data)
+            targets = (try? JSONDecoder().decode(NutrientTargets.self, from: data))?.upgraded(answers: OnboardingStore.load())
+            // In `init` läuft `didSet` nicht: die angehobenen Ziele gleich sichern.
+            save()
         }
     }
 
@@ -424,6 +547,48 @@ enum PlateMath {
         guard !removed.isEmpty else { return analysis.total }
         return analysis.items.filter { !removed.contains($0.id) }.reduce(NutrientAmounts.zero) { $0 + $1.amounts }
     }
+
+    /// Was wirklich zählt. B12 aus dem Foto zählt erst, wenn der Nutzer es auf der Packung bestätigt hat; Jod aus Algen zählt nie.
+    static func counted(analysis: PlateAnalysis, removing removed: Set<String>, portion: Double, extras: Set<PlateExtra>,
+                        b12Confirmed: Bool) -> NutrientAmounts {
+        var photo = total(analysis: analysis, removing: removed).scaled(portion)
+        if !b12Confirmed { photo.b12 = 0 }
+        if hasSeaweed(analysis, removing: removed) { photo.iodine = 0 }
+        let added = PlateExtra.total(extras)
+        var out = photo + added
+        // Der bestätigte Drink im Foto und „Ein Glas Pflanzendrink“ sind meist dasselbe Glas.
+        if extras.contains(.fortifiedDrink) { out.b12 = max(photo.b12, added.b12) }
+        return out
+    }
+
+    /// Die Auswertung vermutet B12 auf dem Teller: Dann fragt die App nach der Packung.
+    static func asksForB12(analysis: PlateAnalysis, removing removed: Set<String>) -> Bool {
+        total(analysis: analysis, removing: removed).b12 > 0
+    }
+
+    static func hasSeaweed(_ analysis: PlateAnalysis, removing removed: Set<String> = [], language: String = FoodWords.appLanguage) -> Bool {
+        let kept = analysis.items.filter { !removed.contains($0.id) }
+        if kept.contains(where: { $0.seaweed ?? FoodWords.hasSeaweed($0.name, language: language) }) { return true }
+        // Nennt nur der Name des Gerichts Algen („Sushi“), gilt das, solange keine Zutat dafür abgewählt ist.
+        let wasRemoved = analysis.items.contains { removed.contains($0.id) && ($0.seaweed ?? FoodWords.hasSeaweed($0.name, language: language)) }
+        return !wasRemoved && FoodWords.hasSeaweed(analysis.mealName, language: language)
+    }
+}
+
+/// Ideen aus dem Foto, auf dem Gerät geordnet: Die Auswertung erfährt weder deine Lücken noch deine Ergänzungen.
+enum PlateIdeas {
+    static func sorted(_ swaps: [Swap], gaps: [Nutrient], supplements: [Supplement], language: String = FoodWords.appLanguage) -> [Swap] {
+        let covered = Set(supplements.map(\.covers))
+        func rank(_ swap: Swap) -> Int { swap.nutrientValue.flatMap { gaps.firstIndex(of: $0) } ?? gaps.count }
+        return swaps
+            .filter { swap in
+                // Algen sind nie eine Empfehlung, und was eine Ergänzung schon deckt, braucht keine Idee.
+                !FoodWords.hasSeaweed(swap.to, language: language) && !(swap.nutrientValue.map(covered.contains) ?? false)
+            }
+            .enumerated()
+            .sorted { rank($0.element) == rank($1.element) ? $0.offset < $1.offset : rank($0.element) < rank($1.element) }
+            .map(\.element)
+    }
 }
 
 /// Wie sicher eine Schätzung ist.
@@ -453,7 +618,7 @@ enum Certainty: Int, Comparable, Sendable {
 
 /// Erklärung je Nährstoff für ein Ergebnis: Stufe, Spanne, Sicherheit und Grund. Alles auf dem Gerät gerechnet.
 struct NutrientInsight: Equatable, Sendable {
-    enum Level: String, Sendable { case much, some, little }
+    enum Level: String, Sendable { case much, some, little, unclear }
 
     var nutrient: Nutrient
     var amount: Double
@@ -483,7 +648,7 @@ struct NutrientInsight: Equatable, Sendable {
     ///   - extras: angetippte Ergänzungen; machen die betroffenen Nährstoffe sicherer.
     static func make(
         total: NutrientAmounts, items: [PlateItem], portion: Double, extras: Set<PlateExtra>,
-        confidence: String, targets: NutrientTargets
+        confidence: String, targets: NutrientTargets, b12Confirmed: Bool = false, seaweed: Bool = false
     ) -> [NutrientInsight] {
         var base = Certainty.from(confidence)
         // Gemischte Gerichte (Eintopf, Bowl, Curry) sind schwerer zu schätzen als Einzelzutaten (Messlatte B1.2).
@@ -496,8 +661,9 @@ struct NutrientInsight: Equatable, Sendable {
             let fromExtras = extraTotal[nutrient]
             if nutrient == .iodine || nutrient == .b12 {
                 // Jodsalz und B12 sieht man auf keinem Foto; sicherer nur, wenn der Nutzer es angetippt hat.
-                certainty = fromExtras > 0 ? .medium : .low
+                certainty = fromExtras > 0 || (nutrient == .b12 && b12Confirmed) ? .medium : .low
             }
+            let isUnclear = nutrient == .iodine && (seaweed || amount >= SafetyLimit.iodine)
             let contributors = items
                 .map { ($0.name, $0.amounts[nutrient] * portion) }
                 .filter { $0.1 > 0 && amount > 0 && $0.1 >= amount * 0.15 }
@@ -508,7 +674,7 @@ struct NutrientInsight: Equatable, Sendable {
             // Was der Nutzer selbst angetippt hat, ist sicher; nur der geschätzte Teil bekommt eine Spanne.
             let estimated = max(amount - fromExtras, 0)
             return NutrientInsight(
-                nutrient: nutrient, amount: amount, ratio: ratio, level: level(for: ratio), certainty: certainty,
+                nutrient: nutrient, amount: amount, ratio: ratio, level: isUnclear ? .unclear : level(for: ratio), certainty: certainty,
                 sources: Array((extraNames + contributors).prefix(2)),
                 low: fromExtras + estimated * (1 - certainty.spread),
                 high: fromExtras + estimated * (1 + certainty.spread)

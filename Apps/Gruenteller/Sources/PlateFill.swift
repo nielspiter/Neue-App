@@ -12,11 +12,13 @@ struct PlateField: Equatable, Sendable {
     /// 0 = noch Platz, 1 = etwas, 2 = voll.
     var level: Int
     var source: Source = .own
+    /// Jod aus Algen: Das Feld bleibt leer, heißt aber „unklar“ statt „noch Platz“.
+    var isUnclear = false
 
     static let empty = PlateField(level: 0)
 
     /// Das eine Wort je Stufe, auf jeder Seite gleich: „gut“, „etwas“, „noch Platz“.
-    var word: String { T(level == 2 ? "light.green" : level == 1 ? "light.yellow" : "light.red") }
+    var word: String { isUnclear ? T("light.unclear") : T(level == 2 ? "light.green" : level == 1 ? "light.yellow" : "light.red") }
     static let allEmpty: [Nutrient: PlateField] = Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, .empty) })
 }
 
@@ -71,7 +73,9 @@ enum PlateFill {
         var used: Set<UUID> = []
         var fields = PlateField.allEmpty
         for nutrient in [Nutrient.iron, .calcium, .protein, .omega3, .iodine, .b12] {
-            let level = week.coverage(for: nutrient)?.light.fill ?? 0
+            let light = week.coverage(for: nutrient)?.light ?? .empty
+            let level = light.fill
+            if light == .unclear { fields[nutrient] = PlateField(level: 0, isUnclear: true) }
             guard level > 0 else { continue }
             let ranked = pool.sorted { $0.amounts[nutrient] > $1.amounts[nutrient] }
             guard let top = ranked.first, top.hasPhoto, !isInvisible(nutrient), !covered.contains(nutrient) else {
@@ -92,6 +96,10 @@ enum PlateFill {
         var fields = PlateField.allEmpty
         for insight in insights {
             let nutrient = insight.nutrient
+            if insight.level == .unclear {
+                fields[nutrient] = PlateField(level: 0, isUnclear: true)
+                continue
+            }
             if covered.contains(nutrient) {
                 fields[nutrient] = PlateField(level: 2, source: .own)
                 continue
@@ -141,7 +149,7 @@ extension NutrientInsight.Level {
         switch self {
         case .much: return 2
         case .some: return 1
-        case .little: return 0
+        case .little, .unclear: return 0
         }
     }
 }
@@ -158,7 +166,7 @@ enum PlateStory {
         case 1: first = T("result.title.one", strong[0])
         default: first = T("result.title.two", strong[0], strong[1])
         }
-        if let added, let now = open.first(where: { $0.nutrient == added }), now.level != .little {
+        if let added, let now = open.first(where: { $0.nutrient == added }), now.level == .much || now.level == .some {
             return first + ",\n" + T("result.title.added", added.inSentence) + "."
         }
         if let empty = Self.gap(open) { return first + ".\n" + T("room.for", empty.inSentence) }
@@ -227,9 +235,9 @@ enum PlateStory {
         }
     }
 
-    /// Zahl als Wort bis zwölf, am Satzanfang groß.
+    /// Zahl als Wort bis zwölf, am Satzanfang groß. Polnisch zeigt Ziffern: Dort hängt die Form des Worts vom ganzen Satz ab.
     static func number(_ value: Int, language: String) -> String {
-        guard value <= 12 else { return String(value) }
+        guard value <= 12, language != "pl" else { return String(value) }
         let formatter = NumberFormatter()
         formatter.numberStyle = .spellOut
         formatter.locale = Locale(identifier: language)
@@ -239,7 +247,8 @@ enum PlateStory {
 
     /// Kurze Zeile unter einem Teller: der stärkste Nährstoff in Worten.
     static func strongest(_ amounts: NutrientAmounts, targets: NutrientTargets) -> String? {
-        let ranked = Nutrient.allCases.map { ($0, amounts[$0] / max(targets.daily[$0], 0.0001)) }
+        let known = Nutrient.allCases.filter { $0 != .iodine || amounts.iodine < SafetyLimit.iodine }
+        let ranked = known.map { ($0, amounts[$0] / max(targets.daily[$0], 0.0001)) }
         guard let top = ranked.max(by: { $0.1 < $1.1 }) else { return nil }
         let level = NutrientInsight.level(for: top.1)
         guard level != .little else { return nil }

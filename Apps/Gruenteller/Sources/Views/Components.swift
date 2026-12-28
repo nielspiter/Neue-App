@@ -84,9 +84,8 @@ struct WeekPlate {
 
     init(plates: [Plate], logs: [SupplementLog], targets: NutrientTargets, weekOf day: Date = AppClock.now) {
         let week = WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targets, weekOf: day)
-        let end = Calendar.current.date(byAdding: .day, value: 7, to: week.weekStart) ?? week.weekStart
         let meals = plates.meals
-        let covered = Set(logs.filter { $0.date >= week.weekStart && $0.date < end }.compactMap { $0.supplement?.covers })
+        let covered = Set(Supplement.allCases.filter { !Self.doses($0, in: week, logs: logs, targets: targets).isEmpty }.map(\.covers))
         let fields = PlateFill.week(week, meals: meals, covered: covered)
         var pictures: [Nutrient: UIImage] = [:]
         for (nutrient, field) in fields {
@@ -117,10 +116,11 @@ struct WeekPlate {
     var words: [Nutrient: String] { fields.mapValues(\.word) }
 
     /// Was hinter einem Feld steckt: die abgehakte Ergänzung oder die Mahlzeit mit ihrem Beitrag.
-    func story(_ nutrient: Nutrient, plates: [Plate], logs: [SupplementLog]) -> FieldStory? {
-        let end = Calendar.current.date(byAdding: .day, value: 7, to: week.weekStart) ?? week.weekStart
-        let taken = logs.filter { $0.date >= week.weekStart && $0.date < end && $0.supplement?.covers == nutrient }
-        if let supplement = taken.first?.supplement { return .supplement(supplement, times: taken.count) }
+    func story(_ nutrient: Nutrient, plates: [Plate], logs: [SupplementLog], targets: NutrientTargets) -> FieldStory? {
+        for supplement in Supplement.allCases where supplement.covers == nutrient {
+            let taken = Self.doses(supplement, in: week, logs: logs, targets: targets)
+            if !taken.isEmpty { return .supplement(supplement, times: taken.count) }
+        }
         guard let share = PlateFill.share(of: nutrient, field: fields[nutrient] ?? .empty, week: week, meals: plates.meals),
               let plate = plates.first(where: { $0.id == share.meal.id }) else { return nil }
         return .meal(plate, times: share.times)
@@ -137,17 +137,29 @@ struct WeekPlate {
                   plusAt: plusAt, marked: marked, outlined: outlined, words: words, onTap: onTap)
     }
 
-    /// Welche Nährstoffe heute durch abgehakte Ergänzungen gedeckt sind (B12 auch durch die Wochendosis).
-    static func coveredToday(logs: [SupplementLog], targets: NutrientTargets) -> Set<Nutrient> {
+    /// Einnahmen, die in dieser Woche gelten: auch eine Wochendosis vom Ende der Vorwoche.
+    private static func doses(_ supplement: Supplement, in week: WeekStatus, logs: [SupplementLog], targets: NutrientTargets) -> [SupplementLog] {
         let calendar = Calendar.current
-        var out: Set<Nutrient> = []
-        for log in logs {
-            guard let supplement = log.supplement else { continue }
-            let weekly = supplement == .b12 && targets.b12Weekly
-                && calendar.isDate(log.date, equalTo: AppClock.now, toGranularity: .weekOfYear)
-            if weekly || AppClock.isToday(log.date) { out.insert(supplement.covers) }
+        let days = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: week.weekStart) }
+        return logs.filter { log in
+            log.supplement == supplement && days.contains {
+                SupplementCover.covers(dose: log.date, supplement: supplement, day: $0, targets: targets, calendar: calendar)
+            }
         }
-        return out
+    }
+
+    /// Einnahmen, die an diesem Tag gelten.
+    static func active(_ supplement: Supplement, on day: Date, logs: [SupplementLog], targets: NutrientTargets) -> [SupplementLog] {
+        logs.filter { $0.supplement == supplement && SupplementCover.covers(dose: $0.date, supplement: supplement, day: day, targets: targets) }
+    }
+
+    /// Welche Nährstoffe an diesem Tag durch abgehakte Ergänzungen gedeckt sind (B12 auch durch die Wochendosis).
+    static func covered(on day: Date, logs: [SupplementLog], targets: NutrientTargets) -> Set<Nutrient> {
+        Set(Supplement.allCases.filter { !active($0, on: day, logs: logs, targets: targets).isEmpty }.map(\.covers))
+    }
+
+    static func coveredToday(logs: [SupplementLog], targets: NutrientTargets) -> Set<Nutrient> {
+        covered(on: AppClock.now, logs: logs, targets: targets)
     }
 }
 
@@ -199,10 +211,12 @@ struct FieldStoryRow: View {
         if nutrient.photoEstimable || plate.source == "table" {
             return nutrient.shown(amount, source: plate.source, confidence: plate.confidence) + " " + nutrient.inSentence
         }
+        if nutrient == .iodine, plate.seaweed { return T("row.unclear", nutrient.inSentence) }
         switch NutrientInsight.level(for: amount / max(targetsStore.current.daily[nutrient], 0.0001)) {
         case .much: return T("row.much", nutrient.inSentence)
         case .some: return T("row.some", nutrient.inSentence)
         case .little: return T("row.little", nutrient.inSentence)
+        case .unclear: return T("row.unclear", nutrient.inSentence)
         }
     }
 }
@@ -287,8 +301,8 @@ struct PlateRow: View {
             PlateThumb(plate: plate, size: typeSize.isAccessibilitySize ? 60 : 44)
             VStack(alignment: .leading, spacing: 1) {
                 RowText(title: plate.name, detail: detail)
-                if plate.veganStatus != "vegan" {
-                    Label(T(plate.veganStatus == "not_vegan" ? "vegan.not" : "vegan.unsure"), systemImage: "exclamationmark.triangle")
+                if plate.needsVeganCheck {
+                    Label(VeganStatus.label(plate.veganStatus, source: plate.source), systemImage: "exclamationmark.triangle")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Gruen.ink)
                 }
@@ -302,5 +316,47 @@ struct PlateRow: View {
         .frame(minHeight: 60)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Ruhiger Hinweis auf zartem Grund; `strong` mit Rand, wenn es um Vorsicht geht.
+struct NoteCard: View {
+    let text: String
+    var strong = false
+
+    init(_ text: String, strong: Bool = false) {
+        self.text = text
+        self.strong = strong
+    }
+
+    var body: some View {
+        Text(text)
+            .foregroundStyle(Gruen.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay {
+                if strong { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Gruen.ink, lineWidth: 1.5) }
+            }
+    }
+}
+
+/// Vorsicht bei Jod, Eisen und in der Schwangerschaft. Leer, wenn es nichts zu sagen gibt.
+enum CareNotes {
+    static func week(_ week: WeekStatus, targets: NutrientTargets) -> [String] {
+        var out: [String] = []
+        if week.hasSeaweed { out.append(T("care.seaweed")) } else if week.highIodine { out.append(T("care.iodine")) }
+        if week.highIron { out.append(T("care.iron")) }
+        if targets.stage != nil { out.append(T("care.pregnant")) }
+        return out
+    }
+
+    static func meal(_ amounts: NutrientAmounts, seaweed: Bool, targets: NutrientTargets) -> [String] {
+        var out: [String] = []
+        if seaweed { out.append(T("care.seaweed")) } else if amounts.iodine >= SafetyLimit.iodine { out.append(T("care.iodine")) }
+        if amounts.iron > SafetyLimit.iron { out.append(T("care.iron")) }
+        if targets.stage != nil { out.append(T("care.pregnant")) }
+        return out
     }
 }

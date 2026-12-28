@@ -7,7 +7,8 @@ import PhotoCore
 ///
 /// `-seedStand` wählt den Stand derselben Beispielperson:
 /// ohne Angabe = Donnerstag vor dem Abendessen, `nachher` = mit der Falafel-Bowl, `frei` = Dienstag mit drei Gratis-Fotos,
-/// `leer` = noch nichts eingetragen, `morgen` = die erste Mahlzeit dieser Woche.
+/// `leer` = noch nichts eingetragen, `morgen` = die erste Mahlzeit dieser Woche, `wochendosis` = B12 einmal am Sonntag der Vorwoche,
+/// `schwanger` = Ziele und Hinweise in der Schwangerschaft, `algen` = Sushi am Mittag.
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
@@ -21,9 +22,12 @@ enum ScreenshotSupport {
     }
 
     nonisolated private static var demoAnswers: OnboardingAnswers {
-        OnboardingAnswers(values: [
+        let stand = UserDefaults.standard.string(forKey: "seedStand")
+        return OnboardingAnswers(values: [
             "since": "years", "sex": "female", "birthYear": "1997", "weight": "62",
-            "activity": "medium", "pregnant": "no", "supplements": "b12", "b12Rhythm": "daily", "habits": "none", "shopDay": "7"
+            "activity": "medium", "pregnant": stand == "schwanger" ? "pregnant" : "no", "supplements": "b12",
+            "b12Rhythm": stand == "wochendosis" ? "weekly" : "daily",
+            "habits": "none", "shopDay": "7"
         ])
     }
 
@@ -76,6 +80,17 @@ enum ScreenshotSupport {
                 if stand == "nachher" || UserDefaults.standard.string(forKey: "startTab") == "shop" { context.insert(item) }
             }
         }
+        if stand == "wochendosis" {
+            // Nur eine Einnahme, am Sonntag vor dieser Woche: Sie gilt bis Samstag.
+            try? context.deleteEach(SupplementLog.self)
+            let sunday = Calendar.current.date(byAdding: .day, value: -4, to: AppClock.now) ?? AppClock.now
+            context.insert(SupplementLog(date: sunday, supplement: .b12))
+        }
+        if stand == "algen" {
+            let noon = Calendar.current.date(bySettingHour: 13, minute: 15, second: 0, of: AppClock.now) ?? AppClock.now
+            context.insert(Plate(date: noon, name: T("quick.seaweed"), amounts: NutrientAmounts(kcal: 260, protein: 5.4, iron: 0.4, calcium: 20),
+                                 plantNames: [T("quick.rice")], source: "table", seaweed: true))
+        }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, targets: targetsStore.current)
         badges.justUnlocked = nil
@@ -102,7 +117,27 @@ enum ScreenshotSupport {
         }
     }
 
+    /// Beispiel mit Algen und einem Drink, bei dem die Auswertung B12 vermutet.
+    nonisolated static func withSeaweed(_ data: Data?) -> Data? {
+        guard let data, var plate = try? JSONDecoder().decode(PlateAnalysis.self, from: data), var last = plate.items.popLast() else { return data }
+        last.name = T("quick.seaweed")
+        last.seaweed = true
+        last.amounts.b12 = 0.8
+        plate.items.append(last)
+        plate.total.b12 = 0.8
+        return try? JSONEncoder().encode(plate)
+    }
+
+    /// Außer Deutsch und Englisch heißen die Beispielteller nach ihren Zutaten.
     private static func dish(for key: String) -> Dish? {
+        guard var dish = germanOrEnglishDish(for: key) else { return nil }
+        if !["de", "en"].contains(FoodWords.appLanguage) {
+            dish.name = dish.plants.prefix(3).map { T("quick.\($0)") }.joined(separator: ", ")
+        }
+        return dish
+    }
+
+    private static func germanOrEnglishDish(for key: String) -> Dish? {
         let de = Bundle.main.preferredLocalizations.first != "en"
         switch key {
         case "brei":
@@ -159,4 +194,21 @@ enum ScreenshotSupport {
         name.flatMap(PlatePhotos.sample).flatMap(ImagePrep.thumbnailJPEG)
     }
     #endif
+}
+
+extension View {
+    /// Nur für Bildschirmfotos: `-shotBreite 320` zeichnet die App so schmal wie das kleinste iPhone, das es als Simulator nicht mehr gibt.
+    @ViewBuilder
+    func shotWidth() -> some View {
+        #if DEBUG
+        let width = UserDefaults.standard.double(forKey: "shotBreite")
+        if width > 0 {
+            frame(width: width).frame(maxWidth: .infinity).background(Gruen.mute.ignoresSafeArea())
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
 }

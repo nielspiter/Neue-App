@@ -39,7 +39,7 @@ final class GruentellerTests: XCTestCase {
             "supplements": "b12,algae", "b12Rhythm": "weekly", "since": "new"
         ]))
         XCTAssertEqual(targets.daily.protein, 72)
-        XCTAssertEqual(targets.daily.iron, 15)
+        XCTAssertEqual(targets.daily.iron, 16, "DGE und ÖGE seit 2024")
         XCTAssertEqual(targets.daily.calcium, 1000)
         XCTAssertEqual(targets.daily.b12, 4)
         XCTAssertEqual(targets.supplements, [.b12, .algae])
@@ -102,11 +102,13 @@ final class GruentellerTests: XCTestCase {
             WeekStatus.Entry(date: day(0), amounts: NutrientAmounts(protein: 10))
         ]
         let taken = [WeekStatus.SupplementTaken(date: day(0), supplement: .b12)]
+        // Dieselbe Tablette als Wochendosis gilt vorwärts: gestern genommen, gestern und heute gedeckt.
+        let dose = [WeekStatus.SupplementTaken(date: day(-1), supplement: .b12)]
         let daily = WeekStatus.compute(entries: entries, supplements: taken, targets: targets, weekOf: wednesday, calendar: calendar)
         XCTAssertEqual(daily.coverage(for: .b12)?.ratio ?? 0, 0.5, accuracy: 0.001)
 
         targets.b12Weekly = true
-        let weekly = WeekStatus.compute(entries: entries, supplements: taken, targets: targets, weekOf: wednesday, calendar: calendar)
+        let weekly = WeekStatus.compute(entries: entries, supplements: dose, targets: targets, weekOf: wednesday, calendar: calendar)
         XCTAssertEqual(weekly.coverage(for: .b12)?.light, .green)
         XCTAssertEqual(weekly.coverage(for: .iodine)?.light, .red)
     }
@@ -185,9 +187,9 @@ final class GruentellerTests: XCTestCase {
 
     func testSentenceFindsFoodsFromTheTable() {
         let ids = QuickFoods.match("Haferbrei mit Hafermilch, Leinöl und Süßkartoffel").map(\.id)
-        // "Hafermilch" zählt als Pflanzendrink, die Haferflocken kommen aus "Haferbrei".
+        // "Hafermilch" ist ein Haferdrink ohne Zusätze und zählt nicht wie Sojadrink; die Haferflocken kommen aus "Haferbrei".
         // Leinöl nicht auch als Leinsamen, Süßkartoffel nicht auch als Kartoffel.
-        XCTAssertEqual(ids, ["oats", "soydrink", "linseedoil", "sweetpotato"])
+        XCTAssertEqual(ids, ["oats", "oatdrink", "linseedoil", "sweetpotato"])
         XCTAssertTrue(QuickFoods.match("Nur ein Glas Wasser").isEmpty)
         XCTAssertEqual(QuickFoods.match("lentil curry with rice").map(\.id), ["lentils", "rice"])
     }
@@ -307,9 +309,13 @@ final class GruentellerTests: XCTestCase {
     }
 
     func testWeeklyDoseFromAPendingDayStillCoversTheWeek() {
-        let taken = [WeekStatus.SupplementTaken(date: wednesday, supplement: .b12)]
+        // Montag genommen, Dienstag gegessen, heute erst eine Mahlzeit.
+        let taken = [WeekStatus.SupplementTaken(date: day(-2), supplement: .b12)]
         let week = proteinWeek([meal(-1, hour: 12, protein: 60), meal(0, hour: 8, protein: 10)], taken: taken, weekly: true)
         XCTAssertEqual(week.loggedDays, 1)
         XCTAssertEqual(week.coverage(for: .b12)?.light, .green)
+        // Eine Dosis von heute deckt gestern nicht rückwirkend.
+        let late = proteinWeek([meal(-1, hour: 12, protein: 60)], taken: [WeekStatus.SupplementTaken(date: wednesday, supplement: .b12)], weekly: true)
+        XCTAssertLessThan(late.coverage(for: .b12)?.ratio ?? 1, 0.9)
     }
 }

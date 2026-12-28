@@ -39,6 +39,7 @@ struct ProfileScreen: View {
                     }
                     // Gleich unter den Zahlen: So steht der Hinweis beim Öffnen ganz da und nicht halb hinter der Leiste.
                     SmallPrint(T("disclaimer")).padding(.top, 12)
+                    if targets.stage != nil { NoteCard(T("care.pregnant") + " " + T("care.dha")).padding(.top, 14) }
                     rows.padding(.top, 14)
                 }
                 .padding(.horizontal, Gruen.margin)
@@ -265,7 +266,7 @@ struct ProfileScreen: View {
             Stepper(value: dailyBinding(\.protein), in: 30...250, step: 5) {
                 RowText(title: Nutrient.protein.title, detail: T("plan.perDay", Nutrient.protein.format(targets.daily.protein)))
             }
-            Stepper(value: dailyBinding(\.iron), in: 5...30, step: 1) {
+            Stepper(value: dailyBinding(\.iron), in: 5...40, step: 1) {
                 RowText(title: Nutrient.iron.title, detail: T("plan.perDay", Nutrient.iron.format(targets.daily.iron)))
             }
             if typeSize.isAccessibilitySize {

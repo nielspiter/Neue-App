@@ -10,6 +10,7 @@ struct WeekView: View {
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Environment(DayClock.self) private var clock
     @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
     @Query(sort: \SupplementLog.date, order: .reverse) private var logs: [SupplementLog]
     @Query private var shopping: [ShoppingItem]
@@ -30,10 +31,10 @@ struct WeekView: View {
     }
     /// Kurzer Auslauf: Der grüne Haken der letzten Zeile darüber bleibt in voller Farbe.
     private static let fade: CGFloat = 16
-    private var todayPlates: [Plate] { plates.on(AppClock.now) }
+    private var todayPlates: [Plate] { plates.on(clock.now) }
 
     var body: some View {
-        let plate = WeekPlate(plates: plates, logs: logs, targets: targets)
+        let plate = WeekPlate(plates: plates, logs: logs, targets: targets, weekOf: clock.now)
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollViewReader { scroller in
@@ -61,7 +62,7 @@ struct WeekView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $selected) { nutrient in
                 NutrientDetailSheet(nutrient: nutrient, coverage: plate.week.coverage(for: nutrient), plate: plate,
-                                    story: plate.story(nutrient, plates: plates, logs: logs), onScan: onScan)
+                                    story: plate.story(nutrient, plates: plates, logs: logs, targets: targets), onScan: onScan)
             }
             .sheet(isPresented: $showQuick) {
                 QuickEntryView(prefill: UserDefaults.standard.bool(forKey: "shotQuick") ? T("quick.sentence.example") : "")
@@ -70,7 +71,8 @@ struct WeekView: View {
                 if UserDefaults.standard.bool(forKey: "shotQuick") { showQuick = true }
                 if let shot = UserDefaults.standard.string(forKey: "shotDetail") { selected = Nutrient(rawValue: shot) }
             }
-            .task(id: todayPlates.count) {
+            // Auch nach Mitternacht und beim Zurückholen der App neu planen.
+            .task(id: MealReminderKey(now: clock.now, count: todayPlates.count)) {
                 await MealReminder.refresh(todayDates: todayPlates.map(\.date))
             }
         }
@@ -134,7 +136,10 @@ struct WeekView: View {
 
     private func title(_ week: WeekStatus) -> String {
         guard week.plateCount > 0 else { return T("week.title.empty") }
-        guard let gap = week.gaps.first else { return T("week.title.full") }
+        guard let gap = week.gaps.first else {
+            // Kein leeres Feld, aber Jod ist wegen Algen unklar: Dann sind nicht alle sechs belegt.
+            return week.greenCount == 6 ? T("week.title.full") : T("journey.title.many", week.greenCount)
+        }
         // Sind mehrere Felder leer, nennt die Überschrift ihre Zahl und nicht nur den leersten Nährstoff.
         let open = week.openCount
         if open > 1 { return PlateStory.openPlaces(open, first: gap.nutrient, short: isLarge) }
@@ -177,11 +182,8 @@ struct WeekView: View {
             let done = isTaken(supplement)
             Button { toggle(supplement) } label: {
                 HStack(spacing: 12) {
-                    Text(T(isWeekly(supplement) ? "supp.taken.weekly" : "supp.taken.\(supplement.rawValue)"))
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Gruen.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    RowText(title: T(isWeekly(supplement) ? "supp.taken.weekly" : "supp.taken.\(supplement.rawValue)"),
+                            detail: lasts(supplement))
                     Spacer(minLength: 8)
                     CheckDot(on: done)
                 }
@@ -197,14 +199,15 @@ struct WeekView: View {
 
     private func isWeekly(_ supplement: Supplement) -> Bool { supplement == .b12 && targets.b12Weekly }
 
-    /// Einträge, die heute gelten: von heute, bei der Wochendosis aus dieser Woche.
+    /// Einträge, die heute gelten: von heute, bei der Wochendosis aus den letzten sieben Tagen.
     private func active(_ supplement: Supplement) -> [SupplementLog] {
-        logs.filter { log in
-            guard log.supplement == supplement else { return false }
-            return isWeekly(supplement)
-                ? Calendar.current.isDate(log.date, equalTo: AppClock.now, toGranularity: .weekOfYear)
-                : AppClock.isToday(log.date)
-        }
+        WeekPlate.active(supplement, on: clock.now, logs: logs, targets: targets)
+    }
+
+    /// Bei der Wochendosis: bis zu welchem Tag sie noch gilt.
+    private func lasts(_ supplement: Supplement) -> String {
+        guard isWeekly(supplement), let dose = active(supplement).map(\.date).max() else { return "" }
+        return T("supp.weekly.until", SupplementCover.lastDay(of: dose).formatted(.dateTime.weekday(.wide).day().month(.wide)))
     }
 
     private func isTaken(_ supplement: Supplement) -> Bool { !active(supplement).isEmpty }
@@ -225,6 +228,10 @@ struct WeekView: View {
 
     @ViewBuilder
     private func notes(_ week: WeekStatus) -> some View {
+        let care = CareNotes.week(week, targets: targets)
+        if !care.isEmpty {
+            VStack(spacing: 8) { ForEach(care, id: \.self) { NoteCard($0) } }.padding(.top, 20)
+        }
         VStack(alignment: .leading, spacing: 4) {
             if week.loggedDays > 0 { SmallPrint(week.loggedDays == 1 ? T("week.basis.one") : T("week.basis", week.loggedDays)) }
             if week.todayPending { SmallPrint(T("week.pending")) }
@@ -296,6 +303,12 @@ struct WeekView: View {
     }
 }
 
+/// Wann die Abend-Erinnerung neu geplant wird.
+private struct MealReminderKey: Equatable {
+    var now: Date
+    var count: Int
+}
+
 /// Kamera-Zeichen neben dem Wort; bei sehr großer Schrift nur das Wort.
 private struct CameraLabel: LabelStyle {
     let showsIcon: Bool
@@ -338,7 +351,10 @@ struct NutrientDetailSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(DayClock.self) private var clock
+    @Environment(BadgeStore.self) private var badges
     @Query private var shopping: [ShoppingItem]
+    @Query private var logs: [SupplementLog]
     @State private var pageHeight: CGFloat = 0
     let nutrient: Nutrient
     let coverage: Coverage?
@@ -386,6 +402,8 @@ struct NutrientDetailSheet: View {
                     FieldStoryRow(nutrient: nutrient, story: story).padding(.top, 6)
                 }
                 Text(explanation).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                ForEach(care, id: \.self) { NoteCard($0).padding(.top, 14) }
+                catchUp
                 PartTitle(T("detail.sources")).padding(.top, 26)
                 ForEach(GapFoods.foods(for: nutrient)) { food in
                     let onList = shopping.contains { !$0.done && $0.foodID == food.id }
@@ -405,6 +423,56 @@ struct NutrientDetailSheet: View {
         }
         .coordinateSpace(.named(WholeRow.space))
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
+    }
+
+    /// Vorsicht zu diesem Nährstoff. Bei Jod steht der Satz zu Algen immer da, bevor jemand sie sich vornimmt.
+    private var care: [String] {
+        switch nutrient {
+        case .iodine: return [T("care.seaweed")] + (plate.week.highIodine && !plate.week.hasSeaweed ? [T("care.iodine")] : [])
+        case .iron: return plate.week.highIron ? [T("care.iron")] : []
+        case .omega3: return targetsStore.current.stage != nil ? [T("care.dha")] : []
+        default: return []
+        }
+    }
+
+    // MARK: Haken nachtragen
+
+    /// Die Ergänzung zu diesem Nährstoff, wenn der Nutzer sie nimmt.
+    private var supplement: Supplement? { targetsStore.current.supplements.first { $0.covers == nutrient } }
+
+    /// Gestern vergessen abzuhaken? Die sechs Tage davor lassen sich hier nachtragen.
+    @ViewBuilder
+    private var catchUp: some View {
+        if let supplement {
+            PartTitle(T("detail.catchUp")).padding(.top, 26)
+            ForEach(CatchUp.days(before: clock.now), id: \.self) { day in
+                let done = logs.contains { $0.supplement == supplement && Calendar.current.isDate($0.date, inSameDayAs: day) }
+                Button { toggle(supplement, on: day) } label: {
+                    HStack(spacing: 12) {
+                        RowText(title: day.formatted(.dateTime.weekday(.wide).day().month(.wide)), detail: "")
+                        Spacer(minLength: 8)
+                        CheckDot(on: done)
+                    }
+                    .frame(minHeight: 48)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(done ? .isSelected : [])
+                Rule()
+            }
+        }
+    }
+
+    private func toggle(_ supplement: Supplement, on day: Date) {
+        let existing = logs.filter { $0.supplement == supplement && Calendar.current.isDate($0.date, inSameDayAs: day) }
+        if existing.isEmpty {
+            context.insert(SupplementLog(date: CatchUp.noon(of: day), supplement: supplement))
+            Haptics.success()
+        } else {
+            existing.forEach { context.delete($0) }
+        }
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges, targets: targetsStore.current)
     }
 
     /// Bei größter Schrift ist eine Zeile fast so hoch wie das Blatt, dort rollt sie wie gewohnt durch.

@@ -16,12 +16,16 @@ struct RootView: View {
     /// „Ohne Foto“ an der Kamera: Das Eingabe-Blatt öffnet sich, sobald die Kamera zu ist.
     @State private var quickAfterScan = false
 
-    private var focus: [Nutrient] {
+    @Environment(DayClock.self) private var clock
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// Leere Plätze der Woche. Sie bleiben auf dem iPhone und ordnen dort die Ideen.
+    private var gaps: [Nutrient] {
         WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targetsStore.current).gaps.map(\.nutrient)
     }
 
     private var scanConfig: ScanFlowConfig {
-        var config = AppRecipe.scanConfig(focus: focus, supplements: targetsStore.current.supplements)
+        var config = AppRecipe.scanConfig()
         config.alternateEntry = AlternateEntry(title: T("quick.title")) {
             quickAfterScan = true
             showScan = false
@@ -40,7 +44,7 @@ struct RootView: View {
                 countsAsScan: { $0.isFood },
                 onClose: { showScan = false }
             ) { scan in
-                PlateResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                PlateResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, gaps: gaps,
                                 focusSquare: scan.focusSquare, onDone: scan.close, onRetake: scan.retake)
             }
         }
@@ -83,6 +87,10 @@ struct RootView: View {
             guard wants else { return }
             core.wantsImmediateScan = false
             showScan = true
+        }
+        // Beim Zurückholen der App: neuer Tag, neue Haken, neue Erinnerung.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { clock.refresh() }
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, targetsStore: targetsStore, badges: badges)

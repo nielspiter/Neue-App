@@ -153,9 +153,10 @@ Vorsprung ungeprüft, bis Menschen es bestätigt haben.
 
 | Tabelle | Wo | Quelle | Stand | Neu prüfen bis |
 | --- | --- | --- | --- | --- |
-| Tagesziele je Nährstoff (`NutrientTargets.make`) | Gerät | DGE-Referenzwerte für die Nährstoffzufuhr, Eiweiß nach Körpergewicht | Nov 2026 | 30.11.2027 |
+| Tagesziele je Nährstoff (`NutrientTargets.make`) | Gerät | DGE/ÖGE-Referenzwerte (Eisen 2024, Jod 2025, B12 2018), Omega-3 NIH (USA). **Nur Suchauszüge** (gesundheit.gv.at, aerzteblatt.de, Pharmazeutische Zeitung, BfR-FAQ, DGE-FAQ), Originale nicht gelesen; Fachperson soll bestätigen, vor allem Protein 1,0 g/kg, Eisen für 16- bis 18-Jährige, Altersgrenze 51 | Dez 2026 | 30.11.2027 |
+| Vorsichtsgrenzen (`SafetyLimit`) | Gerät | Jod 500 µg (D-A-CH, Verbraucherzentrale; EFSA nennt 600), Eisen 40 mg (EFSA 2024, Erwachsene). Nur Suchauszüge | Dez 2026 | 30.11.2027 |
 | Lücken-Schließer mit Mengen (`GapFoods`) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig) | Nov 2026 | 30.11.2027 |
-| Eintragen ohne Foto (`QuickFoods`, 38 Lebensmittel je Portion) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig); angereicherte Produkte nach typischen Packungsangaben | Nov 2026 | 30.11.2027 |
+| Eintragen ohne Foto (`QuickFoods`, 43 Lebensmittel je Portion) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig); angereicherte Produkte nach typischen Packungsangaben | Nov 2026 | 30.11.2027 |
 | Küchen-Zusätze (`PlateExtra`: Jodsalz, angereicherter Drink, Leinöl) | Gerät | Packungs-Durchschnitt angereicherter Drinks, Jodsalz 20 µg/g bei rund 1,5 g | Nov 2026 | 30.11.2027 |
 | Nährwerte je Teller | KI-Schätzung | keine Tabelle, als „geschätzt“ mit Spanne gezeigt | laufend | – |
 | Breite der Spanne bei Foto-Mengen (`Certainty.spread`, Nr. 38) | Gerät | **Annahme, nicht gemessen:** ±20 % bei „sicher“, ±30 % bei „mittel“, ±50 % bei „unsicher“; Gramm je Zutat ±30 % in 5er-Schritten; Wochen-Schnitt ±30 %. Wird mit dem Freigabe-Lauf geprüft (Ziel: Eiweiß-Spanne enthält den Tabellenwert in 7 von 10 Fällen) und dann angepasst | Nov 2026 | nächster Freigabe-Lauf |

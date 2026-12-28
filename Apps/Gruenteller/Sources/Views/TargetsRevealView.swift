@@ -27,7 +27,7 @@ struct TargetsRevealView: View {
                 }
                 VStack(alignment: .leading, spacing: 14) {
                     note(T(targets.supplements.contains(.b12) ? "plan.b12.ok" : "plan.b12.missing"), strong: !targets.supplements.contains(.b12))
-                    if targets.pregnancyCaution { note(T("plan.pregnant"), strong: true) }
+                    if targets.stage != nil { note(T("plan.pregnant") + " " + T("care.dha"), strong: true) }
                     if targets.newToVegan { note(T("plan.newVegan")) }
                 }
                 .padding(.top, 20)
@@ -80,15 +80,7 @@ struct TargetsRevealView: View {
     }
 
     private func note(_ text: String, strong: Bool = false) -> some View {
-        Text(text)
-            .foregroundStyle(Gruen.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay {
-                if strong { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Gruen.ink, lineWidth: 1.5) }
-            }
+        NoteCard(text, strong: strong)
     }
 
     private func targetRow(_ nutrient: Nutrient) -> some View {

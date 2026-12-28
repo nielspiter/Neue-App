@@ -53,7 +53,7 @@ final class DataSheetTests: XCTestCase {
 
     /// Erlaubte Felder laut Datenblatt.
     private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
-    private let allowedContext: Set<String> = ["focus", "supplements", "description"]
+    private let allowedContext: Set<String> = ["description"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
 
     private func checkAnalysisRequest(expectImages: Int, file: StaticString = #filePath, line: UInt = #line) throws -> [String: String] {
@@ -75,33 +75,71 @@ final class DataSheetTests: XCTestCase {
         return context
     }
 
-    /// Foto-Auswertung mit allem, was die App mitgeben kann: Lücken, Präparate und eine eigene Beschreibung.
+    /// Foto-Auswertung mit allem, was die App mitgeben kann: nur die eigene Beschreibung. Lücken und Ergänzungen bleiben auf dem iPhone.
     func testPhotoAnalysisSendsOnlyTheDataSheetFields() async throws {
         let image = Data((0..<64).map { _ in UInt8.random(in: 0...255) })
-        var context = AppRecipe.scanConfig(focus: [.iodine, .calcium], supplements: [.b12]).context()
+        var context = AppRecipe.scanConfig().context()
         context["description"] = "mit Hafermilch \(UUID().uuidString)"
         _ = try? await client().analyze(PlateAnalysis.self, imageJPEG: image, context: context)
         let sent = try checkAnalysisRequest(expectImages: 1)
-        XCTAssertEqual(sent["focus"], "iodine, calcium")
-        XCTAssertEqual(sent["supplements"], "b12")
+        XCTAssertEqual(Set(sent.keys), ["description"])
         XCTAssertEqual(sent["description"]?.hasPrefix("mit Hafermilch"), true)
     }
 
     func testUpToFourPhotosAndNothingElse() async throws {
         let images = (0..<4).map { _ in Data((0..<64).map { _ in UInt8.random(in: 0...255) }) }
-        let context = AppRecipe.scanConfig(focus: [], supplements: []).context()
+        let context = AppRecipe.scanConfig().context()
         _ = try? await client().analyze(PlateAnalysis.self, imagesJPEG: images, context: context)
         let sent = try checkAnalysisRequest(expectImages: 4)
-        XCTAssertTrue(sent.isEmpty, "ohne Lücken und Präparate geht kein Zusammenhang mit")
+        XCTAssertTrue(sent.isEmpty, "ohne eigene Beschreibung geht kein Zusammenhang mit")
     }
 
-    /// Gewicht, Alter, Geschlecht, Schwangerschaft, Verlauf und Einkaufsliste haben im Zusammenhang keinen Platz.
-    func testScanContextCarriesOnlyNutrientAndSupplementNames() {
-        let context = AppRecipe.scanConfig(focus: Nutrient.allCases, supplements: Supplement.allCases).context()
-        XCTAssertEqual(Set(context.keys), ["focus", "supplements"])
-        let words = Set((context.values.joined(separator: ", ")).components(separatedBy: ", "))
-        let known = Set(Nutrient.allCases.map(\.rawValue) + Supplement.allCases.map(\.rawValue))
-        XCTAssertTrue(words.isSubset(of: known), "nur Namen aus festen Listen, nichts Persönliches: \(words.subtracting(known))")
+    /// Gewicht, Alter, Geschlecht, Schwangerschaft, Lücken, Ergänzungen, Verlauf und Einkaufsliste haben im Zusammenhang keinen Platz.
+    func testScanContextCarriesNothingByItself() {
+        XCTAssertTrue(AppRecipe.scanConfig().context().isEmpty)
+    }
+
+    /// Die Zustimmung nennt sichtbar jedes Feld des Datenblatts: Sprache, Land, Gerätekennung und Beschreibung.
+    func testConsentNamesEveryField() throws {
+        XCTAssertEqual(AppRecipe.config.texts["consent.what.lead"], T("consent.what.lead"))
+        let words = ["de": ["Sprache", "Land", "Gerätekennung", "Beschreibung"], "en": ["language", "country", "device ID", "description"],
+                     "fr": ["langue", "pays", "identifiant", "description"], "es": ["idioma", "país", "identificador", "descripción"],
+                     "it": ["lingua", "paese", "identificativo", "descrizione"], "pt": ["idioma", "país", "identificador", "descrição"],
+                     "nl": ["taal", "land", "toestel-ID", "beschrijving"], "pl": ["język", "kraj", "identyfikator", "opis"]]
+        for (language, expected) in words {
+            let text = try LanguageTests.text("consent.what.lead", language)
+            for word in expected { XCTAssertTrue(text.contains(word), "\(language): \(word)") }
+        }
+    }
+
+    /// Ohne Adresse der Auswertung gibt es weder ein Beispiel noch eine Anfrage, nur eine ehrliche Meldung.
+    func testWithoutAddressNothingIsSentOrShown() async throws {
+        XCTAssertNil(AppRecipe.demoResult(isShot: false))
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [Recorder.self]
+        let client = AnalysisClient(appID: "vegan", proxy: ProxyConfig(baseURL: nil, sharedSecret: ""),
+                                    demoResult: AppRecipe.demoResult(isShot: false), session: URLSession(configuration: config))
+        do {
+            _ = try await client.analyze(PlateAnalysis.self, imageJPEG: Data([1, 2, 3]), context: [:])
+            XCTFail("Ohne Adresse darf es kein Ergebnis geben")
+        } catch {
+            XCTAssertEqual(error as? AnalysisError, .notConfigured)
+        }
+        XCTAssertTrue(Recorder.requests.isEmpty)
+        XCTAssertEqual(AppRecipe.config.texts["error.notConfigured"], T("error.notConfigured"))
+    }
+
+    /// Datenschutz-Datei: beide Gründe für Systemzugriffe und jede Art Daten, die beim Foto mitgeht.
+    func testPrivacyFileNamesEverything() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let reasons = (plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]] ?? []).flatMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [] }
+        XCTAssertEqual(Set(reasons), ["CA92.1", "C617.1"])
+        let types = plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]] ?? []
+        XCTAssertEqual(Set(types.compactMap { $0["NSPrivacyCollectedDataType"] as? String }),
+                       ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeDeviceID"])
+        for type in types { XCTAssertEqual(type["NSPrivacyCollectedDataTypeTracking"] as? Bool, false) }
+        XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
     }
 
     /// Eintragen ohne Foto rechnet nur mit der Tabelle auf dem Gerät und schickt nichts weg.

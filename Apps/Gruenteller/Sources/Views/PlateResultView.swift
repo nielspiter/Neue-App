@@ -16,6 +16,8 @@ struct PlateResultView: View {
     let image: UIImage
     let analysis: PlateAnalysis
     let isDemo: Bool
+    /// Leere Plätze der Woche, größte zuerst: danach sind die Ideen geordnet.
+    var gaps: [Nutrient] = []
     /// Kreis der Kamera im Foto; ohne Angabe zählt die Bildmitte.
     var focusSquare: CGRect?
     let onDone: () -> Void
@@ -37,18 +39,24 @@ struct PlateResultView: View {
     /// Zutaten, die der Nutzer als „nicht auf dem Teller“ markiert hat (die KI hat sich geirrt).
     @State private var removedItems: Set<String> = []
     @State private var showNumbers = false
+    /// Der Nutzer hat B12 auf der Packung gesehen. Vorher zählt B12 aus dem Foto nicht.
+    @State private var b12Confirmed = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
     private var covered: Set<Nutrient> { WeekPlate.coveredToday(logs: logs, targets: targets) }
     private var scaled: NutrientAmounts {
-        PlateMath.total(analysis: analysis, removing: removedItems).scaled(portion) + PlateExtra.total(extras)
+        PlateMath.counted(analysis: analysis, removing: removedItems, portion: portion, extras: extras, b12Confirmed: b12Confirmed)
     }
+    private var seaweed: Bool { PlateMath.hasSeaweed(analysis, removing: removedItems) }
+    private var asksForB12: Bool { PlateMath.asksForB12(analysis: analysis, removing: removedItems) }
+    private var swaps: [Swap] { PlateIdeas.sorted(analysis.swaps, gaps: gaps, supplements: targets.supplements) }
     private var insights: [NutrientInsight] {
         NutrientInsight.make(
             total: scaled,
             items: analysis.items.filter { !removedItems.contains($0.id) },
-            portion: portion, extras: extras, confidence: analysis.confidence, targets: targets
+            portion: portion, extras: extras, confidence: analysis.confidence, targets: targets,
+            b12Confirmed: b12Confirmed, seaweed: seaweed
         )
     }
 
@@ -122,7 +130,7 @@ struct PlateResultView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 topBar
-                if analysis.veganStatus != "vegan" { veganWarning.padding(.top, 14) }
+                if VeganStatus.needsCheck(analysis.veganStatus) { veganWarning.padding(.top, 14) }
                 PageTitle(PlateStory.result(insights, covered: covered, added: lastExtra?.main)).padding(.top, 10)
                 plate(fields, words: words, gap: PlateStory.gap(insights.filter { !covered.contains($0.nutrient) }))
                 if let note = supplementNote(insights) {
@@ -132,6 +140,7 @@ struct PlateResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
                 }
+                ForEach(CareNotes.meal(scaled, seaweed: seaweed, targets: targets), id: \.self) { NoteCard($0).padding(.top, 12) }
                 extrasSection.padding(.top, 16)
                 if isDemo { DemoPill().padding(.top, 14) }
                 details.padding(.top, 30)
@@ -224,39 +233,47 @@ struct PlateResultView: View {
     private var extrasSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             PartTitle(T("extra.title")).padding(.bottom, 2)
+            if asksForB12 {
+                checkRow(T("extra.b12"), T("extra.b12.d"), on: b12Confirmed) { b12Confirmed.toggle() }
+                Rule()
+            }
             ForEach(PlateExtra.allCases) { extra in
                 let on = extras.contains(extra)
-                Button {
-                    Haptics.tick()
-                    withAnimation(reduceMotion ? nil : .snappy) {
-                        if on { extras.remove(extra) } else { extras.insert(extra) }
-                        lastExtra = on ? nil : extra
-                    }
-                } label: {
-                    FlexRow(minHeight: 50) {
-                        HStack(spacing: 12) {
-                            CheckDot(on: on)
-                            Text(extra.title).font(.body.weight(.medium)).foregroundStyle(Gruen.ink)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    } trailing: {
-                        Text(extra.detail).font(.footnote).foregroundStyle(Gruen.mute)
-                    }
+                checkRow(extra.title, extra.detail, on: on) {
+                    if on { extras.remove(extra) } else { extras.insert(extra) }
+                    lastExtra = on ? nil : extra
                 }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                 if extra != PlateExtra.allCases.last { Rule() }
             }
         }
+    }
+
+    private func checkRow(_ title: String, _ detail: String, on: Bool, change: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tick()
+            withAnimation(reduceMotion ? nil : .snappy) { change() }
+        } label: {
+            FlexRow(minHeight: 50) {
+                HStack(spacing: 12) {
+                    CheckDot(on: on)
+                    Text(title).font(.body.weight(.medium)).foregroundStyle(Gruen.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } trailing: {
+                Text(detail).font(.footnote).foregroundStyle(Gruen.mute)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 
     // MARK: Weiter unten
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 30) {
-            if !analysis.swaps.isEmpty { swapsSection }
+            if !swaps.isEmpty { swapsSection }
             sharesSection
             if !analysis.absorptionTip.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
@@ -274,14 +291,17 @@ struct PlateResultView: View {
                     .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 if !analysis.note.isEmpty { SmallPrint(analysis.note) }
             }
-            SmallPrint(T("disclaimer"))
+            VStack(alignment: .leading, spacing: 6) {
+                SmallPrint(T("care.allergy"))
+                SmallPrint(T("disclaimer"))
+            }
         }
     }
 
     private var swapsSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             PartTitle(T("result.swaps"))
-            ForEach(analysis.swaps) { swap in
+            ForEach(swaps) { swap in
                 let added = addedSwaps.contains(swap.id) || shopping.contains { $0.source == "swap" && $0.title == swap.to }
                 FlexRow(minHeight: 62) {
                     RowText(title: swap.to, detail: swapDetail(swap))
@@ -290,7 +310,7 @@ struct PlateResultView: View {
                         .buttonStyle(PillButtonStyle())
                         .disabled(added)
                 }
-                if swap.id != analysis.swaps.last?.id { Rule() }
+                if swap.id != swaps.last?.id { Rule() }
             }
         }
     }
@@ -334,6 +354,7 @@ struct PlateResultView: View {
     }
 
     private func reason(_ insight: NutrientInsight) -> String {
+        if insight.level == .unclear { return T("result.reason.unclear") }
         let source = insight.sources.isEmpty ? T("result.reason.none") : T("result.reason", insight.sources.formatted(.list(type: .and)))
         return source + ", " + insight.certainty.label
     }
@@ -341,6 +362,7 @@ struct PlateResultView: View {
     /// Zahlen nur, wo ein Foto sie hergibt (Eiweiß, Eisen) oder der Nutzer selbst etwas angehakt hat.
     private func numbersText(_ insight: NutrientInsight) -> String {
         if insight.nutrient.photoEstimable { return T("result.range", insight.rangeText) }
+        if insight.nutrient == .b12, b12Confirmed { return T("result.range.ticked", insight.nutrient.estimate(insight.amount)) }
         let ticked = PlateExtra.total(extras)[insight.nutrient]
         return ticked > 0 ? T("result.range.ticked", insight.nutrient.estimate(ticked)) : T("result.range.none")
     }
@@ -433,14 +455,17 @@ struct PlateResultView: View {
     }
 
     private func save() {
+        let amounts = scaled
         let plate = Plate(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? analysis.mealName : name,
-            amounts: scaled,
+            amounts: amounts,
             confidence: analysis.confidence,
             veganStatus: analysis.veganStatus,
             photo: ImagePrep.thumbnailJPEG(round ?? image),
-            swaps: analysis.swaps,
-            plantNames: analysis.items.filter { !removedItems.contains($0.id) }.map(\.name)
+            swaps: swaps,
+            plantNames: analysis.items.filter { !removedItems.contains($0.id) }.map(\.name),
+            b12Confirmed: amounts.b12 > 0,
+            seaweed: seaweed
         )
         context.insert(plate)
         try? context.save()
@@ -478,14 +503,13 @@ struct PlateDetailView: View {
 
     private var targets: NutrientTargets { targetsStore.current }
     private var insights: [NutrientInsight] {
-        NutrientInsight.make(total: plate.amounts, items: [], portion: 1, extras: [], confidence: plate.confidence, targets: targets)
+        NutrientInsight.make(total: plate.amounts, items: [], portion: 1, extras: [], confidence: plate.confidence, targets: targets,
+                             b12Confirmed: plate.b12Confirmed, seaweed: plate.seaweed)
     }
 
     /// Gleichen Teller noch einmal eintragen, ohne neues Foto und ohne neue Auswertung (spart eine Gratis-Analyse).
     private func eatAgain() {
-        context.insert(Plate(name: plate.name, amounts: plate.amounts, confidence: plate.confidence,
-                             veganStatus: plate.veganStatus, photo: plate.photo, swaps: plate.swaps,
-                             plantNames: plate.plantNames, source: plate.source))
+        context.insert(plate.copy())
         try? context.save()
         Haptics.success()
         again = true
@@ -496,6 +520,7 @@ struct PlateDetailView: View {
         var parts = [plate.date.formatted(date: .complete, time: .shortened)]
         parts.append(T(plate.source == "table" ? "export.source.table" : "export.source.photo"))
         if plate.confidence == "low" { parts.append(T("row.uncertain")) }
+        if VeganStatus.label(plate.veganStatus, source: plate.source) == T("vegan.own") { parts.append(T("vegan.own")) }
         return parts.joined(separator: ", ")
     }
 
@@ -509,8 +534,8 @@ struct PlateDetailView: View {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(plate.name)
                 SmallPrint(note).padding(.top, 4)
-                if plate.veganStatus != "vegan" {
-                    Label(T(plate.veganStatus == "not_vegan" ? "vegan.not" : "vegan.unsure"), systemImage: "exclamationmark.triangle.fill")
+                if plate.needsVeganCheck {
+                    Label(VeganStatus.label(plate.veganStatus, source: plate.source), systemImage: "exclamationmark.triangle.fill")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Gruen.ink)
                         .padding(.top, 12)
@@ -535,6 +560,8 @@ struct PlateDetailView: View {
                     }
                 }
                 .padding(.top, 16)
+                ForEach(CareNotes.meal(plate.amounts, seaweed: plate.seaweed, targets: targets), id: \.self) { NoteCard($0).padding(.top, 12) }
+                changes.padding(.top, 24)
                 Button(T(again ? "detail.again.done" : "detail.again")) { eatAgain() }
                     .buttonStyle(PlateButtonStyle())
                     .disabled(again)
@@ -565,6 +592,24 @@ struct PlateDetailView: View {
         .background(Gruen.page.ignoresSafeArea())
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Zeit und Menge lassen sich auch später noch berichtigen; die Woche rechnet sofort neu.
+    private var changes: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            PartTitle(T("detail.change"))
+            DatePicker(T("quick.when"), selection: Binding(get: { plate.date }, set: { plate.date = min($0, AppClock.now); keep() }),
+                       in: ...max(AppClock.now, plate.date))
+                .foregroundStyle(Gruen.ink)
+            Stepper(value: Binding(get: { plate.portionFactor }, set: { plate.portionFactor = $0; keep() }), in: 0.25...2.5, step: 0.25) {
+                RowText(title: T("result.portion"), detail: plate.portionFactor.formatted(.percent.precision(.fractionLength(0))))
+            }
+        }
+    }
+
+    private func keep() {
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges, targets: targets)
     }
 
     /// Stufe in Worten, bei Protein und Eisen dazu die Menge (aus dem Foto nur als Spanne).

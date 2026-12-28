@@ -24,9 +24,16 @@ final class Plate {
     var plantNames: [String] = []
     /// "photo" (KI-Schätzung) oder "table" (ohne Foto, aus der Tabelle in der App).
     var source: String = "photo"
+    /// B12 von der Packung bestätigt. Ohne diese Angabe zählt B12 aus einem Foto nicht.
+    var b12Confirmed: Bool = false
+    /// Algen dabei: Das Jod darin ist nicht schätzbar.
+    var seaweed: Bool = false
+    /// Nachträglich geänderte Menge, bezogen auf den Eintrag.
+    var portionFactor: Double = 1
 
     init(date: Date = AppClock.now, name: String, amounts: NutrientAmounts, confidence: String = "medium", veganStatus: String = "vegan",
-         photo: Data? = nil, swaps: [Swap] = [], plantNames: [String] = [], source: String = "photo") {
+         photo: Data? = nil, swaps: [Swap] = [], plantNames: [String] = [], source: String = "photo",
+         b12Confirmed: Bool = false, seaweed: Bool = false) {
         self.date = date
         self.name = name
         self.kcal = amounts.kcal
@@ -42,15 +49,43 @@ final class Plate {
         self.swapsData = try? JSONEncoder().encode(swaps)
         self.plantNames = plantNames
         self.source = source
+        self.b12Confirmed = b12Confirmed
+        self.seaweed = seaweed
     }
 
     var amounts: NutrientAmounts {
-        NutrientAmounts(kcal: kcal, protein: protein, iron: iron, calcium: calcium, iodine: iodine, b12: b12, omega3: omega3)
+        let isKnown = source == "table" || b12Confirmed
+        return NutrientAmounts(kcal: kcal, protein: protein, iron: iron, calcium: calcium, iodine: iodine, b12: isKnown ? b12 : 0, omega3: omega3)
+            .scaled(portionFactor)
     }
+
+    /// Derselbe Teller noch einmal, zu einer anderen Zeit.
+    func copy(date: Date = AppClock.now) -> Plate {
+        Plate(date: date, name: name, amounts: amounts, confidence: confidence, veganStatus: veganStatus, photo: photo, swaps: swaps,
+              plantNames: plantNames, source: source, b12Confirmed: b12Confirmed, seaweed: seaweed)
+    }
+
+    /// Tierisches oder Unklares: Die App weist darauf hin.
+    var needsVeganCheck: Bool { VeganStatus.needsCheck(veganStatus) }
 
     var swaps: [Swap] {
         guard let swapsData else { return [] }
         return (try? JSONDecoder().decode([Swap].self, from: swapsData)) ?? []
+    }
+}
+
+/// Vegan-Einschätzung eines Tellers. "own" = selbst eingetragen, von niemandem geprüft.
+enum VeganStatus {
+    static func needsCheck(_ status: String) -> Bool { status != "vegan" && status != "own" }
+
+    /// Frühere Einträge ohne Foto tragen noch "vegan", obwohl nichts geprüft wurde.
+    static func label(_ status: String, source: String) -> String {
+        switch status {
+        case "vegan": return T(source == "table" ? "vegan.own" : "vegan.ok")
+        case "own": return T("vegan.own")
+        case "not_vegan": return T("vegan.not")
+        default: return T("vegan.unsure")
+        }
     }
 }
 
@@ -125,11 +160,14 @@ struct PlateItem: Codable, Equatable, Identifiable {
     var amounts: NutrientAmounts
     /// Wo die Zutat im Foto liegt; fehlt bei älteren Antworten.
     var box: ItemBox?
+    /// Enthält Algen; fehlt bei älteren Antworten, dann entscheidet der Name.
+    var seaweed: Bool?
 
-    enum CodingKeys: String, CodingKey { case name, grams, box }
+    enum CodingKeys: String, CodingKey { case name, grams, box, seaweed }
 
-    init(name: String, grams: Double, amounts: NutrientAmounts, box: ItemBox? = nil) {
+    init(name: String, grams: Double, amounts: NutrientAmounts, box: ItemBox? = nil, seaweed: Bool? = nil) {
         self.box = box
+        self.seaweed = seaweed
         self.name = name
         self.grams = grams
         self.amounts = amounts
@@ -141,6 +179,7 @@ struct PlateItem: Codable, Equatable, Identifiable {
         grams = try c.decode(Double.self, forKey: .grams)
         amounts = try NutrientAmounts(from: decoder)
         box = try? c.decodeIfPresent(ItemBox.self, forKey: .box)
+        seaweed = try? c.decodeIfPresent(Bool.self, forKey: .seaweed)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -148,6 +187,7 @@ struct PlateItem: Codable, Equatable, Identifiable {
         try c.encode(name, forKey: .name)
         try c.encode(grams, forKey: .grams)
         try c.encodeIfPresent(box, forKey: .box)
+        try c.encodeIfPresent(seaweed, forKey: .seaweed)
         try amounts.encode(to: encoder)
     }
 }
@@ -185,7 +225,7 @@ extension Array where Element == Plate {
         map { PlateFill.Meal(id: $0.id, name: $0.name, date: $0.date, amounts: $0.amounts, hasPhoto: $0.source != "table" && $0.photo != nil) }
     }
 
-    var entries: [WeekStatus.Entry] { map { WeekStatus.Entry(date: $0.date, amounts: $0.amounts, uncertain: $0.confidence == "low") } }
+    var entries: [WeekStatus.Entry] { map { WeekStatus.Entry(date: $0.date, amounts: $0.amounts, uncertain: $0.confidence == "low", seaweed: $0.seaweed) } }
 }
 
 extension Array where Element == SupplementLog {

@@ -7,11 +7,11 @@ struct GruentellerApp: App {
     @State private var core: CoreServices
     @State private var targetsStore = TargetsStore()
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var clock = DayClock()
 
     init() {
         ScreenshotSupport.seedAnswersIfRequested()
-        let demo = Bundle.main.url(forResource: "DemoPlate", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        _core = State(initialValue: AppRecipe.makeCore())
     }
 
     var body: some Scene {
@@ -31,9 +31,11 @@ struct GruentellerApp: App {
                     main: { RootView() }
                 )
             }
+            .shotWidth()
             .environment(core)
             .environment(targetsStore)
             .environment(badges)
+            .environment(clock)
             .environment(\.theme, AppRecipe.theme)
             // Eigene Bezahlseite überall, auch im Foto-Ablauf des Kerns.
             .environment(\.paywallPage, { close in AnyView(PlatePaywall(onClose: close)) })

@@ -8,6 +8,7 @@ struct JourneyView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(DayClock.self) private var clock
     @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
     @Query(sort: \SupplementLog.date) private var logs: [SupplementLog]
     @Query private var shopping: [ShoppingItem]
@@ -22,7 +23,7 @@ struct JourneyView: View {
     /// Die letzten vier Kalenderwochen, älteste zuerst.
     private var weekPlates: [WeekPlate] {
         (0..<4).reversed().compactMap { back in
-            Calendar.current.date(byAdding: .weekOfYear, value: -back, to: AppClock.now).map {
+            Calendar.current.date(byAdding: .weekOfYear, value: -back, to: clock.now).map {
                 WeekPlate(plates: plates, logs: logs, targets: targets, weekOf: $0)
             }
         }
@@ -302,7 +303,7 @@ struct JourneyView: View {
 
     private var exportRows: [HistoryExport.Row] {
         plates.map { HistoryExport.Row(date: $0.date, name: $0.name, source: $0.source, amounts: $0.amounts,
-                                       confidence: $0.confidence, veganStatus: $0.veganStatus, plants: $0.plantNames) }
+                                       confidence: $0.confidence, veganStatus: $0.veganStatus, plants: $0.plantNames, seaweed: $0.seaweed) }
     }
 
     /// Verlauf als Text zum Teilen (Export immer frei, auch ohne Abo).

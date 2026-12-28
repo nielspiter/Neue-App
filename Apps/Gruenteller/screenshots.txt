@@ -41,4 +41,68 @@ dark
 37-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg
 38-premium-dunkel -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES
 39-einstieg-dunkel -shotStage 0
+45-verlauf-dunkel -shotStage 2 -seedDemo YES -seedStand nachher -startTab journey
+46-einkauf-dunkel -shotStage 2 -seedDemo YES -startTab shop
+47-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
+48-ohne-foto-dunkel -shotStage 2 -seedDemo YES -shotQuick YES
+49-woche-algen-dunkel -shotStage 2 -seedDemo YES -seedStand algen -startTab week -scrollTo nutrients
+50-frage-dunkel -shotStage 0 -shotQuestion 0
+51-richtwerte-dunkel -shotStage 1 -seedDemo YES
+52-zustimmung-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 light
+# Vorsicht: Wochendosis, Schwangerschaft, Algen, ohne Adresse der Auswertung
+60-woche-wochendosis -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week
+61-b12-blatt-wochendosis -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week -shotDetail b12
+62-richtwerte-schwanger -shotStage 1 -seedDemo YES -seedStand schwanger
+63-woche-schwanger -shotStage 2 -seedDemo YES -seedStand schwanger -startTab week -scrollTo nutrients
+64-ich-schwanger -shotStage 2 -seedDemo YES -seedStand schwanger -startTab profile
+65-woche-algen -shotStage 2 -seedDemo YES -seedStand algen -startTab week -scrollTo nutrients
+66-jod-blatt-algen -shotStage 2 -seedDemo YES -seedStand algen -startTab week -shotDetail iodine
+67-ergebnis-algen -shotStage 2 -seedDemo YES -shotScan YES -shotAlgen YES -qaPhoto demo-bowl.jpg
+68-ohne-ki-adresse -shotStage 2 -seedDemo YES -shotScan YES -shotOhneKI YES -qaPhoto demo-bowl.jpg
+69-fehler-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotError YES -qaPhoto demo-bowl.jpg
+70-frage-schwanger -shotStage 0 -shotQuestion 3 -seedDemo YES
+# Schmales iPhone (320 Punkte)
+71-einstieg-klein -shotStage 0 -shotBreite 320
+72-frage-klein -shotStage 0 -shotQuestion 0 -shotBreite 320
+73-richtwerte-klein -shotStage 1 -seedDemo YES -shotBreite 320
+74-woche-klein -shotStage 2 -seedDemo YES -startTab week -shotBreite 320
+75-verlauf-klein -shotStage 2 -seedDemo YES -seedStand nachher -startTab journey -shotBreite 320
+76-einkauf-klein -shotStage 2 -seedDemo YES -startTab shop -shotBreite 320
+77-ich-klein -shotStage 2 -seedDemo YES -startTab profile -shotBreite 320
+78-ergebnis-klein -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg -shotBreite 320
+79-ohne-foto-klein -shotStage 2 -seedDemo YES -shotQuick YES -shotBreite 320
+80-premium-klein -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES -shotBreite 320
+# Größte Schrift, übrige Hauptseiten
+81-verlauf-gross -shotStage 2 -seedDemo YES -seedStand nachher -startTab journey -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+82-ich-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+83-ohne-foto-gross -shotStage 2 -seedDemo YES -shotQuick YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+84-richtwerte-gross -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+85-frage-gross -shotStage 0 -shotQuestion 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+86-zustimmung-gross -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+87-ergebnis-algen-gross -shotStage 2 -seedDemo YES -shotScan YES -shotAlgen YES -qaPhoto demo-bowl.jpg -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Übrige Sprachen
+90-einstieg-fr -shotStage 0 -AppleLanguages (fr) -AppleLocale fr_FR
+91-woche-fr -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (fr) -AppleLocale fr_FR
+92-ergebnis-fr -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg -AppleLanguages (fr) -AppleLocale fr_FR
+93-premium-fr -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+94-einstieg-es -shotStage 0 -AppleLanguages (es) -AppleLocale es_ES
+95-woche-es -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (es) -AppleLocale es_ES
+96-ergebnis-es -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg -AppleLanguages (es) -AppleLocale es_ES
+97-premium-es -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES -AppleLanguages (es) -AppleLocale es_ES
+98-einstieg-it -shotStage 0 -AppleLanguages (it) -AppleLocale it_IT
+99-woche-it -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (it) -AppleLocale it_IT
+100-ergebnis-it -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg -AppleLanguages (it) -AppleLocale it_IT
+101-premium-it -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES -AppleLanguages (it) -AppleLocale it_IT
+102-einstieg-pt -shotStage 0 -AppleLanguages (pt) -AppleLocale pt_PT
+103-woche-pt -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (pt) -AppleLocale pt_PT
+104-ergebnis-pt -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg -AppleLanguages (pt) -AppleLocale pt_PT
+105-premium-pt -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES -AppleLanguages (pt) -AppleLocale pt_PT
+106-einstieg-nl -shotStage 0 -AppleLanguages (nl) -AppleLocale nl_NL
+107-woche-nl -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (nl) -AppleLocale nl_NL
+108-ergebnis-nl -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg -AppleLanguages (nl) -AppleLocale nl_NL
+109-premium-nl -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES -AppleLanguages (nl) -AppleLocale nl_NL
+110-einstieg-pl -shotStage 0 -AppleLanguages (pl) -AppleLocale pl_PL
+111-woche-pl -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (pl) -AppleLocale pl_PL
+112-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg -AppleLanguages (pl) -AppleLocale pl_PL
+113-premium-pl -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL

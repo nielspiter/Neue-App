@@ -8,6 +8,7 @@ struct ShoppingView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(DayClock.self) private var clock
     @Query(sort: \ShoppingItem.createdAt) private var items: [ShoppingItem]
     @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
     @Query private var logs: [SupplementLog]
@@ -24,7 +25,7 @@ struct ShoppingView: View {
     private var done: [ShoppingItem] { items.filter(\.done) }
 
     var body: some View {
-        let plate = WeekPlate(plates: plates, logs: logs, targets: targets)
+        let plate = WeekPlate(plates: plates, logs: logs, targets: targets, weekOf: clock.now)
         let ideas = GapFoods.suggestions(for: plate.week, perGap: 2, skipping: Set(open.map(\.foodID)).union(targets.ownedFoods))
         List {
             Group {

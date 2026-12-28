@@ -16,6 +16,9 @@ struct QuickEntryView: View {
     @State private var picks: [String: Double] = [:]
     @State private var order: [String] = []
     @State private var fromSentence: Set<String> = []
+    @State private var reading = SentenceReading()
+    /// Antwort auf „War das vegan?“; ohne Antwort wird der Teller als „bitte prüfen“ gesichert.
+    @State private var isVegan = false
     @State private var when = AppClock.now
     @Query(sort: \Plate.date, order: .reverse) private var history: [Plate]
     @Query private var logs: [SupplementLog]
@@ -43,10 +46,11 @@ struct QuickEntryView: View {
 
     /// Heute schon Abgehaktes gilt auch hier als gedeckt, damit der Teller nicht nach B12 fragt.
     private var covered: Set<Nutrient> {
-        AppClock.isToday(when) ? WeekPlate.coveredToday(logs: logs, targets: targets) : []
+        WeekPlate.covered(on: when, logs: logs, targets: targets)
     }
+    private var seaweed: Bool { order.contains("seaweed") }
     private var insights: [NutrientInsight] {
-        NutrientInsight.make(total: total, items: [], portion: 1, extras: [], confidence: "medium", targets: targets)
+        NutrientInsight.make(total: total, items: [], portion: 1, extras: [], confidence: "medium", targets: targets, seaweed: seaweed)
     }
 
     var body: some View {
@@ -87,10 +91,20 @@ struct QuickEntryView: View {
                 .lineLimit(2...4)
                 .onChange(of: sentence) { _, text in applySentence(text) }
             DatePicker(T("quick.when"), selection: $when, in: ...AppClock.now)
+            if !reading.animals.isEmpty {
+                Toggle(isOn: $isVegan) {
+                    RowText(title: T("quick.vegan.ask", reading.animals.joined(separator: ", ")), detail: T("quick.vegan.ask.d"))
+                }
+                .tint(Gruen.switchOn)
+            }
         } header: {
             Text(T("quick.sentence"))
         } footer: {
-            if order.isEmpty { Text(T("quick.sentence.footer")) }
+            if !reading.unknown.isEmpty {
+                Text(T("quick.unknown", reading.unknown.joined(separator: ", ")))
+            } else if order.isEmpty {
+                Text(T("quick.sentence.footer"))
+            }
         }
         .listRowBackground(Gruen.row)
     }
@@ -135,6 +149,7 @@ struct QuickEntryView: View {
             VStack(alignment: .leading, spacing: 14) {
                 PartTitle(PlateStory.result(insights, covered: covered))
                 mealPlate
+                ForEach(CareNotes.meal(total, seaweed: seaweed, targets: targets), id: \.self) { NoteCard($0) }
             }
             // Luft nach oben: Die runde Ecke des Listenfelds schnitt sonst den ersten Buchstaben an („Viel“).
             .listRowInsets(EdgeInsets(top: 16, leading: 2, bottom: 0, trailing: 2))
@@ -221,22 +236,23 @@ struct QuickEntryView: View {
 
     /// Hält die Liste passend zum Satz: neue Treffer kommen dazu, gelöschte Wörter nehmen ihren Eintrag wieder heraus.
     private func applySentence(_ text: String) {
-        let matched = Set(QuickFoods.match(text).map(\.id))
+        let next = QuickFoods.read(text)
+        if next.animals != reading.animals { isVegan = false }
+        reading = next
+        let matched = Set(next.foods.map(\.id))
         for id in fromSentence where !matched.contains(id) {
             picks[id] = nil
             order.removeAll { $0 == id }
             fromSentence.remove(id)
         }
-        for food in QuickFoods.match(text) where picks[food.id] == nil {
+        for food in next.foods where picks[food.id] == nil {
             add(food.id, manual: false)
         }
     }
 
     /// Gleichen Teller noch einmal, ohne neue Auswertung (zum gewählten Zeitpunkt).
     private func again(_ plate: Plate) {
-        context.insert(Plate(date: when, name: plate.name, amounts: plate.amounts, confidence: plate.confidence,
-                             veganStatus: plate.veganStatus, photo: plate.photo, swaps: plate.swaps,
-                             plantNames: plate.plantNames, source: plate.source))
+        context.insert(plate.copy(date: when))
         try? context.save()
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, targets: targets)
@@ -247,8 +263,8 @@ struct QuickEntryView: View {
         let trimmed = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         let name = trimmed.isEmpty ? picked.map { $0.0.title }.formatted(.list(type: .and)) : trimmed
         context.insert(Plate(
-            date: when, name: name, amounts: total, confidence: "medium", veganStatus: "vegan",
-            plantNames: picked.filter { $0.0.isPlant }.map { $0.0.title }, source: "table"
+            date: when, name: name, amounts: total, confidence: "medium", veganStatus: reading.animals.isEmpty || isVegan ? "own" : "unsure",
+            plantNames: picked.filter { $0.0.isPlant }.map { $0.0.title }, source: "table", b12Confirmed: total.b12 > 0, seaweed: seaweed
         ))
         try? context.save()
         Haptics.success()

@@ -14,6 +14,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 | Gratis | 3 Teller-Fotos; Wochenteller, Einkaufsliste, Eintragen ohne Foto, Ergänzungen, Erinnerungen und Verlauf immer frei |
 | Aufbau | Leitbild „Der Teller“, siehe `LEITBILD.md`: eigene Einstiegsseite, Menüleiste mit vier Punkten ohne Mittelknopf, Kamera mit rundem Rahmen, Ergebnis und Woche als Teller, eigene Bezahlseite (`PlatePaywall`), Fragen → Ziele → App (Bezahlseite erst nach den 3 Gratis-Fotos, Messlatte A1) |
 | Farben | Porzellan und Tinte `#14161B`, einzige Buntfarbe Grün `#74B72B` / `#BFE08F` für „von dir angegeben“ |
+| Sprachen | DE, EN, FR, ES, IT, PT, NL, PL: Texte, Wortlisten (`FoodLexicon`), Beispiel, Hilfeseiten, Store-Texte (`docs/store-texte-*.md`) |
 | Datenschutz | `docs/gruenteller/privacy.html`, `docs/gruenteller/support.html` |
 
 ## Eigener Nutzen (anders als GainPlate und Restlos)
@@ -23,10 +24,14 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
   angegeben“. Tippen auf ein Feld nennt die Mahlzeit und ihren Beitrag, erklärt den Nährstoff und zeigt gute vegane Quellen.
 - **Der laufende Tag zählt erst ab zwei Mahlzeiten** im Schnitt mit, sonst sähe jeder Morgen nach einer Lücke aus; bis dahin steht ein
   Hinweis unter dem Teller. Ausnahme: Ist heute der einzige Tag der Woche mit einer Mahlzeit, zählt er sofort. Vergangene Tage zählen immer.
-- **Ergänzungen abhaken** (B12, Jod-Tablette, Algenöl). B12 wahlweise als Tages- oder Wochen-Dosis.
+- **Ergänzungen abhaken** (B12, Jod-Tablette, Algenöl). B12 wahlweise als Tages- oder Wochen-Dosis; die Wochen-Dosis gilt sieben
+  Kalendertage ab der Einnahme (`SupplementCover`), nicht bis Sonntag. Vergessene Haken der letzten sechs Tage lassen sich im
+  Nährstoffblatt nachtragen. Ein Tag nur mit Haken ist kein Esstag.
+- **B12 aus einem Foto zählt nie allein:** erst nach „Steht B12 auf der Packung?“ oder mit abgehaktem Präparat.
+- **Algen und viel Jod:** Das Jod-Feld heißt dann „unklar“, dazu ein ruhiger Hinweis. Grenze 500 µg am Tag; Eisen-Hinweis über 40 mg.
 - **Ergebnis als Teller:** Das Foto teilt sich in sechs Felder, die Überschrift nennt das Stärkste und den leeren Platz. „Was das Foto nicht
   sieht“ (Jodsalz, Drink, Leinöl) füllt Felder mit einem Tipp. Dazu **Vegan-Check** (z. B. Honig, Käse) und Tipp zur Aufnahme.
-- **Tausch-Ideen aus dem Foto** (die KI bevorzugt die Lücken der Woche), mit einem Tipp auf die Einkaufsliste.
+- **Tausch-Ideen aus dem Foto** (auf dem iPhone nach den Lücken der Woche geordnet), mit einem Tipp auf die Einkaufsliste.
 - **Einkaufsliste der Lücken:** Vorschläge aus einer festen, geprüften Liste je Nährstoff, eigene Einträge, teilen
   per Teilen-Menü. Erinnerung am Abend vor dem Einkaufstag.
 - **Verlauf:** vier Wochenteller nebeneinander, der dauerhaft leere Platz ist umrandet; alle Teller nach Tagen, Weg zum vollen Teller
@@ -35,9 +40,11 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 ## Besonderheiten
 - Mindestalter 16, Essstörungs-Hilfe und Gesundheitshinweis aktiv. Kalorien werden nur klein angezeigt, es gibt kein
   Kalorienziel.
-- Ziele angelehnt an DGE/ÖGE/SGE-Referenzwerte für Erwachsene (Jod 150 µg, B12 4 µg, Calcium 1000 mg, unter 19 Jahren
-  1200 mg, Eisen Frauen 15 mg / ab 51 und Männer 11 mg, Omega-3 als ALA 1,1 bis 1,6 g, Protein 0,9 bis 1,2 g je kg).
-  Schwangere bekommen einen Hinweis, die Ziele werden nicht verändert.
+- Ziele angelehnt an die Referenzwerte von DGE und ÖGE (Jod 150 µg, B12 4 µg, Calcium 1000 mg, unter 19 Jahren 1200 mg, Eisen
+  Frauen 16 mg, ab 51 Jahren 14 mg, Männer 11 mg, Protein 1,0 g je kg) und für Omega-3 an US-Werte (ALA 1,1 bis 1,6 g).
+  Schwangerschaft: Eisen 27 mg, Jod 220 µg, B12 4,5 µg, ALA 1,4 g. Stillzeit: 16 mg, 230 µg, 5,5 µg, 1,3 g, Protein 1,2 g je kg.
+  Dazu immer der Rat, das mit Ärztin, Arzt oder Hebamme zu besprechen. Alle Werte stammen aus Suchauszügen, nicht aus den
+  Originalen; eine Fachperson soll sie vor dem Start bestätigen (Quellen in `SOLL.md`).
 - KI-Anleitung: keine Medikamente, keine Eisentabletten, keine Algen als Jodquelle (zu viel Jod möglich).
 
 ## Fotos vor dem Store
@@ -49,7 +56,8 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 ## Bildschirmfotos
 `screenshots.txt`. `-seedDemo YES` ersetzt die Daten der Testfassung durch die Beispielperson und stellt die Uhr der App auf Donnerstag,
 14. Januar 2027, 19:05 Uhr. `-seedStand` wählt den Stand: `leer`, `morgen` (die erste Mahlzeit dieser Woche), `nachher` (mit Abendessen),
-`frei` (Gratis-Fotos aufgebraucht). Weitere: `-shotSalt YES`, `-shotPage reminders|person|settings`, `-scrollTo nutrients|plates|road`.
+`frei` (Gratis-Fotos aufgebraucht), `wochendosis`, `schwanger`, `algen`. Weitere: `-shotSalt YES`, `-shotPage reminders|person|settings`, `-scrollTo nutrients|plates|road`,
+`-shotAlgen YES` (Ergebnis mit Algen und B12-Frage), `-shotOhneKI YES` (ohne Adresse der Auswertung), `-shotBreite 320` (schmales iPhone).
 
 ## Offene Punkte (Niels)
 - Name prüfen (Markenrecht, App Store). „Grünteller“ ist ein Arbeitsname.
@@ -67,14 +75,12 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung gehen erst nach der Zustimmu
 | --- | --- | --- |
 | Foto(s) | bis zu 4 Tellerfotos als JPEG | Auswertung |
 | Beschreibung | nur wenn selbst eingetippt (z. B. „mit Hafermilch“) | Auswertung |
-| `focus` | Namen der Nährstoffe, die diese Woche schwach erfasst sind | Tausch-Ideen auf die Lücke richten |
-| `supplements` | welche Präparate angehakt sind (b12, iodine, algae) | keine Tausch-Ideen für schon gedeckte Nährstoffe |
 | App, Sprache, Region | `vegan`, z. B. `de`, `DE` | Antwortsprache |
 | Geräte-Kennung | zufällige Kennung ohne Namen (Kern) | Missbrauchsschutz am Vermittler |
 
-Nicht gesendet: Gewicht, Alter, Geschlecht, Schwangerschaft, Verlauf, Einkaufsliste. Urteilsfärbend ist keins der
-Felder: `focus` und `supplements` ändern nur die Tausch-Ideen, nicht die geschätzten Nährwerte (steht so in
-`proxy/src/recipes/vegan.ts`). Beleg: `Tests/DataSheetTests.swift` fängt jede Anfrage im Simulator ab und vergleicht
+Nicht gesendet: Gewicht, Alter, Geschlecht, Schwangerschaft, Lücken der Woche, Ergänzungen, Verlauf, Einkaufsliste. Bis 27.12.2026
+gingen Lücken (`focus`) und Ergänzungen (`supplements`) mit; das Rezept nimmt sie für ältere Fassungen weiter an. Die Zustimmung nennt
+jedes Feld sichtbar. Ohne Adresse der Auswertung geht nichts raus, es gibt kein Beispiel als Ergebnis und nichts zählt. Beleg: `Tests/DataSheetTests.swift` fängt jede Anfrage im Simulator ab und vergleicht
 sie Feld für Feld mit dieser Liste (Foto, bis 4 Fotos, Beschreibung, Eintragen ohne Foto sendet nichts). Noch zu prüfen am gebauten Stand (Fassung 3.0): kein Aufruf vor der Zustimmung,
 keiner nach Ablehnung, keine Ortsangaben im Foto.
 

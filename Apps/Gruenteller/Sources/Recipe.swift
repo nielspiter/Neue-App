@@ -54,8 +54,37 @@ enum AppRecipe {
         ),
         minimumAge: 16,
         showsEatingDisorderHelp: true,
-        showsMedicalDisclaimer: true
+        showsMedicalDisclaimer: true,
+        texts: [
+            "error.notConfigured": T("error.notConfigured"),
+            // Nennt sichtbar jedes Feld, das mitgeht (Datenblatt in APP.md).
+            "consent.what.lead": T("consent.what.lead")
+        ]
     )
+
+    /// Ohne Adresse der Auswertung meldet der Kern „Zurzeit nicht möglich“ und zählt nichts. Das Beispiel gibt es nur für
+    /// automatische Bildschirmfotos der Testfassung, nie als Ergebnis zu einem eigenen Foto.
+    @MainActor
+    static func makeCore() -> CoreServices {
+        CoreServices(config: config, paywall: paywall, demoResult: demoResult())
+    }
+
+    static func demoResult(isShot: Bool = UserDefaults.standard.bool(forKey: "shotScan")) -> Data? {
+        #if DEBUG
+        // `-shotOhneKI YES`: So sieht die App ohne Adresse der Auswertung aus.
+        guard isShot, !UserDefaults.standard.bool(forKey: "shotOhneKI") else { return nil }
+        return UserDefaults.standard.bool(forKey: "shotAlgen") ? ScreenshotSupport.withSeaweed(demoData()) : demoData()
+        #else
+        return nil
+        #endif
+    }
+
+    /// Beispiel in der Sprache der App.
+    static func demoData(language: String = FoodWords.appLanguage) -> Data? {
+        let url = Bundle.main.url(forResource: "DemoPlate.\(language)", withExtension: "json")
+            ?? Bundle.main.url(forResource: "DemoPlate", withExtension: "json")
+        return url.flatMap { try? Data(contentsOf: $0) }
+    }
 
     /// Der Kern braucht einen Inhalt; gezeigt wird die eigene Bezahlseite (`PlatePaywall`).
     static let paywall = PaywallContent(
@@ -65,18 +94,13 @@ enum AppRecipe {
         symbol: "camera"
     )
 
-    static func scanConfig(focus: [Nutrient], supplements: [Supplement]) -> ScanFlowConfig {
+    /// Mit dem Foto geht nur mit, was der Nutzer selbst dazuschreibt. Lücken und Ergänzungen sind Gesundheitsangaben und bleiben hier.
+    static func scanConfig() -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
-            descriptionPrompt: T("scan.describe"),
-            context: {
-                var ctx: [String: String] = [:]
-                if !focus.isEmpty { ctx["focus"] = focus.map(\.rawValue).joined(separator: ", ") }
-                if !supplements.isEmpty { ctx["supplements"] = supplements.map(\.rawValue).joined(separator: ", ") }
-                return ctx
-            }
+            descriptionPrompt: T("scan.describe")
         )
     }
 
@@ -114,7 +138,8 @@ enum AppRecipe {
                 id: "pregnant", title: T("q.pregnant.title"), subtitle: T("q.pregnant.sub"),
                 kind: .choice([
                     OnboardingOption("no", title: T("q.pregnant.no")),
-                    OnboardingOption("yes", title: T("q.pregnant.yes")),
+                    OnboardingOption("pregnant", title: T("q.pregnant.pregnant")),
+                    OnboardingOption("breastfeeding", title: T("q.pregnant.breastfeeding")),
                     OnboardingOption("skip", title: T("q.pregnant.skip"))
                 ]),
                 isVisible: { $0["sex"] != "male" }
