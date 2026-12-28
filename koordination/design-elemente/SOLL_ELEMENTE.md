@@ -2,6 +2,8 @@
 
 Gelernt aus Liste 1 (`ELEMENTE_EIGENE.md`) und Liste 2 Teil A (`ELEMENTE_VORBILDER.md`). Fassung 1 ist vorläufig: Die echten App-Store-Bilder der Vorbilder und die Videos des Inhabers kommen noch dazu.
 
+**Achtung Eichung (28.12.2026):** Der Inhaber hält Calendula nur für mittelmäßig bis gut. Die eigenen Beispiele unten zeigen die Richtung, nicht die Spitze. Ein Muster nur übernehmen, wenn es noch deutlich weitergedacht wird.
+
 ## Sechs Regeln für alles
 
 1. **Das Ding selbst ist das Bild.** Straße, Fisch, Blüte, Briefzeile oder Taste trägt die Daten. Ein Schmuckbild neben den Daten zählt nicht.

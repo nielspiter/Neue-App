@@ -5,11 +5,11 @@ Auftrag des Inhabers, 28.12.2026, dauerhaft. Gilt für jede neue und jede besteh
 ## 1. Was der Inhaber unter Top-Design versteht
 
 - **Hochwertig.** Es sieht nach sorgfältiger Handarbeit aus, auf dem Niveau eines Designerpreises. Billig geht nicht.
-- **Kein KI-Look („AI-Slop“).** Was typisch nach KI aussieht, wird abgewertet: Farbverläufe auf Knöpfen und Symbolen, Funkelsterne, Leuchtkugeln, Symbol mit Überschrift und drei Häkchen, überall gleiche runde Karten, beliebige Standardsymbole.
+- **Kein KI-Look („AI-Slop“).** Gemeint ist das, was eine KI gedankenlos als erste Fassung liefert und was Tausende so übernehmen. Der erste Entwurf einer KI ist deshalb nie der fertige. Abgewertet werden zum Beispiel: Farbverläufe auf Knöpfen und Symbolen, Funkelsterne, Leuchtkugeln, Symbol mit Überschrift und drei Häkchen, überall gleiche runde Karten, beliebige Standardsymbole.
 - **Menschlich und originell.** Eine eigene Bildidee, die aus dem Thema der App kommt.
 - **Tolles Benutzererlebnis und Spaß.** Sofort verständlich, angenehm zu bedienen, mit kleinen Momenten, die Freude machen.
 - **Vielseitig.** Ein gutes Element trägt mehrere Aufgaben zugleich, etwa Bild, Messwert und Knopf.
-- **Abwechslung.** Eine gute Idee darf sich innerhalb der App nicht totlaufen.
+- **Abwechslung.** Eine gute Idee darf sich innerhalb der App nicht totlaufen. Ein einziges Motiv (etwa eine Blume) für alles reicht nicht.
 - **Echte Bilder**, wo das Thema sie hergibt.
 - **Ein Guss.** Jede App hat einen stimmigen eigenen Stil, vom Einstieg bis zur Bezahlseite.
 - **Ähnlichkeit ist erlaubt.** Ein Anklang an andere Apps oder an Cal AI in einer Nischen-App ist kein Mangel, wenn das Ergebnis hochwertig, menschlich und originell ist. Grenze: Apple darf die Veröffentlichung deshalb nicht ablehnen.
@@ -19,11 +19,13 @@ Auftrag des Inhabers, 28.12.2026, dauerhaft. Gilt für jede neue und jede besteh
 | App | Urteil | Lehre |
 |---|---|---|
 | Quedo | wirkt billig und etwas nach KI | Weißer Grund, eine Farbe, dünne große Zahl und runder Knopf sind allein nicht hochwertig |
-| Calendula | sehr gut, noch steigerbar | Eine eigene Bildidee trägt die ganze App |
+| Calendula | mittelmäßig bis gut, nicht genial (28.12., zweites Urteil, ersetzt „sehr gut“) | Kein KI-Look, weil eine eigene Idee dahintersteckt. Das allein ist noch keine Spitze. Nicht nur diese eine Blume: mehrere Formen und Einfälle |
 | Estimaro | teilweise gut (Fotos der Fundstücke, Uhren) | Dieselbe Darstellung wiederholt sich zu oft |
 | Pictolex | gut | Echte Fotos machen viel aus |
 
-Prüfer neigen zu guten Noten für schlichte, leere Seiten. Deshalb bekommt jeder Prüfer diese Eichung vorab.
+**Notenskala:** 9 bis 10 = genial, auf Augenhöhe mit den besten Apps der Welt. 7 bis 8 = gut. Calendula steht bei etwa 6,5 bis 7, Quedo bei höchstens 4,5. „Kein KI-Look“ ist die Mindestbedingung, nicht das Ziel.
+
+KI-Prüfer geben zu gute Noten, für schlichte leere Seiten ebenso wie für eine einzelne nette Bildidee. Deshalb bekommt jeder Prüfer diese Eichung vorab, und eigene Bilder werden gemischt mit echten Bildern der Vorbilder bewertet, ohne Hinweis auf die Herkunft.
 
 ## 2. Ablauf für jedes Projekt
 

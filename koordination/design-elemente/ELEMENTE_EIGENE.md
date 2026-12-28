@@ -1,6 +1,8 @@
 # Liste 1: Designelemente der eigenen Apps (28.12.2026)
 
-Zwei unabhängige Prüfer (Claude „Cl“, ChatGPT „CG“) haben alle 58 Apps an je zwölf Bildschirmen bewertet, 1 bis 10, ohne die Noten des anderen zu kennen. Übereinstimmung der App-Noten 0,94 (1 = völlig gleich). Vorgabe an beide war die Eichung des Inhabers (Quedo höchstens 5, Calendula 8 bis 8,5, Pictolex um 8, Estimaro 5,5 bis 6,5); die Noten dieser vier sind deshalb kein unabhängiges Ergebnis. Viele Bilder sind von Ende November; neuere Baustände können besser sein.
+Zwei unabhängige Prüfer (Claude „Cl“, ChatGPT „CG“) haben alle 58 Apps an je zwölf Bildschirmen bewertet, 1 bis 10, ohne die Noten des anderen zu kennen. Übereinstimmung der App-Noten 0,94 (1 = völlig gleich). Vorgabe an beide war die erste Eichung des Inhabers (Quedo höchstens 5, Calendula 8 bis 8,5, Pictolex um 8, Estimaro 5,5 bis 6,5); die Noten dieser vier sind deshalb kein unabhängiges Ergebnis. Viele Bilder sind von Ende November; neuere Baustände können besser sein.
+
+**Neu geeicht (28.12.2026):** Der Inhaber hält Calendula nur für mittelmäßig bis gut. Damit waren alle oberen Noten zu hoch. Die Spalte „Neu“ rechnet die Prüfernoten gleichmäßig um (Calendula 8,4 wird 6,8, Quedo 4,6 wird 4,5). Das ist eine vorläufige Umrechnung, keine neue Prüfung. Die Einzelnoten in Abschnitt B sind nicht umgerechnet: Reihenfolge gilt, Höhe nicht.
 
 Noten sind Urteile von KI-Prüfern, keine Messung an Nutzern.
 
@@ -8,66 +10,66 @@ Noten sind Urteile von KI-Prüfern, keine Messung an Nutzern.
 
 Auftrag an die Prüfer: `docs/qualitaet/gegenlesen/eingabe/design-elemente-auftrag.md`.
 
-| Platz | App | Gesamt | Claude | ChatGPT |
-|--:|---|--:|--:|--:|
-| 1 | Finmetra | 8,4 | 8,4 | 8,5 |
-| 2 | Calendula | 8,4 | 8,4 | 8,3 |
-| 3 | Etavo | 8,3 | 8,5 | 8,1 |
-| 4 | Valtago | 8,2 | 8,3 | 8,0 |
-| 5 | Gradino | 8,2 | 8,4 | 8,0 |
-| 6 | Pictolex | 8,1 | 8,0 | 8,1 |
-| 7 | Lapio | 8,1 | 8,1 | 8,1 |
-| 8 | Zapuno | 7,7 | 7,7 | 7,8 |
-| 9 | ManuLinea | 7,6 | 7,4 | 7,7 |
-| 10 | Homevia | 7,6 | 7,7 | 7,6 |
-| 11 | Folenda | 7,6 | 8,0 | 7,3 |
-| 12 | Tintono | 7,5 | 8,1 | 7,0 |
-| 13 | FotoSaldo | 7,5 | 7,7 | 7,4 |
-| 14 | Fonotinta | 7,5 | 7,6 | 7,3 |
-| 15 | Spurenfrei | 7,4 | 7,2 | 7,6 |
-| 16 | NotaVolta | 7,4 | 7,4 | 7,3 |
-| 17 | Sepalio | 7,3 | 7,0 | 7,6 |
-| 18 | Rondaro | 7,3 | 7,3 | 7,3 |
-| 19 | Pakuno | 7,2 | 7,6 | 6,9 |
-| 20 | LimitBell | 7,0 | 7,2 | 6,7 |
-| 21 | Belego | 7,0 | 7,2 | 6,9 |
-| 22 | Alternio | 6,9 | 6,7 | 7,2 |
-| 23 | VentoMap | 6,8 | 6,8 | 6,9 |
-| 24 | TensiNote | 6,8 | 7,0 | 6,7 |
-| 25 | Restlos | 6,8 | 6,4 | 7,1 |
-| 26 | Avinota | 6,7 | 7,0 | 6,5 |
-| 27 | Lucevia | 6,6 | 7,0 | 6,2 |
-| 28 | Murento | 6,2 | 5,9 | 6,5 |
-| 29 | Margino | 6,1 | 5,6 | 6,7 |
-| 30 | Stilfaden | 6,0 | 6,0 | 6,0 |
-| 31 | Estimaro | 6,0 | 5,9 | 6,1 |
-| 32 | PlanDuo | 5,8 | 5,8 | 5,8 |
-| 33 | Listinta | 5,7 | 5,3 | 6,1 |
-| 34 | Rasenrat | 5,6 | 5,3 | 6,0 |
-| 35 | Grünteller | 5,6 | 5,1 | 6,0 |
-| 36 | Etapio | 5,4 | 5,6 | 5,2 |
-| 37 | Setfolio | 5,3 | 4,9 | 5,8 |
-| 38 | Leichtraum | 5,2 | 5,4 | 5,0 |
-| 39 | Briefklar | 5,2 | 5,0 | 5,4 |
-| 40 | Lächelcheck | 5,1 | 4,8 | 5,4 |
-| 41 | Metriva | 5,0 | 4,9 | 5,1 |
-| 42 | Kilovia | 5,0 | 5,0 | 5,1 |
-| 43 | Klarilo | 4,9 | 5,3 | 4,5 |
-| 44 | Entdeckerfuchs | 4,9 | 4,5 | 5,3 |
-| 45 | Aspekta | 4,9 | 5,1 | 4,8 |
-| 46 | Restitu | 4,7 | 4,9 | 4,6 |
-| 47 | Trinota | 4,6 | 4,2 | 5,0 |
-| 48 | Quedo | 4,6 | 4,6 | 4,5 |
-| 49 | Pfotencheck | 4,6 | 4,6 | 4,7 |
-| 50 | Haarbild | 4,6 | 4,5 | 4,7 |
-| 51 | Formwerk | 4,5 | 4,3 | 4,8 |
-| 52 | Farbsaison | 4,5 | 4,5 | 4,5 |
-| 53 | TintaTempo | 4,4 | 4,5 | 4,2 |
-| 54 | Menüwahl | 4,3 | 4,0 | 4,6 |
-| 55 | Ketoblick | 4,3 | 3,9 | 4,6 |
-| 56 | Kalorama | 4,2 | 3,9 | 4,5 |
-| 57 | Etikami | 4,2 | 4,0 | 4,5 |
-| 58 | Habgut | 4,1 | 3,8 | 4,5 |
+| Platz | App | Neu | Gesamt alt | Claude | ChatGPT |
+|--:|---|--:|--:|--:|--:|
+| 1 | Finmetra | 6,8 | 8,4 | 8,4 | 8,5 |
+| 2 | Calendula | 6,8 | 8,4 | 8,4 | 8,3 |
+| 3 | Etavo | 6,7 | 8,3 | 8,5 | 8,1 |
+| 4 | Valtago | 6,7 | 8,2 | 8,3 | 8,0 |
+| 5 | Gradino | 6,7 | 8,2 | 8,4 | 8,0 |
+| 6 | Pictolex | 6,6 | 8,1 | 8,0 | 8,1 |
+| 7 | Lapio | 6,6 | 8,1 | 8,1 | 8,1 |
+| 8 | Zapuno | 6,4 | 7,7 | 7,7 | 7,8 |
+| 9 | ManuLinea | 6,3 | 7,6 | 7,4 | 7,7 |
+| 10 | Homevia | 6,3 | 7,6 | 7,7 | 7,6 |
+| 11 | Folenda | 6,3 | 7,6 | 8,0 | 7,3 |
+| 12 | Tintono | 6,3 | 7,5 | 8,1 | 7,0 |
+| 13 | FotoSaldo | 6,3 | 7,5 | 7,7 | 7,4 |
+| 14 | Fonotinta | 6,3 | 7,5 | 7,6 | 7,3 |
+| 15 | Spurenfrei | 6,2 | 7,4 | 7,2 | 7,6 |
+| 16 | NotaVolta | 6,2 | 7,4 | 7,4 | 7,3 |
+| 17 | Sepalio | 6,1 | 7,3 | 7,0 | 7,6 |
+| 18 | Rondaro | 6,1 | 7,3 | 7,3 | 7,3 |
+| 19 | Pakuno | 6,1 | 7,2 | 7,6 | 6,9 |
+| 20 | LimitBell | 6,0 | 7,0 | 7,2 | 6,7 |
+| 21 | Belego | 6,0 | 7,0 | 7,2 | 6,9 |
+| 22 | Alternio | 5,9 | 6,9 | 6,7 | 7,2 |
+| 23 | VentoMap | 5,8 | 6,8 | 6,8 | 6,9 |
+| 24 | TensiNote | 5,8 | 6,8 | 7,0 | 6,7 |
+| 25 | Restlos | 5,8 | 6,8 | 6,4 | 7,1 |
+| 26 | Avinota | 5,8 | 6,7 | 7,0 | 6,5 |
+| 27 | Lucevia | 5,7 | 6,6 | 7,0 | 6,2 |
+| 28 | Murento | 5,5 | 6,2 | 5,9 | 6,5 |
+| 29 | Margino | 5,4 | 6,1 | 5,6 | 6,7 |
+| 30 | Stilfaden | 5,3 | 6,0 | 6,0 | 6,0 |
+| 31 | Estimaro | 5,3 | 6,0 | 5,9 | 6,1 |
+| 32 | PlanDuo | 5,2 | 5,8 | 5,8 | 5,8 |
+| 33 | Listinta | 5,2 | 5,7 | 5,3 | 6,1 |
+| 34 | Rasenrat | 5,1 | 5,6 | 5,3 | 6,0 |
+| 35 | Grünteller | 5,1 | 5,6 | 5,1 | 6,0 |
+| 36 | Etapio | 5,0 | 5,4 | 5,6 | 5,2 |
+| 37 | Setfolio | 4,9 | 5,3 | 4,9 | 5,8 |
+| 38 | Leichtraum | 4,9 | 5,2 | 5,4 | 5,0 |
+| 39 | Briefklar | 4,9 | 5,2 | 5,0 | 5,4 |
+| 40 | Lächelcheck | 4,8 | 5,1 | 4,8 | 5,4 |
+| 41 | Metriva | 4,7 | 5,0 | 4,9 | 5,1 |
+| 42 | Kilovia | 4,7 | 5,0 | 5,0 | 5,1 |
+| 43 | Klarilo | 4,7 | 4,9 | 5,3 | 4,5 |
+| 44 | Entdeckerfuchs | 4,7 | 4,9 | 4,5 | 5,3 |
+| 45 | Aspekta | 4,7 | 4,9 | 5,1 | 4,8 |
+| 46 | Restitu | 4,6 | 4,7 | 4,9 | 4,6 |
+| 47 | Trinota | 4,5 | 4,6 | 4,2 | 5,0 |
+| 48 | Quedo | 4,5 | 4,6 | 4,6 | 4,5 |
+| 49 | Pfotencheck | 4,5 | 4,6 | 4,6 | 4,7 |
+| 50 | Haarbild | 4,5 | 4,6 | 4,5 | 4,7 |
+| 51 | Formwerk | 4,4 | 4,5 | 4,3 | 4,8 |
+| 52 | Farbsaison | 4,4 | 4,5 | 4,5 | 4,5 |
+| 53 | TintaTempo | 4,4 | 4,4 | 4,5 | 4,2 |
+| 54 | Menüwahl | 4,3 | 4,3 | 4,0 | 4,6 |
+| 55 | Ketoblick | 4,3 | 4,3 | 3,9 | 4,6 |
+| 56 | Kalorama | 4,3 | 4,2 | 3,9 | 4,5 |
+| 57 | Etikami | 4,3 | 4,2 | 4,0 | 4,5 |
+| 58 | Habgut | 4,2 | 4,1 | 3,8 | 4,5 |
 
 ## B. Je Zweck: was heraussticht, was abfällt
 
