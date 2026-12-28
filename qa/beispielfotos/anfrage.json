@@ -434,6 +434,206 @@
   {
    "name": "w1-katze",
    "search": "cat window sill curtain plant unsplash"
+  },
+  {
+   "name": "w2-wohnzimmer",
+   "search": "living room sofa haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-wohnzimmer-b",
+   "search": "\"living room\" unsplash haslicense:unrestricted"
+  },
+  {
+   "name": "w2-schlafzimmer",
+   "search": "bedroom interior haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-schlafzimmer-b",
+   "search": "bedroom unsplash haslicense:unrestricted"
+  },
+  {
+   "name": "w2-badezimmer",
+   "search": "bathroom interior haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-badezimmer-b",
+   "search": "bathroom bathtub haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-schreibtisch",
+   "search": "desk laptop unsplash haslicense:unrestricted"
+  },
+  {
+   "name": "w2-schreibtisch-b",
+   "search": "workspace desk haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-obst",
+   "search": "fruit bowl haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-obst-b",
+   "search": "fruits unsplash haslicense:unrestricted"
+  },
+  {
+   "name": "w2-gemuese",
+   "search": "vegetables unsplash haslicense:unrestricted"
+  },
+  {
+   "name": "w2-kochen",
+   "search": "\"cutting board\" vegetables haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-backen",
+   "search": "baking ingredients haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-backen-b",
+   "search": "flour eggs haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-garten",
+   "search": "gardening tools haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-garten-b",
+   "search": "\"watering can\" haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-werkzeug",
+   "search": "workshop tools haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-werkzeug-b",
+   "search": "hand tools hammer haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-strand",
+   "search": "beach umbrella haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-strand-b",
+   "search": "beach chairs haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-berge",
+   "search": "mountain lake unsplash haslicense:unrestricted"
+  },
+  {
+   "name": "w2-wald",
+   "search": "forest mushroom haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-bauernhof",
+   "search": "farm cows barn haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-bauernhof-b",
+   "search": "farm tractor field haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-hafen",
+   "search": "harbor boats haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-flughafen",
+   "search": "airplane airport haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-auto",
+   "search": "car interior haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-auto-b",
+   "search": "dashboard steering haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-fahrrad",
+   "search": "bicycle unsplash haslicense:unrestricted"
+  },
+  {
+   "name": "w2-spielzeug",
+   "search": "wooden toys haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-spielzeug-b",
+   "search": "toys children room haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-musik",
+   "search": "guitar piano haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-klassenzimmer",
+   "search": "classroom haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-bibliothek",
+   "search": "library books unsplash haslicense:unrestricted"
+  },
+  {
+   "name": "w2-waesche",
+   "search": "laundry room haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-park",
+   "search": "park bench haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-camping",
+   "search": "tent camping unsplash haslicense:unrestricted"
+  },
+  {
+   "name": "w2-winter",
+   "search": "snow cabin haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-reise",
+   "search": "travel map camera haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-altstadt",
+   "search": "bridge river town haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-naehen",
+   "search": "sewing scissors haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-malen",
+   "search": "paint brushes haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-tisch",
+   "search": "table setting haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-kamin",
+   "search": "fireplace haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-baustelle",
+   "search": "construction crane haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-picknick",
+   "search": "picnic basket haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-balkon",
+   "search": "patio chairs haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-fruehstueck",
+   "search": "breakfast table haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-blumenladen",
+   "search": "flower shop haslicense:unrestricted -painting -engraving -drawing"
+  },
+  {
+   "name": "w2-baeckerei",
+   "search": "bakery bread haslicense:unrestricted -painting -engraving -drawing"
   }
  ]
 }
