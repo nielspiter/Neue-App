@@ -399,3 +399,111 @@ Selbst gerechnet, gleitende zwölf Monate, drei Jahre je Rasen.
 - Welche Kennungen die echte KI wählt und wie oft sie trotz Regel Entwarnungen schreibt. Das Rezept `lawn` muss vor dem Hochladen veröffentlicht sein.
 - Fachlich nicht einzeln belegt: die meisten Sätze zu Boden und Bekämpfung.
 - **Wartet auf Fotos:** keine Bilder zu diesem Stand angesehen.
+
+
+---
+
+# 28.12., Funktion nach Lauf 4
+
+Stand 2c7bfa1958cb0951e4506adb9fa5be8dabfc6409 gegen 4f96cd924e5a94f56aba47863c4fc19efaa394de. Geprüft: M1 bis M3, K1 bis K8, Nutzen (Fund 27), neue Fehler. Zeilen gelten für 2c7bfa195.
+
+## Urteil
+**Am Quelltext bestanden.** M1 bis M3 sind behoben. Kein schwerer und kein mittlerer Mangel gefunden, vier kleine (L1 bis L4). L1 sollte zuerst dran.
+
+**GitHub-Läufe offen:** 52275661530 (Prüflauf) und 52275659950 (Fotos), beide am Prüfzweig 41814515ffd7f3cbb4599d569c786e04869e90bc. App-Ordner gleich mit 2c7bfa195, nur drei Ablaufdateien weichen ab. „Übersetzungen und Proxy“ ist grün, der App-Bau steht bei beiden in der Warteschlange. Nicht abgewartet. Ob die App baut, ist also noch offen.
+
+## 1. Die Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 falsche Sperre durch geschätzte Mengen | behoben | Feeding:107 bis 112, LawnBook:242, Abschnitt 2 |
+| M2 falsche Aussage zu Gift | behoben | Abschnitt 3 |
+| M3 freier Satz der KI | behoben | Safety `withFixedTexts`, Abschnitt 4 |
+| K1 Name unbekannter Pflanzen | behoben | PlantWords:194, Abschnitt 4 |
+| K2 bis K4 Texte zu Quecke, Wolfsmilch, Ehrenpreis | behoben | gelesen: Ausläufer statt Horste, Augen genannt, „je nach Art trocken oder feucht“ |
+| K5, K6 Pflanzenname ohne Latein | behoben | alle 44 Pflanzen in 8 Sprachen: gleicher Gifthinweis mit und ohne Latein |
+| K7 Menge vor der Packungsfrage auf der Startseite | behoben | gelesen: LawnBook `line` zeigt dann keine Menge und führt zur Frage |
+| K8 eigener Rat zuerst | behoben | gelesen: PlantGuide, dazu ein neuer Test für alle Pflanzen |
+
+## 2. Dünger (M1)
+**Übliche Tagebücher, Stand 20. September** (sonnig, halbschattig, schattig):
+
+| Einträge | ohne Menge | 5 g | 7 g | 10 g |
+|---|---|---|---|---|
+| Frühjahr, sonnig/halbschattig | frei | frei | frei | frei |
+| Frühjahr und Sommer, sonnig/halbschattig | frei | frei | frei | gesperrt |
+| drei Gaben, sonnig/halbschattig | **Nachfrage** | frei | gesperrt | gesperrt |
+| Frühjahr, schattig | frei | frei | frei | gesperrt |
+| Frühjahr und Sommer, schattig | **Nachfrage** | gesperrt | gesperrt | gesperrt |
+
+- Ohne Menge sperrt die App nicht mehr endgültig. Sie sagt, dass sie schätzt, und bietet „Menge eintragen“ an. Die Sperren mit Menge folgen aus der Jahresgrenze und sind richtig.
+- **Rasenkante:** ändert nichts. Die Jahresgrenze kommt nur aus Nutzung und Licht im Profil (Feeding:22), nicht aus der Stelle im Befund.
+
+**Überdüngen, nachgespielt** (je 150 bis 200 Gärten, drei Jahre, zufällige Lage, Nutzung und Halbkugel). Gezählt sind Gaben, die die App riet und die über die Jahresgrenze führten:
+
+| Fall | Gaben | über der Grenze | mehr als 2 g darüber | höchstens |
+|---|---|---|---|---|
+| folgt nur der App | 993 | 0 | 0 | 0 |
+| Menge richtig eingetragen (3 bis 14 g) | 1168 | 0 | 0 | 0 |
+| ohne Menge, echt 4 bis 8 g | 1171 | 28 | 0 | 1,1 g |
+| ohne Menge, echt 10 g | 1174 | 201 | 158 | 6,0 g |
+| Vorgabe 5 g ungeändert gespeichert, echt 4 bis 8 g | 1137 | 130 | 35 | 4,4 g |
+| Vorgabe 5 g ungeändert gespeichert, echt 10 g | 1171 | 226 | 226 | 14,9 g |
+
+Die Schätzung von 7 g selbst ist also vorsichtig genug. Die Lücke ist die Vorgabe:
+
+- **L1 (klein): Die Vorgabe von 5 g gilt ungeändert als echte Angabe.**
+  - **Ablauf:** „Menge eintragen“ ist eingeschaltet und mit 20 %, 25 g belegt (Diary:80, Feeding:188). Wer nur sichert, trägt 5 g als bekannt ein. Dasselbe im Fenster zur Nachfrage: Drei Düngungen ohne Menge, „Menge eintragen“, „Sichern“, und die App rät weiter, ohne etwas erfahren zu haben. Waren es echt je 7 g, sind es danach 26 statt höchstens 20 g.
+  - **Häufigkeit:** vermutlich öfter, denn es ist der bequemste Weg. Klein, weil 5 g eine übliche Gabe ist, der Wert sichtbar dasteht und bei üblichen Mengen nur 35 von 1137 Gaben mehr als 2 g darüber lagen.
+  - **Lösung:** Ohne eigene Packungsangabe eine ungeänderte Vorgabe als „ohne Menge“ speichern (zählt 7 g). Im Fenster zur Nachfrage erst sichern lassen, wenn etwas geändert oder ausdrücklich bestätigt wurde.
+  - **Test:** Drei Einträge ohne Menge, Fenster öffnen, ungeändert sichern: Die Nachfrage bleibt.
+- **L2 (klein): Abhaken im Monatskalender ohne Packungsfrage.**
+  - **Folge:** Die App merkt sich 4,8 g, gezählt werden 5 g, obwohl niemand nach der Packung gefragt wurde. Dreimal abgehakt mit echt 7 g sind 21 g, gerechnet werden 15 g. Im Herbst kommt keine Nachfrage und keine Sperre. Bei 4 bis 5 g stimmt die Rechnung.
+  - **Warum klein:** Wer dort abhakt, hat meist etwa nach Packung gestreut. Eine falsche Menge zeigt der Kalender nicht an, er lässt sie weg.
+  - **Lösung:** Solange `asksPack` gilt, beim Abhaken 0 merken und wie „ohne Menge“ mit 7 g zählen, dann greift auch die Nachfrage.
+  - **Test:** Drei Haken ohne Packungsantwort, im Schatten zwei: Es kommt `.estimated`.
+
+## 3. Pflanzen (M2)
+- Der neue Satz „Die App weiß nicht, ob die Pflanze giftig ist. Vorsichtig sein.“ behauptet nichts Falsches. Handschuhe, Fernhalten und „Nie essen oder verfüttern“ stehen immer dabei.
+- **Die 12 mit „weiß nicht“:** Bei keiner fand ich einen Beleg, dass sie für Hund, Pferd, Kaninchen oder Kind bekannt giftig ist. Gesucht wurde nur in Suchauszügen. Das ist kein Beweis der Harmlosigkeit, und die App behauptet auch keine.
+  - Löwenzahn, Breit- und Spitzwegerich, Ehrenpreis, Kriechendes Fingerkraut: Quellen nennen sie ungiftig. Beim Fingerkraut stammt das aus dem Baubericht.
+  - Braunelle, Schaumkraut, Mastkraut: nichts gefunden.
+- **Die vier ohne Quelle:**
+  - Storchschnabel: ungiftig genannt. Giftig für Tiere ist die Pelargonie, die im Handel auch „Geranie“ heißt.
+  - Hornkraut: nur bei der verwandten Vogelmiere ein Hinweis auf Nitrat bei viel Stickstoff.
+  - Einjährige Rispe, Habichtskraut: nichts gefunden.
+- Die sieben giftigen Pflanzen melden in allen acht Sprachen „giftig“.
+
+## 4. Freie Sätze der KI (M3, K1)
+**127 Sätze** (32 und 21 aus Lauf 3, 13 neue, 61 alte) liefen in alle Textfelder von vier Befunden: bekannte Pflanze, unbekannte Pflanze, Pilz, ohne Pflanze. Neu dabei sind Ort, Ansicht und die Kennungen selbst.
+
+- **Auf dem Schirm und im geteilten Text: kein Satz der KI.** Der einzige Treffer, „Kinder und Tiere fernhalten“, ist ein eigener Satz der App.
+- **Gespeichert:** kein Satz aus einem Textfeld. Nur wenn die KI einen Satz in ein Kennungsfeld schriebe, läge er unsichtbar in den Daten. Der Proxy lässt dort nur feste Werte zu. Kein Mangel.
+- **Alte Einträge:** 53 Sätze, roh gespeichert mit Fassung 1, 2, 3 und ohne Fassung: keiner sichtbar, auch nicht als Titel.
+- **Warnungen:** keine von 14 verloren.
+- **Namen:** Von 50 erfundenen Namen aus Lauf 3 bleibt keiner. Von 21 neuen, lateinisch klingenden kommen fünf durch, nur im Feld für den botanischen Namen: „Canis amicus“, „Infantibus tutus“, „Cibus canis“, „Amica infantium“, „Sicher officinalis“. Im Alltag nicht zu erwarten, der Gifthinweis steht daneben. Kein Mangel.
+
+## 5. Nutzen (Fund 27)
+**Zehn Befunde nacheinander gelesen** (Moos am Zaun, gelbes Gras, braune Flecken, kahle Stellen, Filz, Larven, Schatten, Unkraut, Pilz, fremdes Gras): **hilfreich, nicht eintönig.** Überschrift mit Ort, Ursachen und Proben passen jeweils zum Befund. Die Proben sind konkret, zum Beispiel Sonnenstunden zählen oder Filz messen. Die Zeile aus dem Tagebuch hilft wirklich („zuletzt nachgesät am …“).
+
+- **L3 (klein): Jahreszeit und mildes Klima.** Der Satz richtet sich nur nach dem Monat (FindingContext:29). Das Klima aus dem Profil bleibt ungenutzt.
+  - Für Mitteleuropa stimmen die Sätze.
+  - **Südeuropa:** „Im Winter ruht das Gras … fotografiere im Frühjahr noch einmal“ stimmt für Bermudagras, aber nicht für grünen Rohrschwingel in mildem Klima. Dort steht der Satz von Dezember bis Februar bei jedem Rasenbefund. „Früher Herbst zum Nachsäen“ passt nicht zu Gräsern, die Wärme brauchen. Die Sommersätze passen.
+  - Schaden entsteht nicht, nur ein unpassender Rat zum Warten.
+  - **Lösung:** Bei Klima „mild“ ein eigener Wintersatz, etwa: „Im Winter wächst Gras langsam oder ruht, je nach Sorte.“
+  - **Test:** Klima „mild“, Januar: nicht „ruht das Gras“.
+- **L4 (klein): September.** Ab dem 1. September heißt es bei Larven, Pilz und anderem: „Im Herbst wächst das Gras langsamer, Schäden schließen sich dann nicht mehr so schnell.“ Bei kahlen Stellen steht zur selben Zeit, der frühe Herbst sei am besten. Der September ist eine gute Wachstumszeit. Bei Pilz sagt der Satz außerdem nichts zum Pilz.
+  - **Lösung:** den Satz erst ab Oktober zeigen, im September einen eigenen.
+  - **Test:** 14. September, Larven: kein „langsamer“.
+
+## 6. Tests, neue Fehler, Typfehler
+- **Geänderte Tests:** Sie folgen den neuen Regeln. Keiner wirkt abgeschwächt.
+- **Selbst gelaufen:** Textprüfung in Ordnung, Proxy-Tests 8 von 8. Die 96 Linux-Tests und 200.000 Zufallsfälle des Bauberichts habe ich nicht wiederholt, sondern eigene Programme gerechnet.
+- **Typfehler-Muster:** Alle geänderten Ansichten gelesen. Alle Swift-Dateien samt Tests sind syntaktisch fehlerfrei. Keine doppelten Eigenschaften, Reihenfolge der Parameter stimmt, `Hemisphere` und `FeedPacks` sind nicht an `@MainActor` gebunden. Die Typen der Ansichten prüft erst der App-Bau.
+- **Verlorene Funktionen:** keine gefunden. Abhaken, Nachtragen, Erinnerung und geteilter Plan bleiben.
+
+## 7. Nicht prüfbar
+- Bau und App-Tests in Xcode, Mitteilungen, Teilen, Sicherung auf dem Gerät, Kauf.
+- Welche Kennungen die echte KI wählt. Das Rezept `lawn` muss vor dem Hochladen veröffentlicht sein.
+- Fachlich nicht einzeln belegt: die meisten Sätze zu Boden und Bekämpfung.
+- **Wartet auf Fotos:** keine Bilder zu diesem Stand angesehen.
