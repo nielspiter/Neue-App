@@ -142,6 +142,44 @@ final class PlantTextTests: XCTestCase {
         }
     }
 
+    /// V2: Auch der Rest nach dem Gift-Satz entfällt; ein Unterschied davor bleibt.
+    func testLookalikeDropsWhatRefersToPoison() {
+        for (text, left) in [("The toxic one has spotted leaves; this one does not.", ""), ("Der giftige hat Flecken. Diese hier nicht.", ""),
+                             ("Blätter schmaler; der giftige hat Flecken. Diese hier nicht.", "Blätter schmaler"), ("Rote Stiele. Behaarte Blätter.", "Rote Stiele. Behaarte Blätter.")] {
+            var item = plant("medium", Toxicity(humans: .unknown, dogs: .unknown, cats: .unknown, note: "", source: ""))
+            item.lookalikes = [Lookalike(commonName: "X", botanicalName: "", difference: text)]
+            XCTAssertEqual(item.shown.lookalikes.first?.difference, left, text)
+        }
+    }
+
+    /// V3: Verarbeiten, Süßes und Linderndes, in allen Feldern; Duft, Pflege und Spritz-Wartezeit bleiben.
+    func testProcessingAndSoothingAreHidden() {
+        for line in ["Aus den Früchten kocht man Konfitüre.", "The fruit makes a fine syrup.", "Les baies donnent une bonne confiture.", "Con los frutos se hace mermelada.",
+                     "Con i frutti si fa la marmellata.", "Com os frutos faz-se compota.", "Van de bessen maakt men jam.", "Z owoców robi się dżem.",
+                     "Der Saft beruhigt die Haut.", "Relieves skin and minor burns.", "Früchte können geerntet werden."] {
+            for rule in [PlantText.Rule.uncertain, .certain(allSafe: true), .doctor] { XCTAssertEqual(PlantText.shown(line, rule), "", line) }
+        }
+        XCTAssertEqual(PlantText.shown("Früchte klein, rot und süß.", .uncertain), "")
+        for line in ["Blüten weiß mit süßem Duft.", "Flowers with a sweet scent.", "Podłoże zupełnie suche."] { XCTAssertEqual(PlantText.shown(line, .uncertain), line) }
+        XCTAssertEqual(PlantText.shown("Nach dem Spritzen zwei Wochen nicht ernten.", .doctor), "Nach dem Spritzen zwei Wochen nicht ernten.")
+    }
+
+    /// Eine Pflanze mit fester Uhr: Gießtag, zwei Nachfragen, eine Dünge-Erinnerung; im Winter wartet das Düngen bis März.
+    func testOnePlantPlan() {
+        let calendar = vienna
+        func plan(_ now: Date) -> [Watering.PlannedReminder] {
+            let plant = Watering.ReminderPlant(name: "P1", waterAnchor: now, waterEveryDays: 3, fertilizeAnchor: now, fertilizeEveryDays: 14, winterPause: true)
+            return Watering.plannedReminders([plant], hour: 8, now: now, region: "AT", calendar: calendar)
+        }
+        let bodies = [T("rem.water", "P1"), T("rem.water.again", "P1"), T("rem.water.again", "P1"), T("rem.fertilize", "P1")]
+        let summer = plan(date(2026, 6, 10)), winter = plan(date(2026, 12, 28))
+        XCTAssertEqual(summer.map(\.body), bodies)
+        XCTAssertEqual(winter.map(\.body), bodies)
+        XCTAssertEqual(summer.map { calendar.startOfDay(for: $0.date) }, [date(2026, 6, 13), date(2026, 6, 14), date(2026, 6, 15), date(2026, 6, 24)].map { calendar.startOfDay(for: $0) })
+        XCTAssertEqual(winter.map { calendar.startOfDay(for: $0.date) }, [date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 2), date(2027, 3, 1)].map { calendar.startOfDay(for: $0) })
+        XCTAssertEqual(Set(summer.map(\.id)).count, 4)
+    }
+
     /// T3, T4: Eine verneinte Folge ist keine Warnung; „verträglich“ und „nicht reizend“ sind Entwarnungen.
     func testDeniedHarmIsNoWarning() {
         for line in ["Keine Vergiftungen bekannt.", "Reizt die Haut nicht.", "Verursacht keine Reizungen.", "No causa problemas.", "The sap does not irritate skin.",
@@ -184,11 +222,11 @@ final class PlantTextTests: XCTestCase {
     func testDoctorKeepsItsAdvice() {
         for line in ["Harmlose Alterung.", "Weiße Tierchen an der Blattunterseite.", "Schnecken haben Löcher gefressen.", "Slugs have eaten the leaves.",
                      "Wunden mit Holzkohle bestäuben.", "Klinge mit Haushaltsspiritus abwischen.", "Etwas haushaltsübliches Spülmittel ins Wasser geben.",
-                     "Add a drop of household soap.", "Bissspuren von einer Katze.", "Caterpillars eat the leaves at night.", "Behandelte Früchte nicht essen.", "Le meilleur remède est de moins arroser."] + careLines {
+                     "Add a drop of household soap.", "Bissspuren von einer Katze.", "Caterpillars eat the leaves at night.", "Something is eating the leaves at night.", "Schwarzer Kot auf den Blättern.", "Behandelte Früchte nicht essen.", "Le meilleur remède est de moins arroser."] + careLines {
             XCTAssertEqual(PlantText.shown(line, .doctor), line)
         }
         for line in ["Ungiftig für Katzen.", "Eine gute Wahl für Haushalte mit Kindern.", "Safe for pets.", "Die Blätter sind essbar.",
-                     "Bissspuren von einer Katze, für sie harmlos.", "You can still eat the healthy leaves.", "Healthy fruit is fine to eat.",
+                     "Bissspuren von einer Katze, für sie harmlos.", "You can still eat the healthy leaves.", "Healthy fruit is fine to eat.", "Healthy leaves can still be harvested.", "Kot może ją podgryzać.",
                      "Gesunde Blätter können Sie weiter essen.", "Vous pouvez manger les feuilles saines."] {
             XCTAssertEqual(PlantText.shown(line, .doctor), "", line)
         }
@@ -202,7 +240,7 @@ final class PlantTextTests: XCTestCase {
         for line in ["Ungiftig für Katzen.", "Giftig für Katzen.", "Von Kindern fernhalten.", "You can still eat the healthy leaves."] {
             XCTAssertEqual(answer(line).cautionKey, "tox.unsure", line)
         }
-        for line in ["Haushaltsspiritus nehmen.", "Weniger gießen.", "Harmlose Alterung."] { XCTAssertNil(answer(line).cautionKey, line) }
+        for line in ["Something is eating the leaves at night.", "Schwarzer Kot auf den Blättern.", "Zu viel Dünger ist giftig für die Wurzeln.", "Fluoride toxicity.", "Haushaltsspiritus nehmen.", "Weniger gießen.", "Harmlose Alterung."] { XCTAssertNil(answer(line).cautionKey, line) }
     }
 
     // MARK: K1

@@ -92,6 +92,14 @@ final class FlowTests: XCTestCase {
 
     // MARK: Erinnerungen
 
+    /// Eine Pflanze, alle drei Tage gießen: ein Gießtag, zwei Nachfragen und dazu genau eine Dünge-Erinnerung, jede an einem eigenen Tag.
+    /// Nichts doppelt. Die Tage selbst prüft `testOnePlantPlan` in PlantTextTests mit fester Uhr.
+    private func assertOnePlantPlan(_ center: FakeCenter, line: UInt = #line) throws {
+        let plan = center.days.compactMap { center.pending[$0] }.sorted { $0.date < $1.date }
+        XCTAssertEqual(plan.map { $0.body }, [T("rem.water", "P1"), T("rem.water.again", "P1"), T("rem.water.again", "P1"), T("rem.fertilize", "P1")], line: line)
+        XCTAssertEqual(Set(plan.map { Calendar.current.startOfDay(for: $0.date) }).count, plan.count, line: line)
+    }
+
     /// M2: Beim ersten Sichern abgelehnt, später in iOS erlaubt: Beim nächsten Öffnen ist alles geplant, auch die Nachkontrolle.
     func testAllowingLaterTurnsRemindersOn() async throws {
         let context = try memory(), defaults = try settings(), center = FakeCenter(.none)
@@ -106,7 +114,7 @@ final class FlowTests: XCTestCase {
         await Watering.refresh(context: context, center: center, defaults: defaults)
         XCTAssertTrue(defaults.bool(forKey: Household.remindersKey))
         XCTAssertFalse(defaults.bool(forKey: Household.blockedKey), "Der Hinweis verschwindet")
-        XCTAssertEqual(center.days.count, 3)
+        try assertOnePlantPlan(center)
         XCTAssertNotNil(center.pending[DoctorCase.reminderID(4)])
 
         // Wieder verboten: Schalter aus, Wunsch bleibt; danach erneut erlaubt.
@@ -143,7 +151,8 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(center.pending.isEmpty, "Schalter aus")
         defaults.set(true, forKey: Household.remindersKey)
         await Watering.scheduleAll(context: context, center: center, defaults: defaults)
-        XCTAssertEqual(center.pending.count, 3)
+        try assertOnePlantPlan(center)
+        XCTAssertEqual(center.pending.count, center.days.count)
         plant.setInGarden(false)
         await Watering.scheduleAll(context: context, center: center, defaults: defaults)
         XCTAssertTrue(center.pending.isEmpty, "Nur im Herbar")
@@ -403,6 +412,11 @@ final class FlowTests: XCTestCase {
         let entries = try XCTUnwrap(plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
         let stamp = entries.first { $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryFileTimestamp" }
         XCTAssertEqual(stamp?["NSPrivacyAccessedAPITypeReasons"] as? [String], ["C617.1"])
+        // Mit jeder Auswertung geht eine zufällige Geräte-Kennung mit (Schutz vor Missbrauch): nicht verknüpft, kein Verfolgen.
+        let collected = try XCTUnwrap(plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        let device = try XCTUnwrap(collected.first { $0["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeDeviceID" })
+        XCTAssertEqual(device["NSPrivacyCollectedDataTypeLinked"] as? Bool, false)
+        XCTAssertEqual(device["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
     }
 
     /// K5: Der Lichtmesser benennt Stufe 2 und 3 wie die Skala der KI (2 ohne, 3 mit etwas direkter Sonne).
