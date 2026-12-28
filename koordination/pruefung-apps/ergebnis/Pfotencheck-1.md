@@ -1,14 +1,14 @@
 # Pfotencheck, Bau 1 nach der Nachprüfung vom 28.12.2026
 
-**Stand:** Zweig `claude/pruefung-pfotencheck`, STAND_COMMIT (Ausgang `6876676ae395d1ade700256d4b235c7c2bc8505c`).
+**Stand:** Zweig `claude/pruefung-pfotencheck`, `de3a4dfb9f603f588c551520e32c3c7f65b25ba1` (Ausgang `6876676ae395d1ade700256d4b235c7c2bc8505c`).
 **Prüfzweig:** `claude/pruef-pfotencheck1`, `6432b78e3272c2effee14e23769f1e437aa4d2de` (nur Rechnerart, Zeitgrenze und App-Liste geändert).
 **Prüflauf (Bau, Tests):** 52216449501. **Voller Fotosatz (120 Bilder, 2 Teile):** 52216465376.
-STAND_LAUF
+Bei der Übergabe (28.12., 04:35 Wien): Übersetzungen und Vermittlungsdienst im Prüflauf grün, Bau und Fotos warten noch auf einen freien Mac-Rechner. **Ob die Oberfläche übersetzt und die Tests laufen, ist damit noch offen.**
 
 **Vor dem Hochladen zu veröffentlichen:** Rezepte `pethealth` und `petfood` (beide Fassung 2, gemeinsame Hilfsdatei `proxy/src/recipes/shared/pfote_text.ts`) und die Datenschutzseite `docs/pfotencheck/privacy.html`.
 
 ## Was hier geprüft ist und was nicht
-- Unter Linux übersetzt und gerechnet: Regeln, Listen, Monatsblick, Erinnerungsplanung, Akte-Regeln. 21 neue Regel-Tests und 30 bestehende liefen dort ohne Fehler.
+- Unter Linux übersetzt und gerechnet: Regeln, Listen, Monatsblick, Erinnerungsplanung, Akte-Regeln. 22 neue Regel-Tests und 29 bestehende liefen dort ohne Fehler.
 - Tests des Vermittlungsdienstes: 165 von 165, dazu die Typprüfung ohne Meldung. `check_strings.py`: „Übersetzungen OK“, 586 Texte in acht Sprachen.
 - **Nur auf GitHub prüfbar:** Oberfläche, Datenablage, Löschen, Datenblatt-Test, PDF. **Nicht geprüft:** echte KI-Antworten, echte Mitteilungen und Anrufe auf einem iPhone.
 - Die Übersetzungen hat kein Muttersprachler gelesen.
