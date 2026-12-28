@@ -237,7 +237,7 @@ Bücher ließen sich nicht wiederholen; die Größen passen zu den beiden Fälle
 | Punkt | Ergebnis | Beleg |
 |---|---|---|
 | N2 Reihenfolge und Vorschlag | bestanden | älteste Fahrt zuerst, Vorschläge schließen an, gerechneter Beginn trägt den Vermerk |
-| N2 über viele Schritte | bestanden | 180 eigene Bücher, 2.534 Schritte, zwei Fahrzeuge, Löschen zwischendurch, Standort misst 0, 1 oder 2 Prozent zu wenig: die fehlenden Kilometer im Bericht wachsen bei keinem Schritt, Summe immer Tacho, am Ende nie mehr als 3 km über dem, was wirklich fehlt |
+| N2 über viele Schritte | bestanden | 180 eigene Bücher, 2.534 Schritte, zwei Fahrzeuge, Löschen zwischendurch, Standort misst 0, 1 oder 2 Prozent zu wenig: „Stände ergänzen“ vergrößert die fehlenden Kilometer in keinem Schritt um mehr als 1 km (Runden), Summe immer Tacho; bestand vorher keine Lücke, gilt N3, am Ende nie mehr als 3 km über dem, was wirklich fehlt |
 | N2 mit Umbuchen | bestanden mit Rest | 60 weitere Bücher: Rest k10 |
 | k6 Eine Uhr | bestanden | je 108 Monatsberichte mit dem iPhone in Berlin, New York und Indien, Fahrten in Berlin, New York oder Indien: Kopf, App, PDF und Tabelle gleich, Monate und Jahre gleich dem Sollwert. Der Satz im PDF stimmt mit der Rechnung überein, 8 Sprachen |
 | k7, k8, k9 | bestanden | `calculatedStands`, `canMerge`, neuer Wortlaut; je Test |
