@@ -130,10 +130,23 @@ public final class Purchases {
 
     /// Stellt Käufe wieder her. Gibt `true` zurück, wenn danach ein Abo aktiv ist.
     @discardableResult
-    public func restore() async -> Bool {
-        try? await AppStore.sync()
+    public func restore() async -> Bool { await restorePurchases() == .restored }
+
+    /// Ausgang der Wiederherstellung. `unreachable` und `cancelled` heißen: Es ist offen, ob es einen Kauf gibt.
+    public enum RestoreOutcome: Sendable, Equatable { case restored, notFound, cancelled, unreachable }
+
+    public func restorePurchases() async -> RestoreOutcome {
+        var failure: Error?
+        do { try await AppStore.sync() } catch { failure = error }
         await refreshEntitlements()
-        return isPremium
+        return Self.restoreOutcome(isPremium: isPremium, failure: failure)
+    }
+
+    nonisolated static func restoreOutcome(isPremium: Bool, failure: Error?) -> RestoreOutcome {
+        if isPremium { return .restored }
+        guard let failure else { return .notFound }
+        if case StoreKitError.userCancelled = failure { return .cancelled }
+        return .unreachable
     }
 
     /// Länge des Gratis-Tests dieses Abos in Tagen, so wie er in App Store Connect eingestellt ist.

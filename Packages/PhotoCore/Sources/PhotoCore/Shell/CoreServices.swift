@@ -163,7 +163,7 @@ public struct CoreRoot<Plan: View, Main: View>: View {
         Group {
             switch stage {
             case .questions:
-                OnboardingFlow(questions: questions, minimumAge: core.config.minimumAge, initial: answers, finishTitle: finishTitle) { result in
+                OnboardingFlow(questions: questions, minimumAge: core.config.minimumAge, initial: OnboardingStore.load(), finishTitle: finishTitle) { result in
                     answers = result
                     OnboardingStore.save(result)
                     onAnswers(result)
