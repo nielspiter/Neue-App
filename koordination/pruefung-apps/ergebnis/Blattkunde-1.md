@@ -186,3 +186,31 @@ Die 132 Sätze stehen nicht im Prüfbericht, deshalb konnte ich sie **nicht** wi
 - Bei unsicherer Pflanze fällt in Pflegefeldern weiter weg, was keine Pflegeangabe nennt, etwa „Nicht nötig“ beim Düngen. Absicht: „Keine Vorsicht nötig“ käme sonst durch.
 - Der feste Satz im Doktor kann auch erscheinen, wenn nur ein Spritzmittel „giftig“ genannt wird.
 - Nummern, Muttersprachler und Fotos: unverändert wie in Lauf 2. Neu anzusehen: Doktor-Ergebnis mit festem Satz (in den Beispielfotos kommt er nicht vor).
+
+# Nachtrag (Lauf 4): roter Prüflauf und V1–V4, 28.12.2026
+
+## Stand und Läufe
+- App-Zweig `claude/pflanzen-leitbild`: `a0c5bae9fb704590bd12ad84a3e9825d8d1ea21f`. Prüfzweig `claude/pruef-blattkunde4`: `c15338781754e03c638d09d59443120c693d0aa7`.
+- CI: Lauf **52258757140**, bei Übergabe unterwegs, **Ergebnis offen**. Lauf 52208630422 war rot (86 von 88), die App selbst ließ sich dort bauen.
+- Fotolauf 52208649440 läuft weiter (Stand von Lauf 3); an den Beispielbildern ändert sich nichts.
+
+## Warum 4 statt 3 Mitteilungen
+**Weder doppelt geplant noch vom Datum abhängig: Die Erwartung im Test war falsch.** Eine Pflanze bekommt einen Gießtag, zwei Nachfragen und eine Dünge-Erinnerung (Beispielpflanze: alle 14 Tage, im Winter erst ab 1. März). Die Tests hatten das Düngen vergessen; sie liefen in Lauf 3 zum ersten Mal. Die App ist hier unverändert.
+- `testAllowingLaterTurnsRemindersOn` und `testNothingPlannedWhenOffOrOnlyInHerbarium` prüfen statt der Zahl 3 jetzt Text und Reihenfolge aller vier und dass jede an einem eigenen Tag liegt. Strenger als vorher.
+- Neu `testOnePlantPlan` mit fester Uhr (10.6. und 28.12.2026) und genauen Tagen; auf Linux gelaufen. Gegenprobe: eine Nachfrage zu viel oder fehlendes Düngen lässt ihn scheitern.
+
+## V1–V4
+| Punkt | Änderung | Test (Fehlstellen ohne die Änderung) |
+|---|---|---|
+| V1 | Doktor: „Something is eating the leaves“ und „Schwarzer Kot auf den Blättern“ bleiben, ohne festen Satz | `testDoctorKeepsItsAdvice`, `testDoctorShowsFixedCaution` (8, zusammen mit T5) |
+| V2 | Doppelgänger, unsicher: ab dem ersten Gift-Satz ist Schluss, auch „this one does not“ entfällt | `testLookalikeDropsWhatRefersToPoison` (3) |
+| V3 | Verarbeiten (Marmelade, Sirup, Pesto …), Süßes ohne Duft, Lindern und Ernten: in allen Feldern und im Doktor weg, dort mit festem Satz | `testProcessingAndSoothingAreHidden` (34) |
+| V4 | „giftig für die Wurzeln“, „fluoride toxicity“ lösen den festen Satz nicht mehr aus | `testDoctorShowsFixedCaution` (2) |
+
+**Satzliste des Prüfers (36/29/67/41) selbst durchgeschickt:** Essen und Heilen bleibt in keinem Feld (0 von 29). Entwarnung bleibt: „Suitable for a nursery.“ (Merkmale, Doppelgänger, Doktor; doppeldeutig) und „Der Milchsaft ist verträglich.“ (nur Doktor). Harmlos fällt in Merkmalen 1 (Handschuh-Satz), im Doktor 0. Kurze Pflegeangaben: alle 41 bleiben. Die Liste kannte ich beim Schreiben; sie ist also kein unabhängiger Beleg.
+
+## Außerdem
+- Datenschutz-Datei nennt jetzt die Geräte-Kennung (nicht verknüpft, kein Verfolgen), Test `testPrivacyFileNamesFileTimestamps` erweitert. Die Kennung wird wirklich gesendet; **die Angaben im App Store müssen beim Einreichen dazu passen**.
+- Polnisch „zupełnie“ (völlig) galt wegen „zupa“ als Essen, berichtigt.
+- Nebenwirkung: Auch harmlose Sätze übers Ernten („Regelmäßig ernten“ bei Kräutern) entfallen.
+- `FlowTests` übersetzt erst die CI; auf Linux liefen alle 19 Tests aus `PlantTextTests` ohne Fehler, `check_strings.py` „Übersetzungen OK“.
