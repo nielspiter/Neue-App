@@ -11,12 +11,13 @@ struct AvinotaWidgetBundle: WidgetBundle {
 struct FlightLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: FlightActivityAttributes.self) { context in
-            FlightLockView(state: context.state)
+            FlightLockView(state: context.state, isStale: context.isStale)
                 .padding(16)
                 .activityBackgroundTint(LiveColor.paper)
                 .activitySystemActionForegroundColor(LiveColor.ink)
         } dynamicIsland: { context in
-            let state = context.state
+            let state = context.state, isStale = context.isStale
+            let lines = state.lines(isStale: isStale), footer = state.footer(isStale: isStale)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -26,35 +27,39 @@ struct FlightLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Countdown(state: state, to: state.departure).font(.headline).frame(maxWidth: 90, alignment: .trailing)
+                        if let until = lines[0].until {
+                            Countdown(state: state, to: until).font(.headline).frame(maxWidth: 90, alignment: .trailing)
+                        }
                         Text(state.departureText).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 2) {
-                        if let boarding = state.boarding {
+                        ForEach(lines.dropFirst(), id: \.self) { line in
                             HStack(spacing: 6) {
-                                Text(state.boardingText)
-                                Countdown(state: state, to: boarding)
+                                Text(line.text)
+                                if let until = line.until { Countdown(state: state, to: until) }
                             }
                             .font(.subheadline)
                         }
-                        Text(state.note).font(.caption2).foregroundStyle(.secondary)
+                        Text(footer).font(.caption2).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } compactLeading: {
                 Image(systemName: "airplane").accessibilityLabel(state.number)
             } compactTrailing: {
-                Countdown(state: state, to: state.departure).frame(maxWidth: 58).accessibilityLabel(state.departureText + ", " + state.note)
+                if let until = lines[0].until {
+                    Countdown(state: state, to: until).frame(maxWidth: 58).accessibilityLabel(state.departureText + ", " + footer)
+                }
             } minimal: {
-                Image(systemName: "airplane").accessibilityLabel(state.departureText + ", " + state.note)
+                Image(systemName: "airplane").accessibilityLabel(state.departureText + ", " + footer)
             }
         }
     }
 }
 
-/// Zählt auf dem iPhone selbst herunter und bleibt bei null stehen.
+/// Zählt auf dem iPhone selbst herunter. Nach dem Abflug gibt es ihn nicht mehr (`ContentState.lines`).
 private struct Countdown: View {
     let state: FlightActivityAttributes.ContentState
     let to: Date
@@ -70,8 +75,10 @@ private struct Countdown: View {
 
 private struct FlightLockView: View {
     let state: FlightActivityAttributes.ContentState
+    let isStale: Bool
 
     var body: some View {
+        let lines = state.lines(isStale: isStale)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text(state.number).font(.subheadline.weight(.semibold)).foregroundStyle(LiveColor.ink)
@@ -81,17 +88,17 @@ private struct FlightLockView: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            line(state.departureText, state.departure, font: .title2.weight(.semibold), color: LiveColor.accent)
-            if let boarding = state.boarding { line(state.boardingText, boarding, font: .body, color: LiveColor.ink) }
-            Text(state.note).font(.caption).foregroundStyle(LiveColor.muted)
+            line(lines[0], font: .title2.weight(.semibold), color: LiveColor.accent)
+            ForEach(lines.dropFirst(), id: \.self) { line($0, font: .body, color: LiveColor.ink) }
+            Text(state.footer(isStale: isStale)).font(.caption).foregroundStyle(LiveColor.muted)
         }
     }
 
-    private func line(_ text: String, _ at: Date, font: Font, color: Color) -> some View {
+    private func line(_ line: FlightActivityAttributes.ContentState.Line, font: Font, color: Color) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(text).foregroundStyle(LiveColor.ink)
+            Text(line.text).foregroundStyle(LiveColor.ink)
             Spacer(minLength: 0)
-            Countdown(state: state, to: at).foregroundStyle(color)
+            if let until = line.until { Countdown(state: state, to: until).foregroundStyle(color) }
         }
         .font(font)
         .accessibilityElement(children: .combine)

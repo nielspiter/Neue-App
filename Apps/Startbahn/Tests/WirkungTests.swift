@@ -435,7 +435,24 @@ final class WirkungTests: XCTestCase {
         let plan = try XCTUnwrap(LiveCountdown.plan(flights: [f]))
         XCTAssertEqual(plan.state.note, T("live.note"))
         XCTAssertEqual(plan.state.gateText, "", "ohne eingetragenes Gate steht keines da")
-        XCTAssertNil(LiveCountdown.plan(flights: [f], now: f.departure.addingTimeInterval(1)), "nach dem Abflug kein 0:00")
+        XCTAssertNil(LiveCountdown.plan(flights: [f], now: f.departure.addingTimeInterval(1)), "nach dem Abflug kein neuer Zähler")
+        // Auch ohne die App je wieder zu öffnen: iOS zeichnet zum Abflug neu, und dann steht dort kein Zähler und kein Boarding mehr.
+        XCTAssertEqual(LiveCountdown.content(plan).staleDate, f.departure)
+        XCTAssertEqual(plan.state.lines(isStale: false).first?.until, f.departure)
+        XCTAssertEqual(plan.state.footer(isStale: false), T("live.note"))
+        for lines in [plan.state.lines(isStale: true), plan.state.lines(isStale: false, now: f.departure)] {
+            XCTAssertEqual(lines, [.init(text: plan.state.departureText, until: nil)], "nach dem Abflug kein 0:00")
+        }
+        XCTAssertEqual(plan.state.footer(isStale: true), T("live.over"))
+        XCTAssertNotEqual(T("live.over"), "live.over")
+    }
+
+    /// Sprache fest auf Deutsch, danach wieder wie vorher.
+    private func inGerman(_ check: () throws -> Void) rethrows {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { if let before { UserDefaults.standard.set(before, forKey: AppLang.key) } else { UserDefaults.standard.removeObject(forKey: AppLang.key) } }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        try check()
     }
 
     // O2: „Annulliert“ so, wie es das Bearbeiten-Blatt speichert (nur `disruptionRaw`), wirkt schon vor dem Abflug überall.
@@ -938,9 +955,10 @@ final class WirkungTests: XCTestCase {
         ny.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
         let dep = try XCTUnwrap(ny.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 18, minute: 40)))
         let f = Flight(number: "OS88", origin: "JFK", destination: "VIE", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(525 * 60))
-        let ends = FlightsView.ends(f, now: dep.addingTimeInterval(1800)), tz = f.destinationAirport?.timeZone
+        let ends = FlightsView.ends(f, now: dep.addingTimeInterval(1800))
         XCTAssertEqual([ends.from.code, ends.from.clock, ends.to.code], ["JFK", "18:40", "VIE"])
-        XCTAssertEqual(ends.to.clock, f.arrival.weekdayClock(in: tz), "am Folgetag mit Wochentag")
+        // 30.12.2026 ist ein Mittwoch; der Punkt gehört im Deutschen dazu, gleich ob iOS ihn selbst schreibt.
+        inGerman { XCTAssertEqual(FlightsView.ends(f, now: dep.addingTimeInterval(1800)).to.clock, "Mi.\u{00A0}09:25", "am Folgetag mit Wochentag") }
         // Seit Mitternacht in New York ist der Abflug gestern.
         XCTAssertTrue(FlightsView.ends(f, now: dep.addingTimeInterval(6 * 3600)).from.clock.hasSuffix("\u{00A0}18:40"))
         // Gelandet steht der Tag schon unter dem Titel.
@@ -1674,7 +1692,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual([0, 45, 60, 65, 221, 1440].map(Eu261.hm), ["0 min", "45 min", "1 h", "1 h 5 min", "3 h 41 min", "24 h"].map(nb))
         let tz = try XCTUnwrap(TimeZone(identifier: "Europe/Vienna"))
         XCTAssertEqual(wien(24, 22, 25).clock(in: tz, unless: wien(24, 1, 0)), "22:25")
-        XCTAssertEqual(wien(24, 22, 25).clock(in: tz, unless: wien(25, 0, 10)), wien(24, 22, 25).weekdayClock(in: tz))
+        inGerman { XCTAssertEqual(wien(24, 22, 25).clock(in: tz, unless: wien(25, 0, 10)), "Do.\u{00A0}22:25") }
         var akl = Calendar(identifier: .gregorian)
         akl.timeZone = try XCTUnwrap(TimeZone(identifier: "Pacific/Auckland"))
         let ab = try XCTUnwrap(akl.date(from: DateComponents(year: 2026, month: 12, day: 26, hour: 23, minute: 55)))

@@ -497,4 +497,5 @@
 "log.airlines.one" = "Linia lotnicza";
 "manual.fromEarlier" = "Trasa i godziny z lotu %@. Rozkłady się zmieniają, porównaj je z rezerwacją.";
 "live.note" = "Wpisana godzina, bez danych na żywo";
-"sheet.local.4" = "W dniu lotu ekran blokady odlicza czas do wpisanej godziny. iPhone oblicza to sam.";
+"live.over" = "Wpisana godzina odlotu już minęła";
+"sheet.local.4" = "W dniu lotu ekran blokady odlicza czas do wpisanej godziny. iPhone oblicza to sam. W tym celu otwórz raz aplikację Avinota w ciągu ośmiu godzin przed odlotem.";

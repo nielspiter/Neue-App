@@ -81,8 +81,9 @@ final class FunktionTests: XCTestCase {
         for code in AppLang.codes {
             UserDefaults.standard.set(code, forKey: AppLang.key)
             notes.insert(T("live.note"))
+            notes.insert(T("live.over"))
         }
-        XCTAssertEqual(notes.count, AppLang.codes.count)
-        XCTAssertFalse(notes.contains("live.note"))
+        XCTAssertEqual(notes.count, 2 * AppLang.codes.count)
+        XCTAssertFalse(notes.contains("live.note") || notes.contains("live.over"))
     }
 }

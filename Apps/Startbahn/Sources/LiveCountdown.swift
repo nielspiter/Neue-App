@@ -27,7 +27,7 @@ enum LiveCountdown {
             number: f.displayNumber, route: "\(f.origin) → \(f.destination)", departure: f.departure, boarding: boarding,
             departureText: T("detail.departure") + " " + f.departure.clock(in: zone),
             boardingText: boarding.map { T("runway.boarding") + " " + $0.clock(in: zone) } ?? "",
-            gateText: f.gate.isEmpty ? "" : T("detail.gate") + " " + f.gate, note: T("live.note")))
+            gateText: f.gate.isEmpty ? "" : T("detail.gate") + " " + f.gate, note: T("live.note"), overText: T("live.over")))
     }
 
     @MainActor
@@ -46,7 +46,8 @@ enum LiveCountdown {
         defaults.set(want.key, forKey: shownKey)
     }
 
-    private static func content(_ plan: Plan) -> ActivityContent<FlightActivityAttributes.ContentState> {
+    /// Ab dem Abflug gilt der Inhalt als veraltet: Dann zeichnet iOS neu, ohne Zähler (`ContentState.lines`).
+    static func content(_ plan: Plan) -> ActivityContent<FlightActivityAttributes.ContentState> {
         ActivityContent(state: plan.state, staleDate: plan.state.departure)
     }
 }

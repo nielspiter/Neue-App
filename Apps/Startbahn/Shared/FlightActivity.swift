@@ -17,6 +17,25 @@ struct FlightActivityAttributes: ActivityAttributes {
         var gateText: String
         /// Sagt immer, woher die Zeit kommt: „Eingetragene Zeit, keine Live-Daten“.
         var note: String
+        /// Steht nach dem Abflug statt des Zählers: „Die eingetragene Abflugzeit ist vorbei“.
+        var overText: String
+
+        /// Eine Zeile auf dem Sperrbildschirm; `until` nur, solange noch etwas zu zählen ist.
+        struct Line: Hashable {
+            let text: String
+            let until: Date?
+        }
+
+        /// Nach dem Abflug. iOS zeichnet zum Zeitpunkt `staleDate` neu, auch wenn die App nie wieder geöffnet wird.
+        func isOver(isStale: Bool, now: Date = .now) -> Bool { isStale || now >= departure }
+
+        /// Vorbei heißt: kein Zähler und kein Boarding mehr, nie ein „0:00“ nach dem Abflug.
+        func lines(isStale: Bool, now: Date = .now) -> [Line] {
+            if isOver(isStale: isStale, now: now) { return [Line(text: departureText, until: nil)] }
+            return [Line(text: departureText, until: departure)] + (boarding.map { [Line(text: boardingText, until: $0)] } ?? [])
+        }
+
+        func footer(isStale: Bool, now: Date = .now) -> String { isOver(isStale: isStale, now: now) ? overText : note }
 
         /// Ab hier zählt der Zähler; fest, damit sich der Inhalt nur mit den Angaben ändert.
         var start: Date { departure.addingTimeInterval(-FlightActivityAttributes.window) }

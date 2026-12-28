@@ -497,4 +497,5 @@
 "log.airlines.one" = "Airline";
 "manual.fromEarlier" = "Route en tijden van uw vlucht op %@. Vluchtschema’s veranderen, vergelijk ze met uw boeking.";
 "live.note" = "Ingevoerde tijd, geen livegegevens";
-"sheet.local.4" = "Op de dag van de vlucht telt het toegangsscherm af tot de tijd die u hebt ingevuld. Dat berekent de iPhone zelf.";
+"live.over" = "De ingevoerde vertrektijd is voorbij";
+"sheet.local.4" = "Op de dag van de vlucht telt het toegangsscherm af tot de tijd die u hebt ingevuld. Dat berekent de iPhone zelf. Open Avinota daarvoor één keer in de acht uur voor vertrek.";

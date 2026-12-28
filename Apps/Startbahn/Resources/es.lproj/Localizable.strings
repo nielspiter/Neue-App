@@ -497,4 +497,5 @@
 "log.airlines.one" = "Aerolínea";
 "manual.fromEarlier" = "Ruta y horarios de su vuelo del %@. Los horarios cambian, compárelos con su reserva.";
 "live.note" = "Hora introducida, sin datos en directo";
-"sheet.local.4" = "El día del vuelo, la pantalla de bloqueo muestra la cuenta atrás hasta la hora que usted introdujo. La calcula el propio iPhone.";
+"live.over" = "La hora de salida introducida ya ha pasado";
+"sheet.local.4" = "El día del vuelo, la pantalla de bloqueo muestra la cuenta atrás hasta la hora que usted introdujo. La calcula el propio iPhone. Para ello, abra Avinota una vez en las ocho horas anteriores a la salida.";
