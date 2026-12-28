@@ -104,3 +104,6 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 
 ## Kein KI-Look (28.12.2026, bindend)
 „Alles, was sloppy aussieht und irgendwie billig, sollte überarbeitet werden.“ Jede App soll hochwertig, menschlich und eigen wirken, nicht wie aus einer KI. Maßstab und Noten: `pruefung-apps/DESIGN_WERTUNG.md`, Ideen: `pruefung-apps/KI_LOOK.md`. **Ähnlichkeit zu anderen Apps oder zu Cal AI ist kein Mangel, wenn das Design hochwertig, menschlich und originell ist** (Inhaber 28.12.); nicht gehen: billig und typisch KI. Grenze: Apple darf nicht wegen Wiederholung ablehnen. Schwächste zuerst; vor jedem Umbau den neuesten Bau ansehen, viele Fotos sind alt.
+
+## Design-Elemente auf Spitzenniveau (28.12.2026, bindend)
+Stufenplan und Eichung durch den Inhaber (Quedo zu hoch bewertet): `design-elemente/AUFTRAG_INHABER.md`. Bis die Sollbeschreibungen stehen, keine großen Design-Umbauten beginnen; Fehler beheben läuft weiter.

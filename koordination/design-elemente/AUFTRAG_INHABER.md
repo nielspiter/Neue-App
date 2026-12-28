@@ -1,0 +1,12 @@
+# Design auf mindestens 9 von 10 (Auftrag des Inhabers, 28.12.2026, bindend)
+
+Eichung durch den Inhaber: **Quedo wirkt billig und etwas nach KI**, obwohl die Prüfer 8,4 gaben. **Calendula** sehr gut, noch steigerbar. **Estimaro** im Ansatz gut (Fotos der Fundstücke), wiederholt sich aber. **Pictolex** gut durch echte Fotos. Folge: „weiß, eine Farbe, dünne große Zahl, runder Knopf“ allein ist nicht hochwertig.
+
+1. **Rangliste der Designelemente** über alle eigenen Apps, Claude und ChatGPT gemeinsam: hochwertig, originell, menschlich, Benutzererfahrung, Spaß, Vielseitigkeit; ebenso die Gegenliste (KI-Look, kopiert, langweilig, minderwertig). Je Element Punkte und Kategorie (Schaltflächen, Diagramme, Listen …).
+2. **Dieselbe Rangliste für die Branchenführer** (Liste in `REFERENZEN.md`), nur mit echten Bildern. Die Dateien `marktfuehrer-*.jpg` im Projekt sind eigene graue Nachbauten und zählen nicht.
+3. **Sollbeschreibung je Kategorie:** Was macht ein Spitzenelement aus, aus beiden Listen gelernt. Die Videos des Inhabers zu KI-Look und gutem Design kommen später dazu.
+4. **Können-Probe:** je Kategorie mehrere verschiedene Ausprägungen bauen, blind prüfen. Nichts unter dem Anspruchsniveau kommt in den Vorrat.
+5. **Neue Gesamtwertung** aller Apps nach diesen Maßstäben.
+6. **Schwächere Apps neu planen** aus dem Vorrat, je App ein stimmiger eigener Stil, in Runden bis mindestens 9 von 10.
+
+Grenzen: Muster lernen, nichts kopieren (keine fremden Bilder, Logos, Texte). Fremde Bildschirmfotos nie offen in dieses öffentliche Repo.
