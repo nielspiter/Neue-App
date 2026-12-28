@@ -32,3 +32,11 @@ test("smile: never recommends whitening, because the age is unknown", () => {
 test("smile: a remembered note reaches the prompt only through the user's own correction", () => {
   assert.doesNotMatch(recipe.userText({}, "de"), /crown/i);
 });
+
+test("smile: overexposed photos have their own value, and every older value stays valid for older apps", () => {
+  const lighting = (recipe.schema as any).properties.photo.properties.lighting.enum;
+  for (const old of ["daylight", "too_dark", "too_warm", "too_cool", "flash", "mixed"]) assert.ok(lighting.includes(old), old);
+  assert.ok(lighting.includes("too_bright"));
+  assert.match(system, /too_bright \(overexposed: /);
+  assert.match(system, /bright window in the background alone is not too_bright/);
+});

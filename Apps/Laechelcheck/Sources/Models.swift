@@ -90,7 +90,7 @@ struct SmileAnalysis: Codable, Equatable, Sendable {
     var trustLevel: Confidence {
         let ai = Confidence(confidence)
         let c = conditions
-        if c.lighting == "flash" || !c.fullView { return .low }
+        if ["flash", "too_bright"].contains(c.lighting) || !c.fullView { return .low }
         return ai == .high ? .medium : ai
     }
 }
@@ -166,7 +166,7 @@ struct PhotoConditions: Equatable, Sendable {
     }
 
     /// Ohne die Messung am Blatt, nur nach der KI. Gut: Tageslicht, weißes Blatt, gerade, alle Frontzähne. Mittel: Tageslicht
-    /// und alle Frontzähne. Alles andere (Farbstich, Blitz, zu dunkel, gemischtes Licht, Zähne verdeckt) ist schwach und nie Teil
+    /// und alle Frontzähne. Alles andere (Farbstich, Blitz, zu dunkel, zu hell, gemischtes Licht, Zähne verdeckt) ist schwach und nie Teil
     /// eines Trends. Der Foto-Test vom 29.11. zeigte, dass dasselbe Foto warm und kalt eingefärbt eine andere Stufe ergibt.
     var comparability: Comparability {
         guard daylight, fullView else { return .poor }
@@ -180,6 +180,7 @@ struct PhotoConditions: Equatable, Sendable {
 struct ShadeReading: Equatable, Sendable {
     var stage: Int
     var quality: Comparability
+    var date: Date
 }
 
 /// Wie weit die geschätzte Stufe eines einzelnen Fotos danebenliegen kann (Standardabweichung in Stufen).
@@ -208,25 +209,63 @@ enum ShadeTrend: Equatable, Sendable {
     /// Ab so vielen zählenden Fotos stehen je zwei am Anfang und am Ende.
     static let photosForMeans = 4
 
-    /// Mittel der ersten zwei und der letzten zwei Fotos (älteste zuerst). `nil` bei weniger als vier.
-    static func means(_ readings: [ShadeReading]) -> (first: Double, last: Double)? {
-        guard readings.count >= photosForMeans else { return nil }
-        func mean(_ pair: ArraySlice<ShadeReading>) -> Double { Double(pair.reduce(0) { $0 + $1.stage }) / Double(pair.count) }
-        return (mean(readings.prefix(2)), mean(readings.suffix(2)))
+    /// So lange nach dem ersten zählenden Foto kann der Anfang noch besser werden.
+    static let startPeriod: TimeInterval = 28 * 86_400
+
+    /// Ergebnis über eine Reihe: die Aussage, das erste Foto des Anfangs und die beiden Mittel, aus denen sie folgt.
+    struct Comparison: Equatable, Sendable {
+        var trend: ShadeTrend
+        /// Stelle in der Reihe (älteste zuerst).
+        var start = 0
+        var first = 0.0
+        var last = 0.0
     }
 
     /// Aussage über eine ganze Reihe zählender Fotos, älteste zuerst. Ein einzelnes falsch geschätztes Foto verfälscht das Mittel
     /// aus zweien weniger. Genannt werden nur ganze Stufen, die voll erreicht sind. `nil` ohne Foto.
-    static func overall(_ readings: [ShadeReading]) -> ShadeTrend? {
+    ///
+    /// Anfang sind die ersten zwei Fotos. Ergibt sich daraus nichts, weil eines nur mittel vergleichbar ist, zählen die ersten zwei
+    /// guten der ersten vier Wochen. Dieser zweite Anfang kann nur etwas ergänzen: Er nimmt nie eine Aussage weg und widerspricht nie
+    /// der Richtung, die der erste zeigt. So dreht ein späteres Foto das Urteil nicht nur deshalb um, weil der Anfang wechselt.
+    /// `keepsStart`: für die Bilanz der Aufhellung, deren Anfang vor der Aufhellung liegen muss.
+    static func compare(_ readings: [ShadeReading], keepsStart: Bool = false) -> Comparison? {
         guard !readings.isEmpty else { return nil }
-        if readings.contains(where: { $0.quality == .poor }) { return .notComparable }
-        guard let means = means(readings) else { return .tooEarly(photosForMeans - readings.count) }
-        let used = readings.prefix(2) + readings.suffix(2)
-        let delta = means.last - means.first
-        guard abs(delta) >= ShadeUncertainty.meanThreshold(allGood: used.allSatisfy { $0.quality == .good }) else {
-            return .withinNoise(Int(delta.rounded(.awayFromZero)))
+        if readings.contains(where: { $0.quality == .poor }) { return Comparison(trend: .notComparable) }
+        guard readings.count >= photosForMeans else { return Comparison(trend: .tooEarly(photosForMeans - readings.count)) }
+        let usual = compare(readings, from: [0, 1])
+        guard !usual.trend.isChange, !keepsStart, let good = goodStart(readings) else { return usual }
+        let other = compare(readings, from: good)
+        let isSameDirection = (usual.last - usual.first) * (other.last - other.first) >= 0
+        return other.trend.isChange && isSameDirection ? other : usual
+    }
+
+    static func overall(_ readings: [ShadeReading], keepsStart: Bool = false) -> ShadeTrend? { compare(readings, keepsStart: keepsStart)?.trend }
+
+    var isChange: Bool {
+        switch self {
+        case .brighter, .darker: return true
+        case .withinNoise, .notComparable, .tooEarly: return false
         }
-        return delta < 0 ? .brighter(Int(-delta)) : .darker(Int(delta))
+    }
+
+    /// Die ersten zwei guten Fotos der ersten vier Wochen, wenn es andere als die ersten beiden sind. Nie eines der letzten zwei.
+    private static func goodStart(_ readings: [ShadeReading]) -> [Int]? {
+        let limit = readings[0].date.addingTimeInterval(startPeriod)
+        let good = Array(readings.indices.dropLast(2).filter { (readings[$0].quality == .good) && (readings[$0].date < limit) }.prefix(2))
+        return good.count == 2 && good != [0, 1] ? good : nil
+    }
+
+    private static func compare(_ readings: [ShadeReading], from start: [Int]) -> Comparison {
+        let begin = start.map { readings[$0] }, end = Array(readings.suffix(2))
+        func mean(_ pair: [ShadeReading]) -> Double { Double(pair.reduce(0) { $0 + $1.stage }) / Double(pair.count) }
+        let first = mean(begin), last = mean(end), delta = last - first
+        let trend: ShadeTrend
+        if abs(delta) < ShadeUncertainty.meanThreshold(allGood: (begin + end).allSatisfy { $0.quality == .good }) {
+            trend = .withinNoise(Int(delta.rounded(.awayFromZero)))
+        } else {
+            trend = delta < 0 ? .brighter(Int(-delta)) : .darker(Int(delta))
+        }
+        return Comparison(trend: trend, start: start[0], first: first, last: last)
     }
 }
 
@@ -279,7 +318,7 @@ final class SmileCheck {
     /// Ältere Einträge können vertauschte Grenzen haben.
     var shadeRange: ClosedRange<Int> { lowStage...max(lowStage, highStage) }
 
-    var reading: ShadeReading { ShadeReading(stage: stage, quality: comparability) }
+    var reading: ShadeReading { ShadeReading(stage: stage, quality: comparability, date: date) }
 
     var analysis: SmileAnalysis? { try? JSONDecoder().decode(SmileAnalysis.self, from: analysisData) }
     var comparability: Comparability { Comparability(rawValue: comparabilityRaw) ?? .fair }

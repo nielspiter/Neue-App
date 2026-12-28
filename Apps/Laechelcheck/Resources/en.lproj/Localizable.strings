@@ -390,10 +390,10 @@
 /* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
 "reason.paper.warm" = "Paper yellowish";
 "reason.paper.cool" = "Paper bluish";
-"reason.paper.clipped" = "Paper overexposed";
+"reason.paper.clipped" = "Overexposed";
 "poor.clipped" = "The photo is too bright";
-"poor.paper.clipped" = "The paper is overexposed, so the light colour cannot be checked.";
-"cond.cast.clipped" = "Paper overexposed";
+"poor.paper.clipped" = "An area next to your face is burnt out to pure white. Teeth then look lighter too. Take a step back from the window, with the window in front of you and not in the picture.";
+"cond.cast.clipped" = "Paper or background overexposed";
 "cond.cast.none" = "The white of the paper could not be measured, so at most fairly comparable. Tip: hold the whole sheet in the picture, right next to your cheek.";
 "scan.off.title" = "Not possible at the moment";
 "scan.off.detail" = "The estimate is not available right now. No photo was taken, nothing was sent and nothing was counted. History, diary and reminders keep working.";
@@ -423,3 +423,7 @@
 "early.why" = "With fewer than four photos, the estimate alone can cause the difference.";
 "compare.pair.title" = "Just for viewing";
 "compare.pair.why" = "Two single photos are not enough for a verdict.";
+"plan.free" = "%d estimates are free. The comparison needs at least a fourth, which requires a subscription.";
+"reason.too_bright" = "Too bright";
+"cond.lighting.too_bright" = "Too bright. Overexposed teeth look lighter than they are. Take a step back from the window and avoid direct sun.";
+"source.trend.start" = "If one of the first two photos is only fairly comparable, the comparison can also start with the first two well comparable ones from the first four weeks.";

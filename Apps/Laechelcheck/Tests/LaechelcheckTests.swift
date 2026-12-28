@@ -57,7 +57,7 @@ final class LaechelcheckTests: XCTestCase {
 
     /// Zwei oder drei Fotos ergeben nie „heller“ oder „dunkler“, egal wie groß der Unterschied ist.
     func testNoVerdictBeforeTheFourthPhoto() {
-        func good(_ stages: [Int]) -> [ShadeReading] { stages.map { ShadeReading(stage: $0, quality: .good) } }
+        func good(_ stages: [Int]) -> [ShadeReading] { .weekly(stages) }
         XCTAssertNil(ShadeTrend.overall([]))
         XCTAssertEqual(ShadeTrend.overall(good([16])), .tooEarly(3))
         XCTAssertEqual(ShadeTrend.overall(good([16, 1])), .tooEarly(2))
@@ -148,7 +148,7 @@ final class LaechelcheckTests: XCTestCase {
         var cool = try demo()
         cool.photo.lighting = "too_cool"
         XCTAssertEqual(cool.conditions.comparability, .poor)
-        XCTAssertEqual(ShadeTrend.overall([ShadeReading(stage: 9, quality: .good), ShadeReading(stage: 4, quality: .poor)]), .notComparable)
+        XCTAssertEqual(ShadeTrend.overall([ShadeReading(stage: 9, quality: .good, date: .now), ShadeReading(stage: 4, quality: .poor, date: .now)]), .notComparable)
     }
 
     /// Messlatte Nr. 37: Ein kaum vergleichbares Foto zählt in keiner Folgeansicht (Vergleich, Bilanz, Export).

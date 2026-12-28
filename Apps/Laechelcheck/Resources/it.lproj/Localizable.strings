@@ -390,10 +390,10 @@
 /* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
 "reason.paper.warm" = "Foglio giallastro";
 "reason.paper.cool" = "Foglio bluastro";
-"reason.paper.clipped" = "Foglio sovraesposto";
+"reason.paper.clipped" = "Sovraesposta";
 "poor.clipped" = "La foto è troppo chiara";
-"poor.paper.clipped" = "Il foglio è sovraesposto. Così non si può controllare il colore della luce.";
-"cond.cast.clipped" = "Foglio sovraesposto";
+"poor.paper.clipped" = "Accanto al tuo viso c’è una zona sovraesposta, bianco puro. Allora anche i denti sembrano più chiari. Allontanati di un passo dalla finestra, con la finestra davanti a te e fuori dalla foto.";
+"cond.cast.clipped" = "Foglio o sfondo sovraesposto";
 "cond.cast.none" = "Non è stato possibile misurare il bianco del foglio, quindi al massimo mediamente confrontabile. Consiglio: tieni tutto il foglio nella foto, proprio accanto alla guancia.";
 "scan.off.title" = "Al momento non è possibile";
 "scan.off.detail" = "L’analisi non è disponibile in questo momento. Non è stata scattata nessuna foto e nulla è stato inviato o contato. Cronologia, diario e promemoria continuano a funzionare.";
@@ -423,3 +423,7 @@
 "early.why" = "Con meno di quattro foto, la differenza può venire solo dalla stima.";
 "compare.pair.title" = "Solo da guardare";
 "compare.pair.why" = "Due singole foto non bastano per dire qualcosa.";
+"plan.free" = "%d stime sono gratis. Il confronto ne richiede almeno una quarta, con abbonamento.";
+"reason.too_bright" = "Troppo chiaro";
+"cond.lighting.too_bright" = "Troppo chiaro. Sovraesposti, i denti sembrano più chiari di quanto siano. Allontanati di un passo dalla finestra ed evita il sole diretto.";
+"source.trend.start" = "Se una delle prime due foto è solo mediamente confrontabile, il confronto può iniziare anche dalle prime due ben confrontabili delle prime quattro settimane.";

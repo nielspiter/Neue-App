@@ -38,16 +38,22 @@ struct ShadeResultView: View {
     private var range: ClosedRange<Int> { analysis.stageRange }
     /// Vergleichbare Fotos vor diesem, neueste zuerst.
     private var earlier: [SmileCheck] { TrendSet.comparable(checks).filter { $0.id != savedID && $0.captureID != scan.captureID } }
-    private var first: SmileCheck? { earlier.last }
+    /// Mit diesem Foto beginnt der Vergleich.
+    private var first: SmileCheck? {
+        let oldestFirst = Array(earlier.reversed()), start = comparison?.start ?? 0
+        return oldestFirst.indices.contains(start) ? oldestFirst[start] : oldestFirst.first
+    }
     private var last: SmileCheck? { earlier.first }
     private var tips: [String] {
         CareTips.merged(diary: StainLoad.topKinds(diary), habits: AppRecipe.habits, ai: analysis.careTips)
     }
 
     /// Über alle zählenden Fotos und dieses, wie später im Verlauf.
-    private var overall: ShadeTrend? {
-        ShadeTrend.overall(earlier.reversed().map(\.reading) + [ShadeReading(stage: analysis.stage, quality: comparability)])
+    private var comparison: ShadeTrend.Comparison? {
+        ShadeTrend.compare(earlier.reversed().map(\.reading) + [ShadeReading(stage: analysis.stage, quality: comparability, date: .now)])
     }
+
+    private var overall: ShadeTrend? { comparison?.trend }
 
     private var story: SmileStory {
         if isMisleading { return SmileStory.misleading(conditions, light: light) }

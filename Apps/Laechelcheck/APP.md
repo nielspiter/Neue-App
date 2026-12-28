@@ -24,11 +24,13 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
   App erscheint kein Markenname und kein Farbcode (Bauvorgabe Abschnitt 9).
 - **Weißes Blatt als Licht-Vergleich:** Die KI beurteilt die Zähne relativ zum Blatt; das iPhone misst zusätzlich die
   Lichtfarbe am Blatt: die hellste, farbloseste Fläche auf Mundhöhe. Farbstich oder überbelichtetes Blatt: Das Foto zählt nicht.
-  Widersprechen sich Flächen oder sieht das Blatt wie die Wand aus: „nicht gemessen“ mit Tipp, höchstens „mittel“ (`LightCheck.swift`).
+  Widersprechen sich Flächen oder sieht das Blatt wie die Wand aus: „nicht gemessen“ mit Tipp, höchstens „mittel“. Ist neben dem
+  Gesicht etwas ausgebrannt und kein normal belichtetes weißes Blatt näher am Mund, zählt das Foto nicht („Zu hell“ kann auch die KI melden, `too_bright`) (`LightCheck.swift`).
 - **Vergleichbarkeit in drei Stufen** (gut / mittel / kaum) aus Tageslicht, Blatt, Blickwinkel und Lichtfarbe.
   Sicherheitsstufe wird auf dem iPhone gedeckelt: ohne Blatt höchstens „mittel“, mit Blitz „unsicher“.
 - **Ehrliche Veränderung:** erst ab vier zählenden Fotos, und nur wenn das Mittel der letzten zwei vom Mittel der ersten zwei um
-  mindestens 3,5 Stufen abweicht (5, wenn eines nur mittel vergleichbar ist), sonst „kein sicherer Unterschied“. Mit weniger Fotos
+  mindestens 3,5 Stufen abweicht (5, wenn eines nur mittel vergleichbar ist; dann dürfen auch die ersten zwei guten der ersten vier Wochen
+  der Anfang sein, nie gegen die Richtung des ersten Anfangs), sonst „kein sicherer Unterschied“. Mit weniger Fotos
   „Noch zu früh für einen Vergleich“ und „3 von 4“; Stufe, Fotoqualität und Tipp stehen trotzdem da (`ShadeTrend`).
 - **Fotostreifen:** Das iPhone sucht den Mund (Vision, nur auf dem Gerät) und schneidet jedes Foto gleich aus, damit sich
   Zähne direkt untereinander vergleichen lassen. Liegt das Blatt im gespeicherten Foto rechts, wird es gespiegelt gezeigt.

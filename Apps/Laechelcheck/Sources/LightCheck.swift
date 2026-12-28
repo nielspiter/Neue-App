@@ -95,8 +95,11 @@ enum LightCheck {
     /// Reine Rechnung, getrennt testbar.
     static func measure(_ grid: ColorGrid, mouth: CGRect) -> Result? {
         guard mouth.width > 0.05 else { return nil }
+        // Ist schon die Haut ausgebrannt, ist das ganze Foto zu hell; ein Blatt hebt sich davon nicht mehr ab.
+        if let skin = skin(in: grid, mouth: mouth), look(skin).burntShare >= 0.5 { return Result(warmth: 0, cast: .clipped) }
         let found = patches(in: grid, mouth: mouth)
         guard let best = found.max(by: { $0.score < $1.score }) else { return nil }
+        if let closest = found.filter(\.isBurnt).min(by: { $0.gap < $1.gap }) { return overexposed(closest, among: found, in: grid, mouth: mouth) }
         if best.cast == .neutral { return neutral(best, among: found) }
         // Gelblich oder bläulich nur, wenn nichts dagegen spricht: jede Fläche sagt dasselbe, nirgends ist etwas ebenso Helles
         // farblos, und die Fläche ist nicht die Wand.
@@ -110,41 +113,48 @@ enum LightCheck {
         let luma: Double
         let warmth: Double
         let chroma: Double
-        let isBurnt: Bool
+        let burntShare: Double
         let isLeft: Bool
         /// Abstand vom Mundwinkel und linker Rand im Bild.
         let gap: Double
         let x: Double
 
         var cast: Cast { LightCheck.cast(of: warmth) }
+        var isBurnt: Bool { burntShare >= 0.3 }
         /// Hell und farblos: beides hat weißes Papier mehr als jede Wand im selben Licht.
         var score: Double { luma - abs(warmth) }
 
         func looksLike(_ other: Patch) -> Bool { abs(luma - other.luma) < 0.05 && abs(chroma - other.chroma) < 0.05 }
     }
 
+    /// Etwas neben dem Gesicht ist ausgebrannt. Liegt ein normal belichtetes, farbloses Blatt näher am Mund, ist es ein Fenster dahinter.
+    /// Sonst ist das Blatt selbst überbelichtet: Dann wirken auch die Zähne heller, und das Foto zählt nicht. Eine graue Wand zwischen
+    /// Wange und Blatt ist kein Blatt.
+    private static func overexposed(_ burnt: Patch, among found: [Patch], in grid: ColorGrid, mouth: CGRect) -> Result {
+        let closer = found.filter { !$0.isBurnt && $0.cast == .neutral && $0.gap < burnt.gap }
+        let isWindow = reachesUp(burnt, in: grid, mouth: mouth)
+        let sheet = closer.first { isWindow || !isWall($0, among: found, in: grid, mouth: mouth) }
+        return Result(warmth: (sheet ?? burnt).warmth, cast: sheet == nil ? .clipped : .neutral)
+    }
+
+    /// Ein Blatt endet auf Augenhöhe, ein Fenster geht weiter nach oben.
+    private static func reachesUp(_ patch: Patch, in grid: ColorGrid, mouth: CGRect) -> Bool {
+        above(patch.x, in: grid, mouth: mouth).contains(where: \.isBurnt)
+    }
+
     private static func neutral(_ best: Patch, among found: [Patch]) -> Result? {
-        let clear = found.filter { !$0.isBurnt }
-        let burnt = found.filter(\.isBurnt)
-        guard best.isBurnt || !burnt.isEmpty else {
-            // Etwas deutlich Helleres mit Farbstich: Dann ist unklar, welche Fläche das Blatt ist.
-            let isUnclear = clear.contains { $0.cast != .neutral && $0.luma > best.luma + 0.05 }
-            return isUnclear ? nil : Result(warmth: best.warmth, cast: .neutral)
-        }
-        guard !clear.isEmpty else { return Result(warmth: best.warmth, cast: .clipped) }
-        // Ausgebranntes neben Normalem: Blatt vor einem Fenster oder überbelichtetes Blatt vor einer Wand. Das Blatt liegt näher.
-        guard let sheet = clear.filter({ $0.cast == .neutral }).max(by: { $0.score < $1.score }),
-              sheet.gap < (burnt.map(\.gap).min() ?? 1) else { return nil }
-        return Result(warmth: sheet.warmth, cast: .neutral)
+        // Etwas deutlich Helleres mit Farbstich: Dann ist unklar, welche Fläche das Blatt ist.
+        let isUnclear = found.contains { $0.cast != .neutral && $0.luma > best.luma + 0.05 }
+        return isUnclear ? nil : Result(warmth: best.warmth, cast: .neutral)
     }
 
     /// Von beiden Mundwinkeln bis zum Bildrand, in fünf Höhen.
     private static func patches(in grid: ColorGrid, mouth: CGRect) -> [Patch] {
         let width = Double(mouth.width), middleY = Double(mouth.midY)
-        let boxWidth = max(width * 0.3, 2.5 / Double(grid.side))
+        let boxWidth = boxWidth(in: grid, mouth: mouth)
         /// Ein Maß in Mundbreiten, auf die Bildhöhe umgerechnet.
         let tall = width * grid.aspect
-        guard tall > 0, let skin = skinChroma(in: grid, mouth: mouth, tall: tall) else { return [] }
+        guard tall > 0, let skin = skin(in: grid, mouth: mouth).map({ median($0.map(\.chroma)) }) else { return [] }
         var found: [Patch] = []
         var gap = width * 0.15
         while gap < 1 {
@@ -170,23 +180,27 @@ enum LightCheck {
     private static func look(_ cells: [ColorGrid.Cell], isLeft: Bool = true, gap: Double = 0, x: Double = 0) -> Patch {
         let burnt = Double(cells.filter { $0.green >= clipLevel }.count) / Double(max(cells.count, 1))
         return Patch(luma: mean(cells.map(\.luma)), warmth: median(cells.map(\.warmth)), chroma: median(cells.map(\.chroma)),
-                     isBurnt: burnt >= 0.3, isLeft: isLeft, gap: gap, x: x)
+                     burntShare: burnt, isLeft: isLeft, gap: gap, x: x)
     }
 
     /// Ein Blatt hält man an eine Wange. Dieselbe Farbe auf der anderen Seite oder weit über dem Kopf heißt: Das ist die Wand.
     private static func isWall(_ best: Patch, among found: [Patch], in grid: ColorGrid, mouth: CGRect) -> Bool {
         if found.contains(where: { $0.isLeft != best.isLeft && $0.looksLike(best) }) { return true }
-        let tall = Double(mouth.width) * grid.aspect
-        let boxWidth = max(Double(mouth.width) * 0.3, 2.5 / Double(grid.side))
-        for lift in [3.2, 3.7, 4.2] {
-            let top = Double(mouth.midY) - tall * lift
-            for x in [best.x, 0.01, 0.99 - boxWidth] {
-                let cells = grid.area(x: x...(x + boxWidth), y: top...(top + tall * 0.3))
-                if !cells.isEmpty, look(cells).looksLike(best) { return true }
-            }
-        }
-        return false
+        let boxWidth = boxWidth(in: grid, mouth: mouth)
+        return [best.x, 0.01, 0.99 - boxWidth].contains { above($0, in: grid, mouth: mouth).contains { $0.looksLike(best) } }
     }
+
+    /// Weit über dem Mund in derselben Spalte: Da ist kein Blatt mehr.
+    private static func above(_ x: Double, in grid: ColorGrid, mouth: CGRect) -> [Patch] {
+        let tall = Double(mouth.width) * grid.aspect
+        return [3.2, 3.7, 4.2].compactMap { lift in
+            let top = Double(mouth.midY) - tall * lift
+            let cells = grid.area(x: x...(x + boxWidth(in: grid, mouth: mouth)), y: top...(top + tall * 0.3))
+            return cells.isEmpty ? nil : look(cells)
+        }
+    }
+
+    private static func boxWidth(in grid: ColorGrid, mouth: CGRect) -> Double { max(Double(mouth.width) * 0.3, 2.5 / Double(grid.side)) }
 
     /// Irgendwo im Bild, außer am Mund, liegt eine ebenso helle, nicht ausgebrannte Fläche ohne Farbstich.
     private static func hasNeutralArea(in grid: ColorGrid, mouth: CGRect, asBrightAs best: Patch) -> Bool {
@@ -211,13 +225,14 @@ enum LightCheck {
     }
 
     /// Nase und Haut über der Oberlippe: dort liegt nie das Blatt.
-    private static func skinChroma(in grid: ColorGrid, mouth: CGRect, tall: Double) -> Double? {
+    private static func skin(in grid: ColorGrid, mouth: CGRect) -> [ColorGrid.Cell]? {
+        let tall = Double(mouth.width) * grid.aspect
         let bottom = Double(mouth.minY) - tall * 0.2
         let top = max(Double(mouth.minY) - tall * 0.6, 0)
         guard bottom - top > 1.5 / Double(grid.side) else { return nil }
         let half = Double(mouth.width) * 0.15, middle = Double(mouth.midX)
         let cells = grid.area(x: max(middle - half, 0)...min(middle + half, 1), y: top...bottom)
-        return cells.isEmpty ? nil : median(cells.map(\.chroma))
+        return cells.isEmpty ? nil : cells
     }
 
     private static func isPaper(_ cells: [ColorGrid.Cell], skin: Double) -> Bool {

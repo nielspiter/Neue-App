@@ -390,10 +390,10 @@
 /* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
 "reason.paper.warm" = "Hoja amarillenta";
 "reason.paper.cool" = "Hoja azulada";
-"reason.paper.clipped" = "Hoja sobreexpuesta";
+"reason.paper.clipped" = "Sobreexpuesta";
 "poor.clipped" = "La foto está demasiado clara";
-"poor.paper.clipped" = "La hoja está sobreexpuesta. Así no se puede comprobar el color de la luz.";
-"cond.cast.clipped" = "Hoja sobreexpuesta";
+"poor.paper.clipped" = "Junto a tu cara hay una zona sobreexpuesta, blanco puro. Entonces los dientes también parecen más claros. Aléjate un paso de la ventana, con la ventana delante de ti y fuera de la foto.";
+"cond.cast.clipped" = "Hoja o fondo sobreexpuesto";
 "cond.cast.none" = "No se pudo medir el blanco de la hoja, así que es como mucho medianamente comparable. Consejo: mantén toda la hoja dentro de la foto, pegada a la mejilla.";
 "scan.off.title" = "No es posible por ahora";
 "scan.off.detail" = "El análisis no está disponible en este momento. No se ha hecho ninguna foto, no se ha enviado ni contado nada. Historial, diario y recordatorios siguen funcionando.";
@@ -423,3 +423,7 @@
 "early.why" = "Con menos de cuatro fotos, la diferencia puede venir solo de la estimación.";
 "compare.pair.title" = "Solo para mirar";
 "compare.pair.why" = "Dos fotos sueltas no bastan para afirmar nada.";
+"plan.free" = "%d estimaciones son gratis. La comparación necesita al menos una cuarta, con suscripción.";
+"reason.too_bright" = "Demasiado claro";
+"cond.lighting.too_bright" = "Demasiado claro. Con sobreexposición los dientes parecen más claros de lo que son. Aléjate un paso de la ventana y evita el sol directo.";
+"source.trend.start" = "Si una de las dos primeras fotos es solo medianamente comparable, la comparación también puede empezar con las dos primeras bien comparables de las primeras cuatro semanas.";

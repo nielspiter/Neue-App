@@ -344,7 +344,7 @@ final class NachpruefungTests: XCTestCase {
             XCTAssertTrue(none == nil || none == .neutral, "\(name), kein Blatt")
         }
         XCTAssertNil(SelfieGrid(wall: SelfieGrid.cream, paper: nil).cast, "die Wand allein ist kein Blatt")
-        XCTAssertNil(SelfieGrid(wall: SelfieGrid.cream, paper: (1, 1, 1)).cast, "überbelichtetes Blatt vor Creme: unklar")
+        XCTAssertEqual(SelfieGrid(wall: SelfieGrid.cream, paper: (1, 1, 1)).cast, .clipped, "überbelichtetes Blatt vor Creme: zählt nicht")
         XCTAssertNil(SelfieGrid(wall: SelfieGrid.cream, paper: (0.68, 0.68, 0.68)).cast, "Blatt im Schatten vor Creme: unklar")
     }
 
@@ -353,8 +353,8 @@ final class NachpruefungTests: XCTestCase {
         for wall in [SelfieGrid.dark, SelfieGrid.grey] {
             XCTAssertEqual(SelfieGrid(wall: wall, light: SelfieGrid.lamp).cast, .warm)
         }
-        // Fenster auf Mundhöhe hinter gelbem Blatt: Widerspruch, also keine Aussage und höchstens „mittel“.
-        XCTAssertNil(SelfieGrid(wall: SelfieGrid.dark, light: SelfieGrid.lamp, window: 0...0.2).cast)
+        // Fenster auf Mundhöhe und gelbes Blatt: Etwas ist ausgebrannt und kein weißes Blatt da, also zählt das Foto nicht.
+        XCTAssertEqual(SelfieGrid(wall: SelfieGrid.dark, light: SelfieGrid.lamp, window: 0...0.2).cast, .clipped)
         // Neutrales Blatt vor Fenster bleibt neutral.
         XCTAssertEqual(SelfieGrid(wall: SelfieGrid.dark, sheet: 0.64...0.84, window: 0.86...1).cast, .neutral)
     }
@@ -435,7 +435,7 @@ final class NachpruefungTests: XCTestCase {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: language))
             let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
-            for key in ["paywall.limits", "whitening.care", "whitening.minor.detail", "source.trend", "early.title", "early.left.one", "early.left.many", "cond.cast.none"] {
+            for key in ["paywall.limits", "whitening.care", "whitening.minor.detail", "source.trend", "source.trend.start", "plan.free", "cond.lighting.too_bright", "reason.too_bright", "early.title", "early.left.one", "early.left.many", "cond.cast.none"] {
                 XCTAssertFalse(texts[key]?.isEmpty ?? true, "\(language): \(key)")
             }
         }
@@ -471,7 +471,7 @@ final class NachpruefungTests: XCTestCase {
     // MARK: Vergleich aus je zwei Fotos
 
     func testMeansOfTwoDecideFromFourPhotos() {
-        func good(_ stages: [Int]) -> [ShadeReading] { stages.map { ShadeReading(stage: $0, quality: .good) } }
+        func good(_ stages: [Int]) -> [ShadeReading] { .weekly(stages) }
         XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5])), .tooEarly(1))
         XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5, 5])), .brighter(3), "3,5 Stufen, genannt werden nur volle")
         XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5, 6])), .withinNoise(-3))
@@ -498,15 +498,115 @@ final class NachpruefungTests: XCTestCase {
         for quality in [Comparability.good, .fair] {
             var last = 0, ever = 0
             for _ in 0..<10_000 {
-                let series = (0..<9).map { _ -> ShadeReading in
+                let stages = (0..<9).map { _ -> Int in
                     let guess = 9 + dice.gauss() * ShadeUncertainty.perPhoto(quality)
-                    return ShadeReading(stage: min(16, max(1, Int(guess.rounded()))), quality: quality)
+                    return min(16, max(1, Int(guess.rounded())))
                 }
+                let series = [ShadeReading].weekly(stages, fair: quality == .fair ? Set(0..<9) : [])
                 if isAlarm(series[...]) { last += 1 }
                 if (1...9).contains(where: { isAlarm(series.prefix($0)) }) { ever += 1 }
             }
             XCTAssertLessThan(last, 500, quality.rawValue)
             if quality == .good { XCTAssertLessThan(ever, 500) }
+        }
+    }
+
+    // MARK: Dritte Runde, M5
+
+    /// Ein ausgebranntes Blatt lässt Zähne heller wirken: Das Foto zählt nicht, egal wie die Wand aussieht und wie weit das Blatt weg ist.
+    func testBurntPaperNeverCounts() throws {
+        let day = try JSONDecoder().decode(SmileAnalysis.self, from: Data(contentsOf: XCTUnwrap(Bundle.main.url(forResource: "DemoSmile", withExtension: "json")))).conditions
+        for (name, wall) in [("weiß", SelfieGrid.white), ("creme", SelfieGrid.cream), ("grau", SelfieGrid.grey), ("dunkel", SelfieGrid.dark)] {
+            for factor in [1.2, 1.3, 1.4] {
+                for start in [0.62, 0.66, 0.70, 0.78] {
+                    let grid = SelfieGrid(wall: wall, sheet: start...0.99, light: (factor, factor, factor)).grid
+                    let light = LightCheck.measure(grid, mouth: SelfieGrid.mouth)
+                    XCTAssertEqual(light?.cast, .clipped, "\(name), \(factor)-fach, Blatt ab \(start)")
+                    XCTAssertEqual(day.adjustedComparability(light: light), .poor)
+                }
+            }
+        }
+        // Gut belichtetes Blatt, Fenster dahinter oder auf der anderen Seite: zählt.
+        for wall in [SelfieGrid.white, SelfieGrid.cream, SelfieGrid.grey, SelfieGrid.dark] {
+            XCTAssertEqual(SelfieGrid(wall: wall, sheet: 0.64...0.84, window: 0.86...1).cast, .neutral)
+            XCTAssertEqual(SelfieGrid(wall: wall, sheet: 0.64...0.84, window: 0...0.2).cast, .neutral)
+        }
+    }
+
+    /// „Zu hell“ kommt auch von der KI. Ein unbekannter Wert (neuer Dienst, alte App) lässt das Foto nie zählen.
+    func testTooBrightFromTheServiceNeverCounts() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoSmile", withExtension: "json"))
+        var analysis = try JSONDecoder().decode(SmileAnalysis.self, from: Data(contentsOf: url))
+        analysis.photo.lighting = "too_bright"
+        let neutral = LightCheck.Result(warmth: 0, cast: .neutral)
+        XCTAssertEqual(analysis.conditions.adjustedComparability(light: neutral), .poor)
+        XCTAssertEqual(analysis.trustLevel, .low)
+        XCTAssertEqual(SmileStory.poorReason(analysis.conditions, light: neutral), T("reason.too_bright"))
+        XCTAssertEqual(SmileStory.misleading(analysis.conditions, light: neutral).title, T("poor.clipped"))
+        analysis.photo.lighting = "something_new"
+        XCTAssertEqual(analysis.conditions.adjustedComparability(light: neutral), .poor)
+        XCTAssertEqual(SmileStory.poorReason(analysis.conditions, light: neutral), T("reason.unclear"))
+    }
+
+    // MARK: S5
+
+    /// Ein mittleres Foto am Anfang hebt die Grenze nicht für immer: Dann zählen die ersten zwei guten der ersten vier Wochen.
+    func testGoodPhotosOfTheFirstWeeksCanBeTheStart() {
+        let series = [ShadeReading].weekly([9, 9, 9, 5, 5], fair: [0])
+        XCTAssertEqual(ShadeTrend.compare(series), ShadeTrend.Comparison(trend: .brighter(4), start: 1, first: 9, last: 5))
+        XCTAssertEqual(ShadeTrend.overall(series, keepsStart: true), .withinNoise(-4), "die Bilanz behält ihren Anfang vor der Aufhellung")
+        XCTAssertEqual(ShadeTrend.overall(.weekly([9, 9, 9, 5, 5], fair: [0, 1])), .withinNoise(-4), "nur ein gutes: höhere Grenze")
+        XCTAssertEqual(ShadeTrend.overall(.weekly([9, 9, 5, 5], fair: [0])), .withinNoise(-4), "Anfang und Ende teilen sich kein Foto")
+        XCTAssertEqual(ShadeTrend.overall(.weekly([9, 9, 9, 5, 5], fair: [0], days: 15)), .withinNoise(-4), "nach vier Wochen beginnt nichts neu")
+        XCTAssertEqual(ShadeTrend.overall(.weekly([9, 9, 5], fair: [0])), .tooEarly(1))
+    }
+
+    /// Der zweite Anfang nimmt keine Aussage weg und dreht keine um.
+    func testNewStartNeverTurnsTheVerdict() {
+        XCTAssertEqual(ShadeTrend.overall(.weekly([14, 14, 5, 5, 9, 9], fair: [0, 1])), .brighter(5))
+        XCTAssertEqual(ShadeTrend.overall(.weekly([14, 14, 5, 5, 9, 10], fair: [0, 1])), .withinNoise(-5), "nicht plötzlich „dunkler“")
+        var dice = Dice(state: 5)
+        for _ in 0..<1_000 {
+            let stages = (0..<9).map { _ in Int.random(in: 1...16, using: &dice) }
+            let fair = Set((0..<9).filter { _ in Int.random(in: 0..<3, using: &dice) == 0 })
+            let series = [ShadeReading].weekly(stages, fair: fair)
+            var before = 0, deltaBefore = 0.0
+            for count in 1...9 {
+                let part = Array(series.prefix(count))
+                guard let result = ShadeTrend.compare(part), let usual = ShadeTrend.compare(part, keepsStart: true) else { return XCTFail("keine Aussage") }
+                XCTAssertEqual(result.trend.isTooEarly, count < 4)
+                if usual.trend.isChange { XCTAssertEqual(result, usual, "die Aussage vom ersten Anfang bleibt") }
+                let now = direction(result.trend)
+                if now != 0 { XCTAssertGreaterThanOrEqual(Double(now) * (usual.last - usual.first), 0, "\(stages) \(fair)") }
+                // Umgedreht wird nur, wenn auch gegen die ersten zwei Fotos die Richtung wechselt.
+                if now * before < 0 { XCTAssertLessThanOrEqual(deltaBefore * (usual.last - usual.first), 0) }
+                (before, deltaBefore) = (now, usual.last - usual.first)
+            }
+        }
+    }
+
+    private func direction(_ trend: ShadeTrend) -> Int {
+        switch trend {
+        case .brighter: return -1
+        case .darker: return 1
+        default: return 0
+        }
+    }
+
+    // MARK: S6
+
+    func testPlanNamesTheFourthPhoto() throws {
+        XCTAssertTrue(T("plan.free", AppRecipe.config.freeScans).contains("3"))
+        XCTAssertLessThan(AppRecipe.config.freeScans, ShadeTrend.photosForMeans, "sonst stimmt der Satz im Plan nicht mehr")
+    }
+}
+
+extension Array where Element == ShadeReading {
+    /// Jede Woche ein Foto (oder alle `days` Tage), gut vergleichbar bis auf die Stellen in `fair`.
+    static func weekly(_ stages: [Int], fair: Set<Int> = [], days: Double = 7) -> [ShadeReading] {
+        stages.enumerated().map { index, stage in
+            ShadeReading(stage: stage, quality: fair.contains(index) ? .fair : .good,
+                         date: Date(timeIntervalSince1970: 1_765_000_000 + Double(index) * days * 86_400))
         }
     }
 }

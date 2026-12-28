@@ -111,10 +111,10 @@ private struct ComparisonToday: View {
         }
     }
 
-    /// Erstes und neuestes vergleichbares Foto.
+    /// Das Foto, mit dem der Vergleich beginnt, und das neueste.
     private func pair(height: CGFloat) -> some View {
         VStack(spacing: isLarge ? 10 : 0) {
-            if let first = comparable.last { CheckStrip(check: first, height: height) }
+            if let first = SmileStory.start(comparable) { CheckStrip(check: first, height: height) }
             if let newest = comparable.first { CheckStrip(check: newest, height: height) }
         }
     }

@@ -390,10 +390,10 @@
 /* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
 "reason.paper.warm" = "Feuille jaunâtre";
 "reason.paper.cool" = "Feuille bleutée";
-"reason.paper.clipped" = "Feuille surexposée";
+"reason.paper.clipped" = "Surexposée";
 "poor.clipped" = "La photo est trop claire";
-"poor.paper.clipped" = "La feuille est surexposée. Impossible de vérifier la couleur de la lumière.";
-"cond.cast.clipped" = "Feuille surexposée";
+"poor.paper.clipped" = "À côté de ton visage, une zone est surexposée, blanc pur. Les dents paraissent alors aussi plus claires. Éloigne-toi d’un pas de la fenêtre, avec la fenêtre devant toi et hors de l’image.";
+"cond.cast.clipped" = "Feuille ou arrière-plan surexposé";
 "cond.cast.none" = "Le blanc de la feuille n’a pas pu être mesuré, donc au mieux moyennement comparable. Conseil : garde toute la feuille dans l’image, juste contre la joue.";
 "scan.off.title" = "Impossible pour le moment";
 "scan.off.detail" = "L’analyse n’est pas disponible pour l’instant. Aucune photo n’a été prise, rien n’a été envoyé ni compté. Historique, journal et rappels continuent de fonctionner.";
@@ -423,3 +423,7 @@
 "early.why" = "Avec moins de quatre photos, l’estimation seule peut expliquer la différence.";
 "compare.pair.title" = "Juste pour regarder";
 "compare.pair.why" = "Deux photos seules ne suffisent pas pour conclure.";
+"plan.free" = "%d estimations sont gratuites. La comparaison en demande au moins une quatrième, avec abonnement.";
+"reason.too_bright" = "Trop clair";
+"cond.lighting.too_bright" = "Trop clair. Surexposées, les dents paraissent plus claires qu’elles ne le sont. Éloigne-toi d’un pas de la fenêtre et évite le soleil direct.";
+"source.trend.start" = "Si l’une des deux premières photos n’est que moyennement comparable, la comparaison peut aussi commencer par les deux premières bien comparables des quatre premières semaines.";

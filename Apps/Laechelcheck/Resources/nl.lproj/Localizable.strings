@@ -390,10 +390,10 @@
 /* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
 "reason.paper.warm" = "Papier gelig";
 "reason.paper.cool" = "Papier blauwachtig";
-"reason.paper.clipped" = "Papier overbelicht";
+"reason.paper.clipped" = "Overbelicht";
 "poor.clipped" = "De foto is te licht";
-"poor.paper.clipped" = "Het papier is overbelicht. Zo is de lichtkleur niet te controleren.";
-"cond.cast.clipped" = "Papier overbelicht";
+"poor.paper.clipped" = "Naast je gezicht is een plek overbelicht, puur wit. Dan lijken tanden ook lichter. Ga een stap van het raam af, met het raam voor je en niet in beeld.";
+"cond.cast.clipped" = "Papier of achtergrond overbelicht";
 "cond.cast.none" = "Het wit van het papier was niet te meten, dus hoogstens redelijk vergelijkbaar. Tip: houd het hele vel in beeld, direct tegen je wang.";
 "scan.off.title" = "Op dit moment niet mogelijk";
 "scan.off.detail" = "De schatting is nu niet bereikbaar. Er is geen foto gemaakt, niets verstuurd en niets geteld. Verloop, dagboek en herinneringen werken gewoon door.";
@@ -423,3 +423,7 @@
 "early.why" = "Met minder dan vier foto’s kan alleen al de schatting het verschil maken.";
 "compare.pair.title" = "Alleen om te bekijken";
 "compare.pair.why" = "Twee losse foto’s zijn niet genoeg voor een uitspraak.";
+"plan.free" = "%d schattingen zijn gratis. Voor de vergelijking is minstens een vierde nodig, met een abonnement.";
+"reason.too_bright" = "Te licht";
+"cond.lighting.too_bright" = "Te licht. Overbelicht lijken tanden lichter dan ze zijn. Ga een stap van het raam af en vermijd directe zon.";
+"source.trend.start" = "Is een van de eerste twee foto’s maar redelijk vergelijkbaar, dan kan de vergelijking ook beginnen met de eerste twee goed vergelijkbare van de eerste vier weken.";

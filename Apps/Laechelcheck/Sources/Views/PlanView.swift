@@ -30,6 +30,10 @@ struct PlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 TitleText(T("plan.compare.title", Day.long(firstComparison))).padding(.horizontal, Smile.margin)
+                // Vor dem Start gesagt, nicht erst auf der Bezahlseite.
+                Text(T("plan.free", AppRecipe.config.freeScans)).font(.body).foregroundStyle(Smile.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Smile.margin)
                 if typeSize.isAccessibilitySize { button.padding(.horizontal, Smile.margin) }
                 strips
                 VStack(alignment: .leading, spacing: 20) {

@@ -516,7 +516,7 @@ enum WhiteningPlan {
         let series = sorted.filter { $0.date < day }.suffix(2) + after
         let missing = max(ShadeTrend.photosForMeans - series.count, 2 - after.count)
         guard missing <= 0 else { return .tooEarly(missing) }
-        return ShadeTrend.overall(series.map(\.reading))
+        return ShadeTrend.overall(series.map(\.reading), keepsStart: true)
     }
 
     /// Ausgangsfoto: das letzte, das vor dem ersten Tag der Aufhellung zählt; fehlt es, das erste danach.

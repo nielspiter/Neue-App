@@ -390,10 +390,10 @@
 /* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
 "reason.paper.warm" = "Blatt gelblich";
 "reason.paper.cool" = "Blatt bläulich";
-"reason.paper.clipped" = "Blatt überbelichtet";
+"reason.paper.clipped" = "Überbelichtet";
 "poor.clipped" = "Das Foto ist zu hell";
-"poor.paper.clipped" = "Das Blatt ist überbelichtet. So lässt sich die Lichtfarbe nicht prüfen.";
-"cond.cast.clipped" = "Blatt überbelichtet";
+"poor.paper.clipped" = "Neben deinem Gesicht ist eine Stelle reinweiß ausgebrannt. Dann wirken auch Zähne heller. Geh einen Schritt vom Fenster weg, das Fenster vor dir und nicht im Bild.";
+"cond.cast.clipped" = "Blatt oder Hintergrund überbelichtet";
 "cond.cast.none" = "Das Weiß des Blatts ließ sich nicht messen, darum höchstens mittel vergleichbar. Tipp: das Blatt ganz ins Bild und direkt an die Wange halten.";
 "scan.off.title" = "Zurzeit nicht möglich";
 "scan.off.detail" = "Die Auswertung ist gerade nicht erreichbar. Es wurde kein Foto gemacht, nichts verschickt und nichts gezählt. Verlauf, Tagebuch und Erinnerungen gehen weiter.";
@@ -423,3 +423,7 @@
 "early.why" = "Unter vier Fotos kann allein die Schätzung den Unterschied machen.";
 "compare.pair.title" = "Nur zum Anschauen";
 "compare.pair.why" = "Zwei einzelne Fotos reichen nicht für eine Aussage.";
+"plan.free" = "%d Einschätzungen sind gratis. Der Vergleich braucht mindestens eine vierte, dafür ist ein Abo nötig.";
+"reason.too_bright" = "Zu hell";
+"cond.lighting.too_bright" = "Zu hell. Überbelichtet wirken Zähne heller, als sie sind. Geh einen Schritt vom Fenster weg und meide direkte Sonne.";
+"source.trend.start" = "Ist eines der ersten zwei Fotos nur mittel vergleichbar, kann der Vergleich auch mit den ersten zwei gut vergleichbaren der ersten vier Wochen beginnen.";

@@ -18,7 +18,7 @@ struct ComparePage: View {
 
     private var pair: (before: SmileCheck, after: SmileCheck)? {
         let list = comparable
-        guard list.count >= 2, let first = list.last else { return nil }
+        guard list.count >= 2, let first = SmileStory.start(list) else { return nil }
         return (isAgainstFirst ? first : list[1], list[0])
     }
 

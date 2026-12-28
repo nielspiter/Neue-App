@@ -86,7 +86,7 @@ struct HistoryView: View {
     /// Größte Schrift: erstes und neuestes Foto stehen vor den Knöpfen, damit der Vergleich im ersten Bild liegt.
     private var largePair: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let first = comparable.last { CheckStrip(check: first, height: 72) }
+            if let first = SmileStory.start(comparable) { CheckStrip(check: first, height: 72) }
             if let newest = comparable.first { CheckStrip(check: newest, height: 72) }
         }
         .padding(.horizontal, -Smile.margin)
@@ -125,11 +125,10 @@ struct HistoryView: View {
 
     /// Bei einer echten Veränderung stehen die beiden Stufen da, aus denen sich der Titel ergibt; ist es zu früh, wie viele Fotos fehlen.
     private var scale: String? {
-        let readings = Array(comparable.reversed().map(\.reading))
-        guard let trend = ShadeTrend.overall(readings) else { return nil }
-        switch trend {
+        guard let comparison = SmileStory.comparison(comparable) else { return nil }
+        switch comparison.trend {
         case .brighter, .darker:
-            return ShadeTrend.means(readings).map { T("history.fromTo.mean", ShadeTrend.step($0.first), ShadeTrend.step($0.last)) }
+            return T("history.fromTo.mean", ShadeTrend.step(comparison.first), ShadeTrend.step(comparison.last))
         case .tooEarly: return SmileStory.overall(comparable)?.detail
         case .withinNoise, .notComparable: return nil
         }

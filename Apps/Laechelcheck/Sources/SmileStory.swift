@@ -7,13 +7,19 @@ struct SmileStory: Equatable {
 
     /// Aussage über alle vergleichbaren Fotos (neueste zuerst), siehe `ShadeTrend.overall`. `nil` ohne vergleichbares Foto.
     static func overall(_ comparable: [SmileCheck]) -> SmileStory? {
-        guard let newest = comparable.first, let first = comparable.last,
-              let trend = ShadeTrend.overall(comparable.reversed().map(\.reading)) else { return nil }
+        guard let newest = comparable.first, let first = start(comparable), let trend = comparison(comparable)?.trend else { return nil }
         let story = against(trend, date: first.date)
         guard trend.isTooEarly else { return story }
         // Noch kein Vergleich, aber die aktuelle Stufe.
         let latest = T("early.latest", shade(stage: newest.stage, low: newest.lowStage, high: newest.highStage))
         return SmileStory(title: story.title, detail: [story.detail, latest].joined(separator: " "))
+    }
+
+    static func comparison(_ comparable: [SmileCheck]) -> ShadeTrend.Comparison? { ShadeTrend.compare(comparable.reversed().map(\.reading)) }
+
+    /// Das Foto, mit dem der Vergleich beginnt: Titel, Datum und gezeigtes Bild gehören zusammen (neueste zuerst).
+    static func start(_ comparable: [SmileCheck]) -> SmileCheck? {
+        comparison(comparable).map { comparable[comparable.count - 1 - $0.start] }
     }
 
     static func against(_ trend: ShadeTrend, date: Date) -> SmileStory {
@@ -29,7 +35,7 @@ struct SmileStory: Equatable {
     /// Vergleichen (neueste zuerst): Gegen das erste Foto steht die Aussage der ganzen Reihe. Das letzte und das vorige Foto allein
     /// ergeben keine, die Seite zeigt sie nur nebeneinander.
     static func compared(_ comparable: [SmileCheck], isAgainstFirst: Bool) -> (story: SmileStory, reason: String)? {
-        guard comparable.count > 1, let first = comparable.last, let trend = ShadeTrend.overall(comparable.reversed().map(\.reading)) else { return nil }
+        guard comparable.count > 1, let first = start(comparable), let trend = comparison(comparable)?.trend else { return nil }
         guard isAgainstFirst || trend.isTooEarly else {
             return (SmileStory(title: T("compare.pair.title"), detail: T("story.with", Day.long(comparable[1].date))), T("compare.pair.why"))
         }
@@ -51,13 +57,14 @@ struct SmileStory: Equatable {
     }
 
     private static func isBadLight(_ conditions: PhotoConditions) -> Bool {
-        ["too_warm", "too_cool", "flash", "too_dark", "mixed"].contains(conditions.lighting)
+        ["too_warm", "too_cool", "flash", "too_dark", "too_bright", "mixed"].contains(conditions.lighting)
     }
 
     /// Titel und Zeile, wenn das neue Foto nicht zählt. „Gelb statt weiß“ steht nur da, wenn das iPhone es am Blatt gemessen hat.
     static func misleading(_ conditions: PhotoConditions, light: LightCheck.Result?) -> SmileStory {
         if conditions.paper, light?.cast == .warm { return SmileStory(title: T("poor.light"), detail: T("poor.paper.warm")) }
         if conditions.paper, light?.cast == .cool { return SmileStory(title: T("poor.light"), detail: T("poor.paper.cool")) }
+        if conditions.lighting == "too_bright" { return SmileStory(title: T("poor.clipped"), detail: T("cond.lighting.too_bright")) }
         if isBadLight(conditions) { return SmileStory(title: T("poor.light"), detail: T("cond.lighting.\(conditions.lighting)")) }
         if !conditions.fullView { return SmileStory(title: T("poor.covered"), detail: T("cond.view.d")) }
         if conditions.paper, light?.cast == .clipped { return SmileStory(title: T("poor.clipped"), detail: T("poor.paper.clipped")) }
@@ -114,6 +121,7 @@ extension ShadeTrend {
     /// Wann die App von einer Veränderung spricht, mit den Schwellen, die wirklich gelten.
     static var rule: String {
         T("source.trend", step(ShadeUncertainty.meanThreshold(allGood: true)), step(ShadeUncertainty.meanThreshold(allGood: false)))
+            + " " + T("source.trend.start")
     }
 
     /// „3,5“ oder „5“
