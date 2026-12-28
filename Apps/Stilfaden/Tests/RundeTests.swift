@@ -439,14 +439,45 @@ final class RundeTests: XCTestCase {
 
     /// Das Öhr ist ein offenes Loch, in dem man den Faden sieht, mit Stahl darüber und darunter.
     func testNeedleHasAnOpenEye() {
-        let height: CGFloat = 11, w = height / 2
-        let needle = NeedleShape().path(in: CGRect(x: 0, y: 0, width: 103, height: height))
+        let needle = NeedleShape().path(in: needleField)
+        XCTAssertEqual(needleFaults(needle), [])
+
+        // Gegenprobe: Dieselbe Nadel ohne Loch und mit einem zu schmalen Schlitz muss durchfallen, nur wegen des Öhrs.
+        var solid = Path()
+        var isOutline = true
+        needle.forEach { element in
+            guard isOutline else { return }
+            switch element {
+            case .move(let to): solid.move(to: to)
+            case .line(let to): solid.addLine(to: to)
+            case .quadCurve(let to, let control): solid.addQuadCurve(to: to, control: control)
+            case .curve(let to, let control1, let control2): solid.addCurve(to: to, control1: control1, control2: control2)
+            case .closeSubpath:
+                solid.closeSubpath()
+                isOutline = false
+            }
+        }
+        XCTAssertEqual(needleFaults(solid), ["Öhr 0.6", "Öhr 0.65", "Öhr 0.93", "Öhr 1.07", "Öhr 1.35", "Öhr 1.4"])
+        let w = needleField.height / 2
+        var slit = solid
+        slit.addEllipse(in: CGRect(x: 0.6 * w, y: w * 0.8, width: 3 * w, height: w * 0.4))
+        XCTAssertEqual(needleFaults(slit), ["Öhr 0.6", "Öhr 0.65", "Öhr 1.35", "Öhr 1.4"])
+    }
+
+    private var needleField: CGRect { CGRect(x: 0, y: 0, width: 103, height: 11) }
+
+    /// Wo eine Nadel nicht so ist, wie sie sein soll (Höhe in halben Nadelhöhen, 1 = Mittelachse). Gemessen wird dicht neben der
+    /// Mittelachse, nie genau darauf: Dort liegen Spitze, Kopf und die Enden des Öhrs, und die Abfrage „liegt der Punkt in der
+    /// Fläche?“ ist auf einer Linie durch Eckpunkte nicht verlässlich (Prüflauf 52219435333).
+    private func needleFaults(_ needle: Path) -> [String] {
+        let w = needleField.height / 2
+        func isSteel(_ x: CGFloat, _ y: Double) -> Bool { needle.contains(CGPoint(x: x, y: w * CGFloat(y)), eoFill: true) }
         let eye = NeedleShape.eye * w
-        XCTAssertFalse(needle.contains(CGPoint(x: eye, y: w), eoFill: true))
-        XCTAssertFalse(needle.contains(CGPoint(x: eye, y: w * 0.65), eoFill: true))
-        XCTAssertTrue(needle.contains(CGPoint(x: eye, y: w * 0.38), eoFill: true))
-        XCTAssertTrue(needle.contains(CGPoint(x: eye, y: w * 1.62), eoFill: true))
-        XCTAssertTrue(needle.contains(CGPoint(x: 50, y: w), eoFill: true))
+        var faults: [String] = []
+        for y in [0.6, 0.65, 0.93, 1.07, 1.35, 1.4] where isSteel(eye, y) { faults.append("Öhr \(y)") }
+        for y in [0.38, 0.42, 1.58, 1.62] where !isSteel(eye, y) { faults.append("Rand \(y)") }
+        for y in [0.6, 0.93, 1.07, 1.4] where !isSteel(50, y) { faults.append("Schaft \(y)") }
+        return faults
     }
 
     /// Falten bleiben in jeder Farbe sichtbar, Weiß wird nicht grau, und die Kurve stimmt mit `tools/kleider.py` überein.
