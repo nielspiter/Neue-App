@@ -516,3 +516,4 @@
 "letterdate.title" = "Welches Datum steht auf dem Brief?";
 "letterdate.body" = "Es steht meist oben rechts. Nimm nicht den Tag, an dem der Brief ankam. Ist das Datum nicht zu lesen, brich hier ab und gib stattdessen den Ankunftstag an.";
 "scam.prize" = "Geld für ein Gewinnspiel auf ein Konto im Ausland: Das ist eine bekannte Masche.";
+"scam.officialPay" = "Prüfe Empfänger und Kontonummer auf der selbst geöffneten Seite des Amts, bevor du zahlst. Nimm dafür nicht den Link oder Code aus dem Brief.";

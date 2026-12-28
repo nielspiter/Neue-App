@@ -240,10 +240,10 @@ final class Nachpruefung4Tests: XCTestCase {
             var analysis = try letter("", kind: "none", sender: sender, topic: topic)
             analysis.summary = "Wir danken dir für alles und wünschen dir viel Glück."
             XCTAssertNil(Termination.asks(analysis))
-            // K24: nicht mehr nur ein kleiner Satz, sondern die Frage mit Grund, und in der Liste bis zur Antwort „Kündigung? Bitte prüfen“.
+            // K24 und N18: die Frage mit Grund steht im Brief; in der Liste nur mit passendem Wort oder Meldung der KI.
             XCTAssertEqual(Termination.offer(analysis), .notice(sender == "employer" ? .job : .home))
             let item = LetterCase(analysis: analysis, pages: [], country: "DE")
-            XCTAssertTrue(item.needsLook)
+            XCTAssertFalse(item.needsLook)
             item.answer(isTermination: true)
             XCTAssertTrue(item.isTermination)
             item.answer(isTermination: false)

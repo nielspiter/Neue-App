@@ -516,3 +516,4 @@
 "letterdate.title" = "Which date is printed on the letter?";
 "letterdate.body" = "It is usually at the top right. Do not use the day the letter arrived. If you cannot read the date, cancel here and enter the arrival day instead.";
 "scam.prize" = "Money for a prize draw to an account abroad: that is a known scam.";
+"scam.officialPay" = "Before you pay, check the recipient and account number on the office’s own page, opened by yourself. Do not use the link or code from the letter.";

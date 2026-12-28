@@ -101,7 +101,14 @@ enum Termination {
     private static let leases = #"mietverhältnis|mietvertrag|tenancy|\blease\b|rental (?:contract|agreement)|\bbail\b|contrat de location|contratto d(?:i |')affitto|locazione|contrato de alquiler|arrendamiento|arrendamento|huurovereenkomst|huurcontract|\bde huur\b|umow\p{L}+ najmu|\bnajem|\bnajmu"#
     private static let homes = #"wohnung\b|\bflat\b|apartment|\bhome\b|\bproperty\b|logement|appartement|appartamento|alloggio|vivienda|\bpiso\b|habitação|\bcasa\b|apartamento|woning|mieszkani|\blokal"#
     private static let leaves = #"\bräum(?:en|ung|e|t)?\b|geräumt|\bausziehen|auszuziehen|verlassen|herausgeben|herauszugeben|move out|vacate|\bleave\b|quitter|\bdevez partir\b|libérer|expuls|lasciare|liberare|sfratt|rilasci|desaloj|abandonar|\bdejar|desahuci|desocup|\bsair\b|deixar|despej|verlaten|ontruim|opuści|opuszcz|opróżn|eksmis|wyprowadz"#
-    private static let jobWords = Pattern(jobs), leaseWords = Pattern(leases)
+    /// Der Brief einer Firma handelt von der Arbeit oder der Wohnung des Lesers.
+    private static let jobWords = Pattern(jobs, #"\barbeits(?:platz|tag|stelle|zeit|ende)\p{L}*|\barbeit(?:geber|nehmer)\p{L}*|\b(?:deine|ihre|keine|zur) arbeit\b|\bteil (?:des|unseres) teams\b|\beinsatz bei uns\b|\bmitarbeit|\bstelle\b|\bwork(?:ing|place)?\b|\btravail|\btrabaj|\blavor|\btrabalh|\bwerk(?:dag|nemer|gever)?\b|\bprac(?:a|y|ę|ą|odaw\p{L}*)\b|roboczy|\bemploy"#,
+        // Lohn, Gehalt und Dienstplan bekommt nur, wer dort arbeitet, auch wenn die KI den Absender nur „Firma“ nennt.
+        #"\blohn|\bgehalt|\bdienstplan|\burlaub.{0,40}genehmigt|\bpayslip|\bsalary|\bwages\b|\bsalaires?\b|bulletin de paie|\bnómina|\bsueldo|busta paga|\bstipendio|\bsalário|recibo de vencimento|\bsalaris|loonstrook|\bwynagrodz"#)
+    private static let leaseWords = Pattern(leases, homes, #"\bmiet(?:e|er|erin|räume|wohnung)\b|\bausziehen\b|auszuziehen|\bmove out\b|\bwyprowadz"#)
+    /// Verträge, die weder Arbeit noch Wohnung sind.
+    private static let otherDeal = Pattern(#"handy|mobilfunk|telefon|strom|\bgas|internet|kabel|fitness|\babo|zeitung|zeitschrift|versicherung|mitglied|kredit|\bmobile|\bphone|subscription|\bgym\b|membership|insurance|\btéléph|\bmóvil|gimnasio|cellulare|palestra|telemóvel|ginásio|telefoon|sportschool|siłowni"#)
+    private static let cancels = Pattern(ends, #"kündig|cancel|terminat|résili|\bcancela|\bdisdett|\bopzeg|\bopgezegd|wypowiedz"#)
     private static let jobEnds = pair(ends, jobs), leaseEnds = pair(ends, leases), homeLeft = pair(leaves, homes)
     /// Nur ein Nebenraum oder nur für kurze Zeit.
     private static let sideRoom = Pattern(
@@ -119,6 +126,9 @@ enum Termination {
         #"\blast (?:working )?day\b|\bpart ways\b|\bredundan\p{L}+|\blaid off\b|\bnot (?:be |been )?(?:renewed|extended)\b|\bexpires?\b|\bno longer (?:need|require|employ)|\bséparons\b|\bdernier jour\b|\bposte\b.{0,30}\bsupprim|\bpas (?:renouvel|reconduit|prolong)"#,
         #"\búltimo día\b|\bno (?:se )?(?:será )?(?:renov|prorrog|renuev)\p{L}+|\bprescind|\bultimo giorno\b|\bnon (?:sarà |verrà )?(?:rinnov|prorog)\p{L}+|\bdispensar\b|\búltimo dia\b|\bnão (?:será |é )?renov\p{L}+"#,
         #"\blaatste (?:werk)?dag\b|\bniet (?:wordt )?(?:verlengd|verleng)\b|\bostatni\p{L}* d\p{L}+ (?:pracy|roboczy)|\bnie (?:zostanie |będzie )?przedłuż\p{L}+|\bnie zatrudni"#, #"(?:"# + ends + #").{0,60}(?:"# + jobs + #")"#,
+        // Aus der Nachprüfung zu Lauf 5.
+        #"\bbrauchen wir (?:dich|sie) nicht mehr\b|\b(?:dich|sie|deine|ihre)\b.{0,20}\bnicht mehr brauchen\b|\bnicht mehr zurück\b|\bohne (?:dich|sie) weiter\b|\bkein platz mehr\b|\bnicht mehr teil\b.{0,20}\bteams\b|\beinsatz bei uns\b.{0,20}\bendet\b|\bberufliche zukunft\b|\bletzter (?:tag|dienst)\b.{0,30}\b(?:bei uns|firma)\b"#,
+        #"\bauf (?:deine|ihre) mitarbeit\b|\bzusammenarbeit\b.{0,40}\beingestellt|\bbrauchst du nicht mehr zur arbeit|\bno further work\b|\bwithout you\b|\bya no contamos con\b|\bnon avremo più bisogno\b|\bgeen (?:werk|baan) meer\b|\bnie będzie kontynuowan"#,
         // Aus der Messung mit frischen Sätzen.
         #"\bnicht übernehmen\b|\b(?:\p{L}*vertr[aä]g\p{L}*|arbeitsverh\p{L}+)\b.{0,60}\b(?:auf(?:zu)?lös|beenden|enden)|\bnicht mehr (?:zu|bei|für) (?:uns|unser\p{L}*)\b|\bkeine (?:aufgabe|stelle|verwendung) mehr\b|\bbefristet\b|\bverlängerung\b.{0,40}\bnicht\b"#,
         #"\bcease to exist\b|\bleave the company\b|\bplus besoin de\b|\bponer fin\b|\bnão continuar\b|\binterromp\p{L}+ il rapporto|\bstopp\p{L}+ de samenwerking|\bzatrudniać\b|\bcontract\b.{0,40}\b(?:loopt af|loopt\b.{0,40}\baf\b|eindigt)"#)
@@ -129,6 +139,8 @@ enum Termination {
         #"\bmarcharse\b|\b(?:entregar|devolver) (?:las llaves|la vivienda|el piso)|\b(?:restitui|riconsegna)\p{L}+ (?:l['’]appartamento|le chiavi|l['’]immobile|l['’]alloggio)|\b(?:entregar|devolver) (?:o apartamento|a casa|as chaves)"#,
         #"\buit de woning\b|\bsleutels\b.{0,30}\b(?:inleveren|teruggeven)|\boddać (?:mieszkanie|klucze|lokal)|\bzwrot\p{L}* (?:mieszkania|lokalu)|\bwyprowadz"#,
         #"\b(?:mietvertrag|mietverhältnis)\b.{0,40}\bnicht (?:verlänger|fortgesetz)|\b(?:andere|neue) wohnung suchen|\bwohnung\b.{0,40}\b(?:übergabe|selbst (?:nutzen|brauch|bewohn))|\bübergabe der wohnung\b"#,
+        #"\bwohnung\b.{0,40}\b(?:anders genutzt|frei zu machen|leer\b)|\bzieh(?:t|en)\b.{0,30}\b(?:mein|unser|sohn|tochter|eigentümer)\p{L}*.{0,20}\bein\b|\bmietverhältnis\b.{0,20}\bnicht fort|\bneue bleibe\b|\bto be out by\b"#,
+        #"\brécupérer le logement\b|\blibérer les lieux\b|\bappartement\b.{0,30}\bleeg\b|\bmieszkanie\b.{0,30}\bpuste\b|\bcasa\b.{0,30}\b(?:vuota|vazia)\b"#,
         #"\bandarsene\b|\brivuole\b|\bcasa de volta\b|\bverla(?:at|ten)\b|\bnot (?:be )?renewed\b|\breprend\b.{0,20}\blogement\b|\bnaprawdę opuścić"#)
 
     /// Vielleicht eine Kündigung: weder sicher erkannt noch ausgeschlossen, und der Nutzer hat noch nicht geantwortet.
@@ -138,6 +150,7 @@ enum Termination {
     static func unsure(_ analysis: LetterAnalysis) -> Kind? {
         let known = side(analysis)
         if let known, certain(analysis, known) { return nil }
+        if isOtherContract(analysis) { return nil }
         // Die KI liest den ganzen Brief und meldet auch Umschreibungen, die keine Wortliste kennt. Ihre Meldung führt immer zur Frage,
         // bei jedem Thema und Absender; ein „nein“ entwarnt nie.
         if isReported(analysis) { return known ?? topicKind(analysis) ?? .open }
@@ -145,10 +158,19 @@ enum Termination {
         // Thema Arbeit oder Wohnen bei Anwalt, Bank oder Amt: Auch eine klare Kündigung wird hier nur gefragt, nicht behauptet.
         if let kind = topicKind(analysis) { return certain(analysis, kind) || sounds(analysis, kind) ? kind : nil }
         guard isOpenSender(analysis) else { return nil }
-        // Firma oder „sonstige“ ohne passendes Thema: nur wenn Arbeit oder Wohnung im Text vorkommt.
+        // Firma, Praxis, Verein ohne passendes Thema: nur wenn Arbeit oder Wohnung im Text vorkommt und es nach Kündigung klingt.
         return ([(Kind.job, jobWords), (Kind.home, leaseWords)] as [(Kind, Pattern)]).first { kind, words in
-            sentences(analysis).contains(where: words.hits) && certain(analysis, kind)
+            sentences(analysis).contains(where: words.hits) && (certain(analysis, kind) || sounds(analysis, kind))
         }?.0
+    }
+
+    /// „Wir bestätigen die Kündigung deines Handyvertrags“: ein anderer Vertrag, und nirgends geht es um Arbeit oder Wohnung.
+    /// Die kurzen Fristen gelten dafür nicht, deshalb fragt die App hier nie, auch nicht bei einer Meldung der KI.
+    private static func isOtherContract(_ analysis: LetterAnalysis) -> Bool {
+        guard isOpenSender(analysis), topicKind(analysis) == nil else { return false }
+        let texts = sentences(analysis)
+        return texts.contains { otherDeal.hits($0) && cancels.hits($0) } && !texts.contains { jobWords.hits($0) || leaseWords.hits($0) }
+            && texts.allSatisfy { !cancels.hits($0) || otherDeal.hits($0) }
     }
 
     /// Klingt nach einer Kündigung, sagt es aber nicht.
@@ -175,7 +197,7 @@ enum Termination {
     enum Offer: Equatable {
         /// Klingt danach oder die KI meldet es: die Frage mit der Erklärung, warum die App fragt.
         case question(Kind)
-        /// Nichts klingt danach, aber der Absender könnte kündigen: dieselbe Frage mit Grund. Keine Wortliste kennt jede Umschreibung.
+        /// Nichts klingt danach, aber der Absender könnte kündigen: dieselbe Frage mit Grund, kleiner und nur im Brief, nicht in der Liste.
         case notice(Kind)
         /// Sicher etwas anderes, zum Beispiel eine Lohnabrechnung: nur ein Satz zum Antippen.
         case link(Kind)
@@ -191,8 +213,15 @@ enum Termination {
         if let kind = side(analysis), certain(analysis, kind) { return nil }
         if let kind = unsure(analysis) { return .question(kind) }
         if analysis.toldTermination == true { return .question(side(analysis) ?? topicKind(analysis) ?? .open) }
-        guard let kind = side(analysis) ?? topicKind(analysis) ?? (isOpenSender(analysis) ? .open : nil) else { return nil }
+        // Firma, Praxis, Verein ohne ein Wort zu Arbeit oder Wohnung: gar keine Frage.
+        guard let kind = side(analysis) ?? topicKind(analysis) ?? mentioned(analysis) else { return nil }
         return isHarmless(analysis, kind) ? .link(kind) : .notice(kind)
+    }
+
+    private static func mentioned(_ analysis: LetterAnalysis) -> Kind? {
+        guard isOpenSender(analysis) else { return nil }
+        let texts = sentences(analysis)
+        return texts.contains(where: jobWords.hits) ? .job : texts.contains(where: leaseWords.hits) ? .home : nil
     }
 
     private static func isReported(_ analysis: LetterAnalysis) -> Bool { ["possible", "yes"].contains(analysis.terminationRaw ?? "") }
@@ -216,10 +245,9 @@ enum Termination {
 
     /// Fest erkannte harmlose Briefe. Geprüft wird nur, wenn nichts nach Kündigung klingt und die KI keine meldet.
     private static func isHarmless(_ analysis: LetterAnalysis, _ kind: Kind) -> Bool {
-        let texts = sentences(analysis)
-        if texts.contains(where: ownOrGone.hits) || texts.contains(where: harmless.hits) { return true }
-        // Rechnung oder Termin von einer Firma. Bei Arbeitgeber und Vermieter genügt das nicht.
-        return kind == .open && (["pay", "appear"].contains(analysis.deadline.kind) || analysis.letterType == "bill")
+        // Ein harmloses Wort genügt nicht: „Die Abrechnung liegt bei. Es ist die letzte.“ Jeder Satz der Erklärung muss harmlos sein.
+        let texts = sentences(analysis), body = texts.filter { $0 != analysis.subject.lowercased() && !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        return texts.contains(where: ownOrGone.hits) || (!body.isEmpty && body.allSatisfy(harmless.hits))
     }
 
     private static let harmless = Pattern(

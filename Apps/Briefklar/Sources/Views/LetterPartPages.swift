@@ -238,11 +238,11 @@ enum Spoken {
         // Schon ein einziges Zeichen steht vor allem anderen.
         let warning = signs.isEmpty ? [] : [Headline.sentence(T("scam.title"))] + signs.map(Headline.sentence) + [T("scam.advice")]
         // Amt mit Link oder Code: der sichere Weg vor dem, was der Brief verlangt.
-        let link = LinkTask.isOfficial(analysis) ? signs.isEmpty ? T("scam.officialLink") : T("scam.openYourself") : ""
+        let link = signs.isEmpty && LinkTask.paysByLink(analysis) ? T("scam.officialPay") : LinkTask.isOfficial(analysis) ? signs.isEmpty ? T("scam.officialLink") : T("scam.openYourself") : ""
         if isDoubtful {
             parts = warning + [link, due, notice, T("scam.claim") + ":", analysis.summary, ignored] + points
         } else {
-            parts = warning + [link, LinkTask.isNamed(analysis.inOneSentence) && !link.isEmpty ? "" : analysis.inOneSentence, notice, analysis.summary, ignored] + points
+            parts = warning + [link, LinkTask.safe(analysis.inOneSentence, in: analysis), notice, analysis.summary, ignored] + points
         }
         return parts.filter { !$0.isEmpty }.joined(separator: " ")
     }

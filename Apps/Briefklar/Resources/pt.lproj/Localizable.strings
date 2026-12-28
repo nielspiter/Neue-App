@@ -516,3 +516,4 @@
 "letterdate.title" = "Que data está na carta?";
 "letterdate.body" = "Costuma estar em cima, à direita. Não indique o dia em que a carta chegou. Se a data não se conseguir ler, cancele e indique o dia de chegada.";
 "scam.prize" = "Dinheiro para um sorteio numa conta no estrangeiro: é uma burla conhecida.";
+"scam.officialPay" = "Antes de pagar, verifique o destinatário e o número de conta na página do serviço aberta por si. Não use a ligação nem o código da carta.";

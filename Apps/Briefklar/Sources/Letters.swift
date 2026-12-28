@@ -117,7 +117,7 @@ enum Letters {
     static func actionText(_ deadline: LetterAnalysis.Deadline, in analysis: LetterAnalysis) -> String {
         if let safe = LinkTask.action(deadline, in: analysis) { return safe }
         // Einen Link oder Code nennt die Überschrift nie, auch nicht bei Firma oder Bank.
-        let action = LinkTask.isNamed(deadline.action) ? "" : deadline.action.trimmingCharacters(in: .whitespacesAndNewlines)
+        let action = LinkTask.wording(deadline, in: analysis)
         // Beim Rechtsmittel zählt das Wort aus dem Brief: „Klage“ heißt nie „Einspruch einlegen“.
         if deadline.kind == "objection", let remedy = Remedy.find(for: deadline),
            !remedy.hasTemplate || Remedy.words(in: action).contains(where: { $0 != remedy.word }) || action.isEmpty {

@@ -318,15 +318,23 @@ final class Nachpruefung5Tests: XCTestCase {
                                          ("DE", "other", "drei Wochen"), ("AT", "other", "wenige Wochen"), ("DE", "company", "drei Wochen")] {
             var analysis = try plain(sender: sender)
             analysis.summary = "Wir danken dir für alles und wünschen dir viel Glück."
-            let name = "\(country) \(sender)", item = LetterCase(analysis: analysis, pages: [], country: country)
+            let name = "\(country) \(sender)"
             let kind: Termination.Kind = sender == "employer" ? .job : sender == "landlord" ? .home : .open
-            XCTAssertEqual(Termination.offer(analysis), .notice(kind), name)
+            // N18: Firma und „sonstige“ fragen nur mit passendem Wort oder Meldung der KI.
+            if kind == .open {
+                XCTAssertNil(Termination.offer(analysis), name)
+                analysis.terminationRaw = "possible"
+            }
+            let isLoud = kind == .open
+            XCTAssertEqual(Termination.offer(analysis), isLoud ? .question(kind) : .notice(kind), name)
             let reason = Termination.reason(country: country, kind: kind)
             XCTAssertTrue(reason.hasPrefix("Ist das eine Kündigung?") && reason.contains(words), reason)
             XCTAssertTrue(Spoken.text(analysis, detailed: false, country: country, isDoubtful: false).contains(reason), name)
-            // In der Liste, bis beantwortet.
-            XCTAssertEqual(item.noDayShort, T("termination.ask.short"), name)
-            XCTAssertTrue(item.wantsTerminationCheck && item.needsLook, name)
+            // In der Liste nur mit Anzeichen, und dann bis zur Antwort.
+            let item = LetterCase(analysis: analysis, pages: [], country: country)
+            XCTAssertEqual(item.noDayShort, T(isLoud ? "termination.ask.short" : "deadline.none.short"), name)
+            XCTAssertEqual(item.wantsTerminationCheck, isLoud, name)
+            XCTAssertEqual(item.needsLook, isLoud, name)
             item.answerTermination("no")
             XCTAssertFalse(item.wantsTerminationCheck || item.needsLook, name)
             XCTAssertEqual(item.noDayShort, T("deadline.none.short"), name)
@@ -365,9 +373,12 @@ final class Nachpruefung5Tests: XCTestCase {
     func testHarmlessLettersStayCalm() throws {
         for (sender, text) in [("employer", "Deine Lohnabrechnung für Januar liegt bei."), ("employer", "Dein Urlaub ist genehmigt."), ("employer", "Your payslip is attached."),
                                ("employer", "Am 5. Februar ist Betriebsversammlung."), ("landlord", "Mieterhöhung: Die Miete steigt ab März um 40 Euro."), ("landlord", "Die Nebenkostenabrechnung liegt bei."),
-                               ("landlord", "Votre loyer augmente en mars."), ("landlord", "Der Handwerker kommt am Montag."), ("other", "Ein Möbelhaus wirbt mit Rabatt.")] {
+                               ("landlord", "Votre loyer augmente en mars."), ("landlord", "Der Handwerker kommt am Montag.")] {
             var analysis = try plain(sender: sender)
             analysis.summary = text
+            // Nur wenn jeder Satz harmlos ist; ein weiterer Satz bringt die kleine Frage zurück.
+            XCTAssertNotNil(Termination.offer(analysis).flatMap { offer -> Bool? in if case .notice = offer { return true }; return nil }, text)
+            analysis.inOneSentenceRaw = text
             let item = LetterCase(analysis: analysis, pages: [], country: "DE")
             guard case .link? = Termination.offer(analysis) else { XCTAssertTrue(false, text); continue }
             XCTAssertFalse(item.wantsTerminationCheck, text)

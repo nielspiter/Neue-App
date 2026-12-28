@@ -612,7 +612,7 @@ struct TerminationQuestion: View {
                     .buttonStyle(.textLink)
             } else {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(reason).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
+                    Text(reason).font(isQuiet(offer) ? .post(size: 17, strong: true) : .post(.title3, strong: true)).foregroundStyle(Palette.ink)
                     if case .question(let kind) = offer {
                         Text(Termination.question(kind)).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
                     }
@@ -621,6 +621,12 @@ struct TerminationQuestion: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    /// Nichts klingt nach Kündigung: dieselbe Frage, nur kleiner.
+    private func isQuiet(_ offer: Termination.Offer) -> Bool {
+        if case .notice = offer { return true }
+        return false
     }
 
     /// Wirkt der Brief verdächtig, steht die Warnung vorn, nicht die Frage ohne Anlass.

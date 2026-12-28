@@ -659,8 +659,8 @@ final class LetterCase {
         guard !isClosed, let analysis, analysis.toldTermination == nil else { return false }
         switch Termination.offer(analysis) {
         case .question: return true
-        case .notice: return !isSuspicious
-        case .link, nil: return false
+        // Ohne jedes Anzeichen steht die Frage nur im Brief: Wer sie überall wegtippt, tippt sie auch beim echten weg.
+        case .notice, .link, nil: return false
         }
     }
     /// Kein Tag, aber trotzdem ansehen: unklare Frist oder (vielleicht) Kündigung.
@@ -699,7 +699,7 @@ final class LetterCase {
     }
 
     /// Der Betreff verlangt den Link oder Code: nie als Überschrift wiederholen.
-    private var namesLink: Bool { analysis.map { LinkTask.isNamed(subject) && LinkTask.isUsed(in: $0) } ?? false }
+    private var namesLink: Bool { LinkTask.isNamed(subject) }
     /// Brief vom Amt mit Link oder Code: überall „Seite selbst öffnen, nicht über den Code“.
     var opensYourself: Bool { analysis.map(LinkTask.isOfficial) ?? false }
     /// Statt der Forderung bei Warnzeichen.

@@ -516,3 +516,4 @@
 "letterdate.title" = "Welke datum staat er op de brief?";
 "letterdate.body" = "Die staat meestal rechtsboven. Vul niet de dag in waarop de brief aankwam. Kun je de datum niet lezen, annuleer dan en geef de dag van aankomst op.";
 "scam.prize" = "Geld voor een prijsvraag naar een rekening in het buitenland: dat is een bekende truc.";
+"scam.officialPay" = "Controleer vóór het betalen de ontvanger en het rekeningnummer op de pagina van de instantie die je zelf opent. Gebruik niet de link of code uit de brief.";

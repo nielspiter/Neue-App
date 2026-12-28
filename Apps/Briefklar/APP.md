@@ -70,8 +70,9 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   auch ohne das Wort („Das Mietverhältnis endet“, „Räumen Sie die Wohnung“). Ankündigung, Kündigungsrecht, Drohung, Bestätigung, eigene Kündigung und Kautionsabrechnung zählen nicht (`Termination.swift`, Liste in `Tests/Kuendigungsliste.swift`). Auch dies vor dem Start rechtlich lesen lassen.
 - Umschriebene Kündigungen („Dein letzter Arbeitstag ist …“) kennt keine Wortliste vollständig. Klingt der Text danach oder meldet die KI es (`termination`), fragt die App
   „Ist das eine Kündigung?“ mit dem Grund je Land („Dann zählen oft nur drei Wochen“). Eine Meldung der KI führt immer zur Frage, bei jedem Absender und Thema.
-  Auch ohne jeden Hinweis steht die Frage bei Arbeitgeber, Vermieter, Firma und „sonstige“, und in der Liste „Kündigung? Bitte prüfen“, bis sie beantwortet ist.
-  Ausgenommen sind nur fest erkannte harmlose Briefe (Lohnabrechnung, Mieterhöhung, Nebenkosten, Werbung, Rechnung einer Firma): Dort bleibt ein Satz zum Antippen.
+  Groß und in der Liste („Kündigung? Bitte prüfen“) steht sie nur mit passendem Wort oder Meldung der KI, bis sie beantwortet ist. Bei Arbeitgeber und Vermieter ohne jedes
+  Anzeichen steht sie kleiner und nur im Brief; ist jeder Satz fest als harmlos erkannt (Lohnabrechnung, Mieterhöhung, Nebenkosten), bleibt ein Satz zum Antippen.
+  Firma und „sonstige“ fragen nur mit einem Wort zu Arbeit oder Wohnung oder mit Meldung der KI. Die Kündigung eines anderen Vertrags (Handy, Strom, Fitness) fragt nie.
 - Das iPhone liest den Zeitraum selbst im zitierten Satz. Weicht er von der KI ab, gilt das frühere Ende, und die Frist bleibt offen.
 
 ## Rechtliche Grenze
@@ -80,8 +81,11 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Die KI empfiehlt bei ernsten Fällen (Gericht, Kündigung, Vollstreckung, hohe Beträge) ausdrücklich Beratung oder
   einen Anwalt; die App zeigt dann passende Stellen.
 - Betrugsverdacht ab zwei unabhängigen Zeichen; Link oder QR-Code, Gutschein, Krypto, die Frage nach PIN, Passwort oder Kartendaten,
-  Rückruf unter Druck und eine Vorladung mit Forderung nach Daten, Geld oder Anruf genügen allein. Eine bloße Vorladung ist nur ein Hinweis.
-  Link oder QR-Code in einem Brief vom Amt: Die App sagt immer „Seite selbst öffnen, nicht über den Code“, nie „Link öffnen“. Ruhig bleiben nur Formular, Fragebogen und Hochladen;
+  Rückruf unter Druck, Drohung mit Verhaftung (außer vom Gericht), „sieht gefälscht aus“ und jede Vorladung genügen allein. Ruhig bleiben nur zwei feste Sätze:
+  die bloße Vorladung und die Sperrung der Karte. Jedes weitere Wort darin warnt (`says(only:)`).
+  Link oder QR-Code in einem Brief vom Amt: Die App sagt immer „Seite selbst öffnen, nicht über den Code“, nie „Link öffnen“. Bei einer Zahlung bleibt „35 € zahlen“ ohne den Weg
+  über Link oder Code, dazu: Empfänger und Kontonummer auf der selbst geöffneten Seite prüfen. Ruhig bleiben nur Formular, Fragebogen, Hochladen und wenige feste Sätze
+  (Terminbuchung, Führerscheinumtausch, Rentenversicherung; Zählerstand beim Versorger, Kundenportal bei der Versicherung);
   Anmelden, Ausweis, Daten bestätigen, „läuft ab“, Erstattung und eine falsche Seite warnen (`LinkTask`). Bei einer Zahlungsforderung genügt jedes Zeichen für „erst prüfen“.
   Eine falsch gelesene IBAN und ein Auslandskonto einer Firma sind nur Hinweise. Vorlesen und Mitteilung nennen jedes Warnzeichen zuerst.
   Verdacht verdrängt nie Frist, Gericht, Kündigung, Schritte oder Entwurf; „Stimmt, der Brief ist echt“ hebt ihn auf, „Rückgängig“ holt ihn zurück.

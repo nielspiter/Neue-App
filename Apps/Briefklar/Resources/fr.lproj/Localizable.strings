@@ -516,3 +516,4 @@
 "letterdate.title" = "Quelle date figure sur la lettre ?";
 "letterdate.body" = "Elle se trouve en général en haut à droite. N’indiquez pas le jour où la lettre est arrivée. Si la date est illisible, annulez et indiquez plutôt le jour d’arrivée.";
 "scam.prize" = "De l’argent pour un jeu-concours sur un compte à l’étranger : c’est une arnaque connue.";
+"scam.officialPay" = "Avant de payer, vérifiez le destinataire et le numéro de compte sur la page de l’administration, que vous ouvrez vous-même. N’utilisez pas le lien ou le code de la lettre.";
