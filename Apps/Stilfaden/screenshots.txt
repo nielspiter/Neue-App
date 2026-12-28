@@ -70,5 +70,47 @@ light
 65-pl-vor-dem-kauf -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy -app.language pl
 66-pl-bilanz -shotStage 2 -seedDemo YES -seedWorn YES -startTab balance -app.language pl
 67-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+# Nachprüfung 28.12.2026: Jacke und Schuhe (M2), ähnliche Teile (M3, M4), Wetterfrage, Kalender, Zusammenlegen, Gesicht
+71-kalt-ohne-jacke -shotStage 2 -seedDemo YES -stilfaden.weather cold -app.language de
+71b-kalt-jacke-da -shotStage 2 -seedDemo YES -stilfaden.weather cold -seedExtra coat:shoes:own -app.language de
+71c-kalt-kombi-mit-jacke -shotStage 2 -seedDemo YES -stilfaden.weather cold -seedExtra coat:shoes -app.language de
+71d-eigene-kombi-schuhe-da -shotStage 2 -seedDemo YES -seedExtra shoes:own -app.language de
+71e-anlass-fehlt -shotStage 2 -seedDemo YES -stilfaden.occasion festive -stilfaden.weather mild -seedExtra shoes:own -app.language de
+72-ist-das-dein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -seedExtra whiteshirt -app.language de
+73-kauf-schon-da -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy -seedExtra bag -app.language de
+73b-kauf-farblich-aehnlich -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy -seedExtra backpack -app.language de
+74-wetterfrage -shotStage 2 -seedDemo YES -seedExtra oldweather -app.language de
+75-kalender-tag -shotStage 2 -seedDemo YES -seedWorn YES -startTab balance -shotOpen daylist -app.language de
+75b-kalender-aendern -shotStage 2 -seedDemo YES -seedWorn YES -startTab balance -shotOpen dayedit -app.language de
+76-zusammenlegen -shotStage 2 -seedDemo YES -startTab closet -shotOpen merge -app.language de
+dark
+77-dunkel-kalt-jacke-da -shotStage 2 -seedDemo YES -stilfaden.weather cold -seedExtra coat:shoes:own -app.language de
+77b-dunkel-kauf-schon-da -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy -seedExtra bag -app.language de
+77c-dunkel-ist-das-dein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -seedExtra whiteshirt -app.language de
+77d-dunkel-zusammenlegen -shotStage 2 -seedDemo YES -startTab closet -shotOpen merge -app.language de
+77e-dunkel-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -app.language de
+light
+78-gross-heute-kalt-jacke-da -shotStage 2 -seedDemo YES -stilfaden.weather cold -seedExtra coat:shoes:own -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+78b-gross-kauf-farblich-aehnlich -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy -seedExtra backpack -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+78c-gross-ist-das-dein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -seedExtra whiteshirt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+78d-gross-zusammenlegen -shotStage 2 -seedDemo YES -startTab closet -shotOpen merge -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+78e-gross-kalender-tag -shotStage 2 -seedDemo YES -seedWorn YES -startTab balance -shotOpen daylist -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+78f-gross-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+78g-gross-wetterfrage -shotStage 2 -seedDemo YES -seedExtra oldweather -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+# Kleinstes iPhone: Der Prüfzweig wechselt für „klein-…“ das Gerät, sonst entstehen sie auf dem üblichen.
+klein-01-einstieg -shotStage 0 -app.language de
+klein-02-fragebogen -shotStage 0 -shotQuestion 0 -app.language de
+klein-03-heute -shotStage 2 -seedDemo YES -app.language de
+klein-04-heute-kalt-jacke-da -shotStage 2 -seedDemo YES -stilfaden.weather cold -seedExtra coat:shoes:own -app.language de
+klein-05-schrank -shotStage 2 -seedDemo YES -startTab closet -app.language de
+klein-06-bilanz -shotStage 2 -seedDemo YES -seedWorn YES -startTab balance -app.language de
+klein-07-ich -shotStage 2 -seedDemo YES -startTab profile -app.language de
+klein-08-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language de
+klein-09-kauf-schon-da -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy -seedExtra bag -app.language de
+klein-10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language de
+klein-11-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -app.language de
+klein-12-zusammenlegen -shotStage 2 -seedDemo YES -startTab closet -shotOpen merge -app.language de
+klein-13-getragen -shotStage 2 -seedDemo YES -shotOpen worn -app.language de
+klein-14-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
 # Zuletzt: legt zwei Teile an und würde sonst die anderen Fotos verändern.
 70-serie -shotStage 2 -seedDemo YES -startTab closet -shotOpen series -app.language de

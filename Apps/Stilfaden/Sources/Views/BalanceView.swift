@@ -9,6 +9,11 @@ enum BalanceMath {
         pieces.filter { !WearMath.isSleeper(lastWorn: $0.lastWorn, addedAt: $0.addedAt, now: now) }.count
     }
 
+    /// Was man anzieht: Taschen und Zubehör zählen für sich, denn die App schlägt sie nicht vor.
+    static func clothes(_ pieces: [PlannerPiece]) -> [PlannerPiece] { pieces.filter { !isExtra($0.category) } }
+    static func extras(_ pieces: [PlannerPiece]) -> [PlannerPiece] { pieces.filter { isExtra($0.category) } }
+    private static func isExtra(_ category: GarmentCategory) -> Bool { category == .bag || category == .accessory }
+
     /// Kosten pro Tragen über alle Teile mit Preis, die schon getragen wurden.
     static func averageCost(_ items: [(price: Double?, wears: Int)]) -> Double? {
         let counted = items.filter { ($0.price ?? 0) > 0 && $0.wears > 0 }
@@ -41,7 +46,9 @@ struct BalanceView: View {
     let openResting: () -> Void
 
     private var average: Double? { BalanceMath.averageCost(garments.map { ($0.price, $0.wearCount) }) }
-    private var used: Int { BalanceMath.used(garments.map(\.piece)) }
+    private var clothes: [PlannerPiece] { BalanceMath.clothes(garments.map(\.piece)) }
+    private var extras: [PlannerPiece] { BalanceMath.extras(garments.map(\.piece)) }
+    private var used: Int { BalanceMath.used(clothes) }
     private var open: Int { Unconfirmed.count(garments.map(\.needsCheck)) }
     private var resting: [Garment] {
         garments.filter { WearMath.isSleeper(lastWorn: $0.lastWorn, addedAt: $0.addedAt) }
@@ -63,8 +70,8 @@ struct BalanceView: View {
                     NavigationLink { BadgesView() } label: {
                         TapRow(title: T("balance.badges"), detail: T("balance.badges.sub", badges.unlocked.count, badges.all.count))
                     }
-                    if !garments.isEmpty {
-                        ShareLink(item: T("balance.share.text", used, garments.count)) {
+                    if !clothes.isEmpty {
+                        ShareLink(item: T("balance.share.text", used, clothes.count)) {
                             TapRow(title: T("balance.share"), symbol: "square.and.arrow.up")
                         }
                     }
@@ -86,10 +93,17 @@ struct BalanceView: View {
 
     private var head: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(garments.isEmpty ? T("balance.empty") : T("balance.used", used, garments.count))
-                .font(.system(typeSize.isAccessibilitySize ? .title2 : .title, weight: .semibold)).tracking(-0.6).foregroundStyle(Tone.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            // Nur Taschen oder Zubehör eingetragen: „0 von 0“ sagt nichts, dann steht nur ihre Zeile.
+            if garments.isEmpty || !clothes.isEmpty {
+                Text(garments.isEmpty ? T("balance.empty") : T("balance.used", used, clothes.count))
+                    .font(.system(typeSize.isAccessibilitySize ? .title2 : .title, weight: .semibold)).tracking(-0.6).foregroundStyle(Tone.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if !extras.isEmpty {
+                Text(T("balance.extras", BalanceMath.used(extras), extras.count)).font(.subheadline).foregroundStyle(Tone.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(costLine).font(.subheadline).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
             if open > 0 {
                 Text(T("unsure.balance", open)).font(Face.small).foregroundStyle(Tone.warn).fixedSize(horizontal: false, vertical: true)
@@ -155,8 +169,11 @@ struct BalanceView: View {
 struct MonthCalendar: View {
     let events: [WearEvent]
     let garments: [Garment]
+    @Environment(\.modelContext) private var context
     @State private var month = Date.now
     @State private var selectedDay: Int?
+    @State private var editing: DayEdit?
+    @State private var deleting: WearEvent?
 
     private var isCurrent: Bool { Calendar.current.isDate(month, equalTo: .now, toGranularity: .month) }
 
@@ -191,8 +208,46 @@ struct MonthCalendar: View {
             if days.isEmpty {
                 Text(T("month.empty")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
             }
-            if let selectedDay { chosen(days[selectedDay] ?? []) }
+            if let selectedDay {
+                chosen(selectedDay)
+            } else if !days.isEmpty {
+                Text(T("month.hint")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .sheet(item: $editing) { DayEntryView(edit: $0) }
+        .confirmationDialog(T("month.delete.confirm"), isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
+                            titleVisibility: .visible) {
+            Button(T("month.delete"), role: .destructive) {
+                if let event = deleting { withAnimation(.snappy) { Wardrobe.undo(event, context: context) } }
+                deleting = nil
+            }
+            Button(T("common.cancel"), role: .cancel) { deleting = nil }
+        }
+        // Nur für automatische Bildschirmfotos (`-shotOpen dayedit|daylist`).
+        .onAppear(perform: openForShot)
+    }
+
+    private func openForShot() {
+        guard let shot = UserDefaults.standard.string(forKey: "shotOpen"), ["dayedit", "daylist"].contains(shot) else { return }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            let last: Date = events.map(\.date).filter { Calendar.current.isDate($0, equalTo: month, toGranularity: .month) }.max() ?? .now
+            let day = Calendar.current.component(.day, from: last)
+            selectedDay = day
+            if shot == "dayedit" { editing = DayEdit(day: last, event: entries(day).first) }
+        }
+    }
+
+    /// Der Tag im gezeigten Monat.
+    private func date(_ day: Int) -> Date {
+        let start = Calendar.current.dateInterval(of: .month, for: month)?.start ?? month
+        return Calendar.current.date(byAdding: .day, value: day - 1, to: start) ?? month
+    }
+
+    /// Alle Einträge eines Tages, der letzte zuerst.
+    private func entries(_ day: Int) -> [WearEvent] {
+        let wanted = date(day)
+        return events.filter { Calendar.current.isDate($0.date, inSameDayAs: wanted) }.sorted { $0.date > $1.date }
     }
 
     private var today: Int? { isCurrent ? Calendar.current.component(.day, from: .now) : nil }
@@ -200,17 +255,33 @@ struct MonthCalendar: View {
     private func pieces(_ ids: [UUID]) -> [Garment] { ids.compactMap { id in garments.first { $0.uid == id } } }
 
     @ViewBuilder
-    private func chosen(_ ids: [UUID]) -> some View {
-        let worn = pieces(ids)
+    private func chosen(_ day: Int) -> some View {
+        let list = entries(day)
         VStack(alignment: .leading, spacing: 8) {
-            if worn.isEmpty {
-                Text(T("month.day.gone")).font(Face.body).foregroundStyle(Tone.muted)
-            } else {
-                OutfitStrip(pieces: worn)
-                Text(worn.map(\.name).joined(separator: ", ")).font(Face.small).foregroundStyle(Tone.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+            Text(date(day).formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)).capitalizedFirst)
+                .font(Face.strong).foregroundStyle(Tone.ink)
+            if list.isEmpty { Text(T("month.day.none")).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true) }
+            ForEach(list) { event in
+                let worn = pieces(event.garmentIDs)
+                if worn.isEmpty {
+                    Text(T("month.day.gone")).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    OutfitStrip(pieces: worn)
+                    Text(worn.map(\.name).joined(separator: ", ")).font(Face.small).foregroundStyle(Tone.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                FlowLayout(spacing: 24) {
+                    Button(T("month.edit")) { editing = DayEdit(day: event.date, event: event) }
+                    Button(T("month.delete")) { deleting = event }
+                }
+                .buttonStyle(TextButtonStyle())
+            }
+            if !garments.isEmpty {
+                Button(list.isEmpty ? T("month.add") : T("month.add.more")) { editing = DayEdit(day: date(day), event: nil) }
+                    .buttonStyle(TextButtonStyle())
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .transition(.opacity)
     }
 
@@ -257,6 +328,8 @@ struct MonthCalendar: View {
 
     private func cell(_ day: Int, ids: [UUID]?, isToday: Bool, week: MonthPlan.Week) -> some View {
         let on = selectedDay == day
+        // Vergangene Tage lassen sich auch ohne Eintrag antippen, um etwas nachzutragen; kommende nicht.
+        let open = ids != nil || date(day) <= .now
         return Button {
             Haptics.tick()
             withAnimation(.snappy) { selectedDay = on ? nil : day }
@@ -276,8 +349,8 @@ struct MonthCalendar: View {
         }
         .buttonStyle(.plain)
         // Nicht `disabled`: Das würde die Zahl im dunklen Kreis von heute grau auf grau zeigen.
-        .allowsHitTesting(ids != nil)
-        .accessibilityRemoveTraits(ids == nil ? .isButton : [])
+        .allowsHitTesting(open)
+        .accessibilityRemoveTraits(open ? [] : .isButton)
         .accessibilityLabel(ids == nil ? "\(day)" : T("month.day.worn", day))
         .accessibilityAddTraits(on ? .isSelected : [])
     }

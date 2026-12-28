@@ -52,8 +52,8 @@ final class DataSheetTests: XCTestCase {
 
     /// Erlaubte Felder laut Datenblatt in APP.md.
     private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
-    private let allowedContext: Set<String> = ["mode", "occasion", "weather", "style", "colors", "goal", "wardrobe", "description",
-                                               "corrections", "question", "previous"]
+    private let allowedContext: Set<String> = ["mode", "occasion", "weather", "style", "colors", "goal", "wardrobe", "wardrobe_b", "wardrobe_c", "wardrobe_d",
+                                               "wardrobe_e", "description", "note", "corrections", "question", "previous"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
 
     private func sentContext(expectImages: Int) throws -> [String: String] {

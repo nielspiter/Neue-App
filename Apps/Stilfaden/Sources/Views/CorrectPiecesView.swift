@@ -6,6 +6,8 @@ struct CorrectPiecesView: View {
     @Environment(\.dismiss) private var dismiss
 
     let items: [DetectedItem]
+    /// Der ganze Schrank: Hier lässt sich ein erkanntes Teil einem eigenen zuordnen.
+    let garments: [Garment]
     let rerunsLeft: Int
     let canRerun: Bool
     /// Neu auswerten; gibt bei Fehler einen Hinweis zurück.
@@ -76,6 +78,19 @@ struct CorrectPiecesView: View {
                         ForEach(GarmentCategory.allCases) { Text($0.title).tag($0) }
                     }
                 } label: { TapRow(title: value.category.title, symbol: "chevron.up.chevron.down") }
+                let mine = garments.filter { $0.category == value.category }.map(\.name).sorted()
+                if !mine.isEmpty || !value.owned.isEmpty {
+                    Menu {
+                        Picker(T("correct.owned"), selection: edit.owned) {
+                            Text(T("correct.owned.none")).tag("")
+                            if !value.owned.isEmpty && !mine.contains(value.owned) { Text(value.owned).tag(value.owned) }
+                            ForEach(mine, id: \.self) { Text($0).tag($0) }
+                        }
+                    } label: {
+                        TapRow(title: T("correct.owned"), detail: value.owned.isEmpty ? T("correct.owned.none") : value.owned,
+                               symbol: "chevron.up.chevron.down")
+                    }
+                }
                 ShadeLine(hex: value.colorHex) { shade in
                     edit.wrappedValue.colorHex = shade.hex
                     edit.wrappedValue.colorName = T(shade.key)

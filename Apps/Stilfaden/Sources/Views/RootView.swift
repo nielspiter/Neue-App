@@ -23,6 +23,7 @@ struct RootView: View {
     @State private var scanMode: AppRecipe.Mode = .outfit
     /// Auswahl im Schrank; die Bilanz öffnet ihn mit „Lange nicht getragen“.
     @State private var closetFilter: ClosetView.Filter = .all
+    @State private var noService = false
 
     private var occasion: Occasion { DayChoice.occasion(occasionRaw) }
     private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
@@ -54,6 +55,9 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showSeries) { SeriesCaptureView() }
         .fullScreenCover(isPresented: $showScan) { scanFlow }
+        .alert(T("service.none.title"), isPresented: $noService) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: { Text(T("service.none.body")) }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -84,11 +88,21 @@ struct RootView: View {
     private var scanConfig: ScanFlowConfig {
         AppRecipe.scanConfig(
             mode: scanMode, answers: OnboardingStore.load(), occasion: occasion, weather: weather,
-            wardrobe: garments.sorted { $0.wearCount > $1.wearCount }.map(\.name)
+            wardrobe: WardrobeContext.order(garments.map {
+                .init(name: $0.name, category: $0.category, wears: $0.wearCount, since: $0.lastWorn ?? $0.addedAt)
+            })
         )
     }
 
+    /// Ist ein KI-Dienst eingerichtet (oder zeigt die Testfassung ihr Beispiel)?
+    private var canCheck: Bool { AppRecipe.canCheck(core.analysis) }
+
     private func start(_ action: StartAction) {
+        // Ohne Dienst gleich sagen, dass Prüfen gerade nicht geht, statt erst nach Foto und Zustimmung.
+        if [.checkOutfit, .addPiece, .buyCheck].contains(action), !canCheck {
+            noService = true
+            return
+        }
         switch action {
         case .checkOutfit: scanMode = .outfit; showScan = true
         case .addPiece: scanMode = .piece; showScan = true
@@ -105,6 +119,7 @@ struct RootView: View {
         #if DEBUG
         if defaults.bool(forKey: "seedDemo") {
             Wardrobe.seedDemo(context: context, badges: badges, wornToday: defaults.bool(forKey: "seedWorn"))
+            Wardrobe.seedExtras(defaults.string(forKey: "seedExtra") ?? "", context: context, defaults: defaults)
             // Eines der drei Gratis-Fotos ist im Beispiel schon verbraucht.
             if core.gate.freeScansLeft == core.config.freeScans { core.gate.recordSuccessfulScan() }
         }
@@ -122,6 +137,13 @@ struct RootView: View {
 enum DayChoice {
     static let occasionKey = "stilfaden.occasion"
     static let weatherKey = "stilfaden.weather"
+    /// Wann das Wetter zuletzt gewählt oder bestätigt wurde (Sekunden seit 1970, 0 = nie).
+    static let weatherDayKey = "stilfaden.weather.day"
+
+    /// Älter als ein Tag oder nie gewählt: „Heute“ fragt einmal nach, statt im Januar mit „Mild“ vom Oktober zu rechnen.
+    static func weatherIsOld(_ stamp: Double, now: Date = .now) -> Bool {
+        stamp <= 0 || OutfitPlanner.calendarDays(from: Date(timeIntervalSince1970: stamp), to: now) > 1
+    }
 
     static func occasion(_ raw: String) -> Occasion { Occasion(rawValue: raw) ?? AppRecipe.defaultOccasion(OnboardingStore.load()) }
 }

@@ -9,6 +9,7 @@ struct WeekPlanView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var garments: [Garment]
     @AppStorage(DayChoice.weatherKey) private var weatherRaw = Weather.mild.rawValue
+    @AppStorage(DayChoice.weatherDayKey) private var weatherDay = 0.0
     @AppStorage(DayChoice.occasionKey) private var occasionRaw = ""
     /// Anlass je Wochentag (Stelle 0 = Sonntag).
     @State private var occasions: [Occasion] = []
@@ -30,7 +31,11 @@ struct WeekPlanView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("week.intro")).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
-                    WeatherChoice(raw: $weatherRaw).padding(.vertical, 16)
+                    WeatherChoice(raw: Binding { weatherRaw } set: { raw in
+                        weatherRaw = raw
+                        weatherDay = Date.now.timeIntervalSince1970
+                    })
+                    .padding(.vertical, 16)
                     ForEach(Array(days.enumerated()), id: \.offset) { index, day in row(index, day) }
                     if let note { Text(note).font(Face.small).foregroundStyle(Tone.warn).padding(.top, 12) }
                     if !plans.isEmpty {
@@ -78,6 +83,7 @@ struct WeekPlanView: View {
                     .buttonStyle(TextButtonStyle(ink: Tone.muted)).disabled(garments.count < 3)
             } else {
                 OutfitStrip(pieces: pieces)
+                if pieces.contains(where: { !OutfitPlanner.suits($0.piece, occasion: occasion(day)) }) { PartlyNote() }
                 HStack(spacing: 24) {
                     Button(T("week.other")) { another(index) }
                     Button(T("week.remove")) { write([], index) }
@@ -125,7 +131,7 @@ struct WeekPlanView: View {
     private func another(_ index: Int) {
         guard days.indices.contains(index), let old = plans[index] else { return }
         let options = OutfitPlanner.suggest(from: garments.map(\.piece), occasion: occasion(days[index]),
-                                            weather: Weather(rawValue: weatherRaw) ?? .mild, limit: 12).map { $0.pieces.map(\.id) }
+                                            weather: Weather(rawValue: weatherRaw) ?? .mild, limit: 12, strict: true).map { $0.pieces.map(\.id) }
         let place = options.firstIndex { Set($0) == Set(old) } ?? -1
         guard options.count > 1 || place < 0, !options.isEmpty else { note = T("week.only"); return }
         Haptics.tick()
@@ -153,6 +159,13 @@ struct FlowPair<Leading: View, Trailing: View>: View {
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 12) { leading(); Spacer(minLength: 8); trailing() }
         }
+    }
+}
+
+/// Ehrlich, wenn der Schrank für den Anlass nicht alles hergibt.
+struct PartlyNote: View {
+    var body: some View {
+        Text(T("plan.partly")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -263,6 +276,7 @@ struct TripView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("trip.day", index + 1)).font(Face.body).foregroundStyle(Tone.muted)
                     OutfitStrip(pieces: names(outfit))
+                    if !outfit.misfits.isEmpty { PartlyNote() }
                 }
             }
         }

@@ -37,6 +37,10 @@ struct OutfitResultView: View {
     @State private var wholePhoto = false
     /// Teile, die dieses Ergebnis gerade in den Schrank gelegt hat.
     @State private var added: Set<UUID> = []
+    /// Antworten auf „Ist das dein …?“, je Stelle im Ergebnis.
+    @State private var answers: [Int: OwnAnswer] = [:]
+    /// Beim Speichern noch offen: danach wird zuerst gefragt.
+    @State private var asking: Int?
 
     /// Ergebnis nach Korrekturen, sonst das ursprüngliche.
     private var shown: OutfitAnalysis { current ?? analysis }
@@ -50,7 +54,7 @@ struct OutfitResultView: View {
         .onAppear(perform: prepare)
         .sheet(isPresented: $showCorrect) {
             CorrectPiecesView(
-                items: shown.items, rerunsLeft: Corrections.maxReruns - reruns, canRerun: !isDemo,
+                items: shown.items, garments: garments, rerunsLeft: Corrections.maxReruns - reruns, canRerun: !isDemo,
                 onRerun: rerun, onApply: { edits in adopt(Corrections.apply(edits, to: shown)) }
             )
         }
@@ -63,6 +67,78 @@ struct OutfitResultView: View {
             }
             Button(T("common.cancel"), role: .cancel) { leaving = nil }
         } message: { Text(T("result.leave.body")) }
+        .confirmationDialog(asking.flatMap(question) ?? "", isPresented: Binding { asking != nil } set: { if !$0 { asking = nil } },
+                            titleVisibility: .visible) {
+            if let index = asking {
+                ForEach(guesses(index).prefix(3)) { garment in
+                    Button(guesses(index).count > 1 ? garment.name : T("own.yes")) { answer(index, .existing(garment.uid), thenSave: true) }
+                }
+                Button(T("own.new")) { answer(index, .new, thenSave: true) }
+            }
+            Button(T("common.cancel"), role: .cancel) { asking = nil }
+        }
+    }
+
+    // MARK: Ist das dein …?
+
+    /// Das eigene Teil hinter einem erkannten: erst die eigene Antwort, sonst sicher Wiedererkanntes.
+    private func owner(_ index: Int) -> Garment? {
+        guard shown.items.indices.contains(index) else { return nil }
+        switch answers[index] {
+        case .existing(let id): return garments.first { $0.uid == id }
+        case .new: return nil
+        case nil: return Wardrobe.match(shown.items[index], in: garments)
+        }
+    }
+
+    /// Ähnliche eigene Teile, nach denen noch gefragt werden muss. Beim Kauf ist das Teil neu, da gibt es nichts zu fragen.
+    private func guesses(_ index: Int) -> [Garment] {
+        guard mode != .buy, !saved, answers[index] == nil, shown.items.indices.contains(index) else { return [] }
+        return Wardrobe.guesses(shown.items[index], in: garments)
+    }
+
+    private func question(_ index: Int) -> String? {
+        let list = guesses(index)
+        guard let first = list.first else { return nil }
+        return list.count > 1 ? T("own.ask.several", shown.items[index].name) : T("own.ask", first.name)
+    }
+
+    private func answer(_ index: Int, _ choice: OwnAnswer, thenSave: Bool = false) {
+        Haptics.tick()
+        answers[index] = choice
+        // Outfit: zählt als getragen. Einzelteil: nur ein wirklich neues kommt dazu.
+        let isNew = choice == .new
+        if isPiece && !isNew { selected.remove(index) } else { selected.insert(index) }
+        guard thenSave else { return }
+        asking = nil
+        Task { @MainActor in
+            // Erst die eine Frage schließen, dann die nächste zeigen oder speichern.
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            if isPiece && selected.isEmpty { return }
+            await save()
+        }
+    }
+
+    private func ownQuestion(_ index: Int, _ list: [Garment]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 14) {
+                ForEach(list.prefix(1)) { garment in GarmentPiece(garment: garment).frame(width: 56, height: 64) }
+                Text(question(index) ?? "").font(Face.strong).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            FlowLayout(spacing: 24) {
+                if list.count == 1, let only = list.first {
+                    Button(T("own.yes")) { answer(index, .existing(only.uid)) }
+                } else {
+                    Menu {
+                        ForEach(list) { garment in Button(garment.name) { answer(index, .existing(garment.uid)) } }
+                    } label: { Text(T("own.pick")).font(Face.body).foregroundStyle(Tone.ink).frame(minHeight: 44).contentShape(Rectangle()) }
+                }
+                Button(T("own.new")) { answer(index, .new) }
+            }
+            .buttonStyle(TextButtonStyle())
+        }
+        .padding(.top, 10).overlay(alignment: .bottom) { Hairline() }
     }
 
     /// Ein ausgewertetes Foto hat einen Check gekostet: nicht mit einem Tipp verlieren.
@@ -176,7 +252,7 @@ struct OutfitResultView: View {
     @ViewBuilder
     private var further: some View {
         pieces.padding(.top, 32)
-        if !isDemo {
+        if !isDemo && shown.isRated {
             FollowUpSection(isPiece: isPiece, questionsLeft: Corrections.maxQuestions - questions, ask: askFollowUp)
                 .padding(.top, 32)
         }
@@ -250,7 +326,11 @@ struct OutfitResultView: View {
             SectionTitle(isPiece ? T("result.pieces.piece") : T("result.pieces"))
             Text(piecesHint).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4).padding(.bottom, 8)
-            ForEach(Array(shown.items.enumerated()), id: \.offset) { index, item in pieceRow(index, item) }
+            ForEach(Array(shown.items.enumerated()), id: \.offset) { index, item in
+                pieceRow(index, item)
+                let list = guesses(index)
+                if !list.isEmpty { ownQuestion(index, list) }
+            }
             if !saved {
                 Button { showCorrect = true } label: { TapRow(title: T("correct.open"), detail: T("correct.open.sub")) }.buttonStyle(.plain)
             }
@@ -263,10 +343,13 @@ struct OutfitResultView: View {
     }
 
     private func pieceRow(_ index: Int, _ item: DetectedItem) -> some View {
-        let match = Wardrobe.match(item, in: garments)
+        let match = owner(index)
         let on = selected.contains(index)
+        let isOpen = !guesses(index).isEmpty
         return Button {
             guard !saved, !saving else { return }
+            // Erst klären, ob es das eigene Teil ist: Sonst entstünde ein doppeltes.
+            if isOpen { asking = index; return }
             Haptics.tick()
             if on { selected.remove(index) } else { selected.insert(index) }
         } label: {
@@ -282,10 +365,11 @@ struct OutfitResultView: View {
                 }
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Tone.ink : Tone.muted)
+                Image(systemName: on ? "checkmark.circle.fill" : isOpen ? "questionmark.circle" : "circle").font(.title2)
+                    .foregroundStyle(on ? Tone.ink : Tone.muted)
             }
             .padding(.vertical, 10).contentShape(Rectangle())
-            .overlay(alignment: .bottom) { Hairline() }
+            .overlay(alignment: .bottom) { if !isOpen { Hairline() } }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -310,7 +394,7 @@ struct OutfitResultView: View {
                     if saving { ProgressView().tint(Tone.ink) } else { Text(saveTitle) }
                 }
                 .buttonStyle(.ink)
-                .disabled(saving || (isPiece && selected.isEmpty))
+                .disabled(saving || (isPiece && selected.isEmpty && !shown.items.indices.contains { !guesses($0).isEmpty }))
             }
         }
         .padding(.horizontal, 24).padding(.vertical, 10)
@@ -331,8 +415,7 @@ struct OutfitResultView: View {
     private func rerun(_ edits: [PieceEdit], _ note: String) async -> String? {
         let jpegs = (images.isEmpty ? [image] : images).compactMap { ImagePrep.uploadJPEG($0) }
         guard reruns < Corrections.maxReruns, !jpegs.isEmpty else { return T("correct.failed") }
-        var request = requestContext
-        request["corrections"] = Corrections.summary(edits, original: shown.items, note: note)
+        let request = Corrections.rerunRequest(requestContext, analysis: shown, edits: edits, note: note)
         do {
             let fresh = try await core.analysis.analyze(OutfitAnalysis.self, imagesJPEG: jpegs, context: request)
             guard fresh.isUsable else { return T("correct.failed") }
@@ -348,9 +431,7 @@ struct OutfitResultView: View {
     private func askFollowUp(_ question: String) async -> Result<String, FollowUpSection.FollowUpError> {
         let jpegs = (images.isEmpty ? [image] : images).compactMap { ImagePrep.uploadJPEG($0) }
         guard questions < Corrections.maxQuestions, !jpegs.isEmpty else { return .failure(.init(message: T("ask.failed"))) }
-        var request = requestContext
-        request["question"] = question
-        request["previous"] = String((shown.rating.verdict + ". " + shown.rating.summary).prefix(290))
+        let request = Corrections.questionRequest(requestContext, analysis: shown, question: question)
         do {
             let reply = try await core.analysis.analyze(OutfitAnalysis.self, imagesJPEG: jpegs, context: request)
             let answer = (reply.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -365,6 +446,7 @@ struct OutfitResultView: View {
     private func adopt(_ fresh: OutfitAnalysis) {
         Haptics.success()
         withAnimation(.snappy) { current = fresh }
+        answers = [:]
         prepared = false
         prepare()
     }
@@ -372,13 +454,19 @@ struct OutfitResultView: View {
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        selected = SavePlan.preselected(shown.items, known: shown.items.map { Wardrobe.match($0, in: garments) != nil }, isPiece: isPiece)
+        let open = Set(shown.items.indices.filter { !guesses($0).isEmpty })
+        selected = SavePlan.preselected(shown.items, known: shown.items.map { Wardrobe.match($0, in: garments) != nil }, isPiece: isPiece, open: open)
     }
 
     // MARK: Speichern
 
     private func save() async {
         guard !saving, !saved else { return }
+        // Nichts still doppelt anlegen und nichts still weglassen: Offene Fragen kommen zuerst.
+        if let open = shown.items.indices.first(where: { !guesses($0).isEmpty }) {
+            asking = open
+            return
+        }
         saving = true
         // Ein einzelnes Teil kommt freigestellt in den Schrank; ein Foto mit mehreren Teilen taugt nicht als Bild eines Teils.
         let single = isPiece && shown.items.count == 1
@@ -386,7 +474,7 @@ struct OutfitResultView: View {
         var worn: [Garment] = []
         var names = garments.map(\.name)
         for (index, item) in shown.items.enumerated() where selected.contains(index) {
-            if !isPiece, let existing = Wardrobe.match(item, in: garments) {
+            if !isPiece, let existing = owner(index) {
                 if !worn.contains(where: { $0.uid == existing.uid }) { worn.append(existing) }
                 continue
             }
@@ -414,12 +502,17 @@ struct OutfitResultView: View {
     }
 }
 
+/// Antwort auf „Ist das dein …?“.
+enum OwnAnswer: Equatable { case existing(UUID), new }
+
 /// Was beim Speichern vorausgewählt ist.
 enum SavePlan {
     /// Outfit: alles sicher Erkannte (Bekanntes zählt dann als heute getragen). Einzelteil: nur was noch nicht im
     /// Schrank ist. Unsicheres nie: erst ansehen oder korrigieren (Messlatte Nr. 37).
-    static func preselected(_ items: [DetectedItem], known: [Bool], isPiece: Bool) -> Set<Int> {
+    /// `open`: Stellen, an denen ein eigenes Teil sehr ähnlich ist. Danach wird erst gefragt.
+    static func preselected(_ items: [DetectedItem], known: [Bool], isPiece: Bool, open: Set<Int> = []) -> Set<Int> {
         Set(items.indices.filter { index in
+            if open.contains(index) { return false }
             let isKnown = known.indices.contains(index) && known[index]
             if isPiece && isKnown { return false }
             return isKnown || !Unconfirmed.needsCheck(items[index])
@@ -435,7 +528,7 @@ struct LookLead: View {
     let isPiece: Bool
 
     var body: some View {
-        let tip = isPiece ? nil : analysis.improvements.first?.tip
+        let tip = isPiece || !analysis.isRated ? nil : analysis.improvements.first?.tip
         Text(tip ?? analysis.rating.verdict).font(Face.title).tracking(-0.4).foregroundStyle(Tone.ink)
             .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
     }
@@ -452,39 +545,54 @@ struct LookReport: View {
     var titled = true
 
     /// Der eine Rat, der oben steht: eine Änderung, sonst das Urteil.
-    private var lead: Improvement? { isPiece ? nil : analysis.improvements.first }
+    private var lead: Improvement? { isPiece || !analysis.isRated ? nil : analysis.improvements.first }
     private var further: [Improvement] { lead == nil ? analysis.improvements : Array(analysis.improvements.dropFirst()) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if titled { LookLead(analysis: analysis, isPiece: isPiece) }
-            // Erst der Rat, dann sein Bild, dann die Begründung.
-            if let lead { swap(lead) }
-            Text(analysis.rating.summary).font(Face.body).foregroundStyle(Tone.muted)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, lead == nil ? 10 : 16)
-            SectionTitle(T("result.why")).padding(.top, 32).padding(.bottom, 4)
-            aspect(T("result.colors"), analysis.rating.colors, analysis.rating.colorsWhy)
-            aspect(T("result.coherence"), analysis.rating.coherence, analysis.rating.coherenceWhy)
-            aspect(T("result.occasion"), analysis.rating.occasionMatch, analysis.rating.occasionWhy)
-            if analysis.rating.confidence == "low" {
-                Text(T("result.conf.low")).font(Face.small).foregroundStyle(Tone.warn)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+            if analysis.isRated {
+                rated
+            } else {
+                Text(T("result.not.rated")).font(Face.body).foregroundStyle(Tone.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
             }
-            if !further.isEmpty {
-                SectionTitle(T("result.improve")).padding(.top, 32).padding(.bottom, 4)
-                ForEach(further, id: \.self) { item in line(item.tip, item.swapTo) }
-            }
-            if !analysis.pairings.isEmpty {
-                SectionTitle(T("result.pairings")).padding(.top, 32).padding(.bottom, 4)
-                ForEach(analysis.pairings, id: \.self) { item in line(item.idea, item.ownedPiece) }
-            }
-            if !analysis.careTip.isEmpty {
-                SectionTitle(T("result.care")).padding(.top, 32).padding(.bottom, 6)
-                Text(analysis.careTip).font(Face.body).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
-            }
-            if !analysis.note.isEmpty {
-                Text(analysis.note).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
-            }
+        }
+    }
+
+    @ViewBuilder
+    private var rated: some View {
+        // Erst der Rat, dann sein Bild, dann die Begründung.
+        if let lead { swap(lead) }
+        Text(analysis.rating.summary).font(Face.body).foregroundStyle(Tone.muted)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, lead == nil ? 10 : 16)
+        SectionTitle(T("result.why")).padding(.top, 32).padding(.bottom, 4)
+        aspect(T("result.colors"), analysis.rating.colors, analysis.rating.colorsWhy)
+        aspect(T("result.coherence"), analysis.rating.coherence, analysis.rating.coherenceWhy)
+        aspect(T("result.occasion"), analysis.rating.occasionMatch, analysis.rating.occasionWhy)
+        // Was schon passt, steht vor allem Weiteren: Man soll auch wissen, was so bleiben kann.
+        if !analysis.strengths.isEmpty {
+            SectionTitle(T("result.good")).padding(.top, 32).padding(.bottom, 4)
+            ForEach(analysis.strengths, id: \.self) { item in line(item, "") }
+        }
+        if analysis.rating.confidence == "low" {
+            Text(T("result.conf.low")).font(Face.small).foregroundStyle(Tone.warn)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+        }
+        if !further.isEmpty {
+            SectionTitle(T("result.improve")).padding(.top, 32).padding(.bottom, 4)
+            ForEach(further, id: \.self) { item in line(item.tip, item.swapTo) }
+        }
+        if !analysis.pairings.isEmpty {
+            SectionTitle(T("result.pairings")).padding(.top, 32).padding(.bottom, 4)
+            ForEach(analysis.pairings, id: \.self) { item in line(item.idea, item.ownedPiece) }
+        }
+        if !analysis.careTip.isEmpty {
+            SectionTitle(T("result.care")).padding(.top, 32).padding(.bottom, 6)
+            Text(analysis.careTip).font(Face.body).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
+        }
+        if !analysis.note.isEmpty {
+            Text(analysis.note).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
         }
     }
 
@@ -683,6 +791,13 @@ struct BuyReport: View {
                 SectionTitle(T("buy.similar")).padding(.top, 32).padding(.bottom, 12)
                 row(similar)
             }
+            let alike = owned(match.alike)
+            if !alike.isEmpty {
+                SectionTitle(T("buy.alike")).padding(.top, 32)
+                Text(T("buy.alike.sub")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4).padding(.bottom, 12)
+                row(alike)
+            }
             let partners = owned(match.combines)
             if !partners.isEmpty {
                 SectionTitle(T("buy.combines")).padding(.top, 40).padding(.bottom, 12)
@@ -840,6 +955,7 @@ struct LookDetailView: View {
 /// Teilen-Text eines Ergebnisses. Nr. 38: nur Worte aus der Auswertung, keine geschätzten Zahlen; Unsicheres wird genannt (Nr. 37).
 enum ShareSummary {
     static func text(_ analysis: OutfitAnalysis) -> String {
+        guard analysis.isRated else { return [analysis.rating.verdict, T("result.share.footer")].joined(separator: "\n") }
         var lines = [analysis.rating.verdict, analysis.rating.summary]
         let aspects = [(T("result.colors"), analysis.rating.colors), (T("result.coherence"), analysis.rating.coherence),
                        (T("result.occasion"), analysis.rating.occasionMatch)]

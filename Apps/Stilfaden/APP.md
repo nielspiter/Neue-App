@@ -69,12 +69,15 @@ Schuhe sind von vorn fotografiert und stecken unter langen Hosen. Der Beispiel-S
 ## Startargumente für Bildschirmfotos
 `-seedDemo YES` legt den Beispiel-Schrank neu an und ersetzt alles Vorhandene; `-seedWorn YES` trägt dazu die Kombi von heute ein.
 `-shotOpen` kennt `worn`, `swap`, `day`, `week`, `trip`, `piece`, `manual`, `build`, `series` und unter „Ich“ `reminder`, `premium`, `backup`,
-`privacy`, `help`, im leeren Schrank `starter`. `-shotStage 0` zeigt die Begrüßung, mit `-shotQuestion 0` die erste Frage. `-showPaywall YES` zeigt ohne Preise von Apple Beispielpreise.
+`privacy`, `help`, dazu `dayedit`, `daylist` (Bilanz) und `merge` (Schrank), im leeren Schrank `starter`. `-shotStage 0` zeigt die Begrüßung, mit `-shotQuestion 0` die erste Frage. `-showPaywall YES` zeigt ohne Preise von Apple Beispielpreise.
+
+`-seedExtra coat:shoes:whiteshirt:bag:backpack:own:oldweather` ergänzt den Beispiel-Schrank für einzelne Fotos (`Wardrobe.seedExtras`).
 
 ## Haken im Kern
 `paywallPage` (`Theme.swift`): Eine App kann ihre eigene Bezahlseite liefern; ohne Angabe bleibt die des Kerns. Test: `PaywallPageTests`.
 
 ## Wünsche an den Kern
+- `ScanResult`: den eigenen Satz (`userDescription`) mitgeben. Bis dahin schickt ihn das Rezept als `user_sentence` zurück.
 - Soll-Konzept und Punktzahl: `SOLL.md`.
 - `ScanFlowView`: Ergebnis-Ansicht erfährt nicht, mit welchem Modus der Ablauf gestartet wurde; die App merkt sich den
   Modus selbst (`scanMode` in `RootView`).
@@ -92,11 +95,17 @@ Empfänger: Vermittler (Cloudflare Worker, speichert nichts) und von dort der KI
 | services | KI-Dienst, dem zugestimmt wurde | sobald eine Zustimmung gespeichert ist | nur dieser Dienst darf antworten |
 | mode, occasion, weather | Outfit oder Teil, gewählter Anlass, Wetter-Stufe | jede Auswertung | Rückmeldung zum Anlass |
 | style, colors, goal | Antworten aus dem Fragebogen | jede Auswertung | Tipps passend zum Stil |
-| wardrobe | Namen der eigenen Teile, höchstens 290 Zeichen, keine Preise, keine Fotos | wenn der Schrank Teile hat | Wiedererkennen und Kombis nur aus Vorhandenem |
-| description | freiwilliger eigener Satz | nur wenn eingetragen | Zusatzwissen |
+| wardrobe, wardrobe_b bis wardrobe_e | Namen der eigenen Teile, je Feld höchstens 290 Zeichen (zusammen rund 75 Teile, reihum aus jeder Art), keine Preise, keine Fotos | wenn der Schrank Teile hat | Wiedererkennen und Kombis nur aus Vorhandenem |
+| description | freiwilliger eigener Satz; kommt als `user_sentence` im Ergebnis zurück und geht bei „Neu auswerten“ und „Nachfragen“ wieder mit | nur wenn eingetragen | Zusatzwissen, geht dem gewählten Anlass vor |
 | corrections | Korrekturen an erkannten Teilen | nur bei „Neu auswerten“ | A11 |
+| note | „Sonst noch etwas?“, höchstens 290 Zeichen | nur bei „Neu auswerten“, wenn eingetragen | A11 |
 | question, previous | eigene Nachfrage (höchstens 280 Zeichen) und Kurzfassung des ersten Ergebnisses | nur bei „Nachfragen“ | Nachfragen zum Ergebnis |
 | mode = buy | Kauf-Check statt Outfit-Rückmeldung | nur beim Kauf-Check | Teil erkennen; der Vergleich mit dem ganzen Schrank läuft auf dem iPhone |
+
+**Gesicht:** Ist es im Bild, geht es mit dem Foto mit und bleibt im Verlauf auf dem iPhone. Das steht vor dem ersten Senden im
+Zustimmungs-Bildschirm (`consent.face`), vor der Kamera und unter „Ich“, samt dem Weg, es zu vermeiden. Kinder: nur Teile, keine Bewertung
+(`rated` = false, vom Vermittler zusätzlich geleert). Mehrere Personen: nur die Kleidung der Person in der Mitte, sonst Bitte um ein neues Foto.
+Datenschutz-Datei (`PrivacyInfo.xcprivacy`) und Store-Angaben: Fotos, Geräte-Kennung, sonstige Nutzerinhalte; nicht verknüpft, kein Verfolgen.
 
 Nicht gesendet: Preise, Trage-Zählungen, Verlauf, Fotos aus dem Schrank, eigene Kombis, Wochenplan, Alter, Körperangaben.
 „Serie fotografieren“ sendet nichts: Freistellen und Farbe laufen auf dem iPhone. Abfang-Test: `Tests/DataSheetTests.swift`. Urteilsfärbend wäre am

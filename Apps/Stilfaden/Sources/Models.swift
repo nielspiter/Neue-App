@@ -17,13 +17,20 @@ struct OutfitAnalysis: Codable, Equatable {
     var buyCheck: BuyCheck?
     /// Antwort auf eine Nachfrage zum Ergebnis; leer oder fehlend ohne Nachfrage.
     var answer: String?
+    /// Der eigene Satz des Nutzers („Hochzeit im Garten“), unverändert vom Vermittler zurück, damit ihn „Noch einmal prüfen“
+    /// und „Frag nach“ wieder mitschicken.
+    var userSentence: String?
+    /// `false` bei Kindern: Dann gibt es nur die Teile, keine Bewertung. Fehlt bei älteren Ergebnissen.
+    var rated: Bool?
 
     enum CodingKeys: String, CodingKey {
+        case userSentence = "user_sentence", rated
         case isClothing = "is_clothing", items, detectedOccasion = "detected_occasion", rating, strengths
         case improvements, pairings, careTip = "care_tip", note, buyCheck = "buy_check", answer
     }
 
     var isUsable: Bool { isClothing && !items.isEmpty }
+    var isRated: Bool { rated != false }
 }
 
 struct DetectedItem: Codable, Equatable, Hashable {
@@ -67,7 +74,8 @@ struct DetectedItem: Codable, Equatable, Hashable {
     var piece: PlannerPiece {
         PlannerPiece(id: UUID(), category: garmentCategory, hex: colorHex, formality: min(max(formality, 1), 5),
                      warmth: Warmth(rawValue: warmth) ?? .medium, occasions: Set(occasions.compactMap(Occasion.init(rawValue:))),
-                     wearCount: 0, lastWorn: nil, addedAt: .now)
+                     wearCount: 0, lastWorn: nil, addedAt: .now,
+                     kind: PieceKind.of(category: garmentCategory, name: name, warmth: Warmth(rawValue: warmth) ?? .medium, formality: formality))
     }
 }
 
@@ -323,7 +331,8 @@ final class Garment {
 
     var piece: PlannerPiece {
         PlannerPiece(id: uid, category: category, hex: colorHex, formality: formality, warmth: warmth,
-                     occasions: occasions, wearCount: wearCount, lastWorn: lastWorn, addedAt: addedAt)
+                     occasions: occasions, wearCount: wearCount, lastWorn: lastWorn, addedAt: addedAt,
+                     kind: PieceKind.of(category: category, name: name, warmth: warmth, formality: formality))
     }
 }
 

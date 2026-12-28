@@ -16,6 +16,7 @@ struct TodayView: View {
     @Query(sort: \WearEvent.date, order: .reverse) private var events: [WearEvent]
     @AppStorage(DayChoice.occasionKey) private var occasionRaw = ""
     @AppStorage(DayChoice.weatherKey) private var weatherRaw = Weather.mild.rawValue
+    @AppStorage(DayChoice.weatherDayKey) private var weatherDay = 0.0
     @AppStorage(StarterChoice.key) private var starterRaw = ""
     @State private var today = Calendar.current.startOfDay(for: .now)
     @State private var list: [OutfitSuggestion] = []
@@ -23,6 +24,8 @@ struct TodayView: View {
     @State private var tick = 0
     @State private var sheet: Panel?
     @State private var note: String?
+    /// Für welchen Tag die Liste gebaut ist: Am neuen Tag steht wieder die erste Kombi vorn.
+    @State private var builtFor: Date?
     /// Gerade eingetragen: die Seite „Heute getragen“ mit den neuen Stichen.
     @State private var justWorn: WearEvent?
 
@@ -132,9 +135,12 @@ struct TodayView: View {
 
     private func rebuild() {
         let shown = list.indices.contains(page) ? Set(list[page].pieces.map(\.id)) : []
+        let sameDay = builtFor == today
+        builtFor = today
         list = TodayList.make(from: garments.map(\.piece), worn: wornToday.first { $0.garmentIDs.count >= 2 }?.garmentIDs ?? [], planned: planned,
                               own: OwnOutfits.all().map(\.pieceIDs), occasion: occasion, weather: weather)
-        page = list.firstIndex { Set($0.pieces.map(\.id)) == shown } ?? 0
+        page = TodayList.page(showing: shown, in: list, sameDay: sameDay)
+        MorningReminder.note(ready: !list.isEmpty)
     }
 
     // MARK: Kopf
@@ -165,11 +171,16 @@ struct TodayView: View {
             .accessibilityHint(T("day.title"))
             .padding(.vertical, big ? 0 : -9)
             // Bei größter Schrift steht der Grund unter den Teilen, sonst wäre von der Kombi kaum etwas zu sehen.
-            if list.indices.contains(page), !big || note != nil {
-                Text(note ?? captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .onChange(of: page) { _, _ in note = nil }
+            if asksWeather {
+                weatherQuestion
+            } else if list.indices.contains(page), !big || note != nil {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(note ?? captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if note == nil { gapButton(list[page]) }
+                }
+                .onChange(of: page) { _, _ in note = nil }
             }
         }
         .padding(.top, 3)
@@ -218,6 +229,7 @@ struct TodayView: View {
             if note == nil {
                 Text(captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 20)
+                gapButton(list[page]).padding(.horizontal, 24)
             }
         }
     }
@@ -284,7 +296,7 @@ struct TodayView: View {
                 Haptics.success()
                 note = T("today.planned.tomorrow")
             } label: { Label(T("today.plan.tomorrow"), systemImage: "calendar.badge.plus") }
-            if Set(planned) == Set(item.pieces.map(\.id)) {
+            if isPlanned(item) {
                 Button {
                     PlanStore.set([], for: today)
                     tick += 1
@@ -305,16 +317,82 @@ struct TodayView: View {
 
     /// Ein kurzer Satz, warum diese Kombi hier steht. Offenes geht vor.
     private func captionText(_ item: OutfitSuggestion) -> String {
-        let kinds = item.pieces.map(\.category)
         if let open = pieces(item).first(where: \.needsCheck) { return T("today.check.piece", open.name) }
-        if weather == .cold && !kinds.contains(.outerwear) { return T("today.gap.coat") }
-        // Selbst vorgemerkt: Das war Absicht, dann mahnt hier nichts mehr zu Schuhen.
-        if !planned.isEmpty, Set(planned) == Set(item.pieces.map(\.id)) { return T("today.plan.today") }
-        if !kinds.contains(.shoes) { return T("today.gap.shoes") }
+        if let missing = gap(item) { return Self.gapText(missing) }
+        if isPlanned(item) { return T("today.plan.today") }
+        // Passt nicht ganz, und es fehlt nichts Bestimmtes (selbst getauscht): keine Behauptung über den Anlass.
+        if OutfitPlanner.misses(item) > 0, !item.isOwn, wornEvent(item) == nil { return T("reason.closest") }
         if let sleeper = pieces(item).first(where: { OutfitPlanner.restedDays($0.piece, now: .now) != nil }) {
             return sleeper.lastWorn == nil ? T("reason.never", sleeper.name) : T("reason.rested", sleeper.name)
         }
         return item.reasons.first.map(reasonText) ?? ""
+    }
+
+    private func isPlanned(_ item: OutfitSuggestion) -> Bool { !planned.isEmpty && Set(planned) == Set(item.pieces.map(\.id)) }
+
+    /// Selbst vorgemerkt: Das war Absicht, dann mahnt hier nichts mehr zu Schuhen. Schon getragen: gar nichts.
+    private func gap(_ item: OutfitSuggestion) -> OutfitGap? {
+        guard wornEvent(item) == nil else { return nil }
+        return OutfitGap.find(item, closet: garments.map(\.piece), occasion: occasion, weather: weather, chosen: isPlanned(item))
+    }
+
+    static func gapText(_ gap: OutfitGap) -> String {
+        switch gap {
+        case .noCoat: return T("today.gap.coat")
+        case .addCoat: return T("today.take.coat")
+        case .noShoes: return T("today.gap.shoes")
+        case .addShoes: return T("today.take.shoes")
+        case .occasion(let kinds):
+            guard kinds.count == 1, let kind = kinds.first else { return T("today.miss.several") }
+            switch kind {
+            case .top: return T("today.miss.top")
+            case .bottom: return T("today.miss.bottom")
+            case .shoes: return T("today.miss.shoes")
+            case .outerwear: return T("today.miss.outerwear")
+            case .dress, .bag, .accessory: return T("today.miss.several")
+            }
+        }
+    }
+
+    /// „Jacke dazu“ oder „Schuhe dazu“, wenn im Schrank etwas liegt.
+    @ViewBuilder
+    private func gapButton(_ item: OutfitSuggestion) -> some View {
+        switch gap(item) {
+        case .addCoat: Button(T("today.add.coat")) { add(.outerwear, to: item) }.buttonStyle(TextButtonStyle())
+        case .addShoes: Button(T("today.add.shoes")) { add(.shoes, to: item) }.buttonStyle(TextButtonStyle())
+        default: EmptyView()
+        }
+    }
+
+    private func add(_ category: GarmentCategory, to item: OutfitSuggestion) {
+        guard list.indices.contains(page), var next = OutfitPlanner.adding(category, to: item, from: garments.map(\.piece),
+                                                                           occasion: occasion, weather: weather) else { return }
+        Haptics.tick()
+        next.isOwn = false
+        // Für heute vorgemerkt: Das dazugelegte Teil gehört dann zum Plan.
+        if isPlanned(item) { PlanStore.set(next.pieces.map(\.id), for: today) }
+        list[page] = next
+    }
+
+    // MARK: Wetter nachfragen
+
+    /// Das Wetter wählt man von Hand. Ist die Wahl älter als ein Tag, fragt die Seite einmal nach.
+    private var asksWeather: Bool { !list.isEmpty && DayChoice.weatherIsOld(weatherDay, now: max(today, .now)) }
+
+    private var weatherQuestion: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("weather.ask", weather.title)).font(.subheadline).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            FlowLayout(spacing: 24) {
+                Button(T("weather.ask.yes")) {
+                    Haptics.tick()
+                    weatherDay = Date.now.timeIntervalSince1970
+                }
+                Button(T("weather.ask.change")) { sheet = .day }
+            }
+            .buttonStyle(TextButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func reasonText(_ reason: OutfitSuggestion.Reason) -> String {
@@ -339,8 +417,7 @@ struct TodayView: View {
 
     private func wear(_ item: OutfitSuggestion) {
         // Eine vorgemerkte Kombi gehört zum Anlass, der im Wochenplan steht.
-        let isPlanned = Set(planned) == Set(item.pieces.map(\.id))
-        let reason = isPlanned ? WeekOccasions.occasion(on: today) ?? occasion : occasion
+        let reason = isPlanned(item) ? WeekOccasions.occasion(on: today) ?? occasion : occasion
         Wardrobe.wear(pieces(item), occasion: reason, context: context, badges: badges)
         core.notePositiveMoment()
         let ids = Set(item.pieces.map(\.id))
@@ -689,6 +766,7 @@ struct DayChoiceSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(DayChoice.occasionKey) private var occasionRaw = ""
     @AppStorage(DayChoice.weatherKey) private var weatherRaw = Weather.mild.rawValue
+    @AppStorage(DayChoice.weatherDayKey) private var weatherDay = 0.0
 
     var body: some View {
         ScrollView {
@@ -697,7 +775,11 @@ struct DayChoiceSheet: View {
                 FlowLayout(spacing: 8) {
                     ForEach(Weather.allCases) { item in
                         let on = item.rawValue == weatherRaw
-                        Button { Haptics.tick(); weatherRaw = item.rawValue } label: { WordChoice(text: item.title, selected: on) }
+                        Button {
+                            Haptics.tick()
+                            weatherRaw = item.rawValue
+                            weatherDay = Date.now.timeIntervalSince1970
+                        } label: { WordChoice(text: item.title, selected: on) }
                             .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
@@ -709,7 +791,12 @@ struct DayChoiceSheet: View {
                             .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
-                Button(T("day.done")) { dismiss() }.buttonStyle(.ink).padding(.top, 20)
+                Button(T("day.done")) {
+                    // Gesehen und gelassen: Das Wetter gilt als bestätigt.
+                    weatherDay = Date.now.timeIntervalSince1970
+                    dismiss()
+                }
+                .buttonStyle(.ink).padding(.top, 20)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 24).padding(.bottom, 24)

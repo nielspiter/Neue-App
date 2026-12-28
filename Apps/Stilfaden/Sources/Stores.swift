@@ -169,6 +169,18 @@ enum MorningReminder {
         return value >= 0 ? value : nil
     }
 
+    static let readyKey = "stilfaden.reminder.ready"
+
+    /// Die Mitteilung verspricht nur dann Kombis, wenn der Schrank welche hergibt.
+    static func body(ready: Bool) -> String { ready ? T("rem.morning") : T("rem.morning.empty") }
+
+    /// „Heute“ meldet, ob es eine Kombi gibt. Ändert sich das, wird die Mitteilung neu geplant.
+    static func note(ready: Bool, defaults: UserDefaults = .standard) {
+        guard defaults.object(forKey: readyKey) == nil || defaults.bool(forKey: readyKey) != ready else { return }
+        defaults.set(ready, forKey: readyKey)
+        Task { await refresh() }
+    }
+
     /// Merkt sich die Zeit und plant die Mitteilung. Gibt false zurück, wenn Mitteilungen nicht erlaubt sind.
     static func set(_ minutes: Int) async -> Bool {
         UserDefaults.standard.set(minutes, forKey: key)
@@ -191,6 +203,6 @@ enum MorningReminder {
 
     private static func schedule(_ minutes: Int) async {
         Reminders.cancel([id])
-        await Reminders.scheduleDaily(id: id, hour: minutes / 60, minute: minutes % 60, title: "Stilfaden", body: T("rem.morning"))
+        await Reminders.scheduleDaily(id: id, hour: minutes / 60, minute: minutes % 60, title: "Stilfaden", body: body(ready: UserDefaults.standard.bool(forKey: readyKey)))
     }
 }

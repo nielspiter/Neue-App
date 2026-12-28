@@ -62,6 +62,8 @@ struct StilPaywall: View {
 
     private var offers: [PlanLine] {
         let purchases = core.purchases
+        // Ohne eingerichteten KI-Dienst gibt es nichts, was das Abo leisten könnte: dann auch keinen Kauf anbieten.
+        guard isSample || canCheck else { return [] }
         if isSample {
             let config = purchases.config
             return [
@@ -82,6 +84,8 @@ struct StilPaywall: View {
         }
         return list
     }
+
+    private var canCheck: Bool { AppRecipe.canCheck(core.analysis) }
 
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
@@ -195,10 +199,12 @@ struct StilPaywall: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 116)
             } else {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(CoreText.current("paywall.unavailable")).font(Face.body).foregroundStyle(Tone.ink)
+                    Text(canCheck ? CoreText.current("paywall.unavailable") : T("service.none.body")).font(Face.body).foregroundStyle(Tone.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button { Task { await core.purchases.reloadProducts() } } label: { Text(CoreText.current("common.retry")) }
-                        .buttonStyle(.quietInk)
+                    if canCheck {
+                        Button { Task { await core.purchases.reloadProducts() } } label: { Text(CoreText.current("common.retry")) }
+                            .buttonStyle(.quietInk)
+                    }
                     if core.purchases.canUseDeveloperUnlock {
                         Button { core.purchases.setDeveloperUnlock(true) } label: { Text(CoreText.current("paywall.devUnlock")) }
                             .buttonStyle(TextButtonStyle(ink: Tone.muted))

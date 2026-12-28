@@ -9,6 +9,8 @@ struct PieceEdit: Equatable, Identifiable {
     var colorName: String
     var colorHex: String
     var material: String
+    /// Name des eigenen Teils, das es ist („Ist das dein …?“), leer = keines ausgewählt.
+    var owned: String
     var removed = false
 
     init(index: Int, item: DetectedItem) {
@@ -18,12 +20,13 @@ struct PieceEdit: Equatable, Identifiable {
         colorName = item.colorName
         colorHex = item.colorHex
         material = item.material
+        owned = item.ownedMatch
     }
 
     func differs(from item: DetectedItem) -> Bool {
         removed || clean(name) != item.name || category != item.garmentCategory
             || colorHex.lowercased() != item.colorHex.lowercased() || clean(colorName) != item.colorName
-            || clean(material) != item.material
+            || clean(material) != item.material || owned != item.ownedMatch
     }
 
     fileprivate func clean(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -51,6 +54,8 @@ enum Corrections {
                 item.name = name
                 item.ownedMatch = ""
             }
+            // Selbst ausgewählt geht vor: Dann ist es dieses Teil aus dem Schrank, egal wie es hier heißt.
+            if edit.owned != original.ownedMatch { item.ownedMatch = edit.owned }
             item.category = edit.category.rawValue
             item.colorName = edit.clean(edit.colorName).isEmpty ? item.colorName : edit.clean(edit.colorName)
             item.colorHex = edit.colorHex
@@ -75,6 +80,7 @@ enum Corrections {
                              short(edit.clean(edit.colorName).isEmpty ? item.colorName : edit.clean(edit.colorName))]
                 let material = edit.clean(edit.material)
                 if !material.isEmpty { facts.append(short(material)) }
+                if !edit.owned.isEmpty, edit.owned != item.ownedMatch { facts.append("owned_match \(short(edit.owned))") }
                 parts.append("\(label) is: " + facts.joined(separator: ", "))
             }
         }
@@ -91,6 +97,36 @@ enum Corrections {
             out = next
         }
         return out
+    }
+
+    /// Angaben für „Noch einmal prüfen“: alles vom ersten Mal samt eigenem Satz, dazu die Korrekturen. Die Notiz ist ein eigenes
+    /// Feld, damit sie auch bei vielen berichtigten Teilen ankommt.
+    static func rerunRequest(_ base: [String: String], analysis: OutfitAnalysis, edits: [PieceEdit], note: String) -> [String: String] {
+        var request = withSentence(base, analysis)
+        let changes = summary(edits, original: analysis.items, note: "")
+        if !changes.isEmpty { request["corrections"] = changes }
+        let extra = line(note)
+        if !extra.isEmpty { request["note"] = extra }
+        return request
+    }
+
+    /// Angaben für „Frag nach“: alles vom ersten Mal samt eigenem Satz, dazu die Frage und das gezeigte Ergebnis.
+    static func questionRequest(_ base: [String: String], analysis: OutfitAnalysis, question: String) -> [String: String] {
+        var request = withSentence(base, analysis)
+        request["question"] = question
+        request["previous"] = String((analysis.rating.verdict + ". " + analysis.rating.summary).prefix(290))
+        return request
+    }
+
+    private static func withSentence(_ base: [String: String], _ analysis: OutfitAnalysis) -> [String: String] {
+        var request = base
+        let sentence = line(analysis.userSentence ?? "")
+        if !sentence.isEmpty { request["description"] = sentence }
+        return request
+    }
+
+    private static func line(_ text: String) -> String {
+        String(text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines).prefix(290))
     }
 
     private static func short(_ text: String) -> String {

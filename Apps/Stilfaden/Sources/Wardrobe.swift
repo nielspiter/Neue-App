@@ -36,19 +36,72 @@ enum Wardrobe {
         let garments = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
         let events = (try? context.fetch(FetchDescriptor<WearEvent>())) ?? []
         let sameDay = events.filter { $0 !== event && Calendar.current.isDate($0.date, inSameDayAs: event.date) }
-        for (id, before) in event.previous {
+        let day = Calendar.current.startOfDay(for: event.date)
+        /// Letzter Tragetag ohne diesen Eintrag. Wurde das Teil danach noch getragen, ändert sich nichts.
+        func lastWorn(_ garment: Garment, before: Date?) -> Date? {
+            if let last = garment.lastWorn, Calendar.current.startOfDay(for: last) > day { return last }
+            let others = events.filter { $0 !== event && $0.garmentIDs.contains(garment.uid) }.map(\.date)
+            return ([before].compactMap { $0 } + others).max()
+        }
+        var counted = event.previous
+        // Alte Einträge ohne gemerkten Stand: Sie haben damals jedes Teil einmal gezählt.
+        if !Calendar.current.isDateInToday(event.date) {
+            for id in event.garmentIDs where counted[id] == nil && !sameDay.contains(where: { $0.garmentIDs.contains(id) }) {
+                counted.updateValue(nil, forKey: id)
+            }
+        }
+        for (id, before) in counted {
             if let other = sameDay.first(where: { $0.garmentIDs.contains(id) }) {
                 var kept = other.previous
                 kept.updateValue(before, forKey: id)
                 other.previous = kept
             } else if let garment = garments.first(where: { $0.uid == id }) {
                 garment.wearCount = max(garment.wearCount - 1, 0)
-                garment.lastWorn = before
+                let last = lastWorn(garment, before: before)
+                // Kein anderer Tag bekannt, aber noch Tragetage gezählt: „nie getragen“ wäre dann falsch.
+                if last != nil || garment.wearCount == 0 || event.previous.keys.contains(id) { garment.lastWorn = last }
+                // Spätere Einträge haben sich diesen Tag als „davor getragen“ gemerkt. Den gibt es jetzt nicht mehr.
+                for later in events where later !== event {
+                    var kept = later.previous
+                    guard case let known?? = kept[id], Calendar.current.isDate(known, inSameDayAs: event.date) else { continue }
+                    kept.updateValue(before, forKey: id)
+                    later.previous = kept
+                }
             }
         }
         context.delete(event)
         try? context.save()
         Haptics.tick()
+    }
+
+    /// Einen vergangenen Tag nachtragen oder ändern. Jedes Teil zählt auch hier höchstens einmal am Tag; ein früherer Tag
+    /// verschiebt „zuletzt getragen“ nicht zurück. Gibt den neuen Eintrag zurück.
+    @discardableResult
+    static func log(_ garments: [Garment], on day: Date, occasion: Occasion, replacing old: WearEvent? = nil, context: ModelContext,
+                    badges: BadgeStore, now: Date = .now) -> WearEvent? {
+        let calendar = Calendar.current
+        guard !garments.isEmpty, calendar.startOfDay(for: day) <= calendar.startOfDay(for: now) else { return nil }
+        let noon = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
+        let date = old?.date ?? (calendar.isDate(day, inSameDayAs: now) ? now : noon)
+        let counts = Dictionary(garments.map { ($0.uid, $0.wearCount) }, uniquingKeysWith: { first, _ in first })
+        if let old { undo(old, context: context) }
+        let events = ((try? context.fetch(FetchDescriptor<WearEvent>())) ?? []).filter { calendar.isDate($0.date, inSameDayAs: date) }
+        var previous: [UUID: Date?] = [:]
+        for garment in garments {
+            if events.contains(where: { $0.garmentIDs.contains(garment.uid) }) { continue }
+            // Der Tag zählt schon, außer das Zurücknehmen eben hat ihn abgezogen.
+            let released = garment.wearCount < (counts[garment.uid] ?? 0)
+            if !released, let last = garment.lastWorn, calendar.isDate(last, inSameDayAs: date) { continue }
+            previous.updateValue(garment.lastWorn, forKey: garment.uid)
+            garment.wearCount += 1
+            garment.lastWorn = max(garment.lastWorn ?? date, date)
+        }
+        let event = WearEvent(date: date, occasion: occasion, garmentIDs: garments.map(\.uid))
+        event.previous = previous
+        context.insert(event)
+        try? context.save()
+        evaluate(context: context, badges: badges)
+        return event
     }
 
     /// Doppelt erkanntes Teil zusammenlegen: Tragetage zählen, gemeinsame Tage nur einmal; Preis und Foto gehen mit,
@@ -127,6 +180,13 @@ enum Wardrobe {
     static func match(_ item: DetectedItem, in garments: [Garment]) -> Garment? {
         if !item.ownedMatch.isEmpty, let found = owned(item.ownedMatch, in: garments) { return found }
         return owned(item.name, in: garments)
+    }
+
+    /// Eigene Teile, nach denen bei einem erkannten Teil gefragt wird („Ist das dein Hellblaues Hemd?“), das ähnlichste zuerst.
+    /// Leer, wenn es schon sicher bekannt ist oder nichts Ähnliches im Schrank liegt. Verglichen wird mit allen Teilen.
+    static func guesses(_ item: DetectedItem, in garments: [Garment]) -> [Garment] {
+        guard match(item, in: garments) == nil else { return [] }
+        return OwnedGuess.candidates(for: item.piece, in: garments.map(\.piece)).compactMap { id in garments.first { $0.uid == id } }
     }
 
     /// Freier Name für ein zweites, gleich benanntes Teil: „Weißes T-Shirt 2“.
@@ -212,6 +272,8 @@ extension Wardrobe {
         for day in [4, 9, 11, 16, 18, 22] {
             context.insert(WearEvent(date: ago(day), occasion: .casual, garmentIDs: ids(["demo.pullover", "demo.chinos"])))
         }
+        // Das Wetter gilt im Beispiel als heute gewählt.
+        defaults.set(now.timeIntervalSince1970, forKey: DayChoice.weatherDayKey)
         let planned = ["demo.blueshirt", "demo.darkjeans"]
         PlanStore.set(ids(planned), for: now, defaults: defaults)
         if let data = demoAnalysis(), let demo = try? JSONDecoder().decode(OutfitAnalysis.self, from: data) {
@@ -229,6 +291,33 @@ extension Wardrobe {
         if OnboardingStore.load().values.isEmpty {
             OnboardingStore.save(OnboardingAnswers(values: ["style": "casual", "occasions": "casual,work", "colors": "neutral", "goal": "wear_more"]))
         }
+    }
+
+    /// Weitere Teile und Zustände für einzelne Fotos, durch Doppelpunkt getrennt (`-seedExtra coat:shoes:own`):
+    /// `coat`, `shoes`, `whiteshirt`, `bag` (gleiche Art wie das Kauf-Beispiel), `backpack` (nur gleiche Farbe),
+    /// `own` (eigene Kombi ohne Jacke und Schuhe statt der geplanten), `oldweather` (Wetter von vorgestern).
+    static func seedExtras(_ list: String, context: ModelContext, defaults: UserDefaults = .standard, now: Date = .now) {
+        let wanted = Set(list.split(separator: ":").map(String.init))
+        func add(_ key: String, _ category: GarmentCategory, _ hex: String, _ formality: Int, _ warmth: Warmth) {
+            let garment = Garment(name: T(key), category: category, colorName: "", colorHex: hex, formality: formality, warmth: warmth,
+                                  occasions: [.casual, .work], price: nil, photo: nil)
+            garment.wearCount = 6
+            garment.lastWorn = Calendar.current.date(byAdding: .day, value: -9, to: now)
+            garment.addedAt = Calendar.current.date(byAdding: .day, value: -60, to: now) ?? now
+            context.insert(garment)
+        }
+        if wanted.contains("coat") { add("starter.coat", .outerwear, "#D8CBB3", 3, .warm) }
+        if wanted.contains("shoes") { add("starter.leather.shoes", .shoes, "#6B4428", 3, .medium) }
+        if wanted.contains("whiteshirt") { add("demo.whiteshirt", .top, "#F6F4EE", 3, .light) }
+        if wanted.contains("bag") { add("demo.blackbag", .bag, "#262628", 3, .medium) }
+        if wanted.contains("backpack") { add("demo.backpack", .bag, "#262628", 2, .medium) }
+        if wanted.contains("own") {
+            let ids = PlanStore.ids(for: now, defaults: defaults)
+            PlanStore.set([], for: now, defaults: defaults)
+            OwnOutfits.add(ids, defaults: defaults)
+        }
+        if wanted.contains("oldweather") { defaults.set(now.timeIntervalSince1970 - 3 * 86_400, forKey: DayChoice.weatherDayKey) }
+        try? context.save()
     }
     #endif
 }

@@ -100,22 +100,26 @@ enum AppRecipe {
                 : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
+            // Steht im Zustimmungs-Bildschirm vor dem ersten Senden.
             extraShots: isPiece
                 ? [ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint"))]
                 : [ExtraShot(title: T("scan.extra.shoes"), hint: T("scan.extra.shoes.hint"))],
+            consentNote: T("consent.face"),
             context: {
                 var context: [String: String] = ["mode": modeName, "occasion": occasion.rawValue, "weather": weather.rawValue]
                 if let style = answers["style"] { context["style"] = style }
                 let colors = answers.list("colors")
                 if !colors.isEmpty { context["colors"] = colors.joined(separator: ", ") }
                 if let goal = answers["goal"] { context["goal"] = goal }
-                let summary = WardrobeContext.summary(wardrobe)
-                if !summary.isEmpty { context["wardrobe"] = summary }
+                context.merge(WardrobeContext.fields(wardrobe)) { current, _ in current }
                 return context
             },
             capturePrivacyLine: T("scan.privacy")
         )
     }
+
+    /// Prüfen geht nur mit eingerichtetem Dienst; die Testfassung zeigt sonst ihr beschriftetes Beispiel.
+    static func canCheck(_ client: AnalysisClient) -> Bool { client.proxy.isConfigured || client.isDemo }
 
     static var badges: [Badge] {
         [

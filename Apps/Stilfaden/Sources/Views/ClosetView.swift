@@ -76,7 +76,7 @@ struct ClosetView: View {
             .onChange(of: filters) { _, now in if !now.contains(filter) { filter = .all } }
             .task {
                 // Nur für automatische Bildschirmfotos (`-shotOpen piece`): das erste Teil mit Foto öffnen.
-                guard UserDefaults.standard.string(forKey: "shotOpen") == "piece", path.isEmpty else { return }
+                guard ["piece", "merge"].contains(UserDefaults.standard.string(forKey: "shotOpen") ?? ""), path.isEmpty else { return }
                 try? await Task.sleep(nanoseconds: 1_200_000_000)
                 if let first = garments.first(where: { $0.photo != nil }) { path = [first.uid] }
             }
@@ -244,6 +244,8 @@ struct GarmentDetailView: View {
     @AppStorage(DayChoice.occasionKey) private var occasionRaw = ""
     @State private var priceText = ""
     @State private var confirmDelete = false
+    /// Mit diesem Teil soll zusammengelegt werden: erst nachfragen.
+    @State private var merging: Garment?
     @State private var showCamera = false
     @State private var showLibrary = false
     @State private var photoPick: PhotosPickerItem?
@@ -299,6 +301,22 @@ struct GarmentDetailView: View {
                 }
                 .ignoresSafeArea()
             }
+        }
+        .sheet(item: $merging) { target in
+            MergeView(old: garment, target: target) {
+                merging = nil
+                Task { @MainActor in
+                    // Erst das Blatt schließen, dann zurück zum Schrank.
+                    try? await Task.sleep(nanoseconds: 450_000_000)
+                    merge(into: target)
+                }
+            }
+        }
+        // Nur für automatische Bildschirmfotos (`-shotOpen merge`).
+        .task {
+            guard UserDefaults.standard.string(forKey: "shotOpen") == "merge" else { return }
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            merging = others.first { $0.uid != garment.uid && $0.category == garment.category }
         }
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
@@ -424,7 +442,7 @@ struct GarmentDetailView: View {
             let same = others.filter { $0.uid != garment.uid && $0.category == garment.category }
             if !same.isEmpty {
                 Menu {
-                    ForEach(same, id: \.uid) { other in Button(other.name) { merge(into: other) } }
+                    ForEach(same, id: \.uid) { other in Button(other.name) { merging = other } }
                 } label: {
                     TapRow(title: T("detail.merge"), detail: T("detail.merge.footer"), symbol: "chevron.up.chevron.down")
                 }
