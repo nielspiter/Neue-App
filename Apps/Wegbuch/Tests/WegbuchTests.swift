@@ -3915,4 +3915,22 @@ final class WegbuchTests: XCTestCase {
         XCTAssertNil(book(date(2026, 12, 20)).other)
         XCTAssertTrue(book(date(2026, 12, 20)).isWhole)
     }
+
+    /// Gleiche Zeit, gleicher Tachostand: Die Reihenfolge hängt nicht davon ab, wie die Fahrten hereinkommen
+    /// (Rückgängig, Sicherung).
+    func testTripsWithSameTimeAndStandKeepAFixedOrder() {
+        var first = trip(date(2026, 11, 2), odo: (100, 110), purpose: .privat)
+        first.id = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+        var second = first
+        second.id = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
+        XCTAssertTrue(Trip.inOrder(first, second))
+        XCTAssertFalse(Trip.inOrder(second, first))
+        XCTAssertFalse(Trip.inOrder(first, first))
+        for list in [[first, second], [second, first]] {
+            XCTAssertEqual(list.sorted(by: Trip.inOrder).map(\.id), [first.id, second.id])
+            XCTAssertEqual(list.sorted(by: Trip.endsInOrder).map(\.id), [first.id, second.id])
+        }
+        XCTAssertEqual(Rules.spans([first, second], vehicleID: "v1"), Rules.spans([second, first], vehicleID: "v1"))
+        XCTAssertEqual(Rules.gaps([first, second], vehicleID: "v1"), Rules.gaps([second, first], vehicleID: "v1"))
+    }
 }

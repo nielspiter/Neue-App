@@ -210,7 +210,7 @@ extension Rules {
 
     /// Fahrten und Lücken eines Fahrzeugs in Fahrtenfolge; eine Lücke steht vor der Fahrt, die nach ihr beginnt.
     static func road(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String) -> [RoadStep] {
-        let mine = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted { $0.startTime < $1.startTime }
+        let mine = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted(by: Trip.inOrder)
         return placed(mine, gaps: Rules.gaps(mine, readings: readings, vehicleID: vehicleID))
     }
 
@@ -456,7 +456,7 @@ extension Rules {
     }
 
     private static func dated(_ trips: [Trip], gaps: [OdometerGap]) -> [(date: Date, part: RoadPart)] {
-        let driven = trips.filter { !$0.deleted && $0.distance > 0 }.sorted { $0.startTime < $1.startTime }
+        let driven = trips.filter { !$0.deleted && $0.distance > 0 }.sorted(by: Trip.inOrder)
         let total: Double = driven.reduce(0) { $0 + $1.distance }
         // Ohne Fahrt gibt es nichts, woran sich eine lange Lücke messen ließe.
         let limit: Double = total > 0 ? total * 2 / 3 : .infinity
@@ -659,7 +659,7 @@ struct ReportFacts: Equatable, Sendable {
 
     init(_ all: [Trip], readings: [OdometerReading], vehicle: Vehicle, in interval: DateInterval, checks: [DifferenceCheck] = []) {
         let id: String = vehicle.id
-        let list = all.filter { $0.vehicleID == id && interval.holds($0.localStart) }.sorted { $0.startTime < $1.startTime }
+        let list = all.filter { $0.vehicleID == id && interval.holds($0.localStart) }.sorted(by: Trip.inOrder)
         let ids = Set(list.map(\.id))
         trips = list
         let spans: [StandSpan] = Rules.spans(all, readings: readings, vehicleID: id, in: interval, checks: checks)

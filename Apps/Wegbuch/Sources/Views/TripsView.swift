@@ -356,10 +356,10 @@ struct TripsView: View {
     private func sorted(_ trips: [Trip]) -> [Trip] {
         trips.sorted { a, b in
             switch (a.odoEnd ?? a.odoStart, b.odoEnd ?? b.odoStart) {
-            case let (x?, y?): return x == y ? a.startTime > b.startTime : x > y
+            case let (x?, y?): return x == y ? Trip.inOrder(b, a) : x > y
             case (.some, .none): return true
             case (.none, .some): return false
-            case (.none, .none): return a.startTime > b.startTime
+            case (.none, .none): return Trip.inOrder(b, a)
             }
         }
     }
