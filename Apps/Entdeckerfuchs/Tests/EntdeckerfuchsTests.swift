@@ -39,7 +39,7 @@ final class EntdeckerfuchsTests: XCTestCase {
     }
 
     func testNatureIsNeverSafeToTouchOrEat() {
-        XCTAssertEqual(SafetyRules.effective(kind: "fungus", category: .plants, proposed: .none), .dontEat, "Pilz: nicht anfassen und nicht essen")
+        XCTAssertEqual(SafetyRules.effective(kind: "fungus", category: .plants, proposed: .none), .askAdult, "Pilz: immer das Schild (S1)")
         XCTAssertEqual(SafetyRules.effective(kind: "plant", category: .plants, proposed: .none), .dontEat)
         XCTAssertEqual(SafetyRules.effective(kind: "animal", category: .animals, proposed: .none), .dontTouch)
         XCTAssertEqual(SafetyRules.effective(kind: "thing", category: .home, proposed: .keepAway), .keepAway)
@@ -127,8 +127,8 @@ final class EntdeckerfuchsTests: XCTestCase {
         let profile = FamilyProfile(answers: OnboardingAnswers(values: ["age": "3-5", "interests": "animals,sky", "read": "button"]))
         XCTAssertEqual(profile.ageBand, .small)
         XCTAssertFalse(profile.autoRead)
-        XCTAssertEqual(Set(profile.context.keys), ["age_band", "interests"])
-        XCTAssertEqual(profile.context["interests"], "animals, sky and weather")
+        XCTAssertEqual(profile.interests, [.animals, .sky])
+        XCTAssertEqual(profile.context, ["lexicon": "1"], "Alter und Lieblingsthemen bleiben auf dem iPhone")
     }
 
     func testStripArticle() {
@@ -412,7 +412,7 @@ final class EntdeckerfuchsTests: XCTestCase {
         var names = Set<String>()
         for (code, _) in AppLang.options {
             let shown = try XCTUnwrap(DemoData.find(for: code), code)
-            XCTAssertEqual(shown.explanation, FindFacts.explanation(for: shown), "\(code): Beim Käfer spricht die App, nicht die KI")
+            XCTAssertEqual(shown.explanation, Lexicon.book(for: code)["ladybird"]?.explanation(for: .current), "\(code): Beim Käfer spricht die App, nicht die KI")
             let find = try JSONDecoder().decode(FindAnalysis.self, from: try XCTUnwrap(DemoData.result(for: code), code)).tidied
             XCTAssertTrue(find.isUsable, code)
             XCTAssertEqual(find.textLanguage, code)

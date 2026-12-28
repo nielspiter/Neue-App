@@ -14,15 +14,15 @@
 "q.welcome.b3" = "Niente pubblicità, niente account";
 "q.welcome.next" = "Avanti con un genitore";
 "q.age.title" = "Quanti anni ha?";
-"q.age.sub" = "Da questo dipendono le sfide.";
-"q.age.small.sub" = "Sfide in casa";
-"q.age.middle.sub" = "Anche fuori, solo guardare";
-"q.age.big.sub" = "Più temi, più da pensare";
+"q.age.sub" = "Così scegliamo spiegazioni e compiti.";
+"q.age.small.sub" = "Frasi molto brevi";
+"q.age.middle.sub" = "Frasi brevi da leggere insieme";
+"q.age.big.sub" = "Più notizie, frasi più lunghe";
 "age.small" = "Da 3 a 5 anni";
 "age.middle" = "Da 6 a 8 anni";
 "age.big" = "Da 9 a 11 anni";
 "q.interests.title" = "Che cosa ama di più?";
-"q.interests.sub" = "La volpe lo usa a volte per gli esempi.";
+"q.interests.sub" = "Nel quiz la volpe comincia da qui.";
 "interest.animals" = "Animali";
 "interest.plants" = "Piante e fiori";
 "interest.vehicles" = "Veicoli e macchine";
@@ -69,11 +69,11 @@
 "num.19" = "diciannove";
 "consent.title" = "Come la volpe guarda le foto";
 "consent.photo.title" = "La foto va a un'IA";
-"consent.photo" = "Ogni foto viene inviata cifrata, tramite il nostro intermediario (Cloudflare), al servizio di IA %@, senza dati di posizione. Si aggiungono fascia d'età, temi preferiti, lingua, Paese e il vostro suggerimento se correggete un nome. L'intermediario vede anche un identificativo casuale del dispositivo. Noi non salviamo la foto. Il servizio di IA può conservare brevemente le richieste per rilevare abusi.";
+"consent.photo" = "Ogni foto viene inviata cifrata, tramite il nostro intermediario (Cloudflare), al servizio di IA %@, senza dati di posizione. Si aggiungono lingua, Paese e il vostro suggerimento se correggete un nome. Età e temi preferiti restano sull'iPhone. L'intermediario vede anche un identificativo casuale del dispositivo. Noi non salviamo la foto. Il servizio di IA può conservare brevemente le richieste per rilevare abusi.";
 "consent.people.title" = "Non fotografate persone";
 "consent.people" = "Prima dell'invio l'iPhone cerca da solo volti e persone e blocca quelle foto. Funziona quasi sempre, ma non sempre. Niente lettere, documenti o targhette con il nome.";
 "consent.ai.title" = "La volpe può sbagliare";
-"consent.ai" = "Il nome lo dà un'IA. Scrive la spiegazione solo per cose sicuramente innocue; altrimenti ci sono frasi fisse dell'app. Non fidatevi mai del nome per funghi, bacche, piante e animali.";
+"consent.ai" = "Un'IA dà il nome. Tutte le spiegazioni e gli indovinelli sono testi fissi dell'app. Se il nome è sbagliato, anche la spiegazione non va bene. Non fidatevi mai del nome per funghi, bacche, piante e animali.";
 "consent.price.title" = "Quanto costa";
 "consent.price" = "%d scoperte al giorno sono gratuite. Per averne di più c'è un abbonamento famiglia nell'area genitori.";
 "consent.price.real" = "%d scoperte al giorno sono gratuite. Senza limiti c'è un abbonamento famiglia nell'area genitori, per esempio %@ all'anno.";
@@ -128,8 +128,8 @@
 "result.wrong.placeholder" = "Nome giusto";
 "result.wrong.reask" = "Chiedi di nuovo alla volpe";
 "result.wrong.rename" = "Cambia solo il nome";
-"result.wrong.note" = "Chiedendo, foto e nome vanno di nuovo all'IA. Non consuma scoperte. Se cambi solo il nome, nella tana c'è una frase fissa dell'app al posto della spiegazione. Un nome scritto a mano lo invia un adulto.";
-"result.wrong.noteNoReask" = "La volpe ha già riguardato questa foto due volte. Con un altro nome, nella tana c'è una frase fissa dell'app al posto della spiegazione.";
+"result.wrong.note" = "Chiedendo di nuovo, foto e nome vanno ancora all'IA. Non costa una scoperta. Se cambiate solo il nome, nella tana la volpe racconta soltanto cose generali. Un nome scritto da voi lo invia un adulto.";
+"result.wrong.noteNoReask" = "La volpe ha già riguardato questa foto due volte. Se cambiate solo il nome, nella tana racconta soltanto cose generali.";
 "result.save" = "Via, nella tana";
 "result.saved" = "È nella tana!";
 "result.again" = "Ancora una";
@@ -279,7 +279,7 @@
 "parents.week.quiz" = "Quiz giusto";
 "parents.week.missions" = "Sfide del giorno riuscite: %d su 7";
 "parents.tip" = "Per parlarne insieme";
-"parents.week.footer" = "Gli spunti vengono dall'app e, per le cose innocue, dall'IA. Il conteggio avviene solo su questo iPhone.";
+"parents.week.footer" = "Le idee per parlare insieme sono testi fissi dell'app. Si conta solo su questo iPhone.";
 "parents.week.count" = "%d scoperte in 7 giorni";
 "parents.age" = "Età";
 "parents.autoread" = "Leggi in automatico";
@@ -297,7 +297,7 @@
 "parents.consent.withdraw" = "Revoca il consenso";
 "parents.consent.missing" = "Non consentito: ora la volpe non guarda foto.";
 "parents.consent.give" = "Leggi e consenti";
-"parents.ai.body" = "Con gli oggetti comuni la volpe ha spesso ragione, con funghi, bacche e animali rari sbaglia spesso. Per tutto ciò che non è sicuramente innocuo l'app mostra quindi il suo avviso fisso, e la spiegazione viene dall'app e non dall'IA.";
+"parents.ai.body" = "Con le cose di ogni giorno la volpe ha spesso ragione, con funghi, bacche e animali rari spesso sbaglia. L'IA dà solo il nome. Spiegazioni e indovinelli sono testi fissi dell'app. Se la volpe è incerta, racconta solo cose generali. Tutto ciò che non è sicuramente innocuo porta un avviso.";
 "parents.privacy" = "Informativa sulla privacy";
 "parents.ai.footer" = "Le foto passano da Cloudflare a %@. Il servizio può conservare brevemente le richieste per rilevare abusi. Senza consenso tana e quiz funzionano comunque.";
 "parents.plan" = "Abbonamento famiglia";
@@ -328,7 +328,7 @@
 "book.file" = "Libro delle scoperte";
 "book.title" = "Il nostro libro delle scoperte";
 "book.cover" = "Scoperte raccolte: %d";
-"book.footer" = "I nomi e alcune spiegazioni vengono da un'IA e possono essere sbagliati. Non mangiate mai funghi, bacche e piante selvatiche.";
+"book.footer" = "I nomi vengono da un'IA e possono essere sbagliati. Allora anche la spiegazione non va bene. Non mangiate mai funghi, bacche o piante selvatiche.";
 "reminder.title" = "È ora di esplorare";
 "reminder.body" = "Che cosa troverete fuori oggi? Nella tana c'è ancora posto.";
 "seed.dandelion" = "Soffione";
@@ -354,7 +354,7 @@
 "month.toys" = "Questo mese: %d giocattoli";
 "detail.byFamily" = "Questo nome lo avete scritto voi.";
 "detail.unknown" = "Non sappiamo ancora che cosa sia.";
-"result.wrong.noteDen" = "Il nuovo nome vale subito. Una frase fissa dell'app sostituisce la spiegazione del vecchio nome. Resta sempre una frase di sicurezza.";
+"result.wrong.noteDen" = "Il nuovo nome vale subito. La volpe racconta allora solo cose generali. Resta sempre un avviso.";
 "parents.age.note" = "Una tana per tutta la famiglia: età, compiti e quiz valgono per tutti i bambini insieme.";
 "unavailable.title" = "La volpe ora non può guardare";
 "unavailable.body" = "Al momento non si possono analizzare foto. Non è stato inviato, salvato o contato nulla. Tana e quiz funzionano ancora.";
@@ -430,4 +430,3 @@
 "facts.thing.3" = "Ogni scoperta comincia con una buona domanda.";
 "facts.thing.4" = "Anche gli scienziati spesso all'inizio non sanno che cosa vedono.";
 "facts.thing.tip" = "Secondo voi, a che cosa serve?";
-"seed.chair.text" = "Una sedia ha di solito quattro gambe e uno schienale.";

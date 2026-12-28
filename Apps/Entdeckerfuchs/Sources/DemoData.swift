@@ -29,8 +29,7 @@ enum DemoData {
         find.confidence = Certainty.sure.rawValue
         find.category = (shot == "danger" ? FindCategory.tech : .home).rawValue
         find.safety = (shot == "danger" ? SafetyLevel.askAdult : .none).rawValue
-        find.explanation = shot == "danger" ? [] : [T("seed.chair.text")]
-        return find
+        return find.cleaned
     }
 
     static var shotSticker: String {
@@ -94,7 +93,6 @@ enum ScreenshotSupport {
             analysis.subjectKind = sample.kind == .animals ? "animal" : sample.kind == .plants ? "plant" : "thing"
             analysis.confidence = (sample.id == "chair" ? Certainty.sure : .fairlySure).rawValue
             analysis.origin = nil
-            if sample.id == "chair" { analysis.explanation = [T("seed.chair.text")] }
             insert(analysis, sticker: sample.id, daysAgo: sample.daysAgo)
         }
         // `-shotBefore YES`: Der Käfer von heute fehlt noch, die Aufgabe ist offen.
@@ -111,7 +109,7 @@ enum ScreenshotSupport {
 
 /// Funde aus älteren Fassungen einmal nach den heutigen Regeln umschreiben: Name, Schutzstufe und Texte.
 enum FindRules {
-    static let version = 2
+    static let version = 3
     private static let key = "kids.findRules"
 
     @MainActor

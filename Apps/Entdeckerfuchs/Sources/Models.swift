@@ -55,6 +55,8 @@ struct FindAnalysis: Codable, Hashable {
     var group: String?
     /// Woher der Name kommt, wenn nicht vom Fuchs (setzt die App).
     var origin: NameOrigin?
+    /// Kennung im Fuchs-Lexikon, von der KI ausgewählt. Optional: Ältere Funde und ein älterer Dienst haben sie nicht.
+    var lexiconId: String?
 
     enum NameOrigin: String, Codable {
         /// Die Familie hat den Namen eingetippt.
@@ -69,7 +71,7 @@ struct FindAnalysis: Codable, Hashable {
     enum CodingKeys: String, CodingKey {
         case subjectKind = "subject_kind", name, displayName = "display_name", category, confidence
         case lookCloser = "look_closer", alternative, explanation, funFact = "fun_fact", traits, safety
-        case safetyNote = "safety_note", quiz, mission, parentTip = "parent_tip", refusal, questions, features, language, group, origin
+        case safetyNote = "safety_note", quiz, mission, parentTip = "parent_tip", refusal, questions, features, language, group, origin, lexiconId = "lexicon_id"
     }
 
     /// Menschen, unklare und ungeeignete Fotos werden nie erklärt und kosten keine Gratis-Entdeckung.
@@ -97,8 +99,10 @@ struct FindAnalysis: Codable, Hashable {
         guard certainty == .sure, origin == nil, safety == SafetyLevel.none.rawValue, !isNature,
               ["thing", "toy_art", "building", "sky"].contains(subjectKind), ![.food, .vehicles].contains(kind),
               Set(traits).isDisjoint(with: ["tiny", "uses_electricity", "edible_food", "lives_in_water", "has_wheels"]),
-              HarmlessThings.contains(name, language: textLanguage), isPlainDisplayName else { return false }
+              let rule = HarmlessThings.rule(for: name, language: textLanguage), isPlainDisplayName,
+              !rule.indoorsOnly || traits.contains("indoors"), rule.allowsMetal || !traits.contains("made_of_metal") else { return false }
         return knownDanger == .none && !HazardWords.mentionsDanger(features ?? [], language: textLanguage)
+            && !HazardWords.looksSuspicious(features ?? [], allowsMetal: rule.allowsMetal, language: textLanguage)
     }
 
     /// „ein roter Ball“ sagt nicht mehr als „Ball“, „ein Ball mit Nägeln“ schon.
@@ -126,11 +130,14 @@ struct FindAnalysis: Codable, Hashable {
     }
 
     /// Schutzsatz: immer fest von der App, nie von der KI.
-    var safetyText: String? { SafetyRules.note(for: effectiveSafety, aiNote: "") }
+    var safetyText: String? { SafetyRules.note(for: spokenSafety, aiNote: "") }
+
+    /// Schild für Pilze und Giftpflanzen: „nicht anfassen, nicht essen“ statt „nur mit einem Erwachsenen“, denn die fasst niemand an.
+    private var spokenSafety: SafetyLevel { effectiveSafety == .askAdult && isNature ? .dontEat : effectiveSafety }
 
     /// Eine kurze Zeile fürs Warnband („Nur anschauen, nicht anfassen“), `nil` bei harmlosen Dingen.
     var safetyLine: String? {
-        effectiveSafety == .none ? nil : effectiveSafety.title
+        effectiveSafety == .none ? nil : spokenSafety.title
     }
 
     /// Die Familie weiß es besser: neuer Name. Erklärung, Quiz und Fragen galten dem alten Namen und fallen deshalb weg.
@@ -153,6 +160,7 @@ struct FindAnalysis: Codable, Hashable {
         copy.alternative = ""
         copy.language = AppLang.effective
         copy.group = nil
+        copy.lexiconId = nil
         copy.origin = .family
         return copy
     }
@@ -180,33 +188,46 @@ struct FindAnalysis: Codable, Hashable {
         return copy
     }
 
-    /// Die Fassung, die die App zeigt, vorliest, druckt und speichert. Freie Texte der KI bleiben nur bei sicher Harmlosem stehen;
-    /// sonst kommen Erklärung, „Wusstest du?“, Gegenfrage und Eltern-Tipp fest aus der App (`FindFacts`), Merkmale, Rätsel und
-    /// Nachfragen fallen weg. Zweimal anwenden ändert nichts mehr.
-    var cleaned: FindAnalysis {
+    /// Die Fassung, die die App zeigt, vorliest, druckt und speichert, für die Altersstufe dieser Familie.
+    var cleaned: FindAnalysis { cleaned(for: .current) }
+
+    /// Kein Satz darin kommt von der KI: Erklärung, „Wusstest du?“, Merkmal, Rätsel und Nachfragen stehen im Fuchs-Lexikon oder in
+    /// `FindFacts`. Zweimal anwenden ändert nichts mehr.
+    func cleaned(for age: AgeBand) -> FindAnalysis {
         var copy = tidied
         guard copy.isUsable else { return copy }
-        // Vor dem Weglassen gemessen: Eine Gefahr, die nur in den Merkmalen stand, bleibt.
+        // Vor dem Ersetzen gemessen: Eine Gefahr, die nur in den Merkmalen der KI stand, bleibt.
         let level = max(effectiveSafety, copy.effectiveSafety)
-        guard level != .none else { return copy }
         copy.safety = level.rawValue
         copy.safetyNote = ""
         // Name und zweite Vermutung sind auch KI-Text: kurz, ohne Satz.
         if !Self.isShortName(copy.name) {
             copy.name = FindFacts.unknownName(in: copy.textLanguage)
             copy.confidence = Certainty.guess.rawValue
+            copy.group = nil
+            copy.lexiconId = nil
         }
-        if Certainty.article(name: copy.name, displayName: copy.displayName) == nil { copy.displayName = copy.name }
+        if level != .none, Certainty.article(name: copy.name, displayName: copy.displayName) == nil { copy.displayName = copy.name }
         if !Self.isShortName(copy.alternative) { copy.alternative = "" }
         copy.group = copy.group.flatMap { Self.isShortName($0) ? $0 : nil }
-        copy.features = []
-        copy.quiz = []
-        copy.questions = []
-        copy.explanation = FindFacts.explanation(for: copy)
-        copy.funFact = FindFacts.funFact(for: copy)
+        let hit = Lexicon.hit(for: copy).flatMap { copy.canTell($0) ? $0 : nil }
+        // Unter dem Schild gibt es nichts zu raten und nichts, was näher heranlockt.
+        let asks = hit?.canAsk == true && !level.isAlarm
+        copy.features = asks ? [hit?.entry.feature].compactMap { $0 } : []
+        copy.quiz = asks ? [hit?.entry.quiz].compactMap { $0 } : []
+        copy.questions = asks ? hit?.entry.followUps ?? [] : []
+        copy.explanation = hit?.entry.explanation(for: age) ?? FindFacts.explanation(for: copy)
+        copy.funFact = hit?.entry.funFact(for: age) ?? FindFacts.funFact(for: copy)
         copy.parentTip = FindFacts.parentTip(for: copy)
         copy.lookCloser = copy.origin == nil && copy.certainty != .sure ? FindFacts.question(for: copy) : ""
         return copy
+    }
+
+    /// Mit Schild erzählt das Lexikon nur von dem, was wirklich so heißt und zum Anschauen da ist (Eiche, Bagger). Ein Ding mit Schild
+    /// behält die Sätze zur Gefahr.
+    private func canTell(_ hit: Lexicon.Hit) -> Bool {
+        guard SafetyLevel(rawValue: safety)?.isAlarm != false else { return true }
+        return hit.isExact && ["animal", "plant", "vehicle", "building", "sky"].contains(subjectKind)
     }
 
     private static func isShortName(_ text: String) -> Bool {
@@ -371,7 +392,8 @@ enum SafetyRules {
                           certainty: Certainty = .sure) -> SafetyLevel {
         var level = proposed
         if isNature(kind: kind, category: category, traits: traits) {
-            // Der feste Satz bei Tieren und Pflanzen sagt schon „nicht anfassen“ und „Erwachsene fragen“.
+            // Der feste Satz bei Tieren und Pflanzen sagt schon „nicht anfassen“ und „Erwachsene fragen“. Pilze und die giftigsten
+            // Pflanzen hebt die App selbst (unten und `WorstFinds`).
             if level == .askAdult { level = .dontTouch }
         } else if level == .dontTouch || level == .dontEat {
             // Bei einem Ding meint die KI damit eine Gefahr: Klinge, Seife.
@@ -383,7 +405,10 @@ enum SafetyRules {
         // Essen, das der Fuchs nicht sicher erkennt, könnte auch etwas anderes sein.
         if kind == "food" || category == .food || traits.contains("edible_food"), certainty != .sure { level = max(level, .askFirst) }
         switch kind {
-        case "fungus", "plant":
+        case "fungus":
+            // Jeder Pilz bekommt das Schild, auch der, den die KI für essbar hält.
+            level = max(level, .askAdult)
+        case "plant":
             level = max(level, .dontEat)
         case "animal":
             level = max(level, .dontTouch)
@@ -445,16 +470,16 @@ enum Interest: String, CaseIterable, Identifiable {
     case animals, plants, vehicles, sky, rocks, tech, food, buildings
     var id: String { rawValue }
     var title: String { T("interest.\(rawValue)") }
-    var english: String {
+    /// Kammer im Bau zum Thema: Dazu fragt das Quiz zuerst.
+    var category: FindCategory {
         switch self {
-        case .animals: return "animals"
-        case .plants: return "plants and flowers"
-        case .vehicles: return "vehicles and machines"
-        case .sky: return "sky and weather"
-        case .rocks: return "stones and minerals"
-        case .tech: return "how things work"
-        case .food: return "food and cooking"
-        case .buildings: return "buildings and bridges"
+        case .animals: return .animals
+        case .plants: return .plants
+        case .vehicles: return .vehicles
+        case .sky, .rocks: return .nature
+        case .tech: return .tech
+        case .food: return .food
+        case .buildings: return .buildings
         }
     }
     var symbol: String {
@@ -489,12 +514,8 @@ struct FamilyProfile: Equatable {
         answers.values["read"] = autoRead ? "auto" : "button"
     }
 
-    /// Angaben für die KI: nur Altersstufe und Interessen, nie Name oder Ort.
-    var context: [String: String] {
-        var out = ["age_band": ageBand.rawValue]
-        if !interests.isEmpty { out["interests"] = interests.map(\.english).joined(separator: ", ") }
-        return out
-    }
+    /// Angaben für die KI: nur, dass die App eigene Texte hat. Alter und Lieblingsthemen bleiben auf dem iPhone.
+    var context: [String: String] { ["lexicon": "1"] }
 }
 
 // MARK: - Zustimmung der Eltern (vor dem ersten Foto, Apple 5.1.2(i))
@@ -553,18 +574,24 @@ final class Find {
     /// Immer nach den Regeln von heute, auch bei alten Einträgen: Ansicht, Vorlesen, Quiz und Buch nehmen alle diesen Weg.
     var analysis: FindAnalysis? {
         guard let data = analysisData else { return nil }
-        if let known = Self.read.object(forKey: data as NSData) { return known.value }
+        // Die Texte hängen am Alter: Ändern die Eltern es, erzählt der Fuchs anders.
+        let key = "\(AgeBand.current.rawValue)-\(data.hashValue)-\(data.count)" as NSString
+        if let known = Self.read.object(forKey: key), known.data == data { return known.value }
         guard let value = (try? JSONDecoder().decode(FindAnalysis.self, from: data))?.forDen else { return nil }
-        Self.read.setObject(ReadAnalysis(value), forKey: data as NSData)
+        Self.read.setObject(ReadAnalysis(value, data: data), forKey: key)
         return value
     }
 
     private final class ReadAnalysis {
         let value: FindAnalysis
-        init(_ value: FindAnalysis) { self.value = value }
+        let data: Data
+        init(_ value: FindAnalysis, data: Data) {
+            self.value = value
+            self.data = data
+        }
     }
     /// Entdecker-Buch und Quiz lesen alle Funde auf einmal.
-    private static let read = NSCache<NSData, ReadAnalysis>()
+    private static let read = NSCache<NSString, ReadAnalysis>()
 
     /// Schreibt alte Einträge einmal nach den heutigen Regeln um, auch den Namen.
     func applyRules() {
@@ -729,9 +756,9 @@ enum AlbumQuiz {
         build(from: finds.map { QuizSource(name: $0.name, quiz: $0.quiz) }, count: count, seed: seed)
     }
 
-    /// Mischt gespeicherte KI-Fragen mit eigenen Bilderrätseln: „Wie heißt das?“ und „Welche Farbe siehst du?“.
-    /// `seed` macht die Reihenfolge testbar.
-    static func build(from finds: [QuizSource], count: Int = 5, seed: UInt64) -> [AlbumQuizItem] {
+    /// Mischt die Rätsel aus dem Fuchs-Lexikon mit eigenen Bilderrätseln: „Wie heißt das?“ und „Welche Farbe siehst du?“.
+    /// `seed` macht die Reihenfolge testbar. Zu den Lieblingsthemen der Familie fragt der Fuchs zuerst.
+    static func build(from finds: [QuizSource], count: Int = 5, seed: UInt64, favorites: Set<FindCategory> = []) -> [AlbumQuizItem] {
         var rng = SeededRandom(seed: seed)
         var items: [AlbumQuizItem] = []
         for (index, find) in finds.enumerated() {
@@ -747,6 +774,10 @@ enum AlbumQuiz {
             if let item = colorItem(for: find, index: index, rng: &rng) { items.append(item) }
         }
         items.shuffle(using: &rng)
+        if !favorites.isEmpty {
+            func isFavorite(_ item: AlbumQuizItem) -> Bool { finds[item.findIndex].category.map(favorites.contains) ?? false }
+            items = items.filter(isFavorite) + items.filter { !isFavorite($0) }
+        }
         #if DEBUG
         // Bildschirmfotos: `-shotQuiz color` beginnt mit dieser Art Frage.
         if let first = ShotArgs.string("shotQuiz") { items.sort { "\($0.kind)" == first && "\($1.kind)" != first } }

@@ -14,15 +14,15 @@
 "q.welcome.b3" = "Sem anúncios, sem conta";
 "q.welcome.next" = "Continuar com um adulto";
 "q.age.title" = "Que idade tem a criança?";
-"q.age.sub" = "É isso que define os desafios.";
-"q.age.small.sub" = "Desafios em casa";
-"q.age.middle.sub" = "Também lá fora, só a olhar";
-"q.age.big.sub" = "Mais temas, mais para pensar";
+"q.age.sub" = "Assim escolhemos as explicações e as tarefas.";
+"q.age.small.sub" = "Frases muito curtas";
+"q.age.middle.sub" = "Frases curtas para ler em conjunto";
+"q.age.big.sub" = "Mais factos, frases mais longas";
 "age.small" = "3 a 5 anos";
 "age.middle" = "6 a 8 anos";
 "age.big" = "9 a 11 anos";
 "q.interests.title" = "De que gosta mais?";
-"q.interests.sub" = "A raposa usa isto às vezes para exemplos.";
+"q.interests.sub" = "No quiz, a raposa começa por aqui.";
 "interest.animals" = "Animais";
 "interest.plants" = "Plantas e flores";
 "interest.vehicles" = "Veículos e máquinas";
@@ -69,11 +69,11 @@
 "num.19" = "dezanove";
 "consent.title" = "Como a raposa vê as fotos";
 "consent.photo.title" = "A foto vai para uma IA";
-"consent.photo" = "Cada foto é enviada de forma cifrada, através do nosso intermediário (Cloudflare), ao serviço de IA %@, sem dados de localização. Seguem também a faixa etária, os temas preferidos, a língua, o país e a vossa dica quando corrigem um nome. O intermediário vê ainda um identificador aleatório do dispositivo. Não guardamos a foto. O serviço de IA pode guardar os pedidos por pouco tempo para detetar abusos.";
+"consent.photo" = "Cada foto é enviada de forma cifrada, através do nosso intermediário (Cloudflare), ao serviço de IA %@, sem dados de localização. Seguem também a língua, o país e a vossa dica quando corrigem um nome. A idade e os temas preferidos ficam no iPhone. O intermediário vê ainda um identificador aleatório do dispositivo. Não guardamos a foto. O serviço de IA pode guardar os pedidos por pouco tempo para detetar abusos.";
 "consent.people.title" = "Não fotografem pessoas";
 "consent.people" = "Antes de enviar, o próprio iPhone procura rostos e pessoas e retém essas fotos. Funciona quase sempre, mas nem sempre. Também nada de cartas, documentos de identificação ou etiquetas com nomes.";
 "consent.ai.title" = "A raposa pode enganar-se";
-"consent.ai" = "O nome é dado por uma IA. Só escreve a explicação de coisas certamente inofensivas; nos outros casos aparecem frases fixas da app. Nunca confiem no nome para cogumelos, bagas, plantas e animais.";
+"consent.ai" = "Uma IA diz o nome. Todas as explicações e adivinhas são textos fixos da app. Se o nome estiver errado, a explicação também não serve. Nunca confiem no nome quando se trata de cogumelos, bagas, plantas e animais.";
 "consent.price.title" = "Quanto custa";
 "consent.price" = "%d descobertas por dia são grátis. Para mais, há uma assinatura familiar na área dos pais.";
 "consent.price.real" = "%d descobertas por dia são grátis. Sem limite, há uma assinatura familiar na área dos pais, por exemplo %@ por ano.";
@@ -128,8 +128,8 @@
 "result.wrong.placeholder" = "Nome certo";
 "result.wrong.reask" = "Perguntar outra vez à raposa";
 "result.wrong.rename" = "Mudar só o nome";
-"result.wrong.note" = "Ao perguntar, a foto e o nome vão outra vez para a IA. Não gasta nenhuma descoberta. Só com o nome mudado, na toca aparece uma frase fixa da app em vez da explicação. Um nome escrito à mão é enviado por um adulto.";
-"result.wrong.noteNoReask" = "A raposa já voltou a ver esta foto duas vezes. Com outro nome, na toca aparece uma frase fixa da app em vez da explicação.";
+"result.wrong.note" = "Ao perguntar, a foto e o nome vão outra vez para a IA. Não gasta nenhuma descoberta. Se mudarem só o nome, a raposa conta na toca apenas algo geral. Um nome escrito é enviado por um adulto.";
+"result.wrong.noteNoReask" = "A raposa já voltou a ver esta foto duas vezes. Se mudarem só o nome, conta na toca apenas algo geral.";
 "result.save" = "Vai para a toca";
 "result.saved" = "Está na toca!";
 "result.again" = "Mais uma";
@@ -279,7 +279,7 @@
 "parents.week.quiz" = "Quiz certo";
 "parents.week.missions" = "Desafios do dia cumpridos: %d de 7";
 "parents.tip" = "Para conversar";
-"parents.week.footer" = "As ideias vêm da app e, para coisas inofensivas, da IA. A contagem é feita só neste iPhone.";
+"parents.week.footer" = "As ideias de conversa são textos fixos da app. A contagem é feita só neste iPhone.";
 "parents.week.count" = "%d achados em 7 dias";
 "parents.age" = "Idade";
 "parents.autoread" = "Ler automaticamente";
@@ -297,7 +297,7 @@
 "parents.consent.withdraw" = "Retirar a autorização";
 "parents.consent.missing" = "Sem autorização: a raposa não vê fotos neste momento.";
 "parents.consent.give" = "Ver e autorizar";
-"parents.ai.body" = "Com coisas do dia a dia a raposa acerta muitas vezes; com cogumelos, bagas e animais raros engana-se muitas vezes. Por isso, em tudo o que não é certamente inofensivo a app mostra o seu próprio aviso fixo, e a explicação vem da app e não da IA.";
+"parents.ai.body" = "Nas coisas do dia a dia a raposa acerta muitas vezes, nos cogumelos, bagas e animais raros falha com frequência. A IA só diz o nome. As explicações e adivinhas são textos fixos da app. Se a raposa tiver dúvidas, conta só coisas gerais. Tudo o que não é de certeza inofensivo leva um aviso.";
 "parents.privacy" = "Política de privacidade";
 "parents.ai.footer" = "As fotos passam pela Cloudflare para %@. O serviço pode guardar os pedidos por pouco tempo para detetar abusos. Sem autorização, a toca e o quiz continuam a funcionar.";
 "parents.plan" = "Assinatura familiar";
@@ -328,7 +328,7 @@
 "book.file" = "Livro de descobertas";
 "book.title" = "O nosso livro de descobertas";
 "book.cover" = "Descobertas reunidas: %d";
-"book.footer" = "Os nomes e algumas explicações vêm de uma IA e podem estar errados. Nunca comam cogumelos, bagas ou plantas selvagens.";
+"book.footer" = "Os nomes vêm de uma IA e podem estar errados. Nesse caso, a explicação também não serve. Nunca comam cogumelos, bagas ou plantas selvagens.";
 "reminder.title" = "Hora de explorar";
 "reminder.body" = "O que vão encontrar lá fora hoje? Ainda há espaço na toca.";
 "seed.dandelion" = "Dente-de-leão";
@@ -354,7 +354,7 @@
 "month.toys" = "Este mês: %d brinquedos";
 "detail.byFamily" = "Este nome foi escrito por vocês.";
 "detail.unknown" = "Ainda não sabemos o que é.";
-"result.wrong.noteDen" = "O novo nome vale logo. Uma frase fixa da app substitui a explicação do nome antigo. Fica sempre uma frase de segurança.";
+"result.wrong.noteDen" = "O novo nome vale de imediato. A raposa conta então apenas algo geral. Fica sempre um aviso.";
 "parents.age.note" = "Uma toca para toda a família: idade, tarefas e quiz valem para todas as crianças.";
 "unavailable.title" = "A raposa agora não consegue ver";
 "unavailable.body" = "De momento não é possível analisar fotos. Nada foi enviado, guardado ou contado. A toca e o quiz continuam a funcionar.";
@@ -430,4 +430,3 @@
 "facts.thing.3" = "Toda a descoberta começa com uma boa pergunta.";
 "facts.thing.4" = "Até os cientistas muitas vezes não sabem no início o que estão a ver.";
 "facts.thing.tip" = "Para que acham que serve?";
-"seed.chair.text" = "Uma cadeira tem normalmente quatro pernas e um encosto.";

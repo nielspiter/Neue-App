@@ -60,13 +60,15 @@ enum HazardWords {
         /// Essen, an dem man sich verschlucken kann oder das roh oder für Kinder ungeeignet ist.
         case snack
         case plant
+        /// Pilze und die giftigsten Pflanzen (`WorstFinds`).
+        case poison
         case animal
         /// Tiere, die beißen, stechen oder angreifen.
         case beast
 
         var level: SafetyLevel {
             switch self {
-            case .help: return .askAdult
+            case .help, .poison: return .askAdult
             case .away, .road, .water, .beast: return .keepAway
             case .motor, .animal: return .dontTouch
             case .plant: return .dontEat
@@ -75,7 +77,7 @@ enum HazardWords {
         }
 
         /// Gilt nicht für Spielzeug: Ein Spielzeugauto ist kein Auto, ein Plüschbär kein Bär.
-        var skipsToys: Bool { [.road, .motor, .water, .animal, .beast].contains(self) }
+        var skipsToys: Bool { [.road, .motor, .water, .poison, .animal, .beast].contains(self) }
     }
 
     struct Table {
@@ -85,6 +87,11 @@ enum HazardWords {
         let toy: WordPattern
         /// Oberbegriffe („Käfer“, „Baum“): Im Quiz stünde sonst neben „Marienkäfer“ auch „Käfer“ zur Wahl.
         let general: WordPattern
+        /// Namen, die nur im Ganzen etwas Gefährliches nennen (französisch „if“, die Eibe).
+        let whole: [Group: Set<String>]
+        /// Merkmale, die einem harmlosen Ding den Hinweis zurückgeben: rostig, zerbrochen, Pulver.
+        let marks: WordPattern
+        let metal: WordPattern
     }
 
     /// Strengste Stufe, die ein Name verlangt.
@@ -96,8 +103,8 @@ enum HazardWords {
         for raw in names where !raw.isEmpty {
             let name = strip(raw)
             let toy = isToy || table.toy.matches(name)
-            for (group, words) in table.groups where group.level > level && !(toy && group.skipsToys) && words.matches(name) {
-                level = group.level
+            for (group, words) in table.groups where group.level > level && !(toy && group.skipsToys) {
+                if words.matches(name) || table.whole[group]?.contains(name) == true { level = group.level }
             }
         }
         for mark in marks where level < .keepAway {
@@ -112,6 +119,15 @@ enum HazardWords {
         return texts.contains { text in
             let plain = table.harmless.removing(from: WordPattern.plain(text))
             return table.groups.contains { ($0.0 == .help || $0.0 == .away) && $0.1.matches(plain) }
+        }
+    }
+
+    /// Spricht ein Merkmal gegen „sicher harmlos“? Rostig, zerbrochen, mit Pulver; aus Metall nur, wenn das zum Ding gehört.
+    static func looksSuspicious(_ texts: [String], allowsMetal: Bool, language: String) -> Bool {
+        guard let table = tables[language] ?? tables["en"] else { return true }
+        return texts.contains { text in
+            let plain = WordPattern.plain(text)
+            return table.marks.matches(plain) || (!allowsMetal && table.metal.matches(plain))
         }
     }
 
@@ -144,10 +160,20 @@ enum HazardWords {
         return !plain.contains(" ") && table.general.matches(plain)
     }
 
-    static let tables: [String: Table] = source.mapValues { lists in
-        Table(groups: Group.allCases.map { ($0, WordPattern(lists[$0.rawValue] ?? "")) },
-              harmless: WordPattern(lists["harmless"] ?? ""), toy: WordPattern(lists["toy"] ?? ""), general: WordPattern(lists["general"] ?? ""))
-    }
+    static let tables: [String: Table] = {
+        var out: [String: Table] = [:]
+        for (code, lists) in source {
+            let groups = Group.allCases.map { group -> (Group, WordPattern) in
+                (group, WordPattern((lists[group.rawValue] ?? "") + "," + WorstFinds.words(group.rawValue, code).patterns))
+            }
+            var whole: [Group: Set<String>] = [:]
+            for group in Group.allCases { whole[group] = WorstFinds.words(group.rawValue, code).whole }
+            out[code] = Table(groups: groups, harmless: WordPattern(lists["harmless"] ?? ""), toy: WordPattern(lists["toy"] ?? ""),
+                              general: WordPattern(lists["general"] ?? ""), whole: whole,
+                              marks: WordPattern(WorstFinds.words("mark", code).patterns), metal: WordPattern(WorstFinds.words("metal", code).patterns))
+        }
+        return out
+    }()
 
     /// Schlüssel: Gruppe, dazu `harmless`, `toy` und `general`. Alles klein und ohne Akzente.
     private static let source: [String: [String: String]] = [
@@ -318,7 +344,7 @@ enum HazardWords {
             """,
             "beast": "avispa*, avispon*, garrapata*, serpiente*, culebra*, vibora*, escorpion*, alacran*, medusa*, jabali*, oso, osos, lobo*, leon, leones, tigre*, cocodrilo*, tiburon*, murcielago*, toro*, procesionaria*",
             "harmless": """
-            raton de ordenador, camion de bomberos, oso de peluche, lupa, gafas, estrella de mar, globo terraqueo, molino de viento, pistola de agua, pistola de silicona, pelota de playa, cubo de playa, toalla de playa, mapa de carreteras, hoja de papel, caballito*, cuadro, reloj de sol, cometa, muneco de nieve, plato, mochila*, maceta*, \
+            raton de ordenador, diente de leon, camion de bomberos, oso de peluche, lupa, gafas, estrella de mar, globo terraqueo, molino de viento, pistola de agua, pistola de silicona, pelota de playa, cubo de playa, toalla de playa, mapa de carreteras, hoja de papel, caballito*, cuadro, reloj de sol, cometa, muneco de nieve, plato, mochila*, maceta*, \
             boton de flor, rosa de los vientos, arcoiris, calcetin*
             """,
             "toy": "juguete*, de peluche, peluche*, de madera, maqueta*, playmobil*",
@@ -357,7 +383,7 @@ enum HazardWords {
             """,
             "beast": "vespa, vespe, calabron*, zecca, zecche, serpent*, viper*, scorpion*, medus*, cinghial*, orso, orsi, lupo, lupi, leone, leoni, tigre, tigri, coccodrill*, squal*, pipistrell*, toro, tori, processionaria",
             "harmless": """
-            camion dei pompieri, vigili del fuoco, cimice del fuoco, cimici del fuoco, cimice di fuoco, autopompa, orso di peluche, orsacchiotto*, lente d ingrandimento, occhiali*, stella marina, stella di mare, mulino a vento, pistola ad acqua, cavallo a dondolo, pupazzo di neve, vaso da fiori, vasi da fiori, arcobaleno, secchiello, foglio, rosa dei venti, dente, cartella di scuola, orologio, ferro di cavallo, tenda da finestra, quadro, tazza di plastica, scala musicale
+            camion dei pompieri, dente di leone, vigili del fuoco, cimice del fuoco, cimici del fuoco, cimice di fuoco, autopompa, orso di peluche, orsacchiotto*, lente d ingrandimento, occhiali*, stella marina, stella di mare, mulino a vento, pistola ad acqua, cavallo a dondolo, pupazzo di neve, vaso da fiori, vasi da fiori, arcobaleno, secchiello, foglio, rosa dei venti, dente, cartella di scuola, orologio, ferro di cavallo, tenda da finestra, quadro, tazza di plastica, scala musicale
             """,
             "toy": "giocattol*, di peluche, peluche*, di legno, modellin*, playmobil*",
             "general": """
@@ -395,7 +421,7 @@ enum HazardWords {
             """,
             "beast": "vespa*, vespao, carraca*, carrapato*, cobra*, serpente*, vibora*, escorpiao, alforreca*, medusa*, agua viva, javali*, urso, ursos, lobo*, leao, leoes, tigre*, crocodilo*, tubarao, morcego*, touro*, processionaria*",
             "harmless": """
-            rato de computador, rato do computador, carro de bombeiros, vara de arames, urso de peluche, guarda chuva, estrela do mar, moinho de vento, pistola de agua, balde de praia, toalha de praia, boneco de neve, folha de papel, rosa dos ventos, arco iris, lapis de cor, cavalo de baloico, porta moedas, maquina de escrever, maquina fotografica, quadro, relogio*, copo de plastico, livro*
+            rato de computador, dente de leao, rato do computador, carro de bombeiros, vara de arames, urso de peluche, guarda chuva, estrela do mar, moinho de vento, pistola de agua, balde de praia, toalha de praia, boneco de neve, folha de papel, rosa dos ventos, arco iris, lapis de cor, cavalo de baloico, porta moedas, maquina de escrever, maquina fotografica, quadro, relogio*, copo de plastico, livro*
             """,
             "toy": "brinquedo*, de brincar, de peluche, peluche*, de madeira, miniatura*, playmobil*",
             "general": """

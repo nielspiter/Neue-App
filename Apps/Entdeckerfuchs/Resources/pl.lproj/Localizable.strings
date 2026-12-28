@@ -14,15 +14,15 @@
 "q.welcome.b3" = "Bez reklam, bez konta";
 "q.welcome.next" = "Dalej z rodzicem";
 "q.age.title" = "Ile lat ma dziecko?";
-"q.age.sub" = "Od tego zależą zadania.";
-"q.age.small.sub" = "Zadania w domu";
-"q.age.middle.sub" = "Także na dworze, tylko patrzenie";
-"q.age.big.sub" = "Więcej tematów, więcej do myślenia";
+"q.age.sub" = "Od tego zależą wyjaśnienia i zadania.";
+"q.age.small.sub" = "Bardzo krótkie zdania";
+"q.age.middle.sub" = "Krótkie zdania do wspólnego czytania";
+"q.age.big.sub" = "Więcej wiedzy, dłuższe zdania";
 "age.small" = "3 do 5 lat";
 "age.middle" = "6 do 8 lat";
 "age.big" = "9 do 11 lat";
 "q.interests.title" = "Co dziecko lubi najbardziej?";
-"q.interests.sub" = "Lis czasem korzysta z tego w przykładach.";
+"q.interests.sub" = "W quizie lis pyta najpierw o to.";
 "interest.animals" = "Zwierzęta";
 "interest.plants" = "Rośliny i kwiaty";
 "interest.vehicles" = "Pojazdy i maszyny";
@@ -69,11 +69,11 @@
 "num.19" = "dziewiętnaście";
 "consent.title" = "Jak lis ogląda zdjęcia";
 "consent.photo.title" = "Zdjęcie trafia do AI";
-"consent.photo" = "Każde zdjęcie jest wysyłane w postaci zaszyfrowanej przez naszego pośrednika (Cloudflare) do usługi AI %@, bez danych o lokalizacji. Dołączane są przedział wieku, ulubione tematy, język, kraj i wasza podpowiedź, gdy poprawiacie nazwę. Pośrednik widzi też losowy identyfikator urządzenia. Nie przechowujemy zdjęcia. Usługa AI może krótko przechowywać zapytania, aby wykrywać nadużycia.";
+"consent.photo" = "Każde zdjęcie jest wysyłane w postaci zaszyfrowanej przez naszego pośrednika (Cloudflare) do usługi AI %@, bez danych o lokalizacji. Dołączane są język, kraj i wasza podpowiedź, gdy poprawiacie nazwę. Wiek i ulubione tematy zostają na iPhonie. Pośrednik widzi też losowy identyfikator urządzenia. Nie przechowujemy zdjęcia. Usługa AI może krótko przechowywać zapytania, aby wykrywać nadużycia.";
 "consent.people.title" = "Prosimy nie fotografować ludzi";
 "consent.people" = "Przed wysłaniem iPhone sam szuka twarzy i ludzi i zatrzymuje takie zdjęcia. Zwykle się to udaje, ale nie zawsze. Prosimy też nie fotografować listów, dokumentów ani etykiet z nazwiskiem.";
 "consent.ai.title" = "Lis może się mylić";
-"consent.ai" = "Nazwę podaje AI. Wyjaśnienie pisze tylko do rzeczy na pewno nieszkodliwych, w innych przypadkach są stałe zdania aplikacji. Nigdy nie polegajcie na nazwie przy grzybach, jagodach, roślinach i zwierzętach.";
+"consent.ai" = "Nazwę podaje AI. Wszystkie wyjaśnienia i zagadki to stałe teksty aplikacji. Jeśli nazwa jest błędna, wyjaśnienie też nie pasuje. Przy grzybach, jagodach, roślinach i zwierzętach nigdy nie polegajcie na nazwie.";
 "consent.price.title" = "Ile to kosztuje";
 "consent.price" = "%d odkrycia dziennie są bezpłatne. Więcej daje subskrypcja rodzinna w strefie rodziców.";
 "consent.price.real" = "%d odkrycia dziennie są bezpłatne. Bez limitu jest subskrypcja rodzinna w strefie rodziców, na przykład %@ rocznie.";
@@ -128,8 +128,8 @@
 "result.wrong.placeholder" = "Prawidłowa nazwa";
 "result.wrong.reask" = "Zapytaj lisa ponownie";
 "result.wrong.rename" = "Zmień tylko nazwę";
-"result.wrong.note" = "Przy pytaniu zdjęcie i nazwa trafiają jeszcze raz do AI. Nie zużywa to odkrycia. Po samej zmianie nazwy w norze zamiast wyjaśnienia jest stałe zdanie aplikacji. Wpisaną samodzielnie nazwę wysyła ktoś dorosły.";
-"result.wrong.noteNoReask" = "Lis obejrzał to zdjęcie już dwa razy. Po zmianie nazwy w norze zamiast wyjaśnienia jest stałe zdanie aplikacji.";
+"result.wrong.note" = "Przy ponownym pytaniu zdjęcie i nazwa idą jeszcze raz do AI. Nie zużywa to odkrycia. Jeśli zmienicie tylko nazwę, lis powie w norze tylko coś ogólnego. Wpisaną nazwę wysyła dorosły.";
+"result.wrong.noteNoReask" = "Lis już dwa razy ponownie obejrzał to zdjęcie. Jeśli zmienicie tylko nazwę, powie w norze tylko coś ogólnego.";
 "result.save" = "Hop do nory";
 "result.saved" = "Jest w norze!";
 "result.again" = "Jeszcze coś";
@@ -279,7 +279,7 @@
 "parents.week.quiz" = "Quiz dobrze";
 "parents.week.missions" = "Zadania dnia: %d z 7";
 "parents.tip" = "Do rozmowy";
-"parents.week.footer" = "Pomysły do rozmowy pochodzą z aplikacji, a przy nieszkodliwych rzeczach od AI. Liczenie odbywa się tylko na tym iPhonie.";
+"parents.week.footer" = "Pomysły na rozmowę to stałe teksty aplikacji. Liczenie odbywa się tylko na tym iPhonie.";
 "parents.week.count" = "Znaleziska z 7 dni: %d";
 "parents.age" = "Wiek";
 "parents.autoread" = "Czytaj automatycznie";
@@ -297,7 +297,7 @@
 "parents.consent.withdraw" = "Wycofaj zgodę";
 "parents.consent.missing" = "Brak zgody: lis nie ogląda teraz zdjęć.";
 "parents.consent.give" = "Przeczytaj i zezwól";
-"parents.ai.body" = "Przy codziennych rzeczach lis często ma rację, przy grzybach, jagodach i rzadkich zwierzętach często się myli. Dlatego przy wszystkim, co nie jest na pewno nieszkodliwe, aplikacja pokazuje własną stałą wskazówkę, a wyjaśnienie pochodzi z aplikacji, nie od AI.";
+"parents.ai.body" = "Przy codziennych rzeczach lis często ma rację, przy grzybach, jagodach i rzadkich zwierzętach często się myli. AI podaje tylko nazwę. Wyjaśnienia i zagadki to stałe teksty aplikacji. Gdy lis nie jest pewny, mówi tylko ogólnie. Wszystko, co nie jest na pewno nieszkodliwe, ma ostrzeżenie.";
 "parents.privacy" = "Polityka prywatności";
 "parents.ai.footer" = "Zdjęcia trafiają przez Cloudflare do %@. Usługa może krótko przechowywać zapytania, aby wykrywać nadużycia. Bez zgody nora i quiz nadal działają.";
 "parents.plan" = "Subskrypcja rodzinna";
@@ -328,7 +328,7 @@
 "book.file" = "Księga odkryć";
 "book.title" = "Nasza księga odkryć";
 "book.cover" = "Zebrane odkrycia: %d";
-"book.footer" = "Nazwy i niektóre wyjaśnienia pochodzą od AI i mogą być błędne. Nigdy nie jedzcie grzybów, jagód ani dzikich roślin.";
+"book.footer" = "Nazwy podaje AI i mogą być błędne. Wtedy wyjaśnienie też nie pasuje. Nigdy nie jedzcie grzybów, jagód ani dzikich roślin.";
 "reminder.title" = "Czas na odkrywanie";
 "reminder.body" = "Co dziś znajdziecie na dworze? W norze jest jeszcze miejsce.";
 "seed.dandelion" = "Dmuchawiec";
@@ -354,7 +354,7 @@
 "month.toys" = "W tym miesiącu zabawki: %d";
 "detail.byFamily" = "Tę nazwę wpisaliście sami.";
 "detail.unknown" = "Jeszcze nie wiemy, co to jest.";
-"result.wrong.noteDen" = "Nowa nazwa działa od razu. Stałe zdanie aplikacji zastępuje wyjaśnienie starej nazwy. Zdanie o bezpieczeństwie zawsze zostaje.";
+"result.wrong.noteDen" = "Nowa nazwa obowiązuje od razu. Lis mówi wtedy tylko coś ogólnego. Zawsze zostaje ostrzeżenie.";
 "parents.age.note" = "Jedna nora dla całej rodziny: wiek, zadania i quiz są wspólne dla wszystkich dzieci.";
 "unavailable.title" = "Lis nie może teraz patrzeć";
 "unavailable.body" = "Teraz nie da się analizować zdjęć. Nic nie zostało wysłane, zapisane ani policzone. Nora i quiz działają dalej.";
@@ -430,4 +430,3 @@
 "facts.thing.3" = "Każde odkrycie zaczyna się od dobrego pytania.";
 "facts.thing.4" = "Nawet naukowcy często na początku nie wiedzą, co widzą.";
 "facts.thing.tip" = "Jak myślicie, do czego to służy?";
-"seed.chair.text" = "Krzesło ma zwykle cztery nogi i oparcie.";

@@ -384,7 +384,8 @@ final class SafetyTests: XCTestCase {
         for (kind, category) in [("animal", "animals"), ("plant", "plants"), ("fungus", "plants")] {
             for name in ["Marienkäfer", "Ball", "Stuhl"] {
                 XCTAssertGreaterThanOrEqual(analysis(name, kind: kind, category: category).effectiveSafety, .dontTouch)
-                XCTAssertFalse(analysis(name, kind: kind, category: category).effectiveSafety.isAlarm, "Freundlich, solange keine Gefahr erkannt ist")
+                // Seit S1 trägt jeder Pilz das Schild; Tiere und Pflanzen bleiben freundlich, solange keine Gefahr erkannt ist.
+                XCTAssertEqual(analysis(name, kind: kind, category: category).effectiveSafety.isAlarm, kind == "fungus", "\(kind) \(name)")
             }
         }
         XCTAssertGreaterThanOrEqual(analysis("Himbeere", kind: "food", category: "food").effectiveSafety, .askFirst)
@@ -408,7 +409,7 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(find.cleaned.cleaned.effectiveSafety, .keepAway)
     }
 
-    // MARK: R2 Keine freien Texte bei allem, was nicht sicher harmlos ist
+    // MARK: R2 Keine freien Texte der KI
 
     private func stuffed(_ name: String, kind: String = "thing", category: String = "home", confidence: String = "sure") -> FindAnalysis {
         var find = analysis(name, kind: kind, category: category, confidence: confidence, explanation: ["Zwirbelquark eins.", "Zwirbelquark zwei."],
@@ -422,24 +423,26 @@ final class SafetyTests: XCTestCase {
         return find
     }
 
-    func testNoFreeTextUnlessSurelyHarmless() throws {
-        for find in [stuffed("Blubb"), stuffed("Ball", confidence: "fairly_sure"), stuffed("Wespe", kind: "animal", category: "animals"),
+    func testNoFreeTextAtAll() throws {
+        for find in [stuffed("Ball", kind: "toy_art", category: "toys"), stuffed("Stuhl"), stuffed("Blubb"), stuffed("Ball", confidence: "fairly_sure"), stuffed("Wespe", kind: "animal", category: "animals"),
                      stuffed("Löwenzahn", kind: "plant", category: "plants"), stuffed("Pilz", kind: "fungus", category: "plants", confidence: "guess"),
                      stuffed("Steckdose"), stuffed("Bagger", kind: "vehicle", category: "vehicles"), stuffed("Nudeln", kind: "food", category: "food")] {
             let shown = find.cleaned
             let json = String(decoding: try JSONEncoder().encode(shown), as: UTF8.self)
             XCTAssertFalse(json.contains("Zwirbelquark"), "\(find.name): \(json)")
-            XCTAssertEqual(shown.explanation.count, 2)
-            XCTAssertFalse(shown.funFact.isEmpty)
+            XCTAssertGreaterThanOrEqual(shown.explanation.count, 2)
+            XCTAssertFalse(find.cleaned(for: .middle).funFact.isEmpty)
             XCTAssertFalse(shown.parentTip.isEmpty)
             XCTAssertEqual(shown.cleaned, shown, "Zweimal aufräumen ändert nichts")
-            XCTAssertFalse(shown.safetyText?.contains("Zwirbelquark") ?? true)
+            XCTAssertFalse(shown.safetyText?.contains("Zwirbelquark") ?? false)
         }
     }
 
-    func testHarmlessThingsKeepTheirOwnFilteredText() {
-        let chair = analysis("Stuhl", explanation: ["Ein Stuhl hat vier Beine.", "Kletter doch mal hinauf!"]).cleaned
-        XCTAssertEqual(chair.explanation, ["Ein Stuhl hat vier Beine."])
+    /// Der Filter wirkt weiter; gezeigt wird aber auch bei Harmlosem nur noch der Text aus dem Fuchs-Lexikon.
+    func testHarmlessThingsAreFilteredAndTellFromTheLexicon() {
+        let chair = analysis("Stuhl", explanation: ["Ein Stuhl hat vier Beine.", "Kletter doch mal hinauf!"])
+        XCTAssertEqual(chair.tidied.explanation, ["Ein Stuhl hat vier Beine."])
+        XCTAssertEqual(chair.cleaned.explanation, Lexicon.book(for: "de")["chair"]?.explanation(for: .current))
     }
 
     /// Jeder feste Satz ist da, in acht Sprachen verschieden und kommt selbst durch die Sperre.

@@ -14,15 +14,15 @@
 "q.welcome.b3" = "Keine Werbung, kein Konto";
 "q.welcome.next" = "Weiter mit Eltern";
 "q.age.title" = "Wie alt ist euer Kind?";
-"q.age.sub" = "Danach richten sich die Aufgaben.";
-"q.age.small.sub" = "Aufgaben für drinnen";
-"q.age.middle.sub" = "Auch draußen, nur zum Anschauen";
-"q.age.big.sub" = "Mehr Themen, mehr zum Nachdenken";
+"q.age.sub" = "Danach richten sich Erklärungen und Aufgaben.";
+"q.age.small.sub" = "Ganz kurze Sätze";
+"q.age.middle.sub" = "Kurze Sätze zum Mitlesen";
+"q.age.big.sub" = "Mehr Wissen, längere Sätze";
 "age.small" = "3 bis 5 Jahre";
 "age.middle" = "6 bis 8 Jahre";
 "age.big" = "9 bis 11 Jahre";
 "q.interests.title" = "Was mag euer Kind besonders?";
-"q.interests.sub" = "Das nutzt der Fuchs manchmal für Beispiele.";
+"q.interests.sub" = "Dazu fragt der Fuchs im Quiz zuerst.";
 "interest.animals" = "Tiere";
 "interest.plants" = "Pflanzen und Blumen";
 "interest.vehicles" = "Fahrzeuge und Maschinen";
@@ -69,11 +69,11 @@
 "num.19" = "neunzehn";
 "consent.title" = "So schaut der Fuchs Fotos an";
 "consent.photo.title" = "Das Foto geht an eine KI";
-"consent.photo" = "Jedes Foto wird verschlüsselt über unseren Vermittler (Cloudflare) an den KI-Dienst %@ geschickt, ohne Standortdaten. Dazu kommen Altersstufe, Lieblingsthemen, Sprache, Land und euer Hinweis, wenn ihr einen Namen berichtigt. Der Vermittler sieht außerdem eine zufällige Geräte-Kennung. Wir speichern das Foto nicht. Der KI-Dienst kann Anfragen kurz aufbewahren, um Missbrauch zu erkennen.";
+"consent.photo" = "Jedes Foto wird verschlüsselt über unseren Vermittler (Cloudflare) an den KI-Dienst %@ geschickt, ohne Standortdaten. Dazu kommen Sprache, Land und euer Hinweis, wenn ihr einen Namen berichtigt. Alter und Lieblingsthemen bleiben auf dem iPhone. Der Vermittler sieht außerdem eine zufällige Geräte-Kennung. Wir speichern das Foto nicht. Der KI-Dienst kann Anfragen kurz aufbewahren, um Missbrauch zu erkennen.";
 "consent.people.title" = "Bitte keine Menschen fotografieren";
 "consent.people" = "Das iPhone sucht vor dem Senden selbst nach Gesichtern und Menschen und hält solche Fotos zurück. Das klappt meistens, aber nicht immer. Bitte auch keine Briefe, Ausweise oder Namensschilder.";
 "consent.ai.title" = "Der Fuchs kann sich irren";
-"consent.ai" = "Den Namen nennt eine KI. Nur zu sicher harmlosen Dingen schreibt sie auch die Erklärung, sonst stehen dort feste Sätze der App. Verlasst euch bei Pilzen, Beeren, Pflanzen und Tieren nie auf den Namen.";
+"consent.ai" = "Den Namen nennt eine KI. Alle Erklärungen und Rätsel stehen fest in der App. Ist der Name falsch, passt auch die Erklärung nicht. Verlasst euch bei Pilzen, Beeren, Pflanzen und Tieren nie auf den Namen.";
 "consent.price.title" = "Was es kostet";
 "consent.price" = "%d Entdeckungen am Tag sind kostenlos. Wer mehr möchte, findet im Elternbereich ein Familien-Abo.";
 "consent.price.real" = "%d Entdeckungen am Tag sind kostenlos. Für unbegrenzt viele gibt es im Elternbereich ein Familien-Abo, zum Beispiel für %@ im Jahr.";
@@ -128,8 +128,8 @@
 "result.wrong.placeholder" = "Richtiger Name";
 "result.wrong.reask" = "Fuchs nochmal fragen";
 "result.wrong.rename" = "Nur den Namen ändern";
-"result.wrong.note" = "Beim Fragen gehen Foto und Name noch einmal an die KI. Das kostet keine Entdeckung. Nur umbenannt steht im Bau statt der Erklärung ein fester Satz der App. Einen selbst getippten Namen schickt ein Erwachsener ab.";
-"result.wrong.noteNoReask" = "Der Fuchs hat dieses Foto schon zweimal neu angeschaut. Nur umbenannt steht im Bau statt der Erklärung ein fester Satz der App.";
+"result.wrong.note" = "Beim Fragen gehen Foto und Name noch einmal an die KI. Das kostet keine Entdeckung. Nur umbenannt erzählt der Fuchs im Bau bloß Allgemeines dazu. Einen selbst getippten Namen schickt ein Erwachsener ab.";
+"result.wrong.noteNoReask" = "Der Fuchs hat dieses Foto schon zweimal neu angeschaut. Nur umbenannt erzählt er im Bau bloß Allgemeines dazu.";
 "result.save" = "Ab in den Bau";
 "result.saved" = "Liegt im Bau!";
 "result.again" = "Weiter entdecken";
@@ -279,7 +279,7 @@
 "parents.week.quiz" = "Quiz richtig";
 "parents.week.missions" = "Tages-Aufgaben geschafft: %d von 7";
 "parents.tip" = "Zum Weiterreden";
-"parents.week.footer" = "Die Gesprächsideen kommen aus der App, bei harmlosen Dingen von der KI. Gezählt wird nur auf diesem iPhone.";
+"parents.week.footer" = "Die Gesprächsideen stehen fest in der App. Gezählt wird nur auf diesem iPhone.";
 "parents.week.count" = "%d Funde in 7 Tagen";
 "parents.age" = "Alter";
 "parents.autoread" = "Automatisch vorlesen";
@@ -297,7 +297,7 @@
 "parents.consent.withdraw" = "Erlaubnis zurücknehmen";
 "parents.consent.missing" = "Nicht erlaubt: Der Fuchs schaut gerade keine Fotos an.";
 "parents.consent.give" = "Ansehen und erlauben";
-"parents.ai.body" = "Bei Alltagsdingen liegt der Fuchs oft richtig, bei Pilzen, Beeren und seltenen Tieren oft daneben. Bei allem, was nicht sicher harmlos ist, steht deshalb ein fester Hinweis der App, und auch die Erklärung kommt dort aus der App statt von der KI.";
+"parents.ai.body" = "Bei Alltagsdingen liegt der Fuchs oft richtig, bei Pilzen, Beeren und seltenen Tieren oft daneben. Die KI nennt nur den Namen. Erklärungen und Rätsel stehen fest in der App. Ist der Fuchs unsicher, erzählt er nur Allgemeines. Bei allem, was nicht sicher harmlos ist, steht ein Hinweis.";
 "parents.privacy" = "Datenschutzerklärung";
 "parents.ai.footer" = "Fotos gehen über Cloudflare an %@. Der Dienst kann Anfragen kurz aufbewahren, um Missbrauch zu erkennen. Ohne Erlaubnis gehen Bau und Quiz weiter.";
 "parents.plan" = "Familien-Abo";
@@ -328,7 +328,7 @@
 "book.file" = "Entdecker-Buch";
 "book.title" = "Unser Entdecker-Buch";
 "book.cover" = "Gesammelte Entdeckungen: %d";
-"book.footer" = "Namen und manche Erklärungen kommen von einer KI und können falsch sein. Pilze, Beeren und Wildpflanzen nie essen.";
+"book.footer" = "Die Namen kommen von einer KI und können falsch sein. Dann passt auch die Erklärung nicht. Pilze, Beeren und Wildpflanzen nie essen.";
 "reminder.title" = "Zeit für eine Entdeckertour";
 "reminder.body" = "Was findet ihr heute draußen? Im Bau ist noch Platz.";
 "seed.dandelion" = "Pusteblume";
@@ -354,7 +354,7 @@
 "month.toys" = "Diesen Monat: %d Spielsachen";
 "detail.byFamily" = "Diesen Namen habt ihr eingetragen.";
 "detail.unknown" = "Was es ist, wissen wir noch nicht.";
-"result.wrong.noteDen" = "Der neue Name gilt sofort. Statt der Erklärung zum alten Namen steht dann ein fester Satz der App da. Ein Hinweis bleibt immer.";
+"result.wrong.noteDen" = "Der neue Name gilt sofort. Der Fuchs erzählt dann nur noch Allgemeines dazu. Ein Hinweis bleibt immer.";
 "parents.age.note" = "Ein Bau für die ganze Familie: Alter, Aufgaben und Quiz gelten für alle Kinder gemeinsam.";
 "unavailable.title" = "Der Fuchs kann gerade nicht schauen";
 "unavailable.body" = "Fotos auswerten geht zurzeit nicht. Es wurde nichts verschickt, nichts gespeichert und nichts gezählt. Bau und Quiz gehen weiter.";
@@ -430,4 +430,3 @@
 "facts.thing.3" = "Mit guten Fragen fängt jede Entdeckung an.";
 "facts.thing.4" = "Auch Forscher wissen am Anfang oft nicht, was sie vor sich haben.";
 "facts.thing.tip" = "Was glaubt ihr, wofür es da ist?";
-"seed.chair.text" = "Ein Stuhl hat meistens vier Beine und eine Lehne.";

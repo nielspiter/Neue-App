@@ -29,14 +29,17 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
   Buch …, acht Sprachen), die KI ist sicher und meldet keine Gefahr. Alles andere trägt den freundlichen Hinweis „Komm, wir fragen einen
   Erwachsenen!“, Tiere, Pflanzen, Pilze und Beeren immer. Erkennen Warnliste (`HazardWords.swift`) oder KI eine Gefahr, steht dort ein
   deutliches Schild. Auch vieles Harmlose bekommt so den Hinweis; das ist gewollt.
-- **Freie KI-Texte nur bei sicher Harmlosem**, und auch dort durch die Satz-Sperre (`ContentGuard.swift`). Sonst stehen Erklärung,
-  „Wusstest du?“, Gegenfrage und Eltern-Tipp fest in der App (`FindFacts.swift`, neun Gruppen mit je vier Sätzen, acht Sprachen), und Merkmale,
-  Rätsel und Nachfragen fallen weg. Von der KI kommen dann nur Name, zweite Vermutung und Art. Das gilt auch für alte Einträge, im Buch und beim Vorlesen.
+- **Pilze und die gefährlichsten Funde tragen immer das Schild** (`WorstFinds.swift`): jeder Pilz, Giftpflanzen, Giftschlangen, Kampfmittel, Spritzen,
+  Medikamente, Knopfzellen, Magnete und Ähnliches, acht Sprachen. Die Liste verstärkt nur; was fehlt, behält den Hinweis.
+- **Fuchs-Lexikon** (`Lexicon.swift`, `Resources/Lexikon`): 71 häufige Funde und 25 Gruppen mit festen Texten für drei Altersstufen, einem Merkmal,
+  einem Rätsel und zwei Nachfragen, acht Sprachen, ohne Internet. **Die KI schreibt keinen Satz, den ein Kind sieht**; sie nennt Name, Oberbegriff und
+  Kennung (`lexicon_id`). Unbekannte Kennung, geratener Fund oder Widerspruch: nur der Gruppentext ohne Rätsel. Mit Schild nie Rätsel, Nachfragen
+  oder Merkmal. Ohne Gruppe und bei Pilzen bleiben die allgemeinen Sätze (`FindFacts.swift`). Das gilt auch für alte Einträge, im Buch und beim Vorlesen.
 - **Feste Aufgaben** (`Tasks.swift`): je Alter (3–5, 6–8, 9–11) und Art des Funds, immer mit „zusammen mit einem Erwachsenen“.
   Aufgabentexte der KI werden nicht gezeigt. Unter 6 nichts mit Rädern, Strom, Metall oder Kleinteilen.
 - **Der Bau** nach Themen, Verlauf, Abzeichen ohne Zeitdruck. Dasselbe Ding zählt als wiedergefunden, nicht doppelt (zwei „Hunde“ oder ein roter und ein blauer Ball bleiben getrennt). Ein Bau je Familie,
   nicht je Kind; die Altersstufe gilt für alle.
-- **Quiz aus dem eigenen Bau** ohne Internet, mit Farbfeldern für Kinder, die noch nicht lesen. Falsche Antworten kommen zuerst aus derselben Kammer;
+- **Quiz aus dem eigenen Bau** ohne Internet, Lieblingsthemen zuerst, mit Farbfeldern für Kinder, die noch nicht lesen. Falsche Antworten kommen zuerst aus derselben Kammer;
   Ober- und Unterbegriffe (Käfer/Marienkäfer) stehen nie zusammen zur Wahl.
 - **Aufgabe des Tages** und Monats-Aufgabe, die das iPhone anhand der erkannten Merkmale selbst abhakt.
 - **Elternbereich hinter der Elternsperre:** Wochenbericht mit Gesprächsideen, Kind, Entdecker-Buch als PDF, Samstags-Erinnerung,
@@ -47,16 +50,15 @@ Zur Auswertung werden Foto und die hier genannten Angaben übertragen. Bau, Quiz
 
 | Feld | Wann | An wen | Zweck |
 |---|---|---|---|
-| Foto (verkleinert, als JPEG neu erzeugt, ohne Ort und Kameradaten) | nur nach Foto machen/aussuchen, nur mit Eltern-Erlaubnis, nur wenn das iPhone keinen Menschen erkannt hat | Vermittler (Cloudflare Worker) → OpenAI | Erkennen und Erklären |
-| Altersstufe (`3-5`, `6-8`, `9-11`) | mit jedem Foto | dito | Satzlänge der KI-Texte (nur bei sicher Harmlosem zu sehen) |
-| Lieblingsthemen (englische Wörter, z. B. „animals“) | mit jedem Foto, falls gewählt | dito | Beispiele |
+| Foto (verkleinert, als JPEG neu erzeugt, ohne Ort und Kameradaten) | nur nach Foto machen/aussuchen, nur mit Eltern-Erlaubnis, nur wenn das iPhone keinen Menschen erkannt hat | Vermittler (Cloudflare Worker) → OpenAI | Erkennen |
 | Eingetippter Name nach „Das stimmt nicht“ (höchstens 60 Zeichen) | nur beim erneuten Fragen, nur nach der Elternsperre | dito | bessere Erkennung |
+| Festes Kennzeichen `lexicon: 1` | mit jedem Foto | dito | sagt der KI, dass die App eigene Texte hat |
 | Sprache, Land (z. B. `de`, `DE`) | mit jedem Foto (Kern) | dito | Sprache der Antwort |
 | Zufällige Gerätekennung | mit jedem Foto (Kern) | nur Vermittler | Missbrauchsbremse; steht in `PrivacyInfo.xcprivacy` als Geräte-Kennung |
 
 Ohne eingerichtete KI-Adresse wird nichts gesendet, gespeichert oder gezählt; die App sagt, dass es gerade nicht geht, und zeigt kein Beispiel.
 
-Nicht übertragen: Name, genaues Alter, Ort, Funde im Bau, Quizergebnisse, Erlaubnis-Datum.
+Nicht übertragen: Name, Alter und Altersstufe, Lieblingsthemen, Ort, Funde im Bau, Quizergebnisse, Erlaubnis-Datum.
 
 ## Schutz (in der App selbst gelöst)
 - **Elternsperre** (Rechenaufgabe mit Zahlwörtern, nach drei falschen Antworten eine Minute zu, auch nach Schließen und Öffnen, im Hintergrund wieder zu, wird vorgelesen) vor: Zustimmung,
@@ -76,14 +78,14 @@ Nicht übertragen: Name, genaues Alter, Ort, Funde im Bau, Quizergebnisse, Erlau
   „für Kinder“ stehen. Dazu: Reicht die Eltern-Zustimmung für Fotos, die ein Kind macht, nach DSGVO und den
   Nutzungsbedingungen von OpenAI? Vorschlag: vor dem Start kurz von einer Fachperson für Datenschutz prüfen lassen.
 - Name „Entdeckerfuchs“ im App Store prüfen. In Name, Untertitel und Beschreibung nie „für Kinder“ (Apple 2.3.8, nur in der Kinder-Kategorie erlaubt).
-- Datenschutz-Angaben im App Store: „Fotos“, „Andere Benutzerinhalte“ (getippter Name, Altersstufe, Themen) und „Geräte-ID“, nicht mit der Person verknüpft, kein Tracking.
+- Datenschutz-Angaben im App Store: „Fotos“, „Andere Benutzerinhalte“ (getippter Name) und „Geräte-ID“, nicht mit der Person verknüpft, kein Tracking.
 - Name, Anschrift und Support-Adresse in `docs/entdeckerfuchs/privacy.html` und `support.html`.
 - App-ID, App in App Store Connect und zwei Abos (ohne Wochenabo) anlegen, wie in `docs/EINRICHTUNG.md`.
 - Altersfreigabe im App Store: 4+.
 - In App Store Connect bei beiden Abos **Familienfreigabe** einschalten (gilt dann für die ganze Familie).
 
-- **Vor dem Hochladen das Rezept `kids` veröffentlichen** (`proxy/src/recipes/kids.ts`, neues Feld `group`, keine Aufgaben mehr).
-  Die App verträgt auch die alte Fassung.
+- **Vor dem Hochladen das Rezept `kids` veröffentlichen** (`proxy/src/recipes/kids.ts`, neue Felder `group` und `lexicon_id`, keine Aufgaben mehr).
+  Die App verträgt auch die alte Fassung, und das neue Rezept verträgt alte Apps.
 
 ## Fotos vor dem Store
 Alle Beispielfotos sind gemeinfrei, unter Unsplash-Lizenz oder mit KI erzeugt (Taschenuhr, Stuhl; `Resources/DemoPhotos/LIZENZEN.md`). Für die Store-Bilder besser ersetzen:

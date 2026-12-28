@@ -14,15 +14,15 @@
 "q.welcome.b3" = "No ads, no account";
 "q.welcome.next" = "Continue with a parent";
 "q.age.title" = "How old is your child?";
-"q.age.sub" = "The tasks depend on it.";
-"q.age.small.sub" = "Tasks for indoors";
-"q.age.middle.sub" = "Outdoors too, just looking";
-"q.age.big.sub" = "More topics, more to think about";
+"q.age.sub" = "Explanations and tasks depend on it.";
+"q.age.small.sub" = "Very short sentences";
+"q.age.middle.sub" = "Short sentences to read along";
+"q.age.big.sub" = "More facts, longer sentences";
 "age.small" = "3 to 5 years";
 "age.middle" = "6 to 8 years";
 "age.big" = "9 to 11 years";
 "q.interests.title" = "What does your child love?";
-"q.interests.sub" = "The fox sometimes uses this for examples.";
+"q.interests.sub" = "The fox asks about these first in the quiz.";
 "interest.animals" = "Animals";
 "interest.plants" = "Plants and flowers";
 "interest.vehicles" = "Vehicles and machines";
@@ -69,11 +69,11 @@
 "num.19" = "nineteen";
 "consent.title" = "How the fox looks at photos";
 "consent.photo.title" = "The photo goes to an AI";
-"consent.photo" = "Each photo is sent encrypted through our relay (Cloudflare) to the AI service %@, without location data. The age band, favourite topics, language, country and your hint when you correct a name are sent along. The relay also sees a random device ID. We don't store the photo. The AI service may keep requests briefly to detect abuse.";
+"consent.photo" = "Each photo is sent encrypted through our relay (Cloudflare) to the AI service %@, without location data. The language, country and your hint when you correct a name are sent along. Age and favourite topics stay on the iPhone. The relay also sees a random device ID. We don't store the photo. The AI service may keep requests briefly to detect abuse.";
 "consent.people.title" = "Please don't photograph people";
 "consent.people" = "Before sending, the iPhone itself looks for faces and people and holds such photos back. This works most of the time, but not always. Please no letters, ID cards or name tags either.";
 "consent.ai.title" = "The fox can be wrong";
-"consent.ai" = "An AI gives the name. It writes the explanation only for things that are surely harmless; otherwise you see fixed sentences from the app. Never rely on the name for mushrooms, berries, plants and animals.";
+"consent.ai" = "An AI gives the name. All explanations and riddles are fixed texts in the app. If the name is wrong, the explanation doesn't fit either. Never rely on the name for mushrooms, berries, plants and animals.";
 "consent.price.title" = "What it costs";
 "consent.price" = "%d discoveries a day are free. For more, there is a family subscription in the parents' area.";
 "consent.price.real" = "%d discoveries a day are free. For unlimited ones there is a family subscription in the parents' area, for example %@ a year.";
@@ -128,8 +128,8 @@
 "result.wrong.placeholder" = "Correct name";
 "result.wrong.reask" = "Ask the fox again";
 "result.wrong.rename" = "Only change the name";
-"result.wrong.note" = "Asking sends the photo and name to the AI once more. It doesn't use up a discovery. If only renamed, the den shows a fixed sentence from the app instead of the explanation. A name you typed yourself is sent by a grown-up.";
-"result.wrong.noteNoReask" = "The fox already looked at this photo twice more. If only renamed, the den shows a fixed sentence from the app instead of the explanation.";
+"result.wrong.note" = "Asking sends the photo and name to the AI once more. It doesn't use up a discovery. If only renamed, the fox just tells something general about it in the den. A name you typed yourself is sent by a grown-up.";
+"result.wrong.noteNoReask" = "The fox already looked at this photo twice more. If only renamed, it just tells something general about it in the den.";
 "result.save" = "Off to the den";
 "result.saved" = "It is in the den!";
 "result.again" = "Keep exploring";
@@ -279,7 +279,7 @@
 "parents.week.quiz" = "Quiz correct";
 "parents.week.missions" = "Daily tasks done: %d of 7";
 "parents.tip" = "Something to talk about";
-"parents.week.footer" = "The conversation ideas come from the app, for harmless things from the AI. Counting happens only on this iPhone.";
+"parents.week.footer" = "The conversation ideas are fixed texts in the app. Counting happens only on this iPhone.";
 "parents.week.count" = "%d finds in 7 days";
 "parents.age" = "Age";
 "parents.autoread" = "Read aloud automatically";
@@ -297,7 +297,7 @@
 "parents.consent.withdraw" = "Withdraw permission";
 "parents.consent.missing" = "Not allowed: the fox isn't looking at any photos right now.";
 "parents.consent.give" = "Review and allow";
-"parents.ai.body" = "With everyday things the fox is often right, with mushrooms, berries and rare animals often wrong. For anything that isn't surely harmless, the app therefore shows its own fixed note, and the explanation comes from the app instead of the AI.";
+"parents.ai.body" = "With everyday things the fox is often right, with mushrooms, berries and rare animals often wrong. The AI only gives the name. Explanations and riddles are fixed texts in the app. If the fox is unsure, it only tells general things. Anything that isn't surely harmless carries a safety note.";
 "parents.privacy" = "Privacy policy";
 "parents.ai.footer" = "Photos go through Cloudflare to %@. The service may keep requests briefly to detect abuse. Without permission, den and quiz still work.";
 "parents.plan" = "Family subscription";
@@ -328,7 +328,7 @@
 "book.file" = "Explorer book";
 "book.title" = "Our explorer book";
 "book.cover" = "Discoveries collected: %d";
-"book.footer" = "Names and some explanations come from an AI and may be wrong. Never eat mushrooms, berries or wild plants.";
+"book.footer" = "The names come from an AI and may be wrong. Then the explanation doesn't fit either. Never eat mushrooms, berries or wild plants.";
 "reminder.title" = "Time for an explorer walk";
 "reminder.body" = "What will you find outside today? There's still room in the den.";
 "seed.dandelion" = "Dandelion clock";
@@ -354,7 +354,7 @@
 "month.toys" = "This month: %d toys";
 "detail.byFamily" = "You entered this name yourselves.";
 "detail.unknown" = "We don't know yet what it is.";
-"result.wrong.noteDen" = "The new name applies right away. A fixed sentence from the app replaces the explanation for the old name. There is always a safety note.";
+"result.wrong.noteDen" = "The new name applies right away. The fox then only tells something general about it. There is always a safety note.";
 "parents.age.note" = "One den for the whole family: age, tasks and quiz apply to all children together.";
 "unavailable.title" = "The fox can't look right now";
 "unavailable.body" = "Looking at photos doesn't work at the moment. Nothing was sent, saved or counted. Den and quiz keep working.";
@@ -430,4 +430,3 @@
 "facts.thing.3" = "Every discovery starts with a good question.";
 "facts.thing.4" = "Even scientists often don't know at first what they are looking at.";
 "facts.thing.tip" = "What do you think it is for?";
-"seed.chair.text" = "A chair usually has four legs and a back.";

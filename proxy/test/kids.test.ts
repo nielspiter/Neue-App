@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe } from "../src/recipes/kids.ts";
+import { readFileSync } from "node:fs";
+import { KIDS_LEXICON, recipe } from "../src/recipes/kids.ts";
 import { cleanContext } from "../src/index.ts";
 
 test("kids: answers in each of the eight app languages", () => {
@@ -53,4 +54,30 @@ test("kids: a broader word comes along, so the quiz never has two right answers"
   assert.ok(schema.required.includes("group"));
   assert.ok(schema.required.includes("mission"), "older app versions still read the field");
   assert.match(recipe.system("de"), /Exactly one option is right/);
+});
+
+test("kids: the AI picks an entry of the app's lexicon, the same ids in all eight languages", () => {
+  const props = (recipe.schema as any).properties;
+  assert.deepEqual(props.lexicon_id.enum, [...KIDS_LEXICON, "none"]);
+  assert.ok((recipe.schema as any).required.includes("lexicon_id"));
+  for (const code of ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]) {
+    const url = new URL(`../../Apps/Entdeckerfuchs/Resources/Lexikon/lexikon-${code}.txt`, import.meta.url);
+    const ids = readFileSync(url, "utf8").split("\n").filter(Boolean).map((line) => line.split("|")[0]);
+    assert.deepEqual(ids, [...KIDS_LEXICON], code);
+  }
+});
+
+test("kids: a new app gets no free texts, an old app still gets all of them", () => {
+  const fresh = recipe.userText(cleanContext({ lexicon: "1", description: "Hirschkäfer" }), "de");
+  assert.match(fresh, /do not write any/);
+  assert.match(fresh, /explanation, quiz and questions are \[\]/);
+  assert.match(fresh, /rusty, broken, sharp, made of metal, powder/);
+  assert.match(fresh, /<family_hint>Hirschkäfer<\/family_hint>/);
+  assert.doesNotMatch(fresh, /Age band|The child likes/);
+  const old = recipe.userText(cleanContext({ age_band: "3-5" }), "de");
+  assert.match(old, /Explain what you see/);
+  assert.doesNotMatch(old, /do not write any/);
+  for (const field of ["explanation", "features", "fun_fact", "quiz", "questions", "parent_tip", "mission", "refusal"]) {
+    assert.ok((recipe.schema as any).required.includes(field), `older app versions still read ${field}`);
+  }
 });

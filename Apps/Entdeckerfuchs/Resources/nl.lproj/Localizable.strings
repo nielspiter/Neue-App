@@ -14,15 +14,15 @@
 "q.welcome.b3" = "Geen reclame, geen account";
 "q.welcome.next" = "Verder met een ouder";
 "q.age.title" = "Hoe oud is jullie kind?";
-"q.age.sub" = "Daar hangen de opdrachten van af.";
-"q.age.small.sub" = "Opdrachten voor binnen";
-"q.age.middle.sub" = "Ook buiten, alleen kijken";
-"q.age.big.sub" = "Meer thema's, meer om over na te denken";
+"q.age.sub" = "Zo kiezen we de uitleg en de opdrachten.";
+"q.age.small.sub" = "Heel korte zinnen";
+"q.age.middle.sub" = "Korte zinnen om mee te lezen";
+"q.age.big.sub" = "Meer weetjes, langere zinnen";
 "age.small" = "3 tot 5 jaar";
 "age.middle" = "6 tot 8 jaar";
 "age.big" = "9 tot 11 jaar";
 "q.interests.title" = "Wat vindt jullie kind leuk?";
-"q.interests.sub" = "De vos gebruikt dit soms voor voorbeelden.";
+"q.interests.sub" = "In de quiz begint de vos hiermee.";
 "interest.animals" = "Dieren";
 "interest.plants" = "Planten en bloemen";
 "interest.vehicles" = "Voertuigen en machines";
@@ -69,11 +69,11 @@
 "num.19" = "negentien";
 "consent.title" = "Zo bekijkt de vos foto's";
 "consent.photo.title" = "De foto gaat naar een AI";
-"consent.photo" = "Elke foto gaat versleuteld via onze tussendienst (Cloudflare) naar de AI-dienst %@, zonder locatiegegevens. Leeftijdsgroep, lievelingsthema's, taal, land en jullie hint bij een verbeterde naam gaan mee. De tussendienst ziet ook een willekeurige toestelcode. Wij bewaren de foto niet. De AI-dienst kan verzoeken kort bewaren om misbruik te herkennen.";
+"consent.photo" = "Elke foto gaat versleuteld via onze tussendienst (Cloudflare) naar de AI-dienst %@, zonder locatiegegevens. Taal, land en jullie hint bij een verbeterde naam gaan mee. Leeftijd en lievelingsthema's blijven op de iPhone. De tussendienst ziet ook een willekeurige toestelcode. Wij bewaren de foto niet. De AI-dienst kan verzoeken kort bewaren om misbruik te herkennen.";
 "consent.people.title" = "Fotografeer geen mensen";
 "consent.people" = "Voor het versturen zoekt de iPhone zelf naar gezichten en mensen en houdt zulke foto's tegen. Dat lukt meestal, maar niet altijd. Fotografeer ook geen brieven, identiteitskaarten of naamlabels.";
 "consent.ai.title" = "De vos kan zich vergissen";
-"consent.ai" = "Een AI geeft de naam. Alleen bij zeker onschuldige dingen schrijft die ook de uitleg, anders staan er vaste zinnen van de app. Vertrouw bij paddenstoelen, bessen, planten en dieren nooit op de naam.";
+"consent.ai" = "Een AI noemt de naam. Alle uitleg en raadsels zijn vaste teksten in de app. Is de naam fout, dan klopt de uitleg ook niet. Vertrouw bij paddenstoelen, bessen, planten en dieren nooit op de naam.";
 "consent.price.title" = "Wat het kost";
 "consent.price" = "%d ontdekkingen per dag zijn gratis. Voor meer is er een gezinsabonnement in het oudergedeelte.";
 "consent.price.real" = "%d ontdekkingen per dag zijn gratis. Voor onbeperkt is er een gezinsabonnement in het oudergedeelte, bijvoorbeeld %@ per jaar.";
@@ -128,8 +128,8 @@
 "result.wrong.placeholder" = "Juiste naam";
 "result.wrong.reask" = "Vraag de vos opnieuw";
 "result.wrong.rename" = "Alleen de naam wijzigen";
-"result.wrong.note" = "Bij vragen gaan foto en naam nog eens naar de AI. Dat kost geen ontdekking. Alleen hernoemd staat er in het hol een vaste zin van de app in plaats van de uitleg. Een zelf getypte naam verstuurt een volwassene.";
-"result.wrong.noteNoReask" = "De vos heeft deze foto al twee keer opnieuw bekeken. Alleen hernoemd staat er in het hol een vaste zin van de app in plaats van de uitleg.";
+"result.wrong.note" = "Bij het vragen gaan foto en naam nog een keer naar de AI. Dat kost geen ontdekking. Alleen hernoemd vertelt de vos in het hol er alleen iets algemeens over. Een zelf getypte naam verstuurt een volwassene.";
+"result.wrong.noteNoReask" = "De vos heeft deze foto al twee keer opnieuw bekeken. Alleen hernoemd vertelt hij er in het hol alleen iets algemeens over.";
 "result.save" = "Hup, het hol in";
 "result.saved" = "Ligt in het hol!";
 "result.again" = "Nog een";
@@ -279,7 +279,7 @@
 "parents.week.quiz" = "Quiz goed";
 "parents.week.missions" = "Dagopdrachten gelukt: %d van 7";
 "parents.tip" = "Om over te praten";
-"parents.week.footer" = "De ideeën komen uit de app, bij onschuldige dingen van de AI. Het tellen gebeurt alleen op deze iPhone.";
+"parents.week.footer" = "De gespreksideeën zijn vaste teksten in de app. Er wordt alleen op deze iPhone geteld.";
 "parents.week.count" = "%d vondsten in 7 dagen";
 "parents.age" = "Leeftijd";
 "parents.autoread" = "Automatisch voorlezen";
@@ -297,7 +297,7 @@
 "parents.consent.withdraw" = "Toestemming intrekken";
 "parents.consent.missing" = "Niet toegestaan: de vos bekijkt nu geen foto's.";
 "parents.consent.give" = "Bekijken en toestaan";
-"parents.ai.body" = "Bij alledaagse dingen heeft de vos vaak gelijk, bij paddenstoelen, bessen en zeldzame dieren vaak niet. Bij alles wat niet zeker onschuldig is, toont de app daarom een vaste tip, en ook de uitleg komt dan van de app in plaats van de AI.";
+"parents.ai.body" = "Bij alledaagse dingen heeft de vos vaak gelijk, bij paddenstoelen, bessen en zeldzame dieren vaak niet. De AI noemt alleen de naam. Uitleg en raadsels zijn vaste teksten in de app. Twijfelt de vos, dan vertelt hij alleen iets algemeens. Bij alles wat niet zeker onschuldig is, staat een waarschuwing.";
 "parents.privacy" = "Privacybeleid";
 "parents.ai.footer" = "Foto's gaan via Cloudflare naar %@. De dienst kan verzoeken kort bewaren om misbruik te herkennen. Zonder toestemming blijven hol en quiz werken.";
 "parents.plan" = "Gezinsabonnement";
@@ -328,7 +328,7 @@
 "book.file" = "Ontdekboek";
 "book.title" = "Ons ontdekboek";
 "book.cover" = "Verzamelde ontdekkingen: %d";
-"book.footer" = "Namen en sommige uitleg komen van een AI en kunnen fout zijn. Eet nooit paddenstoelen, bessen of wilde planten.";
+"book.footer" = "De namen komen van een AI en kunnen fout zijn. Dan klopt de uitleg ook niet. Eet nooit paddenstoelen, bessen of wilde planten.";
 "reminder.title" = "Tijd voor een ontdektocht";
 "reminder.body" = "Wat vinden jullie vandaag buiten? Er is nog plek in het hol.";
 "seed.dandelion" = "Paardenbloem";
@@ -354,7 +354,7 @@
 "month.toys" = "Deze maand: %d stuks speelgoed";
 "detail.byFamily" = "Deze naam hebben jullie zelf ingevuld.";
 "detail.unknown" = "We weten nog niet wat het is.";
-"result.wrong.noteDen" = "De nieuwe naam geldt meteen. Een vaste zin van de app vervangt de uitleg bij de oude naam. Er blijft altijd een veiligheidszin staan.";
+"result.wrong.noteDen" = "De nieuwe naam geldt meteen. De vos vertelt er dan alleen nog iets algemeens over. Er blijft altijd een waarschuwing.";
 "parents.age.note" = "Eén hol voor het hele gezin: leeftijd, opdrachten en quiz gelden voor alle kinderen samen.";
 "unavailable.title" = "De vos kan nu niet kijken";
 "unavailable.body" = "Foto's bekijken lukt op dit moment niet. Er is niets verstuurd, opgeslagen of geteld. Het hol en de quiz werken gewoon.";
@@ -430,4 +430,3 @@
 "facts.thing.3" = "Elke ontdekking begint met een goede vraag.";
 "facts.thing.4" = "Ook onderzoekers weten in het begin vaak niet wat ze zien.";
 "facts.thing.tip" = "Waar is het voor, denken jullie?";
-"seed.chair.text" = "Een stoel heeft meestal vier poten en een leuning.";

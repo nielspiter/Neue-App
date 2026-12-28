@@ -14,15 +14,15 @@
 "q.welcome.b3" = "Sin anuncios, sin cuenta";
 "q.welcome.next" = "Seguir con un adulto";
 "q.age.title" = "¿Cuántos años tiene?";
-"q.age.sub" = "De ello dependen los retos.";
-"q.age.small.sub" = "Retos para casa";
-"q.age.middle.sub" = "También afuera, solo mirar";
-"q.age.big.sub" = "Más temas, más para pensar";
+"q.age.sub" = "Así elegimos las explicaciones y las tareas.";
+"q.age.small.sub" = "Frases muy cortas";
+"q.age.middle.sub" = "Frases cortas para leer juntos";
+"q.age.big.sub" = "Más datos, frases más largas";
 "age.small" = "De 3 a 5 años";
 "age.middle" = "De 6 a 8 años";
 "age.big" = "De 9 a 11 años";
 "q.interests.title" = "¿Qué le gusta más?";
-"q.interests.sub" = "El zorro lo usa a veces para sus ejemplos.";
+"q.interests.sub" = "En el quiz, el zorro empieza por ahí.";
 "interest.animals" = "Animales";
 "interest.plants" = "Plantas y flores";
 "interest.vehicles" = "Vehículos y máquinas";
@@ -69,11 +69,11 @@
 "num.19" = "diecinueve";
 "consent.title" = "Así mira el zorro las fotos";
 "consent.photo.title" = "La foto se envía a una IA";
-"consent.photo" = "Cada foto se envía cifrada, a través de nuestro intermediario (Cloudflare), al servicio de IA %@, sin datos de ubicación. Se añaden la franja de edad, los temas favoritos, el idioma, el país y tu pista si corriges un nombre. El intermediario ve además un identificador aleatorio del dispositivo. No guardamos la foto. El servicio de IA puede conservar las solicitudes un tiempo breve para detectar abusos.";
+"consent.photo" = "Cada foto se envía cifrada, a través de nuestro intermediario (Cloudflare), al servicio de IA %@, sin datos de ubicación. Se añaden el idioma, el país y tu pista si corriges un nombre. La edad y los temas favoritos se quedan en el iPhone. El intermediario ve además un identificador aleatorio del dispositivo. No guardamos la foto. El servicio de IA puede conservar las solicitudes un tiempo breve para detectar abusos.";
 "consent.people.title" = "No fotografiéis a personas";
 "consent.people" = "Antes de enviar, el propio iPhone busca caras y personas y retiene esas fotos. Casi siempre funciona, pero no siempre. Tampoco cartas, documentos de identidad ni etiquetas con nombres.";
 "consent.ai.title" = "El zorro puede equivocarse";
-"consent.ai" = "El nombre lo da una IA. Solo escribe la explicación de cosas seguramente inofensivas; si no, aparecen frases fijas de la app. No os fiéis nunca del nombre con setas, bayas, plantas y animales.";
+"consent.ai" = "Una IA da el nombre. Todas las explicaciones y adivinanzas son textos fijos de la app. Si el nombre es incorrecto, la explicación tampoco encaja. No os fiéis nunca del nombre con setas, bayas, plantas y animales.";
 "consent.price.title" = "Cuánto cuesta";
 "consent.price" = "%d descubrimientos al día son gratis. Para más, hay una suscripción familiar en la zona de padres.";
 "consent.price.real" = "%d descubrimientos al día son gratis. Para no tener límite hay una suscripción familiar en la zona de padres, por ejemplo %@ al año.";
@@ -128,8 +128,8 @@
 "result.wrong.placeholder" = "Nombre correcto";
 "result.wrong.reask" = "Preguntar otra vez al zorro";
 "result.wrong.rename" = "Cambiar solo el nombre";
-"result.wrong.note" = "Al preguntar, la foto y el nombre van otra vez a la IA. No gasta ningún descubrimiento. Si solo cambias el nombre, en la guarida aparece una frase fija de la app en lugar de la explicación. Un nombre escrito a mano lo envía un adulto.";
-"result.wrong.noteNoReask" = "El zorro ya ha vuelto a mirar esta foto dos veces. Con otro nombre, en la guarida aparece una frase fija de la app en lugar de la explicación.";
+"result.wrong.note" = "Al preguntar, la foto y el nombre van otra vez a la IA. No gasta ningún descubrimiento. Si solo cambiáis el nombre, el zorro cuenta en la guarida solo algo general. Un nombre escrito lo envía un adulto.";
+"result.wrong.noteNoReask" = "El zorro ya ha mirado esta foto dos veces más. Si solo cambiáis el nombre, cuenta en la guarida solo algo general.";
 "result.save" = "¡A la guarida!";
 "result.saved" = "¡Ya está en la guarida!";
 "result.again" = "Otra más";
@@ -279,7 +279,7 @@
 "parents.week.quiz" = "Quiz acertado";
 "parents.week.missions" = "Retos del día cumplidos: %d de 7";
 "parents.tip" = "Para seguir hablando";
-"parents.week.footer" = "Las ideas vienen de la app y, con cosas inofensivas, de la IA. El recuento se hace solo en este iPhone.";
+"parents.week.footer" = "Las ideas para conversar son textos fijos de la app. Solo se cuenta en este iPhone.";
 "parents.week.count" = "%d hallazgos en 7 días";
 "parents.age" = "Edad";
 "parents.autoread" = "Leer automáticamente";
@@ -297,7 +297,7 @@
 "parents.consent.withdraw" = "Retirar el permiso";
 "parents.consent.missing" = "Sin permiso: ahora el zorro no mira fotos.";
 "parents.consent.give" = "Revisar y permitir";
-"parents.ai.body" = "Con cosas cotidianas el zorro suele acertar; con setas, bayas y animales raros se equivoca a menudo. Por eso, con todo lo que no es seguramente inofensivo la app muestra su propio aviso fijo, y la explicación viene de la app y no de la IA.";
+"parents.ai.body" = "Con las cosas cotidianas el zorro suele acertar; con setas, bayas y animales raros falla a menudo. La IA solo da el nombre. Las explicaciones y adivinanzas son textos fijos de la app. Si el zorro duda, solo cuenta cosas generales. Todo lo que no es seguro que sea inofensivo lleva un aviso.";
 "parents.privacy" = "Política de privacidad";
 "parents.ai.footer" = "Las fotos van por Cloudflare a %@. El servicio puede conservar las solicitudes un tiempo breve para detectar abusos. Sin permiso, la guarida y el quiz siguen funcionando.";
 "parents.plan" = "Suscripción familiar";
@@ -328,7 +328,7 @@
 "book.file" = "Libro de descubrimientos";
 "book.title" = "Nuestro libro de descubrimientos";
 "book.cover" = "Descubrimientos reunidos: %d";
-"book.footer" = "Los nombres y algunas explicaciones son de una IA y pueden ser erróneos. No comáis nunca setas, bayas ni plantas silvestres.";
+"book.footer" = "Los nombres vienen de una IA y pueden ser incorrectos. Entonces la explicación tampoco encaja. No comáis nunca setas, bayas ni plantas silvestres.";
 "reminder.title" = "Hora de explorar";
 "reminder.body" = "¿Qué encontraréis hoy fuera? Aún hay sitio en la guarida.";
 "seed.dandelion" = "Diente de león";
@@ -354,7 +354,7 @@
 "month.toys" = "Este mes: %d juguetes";
 "detail.byFamily" = "Este nombre lo habéis escrito vosotros.";
 "detail.unknown" = "Todavía no sabemos qué es.";
-"result.wrong.noteDen" = "El nuevo nombre vale enseguida. Una frase fija de la app sustituye la explicación del nombre anterior. Siempre queda una frase de seguridad.";
+"result.wrong.noteDen" = "El nuevo nombre vale enseguida. El zorro cuenta entonces solo algo general. Siempre queda un aviso.";
 "parents.age.note" = "Una guarida para toda la familia: edad, tareas y quiz valen para todos los niños juntos.";
 "unavailable.title" = "El zorro no puede mirar ahora";
 "unavailable.body" = "Ahora no se pueden analizar fotos. No se ha enviado, guardado ni contado nada. La guarida y el quiz siguen funcionando.";
@@ -430,4 +430,3 @@
 "facts.thing.3" = "Todo descubrimiento empieza con una buena pregunta.";
 "facts.thing.4" = "Hasta los científicos muchas veces no saben al principio qué están viendo.";
 "facts.thing.tip" = "¿Para qué creéis que sirve?";
-"seed.chair.text" = "Una silla suele tener cuatro patas y un respaldo.";

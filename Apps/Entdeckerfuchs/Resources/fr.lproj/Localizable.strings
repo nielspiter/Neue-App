@@ -14,15 +14,15 @@
 "q.welcome.b3" = "Sans pub, sans compte";
 "q.welcome.next" = "Continuer avec un parent";
 "q.age.title" = "Quel âge a votre enfant ?";
-"q.age.sub" = "Les défis en dépendent.";
-"q.age.small.sub" = "Défis à la maison";
-"q.age.middle.sub" = "Dehors aussi, juste pour regarder";
-"q.age.big.sub" = "Plus de thèmes, plus de réflexion";
+"q.age.sub" = "Les explications et les missions s'y adaptent.";
+"q.age.small.sub" = "Phrases très courtes";
+"q.age.middle.sub" = "Phrases courtes à suivre";
+"q.age.big.sub" = "Plus d'infos, phrases plus longues";
 "age.small" = "3 à 5 ans";
 "age.middle" = "6 à 8 ans";
 "age.big" = "9 à 11 ans";
 "q.interests.title" = "Qu'est-ce que votre enfant aime ?";
-"q.interests.sub" = "Le renard s'en sert parfois pour ses exemples.";
+"q.interests.sub" = "Dans le quiz, le renard commence par là.";
 "interest.animals" = "Animaux";
 "interest.plants" = "Plantes et fleurs";
 "interest.vehicles" = "Véhicules et machines";
@@ -69,11 +69,11 @@
 "num.19" = "dix-neuf";
 "consent.title" = "Comment le renard regarde les photos";
 "consent.photo.title" = "La photo est envoyée à une IA";
-"consent.photo" = "Chaque photo est envoyée chiffrée, via notre relais (Cloudflare), au service d'IA %@, sans données de localisation. S'y ajoutent la tranche d'âge, les thèmes préférés, la langue, le pays et votre indication si vous corrigez un nom. Le relais voit aussi un identifiant d'appareil aléatoire. Nous ne conservons pas la photo. Le service d'IA peut garder brièvement les requêtes pour détecter les abus.";
+"consent.photo" = "Chaque photo est envoyée chiffrée, via notre relais (Cloudflare), au service d'IA %@, sans données de localisation. S'y ajoutent la langue, le pays et votre indication si vous corrigez un nom. L'âge et les thèmes préférés restent sur l'iPhone. Le relais voit aussi un identifiant d'appareil aléatoire. Nous ne conservons pas la photo. Le service d'IA peut garder brièvement les requêtes pour détecter les abus.";
 "consent.people.title" = "Merci de ne pas photographier de personnes";
 "consent.people" = "Avant l'envoi, l'iPhone cherche lui-même des visages et des personnes et bloque ces photos. Cela marche le plus souvent, mais pas toujours. Pas de lettres, de papiers d'identité ni d'étiquettes avec un nom non plus.";
 "consent.ai.title" = "Le renard peut se tromper";
-"consent.ai" = "Une IA donne le nom. Elle n'écrit l'explication que pour les objets sûrement sans danger ; sinon, ce sont des phrases fixes de l'app. Ne vous fiez jamais au nom pour les champignons, baies, plantes et animaux.";
+"consent.ai" = "Une IA donne le nom. Toutes les explications et devinettes sont des textes fixes de l'app. Si le nom est faux, l'explication ne convient pas non plus. Ne vous fiez jamais au nom pour les champignons, baies, plantes et animaux.";
 "consent.price.title" = "Combien ça coûte";
 "consent.price" = "%d découvertes par jour sont gratuites. Pour en avoir plus, un abonnement famille se trouve dans l'espace parents.";
 "consent.price.real" = "%d découvertes par jour sont gratuites. Pour un nombre illimité, il y a un abonnement famille dans l'espace parents, par exemple %@ par an.";
@@ -128,8 +128,8 @@
 "result.wrong.placeholder" = "Le bon nom";
 "result.wrong.reask" = "Redemander au renard";
 "result.wrong.rename" = "Changer seulement le nom";
-"result.wrong.note" = "Redemander renvoie la photo et le nom à l'IA. Cela ne coûte pas de découverte. Avec seulement un nouveau nom, une phrase fixe de l'app remplace l'explication dans le terrier. Un nom saisi à la main est envoyé par un adulte.";
-"result.wrong.noteNoReask" = "Le renard a déjà revu cette photo deux fois. Avec un nouveau nom, une phrase fixe de l'app remplace l'explication dans le terrier.";
+"result.wrong.note" = "En redemandant, la photo et le nom repartent vers l'IA. Cela ne coûte pas de découverte. Si vous changez seulement le nom, le renard n'en dit que des choses générales dans le terrier. Un nom tapé est envoyé par un adulte.";
+"result.wrong.noteNoReask" = "Le renard a déjà regardé cette photo deux fois de plus. Si vous changez seulement le nom, il n'en dit que des choses générales dans le terrier.";
 "result.save" = "Hop, au terrier";
 "result.saved" = "C'est dans le terrier !";
 "result.again" = "Encore une";
@@ -279,7 +279,7 @@
 "parents.week.quiz" = "Quiz réussi";
 "parents.week.missions" = "Défis du jour réussis : %d sur 7";
 "parents.tip" = "Pour en parler ensemble";
-"parents.week.footer" = "Les idées viennent de l'app et, pour les objets sans danger, de l'IA. Le comptage se fait uniquement sur cet iPhone.";
+"parents.week.footer" = "Les idées de discussion sont des textes fixes de l'app. Le comptage se fait seulement sur cet iPhone.";
 "parents.week.count" = "%d trouvailles en 7 jours";
 "parents.age" = "Âge";
 "parents.autoread" = "Lire automatiquement";
@@ -297,7 +297,7 @@
 "parents.consent.withdraw" = "Retirer l'autorisation";
 "parents.consent.missing" = "Non autorisé : le renard ne regarde aucune photo pour l'instant.";
 "parents.consent.give" = "Lire et autoriser";
-"parents.ai.body" = "Le renard a souvent raison pour les objets courants, mais se trompe souvent pour les champignons, les baies et les animaux rares. Pour tout ce qui n'est pas sûrement sans danger, l'app affiche donc son propre message, et l'explication vient de l'app et non de l'IA.";
+"parents.ai.body" = "Pour les objets du quotidien, le renard a souvent raison ; pour les champignons, baies et animaux rares, il se trompe souvent. L'IA donne seulement le nom. Les explications et devinettes sont des textes fixes de l'app. S'il hésite, le renard reste général. Tout ce qui n'est pas sûrement sans danger porte un avertissement.";
 "parents.privacy" = "Politique de confidentialité";
 "parents.ai.footer" = "Les photos passent par Cloudflare vers %@. Le service peut garder brièvement les requêtes pour détecter les abus. Sans autorisation, le terrier et le quiz marchent toujours.";
 "parents.plan" = "Abonnement famille";
@@ -328,7 +328,7 @@
 "book.file" = "Livre des découvertes";
 "book.title" = "Notre livre des découvertes";
 "book.cover" = "Découvertes réunies : %d";
-"book.footer" = "Les noms et certaines explications viennent d'une IA et peuvent être faux. Ne mangez jamais de champignons, de baies ni de plantes sauvages.";
+"book.footer" = "Les noms viennent d'une IA et peuvent être faux. Dans ce cas, l'explication ne convient pas non plus. Ne mangez jamais de champignons, baies ou plantes sauvages.";
 "reminder.title" = "C'est l'heure d'explorer";
 "reminder.body" = "Que trouverez-vous dehors aujourd'hui ? Il reste de la place dans le terrier.";
 "seed.dandelion" = "Pissenlit";
@@ -354,7 +354,7 @@
 "month.toys" = "Ce mois-ci : %d jouets";
 "detail.byFamily" = "C'est vous qui avez écrit ce nom.";
 "detail.unknown" = "Nous ne savons pas encore ce que c'est.";
-"result.wrong.noteDen" = "Le nouveau nom s'applique tout de suite. Une phrase fixe de l'app remplace l'explication de l'ancien nom. Il reste toujours une phrase de sécurité.";
+"result.wrong.noteDen" = "Le nouveau nom s'applique tout de suite. Le renard n'en dit alors que des choses générales. Il reste toujours un avertissement.";
 "parents.age.note" = "Un terrier pour toute la famille : l'âge, les missions et le quiz valent pour tous les enfants.";
 "unavailable.title" = "Le renard ne peut pas regarder";
 "unavailable.body" = "L'analyse des photos ne marche pas pour le moment. Rien n'a été envoyé, enregistré ni compté. Le terrier et le quiz restent ouverts.";
@@ -430,4 +430,3 @@
 "facts.thing.3" = "Toute découverte commence par une bonne question.";
 "facts.thing.4" = "Même les chercheurs ne savent souvent pas tout de suite ce qu'ils voient.";
 "facts.thing.tip" = "À votre avis, à quoi cela sert-il ?";
-"seed.chair.text" = "Une chaise a en général quatre pieds et un dossier.";

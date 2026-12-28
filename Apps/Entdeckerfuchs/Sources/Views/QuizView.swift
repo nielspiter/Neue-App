@@ -53,7 +53,8 @@ struct QuizView: View {
         roundFinds = finds.map(\.persistentModelID)
         // Jeden Tag und jede Runde eine andere, aber feste Reihenfolge.
         let day = Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 0
-        items = AlbumQuiz.build(from: source, count: 5, seed: UInt64(day * 100 + round + 1))
+        items = AlbumQuiz.build(from: source, count: 5, seed: UInt64(day * 100 + round + 1),
+                                favorites: Set(profile.interests.map(\.category)))
         index = 0
         pick = nil
         stars = 0
