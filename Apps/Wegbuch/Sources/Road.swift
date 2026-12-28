@@ -460,13 +460,15 @@ struct TaxCheck: Equatable, Sendable {
     let overlaps: Int
     /// Stellen, an denen Tacho und gemessene Kilometer deutlich auseinanderliegen.
     let deviations: Int
+    /// Viele kleine Unterschiede zum Tacho, zusammen mehr als der übliche Messfehler im Zeitraum; sonst 0.
+    let driftKm: Double
     let plateMissing: Bool
     let unsortedKm: Double
     let incompleteKm: Double
     let gapKm: Double
 
     init(_ trips: [Trip], gaps: [OdometerGap], conflicts: Int = 0, overlaps: Int = 0, deviations: Int = 0,
-         plateMissing: Bool = false) {
+         driftKm: Double = 0, plateMissing: Bool = false) {
         let active = trips.filter { !$0.deleted }
         let open = active.filter(\.isOpen)
         let partial = active.filter { $0.purpose != nil && !Rules.missing($0).isEmpty }
@@ -476,6 +478,7 @@ struct TaxCheck: Equatable, Sendable {
         self.conflicts = conflicts
         self.overlaps = overlaps
         self.deviations = deviations
+        self.driftKm = driftKm
         self.plateMissing = plateMissing
         unsortedKm = open.reduce(0) { $0 + $1.distance }
         incompleteKm = partial.reduce(0) { $0 + $1.distance }
@@ -483,7 +486,7 @@ struct TaxCheck: Equatable, Sendable {
     }
 
     /// Alle offenen Punkte zusammen.
-    var count: Int { unsorted + incomplete + gaps + conflicts + overlaps + deviations + (plateMissing ? 1 : 0) }
+    var count: Int { unsorted + incomplete + gaps + conflicts + overlaps + deviations + (driftKm != 0 ? 1 : 0) + (plateMissing ? 1 : 0) }
 
     var isEmpty: Bool { count == 0 }
 }
@@ -508,6 +511,8 @@ struct ReportFacts: Equatable, Sendable {
     let overlaps: Set<UUID>
     /// Fahrten, deren Tacho deutlich von den gemessenen Kilometern abweicht.
     let deviations: Set<UUID>
+    /// Gemessene Kilometer dieser Fahrten.
+    let measured: [UUID: Double]
     let sum: RoadSum
     let check: TaxCheck
 
@@ -529,10 +534,16 @@ struct ReportFacts: Equatable, Sendable {
             interval.holds(Rules.localTime($0, trips: all))
         }
         overlaps = Rules.overlapping(all, vehicleID: id).intersection(ids)
-        deviations = Set(list.filter { !$0.deleted && Rules.kmDeviation($0, trips: all) != nil }.map(\.id))
+        var found: [UUID: Double] = [:]
+        for trip in list where !trip.deleted { found[trip.id] = Rules.kmDeviation(trip, trips: all)?.measured }
+        measured = found
+        deviations = Set(found.keys)
+        // Was einzeln Messungenauigkeit ist, kann sich summieren (Doppeltes und einzelne Abweichungen sind eigene Punkte).
+        let drift: Double = differences.filter { !$0.isDoubled && !$0.isDeviation }.reduce(0) { $0 + $1.difference }
         sum = RoadSum(list, gaps: gaps, differences: differences)
         check = TaxCheck(list, gaps: gaps, conflicts: conflicts.count + readingConflicts.count, overlaps: overlaps.count,
                          deviations: deviations.count + differences.filter(\.isDeviation).count,
+                         driftKm: abs(drift) > Rules.tolerance(sum.driven - drift) ? drift : 0,
                          plateMissing: vehicle.plate.trimmed.isEmpty)
     }
 }

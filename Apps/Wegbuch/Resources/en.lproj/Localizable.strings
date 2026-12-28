@@ -540,6 +540,9 @@
 "report.needs.deviations" = "Check %ld odometer differences";
 "report.needs.deviations.one" = "Check %ld odometer difference";
 "report.zone.rule" = "Each trip counts on the day the local clock showed when it began; an odometer reading follows the clock of the trip before it.";
+"reason.recalculated" = "Recalculated after a trip was moved or deleted";
+"trip.deviation.km" = "measured %@ km, odometer %@ km";
+"report.needs.drift" = "Check total difference";
 "kern.paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "kern.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "kern.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";

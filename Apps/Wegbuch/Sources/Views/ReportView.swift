@@ -266,6 +266,9 @@ struct ReportView: View {
             if check.deviations > 0 {
                 WegRow(TN("report.needs.deviations", check.deviations), mark: .open) { openTab("trips") }
             }
+            if check.driftKm != 0 {
+                WegRow(T("report.needs.drift"), value: T("report.km", ReportBuilder.signed(check.driftKm)), mark: .open) { openTab("trips") }
+            }
             if check.plateMissing {
                 WegRow(T("report.needs.plate"), mark: .open) { openTab("more") }
             }

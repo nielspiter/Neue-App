@@ -540,6 +540,9 @@
 "report.needs.deviations" = "Sprawdź różnice względem licznika: %ld";
 "report.needs.deviations.one" = "Sprawdź różnicę względem licznika: %ld";
 "report.zone.rule" = "Każdy przejazd liczy się w dniu, który pokazywał lokalny zegar przy odjeździe, a odczyt licznika według zegara poprzedniego przejazdu.";
+"reason.recalculated" = "Przeliczono po przeniesieniu lub usunięciu przejazdu";
+"trip.deviation.km" = "zmierzono %@ km, licznik %@ km";
+"report.needs.drift" = "Sprawdź łączną różnicę";
 "kern.paywall.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
 "kern.trial.reminder.detail" = "Wyślemy Ci powiadomienie, że okres próbny wkrótce się kończy.";
 "kern.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci, że okres próbny wkrótce się kończy.";

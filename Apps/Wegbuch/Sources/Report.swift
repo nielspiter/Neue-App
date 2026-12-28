@@ -99,7 +99,7 @@ enum ReportBuilder {
         if !missing.isEmpty { result.append(T("trip.missing", missing.map { T($0.titleKey) }.joined(separator: ", "))) }
         if facts.conflicts.contains(trip.id) { result.append(T("trip.conflict")) }
         if facts.overlaps.contains(trip.id) { result.append(T("trip.overlap")) }
-        if facts.deviations.contains(trip.id) { result.append(T("trip.deviation")) }
+        if facts.deviations.contains(trip.id) { result.append(deviationText(trip, facts: facts)) }
         if [trip.odoStart, trip.odoEnd].contains(where: { $0.map { facts.estimated.contains($0) } ?? false }) {
             result.append(T("trip.estimated"))
         }
@@ -107,6 +107,12 @@ enum ReportBuilder {
         if let km = trip.unseenKm { result.append(T("trip.unseen.short", km.kmShort)) }
         if let km = trip.skippedKm { result.append(T("trip.skipped", km.kmShort)) }
         return result
+    }
+
+    /// „Tacho weicht von der gemessenen Strecke ab (gemessen 100 km, Tacho 90 km)“.
+    static func deviationText(_ trip: Trip, facts: ReportFacts) -> String {
+        guard let measured = facts.measured[trip.id] else { return T("trip.deviation") }
+        return T("trip.deviation") + " (" + T("trip.deviation.km", measured.kmShort, trip.distance.kmShort) + ")"
     }
 
     /// Was an einer Lücke steht: nichts im Buch, oder nur ein Teil davon in Fahrten ohne Tachostand.

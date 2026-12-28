@@ -339,7 +339,22 @@ final class LogbookStore {
         if items[index]?.trip?.odoStart != trip.odoStart {
             trip = Rules.inheritingEstimate(trip, trips: trips, readings: readings)
         }
-        return write { try book.correct(index, with: BookItem.trip(trip), reason: reason, at: now) }
+        let old: Trip? = items[index]?.trip
+        guard write({ try book.correct(index, with: BookItem.trip(trip), reason: reason, at: now) }) else { return false }
+        if let old, !old.deleted, trip.deleted || old.vehicleID != trip.vehicleID {
+            recalculate(vehicleID: old.vehicleID, from: old.startTime, now: now)
+            if !trip.deleted { recalculate(vehicleID: trip.vehicleID, from: trip.startTime, inserted: trip.id, now: now) }
+        }
+        return true
+    }
+
+    /// Nach dem Umbuchen oder Löschen: Gerechnete Stände der Fahrten danach rücken nach, jeweils als sichtbare Korrekturzeile.
+    /// Klappt eine Zeile nicht, bleibt ihr alter Stand stehen und die Lücke sichtbar.
+    private func recalculate(vehicleID: String, from time: Double, inserted: UUID? = nil, now: Date) {
+        for trip in Rules.recalculated(trips, readings: readings, vehicleID: vehicleID, from: time, inserted: inserted) {
+            guard let index = index(of: trip.id),
+                  write({ try book.correct(index, with: BookItem.trip(trip), reason: T("reason.recalculated"), at: now) }) else { return }
+        }
     }
 
     /// Jemand hat am Tacho nachgesehen: Der gerechnete Stand stimmt. Der Vermerk geht in jeder Fahrt weg, die diesen Stand trägt

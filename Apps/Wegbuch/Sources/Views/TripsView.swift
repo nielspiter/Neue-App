@@ -455,7 +455,7 @@ struct TripDetailView: View {
 
     /// Nachgesehen und der gerechnete Stand stimmt: ein Knopf je Stand; die Bestätigung steht im Änderungsprotokoll.
     private func confirmStands(_ trip: Trip) -> some View {
-        let stands: [Double] = Rules.calculatedStands(of: trip, readings: store.readings)
+        let stands: [Double] = Rules.calculatedStands(of: trip, readings: store.readings, trips: store.trips)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(stands, id: \.self) { stand in
                 WegTextButton(title: T("odo.confirm", stand.odo)) { confirming = stand }

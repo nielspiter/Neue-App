@@ -540,6 +540,9 @@
 "report.needs.deviations" = "Vérifier %ld écarts au compteur";
 "report.needs.deviations.one" = "Vérifier %ld écart au compteur";
 "report.zone.rule" = "Chaque trajet compte pour le jour affiché par l'heure locale au départ ; un relevé suit l'heure du trajet précédent.";
+"reason.recalculated" = "Recalculé après déplacement ou suppression d'un trajet";
+"trip.deviation.km" = "mesuré %@ km, compteur %@ km";
+"report.needs.drift" = "Vérifier l'écart total";
 "kern.paywall.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "kern.trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
 "kern.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappellerons que l'essai se termine bientôt.";

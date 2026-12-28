@@ -780,7 +780,8 @@ struct TripEditorView: View {
         trip = draft
         let ok: Bool
         switch mode {
-        case .new, .gap: ok = store.add(trip)
+        case .new: ok = store.add(trip)
+        case .gap: ok = store.add(Rules.closingGap(trip, trips: store.trips, readings: store.readings))
         case .classify: ok = store.update(trip, reason: T("reason.classified"))
         case .edit: ok = store.update(trip, reason: changeReason.trimmed)
         case .complete: ok = store.update(trip, reason: T("reason.completed"))

@@ -540,6 +540,9 @@
 "report.needs.deviations" = "Controlla %ld differenze di km";
 "report.needs.deviations.one" = "Controlla %ld differenza di km";
 "report.zone.rule" = "Ogni viaggio conta nel giorno indicato dall'ora locale alla partenza; una lettura segue l'ora del viaggio precedente.";
+"reason.recalculated" = "Ricalcolato dopo lo spostamento o l'eliminazione di un viaggio";
+"trip.deviation.km" = "misurati %@ km, contachilometri %@ km";
+"report.needs.drift" = "Controlla la differenza totale";
 "kern.paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
 "kern.trial.reminder.detail" = "Ti avviseremo con una notifica che la prova sta per terminare.";
 "kern.trial.reminder.detail.ask" = "Se consenti le notifiche, ti avviseremo che la prova sta per terminare.";
