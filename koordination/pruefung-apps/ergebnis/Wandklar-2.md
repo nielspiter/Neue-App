@@ -91,7 +91,7 @@ Damit überholt: im ersten Teil die Entscheidung zum versehentlichen „Ja“ un
 ## Stand
 - App-Zweig `claude/wandklar-leitbild`: `9f728a4f5198257b2cada9341eee8818af596b75` (vorher `824bd7b50`).
 - Prüfzweig `claude/pruef-wandklar4`: `a247bc86915cb9226d5c255fc2b0f300f603018d` (gleicher Stand, Intel-Mac, nur Wandklar).
-- Prüflauf: **52266865498**, bei der Übergabe ohne Ergebnis. Fotos: FOTOLAUF
+- Prüflauf: **52266865498**, bei der Übergabe ohne Ergebnis. Fotos: **52267068130** (nur drei Bilder), ebenfalls ohne Ergebnis.
 - Linux: 86 Tests ohne iPhone-Teile, 0 Fehler (vorher 83). Übersetzungen OK, Syntaxprüfung ohne Fehler.
 
 ## Übersetzungsfehler in den Tests
