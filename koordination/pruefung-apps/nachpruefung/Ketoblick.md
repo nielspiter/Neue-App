@@ -95,3 +95,78 @@ Das Keto-Rezept auf hebc7k (`870de4ef4`) ist noch die alte Fassung ohne Untersch
 - Ob „Heute“ nach Mitternacht umspringt, wenn die App offen bleibt; bei der Rückkehr am nächsten Tag spricht der Quelltext dafür.
 - Fachliches Gegenlesen der Gesundheitstexte. Der halbe Abzug bei Maltit ist übliche Praxis, hier nicht mit einer Quelle belegt.
 - **Wartet auf Fotos:** Begrüßung, Plan mit allen Hinweisen, Ergebnis (passt, wahrscheinlich, zu viel, Etikett), Heute leer/voll/drüber, Selbst-Eintragen, Bezahlseite, große Schrift, dunkel.
+
+## 28.12., Funktion nach Lauf 1
+
+Stand `33f0c32d8b541857cc123e571732ec00c834c9a4` gegen `fbc6c96bc`. Unabhängige Nachprüfung, Bericht des Bauers als Behauptung behandelt.
+
+**Urteil: am Quelltext bestanden.** Kein schwerer, kein mittlerer Mangel. **Offen:** Bau und Tests auf dem Mac. Lauf 52216022399: „Übersetzungen und Proxy“ grün, „Kern-Tests“ und „App bauen“ in der Warteschlange; Fotos 52215765886 warten. Oberfläche, `NachpruefungTests` und Kern-Tests sind damit noch nirgends übersetzt.
+
+**Kern-Commit `b2a1e7da4` (Hilfe-Nummern): übernehmen ja.** Einzelheiten in Abschnitt 3.
+
+### 1. Selbst gerechnet
+- Linux, echte Quelldateien (`Models`, `KetoPlan`, `KetoCheck`, `LabelMath`): `LogicTests` 26 von 26 ohne Fehler (mit Ersatz für XCTest).
+- 400 eigene Zufallstagebücher, 14.000 Tage, acht Zeitzonen, mit Nachtragen, Verschieben, Löschen, Wiederholen: 0 Abweichungen bei Summe, Stufe, Serie und Tagen im Budget.
+- 30.000 zufällige KI-Antworten gegen eine eigene Rechnung: 0 Abweichungen. Bei keinem der 1.632 Urteile „passt“ oder „wahrscheinlich“ war ein Etikett unlesbar, die Soßenfrage offen oder die Grenze überschritten.
+- `keto.test.ts` 12 von 12. Acht Sprachen: je 433 Texte, gleiche Schlüssel, gleiche Platzhalter. Hinweise zu SGLT2, Schwangerschaft und Essstörung in allen acht gelesen: Inhalt gleich.
+
+### 2. Alte Mängel
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 | behoben | Beispiel nur mit Startargument `shotScan`; ohne Adresse „Zurzeit nicht möglich“ (`Support.swift`, `RootView.scanPage`) |
+| N2 | behoben | `EntrySession`: beschriebene Mahlzeit führt zurück zum Satz, nie in die Kamera, auch bei Fehler und Abbruch |
+| N3 | behoben | unlesbar, unsichere Zahl und geratene Menge ergeben „Noch unklar“; fehlt der gedruckte Wert bei geschätzten Kohlenhydraten, gilt das Etikett als unlesbar. Rest: K10 |
+| N4 | behoben | Maltit 26/23 ergibt 14,5 g; App und Rezept rechnen gleich |
+| N5 | behoben | nichts vorgewählt, ohne Antwort kein „passt“ |
+| N6 | behoben | eigene Frage zu „-gliflozin“ bei jedem Grund; Ja und „weiß nicht“ warnen vor Ketoazidose und nennen Notfall-Zeichen; Nierenfrage, dann kein Eiweiß-Richtwert. Siehe K11 |
+| N7 | behoben | schwanger oder stillend: keine Grenze, kein Urteil, keine Tausche, keine Serien; auch bei Geschlecht „andere“ und nach erneutem Fragebogen |
+| N8 | behoben | alter Satz weg; mit Schutz-Angabe kein Rat zum Weglassen oder zur halben Portion; bei Essstörung keine Kalorien (auch im Export), Serien oder Abzeichen |
+| N9 | behoben | Komma und Punkt, „<0,5“ zählt 0,5, je 100 g nur mit Menge, Zuckeralkohole. Rest: K12 |
+| N10 | behoben | C617.1, CA92.1, Fotos, Geräte-Kennung, freier Text |
+| N11 | behoben | acht Sprachen samt Kamera-Hinweis, `project.yml`, Beispiel, Datenschutzseite |
+| N12 | behoben | Abschnitt 3 |
+| K1 bis K7, K9 | behoben | gelesen, K1 bis K4 und K6 zusätzlich gerechnet |
+| K8 | überwiegend | vegetarisch, vegan, Gluten da; das iPhone filtert mit. Lücken: K13 |
+
+**Tests:** `KetoblickTests` und `DataSheetTests` unverändert. In `keto.test.ts` wurde eine alte Erwartung ersetzt (Zuckeralkohole ganz abziehen): richtig, das war Mangel N4. Nichts abgeschwächt. Neu: 26 Logik-Tests, `NachpruefungTests`, 6 Proxy-Tests, Kern-Test.
+**Typfehler:** in den neuen Ansichten und `NachpruefungTests` beim Lesen keine gefunden. Das ersetzt den Bau nicht.
+
+### 3. Kern-Commit `b2a1e7da4`
+- **Region statt Sprache:** ja (`Locale.current.region`). **Unbekannt, leer oder ohne Eintrag** (ES, NL, CA, AU): nur findahelpline.com, nie eine fremde Nummer. **Region während der Laufzeit geändert:** Die Liste wird bei jedem Zeichnen neu gelesen, stimmt also spätestens beim nächsten Öffnen.
+- **Wählbar:** Leerzeichen fallen weg, „+“ bleibt; Kurznummern 106, 107, 142, 143, 988 und 116123 bleiben ganz.
+- **Übernahme:** Aufruf unverändert (gleicher Standardwert), keine App ruft die Liste mit eigenen Angaben auf. Der Kern-Test muss auf dem Mac noch laufen.
+
+| Land | Nummer | Unabhängig bestätigt (nur Suchauszug, nicht angerufen) |
+|---|---|---|
+| DE | 0221 892031; 0800 1110111 | Bundesgesundheitsministerium; Familienportal des Bundes |
+| AT | 0800 201120; 142 | Sozialministerium, Stadt Wien; gesundheit.gv.at |
+| CH | 143 | ch.ch, 143.ch. AES ohne Nummer: nur ältere Unterlagen nennen aes.ch, heutiger Stand der Seite nicht bestätigt |
+| FR | 09 69 325 900 | Kampagne 2023 auf handicap.fr, findahelpline |
+| IT | 800 180 969 | La Nazione, Avvenire, findahelpline |
+| BE | 106; 107 | Polizei Belgien, Jahresbericht Télé-Accueil 2024 |
+| PL | 116 123 | gov.pl (Digitalministerium) |
+| PT | 808 24 24 24, Taste 4 | RTP, Observador April 2026 |
+| IE | 01 210 7906 | bodywhys.ie, spunout.ie |
+| GB | 0808 801 0677 | Oxford Health (Juni 2026), Councils |
+| US | 888 375 7767; 988 | womenshealth.gov. 988 nicht eigens gesucht (stand schon vorher im Kern) |
+
+Keine falsche Nummer gefunden. Kleine Textpunkte, kein Hindernis für die Übernahme:
+- **KK1:** 106/107 (BE), 142 (AT) und 143 (CH) stehen unter „Hilfe bei Essstörungen“, ohne dass dort steht, dass es allgemeine Krisentelefone sind; ebenso schon vorher die TelefonSeelsorge. PL, PT und 988 sagen es. Lösung: „Allgemeines Sorgentelefon, rund um die Uhr …“.
+- **KK2:** Oben steht „Diese Stellen helfen kostenlos“. 143 kostet laut ch.ch 20 bis 70 Rappen; 0221 (DE) zum Ortstarif. Für 09 69 (FR), 01 (IE) und 808 (PT) ist „kostenlos“ nicht belegt. Lösung: „kostenlos“ nur bei der jeweiligen Stelle nennen.
+- **KK3:** Mehrere Stellen haben feste Zeiten (AT Montag bis Donnerstag 12 bis 17 Uhr, FR vier Tage 16 bis 18 Uhr). Ein Satz „nicht rund um die Uhr“ hilft.
+- **KK4 (älter):** Bei US-Region mit deutscher App steht „Notfall 112“ statt 911.
+
+### 4. Neue kleine Mängel
+- **K10 · Widersprüchliches Etikett wird 0 g:** Liest die KI 2,6 statt 26 g bei 23 g Maltit, zeigt die App „0 g, vom Etikett“ und „Das passt rein“; ebenso USA 5 g mit 12 g Ballaststoffen, und wenn die KI einen fehlenden Wert als „gelesen, 0“ meldet. Selten (braucht einen Lesefehler bei hoher Sicherheit). `LabelValues.isPlausible` gibt es, `KetoAnalysis.checked()` nutzt es nicht. Lösung: nicht stimmig heißt unlesbar; gelesene 0 g kurz nachfragen, wenn die Kalorien nicht durch Eiweiß und Fett erklärt sind. Test: die drei Fälle.
+- **K11 · SGLT2-Hemmer und Insulin, Empfehlung:** Die Warnung ist klar, daneben laufen aber 20-g-Grenze, Abnehm-Defizit und Serien weiter („Kein Keto ohne deine Praxis“ und zugleich Abzeichen dafür). War nicht Teil von N6. Lösung: bei SGLT2 mindestens kein Defizit und keine Serien. Das sollte die fachliche Gegenlesung mitentscheiden.
+- **K12:** Bei „je Portion“ von Hand fehlt die Zahl der Portionen; wer zwei isst, muss selbst verdoppeln.
+- **K13:** Der Tausch-Filter auf dem iPhone kennt nicht: Tzatziki, Emmentaler, Brie, Raclette (Milch); Satay (Nüsse); Toast, Baguette, Pizza (Gluten); Serrano, Mortadella (Schwein, vegetarisch); Calamari, Sushi (Fisch). Die KI bekommt die Liste weiterhin.
+- **K14:** Meldet die KI „Essen“ ohne Bestandteile, zeigt die App 0 g und „passt“. Sehr selten. Lösung: wie „nicht erkannt“ behandeln.
+
+### 5. Verlorene Funktionen
+Keine. Budget und Stufe sind in Schwangerschaft und Stillzeit bewusst ausgeblendet.
+
+### 6. Vor dem Hochladen und nicht prüfbar
+- Rezept Fassung 3 vor der App veröffentlichen.
+- Nicht prüfbar: Bau, Oberfläche, Speicher, Kauf, echte Lesung durch die KI. Gesundheitstexte fachlich gegenlesen lassen.
+- **Wartet auf Fotos:** „Noch unklar“ (Soße, Menge, Etikett), Etikett nicht lesbar, Plan mit allen Hinweisen, Tagebuch ohne Grenze, Selbst eintragen je 100 g, große Schrift, lange Texte in FR, NL und PL.

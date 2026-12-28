@@ -352,3 +352,68 @@ Kurze Nachprüfung, nichts gebaut. Geprüft: `84530d2ee7379adb101d4643af079cc435
 
 ## 6. Nicht prüfbar
 Fotos (Lauf 52212037098, nicht angesehen), Gerät, wie zuverlässig die KI Namen und Farbe der Leuchten liest.
+
+---
+
+# 28.12., Funktion nach Lauf 4
+
+Geprüft: Commit `cd7fbf244d70a99a60724c7fcd4d43ff2552c30a` gegen `84530d2ee7379adb101d4643af079cc43508aebf`. Quelltext gelesen, Logik unter Linux übersetzt und durchgerechnet. Oberfläche nur gelesen. Kein echter KI-Aufruf.
+
+**Urteil:** F1, K10 und K11 sind behoben, die Kennung arbeitet wie beschrieben. Kein schwerer Mangel. **Ein mittlerer Mangel (G1, Gurtleuchte)**; er ist älter als Lauf 4 und mir vorher entgangen. Drei kleine.
+
+## 1. Alte Punkte
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| F1 | **bestanden** | 17 Namen (16 Hauben- und Klappennamen, „Tür offen“) mal Kennung Tür/sonstige/unklar mal 3 Farben: 153 von 153 ohne Stopp, ohne Frage, ohne Leuchte im Bericht. „Motorhaube offen“ mit Kennung Bremse oder Öldruck: Handbuch-Frage |
+| K10 | **bestanden** | Alle fünf Namen ohne Stopp, auch ohne Kennung |
+| K11 | **bestanden** | „Lenkung“ mit Gelb oder ohne Farbe: weiter der Satz für beide Farben (Kennung „sonstige“ oder unklar) |
+| Alte Listen | **bestanden** | 211 von 211 wie erwartet, ohne Kennung |
+
+## 2. Kennung gegen Name und Farbe
+- **Gefährlicher Name:** 106 Namen mal 16 Kennungen mal 3 Farben = 5.088 Fälle. Immer Stopp oder Frage, **0 Lücken**.
+- **Harmloser Name, gefährliche Kennung** (Öldruck, Bremse, Kühlmittel, Batterie): 1.560 Fälle, **0 Lücken**.
+- **Antworten:** 6.008 Fälle mit Rot und ohne Farbe. „Ja“ oder „Nicht weiterfahren“ führt immer zum Stopp und übersteht ein leeres zweites Foto; „geht aus“ nimmt ihn weg; „leuchtet doch weiter“ bringt Stopp oder Frage zurück. 0 Fehler.
+- **Zweites Foto:** 14.208 Paare (8 ernste Leuchten, dann Auswahl an Namen mal alle Kennungen und Farben). Keine Gefahr wurde kleiner.
+- **Eine Lücke außerhalb dieser Paare:** gleicher Name zweimal in einer Antwort, siehe G2.
+- **19 eigene neue Gefahr-Namen:** 18 ohne Lücke. „Motor zu heiß“ gilt ohne Kennung als gewöhnliche Motorleuchte; mit Kennung Kühlmittel fragt die App, mit Rot stoppt sie.
+- **Harmloses:** Airbag, Service, Schlüssel, Wegfahrsperre und Tür bleiben auch rot ruhig. Reifendruck, Tempomat oder Spurassistent fragen nur nach, wenn die KI Rot liest; das ist selten und vertretbar. Ausnahme: Gurt, siehe G1.
+
+## 3. „Lenkung“ in Rot
+**Einstufung: Der Satz reicht, kein Sperrgrund.** Urteil „Erst klären, dann entscheiden“, dazu an Station, Garage und im PDF: „Erst klären: Lenkung. Anhalten und die Leuchte im Handbuch nachsehen, bevor du weiterfährst.“ Das ist eine klare Anweisung, nicht weiterzufahren, und sie bleibt bis zur Antwort. „Nicht weiterfahren“ ergibt den vollen Stopp.
+
+Schwächer als vorher ist es trotzdem:
+- Auf der Checkliste zur Probefahrt steht dazu nichts (G3).
+- Ohne Handbuch im Auto fehlt der Satz, was dann gilt.
+- „Weiterfahren erlaubt“ lässt nur eine gewöhnliche Leuchte zurück.
+
+**Empfehlung:** eigene Kennung für die Lenkung, Rot = Stopp, Gelb = klären. Eine rote Lenkungsleuchte ist keine unbekannte Leuchte. Das weicht vom Auftrag „erst klären“ ab und ist deshalb zu entscheiden, kein Mangel des Bauers.
+
+## 4. Mängel
+
+### G1, mittel: Die Gurtleuchte wird als ungeklärte Warnung behandelt (alt, nicht aus Lauf 4)
+- **Häufigkeit:** oft. Für das Foto läuft der Motor, der Käufer sitzt meist nicht angeschnallt, die Gurtleuchte ist rot. Die KI-Anweisung nimmt sie nicht aus, und unter den 16 Kennungen fehlt sie.
+- **Ablauf (nachgerechnet):** „Gurt“, rot: „Erst klären, dann entscheiden“, „Warnleuchte an: Gurt“, „Bei laufendem Motor muss sie ausgehen. Bleibt sie an, erst die Ursache klären.“ Das ist falsch, sie geht beim Anschnallen aus. Einziger Knopf: „Geht bei laufendem Motor aus“. Die Leuchte steht auch im PDF.
+- **Auf Portugiesisch schlimmer:** „Cinto de segurança“ steht nicht in der Wortliste. Rot: „Anhalten und die Leuchte im Handbuch nachsehen“. Ebenso „Fasten belt“ und „Anschnallen“.
+- **Lösung:** Kennung `seat_belt` in Anweisung und App, behandelt wie die offene Tür: „Anschnallen, dann geht sie aus. Kein Mangel.“ Zählt nicht im Urteil und nicht im PDF. Wortliste um „cinto“, „fasten belt“, „anschnall“ ergänzen.
+- **Test:** Gurtnamen in acht Sprachen, mit und ohne Kennung, rot: kein Stopp, keine Frage, Urteil unverändert, nicht im PDF.
+
+### Klein
+- **G2: Zwei Leuchten mit gleichem Namen verlieren ihre Kennung.** „Warnleuchte“ (gelb, Motor) und „Warnleuchte“ (Farbe unklar, Öldruck): kein Stopp, keine Frage, nur der Satz für beide Farben. Mit Rot bleibt die Handbuch-Frage. Selten. Ursache: `lightKinds` in `Analysis.swift` verwirft beide. Lösung: die ernstere Kennung behalten. `testKindsComeFromTheAnswer` schreibt das jetzige Verhalten fest und muss mit geändert werden.
+- **G3: Offene Handbuch-Frage fehlt auf der Checkliste zur Probefahrt.** `ChecklistsView.swift` zeigt nur Stopps. Vor Lauf 4 stand dort bei „Lenkung“ in Rot der Stopp. Lösung: offene Fragen dort ebenfalls zeigen, mit „Bis dahin keine Probefahrt. Ohne Handbuch: nicht fahren.“ Test: „Lenkung“ rot, unbeantwortet: Hinweis auf der Liste. Klein, weil rote unbekannte Leuchten selten sind und der Satz an drei anderen Stellen steht; vor dem Einreichen trotzdem mitnehmen.
+- **G4: Harmlose Kennung bei unbekanntem Namen in Rot beruhigt ganz.** „Servolenkung: Service nötig“, rot, Kennung Service: „Das erinnert an die Wartung“, Knopf „Ist geklärt“. Braucht eine ungenaue KI-Antwort. Mit eigener Kennung für die Lenkung erledigt.
+
+## 5. Alte und neue Fassungen
+- **Neue App, alte Antwort** (nur Namen, oder Namen und Farben): lesbar, Name und Farbe entscheiden. Unbekannte Kennung, falsche Anzahl, leere oder falsche Werte: kein Absturz, Rückfall auf den Namen.
+- **Alte App, neue Antwort** (nur gelesen): Namen bleiben eine einfache Liste, die dritte Liste wird nicht beachtet. Dort ist „Lenkung“ in Rot weiter Stopp.
+- **Gespeicherte Berichte** ohne die neuen Felder: lesbar.
+
+## 6. Tests, Sprachen, Prüflauf
+- 107 alte und 49 aus den Prüfläufen (vorher 41), keiner entfernt. **Geänderte Tests: berechtigt.** „Lenkung“ mit Rot folgt dem Auftrag, „Tür offen“ folgt F1. Gefährliche Namen werden strenger geprüft als vorher.
+- Tests für Gurt mit Kennung und für die Checkliste fehlen (G1, G3).
+- Proxy-Tests der App: 17 von 17. `check_strings.py`: Übersetzungen OK. Die sieben neuen Texte stehen in allen acht Sprachen.
+- Ansichten gelesen: keine Typfehler gefunden. App-Stand im Prüfzweig (`bc078b5f7f078fcac93ad97032d6bd6fd09738e2`) gleich dem geprüften.
+- **Offen, 28.12. 03:11 UTC:** Bau und Tests 52214600095 („App bauen“ in der Warteschlange, „Übersetzungen und Proxy“ grün), Fotosatz 52214598162 (Warteschlange). **Die Oberfläche aus Lauf 1 bis 4 ist noch nirgends übersetzt, die App-Tests sind unbelegt.**
+- **Vor dem Hochladen Pflicht:** Fassung 6 auf den Sammelzweig bringen und veröffentlichen.
+
+## 7. Nicht prüfbar
+Wartet auf Fotos: Handbuch-Frage im Bericht; offene Haube ist laut Bauer nicht im Fotosatz. Dazu Gerät und wie zuverlässig die KI Farbe und Kennung liest, auch ob sie die Gurtleuchte meldet.
