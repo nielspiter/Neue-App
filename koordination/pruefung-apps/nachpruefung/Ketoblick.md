@@ -292,3 +292,74 @@ Lösung: ein Satz bei `care.insulin` und unter dem Ergebnis bei Insulin: „Bere
 - M2 und M3 vor der Einreichung. Fachperson: Praxis-Wert und Untergrenze, Hinweis bei anderen Diabetes-Mitteln, alle neuen Gesundheitssätze in acht Sprachen, Handelsnamen je Land.
 - Mac-Läufe, Kern-Tests auf iOS, echte Lesung durch die KI.
 - **Wartet auf Fotos:** `24-fragebogen-insulin`, `24-fragebogen-blutdruck`, `23-selbst-eintragen-widerspruch`, alle mit `27-`, dazu die Listen aus Lauf 1 und 2.
+
+## 28.12., Funktion nach Lauf 4
+
+Stand `190018873b09cbcab08c4ba50f3324b7181813e3` gegen `eb01c098b`. Unabhängige Nachprüfung: M2, M3, K18 bis K21, geänderte Tests, neue Fehler.
+
+**Urteil: am Quelltext bestanden. Kein schwerer und kein mittlerer Mangel offen**, fünf kleine (K22 bis K26). M2, K18, K19 und K21 sind behoben, M3 an den wichtigen Stellen, K20 mit einer Lücke in der Schweiz.
+**Laufstand offen:** 52258982712 („Übersetzungen und Proxy“ grün, „Kern-Tests“ und „App bauen“ in der Warteschlange), Fotos 52258988212 in der Warteschlange. Die Oberfläche ist weiter noch nie für iOS übersetzt.
+
+### 1. Jede Antwort an jedem Ort
+**Selbst gerechnet, mit dem echten Speicher:** alle Antworten (SGLT2 3 x Insulin 4 x Blutdruck 3 x Schwangerschaft 2), danach unter „Ich“ auf jede andere geändert, mit und ohne gespeicherten Fragebogen, jeweils auch nach Neustart: 15.552 Prüfungen, 0 Abweichungen. Die Orte in der Oberfläche habe ich am Quelltext gelesen.
+
+| Ort | Rat zu weniger Kohlenhydraten bei SGLT2, Insulin, „weiß nicht“, Schwangerschaft? | Dosis-Satz bei Insulin und „weiß nicht“ |
+|---|---|---|
+| Heute | nein | ja, in der Karte unter der Dose, dauerhaft |
+| Ergebnis | nein, Tausche fallen weg | ja, gleich unter dem Wert |
+| Plan (nach dem Fragebogen) | nein | ja |
+| Tagebuch und Monat | nein | **nein (K22)** |
+| Gerichte: „Noch einmal eintragen“ | nein | steht auf derselben Seite („Heute“) |
+| Selbst eintragen | nein | **nein (K22)** |
+| Ich | nein | nein; dort stehen nur Grenze und Angaben |
+| Mitteilungen | nein, feste Texte | nicht nötig, sie nennen keine Werte |
+| Teilen (Tabelle) | nein, keine Grenze. Die Spalte `carbs_saved_g` bleibt | **nein (K22)** |
+| Bezahlseite, Schritte beim Auswerten | nein (M2 behoben) | nicht nötig |
+
+Mit einem Praxis-Wert bei Insulin gibt es wie vorgesehen Grenze und Urteil, aber keine Tausche.
+
+- **K22 (klein):** „Selbst eintragen“ rechnet aus dem Etikett einen genauen Netto-Wert und zieht dabei mehrwertige Alkohole ab. Gerade dort liegt es nahe, die Dosis abzulesen. Lösung: `care.dose` auch in diesem Blatt zeigen, wenn `showsDoseWarning` gilt; in der Tabelle steht je Zeile schon „estimate“ und die Spanne.
+- **K23 (klein):** Die Seite „Etappen“ prüft nicht selbst, ob es Belohnungen gibt. Steht sie im Verlauf offen und die Person stellt unter „Ich“ auf SGLT2 um, bleiben Etappen und Abzeichen dort sichtbar, bis sie zurückgeht. Lösung: Seite schließen, sobald `showsRewards` falsch wird.
+
+### 2. K19: anderes Mittel gegen Diabetes
+**Die Einordnung stimmt.** Allein genommen haben Insulin, Sulfonylharnstoffe und Glinide ein hohes Risiko für Unterzucker; Metformin, GLP-1-Spritzen, DPP-4-Hemmer und Pioglitazon ein geringes (MSD Manual, [PMC5551637](https://pmc.ncbi.nlm.nih.gov/articles/PMC5551637), Suchauszug). „Anderes Mittel“ zeigt den Hinweis, sperrt aber nichts.
+- **K24 (klein):** Es gibt Spritzen, die Insulin und GLP-1 zugleich enthalten (Suliqua, in den USA Soliqua, und Xultophy). Wer sie für „meine GLP-1-Spritze“ hält, wählt „anderes Mittel“ und bekommt Grenze und Tausche, aber keinen Dosis-Satz. „Kombi-Mittel damit zählen auch“ steht da, ohne Namen. Selten, die Folge wäre aber ernst. Lösung: beide Namen in der Insulin-Frage nennen.
+- **Früher „Nein“, nicht neu gefragt:** Trifft kaum jemanden. Die alte Sammelfrage nannte ausdrücklich Diabetes; wer dort „Nein“ sagte, nimmt auch kein Metformin. Nur die Fassung aus Lauf 3 ließ Metformin als „Nein“ durch, und die wurde nie für iOS gebaut. Einen Hinweis auf eine veröffentlichte Fassung von Ketoblick habe ich im Repo nicht gefunden. Ob ältere TestFlight-Fassungen von Sammelzweigen Ketoblick enthielten, habe ich nicht geprüft; dort gab es höchstens die Sammelfrage, und die ist abgedeckt.
+
+### 3. K20: Handelsnamen (Stichprobe, nur Suchauszüge)
+| Land | App zeigt als Kombi-Mittel | Befund |
+|---|---|---|
+| CH | Xigduo, Synjardy | **Lücke:** Empagliflozin mit Metformin heißt dort **Jardiance Met** (Swissmedic, ch.oddb.org) |
+| PL | Xigduo, Synjardy | beide geführt (doz.pl, mp.pl); dazu fehlt **Diaflix Combo**, laut doz.pl in vielen Apotheken |
+| PT | Xigduo, Synjardy | Forxiga und Xigduo belegt (Infarmed 2017), Synjardy nicht bestätigt |
+| AT | Xigduo, Synjardy | Synjardy belegt (medikamio, 2023), Xigduo nicht bestätigt |
+
+- **K25 (klein):** Jardiance Met (CH) und Diaflix Combo (PL) ergänzen. Es bleibt klein, weil die Frage nach dem Wirkstoff auf „-gliflozin“ fragt, der auf jeder Packung steht, auch bei Nachahmer-Mitteln.
+- Kombi-Mittel ohne Metformin (Glyxambi) sind nicht genannt; „auch in anderen Kombi-Mitteln“ würde reichen.
+
+### 4. K21: spätere Änderung
+Wirkt sofort in Plan, „Heute“, Verlauf (auch frühere Tage), Profil, nächster Auswertung, KI-Anfrage und Bezahlseite, weil alle denselben Plan lesen. Ausnahme ist K23.
+- **Geplante Mitteilungen** müssen sich nicht ändern: feste Texte ohne Grenze, Urteil oder Tausch.
+- **Gespeicherte Mahlzeiten** enthalten kein Urteil; es wird jedes Mal neu gerechnet. Verdiente Abzeichen bleiben gespeichert, werden aber ausgeblendet.
+- „Weiß nicht“ wird beim Öffnen nie zu „Nein“. Eine offene Frage bleibt offen.
+
+### 5. Übrige Punkte und Tests
+- **M2 behoben:** bei allen Plänen ohne Tausche eigener Titel, eigener Satz und nur ein Gericht als Beispiel.
+- **K18 behoben:** 20 bis 49 g fragen nach, ab 50 g nicht; 49,6 wird auf 50 gerundet und gilt ohne Rückfrage (unbedeutend).
+- **Tests:** nichts abgeschwächt, der große Test ist von 256 auf 320 Kombinationen gewachsen. `LogicTests` 39 von 39 unter Linux, 14.000 Tage und 30.000 zufällige KI-Antworten ohne Abweichung, `check_strings.py` „Übersetzungen OK“.
+- **Typfehler:** Schreibweise aller Swift-Dateien der App mit dem Compiler geprüft, 0 Fehler. Das ersetzt keinen Bau: Typen der Oberfläche sind damit nicht geprüft. Beim Lesen fiel nichts auf, das Muster `a < b, c > (…)` kommt nicht vor.
+
+### 6. Nutzen (ABLAUF Nr. 27) und Texte
+| Wer | Was die Person bekommt |
+|---|---|
+| ohne diese Mittel | alles wie bisher |
+| Metformin, GLP-1, Blutdruckmittel | Grenze, Urteil, Tausche, Defizit, Etappen; dazu ein Hinweis. Kein Rat „weglassen“ oder „halbe Portion“, keine Tipps zu den ersten Tagen |
+| Insulin | Foto-Auswertung, Tagebuch, Verlauf, Tabelle; mit Praxis-Wert auch Grenze und Urteil |
+| SGLT2, „weiß nicht“, Schwangerschaft | Foto-Auswertung, Tagebuch, Verlauf, Tabelle |
+
+Die Texte sind ruhig, ohne Vorwurf und nennen den Grund. **K26 (klein):** Die Erklärung zur Insulin-Frage ist mit sechs Sätzen lang, die wichtigste Anweisung steht in der Mitte. Lösung: den Satz „Ketoblick gibt keinen Rat …“ dort streichen, er steht schon im allgemeinen Hinweis.
+
+### 7. Offen
+- Beide Läufe, echte Lesung durch die KI, Rezept Fassung 3 vor der App veröffentlichen.
+- Fachperson: neue Gesundheitssätze in acht Sprachen, Hinweis ohne Sperre bei Metformin und GLP-1, Schwelle 50 g, Handelsnamen je Land.
+- **Wartet auf Fotos:** `27-bezahlseite-…` (4), `27-ergebnis-insulin`, `27-ergebnis-insulin-gross`, `27-heute-anderes-mittel`, `27-ich-rueckfrage`, dazu die Listen aus Lauf 1 bis 3.
