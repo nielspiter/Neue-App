@@ -210,6 +210,7 @@
 "result.vet" = "Preguntas para el veterinario";
 "result.share" = "Compartir con el veterinario";
 "result.photoLimited" = "La foto no era muy clara. Ayuda una más nítida con luz natural.";
+"result.finish" = "Listo";
 "result.done" = "Ver en el historial";
 "result.none.title" = "No se reconoce ningún animal";
 "result.none.body" = "Haz una foto en la que se vean bien tu mascota y la zona. Este intento no cuenta.";

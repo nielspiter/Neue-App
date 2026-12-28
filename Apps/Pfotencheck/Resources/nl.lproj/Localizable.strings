@@ -210,6 +210,7 @@
 "result.vet" = "Vragen voor de dierenarts";
 "result.share" = "Delen met de dierenarts";
 "result.photoLimited" = "De foto was niet helemaal duidelijk. Een scherpere bij daglicht helpt.";
+"result.finish" = "Klaar";
 "result.done" = "Bekijk in het dossier";
 "result.none.title" = "Geen dier herkend";
 "result.none.body" = "Maak een foto waarop je dier en de plek goed te zien zijn. Deze poging telt niet.";

@@ -210,6 +210,7 @@
 "result.vet" = "Questions pour le vétérinaire";
 "result.share" = "Partager avec le vétérinaire";
 "result.photoLimited" = "La photo n’était pas très nette. Une photo plus nette à la lumière du jour aide.";
+"result.finish" = "Terminé";
 "result.done" = "Voir dans le dossier";
 "result.none.title" = "Aucun animal reconnu";
 "result.none.body" = "Prenez une photo où l’on voit bien votre animal et l’endroit. Cet essai ne compte pas.";

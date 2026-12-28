@@ -210,6 +210,7 @@
 "result.vet" = "Perguntas para o veterinário";
 "result.share" = "Partilhar com o veterinário";
 "result.photoLimited" = "A fotografia não estava muito nítida. Ajuda uma mais nítida à luz do dia.";
+"result.finish" = "Concluído";
 "result.done" = "Ver na ficha";
 "result.none.title" = "Nenhum animal reconhecido";
 "result.none.body" = "Tire uma fotografia em que se vejam bem o animal e o local. Esta tentativa não conta.";

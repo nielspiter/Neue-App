@@ -167,7 +167,7 @@ struct CheckResultView: View {
             }
             .buttonStyle(QuietButtonStyle())
         } else if level == .noted {
-            recordButton.buttonStyle(.primary)
+            Button(T("result.finish")) { onDone(false) }.buttonStyle(.primary)
             // Bei sehr großer Schrift steht der Anruf gleich unter dem Satz.
             if !isLarge { callButton.buttonStyle(.secondary) }
         } else if Triage.callsFirst(level) {

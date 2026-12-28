@@ -210,6 +210,7 @@
 "result.vet" = "Questions for the vet";
 "result.share" = "Share with your vet";
 "result.photoLimited" = "The photo wasn’t quite clear. A sharper one in daylight helps.";
+"result.finish" = "Done";
 "result.done" = "View in the record";
 "result.none.title" = "No animal found";
 "result.none.body" = "Take a photo that clearly shows your pet and the spot. This attempt doesn’t count.";

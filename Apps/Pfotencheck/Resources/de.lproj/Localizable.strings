@@ -210,6 +210,7 @@
 "result.vet" = "Fragen für die Praxis";
 "result.share" = "Für die Praxis teilen";
 "result.photoLimited" = "Das Foto war nicht ganz deutlich. Ein schärferes bei Tageslicht hilft.";
+"result.finish" = "Fertig";
 "result.done" = "In der Akte ansehen";
 "result.none.title" = "Kein Tier erkannt";
 "result.none.body" = "Nimm ein Foto, auf dem dein Tier und die Stelle gut zu sehen sind. Dieser Versuch zählt nicht.";

@@ -78,7 +78,7 @@ Darunter die übrigen Zeichen (`Triage.otherSigns`), je Tierart nur, was passt (
 Sabbern in der dritten Frage. Seit Lauf 6: Pilze in der Gift-Zeile, Maden in der Zeile Blutung, eine Fress-Zeile für „Andere“ (Reptilien). Die Zeilen haben beim Hund 116 statt 129 Wörter; `testPageIsShorterThanBefore` hält das in allen Sprachen fest.
 Ein „Ja“ führt zur Notfall-Seite. Nach „Nichts davon“, ohne Gefahrenwort in der Notiz und ohne „yes“ der KI bleibt „Weiter beobachten“ mit Begründung zum Foto und den Zeichen zum Anrufen
 (`result.callIf`). Versteht die App die Notiz nicht (`CalmNote`), ist das Ergebnis seit Lauf 5 `noted`: neutral grau, „Beobachten, bei Sorge anrufen“, mit dem festen Satz „Deine Notiz hat die App nicht
-bewertet. Ist das neu, wird es schlimmer oder macht es dir Sorgen, ruf heute in der Praxis an.“ Hauptknopf ist dort „Fertig“, „Praxis anrufen“ steht darunter; die Begründung zum Foto bleibt stehen. Steht ein Gefahrenwort da und die Nachfrage ergibt „Nein“, heißt es `unsure`,
+bewertet. Ist das neu, wird es schlimmer oder macht es dir Sorgen, ruf heute in der Praxis an.“ Hauptknopf ist dort „Fertig“ (schließt den Check, er liegt schon in der Akte), „Praxis anrufen“ steht darunter; die Begründung zum Foto bleibt stehen. Steht ein Gefahrenwort da und die Nachfrage ergibt „Nein“, heißt es `unsure`,
 mit demselben Satz. Er steht auch bei „heute“ und „in den nächsten Tagen“. Grün bleibt es nur ohne Notiz oder mit einer verstandenen alltäglichen Notiz.
 Trinkt das Tier laut Notiz plötzlich viel, gilt mindestens „in den nächsten Tagen“; danach fragt keine Zeile der Seite.
 

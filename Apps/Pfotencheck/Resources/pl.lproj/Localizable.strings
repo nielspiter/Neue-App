@@ -210,6 +210,7 @@
 "result.vet" = "Pytania do weterynarza";
 "result.share" = "Wyślij do weterynarza";
 "result.photoLimited" = "Zdjęcie nie było całkiem wyraźne. Pomoże ostrzejsze, w świetle dziennym.";
+"result.finish" = "Gotowe";
 "result.done" = "Zobacz w karcie";
 "result.none.title" = "Nie widać zwierzęcia";
 "result.none.body" = "Zrób zdjęcie, na którym dobrze widać zwierzę i to miejsce. Ta próba się nie liczy.";
