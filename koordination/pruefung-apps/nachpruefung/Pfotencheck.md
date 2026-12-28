@@ -599,3 +599,19 @@ Stand `c1ad0588f` gegen `1c542b948`. **Am Quelltext bestanden: NEIN**, wegen P1.
 **Klein, schon vorher:** Meerwasser getrunken (alle Sprachen), „comió sal“ und „licked de-icer“ fragen nicht nach Gift, sind aber nicht grün.
 
 **Nicht geprüft:** Dieser Stand mit Kern-Paketen wurde hier nicht mit Xcode gebaut, den Mac-Lauf habe ich nicht angesehen; Oberfläche und Gerät nicht geprüft.
+
+
+---
+
+# 28.12., Nachtrag: P1 (Umfallen nach einer Zecke)
+
+Stand `c21b649981c0b4fabdf7baf5d8fd526ab80a6deb` gegen `c1ad0588f`, nur P1. **Am Quelltext bestanden: JA.**
+
+- **P1 behoben:** Alle 28 nachgerechneten P1-Sätze (de, en, fr, es, it, pt, nl) sind nicht mehr grün. `CalmNote.isShedding` verlangt jetzt, dass Fell, Kralle, Zahn oder Zecke selbst ausfällt.
+- **Eigene neue Sätze:** 133 Sturz- und Umfall-Sätze in 8 Sprachen, allein und mit harmlosem Anlass davor oder dahinter, zusammen 665 Notizen. Grün vorher 65, jetzt 5. Alle 5 sind Fassungen von „cae del pelo“ („fällt vom Fell“), einem Kunstsatz ohne echten Sturz; echte Stürze: 0 grün.
+- **Harmloses:** 34 Sätze, 21 grün (vorher 20), keiner strenger als vorher. „verliert Fell“, „son poil tombe“ und „die Zecke fällt ab“ bleiben grün. „Zecke ist abgefallen“ ist wie vorher neutral mit Satz, kein Alarm.
+- 5.712 Notizen aus früheren Läufen: Ergebnis überall gleich. Die Sätze der beiden Sturz-Tests des Bauers (146 Stürze, 48 harmlose) stimmen unter Linux.
+
+**Klein, schon vorher:** „Zecke ist abgefallen“, „la tique est tombée“ und „Milchzahn ist ausgefallen“ könnten grün sein.
+
+**Nicht geprüft:** Bau mit Xcode, App-Tests, Oberfläche. Gerechnet ohne Hilfe der KI; meine Sätze hat kein Muttersprachler gelesen.
