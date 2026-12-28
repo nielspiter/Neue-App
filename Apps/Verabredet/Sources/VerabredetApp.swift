@@ -42,7 +42,7 @@ struct VerabredetApp: App {
                     questions: AppRecipe.questions,
                     finishTitle: T("q.finish"),
                     onAnswers: { answers in
-                        dating.applyOnboarding(cityID: answers["city"], intent: answers["intent"], seeking: answers["seeking"])
+                        dating.applyOnboarding(cityID: answers["city"], seeking: answers["seeking"])
                     },
                     plan: { _, next in Color.clear.onAppear(perform: next) },
                     main: { AgeDoor { RootView() } }

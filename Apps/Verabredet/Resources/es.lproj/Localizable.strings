@@ -153,7 +153,7 @@
 "edit.job.placeholder" = "opcional";
 "edit.name" = "Nombre";
 "edit.name.footer" = "Solo el nombre, por favor. Así aparece en tus planes y solicitudes.";
-"edit.needed" = "Para planes y solicitudes hacen falta tu nombre y tu fecha de nacimiento. Después sigues donde estabas, tu texto se conserva.";
+"edit.needed" = "Para planes y solicitudes hacen falta tu nombre, tu fecha de nacimiento y lo que buscas. Después sigues donde estabas, tu texto se conserva.";
 "edit.name.ask.title" = "¿Solo el nombre?";
 "edit.name.ask" = "Los demás verían «%@» tal cual. Si incluye un apellido, es mejor quitarlo.";
 "edit.name.askYes" = "Es mi nombre";
@@ -187,9 +187,7 @@
 "intent.line.open" = "sin prisa por definirlo";
 "intent.line.serious" = "busca algo serio";
 "intent.open" = "abierto";
-"intent.open.sub" = "Primero conocerse, luego ya se verá.";
 "intent.serious" = "en serio";
-"intent.serious.sub" = "Busco una relación.";
 "me.blocked" = "Personas bloqueadas";
 "me.datasheet" = "Qué guarda el iPhone";
 "me.edit" = "Editar";
@@ -396,7 +394,6 @@
 "q.city.sub" = "Ves planes de tu ciudad. Hay ejemplos de Viena y Berlín.";
 "q.city.title" = "¿Dónde quedas?";
 "q.finish" = "Ir a la semana";
-"q.intent.title" = "¿Qué buscas?";
 "q.seeking.sub" = "La semana muestra planes que encajan. Puedes cambiarlo en el filtro.";
 "q.seeking.title" = "¿A quién te gustaría conocer?";
 "quote" = "«%@»";
@@ -593,3 +590,4 @@
 "age.door.title" = "¿Cuándo naciste exactamente?";
 "age.door.body" = "La app es solo para mayores de 18 años. Con tu año de nacimiento cuenta el día exacto.";
 "age.locked.body" = "La app se abrirá el día que cumplas 18 años. Tu fecha de nacimiento está solo en este iPhone; si borras la app, desaparece.";
+"profile.missing.intent" = "Indica qué buscas";

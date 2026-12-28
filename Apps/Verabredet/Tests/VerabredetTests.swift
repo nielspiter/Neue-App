@@ -225,7 +225,7 @@ final class WelcomeTests: XCTestCase {
         XCTAssertTrue(defaults.bool(forKey: Prefs.welcomeKey))
         Welcome.again(defaults)
         XCTAssertFalse(defaults.bool(forKey: Prefs.welcomeKey))
-        XCTAssertEqual(AppRecipe.questions.map(\.id), ["birthYear", "city", "seeking", "intent"])
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["birthYear", "city", "seeking"])
     }
 
     /// Name, Partnersuche und „alles Beispiele“ stehen in jeder Sprache da.
@@ -353,6 +353,7 @@ private func readyProfile(photos: [String] = []) -> MyProfile {
     p.firstName = "Alex"
     p.birthDate = Date(timeIntervalSince1970: 500_000_000)
     p.photoFiles = photos
+    p.intent = .serious
     return p
 }
 
@@ -720,9 +721,9 @@ final class ServiceTests: XCTestCase {
 
     func testOnboardingAnswersAreApplied() {
         let service = SampleDatingService(storeURL: nil)
-        service.applyOnboarding(cityID: "berlin", intent: "open", seeking: "men")
+        service.applyOnboarding(cityID: "berlin", seeking: "men")
         XCTAssertEqual(service.me.cityID, "berlin")
-        XCTAssertEqual(service.me.intent, .open)
+        XCTAssertNil(service.me.intent, "Nicht gefragt, also nichts behauptet")
         XCTAssertEqual(service.filter.seeking, .men)
         XCTAssertNil(service.me.birthDate, "Aus dem Jahr allein entsteht kein Geburtsdatum")
     }
@@ -1027,7 +1028,8 @@ final class DataAndTextTests: XCTestCase {
         me.birthDate = Fixed.date(1990, 6, 15)
         let values = OnboardingSync.values(me: me, filter: PlanFilter(seeking: .men), calendar: Fixed.calendar)
         let new = try XCTUnwrap(OnboardingSync.updated(first, with: values))
-        XCTAssertEqual(new.values, ["birthYear": "1990", "city": "berlin", "seeking": "men", "intent": "open", "welcome": "x"])
+        XCTAssertEqual(new.values, ["birthYear": "1990", "city": "berlin", "seeking": "men", "welcome": "x"], "Die Absicht steht nur im Steckbrief")
+        XCTAssertEqual(me.intent, .open)
         XCTAssertNil(OnboardingSync.updated(new, with: values), "Nichts geändert, nichts zu sichern")
         XCTAssertNil(OnboardingSync.updated(OnboardingAnswers(values: ["city": "berlin"]), with: values), "Fragebogen noch nicht fertig")
     }
@@ -1063,7 +1065,7 @@ final class DataAndTextTests: XCTestCase {
     func testSampleApplicantsSkipBlockedPeopleFirst() throws {
         let now = Date()
         let service = readyService(now: now)
-        service.applyOnboarding(cityID: "berlin", intent: nil, seeking: "women")
+        service.applyOnboarding(cityID: "berlin", seeking: "women")
         service.block(personID: SampleContent.lena)
         service.block(personID: SampleContent.paula)
         let plan = try service.propose(what: "Museum", start: now.addingTimeInterval(86_400), district: "Mitte", plus: false, now: now)

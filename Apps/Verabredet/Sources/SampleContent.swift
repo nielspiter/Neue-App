@@ -167,6 +167,7 @@ enum SampleContent {
         // 37 Jahre alt, auch wenn das echte Datum des Geräts ein paar Wochen früher liegt.
         s.me.birthDate = Calendar.current.date(byAdding: .day, value: -100, to: Calendar.current.date(byAdding: .year, value: -37, to: now) ?? now)
         s.me.job = T("demo.job")
+        s.me.intent = .serious
         s.me.sentences = (1...3).map { T("demo.\($0)") }
         if withMeeting { seedMeeting(into: &s, meID: meID, now: now) }
         if withApplication, let plan = s.plans.first(where: { $0.ownerID == sophie }) {

@@ -93,7 +93,7 @@ struct ProfileView: View {
 
     // MARK: Inhalt
 
-    /// Was außer Fotos noch fehlt (Vorname, Geburtsdatum, Sätze). Fehlende Fotos stehen groß unter den Kreisen.
+    /// Was außer Fotos noch fehlt (Vorname, Geburtsdatum, Sätze, Absicht). Fehlende Fotos stehen groß unter den Kreisen.
     @ViewBuilder
     private var missingHints: some View {
         let missing = me.missing(now: nav.now).filter { $0 != "profile.missing.photos" }
@@ -481,6 +481,8 @@ struct ProfileEditView: View {
     @State private var profile: MyProfile
     /// Gesetzt, wenn Vorname und Geburtsdatum gerade gebraucht werden (Plan veröffentlichen, Anfrage senden).
     private let hint: String?
+    /// Für Plan und Anfrage muss auch gewählt sein, was man sucht.
+    private let needsIntent: Bool
     private let onSave: (MyProfile) -> Void
     private let original: MyProfile
     /// Startwert, den die App nach „Geburtsdatum wählen“ gezeigt hat.
@@ -493,10 +495,11 @@ struct ProfileEditView: View {
     /// Vorname, nach dem gerade gefragt wird, weil dahinter ein Nachname stehen könnte.
     @State private var askingName: String?
 
-    init(profile: MyProfile, hint: String? = nil, onSave: @escaping (MyProfile) -> Void) {
+    init(profile: MyProfile, hint: String? = nil, needsIntent: Bool = false, onSave: @escaping (MyProfile) -> Void) {
         _profile = State(initialValue: profile)
         original = profile
         self.hint = hint
+        self.needsIntent = needsIntent
         self.onSave = onSave
     }
 
@@ -641,7 +644,7 @@ struct ProfileEditView: View {
         clean.firstName = String(profile.firstName.trimmingCharacters(in: .whitespaces).prefix(30))
         clean.job = String(profile.job.trimmingCharacters(in: .whitespaces).prefix(40))
         clean.sentences = profile.sentences.map { $0.trimmingCharacters(in: .whitespaces) }
-        if hint != nil, !clean.isReady() {
+        if hint != nil, !(needsIntent ? clean.canMeet() : clean.isReady()) {
             error = hint
             return
         }

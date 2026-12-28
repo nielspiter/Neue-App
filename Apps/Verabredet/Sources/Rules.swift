@@ -463,27 +463,28 @@ enum Overlap {
     static func overlaps(_ a: DateInterval, _ b: DateInterval) -> Bool { a.start < b.end && b.start < a.end }
 }
 
-/// „Begrüßung neu starten“ zeigt die heutigen Werte, nicht die Antworten vom ersten Tag: Ändert man Stadt, Absicht, „Wen“ oder
+/// „Begrüßung neu starten“ zeigt die heutigen Werte, nicht die Antworten vom ersten Tag: Ändert man Stadt, „Wen“ oder
 /// Geburtsdatum in der App, ziehen die gespeicherten Antworten des Fragebogens mit.
 enum OnboardingSync {
     struct Values: Equatable {
         let city: String
-        let intent: String
         let seeking: String
         let birthYear: Int?
     }
 
     static func values(me: MyProfile, filter: PlanFilter, calendar: Calendar = .current) -> Values {
-        Values(city: me.cityID, intent: me.intent.rawValue, seeking: filter.seeking.rawValue,
+        Values(city: me.cityID, seeking: filter.seeking.rawValue,
                birthYear: me.birthDate.map { calendar.component(.year, from: $0) })
     }
 
     /// `nil` = nichts zu sichern: Der Fragebogen ist noch nicht fertig beantwortet (oder gerade gelöscht), oder alles stimmt schon.
     static func updated(_ answers: OnboardingAnswers, with values: Values) -> OnboardingAnswers? {
-        guard answers["intent"] != nil else { return nil }
+        // „Wen“ ist die letzte Frage.
+        guard answers["seeking"] != nil else { return nil }
         var new = answers
         new["city"] = values.city
-        new["intent"] = values.intent
+        // Frühere Fassungen fragten auch nach der Absicht. Sie steht jetzt nur im Steckbrief.
+        new["intent"] = nil
         new["seeking"] = values.seeking
         if let year = values.birthYear { new["birthYear"] = String(year) }
         return new == answers ? nil : new

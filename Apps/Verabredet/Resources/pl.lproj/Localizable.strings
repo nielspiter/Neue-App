@@ -153,7 +153,7 @@
 "edit.job.placeholder" = "opcjonalnie";
 "edit.name" = "Imię";
 "edit.name.footer" = "Prosimy tylko o imię. Tak pojawi się przy planach i prośbach.";
-"edit.needed" = "Do planów i próśb potrzebne są imię i data urodzenia. Potem można kontynuować, tekst zostaje.";
+"edit.needed" = "Do planów i próśb potrzebne są imię, data urodzenia i to, czego szukasz. Potem można kontynuować, tekst zostaje.";
 "edit.name.ask.title" = "Tylko imię?";
 "edit.name.ask" = "Inni zobaczą „%@” dokładnie tak. Jeśli jest tu nazwisko, lepiej je usunąć.";
 "edit.name.askYes" = "To moje imię";
@@ -187,9 +187,7 @@
 "intent.line.open" = "otwarcie na to, co będzie";
 "intent.line.serious" = "szuka czegoś poważnego";
 "intent.open" = "otwarcie";
-"intent.open.sub" = "Najpierw poznać się, potem zobaczymy.";
 "intent.serious" = "na poważnie";
-"intent.serious.sub" = "Szukam związku.";
 "me.blocked" = "Zablokowane osoby";
 "me.datasheet" = "Co jest na iPhonie";
 "me.edit" = "Edytuj";
@@ -396,7 +394,6 @@
 "q.city.sub" = "Widzisz plany ze swojego miasta. Są przykłady dla Wiednia i Berlina.";
 "q.city.title" = "Gdzie się spotykasz?";
 "q.finish" = "Do tygodnia";
-"q.intent.title" = "Czego szukasz?";
 "q.seeking.sub" = "Tydzień pokazuje pasujące plany. Można to zmienić w filtrze.";
 "q.seeking.title" = "Kogo chcesz poznać?";
 "quote" = "„%@”";
@@ -593,3 +590,4 @@
 "age.door.title" = "Jaka jest dokładna data urodzenia?";
 "age.door.body" = "Aplikacja jest dopiero od 18 lat. Przy tym roku urodzenia liczy się dokładny dzień.";
 "age.locked.body" = "Aplikacja otworzy się w dniu 18. urodzin. Data urodzenia jest tylko na tym iPhonie; po usunięciu aplikacji znika.";
+"profile.missing.intent" = "Podaj, czego szukasz";

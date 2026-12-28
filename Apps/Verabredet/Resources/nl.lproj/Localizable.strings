@@ -153,7 +153,7 @@
 "edit.job.placeholder" = "optioneel";
 "edit.name" = "Voornaam";
 "edit.name.footer" = "Alleen je voornaam, graag. Zo staat die bij je plannen en verzoeken.";
-"edit.needed" = "Voor plannen en verzoeken zijn je voornaam en geboortedatum nodig. Daarna ga je verder, je tekst blijft staan.";
+"edit.needed" = "Voor plannen en verzoeken zijn je voornaam, je geboortedatum en wat je zoekt nodig. Daarna ga je verder, je tekst blijft staan.";
 "edit.name.ask.title" = "Alleen de voornaam?";
 "edit.name.ask" = "Anderen zouden ‘%@’ precies zo zien. Staat er een achternaam bij, laat die dan liever weg.";
 "edit.name.askYes" = "Dit is mijn voornaam";
@@ -187,9 +187,7 @@
 "intent.line.open" = "laat het nog open";
 "intent.line.serious" = "zoekt iets serieus";
 "intent.open" = "open";
-"intent.open.sub" = "Eerst kennismaken, dan zien we wel.";
 "intent.serious" = "serieus";
-"intent.serious.sub" = "Ik zoek een relatie.";
 "me.blocked" = "Geblokkeerde personen";
 "me.datasheet" = "Wat er op de iPhone staat";
 "me.edit" = "Bewerken";
@@ -396,7 +394,6 @@
 "q.city.sub" = "Je ziet plannen uit je stad. Er zijn voorbeelden voor Wenen en Berlijn.";
 "q.city.title" = "Waar spreek je af?";
 "q.finish" = "Naar deze week";
-"q.intent.title" = "Wat zoek je?";
 "q.seeking.sub" = "De week toont passende plannen. Je kunt dit in het filter wijzigen.";
 "q.seeking.title" = "Wie wil je ontmoeten?";
 "quote" = "“%@”";
@@ -593,3 +590,4 @@
 "age.door.title" = "Wanneer ben je precies geboren?";
 "age.door.body" = "De app is pas vanaf 18 jaar. Bij jouw geboortejaar telt de precieze dag.";
 "age.locked.body" = "De app gaat open op je 18e verjaardag. Je geboortedatum staat alleen op deze iPhone; verwijder je de app, dan is die weg.";
+"profile.missing.intent" = "Geef aan wat je zoekt";

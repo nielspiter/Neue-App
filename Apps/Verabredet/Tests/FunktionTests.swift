@@ -38,6 +38,7 @@ private func adult(photos: [String] = []) -> MyProfile {
     p.firstName = "Alex"
     p.birthDate = Clock.date(1990, 6, 15)
     p.photoFiles = photos
+    p.intent = .serious
     return p
 }
 
@@ -390,5 +391,68 @@ final class PhotoCheckTests: XCTestCase {
             let table = CoreWording.strings(in: .main, language: code)
             for key in ["advice.demo", "check.demo.photos"] { XCTAssertFalse(table[key]?.isEmpty ?? true, "\(code) \(key)") }
         }
+    }
+}
+
+/// FM2: Der Einstieg fragt nur, was die erste Woche ändert. Was man sucht, steht im Steckbrief und ist vor Plan und Anfrage Pflicht.
+@MainActor
+final class IntentAfterStartTests: XCTestCase {
+    func testStartAsksThreeQuestions() {
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["birthYear", "city", "seeking"])
+    }
+
+    func testProfileClaimsNothingBeforeTheChoice() {
+        var me = adult()
+        me.intent = nil
+        XCTAssertEqual(me.about, "Wien")
+        XCTAssertTrue(me.missing(now: Clock.date(2026, 12, 28)).contains("profile.missing.intent"))
+        me.intent = .open
+        XCTAssertEqual(me.about, "Wien, " + T("intent.line.open"))
+        XCTAssertFalse(me.missing(now: Clock.date(2026, 12, 28)).contains("profile.missing.intent"))
+    }
+
+    func testChoiceIsNeededBeforePlanAndRequestAndCanBeChanged() throws {
+        let now = Date()
+        let service = SampleDatingService(storeURL: nil, now: now)
+        var me = adult()
+        me.intent = nil
+        service.saveProfile(me)
+        let other = try XCTUnwrap(service.weekPlans(now: now, cityID: "wien").first)
+        XCTAssertThrowsError(try service.apply(to: other.id, sentence: "Ich bin gern dabei.", plus: false, now: now)) {
+            XCTAssertEqual($0 as? DatingError, .profileIncomplete)
+        }
+        XCTAssertThrowsError(try service.propose(what: "Museum", start: now.addingTimeInterval(86_400), district: "Wieden", plus: false, now: now)) {
+            XCTAssertEqual($0 as? DatingError, .profileIncomplete)
+        }
+        XCTAssertTrue(service.applications.isEmpty && service.myPlans.isEmpty)
+        // Über „Bearbeiten“ wählen, dann geht beides; später ist es dort änderbar.
+        me.intent = .open
+        service.saveBasics(me)
+        try service.apply(to: other.id, sentence: "Ich bin gern dabei.", plus: false, now: now)
+        try service.propose(what: "Museum", start: now.addingTimeInterval(86_400), district: "Wieden", plus: false, now: now)
+        me.intent = .serious
+        service.saveBasics(me)
+        XCTAssertEqual(service.me.intent, .serious)
+    }
+
+    /// Gespeichertes aus früheren Fassungen lädt weiter: Eine gewählte Absicht bleibt, auch nach „Begrüßung neu starten“.
+    func testStoredChoiceOfEarlierVersionsStays() throws {
+        let old = Data(#"{"firstName":"Alex","cityID":"wien","job":"","sentences":["","",""],"intent":"open","photoFiles":[],"advice":[]}"#.utf8)
+        let me = try JSONDecoder().decode(MyProfile.self, from: old)
+        XCTAssertEqual(me.intent, .open)
+        let service = SampleDatingService(storeURL: nil)
+        service.saveProfile(me)
+        service.applyOnboarding(cityID: "berlin", seeking: "women")
+        XCTAssertEqual(service.me.intent, .open)
+    }
+
+    /// Update mitten im Fragebogen: Dort stand „ernst gemeint“ schon gespeichert, obwohl niemand es gewählt hatte.
+    func testOldPresetDoesNotCountAsChosen() throws {
+        let old = Data(#"{"firstName":"","cityID":"wien","job":"","sentences":["","",""],"intent":"serious","photoFiles":[],"advice":[]}"#.utf8)
+        let service = SampleDatingService(storeURL: nil)
+        service.saveProfile(try JSONDecoder().decode(MyProfile.self, from: old))
+        service.applyOnboarding(cityID: "berlin", seeking: "women")
+        XCTAssertNil(service.me.intent)
+        XCTAssertEqual(service.me.cityID, "berlin")
     }
 }

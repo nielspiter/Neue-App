@@ -19,7 +19,7 @@ Entscheidungsweg: `koordination/entscheidungen/partnersuche.md` (cznay1).
 | Sprachen | 8 Sprachen + Sprachwahl im Profil | Inhaber 14.12. | – | `Resources/*.lproj` |
 
 ## 1 Begrüßung / Fragebogen – `docs/screenshots/Verabredet-1-begruessung.jpg`
-- **Ziel:** in 4 Schritten verstehen, was anders ist, Alter (ab 18) bestätigen, Stadt und Absicht (ernst/offen) wählen.
+- **Ziel:** in 3 Fragen Alter (ab 18) bestätigen, Stadt und „wen“ wählen. Die Absicht (ernst/offen) wählt man im Steckbrief, spätestens vor dem ersten Plan oder der ersten Anfrage; bis dahin steht dort nichts dazu.
 - **Warum so:** Kern-Fragebogen (`OnboardingFlow`), Altersgrenze ist Pflicht (P9, Jugendschutz); Tinder fragt erst Konto, dann Fotos – bei uns zuerst der Unterschied, damit niemand einen Kartenstapel erwartet. Annahme: Wien und Berlin reichen für den Start.
 - **Alternativen:** Sofort in die Woche mit Beispiel-Plänen und Fragen erst beim ersten Bewerben (schneller, aber Alter muss vorher geprüft sein); Video-Einstieg wie Hinge.
 - **Vorbereitet:** Fragen in `Recipe.questions` – Reihenfolge und Texte ohne Bildschirm-Code änderbar.

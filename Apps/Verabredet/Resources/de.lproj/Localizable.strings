@@ -153,7 +153,7 @@
 "edit.job.placeholder" = "freiwillig";
 "edit.name" = "Vorname";
 "edit.name.footer" = "Bitte nur den Vornamen. So steht er an Ihren Plänen und Anfragen.";
-"edit.needed" = "Für Pläne und Anfragen braucht es Ihren Vornamen und Ihr Geburtsdatum. Danach geht es weiter, Ihr Text bleibt stehen.";
+"edit.needed" = "Für Pläne und Anfragen braucht es Ihren Vornamen, Ihr Geburtsdatum und was Sie suchen. Danach geht es weiter, Ihr Text bleibt stehen.";
 "edit.name.ask.title" = "Nur der Vorname?";
 "edit.name.ask" = "Andere würden „%@“ so sehen. Falls ein Nachname dabei ist, lassen Sie ihn besser weg.";
 "edit.name.askYes" = "Das ist mein Vorname";
@@ -187,9 +187,7 @@
 "intent.line.open" = "lässt es offen";
 "intent.line.serious" = "sucht etwas Ernstes";
 "intent.open" = "offen";
-"intent.open.sub" = "Erst kennenlernen, dann sehen.";
 "intent.serious" = "ernst gemeint";
-"intent.serious.sub" = "Ich suche eine Beziehung.";
 "me.blocked" = "Blockierte Personen";
 "me.datasheet" = "Was auf dem iPhone liegt";
 "me.edit" = "Bearbeiten";
@@ -396,7 +394,6 @@
 "q.city.sub" = "Sie sehen Pläne aus Ihrer Stadt. Beispiele gibt es für Wien und Berlin.";
 "q.city.title" = "Wo treffen Sie sich?";
 "q.finish" = "Zur Woche";
-"q.intent.title" = "Was suchen Sie?";
 "q.seeking.sub" = "Die Woche zeigt passende Pläne. Im Filter änderbar.";
 "q.seeking.title" = "Wen möchten Sie treffen?";
 "quote" = "„%@“";
@@ -593,3 +590,4 @@
 "age.door.title" = "Wann genau sind Sie geboren?";
 "age.door.body" = "Die App ist erst ab 18. Bei Ihrem Geburtsjahr zählt dafür der genaue Tag.";
 "age.locked.body" = "An Ihrem 18. Geburtstag öffnet sich die App. Ihr Geburtsdatum liegt nur auf diesem iPhone; wenn Sie die App löschen, ist es weg.";
+"profile.missing.intent" = "Angeben, was Sie suchen";

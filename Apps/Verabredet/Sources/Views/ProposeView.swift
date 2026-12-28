@@ -90,7 +90,7 @@ struct ProposeView: View {
         .paperBackground()
         .paywallCover($showPaywall)
         .sheet(isPresented: $showEdit) {
-            ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveBasics($0) }
+            ProfileEditView(profile: dating.me, hint: T("edit.needed"), needsIntent: true) { dating.saveBasics($0) }
         }
         #if DEBUG
         .onAppear(perform: prepareScreenshot)

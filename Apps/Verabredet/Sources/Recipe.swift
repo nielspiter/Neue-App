@@ -102,7 +102,8 @@ enum AppRecipe {
         )
     }
 
-    /// Die erste Seite („Erst der Plan, dann die Person.“) kommt davor, siehe `WelcomePage`.
+    /// Die erste Seite („Erst der Plan, dann die Person.“) kommt davor, siehe `WelcomePage`. Nur Fragen, die die erste Woche ändern:
+    /// Was man sucht, wählt man im Steckbrief, spätestens vor dem ersten Plan oder der ersten Anfrage (`MyProfile.canMeet`).
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(id: "birthYear", title: T("q.age.title"), subtitle: T("q.age.sub"), kind: .birthYear),
@@ -113,13 +114,6 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "seeking", title: T("q.seeking.title"), subtitle: T("q.seeking.sub"),
                 kind: .choice(Seeking.allCases.map { OnboardingOption($0.rawValue, title: T($0.titleKey)) })
-            ),
-            OnboardingQuestion(
-                id: "intent", title: T("q.intent.title"),
-                kind: .choice([
-                    OnboardingOption(Intent.serious.rawValue, title: T("intent.serious"), subtitle: T("intent.serious.sub")),
-                    OnboardingOption(Intent.open.rawValue, title: T("intent.open"), subtitle: T("intent.open.sub"))
-                ])
             )
         ]
     }

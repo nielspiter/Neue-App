@@ -282,7 +282,8 @@ struct MyProfile: Codable, Equatable {
     var cityID: String = Cities.vienna.id
     var job: String = ""
     var sentences: [String] = ["", "", ""]
-    var intent: Intent = .serious
+    /// `nil` = noch nicht gewählt. Dann sagt der Steckbrief dazu nichts, statt etwas zu behaupten.
+    var intent: Intent?
     var photoFiles: [String] = []
     var verification: Verification?
     var advice: [StoredAdvice] = []
@@ -301,13 +302,27 @@ struct MyProfile: Codable, Equatable {
             out.append("profile.missing.birth")
         }
         if sentences.filter({ !$0.trimmingCharacters(in: .whitespaces).isEmpty }).count < 3 { out.append("profile.missing.sentences") }
+        if intent == nil { out.append("profile.missing.intent") }
         return out
     }
 
-    /// Vorname und Volljährigkeit: ohne beides kein Plan und keine Anfrage.
+    /// Vorname und Volljährigkeit: ohne beides keine Foto-Prüfung, keine Zusage und kein Gespräch.
     func isReady(now: Date = .now, calendar: Calendar = .current) -> Bool {
         guard let birthDate, AgeRule.isAdult(birthDate: birthDate, now: now, calendar: calendar) else { return false }
         return !firstName.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Für einen Plan oder eine Anfrage muss auch gewählt sein, was man sucht: Andere lesen es im Steckbrief.
+    func canMeet(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        isReady(now: now, calendar: calendar) && intent != nil
+    }
+
+    /// Noch nichts Eigenes eingetragen; Stadt und Absicht zählen nicht, sie kamen früher schon aus dem Fragebogen.
+    var isUntouched: Bool {
+        var blank = MyProfile()
+        blank.cityID = cityID
+        blank.intent = intent
+        return self == blank
     }
 
     /// „Daniel, 37“; ohne Vornamen „Vorname fehlt“.
@@ -330,11 +345,11 @@ struct MyProfile: Codable, Equatable {
     /// So viele Fotos fehlen noch bis zum vollständigen Steckbrief.
     var missingPhotos: Int { max(0, Self.minPhotos - photoFiles.count) }
 
-    /// „Koch in Wien, sucht etwas Ernstes“; ohne Beruf „Wien, sucht etwas Ernstes“.
+    /// „Koch in Wien, sucht etwas Ernstes“; ohne Beruf „Wien, sucht etwas Ernstes“; ohne gewählte Absicht nur „Koch in Wien“.
     var about: String {
         let city = Cities.city(cityID).name
         let job = self.job.trimmingCharacters(in: .whitespaces)
-        return [job.isEmpty ? city : T("me.jobInCity", job, city), T(intent.lineKey)].joined(separator: ", ")
+        return [job.isEmpty ? city : T("me.jobInCity", job, city), intent.map { T($0.lineKey) }].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// Die drei Sätze als ein Absatz.

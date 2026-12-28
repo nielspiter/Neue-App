@@ -341,10 +341,11 @@ final class SampleDatingService: DatingService {
         save()
     }
 
-    /// Vorname und Volljährigkeit sind Pflicht, bevor etwas ausgehängt oder geschickt wird.
+    /// Vorname, Volljährigkeit und was man sucht sind Pflicht, bevor etwas ausgehängt oder geschickt wird.
     private func requireReady(now: Date) throws {
         guard !snapshot.paused else { throw DatingError.paused }
         try requireAdult(now: now)
+        guard snapshot.me.canMeet(now: now) else { throw DatingError.profileIncomplete }
     }
 
     /// Genaues Geburtsdatum und 18 am heutigen Tag, auch für Zusage und Gespräch.
@@ -550,10 +551,11 @@ final class SampleDatingService: DatingService {
 
     func dismissDamageNotice() { recoveredFromDamage = false }
 
-    /// Stadt, Absicht und „Wen möchten Sie treffen?“ aus dem Fragebogen übernehmen.
-    func applyOnboarding(cityID: String?, intent: String?, seeking: String? = nil) {
+    /// Stadt und „Wen möchten Sie treffen?“ aus dem Fragebogen übernehmen.
+    func applyOnboarding(cityID: String?, seeking: String? = nil) {
         if let cityID, Cities.all.contains(where: { $0.id == cityID }) { snapshot.me.cityID = cityID }
-        if let intent, let value = Intent(rawValue: intent) { snapshot.me.intent = value }
+        // Frühere Fassungen speicherten vor der Antwort schon „ernst gemeint“. Im leeren Steckbrief gilt das nicht als gewählt.
+        if snapshot.me.isUntouched { snapshot.me.intent = nil }
         if let seeking, let value = Seeking(rawValue: seeking) { snapshot.filter.seeking = value }
         save()
     }
