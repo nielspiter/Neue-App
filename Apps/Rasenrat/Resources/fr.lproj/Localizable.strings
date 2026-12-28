@@ -29,7 +29,6 @@
 "mower.manual" = "Tondeuse";
 "mower.robot" = "Robot tondeuse";
 "q.promise.title" = "Sans poison, promis";
-"q.promise.sub" = "Voici comment travaille Rasenrat.";
 "q.promise.b1" = "Des moyens sans poison : à la main, une herbe plus dense, un meilleur entretien";
 "q.promise.b2" = "Aucun désherbant, aucun produit interdit";
 "q.promise.b3" = "Ton iPhone calcule les quantités et les dates, pas l’IA";
@@ -46,7 +45,6 @@
 "plan.focus.bare" = "Zones nues : regarnir au bon moment";
 "plan.focus.patches" = "Taches : trouver d’abord la cause, puis arroser, regarnir ou fertiliser";
 "plan.focus.thin" = "Gazon dense : fertiliser, scarifier, regarnir";
-"plan.nochem" = "Rasenrat ne recommande jamais de désherbant.";
 "plan.cta" = "C’est parti";
 "scan.title.lawn" = "Photographier le gazon";
 "scan.title.weed" = "Photographier la mauvaise herbe";

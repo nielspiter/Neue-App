@@ -29,7 +29,6 @@
 "mower.manual" = "Rasenmäher";
 "mower.robot" = "Mähroboter";
 "q.promise.title" = "Ohne Gift, versprochen";
-"q.promise.sub" = "So arbeitet Rasenrat.";
 "q.promise.b1" = "Wege ohne Gift: von Hand, mit dichterem Gras und besserer Pflege";
 "q.promise.b2" = "Keine Unkrautvernichter, keine verbotenen Mittel";
 "q.promise.b3" = "Mengen und Termine rechnet dein iPhone, nicht die KI";
@@ -46,7 +45,6 @@
 "plan.focus.bare" = "Kahle Stellen: zur richtigen Zeit nachsäen";
 "plan.focus.patches" = "Flecken: erst die Ursache finden, dann wässern, nachsäen oder düngen";
 "plan.focus.thin" = "Dichter Rasen: düngen, vertikutieren, nachsäen";
-"plan.nochem" = "Rasenrat empfiehlt nie Unkrautvernichter.";
 "plan.cta" = "Los geht’s";
 "scan.title.lawn" = "Rasen fotografieren";
 "scan.title.weed" = "Unkraut fotografieren";

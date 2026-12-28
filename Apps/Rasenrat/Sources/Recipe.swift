@@ -82,6 +82,9 @@ enum AppRecipe {
             consentNote: T("consent.note"),
             // Nachfotos einer gespeicherten Stelle bleiben gratis, auch wenn die Gratis-Prüfungen verbraucht sind.
             isFreeOfCharge: isFollowUp,
+            // Ein Foto vom Rasen reicht: Es wird gleich ausgewertet, ein unscharfes meldet vorher das iPhone. Nahaufnahme und
+            // Problemstelle gibt es über „Weitere Fotos“. Fürs Unkraut helfen Blatt und Wuchsform, dort bleibt der Ablauf.
+            autoAnalyzeAfterFirstShot: mode == .lawn,
             // Datenblatt (APP.md): nur was die Auswertung braucht. Kein Standort, kein Stellen-Name, keine Sorgen und
             // kein früheres Ergebnis, damit nichts das Urteil färbt; den Vergleich rechnet das Gerät.
             context: {
@@ -119,6 +122,8 @@ enum AppRecipe {
         return names[max(0, min(11, month - 1))]
     }
 
+    static var promises: [String] { ["q.promise.b1", "q.promise.b2", "q.promise.b3"].map { T($0) } }
+
     static let badges: [Badge] = [
         Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "camera.macro"),
         Badge(id: "first_weed", title: T("badge.first_weed"), detail: T("badge.first_weed.d"), systemImage: "leaf.fill"),
@@ -128,6 +133,7 @@ enum AppRecipe {
         Badge(id: "season", title: T("badge.season"), detail: T("badge.season.d"), systemImage: "calendar")
     ]
 
+    /// Nur Fragen, deren Antwort Plan oder Menge ändert. Die Zusagen stehen auf der Planseite (`promises`).
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -165,10 +171,6 @@ enum AppRecipe {
                     OnboardingOption($0.rawValue, title: T("climate.\($0.rawValue)"), subtitle: T("climate.\($0.rawValue).sub"),
                                      systemImage: $0 == .mild ? "sun.max.fill" : ($0 == .cold ? "snowflake" : "cloud.sun.fill"))
                 })
-            ),
-            OnboardingQuestion(
-                id: "promise", title: T("q.promise.title"), subtitle: T("q.promise.sub"),
-                kind: .info(systemImage: "hand.raised.fill", bullets: [T("q.promise.b1"), T("q.promise.b2"), T("q.promise.b3")])
             )
         ]
     }

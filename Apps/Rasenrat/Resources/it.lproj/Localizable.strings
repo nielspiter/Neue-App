@@ -29,7 +29,6 @@
 "mower.manual" = "Tosaerba";
 "mower.robot" = "Robot tosaerba";
 "q.promise.title" = "Senza veleni, promesso";
-"q.promise.sub" = "Ecco come lavora Rasenrat.";
 "q.promise.b1" = "Senza veleni: a mano, con erba più fitta e cure migliori";
 "q.promise.b2" = "Nessun diserbante, nessun prodotto vietato";
 "q.promise.b3" = "Quantità e date le calcola il tuo iPhone, non l’IA";
@@ -46,7 +45,6 @@
 "plan.focus.bare" = "Zone spoglie: riseminare al momento giusto";
 "plan.focus.patches" = "Macchie: prima trovare la causa, poi annaffiare, riseminare o concimare";
 "plan.focus.thin" = "Prato fitto: concimare, arieggiare, riseminare";
-"plan.nochem" = "Rasenrat non consiglia mai diserbanti.";
 "plan.cta" = "Si parte";
 "scan.title.lawn" = "Fotografa il prato";
 "scan.title.weed" = "Fotografa l’erbaccia";

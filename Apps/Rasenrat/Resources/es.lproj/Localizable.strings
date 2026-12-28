@@ -29,7 +29,6 @@
 "mower.manual" = "Cortacésped";
 "mower.robot" = "Robot cortacésped";
 "q.promise.title" = "Sin venenos, prometido";
-"q.promise.sub" = "Así trabaja Rasenrat.";
 "q.promise.b1" = "Sin venenos: a mano, con hierba más densa y mejores cuidados";
 "q.promise.b2" = "Sin herbicidas ni productos prohibidos";
 "q.promise.b3" = "Las cantidades y fechas las calcula tu iPhone, no la IA";
@@ -46,7 +45,6 @@
 "plan.focus.bare" = "Calvas: resembrar en el momento adecuado";
 "plan.focus.patches" = "Manchas: primero encontrar la causa, luego regar, resembrar o abonar";
 "plan.focus.thin" = "Césped denso: abonar, escarificar, resembrar";
-"plan.nochem" = "Rasenrat nunca recomienda herbicidas.";
 "plan.cta" = "Vamos";
 "scan.title.lawn" = "Fotografiar el césped";
 "scan.title.weed" = "Fotografiar la mala hierba";

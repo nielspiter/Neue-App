@@ -268,6 +268,26 @@ final class RasenratTests: XCTestCase {
         XCTAssertThrowsError(try Backup.decode(Data(#"{"app":"andere","version":1,"created":"2026-01-01T00:00:00Z","answers":{},"checks":[],"marks":[],"entries":[],"packValues":{}}"#.utf8)))
     }
 
+    /// Rasen: gleich auswerten, zwei weitere Fotos bleiben möglich. Unkraut: erst Blatt und Wuchsform.
+    func testLawnPhotoIsJudgedAtOnce() {
+        for isFollowUp in [false, true] {
+            let lawn = AppRecipe.scanConfig(mode: .lawn, profile: profile(), isFollowUp: isFollowUp)
+            XCTAssertTrue(lawn.autoAnalyzeAfterFirstShot)
+            XCTAssertTrue(lawn.checksPhotoQuality, "Ein unscharfes Foto darf nicht ungefragt losgehen")
+            XCTAssertEqual(lawn.extraShots.count, 2)
+        }
+        let weed = AppRecipe.scanConfig(mode: .weed, profile: profile(), isFollowUp: false)
+        XCTAssertFalse(weed.autoAnalyzeAfterFirstShot)
+        XCTAssertEqual(weed.extraShots.count, 2)
+    }
+
+    /// Jede Seite des Fragebogens stellt eine Frage; die Zusagen sind übersetzt und stehen auf der Planseite.
+    func testQuestionnaireHasNoPageWithoutAQuestion() {
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["use", "sun", "worries", "area", "climate"])
+        XCTAssertEqual(AppRecipe.promises.count, 3)
+        XCTAssertTrue(AppRecipe.promises.allSatisfy { !$0.isEmpty && !$0.hasPrefix("q.promise") })
+    }
+
     func testTaskIDFromMarkKey() {
         XCTAssertEqual(CareMark.taskID(of: CareMark.key("feed_spring", 2026)), "feed_spring")
         XCTAssertEqual(CareMark.taskID(of: CareMark.key("last_mow", 2027)), "last_mow")

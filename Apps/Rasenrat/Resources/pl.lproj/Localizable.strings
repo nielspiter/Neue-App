@@ -29,7 +29,6 @@
 "mower.manual" = "Kosiarka";
 "mower.robot" = "Robot koszący";
 "q.promise.title" = "Bez trucizn, obiecujemy";
-"q.promise.sub" = "Tak pracuje Rasenrat.";
 "q.promise.b1" = "Sposoby bez trucizn: ręcznie, gęstszą trawą i lepszą pielęgnacją";
 "q.promise.b2" = "Żadnych środków chwastobójczych ani zakazanych";
 "q.promise.b3" = "Ilości i terminy oblicza twój iPhone, nie AI";
@@ -46,7 +45,6 @@
 "plan.focus.bare" = "Łyse miejsca: dosiać we właściwym czasie";
 "plan.focus.patches" = "Plamy: najpierw znaleźć przyczynę, potem podlać, dosiać lub nawieźć";
 "plan.focus.thin" = "Gęsty trawnik: nawozić, wertykulować, dosiewać";
-"plan.nochem" = "Rasenrat nigdy nie poleca środków chwastobójczych.";
 "plan.cta" = "Zaczynamy";
 "scan.title.lawn" = "Sfotografuj trawnik";
 "scan.title.weed" = "Sfotografuj chwast";

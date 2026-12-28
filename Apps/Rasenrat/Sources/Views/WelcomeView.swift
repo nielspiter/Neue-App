@@ -42,7 +42,7 @@ struct AppRoot: View {
     }
 }
 
-/// Über dem Fragebogen: Mit jeder beantworteten Frage mäht der Mäher ein Stück weiter. Die Zahl dazu („3 von 6“) schreibt der Kern.
+/// Über dem Fragebogen: Mit jeder beantworteten Frage mäht der Mäher ein Stück weiter. Die Zahl dazu („3 von 5“) schreibt der Kern.
 struct QuestionStrip: View {
     let count: Int
     /// Schlüssel wie im Kern: die Frage, bei der man gerade ist.

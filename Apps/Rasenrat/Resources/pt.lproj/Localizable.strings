@@ -29,7 +29,6 @@
 "mower.manual" = "Corta-relva";
 "mower.robot" = "Robô corta-relva";
 "q.promise.title" = "Sem venenos, prometido";
-"q.promise.sub" = "É assim que o Rasenrat trabalha.";
 "q.promise.b1" = "Sem venenos: à mão, com relva mais densa e melhores cuidados";
 "q.promise.b2" = "Sem herbicidas nem produtos proibidos";
 "q.promise.b3" = "As quantidades e as datas são calculadas pelo teu iPhone, não pela IA";
@@ -46,7 +45,6 @@
 "plan.focus.bare" = "Zonas despidas: ressemear na altura certa";
 "plan.focus.patches" = "Manchas: primeiro encontrar a causa, depois regar, ressemear ou adubar";
 "plan.focus.thin" = "Relvado denso: adubar, escarificar, ressemear";
-"plan.nochem" = "O Rasenrat nunca recomenda herbicidas.";
 "plan.cta" = "Vamos lá";
 "scan.title.lawn" = "Fotografar o relvado";
 "scan.title.weed" = "Fotografar a infestante";

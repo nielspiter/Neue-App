@@ -29,7 +29,6 @@
 "mower.manual" = "Lawn mower";
 "mower.robot" = "Robotic mower";
 "q.promise.title" = "No chemicals, promised";
-"q.promise.sub" = "This is how Rasenrat works.";
 "q.promise.b1" = "Ways without chemicals: by hand, with denser grass and better care";
 "q.promise.b2" = "No weed killers, no banned products";
 "q.promise.b3" = "Your iPhone calculates amounts and dates, not the AI";
@@ -46,7 +45,6 @@
 "plan.focus.bare" = "Bare patches: overseed at the right time";
 "plan.focus.patches" = "Patches: find the cause first, then water, overseed or feed";
 "plan.focus.thin" = "Denser lawn: feed, scarify, overseed";
-"plan.nochem" = "Rasenrat never recommends weed killers.";
 "plan.cta" = "Let’s go";
 "scan.title.lawn" = "Photograph your lawn";
 "scan.title.weed" = "Photograph the weed";

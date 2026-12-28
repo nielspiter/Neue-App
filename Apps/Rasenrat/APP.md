@@ -46,7 +46,8 @@ benutzen wollen oder dürfen.
 
 ## Datenblatt (was das Gerät verlässt)
 Gespeichert wird nur auf dem iPhone. Zur Auswertung werden nur Foto und die hier genannten Angaben übertragen,
-und nur nach der Zustimmung (Kern) und nur wenn der Nutzer auf „Auswerten“ tippt.
+und nur nach der Zustimmung (Kern). Das Rasen-Foto geht nach dem Auslösen gleich hinaus, wenn die Prüfung auf dem iPhone
+es nicht als unscharf oder zu dunkel meldet; bei weiteren Fotos und beim Unkraut erst, wenn der Nutzer auf „Auswerten“ tippt.
 
 | Feld | Wann | An wen | Wozu |
 |---|---|---|---|

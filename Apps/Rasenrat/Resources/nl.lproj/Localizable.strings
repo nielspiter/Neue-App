@@ -29,7 +29,6 @@
 "mower.manual" = "Grasmaaier";
 "mower.robot" = "Robotmaaier";
 "q.promise.title" = "Zonder gif, beloofd";
-"q.promise.sub" = "Zo werkt Rasenrat.";
 "q.promise.b1" = "Manieren zonder gif: met de hand, met dichter gras en betere verzorging";
 "q.promise.b2" = "Geen onkruidverdelgers, geen verboden middelen";
 "q.promise.b3" = "Hoeveelheden en data berekent je iPhone, niet de AI";
@@ -46,7 +45,6 @@
 "plan.focus.bare" = "Kale plekken: op het juiste moment doorzaaien";
 "plan.focus.patches" = "Vlekken: eerst de oorzaak vinden, dan water geven, doorzaaien of bemesten";
 "plan.focus.thin" = "Dicht gazon: bemesten, verticuteren, doorzaaien";
-"plan.nochem" = "Rasenrat raadt nooit onkruidverdelgers aan.";
 "plan.cta" = "Aan de slag";
 "scan.title.lawn" = "Gazon fotograferen";
 "scan.title.weed" = "Onkruid fotograferen";

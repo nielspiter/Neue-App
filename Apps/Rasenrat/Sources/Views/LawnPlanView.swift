@@ -38,10 +38,7 @@ struct LawnPlanView: View {
                 months
                 photoStep.wholeLine().padding(.top, 14)
                 if !profile.worries.isEmpty { focus.padding(.top, 26) }
-                Text(T("plan.nochem")).font(.subheadline).foregroundStyle(Rasen.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .wholeLine()
-                    .padding(.top, 20)
+                promises.padding(.top, 26)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Rasen.margin)
@@ -77,6 +74,22 @@ struct LawnPlanView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if worry != profile.worries.first { Hairline() }
                     Text(T("plan.focus.\(worry)")).font(.body).foregroundStyle(Rasen.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 10)
+                }
+                .wholeLine()
+            }
+        }
+    }
+
+    /// Was Rasenrat zusagt, statt einer eigenen Seite im Fragebogen.
+    private var promises: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("q.promise.title")).wholeLine()
+            ForEach(AppRecipe.promises, id: \.self) { promise in
+                VStack(alignment: .leading, spacing: 0) {
+                    if promise != AppRecipe.promises.first { Hairline() }
+                    Text(promise).font(.body).foregroundStyle(Rasen.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 10)
                 }
