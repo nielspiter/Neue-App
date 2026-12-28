@@ -321,8 +321,8 @@
 "result.swap.saving" = "≈ %@ g en moins";
 "result.source.label.eu" = "Valeurs lues sur l’étiquette et converties pour ta portion. Sur les étiquettes européennes, les fibres sont déjà retirées.";
 "result.source.label.us" = "Valeurs lues sur l’étiquette et converties pour ta portion. Nets = glucides sans les fibres.";
-"result.source.estimate.d" = "Valeurs estimées par l’IA à partir de la photo, d’où une fourchette. Nets = glucides sans les fibres. C’est ton iPhone qui calcule si ça rentre.";
-"result.source.described.d" = "Valeurs estimées par l’IA à partir de ta description, d’où une fourchette. Nets = glucides sans les fibres. C’est ton iPhone qui calcule si ça rentre.";
+"result.source.estimate.d" = "Valeurs estimées par l’IA à partir de la photo, d’où une fourchette. Nets = glucides sans les fibres.";
+"result.source.described.d" = "Valeurs estimées par l’IA à partir de ta description, d’où une fourchette. Nets = glucides sans les fibres.";
 "step.swap" = "Avec %@ au lieu de %@, ça rentre";
 "step.swap.maybe" = "Avec %@ au lieu de %@, ça rentre probablement";
 "step.swap.do" = "Échanger";
@@ -473,7 +473,7 @@
 "result.unreadable.body" = "Nous n’inventons pas de chiffre. Photographie le tableau nutritionnel de près, bien droit et sans reflet.";
 "result.item.unreadable" = "illisible";
 "result.polyol.d" = "Nous retirons entièrement l’érythritol. Tous les autres polyols, comme le maltitol, comptent pour moitié, car ils peuvent faire monter la glycémie.";
-"result.source.mixed.d" = "En partie lu sur l’étiquette, en partie estimé par l’IA, d’où une fourchette. Nets = glucides sans les fibres. C’est ton iPhone qui calcule si ça rentre.";
+"result.source.mixed.d" = "En partie lu sur l’étiquette, en partie estimé par l’IA, d’où une fourchette. Nets = glucides sans les fibres.";
 "open.label" = "L’étiquette de « %@ » est illisible. Peux-tu la photographier de nouveau ?";
 "open.label.retake" = "Reprendre l’étiquette";
 "open.label.without" = "Continuer sans « %@ »";
@@ -507,9 +507,9 @@
 "manual.label.portions" = "Nombre de portions";
 "manual.values.perPortion" = "Autres valeurs par portion";
 "care.noPush" = "C’est pourquoi nous ne prévoyons pas de déficit calorique et n’affichons ni séries ni badges.";
-"q.sglt2.brands" = "Noms de marque, par exemple : %@.";
+"q.sglt2.brands" = "Noms de marque, par exemple : %@. Les associations avec la metformine comptent aussi, par exemple %@.";
 "q.insulin.title" = "Prends-tu de l’insuline ou un autre médicament qui peut provoquer une hypoglycémie ?";
-"q.insulin.sub" = "Par exemple insuline, glimépiride, gliclazide, glibenclamide ou répaglinide. Si tu prends autre chose contre le diabète et que tu as un doute, choisis « Je ne sais pas exactement ». Ketoblick ne donne aucun conseil sur les médicaments, l’épilepsie ou la grossesse ; c’est à voir avec ton médecin.";
+"q.insulin.sub" = "Par exemple insuline, glimépiride, gliclazide, glibenclamide ou répaglinide. Les associations qui en contiennent comptent aussi. Si tu prends seulement autre chose contre le diabète, par exemple de la metformine ou une injection de GLP-1, choisis « Non, mais un autre médicament contre le diabète ». En cas de doute, choisis « Je ne sais pas exactement ». Ketoblick ne donne aucun conseil sur les médicaments, l’épilepsie ou la grossesse ; c’est à voir avec ton médecin.";
 "q.pressure.title" = "Prends-tu des médicaments contre l’hypertension ?";
 "q.pressure.sub" = "Manger moins de glucides peut faire baisser encore la tension.";
 "care.insulin.title" = "Vois d’abord la dose avec ton médecin";
@@ -525,7 +525,7 @@
 "meds.missing" = "Réponds aux trois questions, s’il te plaît.";
 "profile.budget.meds" = "En raison de tes médicaments ou de questions encore ouvertes à ce sujet, il n’y a pas de limite par jour. Pour toute question sur ton alimentation, adresse-toi à ton médecin.";
 "practice.title" = "Limite convenue avec ton médecin";
-"practice.footer" = "Saisis uniquement une valeur convenue avec ton médecin. Ketoblick n’en propose aucune. Sans valeur, l’app reste un journal.";
+"practice.footer" = "Saisis uniquement une valeur convenue avec ton médecin. Ketoblick n’en propose aucune. Sans valeur, l’app reste un journal. Il s’agit des glucides nets, donc sans les fibres. Les médecins donnent souvent la valeur totale ; en cas de doute, demande.";
 "practice.invalid" = "Saisis un nombre de 20 à 400.";
 "practice.remove" = "Supprimer la limite";
 "plan.practice" = "Convenu avec ton médecin";
@@ -537,3 +537,15 @@
 "manual.missing.number" = "Un nombre est illisible. Utilise uniquement des chiffres et une virgule.";
 "manual.missing.over100" = "Pour 100 g, il peut y avoir au maximum 100 g de glucides.";
 "manual.missing.conflict" = "Les valeurs ne vont pas ensemble : les fibres et les polyols dépassent les glucides. Vérifie encore une fois sur l’emballage.";
+"q.meds.other" = "Non, mais un autre médicament contre le diabète";
+"care.dose" = "Les valeurs de Ketoblick sont estimées ou arrondies. Ne calcule jamais une dose d’insuline à partir de ces valeurs.";
+"care.diabetes.title" = "Parle à ton médecin avant le keto";
+"care.diabetes" = "Tu prends un autre médicament contre le diabète. Manger moins de glucides peut modifier ta glycémie. Parle d’abord du keto avec ton médecin.";
+"paywall.title.diary" = "Savoir ce qu’il y a dedans";
+"paywall.what.diary" = "Photographier ou décrire tes repas sans limite, pour ton journal.";
+"practice.confirm.title" = "Ton médecin a-t-il convenu exactement de cette valeur avec toi ?";
+"practice.confirm.body" = "%@ g de glucides nets par jour, c’est très peu. C’est aussi strict que le keto.";
+"practice.confirm.yes" = "Oui, convenu";
+"meds.change" = "Modifier les réponses";
+"meds.footer" = "Un nouveau médicament, ou un de moins ? Modifie-le ici. La limite et les conseils s’adaptent.";
+"result.source.fits" = "C’est ton iPhone qui calcule si ça rentre.";

@@ -68,7 +68,7 @@ enum Recipe {
         ScanFlowConfig(
             title: mealText == nil ? T("scan.title") : T("describe.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
-            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            analyzingSteps: ScanSteps.keys(plan: plan).map { T($0) },
             descriptionPrompt: mealText == nil ? T("scan.describe") : nil,
             checksPhotoQuality: mealText == nil,
             context: {
@@ -94,14 +94,15 @@ enum Recipe {
         Badge(id: "week_full", title: T("badge.week_full"), detail: T("badge.week_full.d"), systemImage: "calendar.badge.checkmark")
     ]
 
+    /// Handelsnamen einzeln und als Kombi-Mittel.
+    static var brandText: String {
+        T("q.sglt2.brands", MedNames.sglt2(region: AppLanguage.region), MedNames.combined(region: AppLanguage.region))
+    }
+
     private static func yesNoUnsure(_ id: String, extra: String = "") -> OnboardingQuestion {
         OnboardingQuestion(
             id: id, title: T("q.\(id).title"), subtitle: T("q.\(id).sub") + extra,
-            kind: .choice([
-                OnboardingOption("no", title: T("q.meds.no")),
-                OnboardingOption("yes", title: T("q.meds.yes")),
-                OnboardingOption("unsure", title: T("q.meds.unsure"))
-            ])
+            kind: .choice(KetoPlan.medsOptions(id).map { OnboardingOption($0, title: T("q.meds.\($0)")) })
         )
     }
 
@@ -152,7 +153,7 @@ enum Recipe {
                     OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"))
                 ])
             ),
-            yesNoUnsure("sglt2", extra: " " + T("q.sglt2.brands", MedNames.sglt2(region: AppLanguage.region))),
+            yesNoUnsure("sglt2", extra: " " + brandText),
             yesNoUnsure("insulin"),
             yesNoUnsure("pressure"),
             yesNoUnsure("kidney"),

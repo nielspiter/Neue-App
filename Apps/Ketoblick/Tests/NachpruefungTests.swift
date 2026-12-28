@@ -242,6 +242,59 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertTrue(Recipe.questions.contains { $0.id == "avoid" })
     }
 
+    // MARK: M2 Bezahlseite je Plan
+
+    /// Jede Antwort-Kombination, jeder Satz der Seite, jede Sprache: Ohne Tausche steht nichts von Tauschen und nichts von „passt“.
+    func testPaywallPromisesOnlyWhatThePlanGives() throws {
+        let words = ["de": ["tausch", "passt", "statt"], "en": ["swap", "fit", "before you eat", "instead"], "fr": ["échang", "rentre", "au lieu"],
+                     "es": ["cambi", "cabe", "en lugar"], "it": ["scambi", "ci sta", "entra", "al posto"], "pt": ["troca", "cabe", "em vez"],
+                     "nl": ["wissel", "past", "in plaats"], "pl": ["zamian", "mieści", "przed jedzeniem", "zamiast"]]
+        let steps = ["de": "tausch", "en": "swap", "fr": "échang", "es": "cambi", "it": "scambi", "pt": "troca", "nl": "wissel", "pl": "zamian"]
+        let texts = try Dictionary(uniqueKeysWithValues: Self.languages.map { ($0, try strings($0)) })
+        var pages: [(PaywallText, [String])] = []
+        for sglt2 in ["no", "yes", "unsure"] { for insulin in ["no", "other", "yes", "unsure"] { for pressure in ["no", "yes", "unsure"] {
+            for pregnant in ["no", "yes"] { for agreed in [nil, 120] as [Double?] {
+                var plan = plan(["sglt2": sglt2, "insulin": insulin, "pressure": pressure, "pregnant": pregnant])
+                plan.practiceLimit = agreed
+                let swaps = sglt2 == "no" && pregnant == "no" && ["no", "other"].contains(insulin)
+                XCTAssertEqual(PaywallText(plan: plan).showsSwapExample, swaps)
+                if !swaps { pages.append((PaywallText(plan: plan), ScanSteps.keys(plan: plan))) }
+            } }
+        } } }
+        var old = plan()
+        old.sglt2 = nil
+        pages.append((PaywallText(plan: old), ScanSteps.keys(plan: old)))
+        for language in Self.languages {
+            let table = try XCTUnwrap(texts[language])
+            for (page, scan) in pages {
+                for key in page.all {
+                    let text = try XCTUnwrap(table[key], "\(language) \(key)").lowercased()
+                    for word in try XCTUnwrap(words[language]) { XCTAssertFalse(text.contains(word), "\(language) \(key): \(word)") }
+                }
+                for key in scan { XCTAssertFalse(try XCTUnwrap(table[key]).lowercased().contains(XCTUnwrap(steps[language])), "\(language) \(key)") }
+            }
+            // Gegenprobe: Die Wortliste greift bei der vollen Seite.
+            let full = try PaywallText(plan: plan()).all.map { try XCTUnwrap(table[$0]).lowercased() }.joined(separator: " ")
+            for word in try XCTUnwrap(words[language]) { XCTAssertTrue(full.contains(word), "\(language): \(word)") }
+        }
+    }
+
+    // MARK: M3, K19, K20
+
+    func testDoseSentenceAndMedicineNamesInEveryLanguage() throws {
+        for language in Self.languages {
+            let table = try strings(language)
+            XCTAssertTrue(try XCTUnwrap(table["care.dose"]).lowercased().contains("insulin"), language)
+            let question = try XCTUnwrap(table["q.insulin.sub"])
+            XCTAssertTrue(question.contains("GLP-1") && question.lowercased().contains("metform"), language)
+            XCTAssertTrue(question.contains(try XCTUnwrap(table["q.meds.other"])), "Die Frage nennt die Antwort wörtlich: \(language)")
+            XCTAssertTrue(question.contains(try XCTUnwrap(table["q.meds.unsure"])), language)
+            let brands = try XCTUnwrap(table["q.sglt2.brands"])
+            XCTAssertEqual(brands.components(separatedBy: "%@").count, 3, language)
+            XCTAssertTrue(brands.lowercased().contains("metform"), language)
+        }
+    }
+
     // MARK: Rechenweg in Worten
 
     func testStepsShowTheHalfRule() {

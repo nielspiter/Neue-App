@@ -51,14 +51,15 @@ struct PlanCautions: View {
     @State private var showsMeds = UserDefaults.standard.bool(forKey: "shotMeds")
 
     private var insulinText: String {
-        guard plan.allowsLimit else { return T("care.insulin") }
-        return T("care.insulin") + " " + (plan.limit == nil ? T("care.insulin.diary", T("tab.profile")) : T("care.noPush"))
+        let text = T("care.insulin") + " " + T("care.dose")
+        guard plan.allowsLimit else { return text }
+        return text + " " + (plan.limit == nil ? T("care.insulin.diary", T("tab.profile")) : T("care.noPush"))
     }
 
     var body: some View {
         VStack(spacing: 10) {
             if plan.needsMedsAnswers {
-                CareCard(title: T("care.ask.title"), text: T("care.ask"))
+                CareCard(title: T("care.ask.title"), text: T("care.ask") + (plan.insulinCaution ? "" : " " + T("care.dose")))
                 Button(T("care.ask.go")) { showsMeds = true }
                     .buttonStyle(MainButtonStyle())
                     .sheet(isPresented: $showsMeds) { MedsSheet(plan: plan) }
@@ -68,6 +69,9 @@ struct PlanCautions: View {
             }
             if plan.insulinCaution {
                 CareCard(title: T("care.insulin.title"), text: insulinText)
+            }
+            if plan.otherDiabetesCaution {
+                CareCard(title: T("care.diabetes.title"), text: T("care.diabetes"))
             }
             if plan.pressureCaution {
                 CareCard(title: T("care.pressure.title"), text: T("care.pressure"))
@@ -85,13 +89,18 @@ struct PlanCautions: View {
     }
 }
 
-/// Die drei Fragen zu Medikamenten für alle, die früher nur die Sammelfrage beantwortet haben.
+/// Die drei Fragen zu Medikamenten: für alle, die früher nur die Sammelfrage beantwortet haben, und unter „Ich“ jederzeit zum Ändern.
 struct MedsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
     let plan: KetoPlan
-    @State private var answers: [String: String] = [:]
+    @State private var answers: [String: String]
     @State private var showsMissing = false
+
+    init(plan: KetoPlan) {
+        self.plan = plan
+        _answers = State(initialValue: plan.medsAnswers(stored: OnboardingStore.load()))
+    }
 
     var body: some View {
         NavigationStack {
@@ -99,7 +108,7 @@ struct MedsSheet: View {
                 ForEach(KetoPlan.medsQuestions, id: \.self) { id in
                     Section {
                         Text(T("q.\(id).title")).font(.body.weight(.semibold))
-                        ForEach(["no", "yes", "unsure"], id: \.self) { value in row(id, value) }
+                        ForEach(KetoPlan.medsOptions(id), id: \.self) { value in row(id, value) }
                     } footer: {
                         Text(note(id))
                     }
@@ -117,7 +126,7 @@ struct MedsSheet: View {
     }
 
     private func note(_ id: String) -> String {
-        T("q.\(id).sub") + (id == "sglt2" ? " " + T("q.sglt2.brands", MedNames.sglt2(region: AppLanguage.region)) : "")
+        T("q.\(id).sub") + (id == "sglt2" ? " " + Recipe.brandText : "")
     }
 
     private func row(_ id: String, _ value: String) -> some View {

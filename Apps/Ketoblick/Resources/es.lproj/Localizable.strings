@@ -321,8 +321,8 @@
 "result.swap.saving" = "≈ %@ g menos";
 "result.source.label.eu" = "Valores leídos de la etiqueta y calculados para tu porción. En las etiquetas europeas la fibra ya está descontada.";
 "result.source.label.us" = "Valores leídos de la etiqueta y calculados para tu porción. Netos = hidratos sin fibra.";
-"result.source.estimate.d" = "Valores estimados por la IA a partir de la foto, por eso se da un margen. Netos = hidratos sin fibra. Si cabe, lo calcula tu iPhone.";
-"result.source.described.d" = "Valores estimados por la IA a partir de tu descripción, por eso se da un margen. Netos = hidratos sin fibra. Si cabe, lo calcula tu iPhone.";
+"result.source.estimate.d" = "Valores estimados por la IA a partir de la foto, por eso se da un margen. Netos = hidratos sin fibra.";
+"result.source.described.d" = "Valores estimados por la IA a partir de tu descripción, por eso se da un margen. Netos = hidratos sin fibra.";
 "step.swap" = "Con %@ en lugar de %@ cabe";
 "step.swap.maybe" = "Con %@ en lugar de %@ probablemente cabe";
 "step.swap.do" = "Cambiar";
@@ -473,7 +473,7 @@
 "result.unreadable.body" = "Aquí no inventamos un número. Fotografía la tabla nutricional de cerca, recta y sin reflejos.";
 "result.item.unreadable" = "ilegible";
 "result.polyol.d" = "El eritritol lo restamos entero. Los demás polialcoholes, como el maltitol, cuentan la mitad, porque pueden subir el azúcar en sangre.";
-"result.source.mixed.d" = "En parte leído de la etiqueta y en parte estimado por la IA, por eso se da un margen. Netos = hidratos sin fibra. Si cabe, lo calcula tu iPhone.";
+"result.source.mixed.d" = "En parte leído de la etiqueta y en parte estimado por la IA, por eso se da un margen. Netos = hidratos sin fibra.";
 "open.label" = "La etiqueta de «%@» no se puede leer. ¿Puedes fotografiarla otra vez?";
 "open.label.retake" = "Repetir foto de la etiqueta";
 "open.label.without" = "Seguir sin «%@»";
@@ -507,9 +507,9 @@
 "manual.label.portions" = "Número de porciones";
 "manual.values.perPortion" = "Otros valores por porción";
 "care.noPush" = "Por eso no calculamos un déficit de calorías ni mostramos rachas ni insignias.";
-"q.sglt2.brands" = "Algunas marcas son %@.";
+"q.sglt2.brands" = "Algunas marcas son %@. Las combinaciones con metformina también cuentan, por ejemplo %@.";
 "q.insulin.title" = "¿Usas insulina u otro medicamento que pueda causar una bajada de azúcar?";
-"q.insulin.sub" = "Por ejemplo, insulina, glimepirida, gliclazida, glibenclamida o repaglinida. Si tomas otra cosa para la diabetes y tienes dudas, elige «No lo sé con seguridad». Ketoblick no da consejos sobre medicamentos, epilepsia ni embarazo; eso lo aclara tu consulta médica.";
+"q.insulin.sub" = "Por ejemplo, insulina, glimepirida, gliclazida, glibenclamida o repaglinida. Las combinaciones que los contienen también cuentan. Si solo tomas otra cosa para la diabetes, por ejemplo metformina o una inyección de GLP-1, elige «No, pero otro medicamento para la diabetes». Si tienes dudas, elige «No lo sé con seguridad». Ketoblick no da consejos sobre medicamentos, epilepsia ni embarazo; eso lo aclara tu consulta médica.";
 "q.pressure.title" = "¿Tomas medicamentos para la tensión alta?";
 "q.pressure.sub" = "Comer menos hidratos puede bajar aún más la tensión.";
 "care.insulin.title" = "Aclara antes la dosis con tu médico";
@@ -525,7 +525,7 @@
 "meds.missing" = "Responde a las tres preguntas, por favor.";
 "profile.budget.meds" = "Por tus medicamentos o por preguntas pendientes sobre ellos, no hay límite diario. Las dudas sobre tu alimentación, con tu médico.";
 "practice.title" = "Límite acordado con tu médico";
-"practice.footer" = "Anota solo un valor que hayas acordado con tu médico. Ketoblick no propone ninguno. Sin valor, la app sigue siendo un diario.";
+"practice.footer" = "Anota solo un valor que hayas acordado con tu médico. Ketoblick no propone ninguno. Sin valor, la app sigue siendo un diario. Se trata de hidratos netos, es decir, sin fibra. Los médicos suelen dar el valor total; si tienes dudas, pregunta.";
 "practice.invalid" = "Escribe un número de 20 a 400.";
 "practice.remove" = "Quitar el límite";
 "plan.practice" = "Acordado con tu médico";
@@ -537,3 +537,15 @@
 "manual.missing.number" = "Hay un número que no se puede leer. Usa solo cifras y una coma.";
 "manual.missing.over100" = "Por 100 g puede haber como máximo 100 g de hidratos.";
 "manual.missing.conflict" = "Los valores no encajan: la fibra y los polialcoholes suman más que los hidratos. Vuelve a mirar el envase, por favor.";
+"q.meds.other" = "No, pero otro medicamento para la diabetes";
+"care.dose" = "Los valores de Ketoblick son estimados o redondeados. Nunca calcules con ellos una dosis de insulina.";
+"care.diabetes.title" = "Habla con tu médico antes de keto";
+"care.diabetes" = "Tomas otro medicamento para la diabetes. Comer menos hidratos puede cambiar tu nivel de azúcar. Habla antes sobre keto con tu médico.";
+"paywall.title.diary" = "Saber qué lleva tu comida";
+"paywall.what.diary" = "Fotografiar o describir comidas sin límite, para tu diario.";
+"practice.confirm.title" = "¿Tu médico ha acordado contigo exactamente este valor?";
+"practice.confirm.body" = "%@ g de hidratos netos al día es muy poco. Es tan estricto como keto.";
+"practice.confirm.yes" = "Sí, acordado";
+"meds.change" = "Cambiar respuestas";
+"meds.footer" = "¿Un medicamento nuevo o uno menos? Cámbialo aquí. El límite y los avisos se adaptan.";
+"result.source.fits" = "Si cabe, lo calcula tu iPhone.";

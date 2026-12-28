@@ -57,6 +57,8 @@ struct KetoPlan: Codable, Equatable {
     var insulin: Bool? = nil
     /// Mittel gegen Bluthochdruck oder „weiß nicht“. `nil` = noch nicht einzeln gefragt.
     var pressure: Bool? = nil
+    /// Anderes Mittel gegen Diabetes ohne bekanntes Unterzucker-Risiko, z. B. Metformin: nur ein allgemeiner Hinweis.
+    var otherDiabetes: Bool? = nil
     /// Tagesgrenze, die die Person mit ihrer Praxis vereinbart und selbst eingetragen hat. Die App schlägt keine vor.
     var practiceLimit: Double? = nil
     /// Nierenkrankheit: kein Richtwert für Eiweiß.
@@ -70,10 +72,13 @@ struct KetoPlan: Codable, Equatable {
     var kidneyCaution: Bool { kidney ?? false }
     var insulinCaution: Bool { insulin ?? false }
     var pressureCaution: Bool { pressure ?? false }
+    var otherDiabetesCaution: Bool { otherDiabetes ?? false }
+    /// Fotowerte sind geschätzt, „netto“ zieht mehrwertige Alkohole ab: Daraus darf niemand eine Insulin-Dosis berechnen.
+    var showsDoseWarning: Bool { insulinCaution || needsMedsAnswers }
     /// Angaben aus der alten Sammelfrage oder gar keine: neu fragen, bis dahin gilt die strengste Fassung.
     var needsMedsAnswers: Bool { sglt2 == nil || medsCaution && (insulin == nil || pressure == nil) }
     var hasCaution: Bool {
-        needsMedsAnswers || sglt2Caution || insulinCaution || pressureCaution || pregnancyCaution || edCaution || lowBMI || kidneyCaution
+        needsMedsAnswers || sglt2Caution || insulinCaution || pressureCaution || otherDiabetesCaution || pregnancyCaution || edCaution || lowBMI || kidneyCaution
     }
     /// Tagesgrenze; `nil` = nur Tagebuch, kein Urteil. So ist es in Schwangerschaft und Stillzeit, mit SGLT2-Hemmern und solange
     /// die Fragen zu Medikamenten offen sind. Mit Insulin gilt nur ein Wert, den die Person mit ihrer Praxis vereinbart hat.
@@ -129,7 +134,7 @@ struct KetoPlan: Codable, Equatable {
         let weight = answers.double("weight") ?? 78
 
         // „Weiß nicht“ zählt wie „Ja“. Wer die alte Sammelfrage mit „Nein“ beantwortet hat, nimmt weder Insulin noch Blutdruckmittel.
-        func takes(_ id: String) -> Bool? { answers[id].map { $0 != "no" } ?? (id != "sglt2" && answers["meds"] == "no" ? false : nil) }
+        func takes(_ id: String) -> Bool? { answers[id].map { $0 != "no" && $0 != "other" } ?? (id != "sglt2" && answers["meds"] == "no" ? false : nil) }
         let sglt2 = takes("sglt2")
         let insulin = takes("insulin")
         let pressure = takes("pressure")
@@ -166,7 +171,8 @@ struct KetoPlan: Codable, Equatable {
             style: style, goal: goal, sex: sex, age: age, heightCm: height, weightKg: weight,
             netCarbBudget: carbs, proteinTarget: protein, fatTarget: fat, kcalTarget: kcal, startDate: now,
             medsCaution: insulin ?? true || pressure ?? true, pregnancyCaution: pregnant, edCaution: ed, lowBMI: lowBMI,
-            sglt2: sglt2, insulin: insulin, pressure: pressure, kidney: kidney
+            sglt2: sglt2, insulin: insulin, pressure: pressure, otherDiabetes: answers["insulin"] == "other",
+            kidney: kidney
         )
         if let previous { plan.keepOwnValues(of: previous) }
         return plan
@@ -175,6 +181,25 @@ struct KetoPlan: Codable, Equatable {
 
 extension KetoPlan {
     static let medsQuestions = ["sglt2", "insulin", "pressure"]
+
+    static func medsOptions(_ question: String) -> [String] {
+        question == "insulin" ? ["no", "other", "yes", "unsure"] : ["no", "yes", "unsure"]
+    }
+
+    /// Was zu den drei Fragen schon bekannt ist; fehlt eine Antwort, bleibt sie offen. Zuerst zählt, was gespeichert ist.
+    func medsAnswers(stored: OnboardingAnswers) -> [String: String] {
+        let known: [String: Bool?] = ["sglt2": sglt2, "insulin": insulin, "pressure": pressure]
+        var result: [String: String] = [:]
+        for id in Self.medsQuestions {
+            guard let takes = known[id] ?? nil else { continue }
+            if let answer = stored[id], ["yes", "unsure"].contains(answer) == takes, answer != "other" || otherDiabetesCaution {
+                result[id] = answer
+            } else {
+                result[id] = takes ? "yes" : id == "insulin" && otherDiabetesCaution ? "other" : "no"
+            }
+        }
+        return result
+    }
 
     /// Führen diese Antworten zu einem Tagebuch ohne Tagesgrenze? Für die letzte Seite des Fragebogens.
     static func isDiary(_ answers: OnboardingAnswers) -> Bool {
@@ -202,6 +227,18 @@ extension KetoPlan {
     /// Eingetippte Grenze der Praxis; `nil`, wenn es keine Zahl von 20 bis 400 ist.
     static func practiceValue(_ text: String) -> Double? {
         GramText.parse(text).flatMap { (20...400).contains($0) ? $0.rounded() : nil }
+    }
+
+    /// Was mit der eingetippten Grenze geschieht. Unter 50 g ist sie so streng wie Keto: Dann fragt die App noch einmal nach.
+    enum PracticeEntry: Equatable {
+        case invalid
+        case confirm(Double)
+        case accepted(Double)
+    }
+
+    static func practiceEntry(_ text: String) -> PracticeEntry {
+        guard let value = practiceValue(text) else { return .invalid }
+        return value < 50 ? .confirm(value) : .accepted(value)
     }
 
     /// Was zur Auswertung mitgeht: ohne Grenze weder Rest noch Stil, mit einem Wert der Praxis nur der Rest.
@@ -236,16 +273,60 @@ extension KetoPlan {
     }
 }
 
-/// Übliche Handelsnamen im Land des iPhones, damit man das Mittel an der Packung erkennt. Quellen (nur Suchauszug, 28.12.2026):
-/// fda.gov, canada.ca, nice.org.uk, amboss.com; Edistride und Ebymect: PMC7368210.
+/// Übliche Handelsnamen im Land des iPhones, damit man das Mittel an der Packung erkennt; Kombi-Mittel eigens, weil dort viele nur an
+/// Metformin denken. Quellen (nur Suchauszug, 28.12.2026): US dailymed.nlm.nih.gov, diatribe.org, Wikipedia; CA canada.ca, canjhealthtechnol.ca;
+/// GB nice.org.uk, medicines.org.uk; FR ansm.sante.fr; IT aifa.gov.it; ES euskadi.eus; DE akdae.de; NL asz.nl; EU-weit ema.europa.eu.
 enum MedNames {
     static func sglt2(region: String) -> String {
         switch region.uppercased() {
         case "US": return "Farxiga, Jardiance, Invokana"
-        case "CA", "GB": return "Forxiga, Jardiance, Invokana"
-        case "ES": return "Forxiga, Jardiance, Edistride, Ebymect"
-        default: return "Forxiga, Jardiance, Xigduo"
+        case "CA", "GB", "FR": return "Forxiga, Jardiance, Invokana"
+        case "ES", "IT": return "Forxiga, Edistride, Jardiance"
+        default: return "Forxiga, Jardiance"
         }
+    }
+
+    static func combined(region: String) -> String {
+        switch region.uppercased() {
+        case "US": return "Xigduo XR, Synjardy, Invokamet, Trijardy XR"
+        case "CA": return "Xigduo, Synjardy, Invokamet"
+        case "ES", "IT": return "Xigduo, Ebymect, Synjardy"
+        default: return "Xigduo, Synjardy"
+        }
+    }
+}
+
+/// Texte der Bezahlseite, passend zum Plan. Wer keine Tausche bekommt (SGLT2-Hemmer, Insulin, Schwangerschaft, offene Fragen), sieht
+/// auch kein Versprechen dazu und kein „passt es“.
+struct PaywallText: Equatable {
+    let title: String
+    let what: String
+    /// Beispiel vor und nach dem Tausch; sonst nur ein Gericht mit seinem Wert.
+    let showsSwapExample: Bool
+
+    init(plan: KetoPlan?) {
+        let isFull = plan?.allowsSwaps ?? true
+        title = isFull ? "paywall.title" : "paywall.title.diary"
+        what = isFull ? "paywall.what" : "paywall.what.diary"
+        showsSwapExample = isFull
+    }
+
+    var example: [String] {
+        showsSwapExample ? ["paywall.example.dish", "paywall.example.fits", "paywall.example.less", "paywall.example.a11y"] : ["paywall.example.dish"]
+    }
+
+    /// Jeder eigene Satz der Seite, auch Preise und Kleingedrucktes.
+    var all: [String] {
+        [title, what, "paywall.free"] + example + ["paywall.year", "paywall.month", "paywall.trial", "paywall.noTrial", "paywall.perYear",
+            "paywall.perMonth", "paywall.inMonth", "paywall.cta.trial", "paywall.cta.start", "paywall.terms", "paywall.terms.trial",
+            "paywall.terms.today", "paywall.renews.year", "paywall.renews.month", "paywall.reminder", "paywall.reminder.ask"]
+    }
+}
+
+/// Schritte, die beim Auswerten zu lesen sind; nach Tauschen sucht die App nur, wenn sie welche zeigt.
+enum ScanSteps {
+    static func keys(plan: KetoPlan?) -> [String] {
+        ["scan.step.1", "scan.step.2", "scan.step.3"] + (plan?.allowsSwaps ?? true ? ["scan.step.4"] : [])
     }
 }
 

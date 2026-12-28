@@ -14,6 +14,8 @@ struct KetoResultView: View {
     @Environment(CoreServices.self) private var core
 
     let image: UIImage
+    /// Bei Insulin oder offener Antwort: keine Dosis aus diesen Werten berechnen.
+    let showsDoseWarning: Bool
     let isDemo: Bool
     /// Mahlzeit wurde mit Worten beschrieben, nicht fotografiert: kein Foto zeigen oder speichern.
     let isDescribed: Bool
@@ -38,10 +40,11 @@ struct KetoResultView: View {
     /// - Parameters:
     ///   - analysis: schon nachgerechnet (`KetoAnalysis.checked`).
     ///   - limit: Tagesgrenze; `nil` = Tagebuch ohne Grenze und ohne Urteil.
-    init(image: UIImage, analysis: KetoAnalysis, eaten: [KetoMeal], limit: Double?, allowsLess: Bool, isDemo: Bool, isDescribed: Bool,
+    init(image: UIImage, analysis: KetoAnalysis, eaten: [KetoMeal], limit: Double?, allowsLess: Bool, showsDoseWarning: Bool = false, isDemo: Bool, isDescribed: Bool,
          onDone: @escaping () -> Void, onRetake: @escaping () -> Void, onManual: @escaping () -> Void,
          onCorrect: (([String: String]) -> Void)?, onShown: @escaping () -> Void = {}) {
         self.image = image
+        self.showsDoseWarning = showsDoseWarning
         self.isDemo = isDemo
         self.isDescribed = isDescribed
         self.onDone = onDone
@@ -152,6 +155,7 @@ struct KetoResultView: View {
                 header
                 box.padding(.top, isLarge ? 14 : 20)
                 if isLarge { largeAnswer } else { answer }
+                if showsDoseWarning { doseWarning.padding(.top, 20) }
                 if !isPending, !isBlocked { questions.padding(.top, 28) }
                 details.padding(.top, 32)
             }
@@ -160,6 +164,17 @@ struct KetoResultView: View {
             .padding(.bottom, 24)
         }
         .bottomActions(isFixed: !isLarge) { actions }
+    }
+
+    /// Mit Insulin gleich unter dem Wert, nicht erst im Kleingedruckten.
+    private var doseWarning: some View {
+        Text(T("care.dose"))
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Tone.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(Tone.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     /// Noch offen, und zwar nicht nur die Soße: Erst diese Frage, dann alles andere.
@@ -766,8 +781,10 @@ struct KetoResultView: View {
 
     private var originText: String {
         let readsSome = analysis.items.contains { $0.label == "read" }
-        if !readsSome { return isDescribed ? T("result.source.described.d") : T("result.source.estimate.d") }
-        guard analysis.fromLabel else { return T("result.source.mixed.d") }
+        // Im Tagebuch gibt es kein „passt“.
+        let fits = check.limit == nil ? "" : " " + T("result.source.fits")
+        if !readsSome { return (isDescribed ? T("result.source.described.d") : T("result.source.estimate.d")) + fits }
+        guard analysis.fromLabel else { return T("result.source.mixed.d") + fits }
         return analysis.kind == .total ? T("result.source.label.us") : T("result.source.label.eu")
     }
 

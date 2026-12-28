@@ -20,7 +20,7 @@ enum ScreenshotSupport {
     /// `-shotCameraPreview YES`: die Kamera auch ohne eingerichtete Auswertung zeigen.
     static var showsCamera: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") }
 
-    /// `-seedPlan pregnant|disorder|cautions|sglt2|insulin|practice|pressure|oldmeds`: Beispielplan mit Schutz-Angaben
+    /// `-seedPlan pregnant|disorder|cautions|sglt2|insulin|practice|pressure|other|oldmeds`: Beispielplan mit Schutz-Angaben
     /// (`practice` = Insulin mit Wert der Praxis, `oldmeds` = nur die alte Sammelfrage beantwortet).
     private static var planAnswers: [String: String] {
         switch UserDefaults.standard.string(forKey: "seedPlan") {
@@ -29,6 +29,7 @@ enum ScreenshotSupport {
         case "cautions": return ["sglt2": "yes", "insulin": "yes", "pressure": "yes", "kidney": "yes"]
         case "sglt2": return ["sglt2": "yes"]
         case "insulin", "practice": return ["insulin": "yes"]
+        case "other": return ["insulin": "other"]
         case "pressure": return ["pressure": "yes"]
         case "oldmeds": return ["meds": "yes"]
         default: return [:]

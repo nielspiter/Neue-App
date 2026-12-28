@@ -61,9 +61,14 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
 - Ab 18 (Geburtsjahr im Fragebogen). Hinweis „keine medizinische Beratung“, eigener Text mit „kein Rat zu Medikamenten“.
 - **SGLT2-Hemmer** (Wirkstoffe auf „-gliflozin“): eigene Frage, unabhängig vom Grund der Einnahme. „Ja“ und „weiß nicht“ führen zum selben Hinweis:
   Ketoazidose ist auch bei normalem Blutzucker möglich, Warnzeichen, dann sofort Notruf, nichts eigenmächtig absetzen.
-  Nur Tagebuch: keine Grenze, kein Urteil, keine Tausche, keine Richtwerte, kein Defizit, keine Serien und Abzeichen. Handelsnamen je Land: `MedNames`.
+  Nur Tagebuch: keine Grenze, kein Urteil, keine Tausche, keine Richtwerte, kein Defizit, keine Serien und Abzeichen. Handelsnamen je Land, auch Kombi-Mittel mit Metformin (Xigduo, Synjardy): `MedNames`.
 - **Insulin oder andere Mittel, die Unterzucker auslösen können** (Ja oder „weiß nicht“): ebenso nur Tagebuch. Eine Grenze gibt es nur, wenn die Person
-  den mit ihrer Praxis vereinbarten Wert unter „Ich“ selbst einträgt (20 bis 400 g, kein Vorschlag). Auch dann keine Tausche, kein Defizit, keine Serien.
+  den mit ihrer Praxis vereinbarten Wert unter „Ich“ selbst einträgt (20 bis 400 g, kein Vorschlag). Unter 50 g fragt die App nach, ob die Praxis genau diesen Wert vereinbart hat.
+  Auch dann keine Tausche, kein Defizit, keine Serien. Im Hinweis und bei jedem Ergebnis steht, dass niemand aus den geschätzten Werten eine Insulin-Dosis berechnen soll.
+- **Anderes Mittel gegen Diabetes** (z. B. Metformin oder GLP-1-Spritze, eigene Antwort bei der Insulin-Frage): Hinweis, vor Keto mit der Praxis zu sprechen,
+  und kein Rat zum Weglassen; Grenze, Tausche und Abzeichen bleiben.
+- Die Antworten zu Medikamenten sind unter „Ich“ jederzeit änderbar (`MedsSheet`).
+- **Bezahlseite und Analyse-Schritte je Plan** (`PaywallText`, `ScanSteps`): Ohne Tausche verspricht die Seite nur das Tagebuch, ohne Tausch-Beispiel und ohne „passt es“.
 - **Blutdruckmittel allein** (Ja oder „weiß nicht“): Hinweis; Grenze, Defizit und Abzeichen wie bei anderen, kein Rat zum Weglassen.
 - Wer nur die alte Sammelfrage „Diabetes oder Bluthochdruck“ mit Ja beantwortet hat, wird neu gefragt; bis dahin nur Tagebuch.
 - Die KI-Anleitung verbietet jeden Rat zu Medikamenten, Insulin, Fasten und extremem Verzicht.
@@ -71,8 +76,8 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
 - **Schwanger oder stillend:** keine Keto-Grenze, kein Rest und kein Urteil, nur Tagebuch, Hinweis auf die Praxis.
 - **Essstörung** (jetzt, früher oder keine Angabe): keine Kalorien, keine Serien, Abzeichen und Etappen, kein Kaloriendefizit,
   Hilfe-Adressen des eigenen Landes (Kern-Baustein `HelpResourcesView`) direkt unter der Dose und unter „Ich“.
-- **Fachlich gegenzulesen:** die drei Fragen zu Medikamenten und ihre Folgen, ob ein selbst eingetragener Praxis-Wert bei Insulin erlaubt ist, ob andere
-  Diabetes-Mittel (z. B. Metformin allein) ohne Hinweis bleiben dürfen, ob Defizit und Abzeichen bei Blutdruckmitteln vertretbar sind.
+- **Fachlich gegenzulesen:** die drei Fragen zu Medikamenten und ihre Folgen, ob ein selbst eingetragener Praxis-Wert bei Insulin erlaubt ist, ob bei
+  anderen Diabetes-Mitteln (z. B. Metformin allein) ein Hinweis ohne Sperre reicht, die Rückfrage unter 50 g, der Satz zur Insulin-Dosis, die Handelsnamen je Land, ob Defizit und Abzeichen bei Blutdruckmitteln vertretbar sind.
 - Mit einem dieser Hinweise: kein Rat zum Weglassen, keine Tipps zu den ersten Tagen, neutrale Überschriften. Keine Belohnungssprache für Verzicht.
 - Niedriger BMI: kein Defizit, Hinweis auf ärztliche Beratung.
 - Quellen, alle nur Suchauszug und vor dem Einreichen fachlich gegenzulesen: EMA (Ketoazidose unter SGLT2-Hemmern), PMC8325382 und PMC7924151 (Fälle unter Keto),

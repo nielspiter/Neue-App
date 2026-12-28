@@ -14,6 +14,9 @@ struct ProfileScreen: View {
     /// Mit der Praxis vereinbarte Grenze, wie sie im Feld steht.
     @State private var practiceText = ""
     @State private var practiceInvalid = false
+    /// Wert unter 50 g, der noch bestätigt werden muss.
+    @State private var practiceToConfirm: Double? = UserDefaults.standard.bool(forKey: "shotPracticeConfirm") ? 30 : nil
+    @State private var showMeds = false
 
     private static let reminderIDs = ["keto.lunch", "keto.dinner", "keto.week"]
 
@@ -23,6 +26,7 @@ struct ProfileScreen: View {
                 boxSection
                 practiceSection
                 goalSection
+                medsSection
                 remindersSection
                 helpSection
             }
@@ -94,7 +98,21 @@ struct ProfileScreen: View {
                         }
                     }
                     Button(T("common.save")) {
-                        if let value = KetoPlan.practiceValue(practiceText) { setPractice(value) } else { practiceInvalid = true }
+                        switch KetoPlan.practiceEntry(practiceText) {
+                        case .invalid: practiceInvalid = true
+                        case .confirm(let value): practiceToConfirm = value
+                        case .accepted(let value): setPractice(value)
+                        }
+                    }
+                    .background {
+                        // Zweiter Hinweis an einer eigenen Ansicht: Zwei am selben Knopf stören sich.
+                        Color.clear.alert(T("practice.confirm.title"), isPresented: Binding(get: { practiceToConfirm != nil }, set: { if !$0 { practiceToConfirm = nil } }),
+                                          presenting: practiceToConfirm) { value in
+                            Button(T("practice.confirm.yes")) { setPractice(value) }
+                            Button(T("common.cancel"), role: .cancel) {}
+                        } message: { value in
+                            Text(T("practice.confirm.body", value.whole))
+                        }
                     }
                     .alert(T("practice.invalid"), isPresented: $practiceInvalid) { Button(T("common.done"), role: .cancel) {} }
                 }
@@ -102,6 +120,21 @@ struct ProfileScreen: View {
                 Text(T("practice.title"))
             } footer: {
                 Text(T("practice.footer"))
+            }
+        }
+    }
+
+    /// Neues Mittel oder abgesetzt: direkt ändern, ohne den ganzen Fragebogen.
+    @ViewBuilder
+    private var medsSection: some View {
+        if let plan = planStore.plan {
+            Section {
+                Button(T("meds.change")) { showMeds = true }
+                    .sheet(isPresented: $showMeds) { MedsSheet(plan: plan) }
+            } header: {
+                Text(T("meds.title"))
+            } footer: {
+                Text(T("meds.footer"))
             }
         }
     }

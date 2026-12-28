@@ -21,7 +21,7 @@ struct KetoblickApp: App {
                 .environment(planStore)
                 .environment(badges)
                 .environment(\.theme, Recipe.theme)
-                .environment(\.paywallPage, { close in AnyView(KetoPaywall(onClose: close)) })
+                .environment(\.paywallPage, { close in AnyView(KetoPaywall(plan: planStore.plan, onClose: close)) })
         }
         .modelContainer(for: KetoMeal.self)
     }

@@ -321,8 +321,8 @@
 "result.swap.saving" = "≈ %@ g in meno";
 "result.source.label.eu" = "Valori letti dall’etichetta e calcolati per la tua porzione. Sulle etichette europee le fibre sono già tolte.";
 "result.source.label.us" = "Valori letti dall’etichetta e calcolati per la tua porzione. Netti = carboidrati senza fibre.";
-"result.source.estimate.d" = "Valori stimati dall’IA dalla foto, per questo sono un intervallo. Netti = carboidrati senza fibre. Se ci sta, lo calcola il tuo iPhone.";
-"result.source.described.d" = "Valori stimati dall’IA dalla tua descrizione, per questo sono un intervallo. Netti = carboidrati senza fibre. Se ci sta, lo calcola il tuo iPhone.";
+"result.source.estimate.d" = "Valori stimati dall’IA dalla foto, per questo sono un intervallo. Netti = carboidrati senza fibre.";
+"result.source.described.d" = "Valori stimati dall’IA dalla tua descrizione, per questo sono un intervallo. Netti = carboidrati senza fibre.";
 "step.swap" = "Con %@ al posto di %@ ci sta";
 "step.swap.maybe" = "Con %@ al posto di %@ probabilmente ci sta";
 "step.swap.do" = "Scambia";
@@ -473,7 +473,7 @@
 "result.unreadable.body" = "Qui non inventiamo un numero. Fotografa la tabella nutrizionale da vicino, dritta e senza riflessi.";
 "result.item.unreadable" = "non leggibile";
 "result.polyol.d" = "L’eritritolo viene tolto del tutto. Tutti gli altri polialcoli, come il maltitolo, contano per metà, perché possono alzare la glicemia.";
-"result.source.mixed.d" = "In parte letto dall’etichetta, in parte stimato dall’IA, per questo è un intervallo. Netti = carboidrati senza fibre. Se ci sta, lo calcola il tuo iPhone.";
+"result.source.mixed.d" = "In parte letto dall’etichetta, in parte stimato dall’IA, per questo è un intervallo. Netti = carboidrati senza fibre.";
 "open.label" = "L’etichetta di «%@» non è leggibile. Puoi fotografarla di nuovo?";
 "open.label.retake" = "Rifotografa l’etichetta";
 "open.label.without" = "Continua senza «%@»";
@@ -507,9 +507,9 @@
 "manual.label.portions" = "Numero di porzioni";
 "manual.values.perPortion" = "Altri valori per porzione";
 "care.noPush" = "Per questo non calcoliamo un deficit calorico e non mostriamo serie né distintivi.";
-"q.sglt2.brands" = "Nomi commerciali, per esempio: %@.";
+"q.sglt2.brands" = "Nomi commerciali, per esempio: %@. Valgono anche le combinazioni con metformina, per esempio %@.";
 "q.insulin.title" = "Usi insulina o un altro farmaco che può causare ipoglicemia?";
-"q.insulin.sub" = "Per esempio insulina, glimepiride, gliclazide, glibenclamide o repaglinide. Se prendi altro per il diabete e hai dubbi, scegli «Non lo so con certezza». Ketoblick non dà consigli su farmaci, epilessia o gravidanza; di questo parla con il tuo medico.";
+"q.insulin.sub" = "Per esempio insulina, glimepiride, gliclazide, glibenclamide o repaglinide. Valgono anche le combinazioni che li contengono. Se prendi solo altro per il diabete, per esempio metformina o un’iniezione di GLP-1, scegli «No, ma un altro farmaco per il diabete». Se hai dubbi, scegli «Non lo so con certezza». Ketoblick non dà consigli su farmaci, epilessia o gravidanza; di questo parla con il tuo medico.";
 "q.pressure.title" = "Prendi farmaci per la pressione alta?";
 "q.pressure.sub" = "Mangiare meno carboidrati può abbassare ancora la pressione.";
 "care.insulin.title" = "Chiarisci prima la dose con il medico";
@@ -525,7 +525,7 @@
 "meds.missing" = "Rispondi a tutte e tre le domande.";
 "profile.budget.meds" = "Per i tuoi farmaci o per domande ancora aperte non c’è un limite giornaliero. Per domande sull’alimentazione rivolgiti al medico.";
 "practice.title" = "Limite concordato con il medico";
-"practice.footer" = "Inserisci solo un valore concordato con il medico. Ketoblick non ne propone. Senza un valore l’app resta un diario.";
+"practice.footer" = "Inserisci solo un valore concordato con il medico. Ketoblick non ne propone. Senza un valore l’app resta un diario. Si intendono i carboidrati netti, cioè senza fibre. I medici indicano spesso il valore totale; se hai dubbi, chiedi.";
 "practice.invalid" = "Inserisci un numero da 20 a 400.";
 "practice.remove" = "Rimuovi il limite";
 "plan.practice" = "Concordato con il tuo medico";
@@ -537,3 +537,15 @@
 "manual.missing.number" = "Un numero non è leggibile. Usa solo cifre e una virgola.";
 "manual.missing.over100" = "Per 100 g ci possono essere al massimo 100 g di carboidrati.";
 "manual.missing.conflict" = "I valori non vanno insieme: fibre e polialcoli superano i carboidrati. Controlla di nuovo sulla confezione.";
+"q.meds.other" = "No, ma un altro farmaco per il diabete";
+"care.dose" = "I valori di Ketoblick sono stimati o arrotondati. Non usarli mai per calcolare una dose di insulina.";
+"care.diabetes.title" = "Parla con il medico prima della keto";
+"care.diabetes" = "Prendi un altro farmaco per il diabete. Mangiare meno carboidrati può cambiare la tua glicemia. Parla prima della keto con il medico.";
+"paywall.title.diary" = "Sapere che cosa c’è dentro";
+"paywall.what.diary" = "Fotografa o descrivi pasti senza limiti, per il tuo diario.";
+"practice.confirm.title" = "Il medico ha concordato con te proprio questo valore?";
+"practice.confirm.body" = "%@ g di carboidrati netti al giorno sono pochissimi. È rigido come la keto.";
+"practice.confirm.yes" = "Sì, concordato";
+"meds.change" = "Modifica le risposte";
+"meds.footer" = "Un farmaco nuovo o uno in meno? Modificalo qui. Limite e avvisi si adattano.";
+"result.source.fits" = "Se ci sta, lo calcola il tuo iPhone.";

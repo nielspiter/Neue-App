@@ -321,8 +321,8 @@
 "result.swap.saving" = "≈ %@ g minder";
 "result.source.label.eu" = "Waarden van het etiket gelezen en omgerekend naar je portie. Op Europese etiketten zijn vezels al afgetrokken.";
 "result.source.label.us" = "Waarden van het etiket gelezen en omgerekend naar je portie. Netto = koolhydraten zonder vezels.";
-"result.source.estimate.d" = "Waarden door de AI uit de foto geschat, daarom een marge. Netto = koolhydraten zonder vezels. Of het past, berekent je iPhone.";
-"result.source.described.d" = "Waarden door de AI uit je beschrijving geschat, daarom een marge. Netto = koolhydraten zonder vezels. Of het past, berekent je iPhone.";
+"result.source.estimate.d" = "Waarden door de AI uit de foto geschat, daarom een marge. Netto = koolhydraten zonder vezels.";
+"result.source.described.d" = "Waarden door de AI uit je beschrijving geschat, daarom een marge. Netto = koolhydraten zonder vezels.";
 "step.swap" = "Met %@ in plaats van %@ past het";
 "step.swap.maybe" = "Met %@ in plaats van %@ past het waarschijnlijk";
 "step.swap.do" = "Wisselen";
@@ -473,7 +473,7 @@
 "result.unreadable.body" = "We raden hier geen getal. Fotografeer de voedingswaardetabel van dichtbij, recht en zonder spiegeling.";
 "result.item.unreadable" = "niet leesbaar";
 "result.polyol.d" = "Erytritol trekken we helemaal af. Alle andere polyolen, zoals maltitol, tellen voor de helft mee, omdat ze de bloedsuiker kunnen verhogen.";
-"result.source.mixed.d" = "Deels van het etiket gelezen, deels door de AI geschat, daarom een marge. Netto = koolhydraten zonder vezels. Of het past, berekent je iPhone.";
+"result.source.mixed.d" = "Deels van het etiket gelezen, deels door de AI geschat, daarom een marge. Netto = koolhydraten zonder vezels.";
 "open.label" = "Het etiket van “%@” is niet leesbaar. Kun je het nog eens fotograferen?";
 "open.label.retake" = "Etiket opnieuw fotograferen";
 "open.label.without" = "Verder zonder “%@”";
@@ -507,9 +507,9 @@
 "manual.label.portions" = "Aantal porties";
 "manual.values.perPortion" = "Andere waarden per portie";
 "care.noPush" = "Daarom rekenen we geen calorietekort en tonen we geen reeksen of badges.";
-"q.sglt2.brands" = "Merknamen zijn bijvoorbeeld %@.";
+"q.sglt2.brands" = "Merknamen zijn bijvoorbeeld %@. Combinaties met metformine tellen ook mee, bijvoorbeeld %@.";
 "q.insulin.title" = "Gebruik je insuline of een ander medicijn dat een te lage bloedsuiker kan geven?";
-"q.insulin.sub" = "Bijvoorbeeld insuline, glimepiride, gliclazide, tolbutamide of repaglinide. Gebruik je iets anders tegen diabetes en twijfel je, kies dan “Weet ik niet zeker”. Ketoblick geeft geen advies over medicijnen, epilepsie of zwangerschap; dat bespreek je met je arts.";
+"q.insulin.sub" = "Bijvoorbeeld insuline, glimepiride, gliclazide, tolbutamide of repaglinide. Combinaties hiermee tellen ook mee. Gebruik je alleen iets anders tegen diabetes, bijvoorbeeld metformine of een GLP-1-injectie, kies dan “Nee, maar wel een ander diabetesmedicijn”. Twijfel je, kies dan “Weet ik niet zeker”. Ketoblick geeft geen advies over medicijnen, epilepsie of zwangerschap; dat bespreek je met je arts.";
 "q.pressure.title" = "Gebruik je medicijnen tegen hoge bloeddruk?";
 "q.pressure.sub" = "Minder koolhydraten eten kan je bloeddruk nog verder verlagen.";
 "care.insulin.title" = "Bespreek eerst de dosis met je arts";
@@ -525,7 +525,7 @@
 "meds.missing" = "Beantwoord alle drie de vragen.";
 "profile.budget.meds" = "Vanwege je medicijnen of open vragen daarover is er geen daggrens. Vragen over je voeding bespreek je met je arts.";
 "practice.title" = "Grens afgesproken met je arts";
-"practice.footer" = "Vul alleen een waarde in die je met je arts hebt afgesproken. Ketoblick stelt er geen voor. Zonder waarde blijft de app een dagboek.";
+"practice.footer" = "Vul alleen een waarde in die je met je arts hebt afgesproken. Ketoblick stelt er geen voor. Zonder waarde blijft de app een dagboek. Het gaat om netto koolhydraten, dus zonder vezels. Artsen noemen vaak het totaal; vraag het na als je twijfelt.";
 "practice.invalid" = "Vul een getal van 20 tot 400 in.";
 "practice.remove" = "Grens verwijderen";
 "plan.practice" = "Afgesproken met je arts";
@@ -537,3 +537,15 @@
 "manual.missing.number" = "Een getal is niet leesbaar. Gebruik alleen cijfers en een komma.";
 "manual.missing.over100" = "Per 100 g kan er hoogstens 100 g koolhydraten in zitten.";
 "manual.missing.conflict" = "De waarden kloppen niet met elkaar: vezels en polyolen zijn samen meer dan de koolhydraten. Kijk nog eens op de verpakking.";
+"q.meds.other" = "Nee, maar wel een ander diabetesmedicijn";
+"care.dose" = "De waarden in Ketoblick zijn geschat of afgerond. Bereken daarmee nooit een insulinedosis.";
+"care.diabetes.title" = "Praat met je arts voordat je met keto begint";
+"care.diabetes" = "Je gebruikt een ander medicijn tegen diabetes. Minder koolhydraten eten kan je bloedsuiker veranderen. Bespreek keto eerst met je arts.";
+"paywall.title.diary" = "Weten wat erin zit";
+"paywall.what.diary" = "Onbeperkt maaltijden fotograferen of beschrijven, voor je dagboek.";
+"practice.confirm.title" = "Heeft je arts precies deze waarde met je afgesproken?";
+"practice.confirm.body" = "%@ g netto koolhydraten per dag is heel weinig. Dat is net zo streng als keto.";
+"practice.confirm.yes" = "Ja, afgesproken";
+"meds.change" = "Antwoorden wijzigen";
+"meds.footer" = "Een nieuw medicijn of eentje minder? Wijzig het hier. De grens en de adviezen worden aangepast.";
+"result.source.fits" = "Of het past, berekent je iPhone.";

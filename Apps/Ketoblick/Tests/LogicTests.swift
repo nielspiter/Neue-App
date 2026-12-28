@@ -368,7 +368,7 @@ final class LogicTests: XCTestCase {
         var seen = 0
         // `nil` = Frage nie gestellt; „meds“ = alte Sammelfrage.
         let answers: [String?] = ["no", "yes", "unsure", nil]
-        for sglt2 in answers { for insulin in answers { for pressure in answers { for old in ["no", "yes", "unsure", nil] as [String?] {
+        for sglt2 in answers { for insulin in answers + ["other"] { for pressure in answers { for old in ["no", "yes", "unsure", nil] as [String?] {
             for pregnant in ["no", "yes"] { for style in ["strict", "lowcarb"] { for agreed in [nil, 120] as [Double?] { for own in [nil, 15] as [Double?] {
                 var values = ["goal": "lose", "style": style, "sex": "female", "birthYear": "1985", "height": "168", "weight": "80",
                               "activity": "medium", "kidney": "no", "pregnant": pregnant, "edHistory": "no"]
@@ -387,7 +387,7 @@ final class LogicTests: XCTestCase {
                     seen += 1
                     let place = "sglt2 \(sglt2 ?? "-"), insulin \(insulin ?? "-"), pressure \(pressure ?? "-"), meds \(old ?? "-"), \(pregnant), \(style)"
                     // Erwartung, unabhängig vom Plan formuliert.
-                    let takesInsulin = insulin.map { $0 != "no" }
+                    let takesInsulin = insulin.map { $0 != "no" && $0 != "other" }
                     let isAsked = (insulin != nil && pressure != nil) || old == "no"
                     let isDiary = sglt2 != "no" || !isAsked || pregnant == "yes" || (takesInsulin == true && agreed == nil)
                     let expected: Double? = isDiary ? nil : takesInsulin == true ? agreed : own ?? (style == "strict" ? 20 : 100)
@@ -430,11 +430,23 @@ final class LogicTests: XCTestCase {
                     XCTAssertEqual(sent["style"] == nil, isDiary || isRisky, place)
                     XCTAssertFalse(sent.keys.contains { ["sglt2", "insulin", "pressure", "meds"].contains($0) }, place)
                     // Hinweis unter der Dose.
-                    if isRisky || pressure == "yes" || pressure == "unsure" { XCTAssertTrue(plan.hasCaution && !plan.allowsLess, place) }
+                    if isRisky || insulin == "other" || pressure == "yes" || pressure == "unsure" { XCTAssertTrue(plan.hasCaution && !plan.allowsLess, place) }
+                    XCTAssertEqual(plan.otherDiabetesCaution, insulin == "other", place)
+                    // M3: Dosis-Satz bei Insulin, „weiß nicht“ und offener Frage.
+                    if takesInsulin == true || !isAsked { XCTAssertTrue(plan.showsDoseWarning, place) }
+                    if takesInsulin == false, sglt2 != nil, isAsked { XCTAssertFalse(plan.showsDoseWarning, place) }
+                    // M2: Bezahlseite und Analyse-Schritte versprechen nur, was es gibt.
+                    let page = PaywallText(plan: plan)
+                    let promises = !isDiary && !isRisky
+                    XCTAssertEqual(page.showsSwapExample, promises, place)
+                    for key in ["paywall.title", "paywall.what", "paywall.example.fits", "paywall.example.less", "paywall.example.a11y"] {
+                        XCTAssertEqual(page.all.contains(key), promises, "\(key): \(place)")
+                    }
+                    XCTAssertEqual(ScanSteps.keys(plan: plan).contains("scan.step.4"), promises, place)
                 }
             } } } }
         } } } }
-        XCTAssertEqual(seen, 256 * 16 * 2)
+        XCTAssertEqual(seen, 320 * 16 * 2)
         // Export: nur, was gegessen wurde. Er kennt weder Grenze noch Urteil.
         let head = KetoExport.csv(meals: meals).split(separator: "\n")[0]
         for word in ["limit", "budget", "level", "fits", "swap"] { XCTAssertFalse(head.contains(word), word) }
@@ -484,7 +496,7 @@ final class LogicTests: XCTestCase {
     }
 
     func testLastPageMatchesThePlan() {
-        for changes in [[:], ["sglt2": "yes"], ["insulin": "unsure"], ["pressure": "yes"], ["pregnant": "yes"], ["pregnant": "yes", "sex": "male"]] as [[String: String]] {
+        for changes in [[:], ["sglt2": "yes"], ["insulin": "unsure"], ["insulin": "other"], ["pressure": "yes"], ["pregnant": "yes"], ["pregnant": "yes", "sex": "male"]] as [[String: String]] {
             var values = ["style": "strict", "sex": "female", "sglt2": "no", "insulin": "no", "pressure": "no", "pregnant": "no"]
             for (key, value) in changes { values[key] = value }
             let answers = OnboardingAnswers(values: values)
@@ -492,6 +504,54 @@ final class LogicTests: XCTestCase {
         }
         for region in ["DE", "US", "CA", "GB", "ES", "??"] { XCTAssertTrue(MedNames.sglt2(region: region).contains("Jardiance"), region) }
         XCTAssertTrue(MedNames.sglt2(region: "US").contains("Farxiga") && MedNames.sglt2(region: "DE").contains("Forxiga"))
+        // K20: Kombi-Mittel in jedem Land.
+        for region in ["DE", "AT", "FR", "IT", "ES", "PT", "NL", "PL", "GB", "US", "CA", "??"] {
+            let names = MedNames.combined(region: region)
+            XCTAssertTrue(names.contains("Xigduo") && names.contains("Synjardy"), region)
+        }
+    }
+
+    /// K18: Unter 50 g fragt die App nach, bevor der Wert gilt.
+    func testSmallPracticeValueNeedsAYes() {
+        XCTAssertEqual(KetoPlan.practiceEntry("20"), .confirm(20))
+        XCTAssertEqual(KetoPlan.practiceEntry("49"), .confirm(49))
+        XCTAssertEqual(KetoPlan.practiceEntry("50"), .accepted(50))
+        XCTAssertEqual(KetoPlan.practiceEntry("130"), .accepted(130))
+        for text in ["", "19", "401", "abc"] { XCTAssertEqual(KetoPlan.practiceEntry(text), .invalid, text) }
+    }
+
+    /// K19: Metformin oder GLP-1-Spritze: ein Hinweis, sonst bleibt alles.
+    func testOtherDiabetesMedicineOnlyShowsAHint() {
+        let other = plan(["insulin": "other"]), none = plan([:])
+        XCTAssertTrue(other.otherDiabetesCaution && other.hasCaution)
+        XCTAssertFalse(other.insulinCaution || other.needsMedsAnswers || other.showsDoseWarning)
+        XCTAssertEqual(other.limit, none.limit)
+        XCTAssertTrue(other.allowsSwaps && other.showsRewards)
+        XCTAssertFalse(none.otherDiabetesCaution)
+    }
+
+    /// K21: Die Seite unter „Ich“ beginnt mit den gespeicherten Antworten, und jede Änderung wirkt.
+    func testMedicationCanBeChangedLater() {
+        func values(_ sglt2: String, _ insulin: String, _ pressure: String) -> [String: String] { ["sglt2": sglt2, "insulin": insulin, "pressure": pressure] }
+        for sglt2 in ["no", "yes", "unsure"] { for insulin in ["no", "other", "yes", "unsure"] { for pressure in ["no", "yes", "unsure"] {
+            let meds = values(sglt2, insulin, pressure)
+            let old = plan(meds)
+            XCTAssertEqual(old.medsAnswers(stored: OnboardingAnswers(values: meds)), meds, "Vorbelegt")
+            // Fragebogen nicht mehr da: „weiß nicht“ steht dann als „Ja“, nie als „Nein“.
+            let rebuilt = old.medsAnswers(stored: OnboardingAnswers())
+            XCTAssertEqual(plan(rebuilt).limit, old.limit)
+            XCTAssertEqual(rebuilt["insulin"], insulin == "unsure" ? "yes" : insulin)
+            for next in ["no", "other", "yes", "unsure"] {
+                let new = old.answering(values(sglt2, next, pressure), stored: OnboardingAnswers(values: meds))
+                XCTAssertEqual(new.insulinCaution, next == "yes" || next == "unsure")
+                XCTAssertEqual(new.otherDiabetesCaution, next == "other")
+                XCTAssertEqual(new.sglt2Caution, sglt2 != "no")
+            }
+        } } }
+        XCTAssertTrue(plan(["sglt2": "yes"]).answering(values("no", "no", "no"), stored: OnboardingAnswers()).allowsSwaps)
+        var unasked = plan([:])
+        unasked.sglt2 = nil
+        XCTAssertNil(unasked.medsAnswers(stored: OnboardingAnswers())["sglt2"], "Offene Frage bleibt offen")
     }
 
     /// K15: Schnaps und trockener Wein haben Kalorien aus Alkohol.

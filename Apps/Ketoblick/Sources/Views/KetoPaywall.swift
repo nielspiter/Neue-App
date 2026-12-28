@@ -28,6 +28,7 @@ struct KetoPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
+    let plan: KetoPlan?
     let onClose: () -> Void
 
     @State private var selectedID: String?
@@ -37,6 +38,7 @@ struct KetoPaywall: View {
     @State private var promise = Reminders.Promise.none
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var text: PaywallText { PaywallText(plan: plan) }
 
     // MARK: Angebote
 
@@ -106,11 +108,11 @@ struct KetoPaywall: View {
     @ViewBuilder
     private var page: some View {
         HStack(alignment: .top, spacing: 12) {
-            PageTitle(T("paywall.title"))
+            PageTitle(T(text.title))
             closeButton
         }
         // Vier Gruppen, dazwischen mehr Luft als in ihnen: Beispiel, was das Abo bringt, Preise mit Knopf, Kleingedrucktes.
-        BeforeAfter().padding(.top, 16)
+        example.padding(.top, 16)
         promises.padding(.top, 24)
         plans.padding(.top, 20)
         buyButton.padding(.top, 14)
@@ -129,7 +131,7 @@ struct KetoPaywall: View {
     @ViewBuilder
     private var largePage: some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(T("paywall.title")).font(.title2.weight(.semibold)).foregroundStyle(Tone.text)
+            Text(T(text.title)).font(.title2.weight(.semibold)).foregroundStyle(Tone.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
@@ -149,7 +151,7 @@ struct KetoPaywall: View {
         }
         plans.padding(.top, 16)
         promises.padding(.top, 24)
-        BeforeAfter().padding(.top, 24)
+        example.padding(.top, 24)
         VStack(alignment: .leading, spacing: 0) {
             restoreLink
             termsLink
@@ -165,10 +167,15 @@ struct KetoPaywall: View {
             .accessibilityIdentifier("paywall.close")
     }
 
+    @ViewBuilder
+    private var example: some View {
+        if text.showsSwapExample { BeforeAfter() } else { DishExample() }
+    }
+
     /// Was das Abo bringt und was ohne Abo gratis bleibt.
     private var promises: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("paywall.what")).font(.body).foregroundStyle(Tone.text)
+            Text(T(text.what)).font(.body).foregroundStyle(Tone.text)
             Text(T("paywall.free")).font(isLarge ? .body : .subheadline).foregroundStyle(Tone.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -436,5 +443,28 @@ private struct BeforeAfter: View {
             EmptyView()
         }
         .frame(height: Self.height)
+    }
+}
+
+/// Beispiel für das reine Tagebuch: ein Gericht mit seinem geschätzten Wert, ohne Grenze und ohne Tausch.
+private struct DishExample: View {
+    private static let dish: Double = 46
+
+    var body: some View {
+        LunchBox(tiles: [BoxTile(id: "dish", name: "", net: Self.dish, image: MealPhotos.sample("demo-scan"))], budget: BoxScale.open(Self.dish),
+                 style: BoxStyle(rim: 7, radius: 24, gap: 2, tileRadius: 11)) { _, _ in
+            TileCaption(padding: 12, rise: 16) {
+                Text(T("paywall.example.dish"))
+                    .font(.body.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+        } free: { _ in
+            EmptyView()
+        }
+        .frame(height: 120)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("paywall.example.dish"))
     }
 }

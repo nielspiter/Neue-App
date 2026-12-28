@@ -321,8 +321,8 @@
 "result.swap.saving" = "≈ %@ g mniej";
 "result.source.label.eu" = "Wartości odczytane z etykiety i przeliczone na porcję. Na europejskich etykietach błonnik jest już odjęty.";
 "result.source.label.us" = "Wartości odczytane z etykiety i przeliczone na porcję. Netto = węglowodany bez błonnika.";
-"result.source.estimate.d" = "Wartości oszacowane przez AI ze zdjęcia, dlatego podajemy zakres. Netto = węglowodany bez błonnika. Czy się mieści, liczy twój iPhone.";
-"result.source.described.d" = "Wartości oszacowane przez AI z twojego opisu, dlatego podajemy zakres. Netto = węglowodany bez błonnika. Czy się mieści, liczy twój iPhone.";
+"result.source.estimate.d" = "Wartości oszacowane przez AI ze zdjęcia, dlatego podajemy zakres. Netto = węglowodany bez błonnika.";
+"result.source.described.d" = "Wartości oszacowane przez AI z twojego opisu, dlatego podajemy zakres. Netto = węglowodany bez błonnika.";
 "step.swap" = "%@ zamiast: %@, wtedy się mieści";
 "step.swap.maybe" = "%@ zamiast: %@, wtedy prawdopodobnie się mieści";
 "step.swap.do" = "Zamień";
@@ -473,7 +473,7 @@
 "result.unreadable.body" = "Nie zgadujemy tu liczby. Sfotografuj tabelę wartości odżywczych z bliska, prosto i bez odblasków.";
 "result.item.unreadable" = "nieczytelne";
 "result.polyol.d" = "Erytrytol odejmujemy w całości. Wszystkie inne poliole, jak maltitol, liczą się w połowie, bo mogą podnosić poziom cukru we krwi.";
-"result.source.mixed.d" = "Częściowo odczytane z etykiety, częściowo oszacowane przez AI, dlatego podajemy zakres. Netto = węglowodany bez błonnika. Czy się mieści, liczy twój iPhone.";
+"result.source.mixed.d" = "Częściowo odczytane z etykiety, częściowo oszacowane przez AI, dlatego podajemy zakres. Netto = węglowodany bez błonnika.";
 "open.label" = "Etykieta „%@” jest nieczytelna. Czy możesz sfotografować ją jeszcze raz?";
 "open.label.retake" = "Sfotografuj etykietę ponownie";
 "open.label.without" = "Dalej bez „%@”";
@@ -507,9 +507,9 @@
 "manual.label.portions" = "Liczba porcji";
 "manual.values.perPortion" = "Inne wartości na porcję";
 "care.noPush" = "Dlatego nie liczymy deficytu kalorii i nie pokazujemy serii ani odznak.";
-"q.sglt2.brands" = "Nazwy handlowe to na przykład %@.";
+"q.sglt2.brands" = "Nazwy handlowe to na przykład %@. Liczą się też leki złożone z metforminą, na przykład %@.";
 "q.insulin.title" = "Czy bierzesz insulinę lub inny lek, który może wywołać zbyt niski cukier?";
-"q.insulin.sub" = "Na przykład insulinę, glimepiryd, gliklazyd lub repaglinid. Jeśli bierzesz coś innego na cukrzycę i nie masz pewności, wybierz „Nie wiem dokładnie”. Ketoblick nie udziela porad o lekach, padaczce ani ciąży; to wyjaśni twój lekarz.";
+"q.insulin.sub" = "Na przykład insulinę, glimepiryd, gliklazyd lub repaglinid. Liczą się też leki złożone z nimi. Jeśli bierzesz tylko coś innego na cukrzycę, na przykład metforminę lub zastrzyk GLP-1, wybierz „Nie, ale inny lek na cukrzycę”. W razie wątpliwości wybierz „Nie wiem dokładnie”. Ketoblick nie udziela porad o lekach, padaczce ani ciąży; to wyjaśni twój lekarz.";
 "q.pressure.title" = "Czy bierzesz leki na nadciśnienie?";
 "q.pressure.sub" = "Mniejsza ilość węglowodanów może dodatkowo obniżyć ciśnienie.";
 "care.insulin.title" = "Najpierw ustal dawkę z lekarzem";
@@ -525,7 +525,7 @@
 "meds.missing" = "Odpowiedz na wszystkie trzy pytania.";
 "profile.budget.meds" = "Z powodu leków lub otwartych pytań o nie nie ma dziennego limitu. Pytania o żywienie omów z lekarzem.";
 "practice.title" = "Limit uzgodniony z lekarzem";
-"practice.footer" = "Wpisz tylko wartość uzgodnioną z lekarzem. Ketoblick żadnej nie proponuje. Bez wartości aplikacja pozostaje dziennikiem.";
+"practice.footer" = "Wpisz tylko wartość uzgodnioną z lekarzem. Ketoblick żadnej nie proponuje. Bez wartości aplikacja pozostaje dziennikiem. Chodzi o węglowodany netto, czyli bez błonnika. Lekarze często podają wartość całkowitą; w razie wątpliwości zapytaj.";
 "practice.invalid" = "Wpisz liczbę od 20 do 400.";
 "practice.remove" = "Usuń limit";
 "plan.practice" = "Uzgodnione z lekarzem";
@@ -537,3 +537,15 @@
 "manual.missing.number" = "Jednej liczby nie da się odczytać. Użyj tylko cyfr i przecinka.";
 "manual.missing.over100" = "Na 100 g może przypadać najwyżej 100 g węglowodanów.";
 "manual.missing.conflict" = "Wartości do siebie nie pasują: błonnik i poliole to razem więcej niż węglowodany. Sprawdź jeszcze raz na opakowaniu.";
+"q.meds.other" = "Nie, ale inny lek na cukrzycę";
+"care.dose" = "Wartości w Ketoblick są szacowane lub zaokrąglone. Nigdy nie obliczaj na ich podstawie dawki insuliny.";
+"care.diabetes.title" = "Przed keto porozmawiaj z lekarzem";
+"care.diabetes" = "Bierzesz inny lek na cukrzycę. Mniejsza ilość węglowodanów może zmienić twój poziom cukru. Najpierw omów keto z lekarzem.";
+"paywall.title.diary" = "Wiedzieć, co jest w jedzeniu";
+"paywall.what.diary" = "Fotografuj lub opisuj posiłki bez limitu, do swojego dziennika.";
+"practice.confirm.title" = "Czy lekarz uzgodnił z tobą dokładnie tę wartość?";
+"practice.confirm.body" = "%@ g węglowodanów netto dziennie to bardzo mało. To tak rygorystyczne jak keto.";
+"practice.confirm.yes" = "Tak, uzgodniono";
+"meds.change" = "Zmień odpowiedzi";
+"meds.footer" = "Nowy lek albo o jeden mniej? Zmień to tutaj. Limit i wskazówki się dostosują.";
+"result.source.fits" = "Czy się mieści, liczy twój iPhone.";

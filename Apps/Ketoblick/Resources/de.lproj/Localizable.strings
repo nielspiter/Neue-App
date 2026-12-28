@@ -321,8 +321,8 @@
 "result.swap.saving" = "≈ %@ g weniger";
 "result.source.label.eu" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Auf europäischen Etiketten sind Ballaststoffe schon abgezogen.";
 "result.source.label.us" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Netto = Kohlenhydrate ohne Ballaststoffe.";
-"result.source.estimate.d" = "Werte von der KI aus dem Foto geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Ob es passt, rechnet dein iPhone.";
-"result.source.described.d" = "Werte von der KI aus deiner Beschreibung geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Ob es passt, rechnet dein iPhone.";
+"result.source.estimate.d" = "Werte von der KI aus dem Foto geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe.";
+"result.source.described.d" = "Werte von der KI aus deiner Beschreibung geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe.";
 "step.swap" = "Mit %@ statt %@ passt es";
 "step.swap.maybe" = "Mit %@ statt %@ passt es wahrscheinlich";
 "step.swap.do" = "Tauschen";
@@ -473,7 +473,7 @@
 "result.unreadable.body" = "Wir raten hier keine Zahl. Fotografiere die Nährwerttabelle nah, gerade und ohne Spiegelung.";
 "result.item.unreadable" = "nicht lesbar";
 "result.polyol.d" = "Erythrit ziehen wir ganz ab. Alle anderen Zuckeralkohole wie Maltit zählen zur Hälfte mit, weil sie den Blutzucker erhöhen können.";
-"result.source.mixed.d" = "Teils vom Etikett gelesen, teils von der KI geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Ob es passt, rechnet dein iPhone.";
+"result.source.mixed.d" = "Teils vom Etikett gelesen, teils von der KI geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe.";
 "open.label" = "Das Etikett von „%@“ ist nicht lesbar. Kannst du es noch einmal fotografieren?";
 "open.label.retake" = "Etikett neu fotografieren";
 "open.label.without" = "Ohne „%@“ weiter";
@@ -507,9 +507,9 @@
 "manual.label.portions" = "Zahl der Portionen";
 "manual.values.perPortion" = "Weitere Werte je Portion";
 "care.noPush" = "Deshalb rechnen wir kein Kaloriendefizit ein und zeigen keine Serien und Abzeichen.";
-"q.sglt2.brands" = "Handelsnamen sind zum Beispiel %@.";
+"q.sglt2.brands" = "Handelsnamen sind zum Beispiel %@. Kombi-Mittel mit Metformin zählen auch, zum Beispiel %@.";
 "q.insulin.title" = "Nimmst du Insulin oder ein anderes Mittel, das Unterzucker auslösen kann?";
-"q.insulin.sub" = "Zum Beispiel Insulin, Glimepirid, Gliclazid, Glibenclamid oder Repaglinid. Nimmst du etwas anderes gegen Diabetes und bist unsicher, wähle „Weiß ich nicht genau“. Ketoblick gibt keinen Rat zu Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis.";
+"q.insulin.sub" = "Zum Beispiel Insulin, Glimepirid, Gliclazid, Glibenclamid oder Repaglinid. Kombi-Mittel damit zählen auch. Nimmst du nur etwas anderes gegen Diabetes, zum Beispiel Metformin oder eine GLP-1-Spritze, wähle „Nein, aber ein anderes Mittel gegen Diabetes“. Bist du unsicher, wähle „Weiß ich nicht genau“. Ketoblick gibt keinen Rat zu Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis.";
 "q.pressure.title" = "Nimmst du Mittel gegen Bluthochdruck?";
 "q.pressure.sub" = "Weniger Kohlenhydrate können den Blutdruck zusätzlich senken.";
 "care.insulin.title" = "Erst die Dosis mit der Praxis klären";
@@ -525,7 +525,7 @@
 "meds.missing" = "Bitte beantworte alle drei Fragen.";
 "profile.budget.meds" = "Wegen deiner Medikamente oder offener Fragen dazu gibt es keine Tagesgrenze. Fragen zur Ernährung klärst du mit deiner Praxis.";
 "practice.title" = "Mit der Praxis vereinbarte Grenze";
-"practice.footer" = "Trag nur einen Wert ein, den du mit deiner Praxis vereinbart hast. Ketoblick schlägt keinen vor. Ohne Wert bleibt es beim Tagebuch.";
+"practice.footer" = "Trag nur einen Wert ein, den du mit deiner Praxis vereinbart hast. Ketoblick schlägt keinen vor. Ohne Wert bleibt es beim Tagebuch. Gemeint sind Netto-Kohlenhydrate, also ohne Ballaststoffe. Praxen nennen oft den Gesamtwert, frag im Zweifel nach.";
 "practice.invalid" = "Bitte gib eine Zahl von 20 bis 400 ein.";
 "practice.remove" = "Grenze entfernen";
 "plan.practice" = "Mit deiner Praxis vereinbart";
@@ -537,3 +537,15 @@
 "manual.missing.number" = "Eine Zahl ist nicht lesbar. Bitte nur Ziffern und ein Komma.";
 "manual.missing.over100" = "Je 100 g können es höchstens 100 g Kohlenhydrate sein.";
 "manual.missing.conflict" = "Die Werte passen nicht zusammen: Ballaststoffe und mehrwertige Alkohole sind mehr als die Kohlenhydrate. Bitte sieh noch einmal auf der Packung nach.";
+"q.meds.other" = "Nein, aber ein anderes Mittel gegen Diabetes";
+"care.dose" = "Die Werte in Ketoblick sind geschätzt oder gerundet. Berechne daraus nie eine Insulin-Dosis.";
+"care.diabetes.title" = "Vor Keto mit der Praxis sprechen";
+"care.diabetes" = "Du nimmst ein anderes Mittel gegen Diabetes. Weniger Kohlenhydrate können deinen Blutzucker verändern. Bitte besprich Keto vorher mit deiner Praxis.";
+"paywall.title.diary" = "Wissen, was drinsteckt";
+"paywall.what.diary" = "Mahlzeiten unbegrenzt fotografieren oder beschreiben, für dein Tagebuch.";
+"practice.confirm.title" = "Hat deine Praxis genau diesen Wert mit dir vereinbart?";
+"practice.confirm.body" = "%@ g Netto-Kohlenhydrate am Tag sind sehr wenig. Das ist so streng wie Keto.";
+"practice.confirm.yes" = "Ja, vereinbart";
+"meds.change" = "Angaben ändern";
+"meds.footer" = "Ein neues Mittel oder eins weniger? Ändere es hier. Grenze und Hinweise passen sich an.";
+"result.source.fits" = "Ob es passt, rechnet dein iPhone.";

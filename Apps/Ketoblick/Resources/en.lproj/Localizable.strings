@@ -321,8 +321,8 @@
 "result.swap.saving" = "≈ %@ g less";
 "result.source.label.eu" = "Values read from the label and converted to your portion. European labels already exclude fibre.";
 "result.source.label.us" = "Values read from the label and converted to your portion. Net = carbs minus fibre.";
-"result.source.estimate.d" = "Values estimated by the AI from the photo, hence a range. Net = carbs minus fibre. Your iPhone works out whether it fits.";
-"result.source.described.d" = "Values estimated by the AI from your description, hence a range. Net = carbs minus fibre. Your iPhone works out whether it fits.";
+"result.source.estimate.d" = "Values estimated by the AI from the photo, hence a range. Net = carbs minus fibre.";
+"result.source.described.d" = "Values estimated by the AI from your description, hence a range. Net = carbs minus fibre.";
 "step.swap" = "It fits with %@ instead of %@";
 "step.swap.maybe" = "It probably fits with %@ instead of %@";
 "step.swap.do" = "Swap";
@@ -473,7 +473,7 @@
 "result.unreadable.body" = "We won’t guess a number here. Photograph the nutrition label close up, straight on and without glare.";
 "result.item.unreadable" = "not readable";
 "result.polyol.d" = "We subtract erythritol completely. All other sugar alcohols such as maltitol count half, because they can raise blood sugar.";
-"result.source.mixed.d" = "Partly read from the label, partly estimated by the AI, hence a range. Net = carbs minus fibre. Your iPhone works out whether it fits.";
+"result.source.mixed.d" = "Partly read from the label, partly estimated by the AI, hence a range. Net = carbs minus fibre.";
 "open.label" = "The label of “%@” is not readable. Can you photograph it again?";
 "open.label.retake" = "Photograph label again";
 "open.label.without" = "Continue without “%@”";
@@ -507,9 +507,9 @@
 "manual.label.portions" = "Number of servings";
 "manual.values.perPortion" = "Other values per serving";
 "care.noPush" = "That is why we don’t plan a calorie deficit and don’t show streaks or badges.";
-"q.sglt2.brands" = "Brand names include %@.";
+"q.sglt2.brands" = "Brand names include %@. Combination tablets with metformin count too, for example %@.";
 "q.insulin.title" = "Do you take insulin or another medicine that can cause low blood sugar?";
-"q.insulin.sub" = "For example insulin, glimepiride, gliclazide, glipizide or repaglinide. If you take something else for diabetes and are unsure, choose “Not sure”. Ketoblick gives no advice on medication, epilepsy or pregnancy; please ask your doctor.";
+"q.insulin.sub" = "For example insulin, glimepiride, gliclazide, glipizide, glyburide or repaglinide. Combination tablets with these count too. If you only take something else for diabetes, for example metformin or a GLP-1 injection, choose “No, but another diabetes medicine”. If you are unsure, choose “Not sure”. Ketoblick gives no advice on medication, epilepsy or pregnancy; please ask your doctor.";
 "q.pressure.title" = "Do you take medication for high blood pressure?";
 "q.pressure.sub" = "Eating fewer carbs can lower blood pressure further.";
 "care.insulin.title" = "Settle the dose with your doctor first";
@@ -525,7 +525,7 @@
 "meds.missing" = "Please answer all three questions.";
 "profile.budget.meds" = "Because of your medication or open questions about it, there is no daily limit. Please ask your doctor any questions about your diet.";
 "practice.title" = "Limit agreed with your doctor";
-"practice.footer" = "Only enter a value you have agreed on with your doctor. Ketoblick doesn’t suggest one. Without a value, the app stays a diary.";
+"practice.footer" = "Only enter a value you have agreed on with your doctor. Ketoblick doesn’t suggest one. Without a value, the app stays a diary. This means net carbs, so without fibre. Doctors often give the total, so ask if you are unsure.";
 "practice.invalid" = "Please enter a number from 20 to 400.";
 "practice.remove" = "Remove limit";
 "plan.practice" = "Agreed with your doctor";
@@ -537,3 +537,15 @@
 "manual.missing.number" = "One number can’t be read. Please use digits and a decimal point only.";
 "manual.missing.over100" = "Per 100 g there can be at most 100 g of carbs.";
 "manual.missing.conflict" = "The values don’t match: fibre and sugar alcohols add up to more than the carbs. Please check the pack again.";
+"q.meds.other" = "No, but another diabetes medicine";
+"care.dose" = "Values in Ketoblick are estimated or rounded. Never use them to calculate an insulin dose.";
+"care.diabetes.title" = "Talk to your doctor before keto";
+"care.diabetes" = "You take another medicine for diabetes. Eating fewer carbs can change your blood sugar. Please discuss keto with your doctor first.";
+"paywall.title.diary" = "Know what’s in your food";
+"paywall.what.diary" = "Photograph or describe unlimited meals for your diary.";
+"practice.confirm.title" = "Did your doctor agree on exactly this value with you?";
+"practice.confirm.body" = "%@ g of net carbs a day is very little. That is as strict as keto.";
+"practice.confirm.yes" = "Yes, agreed";
+"meds.change" = "Change answers";
+"meds.footer" = "A new medicine, or one less? Change it here. The limit and notes will adjust.";
+"result.source.fits" = "Your iPhone works out whether it fits.";

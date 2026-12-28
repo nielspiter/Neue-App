@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# -seedPlan pregnant|disorder|cautions|sglt2|insulin|practice|pressure|oldmeds = Plan mit Schutz-Angaben, -shotResult question|label|grams|unreadable|conflict = anderes Ergebnis, -shotManual YES = Selbst eintragen.
+# -seedPlan pregnant|disorder|cautions|sglt2|insulin|practice|pressure|other|oldmeds = Plan mit Schutz-Angaben, -shotResult question|label|grams|unreadable|conflict = anderes Ergebnis, -shotManual YES = Selbst eintragen.
 # -seedDay before|full|over|parts|empty|none = Stand des heutigen Tages (ersetzt vorhandene Beispieldaten), -shotSwap YES = Tausch übernommen.
 light
 z0-verlauf-leer -shotStage 2 -seedDemo YES -seedDay none -startTab week
@@ -60,6 +60,14 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 27-plan-blutdruck -shotStage 1 -seedDemo YES -seedPlan pressure
 27-heute-neu-fragen -shotStage 2 -seedDemo YES -seedPlan oldmeds -startTab today
 27-medikamente -shotStage 2 -seedDemo YES -seedPlan oldmeds -startTab today -shotMeds YES
+27-ich-rueckfrage -shotStage 2 -seedDemo YES -seedPlan insulin -startTab profile -shotPracticeConfirm YES
+27-ergebnis-insulin -shotStage 2 -seedDemo YES -seedPlan insulin -shotScan YES
+27-heute-anderes-mittel -shotStage 2 -seedDemo YES -seedPlan other -startTab today
+27-bezahlseite-tagebuch -shotStage 2 -seedDemo YES -seedPlan sglt2 -showPaywall YES
+27-bezahlseite-praxis -shotStage 2 -seedDemo YES -seedPlan practice -showPaywall YES
+27-bezahlseite-tagebuch-gross -shotStage 2 -seedDemo YES -seedPlan sglt2 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+27-bezahlseite-tagebuch-fr -shotStage 2 -seedDemo YES -seedPlan sglt2 -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+27-ergebnis-insulin-gross -shotStage 2 -seedDemo YES -seedPlan insulin -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-unklar-gross -shotStage 2 -seedDemo YES -shotScan YES -shotResult question -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-heute-hinweise-gross -shotStage 2 -seedDemo YES -seedPlan cautions -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-plan-gross -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
