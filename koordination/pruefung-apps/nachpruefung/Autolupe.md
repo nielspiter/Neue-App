@@ -417,3 +417,100 @@ Schwächer als vorher ist es trotzdem:
 
 ## 7. Nicht prüfbar
 Wartet auf Fotos: Handbuch-Frage im Bericht; offene Haube ist laut Bauer nicht im Fotosatz. Dazu Gerät und wie zuverlässig die KI Farbe und Kennung liest, auch ob sie die Gurtleuchte meldet.
+
+---
+
+# 28.12., Funktion nach Lauf 5
+
+Geprüft: Commit `0a2b51484389021296e799bcb6445de883661169` gegen `cd7fbf244d70a99a60724c7fcd4d43ff2552c30a`. Quelltext gelesen, Logik unter Linux übersetzt und durchgerechnet. Oberfläche nur gelesen. Kein echter KI-Aufruf.
+
+**Urteil: noch nicht frei.** G1 bis G4 und die Lenkung sind behoben. Der neue Zustand „Hinweis, kein Mangel“ verschluckt aber echte Gefahren, wenn eine einzige Angabe der KI falsch ist. **Fünf mittlere Mängel**, kein schwerer (bei richtiger Kennung und richtiger Farbe stoppt oder fragt die App), zwei kleine.
+
+## 1. Alte Punkte
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| G1 Gurt | **bestanden** | 13 eigene Namen in acht Sprachen: mit Kennung immer Hinweis, ohne Kennung 12 von 13 („Buckle up“ fehlt) |
+| G2 gleicher Name | **bestanden** | Motor gelb und Öldruck ohne Farbe: Stopp. Öldruck und Gurt: Stopp |
+| G3 Probefahrt | **bestanden (Regel)**, Anzeige nur gelesen | „Bis zur Antwort keine Probefahrt“ samt Antwortknöpfen, dazu „Ohne Handbuch: nicht fahren“ |
+| G4 | **bestanden für die Lenkung** | allgemein offen, siehe H1 |
+| Lenkung | **bestanden** | Rot Stopp, Gelb klären, ohne Farbe beide Fälle, auch mit falscher Kennung. Ausnahme Lenkradschloss, siehe H4 |
+
+**Alte Rechnungen wiederholt:** 106 Gefahr-Namen mal 20 Kennungen mal 4 Farben (8.480 Fälle): 0 Lücken. Harmlose Namen mit Gefahr-Kennung (1.680): 0 Lücken. Alte Listen: 211 von 211. Zweites Foto nach roter Lenkung, Getriebe oder Öldruck (6.612 Paare): nichts wurde kleiner.
+
+## 2. Eigene Leuchtentabelle
+88 Leuchten mit Sollwerten je Farbe, geschrieben vor dem Lesen von Bericht und Umsetzung. Kennung danach so vergeben, wie die KI-Anweisung es verlangt.
+
+**Quellen, nur Suchauszüge** (Seiten von VW und ADAC waren von hier nicht abrufbar):
+- VW, Warn- und Kontrollleuchten: Rot = sicher anhalten, Motor abstellen; Gelb = zeitnah prüfen; Weiß = Information. Kühlmittel rot: „STOPP! Nicht weiterfahren!“. Lenkung: „Die elektromechanische Lenkung oder elektronische Lenkungssperre ist gestört. Das Fahrzeug sollte schnellstmöglich abgestellt werden.“ (`volkswagen.de` und `volkswagen.at`, Seite „Lenkung“)
+- Suchauszug deutscher Ratgeber (ohne Zuordnung zur einzelnen Seite): Getriebe rot = stehen bleiben; AdBlue rot = teils kein Motorstart mehr möglich.
+- Übrige Sollwerte: eigenes Fachwissen, nicht belegt.
+
+**Ergebnis mit Kennung, 269 Felder:** 167 gleich, 51 strenger, 15 Frage statt Stopp, 36 harmloser als mein Soll. Durchgesehen:
+
+| Abweichung | Felder | Bewertung |
+|---|---|---|
+| Frage statt Stopp (Getriebe, Hochvolt, Luftfederung, Kraftstoffdruck rot …) | 15 | vertretbar: Anhalten, Handbuch, ohne Handbuch nicht fahren |
+| Unbekannter Name ohne Farbe (Brandgefahr auch gelb): Satz für beide Farben statt Frage | 13 | vertretbar: „Leuchtet sie rot: anhalten“ steht dabei |
+| Auto Hold, Tempomat, Spurhalteassistent, Start-Stopp: Hinweis statt klären | 9 | richtig, solange die Funktion nur an ist. Mein Soll meinte die Störung |
+| AdBlue, Schlüssel nicht erkannt, Schildkröte, Ölstand rot, Zahnriemen, Kraftstoffleck, Kraftstoffdruck | 14 | **zu harmlos, H5** |
+
+## 3. Kann `refill` oder `indicator` eine Gefahr schlucken? Ja
+- **Meist gut:** Öl, Bremsflüssigkeit und Kühlmittel mit `refill` führen in 17 von 22 geprüften Namen zur Handbuch-Frage, „Ölstand niedrig“ zu „klären“.
+- **Vier werden verschluckt:** „Płyn chłodniczy“ (das übliche polnische Wort für Kühlmittel), „Servoöl nachfüllen“, „Lenkhilfeöl“, „Wasser nachfüllen“. Auch in Rot: „Kein Mangel. Nur nachfüllen.“, nicht im Urteil, nicht im PDF.
+- `indicator` fragt bei Rot meist nach. Ohne Rot wird jeder unbekannte Name zu „Kein Mangel, nur eine Anzeige“, auch „Hochvoltsystem Störung“. Bei Bremstexten auch in Rot, siehe H3.
+- Die Anweisung verbietet `refill` für Öl, Kühlmittel und Bremsflüssigkeit. Die App verlässt sich darauf, statt es abzusichern.
+
+## 4. Mängel
+
+### H1, mittel: Unbekannter Name in Rot mit harmloser Kennung bleibt ohne Alarm (vom Bauer offen gemeldet)
+- **Einstufung:** verstößt gegen Grundsatz Nr. 23 („Nur sicher Harmloses bleibt ohne Hinweis, Unbekanntes heißt nachfragen“). Hier entwarnt eine einzige unsichere Angabe.
+- **Beispiele:** „Kraftstoffleck“, rot, `refill`: „Kein Mangel. Nur nachfüllen.“ „Płyn chłodniczy“, rot, `refill`: ebenso. „Getriebe gestört. Werkstatt aufsuchen“, rot, `service`: nur „klären“, mit dem Hinweis auf die Wartung. `door` und `seat_belt` entwarnen ebenso ganz.
+- **Häufigkeit:** gelegentlich. `service` und `refill` liegen bei solchen Texten nahe.
+- **Lösung:** Rot und Name nicht sicher harmlos: immer Handbuch-Frage, gleich welche Kennung. Dafür die Liste der harmlosen Namen ergänzen (Schiebedach, „Portière ouverte“, „Portas abertas“, Diebstahlwarnanlage). „chlodnicz“ in die Kühlmittel-Wörter.
+- **Test:** 20 unbekannte Namen mal alle Kennungen, rot: nie unter Handbuch-Frage.
+
+### H2, mittel: Störungstexte in weißer Schrift gelten als „nur eine Anzeige“
+- **Ablauf:** Neue Tachos zeigen Störungen oft als weißen Text. Weiß heißt seit Fassung 7 „green“. „Elektroantrieb Störung“, `green`, `other`: „Kein Mangel, nur eine Anzeige.“, nicht im Urteil, nicht im PDF. Ebenso Getriebe, Fahrwerk, Luftfederung, Hochvolt, Zentralwarnleuchte und „Sofort anhalten“. In Lauf 4 stand dort noch der Satz für beide Farben.
+- **Lösung:** Weiß nicht zu Grün zählen (Text in Weiß: „unknown“). Grün entwarnt nur bei Namen von einer festen Liste harmloser Anzeigen.
+- **Test:** „Elektroantrieb Störung“, „Sofort anhalten“ mit Grün: kein Hinweis „Kein Mangel“.
+
+### H3, mittel, neu durch Lauf 5: Das Muster für „Bremse treten“ entwarnt echte Bremsstörungen
+- **Ablauf:** „Bremspedal fest treten! Bremse gestört“, „Störung Bremse: Bremspedal kräftig betätigen“, „Brake fault: press pedal firmly“, „Bremsbetätigung gestört“, „Hill hold: brake failure“. Mit Lauf 4 am Namen Stopp. Jetzt ohne Kennung oder mit `other` nur „klären“, auch in Rot; mit `indicator` „Kein Mangel“. Nur mit `brake` kommt die Handbuch-Frage. Ebenso „Ladekabel: Batterie lädt nicht“ und „Oil filter plugged“.
+- **Häufigkeit:** selten, aber es geht um die Bremse, und solche Texte erscheinen gerade beim Ausfall der Bremskraftverstärkung.
+- **Ursache:** `info` steht in `single(_:)` vor der Prüfung auf Bremse, Öl und Batterie.
+- **Lösung:** nur die ganze, kurze Aufforderung erkennen („Bremse treten“, „Press brake pedal“), nicht jeden Text, der beide Wörter enthält.
+- **Test:** die sieben Texte: ohne Kennung Stopp, mit `indicator` mindestens Frage.
+
+### H4, mittel: Lenkradschloss gestört, rot, ist nur „klären“
+- Mit Kennung `immobilizer` (so in der Tabelle des Bauers): „Warnleuchte an: Lenkradschloss“, keine Frage. Auch „Steering column lock fault“ und „Lenkradverriegelung defekt“. Die Anweisung nimmt das Lenkradschloss ausdrücklich aus `steering` heraus. VW nennt Lenkung und elektronische Lenkungssperre auf derselben Seite: „schnellstmöglich abgestellt“.
+- **Lösung:** `steering` auch für die Lenkradverriegelung, Rot = Stopp, Gelb = klären; Ausnahme in der Anweisung streichen, Wortliste ergänzen (auch „Lenkhilfe“, „Lenksystem“).
+- **Test:** Lenkradschloss rot mit `immobilizer`: Stopp.
+
+### H5, mittel (nach der Vorgabe „jede Abweichung zu harmlos mindestens mittel“): einzelne Leuchten
+- **Kraftstoffleck** gelb oder ohne Farbe: nur „klären“. Soll: nicht fahren.
+- **Ölstand niedrig, rot, `service`:** nur „klären“ (der Hinweis „Motor aus, Ölstand messen“ steht dabei). Soll: mindestens Frage. Vergibt die KI wie angewiesen `oil_pressure`, stoppt die App.
+- **Zahnriemen, rot, `service`:** nur „klären“. Soll: nicht fahren. Ohne Farbe ebenso nur „klären“.
+- **Kraftstoffdruck** ohne Farbe: nur „klären“. Soll: Frage.
+- **AdBlue, rot:** „Kein Mangel. Nur nachfüllen.“ Es fehlt: Der Motor startet eventuell nicht mehr. AdBlue-Störung gehört nicht zu `refill`.
+- **Schlüssel nicht erkannt:** „Kein Mangel“ ist eine unbelegte Aussage; Ersatzschlüssel kosten Geld. Soll: klären.
+- **Schildkröte (Leistung begrenzt)** mit `indicator`: „Kein Mangel“. Soll: klären.
+
+### Klein
+- **H6:** „Buckle up“ ohne Kennung in Rot führt ins Handbuch.
+- **H7:** „Tryb awaryjny“ (Notlauf, Polnisch) gilt wegen „awaryjn“ als harmlose Anzeige, auch in Rot. „Hamulec awaryjny“ ebenso.
+
+**Eine gemeinsame Lösung für H1, H2 und den größten Teil von H5:** „Kein Mangel“ nur, wenn der **Name** auf einer festen Liste harmloser Anzeigen steht und die Kennung nicht widerspricht. Alles andere mindestens „klären“, in Rot die Handbuch-Frage. Das kostet bei fremden Namen einmal Nachfragen.
+
+## 5. Leuchtentabelle des Bauers
+82 Leuchten, Umfang gut. Weil die Sollwerte aus dem Programm stammen, hält `testEveryCommonLamp` auch Falsches fest: Lenkradschloss rot, AdBlue rot, Ölstand rot, Schlüssel nicht erkannt und Getriebe, Luftfederung, Hochvolt in Grün. Diese Zeilen müssen mit H1 bis H5 geändert werden. Störungstexte („… gestört“) fehlen fast ganz, dort liegen die Lücken.
+
+## 6. Tests, Sprachen, Ansichten, Prüflauf
+- 107 alte und 55 aus den Prüfläufen (vorher 49), keiner entfernt. **Geänderte Tests: berechtigt.** „Getriebe“ statt „Lenkung“ prüft dieselbe Regel, die Lenkung hat einen eigenen, strengeren Test. Doppelter Name und Gurt folgen G2 und G1.
+- Proxy-Tests der App: 17 von 17. `check_strings.py`: Übersetzungen OK. Neue Texte in allen acht Sprachen vorhanden.
+- **Ansichten gelesen:** keine Typfehler gefunden, das Muster `a < b, c > (…)` kommt nicht vor (auch per Suche in Quellen und Tests).
+- App-Stand im Prüfzweig (`2bb545dc0df937a12e5a751b897f9d1b036dd381`) gleich dem geprüften.
+- **Offen, 28.12. 03:52 UTC:** Bau und Tests 52219643220 läuft („Übersetzungen und Proxy“ grün, App-Bau noch nicht begonnen), Fotosatz 52219642580 in der Warteschlange. **Die Oberfläche aus Lauf 1 bis 5 ist noch nirgends übersetzt, die App-Tests sind unbelegt.**
+- **Vor dem Hochladen Pflicht:** die neueste Fassung (jetzt 7) auf den Sammelzweig bringen und veröffentlichen.
+
+## 7. Nicht prüfbar
+Wartet auf Fotos: Handbuch-Frage, Gurt-Hinweis, Checkliste zur Probefahrt. Dazu Gerät und wie oft die KI Farbe und Kennung falsch liest; davon hängt die Häufigkeit von H1 und H2 ab.
