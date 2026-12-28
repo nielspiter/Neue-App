@@ -39,11 +39,12 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 22-nicht-moeglich -shotStage 2 -seedDemo YES -shotCamera denied
 23-selbst-eintragen -shotStage 2 -seedDemo YES -shotManual YES
 23-selbst-eintragen-widerspruch -shotStage 2 -seedDemo YES -shotManual YES -shotManualConflict YES
-24-fragebogen-sglt2 -shotStage 0 -shotQuestion 4
-24-fragebogen-insulin -shotStage 0 -shotQuestion 5
-24-fragebogen-blutdruck -shotStage 0 -shotQuestion 6
-24-fragebogen-nieren -shotStage 0 -shotQuestion 7
-24-fragebogen-schwanger -shotStage 0 -shotQuestion 8
+24-fragebogen-sglt2 -shotStage 0 -shotQuestion 3
+24-fragebogen-insulin -shotStage 0 -shotQuestion 4
+24-fragebogen-blutdruck -shotStage 0 -shotQuestion 5
+24-fragebogen-nieren -shotStage 0 -shotQuestion 6
+24-fragebogen-schwanger -shotStage 0 -shotQuestion 7
+24-fragebogen-essstoerung -shotStage 0 -shotQuestion 8
 25-plan-hinweise -shotStage 1 -seedDemo YES -seedPlan cautions
 25-plan-schwanger -shotStage 1 -seedDemo YES -seedPlan pregnant
 25-heute-hinweise -shotStage 2 -seedDemo YES -seedPlan cautions -startTab today
@@ -84,27 +85,27 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 31-heute-fr -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (fr) -AppleLocale fr_FR
 31-passt-nicht-fr -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR
 31-bezahlseite-fr -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
-31-sglt2-fr -shotStage 0 -shotQuestion 4 -AppleLanguages (fr) -AppleLocale fr_FR
+31-sglt2-fr -shotStage 0 -shotQuestion 3 -AppleLanguages (fr) -AppleLocale fr_FR
 31-heute-es -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (es) -AppleLocale es_ES
 31-passt-nicht-es -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (es) -AppleLocale es_ES
 31-bezahlseite-es -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (es) -AppleLocale es_ES
-31-sglt2-es -shotStage 0 -shotQuestion 4 -AppleLanguages (es) -AppleLocale es_ES
+31-sglt2-es -shotStage 0 -shotQuestion 3 -AppleLanguages (es) -AppleLocale es_ES
 31-heute-it -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (it) -AppleLocale it_IT
 31-passt-nicht-it -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (it) -AppleLocale it_IT
 31-bezahlseite-it -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (it) -AppleLocale it_IT
-31-sglt2-it -shotStage 0 -shotQuestion 4 -AppleLanguages (it) -AppleLocale it_IT
+31-sglt2-it -shotStage 0 -shotQuestion 3 -AppleLanguages (it) -AppleLocale it_IT
 31-heute-pt -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (pt) -AppleLocale pt_PT
 31-passt-nicht-pt -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pt) -AppleLocale pt_PT
 31-bezahlseite-pt -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pt) -AppleLocale pt_PT
-31-sglt2-pt -shotStage 0 -shotQuestion 4 -AppleLanguages (pt) -AppleLocale pt_PT
+31-sglt2-pt -shotStage 0 -shotQuestion 3 -AppleLanguages (pt) -AppleLocale pt_PT
 31-heute-nl -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (nl) -AppleLocale nl_NL
 31-passt-nicht-nl -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (nl) -AppleLocale nl_NL
 31-bezahlseite-nl -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (nl) -AppleLocale nl_NL
-31-sglt2-nl -shotStage 0 -shotQuestion 4 -AppleLanguages (nl) -AppleLocale nl_NL
+31-sglt2-nl -shotStage 0 -shotQuestion 3 -AppleLanguages (nl) -AppleLocale nl_NL
 31-heute-pl -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (pl) -AppleLocale pl_PL
 31-passt-nicht-pl -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
 31-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
-31-sglt2-pl -shotStage 0 -shotQuestion 4 -AppleLanguages (pl) -AppleLocale pl_PL
+31-sglt2-pl -shotStage 0 -shotQuestion 3 -AppleLanguages (pl) -AppleLocale pl_PL
 30-bezahlseite-englisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
 dark
 08-heute-dunkel -shotStage 2 -seedDemo YES -startTab today

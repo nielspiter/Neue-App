@@ -252,16 +252,33 @@ final class NachpruefungTests: XCTestCase {
             answers["sex"] = sex
             let shown = Recipe.questions.filter { $0.isVisible(answers) }
             let body = goal == .lose ? ["height", "weight"] : []
-            XCTAssertEqual(shown.map(\.id), ["style", "goal", "avoid", "birthYear"] + body + ["sglt2", "insulin", "pressure", "kidney", "pregnant", "edHistory"])
+            XCTAssertEqual(shown.map(\.id), ["style", "goal", "birthYear"] + body + ["sglt2", "insulin", "pressure", "kidney", "pregnant", "edHistory", "avoid"])
         } }
         XCTAssertEqual(Recipe.config.minimumAge, 18)
+    }
+
+    /// Unter der letzten Frage steht der Preis: nie unter einer Schutzfrage, egal was geantwortet wurde.
+    func testLastQuestionIsNeutralForEveryAnswer() {
+        for goal in KetoPlan.Goal.offered { for changes in [[:], ["sglt2": "yes"], ["insulin": "unsure"], ["insulin": "other"], ["pressure": "yes"],
+                                                          ["kidney": "yes"], ["pregnant": "yes"], ["edHistory": "yes"], ["edHistory": "skip"]] as [[String: String]] {
+            var answers = OnboardingAnswers(values: ["goal": goal.rawValue, "style": "strict", "birthYear": "1985", "sglt2": "no", "insulin": "no",
+                                                     "pressure": "no", "kidney": "no", "pregnant": "no", "edHistory": "no"])
+            for (id, value) in changes { answers[id] = value }
+            let shown = Recipe.questions.filter { $0.isVisible(answers) }
+            XCTAssertEqual(shown.last?.id, "avoid", "\(changes)")
+            XCTAssertEqual(shown.filter { $0.id == "avoid" }.count, 1, "\(changes)")
+            XCTAssertFalse(Recipe.requiredQuestions.contains(shown.last?.id ?? ""))
+            XCTAssertEqual(shown.last?.subtitle != nil, KetoPlan.make(from: answers).allowsSwaps, "Tausche nur versprechen, wenn es sie gibt: \(changes)")
+        } }
     }
 
     /// Mitten im alten Fragebogen aktualisiert: Keine Schutzfrage fällt aus.
     func testResumingNeverSkipsAProtectionQuestion() {
         var answers = OnboardingAnswers(values: ["goal": "energy", "style": "strict", "birthYear": "1985", "sglt2": "no"])
-        XCTAssertEqual(Recipe.resumeIndex(saved: 9, answers: answers), 5, "Weiter bei Insulin")
+        XCTAssertEqual(Recipe.resumeIndex(saved: 9, answers: answers), 4, "Weiter bei Insulin")
         XCTAssertEqual(Recipe.resumeIndex(saved: 2, answers: answers), 2, "Nie nach vorn")
+        // Früher stand der Jahrgang eine Stelle später.
+        XCTAssertEqual(Recipe.resumeIndex(saved: 3, answers: OnboardingAnswers(values: ["goal": "energy", "style": "strict", "avoid": "none"])), 2)
         for id in Recipe.requiredQuestions { answers[id] = answers[id] ?? "no" }
         XCTAssertEqual(Recipe.resumeIndex(saved: 9, answers: answers), 9)
     }

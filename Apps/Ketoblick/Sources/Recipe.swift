@@ -115,6 +115,15 @@ enum Recipe {
         return min(saved, open ?? saved)
     }
 
+    /// Genau eine der zwei Fassungen ist sichtbar: Wer nach seinen Antworten keine Tausche bekommt, liest auch nichts davon.
+    private static func avoid(offersSwaps: Bool) -> OnboardingQuestion {
+        OnboardingQuestion(
+            id: "avoid", title: T("q.avoid.title"), subtitle: offersSwaps ? T("q.avoid.sub") : nil,
+            kind: .multiChoice(AvoidFilter.options.map { OnboardingOption($0, title: T("q.avoid.\($0)")) }),
+            isVisible: { KetoPlan.make(from: $0).allowsSwaps == offersSwaps }
+        )
+    }
+
     private static func yesNoUnsure(_ id: String) -> OnboardingQuestion {
         OnboardingQuestion(
             id: id, title: T("q.\(id).title"), subtitle: medsNote(id),
@@ -137,10 +146,6 @@ enum Recipe {
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
                 kind: .choice(KetoPlan.Goal.offered.map { OnboardingOption($0.rawValue, title: T("q.goal.\($0.rawValue)")) })
-            ),
-            OnboardingQuestion(
-                id: "avoid", title: T("q.avoid.title"), subtitle: T("q.avoid.sub"),
-                kind: .multiChoice(AvoidFilter.options.map { OnboardingOption($0, title: T("q.avoid.\($0)")) })
             ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
             OnboardingQuestion(
@@ -171,7 +176,10 @@ enum Recipe {
                     OnboardingOption("yes", title: T("q.ed.yes")),
                     OnboardingOption("skip", title: T("q.ed.skip"))
                 ])
-            )
+            ),
+            // Zuletzt eine neutrale Frage: Unter der letzten nennt der Kern den Preis, und der gehört nicht unter eine Schutzfrage.
+            avoid(offersSwaps: true),
+            avoid(offersSwaps: false)
         ]
     }
 }

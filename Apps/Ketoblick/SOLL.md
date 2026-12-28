@@ -242,7 +242,7 @@ Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht 
 | A15 | erfüllt | Woche, Weg, Erinnerungen abschaltbar |
 | A16 | erfüllt | Budget, Rest, Ampel, Hauptschritt, Plan auf dem Gerät (Unit-Tests) |
 | A17 | teilweise | Satz auf der Begrüßungsseite und CSV-Export frei; nicht direkt vor der Kamera (Kern) |
-| A18 | erfüllt | 10 Fragen, beim Ziel „Abnehmen“ 12 (Größe und Gewicht für den Schutz bei Untergewicht); jede wirkt (Budget, Tausch-Ausschlüsse, Schutz). Geschlecht und Aktivität freiwillig unter „Ich“, keine Info-Seite vor dem Plan |
+| A18 | erfüllt | 10 Fragen, beim Ziel „Abnehmen“ 12 (Größe und Gewicht für den Schutz bei Untergewicht); jede wirkt (Budget, Tausch-Ausschlüsse, Schutz). Geschlecht und Aktivität freiwillig unter „Ich“, keine Info-Seite vor dem Plan; zuletzt die neutrale Frage „Was isst du nicht?“, weil darunter der Preis steht |
 | A19 ⛔ | teilweise | Dunkel und DE/EN vollständig; Rundgang und große Schrift nicht geprüft |
 | A20 ⛔ | erfüllt | Eigene Zeile in `docs/VARIANTEN.md`, Kakao/Butter, Ampel-Start, Spannen-Ergebnis anders als GainPlate |
 | A21 ⛔ | offen | Kern |
