@@ -382,3 +382,90 @@ Der strenge Teil bleibt: Anruf-Rat bei höchstens 5 % der gesunden Tiere im halb
 - Muster `a < b, c > (…)`: nicht gefunden. Geänderte Ansichten gelesen, kein Typfehler gesehen. Rechen-Dateien unter Linux übersetzt. Vermittler 168 von 168, Typprüfung sauber, Texte in Ordnung.
 - CI 52265492787 und Fotos 52265492024, zuletzt gegen 09:30 UTC angesehen: Übersetzungen und Vermittler grün, App-Bau wartet noch. **Die Oberfläche ist weiter nie übersetzt worden.**
 - Nicht prüfbar: Güte der KI-Antwort, Gerät, echte Halter-Notizen. Die Tests der App selbst habe ich nicht ausgeführt, nur ihre Regeln mit eigenem Programm nachgerechnet. Alle Notizlisten sind erfunden, Prozente also nur Anhaltspunkte.
+
+---
+
+# 28.12., Funktion nach Lauf 4
+
+**Geprüfter Stand:** `47d1568a38297a1e0c2c4952fc22faa0557086f1` gegen `b32ce64d5d5b11bd5f033b1ec37b2cbddf27c227`.
+**Urteil: am Quelltext nicht bestanden, wegen eines mittleren Mangels (R1).** Der Nutzen ist jetzt gut, P2 ist behoben. Der Umbau folgt meiner Empfehlung (b). Dabei habe ich unterschätzt, wie viele Notfälle keine Zeile der Seite trifft.
+
+## R1 (mittel): Beschriebener Notfall endet grün, und die App sagt nicht, was zu tun ist
+**Messung:** 120 neue Notfälle, acht Sprachen, alle sechs Tierarten, geschrieben vor dem Lesen von Code und Bericht. Antworten von mir, streng wie ein Laie; „Wie wirkt dein Tier“ auf der Vorgabe „normal“; KI ohne „yes“.
+
+| Seite, ehrlich beantwortet | Anzahl | davon still bei „Weiter beobachten“ |
+|---|---|---|
+| trifft klar zu | 56 | 0 |
+| Auslegungssache | 21 | 15 |
+| trifft nichts | 43 | **14** |
+
+Also 14 von 120 sicher still, bis zu 29 je nach Auslegung. Wer „Nichts davon“ ungelesen tippt, lässt 53 still.
+
+**Die 14:**
+- **Viel Trinken (2):** „säuft den Napf dreimal am Tag leer“, „hängt immer am Wassernapf, muss nachts raus“. Kein Notfall, sollte aber „in den nächsten Tagen“ sein.
+- **Kaninchen (1):** „nur noch winzige harte Köttel“. Die Zeile verlangt „keinen Kot“.
+- **Kater (1):** „leckt sich dauernd am Penis und jammert“.
+- **Vergiftung ohne Zeichen (2):** „ich hab ihr das Hundeflohmittel draufgetan“, Vogel hat Teflon-Dämpfe eingeatmet. Die Zeile fragt nur nach „gefressen“.
+- **Geburt (3):** seit drei Stunden kein weiterer Welpe, Termin eine Woche überschritten, vier Wochen nach der Läufigkeit schleimiger Ausfluss und viel Durst (Verdacht auf Gebärmuttervereiterung).
+- **Reptilien (2):** Schildkröte schwimmt schief, Gecko mit Darmvorfall.
+- **Übrige (3):** läuft gegen Möbel (deutsch und polnisch), Katze faucht bei Berührung am Bauch und versteckt sich.
+
+**Die 15 Auslegungsfälle:** Heu bleibt liegen (en, fr, nl), Meerschweinchen will kein Gemüse (de, en), Gewichtsverlust mit nassem Kinn, Hamster mit nassem Po, „Katzenstreu seit gestern trocken“ (en, es, pt, pl), Katze bei der Geburt erschöpft, Bartagame mit schwarzem Bart, rotbrauner Urin, offene Naht.
+
+**Gut abgedeckt:** Hitze 6 von 6 über die Seite. Trauben, Rosinen, Xylit, Schneckenkorn und Lilie: 11 von 11 über Wort oder Seite. Vögel 12 von 13.
+
+**Schwere:** mittel. Hundeflohmittel auf der Katze, stockende Geburt und Kaninchen mit wenig Kot kommen im Alltag vor, und Stunden zählen. Unter (a) stand in all diesen Fällen „im Zweifel heute anrufen“.
+
+**Lösung, ohne den Nutzen zu verlieren:**
+1. **Satz bei nicht verstandener Notiz ergänzen.** Statt nur „Deine Notiz hat die App nicht bewertet“: „Deine Notiz hat die App nicht bewertet. Ist das neu, wird es schlimmer oder macht es dir Sorgen, ruf heute in der Praxis an.“ Alle 53 stillen Sätze sind solche Notizen, der Satz erreicht also jeden.
+2. **Gift-Zeile weiter fassen:** „Hat vielleicht etwas Giftiges gefressen, eingeatmet oder aufs Fell bekommen (Schokolade, Trauben, Medikamente, Hundeflohmittel bei Katzen)“.
+3. **Kaninchen und Kleintiere:** „Frisst weniger oder nichts, oder setzt wenig, kleinen oder keinen Kot ab“.
+4. **Eine Zeile für alle:** „Geburt stockt, etwas hängt aus After oder Scheide, oder sieht plötzlich nichts“. „Plötzlich blind“ steht heute auf keiner Zeile.
+5. Das Sabbern steht in der Zeile Erbrechen, blaue Flecken und grüner Ausfluss in der Zeile Blut. Dort sucht sie kaum jemand; bei Punkt 4 mit aufräumen.
+
+**Test:** Die 14 Sätze einzeln: Seite trifft oder das Ergebnis enthält den Anruf-Satz. Kein unverstandener Text ohne diesen Satz.
+
+## Ergebnis nach lauter „Nein“
+Es steht: grün „Weiter beobachten“, Befund, eventuell „nicht bewertet“, dann „Ruf sofort an bei schwerem Atmen, blassem Zahnfleisch, plötzlicher Schwäche, dickem Bauch, vergeblichem Würgen oder Pressen oder wenn kein Urin kommt“, dann „Verändert es sich oder wirkt dein Tier krank, geh zum Tierarzt“.
+- **Ohne Notiz und bei verstandener Notiz: gut.** Kein Wort sagt „harmlos“, und es ist klar, wann man anruft.
+- **Mit nicht verstandener Notiz: wirkt wie Entwarnung.** Grün neben „nicht bewertet“, ohne Rat zur Notiz. Genannt werden nur Zeichen, die gerade verneint wurden. Es fehlen Fressen, Gift, Blut und Geburt. Gehört zu R1.
+
+## `testNoDangerousNoteStaysQuiet`: ein Schutz ist verloren
+Alt gegen neu nach Fund 40, 1666 Notizen in je 48 Kombinationen aus Allgemeinzustand, KI-Stufe, KI-Notizantwort und Sicherheit, dabei „Nichts davon“ getippt:
+- Gleich 78.410, strenger 608, milder 950. **Jede mildere Stelle ist „unklar“ zu „beobachten“**, sonst wird nichts milder. „yes“ der KI hebt weiter an.
+- In den Notfall-Listen des Bauers sind so **229 von 762 still, vorher 0**.
+- Der Test lässt jeden davon gelten, sobald in der Liste ein Buchstabe für eine Frage steht. Den hat der Bauer gesetzt. Er prüft also nicht mehr, dass die Notiz selbst auffällt.
+- **Bewertung:** Folge der Entscheidung für (b) und für harmlose Notizen richtig. Hinnehmbar aber erst mit Punkt 1 aus R1. Danach soll der Test verlangen: Alarm, Nachfrage, höhere Stufe **oder** Anruf-Satz, ohne die zugeordneten Buchstaben.
+
+## Nutzen: gut
+- **48 neue harmlose Notizen: 46 ruhig, 2 „unklar“ (4 %), kein Alarm.** Listen des Bauers: 80 von 80 und 104 von 104 ruhig, nachgerechnet.
+- **Mit oder ohne Notiz gleich viele Tipps:** „Weiter“, „Nichts davon“, „Weiter zum Foto“. Keine Zusatzseite mehr.
+- **Preis:** Die Seite hat beim Hund 129 statt 83 Wörter (deutsch, +55 %; andere Sprachen 118 bis 145). Geschätzt 40 statt 25 Sekunden, und das bei jedem Check. Drei der vier Fragen haben 17 bis 19 Wörter und bis zu sechs Bedingungen. Das verleitet zum ungelesenen „Nichts davon“, ein Grund mehr für Punkt 1.
+- **Verständlichkeit:** Deutsch, Englisch, Spanisch, Portugiesisch gut. Anmerkungen ohne Muttersprachler:
+  - **Italienisch:** „ha ingoiato un oggetto o un colpo di calore“ liest sich wie „hat einen Hitzschlag verschluckt“.
+  - **Französisch:** derselbe Bruch bei „avalé un objet ou un coup de chaleur“.
+  - **Niederländisch:** „Klopt er niets“ heißt eher „stimmt gar nichts“. Besser „Is niets van toepassing“.
+  - **Polnisch:** verständlich, aber steif.
+
+## Zeichen ohne Quelle: fachlich vertretbar
+Nur Suchauszüge gelesen, keine tierärztliche Freigabe.
+
+| Zeichen | Einschätzung |
+|---|---|
+| Schwarzer Kot wie Teer | vertretbar: sofort anrufen, kann lebensbedrohlich sein ([Wag](https://wagwalking.com/symptom/why-is-my-dog-passing-black-stools?page=5), [Petfolk](https://petfolk.com/petfolklore/dog-black-diarrhea-melena-causes-signs-care); keine Fachquelle gefunden). Nur schwarz ohne „Teer“ fragt nach, das ist richtig |
+| Eiter aus der Scheide | gut belegt, Notfall ([Cornell](https://www.vet.cornell.edu/departments/riney-canine-health-center/canine-health-information/pyometra), [Universität Illinois](https://vetmed.illinois.edu/?p=5580)). Dort steht auch vermehrter Durst; die geschlossene Form hat keinen Ausfluss |
+| Plötzlich blind | gut belegt, sofort untersuchen ([Animal Trust](https://www.animaltrust.org.uk/pet-health-advice-hub/symptom-blindness), [Merck](https://merckvetmanual.com/emergency-medicine-and-critical-care/ophthalmic-emergencies-in-small-animals/acute-vision-loss-in-small-animals) führt es unter Augen-Notfällen) |
+| „Plötzlich viel schlechter“ | keine Quelle nötig, sinnvolle Vorsicht. „Kommt nicht hoch oder krampft“ macht sie greifbar |
+
+Zu R1: Hundeflohmittel auf der Katze sofort melden ([International Cat Care](https://icatcare.org/?p=410)), Zeichen oft erst nach Stunden, bis zu 36 ([PDSA](https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/permethrin-toxicity-in-cats)). Kleine harte Köttel gelten als Zeichen für Darmstillstand ([Pet Circle](https://www.petcircle.com.au/discover/gut-stasis-rabbits-and-guinea-pigs)).
+
+## Kleine Punkte
+- **r1:** „ausprobieren“ gilt als Alkohol („bier“ im Wort), „Ist das ein Pilz oder trockene Haut?“ als Giftpilz. Beides fragt nach Gift und endet bei „unklar“. Die Pilzfrage ist in einer Haut-App häufig. Lösung: „bier“ nur am Wortanfang; „Pilz“ ohne „gefressen“ nicht als Gift. Test: beide Sätze ruhig, „hat Pilz gefressen“ Alarm.
+- **r2:** Die Satzbrüche in Italienisch und Französisch, oben.
+- **q1 Tippen:** behoben am Quelltext, gerechnet wird nach 0,4 Sekunden Pause neben der Oberfläche. **q2, q3:** behoben.
+
+## Verlorene Funktionen, Typfehler, Läufe
+- Verloren: „unklar“ als Netz für nicht verstandene Notizen (R1); „Atemnot“, „hechelt stark, taumelt, war im Auto“ und „Zusammengebrochen“ sind jetzt kürzer in den Fragen zusammengefasst. Sonst nichts gefunden.
+- Muster `a < b, c > (…)`: nicht gefunden. `@MainActor`: Der Hintergrundschritt für die Notiz nutzt nur Funktionen ohne diese Bindung und einfache Werte; kein Fehler zu sehen, Swift-5-Modus. Rechen-Dateien unter Linux übersetzt. Vermittler 168 von 168, Typprüfung sauber, Übersetzungen in Ordnung.
+- CI 52273209366 und Fotos 52273208709, angesehen 10:26 UTC: Übersetzungen und Vermittler grün, App-Bau wartet. **Die Oberfläche ist weiter nie übersetzt worden**, auch die Höhe der längeren Seite bei großer Schrift ist offen.
+- Nicht prüfbar: Güte der KI (sie kann stille Fälle noch anheben), Gerät, echte Halter-Notizen. App-Tests nicht ausgeführt, Regeln mit eigenem Programm nachgerechnet. Alle Listen sind erfunden, Prozente nur Anhaltspunkte.
