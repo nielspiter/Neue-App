@@ -64,7 +64,7 @@ struct Herkunft: Identifiable {
         case .kauf: abzuege = [-b.gebuehren]
         case .verkauf: abzuege = [b.gebuehren, b.steuern, b.quellensteuer]
         case .ausschuettung: abzuege = [b.steuern, b.quellensteuer, b.gebuehren]
-        case .gebuehr, .steuer, .kapitalmassnahme: return []
+        case .gebuehr, .steuer, .kapitalmassnahme, .bestand: return []
         }
         guard let summe = kette(b.betrag, abzuege, wert: wert, { $0.geld }) else { return [] }
         return zeilen + [summe]

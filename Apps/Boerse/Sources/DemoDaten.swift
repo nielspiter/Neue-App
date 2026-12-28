@@ -37,7 +37,7 @@ final class FotoZiel {
     static let shared = FotoZiel()
 
     /// Ziele, die im Erfassen liegen.
-    nonisolated static let erfassen = ["erfassen", "erfassen-liest", "erfassen-unlesbar", "pruefen", "pruefen-zwei-gebuehren", "pruefen-steuer", "pruefen-gebuehr-fehlt", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "pruefen-keine",
+    nonisolated static let erfassen = ["erfassen", "erfassen-liest", "erfassen-unlesbar", "pruefen", "pruefen-zwei-gebuehren", "pruefen-steuer", "pruefen-gebuehr-fehlt", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "pruefen-keine", "auszug",
                                                "pruefen-zwei-summen", "pruefen-vor-steuern", "pruefen-dollar", "pruefen-dollar-offen", "pruefen-dollar-warnung", "gutschrift",
                                                "hand", "hand-voll", "hand-frage"]
 
@@ -268,6 +268,23 @@ enum DemoDaten {
         Verbuchung.speichere(Beispielbeleg.daten, name: Beispielbeleg.name, papierArt: .etf, quelle: .dokument,
                              belegZeilen: zeilen(Beispielbeleg.daten), darfNeuePosition: true, in: context)
     }
+
+    /// Nur für Bildschirmfotos und Tests: Depotauszug mit fünf Papieren, der keinen Kaufpreis nennt.
+    static let auszugText = """
+    Depotauszug per 30.11.2026
+    Stück Bezeichnung ISIN Kurs Kurswert
+    85 Stk. Vanguard FTSE All-World UCITS ETF
+    IE00BK5BQT80 110,20 EUR 9.367,00 EUR
+    60 Stk. iShares Core MSCI World UCITS ETF
+    IE00B4L5Y983 98,50 EUR 5.910,00 EUR
+    15 Stk. Allianz SE
+    DE0008404005 268,40 EUR 4.026,00 EUR
+    10 Stk. Siemens AG
+    DE0007236101 184,60 EUR 1.846,00 EUR
+    4 Stk. Münchener Rück AG
+    DE0008430026 492,00 EUR 1.968,00 EUR
+    Depotwert gesamt 23.117,00 EUR
+    """
 
     /// Nur für Bildschirmfotos und Tests: österreichischer Verkauf mit Verlust, die Bank schreibt KESt gut.
     static let gutschriftText = """

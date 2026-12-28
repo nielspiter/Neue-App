@@ -118,6 +118,14 @@ struct AuswertungView: View {
                         .nebenbei()
                         .padding(.top, 8)
                 }
+                if positionen.contains(where: { $0.istVorschlag(merkmal) && !(merkmal == .anbieter && $0.art == .aktie) }) {
+                    Text(T("analysis.suggested"))
+                        .font(stil.notiz)
+                        .foregroundStyle(stil.gedaempft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .nebenbei()
+                        .padding(.top, 8)
+                }
                 Text(gewicht)
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)

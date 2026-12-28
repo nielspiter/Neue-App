@@ -294,12 +294,17 @@ struct PositionView: View {
         let erhalten = Rechner.erhalteneAusschuettungen(buchungsDaten, isin: position.isin)
         return VStack(alignment: .leading, spacing: 0) {
             Marke(T(g.weg.betrag == nil ? "position.paid.title" : "position.result.title")).padding(.bottom, 8)
-            if g.weg.betrag == nil {
+            if position.einstandUnbekannt {
+                betragsZeile(T("position.cost"), T("position.cost.unknown.note"), T("position.cost.unknown"))
+            } else if g.weg.betrag == nil {
                 betragsZeile(T("position.cost"),
                              g.verlauf.gebuehrenImEinstand > 0 ? T("position.paid.fees", g.verlauf.gebuehrenImEinstand.geld) : nil,
                              position.einstand.geld)
             }
-            betragsZeile(T("position.diff"), T("position.diff.note"), VerkaufteView.mitVorzeichen(position.wert - position.einstand))
+            // Ohne bekannten Kaufpreis steht hier kein Gewinn.
+            if !position.einstandUnbekannt {
+                betragsZeile(T("position.diff"), T("position.diff.note"), VerkaufteView.mitVorzeichen(position.wert - position.einstand))
+            }
             if erhalten.anzahl > 0 { betragsZeile(T("position.payouts.received"), nil, erhalten.netto.geld) }
         }
     }
@@ -479,21 +484,27 @@ struct PositionAngabenView: View {
                     }
                 }
                 angabe {
-                    feldZeile(T("position.country")) {
+                    feldZeile(titel("position.country", .land)) {
                         TextField("DE", text: landText, prompt: blass("DE")).focused($landAktiv)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
                     }
                 }
                 angabe {
-                    wahl(T("position.sector"), Binding(get: { position.branche ?? "" }, set: { position.branche = $0.isEmpty ? nil : $0 }),
+                    wahl(titel("position.sector", .branche), Binding(get: { position.branche ?? "" }, set: { setze(.branche, $0) }),
                          [""] + Branche.allCases.map(\.rawValue)) { $0.isEmpty ? T("common.unknown") : Branche.titel($0) }
                 }
                 angabe {
-                    feldZeile(T("position.provider")) {
-                        TextField("Vanguard", text: Binding(get: { position.anbieter ?? "" }, set: { position.anbieter = $0.isEmpty ? nil : $0 }),
+                    feldZeile(titel("position.provider", .anbieter)) {
+                        TextField("Vanguard", text: Binding(get: { position.anbieter ?? "" }, set: { setze(.anbieter, $0) }),
                                   prompt: blass("Vanguard"))
                             .autocorrectionDisabled()
+                    }
+                }
+                if !position.vorschlaege.isEmpty {
+                    angabe {
+                        Text(T("position.suggested.note")).font(stil.notiz).foregroundStyle(stil.gedaempft).nebenbei()
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if !kursDeutungen.isEmpty { angabe { deutung } }
@@ -621,8 +632,30 @@ struct PositionAngabenView: View {
         Binding(get: { !landAktiv && position.land == LandName.welt ? LandName.titel(LandName.welt) : position.land ?? "" },
                 set: { neu in
                     guard landAktiv else { return }
-                    position.land = neu.isEmpty ? nil : String(neu.uppercased().prefix(3))
+                    let code = neu.isEmpty ? nil : String(neu.uppercased().prefix(3))
+                    guard code != position.land else { return }
+                    position.land = code
+                    position.bestaetige(.land)
                 })
+    }
+
+    /// „Land · Vorschlag“, solange die Angabe von der App stammt.
+    private func titel(_ schluessel: String, _ merkmal: Rechner.Merkmal) -> String {
+        T(schluessel) + (position.istVorschlag(merkmal) ? "\u{00A0}· " + T("position.suggested") : "")
+    }
+
+    private func setze(_ merkmal: Rechner.Merkmal, _ text: String) {
+        let neu = text.isEmpty ? nil : text
+        switch merkmal {
+        case .branche:
+            guard neu != position.branche else { return }
+            position.branche = neu
+        case .anbieter:
+            guard neu != position.anbieter else { return }
+            position.anbieter = neu
+        case .land: return
+        }
+        position.bestaetige(merkmal)
     }
 
     /// Name, Kurs und TER gelten erst mit „Speichern“; alles andere sofort.
@@ -751,7 +784,7 @@ struct BuchungsZeile: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 FlexLuecke()
-                Text(buchung.art == .kapitalmassnahme && buchung.betrag == 0 ? "–" : Depotblatt.ausmachend(buchung).geld)
+                Text(buchung.art.nenntBestand && buchung.betrag == 0 ? "–" : Depotblatt.ausmachend(buchung).geld)
                     .font(stil.reiheStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
             }
             Pfeil()

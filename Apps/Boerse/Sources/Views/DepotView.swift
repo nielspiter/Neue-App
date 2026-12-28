@@ -239,7 +239,8 @@ struct DepotView: View {
         // Eine Ausschüttung oder Gebühr zählt nicht zum Depotwert: Zu ihm führt dann kein Band.
         let imDepotwert = neu.contains { $0.art.bewegtStuecke }
         guard neu.count == 1 else {
-            let text = Anzahl.text(neu.count, "count.slips")
+            // Ein Depotauszug ist ein Beleg mit vielen Positionen.
+            let text = Anzahl.text(neu.count, neu.allSatisfy { $0.art == .bestand } ? "count.positions" : "count.slips")
             let papiere = Set(neu.filter { $0.art.bewegtStuecke }.map { $0.isin.uppercased() })
             return Streifen(links: text, rechts: nil, ansage: text, imDepotwert: imDepotwert, isin: papiere.count == 1 ? papiere.first : nil)
         }
@@ -249,6 +250,7 @@ struct DepotView: View {
         case .kauf: rechts = Stueckzahl.text(erste.stueck, vorzeichen: "+ ")
         case .verkauf: rechts = Stueckzahl.text(erste.stueck, vorzeichen: "− ")
         case .kapitalmassnahme: rechts = T("field.pieces.after") + " " + erste.stueck.eingabe
+        case .bestand: rechts = Stueckzahl.text(erste.stueck)
         case .ausschuettung, .gebuehr, .steuer: rechts = Depotblatt.ausmachend(erste).geld
         }
         let isin = erste.isin.uppercased()
@@ -260,7 +262,7 @@ struct DepotView: View {
     /// „80 + 5 = 85 Stück“, „85 − 10 = 75 Stück“, beim ersten Kauf nur „5 Stück“. `nil`, wenn eine Kapitalmaßnahme den Bestand anders bestimmt.
     static func bestandsRechnung(_ neu: BuchungsDaten, danach: Double, alle: [BuchungsDaten]) -> String? {
         let isin = neu.isin.uppercased()
-        guard neu.art == .kauf || neu.art == .verkauf, !alle.contains(where: { $0.art == .kapitalmassnahme && $0.isin.uppercased() == isin }) else { return nil }
+        guard neu.art == .kauf || neu.art == .verkauf, !alle.contains(where: { $0.art.nenntBestand && $0.isin.uppercased() == isin }) else { return nil }
         let kauf = neu.art == .kauf, vorher = ((kauf ? danach - neu.stueck : danach + neu.stueck) * 1_000_000).rounded() / 1_000_000
         guard vorher > 0 else { return vorher == 0 ? Stueckzahl.text(danach) : nil }
         return vorher.eingabe + (kauf ? " + " : " − ") + neu.stueck.eingabe + " = " + Stueckzahl.text(danach)
@@ -586,8 +588,11 @@ struct DepotView: View {
     /// Ausschüttungen und ganz verkaufte Papiere zählen nicht mit.
     static func quellen(positionen: [Position], buchungen: [Buchung]) -> (belege: Int, eigene: Bool) {
         let bewegt = Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen)
-        let belege = bewegt.filter { $0.quelle == .dokument }.count
-        return (belege, belege < bewegt.count || positionen.contains(where: \.kursVonHand))
+        let gelesen = bewegt.filter { $0.quelle == .dokument }
+        // Ein Depotauszug ist ein Beleg, auch wenn er viele Positionen nennt.
+        let auszuege = Set(gelesen.filter { $0.art == .bestand }.map(\.datum)).count
+        let belege = gelesen.filter { $0.art != .bestand }.count + auszuege
+        return (belege, gelesen.count < bewegt.count || positionen.contains(where: \.kursVonHand))
     }
 
     /// „9 Belege“, mit „und eigene Eingaben“, wenn welche dabei sind; ohne Beleg heißt es, wer eingetragen hat.

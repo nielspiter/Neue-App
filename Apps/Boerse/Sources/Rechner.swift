@@ -14,9 +14,12 @@ struct PositionsDaten: Equatable {
     var land: String? = nil
     var branche: String? = nil
     var anbieter: String? = nil
+    /// `false`: Der Bestand kommt aus einem Depotauszug, der Kaufpreis ist unbekannt. Dann ist `einstand` 0 und zählt nirgends mit.
+    var einstandBekannt = true
 
     var wert: Double { stueck * kurs }
-    var gewinn: Double { wert - einstand }
+    /// Ohne bekannten Kaufpreis gibt es keinen Gewinn.
+    var gewinn: Double { einstandBekannt ? wert - einstand : 0 }
 }
 
 /// Reine Werte einer Buchung.
@@ -107,13 +110,16 @@ enum Rechner {
     }
 
     static func einstand(_ positionen: [PositionsDaten]) -> Double {
-        positionen.reduce(0.0) { $0 + $1.einstand }
+        positionen.reduce(0.0) { $0 + ($1.einstandBekannt ? $1.einstand : 0) }
     }
 
-    /// Gewinn oder Verlust seit Kauf (laut letztem bekannten Kurs).
+    /// Gewinn oder Verlust seit Kauf (laut letztem bekannten Kurs), nur für Positionen mit bekanntem Kaufpreis.
     static func gewinn(_ positionen: [PositionsDaten]) -> Double {
-        depotwert(positionen) - einstand(positionen)
+        positionen.reduce(0.0) { $0 + $1.gewinn }
     }
+
+    /// So weit dürfen Auszug und Belege bei den Stücken auseinanderliegen: Auszüge drucken Bruchstücke gerundet.
+    static let stueckGleich = 0.001
 
     /// Gewinn seit Kauf in Prozent des Einstands; `nil` ohne Einstand.
     static func gewinnProzent(_ positionen: [PositionsDaten]) -> Double? {
@@ -224,8 +230,10 @@ enum Rechner {
 
     /// Spielt alle Käufe und Verkäufe je Wertpapier in zeitlicher Reihenfolge nach und liefert die Verkäufe mit Ergebnis.
     /// Verkäufe ohne erfassten Kauf haben unbekannten Einstand und werden ausgelassen (die App sagt das dazu).
+    /// Dasselbe gilt für Stücke aus einem Depotauszug: Ihr Kaufpreis ist unbekannt, sie ergeben weder Gewinn noch Verlust.
     static func verkaeufe(_ buchungen: [BuchungsDaten]) -> [Verkauf] {
         var bestand: [String: (stueck: Double, einstand: Double)] = [:]
+        var ohneKaufpreis: Set<String> = []
         var ergebnis: [Verkauf] = []
         let sortiert = zeitlich(buchungen)
         for buchung in sortiert {
@@ -238,6 +246,12 @@ enum Rechner {
                 bestand[isin] = b
             case .verkauf:
                 guard var b = bestand[isin], b.stueck > 0 else { continue }
+                if ohneKaufpreis.contains(isin) {
+                    b.stueck = max(0, b.stueck - buchung.stueck)
+                    bestand[isin] = b.stueck > 0.000_001 ? b : nil
+                    if bestand[isin] == nil { ohneKaufpreis.remove(isin) }
+                    continue
+                }
                 let anteil = min(1, buchung.stueck / b.stueck)
                 let einstand = b.einstand * anteil
                 // Mehr verkauft als erfasst: nur für den Teil mit bekanntem Kauf gibt es ein Ergebnis.
@@ -251,12 +265,18 @@ enum Rechner {
                 // Bestand danach; der Einstand bleibt (Split/Zusammenlegung), Einbuchung neuer Papiere mit erfasstem Betrag.
                 if buchung.stueck <= 0.000_001 {
                     bestand[isin] = nil
+                    ohneKaufpreis.remove(isin)
                 } else if var b = bestand[isin] {
                     b.stueck = buchung.stueck
                     bestand[isin] = b
                 } else {
                     bestand[isin] = (buchung.stueck, max(0, buchung.betrag))
                 }
+            case .bestand:
+                // Ergeben die Käufe genau diese Stücke, bleibt ihr Kaufpreis bekannt.
+                if abs((bestand[isin]?.stueck ?? 0) - buchung.stueck) <= stueckGleich { continue }
+                bestand[isin] = (buchung.stueck, 0)
+                ohneKaufpreis.insert(isin)
             case .ausschuettung, .gebuehr, .steuer:
                 continue
             }
@@ -290,7 +310,7 @@ enum Rechner {
             switch b.art {
             case .ausschuettung, .verkauf: return b.steuern
             case .steuer: return b.betrag
-            case .kauf, .gebuehr, .kapitalmassnahme: return 0
+            case .kauf, .gebuehr, .kapitalmassnahme, .bestand: return 0
             }
         }
         return (runde(betraege.filter { $0 > 0 }.reduce(0, +)), runde(-betraege.filter { $0 < 0 }.reduce(0, +)))
@@ -418,7 +438,8 @@ enum Rechner {
         let summe = buchungen
             .filter { $0.art == .ausschuettung && $0.datum > beginn && $0.datum <= stichtag }
             .reduce(0.0) { $0 + max(0, $1.betrag) }
-        let gesamtEinstand = Rechner.einstand(positionen)
+        // Fehlt zu einem Papier der Kaufpreis, wäre die Prozentzahl zu hoch.
+        let gesamtEinstand = positionen.allSatisfy(\.einstandBekannt) ? Rechner.einstand(positionen) : 0
         return AusschuettungsKennzahlen(letzte12: runde(summe), aufEinstand: gesamtEinstand > 0 ? summe * 100 / gesamtEinstand : nil)
     }
 
@@ -547,6 +568,12 @@ enum Rechner {
                 schritte.append(BestandsSchritt(datum: buchung.datum, art: .kapitalmassnahme, aenderung: neu - bestand, bestand: neu,
                                                 kurs: buchung.kurs, betrag: runde(max(0, buchung.betrag)), gebuehr: gebuehr, kennung: buchung.kennung))
                 bestand = neu
+            case .bestand:
+                let neu = max(0, buchung.stueck), passt = abs(neu - bestand) <= stueckGleich
+                if !passt { gebuehren = 0 }
+                schritte.append(BestandsSchritt(datum: buchung.datum, art: .bestand, aenderung: passt ? 0 : neu - bestand, bestand: passt ? bestand : neu,
+                                                kurs: buchung.kurs, betrag: 0, gebuehr: 0, kennung: buchung.kennung))
+                if !passt { bestand = neu }
             case .ausschuettung, .gebuehr, .steuer:
                 continue
             }
@@ -558,15 +585,22 @@ enum Rechner {
     static func fehlendeKaeufe(_ buchungen: [BuchungsDaten]) -> [String: Double] {
         var bestand: [String: Double] = [:]
         var fehlt: [String: Double] = [:]
+        var ohneKaufpreis: Set<String> = []
         for buchung in zeitlich(buchungen) {
             let isin = buchung.isin.uppercased()
             switch buchung.art {
             case .kauf: bestand[isin, default: 0] += buchung.stueck
             case .kapitalmassnahme: bestand[isin] = max(0, buchung.stueck)
+            case .bestand:
+                if abs(bestand[isin, default: 0] - buchung.stueck) <= stueckGleich { continue }
+                bestand[isin] = buchung.stueck
+                ohneKaufpreis.insert(isin)
             case .verkauf:
                 let rest = bestand[isin, default: 0] - buchung.stueck
-                if rest < -0.000_001 { fehlt[isin, default: 0] -= rest }
+                // Verkauft aus einem Depotauszug: Zu diesen Stücken fehlt der Kauf, ihr Ergebnis kennt die App nicht.
+                if ohneKaufpreis.contains(isin) { fehlt[isin, default: 0] += buchung.stueck } else if rest < -0.000_001 { fehlt[isin, default: 0] -= rest }
                 bestand[isin] = max(0, rest)
+                if rest <= 0.000_001 { ohneKaufpreis.remove(isin) }
             case .ausschuettung, .gebuehr, .steuer: continue
             }
         }
@@ -586,13 +620,15 @@ enum Rechner {
             let papiere = Dictionary(grouping: tage[tag] ?? []) { $0.element.isin.uppercased() }
             return papiere.keys.sorted().flatMap { isin -> [BuchungsDaten] in
                 let liste: [Eintrag] = papiere[isin] ?? []
-                let bewegt = liste.filter { $0.element.art.bewegtStuecke }
+                let bewegt = liste.filter { $0.element.art.bewegtStuecke && $0.element.art != .bestand }
+                // Der Auszug nennt den Bestand am Ende des Tages.
+                let auszug = liste.filter { $0.element.art == .bestand }
                 let nachUhrzeit = bewegt.allSatisfy { $0.element.mitUhrzeit }
                 let sortiert = bewegt.sorted { a, b in
                     if nachUhrzeit, a.element.datum != b.element.datum { return a.element.datum < b.element.datum }
                     return (rang(a.element.art), a.offset) < (rang(b.element.art), b.offset)
                 }
-                return (sortiert + liste.filter { !$0.element.art.bewegtStuecke }).map { $0.element }
+                return (sortiert + auszug + liste.filter { !$0.element.art.bewegtStuecke }).map { $0.element }
             }
         }
     }
@@ -610,7 +646,7 @@ enum Rechner {
         for (isin, liste) in Dictionary(grouping: buchungen.filter { $0.art.bewegtStuecke && !$0.isin.isEmpty }, by: { $0.isin.uppercased() }) {
             for (tag, amTag) in Dictionary(grouping: liste, by: { calendar.startOfDay(for: $0.datum) }) {
                 guard amTag.contains(where: { $0.art == .kauf }), amTag.contains(where: { $0.art == .verkauf }),
-                      !amTag.allSatisfy({ $0.mitUhrzeit }),
+                      !amTag.filter({ $0.art != .bestand }).allSatisfy({ $0.mitUhrzeit }),
                       let vorher = position(aus: liste.filter { calendar.startOfDay(for: $0.datum) < tag }, isin: isin, name: "", art: .aktie),
                       vorher.stueck > 0.000_001 else { continue }
                 ergebnis.append(OffeneReihenfolge(isin: isin, tag: tag))
@@ -634,7 +670,7 @@ enum Rechner {
             var neu = position ?? PositionsDaten(isin: buchung.isin.uppercased(), name: name, art: art, stueck: 0, einstand: 0,
                                                  kurs: kurs, kursStand: buchung.datum)
             neu.stueck += buchung.stueck
-            neu.einstand += buchung.betrag + buchung.gebuehren
+            if neu.einstandBekannt { neu.einstand += buchung.betrag + buchung.gebuehren }
             if position == nil || buchung.datum >= neu.kursStand {
                 neu.kurs = kurs
                 neu.kursStand = buchung.datum
@@ -665,6 +701,22 @@ enum Rechner {
                 neu.kurs = neu.stueck * neu.kurs / buchung.stueck
             }
             neu.stueck = buchung.stueck
+            if neu.name.isEmpty { neu.name = name }
+            return neu
+        case .bestand:
+            guard buchung.stueck > 0.000_001 else { return position }
+            var neu = position ?? PositionsDaten(isin: buchung.isin.uppercased(), name: name, art: art, stueck: 0, einstand: 0,
+                                                 kurs: buchung.kurs, kursStand: buchung.datum)
+            // Ergeben die Käufe genau diese Stücke, bestätigt der Auszug sie nur. Sonst fehlen Belege, und der Kaufpreis ist unbekannt.
+            if position == nil || abs(neu.stueck - buchung.stueck) > stueckGleich {
+                neu.stueck = buchung.stueck
+                neu.einstand = 0
+                neu.einstandBekannt = false
+            }
+            if buchung.kurs > 0, buchung.datum >= neu.kursStand {
+                neu.kurs = buchung.kurs
+                neu.kursStand = buchung.datum
+            }
             if neu.name.isEmpty { neu.name = name }
             return neu
         case .ausschuettung, .gebuehr, .steuer:

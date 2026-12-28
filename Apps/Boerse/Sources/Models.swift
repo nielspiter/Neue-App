@@ -32,8 +32,13 @@ enum BuchungsArt: String, CaseIterable, Codable, Identifiable {
     case kauf, verkauf, ausschuettung, gebuehr, steuer
     /// Split, Zusammenlegung, Einbuchung oder Ausbuchung: `stueck` ist der Bestand DANACH, der Einstand bleibt.
     case kapitalmassnahme
+    /// Zeile eines Depotauszugs: `stueck` ist der Bestand an diesem Tag. Kein Kauf, der Kaufpreis ist unbekannt (`betrag` bleibt 0).
+    case bestand
 
     var id: String { rawValue }
+
+    /// Was sich von Hand wählen lässt; einen Bestand trägt nur der Auszug ein.
+    static var waehlbar: [BuchungsArt] { allCases.filter { $0 != .bestand } }
 
     var titel: String {
         switch self {
@@ -43,11 +48,15 @@ enum BuchungsArt: String, CaseIterable, Codable, Identifiable {
         case .gebuehr: return T("booking.fee")
         case .steuer: return T("booking.tax")
         case .kapitalmassnahme: return T("booking.corporate")
+        case .bestand: return T("booking.statement")
         }
     }
 
     /// Ändert die Buchung die Stückzahl einer Position?
-    var bewegtStuecke: Bool { self == .kauf || self == .verkauf || self == .kapitalmassnahme }
+    var bewegtStuecke: Bool { self == .kauf || self == .verkauf || nenntBestand }
+
+    /// `stueck` ist der Bestand danach, keine Menge, die dazukommt.
+    var nenntBestand: Bool { self == .kapitalmassnahme || self == .bestand }
 }
 
 /// Woher eine Buchung stammt.
@@ -115,6 +124,10 @@ final class Position {
     var kursVonHand: Bool = false
     /// Teil des Beispieldepots (gekennzeichnet, mit einem Tipp entfernbar).
     var beispiel: Bool = false
+    /// Der Bestand stammt aus einem Depotauszug, die Käufe dazu fehlen. `einstand` ist dann 0 und zählt nirgends mit.
+    var einstandUnbekannt: Bool = false
+    /// Welche Angaben die App nur vorgeschlagen hat (Kennungen aus `Rechner.Merkmal`, mit Komma). Wer eine ändert, macht sie zu seiner.
+    var vorschlaege: String = ""
 
     init(isin: String, name: String, art: PapierArt, stueck: Double, einstand: Double, letzterKurs: Double, kursStand: Date,
          laufendeKostenProzent: Double? = nil, land: String? = nil, branche: String? = nil, anbieter: String? = nil) {
@@ -141,7 +154,15 @@ final class Position {
     /// Reine Werte für den Rechner.
     var daten: PositionsDaten {
         PositionsDaten(isin: isin, name: name, art: art, stueck: stueck, einstand: einstand, kurs: letzterKurs, kursStand: kursStand,
-                       ter: laufendeKostenProzent, land: land, branche: branche, anbieter: anbieter)
+                       ter: laufendeKostenProzent, land: land, branche: branche, anbieter: anbieter, einstandBekannt: !einstandUnbekannt)
+    }
+
+    func istVorschlag(_ merkmal: Rechner.Merkmal) -> Bool { vorschlaege.components(separatedBy: ",").contains(merkmal.rawValue) }
+
+    /// Der Nutzer hat die Angabe selbst gesetzt.
+    func bestaetige(_ merkmal: Rechner.Merkmal) {
+        guard istVorschlag(merkmal) else { return }
+        vorschlaege = vorschlaege.components(separatedBy: ",").filter { $0 != merkmal.rawValue }.joined(separator: ",")
     }
 
     /// Werte aus dem Rechner übernehmen (nach einer Buchung).
@@ -150,6 +171,7 @@ final class Position {
         artRaw = daten.art.rawValue
         stueck = daten.stueck
         einstand = daten.einstand
+        einstandUnbekannt = !daten.einstandBekannt
         letzterKurs = daten.kurs
         kursStand = daten.kursStand
     }
@@ -236,7 +258,7 @@ enum Verbuchung {
                           belegZeilen: String = "", darfNeuePosition: Bool, in context: ModelContext) -> Bool {
         let isin = buchung.isin.uppercased()
         let vorhanden = positionen(context).contains { !$0.beispiel && $0.isin.uppercased() == isin && !isin.isEmpty }
-        if !vorhanden, buchung.art == .kauf || buchung.art == .kapitalmassnahme, !darfNeuePosition { return false }
+        if !vorhanden, buchung.art == .kauf || buchung.art.nenntBestand, !darfNeuePosition { return false }
         // Mit dem ersten eigenen Beleg verschwindet das Beispieldepot.
         DemoDaten.entferne(aus: context)
         let gebucht = Buchung(datum: buchung.datum, art: buchung.art, isin: isin, name: name, stueck: buchung.stueck, kurs: buchung.kurs,
@@ -295,7 +317,7 @@ enum Verbuchung {
 
     /// Antwort auf „Was war zuerst?“: Käufe und Verkäufe dieses Tages bekommen eine Uhrzeit in der genannten Reihenfolge.
     static func ordne(_ offen: Rechner.OffeneReihenfolge, verkaufZuerst: Bool, in context: ModelContext, calendar: Calendar = .current) {
-        for b in alle(context) where b.isin.uppercased() == offen.isin && b.art.bewegtStuecke && calendar.isDate(b.datum, inSameDayAs: offen.tag) {
+        for b in alle(context) where b.isin.uppercased() == offen.isin && b.art.bewegtStuecke && b.art != .bestand && calendar.isDate(b.datum, inSameDayAs: offen.tag) {
             let stunde = b.art == .kapitalmassnahme ? 12 : (b.art == .verkauf) == verkaufZuerst ? 9 : 15
             b.datum = calendar.date(bySettingHour: stunde, minute: 0, second: 0, of: offen.tag) ?? b.datum
             b.mitUhrzeit = true
@@ -352,6 +374,7 @@ enum Verbuchung {
         if let vorhanden {
             vorhanden.stueck = neu.stueck
             vorhanden.einstand = Rechner.runde(neu.einstand)
+            vorhanden.einstandUnbekannt = !neu.einstandBekannt
             if vorhanden.name.isEmpty { vorhanden.name = neu.name }
             if !(vorhanden.kursVonHand && vorhanden.kursStand >= neu.kursStand) {
                 vorhanden.letzterKurs = neu.kurs
@@ -359,29 +382,13 @@ enum Verbuchung {
                 vorhanden.kursVonHand = false
             }
         } else {
-            context.insert(Position(isin: isin, name: neu.name, art: neu.art, stueck: neu.stueck, einstand: Rechner.runde(neu.einstand),
+            let angaben = Vorschlag.angaben(isin: isin, name: neu.name, art: neu.art)
+            let position = Position(isin: isin, name: neu.name, art: neu.art, stueck: neu.stueck, einstand: Rechner.runde(neu.einstand),
                                     letzterKurs: neu.kurs, kursStand: neu.kursStand,
-                                    land: Vorschlag.land(isin: isin, art: neu.art), anbieter: Vorschlag.anbieter(name: neu.name, art: neu.art)))
+                                    land: angaben.land, branche: angaben.branche, anbieter: angaben.anbieter)
+            position.einstandUnbekannt = !neu.einstandBekannt
+            position.vorschlaege = angaben.kennungen
+            context.insert(position)
         }
-    }
-}
-
-/// Angaben, die sich aus dem Beleg ableiten lassen. Alles bleibt in der Position änderbar.
-enum Vorschlag {
-    /// Land aus der ISIN, nur für Aktien und Anleihen: Bei Fonds steht dort nur der Sitz des Fonds, nicht wo er anlegt.
-    static func land(isin: String, art: PapierArt) -> String? {
-        guard art == .aktie || art == .anleihe else { return nil }
-        let code = String(isin.prefix(2)).uppercased()
-        guard Locale.Region.isoRegions.contains(where: { $0.identifier == code }) else { return nil }
-        return code
-    }
-
-    /// Anbieter eines Fonds, wenn der Name mit einem bekannten Haus beginnt.
-    static func anbieter(name: String, art: PapierArt) -> String? {
-        guard art == .etf || art == .fonds else { return nil }
-        let bekannt = ["iShares", "Vanguard", "Xtrackers", "Amundi", "Lyxor", "Invesco", "SPDR", "UBS", "Deka", "DWS", "Union", "VanEck",
-                       "WisdomTree", "HSBC", "Fidelity", "Franklin", "JPMorgan", "Flossbach", "Allianz", "BNP Paribas", "L&G"]
-        let klein = name.lowercased()
-        return bekannt.first { klein.hasPrefix($0.lowercased()) }
     }
 }

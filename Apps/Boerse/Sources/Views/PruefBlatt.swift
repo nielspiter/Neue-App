@@ -614,7 +614,7 @@ struct EntwurfFormular: View {
             entwurf.waehle(art: neu)
             zuletzt = entwurf.frage(nil) ?? .art
         })) {
-            ForEach(BuchungsArt.allCases) { Text($0.titel).tag(Optional($0)) }
+            ForEach(entwurf.art == .bestand ? BuchungsArt.allCases : BuchungsArt.waehlbar) { Text($0.titel).tag(Optional($0)) }
         }
     }
 

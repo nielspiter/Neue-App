@@ -50,3 +50,8 @@ Keine Anlage- oder Steuerberatung.“ Rechtsprüfung (WpHG/KWG) vor Veröffentli
 - Optionale KI-Auswertung schwer lesbarer Dokumente (mit Schwärzen und Zustimmung) erst in einem späteren Schritt.
 
 **Wünsche an den Kern:** keine.
+
+## Depotauszug und Vorschläge (28.12.2026)
+- `Depotauszug.swift` liest je ISIN Stück und Kurs. Sicher ist eine Zeile nur, wenn Stück × Kurs den gedruckten Wert ergibt; sonst bleibt das Feld in `AuszugBlatt` leer.
+- Übernommen wird die Buchungsart `bestand`, nie ein Kauf. Der Kaufpreis ist unbekannt (`einstandUnbekannt`) und zählt weder in Gewinn noch Steuer. Ergeben nachgetragene Käufe genau die Stücke des Auszugs, ist er wieder bekannt.
+- `Vorschlag.swift`: Land, Branche, Anbieter nur aus ISIN, Indexname und einer kleinen Tabelle; gekennzeichnet („Vorschlag“) und änderbar, Unbekanntes bleibt offen.

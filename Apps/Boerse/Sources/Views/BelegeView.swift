@@ -48,7 +48,7 @@ struct BelegeView: View {
             if let titel { Marke(titel).padding(.bottom, 7) }
             ForEach(liste) { b in
                 BelegListenZeile(titel: namen[b.isin.uppercased()] ?? b.isin, zusatz: Self.zusatz(b, mitJahr: mitJahr),
-                                 betrag: b.art == .kapitalmassnahme && b.betrag == 0 ? nil : Depotblatt.ausmachend(b).geld)
+                                 betrag: b.art.nenntBestand && b.betrag == 0 ? nil : Depotblatt.ausmachend(b).geld)
                     .herkunftAntippbar { herkunft = .von(b) }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Self.vorgelesen(b, name: namen[b.isin.uppercased()] ?? b.isin))
@@ -72,7 +72,7 @@ struct BelegeView: View {
     }
 
     static func vorgelesen(_ b: Buchung, name: String) -> String {
-        [name, b.art.titel, b.datum.local(date: .long, time: .omitted), stueck(b), Depotblatt.ausmachend(b).geld].joined(separator: ", ")
+        [name, b.art.titel, b.datum.local(date: .long, time: .omitted), stueck(b), b.art == .bestand ? nil : Depotblatt.ausmachend(b).geld].compactMap { $0 }.joined(separator: ", ")
     }
 
     private static func stueck(_ b: Buchung) -> String {

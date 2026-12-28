@@ -146,6 +146,7 @@ klein
 11-ein-beleg-groesste-schrift -shotStage 2 -seedOne YES -shotAnkunft YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-erfassen -shotStage 2 -shotOpen erfassen
 11-pruefen -shotStage 2 -shotOpen pruefen
+11-depotauszug -shotStage 2 -shotOpen auszug
 11-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher
 11-pruefen-nachfrage -shotStage 2 -shotOpen pruefen-nachfrage
 11-pruefen-gebuehr-offen -shotStage 2 -shotOpen pruefen-gebuehr-fehlt

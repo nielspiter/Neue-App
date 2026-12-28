@@ -11,7 +11,7 @@ enum Depotblatt {
         for position in positionen {
             let isin = position.isin.uppercased()
             let bewegt = buchungen.filter { $0.art.bewegtStuecke && $0.isin.uppercased() == isin }
-            guard position.einstand > 0, !bewegt.isEmpty, bewegt.allSatisfy({ $0.quelle == .dokument }),
+            guard !position.einstandUnbekannt, position.einstand > 0, !bewegt.isEmpty, bewegt.allSatisfy({ $0.quelle == .dokument }),
                   abs(Rechner.bestandsEntstehung(daten, isin: isin).bestand - position.stueck) < 0.000_1 else { return nil }
         }
         // Käme jeder Kurs aus dem Kaufbeleg selbst, zeigte die Zeile nur die Gebühr als Verlust.
@@ -37,7 +37,7 @@ enum Depotblatt {
         case .kauf: return Rechner.runde(b.betrag + b.gebuehren)
         case .verkauf: return Rechner.runde(b.betrag - b.gebuehren - b.steuern - b.quellensteuer)
         case .ausschuettung: return Rechner.runde(Rechner.netto(b.daten))
-        case .gebuehr, .steuer, .kapitalmassnahme: return b.betrag
+        case .gebuehr, .steuer, .kapitalmassnahme, .bestand: return b.betrag
         }
     }
 

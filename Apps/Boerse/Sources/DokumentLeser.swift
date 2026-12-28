@@ -132,6 +132,7 @@ struct ErkannteAbrechnung: Equatable {
     var papierArt: PapierArt {
         let klein = (name ?? "").lowercased()
         if klein.contains("etf") || klein.contains("ucits") || klein.contains("index fund") { return .etf }
+        if Vorschlag.istFonds(isin: isin ?? "", name: klein) { return .etf }
         if klein.contains("anleihe") || klein.contains("bond") || klein.contains("schuldv") { return .anleihe }
         if klein.contains("fonds") || klein.contains("fund") { return .fonds }
         return .aktie
@@ -381,7 +382,7 @@ enum DokumentLeser {
         case .kauf: gerechnet = betrag + gebuehren
         // Kostet ein kleiner Verkauf mehr, als er bringt, nennt der Beleg die Belastung („-0,66“); gelesen wird sie ohne Vorzeichen.
         case .verkauf, .ausschuettung: gerechnet = abs(betrag - gebuehren - steuern - quellensteuer)
-        case .gebuehr, .steuer, .kapitalmassnahme: return nil
+        case .gebuehr, .steuer, .kapitalmassnahme, .bestand: return nil
         }
         return Abgleich(gerechnet: Rechner.runde(gerechnet), beleg: ende, passt: abs(gerechnet - ende) <= e.spielraum)
     }

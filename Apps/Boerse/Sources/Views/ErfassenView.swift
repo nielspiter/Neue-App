@@ -37,6 +37,8 @@ struct ErfassenView: View {
     @State private var zeigePaywall = false
     /// Weitere erkannte Dokumente, die nach dem aktuellen geprüft werden.
     @State private var warteschlange: [Entwurf] = []
+    /// Gelesene Depotauszüge; sie kommen vor den einzelnen Belegen dran.
+    @State private var auszuege: [Depotauszug] = []
     @State private var nummer = 1
     @State private var gesamt = 1
     @State private var bestaetigung: String?
@@ -51,7 +53,10 @@ struct ErfassenView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let entwurf = Binding($entwurf) {
+                if let auszug = auszuege.first {
+                    AuszugBlatt(auszug: auszug, hinweis: bestaetigung, onSpeichern: uebernimm, onVerwerfen: naechsterAuszug)
+                        .id(auszuege.count)
+                } else if let entwurf = Binding($entwurf) {
                     EntwurfFormular(entwurf: entwurf,
                                     fortschritt: gesamt > 1 ? T("capture.progress", String(nummer), String(gesamt)) : nil,
                                     nochOffen: warteschlange.count,
@@ -164,6 +169,7 @@ struct ErfassenView: View {
         // Der Beleg nennt eine Provision ohne lesbare Zahl und keinen ausmachenden Betrag.
         case "pruefen-keine": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.ohneSummeText))
         case "pruefen-zwei-summen": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.zweiSummenText))
+        case "auszug": auszuege = [DokumentLeser.auszug(DemoDaten.auszugText)].compactMap { $0 }
         case "pruefen-ganz": entwurf = macheEntwurf(aus: Beispielbeleg.seite())
         case "hand": entwurf = Entwurf(quelle: .hand)
         case "hand-voll":
@@ -463,7 +469,8 @@ struct ErfassenView: View {
             var erkannte: [Entwurf] = []
             var unlesbar = 0
             var ohneZugang = 0
-            var auszuege = 0
+            var unklareAuszuege = 0
+            var bestaende: [Depotauszug] = []
             var lueckenhaft = 0
             var mehrere = 0
             var sammel = 0
@@ -483,6 +490,11 @@ struct ErfassenView: View {
                     }
                 }
                 let gelesen = await quelle.lies()
+                if let auszug = DokumentLeser.auszug(in: gelesen) {
+                    core.gate.recordSuccessfulScan()
+                    bestaende.append(auszug)
+                    continue
+                }
                 // Zwei Belege nacheinander gescannt oder in einem PDF: jeder wird einzeln geprüft und gespeichert.
                 for beleg in DokumentLeser.belege(in: gelesen) {
                     guard core.gate.canScan else { ohneZugang += 1; continue }
@@ -495,7 +507,7 @@ struct ErfassenView: View {
                         continue
                     }
                     if DokumentLeser.istAuszug(beleg.text) {
-                        auszuege += 1
+                        unklareAuszuege += 1
                         continue
                     }
                     let entwurf = macheEntwurf(aus: beleg), erkannt = entwurf.gelesenes
@@ -524,9 +536,14 @@ struct ErfassenView: View {
             if lueckenhaft > 0 { meldungen.append(T("capture.partly")) }
             if mehrere > 0 { meldungen.append(T("capture.multiple")) }
             if sammel > 0 { meldungen.append(T("capture.collective")) }
-            if auszuege > 0 { meldungen.append(T("capture.statement")) }
+            if unklareAuszuege > 0 { meldungen.append(T("capture.statement")) }
             if ohneZugang > 0 { meldungen.append(T("capture.limit.some", String(ohneZugang))) }
+            auszuege = bestaende
             guard !erkannte.isEmpty else {
+                if !bestaende.isEmpty {
+                    bestaetigung = meldungen.isEmpty ? nil : meldungen.joined(separator: "\n")
+                    return
+                }
                 hinweisIstFehler = unlesbar > 0 || lueckenhaft > 0 || mehrere > 0 || sammel > 0
                 hinweis = meldungen.isEmpty ? nil : meldungen.joined(separator: "\n")
                 if ohneZugang > 0 { zeigePaywall = true }
@@ -541,6 +558,26 @@ struct ErfassenView: View {
     }
 
     // MARK: Speichern
+
+    /// Geprüfte Zeilen eines Depotauszugs. Ohne Plus gilt dieselbe Grenze wie bei einzelnen Belegen; dann wird nichts gespeichert.
+    private func uebernimm(_ posten: [Auszugsposten], tag: Date) {
+        let eigene = Set(positionen.filter { !$0.beispiel }.map { $0.isin.uppercased() })
+        let neue = posten.filter { !eigene.contains($0.isin) }.count
+        guard Zugang.plus(core) || neue == 0 || eigene.count + neue <= AppRecipe.gratisPositionen else {
+            zeigePaywall = true
+            return
+        }
+        Verbuchung.uebernimm(posten, tag: tag, in: context)
+        core.notePositiveMoment()
+        naechsterAuszug()
+    }
+
+    /// Nächster Auszug, dann die einzelnen Belege, sonst fertig.
+    private func naechsterAuszug() {
+        if !auszuege.isEmpty { auszuege.removeFirst() }
+        bestaetigung = nil
+        if auszuege.isEmpty, entwurf == nil { onClose() }
+    }
 
     /// `weiter`: bei Handeingabe gleich die nächste leere Zeile öffnen („Speichern und nächste“).
     private func speichern(_ fertig: Entwurf, weiter: Bool) {
@@ -813,6 +850,8 @@ struct Entwurf {
         case .kapitalmassnahme:
             // Ein Umtausch oder Split hat keine Summe, die etwas beweist.
             felder.formUnion([.art, .stueck])
+        case .bestand:
+            felder.formUnion([.stueck, .kurs])
         case .gebuehr, .steuer:
             felder.insert(.betrag)
         case .kauf, .verkauf, .ausschuettung:
@@ -1322,6 +1361,8 @@ struct Entwurf {
             if gelesen.contains(.quellensteuer) { felder.append(.quellensteuer) }
         case .ausschuettung:
             felder += [.stueck, .kurs, .betrag, .gebuehren, .steuern, .quellensteuer]
+        case .bestand:
+            felder += [.stueck, .kurs]
         case .gebuehr, .steuer:
             felder.append(.betrag)
             // Eine früher gespeicherte Buchung behält beim Korrigieren jede Angabe.
@@ -1387,7 +1428,7 @@ struct Entwurf {
         case .kauf: abzuege = [-b.gebuehren]
         case .verkauf: abzuege = [b.gebuehren, steuern, b.quellensteuer]
         case .ausschuettung: abzuege = [steuern, b.quellensteuer, b.gebuehren]
-        case .gebuehr, .steuer, .kapitalmassnahme: return nil
+        case .gebuehr, .steuer, .kapitalmassnahme, .bestand: return nil
         }
         return Herkunft.kette(b.betrag, abzuege, wert: a.beleg) { $0.geldImmer }
     }
@@ -1463,7 +1504,7 @@ struct Entwurf {
             case .ausschuettung: return T("field.gross")
             case .kapitalmassnahme: return T("field.cost.in")
             case .gebuehr, .steuer: return T("field.sum")
-            case .kauf, .verkauf: return T("field.amount")
+            case .kauf, .verkauf, .bestand: return T("field.amount")
             }
         case .gebuehren: return T("field.fees")
         case .steuern: return T(steuerGutgeschrieben && kannGutschriftSein ? "field.taxes.credit" : "field.taxes")
@@ -1608,7 +1649,8 @@ struct Entwurf {
         let sichtbar = Set(moeglich)
         func wert(_ feld: PruefFeld) -> Double { sichtbar.contains(feld) ? zahl(feld) ?? 0 : 0 }
         let st = wert(.stueck), k = wert(.kurs)
-        let b = istLeer(.betrag) ? Rechner.runde(st * k) : wert(.betrag)
+        // Ein Depotauszug nennt keinen Kaufpreis: Der Betrag bleibt 0.
+        let b = art == .bestand ? 0 : istLeer(.betrag) ? Rechner.runde(st * k) : wert(.betrag)
         let vorzeichen: Double = steuerGutgeschrieben && kannGutschriftSein ? -1 : 1
         return BuchungsDaten(datum: datum ?? .distantPast, art: art, isin: isin.trimmingCharacters(in: .whitespaces).uppercased(), stueck: st, kurs: k,
                              betrag: art == .steuer ? vorzeichen * b : b, gebuehren: wert(.gebuehren),
