@@ -18,6 +18,8 @@ light
 04g-betrug-kein-netz -shotStage 2 -seedDemo YES -startTab scam -shotNoAnswer scam
 02e-fragen-kein-netz-in-not -shotStage 2 -seedDemo YES -startTab ask -shotNoAnswer question
 06b-bezahlseite-nach-betrug-in-not -shotStage 2 -seedDemo YES -startTab scam -showPaywall YES -shotPaywallAfter scam
+02f-warten -shotStage 2 -seedDemo YES -startTab ask -shotWaiting YES
+06c-bezahlseite-nach-frage -shotStage 2 -seedDemo YES -startTab ask -showPaywall YES -shotPaywallAfter question
 05-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
 05b-suche -shotStage 2 -seedDemo YES -startTab notes -shotSearch YES
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
@@ -37,6 +39,8 @@ light
 14g-gross-kein-klares-zeichen -shotStage 2 -seedDemo YES -shotNote harmless -prefs.textSize largest
 14h-gross-betrug-kein-netz -shotStage 2 -seedDemo YES -startTab scam -shotNoAnswer scam -prefs.textSize largest
 14i-gross-bezahlseite-in-not -shotStage 2 -seedDemo YES -showPaywall YES -shotPaywallAfter scam -prefs.textSize largest
+14j-gross-zustimmung -shotStage 2 -seedDemo YES -shotConsentAsk YES -prefs.textSize largest
+14k-gross-warten -shotStage 2 -seedDemo YES -startTab ask -shotWaiting YES -prefs.textSize largest
 14f-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -prefs.textSize largest
 15-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
 15b-fr-betrug -shotStage 2 -seedDemo YES -startTab scam -AppleLanguages (fr) -AppleLocale fr_FR

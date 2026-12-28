@@ -290,31 +290,71 @@ struct EmergencyBox: View {
     }
 }
 
-/// Der feste Rat des Betrugs-Checks: bei jedem Ergebnis und bei jeder Meldung ohne Ergebnis derselbe Satz.
+/// Der feste Rat des Betrugs-Checks: bei jedem Ergebnis und bei jeder Meldung ohne Ergebnis derselbe Satz. Nach einer gewöhnlichen
+/// Frage ohne Antwort steht davor, wann er gilt: Die App erkennt nicht jede Betrugsfrage.
 struct FixedAdvice: View {
-    var body: some View {
-        Text(T("scam.fixed"))
-            .font(Look.lead.weight(.semibold))
-            .foregroundStyle(Look.ink)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-}
+    var after: AskMode = .scam
 
-/// „In Not? 112 anrufen“: steht überall, wo auf eine Frage keine Antwort kam. Die App erkennt nicht jeden Notfall am Text.
-struct NeedLine: View {
     var body: some View {
-        if let number = EmergencyNumber.current {
-            CallButton(title: T("need.call", number), url: EmergencyNumber.dialURL(number), kind: .outlined, showsPhone: true)
-        } else {
-            Text(T("need.local"))
-                .font(Look.bodyStrong)
+        VStack(alignment: .leading, spacing: 4) {
+            if after == .question {
+                Text(T("ask.fraudHint"))
+                    .font(Look.body)
+                    .foregroundStyle(Look.ink)
+            }
+            Text(T("scam.fixed"))
+                .font((after == .question ? Look.body : Look.lead).weight(.semibold))
                 .foregroundStyle(Look.ink)
-                .fixedSize(horizontal: false, vertical: true)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Meldung der letzten Frage. Kam keine Antwort, stehen der feste Rat (nur „Betrug?“) und die Notruf-Zeile dabei.
+/// „In Not? 112 anrufen“ und das Krisentelefon des Landes: überall, wo jemand wartet, zustimmen soll oder eine Antwort liest, in der
+/// weder App noch KI etwas gemerkt haben. Ruhige Zeilen; `isStrong` macht den Notruf zum Knopf (Meldungen, Bezahlseite).
+struct NeedLine: View {
+    var isStrong = false
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: isStrong ? 6 : 0) {
+            if let number = EmergencyNumber.current {
+                if isStrong {
+                    CallButton(title: T("need.call", number), url: EmergencyNumber.dialURL(number), kind: .outlined, showsPhone: true)
+                } else {
+                    link(T("need.call", number), url: EmergencyNumber.dialURL(number))
+                }
+            } else {
+                Text(T("need.local"))
+                    .font(Look.bodyStrong)
+                    .foregroundStyle(Look.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let line = CrisisLine.current {
+                link(line.needText, url: line.dialURL)
+            } else {
+                link(T("crisis.directory"), url: CrisisLine.directory)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func link(_ title: String, url: URL?) -> some View {
+        Button { if let url { openURL(url) } } label: {
+            Text(title)
+                .font(Look.bodyStrong)
+                .foregroundStyle(Look.accentText)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Meldung der letzten Frage. Kam keine Antwort, stehen der feste Rat und die Notruf-Zeilen dabei.
 struct NoAnswerNotice: View {
     /// Auf einem Ergebnis steht der feste Rat schon.
     var showsAdvice = true
@@ -324,8 +364,8 @@ struct NoAnswerNotice: View {
         if let message = asker.errorMessage ?? ScreenshotSupport.noAnswer.flatMap({ _ in ScreenshotSupport.offlineMessage }) {
             VStack(alignment: .leading, spacing: 12) {
                 NoticeLine(text: message)
-                if showsAdvice, (asker.unanswered ?? ScreenshotSupport.noAnswer) == .scam { FixedAdvice() }
-                if asker.showsNeedLine || ScreenshotSupport.noAnswer != nil { NeedLine() }
+                if showsAdvice, let mode = asker.unanswered ?? ScreenshotSupport.noAnswer { FixedAdvice(after: mode) }
+                if asker.showsNeedLine || ScreenshotSupport.noAnswer != nil { NeedLine(isStrong: true) }
             }
         }
     }

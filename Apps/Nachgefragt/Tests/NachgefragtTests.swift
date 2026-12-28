@@ -63,10 +63,13 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(note.verdict, .caution)
         XCTAssertEqual(note.scam.reasons.count, 2)
         XCTAssertEqual(note.scam.whatToDo, ["Nicht antworten", "Kind unter alter Nummer anrufen"])
-        // Zuerst das Urteil, am Ende, was zu tun ist.
+        // Zuerst das Urteil, dann was zu tun ist, am Ende (seit N7) wen man bei Geld fragt.
         let parts = note.spokenParts(mode: .scam)
         XCTAssertEqual(parts.first?.id, "verdict")
-        XCTAssertEqual(parts.last?.text, "2. Kind unter alter Nummer anrufen")
+        XCTAssertEqual(parts.dropLast().last?.id, "todo.1")
+        XCTAssertEqual(parts.dropLast().last?.text, "2. Kind unter alter Nummer anrufen")
+        XCTAssertEqual(parts.last?.id, "careful")
+        XCTAssertEqual(parts.last?.text.contains("Ihr Kind unter der alten Nummer"), true)
     }
 
     func testVerdictAndTopicValues() throws {
@@ -340,6 +343,26 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertNil(EmergencyNumber.number(region: "RS"))
     }
 
+    /// Lauf 3, M1: Der feste Satz nennt in jeder Sprache Zahlen, Daten, Codes, Karten und die Nummer, die man schon kennt.
+    func testFixedAdviceNamesDataCardsAndAKnownNumberInEveryLanguage() throws {
+        let words: [String: [String]] = [
+            "de": ["zahlen", "antippen", "Daten", "Codes", "Karten", "Nummer, die Sie schon kennen", "nicht der aus der Nachricht"],
+            "en": ["Pay nothing", "tap nothing", "details", "codes", "cards", "number you already know", "not the one in the message"],
+            "fr": ["payez rien", "touchez", "données", "codes", "carte", "numéro que vous connaissez déjà", "pas celui du message"],
+            "es": ["pague nada", "toque nada", "datos", "códigos", "tarjetas", "número que ya conozca", "no al del mensaje"],
+            "it": ["paghi nulla", "tocchi nulla", "dati", "codici", "carte", "numero che conosce già", "non a quello del messaggio"],
+            "pt": ["pague nada", "toque em nada", "dados", "códigos", "cartões", "número que já conhece", "não o da mensagem"],
+            "nl": ["Betaal niets", "tik nergens op", "gegevens", "codes", "passen", "nummer dat u al kent", "niet dat uit het bericht"],
+            "pl": ["nie płacić", "nie dotykać", "danych", "kodów", "karty", "numer, który już Państwo znają", "nie ten z wiadomości"]
+        ]
+        XCTAssertEqual(words.count, 8)
+        for (language, parts) in words {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let text = try XCTUnwrap(Bundle(path: path)).localizedString(forKey: "scam.fixed", value: nil, table: nil)
+            for part in parts { XCTAssertTrue(text.contains(part), "\(language): \(part)") }
+        }
+    }
+
     func testCrisisLines() {
         XCTAssertEqual(CrisisLine.line(region: "DE", languageCode: "de")?.dialURL?.absoluteString, "tel:116123")
         XCTAssertEqual(CrisisLine.line(region: "AT", languageCode: "de")?.display, "142")
@@ -348,6 +371,9 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(CrisisLine.line(region: "IT", languageCode: "it")?.hours, 9...24)
         XCTAssertEqual(CrisisLine.line(region: "IT", languageCode: "it")?.text.contains("24"), true)
         XCTAssertNil(CrisisLine.line(region: "DE", languageCode: "de")?.hours)
+        // k17: Zeile auf Zustimmung, Warteseite und Antwort; eingeschränkte Stunden stehen dabei.
+        XCTAssertEqual(CrisisLine.line(region: "DE", languageCode: "de")?.needText, T("need.crisis", "116 123"))
+        XCTAssertEqual(CrisisLine.line(region: "IT", languageCode: "it")?.needText.contains("24"), true)
         XCTAssertNil(CrisisLine.line(region: "JP", languageCode: "en"))
         XCTAssertNil(CrisisLine.line(region: nil, languageCode: "de"))
     }

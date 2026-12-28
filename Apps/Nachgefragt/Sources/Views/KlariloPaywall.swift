@@ -8,7 +8,7 @@ struct KlariloPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Die Seite kam statt einer Antwort: Dann stehen der Notruf und bei „Betrug?“ der feste Rat vor allem Kaufen.
+    /// Die Seite kam statt einer Antwort: Dann stehen der feste Rat und der Notruf vor allem Kaufen.
     let after: AskMode?
     let onClose: () -> Void
 
@@ -98,8 +98,8 @@ struct KlariloPaywall: View {
                 head
                 if let after {
                     VStack(alignment: .leading, spacing: 12) {
-                        if after == .scam { FixedAdvice() }
-                        NeedLine()
+                        FixedAdvice(after: after)
+                        NeedLine(isStrong: true)
                     }
                     .padding(.top, 14)
                 }

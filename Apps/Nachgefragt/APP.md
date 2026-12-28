@@ -31,7 +31,7 @@ Offene Punkte:
 - „Nochmal einfacher“ und „Ausführlicher“ zählen je als Frage (jede kostet einen KI-Aufruf); steht unter den Knöpfen.
 - Kern-Texte in Sie-Form kommen aus `texte/texte.py` (`core.…`, Liste `AppRecipe.coreKeys`).
 - `SUPPORT_EMAIL` ist leer: Bis der Inhaber eine Adresse einträgt, bietet „Antwort melden“ Kopieren und die Hilfe-Seite an.
-- **Vor dem Hochladen:** `askhelper` ist jetzt Fassung 4 (Texte bis 3.000 Zeichen, Krise, Notrufnummer des Landes, festes Betrugs-Netz, hohe Bildgenauigkeit).
+- **Vor dem Hochladen:** `askhelper` ist jetzt Fassung 5 (Texte bis 3.000 Zeichen, Krise, Notrufnummer des Landes, festes Betrugs-Netz, hohe Bildgenauigkeit).
   Diese Fassung im Vermittlungs-Dienst veröffentlichen, bevor die App hochgeladen wird (auf dem Sammelzweig liegt noch Fassung 1). Kosten der hohen Bildgenauigkeit dabei messen.
 
 ## Gestaltung „Die Schnur“ (Meisterentwurf 25.12.2026)
@@ -46,13 +46,14 @@ Offene Punkte:
 
 - **Kein allgemeiner Chat** (Apple 4.3): Antworten mit Schritten statt Gesprächsverlauf, Vorlesen mit wanderndem Satz, Betrugs-Check mit
   festem Urteil, Seite „Schon geklickt oder bezahlt?“ ohne KI und ohne Internet (erst „Was ist passiert?“, dann nur die passenden Schritte, alle bleiben erreichbar), Schicken an die Vertrauensperson ohne Betrüger-Link.
-- **Festes Betrugs-Netz** (`ScamNet.swift`, 28.12.2026): 58 Merkmale in 8 Sprachen, seit Lauf 2 mit allgemeinen Regeln (Aufforderung und Geldbetrag, Guthabenkarte kaufen, Freigabe in der Bank-App, Abholung von Geld oder Karte, Link beliebiger Endung), auf dem iPhone, ohne KI, Internet, Zustimmung und Abo; liest auch Text auf Fotos
+- **Festes Betrugs-Netz** (`ScamNet.swift`, 28.12.2026): 70 Merkmale in 8 Sprachen, seit Lauf 2 mit allgemeinen Regeln (Aufforderung und Geldbetrag, Guthabenkarte kaufen, Freigabe in der Bank-App, Abholung von Geld oder Karte, Link beliebiger Endung), auf dem iPhone, ohne KI, Internet, Zustimmung und Abo; liest auch Text auf Fotos
   (`PhotoText.swift`). Das strengere Urteil gewinnt immer, „sicher“ gibt es nicht (`Guard.swift`). Regeln nur in `netz/regeln.py` ändern, dann
   `python3 Apps/Nachgefragt/netz/erzeugen.py`: schreibt App und Rezept zugleich. Beispiele für die Tests: `Tests/nachrichten.json` (alles erfundene Namen und Adressen).
+  Gemessen mit fremden Nachrichten (28.12.2026, Lauf 2): 77 % erkannt. Nirgends eine Trefferquote versprechen.
   Grenze: Neuartige, ungewöhnlich formulierte Maschen übersieht ein festes Netz; darum bleibt die KI die zweite Schicht und es gibt nie eine Entwarnung.
-- **Fester Rat** „Nichts zahlen und nichts antippen, bis Sie selbst nachgefragt haben.“ bei jedem Ergebnis des Betrugs-Checks und bei jeder Meldung ohne Ergebnis, einmal.
+- **Fester Rat** (`scam.fixed`: nichts zahlen, nichts antippen, keine Daten, Codes oder Karten herausgeben, selbst unter bekannter Nummer anrufen) bei jedem Ergebnis des Betrugs-Checks und bei jeder Meldung ohne Ergebnis, einmal.
   Ohne Fund heißt es „Kein klares Zeichen gefunden“ in Grau; Titel, Gründe und Rat kommen dann nur aus der App.
-- **„In Not? 112 anrufen“** (Nummer des Landes) steht unter jeder Meldung ohne Antwort und auf der Bezahlseite, wenn sie nach einer Frage erscheint.
+- **„In Not? 112 anrufen“** (Nummer des Landes) und das Krisentelefon des Landes stehen auf der Zustimmungs-Seite, beim Warten, auf jeder Antwort ohne Notfall-Kasten, unter jeder Meldung ohne Antwort und auf der Bezahlseite nach einer Frage.
 - **Ohne KI-Dienst** gibt es nie ein Beispiel als Antwort, sondern eine Meldung; bei Verdacht die feste Prüfung mit dem Hinweis „nur auf dem iPhone geprüft“.
 - **Geheime Angaben** (`SecretFilter`): PIN, TAN, Passwort, IBAN, Karten-, Steuer- und Ausweisnummer und Bestätigungscodes werden im Text zu „•••“, bevor etwas gespeichert, gesendet oder geteilt wird.
 - **Notfall und Krise** (`Safety.swift`): Erkennung auf dem iPhone in 8 Sprachen, schon beim Schreiben, auch mit Tippfehlern (`Typos`), vor Zustimmung, Bezahlseite und Tagesgrenze; zählt nicht als Frage.

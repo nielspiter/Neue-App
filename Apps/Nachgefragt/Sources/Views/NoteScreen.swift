@@ -98,13 +98,15 @@ struct NoteScreen: View {
                 answerPart(zettel)
             }
             statusLines
+            // Bei einer Frage in normaler Schrift stehen die Zeilen fest unten (`foot`).
+            if zettel.showsNeedLine, zettel.mode == .scam { NeedLine() }
             actions(zettel)
         }
     }
 
     @ViewBuilder
     private var statusLines: some View {
-        if asker.isWorking { WorkingBlock { asker.cancel() } }
+        if asker.isWorking { WorkingBlock(showsNeed: false) { asker.cancel() } }
         NoAnswerNotice(showsAdvice: store.note(id: noteID)?.mode != .scam)
         if store.saveFailed { NoticeLine(text: T("notes.saveFailed")) }
     }
@@ -136,6 +138,7 @@ struct NoteScreen: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, Self.belowBack)
         alerts(zettel)
+        if isLarge, zettel.showsNeedLine { NeedLine() }
         carefulBox(note)
         if !note.cleanSteps.isEmpty { CordSteps(note.cleanSteps, prefix: "step", current: current) }
         unsurePart(note)
@@ -278,6 +281,7 @@ struct NoteScreen: View {
         if zettel.mode == .question {
             VStack(spacing: 0) {
                 Rectangle().fill(Look.rule).frame(height: Look.border)
+                if !isLarge, zettel.showsNeedLine { NeedLine().padding(.horizontal, Look.gutter).padding(.top, 4) }
                 player(zettel)
                     .padding(.horizontal, Look.gutter)
                     .padding(.vertical, 12)

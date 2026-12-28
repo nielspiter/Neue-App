@@ -55,7 +55,7 @@ final class Asker {
     private(set) var isWorking = false
     /// Verständlicher Fehlertext der letzten Frage.
     var errorMessage: String? = nil
-    /// Es kam keine Antwort: zu welcher Art Frage. Dann steht unter der Meldung „In Not? 112“, bei „Betrug?“ auch der feste Rat.
+    /// Es kam keine Antwort: zu welcher Art Frage. Dann steht unter der Meldung „In Not? 112“, dazu der feste Rat.
     private(set) var unanswered: AskMode? = nil
     /// Die Bezahlseite hat sich nach dieser Art Frage geöffnet (nicht aus dem Profil).
     private(set) var paywallAfter: AskMode? = nil
@@ -320,8 +320,8 @@ final class Asker {
 
     /// Antwort ablegen und zeigen.
     private func open(_ note: HelperNote, job: Pending, store: NoteStore) {
-        // Hat die KI in einer gewöhnlichen Frage Betrug erkannt, wird daraus eine Prüfung.
-        let isScam = job.request.mode == .scam || (note.askMode == .scam && note.scam.verdict == ScamVerdict.caution.rawValue)
+        // Hat die KI in einer gewöhnlichen Frage Betrug erkannt oder vermutet, wird daraus eine Prüfung.
+        let isScam = job.request.mode == .scam || (note.askMode == .scam && [ScamVerdict.caution, .unclear].map(\.rawValue).contains(note.scam.verdict))
         var request = job.request
         request.mode = isScam ? .scam : .question
         if isScam, request.source == nil { request.source = request.images.isEmpty ? .text : .photo }

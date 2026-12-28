@@ -54,7 +54,7 @@ struct AskView: View {
             PageHead(title: T("ask.title")) { asker.path = [.profile] }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
             notices
-            if asker.isWorking {
+            if asker.isWorking || ScreenshotSupport.showsWaiting {
                 WorkingBlock(question: draft) { asker.cancel() }.padding(.top, 28)
             } else if isPanelOpen {
                 panels(photos).padding(.top, Look.gap)
@@ -249,12 +249,17 @@ struct AskView: View {
 /// „Die Antwort wird geschrieben …“: Eine Schlinge läuft die Schnur entlang, darüber die eigene Frage.
 struct WorkingBlock: View {
     var question: String = ""
+    /// Beim Umschreiben einer Antwort stehen die Notruf-Zeilen dort schon.
+    var showsNeed = true
     let onCancel: () -> Void
+    @Environment(Asker.self) private var asker
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             waiting
             Button(T("common.cancel"), action: onCancel).buttonStyle(.wordOutlined)
+            // Die KI braucht bis zu 75 Sekunden: Wer in Not ist, soll darauf nicht warten.
+            if showsNeed, !asker.showsEmergencyHelp, !asker.showsCrisisHelp { NeedLine() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

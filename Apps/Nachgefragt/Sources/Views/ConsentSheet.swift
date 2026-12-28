@@ -7,6 +7,7 @@ import PhotoCore
 struct ConsentSheet: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     let onAgree: () -> Void
     let onDecline: () -> Void
 
@@ -20,6 +21,8 @@ struct ConsentSheet: View {
                         .foregroundStyle(Look.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
+                    // Große Schrift: oben im Text, damit unten Platz für die Knöpfe bleibt. In beiden Fällen ohne Rollen zu sehen.
+                    if typeSize.isAccessibilitySize { NeedLine() }
                     point(T("consent.what.title"), T("consent.what.text"))
                     point(T("consent.who.title", service.name), T("consent.who.text", service.name))
                     point(T("consent.stays.title"), T("consent.stays.text"))
@@ -39,6 +42,7 @@ struct ConsentSheet: View {
                     .buttonStyle(.word)
                 Button(T("consent.decline"), action: onDecline)
                     .buttonStyle(.wordOutlined)
+                if !typeSize.isAccessibilitySize { NeedLine() }
             }
             .padding(.horizontal, Look.gutter)
             .padding(.vertical, 12)

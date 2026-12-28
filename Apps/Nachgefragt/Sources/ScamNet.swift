@@ -63,8 +63,8 @@ enum ScamNet {
 
     /// Das Wichtigste zuerst: Geheimes, Fremde am Computer, Geld, dann Druck und Links.
     static let reasonOrder = [
-        "secret", "code", "askCode", "approve", "personal", "remote", "gift", "giftBuy", "number", "numberMe", "shock", "pickup", "fetch", "safe", "withdraw", "tech", "support", "url", "link", "parcelFee",
-        "lend", "demand", "prize", "won", "stranger", "invest", "job", "advance", "door", "dating", "urgentPay", "refund", "lock", "threat", "robot", "blackmail", "orElse", "secrecy", "hush", "notMe",
+        "secret", "code", "askCode", "approve", "personal", "remote", "gift", "giftBuy", "number", "numberMe", "shock", "bail", "takeover", "renew", "pickup", "fetch", "envelope", "safe", "withdraw", "tech", "support", "url", "link", "parcelFee",
+        "lend", "demand", "helpSum", "newAccount", "repay", "gains", "recover", "payHere", "prize", "won", "stranger", "invest", "job", "advance", "door", "dating", "urgentPay", "refund", "lock", "threat", "robot", "blackmail", "orElse", "cutoff", "secrecy", "hush", "notMe",
         "urgent", "police", "amount", "pay", "call"
     ]
 
@@ -257,6 +257,13 @@ enum SecretFilter {
         // Codes nur, wenn es um Anmeldung, Bank oder Bestätigung geht. Fehlercode, QR-Code und der Code am Gerät bleiben stehen.
         regex(#"\b(?:(?:sms|bestätigungs|sicherheits|freigabe|aktivierungs|registrierungs|verifizierungs|zugangs|einmal|anmelde|login|bank(?:ing)?|entsperr|geheim)-?(?:codes?|kennwort|passwort)|(?:verification|confirmation|security|access|login|one-time|activation|bank|sms|secret) (?:code|passcode)|passcode|otp|code (?:de (?:confirmation|sécurité|vérification|validation)|secret|confidentiel|reçu)|(?:código|clave) (?:de (?:confirmación|seguridad|verificación|acceso|confirmação|segurança|verificação)|secret[ao]|sms)|codice (?:di (?:conferma|sicurezza|verifica|accesso)|segreto|sms|otp)|(?:bevestigings|beveiligings|verificatie|inlog|sms-?)codes?|kod (?:sms|weryfikacyjny|bezpieczeństwa|autoryzacyjny|potwierdzający))\b[^\d.!?\n]{0,24}?(\d(?:[ -]?\d){2,7})(?![\d]|[.:/,]\d| ?(?:€|euro|uhr|zł|£|\$|%|prozent|grad|cm|mm|kg|watt|volt))"#),
         regex(#"\b(?:(?:ihr|dein|mein|ihren|your|my|votre|mon|ton|su|tu|mi|suo|tuo|mio|seu|teu|meu|uw|je|mijn|twój|mój|pana|pani) (?:código |codice )?(?:codes?|clave|código|codice|kod))\b(?! (?:für|am|vom|von|on the|for the|of the|del|della|do|de la|van) )\s*(?:für \w+ |for \w+ )?(?:lautet|ist|is|est|es|è|é|to|:|=)\s*(\d(?:[ -]?\d){2,7})(?![\d]|[.:/,]\d| ?(?:€|euro|uhr|zł|£|\$|%|prozent|grad|cm|mm|kg|watt|volt))"#),
+        // SMS der Banken und Dienste: „482913 ist Ihr Bestätigungscode“, „G-482913 is your Google verification code“
+        regex(#"(?<![\d.,/])(?:[A-Z]{1,3}-)?(\d(?:[ -]?\d){3,7})\s+(?:ist|is|est|es|è|é|to|jest)\s+(?:(?:il|o|la|a|le|de) )?(?:ihr|dein|der|your|the|votre|ton|su|tu|suo|tuo|seu|teu|uw|je|jouw|twój|pana|pani|państwa)\b(?![^.!?\n]{0,30}(?:fehler|error|erreur|erro|fout|błęd))[^.!?\n]{0,40}?(?:codes?|kennwort|passwort|passcode|otp|pin|tan|código|clave|codice|kod)\b"#),
+        // „Ich habe den Code 482913 per SMS bekommen“, „Die Bank schickte mir den Code 482913“; Code und SMS oder Bank im selben Satz
+        regex(#"\b(?:code|kode|código|clave|codice|kod)\b[^\d.!?\n]{0,14}?(\d(?:[ -]?\d){3,7})(?![\d]|[.:/,]\d)(?=[^.!?\n]{0,60}\b(?:sms|bank\w*|whatsapp|text message|by text|google|paypal|banque|banco|banca|bekommen|erhalten|reçu|recibido|ricevuto|recebi\w*|received|ontvangen|gekregen|dostał\w*|otrzymał\w*))"#),
+        regex(#"\b(?:sms|bank\w*|whatsapp|text message|google|paypal|banque|banco|banca)\b[^\d.!?\n]{0,60}\b(?:code|kode|código|clave|codice|kod)\b[^\d.!?\n]{0,14}?(\d(?:[ -]?\d){3,7})(?![\d]|[.:/,]\d)"#),
+        // Sechs Ziffern nach „Der Code ist“ sind ein Einmalcode; Türen, Geräte und Fehler haben meist vier.
+        regex(#"\b(?:der|the|le|el|il|o|de|ten) (?:code|kode|código|codice|kod) (?:ist|lautet|is|est|es|è|é|to|:)\s*(\d{6}|\d{3}[ -]\d{3})(?![\d]|[.:/,]\d)"#),
         // Passwort: Wort nach „ist“ oder „:“, das wie ein Passwort aussieht
         regex(#"\b(?:pass?w[oö]rt|passwords?|passcode|kennwort|mot de passe|contraseña|palavra-?passe|senha|wachtwoord|hasło|losungswort|geheimwort|kodewort)\b[^\n.!?:=]{0,16}?(?:[:=]|\b(?:ist|lautet|war|hei(?:ß|ss)t|is|was|est|es|è|é|jest|to)\b)\s*["„“»«']?((?=\S*[\d!?#$%&*+@_])[^\s"“”„«»']{4,40})"#),
         regex(#"\b(?:pass?w[oö]rt|passwords?|kennwort|mot de passe|contraseña|palavra-?passe|senha|wachtwoord|hasło)\s*[:=]\s*["„“»«']?([^\s"“”„«»'•]{4,40})"#),

@@ -102,6 +102,8 @@ enum ScreenshotSupport {
     static var showsWays: Bool { UserDefaults.standard.bool(forKey: "shotWays") }
     /// `-shotNoAnswer question|scam`: Meldung „Keine Internetverbindung“ mit allem, was dazu gehört.
     static var noAnswer: AskMode? { UserDefaults.standard.string(forKey: "shotNoAnswer").flatMap(AskMode.init(rawValue:)) }
+    /// `-shotWaiting YES`: „Fragen“, während die Antwort geschrieben wird.
+    static var showsWaiting: Bool { UserDefaults.standard.bool(forKey: "shotWaiting") }
     static var offlineMessage: String? { AnalysisError.offline.errorDescription }
     /// `-shotPaywallAfter question|scam`: Bezahlseite, wie sie nach einer Frage erscheint (mit `-showPaywall YES`).
     static var paywallAfter: AskMode? { UserDefaults.standard.string(forKey: "shotPaywallAfter").flatMap(AskMode.init(rawValue:)) }

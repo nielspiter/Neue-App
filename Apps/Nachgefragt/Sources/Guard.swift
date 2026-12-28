@@ -101,6 +101,9 @@ extension Zettel {
         return mode != .scam || previous.verdict.strictness >= note.verdict.strictness
     }
 
+    /// „In Not? 112“ und Krisentelefon auf der Antwort: immer, wenn sie dort nicht schon groß stehen.
+    var showsNeedLine: Bool { !note.isEmergency && !showsCrisisHelp }
+
     /// Krisentelefon zusätzlich zeigen, auch wenn die Antwort schon ein Notfall ist.
     var showsCrisisHelp: Bool { note.topic == .crisis || CrisisCheck.matches(question) }
 }

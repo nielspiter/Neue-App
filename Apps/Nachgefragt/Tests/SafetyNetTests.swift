@@ -12,7 +12,8 @@ final class SafetyNetTests: XCTestCase {
         }
         let messages: [String: Group]
         let further: Group
-        /// Die 131 Nachrichten der Nachprüfung vom 28.12.; `fresh`: eigene, nach dem Schreiben der Regeln ausgedacht.
+        /// Nachrichten der Nachprüfungen vom 28.12.; `fresh`: eigene. Alle sind inzwischen in die Regeln eingeflossen: Dieser Test hält
+        /// Erreichtes fest, er sagt nichts darüber, wie viele fremde Nachrichten das Netz erkennt.
         let reviewed: Group
         let fresh: Group
         let emergencies: [String]
@@ -191,11 +192,13 @@ final class SafetyNetTests: XCTestCase {
 
     func testOnlyRealSecretsAreMasked() {
         for text in ["Mein Drucker zeigt Fehlercode 5100", "Fernseher Fehlercode 2050", "Die Waschmaschine zeigt den Code 1823", "error code 5100", "Código de error 5100",
+                     "Der Code am Tor ist 4521", "Der Fernseher verlangt einen Code 7788", "5100 ist der Fehlercode",
                      "Mein Router FRITZ 7590", "80331 München", "Postleitzahl 10115", "Am 24.12.2026 um 18 Uhr", "Rechnung über 1.480,50 Euro", "Ich habe nie 12345678 gewählt"] {
             XCTAssertEqual(SecretFilter.redacted(text), text)
         }
         for text in ["Ihr Code lautet 482913", "SMS-Code 482913", "Your code is 482913", "Votre code est 482913", "PIN 4711", "TAN 482913", "Kontonummer 1234567890",
-                     "Mein Kennwort heißt Mausi1950", "Mein Kennwort heisst Mausi1950"] {
+                     "482913 ist Ihr Bestätigungscode", "G-482913 is your Google verification code", "Ich habe den Code 482913 per SMS bekommen", "Der Code ist 482913",
+                     "Die Bank schickte mir den Code 482913", "482 913 est votre code de sécurité", "Mein Kennwort heißt Mausi1950", "Mein Kennwort heisst Mausi1950"] {
             XCTAssertTrue(SecretFilter.containsMask(SecretFilter.redacted(text)), text)
         }
     }
@@ -486,6 +489,8 @@ final class AskFlowTests: XCTestCase {
         XCTAssertTrue(ready.isPaywallPresented)
         XCTAssertEqual(asker.paywallAfter, .question)
         XCTAssertTrue(asker.showsNeedLine)
+        // k20: Auch hier gilt der feste Rat (`NoAnswerNotice` und Bezahlseite zeigen ihn bei jeder Art Frage).
+        XCTAssertEqual(asker.unanswered, .question)
         // Aus dem Profil geöffnet steht die Zeile dort nicht.
         asker.paywallClosed()
         XCTAssertNil(asker.paywallAfter)
@@ -495,6 +500,24 @@ final class AskFlowTests: XCTestCase {
         XCTAssertTrue(asker.showsEmergencyHelp)
         XCTAssertFalse(asker.showsNeedLine)
         XCTAssertTrue(T("need.call", "112").contains("112"))
+    }
+
+    // Lauf 3, k17 und k20: Notruf-Zeile auf einer Antwort, in der niemand etwas merkt; „unklar“ der KI wird zur Prüfung
+    func testUnclearInAPlainQuestionBecomesACheckAndCalmAnswersKeepTheNeedLine() async throws {
+        let ready = core()
+        FakeService.answer = HelperNote(title: "Garten", shortAnswer: "Im März.")
+        await ask("Wann schneide ich Rosen?", core: ready)
+        XCTAssertEqual(store.notes.first?.mode, .question)
+        XCTAssertEqual(store.notes.first?.showsNeedLine, true)
+        asker.path = []
+        FakeService.answer = HelperNote(mode: "scam", title: "Besuch", shortAnswer: "Das ist schwer zu sagen.", scam: HelperNote.ScamPart(verdict: "unclear", reasons: ["Fremder Besuch"]))
+        await ask("Ein netter Herr möchte morgen meine alten Münzen anschauen", core: ready)
+        let zettel = try XCTUnwrap(store.notes.first)
+        XCTAssertEqual(zettel.mode, .scam)
+        XCTAssertEqual(zettel.note.verdict, .unclear)
+        XCTAssertTrue(zettel.note.spokenParts(mode: .scam).contains { $0.text == T("scam.fixed") })
+        let alarm = Zettel(mode: .question, question: "Mein Mann atmet nicht", photoCount: 0, note: FakeService.answer ?? zettel.note).guarded()
+        XCTAssertFalse(alarm.showsNeedLine)
     }
 
     // N1, N9, N10

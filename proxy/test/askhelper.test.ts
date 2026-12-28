@@ -67,8 +67,12 @@ test("askhelper: Nachschritt hält Modus und Urteil zusammen", () => {
   assert.equal(scam.scam.verdict, "unclear");
   assert.equal(scam.scam.reasons.length, 3);
   assert.deepEqual(scam.steps, ["a", "b", "c", "d", "e"]);
-  const question = recipe.finalize!({ ...base, scam: { verdict: "unclear", reasons: ["1"], what_to_do: ["x"] } }, {}) as any;
+  const question = recipe.finalize!({ ...base, scam: { verdict: "likely_harmless", reasons: ["1"], what_to_do: ["x"] } }, {}) as any;
   assert.deepEqual(question.scam, { verdict: "none", reasons: [], what_to_do: [] });
+  // Seit Fassung 5 (k20): Auch „unklar“ in einer gewöhnlichen Frage wird zur Prüfung, damit der feste Rat dasteht.
+  const doubt = recipe.finalize!({ ...base, scam: { verdict: "unclear", reasons: ["1"], what_to_do: ["x"] } }, {}) as any;
+  assert.equal(doubt.mode, "scam");
+  assert.deepEqual(doubt.scam, { verdict: "unclear", reasons: ["1"], what_to_do: ["x"] });
   // Seit Fassung 3: Klarer Betrug in einer gewöhnlichen Frage geht nicht mehr verloren, er wird zur Prüfung.
   const fraud = recipe.finalize!({ ...base, scam: { verdict: "caution", reasons: ["1"], what_to_do: ["x"] } }, {}) as any;
   assert.equal(fraud.mode, "scam");
