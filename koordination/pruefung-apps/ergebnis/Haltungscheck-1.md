@@ -94,3 +94,39 @@ Mit dem Rechenprogramm des Prüfers nachgerechnet: Kreuzheben mit und ohne Gang 
 - Zwei Personen im Bild, von denen sich beide bewegen: nicht verbessert.
 - Technik-Check mit echten Videos auf einem iPhone. Kein Foto zeigt die neue Schmerz-Frage und die Gewichts-Frage.
 - Neue Texte in sieben Fremdsprachen hat niemand mit dieser Muttersprache gelesen.
+
+# Nachtrag Lauf 3 (28.12., N8, K16, K17)
+
+## Stand
+- App-Zweig `claude/training-leitbild`: `f78222829e008b18f01caef35e80da1f09d57cd4` (vorher `d16f93182`).
+- Prüfzweig `claude/pruef-haltungscheck3`: `c69af22d6329a6dcb4c466abbee089fe9ba1825e` (gleicher Stand, Intel-Mac, nur Haltungscheck).
+
+## Prüflauf
+- Bau und Tests: Lauf **52209619365**. Voller Fotosatz: Lauf **52209647647**. Beide bei der Übergabe ohne Ergebnis.
+- 52207481544 und 52204382624 sind abgebrochen, der App-Bau hatte bei beiden noch nicht begonnen.
+- Linux: 70 Tests ohne iPhone-Teile, 0 Fehler. Übersetzungen OK, Syntaxprüfung ohne Fehler.
+- **Nicht belegt:** Die Oberfläche der drei Läufe wurde noch nie übersetzt. Alle Videos sind gerechnet, keines ist echt.
+
+## Je Punkt
+| Nr. | Änderung | Test | Gegenprobe |
+|---|---|---|---|
+| N8 | Kniebeuge und Ausfallschritt zählen auch, wenn das Becken um mindestens 8 % der Beinhöhe sinkt | `testStepsKeepTheHipsUp`, `testEveryKnownFaultIsNamed` | rot |
+| Fehlerreihe | Alle sechs Übungen, zu flach, halb, sehr tief und mit den Winkelfehlern, die die App meldet, dazu „Knie vor“ und „runder Rücken“: 32 Ausführungen, beide Seiten, mit und ohne Gang, 2.560 gerechnete Videos | `testEveryKnownFaultIsNamed` | rot |
+| Dabei gefunden: Kreuzheben | Halbe Hebungen (Hüfte über 130 Grad) und eine zu tiefe Hocke (Knie unter 85 Grad) blieben ohne Urteil. Jetzt zählt die Hüfte bis 150 Grad, wenn der Rumpf mindestens 18 Grad geneigt ist, und das Knie ab 65 Grad | Fehlerreihe | beide rot |
+| Dabei gefunden: Drücken | Halb gedrückt (Oberarm unter 110 Grad) blieb ohne Urteil. Jetzt ab 75 Grad | Fehlerreihe | rot |
+| K16 | „Ohne Gewicht“ merkt sich die App nur bei Ausfallschritt (drei Arten), Bulgarischer Kniebeuge und Aufsteiger | `testWithoutWeightIsRemembered` | rot |
+| K17 | Beim Kreuzheben nennt der Bericht keine Zahl der Wiederholungen mehr | `testDeadliftShowsNoWrongCount` | rot |
+
+**K14-Test geändert:** Er heißt jetzt `testStepsKeepTheHipsUp`. Die alten Winkel (Knie 116, Hüfte 138) hat auch eine echte flache Wiederholung, der Test hat also genau den Fehler N8 verlangt. Mit Körperpunkten gilt: Becken sinkt 5 %, kein Urteil; 15 %, fünf Wiederholungen.
+
+Mit dem Rechenprogramm des Prüfers (400 Videos je Fall): Alle flachen Fälle 0 % nicht beurteilt und 0 % falsch, auch mit hinterem Bein. Nur Gehen: Kniebeuge etwa 1 %, alle anderen gerechneten Übungen 0 %. Kreuzheben, Drücken und Liegestütz mit Gang unverändert gegenüber Lauf 2.
+
+## Entscheidungen
+- **Kreuzheben ohne Zahl:** Das erste Bücken abzuziehen wäre falsch, wenn jemand von oben beginnt.
+- **Eigene Übungen** merken sich „ohne Gewicht“ nicht, sie fragen einmal je Training.
+
+## Offen
+- Ergebnis beider Läufe.
+- „Runder Rücken“ und „Knie zu weit vor“ hat die App nicht als eigene Meldung. Solche Videos werden beurteilt, genannt werden nur die Winkel, die sie misst.
+- Grenzfälle der eigenen Reihe: Ein Ausfallschritt mit nur 135 Grad Kniebeugung senkt das Becken um genau 8 % und blieb in bis zu 3 von 20 Videos ohne Urteil. Ein Unterarmstütz, bei dem der Oberkörper mehr als 40 Grad aufgerichtet ist, gilt nicht als Liegen und bleibt ohne Urteil. Die Reihe prüft deshalb 130 Grad und 36 Grad.
+- Beim Kreuzheben ist das Knie jetzt ab 65 statt 85 Grad erlaubt. Wer sich zum iPhone mit so gebeugten Knien bückt, könnte mitgezählt werden; mit echten Videos prüfen.
