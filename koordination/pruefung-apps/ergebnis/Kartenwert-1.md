@@ -1,5 +1,42 @@
 # Kartenwert (Valtago), Lauf 1: Bericht des Bauers
 
+## Nachtrag 28.12.2026: N5 und K12 bis K16 (gültiger Stand)
+- App-Zweig `claude/kartenwert-leitbild`: `b4bdbc1703dc8458c8db9a57b5f6e2a2e5eb238b`
+- Prüfzweig `claude/pruef-kartenwert2`: `2dc36a151a18d1285fdf2b40661063ba56a0aad2` (nur Rechnerwahl, Zeitgrenze, App-Liste)
+- Bau und Tests: Lauf **52202359738**; „Übersetzungen und Proxy“ grün, App-Bau und App-Tests bei Übergabe in der Warteschlange
+- Voller Fotosatz, jetzt 31 Fotos: Lauf **52202372489**, in der Warteschlange. Neu: `29-preisfrage`, `30-echtheit`, `31-geprueft`
+- Alte Läufe 52200498238 und 52200587192 abgebrochen; der App-Bau hatte bei beiden noch nicht begonnen. Der normale Abbruch griff nicht, deshalb erzwungen.
+- Hier geprüft: `check_strings.py` „Übersetzungen OK“; Ordner-Logik, Betrags-Filter und Preis-Gedächtnis mit dem Original-Code unter Linux, 49 von 49 Vergleichen richtig; alle Swift-Dateien auf Sprachfehler gelesen.
+- **Nicht geprüft:** Die App ist noch nie mit Xcode gebaut worden, die App-Tests sind nicht gelaufen, kein Foto angesehen. Dass die neuen Tests ohne die Änderung scheitern, ist nicht durch einen Gegenlauf gezeigt.
+
+| Punkt | Änderung | Test |
+|---|---|---|
+| N5 Preise | Nur Zustand geändert: Marktpreis mit Quelle und Datum bleibt. Eigener Preis und Preis mit Note bleiben stehen, unter dem Preis fragt die App „Behalten oder entfernen?“, auch nach einem Neustart noch. Zurück beim alten Zustand gilt der alte Stand, auch nach „Entfernen“. Münzen ebenso | `testChangingTheConditionKeepsThePricesUntilTheUserDecides`, `testNewOwnPriceAnswersTheQuestion`, `testAnotherCoinDropsTheOldPrice` |
+| N5 Suche | „Keinen Marktpreis gefunden“ nur nach einer Antwort der Datenbank. Sonst „Gerade keine Verbindung“ und keine Tagessperre. Auch bei „Preis ohne Foto“ und „Marktpreise abrufen“. Eigene Sätze für „noch nicht abgerufen“ und „nur in Euro“ | `testWithoutConnectionNothingCountsAsSearched`, `testOnlyAnAnswerCountsAsASearch` |
+| K12 | „Ich habe sie prüfen lassen“ mit Datum, änderbar und löschbar; danach in Karte, Münze und Inserat „Laut Besitzer geprüft am …“, nie „echt“. Gilt auch für „Gegradet“ | `testCheckedByTheOwnerEndsTheDoubt`, `testCheckedCoinHasNoDoubt` |
+| K13 | Nennwert der erkannten Münze (gleiche Zahl, gleiche Währung) gilt nicht als Betrag, andere Beträge bleiben verborgen | `testFaceValueOfTheCoinIsNoPrice` |
+| K14 | Alte Stücke mit „low“ ohne offene Frage gelten als „Von dir bestätigt“, Karten und Münzen | `testOldConfirmationsStayConfirmed` |
+| K15 | Set-Größe bei Gleichstand: die größere | `testMisreadSetSizeDoesNotShrinkTheSet` |
+| K16 | „&“ und „und“ in acht Sprachen gleich, nur zwischen zwei Wörtern | `testAndInTheSetNameMakesNoSecondBinder` |
+
+Entscheidungen:
+- Die Frage steht als Zeile mit zwei Knöpfen auf der Seite statt als Fenster: Sie geht nicht verloren, wenn man sie wegwischt.
+- Der eigene Preis zählt bis zur Antwort weiter in der Summe.
+- Ein neu eingetragener Preis beantwortet die Frage; der alte kommt dann beim Zurücktippen nicht wieder.
+- Bei „Gegradet“ fragt die App nicht nach dem Preis mit Note, weil er dort nirgends zu sehen ist; er bleibt gespeichert.
+- „Geprüft“ soll man laut Hinweis nur eintragen, wenn ein Fachmann nichts beanstandet hat. Die App prüft das nicht nach.
+- Störung der Datenbank (Serverfehler) zählt wie keine Verbindung.
+- Die beiden in Lauf 1 umgestellten Tests sind richtiggestellt: Der Preis bleibt, bis „Entfernen“ gewählt ist.
+
+Offen:
+- Nennwert in Worten („Die zwei Euro Münze“) bleibt weiter verborgen; nur Ziffern sind ausgenommen.
+- Der Knopf „Preise auffrischen“ auf dem Start sagt ohne Verbindung nichts; die Preise bleiben dort als alt stehen.
+- Für „Gerade keine Verbindung“ und die Frage bei Münzen gibt es kein eigenes Foto.
+
+---
+
+Ab hier der erste Teil vom 28.12.2026. K3 beim Zustand, der Punkt „geprüft“ unter „Offen“ und die Läufe sind durch den Nachtrag überholt.
+
 ## Stand
 - App-Zweig `claude/kartenwert-leitbild`: `75ca262313a7bfbb5ba685ac40735fce7c142a3c` (vorher `83b34d117`)
 - Prüfzweig `claude/pruef-kartenwert1`: `88721fc049e33be59d423b1c75465b1b5e39312c` (nur Rechnerwahl, Zeitgrenze und App-Liste geändert)
