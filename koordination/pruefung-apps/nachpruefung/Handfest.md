@@ -189,3 +189,75 @@ Die kleineren Punkte vom 22.12. sind ebenfalls behoben (falsche IBAN sperrt auch
 - **Wartet auf Fotos:** Aussehen des PDF, lange Texte und Sonderzeichen auf dem Blatt, Umbruch der Mengenspalte, neue Bezahlseite, große Schrift.
 - **Wartet auf Gerät oder Inhaber:** Mail-Versand, Mitteilungen, Wiederherstellen aus dem iPhone-Backup, echtes KI-Foto, Angaben auf der Datenschutzseite.
 - Die KoSIT-Ablagen auf GitHub sind von hier gesperrt; ersatzweise liefen das beiliegende Regelwerk und die beiden Prüfer oben.
+
+---
+
+# 28.12., Funktion nach Lauf 1 und 2
+Nachprüfung von N1–N6, K1–K10 und dem neuen Skonto beim Zahlungseingang. Nur Funktion, keine Design-Noten, kein App-Code geändert.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Geprüft | `136255d8d` (`claude/handfest-erechnung`) | Quelltext der Änderungen gelesen, Rechnungs-Code auf Linux übersetzt, eigene Zufallsbelege |
+| Verglichen mit | `f82096f29` | Abschnitt „28.12., Funktion nach Umbau“ |
+| Mac | CI 52212204951 | beim Nachsehen noch im Bau; Übersetzungen und Proxy grün. **Bau und App-Tests noch ohne Ergebnis** |
+
+**Urteil: fast bestanden, ein neuer mittlerer Mangel (M1).** N1–N6 und K1–K10 sind behoben, K6 mit einem kleinen Rest. Alle Beträge stimmen auf den Cent. Offen ist ein Knopf: Nach Ablauf der Skontofrist bucht „Als bezahlt markieren“ ohne Rückfrage den vollen Betrag, auch wenn der Kunde rechtzeitig mit Abzug gezahlt hat.
+
+## 1. Rechnen
+- **Eigene Zufallsbelege:** 3000 Aufträge, 7167 Belege (2979 Abschläge, 1753 Schlussrechnungen, 1247 Rechnungen, 1188 Stornos). Alle Steuerarten, gemischte Sätze, Rabatt, Skonto 1–10 %, bis zu vier Vorgänge je Rechnung: Teilzahlung, Skonto, Rest anerkennen oder offen lassen, Zahlung löschen. Tageszeiten 0:59, 12:59 und 23:59 Uhr. 1814 Belege endeten mit Skonto.
+- **Ergebnis, in Python unabhängig nachgerechnet: 0 Abweichungen.** Geprüft: bezahlt + Skonto + offen = Rechnungsbetrag; Skonto je Steuersatz anteilig verteilt (weniger als 1 Cent neben dem genauen Anteil) mit richtiger Steuer; Summenblock, XML und CSV gleich; nach Löschen einer Zahlung kein übrig gebliebenes Skonto; bei Storno keins.
+- **Regeln:** alle 7167 XML bestehen Schema, EN 16931 und XRechnung 3.0.2. Bei Belegen ohne Leistungstag kommt nur der Hinweis BR-DE-TMP-32, kein Fehler. Das Skript des Bauers wiederholt: 23 Beispiele und 17 Grenzfälle gültig, 13 gesperrt.
+- **Skonto in der Schlussrechnung:** Ohne Basisbetrag gilt der Satz laut Bundes-Anleitung und Peppol-Regel DE-R-018 für den fälligen Betrag. So rechnet die App auch.
+
+## 2. Schlussrechnung nach einem mit Skonto bezahlten Abschlag
+Beispiel nachgestellt: Auftrag 11.900,00 €, Abschlag 3.570,00 €, davon 2 % Skonto = 71,40 €, bezahlt 3.498,60 €.
+
+| Frage | Ergebnis |
+|---|---|
+| Restforderung | 8.330,00 €. **Richtig:** Der Kunde zahlt zusammen 11.828,60 €, also Auftrag minus Skonto. Zöge die App nur die 3.498,60 € ab, verlangte sie das Skonto zurück |
+| Steuer des Handwerkers | 1.330,00 € aus der Schlussrechnung + 558,60 € aus dem Abschlag (570,00 − 11,40) = 1.888,60 €. **Richtig**, das sind genau 19 % vom gezahlten Netto |
+| Voraussetzung | Die Minderung von 11,40 € muss gemeldet werden. Sie steht getrennt in Übersicht und CSV |
+| Darstellung | Das Blatt sagt „abzüglich Abschlagsrechnung“ mit dem gestellten Betrag, nicht „erhalten“. Das stimmt. Den Wortlaut dem Steuerberater zeigen |
+
+## 3. Alte Mängel
+| Nr. | Stand | Beleg |
+|---|---|---|
+| N1 | behoben (Quelltext) | Beispiel nur in der Entwicklerfassung für Bildschirmfotos; sonst Fehler „nicht eingerichtet“ vor dem Zählen (AnalysisClient.swift:111) |
+| N2 | behoben | C617.1 steht in der Datei |
+| N3 | behoben, nachgestellt | Feld: XML mit `#SKONTO#`-Zeile und gleichem Betrag im Satz. Nur Notiz: neutral „Zahlbar bis“ und Hinweis vor dem Senden |
+| N4 | behoben, nachgestellt | „0 %“ in Spalte und Summe, Grund § 12 Abs. 3 UStG |
+| N5 | behoben, nachgestellt | kein erfundenes Datum, XML sagt „noch nicht erbracht“ |
+| N6 | behoben, nachgestellt | Entwurf vom 1.12. wird auf 28.12. gesetzt, fällig 11.01.; Rückfrage selbst nur gelesen |
+| K1 | behoben, nachgestellt | nicht löschbar; nach Storno des Abschlags wieder löschbar |
+| K2, K3 | behoben, nachgestellt | keine Entwürfe in der CSV; Storno-XML ohne „Zahlbar“ und ohne IBAN |
+| K4 | behoben, nachgestellt | auch „2026/17“ aus beschädigter Datei bleibt gesperrt |
+| K5 | behoben (Quelltext) | Löschtext nennt die Nummer; die ZIP-Datei selbst entsteht nur auf dem iPhone |
+| K6 | behoben bis auf R1 | „2026/17“ → „2026/18“, im neuen Jahr „2027/1“ |
+| K7 | behoben | Zeitraum in PDF-Angaben und XML; rückwärts gesperrt |
+| K8 | behoben (Quelltext) | Texte laufen über Seiten; fertiges PDF ungesehen |
+| K9, K10 | behoben, nachgestellt | leeres Angebot gesperrt; Angebot und Briefkopf passen zusammen |
+
+## 4. Neue Mängel
+### M1, mittel: Nach der Skontofrist bucht „Als bezahlt markieren“ still den vollen Betrag
+- **Häufigkeit:** Alltag. Wer seine Kontoauszüge erst einige Tage später durchgeht, trifft genau diesen Fall.
+- **Ablauf (Buchung nachgestellt, Knopf gelesen):** Rechnung 214,20 € vom 1.12., 2 % Skonto bis 11.12. Der Kunde überweist am 9.12. richtig 209,92 €. Am 14.12. tippt der Nutzer auf den Hauptknopf „Als bezahlt markieren“ → die App bucht 214,20 € und feiert „hat bezahlt“.
+- **Folge:** 4,28 € Eingang, den es nie gab. „Eingegangen“, CSV und Steuer sind zu hoch, das Skonto fehlt. Aufmerksame Nutzer können es rückgängig machen.
+- **Ursache:** DocumentEditorView.swift, `markPaid` und `PaymentsView`, sowie das Menü in InvoiceListView.swift fragen nur, solange `skontoOffer(on: .now)` etwas liefert. Der Bauer nennt das eine Entscheidung; `testAfterTheTermMarkPaidTakesTheFullAmount` hält es fest.
+- **Lösung:** bei jeder Rechnung mit vereinbartem, noch nicht gewährtem Skonto fragen, auch nach der Frist: „Voller Betrag 214,20 €“, „Mit Skonto 209,92 €“, „Anderer Betrag oder Tag“.
+- **Test:** Rechnung mit Skonto, drei Tage nach der Frist: Die Frage erscheint; „Mit Skonto“ ergibt bezahlt 209,92, Skonto 4,28, offen 0,00. Ohne vereinbartes Skonto weiter keine Frage.
+
+### Kleine Mängel
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| R1 | Eigenes Format „Nummer/Jahr“ zweistellig: Auf „26/26“ folgt „26/27“ statt „27/26“, weil die erste 26 als Jahr gilt (nachgestellt; `Numbering.next`). Die Nummer bleibt einmalig, sieht aber nach 2027 aus | Stelle des Jahres aus früheren Nummern ableiten; Test: „25/26“, „26/26“ → „27/26“ |
+| R2 | Übersicht zählt Skonto und Eingang nach Zahltag, die CSV nach Rechnungsdatum. Beides steht nirgends. Rechnung vom 28.12.2026, bezahlt am 4.1.2027: Übersicht 2027, CSV 2026 (nachgestellt). Die Spalte „Bezahlt am“ hilft, eine Summe der CSV weicht aber ohne Erklärung ab | „nach Zahltag“ in die Übersicht, „nach Rechnungsdatum“ in den CSV-Text; Test: beide Texte in 8 Sprachen |
+
+## 5. Frist und Tests
+- **Frist:** Der letzte Tag gilt bis 23:59 Uhr, ab 0:01 Uhr des Folgetags nicht mehr. Feiertage und Wochenenden verschieben nichts. In Berlin, New York und Tokio gleich; nur bei Reisen bis Neuseeland verschiebt sich die Grenze um einen Tag, ohne Belang.
+- **Geänderte Tests: nicht abgeschwächt.** Zwei CSV-Tests kennzeichnen ihre Rechnungen als gesendet, passend zu K2. Die übrigen Zahlen steigen nur (17 → 23 Beispiele, 22 → 30 Grenzfälle). Kein Test entfernt, 242 statt 200.
+- **Sprachen:** `check_strings.py` in Ordnung. **Datenblatt:** um CSV ohne Entwürfe und ZIP ergänzt, stimmt. **Verlorene Funktionen:** keine.
+
+## 6. Nicht prüfbar
+- Bau und Tests der App bis zum Ende von Lauf 52212204951.
+- **Wartet auf Fotos:** fertiges PDF mit langen Texten, Skonto-Feld, Zeitraum, Datumsfrage, Zahlungsfragen.
+- **Wartet auf Gerät oder Inhaber:** ZIP-Datei, Mail, Mitteilungen, ZUGFeRD (P7), echtes KI-Foto (P8), Name und E-Mail auf der Datenschutzseite.

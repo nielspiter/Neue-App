@@ -121,3 +121,58 @@ Dazwischen liegen sieben Commits, mehrere ausdrücklich „ungetestet“. Pfade 
 - **iPhone:** N1 mit echter Tastatur; Speicher mit 300 Fotos (K6), auch PDF und ZIP; Sicherung über iCloud Drive auf ein zweites iPhone; Sperre über Kamera und Teilen-Blatt; Kauf mit Testkonto.
 - **KI:** Trefferquote, doppelte Vorschläge, Lage der Nummern; kein echter Lauf.
 - **Wartet auf Fotos:** Seite einer Sache nach getipptem Wert, Meldung ohne KI-Adresse, Schadensliste mit Teilmenge, PDF mit zweitem Raumfoto.
+
+# 28.12., Funktion nach Lauf 1
+
+Geprüft: `8aa1c84552776e912090765fd3bf5b5f1f3d2444` gegen `d329406efac3e24956bbad85367cbae5fddfeefc`, frischer Prüfer, am Quelltext und mit eigenen Zufallsabläufen unter Linux.
+Die Rechenteile der App liefen dabei echt, SwiftData, Ansichten und Bilder waren ersetzt.
+
+**Urteil: noch nicht bestanden, ein mittlerer Mangel (N9).** N1 und N2, N4 bis N8 sind behoben, N3 bis auf einen kleinen Rest. Schwer: 0, mittel: 1, klein: 5. Keine Funktion ging verloren.
+
+## 1. Mängel aus Runde 1
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Wert landet bei falscher Sache | bestanden | Das Blatt hängt an der Kennung (ItemWalk:15, ItemEditView:754-756), Beträge gelten erst beim Verlassen (ItemWalk:45-55). 5.000 Abläufe mit 112.377 Schritten (tippen, blättern, andere Sache löschen, Raum wechseln, neu sortieren, Beleg übernehmen): 0 falsche Werte, 0 Sprünge. Am Quelltext: Ein spät gelesener Beleg gilt nur, wenn er noch an derselben Sache hängt (644). Das KI-Ergebnis arbeitet auf einer festen Liste |
+| N2 Beispiel als eigenes Ergebnis | bestanden | Recipe:78-81, Meldung in 8 Sprachen, „Von Hand eintragen“ (RootView:115-119); ein Beispiel lässt sich nicht mehr speichern (RoomResultView `save`) |
+| N3 Doppelte | bestanden, Rest klein (K10) | 5.000 Auswahl-Abläufe: nie kam eine offene oder als „Dieselbe“ beantwortete Sache in die Liste |
+| N4 Sicherung geht vor | bestanden | NextStep:24-25, 60-90 (gelesen) |
+| N5 Teilmengen | bestanden | 3.000 Akten: Anzahl, Summe und Polizeiliste stimmen; PDF nutzt dieselbe Menge (Export:246, 281) |
+| N6 alle Fotos | bestanden | Duplicates:169-189, RoomResultView `save`; ohne sichere Stelle kein Bild statt eines falschen |
+| N7 Belege aus Kamera und PDF | bestanden am Quelltext | ReceiptFile, ItemEditView:600-648; gesperrte und zu lange Dateien werden genannt |
+| N8 fremde Währung | bestanden, Rest klein (K13) | 4.000 Belege mit 12 Schreibweisen: keiner als Euro gelesen, keiner in einer Summe; in der Tabelle mit Zeichen |
+| K1, K2, K4, K7, K8 | bestanden | Datenschutz-Datei, Texte, Internetseite, Garantie, leere Zellen |
+| K3 „laut Beleg“ | **teilweise** | nach Übernehmen und nach Ändern von Hand richtig, nach Ändern der Anzahl falsch: N9 |
+| K5 neues iPhone | bestanden | 1.500 Sicherungen, je zweimal eingelesen: nichts verloren, nichts doppelt, neue Felder und Reihenfolge da. Rest: K11 |
+| K6 viele Fotos | umgesetzt, nicht gemessen | Zeilen erst beim Rollen, kleine Bilder, stille Sicherung nur bei Änderung. Rest: K12 |
+| K9 KI-Anweisung | im Zweig fertig, nicht veröffentlicht | vor dem ersten echten Test nötig, sonst fehlen Fotonummer und Typenschild |
+
+## 2. Offene Mängel
+
+**N9, mittel: Belegpreis vervielfacht sich, wenn die Anzahl danach geändert wird, und heißt weiter „laut Beleg“.**
+- **Häufigkeit:** Alltag, wenn mehrere gleiche Stücke auf einem Beleg stehen und die Anzahl erst nach dem Beleg berichtigt wird. Bestand schon vor Lauf 1, ich hatte es in Runde 1 nicht genannt.
+- **Ablauf:** Stuhl mit Anzahl 1, Beleg über 600 € übernehmen, Anzahl auf 4 stellen. Im PDF steht „Kaufpreis 2.400 € (laut Beleg)“ (nachgerechnet). `take` teilt einmal durch die Anzahl (ReceiptReader, `extension Item`), der Zähler ändert später nur die Menge (ItemEditView:288-293). Hat die Sache keinen anderen Wert, zählen die 2.400 € auch in die Summe. Gegenüber der Versicherung ist das eine falsche Angabe.
+- **Lösung:** Stammt der Preis vom Beleg, beim Ändern der Anzahl den Belegbetrag halten und je Stück neu teilen, das Feld auf dem Blatt gleich mit. Ein von Hand getippter Stückpreis bleibt.
+- **Test:** 600 € bei Anzahl 1 übernehmen, auf 4 stellen: gesamt 600 €, je Stück 150 €. Dasselbe von 4 auf 2. Von Hand 150 € bei Anzahl 1, auf 4: 600 €, „eigene Angabe“.
+
+| Nr. | Schwere | Ablauf | Lösung |
+|---|---|---|---|
+| K10 | klein | Gleiche Sache mit ganz anderem Namen wird nicht gefragt: 7 von 12 eigenen Paaren erkannt, verpasst z. B. Laptop/Notebook, Stehlampe/Stehleuchte, Kaffeevollautomat/Kaffeemaschine. Die KI bekommt die vorhandenen Namen zusätzlich mit | `laptop` zu den seltenen Formen, kurze Liste gleichbedeutender Wörter |
+| K11 | klein | „Alles auf den Stand der Sicherung bringen“ löscht Raumfotos, die nach der Sicherung dazukamen (Backup:201-203, nachgerechnet). Neuere Sachen bleiben dagegen. Die Rückfrage sagt nur „unterscheiden sich“ | neuere Fotos behalten oder es in der Rückfrage sagen |
+| K12 | klein | Eine Sache in einen anderen Raum zu legen, gilt nicht als Änderung (der Vergleich in ItemEditView:725 kennt den Raum nicht). Die stille Sicherung kommt dann erst nach bis zu 24 Stunden, der Hinweis gar nicht | Raum in den Vergleich aufnehmen |
+| K13 | klein | Beleg mit Summe ohne Währung und nur einer Zeile „Betrag in EUR 102.50“: 95.00 Franken gelten als 95 €. Der Nutzer sieht den Betrag vor dem Übernehmen | nachfragen, wenn der Euro-Betrag ein anderer ist |
+| K14 | klein | „499,- €“ und „4 990 Kč“ (ohne Nachkommastellen) werden nicht gelesen. Kein falscher Wert, nur Tipparbeit | Schreibweise in der Summenzeile zulassen |
+
+## 3. Tests und Texte
+
+- Die alten App-Tests sind unverändert. Ein Test der KI-Anweisung wurde angepasst: Die Stelle gilt jetzt für das genannte Foto statt nur für das erste. Das ist richtig und nicht schwächer.
+- `NachpruefungTests.swift` ist neu und prüft die Aussagen sinnvoll. Es fehlen N9, K11 und K12; für „Speichern gescheitert“ gibt es keinen Test.
+- 8 Sprachen: alle 499 Texte vorhanden, Platzhalter gleich, `check_strings.py` „Übersetzungen OK“.
+- Neue Ansichten auf Typfehler gelesen: nichts gefunden. Das ersetzt keine Übersetzung in Xcode.
+
+## 4. Nicht prüfbar
+
+- **GitHub-Lauf 52212729542** (Stand `5cb531949`, App-Code gleich, nur Foto- und Laufskripte anders): „Übersetzungen und Proxy“ grün, „App bauen (Habgut)“ beim Nachsehen noch ohne Ergebnis. Die KI-Tests liefen bei mir nicht (Lauf brach ab, Ursache nicht untersucht), der grüne GitHub-Teil deckt sie ab.
+- **iPhone:** N1 mit echter Tastatur und Wischen, Kamera und PDF aus Dateien, 300 Fotos im Speicher, Wiederherstellen auf einem zweiten Gerät, volles Gerät beim Speichern.
+- **KI:** ob Fotonummer und Typenschild stimmen.
+- **Wartet auf Fotos:** Frage nach derselben Sache, Beleg in fremder Währung, Teilmenge im Schadensfall, Meldung ohne KI-Adresse, Einstieg mit Sicherung.
