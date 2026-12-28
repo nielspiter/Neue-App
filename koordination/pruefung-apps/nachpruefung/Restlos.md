@@ -258,3 +258,15 @@ AA7 Grundvorrat „Paprika“ streicht fehlende „Paprika“/„2 Paprika“ (G
 AA8 buttonBarClearance ungenutzt (Kitchen.swift:87; HomeView.swift:94-97), Start-Abstand unten 28 → 16 gesenkt (HomeView.swift:97) → wirklich anwenden.
 K14-Rest „Heute dran“ passt nicht (alle offenen Rezepte) → „Noch offen“; einheitliches Kartenmaß.
 X6-Rest „Das Gehackte krümelig anbraten.“ → Fleisch.
+
+# Restlos Design-Nachprüfung Lauf 11 (frischer Prüfer, Bilder 9f735413c aus Stand 223c875f7)
+Noten gesamt (vorher L9 7,5 · 8 · 7,5 · 8 · 7): 7,5 · 8 · 7 · 8 · 6,5. Nur App-eigene Bildschirme: 8 · 8,5 · 8 · 8 · 7.
+M1 Gerettet: Abzeichen-Reihe (y≈725–815) unter der Menüleiste, „5 Gerichte“ rechts angeschnitten, „Insgesamt 4 gerettet“ unter der Leiste (bleibt trotz K1!) → Abstand unten wirklich ≥ Leiste + 16 im ScrollView-Inhalt (contentMargins/safeAreaInset), Abzeichen-Namen 1 Zeile, bewusster Anschnitt.
+M2 Gerettet: „4 Lebensmittel gerettet“ vs „Diese Woche 0 Sachen“, Tageskreise leer; „2 Tage in Folge“ vs „0 von 3“; Glas fast leer, kontrastarm → eine konsistente Zahlengeschichte (Demo-Daten und Logik prüfen: gerettet heute → heutiger Kreis gefüllt), Glasfüllung passend, Umriss kräftiger.
+M3 Start hell/dunkel: Geistertext unter „Daraus etwas kochen“ (y≈742–750), Taste + Leiste zwei schwere Balken → Inhalt endet über der Taste (Verlauf/Unschärfe), Taste kleiner/integriert.
+M4 Rezepte: Metazeilen mit „…“ („verbraucht Zucchini, Eier un…“); 30-pt-Lücke durch reserviertes Titelzeilen-Platz → zwei Zeilen Meta oder Mini-Symbole, Höhe am Inhalt (reservesSpace weg).
+M5 Rezept: „5 Schritte“-Karte vom Fuß überlagert, Etikett „5 Schritte · 15 Min.“ doppelt → nur in der Taste („Jetzt kochen · 5 Schritte“), klare Verlaufskante.
+M6 Plan/Start leer: beiges Rechteck mit einer Linie wirkt wie nicht geladenes Bild; 3c 270 pt leer → echte Illustration (offener Kühlschrank, Fächer, Kamera-Hinweis), Leere mit „So geht es weiter“ füllen.
+M7–M10 Kern (Bezahlseite größte Schrift, Weiß/SF auf Kern-Bildschirmen, Auswahl 2er-Raster, Fortschrittsbalken); M10 App-Teil: Datenschutz-Satz Seite 1 auf eine Zeile kürzen, aber ehrlich („Bleibt auf dem iPhone · gesendet: Fotos + Kochangaben“).
+M11 Schließen-Position uneinheitlich (Ergebnis rechts, Kern links) → App-Ergebnis X links wie Kern; „KI-Schätzung aus dem Foto“ Waise → „KI-Schätzung“.
+M12 Start „Hat Zeit“-Pillen-Symbole 16 px blass → ≥ 24 pt volle Farbe; Bearbeiten „1 Schale“ ohne Beschriftung → „Menge“ + Plus/Minus.
