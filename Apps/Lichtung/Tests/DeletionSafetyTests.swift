@@ -51,7 +51,7 @@ final class DeletionSafetyTests: XCTestCase {
     }
 
     private func store(_ library: FakeLibrary, _ report: LibraryReport) -> LibraryStore {
-        let s = LibraryStore(demo: false, library: library, defaults: defaults)
+        let s = LibraryStore(demo: false, library: library, defaults: defaults, folder: ownFolder)
         s.report = report
         return s
     }

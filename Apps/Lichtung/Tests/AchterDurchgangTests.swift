@@ -108,6 +108,54 @@ final class AchterDurchgangTests: XCTestCase {
         }
     }
 
+    // MARK: R2, R3
+
+    /// Einschalten, iOS fragt, die Rückkehr in die App prüft, erst danach steht die Erinnerung (Nachprüfung 28.12.2026, R2).
+    @MainActor func testSwitchStaysOnWhileTheReminderIsBeingPlanned() async {
+        let reminder = ReminderSwitch()
+        var isOn = false, isPlanned = false
+        func check() async { await reminder.check(isOn: isOn, show: { isOn = $0 }, isActive: { isPlanned }) }
+        await reminder.set(true, show: { isOn = $0 }, plan: { _ in
+            await check()
+            XCTAssertTrue(isOn, "Mitten im Einschalten bleibt der Schalter ein")
+            isPlanned = true
+            return true
+        })
+        XCTAssertTrue(isOn)
+        XCTAssertFalse(reminder.denied)
+        // Danach wird weiter ehrlich geprüft.
+        isPlanned = false
+        await check()
+        XCTAssertFalse(isOn)
+        // Abgelehnt: aus, mit Hinweis.
+        await reminder.set(true, show: { isOn = $0 }, plan: { _ in false })
+        XCTAssertFalse(isOn)
+        XCTAssertTrue(reminder.denied)
+    }
+
+    /// Eine Prüfung, die vor dem Einschalten begann, darf danach nichts mehr ausschalten.
+    @MainActor func testLateCheckDoesNotUndoSwitchingOn() async {
+        let reminder = ReminderSwitch()
+        var isOn = true
+        await reminder.check(isOn: true, show: { isOn = $0 }, isActive: {
+            await reminder.set(true, show: { isOn = $0 }, plan: { _ in true })
+            return false
+        })
+        XCTAssertTrue(isOn)
+    }
+
+    /// „Alle Daten löschen“ räumt die Dateien jeder früheren Fassung weg (R3).
+    @MainActor func testFilesOfEveryEarlierVersionAreRemoved() throws {
+        let earlier = (4..<ReadingCache.version).map { "durchsicht-v2-\($0).plist" } + ["durchsicht-v1-3.plist", "durchsicht-v1-4.plist"]
+            + ["gelesen-v1.json", "gelesen-v2.json"] + (3..<ReadingCache.version).map { "gelesen-v\($0).plist" }
+        for name in earlier { try Data([1]).write(to: ownFolder.appendingPathComponent(name)) }
+        ReportArchive.clear(in: ownFolder)
+        ReadingCache.clear(in: ownFolder)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: ownFolder.path), [])
+        XCTAssertFalse(ReportArchive.old.contains(try XCTUnwrap(ReportArchive.url()).lastPathComponent), "Die gültige Datei bleibt")
+        XCTAssertFalse(ReadingCache.old.contains(try XCTUnwrap(ReadingCache.url()).lastPathComponent))
+    }
+
     // MARK: E2 Start
 
     @MainActor func testSelectedPartIsTallerAndNoneIsWhenNothingIsSelected() {

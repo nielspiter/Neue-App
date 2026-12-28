@@ -33,7 +33,7 @@ final class ReihenfolgenTests: XCTestCase {
     }
 
     private func store(_ library: FakeLibrary, _ report: LibraryReport?) -> LibraryStore {
-        let s = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {})
+        let s = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {}, folder: ownFolder)
         s.report = report
         return s
     }
@@ -302,7 +302,7 @@ final class ReihenfolgenTests: XCTestCase {
 
     func testResetLeavesOnlyTheFreeCounter() throws {
         var cancelled = false
-        let store = LibraryStore(demo: false, library: FakeLibrary(["a", "b"]), defaults: defaults, cancelReminder: { cancelled = true })
+        let store = LibraryStore(demo: false, library: FakeLibrary(["a", "b"]), defaults: defaults, cancelReminder: { cancelled = true }, folder: ownFolder)
         store.report = report([try series(["a", "b"], best: "b")])
         store.keep("a")
         store.mark("b")
@@ -314,9 +314,12 @@ final class ReihenfolgenTests: XCTestCase {
         // Bewertungs-Merker des Kerns: Die Datenschutzseite verspricht, dass auch er verschwindet (Fehler 4.7).
         defaults.set("1.0.0", forKey: "core.reviewAskedVersion")
         defaults.set(true, forKey: LibraryStore.reminderKey)
-        ReportArchive.save(try XCTUnwrap(store.report))
-        ReadingCache.save(["a": ScreenshotReading()])
-        FileCache.save(["a": FileCache.Entry(changed: 1)])
+        ReportArchive.save(try XCTUnwrap(store.report), in: ownFolder)
+        ReadingCache.save(["a": ScreenshotReading()], in: ownFolder)
+        FileCache.save(["a": FileCache.Entry(changed: 1)], in: ownFolder)
+        XCTAssertNotNil(ReportArchive.load(in: ownFolder), "Sonst prüfte der Test nichts")
+        XCTAssertFalse(ReadingCache.load(in: ownFolder).isEmpty)
+        XCTAssertFalse(FileCache.load(in: ownFolder).isEmpty)
 
         store.resetLocalData()
 
@@ -325,9 +328,9 @@ final class ReihenfolgenTests: XCTestCase {
         XCTAssertNil(store.report)
         XCTAssertEqual(store.choices, Choices())
         XCTAssertEqual(store.ledger, Ledger())
-        XCTAssertNil(ReportArchive.load())
-        XCTAssertTrue(ReadingCache.load().isEmpty)
-        XCTAssertTrue(FileCache.load().isEmpty)
+        XCTAssertNil(ReportArchive.load(in: ownFolder))
+        XCTAssertTrue(ReadingCache.load(in: ownFolder).isEmpty)
+        XCTAssertTrue(FileCache.load(in: ownFolder).isEmpty)
         XCTAssertEqual(store.freeLeft, FreeAllowance.limit - 7)
     }
 }

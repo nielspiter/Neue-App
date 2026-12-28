@@ -17,7 +17,7 @@ struct MeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(LichtLanguage.key) private var language = ""
     @AppStorage(LibraryStore.reminderKey) private var reminderOn = false
-    @State private var reminderDenied = false
+    @State private var reminder = ReminderSwitch()
     @Binding var path: [MeRoute]
 
     var body: some View {
@@ -33,7 +33,9 @@ struct MeView: View {
             .task(id: isShown) { if isShown { await core.purchases.loadProducts() } }
             // Der Schalter zeigt nur „ein“, wenn die Erinnerung wirklich geplant ist und erscheinen darf.
             .task(id: isShown) {
-                if isShown, !store.isDemo, reminderOn, !(await LibraryStore.reminderIsActive()) { reminderOn = false }
+                if isShown, !store.isDemo {
+                    await reminder.check(isOn: reminderOn, show: { reminderOn = $0 }, isActive: { await LibraryStore.reminderIsActive() })
+                }
             }
         }
     }
@@ -96,7 +98,7 @@ struct MeView: View {
             Toggle(isOn: Binding(get: { reminderOn }, set: setReminder)) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("me.reminder")).lFont(.body).foregroundStyle(LStyle.fg)
-                    if reminderDenied { Text(T("me.reminder.denied")).lFont(.small).foregroundStyle(LStyle.mute) }
+                    if reminder.denied { Text(T("me.reminder.denied")).lFont(.small).foregroundStyle(LStyle.mute) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -116,11 +118,12 @@ struct MeView: View {
     }
 
     private func setReminder(_ on: Bool) {
+        // Gleich umlegen, der Rest braucht einen Moment.
         reminderOn = on
         Task {
-            let ok = await LibraryStore.setMonthlyReminder(on, title: T("reminder.title"), body: T("reminder.body"))
-            reminderDenied = !ok
-            if !ok { reminderOn = false }
+            await reminder.set(on, show: { reminderOn = $0 }, plan: {
+                await LibraryStore.setMonthlyReminder($0, title: T("reminder.title"), body: T("reminder.body"))
+            })
         }
     }
 

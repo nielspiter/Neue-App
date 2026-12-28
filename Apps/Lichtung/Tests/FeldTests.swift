@@ -374,7 +374,7 @@ final class SerienVormerkenTests: XCTestCase {
         var r = LibraryReport()
         r.series = [try XCTUnwrap(PhotoSeries.make(id: "s", members: members))]
         r.items = items
-        let store = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {})
+        let store = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {}, folder: ownFolder)
         store.report = r
         return store
     }

@@ -10,10 +10,13 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
 - **Kleine iPhones** (Höhe unter 700, `LStyle.isShort`): Bezahlseite ohne Bilder, Start mit niedriger Vorschau, Bordkarte als `BoardingStub`.
 - **Fotos** löst der fertige Zustand aus (`ShotCurtain`): neue Ansichten mit `.shotReady(...)` melden, sonst hebt sich der Vorhang erst nach 12 s.
   `-shotState areaEmpty` leert nur den gezeigten Bereich.
-- **Eigene Wahl bleibt nach Rückgängig** (`choose` ändert auch `passHistory`); Verschontes zählt nicht in `proposal`. `ReadingCache.version` = 7.
+- **Eigene Wahl bleibt nach Rückgängig** (`choose` ändert auch `passHistory`); Verschontes zählt nicht in `proposal`. `ReadingCache.version` = 8.
 - Garantie und Gültigkeit über Monate oder Jahre werden nie als „vorbei“ vorgeschlagen (`ExpiryParser`).
 - **„Deine neuesten Bilder bleiben“** (`StartView.newest`) zeigt nie Vorgeschlagenes, Vorgemerktes oder „zum Prüfen“ und füllt nicht mit älteren auf.
 - **Seiten bleiben stehen**: `.task` läuft nur einmal. Was bei jedem Besuch zu prüfen ist, an `.task(id:)` hängen (`MeView.isShown`).
+- **Tests** geben `LibraryStore` immer `folder: ownFolder` mit (`Tests/TestOrdner.swift`), sonst schreibt ein früherer Test verspätet in den laufenden.
+- **Dateien früherer Fassungen** berechnen `ReportArchive.old` und `ReadingCache.old` selbst; beim Erhöhen der Fassung ist nichts nachzutragen.
+- **Zahl nach „Sommer“, „Anfang“, „Vignette“** (`ExpiryParser.season`) zählt nur ohne Einheit und höchstens zehn Jahre voraus als Jahr.
 - Bleibt nur Verschontes (`StartView.reviewed`), gilt der Start als aufgeräumt; die Zeile dorthin bleibt.
 
 ## Stand 27.12.2026 (sechster Durchgang, Nachprüfung N1–N3, K1–K7)
