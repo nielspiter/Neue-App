@@ -78,35 +78,7 @@ struct RootView: View {
         .sheet(item: $bearbeiten) { EinrichtenAnsicht(bearbeiten: $0).htBlatt() }
         .sheet(isPresented: $zeigeBezahlseite) { BezahlAnsicht().htBlatt() }
         .task {
-            let d = daten
-            let p = plus
-            let t = tunnel
-            // WLAN und Startart gleich beim Beginn merken: Am Ende ist das iPhone vielleicht schon woanders.
-            tunnel.beiVerbindungsbeginn = { [weak t] seit in
-                let vonHand = TunnelBedienung.vonHandGestartet
-                TunnelBedienung.vonHandGestartet = false
-                Task { @MainActor in
-                    let frisch = Date().timeIntervalSince(seit) < 120
-                    var wlan: String?
-                    if frisch { wlan = await WLANPruefung.aktuellesWLAN()?.name }
-                    t?.beginnErgaenzen(wlan: wlan, vonHand: vonHand ? true : nil)
-                }
-            }
-            tunnel.beiVerbindungsende = { [weak d, weak p] ende in
-                guard let d, let p, p.freischaltung.erlaubt(.tagebuch) else { return }
-                // Von Hand oder automatisch (Auto-Schutz) gestartet? Unklar bleibt unklar (nil).
-                let art: Bool? = Tagebuch.automatisch(vonHand: ende.vonHand == true, autoSchutzAn: d.autoSchutz.aktiv)
-                let home = d.zuhause.first { $0.id == ende.zuhauseID }
-                d.eintragen(TagebuchEintrag(beginn: ende.beginn, wlanName: ende.wlan, dauer: ende.dauer ?? 0, geschuetzt: true,
-                                            zuhauseName: home?.name, automatisch: art,
-                                            dauerUnbekannt: ende.dauer == nil ? true : nil,
-                                            nurHeimnetz: home?.nurHeimnetz == true ? true : nil))
-            }
-            daten.nachPruefung = { [weak d, weak p, weak t] befund in
-                guard let d, let p, let t else { return }
-                t.anmeldepauseLoesen(befund)
-                await TunnelBedienung.anmeldungAbschliessen(autoSchutz: p.hatPlus ? d.autoSchutz : nil, zuhause: d.zuhause, tunnel: t, befund: befund)
-            }
+            TunnelBedienung.verdrahten(daten: daten, tunnel: tunnel, plus: plus)
             await tunnel.laden()
             await plus.laden()
             await TunnelBedienung.abgleichen(daten: daten, tunnel: tunnel, plus: plus)

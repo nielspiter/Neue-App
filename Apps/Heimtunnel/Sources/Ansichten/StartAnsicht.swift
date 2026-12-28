@@ -50,6 +50,13 @@ struct StartAnsicht: View {
             .task {
                 if daten.letzterBefund == nil { await pruefen() }
             }
+            // Solange ein WireGuard-Tunnel steht und die Seite zu sehen ist: alle 10 Sekunden nachfragen.
+            .task(id: tunnel.zustand) {
+                while !Task.isCancelled, tunnel.misst {
+                    await tunnel.messwerteLesen()
+                    try? await Task.sleep(nanoseconds: 10_000_000_000)
+                }
+            }
             // Nach einem Fehlversuch neu messen: Oft wartet hier eine Anmeldeseite.
             .onChange(of: gescheitert) { _, neu in
                 guard neu, !UserDefaults.standard.bool(forKey: "seedDemo") else { return }
@@ -123,6 +130,7 @@ struct StartAnsicht: View {
                     .ht(.zusatz, HTStyle.Farbe.schlecht)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            ForEach(Self.messZeilen(tunnel.messwerte), id: \.self) { hinweis($0) }
             hinweise
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -144,7 +152,8 @@ struct StartAnsicht: View {
     private var mehrDarunter: Bool {
         if tunnel.fragtNachBescheid || lage.hotel { return true }
         guard !gross else { return false }
-        return !Self.aufteilen(texte).unten.isEmpty || zeigtPause || zeigtPauseWahl || !hinweisTexte.isEmpty
+        // Schon bevor die Werte da sind: Sonst schrumpfte die Röhre erst mit der Antwort.
+        return tunnel.misst || !Self.aufteilen(texte).unten.isEmpty || zeigtPause || zeigtPauseWahl || !hinweisTexte.isEmpty
     }
 
     // MARK: Kopfleiste
@@ -560,6 +569,17 @@ struct StartAnsicht: View {
         if let key = lage.autoHinweisKey { alle.append(T(key)) }
         if tunnel.zustand == .verbunden, nurHeimnetz { alle.append(T("start.why.homeonly")) }
         return alle
+    }
+
+    /// Was WireGuard zählt. Kein „seit“: Nach einem Netzwechsel beginnt WireGuard neu zu zählen. Ohne Handschlag fehlt die zweite Zeile.
+    static func messZeilen(_ stand: WireGuardStand?, jetzt: Date = Date()) -> [String] {
+        guard let stand else { return [] }
+        let art = ByteCountFormatStyle(style: .file, allowedUnits: .all, spellsOutZero: false, includesActualByteCount: false,
+                                       locale: AppLanguageChoice.locale)
+        let menge = T("start.stats.data", art.format(Int64(clamping: stand.empfangen)), art.format(Int64(clamping: stand.gesendet)))
+        guard let handschlag = stand.handschlag else { return [menge] }
+        let heute = Calendar.current.isDate(handschlag, inSameDayAs: jetzt)
+        return [menge, T("start.stats.handshake", heute ? handschlag.uhrzeit : handschlag.tagUndZeit)]
     }
 
     /// Mit gewähltem Ende steht hier die Restzeit statt der Zeitwahl.

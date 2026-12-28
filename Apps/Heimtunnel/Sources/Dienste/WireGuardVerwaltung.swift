@@ -71,21 +71,6 @@ final class WireGuardVerwaltung {
         keychain.loeschen(konto: Self.konto(fuer: id))
     }
 
-    /// Laufzeitwerte aus der Erweiterung (wg „get“-Format: rx_bytes, tx_bytes, last_handshake_time_sec …) für das Tagebuch.
-    func laufzeitWerte(_ m: NETunnelProviderManager) async -> [String: String] {
-        guard let sitzung = m.connection as? NETunnelProviderSession, m.connection.status == .connected else { return [:] }
-        let text: String? = await withCheckedContinuation { (fortsetzung: CheckedContinuation<String?, Never>) in
-            do {
-                try sitzung.sendProviderMessage(Data("get".utf8)) { antwort in
-                    fortsetzung.resume(returning: antwort.flatMap { String(data: $0, encoding: .utf8) })
-                }
-            } catch {
-                fortsetzung.resume(returning: nil)
-            }
-        }
-        return Self.laufzeitLesen(text ?? "")
-    }
-
     /// Liest „schluessel=wert“-Zeilen; Byte-Zähler mehrerer Gegenstellen werden addiert.
     nonisolated static func laufzeitLesen(_ text: String) -> [String: String] {
         var werte: [String: String] = [:]

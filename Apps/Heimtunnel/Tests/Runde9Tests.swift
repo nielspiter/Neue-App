@@ -154,17 +154,18 @@ final class Runde9Tests: XCTestCase {
 
     func testSchritteBeimEinrichten() throws {
         XCTAssertNil(EinrichtenAnsicht.stand(.frage, bearbeiten: false))
-        let vier: [EinrichtenAnsicht.Seite] = [.anleitung, .adresse, .zugang, .name], drei: [EinrichtenAnsicht.Seite] = [.adresse, .zugang, .name]
-        for (nr, seite) in vier.enumerated() {
+        let neu: [EinrichtenAnsicht.Seite] = [.anleitung, .adresse, .zugang], drei: [EinrichtenAnsicht.Seite] = [.adresse, .zugang, .name]
+        for (nr, seite) in neu.enumerated() {
             let s = try XCTUnwrap(EinrichtenAnsicht.stand(seite, bearbeiten: false))
-            XCTAssertEqual([s.fertig, s.von], [nr, 4])
+            XCTAssertEqual([s.fertig, s.von], [nr, 3])
         }
+        XCTAssertNil(EinrichtenAnsicht.stand(.name, bearbeiten: false), "neu wird nach keinem Namen gefragt")
         for (nr, seite) in drei.enumerated() {
             let s = try XCTUnwrap(EinrichtenAnsicht.stand(seite, bearbeiten: true))
             XCTAssertEqual([s.fertig, s.von], [nr, 3])
         }
         XCTAssertEqual(EinrichtenAnsicht.stand(.gelesen, bearbeiten: false)?.fertig, 1)
-        XCTAssertTrue(T("setup.step", 2, 4).contains("2") && T("setup.step", 2, 4).contains("4"))
+        XCTAssertTrue(T("setup.step", 2, 3).contains("2") && T("setup.step", 2, 3).contains("3"))
     }
 
     func testWannDerAutoSchutzNichtGreift() {

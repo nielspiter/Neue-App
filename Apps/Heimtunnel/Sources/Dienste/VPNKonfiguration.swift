@@ -19,6 +19,8 @@ protocol VPNKonfiguration: AnyObject {
     func vonIOSLaden() async throws
     func anIOSGeben() async throws
     func ausIOSEntfernen() async throws
+    /// Was WireGuard gerade zählt („get“-Antwort der Erweiterung). nil: iOS-eigenes VPN, dort nennt iOS nichts, oder keine Antwort.
+    func laufzeitText() async -> String?
 }
 
 extension VPNKonfiguration {
@@ -37,6 +39,8 @@ extension VPNKonfiguration {
     }
 
     func beenden() { connection.stopVPNTunnel() }
+
+    func laufzeitText() async -> String? { nil }
 }
 
 /// Rückruf-Fassungen von Apple, in async verpackt.
@@ -61,6 +65,19 @@ extension NEVPNManager: VPNKonfiguration {
         try await withCheckedThrowingContinuation { (fortsetzung: CheckedContinuation<Void, Error>) in
             removeFromPreferences { error in
                 if let error { fortsetzung.resume(throwing: error) } else { fortsetzung.resume() }
+            }
+        }
+    }
+
+    func laufzeitText() async -> String? {
+        guard let sitzung = connection as? NETunnelProviderSession, sitzung.status == .connected else { return nil }
+        return await withCheckedContinuation { (fortsetzung: CheckedContinuation<String?, Never>) in
+            do {
+                try sitzung.sendProviderMessage(Data("get".utf8)) { antwort in
+                    fortsetzung.resume(returning: antwort.flatMap { String(data: $0, encoding: .utf8) })
+                }
+            } catch {
+                fortsetzung.resume(returning: nil)
             }
         }
     }

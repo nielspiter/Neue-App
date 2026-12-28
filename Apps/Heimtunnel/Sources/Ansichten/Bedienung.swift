@@ -6,6 +6,36 @@ enum TunnelBedienung {
     /// Die laufende Verbindung wurde in der App von Hand gestartet (für „Von Hand“ / „Automatisch“ im Tagebuch).
     static var vonHandGestartet = false
 
+    /// Tagebuch und Anmeldung an den Tunnel hängen, bevor jemand seinen Zustand liest: Sonst ginge eine beendete Verbindung verloren.
+    static func verdrahten(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) {
+        // WLAN und Startart gleich beim Beginn merken: Am Ende ist das iPhone vielleicht schon woanders.
+        tunnel.beiVerbindungsbeginn = { [weak tunnel] seit in
+            let vonHand = vonHandGestartet
+            vonHandGestartet = false
+            Task { @MainActor in
+                let frisch = Date().timeIntervalSince(seit) < 120
+                var wlan: String?
+                if frisch { wlan = await WLANPruefung.aktuellesWLAN()?.name }
+                tunnel?.beginnErgaenzen(wlan: wlan, vonHand: vonHand ? true : nil)
+            }
+        }
+        tunnel.beiVerbindungsende = { [weak daten, weak plus] ende in
+            guard let daten, let plus, plus.freischaltung.erlaubt(.tagebuch) else { return }
+            // Von Hand oder automatisch (Auto-Schutz) gestartet? Unklar bleibt unklar (nil).
+            let art: Bool? = Tagebuch.automatisch(vonHand: ende.vonHand == true, autoSchutzAn: daten.autoSchutz.aktiv)
+            let home = daten.zuhause.first { $0.id == ende.zuhauseID }
+            daten.eintragen(TagebuchEintrag(beginn: ende.beginn, wlanName: ende.wlan, dauer: ende.dauer ?? 0, geschuetzt: true,
+                                            zuhauseName: home?.name, automatisch: art,
+                                            dauerUnbekannt: ende.dauer == nil ? true : nil,
+                                            nurHeimnetz: home?.nurHeimnetz == true ? true : nil))
+        }
+        daten.nachPruefung = { [weak daten, weak plus, weak tunnel] befund in
+            guard let daten, let plus, let tunnel else { return }
+            tunnel.anmeldepauseLoesen(befund)
+            await anmeldungAbschliessen(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, zuhause: daten.zuhause, tunnel: tunnel, befund: befund)
+        }
+    }
+
     static func verbinden(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
         await verbinden(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, tunnel: tunnel)
     }

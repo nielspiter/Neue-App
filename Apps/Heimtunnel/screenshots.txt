@@ -4,6 +4,7 @@
 light
 1-start -seedDemo YES -plus YES
 1b-verbunden -seedDemo YES -plus YES -demoVerbunden YES
+1b3-verbunden-wireguard -seedDemo YES -plus YES -demoVerbunden YES -demoZustand wireguard
 1c-verbindet -seedDemo YES -plus YES -demoZustand verbindet
 1d-gescheitert -seedDemo YES -plus YES -demoZustand fehler
 1e-ohne-zuhause -seedDemo YES -demoLeer YES
@@ -32,8 +33,8 @@ light
 4d-zugang -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2
 4d2-zugang-sichtbar -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES
 4d3-zugang-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoTastatur YES
-4e-name -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3
-4e2-name-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3 -demoTastatur YES
+4e-name-bearbeiten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3
+4e2-name-bearbeiten-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3 -demoTastatur YES
 4f-wireguard -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt wg
 4g-wireguard-gelesen -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen
 4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES

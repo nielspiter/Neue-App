@@ -179,3 +179,9 @@ Entwürfe + Astra 16.12. · Testversion 1 21.12. · WireGuard 28.12. · Sprachen
 - Zuhause lässt sich bearbeiten (auch WireGuard); Löschen steckt im Bearbeiten-Blatt.
 - Design: Röhre statt dünner Linie, Start gekürzt, Schrift ab 13 pt, Datenhinweis in drei Aussagen. `-demoVerbunden YES` zeigt den verbundenen Zustand für Bildschirmfotos.
 - Offen: P1 Tunnel am echten Router (Inhaber), Gerätetest zu P2 (Eintrag bei beendeter App) und P6.
+
+## 28.12.2026: Funktion FM1 bis FM3
+- FM1: Neues Zuhause (FRITZ!Box-IPsec, IKEv2) ohne Namensseite; Name aus dem Vorschlag, nie doppelt („FRITZ!Box 2“), änderbar unter „Bearbeiten“. „Fertig“ auf der Tastatur schließt nur die Tastatur, angelegt wird mit dem Knopf.
+- FM2: Steht ein WireGuard-Tunnel, zeigt „Unterwegs“ Datenmenge und letzten Handschlag (`TunnelController.messwerteLesen`, alle 10 s, nichts wird gespeichert). IPsec/IKEv2: keine Zeile, iOS nennt dort nichts.
+- FM3: Kurzbefehle „Nach Hause tunneln“ und „Tunnel trennen“ (`Sources/Kurzbefehle.swift`), ohne die App zu öffnen, nur am entsperrten iPhone. Kontrollzentrum (ab iOS 18) und Widget über die Kurzbefehle-App; ein eigenes Widget-Ziel gibt es nicht.
+- Am Gerät ungeprüft: Antwort der Erweiterung auf „get“, Kurzbefehle bei beendeter App, Siri-Sätze.

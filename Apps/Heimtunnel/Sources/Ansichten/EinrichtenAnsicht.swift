@@ -3,7 +3,8 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// „Zuhause einrichten“ als eine Folge von Seiten in einem Blatt. Zuerst: Was steht bei dir zu Hause? Danach je Weg seine Schritte:
-/// FRITZ!Box (IPSec) und eigener Server (IKEv2) vier, WireGuard zwei. Oben wächst die Röhre je fertigem Schritt um einen Abschnitt bis zum
+/// FRITZ!Box (IPSec) und eigener Server (IKEv2) drei, WireGuard zwei; den Namen schlägt Homevia vor, ändern lässt er sich beim
+/// Bearbeiten. Oben wächst die Röhre je fertigem Schritt um einen Abschnitt bis zum
 /// Haus, nie grün und ohne Licht: Eingerichtet ist noch nicht verbunden. „Bearbeiten“ zeigt dieselben Seiten ohne Vorbereitung.
 struct EinrichtenAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
@@ -67,7 +68,7 @@ struct EinrichtenAnsicht: View {
                 }
             }
             if seite == .fertig {
-                FertigSeite(zuhauseID: fertigID, schritte: eingabe.art == .fritzIPSec || wgKonfig == nil ? 4 : 2, angelegt: angelegt,
+                FertigSeite(zuhauseID: fertigID, schritte: eingabe.art == .fritzIPSec || wgKonfig == nil ? 3 : 2, angelegt: angelegt,
                             zugangPruefen: zugangPruefen) { schliessen() }
             } else if !hinweisGesehen && bearbeiten == nil {
                 VPNDatenHinweisSeite { hinweisGesehen = true }
@@ -130,12 +131,22 @@ struct EinrichtenAnsicht: View {
     static func stand(_ seite: Seite, bearbeiten: Bool) -> (fertig: Int, von: Int)? {
         switch seite {
         case .frage, .fertig: return nil
-        case .anleitung: return (0, 4)
-        case .adresse: return bearbeiten ? (0, 3) : (1, 4)
-        case .zugang: return bearbeiten ? (1, 3) : (2, 4)
-        case .name: return bearbeiten ? (2, 3) : (3, 4)
+        case .anleitung: return (0, 3)
+        case .adresse: return (bearbeiten ? 0 : 1, 3)
+        case .zugang: return (bearbeiten ? 1 : 2, 3)
+        case .name: return bearbeiten ? (2, 3) : nil
         case .einlesen: return (0, 2)
         case .gelesen: return (1, 2)
+        }
+    }
+
+    /// Die Seite nach den getippten Angaben. nil heißt: Danach wird gesichert. Neu entfällt die Seite mit dem Namen.
+    static func naechste(_ seite: Seite, bearbeiten: Bool) -> Seite? {
+        switch seite {
+        case .anleitung: return .adresse
+        case .adresse: return .zugang
+        case .zugang: return bearbeiten ? .name : nil
+        case .frage, .name, .einlesen, .gelesen, .fertig: return nil
         }
     }
 
@@ -143,7 +154,7 @@ struct EinrichtenAnsicht: View {
 
     /// Beim Bearbeiten steht die Röhre schon.
     private var abschnitte: CGFloat {
-        let von = stand?.von ?? 4
+        let von = stand?.von ?? 3
         return bearbeiten != nil || gebaut ? CGFloat(von) : CGFloat(stand?.fertig ?? 0)
     }
 
@@ -195,7 +206,7 @@ struct EinrichtenAnsicht: View {
         VStack(alignment: .leading, spacing: 0) {
             // Mit offener Tastatur zählt nur, was man schreibt: Titel, Feld und Knopf sind dann ganz zu sehen.
             if !tippt {
-                BauRoehre(stand: abschnitte, schritte: stand?.von ?? 4, groesse: RoehrenGroesse.einrichten(platz, gross: gross), mitHaus: seite != .frage)
+                BauRoehre(stand: abschnitte, schritte: stand?.von ?? 3, groesse: RoehrenGroesse.einrichten(platz, gross: gross), mitHaus: seite != .frage)
                     .padding(.bottom, stand == nil ? 16 : (platz.klein ? 6 : 10))
                 if let stand {
                     Text(T("setup.step", stand.fertig + 1, stand.von).fest)
@@ -393,8 +404,8 @@ struct EinrichtenAnsicht: View {
                     TextField("anna", text: gruppe)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .submitLabel(.next)
-                        .onSubmit(weiter)
+                        .submitLabel(bearbeiten == nil ? .done : .next)
+                        .onSubmit(letztesFeld)
                         .focused($feld, equals: .gruppe)
                         .accessibilityLabel(T("setup.access.group"))
                         .accessibilityHint(Text(T("setup.access.group.help")))
@@ -405,8 +416,8 @@ struct EinrichtenAnsicht: View {
                     TextField(T("setup.access.remoteid.example"), text: $eingabe.gruppe)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .submitLabel(.next)
-                        .onSubmit(weiter)
+                        .submitLabel(bearbeiten == nil ? .done : .next)
+                        .onSubmit(letztesFeld)
                         .focused($feld, equals: .gruppe)
                         .accessibilityLabel(T("setup.access.remoteid"))
                 }
@@ -417,9 +428,18 @@ struct EinrichtenAnsicht: View {
                     .ht(.zusatz, HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
+                if bearbeiten == nil, !tunnelLaeuft {
+                    iosHinweis(platz.klein ? .zusatz : .satz, platz.klein ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
+                        .padding(.top, platz.klein ? 7 : 14)
+                }
             }
         }
         .padding(.top, engeZeilen ? 4 : 10)
+    }
+
+    /// Neu ist es das letzte Feld: „Fertig“ schließt nur die Tastatur. Angelegt wird erst mit dem Knopf, über dem steht, was iOS fragt.
+    private func letztesFeld() {
+        if bearbeiten == nil { feld = nil } else { weiter() }
     }
 
     /// Kleines iPhone mit Tastatur: Zeilen 44 statt 48 hoch, dann stehen der Titel und alle vier Zeilen ganz darüber.
@@ -542,7 +562,6 @@ struct EinrichtenAnsicht: View {
                 fehlerText(fuer: [.nameFehlt])
             }
             .id(Self.kennung(.name))
-            if bearbeiten == nil, !tippt, !tunnelLaeuft { iosHinweis(.satz, HTStyle.Farbe.text).padding(.top, 14) }
         }
         .padding(.top, 14)
     }
@@ -579,9 +598,15 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    /// Vorschlag für den Namen: Meist gibt es nur ein Zuhause, dann reicht „FRITZ!Box“ oder „Zuhause“.
-    static func namensVorschlag(_ art: TunnelArt) -> String {
-        art == .fritzIPSec ? "FRITZ!Box" : T("route.home")
+    /// Name für ein neues Zuhause: Meist gibt es nur eines, dann reicht „FRITZ!Box“ oder „Zuhause“. Sonst zählt er weiter, damit in der Liste
+    /// nie zwei gleich heißen.
+    static func namensVorschlag(_ art: TunnelArt, vorhanden: [String] = []) -> String {
+        let name = art == .fritzIPSec ? "FRITZ!Box" : T("route.home")
+        let belegt = Set(vorhanden.map { $0.trimmingCharacters(in: .whitespaces).lowercased() })
+        guard belegt.contains(name.lowercased()) else { return name }
+        var nr = 2
+        while belegt.contains("\(name) \(nr)".lowercased()) { nr += 1 }
+        return "\(name) \(nr)"
     }
 
     // MARK: WireGuard
@@ -716,7 +741,8 @@ struct EinrichtenAnsicht: View {
                 case .frage, .fertig:
                     EmptyView()
                 case .adresse, .zugang, .name:
-                    Button(seite == .name ? T(bearbeiten == nil ? "setup.finish" : "homes.edit.save") : T("common.next"), action: weiter)
+                    Button(T(Self.naechste(seite, bearbeiten: bearbeiten != nil) != nil ? "common.next" : (bearbeiten == nil ? "setup.finish" : "homes.edit.save")),
+                           action: weiter)
                         .buttonStyle(HTHauptKnopf(aktiv: !speichert))
                         .disabled(speichert)
                 }
@@ -750,21 +776,16 @@ struct EinrichtenAnsicht: View {
             return
         }
         fehlerAnzeigen = false
-        switch seite {
-        case .anleitung: wechseln(.adresse)
-        case .adresse: wechseln(.zugang)
-        case .zugang:
-            if bearbeiten == nil, eingabe.name.isEmpty { eingabe.name = Self.namensVorschlag(eingabe.art) }
-            wechseln(.name)
-        case .name: Task { await fertig() }
-        case .frage, .einlesen, .gelesen, .fertig: break
-        }
+        if let ziel = Self.naechste(seite, bearbeiten: bearbeiten != nil) { return wechseln(ziel) }
+        feld = nil
+        if bearbeiten == nil { eingabe.name = Self.namensVorschlag(eingabe.art, vorhanden: daten.zuhause.map(\.name)) }
+        Task { await fertig() }
     }
 
     /// Anlegen, an iOS geben, ausprobieren (`TunnelBedienung.neuesZuhause`). Hat jemand „Nicht erlauben“ getippt, gibt es nichts zu zeigen, das
     /// Blatt schließt wie bisher.
     private func neuAnlegen(_ anlegen: () throws -> HomeTunnel) async {
-        guard plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else { return }
+        guard !speichert, plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else { return }
         speichert = true
         defer { speichert = false }
         do {
@@ -831,7 +852,10 @@ struct EinrichtenAnsicht: View {
             seite = .anleitung
         case "1": seite = .adresse
         case "2": seite = .zugang
-        case "3": seite = .name
+        case "3":
+            // Den Namen fragt nur noch das Bearbeiten.
+            nachbessern = daten.aktivesZuhause
+            seite = .name
         case "server":
             eingabe.art = .ikev2
             seite = .anleitung

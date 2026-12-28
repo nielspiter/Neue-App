@@ -48,6 +48,9 @@ final class TunnelController: ObservableObject {
     /// Ende einer Pause mit Zeitwahl (nil = bis zum nächsten „Nach Hause tunneln“).
     @Published private(set) var pauseBis: Date? = UserDefaults.standard.object(forKey: AutoPause.speicherSchluessel) as? Date
 
+    /// Bei stehendem WireGuard-Tunnel: Datenmenge und letzter Handschlag. nil: kein Tunnel, iOS-eigenes VPN oder (noch) keine Antwort.
+    @Published private(set) var messwerte: WireGuardStand?
+
     /// Wird für jede beendete Verbindung aufgerufen – für das Tagebuch.
     var beiVerbindungsende: ((VerbindungsEnde) -> Void)?
     /// Eine neue Verbindung steht (Beginn): WLAN-Name und Startart ergänzen, solange sie frisch sind.
@@ -107,6 +110,9 @@ final class TunnelController: ObservableObject {
         if demoVerbunden {
             zustand = .verbunden
             verbundenSeit = Date(timeIntervalSinceNow: -42 * 60)
+            if demoZustand == "wireguard" {
+                messwerte = WireGuardStand(handschlag: Date(timeIntervalSinceNow: -60), empfangen: 148_200_000, gesendet: 21_400_000)
+            }
         }
         if demoZustand == "verbindet" { zustand = .verbindet }
         if ["unterbrochen", "still", "keinnetz", "notbremse"].contains(demoZustand) { zustand = .verbindet; unterbrochen = true }
@@ -801,6 +807,21 @@ final class TunnelController: ObservableObject {
         bescheidGesperrt = false
     }
 
+    // MARK: Messwerte
+
+    /// Nur ein stehender WireGuard-Tunnel zählt mit; die anderen Wege kennen keine Werte.
+    var misst: Bool { zustand == .verbunden && (messwerte != nil || manager is NETunnelProviderManager) }
+
+    /// Fragt die Erweiterung. Kommt keine Antwort, steht lieber nichts da als ein alter Wert.
+    func messwerteLesen() async {
+        guard !demoVerbunden, !beispiel, zustand == .verbunden else { return }
+        let gefragt = manager
+        let text = await gefragt.laufzeitText()
+        guard zustand == .verbunden, gefragt === manager else { return }
+        let neu = text.flatMap { $0.contains("rx_bytes=") ? WireGuardStand($0) : nil }
+        if neu != messwerte { messwerte = neu }
+    }
+
     // MARK: Zustand
 
     private func regelnLesen() {
@@ -859,6 +880,7 @@ final class TunnelController: ObservableObject {
     func zustandSetzen(_ neu: TunnelZustand, seit iosSeit: Date? = nil) {
         let vorher = zustand
         zustand = neu
+        if neu != .verbunden, messwerte != nil { messwerte = nil }
         // Aufbau und Abriss gehören zum selben Tunnel, auch wenn bei iOS inzwischen etwas anderes steht.
         let derselbe = (vorher == .verbunden || vorher == .verbindet) && !zielAblegen
         if neu == .verbindet {
@@ -882,6 +904,8 @@ final class TunnelController: ObservableObject {
             // Die Uhr überlebt auch einen Neustart der App: Steht dieser Tunnel schon länger, weiß sie, wohin er führt.
             laufendeID = uhr.offen?.zuhauseID
             if meldung.neu { zielAblegen = false }
+            // Ein neuer Tunnel zählt neu; bis zur nächsten Antwort steht nichts da.
+            if meldung.neu, messwerte != nil { messwerte = nil }
             if let vorige = meldung.vorige { beiVerbindungsende?(vorige) }
             if meldung.neu { beiVerbindungsbeginn?(seit) }
         } else if geladen && (neu == .aus || neu == .nichtEingerichtet) {
