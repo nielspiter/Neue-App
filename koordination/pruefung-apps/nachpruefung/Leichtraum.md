@@ -378,3 +378,72 @@ In Wirklichkeit seltener: Bei „Behalten“ sind es 4 von 60, alle bei Geräten
 - **KI ungeprüft** an echten Fotos.
 - **Vor dem Hochladen:** Vermittler `declutter` Fassung 5 veröffentlichen.
 - Aus Lauf 2: Nachher-Foto, Abbrechen, neues Foto am Gerät ansehen.
+
+---
+
+# 28.12., Funktion nach Lauf 4
+
+**Ergebnis: am Quelltext bestanden.** Kein schwerer und kein mittlerer Mangel, vier kleine (n1 bis n4). App und Ansichten sind noch nicht übersetzt.
+Stand `fa78d89de046f05ddf25f400aee0664f5dd0d533` gegen `02568dcfda9871e6f395b608ff72aaecee25514a`. Prüfzweig `e1c91046f` weicht nur in zwei Ablaufdateien und `scripts/aktive_apps.txt` ab.
+
+## 1. k8: Gefährliches ohne Hinweis
+
+Eigene Liste, vor dem Lesen der Änderung geschrieben: 98 Dinge in acht Sprachen (90 wirklich gefährlich, 8 Geräte mit Licht oder Ton). Die KI meldet „keine“ und schlägt „Entsorgen“ vor. Die Wortlisten bis Lauf 3 kannte ich.
+
+| Liste | Lauf 3 | Lauf 4 |
+|---|---|---|
+| neue Liste, ohne Hinweis | 6 von 98 | **5 von 98** |
+| neue Liste, „Verkaufen“ ohne Hinweis | 61 von 98 | **5 von 98** |
+| meine Fallen aus Lauf 3 | 29 von 96 | **0 von 96** |
+| Probe des Bauers, nach seiner Korrektur | 4 von 96 | 0 von 96 |
+
+Es bleiben: „Eternit-Blumenkasten“ (de, pl) und „Floreira de fibrocimento“ (pt), alles Asbestzement; „Tüte Unkrautsalz“ (de); „Granaathuls als vaas“ (nl).
+
+**Bewertung: klein.** Akku, Gas, Farbe, Medikamente und Quecksilber aus der Liste bekommen alle einen Hinweis. Der Rest ist selten, und es müssen drei Fehler zusammenkommen: Die KI erkennt die Gefahr nicht, schlägt „Entsorgen“ vor, und der Name enthält ein harmloses Wort. Meldet die KI die richtige Gefahr, kommt der Satz. Wie oft eine echte KI hier falsch „keine“ meldet, ist nicht gemessen.
+
+Die 0 von 96 in der Probe des Bauers sagt nichts über neue Wörter, weil er die vier Lücken danach geschlossen hat. Aussagekräftig ist seine erste Zahl (4 von 96). Sie passt zu meiner.
+
+## 2. Entscheidung: Geräte mit fester Batterie und Heizdecken weitergeben
+
+- **Geräte mit fester Batterie: vertretbar.** Ein heiles Gerät weiterzugeben ist richtig. „Entsorgen“ kommt nie, und der Satz für kaputte Geräte steht auch bei „Spenden“ und „Verkaufen“ dabei (`DecisionView.swift:83`).
+- **Heizdecke: verkaufen vertretbar, „Spenden“ ist oft ein schlechter Rat.** Mehrere Hilfsorganisationen nehmen gebrauchte Heizdecken nicht an, etwa die [British Heart Foundation](https://www.bhf.org.uk/shop/donating-goods/book-furniture-collection-near-me/items-we-can-not-sell); [Alabaré](https://alabare.co.uk/wp-content/uploads/2026/01/ITEMS-WE-CANNOT-TAKE-AT-CHARITY-SHOPS-December-2025.pdf) nennt Brandgefahr und Hygiene. Die [Feuerwehr Cheshire](https://www.cheshirefire.gov.uk/your-safety/home-safety/fire-safety-in-the-home/electrical-fire-safety/electric-blankets/) rät, Decken über zehn Jahre zu ersetzen. Das sind britische Quellen aus einer Suche, gelesen nur als Zusammenfassung. Siehe n2.
+
+## 3. Unnötiger Satz bei Harmlosem
+
+- Probe des Bauers nachgemessen: 23 von 152, stimmt.
+- Eigene neue Liste (160 Dinge aus der Wohnung, je 40 in de, en, es, pl): 2 unnötige Nachfragen („Puzle“, „Śniadaniówka“). Weitere 14 bekommen den Satz für Papiere oder Erinnerungen, etwa Postkarten und Ordner. Das ist gewollt.
+- Zusammen 25 von 312, rund 8 von 100. Es trifft eher seltene Wörter als Alltagsdinge.
+
+**Hinnehmbar, klein.** Der neue Satz ist neutral und schadet nicht. Der Vorschlag der KI fällt dabei weg, die vier Flächen bleiben wählbar. Das Ziel von 5 von 100 ist nicht erreicht; der Bauer sagt das offen.
+
+## 4. k9 bis k12 und alles andere
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| k8 | bestanden, Rest klein | Tabelle oben; `Care.swift`, `block` und `nounOnly` |
+| k9 | bestanden | „Verkaufen“ und „Spenden“ liefern in allen Listen dieselben Zahlen; „Behalten“ bleibt ohne Satz |
+| k10 | bestanden | Stehlampe und Schreibtischlampe melden „Geräte“ |
+| k11 | bestanden | Satz in acht Sprachen neutral; auf Polnisch fehlt nur „bevor du es weggibst“ |
+| k12 | bestanden | Test ehrlich umbenannt, neue Probe mit fester Obergrenze 23 |
+
+- `VorsichtTests` selbst unter Linux gelaufen, in allen acht App-Sprachen: je 27 Tests, 0 Fehler. Die Pfade und die Textfunktion habe ich dafür ersetzt. Die übrigen Regel-Tests des Bauers habe ich nicht wiederholt.
+- Kein Test entfernt oder aufgeweicht. Die acht Lampen-Beispiele wurden wie verlangt verschoben.
+- Satzbau aller Swift-Dateien und `check_strings.py` ohne Fehler. Typfehler-Muster `a < b, c > (…)`: kein Treffer.
+- Vermittler, Pakete und Ansichten unverändert. Keine verlorene Funktion gefunden.
+- Läufe 52265575611 und 52265575485 nur angesehen: Vorstufen grün, App-Bau wartet noch in der Schlange.
+
+## Kleine Mängel
+
+**n1, klein, neu in Lauf 4: E-Scooter und E-Fahrrad gelten als harmlos.** „Scooter“, „bike“, „Fahrrad“ und „rower“ stehen jetzt in der harmlosen Liste. Dadurch bleiben ohne Hinweis: „E-scooter“, „Mobility scooter“, „Motorized bike“, „Gas scooter“ (en), „E-Fahrrad“, „Kinderrad mit Motor“ (de), „E-rower“ (pl). In Lauf 3 kam bei allen der Satz. Schon vorher still: „E-Roller“, „Tretroller mit Motor“ (de), „Monopattino a batteria“ (it), „E-step“ (nl), „E-hulajnoga“ (pl).
+Klein, weil niemand so ein Gerät in die Restmülltonne bekommt und die KI beides falsch melden müsste. Der Akku darin ist aber gefährlich, und das Wort ist alltäglich.
+Lösung: diese Wörter in die Geräteliste, dazu „Motor“, „motorized“, „mobility“ und Übersetzungen. Test: die Namen oben mit „keine“ und „Entsorgen“ müssen „Geräte“ oder „Batterie“ melden.
+
+**n2, klein: Heizdecke spenden.** Lösung: Bei Heizdecken und Heizkissen aus „Spenden“ keinen Vorschlag machen, „Verkaufen“ darf bleiben. Test: Heizdecke mit „Spenden“ behält den Gerätesatz, aber nicht den Vorschlag.
+
+**n3, klein: Asbestzement, Unkrautsalz, Granathülse.** Lösung: „Eternit“, „Faserzement“, „Unkrautsalz“ und „*huls“ samt Übersetzungen zu den Warnwörtern. Test: die fünf Namen aus Punkt 1.
+
+**n4, klein: Warnwörter treffen auch Harmloses.** „Dog lead“, „Pencil lead“, „Pasta shells“, „Crystals“, „Pillow casings“ (en) und „Leuchtstifte“ (de) bekommen den Nachfrage-Satz, jetzt auch bei „Verkaufen“. Gezielt gesuchte Fälle, kein Schaden. Lösung: „dog lead“ und „pasta shells“ als Ausnahme, sonst so lassen.
+
+## Weiter offen, kein Mangel
+
+Wartet auf App-Bau und Fotos. Vermittler Fassung 5 vor dem Hochladen veröffentlichen. Echte KI-Antworten an Fotos prüfen. Wortlisten von Muttersprachlern lesen lassen.
