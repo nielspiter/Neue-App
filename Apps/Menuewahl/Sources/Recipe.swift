@@ -72,6 +72,8 @@ enum AppRecipe {
     static func scanConfig(answers: OnboardingAnswers, hunger: Hunger, taste: [String: String] = [:], isRepeat: Bool = false,
                            mehrereSeiten: Bool = false, onMehrereSeiten: (() -> Void)? = nil) -> ScanFlowConfig {
         // Schalter unter dem Auslöser: an = die Kamera wartet auf Seite 2 und 3, aus = eine Seite, sofort auswerten.
+        // Aus heißt auch: keine Zusatzfotos. Sonst zeigte der Kern hinter den Optionen einen zweiten Schalter „Weitere Fotos“ für dasselbe.
+        let nurEineSeite = onMehrereSeiten != nil && !mehrereSeiten
         let schalter = onMehrereSeiten.map {
             AlternateEntry(title: T(mehrereSeiten ? "scan.pages.on" : "scan.pages"), systemImage: mehrereSeiten ? "checkmark" : "plus", action: $0)
         }
@@ -80,7 +82,7 @@ enum AppRecipe {
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
-            extraShots: [
+            extraShots: nurEineSeite ? [] : [
                 ExtraShot(title: T("scan.extra.page2"), hint: T("scan.extra.page2.hint")),
                 ExtraShot(title: T("scan.extra.page3"), hint: T("scan.extra.page3.hint"))
             ],

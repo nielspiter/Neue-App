@@ -38,6 +38,7 @@ final class KartePDFTests: XCTestCase {
         XCTAssertTrue(eine.autoAnalyzeAfterFirstShot, "eine Seite: Auslöser genügt")
         XCTAssertTrue(eine.checksPhotoQuality)
         XCTAssertEqual(eine.alternateEntries.map(\.title), [T("scan.pages")])
+        XCTAssertTrue(eine.extraShots.isEmpty, "sonst stünde im Kern ein zweiter Schalter „Weitere Fotos“ daneben")
         eine.alternateEntries.first?.action()
         XCTAssertEqual(getippt, 1)
         let mehrere = AppRecipe.scanConfig(answers: OnboardingAnswers(), hunger: .normal, mehrereSeiten: true, onMehrereSeiten: {})
