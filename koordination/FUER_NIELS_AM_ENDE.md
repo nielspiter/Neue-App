@@ -299,3 +299,10 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 ### Spurenfrei (Allergie-Prüfung, Zweig claude/pruefung-spurenfrei, Zugang 2, 26.12.)
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/spurenfrei/privacy.html`, `support.html`). Ohne Adresse teilt „Fehler melden“ den Text statt eine Mail zu öffnen.
 - **Name international:** „Spurenfrei“ ist nur deutsch verständlich; ein Name für die anderen 7 Sprachen wird gebraucht (Vorschlag folgt im Bericht).
+
+### Aus der Nachtrunde Zugang 2, 28.12.
+- **TensiNote (Pulsbuch):** In welchen Ländern soll die App verkauft werden? Davon hängt die Liste der Notrufnummern ab. Vor dem Verkauf sollte eine medizinische Fachperson die Sätze zu Zielwerten und Schwangerschaft gegenlesen.
+- **Listinta (Zutatenklar):** Vor dem Verkauf sollte jemand Sachkundiges die Einordnung der Zutaten für halal und koscher gegenlesen.
+- **Calendula (Zyklus):** Ihr Ja zur Anzeige der fruchtbaren Tage (als Schätzung, nicht als Verhütung).
+- **KI-Dienst veröffentlichen, bevor diese Apps hochgeladen werden:** Listinta, Pictolex, Etapio, Murento, Margino, NotaVolta. Technisch vorbereitet; ausgelöst wird es erst mit Ihrem Ja.
+- **Name, Anschrift und E-Mail des Anbieters** fehlen weiter auf den Hilfe- und Datenschutzseiten vieler Apps (einmal für alle).
