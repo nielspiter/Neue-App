@@ -202,3 +202,86 @@ Die Sätze, wohin damit, sind je Land vorsichtig. Ihre Quellen sind laut `APP.md
 - **Am Mac zuerst ansehen:** Wechselt die Kamera nach dem Nachher-Foto wirklich zur Auswertung mit beiden Fotos (RootView:117-133)? Dafür gibt es keinen Test, nur Lesen.
 - **KI ungeprüft:** ob sie Gas, Medikamente und denselben Raum richtig meldet.
 - **Vor dem Hochladen:** Vermittler `declutter` Fassung 3 veröffentlichen, sonst fragt die App bei jedem Nachher-Foto.
+
+---
+
+# 28.12., Funktion nach Lauf 2
+
+Stand `010e2548a559a9ffe890f9f93d3780b207c84fcf` gegen `60675c8f7`. Bericht des Bauers: `ergebnis/Leichtraum-2.md`. Geprüft nur M1, M2, k1 bis k4, geänderte Tests, neue Fehler.
+
+**Urteil: nicht bestanden, ein mittlerer Mangel.** M2 und k1 bis k4 sind behoben, M1 fast: Gas und Brennbares werden erkannt, aber ein „keine“ der KI entwarnt weiterhin alles, was die Liste nicht kennt. Dazu drei kleine Punkte.
+
+## 1. Mängel
+
+**M1 (Rest), mittel: Die Meldung „keine“ der KI entwarnt Unbekanntes.** Häufigkeit: selten, Folge gefährlich. Verstößt gegen ABLAUF Nr. 23.
+- `Care.swift`:181 fragt nur nach, wenn das Feld fehlt. Bei „keine“ und unbekanntem Wort bleibt „Entsorgen“ oder „Spenden“ ohne Hinweis.
+- Nachgerechnet, durch Vermittler und App: „Bilha de gás“ (portugiesische Gasflasche), „Balas“ (Patronen), „Flares“ und „Naalden“ bleiben „Entsorgen“. Ebenso 12 von 12 unklaren Behältern, etwa „Kanister mit unbekannter Flüssigkeit“, „Flasche ohne Etikett“, „Jerrycan“, „Garrafa sin etiqueta“.
+- Bei Aufgaben gilt dasselbe (gelesen, `Care.swift`:203-206).
+- Die Anweisung an die KI ist hier gut (im Zweifel „unsicher“), aber nie an echten Fotos geprüft.
+- **Beste Lösung: feste Liste harmloser Gruppen in der App** (Kleidung, Bücher und Papier, Geschirr, Spielzeug, Textilien, Möbel, Deko), je Sprache. „Keine“ gilt nur, wenn der Name darin steht und die Gefahrenliste nichts findet. Sonst wird aus „Entsorgen“ und „Spenden“ der Satz zum Nachfragen. Behälterwörter (Kanister, Flasche, Dose, Tube, ohne Etikett) nie auf diese Liste, außer mit klarem Inhalt.
+- **Was das kostet:** Grober Versuch mit den 150 Harmlos-Beispielen des Bauers als Liste: **89 von 100** meiner harmlosen Dinge wären gedeckt, 11 bekämen den Satz unnötig (z. B. „Schals“, „Topfdeckel“, „Lego bricks“). Eines von 100 gefährlichen wäre allein nach dieser Liste harmlos („Leftover paint tins“), das fängt die Gefahrenliste ab. Gemischte Namen also immer erst gegen die Gefahrenliste prüfen. Mit einer sorgfältigen Liste sinken die 11 weiter. Ohne Harmlos-Liste wären es 100 von 100, das wäre keine Lösung.
+- Test: unbekanntes Wort mit „keine“ ergibt den Satz; Harmlos-Liste mit „keine“ behält den Vorschlag; neue Wörter jeweils vor der Messung schreiben.
+
+| Nr. | Klein | Lösung |
+|---|---|---|
+| k5 | Der Gas-Satz nennt immer auch Munition und Polizei. Er steht damit bei Haarspray, Deospray und Streichhölzern, also im Bad und in jeder Schublade. Nicht falsch, aber erschreckend | Munition als eigene Art mit eigenem Satz, beim Gas-Satz weglassen |
+| k6 | Die KI-Meldung „unsicher“ nimmt auch Harmlosem den Vorschlag (100 von 100). Gewollt, aber meldet die KI oft „unsicher“, verliert die App ihren Nutzen | an echten Fotos zählen; bei Treffer in der Harmlos-Liste nicht aufheben, nur messen |
+| k7 | Titel für Gas-Aufgaben lautet auf Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch und Polnisch „Spraydosen und Feuerzeuge: erst nachfragen“, auch wenn es um eine Gasflasche geht | „Gas und Brennbares“ wie im Deutschen |
+
+## 2. Messung
+
+Eigene Liste vor dem Lesen von Bericht, Wortliste und Änderungen geschrieben (100 gefährliche, 100 harmlose Alltagsdinge, acht Sprachen), dann unverändert gemessen. Einschränkung: Die Wortliste aus Lauf 1 kannte ich. Gerechnet mit der ganzen Kette Vermittler und App, Vorschlag „Entsorgen“ und „Spenden“, gleiches Ergebnis.
+
+| Meldung der KI | gefährlich: Hinweis | harmlos: Vorschlag bleibt |
+|---|---|---|
+| „keine“ | **96 von 100** | **100 von 100** |
+| „unsicher“ | 100 von 100 | 0 von 100 |
+| richtig | 100 von 100 (jede Gruppe führt zum Hinweis) | 100 von 100 (richtig ist hier „keine“) |
+| Feld fehlt (alter Vermittler) | 100 von 100 | 0 von 100 |
+
+**Nutzen (ABLAUF Nr. 27):** Kleidung, Bücher, Geschirr, Spielzeug und Papier bekommen bei „keine“ in 0 von 100 Fällen den Wertstoffhof-Satz. Die Wortliste allein stört also nicht mehr. Bei 24 weiteren Grenzfällen (Bad, Bastelkram, **nicht blind**) bekamen 5 einen Hinweis: Haarspray, Deospray, Streichhölzer, Nagellack, Printer cartridges.
+
+Die 96 sind besser als die 59 von 80 des Bauers. Meine Liste nennt gängigere Dinge; die Lücke ist damit nicht widerlegt.
+
+## 3. Je Punkt
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| M1 | **nicht ganz** | Gas, Feuerzeuge, Brennstoffe erkannt. Bei Aufgaben bleibt die Meldung der KI jetzt stehen (`Care.swift`:197-201). Rest siehe oben |
+| M2 | **behoben** | „Piles“, „in … Farben“, „in pile“ ausgenommen, im Vermittler und in der App; 0 von 100 falsch |
+| k1 | **behoben (gelesen)** | siehe Abschnitt 4 |
+| k2, k3, k4 | **behoben (gelesen)** | Ausnahmen für „storage bin“ und Decken; Schritt mit eigenem Gegenstand bleibt; „Fita-cola“ ausgenommen, Test jetzt über alle drei Beispiele |
+
+## 4. k1: alle Wege am Quelltext
+
+| Weg | Was hinausgeht |
+|---|---|
+| Nachher-Foto | Einzelauftrag wird vor dem Start angehalten, dann beide Fotos (RootView:117-136) |
+| Abbrechen, dann neues Foto | Kamera des zweiten Schritts übergibt an `take`, Vorher-Foto kommt dazu, frischer Ablauf, mit Foto-Prüfung |
+| Fehlerseite, „Neues Foto“ | ebenso |
+| Fehlerseite, „Noch einmal“ | dasselbe Paar, nicht verdoppelt |
+| Stille Wiederholung nach App-Wechsel | dasselbe Paar |
+| Ergebnis, „Neues Foto“ | zurück zum ersten Schritt, danach wieder beide |
+| Schließen nach Abbrechen | Seite schließt, nichts geht hinaus |
+
+Nur ohne gespeichertes Vorher-Foto geht ein einzelnes hinaus, dann fragt die App nach dem Raum. Alles hängt daran, dass der Bildschirm auf die Änderung in `AfterShots` neu zeichnet. Das zeigt erst ein Gerät oder Simulator; der Test prüft nur die Logik.
+
+## 5. Munition
+
+**In allen acht Sprachen und Ländern vertretbar.** „Liegen lassen, Polizei anrufen“ ist überall die vorsichtige Seite. Kurze Suche, nur Suchauszüge:
+- Belegt: Schweiz (Armee: nicht berühren, Polizei 117), Großbritannien (Polizei Northamptonshire und Dorset: liegen lassen, anrufen), Frankreich (Präfekturen: nicht berühren, 17), Spanien (nicht berühren, Guardia Civil 062).
+- Nicht belegt: Österreich, Italien, Portugal, Niederlande, Polen, USA.
+- In Frankreich und Spanien ist oft Gendarmerie oder Guardia Civil zuständig. „Policía“ ist nicht falsch; „policía o Guardia Civil“ und „police ou gendarmerie“ wären genauer.
+
+## 6. Tests und Bau
+
+- **Geänderte alte Tests:** nicht abgeschwächt. Feuerzeuge galten in alten Beispielen als harmlos, jetzt als Gas: richtig. `testOrdinaryThingsAreUntouched` prüft mehr als vorher; die leere Begründung bei Batterien ist richtig.
+- **Vermittler:** 176 von 176 grün, Typprüfung grün. `check_strings.py` ohne Fehler; Ordner ohne `project.yml` werden jetzt übersprungen (Restitu), das ist sinnvoll.
+- **Ansichten:** Satzbau aller Dateien fehlerfrei, kein Muster `a < b, c > (…)`, kein Typfehler beim Lesen gefunden. `Care.swift` und `Models.swift` unter Linux übersetzt. Die Ansichten selbst wurden nie übersetzt.
+- **Verlorene Funktionen:** keine.
+
+## 7. Offen
+
+- **Läufe offen**, nicht abgewartet: 52220133515 (Bau und Tests; „Übersetzungen und Proxy“ grün, Bau wartet), 52220132434 (Fotos, wartet).
+- **KI ungeprüft:** ob sie Gefahrgruppen richtig und „unsicher“ sparsam meldet.
+- **Vor dem Hochladen:** Vermittler `declutter` Fassung 4 veröffentlichen, sonst steht bei fast allem mit „Entsorgen“ oder „Spenden“ der Satz zum Nachfragen.
