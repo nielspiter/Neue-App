@@ -18,13 +18,13 @@ struct PaintView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draft: PaintDraft
-    /// Gefärbter Anteil des Fotos, 0 bis 1.
-    @State private var share = 0.0
     @State private var pixels: PixelImage?
     @State private var rendered: UIImage?
     @State private var showsBefore = false
     @State private var keeps = false
     @State private var isWorking = false
+    /// Für die angetippte Wand gibt es ein erstes Ergebnis; danach verschwindet der Regler beim Ziehen nicht mehr.
+    @State private var hasSearched = false
     @State private var field: WallField?
     @State private var showsNeed = false
     @State private var bedarf: Bedarf
@@ -60,7 +60,7 @@ struct PaintView: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: 470)) { height in
+        FotoSeite(height: isLarge ? .fixed(210) : .fills(least: 230, most: 470)) { height in
             picture(height)
                 .overlay(alignment: .top) { controls }
         } content: {
@@ -68,9 +68,13 @@ struct PaintView: View {
                 colours
                 VStack(alignment: .leading, spacing: 0) {
                     paintNeed
-                    if bedarf.canConfirm { PasstKnopf(bedarf: $bedarf) }
+                    if bedarf.canConfirm {
+                        Button(T("need.confirm")) { bedarf.confirm() }
+                            .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
+                            .accessibilityIdentifier("need.confirm")
+                    }
                     Hairline()
-                    range
+                    if regler == .ready { range }
                     tools.padding(.top, 14)
                 }
                 .padding(.horizontal, Grundriss.gutter)
@@ -79,15 +83,16 @@ struct PaintView: View {
             .padding(.bottom, 14)
         }
         .festerFuss {
-            Button(T("common.save")) { save() }
+            // Solange der Knopf gesperrt ist, steht darauf der Grund.
+            Button(regler == .searching ? T("paint.finding") : T("common.save")) { save() }
                 .buttonStyle(.grundriss)
-                .disabled(isWorking)
+                .disabled(isWorking || regler == .searching)
                 .accessibilityIdentifier("paint.save")
         }
         .grundrissScreen()
         .task(id: draft) { await render() }
         .sheet(isPresented: $showsNeed) { BedarfBlatt(bedarf: $bedarf, promise: Farbziel.promise(changes: changes, done: done, before: before, draft: draft, need: need)) }
-        .modifier(FarbNachfrage(question: $question) { finish(adds: $0) })
+        .modifier(FarbNachfrage(question: $question, colour: draft.name.isEmpty ? draft.hex : draft.name) { finish(adds: $0) })
         .onAppear(perform: openForShot)
         .ungesichert(hasChanges, asks: $asksDiscard) { dismiss() }
     }
@@ -247,23 +252,29 @@ struct PaintView: View {
 
     // MARK: Fläche
 
-    /// Läuft die Farbe auf Möbel oder Decke, nach links; bleiben Lücken, nach rechts. Der Wert ist der gefärbte Anteil am Foto.
+    private var regler: Reglerstand { Reglerstand(hasWall: !draft.points.isEmpty, isWorking: isWorking, hasSearched: hasSearched) }
+
+    /// Läuft die Farbe auf Möbel oder Decke, nach links; bleiben Lücken, nach rechts.
     private var range: some View {
-        AdaptiveRow(alignment: .center, spacing: 16) {
-            Text(T("paint.range")).font(Grundriss.body).accessibilityHidden(true)
-            Slider(value: $draft.tolerance, in: WallPaint.toleranceRange, step: 2) { Text(T("paint.range")) }
-                .tint(Grundriss.control)
-                .accessibilityValue(shareText)
-            Text(shareText).font(Grundriss.strong).monospacedDigit()
-                .frame(minWidth: 44, alignment: .trailing)
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 0) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
+                Text(T("paint.range")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
+                if !isLarge { Spacer(minLength: 0) }
+                Text(Farbweite.text(draft.tolerance)).font(Grundriss.strong).monospacedDigit().lineLimit(1).fixedSize()
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .accessibilityHidden(true)
+            HStack(spacing: 12) {
+                if !isLarge { end("paint.range.less") }
+                WeitenRegler(tolerance: $draft.tolerance)
+                if !isLarge { end("paint.range.more") }
+            }
         }
-        .frame(minHeight: 60)
-        .disabled(draft.points.isEmpty)
+        .padding(.top, 12)
     }
 
-    private var shareText: String {
-        (draft.points.isEmpty ? 0 : share).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.locale))
+    private func end(_ key: String) -> some View {
+        Text(T(key)).font(Grundriss.small).foregroundStyle(Grundriss.mute).lineLimit(1).fixedSize().accessibilityHidden(true)
     }
 
     private var tools: some View {
@@ -318,11 +329,13 @@ struct PaintView: View {
         }
         guard let pixels, let field else {
             isWorking = false
+            hasSearched = true
             return
         }
         guard !draft.points.isEmpty else {
             rendered = nil
             isWorking = false
+            hasSearched = false
             return
         }
         isWorking = true
@@ -331,13 +344,13 @@ struct PaintView: View {
         guard !Task.isCancelled else { return }
         let current = draft
         let source = photo
-        let result = await Task.detached(priority: .userInitiated) { () -> (UIImage?, Double)? in
+        let result = await Task.detached(priority: .userInitiated) { () -> UIImage? in
             guard let found = WallPaint.result(of: pixels, draft: current, field: field) else { return nil }
-            return (WallPaint.sharp(source, small: pixels, painted: found.image), found.share)
+            return WallPaint.sharp(source, small: pixels, painted: found.image)
         }.value
         guard !Task.isCancelled else { return }
-        rendered = result?.0
-        share = result?.1 ?? 0
+        rendered = result
+        hasSearched = true
         isWorking = false
     }
 
@@ -359,9 +372,11 @@ struct PaintView: View {
         switch UserDefaults.standard.string(forKey: "shotOpen") {
         case "farbliste":
             Task { @MainActor in
-                // Erst die Farbe im Foto zeigen, dann fragen.
-                try? await Task.sleep(for: .seconds(3))
-                save()
+                // Erst die Farbe im Foto zeigen, dann fragen; auf einem langsamen Mac dauert das länger.
+                for _ in 0..<60 where !hasSearched { try? await Task.sleep(for: .milliseconds(250)) }
+                var quiet = Transaction()
+                quiet.disablesAnimations = true
+                withTransaction(quiet) { save() }
             }
         case "bedarf": showsNeed = true
         default: break
@@ -369,46 +384,111 @@ struct PaintView: View {
     }
 }
 
-/// Fragt vor dem Sichern, wenn die Menge sonst nicht auf der Einkaufsliste landen würde.
-private struct FarbNachfrage: ViewModifier {
-    @Binding var question: Farbfrage?
-    let onAnswer: (Bool) -> Void
+/// Eigener Regler: Der von iOS setzt Raster und Griff nicht genau auf den Wert, der daneben steht.
+private struct WeitenRegler: View {
+    @Binding var tolerance: Double
+    /// Prozent beim Anfassen.
+    @State private var grabbed: Double?
+    private static let knob: CGFloat = 28
 
-    func body(content: Content) -> some View {
-        content.alert(
-            title, isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } }), presenting: question
-        ) { asked in
-            switch asked {
-            case .newStep:
-                Button(T("paint.add.yes")) { onAnswer(true) }
-                Button(T("paint.add.no")) { onAnswer(false) }
-            case .note:
-                Button(T("paint.note.yes")) { onAnswer(true) }
-                Button(T("paint.note.no")) { onAnswer(false) }
+    var body: some View {
+        GeometryReader { geo in
+            let way = max(geo.size.width - Self.knob, 1)
+            let place = CGFloat(Farbweite.position(tolerance, on: Double(way)))
+            ZStack(alignment: .leading) {
+                Capsule().fill(Grundriss.later).frame(width: way, height: 4).offset(x: Self.knob / 2)
+                Capsule().fill(Grundriss.ink).frame(width: place, height: 4).offset(x: Self.knob / 2)
+                Circle().fill(Color.white)
+                    .overlay(Circle().strokeBorder(Color(hex: Grundriss.inkHex), lineWidth: 2))
+                    .frame(width: Self.knob, height: Self.knob)
+                    .offset(x: place)
             }
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: { asked in
-            switch asked {
-            case .newStep(let amount): Text(T("paint.add.d", T("paint.step"), amount))
-            case .note(let own, let result): Text(T("paint.note.now", own) + "\n" + T("paint.note.after", result))
-            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture { location in tolerance = Farbweite.tolerance(Double((location.x - Self.knob / 2) / way) * 100) }
+            .gesture(
+                DragGesture(minimumDistance: 6)
+                    .onChanged { drag in
+                        // Senkrecht heißt rollen.
+                        if grabbed == nil, abs(drag.translation.width) < abs(drag.translation.height) { return }
+                        let start = grabbed ?? Double(Farbweite.percent(tolerance))
+                        grabbed = start
+                        tolerance = Farbweite.tolerance(start + Double(drag.translation.width / way) * 100)
+                    }
+                    .onEnded { _ in grabbed = nil }
+            )
         }
-    }
-
-    private var title: String {
-        if case .note = question { return T("paint.note.q") }
-        return T("paint.add.q")
+        .frame(height: PremiumMetrics.tapTarget)
+        .accessibilityRepresentation {
+            Slider(value: Binding(get: { Double(Farbweite.percent(tolerance)) }, set: { tolerance = Farbweite.tolerance($0) }), in: 0...100, step: 5) {
+                Text(T("paint.range"))
+            }
+            .accessibilityValue(Farbweite.text(tolerance))
+        }
     }
 }
 
-/// Die angenommene Wand mit einem Tippen bestätigen.
-private struct PasstKnopf: View {
-    @Binding var bedarf: Bedarf
+/// Fragt vor dem Sichern, wenn die Menge sonst nicht auf der Einkaufsliste landen würde.
+private struct FarbNachfrage: ViewModifier {
+    @Binding var question: Farbfrage?
+    let colour: String
+    let onAnswer: (Bool) -> Void
+    @State private var answer: Bool?
+
+    func body(content: Content) -> some View {
+        // Erst wenn das Blatt zu ist, schließt sich auch die Farbprobe.
+        content.sheet(item: $question, onDismiss: {
+            guard let chosen = answer else { return }
+            answer = nil
+            onAnswer(chosen)
+        }) { asked in
+            FarbNachfrageBlatt(question: asked, colour: colour) { chosen in
+                answer = chosen
+                question = nil
+            }
+        }
+    }
+}
+
+/// Deckendes Blatt mit einer Frage und genau einem Hauptknopf.
+private struct FarbNachfrageBlatt: View {
+    let question: Farbfrage
+    let colour: String
+    let onAnswer: (Bool) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Button(T("need.confirm")) { bedarf.confirm() }
-            .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
-            .accessibilityIdentifier("need.confirm")
+        VStack(alignment: .leading, spacing: 0) {
+            RundKnopf(symbol: "xmark", label: T("common.cancel")) { dismiss() }
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.top, 16)
+                .padding(.bottom, 12)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    GrundrissTitle(title: question.title, font: Grundriss.name)
+                    Text(question.text(colour: colour)).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Grundriss.gutter)
+                .rollEnde()
+                .padding(.bottom, 12)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .festerFuss {
+            VStack(spacing: 4) {
+                Button(question.yes) { onAnswer(true) }
+                    .buttonStyle(.grundriss)
+                    .accessibilityIdentifier("paint.add.yes")
+                Button(question.no) { onAnswer(false) }
+                    .buttonStyle(.grundrissLink)
+                    .accessibilityIdentifier("paint.add.no")
+            }
+        }
+        .grundrissScreen()
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium])
+        .presentationBackground(Grundriss.bg)
     }
 }
 
@@ -454,7 +534,6 @@ private struct BedarfBlatt: View {
                     if let state {
                         Text(state).font(Grundriss.note).foregroundStyle(Grundriss.ink).fixedSize(horizontal: false, vertical: true)
                     }
-                    if bedarf.canConfirm { PasstKnopf(bedarf: $bedarf) }
                     VStack(spacing: 0) {
                         row(T("need.walls"), metres(need.wallLength), $bedarf.need.wallLength, in: 50...6000, step: 25)
                         row(T("need.height"), metres(need.height), $bedarf.need.height, in: 150...500, step: 5)
@@ -467,10 +546,20 @@ private struct BedarfBlatt: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, Grundriss.gutter)
-                .padding(.bottom, PremiumMetrics.section)
+                .rollEnde()
+                .padding(.bottom, 20)
             }
         }
+        .festerFuss {
+            Button(bedarf.canConfirm ? T("need.confirm") : T("need.done")) {
+                if bedarf.canConfirm { bedarf.confirm() }
+                dismiss()
+            }
+            .buttonStyle(.grundriss)
+            .accessibilityIdentifier("need.confirm")
+        }
         .grundrissScreen()
+        .presentationBackground(Grundriss.bg)
     }
 
     /// Nur angenommen, von früher behalten oder kleiner als gesichert: Das steht dabei.

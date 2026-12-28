@@ -41,6 +41,8 @@ struct RootView: View {
     @State private var scan: ScanRequest?
     @State private var openRoom: SavedRoom?
     @State private var addsManualRoom = false
+    /// Nur bei automatischen Bildschirmfotos.
+    @State private var waitsForShot = Bildlauf.waits
 
     /// Alle Räume ohne den gerade offenen Vorschlag.
     private var rooms: [SavedRoom] {
@@ -117,6 +119,14 @@ struct RootView: View {
         }
         .onChange(of: rooms.count) { _, _ in Achievements.evaluate(rooms: rooms, badges: badges) }
         .task { prepareScreenshotRun() }
+        .overlay { if waitsForShot { Grundriss.bg.ignoresSafeArea() } }
+        .onReceive(NotificationCenter.default.publisher(for: Bildlauf.ready)) { _ in waitsForShot = false }
+        .task {
+            // Kommt kein Blatt, bleibt das Foto trotzdem nicht leer.
+            guard waitsForShot else { return }
+            try? await Task.sleep(for: .seconds(6))
+            waitsForShot = false
+        }
     }
 
     private func resultView(_ result: ScanResult<InteriorProposal>, _ request: ScanRequest) -> some View {

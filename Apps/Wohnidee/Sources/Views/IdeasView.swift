@@ -261,12 +261,18 @@ struct IdeasView: View {
     private func openForShot() async {
         guard let shot = UserDefaults.standard.string(forKey: "shotStart") else { return }
         try? await Task.sleep(for: .milliseconds(1200))
-        if shot == "beispiel" { showsExample = true }
-        guard let room = Self.current(rooms), let index = room.nextIndex else { return }
-        switch shot {
-        case "ansehen": viewing = StepTarget(room: room, index: index)
-        case "bezahlt": paying = StepTarget(room: room, index: index)
-        default: break
+        // Ohne Bewegung und erst danach sichtbar: Sonst zeigt das Foto das Blatt halb hochgeschoben über der Leiste.
+        defer { Bildlauf.isReady() }
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet) {
+            if shot == "beispiel" { showsExample = true }
+            guard let room = Self.current(rooms), let index = room.nextIndex else { return }
+            switch shot {
+            case "ansehen": viewing = StepTarget(room: room, index: index)
+            case "bezahlt": paying = StepTarget(room: room, index: index)
+            default: break
+            }
         }
     }
 }

@@ -32,7 +32,8 @@ struct StepForm: Equatable {
         low = change.high > 0 ? String(change.low) : ""
         high = change.high > 0 ? String(change.high) : ""
         paid = change.paid.map(String.init) ?? ""
-        bought = change.isPurchase && change.stand(isDone: isDone) != .offen
+        // Schon gekauft bleibt gekauft, auch wenn der Schritt gerade keinen Preis und keine Farbmenge mehr hat.
+        bought = change.isBought || (change.isPurchase && change.stand(isDone: isDone) != .offen)
         diy = change.diy
         note = change.note ?? ""
         spot = change.spot.flatMap { $0.isVisible ? $0 : nil }

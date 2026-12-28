@@ -402,18 +402,26 @@ struct RoomDetailView: View {
         Achievements.evaluate(rooms: rooms, badges: badges)
     }
 
+    /// Ohne Bewegung: Ein halb hochgeschobenes Blatt soll auf kein Foto.
+    private static func atOnce(_ change: () -> Void) {
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet, change)
+    }
+
     /// Nur für Bildschirmfotos (`-shotOpen farbe|stellprobe|schritt|erledigt`): öffnet das Blatt gleich mit.
     private func openForShot() async {
         guard let shot = UserDefaults.standard.string(forKey: "shotOpen") else { return }
         // Erst den Seitenwechsel zu Ende laufen lassen, sonst verschluckt iOS das Blatt.
         try? await Task.sleep(for: .milliseconds(800))
         switch shot {
-        case "farbe", "farbliste", "bedarf": paints = true
+        case "farbe", "farbliste", "bedarf": Self.atOnce { paints = true }
         case "erledigt": showsDone = true
-        case "stellprobe": plans = true
-        case "schritt": editing = StepTarget(room: room, index: 0)
+        case "stellprobe": Self.atOnce { plans = true }
+        case "schritt": Self.atOnce { editing = StepTarget(room: room, index: 0) }
         default: break
         }
+        Bildlauf.isReady()
     }
 }
 
