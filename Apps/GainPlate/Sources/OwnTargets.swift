@@ -159,6 +159,7 @@ enum OwnTargets {
         guard let old else { return made }
         var p = merged(made, old: old)
         p.proteinHealthKept = healthAnswer == LoseHealthCheck.applies ? old.proteinHealthKept : nil
+        p.proteinHealthKeptPerKg = healthAnswer == LoseHealthCheck.applies ? old.proteinHealthKeptPerKg : nil
         if old.style != .guided {
             p.programStyle = old.programStyle
             p.dayTargets = old.dayTargets

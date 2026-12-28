@@ -222,7 +222,8 @@ struct TodayView: View {
         let mealDates: [Date] = meals.map(\.date)
         let check = WeeklyCheck.evaluate(plan: plan, weights: basis, mealDates: mealDates,
                                          incompleteDays: incomplete, settings: settings,
-                                         healthFlag: healthAnswer == LoseHealthCheck.applies)
+                                         healthFlag: healthAnswer == LoseHealthCheck.applies,
+                                         protectionKg: TargetPriority.weightKg(plan: plan, weights: list))
         let due = settings.isDue(lastHandled: weeklyHandled)
         return TodaySituation.checkReady(kind: check?.kind, isDue: due, plan: plan)
     }

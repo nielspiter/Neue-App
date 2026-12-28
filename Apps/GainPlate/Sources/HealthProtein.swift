@@ -83,7 +83,16 @@ enum HealthProtein {
     /// Höchstes geltendes Eiweißziel in g (Grundziel oder Tage im eigenen Programm).
     static func highest(_ plan: GainPlan) -> Double {
         guard plan.style != .guided else { return plan.proteinTarget }
-        return ((1...7).map { plan.dayTarget(weekday: $0).proteinPerKg }.max() ?? 0) * plan.referenceWeightKg
+        return highestPerKg(plan) * plan.referenceWeightKg
+    }
+
+    /// Höchstes Eiweiß der Wochentage in g je kg.
+    static func highestPerKg(_ plan: GainPlan) -> Double { (1...7).map { plan.dayTarget(weekday: $0).proteinPerKg }.max() ?? 0 }
+
+    /// Hat jemand das geltende Eiweiß sicher selbst eingetragen oder behalten? Im eigenen Programm können die Tage noch die Werte der
+    /// App haben, darum dort der neutrale Satz (N15).
+    static func askKey(_ plan: GainPlan) -> String {
+        plan.style == .guided && plan.own.contains(.protein) ? "gp411.protein.ask" : "gp414.protein.ask"
     }
 
     /// Vorsichtiger Wert je kg im Raster der Regler, gerundet wie der Startwert eines Programms.
@@ -99,6 +108,7 @@ enum HealthProtein {
         p.own.remove(.protein)
         p.dropSuggestion(.protein)
         p.proteinHealthKept = nil
+        p.proteinHealthKeptPerKg = nil
         // Vor der Wahl schon mit beiden Zahlen angesagt.
         p.movedCarbs = plan.movedCarbs
         if plan.style != .guided {
@@ -137,7 +147,10 @@ enum HealthProtein {
     /// Bei „trifft zu“ ist das eine bewusste Antwort auf die Gesundheitsfrage; ein noch höheres Ziel fragt wieder.
     static func keeping(_ plan: GainPlan, answer: String? = LoseHealthCheck.answer()) -> GainPlan {
         var p: GainPlan = OwnTargets.keeping(.protein, in: plan)
-        if answer == LoseHealthCheck.applies { p.proteinHealthKept = highest(plan) }
+        if answer == LoseHealthCheck.applies {
+            p.proteinHealthKept = highest(plan)
+            p.proteinHealthKeptPerKg = plan.style == .guided ? nil : highestPerKg(plan)
+        }
         return p
     }
 
@@ -154,6 +167,7 @@ enum HealthProtein {
         }
         var next = plan
         next.proteinHealthKept = nil
+        next.proteinHealthKeptPerKg = nil
         return Change(plan: next, pending: offeredRaise(plan) == nil ? nil : .offer)
     }
 

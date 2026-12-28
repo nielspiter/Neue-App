@@ -6085,3 +6085,6 @@
 "gp413.carbs.change.calm" = "This changes the carbs you set yourself.";
 "gp413.carbs.moved" = "To keep the numbers adding up, the carbs you set yourself are now %2$@ instead of %1$@.";
 "gp413.carbs.moved.calm" = "To keep the numbers adding up, the carbs you set yourself have changed.";
+
+/* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
+"gp414.protein.ask" = "Your protein target is above our cautious value. Would you like to use the cautious value? It is best to check with your doctor or a dietitian how much is right for you.";

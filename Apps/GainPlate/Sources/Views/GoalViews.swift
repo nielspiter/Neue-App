@@ -112,7 +112,8 @@ struct GoalEditorView: View {
                 let kcalRange = rangeForPace(plan)
                 let paceLimits = Z2TargetRange.paceRange(plan: plan, within: kcalRange)
                 let preview = GoalChange.preview(plan: plan, targetWeight: target, pace: pace, currentKg: current,
-                                                 targetRange: kcalRange)
+                                                 targetRange: kcalRange, protectionKg: TargetPriority.weightKg(
+                                                    plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) }))
                 let locked: Bool = !ProtectionGate.mayTrigger(.changeGoal, GateState(goalLocked: plan.isGoalLocked))
                 VStack(alignment: .leading, spacing: 16) {
                     PurposeHeader(text: T("gx.goal.purpose"))

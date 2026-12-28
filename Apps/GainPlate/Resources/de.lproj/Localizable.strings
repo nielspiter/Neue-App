@@ -6086,3 +6086,6 @@
 "gp413.carbs.change.calm" = "Deine selbst gesetzten Kohlenhydrate ändern sich dabei.";
 "gp413.carbs.moved" = "Damit die Rechnung aufgeht, liegen deine selbst gesetzten Kohlenhydrate jetzt bei %2$@ statt %1$@.";
 "gp413.carbs.moved.calm" = "Damit die Rechnung aufgeht, haben sich deine selbst gesetzten Kohlenhydrate geändert.";
+
+/* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
+"gp414.protein.ask" = "Dein Eiweißziel liegt über unserem vorsichtigen Wert. Möchtest du den vorsichtigen Wert übernehmen? Welche Menge zu dir passt, klärst du am besten in deiner Arztpraxis oder mit einer Ernährungsberatung.";

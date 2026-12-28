@@ -6086,3 +6086,6 @@
 "gp413.carbs.change.calm" = "Cela modifie les glucides que tu as fixés toi-même.";
 "gp413.carbs.moved" = "Pour que le calcul reste juste, les glucides que tu as fixés sont maintenant à %2$@ au lieu de %1$@.";
 "gp413.carbs.moved.calm" = "Pour que le calcul reste juste, les glucides que tu as fixés ont changé.";
+
+/* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
+"gp414.protein.ask" = "Ton objectif de protéines dépasse notre valeur prudente. Veux-tu adopter la valeur prudente ? Pour savoir quelle quantité te convient, parles-en à ton médecin ou à un diététicien.";

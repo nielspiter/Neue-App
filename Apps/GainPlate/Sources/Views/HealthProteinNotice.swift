@@ -17,7 +17,7 @@ struct HealthProteinNotice: View {
                     Text(T("gp411.protein.lowered"))
                     button("gp411.protein.ok") {}
                 case .ask:
-                    Text(T("gp411.protein.ask"))
+                    Text(T(HealthProtein.askKey(plan)))
                     amount(HealthProtein.cautious(plan), plan: plan)
                     carbs(plan, after: HealthProtein.acceptingCautious(plan))
                     button("gp411.protein.ask.yes") { planStore.plan = HealthProtein.acceptingCautious(plan) }

@@ -124,7 +124,8 @@ enum Z2Recalculate {
         let own: GainPlan = OwnTargets.merged(fresh, old: old, keepsAll: unchanged)
         let chosen: GainPlan = adopt.isEmpty ? own : OwnTargets.merged(fresh, old: old, adopt: adopt, keepsAll: unchanged)
         // Gefragt wird zu dem Wert, der nach dem Schutz gilt.
-        let asked: GainPlan = TargetPriority.protected(own, currentKg: input.weightKg)?.plan ?? own
+        let asked: GainPlan = TargetPriority.withSafeSuggestion(TargetPriority.protected(own, currentKg: input.weightKg)?.plan ?? own,
+                                                                currentKg: input.weightKg)
         // GP-0342: auch eine laufende Abnehm-Phase aus einem älteren Plan bleibt ohne Freigabe nicht stehen.
         let plan: GainPlan = GoalModes.leavingLoseIfNotReleased(chosen,
                                                                 released: loseOffered) ?? made

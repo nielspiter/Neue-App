@@ -237,6 +237,10 @@ extension GainPlan {
         if (dayTargets?.count ?? 0) != 7 {
             let days = (1...7).map { defaultDayTarget(weekday: $0) }
             dayTargets = days
+            // Bewusst behaltenes Eiweiß gilt im Programm weiter, auch wenn das Raster der Regler aufrundet (N16).
+            if style == .guided, let kept = proteinHealthKept, proteinTarget <= kept + 0.5 {
+                proteinHealthKeptPerKg = days.map(\.proteinPerKg).max()
+            }
             // Mit Trainingstagen sind die Tage schon verschieden: dann gleich „je Wochentag“.
             if sameTargetsEveryDay == nil { sameTargetsEveryDay = Set(days.map(\.kcal)).count <= 1 }
         }

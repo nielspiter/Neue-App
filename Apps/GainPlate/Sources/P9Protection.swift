@@ -222,16 +222,22 @@ enum EffectProtection {
         return max(wanted, floor)
     }
 
+    /// `lowestHandKcal` als Tagesziel: auf 10 kcal aufgerundet. Auf diesen Wert hebt `handAdjusted` an.
+    static func lowestHandTarget(plan: GainPlan, currentKg: Double, healthAnswer: String? = LoseHealthCheck.answer(),
+                                 released: Bool = handLossReleased) -> Double {
+        let raw: Double = lowestHandKcal(plan: plan, currentKg: currentKg,
+                                         maintenanceKcal: GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg),
+                                         healthAnswer: healthAnswer, released: released)
+        return min((raw / 10).rounded(.up) * 10, ProgramRules.kcalRange.upperBound)
+    }
+
     /// Hebt von Hand gesetzte Tagesziele einmal auf diese Grenze an und nennt den Grund, nie still. Ohne Freigabe des
     /// Abnehmens ist das der Spielraum (`handLeeway`). nil, wenn alles in den Grenzen liegt.
     static func handAdjusted(_ plan: GainPlan, currentKg: Double,
                              healthAnswer: String? = LoseHealthCheck.answer(),
                              released: Bool = handLossReleased) -> (plan: GainPlan, reason: SafetyNotice.Reason)? {
         guard setsKcalByHand(plan) || ownKcalInGuided(plan), currentKg > 0 else { return nil }
-        let erhalt: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg)
-        let raw: Double = lowestHandKcal(plan: plan, currentKg: currentKg, maintenanceKcal: erhalt,
-                                         healthAnswer: healthAnswer, released: released)
-        let low: Double = min((raw / 10).rounded(.up) * 10, ProgramRules.kcalRange.upperBound)
+        let low: Double = lowestHandTarget(plan: plan, currentKg: currentKg, healthAnswer: healthAnswer, released: released)
         var p: GainPlan = plan
         if plan.style == .manual {
             let days: [DayTarget] = (1...7).map { plan.dayTarget(weekday: $0) }

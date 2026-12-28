@@ -255,10 +255,13 @@ struct NewProgressSummary: Equatable {
         // Vorschlag: nur ohne zahlenarme Ansicht und ohne Schutzfall, nur wenn fällig und wirklich einer da ist.
         var suggestion = false
         if let plan, !gate.numberFree {
-            let list: [(date: Date, kg: Double)] = expenditure.weights(sorted.map { (date: $0.date, kg: $0.kg) })
+            let all: [(date: Date, kg: Double)] = sorted.map { (date: $0.date, kg: $0.kg) }
+            let list: [(date: Date, kg: Double)] = expenditure.weights(all)
             let check: WeeklyCheck? = WeeklyCheck.evaluate(plan: plan, weights: list, mealDates: meals.map(\.date),
                                                            incompleteDays: incompleteDays, settings: checkSettings,
-                                                           healthFlag: healthFlag, now: now, calendar: calendar)
+                                                           healthFlag: healthFlag,
+                                                           protectionKg: TargetPriority.weightKg(plan: plan, weights: all),
+                                                           now: now, calendar: calendar)
             let due: Bool = checkSettings.isDue(lastHandled: weeklyHandled, now: now, calendar: calendar)
             suggestion = (check?.suggestsChange ?? false) && due
         }

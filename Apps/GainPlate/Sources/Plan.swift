@@ -95,6 +95,8 @@ struct GainPlan: Codable, Equatable {
     var suggestedTargets: OwnTargets.Suggestion? = nil
     /// Eiweiß in g, das jemand trotz „trifft zu“ bewusst behalten hat (`TargetPriority.asksHealth`).
     var proteinHealthKept: Double? = nil
+    /// Dasselbe je kg für ein eigenes Programm: Dort zählt g je kg, nicht das Gewicht (N16).
+    var proteinHealthKeptPerKg: Double? = nil
     /// Selbst gesetzte Kohlenhydrate, die eine Schutzregel verschoben hat, bis es gelesen ist.
     var movedCarbs: TargetPriority.CarbsMove? = nil
 

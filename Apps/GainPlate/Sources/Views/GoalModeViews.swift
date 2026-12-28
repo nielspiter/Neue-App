@@ -94,6 +94,12 @@ struct GoalModeView: View {
         WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }).last?.kg ?? plan.startWeight
     }
 
+    /// Phasenwechsel, wie er angezeigt und gespeichert wird: Der Schutz ändert das Tagesziel danach nicht mehr (N14).
+    private func offered(_ next: GainPlan, from plan: GainPlan) -> GainPlan {
+        TargetPriority.offered(next, from: plan, currentKg: TargetPriority.weightKg(
+            plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) }))
+    }
+
     /// Mitte des geschätzten Verbrauchs (Waage und Tagebuch, sonst Formel).
     private func expenditureMid(_ plan: GainPlan) -> Double? {
         let intake = IntakeDay.make(meals: meals, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
@@ -160,9 +166,9 @@ struct GoalModeView: View {
                     Label(T("all1.lose.doctor"), systemImage: "stethoscope")
                         .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    kcalPreview(plan, after: GoalModes.endLosing(plan, maintenanceKcal: maintenance), calm: calm)
+                    kcalPreview(plan, after: offered(GoalModes.endLosing(plan, maintenanceKcal: maintenance), from: plan), calm: calm)
                     Button(T("all1.lose.hold")) {
-                        planStore.plan = GoalModes.endLosing(plan, maintenanceKcal: maintenance)
+                        planStore.plan = offered(GoalModes.endLosing(plan, maintenanceKcal: maintenance), from: plan)
                         Haptics.success()
                     }
                     .buttonStyle(.bordered)
@@ -172,9 +178,9 @@ struct GoalModeView: View {
                     Text(DefineRules.isOver(plan) ? T("dec5.define.over") : T("dec5.define.back.d"))
                         .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    kcalPreview(plan, after: GoalModes.endDefining(plan), calm: calm)
+                    kcalPreview(plan, after: offered(GoalModes.endDefining(plan), from: plan), calm: calm)
                     Button(T("dec5.define.back")) {
-                        planStore.plan = GoalModes.endDefining(plan)
+                        planStore.plan = offered(GoalModes.endDefining(plan), from: plan)
                         Haptics.success()
                     }
                     .buttonStyle(.borderedProminent)
@@ -191,9 +197,9 @@ struct GoalModeView: View {
                     Text(T("g29.phase.resume.d")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     // N8: vorher sagen, welches Tagesziel danach gilt.
-                    kcalPreview(plan, after: GoalModes.resumeGaining(plan), calm: calm)
+                    kcalPreview(plan, after: offered(GoalModes.resumeGaining(plan), from: plan), calm: calm)
                     Button(T("g29.phase.resume")) {
-                        planStore.plan = GoalModes.resumeGaining(plan)
+                        planStore.plan = offered(GoalModes.resumeGaining(plan), from: plan)
                         Haptics.success()
                     }
                     .buttonStyle(.bordered)
@@ -206,14 +212,15 @@ struct GoalModeView: View {
                     }
                     if GoalModes.adjustsKcal(plan) && !calm {
                         LabeledContent(T("g29.phase.preview"),
-                                       value: T("gx.goal.kcal.value", plan.kcalTarget.whole, maintenance.whole))
+                                       value: T("gx.goal.kcal.value", plan.kcalTarget.whole, offered(
+                                        GoalModes.startMaintaining(plan, maintenanceKcal: maintenance), from: plan).kcalTarget.whole))
                             .monospacedDigit()
                     }
                     Text(plan.style == .manual ? T("g29.phase.maintain.manual") : T("g29.phase.maintain.d"))
                         .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("g29.phase.maintain")) {
-                        planStore.plan = GoalModes.startMaintaining(plan, maintenanceKcal: maintenance)
+                        planStore.plan = offered(GoalModes.startMaintaining(plan, maintenanceKcal: maintenance), from: plan)
                         Haptics.success()
                     }
                     .buttonStyle(.bordered)
@@ -293,12 +300,12 @@ struct GoalModeView: View {
                                 .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        kcalPreview(plan, after: RecompGoal.start(plan, maintenanceKcal: maintenance, healthAnswer: loseHealth),
+                        kcalPreview(plan, after: offered(RecompGoal.start(plan, maintenanceKcal: maintenance, healthAnswer: loseHealth), from: plan),
                                     calm: Protection(plan: plan).isActive)
                         Button(plan.isMaintaining ? T("recomp.switch") : T("recomp.start")) {
                             guard let current = planStore.plan else { return }
-                            planStore.plan = RecompGoal.start(current, maintenanceKcal: maintenance,
-                                                              healthAnswer: loseHealth)
+                            planStore.plan = offered(RecompGoal.start(current, maintenanceKcal: maintenance,
+                                                                      healthAnswer: loseHealth), from: current)
                             HealthProtein.noteRecompStart(planStore: planStore)
                             Haptics.success()
                         }

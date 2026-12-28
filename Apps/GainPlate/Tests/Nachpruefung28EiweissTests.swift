@@ -639,6 +639,193 @@ final class Nachpruefung28EiweissTests: XCTestCase {
         for (field, value, fields) in expected { XCTAssertEqual(own(field, value, in: plan).own, fields, "\(field)") }
     }
 
+    // MARK: N14 Vorschläge der App bleiben nach dem Übernehmen stehen
+
+    /// Wiegungen über drei Wochen, die mit `kg` enden, und ein lückenloses Tagebuch.
+    private func week(_ plan: GainPlan, kg: Double, perWeek: Double, rangeOn: Bool = false) throws -> WeeklyCheck {
+        let now = Date()
+        let weights: [(date: Date, kg: Double)] = [21, 14, 7, 0].map { back in
+            (date: now.addingTimeInterval(Double(-back) * 86_400), kg: kg - perWeek * Double(back) / 7)
+        }
+        let meals: [Date] = (0...21).map { now.addingTimeInterval(Double(-$0) * 86_400) }
+        return try XCTUnwrap(WeeklyCheck.evaluate(plan: plan, weights: weights, mealDates: meals, anticipates: false, rangeOn: rangeOn,
+                                                  protectionKg: kg, now: now))
+    }
+
+    /// Fall aus dem Prüfbericht: Frau, 50 kg, 160 cm. Vorher 1560 → 1460 übernommen → sofort 1500, jede Woche wieder.
+    func testWeeklyCheckStopsAtTheLimitOfTheProtection() throws {
+        var plan = direct(person("female", 50, 160))
+        for _ in 0..<4 {
+            let check = try week(plan, kg: 50, perWeek: 0.5)
+            plan = check.applied(to: plan)
+            XCTAssertNil(TargetPriority.protected(plan, currentKg: 50))
+        }
+        XCTAssertEqual(plan.kcalTarget, EffectProtection.lowestHandTarget(plan: plan, currentKg: 50))
+        let held = try week(plan, kg: 50, perWeek: 0.5)
+        XCTAssertEqual(held.kind, .keep)
+        XCTAssertTrue(held.heldAtLimit, "mit dem vorhandenen Satz")
+        XCTAssertEqual(held.keepKey(goal: .hold), "gp344.weekly.heldHold")
+    }
+
+    func testWeeklyCheckNeverOffersWhatTheProtectionRaises() throws {
+        var needs: [Double] = []
+        var lowered = 0, raised = 0
+        for sex in ["male", "female"] {
+            for kg in stride(from: 45.0, through: 110, by: 5) {
+                for activity in ["low", "medium", "high"] {
+                    for goal in ["maintain", RecompGoal.raw, "muscle"] {
+                        for ed in ["no", "yes"] {
+                            var a = person(sex, kg, sex == "male" ? 178 : 160, goal: goal, ed: ed)
+                            a["activity"] = activity
+                            let made = direct(a)
+                            let need = GoalModes.maintenanceKcal(plan: made, currentKg: kg)
+                            needs.append(need)
+                            for style in ProgramStyle.allCases {
+                                for offset in [-0.3, -0.12, -0.05, 0, 0.1] {
+                                    var plan = made
+                                    plan.kcalTarget = max(((need * (1 + offset)) / 10).rounded() * 10, 1500)
+                                    plan.setStyle(style, now: start)
+                                    for perWeek in [-0.4, -0.15, 0.15, 0.5] {
+                                        for rangeOn in [false, true] {
+                                            let check = try week(plan, kg: kg, perWeek: perWeek, rangeOn: rangeOn)
+                                            let next = check.applied(to: plan)
+                                            let name = "\(sex) \(kg) \(activity) \(goal) \(ed) \(style) \(offset) \(perWeek) \(rangeOn)"
+                                            guard next != plan else { continue }
+                                            XCTAssertNotEqual(style, .manual, name)
+                                            XCTAssertEqual(next.kcalTarget, check.newTarget, name)
+                                            XCTAssertGreaterThanOrEqual(next.kcalTarget, leastKcal(next, kg: kg) - 0.5, name)
+                                            XCTAssertNil(TargetPriority.protected(next, currentKg: kg), name)
+                                            if check.kind == .lower { lowered += 1 } else { raised += 1 }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertLessThan(try XCTUnwrap(needs.min()), 1600)
+        XCTAssertGreaterThan(try XCTUnwrap(needs.max()), 3400)
+        XCTAssertGreaterThan(lowered, 100)
+        XCTAssertGreaterThan(raised, 100)
+    }
+
+    /// Phase, Tempo, Programmstil, Zurücksetzen und offener Vorschlag: Was die App zeigt, ändert der Schutz danach nicht.
+    func testEveryOfferStaysAfterTaking() throws {
+        var corrected = 0
+        for (sex, kg, cm) in [("female", 50.0, 160), ("female", 65, 168), ("male", 80, 180), ("male", 95, 185), ("female", 45, 165)] {
+            for goal in ["maintain", "muscle"] {
+                for style in ProgramStyle.allCases {
+                    for kcal in [1500.0, 2000, 2500] {
+                        var plan = own(.kcal, kcal, in: direct(person(sex, kg, cm, goal: goal)))
+                        plan.setStyle(style, now: start)
+                        plan = TargetPriority.protected(plan, currentKg: kg)?.plan ?? plan
+                        plan.movedCarbs = nil
+                        let need = GoalModes.maintenanceKcal(plan: plan, currentKg: kg)
+                        // Verbrauch aus Waage und Tagebuch deutlich unter der Formel.
+                        let mid = max((need * 0.75 / 10).rounded() * 10, 1500)
+                        var resumed = plan
+                        resumed.gainKcalTarget = 1500
+                        var reset = plan
+                        reset.kcalTarget = 1500
+                        reset.resetAllDays()
+                        var offers: [(String, GainPlan)] = [
+                            ("Halten", GoalModes.startMaintaining(plan, maintenanceKcal: mid)),
+                            ("Körperumbau", RecompGoal.start(plan, maintenanceKcal: mid, healthAnswer: none)),
+                            ("Weiter zunehmen", GoalModes.resumeGaining(resumed))]
+                        if style == .manual { offers.append(("Zurücksetzen", reset)) }
+                        for pace in [0.1, 0.25, 0.5] {
+                            let preview = GoalChange.preview(plan: plan, targetWeight: plan.targetWeight, pace: pace, currentKg: kg)
+                            let next = GoalChange.apply(preview, to: plan, currentKg: kg, restart: false)
+                            if preview.deltaKcal != 0 { XCTAssertEqual(next.kcalTarget, preview.kcalTarget) }
+                            offers.append(("Tempo \(pace)", next))
+                        }
+                        for (name, raw) in offers {
+                            let next = TargetPriority.offered(raw, from: plan, currentKg: kg)
+                            if next != raw { corrected += 1 }
+                            XCTAssertNil(TargetPriority.protected(next, currentKg: kg), "\(name) \(sex) \(kg) \(goal) \(style) \(kcal)")
+                            XCTAssertNil(next.movedCarbs, name)
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(corrected, 10)
+
+        // Offener Vorschlag im kooperativen Programm.
+        var coop = own(.kcal, 3000, in: direct(person("male", 80, 180)))
+        coop.setStyle(.cooperative, now: start)
+        coop.suggestedTargets = OwnTargets.Suggestion(kcal: 2000, phase: coop.currentPhase.rawValue)
+        let store = makeStore(person("male", 80, 180), plan: coop)
+        TargetPriority.protect(planStore: store, currentKg: 80)
+        XCTAssertNil(SafetyNotice.current())
+        let asked = try XCTUnwrap(OwnTargets.questions(try XCTUnwrap(store.plan)).first)
+        XCTAssertEqual(asked.own, 3000)
+        XCTAssertGreaterThan(asked.suggested, 2000)
+        let taken = OwnTargets.accepting(.kcal, in: try XCTUnwrap(store.plan))
+        XCTAssertEqual(taken.kcalTarget, asked.suggested)
+        XCTAssertNil(TargetPriority.protected(taken, currentKg: 80))
+    }
+
+    /// Eigene Kalorien, die niemand geändert hat, hebt weiter nur der Schutz an, mit Meldung.
+    func testOfferNeverHidesTheNoticeForOwnKcal() throws {
+        let low = own(.kcal, 1500, in: direct(person("male", 80, 180)))
+        XCTAssertEqual(TargetPriority.offered(RecompGoal.end(low), from: low, currentKg: 80).kcalTarget, 1500)
+        XCTAssertNotNil(TargetPriority.protected(low, currentKg: 80))
+        // Der Schutz rechnet mit dem neueren Gewicht: Neu-Berechnung oder Waage.
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "nachpruefung28.kg"))
+        defer { defaults.removePersistentDomain(forName: "nachpruefung28.kg") }
+        let day = start.addingTimeInterval(10 * 86_400)
+        XCTAssertEqual(TargetPriority.weightKg(plan: low, weights: [], defaults: defaults), low.startWeight)
+        defaults.set(76.0, forKey: Z2TargetRange.referenceKgKey)
+        defaults.set(day.timeIntervalSince1970, forKey: Z2TargetRange.referenceDateKey)
+        XCTAssertEqual(TargetPriority.weightKg(plan: low, weights: [(date: start, kg: 80)], defaults: defaults), 76)
+        XCTAssertEqual(TargetPriority.weightKg(plan: low, weights: [(date: day.addingTimeInterval(60), kg: 80)], defaults: defaults), 80)
+    }
+
+    // MARK: N15 und N16 Gesundheitsfrage zum Eiweiß
+
+    func testHealthQuestionSaysOwnOnlyWhenEntered() {
+        let plan = direct(answers(applies))
+        XCTAssertEqual(HealthProtein.askKey(own(.protein, 200, in: plan)), "gp411.protein.ask")
+        XCTAssertEqual(HealthProtein.askKey(plan), "gp414.protein.ask")
+        for style in [ProgramStyle.cooperative, .manual] {
+            var program = plan
+            program.setStyle(style, now: start)
+            XCTAssertEqual(HealthProtein.askKey(program), "gp414.protein.ask", "Werte der App, \(style)")
+        }
+    }
+
+    func testKeptProteinIsNotAskedAgainForANewWeight() {
+        for style in [ProgramStyle.cooperative, .manual] {
+            var plan = direct(answers(applies))
+            plan.programWeightKg = 80
+            plan.setStyle(style, now: start)
+            plan.updateDay(weekday: 2) { $0.proteinPerKg = 2.2 }
+            XCTAssertTrue(TargetPriority.asksHealth(plan, answer: applies))
+            plan = HealthProtein.keeping(plan, answer: applies)
+            XCTAssertFalse(TargetPriority.asksHealth(plan, answer: applies))
+            // Ein Tag bearbeitet, inzwischen 81 kg: kein höheres Ziel.
+            plan.programWeightKg = 81
+            plan.updateDay(weekday: 2) { $0.carbShare = 0.5 }
+            XCTAssertFalse(TargetPriority.asksHealth(plan, answer: applies), "\(style)")
+            var higher = plan
+            higher.updateDay(weekday: 2) { $0.proteinPerKg = 2.25 }
+            XCTAssertTrue(TargetPriority.asksHealth(higher, answer: applies), "höher, \(style)")
+            // Neue Angabe: Die alte Antwort gilt nicht mehr.
+            let again = HealthProtein.change(HealthProtein.change(plan, to: none).plan, to: applies)
+            XCTAssertEqual(again.pending, .ask, "\(style)")
+        }
+        // Behalten im geführten Programm gilt nach dem Wechsel weiter, auch wenn das Raster aufrundet.
+        for kg in stride(from: 76.0, through: 84, by: 1) {
+            var plan = HealthProtein.keeping(own(.protein, 160, in: direct(answers(applies))), answer: applies)
+            plan.programWeightKg = kg
+            plan.setStyle(.cooperative, now: start)
+            XCTAssertFalse(TargetPriority.asksHealth(plan, answer: applies), "\(kg) kg")
+        }
+    }
+
     // MARK: Zufallsabläufe
 
     /// Zwei feste Aussagen über alle Wege, mit eigenen Werten von 800 bis 6000 kcal und 20 bis 300 g Eiweiß:
@@ -651,7 +838,7 @@ final class Nachpruefung28EiweissTests: XCTestCase {
             seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
             return Int((seed >> 33) % UInt64(n))
         }
-        var asked = 0, raisedCount = 0, healthAsked = 0, movedCount = 0
+        var asked = 0, raisedCount = 0, healthAsked = 0, movedCount = 0, weekly = 0
         for run in 0..<300 {
             let goal = [RecompGoal.raw, "maintain", "muscle"][roll(3)]
             var a = answers([nil, none, applies][roll(3)], goal: goal, preference: [nil, "more", "less"][roll(3)])
@@ -666,9 +853,11 @@ final class Nachpruefung28EiweissTests: XCTestCase {
             for _ in 0..<14 {
                 let plan = try XCTUnwrap(store.plan)
                 var free: Set<NutritionGoalField> = []
+                /// Gerade übernommener Vorschlag der App in kcal: Der Schutz darf ihn nicht mehr ändern (N14).
+                var chosen: Double?
                 UserDefaults.standard.removeObject(forKey: SafetyNotice.storageKey)
                 store.plan?.movedCarbs = nil
-                switch roll(12) {
+                switch roll(14) {
                 case 0, 1:
                     let field = NutritionGoalField.allCases[roll(4)]
                     let value: Double = field == .protein ? 20 + Double(roll(29)) * 10 : (field == .kcal ? 800 + Double(roll(53)) * 100
@@ -736,9 +925,21 @@ final class Nachpruefung28EiweissTests: XCTestCase {
                         let need = GoalModes.maintenanceKcal(plan: plan, currentKg: kg)
                         next = RecompGoal.start(plan, maintenanceKcal: need, now: start, healthAnswer: LoseHealthCheck.answer())
                     }
-                    store.plan = next
+                    store.plan = TargetPriority.offered(next, from: plan, currentKg: kg)
+                    chosen = store.plan?.kcalTarget
                     HealthProtein.noteRecompStart(planStore: store)
                     log += " | Phase"
+                case 11, 12:
+                    // „Übernehmen“ im Wochen-Abgleich (Vorschau mit beiden Kalorien): jetzt ein eigenes Ziel.
+                    let next = try week(plan, kg: kg, perWeek: Double(roll(11)) / 10 - 0.5, rangeOn: roll(2) == 0).applied(to: plan)
+                    if next != plan {
+                        weekly += 1
+                        store.plan = next
+                        mine[.kcal] = next.kcalTarget
+                        if mine[.carbs] != nil { mine[.carbs] = next.carbsTarget }
+                        chosen = next.kcalTarget
+                    }
+                    log += " | Abgleich"
                 default:
                     if let question = OwnTargets.questions(plan).first {
                         asked += 1
@@ -746,6 +947,7 @@ final class Nachpruefung28EiweissTests: XCTestCase {
                         store.plan = takes ? OwnTargets.accepting(question.field, in: plan) : OwnTargets.keeping(question.field, in: plan)
                         if takes {
                             if let move = question.carbs { XCTAssertEqual(store.plan?.carbsTarget, move.to, log) }
+                            if question.field == .kcal { chosen = question.suggested }
                             mine[question.field] = nil
                             mine[.carbs] = nil
                         } else { mine[question.field] = question.own }
@@ -755,6 +957,11 @@ final class Nachpruefung28EiweissTests: XCTestCase {
                 applyProtection(store, kg: kg)
                 let now = try XCTUnwrap(store.plan)
                 let values = NutritionGoalEdit.values(now)
+
+                if let chosen {
+                    XCTAssertEqual(now.kcalTarget, chosen, "Vorschlag geändert: \(log)")
+                    XCTAssertNil(SafetyNotice.current(), "Meldung zum Vorschlag: \(log)")
+                }
 
                 // 1. Schutz.
                 if now.own.contains(.kcal), now.currentPhase == .gain || now.currentPhase == .maintain {
@@ -786,7 +993,7 @@ final class Nachpruefung28EiweissTests: XCTestCase {
             }
         }
         // Gegenprobe: Der Ablauf erreicht wirklich jede Regel.
-        for (name, count) in [("Fragen", asked), ("Anhebung", raisedCount), ("Gesundheitsfrage", healthAsked), ("Kohlenhydrate", movedCount)] {
+        for (name, count) in [("Fragen", asked), ("Anhebung", raisedCount), ("Gesundheitsfrage", healthAsked), ("Kohlenhydrate", movedCount), ("Abgleich", weekly)] {
             XCTAssertGreaterThan(count, 20, name)
         }
     }
@@ -869,6 +1076,11 @@ final class Nachpruefung28EiweissTests: XCTestCase {
             XCTAssertTrue(try file(page + ".swift").contains("TargetPriority.protected("), page)
         }
         XCTAssertTrue(try file("GainPlateApp.swift").contains("TargetPriority.protect(planStore: planStore"))
+        for page in ["Views/GoalModeViews", "Views/ProgramScreen", "Views/ProgressAreas", "GoalChange"] {
+            XCTAssertTrue(try file(page + ".swift").contains("TargetPriority.offered("), page)
+        }
+        XCTAssertTrue(try file("Views/P9ProtectionViews.swift").contains("TargetPriority.weightKg(plan: plan, weights: list)"))
+        XCTAssertTrue(try file("Views/HealthProteinNotice.swift").contains("T(HealthProtein.askKey(plan))"))
         for page in ["NewTodayView", "TodayView", "NewPersonalDataView", "Z2RecalculateView"] {
             XCTAssertTrue(try file("Views/\(page).swift").contains("TargetNoticeCard()"), page)
         }
@@ -895,7 +1107,7 @@ final class Nachpruefung28EiweissTests: XCTestCase {
         for language in languages {
             let path = try XCTUnwrap(Bundle(for: PlanStore.self).path(forResource: language, ofType: "lproj"), language)
             let bundle = try XCTUnwrap(Bundle(path: path), language)
-            for key in ["gp411.protein.lowered", "gp411.protein.ask"] {
+            for key in ["gp411.protein.lowered", "gp411.protein.ask", "gp414.protein.ask"] {
                 let text = bundle.localizedString(forKey: key, value: "", table: nil)
                 for word in practice[language] ?? ["fehlt"] { XCTAssertTrue(text.contains(word), "\(key) \(language) \(word)") }
             }

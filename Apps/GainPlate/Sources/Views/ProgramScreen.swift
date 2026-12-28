@@ -210,10 +210,11 @@ struct ProgramScreen: View {
 
     private func styleRow(_ style: ProgramStyle, chosen: Bool) -> some View {
         Button {
-            guard var plan = planStore.plan else { return }
+            guard let old = planStore.plan else { return }
+            var plan: GainPlan = old
             if let weight = currentWeight { plan.programWeightKg = weight }
             plan.setStyle(style)
-            planStore.plan = plan
+            planStore.plan = offered(plan, from: old)
             Haptics.tick()
         } label: {
             HStack(alignment: .top, spacing: 12) {
@@ -289,7 +290,11 @@ struct ProgramScreen: View {
                         .font(theme.font(.headline, weight: .bold))
                     Spacer(minLength: 4)
                     Button(T("program.resetAll")) {
-                        edit { plan in plan.resetAllDays() }
+                        edit { plan in
+                            let old: GainPlan = plan
+                            plan.resetAllDays()
+                            plan = offered(plan, from: old)
+                        }
                         Haptics.tick()
                     }
                     .buttonStyle(.bordered).tint(Color.primary)
@@ -489,6 +494,12 @@ struct ProgramScreen: View {
             }
         }
         return today
+    }
+
+    /// Werte der App (Stil wechseln, zurücksetzen) liegen gleich in den Grenzen des Schutzes (N14).
+    private func offered(_ next: GainPlan, from plan: GainPlan) -> GainPlan {
+        TargetPriority.offered(next, from: plan, currentKg: TargetPriority.weightKg(
+            plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) }))
     }
 
     private func edit(_ change: (inout GainPlan) -> Void) {

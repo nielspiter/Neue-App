@@ -93,11 +93,12 @@ struct WeeklyCheck: Equatable {
     /// `mealDates`: Zeitpunkte der Tagebuch-Einträge; bei zu vielen Lücken gibt es keinen Vorschlag (`tooFewLoggedDays`).
     /// `incompleteDays`: Tage (`DayCompleteness.dayKey`), die der Nutzer als „nicht alles eingetragen“ markiert hat;
     /// sie zählen nicht als brauchbar (G-A3). Tage ohne Eintrag zählen ohnehin nie, schon gar nicht als 0 kcal.
+    /// `protectionKg`: Gewicht, mit dem der Schutz danach prüft (`TargetPriority.weightKg` aus allen Wiegungen).
     static func evaluate(plan: GainPlan, weights: [(date: Date, kg: Double)], mealDates: [Date],
                          incompleteDays: Set<String> = [], settings: WeeklyCheckSettings = WeeklyCheckSettings(),
                          anticipates: Bool = ExpenditureSettings.load().anticipatesGoal,
                          rangeOn: Bool = Z2TargetRange.isOn(),
-                         healthFlag: Bool = LoseHealthCheck.flagged(),
+                         healthFlag: Bool = LoseHealthCheck.flagged(), protectionKg: Double? = nil,
                          now: Date = .now, calendar: Calendar = .current) -> WeeklyCheck? {
         let start = Calendar.current.date(byAdding: .day, value: -window, to: now) ?? now
         let recent = weights.filter { $0.date >= start && $0.date <= now && $0.kg > 0 }.sorted { $0.date < $1.date }
@@ -158,6 +159,10 @@ struct WeeklyCheck: Equatable {
         let rangeKg: Double = Z2TargetRange.effectiveKg(plan: plan, latest: latest)
         let proposed: Double = target
         target = Z2TargetRange.weeklyLimited(target, plan: plan, currentKg: rangeKg)
+        // N14: Übernommen ist der Vorschlag ein eigenes Ziel. Er liegt darum nie unter der Grenze, auf die der Schutz anhebt.
+        let safeKg: Double = protectionKg ?? TargetPriority.weightKg(plan: plan, weights: weights)
+        let lowestOffer: Double? = TargetPriority.lowestOffer(plan, currentKg: safeKg)
+        if let lowestOffer, target < plan.kcalTarget { target = max(target, min(plan.kcalTarget, lowestOffer)) }
         let loweringHeld: Bool = Z2TargetRange.weeklyHeldAtLimit(proposed: proposed, limited: target, oldTarget: plan.kcalTarget)
         // GP-0312: mit Sollbereich bleibt der Vorschlag im Bereich (die Bremse darf darüber).
         if rangeOn, let range = Z2TargetRange.current(plan: plan, latestKg: rangeKg, protection: false) {
@@ -169,7 +174,12 @@ struct WeeklyCheck: Equatable {
             heldForHealth = true
         }
         delta = target - plan.kcalTarget
-        let safetyRaise: Double = braking && Protection.allowsGoalSuggestion(plan: plan) ? max(delta - anticipated, 0) : 0
+        let brakeDelta: Double = delta
+        if let lowestOffer, delta > 0 {
+            target = max(target, lowestOffer)
+            delta = target - plan.kcalTarget
+        }
+        let safetyRaise: Double = braking && Protection.allowsGoalSuggestion(plan: plan) ? max(brakeDelta - anticipated, 0) : 0
         var kind: Kind = delta > 0 ? .raise : delta < 0 ? .lower : .keep
 
         // Tagebuch im selben Zeitraum: Ohne genug eingetragene Tage weiß die App nicht, was gegessen wurde.

@@ -59,9 +59,15 @@ struct P9SafetyAdjust: ViewModifier {
             }
             // Von Hand gesetztes Tagesziel unter dem Verbrauch: dieselben Grenzen wie beim Abnehmen (Gesundheitsfrage,
             // Alter, Schutzfall, BMI, Tempo), auch ohne Wiegung (dann mit dem Startgewicht).
-            if let hand = TargetPriority.protected(plan, currentKg: trend ?? plan.startWeight) {
+            let kg: Double = TargetPriority.weightKg(plan: plan, weights: list)
+            if let hand = TargetPriority.protected(plan, currentKg: kg) {
                 SafetyNotice.save(hand.reason)
                 planStore.plan = hand.plan
+                return
+            }
+            let safe: GainPlan = TargetPriority.withSafeSuggestion(plan, currentKg: kg)
+            if safe != plan {
+                planStore.plan = safe
                 return
             }
             // G-A10: höchstens eine Anhebung je Woche (gemeinsam mit der Regel beim Abnehmen).

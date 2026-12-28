@@ -679,6 +679,8 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   3. Vorschlag. Eigene Kalorien unter der Grenze (`EffectProtection.lowestHandKcal`) hebt die App auch im geführten Programm mit Meldung an.
   Bei „trifft zu“ und mehr Eiweiß als dem vorsichtigen Wert kommt auf jedem Weg die Gesundheitsfrage statt der allgemeinen; eine bewusste
   Antwort gilt bis zu diesem Wert (`proteinHealthKept`). Selbst gesetzte Kohlenhydrate wandern nur mit Ansage beider Zahlen.
+  Vorschläge der App (Wochen-Abgleich, Phase, Tempo, Programmstil, offene Frage) liegen nie unter dieser Grenze (`lowestOffer`, `offered`),
+  damit der Schutz einen übernommenen Vorschlag nicht gleich wieder ändert (N14). Behaltenes Eiweiß gilt im eigenen Programm je kg (N16).
 - **Ältere Pläne (N8, N9):** Beim ersten Start werden eigene Werte an der Abweichung von der Rechnung erkannt; die gespeicherte
   Eiweiß-Vorliebe zählt dabei mit.
 - **Tages-Widget:** `DeviceSync` schreibt Tageswerte und Ziele; vorher tat das nur die alte „Heute“-Seite.

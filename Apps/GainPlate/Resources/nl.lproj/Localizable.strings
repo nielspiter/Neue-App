@@ -6086,3 +6086,6 @@
 "gp413.carbs.change.calm" = "Je zelf ingestelde koolhydraten veranderen daarbij.";
 "gp413.carbs.moved" = "Om de berekening te laten kloppen, staan je zelf ingestelde koolhydraten nu op %2$@ in plaats van %1$@.";
 "gp413.carbs.moved.calm" = "Om de berekening te laten kloppen, zijn je zelf ingestelde koolhydraten veranderd.";
+
+/* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
+"gp414.protein.ask" = "Je eiwitdoel ligt boven onze voorzichtige waarde. Wil je de voorzichtige waarde gebruiken? Overleg met je huisarts of een diëtist welke hoeveelheid bij je past.";

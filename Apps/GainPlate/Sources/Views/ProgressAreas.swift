@@ -507,7 +507,8 @@ struct WeeklyBasisScreen: View {
         guard let plan = planStore.plan else { return nil }
         return WeeklyCheck.evaluate(plan: plan, weights: exp.weights(allWeights), mealDates: mealDates,
                                     incompleteDays: incomplete, settings: settings,
-                                    healthFlag: healthAnswer == LoseHealthCheck.applies)
+                                    healthFlag: healthAnswer == LoseHealthCheck.applies,
+                                    protectionKg: TargetPriority.weightKg(plan: plan, weights: allWeights))
     }
 
     var body: some View {
@@ -558,7 +559,8 @@ struct WeeklyCheckCard: View {
         let mealDates: [Date] = meals.map(\.date)
         return WeeklyCheck.evaluate(plan: plan, weights: basisWeights, mealDates: mealDates,
                                     incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
-                                    settings: checkSettings, healthFlag: healthAnswer == LoseHealthCheck.applies)
+                                    settings: checkSettings, healthFlag: healthAnswer == LoseHealthCheck.applies,
+                                    protectionKg: TargetPriority.weightKg(plan: plan, weights: allWeights))
     }
 
     /// Waage und Essen getrennt (G-12), unabhängig davon, ob es einen Vorschlag gibt.
@@ -882,7 +884,10 @@ struct WeeklyCheckCard: View {
             Text(T("dec5.weekly.defineEnded")).font(GPText.body.font)
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("dec5.define.back")) {
-                if let plan = planStore.plan { planStore.plan = GoalModes.endDefining(plan) }
+                if let plan = planStore.plan {
+                    planStore.plan = TargetPriority.offered(GoalModes.endDefining(plan), from: plan,
+                                                            currentKg: TargetPriority.weightKg(plan: plan, weights: allWeights))
+                }
                 weeklyHandled = Date().timeIntervalSince1970
                 checkEarly = false
                 Haptics.success()

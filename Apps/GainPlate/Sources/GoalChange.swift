@@ -89,9 +89,10 @@ enum GoalChange {
     }
 
     /// `targetRange`: mit Sollbereich (GP-0343, H3) nur Tempi, deren Tagesziel im Bereich bleibt; `nil` = wie bisher.
+    /// `protectionKg`: Gewicht, mit dem der Schutz danach prüft (`TargetPriority.weightKg`), sonst `currentKg`.
     static func preview(plan: GainPlan, targetWeight: Double, pace: Double, currentKg: Double,
                         now: Date = .now, calendar: Calendar = .current,
-                        targetRange: Z2TargetRange.Range? = nil) -> Preview {
+                        targetRange: Z2TargetRange.Range? = nil, protectionKg: Double? = nil) -> Preview {
         // Paket P9 (G-A12): Bereich nach der zentralen Prüfung (nie unter BMI 18,5, im Schutzfall nie unter dem Gewicht).
         let targets = GoalLimits.guardedTargetRange(plan: plan, currentKg: currentKg)
         let target = GoalLimits.clamp(targetWeight, to: targets)
@@ -110,7 +111,11 @@ enum GoalChange {
             // Untergrenze wie im Wochen-Abgleich (Stufe wählbar): nie unter Grundumsatz × Faktor beim aktuellen Gewicht.
             let floor = KcalFloor.kcal(plan: plan, currentKg: currentKg)
             let newKcal = GoalLimits.clamp(max(plan.kcalTarget + delta, floor), to: ProgramRules.kcalRange)
-            delta = newKcal - plan.kcalTarget
+            // N14: nie ein Tagesziel zeigen, das der Schutz nach dem Speichern anhebt.
+            var next: GainPlan = plan
+            next.kcalTarget = newKcal
+            next = TargetPriority.offered(next, from: plan, currentKg: protectionKg ?? currentKg)
+            delta = next.kcalTarget - plan.kcalTarget
         }
         let gain = plan.isLosing ? max(currentKg - target, 0) : max(target - currentKg, 0)
         // Kleiner Abzug gegen Rundungsfehler (6 / 0,4 soll 15 Wochen ergeben, nicht 16).

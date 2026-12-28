@@ -6086,3 +6086,6 @@
 "gp413.carbs.change.calm" = "Zmienią się przy tym ustawione przez Ciebie węglowodany.";
 "gp413.carbs.moved" = "Aby obliczenia się zgadzały, ustawione przez Ciebie węglowodany wynoszą teraz %2$@ zamiast %1$@.";
 "gp413.carbs.moved.calm" = "Aby obliczenia się zgadzały, ustawione przez Ciebie węglowodany się zmieniły.";
+
+/* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
+"gp414.protein.ask" = "Twój cel białka przekracza naszą ostrożną wartość. Chcesz przyjąć ostrożną wartość? Ustal z lekarzem lub dietetykiem, jaka ilość jest dla ciebie odpowiednia.";

@@ -133,6 +133,7 @@ enum PersonalDataUpdate {
         // N10: Der Schutz geht vor dem eigenen Ziel, mit Meldung.
         let raised = TargetPriority.protected(plan, currentKg: weight)
         if let raised { plan = raised.plan }
+        plan = TargetPriority.withSafeSuggestion(plan, currentKg: weight)
         let notice: SafetyNotice.Reason? = raised?.reason ?? EffectProtection.adjustNotice(old: old, new: plan) ?? checked.reason
         return Result(plan: plan, answers: answers, notice: notice, rejection: nil)
     }

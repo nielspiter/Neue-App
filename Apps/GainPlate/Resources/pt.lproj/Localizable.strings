@@ -6086,3 +6086,6 @@
 "gp413.carbs.change.calm" = "Isto altera os hidratos de carbono que definiste.";
 "gp413.carbs.moved" = "Para as contas baterem certo, os hidratos de carbono que definiste são agora %2$@ em vez de %1$@.";
 "gp413.carbs.moved.calm" = "Para as contas baterem certo, os hidratos de carbono que definiste mudaram.";
+
+/* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
+"gp414.protein.ask" = "O teu objetivo de proteína está acima do nosso valor prudente. Queres usar o valor prudente? Confirma com o teu médico ou com um nutricionista a quantidade certa para ti.";
