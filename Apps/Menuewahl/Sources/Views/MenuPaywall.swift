@@ -16,7 +16,7 @@ struct PlanLine: Identifiable, Equatable {
         let price = T(isYearly ? "paywall.perYear" : "paywall.perMonth", self.price)
         guard trialDays > 0 else { return T("paywall.terms.today", price) }
         let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
-        return T("paywall.terms.trial", charge.formatted(.dateTime.day().month(.wide).year()), price)
+        return T("paywall.terms.trial", charge.formatted(Date.FormatStyle.dateTime.day().month(.wide).year().locale(AppLanguageChoice.locale)), price)
     }
 }
 
@@ -50,7 +50,7 @@ struct MenuPaywall: View {
         let purchases = core.purchases
         if isSample {
             let config = purchases.config
-            func money(_ value: Double) -> String { value.formatted(.currency(code: "EUR")) }
+            func money(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLanguageChoice.locale)) }
             return [
                 PlanLine(id: config.yearlyID, isYearly: true, price: money(config.sampleYearlyPrice),
                          perMonth: money(config.sampleYearlyPrice / 12), trialDays: config.trialDays),

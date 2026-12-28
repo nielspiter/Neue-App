@@ -149,7 +149,7 @@
 "waiter.allergy.fallback" = "Ich habe eine Allergie: %@. Ist das in diesem Gericht enthalten?";
 "profile.section.dislikes" = "Mag ich nicht";
 "profile.dislikes.placeholder" = "z. B. Koriander, Pilze, Oliven";
-"profile.dislikes.footer" = "Mit Komma trennen. Gerichte, bei denen das erkennbar die Hauptzutat ist, schlage ich nicht vor.";
+"profile.dislikes.footer" = "Mit Komma trennen. Gerichte, bei denen das erkennbar die Hauptzutat ist, schlage ich nicht vor. Allergien gehören zu „Allergien und Ernährung“.";
 "restriction.peanuts" = "Keine Erdnüsse";
 "restriction.egg" = "Kein Ei";
 "restriction.soy" = "Kein Soja";
@@ -172,7 +172,7 @@
 "taste.question" = "Hat „%@“ geschmeckt?";
 "taste.liked" = "Ja, gern wieder";
 "taste.disliked" = "Eher nicht";
-"taste.footer" = "Menüwahl merkt sich das auf deinem iPhone und schlägt beim nächsten Mal Ähnliches vor oder eben nicht.";
+"taste.footer" = "Menüwahl merkt sich das auf deinem iPhone und schlägt beim nächsten Mal Ähnliches vor oder eben nicht. Dafür gehen die Namen dieser Gerichte bei der nächsten Auswertung an den KI-Dienst mit.";
 
 /* Entwurf „Der gedeckte Tisch“ */
 "common.next" = "Weiter";
@@ -315,3 +315,26 @@
 "demo.cuisine.cafe" = "Café";
 "q.goal.pick" = "Tippe auf deinen Teller.";
 "common.back" = "Zurück";
+
+/* Eigene Prüfung, Sprache, Nachfragen (28.12.2026) */
+"avoid.usual" = "Enthält üblicherweise: %@";
+"avoid.usual.animal" = "Üblicherweise mit tierischen Zutaten, die nicht zu deiner Ernährung passen";
+"waiter.diet.vegetarian" = "Ich esse vegetarisch. Enthält dieses Gericht Fleisch- oder Fischbrühe, Gelatine, Schmalz oder Fischsoße?";
+"waiter.diet.vegan" = "Ich esse vegan. Enthält dieses Gericht Milch, Ei, Honig, Fleischbrühe, Gelatine oder Schmalz?";
+"result.diet.hint" = "Brühe, Gelatine, Schmalz und tierisches Lab stehen oft nicht auf der Karte. Bitte fragen.";
+"result.codes.unknown" = "Kürzel %@ auf dem Foto nicht erklärt, bitte fragen";
+"result.codes.some" = "Auf der Karte stehen Kürzel ohne Erklärung. Bitte fragen oder die Seite mit der Legende mitfotografieren.";
+"result.nofit.free" = "Diese Karte zählt nicht als Gratis-Auswertung.";
+"result.read.free" = "Einmal je Karte zählt das neue Foto nicht extra.";
+"scan.consent.note" = "Mitgeschickt werden auch dein Ziel, deine Allergien und deine Ernährung, was du nicht magst, dein Hunger, deine Notiz und die Namen von Gerichten, die du bewertet hast.";
+"scan.off.title" = "Zurzeit nicht möglich";
+"scan.off.d" = "Menüwahl kann gerade keine Speisekarten auswerten. Es wurde nichts verschickt und nichts gezählt. Deine Restaurants und die Bilanz funktionieren weiter.";
+"language.title" = "Sprache";
+"language.system" = "Wie das iPhone";
+"language.footer" = "Gilt sofort in der ganzen App. Fenster des iPhones, zum Beispiel die Fotoauswahl, folgen beim nächsten Öffnen.";
+"profile.other.title" = "Andere Allergie";
+"profile.other.placeholder" = "z. B. Kiwi, Mais, Knoblauch";
+"profile.other.footer" = "Mit Komma trennen. Der Satz fürs Personal fragt immer danach. Die Einträge werden nicht übersetzt.";
+"visit.other" = "Etwas anderes gegessen";
+"visit.other.placeholder" = "Name des Gerichts";
+"visit.undo" = "Wahl zurücknehmen";

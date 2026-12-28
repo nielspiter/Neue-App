@@ -9,6 +9,9 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
+    /// Nur Bildschirmfotos (`-startTab profile -shotPage restrictions`): Unterseite gleich offen.
+    @State private var shotPage: String?
+    @State private var shotShown = false
 
     var body: some View {
         NavigationStack {
@@ -32,7 +35,21 @@ struct ProfileScreen: View {
             .weicheUnterkante()
             .seitengrund()
             .toolbar(.hidden, for: .navigationBar)
-            .onAppear { profile = DinerProfile(answers: OnboardingStore.load()) }
+            .navigationDestination(item: $shotPage) { page in
+                switch page {
+                case "goal": GoalPage(profile: $profile)
+                case "dislikes": DislikesPage(profile: $profile)
+                case "language": LanguagePage()
+                case "privacy": corePage([.privacy], T("profile.row.privacy"))
+                default: RestrictionsPage(profile: $profile)
+                }
+            }
+            .onAppear {
+                profile = DinerProfile(answers: OnboardingStore.load())
+                guard !shotShown else { return }
+                shotShown = true
+                shotPage = UserDefaults.standard.string(forKey: "shotPage")
+            }
             .onChange(of: profile) { _, new in
                 var answers = OnboardingStore.load()
                 new.apply(to: &answers)
@@ -71,6 +88,8 @@ struct ProfileScreen: View {
             NavigationLink { RestrictionsPage(profile: $profile) } label: { Zeile(titel: T("profile.row.restrictions")) }
             Haarlinie()
             NavigationLink { DislikesPage(profile: $profile) } label: { Zeile(titel: T("profile.section.dislikes")) }
+            Haarlinie()
+            NavigationLink { LanguagePage() } label: { Zeile(titel: T("language.title"), wert: AppLanguageChoice.stored().title) }
             Haarlinie()
             NavigationLink { corePage([.subscription], T("profile.row.premium")) } label: { Zeile(titel: T("profile.row.premium"), wert: premiumText) }
             Haarlinie()
@@ -147,6 +166,12 @@ private struct GoalPage: View {
 /// Allergien und Ernährung.
 private struct RestrictionsPage: View {
     @Binding var profile: DinerProfile
+    @State private var other: String
+
+    init(profile: Binding<DinerProfile>) {
+        _profile = profile
+        _other = State(initialValue: profile.wrappedValue.otherAllergies.joined(separator: ", "))
+    }
 
     var body: some View {
         ScrollView {
@@ -161,10 +186,24 @@ private struct RestrictionsPage: View {
                     .padding(.vertical, 8)
                     .frame(minHeight: 52)
                 }
+                Haarlinie()
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("profile.other.title")).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
+                    TextField(T("profile.other.placeholder"), text: $other, axis: .vertical)
+                        .lineLimit(1...4)
+                        .font(.body)
+                        .padding(16)
+                        .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .onChange(of: other) { _, new in profile.otherAllergies = DinerProfile.parseDislikes(new) }
+                    Text(T("profile.other.footer")).font(.subheadline).foregroundStyle(Farbe.neben)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 16)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
         }
+        .scrollDismissesKeyboard(.interactively)
         .seitengrund()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
@@ -211,6 +250,43 @@ private struct DislikesPage: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
+        .seitengrund()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
+}
+
+/// Sprache der App: wie das iPhone oder eine der acht. Wirkt sofort.
+private struct LanguagePage: View {
+    @State private var choice = AppLanguageChoice.stored()
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Seitentitel(titel: T("language.title"), satz: T("language.footer")).padding(.bottom, 16)
+                ForEach(AppLanguageChoice.allCases) { language in
+                    Haarlinie()
+                    Button {
+                        Haptics.tick()
+                        choice = language
+                        RootView.tabNachSprachwechsel = "profile"
+                        AppLanguageChoice.save(language)
+                    } label: {
+                        HStack(spacing: 14) {
+                            Wahlkreis(an: choice == language)
+                            Text(language.title).font(.body).foregroundStyle(Farbe.tinte)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(minHeight: 52)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(choice == language ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
         .seitengrund()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)

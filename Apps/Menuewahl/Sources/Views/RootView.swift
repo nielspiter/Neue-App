@@ -7,8 +7,13 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @AppStorage(Hunger.storageKey) private var hungerRaw = Hunger.normal.rawValue
-    @State private var tab = "table"
+    /// Nach einem Sprachwechsel wird alles neu gezeichnet; man bleibt auf „Ich“.
+    static var tabNachSprachwechsel: String?
+    @State private var tab = RootView.tabNachSprachwechsel ?? "table"
     @State private var showScan = false
+    @State private var zaehler = Zaehler()
+    /// Besuch, den ein neues Foto derselben Karte ersetzt.
+    @State private var ersetzt: Visit?
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
 
     var body: some View {
@@ -36,25 +41,17 @@ struct RootView: View {
         )
         .badgeCelebration(store: badges)
         .onAppear {
+            Self.tabNachSprachwechsel = nil
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<MenuAnalysis, MenuResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), hunger: Hunger(rawValue: hungerRaw) ?? .normal,
-                                            taste: TasteMemory.context(visits: Array(visits.prefix(40)))),
-                countsAsScan: { $0.isUsable },
-                onClose: { showScan = false }
-            ) { scan in
-                MenuResultView(
-                    image: ScreenshotSupport.sampleMenu ?? scan.image, analysis: scan.output.cleaned.respecting(DinerProfile(answers: OnboardingStore.load())), isDemo: scan.isDemo,
-                    onRetake: scan.retake,
-                    onDone: { picked in
-                        if picked { tab = "places" }
-                        scan.close()
-                    }
-                )
-            }
+            if ScanService.canScan(configured: core.analysis.proxy.isConfigured) && !ScreenshotSupport.showsScanOff { scanFlow } else { ScanUnavailableView { showScan = false } }
+        }
+        .onChange(of: showScan) { _, offen in
+            guard offen else { return }
+            zaehler = Zaehler()
+            ersetzt = nil
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -63,12 +60,62 @@ struct RootView: View {
             showScan = true
         }
     }
+
+    private var scanFlow: some View {
+        ScanFlowView<MenuAnalysis, MenuResultView>(
+            config: AppRecipe.scanConfig(answers: OnboardingStore.load(), hunger: Hunger(rawValue: hungerRaw) ?? .normal,
+                                         taste: TasteMemory.context(visits: Array(visits.prefix(40))), isRepeat: zaehler.wiederholung),
+            // Gezählt wird nach der Prüfung am Gerät: Passt nichts, kostet die Karte nichts.
+            countsAsScan: { zaehler.zaehlt($0, profile: DinerProfile(answers: OnboardingStore.load())) },
+            onClose: { showScan = false }
+        ) { scan in
+            MenuResultView(
+                images: ScreenshotSupport.sampleMenu.map { [$0] } ?? scan.images,
+                analysis: scan.output.cleaned.respecting(DinerProfile(answers: OnboardingStore.load())), isDemo: scan.isDemo, replaces: ersetzt,
+                onRetake: { visit in
+                    zaehler.neuesFoto(gezaehlt: visit != nil)
+                    if let visit { ersetzt = visit }
+                    scan.retake()
+                },
+                onDone: { picked in
+                    if picked { tab = "places" }
+                    scan.close()
+                }
+            )
+        }
+    }
+}
+
+/// Der Dienst ist nicht erreichbar eingerichtet: ehrlich sagen, statt ein Beispiel als eigenes Ergebnis zu zeigen.
+struct ScanUnavailableView: View {
+    let onClose: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .top, spacing: 12) {
+                    Seitentitel(titel: T("scan.off.title"), satz: T("scan.off.d"))
+                    SchliessenKnopf(action: onClose)
+                }
+                Tischtuch()
+                    .frame(height: 220)
+                    .overlay { Teller(durchmesser: 150) { EmptyView() }.accessibilityHidden(true) }
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                Button(T("common.close"), action: onClose).buttonStyle(.primary)
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
+        }
+        .seitengrund()
+    }
 }
 
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab places`).
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// `-shotScan YES -shotScanOff YES`: die Seite „Zurzeit nicht möglich“.
+    static var showsScanOff: Bool { UserDefaults.standard.bool(forKey: "shotScanOff") }
 
     /// Selbst erzeugtes Beispielfoto der Karte „Trattoria da Lucia“ (Resources/Samples/LIZENZEN.md),
     /// nur bei automatischen Bildschirmfotos statt des einfarbigen Platzhalters.
@@ -84,7 +131,7 @@ enum ScreenshotSupport {
     }
 
     /// Profil der Beispielperson (nur Bildschirmfotos).
-    static let person = DinerProfile(goal: .lighter, restrictions: [.nuts], dislikes: [T("demo.mushrooms")])
+    static var person: DinerProfile { DinerProfile(goal: .lighter, restrictions: [.nuts], dislikes: [T("demo.mushrooms")]) }
 
     /// Vor der ersten Ansicht: Das Profil der Beispielperson ersetzt das eigene (`-seedDemo YES`).
     static func seedProfileIfRequested() {
@@ -98,6 +145,12 @@ enum ScreenshotSupport {
     /// (Hauptseite vor dem Essen). Ohne `-seedDemo` bleibt alles, wie es ist.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
+        // `-seedEmpty YES`: leere Seiten, auch wenn vorher Beispiele da waren.
+        if defaults.bool(forKey: "seedEmpty") {
+            try? context.deleteEach(Visit.self)
+            try? context.save()
+            badges.reset()
+        }
         guard defaults.bool(forKey: "seedDemo"), let data = DemoMenu.data,
               let trattoria = try? JSONDecoder().decode(MenuAnalysis.self, from: data).cleaned else { return }
         try? context.deleteEach(Visit.self)

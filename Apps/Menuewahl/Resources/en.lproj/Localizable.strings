@@ -149,7 +149,7 @@
 "waiter.allergy.fallback" = "I have an allergy: %@. Does this dish contain it?";
 "profile.section.dislikes" = "I don't like";
 "profile.dislikes.placeholder" = "e.g. coriander, mushrooms, olives";
-"profile.dislikes.footer" = "Separate with commas. I don't suggest dishes where this is recognisably the main ingredient.";
+"profile.dislikes.footer" = "Separate with commas. I don't suggest dishes where this is recognisably the main ingredient. Allergies belong under “Allergies and diet”.";
 "restriction.peanuts" = "No peanuts";
 "restriction.egg" = "No egg";
 "restriction.soy" = "No soy";
@@ -172,7 +172,7 @@
 "taste.question" = "Did you enjoy “%@”?";
 "taste.liked" = "Yes, again";
 "taste.disliked" = "Not really";
-"taste.footer" = "Menüwahl remembers this on your iPhone and suggests something similar next time, or not.";
+"taste.footer" = "Menüwahl remembers this on your iPhone and suggests something similar next time, or not. For that, the names of these dishes are sent to the AI service with your next analysis.";
 
 /* Entwurf „Der gedeckte Tisch“ */
 "common.next" = "Continue";
@@ -315,3 +315,26 @@
 "demo.cuisine.cafe" = "Café";
 "q.goal.pick" = "Tap your plate.";
 "common.back" = "Back";
+
+/* Eigene Prüfung, Sprache, Nachfragen (28.12.2026) */
+"avoid.usual" = "Usually contains: %@";
+"avoid.usual.animal" = "Usually made with animal ingredients that do not fit your diet";
+"waiter.diet.vegetarian" = "I am vegetarian. Does this dish contain meat or fish stock, gelatine, lard or fish sauce?";
+"waiter.diet.vegan" = "I am vegan. Does this dish contain milk, egg, honey, meat stock, gelatine or lard?";
+"result.diet.hint" = "Stock, gelatine, lard and animal rennet are often not on the menu. Please ask.";
+"result.codes.unknown" = "Codes %@ are not explained in the photo, please ask";
+"result.codes.some" = "The menu has codes without an explanation. Please ask, or photograph the page with the key as well.";
+"result.nofit.free" = "This menu does not count as a free analysis.";
+"result.read.free" = "Once per menu, the new photo does not count extra.";
+"scan.consent.note" = "Your goal, your allergies and diet, what you don’t like, your hunger, your note and the names of dishes you rated are sent along too.";
+"scan.off.title" = "Not possible at the moment";
+"scan.off.d" = "Menüwahl cannot analyse menus right now. Nothing was sent and nothing was counted. Your restaurants and your record still work.";
+"language.title" = "Language";
+"language.system" = "Same as iPhone";
+"language.footer" = "Applies right away throughout the app. Windows from the iPhone itself, such as the photo picker, follow the next time you open the app.";
+"profile.other.title" = "Another allergy";
+"profile.other.placeholder" = "e.g. kiwi, corn, garlic";
+"profile.other.footer" = "Separate with commas. The sentence for the staff always asks about it. Your entries are not translated.";
+"visit.other" = "Had something else";
+"visit.other.placeholder" = "Name of the dish";
+"visit.undo" = "Undo choice";

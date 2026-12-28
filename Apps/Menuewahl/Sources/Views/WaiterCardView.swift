@@ -135,8 +135,13 @@ struct WaiterCardView: View {
             if !card.question.isEmpty {
                 Text(spokenAttributes(card.question)).font(.system(size: frage, weight: .medium))
             }
-            if let own = card.ownQuestion {
+            if let fixed = card.fixedQuestion {
+                Text(spokenAttributes(fixed)).font(.system(size: frage, weight: .medium))
+            } else if let own = card.ownQuestion {
                 Text(own).font(.system(size: frage, weight: .medium))
+            }
+            if let diet = card.dietQuestion {
+                Text(spokenAttributes(diet.text)).font(.system(size: frage, weight: .medium))
             }
         }
         .multilineTextAlignment(.leading)
@@ -163,8 +168,14 @@ struct WaiterCardView: View {
             if !card.questionTranslation.isEmpty, card.questionTranslation != card.question {
                 Text(card.questionTranslation).font(.body)
             }
-            if !card.uncovered.isEmpty {
-                Label(T("waiter.uncovered", Restriction.list(card.uncovered)), systemImage: "exclamationmark.triangle")
+            if card.fixedQuestion != nil, let own = card.ownQuestion {
+                Text(own).font(.body)
+            }
+            if let own = card.dietQuestion?.own { Text(own).font(.body) }
+            // Ohne festen Satz in der Sprache der Karte bleibt alles Übrige unübersetzt; eigene Einträge übersetzt die App nie.
+            let offen = Restriction.list(card.fixedQuestion == nil ? card.uncovered : [], and: card.otherAllergies)
+            if !offen.isEmpty {
+                Label(T("waiter.uncovered", offen), systemImage: "exclamationmark.triangle")
                     .font(.body.weight(.semibold))
             }
         }
@@ -240,7 +251,7 @@ final class Speaker {
         synthesizer.stopSpeaking(at: .immediate)
         for part in parts {
             let utterance = AVSpeechUtterance(string: part.text)
-            let code = part.language ?? Locale.current.language.languageCode?.identifier ?? "de"
+            let code = part.language ?? AppLanguageChoice.current
             utterance.voice = AVSpeechSynthesisVoice(language: code)
             utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
             synthesizer.speak(utterance)

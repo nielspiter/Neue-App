@@ -5,13 +5,16 @@ import PhotoCore
 /// Bilanz: die letzten fünf gewählten Gerichte auf dem gedeckten Tisch, ein Tipp öffnet den Besuch, darunter dieselben als Zeilen; ein Haken heißt „passte gut“.
 struct RecordView: View {
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.heute) private var heute
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
     let onScan: () -> Void
 
-    private var recent: [Visit] { Array(MenuInsights.chosen(visits).prefix(5)) }
+    private var recent: [Visit] { Array(MenuInsights.rated(visits).prefix(5)) }
 
     var body: some View {
+        // Um Mitternacht neu zeichnen: aus „heute“ wird ein Datum.
+        let _ = heute
         let recent = self.recent
         let good = MenuInsights.goodChoices(visits)
         NavigationStack {
@@ -117,7 +120,7 @@ struct RecordView: View {
     private static func shortDay(_ date: Date) -> String {
         Calendar.current.isDate(date, inSameDayAs: CoreClock.now)
             ? T("date.today").lowercasedFirst
-            : date.formatted(.dateTime.day().month(.defaultDigits))
+            : date.formatted(Date.FormatStyle.dateTime.day().month(.defaultDigits).locale(AppLanguageChoice.locale))
     }
 }
 
@@ -135,7 +138,7 @@ struct PathView: View {
                     Speisezeile(name: T("record.good"), wert: "\(MenuInsights.goodChoices(visits))")
                     if let fit = MenuInsights.averageFit(visits) {
                         Speisezeile(name: T("record.fit"), wert: MenuInsights.fitWord(fit).lowercasedFirst)
-                        Speisezeile(name: T("record.top"), wert: MenuInsights.topPickShare(visits).formatted(.percent.precision(.fractionLength(0))))
+                        Speisezeile(name: T("record.top"), wert: MenuInsights.topPickShare(visits).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguageChoice.locale)))
                     }
                 }
                 RoadmapView(steps: milestones)

@@ -1,0 +1,189 @@
+{
+  "is_menu": true,
+  "restaurant": {
+    "name": "Trattoria da Lucia",
+    "cuisine": "Italiaans",
+    "menu_language": "it"
+  },
+  "currency": "EUR",
+  "top": [
+    {
+      "rank": 1,
+      "dish": "Boerenkoolsalade met ei en tomaat",
+      "original_name": "Insalata con uova",
+      "price": 13.5,
+      "fit_score": 91,
+      "why": "Veel boerenkool en tomaat, plus ei dat vult. Met de dressing apart bepaal je zelf hoeveel olie er op je bord komt.",
+      "tags": [
+        "Veel groente",
+        "Vegetarisch",
+        "Licht"
+      ],
+      "kcal_low": 340,
+      "kcal_high": 480,
+      "protein": "medium",
+      "order_tips": [
+        "Dressing apart",
+        "Liever geen broodmandje"
+      ],
+      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "De salade met ei, alstublieft, met de dressing apart.",
+      "watch_out": [],
+      "certainty": "medium",
+      "certainty_reason": "De kaart noemt de ingrediënten, maar niet de dressing.",
+      "contains": [
+        "egg",
+        "dairy"
+      ],
+      "short_name": "Boerenkoolsalade"
+    },
+    {
+      "rank": 2,
+      "dish": "Gegrilde kip met boerenkool en rijst",
+      "original_name": "Pollo alla griglia",
+      "price": 16.5,
+      "fit_score": 82,
+      "why": "Gegrilde kip levert veel eiwit, de boerenkool vult. Met weinig rijst en zonder het vel blijft het lichter.",
+      "tags": [
+        "Veel eiwit",
+        "Gegrild"
+      ],
+      "kcal_low": 520,
+      "kcal_high": 700,
+      "protein": "high",
+      "order_tips": [
+        "Weinig rijst vragen",
+        "Het vel laten liggen"
+      ],
+      "order_phrase": "Il pollo alla griglia, per favore, con poco riso.",
+      "order_phrase_translation": "De gegrilde kip, alstublieft, met weinig rijst.",
+      "watch_out": [
+        "mosterd in de marinade"
+      ],
+      "certainty": "medium",
+      "certainty_reason": "De kaart noemt de bereiding, maar niet de portie.",
+      "contains": [
+        "poultry",
+        "dairy",
+        "mustard"
+      ],
+      "short_name": "Gegrilde kip"
+    },
+    {
+      "rank": 3,
+      "dish": "Spaghetti met gehaktsaus",
+      "original_name": "Spaghetti al ragù",
+      "price": 13.9,
+      "fit_score": 72,
+      "why": "Als halve portie past pasta ook. De saus met rundvlees levert eiwit en vult.",
+      "tags": [
+        "Klassieker",
+        "Halve portie"
+      ],
+      "kcal_low": 420,
+      "kcal_high": 600,
+      "protein": "medium",
+      "order_tips": [
+        "Halve portie bestellen",
+        "Een salade erbij"
+      ],
+      "order_phrase": "Gli spaghetti al ragù, per favore, mezza porzione.",
+      "order_phrase_translation": "De spaghetti met gehaktsaus, alstublieft, een halve portie.",
+      "watch_out": [
+        "selderij in de saus"
+      ],
+      "certainty": "medium",
+      "certainty_reason": "De kaart zegt niet hoe groot de halve portie is.",
+      "contains": [
+        "gluten",
+        "meat",
+        "dairy",
+        "celery"
+      ],
+      "short_name": "Spaghetti gehakt"
+    }
+  ],
+  "avoid": [
+    {
+      "dish": "Risotto ai funghi",
+      "reason": "Paddenstoelen zijn hier het hoofdingrediënt."
+    },
+    {
+      "dish": "Lasagne al forno",
+      "reason": "Veel kaas, romige saus en pasta: zwaar en heel calorierijk."
+    },
+    {
+      "dish": "Fritto misto",
+      "reason": "Gefrituurd, dus veel olie."
+    }
+  ],
+  "allergen_note": "Op de kaart staan geen allergenen; ei, gluten, melk en selderij komen hier vaak voor.",
+  "dishes_read": [
+    "Bruschetta al pomodoro",
+    "Minestrone di verdure",
+    "Insalata con uova",
+    "Spaghetti al ragù",
+    "Lasagne al forno",
+    "Penne all’arrabbiata",
+    "Risotto ai funghi",
+    "Pollo alla griglia",
+    "Fritto misto",
+    "Saltimbocca alla romana",
+    "Tiramisù",
+    "Panna cotta"
+  ],
+  "allergy_question": "Ho un’allergia alla frutta a guscio. Ce n’è in questo piatto?",
+  "allergy_question_translation": "Ik ben allergisch voor noten. Zitten die in dit gerecht?",
+  "tip": "In Italiaanse restaurants zijn voorgerechten vaak groot genoeg voor een licht hoofdgerecht.",
+  "document_type": "menu",
+  "dish_fits": [
+    {
+      "name": "Bruschetta al pomodoro",
+      "fit": "ok"
+    },
+    {
+      "name": "Minestrone di verdure",
+      "fit": "good"
+    },
+    {
+      "name": "Insalata con uova",
+      "fit": "good"
+    },
+    {
+      "name": "Spaghetti al ragù",
+      "fit": "good"
+    },
+    {
+      "name": "Lasagne al forno",
+      "fit": "poor"
+    },
+    {
+      "name": "Penne all’arrabbiata",
+      "fit": "ok"
+    },
+    {
+      "name": "Risotto ai funghi",
+      "fit": "clash"
+    },
+    {
+      "name": "Pollo alla griglia",
+      "fit": "good"
+    },
+    {
+      "name": "Fritto misto",
+      "fit": "poor"
+    },
+    {
+      "name": "Saltimbocca alla romana",
+      "fit": "good"
+    },
+    {
+      "name": "Tiramisù",
+      "fit": "poor"
+    },
+    {
+      "name": "Panna cotta",
+      "fit": "poor"
+    }
+  ]
+}

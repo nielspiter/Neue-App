@@ -1,0 +1,340 @@
+"common.close" = "Sluiten";
+"common.save" = "Bewaren";
+"common.cancel" = "Annuleren";
+
+"tab.table" = "Aan tafel";
+"tab.places" = "Restaurants";
+"tab.record" = "Balans";
+"tab.profile" = "Ik";
+
+"q.welcome.title" = "Bestel wat bij je past.";
+"q.welcome.sub" = "Fotografeer de menukaart. Je krijgt drie gerechten en de zin om te bestellen.";
+"q.goal.title" = "Wat vind je belangrijk als je uit eten gaat?";
+"q.goal.sub" = "Menüwahl kiest op basis hiervan voor je. Je kunt het altijd wijzigen onder ‘Ik’.";
+"q.restrictions.title" = "Waar moet ik op letten?";
+"q.restrictions.sub" = "De gerechten worden hierop gesorteerd. Vraag het bij allergieën altijd aan het personeel.";
+"q.restrictions.none" = "Niets hiervan";
+"q.finish" = "Mijn eerste menukaart fotograferen";
+
+"goal.lighter" = "Lichter eten";
+"goal.lighter.sub" = "Vol raken met minder calorieën, bijvoorbeeld om af te vallen.";
+"goal.lighter.short" = "minder calorieën";
+"goal.muscle" = "Meer eiwit";
+"goal.muscle.sub" = "Veel eiwit en een goede portie, bijvoorbeeld voor spieropbouw.";
+"goal.muscle.short" = "voor spieropbouw";
+"goal.balanced" = "Evenwichtig genieten";
+"goal.balanced.sub" = "Goed eten zonder te overdrijven.";
+"goal.balanced.short" = "zonder overdrijven";
+
+"restriction.vegetarian" = "Vegetarisch";
+"restriction.vegan" = "Veganistisch";
+"restriction.gluten" = "Zonder gluten";
+"restriction.lactose" = "Zonder lactose";
+"restriction.nuts" = "Geen noten";
+"restriction.seafood" = "Geen vis, schaal- en schelpdieren";
+"restriction.pork" = "Geen varkensvlees";
+
+"hunger.light" = "Weinig";
+"hunger.normal" = "Normaal";
+"hunger.big" = "Veel honger";
+
+"scan.title" = "Menukaart";
+"scan.button" = "Menukaart fotograferen";
+"scan.tip.1" = "Houd de iPhone recht boven de kaart.";
+"scan.tip.2" = "Eén pagina per foto, de tekst moet goed leesbaar zijn.";
+"scan.tip.3" = "Direct daarna kun je meer pagina’s toevoegen.";
+"scan.step.1" = "Menukaart lezen …";
+"scan.step.2" = "Gerechten met je doel vergelijken …";
+"scan.step.3" = "Controleren waar je op wilt letten …";
+"scan.step.4" = "Je top 3 samenstellen …";
+"scan.describe" = "Optioneel: bijv. ‘Alleen voorgerechten’ of ‘Ik deel met iemand’";
+"scan.extra.page2" = "Nog een pagina";
+"scan.extra.page2.hint" = "Bijvoorbeeld de hoofdgerechten of de dagkaart.";
+"scan.extra.page3" = "Nog één pagina";
+"scan.extra.page3.hint" = "Bijvoorbeeld bijgerechten of desserts.";
+
+"result.avoid" = "Liever niet";
+"result.allergen.ask" = "Vraag het bij allergieën altijd aan het personeel.";
+"result.estimate" = "Geschiktheid en calorieën zijn grove schattingen op basis van de menukaart, geen voedingsadvies.";
+"result.rename.title" = "Hoe heet het restaurant?";
+"result.rename.placeholder" = "Naam van het restaurant";
+"result.none.title" = "Geen menukaart herkend";
+"result.none.body" = "Fotografeer de kaart recht en bij goed licht, zodat de gerechten leesbaar zijn.";
+"result.none.retake" = "Nieuwe foto";
+
+"dish.kcal.range" = "ca. %d–%d kcal";
+"dish.kcal.unknown" = "Calorieën onbekend";
+"dish.tips" = "Zo bestel je het";
+"dish.watch" = "Staat niet op de kaart, maar zit er vaak in: %@. Vraag het even na.";
+"dish.choose" = "Dit neem ik";
+"dish.chosen" = "Gekozen";
+
+"protein.low" = "Weinig eiwit";
+"protein.medium" = "Wat eiwit";
+"protein.high" = "Veel eiwit";
+
+"fit.great" = "Past heel goed";
+"fit.good" = "Past goed";
+"fit.ok" = "Gaat wel";
+"fit.low" = "Past nauwelijks";
+
+"waiter.speak" = "Voorlezen";
+"waiter.hint" = "Boven leest het personeel, onder lees jij.";
+
+"table.scan.title" = "Wat bestel je vandaag?";
+"table.scan.sub" = "Kies het bord dat bij je honger past.";
+"table.hunger" = "Hoeveel honger?";
+"table.open.title" = "Nog open: %@";
+
+"visit.notChosen" = "Wat heb je gegeten?";
+"visit.delete" = "Bezoek verwijderen";
+"visit.delete.confirm" = "Dit bezoek echt verwijderen?";
+
+"places.empty.title" = "Nog geen restaurants";
+"places.empty.body" = "Fotografeer je eerste menukaart. Hier zie je dan waar je was en wat je nam.";
+"places.unnamed" = "Zonder naam";
+"place.unknown" = "Restaurant";
+"place.stat.visits" = "Bezoeken";
+"place.stat.fit" = "Gem. geschiktheid";
+
+"record.fit" = "Gem. geschiktheid van je keuzes";
+"record.fit.empty" = "Kies een gerecht, dan zie je hier hoe goed het bij je doel past.";
+"record.places" = "Restaurants";
+"record.good" = "Goede keuzes";
+"record.top" = "Nr. 1 genomen";
+"record.path" = "Jouw weg";
+"record.badges" = "Badges";
+
+"path.first" = "Eerste menukaart";
+"path.first.d" = "Fotografeer een menukaart en bekijk je top 3.";
+"path.pick" = "Eerste keuze";
+"path.pick.d" = "Bestel een gerecht of voeg het later toe onder Restaurants.";
+"path.waiter" = "Bestelkaart gebruiken";
+"path.waiter.d" = "Laat de zin aan tafel zien, extra handig op vakantie.";
+"path.places" = "Drie restaurants";
+"path.places.d" = "Probeer Menüwahl in drie verschillende restaurants.";
+"path.good" = "Tien goede beslissingen";
+"path.good.d" = "Tien keer een gerecht dat goed bij je doel past.";
+
+"badge.first_menu" = "Eerste kaart";
+"badge.first_menu.d" = "De eerste menukaart geanalyseerd.";
+"badge.first_pick" = "Besloten";
+"badge.first_pick.d" = "Het eerste gerecht gekozen.";
+"badge.waiter" = "Duidelijk besteld";
+"badge.waiter.d" = "De bestelkaart aan tafel laten zien.";
+"badge.places_3" = "Nieuwsgierig";
+"badge.places_3.d" = "In drie restaurants gekozen.";
+"badge.places_10" = "Overal stamgast";
+"badge.places_10.d" = "Tien verschillende restaurants.";
+"badge.fit_10" = "In de roos";
+"badge.fit_10.d" = "Tien gerechten die goed bij je doel passen.";
+"badge.abroad" = "Wereldreiziger";
+"badge.abroad.d" = "Een menukaart in een andere taal gelezen.";
+
+"paywall.headline" = "Elke menukaart, zo vaak je wilt";
+"paywall.sub" = "Je drie gratis menukaarten zijn op. Met Premium is er geen limiet.";
+"paywall.b.scans" = "Menukaarten analyseren";
+
+"profile.section.goal" = "Jouw doel";
+"profile.restrictions.footer" = "Geldt vanaf de volgende menukaart. Vraag het bij allergieën toch altijd aan het personeel.";
+
+/* Runde 1 (Soll-Konzept) */
+"heaviness.light" = "Vrij licht";
+"heaviness.medium" = "Middelzwaar";
+"heaviness.heavy" = "Vrij zwaar";
+"certainty.high" = "Goed in te schatten";
+"certainty.medium" = "Ongeveer in te schatten";
+"certainty.low" = "Moeilijk in te schatten";
+"result.read.wrong" = "Klopt het niet? Kaart opnieuw fotograferen";
+"waiter.allergy.fallback" = "Ik ben allergisch voor: %@. Zit dat in dit gerecht?";
+"profile.section.dislikes" = "Lust ik niet";
+"profile.dislikes.placeholder" = "bijv. koriander, paddenstoelen, olijven";
+"profile.dislikes.footer" = "Scheid met komma’s. Gerechten waarvan dit duidelijk het hoofdingrediënt is, stel ik niet voor. Allergieën horen bij ‘Allergieën en voeding’.";
+"restriction.peanuts" = "Geen pinda’s";
+"restriction.egg" = "Geen ei";
+"restriction.soy" = "Geen soja";
+"restriction.sesame" = "Geen sesam";
+"restriction.celery" = "Geen selderij";
+"restriction.mustard" = "Geen mosterd";
+"restriction.lupin" = "Geen lupine";
+"restriction.sulphites" = "Geen sulfieten";
+"avoid.restriction" = "Past niet bij je beperkingen";
+"avoid.dislike" = "Hoofdingrediënt %@: staat bij jou onder ‘Lust ik niet’";
+
+/* Alle Gerichte nach Passung */
+"allDishes.top" = "Jouw top 3";
+"allDishes.good" = "Past goed";
+"allDishes.ok" = "Kan";
+"allDishes.poor" = "Past minder";
+"allDishes.clash" = "Past niet bij je gegevens";
+
+/* Hat es geschmeckt? */
+"taste.question" = "Was ‘%@’ lekker?";
+"taste.liked" = "Ja, graag weer";
+"taste.disliked" = "Niet echt";
+"taste.footer" = "Menüwahl onthoudt dit op je iPhone en stelt de volgende keer iets vergelijkbaars voor, of juist niet. Daarvoor gaan de namen van deze gerechten bij je volgende analyse mee naar de AI-dienst.";
+
+/* Entwurf „Der gedeckte Tisch“ */
+"common.next" = "Verder";
+
+"example.label" = "Voorbeeld";
+"example.a11y" = "Voorbeeld: uit de foto van een Italiaanse menukaart komt een kant-en-klare zin om te bestellen.";
+
+"welcome.example" = "De bruschetta, alstublieft.";
+
+"paywall.example" = "De spaghetti, alstublieft.";
+"paywall.sub.open" = "Drie menukaarten zijn gratis. Met Premium is er geen limiet.";
+"paywall.year" = "Jaarlijks";
+"paywall.month" = "Maandelijks";
+"paywall.perYear" = "%@ per jaar";
+"paywall.perMonth" = "%@ per maand";
+"paywall.inMonth" = "%@ per maand";
+"paywall.trial" = "%d dagen gratis";
+"paywall.trial.none" = "zonder gratis dagen";
+"paywall.cta.trial" = "%d dagen gratis proberen";
+"paywall.cta.start" = "Abonnement starten";
+"paywall.terms" = "Voorwaarden";
+"paywall.terms.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt automatisch verlengd tot je opzegt in de iPhone-instellingen, uiterlijk 24 uur voor het einde.";
+"paywall.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd tot je opzegt in de iPhone-instellingen, uiterlijk 24 uur voor het einde.";
+"paywall.reminder" = "Herinnering op dag %d.";
+"paywall.reminder.ask" = "Herinnering op dag %d als je meldingen toestaat.";
+
+"q.welcome.free" = "Drie menukaarten gratis, zonder account.";
+
+"hunger.big.short" = "Veel";
+
+"profile.without" = "zonder %@";
+"profile.rather" = "liever zonder %@";
+"profile.title" = "Zo eet je graag";
+"profile.sub" = "Menüwahl kiest op basis hiervan voor je.";
+"profile.row.goal" = "Doel wijzigen";
+"profile.row.restrictions" = "Allergieën en voeding";
+"profile.row.premium" = "Premium";
+"profile.row.privacy" = "Gegevens en privacy";
+"profile.row.help" = "Hulp";
+"profile.premium.on" = "actief";
+"profile.premium.free" = "nog %d gratis";
+"profile.ask" = "Vraag het bij allergieën altijd aan het personeel.";
+
+"table.hunger.a11y" = "Honger: %@";
+"table.edit" = "Wijzigen";
+"table.last" = "Laatst bij %@";
+"table.free.none" = "Premium: menukaarten zonder limiet";
+"table.free.one" = "Nog 1 menukaart gratis";
+"table.free.many" = "Nog %d menukaarten gratis";
+
+"scan.button.short" = "Fotograferen";
+
+"waiter.title" = "Leg de iPhone op tafel.";
+"waiter.hint.straight" = "Laat het bovenste deel aan het personeel zien.";
+"waiter.turn" = "Draaien";
+"waiter.turn.hint" = "Draait het bovenste deel naar jou of naar het personeel.";
+"waiter.saved" = "Bewaard onder Restaurants";
+"waiter.uncovered" = "Niet vertaald, vraag zelf: %@";
+
+"result.bestToday" = "Past vandaag het best";
+"result.alternative" = "Past ook";
+"result.all" = "Alle %d gerechten bekijken";
+"result.all.title" = "%d gerechten gelezen";
+"result.sentence" = "Zin om te bestellen tonen";
+"result.sentence.short" = "Zin tonen";
+"result.photo" = "Foto van de kaart";
+"result.unclear" = "Onduidelijk bij alle gerechten, vraag naar: %@";
+"result.nofit.title" = "Hier past niets bij je gegevens";
+"result.nofit.body" = "De kaart is gelezen. Maar de voorstellen bevatten iets wat je vermijdt. Vraag het personeel of de keuken iets kan aanpassen, of fotografeer een andere pagina.";
+
+"dish.tip" = "Tip: %@.";
+"dish.more" = "Meer hierover";
+"dish.less" = "Minder";
+
+"date.today" = "Vandaag";
+"date.yesterday" = "Gisteren";
+
+"record.empty.title" = "Nog niets gekozen";
+"record.title.single.good" = "Je laatste gerecht paste goed";
+"record.title.single.bad" = "Je laatste gerecht paste niet zo goed";
+"record.title.none" = "Geen van je laatste %d gerechten paste goed";
+"record.title.one" = "1 van je laatste %d gerechten paste goed";
+"record.title.many" = "%d van je laatste %d gerechten pasten goed";
+"record.note" = "Het gaat om wat je koos. Geschiktheid is een grove schatting op basis van de menukaart, geen voedingsadvies.";
+"record.of" = "%d van %d";
+
+"badge.done" = "Behaald";
+"badge.open" = "Nog open";
+
+"places.legend" = "Dit had je de laatste keer.";
+"places.when" = "%@, %d bezoeken";
+
+"place.favourite" = "Het vaakst gekozen";
+
+"visit.liked" = "%@, graag weer";
+
+"restriction.short.vegetarian" = "vegetarisch";
+"restriction.short.vegan" = "veganistisch";
+"restriction.short.gluten" = "gluten";
+"restriction.short.lactose" = "lactose";
+"restriction.short.nuts" = "noten";
+"restriction.short.peanuts" = "pinda’s";
+"restriction.short.seafood" = "vis, schaal- en schelpdieren";
+"restriction.short.egg" = "ei";
+"restriction.short.soy" = "soja";
+"restriction.short.sesame" = "sesam";
+"restriction.short.celery" = "selderij";
+"restriction.short.mustard" = "mosterd";
+"restriction.short.lupin" = "lupine";
+"restriction.short.sulphites" = "sulfieten";
+"restriction.short.pork" = "varkensvlees";
+
+"demo.mushrooms" = "paddenstoelen";
+"demo.chickenburger" = "Kipburger";
+"demo.veggieburger" = "Groenteburger";
+"demo.cuisine.vietnamese" = "Vietnamees";
+"demo.cuisine.burger" = "Burgers";
+
+/* Beispielbilder von Speisen */
+"result.ask" = "%@ onduidelijk bij alle gerechten: vraag het";
+"result.verdict" = "%1$@, maar vraag eerst: %2$@ onduidelijk bij alle gerechten";
+"result.verdict.weak" = "%1$@. Vraag voor je bestelt: %2$@ onduidelijk bij alle gerechten";
+"bild.schild" = "Voorbeeldfoto";
+"bild.hinweis" = "De foto’s zijn voorbeelden, geen foto’s uit het restaurant.";
+"bild.a11y" = "Voorbeeldfoto, geen foto uit dit restaurant: %@";
+"bild.falafel" = "falafel, rodekool, rijst, uien, sesam, lichte saus";
+"bild.ragu" = "spaghetti, gehaktsaus met tomaat, kaas";
+"bild.chicken-avocado" = "kip, rode rijst, mais, avocado, tomaat, rodekool";
+"bild.chicken" = "kip, boerenkool, tomaat, feta, uien, pompoenpitten, rijst";
+"bild.kale-egg" = "boerenkool, ei, tomaat, feta, uien, pompoenpitten";
+"bild.fried-rice" = "gebakken rijst, spiegelei, erwten, wortel, mais, paprika";
+"bild.fried-eggs" = "spiegeleieren, champignons, peterselie";
+"bild.curry" = "kikkererwten, tomaat, koriander, rijst";
+"bild.bruschetta" = "brood, tomaat, olijven, basilicum";
+"bild.halloumi" = "halloumi, tomaat, komkommer, uien, peterselie";
+"demo.falafel" = "Falafel met rijst";
+"demo.chicken" = "Kip en avocado";
+"demo.friedrice" = "Rijst met ei";
+"demo.cuisine.levant" = "Levantijns";
+"demo.cuisine.cafe" = "Café";
+"q.goal.pick" = "Tik op je bord.";
+"common.back" = "Terug";
+
+/* Eigene Prüfung, Sprache, Nachfragen (28.12.2026) */
+"avoid.usual" = "Bevat meestal: %@";
+"avoid.usual.animal" = "Meestal met dierlijke ingrediënten die niet bij je voeding passen";
+"waiter.diet.vegetarian" = "Ik eet vegetarisch. Zit er vlees- of visbouillon, gelatine, reuzel of vissaus in dit gerecht?";
+"waiter.diet.vegan" = "Ik eet veganistisch. Zit er melk, ei, honing, vleesbouillon, gelatine of reuzel in dit gerecht?";
+"result.diet.hint" = "Bouillon, gelatine, reuzel en dierlijk stremsel staan vaak niet op de kaart. Vraag het even na.";
+"result.codes.unknown" = "Codes %@ niet uitgelegd op de foto, vraag het";
+"result.codes.some" = "Op de kaart staan codes zonder uitleg. Vraag het, of fotografeer ook de pagina met de legenda.";
+"result.nofit.free" = "Deze kaart telt niet als gratis analyse.";
+"result.read.free" = "Eén keer per kaart telt de nieuwe foto niet extra.";
+"scan.consent.note" = "Ook je doel, je allergieën en je voeding, wat je niet lust, je honger, je notitie en de namen van gerechten die je hebt beoordeeld, worden meegestuurd.";
+"scan.off.title" = "Op dit moment niet mogelijk";
+"scan.off.d" = "Menüwahl kan nu geen menukaarten analyseren. Er is niets verstuurd en niets geteld. Je restaurants en je balans blijven werken.";
+"language.title" = "Taal";
+"language.system" = "Zoals de iPhone";
+"language.footer" = "Geldt meteen in de hele app. Vensters van de iPhone zelf, zoals de fotokiezer, volgen de volgende keer dat je de app opent.";
+"profile.other.title" = "Andere allergie";
+"profile.other.placeholder" = "bijv. kiwi, mais, knoflook";
+"profile.other.footer" = "Scheid met komma’s. De zin voor het personeel vraagt er altijd naar. Wat je typt, wordt niet vertaald.";
+"visit.other" = "Iets anders gegeten";
+"visit.other.placeholder" = "Naam van het gerecht";
+"visit.undo" = "Keuze ongedaan maken";

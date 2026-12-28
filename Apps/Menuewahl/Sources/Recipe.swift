@@ -60,14 +60,16 @@ enum AppRecipe {
         showsMedicalDisclaimer: true
     )
 
-    static let paywall = PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: nil,
-        benefits: [PaywallBenefit(systemImage: "menucard", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞")],
-        symbol: "menucard"
-    )
+    static var paywall: PaywallContent {
+        PaywallContent(
+            headline: T("paywall.headline"),
+            subheadline: nil,
+            benefits: [PaywallBenefit(systemImage: "menucard", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞")],
+            symbol: "menucard"
+        )
+    }
 
-    static func scanConfig(answers: OnboardingAnswers, hunger: Hunger, taste: [String: String] = [:]) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, hunger: Hunger, taste: [String: String] = [:], isRepeat: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -77,11 +79,17 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.page2"), hint: T("scan.extra.page2.hint")),
                 ExtraShot(title: T("scan.extra.page3"), hint: T("scan.extra.page3.hint"))
             ],
+            // Die Zustimmung nennt alles, was außer den Fotos mitgeht (Datenblatt in APP.md).
+            consentNote: T("scan.consent.note"),
+            // Dieselbe Karte noch einmal: startet auch nach der letzten Gratis-Auswertung.
+            isFreeOfCharge: isRepeat,
+            // Kürzel und Legenden sind klein gedruckt.
+            sendsFineDetail: true,
             context: { DinerProfile(answers: answers).context(hunger: hunger).merging(taste) { current, _ in current } }
         )
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_menu", title: T("badge.first_menu"), detail: T("badge.first_menu.d"), systemImage: "menucard"),
         Badge(id: "first_pick", title: T("badge.first_pick"), detail: T("badge.first_pick.d"), systemImage: "hand.point.up.left"),
         Badge(id: "waiter", title: T("badge.waiter"), detail: T("badge.waiter.d"), systemImage: "text.bubble"),
@@ -89,7 +97,7 @@ enum AppRecipe {
         Badge(id: "places_10", title: T("badge.places_10"), detail: T("badge.places_10.d"), systemImage: "map"),
         Badge(id: "fit_10", title: T("badge.fit_10"), detail: T("badge.fit_10.d"), systemImage: "target"),
         Badge(id: "abroad", title: T("badge.abroad"), detail: T("badge.abroad.d"), systemImage: "globe.europe.africa")
-    ]
+    ] }
 
     /// Nach der Begrüßung (`WelcomeView`) und dem Ziel (`GoalWelcomeView`): worauf geachtet werden soll.
     static var questions: [OnboardingQuestion] {

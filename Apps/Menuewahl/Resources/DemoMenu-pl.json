@@ -1,0 +1,189 @@
+{
+  "is_menu": true,
+  "restaurant": {
+    "name": "Trattoria da Lucia",
+    "cuisine": "Włoska",
+    "menu_language": "it"
+  },
+  "currency": "EUR",
+  "top": [
+    {
+      "rank": 1,
+      "dish": "Sałatka z jarmużu z jajkiem i pomidorami",
+      "original_name": "Insalata con uova",
+      "price": 13.5,
+      "fit_score": 91,
+      "why": "Dużo jarmużu i pomidorów, do tego sycące jajko. Gdy sos jest osobno, decydujesz, ile oliwy trafi na talerz.",
+      "tags": [
+        "Dużo warzyw",
+        "Wegetariańskie",
+        "Lekkie"
+      ],
+      "kcal_low": 340,
+      "kcal_high": 480,
+      "protein": "medium",
+      "order_tips": [
+        "Sos osobno",
+        "Lepiej bez koszyka z pieczywem"
+      ],
+      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "Poproszę sałatkę z jajkiem, sos osobno.",
+      "watch_out": [],
+      "certainty": "medium",
+      "certainty_reason": "Menu podaje składniki, ale nie sos.",
+      "contains": [
+        "egg",
+        "dairy"
+      ],
+      "short_name": "Sałatka z jarmużu"
+    },
+    {
+      "rank": 2,
+      "dish": "Grillowany kurczak z jarmużem i ryżem",
+      "original_name": "Pollo alla griglia",
+      "price": 16.5,
+      "fit_score": 82,
+      "why": "Grillowany kurczak daje dużo białka, a jarmuż syci. Z małą porcją ryżu i bez skóry jest lżej.",
+      "tags": [
+        "Dużo białka",
+        "Z grilla"
+      ],
+      "kcal_low": 520,
+      "kcal_high": 700,
+      "protein": "high",
+      "order_tips": [
+        "Poprosić o mało ryżu",
+        "Zostawić skórę"
+      ],
+      "order_phrase": "Il pollo alla griglia, per favore, con poco riso.",
+      "order_phrase_translation": "Poproszę grillowanego kurczaka z małą porcją ryżu.",
+      "watch_out": [
+        "gorczyca w marynacie"
+      ],
+      "certainty": "medium",
+      "certainty_reason": "Menu podaje sposób przygotowania, ale nie wielkość porcji.",
+      "contains": [
+        "poultry",
+        "dairy",
+        "mustard"
+      ],
+      "short_name": "Grillowany kurczak"
+    },
+    {
+      "rank": 3,
+      "dish": "Spaghetti z sosem mięsnym",
+      "original_name": "Spaghetti al ragù",
+      "price": 13.9,
+      "fit_score": 72,
+      "why": "W połowie porcji makaron też pasuje. Sos z wołowiną daje białko i syci.",
+      "tags": [
+        "Klasyk",
+        "Pół porcji"
+      ],
+      "kcal_low": 420,
+      "kcal_high": 600,
+      "protein": "medium",
+      "order_tips": [
+        "Zamówić pół porcji",
+        "Do tego sałatka"
+      ],
+      "order_phrase": "Gli spaghetti al ragù, per favore, mezza porzione.",
+      "order_phrase_translation": "Poproszę spaghetti z sosem mięsnym, pół porcji.",
+      "watch_out": [
+        "seler w sosie"
+      ],
+      "certainty": "medium",
+      "certainty_reason": "Menu nie mówi, jak duże jest pół porcji.",
+      "contains": [
+        "gluten",
+        "meat",
+        "dairy",
+        "celery"
+      ],
+      "short_name": "Spaghetti z mięsem"
+    }
+  ],
+  "avoid": [
+    {
+      "dish": "Risotto ai funghi",
+      "reason": "Grzyby są tu głównym składnikiem."
+    },
+    {
+      "dish": "Lasagne al forno",
+      "reason": "Dużo sera, kremowy sos i makaron: ciężkie i bardzo kaloryczne."
+    },
+    {
+      "dish": "Fritto misto",
+      "reason": "Smażone w głębokim tłuszczu, więc dużo oleju."
+    }
+  ],
+  "allergen_note": "Menu nie podaje alergenów; często występują tu jajka, gluten, mleko i seler.",
+  "dishes_read": [
+    "Bruschetta al pomodoro",
+    "Minestrone di verdure",
+    "Insalata con uova",
+    "Spaghetti al ragù",
+    "Lasagne al forno",
+    "Penne all’arrabbiata",
+    "Risotto ai funghi",
+    "Pollo alla griglia",
+    "Fritto misto",
+    "Saltimbocca alla romana",
+    "Tiramisù",
+    "Panna cotta"
+  ],
+  "allergy_question": "Ho un’allergia alla frutta a guscio. Ce n’è in questo piatto?",
+  "allergy_question_translation": "Mam alergię na orzechy. Czy są w tym daniu?",
+  "tip": "We włoskich restauracjach przystawka często wystarcza jako lekkie danie główne.",
+  "document_type": "menu",
+  "dish_fits": [
+    {
+      "name": "Bruschetta al pomodoro",
+      "fit": "ok"
+    },
+    {
+      "name": "Minestrone di verdure",
+      "fit": "good"
+    },
+    {
+      "name": "Insalata con uova",
+      "fit": "good"
+    },
+    {
+      "name": "Spaghetti al ragù",
+      "fit": "good"
+    },
+    {
+      "name": "Lasagne al forno",
+      "fit": "poor"
+    },
+    {
+      "name": "Penne all’arrabbiata",
+      "fit": "ok"
+    },
+    {
+      "name": "Risotto ai funghi",
+      "fit": "clash"
+    },
+    {
+      "name": "Pollo alla griglia",
+      "fit": "good"
+    },
+    {
+      "name": "Fritto misto",
+      "fit": "poor"
+    },
+    {
+      "name": "Saltimbocca alla romana",
+      "fit": "good"
+    },
+    {
+      "name": "Tiramisù",
+      "fit": "poor"
+    },
+    {
+      "name": "Panna cotta",
+      "fit": "poor"
+    }
+  ]
+}

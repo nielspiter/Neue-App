@@ -6,6 +6,9 @@ import PhotoCore
 struct PlacesView: View {
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
+    /// Nur Bildschirmfotos (`-startTab places -shotVisit YES`): letzter Besuch gleich offen.
+    @State private var shotVisit = false
+    @State private var shotShown = false
     let onScan: () -> Void
 
     private var places: [PlaceSummary] { MenuInsights.places(visits) }
@@ -28,7 +31,15 @@ struct PlacesView: View {
             .weicheUnterkante()
             .seitengrund()
             .toolbar(.hidden, for: .navigationBar)
-            .onAppear { profile = DinerProfile(answers: OnboardingStore.load()) }
+            .navigationDestination(isPresented: $shotVisit) {
+                if let visit = visits.first { VisitDetailView(visit: visit) }
+            }
+            .onAppear {
+                profile = DinerProfile(answers: OnboardingStore.load())
+                guard !shotShown else { return }
+                shotShown = true
+                shotVisit = UserDefaults.standard.bool(forKey: "shotVisit")
+            }
         }
     }
 
@@ -87,6 +98,7 @@ struct PlacesView: View {
 
 /// Das letzte Restaurant: Name, Tag und Gericht, darunter der Platz mit dem Teller von dort. Der Hinweis zum Bild steht unten auf der Seite.
 private struct GedeckterPlatz: View {
+    @Environment(\.heute) private var heute
     let place: PlaceSummary
     let visits: [Visit]
     let profile: DinerProfile
@@ -95,7 +107,7 @@ private struct GedeckterPlatz: View {
     private var gewaehlt: Visit? { visits.first { $0.chosenRank != nil } }
 
     private var when: String {
-        let day = MenuInsights.dayText(place.lastVisit)
+        let day = MenuInsights.dayText(place.lastVisit, now: max(heute ?? .distantPast, CoreClock.now))
         return visits.count > 1 ? T("places.when", day, visits.count) : day
     }
 
@@ -140,6 +152,7 @@ private struct GedeckterPlatz: View {
 
 /// Zeile für einen Besuch: Teller, Name und Tag, darunter das Gericht.
 struct BesuchZeile: View {
+    @Environment(\.heute) private var heute
     @Environment(\.dynamicTypeSize) private var schriftgrad
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
     let title: String
@@ -182,7 +195,7 @@ struct BesuchZeile: View {
     }
 
     private var name: some View { Text(title).fontWeight(.semibold).foregroundStyle(Farbe.tinte) }
-    private var day: some View { Text(MenuInsights.dayText(visit.date)).font(.subheadline).foregroundStyle(Farbe.neben) }
+    private var day: some View { Text(MenuInsights.dayText(visit.date, now: max(heute ?? .distantPast, CoreClock.now))).font(.subheadline).foregroundStyle(Farbe.neben) }
 }
 
 /// Ein Restaurant: Lieblingsgericht, Zahlen und alle Besuche.
@@ -215,7 +228,7 @@ struct PlaceDetailView: View {
                 ForEach(visits) { visit in
                     Haarlinie()
                     NavigationLink { VisitDetailView(visit: visit) } label: {
-                        BesuchZeile(title: visit.date.formatted(date: .omitted, time: .shortened), visit: visit)
+                        BesuchZeile(title: visit.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale)), visit: visit)
                     }
                     .buttonStyle(.plain)
                 }
@@ -266,7 +279,10 @@ struct VisitDetailView: View {
     @State private var showsPhoto = false
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
 
-    private var photo: UIImage? { visit.photo.flatMap(UIImage.init(data:)) }
+    @State private var otherShown = false
+    @State private var otherDraft = ""
+
+    private var photos: [UIImage] { visit.photos.compactMap(UIImage.init(data:)) }
 
     var body: some View {
         ScrollView {
@@ -274,12 +290,12 @@ struct VisitDetailView: View {
                 Button {
                     nameDraft = visit.restaurantName
                     renaming = true
-                } label: { Seitentitel(titel: visit.displayName, satz: visit.date.formatted(date: .complete, time: .shortened)) }
+                } label: { Seitentitel(titel: visit.displayName, satz: visit.date.formatted(Date.FormatStyle(date: .complete, time: .shortened, locale: AppLanguageChoice.locale))) }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("result.rename.title"))
                 if let analysis = visit.analysis, !analysis.top.isEmpty { choice(analysis) }
                 if !visit.chosenDish.isEmpty { taste }
-                if photo != nil {
+                if visit.photo != nil {
                     Button(T("result.photo")) { showsPhoto = true }.buttonStyle(.secondary)
                 }
                 Text(T("result.estimate")).font(.subheadline).foregroundStyle(Farbe.neben)
@@ -295,18 +311,28 @@ struct VisitDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .onAppear {
-            selectedRank = visit.chosenRank ?? 1
+            selectedRank = max(visit.chosenRank ?? 1, 1)
             profile = DinerProfile(answers: OnboardingStore.load())
         }
         .fullScreenCover(item: $orderCard) { card in
             WaiterCardView(card: card) { orderCard = nil }
         }
         .sheet(isPresented: $showsPhoto) {
-            if let photo { KartenfotoView(image: photo) }
+            KartenfotoView(images: photos)
         }
         .restaurantUmbenennen($renaming, name: $nameDraft) {
             visit.restaurantName = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
             save()
+        }
+        .alert(T("visit.other"), isPresented: $otherShown) {
+            TextField(T("visit.other.placeholder"), text: $otherDraft)
+            Button(T("common.save")) {
+                let name = otherDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !name.isEmpty else { return }
+                visit.chooseOther(String(name.prefix(80)))
+                save()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
         }
         .confirmationDialog(T("visit.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("visit.delete"), role: .destructive, action: delete)
@@ -315,7 +341,7 @@ struct VisitDetailView: View {
 
     private func choice(_ analysis: MenuAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            GerichteListe(analysis: analysis, allergies: profile.allergies, selectedRank: $selectedRank)
+            GerichteListe(analysis: analysis, profile: profile, selectedRank: $selectedRank)
             if let dish = analysis.top.first(where: { $0.rank == selectedRank }) {
                 if visit.chosenRank == dish.rank {
                     Label(T("dish.chosen"), systemImage: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
@@ -325,8 +351,24 @@ struct VisitDetailView: View {
                     Button(T("result.sentence")) { showWaiter(dish) }.buttonStyle(.secondary)
                 }
             }
+            // Der Satz allein ist noch keine Wahl für immer: zurücknehmen oder etwas anderes eintragen.
+            VStack(alignment: .leading, spacing: 0) {
+                if visit.chosenRank == 0 { Speisezeile(name: visit.chosenDish, wert: T("dish.chosen")).padding(.vertical, 10) }
+                Button {
+                    otherDraft = visit.chosenRank == 0 ? visit.chosenDish : ""
+                    otherShown = true
+                } label: { Zeile(titel: T("visit.other"), pfeil: false) }
+                if visit.chosenRank != nil {
+                    Haarlinie()
+                    Button {
+                        visit.clearChoice()
+                        save()
+                    } label: { Zeile(titel: T("visit.undo"), pfeil: false) }
+                }
+            }
+            .buttonStyle(.plain)
             if !analysis.dishesRead.isEmpty {
-                NavigationLink { AllDishesView(analysis: analysis, photo: nil, onRetake: nil) } label: { Zeile(titel: T("result.all", analysis.dishesRead.count)) }
+                NavigationLink { AllDishesView(analysis: analysis, profile: profile, photos: [], onRetake: nil) } label: { Zeile(titel: T("result.all", analysis.dishesRead.count)) }
                     .buttonStyle(.plain)
             }
         }
@@ -375,7 +417,7 @@ struct VisitDetailView: View {
         visit.usedWaiterCard = true
         if visit.chosenRank == nil { visit.choose(dish) }
         save()
-        orderCard = visit.orderCard(for: dish, allergies: profile.allergies)
+        orderCard = visit.orderCard(for: dish, allergies: profile.allergies, otherAllergies: profile.otherAllergies, diet: profile.diet)
     }
 
     private func save() {

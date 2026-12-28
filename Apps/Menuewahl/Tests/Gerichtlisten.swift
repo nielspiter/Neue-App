@@ -3,12 +3,12 @@ import Foundation
 /// Gerichtlisten für die eigene Prüfung am Gerät. Aufbau je Zeile: Gericht | Sprache | Kennung | Zutat im Namen sichtbar (j/n).
 /// Die eigene Liste und die harmlosen Gerichte wurden geschrieben, bevor es die Wortlisten gab.
 enum Gerichtlisten {
-    struct Eintrag { let gericht, sprache, kennung: String }
+    struct Eintrag { let gericht, kennung: String }
 
     static func lies(_ text: String) -> [Eintrag] {
         text.split(separator: "\n").map { zeile in
             let teile = zeile.split(separator: "|").map(String.init)
-            return Eintrag(gericht: teile[0], sprache: teile[1], kennung: teile[2])
+            return Eintrag(gericht: teile[0], kennung: teile.count > 2 ? teile[2] : teile[1])
         }
     }
 
@@ -205,6 +205,91 @@ Placki ziemniaczane|pl|egg|n
 Tort orzechowy|pl|tree_nuts|j
 """
 
+    /// Gegenprobe: 80 weitere Gerichte, erst nach den Wortlisten geschrieben. Beim ersten Lauf fand die Prüfung 61 von 80; die Lücken sind seitdem
+    /// ergänzt. So viel fehlt also ungefähr bei Gerichten, die niemand vorher ausprobiert hat.
+    static let gegenprobe = """
+Gebackener Camembert mit Preiselbeeren|dairy
+Backfisch im Brötchen|fish
+Schweinelendchen in Pilzrahm|dairy
+Germknödel mit Mohn|gluten
+Topfenstrudel|gluten
+Zanderfilet auf Blattspinat|fish
+Nussstrudel|tree_nuts
+Eiernockerl mit Salat|egg
+Leberkässemmel|gluten
+Szegediner Gulasch|dairy
+Tiroler Gröstl mit Spiegelei|egg
+Rinderfilet mit Pfefferrahmsauce|dairy
+Semmelknödel mit Schwammerlsoße|egg
+Lobster roll|seafood
+Fish tacos|fish
+Mac and cheese|dairy
+Sticky toffee pudding|gluten
+Chicken pot pie|gluten
+Beef and ale pie|gluten
+Cobb salad|egg
+Key lime pie|dairy
+Peanut butter cookies|peanuts
+Honey mustard chicken|mustard
+Crab cakes|egg
+Sesame chicken|sesame
+Smoked salmon blinis|gluten
+Blanquette de veau à l'ancienne|dairy
+Tarte au citron meringuée|egg
+Filet de bar au beurre blanc|dairy
+Magret de canard, sauce aux noisettes|tree_nuts
+Œufs mayonnaise|egg
+Rillettes de saumon|fish
+Moules marinières|sulphites
+Brandade de morue|fish
+Salade de poulpe|seafood
+Merluza a la romana|egg
+Bacalao al pil pil|fish
+Calamares a la romana|gluten
+Tortilla de patatas|egg
+Arroz con bogavante|seafood
+Helado de turrón|tree_nuts
+Chipirones en su tinta|seafood
+Leche frita|gluten
+Pulpo a feira|seafood
+Vitello tonnato con capperi|egg
+Linguine alle vongole|seafood
+Parmigiana di melanzane|dairy
+Strozzapreti al pesto di noci|tree_nuts
+Tortelli di zucca|gluten
+Sarde in saor|fish
+Baccalà mantecato|fish
+Supplì al telefono|gluten
+Affogato al caffè|dairy
+Bolinhos de bacalhau|egg
+Polvo à lagareiro|seafood
+Bife com ovo a cavalo|egg
+Rissóis de camarão|gluten
+Caldeirada de peixe|fish
+Gambas à guilho|seafood
+Stamppot boerenkool met worst|pork
+Broodje haring|gluten
+Kaassoufflé|dairy
+Appeltaart met slagroom|dairy
+Gevulde speculaas|tree_nuts
+Mosselen met friet|seafood
+Tosti ham kaas|gluten
+Barszcz z uszkami|gluten
+Naleśniki z serem|dairy
+Kopytka z sosem grzybowym|gluten
+Łosoś z grilla|fish
+Zupa ogórkowa ze śmietaną|dairy
+Sałatka jarzynowa|egg
+Kaczka z jabłkami|poultry
+Flaki wołowe|meat
+Kremówka papieska|egg
+Laksa mit Garnelen|seafood
+Chicken Tikka Masala|dairy
+Summer rolls with peanut dip|peanuts
+Okonomiyaki|egg
+Tom Ka mit Huhn|fishsauce
+"""
+
     /// Gerichte, die für die genannte Kennung nichts auslösen dürfen.
     static let harmlos = """
 Kartoffelpüree mit Muskatnuss|de|tree_nuts
@@ -263,5 +348,65 @@ Pieczone ziemniaki z koperkiem|pl|dairy
 Gebakken aardappelen met peterselie|nl|egg
 Batatas assadas com alecrim|pt|celery
 Patatas asadas con romero|es|fish
+Tomatensuppe mit Basilikum|tree_nuts
+Gegrillte Dorade mit Zitrone|gluten
+Rindersteak mit Pfeffer|dairy
+Hähnchenbrust vom Grill|egg
+Ofengemüse mit Olivenöl|gluten
+Obstsalat|egg
+Grüner Spargel vom Grill|egg
+Pommes frites|dairy
+Chili sin Carne|dairy
+Reisbowl mit Avocado|gluten
+Salade verte|gluten
+Poulet rôti aux herbes|gluten
+Steak frites|gluten
+Sorbet au citron|dairy
+Ratatouille|gluten
+Haricots verts|egg
+Grilled salmon with lemon|dairy
+Roast chicken with potatoes|egg
+Baked sweet potato|peanuts
+Pan-fried trout with rice|gluten
+Green salad with olive oil|mustard
+Lentil dal|gluten
+Pollo asado con patatas|egg
+Pimientos de Padrón|gluten
+Ensalada de tomate|fish
+Filete de ternera|dairy
+Arroz blanco|egg
+Insalata di pomodori|fish
+Melanzane grigliate|dairy
+Bistecca alla fiorentina|gluten
+Verdure al forno|gluten
+Sorbetto al limone|dairy
+Frango grelhado|gluten
+Salada de frutas|dairy
+Legumes salteados|soy
+Gegrilde zalm|dairy
+Fruitsalade|egg
+Kip van de grill|gluten
+Pieczony kurczak|gluten
+Surówka z marchewki|dairy
+Ziemniaki z wody|egg
+Ryż z warzywami|gluten
+Couscous mit Gemüse|egg
+Guacamole mit Gemüsesticks|peanuts
+Penne all'arrabbiata|dairy
+Pizza Margherita|egg
+Pizza Margherita|tree_nuts
+Linsensuppe|tree_nuts
+Spaghetti aglio e olio|seafood
+Bruschetta al pomodoro|dairy
+Gemüsecurry mit Reis|gluten
+Gemüsecurry mit Reis|egg
+Kürbissuppe|egg
+Minestrone di verdure|animal_derived
+Falafel mit Salat|pork
+Margherita|animal_derived
+Käsespätzle|meat
+Gemüsesuppe|meat
+Spinatknödel|pork
+Pasta al pomodoro|animal_derived
 """
 }

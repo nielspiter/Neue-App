@@ -1,0 +1,189 @@
+{
+  "is_menu": true,
+  "restaurant": {
+    "name": "Trattoria da Lucia",
+    "cuisine": "Italiana",
+    "menu_language": "it"
+  },
+  "currency": "EUR",
+  "top": [
+    {
+      "rank": 1,
+      "dish": "Ensalada de col kale con huevo y tomate",
+      "original_name": "Insalata con uova",
+      "price": 13.5,
+      "fit_score": 91,
+      "why": "Mucha col kale y tomate, y huevo que sacia. Con el aliño aparte decides tú cuánto aceite llega al plato.",
+      "tags": [
+        "Mucha verdura",
+        "Vegetariano",
+        "Ligero"
+      ],
+      "kcal_low": 340,
+      "kcal_high": 480,
+      "protein": "medium",
+      "order_tips": [
+        "Aliño aparte",
+        "Mejor sin cesta de pan"
+      ],
+      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "La ensalada con huevo, por favor, con el aliño aparte.",
+      "watch_out": [],
+      "certainty": "medium",
+      "certainty_reason": "La carta indica los ingredientes, pero no el aliño.",
+      "contains": [
+        "egg",
+        "dairy"
+      ],
+      "short_name": "Ensalada de kale"
+    },
+    {
+      "rank": 2,
+      "dish": "Pollo a la plancha con col kale y arroz",
+      "original_name": "Pollo alla griglia",
+      "price": 16.5,
+      "fit_score": 82,
+      "why": "El pollo a la plancha aporta mucha proteína y la col kale sacia. Con poco arroz y sin la piel queda más ligero.",
+      "tags": [
+        "Mucha proteína",
+        "A la plancha"
+      ],
+      "kcal_low": 520,
+      "kcal_high": 700,
+      "protein": "high",
+      "order_tips": [
+        "Pedir poco arroz",
+        "Dejar la piel"
+      ],
+      "order_phrase": "Il pollo alla griglia, per favore, con poco riso.",
+      "order_phrase_translation": "El pollo a la plancha, por favor, con poco arroz.",
+      "watch_out": [
+        "mostaza en el adobo"
+      ],
+      "certainty": "medium",
+      "certainty_reason": "La carta indica la preparación, pero no la ración.",
+      "contains": [
+        "poultry",
+        "dairy",
+        "mustard"
+      ],
+      "short_name": "Pollo a la plancha"
+    },
+    {
+      "rank": 3,
+      "dish": "Espaguetis con salsa de carne",
+      "original_name": "Spaghetti al ragù",
+      "price": 13.9,
+      "fit_score": 72,
+      "why": "En media ración, la pasta también encaja. La salsa de ternera aporta proteína y sacia.",
+      "tags": [
+        "Clásico",
+        "Media ración"
+      ],
+      "kcal_low": 420,
+      "kcal_high": 600,
+      "protein": "medium",
+      "order_tips": [
+        "Pedir media ración",
+        "Con una ensalada"
+      ],
+      "order_phrase": "Gli spaghetti al ragù, per favore, mezza porzione.",
+      "order_phrase_translation": "Los espaguetis con salsa de carne, por favor, media ración.",
+      "watch_out": [
+        "apio en la salsa"
+      ],
+      "certainty": "medium",
+      "certainty_reason": "La carta no dice cómo de grande es la media ración.",
+      "contains": [
+        "gluten",
+        "meat",
+        "dairy",
+        "celery"
+      ],
+      "short_name": "Espaguetis y carne"
+    }
+  ],
+  "avoid": [
+    {
+      "dish": "Risotto ai funghi",
+      "reason": "Las setas son aquí el ingrediente principal."
+    },
+    {
+      "dish": "Lasagne al forno",
+      "reason": "Mucho queso, salsa cremosa y pasta: pesado y muy calórico."
+    },
+    {
+      "dish": "Fritto misto",
+      "reason": "Frito, por eso lleva mucho aceite."
+    }
+  ],
+  "allergen_note": "La carta no indica alérgenos; huevo, gluten, leche y apio son frecuentes aquí.",
+  "dishes_read": [
+    "Bruschetta al pomodoro",
+    "Minestrone di verdure",
+    "Insalata con uova",
+    "Spaghetti al ragù",
+    "Lasagne al forno",
+    "Penne all’arrabbiata",
+    "Risotto ai funghi",
+    "Pollo alla griglia",
+    "Fritto misto",
+    "Saltimbocca alla romana",
+    "Tiramisù",
+    "Panna cotta"
+  ],
+  "allergy_question": "Ho un’allergia alla frutta a guscio. Ce n’è in questo piatto?",
+  "allergy_question_translation": "Tengo alergia a los frutos de cáscara. ¿Lleva este plato?",
+  "tip": "En los restaurantes italianos, los entrantes suelen bastar como plato principal ligero.",
+  "document_type": "menu",
+  "dish_fits": [
+    {
+      "name": "Bruschetta al pomodoro",
+      "fit": "ok"
+    },
+    {
+      "name": "Minestrone di verdure",
+      "fit": "good"
+    },
+    {
+      "name": "Insalata con uova",
+      "fit": "good"
+    },
+    {
+      "name": "Spaghetti al ragù",
+      "fit": "good"
+    },
+    {
+      "name": "Lasagne al forno",
+      "fit": "poor"
+    },
+    {
+      "name": "Penne all’arrabbiata",
+      "fit": "ok"
+    },
+    {
+      "name": "Risotto ai funghi",
+      "fit": "clash"
+    },
+    {
+      "name": "Pollo alla griglia",
+      "fit": "good"
+    },
+    {
+      "name": "Fritto misto",
+      "fit": "poor"
+    },
+    {
+      "name": "Saltimbocca alla romana",
+      "fit": "good"
+    },
+    {
+      "name": "Tiramisù",
+      "fit": "poor"
+    },
+    {
+      "name": "Panna cotta",
+      "fit": "poor"
+    }
+  ]
+}

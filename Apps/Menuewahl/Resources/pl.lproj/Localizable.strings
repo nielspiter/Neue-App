@@ -1,0 +1,340 @@
+"common.close" = "Zamknij";
+"common.save" = "Zapisz";
+"common.cancel" = "Anuluj";
+
+"tab.table" = "Przy stole";
+"tab.places" = "Restauracje";
+"tab.record" = "Bilans";
+"tab.profile" = "Ja";
+
+"q.welcome.title" = "Zamów to, co ci pasuje.";
+"q.welcome.sub" = "Sfotografuj menu. Dostaniesz trzy dania i zdanie do zamówienia.";
+"q.goal.title" = "Co jest dla ciebie ważne, gdy jesz na mieście?";
+"q.goal.sub" = "Na tej podstawie Menüwahl wybiera dla ciebie. Możesz to zmienić w każdej chwili w zakładce „Ja”.";
+"q.restrictions.title" = "Na co mam zwracać uwagę?";
+"q.restrictions.sub" = "Według tego sortujemy dania. Przy alergii zawsze pytaj obsługę.";
+"q.restrictions.none" = "Nic z tego";
+"q.finish" = "Sfotografuj pierwsze menu";
+
+"goal.lighter" = "Jeść lżej";
+"goal.lighter.sub" = "Najeść się mniejszą liczbą kalorii, na przykład żeby schudnąć.";
+"goal.lighter.short" = "mniej kalorii";
+"goal.muscle" = "Więcej białka";
+"goal.muscle.sub" = "Dużo białka i porządna porcja, na przykład na budowę mięśni.";
+"goal.muscle.short" = "na budowę mięśni";
+"goal.balanced" = "Smacznie i z umiarem";
+"goal.balanced.sub" = "Dobrze zjeść bez przesady.";
+"goal.balanced.short" = "bez przesady";
+
+"restriction.vegetarian" = "Wegetariańskie";
+"restriction.vegan" = "Wegańskie";
+"restriction.gluten" = "Bez glutenu";
+"restriction.lactose" = "Bez laktozy";
+"restriction.nuts" = "Bez orzechów";
+"restriction.seafood" = "Bez ryb i owoców morza";
+"restriction.pork" = "Bez wieprzowiny";
+
+"hunger.light" = "Mały";
+"hunger.normal" = "Normalny";
+"hunger.big" = "Duży głód";
+
+"scan.title" = "Menu";
+"scan.button" = "Sfotografuj menu";
+"scan.tip.1" = "Trzymaj iPhone’a prosto nad menu.";
+"scan.tip.2" = "Jedna strona na zdjęcie, tekst powinien być czytelny.";
+"scan.tip.3" = "Zaraz potem możesz dodać kolejne strony.";
+"scan.step.1" = "Czytam menu …";
+"scan.step.2" = "Porównuję dania z twoim celem …";
+"scan.step.3" = "Sprawdzam, czego unikasz …";
+"scan.step.4" = "Układam twoją trójkę …";
+"scan.describe" = "Opcjonalnie: np. „Tylko przystawki” albo „Dzielę się z kimś”";
+"scan.extra.page2" = "Kolejna strona";
+"scan.extra.page2.hint" = "Na przykład dania główne albo karta dnia.";
+"scan.extra.page3" = "Jeszcze jedna strona";
+"scan.extra.page3.hint" = "Na przykład dodatki albo desery.";
+
+"result.avoid" = "Raczej nie";
+"result.allergen.ask" = "Przy alergii zawsze pytaj obsługę.";
+"result.estimate" = "Dopasowanie i kalorie to przybliżone szacunki na podstawie menu, a nie porada żywieniowa.";
+"result.rename.title" = "Jak nazywa się restauracja?";
+"result.rename.placeholder" = "Nazwa restauracji";
+"result.none.title" = "Nie rozpoznano menu";
+"result.none.body" = "Sfotografuj menu prosto i w dobrym świetle, żeby dania były czytelne.";
+"result.none.retake" = "Nowe zdjęcie";
+
+"dish.kcal.range" = "ok. %d–%d kcal";
+"dish.kcal.unknown" = "Kalorie nieznane";
+"dish.tips" = "Jak zamówić";
+"dish.watch" = "Nie ma tego w menu, ale często jest w środku: %@. Zapytaj.";
+"dish.choose" = "Biorę to";
+"dish.chosen" = "Wybrane";
+
+"protein.low" = "Mało białka";
+"protein.medium" = "Trochę białka";
+"protein.high" = "Dużo białka";
+
+"fit.great" = "Pasuje świetnie";
+"fit.good" = "Pasuje dobrze";
+"fit.ok" = "Może być";
+"fit.low" = "Prawie nie pasuje";
+
+"waiter.speak" = "Czytaj na głos";
+"waiter.hint" = "Górę czyta obsługa, dół ty.";
+
+"table.scan.title" = "Co dziś zamawiasz?";
+"table.scan.sub" = "Wybierz talerz według głodu.";
+"table.hunger" = "Jaki głód?";
+"table.open.title" = "Jeszcze otwarte: %@";
+
+"visit.notChosen" = "Co było na talerzu?";
+"visit.delete" = "Usuń wizytę";
+"visit.delete.confirm" = "Na pewno usunąć tę wizytę?";
+
+"places.empty.title" = "Nie ma jeszcze restauracji";
+"places.empty.body" = "Sfotografuj pierwsze menu. Tu zobaczysz swoje restauracje i zamówione dania.";
+"places.unnamed" = "Bez nazwy";
+"place.unknown" = "Restauracja";
+"place.stat.visits" = "Wizyty";
+"place.stat.fit" = "Śr. dopasowanie";
+
+"record.fit" = "Śr. dopasowanie twoich wyborów";
+"record.fit.empty" = "Wybierz danie, a zobaczysz tu, jak pasuje do twojego celu.";
+"record.places" = "Restauracje";
+"record.good" = "Dobre wybory";
+"record.top" = "Wybrany nr 1";
+"record.path" = "Twoja droga";
+"record.badges" = "Odznaki";
+
+"path.first" = "Pierwsze menu";
+"path.first.d" = "Sfotografuj menu i zobacz swoją trójkę.";
+"path.pick" = "Pierwszy wybór";
+"path.pick.d" = "Zamów danie albo dodaj je później w zakładce Restauracje.";
+"path.waiter" = "Użyj karty zamówienia";
+"path.waiter.d" = "Pokaż zdanie przy stole, szczególnie przydatne na urlopie.";
+"path.places" = "Trzy restauracje";
+"path.places.d" = "Wypróbuj Menüwahl w trzech różnych restauracjach.";
+"path.good" = "Dziesięć dobrych decyzji";
+"path.good.d" = "Dziesięć razy danie dobrze pasujące do celu.";
+
+"badge.first_menu" = "Pierwsze menu";
+"badge.first_menu.d" = "Pierwsze menu przeanalizowane.";
+"badge.first_pick" = "Decyzja podjęta";
+"badge.first_pick.d" = "Pierwsze danie wybrane.";
+"badge.waiter" = "Jasne zamówienie";
+"badge.waiter.d" = "Karta zamówienia pokazana przy stole.";
+"badge.places_3" = "Ciekawość";
+"badge.places_3.d" = "Wybór w trzech restauracjach.";
+"badge.places_10" = "Wszędzie jak u siebie";
+"badge.places_10.d" = "Dziesięć różnych restauracji.";
+"badge.fit_10" = "W dziesiątkę";
+"badge.fit_10.d" = "Dziesięć dań dobrze pasujących do celu.";
+"badge.abroad" = "Obieżyświat";
+"badge.abroad.d" = "Menu przeczytane w innym języku.";
+
+"paywall.headline" = "Każde menu, tak często, jak chcesz";
+"paywall.sub" = "Trzy darmowe menu są już wykorzystane. Z Premium nie ma limitu.";
+"paywall.b.scans" = "Analiza menu";
+
+"profile.section.goal" = "Twój cel";
+"profile.restrictions.footer" = "Obowiązuje od następnego menu. Przy alergii i tak zawsze pytaj obsługę.";
+
+/* Runde 1 (Soll-Konzept) */
+"heaviness.light" = "Raczej lekkie";
+"heaviness.medium" = "Średnio ciężkie";
+"heaviness.heavy" = "Raczej ciężkie";
+"certainty.high" = "Łatwe do oceny";
+"certainty.medium" = "Ocena przybliżona";
+"certainty.low" = "Trudne do oceny";
+"result.read.wrong" = "Coś się nie zgadza? Sfotografuj menu ponownie";
+"waiter.allergy.fallback" = "Mam alergię: %@. Czy to danie to zawiera?";
+"profile.section.dislikes" = "Nie lubię";
+"profile.dislikes.placeholder" = "np. kolendra, grzyby, oliwki";
+"profile.dislikes.footer" = "Oddziel przecinkami. Nie proponuję dań, w których to wyraźnie główny składnik. Alergie wpisz w „Alergie i dieta”.";
+"restriction.peanuts" = "Bez orzeszków ziemnych";
+"restriction.egg" = "Bez jajek";
+"restriction.soy" = "Bez soi";
+"restriction.sesame" = "Bez sezamu";
+"restriction.celery" = "Bez selera";
+"restriction.mustard" = "Bez gorczycy";
+"restriction.lupin" = "Bez łubinu";
+"restriction.sulphites" = "Bez siarczynów";
+"avoid.restriction" = "Nie pasuje do twoich ograniczeń";
+"avoid.dislike" = "Główny składnik: %@, jest na twojej liście „Nie lubię”";
+
+/* Alle Gerichte nach Passung */
+"allDishes.top" = "Twoja trójka";
+"allDishes.good" = "Pasuje dobrze";
+"allDishes.ok" = "Może być";
+"allDishes.poor" = "Pasuje mniej";
+"allDishes.clash" = "Nie pasuje do twoich danych";
+
+/* Hat es geschmeckt? */
+"taste.question" = "Czy „%@” smakowało?";
+"taste.liked" = "Tak, chętnie znowu";
+"taste.disliked" = "Raczej nie";
+"taste.footer" = "Menüwahl zapamiętuje to na twoim iPhonie i następnym razem proponuje coś podobnego albo nie. Dlatego nazwy tych dań trafią do usługi AI przy następnej analizie.";
+
+/* Entwurf „Der gedeckte Tisch“ */
+"common.next" = "Dalej";
+
+"example.label" = "Przykład";
+"example.a11y" = "Przykład: ze zdjęcia włoskiego menu powstaje gotowe zdanie do zamówienia.";
+
+"welcome.example" = "Poproszę bruschettę.";
+
+"paywall.example" = "Poproszę spaghetti.";
+"paywall.sub.open" = "Trzy menu są za darmo. Z Premium nie ma limitu.";
+"paywall.year" = "Rocznie";
+"paywall.month" = "Miesięcznie";
+"paywall.perYear" = "%@ rocznie";
+"paywall.perMonth" = "%@ miesięcznie";
+"paywall.inMonth" = "%@ miesięcznie";
+"paywall.trial" = "%d dni za darmo";
+"paywall.trial.none" = "bez darmowych dni";
+"paywall.cta.trial" = "Wypróbuj %d dni za darmo";
+"paywall.cta.start" = "Rozpocznij subskrypcję";
+"paywall.terms" = "Warunki";
+"paywall.terms.trial" = "Pierwsza opłata %1$@: %2$@. Odnawia się automatycznie, dopóki nie anulujesz w Ustawieniach iPhone’a, najpóźniej 24 godziny przed końcem okresu.";
+"paywall.terms.today" = "%@, pierwsza opłata dzisiaj. Odnawia się automatycznie, dopóki nie anulujesz w Ustawieniach iPhone’a, najpóźniej 24 godziny przed końcem okresu.";
+"paywall.reminder" = "Przypomnienie w dniu %d.";
+"paywall.reminder.ask" = "Przypomnienie w dniu %d, jeśli pozwolisz na powiadomienia.";
+
+"q.welcome.free" = "Trzy menu za darmo, bez konta.";
+
+"hunger.big.short" = "Duży";
+
+"profile.without" = "bez: %@";
+"profile.rather" = "raczej bez: %@";
+"profile.title" = "Tak lubisz jeść";
+"profile.sub" = "Na tej podstawie Menüwahl wybiera dla ciebie.";
+"profile.row.goal" = "Zmień cel";
+"profile.row.restrictions" = "Alergie i dieta";
+"profile.row.premium" = "Premium";
+"profile.row.privacy" = "Dane i prywatność";
+"profile.row.help" = "Pomoc";
+"profile.premium.on" = "aktywne";
+"profile.premium.free" = "za darmo: %d";
+"profile.ask" = "Przy alergii zawsze pytaj obsługę.";
+
+"table.hunger.a11y" = "Głód: %@";
+"table.edit" = "Zmień";
+"table.last" = "Ostatnio: %@";
+"table.free.none" = "Premium: menu bez limitu";
+"table.free.one" = "Jeszcze 1 menu za darmo";
+"table.free.many" = "Jeszcze %d menu za darmo";
+
+"scan.button.short" = "Zrób zdjęcie";
+
+"waiter.title" = "Połóż iPhone’a na stole.";
+"waiter.hint.straight" = "Pokaż górną część obsłudze.";
+"waiter.turn" = "Obróć";
+"waiter.turn.hint" = "Obraca górną część do ciebie albo do obsługi.";
+"waiter.saved" = "Zapisano w Restauracjach";
+"waiter.uncovered" = "Nieprzetłumaczone, zapytaj: %@";
+
+"result.bestToday" = "Dziś pasuje najlepiej";
+"result.alternative" = "Też pasuje";
+"result.all" = "Zobacz wszystkie dania (%d)";
+"result.all.title" = "Odczytane dania: %d";
+"result.sentence" = "Pokaż zdanie do zamówienia";
+"result.sentence.short" = "Pokaż zdanie";
+"result.photo" = "Zdjęcie menu";
+"result.unclear" = "Niejasne przy wszystkich daniach, zapytaj: %@";
+"result.nofit.title" = "Nic tu nie pasuje do twoich danych";
+"result.nofit.body" = "Menu zostało odczytane. Propozycje zawierają jednak coś, czego unikasz. Zapytaj obsługę, czy kuchnia może zmienić danie, albo sfotografuj inną stronę.";
+
+"dish.tip" = "Wskazówka: %@.";
+"dish.more" = "Więcej";
+"dish.less" = "Mniej";
+
+"date.today" = "Dzisiaj";
+"date.yesterday" = "Wczoraj";
+
+"record.empty.title" = "Jeszcze nic nie wybrano";
+"record.title.single.good" = "Ostatnie danie dobrze pasowało";
+"record.title.single.bad" = "Ostatnie danie nie pasowało zbyt dobrze";
+"record.title.none" = "Żadne z ostatnich dań (%d) nie pasowało dobrze";
+"record.title.one" = "Dobrze pasowało 1 z ostatnich dań (%d)";
+"record.title.many" = "Dobrze pasowało %d z ostatnich %d dań";
+"record.note" = "Liczy się to, co wybierasz. Dopasowanie to przybliżony szacunek na podstawie menu, a nie porada żywieniowa.";
+"record.of" = "%d z %d";
+
+"badge.done" = "Zdobyta";
+"badge.open" = "Jeszcze nie";
+
+"places.legend" = "To było na talerzu ostatnio.";
+"places.when" = "%@, wizyty: %d";
+
+"place.favourite" = "Najczęściej wybierane";
+
+"visit.liked" = "%@, chętnie znowu";
+
+"restriction.short.vegetarian" = "wegetariańskie";
+"restriction.short.vegan" = "wegańskie";
+"restriction.short.gluten" = "gluten";
+"restriction.short.lactose" = "laktoza";
+"restriction.short.nuts" = "orzechy";
+"restriction.short.peanuts" = "orzeszki ziemne";
+"restriction.short.seafood" = "ryby i owoce morza";
+"restriction.short.egg" = "jajka";
+"restriction.short.soy" = "soja";
+"restriction.short.sesame" = "sezam";
+"restriction.short.celery" = "seler";
+"restriction.short.mustard" = "gorczyca";
+"restriction.short.lupin" = "łubin";
+"restriction.short.sulphites" = "siarczyny";
+"restriction.short.pork" = "wieprzowina";
+
+"demo.mushrooms" = "grzyby";
+"demo.chickenburger" = "Burger z kurczakiem";
+"demo.veggieburger" = "Burger warzywny";
+"demo.cuisine.vietnamese" = "Wietnamska";
+"demo.cuisine.burger" = "Burgery";
+
+/* Beispielbilder von Speisen */
+"result.ask" = "%@: niejasne przy wszystkich daniach, zapytaj";
+"result.verdict" = "%1$@, ale najpierw zapytaj: %2$@, niejasne przy wszystkich daniach";
+"result.verdict.weak" = "%1$@. Zapytaj przed zamówieniem: %2$@, niejasne przy wszystkich daniach";
+"bild.schild" = "Zdjęcie przykładowe";
+"bild.hinweis" = "Zdjęcia są przykładowe, nie pochodzą z restauracji.";
+"bild.a11y" = "Zdjęcie przykładowe, nie z tej restauracji: %@";
+"bild.falafel" = "falafel, czerwona kapusta, ryż, cebula, sezam, jasny sos";
+"bild.ragu" = "spaghetti, sos mięsny z pomidorami, ser";
+"bild.chicken-avocado" = "kurczak, czerwony ryż, kukurydza, awokado, pomidory, czerwona kapusta";
+"bild.chicken" = "kurczak, jarmuż, pomidory, feta, cebula, pestki dyni, ryż";
+"bild.kale-egg" = "jarmuż, jajko, pomidory, feta, cebula, pestki dyni";
+"bild.fried-rice" = "smażony ryż, jajko sadzone, groszek, marchewka, kukurydza, papryka";
+"bild.fried-eggs" = "jajka sadzone, pieczarki, pietruszka";
+"bild.curry" = "ciecierzyca, pomidory, kolendra, ryż";
+"bild.bruschetta" = "chleb, pomidory, oliwki, bazylia";
+"bild.halloumi" = "halloumi, pomidory, ogórek, cebula, pietruszka";
+"demo.falafel" = "Falafel z ryżem";
+"demo.chicken" = "Kurczak z awokado";
+"demo.friedrice" = "Ryż z jajkiem";
+"demo.cuisine.levant" = "Lewantyńska";
+"demo.cuisine.cafe" = "Kawiarnia";
+"q.goal.pick" = "Dotknij swojego talerza.";
+"common.back" = "Wstecz";
+
+/* Eigene Prüfung, Sprache, Nachfragen (28.12.2026) */
+"avoid.usual" = "Zwykle zawiera: %@";
+"avoid.usual.animal" = "Zwykle ze składnikami zwierzęcymi, które nie pasują do twojej diety";
+"waiter.diet.vegetarian" = "Jem wegetariańsko. Czy to danie zawiera wywar mięsny lub rybny, żelatynę, smalec albo sos rybny?";
+"waiter.diet.vegan" = "Jem wegańsko. Czy to danie zawiera mleko, jajka, miód, wywar mięsny, żelatynę albo smalec?";
+"result.diet.hint" = "Wywaru, żelatyny, smalcu i podpuszczki zwierzęcej często nie ma w menu. Zapytaj.";
+"result.codes.unknown" = "Oznaczenia %@ niewyjaśnione na zdjęciu, zapytaj";
+"result.codes.some" = "W menu są oznaczenia bez wyjaśnienia. Zapytaj albo sfotografuj też stronę z legendą.";
+"result.nofit.free" = "To menu nie liczy się jako darmowa analiza.";
+"result.read.free" = "Raz na każde menu nowe zdjęcie nie liczy się dodatkowo.";
+"scan.consent.note" = "Wysyłane są też: twój cel, alergie i dieta, to, czego nie lubisz, twój głód, notatka i nazwy ocenionych dań.";
+"scan.off.title" = "Chwilowo niemożliwe";
+"scan.off.d" = "Menüwahl nie może teraz analizować menu. Nic nie wysłano i niczego nie policzono. Twoje restauracje i bilans nadal działają.";
+"language.title" = "Język";
+"language.system" = "Jak w iPhonie";
+"language.footer" = "Działa od razu w całej aplikacji. Okna samego iPhone’a, na przykład wybór zdjęć, zmienią się przy następnym otwarciu.";
+"profile.other.title" = "Inna alergia";
+"profile.other.placeholder" = "np. kiwi, kukurydza, czosnek";
+"profile.other.footer" = "Oddziel przecinkami. Zdanie dla obsługi zawsze o to pyta. Twoje wpisy nie są tłumaczone.";
+"visit.other" = "Zjedzone coś innego";
+"visit.other.placeholder" = "Nazwa dania";
+"visit.undo" = "Cofnij wybór";

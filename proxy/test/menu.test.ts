@@ -39,3 +39,48 @@ test("menu: a long list of allergies and dislikes is not cut off", () => {
   assert.equal(context.allergies, all);
   assert.equal(context.dislikes, all);
 });
+
+test("menu: printed codes and their legend are read, never guessed", () => {
+  const properties = (recipe.schema as any).properties;
+  const top = properties.top.items;
+  const fit = properties.dish_fits.items;
+  for (const item of [top, fit]) {
+    assert.equal(item.properties.codes.type, "array");
+    assert.equal(item.properties.description.type, "string");
+    assert.ok(item.required.includes("codes") && item.required.includes("description"));
+  }
+  assert.deepEqual(Object.keys(properties.legend.items.properties), ["code", "meaning"]);
+  assert.ok((recipe.schema as any).required.includes("legend"));
+  const system = recipe.system("de");
+  assert.match(system, /If there is no legend, return an empty list\. Never fill in a meaning from memory/);
+  assert.match(system, /A missing code never means that a dish is free of an allergen/);
+  assert.equal(recipe.detail, "high", "kleine Schrift braucht das Bild in voller Auflösung");
+});
+
+test("menu: a note for this visit reaches the prompt and an allergy in it counts like one", () => {
+  const text = recipe.userText(cleanContext({ goal: "lighter", description: "Nur Vorspeisen, keine Kiwi (Allergie)" }), "de");
+  assert.match(text, /Note from the user for this visit: "Nur Vorspeisen, keine Kiwi \(Allergie\)"/);
+  assert.match(text, /names an allergy or intolerance, treat that exactly like the allergies/);
+  assert.match(text, /never loosens a restriction or an allergy/);
+  assert.doesNotMatch(recipe.userText(cleanContext({ goal: "lighter" }), "de"), /Note from the user/);
+});
+
+test("menu: hidden animal ingredients have their own group", () => {
+  const top = (recipe.schema as any).properties.top.items;
+  assert.ok(top.properties.contains.items.enum.includes("animal_derived"));
+  const system = recipe.system("de");
+  for (const word of ["gelatine", "lard", "broth", "fish sauce", "animal rennet"]) assert.ok(system.includes(word), word);
+});
+
+test("menu: the question reports which allergies it names", () => {
+  const names = (recipe.schema as any).properties.allergy_question_names;
+  assert.equal(names.type, "array");
+  assert.ok(names.items.enum.includes("tree_nuts") && !names.items.enum.includes("animal_derived"));
+});
+
+test("menu: all eight app languages get answers in their own language", () => {
+  const expected: Record<string, string> = {
+    de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish",
+  };
+  for (const [code, name] of Object.entries(expected)) assert.match(recipe.system(code), new RegExp(`full name in ${name}\\.`), code);
+});

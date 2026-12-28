@@ -115,6 +115,10 @@ final class MenuewahlTests: XCTestCase {
         analysis.top[0].contains = ["gluten"]
         analysis.top[1].contains = ["meat", "pork"]
         analysis.top[2].contains = ["dairy"]
+        // Der dritte Vorschlag der Beispielkarte ist eine Hackfleischsoße; die Prüfung am Gerät erkennt sie seit N7 am Namen.
+        analysis.top[2].dish = "Gemüserisotto"
+        analysis.top[2].originalName = "Risotto alle verdure"
+        analysis.top[2].contains = []
         let sausage = analysis.top[1].dish
         let filtered = analysis.respecting(DinerProfile(goal: .balanced, restrictions: [.vegetarian]))
         XCTAssertEqual(filtered.top.count, 2)
@@ -122,6 +126,7 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertFalse(filtered.top.contains { $0.dish == sausage })
         XCTAssertEqual(filtered.avoid.first?.dish, sausage)
         XCTAssertEqual(filtered.avoid.first?.reason, T("avoid.restriction"))
+        XCTAssertEqual(try demo().respecting(DinerProfile(goal: .balanced, restrictions: [.vegetarian])).top.count, 1, "nur der Salat bleibt")
         XCTAssertEqual(analysis.respecting(DinerProfile(goal: .balanced, restrictions: [])).top.count, 3)
     }
 

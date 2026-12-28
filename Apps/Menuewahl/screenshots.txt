@@ -17,6 +17,13 @@ light
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 09-ich -shotStage 2 -seedDemo YES -startTab profile
 10-bilanz -shotStage 2 -seedDemo YES -startTab record
+11-zurzeit-nicht-moeglich -shotStage 2 -seedDemo YES -shotScan YES -shotScanOff YES
+12-besuch -shotStage 2 -seedDemo YES -startTab places -shotVisit YES
+13-allergien -shotStage 2 -seedDemo YES -startTab profile -shotPage restrictions
+13b-ziel -shotStage 2 -seedDemo YES -startTab profile -shotPage goal
+13c-mag-ich-nicht -shotStage 2 -seedDemo YES -startTab profile -shotPage dislikes
+13d-sprache -shotStage 2 -seedDemo YES -startTab profile -shotPage language
+13e-datenschutz -shotStage 2 -seedDemo YES -startTab profile -shotPage privacy
 # Größte Schrift, die iOS anbietet.
 07-am-tisch-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07b-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -27,6 +34,15 @@ g5-restaurants-gross -shotStage 2 -seedDemo YES -startTab places -UIPreferredCon
 g6-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g9-ich-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g10-bilanz-gross -shotStage 2 -seedDemo YES -startTab record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g0-leere-restaurants-gross -shotStage 2 -seedEmpty YES -startTab places -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g1b-frage-ziel-gross -shotStage 0 -shotQuestion 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g1c-frage-achten-gross -shotStage 0 -shotQuestion 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g2-zustimmung-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g3b-alle-gerichte-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g11-nicht-moeglich-gross -shotStage 2 -seedDemo YES -shotScan YES -shotScanOff YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g12-besuch-gross -shotStage 2 -seedDemo YES -startTab places -shotVisit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g13-allergien-gross -shotStage 2 -seedDemo YES -startTab profile -shotPage restrictions -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g13d-sprache-gross -shotStage 2 -seedDemo YES -startTab profile -shotPage language -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 08-am-tisch-dunkel -shotStage 2 -seedDemo YES
 d1-einstieg-dunkel -shotStage 0
@@ -36,4 +52,72 @@ d5-restaurants-dunkel -shotStage 2 -seedDemo YES -startTab places
 d6-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 d9-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
 d10-bilanz-dunkel -shotStage 2 -seedDemo YES -startTab record
+d0-leer-am-tisch-dunkel -shotStage 2 -seedEmpty YES -startTab table
+d0b-leere-restaurants-dunkel -shotStage 2 -seedEmpty YES -startTab places
+d0c-leere-bilanz-dunkel -shotStage 2 -seedEmpty YES -startTab record
+d1b-frage-ziel-dunkel -shotStage 0 -shotQuestion 0
+d1c-frage-achten-dunkel -shotStage 0 -shotQuestion 1
+d2-zustimmung-dunkel -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotConsent YES
+d3b-alle-gerichte-dunkel -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES
+d11-nicht-moeglich-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotScanOff YES
+d12-besuch-dunkel -shotStage 2 -seedDemo YES -startTab places -shotVisit YES
+d13-allergien-dunkel -shotStage 2 -seedDemo YES -startTab profile -shotPage restrictions
+d13b-ziel-dunkel -shotStage 2 -seedDemo YES -startTab profile -shotPage goal
+d13c-mag-ich-nicht-dunkel -shotStage 2 -seedDemo YES -startTab profile -shotPage dislikes
+d13d-sprache-dunkel -shotStage 2 -seedDemo YES -startTab profile -shotPage language
 light
+# Die übrigen sieben Sprachen: Hauptseite, Ergebnis, Bestellkarte, Bezahlseite.
+l-en-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage en -AppleLanguages (en)
+l-en-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage en -AppleLanguages (en)
+l-en-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage en -AppleLanguages (en)
+l-en-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -appLanguage en -AppleLanguages (en)
+l-en-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage en -AppleLanguages (en)
+l-en-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage en -AppleLanguages (en)
+l-fr-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage fr -AppleLanguages (fr)
+l-fr-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage fr -AppleLanguages (fr)
+l-fr-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage fr -AppleLanguages (fr)
+l-fr-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -appLanguage fr -AppleLanguages (fr)
+l-fr-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage fr -AppleLanguages (fr)
+l-fr-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage fr -AppleLanguages (fr)
+l-es-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage es -AppleLanguages (es)
+l-es-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage es -AppleLanguages (es)
+l-es-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage es -AppleLanguages (es)
+l-es-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -appLanguage es -AppleLanguages (es)
+l-es-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage es -AppleLanguages (es)
+l-es-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage es -AppleLanguages (es)
+l-it-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage it -AppleLanguages (it)
+l-it-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage it -AppleLanguages (it)
+l-it-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage it -AppleLanguages (it)
+l-it-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -appLanguage it -AppleLanguages (it)
+l-it-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage it -AppleLanguages (it)
+l-it-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage it -AppleLanguages (it)
+l-pt-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage pt -AppleLanguages (pt)
+l-pt-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage pt -AppleLanguages (pt)
+l-pt-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage pt -AppleLanguages (pt)
+l-pt-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -appLanguage pt -AppleLanguages (pt)
+l-pt-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage pt -AppleLanguages (pt)
+l-pt-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage pt -AppleLanguages (pt)
+l-nl-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage nl -AppleLanguages (nl)
+l-nl-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage nl -AppleLanguages (nl)
+l-nl-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage nl -AppleLanguages (nl)
+l-nl-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -appLanguage nl -AppleLanguages (nl)
+l-nl-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage nl -AppleLanguages (nl)
+l-nl-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage nl -AppleLanguages (nl)
+l-pl-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage pl -AppleLanguages (pl)
+l-pl-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage pl -AppleLanguages (pl)
+l-pl-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage pl -AppleLanguages (pl)
+l-pl-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -appLanguage pl -AppleLanguages (pl)
+l-pl-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage pl -AppleLanguages (pl)
+l-pl-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage pl -AppleLanguages (pl)
+# Zeile „klein“: ab dort das kleinste iPhone (vom Foto-Skript des Prüfzweigs unterstützt).
+klein
+k1-einstieg-klein -shotStage 0
+k2-am-tisch-klein -shotStage 2 -seedDemo YES
+k3-ergebnis-klein -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES
+k3b-alle-gerichte-klein -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES
+k4-bestellen-klein -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES
+k5-restaurants-klein -shotStage 2 -seedDemo YES -startTab places
+k6-bezahlseite-klein -shotStage 2 -seedDemo YES -showPaywall YES
+k9-ich-klein -shotStage 2 -seedDemo YES -startTab profile
+k10-bilanz-klein -shotStage 2 -seedDemo YES -startTab record
+k13-allergien-klein -shotStage 2 -seedDemo YES -startTab profile -shotPage restrictions

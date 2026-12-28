@@ -11,10 +11,14 @@ struct MenuResultView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
 
-    let image: UIImage
+    /// Alle Seiten der Karte, die erste zuerst.
+    let images: [UIImage]
     let analysis: MenuAnalysis
     let isDemo: Bool
-    let onRetake: () -> Void
+    /// Besuch derselben Karte, den dieses Ergebnis ersetzt.
+    var replaces: Visit?
+    /// Karte neu fotografieren; mit dem gespeicherten Besuch, falls es einen gibt.
+    let onRetake: (Visit?) -> Void
     /// Schließen; `true`, wenn ein Gericht gewählt wurde.
     let onDone: (Bool) -> Void
 
@@ -32,10 +36,10 @@ struct MenuResultView: View {
     @State private var nameDraft = ""
     @State private var restaurantName = ""
     @State private var appeared = false
-    @State private var straightPhoto: UIImage?
+    @State private var straightPhotos: [UIImage]?
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
 
-    private var photo: UIImage { straightPhoto ?? image }
+    private var photos: [UIImage] { straightPhotos ?? images }
     private var isLarge: Bool { schriftgrad.isAccessibilitySize }
     private var rand: CGFloat { isLarge ? 20 : 24 }
     private var selected: TopDish? { analysis.top.first { $0.rank == selectedRank } ?? analysis.top.first }
@@ -48,7 +52,7 @@ struct MenuResultView: View {
             .seitengrund()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Ziel.self) { _ in
-                AllDishesView(analysis: analysis, photo: photo, onRetake: onRetake)
+                AllDishesView(analysis: analysis, profile: profile, photos: photos, onRetake: { onRetake(visit) })
             }
         }
         .tint(Farbe.tinte)
@@ -59,7 +63,11 @@ struct MenuResultView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { order(selected) }
             }
         }
-        .task { straightPhoto = await Fotolage.gerade(image) }
+        .task {
+            var gerade: [UIImage] = []
+            for image in images { gerade.append(await Fotolage.gerade(image) ?? image) }
+            straightPhotos = gerade
+        }
         .fullScreenCover(item: $orderCard) { card in
             WaiterCardView(card: card) { orderCard = nil }
         }
@@ -102,10 +110,10 @@ struct MenuResultView: View {
                 Group {
                     printedLine(selected)
                     // Schutzregel im Leitbild: Allergien stehen über allen Gerichten, im selben Satz wie das Lob, und noch einmal über dem Knopf.
-                    if profile.allergies.isEmpty {
+                    if !profile.mustAsk {
                         praise(selected)
                     } else {
-                        Warnzeile(text: selected.verdict(asking: profile.allergies))
+                        Warnzeile(text: selected.verdict(asking: profile.allergies, and: profile.otherAllergies))
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -177,6 +185,7 @@ struct MenuResultView: View {
             if !dish.watchOut.isEmpty {
                 Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", ")))
             }
+            Nachfragehinweise(analysis: analysis, dish: dish, profile: profile)
         }
         .padding(.horizontal, rand)
         .padding(.top, 8)
@@ -262,8 +271,8 @@ struct MenuResultView: View {
     /// Die Nachfrage zur Allergie steht fest über dem Knopf, auch wenn man rollt.
     private var orderBar: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !profile.allergies.isEmpty {
-                Warnzeile(text: T("result.ask", Restriction.list(profile.allergies)))
+            if profile.mustAsk {
+                Warnzeile(text: T("result.ask", profile.allergyText))
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
             orderButton
@@ -305,7 +314,7 @@ struct MenuResultView: View {
                 Tischtuch()
                     .frame(height: 300)
                     .overlay {
-                        Image(uiImage: photo)
+                        Image(uiImage: photos[0])
                             .resizable()
                             .scaledToFit()
                             .frame(maxWidth: 240, maxHeight: 240)
@@ -315,12 +324,12 @@ struct MenuResultView: View {
                     .padding(.top, 10)
                 VStack(alignment: .leading, spacing: 14) {
                     if nothingFits {
-                        Text(T("result.nofit.body"))
+                        Text(T("result.nofit.body") + " " + T("result.nofit.free"))
                         ForEach(analysis.avoid, id: \.self) { Text($0.dish + ": " + $0.reason).foregroundStyle(Farbe.neben) }
                     } else {
                         Text(analysis.tip.isEmpty ? T("result.none.body") : analysis.tip)
                     }
-                    Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
+                    Button(T("result.none.retake")) { onRetake(nil) }.buttonStyle(.primary)
                 }
                 .font(.body)
                 .foregroundStyle(Farbe.tinte)
@@ -338,7 +347,13 @@ struct MenuResultView: View {
 
     private func saveVisit() {
         guard visit == nil, analysis.isUsable else { return }
-        let new = Visit(analysis: analysis, goal: profile.goal, photo: ImagePrep.thumbnailJPEG(image), askedAllergies: askedAllergies)
+        let new = Visit(analysis: analysis, goal: profile.goal, photo: ImagePrep.thumbnailJPEG(images[0]), askedAllergies: askedAllergies,
+                        morePhotos: images.dropFirst().compactMap { ImagePrep.thumbnailJPEG($0) })
+        // Dieselbe Karte noch einmal fotografiert: kein doppelter Besuch, der Name bleibt.
+        if let replaces, replaces.chosenRank == nil {
+            if new.restaurantName.isEmpty { new.restaurantName = replaces.restaurantName }
+            context.delete(replaces)
+        }
         context.insert(new)
         try? context.save()
         visit = new
@@ -354,7 +369,7 @@ struct MenuResultView: View {
         try? context.save()
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges)
-        orderCard = visit.orderCard(for: dish, allergies: profile.allergies)
+        orderCard = visit.orderCard(for: dish, allergies: profile.allergies, otherAllergies: profile.otherAllergies, diet: profile.diet)
     }
 
     private func rename() {
@@ -365,10 +380,10 @@ struct MenuResultView: View {
     }
 }
 
-/// Das Foto der Karte groß, zum Nachlesen.
+/// Die Fotos der Karte groß, zum Nachlesen; mehrere Seiten stehen untereinander.
 struct KartenfotoView: View {
     @Environment(\.dismiss) private var dismiss
-    let image: UIImage
+    let images: [UIImage]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -378,11 +393,15 @@ struct KartenfotoView: View {
             }
             .padding(16)
             ScrollView([.vertical, .horizontal]) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .containerRelativeFrame(.horizontal) { breite, _ in breite * 1.5 }
-                    .accessibilityLabel(T("result.photo"))
+                VStack(spacing: 12) {
+                    ForEach(images.indices, id: \.self) { seite in
+                        Image(uiImage: images[seite])
+                            .resizable()
+                            .scaledToFit()
+                            .containerRelativeFrame(.horizontal) { breite, _ in breite * 1.5 }
+                            .accessibilityLabel(T("result.photo") + (images.count > 1 ? " \(seite + 1)" : ""))
+                    }
+                }
             }
         }
         .seitengrund()

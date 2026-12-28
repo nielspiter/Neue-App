@@ -6,6 +6,8 @@ struct GerichtZeile: View {
     let dish: TopDish
     let currency: String
     let selected: Bool
+    /// Widerspruch zu den heutigen Angaben (Allergie nach dem Besuch eingestellt); `nil` = nichts gefunden.
+    var einwand: String?
     let onSelect: () -> Void
 
     @State private var showsMore = false
@@ -27,6 +29,7 @@ struct GerichtZeile: View {
                 Speisezeile(name: dish.dish,
                             wert: MenuInsights.priceText(dish.price, currency: currency), gewicht: .semibold)
                     .accessibilityAddTraits(selected ? .isSelected : [])
+                if let einwand { Warnzeile(text: einwand) }
                 if selected { details } else { short }
             }
         }
@@ -110,19 +113,41 @@ struct GerichtDetails: View {
     }
 }
 
+/// Was außer den Allergien noch offen ist: Kürzel ohne Legende und tierische Zutaten, die selten auf der Karte stehen.
+struct Nachfragehinweise: View {
+    let analysis: MenuAnalysis
+    /// `nil` = Hinweis zur ganzen Karte.
+    let dish: TopDish?
+    let profile: DinerProfile
+
+    private var kuerzel: String? {
+        guard profile.mustAsk else { return nil }
+        guard let dish else { return analysis.hasUnexplainedCodes ? T("result.codes.some") : nil }
+        let offen = analysis.unexplainedCodes(dish)
+        return offen.isEmpty ? nil : T("result.codes.unknown", offen.joined(separator: ", "))
+    }
+
+    var body: some View {
+        if let kuerzel { Warnzeile(text: kuerzel) }
+        if profile.diet != nil { Warnzeile(text: T("result.diet.hint")) }
+    }
+}
+
 /// Die vorgeschlagenen Gerichte einer Karte, eines davon ausgewählt. Mit Allergie steht oben, dass sie überall offen ist.
 struct GerichteListe: View {
     let analysis: MenuAnalysis
-    let allergies: [Restriction]
+    let profile: DinerProfile
     @Binding var selectedRank: Int
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if !allergies.isEmpty {
-                Warnzeile(text: T("result.unclear", Restriction.list(allergies))).padding(.bottom, 6)
+            if profile.mustAsk {
+                Warnzeile(text: T("result.unclear", profile.allergyText)).padding(.bottom, 6)
             }
+            Nachfragehinweise(analysis: analysis, dish: nil, profile: profile)
             ForEach(analysis.top) { dish in
-                GerichtZeile(dish: dish, currency: analysis.currency, selected: dish.rank == selectedRank) {
+                GerichtZeile(dish: dish, currency: analysis.currency, selected: dish.rank == selectedRank,
+                             einwand: analysis.objection(to: dish, profile: profile)) {
                     guard dish.rank != selectedRank else { return }
                     Haptics.tick()
                     withAnimation(.easeInOut(duration: 0.25)) { selectedRank = dish.rank }
@@ -136,6 +161,7 @@ struct GerichteListe: View {
 private struct Vorschlag: View {
     let dish: TopDish
     let currency: String
+    let einwand: String?
 
     @State private var showsMore = false
 
@@ -143,6 +169,8 @@ private struct Vorschlag: View {
         VStack(alignment: .leading, spacing: 2) {
             Speisezeile(name: dish.printedName, wert: MenuInsights.priceText(dish.price, currency: currency), gewicht: .semibold)
             if dish.showsOriginal { Text(dish.dish).foregroundStyle(Farbe.neben) }
+            if let einwand { Warnzeile(text: einwand) }
+            if !dish.watchOut.isEmpty { Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", "))) }
             Button { withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() } } label: {
                 HStack(spacing: 6) {
                     Text(T(showsMore ? "dish.less" : "dish.more"))
@@ -161,19 +189,37 @@ private struct Vorschlag: View {
 /// Alle gelesenen Gerichte nach Passung, „Lieber nicht“ mit Grund und das Foto. So sieht man, ob richtig gelesen wurde.
 struct AllDishesView: View {
     let analysis: MenuAnalysis
-    /// `nil` = im Verlauf, dort steht das Foto beim Besuch.
-    let photo: UIImage?
+    let profile: DinerProfile
+    /// Leer = im Verlauf, dort steht das Foto beim Besuch.
+    let photos: [UIImage]
     /// `nil` = im Verlauf, dort gibt es kein neues Foto.
     let onRetake: (() -> Void)?
 
     @State private var showsPhoto = false
+    /// Einmal berechnet: Die Wortliste läuft über alle Gerichte der Karte.
+    @State private var clashing: Set<String>
+
+    init(analysis: MenuAnalysis, profile: DinerProfile, photos: [UIImage], onRetake: (() -> Void)?) {
+        self.analysis = analysis
+        self.profile = profile
+        self.photos = photos
+        self.onRetake = onRetake
+        _clashing = State(initialValue: analysis.clashingNames(profile))
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                // Dieselbe Warnung wie im Ergebnis, über allen Gerichten.
+                if profile.mustAsk || profile.diet != nil {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if profile.mustAsk { Warnzeile(text: T("result.unclear", profile.allergyText)) }
+                        Nachfragehinweise(analysis: analysis, dish: nil, profile: profile)
+                    }
+                }
                 // „Lieber nicht“ steht unten mit Grund, also hier nicht noch einmal.
                 let avoided = Set(analysis.avoid.map { $0.dish.lowercased() })
-                let groups = analysis.groupedDishes().compactMap { entry -> DishGroup? in
+                let groups = analysis.groupedDishes(clashing: clashing).compactMap { entry -> DishGroup? in
                     // Die Vorschläge stehen schon ganz oben.
                     guard entry.group != .top else { return nil }
                     let names = entry.names.filter { !avoided.contains($0.lowercased()) }
@@ -182,11 +228,18 @@ struct AllDishesView: View {
                 if !analysis.top.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(DishFit.Group.top.title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                        ForEach(analysis.top) { Vorschlag(dish: $0, currency: analysis.currency) }
+                        ForEach(analysis.top) { Vorschlag(dish: $0, currency: analysis.currency, einwand: analysis.objection(to: $0, profile: profile)) }
                     }
                 }
                 if analysis.dishFits.isEmpty {
-                    lines(uebrige)
+                    lines(uebrige.filter { !clashing.contains($0.lowercased()) })
+                    let unpassend = uebrige.filter { clashing.contains($0.lowercased()) }
+                    if !unpassend.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(DishFit.Group.clash.title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                            lines(unpassend, leise: true)
+                        }
+                    }
                 } else {
                     ForEach(groups) { entry in
                         VStack(alignment: .leading, spacing: 8) {
@@ -213,11 +266,14 @@ struct AllDishesView: View {
                     if !analysis.tip.isEmpty { Text(analysis.tip) }
                 }
                 .foregroundStyle(Farbe.neben)
-                if photo != nil {
+                if !photos.isEmpty {
                     Button(T("result.photo")) { showsPhoto = true }.buttonStyle(.secondary)
                 }
                 if let onRetake {
-                    Button(T("result.read.wrong"), action: onRetake).buttonStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button(T("result.read.wrong"), action: onRetake).buttonStyle(.secondary)
+                        Text(T("result.read.free")).font(.subheadline).foregroundStyle(Farbe.neben)
+                    }
                 }
             }
             .font(.body)
@@ -229,7 +285,7 @@ struct AllDishesView: View {
         }
         .seitengrund()
         .sheet(isPresented: $showsPhoto) {
-            if let photo { KartenfotoView(image: photo) }
+            KartenfotoView(images: photos)
         }
         .navigationTitle(T("result.all.title", analysis.dishesRead.count))
         .navigationBarTitleDisplayMode(.inline)
