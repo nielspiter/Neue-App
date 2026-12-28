@@ -407,9 +407,13 @@ struct VerdictHeader: View {
 
 /// Lauf 15 (O4): Zeichen für „Kein Treffer“ an allen Stellen (Kopf, Querverweis, Abzeichen in „Produkte“). Kein
 /// View-Typ, damit auch `CrossCheck` (kein MainActor-Typ) es lesen kann.
+/// Lauf 16 (Q2, Sicherheit): Info-Kreis in Schiefer statt Minus-Kreis – der graue Minus-Kreis las sich in der
+/// Produktliste wie „neutral/ok“. Das „i“ heißt: lies den Hinweis („keine Garantie“), kein Häkchen, nie Grün.
 enum NoHitMark {
-    static let symbol = "minus.circle"
-    static let filledSymbol = "minus.circle.fill"
+    static let symbol = "info.circle"
+    static let filledSymbol = "info.circle.fill"
+    /// Lauf 16 (Q2): Zeichen, die „Kein Treffer“ nie tragen darf (wirken wie ok/neutral/freigegeben).
+    static let forbidden: [String] = ["checkmark", "minus", "magnifyingglass"]
 }
 
 /// Lauf 12 (Y8): Für wen eine gespeicherte Prüfung gelesen wurde. Der Vermerk nennt die damals gewählte Person; ist
@@ -500,11 +504,24 @@ struct ReadNote: View {
         return base + " · " + T("readnote.now", now)
     }
 
+    /// Lauf 16 (Q3): Vermerk ohne Datum und Uhrzeit („Gelesen für Mia“), wenn der Beleg-Kopf die Zeit schon zeigt.
+    static func label(personName: String?, readFor: ReadFor?) -> String {
+        if let readFor {
+            guard let now = readFor.nowFor else { return readFor.label }
+            return readFor.label + " · " + T("readnote.now", now)
+        }
+        return personName.map { T("readnote.for", $0) } ?? T("readnote.me")
+    }
+
+    /// Lauf 16 (Q3): Der Prüfbericht zeigt die Zeit im Kopf; der Vermerk darunter wiederholt sie nicht.
+    var showsTime = true
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: ReadNote.corner, style: .continuous)
         HStack(spacing: 6) {
             FaceView(isMe: readFor?.isMe ?? (personName == nil), mood: ReadNote.mood, size: ReadNote.faceSize)
-            Text(readFor.map { ReadNote.text(readFor: $0, date: date) } ?? ReadNote.text(personName: personName, date: date))
+            Text(!showsTime ? ReadNote.label(personName: personName, readFor: readFor)
+                 : (readFor.map { ReadNote.text(readFor: $0, date: date) } ?? ReadNote.text(personName: personName, date: date)))
                 .font(theme.font(.footnote, weight: .semibold))
                 .foregroundStyle(ReadNote.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -964,7 +981,13 @@ struct ReceiptLegend: View {
     /// Lauf 15 (O7): nur noch die Form-Zeile (zwei Zeichen: Fläche = enthalten, gestrichelt = Spur oder möglich).
     /// Die Farbpunkte „meiden/Vorsicht“ kamen im Text nie als Punkte vor; die Farbe zeigen die Muster selbst (in der
     /// Farbe dieser Person). Die Texte `bon.legend.avoid/caution` bleiben in den Sprachdateien.
-    static let rows: [[String]] = [["bon.legend.filled", "bon.legend.dashed"]]
+    /// Lauf 16 (Q5, Sicherheit): wieder eine zweite, feste Farb-Zeile „Farbe: ● meiden ● Vorsicht“ – für jede Person
+    /// gleich. Die Muster der ersten Zeile tragen die Farbe nach der Stärke der gewählten Person (rot bei schwerer
+    /// Allergie, sonst ocker); die zweite Zeile erklärt, was die Farben heißen (vorher sah die Legende je Person
+    /// anders aus, ohne Erklärung).
+    static let rows: [[String]] = [["bon.legend.filled", "bon.legend.dashed"], ["bon.legend.avoid", "bon.legend.caution"]]
+    /// Lauf 16 (Q5): Vorspann der Farb-Zeile.
+    static let colorLeadKey = "bon.legend.color"
     /// Texte der Legende, für jede Person dieselben.
     static let keys: [String] = rows.flatMap { $0 }
     static let sampleWidth: CGFloat = 20
@@ -975,10 +998,17 @@ struct ReceiptLegend: View {
 
     var body: some View {
         let tones = ReceiptLegend.sampleTones(tracesMatter: tracesMatter)
-        // Lauf 15 (O7): eine Zeile, zwei Zeichen, ohne Farbpunkte.
-        FlowLayout(spacing: 12) {
-            item(sample(tones[0]), text: T("bon.legend.filled"))
-            item(sample(tones[1]), text: T("bon.legend.dashed"))
+        // Lauf 15 (O7): eine Zeile, zwei Zeichen. Lauf 16 (Q5): darunter fest „Farbe: ● meiden ● Vorsicht“.
+        VStack(alignment: .leading, spacing: 4) {
+            FlowLayout(spacing: 12) {
+                item(sample(tones[0]), text: T("bon.legend.filled"))
+                item(sample(tones[1]), text: T("bon.legend.dashed"))
+            }
+            FlowLayout(spacing: 10) {
+                Text(T("bon.legend.color")).lineLimit(1)
+                item(dot(ReceiptLegend.dotColors[0]), text: T("bon.legend.avoid"))
+                item(dot(ReceiptLegend.dotColors[1]), text: T("bon.legend.caution"))
+            }
         }
         .font(.system(size: size, weight: .medium))
         .foregroundStyle(ReceiptFont.detailColor)

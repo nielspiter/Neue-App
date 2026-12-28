@@ -66,7 +66,7 @@ struct ShieldPlanView: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(.vertical, 12)
+                .padding(.vertical, ShieldPlanView.stepPadding)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -146,9 +146,11 @@ struct ShieldPlanView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            // Lauf 16 (Q9): Abstände 14 statt 20 pt, oben 8 statt 16 pt, Schritte 8 statt 12 pt oben/unten – Schritt 3
+            // rückt rund 62 pt höher; was dann noch fehlt, zeigt der Rollbalken beim Öffnen (`scrollIndicatorsFlash`).
+            VStack(alignment: .leading, spacing: ShieldPlanView.sectionSpacing) {
                 progress
-                    .padding(.top, 16)
+                    .padding(.top, ShieldPlanView.topPadding)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("plan.title")).font(theme.font(.largeTitle, weight: .bold))
                     // D16: lesbares Grau (≥ 4,5:1) statt .secondary.
@@ -169,6 +171,14 @@ struct ShieldPlanView: View {
                             Text(names.formatted(.list(type: .and)))
                                 .font(theme.font(.title3, weight: .semibold))
                                 .foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        // Lauf 16 (Q9): „Nüsse heißt alle Schalenfrüchte: Mandeln, …“ – fachlich vollständig.
+                        if let nuts = ShieldPlanView.nutsBreakdown(profile: profile,
+                                                                    appLanguage: AllergenAnalysis.appLanguage) {
+                            Text(nuts)
+                                .font(theme.font(.footnote))
+                                .foregroundStyle(Color.readableSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         // Lauf 15 (O11): ohne eigene Einträge ein Hinweis, wo man sie ergänzt.
@@ -196,6 +206,9 @@ struct ShieldPlanView: View {
             // Lauf 15 (O11): ≥ 32 pt Luft zwischen dem letzten Inhalt und dem Knopf (vorher 24 + 10, im Bild 18 px).
             .padding(.bottom, ShieldPlanView.contentBottom)
         }
+        // Lauf 16 (Q9): Rollbalken sichtbar und beim Öffnen kurz eingeblendet – es geht weiter unten weiter.
+        .scrollIndicators(.visible)
+        .scrollIndicatorsFlash(onAppear: true)
         // Lauf 7 (D49): Knopf fest unten mit Abstand zum Home-Balken (vorher bis y≈897 im Inhalt).
         .safeAreaInset(edge: .bottom) {
             Button(action: onContinue) {
@@ -226,11 +239,27 @@ struct ShieldPlanView: View {
     static let buttonTop: CGFloat = 12
     /// Lauf 15 (O11): Verlauf über dem Knopf.
     static let fadeHeight: CGFloat = 24
+    /// Lauf 16 (Q9): engere Seite (vorher 20 / 16 / 12).
+    static let sectionSpacing: CGFloat = 14
+    static let topPadding: CGFloat = 8
+    static let stepPadding: CGFloat = 8
+    /// Lauf 16 (Q9): Rollbalken beim Öffnen einblenden (getestet).
+    static let flashesScrollIndicator = true
 
     /// Lauf 15 (O11): Was unter „Darauf achtet Spurenfrei“ steht: Hauptallergene, dann eigene Einträge (vorher fehlte
     /// z. B. Kiwi).
+    /// Lauf 16 (Q9): kurze Namen wie überall sonst („Nüsse“ statt „Schalenfrüchte (Nüsse)“); was „Nüsse“ umfasst,
+    /// steht darunter (`nutsBreakdown`).
     static func watchNames(profile: AllergyProfile) -> [String] {
-        profile.allergens.map(\.title) + profile.customTitles
+        profile.allergens.map(\.shortTitle) + profile.customTitles
+    }
+
+    /// Lauf 16 (Q9): Aufschlüsselung der Nüsse (alle acht Schalenfrüchte nach EU-Anhang II, wie auf der Karte), nur
+    /// wenn Nüsse gewählt sind. Liste aus den Kartentexten in der Sprache der App, sonst `allergen.nuts.ex`.
+    static func nutsBreakdown(profile: AllergyProfile, appLanguage: String) -> String? {
+        guard profile.contains(.nuts) else { return nil }
+        let examples = CardLanguage.find(appLanguage).flatMap { CardLanguage.split($0.label(for: .nuts)).examples }
+        return T("plan.watch.nuts", examples ?? T("allergen.nuts.ex"))
     }
 
     /// Lauf 15 (O11): Hinweis „Eigene Zutaten wie Kiwi fügst du im Profil hinzu.“ nur ohne eigene Einträge.

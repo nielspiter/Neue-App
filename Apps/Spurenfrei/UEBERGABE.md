@@ -1067,3 +1067,36 @@ Grundlage: Design-Nachprüfung Lauf 14 (Bilder 67f74c406). Sicherheitsverletzung
 - `NoHitMark` (kein View-Typ) wird aus `CrossCheck` (nicht MainActor) gelesen; `VerdictTone.of` dort ebenso.
 - `let`-Deklarationen in ViewBuildern (`ShieldView.body`, `ShieldPlanView`), `Text.lineLimit(Int?)` mit statischem Wert.
 - Test legt `Check`-Objekte in einem In-Memory-`ModelContainer` an (wie bestehende Gruppentests).
+
+## Prüfrunde 28.12., Lauf 16 Design
+
+Grundlage: Design-Nachprüfung Lauf 15 (Bilder 9cfc2d534, Ø 7,4 / App-eigen 8,0). Erkennung (`Detector`) und Kern
+unverändert; Kern-Befunde Q10–Q14 nicht bearbeitet.
+
+- **Q1 (Sicherheit):** `CheckReport.reasonRows` – je gezähltem Treffer eine Zeile, auch Spuren („Im Spurenhinweis des
+  Herstellers genannt“, `bon.reason.trace`); Zutat = Allergen „Steht als Zutat in der Liste“ (`bon.reason.listed`).
+  `rows`/`detail(for:)` unverändert.
+- **Q2 (Sicherheit):** Produktliste „Kein Treffer – keine Garantie“ (`shelf.row.none`, bis 2 Zeilen), Zeichen überall
+  `info.circle` in Schiefer statt `minus.circle` (`NoHitMark`, `NoHitMark.forbidden`).
+- **Q3:** Querverweis „Ich: nicht geeignet · 2 Treffer“ (`ViewThatFits`, sonst Trefferzahl ganz in Zeile 2); Vermerk
+  im Bericht nur „Gelesen für Mia“ (`ReadNote.label`, `showsTime: false`).
+- **Q4 (Sicherheit):** „Weitere Allergene im Produkt“ nie zugeklappt (`othersCollapsible = false`).
+- **Q5 (Sicherheit):** Legende Zeile 2 fest „Farbe: ● meiden ● Vorsicht“ (`bon.legend.color`); Muster weiter in der
+  Farbe nach Stärke der Person.
+- **Q6:** Ausschnitt = ganze Zeile (`zoomRegion`), Rahmen 2 pt, oben/unten ≤ 15 % Zeilenhöhe Luft (12-pt-Zeile: 2,8 pt
+  Reichweite statt 5,5), Foto in Graustufen (`photoSaturation = 0`).
+- **Q7:** Start ≈ 55 pt kompakter (Sucher 104 statt 130, Abstände 12/11, Bon 14/18).
+- **Q8:** Produktkachel als Mini-Beleg: Zeichen der Art, Rand und markierte Zeile in der Farbe der Stärke
+  (`CheckRow.tileEdge`), kein Buchstabe, keine Packungsfarbe.
+- **Q9:** Schutzplan „Nüsse“ (`shortTitle`) + „Nüsse heißt alle Schalenfrüchte: …“ (volle EU-Liste aus den Kartentexten,
+  `plan.watch.nuts`); Seite enger (14/8/8), Rollbalken sichtbar und blinkt beim Öffnen.
+- **Q16:** Kartenvorschau zeigt die Aufschlüsselung wie das Vollbild (`AllergyCardScreen.previewLine`).
+- **Q15 offen (Kern):** Die Menüleiste malt der Kern mit `Color(uiColor: .systemBackground)` (`TabShell.barBackground`,
+  dunkel Schwarz). App-seitig nicht änderbar → Kern-Befund.
+- **Tests:** neu 10 `testLauf16…`. Gewollt geändert (Kommentar „Lauf 16“): Legende 4 Schlüssel/2 Zeilen (3 Tests),
+  `lineSymbol(none)`, `viewfinderHeight` 104, `countSuffix` „ · “, D25-Kommentar.
+
+### Kompilier-Risiken (Lauf 16, nur in der CI prüfbar)
+- `ViewThatFits(in: .horizontal)` mit `Text`-Verkettung aus privater Funktion; `.scrollIndicatorsFlash(onAppear:)` (iOS 17).
+- Neuer gespeicherter Parameter `ReadNote.showsTime` (Memberwise-Init-Reihenfolge personName, date, readFor, showsTime).
+- `XCTAssertEqual` mit `Color?` gegen `Color` (Legende-Test); `UIColor.resolvedColor(with:)` im Kachel-Test.

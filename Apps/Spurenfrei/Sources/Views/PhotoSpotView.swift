@@ -259,30 +259,40 @@ struct PhotoSpotView: View {
             let found = await search
             match = found
             if let found {
-                zoomed = PhotoSpotView.crop(ready, to: PhotoSpot.zoomRect(line: found.rect, word: found.word))
+                zoomed = PhotoSpotView.crop(ready, to: PhotoSpotView.zoomRegion(found))
             }
             searching = false
         }
     }
 
+    /// Lauf 16 (Q6): Ausschnitt oben immer die ganze gelesene Zeile (vorher mittig auf dem Wort, rechts abgeschnitten:
+    /// „Fruch…“).
+    static func zoomRegion(_ match: PhotoSpot.Match) -> CGRect {
+        PhotoSpot.zoomRect(line: match.rect, word: zoomUsesWord ? match.word : nil)
+    }
+    /// Lauf 16 (Q6): kein Wort-Ausschnitt mehr (getestet).
+    static let zoomUsesWord = false
+
     /// Das ganze Foto mit Rahmen um die Fundstelle und Pinch-Zoom.
+    /// Lauf 16 (Q6): Foto ohne Farbe (Graustufen) – die rote/bordeaux Packung wirkte als große Warnfläche; rot ist
+    /// nur noch der Rahmen um die Fundstelle. Der Rahmen hat oben/unten höchstens 15 % der Zeilenhöhe Luft und eine
+    /// 2-pt-Linie (vorher 4 pt Luft und 3 pt Linie), damit er die nächste Zeile nicht überdeckt.
     private func photo(_ upright: UIImage) -> some View {
                     Image(uiImage: upright)
                         .resizable()
                         .scaledToFit()
+                        .saturation(PhotoSpotView.photoSaturation)
                         .overlay {
                             GeometryReader { proxy in
                                 if let spot {
-                                    let w = proxy.size.width, h = proxy.size.height
-                                    // Lauf 9 (Mangel F13): Rahmen nur 4 pt um die Zeile (vorher 12/10, schnitt
-                                    // Nachbarzeilen), der Rest des Fotos abgedunkelt.
+                                    // Lauf 9 (Mangel F13): Rahmen eng um die Zeile, der Rest des Fotos abgedunkelt.
                                     let box = PhotoSpotView.frameRect(spot, in: proxy.size)
                                     PhotoSpotView.shade(around: box, in: proxy.size)
                                         .fill(Color.black.opacity(PhotoSpotView.shadeOpacity), style: FillStyle(eoFill: true))
-                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                        .stroke(Palette.red, lineWidth: 3)
+                                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                        .stroke(Palette.red, lineWidth: PhotoSpotView.frameLine)
                                         .frame(width: box.width, height: box.height)
-                                        .position(x: spot.midX * w, y: spot.midY * h)
+                                        .position(x: box.midX, y: box.midY)
                                 }
                             }
                         }
@@ -309,15 +319,31 @@ struct PhotoSpotView: View {
     /// Lauf 12 (L10): Rahmen des Ausschnitts.
     static let zoomBorder: CGFloat = 2
 
-    /// Lauf 9 (F13): 4 pt Innenabstand um die gefundene Zeile.
+    /// Lauf 9 (F13): 4 pt Innenabstand um die gefundene Zeile. Lauf 16 (Q6): gilt links/rechts; oben/unten höchstens
+    /// `verticalPaddingShare` der Zeilenhöhe (bei 12-pt-Zeilen 1,8 pt), damit der Rahmen die Nachbarzeile frei lässt.
     static let framePadding: CGFloat = 4
-    static let shadeOpacity: Double = 0.45
+    static let verticalPaddingShare: CGFloat = 0.15
+    /// Lauf 16 (Q6): Linie des Rahmens 2 pt mittig auf der Kante (vorher 3 pt bei 4 pt Luft: 5,5 pt über der Zeile).
+    static let frameLine: CGFloat = 2
 
-    /// Rahmen um die Zeile in Punkten der Anzeige.
+    /// Lauf 16 (Q6): Wie weit der Rahmen samt Linie über/unter die gelesene Zeile reicht (Punkte).
+    static func frameReach(lineHeight: CGFloat) -> CGFloat {
+        verticalPadding(lineHeight: lineHeight) + frameLine / 2
+    }
+    static let shadeOpacity: Double = 0.45
+    /// Lauf 16 (Q6): Sättigung des ganzen Fotos (0 = Graustufen, neutral statt bordeaux).
+    static let photoSaturation: Double = 0
+
+    /// Rahmen um die Zeile in Punkten der Anzeige (Innenkante; die Linie liegt außen darum).
     static func frameRect(_ spot: CGRect, in size: CGSize) -> CGRect {
-        CGRect(x: spot.minX * size.width, y: spot.minY * size.height,
-               width: spot.width * size.width, height: spot.height * size.height)
-            .insetBy(dx: -framePadding, dy: -framePadding)
+        let rect = CGRect(x: spot.minX * size.width, y: spot.minY * size.height,
+                          width: spot.width * size.width, height: spot.height * size.height)
+        return rect.insetBy(dx: -framePadding, dy: -verticalPadding(lineHeight: rect.height))
+    }
+
+    /// Lauf 16 (Q6): Luft über/unter der Zeile in Punkten.
+    static func verticalPadding(lineHeight: CGFloat) -> CGFloat {
+        min(framePadding, max(0, lineHeight) * verticalPaddingShare)
     }
 
     /// Fläche außerhalb des Rahmens (mit gerader/ungerader Füllregel füllen).

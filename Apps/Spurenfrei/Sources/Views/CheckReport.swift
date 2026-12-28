@@ -34,7 +34,6 @@ struct CheckReport: View {
     var readFor: ReadFor? = nil
     @ScaledMetric(relativeTo: .footnote) private var footSize: CGFloat = ReceiptFont.footSize
 
-    @State private var showOthers = false
     @State private var showTranslations = true
     @State private var spot: SpotRequest?
 
@@ -140,7 +139,9 @@ struct CheckReport: View {
                           includesReadNote: false)
             crossCheckAlerts
             if VerdictHeader.showsReadNote(verdict) {
-                ReadNote(personName: personName, date: date ?? Date(), readFor: readFor)
+                // Lauf 16 (Q3): ohne zweite Uhrzeit – sie steht schon rechts im Kopf.
+                ReadNote(personName: personName, date: date ?? Date(), readFor: readFor,
+                         showsTime: CheckReport.readNoteShowsTime)
             }
             // Lauf 12 (Y2): geänderte Rezeptur schon im oberen Bon-Teil ankündigen (die Karte steht unter dem Beleg).
             if CheckReport.showsChangeNotice(changes) { changeNotice }
@@ -167,7 +168,9 @@ struct CheckReport: View {
     }
 
     private var bottomPart: some View {
-        let reasons = CheckReport.rows(verdict: verdict, analysis: analysis, profile: profile).filter { $0.detail != nil }
+        // Lauf 16 (Q1, Sicherheit): je gezähltem Treffer eine eigene Zeile, auch für Spuren (vorher nur Zeilen mit
+        // Begründung: „4 Treffer“, aber zwei Zeilen).
+        let reasons = CheckReport.reasonRows(verdict: verdict, analysis: analysis, profile: profile)
         return VStack(alignment: .leading, spacing: 14) {
             DashedRule()
             if showsLabel {
@@ -361,11 +364,22 @@ struct CheckReport: View {
                                 .font(.system(size: 15, weight: .bold))
                                 .foregroundStyle(other.color)
                                 .accessibilityHidden(true)
-                            (Text(other.title + ": ").foregroundColor(Palette.ink)
-                                + Text(other.headline).foregroundColor(other.color)
-                                + Text(other.countSuffix).foregroundColor(Palette.ink))
-                                .font(theme.font(.subheadline, weight: .bold))
-                                .fixedSize(horizontal: false, vertical: true)
+                            // Lauf 16 (Q3): eine Zeile „Ich: nicht geeignet · 2 Treffer“; passt sie nicht, steht die
+                            // Trefferzahl ganz in einer zweiten Zeile (vorher brach „(2 / Treffer)“ mitten um).
+                            ViewThatFits(in: .horizontal) {
+                                crossLine(other, includesCount: true)
+                                    .fixedSize()
+                                VStack(alignment: .leading, spacing: 1) {
+                                    crossLine(other, includesCount: false)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    if other.hitCount > 0 {
+                                        Text(other.countText)
+                                            .font(theme.font(.subheadline, weight: .bold))
+                                            .foregroundStyle(Palette.ink)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
                             Spacer(minLength: 4)
                             if onSwitchPerson != nil {
                                 Image(systemName: "chevron.right")
@@ -388,9 +402,19 @@ struct CheckReport: View {
         }
     }
 
+    /// Lauf 16 (Q3): „Ich: nicht geeignet“ und, wenn gewünscht, „ · 2 Treffer“ als ein Text.
+    private func crossLine(_ other: CrossCheck, includesCount: Bool) -> Text {
+        (Text(other.title + ": ").foregroundColor(Palette.ink)
+            + Text(other.headline).foregroundColor(other.color)
+            + Text(includesCount ? other.countSuffix : "").foregroundColor(Palette.ink))
+            .font(theme.font(.subheadline, weight: .bold))
+    }
+
     /// Lauf 12 (L2): Teile oben im Beleg bei „Kein Treffer“, von oben nach unten (getestet).
     enum TopPart: String, CaseIterable { case head, verdict, crossCheck, readNote, changeNotice, reason, guarantee, searched }
     static let noHitTopOrder: [TopPart] = [.head, .verdict, .crossCheck, .readNote, .changeNotice, .reason, .guarantee, .searched]
+    /// Lauf 16 (Q3): Der Vermerk „Gelesen für Mia“ im Bericht ohne Datum/Uhrzeit (steht im Kopf).
+    static let readNoteShowsTime = false
     static let alertCorner: CGFloat = 10
     static let alertBorder: CGFloat = 1.5
 
@@ -588,6 +612,27 @@ struct CheckReport: View {
             }
         }
         return out
+    }
+
+    /// Lauf 16 (Q1, Sicherheit): Begründungszeilen im Beleg – genau eine je gezähltem Treffer (Zahl der Zeilen =
+    /// „4 Treffer“). Spuren bekommen „Im Spurenhinweis des Herstellers genannt“, eine Zutat, die das Allergen selbst
+    /// ist, „Steht als Zutat in der Liste“; sonst die Begründung aus `detail(for:)`.
+    static func reasonRows(verdict: Verdict, analysis: AllergenAnalysis, profile: AllergyProfile) -> [Row] {
+        let hitIDs = Set(verdict.hits.map(\.id))
+        let hitRows = rows(verdict: verdict, analysis: analysis, profile: profile).filter { hitIDs.contains($0.id) }
+        return hitRows.map { row in
+            guard row.detail == nil, let hit = verdict.hits.first(where: { $0.id == row.id }) else { return row }
+            return Row(id: row.id, label: row.label, value: row.value, color: row.color, detail: fallbackDetail(for: hit))
+        }
+    }
+
+    /// Lauf 16 (Q1): kurze Begründung, wo `detail(for:)` keine gibt (Spur, Zutat = Allergen).
+    static func fallbackDetail(for hit: Hit) -> String {
+        switch hit.status {
+        case .traces: return T("bon.reason.trace")
+        case .contains: return T("bon.reason.listed")
+        case .possible: return hit.reason.isEmpty ? T("bon.reason.possible") : hit.reason
+        }
     }
 
     static func readValue(_ analysis: AllergenAnalysis) -> String {
@@ -791,24 +836,32 @@ struct CheckReport: View {
 
     // MARK: Weitere Allergene
 
+    /// Lauf 16 (Q4, Sicherheit): nicht mehr zugeklappt – Überschrift und jede Zeile stehen immer da (eine
+    /// zugeklappte Liste kürzte eine Allergenliste).
     private func othersSection(_ others: [OtherFinding]) -> some View {
-        DisclosureGroup(isExpanded: $showOthers) {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(others) { other in
-                    HStack(spacing: 10) {
-                        AllergenLetter(allergen: other.allergen, tint: Palette.rest, filled: false)
-                        Text(other.allergen.title).font(theme.font(.subheadline))
-                        Spacer()
-                        Text(other.detection.status.title).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("report.others", others.count))
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(others) { other in
+                HStack(spacing: 10) {
+                    AllergenLetter(allergen: other.allergen, tint: Palette.rest, filled: false)
+                    Text(other.allergen.title)
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Text(other.detection.status.title).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
                 }
-                Text(T("report.others.hint")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                .accessibilityElement(children: .combine)
             }
-            .padding(.top, 8)
-        } label: {
-            Text(T("report.others", others.count)).font(theme.font(.subheadline, weight: .semibold))
+            Text(T("report.others.hint"))
+                .font(theme.font(.footnote))
+                .foregroundStyle(Color.readableSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .tint(theme.accent)
+        .frame(maxWidth: .infinity, alignment: .leading)
         // Lauf 15 (O8): eigene Karte auf Papier (vorher lose auf dem Leinen zwischen Beleg und Hinweisen).
         .padding(CheckReport.othersPadding)
         .background(Palette.paper, in: RoundedRectangle(cornerRadius: CheckReport.othersCorner, style: .continuous))
@@ -818,6 +871,8 @@ struct CheckReport: View {
 
     /// Lauf 15 (O8): „Weitere Allergene im Produkt“ als eigene Karte.
     static let othersInCard = true
+    /// Lauf 16 (Q4): „Weitere Allergene“ ist nie zugeklappt (getestet).
+    static let othersCollapsible = false
     static let othersPadding: CGFloat = 14
     static let othersCorner: CGFloat = 14
 
@@ -945,9 +1000,16 @@ struct CrossCheck: Identifiable {
     /// Lauf 10 (V6): „· 4 Treffer“ nur mit Treffern (sonst stünde „0 Treffer“ neben „unklar“).
     /// Text wie `HitSummary.countLine`, hier ohne View-Aufruf (CrossCheck ist kein MainActor-Typ).
     /// Lauf 15 (O4): in Klammern „(2 Treffer)“ statt „· 2 Treffer“.
+    /// Lauf 16 (Q3): wieder „ · 2 Treffer“ (kürzer als „ (2 Treffer)“, keine Klammer, die umbricht).
     var countSuffix: String {
         guard hitCount > 0 else { return "" }
-        return " (" + (hitCount == 1 ? T("bon.hits.one") : T("bon.hits.many", hitCount)) + ")"
+        return " · " + countText
+    }
+
+    /// Lauf 16 (Q3): „2 Treffer“ allein (zweite Zeile, wenn die erste nicht passt); ohne Treffer leer.
+    var countText: String {
+        guard hitCount > 0 else { return "" }
+        return hitCount == 1 ? T("bon.hits.one") : T("bon.hits.many", hitCount)
     }
 }
 

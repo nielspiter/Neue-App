@@ -209,6 +209,12 @@
 "reason.contains" = "%1$@ · grupa: %2$@";
 "verdict.none.headline.for" = "Brak trafień dla %@ – bez gwarancji";
 "verdict.none.hint" = "Przy ciężkiej alergii zawsze czytaj etykietę samodzielnie. Receptury się zmieniają.";
+"shelf.row.none" = "Brak trafień – bez gwarancji";
+"bon.reason.trace" = "Wymienione w ostrzeżeniu producenta o śladach";
+"bon.reason.listed" = "Występuje jako składnik na liście";
+"bon.reason.possible" = "Może zawierać – sprawdź etykietę samodzielnie";
+"bon.legend.color" = "Kolor:";
+"plan.watch.nuts" = "Orzechy, czyli: %@";
 "cross.status.avoid" = "nieodpowiednie";
 "cross.status.traces" = "ostrożnie, ślady";
 "cross.status.unclear" = "niejasne";

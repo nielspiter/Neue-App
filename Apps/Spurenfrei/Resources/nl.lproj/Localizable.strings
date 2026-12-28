@@ -209,6 +209,12 @@
 "reason.contains" = "%1$@: hoort bij de groep %2$@";
 "verdict.none.headline.for" = "Geen treffer voor %@ – geen garantie";
 "verdict.none.hint" = "Lees bij een ernstige allergie het etiket altijd zelf. Recepten veranderen.";
+"shelf.row.none" = "Geen treffer – geen garantie";
+"bon.reason.trace" = "Genoemd in de sporenwaarschuwing van de fabrikant";
+"bon.reason.listed" = "Staat als ingrediënt in de lijst";
+"bon.reason.possible" = "Mogelijk aanwezig – controleer het etiket zelf";
+"bon.legend.color" = "Kleur:";
+"plan.watch.nuts" = "Noten, dat zijn: %@";
 "cross.status.avoid" = "niet geschikt";
 "cross.status.traces" = "voorzichtig, sporen";
 "cross.status.unclear" = "onduidelijk";

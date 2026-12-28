@@ -209,6 +209,12 @@
 "reason.contains" = "%1$@: Teil der Gruppe %2$@";
 "verdict.none.headline.for" = "Kein Treffer für %@ – keine Garantie";
 "verdict.none.hint" = "Bei schwerer Allergie das Etikett immer selbst lesen. Rezepturen ändern sich.";
+"shelf.row.none" = "Kein Treffer – keine Garantie";
+"bon.reason.trace" = "Im Spurenhinweis des Herstellers genannt";
+"bon.reason.listed" = "Steht als Zutat in der Liste";
+"bon.reason.possible" = "Vielleicht enthalten – Etikett selbst prüfen";
+"bon.legend.color" = "Farbe:";
+"plan.watch.nuts" = "Nüsse heißt alle Schalenfrüchte: %@";
 "cross.status.avoid" = "nicht geeignet";
 "cross.status.traces" = "Vorsicht, Spuren";
 "cross.status.unclear" = "unklar";

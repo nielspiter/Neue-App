@@ -209,6 +209,12 @@
 "reason.contains" = "%1$@: fa parte del gruppo %2$@";
 "verdict.none.headline.for" = "Nessun riscontro per %@ – nessuna garanzia";
 "verdict.none.hint" = "Con un’allergia grave leggi sempre tu l’etichetta. Le ricette cambiano.";
+"shelf.row.none" = "Nessun riscontro – nessuna garanzia";
+"bon.reason.trace" = "Citato nell’avviso sulle tracce del produttore";
+"bon.reason.listed" = "Compare come ingrediente nell’elenco";
+"bon.reason.possible" = "Potrebbe contenerlo – controlla tu l’etichetta";
+"bon.legend.color" = "Colore:";
+"plan.watch.nuts" = "Frutta a guscio, cioè: %@";
 "cross.status.avoid" = "non adatto";
 "cross.status.traces" = "attenzione, tracce";
 "cross.status.unclear" = "incerto";

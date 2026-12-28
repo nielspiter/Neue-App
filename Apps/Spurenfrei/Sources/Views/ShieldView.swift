@@ -48,7 +48,7 @@ struct ShieldView: View {
                 // Lauf 9 (Küchenbeleg, Bild D-1; Mangel F4): Personen als Kapseln mit Gesicht, ein Beleg mit dem
                 // einzigen Hauptknopf, darunter höchstens zwei Nebenaktionen (bei schwerer Allergie dazu die
                 // Notfall-Karte) und „Zuletzt“ als eine Zeile.
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: ShieldView.startSpacing) {
                     if people.count > 1 {
                         personHeader
                     } else {
@@ -279,14 +279,25 @@ struct ShieldView: View {
 
     /// Höhe des Suchers (Entwurf B: 208; Lauf 5: 180). Lauf 7 (D42): 130, damit "Letzter Beleg" nicht unter der
     /// Menüleiste verschwindet.
-    static let viewfinderHeight: CGFloat = 130
+    /// Lauf 16 (Q7): 104 pt (vorher 130), dazu engere Abstände (`startSpacing`, `scanCardSpacing`, `scanCardTop`,
+    /// `scanCardBottom`): zusammen rund 58 pt höher, damit die erste Zeile „Zuletzt geprüft“ auf dem iPhone 15/16
+    /// auch mit Notfall-Karte ganz über der Menüleiste steht (vorher halb angeschnitten).
+    static let viewfinderHeight: CGFloat = 104
+    static let startSpacing: CGFloat = 12
+    static let scanCardSpacing: CGFloat = 11
+    static let scanCardTop: CGFloat = 14
+    static let scanCardBottom: CGFloat = 18
+    /// Lauf 16 (Q7): Summe der gewonnenen Höhe gegenüber Lauf 15 (getestet ≥ 50 pt).
+    static var lauf16HeightSaved: CGFloat {
+        (130 - viewfinderHeight) + (16 - startSpacing) * 3 + (14 - scanCardSpacing) * 3 + (18 - scanCardTop) + (22 - scanCardBottom)
+    }
     /// Ecke der weißen Karte und des Suchers.
     static let cardCorner: CGFloat = 20
 
     /// Lauf 9 (Entwurf D, Bild 1): „Neuer Beleg“ als Bon mit Zackenrand unten. Kopfzeile in Mono, gezeichnete
     /// Packung mit Sucher-Ecken, zwei Sätze, der einzige Hauptknopf. Das Guthaben steht darunter auf dem Leinen.
     private var scanCard: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: ShieldView.scanCardSpacing) {
             HStack {
                 Text(T("home.new").uppercased())
                 Spacer(minLength: 8)
@@ -313,8 +324,8 @@ struct ShieldView: View {
                 .buttonStyle(.primary)
         }
         .padding(.horizontal, AppLayout.edge)
-        .padding(.top, 18)
-        .padding(.bottom, 22)
+        .padding(.top, ShieldView.scanCardTop)
+        .padding(.bottom, ShieldView.scanCardBottom)
         .frame(maxWidth: .infinity)
         // Lauf 15 (O10): Zackenkante oben und unten (vorher nur unten, oben gerade – wirkte abgeschnitten).
         .receiptPaper(fill: Palette.paper, top: ShieldView.scanCardTeeth, bottom: true)
@@ -351,7 +362,8 @@ struct ShieldView: View {
     static let sketchRedLine = 3
 
     private var labelSketch: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        // Lauf 16 (Q7): Zeilen 7 pt auseinander, oben/unten 12 pt (vorher 9/16) – passt in den 104-pt-Sucher.
+        VStack(alignment: .leading, spacing: 7) {
             ForEach(Array(ShieldView.sketchWidths.enumerated()), id: \.offset) { index, width in
                 Capsule()
                     // Der Zettel bleibt auch dunkel hell, darum feste Farben.
@@ -360,7 +372,7 @@ struct ShieldView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 16)
+        .padding(.vertical, 12)
         .frame(width: 168, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 2).fill(Color(hex: 0xFFF6E6)))
         .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color(hex: 0x2B2420), lineWidth: 1.5))
@@ -620,9 +632,11 @@ struct CheckRow: View {
                         }
                         // Lauf 11 (H4): „enthalten“ fett, Spur/möglich mittel – auch bei gleichem Rot ist
                         // „enthalten“ lauter.
+                        // Lauf 16 (Q2): bis zwei Zeilen, damit „– keine Garantie“ nie abgeschnitten wird.
                         Text(line.text)
                             .font(theme.font(.subheadline, weight: CheckRow.lineWeight(verdict)))
-                            .lineLimit(1)
+                            .lineLimit(CheckRow.verdictLineLimit)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(line.color)
                 }
@@ -659,40 +673,65 @@ struct CheckRow: View {
     /// ist der Mittelwert des Fotos; ohne Foto Leinen mit dem Zeichen der Art.
     /// Lauf 13 (Z3): Die Farbe wird beim Sichern berechnet und gespeichert (`Check.packColorRGB`); vorher wurde
     /// das Foto bei jedem Neuzeichnen jeder Zeile neu geladen und gezeichnet. Ältere Prüfungen rechnen einmal nach.
-    @ViewBuilder
+    /// Lauf 16 (Q8): Vorschau als kleiner Küchenbeleg statt Buchstabe auf Packungsfarbe (wirkte generisch, die
+    /// Farbe hatte keine Bedeutung). Papier des Belegs, links ein Rand in der Farbe der Stärke (Rot =
+    /// meiden, Ocker = Vorsicht, Schiefer = kein Treffer, nie Grün), oben das Zeichen der Art (Zutatenliste,
+    /// Gericht, Speisekarte), darunter zwei gedruckte Zeilen – eine davon in der Stärke-Farbe, wenn es Treffer gibt.
     private var thumbnail: some View {
-        // Lauf 15 (O3, Sicherheit): Packungsfarbe nur gedämpft und nie grün (`PackColor.tile`) – vorher lag eine
-        // sattgrüne Kachel neben „Spuren: Nüsse“ und wirkte wie eine Freigabe.
-        let color = PackColor.color(rgb: check.packColorRGB).map { PackColor.tile($0) }
-        ZStack {
-            if let color {
-                Color(uiColor: color)
-            } else {
-                Palette.surface
-            }
-            // Lauf 15 (O3): einheitlich ein Buchstabe, auch bei Gerichten und Speisekarten (vorher Gabel bei „Pad Thai“).
-            if let letter = CheckRow.initial(brand: check.brand, name: CheckRow.tileName(check)) {
-                Text(letter)
-                    .font(.system(size: thumbSize * CheckRow.letterScale, weight: .heavy, design: .serif))
-                    .foregroundStyle(CheckRow.letterColor(on: color))
+        let edge = CheckRow.tileEdge(verdict, recheckedLater: recheckedLater)
+        let marked = verdict.map { !$0.hits.isEmpty } ?? false
+        return ZStack(alignment: .leading) {
+            Palette.paper
+            VStack(alignment: .leading, spacing: thumbSize * 0.08) {
+                Image(systemName: CheckRow.tileSymbol(check.kind))
+                    .font(.system(size: thumbSize * CheckRow.tileSymbolScale, weight: .semibold))
+                    .foregroundStyle(Palette.secondaryInk)
                     .accessibilityHidden(true)
-            } else {
-                Image(systemName: symbol)
-                    .font(.system(size: thumbSize * 0.36, weight: .semibold))
-                    .foregroundStyle(color == nil ? Color.readableSecondary : CheckRow.letterColor(on: color))
-                    .accessibilityHidden(true)
+                Capsule()
+                    .fill(marked ? edge : Palette.dots)
+                    .frame(width: thumbSize * 0.5, height: CheckRow.tileLineHeight)
+                Capsule()
+                    .fill(Palette.dots)
+                    .frame(width: thumbSize * 0.36, height: CheckRow.tileLineHeight)
             }
-        }
-        .task(id: check.packColorRGB == nil) {
-            // Lauf 13 (Z3): ältere Prüfung ohne gespeicherte Farbe: einmal abseits des Hauptthreads nachrechnen.
-            guard check.packColorRGB == nil else { return }
-            let data = check.photo
-            let rgb = await Task.detached(priority: .utility) { () -> Int in
-                PackColor.rgb(photoData: data)
-            }.value
-            check.packColorRGB = rgb
+            .padding(.leading, CheckRow.tileEdgeWidth + thumbSize * 0.14)
+            .padding(.top, thumbSize * 0.06)
+            Rectangle()
+                .fill(edge)
+                .frame(width: CheckRow.tileEdgeWidth)
+                .accessibilityHidden(true)
         }
     }
+
+    /// Lauf 16 (Q8): Zeichen der Art in der Kachel.
+    static func tileSymbol(_ kind: CheckKind) -> String {
+        switch kind {
+        case .dish: return "fork.knife"
+        case .menu: return "menucard"
+        default: return "list.bullet.rectangle.portrait"
+        }
+    }
+
+    /// Lauf 16 (Q8): Farbe des Kachel-Rands nur nach Stärke: meiden Rot, Vorsicht/unklar Ocker, kein Treffer
+    /// Schiefer, ältere Rezeptur ohne Treffer Ocker (wie das Uhr-Abzeichen), ohne Auswertung neutral. Nie Grün.
+    static func tileEdge(_ verdict: Verdict?, recheckedLater: Date?) -> Color {
+        guard let verdict else { return Palette.dots }
+        if hidesVerdict(verdict, recheckedLater: recheckedLater) { return olderColor }
+        switch VerdictTone.of(verdict) {
+        case .avoid: return Palette.hitLine
+        case .caution: return Palette.traceLine
+        case .clear: return Palette.blueGrey
+        case .neutral: return Palette.dots
+        }
+    }
+
+    static let tileEdgeWidth: CGFloat = 5
+    static let tileSymbolScale: CGFloat = 0.32
+    static let tileLineHeight: CGFloat = 3
+    /// Lauf 16 (Q8): Die Kachel zeigt keinen Buchstaben und keine Packungsfarbe mehr (getestet).
+    static let tileShowsLetter = false
+    /// Lauf 16 (Q2): Urteilszeile bis zwei Zeilen („Kein Treffer – keine Garantie“ nie abgeschnitten).
+    static let verdictLineLimit = 2
 
     /// Lauf 12 (L14): Buchstabe groß im Vorschaubild (Anteil der Kantenlänge).
     static let letterScale: CGFloat = 0.5
@@ -726,14 +765,6 @@ struct CheckRow: View {
         return luminance(color) < 0.6 ? Color.white : Color(hex: 0x2B2420)
     }
 
-    private var symbol: String {
-        switch check.kind {
-        case .dish: return "fork.knife"
-        case .menu: return "menucard"
-        default: return "list.bullet.rectangle.portrait"
-        }
-    }
-
     /// "4× geprüft · zuletzt 26. Dez. 2026".
     static func countLine(_ count: Int, latest: Date) -> String {
         T("shelf.row.count", count, latest.formatted(date: .abbreviated, time: .omitted))
@@ -753,7 +784,8 @@ struct CheckRow: View {
             return (T("summary.traces", names(verdict.traces)), verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
         }
         let style = VerdictStyle(verdict, theme: theme)
-        if verdict.level == .nothingFound { return (T("verdict.none.short"), Palette.blueGrey, false) }
+        // Lauf 16 (Q2, Sicherheit): „Kein Treffer – keine Garantie“ auch in der Liste (vorher nur „Kein Treffer“).
+        if verdict.level == .nothingFound { return (T("shelf.row.none"), Palette.blueGrey, false) }
         if !verdict.possible.isEmpty {
             return (T("summary.possible", names(verdict.possible)),
                     verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
@@ -784,7 +816,8 @@ struct CheckRow: View {
     static func lineSymbol(_ verdict: Verdict) -> String? {
         if !verdict.contains.isEmpty { return FindingStatus.contains.symbol }
         if !verdict.traces.isEmpty { return FindingStatus.traces.symbol }
-        if verdict.level == .nothingFound { return nil }
+        // Lauf 16 (Q2): „Kein Treffer“ mit Info-Zeichen vor dem Wort wie im Bericht (vorher ohne Zeichen).
+        if verdict.level == .nothingFound { return NoHitMark.symbol }
         if !verdict.possible.isEmpty { return FindingStatus.possible.symbol }
         return nil
     }

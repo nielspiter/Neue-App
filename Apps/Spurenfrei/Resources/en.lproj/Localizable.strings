@@ -209,6 +209,12 @@
 "reason.contains" = "%1$@: part of the group %2$@";
 "verdict.none.headline.for" = "No match for %@ – no guarantee";
 "verdict.none.hint" = "With a severe allergy always read the label yourself. Recipes change.";
+"shelf.row.none" = "No match – no guarantee";
+"bon.reason.trace" = "Named in the manufacturer’s trace warning";
+"bon.reason.listed" = "Listed as an ingredient";
+"bon.reason.possible" = "May be contained – check the label yourself";
+"bon.legend.color" = "Colour:";
+"plan.watch.nuts" = "Tree nuts means all of these: %@";
 "cross.status.avoid" = "not suitable";
 "cross.status.traces" = "caution, traces";
 "cross.status.unclear" = "unclear";

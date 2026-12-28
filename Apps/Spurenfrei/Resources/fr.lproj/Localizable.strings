@@ -209,6 +209,12 @@
 "reason.contains" = "%1$@ : fait partie du groupe %2$@";
 "verdict.none.headline.for" = "Aucune correspondance pour %@ – sans garantie";
 "verdict.none.hint" = "En cas d’allergie sévère, lis toujours l’étiquette toi-même. Les recettes changent.";
+"shelf.row.none" = "Aucune correspondance – sans garantie";
+"bon.reason.trace" = "Cité dans la mention de traces du fabricant";
+"bon.reason.listed" = "Figure comme ingrédient dans la liste";
+"bon.reason.possible" = "Peut-être contenu – vérifie l’étiquette toi-même";
+"bon.legend.color" = "Couleur :";
+"plan.watch.nuts" = "Fruits à coque, c’est-à-dire : %@";
 "cross.status.avoid" = "ne convient pas";
 "cross.status.traces" = "prudence, traces";
 "cross.status.unclear" = "incertain";

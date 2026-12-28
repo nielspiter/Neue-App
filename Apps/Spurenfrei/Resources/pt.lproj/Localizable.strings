@@ -209,6 +209,12 @@
 "reason.contains" = "%1$@: faz parte do grupo %2$@";
 "verdict.none.headline.for" = "Nenhuma correspondência para %@ – sem garantia";
 "verdict.none.hint" = "Com uma alergia grave, lê sempre o rótulo tu mesmo. As receitas mudam.";
+"shelf.row.none" = "Nenhuma correspondência – sem garantia";
+"bon.reason.trace" = "Referido no aviso de vestígios do fabricante";
+"bon.reason.listed" = "Consta como ingrediente na lista";
+"bon.reason.possible" = "Pode conter – verifica tu mesmo o rótulo";
+"bon.legend.color" = "Cor:";
+"plan.watch.nuts" = "Frutos de casca rija, ou seja: %@";
 "cross.status.avoid" = "não adequado";
 "cross.status.traces" = "cuidado, vestígios";
 "cross.status.unclear" = "incerto";

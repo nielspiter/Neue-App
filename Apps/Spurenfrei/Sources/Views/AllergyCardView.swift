@@ -134,6 +134,22 @@ struct AllergyCardScreen: View {
         return CardLanguage.split(language.label(for: allergen)).head
     }
 
+    /// Lauf 16 (Q16): Zeile der Vorschau – Oberbegriff und, wie im Vollbild, die Aufschlüsselung darunter.
+    struct PreviewLine: Equatable {
+        let head: String
+        let examples: String?
+    }
+
+    /// Lauf 16 (Q16): dieselbe Aufteilung wie `FullCardView.cardLine` (`CardLanguage.split`) in der Sprache der App;
+    /// ohne Kartentexte für die App-Sprache der kurze Name ohne Aufschlüsselung.
+    static func previewLine(_ allergen: Allergen, appLanguage: String) -> PreviewLine {
+        guard let language = CardLanguage.find(appLanguage) else {
+            return PreviewLine(head: allergen.shortTitle, examples: nil)
+        }
+        let parts = CardLanguage.split(language.label(for: allergen))
+        return PreviewLine(head: parts.head, examples: parts.examples)
+    }
+
     /// Übernahme (3): Höhe des Teilen-Knopfs.
     static let shareHeight: CGFloat = 52
     /// Lauf 11 (H14): „Teilen“ steht neben „Vorzeigen“ (vorher darunter, halb von der Menüleiste verdeckt).
@@ -180,13 +196,17 @@ struct AllergyCardScreen: View {
     @ScaledMetric(relativeTo: .footnote) private var previewLabelSize: CGFloat = 13
     @ScaledMetric(relativeTo: .title2) private var previewAllergenSize: CGFloat = 24
     @ScaledMetric(relativeTo: .subheadline) private var previewSevereSize: CGFloat = 15
+    /// Lauf 16 (Q16): Aufschlüsselung unter dem Oberbegriff in der Vorschau.
+    @ScaledMetric(relativeTo: .subheadline) private var previewExamplesSize: CGFloat = 15
     @Environment(\.colorScheme) private var colorScheme
 
     private var preview: some View {
         let shape = ReceiptShape()
         let appLanguage = AllergenAnalysis.appLanguage
-        let terms: [String] = profile.allergens.map { AllergyCardScreen.previewTerm($0, appLanguage: appLanguage) }
-        let lines: [String] = terms + profile.customTitles
+        // Lauf 16 (Q16): je Allergen Oberbegriff und Aufschlüsselung wie im Vollbild („Nüsse“ und darunter „Mandeln,
+        // Haselnüsse, …“); eigene Einträge ohne Aufschlüsselung.
+        let lines: [PreviewLine] = profile.allergens.map { AllergyCardScreen.previewLine($0, appLanguage: appLanguage) }
+            + profile.customTitles.map { PreviewLine(head: $0, examples: nil) }
         return VStack(alignment: .leading, spacing: 8) {
             // Lauf 9 (Entwurf D, Bild 4): Gesicht und Name über der Karte.
             HStack(spacing: 12) {
@@ -204,12 +224,22 @@ struct AllergyCardScreen: View {
             .padding(.bottom, 4)
             // Lauf 11 (H15): ohne Ordnungszahlen (sie lasen sich wie eine Rangfolge).
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                Text(line)
-                    .font(.system(size: previewAllergenSize, weight: .heavy))
-                    .foregroundStyle(PreviewStyle.ink)
-                    // Lauf 15 (O1): auch in der Vorschau nie gekürzt.
-                    .lineLimit(FullCardView.allergenLineLimit)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(line.head)
+                        .font(.system(size: previewAllergenSize, weight: .heavy))
+                        .foregroundStyle(PreviewStyle.ink)
+                        // Lauf 15 (O1): auch in der Vorschau nie gekürzt.
+                        .lineLimit(FullCardView.allergenLineLimit)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let examples = line.examples {
+                        Text(examples)
+                            .font(.system(size: previewExamplesSize))
+                            .foregroundStyle(PreviewStyle.label)
+                            .lineLimit(FullCardView.allergenLineLimit)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
                 if index < lines.count - 1 { DottedRule() }
             }
             if profile.severity.tracesMatter {
