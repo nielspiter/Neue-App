@@ -284,3 +284,84 @@ Keine entfernt. Bewusst schwächer: Meldung frühestens ab Check 4 statt früher
 ## Nicht prüfbar
 - Läufe 52221095467 (Bau und Tests) und 52221104145 (Fotos) auf `df02c62943cb90497429dfc2d5ce3a2c707345ca`: beide in der Warteschlange, Ergebnis offen. Nicht gewartet.
 - Ansichten, Bezahlseite in kleiner und größter Schrift, die Verbindung von „Ergebnis trotzdem ansehen“ zum Zähler (nur gelesen), Streuung der echten KI, Sprachgefühl der sieben Übersetzungen.
+
+# 28.12., Funktion nach Lauf 3
+
+**Stand:** `5c66a9daa420749a8a8962b616cd8c191bf75ccc` gegen `77cb4448834de5865f5092ea3ca00a2ad47195c4`.
+**Urteil: am Quelltext nicht bestanden, wegen eines neuen Mangels (N9, mittel) in der Worterkennung.** N8, K14, K15, K16, K17 sind behoben. K11 erkennt mehr, meldet aber jetzt auch Besserungen als starken Ausfall.
+
+## Neuer Mangel, mittel
+**N9. Wer eine Besserung eintippt, dem unterstellt die App starken Ausfall.** Die neue Regel sucht Haar, Ausfall und Stärke im selben Satzteil und achtet nicht auf „besser“, „nachgelassen“ oder „weniger“. Mit dem echten Quelltext gerechnet, alle als `sudden` erkannt:
+- „Der Haarausfall ist viel besser geworden“, „Haarausfall hat stark nachgelassen“, „Nicht mehr so viel Haarausfall“
+- „hair loss is a lot better“, „La caduta dei capelli è molto diminuita“
+- „Nehme seit März ein Mittel gegen starken Haarausfall“, „Mein Vater hatte starken Haarausfall“, „My dad had severe hair loss“
+
+Folge: Die App sagt „Du hast geschrieben: plötzlicher oder starker Ausfall. Das gehört in eine Hautarztpraxis“, speichert das am Check, zeigt es auf „Heute“ und schreibt es als „Selbst angegeben“ in den PDF-Bericht für die Praxis. Das ist eine falsche Aussage, und solche Sätze sind bei Nutzern mit Behandlung alltäglich. Die Regel ist neu in Lauf 3; die alte Wortliste enthält für diese Sätze kein passendes Wort.
+**Empfehlung:** Die Regel für starken Ausfall nicht anwenden, wenn im selben Satzteil ein Wort für Besserung steht (besser, nachgelassen, weniger, zurückgegangen, gestoppt, „nicht mehr“; better, less, stopped; mieux, moins; mejor, menos; meglio, meno, diminuit; melhor, menos, diminui; beter, minder; lepiej, mniej), ebenso bei „gegen“ und bei Vater, Mutter, Bruder. Test mit den Sätzen oben.
+
+## 1. Je Punkt
+- **N8 behoben.** 9, 9, 3, 3 und 7, 7, 4, 4, 4: ab Check 4 „Ansatz deutlich lichter“ mit „Mehrere Checks zeigen weniger Haar. Lass die Ursache in einer Hautarztpraxis klären …“.
+
+| Ort | „lichter“ möglich? | Rat zur Praxis |
+|---|---|---|
+| Ergebnis, Heute, Einzelansicht | ja | ja, `StoryNotes.lines` |
+| Vergleich, zwei Checks im Großen | ja | ja, `StoryNotes.overview` und `pair` |
+| Liste „Alle Checks“ | nur das Wort „lichter“ | nicht in der Zeile, aber in der Einzelansicht dahinter |
+| Geteilter Text (`shareText`) | ja | **nein**, nur der allgemeine Satz „Bei plötzlichem Ausfall, Rötung oder Schmerzen bitte zur Hautarztpraxis“ (K19) |
+| PDF-Bericht | ja | nur derselbe allgemeine Satz in der Fußzeile. Er ist für die Praxis gedacht, kein Mangel |
+| Widget, Mitteilungen | nein, nur Termin und Pflege | nicht nötig |
+| Geteiltes Bild | gibt es nicht | – |
+
+- **K14 behoben**, mit Preis (Abschnitt 2). 8, 5, 5, 6, 5, 7, 6: ab Check 4 durchgehend „nicht sicher“, kein Abzeichen.
+- **K15 behoben.** Der Weg „Stimmt etwas nicht?“ gibt es wirklich, ein Test belegt ihn.
+- **K16 behoben.** Bei unverändertem Haar erscheint „damals/jetzt“ nach einem Neubeginn noch selten: 0,75 / 0,5 in 7 % statt 38 %, mit Ausreißern 11 % statt 34 %. Preis: Ein echter Rückgang um 3 Punkte über den Neubeginn hinweg wird zu rund 71 % genannt, um 4 Punkte zu 88 bis 95 %.
+- **K17 behoben.** Der vierte Check steht auf der Planseite vor dem ersten Check.
+
+## 2. „Nicht sicher“ selbst ganz gerechnet
+Echter Quelltext, eigener Zufall, 3.000 Reihen je Wert, Checks 2 bis Ende, unverändertes Haar.
+
+| Streuung | „nicht sicher“, 7 Checks: Lauf 2 → jetzt | 13 Checks jetzt | ab Check 4 nur noch „nicht sicher“, 7 / 13 Checks | Hinweis „Dein erstes Foto sieht anders aus“ je Halbjahr: Lauf 2 → jetzt |
+|---|---|---|---|---|
+| 0,4 / 0,3 | jetzt 21 % | 21 % | 4 / 2 % | jetzt 10 % |
+| 0,6 / 0,4 | 46 → **51 %** | 52 % | 23 / 12 % | 7 → **34 %** |
+| 0,75 / 0,5 | 63 → **69 %** | 67 % | 39 / 21 % | 14 → **52 %** |
+| 0,6 / 0,4 mit 10 % Ausreißern | 57 → **63 %** | 60 % | 35 / 18 % | 15 → **50 %** |
+| 0,9 / 0,6 | jetzt 78 % | 74 % | 51 / 28 % | jetzt 65 % |
+
+Der Aufschlag ist also 5 bis 6 Punkte, die Schätzung des Bauers (4) lag etwas zu niedrig, und seine Grundzahl (40 %) auch.
+Echte Veränderungen werden gleich gut erkannt wie in Lauf 2: minus 3 ab Check 4 zu 97 %, langsam 8 → 5 zu 57 %, in 13 Checks zu 86 % (0,6 / 0,4). Abzeichen beim Sprung 8 → 5 gleich nach dem Startbild: 2 % statt 10 % (13 Checks: 3 % statt 23 %). Zahlen des Bauers dazu bestätigt.
+
+**Bleibt die App nützlich (Fund 27)? Ja, aber knapp.** Jeder zweite Check endet mit „nicht sicher“. Der Nutzer bekommt dabei weiter Fotos nebeneinander, Stufen, Pflege, einen Tipp zur Aufnahme und den Satz, dass das oft vorkommt. Bei 0,6 / 0,4 sehen 76 % im Halbjahr mindestens einmal ab Check 4 „Kein Unterschied“. Bei 0,75 / 0,5 sind es nur 57 %. Die Messung mit Doppelfotos der echten KI entscheidet, ob das reicht, und gehört vor die Einreichung.
+
+## 3. K11: 60 eigene Notizen zu plötzlichem oder starkem Ausfall, 51 harmlose
+
+| Sprache | Ausfall erkannt | harmlos richtig ohne Hinweis |
+|---|---|---|
+| de | 6 von 13 | 10 von 16 |
+| en | 3 von 10 | 6 von 8 |
+| fr | 4 von 6 | 5 von 5 |
+| es | 3 von 6 | 4 von 4 |
+| it | 4 von 6 | 3 von 4 |
+| pt | 3 von 6 | 3 von 4 |
+| nl | 5 von 6 | 4 von 5 |
+| pl | 6 von 7 | 5 von 5 |
+| **zusammen** | **34 von 60** | **40 von 51** |
+
+Verfehlt zum Beispiel: „Die Haare fallen mir massenhaft aus“, „Haare gehen rapide aus“, „Haarausfall seit einer Woche, sehr stark!“ (das Komma trennt den Satz), „I'm losing a ton of hair“, „so much hair is falling out“, „hair is coming out in chunks“, „Perte de cheveux brutale“, „El pelo se me cae a puñados“, „Estou a perder muito cabelo“. **Klein (K20):** Die KI liest den Text ebenfalls und soll dann selbst einen Arzthinweis geben. Empfehlung: massenhaft, rapide, brutal, chunks, tons, „a ton“, so much, puñados, manciate, perder, perdi ergänzen und Komma nicht als Grenze werten.
+Harmlos falsch, ohne N9: „Alle Checks auf einmal nachgeholt“, „O cabelo cai muito bem sobre a testa“, „Mijn haar valt erg mooi“.
+
+## 4. Kleine Mängel
+- **K18. Der Hinweis zum ersten Foto kommt zu oft.** Bei unverändertem Haar sehen ihn 34 bis 52 % im Halbjahr, zusammen mit „Fallen dir plötzlich oder stark Haare aus … Frag bald in einer Hautarztpraxis“ und dem Rat, das Startbild zu verwerfen. Selbst gerechnet mit Grenze 2 statt 1,5 Punkten (1.500 Reihen): Hinweis 13 % statt 33 % (0,75 / 0,5: 27 % statt 51 %), „nicht sicher“ 48 % statt 53 %, Abzeichen beim echten Sprung um 3 Punkte 5 % statt 1,5 %, dieser Sprung wird weiter zu 94 % genannt. **Empfehlung: Grenze 2 Punkte.**
+- **K19.** Der geteilte Text nennt „deutlich lichter“ ohne den neuen Satz. Eine Zeile mit `StoryNotes.advice(story)` genügt.
+- **K21.** „Etwas lichter“ kann neben Stufe „sehr licht“ stehen: 7, 4, 4, 4, 3, 2, 2 ergibt am Check 7 „Ansatz etwas lichter“, obwohl seit dem Startbild fünf Punkte fehlen. „Deutlich“ zusätzlich am Startbild messen.
+
+## 5. Tests, Typfehler, verlorene Funktionen
+- Kein alter Test geändert oder entfernt, nur `PraxisTests.swift` neu. Die Tests prüfen das Richtige; es fehlen Sätze zu Besserung (N9) und der geteilte Text (K19).
+- `@MainActor`: steht an `PraxisTests` und allen anderen Klassen, die Ansichten oder die Datenbank anfassen.
+- Muster `a < b, c > (…)`: nicht vorhanden. Gleich benannte Werte und Funktionen (`let story = try story(all)`, `if let advice = advice(story)`, `let isAboutPhotos = isAboutPhotos(words)`) habe ich unter Linux mit Swift 6.0.3 übersetzt: in Ordnung. Beim Lesen der geänderten Ansichten keinen Typfehler gefunden.
+- `check_strings.py`: Übersetzungen OK. Vermittler: 8 von 8 der betroffenen Tests.
+- **Verlorene Funktionen:** keine. Bewusst seltener: Unterschied über einen Neubeginn hinweg erst ab 3 Punkten.
+
+## Nicht prüfbar
+- Läufe 52266974216 (Bau und Tests) und 52266973221 (Fotos) auf `f2386eb00750c0110ded6feeaf4bf3314e7a2276`: beide in der Warteschlange, App-Bau noch nicht begonnen. Ergebnis offen.
+- Die Ansichten sind weiter nirgends übersetzt. Platz des längeren Texts in größter Schrift, Streuung der echten KI, Sprachgefühl der neuen Texte.

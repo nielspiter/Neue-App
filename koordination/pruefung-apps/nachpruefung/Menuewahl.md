@@ -507,3 +507,65 @@ Danach habe ich gezielt nach Lücken in K-1 gesucht (54 Notizen): **12 bleiben s
 - **Läufe nur angesehen:** 52263970737 Texte und Proxy grün, App-Bau wartet, Kern-Tests übersprungen (kein Kern geändert). 52263969046 Fotos warten.
 
 **Reihenfolge:** N-1, dann N-2 und N-3, danach N-4 und N-5.
+
+# 28.12., Funktion nach Lauf 6
+
+Stand `027d961c1` gegen `5684c0323`. Unter Linux mit eigenen Listen nachgerechnet, die vor dem Lesen des Berichts geschrieben waren, dazu gelesen. Ansichten nur gelesen, kein Mac-Bau, keine echte Antwort der KI.
+
+**Urteil: am Quelltext bestanden. 0 schwer, 0 mittel, 3 klein.** N-1, N-3 und N-5 sind behoben, N-4 bis auf zwei Wendungen. N-2 ist klein geworden, aber nicht null.
+
+## 1. Erste Messung, acht Sprachen
+
+| Liste | Ergebnis |
+|---|---|
+| 72 Notizen mit Allergie, Unverträglichkeit oder Ähnlichem (Zusammensetzungen, Bildzeichen, Tippfehler, gemischte Sprachen) | **0 still**, 27 sortieren aus, 45 fragen |
+| 10 zweideutige Notizen („Milch kein Problem, aber Ei schon“) | **0 still**, 8 sortieren aus, 2 fragen |
+| 60 weitere, gezielt gegen die Regel | **1 still** („Ich möchte Käse . . .“, kein echter Befund) |
+| 25 reine Wünsche | 9 fragen unnötig |
+| 15 Notizen „keine Allergien“, „vertrage ich“ | 7 still, 7 fragen, 1 sortiert aus („Milch vertrage ich“) |
+| 50 Namen, bei denen nur ein Teil vegan ist | **6 zu Unrecht „laut Karte vegan“**, 41 fragen, 3 weg |
+| 30 wirklich vegane Namen | 27 richtig, 1 fragt, 2 fallen weg |
+| 15 Legenden, die nicht „vegan“ heißen | **0 zu Unrecht** |
+| 13 Legenden, die es heißen | 11 richtig, 2 fragen („vegan friendly“, „vegane Küche“) |
+
+Meine Listen aus Lauf 4 und 5 enthalten keine falsche Beruhigung mehr. Die zwölf stillen Notizen aus Lauf 5 fragen jetzt oder sortieren aus.
+
+## 2. N-1: Die Grundregel hält
+
+Still bleibt eine Notiz mit Lebensmittel nur, wenn jedes Wort ganz in der Liste einer Sprache steht und das Wunschwort davor steht. Verneinungen und Ersatzwörter stehen dort nicht. Ein unbekanntes Wort fragt also immer, auch wenn es niemand vorhergesehen hat. Das ist die Umkehrung aus ABLAUF Nr. 23 und hängt nicht mehr an einer Liste gefährlicher Wörter. **Rest:** nur was man aus dem Wortlaut nicht lesen kann, etwa reine Ironie ohne weiteres Wort. Die Liste darf wachsen, aber nur um Lebensmittel und Wunschwörter.
+
+## 3. N-2: nur ein Teil ist vegan
+
+**Klein.** Zu Unrecht „laut Karte vegan“ heißen: „Veganer Boden Pizza Salami“, „Veganer Aufstrich Brotkorb“, „Veganes Pesto Gnocchi“, „Vegan crust margherita“, „Vegan pesto gnocchi“, „Ciasto krem wegański“.
+
+- **Häufigkeit:** 6 von 50 bei einer gezielt schweren Liste, ohne Komma oder Bindewort. Übliche Schreibweisen wie „Burger mit veganer Mayo“, „Pommes vegane Mayo“, „Pizza Margherita veganer Teig“ fragen richtig.
+- **Was es abfängt:** Meldet die KI Milch, Ei oder Fleisch, fliegt das Gericht heraus. Steht „Mozzarella“ oder „Parmesan“ in der gedruckten Beschreibung, wird gefragt. Beides nachgerechnet. Falsch wird es nur, wenn der Name so gebaut ist, die Beschreibung schweigt und die KI nichts meldet.
+- **Allergien:** nicht betroffen. „Vegan mozzarella panini“, „Veganes Rührei“ und „Tarte maison pâte végane“ fliegen bei Milch-, Ei- und Glutenproblemen heraus. „Kein Schwein“ ist dagegen wie vegan betroffen.
+- **Kann die Wortliste es verlässlich?** Nein. Jede neue Liste fand Lücken, beim Bauer zuletzt 2 von 24, bei mir 6 von 50.
+- **Kleinste Grundregel:** Zusätzlich zur jetzigen Prüfung bleibt „laut Karte vegan“ nur dann ohne Nachfrage, wenn
+  1. „vegan“ für sich steht, in Klammern, nach einem Komma oder als Legende, **oder**
+  2. neben „vegan“ bis zum ersten Bindewort nur **ein** weiteres Wort steht („Veganer Bohneneintopf“, „Paella vegana“).
+
+  Sonst heißt es „auf der Karte steht vegan, kurz nachfragen“. Mit den Listen überschlagen: 0 von 50 falsch. Der Preis: 5 von 30 echten Namen fragen zusätzlich („Vegane Pizza Margherita“, „Vegan banana bread“).
+- **Test:** die sechs Namen fragen, „Vegan Burger“ und „Linsencurry (vegan)“ bleiben ruhig.
+
+## 4. N-3 bis N-5
+
+- **N-3 bestanden.** Erst die vegane Fassung, dann „Enthält diese Fassung …?“, auch bei Kiwi, Schwangerschaft und unklarer Notiz, und in derselben Reihenfolge beim Vorlesen. Meldet die KI eine weitere Allergie, steht sie mit im Satz. Bei einem japanischen Lokal steht die Bitte in der eigenen Sprache, der Satz der KI danach.
+- **N-4 bestanden** bis auf „vegan friendly“ und „vegane Küche“. „Für Vegetarier und Veganer“ zählt nur als vegetarisch, das ist richtig.
+- **N-5 bestanden.** „Kein Problem mit Milch“, „Fischallergie habe ich nicht“ und „queso que no pica“ sortieren nichts mehr aus und fragen weiter.
+
+## 5. Weitere kleine Mängel
+
+- **O-1, vegane Gerichte fallen weg:** „Veganes Gulasch mit Semmelknödeln“ und „Mousse au chocolat végane“ werden für Veganer aussortiert, obwohl die Karte sie vegan nennt. 2 von 30. Lösung: Heißt das ganze Gericht vegan, dürfen Wörter, die nur üblicherweise Ei oder Milch enthalten, nachfragen, aber nicht aussortieren. Offen genanntes Fleisch oder Käse sortiert weiter aus. Test: beide bleiben mit „erst fragen“, „Vegane Bowl mit Hähnchen“ fliegt heraus.
+- **O-2, freundliche Bildzeichen und häufige Wünsche fragen:** „Nur Vorspeisen 🙂“, „Ich liebe Käse 😍“, „Lust auf Fisch 🐟“, „Lust auf Käsespätzle“, „I love cheesecake“, „I want shrimp“. Vorher war „Nur Vorspeisen 🙂“ ruhig. Lösung: eine kurze feste Liste eindeutig freundlicher Zeichen (🙂 😊 😍 😋 ❤️) erlauben, die Speisenliste um Käsekuchen, Käsespätzle, Fischsuppe, cheesecake und „i want“ ergänzen. Kein Tierzeichen und nichts Trauriges aufnehmen. Test: diese ruhig, „Fisch 🤢“ und „🐟❌“ fragen.
+
+## 6. Nutzen, Tests, Offenes
+
+- **Nutzen (Nr. 27):** unverändert, von 48 Gerichten bleiben vegan 20, vegetarisch 28, ohne Schwein 46, glutenfrei 31, laktosefrei 36, Nüsse 48. Angebote wie „vegan auf Anfrage“ erkennt die App besser: 15 statt 8 von 23 aus meiner Liste zu Lauf 5.
+- **Tests:** keine alte Zeile entfernt oder geändert, nur neue. **Verlorene Funktionen:** keine.
+- **Typfehler-Muster:** `a < b, c > (…)` nicht gefunden. `@MainActor`: Die neuen Tests rufen nur Teile auf, die daran nicht gebunden sind (gelesen). Schreibprüfung und Übersetzungen OK. Der neue Kern der Prüfung übersetzt unter Linux, die Ansicht der Bestellkarte ist nur gelesen.
+- **Läufe nur angesehen:** 52270174371 Texte und Proxy grün, App-Bau wartet. 52270175752 Fotos warten.
+- Offen bleiben der erste Mac-Bau, der Blick auf die Bestellkarte im Bild und echte Antworten der KI.
+
+**Reihenfolge:** Mac-Bau abwarten. Danach die Grundregel aus Abschnitt 3, dann O-1 und O-2.
