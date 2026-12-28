@@ -9,6 +9,7 @@ enum EverydayFinds {
     Wohnung|Kuscheltier|Spielzeug|toy_art|toys
     Wohnung|Spielzeugdinosaurier|Spielzeug|toy_art|toys
     Wohnung|Brettspiel|Spiel|toy_art|toys
+    Wohnung|Holzeisenbahn|Spielzeug|toy_art|toys
     Wohnung|Fernseher|Gerät|thing|tech
     Wohnung|Kühlschrank|Gerät|thing|home
     Wohnung|Toilette|Badezimmer|thing|home
