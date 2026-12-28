@@ -35,6 +35,8 @@ struct NewTodayView: View {
     @State private var planTarget: PlanEditorRoute?
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @AppStorage(P8Start.basicsSeenKey) private var basicsSeen = false
+    @AppStorage(Z2StartReminders.askedKey) private var remindersAsked = false
+    @AppStorage("gain.reminders.meals") private var mealReminders = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     @AppStorage(NewSurfacePrefs.kcalShowsEatenKey) private var showsEatenBig = false
@@ -180,6 +182,12 @@ struct NewTodayView: View {
                 // Nicht auf Bildschirmfotos (`-shotStage`), die zeigen die gewohnte Seite.
                 if !P8Start.screenshotRun, P8Start.offersBasicsLater(on: Z2Start.isOn(), basicsSeen: basicsSeen, hasMeal: !visibleMeals.isEmpty) {
                     BasicsAfterMealRow()
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+                if !P8Start.screenshotRun,
+                   Z2StartReminders.offersOnToday(on: Z2Start.isOn(), asked: remindersAsked, remindersOn: mealReminders,
+                                                  plan: planStore.plan, hasMeal: !visibleMeals.isEmpty) {
+                    RemindersAfterMealRow()
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 if showsNumbers, Z2Balance.isOn() {

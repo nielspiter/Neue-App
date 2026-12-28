@@ -144,6 +144,11 @@ enum Z2StartReminders {
         on && !asked && plan != nil && Protection.offersReminders(plan: plan)
     }
 
+    /// Wer die erste Mahlzeit ohne Foto einträgt, sieht die Frage als Zeile auf „Heute“ (`RemindersAfterMealRow`).
+    static func offersOnToday(on: Bool, asked: Bool, remindersOn: Bool, plan: GainPlan?, hasMeal: Bool) -> Bool {
+        hasMeal && !remindersOn && shows(on: on, asked: asked, plan: plan)
+    }
+
     /// FM1: nicht mehr im Einstieg. Dieselbe Frage kommt nach der ersten Mahlzeit (`MealResultView`, D48).
     static func inFirstStart(on: Bool, asked: Bool, plan: GainPlan?) -> Bool {
         !Z2StartTrim.hides(stage2: on) && shows(on: on, asked: asked, plan: plan)

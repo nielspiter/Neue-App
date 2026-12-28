@@ -41,4 +41,16 @@ final class Fm1StartTests: XCTestCase {
         XCTAssertFalse(P8Start.offersBasicsLater(on: true, basicsSeen: true, hasMeal: true))
         XCTAssertFalse(P8Start.offersBasicsLater(on: false, basicsSeen: false, hasMeal: true), "Stufe 1 wie bisher")
     }
+
+    func testRemindersAreOfferedOnTodayAfterAManualFirstMeal() {
+        let plan = GainPlan.make(from: NewQuestionnaire.planAnswers(answers()))
+        func offers(asked: Bool = false, on: Bool = false, meal: Bool = true) -> Bool {
+            Z2StartReminders.offersOnToday(on: true, asked: asked, remindersOn: on, plan: plan, hasMeal: meal)
+        }
+        XCTAssertTrue(offers())
+        XCTAssertFalse(offers(meal: false), "erst nach der ersten Mahlzeit")
+        XCTAssertFalse(offers(asked: true), "niemand wird zweimal gefragt")
+        XCTAssertFalse(offers(on: true), "schon eingeschaltet")
+        XCTAssertFalse(Z2StartReminders.offersOnToday(on: true, asked: false, remindersOn: false, plan: nil, hasMeal: true))
+    }
 }

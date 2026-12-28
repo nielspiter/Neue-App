@@ -80,6 +80,37 @@ struct BasicsAfterMealRow: View {
     }
 }
 
+/// Zeile auf „Heute“ nach der ersten Mahlzeit, auch ohne Foto: öffnet die Seite „Erinnerungen“; „Schließen“ nimmt sie weg.
+struct RemindersAfterMealRow: View {
+    @AppStorage(Z2StartReminders.askedKey) private var asked = false
+    @State private var showsPage = false
+
+    var body: some View {
+        HStack(spacing: SurfaceStyle.current.spacing.m) {
+            Button {
+                showsPage = true
+            } label: {
+                Label(T("z2s.rem.title"), systemImage: "bell.badge")
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            Button(T("common.close")) { asked = true }
+                .font(.footnote.weight(.semibold))
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(.borderless)
+        .surfaceCard()
+        .sheet(isPresented: $showsPage) {
+            Z2StartRemindersView(onDone: {
+                showsPage = false
+                asked = true
+            })
+        }
+    }
+}
+
 // MARK: - Grundlagen
 
 /// Kurze Lernseiten zum Wischen. Nach dem Fragebogen mit „Überspringen“, in der Hilfe zum Nachlesen.
