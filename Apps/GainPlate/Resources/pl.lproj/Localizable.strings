@@ -249,10 +249,10 @@
 "s2.items.more" = "Więcej";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Razem";
-"fat.question" = "Czy było w tym więcej oleju, niż widać?";
+"fat.question" = "Dolicz olej lub masło";
 "fat.hint" = "Na zdjęciach prawie nie widać tłuszczu. Łyżka oleju to około 90 kcal.";
 "fat.hint.likely" = "Danie wygląda na smażone, kremowe lub podane z sosem. Na zdjęciach prawie nie widać tłuszczu: łyżka oleju to około 90 kcal.";
-"fat.none" = "Nie";
+"fat.none" = "Nic";
 "fat.little" = "Trochę";
 "fat.lot" = "Dużo";
 "fat.item" = "Olej, masło lub sos";
@@ -331,7 +331,7 @@
 "text.check" = "Szacunek na podstawie samego opisu jest mniej dokładny niż ze zdjęcia. Podaj ilości, żeby poprawić wynik.";
 "text.footer" = "Do oszacowania wysyłamy twój opis, bez zdjęcia, a także język, region i losowy identyfikator urządzenia. Liczy się tak samo jak analiza zdjęcia.";
 "paywall.b.text" = "Opisy zamiast zdjęć bez limitu";
-"paywall.b.range" = "Przy każdym szacunku: przybliżona wartość, jedno dodatkowe pytanie i możliwość poprawki";
+"paywall.b.range" = "Jedna jasna liczba przy każdym zdjęciu, a ilość i składniki zmienisz w każdej chwili";
 "paywall.free" = "Zawsze za darmo, bez subskrypcji: dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów kreskowych, odczyt etykiet, własne wartości, pomiary wagi, historia, cele, przypomnienia, eksport, kopia zapasowa i usuwanie danych. Cotygodniowa kontrola nadal pokazuje, czy zmiany wagi są zgodne z planem. Podpowiedź nowego celu dziennego jest częścią Premium, ale możesz samodzielnie zmienić swój cel w każdej chwili. Szacowanie na podstawie zdjęcia lub opisu jest dostępne w okresie próbnym i w Premium. Po zakończeniu okresu próbnego lub subskrypcji nadal możesz przeglądać wszystkie wpisy. Kwotę i datę pierwszej płatności znajdziesz pod przyciskiem.";
 "today.addNoPhoto" = "Bez zdjęcia";
 "week.title" = "Odżywianie";
@@ -1330,7 +1330,7 @@
 "log.ai.photo" = "Zrób zdjęcie posiłku";
 "log.ai.tip1" = "Pokaż cały talerz, fotografując go lekko z góry";
 "log.ai.tip2" = "Widelec lub dłoń obok talerza pomogą ocenić wielkość porcji";
-"log.ai.tip3" = "Dostaniesz przybliżony wynik bez udawania dokładności. Zadamy najwyżej jedno dodatkowe pytanie";
+"log.ai.tip3" = "Dostajesz jedną liczbę, a ilość i składniki możesz zmienić w każdej chwili";
 "log.quick.footer" = "Wpisz własne wartości, np. z opakowania bez kodu kreskowego. Wystarczy podać kalorie.";
 "z2.quick.title" = "Szybki wpis";
 "z2.quick.macros" = "Białko, tłuszcz, węglowodany (opcjonalnie)";
@@ -2120,8 +2120,8 @@
 "help3.range.title" = "Skąd się bierze „ok.”?";
 "help3.range.body" = "Na zdjęciu nie widać, ile oleju jest w potrawie ani jak ciasno ułożony jest ryż. Dlatego przy szacunkach ze zdjęcia lub opisu przed liczbą widzisz „ok.”, np. ok. 750 kcal. To szacunek, nie wynik ważenia. Może odbiegać od faktycznej wartości o mniej więcej jedną czwartą do jednej trzeciej. Sumy uwzględniające szacunki też mają oznaczenie „ok.”. Wartości wpisane samodzielnie lub odczytane z opakowania wyświetlają się bez „ok.”.";
 "help3.range.where" = "Wynik po zrobieniu zdjęcia, dziennik i podsumowanie dnia na karcie „Dziś”";
-"help3.question.title" = "Jedno dodatkowe pytanie po zdjęciu";
-"help3.question.body" = "Często największa niewiadoma to wielkość porcji, rozmiar talerza lub miski albo niewidoczny tłuszcz, np. olej lub tłuszcz w sosie. Kalorama pyta tylko o tę jedną rzecz. Jeśli na zdjęciu trudno ocenić ilość, zobaczysz komunikat „Bardzo zgrubny szacunek” albo od razu pytanie. Twoja odpowiedź wpłynie na wynik, ale możesz też pominąć pytanie. Wynik nadal będzie szacunkiem z oznaczeniem „ok.”.";
+"help3.question.title" = "Jak zmienić wynik po zdjęciu";
+"help3.question.body" = "Po zrobieniu zdjęcia widzisz jedną jasną liczbę. Kalorama o nic nie dopytuje. Jeśli chcesz coś zmienić, popraw ilość lub pojedyncze składniki albo dolicz olej lub masło. Liczba przeliczy się od razu, bez nowego zdjęcia. Wartości są szacowane ze zdjęcia, a nie ważone, dlatego mają oznaczenie „ok.”.";
 "help3.question.where" = "Wynik po zrobieniu zdjęcia";
 "help3.logging.title" = "Sposoby dodawania wpisów";
 "help3.logging.body" = "Możesz dodać wpis ze zdjęcia, opisu, kodu kreskowego lub tabeli wartości odżywczych. Możesz też wyszukać produkt w bazie albo skorzystać z własnych wartości, dań lub ulubionych. Na talerzu możesz zebrać kilka produktów, sprawdzić je i dodać razem. Do usługi AI trafiają tylko zdjęcia i opisy potrzebne do oszacowania wartości.";
@@ -3295,7 +3295,7 @@
 "astra1.result.loggedIn" = "Dodano do: %@";
 "astra1.result.loggedInKcal" = "Dodano do: %1$@ · %2$@";
 "astra1.result.loggedShort" = "Dodano";
-"astra1.result.eatenTitle" = "Ile z tego zostało zjedzone?";
+"astra1.result.eatenTitle" = "Zjedzona ilość";
 "astra1.detail.servedPlate" = "Cała podana porcja";
 "astra1.share.before" = "Na razie: %@ podanej porcji. Gdy to zmienisz, przeliczymy wartości.";
 "astra1.share.change" = "Wcześniej: %1$@, teraz: %2$@ – w odniesieniu do całej podanej porcji.";
@@ -4308,7 +4308,7 @@
 "p8.help.missedDays.body" = "To zdarza się każdemu. W podsumowaniu tygodnia dzień bez wpisów nie liczy się jako 0 — jest po prostu pomijany. Posiłki możesz dopisać później, także orientacyjnie, z dopiskiem „ok.”. Jeśli dzień z niewielką liczbą wpisów wygląda na niepełny, aplikacja zapyta o to raz w zakładce „Dziś”. Jeśli wybierzesz „Nie, nie wszystko”, ten dzień nie trafi do podsumowania tygodnia. Twój cel pozostanie bez zmian, dopóki nie będzie wystarczająco dużo dni z danymi. Liczy się średnia z kilku tygodni, a nie idealny dzień.";
 "p8.help.missedDays.where" = "Dziennik: wybierz dzień i uzupełnij wpisy";
 "p8.help.eatingOut.title" = "Jedzenie poza domem i w restauracji";
-"p8.help.eatingOut.body" = "Jedząc poza domem, rzadko wiesz, co dodano w kuchni. Na zdjęciach trudno dostrzec olej, masło czy sosy. Zrób zdjęcie dania lub menu i odpowiedz na jedno dodatkowe pytanie, jeśli się pojawi. Szacunek celowo podajemy jako zakres z dopiskiem „ok.”. Jeden posiłek poza domem prawie nie zmienia średniej tygodniowej, więc nie ma się czym przejmować.";
+"p8.help.eatingOut.body" = "Jedząc poza domem, rzadko wiesz, co dodano w kuchni. Na zdjęciach trudno dostrzec olej, masło czy sosy. Zrób zdjęcie dania lub menu i w razie potrzeby dolicz olej lub masło. Dostajesz jedną liczbę z dopiskiem „ok.”. Jeden posiłek poza domem prawie nie zmienia średniej tygodniowej, więc nie ma się czym przejmować.";
 "p8.help.eatingOut.where" = "Przycisk zdjęcia pośrodku: danie lub menu";
 "p8.basics.title" = "Podstawy";
 "p8.basics.step" = "%1$d z %2$d";
@@ -5291,9 +5291,6 @@
 "gp26.dataCard.title" = "Twoje dane";
 "gp26.dataCard.body" = "Twój dziennik jest przechowywany na tym iPhonie. Zdjęcia i opisy jedzenia (talerza, menu, opakowania lub przepisu) wysyłamy do analizy tylko wtedy, gdy wybierzesz tę opcję i wyrazisz zgodę. Gdy szukasz produktu online lub skanujesz kod kreskowy, wyszukiwana fraza lub numer kodu trafia do Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
-"z2.range.line" = "Zwykle od %1$@ do %2$@ kcal";
-"z2.range.origin" = "szacunek na podstawie Twojego zdjęcia";
-"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Dni z wpisami: %d z %d";
 "s2.days.note" = "Ostatnie 7 dni. Dzień przerwy to nie krok wstecz.";
 "s2.days.empty" = "Tutaj zobaczysz dni, w których coś wpiszesz.";
@@ -5972,7 +5969,7 @@
 /* GP-0376: Neunbau (Zutaten, Zielbereich, Fortschritt, Bezahlseite) */
 "gp376.items.back" = "Wstecz";
 "gp376.items.add" = "Dodaj składnik";
-"gp376.items.title" = "Czy ilości się zgadzają?";
+"gp376.items.title" = "Zmień ilości";
 "gp376.items.count" = "Rozpoznane składniki: %d";
 "gp376.items.count.one" = "Rozpoznany składnik: 1";
 "gp376.items.exclude" = "Ten składnik został na talerzu";

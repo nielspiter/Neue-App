@@ -51,8 +51,10 @@ final class Nachpruefung28Runde5Tests: XCTestCase {
         let answers = OnboardingAnswers(values: ["goal": "maintain", "sex": "female", "birthYear": "1992", "height": "168", "weight": "65",
                                                  "target": "65", "activity": "medium", "trainingDays": "3", "edHistory": "no"])
         let plan = GainPlan.make(from: answers, now: now, rangeSurplus: false)
-        let weights: [(date: Date, kg: Double)] = [21, 14, 7, 0].map { back in
-            (date: now.addingTimeInterval(Double(-back) * 86_400), kg: 65 + 0.5 * Double(21 - back) / 7)
+        let weights: [(date: Date, kg: Double)] = [21, 14, 7, 0].map { (back: Int) -> (date: Date, kg: Double) in
+            let day: Date = now.addingTimeInterval(TimeInterval(-back * 86_400))
+            let kg: Double = 65.0 + 0.5 * Double(21 - back) / 7.0
+            return (date: day, kg: kg)
         }
         let meals: [Date] = (0...21).compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: now) }
         return try XCTUnwrap(WeeklyCheck.evaluate(plan: plan, weights: weights, mealDates: meals, anticipates: false, rangeOn: false,

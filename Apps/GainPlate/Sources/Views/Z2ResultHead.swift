@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// GP-0339 (Vorschau „Eigener Ergebnis-Kopf“, Koordinator 10.12. nach dem Befund „zu nah am bekannten Vorbild“): ein
-/// gemeinsamer Kopf für Foto-Ergebnis, Lebensmittel-Detail der Suche und Strichcode-Ergebnis. Zahl links, die Spanne
-/// als Band, die Nährwerte als ein geteilter Balken statt drei Spalten, der Gesundheitswert als Satzzeile.
+/// gemeinsamer Kopf für Foto-Ergebnis, Lebensmittel-Detail der Suche und Strichcode-Ergebnis. Zahl links,
+/// die Nährwerte als ein geteilter Balken statt drei Spalten, der Gesundheitswert als Satzzeile.
 /// Rein rechnender Teil hier, damit er ohne Bildschirm prüfbar ist.
 enum Z2ResultHead {
     /// Anteile der drei Nährwerte an ihrer Energie (Eiweiß und Kohlenhydrate 4, Fett 9 kcal je Gramm), Summe 1.
@@ -13,20 +13,6 @@ enum Z2ResultHead {
         let total: Double = parts.reduce(0) { $0 + $1.1 }
         guard total > 0, total.isFinite else { return [] }
         return parts.map { (macro: $0.0, share: $0.1 / total) }
-    }
-
-    /// Lage von Spanne und Wert auf einer Skala von 0 bis 20 % über das obere Ende (Anteile 0…1).
-    struct Band: Equatable {
-        var low: Double
-        var high: Double
-        var point: Double
-    }
-
-    static func band(kcal: Double, low: Double, high: Double) -> Band? {
-        guard low > 0, high > low, kcal >= 0, high.isFinite else { return nil }
-        let top: Double = max(high, kcal) * 1.2
-        let clamp: (Double) -> Double = { min(max($0 / top, 0), 1) }
-        return Band(low: clamp(low), high: clamp(high), point: clamp(kcal))
     }
 }
 
@@ -117,44 +103,5 @@ struct Z2MacroSplitBar: View {
     private func item(_ macro: SurfaceMacro, _ grams: Double, _ title: String) -> Text {
         Text(Image(systemName: "circle.fill")).foregroundColor(style.accent(for: macro).color)
             + Text(verbatim: "\u{00A0}\(title)\u{00A0}") + Text(verbatim: value(grams)).bold()
-    }
-}
-
-/// Spanne als Band unter der Zahl: Spur, Band der Spanne in der neutralen Akzentfarbe, Marke beim Wert, Satz darunter.
-struct Z2KcalBandLine: View {
-    let band: Z2ResultHead.Band
-    let caption: String
-    var centered: Bool = false
-    @ScaledMetric(relativeTo: .body) private var scaledTrack: CGFloat = 8
-    private var track: CGFloat { min(scaledTrack, 14) }
-    private var style: SurfaceStyle { SurfaceStyle.current }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: style.spacing.xs) {
-            GeometryReader { geo in
-                let width: CGFloat = geo.size.width
-                ZStack(alignment: .leading) {
-                    Capsule().fill(style.cardBorder.color).frame(height: track)
-                    Capsule()
-                        .fill(style.kcalAccent.color.opacity(0.35))
-                        .frame(width: max(width * (band.high - band.low), track), height: track)
-                        .offset(x: width * band.low)
-                    Circle()
-                        .fill(style.primaryText.color)
-                        .frame(width: track * 2, height: track * 2)
-                        .offset(x: min(max(width * band.point - track, 0), max(width - track * 2, 0)))
-                }
-                .frame(height: track * 2)
-            }
-            .frame(height: track * 2)
-            .accessibilityHidden(true)
-            Text(caption)
-                .font(.footnote)
-                .foregroundColor(style.secondaryText.color)
-                .multilineTextAlignment(centered ? .center : .leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

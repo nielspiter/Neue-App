@@ -19,9 +19,6 @@ enum SmallPortionRow {
         return servedKcal > 0 && servedKcal < thresholdKcal
     }
 
-    /// „Kleiner Teller“ als eigene Taste? Nicht, wenn die eine Rückfrage des Tellers schon die Tellergröße ist.
-    static func offersSmallPlate(question: PlateQuestion) -> Bool { question != .plate }
-
     /// Portion für „Kleiner Teller“: wie die Antwort „Klein“ auf die Tellerfrage (¾ ×).
     static var smallPlatePortion: Double { PlateSizeAnswer.small.scale }
 

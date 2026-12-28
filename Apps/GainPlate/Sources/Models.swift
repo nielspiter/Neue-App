@@ -165,7 +165,6 @@ extension Meal {
         switch origin {
         // Ohne Sicherheitsstufe (Prüfer 2.12.2026): nur „Sehr grobe Schätzung“ steht dabei, wenn sie zutrifft.
         case .photo:
-            if let note = estimateLevelNote { return T("origin.photo", note) }
             return T("gp2.origin.photo")
         case .text:
             if let note = estimateLevelNote { return T("origin.text", note) }
@@ -220,16 +219,17 @@ extension Meal {
         return kcal.short
     }
 
+    /// Fotos tragen den Zusatz nicht mehr (Entscheidung des Inhabers 28.12.2026: eine klare Zahl); die Herkunft „Foto“ bleibt.
     /// Zusatz zur Herkunft einer Schätzung: nur „Sehr grobe Schätzung“ bei niedriger Stufe, sonst nichts. „Recht
     /// sicher“ und „Mittel sicher“ stehen an reinen Schätzungen nicht mehr (Prüfer 2.12.2026, Punkt 1).
     var estimateLevelNote: String? {
-        guard isEstimate else { return nil }
+        guard isEstimate, origin != .photo else { return nil }
         return ApproxDisplay.levelNote(Confidence(confidence))
     }
 
     /// Eiweiß einer Schätzung ist sehr grob, die Kalorien aber nicht: eigene Zeile in der Einzelansicht.
     var proteinVeryRoughAlone: Bool {
-        guard isEstimate, proteinIsEstimate else { return false }
+        guard isEstimate, origin != .photo, proteinIsEstimate else { return false }
         return ApproxDisplay.isVeryRough(proteinLevel) && !ApproxDisplay.isVeryRough(Confidence(confidence))
     }
 

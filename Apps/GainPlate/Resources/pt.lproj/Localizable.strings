@@ -249,10 +249,10 @@
 "s2.items.more" = "Mais";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Total";
-"fat.question" = "Tinha mais óleo do que se vê?";
+"fat.question" = "Adicionar óleo ou manteiga";
 "fat.hint" = "A gordura mal se vê nas fotos. Uma colher de sopa de óleo tem cerca de 90 kcal.";
 "fat.hint.likely" = "O prato parece frito, cremoso ou com molho. A gordura mal se vê nas fotos: uma colher de sopa de óleo tem cerca de 90 kcal.";
-"fat.none" = "Não";
+"fat.none" = "Nada";
 "fat.little" = "Um pouco";
 "fat.lot" = "Muito";
 "fat.item" = "Óleo, manteiga ou molho";
@@ -331,7 +331,7 @@
 "text.check" = "A estimativa baseia-se só no teu texto e é menos precisa do que com uma foto. Indicar as quantidades ajuda.";
 "text.footer" = "Para fazer a estimativa, enviamos o teu texto, sem foto, com o idioma, a região e um identificador aleatório do dispositivo. Conta como uma análise de foto.";
 "paywall.b.text" = "Descrições em texto sem limite, em vez de fotos";
-"paywall.b.range" = "Um valor aproximado, uma pergunta para esclarecer e a opção de corrigir em cada estimativa";
+"paywall.b.range" = "Um valor claro em cada foto, com quantidade e ingredientes que podes alterar a qualquer momento";
 "paywall.free" = "Grátis para sempre, sem assinatura: diário, registo manual, pesquisa, código de barras, etiqueta, valores próprios, peso, histórico, objetivos, lembretes, exportação, cópia de segurança e eliminação. A revisão semanal continua a mostrar-te se a evolução do teu peso está de acordo com o plano. A sugestão de um novo objetivo diário faz parte do Premium, mas podes alterar o teu objetivo diário quando quiseres. As estimativas por foto ou texto estão disponíveis durante o período experimental e com o Premium. No fim do período experimental ou da assinatura, podes continuar a consultar tudo o que registaste. Abaixo do botão, vês o valor e a data da primeira cobrança.";
 "today.addNoPhoto" = "Sem foto";
 "week.title" = "Alimentação";
@@ -1330,7 +1330,7 @@
 "log.ai.photo" = "Tira uma foto à tua refeição";
 "log.ai.tip1" = "Apanha o prato todo na foto, ligeiramente de cima";
 "log.ai.tip2" = "Um garfo ou uma mão ao lado do prato ajuda a perceber o tamanho da porção";
-"log.ai.tip3" = "Recebes uma estimativa sem falsa precisão e, no máximo, uma pergunta para esclarecer alguma dúvida";
+"log.ai.tip3" = "Recebes um valor e podes alterar a quantidade e os ingredientes a qualquer momento";
 "log.quick.footer" = "Introduz os teus próprios valores, por exemplo, os de uma embalagem sem código de barras. Só as calorias são obrigatórias.";
 "z2.quick.title" = "Registo rápido";
 "z2.quick.macros" = "Proteínas, lípidos e hidratos de carbono (opcional)";
@@ -2120,8 +2120,8 @@
 "help3.range.title" = "Porque aparece «aprox.»?";
 "help3.range.body" = "Uma foto não mostra quanto óleo há na comida nem quão compacta está a porção de arroz. Por isso, os valores estimados a partir de fotos ou descrições têm «aprox.» antes do número. Por exemplo, aprox. 750 kcal é uma estimativa, não um valor obtido por pesagem. A diferença pode ser de cerca de um quarto a um terço. Os totais que incluem estimativas também têm «aprox.». Se introduzires um valor manualmente ou se o valor vier da embalagem, aparece sem «aprox.».";
 "help3.range.where" = "Resultado da foto, diário e valores do dia em «Hoje»";
-"help3.question.title" = "Uma só pergunta depois da foto";
-"help3.question.body" = "Muitas vezes, há um detalhe mais difícil de estimar: a porção, o tamanho do prato ou da taça, ou a gordura que não se vê, como óleo ou molho. Kalorama só te pergunta por esse detalhe, para não te fazer perder tempo. Se for difícil perceber a quantidade na foto, aparece «Estimativa muito aproximada» ou surge logo a pergunta. A tua resposta ajuda a ajustar o valor, mas podes saltar a pergunta. O valor continua a ser uma estimativa com «aprox.».";
+"help3.question.title" = "Ajustar o resultado depois da foto";
+"help3.question.body" = "Depois da foto vês um único valor. Kalorama não te faz perguntas. Se quiseres ajustar alguma coisa, altera a quantidade ou alguns ingredientes, ou adiciona óleo ou manteiga. O valor é logo recalculado, sem nova foto. Os valores são estimados a partir da foto, sem pesagem; por isso têm «aprox.».";
 "help3.question.where" = "Resultado da foto";
 "help3.logging.title" = "Formas de registar";
 "help3.logging.body" = "Podes usar uma foto, uma descrição, o código de barras, a declaração nutricional, a pesquisa na base de dados de alimentos, os teus valores, os teus pratos ou os favoritos. Com o prato, podes juntar vários alimentos, revê-los e registá-los de uma só vez. Só a foto e a descrição são enviadas para o serviço de IA para obter uma estimativa.";
@@ -3295,7 +3295,7 @@
 "astra1.result.loggedIn" = "Registado em %@";
 "astra1.result.loggedInKcal" = "Registado em %1$@ · %2$@";
 "astra1.result.loggedShort" = "Registado";
-"astra1.result.eatenTitle" = "Quanto comeste?";
+"astra1.result.eatenTitle" = "Quantidade consumida";
 "astra1.detail.servedPlate" = "Toda a porção servida";
 "astra1.share.before" = "Até agora: %@ da porção servida. Se alterares a quantidade, os valores são recalculados.";
 "astra1.share.change" = "Antes: %1$@, agora: %2$@ – da porção servida.";
@@ -4308,7 +4308,7 @@
 "p8.help.missedDays.body" = "Acontece a toda a gente. Um dia sem registos não conta como 0 na revisão semanal: fica simplesmente de fora. Podes acrescentar refeições ao diário mais tarde, mesmo com valores aproximados («aprox.»). Se um dia tiver poucos registos e parecer incompleto, o ecrã «Hoje» pergunta-te uma só vez, sem pressão. Se responderes «Não, falta alguma coisa», esse dia não entra na revisão semanal e a tua meta não muda enquanto não houver dias suficientes com registos utilizáveis. O que importa é a média ao longo de várias semanas, não um dia perfeito.";
 "p8.help.missedDays.where" = "Diário: escolhe um dia e acrescenta registos";
 "p8.help.eatingOut.title" = "Comer fora de casa";
-"p8.help.eatingOut.body" = "Quando comes fora, raramente sabes o que foi acrescentado na cozinha. O óleo, a manteiga e os molhos são difíceis de ver numa foto. Fotografa o prato ou a ementa e responde à pergunta adicional, se aparecer. A estimativa é dada de propósito como um intervalo com «aprox.». Uma só refeição fora de casa quase não altera a média da semana, por isso não vale a pena preocupares-te.";
+"p8.help.eatingOut.body" = "Quando comes fora, raramente sabes o que foi acrescentado na cozinha. O óleo, a manteiga e os molhos são difíceis de ver numa foto. Fotografa o prato ou a ementa e, se necessário, adiciona óleo ou manteiga. Recebes um valor com «aprox.». Uma só refeição fora de casa quase não altera a média da semana, por isso não vale a pena preocupares-te.";
 "p8.help.eatingOut.where" = "Botão de foto ao centro: prato ou ementa";
 "p8.basics.title" = "O essencial";
 "p8.basics.step" = "%1$d de %2$d";
@@ -5291,9 +5291,6 @@
 "gp26.dataCard.title" = "Os teus dados";
 "gp26.dataCard.body" = "O teu diário fica neste iPhone. As fotos e descrições do que comes (prato, ementa, embalagem, receita) só são enviadas para análise se escolheres essa opção e deres o teu consentimento. Quando pesquisas um alimento online ou lês um código de barras, o termo de pesquisa ou o número do código é enviado para o Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
-"z2.range.line" = "Normalmente entre %1$@ e %2$@ kcal";
-"z2.range.origin" = "estimativa a partir da tua foto";
-"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Dias com registos: %d de %d";
 "s2.days.note" = "Os últimos 7 dias. Um dia sem registos não é um retrocesso.";
 "s2.days.empty" = "Os dias em que fizeres algum registo aparecem aqui.";
@@ -5972,7 +5969,7 @@
 /* GP-0376: Neunbau (Zutaten, Zielbereich, Fortschritt, Bezahlseite) */
 "gp376.items.back" = "Voltar";
 "gp376.items.add" = "Juntar ingrediente";
-"gp376.items.title" = "As quantidades estão certas?";
+"gp376.items.title" = "Ajustar quantidades";
 "gp376.items.count" = "%d ingredientes reconhecidos";
 "gp376.items.count.one" = "1 ingrediente reconhecido";
 "gp376.items.exclude" = "Não comi este ingrediente";

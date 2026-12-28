@@ -45,10 +45,13 @@ final class ReviewApproxTests: XCTestCase {
         XCTAssertEqual(medium.originShort, Meal.ValueOrigin.photoEstimate.short)
         XCTAssertEqual(medium.originText, T("gp2.origin.photo"))
         XCTAssertEqual(text.originText, T("gp2.origin.text"))
-        // „Sehr grobe Schätzung“ bleibt erlaubt.
-        XCTAssertEqual(low.estimateLevelNote, T("one.rough"))
-        XCTAssertEqual(low.originShort, T("origin.short.withLevel", Meal.ValueOrigin.photoEstimate.short, T("one.rough")))
-        XCTAssertEqual(low.originText, T("origin.photo", T("one.rough")))
+        // Fotos ohne Zusatz (Inhaber 28.12.2026: eine klare Zahl); aus einer Beschreibung bleibt „Sehr grobe Schätzung“.
+        XCTAssertNil(low.estimateLevelNote)
+        XCTAssertEqual(low.originShort, Meal.ValueOrigin.photoEstimate.short)
+        XCTAssertEqual(low.originText, T("gp2.origin.photo"))
+        text.confidence = "low"
+        XCTAssertEqual(text.originShort, T("origin.short.withLevel", Meal.ValueOrigin.textEstimate.short, T("one.rough")))
+        XCTAssertEqual(text.originText, T("origin.text", T("one.rough")))
         // Bestätigt: keine Schätzung, kein Zusatz.
         medium.confirmed = true
         XCTAssertNil(medium.estimateLevelNote)
@@ -57,12 +60,18 @@ final class ReviewApproxTests: XCTestCase {
     @MainActor
     func testProteinRoughLineOnlyWhenProteinIsRougherThanKcal() throws {
         let ctx = try context()
-        let meal: Meal = Self.photoMeal(confidence: "medium")
+        let photo: Meal = Self.photoMeal(confidence: "medium")
+        photo.proteinConfidence = "low"
+        ctx.insert(photo)
+        XCTAssertFalse(photo.proteinVeryRoughAlone, "Foto: eine klare Zahl ohne Zusatz (Inhaber 28.12.2026)")
+        let meal = Meal(name: "Eintopf", kcal: 500, protein: 20, confidence: "medium", origin: .text, kcalLow: 380, kcalHigh: 620,
+                        proteinLow: 14, proteinHigh: 26)
         ctx.insert(meal)
         XCTAssertFalse(meal.proteinVeryRoughAlone)
         meal.proteinConfidence = "low"
         XCTAssertTrue(meal.proteinVeryRoughAlone)
-        let rough: Meal = Self.photoMeal(confidence: "low")
+        let rough = Meal(name: "Eintopf", kcal: 500, protein: 20, confidence: "low", origin: .text, kcalLow: 380, kcalHigh: 620,
+                         proteinLow: 14, proteinHigh: 26)
         rough.proteinConfidence = "low"
         ctx.insert(rough)
         XCTAssertFalse(rough.proteinVeryRoughAlone, "Kalorien schon „sehr grob“: keine zweite Zeile")

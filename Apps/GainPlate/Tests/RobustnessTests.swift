@@ -64,11 +64,6 @@ final class RobustnessTests: XCTestCase {
         XCTAssertFalse(SmallPortionRow.isSmall(servedKcal: 0, isFood: true), "ohne Schätzung nichts hervorheben")
         XCTAssertFalse(SmallPortionRow.isSmall(servedKcal: 200, isFood: false))
         XCTAssertFalse(SmallPortionRow.isSmall(servedKcal: .nan, isFood: true))
-        // „Kleiner Teller“ nicht doppelt, wenn die eine Rückfrage schon die Tellergröße ist.
-        XCTAssertFalse(SmallPortionRow.offersSmallPlate(question: .plate))
-        XCTAssertTrue(SmallPortionRow.offersSmallPlate(question: .portion))
-        XCTAssertTrue(SmallPortionRow.offersSmallPlate(question: .fat))
-        XCTAssertTrue(SmallPortionRow.offersSmallPlate(question: .none))
         // Ein Tipp setzt ¾ ×, der zweite nimmt es zurück; gleiche Stufe wie die Antwort „Klein“ auf die Tellerfrage.
         XCTAssertEqual(SmallPortionRow.smallPlatePortion, PlateSizeAnswer.small.scale)
         XCTAssertEqual(SmallPortionRow.toggledPortion(1), PlateSizeAnswer.small.scale)

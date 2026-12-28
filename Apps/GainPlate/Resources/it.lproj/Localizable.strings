@@ -249,10 +249,10 @@
 "s2.items.more" = "Di più";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Totale";
-"fat.question" = "C’era più olio di quanto si vede?";
+"fat.question" = "Aggiungi olio o burro";
 "fat.hint" = "In foto i grassi si notano poco. Un cucchiaio d’olio apporta circa 90 kcal.";
 "fat.hint.likely" = "Il piatto sembra fritto, cremoso o condito con una salsa. In foto i grassi si notano poco: un cucchiaio d’olio apporta circa 90 kcal.";
-"fat.none" = "No";
+"fat.none" = "Niente";
 "fat.little" = "Un po’";
 "fat.lot" = "Tanto";
 "fat.item" = "Olio, burro o salsa";
@@ -331,7 +331,7 @@
 "text.check" = "La stima si basa solo sul tuo testo ed è meno precisa di quella da foto. Indicare le quantità aiuta.";
 "text.footer" = "Per la stima inviamo il tuo testo, senza foto, insieme a lingua, regione e un identificativo casuale del dispositivo. Conta come un’analisi da foto.";
 "paywall.b.text" = "Descrizioni testuali illimitate al posto delle foto";
-"paywall.b.range" = "Ogni stima include un valore indicativo, una domanda di chiarimento e la possibilità di correggerla";
+"paywall.b.range" = "Un valore chiaro per ogni foto, con quantità e ingredienti sempre modificabili";
 "paywall.free" = "Sempre gratis, senza abbonamento: diario, registrazione manuale, ricerca, codice a barre, etichette, valori personalizzati, peso, cronologia, obiettivi, promemoria, esportazione, backup ed eliminazione dei dati. La verifica settimanale continua a mostrarti se il peso va nella direzione prevista dal piano. Il suggerimento di un nuovo obiettivo giornaliero è incluso in Premium, ma puoi sempre modificare l’obiettivo in autonomia. Le stime da foto o testo sono incluse nel periodo di prova e in Premium. Al termine della prova o dell’abbonamento puoi continuare a consultare tutto ciò che hai registrato. Sotto il pulsante trovi l’importo e la data del primo addebito.";
 "today.addNoPhoto" = "Senza foto";
 "week.title" = "Alimentazione";
@@ -1330,7 +1330,7 @@
 "log.ai.photo" = "Scatta una foto al tuo pasto";
 "log.ai.tip1" = "Inquadra tutto il piatto, leggermente dall’alto";
 "log.ai.tip2" = "Una forchetta o una mano accanto al piatto aiuta a valutare le dimensioni";
-"log.ai.tip3" = "Ricevi una stima senza falsa precisione e, al massimo, una domanda per chiarire";
+"log.ai.tip3" = "Ricevi un valore e puoi cambiare quantità e ingredienti quando vuoi";
 "log.quick.footer" = "Inserisci tu i valori, ad esempio da una confezione senza codice a barre. Solo le calorie sono obbligatorie.";
 "z2.quick.title" = "Inserimento rapido";
 "z2.quick.macros" = "Proteine, grassi, carboidrati (facoltativi)";
@@ -2120,8 +2120,8 @@
 "help3.range.title" = "Perché c’è scritto «ca.»?";
 "help3.range.body" = "Da una foto non si capisce quanto olio c’è nel piatto o quanto è compatto il riso. Per questo, quando la stima si basa su una foto o una descrizione, prima del numero trovi «ca.», ad es. ca. 750 kcal: è una stima, non si basa su una pesata. Il valore può discostarsi da quello reale di circa un quarto o un terzo. Anche i totali che includono stime riportano «ca.». Se inserisci tu il valore o lo prendi dalla confezione, «ca.» non compare.";
 "help3.range.where" = "Risultato dopo lo scatto, diario, valori della giornata in «Oggi»";
-"help3.question.title" = "Una sola domanda dopo la foto";
-"help3.question.body" = "Spesso c’è un solo dettaglio difficile da stimare: la porzione, la grandezza del piatto o della ciotola, oppure i grassi che non si vedono, come quelli dell’olio o della salsa. Kalorama ti chiede solo quel dettaglio, senza farti perdere tempo con altre domande. Se dalla foto si capisce poco della quantità, compare «Stima molto approssimativa» o direttamente la domanda. La tua risposta aiuta a calcolare il valore, ma puoi anche saltare la domanda. Il risultato resta sempre una stima con «ca.».";
+"help3.question.title" = "Modificare il risultato dopo la foto";
+"help3.question.body" = "Dopo la foto vedi un solo valore. Kalorama non ti fa domande. Se vuoi correggere qualcosa, cambia la quantità o i singoli ingredienti, oppure aggiungi olio o burro. Il valore si aggiorna subito, senza una nuova foto. I valori sono stimati dalla foto, non pesati; per questo c’è scritto «ca.».";
 "help3.question.where" = "Risultato dopo lo scatto";
 "help3.logging.title" = "Come aggiungere voci";
 "help3.logging.body" = "Puoi usare una foto, una descrizione, un codice a barre, un’etichetta nutrizionale, la ricerca nel database degli alimenti, i tuoi valori, i tuoi piatti o i preferiti. Con la funzione Piatto raggruppi più alimenti, li controlli e li aggiungi tutti insieme. Solo la foto e la descrizione vengono inviate al servizio di IA per la stima.";
@@ -3295,7 +3295,7 @@
 "astra1.result.loggedIn" = "Registrato in %@";
 "astra1.result.loggedInKcal" = "Registrato in %1$@ · %2$@";
 "astra1.result.loggedShort" = "Registrato";
-"astra1.result.eatenTitle" = "Quanto ne hai mangiato?";
+"astra1.result.eatenTitle" = "Quantità mangiata";
 "astra1.detail.servedPlate" = "Tutto quello che avevo nel piatto";
 "astra1.share.before" = "Finora: %@ di quello che avevi nel piatto. Se cambi la quantità, i valori si aggiornano.";
 "astra1.share.change" = "Prima: %1$@, ora: %2$@ – rispetto a quello che avevi nel piatto.";
@@ -4308,7 +4308,7 @@
 "p8.help.missedDays.body" = "Capita a tutti. Se un giorno non registri nulla, nella verifica settimanale non vale 0: quel giorno viene semplicemente escluso. Puoi aggiungere i pasti al diario anche dopo, usando «circa» se hai solo una stima. Se un giorno con poche voci sembra incompleto, l’app te lo chiede una sola volta nella schermata «Oggi», senza pressioni. Se rispondi «No, non tutto», quel giorno non conta nella verifica settimanale e l’obiettivo resta invariato finché non ci sono abbastanza giorni con dati utilizzabili. Conta la media di più settimane, non la perfezione di un giorno.";
 "p8.help.missedDays.where" = "Diario: scegli un giorno e aggiungi le voci mancanti";
 "p8.help.eatingOut.title" = "Mangiare fuori casa e al ristorante";
-"p8.help.eatingOut.body" = "Quando mangi fuori, è difficile sapere cosa viene aggiunto in cucina: olio, burro e salse si vedono poco in foto. Fotografa il piatto o il menu e, se l’app ti fa una domanda, rispondi. La stima resta volutamente un intervallo indicato con «circa». Un solo pasto fuori incide poco sulla media settimanale: non serve preoccuparsene.";
+"p8.help.eatingOut.body" = "Quando mangi fuori, è difficile sapere cosa viene aggiunto in cucina: olio, burro e salse si vedono poco in foto. Fotografa il piatto o il menu e, se serve, aggiungi olio o burro. Ricevi un valore indicato con «circa». Un solo pasto fuori incide poco sulla media settimanale: non serve preoccuparsene.";
 "p8.help.eatingOut.where" = "Pulsante foto al centro: piatto o menu";
 "p8.basics.title" = "Le basi";
 "p8.basics.step" = "%1$d di %2$d";
@@ -5291,9 +5291,6 @@
 "gp26.dataCard.title" = "I tuoi dati";
 "gp26.dataCard.body" = "Il tuo diario è salvato su questo iPhone. Le foto e le descrizioni dei tuoi alimenti (piatto, menu, confezione, ricetta) vengono inviate per l’analisi solo se scegli di farlo e dai il consenso. Quando cerchi un alimento online o scansioni un codice a barre, il termine di ricerca o il numero del codice a barre viene inviato a Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
-"z2.range.line" = "Di solito tra %1$@ e %2$@ kcal";
-"z2.range.origin" = "stima basata sulla tua foto";
-"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Giorni con registrazioni: %d su %d";
 "s2.days.note" = "Gli ultimi 7 giorni. Un giorno di pausa non è un passo indietro.";
 "s2.days.empty" = "Qui vedrai i giorni in cui registri qualcosa.";
@@ -5972,7 +5969,7 @@
 /* GP-0376: Neunbau (Zutaten, Zielbereich, Fortschritt, Bezahlseite) */
 "gp376.items.back" = "Indietro";
 "gp376.items.add" = "Aggiungi ingrediente";
-"gp376.items.title" = "Le quantità sono giuste?";
+"gp376.items.title" = "Modifica le quantità";
 "gp376.items.count" = "%d ingredienti riconosciuti";
 "gp376.items.count.one" = "1 ingrediente riconosciuto";
 "gp376.items.exclude" = "Non ho mangiato questo ingrediente";

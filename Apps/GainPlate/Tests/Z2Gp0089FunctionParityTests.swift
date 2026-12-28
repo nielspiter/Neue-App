@@ -78,7 +78,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
                   screen: NewBarcodeFlowView.self, check: Self.checkBarcode),
             Route(action: .photo,
                   stage1: "Kamera-Knopf/Eintragen → Foto → Kern-Kamera → MealResultView",
-                  stage2: "gleich; Spanne unter der Zahl (Z2PhotoRange), Mengen-Blatt (Z2ItemAmounts)",
+                  stage2: "gleich; eine Zahl ohne Spanne und Rückfrage, Mengen-Blatt (Z2ItemAmounts)",
                   screen: MealResultView.self, check: Self.checkPhoto),
             Route(action: .weight,
                   stage1: "Eintragen → Gewicht → WeightEntrySheet",
@@ -238,12 +238,6 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
     static func checkPhoto(_ env: Env) throws -> [String] {
         var p = stageProblems(env)
         if NewEntryChoice.photo.action != .scan { p.append("Foto: Weg öffnet nicht die Kamera") }
-        if Z2PhotoRange.line(low: 520, high: 640, enabled: Z2PhotoRange.isOn(defaults: env.stage2)) == nil {
-            p.append("Foto: Spanne fehlt in Stufe 2")
-        }
-        if Z2PhotoRange.line(low: 520, high: 640, enabled: Z2PhotoRange.isOn(defaults: env.stage1)) != nil {
-            p.append("Foto: Stufe 1 zeigt die Stufe-2-Spanne")
-        }
         if !Z2ItemAmounts.isStage2(defaults: env.stage2) { p.append("Foto: Mengen-Blatt in Stufe 2 aus") }
         return p
     }

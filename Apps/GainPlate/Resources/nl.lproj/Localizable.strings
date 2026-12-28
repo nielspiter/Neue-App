@@ -249,10 +249,10 @@
 "s2.items.more" = "Meer";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Totaal";
-"fat.question" = "Zat er meer olie in dan je ziet?";
+"fat.question" = "Olie of boter toevoegen";
 "fat.hint" = "Vet zie je nauwelijks op foto’s. Een eetlepel olie levert zo’n 90 kcal.";
 "fat.hint.likely" = "Het lijkt gebakken of romig, of er zit saus bij. Vet zie je nauwelijks op foto’s: een eetlepel olie levert zo’n 90 kcal.";
-"fat.none" = "Nee";
+"fat.none" = "Niets";
 "fat.little" = "Een beetje";
 "fat.lot" = "Veel";
 "fat.item" = "Olie, boter of saus";
@@ -331,7 +331,7 @@
 "text.check" = "Deze schatting is alleen op je tekst gebaseerd en is minder nauwkeurig dan met een foto. Vermeld de hoeveelheden voor een betere schatting.";
 "text.footer" = "Voor de schatting versturen we je tekst, geen foto, samen met taal, regio en een willekeurige apparaat-ID. Dit telt mee als een fotoanalyse.";
 "paywall.b.text" = "Onbeperkt je eten beschrijven in plaats van fotograferen";
-"paywall.b.range" = "Bij elke schatting krijg je een indicatie, één vervolgvraag en de mogelijkheid om de schatting aan te passen";
+"paywall.b.range" = "Eén duidelijk getal bij elke foto, hoeveelheid en ingrediënten altijd aan te passen";
 "paywall.free" = "Altijd gratis zonder abonnement: je dagboek, handmatig invoeren, zoeken, barcodes en etiketten scannen, eigen waarden invoeren, je gewicht bijhouden, je geschiedenis, doelen, herinneringen, exporteren, back-ups maken en gegevens verwijderen. De weekcheck laat je nog steeds zien of je gewichtsverloop bij je plan past. Een voorstel voor een nieuw dagdoel hoort bij Premium, maar je kunt je dagdoel altijd zelf aanpassen. Schatten met een foto of tekst kan tijdens de proefperiode en met Premium. Na de proefperiode of afloop van je abonnement kun je alles wat je hebt toegevoegd blijven bekijken. Onder de knop zie je het bedrag en de datum van de eerste afschrijving.";
 "today.addNoPhoto" = "Zonder foto";
 "week.title" = "Voeding";
@@ -1330,7 +1330,7 @@
 "log.ai.photo" = "Maak een foto van je maaltijd";
 "log.ai.tip1" = "Breng het hele bord schuin van boven in beeld";
 "log.ai.tip2" = "Leg er een vork of je hand naast om de portie beter te kunnen inschatten";
-"log.ai.tip3" = "Je krijgt een schatting, geen exact getal, en hooguit één extra vraag";
+"log.ai.tip3" = "Je krijgt één getal en kunt hoeveelheid en ingrediënten altijd aanpassen";
 "log.quick.footer" = "Vul zelf de waarden in, bijvoorbeeld van een verpakking zonder barcode. Alleen calorieën zijn verplicht.";
 "z2.quick.title" = "Snel invoeren";
 "z2.quick.macros" = "Eiwitten, vetten, koolhydraten (optioneel)";
@@ -2120,8 +2120,8 @@
 "help3.range.title" = "Waarom staat er ‘ca.’?";
 "help3.range.body" = "Op een foto zie je niet hoeveel olie er in het eten zit of hoe compact de rijst op het bord ligt. Daarom staat er bij schattingen op basis van een foto of beschrijving ‘ca.’ voor de waarde, bijv. ca. 750 kcal: geschat, niet gewogen. Een schatting kan zo’n kwart tot een derde afwijken. Ook bij totalen met schattingen staat ‘ca.’. Voer je zelf een waarde in of komt die van een verpakking, dan staat er geen ‘ca.’ bij.";
 "help3.range.where" = "Resultaat na de foto, het dagboek en dagwaarden bij ‘Vandaag’";
-"help3.question.title" = "Eén vervolgvraag na een foto";
-"help3.question.body" = "Vaak is één ding lastig in te schatten: de portie, de grootte van het bord of de kom, of verborgen vet uit bijvoorbeeld olie of saus. Kalorama stelt dan alleen daarover een vraag. Is de hoeveelheid op de foto moeilijk te zien? Dan krijg je ‘Zeer grove schatting’ te zien of verschijnt de vraag meteen. Je antwoord telt mee in de schatting, maar je kunt de vraag ook overslaan. Het blijft altijd een schatting met ‘ca.’.";
+"help3.question.title" = "Het resultaat na een foto aanpassen";
+"help3.question.body" = "Na de foto zie je één duidelijk getal. Kalorama stelt geen vragen. Wil je iets aanpassen? Verander dan de hoeveelheid of losse ingrediënten, of voeg olie of boter toe. Het getal wordt meteen opnieuw berekend, zonder nieuwe foto. De waarden zijn geschat op basis van de foto, niet gewogen; daarom staat er ‘ca.’ bij.";
 "help3.question.where" = "Resultaat na de foto";
 "help3.logging.title" = "Manieren om eten in te voeren";
 "help3.logging.body" = "Gebruik een foto, een beschrijving, een barcode, het voedingswaarde-etiket, de zoekfunctie in de voedingsdatabank, je eigen voedingswaarden, gerechten of favorieten. Op je bord verzamel je meerdere items. Na controle voeg je ze in één keer toe aan je dagboek. Alleen foto’s en beschrijvingen gaan naar de AI-dienst voor een schatting.";
@@ -3295,7 +3295,7 @@
 "astra1.result.loggedIn" = "Toegevoegd aan %@";
 "astra1.result.loggedInKcal" = "Toegevoegd aan %1$@ · %2$@";
 "astra1.result.loggedShort" = "Toegevoegd";
-"astra1.result.eatenTitle" = "Hoeveel heb je ervan gegeten?";
+"astra1.result.eatenTitle" = "Gegeten hoeveelheid";
 "astra1.detail.servedPlate" = "Alles op mijn bord";
 "astra1.share.before" = "Tot nu toe: %@ van wat er op je bord lag. Als je dit aanpast, worden de waarden opnieuw berekend.";
 "astra1.share.change" = "Eerst: %1$@, nu: %2$@ – van wat er op je bord lag.";
@@ -4308,7 +4308,7 @@
 "p8.help.missedDays.body" = "Dat kan iedereen gebeuren. Een dag waarop je niets hebt ingevuld, telt bij de weekcheck niet als 0. De app laat die dag gewoon buiten beschouwing. Je kunt maaltijden later in je dagboek zetten, ook met een grove schatting (‘ca.’). Lijkt een dag waarop je weinig hebt ingevuld niet compleet? Dan vraagt ‘Vandaag’ één keer of je alles hebt ingevuld. Kies je ‘Nee, niet alles’, dan telt die dag niet mee voor de weekcheck. Je doel blijft hetzelfde zolang er te weinig bruikbare dagen zijn. Het gaat om het gemiddelde over meerdere weken, niet om één perfecte dag.";
 "p8.help.missedDays.where" = "Dagboek: kies een dag en vul aan";
 "p8.help.eatingOut.title" = "Onderweg en uit eten";
-"p8.help.eatingOut.body" = "Als je buiten de deur eet, weet je vaak niet wat er in de keuken is toegevoegd. Olie, boter en saus zijn op foto’s lastig te zien. Maak een foto van je bord of de menukaart en beantwoord de eventuele vervolgvraag. De app geeft bewust een bereik aan met ‘ca.’. Eén maaltijd buiten de deur verandert je weekgemiddelde nauwelijks. Je hoeft je er dus geen zorgen over te maken.";
+"p8.help.eatingOut.body" = "Als je buiten de deur eet, weet je vaak niet wat er in de keuken is toegevoegd. Olie, boter en saus zijn op foto’s lastig te zien. Maak een foto van je bord of de menukaart en voeg zo nodig olie of boter toe. Je krijgt één getal met ‘ca.’. Eén maaltijd buiten de deur verandert je weekgemiddelde nauwelijks. Je hoeft je er dus geen zorgen over te maken.";
 "p8.help.eatingOut.where" = "Fotoknop in het midden: bord of menukaart";
 "p8.basics.title" = "De basis";
 "p8.basics.step" = "%1$d van %2$d";
@@ -5291,9 +5291,6 @@
 "gp26.dataCard.title" = "Je gegevens";
 "gp26.dataCard.body" = "Je dagboek staat op deze iPhone. Foto’s en beschrijvingen van je eten (bord, menukaart, verpakking, recept) worden alleen voor analyse verstuurd als je daarvoor kiest en toestemming hebt gegeven. Als je online naar een product zoekt of een barcode scant, gaat je zoekterm of barcodenummer naar Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
-"z2.range.line" = "Meestal tussen %1$@ en %2$@ kcal";
-"z2.range.origin" = "geschat op basis van je foto";
-"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Dagen met invoer: %d van %d";
 "s2.days.note" = "De afgelopen 7 dagen. Een dag overslaan is geen stap terug.";
 "s2.days.empty" = "Hier zie je de dagen waarop je iets hebt ingevoerd.";
@@ -5972,7 +5969,7 @@
 /* GP-0376: Neunbau (Zutaten, Zielbereich, Fortschritt, Bezahlseite) */
 "gp376.items.back" = "Terug";
 "gp376.items.add" = "Ingrediënt toevoegen";
-"gp376.items.title" = "Kloppen de hoeveelheden?";
+"gp376.items.title" = "Hoeveelheden aanpassen";
 "gp376.items.count" = "%d ingrediënten herkend";
 "gp376.items.count.one" = "1 ingrediënt herkend";
 "gp376.items.exclude" = "Dit ingrediënt niet gegeten";

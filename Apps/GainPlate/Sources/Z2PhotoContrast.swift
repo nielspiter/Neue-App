@@ -12,14 +12,7 @@ enum Z2PhotoContrast {
     static func headerColor(_ style: SurfaceStyle) -> SurfaceColor { style.secondaryText }
     static func hintColor(_ style: SurfaceStyle) -> SurfaceColor { style.secondaryText }
 
-    /// Bis zur Antwort auf die offene Frage war die Zahl halb durchsichtig (Kontrast unter 4,5:1). In Stufe 2 bleibt sie
-    /// voll lesbar; „Noch grob“ sagen weiter der Hinweis unter der Zahl und das Wort „sehr grob“.
-    static func figureOpacity(questionOpen: Bool, stage2: Bool) -> Double {
-        (questionOpen && !stage2) ? 0.5 : 1
-    }
-
-    /// Zusätzlicher Platz unter dem Inhalt in Stufe 2, damit die letzte Karte („War Öl, Butter …“ mit „Weiß ich nicht“)
-    /// auch mit der neuen Spanne ganz über der festen Leiste ausrollen kann.
+    /// Zusätzlicher Platz unter dem Inhalt in Stufe 2, damit die letzte Karte ganz über der festen Leiste ausrollen kann.
     static let extraBottomClearance: CGFloat = 32
 
     static func bottomPadding(base: CGFloat, stage2: Bool) -> CGFloat {

@@ -40,12 +40,6 @@ final class Z2PhotoContrastTests: XCTestCase {
         XCTAssertGreaterThan(ratio(figure.dark, style.background.dark), ratio(header.dark, style.background.dark))
     }
 
-    func testFigureNotDimmedInStage2ButStillDimmedBefore() {
-        XCTAssertEqual(Z2PhotoContrast.figureOpacity(questionOpen: true, stage2: true), 1)
-        XCTAssertEqual(Z2PhotoContrast.figureOpacity(questionOpen: true, stage2: false), 0.5)
-        XCTAssertEqual(Z2PhotoContrast.figureOpacity(questionOpen: false, stage2: false), 1)
-    }
-
     func testBottomClearanceAndChipSpacingOnlyInStage2() {
         XCTAssertEqual(Z2PhotoContrast.bottomPadding(base: 24, stage2: false), 24)
         XCTAssertGreaterThanOrEqual(Z2PhotoContrast.bottomPadding(base: 24, stage2: true), 24 + 32)

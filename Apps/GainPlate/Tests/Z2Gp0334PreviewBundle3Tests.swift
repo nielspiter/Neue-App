@@ -119,7 +119,7 @@ final class Z2Gp0339ResultHeadTests: XCTestCase {
         XCTAssertFalse(Z2PreviewFlags.entrySheet(defaults: d))
     }
 
-    func testSegmentsAndBand() {
+    func testSegments() {
         // 30 g Eiweiß (120 kcal), 60 g Kohlenhydrate (240 kcal), 20 g Fett (180 kcal): 540 kcal.
         let parts = Z2ResultHead.segments(protein: 30, carbs: 60, fat: 20)
         XCTAssertEqual(parts.map { $0.macro }, [.protein, .carbs, .fat])
@@ -127,11 +127,6 @@ final class Z2Gp0339ResultHeadTests: XCTestCase {
         XCTAssertEqual(parts[2].share, 180.0 / 540, accuracy: 0.0001)
         XCTAssertEqual(parts.reduce(0) { $0 + $1.share }, 1, accuracy: 0.0001)
         XCTAssertTrue(Z2ResultHead.segments(protein: 0, carbs: 0, fat: 0).isEmpty, "ohne Nährwerte kein Balken")
-        let band = Z2ResultHead.band(kcal: 600, low: 520, high: 640)!
-        XCTAssertEqual(band.high, 640.0 / 768, accuracy: 0.0001)
-        XCTAssertEqual(band.point, 600.0 / 768, accuracy: 0.0001)
-        XCTAssertNil(Z2ResultHead.band(kcal: 600, low: 640, high: 520), "keine verdrehte Spanne")
-        XCTAssertEqual(Z2ResultHead.band(kcal: 900, low: 520, high: 640)!.point, 900.0 / 1_080, accuracy: 0.0001)
     }
 
     func testEntrySheetMainButtonAndRows() {

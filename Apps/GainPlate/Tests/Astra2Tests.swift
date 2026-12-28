@@ -211,15 +211,6 @@ final class Astra2Tests: XCTestCase {
         XCTAssertFalse(ResultWording.shareText(eaten: .half, portion: 1).contains("1 ×"))
     }
 
-    func testUnknownNamesTheAssumptionInWords() {
-        for question in [PlateQuestion.fat, .portion, .plate] {
-            let text: String = ResultWording.assumption(for: question) ?? ""
-            XCTAssertFalse(text.isEmpty)
-            XCTAssertFalse(text.contains("kcal"), "Annahme in Worten, ohne Zuschlag: \(text)")
-        }
-        XCTAssertNil(ResultWording.assumption(for: .none))
-    }
-
     func testNewTextsAvoidForbiddenWords() {
         let keys: [String] = ["astra2.res.forAll", "astra2.res.forHalf", "astra2.res.assume.fat",
                               "astra2.res.assume.portion", "astra2.res.assume.plate", "astra2.res.share.all",

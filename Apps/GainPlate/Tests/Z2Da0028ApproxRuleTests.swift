@@ -25,47 +25,26 @@ final class Z2Da0028ApproxRuleTests: XCTestCase {
         for language in ["de", "en"] { try body(language, try table(language)) }
     }
 
-    // MARK: Foto-Ergebnis (Entwurf), Stufe 2 mit Spanne (GP-0022)
+    // MARK: Foto-Ergebnis (Entwurf), Stufe 2, eine Zahl (Inhaber 28.12.2026)
 
-    /// Alle Zustände: Anteil (ganz, Hälfte, eigene Menge) × Spanne an/aus × Frage offen × kleine Portion.
-    /// Genau ein „ca.“: die große Zahl; Spanne, Hinweis, Kacheln und Rest tragen keines.
+    /// Alle Zustände: Anteil (ganz, Hälfte, eigene Menge) × kleine Portion. Genau ein „ca.“: die große Zahl.
     func testPhotoResultDraftHasExactlyOneApprox() throws {
         try forEachLanguage { language, t in
             let prefixes: [String] = [text(t, "astra2.res.forAll"), text(t, "astra2.res.forHalf"),
                                       text(t, "astra2.res.forAmount", "1½ ×")]
             for prefix in prefixes {
-                for withRange in [false, true] {
-                    for questionOpen in [false, true] {
-                        for small in [false, true] {
-                            var parts: [String] = [text(t, "astra1.result.draft"), prefix + ":", text(t, "one.kcal", "650")]
-                            if withRange {
-                                // Wie `Z2PhotoRange.line`: Spanne und Herkunft in einer Zeile.
-                                let range = text(t, "z2.range.line", "520", "640")
-                                parts.append(text(t, "z2.range.joined", range, text(t, "z2.range.origin")))
-                            }
-                            if questionOpen { parts.append(text(t, "q.open.hint")) }
-                            if small { parts += [text(t, "one.rough"), text(t, "one.rough.amount")] }
-                            parts.append(text(t, NewSurfaceWording.key(small ? "one.hint.small" : "one.hint", on: true)))
-                            parts.append(text(t, NewSurfaceWording.key(small ? "one.text.hint.small" : "one.text.hint", on: true)))
-                            // Kacheln Eiweiß, Kohlenhydrate, Fett: auf der neuen Oberfläche „40 g“ ohne „ca.“.
-                            parts += ["40 g", "60 g", "20 g"]
-                            // Posten und Hinweise der Karte (feste Schlüssel der Ansicht).
-                            parts += ["result.portion.hint", "result.items", "result.items.hint", "boost.note", "result.tip",
-                                      "est6.plate.hint", "fat.hint", "fat.hint.likely", "q.portion.assumed", "rob.small.hint"]
-                                .map { text(t, $0) }
-                            XCTAssertEqual(count(parts), 1, "\(language): Foto-Ergebnis \(prefix) Spanne \(withRange) Frage \(questionOpen) klein \(small)")
-                        }
-                    }
+                for small in [false, true] {
+                    var parts: [String] = [text(t, "astra1.result.draft"), prefix + ":", text(t, "one.kcal", "650")]
+                    if small { parts.append(text(t, "one.rough.amount")) }
+                    parts.append(text(t, NewSurfaceWording.key(small ? "one.hint.small" : "one.hint", on: true)))
+                    // Kacheln Eiweiß, Kohlenhydrate, Fett: auf der neuen Oberfläche „40 g“ ohne „ca.“.
+                    parts += ["40 g", "60 g", "20 g"]
+                    // Posten und Hinweise der Karte (feste Schlüssel der Ansicht).
+                    parts += ["result.portion.hint", "result.items", "result.items.hint", "boost.note", "result.tip",
+                              "astra1.result.eatenTitle", "fat.question"].map { text(t, $0) }
+                    XCTAssertEqual(count(parts), 1, "\(language): Foto-Ergebnis \(prefix) klein \(small)")
                 }
             }
-        }
-    }
-
-    func testRangeLineHasNoApprox() throws {
-        try forEachLanguage { language, t in
-            let range = text(t, "z2.range.line", "520", "640")
-            let line = text(t, "z2.range.joined", range, text(t, "z2.range.origin"))
-            XCTAssertEqual(count([line]), 0, "\(language): \(line)")
         }
     }
 

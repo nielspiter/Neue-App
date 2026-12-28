@@ -20,16 +20,6 @@ enum ResultWording {
         T("astra2.res.line", prefix(eaten: eaten, portion: portion), ApproxDisplay.kcalText(kcal))
     }
 
-    /// Annahme bei „Weiß ich nicht“, in Worten: was tatsächlich gerechnet wird.
-    static func assumption(for question: PlateQuestion) -> String? {
-        switch question {
-        case .fat: return T("astra2.res.assume.fat")
-        case .portion: return T("astra2.res.assume.portion")
-        case .plate: return T("astra2.res.assume.plate")
-        case .none: return nil
-        }
-    }
-
     /// Anteil im Beleg: „Hälfte des servierten Tellers“, „Ganzer servierter Teller“ oder die gewählte Menge.
     static func shareText(eaten: EatenShare, portion: Double) -> String {
         switch eaten {

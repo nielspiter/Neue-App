@@ -249,10 +249,10 @@
 "s2.items.more" = "Más";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Total";
-"fat.question" = "¿Llevaba más aceite del que se ve?";
+"fat.question" = "Añadir aceite o mantequilla";
 "fat.hint" = "La grasa apenas se aprecia en las fotos. Una cucharada de aceite aporta unas 90 kcal.";
 "fat.hint.likely" = "Parece frito, cremoso o con salsa. La grasa apenas se aprecia en las fotos: una cucharada de aceite aporta unas 90 kcal.";
-"fat.none" = "No";
+"fat.none" = "Nada";
 "fat.little" = "Un poco";
 "fat.lot" = "Mucho";
 "fat.item" = "Aceite, mantequilla o salsa";
@@ -331,7 +331,7 @@
 "text.check" = "La estimación se basa solo en tu texto y es menos precisa que con una foto. Indicar las cantidades ayuda.";
 "text.footer" = "Para hacer la estimación se envía tu texto, sin ninguna foto, junto con el idioma, la región y un identificador aleatorio del dispositivo. Cuenta como un análisis de foto.";
 "paywall.b.text" = "Describe tus comidas por escrito, sin fotos ni límites";
-"paywall.b.range" = "Cada estimación incluye una cifra aproximada, una pregunta para afinarla y la opción de corregirla";
+"paywall.b.range" = "Una cifra clara en cada foto, con cantidad e ingredientes que puedes cambiar cuando quieras";
 "paywall.free" = "Siempre gratis y sin suscripción: diario, registro manual, búsqueda, código de barras, etiqueta, valores propios, peso, historial, objetivos, recordatorios, exportación, copia de seguridad y borrado de datos. La revisión semanal sigue mostrándote si tu peso evoluciona según el plan. La sugerencia de un nuevo objetivo diario es de Premium, pero puedes cambiarlo tú en cualquier momento. Las estimaciones por foto o texto están incluidas en la prueba y en Premium. Al acabar la prueba o la suscripción, podrás seguir consultando todo lo que hayas registrado. Debajo del botón verás el primer cobro y su fecha.";
 "today.addNoPhoto" = "Sin foto";
 "week.title" = "Alimentación";
@@ -1330,7 +1330,7 @@
 "log.ai.photo" = "Haz una foto de tu comida";
 "log.ai.tip1" = "Encuadra el plato entero desde un poco por encima";
 "log.ai.tip2" = "Pon un tenedor o la mano al lado para tener una referencia del tamaño";
-"log.ai.tip3" = "Te damos una cifra aproximada, sin pretender que sea exacta. Como mucho, te haremos una pregunta para afinarla";
+"log.ai.tip3" = "Obtienes una cifra y puedes cambiar la cantidad y los ingredientes cuando quieras";
 "log.quick.footer" = "Introduce tus propios valores, por ejemplo, los de un envase sin código de barras. Solo necesitas indicar las calorías.";
 "z2.quick.title" = "Registro rápido";
 "z2.quick.macros" = "Proteínas, grasas e hidratos de carbono (opcional)";
@@ -2120,8 +2120,8 @@
 "help3.range.title" = "¿Por qué pone «aprox.»?";
 "help3.range.body" = "En una foto no se ve cuánto aceite lleva la comida ni lo compacto que está el arroz. Por eso, las estimaciones a partir de una foto o una descripción llevan «aprox.» delante de la cifra. Por ejemplo, «aprox. 750 kcal» indica que la cantidad se ha estimado, no pesado. La estimación puede desviarse entre un cuarto y un tercio. Los totales que incluyen estimaciones también llevan «aprox.». Si introduces una cifra tú o la sacas del envase, se muestra sin «aprox.».";
 "help3.range.where" = "Resultado tras la foto, diario y valores del día en «Hoy»";
-"help3.question.title" = "Una sola pregunta después de la foto";
-"help3.question.body" = "A menudo hay un detalle difícil de calcular: la ración, el tamaño del plato o del bol, o la grasa que no se ve, como el aceite o la salsa. Kalorama solo te pregunta por ese detalle, sin marearte con más preguntas. Si en la foto apenas se distingue la cantidad, verás «Estimación muy aproximada» o directamente la pregunta. Tu respuesta se tiene en cuenta para ajustar la cifra. También puedes saltarte la pregunta. En cualquier caso, sigue siendo una estimación y lleva «aprox.».";
+"help3.question.title" = "Ajustar el resultado después de la foto";
+"help3.question.body" = "Después de la foto ves una sola cifra. Kalorama no te hace preguntas. Si quieres ajustar algo, cambia la cantidad o algún ingrediente, o añade aceite o mantequilla. La cifra se recalcula al momento, sin otra foto. Los valores se estiman a partir de la foto, sin pesar; por eso llevan «aprox.».";
 "help3.question.where" = "Resultado tras la foto";
 "help3.logging.title" = "Formas de registrar lo que comes";
 "help3.logging.body" = "Puedes usar una foto, una descripción, el código de barras, la etiqueta nutricional, la búsqueda en la base de datos de alimentos, tus propias cifras, tus platos o tus favoritos. Con la opción «Plato» puedes reunir varios alimentos, revisarlos y registrarlos juntos. Solo se envían al servicio de IA las fotos y las descripciones para hacer la estimación.";
@@ -3295,7 +3295,7 @@
 "astra1.result.loggedIn" = "Registrado en %@";
 "astra1.result.loggedInKcal" = "Registrado en %1$@ · %2$@";
 "astra1.result.loggedShort" = "Registrado";
-"astra1.result.eatenTitle" = "¿Cuánto has comido?";
+"astra1.result.eatenTitle" = "Cantidad consumida";
 "astra1.detail.servedPlate" = "Todo lo que había en el plato";
 "astra1.share.before" = "Hasta ahora: %@ de lo que había en el plato. Si cambias la proporción, los valores se recalculan.";
 "astra1.share.change" = "Antes: %1$@, ahora: %2$@ – del total servido.";
@@ -4308,7 +4308,7 @@
 "p8.help.missedDays.body" = "Nos pasa a todos. Un día sin registros no cuenta como 0 en la revisión semanal: simplemente se queda fuera. Puedes añadir las comidas más tarde en el diario, incluso con cantidades aproximadas usando «aprox.». Si un día con pocos registros parece incompleto, la app te preguntará una sola vez en «Hoy», sin insistir. Si respondes «No, no todo», ese día no contará en la revisión semanal y tu objetivo no cambiará hasta que haya suficientes días con datos útiles. Lo que importa es la media de varias semanas, no que un día sea perfecto.";
 "p8.help.missedDays.where" = "Diario: elige un día y añade registros";
 "p8.help.eatingOut.title" = "Comer fuera de casa";
-"p8.help.eatingOut.body" = "Cuando comes fuera, no siempre sabes qué han añadido en la cocina: el aceite, la mantequilla y las salsas apenas se ven en las fotos. Haz una foto del plato o de la carta y, si la app te hace una pregunta, respóndela. La estimación se muestra como un intervalo con «aprox.». Una sola comida fuera apenas cambia la media semanal: no merece la pena preocuparse.";
+"p8.help.eatingOut.body" = "Cuando comes fuera, no siempre sabes qué han añadido en la cocina: el aceite, la mantequilla y las salsas apenas se ven en las fotos. Haz una foto del plato o de la carta y añade aceite o mantequilla si hace falta. Obtienes una cifra con «aprox.». Una sola comida fuera apenas cambia la media semanal: no merece la pena preocuparse.";
 "p8.help.eatingOut.where" = "Botón de foto en el centro: plato o carta";
 "p8.basics.title" = "Lo básico";
 "p8.basics.step" = "%1$d de %2$d";
@@ -5291,9 +5291,6 @@
 "gp26.dataCard.title" = "Tus datos";
 "gp26.dataCard.body" = "Tu diario se guarda en este iPhone. Las fotos y descripciones de tu comida (plato, carta, envase o receta) solo se envían para analizarlas si tú lo eliges y has dado tu consentimiento. Cuando buscas un alimento en línea o escaneas un código de barras, el término de búsqueda o el número del código se envía a Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
-"z2.range.line" = "Normalmente entre %1$@ y %2$@ kcal";
-"z2.range.origin" = "estimado a partir de tu foto";
-"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Días con registros: %d de %d";
 "s2.days.note" = "Los últimos 7 días. Saltarte un día no es un paso atrás.";
 "s2.days.empty" = "Aquí aparecerán los días en los que registres algo.";
@@ -5972,7 +5969,7 @@
 /* GP-0376: Neunbau (Zutaten, Zielbereich, Fortschritt, Bezahlseite) */
 "gp376.items.back" = "Atrás";
 "gp376.items.add" = "Añadir ingrediente";
-"gp376.items.title" = "¿Son correctas las cantidades?";
+"gp376.items.title" = "Ajustar cantidades";
 "gp376.items.count" = "%d ingredientes reconocidos";
 "gp376.items.count.one" = "1 ingrediente reconocido";
 "gp376.items.exclude" = "No he comido este ingrediente";
