@@ -42,7 +42,24 @@
  ],
  "w1-kochen": [],
  "w1-backen": [],
- "w1-garten": [],
+ "w1-garten": [
+  {
+   "datei": "w1-garten-1.jpg",
+   "title": "File:Everything for the garden (16203760800).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Everything_for_the_garden_%2816203760800%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "Public domain",
+   "author": "Henry G. Gilbert Nursery and Seed Trade Catalog Collection.; Peter Henderson &amp; Co.",
+   "page": "https://commons.wikimedia.org/wiki/File:Everything_for_the_garden_(16203760800).jpg"
+  },
+  {
+   "datei": "w1-garten-2.jpg",
+   "title": "File:Autumn bulbs catalogue (16264563560).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Autumn_bulbs_catalogue_%2816264563560%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "Public domain",
+   "author": "Henry G. Gilbert Nursery and Seed Trade Catalog Collection.; Peter Henderson &amp; Co.",
+   "page": "https://commons.wikimedia.org/wiki/File:Autumn_bulbs_catalogue_(16264563560).jpg"
+  }
+ ],
  "w1-werkzeug": [],
  "w1-strand": [],
  "w1-strand-b": [],
@@ -142,5 +159,888 @@
  ],
  "w1-balkon": [],
  "w1-fruehstueck": [],
- "w1-katze": []
+ "w1-katze": [],
+ "w2-wohnzimmer": [
+  {
+   "datei": "w2-wohnzimmer-1.jpg",
+   "title": "File:Couch-furniture-living-room-sofa (24300293356).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Couch-furniture-living-room-sofa_%2824300293356%29.jpg/1920px-Couch-furniture-living-room-sofa_%2824300293356%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/137643065@N06\">www.Pixel.la Free Stock Photos</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Couch-furniture-living-room-sofa_(24300293356).jpg"
+  },
+  {
+   "datei": "w2-wohnzimmer-2.jpg",
+   "title": "File:MC 澳門 Macau Cotai 上蒲京 Grand Lisboa Palace 酒店 hotel living room sofa seat November 2024 R12S 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/MC_%E6%BE%B3%E9%96%80_Macau_Cotai_%E4%B8%8A%E8%92%B2%E4%BA%AC_Grand_Lisboa_Palace_%E9%85%92%E5%BA%97_hotel_living_room_sofa_seat_November_2024_R12S_01.jpg/1920px-MC_%E6%BE%B3%E9%96%80_Macau_Cotai_%E4%B8%8A%E8%92%B2%E4%BA%AC_Grand_Lisboa_Palace_%E9%85%92%E5%BA%97_hotel_living_room_sofa_seat_November_2024_R12S_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:JohnLEE_Brothers\" title=\"User:JohnLEE Brothers\">JohnLEE Brothers</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:MC_%E6%BE%B3%E9%96%80_Macau_Cotai_%E4%B8%8A%E8%92%B2%E4%BA%AC_Grand_Lisboa_Palace_%E9%85%92%E5%BA%97_hotel_living_room_sofa_seat_November_2024_R12S_01.jpg"
+  },
+  {
+   "datei": "w2-wohnzimmer-3.jpg",
+   "title": "File:Laptop in the living room (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Laptop_in_the_living_room_%28Unsplash%29.jpg/1920px-Laptop_in_the_living_room_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Oliur Rahman <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@ultralinx\">ultralinx</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Laptop_in_the_living_room_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-wohnzimmer-4.jpg",
+   "title": "File:Furnished living room. (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Furnished_living_room._%28Unsplash%29.jpg/1920px-Furnished_living_room._%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Stephen Di Donato <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@sdidonato\">sdidonato</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Furnished_living_room._(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-wohnzimmer-5.jpg",
+   "title": "File:Jaimin - Calcutta Living Room.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Jaimin_-_Calcutta_Living_Room.jpg/1920px-Jaimin_-_Calcutta_Living_Room.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Bubka_95&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Bubka 95 (page does not exist)\">Bubka 95</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Jaimin_-_Calcutta_Living_Room.jpg"
+  },
+  {
+   "datei": "w2-wohnzimmer-6.jpg",
+   "title": "File:Living Room Fireplace (55614693639).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Living_Room_Fireplace_%2855614693639%29.jpg/1920px-Living_Room_Fireplace_%2855614693639%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/joshuatreenp/\">Joshua Tree National Park</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Living_Room_Fireplace_(55614693639).jpg"
+  }
+ ],
+ "w2-wohnzimmer-b": [],
+ "w2-schlafzimmer": [],
+ "w2-schlafzimmer-b": [],
+ "w2-badezimmer": [
+  {
+   "datei": "w2-badezimmer-1.jpg",
+   "title": "File:Bathroom in Standen House 2024-10-08.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Bathroom_in_Standen_House_2024-10-08.jpg/1920px-Bathroom_in_Standen_House_2024-10-08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Onthewings\" title=\"User:Onthewings\">Andy Li</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Bathroom_in_Standen_House_2024-10-08.jpg"
+  },
+  {
+   "datei": "w2-badezimmer-2.jpg",
+   "title": "File:Harlem River Houses Bathroom Interior (1937).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Harlem_River_Houses_Bathroom_Interior_%281937%29.jpg/1920px-Harlem_River_Houses_Bathroom_Interior_%281937%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "La Guardia, Fiorello H. (Fiorello Henry), 1882-1947",
+   "page": "https://commons.wikimedia.org/wiki/File:Harlem_River_Houses_Bathroom_Interior_(1937).jpg"
+  },
+  {
+   "datei": "w2-badezimmer-3.jpg",
+   "title": "File:Bathroom of hotel in Paris (France) with reflected photographer in mirror, 2013.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Bathroom_of_hotel_in_Paris_%28France%29_with_reflected_photographer_in_mirror%2C_2013.jpg/1920px-Bathroom_of_hotel_in_Paris_%28France%29_with_reflected_photographer_in_mirror%2C_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Pittigrilli\" title=\"User:Pittigrilli\">Pittigrilli</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Bathroom_of_hotel_in_Paris_(France)_with_reflected_photographer_in_mirror,_2013.jpg"
+  },
+  {
+   "datei": "w2-badezimmer-4.jpg",
+   "title": "File:Bathroom in Tallinn 2.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Bathroom_in_Tallinn_2.jpg/1920px-Bathroom_in_Tallinn_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "Dmitry G",
+   "page": "https://commons.wikimedia.org/wiki/File:Bathroom_in_Tallinn_2.jpg"
+  },
+  {
+   "datei": "w2-badezimmer-5.jpg",
+   "title": "File:Tallink-Interior-Bathroom.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Tallink-Interior-Bathroom.JPG/1920px-Tallink-Interior-Bathroom.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Dmitry_G\" title=\"User:Dmitry G\">Dmitry G</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Tallink-Interior-Bathroom.JPG"
+  },
+  {
+   "datei": "w2-badezimmer-6.jpg",
+   "title": "File:Ban-Bathroom-Nus.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Ban-Bathroom-Nus.JPG/1920px-Ban-Bathroom-Nus.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Mattes\" title=\"User:Mattes\">User:Mattes</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Ban-Bathroom-Nus.JPG"
+  }
+ ],
+ "w2-badezimmer-b": [],
+ "w2-schreibtisch": [
+  {
+   "datei": "w2-schreibtisch-1.jpg",
+   "title": "File:Laptop on desk book stacks (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Laptop_on_desk_book_stacks_%28Unsplash%29.jpg/1920px-Laptop_on_desk_book_stacks_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "freddie marriage <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@fredmarriage\">fredmarriage</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Laptop_on_desk_book_stacks_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-schreibtisch-2.jpg",
+   "title": "File:Ruler and laptop on a desk (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Ruler_and_laptop_on_a_desk_%28Unsplash%29.jpg/1920px-Ruler_and_laptop_on_a_desk_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Oli Dale <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@olidale\">olidale</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Ruler_and_laptop_on_a_desk_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-schreibtisch-3.jpg",
+   "title": "File:Books, pencils, laptop, and iphone on a desk (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Books%2C_pencils%2C_laptop%2C_and_iphone_on_a_desk_%28Unsplash%29.jpg/1920px-Books%2C_pencils%2C_laptop%2C_and_iphone_on_a_desk_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Aleks Dorohovich <a rel=\"nofollow\" class=\"external text\" href=\"http://unsplash.com/@aleksdorohovich\">aleksdorohovich</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Books,_pencils,_laptop,_and_iphone_on_a_desk_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-schreibtisch-4.jpg",
+   "title": "File:Laptop on a neat desk (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Laptop_on_a_neat_desk_%28Unsplash%29.jpg/1920px-Laptop_on_a_neat_desk_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Norbert Levajsics <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@levajsics\">levajsics</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Laptop_on_a_neat_desk_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-schreibtisch-5.jpg",
+   "title": "File:Laptop on a green thumb's desk (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Laptop_on_a_green_thumb%27s_desk_%28Unsplash%29.jpg/1920px-Laptop_on_a_green_thumb%27s_desk_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Farrel Nobel <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@farrelnobel\">farrelnobel</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Laptop_on_a_green_thumb%27s_desk_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-schreibtisch-6.jpg",
+   "title": "File:Laptop and lamp on table (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Laptop_and_lamp_on_table_%28Unsplash%29.jpg/1920px-Laptop_and_lamp_on_table_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Tatiana Lapina <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@veila\">veila</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Laptop_and_lamp_on_table_(Unsplash).jpg"
+  }
+ ],
+ "w2-schreibtisch-b": [],
+ "w2-obst": [],
+ "w2-obst-b": [],
+ "w2-gemuese": [
+  {
+   "datei": "w2-gemuese-1.jpg",
+   "title": "File:Decorative Vegetables (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Decorative_Vegetables_%28Unsplash%29.jpg/1920px-Decorative_Vegetables_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Pavan Trikutam <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@ptrikutam\">ptrikutam</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Decorative_Vegetables_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-gemuese-2.jpg",
+   "title": "File:Spicy Vegetables (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Spicy_Vegetables_%28Unsplash%29.jpg/1920px-Spicy_Vegetables_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Adi Chrisworo <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@adichrisworo\">adichrisworo</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Spicy_Vegetables_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-gemuese-3.jpg",
+   "title": "File:Healthy Vegetables (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Healthy_Vegetables_%28Unsplash%29.jpg/1920px-Healthy_Vegetables_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Ivan Timov <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@ivantimov\">ivantimov</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Healthy_Vegetables_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-gemuese-4.jpg",
+   "title": "File:Eat Your Vegetables (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Eat_Your_Vegetables_%28Unsplash%29.jpg/1920px-Eat_Your_Vegetables_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Joanna Kosinska <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@joannakosinska\">joannakosinska</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Eat_Your_Vegetables_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-gemuese-5.jpg",
+   "title": "File:Fruits and Vegetables (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Fruits_and_Vegetables_%28Unsplash%29.jpg/1920px-Fruits_and_Vegetables_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Peter Feghali <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@peterf\">peterf</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Fruits_and_Vegetables_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-gemuese-6.jpg",
+   "title": "File:Fresh Vegetable Produce (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Fresh_Vegetable_Produce_%28Unsplash%29.jpg/1920px-Fresh_Vegetable_Produce_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Sven Scheuermeier <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@sveninho\">sveninho</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Fresh_Vegetable_Produce_(Unsplash).jpg"
+  }
+ ],
+ "w2-kochen": [],
+ "w2-backen": [
+  {
+   "datei": "w2-backen-1.jpg",
+   "title": "File:Baking Powder.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Baking_Powder.JPG/1920px-Baking_Powder.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Miansari66\" title=\"User:Miansari66\">Miansari66</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Baking_Powder.JPG"
+  },
+  {
+   "datei": "w2-backen-2.jpg",
+   "title": "File:L'huile de coco et de ricins 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/L%27huile_de_coco_et_de_ricins_02.jpg/1920px-L%27huile_de_coco_et_de_ricins_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Adansonia_rayann2&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Adansonia rayann2 (page does not exist)\">Adansonia rayann2</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:L%27huile_de_coco_et_de_ricins_02.jpg"
+  },
+  {
+   "datei": "w2-backen-3.jpg",
+   "title": "File:سمسم سودانى أحمر.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/%D8%B3%D9%85%D8%B3%D9%85_%D8%B3%D9%88%D8%AF%D8%A7%D9%86%D9%89_%D8%A3%D8%AD%D9%85%D8%B1.jpg/1920px-%D8%B3%D9%85%D8%B3%D9%85_%D8%B3%D9%88%D8%AF%D8%A7%D9%86%D9%89_%D8%A3%D8%AD%D9%85%D8%B1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Marwa_Siddig_Aljally_Altaueb\" title=\"User:Marwa Siddig Aljally Altaueb\">Marwa Siddig Aljally Altaueb</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:%D8%B3%D9%85%D8%B3%D9%85_%D8%B3%D9%88%D8%AF%D8%A7%D9%86%D9%89_%D8%A3%D8%AD%D9%85%D8%B1.jpg"
+  },
+  {
+   "datei": "w2-backen-4.jpg",
+   "title": "File:Cuisine set up for meal preparation.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Cuisine_set_up_for_meal_preparation.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Adesolive\" title=\"User:Adesolive\">Adesolive</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Cuisine_set_up_for_meal_preparation.jpg"
+  },
+  {
+   "datei": "w2-backen-5.jpg",
+   "title": "File:Akoho.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Akoho.jpg/1280px-Akoho.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:007RA\" title=\"User:007RA\">007RA</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Akoho.jpg"
+  },
+  {
+   "datei": "w2-backen-6.jpg",
+   "title": "File:Cocoyam Leaves.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Cocoyam_Leaves.jpg/1920px-Cocoyam_Leaves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Zakaria_Tunsung\" title=\"User:Zakaria Tunsung\">Zakaria Tunsung</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Cocoyam_Leaves.jpg"
+  }
+ ],
+ "w2-backen-b": [],
+ "w2-garten": [],
+ "w2-garten-b": [
+  {
+   "datei": "w2-garten-b-1.jpg",
+   "title": "File:Watering can for bonsai.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Watering_can_for_bonsai.jpg/1920px-Watering_can_for_bonsai.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Tangopaso\" title=\"User:Tangopaso\">Tangopaso</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Watering_can_for_bonsai.jpg"
+  },
+  {
+   "datei": "w2-garten-b-2.jpg",
+   "title": "File:Watering can (14811313052).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Watering_can_%2814811313052%29.jpg/1920px-Watering_can_%2814811313052%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/55128416@N05\">Benjamin Balázs</a> from Hungary",
+   "page": "https://commons.wikimedia.org/wiki/File:Watering_can_(14811313052).jpg"
+  },
+  {
+   "datei": "w2-garten-b-3.jpg",
+   "title": "File:Criado mudo 3 Gavetas.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Criado_mudo_3_Gavetas.JPG/1920px-Criado_mudo_3_Gavetas.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Academia_de_letras_de_CM&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Academia de letras de CM (page does not exist)\">Academia de letr",
+   "page": "https://commons.wikimedia.org/wiki/File:Criado_mudo_3_Gavetas.JPG"
+  },
+  {
+   "datei": "w2-garten-b-4.jpg",
+   "title": "File:Watering spout (medieval Louvre).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Watering_spout_%28medieval_Louvre%29.jpg/1920px-Watering_spout_%28medieval_Louvre%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Tangopaso\" title=\"User:Tangopaso\">Tangopaso</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Watering_spout_(medieval_Louvre).jpg"
+  },
+  {
+   "datei": "w2-garten-b-5.jpg",
+   "title": "File:Metal Watering Can.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Metal_Watering_Can.jpg/1920px-Metal_Watering_Can.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:WayneRay\" title=\"User:WayneRay\">WayneRay</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Metal_Watering_Can.jpg"
+  },
+  {
+   "datei": "w2-garten-b-6.jpg",
+   "title": "File:Arrosoirs Riviera.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Arrosoirs_Riviera.jpg/1920px-Arrosoirs_Riviera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Tangopaso\" title=\"User:Tangopaso\">Tangopaso</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Arrosoirs_Riviera.jpg"
+  }
+ ],
+ "w2-werkzeug": [],
+ "w2-werkzeug-b": [],
+ "w2-strand": [
+  {
+   "datei": "w2-strand-1.jpg",
+   "title": "File:Parasols, Evening, Beach, Rincon de la Victoria, Andalusia, Spain.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Parasols%2C_Evening%2C_Beach%2C_Rincon_de_la_Victoria%2C_Andalusia%2C_Spain.jpg/1920px-Parasols%2C_Evening%2C_Beach%2C_Rincon_de_la_Victoria%2C_Andalusia%2C_Spain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Jebulon\" title=\"User:Jebulon\">Jebulon</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Parasols,_Evening,_Beach,_Rincon_de_la_Victoria,_Andalusia,_Spain.jpg"
+  },
+  {
+   "datei": "w2-strand-2.jpg",
+   "title": "File:Beach umbrella, Texas (5984381495).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Beach_umbrella%2C_Texas_%285984381495%29.jpg/1920px-Beach_umbrella%2C_Texas_%285984381495%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/24400159@N05\">USEPA Environmental-Protection-Agency</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach_umbrella,_Texas_(5984381495).jpg"
+  },
+  {
+   "datei": "w2-strand-3.jpg",
+   "title": "File:Beach in Kurskoe, Kirghizistan 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Beach_in_Kurskoe%2C_Kirghizistan_02.jpg/1920px-Beach_in_Kurskoe%2C_Kirghizistan_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Bgag",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach_in_Kurskoe,_Kirghizistan_02.jpg"
+  },
+  {
+   "datei": "w2-strand-4.jpg",
+   "title": "File:Black and white beach umbrellas.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Black_and_white_beach_umbrellas.JPG/1920px-Black_and_white_beach_umbrellas.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Black_and_white_beach_umbrellas.JPG"
+  },
+  {
+   "datei": "w2-strand-5.jpg",
+   "title": "File:A reed parasol for shade.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/A_reed_parasol_for_shade.jpg/1920px-A_reed_parasol_for_shade.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Vsatinet\" title=\"User:Vsatinet\">Vsatinet</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:A_reed_parasol_for_shade.jpg"
+  },
+  {
+   "datei": "w2-strand-6.jpg",
+   "title": "File:2022 03 Nissi beach 1.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/2022_03_Nissi_beach_1.jpg/1920px-2022_03_Nissi_beach_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Qasinka\" title=\"User:Qasinka\">Qasinka</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:2022_03_Nissi_beach_1.jpg"
+  }
+ ],
+ "w2-strand-b": [],
+ "w2-berge": [
+  {
+   "datei": "w2-berge-1.jpg",
+   "title": "File:Mountain lake (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Mountain_lake_%28Unsplash%29.jpg/1920px-Mountain_lake_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Aleksandra Boguslawska <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@aleksandraboguslawska\">aleksandraboguslawska</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Mountain_lake_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-berge-2.jpg",
+   "title": "File:Peaceful mountain lake (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Peaceful_mountain_lake_%28Unsplash%29.jpg/1920px-Peaceful_mountain_lake_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Héctor J. Rivas <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@hjrc33\">hjrc33</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Peaceful_mountain_lake_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-berge-3.jpg",
+   "title": "File:Ripples on a mountain lake (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Ripples_on_a_mountain_lake_%28Unsplash%29.jpg/1920px-Ripples_on_a_mountain_lake_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Braxton Stuntz <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@braxton\">braxton</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Ripples_on_a_mountain_lake_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-berge-4.jpg",
+   "title": "File:Mountain reflection in a lake (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Mountain_reflection_in_a_lake_%28Unsplash%29.jpg/1920px-Mountain_reflection_in_a_lake_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Gabriel Santiago <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@gabrielssantiago\">gabrielssantiago</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Mountain_reflection_in_a_lake_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-berge-5.jpg",
+   "title": "File:Clouds mirrored in a mountain lake (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg/1920px-Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Ales Krivec <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@aleskrivec\">aleskrivec</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Clouds_mirrored_in_a_mountain_lake_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-berge-6.jpg",
+   "title": "File:Tower viewer on a mountain lake (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Tower_viewer_on_a_mountain_lake_%28Unsplash%29.jpg/1920px-Tower_viewer_on_a_mountain_lake_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Dustin Groh <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@dustingroh\">dustingroh</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Tower_viewer_on_a_mountain_lake_(Unsplash).jpg"
+  }
+ ],
+ "w2-wald": [
+  {
+   "datei": "w2-wald-1.jpg",
+   "title": "File:Paxillus involutus mushroom 1.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Paxillus_involutus_mushroom_1.jpg/1920px-Paxillus_involutus_mushroom_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Anush_Mkrtchyan&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Anush Mkrtchyan (page does not exist)\">Anush Mkrtchyan</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Paxillus_involutus_mushroom_1.jpg"
+  },
+  {
+   "datei": "w2-wald-2.jpg",
+   "title": "File:Mushroom -.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Mushroom_-.jpg/1920px-Mushroom_-.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Anush_Mkrtchyan&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Anush Mkrtchyan (page does not exist)\">Anush Mkrtchyan</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Mushroom_-.jpg"
+  },
+  {
+   "datei": "w2-wald-3.jpg",
+   "title": "File:Brown mushroom on forest floor.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Brown_mushroom_on_forest_floor.jpg/1920px-Brown_mushroom_on_forest_floor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Mar_Mkrtchyan&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Mar Mkrtchyan (page does not exist)\">Mar Mkrtchyan</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Brown_mushroom_on_forest_floor.jpg"
+  },
+  {
+   "datei": "w2-wald-4.jpg",
+   "title": "File:Semmelknödel and forest mushrooms, Oestrich.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Semmelkn%C3%B6del_and_forest_mushrooms%2C_Oestrich.jpg/1920px-Semmelkn%C3%B6del_and_forest_mushrooms%2C_Oestrich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Gerda Arendt",
+   "page": "https://commons.wikimedia.org/wiki/File:Semmelkn%C3%B6del_and_forest_mushrooms,_Oestrich.jpg"
+  },
+  {
+   "datei": "w2-wald-5.jpg",
+   "title": "File:Blue mushroom from lori forest.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Blue_mushroom_from_lori_forest.jpg/1920px-Blue_mushroom_from_lori_forest.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:ManeSahradyan&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:ManeSahradyan (page does not exist)\">ManeSahradyan</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_mushroom_from_lori_forest.jpg"
+  },
+  {
+   "datei": "w2-wald-6.jpg",
+   "title": "File:Mushrooms in the Forest of Lake Tsover.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Mushrooms_in_the_Forest_of_Lake_Tsover.jpg/1920px-Mushrooms_in_the_Forest_of_Lake_Tsover.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Sona_Saribekian&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Sona Saribekian (page does not exist)\">Sona Saribekian</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Mushrooms_in_the_Forest_of_Lake_Tsover.jpg"
+  }
+ ],
+ "w2-bauernhof": [],
+ "w2-bauernhof-b": [
+  {
+   "datei": "w2-bauernhof-b-1.jpg",
+   "title": "File:Farm and tractor in Färlev.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Farm_and_tractor_in_F%C3%A4rlev.jpg/1920px-Farm_and_tractor_in_F%C3%A4rlev.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:W.carter\" title=\"User:W.carter\">W.carter</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Farm_and_tractor_in_F%C3%A4rlev.jpg"
+  },
+  {
+   "datei": "w2-bauernhof-b-2.jpg",
+   "title": "File:Tractor tracks in a field in Gåseberg.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Tractor_tracks_in_a_field_in_G%C3%A5seberg.jpg/1920px-Tractor_tracks_in_a_field_in_G%C3%A5seberg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:W.carter\" title=\"User:W.carter\">W.carter</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Tractor_tracks_in_a_field_in_G%C3%A5seberg.jpg"
+  },
+  {
+   "datei": "w2-bauernhof-b-3.jpg",
+   "title": "File:Field-broken-farm-tractor (24299558056).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Field-broken-farm-tractor_%2824299558056%29.jpg/1920px-Field-broken-farm-tractor_%2824299558056%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/137643065@N06\">www.Pixel.la Free Stock Photos</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Field-broken-farm-tractor_(24299558056).jpg"
+  },
+  {
+   "datei": "w2-bauernhof-b-4.jpg",
+   "title": "File:Harrowing a field with a diesel tractor, Seabrook Farm, Bridgeton, N.J. LCCN2017877677.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Harrowing_a_field_with_a_diesel_tractor%2C_Seabrook_Farm%2C_Bridgeton%2C_N.J._LCCN2017877677.jpg/1920px-Harrowing_a_field_with_a_diesel_tractor%2C_Seabrook_Farm%2C_Bridgeton%2C_N.J._LCCN2017877677.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "Collier, John, Jr., 1913-1992, photographer; Wolcott, Marion Post, 1910-1990, photographer",
+   "page": "https://commons.wikimedia.org/wiki/File:Harrowing_a_field_with_a_diesel_tractor,_Seabrook_Farm,_Bridgeton,_N.J._LCCN2017877677.jpg"
+  },
+  {
+   "datei": "w2-bauernhof-b-5.jpg",
+   "title": "File:Curved tractor tracks in a field.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Curved_tractor_tracks_in_a_field.jpg/1920px-Curved_tractor_tracks_in_a_field.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:W.carter\" title=\"User:W.carter\">W.carter</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Curved_tractor_tracks_in_a_field.jpg"
+  },
+  {
+   "datei": "w2-bauernhof-b-6.jpg",
+   "title": "File:Tractor in an evening field.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Tractor_in_an_evening_field.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Bluescreening&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Bluescreening (page does not exist)\">Bluescreening</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Tractor_in_an_evening_field.jpg"
+  }
+ ],
+ "w2-hafen": [
+  {
+   "datei": "w2-hafen-1.jpg",
+   "title": "File:Boats in harbor - Picton, NZ - DSC00341.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Boats_in_harbor_-_Picton%2C_NZ_-_DSC00341.jpg/1920px-Boats_in_harbor_-_Picton%2C_NZ_-_DSC00341.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Daderot\" title=\"User:Daderot\">Daderot</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Boats_in_harbor_-_Picton,_NZ_-_DSC00341.jpg"
+  },
+  {
+   "datei": "w2-hafen-2.jpg",
+   "title": "File:Marblehead Massachusetts harbor scene boats and water.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Marblehead_Massachusetts_harbor_scene_boats_and_water.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Tomwsulcer&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Tomwsulcer (page does not exist)\">Tomwsulcer</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Marblehead_Massachusetts_harbor_scene_boats_and_water.JPG"
+  },
+  {
+   "datei": "w2-hafen-3.jpg",
+   "title": "File:-Boat in Harbor, Algeria- MET DP248092.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/-Boat_in_Harbor%2C_Algeria-_MET_DP248092.jpg/1920px--Boat_in_Harbor%2C_Algeria-_MET_DP248092.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:John_Beasley_Greene\" class=\"extiw\" title=\"w:en:John Beasley Greene\"><span title=\"American archaeologist and photographer (1832–1856)\">John Beasley Greene",
+   "page": "https://commons.wikimedia.org/wiki/File:-Boat_in_Harbor,_Algeria-_MET_DP248092.jpg"
+  },
+  {
+   "datei": "w2-hafen-4.jpg",
+   "title": "File:Fishing boats in the harbor, Boothbay Harbor, Maine (72977).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Fishing_boats_in_the_harbor%2C_Boothbay_Harbor%2C_Maine_%2872977%29.jpg/1920px-Fishing_boats_in_the_harbor%2C_Boothbay_Harbor%2C_Maine_%2872977%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "Tichnor Brothers, Publisher",
+   "page": "https://commons.wikimedia.org/wiki/File:Fishing_boats_in_the_harbor,_Boothbay_Harbor,_Maine_(72977).jpg"
+  },
+  {
+   "datei": "w2-hafen-5.jpg",
+   "title": "File:Marblehead Massachusetts harbor boats sky grasses.JPG",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Marblehead_Massachusetts_harbor_boats_sky_grasses.JPG/1920px-Marblehead_Massachusetts_harbor_boats_sky_grasses.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Tomwsulcer&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Tomwsulcer (page does not exist)\">Tomwsulcer</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Marblehead_Massachusetts_harbor_boats_sky_grasses.JPG"
+  },
+  {
+   "datei": "w2-hafen-6.jpg",
+   "title": "File:US Navy Coastal Riverine boats work with USCG boats in Apra Harbor - 180328-N-PP197-0190.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/US_Navy_Coastal_Riverine_boats_work_with_USCG_boats_in_Apra_Harbor_-_180328-N-PP197-0190.jpg/1920px-US_Navy_Coastal_Riverine_boats_work_with_USCG_boats_in_Apra_Harbor_-_180328-N-PP197-0190.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "Mass Communication Specialist 1st Class Stacy D. Laseter",
+   "page": "https://commons.wikimedia.org/wiki/File:US_Navy_Coastal_Riverine_boats_work_with_USCG_boats_in_Apra_Harbor_-_180328-N-PP197-0190.jpg"
+  }
+ ],
+ "w2-flughafen": [],
+ "w2-auto": [],
+ "w2-auto-b": [],
+ "w2-fahrrad": [],
+ "w2-spielzeug": [
+  {
+   "datei": "w2-spielzeug-1.jpg",
+   "title": "File:Handy wooden toys for kids.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Handy_wooden_toys_for_kids.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:LakshanaRamasamy&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:LakshanaRamasamy (page does not exist)\">LakshanaRamasamy</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Handy_wooden_toys_for_kids.jpg"
+  },
+  {
+   "datei": "w2-spielzeug-2.jpg",
+   "title": "File:Wooden toys with wheels.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Wooden_toys_with_wheels.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:LakshanaRamasamy&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:LakshanaRamasamy (page does not exist)\">LakshanaRamasamy</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_toys_with_wheels.jpg"
+  },
+  {
+   "datei": "w2-spielzeug-3.jpg",
+   "title": "File:Rex F. Bush, Wooden Toys, 1935-1942, NGA 27802.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Rex_F._Bush%2C_Wooden_Toys%2C_1935-1942%2C_NGA_27802.jpg/1920px-Rex_F._Bush%2C_Wooden_Toys%2C_1935-1942%2C_NGA_27802.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<div class=\"fn value\">\nRex F. Bush</div>",
+   "page": "https://commons.wikimedia.org/wiki/File:Rex_F._Bush,_Wooden_Toys,_1935-1942,_NGA_27802.jpg"
+  },
+  {
+   "datei": "w2-spielzeug-4.jpg",
+   "title": "File:PXL 20220819 083755029 Wooden toys and book and master Kizhi.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/PXL_20220819_083755029_Wooden_toys_and_book_and_master_Kizhi.jpg/1920px-PXL_20220819_083755029_Wooden_toys_and_book_and_master_Kizhi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<bdi><div class=\"description en\" dir=\"ltr\" lang=\"en\"><span class=\"language en\" title=\"English\"><b>English: </b></span> <a href=\"//commons.wikimedia.org/wiki/User:AKA_MBG\" title=\"User:AKA MBG\">Andrew K",
+   "page": "https://commons.wikimedia.org/wiki/File:PXL_20220819_083755029_Wooden_toys_and_book_and_master_Kizhi.jpg"
+  },
+  {
+   "datei": "w2-spielzeug-5.jpg",
+   "title": "File:PXL 20220819 083948399 Wooden toys Women-dolls and horses Kizhi.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/PXL_20220819_083948399_Wooden_toys_Women-dolls_and_horses_Kizhi.jpg/1920px-PXL_20220819_083948399_Wooden_toys_Women-dolls_and_horses_Kizhi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<bdi><div class=\"description en\" dir=\"ltr\" lang=\"en\"><span class=\"language en\" title=\"English\"><b>English: </b></span> <a href=\"//commons.wikimedia.org/wiki/User:AKA_MBG\" title=\"User:AKA MBG\">Andrew K",
+   "page": "https://commons.wikimedia.org/wiki/File:PXL_20220819_083948399_Wooden_toys_Women-dolls_and_horses_Kizhi.jpg"
+  },
+  {
+   "datei": "w2-spielzeug-6.jpg",
+   "title": "File:Wooden toy birds.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Wooden_toy_birds.jpg/1920px-Wooden_toy_birds.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "GasparRocha",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_toy_birds.jpg"
+  }
+ ],
+ "w2-spielzeug-b": [],
+ "w2-musik": [],
+ "w2-klassenzimmer": [],
+ "w2-bibliothek": [
+  {
+   "datei": "w2-bibliothek-1.jpg",
+   "title": "File:Library Books Bookshelves (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Library_Books_Bookshelves_%28Unsplash%29.jpg/1920px-Library_Books_Bookshelves_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Davide Cantelli <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@cant89\">cant89</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Library_Books_Bookshelves_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-bibliothek-2.jpg",
+   "title": "File:Heaps of books (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Heaps_of_books_%28Unsplash%29.jpg/1920px-Heaps_of_books_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Cristina Gottardi <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@cristina_gottardi\">cristina_gottardi</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Heaps_of_books_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-bibliothek-3.jpg",
+   "title": "File:Smiling in the library (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Smiling_in_the_library_%28Unsplash%29.jpg/1920px-Smiling_in_the_library_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Josh Felise <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@jfelise\">jfelise</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Smiling_in_the_library_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-bibliothek-4.jpg",
+   "title": "File:Little free library stand (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Little_free_library_stand_%28Unsplash%29.jpg/1920px-Little_free_library_stand_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Eliot Peper <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@eliotpeper\">eliotpeper</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Little_free_library_stand_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-bibliothek-5.jpg",
+   "title": "File:Chantilly library study (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Chantilly_library_study_%28Unsplash%29.jpg/1920px-Chantilly_library_study_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Gabriel Ghnassia <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@gabrielghnassia\">gabrielghnassia</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Chantilly_library_study_(Unsplash).jpg"
+  },
+  {
+   "datei": "w2-bibliothek-6.jpg",
+   "title": "File:Old books on bookshelf. (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Old_books_on_bookshelf._%28Unsplash%29.jpg/1920px-Old_books_on_bookshelf._%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Clem Onojeghuo <a rel=\"nofollow\" class=\"external text\" href=\"http://unsplash.com/@clemono2\">clemono2</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_books_on_bookshelf._(Unsplash).jpg"
+  }
+ ],
+ "w2-waesche": [],
+ "w2-park": [],
+ "w2-camping": [],
+ "w2-winter": [],
+ "w2-reise": [],
+ "w2-altstadt": [
+  {
+   "datei": "w2-altstadt-1.jpg",
+   "title": "File:A bridge over the Liuyang River in Huangxing Town of Changsha County, picture5.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/A_bridge_over_the_Liuyang_River_in_Huangxing_Town_of_Changsha_County%2C_picture5.jpg/1920px-A_bridge_over_the_Liuyang_River_in_Huangxing_Town_of_Changsha_County%2C_picture5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Huangdan2060\" title=\"User:Huangdan2060\">Huangdan2060</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:A_bridge_over_the_Liuyang_River_in_Huangxing_Town_of_Changsha_County,_picture5.jpg"
+  },
+  {
+   "datei": "w2-altstadt-2.jpg",
+   "title": "File:Cumulus humilus and Captain Cook Bridge Town Reach Brisbane River P1170332.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Cumulus_humilus_and_Captain_Cook_Bridge_Town_Reach_Brisbane_River_P1170332.jpg/1920px-Cumulus_humilus_and_Captain_Cook_Bridge_Town_Reach_Brisbane_River_P1170332.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:John_Robert_McPherson\" title=\"User:John Robert McPherson\">John Robert McPherson</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Cumulus_humilus_and_Captain_Cook_Bridge_Town_Reach_Brisbane_River_P1170332.jpg"
+  },
+  {
+   "datei": "w2-altstadt-3.jpg",
+   "title": "File:Leatherhead Town Bridge, River Mole, Surrey, from the west - June 2025.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Leatherhead_Town_Bridge%2C_River_Mole%2C_Surrey%2C_from_the_west_-_June_2025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Mertbiol&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Mertbiol (page does not exist)\">Mertbiol</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Leatherhead_Town_Bridge,_River_Mole,_Surrey,_from_the_west_-_June_2025.jpg"
+  },
+  {
+   "datei": "w2-altstadt-4.jpg",
+   "title": "File:Jinjiang Town - at Nandu River facing west.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Jinjiang_Town_-_at_Nandu_River_facing_west.jpg/1920px-Jinjiang_Town_-_at_Nandu_River_facing_west.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Anna_Frodesiak\" title=\"User:Anna Frodesiak\">Anna Frodesiak</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Jinjiang_Town_-_at_Nandu_River_facing_west.jpg"
+  },
+  {
+   "datei": "w2-altstadt-5.jpg",
+   "title": "File:A bridge over the Liuyang River in Huangxing Town of Changsha County, picture2.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/A_bridge_over_the_Liuyang_River_in_Huangxing_Town_of_Changsha_County%2C_picture2.jpg/1920px-A_bridge_over_the_Liuyang_River_in_Huangxing_Town_of_Changsha_County%2C_picture2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Huangdan2060\" title=\"User:Huangdan2060\">Huangdan2060</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:A_bridge_over_the_Liuyang_River_in_Huangxing_Town_of_Changsha_County,_picture2.jpg"
+  },
+  {
+   "datei": "w2-altstadt-6.jpg",
+   "title": "File:A bridge over the Liuyang River in Huangxing Town of Changsha County, picture1.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/A_bridge_over_the_Liuyang_River_in_Huangxing_Town_of_Changsha_County%2C_picture1.jpg/1920px-A_bridge_over_the_Liuyang_River_in_Huangxing_Town_of_Changsha_County%2C_picture1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Huangdan2060\" title=\"User:Huangdan2060\">Huangdan2060</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:A_bridge_over_the_Liuyang_River_in_Huangxing_Town_of_Changsha_County,_picture1.jpg"
+  }
+ ],
+ "w2-naehen": [
+  {
+   "datei": "w2-naehen-1.jpg",
+   "title": "File:Girls in sewing class? LCCN2016824397.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Girls_in_sewing_class%3F_LCCN2016824397.jpg/1920px-Girls_in_sewing_class%3F_LCCN2016824397.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "National Photo Company Collection",
+   "page": "https://commons.wikimedia.org/wiki/File:Girls_in_sewing_class%3F_LCCN2016824397.jpg"
+  },
+  {
+   "datei": "w2-naehen-2.jpg",
+   "title": "File:Unknown artist - Gold and Mother-of-Pearl Box (Scissors) - 1967.157.j - Cleveland Museum of Art.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Unknown_artist_-_Gold_and_Mother-of-Pearl_Box_%28Scissors%29_-_1967.157.j_-_Cleveland_Museum_of_Art.jpg/1920px-Unknown_artist_-_Gold_and_Mother-of-Pearl_Box_%28Scissors%29_-_1967.157.j_-_Cleveland_Museum_of_Art.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Unknown_artist_-_Gold_and_Mother-of-Pearl_Box_(Scissors)_-_1967.157.j_-_Cleveland_Museum_of_Art.jpg"
+  },
+  {
+   "datei": "w2-naehen-3.jpg",
+   "title": "File:Sewing Box from the Louisiana Purchase Exposition - DPLA - 1711bb5ae937b7897183f799f30538a0 (page 5).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_%28page_5%29.jpg/1920px-Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_%28page_5%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_(page_5).jpg"
+  },
+  {
+   "datei": "w2-naehen-4.jpg",
+   "title": "File:Sewing Box from the Louisiana Purchase Exposition - DPLA - 1711bb5ae937b7897183f799f30538a0 (page 6).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_%28page_6%29.jpg/1920px-Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_%28page_6%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_(page_6).jpg"
+  },
+  {
+   "datei": "w2-naehen-5.jpg",
+   "title": "File:Sewing Box from the Louisiana Purchase Exposition - DPLA - 1711bb5ae937b7897183f799f30538a0 (page 4).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_%28page_4%29.jpg/1920px-Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_%28page_4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_(page_4).jpg"
+  },
+  {
+   "datei": "w2-naehen-6.jpg",
+   "title": "File:Sewing Box from the Louisiana Purchase Exposition - DPLA - 1711bb5ae937b7897183f799f30538a0 (page 3).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_%28page_3%29.jpg/1920px-Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_%28page_3%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Sewing_Box_from_the_Louisiana_Purchase_Exposition_-_DPLA_-_1711bb5ae937b7897183f799f30538a0_(page_3).jpg"
+  }
+ ],
+ "w2-malen": [],
+ "w2-tisch": [],
+ "w2-kamin": [
+  {
+   "datei": "w2-kamin-1.jpg",
+   "title": "File:Canynges House fireplace 1872.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Canynges_House_fireplace_1872.jpg/1920px-Canynges_House_fireplace_1872.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "S. D. Major",
+   "page": "https://commons.wikimedia.org/wiki/File:Canynges_House_fireplace_1872.jpg"
+  },
+  {
+   "datei": "w2-kamin-2.jpg",
+   "title": "File:Breakers fireplace 2024.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Breakers_fireplace_2024.jpg/1920px-Breakers_fireplace_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Reconrabbit\" title=\"User:Reconrabbit\">Reconrabbit</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Breakers_fireplace_2024.jpg"
+  },
+  {
+   "datei": "w2-kamin-3.jpg",
+   "title": "File:Fireplace MET sf4620a,b.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Fireplace_MET_sf4620a%2Cb.jpg/1920px-Fireplace_MET_sf4620a%2Cb.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Fireplace_MET_sf4620a,b.jpg"
+  },
+  {
+   "datei": "w2-kamin-4.jpg",
+   "title": "File:Fireplace in cafe at Ullu-Tau alpine camp.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Fireplace_in_cafe_at_Ullu-Tau_alpine_camp.jpg/1280px-Fireplace_in_cafe_at_Ullu-Tau_alpine_camp.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Alexander_Roumega\" title=\"User:Alexander Roumega\">Alexander Roumega</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Fireplace_in_cafe_at_Ullu-Tau_alpine_camp.jpg"
+  },
+  {
+   "datei": "w2-kamin-5.jpg",
+   "title": "File:Tudor fireplace in Westgate Museum 2026-07-12.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Tudor_fireplace_in_Westgate_Museum_2026-07-12.jpg/1920px-Tudor_fireplace_in_Westgate_Museum_2026-07-12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Onthewings\" title=\"User:Onthewings\">Andy Li</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Tudor_fireplace_in_Westgate_Museum_2026-07-12.jpg"
+  },
+  {
+   "datei": "w2-kamin-6.jpg",
+   "title": "File:Fireplace, Armada Room, Effingham Golf Club, Effingham, Surrey - September 2025 - 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Fireplace%2C_Armada_Room%2C_Effingham_Golf_Club%2C_Effingham%2C_Surrey_-_September_2025_-_02.jpg/1920px-Fireplace%2C_Armada_Room%2C_Effingham_Golf_Club%2C_Effingham%2C_Surrey_-_September_2025_-_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Mertbiol&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Mertbiol (page does not exist)\">Mertbiol</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Fireplace,_Armada_Room,_Effingham_Golf_Club,_Effingham,_Surrey_-_September_2025_-_02.jpg"
+  }
+ ],
+ "w2-baustelle": [],
+ "w2-picknick": [],
+ "w2-balkon": [],
+ "w2-fruehstueck": [],
+ "w2-blumenladen": [
+  {
+   "datei": "w2-blumenladen-1.jpg",
+   "title": "File:24h unmanned flower shop.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/24h_unmanned_flower_shop.jpg/1920px-24h_unmanned_flower_shop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Syced\" title=\"User:Syced\">Syced</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:24h_unmanned_flower_shop.jpg"
+  },
+  {
+   "datei": "w2-blumenladen-2.jpg",
+   "title": "File:Moscow, Volkov Lane 10c2, zoo flower shop, June 2026 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_01.jpg/1920px-Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Retired_electrician&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Retired electrician (page does not exist)\">Retired electrician</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Moscow,_Volkov_Lane_10c2,_zoo_flower_shop,_June_2026_01.jpg"
+  },
+  {
+   "datei": "w2-blumenladen-3.jpg",
+   "title": "File:Moscow, Volkov Lane 10c2, zoo flower shop, June 2026 05.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_05.jpg/1920px-Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Retired_electrician&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Retired electrician (page does not exist)\">Retired electrician</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Moscow,_Volkov_Lane_10c2,_zoo_flower_shop,_June_2026_05.jpg"
+  },
+  {
+   "datei": "w2-blumenladen-4.jpg",
+   "title": "File:Moscow, Volkov Lane 10c2, zoo flower shop, June 2026 04.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_04.jpg/1920px-Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Retired_electrician&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Retired electrician (page does not exist)\">Retired electrician</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Moscow,_Volkov_Lane_10c2,_zoo_flower_shop,_June_2026_04.jpg"
+  },
+  {
+   "datei": "w2-blumenladen-5.jpg",
+   "title": "File:Moscow, Volkov Lane 10c2, zoo flower shop, June 2026 06.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_06.jpg/1920px-Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Retired_electrician&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Retired electrician (page does not exist)\">Retired electrician</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Moscow,_Volkov_Lane_10c2,_zoo_flower_shop,_June_2026_06.jpg"
+  },
+  {
+   "datei": "w2-blumenladen-6.jpg",
+   "title": "File:Moscow, Volkov Lane 10c2, zoo flower shop, June 2026 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_02.jpg/1920px-Moscow%2C_Volkov_Lane_10c2%2C_zoo_flower_shop%2C_June_2026_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Retired_electrician&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Retired electrician (page does not exist)\">Retired electrician</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Moscow,_Volkov_Lane_10c2,_zoo_flower_shop,_June_2026_02.jpg"
+  }
+ ],
+ "w2-baeckerei": []
 }

@@ -152,9 +152,99 @@
    "page": "https://commons.wikimedia.org/wiki/File:The_Superintendant_Posting_a_Sister_for_Service_-_the_Grand_Priory_of_the_Order_of_St_John_of_Jerusalem_in_England,_St_John%27s_gate,_Clerkenwell,_Ec_Art.IWMART3657.jpg"
   }
  ],
- "demo-ring": [],
+ "demo-ring": [
+  {
+   "datei": "demo-ring-1.jpg",
+   "title": "File:Gold ring with carnelian ring stone MET DP135918.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Gold_ring_with_carnelian_ring_stone_MET_DP135918.jpg/1920px-Gold_ring_with_carnelian_ring_stone_MET_DP135918.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Gold_ring_with_carnelian_ring_stone_MET_DP135918.jpg"
+  },
+  {
+   "datei": "demo-ring-2.jpg",
+   "title": "File:Gold ring MET DP109248.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Gold_ring_MET_DP109248.jpg/1920px-Gold_ring_MET_DP109248.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Gold_ring_MET_DP109248.jpg"
+  },
+  {
+   "datei": "demo-ring-3.jpg",
+   "title": "File:Gold ring with plain carnelian scaraboid MET DP135914.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Gold_ring_with_plain_carnelian_scaraboid_MET_DP135914.jpg/1920px-Gold_ring_with_plain_carnelian_scaraboid_MET_DP135914.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Gold_ring_with_plain_carnelian_scaraboid_MET_DP135914.jpg"
+  },
+  {
+   "datei": "demo-ring-4.jpg",
+   "title": "File:Byzantine-era gold jewelry, crosses, medallions, buckles, and rings.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Byzantine-era_gold_jewelry%2C_crosses%2C_medallions%2C_buckles%2C_and_rings.jpg/1920px-Byzantine-era_gold_jewelry%2C_crosses%2C_medallions%2C_buckles%2C_and_rings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:Kissmegoodbye22\" title=\"User:Kissmegoodbye22\">Kissmegoodbye22</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Byzantine-era_gold_jewelry,_crosses,_medallions,_buckles,_and_rings.jpg"
+  },
+  {
+   "datei": "demo-ring-5.jpg",
+   "title": "File:Gold ring with plasma ring stone MET DP135981.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Gold_ring_with_plasma_ring_stone_MET_DP135981.jpg/1920px-Gold_ring_with_plasma_ring_stone_MET_DP135981.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Gold_ring_with_plasma_ring_stone_MET_DP135981.jpg"
+  },
+  {
+   "datei": "demo-ring-6.jpg",
+   "title": "File:Gold ring MET 5278edited2.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Gold_ring_MET_5278edited2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC0",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Gold_ring_MET_5278edited2.jpg"
+  }
+ ],
  "demo-wohnzimmer2": [],
- "demo-wohnzimmer3": [],
+ "demo-wohnzimmer3": [
+  {
+   "datei": "demo-wohnzimmer3-1.jpg",
+   "title": "File:Living room in apartment of Condomínio do Edifício Zaher, Le Blond, Rio de Janeiro, Brazil.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Living_room_in_apartment_of_Condom%C3%ADnio_do_Edif%C3%ADcio_Zaher%2C_Le_Blond%2C_Rio_de_Janeiro%2C_Brazil.jpg/1920px-Living_room_in_apartment_of_Condom%C3%ADnio_do_Edif%C3%ADcio_Zaher%2C_Le_Blond%2C_Rio_de_Janeiro%2C_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<bdi>Wilfredo Rodríguez (Wilfredor)</bdi>",
+   "page": "https://commons.wikimedia.org/wiki/File:Living_room_in_apartment_of_Condom%C3%ADnio_do_Edif%C3%ADcio_Zaher,_Le_Blond,_Rio_de_Janeiro,_Brazil.jpg"
+  },
+  {
+   "datei": "demo-wohnzimmer3-2.jpg",
+   "title": "File:Living room (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Living_room_%28Unsplash%29.jpg/1920px-Living_room_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Jarosław Ceborski <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@jarson\">jarson</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-wohnzimmer3-3.jpg",
+   "title": "File:Mosbacher Living Room - DPLA - f85dfe64062f606bc5fddf1872f42cd5.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Mosbacher_Living_Room_-_DPLA_-_f85dfe64062f606bc5fddf1872f42cd5.jpg/1920px-Mosbacher_Living_Room_-_DPLA_-_f85dfe64062f606bc5fddf1872f42cd5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Mosbacher_Living_Room_-_DPLA_-_f85dfe64062f606bc5fddf1872f42cd5.jpg"
+  },
+  {
+   "datei": "demo-wohnzimmer3-4.jpg",
+   "title": "File:Artchapiz1 artchapiz.es apartment rental granada 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg/1920px-Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Artchapiz&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Artchapiz (page does not exist)\">Artchapiz</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg"
+  },
+  {
+   "datei": "demo-wohnzimmer3-5.jpg",
+   "title": "File:Interior view of the R.M. Schindler residence, West Hollywood (previously Sherman), 1921-1922 (shulman-1997-JS-317-ISLA).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Interior_view_of_the_R.M._Schindler_residence%2C_West_Hollywood_%28previously_Sherman%29%2C_1921-1922_%28shulman-1997-JS-317-ISLA%29.jpg/1920px-Interior_view_of_the_R.M._Schindler_residence%2C_West_Hollywood_%28previously_Sherman%29%2C_1921-1922_%28shulman-1997-JS-317-ISLA%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "Shulman, Julius",
+   "page": "https://commons.wikimedia.org/wiki/File:Interior_view_of_the_R.M._Schindler_residence,_West_Hollywood_(previously_Sherman),_1921-1922_(shulman-1997-JS-317-ISLA).jpg"
+  }
+ ],
  "demo-sofa2": [],
  "demo-sofa3": [
   {
@@ -174,6 +264,104 @@
    "page": "https://commons.wikimedia.org/wiki/File:Lady_Catching_Up_On_News_(246080139).jpeg"
   }
  ],
- "demo-regal2": [],
- "demo-ring2": []
+ "demo-regal2": [
+  {
+   "datei": "demo-regal2-1.jpg",
+   "title": "File:Bookshelf (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Bookshelf_%28Unsplash%29.jpg/1920px-Bookshelf_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "kazuend <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@kazuend\">kazuend</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Bookshelf_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-regal2-2.jpg",
+   "title": "File:Bookshelf and blue couch (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Bookshelf_and_blue_couch_%28Unsplash%29.jpg/1920px-Bookshelf_and_blue_couch_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Ben Garratt <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@wstn\">wstn</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Bookshelf_and_blue_couch_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-regal2-3.jpg",
+   "title": "File:Old bookshelf (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Old_bookshelf_%28Unsplash%29.jpg/1920px-Old_bookshelf_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Simson Petrol <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@simson_petrol\">simson_petrol</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_bookshelf_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-regal2-4.jpg",
+   "title": "File:Old books on bookshelf. (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Old_books_on_bookshelf._%28Unsplash%29.jpg/1920px-Old_books_on_bookshelf._%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Clem Onojeghuo <a rel=\"nofollow\" class=\"external text\" href=\"http://unsplash.com/@clemono2\">clemono2</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_books_on_bookshelf._(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-regal2-5.jpg",
+   "title": "File:Uppsala Library (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Uppsala_Library_%28Unsplash%29.jpg/1920px-Uppsala_Library_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Aleksi Tappura <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@a\">a</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Uppsala_Library_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-regal2-6.jpg",
+   "title": "File:Cup on a Shelf (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Cup_on_a_Shelf_%28Unsplash%29.jpg/1920px-Cup_on_a_Shelf_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "DaRio Valenzuela <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@darva0405\">darva0405</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Cup_on_a_Shelf_(Unsplash).jpg"
+  }
+ ],
+ "demo-ring2": [
+  {
+   "datei": "demo-ring2-1.jpg",
+   "title": "File:Wedding rings (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Wedding_rings_%28Unsplash%29.jpg/1920px-Wedding_rings_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Glen McCallum <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@glen_mccallum\">glen_mccallum</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Wedding_rings_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-ring2-2.jpg",
+   "title": "File:Wedding rings 2017 (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Wedding_rings_2017_%28Unsplash%29.jpg/1920px-Wedding_rings_2017_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Melinda Pack <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@melindapack\">melindapack</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Wedding_rings_2017_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-ring2-3.jpg",
+   "title": "File:Bride holds wedding bands (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Bride_holds_wedding_bands_%28Unsplash%29.jpg/1920px-Bride_holds_wedding_bands_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Petr Ovralov <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@petrov\">petrov</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Bride_holds_wedding_bands_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-ring2-4.jpg",
+   "title": "File:Groom touching wedding band (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Groom_touching_wedding_band_%28Unsplash%29.jpg/1920px-Groom_touching_wedding_band_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Sweet Ice Cream Photography <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@sweeticecreamphotography\">sweeticecreamphotography</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Groom_touching_wedding_band_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-ring2-5.jpg",
+   "title": "File:The rings (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/The_rings_%28Unsplash%29.jpg/1920px-The_rings_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Artsy Vibes <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@artsyvibes\">artsyvibes</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:The_rings_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-ring2-6.jpg",
+   "title": "File:32 (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/32_%28Unsplash%29.jpg/1920px-32_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Alvin Mahmudov <a rel=\"nofollow\" class=\"external text\" href=\"http://unsplash.com/@alvinmahmudov\">alvinmahmudov</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:32_(Unsplash).jpg"
+  }
+ ]
 }
