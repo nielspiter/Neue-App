@@ -234,8 +234,8 @@ enum FridgeNote {
 /// Lauf 10 (K2–K4): Verlauf 40 statt 24 pt: Was unter dem Knopf weiterläuft, blendet sichtbar aus, statt abgeschnitten
 /// auszusehen („Haferflocken“, „Fehlt: …“, „5 Schritte“).
 /// Lauf 12 (M3, M5): Die Bilder zeigen die Seite ungescrollt; was dort unter dem Knopf weiterläuft, stand im langen,
-/// gleichmäßigen 40-pt-Verlauf halb durchsichtig da („Geistertext“). Der Verlauf ist jetzt steil: nach `edgeShare` des
-/// Weges schon `edgeOpacity` deckend, danach voll. Ergebnis: eine klare, weiche Kante (rund 12 pt), darunter ruhiger
+/// gleichmäßigen 40-pt-Verlauf halb durchsichtig da („Geistertext“). Der Verlauf war danach steil: nach einem Achtel des
+/// Weges schon fast deckend, danach voll. Ergebnis: eine klare, weiche Kante (rund 12 pt), darunter ruhiger
 /// Creme-Grund bis zum Knopf (der Knopf steht „im Dock“ statt als zweite Ebene über dem Inhalt).
 /// Lauf 14 (Kern-Befund): Die steile Kante (12 pt auf 92 %) sah in Ruhelage wie ein Darstellungsfehler aus: Karten und
 /// Schritte waren waagerecht gekappt. Jetzt ein sanfter Verlauf über 44 pt ohne Stufe (`opacities`, je Viertel höchstens
@@ -250,7 +250,7 @@ struct KitchenBottomFade: View {
     static var maxStep: Double {
         var step: Double = 0
         for index in 1..<opacities.count { step = max(step, opacities[index] - opacities[index - 1]) }
-        return step
+        return (step * 1000).rounded() / 1000
     }
 
     /// Höhe des Verlaufs; Standard `fade`.
