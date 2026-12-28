@@ -9,6 +9,8 @@ Eichung durch den Inhaber: **Quedo wirkt billig und etwas nach KI**, obwohl die 
 5. **Neue Gesamtwertung** aller Apps nach diesen Maßstäben.
 6. **Schwächere Apps neu planen** aus dem Vorrat, je App ein stimmiger eigener Stil, in Runden bis mindestens 9 von 10.
 
+**Geändert am 28.12.2026:** Stufe 6 ersetzt kein bestehendes Design. Sie liefert zusätzliche Varianten zur späteren Auswahl. Vorrang hat die Funktion.
+
 Grenzen: Muster lernen, nichts kopieren (keine fremden Bilder, Logos, Texte). Fremde Bildschirmfotos nie offen in dieses öffentliche Repo.
 
 **Ergänzung 28.12.2026:** Zuerst zählt der Markt. Vor Stufe 4 kommt eine kritische Analyse, warum die Branchenführer erfolgreich sind (Design, Funktionen und ihre Umsetzung, Bedienung, Nutzenidee, Zeitpunkt, Markt, Marketing, Bezahlseite, Geben und Fordern), von Claude und ChatGPT. Ergebnis: `ERFOLGSFAKTOREN.md`.

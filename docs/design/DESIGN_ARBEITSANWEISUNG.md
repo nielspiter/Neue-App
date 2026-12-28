@@ -13,6 +13,8 @@ Der Inhaber, 28.12.2026: Was bei den erfolgreichsten Apps nachweislich eine Roll
 
 Ein Element zählt nur dann als Erfolgsfaktor, wenn es den Unterschied zu einem schwächeren Wettbewerber erklärt. Marketing, Zeitpunkt, Marke und Marktgröße werden getrennt ausgewiesen und nicht dem Design zugeschrieben. Bewertet wird die ganze App: Nutzenidee, Design, Umfang und Umsetzung der Funktionen, Bedienung, Zeit bis zum ersten Nutzen, Wiederkehr, Vertrauen und Bezahlseite.
 
+**Funktion zuerst, Design ergänzend (Inhaber, 28.12.2026):** Die Funktion wird sofort und durchgehend an messbaren Kriterien verbessert, ohne Rückfragen. Das bestehende Design wird **nicht ersetzt**: Eine komplette Neuplanung kann mehr schaden als nutzen. Neue Gestaltungen entstehen parallel als zusätzliche Varianten zur Auswahl; über eine Umstellung wird später entschieden. Kleine, eindeutige Mängel (unlesbar, abgeschnitten, widersprüchlich, verwirrend) werden wie Fehler sofort behoben.
+
 **Geben und Fordern:** Die App liefert früh viel, verlangt vom Nutzer aber auch etwas (Antworten, Fotos, Zeit), hält die Spannung und führt dann zur Bezahlseite. Dieser Bogen wird bei jeder App ausdrücklich geplant, ohne falsche Dringlichkeit und ohne erfundene Angaben.
 
 ## 1. Was der Inhaber unter Top-Design versteht
