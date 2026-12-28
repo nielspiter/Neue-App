@@ -114,3 +114,73 @@ Vor dem Umbau 32, heute 72. Nicht abgeschwächt; ein Test entfiel mit der Anzeig
 - Freistellen und Farbe schätzen auf echten Fotos, Mitteilungen am iPhone, Kauf bei Apple.
 - Inhaber: Name, Anschrift und Support-Adresse fehlen auf Datenschutz- und Hilfeseite.
 - Wartet auf Fotos: Heute mit eigener Kombi bei Kalt (M2), Vor dem Kauf mit ähnlichem Teil (M4).
+
+# 28.12., Funktion nach Lauf 1
+
+Nachprüfung, nichts gebaut. Stand `5a48e2c8f11494761c1a9257bfd646d078988b5b` gegen `f0ee402b4dca5014a179cc5a2a43f593e094f6ee`. Jede Änderung gelesen; Planer, Woche, Reise, Kauf-Vergleich, „Ist das dein …?“, Kalender-Einträge und Zusammenlegen mit den echten Regeln unter Linux gerechnet, mit eigenen Schränken und eigener Gegenprüfung (nicht den Regeln des Bauers).
+
+**Laufstand: offen.** Prüflauf 52216157483 und Fotos 52216194935 warteten am 28.12. noch auf einen Mac; fertig und grün war nur „Übersetzungen und Proxy“. Die Oberfläche ist also noch nie übersetzt. Beim Lesen der neuen Ansichten kein Typfehler gefunden.
+
+**Urteil: noch nicht bestanden.** M1 bis M6 sind behoben (M3 bis auf einen kleinen Rest). Neu sind zwei mittlere Mängel (N1, N2), beide durch diesen Lauf entstanden und mit wenig Aufwand zu lösen. Nichts Schweres.
+
+## Alte Mängel
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 Anlass | **behoben** | 4.500 eigene Schränke (klein, groß, nur Sommer, nur Winter, fast nur Kleider), alle Anlässe und Wetter: 0 unpassende Teile, wenn eine ganz passende Kombi möglich war. Woche und Reise ebenso 0. 0 unmögliche und 0 doppelte Kombis |
+| M2 Jacke, Schuhe | **behoben** | 6.300 genannte Lücken, 0 davon falsch. „Jacke dazu“ und „Schuhe dazu“ legen das beste Teil dazu, auch im Plan |
+| M3 eigene Teile | **behoben, Rest klein** (R1) | rund 75 Namen gehen mit, das iPhone fragt nach, Auswahl unter „Etwas stimmt nicht“. Bei wirklich neuen Teilen fragt es in 213 von 900 Fällen, das ist erträglich |
+| M4 Kauf | **behoben** | alle sechs Paare nicht mehr „So etwas hast du schon“, gleiche Hose weiterhin schon |
+| M5 eigener Satz | **behoben**, Rest R2 | Satz geht bei „Noch einmal prüfen“ und „Frag nach“ mit und geht dem Anlass vor; Notiz ist ein eigenes Feld. **Auflage:** Das geht erst, wenn das Rezept Fassung 2 veröffentlicht ist |
+| M6 Datenschutz-Datei | **behoben** | C617.1, Geräte-Kennung, Nutzerinhalte |
+| K1 bis K13 | **behoben** | K1 fragt nach zwei Tagen; K8 siehe unten; Rest gelesen oder gerechnet |
+| K14 | **behoben**, soweit in der App | alle Wege zur Kamera gehen durch dieselbe Sperre (RootView:102), kein Abo ohne Dienst. `testflight.yml` ist gemeinsame Datei und bleibt außen vor |
+| „Das passt schon“ | **wieder da** | steht nach der Begründung, auch im Verlauf; bei leerer Liste keine Überschrift |
+
+## Bleibt „Heute“ nützlich?
+- **Nie leer, wenn eine Kombi möglich ist** (0 Fälle). Leer nur, wenn für das Wetter Oberteil oder Hose wirklich fehlt (nur Sommersachen bei Kalt, nur dicke bei Warm), mit ehrlichem Satz.
+- **Drei oder mehr Vorschläge:** 5 bis 10 Teile in 152 von 500 Schränken, 11 bis 20 Teile in 376, ab 25 Teilen in 483. Nur einer: 146, 49 und 4.
+- **Dieselben Hauptteile wie gestern** (14 Tage, immer den ersten tragen): bei 8 Teilen die Hälfte der Tage, bei 14 Teilen 67 von 350, bei 24 Teilen 4 von 350.
+- Das ist der Preis der Regel und in Ordnung. Wunsch siehe R3.
+
+## Neue Mängel
+
+### N1, mittel: Selbst gebaute Kombis erscheinen nie mehr auf „Heute“
+- **Alltag:** häufig. Von Hand baut man gerade das, was die App nicht vorschlägt.
+- **Ablauf (gerechnet):** „Weißes T-Shirt“ (Alltag) mit „Schwarzer Rock“ (Arbeit, Verabredung) bauen, „Kombi behalten“. Die Kombi kommt bei keinem Anlass und keinem Wetter. Von 63 Kombis aus dem Prüfschrank betrifft das **29**, vorher 0. Von Hand eingetragene Teile haben anfangs nur „Alltag“, dann trifft es fast jede Mischung mit einem Arbeitsteil.
+- **Folge:** Unter „Kombi bauen“ kann man Gespeichertes nur ansehen und löschen (PlanViews:340-362). „Heute“ ist der einzige Ort, an dem eine eigene Kombi getragen oder vorgemerkt werden kann. Sie ist also nutzlos, ohne Hinweis.
+- **Ursache:** `TodayList.fits` verlangt jetzt, dass jedes Hauptteil zum Anlass gehört (Planner:670). Vorher genügte eines.
+- **Lösung:** für eigene Kombis die alte Regel (ein Hauptteil genügt); sie ist Absicht des Nutzers. Zusätzlich unter „Deine Kombis“ „Heute tragen“ oder „Vormerken“ anbieten.
+- **Test:** T-Shirt nur Alltag, Rock nur Arbeit, als eigene Kombi gespeichert: erscheint bei Alltag und bei Arbeit, nicht bei Sport.
+
+### N2, mittel: Antwort auf „Ist das dein …?“ speichert ungefragt das ganze Outfit
+- **Alltag:** häufig. Die Zeile mit dem Fragezeichen lädt zum Antippen ein.
+- **Ablauf:** Outfit geprüft, die Zeile eines Teils antippen, „Ja, das ist es“ wählen. Ist es die letzte offene Frage, speichert die App sofort: Alle gewählten Teile gelten als heute getragen, neue liegen im Schrank, das Foto im Verlauf. „Etwas stimmt nicht“ ist danach weg. „Speichern“ hat niemand getippt. Die beiden Knöpfe direkt unter der Zeile tun das nicht, nur das Fenster.
+- **Ursache:** Zeile und Speichern-Knopf öffnen dasselbe Fenster, und dessen Antworten speichern immer (`asking = index` in `pieceRow`; `answer(…, thenSave: true)`).
+- **Lösung:** merken, ob das Fenster vom Speichern-Knopf kam; nur dann weitermachen.
+- **Test:** Frage über die Zeile beantworten: kein Eintrag „getragen“, kein neues Teil. Über „Speichern“: gespeichert nach der letzten Antwort.
+
+## Reste und Kleines
+
+| Nr. | Punkt | Lösung |
+|---|---|---|
+| R1 | Keine Nachfrage, wenn die Art aus dem Namen anders gelesen wird: „Schwarze Hose“ und „Schwarze Stoffhose“, „Stiefel“ und „Stiefeletten“, „Poloshirt“ und „T-Shirt“, „Handtasche“ und „Rucksack“. Das Teil ist dann als neu vorausgewählt, wenn auch die KI es nicht wiedererkennt. „Hose“ allein gilt je nach Schick als Chino, Jeans oder Stoffhose | für die Nachfrage nur bei klar verschiedener Art schweigen (Rock und Hose); verrät der Name nichts, gilt „offen“ |
+| R2 | Die Notiz von „Noch einmal prüfen“ und die Korrekturen fehlen bei der nächsten zweiten Prüfung und bei „Frag nach“; der eigene Satz bleibt | Notiz und Korrekturen am Ergebnis merken und mitschicken |
+| R3 | Bei nur einem passenden Vorschlag bietet „Heute“ nichts Weiteres an | die nächstbesten mit dem ehrlichen Satz „Nicht alles davon ist für diesen Anlass eingetragen“ dahinter |
+| R4 | Neue Nutzer werden „Passt ‚Mild‘ heute noch?“ gefragt, ohne je gewählt zu haben. Solange die Frage steht, fehlen „Jacke dazu“ und Meldungen wie „Für morgen vorgemerkt“ | beim ersten Mal „Wie ist das Wetter?“; Meldungen gehen vor |
+| R5 | Mehrere Personen ohne klare Hauptperson: Überschrift „Keine Kleidung erkannt“, darunter die richtige Bitte um ein Foto mit einer Person | eigene Überschrift |
+| R6 | Zusammenlegen (K9) und „Das passt schon“ haben weiter keinen Test für die Ansicht | Test: Zusammenlegen erst nach dem Knopf, Stärken stehen im Ergebnis |
+
+## Geprüft und in Ordnung
+- **Zusammenlegen:** Blatt mit beiden Bildern, „Geht weg“ und „Bleibt“ richtig herum, Abbrechen ändert nichts, danach zurück zum Schrank. 3.000 Zufallsfälle, danach alle Tage einzeln gelöscht: Zahl und Datum immer richtig.
+- **Tage nachtragen, ändern, löschen:** 48.000 Zufallsschritte gegen eine unabhängige Zählung, auch mit alten Tragetagen ohne Eintrag: 0 falsche Zahlen, 0 falsche Daten. Kommende Tage gesperrt.
+- **Nur Kleidung:** Körperfragen werden freundlich abgelehnt, auch im eigenen Satz und in Korrekturen. **Kinder:** Teile ja, Bewertung nein; der Vermittler leert Begründungen, Tipps und Antworten zusätzlich, die App blendet Bewertung, Nachfragen und Teilen-Text aus, auch im Verlauf. **Mehrere Personen:** nur eine Person, sonst Bitte um ein neues Foto. Ob die KI sich daran hält, ist ungeprüft.
+- **Getippter Text (Nr. 15):** eigener Satz, Korrekturen, Notiz und Frage stehen alle im Text an die KI (Rezept gelesen, Tests grün).
+- **Beispiele (Nr. 19):** Der Kauf-Vergleich und die Kombis im Beispiel sind gerechnet, nicht gemalt; das Beispiel gibt es nur in der Testfassung und ist beschriftet.
+- **Erinnerung (Nr. 20):** eine tägliche Mitteilung mit fester Uhrzeit und fester Kennung. Ein täglicher Neustart ersetzt sie durch dieselbe; sie kommt weiter einmal und pünktlich. Bei leerem Schrank steht der andere Satz.
+- **Gesicht:** Hinweis im Zustimmungs-Bildschirm vor dem ersten Senden, an der Kamera, unter „Ich“, auf der Datenschutzseite.
+- **Sprachen:** alle acht mit je 539 Texten, keiner fehlt, `check_strings.py` ohne Fehler; die neuen Sätze sinngemäß richtig.
+- **Tests:** 30 neue, keiner entfernt, keiner abgeschwächt. Im `DataSheetTests` kamen nur die neuen Felder dazu, sie stehen im Datenblatt. 41 Tests ohne Oberfläche (alte und neue) unter Linux ausgeführt: 37 grün, 4 brauchen die Beispieldatei der App und liefen dort nicht. Die 11 Vermittler-Tests des Rezepts grün.
+
+## Nicht prüfbar
+Bau und App-Tests (Lauf offen), echte KI-Antworten, Verhalten der neuen Blätter am iPhone. Wartet auf Fotos: „Ist das dein …?“, Zusammenlegen, Tag ändern, Wetterfrage, Zustimmung mit langem Gesicht-Hinweis auf dem iPhone SE. Der Inhaber muss noch Name, Anschrift und E-Mail eintragen.
