@@ -137,7 +137,8 @@ struct HairReportPage: View {
     }
 
     private func row(_ check: HairCheck) -> some View {
-        let levels = HairMath.heldLevels(of: check, in: checks)
+        let story = HairMath.story(of: check, in: checks)
+        let levels = story?.levels ?? [:]
         return VStack(alignment: .leading, spacing: 6) {
             Rectangle().fill(gray.opacity(0.4)).frame(height: 0.5)
             HStack(alignment: .top, spacing: 8) {
@@ -153,22 +154,34 @@ struct HairReportPage: View {
                     }
                     .frame(width: 96, alignment: .leading)
                 }
-                details(check)
+                details(check, story)
             }
         }
         .frame(height: 162, alignment: .top)
         .clipped()
     }
 
-    private func details(_ check: HairCheck) -> some View {
+    /// Urteil wie in der App, damit Stufe und Satz nie auseinanderlaufen.
+    static func verdict(_ check: HairCheck, _ story: HairMath.Story?) -> String? {
+        guard check.countsForTrend, let story else { return nil }
+        guard story.verdict != .first, let start = story.startCheck ?? story.previousCheck else { return story.title }
+        return story.title + " (" + T("report.since", start.date.shortDay) + ")"
+    }
+
+    private func details(_ check: HairCheck, _ story: HairMath.Story?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(check.date.fullDay).font(.system(size: 12, weight: .semibold))
             if let analysis = check.analysis {
-                Text(analysis.hasStage ? T("result.stage.value", analysis.hairScale.title, analysis.stageText) : T("scale.none"))
-                    .font(.system(size: 10))
-                if !analysis.pattern.isEmpty { Text(analysis.pattern).font(.system(size: 9)).lineLimit(3) }
-                if check.countsForTrend, analysis.comparable == "partly" {
-                    Text(T("result.compare.partly")).font(.system(size: 9, weight: .semibold))
+                if let verdict = Self.verdict(check, story) {
+                    Text(verdict).font(.system(size: 10, weight: .semibold)).lineLimit(2)
+                }
+                Text(analysis.stageLine).font(.system(size: 10)).lineLimit(2)
+                if !analysis.pattern.isEmpty { Text(analysis.pattern).font(.system(size: 9)).lineLimit(check.weakReason == nil && check.typedSymptoms.isEmpty ? 2 : 1) }
+                if let reason = check.weakReason {
+                    Text(reason).font(.system(size: 9, weight: .semibold)).lineLimit(2)
+                }
+                if !check.typedSymptoms.isEmpty {
+                    Text(T("report.typed", check.typedSymptoms.map(\.title).joined(separator: ", "))).font(.system(size: 9)).lineLimit(2)
                 }
                 Text(conf(analysis.confidence)).font(.system(size: 9)).foregroundStyle(gray)
             }

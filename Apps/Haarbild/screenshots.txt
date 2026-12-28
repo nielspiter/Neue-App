@@ -29,6 +29,16 @@ z2-naht -shotStage 2 -seedDemo YES -startTab timeline -shotCompare YES
 ich-pflege -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage care
 ich-daten -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage data
 vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES
+vor-der-kamera-erstes-mal -shotStage 2 -seedEmpty YES -showGuide YES
+vor-der-kamera-nass -shotStage 2 -seedDemo YES -showGuide YES -shotGuide wet
+vor-der-kamera-geschnitten -shotStage 2 -seedDemo YES -showGuide YES -shotGuide cut
+ich-stand -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage progress
+heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES
+einzelner-check -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES
+einzelner-check-arzthinweis -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedSymptom YES
+einzelner-check-geschnitten -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedCut YES
+aelteres-foto -shotStage 2 -seedDemo YES -startTab timeline -shotSheet import
+aenderung-festhalten -shotStage 2 -seedDemo YES -startTab timeline -shotSheet treat
 
 # Größte Schrift
 07-heute-groesste-schrift -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -38,6 +48,11 @@ gross-plan -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTCo
 gross-verlauf -shotStage 2 -seedDemo YES -startTab timeline -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-naht -shotStage 2 -seedDemo YES -startTab timeline -shotCompare YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-ich -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES -shotGuide cut -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einzelner-check -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedSymptom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ich-daten -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage data -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ich-stand -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
 # Andere Sprachen, die engsten Seiten
@@ -51,6 +66,8 @@ pl-heute -shotStage 2 -seedDemo YES -startTab today -app.language pl
 pl-verlauf -shotStage 2 -seedDemo YES -startTab timeline -app.language pl
 pl-ich -shotStage 2 -seedDemo YES -startTab profile -app.language pl
 pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+pl-vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES -shotGuide cut -app.language pl
+fr-vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES -shotGuide wet -app.language fr
 pl-plan -shotStage 1 -seedDemo YES -app.language pl
 
 # Dunkel
@@ -60,6 +77,14 @@ dunkel-einstieg -shotStage 0 -haarbild.welcomed NO
 dunkel-verlauf -shotStage 2 -seedDemo YES -startTab timeline
 dunkel-ich -shotStage 2 -seedDemo YES -startTab profile
 dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dunkel-frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0
+dunkel-plan -shotStage 1 -seedDemo YES
+dunkel-naht -shotStage 2 -seedDemo YES -startTab timeline -shotCompare YES
+dunkel-einzelner-check -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedSymptom YES
+dunkel-ich-pflege -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage care
+dunkel-ich-daten -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage data
+dunkel-ich-stand -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage progress
+dunkel-vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES -shotGuide cut
 light
 
 # Kamera und Ergebnis
@@ -71,6 +96,37 @@ gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeC
 fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language fr
 pl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language pl
 nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES
+nachfragen-arzthinweis -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES
+gross-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult weak
+ergebnis-neues-startbild -shotStage 2 -seedDemo YES -shotScan YES -shotResult newStart
+ergebnis-startbild-wiederholen -shotStage 2 -seedEmpty YES -shotScan YES -shotResult badStart
+ergebnis-ohne-vergleich -shotStage 2 -seedEmpty YES -shotScan YES -shotResult noStart
+gross-ergebnis-startbild-wiederholen -shotStage 2 -seedEmpty YES -shotScan YES -shotResult badStart -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult weak -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+pl-ergebnis-startbild-wiederholen -shotStage 2 -seedEmpty YES -shotScan YES -shotResult badStart -app.language pl
 dark
+dunkel-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES
+dunkel-ergebnis-startbild-wiederholen -shotStage 2 -seedEmpty YES -shotScan YES -shotResult badStart
+dunkel-ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult weak
 dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 light
+
+# Kleines iPhone (375 pt breit). „klein“ kennt nur die neuere Fassung von scripts/screenshots.sh; ältere fotografieren groß weiter.
+klein
+klein-einstieg -shotStage 0 -haarbild.welcomed NO
+klein-frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0
+klein-plan -shotStage 1 -seedDemo YES
+klein-heute -shotStage 2 -seedDemo YES -startTab today
+klein-heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES
+klein-verlauf -shotStage 2 -seedDemo YES -startTab timeline
+klein-naht -shotStage 2 -seedDemo YES -startTab timeline -shotCompare YES
+klein-einzelner-check -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES
+klein-ich -shotStage 2 -seedDemo YES -startTab profile
+klein-ich-pflege -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage care
+klein-ich-daten -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage data
+klein-vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES -shotGuide cut
+klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+klein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+klein-ergebnis-startbild-wiederholen -shotStage 2 -seedEmpty YES -shotScan YES -shotResult badStart
+klein-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES

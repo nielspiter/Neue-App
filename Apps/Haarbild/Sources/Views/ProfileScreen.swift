@@ -23,7 +23,7 @@ struct ProfileScreen: View {
 
     let now: Date
 
-    private enum Page: Hashable { case care, data }
+    private enum Page: Hashable { case care, data, progress }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -43,6 +43,7 @@ struct ProfileScreen: View {
                 switch page {
                 case .care: CarePage()
                 case .data: settings
+                case .progress: ProgressPage()
                 }
             }
         }
@@ -52,6 +53,7 @@ struct ProfileScreen: View {
             switch ScreenshotSupport.profilePage {
             case "care": path = [.care]
             case "data": path = [.data]
+            case "progress": path = [.care, .progress]
             default: break
             }
         }
@@ -66,7 +68,7 @@ struct ProfileScreen: View {
     private func head(_ plan: HairPlan) -> some View {
         let half = HalfYear(plan: plan, checks: checks, now: now)
         let last = HairMath.lastCheck(checks)
-        let next = plan.nextCheck(after: last?.date)
+        let next = plan.nextCheck(after: HairMath.scheduleDate(checks))
         let days = HairMath.daysUntil(next, now: now)
         let isDue = last == nil || days <= 0
         return VStack(alignment: .leading, spacing: 4) {
@@ -215,7 +217,7 @@ struct ProfileScreen: View {
         toggle(T("profile.rem.care"), isOn: $careReminder)
             .onChange(of: careReminder) { _, on in Task { await update(asking: on) } }
         if careReminder {
-            Text(T("profile.reminders.footer")).font(.footnote).foregroundStyle(Ink.muted)
+            Text(T("profile.reminders.footer") + " " + T("profile.reminders.later")).font(.footnote).foregroundStyle(Ink.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 14)
@@ -269,8 +271,8 @@ struct ProfileScreen: View {
     private func update(asking: Bool) async {
         if asking, planStore.plan != nil { _ = await Reminders.requestPermission() }
         notificationsBlocked = await Reminders.promise() == .none
-        await CheckReminder.refresh(plan: planStore.plan, lastCheck: HairMath.lastCheck(checks)?.date)
-        await CareReminder.refresh(doneToday: logs.contains { Calendar.current.isDateInToday($0.date) })
+        await CheckReminder.refresh(plan: planStore.plan, lastCheck: HairMath.scheduleDate(checks))
+        await CareReminder.refresh(doneToday: logs.contains { $0.isOn(CoreClock.now) })
     }
 
     /// Löscht alles, was Haarbild angelegt hat: Checks mit Fotos, Protokoll, Behandlungen, Plan, Abzeichen,
@@ -288,9 +290,10 @@ struct ProfileScreen: View {
         planStore.plan = nil
         badges.reset()
         PhotoCache.removeAll()
+        AnswerCache.clear()
         HairReport.removeOldFiles()
         LocalData.clearSettings()
-        Reminders.cancel([CheckReminder.id] + CareReminder.ids())
+        Reminders.cancel(CheckReminder.ids() + CareReminder.ids())
         HairWidgetValues.clear(HairWidget.store)
     }
 }
@@ -303,12 +306,31 @@ enum LocalData {
     }
 }
 
+/// Antworten der KI, die der Kern je Foto auf dem iPhone zwischenlagert (`ResultCache`, dort nicht öffentlich). Wer einen Check
+/// oder ein Foto löscht, soll auch davon nichts zurücklassen. Es werden alle entfernt, weil sie keinem Check zugeordnet sind.
+enum AnswerCache {
+    static var folder: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("PhotoCoreResults", isDirectory: true)
+    }
+
+    static func clear(in folder: URL? = folder) {
+        guard let folder else { return }
+        try? FileManager.default.removeItem(at: folder)
+    }
+}
+
 /// Eigener Stand: drei Zahlen und die Abzeichen als schlichte Liste.
 struct ProgressPage: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Query private var checks: [HairCheck]
     @Query private var logs: [CareLog]
+
+    /// „Gleich geblieben“ steht nur da, solange es stimmt.
+    private func isReached(_ badge: Badge) -> Bool {
+        badges.isUnlocked(badge.id) && (badge.id != "steady" || Achievements.isSteady(checks))
+    }
 
     var body: some View {
         ScrollView {
@@ -317,28 +339,29 @@ struct ProgressPage: View {
                     let half = HalfYear(plan: plan, checks: checks, now: CoreClock.now)
                     PairRow(title: T("progress.checks"), value: T("count.of", half.done, half.dates.count))
                 }
-                PairRow(title: T("progress.streak"), value: T("progress.days", Streaks.compute(dates: logs.map(\.date)).best))
+                PairRow(title: T("progress.streak"), value: T("progress.days", Streaks.compute(dates: logs.map { $0.localDay() }).best))
                 if let plan = planStore.plan {
                     PairRow(title: T("progress.since"), value: plan.startDate.mediumDay)
                 }
                 Hairline()
                 Text(T("progress.badges")).sectionTitle().padding(.top, 32).padding(.bottom, 14)
                 ForEach(badges.all) { badge in
+                    let isReached = self.isReached(badge)
                     Hairline()
                     HStack(alignment: .top, spacing: 14) {
                         HairMark()
-                            .stroke(badges.isUnlocked(badge.id) ? Ink.text : Ink.line,
+                            .stroke(isReached ? Ink.text : Ink.line,
                                     style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
                             .frame(width: 20, height: 17)
                             .padding(.top, 3)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(T("badge.\(badge.id)")).font(.body.weight(badges.isUnlocked(badge.id) ? .semibold : .regular))
-                                .foregroundStyle(badges.isUnlocked(badge.id) ? Ink.text : Ink.muted)
+                            Text(T("badge.\(badge.id)")).font(.body.weight(isReached ? .semibold : .regular))
+                                .foregroundStyle(isReached ? Ink.text : Ink.muted)
                             Text(T("badge.\(badge.id).d")).font(.subheadline).foregroundStyle(Ink.muted)
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
-                        if badges.isUnlocked(badge.id) {
+                        if isReached {
                             Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Ink.text)
                                 .accessibilityLabel(T("progress.reached"))
                         }

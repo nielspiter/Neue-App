@@ -119,13 +119,17 @@ struct HairAnalysis: Codable, Equatable {
     var answer: String?
     /// Zustand der Haare selbst (Glanz, Trockenheit, Bruch, Spliss), ein Satz oder "".
     var hairCondition: String?
+    /// Aufnahmebedingungen, auch beim ersten Foto beurteilt: "good", "partly" oder "poor". Ältere Checks haben das Feld nicht.
+    var capture: String?
+    /// Was an der Aufnahme stört (`CaptureIssue`).
+    var captureIssues: [String]?
 
     enum CodingKeys: String, CodingKey {
         case usable, issue, confidence, scale, zones, pattern, scalp, summary, note
         case stageLow = "stage_low", stageHigh = "stage_high", densityIndex = "density_index"
         case hairType = "hair_type", scalpNote = "scalp_note", carePlan = "care_plan"
         case changeVsPrevious = "change_vs_previous", comparable, comparableNote = "comparable_note", seeDoctor = "see_doctor", doctorReason = "doctor_reason"
-        case answer, hairCondition = "hair_condition"
+        case answer, hairCondition = "hair_condition", capture, captureIssues = "capture_issues"
     }
 
     /// Brauchbar ist auch eine Nahaufnahme von Kopfhaut oder Längen ohne Zone (Frage zu Schuppen, Spliss ...).
@@ -137,21 +141,81 @@ struct HairAnalysis: Codable, Equatable {
     var hasZones: Bool { !visibleZones.isEmpty }
 
     /// Auswertung für sich: brauchbar, mit Zonen, vergleichbar (gleiche Regel wie `HairCheck.countsForTrend`).
-    var countsForTrend: Bool { isUsable && hasZones && comparable != "no" }
+    var countsForTrend: Bool { isUsable && hasZones && !isIncomparable }
+
+    /// Aufnahme taugt nicht zum Vergleichen (nass, verdeckt, sehr ungleiches Licht, ganz anderer Winkel).
+    var isIncomparable: Bool { comparable == "no" || capture == "poor" }
+
+    /// Sicher genug für Startbild und Bestätigung: gute Aufnahme und keine niedrige Sicherheit.
+    var isSure: Bool { countsForTrend && !weakComparison && confidence != "low" }
+
+    /// Als Startbild zu unsicher? Gefragt nur, solange es keines gibt oder ein neues beginnen soll. Nahaufnahmen sind nie eines.
+    func isTooWeakForStart(hasStart: Bool, restarts: Bool = false) -> Bool {
+        isUsable && hasZones && !isSure && (!hasStart || restarts)
+    }
+
+    /// Was an der Aufnahme stört, in Worten: „Haare nass, Licht ungleich“. Leer, wenn nichts genannt ist.
+    var captureText: String {
+        CaptureIssue.allCases.filter { (captureIssues ?? []).contains($0.rawValue) }.map(\.title).joined(separator: ", ")
+    }
+
+    /// Warum dieses Ergebnis nichts bestätigen kann, `nil` bei einer sicheren Aufnahme.
+    var weakReason: String? {
+        guard isUsable, hasZones, !isSure else { return nil }
+        let base = isIncomparable ? T("result.compare.no") : weakComparison ? T("result.compare.partly") : T("weak.confidence")
+        return captureText.isEmpty ? base : "\(base): \(captureText)"
+    }
 
     /// Fotos sind laut KI nicht gut mit dem letzten Check vergleichbar (Licht, Winkel, nasses Haar).
-    var weakComparison: Bool { comparable == "no" || comparable == "partly" }
+    var weakComparison: Bool { isIncomparable || comparable == "partly" || capture == "partly" }
 
     var hairScale: HairScale { HairScale(rawValue: scale) ?? .none }
 
-    var hasStage: Bool { hairScale != .none && stageLow >= 1 }
+    /// Spanne der Stufe, immer mindestens zwei Stufen: Eine genaue Stufe gibt ein Foto nicht her. Zeigt das Foto nur den
+    /// Ansatz, sind hohe Norwood-Stufen und Ludwig (Oberkopf) nicht zu beurteilen: dann `nil`.
+    var stageRange: ClosedRange<Int>? {
+        let scale = hairScale
+        guard scale != .none, stageLow >= 1 else { return nil }
+        let seesTop = density(.top) != nil || density(.crown) != nil
+        let limit = seesTop ? scale.maxStage : scale == .norwood ? 3 : 0
+        guard stageLow <= limit || seesTop else { return nil }
+        let low = min(stageLow, limit), high = min(max(stageHigh, stageLow), limit)
+        if low < high { return low...high }
+        return high < limit ? low...(high + 1) : max(low - 1, 1)...high
+    }
 
-    /// Stufe als Text, z. B. "2–3" oder "II".
+    var hasStage: Bool { stageRange != nil }
+
+    /// Es gibt ein Muster, aber zu wenige Fotos für eine Stufe.
+    var needsPhotosForStage: Bool { hairScale != .none && stageLow >= 1 && !hasStage }
+
+    /// Stufe als Text, z. B. "2–3" oder "II–III".
     var stageText: String {
-        guard hasStage else { return "–" }
-        let s = hairScale
-        let low = min(stageLow, s.maxStage), high = min(max(stageHigh, stageLow), s.maxStage)
-        return low == high ? s.label(low) : "\(s.label(low))–\(s.label(high))"
+        guard let range = stageRange else { return "–" }
+        return "\(hairScale.label(range.lowerBound))–\(hairScale.label(range.upperBound))"
+    }
+
+    /// Eine Zeile zur Stufe, in Ergebnis, Einzelansicht, Bericht und Teilen gleich.
+    var stageLine: String {
+        if hasStage { return T("result.stage.value", hairScale.title, stageText) }
+        return needsPhotosForStage ? T("scale.needsPhotos") : T("scale.none")
+    }
+
+    /// Beschreibung der beiden Enden der Spanne.
+    var stageNotes: [String] {
+        guard let range = stageRange else { return needsPhotosForStage ? [] : [T("scale.none.d")] }
+        return [range.lowerBound, range.upperBound].map { "\(hairScale.label($0)): \(hairScale.describe($0))" }
+    }
+
+    /// Reine Nachfrage zu denselben Fotos: Die Einschätzung bleibt stehen, nur Antwort und ein Hinweis auf die Praxis kommen dazu.
+    func answered(by new: HairAnalysis) -> HairAnalysis {
+        var result = self
+        result.answer = new.answer
+        if !seeDoctor, new.seeDoctor {
+            result.seeDoctor = true
+            result.doctorReason = new.doctorReason
+        }
+        return result
     }
 
     /// Nur sichtbare Zonen (Dichte 1 bis 10) in fester Reihenfolge.
@@ -173,6 +237,13 @@ struct HairAnalysis: Codable, Equatable {
         guard !visible.isEmpty else { return 0 }
         return visible.reduce(0) { $0 + min($1.density, 10) } / Double(visible.count)
     }
+}
+
+/// Was eine Aufnahme schlecht vergleichbar macht (Werte aus dem Rezept).
+enum CaptureIssue: String, CaseIterable {
+    case wet, styled, covered, unevenLight = "uneven_light", harshLight = "harsh_light", dark, blurry, angle, distance
+
+    var title: String { T("capture.\(rawValue)") }
 }
 
 struct ZoneRating: Codable, Equatable, Identifiable {
@@ -207,6 +278,14 @@ final class HairCheck {
     var analysisData: Data?
     /// Korrektur durch die Person (`CheckCorrection`), leer = keine. Ein korrigierter Check zählt nicht für Trends.
     var correction: String = ""
+    /// Vor dem Check angegeben (`HairChange`, mit Komma getrennt): geschnitten, gefärbt, rasiert. Leer = nichts davon.
+    var changes: String = ""
+    /// `Role`: neues Startbild oder ein Foto, das als Startbild nicht reicht. Leer = normaler Check.
+    var role: String = ""
+    /// Beim Nachfragen eingetippte Beschwerden, nur als Art (`Symptom`, mit Komma getrennt), nie der Text selbst.
+    var symptoms: String = ""
+
+    enum Role: String { case newStart, noStart }
 
     init(date: Date = .now, photo: Data?, extraPhotos: [Data] = [], analysis: HairAnalysis) {
         self.date = date
@@ -251,6 +330,34 @@ final class HairCheck {
         return analysis
     }
 
+    /// Ab diesem Check wird neu verglichen.
+    var startsNew: Bool { role == Role.newStart.rawValue && countsForTrend }
+
+    /// Aus dem Vergleich genommen, weil sich das Haar geändert hat, aber gut genug für ein neues Startbild.
+    var canStartNew: Bool {
+        guard !startsNew, analysisData != nil else { return false }
+        guard correction == CheckCorrection.cut.rawValue || (correction.isEmpty && !changes.isEmpty) else { return false }
+        return rawAnalysis?.isSure == true
+    }
+
+    /// Ab hier neu vergleichen.
+    func startNew() {
+        if correction == CheckCorrection.cut.rawValue { correction = "" }
+        if changes.isEmpty { changes = HairChange.cut.rawValue }
+        role = Role.newStart.rawValue
+    }
+
+    /// Auswertung ohne die Markierung der Person.
+    private var rawAnalysis: HairAnalysis? { analysisData.flatMap { try? JSONDecoder().decode(HairAnalysis.self, from: $0) } }
+
+    /// Zählt und ist sicher genug, um etwas zu bestätigen.
+    var isSure: Bool { countsForTrend && analysis?.isSure == true }
+
+    /// Hinweis neben einem Check, der zählt, aber nichts bestätigen kann.
+    var weakReason: String? { countsForTrend ? analysis?.weakReason : nil }
+
+    var typedSymptoms: [Symptom] { Symptom.list(symptoms) }
+
     var isCorrected: Bool { CheckCorrection(rawValue: correction) != nil }
 
     /// Messlatte Nr. 37: die eine Grundmenge für Verlauf, Vergleich, Diagramm, Abzeichen und Bericht.
@@ -263,7 +370,11 @@ final class HairCheck {
         if let fix = CheckCorrection(rawValue: correction) { return T("exclude.corrected", fix.title) }
         guard let analysis, analysis.isUsable else { return T("exclude.unusable") }
         if !analysis.hasZones { return T("exclude.closeUp") }
-        if analysis.comparable == "no" { return T("exclude.notComparable") }
+        if role == Role.noStart.rawValue { return T("exclude.noStart") }
+        if analysis.isIncomparable {
+            return analysis.captureText.isEmpty ? T("exclude.notComparable") : T("exclude.notComparable") + " (\(analysis.captureText))"
+        }
+        if !changes.isEmpty, role != Role.newStart.rawValue { return T("exclude.changed") }
         return nil
     }
 
@@ -311,17 +422,34 @@ final class Treatment {
 final class CareLog {
     var date: Date = Date()
     var itemID: String = ""
+    /// Kalendertag beim Abhaken („2026-12-28“). Eine Reise in eine andere Zeitzone verschiebt ihn nicht.
+    var day: String = ""
 
-    init(date: Date = .now, itemID: String) {
+    init(date: Date = .now, itemID: String, calendar: Calendar = .current) {
         self.date = date
         self.itemID = itemID
+        self.day = Self.key(date, calendar)
     }
+
+    static func key(_ date: Date, _ calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// Mittag des abgehakten Tages in der jetzigen Zeitzone, für Serie und Woche.
+    func localDay(_ calendar: Calendar = .current) -> Date {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return date }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) ?? date
+    }
+
+    func isOn(_ moment: Date, _ calendar: Calendar = .current) -> Bool { calendar.isDate(localDay(calendar), inSameDayAs: moment) }
 }
 
 extension Array where Element == CareLog {
     func inWeek(of day: Date, calendar: Calendar = .current) -> [CareLog] {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: day) else { return [] }
-        return filter { week.contains($0.date) }
+        return filter { week.contains($0.localDay(calendar)) }
     }
 
     func count(for itemID: String, inWeekOf day: Date) -> Int {
@@ -329,13 +457,21 @@ extension Array where Element == CareLog {
     }
 
     func doneToday(_ itemID: String, now: Date = .now, calendar: Calendar = .current) -> Bool {
-        contains { $0.itemID == itemID && calendar.isDate($0.date, inSameDayAs: now) }
+        contains { $0.itemID == itemID && $0.isOn(now, calendar) }
     }
+}
+
+/// Was sich am Haar selbst geändert hat, bevor ein Check gemacht wird. Danach wäre jeder Vergleich mit früher falsch.
+enum HairChange: String, CaseIterable, Identifiable {
+    case cut, coloured, shaved
+
+    var id: String { rawValue }
+    var title: String { T("change.\(rawValue)") }
 }
 
 /// Was die Person an einem Ergebnis korrigiert. Die Einschätzung wird nicht verändert, aber nicht mehr verglichen.
 enum CheckCorrection: String, CaseIterable, Identifiable {
-    case wet, light, angle, zone
+    case wet, cut, light, angle, zone
 
     var id: String { rawValue }
     var title: String { T("correction.\(rawValue)") }

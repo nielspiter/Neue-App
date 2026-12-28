@@ -10,7 +10,10 @@ struct CaptureGuideSheet: View {
     /// Letzter Check überhaupt, für den Hinweis „noch etwas früh“.
     let lastDate: Date?
     let now: Date
-    let onStart: () -> Void
+    let onStart: ([HairChange]) -> Void
+
+    @State private var isWet = ScreenshotSupport.guideAnswer == "wet"
+    @State private var changes: Set<HairChange> = ScreenshotSupport.guideAnswer == "cut" ? [.cut] : []
 
     var body: some View {
         VStack(spacing: 0) {
@@ -43,6 +46,7 @@ struct CaptureGuideSheet: View {
                         Hairline()
                     }
                     .padding(.top, 26)
+                    questions.padding(.top, 30)
                     if !core.purchases.hasAccess {
                         Text(T("free.count", AppRecipe.freeUsed(core), core.gate.freeScans)).font(.body).foregroundStyle(Ink.text)
                             .fixedSize(horizontal: false, vertical: true)
@@ -55,13 +59,62 @@ struct CaptureGuideSheet: View {
                 .padding(.horizontal, Ink.margin)
                 .padding(.bottom, 24)
             }
-            Button(T("guide.start"), action: onStart)
+            Button(T("guide.start")) { onStart(HairChange.allCases.filter(changes.contains)) }
                 .buttonStyle(InkButton())
+                .disabled(isWet)
                 .padding(.horizontal, Ink.margin)
                 .padding(.vertical, 12)
                 .accessibilityIdentifier("guide.start")
         }
         .background(Ink.page.ignoresSafeArea())
+    }
+
+    /// Was einen Vergleich unehrlich machen würde, vorher gefragt. Beim ersten Mal zählt nur, ob das Haar trocken ist.
+    private var questions: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(template == nil ? T("guide.ask.first") : T("guide.ask")).sectionTitle().padding(.bottom, 10)
+            if template != nil {
+                ForEach(HairChange.allCases) { change in
+                    row(change.title, id: change.rawValue, isOn: changes.contains(change)) {
+                        if changes.contains(change) { changes.remove(change) } else { changes.insert(change) }
+                    }
+                }
+            }
+            row(T("guide.wet"), id: "wet", isOn: isWet) { isWet.toggle() }
+            Hairline()
+            if isWet {
+                Text(T("guide.wet.note")).font(.body.weight(.medium)).foregroundStyle(Ink.text).padding(.top, 14)
+            } else if !changes.isEmpty {
+                Text(T("guide.changed.note")).font(.body).foregroundStyle(Ink.text).padding(.top, 14)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func row(_ title: String, id: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tick()
+            action()
+        } label: {
+            VStack(spacing: 0) {
+                Hairline()
+                HStack(spacing: 12) {
+                    Text(title).font(.body).foregroundStyle(Ink.text)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Image(systemName: isOn ? "checkmark.circle.fill" : "circle").font(.title2)
+                        .foregroundStyle(isOn ? Ink.text : Ink.quiet)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 11)
+                .frame(minHeight: 51)
+                .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier("guide.\(id)")
     }
 
     /// Drei Aufnahmen nacheinander, mit dem eigenen Foto vom letzten Mal, falls vorhanden.

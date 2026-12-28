@@ -16,6 +16,7 @@ struct TimelineScreen: View {
 
     @State private var showCompare = false
     @State private var showImport = false
+    @State private var showDetail = false
     @State private var showAddTreatment = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -47,7 +48,18 @@ struct TimelineScreen: View {
             .inkPage()
             .toolbar(.hidden, for: .navigationBar)
             .fullScreenCover(isPresented: $showCompare) { ComparePage() }
-            .onAppear { if ScreenshotSupport.showCompare, canCompare { showCompare = true } }
+            .navigationDestination(isPresented: $showDetail) {
+                if let check = checks.last { CheckDetailView(check: check) }
+            }
+            .onAppear {
+                if ScreenshotSupport.showCompare, canCompare { showCompare = true }
+                if ScreenshotSupport.showDetail, !checks.isEmpty { showDetail = true }
+                switch ScreenshotSupport.sheet {
+                case "import": showImport = true
+                case "treat": showAddTreatment = true
+                default: break
+                }
+            }
             .sheet(isPresented: $showImport) { ImportPhotosSheet().presentationBackground(Ink.page) }
             .sheet(isPresented: $showAddTreatment) {
                 AddTreatmentSheet { name, start in
@@ -86,11 +98,12 @@ struct TimelineScreen: View {
 
     // MARK: Oben
 
-    /// Der ganze Zeitraum, ältester gegen neuesten Check: So fällt auch auf, was sich in kleinen Schritten verändert.
+    /// Der ganze Zeitraum seit dem Startbild, dasselbe Urteil wie auf „Heute“.
     private var title: String {
         guard let first = strips.first, let last = strips.last else { return T("timeline.empty.title") }
-        guard first !== last, let analysis = last.analysis else { return T("today.start.title") }
-        return HairWords.overall(HairMath.change(from: first.analysis, to: analysis), from: first.date, to: last.date)
+        guard first !== last, let story = HairMath.story(of: last, in: checks) else { return T("today.start.title") }
+        if story.verdict == .first { return story.title }
+        return HairWords.overall(story.change, from: (story.startCheck ?? first).date, to: last.date)
     }
 
     /// Drei Spalten, neueste rechts. Solange es weniger Checks gibt, bleiben die Plätze rechts leer.
@@ -235,7 +248,7 @@ struct TimelineScreen: View {
         if let plan = planStore.plan {
             let half = HalfYear(plan: plan, checks: checks, now: now)
             let zone = half.zone(preferring: plan.focusZone)
-            let next = plan.nextCheck(after: HairMath.lastCheck(checks)?.date)
+            let next = plan.nextCheck(after: HairMath.scheduleDate(checks))
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("plan.road")).sectionTitle()
                 VStack(spacing: 7) {
@@ -336,8 +349,8 @@ struct CheckRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            LinkRow(title: check.date.mediumDay, value: story?.verdict.short ?? T("import.row"))
-            if let reason = story == nil ? nil : check.trendExclusion {
+            LinkRow(title: check.date.mediumDay, value: story?.short ?? T("import.row"))
+            if let reason = story == nil ? nil : check.trendExclusion ?? check.weakReason {
                 Text(reason).font(.subheadline).foregroundStyle(Ink.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 14)

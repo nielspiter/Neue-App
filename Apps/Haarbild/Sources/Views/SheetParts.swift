@@ -42,12 +42,22 @@ struct InkField: View {
     let label: String
     let placeholder: String
     @Binding var text: String
+    /// Höchstens so viele Zeichen; der Stand steht dann neben dem Namen.
+    var limit: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if let limit {
+                    Text(verbatim: "\(text.count)/\(limit)").font(.subheadline).monospacedDigit()
+                        .foregroundStyle(text.count >= limit ? Ink.text : Ink.muted)
+                        .lineLimit(1)
+                }
+            }
+            .accessibilityHidden(true)
             TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color(red: 0.463, green: 0.482, blue: 0.525)), axis: .vertical)
                 .font(.body)
                 .foregroundStyle(Ink.text)
@@ -58,6 +68,9 @@ struct InkField: View {
                 .background(Ink.sheet, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Ink.line, lineWidth: 1) }
                 .accessibilityLabel(label)
+                .onChange(of: text) { _, new in
+                    if let limit, new.count > limit { text = String(new.prefix(limit)) }
+                }
         }
     }
 }
@@ -66,17 +79,31 @@ struct InkField: View {
 struct AskSheet: View {
     @Environment(\.dismiss) private var dismiss
     let onAsk: ([String: String]) -> Void
-    @State private var question = ""
+    @State private var question = ScreenshotSupport.askText
     @State private var fact = ""
+
+    /// Der Kern schickt höchstens so viele Zeichen für beide Felder zusammen, mit ihren Namen, und schneidet den Rest still ab.
+    private static let total = 280
+
+    /// Platz je Feld, damit beide immer ganz ankommen: „Name: Text; Name: Text“.
+    static var limit: Int { (total - T("ask.question").count - T("ask.fact").count - 6) / 2 }
+
+    /// Nur gefragt und nichts ergänzt: Dann gibt es keinen Grund, die Dichte neu zu schätzen.
+    static func isOnlyQuestion(_ additions: [String: String]) -> Bool { additions[T("ask.fact")] == nil }
 
     /// Schlüssel sind die Feldnamen in der Sprache der App, wie im gemeinsamen Korrektur-Blatt.
     static func additions(question: String, fact: String) -> [String: String] {
         var out: [String: String] = [:]
-        let asked = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        let known = fact.trimmingCharacters(in: .whitespacesAndNewlines)
+        let asked = String(question.trimmingCharacters(in: .whitespacesAndNewlines).prefix(limit))
+        let known = String(fact.trimmingCharacters(in: .whitespacesAndNewlines).prefix(limit))
         if !asked.isEmpty { out[T("ask.question")] = asked }
         if !known.isEmpty { out[T("ask.fact")] = known }
         return out
+    }
+
+    private var symptoms: [Symptom] {
+        let typed = Symptom.found(in: question) + Symptom.found(in: fact)
+        return Symptom.allCases.filter(typed.contains)
     }
 
     private var additions: [String: String] { Self.additions(question: question, fact: fact) }
@@ -87,8 +114,10 @@ struct AskSheet: View {
             dismiss()
             onAsk(values)
         }) {
-            InkField(label: T("ask.question"), placeholder: T("ask.question.p"), text: $question)
-            InkField(label: T("ask.fact"), placeholder: T("ask.fact.p"), text: $fact)
+            InkField(label: T("ask.question"), placeholder: T("ask.question.p"), text: $question, limit: Self.limit)
+            InkField(label: T("ask.fact"), placeholder: T("ask.fact.p"), text: $fact, limit: Self.limit)
+            // Sofort, ohne auf eine Antwort zu warten: Diese Beschwerden gehören in eine Praxis.
+            if let note = Symptom.note(symptoms) { DoctorNote(text: note) }
             Text(T("ask.foot")).font(.subheadline).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
         }
         .presentationDetents([.large])

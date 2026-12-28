@@ -18,17 +18,21 @@ struct ComparePage: View {
     private struct Pair {
         let before: HairCheck
         let after: HairCheck
-        /// Beide Checks zählen für den Verlauf: Nur dann dürfen die Fotos aneinanderstoßen.
-        var isReliable: Bool { before.countsForTrend && after.countsForTrend }
+        /// Dazwischen liegt ein neues Startbild (geschnitten, gefärbt oder rasiert).
+        let crossesStart: Bool
+        /// Beide Checks zählen für den Verlauf und gehören zur selben Reihe: Nur dann dürfen die Fotos aneinanderstoßen.
+        var isReliable: Bool { before.countsForTrend && after.countsForTrend && !crossesStart }
+    }
+
+    private func make(_ first: HairCheck, _ second: HairCheck) -> Pair {
+        Pair(before: first, after: second, crossesStart: HairMath.crossesNewStart(first, second, in: checks))
     }
 
     /// Zuerst der Bereich mit der deutlichsten Veränderung, sonst der aus dem Fragebogen.
     private var zone: HairZone {
         if let picked { return picked }
-        let trend = checks.filter(\.countsForTrend)
         var wishes: [HairZone] = []
-        if let first = trend.first, let last = trend.last, first !== last, let analysis = last.analysis,
-           let changed = HairMath.change(from: first.analysis, to: analysis).zone {
+        if let last = checks.last(where: \.countsForTrend), let changed = HairMath.story(of: last, in: checks)?.change.zone {
             wishes.append(changed)
         }
         if let focus = planStore.plan?.focusZone { wishes.append(focus) }
@@ -42,16 +46,15 @@ struct ComparePage: View {
         let list = choices(zone)
         let first = list.first { $0.id == beforeID } ?? standard.before
         let second = list.first { $0.id == afterID } ?? standard.after
-        guard first !== second else { return Pair(before: standard.before, after: standard.after) }
-        return first.date <= second.date ? Pair(before: first, after: second) : Pair(before: second, after: first)
+        guard first !== second else { return make(standard.before, standard.after) }
+        return first.date <= second.date ? make(first, second) : make(second, first)
     }
 
     /// Checks mit Foto dieses Bereichs; nur daraus lässt sich wählen.
     private func choices(_ zone: HairZone) -> [HairCheck] { checks.filter { $0.zonePhoto(zone) != nil } }
 
     private func trend(_ pair: Pair, _ zone: HairZone) -> HairMath.Trend? {
-        guard pair.isReliable, let analysis = pair.after.analysis else { return nil }
-        return HairMath.change(from: pair.before.analysis, to: analysis).trends[zone]
+        HairMath.pairTrend(pair.before, pair.after, zone: zone, in: checks)
     }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -128,7 +131,7 @@ struct ComparePage: View {
     private func marksChange(_ pair: Pair?, _ zone: HairZone) -> Bool {
         guard let pair, let trend = trend(pair, zone) else { return false }
         guard !HairMath.isTooSoon(last: pair.before.date, now: pair.after.date) else { return false }
-        return trend != .stable
+        return trend == .up || trend == .down
     }
 
     private func choose(before: HairCheck, after: HairCheck) {
@@ -163,6 +166,7 @@ struct ComparePage: View {
         case .up: return T("verdict.zone.denser", zone.title)
         case .down: return T("verdict.zone.thinner", zone.title)
         case .stable: return T("verdict.unchanged")
+        case .unsure: return T("verdict.pending")
         case nil: return zone.title
         }
     }
@@ -170,6 +174,9 @@ struct ComparePage: View {
     private func sentence(_ pair: Pair) -> String {
         let weeks = HairMath.weeksBetween(pair.before.date, pair.after.date)
         let apart = weeks < 1 ? T("result.apart.days") : T("timeline.weeks", weeks)
+        if pair.crossesStart { return T("timeline.newStart") + " " + apart }
+        let weak = pair.isReliable ? pair.after.weakReason ?? pair.before.weakReason : nil
+        if let weak { return weak + ". " + apart }
         let isPlain = pair.isReliable || pair.before.isImported || pair.after.isImported
         return isPlain ? apart : T("timeline.notComparable") + " " + apart
     }

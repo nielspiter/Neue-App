@@ -109,9 +109,13 @@ final class VerlaufTests: XCTestCase {
 
     /// Titel und Stufe dürfen sich nicht widersprechen: Ändert sich nur ein Bereich, wechselt auch nur dessen Stufe.
     func testShownLevelFollowsTheSingleZone() {
-        let entries = [HairMath.LevelEntry(date: day(-30), analysis: rated(7, 7, 7), counts: true),
-                       HairMath.LevelEntry(date: day(0), analysis: rated(4, 7, 7), counts: true)]
+        // Vier Checks: Erst der zweite passende in Folge bestätigt die Veränderung.
+        let entries = [(-90, 7.0), (-60, 7), (-30, 4), (0, 4)].map {
+            HairMath.LevelEntry(date: day($0.0), analysis: rated($0.1, 7, 7), counts: true)
+        }
         XCTAssertEqual(HairMath.heldLevels(entries), [
+            [.hairline: .medium, .top: .medium, .crown: .medium],
+            [.hairline: .medium, .top: .medium, .crown: .medium],
             [.hairline: .medium, .top: .medium, .crown: .medium],
             [.hairline: .thin, .top: .medium, .crown: .medium]
         ])
@@ -239,18 +243,21 @@ final class VerlaufTests: XCTestCase {
 
     func testStoryNamesTheChangeAndTheCheckBefore() throws {
         let (container, context) = try store()
-        let first = check(-60, 4)
-        let second = check(-30, 7)
-        [first, second].forEach { context.insert($0) }
-        let story = try XCTUnwrap(HairMath.story(of: second, in: [second, first]))
+        let first = check(-120, 4), calm = check(-90, 4), rise = check(-60, 7), second = check(-30, 7)
+        let all = [second, rise, calm, first]
+        all.forEach { context.insert($0) }
+        let open = try XCTUnwrap(HairMath.story(of: rise, in: all))
+        XCTAssertEqual(open.verdict, .pending, "ein einzelner Check bestätigt noch nichts")
+        XCTAssertEqual(open.levels[.hairline], .thin)
+        let story = try XCTUnwrap(HairMath.story(of: second, in: all))
         XCTAssertEqual(story.verdict, .denser)
-        XCTAssertEqual(story.previousDate, first.date)
+        XCTAssertEqual(story.previousDate, first.date, "verglichen wird mit dem Startbild")
         XCTAssertEqual(story.previous[.hairline], .thin)
         XCTAssertEqual(story.levels[.hairline], .medium)
 
-        let fresh = HairMath.story(new: analysis(7.2), date: .now, history: [first, second])
+        let fresh = HairMath.story(new: analysis(4.2), date: .now, history: [first, calm])
         XCTAssertEqual(fresh.verdict, .unchanged)
-        XCTAssertEqual(fresh.previousDate, second.date)
+        XCTAssertEqual(fresh.previousDate, calm.date)
 
         // Nicht vergleichbare Fotos dürfen keine Veränderung zeigen.
         let wet = HairMath.story(new: analysis(2, comparable: "no"), date: .now, history: [first, second])

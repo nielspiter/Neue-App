@@ -6,6 +6,7 @@ extension HairMath.Verdict {
         switch self {
         case .first: return T("verdict.first")
         case .unchanged: return T("verdict.unchanged")
+        case .pending: return T("verdict.pending")
         case .denser: return T("verdict.denser")
         case .thinner: return T("verdict.thinner")
         case .notComparable: return T("verdict.notComparable")
@@ -17,6 +18,7 @@ extension HairMath.Verdict {
         switch self {
         case .first: return T("verdict.first.short")
         case .unchanged: return T("trend.stable")
+        case .pending: return T("trend.pending")
         case .denser: return T("trend.up")
         case .thinner: return T("trend.down")
         case .notComparable: return T("trend.notComparable")
@@ -40,7 +42,7 @@ extension HairMath.Change {
     /// Hat sich dieser Bereich verändert (lichter oder dichter)?
     func hasChanged(_ zone: HairZone) -> Bool {
         guard let trend = trends[zone] else { return false }
-        return trend != .stable
+        return trend == .up || trend == .down
     }
 }
 
@@ -56,7 +58,7 @@ enum HairWords {
     /// Dritte Zeile unter einem Bereich: frühere Stufe, Richtung oder „wie zuletzt“. `nil` ohne Vergleich.
     static func note(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?) -> String? {
         guard let trend, let old, let new else { return nil }
-        return old == new ? change(old: old, new: new, trend: trend) : T("zone.before", old.title)
+        return old == new || trend == .unsure ? change(old: old, new: new, trend: trend) : T("zone.before", old.title)
     }
 
     /// Nur die Richtung: „etwas dichter“, „etwas lichter“ oder „wie zuletzt“. `nil` ohne Vergleich.
@@ -66,6 +68,7 @@ enum HairWords {
         case .up: return T("zone.denser")
         case .down: return T("zone.thinner")
         case .stable: return T("zone.same")
+        case .unsure: return T("zone.unsure")
         }
     }
 
@@ -179,6 +182,33 @@ struct WeekStrips: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Ruhiger Zusatz unter dem Urteil: warum es noch keines gibt, was seit dem Startbild gilt, und der Rat zur Behandlung.
+struct StoryNotes: View {
+    let story: HairMath.Story
+    /// Warum die Aufnahme nichts bestätigen kann.
+    let weakReason: String?
+    let showsTreatment: Bool
+
+    static func lines(_ story: HairMath.Story, weakReason: String?, showsTreatment: Bool) -> [String] {
+        var lines: [String] = []
+        if let weakReason, story.verdict == .pending { lines.append(weakReason) }
+        if story.verdict == .unchanged, story.appointments > 2, let start = story.startCheck {
+            lines.append(T("result.sinceStart", start.date.dayMonth))
+        }
+        if showsTreatment { lines.append(T("treat.keep")) }
+        return lines
+    }
+
+    var body: some View {
+        let lines = Self.lines(story, weakReason: weakReason, showsTreatment: showsTreatment)
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(lines, id: \.self) { Text($0).font(.body).foregroundStyle(Ink.text) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, lines.isEmpty ? 0 : 12)
     }
 }
 

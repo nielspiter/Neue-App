@@ -16,6 +16,8 @@ struct CheckDetailView: View {
     @State private var gone = false
     @State private var picked: HairZone?
     @Query(sort: \HairCheck.date) private var allChecks: [HairCheck]
+    @Query private var treatments: [Treatment]
+    @Environment(PlanStore.self) private var planStore
 
     var body: some View {
         // Nach dem Löschen nichts mehr aus dem Check lesen, bis die Seite zu ist.
@@ -92,6 +94,7 @@ struct CheckDetailView: View {
         ), titleVisibility: .visible, presenting: pendingPhoto) { zone in
             Button(T("common.delete"), role: .destructive) {
                 check.removePhoto(zone)
+                AnswerCache.clear()
                 try? context.save()
             }
             Button(T("common.cancel"), role: .cancel) {}
@@ -115,7 +118,7 @@ struct CheckDetailView: View {
     private func joined(_ story: HairMath.Story?) -> Bool { story?.isComparable == true && check.countsForTrend }
 
     @ViewBuilder private func verdict(_ story: HairMath.Story, _ analysis: HairAnalysis) -> some View {
-        Text(analysis.hasZones ? story.change.title : T("result.closeUp")).headline(29)
+        Text(analysis.hasZones ? story.title : T("result.closeUp")).headline(29)
         if let sentence = sentence(story) {
             Text(sentence).font(.body).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
@@ -124,17 +127,19 @@ struct CheckDetailView: View {
             Text(reason).font(.body.weight(.medium)).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
         }
-        if analysis.seeDoctor {
-            DoctorNote(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
-                .padding(.top, 20)
-        }
+        StoryNotes(story: story, weakReason: check.weakReason,
+                   showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: planStore.plan))
+        if let text = DoctorHint.text(check) { DoctorNote(text: text).padding(.top, 20) }
     }
 
     private func sentence(_ story: HairMath.Story) -> String? {
-        guard let before = story.previousDate else { return nil }
+        if story.startsNew { return T("result.newStart") }
+        guard let before = story.previousDate else { return story.verdict == .pending ? T("verdict.pending.d") : nil }
         switch story.verdict {
         case .thinner where HairMath.isTooSoon(last: before, now: check.date): return T("result.soon")
         case .denser where HairMath.isTooSoon(last: before, now: check.date): return T("result.soon")
+        case .pending where HairMath.isTooSoon(last: before, now: check.date): return T("result.soon")
+        case .pending: return T("verdict.pending.d")
         case .thinner: return T("result.thinner", before.dayMonth)
         case .denser: return T("result.denser", before.dayMonth)
         case .unchanged: return HairWords.apart(before, check.date)
@@ -159,6 +164,8 @@ struct CheckDetailView: View {
         gone = true
         context.delete(check)
         try? context.save()
+        // Auch die Antwort der KI zu diesen Fotos soll nicht auf dem iPhone liegen bleiben.
+        AnswerCache.clear()
         dismiss()
     }
 
@@ -187,7 +194,25 @@ struct CheckDetailView: View {
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
+            if canRestart {
+                Button(action: restart) { LinkRow(title: T("restart.cta")) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("check.restart")
+                Hairline()
+            } else if check.startsNew {
+                Text(T("restart.active")).font(.subheadline).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+    }
+
+    /// Nach Schneiden, Färben oder Rasieren kann ein Check, der gut genug ist, neues Startbild werden.
+    private var canRestart: Bool { check.canStartNew }
+
+    private func restart() {
+        check.startNew()
+        try? context.save()
+        Haptics.success()
     }
 
     private func set(_ value: String) {
@@ -205,9 +230,8 @@ struct Findings: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("result.about")).sectionTitle().padding(.bottom, 12)
             if analysis.hasZones {
-                PairRow(title: T("result.stage"), value: analysis.hasStage
-                        ? T("result.stage.value", analysis.hairScale.title, analysis.stageText) : T("scale.none"))
-                note(analysis.hasStage ? analysis.hairScale.describe(analysis.stageLow) : T("scale.none.d"))
+                PairRow(title: T("result.stage"), value: analysis.stageLine)
+                ForEach(analysis.stageNotes, id: \.self) { note($0) }
                 if !analysis.pattern.isEmpty { note(analysis.pattern) }
             }
             ForEach(comments) { PairRow(title: HairZone.title(for: $0.zone), value: $0.comment) }

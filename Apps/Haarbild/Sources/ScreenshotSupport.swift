@@ -12,6 +12,36 @@ enum ScreenshotSupport {
     static var showCompare: Bool { UserDefaults.standard.bool(forKey: "shotCompare") }
     /// Öffnet unter „Ich“ eine Unterseite (`-shotProfilePage care` oder `data`).
     static var profilePage: String? { UserDefaults.standard.string(forKey: "shotProfilePage") }
+    /// Antwort auf dem Blatt vor der Kamera (`-shotGuide wet` oder `cut`).
+    nonisolated static var guideAnswer: String? { shotValue("shotGuide") }
+    /// Ergebnis nach Schneiden, Färben oder Rasieren (`-shotResult newStart`), unsicheres Foto (`weak`), zu schlechtes Startbild
+    /// (`badStart`) oder dasselbe ohne Vergleich gesichert (`noStart`).
+    nonisolated static var resultCase: String? { shotValue("shotResult") }
+    nonisolated static var keepsWithoutStart: Bool { resultCase == "noStart" }
+    /// Vorausgefüllte Frage im Nachfragen-Blatt (`-shotAsk YES`), damit der Hinweis auf die Praxis zu sehen ist.
+    nonisolated static var askText: String { shotValue("shotAsk") == nil ? "" : T("demo.ask") }
+
+    nonisolated private static func shotValue(_ key: String) -> String? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: key)
+        #else
+        return nil
+        #endif
+    }
+
+    /// Beispiel-Ergebnis für besondere Bildschirmfotos anpassen. In der echten App unverändert.
+    nonisolated static func shotAnalysis(_ analysis: HairAnalysis) -> HairAnalysis {
+        guard let resultCase, resultCase != "newStart" else { return analysis }
+        var result = analysis
+        result.capture = resultCase == "weak" ? "partly" : "poor"
+        result.captureIssues = ["wet", "uneven_light"]
+        return result
+    }
+
+    /// Öffnet auf „Vergleich“ den neuesten Check (`-shotDetail YES`) oder ein Blatt (`-shotSheet import` oder `treat`).
+    nonisolated static var showDetail: Bool { shotValue("shotDetail") != nil }
+    nonisolated static var sheet: String? { shotValue("shotSheet") }
+
     /// Rollt „Heute“ gleich bis zur Pflege (`-shotScrollCare YES`).
     static var scrollsToCare: Bool { UserDefaults.standard.bool(forKey: "shotScrollCare") }
     /// Läuft gerade das Bildschirmfoto-Werkzeug? In der ausgelieferten App immer `false`.
@@ -96,8 +126,8 @@ enum ScreenshotSupport {
         )
         // Drei Checks, eine stimmige Geschichte: kleine Schwankungen unter der Schwelle, also überall „kein Unterschied“.
         var steps: [(days: Int, hairline: Double, top: Double, crown: Double)] = [
-            (-58, thinner ? 7.5 : 6, 5.5, 6.5),
-            (-30, thinner ? 7.5 : 6, 6, 6.5),
+            (-58, thinner ? 9.5 : 6, 5.5, 6.5),
+            (-30, thinner ? 5.5 : 6, 6, 6.5),
             (-2, 5.5, 6.5, 7)
         ]
         if startOnly {
@@ -134,7 +164,12 @@ enum ScreenshotSupport {
             let photos = HairZone.allCases.map { zone -> Data? in
                 DemoArt.hair(zone: zone, step: index, steady: !thinner).jpegData(compressionQuality: 0.8)
             }
-            context.insert(HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis))
+            let check = HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis)
+            // Eingetippte Beschwerden (`-seedSymptom YES`): der Hinweis auf die Praxis auf „Heute“ und in der Einzelansicht.
+            if index == steps.count - 1, shotValue("seedSymptom") != nil { check.symptoms = Symptom.raw([.pain, .scar]) }
+            // Nach dem Schneiden ohne neues Startbild (`-seedCut YES`): das Angebot in der Einzelansicht.
+            if index == steps.count - 1, shotValue("seedCut") != nil { check.changes = HairChange.cut.rawValue }
+            context.insert(check)
         }
         if let lastAnalysis { plan.adopt(lastAnalysis.carePlan) }
         planStore.plan = plan

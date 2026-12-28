@@ -10,13 +10,20 @@ struct HairResultView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @Query(sort: \HairCheck.date, order: .reverse) private var checks: [HairCheck]
+    @Query private var treatments: [Treatment]
 
     let images: [UIImage]
     let analysis: HairAnalysis
     let isDemo: Bool
+    /// Vor der Kamera angegeben: geschnitten, gefärbt oder rasiert.
+    var changes: [HairChange] = []
+    /// Beschwerden aus dem, was beim Nachfragen eingetippt wurde.
+    var symptoms: [Symptom] = []
     /// Nachfragen oder ergänzen: dieselben Fotos mit der Frage neu auswerten (kostet keine Gratis-Auswertung).
     var canAsk: Bool = false
     var onAsk: ([String: String]) -> Void = { _ in }
+    /// Das Ergebnis ist zu sehen: Die App merkt es sich, falls eine Nachfrage scheitert.
+    var onShown: () -> Void = {}
     let onDone: () -> Void
     let onRetake: () -> Void
 
@@ -32,12 +39,27 @@ struct HairResultView: View {
     @State private var savedCheck: HairCheck?
     /// Zeitpunkt dieses Ergebnisses (fest, damit sich die Rechnung beim Neuzeichnen nicht verschiebt).
     @State private var resultDate = Date()
+    /// Nach Schneiden, Färben oder Rasieren: Dieser Check wird neues Startbild.
+    @State private var restarts = true
+    /// Als Startbild nicht gut genug, aber trotzdem ohne Vergleich gewollt.
+    @State private var keepsWithoutStart = ScreenshotSupport.keepsWithoutStart
 
     private var history: [HairCheck] { checks.filter { $0 !== savedCheck } }
 
+    /// Geändertes Haar zählt nur, wenn es schon etwas zu vergleichen gibt.
+    private var isChanged: Bool { !changes.isEmpty && HairMath.hasStart(history) }
+
     private var story: HairMath.Story {
-        HairMath.story(new: analysis, date: resultDate, history: history)
+        HairMath.story(new: analysis, date: resultDate, history: history, changed: isChanged, restarts: isChanged && restarts,
+                       rejected: keepsWithoutStart)
     }
+
+    /// Das Startbild wird so streng geprüft wie jeder spätere Vergleich: Es bleibt über Monate der Bezug.
+    private var needsBetterStart: Bool {
+        !saved && !keepsWithoutStart && analysis.isTooWeakForStart(hasStart: HairMath.hasStart(history), restarts: isChanged && restarts)
+    }
+
+    private var doctorText: String? { DoctorHint.text(analysis, symptoms: symptoms) }
 
     /// Im Beispiel-Modus kommt vom Kern nur ein Bild: dann die Beispielbilder aller Bereiche zeigen, passend zur Auswertung.
     private var shownImages: [UIImage] {
@@ -47,11 +69,12 @@ struct HairResultView: View {
 
     var body: some View {
         Group {
-            if analysis.isUsable { content } else { unusable }
+            if !analysis.isUsable { unusable } else if needsBetterStart { betterStart } else { content }
         }
         .background(Ink.page.ignoresSafeArea())
         .statusBarHidden()
         .onAppear {
+            onShown()
             // Bildschirmfoto „Nachfragen“ (`-showAsk YES`), nur im Beispiel-Modus.
             if isDemo, UserDefaults.standard.bool(forKey: "showAsk") { showAsk = true }
         }
@@ -89,6 +112,10 @@ struct HairResultView: View {
                         .font(.body).foregroundStyle(Ink.text)
                     if !analysis.note.isEmpty { Text(analysis.note).font(.body).foregroundStyle(Ink.text) }
                     Text(T("result.notCounted")).font(.subheadline).foregroundStyle(Ink.muted)
+                    // Der Hinweis auf die Praxis hängt nicht davon ab, ob das Foto gelungen ist.
+                    if analysis.issue != "looks_underage", let text = doctorText ?? planStore.plan?.onsetNote() {
+                        DoctorNote(text: text).padding(.top, 8)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,6 +128,50 @@ struct HairResultView: View {
                 Button(T("common.close"), action: onDone).buttonStyle(InkButton())
                     .padding(.horizontal, Ink.margin).padding(.vertical, 12)
             }
+        }
+    }
+
+    // MARK: Startbild noch einmal
+
+    /// Freundlich um ein besseres Startbild bitten, mit dem Grund. Kostet keinen Gratis-Check.
+    private var betterStart: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                CloseButton(action: onDone)
+            }
+            .padding(.horizontal, Ink.margin)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let first = shownImages.first {
+                        Color.clear.frame(width: 150, height: 200)
+                            .overlay { Image(uiImage: first).resizable().scaledToFill() }
+                            .clipped()
+                            .accessibilityHidden(true)
+                    }
+                    Text(T("start.title")).headline().padding(.top, 12)
+                    if !analysis.captureText.isEmpty {
+                        Text(T("start.reason", analysis.captureText)).font(.body.weight(.medium)).foregroundStyle(Ink.text)
+                    }
+                    Text(T("start.body")).font(.body).foregroundStyle(Ink.text)
+                    Text(T("start.free")).font(.subheadline).foregroundStyle(Ink.muted)
+                    if let text = doctorText { DoctorNote(text: text).padding(.top, 8) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Ink.margin)
+                .padding(.bottom, 24)
+            }
+            VStack(spacing: 2) {
+                Button(T("result.retake"), action: onRetake).buttonStyle(InkButton())
+                    .accessibilityIdentifier("start.retake")
+                Button(T("start.anyway")) { keepsWithoutStart = true }
+                    .buttonStyle(InkTextButton())
+                    .accessibilityIdentifier("start.anyway")
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .padding(.horizontal, Ink.margin)
+            .padding(.vertical, 8)
         }
     }
 
@@ -220,29 +291,45 @@ struct HairResultView: View {
 
     /// Urteil, ein Satz und was ärztlich angesehen gehört. Danach die Antwort auf eine Nachfrage.
     @ViewBuilder private func answer(_ story: HairMath.Story) -> some View {
-        Text(analysis.hasZones ? story.change.title : T("result.closeUp")).headline(29)
+        Text(analysis.hasZones ? story.title : T("result.closeUp")).headline(29)
         if let sentence = sentence(story) {
             Text(sentence).font(.body).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
         }
-        if analysis.seeDoctor {
-            DoctorNote(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
-                .padding(.top, 20)
+        if analysis.hasZones {
+            StoryNotes(story: story, weakReason: analysis.weakReason,
+                       showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: planStore.plan))
         }
+        if isChanged, !keepsWithoutStart {
+            Toggle(T("result.restart"), isOn: $restarts)
+                .font(.body).foregroundStyle(Ink.text)
+                .tint(Ink.toggle)
+                .padding(.trailing, 2)
+                .padding(.top, 12)
+                .disabled(saved)
+                .accessibilityIdentifier("result.restart")
+        }
+        if let text = doctorText { DoctorNote(text: text).padding(.top, 20) }
         if let answer = analysis.answer, !answer.isEmpty { answerBlock(answer).padding(.top, 20) }
     }
 
     private func sentence(_ story: HairMath.Story) -> String? {
         guard analysis.hasZones else { return nil }
-        guard let before = story.previousDate else { return T("result.first") }
+        if keepsWithoutStart { return T("exclude.noStart") }
+        if isChanged { return restarts ? T("result.newStart") : T("exclude.changed") }
+        guard let before = story.previousDate else { return story.verdict == .pending ? T("verdict.pending.d") : T("result.first") }
         switch story.verdict {
         // Nach wenigen Tagen (Gegenprobe) sagt ein Unterschied mehr über die Aufnahme als über das Haar.
         case .thinner where HairMath.isTooSoon(last: before, now: resultDate): return T("result.soon")
         case .denser where HairMath.isTooSoon(last: before, now: resultDate): return T("result.soon")
+        case .pending where HairMath.isTooSoon(last: before, now: resultDate): return T("result.soon")
+        case .pending: return T("verdict.pending.d")
         case .thinner: return T("result.thinner", before.dayMonth)
         case .denser: return T("result.denser", before.dayMonth)
-        case .notComparable: return analysis.comparableNote.isEmpty ? T("result.compare.d") : analysis.comparableNote
+        case .notComparable:
+            if !analysis.comparableNote.isEmpty { return analysis.comparableNote }
+            return analysis.captureText.isEmpty ? T("result.compare.d") : T("start.reason", analysis.captureText)
         case .first, .unchanged: return HairWords.apart(before, resultDate)
         }
     }
@@ -301,7 +388,7 @@ struct HairResultView: View {
             }
             // Ehrlich sagen, wenn die Fotos nicht gut zum letzten Check passen.
             if analysis.weakComparison, story.previousDate != nil {
-                Text(analysis.comparable == "no" ? T("result.compare.no") : T("result.compare.partly"))
+                Text(analysis.isIncomparable ? T("result.compare.no") : T("result.compare.partly"))
                     .font(.body.weight(.medium)).foregroundStyle(Ink.text)
                 Text(analysis.comparableNote.isEmpty ? T("result.compare.d") : analysis.comparableNote)
                     .font(.subheadline).foregroundStyle(Ink.muted)
@@ -353,12 +440,11 @@ struct HairResultView: View {
     /// Kurzer Text zum Teilen (Nachricht an Friseur oder Hautarzt); Fotos bleiben dabei auf dem iPhone.
     private var shareText: String {
         var lines = ["Haarbild, \(resultDate.fullDay)"]
-        if analysis.hasZones { lines.append(story.change.title + ". " + HairWords.summary(story.levels)) }
+        if analysis.hasZones { lines.append(story.title + ". " + HairWords.summary(story.levels)) }
         if !analysis.summary.isEmpty { lines.append(analysis.summary) }
-        if analysis.hasStage { lines.append(T("result.stage.value", analysis.hairScale.title, analysis.stageText)) }
-        if story.previousDate != nil, analysis.weakComparison {
-            lines.append(analysis.comparable == "no" ? T("result.compare.no") : T("result.compare.partly"))
-        }
+        if analysis.hasStage || analysis.needsPhotosForStage { lines.append(analysis.stageLine) }
+        if story.previousDate != nil, let reason = analysis.weakReason { lines.append(reason) }
+        if let text = doctorText { lines.append(T("doctor.title") + ": " + text) }
         lines.append(T("result.scalp") + ": " + scalpTitle(analysis.scalp))
         if let condition = analysis.hairCondition, !condition.isEmpty { lines.append(condition) }
         if let answer = analysis.answer, !answer.isEmpty { lines.append(answer) }
@@ -404,7 +490,14 @@ struct HairResultView: View {
         // Alle Zonen in guter Größe: sie werden später übereinander verglichen.
         let extras = source.dropFirst().prefix(2).compactMap { ImagePrep.resized($0, maxSide: 1280).jpegData(compressionQuality: 0.75) }
         let check = HairCheck(date: resultDate, photo: main, extraPhotos: Array(extras), analysis: analysis)
+        if isChanged {
+            check.changes = changes.map(\.rawValue).joined(separator: ",")
+            if restarts { check.role = HairCheck.Role.newStart.rawValue }
+        }
+        if keepsWithoutStart { check.role = HairCheck.Role.noStart.rawValue }
+        check.symptoms = Symptom.raw(symptoms)
         let hadOne = !checks.isEmpty
+        let isFirstStart = check.countsForTrend && !checks.contains(where: \.countsForTrend)
         savedCheck = check
         context.insert(check)
         do {
@@ -421,6 +514,9 @@ struct HairResultView: View {
             plan.adopt(analysis.carePlan)
             planStore.plan = plan
         }
+        // Das halbe Jahr beginnt mit dem Startbild, nicht mit dem Fragebogen.
+        if isFirstStart, let plan = planStore.plan { planStore.plan = plan.starting(at: check.date) }
+        let schedule = HairMath.scheduleDate(history + [check])
         saved = true
         Haptics.success()
         if hadOne { core.notePositiveMoment() }
@@ -429,7 +525,7 @@ struct HairResultView: View {
         Task {
             // Erinnerung an den nächsten Check im gewählten Takt (Standard an, unter „Ich“ abschaltbar).
             if CheckReminder.isEnabled, await Reminders.requestPermission() {
-                await CheckReminder.refresh(plan: plan, lastCheck: check.date)
+                await CheckReminder.refresh(plan: plan, lastCheck: schedule)
             }
         }
         Task {

@@ -44,7 +44,7 @@ struct PlanRevealView: View {
             StripDates(dates: dates).padding(.top, 7)
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("reveal.sub", plan.rhythmWeeks)).font(.body).foregroundStyle(Ink.text)
-                if plan.suggestsDoctor { DoctorNote(text: T("doctor.sudden")).padding(.top, 24) }
+                if let text = plan.onsetNote() { DoctorNote(text: text).padding(.top, 24) }
                 Text(T("reveal.price", AppRecipe.freeChecks)).font(.subheadline).foregroundStyle(Ink.muted)
                     .padding(.top, 14)
             }

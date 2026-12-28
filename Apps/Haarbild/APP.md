@@ -26,13 +26,19 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 - **Nutzen zwischen den Terminen:** Mit nur einem Startbild bietet „Heute“ an, ein älteres Foto aus der Mediathek danebenzulegen (gratis,
   ohne Auswertung). Mit Abo, auch in den Gratis-Tagen, dazu eine Gegenprobe: Sie zeigt, ob Licht und Winkel gleich sind.
 - **Pflege von Foto zu Foto:** Unter „Ich“, Pflege stehen je Foto die seit dem vorigen abgehakten Schritte, ohne Aussage zur Wirkung.
-- **Gleiche Aufnahme:** Vor der Kamera stehen die Fotos vom letzten Mal und vier Regeln. In der Kamera steht links die Hälfte des
+- **Gleiche Aufnahme:** Vor der Kamera stehen die Fotos vom letzten Mal, vier Regeln und die kurze Frage nach nassem, deutlich anders geschnittenem, gefärbtem oder rasiertem Haar. In der Kamera steht links die Hälfte des
   letzten Fotos, rechts läuft das Kamerabild (`SeamTemplate`); beim ersten Mal hilft ein gezeichneter Umriss (`HeadOutline`). Die
   Wasserwaage sagt, wohin man drehen soll.
-- **Ehrliches Urteil in einem Satz:** „Kein Unterschied erkennbar“, „Ansatz etwas lichter“, „Etwas dichter“ oder „Nicht vergleichbar“.
-  Stufen in Worten mit einer Skala aus drei Feldern (licht, mittel, dicht; „sehr licht“ füllt keines), keine Zahl. Jeder Bereich zählt für sich: Ab 1,5 Punkten auf der inneren Skala wird die Veränderung gemeldet und
-  der Bereich genannt (`HairMath.change`), auch wenn die anderen gleich bleiben. Der Vergleich misst zusätzlich den ältesten gegen den
-  neuesten Check, damit langsames Zurückgehen auffällt.
+- **Ehrliches Urteil in einem Satz:** „Kein Unterschied erkennbar“, „Noch kein sicherer Unterschied“, „Ansatz etwas lichter“, „Etwas dichter“ oder
+  „Nicht vergleichbar“. Stufen in Worten mit einer Skala aus drei Feldern (licht, mittel, dicht; „sehr licht“ füllt keines), keine Zahl.
+  Gemeldet wird eine Veränderung erst, wenn mindestens zwei sichere Checks in Folge (Abstand ab zwei Wochen) sie bestätigen. Bezug ist das Startbild, nicht der letzte Check:
+  im Mittel 3 Punkte über 2 Checks, 2,5 über 3 oder 2 über 4 (gegen das Mittel der ersten beiden; gegen das Startbild allein 4, 3,3 und 3),
+  jeder einzelne ab 1,5. Jeder Bereich zählt für sich. Urteil, Stufe, Abzeichen und PDF lesen dieselbe Quelle (`HairMath.states`, `Sources/HairTrend.swift`).
+  Fotos mit niedriger Sicherheit, nassem Haar oder ungleichem Licht bestätigen nie etwas, und der Grund steht überall dabei.
+  Gerechnet (Zufallsreihen, sieben Checks, angenommene Streuung 0,5 bis 0,75 je Bereich und 0 bis 0,5 gemeinsam): höchstens 9,3 % falsche Meldungen je Halbjahr,
+  vorher 59 bis 98 %. Die Streuung der echten KI ist noch nicht gemessen; danach die Schwellen prüfen.
+- **Startbild:** wird so streng geprüft wie jeder Vergleich. Ist die Aufnahme unsicher, bittet die App um ein neues Foto, ohne Gratis-Check. Nach
+  Schneiden, Färben oder Rasieren wird der Check auf Wunsch neues Startbild.
 - **Stufe als Schätzung:** ähnelt Norwood 1–7 oder Ludwig I–III, als Spanne; sonst „kein typisches Muster“.
 - **Vergleich:** drei Bereiche mal drei Checks, auf Wunsch zwei beliebige Checks im Großen mit Naht oder nebeneinander, darunter alle
   Checks, die Termine des Halbjahres (alle 4, 6 oder 8 Wochen, danach beginnt das nächste) und was sich geändert hat (neues Shampoo, Behandlung).
@@ -57,6 +63,7 @@ Vermittler (Cloudflare Worker, speichert nichts) an den KI-Dienst (derzeit OpenA
 | `hair_type`, `washes_per_week` | Fragebogen | Pflege-Vorschläge mit Grund |
 | `has_previous` (nur „yes“) | Gerät | Vergleichbarkeit der Aufnahme beurteilen |
 | `photos` (fester Satz zur Reihenfolge) | App | Zuordnung der Fotos |
+| `services` (Name des KI-Dienstes, dem zugestimmt wurde) | Kern | Der Vermittler sendet nur an diesen Dienst |
 | `user_correction` (freiwillig) | „Nachfragen“ im Ergebnis | Frage zum Ergebnis oder Ergänzung; dieselben Fotos werden neu ausgewertet |
 | Sprache, Region, App-Kennung | App | Antwortsprache, Rezept |
 | zufällige Gerätekennung (Kopfzeile) | App | Grenze der Anfragen je Minute |
@@ -67,11 +74,13 @@ und vergleicht Felder und Kopfzeilen mit dieser Liste (A17). Offen: kein Aufruf 
 des Vermittlers (Kern und Vermittler).
 
 ## Schutz
-- Ab 18 über das Geburtsjahr; die KI wertet keine Fotos aus, auf denen jemand minderjährig wirken könnte.
+- Ab 18 über das Geburtsjahr. Wird jemand in diesem Kalenderjahr erst 18, fragt die App nach. Die KI wertet keine Fotos aus, auf denen jemand minderjährig wirken könnte.
 - Keine Medikamente, Wirkstoffe, Präparate, Transplantationen oder Kliniken (in der KI-Anweisung verboten).
   Wer schon eine ärztliche Behandlung hat, kann sie nur abhaken.
 - Hautarzt-Hinweis bei Angabe „plötzlich“ im Fragebogen und wenn die KI kreisrunde Stellen, Rötung, Schuppung,
-  Wunden oder büschelweisen Ausfall sieht.
+  Wunden oder büschelweisen Ausfall sieht. Eingetippte Schmerzen, Brennen, Narben, Wunden, plötzlicher oder kreisrunder Ausfall
+  zeigen den Hinweis sofort auf dem iPhone, in acht Sprachen (`Sources/Symptoms.swift`), auch bei unbrauchbarem Foto. Gespeichert wird nur die Art, nicht der Text. Keine Diagnose.
+- Bei „lichter“ oder „noch kein sicherer Unterschied“ und laufender Behandlung: Rat, nichts ohne Rückfrage in der Praxis zu beenden.
 - Check früher als zwei Wochen nach dem letzten: freundlicher Hinweis, dass man noch kaum etwas sieht.
 - Hinweis „keine ärztliche Beratung“ auf jeder Seite mit Werten.
 - Keine Zusage zu Haarwuchs: Beim Schritt Massage steht ausdrücklich, dass Haarwuchs dadurch nicht belegt ist.

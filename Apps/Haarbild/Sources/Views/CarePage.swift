@@ -99,7 +99,7 @@ struct CareBand: View {
             result.append(Column(id: index, day: check.date.shortDay, count: count, isNewest: index == band.count - 1))
         }
         if let last = band.last {
-            let next = plan.nextCheck(after: HairMath.lastCheck(checks)?.date)
+            let next = plan.nextCheck(after: HairMath.scheduleDate(checks))
             let day = HairMath.daysUntil(next, now: now) <= 0 ? now.shortDay : next.shortDay
             result.append(Column(id: band.count, day: day, count: T("care.strip.now", sinceLast(last, now: now)), isNewest: false))
         }

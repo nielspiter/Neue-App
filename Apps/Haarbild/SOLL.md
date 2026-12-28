@@ -148,7 +148,7 @@ nicht bewertet; wird nachrecherchiert. Keine gefundene App wirbt mit einer feste
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
 | P1 | Feste Aufnahmepunkte (Stirnansatz, Scheitel, Hinterkopf, Geheimratsecken), jeder mit Rahmen und dem letzten Foto halb durchsichtig als Vorlage | Kamera zeigt je Punkt Rahmen und Vorlage; zweite Aufnahme liegt deckungsgleich | **teilweise.** Drei feste Punkte (Ansatz mit Ecken, Oberkopf/Scheitel, Wirbel), Hochformat-Rahmen; Vorlage-Seite vor der Kamera zeigt die letzten Fotos und fünf Regeln (`CaptureGuideSheet.swift`). Das halb durchsichtige Vorher-Foto *im* Kamerabild fehlt (Kern-Wunsch in `APP.md`) |
-| P2 | Vergleich nebeneinander und Zeitstrahl je Aufnahmepunkt | Zwei Daten wählen, Bilder nebeneinander; Zeitstrahl mit allen Terminen | **erfüllt.** Zeitreise: zwei Daten wählen, Überblenden oder nebeneinander je Zone; Termine als Karten, Verlauf je Zone (`TimelineScreen.swift`, `PlanScreen.swift`) |
+| P2 | Vergleich nebeneinander und Zeitstrahl je Aufnahmepunkt | Zwei Daten wählen, Bilder nebeneinander; Zeitstrahl mit allen Terminen | **erfüllt.** Zwei Daten wählen, verschiebbare Naht oder nebeneinander je Zone; Termine als Karten, Verlauf je Zone (`TimelineScreen.swift`, `PlanScreen.swift`) |
 | P3 | Erinnerung alle 4 Wochen, kein Tagesscan | Nach der Aufnahme ist eine Mitteilung in 4 Wochen geplant; die App lädt nicht zu täglichen Scans ein und erklärt warum | **erfüllt.** Nach jedem gespeicherten Check wird eine Mitteilung zum nächsten Termin (4 Wochen, im Profil 6/8) geplant; Hinweis bei Check nach weniger als 2 Wochen; Profiltext erklärt, warum nicht täglich |
 | P4 | Behandlungen protokollieren (was, seit wann, beendet wann), sichtbar im Zeitstrahl | Eintrag anlegen; Zeitstrahl zeigt Beginn und Dauer neben den Fotos | **erfüllt.** Behandlungen mit Start und Ende (`Treatment`), gestrichelte Linie im Verlauf, im PDF-Bericht, als Kontext an die KI |
 | P5 | Begründung zu jeder Einschätzung, mit Bezug auf das eigene Foto | Je Aussage ein „weil …“, das eine Stelle im Foto nennt | **erfüllt (Anweisung), Test steht aus.** Satz je Zone mit Bezug auf eine sichtbare Stelle, Muster-Satz, Begründung je Pflege-Schritt („Weil …“) (`hair.ts`) |
@@ -158,8 +158,8 @@ nicht bewertet; wird nachrecherchiert. Keine gefundene App wirbt mit einer feste
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Vergleichbarkeit wird geprüft: Licht, Winkel, trockenes Haar, ähnliche Haarlänge. Passen zwei Fotos nicht zusammen, warnt die App, statt zu vergleichen | Testpaar hell/dunkel oder nass/trocken ergibt „nicht vergleichbar“ mit Tipp | **teilweise (Code erfüllt, Testpaar steht aus).** Feld `comparable` (ja/teilweise/nein), Warnkarte mit Tipp, bei „nein“ kein Trend |
-| V2 | Ehrlich „kein Unterschied erkennbar“. Eine Veränderung wird erst gemeldet, wenn sie deutlich ist | Dasselbe Foto zweimal eingereicht ergibt „unverändert“, nie „besser“ oder „schlechter“ | **erfüllt.** Veränderung erst ab deutlichem Abstand, sonst „Kein Unterschied erkennbar“; mit Test (`testVerdictIsHonest`) |
+| V1 | Vergleichbarkeit wird geprüft: Licht, Winkel, trockenes Haar, ähnliche Haarlänge. Passen zwei Fotos nicht zusammen, warnt die App, statt zu vergleichen | Testpaar hell/dunkel oder nass/trocken ergibt „nicht vergleichbar“ mit Tipp | **teilweise (Code erfüllt, Testpaar steht aus).** Felder `comparable` und `capture` (auch beim ersten Foto), Frage nach nass, geschnitten, gefärbt, rasiert; unsichere Fotos bestätigen nichts, das Startbild wird gleich streng geprüft |
+| V2 | Ehrlich „kein Unterschied erkennbar“. Eine Veränderung wird erst gemeldet, wenn sie deutlich ist | Dasselbe Foto zweimal eingereicht ergibt „unverändert“, nie „besser“ oder „schlechter“ | **erfüllt im Quelltext, Streuung der KI ungemessen.** Veränderung erst nach mindestens zwei sicheren Checks in Folge gegen das Startbild; mit Tests (`BestaetigungTests`) |
 | V3 | Muster als Bereich mit Schaubild („ähnelt Stufe 2 bis 3“), für Männer (Norwood) und Frauen (Ludwig, Scheitelbreite, diffuse Ausdünnung) | Ergebnis zeigt Schaubild mit markiertem Bereich und „Schätzung nach Augenschein“; Fragebogen führt zu passender Skala | **erfüllt.** Stufen-Leiste Norwood 1–7 oder Ludwig I–III mit markiertem Bereich, „ähnelt Stufe … (Schätzung)“; Fragebogen wählt die Skala |
 | V4 | Preis passend zum 4-Wochen-Takt: Monat und Jahr, kein Wochenabo | Kein Wochen-Produkt angelegt | **erfüllt.** Nur Monat und Jahr (`Recipe.swift`) |
 
@@ -305,7 +305,7 @@ Liste der Fehler). Keine fremden Texte, Bilder, Namen oder Abläufe 1:1.
 | Feste Aufnahmepunkte (Ansatz, Oberkopf, Hinterkopf) mit Vorlage „wie beim letzten Mal“ | HairKit | gebaut |
 | Halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | gebaut Runde 3 (Kern `referenceImages`, Fotos des letzten verlässlichen Checks) |
 | Neigungsanzeige in der Kamera | HairKit | **gebaut** Runde 7 (Kern-Schalter `showsLevel`, Wasserwaage über dem durchscheinenden Vorher-Foto, „4° schief“ auf `Haarbild-3b-kamera.jpg`) |
-| Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Zeitreise, Überblenden) |
+| Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Vergleich mit verschiebbarer Naht) |
 | Routine täglich abhaken, Serie, Wochenfortschritt | Plume, Regrowl | gebaut (Heute, Fahrplan) |
 | Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | gebaut Runde 5 (`Widget/`, App-Gruppe `group.com.nielspiter.haarbild` über PhotoCoreShared wie GainPlate; nur Termin und Zähler, keine Fotos) |
 | Behandlungen mit Beginn und Ende, im Verlauf sichtbar | TrackHair, Regrowl | gebaut |

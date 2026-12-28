@@ -159,7 +159,7 @@ enum AppRecipe {
             context["sex"] = plan.sex.rawValue
             context["age"] = String(plan.age)
             context["concern"] = plan.concernPrompt
-            context["onset"] = plan.onsetPrompt
+            context["onset"] = plan.onsetPrompt(now: now)
             context["hair_type"] = plan.hairType
             context["washes_per_week"] = String(plan.washesPerWeek)
         }

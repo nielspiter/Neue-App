@@ -44,6 +44,8 @@ struct HairPlan: Codable, Equatable {
     var currentCare: [String]
     var routine: [CareItem]
     var startDate: Date
+    /// Wann „plötzlich“ angegeben wurde. `nil` bei allen anderen Antworten.
+    var onsetDate: Date?
 
     /// Bereich, den „Heute“ zeigt: der aus der Sorge im Fragebogen, sonst der Ansatz.
     var focusZone: HairZone {
@@ -56,6 +58,17 @@ struct HairPlan: Codable, Equatable {
 
     /// Plötzlicher Ausfall gehört ärztlich abgeklärt.
     var suggestsDoctor: Bool { onset == .sudden }
+
+    /// „In den letzten Wochen“ stimmt nur acht Wochen lang. Danach steht der Hinweis in der Vergangenheit da.
+    func onsetIsRecent(now: Date = .now) -> Bool {
+        onset == .sudden && now.timeIntervalSince(onsetDate ?? startDate) < 56 * 24 * 3600
+    }
+
+    /// Hinweis zum plötzlichen Ausfall aus dem Fragebogen, `nil` ohne diese Angabe.
+    func onsetNote(now: Date = .now) -> String? {
+        guard suggestsDoctor else { return nil }
+        return onsetIsRecent(now: now) ? T("doctor.sudden") : T("doctor.sudden.past")
+    }
 
     /// Erwartete Skala aus dem Fragebogen (die KI entscheidet nach dem Foto).
     var expectedScale: HairScale {
@@ -108,9 +121,22 @@ struct HairPlan: Codable, Equatable {
         return Int((Double(days + 7) / Double(max(rhythmWeeks, 1) * 7)).rounded(.down))
     }
 
-    func nextCheck(after last: Date?) -> Date {
+    /// Der nächste Termin im festen Takt ab dem Startbild: Wer ein paar Tage zu spät ist, verschiebt die übrigen Termine nicht.
+    /// Zwischen zwei Checks liegen immer mindestens zwei Wochen.
+    func nextCheck(after last: Date?, calendar: Calendar = .current) -> Date {
         guard let last else { return startDate }
-        return Calendar.current.date(byAdding: .day, value: rhythmWeeks * 7, to: last) ?? last
+        let step = max(rhythmWeeks, 1) * 7
+        guard last >= calendar.startOfDay(for: startDate) else { return calendar.date(byAdding: .day, value: step, to: last) ?? last }
+        let term = calendar.date(byAdding: .day, value: (place(of: last, calendar: calendar) + 1) * step, to: startDate) ?? last
+        let earliest = calendar.date(byAdding: .day, value: 14, to: last) ?? last
+        return max(term, earliest)
+    }
+
+    /// Das erste gültige Startbild legt den Beginn fest, nicht der Tag des Fragebogens.
+    func starting(at first: Date) -> HairPlan {
+        var plan = self
+        plan.startDate = first
+        return plan
     }
 
     /// Wie oft eine Empfehlung der KI pro Woche gemeint ist.
@@ -180,7 +206,8 @@ struct HairPlan: Codable, Equatable {
             rhythmWeeks: [4, 6, 8].contains(rhythm) ? rhythm : 4,
             currentCare: care,
             routine: baseRoutine(hairType: hairType, washes: washes, concern: concern, currentCare: care, sex: sex),
-            startDate: now
+            startDate: now,
+            onsetDate: answers["onset"] == Onset.sudden.rawValue ? now : nil
         )
     }
 }
@@ -198,8 +225,11 @@ extension HairPlan {
         }
     }
 
-    var onsetPrompt: String {
+    var onsetPrompt: String { onsetPrompt(now: .now) }
+
+    func onsetPrompt(now: Date) -> String {
         switch onset {
+        case .sudden where !onsetIsRecent(now: now): return "started suddenly, but more than two months ago"
         case .sudden: return "suddenly, within the last weeks"
         case .months: return "a few months"
         case .years: return "more than a year"
@@ -252,9 +282,11 @@ enum HairMath {
         return .stable
     }
 
-    enum Trend { case up, stable, down }
+    /// `.unsure`: Dieser Check weicht ab, bestätigt ist noch nichts.
+    enum Trend { case up, stable, down, unsure }
 
-    /// Veränderung zwischen zwei Checks. Jeder Bereich zählt für sich: Geht nur der Ansatz deutlich zurück, darf ein
+    /// Rohe Veränderung zwischen zwei Auswertungen, ohne Bestätigung. Was die App zeigt, kommt aus `states` (HairTrend.swift).
+    /// Jeder Bereich zählt für sich: Geht nur der Ansatz deutlich zurück, darf ein
     /// Durchschnitt über alle Bereiche das nicht verdecken.
     struct Change: Equatable {
         let verdict: Verdict
@@ -288,7 +320,8 @@ enum HairMath {
         change(from: before, to: after).verdict
     }
 
-    enum Verdict { case first, unchanged, denser, thinner, notComparable }
+    /// `.pending`: ein Unterschied, den erst weitere passende Checks bestätigen müssten, oder zu unsichere Fotos.
+    enum Verdict { case first, unchanged, pending, denser, thinner, notComparable }
 
     /// Ein Punkt im Fahrplan-Diagramm: angezeigte Stufe einer Zone bei einem Check.
     struct ChartPoint: Equatable {
@@ -304,65 +337,30 @@ enum HairMath {
         let date: Date
         let analysis: HairAnalysis
         let counts: Bool
+        /// Neues Startbild (nach Schneiden, Färben oder Rasieren): Ab hier beginnt der Vergleich neu.
+        var startsNew = false
     }
 
     /// Die eine Quelle für die gezeigte Stufe je Check und Zone (Messlatte Nr. 37/38). Ergebnis, Heute, Liste,
-    /// Zeitreise, Fahrplan, Arzt-Blatt und Teilen zeigen alle dieses Wort.
-    /// Eine Zone wechselt die Stufe nur, wenn sie sich gegenüber dem vorigen belastbaren Check deutlich (ab 1,5) verändert
-    /// hat. Jede Zone zählt für sich, genau wie beim Urteil.
-    /// Sonst bleibt die bisherige Stufe stehen. Nicht zählende Checks behalten die bisherige Stufe.
+    /// Zeitreise, Arzt-Blatt und Teilen zeigen alle dieses Wort. Eine Zone wechselt die Stufe nur, wenn die
+    /// Veränderung bestätigt ist, genau wie beim Urteil. Nicht zählende Checks behalten die bisherige Stufe.
     /// - Parameter entries: in zeitlicher Reihenfolge (älteste zuerst). Rückgabe: eine Zuordnung je Eintrag.
-    static func heldLevels(_ entries: [LevelEntry]) -> [[HairZone: DensityLevel]] {
-        var result: [[HairZone: DensityLevel]] = []
-        var shown: [HairZone: DensityLevel] = [:]
-        var lastReliable: HairAnalysis?
-        for entry in entries {
-            let analysis = entry.analysis
-            guard entry.counts else {
-                var held: [HairZone: DensityLevel] = [:]
-                for zone in HairZone.allCases {
-                    // Noch keine Stufe (erster Check nicht vergleichbar): die eigene Schätzung, aber sie zählt nicht.
-                    held[zone] = shown[zone] ?? analysis.density(zone).map(DensityLevel.init)
-                }
-                result.append(held.filter { analysis.density($0.key) != nil || shown[$0.key] != nil })
-                continue
-            }
-            var current: [HairZone: DensityLevel] = [:]
-            for zone in HairZone.allCases {
-                guard let density = analysis.density(zone) else { continue }
-                if let held = shown[zone], let before = lastReliable?.density(zone) {
-                    let zoneTrend = trend(density - before)
-                    let candidate = DensityLevel(density)
-                    if zoneTrend == .up, candidate > held { shown[zone] = candidate }
-                    if zoneTrend == .down, candidate < held { shown[zone] = candidate }
-                } else if shown[zone] == nil || lastReliable?.density(zone) == nil {
-                    shown[zone] = DensityLevel(density)
-                }
-                current[zone] = shown[zone]
-            }
-            result.append(current)
-            lastReliable = analysis
-        }
-        return result
-    }
+    static func heldLevels(_ entries: [LevelEntry]) -> [[HairZone: DensityLevel]] { states(entries).map(\.levels) }
 
     static func entries(_ checks: [HairCheck]) -> [LevelEntry] {
         checks.compactMap { check in
-            check.analysis.map { LevelEntry(date: check.date, analysis: $0, counts: check.countsForTrend) }
+            check.analysis.map { LevelEntry(date: check.date, analysis: $0, counts: check.countsForTrend, startsNew: check.startsNew) }
         }
     }
 
     /// Gezeigte Stufen eines gespeicherten Checks, gerechnet über alle Checks bis zu ihm.
     static func heldLevels(of check: HairCheck, in checks: [HairCheck]) -> [HairZone: DensityLevel] {
-        let history = checks.filter { $0.date <= check.date }.sorted { $0.date < $1.date }
-        return heldLevels(entries(history)).last ?? [:]
+        state(of: check, in: checks)?.levels ?? [:]
     }
 
     /// Gezeigte Stufen für ein neues, noch nicht gespeichertes Ergebnis.
     static func heldLevels(new analysis: HairAnalysis, date: Date = .now, history checks: [HairCheck]) -> [HairZone: DensityLevel] {
-        let history = checks.filter { $0.date < date }.sorted { $0.date < $1.date }
-        let entry = LevelEntry(date: date, analysis: analysis, counts: analysis.countsForTrend)
-        return heldLevels(entries(history) + [entry]).last ?? [:]
+        story(new: analysis, date: date, history: checks).levels
     }
 
     /// Stufen fürs Diagramm, aus derselben Quelle wie alle anderen Ansichten.
@@ -386,54 +384,14 @@ enum HairMath {
         checks.filter { $0 !== check && $0.date < check.date && $0.countsForTrend }.max { $0.date < $1.date }
     }
 
-    /// Ein Check mit allem, was Heute, Vergleich und Detailseite davon zeigen.
-    struct Story {
-        let levels: [HairZone: DensityLevel]
-        /// Stufen beim letzten belastbaren Check; leer, wenn es keinen gibt oder nicht verglichen werden darf.
-        let previous: [HairZone: DensityLevel]
-        let change: Change
-        /// Letzter belastbarer Check davor, auch wenn nicht verglichen werden darf.
-        let previousCheck: HairCheck?
-
-        var verdict: Verdict { change.verdict }
-        var previousDate: Date? { previousCheck?.date }
-        /// Fotos dürfen aneinandergelegt werden (Naht); sonst stehen sie getrennt nebeneinander.
-        var isComparable: Bool { previousCheck != nil && verdict != .notComparable }
-    }
-
-    static func story(of check: HairCheck, in checks: [HairCheck]) -> Story? {
-        guard let analysis = check.analysis else { return nil }
-        let before = previousReliable(before: check, in: checks)
-        let change = Self.change(from: before?.analysis, to: analysis)
-        let old = change.verdict == .notComparable ? nil : before
-        return Story(levels: heldLevels(of: check, in: checks),
-                     previous: old.map { heldLevels(of: $0, in: checks) } ?? [:],
-                     change: change, previousCheck: before)
-    }
-
-    /// Dasselbe für ein neues Ergebnis, das noch nicht gespeichert ist. `history` enthält es nicht.
-    static func story(new analysis: HairAnalysis, date: Date, history: [HairCheck]) -> Story {
-        let before = history.filter { $0.date < date && $0.countsForTrend }.max { $0.date < $1.date }
-        let change = Self.change(from: before?.analysis, to: analysis)
-        let old = change.verdict == .notComparable ? nil : before
-        return Story(levels: heldLevels(new: analysis, date: date, history: history),
-                     previous: old.map { heldLevels(of: $0, in: history) } ?? [:],
-                     change: change, previousCheck: before)
-    }
-
-    /// Vorschlag für den Vergleich einer Zone: das älteste und das neueste Foto dieser Zone.
-    /// Belastbare und eingelesene Fotos zuerst, sonst alle mit Foto. `nil`, wenn es keine zwei gibt.
-    static func comparePair(_ checks: [HairCheck], zone: HairZone) -> (before: HairCheck, after: HairCheck)? {
-        let all = checks.filter { $0.zonePhoto(zone) != nil }.sorted { $0.date < $1.date }
-        let good = all.filter { $0.countsForTrend || $0.isImported }
-        let list = good.count >= 2 ? good : all
-        guard list.count >= 2, let first = list.first, let last = list.last else { return nil }
-        return (first, last)
-    }
-
     /// Letzter echter Check (ohne eingelesene Fotos): Er bestimmt den nächsten Termin.
     static func lastCheck(_ checks: [HairCheck]) -> HairCheck? {
         checks.filter { !$0.isImported }.max { $0.date < $1.date }
+    }
+
+    /// Tag, von dem der nächste Termin zählt. Ein nicht als Startbild angenommenes Foto zählt nicht: Das Startbild steht dann noch aus.
+    static func scheduleDate(_ checks: [HairCheck]) -> Date? {
+        checks.filter { !$0.isImported && $0.role != HairCheck.Role.noStart.rawValue }.map(\.date).max()
     }
 
     /// Ganze Wochen zwischen zwei Tagen, gerundet (40 Tage = 6 Wochen, nicht 5).

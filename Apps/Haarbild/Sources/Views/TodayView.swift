@@ -11,6 +11,7 @@ struct TodayView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \HairCheck.date, order: .reverse) private var checks: [HairCheck]
     @Query(sort: \CareLog.date, order: .reverse) private var logs: [CareLog]
+    @Query private var treatments: [Treatment]
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var openStep: String?
     @State private var showsAllSteps = false
@@ -24,7 +25,7 @@ struct TodayView: View {
     private var plan: HairPlan? { planStore.plan }
     private var latest: HairCheck? { HairMath.lastCheck(checks) }
     private var routine: [CareItem] { plan?.routine ?? [] }
-    private var nextCheck: Date { plan?.nextCheck(after: latest?.date) ?? now }
+    private var nextCheck: Date { plan?.nextCheck(after: HairMath.scheduleDate(checks)) ?? now }
     private var daysLeft: Int { HairMath.daysUntil(nextCheck, now: now) }
     private var isDue: Bool { latest == nil || daysLeft <= 0 }
 
@@ -114,7 +115,7 @@ struct TodayView: View {
         }
         .padding(.top, 16)
         if isLarge { mainButton.padding(.horizontal, Ink.margin).padding(.top, 16) }
-        words.padding(.horizontal, Ink.margin)
+        words(story).padding(.horizontal, Ink.margin)
         routineList
         if isLarge, latest != nil, !isDue {
             Button(T("today.new", daysLeft), action: onCheck)
@@ -130,7 +131,7 @@ struct TodayView: View {
     }
 
     /// Was zu den Streifen zu sagen ist: ein Satz, sonst nur, was wirklich ansteht.
-    private var words: some View {
+    private func words(_ story: HairMath.Story?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(bandText).font(isLarge ? .body : .subheadline).foregroundStyle(isLarge ? Ink.text : Ink.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -139,6 +140,15 @@ struct TodayView: View {
                 Text(reason).font(.body.weight(.medium)).foregroundStyle(Ink.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
+            }
+            if let story, latest?.countsForTrend == true {
+                if let sentence = sentence(story) {
+                    Text(sentence).font(.body).foregroundStyle(Ink.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
+                }
+                StoryNotes(story: story, weakReason: latest?.weakReason,
+                           showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: plan))
             }
             if offersProbe {
                 Button(action: onCheck) { LinkRow(title: T("today.probe"), line: false) }
@@ -151,7 +161,19 @@ struct TodayView: View {
 
     private func title(_ story: HairMath.Story?) -> String {
         guard let story else { return T("today.first.title") }
-        return story.verdict == .first && latest?.countsForTrend == true ? T("today.start.title") : story.change.title
+        if story.startsNew { return story.title }
+        return story.verdict == .first && latest?.countsForTrend == true ? T("today.start.title") : story.title
+    }
+
+    /// Seit wann, oder was der nächste Check klärt. Ohne Veränderung sagt die Überschrift schon alles.
+    private func sentence(_ story: HairMath.Story) -> String? {
+        switch story.verdict {
+        case .thinner: return story.previousDate.map { T("result.thinner", $0.dayMonth) }
+        case .denser: return story.previousDate.map { T("result.denser", $0.dayMonth) }
+        case .pending: return T("verdict.pending.d")
+        case .first: return story.startsNew ? T("result.newStart") : nil
+        case .unchanged, .notComparable: return nil
+        }
     }
 
     // MARK: Streifen
@@ -259,10 +281,10 @@ struct TodayView: View {
     }
 
     @ViewBuilder private var doctorNote: some View {
-        if let analysis = latest?.analysis, analysis.seeDoctor {
-            DoctorNote(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
-        } else if plan?.suggestsDoctor == true {
-            DoctorNote(text: T("doctor.sudden"))
+        if let text = latest.flatMap(DoctorHint.text) {
+            DoctorNote(text: text)
+        } else if let text = plan?.onsetNote(now: now) {
+            DoctorNote(text: text)
         }
     }
 
@@ -346,14 +368,13 @@ struct TodayView: View {
     }
 
     private func toggle(_ item: CareItem) {
-        let calendar = Calendar.current
         let moment = CoreClock.now
-        let done = logs.filter { $0.itemID == item.id && calendar.isDate($0.date, inSameDayAs: moment) }
+        let done = logs.filter { $0.itemID == item.id && $0.isOn(moment) }
         if !done.isEmpty {
             done.forEach { context.delete($0) }
             try? context.save()
             let stillDone = logs.contains { log in
-                calendar.isDate(log.date, inSameDayAs: moment) && !done.contains { $0 === log }
+                log.isOn(moment) && !done.contains { $0 === log }
             }
             Task { await CareReminder.refresh(doneToday: stillDone) }
             return

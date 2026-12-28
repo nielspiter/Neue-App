@@ -45,16 +45,18 @@ final class DataSheetTests: XCTestCase {
         Recorder.requests = []
     }
 
-    private func client() -> AnalysisClient {
+    /// Wie in der App: mit dem Dienst, dem zugestimmt wurde.
+    private func client(service: AIService? = .openAI) -> AnalysisClient {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [Recorder.self]
         return AnalysisClient(appID: "hair",
                               proxy: ProxyConfig(baseURL: URL(string: "https://vermittler.example")!, sharedSecret: "test-secret"),
+                              consentService: service,
                               session: URLSession(configuration: config))
     }
 
     /// Erlaubte Felder laut Datenblatt in APP.md.
-    private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
+    private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images", "services"]
     private let allowedContext: Set<String> = ["sex", "age", "concern", "onset", "hair_type", "washes_per_week",
                                                "has_previous", "photos", "description", "user_correction"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]

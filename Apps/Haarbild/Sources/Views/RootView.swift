@@ -3,6 +3,36 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Was während eines Checks über die Kamera hinweg gemerkt wird: die Antworten davor und das zuletzt gezeigte Ergebnis.
+@MainActor
+struct ScanMemory {
+    /// Vor der Kamera angegeben.
+    var changes: [HairChange] = []
+    /// Beim Nachfragen eingetippte Beschwerden, nur die Art.
+    var symptoms: [Symptom] = []
+    /// Zuletzt gezeigtes Ergebnis mit seinen Fotos. Scheitert eine Nachfrage, ist es wieder da.
+    var images: [UIImage] = []
+    var shown: HairAnalysis?
+    /// Bei einer reinen Frage bleibt diese Einschätzung stehen; die neue Auswertung liefert nur die Antwort.
+    var base: HairAnalysis?
+
+    func output(_ new: HairAnalysis) -> HairAnalysis { base?.answered(by: new) ?? new }
+
+    /// - Parameter current: das Ergebnis, zu dem gefragt wird.
+    mutating func ask(_ additions: [String: String], about current: HairAnalysis) {
+        let typed = additions.values.flatMap { Symptom.found(in: $0) }
+        symptoms = Symptom.allCases.filter { symptoms.contains($0) || typed.contains($0) }
+        base = AskSheet.isOnlyQuestion(additions) ? current : nil
+    }
+
+    /// Neues Foto: nichts vom alten Ergebnis bleibt. Was über Beschwerden geschrieben wurde, gilt weiter.
+    mutating func retake() {
+        images = []
+        shown = nil
+        base = nil
+    }
+}
+
 /// Drei Bereiche: Heute, Vergleich, Ich. Die Leiste ist flach und liegt nie über dem Inhalt.
 struct RootView: View {
     enum Area: String, CaseIterable, Identifiable {
@@ -26,10 +56,16 @@ struct RootView: View {
     @State private var showGuide = false
     @State private var openCameraAfterGuide = false
     @State private var showScan = false
+    @State private var memory = ScanMemory()
+    /// Ein wieder geöffnetes Ergebnis nach einer gescheiterten Nachfrage.
+    @State private var restored: PendingScan<HairAnalysis>?
+    @State private var scanID = UUID()
     /// „Jetzt“ für alle Ansichten; springt um Mitternacht und beim Öffnen der App weiter.
     @State private var now = CoreClock.now
 
     var body: some View {
+        // Hier gelesen, damit der Kamera-Ablauf unten immer den neuesten Stand bekommt.
+        let _ = (memory.changes.count, memory.symptoms.count, memory.shown == nil, memory.base == nil, scanID, restored == nil)
         VStack(spacing: 0) {
             ZStack {
                 ForEach(Area.allCases) { item in
@@ -53,7 +89,9 @@ struct RootView: View {
                 showScan = true
             }
         }) {
-            CaptureGuideSheet(template: checks.latestReliable, lastDate: HairMath.lastCheck(checks)?.date, now: now) {
+            CaptureGuideSheet(template: checks.latestReliable, lastDate: HairMath.scheduleDate(checks), now: now) { changes in
+                restored = nil
+                memory = ScanMemory(changes: changes)
                 openCameraAfterGuide = true
                 showGuide = false
             }
@@ -63,19 +101,38 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<HairAnalysis, HairResultView>(
                 config: AppRecipe.scanConfig(plan: planStore.plan, previous: checks.latestReliable, treatments: treatments),
-                countsAsScan: { $0.isUsable },
+                countsAsScan: { countsAsCheck($0) },
+                fallback: memory.shown == nil ? nil : ScanFallback(title: T("ask.keep")) { _ in reopen() },
+                resuming: restored,
                 onClose: { showScan = false }
             ) { scan in
-                HairResultView(images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
-                               canAsk: scan.canReanalyze, onAsk: scan.reanalyze,
-                               onDone: scan.close, onRetake: scan.retake)
+                let analysis = ScreenshotSupport.shotAnalysis(memory.output(scan.output))
+                HairResultView(images: scan.images, analysis: analysis, isDemo: scan.isDemo,
+                               changes: ScreenshotSupport.resultCase == "newStart" ? [.cut] : memory.changes, symptoms: memory.symptoms,
+                               canAsk: scan.canReanalyze,
+                               onAsk: { additions in
+                                   memory.ask(additions, about: analysis)
+                                   scan.reanalyze(additions)
+                               },
+                               onShown: {
+                                   memory.images = scan.images
+                                   memory.shown = analysis
+                               },
+                               onDone: scan.close,
+                               onRetake: {
+                                   memory.retake()
+                                   scan.retake()
+                               })
             }
+            .id(scanID)
         }
         .reviewPrompt(core: core, isBusy: showScan || showGuide)
         // Öffnet den Analyse-Ablauf für Bildschirmfotos (`-shotScan YES`).
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            restored = nil
+            memory = ScanMemory()
             showScan = true
         }
         .onAppear(perform: prepare)
@@ -130,13 +187,13 @@ struct RootView: View {
     }
 
     private var reminderKey: String {
-        let last = HairMath.lastCheck(checks)?.date.timeIntervalSince1970 ?? 0
-        return "\(last)-\(planStore.plan?.rhythmWeeks ?? 0)"
+        let last = HairMath.scheduleDate(checks)?.timeIntervalSince1970 ?? 0
+        return "\(last)-\(planStore.plan?.rhythmWeeks ?? 0)-\(planStore.plan?.startDate.timeIntervalSince1970 ?? 0)"
     }
 
     private func refreshReminders() async {
-        await CheckReminder.refresh(plan: planStore.plan, lastCheck: HairMath.lastCheck(checks)?.date)
-        await CareReminder.refresh(doneToday: logs.contains { Calendar.current.isDate($0.date, inSameDayAs: CoreClock.now) })
+        await CheckReminder.refresh(plan: planStore.plan, lastCheck: HairMath.scheduleDate(checks))
+        await CareReminder.refresh(doneToday: logs.contains { $0.isOn(CoreClock.now) })
     }
 
     private func prepare() {
@@ -154,4 +211,18 @@ struct RootView: View {
     }
 
     private func requestScan() { showGuide = true }
+
+    /// Ein unbrauchbares Foto und ein zu unsicheres Startbild kosten keinen Gratis-Check.
+    private func countsAsCheck(_ analysis: HairAnalysis) -> Bool {
+        let hasStart = HairMath.hasStart(checks)
+        return analysis.isUsable && !analysis.isTooWeakForStart(hasStart: hasStart, restarts: hasStart && !memory.changes.isEmpty)
+    }
+
+    /// Nachfrage gescheitert (kein Netz): das letzte Ergebnis mit denselben Fotos wieder zeigen.
+    private func reopen() {
+        guard let shown = memory.shown, !memory.images.isEmpty else { return }
+        memory.base = nil
+        restored = .restored(id: UUID(), images: memory.images, started: .now, output: shown)
+        scanID = UUID()
+    }
 }

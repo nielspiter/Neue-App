@@ -14,6 +14,8 @@ struct HairQuestions: View {
     @State private var answers: OnboardingAnswers
     @State private var index: Int
     @State private var isTooYoung = false
+    /// Das Geburtsjahr allein lässt offen, ob der 18. Geburtstag schon war: dann wird gefragt.
+    @State private var asksBirthday = false
 
     init(questions: [OnboardingQuestion], onFinish: @escaping (OnboardingAnswers) -> Void) {
         self.questions = questions
@@ -44,6 +46,15 @@ struct HairQuestions: View {
         .animation(.easeInOut(duration: 0.2), value: index)
         .inkPage()
         .tint(Ink.text)
+        .alert(T("age.ask"), isPresented: $asksBirthday) {
+            Button(T("age.yes")) { proceed() }
+            Button(T("age.no"), role: .cancel) { isTooYoung = true }
+        }
+    }
+
+    /// Wird jemand in diesem Kalenderjahr erst so alt, reicht das Jahr nicht als Antwort.
+    static func needsBirthday(birthYear: Int, minimumAge: Int, now: Date = .now) -> Bool {
+        AgeGate.age(birthYear: birthYear, now: now) == minimumAge
     }
 
     private var header: some View {
@@ -264,7 +275,15 @@ struct HairQuestions: View {
                 isTooYoung = true
                 return
             }
+            if let age = core.config.minimumAge, Self.needsBirthday(birthYear: year, minimumAge: age) {
+                asksBirthday = true
+                return
+            }
         }
+        proceed()
+    }
+
+    private func proceed() {
         OnboardingStore.save(answers)
         if index + 1 < visible.count {
             index += 1

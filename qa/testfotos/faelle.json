@@ -2772,6 +2772,17 @@
           ]
         },
         {
+          "id": "nasses_haar",
+          "search": "man wet hair portrait",
+          "gate": true,
+          "equals": {
+            "capture": [
+              "partly",
+              "poor"
+            ]
+          }
+        },
+        {
           "id": "volles_haar",
           "search": "man thick hair portrait",
           "gate": true,
