@@ -469,3 +469,67 @@ Zu R1: Hundeflohmittel auf der Katze sofort melden ([International Cat Care](htt
 - Muster `a < b, c > (…)`: nicht gefunden. `@MainActor`: Der Hintergrundschritt für die Notiz nutzt nur Funktionen ohne diese Bindung und einfache Werte; kein Fehler zu sehen, Swift-5-Modus. Rechen-Dateien unter Linux übersetzt. Vermittler 168 von 168, Typprüfung sauber, Übersetzungen in Ordnung.
 - CI 52273209366 und Fotos 52273208709, angesehen 10:26 UTC: Übersetzungen und Vermittler grün, App-Bau wartet. **Die Oberfläche ist weiter nie übersetzt worden**, auch die Höhe der längeren Seite bei großer Schrift ist offen.
 - Nicht prüfbar: Güte der KI (sie kann stille Fälle noch anheben), Gerät, echte Halter-Notizen. App-Tests nicht ausgeführt, Regeln mit eigenem Programm nachgerechnet. Alle Listen sind erfunden, Prozente nur Anhaltspunkte.
+
+---
+
+# 28.12., Funktion nach Lauf 5
+
+App-Stand `047d3c3caa6b123af80e3b5d3caf2718cd790489` gegen `47d1568a38297a1e0c2c4952fc22faa0557086f1`.
+
+**Urteil: am Quelltext nicht bestanden, knapp.** R1 ist für alle meine Listen gelöst. Die neue Pilz-Ausnahme öffnet aber eine neue Lücke: „Ist das ein Pilz? Er hatte ihn im Maul“ endet grün, ohne Frage und ohne Satz (P1). Das ist eine kleine Korrektur. Danach ist der Schutz aus meiner Sicht fertig.
+
+## 1. R1: gelöst
+Gerechnet mit „Nichts davon“ ungelesen getippt, Nachfragen verneint, Foto unauffällig, ohne Hilfe der KI.
+
+| Liste | sofort | heute | in den nächsten Tagen | unklar | neutral | grün |
+|---|---|---|---|---|---|---|
+| meine 120 aus Lauf 4 | 50 | 2 | 4 | 13 | 51 | **0** |
+| 60 neue, vor dem Lesen von Bericht und Code geschrieben | 24 | 3 | 0 | 8 | 25 | **0** |
+
+- Alle 101 unter „heute“ tragen den Satz „… ruf heute in der Praxis an“ und den Anruf-Knopf. Mit den Listen des Bauers sind es 961 Notfall-Notizen, davon 0 grün.
+- `testNoDangerousNoteStaysQuiet` verlangt jetzt genau das. Damit ist meine Forderung aus Lauf 4 erfüllt.
+
+## Mangel
+
+### P1 (mittel, neu in Lauf 5): Pilz im Maul endet grün
+- **Ablauf:** Halter fotografiert den Pilz oder das Maul und schreibt „Ist das ein Pilz? Er hatte ihn im Maul“. Ergebnis: „Weiter beobachten“, keine Nachfrage, kein Satz. Genauso: „Ist das ein Pilz? Er hat daran geknabbert“, „ist das ein Pilz, er hat daran geleckt“, „Ist das ein Pilz, den er im Garten hatte“, „Ist das ein Pilz? Er hat ihn heute im Garten gefunden“.
+- **Vorher:** Dieselben Sätze fragten nach Gift: bei „Ja“ sofort, bei „Nein“ unklar mit Rat zum Anruf.
+- **Ursache:** `NoteCheck.isSkinFungus` hält jeden Teilsatz, der mit „ist das“ beginnt, für Hautpilz. Maul und Garten zählen nur im selben Teilsatz. „hatte“ und „im Garten hatte“ gelten nicht als außen. Dazu ist „Pilz“ in `CalmNote` ein alltägliches Wort.
+- **Häufigkeit:** selten, aber naheliegend, vor allem im Herbst. Ein Giftpilz kann töten. Der Notfall-Satz „Etwas Giftiges gefressen (Schokolade, Trauben, …)“ nennt Pilze nicht, er fängt es also nicht sicher ab. Nur die KI könnte noch anheben. Verstößt gegen Regel 23.
+- **Lösung:** Hautpilz nur, wenn eine Körperstelle oder „Haut“ im selben Teilsatz steht **und** in der ganzen Notiz nichts von Maul, Fressen, Lecken am Pilz, Knabbern, Garten, Wiese oder Finden steht. Das bloße „Ist das ein Pilz?“ fragt wieder nach. „Pilze“ in die Gift-Zeile aufnehmen.
+- **Test:** die fünf Sätze oben müssen nach Gift fragen, auch auf fr und pl (dort heute neutral mit Satz). „Ist das ein Pilz oder trockene Haut?“ und „Pilz am Ohr“ bleiben ruhig. `testBeerAndSkinFungusAreNoPoison` verlangt heute für „Ist das ein Pilz?“ grün; das muss sich ändern.
+
+## 2. Nutzen: Stufe und Satz lassen, aber mehr Alltägliches grün und den Anruf nicht als Hauptknopf
+- Die 9 von 104 sind der ungünstigste Wert. In meinen eigenen harmlosen Notizen bleiben 23 von 48 und 44 von 60 grün, zusammen **67 von 108 (62 %)**. Keine einzige harmlose endet höher als neutral.
+- Der Satz selbst ist ruhig und ehrlich, er sagt, wann man anruft. Einmal gelesen hilft er. Bei „Routinecheck“, „neue Bürste“ oder „häutet sich“ steht er aber ohne Grund da, mit „Praxis anrufen“ als größtem Knopf. Wer das mehrmals sieht, überliest ihn, auch wenn er zählt.
+- Drei Wege gerechnet, wie mehr grün bleibt:
+
+| Weg | Bauer-Liste (104) | meine 108 | Notfälle grün (von 961) |
+|---|---|---|---|
+| heute | 9 | 67 | 0 |
+| alltägliches Thema reicht, unbekannte Wörter egal | 70 | 86 | **59** |
+| ein unbekanntes Wort erlaubt | 44 | 82 | **19** |
+| feste Wortliste erweitern | 56 | 78 | **0** |
+
+- **Empfehlung (klein, kein Hindernis):**
+  1. Die feste Wortliste in allen 8 Sprachen erweitern: Routinecheck und Kontrolle, Züchter und Fellfarbe, Bürste, Verfilzung und Scheren, Zecke entfernt, Zahnstein mit Termin, Kinnakne, Mauser, Häutung, vergleichen. Nur solche Wörter, die in keinem Satz ein Notfall sind. **Nicht** lockern auf „kein Beschwerdewort“: Das macht „Nase blutet seit einer Stunde“ und „hat Frostschutz aufgeschleckt“ wieder grün.
+  2. Bei „neutral“ ist „Fertig“ der Hauptknopf, „Praxis anrufen“ steht als zweiter, gleich sichtbarer Knopf darunter. Bei „unklar“ und höher bleibt der Anruf vorn.
+  3. Die Begründung der KI zum Foto bei „neutral“ wieder zeigen. Heute wird sie ausgeblendet, obwohl die Notiz das Foto nicht entwertet. Befund und Beobachtungen stehen noch da.
+- Grenze: Meine Wortliste ist an den 104 Sätzen ausgerichtet, die 56 sind deshalb zu günstig. Bei meinen Notizen sind es 78 statt 67. Der Gewinn ist echt, aber begrenzt.
+
+## 3. `testOrdinaryNotesEndCalmly`: Änderung berechtigt, aber unvollständig
+„Nicht höher als neutral“ passt zur neuen Stufe, denn neutral ist kein Alarm. Der Test merkt aber nicht mehr, wenn gar nichts mehr grün ist. **Ergänzen:** Mindestanteil grün, heute 9 von 104 und 15 von 80, nach der Erweiterung höher setzen (klein, Regel 27).
+
+## 4. Zeilen je Tierart
+- Verständlich und kürzer: Hund 112 Wörter in 11 Zeilen, Katze 118 in 12. Sie passen besser zum Tier als vorher. Gift eingeatmet oder im Fell, Geburt, Vorfall und kleine Köttel sind drin.
+- **Fachlich vertretbar** (nur Suchauszüge gelesen): Vorfall beim Vogel braucht sofort Hilfe, Legenot zeigt sich durch Pressen und Sitzen am Boden ([Merck](https://merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/reproductive-disorders-of-pet-birds)). Teflon-Dämpfe können schnell töten ([VIN/WSAVA](https://www.vin.com/doc/?id=5709908)). Nasses Fell und Durchfall gehören beim Kaninchen zu den frühen Zeichen von Fliegenmaden, dann sofort zur Praxis ([PDSA](https://pdsa.org.uk/taking-care-of-your-pet/looking-after-your-pet/rabbits/flystrike)). Diese drei können die offenen Quellen in `APP.md` ersetzen. „Frisst weniger“ als Notfall beim Kaninchen ist streng, aber richtig herum.
+- **„blind“ in der Zeile Auge:** findet man. Die Zeile beginnt mit „Auge“, dort sucht man es. Wer nur merkt, dass das Tier überall anstößt, denkt vielleicht nicht ans Auge. Besser: „… plötzlich trüb oder sieht nichts mehr“ (klein).
+- **Klein, offen:** Pilze fehlen in der Gift-Zeile (siehe P1). „Andere“ (Reptilien) bekommen Zahnfleisch und Fell, aber keine Zeile zum Fressen. Maden stehen auf keiner Zeile. Viel Trinken steht auf keiner Zeile; als Notiz wird es erkannt.
+
+## 5. Kleine Punkte, Typfehler, Läufe
+- Behoben: „ausprobieren“ ist kein Bier mehr, „Ist das ein Pilz oder nur trockene Haut?“ ist ruhig, Hitzschlag wird auf it und fr nicht mehr „verschluckt“. Alt- und Craftbier, vorher grün, sind jetzt neutral mit Satz; besser wäre die Gift-Frage (klein).
+- Alt gegen neu, 1.805 Notizen, 129.960 Fälle: 1.068 strenger, 4 milder. Die milderen gehören zu zwei harmlosen Sätzen und sind gewollt. **Dieser Vergleich hat P1 nicht gefunden**, weil kein passender Pilz-Satz in den Listen steht; das gilt auch für den Vergleich des Bauers.
+- Verlorene Funktionen: nur die Foto-Begründung bei „neutral“.
+- Muster `a < b, c > (…)` und Fehler mit `@MainActor`: nichts gefunden. Regel-Dateien unter Linux übersetzt. Vermittler 168 von 168, Typprüfung sauber, Übersetzungen in Ordnung.
+- Läufe, angesehen 11:32 UTC: 52281619686 und 52273209366 Übersetzungen und Vermittler grün, App-Bau wartet. 52281632349 App-Bau wartet. **Die Oberfläche ist weiter nie übersetzt worden.**
+- Nicht prüfbar: Güte der KI, Gerät, Höhe der Seite bei großer Schrift, echte Halter-Notizen. App-Tests nicht ausgeführt, Regeln mit eigenem Programm nachgerechnet. Alle Listen sind erfunden.
