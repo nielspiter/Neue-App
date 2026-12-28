@@ -549,6 +549,17 @@ final class NachpruefungTagebuchTests: XCTestCase {
     }
 }
 
+/// Tests mit festen Wörtern: Der Mac der Prüfläufe ist englisch, ein Entwickler-Mac deutsch. Ohne diese Vorgabe misst der
+/// Test die Sprache des Rechners.
+func inLanguage<R>(_ code: String, _ body: () throws -> R) rethrows -> R {
+    let key = AppLanguageChoice.storageKey, before = UserDefaults.standard.string(forKey: key)
+    UserDefaults.standard.set(code, forKey: key)
+    defer {
+        if let before { UserDefaults.standard.set(before, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
+    }
+    return try body()
+}
+
 /// Mängel der Nachprüfung vom 28.12., reine Rechnungen.
 final class NachpruefungRechnenTests: XCTestCase {
     private func d(_ m: Int, _ day: Int, _ year: Int = 2026) -> Date {
@@ -757,37 +768,64 @@ final class NachpruefungRechnenTests: XCTestCase {
         func text(_ a: Int, _ b: Int) -> String {
             OpenQuestion.text((a...b).map { d(12, $0) }, today: d(12, 28)).replacingOccurrences(of: NoBreak.space, with: " ")
         }
-        XCTAssertEqual(text(27, 28), "Hattest du am 27. und \(d(12, 28).dayMonth) noch deine Periode?")
-        XCTAssertEqual(text(25, 28), "Hattest du vom 25. bis \(d(12, 28).dayMonth) noch deine Periode?")
-        XCTAssertEqual(text(27, 27), "Hattest du am \(d(12, 27).dayMonth) noch deine Periode?")
-        XCTAssertEqual(text(28, 28), T("today.ask.today"))
-        XCTAssertEqual(OpenQuestion.short(d(11, 30), before: d(12, 1)), d(11, 30).dayMonth, "anderer Monat: beide genannt")
-        XCTAssertEqual(OpenQuestion.text([], today: d(12, 28)), "")
+        inLanguage("de") {
+            XCTAssertEqual(text(27, 28), "Hattest du am 27. und 28. Dez. noch deine Periode?")
+            XCTAssertEqual(text(25, 28), "Hattest du vom 25. bis 28. Dez. noch deine Periode?")
+            XCTAssertEqual(text(27, 27), "Hattest du am 27. Dez. noch deine Periode?")
+            XCTAssertEqual(text(28, 28), "Hast du heute auch deine Periode?")
+            XCTAssertEqual(OpenQuestion.short(d(11, 30), before: d(12, 1)), "30. Nov.", "anderer Monat: beide genannt")
+            XCTAssertEqual(OpenQuestion.text([], today: d(12, 28)), "")
+        }
+        // Englisch behält den Monat bei beiden Tagen; ob „Dec 28“ oder „28 Dec“, bestimmt die Region.
+        inLanguage("en") {
+            let a = d(12, 27).dayMonth, b = d(12, 28).dayMonth
+            XCTAssertTrue(a.contains("Dec"), a)
+            XCTAssertEqual(text(27, 28), "Did you still have your period on \(a) and \(b)?")
+        }
+    }
+
+    /// Satz und Datum stehen in derselben Sprache, auch wenn das iPhone eine Sprache spricht, die die App nicht kennt.
+    func testDatesFollowTheLanguageOfTheTexts() {
+        func locale(_ code: String, _ device: String, system: Bool = true) -> Locale {
+            AppLanguageChoice.locale(code: code, isSystem: system, device: Locale(identifier: device))
+        }
+        for device in ["ja_JP", "de_DE", "sv_SE", "en_US"] {
+            for code in AppLanguageChoice.supported {
+                for system in [true, false] {
+                    let l = locale(code, device, system: system)
+                    XCTAssertEqual(l.language.languageCode?.identifier, code, device)
+                    XCTAssertEqual(l.region, Locale(identifier: device).region, "die Region bleibt: \(device)")
+                }
+            }
+        }
+        XCTAssertEqual(locale("de", "de_AT"), Locale(identifier: "de_AT"), "gleiche Sprache: Einstellungen des iPhones gelten")
     }
 
     /// Unter dem Bild steht ein Hinweis; der Rat zur Ärztin kommt darin höchstens einmal vor.
     func testHistoryShowsOneHint() throws {
-        func hint(_ rows: [CycleReport.Row]) -> HistoryText.Hint? {
-            HistoryText.hint(rows, bars: CycleBar.make(rows: rows, today: d(12, 7)))
+        try inLanguage("de") {
+            func hint(_ rows: [CycleReport.Row]) -> HistoryText.Hint? {
+                HistoryText.hint(rows, bars: CycleBar.make(rows: rows, today: d(12, 7)))
+            }
+            let long = try XCTUnwrap(hint(rows([28, 28, 28, 56, 56])))
+            XCTAssertEqual(long.gap?.start, CycleMath.add(-56, to: d(12, 1)), "der jüngste zuerst")
+            XCTAssertEqual(long.text.components(separatedBy: "Frauenärztin").count, 2)
+            XCTAssertFalse(long.text.contains(T("hist.varying.note")))
+            let gap = try XCTUnwrap(hint(rows([28, 28, 28, 28, 56])))
+            XCTAssertEqual(gap.text, T("hist.hint.gap", NoBreak.all(CycleMath.add(-56, to: d(12, 1)).dayMonth), 56))
+            XCTAssertEqual(hint(rows([40, 41, 40])), HistoryText.Hint(text: T("hist.length.note")))
+            XCTAssertEqual(hint(rows([28, 38, 28])), HistoryText.Hint(text: T("hist.varying.note")))
+            XCTAssertNil(hint(rows([28, 29, 28])))
+            // Beantwortet: Der nächste lange Zyklus ist dran, danach bleibt nur der Rat.
+            let p = spans([28, 28, 28, 56, 56], last: d(12, 1))
+            func answered(_ from: [Int]) -> HistoryText.Hint? {
+                let facts = CycleFacts(confirmed: Set(from.map { CycleMath.pairKey(p[$0].start, p[$0 + 1].start) }))
+                return hint(CycleReport.rows(logs: values(p), limit: nil, facts: facts))
+            }
+            XCTAssertEqual(answered([4])?.gap?.start, p[3].start)
+            XCTAssertNil(try XCTUnwrap(answered([3, 4])).gap)
+            XCTAssertEqual(answered([3, 4])?.text.components(separatedBy: "Frauenärztin").count, 2)
         }
-        let long = try XCTUnwrap(hint(rows([28, 28, 28, 56, 56])))
-        XCTAssertEqual(long.gap?.start, CycleMath.add(-56, to: d(12, 1)), "der jüngste zuerst")
-        XCTAssertEqual(long.text.components(separatedBy: "Frauenärztin").count, 2)
-        XCTAssertFalse(long.text.contains(T("hist.varying.note")))
-        let gap = try XCTUnwrap(hint(rows([28, 28, 28, 28, 56])))
-        XCTAssertEqual(gap.text, T("hist.hint.gap", NoBreak.all(CycleMath.add(-56, to: d(12, 1)).dayMonth), 56))
-        XCTAssertEqual(hint(rows([40, 41, 40])), HistoryText.Hint(text: T("hist.length.note")))
-        XCTAssertEqual(hint(rows([28, 38, 28])), HistoryText.Hint(text: T("hist.varying.note")))
-        XCTAssertNil(hint(rows([28, 29, 28])))
-        // Beantwortet: Der nächste lange Zyklus ist dran, danach bleibt nur der Rat.
-        let p = spans([28, 28, 28, 56, 56], last: d(12, 1))
-        func answered(_ from: [Int]) -> HistoryText.Hint? {
-            let facts = CycleFacts(confirmed: Set(from.map { CycleMath.pairKey(p[$0].start, p[$0 + 1].start) }))
-            return hint(CycleReport.rows(logs: values(p), limit: nil, facts: facts))
-        }
-        XCTAssertEqual(answered([4])?.gap?.start, p[3].start)
-        XCTAssertNil(try XCTUnwrap(answered([3, 4])).gap)
-        XCTAssertEqual(answered([3, 4])?.text.components(separatedBy: "Frauenärztin").count, 2)
     }
 
     /// Die Zahl an der Linie ist dieselbe wie im Kopf.
@@ -820,11 +858,13 @@ final class NachpruefungRechnenTests: XCTestCase {
 
     /// Vorschau: zwei Zeilen je Zyklus, ohne Trennstellen und ohne wiederholte Spaltennamen.
     func testPreviewLinesAreShort() {
-        var v = values(spans([28, 28], last: d(12, 1)))
-        v.append(DayValue(day: d(12, 6), symptoms: [.insomnia, .headache, .calm]))
-        let line = CycleReport.content(logs: v, limit: nil).lines[0]
-        XCTAssertEqual(line.lengths, T("report.col.cycle") + " " + T("report.running") + NoBreak.dot + T("report.col.period") + " " + line.period)
-        XCTAssertEqual(line.noted, [Symptom.headache.standaloneTitle + ",", "Schlaflosigkeit,", Symptom.calm.standaloneTitle])
+        inLanguage("de") {
+            var v = values(spans([28, 28], last: d(12, 1)))
+            v.append(DayValue(day: d(12, 6), symptoms: [.insomnia, .headache, .calm]))
+            let line = CycleReport.content(logs: v, limit: nil).lines[0]
+            XCTAssertEqual(line.lengths, T("report.col.cycle") + " " + T("report.running") + NoBreak.dot + T("report.col.period") + " " + line.period)
+            XCTAssertEqual(line.noted, [Symptom.headache.standaloneTitle + ",", "Schlaflosigkeit,", Symptom.calm.standaloneTitle])
+        }
     }
 
     /// Die Spalte „Beschwerden“ enthält nur Beschwerden: weder Notizen noch Wohlbefinden.

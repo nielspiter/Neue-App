@@ -795,9 +795,13 @@ final class RechnenTests: XCTestCase {
 
     /// Der neutrale Text auf dem Sperrbildschirm verrät nichts.
     func testNeutralNotificationsNameNothingPrivate() {
-        for word in ["Periode", "Pille", "fruchtbar"] {
-            XCTAssertFalse(T("rem.neutral.body").contains(word))
-            XCTAssertFalse(T("rem.neutral.daily").contains(word))
+        for (code, words) in [("de", ["Periode", "Pille", "fruchtbar"]), ("en", ["period", "pill", "fertile"])] {
+            inLanguage(code) {
+                for word in words {
+                    XCTAssertFalse(T("rem.neutral.body").localizedCaseInsensitiveContains(word), code)
+                    XCTAssertFalse(T("rem.neutral.daily").localizedCaseInsensitiveContains(word), code)
+                }
+            }
         }
     }
 }

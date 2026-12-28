@@ -41,10 +41,13 @@ enum AppLanguageChoice: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Locale für Zahlen und Datum in der gewählten Sprache (Region des iPhones bleibt erhalten).
-    static var locale: Locale {
-        if current == .system { return .current }
-        let region = Locale.current.region?.identifier
-        return Locale(identifier: region.map { "\(resolvedCode)_\($0)" } ?? resolvedCode)
+    static var locale: Locale { locale(code: resolvedCode, isSystem: current == .system, device: .current) }
+
+    /// Datum und Satz immer in derselben Sprache: Kennt die App die Sprache des iPhones nicht, sind ihre Texte englisch;
+    /// das Datum richtet sich dann ebenfalls danach und nicht nach dem iPhone.
+    static func locale(code: String, isSystem: Bool, device: Locale) -> Locale {
+        if isSystem, device.language.languageCode?.identifier == code { return device }
+        return Locale(identifier: device.region.map { "\(code)_\($0.identifier)" } ?? code)
     }
 }
 
