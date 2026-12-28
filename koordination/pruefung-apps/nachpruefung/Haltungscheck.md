@@ -258,3 +258,51 @@ Geänderte Ansichten auf Typ- und Übersetzungsfehler gelesen: keiner gefunden. 
 Lauf 52207481544 (`d5826c00`, App-Ordner gleich wie `d16f93182`): Übersetzungen und Proxy grün, der App-Bau wartete beim letzten Nachsehen noch. Lauf 52204353583 ist abgebrochen, bevor der Bau begann. **Ob die App baut und die Tests grün sind, ist weiter offen.**
 
 Nicht prüfbar: echte Videos, die neuen Fenster, Aussehen (wartet auf Fotos).
+
+# 28.12., Funktion nach Runde 3
+
+Stand `f78222829` gegen `d16f93182`. Mit eigenem Rechenprogramm geprüft (nicht mit den Tests des Bauers), 200 bis 1.000 gerechnete Videos je Fall. Echte Videos gibt es nicht.
+
+**Urteil: Funktion bestanden, soweit unter Linux prüfbar. N8, K16 und K17 sind behoben. Kein neuer schwerer oder mittlerer Mangel, zwei kleine (K18, K19).** Offen bleibt, ob die App baut.
+
+## 1. Die drei Punkte
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N8 | bestanden | `Video.swift`, `sinks` und `isInPose`. Kniebeuge Knie 110 bis 125 und Ausfallschritt vorn 110 bis 120 mit je fünf Haltungen, hinteres Bein 105 bis 135: überall 0 % nicht beurteilt, 0 % falsch, mit und ohne Gang (Lauf 2: bis 100 % nicht beurteilt). Nur zwei oder drei flache Wiederholungen (Knie 118): höchstens 3 % nicht beurteilt, vorher 94 bis 99 % |
+| K16 | bestanden | `Lift.isCommonWithoutWeight`: gemerkt wird nur noch bei fünf Übungen, alle fünf gibt es in der Bibliothek. Goblet-Kniebeuge, Bizepscurl, Kurzhantel-Bankdrücken und Kniebeuge fragen in jedem Training wieder, je Übung einmal |
+| K17 | bestanden | `MotionRules.shownReps`, einzige Anzeige in `VideoReportView.facts`. Beim Kreuzheben steht keine Zahl mehr da, sonst unverändert |
+
+**Gehen wird durch N8 nicht zur Übung:** Nur Gang, auch auf die Kamera zu oder von ihr weg, wird bei gewöhnlicher Erkennung in höchstens 1 % beurteilt. Bei sehr schlechter Erkennung steigt es bei Kniebeuge und Ausfallschritt von 8 bis 10 auf 16 bis 18 %. Das betrifft nur Videos ganz ohne Übung. Klein, nichts zu tun.
+
+## 2. Kreuzheben ab 65 Grad Knie
+
+- **Bücken zum iPhone:** Beim Starten und Stoppen zählt es in der Regel nicht, weil davor oder danach kein Stehen im Bild ist. Bückt sich jemand mitten im Video ganz hinunter und wieder hoch, zählt das jetzt mit, wenn die Knie dabei etwa 65 bis 85 Grad haben. Eine tiefe Hocke (55 Grad) zählt weiter nicht, Bücken mit 100 Grad zählte schon vorher.
+- **Folge:** Ab drei Hebungen praktisch keine. Beurteilt wird die mittlere Wiederholung, und die ist echt. Nur wenn das Bücken so häufig ist wie die Hebungen, kann es selbst beurteilt werden (K18).
+- **Gewicht aufnehmen und ablegen:** Das erste Bücken zur Stange zählt wie bisher als Wiederholung. Es hat dieselbe Haltung, das Urteil bleibt richtig.
+- **1 und 2 schwere Hebungen** mit 0, 2 und 4,5 Sekunden Gang davor und 3 danach: 0 % nicht beurteilt, 0 % falsch.
+- **Halbe Hebung, steife Beine, zu tiefe Hocke:** werden beurteilt. Mit 2 und 5 Hebungen höchstens 3 % nicht beurteilt. Eine einzelne halbe Hebung mit fast aufrechtem Rumpf 14 %.
+
+**Überkopfdrücken ab 75 Grad:** keine Verschlechterung. Hantel holen, Arm zum iPhone strecken, Arme lockern: mit 2, 3 und 5 Wiederholungen höchstens 1 % falsch, gleich wie vorher. Eine einzelne Wiederholung wird wie gewollt nicht beurteilt.
+
+## 3. Neue Mängel, beide klein
+
+### K18, klein: Zweimal in die Hocke und nur ein bis zwei Hebungen
+- **Ablauf:** Zweimal ganz bücken und aufstehen, im Bild, Knie 70 bis 80 Grad (etwa Scheiben auflegen), dann nur ein oder zwei Hebungen. Beurteilt wird oft die Hocke: „Knie zu stark gebeugt“ oder „Rumpf zu aufrecht“, obwohl die Hebung stimmt. Gerechnet bis 1,6 falsche Hinweise je Video, Lauf 2 fast keine.
+- **Häufigkeit:** selten. Mit steifen Beinen beim Bücken gab es denselben Fehler schon vorher.
+- **Lösung:** keine Änderung an der 65 nötig, sie hilft bei der zu tiefen Hocke. An echten Videos prüfen.
+
+### K19, klein: Einzelne schwere Hebung und stark vorgebeugtes Gehen
+- **Ablauf:** Eine Hebung, davor und danach Gang mit durchgehend etwa 15 bis 20 Grad geneigtem Rumpf. Die Schritte gelten als halbe Hebungen: in 61 bis 100 % der beurteilten Videos falscher Winkel, in Lauf 2 höchstens 3 %. Bei zwei oder fünf Hebungen bis 40 % nicht beurteilt, aber fast nie falsch.
+- **Häufigkeit:** selten. Bei gewöhnlichem Gang (bis etwa 10 Grad zusätzlich) in jedem Fall 0 %.
+- **Ursache:** `isInPose` lässt die Hüfte bis 150 Grad zu, wenn der Rumpf 18 Grad geneigt ist. Ob er sich erst bei der Bewegung geneigt hat, wird nicht geprüft.
+- **Lösung:** Beim Kreuzheben zusätzlich verlangen, dass der Rumpf im tiefsten Punkt mindestens 12 Grad weiter geneigt ist als zu Beginn der Wiederholung. Nachgerechnet: alle Fälle mit Gang 0 % falsch und 0 % nicht beurteilt, halbe, steife, tiefe und richtige Hebungen unverändert.
+- **Test:** Gang mit 15 und 20 Grad geneigtem Rumpf, 4,5 Sekunden, dann eine und zwei Hebungen: beurteilt wird die Hebung. Dazu die Fehlerreihe unverändert grün.
+
+## 4. Tests, Bau, Ansichten
+
+- Keine Prüfung abgeschwächt. Der alte K14-Test verlangte genau den Fehler N8; der neue `testStepsKeepTheHipsUp` prüft mit Körperpunkten beide Seiten und ist richtig. `testEveryKnownFaultIsNamed` schließt die Lücke, dass bisher nur eine Tiefe je Übung geprüft wurde.
+- Übersetzungen in 8 Sprachen OK, keine neuen Texte. Es verlässt nichts Neues das Gerät. `Equipment.isOptional` ist restlos entfernt. Die geänderte Stelle in `VideoReportView` gelesen, kein Fehler gefunden.
+- Lauf 52209619365 (`c69af22d`, App-Ordner gleich wie `f78222829`): Übersetzungen und Proxy grün, der App-Bau wartete beim letzten Nachsehen noch. **Ob die App baut und die Tests grün sind, ist offen.**
+
+Nicht prüfbar: echte Videos, Oberfläche und Aussehen (wartet auf Fotos).

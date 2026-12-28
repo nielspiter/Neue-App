@@ -282,3 +282,59 @@ Bücher ließen sich nicht wiederholen; die Größen passen zu den beiden Fälle
 
 - Ergebnis von Lauf 52202142180 mit der Übersetzung der Ansichten, Fotos der Motive 29 bis 32.
 - PDF ansehen, Tabelle in Excel und Numbers öffnen, Fahrterkennung auf echter Fahrt.
+
+# 28.12., Funktion nach Lauf 4
+
+**Stand:** 26740986432685d8678446c8d43590e1f2c77862 gegen 6768e5ca2. Geprüft: N3, k10 bis k12, Änderungsprotokoll, alte Daten und neue Fehler, am Quelltext und mit Swift für Linux.
+**GitHub-Lauf 52208532113:** Übersetzungen und Proxy grün, „App bauen (Wegbuch)“ beim Schreiben noch ohne Ergebnis. Die Ansichten aus Lauf 2 bis 4 sind also weiter nicht auf einem Mac übersetzt.
+
+**Urteil: noch nicht bestanden, knapp.** N3 ist bis 2 Prozent Messfehler behoben, k12 auch, k10 und k11 bis auf kleine Reste. Neu ist ein mittlerer Mangel (N4): Die App nennt einen Monat „lückenlos“, obwohl ihr eigenes PDF einen Unterschied zum Tacho nennt. Er entstand durch die Lösung, die diese Nachprüfung selbst empfohlen hatte. Die Änderung ist klein.
+
+## 1. N3 mit eigenen Jahresbüchern
+
+96 Bücher zu 360 Tagen, Startzahl zufällig (3 bis 180.000), abgelesen alle 3, 7, 28 oder 90 Tage, Standort misst 0 bis 3 Prozent zu wenig, zu viel oder wechselnd, fehlende Fahrten 5 bis 300 km. Gezählt je Abschnitt zwischen zwei abgelesenen Ständen, nachdem alle Stände ergänzt sind.
+
+| Abschnitte | Messfehler 0 bis 2 Prozent | Messfehler 3 Prozent |
+|---|---|---|
+| Keine Fahrt fehlt | **0 falsche Lücken** in 1.967 | 108 falsche Lücken in 659, zusammen 2.226 km; fast alle, wenn der Standort durchgehend zu wenig misst (102 von 213) |
+| Es fehlt mehr als das Doppelte der Grenze | **1.283 von 1.283** als Lücke gezeigt | 419 von 426 |
+| Es fehlt das Ein- bis Zweifache der Grenze | 61 von 89 | 18 von 31 |
+| Es fehlt weniger als die Grenze | 10 von 63 | 9 von 18 |
+
+- Grenze = 1 km und 2 Prozent der Kilometer seit dem letzten Ablesen: rund 21 km bei 1.000 km, rund 100 km bei 5.000 km. Wer nur im Quartal abliest, kann eine fehlende Fahrt von 100 km und mehr nicht als Lücke sehen.
+- Was nicht als Lücke gilt, steht fast immer als „Unterschied zum Tacho“ in PDF und Tabelle. Nur wenn der Standort zu viel misst, heben sich beide auf (7 Abschnitte unter 1 km). Das kann keine App unterscheiden.
+- Die Summe stimmte mit dem Tacho überein. Ausnahme: 11 von 288 Berichten, wenn die Stände vor dem Ablesen gerechnet wurden und der Standort zu viel misst; dann meldet die Prüfliste „Tachostände passen nicht“. Das war vor Lauf 4 ebenso.
+
+## 2. Die anderen Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| k10 Umbuchen und Löschen | bestanden mit Rest k13 | 120 eigene Bücher, 1.520 Schritte: Lücken wachsen nicht mehr, jede geänderte Fahrt hat ihre Protokollzeile, Kette gültig. Rückgängig durch Löschen stellt die alten Stände wieder her |
+| k11 Summe der Unterschiede | bestanden mit Rest N4, k14 | 0,9 km am Tag: 324 km im Jahr, jetzt ein Punkt in der Prüfliste |
+| k12 gemessen 100, Tacho 90 | bestanden | Hinweis bleibt nach „Übernehmen“, mit beiden Zahlen |
+| Zusammenlegen, alte Daten | bestanden | Stände schließen an; Fahrten ohne das neue Feld bleiben lesbar |
+| Alte Tests | nicht aufgeweicht | nur der neue Pflichtwert `trips`; der Zufallstest füllt Lücken jetzt über `closingGap` |
+| Alle Tests unter Linux | 160 von 161 | Berlin, New York, Indien; rot nur `testPdfContainsData` (Ersatz ohne PDF). „Übersetzungen OK“ |
+| Ansichten seit Lauf 2 | kein Fehler gefunden | gelesen und auf Schreibfehler geprüft (`-parse`); Typen prüft erst der Mac |
+
+## 3. Mittlerer Mangel
+
+**N4: „lückenlos im Dezember“, obwohl Kilometer fehlen.**
+
+- **Häufigkeit:** Alltag. Kurze vergessene Fahrten sind die häufigsten, und wer monatlich abliest, liegt damit unter der Grenze.
+- **Ablauf, nachgerechnet:** 30 Fahrten zu 33 km, eine Fahrt von 20 km fehlt, Tacho zeigt 1.010 km. Alle Stände ergänzt. Eingang: „lückenlos im Dezember“. Bericht: „Keine Angaben offen“, darüber nur „im Buch, von 1.010 km gefahren“. PDF und Tabelle: „Unterschied zum Tacho +20 km“. Lauf 3 zeigte hier noch eine Lücke.
+- **Auch mit Prüfpunkt:** Alle 6 Tage abgelesen, je 5 km fehlen: Die Prüfliste nennt +25 km, der Eingang sagt trotzdem „lückenlos“.
+- **Folge:** falsche Aussage zu genau der Eigenschaft, auf die das Finanzamt achtet. Den Unterschied sieht der Nutzer erst im PDF.
+- **Lösung:** „lückenlos“ nur, wenn im Monat kein Unterschied ab 1 km steht (`Rules.bookMonth`). Im Bericht unter der Summe eine ruhige Zeile „Unterschied zum Tacho +20 km“, ohne sie als offene Aufgabe zu zählen.
+- **Test:** 30 mal 33 km bei 1.010 km: nicht lückenlos, Zeile +20 km. Bei 990 km lückenlos, keine Zeile.
+
+## 4. Kleine Mängel
+
+| Nr. | Was | Lösung und Test |
+|---|---|---|
+| k13 | Ein bestätigter Stand kann sich ändern. Fahrt A 1.000 bis 1.020, B 1.020 bis 1.050, Stand 1.020 mit „am Tacho nachgesehen“ bestätigt; eine Fahrt von 12 km dazwischen umgebucht: B beginnt danach bei 1.032 „gerechnet“. ANNAHMEN A12 sagt „abgelesene ändern sich nie“. Selten, steht im Protokoll | In `movable` die Regel `follows` nicht auf bestätigte Beginne anwenden. Test mit genau diesem Ablauf |
+| k14 | „Summe der Unterschiede prüfen“ führt zu „Fahrten“, dort steht von den Unterschieden nichts | Unterschiede ab 1 km im Monat als ruhige Zeile zeigen |
+| k15 | Misst der Standort 3 Prozent zu wenig, entstehen weiter falsche Lücken (rund jeder zweite Abschnitt). Eine höhere Grenze würde mehr echte Lücken verdecken | Grenze lassen, Text bei Lücken knapp darüber vorsichtiger: „vielleicht Messfehler“. Test mit 2,5 und 3 Prozent |
+
+**Verlorene Funktionen:** keine.
+**Nicht prüfbar:** Übersetzung der Ansichten, Bedienung und echtes PDF (kein Mac).
