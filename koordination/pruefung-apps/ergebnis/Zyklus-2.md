@@ -106,3 +106,19 @@ Bau und Tests mit Xcode, Fotos, Prüfung am Gerät; ob Motiv 42 den Auswahldialo
 
 ## Offen
 Bau und Tests mit Xcode, Fotos, Laufzeit der Tests auf dem Mac, Prüfung am Gerät, Marke, Anschrift, Ja des Inhabers zu den fruchtbaren Tagen.
+
+# Nachtrag Lauf 5 (28.12.)
+
+**Stand:** App-Zweig `7b366b8df8c635f3d3c8827e1790e36b245918a5`, Prüfzweig `claude/pruef-zyklus4` `72d6c4782ad430765cdaeaab92ebb70f8ff095dc`, nur Prüflauf 52279089731 (wartet, Ergebnis offen). Fotosatz 52263557454 läuft weiter auf dem Stand von Lauf 4; sichtbar hat sich für die acht Sprachen seither nichts geändert.
+
+## Roter Prüflauf 52262932720 (App übersetzt, 154 von 157 Tests grün)
+- **Ursache aller sechs Meldungen: der Test, nicht die App.** Der Mac der Prüfläufe ist englisch, die Tests suchten deutsche Wörter. Auch `testHistoryShowsOneHint`: Er zählt „Frauenärztin“, im englischen Text steht „gynaecologist“. Kein Datums- oder Zeitzonenfehler, alle Daten sind fest. Unter Linux mit Englisch genau so nachgestellt.
+- **Behoben:** Die drei Tests geben Deutsch vor (`inLanguage`), Erwartungen unverändert oder strenger: „28. Dez.“ steht jetzt fest im Test; dazu ein englischer Fall.
+- **Übrige Tests durchgesehen:** `testNeutralNotificationsNameNothingPrivate` suchte auf dem englischen Mac deutsche Wörter in englischem Text und konnte dort nie anschlagen. Prüft jetzt Deutsch und Englisch, auch kleingeschrieben. Sonst kein Fall: Die anderen vergleichen mit `T()`.
+
+## Mischung in der App: ja, ein Fall, behoben
+- Eingestellt „Wie das iPhone“ und das iPhone in einer Sprache, die die App nicht kennt (etwa Schwedisch): Die Sätze sind englisch, Datum und Zahlen richteten sich nach dem iPhone. Jetzt immer die Sprache der Texte, die Region bleibt (`AppLanguageChoice.locale`, Test `testDatesFollowTheLanguageOfTheTexts`). Mit der alten Regel schlägt er an.
+- Andere Region als Sprache (Deutsch in den USA) mischte nicht.
+
+## Belege
+Linux: 144 Tests, 0 Fehler, je einmal auf Deutsch und auf Englisch. Ansichten nicht geändert. Offen: Bau und Tests mit Xcode, Fotos, Prüfung am Gerät.
