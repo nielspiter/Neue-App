@@ -31,6 +31,8 @@ struct CaptureView: View {
     var measuresDepth = false
     /// Eigener Datenschutz-Satz der App; `nil` = allgemeiner Satz des Kerns.
     var privacyText: String?
+    /// Knopf, der das letzte Foto um eine Vierteldrehung dreht.
+    var offersRotation = false
     var onDepth: (DepthReading?) -> Void = { _ in }
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
@@ -55,6 +57,8 @@ struct CaptureView: View {
     @FocusState private var descriptionFocused: Bool
 
     private var maxShots: Int { 1 + extraShots.count }
+    /// Alle Fotos sind da und warten nur noch aufs Drehen (nur mit `offersRotation`).
+    private var isFull: Bool { shots.count >= maxShots }
     /// Das nächste Zusatzfoto, wenn das Hauptfoto schon da ist.
     private var currentExtra: ExtraShot? {
         guard !shots.isEmpty, shots.count - 1 < extraShots.count else { return nil }
@@ -508,6 +512,7 @@ struct CaptureView: View {
     private var bottomControls: some View {
         VStack(spacing: 16) {
             if !shots.isEmpty {
+                if offersRotation { turnPreview }
                 shotStrip
             }
             if showsOptions, hasOptions { optionsPanel }
@@ -518,6 +523,8 @@ struct CaptureView: View {
                         .frame(width: 56, height: 56)
                         .background(Self.control, in: Circle())
                 }
+                .disabled(isFull)
+                .opacity(isFull ? 0.35 : 1)
                 .accessibilityLabel(L("capture.library"))
                 Spacer()
                 Button(action: shoot) {
@@ -527,8 +534,8 @@ struct CaptureView: View {
                             .scaleEffect(isCapturing ? 0.85 : 1)
                     }
                 }
-                .disabled(camera.status != .ready || isCapturing)
-                .opacity(camera.status == .ready || isShotPreview ? 1 : 0.35)
+                .disabled(camera.status != .ready || isCapturing || isFull)
+                .opacity(!isFull && (camera.status == .ready || isShotPreview) ? 1 : 0.35)
                 .accessibilityLabel(L("capture.shutter"))
                 Spacer()
                 if shots.isEmpty {
@@ -673,6 +680,36 @@ struct CaptureView: View {
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
+    /// Das letzte Foto ganz und groß genug, um zu sehen, ob es aufrecht steht, daneben der Knopf zum Drehen.
+    @ViewBuilder
+    private var turnPreview: some View {
+        if let last = shots.last {
+            HStack(alignment: .bottom, spacing: 12) {
+                Image(uiImage: last)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 200, maxHeight: 150)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .accessibilityHidden(true)
+                rotateButton
+            }
+        }
+    }
+
+    private var rotateButton: some View {
+        Button {
+            Haptics.tick()
+            if let last = shots.indices.last { shots[last] = PhotoTurn.quarter(shots[last]) }
+        } label: {
+            Image(systemName: "rotate.right")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(Self.control, in: Circle())
+        }
+        .accessibilityLabel(L("capture.rotate"))
+    }
+
     private func circleButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
@@ -700,17 +737,45 @@ struct CaptureView: View {
         next.append(image)
         let measured = depths + [depth]
         depths = measured
-        if next.count >= maxShots || (analyzesAfterFirstShot && !wantsMoreShots) {
+        // Mit dem Knopf „Drehen“ bleibt auch das letzte mögliche Foto stehen, damit es sich noch drehen lässt.
+        if Self.finishes(count: next.count, max: maxShots, isSingle: analyzesAfterFirstShot && !wantsMoreShots, offersRotation: offersRotation) {
             finish(next, depth: measured.first ?? nil)
         } else {
             withAnimation(.spring) { shots = next }
         }
     }
 
+    /// Geht es nach diesem Foto ohne weiteren Tipp zur Auswertung?
+    static func finishes(count: Int, max: Int, isSingle: Bool, offersRotation: Bool) -> Bool { isSingle || (count >= max && !offersRotation) }
+
     /// Alle Fotos sind da: erst die Messung des Hauptfotos melden, dann die Fotos.
     private func finish(_ images: [UIImage], depth: DepthReading?) {
         onDepth(measuresDepth ? depth : nil)
         onImages(images)
+    }
+}
+
+/// Dreht ein Foto von Hand.
+enum PhotoTurn {
+    /// Eine Vierteldrehung im Uhrzeigersinn. Die Bildpunkte bleiben unverändert, nur die Lage wechselt: Mehrmals drehen kostet keine
+    /// Schärfe. Gedreht gezeichnet wird beim Vorbereiten zum Senden.
+    static func quarter(_ image: UIImage) -> UIImage {
+        guard let cg = image.cgImage else { return image }
+        return UIImage(cgImage: cg, scale: image.scale, orientation: next(image.imageOrientation))
+    }
+
+    static func next(_ orientation: UIImage.Orientation) -> UIImage.Orientation {
+        switch orientation {
+        case .up: return .right
+        case .right: return .down
+        case .down: return .left
+        case .left: return .up
+        case .upMirrored: return .rightMirrored
+        case .rightMirrored: return .downMirrored
+        case .downMirrored: return .leftMirrored
+        case .leftMirrored: return .upMirrored
+        @unknown default: return .right
+        }
     }
 }
 

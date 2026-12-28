@@ -76,6 +76,10 @@ public struct ScanFlowConfig {
     /// Wird aufgerufen, wenn die Foto-Prüfung auf dem iPhone die Seite „zu dunkel / unscharf“ zeigt (mit dem Grund).
     /// Die App kann so z. B. einen Entwurf behalten oder mitzählen. `nil` (Standard) = keine Meldung.
     public var onPhotoIssue: ((PhotoIssue) -> Void)?
+    /// Knopf „Foto drehen“ neben den aufgenommenen Fotos: dreht das letzte um eine Vierteldrehung, vor dem Senden. Für Apps, die Papier
+    /// von oben fotografieren, denn flach gehalten kennt das iPhone seine Lage nicht. Erscheint nur, wenn nach der Aufnahme nicht
+    /// sofort ausgewertet wird. `false` (Standard) = kein Knopf.
+    public var offersRotation: Bool
 
     public init(
         title: String,
@@ -99,7 +103,8 @@ public struct ScanFlowConfig {
         redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] },
         capturePrivacyLine: String? = nil,
-        onPhotoIssue: ((PhotoIssue) -> Void)? = nil
+        onPhotoIssue: ((PhotoIssue) -> Void)? = nil,
+        offersRotation: Bool = false
     ) {
         self.title = title
         self.tips = tips
@@ -123,6 +128,7 @@ public struct ScanFlowConfig {
         self.context = context
         self.capturePrivacyLine = capturePrivacyLine
         self.onPhotoIssue = onPhotoIssue
+        self.offersRotation = offersRotation
     }
 }
 
@@ -403,6 +409,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         alternateEntries: config.alternateEntries,
                         measuresDepth: config.measuresDepth,
                         privacyText: config.capturePrivacyLine,
+                        offersRotation: config.offersRotation,
                         onDepth: { depth = $0 },
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },

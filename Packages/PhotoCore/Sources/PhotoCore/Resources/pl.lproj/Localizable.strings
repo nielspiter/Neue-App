@@ -109,6 +109,7 @@
 "capture.loadFailed" = "Nie udało się wczytać tego zdjęcia. Wybierz inne.";
 "capture.analyze" = "Analizuj teraz";
 "capture.analyzeNow" = "Analizuj";
+"capture.rotate" = "Obróć zdjęcie";
 "capture.removeShot" = "Usuń zdjęcie %d";
 "discovery.cancel" = "Anuluj";
 "paywall.col.free" = "Za darmo";

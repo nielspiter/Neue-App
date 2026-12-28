@@ -7,12 +7,15 @@ enum CaptureRotation {
     /// - Parameters:
     ///   - horizon: Winkel, bei dem der Horizont im Foto waagerecht steht (`RotationCoordinator`), `nil` = unbekannt.
     ///   - usual: Winkel, mit dem die Kamera ohne Zutun aufnimmt.
+    ///   - isFront: Frontkamera. Auf dem iPhone bleibt sie immer beim üblichen Winkel: Ihr Sensor sitzt je nach Modell anders, und
+    ///     der gemeldete Winkel sagt deshalb nichts Sicheres darüber, wie das Gerät gehalten wird.
     ///   - keepsPortrait: Messung der Entfernung läuft mit; sie rechnet auf dem iPhone mit dem Hochformat.
     /// - Returns: Auf dem iPad immer die Lage des Geräts. Auf dem iPhone nur, wenn es quer gehalten wird; aufrecht (und auf dem Kopf)
     ///   bleibt die Aufnahme, wie sie war.
-    static func angle(horizon: CGFloat?, usual: CGFloat, isPad: Bool, keepsPortrait: Bool = false) -> CGFloat {
+    static func angle(horizon: CGFloat?, usual: CGFloat, isPad: Bool, isFront: Bool, keepsPortrait: Bool = false) -> CGFloat {
         guard let horizon, horizon.isFinite else { return usual }
         if isPad { return horizon }
+        if isFront { return usual }
         let isSideways = abs(horizon.truncatingRemainder(dividingBy: 180)) < 1
         return isSideways && !keepsPortrait ? horizon : usual
     }
@@ -42,7 +45,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     var wantsFront = false
 
     // Drehung: Auf dem iPad folgen Vorschau und Foto der Lage des Geräts, sonst stünden sie im Querformat seitlich. Auf dem
-    // iPhone laufen die Apps im Hochformat, die Vorschau bleibt, wie sie ist; nur ein quer aufgenommenes Foto wird gedreht.
+    // iPhone laufen die Apps im Hochformat, die Vorschau bleibt, wie sie ist; nur ein quer aufgenommenes Foto der Rückkamera wird gedreht.
     private let followsRotation = UITraitCollection.current.userInterfaceIdiom == .pad
     private weak var previewLayer: AVCaptureVideoPreviewLayer?
     private var rotation: AVCaptureDevice.RotationCoordinator?
@@ -257,6 +260,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
             if let connection = self.output.connection(with: .video) {
                 let angle = CaptureRotation.angle(horizon: self.rotation?.videoRotationAngleForHorizonLevelCapture,
                                                   usual: self.usualAngle ?? connection.videoRotationAngle, isPad: self.followsRotation,
+                                                  isFront: self.device?.position != .back,
                                                   keepsPortrait: self.output.isDepthDataDeliveryEnabled)
                 if angle != connection.videoRotationAngle, connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
             }
