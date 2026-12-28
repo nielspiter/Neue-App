@@ -99,10 +99,28 @@ enum ReportBuilder {
         if facts.conflicts.contains(trip.id) { result.append(T("trip.conflict")) }
         if facts.overlaps.contains(trip.id) { result.append(T("trip.overlap")) }
         if facts.deviations.contains(trip.id) { result.append(T("trip.deviation")) }
-        if trip.hasEstimatedOdo { result.append(T("trip.estimated")) }
+        if [trip.odoStart, trip.odoEnd].contains(where: { $0.map { facts.estimated.contains($0) } ?? false }) {
+            result.append(T("trip.estimated"))
+        }
         if let km = trip.bridgedKm { result.append(T("trip.bridged", km.kmShort)) }
+        if let km = trip.unseenKm { result.append(T("trip.unseen.short", km.kmShort)) }
+        if let km = trip.skippedKm { result.append(T("trip.skipped", km.kmShort)) }
         return result
     }
+
+    /// Was an einer Lücke steht: nichts im Buch, oder nur ein Teil davon in Fahrten ohne Tachostand.
+    static func gapText(_ gap: OdometerGap) -> String {
+        gap.inTrips > 0 ? T("gap.partly", gap.total.kmShort, gap.inTrips.kmShort) : T("csv.gap.remark")
+    }
+
+    /// Unterschied zwischen Tacho und Fahrten in Worten, für App, PDF und Tabelle.
+    static func differenceText(_ span: StandSpan) -> String {
+        if span.isDoubled { return T("difference.doubled", span.gap.inTrips.kmShort) }
+        return T("difference.text", span.gap.fromKm.odo, span.gap.toKm.odo, span.gap.total.kmShort, span.gap.inTrips.kmShort)
+    }
+
+    /// Kilometer mit Vorzeichen.
+    static func signed(_ km: Double) -> String { (km < 0 ? "−" : "+") + abs(km).km }
 
     /// Beginn und Ende, wie die Uhr vor Ort sie gezeigt hat; das Enddatum nur, wenn es ein anderer Tag ist.
     static func timeText(_ trip: Trip, calendar: Calendar = .current) -> String {
@@ -124,34 +142,45 @@ enum ReportBuilder {
         let check: TaxCheck = facts.check
         func counted(_ km: Double, _ count: Int) -> String { count == 0 ? "–" : km.km + " km (\(count))" }
         let plate: String = vehicle.plate.trimmed.isEmpty ? T("report.plate.missing") : vehicle.plate.trimmed
-        return [
+        func stand(_ value: Double?) -> String {
+            guard let value else { return "–" }
+            return facts.estimated.contains(value) ? T("odo.calculated", value.odo + " km") : value.odo + " km"
+        }
+        var result: [(String, String)] = [
             (T("report.vehicle"), [vehicle.name, plate].filter { !$0.isEmpty }.joined(separator: " · ")),
             (T("report.period"), period.title),
             (T("report.zone"), zones(facts.trips).joined(separator: ", ")),
-            (T("report.odoFirst"), range.start.map { $0.odo + " km" } ?? "–"),
-            (T("report.odoLast"), range.end.map { $0.odo + " km" } ?? "–"),
+            (T("report.odoFirst"), stand(range.start)),
+            (T("report.odoLast"), stand(range.end)),
             (T("purpose.business"), sum.booked[.business, default: 0].km + " km"),
             (T("purpose.commute"), sum.booked[.commute, default: 0].km + " km"),
             (T("purpose.privat"), sum.booked[.privat, default: 0].km + " km"),
             (T("report.total"), sum.inBook.km + " km"),
             (T("report.incomplete"), counted(check.incompleteKm, check.incomplete)),
             (T("report.open"), counted(check.unsortedKm, check.unsorted)),
-            (T("report.missingKm"), counted(check.gapKm, check.gaps)),
-            (T("report.drivenAll"), sum.driven.km + " km")
+            (T("report.missingKm"), counted(check.gapKm, check.gaps))
         ]
+        if abs(sum.difference) >= 0.05 { result.append((T("report.difference"), signed(sum.difference) + " km")) }
+        result.append((T("report.drivenAll"), sum.driven.km + " km"))
+        // Reicht die Strecke zwischen zwei Ständen über die Grenze des Zeitraums, passen Stände und Summe nur hiermit zusammen.
+        if facts.earlierKm > 0 { result.append((T("report.earlierKm"), facts.earlierKm.km + " km")) }
+        if facts.looseKm > 0 { result.append((T("report.looseKm"), facts.looseKm.km + " km")) }
+        return result
     }
 
     @MainActor
     static func pdf(store: LogbookStore, vehicle: Vehicle, period: Period) -> Data {
         let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval)
+        // Gerechnete Stände sind schon in der Spalte zu erkennen, nicht nur am Vermerk.
+        func stand(_ value: Double?) -> String { value.map { (facts.estimated.contains($0) ? "≈ " : "") + $0.odo } ?? "–" }
         let severalZones: Bool = zones(facts.trips).count > 1
         let rows = facts.trips.map { trip -> [String] in
             let details: [String] = [purposeText(trip), trip.reason, trip.partner, trip.detour] + remarks(trip, facts: facts)
             return [
                 timeText(trip) + (severalZones ? " (" + trip.zone.identifier + ")" : ""),
                 [trip.from, trip.to].filter { !$0.isEmpty }.joined(separator: " → "),
-                trip.odoStart?.odo ?? "–",
-                trip.odoEnd?.odo ?? "–",
+                stand(trip.odoStart),
+                stand(trip.odoEnd),
                 trip.distance.km,
                 details.filter { !$0.isEmpty }.joined(separator: " · ")
             ]
@@ -173,8 +202,17 @@ enum ReportBuilder {
             blocks.append(.heading(T("report.gaps")))
             blocks.append(.table(ReportTable(columns: [
                 .init(T("report.col.odoStart"), alignment: .right), .init(T("report.col.odoEnd"), alignment: .right),
-                .init(T("report.col.km"), alignment: .right)
-            ], rows: facts.gaps.map { [$0.fromKm.odo, $0.toKm.odo, $0.km.km] })))
+                .init(T("report.col.km"), alignment: .right), .init(T("csv.remark"), share: 3)
+            ], rows: facts.gaps.map { [stand($0.fromKm), stand($0.toKm), $0.km.km, gapText($0)] })))
+        }
+        let differences: [StandSpan] = facts.differences.filter { abs($0.difference) >= 0.05 }
+        if !differences.isEmpty {
+            blocks.append(.heading(T("report.difference")))
+            blocks.append(.table(ReportTable(columns: [
+                .init(T("report.col.date")), .init(T("csv.remark"), share: 4), .init(T("report.col.km"), alignment: .right)
+            ], rows: differences.map {
+                [Date(timeIntervalSince1970: $0.gap.toTime).dayYear, differenceText($0), signed($0.difference)]
+            })))
         }
         if !facts.readingConflicts.isEmpty {
             blocks.append(.heading(T("report.conflicts")))
@@ -283,11 +321,20 @@ enum ReportBuilder {
                 return line([(day.string(from: next?.localStart(in: timeZone) ?? date), false), ("", false), ("", false), ("", false),
                              ("", false), (car, false), ("", false), ("", false), (stand(gap.fromKm), true), (stand(gap.toKm), true),
                              (style.number(gap.km), true), (T("csv.gap"), false), ("", false), ("", false), ("", false), ("", false),
-                             (T("csv.gap.remark"), false)])
+                             (gapText(gap), false)])
             }
         }
+        // Unterschiede zum Tacho als eigene Zeilen, damit die Summe der Kilometerspalte stimmt.
+        let rest: [String] = facts.differences.filter { abs($0.difference) >= 0.05 }.map { span in
+            let next: Trip? = facts.trips.first { $0.id == span.gap.beforeTripID }
+            let date: Date = next?.localStart(in: timeZone) ?? Date(timeIntervalSince1970: span.gap.toTime)
+            return line([(day.string(from: date), false), ("", false), ("", false), ("", false), ("", false), (car, false), ("", false),
+                         ("", false), (span.isDoubled ? "" : stand(span.gap.fromKm), true), (span.isDoubled ? "" : stand(span.gap.toKm), true),
+                         (style.number(span.difference), true), (T("report.difference"), false), ("", false), ("", false), ("", false),
+                         ("", false), (differenceText(span), false)])
+        }
         let header: String = tableColumns.map { field(T($0)) }.joined(separator: style.separator)
-        return ([header] + lines).joined(separator: "\n")
+        return ([header] + lines + rest).joined(separator: "\n")
     }
 
     /// CSV-Datei mit Kennzeichen für UTF-8 am Anfang, damit Excel Umlaute richtig zeigt.

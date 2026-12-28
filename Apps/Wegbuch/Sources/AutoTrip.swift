@@ -182,7 +182,8 @@ struct DriveDetector: Codable, Equatable, Sendable {
             if dt > Self.bridgeSeconds && step >= Self.bridgeMeters { drive.bridgedMeters = (drive.bridgedMeters ?? 0) + step }
             drive.end = point
             current = drive
-            if speed >= settings.movingSpeed && inCar(at: point.time) {
+            // Meldet der Sensor in voller Fahrt kurz etwas anderes, zählt das Tempo: Mit über 30 km/h geht niemand zu Fuß.
+            if speed >= settings.movingSpeed && (inCar(at: point.time) || speed >= Self.fastSpeed) {
                 lastMoving = point
                 movingMeters = drive.meters
             }

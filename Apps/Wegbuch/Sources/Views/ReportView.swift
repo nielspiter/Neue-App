@@ -254,7 +254,7 @@ struct ReportView: View {
             if check.gaps > 0 {
                 WegRow(TN("report.needs.gaps", check.gaps), value: T("report.km", check.gapKm.kmShort), mark: .hole) {
                     // Eine einzige Lücke gleich schließen, sonst in „Fahrten“ auswählen.
-                    if gaps.count == 1, let gap = gaps.first { sheet = .fillGap(gap.fromKm, gap.toKm) } else { openTab("trips") }
+                    if gaps.count == 1, let gap = gaps.first { sheet = .closing(gap, trips: store.trips) } else { openTab("trips") }
                 }
             }
             if check.conflicts > 0 {
@@ -262,6 +262,9 @@ struct ReportView: View {
             }
             if check.overlaps > 0 {
                 WegRow(TN("report.needs.overlaps", check.overlaps), mark: .open) { openTab("trips") }
+            }
+            if check.deviations > 0 {
+                WegRow(TN("report.needs.deviations", check.deviations), mark: .open) { openTab("trips") }
             }
             if check.plateMissing {
                 WegRow(T("report.needs.plate"), mark: .open) { openTab("more") }

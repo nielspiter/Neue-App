@@ -34,8 +34,8 @@ enum ChangeLog {
         add("field.end", moment(old.localEnd), moment(new.localEnd))
         add("field.from", old.from.trimmed, new.from.trimmed)
         add("field.to", old.to.trimmed, new.to.trimmed)
-        add("field.odoStart", old.odoStart?.kmShort ?? "", new.odoStart?.kmShort ?? "")
-        add("field.odoEnd", old.odoEnd?.kmShort ?? "", new.odoEnd?.kmShort ?? "")
+        add("field.odoStart", stand(old.odoStart, old.startIsEstimated), stand(new.odoStart, new.startIsEstimated))
+        add("field.odoEnd", stand(old.odoEnd, old.endIsEstimated), stand(new.odoEnd, new.endIsEstimated))
         if new.odoStart == nil || new.odoEnd == nil || old.odoStart == nil || old.odoEnd == nil {
             add("field.km", old.distance.km, new.distance.km)
         }
@@ -115,6 +115,12 @@ enum ChangeLog {
 
     static func item(_ entry: SealedEntry) -> BookItem? {
         try? JSONDecoder().decode(BookItem.self, from: entry.payload)
+    }
+
+    /// Tachostand; ein gerechneter steht als solcher da, damit auch seine Bestätigung im Protokoll zu sehen ist.
+    private static func stand(_ value: Double?, _ isEstimated: Bool) -> String {
+        guard let value else { return "" }
+        return isEstimated ? T("odo.calculated", value.kmShort) : value.kmShort
     }
 
     private static func purpose(_ trip: Trip) -> String {

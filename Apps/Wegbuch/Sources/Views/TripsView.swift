@@ -22,7 +22,9 @@ struct TripsView: View {
         let selected = month.flatMap { m in months.first { $0 == m } } ?? months.last ?? Self.startOfMonth(WegClock.now)
         let list = sorted(all.filter { Self.startOfMonth($0.localStart) == selected })
         let interval = Calendar.current.dateInterval(of: .month, for: selected) ?? DateInterval(start: selected, duration: 0)
-        let gaps = Rules.gaps(all, readings: readings, vehicleID: vehicleID, in: interval)
+        let spans = Rules.spans(all, readings: readings, vehicleID: vehicleID, in: interval)
+        let gaps = spans.filter(\.isGap).map(\.gap)
+        let deviations = spans.filter(\.isDeviation)
         let conflicts = Rules.odoConflicts(all, readings: readings, vehicleID: vehicleID)
         let overlaps = Rules.overlapping(all, vehicleID: vehicleID)
         let misread = Rules.readingConflicts(all, readings: readings, vehicleID: vehicleID)
@@ -33,10 +35,13 @@ struct TripsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         vehicleSwitch
-                        if !list.isEmpty || !gaps.isEmpty { sums(RoadSum(list, gaps: gaps)).padding(.top, 16) }
+                        if !list.isEmpty || !gaps.isEmpty { sums(RoadSum(list, gaps: gaps, differences: spans)).padding(.top, 16) }
                         ForEach(misread, id: \.time) { reading in
                             WegWarning(T("report.conflict.reading", reading.value.odo, Date(timeIntervalSince1970: reading.time).dayYear))
                                 .padding(.top, 12)
+                        }
+                        ForEach(deviations, id: \.gap.toTime) { span in
+                            WegWarning(ReportBuilder.differenceText(span)).padding(.top, 12)
                         }
                         if let problem = store.chainProblem {
                             Text(chainText(problem)).weg(.bodyStrong).foregroundStyle(W.danger)
@@ -311,15 +316,16 @@ struct TripsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
                     Text(T("range", gap.fromKm.odo, gap.toKm.odo)).weg(.note).foregroundStyle(W.mute)
+                    if gap.inTrips > 0 { Text(ReportBuilder.gapText(gap)).weg(.note).foregroundStyle(W.mute) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-                Button(T("gap.fill")) { sheet = .fillGap(gap.fromKm, gap.toKm) }
+                Button(Sheet.closingTitle(gap)) { sheet = .closing(gap, trips: store.trips) }
                     .buttonStyle(WegSmallButtonStyle(ink: W.acText))
                     .lineLimit(1)
                     .fixedSize()
-                    .accessibilityHint(T("gap.hint"))
+                    .accessibilityHint(gap.tripIDs.isEmpty ? T("gap.hint") : "")
             }
         }
     }
@@ -374,6 +380,8 @@ struct TripDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let tripID: UUID
     @Binding var sheet: Sheet?
+    /// Gerechneter Stand, der gerade als abgelesen bestätigt wird.
+    @State private var confirming: Double?
 
     var body: some View {
         if let trip = store.trips.first(where: { $0.id == tripID }) {
@@ -427,6 +435,7 @@ struct TripDetailView: View {
             if !trip.deleted && conflict { WegWarning(T("trip.conflict")).padding(.vertical, 8) }
             if !trip.deleted && Rules.classifiedLate(trip) { Text(T("trip.late")).wegNote().padding(.vertical, 6) }
             TripDoubts(trip: trip)
+            if !trip.deleted { confirmStands(trip) }
             if byLocation { WegLine(T("field.km.gps"), TripText.km(trip)) }
             WegLine(T("field.purpose"), trip.deleted ? T("trip.deleted") : trip.purpose.map { T($0.titleKey) } ?? T("report.open"))
             Group {
@@ -438,6 +447,25 @@ struct TripDetailView: View {
             if let zone = trip.timeZone, zone != TimeZone.current.identifier { WegLine(T("report.zone"), zone) }
             if store.vehicles.count > 1 { WegLine(T("trips.vehicle"), store.vehicle(trip.vehicleID)?.name ?? "–") }
             if trip.origin == .automatic { WegLine(T("field.origin"), T("trip.origin.auto")) }
+        }
+    }
+
+    /// Nachgesehen und der gerechnete Stand stimmt: ein Knopf je Stand; die Bestätigung steht im Änderungsprotokoll.
+    private func confirmStands(_ trip: Trip) -> some View {
+        let start: Double? = trip.startIsEstimated ? trip.odoStart : nil
+        let end: Double? = trip.endIsEstimated ? trip.odoEnd : nil
+        let stands: [Double] = Set([start, end].compactMap { $0 }).sorted()
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(stands, id: \.self) { stand in
+                WegTextButton(title: T("odo.confirm", stand.odo)) { confirming = stand }
+            }
+        }
+        .alert(T("odo.confirm.title", (confirming ?? 0).odo),
+               isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }), presenting: confirming) { stand in
+            Button(T("odo.confirm.yes")) { store.confirmStand(stand, vehicleID: trip.vehicleID) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(T("odo.confirm.message"))
         }
     }
 

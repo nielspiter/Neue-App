@@ -60,6 +60,8 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
     /// Luftlinie zwischen dem Ende der zuletzt erkannten Fahrt und dem Beginn dieser: Dazwischen fehlt vermutlich etwas.
     /// Nur ein Hinweis, die Kilometer werden nie dazugerechnet.
     var unseenKm: Double?
+    /// Zusammengeführt aus Fahrten, zwischen denen vermutlich etwas fehlt (Luftlinie). Nur ein Hinweis wie `unseenKm`.
+    var skippedKm: Double?
     /// Tachostände, die gerechnet und nicht abgelesen wurden (Route, Standort, Aufteilen).
     var odoEstimates: [Double]?
 
@@ -101,6 +103,12 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
         guard !known.contains(value) else { return }
         known.append(value)
         odoEstimates = known
+    }
+
+    /// Nimmt den Vermerk zurück: Jemand hat den Stand am Tacho abgelesen.
+    mutating func clearEstimate(_ value: Double) {
+        let known: [Double] = (odoEstimates ?? []).filter { $0 != value }
+        odoEstimates = known.isEmpty ? nil : known
     }
 }
 
@@ -234,7 +242,28 @@ struct OdometerGap: Equatable, Sendable {
     /// Wann der Stand vor und nach der Lücke galt.
     let fromTime: Double
     let toTime: Double
-    var km: Double { toKm - fromKm }
+    /// Kilometer, die dazwischen schon in Fahrten ohne Tachostand stehen, und diese Fahrten.
+    var inTrips: Double = 0
+    var tripIDs: [UUID] = []
+    /// Was der Tacho zwischen beiden Ständen zeigt.
+    var total: Double { toKm - fromKm }
+    /// Was davon noch fehlt.
+    var km: Double { total - inTrips }
+}
+
+/// Strecke zwischen zwei Ständen und was die Fahrten ohne Tachostand davon erklären (`Rules.spans`).
+struct StandSpan: Equatable, Sendable {
+    var gap: OdometerGap
+    /// Doppelt erfasste Kilometer sich überschneidender Fahrten, kein Stück Straße.
+    var isDoubled = false
+
+    /// Bis hierher ist ein Unterschied Messungenauigkeit: 1 km, bei langen Strecken laut Standort 2 Prozent.
+    var tolerance: Double { max(Rules.gapTolerance, gap.inTrips * 0.02) }
+    var isGap: Bool { !isDoubled && gap.km > tolerance }
+    /// Kilometer laut Tacho minus Kilometer laut Fahrten, wenn es keine Lücke ist. Negativ: Die Fahrten ergeben mehr als der Tacho.
+    var difference: Double { isGap ? 0 : gap.km }
+    /// Fahrten ohne Tachostand ergeben zusammen deutlich mehr, als der Tacho zeigt: bitte prüfen.
+    var isDeviation: Bool { !isDoubled && gap.km < -tolerance }
 }
 
 /// Grund eines Zweck-Vorschlags.
@@ -340,45 +369,120 @@ enum Rules {
         return b < a || b - a > 2_000
     }
 
-    /// Stück der Kilometerfolge: eine Fahrt mit beiden Ständen oder ein abgelesener Stand (Anfang = Ende).
+    /// Stück der Kilometerfolge: eine Fahrt mit beiden Ständen oder ein einzelner Stand (Anfang = Ende).
     private struct Stretch {
         var from: Double
         var to: Double
         var startTime: Double
         var endTime: Double
-        var tripID: UUID?
+        /// Fahrt, vor der eine Lücke endet und nach der eine beginnt; `nil` bei abgelesenen Ständen.
+        var beforeID: UUID?
+        var afterID: UUID?
+        /// Fahrt mit beiden Ständen: Ihre Kilometer stehen im Tacho.
+        var isTrip = false
+    }
+
+    /// Die eine Rechnung hinter allen Kilometern: was der Tacho zwischen zwei aufeinanderfolgenden Ständen eines Fahrzeugs zeigt
+    /// und was davon schon in Fahrten ohne Tachostand steht. Dazu Kilometer, die doppelt erfasst sind, weil Fahrten sich
+    /// überschneiden. Mit `RoadSum` zählt so jeder Kilometer genau einmal: Alles zusammen ist der letzte minus der erste Stand.
+    static func spans(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String) -> [StandSpan] {
+        let mine: [Trip] = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }
+        var stretches: [Stretch] = mine.compactMap { trip in
+            switch (trip.odoStart, trip.odoEnd) {
+            case let (a?, b?):
+                return Stretch(from: a, to: max(a, b), startTime: trip.startTime, endTime: trip.endTime, beforeID: trip.id,
+                               afterID: trip.id, isTrip: true)
+            case let (a?, nil):
+                return Stretch(from: a, to: a, startTime: trip.startTime, endTime: trip.startTime, beforeID: trip.id)
+            case let (nil, b?):
+                return Stretch(from: b, to: b, startTime: trip.endTime, endTime: trip.endTime, beforeID: trip.id, afterID: trip.id)
+            case (nil, nil):
+                return nil
+            }
+        }
+        for reading in readings where reading.vehicleID == vehicleID && !(reading.deleted ?? false) {
+            stretches.append(Stretch(from: reading.value, to: reading.value, startTime: reading.time, endTime: reading.time))
+        }
+        stretches.sort { ($0.from, $0.startTime) < ($1.from, $1.startTime) }
+        var result: [StandSpan] = []
+        var doubled: [StandSpan] = []
+        if var reached = stretches.first {
+            for next in stretches.dropFirst() {
+                let twice: Double = min(reached.to, next.to) - next.from
+                if twice > 0 {
+                    doubled.append(StandSpan(gap: OdometerGap(afterTripID: reached.afterID, beforeTripID: next.beforeID, fromKm: next.from,
+                                                              toKm: next.from, fromTime: next.startTime, toTime: next.startTime,
+                                                              inTrips: twice), isDoubled: true))
+                }
+                result.append(StandSpan(gap: OdometerGap(afterTripID: reached.afterID, beforeTripID: next.beforeID, fromKm: reached.to,
+                                                         toKm: max(reached.to, next.from), fromTime: reached.endTime,
+                                                         toTime: next.startTime)))
+                // Bei gleichem Stand geht die Fahrt vor dem Ablesen (die Lücke nennt dann ihr Ziel).
+                if next.to > reached.to || (next.to == reached.to && reached.afterID == nil) { reached = next }
+            }
+        }
+        for trip in mine.sorted(by: { $0.startTime < $1.startTime }) where trip.odoStart == nil || trip.odoEnd == nil {
+            guard trip.distance > 0 else { continue }
+            let middle: Double = (trip.startTime + trip.endTime) / 2
+            if let known = stretches.first(where: { $0.isTrip && $0.startTime <= middle && middle <= $0.endTime }) {
+                // Während einer Fahrt mit Tachoständen erkannt: Diese Kilometer zeigt der Tacho dort schon.
+                doubled.append(StandSpan(gap: OdometerGap(afterTripID: known.afterID, beforeTripID: trip.id, fromKm: known.from,
+                                                          toKm: known.from, fromTime: trip.startTime, toTime: trip.startTime,
+                                                          inTrips: trip.distance, tripIDs: [trip.id]), isDoubled: true))
+                continue
+            }
+            let around = result.indices.filter { result[$0].gap.fromTime <= middle && middle <= result[$0].gap.toTime }
+            func length(_ index: Int) -> Double { result[index].gap.toTime - result[index].gap.fromTime }
+            guard let index = around.min(by: { length($0) < length($1) }) else { continue }
+            result[index].gap.inTrips += trip.distance
+            result[index].gap.tripIDs.append(trip.id)
+        }
+        return result + doubled
+    }
+
+    /// Dasselbe für einen Zeitraum: alles, was darin endet. Dort beginnt die nächste Fahrt oder dort wurde der Stand abgelesen.
+    static func spans(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, in interval: DateInterval) -> [StandSpan] {
+        let starts: [UUID: Date] = Dictionary(trips.map { ($0.id, $0.localStart) }, uniquingKeysWith: { first, _ in first })
+        return spans(trips, readings: readings, vehicleID: vehicleID).filter { span in
+            let date: Date = span.gap.beforeTripID.flatMap { starts[$0] } ?? Date(timeIntervalSince1970: span.gap.toTime)
+            return interval.holds(date)
+        }
     }
 
     /// Lücken in der Kilometerfolge eines Fahrzeugs (A6), zwischen Fahrten und zu abgelesenen Ständen.
     static func gaps(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String) -> [OdometerGap] {
-        var stretches: [Stretch] = trips.compactMap { trip in
-            guard !trip.deleted, trip.vehicleID == vehicleID, let a = trip.odoStart, let b = trip.odoEnd else { return nil }
-            return Stretch(from: a, to: max(a, b), startTime: trip.startTime, endTime: trip.endTime, tripID: trip.id)
-        }
-        for reading in readings where reading.vehicleID == vehicleID && !(reading.deleted ?? false) {
-            stretches.append(Stretch(from: reading.value, to: reading.value, startTime: reading.time, endTime: reading.time, tripID: nil))
-        }
-        stretches.sort { ($0.from, $0.startTime) < ($1.from, $1.startTime) }
-        var result: [OdometerGap] = []
-        guard var reached = stretches.first else { return result }
-        for next in stretches.dropFirst() {
-            if next.from - reached.to > gapTolerance {
-                result.append(OdometerGap(afterTripID: reached.tripID, beforeTripID: next.tripID, fromKm: reached.to, toKm: next.from,
-                                          fromTime: reached.endTime, toTime: next.startTime))
-            }
-            // Bei gleichem Stand geht die Fahrt vor dem Ablesen (die Lücke nennt dann ihr Ziel).
-            if next.to > reached.to || (next.to == reached.to && reached.tripID == nil) { reached = next }
+        spans(trips, readings: readings, vehicleID: vehicleID).filter(\.isGap).map(\.gap)
+    }
+
+    /// Lücken, die im Zeitraum enden.
+    static func gaps(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, in interval: DateInterval) -> [OdometerGap] {
+        spans(trips, readings: readings, vehicleID: vehicleID, in: interval).filter(\.isGap).map(\.gap)
+    }
+
+    /// Lücke, die ein neu abgelesener Stand hinterlassen würde (Vorschau beim Eintragen).
+    static func gap(before reading: OdometerReading, trips: [Trip], readings: [OdometerReading]) -> OdometerGap? {
+        gaps(trips, readings: readings + [reading], vehicleID: reading.vehicleID)
+            .first { $0.beforeTripID == nil && $0.toKm == reading.value && $0.toTime == reading.time }
+    }
+
+    /// Stände eines Fahrzeugs, die in irgendeiner Fahrt als gerechnet vermerkt sind.
+    static func estimatedStands(_ trips: [Trip], vehicleID: String) -> Set<Double> {
+        var result = Set<Double>()
+        for trip in trips where !trip.deleted && trip.vehicleID == vehicleID {
+            if trip.startIsEstimated, let a = trip.odoStart { result.insert(a) }
+            if trip.endIsEstimated, let b = trip.odoEnd { result.insert(b) }
         }
         return result
     }
 
-    /// Lücken, die im Zeitraum enden: Dort beginnt die nächste Fahrt oder dort wurde der Stand abgelesen.
-    static func gaps(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, in interval: DateInterval) -> [OdometerGap] {
-        let starts: [UUID: Date] = Dictionary(trips.map { ($0.id, $0.localStart) }, uniquingKeysWith: { first, _ in first })
-        return gaps(trips, readings: readings, vehicleID: vehicleID).filter { gap in
-            let date: Date = gap.beforeTripID.flatMap { starts[$0] } ?? Date(timeIntervalSince1970: gap.toTime)
-            return interval.holds(date)
+    /// Beginnt eine Fahrt mit einem Stand, der woanders nur gerechnet ist, gilt der Vermerk auch hier.
+    static func inheritingEstimate(_ trip: Trip, trips: [Trip]) -> Trip {
+        guard let start = trip.odoStart, estimatedStands(trips.filter { $0.id != trip.id }, vehicleID: trip.vehicleID).contains(start) else {
+            return trip
         }
+        var next = trip
+        next.markEstimated(start)
+        return next
     }
 
     /// Abgelesene Stände, die kleiner sind als ein früherer Stand desselben Fahrzeugs. Dann stimmt einer der Stände nicht.
@@ -452,10 +556,18 @@ enum Rules {
             // Fahrt über das Ende des Zeitraums hinaus: Ihre Kilometer zählen zum Starttag, also gilt auch ihr Endstand.
             if let b = trip.odoEnd { marks.append((interval.holds(trip.localStart) ? min(end, to - 0.001) : end, b)) }
         }
-        for reading in readings where reading.vehicleID == vehicleID { marks.append((reading.time, reading.value)) }
+        for reading in readings where reading.vehicleID == vehicleID && !(reading.deleted ?? false) {
+            marks.append((reading.time, reading.value))
+        }
         let before: Double? = marks.filter { $0.time < from }.max(by: { $0.time < $1.time })?.value
         let inside = marks.filter { $0.time >= from && $0.time < to }
-        let first: Double? = inside.min(by: { $0.time < $1.time })?.value
+        var first: Double? = inside.min(by: { $0.time < $1.time })?.value
+        // Beginnt der Zeitraum mit einer Lücke, zählen ihre Kilometer hier mit: Dann gilt der Stand vor ihr.
+        if let stand = first,
+           let lead = spans(trips, readings: readings, vehicleID: vehicleID, in: interval)
+            .first(where: { !$0.isDoubled && $0.gap.toKm == stand && $0.gap.fromKm < stand }) {
+            first = lead.gap.fromKm
+        }
         let last: Double? = inside.max(by: { $0.time < $1.time })?.value
         return (first ?? before, last ?? before)
     }
@@ -813,6 +925,10 @@ enum Rules {
         let sameNote: Bool = first.endTime == second.startTime && first.bridgedKm == second.bridgedKm
         let bridged: Double = sameNote ? (first.bridgedKm ?? 0) : (first.bridgedKm ?? 0) + (second.bridgedKm ?? 0)
         next.bridgedKm = bridged > 0 ? bridged : nil
+        // Was vor der zweiten Fahrt vermutlich fehlt, liegt jetzt mitten in der Fahrt.
+        let same: Bool = first.endTime == second.startTime && first.skippedKm == second.skippedKm
+        let skipped: Double = (first.skippedKm ?? 0) + (same ? 0 : second.skippedKm ?? 0) + (second.unseenKm ?? 0)
+        next.skippedKm = skipped > 0 ? skipped : nil
         return next
     }
 }

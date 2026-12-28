@@ -291,6 +291,7 @@ final class LogbookStore {
         var trip = trip
         if trip.purpose != nil && trip.classifiedTime == nil { trip.classifiedTime = now.timeIntervalSince1970 }
         if trip.timeZone == nil { trip.timeZone = TimeZone.current.identifier }
+        trip = Rules.inheritingEstimate(trip, trips: trips)
         return write { try book.append(BookItem.trip(trip), at: now) }
     }
 
@@ -327,7 +328,26 @@ final class LogbookStore {
         guard let index = index(of: trip.id) else { return false }
         var trip = trip
         if trip.purpose != nil && trip.classifiedTime == nil { trip.classifiedTime = now.timeIntervalSince1970 }
+        // Nur bei neuem Startstand: Ein bestätigter Stand soll seinen Vermerk nicht zurückbekommen.
+        if items[index]?.trip?.odoStart != trip.odoStart { trip = Rules.inheritingEstimate(trip, trips: trips) }
         return write { try book.correct(index, with: BookItem.trip(trip), reason: reason, at: now) }
+    }
+
+    /// Jemand hat am Tacho nachgesehen: Der gerechnete Stand stimmt. Der Vermerk geht in jeder Fahrt weg, die diesen Stand trägt
+    /// (Ende der einen, Beginn der nächsten), jeweils als sichtbare Korrekturzeile.
+    @discardableResult
+    func confirmStand(_ value: Double, vehicleID: String, now: Date = WegClock.now) -> Bool {
+        let marked = trips.filter { trip in
+            !trip.deleted && trip.vehicleID == vehicleID
+                && ((trip.startIsEstimated && trip.odoStart == value) || (trip.endIsEstimated && trip.odoEnd == value))
+        }
+        guard !marked.isEmpty else { return false }
+        for trip in marked {
+            var next = trip
+            next.clearEstimate(value)
+            guard update(next, reason: T("reason.stand"), now: now) else { return false }
+        }
+        return true
     }
 
     /// Ordnet eine offene Fahrt ein (Korrekturzeile „Eingeordnet“).

@@ -18,17 +18,21 @@ struct OdometerSheet: View {
         let problem: Bool = value.map {
             Rules.readingProblem($0, at: date.timeIntervalSince1970, trips: store.trips, readings: store.readings, vehicleID: id)
         } ?? false
-        let more: Double = problem ? 0 : (value ?? 0) - (known ?? .greatestFiniteMagnitude)
+        // Dieselbe Rechnung wie im Bericht: Was schon in Fahrten ohne Tachostand steht, fehlt nicht.
+        let gap: OdometerGap? = problem ? nil : value.flatMap {
+            Rules.gap(before: OdometerReading(vehicleID: id, time: date.timeIntervalSince1970, value: $0), trips: store.trips,
+                      readings: store.readings)
+        }
         WegPage(T("odo.ask"), note: known.map { T("odo.known", $0.odo) }, onLeave: { dismiss() }) {
             VStack(alignment: .leading, spacing: 0) {
                 DigitCells(value: $value, caption: T("odo.value"), height: 84)
                     .padding(.top, 22)
                 if problem { WegWarning(T("odo.mismatch")).padding(.top, 14) }
-                if more > Rules.gapTolerance, let value {
+                if let gap, let value {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         RoadMark(kind: .hole).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(T("odo.more", more.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
+                            Text(T("odo.more", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
                             Text(T("odo.more.text", value.odo)).wegNote()
                         }
                         .fixedSize(horizontal: false, vertical: true)
@@ -49,10 +53,10 @@ struct OdometerSheet: View {
                 Button(value == nil ? T("setup.odo.prompt") : T("odo.save")) { save() }
                     .buttonStyle(WegButtonStyle(kind: value == nil ? .waiting : .main))
                     .disabled(value == nil)
-                if more > Rules.gapTolerance, let known, let value {
-                    WegTextButton(title: T("odo.save.assign", more.kmShort), centered: true) {
+                if let gap, gap.tripIDs.isEmpty, let value {
+                    WegTextButton(title: T("odo.save.assign", gap.km.kmShort), centered: true) {
                         guard save() else { return }
-                        onAssign(known, value)
+                        onAssign(gap.fromKm, value)
                     }
                 }
             }
