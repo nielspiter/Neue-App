@@ -184,3 +184,64 @@ Nachprüfung, nichts gebaut. Stand `5a48e2c8f11494761c1a9257bfd646d078988b5b` ge
 
 ## Nicht prüfbar
 Bau und App-Tests (Lauf offen), echte KI-Antworten, Verhalten der neuen Blätter am iPhone. Wartet auf Fotos: „Ist das dein …?“, Zusammenlegen, Tag ändern, Wetterfrage, Zustimmung mit langem Gesicht-Hinweis auf dem iPhone SE. Der Inhaber muss noch Name, Anschrift und E-Mail eintragen.
+
+---
+
+# 28.12., Funktion nach Lauf 2
+
+Geprüfter Stand: **60259f15b383e39ec80282d2e8e812009ea5c228**, verglichen mit 5a48e2c8f11494761c1a9257bfd646d078988b5b. Prüfer hat nichts daran gebaut. Quelltext gelesen, Rechenteile unter Linux nachgerechnet. Keine Design-Noten.
+
+**Laufstand: offen.** Prüflauf 52219435333 und Fotolauf 52219438074 warten noch auf einen Mac. Grün ist bisher nur „Übersetzungen und Proxy“. Die App wurde also noch nie für das iPhone übersetzt.
+
+**Urteil: Funktion bestanden** (am Quelltext und gerechnet). N1 und N2 behoben, R1 und R3 bis R6 behoben, R2 bis auf einen kleinen Rest. Keine schweren oder mittleren Mängel, zwei kleine. Endgültig erst, wenn der Prüflauf grün ist.
+
+**Auflage:** Das Rezept `outfit` (Fassung 3, mit `proxy/src/recipes/types.ts`) muss vor der App veröffentlicht werden.
+
+## Alte Mängel
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N1 eigene Kombis | behoben | Wieder genügt ein passendes Hauptteil. Dieselben 63 Kombis wie in Lauf 1: **0** erscheinen nie (vorher 29). Zusätzlich gibt es die Liste „Deine Kombis“ (PlanViews:399) mit Tragen, Vormerken, Zurücknehmen, Löschen; passt eine Kombi nicht zu Wetter oder Anlass, steht das dabei |
+| N2 Nachfrage-Fenster | behoben | alle Wege verfolgt, siehe unten |
+| R1 stille Verwechslung | behoben | Alle 13 geprüften Paare werden gefragt, auch „Schwarze Hose“ und „Stoffhose“, „Stiefel“ und „Stiefeletten“, „Poloshirt“ und „T-Shirt“, „Handtasche“ und „Rucksack“. Der Kauf-Vergleich urteilt unverändert. Preis: mehr Fragen, siehe unten |
+| R2 Korrekturen merken | behoben, kleiner Rest | Korrekturen und Notiz gehen bei der nächsten Prüfung und bei „Frag nach“ mit. Rest: K1 |
+| R3 nur ein Vorschlag | behoben | anders gelöst: Satz „Ein Teil mehr“, siehe unten |
+| R4 Wetterfrage | behoben | Beim ersten Mal „Wie ist das Wetter heute?“. Meldungen gehen vor, „Jacke dazu“ bleibt neben der Frage stehen |
+| R5 mehrere Personen | behoben | eigene Überschrift „Mehrere Personen im Bild“ in 8 Sprachen |
+| R6 Tests der Ansicht | behoben | Stärken im Ergebnis und Zusammenlegen geprüft. Der Test tippt den Knopf nicht selbst, er ruft dessen Aktion auf |
+
+## N2: jeder Weg
+
+| Weg | Folge |
+|---|---|
+| Zeile antippen, antworten | nur die Antwort, nichts gespeichert, auch bei der letzten Frage |
+| Knöpfe unter der Zeile | nur die Antwort |
+| „Speichern“, antworten | nächste offene Frage, nach der letzten wird gespeichert |
+| „Speichern“, dann Abbrechen, Wischen oder daneben tippen | nichts gespeichert; „Speichern“ beginnt von vorn |
+| danach über die Zeile antworten | kein nachträgliches Speichern, der alte Wunsch wird beim Öffnen gelöscht |
+| App im Hintergrund | nichts passiert, das Fenster steht danach noch da |
+| Korrektur oder zweite Prüfung | offene Frage und Speicherwunsch sind gelöscht |
+| „Speichern“ doppelt tippen | einmal gespeichert |
+
+## „Ein Teil mehr“
+- **Gerechnet:** 16.000 kleine Schränke (2 bis 9 Teile, alle Anlässe und Wetter). Der Satz käme in 245 Fällen. Das Teil danach wirklich dazugelegt und unabhängig gezählt: **0-mal zu viel, 0-mal zu wenig** versprochen.
+- Er steht nie, wenn schon mehr als eine Kombi passt oder „Jacke dazu“ Vorrang hat. In 2 von 245 Fällen zeigt „Heute“ danach eine Kombi weniger, als möglich wäre; die genannte Zahl stimmt trotzdem.
+- **Kein Kaufdruck:** kein Laden, keine Marke, kein Preis, kein Knopf. Der Satz endet mit „Vielleicht hast du so eines schon.“ Einzahl und Mehrzahl stimmen in allen 8 Sprachen.
+
+## Kleine Mängel
+
+| Nr. | Punkt | Häufigkeit | Lösung | Test |
+|---|---|---|---|---|
+| K1 | Wer in der Korrektur auch eine Notiz tippt und dann „Nur Angaben übernehmen“ wählt, verliert die Notiz ohne Hinweis (OutfitResultView:59, `note: ""`; CorrectPiecesView:129) | selten | Notiz mitgeben und merken | Notiz tippen, nur übernehmen, dann „Frag nach“: Notiz steht im Text an die KI |
+| K2 | „Ein Teil mehr“ nennt selten ein Teil, das einem vorhandenen stark ähnelt („Blaues Hemd“ bei vorhandenem Hemd oder Funktionsshirt, das zu Anlass oder Wetter nicht passt). Die Zahl stimmt | 4 von 245 Sätzen | so lassen oder ähnliche Teile auslassen | nicht nötig |
+
+**Beobachtung, kein Mangel:** Bei vollem Schrank fragt die App jetzt bei 285 von 900 wirklich neuen Teilen „Ist das dein …?“ (Lauf 1: 213). Das ist der Preis von R1; eine Frage zu viel ist harmloser als ein doppeltes Teil.
+
+## Tests und neue Ansichten
+- **Alte Tests:** kein vorhandener Swift-Test geändert, entfernt oder abgeschwächt; nur neue Dateien.
+- **Ausgeführt:** 52 Tests ohne Oberfläche unter Linux: 48 grün, 4 brauchen die Beispieldatei der App und sind dort nicht lauffähig (wie in Lauf 1). Vermittler: 14 von 14 Tests zu `outfit` und Antwortsprachen grün; die übrigen hier nicht ausgeführt. Die Tests mit Oberfläche laufen nur auf dem Mac.
+- **Typfehler:** neue Ansichten gelesen, keiner gefunden. Das Muster `a < b, c > (…)` kommt nicht vor. Lesen ersetzt das Übersetzen nicht.
+- **Sprachen:** 8 mit je 545 Texten, `check_strings.py` ohne Fehler.
+
+## Nicht prüfbar
+Bau und App-Tests (Läufe offen), echte KI-Antworten, Verhalten am iPhone. **Wartet auf Fotos:** „Deine Kombis“, Nachfrage-Fenster, „Ein Teil mehr“, erste Wetterfrage, „Mehrere Personen im Bild“. Der Inhaber muss noch Name, Anschrift und E-Mail eintragen.
