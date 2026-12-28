@@ -1,5 +1,55 @@
 # Rotstift (Margino), Lauf 2, 28.12.2026
 
+## Nachtrag 2: Schwärzung und R1 bis R5 (gilt vor allem, was weiter unten steht)
+
+**Stand:** App-Zweig `claude/hausaufgaben-leitbild` `89394d0cf78ef3eb85d85e6df8580b16bda93b98`. Prüfzweig `claude/pruef-rotstift3` `60f358b0a399fc8dfee8b7f06f2628c5b882103b`. **Prüflauf 52260704469** (Übersetzungen, Proxy, Kern-Tests, App-Bau), beim Schreiben ohne Ergebnis. 52199022692 vor Beginn des App-Baus abgebrochen. Fotolauf 52196008042 nicht angefasst; er zeigt einen Stand vor Q1 bis Q6.
+
+**Noch kein Nachweis, dass dieser Stand baut und die Tests grün sind.** Geprüft: Texte in 8 Sprachen OK, Schreibprüfung von App und Kern ohne Fehler, Rechentests unter Linux 5964 Prüfungen, 0 Fehler (teils nachgebaute Umgebung, ohne P3, Q6 und Oberfläche), `SchwaerzungTests` unter Linux ohne Fehler, 7 Proxy-Tests grün. `SchwaerzungTests` greift als erster App-Test mit `@testable` auf den Kern zu; ob das im App-Bau geht, zeigt erst der Lauf.
+
+### Übernommen
+Aus dem Zweig MedizinWissen, in dieser Reihenfolge und ohne Konflikte: `d582369ad13ba5bcc801a900550d66ed1fe3ef51`, `d378dc054b97208305579d6432d1c71992511007`, `3632b5fb7043345f35249ec0574ebcaeba210037`, `af0e80ddcc314683bfc368287fe1d8c645866132`, `4c94e5c379f1eddfe348e12a026d3170fb0158dd`; dazu `c9bbd5ca49a7079cba3223d93be3e58485fc5a8a` (war noch nicht drin). Alle ändern nur Kern oder Proxy. `Redaction.swift` und `ResultCache.swift` sind gleich wie dort. Die Rückfrage vor dem Entfernen eines Balkens ist im Kern abschaltbar und hier **aus** wie bisher.
+
+### Schwärzung auf Schulheften
+Mit dem Kern allein blieben Schule, Anschrift, Telefon und Lehrkraft offen, weil der App die Wörter fehlten. Ergänzt in `Recipe.swift`, in 8 Sprachen. „Schüler“, „student“, „élève“ usw. zählen nur noch als Feld („Schüler: Mia“), sonst wäre jede Sachaufgabe wie „Ein Schüler kauft 3 Hefte“ überdeckt.
+
+Eigene, erfundene Beispiele. Liste 1 diente zum Einstellen; Liste 2 wurde danach geschrieben, nach ihr kam nur „Kl.“ dazu.
+
+| | Liste 1 vorher | Liste 1 jetzt | Liste 2 |
+|---|---|---|---|
+| Persönliches überdeckt (Name, Klasse, Schule, Anschrift …) | 33 von 70 | **66 von 70** | **55 von 59** (54 vor „Kl.“) |
+| Gewöhnliche Aufgaben und Lösungen frei | – | – | **40 von 40** |
+| Sätze, die ein Feldwort enthalten, frei | 50 von 72* | 53 von 71* | 17 von 24 |
+| Aufgaben auf ganzen Seiten unter einem Kopf frei | 18 von 20 | 18 von 20 | 94 von 104 |
+
+*Liste 1 mischt gewöhnliche Aufgaben und Sätze mit Feldwort; die eine Zeile Unterschied ist ein alleinstehendes Feldwort, das nicht mehr mitzählt.
+
+Geprüft sind Textzeilen mit Lage, **nicht** die Texterkennung auf echten Fotos und Handschrift. Der Kern liest nur mit deutscher und englischer Erkennung und sucht nur im oberen Drittel.
+
+**Was nicht überdeckt wird** (App-seitig nicht lösbar): Zeilen ganz ohne Feldwort („Mia Muster, 4b“, „Am Bach 7, 5020 Salzburg“, „Pestalozzischule Probestadt“) und eine Hausadresse als eigene Zeile unter „Anschrift“, weil der Kern „Lindenweg 12“ für eine Aufgabennummer hält.
+
+**Was zu Unrecht überdeckt wird:** Sätze mit „Klasse“, „Name“ oder „Datum“ („Die Klasse sammelt 120 Euro“, „My name is Tom“) und die erste Zeile direkt unter einem leeren Feld, wenn sie nur aus einer Zahl („92“) oder „Diktat Nr. 4“ besteht. Der Nutzer sieht den Balken in der Vorschau und kann ihn antippen. Ich habe das nicht enger gestellt, weil sonst „Klasse 4b“ oder „Name Mia“ ohne Doppelpunkt hinausginge.
+
+**An den Kern gemeldet, nicht geändert:** (1) „Lindenweg 12“ unter „Anschrift“; (2) Feldwort mitten im Satz; (3) „Diktat Nr. 4“ unter leerem Feld.
+
+**Preis der engeren Schüler-Wörter:** „Schüler Mia“ (nur Vorname, ohne Doppelpunkt), „Leerlingen daan en eva“ und „Alumnos ana y luis“ werden nicht mehr überdeckt. Die beiden letzten stehen im Kern-Test als Zeilen, die mit den alten Wörtern dieser App schwarz bleiben müssen.
+
+### R1 bis R5 (`Nachpruefung2Tests`)
+
+| Punkt | Änderung | Test |
+|---|---|---|
+| R1 | „50 : 6 = 8“ wird wieder gefragt, auch bei „Rechne mit Rest“. Hat die Lösung einen Rest und die Antwort nur eine Zahl, immer nachfragen; Ausnahme: „17 : 5 = 3,4“ ohne verlangten Rest. „50 : 6 ≈ 8“ bleibt zu | `testForgottenRemainderIsAsked` |
+| R2 | Rundung zählt nur ohne genannte Genauigkeit; ohne eigene Rechnung nur Prozent oder Bruch gegen Kommazahl | `testToleranceNeedsAReason` |
+| R3 | 2,5 % nur, wenn die Aufgabe mit messen, zeichnen oder schätzen beginnt; Kreise 1 %; sonst nichts | derselbe |
+| R4 | Freies Beispiel nur „nenne“ mit gerader, ungerader Zahl, Primzahl oder „Beispiel“ | derselbe |
+| R5 | „in Metern“, „in Minuten“, „in Euro“, „in Prozent“, „Wie viele Minuten“, „Vereinfache“, „unechter Bruch“, „Dezimalzahl: 1/2“. „2 m“ zu „200 cm“ ohne verlangte Einheit: Rückfrage | `testMoreRequiredForms` |
+| Extras | „7²“, „2³“, „£5.20“, „$12“, „por“, „24:6“ ohne „=“ | `testMoreWaysToWriteASum` |
+
+**Zahlen (277 Aufgaben):** falscher Haken bemerkt 270; gleicher Fehler in Antwort und Lösung **249** (zuletzt 240); falsche Lösung mit Kreuz 252; richtiges Urteil unnötig offen 0; 80 Bruchaufgaben alle bemerkt. Beispielblätter unverändert.
+
+**Geänderte Erwartungen, weil R1 und R5 sie umkehren:** „10 : 3 = 3“ bleibt nicht mehr ohne Zweifel; „in Minuten“ gilt jetzt als verlangte Einheit. Sonst kein Test entfernt oder gelockert.
+
+**Offen:** Ergebnis von 52260704469; Schwärzung am echten Heft; neue Texte (`form.improper`, `form.percent`) in den Fremdsprachen nicht gegengelesen.
+
 ## Nachtrag: Q1 bis Q6 (gilt vor allem, was weiter unten steht)
 
 **Stand:** App-Zweig `claude/hausaufgaben-leitbild` `b048eff028d8029b7c593eab640aa8211eb1d86e`. Prüfzweig `claude/pruef-rotstift2` `e61b1086e9f031db0a6a1fd56132aeb13c7521ae`. **Neuer Prüflauf: 52199022692.** Beim Schreiben ohne Ergebnis. Der **vorige Lauf 52196750967** ist durch: Stand `a00be14d3` (ohne Q1 bis Q6) baut, 167 Tests, 0 Fehler, es gab nichts zu beheben. Fotolauf 52196008042 nicht angefasst, läuft noch; er zeigt den Stand vor Q1 bis Q6, also ohne die neuen Sätze.

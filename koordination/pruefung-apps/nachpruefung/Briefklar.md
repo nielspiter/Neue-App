@@ -322,3 +322,98 @@ Lücke in den neuen Tests: `testOrdinaryLettersAreNoTermination` enthält kein �
 - Alle acht Sprachen vollständig (je 458 Texte, Prüfskript ohne Fehler), neue Texte gelesen, kein Bedeutungsfehler.
 - **Nicht prüfbar:** Lesung der KI mit Rezept Fassung 4, Vorlesen und Mitteilungen am Gerät. Proxy-Tests nur gelesen. Rechtstexte zu Hinterlegung und Vermieterkündigung vor dem Start rechtskundig lesen lassen.
 - **Wartet auf Fotos:** Frage nach der Post, Kündigung vom Vermieter, IBAN-Hinweis, Betrugsbrief, große Schrift.
+
+# 28.12., Funktion nach Lauf 3
+
+Geprüft: `claude/pruefung-briefklar`, Commit `8fa6ff2940f1ba37dae18bf65668fc0a2ca06afe` gegen `6f76bd1950b9d80f8d0f9dd56804c97515c78ac3`. Nur N11 bis N13, K15 bis K18, geänderte Tests und neue Fehler.
+Laufstand: **offen**. Prüflauf 52221060438 (Prüfzweig, Commit `3933a6f39d00e0de1ec38bb4c695e2e53c2e6be0`): Übersetzungen, Proxy und Kern-Tests grün, der App-Bau wartet noch. Fotolauf 52221059229: App-Bau wartet noch. Die Oberfläche hat noch kein Mac übersetzt.
+Gerechnet unter Linux mit dem echten Code der App. Die Angaben der KI, auch die Warnzeichen, sind von mir gesetzt; ihre Lesung ist nicht geprüft.
+
+**Urteil: noch nicht bestanden. Kein schwerer, zwei mittlere Mängel (Rest von N13, N14).** N11 und N12 sind in den gemeldeten Fällen behoben, K15, K17 und K18 ebenso, K16 für deutsche Sätze.
+
+## 1. Mittlere Mängel
+
+### N13, mittel, weiter offen: zu späte Frist als sicher, und zwar öfter als gemeldet
+Der Bauer hat nur den abgeholten gelben Brief gezählt. 6.000 eigene Zufallsfälle (DE, AT, CH, acht Zustellwege, Ankunft 1 bis 5 Tage nach dem Briefdatum) zeigen drei weitere Wege:
+
+| Weg | Zu spät und **als sicher** gezeigt | Höchstens |
+|---|---|---|
+| DE „Bekanntgabe“, Vorschlag (4. Tag) nur bestätigt: Zustellungsurkunde, Einschreiben, persönlich übergeben | 317 von 1.143 | 6 Tage |
+| DE „Bekanntgabe“, gelber Brief, ehrlich der Abholtag getippt, keine Frage | 21 von 143 | 6 Tage |
+| Alle Länder: nach dem Urlaub den **Fundtag** getippt statt des Tages im Briefkasten | 1.480 von 1.493 | 18 Tage |
+| AT, CH, DE förmlich: am Brieftag persönlich übergeben, Vorschlag bestätigt | 313 von 595 | 5 Tage |
+
+Wer die Seite nie öffnet, bekommt in 630 von 6.000 Fällen ein zu spätes Datum, immer als „geschätzt“. Die Anteile gelten für meine gleich verteilten Zustellwege, nicht für den Alltag: Dort kommt die meiste Post normal, und dabei war nichts zu spät.
+Der Knopf „Frist 15. März übernehmen“ ist der naheliegende Tipp. Deshalb wiegt der erste Weg am schwersten.
+
+**Trägt die Richtung „frühestmögliches Datum ohne Frage“? Ja, mit drei Änderungen.**
+
+| Regel | Zu spät (6.000 Fälle) | Preis bei normaler Post in DE |
+|---|---|---|
+| Heute (4. Tag) | 630 sicher oder geschätzt | keiner |
+| Start am Tag nach dem Briefdatum | 370, alle „am selben Tag übergeben“ | im Schnitt 3,5 Tage früher |
+| **Start am Briefdatum selbst** | **0** | im Schnitt 4,4 Tage früher, höchstens 8 |
+
+1. **Ab dem Briefdatum rechnen**, nicht ab dem Tag danach. Nur so sind es 0 auch bei Übergabe am Schalter oder durch Boten.
+2. **Anders formulieren.** „Frühestens, spätestens dann handeln“ widerspricht sich. Vorschlag: „Handle bis 12. März. Dann bist du rechtzeitig, egal wie der Brief kam.“
+3. **Die freiwillige Angabe verschiebt das Hauptdatum und die Mitteilungen nicht nach hinten.** Sie ergibt eine zweite Zeile: „Nach deiner Angabe läuft die Frist bis 16. März.“ Sonst kommt der Fehler über den Fundtag zurück. Dazu der Satz: „Es zählt der Tag, an dem der Brief im Briefkasten lag, nicht der Tag, an dem du ihn gefunden hast.“
+
+Sonderfall: Ist das sichere Datum schon vorbei, darf die App nie „zu spät“ sagen. Dann: „Der sichere Tag ist vorbei. Nach deiner Angabe geht es vielleicht noch bis 16. März. Handle heute.“ und die Zeile „Wann kam der Brief an?“ nach vorn. Ohne Briefdatum bleibt es bei der Rückfrage. Voraussetzung ist ein richtig gelesenes Briefdatum.
+- **Test:** alle Zustellwege oben, Vorschlag bestätigt, Tag getippt, Fundtag, „weiß nicht“: Hauptdatum und jede Mitteilung nie nach dem wahren Ende. Der heutige Test `testNoCertainDeadlineIsTooLate` lässt den bekannten Rest zu und prüft das reine Bestätigen nicht; beides ändern.
+
+### N14, mittel (bestand schon): Belehrung nicht auf Deutsch, die App rät falsch zum Widerspruch
+- **Antwort auf die Frage zu K16: falsch sicher, nicht vorsichtig.**
+- **Ablauf:** Schweiz, Bescheid auf Französisch oder Italienisch: „Un recours peut être interjeté dans les 30 jours auprès du Tribunal administratif.“ Die App erkennt keinen Weg und schreibt trotzdem groß „widersprechen, wenn du nicht einverstanden bist“. An erster Stelle bietet sie den KI-Entwurf an, danach die Vorlage Widerspruch. Wer das ans Amt schickt, verpasst womöglich die Frist beim Gericht.
+- **Was bremst:** der Satz „Welcher Weg gilt, stand nicht im gefundenen Satz“. Am KI-Entwurf selbst steht kein Hinweis.
+- **Rechnung:** 13 fremdsprachige Sätze (fr, it, rätoromanisch, en, es, pl, tr), 12 nicht erkannt, alle 12 mit Entwurf und Vorlage. Auch der deutsche Satz „innerhalb eines Monats den Rechtsweg beschreiten“ fällt durch.
+- **Häufigkeit:** Alltag für Nutzer in der West- und Südschweiz, sonst selten.
+- **Lösung (Regel 23, Unbekanntes heißt „nachfragen“):** Erkennt die App bei einer Rechtsmittelfrist kein Wort, gilt derselbe Weg wie bei K16: „Welcher Weg gilt?“, keine Vorlage, kein Entwurf mit Rechtsmittel, Überschrift ohne „widersprechen“. Zur Wahl „an die Behörde“, „ans Gericht“, „weiß ich nicht“. Danach gern Wörter ergänzen: recours, réclamation, opposition, tribunal, ricorso, reclamo, tribunale.
+- **Test:** die 13 Sätze: nie eine Vorlage ohne Antwort; „Tribunal“ und „Tribunale“ führen zum Gericht.
+
+## 2. 60 eigene Briefe und Mails (vor dem Lesen des Codes geschrieben, erste Messung)
+
+22 Betrugsfälle, 38 echte (Mahnung, Werbung, Behörde, Bank, Kündigung), acht Sprachen.
+
+| Frage | Ergebnis |
+|---|---|
+| Betrug ganz ohne Hinweis | **0 von 22** |
+| Betrug mit Warnung | 21 von 22 (10 voller Verdacht, 11 Warnkasten). Einer nur mit ruhigem Hinweis: Inkasso, Konto in Litauen, kein Zeichen der KI |
+| Betrug, Aufforderung steht trotzdem als Überschrift | 6: PIN, Passwort, Kartendaten, Rückruf, Vorladung (K19) |
+| Fehlalarm bei echten Briefen | 4 von 38: Krankenkasse und Jobcenter mit Link oder QR-Code zum Formular, Werbung mit QR-Code, echte Vollstreckung (K20) |
+| Kündigung richtig erkannt oder verneint | 60 von 60 |
+
+Weil ich die Zeichen selbst gesetzt habe, misst das nur die Regeln der App, nicht das ganze Erkennen.
+
+**Härteprobe Kündigung:** 36 weitere Sätze ohne das Wort im Betreff: 23 richtig, 8 übersehen, 5 Fehlalarme. Vier der acht sind auslaufende Befristungen, also Ansichtssache. Die 100 von 100 des Bauers gelten nur für die eigene Liste. Im Betrieb hilft, dass die KI das Wort in den Betreff schreiben soll.
+
+## 3. Punkte einzeln
+
+| Punkt | Ergebnis |
+|---|---|
+| N11 Ankündigung vom Vermieter | behoben, alle gemeldeten Sätze; Rest K21 |
+| N12 Bankbrief mit QR-Code | behoben: Überschrift, Vorlesen und Mitteilung warnen zuerst, Frist bleibt; Rest K19 |
+| N13 | teilweise, siehe oben |
+| K15 Auslandskonto | behoben, ruhiger Hinweis |
+| K16 | behoben für deutsche Sätze, auch „Nachdem Sie Widerspruch eingelegt haben …“; andere Sprachen N14 |
+| K17 Keller | behoben |
+| K18 Warnung zurückholen | behoben, acht Sprachen |
+| Gewöhnliche Fristen | 20.000 Zufallsfälle, 0 Abweichungen |
+
+**Geänderte alte Tests:** nicht abgeschwächt. `testDoubtNeverHidesWhatIsUrgent` prüft jetzt mehr Stufen und passt zu N12. In `testSuspiciousLetterNeverRepeatsTheDemand` ist nur die Reihenfolge gedreht, Warnung zuerst. Proxy: Fassung 5, ein Test mehr.
+
+## 4. Kleine Mängel
+
+| ID | Mangel | Lösung |
+|---|---|---|
+| K19 | PIN, Passwort und Kartendaten genügen nicht allein. Die Überschrift sagt „Bis 15. Januar PIN eingeben“, die Warnung steht darüber und wird vorgelesen. Meist nennt die KI auch Link oder QR-Code | als eigene Masche aufnehmen, acht Sprachen |
+| K20 | Echte Behörde oder Krankenkasse mit QR-Code zum Fragebogen: „Warnzeichen: erst prüfen“. Frist und Entwurf bleiben. Das Rezept verlangt dieses Zeichen selbst | bei Absendern aus der Behördenliste ruhiger Hinweis: „Öffne die Seite selbst, nicht über den Code“. Vorher an echten Briefen messen |
+| K21 | Übersehen: „Du musst bis Ende Juni ausziehen“, „trennt sich von dir“, „ontslaat je“, „zwalnia cię“. Falsch erkannt: „Dein Arbeitsvertrag wird verlängert und endet nun am …“, „Die Firma kündigt den Tarifvertrag“, „Kündigung des Hausmeisters“, „dejar libre el balcón“, „Your holiday ends … your job“ | Wörter ergänzen, „verlängert“ ausnehmen; Sätze in die Testliste |
+| K22 | „Welcher Weg gilt?“ bietet nur Wege aus dem Satz sowie Widerspruch und Klage. Vorlageantrag oder Einspruch können fehlen | „etwas anderes“ und „weiß ich nicht“ ergänzen, dann ohne Vorlage |
+| K23 | Überschrift „Gericht, wenn du nicht einverstanden bist“ klingt unfertig | „ans Gericht wenden, wenn …“ |
+
+## 5. Ansichten, Sprachen, nicht prüfbar
+
+- Alle geänderten Ansichten gelesen: **kein Typfehler gefunden**. Das Muster `a < b, c > (…)` kommt in Quellen und Tests nicht vor. Die Rechenteile übersetzen unter Linux ohne Fehler. Beides ersetzt keinen Bau.
+- Alle acht Sprachen vollständig (je 464 Texte, Prüfskript ohne Fehler), neue Texte gelesen, kein Bedeutungsfehler.
+- **Nicht prüfbar:** Lesung der KI mit Rezept Fassung 5, Vorlesen und Mitteilungen am Gerät. Zustellregeln (Einschreiben, Zustellungsurkunde, Hinterlegung) vor dem Start rechtskundig lesen lassen; für das Einschreiben in Deutschland habe ich keine Quelle nachgeschlagen.
+- **Wartet auf Fotos:** Frage bei späterem Tag, „Welcher Weg gilt?“, Bankbrief mit QR-Code, „Rückgängig“, große Schrift.
