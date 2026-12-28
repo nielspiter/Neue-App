@@ -58,8 +58,9 @@ enum SumReader {
     enum Outcome: Equatable {
         /// Keine reine Rechnung.
         case none
-        /// Verschiedene Lesarten ergeben Verschiedenes.
-        case unclear
+        /// Verschiedene Lesarten ergeben Verschiedenes. `usual`: Ergebnis der üblichen Lesart („1/2“ ohne Leerzeichen ist ein
+        /// Bruch, also 6 : 1/2 = 12); leer, wenn es keine übliche gibt. `others`: Ergebnisse der übrigen.
+        case unclear(usual: [Fraction], others: [Fraction])
         /// Ergebnis; zwei nur, wenn „1.200“ je nach Land 1200 oder 1,2 heißen kann.
         case value([Fraction])
     }
@@ -140,17 +141,29 @@ enum SumReader {
     /// `blank`: Zahl, die in die Lücke kommt.
     static func outcome(_ tokens: [Token], blank: Fraction?) -> Outcome {
         var found: [Fraction] = []
+        var others: [Fraction] = []
+        var isUnclear = false
         for last in [false, true] {
             var parser = Parser(tokens: tokens, last: last, blank: blank)
             let values = Slash.allCases.map { parser.run($0) }
-            guard let first = values[0] else {
-                if values.contains(where: { $0 != nil }) { return .unclear }
+            if let first = values[0], values.allSatisfy({ $0 == first }) {
+                if !found.contains(first) { found.append(first) }
                 continue
             }
-            guard values.allSatisfy({ $0 == first }) else { return .unclear }
-            if !found.contains(first) { found.append(first) }
+            guard values.contains(where: { $0 != nil }) else { continue }
+            isUnclear = true
+            let usual = hasUsual(tokens) ? values[2] : nil
+            if let usual, !found.contains(usual) { found.append(usual) }
+            others += values.compactMap { $0 }.filter { $0 != usual }
         }
+        if isUnclear { return .unclear(usual: found, others: others.filter { !found.contains($0) }) }
         return found.isEmpty ? .none : .value(found)
+    }
+
+    /// Eine übliche Lesart gibt es, wenn Bruchstriche ohne Leerzeichen dastehen und keine zwei davon aneinanderhängen („1/2/4“).
+    private static func hasUsual(_ tokens: [Token]) -> Bool {
+        let tight = tokens.indices.filter { tokens[$0] == .slash(tight: true) }
+        return !tight.isEmpty && !zip(tight, tight.dropFirst()).contains { $1 - $0 == 2 }
     }
 
     /// Zerlegt eine Rechnung; `nil`, sobald etwas anderes vorkommt (Wörter, Einheiten, %). `letter`: „x“ darf die Lücke sein.
@@ -315,6 +328,7 @@ struct SumTask {
         case unclear
         case value([Fraction])
         case equation([SumReader.Token], [SumReader.Token])
+        case quantity(QuantityTask)
     }
 
     private var kind: Kind
@@ -325,13 +339,31 @@ struct SumTask {
     /// Ohne „=“ kann „10 : 30“ auch etwas anderes heißen: Geprüft wird nur, wenn die Lösung zur Rechnung passt.
     private(set) var needsAgreement = false
 
-    /// Die Schreibweise lässt sich verschieden verstehen („6 : 1/2“).
+    /// Ergebnisse unüblicher Lesarten („6 : 1/2“ als 6 : 1 : 2 = 3).
+    private var others: [Fraction] = []
+    /// „0,5 =“ oder „1/4 =“ als Prozent; eine einzelne Zahl wird nur mit einer Prozent-Antwort verglichen.
+    private var isSingle = false
+
+    /// Es gibt nur eine Art, die Aufgabe zu lesen.
+    var hasOneReading: Bool { !isUnclear && others.isEmpty }
+
+    /// Die Antwort passt nur, wenn man die Aufgabe unüblich liest.
+    func fitsOnlyOther(_ text: String) -> Bool {
+        let numbers = AnswerCheck.answers(in: text)
+        return !numbers.isDisjoint(with: others) && fit(text) != .exact
+    }
+
+    /// Die Schreibweise lässt sich verschieden verstehen, ohne eine übliche Lesart („8 : 4 / 2“).
     var isUnclear: Bool { if case .unclear = kind { return true }; return false }
 
     init?(_ question: String, answer: String) {
         let text = SumTask.bare(question)
         let sides = text.components(separatedBy: "=").map { $0.trimmingCharacters(in: .whitespaces) }
         guard sides.count <= 2, let left = sides.first, !left.isEmpty else { return nil }
+        if let task = QuantityTask(sides: sides, answer: answer) {
+            kind = .quantity(task)
+            return
+        }
         if sides.count == 2, !sides[1].isEmpty {
             if let a = SumReader.tokens(left, letter: true), let b = SumReader.tokens(sides[1], letter: true),
                (a + b).filter({ $0 == .blank }).count == 1 {
@@ -342,9 +374,16 @@ struct SumTask {
             guard !Set(SumReader.numbers(sides[1])).isDisjoint(with: AnswerCheck.answers(in: answer)) else { return nil }
         }
         guard let tokens = SumReader.tokens(left) else { return nil }
+        if sides.count == 2, tokens.count == 1, case .number(let values) = tokens[0] {
+            kind = .value(values)
+            isSingle = true
+            return
+        }
         switch SumReader.outcome(left) {
         case .none: return nil
-        case .unclear: kind = .unclear
+        case .unclear(let usual, let rest):
+            kind = usual.isEmpty ? .unclear : .value(usual)
+            others = usual.isEmpty ? [] : rest
         case .value(let values): kind = .value(values)
         }
         divides = tokens.contains { if case .slash = $0 { return true }; return $0 == .sign(":") }
@@ -386,6 +425,9 @@ struct SumTask {
     /// Passt eine Antwort zur Rechnung? `nil`: Das lässt sich nicht sagen (Text, Einheit, unklare Schreibweise).
     func fit(_ text: String) -> Fit? {
         let part = AnswerCheck.lastPart(text)
+        if case .quantity(let task) = kind { return task.fit(part) }
+        if case .value(let values) = kind, divides || isSingle, part.hasSuffix("%") { return percentFit(String(part.dropLast()), values) }
+        guard !isSingle else { return nil }
         if let (whole, rest) = AnswerCheck.remainder(part) {
             guard let division, case .value = kind else { return nil }
             let (product, overflow) = whole.multipliedReportingOverflow(by: division.1)
@@ -396,7 +438,7 @@ struct SumTask {
         guard !numbers.isEmpty else { return nil }
         let half = SumTask.half(part)
         switch kind {
-        case .unclear: return nil
+        case .unclear, .quantity: return nil
         case .value(let values):
             if !Set(numbers).isDisjoint(with: values) { return .exact }
             guard divides, let half else { return .no }
@@ -417,6 +459,15 @@ struct SumTask {
         }
     }
 
+    /// „1/4 = 25 %“; auch auf ganze Prozent gerundet („1/3 = 33 %“).
+    private func percentFit(_ text: String, _ values: [Fraction]) -> Fit? {
+        let text = text.trimmingCharacters(in: .whitespaces)
+        guard let number = SumReader.numbers(text).first, let hundred = Fraction(100), let half = SumTask.half(text) ?? Fraction(1, 2) else { return nil }
+        let apart = values.compactMap { Fraction.product($0, hundred).flatMap { Fraction.sum($0, number.negative) } }
+        if apart.contains(where: { $0.top == 0 }) { return .exact }
+        return apart.contains { max($0, $0.negative) <= half } ? .rounded : .no
+    }
+
     static func isExact(_ value: Fraction, in sum: SumTask) -> Bool {
         if case .value(let values) = sum.kind { return values.contains(value) }
         return false
@@ -430,7 +481,7 @@ struct SumTask {
     }
 
     /// Halbe letzte Stelle einer Kommazahl („0,88“ → 0,005); ganze Zahlen gelten nie als gerundet.
-    private static func half(_ text: String) -> Fraction? {
+    static func half(_ text: String) -> Fraction? {
         guard SumReader.matches(text, "-? ?[0-9]*[.,][0-9]{1,9}"), let point = text.lastIndex(where: { ".,".contains($0) }) else { return nil }
         let digits = text.distance(from: point, to: text.endIndex) - 1
         return Fraction(1, 2 * (0..<digits).reduce(1) { value, _ in value * 10 })

@@ -49,9 +49,10 @@ final class Nachpruefung2Tests: XCTestCase {
         XCTAssertGreaterThanOrEqual(RechenListe.brueche.count, 60)
         for row in RechenListe.pruefer + RechenListe.brueche {
             let name = "\(row.group): \(row.question) \(row.right)"
-            // Richtig und als richtig gewertet: nie beanstandet; offen nur, wo die Schreibweise verschieden gelesen werden kann.
-            let good = try checked(task(row.question, read: row.right, right: row.right, verdict: "correct"))
-            XCTAssertTrue([.none, .unclear].contains(good.doubt), name)
+            // Richtig und als richtig gewertet: bleibt unangetastet, auch bei „6 : 1/2“.
+            let fresh = try task(row.question, read: row.right, right: row.right, verdict: "correct")
+            let good = try checked(fresh)
+            XCTAssertEqual(good, fresh, name)
             // Richtig, aber als falsch gewertet: kein Kreuz, wartet auf einen Menschen.
             let crossed = try checked(task(row.question, read: row.right, right: row.right, verdict: "wrong"))
             XCTAssertEqual(MarginSign.of(crossed), .open, name)
@@ -94,21 +95,67 @@ final class Nachpruefung2Tests: XCTestCase {
             let fresh = try task(question, read: right, right: right, verdict: "correct")
             XCTAssertEqual(try checked(fresh), fresh, question)
         }
-        // „/“ hinter „:“ lässt sich verschieden lesen: nicht gerechnet, offen, nichts behauptet.
-        for (question, right) in [("6 : 1/2 =", "12"), ("1/2 : 1/4 =", "2"), ("3/4 : 3/8 =", "2"), ("4 : 1/4 =", "16")] {
-            let open = try checked(task(question, read: right, right: right, verdict: "correct"))
-            XCTAssertEqual(open.doubt, .unclear, question)
-            XCTAssertEqual(open.doubtText, T("open.doubt.unclear"))
-            XCTAssertNil(AnswerCheck.expected(for: open), "kein Eingabefeld, das 3 statt 12 annimmt")
-            let after = decided(open, correct: true)
-            XCTAssertEqual([after.studentAnswer, after.correctAnswer], [right, right])
-        }
         let two = try task("6 : 1/2 =", read: "12", right: "12", verdict: "correct", note: "12 oder 17?")
         XCTAssertEqual(ReadingChoice.options(for: two), ["12", "17"])
         XCTAssertEqual(chosen(two, "12").verdict, .correct)
         XCTAssertEqual(chosen(two, "12").correctAnswer, "12")
         XCTAssertEqual(chosen(two, "17").verdict, .wrong)
         XCTAssertEqual(chosen(two, "17").correctAnswer, "12")
+    }
+
+    /// „6 : 1/2“ hat eine übliche Lesart (12) und eine andere (6 : 1 : 2 = 3): alle Aufgaben beider Listen, bei denen das so ist.
+    func testUsualReadingOfFractionsCounts() throws {
+        let others = [
+            "1/2 : 1/4 =": "1/8", "3/4 : 1/2 =": "3/8", "3/4 : 3/8 =": "1/32", "6 : 1/2 =": "3", "4 : 1/4 =": "1", "1 : 1/2 =": "1/2",
+            "2 : 2/5 =": "1/5", "10 : 2/5 =": "1", "1/2 : 1/8 =": "1/16", "4/5 : 2/5 =": "2/25", "9/10 : 3/10 =": "3/100", "8 : 4/5 =": "2/5",
+            "6 : 1/3 =": "2", "2/3 : 1/6 =": "1/9", "12 / 3/4 =": "1"
+        ]
+        let rows = (RechenListe.pruefer + RechenListe.brueche).filter { SumTask($0.question, answer: "")?.hasOneReading == false }
+        XCTAssertEqual(Set(rows.map(\.question)), Set(others.keys))
+        for row in rows {
+            let other = try XCTUnwrap(others[row.question])
+            let name = row.question
+            func doubt(_ read: String, _ right: String, _ verdict: String) throws -> TaskResult.Doubt {
+                try checked(task(row.question, read: read, right: right, verdict: verdict)).doubt
+            }
+            // Richtig: einig bleibt unangetastet, ein Kreuz wird offen.
+            XCTAssertEqual(try doubt(row.right, row.right, "correct"), .none, name)
+            XCTAssertEqual(try doubt(row.right, row.right, "wrong"), .computed, name)
+            // Falsch in jeder Lesart: Haken wird offen, Kreuz bleibt.
+            XCTAssertEqual(try doubt("99", row.right, "correct"), .computed, name)
+            XCTAssertEqual(try doubt("99", row.right, "wrong"), .none, name)
+            // Nur in der anderen Lesart richtig: offen, egal wie die KI urteilt.
+            for (read, right) in [(other, row.right), (row.right, other), (other, other)] {
+                for verdict in ["correct", "wrong"] { XCTAssertEqual(try doubt(read, right, verdict), .unclear, "\(name) \(read) \(right)") }
+            }
+            // Entschieden: nichts wird ersetzt, kein Eingabefeld, das nur eine Lesart annimmt.
+            let after = decided(try checked(task(row.question, read: row.right, right: other, verdict: "wrong")), correct: true)
+            XCTAssertEqual([after.studentAnswer, after.correctAnswer], [row.right, other], name)
+            XCTAssertNil(AnswerCheck.expected(for: try task(row.question, read: other, right: row.right, verdict: "wrong")), name)
+        }
+        // Ohne übliche Lesart bleibt die Aufgabe offen.
+        XCTAssertEqual(try checked(task("8 : 4 / 2 =", read: "1", right: "1", verdict: "correct")).doubtText, T("open.doubt.unclear"))
+    }
+
+    /// Größen und Prozent, wo es eindeutig ist: Eine falsche Lösung der KI ergibt kein Kreuz an einer richtigen Antwort.
+    func testSimpleUnitsAndPercentAreChecked() throws {
+        for (question, right, wrong) in [
+            ("3 m =", "300 cm", "30 cm"), ("3 m = __ cm", "300", "30"), ("1,5 kg =", "1500 g", "150 g"), ("60 min =", "1 h", "6 h"),
+            ("3 m + 45 cm =", "345 cm", "48 cm"), ("3 € + 2,50 € =", "5,50 €", "5 €"), ("250 ml · 4 =", "1 l", "10 l"),
+            ("2 h 15 min + 50 min =", "3 h 5 min", "2 h 50 min"), ("20 % von 50 =", "10", "20"), ("20 % von 50", "10", "20"),
+            ("10 % von 45 € =", "4,50 €", "45 €"), ("50% · 80 =", "40", "4000"), ("1/4 =", "25 %", "4 %"), ("12 : 48 =", "25 %", "4 %"),
+            ("1 : 3 =", "33 %", "30 %"), ("100 min =", "1,67 h", "1,4 h")
+        ] {
+            let fresh = try task(question, read: right, right: right, verdict: "correct")
+            XCTAssertEqual(try checked(fresh), fresh, question)
+            XCTAssertEqual(try checked(task(question, read: right, right: wrong, verdict: "wrong")).doubt, .computed, question)
+            XCTAssertEqual(try checked(task(question, read: wrong, right: right, verdict: "correct")).doubt, .computed, question)
+        }
+        // Nicht eindeutig: nichts behauptet.
+        for (question, right, wrong) in [("7 cm · 4 cm =", "28 cm²", "22 cm²"), ("80 − 25 % =", "60", "55"), ("8:30 + 0:45 =", "9:15", "8:75"),
+                                         ("3 m + 5 kg =", "8", "9"), ("3 m =", "3", "4")] {
+            XCTAssertEqual(try checked(task(question, read: right, right: wrong, verdict: "wrong")).doubt, .none, question)
+        }
     }
 
     /// Widerspricht die Lösung der KI der Rechnung, steht sie nirgends als richtig da und wird nicht ersetzt.
@@ -230,7 +277,7 @@ final class Nachpruefung2Tests: XCTestCase {
         XCTAssertEqual(try checked(task("1.200 + 300 =", read: "1.400", right: "1.500", verdict: "correct")).doubt, .computed)
         XCTAssertEqual(try checked(task("5 + __ = 12", read: "8", right: "7", verdict: "correct")).doubt, .computed)
         // Nicht nachgerechnet, aber Antwort und Lösung der KI sind verschieden.
-        let percent = try checked(task("20 % von 50 =", read: "20", right: "10", verdict: "correct"))
+        let percent = try checked(task("200 + 10% =", read: "210", right: "220", verdict: "correct"))
         XCTAssertEqual(percent.doubt, .differs)
         XCTAssertEqual(percent.doubtText, T("open.doubt.differs"))
         // Was nur so aussieht oder dasselbe anders sagt, bleibt in Ruhe.

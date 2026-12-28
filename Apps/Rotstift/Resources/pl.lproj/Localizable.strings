@@ -310,7 +310,7 @@
 "open.doubt.computed" = "Margino sam to przeliczył: ocena AI tutaj się nie zgadza. Spójrz proszę na kartkę.";
 "open.doubt.same" = "Odpowiedź i rozwiązanie są takie same, a mimo to AI nie uznała jej za poprawną. Spójrz proszę na kartkę.";
 "open.doubt.differs" = "Odpowiedź i rozwiązanie są różne, a mimo to AI uznała ją za poprawną. Spójrz proszę na kartkę.";
-"open.doubt.unclear" = "To zadanie można odczytać na różne sposoby, dlatego Margino go nie przelicza. Spójrz proszę na kartkę.";
+"open.doubt.unclear" = "To zadanie można odczytać na różne sposoby, z różnym wynikiem. Spójrz proszę na kartkę.";
 "reading.chosen" = "Wybrano: %@";
 "reading.open" = "Margino nie może tego pewnie wstawić ani ocenić. Czy odpowiedź na kartce jest poprawna?";
 "remark.right" = "Tak odczytano, ręcznie potwierdzono jako poprawne.";

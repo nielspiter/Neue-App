@@ -2,7 +2,7 @@
 
 
 ## Nachprüfung 28.12., Lauf 2 (28.12.2026)
-- P1: `Sources/SumReader.swift` rechnet mit genauen Brüchen, gemischten Zahlen, Klammern, Rest und Lücken. Verschieden lesbare Schreibweisen: `Doubt.unclear`, offen. `TaskResult.settle` ersetzt keine Lösung mehr; `isSolutionDoubtful` nennt den Widerspruch.
+- P1: `Sources/SumReader.swift` rechnet mit genauen Brüchen, gemischten Zahlen, Klammern, Rest und Lücken. „6 : 1/2“: übliche Lesart gilt, offen (`Doubt.unclear`) nur, wenn eine Zahl nur zur anderen Lesart passt. Einfache Größen und Prozent: `Sources/QuantityReader.swift`. `TaskResult.settle` ersetzt keine Lösung mehr; `isSolutionDoubtful` nennt den Widerspruch.
 - P2, P4: Lesarten auch als Teil der Antwort (`ReadingChoice`), sonst offen mit `chosenReading`; Vermerke `TaskResult.remarks`. P3: Fehlersammlung nutzt `TextReviewCard(onlyMistakes:)`. P5 gerundet, P6 `Doubt.differs`, P7 Satz aus dem berichtigten Text, P8 „¿“, P9 `decidePartly()`.
 - Feste Aufgabenliste: `Tests/RechenListe.swift` (277 + 80, nur ergänzen), Tests: `Tests/Nachpruefung2Tests.swift`.
 

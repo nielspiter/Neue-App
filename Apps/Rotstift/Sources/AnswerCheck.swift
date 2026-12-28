@@ -12,7 +12,7 @@ enum AnswerCheck {
     private static func expectedNumber(for task: TaskResult) -> Fraction? {
         let solution = task.correctAnswer
         guard task.question.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("="), !isFraction(solution),
-              let sum = SumTask(task.question, answer: ""), sum.fit(solution) == .exact else { return nil }
+              let sum = SumTask(task.question, answer: ""), sum.hasOneReading, sum.fit(solution) == .exact else { return nil }
         let fitting = SumReader.numbers(solution).filter { SumTask.isExact($0, in: sum) }
         return fitting.count == 1 ? fitting[0] : nil
     }
@@ -26,6 +26,8 @@ enum AnswerCheck {
         // Ein ungekürzter Bruch darf „teilweise richtig“ sein.
         let isUnreduced = task.verdict == .partly && answer != solution && (isFraction(answer) || isFraction(solution))
         let sum = SumTask(task.question, answer: answer)
+        // „6 : 1/2 = 3“ stimmt nur in der unüblichen Lesart: Das entscheidet ein Mensch.
+        if let sum, sum.fitsOnlyOther(answer) || sum.fitsOnlyOther(solution) { return .unclear }
         if contradictsSolution(task) { return .computed }
         if let sum = usable(sum, solution), let fit = sum.fit(answer) {
             if isRight && fit == .no { return .computed }
@@ -55,7 +57,9 @@ enum AnswerCheck {
         let answer = answer.trimmingCharacters(in: .whitespacesAndNewlines)
         let solution = task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !answer.isEmpty else { return nil }
-        let fit = usable(SumTask(task.question, answer: answer), solution)?.fit(answer)
+        let sum = usable(SumTask(task.question, answer: answer), solution)
+        if let sum, sum.fitsOnlyOther(answer) { return differs(answer, solution) ? false : nil }
+        let fit = sum?.fit(answer)
         if fit == .exact { return true }
         if fit == .no { return false }
         if same(answer, solution) { return true }

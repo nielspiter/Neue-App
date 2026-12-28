@@ -174,7 +174,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case same
         /// Antwort und Lösung sind verschieden, trotzdem als richtig gewertet (nicht nachgerechnet).
         case differs
-        /// Die Aufgabe lässt sich verschieden lesen („6 : 1/2“): nicht nachgerechnet.
+        /// Die Aufgabe lässt sich verschieden lesen, und die Antwort oder Lösung passt nicht zur üblichen Lesart („6 : 1/2 = 3“).
         case unclear
     }
 
