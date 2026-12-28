@@ -109,3 +109,54 @@ Beides sind keine Kern-Dateien. Für alle 54 Zweige gerechnet: kein Konflikt.
 - Meldet git „The previous cherry-pick is now empty“ oder „nothing to commit“, hat der Zweig den Commit schon: `git cherry-pick --skip`.
 - `git cherry-pick c9bbd5ca49a7079cba3223d93be3e58485fc5a8a`: Der Proxy antwortet auch auf Niederländisch und Polnisch. 12 Zweige haben es schon. Wirksam wird es erst, wenn der Proxy zentral veröffentlicht wird; eine App braucht den Commit dafür nicht.
 - Die Querformat-Kamera (d2bebb49e, fd3e1f734) ist bewusst nicht dabei.
+
+# Paket 2, noch nicht übernehmen (28.12.2026)
+
+**Erst nach Paket 1, nach grünen Kern-Tests im Lauf 52284302332 und nach dem Ja des Prüfers.**
+Zweig `claude/pruef-kern-paket2`, Commit `e628bc3ed0dad2a0d96becc75608721b0d97d823`.
+
+**Inhalt**
+- Preise, Zahlen und Datum in der Schreibweise der Texte. Betrag und Währung bleiben die von Apple.
+- Gespeicherte Antworten der KI enden mit neuer App-Fassung oder neuer Rezeptfassung. Bei Gesundheit und Sicherheit wird nichts gespeichert und immer neu gefragt.
+- Die Wartezeit der Auswertung steht auf dem Grund der App statt auf schwarz verwischtem Foto, Abbrechen geht sofort.
+
+## Paket 2 übernehmen
+
+Paket 1 muss fertig übernommen und committet sein. 40 Apps haben schon die Sprachwahl im Kern, 14 nicht. Deshalb zwei Wege:
+
+```
+git fetch --no-tags origin claude/pruef-kern-paket2
+grep -c 'static func apply(language' Packages/PhotoCore/Sources/PhotoCore/Config/L10n.swift
+```
+
+**Ausgabe 1, Weg A (40 Apps):**
+
+```
+git diff --binary f007f6ccbf257b416d98a32bb54adf3f91162e78 e628bc3ed0dad2a0d96becc75608721b0d97d823 -- Packages/PhotoCore | git apply --3way --index
+```
+
+**Ausgabe 0, Weg B:** Boerse, Hausakte, Hausrunde, Heimtunnel, Lichtprobe, Lichtung, Notenpult, Preiswacht, Schaltpult, SchlafTagebuch, Startbahn, Verabredet, Vorfahrt, Wortlaut
+
+```
+git diff --binary e192a9dbcde3c51c50b347997dbdcf55f5aea83c 510dc6e2537954adb158fc8f61d2d501600c4d9d -- Packages/PhotoCore | git apply --3way --index
+```
+
+Danach wie bei Paket 1: Konflikte anzeigen, nach Marken suchen, `python3 scripts/check_strings.py`, committen. Den falschen Weg erkennt man an Konflikten in `L10n.swift` und `AppConfig.swift`; dann mit `git reset --hard` zurück, aber nur, wenn der Stand davor committet war.
+
+## Konflikte bei Paket 2
+
+Für alle 54 Zweige gerechnet: 40 ohne neuen Konflikt, 14 mit.
+
+- `PaywallView.swift`, eine Stelle beim Schild am Jahresabo: die Zeile der App behalten (`L("plan.cheaperPerMonth")`). Betrifft Astrologie, Autolupe, Bauchgefuehl, BibelGlaube, Blattkunde, Fundwert, Handfest, JagdKarte, Pendelplan, Pulsbuch, Restitu, Rezeptheft, Zeilenweise, Zyklus.
+- Blattkunde zusätzlich `ScanFlow.swift`: `ScreenBackdrop().ignoresSafeArea()` aus dem Paket nehmen und den Fall `capturePage` der App danach behalten.
+
+## Was jede App bei Paket 2 selbst ergänzt
+
+1. **Eigene Preise:** `product.displayPrice` in der App durch `product.textPrice` ersetzen, umgerechnete Beträge durch `Money.store(betrag, style: product.priceFormatStyle)`. Fast jede App hat 1 bis 6 solche Stellen.
+2. **Eigene Zahlen und Datum:** `.locale(TextLanguage.numbers)` und `datum.inTextLanguage()`. Eigene Lösungen wie in Astrologie und Zyklus dürfen bleiben.
+3. **Eigene Sprachwahl:** Mit `CoreText.apply(language:)` ist nichts zu tun. Lichtprobe, Notenpult, SchlafTagebuch und Vorfahrt wechseln die Sprache ohne diesen Aufruf und setzen `TextLanguage.chosen` beim Start und bei jedem Wechsel.
+4. **Gesundheit und Sicherheit:** Apps mit `showsMedicalDisclaimer` oder `showsEatingDisorderHelp` fragen von selbst immer neu. Andere Apps mit solchem Rat setzen in `AppConfig` `reusesAnswers: false`. Zu prüfen mindestens: Zutatenklar, Pfotencheck, Blattkunde, Fangbuch, JagdKarte, Autolupe, Handfest, Schaltpult, Rasenrat.
+5. **Datenschutzseite bei diesen Apps:** Der Satz „bis zu 14 Tage gespeichert“ aus Paket 1 stimmt dort nicht mehr. Nur weglassen, wenn die App Antworten auch selbst nicht aufhebt.
+6. **Folge für den Nutzer:** Dasselbe Foto noch einmal auszuwerten zählt in diesen Apps als neue Auswertung und kann etwas anders ausfallen. Texte prüfen, die das Gegenteil sagen.
+7. **Rezept:** Bei jeder inhaltlichen Änderung `version` im Rezept hochzählen, sonst merkt es keine App.
+8. **Fotos:** Die Wartezeit hell und dunkel ansehen, auch bei größter Schrift.

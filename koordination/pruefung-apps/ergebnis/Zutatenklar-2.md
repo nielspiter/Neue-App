@@ -97,3 +97,31 @@ Alle Namen aus `alltag.py` durchgelesen; dazu 1.025 Wörter für Fleisch, Fisch,
 ## Offen
 - Ergebnis von Bau und Tests; Fotos des alten Stands.
 - Neue Gründe und Fragen in acht Sprachen hat niemand gegengelesen.
+
+# Design-Runde und r1 bis r4 (28.12.2026)
+Stand: `d3c7491dc8dc438cf64ab51ab32a1e491a0f6ca3` auf `claude/zutatenklar-leitbild`. **Auf Anweisung kein Prüflauf, keine Fotos.** Die Oberfläche ist mit diesen Änderungen noch nie übersetzt worden, nur auf Schreibfehler geprüft. Linux: 251 Tests der Rechen-Dateien ohne Fehler; Texte in 8 Sprachen vollständig.
+
+## Gebaut
+| Punkt | Was | Nachweis |
+|---|---|---|
+| r1 bis r4 | Anis auf anderssprachigen Listen, vage Fette, Mischungen in Klammern, Vermerk nach dem Bearbeiten einer Zeile | `ResteTests` (7); die Tests zu r1, r2 und r4 scheitern auf `ddd6a89cc` wie erwartet. 8.565 Namen alt gegen neu: keine Einstufung geändert |
+| E1 | Ursache: Der Platz über der Menüleiste wurde erst nach dem ersten Bild gemeldet, der Strich zog bis 2 s auf. Jetzt beides im selben Durchgang, Grund unter dem Knopf deckend, nur ganze Zeilen. Das große Wort ist auch ohne Strich lesbar; bewegt wird nur die Strichbreite, 0,3 s, einmal je Start | `testPageAddsOnlyWhatIsMissingAboveTheBar`; Aussehen erst auf Fotos |
+| E2 | „Nichts Fragliches“ im selben Strich in Grün, Haken auf Grün. Wortlaut und Aufbau unverändert | Kontrast mindestens 10,6:1 gerechnet |
+| E5 | Gesperrter Knopf mit lesbarer Schrift (4,9:1 hell, 6,3:1 dunkel), sagt „Wähle mindestens eine“ / „Wähle eine Möglichkeit“, bleibt bei größter Schrift unten stehen; Erklärungen 15 pt; Nebentext überall etwas dunkler | `testLockedButtonSaysWhatIsMissing` |
+| E6 | Ursache: Das Skript wartete nur auf ein ruhiges Bild; auf langsamen Macs war das schon die Startseite. Jetzt schreibt die App eine Kennung mit Sprache, das Skript nimmt erst dann auf und prüft danach noch einmal. Falsch: ein zweiter Versuch, dann kein Foto und roter Lauf | Nachgestellt mit einem künstlichen Simulator: richtig, spät, falsch, nie, erst beim zweiten Start; alle fünf wie erwartet. Am echten Simulator noch nicht |
+
+Dazu: Geräte-Kennung in `PrivacyInfo.xcprivacy` und im Datenschutz-Blatt; Datum und Zahlen in der Sprache der Texte, Region bleibt (Fund 41).
+
+**Gemeinsames Skript:** `scripts/screenshots.sh` geändert, wie beauftragt. Ohne `-shotExpect` in der Fotoliste bleibt der Ablauf für andere Apps gleich.
+
+## Zurückgenommen (neuer Maßstab des Inhabers), nur als Idee
+- **E3 Ergebnis „Fraglich“:** oben nur Strich, Produkt, eine Zeile „Spuren: … · nicht für Allergien geeignet“ und die Gründe. Hinweis zum Tippen und Spuren unter der Liste, Erklärung nach Antippen. Ein schwarzer Hauptknopf „Hersteller fragen“, Kamera als ruhiger runder Knopf daneben.
+- **E4 Verlauf:** je Produkt Name einzeilig, Zustand, genau eine Zeile Zutaten („Gelatine woher? + 2 weitere“), nur Auffälliges gezählt. Bei unvollständigen Listen „…“ statt unscharfer Balken, kein Auslaufen über der Leiste.
+- **Start:** kürzere Zeilen (Foto, Name, Zustand), „Alle ansehen“ neben dem Titel. „Nichts Fragliches“ in einer Zeile.
+- Nicht begonnen: Änderungen an Bezahlseite, Zustimmung (Kern) und Lexikon aus den Berichten.
+
+## Offen
+- Bau, Tests und voller Fotosatz auf dem Mac, sobald freigegeben. Vier neue Tests laufen nur dort (Farben, Kennung, Datenschutz-Datei).
+- Auf Start passen jetzt eventuell weniger als drei Zeilen über den Knopf; auf den Fotos ansehen.
+- Schon vorher so, nicht geändert: „pflanzliche Öle und Fette“ und „almendras con piel“ gelten als offen (Fehlalarm).
+- Neue Texte in acht Sprachen hat niemand gegengelesen.
