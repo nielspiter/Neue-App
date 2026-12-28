@@ -347,8 +347,84 @@ final class VorsichtTests: XCTestCase {
         }
     }
 
+    /// k8: Warnwörter sperren die Entwarnung, auch neben einem harmlosen Wort.
+    func testWarningWordsBlockTheAllClear() throws {
+        let mercury = ["de": "Altes Quecksilber-Thermometer", "en": "Mercury thermometer", "fr": "Thermomètre à mercure", "es": "Termómetro de mercurio", "it": "Termometro a mercurio",
+                       "pt": "Termómetro de mercúrio", "nl": "Kwikthermometer van glas", "pl": "Termometr rtęciowy"]
+        let glass = ["de": "Glasthermometer", "en": "Glass fever thermometer", "fr": "Vieux thermomètre en verre", "es": "Termómetro de cristal", "it": "Termometro di vetro",
+                     "pt": "Termómetro de vidro", "nl": "Oude glazen koortsthermometer", "pl": "Szklany termometr"]
+        let casings = ["de": "Schuhkarton mit Hülsen", "en": "Shoebox with shell casings", "fr": "Boîte à chaussures avec des douilles", "es": "Caja de zapatos con casquillos",
+                       "it": "Scatola da scarpe con bossoli", "pt": "Caixa de sapatos com invólucros", "nl": "Schoenendoos met hulzen", "pl": "Pudełko po butach z łuskami"]
+        let lead = ["de": "Bleifiguren", "en": "Lead figurines", "fr": "Figurines en plomb", "es": "Figuras de plomo", "it": "Figurine di piombo", "pt": "Figuras de chumbo", "nl": "Loden beeldjes", "pl": "Ołowiane figurki"]
+        let acid = ["de": "Glas mit Säure", "en": "Glass of acid", "fr": "Verre d’acide", "es": "Vaso de ácido", "it": "Bicchiere di acido", "pt": "Copo de ácido", "nl": "Glas zuur", "pl": "Szklanka kwasu"]
+        for language in Fixture.languages {
+            let words = try Fixture.words(language)
+            XCTAssertEqual(words.care(for: try XCTUnwrap(mercury[language])), .chemical, language)
+            for list in [mercury, glass, casings, lead, acid] {
+                let name = try XCTUnwrap(list[language])
+                XCTAssertFalse(words.isHarmless(name), "\(language): \(name)")
+                for suggestion in [Decision.trash, .donate, .sell] {
+                    let ready = CareGuard.item(item(name, suggestion, Hazard.none), words)
+                    XCTAssertNotNil(ready.care, "\(language): \(name)")
+                    XCTAssertEqual(ready.suggestion, .keep, "\(language): \(name)")
+                }
+            }
+        }
+        // „Glazen“ ist hier „aus Glas“ und sagt nicht, was es ist.
+        XCTAssertFalse(try Fixture.words("nl").isHarmless("Glazen voorwerp"))
+        for (language, name) in [("nl", "Vier glazen"), ("nl", "Glazen vaas"), ("de", "Bleistift"), ("de", "Kerzenleuchter")] {
+            XCTAssertTrue(try Fixture.words(language).isHarmless(name), name)
+        }
+    }
+
+    /// k8, k10: Lampen und Dinge mit fester Batterie oder Heizung sind Geräte: nie „Entsorgen“, weitergeben bleibt möglich.
+    func testLampsAndThingsWithBuiltInBatteriesAreDevices() throws {
+        let things = ["de": ["Stehlampe", "Schreibtischlampe", "Blinkschuhe", "Sprechende Puppe", "LED-Kerzen", "Heizdecke", "Musikgrußkarte"],
+                      "en": ["Floor lamp", "Desk lamp", "Light-up shoes", "Talking doll", "LED candles", "Heated blanket", "Musical greeting card"],
+                      "fr": ["Lampadaire", "Lampe de bureau", "Chaussures lumineuses", "Poupée parlante", "Bougies LED", "Couverture chauffante", "Carte musicale"],
+                      "es": ["Lámpara de pie", "Lámpara de escritorio", "Zapatillas con luces", "Muñeca que habla", "Velas LED", "Manta eléctrica", "Tarjeta musical"],
+                      "it": ["Lampada da terra", "Lampada da scrivania", "Scarpe con luci", "Bambola parlante", "Candele LED", "Termocoperta", "Biglietto musicale"],
+                      "pt": ["Candeeiro de pé", "Candeeiro de secretária", "Ténis com luzes", "Boneca que fala", "Velas LED", "Cobertor elétrico", "Cartão musical"],
+                      "nl": ["Staande lamp", "Bureaulamp", "Schoenen met lichtjes", "Pratende pop", "Ledkaarsen", "Elektrische deken", "Muziekkaart"],
+                      "pl": ["Lampa stojąca", "Lampka biurkowa", "Świecące buty", "Mówiąca lalka", "Świeczki LED", "Koc elektryczny", "Grająca kartka"]]
+        for language in Fixture.languages {
+            let words = try Fixture.words(language)
+            for name in try XCTUnwrap(things[language]) {
+                let ready = CareGuard.item(item(name, .trash, Hazard.none), words)
+                XCTAssertEqual(ready.care, .electronics, "\(language): \(name)")
+                XCTAssertNil(ready.shownSuggestion, "\(language): \(name)")
+            }
+        }
+    }
+
+    /// k9: Unbekanntes wird auch nicht ohne Satz verkauft. „Behalten“ bleibt ohne Satz.
+    func testUnknownThingsAreNotSoldWithoutTheSentence() throws {
+        for language in Fixture.languages {
+            let words = try Fixture.words(language)
+            for name in try third("gefahr", language) {
+                let ready = CareGuard.item(item(name, .sell, Hazard.none), words)
+                XCTAssertTrue(ready.care.map(Self.danger.contains) == true && ready.suggestion == .keep, "\(language): \(name)")
+            }
+            XCTAssertEqual(CareGuard.item(item("Xyz", .sell, Hazard.none), words).care, .unsure, language)
+            XCTAssertNil(CareGuard.item(item("Xyz", .keep, Hazard.none), words).care, language)
+        }
+        XCTAssertEqual(CareGuard.item(item("Holzstuhl", .sell, Hazard.none), try Fixture.words("de")).shownSuggestion, .sell)
+    }
+
+    /// k11: Der Satz behauptet nicht, das Ding sei unklar; die Badeente bekommt gar keinen.
+    func testTheAskingSentenceIsNeutral() throws {
+        let claims = ["de": "klar", "en": "clear", "fr": "bien ce que", "es": "claro", "it": "chiaro", "pt": "claro", "nl": "duidelijk", "pl": "co to jest"]
+        let ducks = ["de": "Badeente", "en": "Rubber duck", "fr": "Canard de bain", "es": "Patito de goma", "it": "Paperella", "pt": "Patinho de borracha", "nl": "Badeendje", "pl": "Gumowa kaczka"]
+        for language in Fixture.languages {
+            let text = try XCTUnwrap(try Fixture.texts(language)["care.unsure"])
+            XCTAssertFalse(text.contains(try XCTUnwrap(claims[language])), language)
+            XCTAssertTrue(try Fixture.words(language).isHarmless(try XCTUnwrap(ducks[language])), language)
+        }
+    }
+
+    /// Proben, an die die Listen ANGEPASST wurden: Hier darf nichts zurückfallen. Über neue Wörter sagt das nichts, dafür ist `testUnseenProbe` da.
     /// Höchstens 5 von 100 harmlosen Dingen bekommen einen unnötigen Satz, wenn die KI „keine“ oder „unsicher“ meldet.
-    func testFewHarmlessThingsAreAskedAbout() throws {
+    func testAdaptedProbesStayWithinFivePercent() throws {
         for probe in ["DritteProbe", "VierteProbe", "FuenfteProbe"] {
             for hazard in [Hazard.none, .unsure] {
                 var asked: [String] = [], count = 0
@@ -363,6 +439,26 @@ final class VorsichtTests: XCTestCase {
                 XCTAssertLessThanOrEqual(asked.count * 100, count * 5, "\(probe): \(asked)")
             }
         }
+    }
+
+    /// k12: Harmlose Dinge, an die die Listen NICHT angepasst wurden. Erste Messung: 23 von 152 mit unnötigem Satz, das Ziel (5 von 100) ist damit nicht erreicht.
+    /// Der Test hält nur fest, dass es nicht schlechter wird. Wörter aus dieser Probe nie in die Liste übernehmen, sondern eine neue Probe schreiben.
+    func testUnseenProbe() throws {
+        var asked: [String] = [], count = 0
+        let probe = try Fixture.test("UngeseheneProbe")
+        for language in Fixture.languages {
+            let words = try Fixture.words(language)
+            for name in try XCTUnwrap((probe["harmlos"] as? [String: [String]])?[language]) {
+                count += 1
+                if CareGuard.item(item(name, .donate, Hazard.none), words).care != nil { asked.append(name) }
+            }
+            // Beim Gefährlichen fehlte der Satz zuerst bei 4 von 96; diese Lücken sind geschlossen.
+            for name in try XCTUnwrap((probe["gefahr"] as? [String: [String]])?[language]) {
+                XCTAssertNotNil(CareGuard.item(item(name, .donate, Hazard.none), words).care, "\(language): \(name)")
+            }
+        }
+        XCTAssertEqual(count, 152)
+        XCTAssertLessThanOrEqual(asked.count, 23, "\(asked)")
     }
 
     /// k5: Munition hat einen eigenen Satz, beim Haarspray steht nichts von Polizei.

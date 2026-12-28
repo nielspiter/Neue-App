@@ -321,7 +321,7 @@
 "care.electronics.local" = "Broken devices: ask the local collection point where they go.";
 "care.gas" = "Gas, spray cans, lighters and anything flammable: ask the local collection point where they go.";
 "care.ammunition" = "Ammunition: leave it where it is, do not touch it and call the police.";
-"care.unsure" = "It is not clear what this is. If in doubt, ask the local collection point before you give it away.";
+"care.unsure" = "If you are not sure where this goes, ask the local collection point before you give it away.";
 "care.chemical" = "Paint, varnish and strong cleaners: ask the local collection point where they go.";
 "care.data" = "Your data may still be on it. Back it up and erase it before you give it away.";
 "care.papers" = "Go through important papers calmly. For old identity papers, ask the authority that issued them.";

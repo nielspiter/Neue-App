@@ -321,7 +321,7 @@
 "care.electronics.local" = "Kaputte Geräte: Frag bei der örtlichen Sammelstelle, wohin damit.";
 "care.gas" = "Gas, Spraydosen, Feuerzeuge und Brennbares: Frag beim Wertstoffhof nach, wohin damit.";
 "care.ammunition" = "Munition: Liegen lassen, nicht anfassen und die Polizei anrufen.";
-"care.unsure" = "Hier ist nicht klar, was es ist. Frag im Zweifel beim Wertstoffhof nach, bevor du es weggibst.";
+"care.unsure" = "Wenn du nicht sicher bist, wohin damit: Frag beim Wertstoffhof nach, bevor du es weggibst.";
 "care.chemical" = "Farben, Lacke und scharfe Reiniger: Frag bei der örtlichen Sammelstelle, wohin damit.";
 "care.data" = "Hier können noch deine Daten drauf sein. Sichere und lösche sie, bevor du es weggibst.";
 "care.papers" = "Lies wichtige Papiere in Ruhe durch. Bei alten Ausweisen frag die Behörde, die sie ausgestellt hat.";

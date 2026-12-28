@@ -321,7 +321,7 @@
 "care.electronics.local" = "Aparelhos avariados: pergunte no ponto de recolha local onde os entregar.";
 "care.gas" = "Gás, sprays, isqueiros e produtos inflamáveis: pergunte no centro de recolha onde os entregar.";
 "care.ammunition" = "Munições: não lhes toque e ligue à polícia.";
-"care.unsure" = "Não é claro o que é. Em caso de dúvida, pergunte no centro de recolha antes de o dar.";
+"care.unsure" = "Se não souber onde o entregar, pergunte no centro de recolha antes de o dar.";
 "care.chemical" = "Tintas, vernizes e produtos de limpeza fortes: pergunte no ponto de recolha local onde os entregar.";
 "care.data" = "Pode ainda ter os seus dados. Guarde-os e apague-os antes de o dar.";
 "care.papers" = "Leia com calma os papéis importantes. Para documentos de identificação antigos, pergunte à entidade que os emitiu.";

@@ -321,7 +321,7 @@
 "care.electronics.local" = "Zepsute urządzenia: zapytaj w lokalnym punkcie zbiórki, gdzie je oddać.";
 "care.gas" = "Gaz, aerozole, zapalniczki i rzeczy łatwopalne: zapytaj w punkcie zbiórki, gdzie je oddać.";
 "care.ammunition" = "Amunicja: nie dotykaj jej i zadzwoń na policję.";
-"care.unsure" = "Nie wiadomo dokładnie, co to jest. W razie wątpliwości zapytaj w punkcie zbiórki, zanim to oddasz.";
+"care.unsure" = "Jeśli nie masz pewności, gdzie to oddać, zapytaj w punkcie zbiórki.";
 "care.chemical" = "Farby, lakiery i silne środki czyszczące: zapytaj w lokalnym punkcie zbiórki, gdzie je oddać.";
 "care.data" = "Mogą tu być jeszcze twoje dane. Zapisz je i usuń, zanim to oddasz.";
 "care.papers" = "Przejrzyj ważne papiery na spokojnie. O stare dokumenty tożsamości zapytaj urząd, który je wydał.";

@@ -79,9 +79,9 @@ enum Care: String, Codable, CaseIterable {
 /// außer sie sind klar leer oder für Essen und Trinken.
 private struct HarmlessWords {
     private var words: Set<String> = [], stems: Set<String> = []
-    private var phrases = CareWords.Rules(), unclear = CareWords.Rules()
+    private var phrases = CareWords.Rules(), unclear = CareWords.Rules(), block = CareWords.Rules()
     private var alone: Set<String> = [], holder: Set<String> = [], holderStems: Set<String> = []
-    private var plain: Set<String> = [], join: Set<String> = [], link: Set<String> = []
+    private var plain: Set<String> = [], join: Set<String> = [], link: Set<String> = [], nounOnly: Set<String> = []
     private var endings: [String] = [""]
     private var isCompounding = false, isHeadLast = false
 
@@ -97,6 +97,8 @@ private struct HarmlessWords {
         plain = Set(list("plain"))
         join = Set(list("join"))
         link = Set(list("link"))
+        block = CareWords.Rules(list("block"))
+        nounOnly = Set(list("nounOnly"))
         endings = list("endings")
         isCompounding = table["compound"] as? Bool ?? false
         isHeadLast = table["headLast"] as? Bool ?? false
@@ -127,7 +129,15 @@ private struct HarmlessWords {
         var found = false
         for piece in text.split(whereSeparator: { ",;/+&()".contains($0) }) {
             let tokens = CareWords.tokens(String(piece))
+            // Warnwörter sperren jede Entwarnung, gleich was sonst noch dasteht („Schuhkarton mit Hülsen“, „Bleifiguren“).
+            if !block.hits(tokens).isEmpty { return false }
             var known = Set(tokens.indices.filter { isKnown(tokens[$0], words, stems, isDanger: isDanger) })
+            // „Glazen“ heißt Gläser und „aus Glas“: Vor einem unbekannten Wort ist es kein Ding.
+            known = known.filter { index in
+                guard nounOnly.contains(tokens[index]), index + 1 < tokens.count else { return true }
+                let next = tokens[index + 1]
+                return known.contains(index + 1) || link.contains(next) || join.contains(next) || plain.contains(next)
+            }
             var inPhrase = Set<Int>()
             for hit in phrases.hits(tokens) { inPhrase.formUnion(hit.range) }
             known.formUnion(inPhrase)
@@ -297,7 +307,8 @@ enum CareGuard {
         // „Keine“ der KI entwarnt nicht: Harmlos ist nur, was in der festen Liste steht. Dort steht es auch dann, wenn die KI unsicher war oder nichts gemeldet hat.
         if words?.isHarmless(item.name) != true {
             if item.hazard == .unsure { item.care = Care.stronger(item.care, .unsure) }
-            if item.care == nil, item.suggestion == .trash || item.suggestion == .donate { item.care = .unsure }
+            // Verkaufen gibt das Ding genauso weiter wie Spenden.
+            if item.care == nil, item.suggestion != .keep { item.care = .unsure }
         }
         guard let care = item.care else { return item }
         if item.suggestion == .trash || !care.allowsPassingOn {

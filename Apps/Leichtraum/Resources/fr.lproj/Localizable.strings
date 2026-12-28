@@ -321,7 +321,7 @@
 "care.electronics.local" = "Appareils cassés : demandez au point de collecte local où les déposer.";
 "care.gas" = "Gaz, aérosols, briquets et produits inflammables : demandez à la déchèterie où les déposer.";
 "care.ammunition" = "Munitions : n’y touchez pas et appelez la police ou la gendarmerie.";
-"care.unsure" = "On ne sait pas bien ce que c’est. En cas de doute, demandez à la déchèterie avant de vous en séparer.";
+"care.unsure" = "Si vous ne savez pas où le déposer, demandez à la déchèterie avant de vous en séparer.";
 "care.chemical" = "Peintures, vernis et nettoyants puissants : demandez au point de collecte local où les déposer.";
 "care.data" = "Vos données peuvent encore s’y trouver. Sauvegardez-les et effacez-les avant de vous en séparer.";
 "care.papers" = "Relisez les papiers importants tranquillement. Pour d’anciennes pièces d’identité, demandez à l’autorité qui les a délivrées.";

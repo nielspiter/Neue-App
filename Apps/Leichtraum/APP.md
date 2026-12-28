@@ -96,7 +96,8 @@ Zwei Seiten prüfen, die vorsichtigere gilt, keine hebt die Warnung der anderen 
 3. „Entsorgen“ und „Spenden“ bleiben nur stehen, wenn das Ding außerdem in der festen Harmlos-Liste steht (`harmless` in `Care.json`: Kleidung, Bücher, Papier,
    Geschirr, Spielzeug, Möbel, Textilien, Deko, Handwerkzeug). Es zählt das Hauptwort („Boot wax“ ist Wachs), Behälter zählen nur, wenn sie klar leer oder für
    Essen und Trinken sind. Sonst steht der Satz zum Nachfragen da. Steht das Ding in der Liste, behält es den Vorschlag auch bei „unsicher“.
-   „Behalten“ und „Verkaufen“ bekommen bei unbekannten Dingen keinen Satz.
+   „Verkaufen“ gilt wie „Spenden“, nur „Behalten“ bekommt bei unbekannten Dingen keinen Satz. Warnwörter (`block`: Thermometer, Hülsen, Säure, Blei, Asbest …) sperren
+   jede Entwarnung. Lampen und Dinge mit fester Batterie oder Heizung (Blinkschuhe, sprechende Puppe, Heizdecke) bekommen den Satz für Geräte.
 
 Messung am 28.12., Wortlisten allein, die KI meldet „keine“, acht Sprachen. Jede Probe wurde vor ihrer ersten Messung geschrieben, danach wurden die Listen ergänzt;
 nur die erste Messung sagt etwas über neue Wörter aus. „Ohne Hinweis“ = gefährlich oder unklar, aber kein Satz; „unnötig“ = harmlos, aber ein Satz.
@@ -107,6 +108,9 @@ nur die erste Messung sagt etwas über neue Wörter aus. „Ohne Hinweis“ = ge
 | Vierte (104 / 152) | 0 von 104 | 58 von 152 | 0 und 1 |
 | Fünfte (96 / 152) | 7 von 96 | 16 von 152 | 0 und 3 |
 | Sechste (96, nur Gefährliches mit harmlosem Wort im Namen) | 14 von 96 | – | 0 |
+| **Ungesehene (96 / 152), nach den Warnwörtern** | **4 von 96** | **23 von 152** | 0; harmlose Wörter bewusst nicht ergänzt |
+
+Ein anderer Prüfer maß vor den Warnwörtern mit eigener Liste 1 von 100 ohne Hinweis und 9 von 96 unnötig.
 
 Das Ziel (0 ohne Hinweis, höchstens 5 von 100 unnötig) ist bei neuen Wörtern also nicht belegt, nur bei den eingetragenen. Die Meldung der KI kommt als zweite Seite
 dazu und ist noch nicht an echten Fotos geprüft.

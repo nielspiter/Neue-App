@@ -321,7 +321,7 @@
 "care.electronics.local" = "Apparecchi rotti: chiedi al punto di raccolta locale dove portarli.";
 "care.gas" = "Gas, bombolette, accendini e prodotti infiammabili: chiedi al centro di raccolta dove portarli.";
 "care.ammunition" = "Munizioni: non toccarle e chiama la polizia.";
-"care.unsure" = "Non è chiaro che cosa sia. Nel dubbio chiedi al centro di raccolta prima di darlo via.";
+"care.unsure" = "Se non sai dove portarlo, chiedi al centro di raccolta prima di darlo via.";
 "care.chemical" = "Vernici, smalti e detergenti forti: chiedi al punto di raccolta locale dove portarli.";
 "care.data" = "Potrebbe contenere ancora i tuoi dati. Salvali e cancellali prima di darlo via.";
 "care.papers" = "Rileggi con calma i documenti importanti. Per vecchi documenti d’identità chiedi all’ufficio che li ha rilasciati.";

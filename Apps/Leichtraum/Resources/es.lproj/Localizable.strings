@@ -321,7 +321,7 @@
 "care.electronics.local" = "Aparatos rotos: pregunta en el punto de recogida local dónde llevarlos.";
 "care.gas" = "Gas, aerosoles, mecheros y productos inflamables: pregunta en el punto limpio dónde llevarlos.";
 "care.ammunition" = "Munición: no la toques y llama a la policía o a la Guardia Civil.";
-"care.unsure" = "No está claro qué es. En caso de duda, pregunta en el punto limpio antes de darlo.";
+"care.unsure" = "Si no sabes dónde llevarlo, pregunta en el punto limpio antes de darlo.";
 "care.chemical" = "Pinturas, barnices y limpiadores fuertes: pregunta en el punto de recogida local dónde llevarlos.";
 "care.data" = "Puede que aún tenga tus datos. Guárdalos y bórralos antes de darlo.";
 "care.papers" = "Lee con calma los papeles importantes. Con documentos de identidad antiguos, pregunta a la autoridad que los expidió.";
