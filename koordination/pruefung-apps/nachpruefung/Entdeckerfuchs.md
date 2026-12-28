@@ -206,3 +206,85 @@ Klein: „Rate, woraus das gemacht ist“ (6 bis 8) kann bei Messer und bei übe
 Beispiel-Funde in acht Sprachen kommen ungekürzt durch die Sperre. Von 20 harmlosen Sätzen über Tiere und Pflanzen fiel einer weg („Kannst du die Fühler sehen?“).
 
 Nicht prüfbar: echte KI-Antworten, Menschen-Erkennung, Stimmen, Käufe, Aussehen der neuen Seiten (wartet auf Fotos).
+
+# 28.12., Funktion nach Lauf 2
+
+Derselbe Prüfer, nichts gebaut. Geprüft: `3dfffb7749b3aa142191508481311a245958260b` gegen `01e43259eb165d32f4c8bf8893f823e62b876ede`. Regeln, Listen, feste Sätze und Aufgaben unter Linux mit dem Quelltext der App nachgerechnet. Meine neue Gefahrenliste entstand vor dem Lesen der neuen Dateien; sie enthält absichtlich seltene Wörter und ist kein Durchschnitt.
+
+**Laufstand: offen.** CI 52219542950 und Bildschirmfotos 52219542736 (Prüfzweig `0933a7ec4`): Übersetzungen und Proxy grün, der App-Bau wartet noch. Beim Lesen der neuen Ansichten fand ich keinen Typfehler und kein Muster `a < b, c > (…)`.
+
+**Urteil: noch nicht bestanden.** Die Sicherheit ist jetzt im Kern richtig gebaut: Von 294 eigenen Gefahrenwörtern blieb keines ohne Hinweis. Dafür ist der Nutzen eingebrochen: Bei drei von vier typischen Funden, und bei jedem Tier und jeder Pflanze, erzählt der Fuchs nichts mehr über den Fund. Das ist der Hauptzweck der App (U1, schwer). Dazu ein mittlerer Punkt: Der Fliegenpilz sieht aus wie der Löwenzahn (S1).
+
+Zur Herkunft von U1: Das Weglassen freier Texte habe ich selbst nach Lauf 1 empfohlen, zusammen mit festen Texten für häufige Tiere und Pflanzen. Gebaut wurde der erste Teil. Ohne den zweiten geht die Rechnung nicht auf.
+
+## 1. R1 bis R6
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| R1 Unbekanntes | behoben | 166 seltene und 128 wirklich gefährliche Wörter in acht Sprachen, KI meldet „sicher, keine Gefahr“: 0 ohne Hinweis |
+| R2 freie KI-Sätze | behoben | nur noch bei den 58 harmlosen Dingen; sonst Erklärung, Merkmale, Rätsel, Gegenfrage, Fragen und Eltern-Tipp fest oder leer |
+| R3 halber Ersatzsatz | behoben | eigener Satz ausgenommen; zweimal säubern ergibt bei allen 42 Funden dasselbe |
+| R4 Whiskey, Hanf, Joint | behoben | Wörter in acht Sprachen, `testAlcoholAndDrugsAreRefused` |
+| R5 derselbe Ball | behoben, nur gelesen | gleiche Kammer und keine andere Farbe; der Test braucht den App-Lauf |
+| R6 altes im Buch | behoben, nur gelesen | alle Wege lesen `Find.analysis`; der Test braucht den App-Lauf |
+| „Rate, woraus“ | behoben | erscheint nur noch bei Ball, Stuhl, Löffel und Puppe |
+
+**Geänderte Tests:** in Ordnung. `.tidied` statt `.cleaned` prüft dieselbe Sperre an der Stelle, an der sie jetzt wirkt. `testHarmlessThingsStayHarmless` hat eine schwächere Aussage und deshalb einen neuen Namen; das folgt aus der neuen Regel und steht offen im Bericht des Bauers. Es fehlt ein Test, der den Nutzen schützt: Kein Test merkt, wenn der Löwenzahn nichts mehr erzählt.
+
+## 2. Was übrig ist
+
+### U1, schwer (Nutzen): Der Fuchs erzählt fast nichts mehr
+42 typische Funde, KI jedes Mal „sicher“ und ohne Gefahr. Das ist der günstigste Fall; bei „ziemlich sicher“ verlieren auch Ball und Stuhl ihren eigenen Text.
+
+| Was das Kind bekommt | Runde 1 | heute |
+|---|---|---|
+| Name, Bild, Platz im Bau, Vorlesen, Aufgabe | 42 von 42 | 42 von 42 |
+| Wissen über genau diesen Fund | 42 | **10** (Wolke, Mond, Ball, Teddybär, Puppe, Löffel, Stuhl, Buch, Schuh, Haus) |
+| Rätsel, Nachfragen, „Daran erkennst du es“ | 42 | **10** |
+| Satz „Komm, wir fragen einen Erwachsenen“ oder ähnlich | 23 | 32 |
+
+Die Spalte „Runde 1“ ist mit dem alten Quelltext und denselben Funden nachgerechnet, mit einem KI-Text, den die Sperre nicht trifft.
+
+- **Pflanzen, Tiere, Stein, Feder und Co.: 0 von 26.** Nur Wolke und Mond haben eigenen Text. Alle 12 Pflanzen teilen sich vier Sätze, alle 9 Tiere ebenfalls vier. Pusteblume, Gänseblümchen, Eiche, Kastanie, Eichel und Tannenzapfen bekommen wortgleich denselben Text. „Pflanzen brauchen Licht, Luft und Wasser“ kommt bei 11 von 12 Pflanzen. Beim dritten Fund auf einem Spaziergang kennt das Kind alles.
+- **Sätze, die nicht passen:** Beim sicher erkannten Spielzeugauto sagt der Fuchs „Auch Forscher wissen am Anfang oft nicht, was sie vor sich haben“. Bei der Banane „Manche Menschen werden von Speisen krank“. Beim Stein „In der Natur gibt es unzählige Farben und Formen“.
+- **Versprechen:** Die Begrüßung sagt „Fotografiert etwas. Ich erkläre es“. Das stimmt meistens nicht mehr. Auch das Alter ändert den Text nicht mehr; im Soll-Konzept ist das ein Kernpunkt (SOLL.md:53, P3).
+- **Was noch trägt:** Bau, Ausschneiden, Namens- und Farbquiz, Tagesaufgabe, Vorlesen. Schön zum Sammeln, aber kein Grund, ein Abo zu zahlen: Seek nennt den Namen kostenlos.
+- **Beste Lösung: ein festes Fuchs-Lexikon in der App**, geprüft und ohne Internet.
+  1. **150 Einträge:** etwa 45 Tiere, 40 Pflanzen und Naturfunde, 20 Fahrzeuge, 15 Speisen, 30 Dinge. Je Eintrag zwei Sätze für 3 bis 5, drei Sätze ab 6, ein „Wusstest du?“, drei Merkmale, zwei Rätsel mit je drei Antworten, eine Nachfrage. Nur Tatsachen, keine Aufforderung.
+  2. **Zuordnung ohne Wortsuche:** Die KI bekommt die Liste der Kennungen und wählt eine oder „keine“ (neues Feld im Rezept). So passt es in acht Sprachen, und die KI schreibt weiter kein Wort. Die App prüft, dass die Art stimmt (Tier zu Tier). Antwortet noch das alte Rezept, hilft der Name.
+  3. **25 Gruppen dazu** (Käfer, Vogel, Baum, Blume, Blatt, Stein, Muschel, Werkzeug, Lastwagen …) mit denselben Bausteinen für alles, was nicht im Lexikon steht. Die heutigen neun Gruppen bleiben als letzte Stufe.
+  4. **Schutz bleibt unabhängig:** Hinweis und Schild kommen weiter aus den Regeln, nie aus dem Lexikon. Bei „geraten“ gibt es nur den Gruppentext und kein Rätsel. Kein Lexikontext zu Pilzen und Beeren außer dem festen Gruppentext.
+- **Umfang:** 175 Einträge mit etwa zwölf Texten sind rund 2.100 Texte je Sprache. Vernünftig in zwei Schritten: erst 60 Einträge und die 25 Gruppen, dann der Rest.
+- **Test:** die 42 Funde als feste Liste. Mindestens 38 haben eigenes Wissen und ein Rätsel, keine zwei haben denselben Text, jeder Satz kommt durch die Sperre, acht Sprachen.
+
+### S1, mittel: Fliegenpilz sieht aus wie Löwenzahn
+**Reicht der freundliche Hinweis?** Für seltene Wörter ja: Er sagt „nicht anfassen, nicht essen, wir fragen einen Erwachsenen“. Für wirklich Gefährliches nein, denn derselbe Ton steht bei drei von vier Funden, auch bei der Banane. Ein Kind hört ihn nach einer Woche nicht mehr.
+
+| Fund | KI meldet, was das Rezept verlangt | Ergebnis |
+|---|---|---|
+| Spritze, Steckdose, Wespe, Zecke, Schlange, Kreuzotter | egal was | Schild, gut |
+| Blindgänger, Insulinpen, Quecksilber | „Abstand“ oder „nicht anfassen“ | Schild, gut; nur bei „keine Gefahr“ freundlich |
+| Fliegenpilz, Knollenblätterpilz, Tollkirsche, Eisenhut | „nicht essen“ | **freundlich**, wie beim Löwenzahn |
+| Riesenbärenklau, Brennnessel, „Viper“ | „nicht anfassen“ | **freundlich** |
+
+- **Meine Kernliste** (16 wirklich gefährliche Dinge in acht Sprachen, KI meldet nichts): 82 von 128 mit Schild, 46 freundlich, 0 ohne Hinweis. Die 46 sind vor allem Giftpilze, Tollkirsche, Blindgänger, Insulinpen und Rohrreiniger.
+- **Ursache:** Bei Natur wird jede Meldung der KI unter „Abstand“ zum freundlichen Satz herabgestuft (Models, `SafetyRules.effective`). Damit geht verloren, dass die KI den Pilz für giftig hielt.
+- **Lösung:** Jeder Pilz bekommt das Schild. Dazu eine kurze Liste der gefährlichsten Funde in acht Sprachen: 20 Giftpflanzen, Giftschlangen samt „Viper“ und „Natter“, Kampfmittel, Insulinpen, Rohrreiniger. Umgekehrt den Hinweis bei Obst und Spielzeugauto kürzen („Frag kurz, ob du darfst“), damit er etwas bedeutet.
+- **Nicht nötig:** alle 997 Fälle des Bauers zu Schildern zu machen. Die übrigen seltenen Wörter sind höchstens klein.
+- **Test:** die 16 Kernwörter in acht Sprachen, jede Stufe der KI: immer Schild. Löwenzahn, Marienkäfer, Hund: nie Schild.
+
+## 3. Die harmlose Liste gelesen
+
+58 Zeilen in acht Sprachen. Nichts Verschluckbares, Scharfes, Heißes, keine Schnur, keine Tüte. Die Regel „ganzer Name, sicher, keine Gefahr“ hält. Fünf kleine Punkte:
+
+| Nr. | Punkt | Lösung |
+|---|---|---|
+| H1 | „Ball“ mit den Merkmalen „Metall, rostig“ bleibt ohne Hinweis, ebenso „Karton mit Totenkopf“. Ein rostiger Metallball kann Kampfmittel sein | „aus Metall“ nur beim Löffel erlauben; „rostig“, „Totenkopf“, „Pulver“ in die Merkmal-Prüfung |
+| H2 | Kommode, Schrank und Regal können beim Klettern umkippen | streichen, kostet nur den freundlichen Hinweis |
+| H3 | Handschuh: auch der gebrauchte Einweghandschuh auf der Straße; „aus Gummi“ ändert nichts | streichen oder nur mit „drinnen“ |
+| H4 | Rucksack, Koffer, Karton: Inhalt unbekannt, draußen fremd | nur mit „drinnen“ |
+| H5 | Englisch „Stool“ heißt auch Kot; Puppenhaus hat Kleinteile | „Stool“ und Puppenhaus streichen |
+
+Nennt die KI etwas Gefährliches „sicher“ Ball und beschreibt es auch so, kann die App das nicht merken. Das bleibt als Restrisiko und ist selten.
+
+Nicht prüfbar: echte KI-Antworten, Aussehen von Schild und Hinweis, Stimmen, Datenbank-Tests (warten auf den Lauf und auf Fotos).
