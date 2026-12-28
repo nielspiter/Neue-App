@@ -514,3 +514,7 @@
 "lamp.belt.off" = "Ging beim Anschnallen aus";
 "lamp.refill.hint" = "Kein Mangel. Nur nachfüllen.";
 "lamp.info.hint" = "Kein Mangel, nur eine Anzeige.";
+"lamp.function.hint" = "Grün oder weiß heißt: Die Funktion ist nur an. Gelb oder rot kann eine Störung sein, dann klären lassen.";
+"lamp.refill.low" = "Fast leer. Nachfüllen, dann muss sie ausgehen.";
+"lamp.key.hint" = "Batterie im Schlüssel tauschen oder den Zweitschlüssel ausprobieren. Ein Ersatzschlüssel kostet extra.";
+"lamp.adblue.hint" = "AdBlue ist knapp oder das System gestört. Ist es leer, startet der Motor eventuell nicht mehr.";

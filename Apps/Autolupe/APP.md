@@ -62,12 +62,12 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
   Gefüllte Fläche mit Achteck und Überschrift; gelb ist eine Zeile mit Dreieck.
 - **Handbremse, Service, Ölstand (28.12.):** kein „Nicht weiterfahren“. Zur Handbremse und zur allgemeinen Bremsleuchte fragt die App vor dem Urteil, ob sie
   auch bei gelöster Handbremse leuchtet; erst „Ja“ macht die Handbremse zum Stopp. „Bremse“ ohne Zusatz bleibt bis zur Antwort Stopp, Öldruck immer.
-  Gefragt wird nie bei Belag, Bremslicht, Service oder reiner Bremsflüssigkeit. Die KI liefert ab Fassung 6 Farbe und eine feste Kennung (`LampKind`) mit. Aus
-  Name und Kennung gilt die vorsichtigere Seite (`LampSign`); sagt nur eine Gefahr, fragt die App nach dem Handbuch, statt sofort zu stoppen. Ebenso bei Rot ohne
-  bekannten Namen. Ohne Kennung entscheiden Name und Farbe.
-- **Gurt, Lenkung, Hinweise (28.12., KI-Anweisung Fassung 7):** Offene Klappe, Gurt, Tanken/AdBlue/Wischwasser und reine Anzeigen (`LampNote`) sind kein Mangel und stehen
-  weder in Urteil noch PDF; Gurtstraffer und Rückhaltesystem zählen zum Airbag. Lenkung: Rot = Stopp, Gelb = klären, ohne Farbe beide Fälle. Gleicher Name zweimal: Die
-  ernstere Leuchte gilt. Offene Fragen stehen auch auf der Checkliste zur Probefahrt. Alle üblichen Leuchten mit erwartetem Verhalten: `testEveryCommonLamp`.
+  Gefragt wird nie bei Belag, Bremslicht, Service oder reiner Bremsflüssigkeit. Die KI liefert ab Fassung 6 Farbe und eine feste Kennung (`LampKind`) mit. Sagt nur
+  die Kennung Gefahr und ist der Name als harmlos bekannt, fragt die App nach dem Handbuch, statt sofort zu stoppen.
+- **Leuchten, Regel (28.12., KI-Anweisung Fassung 8):** „Kein Mangel“ sagt nur der **Name** (feste Listen in `WarningLamp`, der ganze Name muss passen), nie in Rot (außer Gurt,
+  Tür, Haube, Klappe: immer rot) und nie mit Störungswort. Die Kennung der KI kann nur verschärfen (`LampSign.level`). Unbekannter Name: Rot = Handbuch-Frage, sonst klären.
+  Lenkung (auch Lenkungssperre), Getriebe, Hochvolt, Fahrwerk, Zahnriemen: Rot = Stopp, Gelb = klären, ohne sichere Farbe Frage. Weiß ist eine eigene Farbe. Gleicher Name
+  zweimal: Die ernstere Leuchte gilt. Offene Fragen stehen auch auf der Checkliste zur Probefahrt. Sollwerte: Tabelle des Prüfers in `testEveryCommonLamp`.
 - **Weiteres Foto (28.12.):** löscht keine gesehene Gefahr. Reifen je Achse zusammengeführt, je Achse gilt der niedrigste Wert (`GarageStore.merged`);
   heraus geht es nur durch „nachgemessen“, „Stimmt nicht“ oder „ging aus“. Ein klarer Fund ergibt ab 9 fertigen Stationen auch bei Lücken ein Urteil, im Vergleich aber keinen Vorteil.
 - **Derselbe Schaden (28.12.):** `Damage` legt gleiche Funde zweier Stationen zusammen (höherer Betrag); im Zweifel, auch bei zwei Bauteilen einer Ecke, fragt die App und zählt bis zur Antwort einmal.

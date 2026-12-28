@@ -514,3 +514,7 @@
 "lamp.belt.off" = "Zgasła po zapięciu pasa";
 "lamp.refill.hint" = "To nie usterka. Wystarczy uzupełnić.";
 "lamp.info.hint" = "To nie usterka, tylko informacja.";
+"lamp.function.hint" = "Zielony lub biały: funkcja jest tylko włączona. Żółty lub czerwony może oznaczać usterkę, zleć sprawdzenie.";
+"lamp.refill.low" = "Prawie pusty. Uzupełnij, potem musi zgasnąć.";
+"lamp.key.hint" = "Wymień baterię w kluczyku lub wypróbuj zapasowy. Nowy kluczyk kosztuje dodatkowo.";
+"lamp.adblue.hint" = "Mało AdBlue lub usterka układu. Gdy się skończy, silnik może już nie zapalić.";

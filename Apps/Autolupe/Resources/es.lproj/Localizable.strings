@@ -514,3 +514,7 @@
 "lamp.belt.off" = "Se apagó al abrochar el cinturón";
 "lamp.refill.hint" = "No es un defecto. Solo hay que rellenar.";
 "lamp.info.hint" = "No es un defecto, solo una indicación.";
+"lamp.function.hint" = "Verde o blanco: la función solo está activa. Amarillo o rojo puede ser un fallo; haz que lo revisen.";
+"lamp.refill.low" = "Casi vacío. Rellena y debe apagarse.";
+"lamp.key.hint" = "Cambia la pila de la llave o prueba la de repuesto. Una llave nueva cuesta aparte.";
+"lamp.adblue.hint" = "Queda poco AdBlue o el sistema falla. Si se agota, el motor puede no volver a arrancar.";

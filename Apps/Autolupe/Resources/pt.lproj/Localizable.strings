@@ -514,3 +514,7 @@
 "lamp.belt.off" = "Apagou ao pôr o cinto";
 "lamp.refill.hint" = "Não é um defeito. Basta atestar.";
 "lamp.info.hint" = "Não é um defeito, apenas uma indicação.";
+"lamp.function.hint" = "Verde ou branco: a função está apenas ativa. Amarelo ou vermelho pode ser uma avaria; mande verificar.";
+"lamp.refill.low" = "Quase vazio. Ateste e deve apagar.";
+"lamp.key.hint" = "Troque a pilha da chave ou experimente a suplente. Uma chave nova custa à parte.";
+"lamp.adblue.hint" = "AdBlue baixo ou sistema com avaria. Se acabar, o motor pode não voltar a arrancar.";

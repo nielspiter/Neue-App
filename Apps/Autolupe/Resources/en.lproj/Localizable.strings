@@ -514,3 +514,7 @@
 "lamp.belt.off" = "Went out with the belt fastened";
 "lamp.refill.hint" = "Not a defect. It only needs topping up.";
 "lamp.info.hint" = "Not a defect, just an indicator.";
+"lamp.function.hint" = "Green or white means the function is simply on. Yellow or red can be a fault; have it checked.";
+"lamp.refill.low" = "Almost empty. Top it up, then it must go out.";
+"lamp.key.hint" = "Change the key battery or try the spare key. A replacement key costs extra.";
+"lamp.adblue.hint" = "AdBlue is low or the system has a fault. If it runs out, the engine may not start again.";

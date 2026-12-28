@@ -514,3 +514,7 @@
 "lamp.belt.off" = "Spenta con la cintura allacciata";
 "lamp.refill.hint" = "Non è un difetto. Basta rabboccare.";
 "lamp.info.hint" = "Non è un difetto, solo un'indicazione.";
+"lamp.function.hint" = "Verde o bianco: la funzione è solo attiva. Giallo o rosso può essere un guasto, fai controllare.";
+"lamp.refill.low" = "Quasi vuoto. Rabbocca, poi deve spegnersi.";
+"lamp.key.hint" = "Cambia la batteria della chiave o prova quella di scorta. Una chiave nuova costa a parte.";
+"lamp.adblue.hint" = "AdBlue scarso o sistema guasto. Se finisce, il motore potrebbe non ripartire.";

@@ -173,8 +173,8 @@ test("autolupe: prompt never lets a photo measure tread in millimetres", () => {
   assert.doesNotMatch(system, /only 3 mm/);
 });
 
-test("autolupe: version 7 asks for name, color and kind of each warning light, seen and not guessed", () => {
-  assert.equal(recipe.version, "7");
+test("autolupe: version 8 asks for name, color and kind of each warning light, seen and not guessed", () => {
+  assert.equal(recipe.version, "8");
   const lamp = (recipe.schema as any).properties.warning_lights.items;
   assert.deepEqual(lamp.properties.color.enum, [...LAMP_COLORS]);
   assert.deepEqual([...lamp.required].sort(), ["color", "kind", "name"]);
@@ -186,8 +186,10 @@ test("autolupe: version 7 asks for name, color and kind of each warning light, s
   for (const kind of LAMP_KINDS) assert.ok(system.includes(`"${kind}"`), kind);
   assert.match(system, /never the battery of the key/);
   assert.match(system, /choose the serious one/);
-  assert.match(system, /never oil, coolant or brake fluid/);
-  assert.match(system, /not the steering lock/);
+  assert.match(system, /never oil, coolant, brake fluid, power steering fluid or a leak/);
+  assert.match(system, /or the electronic steering lock/);
+  assert.match(system, /A fault or warning message always counts, whatever its color, also white text/);
+  assert.match(system, /copy the message in full/);
 });
 
 test("autolupe: the app gets names, colors and kinds as lists of the same length, older apps still get names", () => {
@@ -195,9 +197,9 @@ test("autolupe: the app gets names, colors and kinds as lists of the same length
     const out = finalize({ is_vehicle: true, findings: [], warning_lights }) as any;
     return [out.warning_lights, out.warning_light_colors, out.warning_light_kinds];
   };
-  assert.deepEqual(lights([{ name: " Lenkung ", color: "red", kind: "other" }, { name: "Airbag", color: "yellow", kind: "airbag" }, { name: "ABS", color: "pink", kind: "abs" }, { name: "Motor" }, { name: "Gurt", color: "red", kind: "seat_belt" }, { name: "Fernlicht", color: "green", kind: "indicator" }]),
-    [["Lenkung", "Airbag", "ABS", "Motor", "Gurt", "Fernlicht"], ["red", "yellow", "unknown", "unknown", "red", "green"],
-      ["other", "airbag", "unknown", "unknown", "seat_belt", "indicator"]]);
+  assert.deepEqual(lights([{ name: " Lenkung ", color: "red", kind: "other" }, { name: "Airbag", color: "yellow", kind: "airbag" }, { name: "ABS", color: "pink", kind: "abs" }, { name: "Motor" }, { name: "Gurt", color: "red", kind: "seat_belt" }, { name: "Fernlicht", color: "green", kind: "indicator" }, { name: "Getriebe gestört", color: "white", kind: "other" }]),
+    [["Lenkung", "Airbag", "ABS", "Motor", "Gurt", "Fernlicht", "Getriebe gestört"], ["red", "yellow", "unknown", "unknown", "red", "green", "white"],
+      ["other", "airbag", "unknown", "unknown", "seat_belt", "indicator", "other"]]);
   assert.deepEqual(lights([{ name: "", color: "red" }, null, 7, "Airbag"]), [["Airbag"], ["unknown"], ["unknown"]]);
   assert.deepEqual(lights(undefined), [[], [], []]);
 });

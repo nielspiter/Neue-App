@@ -162,7 +162,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
                 }
                 return seen.isEmpty ? [nil] : seen
             }
-            let all = known(colors) { ["red", "yellow", "green"].contains($0) }.flatMap { color in
+            let all = known(colors) { ["red", "yellow", "green", "white"].contains($0) }.flatMap { color in
                 known(kinds) { LampKind(rawValue: $0) != nil }.map { LampSign(name: name, color: color, kind: $0.flatMap(LampKind.init(rawValue:))) }
             }
             // Bei gleicher Stufe lieber die, die kein bloßer Hinweis ist, dann Rot, dann Gelb.

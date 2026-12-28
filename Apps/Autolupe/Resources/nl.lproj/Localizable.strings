@@ -514,3 +514,7 @@
 "lamp.belt.off" = "Ging uit met gordel om";
 "lamp.refill.hint" = "Geen gebrek. Alleen bijvullen.";
 "lamp.info.hint" = "Geen gebrek, alleen een melding.";
+"lamp.function.hint" = "Groen of wit: de functie staat gewoon aan. Geel of rood kan een storing zijn, laat het nakijken.";
+"lamp.refill.low" = "Bijna leeg. Vul bij, dan moet het uitgaan.";
+"lamp.key.hint" = "Vervang de batterij van de sleutel of probeer de reservesleutel. Een nieuwe sleutel kost extra.";
+"lamp.adblue.hint" = "AdBlue is bijna op of het systeem heeft een storing. Is het leeg, dan start de motor mogelijk niet meer.";
