@@ -1,6 +1,6 @@
 # Funktionsumbau: Stand je App (zuerst lesen, wenn es um F1–F4 geht)
 Erzeugt mit `werkzeuge/funktion/stand.py`, nicht von Hand ändern. Kriterien: `FUNKTION_MESSWERTE.md`. Entscheidungen des Inhabers: `FUNKTION_ENTSCHEIDUNGEN.md`.
-Umgebaut: 47 · davon unabhängig geprüft und bestanden: 37 · davon Mac-Test grün auf dem letzten Stand: 43.
+Umgebaut: 47 · davon unabhängig geprüft und bestanden: 42 · davon Mac-Test grün auf dem letzten Stand: 43.
 Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweigs plus die Funktionspunkte und ist **noch nicht** in die App-Zweige übernommen.
 
 ## So geht es weiter (jeder Zugang)
@@ -41,26 +41,26 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 | Laechelcheck (Lächelcheck) | `2b8776b26` | bestanden | grün (letzter Stand) |  |
 | Leichtraum | `5740b9c31` | bestanden | grün (letzter Stand) |  |
 | Lichtprobe (Gradino) | `ebdb162b4` | bestanden | grün (letzter Stand) |  |
-| Lichtung (FotoSaldo) | `76fd5b959` | nicht bestanden | rot (älterer Stand 6b08f1545) | Mängel vor dem Löschen des Originals behoben, Nachkontrolle nötig (streng); VoiceOver-Fehler der verdeckten Seite behoben, Prüflauf 52403228986 läuft |
+| Lichtung (FotoSaldo) | `76fd5b959` | bestanden | rot (älterer Stand 6b08f1545) | Nachkontrolle bestanden; Prüflauf 52403228986 läuft; am Gerät offen: lange, HDR- und Hochformat-Videos |
 | MedizinWissen (TintaTempo) | `caec8e4fe` | bestanden | grün (letzter Stand) |  |
 | Menuewahl (Menüwahl) | `e4f5d3617` | bestanden | grün (letzter Stand) |  |
-| Monatsrest (Quedo) | `57a56aa9f` | nicht bestanden | grün (letzter Stand) | Datenverlust-Mangel behoben, Nachkontrolle nötig; Apple: Widget und App-Gruppe |
+| Monatsrest (Quedo) | `57a56aa9f` | bestanden | grün (letzter Stand) | Nachkontrolle bestanden; Apple: Widget und App-Gruppe |
 | Nachgefragt (Klarilo) | kein Umbau | – | – |  · Ja des Inhabers: FM2 |
 | Notenpult (NotaVolta) | kein Umbau | – | – |  |
 | Paketlotse (Pakuno) | `0b0e5f0db` | bestanden | grün (letzter Stand) | Apple: Teilen-Erweiterung und App-Gruppe · Ja des Inhabers: FM1 |
 | Pendelplan (Alternio) | `80262e2d1` | bestanden | grün (letzter Stand) |  · Ja des Inhabers: FM4 |
 | Pfotencheck | `69234c27b` | bestanden | grün (letzter Stand) |  |
-| Preiswacht (LimitBell) | `2e09536c0` | nicht bestanden | grün (letzter Stand) | Mangel behoben (alle geteilten Seiten der Suchstunde), Nachkontrolle nötig · Ja des Inhabers: FM1, FM2 |
+| Preiswacht (LimitBell) | `2e09536c0` | bestanden | grün (letzter Stand) |  · Ja des Inhabers: FM1, FM2 |
 | Pulsbuch (TensiNote) | `db521d1a3` | bestanden | grün (letzter Stand) |  |
 | Rasenrat | `568957d7d` | bestanden | grün (letzter Stand) |  · Ja des Inhabers: FM3 |
 | Restitu | `7e40d5f3d` | bestanden | grün (letzter Stand) | FM1 Abgleich mit amtlichem Register offen (Host war gesperrt) |
 | Restlos | kein Umbau | – | – | FM1–FM3 offen, zuständig: Chat der App |
-| Rezeptheft (CookTab) | `4d78de4e0` | nicht bestanden | grün (letzter Stand) | Mangel behoben (unladbarer Link), Nachkontrolle nötig; Apple: Teilen-Erweiterung und App-Gruppe |
+| Rezeptheft (CookTab) | `4d78de4e0` | bestanden | grün (letzter Stand) | Nachkontrolle bestanden; Apple: Teilen-Erweiterung und App-Gruppe |
 | Rotstift (Margino) | `1fea8d4da` | bestanden | grün (letzter Stand) |  |
 | Schaltpult (Zapuno) | `5827d3270` | bestanden | grün (letzter Stand) |  |
 | SchlafTagebuch (Tintono) | `06ae24124` | bestanden | grün (letzter Stand) |  |
 | Spurenfrei | kein Umbau | – | – | FM1–FM2 offen, zuständig: Chat der App |
-| Startbahn (Avinota) | `1ea950edf` | nicht bestanden | grün (letzter Stand) | Zähler auf dem Sperrbildschirm geändert, Nachkontrolle nötig; FM2 Kalender nicht gebaut (Zusage der Datenschutzseite); Apple: Widget · Ja des Inhabers: FM1 |
+| Startbahn (Avinota) | `1ea950edf` | bestanden | grün (letzter Stand) | Nachkontrolle bestanden; klein: Boarding-Zähler bleibt bei 0:00 stehen; FM2 Kalender nicht gebaut (Zusage der Datenschutzseite) · Ja des Inhabers: FM1 |
 | Stilfaden | `67fa4d4ea` | bestanden | grün (letzter Stand) |  |
 | Verabredet (PlanDuo) | `9d59d7082` | – | grün (letzter Stand) | FM2 gebaut; Nachprüfung offen; Server ist Entscheidung · Ja des Inhabers: FM1 |
 | Vorfahrt (Etavo) | `4ac4ac910` | – | rot (älterer Stand 09cf9c346) | FM3 gebaut, FM2 begonnen (266 Fragen, 66 fehlen bis 40 je Thema); **Rechtstexte und Paragrafen gegen den amtlichen Text lesen** (StVG-Änderung 2026), Seite war gesperrt; Nachprüfung offen, Prüflauf 52403309690 läuft · Ja des Inhabers: FM1 |

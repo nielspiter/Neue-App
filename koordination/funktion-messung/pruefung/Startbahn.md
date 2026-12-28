@@ -13,3 +13,10 @@ Geprüft nur am Quelltext (auch die Tests nur gelesen); nichts übersetzt oder a
 ## Klein
 1. „Am Flugtag zählt der Sperrbildschirm …“ (de.lproj/Localizable.strings:500, docs/avinota/privacy.html:13) verschweigt, dass die App dafür in den 8 Stunden vor Abflug geöffnet werden muss; das steht nur in APP.md.
 2. Tests abgeschwächt: Tests/WirkungTests.swift:943 und :1677 vergleichen mit `weekdayClock(in:)`, also der Funktion, die auch der Code benutzt; vorher stand dort fester Text („09:25“, „22:25“).
+
+## Nachkontrolle 28.12. abends
+**Bestanden: JA** · geprüfter Commit 1ea950edf (nur Quelltext und Tests gelesen; nichts übersetzt oder ausgeführt, kein Gerät)
+- Mangel behoben: Ab dem Abflug (`staleDate`, `isStale`) zeigen Sperrbildschirm und Dynamic Island keinen Zähler mehr, sondern „Die eingetragene Abflugzeit ist vorbei“.
+- Beide kleinen Mängel behoben: Hinweis auf das Öffnen in den acht Stunden vorher (App und Datenschutzseite); Tests wieder mit festem Text.
+- Klein: Zwischen Boarding und Abflug bleibt der Boarding-Zähler bei „0:00“ stehen (Shared/FlightActivity.swift, `lines`). Die Zeit daneben stimmt, darum nicht mittel.
+- Offen am Gerät: ob iOS zum Abflug pünktlich neu zeichnet.

@@ -16,3 +16,11 @@ Unterschied 1d529cacd → 681d9da83.
 4. **klein**: „Eigene Alben bleiben“ (`shrink.loss`) wird nicht nachgeprüft; Alben, die nichts aufnehmen dürfen, werden still ausgelassen.
 
 Nur am Quelltext geprüft: Swift wurde nicht übersetzt, Tests und App liefen nicht. Texte in 8 Sprachen gelesen, `check_strings.py` ohne Fehler.
+
+## Nachkontrolle 28.12. abends
+**Bestanden: JA** · geprüfter Commit 76fd5b959 (nur Quelltext und Tests gelesen; nichts übersetzt oder ausgeführt, kein Gerät)
+- Mangel 1 behoben: Bildspur-Ende, letztes entschlüsseltes Bild, 5 bis 20 Vergleichsbilder, Auflösung, Ton, Datum, Ort und Alben müssen stimmen (`VideoFacts.keeps`), vor und nach dem Sichern. Im Zweifel bleibt das Original.
+- Mangel 2 behoben: Gratis-Grenze vor dem Verkleinern (`mayReplace`); bleibt das Original, sagt die App, dass beide da sind.
+- Verlustwege durchgegangen: Abbruch, voller Speicher, Fehler beim Sichern, nur in iCloud, zweimal tippen, Original inzwischen bearbeitet, neue Fassung vor dem Löschen verschwunden. In keinem wird die letzte Fassung gelöscht.
+- Beide kleinen Mängel (unbearbeitete Aufnahme, Alben) stehen jetzt vor dem Ja. Nichts anderes beschädigt gefunden.
+- Offen am Gerät: lange, HDR- und Hochformat-Videos (schlimmstenfalls „nicht verkleinert“).

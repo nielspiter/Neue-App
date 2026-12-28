@@ -1,9 +1,8 @@
 {
-"Startbahn": "Zähler auf dem Sperrbildschirm geändert, Nachkontrolle nötig; FM2 Kalender nicht gebaut (Zusage der Datenschutzseite); Apple: Widget",
-"Monatsrest": "Datenverlust-Mangel behoben, Nachkontrolle nötig; Apple: Widget und App-Gruppe",
-"Preiswacht": "Mangel behoben (alle geteilten Seiten der Suchstunde), Nachkontrolle nötig",
-"Rezeptheft": "Mangel behoben (unladbarer Link), Nachkontrolle nötig; Apple: Teilen-Erweiterung und App-Gruppe",
-"Lichtung": "Mängel vor dem Löschen des Originals behoben, Nachkontrolle nötig (streng); VoiceOver-Fehler der verdeckten Seite behoben, Prüflauf 52403228986 läuft",
+"Startbahn": "Nachkontrolle bestanden; klein: Boarding-Zähler bleibt bei 0:00 stehen; FM2 Kalender nicht gebaut (Zusage der Datenschutzseite)",
+"Monatsrest": "Nachkontrolle bestanden; Apple: Widget und App-Gruppe",
+"Rezeptheft": "Nachkontrolle bestanden; Apple: Teilen-Erweiterung und App-Gruppe",
+"Lichtung": "Nachkontrolle bestanden; Prüflauf 52403228986 läuft; am Gerät offen: lange, HDR- und Hochformat-Videos",
 "Ketoblick": "Mängel behoben, Nachkontrolle bestanden; Gesundheitstexte fachlich gegenlesen",
 "Wortlaut": "Mac-Test braucht qa/StoreTests (im Skript enthalten); Apple: Widget-Kennung",
 "Restitu": "FM1 Abgleich mit amtlichem Register offen (Host war gesperrt)",
