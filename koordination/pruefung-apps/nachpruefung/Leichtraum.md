@@ -119,3 +119,86 @@ Vermittler-Tests zu `declutter`: 2 von 2 grün, sie prüfen nur Lagefelder und N
 - **Am Gerät:** Kamera, Mitteilung bei Sperre, Vorlesen im Stumm-Modus, Freistellen.
 - **Braucht Inhaber:** Name, Anschrift und E-Mail auf Datenschutz- und Hilfeseite (dort stehen noch Platzhalter).
 - **Vor dem Hochladen:** Vermittler `declutter` neu veröffentlichen; die Lage der Zonen kommt erst mit Fassung 2.
+
+---
+
+# 28.12., Funktion nach Lauf 1
+
+Stand `60675c8f72b163789caf979e0fd99da004fcef3c` gegen `1061dc0f8`. Bericht des Bauers: `ergebnis/Leichtraum-1.md` (als Behauptung behandelt).
+
+**Urteil: nicht bestanden, eng begrenzt.** N1, N2, N3, N5, N6 und K1 bis K11 sind behoben. N4 ist es nur zum Teil: Gasflaschen gehen durch, und Kleidung oder Bücherstapel bekommen den Batterie- oder Farben-Satz. Kein schwerer Mangel, **zwei mittlere (M1, M2)**, vier kleine.
+
+## 1. Neue Mängel
+
+**M1, mittel: Gas wird nicht erkannt, und die Meldung der KI wird bei Aufgaben weggeworfen.** Häufigkeit: selten bis gelegentlich (Balkon, Keller, Campingkiste), Folge aber gefährlich.
+- `Resources/Care.json` kennt beim Gas fast nur die Kartusche. Nicht erkannt: Gasflasche, Campinggas, Propane canister, Gas bottle, Bouteille de gaz, Bombona de butano, Bombola del gas, Botija de gás, Gasfles, Butla gazowa. Auch Feuerzeuge (alle acht Sprachen), Brennspiritus, Frostschutzmittel und Quecksilber-Thermometer fehlen.
+- Bei Unbekanntem übernimmt die App den Vorschlag der KI unverändert (`Care.swift`:123-126). Nachgerechnet: „Gasflasche“ mit Vorschlag „Entsorgen“ bleibt „Entsorgen“, mit „Spenden“ bleibt „Spenden“, ohne jeden Hinweis. Der Vermittler hält es auch nicht auf (`declutter.ts`:16-25).
+- Einziger Schutz ist die Meldung der KI. Die Anweisung nennt unter „chemical“ aber nur Farbe, Lack, Lösungsmittel, Reiniger und Spraydosen (`declutter.ts`:86), kein Gas und nichts allgemein Gefährliches.
+- Bei Aufgaben überschreibt `CareGuard.task` die Meldung der KI (`Care.swift`:143). Nachgerechnet: Schritt „Gasflasche in den Müll geben“ mit KI-Meldung „chemical“ bleibt wörtlich stehen, ohne Satz. Das widerspricht dem Kommentar „kann sie nur ergänzen, nie aufheben“.
+- Lösung: Gas, Feuerzeuge, Brennstoffe, Frostschutz, Quecksilber in acht Sprachen ergänzen; Anweisung „alles Brennbare, Giftige, unter Druck Stehende; im Zweifel chemical“; bei Aufgaben `stronger(task.care, …)` und bei gemeldeter Vorsicht auch den Müll-Schritt ersetzen. Bei Unbekanntem mit Vorschlag „Entsorgen“ hilft ein ruhiger Satz („Gefährliches gehört zur Sammelstelle“).
+- Test: Liste unten als Beispiele; Aufgabe mit KI-Meldung und unbekanntem Wort.
+
+**M2, mittel: Falscher Batterie- oder Farben-Satz bei Kleidung, Büchern und Papier.** Häufigkeit: oft, das sind Hauptmotive einer Ausmist-App.
+- Englisch: Der Vermittler hält das Wort „piles“ für Batterien (`declutter.ts`:18). „Piles of clothes“, „Two piles of magazines“, „Piles of paper on the desk“ kommen als `battery` zurück, Vorschlag und Grund sind weg. Die App zeigt dann „Empty batteries: shops that sell them usually take them back“ (je nach Land).
+- Deutsch: „Pullover in verschiedenen Farben“, „T-Shirts in hellen Farben“, „Schuhe in dunkler Farbe“ gelten als Farbe und Lack (`Care.json`, „farbe“, „farben“). Statt „Spenden“ steht dort „Farben, Lacke und scharfe Reiniger: Frag bei der örtlichen Sammelstelle“.
+- Italienisch: „Coperta in pile“ und „Maglione di pile“ (Fleece) werden Batterien. Spanisch, Italienisch, Portugiesisch: „Pila grande de ropa“, „Pila alta di vestiti“, „Pilha grande de roupa“ ebenso.
+- Lösung: Im Vermittler die Regel nur in der Sprache der Antwort anwenden oder „piles“ streichen, die App prüft ohnehin selbst. In der App „in … Farbe(n)“, „in pile“, „di pile“ und Stapel mit Eigenschaftswort ausnehmen.
+- Test: Liste harmloser Dinge je Sprache, durch Vermittler **und** App. Die vorhandenen Tests prüfen nur, ob Gefährliches erkannt wird, und bei Harmlosem im Wesentlichen eigene Beispiele.
+
+| Nr. | Klein | Lösung |
+|---|---|---|
+| k1 | Nachher-Foto: Nach „Abbrechen“ während der Auswertung oder nach „Neues Foto“ auf der Fehlerseite öffnet sich die Kamera des zweiten Schritts (RootView:129-132, ScanFlow:417-420, 463-466). Von dort geht **nur das neue Foto** hinaus, ohne Foto-Prüfung. Die App fragt dann „Ist das …?“ und behauptet nichts Falsches, der Vergleich fehlt aber | kommt nur ein Foto zurück und gibt es ein Vorher-Foto, beide neu losschicken |
+| k2 | Englisch: „bin“ zählt immer als Müll. „Put all cables in one storage bin“ wird durch den Satz über kaputte Geräte ersetzt, der Titel „Sort photos into a bin“ ebenfalls. „Throw a blanket over the printer“ auch | „storage bin“, „into a bin“, „throw a blanket“ ausnehmen |
+| k3 | Deutsch: „Leere Batterien einsammeln“, danach „Verpackungen in den Müll“: Der zweite Schritt wird durch den Batterie-Satz ersetzt (`Care.swift`:147) | nur ersetzen, wenn der Schritt selbst nichts anderes nennt |
+| k4 | Das portugiesische Beispiel enthält „Fita-cola“ (Klebeband), die Regel hält es für Chemie. Nebenbei: Datenschutz- und Hilfeseite brauchen noch Name und Anschrift des Inhabers | Ausnahme; `testOrdinaryThingsAreUntouched` auf alle drei Beispiele erweitern |
+
+## 2. N1 bis N6
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N1 | **bestanden** | Ohne Adresse öffnet die Kamera nicht (RootView:107), kein Beispiel als Ergebnis (AfterFlow:15), auch der Kern bekommt keins (LeichtraumApp:16). Alle Wege zur Kamera laufen über `openCamera` |
+| N2 | **bestanden bis auf k1** | Am Kern nachgelesen: `start()` ruft `handOff` und kehrt zurück (ScanFlow:614-618), bevor etwas läuft. Der begonnene Auftrag wird im selben Zug angehalten, niemand hält ihn fest, er endet vor der Arbeit (PendingScan:62-80). Im Normalfall geht also nie ein Einzelfoto hinaus. „Noch einmal“ und die stille Wiederholung nach App-Wechsel nehmen wieder beide Fotos. Fehlt das Vorher-Foto, geht eines hinaus, und die App fragt nach |
+| N3 | **bestanden** | Fertig nur bei allen Haken oder auf Tipp (Models `applyAfter`, `setDone`); unsicherer Raum: beide Fotos, Frage, vorher nichts gespeichert (PlanResultView `saveOnce`); Raumname in der Kamera; Ersetzen nur nach Frage; Abzeichen fragt nach dem Raum. 1.000 Räume mit je 40 Zufallsschritten: kein Regelbruch |
+| N4 | **nicht bestanden** | M1, M2. Erkanntes wird nie zum Entsorgen, Verkaufen oder Spenden vorgeschlagen, das hält |
+| N5 | **bestanden (gelesen)** | Frage beim ersten Start, danach nie wieder; „Mitteilungen sind aus, schau selbst nach“; leiser Ton 1057 beim Ablauf (FocusTimerView:121-126). Zweimal Tippen startet nur einmal. Ton nur am Gerät prüfbar |
+| N6 | **bestanden** | Feld → `description` (ScanFlow:657-658) → Vermittler → Anweisung. Gilt auch bei „Noch einmal“, stiller Wiederholung und „trotzdem auswerten“; bei „Neues Foto“ bleibt der Text stehen. Beim Nachher-Foto gibt es kein Textfeld, dort geht nichts verloren |
+
+## 3. Messung zu N4
+
+Eigene Liste, geschrieben **vor** dem Lesen der Wortliste (115 Dinge, acht Sprachen): **104 von 115 richtig**. Fünf der elf Fehler sind Gas (EN, ES, PT, NL, PL), dazu Silvesterböller, Inhaler und Quecksilber-Thermometer. Batterien, Akkus, Farben und übliche Medikamente: alle erkannt.
+
+Zwei gezielte Listen danach, **nicht mehr blind** und auf Schwachstellen ausgelegt, daher keine Quote für den Alltag: Gas, Feuerzeuge, Brennstoffe 13 von 48 erkannt; harmlose Dinge 46 von 64 richtig, 18 falsch mit Vorsicht belegt.
+
+Die 747 Beispiele des Bauers stimmen alle. Sie zeigen die Lücke nicht, weil die Listen daran angepasst wurden.
+
+Die Sätze, wohin damit, sind je Land vorsichtig. Ihre Quellen sind laut `APP.md` nur Suchauszüge; ich habe sie nicht nachgeprüft.
+
+## 4. K1 bis K11: alle behoben
+
+| Nr. | Beleg |
+|---|---|
+| K1 | drei Einträge in `PrivacyInfo.xcprivacy`, Test vorhanden |
+| K2 | „Karton“, „Karton 2“ (`Tally.numbered`), nachgerechnet |
+| K3, K4 | neue Aufgabe und zurückgenommener Haken öffnen den Raum; leerer Plan heißt „Keine Aufgaben mehr im Plan“; nur gestrichene Zonen bleiben im Foto; nachgerechnet |
+| K5 | Stand wird bei Start, Haken und Pause gesichert, beim Öffnen fortgesetzt; abgelaufene Zeit zählt beim Schließen |
+| K6 | Text folgt „Warum“ und Aufgaben; Ablehnung nennt Grund und Weg |
+| K7 | Text nennt Pausentage, acht Sprachen |
+| K8 | gelesen: alle drei Dialoge fragen vor der Tat, „Raum löschen“ nennt die Zahl. Kein Test, kein Foto |
+| K9 | Liste unter „Ich“, einzeln und ganz löschbar |
+| K10 | Datenschutzseite nennt Text, Ziel, behaltene Dinge, Vorher-Foto, Raumname, Beschreibung |
+| K11 | Stimme folgt der Sprache der App |
+
+## 5. Sprachen, Tests, Bau
+
+- **Acht Sprachen:** je 332 Texte, gleiche Schlüssel, gleiche Platzhalter, Kamera-Satz überall, Beispiele überall. Nicht von Muttersprachlern gelesen.
+- **Alte Tests:** `LeichtraumTests.swift` (46) und der Kern sind unverändert, nichts abgeschwächt. Neu: 39 Tests.
+- **Vermittler:** 170 von 170 Tests grün, Typprüfung grün.
+- **Neue Ansichten:** Satzbau aller Dateien fehlerfrei geprüft, Aufrufe an den Kern stichprobenweise mit dessen Angaben verglichen, kein Fehler gefunden. Die Ansichten sind **nie übersetzt** worden.
+- **Verlorene Funktionen:** keine.
+
+## 6. Offen, nicht prüfbar
+
+- **Läufe offen** (beide in der Warteschlange, nicht abgewartet): 52215818606 (Bau und Tests), 52215817759 (Fotos). Im ersten ist der Teil „Übersetzungen und Proxy“ schon rot, nur wegen `Apps/Restitu/Resources` (fremd). Dadurch wurden die Kern-Tests übersprungen.
+- **Am Mac zuerst ansehen:** Wechselt die Kamera nach dem Nachher-Foto wirklich zur Auswertung mit beiden Fotos (RootView:117-133)? Dafür gibt es keinen Test, nur Lesen.
+- **KI ungeprüft:** ob sie Gas, Medikamente und denselben Raum richtig meldet.
+- **Vor dem Hochladen:** Vermittler `declutter` Fassung 3 veröffentlichen, sonst fragt die App bei jedem Nachher-Foto.
