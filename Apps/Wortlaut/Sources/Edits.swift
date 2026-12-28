@@ -32,7 +32,9 @@ enum Edits {
     static func correct(_ id: UUID, text: String, in segments: [Segment]) -> [Segment]? {
         guard let index = segments.firstIndex(where: { $0.id == id }) else { return nil }
         var result = segments
+        guard result[index].text != text else { return segments }
         result[index].text = text
+        result[index].isCorrected = true
         return result
     }
 

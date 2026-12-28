@@ -254,6 +254,32 @@ final class SummaryTests: XCTestCase {
         }
     }
 
+    /// „TODO:“ und dahinter, dass nichts vereinbart wurde: keine Aufgabe. Ein anderes Wort dabei: doch eine.
+    func testNothingAgreedIsNoTask() {
+        for line in ["Es wurden keine Aufgaben vereinbart.", "Keine Aufgaben vereinbart", "Nichts", "No tasks were agreed.", "There were no tasks", "N/A", "Rien",
+                     "Aucune tâche n’a été convenue.", "Il n’y a pas de tâches", "Nada", "No hay tareas", "Niente", "Nessuna attività concordata", "Não há tarefas.",
+                     "Niets", "Er zijn geen taken afgesproken", "Nie ma zadań", "Nie ustalono żadnych zadań", ""] {
+            XCTAssertEqual(SummaryLine.parse("TODO: " + line), [], line)
+        }
+        for line in ["Keine Aufgaben mehr an Frau Weber geben", "Nichts mehr essen vor der Untersuchung", "No sugar until Monday", "Geen koffie drinken", "Nada de sal"] {
+            XCTAssertEqual(SummaryLine.parse("TODO: " + line), [SummaryLine(text: line, isTask: true)], line)
+        }
+    }
+
+    /// Kleine Abweichungen des Modells: Das Kennzeichen steht nie sichtbar da, und kein Satz geht verloren.
+    func testSmallDeviationsOfTheModel() async throws {
+        for line in ["TODO : Termin", "- [ ] TODO: Termin", "TODO 1: Termin", "1. TODO: Termin", "4) TODO: Termin", "• 2. TODO: Termin"] {
+            XCTAssertEqual(SummaryLine.parse("1. Eisen\n2. Blut\n" + line), [SummaryLine(text: "Eisen", isTask: false), SummaryLine(text: "Blut", isTask: false),
+                                                                           SummaryLine(text: "Termin", isTask: true)], line)
+        }
+        XCTAssertEqual(SummaryLine.parse("1. Mai ist frei\n• Kaffee").map(\.text), ["1. Mai ist frei", "Kaffee"])
+        XCTAssertEqual(SummaryLine.parse("TODOS sind offen"), [SummaryLine(text: "TODOS sind offen", isTask: false)])
+        let result = try await OnDeviceSummary.summarize(["Eisen ist niedrig."], languageCode: "de-DE", ask: { _, _ in
+            "**Überblick**\n• Kaffee später\n**Eisen zu niedrig**\nDas war alles.\n**Termin im März**"
+        })
+        XCTAssertEqual(SummaryLine.parse(result).map(\.text), ["Kaffee später", "Eisen zu niedrig", "Das war alles.", "Termin im März"])
+    }
+
     /// Die Anweisung verlangt das Kennzeichen und keine Mindestzahl an Punkten; fehlt ein Teil des Gesprächs, erfährt es das Modell.
     func testInstructionsMatchTheReading() async throws {
         for gaps in [false, true] {

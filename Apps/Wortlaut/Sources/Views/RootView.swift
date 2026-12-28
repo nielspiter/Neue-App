@@ -80,7 +80,10 @@ struct RootView: View {
         .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
         .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.ok")) {} }
         .onReceive(NotificationCenter.default.publisher(for: Removal.didFail)) { _ in deleteFailed = true }
-        .onChange(of: showRecorder) { _, isOpen in TranscriptWork.shared.recorder(isOpen: isOpen) }
+        .onChange(of: showRecorder) { _, isOpen in
+            TranscriptWork.shared.recorder(isOpen: isOpen)
+            SummaryWork.shared.recorder(isOpen: isOpen)
+        }
         // Auch nachholen, wenn die App mit einer Aufnahme begonnen hat.
         .task(id: showRecorder) { if !showRecorder { await rescueOnce() } }
         .reviewPrompt(core: core, isBusy: showRecorder)
