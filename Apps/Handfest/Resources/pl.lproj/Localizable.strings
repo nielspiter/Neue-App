@@ -362,11 +362,11 @@
 "due.notice" = "Termin płatności %@ mija dziś. Wysłać przypomnienie?";
 "due.toggle" = "Przypominaj o terminie";
 "due.footer" = "Powiadomienie o 9:00 w dniu terminu, bez kwoty i nazwy klienta.";
-"csv.header" = "Numer;Rodzaj;Data;Data usługi;Termin;Klient;NIP UE klienta;Netto;VAT;Brutto;Zapłacono;Do zapłaty;Status;Wysłano;Zapłacono dnia";
+"csv.header" = "Numer;Rodzaj;Data;Data usługi;Termin;Klient;NIP UE klienta;Netto;VAT;Brutto;Zapłacono;Do zapłaty;Status;Wysłano;Zapłacono dnia;Rabat netto;Rabat VAT;Rabat według stawki (netto + VAT)";
 "csv.title" = "Dla księgowego";
 "csv.year" = "Rok";
 "csv.share" = "Udostępnij faktury z %@ jako tabelę (CSV)";
-"csv.footer" = "Wszystkie wysłane faktury z roku z kwotami i płatnościami, bez szkiców. Faktury końcowe pokazują tylko resztę po zaliczkach, anulowania są ujemne. Otwiera się w Excelu lub Numbers.";
+"csv.footer" = "Wszystkie wysłane faktury z roku z kwotami i płatnościami, bez szkiców. Faktury końcowe pokazują tylko resztę po zaliczkach, anulowania są ujemne. Udzielone rabaty za szybką płatność są w osobnych kolumnach. Otwiera się w Excelu lub Numbers.";
 "status.cancelled" = "anulowana";
 "row.cancels" = "Korekta do %@";
 "pdf.title.storno" = "Faktura korygująca";
@@ -655,3 +655,18 @@
 "archive.failed" = "Nie udało się utworzyć pliku. Sprawdź wolne miejsce i spróbuj ponownie.";
 "offer.kept.title" = "Ta oferta zostaje";
 "offer.kept.message" = "Do tej oferty wysłano już zaliczkę: %@. Tylko z ofertą faktura końcowa ją odliczy. Usunięcie będzie możliwe po anulowaniu zaliczki.";
+
+/* Skonto beim Zahlungseingang */
+"pay.skonto.today" = "Dziś z rabatem: %@";
+"pay.skonto.fill" = "Kwota z rabatem: %@";
+"pay.skonto.ask" = "Uznać resztę za rabat?";
+"pay.skonto.ask.message" = "Brakuje %1$@. Uzgodniony rabat wynosił %2$@ %% do %3$@.";
+"pay.skonto.accept" = "Uznaj za rabat";
+"pay.skonto.keep" = "Reszta pozostaje do zapłaty";
+"pay.skonto.acceptRest" = "Uznaj resztę za rabat: %@";
+"pay.receivedSkonto" = "Zapłacono z rabatem %@";
+"row.paidSkonto" = "opłacona z rabatem %@";
+"status.paidSkonto" = "opłacona z rabatem";
+"overview.skonto" = "Udzielone rabaty w tym roku";
+"overview.skonto.net" = "W tym netto (%@)";
+"overview.skonto.tax" = "W tym VAT (%@)";

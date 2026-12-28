@@ -317,6 +317,7 @@ struct OverviewView: View {
 
     var body: some View {
         let summary = store.openSummary()
+        let skonto = store.skontoThisYear()
         let offers = store.offers
         let accepted = offers.filter { $0.decision == .accepted }.count
         let decided = offers.filter { $0.decision != nil }.count
@@ -325,6 +326,13 @@ struct OverviewView: View {
                 SumRow(title: T("overview.open"), cents: summary.open)
                 SumRow(title: T("overview.overdue"), cents: summary.overdue)
                 SumRow(title: T("overview.paidYear"), cents: store.paidThisYear(), bold: true)
+                if !skonto.isEmpty {
+                    SumRow(title: T("overview.skonto"), cents: skonto.reduce(0) { $0 + $1.netCents + $1.taxCents })
+                    ForEach(skonto, id: \.rate) { part in
+                        SumRow(title: T("overview.skonto.net", part.rate.shortText), cents: part.netCents)
+                        if part.taxCents != 0 { SumRow(title: T("overview.skonto.tax", part.rate.shortText), cents: part.taxCents) }
+                    }
+                }
             } footer: {
                 Text(T("overview.footer"))
             }

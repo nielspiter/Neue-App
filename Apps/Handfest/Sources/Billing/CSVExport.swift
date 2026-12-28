@@ -21,6 +21,8 @@ enum CSVExport {
                 let net = sign * (split ? doc.remainder.reduce(0) { $0 + $1.netCents } : t.taxBasisCents)
                 let tax = sign * (split ? doc.remainder.reduce(0) { $0 + $1.taxCents } : t.taxCents)
                 let paid = isStorno ? 0 : doc.paidCents + (split ? 0 : doc.prepaidCents)
+                // Gewährter Skonto steht für sich; Netto, Steuer und Brutto bleiben die der gestellten Rechnung.
+                let skonto = doc.skontoParts
                 let open = isStorno || doc.cancelledByNumber != nil ? 0 : t.dueCents
                 return [
                     doc.number,
@@ -35,9 +37,12 @@ enum CSVExport {
                     Money.germanText(net + tax),
                     Money.germanText(paid),
                     Money.germanText(open),
-                    DocumentStatus.of(doc).title,
+                    skonto.isEmpty ? DocumentStatus.of(doc).title : T("status.paidSkonto"),
                     doc.sentAt.map(XRechnungCII.germanDate) ?? "",
-                    doc.payments.map(\.date).max().map(XRechnungCII.germanDate) ?? ""
+                    doc.payments.map(\.date).max().map(XRechnungCII.germanDate) ?? "",
+                    Money.germanText(skonto.reduce(0) { $0 + $1.netCents }),
+                    Money.germanText(skonto.reduce(0) { $0 + $1.taxCents }),
+                    skonto.map { "\($0.rate.shortText): \(Money.germanText($0.netCents)) + \(Money.germanText($0.taxCents))" }.joined(separator: " | ")
                 ]
             }
         let header = T("csv.header").components(separatedBy: ";")

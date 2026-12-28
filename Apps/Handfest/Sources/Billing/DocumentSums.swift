@@ -33,6 +33,7 @@ struct DocumentSums: Equatable, Sendable {
         }
         // Dokumente aus älteren Fassungen kennen nur die Summe der Abschläge; sie steht weiter unter „Bereits bezahlt“.
         let paid = doc.paidCents + (doc.deductions == nil ? doc.prepaidCents : 0)
+        let skonto = doc.grantedSkontoCents
         deductions = doc.deductions ?? []
         if !deductions.isEmpty || paid != 0 {
             head.append(Row(title: T("sum.gross"), cents: t.grossCents, strong: true))
@@ -46,6 +47,7 @@ struct DocumentSums: Equatable, Sendable {
             if paid != 0 { rest.append(Row(title: T("sum.restGross"), cents: doc.claimCents, strong: true)) }
         }
         if paid != 0 { rest.append(Row(title: T("sum.paid"), cents: -paid)) }
+        if skonto != 0 { rest.append(Row(title: T("editor.skonto"), cents: -skonto)) }
 
         let title: String
         if doc.kind == .offer {

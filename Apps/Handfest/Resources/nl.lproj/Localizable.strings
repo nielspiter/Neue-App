@@ -362,11 +362,11 @@
 "due.notice" = "%@ vervalt vandaag. Herinnering sturen?";
 "due.toggle" = "Herinneren bij vervaldatum";
 "due.footer" = "Een melding om 9 uur op de vervaldag, zonder bedrag of klantnaam.";
-"csv.header" = "Nummer;Soort;Datum;Leverdatum;Vervaldatum;Klant;Btw-nummer klant;Netto;Btw;Bruto;Betaald;Openstaand;Status;Verstuurd op;Betaald op";
+"csv.header" = "Nummer;Soort;Datum;Leverdatum;Vervaldatum;Klant;Btw-nummer klant;Netto;Btw;Bruto;Betaald;Openstaand;Status;Verstuurd op;Betaald op;Korting netto;Korting btw;Korting per btw-tarief (netto + btw)";
 "csv.title" = "Voor uw boekhouder";
 "csv.year" = "Jaar";
 "csv.share" = "Facturen %@ als tabel (CSV) delen";
-"csv.footer" = "Alle verstuurde facturen van het jaar met bedragen en betalingen, zonder concepten. Eindfacturen tonen alleen de rest na de termijnen, creditfacturen zijn negatief. Opent in Excel of Numbers.";
+"csv.footer" = "Alle verstuurde facturen van het jaar met bedragen en betalingen, zonder concepten. Eindfacturen tonen alleen de rest na de termijnen, creditfacturen zijn negatief. Verleende betalingskorting staat in eigen kolommen. Opent in Excel of Numbers.";
 "status.cancelled" = "gecrediteerd";
 "row.cancels" = "Creditering van %@";
 "pdf.title.storno" = "Creditfactuur";
@@ -655,3 +655,18 @@
 "archive.failed" = "Het bestand kon niet worden gemaakt. Controleer de vrije opslag en probeer het opnieuw.";
 "offer.kept.title" = "Deze offerte blijft";
 "offer.kept.message" = "Voor deze offerte is al een termijn verstuurd: %@. Alleen met de offerte trekt de eindfactuur die af. Verwijderen kan pas als de termijn is gecrediteerd.";
+
+/* Skonto beim Zahlungseingang */
+"pay.skonto.today" = "Vandaag met korting: %@";
+"pay.skonto.fill" = "Bedrag met korting: %@";
+"pay.skonto.ask" = "Rest als korting accepteren?";
+"pay.skonto.ask.message" = "Er ontbreekt %1$@. Afgesproken was %2$@ %% korting tot en met %3$@.";
+"pay.skonto.accept" = "Als korting accepteren";
+"pay.skonto.keep" = "Rest blijft openstaan";
+"pay.skonto.acceptRest" = "Rest als korting accepteren: %@";
+"pay.receivedSkonto" = "Betaald met korting op %@";
+"row.paidSkonto" = "betaald met korting op %@";
+"status.paidSkonto" = "betaald met korting";
+"overview.skonto" = "Verleende korting dit jaar";
+"overview.skonto.net" = "Waarvan netto (%@)";
+"overview.skonto.tax" = "Waarvan btw (%@)";

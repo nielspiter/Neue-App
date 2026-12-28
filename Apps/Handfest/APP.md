@@ -55,6 +55,12 @@ Bildmotiv: ein Maßband, auf dem ein Strich genau eine Einheit ist: senkrecht ei
   ein eigenes Format einträgt („2026/17“), bekommt es weitergezählt.
 - Skonto (nur Rechnungen): eigenes Feld bei den Angaben (Prozent, Tage), als Satz im PDF und als `#SKONTO#TAGE=…#PROZENT=…#` in der XRechnung.
   Gerechnet vom noch offenen Betrag; die Rechnung selbst ändert sich nicht. Steht Skonto nur in der Notiz, weist „Senden“ darauf hin.
+- Skonto beim Zahlungseingang (`SkontoPayment.swift`): In der Frist bieten „Als bezahlt markieren“ und das Zahlungsblatt den Betrag mit
+  Abzug an; genau dieser Betrag gilt als „bezahlt mit Skonto“. Zu spät oder bei anderem Betrag fragt die App „Als Skonto anerkennen“ oder
+  „Rest bleibt offen“ (nur bis zu einem Zehntel der Rechnung, mehr ist eine Teilzahlung). Ein offener Rest lässt sich unter „Zahlungen“
+  nachträglich anerkennen; wird eine Zahlung gelöscht, verfällt der Abzug. Er hängt an der Zahlung und steht getrennt je Steuersatz
+  (Netto und Steuer) in Übersicht und CSV; PDF und XRechnung der gestellten Rechnung bleiben unverändert. Eine Schlussrechnung zieht
+  einen mit Skonto bezahlten Abschlag weiter mit dem gestellten Betrag ab; stornierte Rechnungen zählen keinen Skonto.
 - Leistung: ein Tag, ein Zeitraum oder beim Abschlag „noch nicht erbracht“; dann erfindet die App kein Datum.
 - Alter Entwurf: Vor dem Senden fragt die App, ob das Datum auf heute gesetzt wird; die Frist rückt gleich lang mit.
 - Ein Angebot mit gesendetem Abschlag lässt sich nicht löschen, bis der Abschlag storniert ist.

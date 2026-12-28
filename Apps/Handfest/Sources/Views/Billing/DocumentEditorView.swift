@@ -31,6 +31,8 @@ struct DocumentEditorView: View {
     @State private var showKept = false
     /// Beim Öffnen von „Zahlungen“ gemerkt: War schon alles bezahlt?
     @State private var paidBefore: Bool?
+    /// „Als bezahlt markieren“ innerhalb der Skontofrist: erst fragen, welcher Betrag kam.
+    @State private var askPaid: PaidQuestion?
 
     var body: some View {
         Group {
@@ -135,6 +137,12 @@ struct DocumentEditorView: View {
             }
         }
         .sheet(item: $panel, onDismiss: { celebrateIfPaid(value) }) { panelView($0, doc) }
+        .paidQuestion($askPaid, today: { _, withSkonto in
+            recordPaid(value, withSkonto: withSkonto)
+        }, other: { _ in
+            paidBefore = false
+            panel = .payments
+        })
         .navigationDestination(isPresented: $showSend) {
             SendView(documentID: value.id)
         }
@@ -214,7 +222,15 @@ struct DocumentEditorView: View {
 
     /// Der beste Moment: Die Seite „… hat bezahlt.“ legt sich darüber.
     private func markPaid(_ value: BillingDocument) {
-        store.markPaid(value.id)
+        if value.skontoOffer(on: .now) != nil {
+            askPaid = PaidQuestion(doc: value, name: value.customer.name.isEmpty ? T("doc.noCustomer") : value.customer.name)
+        } else {
+            recordPaid(value, withSkonto: false)
+        }
+    }
+
+    private func recordPaid(_ value: BillingDocument, withSkonto: Bool) {
+        store.markPaid(value.id, withSkonto: withSkonto)
         reload()
         navigator.celebrate(value.id, in: store)
     }
@@ -430,7 +446,7 @@ struct DocumentEditorView: View {
         let date = value.payments.map(\.date).max() ?? value.issueDate
         let day = date.formatted(.dateTime.day().month(.wide).locale(LanguageSettings.shared.locale)).unbroken
         return SideBySide(alignment: .firstTextBaseline) {
-            Text(T("pay.received", day)).font(.app(.body)).foregroundStyle(Palette.muted)
+            Text(value.isPaidWithSkonto ? T("pay.receivedSkonto", day) : T("pay.received", day)).font(.app(.body)).foregroundStyle(Palette.muted)
         } trailing: {
             Text(value.paidCents.euro)
                 .font(.appSize(32, .regular, relativeTo: .title))
@@ -680,6 +696,7 @@ struct DocumentDetailsSheet: View {
 struct PaymentsView: View {
     @Binding var doc: BillingDocument
     @State private var showPayment = false
+    @State private var askPaid: PaidQuestion?
 
     var body: some View {
         Form {
@@ -689,15 +706,28 @@ struct PaymentsView: View {
                         Text(payment.date.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale)))
                         if !payment.note.isEmpty { Text(payment.note).foregroundStyle(Palette.muted) }
                         Spacer()
-                        Text(payment.amountCents.euro).monospacedDigit()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(payment.amountCents.euro).monospacedDigit()
+                            if let skonto = payment.skontoCents, skonto > 0 {
+                                Text(T("editor.skonto") + ": " + skonto.euro)
+                                    .font(.app(.footnote)).monospacedDigit().foregroundStyle(Palette.muted)
+                            }
+                        }
                     }
                 }
-                .onDelete { doc.payments.remove(atOffsets: $0) }
+                .onDelete { offsets in doc.removePayments(Set(offsets.map { doc.payments[$0].id })) }
+                if let rest = doc.skontoRest {
+                    Button(T("pay.skonto.acceptRest", rest.euro), systemImage: "percent") { doc.acceptRestAsSkonto() }
+                }
                 // Erst senden, dann bezahlen: Vorher ist die Rechnung noch änderbar.
                 if doc.sentAt != nil, doc.totals.dueCents > 0, doc.totals.grossCents > 0 {
                     Button(T("pay.add"), systemImage: "eurosign.circle") { showPayment = true }
                     Button(T("pay.full"), systemImage: "checkmark.circle") {
-                        doc.payments.append(Payment(date: .now, amountCents: doc.totals.dueCents))
+                        if doc.skontoOffer(on: .now) != nil {
+                            askPaid = PaidQuestion(doc: doc, name: doc.number)
+                        } else {
+                            doc.payments.append(Payment(date: .now, amountCents: doc.totals.dueCents))
+                        }
                     }
                 }
             } footer: {
@@ -710,10 +740,18 @@ struct PaymentsView: View {
         .navigationTitle(T("pay.title"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPayment) {
-            PaymentSheet(dueCents: doc.totals.dueCents) { payment in
+            PaymentSheet(doc: doc) { payment in
                 doc.payments.append(payment)
             }
         }
+        .paidQuestion($askPaid, today: { _, withSkonto in
+            let day = Date.now
+            if withSkonto, let offer = doc.skontoOffer(on: day) {
+                doc.payments.append(Payment(date: day, amountCents: offer.payCents, skontoCents: offer.skontoCents))
+            } else {
+                doc.payments.append(Payment(date: day, amountCents: doc.totals.dueCents))
+            }
+        }, other: { _ in showPayment = true })
     }
 }
 
@@ -1017,14 +1055,39 @@ struct ArticlePicker: View {
     }
 }
 
-/// Zahlung erfassen (auch Teilzahlung).
+/// Zahlung erfassen (auch Teilzahlung). In der Skontofrist steht der Betrag mit Abzug zum Antippen da; passt er genau, gilt die
+/// Rechnung als bezahlt mit Skonto. Fehlt sonst ein kleiner Rest, fragt das Blatt, ob er Skonto ist oder offen bleibt.
 struct PaymentSheet: View {
     @Environment(\.dismiss) private var dismiss
-    let dueCents: Int
+    let doc: BillingDocument
     let onSave: (Payment) -> Void
     @State private var amount = ""
     @State private var date = Date.now
     @State private var note = ""
+    /// Zahlung, bei der ein kleiner Rest fehlt.
+    @State private var short: Payment?
+
+    private var dueCents: Int { doc.totals.dueCents }
+
+    private func save() {
+        guard let cents = Input.payment(amount, dueCents: dueCents) else { return }
+        var payment = Payment(date: date, amountCents: cents, note: note)
+        switch doc.skontoOutcome(paying: cents, on: date) {
+        case .ask:
+            short = payment
+            return
+        case .granted(let skonto):
+            payment.skontoCents = skonto
+        case .none:
+            break
+        }
+        finish(payment)
+    }
+
+    private func finish(_ payment: Payment) {
+        onSave(payment)
+        dismiss()
+    }
 
     var body: some View {
         NavigationStack {
@@ -1037,6 +1100,9 @@ struct PaymentSheet: View {
                         .multilineTextAlignment(.trailing)
                     Text("€")
                 }
+                if let offer = doc.skontoOffer(on: date) {
+                    Button(T("pay.skonto.fill", offer.payCents.euro)) { amount = Input.text(cents: offer.payCents) }
+                }
                 DatePicker(T("pay.date"), selection: $date, displayedComponents: .date)
                 TextField(T("pay.note"), text: $note)
             }
@@ -1047,12 +1113,21 @@ struct PaymentSheet: View {
                     Button(T("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        guard let cents = Input.payment(amount, dueCents: dueCents) else { return }
-                        onSave(Payment(date: date, amountCents: cents, note: note))
-                        dismiss()
-                    }
+                    Button(T("common.save")) { save() }
                     .disabled(Input.payment(amount, dueCents: dueCents) == nil)
+                }
+            }
+            .alert(T("pay.skonto.ask"), isPresented: Binding(get: { short != nil }, set: { if !$0 { short = nil } }), presenting: short) { payment in
+                Button(T("pay.skonto.accept")) {
+                    var accepted = payment
+                    accepted.skontoCents = dueCents - payment.amountCents
+                    finish(accepted)
+                }
+                Button(T("pay.skonto.keep")) { finish(payment) }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: { payment in
+                if let skonto = doc.skonto {
+                    Text(T("pay.skonto.ask.message", (dueCents - payment.amountCents).euro, skonto.percentText, ScalePen.shortDate(skonto.lastDay(from: doc.issueDate))))
                 }
             }
         }

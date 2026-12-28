@@ -362,11 +362,11 @@
 "due.notice" = "%@ is due today. Send a reminder?";
 "due.toggle" = "Remind me when due";
 "due.footer" = "A notification at 9 am on the due date, without amount or client name.";
-"csv.header" = "Number;Type;Date;Service date;Due;Client;Client VAT ID;Net;VAT;Gross;Paid;Outstanding;Status;Sent on;Paid on";
+"csv.header" = "Number;Type;Date;Service date;Due;Client;Client VAT ID;Net;VAT;Gross;Paid;Outstanding;Status;Sent on;Paid on;Discount net;Discount VAT;Discount per VAT rate (net + VAT)";
 "csv.title" = "For your accountant";
 "csv.year" = "Year";
 "csv.share" = "Share %@ invoices as spreadsheet (CSV)";
-"csv.footer" = "All sent invoices of the year with amounts and payments, without drafts. Final invoices show only the remainder after partial invoices, cancellations are negative. Opens in Excel or Numbers.";
+"csv.footer" = "All sent invoices of the year with amounts and payments, without drafts. Final invoices show only the remainder after partial invoices, cancellations are negative. Discounts granted for early payment are in separate columns. Opens in Excel or Numbers.";
 "status.cancelled" = "cancelled";
 "row.cancels" = "Cancels %@";
 "pdf.title.storno" = "Cancellation invoice";
@@ -655,3 +655,18 @@
 "archive.failed" = "The file could not be created. Please check the free storage and try again.";
 "offer.kept.title" = "This quote stays";
 "offer.kept.message" = "A partial invoice for this quote has already been sent: %@. The final invoice can only deduct it with the quote. You can delete it once the partial invoice is cancelled.";
+
+/* Skonto beim Zahlungseingang */
+"pay.skonto.today" = "Today with discount: %@";
+"pay.skonto.fill" = "Amount with discount: %@";
+"pay.skonto.ask" = "Accept the rest as a discount?";
+"pay.skonto.ask.message" = "%1$@ is missing. The agreed discount was %2$@ %% until %3$@.";
+"pay.skonto.accept" = "Accept as discount";
+"pay.skonto.keep" = "Rest stays open";
+"pay.skonto.acceptRest" = "Accept rest as discount: %@";
+"pay.receivedSkonto" = "Paid with discount on %@";
+"row.paidSkonto" = "paid with discount %@";
+"status.paidSkonto" = "paid with discount";
+"overview.skonto" = "Discounts granted this year";
+"overview.skonto.net" = "Of which net (%@)";
+"overview.skonto.tax" = "Of which VAT (%@)";

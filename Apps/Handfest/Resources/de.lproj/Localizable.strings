@@ -362,11 +362,11 @@
 "due.notice" = "%@ ist heute fällig. Erinnern?";
 "due.toggle" = "Bei Fälligkeit erinnern";
 "due.footer" = "Am Fälligkeitstag um 9 Uhr eine Mitteilung, ohne Betrag und Kundenname.";
-"csv.header" = "Nummer;Art;Datum;Leistungsdatum;Fällig am;Kunde;USt-IdNr. Kunde;Netto;Umsatzsteuer;Brutto;Bezahlt;Offen;Status;Gesendet am;Bezahlt am";
+"csv.header" = "Nummer;Art;Datum;Leistungsdatum;Fällig am;Kunde;USt-IdNr. Kunde;Netto;Umsatzsteuer;Brutto;Bezahlt;Offen;Status;Gesendet am;Bezahlt am;Skonto netto;Skonto Umsatzsteuer;Skonto je Steuersatz (netto + Steuer)";
 "csv.title" = "Für den Steuerberater";
 "csv.year" = "Jahr";
 "csv.share" = "Rechnungen %@ als Tabelle (CSV) teilen";
-"csv.footer" = "Alle gesendeten Rechnungen des Jahres mit Beträgen und Zahlungen, ohne Entwürfe. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Öffnet in Excel oder Numbers.";
+"csv.footer" = "Alle gesendeten Rechnungen des Jahres mit Beträgen und Zahlungen, ohne Entwürfe. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Gewährter Skonto steht in eigenen Spalten. Öffnet in Excel oder Numbers.";
 "status.cancelled" = "storniert";
 "row.cancels" = "Storno zu %@";
 "pdf.title.storno" = "Stornorechnung";
@@ -655,3 +655,18 @@
 "archive.failed" = "Die Datei konnte nicht erstellt werden. Bitte prüfen Sie den freien Speicher und versuchen Sie es noch einmal.";
 "offer.kept.title" = "Dieses Angebot bleibt";
 "offer.kept.message" = "Zu diesem Angebot ist schon ein Abschlag gesendet: %@. Nur mit dem Angebot zieht die Schlussrechnung ihn ab. Löschen geht erst, wenn der Abschlag storniert ist.";
+
+/* Skonto beim Zahlungseingang */
+"pay.skonto.today" = "Heute mit Skonto: %@";
+"pay.skonto.fill" = "Betrag mit Skonto: %@";
+"pay.skonto.ask" = "Rest als Skonto anerkennen?";
+"pay.skonto.ask.message" = "Es fehlen %1$@. Vereinbart waren %2$@ %% Skonto bis %3$@.";
+"pay.skonto.accept" = "Als Skonto anerkennen";
+"pay.skonto.keep" = "Rest bleibt offen";
+"pay.skonto.acceptRest" = "Rest als Skonto anerkennen: %@";
+"pay.receivedSkonto" = "Bezahlt mit Skonto am %@";
+"row.paidSkonto" = "bezahlt mit Skonto %@";
+"status.paidSkonto" = "bezahlt mit Skonto";
+"overview.skonto" = "Gewährter Skonto dieses Jahr";
+"overview.skonto.net" = "Davon netto (%@)";
+"overview.skonto.tax" = "Davon Umsatzsteuer (%@)";

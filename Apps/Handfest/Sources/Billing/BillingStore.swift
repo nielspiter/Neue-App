@@ -634,14 +634,18 @@ final class BillingStore {
         guard let index = data.documents.firstIndex(where: { $0.id == id }),
               data.documents[index].payments.contains(where: { $0.id == paymentID }) else { return false }
         if data.documents[index].registeredNumber == nil { data.documents[index].registeredNumber = data.documents[index].number }
-        data.documents[index].payments.removeAll { $0.id == paymentID }
+        data.documents[index].removePayments([paymentID])
         persist()
         return true
     }
 
-    /// Restbetrag als bezahlt erfassen.
-    func markPaid(_ id: UUID, date: Date = .now) {
+    /// Restbetrag als bezahlt erfassen; `withSkonto` mit dem vereinbarten Abzug, solange die Frist läuft.
+    func markPaid(_ id: UUID, date: Date = .now, withSkonto: Bool = false) {
         guard let doc = document(id) else { return }
+        if withSkonto, let offer = doc.skontoOffer(on: date) {
+            addPayment(Payment(date: date, amountCents: offer.payCents, skontoCents: offer.skontoCents), to: id)
+            return
+        }
         let due = doc.totals.dueCents
         guard due > 0 else { return }
         addPayment(Payment(date: date, amountCents: due), to: id)

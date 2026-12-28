@@ -362,11 +362,11 @@
 "due.notice" = "%@ vence hoy. ¿Enviar recordatorio?";
 "due.toggle" = "Avisarme al vencer";
 "due.footer" = "Un aviso a las 9:00 el día del vencimiento, sin importe ni nombre del cliente.";
-"csv.header" = "Número;Tipo;Fecha;Fecha de servicio;Vencimiento;Cliente;NIF-IVA cliente;Base;IVA;Total;Pagado;Pendiente;Estado;Enviada el;Pagada el";
+"csv.header" = "Número;Tipo;Fecha;Fecha de servicio;Vencimiento;Cliente;NIF-IVA cliente;Base;IVA;Total;Pagado;Pendiente;Estado;Enviada el;Pagada el;Descuento base;Descuento IVA;Descuento por tipo (base + IVA)";
 "csv.title" = "Para su gestor";
 "csv.year" = "Año";
 "csv.share" = "Compartir facturas de %@ como tabla (CSV)";
-"csv.footer" = "Todas las facturas enviadas del año con importes y pagos, sin borradores. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Se abre en Excel o Numbers.";
+"csv.footer" = "Todas las facturas enviadas del año con importes y pagos, sin borradores. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Los descuentos concedidos por pronto pago van en columnas propias. Se abre en Excel o Numbers.";
 "status.cancelled" = "anulada";
 "row.cancels" = "Anula %@";
 "pdf.title.storno" = "Factura rectificativa";
@@ -655,3 +655,18 @@
 "archive.failed" = "No se pudo crear el archivo. Compruebe el espacio libre e inténtelo de nuevo.";
 "offer.kept.title" = "Este presupuesto se conserva";
 "offer.kept.message" = "Ya se ha enviado un anticipo de este presupuesto: %@. Solo con el presupuesto lo descuenta la factura final. Podrá borrarlo cuando el anticipo esté anulado.";
+
+/* Skonto beim Zahlungseingang */
+"pay.skonto.today" = "Hoy con descuento: %@";
+"pay.skonto.fill" = "Importe con descuento: %@";
+"pay.skonto.ask" = "¿Aceptar el resto como descuento?";
+"pay.skonto.ask.message" = "Faltan %1$@. El descuento acordado era del %2$@ %% hasta el %3$@.";
+"pay.skonto.accept" = "Aceptar como descuento";
+"pay.skonto.keep" = "El resto queda pendiente";
+"pay.skonto.acceptRest" = "Aceptar el resto como descuento: %@";
+"pay.receivedSkonto" = "Pagado con descuento el %@";
+"row.paidSkonto" = "pagada con descuento el %@";
+"status.paidSkonto" = "pagada con descuento";
+"overview.skonto" = "Descuentos concedidos este año";
+"overview.skonto.net" = "De ello, base (%@)";
+"overview.skonto.tax" = "De ello, IVA (%@)";

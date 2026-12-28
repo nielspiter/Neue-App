@@ -148,7 +148,8 @@ struct DocumentRow: View {
         case .draft: return number + " · " + T("row.draft")
         case .paid:
             if let last = doc.payments.map(\.date).max() {
-                return number + " · " + T("row.paidOn", ScalePen.shortDate(last))
+                let day = ScalePen.shortDate(last)
+                return number + " · " + (doc.isPaidWithSkonto ? T("row.paidSkonto", day) : T("row.paidOn", day))
             }
             return number
         case .overdue:

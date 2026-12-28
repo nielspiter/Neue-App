@@ -362,11 +362,11 @@
 "due.notice" = "%@ scade oggi. Inviare un sollecito?";
 "due.toggle" = "Avviso alla scadenza";
 "due.footer" = "Una notifica alle 9 il giorno della scadenza, senza importo né nome del cliente.";
-"csv.header" = "Numero;Tipo;Data;Data prestazione;Scadenza;Cliente;Partita IVA cliente;Imponibile;IVA;Totale;Pagato;Da incassare;Stato;Inviata il;Pagata il";
+"csv.header" = "Numero;Tipo;Data;Data prestazione;Scadenza;Cliente;Partita IVA cliente;Imponibile;IVA;Totale;Pagato;Da incassare;Stato;Inviata il;Pagata il;Sconto imponibile;Sconto IVA;Sconto per aliquota (imponibile + IVA)";
 "csv.title" = "Per il commercialista";
 "csv.year" = "Anno";
 "csv.share" = "Condividi le fatture %@ come tabella (CSV)";
-"csv.footer" = "Tutte le fatture inviate dell’anno con importi e pagamenti, senza bozze. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Si apre in Excel o Numbers.";
+"csv.footer" = "Tutte le fatture inviate dell’anno con importi e pagamenti, senza bozze. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Gli sconti cassa concessi sono in colonne separate. Si apre in Excel o Numbers.";
 "status.cancelled" = "stornata";
 "row.cancels" = "Storno di %@";
 "pdf.title.storno" = "Nota di credito";
@@ -655,3 +655,18 @@
 "archive.failed" = "Impossibile creare il file. Controlli lo spazio libero e riprovi.";
 "offer.kept.title" = "Questo preventivo resta";
 "offer.kept.message" = "Per questo preventivo è già stato inviato un acconto: %@. Solo con il preventivo la fattura di saldo lo detrae. Potrà eliminarlo dopo lo storno dell’acconto.";
+
+/* Skonto beim Zahlungseingang */
+"pay.skonto.today" = "Oggi con sconto: %@";
+"pay.skonto.fill" = "Importo con sconto: %@";
+"pay.skonto.ask" = "Accettare il resto come sconto?";
+"pay.skonto.ask.message" = "Mancano %1$@. Lo sconto concordato era del %2$@ %% fino al %3$@.";
+"pay.skonto.accept" = "Accetta come sconto";
+"pay.skonto.keep" = "Il resto rimane da pagare";
+"pay.skonto.acceptRest" = "Accetta il resto come sconto: %@";
+"pay.receivedSkonto" = "Pagato con sconto il %@";
+"row.paidSkonto" = "pagata con sconto il %@";
+"status.paidSkonto" = "pagata con sconto";
+"overview.skonto" = "Sconti concessi quest’anno";
+"overview.skonto.net" = "Di cui imponibile (%@)";
+"overview.skonto.tax" = "Di cui IVA (%@)";

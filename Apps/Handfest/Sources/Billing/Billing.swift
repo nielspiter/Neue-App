@@ -216,6 +216,8 @@ struct Payment: Codable, Hashable, Identifiable, Sendable {
     var date: Date
     var amountCents: Int
     var note: String = ""
+    /// Mit dieser Zahlung gewährter Skonto, brutto: Er gilt als beglichen, ist aber kein Geldeingang. `nil` = keiner.
+    var skontoCents: Int?
 }
 
 /// Ein Abschlag, den die Schlussrechnung einzeln absetzt: Nummer, Datum, Netto und Steuer je Steuersatz
@@ -400,11 +402,13 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
         guard kind.isInvoice, let sentAt else { return self }
         var copy = self
         copy.payments = issuedPayments ?? payments.filter { $0.date < sentAt }
+        // Ein später gewährter Skonto gehört nie auf die gestellte Rechnung.
+        for index in copy.payments.indices { copy.payments[index].skontoCents = nil }
         copy.cancelledByNumber = nil
         return copy
     }
 
-    var totals: Totals { Totals(items: items.filter { !$0.isSuggestion }, discountBasisPoints: discountBasisPoints, prepaidCents: prepaidCents + paidCents) }
+    var totals: Totals { Totals(items: items.filter { !$0.isSuggestion }, discountBasisPoints: discountBasisPoints, prepaidCents: prepaidCents + paidCents + grantedSkontoCents) }
 
     /// Eingegangene Zahlungen (ohne Abschläge).
     var paidCents: Int { payments.reduce(0) { $0 + $1.amountCents } }
