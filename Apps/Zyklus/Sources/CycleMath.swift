@@ -4,9 +4,13 @@ import Foundation
 struct PeriodSpan: Equatable, Sendable {
     var start: Date
     var length: Int
-    /// Nur der Beginn ist eingetragen, und die Person hat das Ende nicht genannt: Die Dauer ist nicht bekannt und zählt
-    /// nirgends mit.
-    var isOnlyStart = false
+    /// Die Person hat das Ende nicht genannt: Die Dauer ist nicht bekannt und zählt nirgends mit, egal wie viele Tage
+    /// eingetragen sind. Entschieden wird das nur in `CycleMath.spans(periodDays:…)`.
+    var isLengthUnknown = false
+    /// Das Ende stammt aus einer älteren Fassung, die es auch ohne Angabe der Person vermerkte: gilt weiter, mit Hinweis.
+    var isOldEnd = false
+    /// Am Tag danach steht „keine Blutung“ oder Schmierblutung: Damit ist das Ende bekannt.
+    var endsByEntry = false
     /// In dem Zyklus, der mit dieser Periode beginnt, steht ein positiver Schwangerschaftstest.
     var hasPositiveTest = false
     /// Die Person hat gesagt, dass der Abstand bis zur nächsten Periode stimmt.
@@ -43,8 +47,10 @@ struct JudgedCycle: Equatable, Sendable {
 struct CycleFacts: Equatable, Sendable {
     /// Erste Tage der Perioden, deren Ende genannt ist (`CycleMath.key`).
     var ended: Set<Int> = []
-    /// Beendete Perioden, von denen nur der Beginn bekannt ist: Sie sind vorbei, ihre Dauer hat niemand genannt.
+    /// Beendete Perioden, deren letzten Tag niemand genannt hat.
     var unknownLength: Set<Int> = []
+    /// Beendete Perioden mit einem Vermerk aus einer älteren Fassung.
+    var oldEnds: Set<Int> = []
     /// Bestätigte Abstände (`CycleMath.pairKey`).
     var confirmed: Set<String> = []
     var usualCycle = 28
@@ -151,7 +157,10 @@ struct SymptomTally: Equatable, Sendable {
         var id: String { symptom.rawValue }
     }
 
+    /// Beschwerden, ohne Wohlbefinden.
     var items: [Item]
+    /// Wohlbefinden (`Symptom.isWellbeing`), für sich gezählt.
+    var wellbeing: [Item] = []
     /// Zahl der Zyklen, die mitgezählt wurden (Basis).
     var base: Int
 
@@ -173,7 +182,9 @@ struct SymptomTally: Equatable, Sendable {
             for sym in seen where sym.isPattern { counts[sym, default: 0] += 1 }
         }
         let sorted = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.rawValue < $1.key.rawValue }
-        return SymptomTally(items: sorted.prefix(top).map { Item(symptom: $0.key, count: $0.value) }, base: counted.count)
+        let all = sorted.map { Item(symptom: $0.key, count: $0.value) }
+        return SymptomTally(items: Array(all.filter { !$0.symptom.isWellbeing }.prefix(top)),
+                            wellbeing: all.filter { $0.symptom.isWellbeing }, base: counted.count)
     }
 }
 
@@ -276,14 +287,18 @@ enum CycleMath {
         return result
     }
 
-    /// Perioden mit allem, was die Rechnung über sie wissen muss.
-    static func spans(periodDays: Set<Date>, positiveTests: [Date], facts: CycleFacts) -> [PeriodSpan] {
+    /// Perioden mit allem, was die Rechnung über sie wissen muss. Nur hier entscheidet sich, ob eine Dauer bekannt ist: wenn
+    /// die Person das Ende genannt hat oder am Tag danach keine Blutung eintrug. Nie wegen der Zahl der Tage.
+    /// `noBleeding`: Tage mit „keine Blutung“ oder Schmierblutung.
+    static func spans(periodDays: Set<Date>, noBleeding: Set<Date>, positiveTests: [Date], facts: CycleFacts) -> [PeriodSpan] {
         var result = spans(fromDays: periodDays)
         for i in result.indices {
             let start = result[i].start
             let next = i + 1 < result.count ? result[i + 1].start : nil
-            result[i].isOnlyStart = result[i].length == 1
-                && (!facts.ended.contains(key(start)) || facts.unknownLength.contains(key(start)))
+            let id = key(start)
+            result[i].endsByEntry = noBleeding.contains(add(1, to: result[i].end))
+            result[i].isLengthUnknown = !result[i].endsByEntry && (!facts.ended.contains(id) || facts.unknownLength.contains(id))
+            result[i].isOldEnd = !result[i].endsByEntry && !result[i].isLengthUnknown && facts.oldEnds.contains(id)
             result[i].hasPositiveTest = positiveTests.contains { day in day >= start && next.map { day < $0 } ?? true }
             if let next { result[i].isConfirmed = facts.confirmed.contains(pairKey(start, next)) }
         }
@@ -291,7 +306,7 @@ enum CycleMath {
     }
 
     static func spans(of values: [DayValue], facts: CycleFacts = CycleFacts()) -> [PeriodSpan] {
-        spans(periodDays: Set(values.filter(\.isPeriod).map(\.day)),
+        spans(periodDays: Set(values.filter(\.isPeriod).map(\.day)), noBleeding: Set(values.filter(\.isNoBleeding).map(\.day)),
               positiveTests: values.filter { $0.symptoms.contains(.testPositive) }.map(\.day), facts: facts)
     }
 
@@ -369,17 +384,17 @@ enum CycleMath {
     }
 
     /// Dauer der Perioden für den Durchschnitt, nur eingetragene Tage. Eine laufende Periode zählt erst mit, wenn sie vorbei
-    /// ist: Sonst zöge ihr erster Tag den Durchschnitt nach unten. Ist nur ein Beginn eingetragen, ist die Dauer unbekannt.
+    /// ist: Sonst zöge ihr erster Tag den Durchschnitt nach unten. Ohne bekanntes Ende ist die Dauer unbekannt.
     static func periodLengths(_ periods: [PeriodSpan], today: Date) -> [Int] {
         let sorted = periods.sorted { $0.start < $1.start }
         let isOpen = sorted.count > 1 && mayContinue(sorted.last, today: today)
-        return (isOpen ? sorted.dropLast() : sorted[...]).filter { !$0.isOnlyStart }.map(\.length)
+        return (isOpen ? sorted.dropLast() : sorted[...]).filter { !$0.isLengthUnknown }.map(\.length)
     }
 
     static func stats(_ periods: [PeriodSpan], last count: Int = 12) -> CycleStats {
         let sorted = periods.sorted { $0.start < $1.start }
         return CycleStats(cycleLengths: Array(cycleLengths(sorted).suffix(count)),
-                          periodLengths: Array(sorted.filter { !$0.isOnlyStart }.map(\.length).suffix(count)))
+                          periodLengths: Array(sorted.filter { !$0.isLengthUnknown }.map(\.length).suffix(count)))
     }
 
     /// Vorausschau für `today`. `usualCycle`/`usualPeriod` aus dem Fragebogen gelten, solange es keine echten Zyklen gibt.

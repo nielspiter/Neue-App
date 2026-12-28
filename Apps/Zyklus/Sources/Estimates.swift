@@ -12,13 +12,15 @@ struct CycleBar: Equatable, Identifiable, Sendable {
     var verdict = CycleVerdict.counts
     var isConfirmed = false
     /// Dauer der Periode nicht bekannt.
-    var isOnlyStart = false
+    var isLengthUnknown = false
     /// Beginn der nächsten Periode.
     var next: Date?
     var id: Date { start }
 
     /// Vermutlich fehlt eine eingetragene Periode (Lücke). Zählt nicht im Durchschnitt.
     var isGap: Bool { !isRunning && verdict == .looksMissing }
+    /// Lang, zählt aber mit, weil es sich wiederholt oder zu den eigenen Zyklen passt. Bestätigt hat es niemand.
+    var isUnconfirmedLong: Bool { !isRunning && verdict == .counts && !isConfirmed && length > CycleMath.gapThreshold }
 
     /// Genauer Durchschnitt der abgeschlossenen Zyklen (z. B. 28,8), nil ohne Zyklus.
     static func mean(_ lengths: [Int]) -> Double? {
@@ -32,7 +34,7 @@ struct CycleBar: Equatable, Identifiable, Sendable {
             let running = row.cycleLength == nil
             let length = row.cycleLength ?? max(1, CycleMath.days(from: row.start, to: today) + 1)
             return CycleBar(start: row.start, length: length, periodLength: min(row.periodLength, length), isRunning: running,
-                            verdict: row.judged, isConfirmed: row.isConfirmed, isOnlyStart: row.isOnlyStart, next: row.next)
+                            verdict: row.judged, isConfirmed: row.isConfirmed, isLengthUnknown: row.isLengthUnknown, next: row.next)
         }
     }
 }
@@ -154,7 +156,10 @@ struct PatternModel: Equatable, Sendable {
 
     /// Beginn der gezählten Zyklen, ältester zuerst.
     var starts: [Date]
+    /// Beschwerden, häufigste zuerst.
     var rows: [Row]
+    /// Wohlbefinden, für sich.
+    var wellbeing: [Row] = []
 
     /// Gezählt werden nur ganze Zyklen, in denen es vor der nächsten Periode schon Einträge gab.
     static func make(values: [DayValue], periods: [PeriodSpan], days: Int, limit: Int, top: Int = 4) -> PatternModel {
@@ -175,7 +180,8 @@ struct PatternModel: Equatable, Sendable {
         }
         let rows = found.map { Row(symptom: $0.key, days: $0.value) }
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0.symptom.rawValue < $1.symptom.rawValue }
-        return PatternModel(starts: cycles.map { $0.0.start }, rows: Array(rows.prefix(top)))
+        return PatternModel(starts: cycles.map { $0.0.start }, rows: Array(rows.filter { !$0.symptom.isWellbeing }.prefix(top)),
+                            wellbeing: rows.filter { $0.symptom.isWellbeing })
     }
 }
 

@@ -18,13 +18,21 @@ enum CycleReport {
         var verdict: CycleVerdict?
         var isConfirmed = false
         /// Dauer der Periode nicht bekannt.
-        var isOnlyStart = false
+        var isLengthUnknown = false
+        /// Ihr Ende stammt aus einer älteren Fassung und ist nicht sicher.
+        var isOldEnd = false
         /// Was an guten Tagen eingetragen war: ruhig, glücklich, energiegeladen.
         var wellbeing: [Symptom] = []
 
         var judged: CycleVerdict { verdict ?? cycleLength.flatMap { CycleMath.verdicts([$0]).first } ?? .counts }
         /// Abgeschlossen und im Durchschnitt.
         var isCounted: Bool { cycleLength != nil && judged == .counts }
+        /// Lang und nicht bestätigt, zählt aber mit: Vielleicht fehlt trotzdem ein Eintrag.
+        var isUnconfirmedLong: Bool { isCounted && !isConfirmed && (cycleLength ?? 0) > CycleMath.gapThreshold }
+        /// „28“, „56 *“ (zählt nicht) oder „56 **“ (zählt, nicht bestätigt); nil beim laufenden Zyklus.
+        var cycleText: String? { cycleLength.map { "\($0)" + (!isCounted ? " *" : isUnconfirmedLong ? " **" : "") } }
+        /// „5“, „5 °“ (Ende nicht sicher) oder „–“ (nicht bekannt).
+        var periodText: String { isLengthUnknown ? "–" : "\(periodLength)" + (isOldEnd ? " °" : "") }
     }
 
     /// Längen der Zyklen, die im Durchschnitt zählen.
@@ -58,7 +66,7 @@ enum CycleReport {
             rows.append(Row(start: s.start, cycleLength: length, periodLength: s.length,
                             topSymptoms: Array(sorted.filter { !$0.isWellbeing }.prefix(3)), note: note,
                             next: next, verdict: i < judged.count ? judged[i].verdict : nil, isConfirmed: s.isConfirmed,
-                            isOnlyStart: s.isOnlyStart, wellbeing: sorted.filter(\.isWellbeing)))
+                            isLengthUnknown: s.isLengthUnknown, isOldEnd: s.isOldEnd, wellbeing: sorted.filter(\.isWellbeing)))
         }
         let newestFirst = Array(rows.reversed())
         return limit.map { Array(newestFirst.prefix($0)) } ?? newestFirst
@@ -79,7 +87,7 @@ enum CycleReport {
         let done = rows.filter { $0.cycleLength != nil }
         let counted = countedLengths(done)
         // Die laufende Periode zählt nur, wenn es noch keine andere gibt.
-        let periods = (done.isEmpty ? rows : done).filter { !$0.isOnlyStart }.map(\.periodLength)
+        let periods = (done.isEmpty ? rows : done).filter { !$0.isLengthUnknown }.map(\.periodLength)
         return Figures(cycles: counted, periods: periods, completed: done.count, skipsSome: counted.count < done.count)
     }
 
@@ -98,9 +106,9 @@ enum CycleReport {
     struct Content: Equatable {
         struct Line: Equatable {
             var start: String
-            /// „28“, „56 *“ oder „läuft“.
+            /// „28“, „56 *“, „56 **“ oder „läuft“.
             var cycle: String
-            /// „5“ oder „–“, wenn nur der Beginn eingetragen ist.
+            /// „5“, „5 °“ oder „–“, wenn das Ende nicht bekannt ist.
             var period: String
             var symptoms: String
             var wellbeing: String
@@ -118,6 +126,16 @@ enum CycleReport {
         var temperatures: [Pair]
     }
 
+    /// Was die Zeichen in der Tabelle heißen (Bericht und Verlauf).
+    static func notes(_ rows: [Row]) -> [String] {
+        var notes: [String] = []
+        if rows.contains(where: { $0.cycleLength != nil && !$0.isCounted }) { notes.append(T("report.skipped")) }
+        if rows.contains(where: \.isUnconfirmedLong) { notes.append(T("report.unconfirmed")) }
+        if rows.contains(where: \.isLengthUnknown) { notes.append(T("report.onlyStart")) }
+        if rows.contains(where: \.isOldEnd) { notes.append(T("report.oldEnd")) }
+        return notes
+    }
+
     static func content(logs: [DayValue], limit: Int?, facts: CycleFacts = CycleFacts()) -> Content {
         let r = rows(logs: logs, limit: limit, facts: facts)
         let figures = Self.figures(r)
@@ -126,14 +144,11 @@ enum CycleReport {
             spreadText = lo == hi ? T("report.daysInt", lo) : T("report.rangeDays", lo, hi)
         }
         let lines = r.map { row -> Content.Line in
-            let cycle: String = row.cycleLength.map { "\($0)" + (row.isCounted ? "" : " *") } ?? T("report.running")
-            return Content.Line(start: fullDate(row.start), cycle: cycle, period: row.isOnlyStart ? "–" : "\(row.periodLength)",
+            Content.Line(start: fullDate(row.start), cycle: row.cycleText ?? T("report.running"), period: row.periodText,
                                 symptoms: row.topSymptoms.map(\.standaloneTitle).joined(separator: ", "),
                                 wellbeing: row.wellbeing.map(\.standaloneTitle).joined(separator: ", "))
         }
-        var notes: [String] = []
-        if figures.skipsSome { notes.append(T("report.skipped")) }
-        if r.contains(where: \.isOnlyStart) { notes.append(T("report.onlyStart")) }
+        let notes = Self.notes(r)
         let shown = values(logs, limit: limit).sorted { $0.day < $1.day }
         return Content(figures: [Content.Pair(label: T("report.avgCycle"), value: averageText(figures.cycles)),
                                  Content.Pair(label: T("report.avgPeriod"), value: averageText(figures.periods)),
@@ -180,10 +195,14 @@ enum CycleReport {
     /// Tabelle aller Tage mit Eintrag: Semikolon, UTF-8 mit Kennung (Excel zeigt sonst Umlaute falsch), Kopf in der
     /// gewählten Sprache. Die letzte Spalte enthält feste Kennungen, damit die App die Datei auf einem anderen iPhone
     /// in jeder Sprache wieder einlesen kann.
-    static func csv(logs: [DayValue]) -> String {
+    /// Das genannte Ende einer Periode steht am letzten Tag in den Kennungen (`facts`).
+    static func csv(logs: [DayValue], facts: CycleFacts = CycleFacts()) -> String {
         let head = [T("csv.date"), T("csv.period"), T("csv.flow"), T("csv.symptoms"), T("csv.temp"), T("csv.note"), "Calendula"]
         var lines = [head.map(quoted).joined(separator: ";")]
-        for l in logs.sorted(by: { $0.day < $1.day }) {
+        let ends = CycleMath.spans(of: logs, facts: facts).filter { !$0.isLengthUnknown && !$0.endsByEntry }
+            .map { ($0.end, $0.isOldEnd ? PeriodEnd.old : .known) }
+        for var l in logs.sorted(by: { $0.day < $1.day }) {
+            l.end = ends.first { $0.0 == l.day }?.1
             let symptoms = Symptom.allCases.filter(l.symptoms.contains).map(\.standaloneTitle).joined(separator: ", ")
             let fields: [String] = [
                 isoDay(l.day),
@@ -205,9 +224,10 @@ enum CycleReport {
         return String(format: "%04d-%02d-%02d", k / 10_000, k / 100 % 100, k % 100)
     }
 
-    /// „medium|cramps,tired|flow“: Blutung, Merkmale, ausdrücklich verneinte Fragen.
+    /// „medium|cramps,tired|flow“: Blutung, Merkmale, ausdrücklich verneinte Fragen, am letzten Tag einer Periode „|known“.
     private static func code(_ v: DayValue) -> String {
         [v.flow?.rawValue ?? "", Symptom.encode(v.symptoms), EntryQuestion.encode(v.declined)].joined(separator: "|")
+            + (v.end.map { "|" + $0.rawValue } ?? "")
     }
 
     /// Ohne die unsichtbaren Trennstellen der langen Wörter.
@@ -287,7 +307,7 @@ enum CycleReport {
         var unread = 0
         for row in table.dropFirst() where row.contains(where: { !$0.isEmpty }) {
             let codes = row.last?.components(separatedBy: "|") ?? []
-            guard row.count == 7, codes.count == 3, let key = dayKey(row[0]), let day = CycleMath.date(key: key) else {
+            guard row.count == 7, (3...4).contains(codes.count), let key = dayKey(row[0]), let day = CycleMath.date(key: key) else {
                 unread += 1
                 continue
             }
@@ -296,6 +316,7 @@ enum CycleReport {
             value.flow = Flow(rawValue: codes[0])
             value.symptoms = Symptom.decode(codes[1])
             value.declined = EntryQuestion.decode(codes[2])
+            value.end = codes.count == 4 ? PeriodEnd(rawValue: codes[3]) : nil
             if let t = Double(row[4].replacingOccurrences(of: ",", with: ".")), (34.0...42.0).contains(t) { value.temperature = t }
             value.note = row[5]
             result.append(value)

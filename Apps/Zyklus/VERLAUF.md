@@ -3,6 +3,7 @@
 Regel (Steuerung, SOLL.md Nachtrag 14.12. 02:40 Wien): neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste Anweisung zum Projekt gilt.
 
+- 28.12. · Konto 1 · Auftrag „M3, K16, K17“, Lauf 3 · eingebaut: Dauer nur mit bekanntem Ende (eine Stelle entscheidet), lange unbestätigte Zyklen bleiben gekennzeichnet und nachtragbar, Wohlbefinden auf der Musterseite getrennt, neue Fotomotive. Mit Xcode noch nicht gebaut.
 - 28.12. · Konto 1 · Auftrag „Nachprüfung Zyklus M1, M2, K11–K15“, Lauf 2 · eingebaut: wiederholt lange Zyklen zählen, Rat zur Ärztin aus allen Längen, Dauer nur nach Angabe der Person, Frage nach dem letzten Tag, breitere fruchtbare Tage ohne eigene Zyklen, beide Zeichen im Kalender, Wohlbefinden im Bericht getrennt. Mit Xcode noch nicht gebaut.
 - 28.12. · Konto 1 · Auftrag „Nachprüfung Zyklus N1–N4, K1–K10“, Lauf 1 · eingebaut: kein Tag ohne Bestätigung, vergessene Periode zählt nicht im Durchschnitt, fruchtbare Tage nach eigenen Schwankungen, Pille und Sex keine Beschwerden, Sperre, Rat zur Ärztin, Fehler beim Speichern sichtbar. Tests in `Tests/NachpruefungTests.swift`. Mit Xcode noch nicht gebaut.
 - 16.12. ca. 13:00 Wien · Konto 1 · Auftrag Steuerung 16.12. 11:00 („Ab jetzt macht KONTO 1 die Hauptarbeit“) · Besitz übernommen, Blindtest-Korrekturen eingebaut, Bezahlseite ehrlich gemacht, Prüflauf 6 gestartet.

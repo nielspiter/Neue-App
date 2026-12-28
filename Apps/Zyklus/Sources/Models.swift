@@ -69,11 +69,26 @@ struct DayValue: Equatable, Sendable {
     var temperature: Double? = nil
     var note: String = ""
     var declined: Set<EntryQuestion> = []
+    /// Nur in der Sicherung: An diesem Tag endete die Periode, so hat es die Person gesagt.
+    var end: PeriodEnd? = nil
+
+    /// Ausdrücklich keine Periode: „keine Blutung“ oder Schmierblutung.
+    var isNoBleeding: Bool { declined.contains(.flow) || flow == .spotting }
 
     /// Antwort auf eine Frage: nicht erfasst, nein oder ja (dreiwertig, „nicht erfasst“ ist kein „nein“).
     func answer(_ q: EntryQuestion) -> EntryAnswer {
         EntryAnswer.of(q, flow: flow, symptoms: symptoms, declined: declined)
     }
+}
+
+/// Was über das Ende einer beendeten Periode bekannt ist.
+enum PeriodEnd: String, Codable, Sendable {
+    /// Die Person hat den letzten Tag genannt.
+    case known
+    /// Vorbei, aber der letzte Tag ist nicht bekannt.
+    case unknown
+    /// Vermerk aus einer älteren Fassung, nicht sicher.
+    case old
 }
 
 /// Dreiwertige Antwort je Frage im Eintragen-Blatt.
