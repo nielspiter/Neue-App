@@ -99,7 +99,7 @@ struct BiteSection: View {
         let times = CatchInsights.biteTimes(catches)
         let months = CatchInsights.biteMonths(catches)
         let maxMonth = max(months.max() ?? 1, 1)
-        let best = times.max { $0.count < $1.count }
+        let best = CatchInsights.leaders(times.map { ($0.part.title, $0.count) })
         let pressure = CatchInsights.bitePressure(catches)
         let initials = SeasonBandMath.monthInitials
         return VStack(alignment: .leading, spacing: 12) {
@@ -134,12 +134,13 @@ struct BiteSection: View {
             }
             Text(T("bite.basis", catches.count, T("bite.basis.weather", catches.filter { $0.pressureHPa != nil }.count)))
                 .font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
-            if let top = pressure.max(by: { $0.count < $1.count }), pressure.map(\.count).reduce(0, +) >= CatchInsights.minimumForBest {
-                Text(T("bite.pressure", top.band.title))
+            let top = CatchInsights.leaders(pressure.map { ($0.band.title, $0.count) })
+            if top.count == 1, pressure.map(\.count).reduce(0, +) >= CatchInsights.minimumForBest {
+                Text(T("bite.pressure", top[0]))
                     .font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.ink)
             }
-            if let best, best.count > 0, catches.count >= CatchInsights.minimumForBest {
-                Text(T("bite.insight", best.part.title))
+            if !best.isEmpty, catches.count >= CatchInsights.minimumForBest {
+                Text(T(best.count == 1 ? "bite.insight" : "bite.insight.tie", best.joined(separator: ", ")))
                     .font(FangStyle.text(.footnote, bold: true)).foregroundStyle(FangStyle.ink)
             }
         }

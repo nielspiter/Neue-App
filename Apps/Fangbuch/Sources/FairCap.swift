@@ -90,9 +90,9 @@ enum FairCap {
     /// ob sie als Gratis-Fang zählt. Gezählt wird auch ohne Abo, damit der Stand beim Abschluss eines Abos stimmt.
     static func noteResult(_ analysis: CatchAnalysis, isDemo: Bool, inTrial: Bool,
                            quota: AnalysisQuota = .standard, now: Date = .now) -> Bool {
-        let usable: Bool = analysis.isUsable
-        if usable && !isDemo { quota.record(inTrial: inTrial, now: now) }
-        return usable
+        let counts: Bool = analysis.isUsable && !isDemo
+        if counts { quota.record(inTrial: inTrial, now: now) }
+        return counts
     }
 
     // MARK: Nur für Bildschirmfotos

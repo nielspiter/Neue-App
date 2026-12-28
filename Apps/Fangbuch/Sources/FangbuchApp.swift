@@ -13,7 +13,7 @@ struct FangbuchApp: App {
 
     init() {
         FangLanguage.syncSystem()
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoResult()))
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoForThisRun))
         FangLanguage.syncCore()
     }
 

@@ -330,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Przepisy";
 "me.club" = "Przepis koła %@";
-"me.summary.empty" = "Jeszcze brak połowu. Pierwszy zaczyna się od przycisku na dole.";
+"me.summary.empty" = "Jeszcze brak połowu. Pierwszy zaczyna się od przycisku u góry, obok tytułu.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -583,3 +583,15 @@
 "verdict.fold" = "Okres ochronny i źródło";
 "verdict.fold.open" = "Pokazuje okres ochronny i urzędowe źródło";
 "verdict.fold.close" = "Ukrywa szczegóły";
+"core.unavailable" = "Teraz to niemożliwe, nic nie zostało wysłane. Możesz zapisać połów bez zdjęcia.";
+"scan.library" = "Zdjęcie z biblioteki";
+"scan.library.failed" = "Nie udało się wczytać zdjęcia. Wybierz inne.";
+"when.title" = "Kiedy złowiono rybę?";
+"when.why" = "Zdjęcie pochodzi z biblioteki i nie ma czasu wykonania. Dzień decyduje o okresie ochronnym i godzinach brań.";
+"when.now" = "Przed chwilą, tutaj";
+"when.apply" = "Użyj tego czasu";
+"when.photo" = "Czas ze zdjęcia";
+"when.photo.place" = "Czas i przybliżone miejsce ze zdjęcia";
+"verdict.lookalike.closed" = "Może to być też: %@. Ten gatunek jest teraz według tabeli pod ochroną.";
+"bite.insight.tie" = "Najwięcej Twoich połowów, po równo: %@. Tylko na podstawie Twoich własnych wpisów.";
+"records.bait.tie" = "Twoje dotąd najskuteczniejsze przynęty, na równi: %@.";

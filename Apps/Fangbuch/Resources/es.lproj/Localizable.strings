@@ -330,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Normas";
 "me.club" = "Norma del club %@";
-"me.summary.empty" = "Aún no hay capturas. La primera empieza con el botón de abajo.";
+"me.summary.empty" = "Aún no hay capturas. La primera empieza con el botón de arriba, junto al título.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -583,3 +583,15 @@
 "verdict.fold" = "Veda y fuente";
 "verdict.fold.open" = "Muestra la veda y la fuente oficial";
 "verdict.fold.close" = "Oculta los detalles";
+"core.unavailable" = "Ahora mismo no es posible, no se ha enviado nada. Puedes registrar la captura sin foto.";
+"scan.library" = "Foto de la fototeca";
+"scan.library.failed" = "No se pudo cargar la foto. Elige otra.";
+"when.title" = "¿Cuándo pescaste el pez?";
+"when.why" = "La foto viene de tu fototeca y no indica cuándo se hizo. El día decide la veda y tus horas de picada.";
+"when.now" = "Ahora mismo, aquí";
+"when.apply" = "Usar esta hora";
+"when.photo" = "Hora tomada de la foto";
+"when.photo.place" = "Hora y lugar aproximado tomados de la foto";
+"verdict.lookalike.closed" = "Podría ser también %@, y según la tabla esa especie está protegida ahora.";
+"bite.insight.tie" = "La mayoría de tus capturas, por igual: %@. Solo según tus propios registros.";
+"records.bait.tie" = "Tus cebos más exitosos hasta ahora, empatados: %@.";

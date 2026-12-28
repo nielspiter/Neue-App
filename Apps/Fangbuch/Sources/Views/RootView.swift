@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 import PhotoCore
 
 struct RootView: View {
@@ -8,6 +9,11 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "today"
     @State private var showScan = false
+    /// Foto aus der Mediathek, das gerade ausgewertet wird, samt Aufnahmezeit und Ort aus der Datei.
+    @State private var library: LibraryPhoto?
+    @State private var pickingLibrary = false
+    @State private var pickedItem: PhotosPickerItem?
+    @State private var libraryFailed = false
     /// Auf „Heute“ geöffneter Fang (auch für Bildschirmfotos).
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
@@ -82,7 +88,9 @@ struct RootView: View {
         .sheet(isPresented: $shotClub) { ClubRuleEditor(species: .pike) }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CatchAnalysis, CatchResultView>(
-                config: AppRecipe.scanConfig(profile: AnglerProfile(answers: OnboardingStore.load())),
+                config: AppRecipe.scanConfig(profile: AnglerProfile(answers: OnboardingStore.load()),
+                                             onLibrary: { pickingLibrary = true }),
+                presetImages: library.map { [$0.image] } ?? [],
                 // Als Gratis-Fang zählt nur ein brauchbares, echtes Ergebnis (ein Fisch mit Namen). Bei Netz- oder Dienstfehlern
                 // zeigt der Kern die Fehlerseite und zählt nichts; diese Stelle wird dann nie erreicht.
                 // Faire Obergrenze: Dieselbe Stelle zählt jede gelungene Bestimmung für dieses iPhone (`FairCap.noteResult`).
@@ -91,6 +99,7 @@ struct RootView: View {
             ) { scan in
                 CatchResultView(
                     image: scan.image, analysis: scan.output.cleaned, isDemo: scan.isDemo,
+                    origin: PhotoOrigin.of(scan.image, picked: library, isShot: ScreenshotSupport.showsExample),
                     onRetake: { retake(scan.retake, close: scan.close) },
                     onDone: { saved in
                         if saved { tab = "today" }
@@ -98,6 +107,11 @@ struct RootView: View {
                     }
                 )
             }
+            // Ein neues Foto aus der Mediathek beginnt den Ablauf von vorn, sofort mit der Auswertung.
+            .id(library?.id)
+            .photosPicker(isPresented: $pickingLibrary, selection: $pickedItem, matching: .images, preferredItemEncoding: .current)
+            .onChange(of: pickedItem) { _, item in loadLibrary(item) }
+            .alert(T("scan.library.failed"), isPresented: $libraryFailed) { Button(T("common.close"), role: .cancel) {} }
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -115,7 +129,23 @@ struct RootView: View {
             capReached = start
             return
         }
+        library = nil
+        pickedItem = nil
         showScan = true
+    }
+
+    /// Aufnahmezeit und Ort lesen, bevor das Bild verkleinert wird und beides verliert. Beides bleibt auf dem iPhone.
+    private func loadLibrary(_ item: PhotosPickerItem?) {
+        guard let item else { return }
+        pickedItem = nil
+        Task { @MainActor in
+            guard let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data) else {
+                libraryFailed = true
+                return
+            }
+            guard showScan else { return }
+            library = LibraryPhoto(image: image, stamp: PhotoStamp.read(from: data))
+        }
     }
 
     /// „Neues Foto“ aus einem offenen Ergebnis: an der Grenze statt der Kamera erst den Ablauf schließen, dann den ruhigen
@@ -194,6 +224,15 @@ enum ScreenshotSupport {
     static var isRunning: Bool {
         #if DEBUG
         return ["seedDemo", "seedEmpty", "shotScan"].contains { UserDefaults.standard.bool(forKey: $0) }
+        #else
+        return false
+        #endif
+    }
+    /// Beispiel-Ergebnis und Beispielfoto statt der eigenen Aufnahme (`-shotScan YES`, `-seedDemo YES`, `-qaPhoto …`), nur im Testbau.
+    nonisolated static var showsExample: Bool {
+        #if DEBUG
+        let defaults = UserDefaults.standard
+        return ["seedDemo", "seedEmpty", "shotScan"].contains { defaults.bool(forKey: $0) } || !(defaults.string(forKey: "qaPhoto") ?? "").isEmpty
         #else
         return false
         #endif

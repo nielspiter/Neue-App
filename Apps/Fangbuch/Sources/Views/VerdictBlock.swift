@@ -59,6 +59,7 @@ struct VerdictText: Equatable {
         }
         var lines: [String] = []
         if let lookalike = outcome.lookalike { lines.append(T("verdict.lookalike", lookalike.title)) }
+        if let closed = outcome.mayBeClosed { lines.append(T("verdict.lookalike.closed", closed.title)) }
         if let note = outcome.areaNote { lines.append(T(note)) }
         notes = lines
         let isToday = RuleCheck.calendar.isDate(date, inSameDayAs: now)
@@ -167,7 +168,7 @@ struct VerdictText: Equatable {
     /// Gibt die Tabelle für diesen Tag her, dass keine Schonzeit läuft? Nie, wenn ein Gewässer oder eine Verwechslungsart etwas anderes
     /// sagen könnte, auch nicht, wenn nur örtlich eine Schonzeit läuft.
     static func hasNoSeason(_ outcome: RuleOutcome, date: Date) -> Bool {
-        guard let rule = outcome.rule, outcome.areaNote == nil, outcome.lookalike == nil else { return false }
+        guard let rule = outcome.rule, outcome.areaNote == nil, outcome.lookalike == nil, !outcome.needsSpecies else { return false }
         let day = MonthDay(date: date)
         return !rule.seasons.contains { $0.contains(day) }
     }
@@ -175,7 +176,7 @@ struct VerdictText: Equatable {
     /// Liegt eine geschätzte Spanne ganz über dem Schonmaß (und unter der Obergrenze eines Entnahmefensters)? Dann ist „Bitte nachmessen“
     /// kein Urteil mehr, der Vorbehalt der Schätzung bleibt. Berührt sie das Schonmaß, bleibt es beim Nachmessen.
     static func isAboveByGuess(_ outcome: RuleOutcome, length: LengthInfo) -> Bool {
-        guard let span = length.span, outcome.lookalike == nil else { return false }
+        guard let span = length.span, outcome.lookalike == nil, !outcome.needsSpecies else { return false }
         guard outcome.verdict == .measure || outcome.verdict == .notVerified || outcome.verdict == .legal else { return false }
         if let most = outcome.rule?.maxSizeCm, span.upperBound > most { return false }
         // Eigene Vereinsregel: „measure“ heißt dort schon, dass die ganze Spanne mindestens ihr Maß erreicht.
@@ -192,11 +193,11 @@ struct VerdictText: Equatable {
         return T(rule.seasons.isEmpty ? "verdict.season.none" : "verdict.season.area")
     }
 
-    /// Nach der Tabelle spricht nichts gegen das Mitnehmen: kein Maß oder selbst gemessen darüber, keine Schonzeit. Nur dann steht
+    /// Nach der Tabelle spricht nichts gegen das Mitnehmen: Art bestätigt, kein Maß oder selbst gemessen darüber, keine Schonzeit. Nur dann steht
     /// „Entnommen“ ohne Warnung da. Reine Logik, getestet.
     static func isClear(_ outcome: RuleOutcome, length: LengthInfo) -> Bool {
         guard outcome.verdict == .legal || outcome.verdict == .notVerified, let rule = outcome.rule else { return false }
-        guard outcome.areaNote == nil else { return false }
+        guard outcome.areaNote == nil, !outcome.needsSpecies else { return false }
         if rule.minSizeCm == nil, rule.maxSizeCm == nil { return true }
         if case .measured = length { return true }
         return false

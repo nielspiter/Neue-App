@@ -277,7 +277,7 @@ enum WaterGuide {
         let count: Int
     }
 
-    /// Je bestätigter Art mit mindestens zwei Fängen der meist benutzte Köder (nie „Sonstiges“), häufigste Art zuerst.
+    /// Je bestätigter Art mit mindestens zwei Fängen der meist benutzte Köder (nie „Sonstiges“, bei Gleichstand keiner), häufigste Art zuerst.
     static func baits(_ catches: [Catch]) -> [Entry] {
         let groups = Dictionary(grouping: catches.filter { $0.speciesConfirmed && $0.bait != .other }) {
             CatchInsights.speciesKey($0.speciesName)
@@ -285,9 +285,9 @@ enum WaterGuide {
         return groups.compactMap { _, group -> (Entry, Int)? in
             guard group.count >= 2, let name = group.first?.speciesName else { return nil }
             let counts = Dictionary(group.map { ($0.bait, 1) }, uniquingKeysWith: +)
-            guard let best = counts.max(by: { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value })
-            else { return nil }
-            return (Entry(species: name, bait: best.key, count: best.value), group.count)
+            let first = CatchInsights.leaders(counts.map { ($0.key, $0.value) })
+            guard first.count == 1, let count = counts[first[0]] else { return nil }
+            return (Entry(species: name, bait: first[0], count: count), group.count)
         }
         .sorted { $0.1 == $1.1 ? $0.0.species < $1.0.species : $0.1 > $1.1 }
         .map(\.0)
@@ -337,7 +337,7 @@ struct WaterStat: Identifiable, Hashable {
 
 extension CatchInsights {
     /// Eigene Gewässer mit Fängen, zuletzt beangeltes zuerst. Fänge ohne Gewässer zählen nicht.
-    /// Art zählt nur bestätigt; bester Köder erst ab zwei Fängen am Gewässer und nie „Sonstiges“.
+    /// Art zählt nur bestätigt; bester Köder erst ab zwei Fängen am Gewässer, nie bei Gleichstand und nie „Sonstiges“.
     static func waterStats(_ catches: [Catch]) -> [WaterStat] {
         let named = catches.filter { !speciesKey($0.water).isEmpty }
         let groups = Dictionary(grouping: named) { speciesKey($0.water) }
@@ -345,9 +345,8 @@ extension CatchInsights {
             guard let newest = group.max(by: { $0.date < $1.date }) else { return nil }
             let species = Set(group.filter(\.speciesConfirmed).map { speciesKey($0.speciesName) })
             let baits = Dictionary(group.filter { $0.bait != .other }.map { ($0.bait, 1) }, uniquingKeysWith: +)
-            let best = group.count >= 2
-                ? baits.max { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value }?.key
-                : nil
+            let first = leaders(baits.map { ($0.key, $0.value) })
+            let best = group.count >= 2 && first.count == 1 ? first[0] : nil
             return WaterStat(id: key, name: newest.water.trimmingCharacters(in: .whitespaces), count: group.count,
                              speciesCount: species.count, bestBait: best, lastDate: newest.date)
         }

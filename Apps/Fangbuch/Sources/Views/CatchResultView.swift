@@ -20,6 +20,8 @@ struct CatchResultView: View {
     let image: UIImage
     let analysis: CatchAnalysis
     let isDemo: Bool
+    /// Kamera oder Mediathek: Nur bei der Kamera sind Zeit, Ort und Wetter von jetzt richtig.
+    var origin: PhotoOrigin = .camera
     let onRetake: () -> Void
     /// Schließen; `true`, wenn der Fang gespeichert wurde.
     let onDone: (Bool) -> Void
@@ -50,13 +52,18 @@ struct CatchResultView: View {
     @State private var answerHeight: CGFloat = 0
     @State private var showsRule = false
     @State private var shareCard: Image?
-    /// Zeitpunkt des Fangs: bleibt stehen, auch wenn die Karte über Mitternacht offen ist.
-    @State private var now = FangClock.now
+    /// Zeitpunkt des Fangs: bleibt stehen, auch wenn die Karte über Mitternacht offen ist. Bei einem Foto aus der Mediathek die
+    /// Aufnahmezeit oder die Antwort des Nutzers.
+    @State private var moment = CatchMoment(date: FangClock.now, source: .camera)
+    /// Zeit eines Mediathek-Fotos noch unbekannt: Blatt `WhenSheet`.
+    @State private var asksWhen = false
+    @State private var editsWhen = false
+    private var now: Date { moment.date }
 
     private var species: FishSpecies { chosenSpecies ?? analysis.fishSpecies }
     private var speciesName: String {
-        if let chosenSpecies { return chosenSpecies == analysis.fishSpecies ? analysis.species.commonName : chosenSpecies.title }
-        return analysis.species.commonName
+        guard let chosenSpecies, chosenSpecies != analysis.fishSpecies else { return analysis.speciesName }
+        return chosenSpecies.title
     }
     private var lengthInfo: LengthInfo { measure.info(for: analysis) }
     private var outcome: RuleOutcome {
@@ -96,6 +103,7 @@ struct CatchResultView: View {
         .sheet(isPresented: $editingEntry) {
             EntrySheet(water: $water, bait: $bait, rig: $rig, note: $note)
         }
+        .sheet(isPresented: $asksWhen) { WhenSheet(onDone: setMoment) }
         .sheet(isPresented: $showsRule) { RuleSheet(species: outcome.lookalike ?? species, region: $region, water: water) }
     }
 
@@ -114,7 +122,8 @@ struct CatchResultView: View {
 
     private var measurePage: some View {
         MeasurePage(picture: figure, estimate: analysis.lengthInfo,
-                    start: measure.typed > 0 ? measure.typed : (analysis.lengthInfo.best ?? 0),
+                    // Leer, bis jemand selbst gemessen hat: Die Schätzung steht nur daneben, sonst würde ein Fingertipp sie zum Messwert machen.
+                    start: Self.measureStart(measure),
                     minSize: outcome.rule?.minSizeCm ?? 0,
                     secondTitle: analysis.lengthInfo.best == nil ? T("measure.none") : T("measure.asEstimate"),
                     onApply: { value in
@@ -352,6 +361,7 @@ struct CatchResultView: View {
                 .padding(.top, large ? 0 : 6)
             Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
             entryRow
+            if origin != .camera { whenRow }
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
                 .padding(.top, large ? 14 : 0)
             if !released, !clear {
@@ -365,6 +375,39 @@ struct CatchResultView: View {
         .onChange(of: clear) { _, new in
             if !releaseTouched { released = !new }
         }
+    }
+
+    /// Nur bei einem Foto aus der Mediathek: Tag und Uhrzeit des Fangs, änderbar, und woher sie stammen.
+    private var whenRow: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { withAnimation(.easeInOut(duration: 0.2)) { editsWhen.toggle() } } label: {
+                FangRow(title: CatchTable.whenText(now), minHeight: 44, ruled: false) {
+                    if large { FangChange(word: T("water.at.change")) } else { FangChevron(symbol: editsWhen ? "chevron.up" : "chevron.down") }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("water.at.change"))
+            if moment.source == .photo { quiet(photoPlace == nil ? T("when.photo") : T("when.photo.place"), 13) }
+            if editsWhen {
+                DatePicker(T("detail.date"), selection: Binding(get: { now }, set: { moment = CatchMoment(date: $0, source: .user) }),
+                           in: ...max(FangClock.now, now))
+                    .font(FangStyle.font(17))
+                    .tint(FangStyle.chartreuse)
+                    .padding(.vertical, 4)
+            }
+        }
+        .padding(.bottom, 6)
+    }
+
+    private var photoPlace: PhotoStamp.Place? {
+        guard case .library(let stamp) = origin else { return nil }
+        return CatchMoment.place(from: stamp, for: now)
+    }
+
+    private func setMoment(_ new: CatchMoment) {
+        moment = new
+        if new.isHere, water.isEmpty { water = defaultWater }
+        if !releaseTouched { released = !clear }
     }
 
     private var place: String { CatchTable.list(water, bait == .other ? "" : bait.title) }
@@ -417,13 +460,27 @@ struct CatchResultView: View {
 
     /// Ein voller Knopf für den nächsten Schritt; ist Nachmessen dran, bleibt Speichern der leise Weg.
     @ViewBuilder private var actions: some View {
-        if Self.asksForMeasure(outcome, length: lengthInfo) {
+        if Self.asksForSpecies(outcome) {
+            Button(T("verdict.confirmSpecies")) { checksSpecies = true }.buttonStyle(FangPrimaryButtonStyle())
+            Button(T("result.save.short"), action: save).buttonStyle(FangTextButtonStyle())
+        } else if Self.asksForMeasure(outcome, length: lengthInfo) {
             Button(T("result.measure.action"), action: openMeasure).buttonStyle(FangPrimaryButtonStyle())
             Button(T("result.save.short"), action: save).buttonStyle(FangTextButtonStyle())
         } else {
             Button(T("result.save.short"), action: save).buttonStyle(FangPrimaryButtonStyle())
         }
     }
+
+    /// Hängt das Urteil an der unbestätigten Art, ist „Art bestätigen“ der Hauptknopf (reine Logik, getestet).
+    static func asksForSpecies(_ outcome: RuleOutcome) -> Bool {
+        outcome.needsSpecies && (outcome.verdict == .confirmSpecies || outcome.verdict == .notVerified || outcome.lookalike != nil)
+    }
+
+    /// Startwert der Seite „Nachmessen“: die eigene Messung oder nichts, nie die Schätzung (reine Logik, getestet).
+    static func measureStart(_ measure: MeasureDraft) -> Double { max(measure.typed, 0) }
+
+    /// Ein Beispiel ist kein eigener Fang und kommt nie ins Fangbuch, außer in den gestellten Bildschirmfotos (reine Logik, getestet).
+    static func canSave(_ analysis: CatchAnalysis, isDemo: Bool, isShot: Bool) -> Bool { analysis.isUsable && (!isDemo || isShot) }
 
     /// Bei „knapp“ und „Länge unklar“ ist Nachmessen der Hauptknopf (reine Logik, getestet).
     static func asksForMeasure(_ verdict: Verdict) -> Bool {
@@ -457,7 +514,9 @@ struct CatchResultView: View {
         prepared = true
         let profile = AnglerProfile(answers: OnboardingStore.load())
         region = profile.region
-        water = defaultWater
+        if let known = CatchMoment.known(origin, now: FangClock.now) { moment = known } else { asksWhen = true }
+        // Das zuletzt benutzte Gewässer passt nur zu einem Fang von eben.
+        if origin == .camera { water = defaultWater }
         bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
         released = !clear
         prepareShot()
@@ -471,6 +530,7 @@ struct CatchResultView: View {
         case "measured":
             bait = .spinner
             measure = MeasureDraft(isOn: true, typed: analysis.lengthCm)
+            chosenSpecies = analysis.fishSpecies
             released = !clear
         case "short":
             measure = MeasureDraft(isOn: true, typed: analysis.lengthCm)
@@ -505,28 +565,29 @@ struct CatchResultView: View {
     private func save() { save(withWeather: true) }
 
     private func save(withWeather: Bool) {
-        guard !saved, analysis.isUsable else { return }
+        guard !saved, Self.canSave(analysis, isDemo: isDemo, isShot: ScreenshotSupport.showsExample) else { return }
         let existing = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
         let item = Self.makeCatch(analysis: analysis, chosen: chosenSpecies, name: speciesName, region: region, measure: measure,
                                   bait: bait, rig: rig, water: water, note: note, released: released,
                                   photo: ImagePrep.thumbnailJPEG(image), date: now)
+        item.store(photoPlace: photoPlace)
         let record = item.countsAsRecord && chosenSpecies != nil
-            && CatchInsights.isNewRecord(species: speciesName, lengthCm: item.lengthCm, among: existing)
-        previous = SavedMoment.previousRecord(of: speciesName, in: existing)
+            && CatchInsights.isNewRecord(species: item.speciesName, lengthCm: item.lengthCm, among: existing)
+        previous = SavedMoment.previousRecord(of: item.speciesName, in: existing)
         do {
             try CatchStore.add(item, to: context)
         } catch {
             saveFailed = true
             return
         }
-        if withWeather {
+        if withWeather, moment.isHere {
             Task { @MainActor in
                 await CatchWeather.attach(to: item, in: context)
                 try? context.save()
             }
         }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty { defaultWater = trimmed }
+        if !trimmed.isEmpty, moment.isHere { defaultWater = trimmed }
         defaultBait = bait.rawValue
         // Beim Rekord kommt das Signal am Ende der Bewegung (`SavedMoment`).
         if !record { Haptics.success() }
@@ -578,7 +639,7 @@ struct SpeciesSheet: View {
                     VStack(alignment: .leading, spacing: 24) {
                         VStack(spacing: 10) {
                             if !isConfirmed {
-                                Button(T("result.species.confirm.named", analysis.species.commonName)) { choose(analysis.fishSpecies) }
+                                Button(T("result.species.confirm.named", analysis.speciesName)) { choose(analysis.fishSpecies) }
                                     .buttonStyle(FangPrimaryButtonStyle())
                             }
                             Button(T("result.species.edit")) { picking = true }.buttonStyle(FangOutlineButtonStyle())
@@ -645,12 +706,12 @@ struct SpeciesSheet: View {
     }
 
     private func alternativeRow(_ alternative: AlternativeSpecies) -> some View {
-        let alt = FishSpecies(rawValue: alternative.speciesID) ?? .other
+        let alt = alternative.fish
         return Button { choose(alt) } label: {
             HStack(alignment: .center, spacing: 12) {
                 if !typeSize.isAccessibilitySize { FishThumb(picture: .drawing(.of(alt))) }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(alternative.name).font(FangStyle.font(17))
+                    Text(alt == .other ? alternative.name : alt.title).font(FangStyle.font(17))
                     if !alternative.difference.isEmpty {
                         Text(alternative.difference).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
                     }

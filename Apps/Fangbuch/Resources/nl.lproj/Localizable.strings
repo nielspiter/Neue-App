@@ -330,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Regels";
 "me.club" = "Verenigingsregel %@";
-"me.summary.empty" = "Nog geen vangst. De eerste begint met de knop onderaan.";
+"me.summary.empty" = "Nog geen vangst. De eerste begint met de knop bovenaan, naast de titel.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -583,3 +583,15 @@
 "verdict.fold" = "Gesloten tijd en bron";
 "verdict.fold.open" = "Toont de gesloten tijd en de officiële bron";
 "verdict.fold.close" = "Verbergt de details";
+"core.unavailable" = "Nu niet mogelijk, er is niets verstuurd. Je kunt de vangst zonder foto noteren.";
+"scan.library" = "Foto uit bibliotheek";
+"scan.library.failed" = "De foto kon niet worden geladen. Kies een andere.";
+"when.title" = "Wanneer heb je de vis gevangen?";
+"when.why" = "De foto komt uit je bibliotheek en noemt geen opnametijd. De dag bepaalt de gesloten tijd en je bijttijden.";
+"when.now" = "Zojuist, hier";
+"when.apply" = "Deze tijd gebruiken";
+"when.photo" = "Tijd uit de foto";
+"when.photo.place" = "Tijd en geschatte plaats uit de foto";
+"verdict.lookalike.closed" = "Kan ook %@ zijn, en die soort is volgens de tabel nu beschermd.";
+"bite.insight.tie" = "De meeste van je vangsten, even vaak: %@. Alleen gebaseerd op je eigen invoer.";
+"records.bait.tie" = "Je succesvolste azen tot nu toe, gelijk: %@.";

@@ -76,9 +76,16 @@ enum AppRecipe {
     static var coreTexts: [String: String] {
         [
             "paywall.terms": T("core.terms"),
-            "settings.delete.message": T("core.delete.message")
+            "settings.delete.message": T("core.delete.message"),
+            // Ohne Adresse der Auswertung geht nichts hinaus, und das steht auch so da.
+            "error.notConfigured": T("core.unavailable")
         ]
     }
+
+    /// Das Beispiel gibt es nur im Testbau und nur, wenn ein Startargument für Bildschirmfotos es verlangt. In jedem anderen Fall `nil`:
+    /// Ohne Adresse der Auswertung meldet der Kern dann „Zurzeit nicht möglich“, statt eine erfundene Forelle zum eigenen Foto zu zeigen.
+    static var demoForThisRun: Data? { demoResult(isShot: ScreenshotSupport.showsExample) }
+    static func demoResult(isShot: Bool) -> Data? { isShot ? demoResult() : nil }
 
     /// Beispiel-Ergebnis (nur Testbau und Bildschirmfotos) mit Texten in der gewählten Sprache.
     static func demoResult() -> Data? {
@@ -109,7 +116,8 @@ enum AppRecipe {
                        benefits: [], symbol: "fish.fill")
     }
 
-    static func scanConfig(profile: AnglerProfile) -> ScanFlowConfig {
+    /// `onLibrary`: eigener Weg zur Mediathek, der die Aufnahmezeit des Fotos behält.
+    static func scanConfig(profile: AnglerProfile, onLibrary: (() -> Void)? = nil) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             // Das Maßband zuerst: Ohne es gibt es keine Länge.
@@ -120,6 +128,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.ruler"), hint: T("scan.extra.ruler.hint")),
                 ExtraShot(title: T("scan.extra.detail"), hint: T("scan.extra.detail.hint"))
             ],
+            alternateEntry: onLibrary.map { AlternateEntry(title: T("scan.library"), action: $0) },
             context: { profile.context() }
         )
     }

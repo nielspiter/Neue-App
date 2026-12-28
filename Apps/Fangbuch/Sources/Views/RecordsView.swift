@@ -121,8 +121,9 @@ struct RecordsView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(stat.bait.title + ", " + T("records.bait.count", stat.count))
             }
-            if let best = baits.first, baits.count > 1 {
-                Text(T("records.bait.insight", best.bait.title))
+            let best = CatchInsights.bestBaits(catches).map(\.title)
+            if !best.isEmpty, baits.count > 1 {
+                Text(T(best.count == 1 ? "records.bait.insight" : "records.bait.tie", best.joined(separator: ", ")))
                     .font(FangStyle.text(.subheadline))
                     .foregroundStyle(FangStyle.sub)
                     .fixedSize(horizontal: false, vertical: true)

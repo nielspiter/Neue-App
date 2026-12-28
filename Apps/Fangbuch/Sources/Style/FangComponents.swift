@@ -384,13 +384,19 @@ enum CatchTable {
         [bait == .other ? "" : bait.title, released ? T("table.released") : ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
-    /// Länge als Zahl: gemessen nur die Zahl, geschätzt mit „≈“, unbekannt „–“ (reine Logik, getestet).
+    /// Länge als Zahl: gemessen genau die Zahl, geschätzt mit „≈“ auf halbe Zentimeter abgerundet, unbekannt „–“ (reine Logik, getestet).
     static func cmText(lengthCm: Double, measured: Bool) -> String {
         guard lengthCm > 0 else { return "–" }
-        let rounded = (lengthCm * 2).rounded() / 2
-        let number = rounded.truncatingRemainder(dividingBy: 1) == 0 ? rounded.whole : rounded.oneDecimal
-        return measured ? number : "≈\u{00A0}" + number
+        return measured ? CatchInsights.exact(lengthCm) : "≈\u{00A0}" + CatchInsights.exact(half(lengthCm, .down))
     }
+
+    /// Grenzen einer geschätzten Spanne auf halbe Zentimeter: unten ab-, oben aufgerundet. So sieht sie nie enger aus, als sie ist, und
+    /// ihr unteres Ende nie größer.
+    static func spanText(_ span: ClosedRange<Double>) -> (low: String, high: String) {
+        (CatchInsights.exact(half(span.lowerBound, .down)), CatchInsights.exact(half(span.upperBound, .up)))
+    }
+
+    private static func half(_ value: Double, _ rule: FloatingPointRoundingRule) -> Double { (value * 2).rounded(rule) / 2 }
 
     /// Kurzes Urteil unter der Art, nur wenn der Fisch nach der Tabelle hätte zurück müssen und trotzdem entnommen wurde.
     static func note(_ verdict: Verdict, released: Bool) -> String? {

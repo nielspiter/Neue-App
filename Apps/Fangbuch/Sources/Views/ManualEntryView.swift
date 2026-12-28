@@ -24,6 +24,13 @@ struct ManualEntryView: View {
     @State private var released = true
     @State private var releaseTouched = false
     @State private var date = FangClock.now
+    /// Vom Nutzer gesetzt: Dann ändert ein Foto die Zeit nicht mehr.
+    @State private var dateTouched = false
+    /// Zeit und Ort aus dem gewählten Foto; `nil` = kein Foto.
+    @State private var stamp: PhotoStamp?
+    @State private var asksWhen = false
+    /// Nur ein Fang von eben bekommt Standort und Wetter von jetzt; ein Foto aus der Mediathek erst nach „Gerade eben, hier“.
+    @State private var isHere = true
     @State private var pickingSpecies = false
     @State private var editingEntry = false
     /// Datum und Foto aufgeklappt, direkt unter ihrer Zeile.
@@ -64,6 +71,13 @@ struct ManualEntryView: View {
         .background(FangStyle.paper.ignoresSafeArea())
         .sheet(isPresented: $pickingSpecies) {
             SpeciesPicker(selection: Binding(get: { species ?? .other }, set: { species = $0 }), targets: profile.targets)
+        }
+        .sheet(isPresented: $asksWhen) {
+            WhenSheet { answer in
+                date = answer.date
+                dateTouched = true
+                isHere = answer.isHere
+            }
         }
         .sheet(isPresented: $editingEntry) { EntrySheet(water: $water, bait: $bait, rig: $rig, note: $note) }
         .sheet(isPresented: $showsRule) {
@@ -186,7 +200,7 @@ struct ManualEntryView: View {
 
     private var extras: some View {
         VStack(alignment: .leading, spacing: 12) {
-            DatePicker(T("detail.date"), selection: $date, in: ...max(FangClock.now, date))
+            DatePicker(T("detail.date"), selection: Binding(get: { date }, set: { date = $0; dateTouched = true }), in: ...max(FangClock.now, date))
                 .font(FangStyle.font(17))
                 .tint(FangStyle.chartreuse)
             HStack(spacing: 12) {
@@ -235,6 +249,11 @@ struct ManualEntryView: View {
                 return
             }
             photo = stored
+            let read = PhotoStamp.read(from: data)
+            stamp = read
+            isHere = false
+            if dateTouched { return }
+            if let taken = read.date { date = taken } else { asksWhen = true }
         }
     }
 
@@ -248,18 +267,21 @@ struct ManualEntryView: View {
         let record = length > 0 && CatchInsights.isNewRecord(species: species.title, lengthCm: length, among: catches)
         let item = Self.makeCatch(species: species, region: region, lengthCm: length, bait: bait, rig: rig, water: water, note: note,
                                   released: released, photo: photo, date: date)
+        if let stamp { item.store(photoPlace: CatchMoment.place(from: stamp, for: date)) }
         do {
             try CatchStore.add(item, to: context)
         } catch {
             saveFailed = true
             return
         }
-        Task { @MainActor in
-            await CatchWeather.attach(to: item, in: context)
-            try? context.save()
+        if isHere {
+            Task { @MainActor in
+                await CatchWeather.attach(to: item, in: context)
+                try? context.save()
+            }
         }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty { defaultWater = trimmed }
+        if !trimmed.isEmpty, isHere { defaultWater = trimmed }
         defaultBait = bait.rawValue
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, newRecord: record)

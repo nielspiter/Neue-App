@@ -212,8 +212,8 @@ struct CountingNumber: View, Animatable {
         BigNumber(number: "+" + Self.text(value), unit: T("table.cm"), size: size)
     }
 
-    /// Auf halbe Zentimeter wie überall (reine Logik, getestet).
+    /// Auf eine Nachkommastelle, damit die Ziffern beim Zählen ruhig bleiben (reine Logik, getestet).
     static func text(_ value: Double) -> String {
-        value > 0 ? CatchTable.cmText(lengthCm: value, measured: true) : 0.0.whole
+        value > 0 ? CatchInsights.exact((value * 10).rounded() / 10) : 0.0.whole
     }
 }

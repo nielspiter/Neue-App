@@ -18,6 +18,7 @@ enum CatchWeather {
 
     /// Nur Fänge, die gerade passieren, bekommen das aktuelle Wetter (sonst wäre es falsch).
     static let freshWindow: TimeInterval = 2 * 3600
+    static func isFresh(_ date: Date, now: Date = .now) -> Bool { abs(date.timeIntervalSince(now)) < freshWindow }
 
     enum Sky: String, CaseIterable, Identifiable {
         case clear, cloudy, rain, storm, fog, snow
@@ -87,12 +88,14 @@ enum CatchWeather {
     @MainActor
     static func attach(to item: Catch, in context: ModelContext) async {
         let uid = item.uid
-        guard isEnabled, abs(item.date.timeIntervalSinceNow) < freshWindow, !item.hasWeather else { return }
+        guard isEnabled, isFresh(item.date), !item.hasWeather else { return }
         guard let location = await OneShotLocation().fetch() else { return }
         let coordinate = rounded(location.coordinate)
-        guard CatchStore.exists(uid: uid, in: context) else { return }
+        // Während der Frage nach dem Standort kann der Nutzer den Fang gelöscht oder auf einen anderen Tag gelegt haben.
+        guard CatchStore.exists(uid: uid, in: context), isFresh(item.date) else { return }
         // Der Ort gehört zum Fang, auch wenn der Wetterdienst nicht antwortet (am Wasser oft kein Netz).
-        item.store(place: coordinate)
+        item.autoDate = item.date
+        if !item.placeFromPhoto { item.store(place: coordinate) }
         do {
             let current = try await WeatherService.shared.weather(
                 for: CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude), including: .current)
@@ -103,11 +106,11 @@ enum CatchWeather {
             case .steady: trend = .steady
             @unknown default: trend = nil
             }
-            guard CatchStore.exists(uid: uid, in: context) else { return }
+            guard CatchStore.exists(uid: uid, in: context), isFresh(item.date) else { return }
             item.apply(Snapshot(temperatureC: current.temperature.converted(to: .celsius).value,
                                 pressureHPa: current.pressure.converted(to: .hectopascals).value,
                                 sky: Sky.from(symbolName: current.symbolName), trend: trend),
-                       coordinate: coordinate)
+                       coordinate: item.placeFromPhoto ? nil : coordinate)
         } catch {
             return
         }

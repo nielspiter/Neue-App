@@ -330,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Regras";
 "me.club" = "Regra do clube %@";
-"me.summary.empty" = "Ainda sem capturas. A primeira começa com o botão em baixo.";
+"me.summary.empty" = "Ainda sem capturas. A primeira começa com o botão em cima, ao lado do título.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -583,3 +583,15 @@
 "verdict.fold" = "Defeso e fonte";
 "verdict.fold.open" = "Mostra o defeso e a fonte oficial";
 "verdict.fold.close" = "Oculta os detalhes";
+"core.unavailable" = "De momento não é possível, nada foi enviado. Podes registar a captura sem foto.";
+"scan.library" = "Foto da fototeca";
+"scan.library.failed" = "Não foi possível carregar a foto. Escolhe outra.";
+"when.title" = "Quando apanhaste o peixe?";
+"when.why" = "A foto vem da tua fototeca e não indica quando foi tirada. O dia decide o defeso e as tuas horas de picada.";
+"when.now" = "Agora mesmo, aqui";
+"when.apply" = "Usar esta hora";
+"when.photo" = "Hora obtida da foto";
+"when.photo.place" = "Hora e local aproximado obtidos da foto";
+"verdict.lookalike.closed" = "Também pode ser %@, e segundo a tabela essa espécie está protegida neste momento.";
+"bite.insight.tie" = "A maioria das tuas capturas, em igualdade: %@. Baseado apenas nos teus registos.";
+"records.bait.tie" = "Os teus iscos mais bem-sucedidos até agora, empatados: %@.";

@@ -594,7 +594,7 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(CatchTable.cmText(lengthCm: 0, measured: true), "–")
         XCTAssertEqual(CatchTable.cmText(lengthCm: 64, measured: true), 64.0.whole)
         XCTAssertEqual(CatchTable.cmText(lengthCm: 64, measured: false), "≈\u{00A0}" + 64.0.whole)
-        XCTAssertEqual(CatchTable.cmText(lengthCm: 31.4, measured: true), 31.5.oneDecimal)
+        XCTAssertEqual(CatchTable.cmText(lengthCm: 31.4, measured: true), 31.4.oneDecimal, "Gemessenes steht genau da")
         XCTAssertEqual(LengthLabel(.unknown).text, T("length.none"))
         // Ein Urteil steht nur bei Fischen, die nach der Tabelle zurück mussten und trotzdem entnommen wurden.
         XCTAssertNil(CatchTable.note(.legal, released: false))

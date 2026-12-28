@@ -330,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Rules";
 "me.club" = "Club rule %@";
-"me.summary.empty" = "No catch yet. The first one starts with the button below.";
+"me.summary.empty" = "No catch yet. The first one starts with the button at the top, next to the title.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -583,3 +583,15 @@
 "verdict.fold" = "Closed season and source";
 "verdict.fold.open" = "Shows the closed season and official source";
 "verdict.fold.close" = "Hides the details";
+"core.unavailable" = "Not possible right now, nothing was sent. You can log the catch without a photo.";
+"scan.library" = "Photo from library";
+"scan.library.failed" = "The photo could not be loaded. Please choose another one.";
+"when.title" = "When did you catch the fish?";
+"when.why" = "The photo is from your library and has no capture time. The day decides the closed season and your bite times.";
+"when.now" = "Just now, right here";
+"when.apply" = "Use this time";
+"when.photo" = "Time from the photo";
+"when.photo.place" = "Time and approximate place from the photo";
+"verdict.lookalike.closed" = "Could also be %@, and the table says that species is protected right now.";
+"bite.insight.tie" = "Most of your catches, equally often: %@. Based only on your own entries.";
+"records.bait.tie" = "Your most successful baits so far, tied: %@.";

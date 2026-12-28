@@ -330,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Regole";
 "me.club" = "Regola del club %@";
-"me.summary.empty" = "Ancora nessuna cattura. La prima parte con il pulsante in basso.";
+"me.summary.empty" = "Ancora nessuna cattura. La prima parte con il pulsante in alto, accanto al titolo.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -583,3 +583,15 @@
 "verdict.fold" = "Divieto e fonte";
 "verdict.fold.open" = "Mostra il divieto e la fonte ufficiale";
 "verdict.fold.close" = "Nasconde i dettagli";
+"core.unavailable" = "Al momento non è possibile, non è stato inviato nulla. Puoi registrare la cattura senza foto.";
+"scan.library" = "Foto dalla libreria";
+"scan.library.failed" = "Impossibile caricare la foto. Scegline un'altra.";
+"when.title" = "Quando hai preso il pesce?";
+"when.why" = "La foto viene dalla tua libreria e non indica quando è stata scattata. Il giorno decide il periodo di divieto e i tuoi orari di abboccata.";
+"when.now" = "Proprio ora, qui";
+"when.apply" = "Usa questo orario";
+"when.photo" = "Orario dalla foto";
+"when.photo.place" = "Orario e luogo approssimativo dalla foto";
+"verdict.lookalike.closed" = "Potrebbe essere anche %@, e secondo la tabella questa specie è protetta in questo momento.";
+"bite.insight.tie" = "La maggior parte delle tue catture, alla pari: %@. Solo in base alle tue registrazioni.";
+"records.bait.tie" = "Le tue esche di maggior successo finora, alla pari: %@.";

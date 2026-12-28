@@ -10,7 +10,7 @@ Grundlage: `APP.md`, `SOLL.md`, `LEITBILD.md` (Stand 14.12.2026), `Sources/Recip
 `Sources/CatchWeather.swift`, `project.yml`, `Resources/de.lproj/Localizable.strings`, `docs/fangbuch/privacy.html`.
 
 Regeln für diesen Text:
-- Art, Länge und Gewicht heißen überall „Schätzung“ bzw. „ca.“. Immer dazu: „bitte nachmessen“. Grün zeigt die App
+- Art und Länge heißen überall „Schätzung“ bzw. „ca.“. Immer dazu: „bitte nachmessen“. Grün zeigt die App
   derzeit nie, weil noch kein Tabellenwert am amtlichen Volltext bestätigt ist (Stand 22.12.2026); der Text verspricht es darum nicht.
 - Keine Schonzeit-Erinnerung im Text: Die gibt es nur für bestätigte Schonzeiten, derzeit also keine. Erst nach dem Volltextvergleich
   (`APP.md`, „Regel-Tabellen“) kommen Grün, Prüftag und Erinnerung wieder in den Store-Text.
@@ -57,7 +57,7 @@ Finmetra ist dein privates Fangtagebuch. Du fotografierst deinen Fang, Finmetra 
 
 SO GEHT'S
 • Foto machen: Fisch flach und seitlich hinlegen, am besten mit Maßband daneben. Ohne Bezug im Bild schätzt Finmetra keine Länge.
-• Ergebnis ansehen: Art, Länge und Gewicht sind Schätzungen aus dem Foto. Ähnliche Arten nennt die App mit dem Merkmal, an dem du sie unterscheidest. Stimmt die Art nicht, wählst du die richtige.
+• Ergebnis ansehen: Art und Länge sind Schätzungen aus dem Foto. Ähnliche Arten nennt die App mit dem Merkmal, an dem du sie unterscheidest. Stimmt die Art nicht, wählst du die richtige.
 • Nachmessen: Trag die selbst gemessene Länge ein, die Einordnung rechnet sofort neu.
 • Eintragen: Gewässer, Köder, entnommen oder zurückgesetzt.
 
@@ -109,7 +109,7 @@ Finmetra is your private fishing diary. Photograph your catch and Finmetra estim
 
 HOW IT WORKS
 • Take a photo: lay the fish flat and side-on, ideally next to a tape measure. Without a reference in the picture, Finmetra won't guess a length.
-• Check the result: species, length and weight are estimates from the photo. Look-alike species come with the feature that tells them apart. Wrong species? Pick the right one.
+• Check the result: species and length are estimates from the photo. Look-alike species come with the feature that tells them apart. Wrong species? Pick the right one.
 • Measure it yourself: enter the length you measured and the result updates straight away. Please always measure before you decide.
 • Log it: water, bait, kept or released.
 
@@ -157,7 +157,7 @@ Finmetra est ton carnet de pêche privé. Tu photographies ta prise, l'app estim
 
 COMMENT ÇA MARCHE
 • Prends une photo : poisson à plat, de profil, idéalement à côté d'un mètre ruban. Sans repère dans l'image, Finmetra n'estime pas de longueur.
-• Regarde le résultat : espèce, longueur et poids sont des estimations. Les espèces qui se ressemblent sont signalées avec le détail qui les distingue. Espèce fausse ? Choisis la bonne.
+• Regarde le résultat : espèce et longueur sont des estimations. Les espèces qui se ressemblent sont signalées avec le détail qui les distingue. Espèce fausse ? Choisis la bonne.
 • Mesure toi-même : saisis la longueur mesurée, le résultat se met à jour aussitôt. Mesure toujours avant de décider.
 • Note-la : plan d'eau, appât, gardée ou relâchée.
 
@@ -205,7 +205,7 @@ Finmetra es tu diario de pesca privado. Fotografías la captura, la app estima e
 
 ASÍ FUNCIONA
 • Haz la foto: el pez tumbado y de lado, mejor junto a una cinta métrica. Sin referencia en la imagen, Finmetra no estima la longitud.
-• Mira el resultado: especie, longitud y peso son estimaciones a partir de la foto. Las especies parecidas aparecen con el rasgo que las distingue. ¿No es esa especie? Elige la correcta.
+• Mira el resultado: especie y longitud son estimaciones a partir de la foto. Las especies parecidas aparecen con el rasgo que las distingue. ¿No es esa especie? Elige la correcta.
 • Mide tú: introduce la longitud medida y el resultado se actualiza al momento. Mide siempre antes de decidir.
 • Anótala: lugar de pesca, cebo, sacrificada o devuelta al agua.
 
@@ -253,7 +253,7 @@ Finmetra è il tuo diario di pesca privato. Fotografi la cattura, l'app stima sp
 
 COME FUNZIONA
 • Scatta la foto: pesce disteso e di lato, meglio accanto a un metro. Senza un riferimento nell'immagine Finmetra non stima la lunghezza.
-• Guarda il risultato: specie, lunghezza e peso sono stime dalla foto. Le specie simili compaiono con il dettaglio che le distingue. Specie sbagliata? Scegli quella giusta.
+• Guarda il risultato: specie e lunghezza sono stime dalla foto. Le specie simili compaiono con il dettaglio che le distingue. Specie sbagliata? Scegli quella giusta.
 • Misura tu: inserisci la lunghezza misurata e il risultato si aggiorna subito. Misura sempre prima di decidere.
 • Registra: spot, esca, trattenuto o rilasciato.
 
@@ -301,7 +301,7 @@ O Finmetra é o teu diário de pesca privado. Fotografas a captura, a app estima
 
 COMO FUNCIONA
 • Tira a foto: peixe deitado e de lado, de preferência ao lado de uma fita métrica. Sem referência na imagem, o Finmetra não estima o comprimento.
-• Vê o resultado: espécie, comprimento e peso são estimativas a partir da foto. As espécies parecidas aparecem com o pormenor que as distingue. Espécie errada? Escolhe a certa.
+• Vê o resultado: espécie e comprimento são estimativas a partir da foto. As espécies parecidas aparecem com o pormenor que as distingue. Espécie errada? Escolhe a certa.
 • Mede tu: introduz o comprimento medido e o resultado atualiza logo. Mede sempre antes de decidir.
 • Regista: local, isco, levado ou devolvido à água.
 
@@ -349,7 +349,7 @@ Finmetra is je privé visdagboek. Je fotografeert je vangst, de app schat soort 
 
 ZO WERKT HET
 • Maak een foto: vis plat en van opzij, het liefst naast een meetlint. Zonder referentie in beeld schat Finmetra geen lengte.
-• Bekijk het resultaat: soort, lengte en gewicht zijn schattingen op basis van de foto. Soorten die op elkaar lijken krijg je met het kenmerk waaraan je ze herkent. Klopt de soort niet? Kies de juiste.
+• Bekijk het resultaat: soort en lengte zijn schattingen op basis van de foto. Soorten die op elkaar lijken krijg je met het kenmerk waaraan je ze herkent. Klopt de soort niet? Kies de juiste.
 • Meet zelf: vul de gemeten lengte in en het resultaat past zich meteen aan. Meet altijd na voordat je beslist.
 • Noteer: water, aas, meegenomen of teruggezet.
 
@@ -397,7 +397,7 @@ Finmetra to twój prywatny dziennik połowów. Robisz zdjęcie ryby, aplikacja s
 
 JAK TO DZIAŁA
 • Zrób zdjęcie: ryba płasko, bokiem, najlepiej obok taśmy mierniczej. Bez punktu odniesienia na zdjęciu Finmetra nie szacuje długości.
-• Sprawdź wynik: gatunek, długość i waga to szacunki ze zdjęcia. Podobne gatunki widzisz z cechą, po której je odróżnisz. Zły gatunek? Wybierz właściwy.
+• Sprawdź wynik: gatunek i długość to szacunki ze zdjęcia. Podobne gatunki widzisz z cechą, po której je odróżnisz. Zły gatunek? Wybierz właściwy.
 • Zmierz sam: wpisz zmierzoną długość, a wynik od razu się przeliczy. Zawsze zmierz, zanim zdecydujesz.
 • Zapisz: łowisko, przynęta, zabrana czy wypuszczona.
 
@@ -532,7 +532,7 @@ How to see everything without buying:
 5. Tabs "Today", "Waters", "Bite times" and "Me" (logbook, records, bait statistics, catch list export, settings) are free without a subscription.
 6. The paywall appears after the third free catch, or at any time under "Me" > "Unlock Premium". It can be closed with the X.
 
-What the AI does: it estimates species, length and rough weight from the photo. It does not decide any rule. Minimum sizes and closed seasons come from tables built into the app for five German states (Bavaria, Baden-Württemberg, Hesse, Lower Saxony, North Rhine-Westphalia), each with its legal source and a link to the official text. These values are not yet confirmed against the full official text; the app says so and never shows a "green" result for them, only cautions (undersized, closed season, protected). All other regions show "Rules not checked yet". Every result is labelled as an estimate without guarantee and not a permission.
+What the AI does: it estimates species and length from the photo. It does not decide any rule. Minimum sizes and closed seasons come from tables built into the app for five German states (Bavaria, Baden-Württemberg, Hesse, Lower Saxony, North Rhine-Westphalia), each with its legal source and a link to the official text. These values are not yet confirmed against the full official text; the app says so and never shows a "green" result for them, only cautions (undersized, closed season, protected). All other regions show "Rules not checked yet". Every result is labelled as an estimate without guarantee and not a permission.
 
 Data: The catch log is stored only on the device. For the analysis, after consent, a resized photo without location or camera metadata, plus language, region, target species and an optional note, is sent through our relay (Cloudflare Workers, stores nothing) to OpenAI. Without consent nothing is sent; consent can be withdrawn under "Me". Separately, if the user allows location "while using", the app sends the approximate location (rounded to about 1 km) once to Apple WeatherKit when a fresh catch is saved, to add the weather; location is never sent to the AI service and the app has no map. No ads, no tracking, no third-party analytics, no community or user-generated content shared with others.
 
@@ -552,7 +552,7 @@ So sieht der Prüfer alles ohne Kauf:
 5. Die Reiter „Heute“, „Gewässer“, „Beißzeit“ und „Ich“ (Fangbuch, Rekorde, Köder-Statistik, Fangliste, Einstellungen) gehen ohne Abo.
 6. Die Bezahlseite erscheint nach dem dritten Gratis-Fang oder jederzeit unter „Ich“ > „Premium freischalten“. Sie lässt sich mit dem X schließen.
 
-Was die KI tut: Sie schätzt Art, Länge und ungefähres Gewicht aus dem Foto. Sie entscheidet keine Regel. Schonmaß und Schonzeit kommen aus Tabellen in der App für fünf Bundesländer (Bayern, Baden-Württemberg, Hessen, Niedersachsen, Nordrhein-Westfalen), jeweils mit Rechtsquelle und Verweis auf den amtlichen Text. Diese Werte sind noch nicht am amtlichen Volltext bestätigt; die App sagt das und zeigt dafür nie Grün, nur Warnungen (untermaßig, Schonzeit, geschont). Alle anderen Regionen zeigen „Regeln noch nicht geprüft“. Jedes Ergebnis ist als Schätzung ohne Gewähr gekennzeichnet und keine Erlaubnis.
+Was die KI tut: Sie schätzt Art und Länge aus dem Foto. Sie entscheidet keine Regel. Schonmaß und Schonzeit kommen aus Tabellen in der App für fünf Bundesländer (Bayern, Baden-Württemberg, Hessen, Niedersachsen, Nordrhein-Westfalen), jeweils mit Rechtsquelle und Verweis auf den amtlichen Text. Diese Werte sind noch nicht am amtlichen Volltext bestätigt; die App sagt das und zeigt dafür nie Grün, nur Warnungen (untermaßig, Schonzeit, geschont). Alle anderen Regionen zeigen „Regeln noch nicht geprüft“. Jedes Ergebnis ist als Schätzung ohne Gewähr gekennzeichnet und keine Erlaubnis.
 
 Daten: Das Fangbuch wird nur auf dem Gerät gespeichert. Zur Auswertung gehen nach Zustimmung ein verkleinertes Foto ohne Orts- und Kameradaten sowie Sprache, Region, Zielfische und eine freiwillige Notiz über unseren Vermittler (Cloudflare Workers, speichert nichts) an OpenAI. Ohne Zustimmung wird nichts gesendet; die Zustimmung lässt sich unter „Ich“ zurücknehmen. Getrennt davon: Erlaubt der Nutzer den Standort „beim Benutzen“, sendet die App beim Speichern eines frischen Fangs einmal den ungefähren Ort (auf etwa 1 km gerundet) an Apple WeatherKit, um das Wetter einzutragen. An den KI-Dienst geht nie ein Standort, eine Karte gibt es nicht. Keine Werbung, kein Tracking, keine Analyse-Werkzeuge, keine Community und keine Inhalte, die andere Nutzer sehen.
 

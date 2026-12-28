@@ -32,8 +32,10 @@ struct CatchAnalysis: Codable, Equatable {
     /// Brauchbar = ein Fisch mit erkannter Art. Sonst kostet das Foto keine Gratis-Analyse.
     var isUsable: Bool { isFish && !species.commonName.trimmingCharacters(in: .whitespaces).isEmpty }
 
-    var fishSpecies: FishSpecies { FishSpecies(rawValue: species.speciesID) ?? .other }
-    var alternativeSpecies: [FishSpecies] { alternatives.compactMap { FishSpecies(rawValue: $0.speciesID) } }
+    var fishSpecies: FishSpecies { species.fish }
+    /// Name für alle Seiten: bei bekannten Arten immer der feste Name der App, sonst der Name aus der Auswertung.
+    var speciesName: String { fishSpecies == .other ? species.commonName : fishSpecies.title }
+    var alternativeSpecies: [FishSpecies] { alternatives.map(\.fish).filter { $0 != .other } }
 
     /// Länge, wie sie die Einordnung verwenden darf: ohne Bezugsgegenstand keine Länge.
     var lengthInfo: LengthInfo {
@@ -56,7 +58,18 @@ struct CatchAnalysis: Codable, Equatable {
         copy.weightG = max(weightG, 0)
         copy.ends = ends?.checked
         copy.features = Array(features.filter { !$0.isEmpty }.prefix(4))
-        copy.alternatives = Array(alternatives.filter { !$0.name.isEmpty && $0.speciesID != species.speciesID }.prefix(2))
+        let own = fishSpecies
+        copy.alternatives = Array(alternatives.filter { other in
+            !other.name.isEmpty && other.speciesID != species.speciesID && (own == .other || other.fish != own)
+        }.prefix(2))
+        // „Bestätigt“ kann nur der Nutzer. Widersprechen sich Kennung und Name, ist die Art unsicher und die andere bleibt im Blick.
+        if !["high", "medium", "low"].contains(species.confidence) { copy.species.confidence = "low" }
+        if own != .other, let named = FishNames.species(named: species.commonName), named != own {
+            copy.species.confidence = "low"
+            if !copy.alternativeSpecies.contains(named) {
+                copy.alternatives.insert(AlternativeSpecies(speciesID: named.rawValue, name: named.title, difference: ""), at: 0)
+            }
+        }
         return copy
     }
 
@@ -80,6 +93,8 @@ struct SpeciesInfo: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case speciesID = "species_id", commonName = "common_name", latinName = "latin_name", confidence
     }
+
+    var fish: FishSpecies { FishNames.species(id: speciesID, name: commonName, latin: latinName) }
 }
 
 struct AlternativeSpecies: Codable, Equatable, Hashable {
@@ -91,6 +106,8 @@ struct AlternativeSpecies: Codable, Equatable, Hashable {
     enum CodingKeys: String, CodingKey {
         case speciesID = "species_id", name, difference
     }
+
+    var fish: FishSpecies { FishNames.species(id: speciesID, name: name) }
 }
 
 // MARK: - Profil aus dem Fragebogen
@@ -241,6 +258,10 @@ final class Catch {
     /// Ungefährer Ort (auf etwa 1 km gerundet), nur auf dem iPhone.
     var latitude: Double?
     var longitude: Double?
+    /// Der Ort stammt aus dem Foto selbst und nicht vom Standort beim Speichern.
+    var placeFromPhoto: Bool = false
+    /// Zeitpunkt, für den Standort und Wetter automatisch geholt wurden; `nil` = nichts automatisch geholt.
+    var autoDate: Date?
     var verdictRaw: String = Verdict.notVerified.rawValue
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
@@ -320,6 +341,7 @@ final class Catch {
         skyRaw = snapshot.sky.rawValue
         pressureTrendRaw = snapshot.trend?.rawValue ?? ""
         weatherAuto = true
+        if autoDate == nil { autoDate = date }
         if let coordinate { store(place: coordinate) }
     }
 
@@ -339,7 +361,7 @@ final class Catch {
     }
 
     var fishSpecies: FishSpecies {
-        get { FishSpecies(rawValue: speciesID) ?? .other }
+        get { FishNames.species(id: speciesID, name: species, latin: latinName) }
         set {
             speciesID = newValue.rawValue
             species = newValue.title
@@ -384,9 +406,29 @@ final class Catch {
     }
 
     /// Fangtag oder Bundesland berichtigen: Die Einordnung folgt sofort.
+    /// Automatisches Wetter und der Standort beim Speichern gehören zur alten Zeit und fallen weg, sobald der Fang weiter als zwei
+    /// Stunden davon entfernt liegt. Selbst Eingetragenes und der Ort aus dem Foto bleiben.
     func correct(date new: Date) {
+        // Fänge aus älteren Fassungen: Ihr Ort kam immer vom Standort beim Speichern.
+        if autoDate == nil, weatherAuto || (latitude != nil && !placeFromPhoto) { autoDate = date }
         date = new
+        if let known = autoDate, abs(new.timeIntervalSince(known)) >= CatchWeather.freshWindow { dropAutomatic() }
         refreshVerdict()
+    }
+
+    private func dropAutomatic() {
+        if weatherAuto {
+            weatherTempC = nil
+            pressureHPa = nil
+            skyRaw = ""
+            pressureTrendRaw = ""
+            weatherAuto = false
+        }
+        if !placeFromPhoto {
+            latitude = nil
+            longitude = nil
+        }
+        autoDate = nil
     }
 
     func correct(region new: FishingRegion) {
@@ -418,8 +460,8 @@ final class Catch {
     /// Name der Art in der gewählten App-Sprache (Befund 2c): bekannte Arten immer über ihre Kennung,
     /// sonst der beim Eintragen gespeicherte Text (z. B. eine seltene Art unter „Sonstige“).
     var speciesName: String {
-        if let known = FishSpecies(rawValue: speciesID), known != .other { return known.title }
-        return species
+        let known = fishSpecies
+        return known == .other ? species : known.title
     }
     /// Länge für Liste, Teilen, Export: geschätzt immer mit „ca.“.
     var displayLength: String {
@@ -446,8 +488,8 @@ struct LengthLabel: Equatable {
         case .estimated(_, let mid, _) where mid > 0:
             origin = .estimated
             number = info.span.map {
-                T("result.range.short", CatchTable.cmText(lengthCm: $0.lowerBound, measured: true),
-                  CatchTable.cmText(lengthCm: $0.upperBound, measured: true))
+                let ends = CatchTable.spanText($0)
+                return T("result.range.short", ends.low, ends.high)
             } ?? CatchTable.cmText(lengthCm: mid, measured: false)
         default:
             origin = .none
@@ -568,13 +610,27 @@ enum CatchInsights {
         .sorted { $0.count == $1.count ? $0.bait.rawValue < $1.bait.rawValue : $0.count > $1.count }
     }
 
-    /// Bester Köder für eine Art (für Tipps), `nil` bei weniger als zwei Fängen.
+    /// Wer liegt vorn? Einer, bei Gleichstand beide; ab drei Gleichauf niemand, dann sagt die Zahl nichts aus (reine Logik, getestet).
+    static func leaders<Item>(_ counts: [(item: Item, count: Int)]) -> [Item] {
+        guard let top = counts.map(\.count).max(), top > 0 else { return [] }
+        let first = counts.filter { $0.count == top }.map(\.item)
+        return first.count <= 2 ? first : []
+    }
+
+    /// Fängigste Köder über alle Fänge. „Anderer“ ist kein Köder: Liegt er vorn oder gleichauf, gibt es keinen Satz.
+    static func bestBaits(_ catches: [Catch]) -> [Bait] {
+        let first = leaders(baitStats(catches).map { ($0.bait, $0.count) })
+        return first.contains(.other) ? [] : first
+    }
+
+    /// Bester Köder für eine Art (für Tipps), `nil` bei weniger als zwei Fängen, bei Gleichstand und wenn „Anderer“ vorn liegt.
     static func bestBait(for species: String, in catches: [Catch]) -> Bait? {
         let key = speciesKey(species)
         let group = catches.filter { $0.speciesConfirmed && speciesKey($0.speciesName) == key }
         guard group.count >= 2 else { return nil }
         let counts = Dictionary(group.map { ($0.bait, 1) }, uniquingKeysWith: +)
-        return counts.max { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value }?.key
+        let first = leaders(counts.map { ($0.key, $0.value) })
+        return first.count == 1 && first[0] != .other ? first[0] : nil
     }
 
     /// Zahl der sicher bestimmten Arten. „Art nicht bestätigt“ ist keine Art und zählt nirgends mit.
@@ -711,11 +767,15 @@ enum CatchInsights {
             lines.append(T("export.empty"))
             return lines.joined(separator: "\n")
         }
-        let byWater = Dictionary(grouping: inYear) { $0.water.isEmpty ? T("water.unknown") : $0.water }
-        for water in byWater.keys.sorted() {
+        // Derselbe Schlüssel wie bei den Gewässern: „Ammersee“ und „ammersee“ sind ein Abschnitt, mit dem zuletzt eingetragenen Namen.
+        let byWater = Dictionary(grouping: inYear) { speciesKey($0.water) }.map { key, group -> (name: String, items: [Catch]) in
+            let newest = group.max { $0.date < $1.date }?.water.trimmingCharacters(in: .whitespaces) ?? ""
+            return (key.isEmpty ? T("water.unknown") : newest, group)
+        }
+        for (water, items) in byWater.sorted(by: { $0.name < $1.name }) {
             lines.append("")
             lines.append(water)
-            let bySpecies = Dictionary(grouping: byWater[water] ?? []) { groupName($0) }
+            let bySpecies = Dictionary(grouping: items) { groupName($0) }
             for species in bySpecies.keys.sorted() {
                 let group = (bySpecies[species] ?? []).sorted { $0.date < $1.date }
                 let kept = group.filter { !$0.released }.count
@@ -728,11 +788,16 @@ enum CatchInsights {
         return lines.joined(separator: "\n")
     }
 
-    /// Länge als Text, z. B. "64 cm" oder "31,5 cm".
-    static func cm(_ value: Double) -> String {
-        let rounded = (value * 2).rounded() / 2
-        let text = rounded.truncatingRemainder(dividingBy: 1) == 0 ? rounded.whole : rounded.oneDecimal
-        return T("unit.cm", text)
+    /// Länge als Text, z. B. "64 cm" oder "31,4 cm".
+    static func cm(_ value: Double) -> String { T("unit.cm", exact(value)) }
+
+    /// Länge genau so, wie sie eingetragen ist: 49,8 bleibt 49,8. Mehr als zwei Nachkommastellen werden abgeschnitten und nie
+    /// aufgerundet, sonst stünde neben „unter dem Schonmaß 50 cm“ eine 50 (reine Logik, getestet).
+    static func exact(_ value: Double) -> String {
+        let hundredths = value * 100
+        let near = hundredths.rounded()
+        let cut = (abs(hundredths - near) < 0.000_1 ? near : hundredths.rounded(.down)) / 100
+        return cut.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(FangLanguage.locale))
     }
 
     /// Gewicht als Text, z. B. "1,8 kg" oder "350 g".

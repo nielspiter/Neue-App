@@ -81,7 +81,7 @@ nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern d
 - Art, Länge, Tag und Region eines Fangs lassen sich im Detail berichtigen; die Einordnung folgt sofort.
 - Das Originalfoto bleibt zum Fang gespeichert.
 - Umgang mit dem Fisch: schonend zurücksetzen oder nach Tierschutz versorgen (sachlich, kurz).
-- Länge, Gewicht und Art als Schätzung gekennzeichnet. Kein Mindestalter, kein Gesundheitsthema.
+- Länge und Art als Schätzung gekennzeichnet. Ein Gewicht zeigt die App nicht: Es gibt keine belegte Formel dafür. Kein Mindestalter, kein Gesundheitsthema.
 - Standort nur „beim Benutzen“ und nur für das Wetter zum Fang (WeatherKit, ungefährer Ort an Apple, gespeichert nur im Fang auf dem iPhone); ohne Erlaubnis Wetter von Hand. Das Gewässer wird als Name eingetragen, die Fotoauswertung bekommt keinen Standort.
 
 ## Fotos vor dem Store
@@ -136,6 +136,9 @@ Wetter zum Fang (WeatherKit): beim Speichern eines Fangs, der gerade passiert,
 geht **einmal** der ungefähre Ort (auf etwa 1 km gerundet, Freigabe „beim Benutzen“) an Apples Wetterdienst (WeatherKit).
 Zurück kommen Temperatur, Luftdruck, Luftdruck-Verlauf und Himmel. Ort und Wetter werden nur im Fang auf dem iPhone
 gespeichert. Ohne Freigabe oder ohne Netz trägt der Nutzer das Wetter selbst ein; dann verlässt nichts das iPhone.
+Fotos aus der Mediathek: Aufnahmezeit und ungefährer Ort (auf etwa 1 km gerundet) werden nur auf dem iPhone aus der Datei gelesen und nur im
+Fang gespeichert, nie gesendet, auch nicht an den Wetterdienst. Solche Fänge bekommen weder den jetzigen Standort noch das jetzige Wetter, außer
+der Nutzer antwortet auf die Frage nach der Zeit mit „Gerade eben, hier“. Eine eigene Freigabe braucht das nicht (Auswahl über Apples Foto-Fenster).
 
 Route zum Gewässer (Gewässer-Seite, nur auf Tippen): öffnet Apple Karten mit dem gemittelten, gerundeten Ort der eigenen Fänge dort; Finmetra selbst sendet dabei nichts.
 

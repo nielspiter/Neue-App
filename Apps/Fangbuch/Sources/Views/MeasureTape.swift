@@ -296,8 +296,10 @@ struct HangingFish: View {
     /// „Länge 52 cm, Schonmaß 26 cm“
     static func spoken(_ info: LengthInfo, minSize: Double) -> String {
         let known = info.best ?? 0
-        let text = info.span.map { T("measure.span", CatchTable.cmText(lengthCm: $0.lowerBound, measured: true), CatchInsights.cm($0.upperBound)) }
-            ?? CatchInsights.cm(known)
+        let text = info.span.map { span -> String in
+            let ends = CatchTable.spanText(span)
+            return T("measure.span", ends.low, T("unit.cm", ends.high))
+        } ?? CatchInsights.cm(known)
         var parts = [known > 0 ? T("board.a11y.length", text) : T("length.none")]
         if minSize > 0 { parts.append(T("board.a11y.min", CatchInsights.cm(minSize))) }
         return parts.joined(separator: ", ")
@@ -791,13 +793,14 @@ struct LengthEntry: View {
 
     static func format(_ value: Double) -> String {
         guard value > 0 else { return "" }
-        return value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(FangLanguage.locale))
+        return CatchInsights.exact(value)
     }
 
     /// Ein halber Zentimeter mehr oder weniger, zwischen 0,5 und 250 cm (reine Logik, getestet).
     static func stepped(_ value: Double, up: Bool) -> Double {
-        let rounded = (value * 2).rounded() / 2
-        return min(max(rounded + (up ? 0.5 : -0.5), 0.5), 250)
+        // Von 49,8 aus ist der nächste halbe Zentimeter 50, nicht 50,5.
+        let next = up ? (value * 2).rounded(.down) / 2 + 0.5 : (value * 2).rounded(.up) / 2 - 0.5
+        return min(max(next, 0.5), 250)
     }
 
     var body: some View {

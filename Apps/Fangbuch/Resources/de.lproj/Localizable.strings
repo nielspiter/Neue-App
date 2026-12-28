@@ -330,7 +330,7 @@
 /* „Ich“ nach Entwurf Profil-A1 */
 "me.section.rules" = "Regeln";
 "me.club" = "Vereinsregel %@";
-"me.summary.empty" = "Noch kein Fang. Der erste kommt über den Knopf unten.";
+"me.summary.empty" = "Noch kein Fang. Der erste kommt über den Knopf oben neben dem Titel.";
 
 /* Fang eintragen nach Entwurf Fang-B2 */
 
@@ -583,3 +583,15 @@
 "verdict.fold" = "Schonzeit und Quelle";
 "verdict.fold.open" = "Klappt Schonzeit und amtliche Stelle auf";
 "verdict.fold.close" = "Klappt die Angaben zu";
+"core.unavailable" = "Zurzeit nicht möglich, es wurde nichts verschickt. Du kannst den Fang ohne Foto eintragen.";
+"scan.library" = "Foto aus der Mediathek";
+"scan.library.failed" = "Das Foto ließ sich nicht laden. Bitte wähle ein anderes.";
+"when.title" = "Wann hast du den Fisch gefangen?";
+"when.why" = "Das Foto kommt aus der Mediathek und nennt keine Aufnahmezeit. Der Tag entscheidet über Schonzeit und Beißzeit.";
+"when.now" = "Gerade eben, hier";
+"when.apply" = "Diese Zeit nehmen";
+"when.photo" = "Zeit aus dem Foto";
+"when.photo.place" = "Zeit und ungefährer Ort aus dem Foto";
+"verdict.lookalike.closed" = "Könnte auch %@ sein, und diese Art ist laut Tabelle gerade geschont.";
+"bite.insight.tie" = "Deine meisten Fänge, gleich oft: %@. Nur aus deinen eigenen Einträgen.";
+"records.bait.tie" = "Deine fängigsten Köder bisher, gleichauf: %@.";

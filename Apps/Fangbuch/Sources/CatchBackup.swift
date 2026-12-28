@@ -33,6 +33,9 @@ struct CatchRecord: Codable, Equatable {
     var weatherAuto: Bool
     var latitude: Double?
     var longitude: Double?
+    /// Seit 28.12.2026. In älteren Sicherungen fehlen beide, sie bleiben darum lesbar.
+    var placeFromPhoto: Bool?
+    var autoDate: Date?
     var verdictRaw: String
     var analysisData: Data?
     var photo: Data?
@@ -62,6 +65,8 @@ struct CatchRecord: Codable, Equatable {
         weatherAuto = item.weatherAuto
         latitude = item.latitude
         longitude = item.longitude
+        placeFromPhoto = item.placeFromPhoto
+        autoDate = item.autoDate
         verdictRaw = item.verdictRaw
         analysisData = item.analysisData
         photo = item.photo
@@ -88,6 +93,8 @@ struct CatchRecord: Codable, Equatable {
         item.weatherAuto = weatherAuto
         item.latitude = latitude
         item.longitude = longitude
+        item.placeFromPhoto = placeFromPhoto ?? false
+        item.autoDate = autoDate
         item.analysisData = analysisData
         // Nicht das alte Urteil übernehmen, sondern mit der heutigen Tabelle neu rechnen.
         item.refreshVerdict()
@@ -187,7 +194,7 @@ enum CatchBackup {
             let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
             let time = String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
             let row: [String] = [
-                day, time, item.displaySpecies, number(item.lengthCm > 0 ? item.lengthCm : nil), item.lengthMeasured ? "x" : "",
+                day, time, item.displaySpecies, item.lengthCm > 0 ? CatchInsights.exact(item.lengthCm) : "", item.lengthMeasured ? "x" : "",
                 item.water, item.bait == .other ? "" : item.bait.title, item.rig, item.released ? "x" : "", item.note,
                 number(item.weatherTempC), number(item.pressureHPa)
             ]

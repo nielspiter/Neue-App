@@ -84,8 +84,9 @@ final class FairCapTests: XCTestCase {
         let good = try demo()
         XCTAssertTrue(FairCap.noteResult(good, isDemo: false, inTrial: false, quota: quota, now: now))
         XCTAssertEqual(quota.usage(now: now).today, 1)
-        // Beispiel-Ergebnis (Auswertung nicht eingerichtet) wird nicht gezählt.
-        _ = FairCap.noteResult(good, isDemo: true, inTrial: false, quota: quota, now: now)
+        // Beispiel-Ergebnis (Auswertung nicht eingerichtet): weder hier gezählt noch als Gratis-Foto verbraucht. Der Rückgabewert
+        // geht an den Kern und entscheidet dort über das Gratis-Foto.
+        XCTAssertFalse(FairCap.noteResult(good, isDemo: true, inTrial: false, quota: quota, now: now))
         // Kein Fisch auf dem Foto: zählt nicht.
         var noFish = good
         noFish.isFish = false

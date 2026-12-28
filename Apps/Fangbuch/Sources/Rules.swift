@@ -419,6 +419,10 @@ struct RuleOutcome: Equatable {
     var lookalike: FishSpecies? = nil
     /// Der verwendete Eintrag ist nicht am amtlichen Text belegt.
     var unproven = false
+    /// Verwechslungsart aus der festen Liste, die an diesem Tag geschont ist, obwohl die Auswertung sich der Art ziemlich sicher war.
+    var mayBeClosed: FishSpecies? = nil
+    /// Die Art ist nur ein Vorschlag aus dem Foto. Dann gibt es weder Haken noch „Entnommen“ als Vorauswahl.
+    var needsSpecies = false
 }
 
 enum RuleCheck {
@@ -540,31 +544,37 @@ enum RuleCheck {
         }
     }
 
-    /// Art aus dem Foto: Solange der Nutzer sie nicht bestätigt hat ("confirmed"), gibt es kein Grün,
-    /// sondern "Art bestätigen" (oder die strengere Einordnung). `alternatives` bleibt für die Anzeige.
+    /// Art aus dem Foto: Solange der Nutzer sie nicht bestätigt hat ("confirmed"), gibt es nie eine Entwarnung, sondern "Art bestätigen"
+    /// oder die strengere Einordnung, auch bei unbelegter Tabelle und wenn die Auswertung keine Verwechslungsart nennt.
+    /// Verwechslungsarten: die genannten (`alternatives`) mit jeder strengeren Regel, dazu die feste Liste der App
+    /// (`FishSpecies.lookalikes`), sobald eine davon geschützt ist oder Schonzeit hat. War sich die Auswertung ziemlich sicher ("high"),
+    /// nennt der Hinweis die geschonte Art aus der Liste, sonst gilt bis zur Bestätigung deren Regel.
     static func evaluate(species: FishSpecies, confidence: String, alternatives: [FishSpecies], region: FishingRegion,
                          date: Date, length: LengthInfo, water: String = "", club: ClubRule? = nil,
                          calendar: Calendar = RuleCheck.calendar) -> RuleOutcome {
         let primary = evaluate(species: species, region: region, date: date, length: length, water: water, club: club,
                                calendar: calendar)
-        // Unbestätigte Art: Hat eine Verwechslungsart eine strengere Regel (zurücksetzen), gilt bis zur Bestätigung diese.
-        if confidence != "confirmed" {
-            let stricter = alternatives
-                .filter { $0 != species && $0 != .other }
+        guard confidence != "confirmed" || species == .other else { return primary }
+        func judged(_ others: [FishSpecies]) -> [(species: FishSpecies, outcome: RuleOutcome)] {
+            others.filter { $0 != species && $0 != .other }
                 .map { ($0, evaluate(species: $0, region: region, date: date, length: length, water: water, calendar: calendar)) }
-                .filter { $0.1.verdict.suggestsRelease && $0.1.verdict.strictness < primary.verdict.strictness }
-                .min { $0.1.verdict.strictness < $1.1.verdict.strictness }
-            if let (alternative, outcome) = stricter {
-                return RuleOutcome(verdict: outcome.verdict, rule: outcome.rule, tableFound: outcome.tableFound,
-                                   areaNote: outcome.areaNote, lookalike: alternative, unproven: outcome.unproven)
-            }
+                .filter { $0.outcome.verdict.suggestsRelease && $0.outcome.verdict.strictness < primary.verdict.strictness }
         }
-        guard primary.verdict.isGreen else { return primary }
-        // Grün nur für eine vom Nutzer bestätigte Art (Freigabetest, Sperrfehler 3).
-        if confidence != "confirmed" || species == .other {
-            return RuleOutcome(verdict: .confirmSpecies, rule: primary.rule, tableFound: primary.tableFound, areaNote: primary.areaNote)
+        let named = judged(alternatives)
+        let closed = judged(species.lookalikes).filter { $0.outcome.verdict == .protected || $0.outcome.verdict == .closedSeason }
+        let binding = confidence == "high" ? named : named + closed
+        if let first = binding.min(by: { $0.outcome.verdict.strictness < $1.outcome.verdict.strictness }) {
+            return RuleOutcome(verdict: first.outcome.verdict, rule: first.outcome.rule, tableFound: first.outcome.tableFound,
+                               areaNote: first.outcome.areaNote, lookalike: first.species, unproven: first.outcome.unproven, needsSpecies: true)
         }
-        return primary
+        var open = primary
+        open.needsSpecies = true
+        open.mayBeClosed = closed.first?.species
+        // Ohne Regel bleibt „nicht geprüft“, ein Verbot und „knapp“ bleiben stehen. Alles andere wartet auf die Art.
+        let waits = primary.verdict == .legal || primary.verdict == .notVerified || primary.verdict == .measure
+        guard waits, primary.rule != nil || primary.verdict == .legal else { return open }
+        return RuleOutcome(verdict: .confirmSpecies, rule: primary.rule, tableFound: primary.tableFound, areaNote: primary.areaNote,
+                           unproven: primary.unproven, mayBeClosed: open.mayBeClosed, needsSpecies: true)
     }
 
     /// Nächste Beginne und Enden von Schonzeiten für die Erinnerungen (ohne Gebiets-Sonderfälle). Nur belegte Einträge, und kein

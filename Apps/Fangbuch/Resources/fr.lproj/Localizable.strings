@@ -330,7 +330,7 @@
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Règles";
 "me.club" = "Règle du club %@";
-"me.summary.empty" = "Pas encore de prise. La première commence avec le bouton en bas.";
+"me.summary.empty" = "Pas encore de prise. La première commence avec le bouton en haut, à côté du titre.";
 
 /* Log a catch after design Fang-B2 */
 
@@ -583,3 +583,15 @@
 "verdict.fold" = "Fermeture et source";
 "verdict.fold.open" = "Affiche la fermeture et la source officielle";
 "verdict.fold.close" = "Masque les détails";
+"core.unavailable" = "Impossible pour le moment, rien n'a été envoyé. Tu peux noter la prise sans photo.";
+"scan.library" = "Photo de la photothèque";
+"scan.library.failed" = "La photo n'a pas pu être chargée. Choisis-en une autre.";
+"when.title" = "Quand as-tu pris le poisson ?";
+"when.why" = "La photo vient de ta photothèque et n'indique pas l'heure de prise de vue. Le jour détermine la période de fermeture et tes heures de touche.";
+"when.now" = "À l'instant, ici";
+"when.apply" = "Utiliser cette heure";
+"when.photo" = "Heure tirée de la photo";
+"when.photo.place" = "Heure et lieu approximatif tirés de la photo";
+"verdict.lookalike.closed" = "Pourrait aussi être %@. Selon le tableau, cette espèce est protégée en ce moment.";
+"bite.insight.tie" = "La plupart de tes prises, à égalité : %@. Uniquement d'après tes propres saisies.";
+"records.bait.tie" = "Tes appâts les plus efficaces jusqu'ici, à égalité : %@.";
