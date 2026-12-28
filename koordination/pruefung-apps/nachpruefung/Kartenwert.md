@@ -112,3 +112,77 @@ Pfade ohne Ordner liegen unter `Apps/Kartenwert/Sources/` oder `Sources/Views/`.
 - Ob echte Karten, Ausgaben, Sprachen und Münzen richtig erkannt werden (laut SOLL.md nie gemessen).
 - Bau und Tests des heutigen Stands, echte Abfragen der Preis-Datenbanken, Kauf und Wiederherstellen, Umstieg auf einem echten Gerät.
 - **Wartet auf Fotos:** echte Karten mit bekannter Antwort (deutsch, englisch, 1. Edition, Holo, Sonderkarte, in Hülle), Münzen mit und ohne Rückseite, bekannte Fälschung; Ausschneiden, Ecken und Zentrierung am eigenen Foto.
+
+# 28.12., Funktion nach Lauf 1
+
+Geprüft: `75ca26231` gegen `83b34d117` (ein Commit, 40 Dateien, +1139/−173). Alle Änderungen gelesen, der Bericht des Bauers gilt nur als Behauptung. Ordnerseiten und Betrags-Filter mit dem Original-Code unter Linux nachgerechnet, Proxy-Tests für `cards` und `coins` ausgeführt (5 von 5 grün). Kein iPhone; die App ist weiter nicht mit Xcode übersetzt: Lauf 52200498238 stand am Ende der Prüfung noch in der Warteschlange („Übersetzungen und Proxy“ darin grün).
+
+**Urteil: noch nicht bestanden.** N1 bis N4 sind behoben, zehn von elf kleinen Punkten auch. Neu ist ein mittlerer Mangel (N5), der durch die Lösung zu K3 entstanden ist. Dazu fünf kleine.
+
+## 1. Mittlere Mängel aus der ersten Prüfung
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Erfundene Karte ohne KI-Adresse | **behoben** | `demoResult` ist im Store-Bau immer leer, sonst nur mit Bildschirmfoto-Schalter (ScreenshotSupport `demoResult`, KartenwertApp). Der Kern wirft dann `notConfigured`, bevor gezählt wird. Beispiel nicht ablegbar |
+| N2 „Mittel sicher“ | **behoben** | nur „high“ gilt ohne Nachfrage (`isSure`, Karten und Münzen); leere oder unbekannte Angabe zählt als unsicher |
+| N3 Fälschungsverdacht beim Verkauf | **behoben**, Rest K12 | kein Vorschlag, kein Rat, kein Grading-Urteil, Hinweis in Blatt, Text, Paket und Summe |
+| N4 C617.1 | **behoben** | Eintrag im Manifest, Test dazu |
+
+**N2, zählt bis zur Bestätigung irgendwo ein Preis? Nein.** Abfrage (`canAskMarket`, `loadLive`), Preisart („offen“), Summe, Wertwand, Verlauf (Valuation:326) und Paket verlangen die Bestätigung. Auch wer das Ergebnis beim Schließen unbestätigt ablegt, bekommt keinen Preis; der Start erinnert an die offene Karte.
+
+**N2, wird es lästig?** Ohne andere Ausgabe ist es ein Tippen („Diese Ausgabe nehmen“), mit anderen Ausgaben sind es zwei oder wenige Ja/Nein-Fragen. Das ist vertretbar. Wie oft die KI „medium“ meldet, ist nie gemessen. Beim Fotosatz mit echten Karten mitzählen; liegt der Anteil über etwa einem Drittel, das Rezept nachschärfen, nicht die Nachfrage abschaffen.
+
+## 2. Neuer Mangel
+
+### N5, mittel: Ein Tippen auf einen anderen Zustand löscht den selbst eingetragenen Preis
+- **Ablauf:** Karte in der Sammlung, eigener Preis 25 € und Preis mit Note 120 € eingetragen. „Karte unter der Lupe“, Zustand antippen, eine andere Stufe wählen. Die Wahl gilt sofort, und beide Beträge sind weg. Zurück auf die alte Stufe holt sie nicht wieder. Bei Münzen löscht „Sichern“ den eigenen Preis ebenso.
+- **Hinweis:** nur in kleiner Schrift unter der letzten der sieben Stufen, auf kleinen iPhones erst nach dem Rollen zu sehen (EditSheets, `grade.price`).
+- **Der Marktpreis verschwindet auch,** obwohl die App selbst sagt, dass er den Zustand nicht berücksichtigt. Mit Netz ist er gleich wieder da. Ohne Netz oder bei gestörter Datenbank steht dort „Preis unbekannt. Zu genau dieser Ausgabe haben wir keinen Marktpreis gefunden“, was nicht stimmt. Einen Tag lang ist keine neue Abfrage erlaubt, danach nur durch Ziehen im Ordner; von selbst fragt die Karte erst nach 14 Tagen wieder (Valuation `canAskMarket`, CardDetailView:76). Die Summe sinkt so lange.
+- **Ursache:** Models `update(to:)`, `sameCondition`; CardParts:148 merkt auch die erfolglose Abfrage.
+- **Häufigkeit:** Den Zustand der KI zu berichtigen ist ein normaler Schritt, und die Vergleichsbilder laden zum Probieren ein. Betroffen ist jede Karte mit eigenem Preis. Vor Lauf 1 blieben die Preise stehen.
+- **Lösung:** Marktpreis und seinen Zeitpunkt bei reiner Zustandsänderung stehen lassen. Beim eigenen Preis fragen: „Dein Preis von 25 € galt für den alten Zustand. Behalten oder entfernen?“ Ebenso beim Preis mit Note.
+- **Test:** nur Zustand geändert: Marktpreis, Quelle und Datum gleich; eigener Preis bleibt, bis „Entfernen“ gewählt ist.
+
+**Waren die beiden umgestellten Tests berechtigt?** Teilweise.
+- `testAnotherCoinDropsTheOldPrice`: richtig gedacht, denn ein eigener Preis hängt am Zustand. Er darf nur nicht ohne Rückfrage verschwinden.
+- `testChangingTheConditionDropsTheOldPrices`: beim eigenen Preis dasselbe. Beim Marktpreis ist die neue Erwartung falsch; der Test begründet selbst, warum der Verlauf bleibt: „Der Marktpreis hängt nicht vom Zustand ab“.
+- Mein K3 betraf nur das geänderte Spiel. Das ist gelöst und richtig getestet (`testGameSetOrNumberDropTheOldPrices`).
+
+## 3. Kleine Punkte aus der ersten Prüfung
+
+| Punkt | Ergebnis |
+|---|---|
+| K1 Sonderkarten | behoben, nachgerechnet (Abschnitt 5) |
+| K2 Set je Sprache | behoben, wenn das Kürzel gelesen ist; ohne Kürzel bleiben die Sets getrennt, das ist ehrlich |
+| K3 Spiel geändert | behoben; beim Zustand zu weit gegangen, siehe N5 |
+| K4 Beträge im KI-Text | behoben, Rest K13 |
+| K5 „älter als zwei Wochen“ | behoben |
+| K6 Hinweis unter der Summe | behoben auf Start, Wert, Verkauf und Münztablett |
+| K7 Inserat | behoben: Satz zum Zustand, „je Stück“ |
+| K8 Rat | behoben; die Grenze 20 gilt weiter in jeder Währung |
+| K9 Marktplätze | behoben; die Adressen hat niemand im Browser geöffnet |
+| K10 Proxy | Rezepte und Test richtig; vor dem Hochladen aus diesem Zweig veröffentlichen |
+| K11 Papiere | Überschriften berichtigt; Name, Anschrift und E-Mail in `privacy.html` fehlen weiter (Inhaber) |
+
+Zurück sind auch die Sicherheit in Worten, die Pflegetipps und „Fragen neu beantworten“.
+
+## 4. Neue kleine Mängel
+- **K12 Verdacht lässt sich nicht abhaken (klein, nicht mittel):** Wer die Karte hat prüfen lassen, liest weiter „Echtheit nicht geprüft“, auch im Inserat, und bekommt nie wieder einen Preisvorschlag oder eine Grading-Rechnung. Das gilt sogar für Karten, die als „graded“ aufbewahrt werden. Klein, weil Verdacht, echte Prüfung und Verkauf selten zusammentreffen, der eigene Preis eintragbar bleibt und der Satz sich nach dem Einfügen löschen lässt. Lösung: „Ich habe sie prüfen lassen“ mit Datum. Danach steht „Laut Besitzer geprüft am …“, nie „echt“. Test: danach kein `listing.doubt`, Vorschlag wieder da. Meldet die KI bei echten Karten oft Verdacht, wird daraus ein mittlerer Mangel; beim Fotosatz mitzählen.
+- **K13 Münznamen gelten als Betrag:** „Die 2 Euro Münze ist am Rand abgenutzt“, „Bei 5 Franken Stücken …“, „1 dollar coin …“ werden ausgeblendet (nachgerechnet). Der Befund fehlt dann still; beim Echtheitshinweis steht dafür der allgemeine Satz. Lösung: den Nennwert der erkannten Münze ausnehmen.
+- **K14 Alte bestätigte Stücke:** Wer eine unsichere Karte in einer früheren Fassung bestätigt hat, liest jetzt „Unsicher erkannt“ statt „Von dir bestätigt“, der Preis zählt trotzdem. Betrifft nur bisherige Testgeräte. Lösung: „low“ und bestätigt beim Nachtragen als eigene Bestätigung übernehmen.
+- **K15 Falsch gelesene Satzgröße:** Stehen in einem Set eine Karte „150/197“ und eine falsch gelesene „20/19“, gewinnt bei Gleichstand die kleinere Zahl: „0 von 19 Karten und 2 Sonderkarten“. Selten, mit der dritten Karte oder nach Berichtigung weg.
+- **K16 Schreibweise des Sets:** „Karmesin & Purpur“ und „Karmesin und Purpur“ bleiben trotz gleichem Kürzel zwei Ordner. Heißt dagegen die englische Ausgabe verschieden, finden sie über die deutsche zusammen. Lösung: „&“ und „und/and“ gleich behandeln.
+
+## 5. Nachgerechnet (Original-Code, Linux)
+- 4.000 zufällige Sammlungen, je ein bis vier Sets mit bis zu 59 Karten, Größen 1 bis 198, Sonderkarten, doppelte Nummern, zwei Sprachen, Nummern mit Buchstaben und ohne Nummer: **keine Abweichung.** Jede Karte steckt genau einmal im Ordner, Fortschritt und Zahl der Sonderkarten stimmen, nie mehr Karten als die Satzgröße, alle Lücken richtig, Seitenangabe immer da, Reihenfolge der Eingabe ohne Einfluss.
+- Nur 201/197: „0 von 197 Karten und 1 Sonderkarte“, Seite 23 von 23.
+- Geldsummen: Regel gelesen, nicht als Zufallstest gerechnet (hängt an SwiftData). Die Änderung zählt nur zusätzlich alte und zweifelhafte Preise; der Betrag wird gerechnet wie vorher.
+- Alte Sammlungen: zwei neue freiwillige Felder und ein freiwilliges Feld in der Antwort, Kürzel und Sprache werden einmal nachgetragen, nichts wird gelöscht. Gelesen, nicht auf einem Gerät ausgeführt.
+
+## 6. Tests und Lesart der Ansichten
+- 19 Swift-Tests neu, einer umbenannt und umgestellt, eine Zeile in einem zweiten umgestellt (siehe N5). Sonst keine Abschwächung.
+- Alle geänderten Ansichten auf Typfehler, Aufrufe des Kerns und fehlende Texte gelesen: nichts gefunden. Das ersetzt den Xcode-Bau nicht.
+- `check_strings.py`: „Übersetzungen OK“. 22 der neuen und geänderten Texte in allen acht Sprachen gelesen, sinngleich.
+
+## 7. Nicht prüfbar
+Xcode-Bau und Swift-Tests (Lauf offen), echte Erkennung, Preis-Datenbanken, eBay-Seiten der Länder, Kauf, Umstieg auf einem Gerät. **Wartet auf Fotos:** neue Zeilen auf Start, Wert, Verkauf, Ergebnis und Karte, auch auf kleinen iPhones und in großer Schrift.
