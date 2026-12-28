@@ -47,6 +47,9 @@ final class SprachenTests: XCTestCase {
             let codes = PlantSign.allCases.map { "sign.\($0.rawValue)" } + Measure.allCases.map { "measure.\($0.rawValue)" }
                 + Evidence.allCases.map { "seen.\($0.rawValue)" } + Cause.kinds.flatMap { ["cause.\($0)", "check.\($0)"] }
                 + ProblemKind.allCases.filter { $0 != .fungus }.map { "problem.\($0.rawValue)" }
+                + LawnPlace.allCases.map { "place.\($0.rawValue)" } + Cause.unseen.map { "open.\($0)" } + ["season.winter", "plant.unnamed", "feed.block.estimated"]
+                + FindingContext.topics.flatMap { topic in [Season.spring, .summer, .autumn].map { "season.\(topic).\($0.rawValue)" } }
+                + [DiaryKind.feed, .seed, .water, .mow].map { "diaryline.\($0.rawValue)" }
             for key in codes { XCTAssertNotNil(texts[key], "\(language) \(key)") }
         }
     }

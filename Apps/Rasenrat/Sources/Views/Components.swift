@@ -4,7 +4,7 @@ import PhotoCore
 extension LawnAnalysis {
     /// Kurz für Zeilen: die ersten zwei Probleme, sonst die Überschrift.
     var shortFinding: String {
-        problems.isEmpty ? headline : problems.prefix(2).map(\.title).joined(separator: ", ").capitalizedFirst
+        problems.isEmpty ? headline : LawnProblem.list(Array(problems.prefix(2)))
     }
 }
 
@@ -199,7 +199,7 @@ struct WeedInfo: View {
                 Text(weed.name).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
                     .accessibilityAddTraits(.isHeader)
             }
-            if !weed.botanical.isEmpty { Text(weed.botanical).font(.subheadline).italic().foregroundStyle(Rasen.mute) }
+            if !weed.botanical.isEmpty, weed.botanical != weed.name { Text(weed.botanical).font(.subheadline).italic().foregroundStyle(Rasen.mute) }
             Text("\(T("confidence.\(weed.confidence)")), \(T("spread.\(weed.spread)"))").font(.subheadline).foregroundStyle(Rasen.mute)
             PlantNotes(warning: weed.warning).padding(.top, 10)
             // Woran man sie erkennt und was sie über den Boden sagt: feste Texte der App.

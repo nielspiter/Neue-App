@@ -22,6 +22,7 @@
       "reason": "Tylko pojedyncze roślinki przy płocie."
     }
   },
+  "place": "fence",
   "share_affected": "half",
   "problems": [
     {

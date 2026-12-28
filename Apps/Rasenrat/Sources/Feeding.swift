@@ -100,11 +100,16 @@ struct FeedEvent: Equatable {
     /// Gabe des Kalenders in diesem Rasenjahr; `nil` = neben dem Kalender oder aus einem früheren Jahr.
     var slot: FeedSlot?
 
-    /// So viel zählt sie mindestens: Wer düngt, folgt oft der Packung statt der App.
+    /// Eintrag im Tagebuch, aus dem sie stammt.
+    var entryID: UUID?
+
+    /// So viel zählt ein Haken mindestens: Wer düngt, folgt oft der Packung statt der App.
     static let least: Double = 5
-    /// Ohne App und ohne Angabe zur Menge: so viel wie die größte Gabe, die auf Packungen üblich ist (organisch).
-    static let unknown: Double = 10
-    var counted: Double { isOwn && nitrogen <= 0 ? Self.unknown : max(nitrogen, Self.least) }
+    /// Geschätzt, wenn ohne die App gedüngt wurde und die Menge fehlt: eine übliche Gabe. Quelle: APP.md, „Quellen der Düngermengen“.
+    static let unknown: Double = 7
+    var isEstimated: Bool { isOwn && nitrogen <= 0 }
+    /// Eine eingetragene Menge gilt genau.
+    var counted: Double { isOwn ? (nitrogen > 0 ? nitrogen : Self.unknown) : max(nitrogen, Self.least) }
 }
 
 /// Teilt den Stickstoff auf die Gaben auf. In keinen zwölf Monaten kommt mehr als die Grenze zusammen, alles schon Gedüngte zählt mit.
@@ -134,8 +139,11 @@ struct FeedYear: Equatable {
     /// - Parameters:
     ///   - events: alles, was gedüngt wurde.
     ///   - due: wann eine offene Gabe an der Reihe ist; ohne Angabe ist ihr Fenster vorbei: Sie bekommt nur, was die anderen übrig lassen.
-    static func make(limit: Double, packs: [FeedSlot: FeedPack], events: [FeedEvent], due: [FeedSlot: Date], now: Date) -> FeedYear {
-        var given: [(date: Date, nitrogen: Double)] = events.filter { $0.slot == nil }.map { ($0.date, $0.counted) }
+    ///   - countsEstimates: `false` rechnet, als wären Düngungen ohne Mengenangabe nicht gewesen. Nur um zu erkennen, ob allein die Schätzung sperrt.
+    static func make(limit: Double, packs: [FeedSlot: FeedPack], events: [FeedEvent], due: [FeedSlot: Date], now: Date,
+                     countsEstimates: Bool = true) -> FeedYear {
+        func amount(_ event: FeedEvent) -> Double { event.isEstimated && !countsEstimates ? 0 : event.counted }
+        var given: [(date: Date, nitrogen: Double)] = events.filter { $0.slot == nil }.map { ($0.date, amount($0)) }
         func sum(until date: Date) -> Double { given.filter { $0.date > date - window }.map(\.nitrogen).reduce(0, +) }
 
         var doses: [FeedDose] = []
@@ -145,7 +153,7 @@ struct FeedYear: Equatable {
             let before = sum(until: event.date)
             let wish = wanted(packs[slot] ?? FeedPack(), slot: slot, limit: limit, left: max(limit - before, 0))
             let known = event.nitrogen > 0 ? Nitrogen.grams(event.nitrogen, percent: wish.percent) : wish.grams
-            let counted = max(event.counted, known * wish.percent / 100)
+            let counted = event.isOwn ? amount(event) : max(event.counted, known * wish.percent / 100)
             given.append((event.date, counted))
             doses.append(FeedDose(slot: slot, percent: wish.percent, isAssumed: wish.isAssumed, isOrganic: wish.isOrganic,
                                   grams: known, maxGrams: max(wish.maxGrams, known), yearTotal: before + counted))
@@ -153,7 +161,7 @@ struct FeedYear: Equatable {
         let open = FeedSlot.allCases.enumerated().filter { item in !doses.contains { $0.slot == item.element } }
             .map { (slot: $0.element, date: max(due[$0.element] ?? now, now), order: $0.offset + (due[$0.element] == nil ? 10 : 0)) }
             .sorted { ($0.order / 10, $0.date, $0.order) < ($1.order / 10, $1.date, $1.order) }
-        let extra = events.filter { $0.slot == nil && $0.date > (open.first?.date ?? now) - window }.map(\.counted).reduce(0, +)
+        let extra = events.filter { $0.slot == nil && $0.date > (open.first?.date ?? now) - window }.map(amount).reduce(0, +)
         for item in open {
             let before = sum(until: item.date)
             var dose = wanted(packs[item.slot] ?? FeedPack(), slot: item.slot, limit: limit, left: max(limit - before, 0))
@@ -175,6 +183,33 @@ struct FeedYear: Equatable {
     }
 }
 
+/// Gehalt und Menge, mit denen ein Eintrag beginnt: die eigene Packung, sonst eine übliche mit 20 %.
+struct FeedAmount: Equatable {
+    var percent: Double = 20
+    var grams: Double = 25
+
+    var nitrogen: Double { grams * percent / 100 }
+
+    static func start(_ date: Date, packs: [FeedSlot: FeedPack], southern: Bool, calendar: Calendar = .current) -> FeedAmount {
+        let month = Hemisphere.shift(calendar.component(.month, from: date), southern: southern)
+        let first: FeedSlot = month < 6 ? .spring : (month < 9 ? .summer : .autumn)
+        guard let pack = ([first] + FeedSlot.allCases).compactMap({ packs[$0] }).first(where: { $0.percent != nil }), let percent = pack.percent else {
+            return FeedAmount()
+        }
+        // Eine übliche Gabe hat etwa 5 g Stickstoff; eingestellt wird in Schritten von 5 g Dünger.
+        let grams = pack.grams ?? 5 / percent * 100
+        return FeedAmount(percent: percent.rounded(), grams: min(max((grams / 5).rounded() * 5, 5), 300))
+    }
+}
+
+/// Eine Düngung, deren Menge fehlt und nachgetragen werden kann.
+struct FeedEstimate: Identifiable, Equatable {
+    let date: Date
+    /// Eintrag im Tagebuch; `nil` = Antwort zu einem Foto.
+    let entryID: UUID?
+    var id: String { "\(date.timeIntervalSince1970)-\(entryID?.uuidString ?? "")" }
+}
+
 /// Warum gerade nicht gedüngt wird.
 enum FeedBlock: Equatable {
     /// Der Rasen ist trocken; Dünger würde ihn verbrennen.
@@ -182,12 +217,15 @@ enum FeedBlock: Equatable {
     case recent(last: Date, until: Date)
     /// In den letzten zwölf Monaten ist genug Stickstoff gegeben.
     case yearLimit
+    /// Genug nur, weil so viele Düngungen ohne Menge geschätzt sind. Die App fragt nach der Menge, statt zu sperren.
+    case estimated(Int)
 
     var text: String {
         switch self {
         case .dry: return T("feed.block.dry")
         case .recent(let last, let until): return T("feed.block.recent", last.shortDay, until.shortDay)
         case .yearLimit: return T("feed.block.year")
+        case .estimated(let count): return T("feed.block.estimated", count, Int(FeedEvent.unknown))
         }
     }
 

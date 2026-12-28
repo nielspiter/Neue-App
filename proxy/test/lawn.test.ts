@@ -62,13 +62,15 @@ test("lawn: plants and causes carry codes the app has fixed texts for, old field
     ["seen", cause.properties.evidence.items.enum],
     ["cause", cause.properties.kind.enum],
     ["check", cause.properties.kind.enum],
+    ["place", props.place.enum.filter((place: string) => place !== "unclear")],
     ["problem", props.problems.items.properties.kind.enum.filter((kind: string) => kind !== "fungus")],
   ];
   for (const [group, codes] of lists) {
     for (const code of codes) assert.ok(texts.includes(`"${group}.${code}" = "`), `${group}.${code}`);
   }
+  assert.ok((recipe.schema as any).required.includes("place"));
   const prompt = recipe.system("de");
-  for (const code of [...weed.properties.signs.items.enum, ...weed.properties.measures.items.enum, ...cause.properties.evidence.items.enum]) {
+  for (const code of [...weed.properties.signs.items.enum, ...weed.properties.measures.items.enum, ...cause.properties.evidence.items.enum, ...props.place.enum]) {
     assert.ok(prompt.includes(`"${code}"`), code);
     assert.doesNotMatch(code, /safe|harmless|edible/);
   }

@@ -65,6 +65,9 @@ const MEASURES = [
   "aerate",
 ] as const;
 
+/** Wo die Stelle liegt (Texte „place.<Kennung>“ in der App); „unclear“ zeigt die App nicht an. */
+const PLACES = ["fence", "wall", "hedge", "tree", "path", "bed", "terrace", "slope", "unclear"] as const;
+
 /** Was die App als Schild im Foto zeigen kann (Texte „mark.<Art>“ in der App). */
 const MARKS = ["shade", "moss", "thin", "bare", "weeds", "yellow", "brown", "fungus"] as const;
 
@@ -87,6 +90,7 @@ export const recipe: AnalysisRecipe = {
     reject_reason: oneOf("none", "no_lawn", "too_far", "too_dark", "blurry", "snow"),
     headline: str,
     traits: obj({ density: trait, color: trait, moss: trait, weeds: trait }),
+    place: oneOf(...PLACES),
     share_affected: oneOf("none", "small", "quarter", "half", "most"),
     problems: arr(
       obj({
@@ -144,6 +148,7 @@ Fields:
 - photo_quality and reject_reason: if the photo cannot be judged, set is_lawn false and reject_reason to the reason ("too_far", "too_dark", "blurry", "snow", "no_lawn"); otherwise "none".
 - headline: one plain sentence, max 80 characters, about what you see in the grass or soil, never about children, pets or people (e.g. "Moosiger Streifen im Schatten am Zaun").
 - traits: density (closed sward), color (even fresh green), moss, weeds. level "good", "fair", "weak", or "not_visible" if the photo does not show it (e.g. a weed close-up). For moss and weeds "good" means little or none. reason: one short sentence naming what you see.
+- place: what the affected place lies next to, only if it is clearly visible in the photo: "fence", "wall", "hedge", "tree" (under a tree), "path", "bed" (flower bed), "terrace", "slope". Otherwise "unclear", also for a weed close-up or a healthy lawn.
 - share_affected: rough share of the visible lawn that is affected: "none", "small", "quarter", "half", "most".
 - problems: 0 to 3 visible problems, most important first. title: short plain name. causes: 2 or 3 possible causes, ordered by likelihood ("likely", "possible", "less_likely"; never more certain than "likely"). seen: what in the photo points to it. check: how the owner can tell this cause apart in one short sentence. kind: the category of the cause: "light" (too little light), "compaction", "wet", "acid_soil", "nutrients", "drought", "heat", "mowing", "wear" (foot traffic, play), "animals" (dog urine, moles), "pests" (grubs), "disease" (fungus), "age" (thatch, old turf) or "other". evidence: 0 to 2 codes for what the photo clearly shows at this place, only if true: "only_in_shade", "open_soil" (bare soil between the blades), "moss_cushions", "round_spots" (round, clearly bounded), "pale_overall", "straw_coloured" (dry blades), "worn_path", "cut_short", "felt_layer" (thatch), "weeds_between". Empty list if none fits.
 - weeds: 0 to 4 weeds or wild plants, most frequent first. name: common name in the output language. botanical: botanical name. confidence. spread. indicator: one short sentence what the plant says about soil or care. toxic: "yes" if the plant, or a similar plant it is easily confused with, is poisonous to people or animals (e.g. ragwort, autumn crocus, buttercup, foxglove, hemlock, hogweed, spurge, horsetail), "possible" if some parts or relatives are or you are not sure, otherwise "unknown"; there is no value for "not poisonous". solutions: 2 to 4 steps, each with method "natural" (strengthen the grass so it crowds the weed out, nematodes, pH after a test), "by_hand" or "care" (mowing height, feeding, overseeding, watering). Natural first. No amounts. signs: 0 to 2 codes for what the plant says about the place: "nitrogen_poor", "nutrient_rich", "compacted", "moist", "dry", "acid", "mown_short", "thin" (gaps in the grass), "shady". measures: 2 to 4 codes for what helps against this plant, best first: "overseed", "feed", "soil_test", "dig_out" (with the root), "rake_out" (creeping shoots), "cut_regrowth" (deep roots that sprout again), "before_seed" (annual plants), "mow_higher", "water_deep", "aerate". Never "feed" if the grass is dry or was fed recently.

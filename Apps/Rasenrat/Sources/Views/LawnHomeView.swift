@@ -198,6 +198,8 @@ struct LawnHomeView: View {
             .buttonStyle(.plain)
             if let asks {
                 FeedQuestion(slot: asks)
+            } else if case .estimated? = book.block(task) {
+                FeedEstimateButton(estimates: book.estimates)
             } else if book.block(task) == nil {
                 Button { complete(task, book) } label: { Text(T("home.markDone")) }
                     .buttonStyle(PillStyle(kind: .soft, height: 48))
@@ -267,7 +269,14 @@ struct LawnHomeView: View {
     /// Wie im Kalender: Der Ring hakt ab, Name und Pfeil öffnen die Anleitung. Vorarbeit und Kalender-Schritt sehen gleich aus.
     private func stepRow(_ step: WorkStep, _ book: LawnBook) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            Button { toggle(step, book) } label: {
+            Button {
+                // Fehlt noch eine Angabe zur Packung oder zu früheren Düngungen, führt der Ring zur Frage.
+                if book.line(step, wholeLawn: seedsWholeLawn).asks {
+                    path.append(.step(step.task.id, month: book.month, year: book.year))
+                } else {
+                    toggle(step, book)
+                }
+            } label: {
                 StepRing(isDone: step.isDone).padding(9).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -284,7 +293,8 @@ struct LawnHomeView: View {
     }
 
     private func stepText(_ step: WorkStep, _ book: LawnBook) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        let line = book.line(step, wholeLawn: seedsWholeLawn)
+        return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: 4) {
                 stepTitle(step)
                 Spacer(minLength: 0)
@@ -292,8 +302,8 @@ struct LawnHomeView: View {
             }
             // Dieselbe Bedingung wie im Befund, sonst sät man umsonst nach.
             if step.titleKey == "advice.overseed.shade", !step.isDone { sunHint }
-            if step.prep == nil, let plan = book.plan(step.task, wholeLawn: seedsWholeLawn) { stepAmount(plan) }
-            if step.prep == nil, !step.isDone { StepNoteList(notes: book.notes(step.task)).padding(.top, 2) }
+            if let plan = line.plan { stepAmount(plan) }
+            if !line.notes.isEmpty { StepNoteList(notes: line.notes).padding(.top, 2) }
         }
     }
 

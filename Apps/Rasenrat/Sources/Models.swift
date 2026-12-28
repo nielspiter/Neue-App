@@ -22,11 +22,13 @@ struct LawnAnalysis: Codable, Equatable {
     var mayBePoisonous: Bool?
     /// Fassung der Regeln, nach denen die App die Texte schon ersetzt hat (`withoutAllClear`).
     var checkedBy: Int?
+    /// Wo die Stelle liegt, als Kennung (`LawnPlace`). Freiwillig wie `marks`.
+    var place: String?
 
     enum CodingKeys: String, CodingKey {
         case isLawn = "is_lawn", view, photoQuality = "photo_quality", rejectReason = "reject_reason", headline, traits
         case shareAffected = "share_affected", problems, weeds, notFromPhoto = "not_from_photo", note, marks
-        case mayBePoisonous = "may_be_poisonous", checkedBy = "app_checked"
+        case mayBePoisonous = "may_be_poisonous", checkedBy = "app_checked", place
     }
 
     /// Brauchbar = Rasen oder Unkraut erkannt. Sonst kostet das Foto keine Gratis-Auswertung.
@@ -175,22 +177,10 @@ struct WeedSolution: Codable, Equatable, Hashable {
     var kind: WeedMethod { WeedMethod(rawValue: method) ?? .care }
 }
 
-/// Reihenfolge der Lösungswege: biologisch zuerst, dann von Hand, dann dauerhafte Pflege.
+/// Art eines Lösungswegs: das Gras stärken, von Hand, dauerhafte Pflege.
 enum WeedMethod: String, CaseIterable {
     case natural, byHand = "by_hand", care
 
-    var order: Int { WeedMethod.allCases.firstIndex(of: self) ?? 0 }
-
-    static func ordered(_ steps: [WeedStep]) -> [WeedStep] {
-        Array(steps.enumerated()
-            .sorted { lhs, rhs in
-                lhs.element.method != rhs.element.method
-                    ? lhs.element.method.order < rhs.element.method.order
-                    : lhs.offset < rhs.offset
-            }
-            .prefix(4)
-            .map { $0.element })
-    }
 }
 
 enum Severity: String {
@@ -203,6 +193,13 @@ enum ProblemKind: String, CaseIterable {
 }
 
 // MARK: - Profil aus dem Fragebogen
+
+/// Ort der Stelle im Foto. Die KI wählt nur die Kennung, der Text steht fest in der App („place.<Kennung>“).
+enum LawnPlace: String, CaseIterable {
+    case fence, wall, hedge, tree, path, bed, terrace, slope
+
+    var text: String { T("place.\(rawValue)") }
+}
 
 enum LawnUse: String, CaseIterable, Identifiable {
     case ornamental, family, shade, new

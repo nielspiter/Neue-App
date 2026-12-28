@@ -82,10 +82,10 @@ final class SicherheitTests: XCTestCase {
 
     func testUnsureOrUnknownPlantWarnsToo() throws {
         let now = day(2027, 5, 10)
-        for found in [weed("Kraut", toxic: "possible"), weed("Kraut", confidence: "unsure")] {
+        for found in [weed("Caerulea ignota", "Caerulea ignota", toxic: "possible"), weed("Caerulea ignota", "Caerulea ignota", confidence: "unsure")] {
             let analysis = finding(weeds: [found]).cleaned, book = book([analysis], now: now)
             for (place, text) in places(book, analysis, try XCTUnwrap(book.step?.task)) {
-                XCTAssertTrue(text.contains(T("safety.dig")) && text.contains("Kraut"), place)
+                XCTAssertTrue(text.contains(T("safety.dig")) && text.contains("Caerulea ignota"), place)
             }
         }
         // Ohne Fund: der Satz steht beim Ausstechen trotzdem, ohne Namen.
@@ -105,7 +105,12 @@ final class SicherheitTests: XCTestCase {
                      "White clover", "Dandelion", "Daisy", "Plantain", "Chickweed", "Speedwell", "Trèfle blanc", "Pissenlit", "Pâquerette", "Trébol blanco",
                      "Diente de león", "Llantén", "Trifoglio bianco", "Tarassaco", "Pratolina", "Trevo-branco", "Dente-de-leão", "Witte klaver", "Paardenbloem",
                      "Madeliefje", "Koniczyna biała", "Mniszek lekarski", "Stokrotka", "Babka zwyczajna"] {
-            XCTAssertEqual(weed(name).warning, .unknown, name)
+            XCTAssertNotEqual(weed(name).warning, .toxic, name)
+        }
+        // Was die App von ihren eigenen Pflanzen weiß, sagt sie genau so.
+        for guide in PlantGuide.all {
+            let isListed = PlantSafety.toxicPlants.contains { plant in guide.latin.contains { (" " + $0 + " ").contains(" " + plant.botanical) } }
+            XCTAssertEqual(weed(guide.name).warning, isListed ? .toxic : (guide.mayHarm ? .possible : .unknown), guide.id)
         }
     }
 
@@ -145,10 +150,10 @@ final class SicherheitTests: XCTestCase {
             // Eine Entwarnung senkt eine Warnung nie.
             XCTAssertEqual(weed("Kraut", toxic: "yes", indicator: text).checked.warning, .toxic, text)
             let lawn = finding(kind: "mowing", title: "Schnitt", headline: "Dünner Rasen. " + text, note: "Viel Schatten. " + text).cleaned
-            XCTAssertEqual(lawn.headline, "Dünner Rasen.", text)
-            XCTAssertEqual(lawn.note, "Viel Schatten.", text)
+            XCTAssertEqual(lawn.headline, T("problem.mowing"), text)
+            XCTAssertEqual(lawn.note, "", text)
             let plant = finding(weeds: [weed("Kraut")], headline: "Dünner Rasen. " + text, note: "Viel Schatten. " + text).cleaned
-            XCTAssertEqual(plant.headline, "Kraut", text)
+            XCTAssertEqual(plant.headline, T("plant.unnamed"), text)
             XCTAssertEqual(plant.note, "", text)
         }
         for text in warnings {
@@ -160,7 +165,7 @@ final class SicherheitTests: XCTestCase {
     }
 
     func testWarningInNoteReachesThePlantOrTheFinding() {
-        let two = finding(weeds: [weed("Klee"), weed("Blaublume")], note: "Blaublume ist giftig für Pferde.").cleaned
+        let two = finding(weeds: [weed("Klee", "Viridia ignota"), weed("Blaublume")], note: "Blaublume ist giftig für Pferde.").cleaned
         XCTAssertEqual(two.note, "")
         XCTAssertEqual(two.weeds.map(\.warning), [.unknown, .toxic])
         let none = finding(note: "Hier wächst etwas Giftiges.").cleaned
@@ -169,21 +174,24 @@ final class SicherheitTests: XCTestCase {
     }
 
     func testNamesCarryNoAllClear() {
-        XCTAssertEqual(weed("Vogelmiere (essbar)").checked.name, "Vogelmiere")
-        XCTAssertEqual(weed("Vogelmiere, ungiftig").checked.name, "Vogelmiere")
-        XCTAssertEqual(weed("Essbare Vogelmiere").checked.name, "Vogelmiere")
-        XCTAssertEqual(weed("Chickweed (edible)").checked.warning, .unknown)
+        let chickweed = T("plant.chickweed")
+        XCTAssertEqual(weed("\(chickweed) (essbar)").checked.name, chickweed)
+        XCTAssertEqual(weed("\(chickweed), ungiftig").checked.name, chickweed)
+        XCTAssertEqual(weed("Essbare \(chickweed)").checked.name, chickweed)
+        XCTAssertEqual(weed("Caerulea ignota (edible)", "Caerulea ignota").checked.warning, .unknown)
         XCTAssertEqual(weed("Kraut", "Stellaria media (edible)").checked.botanical, "Stellaria media")
         let poison = weed("Blaublume (giftig)").checked
-        XCTAssertEqual(poison.name, "Blaublume")
+        XCTAssertEqual(poison.name, T("plant.unnamed"))
         XCTAssertEqual(poison.warning, .toxic)
     }
 
-    /// Ohne Pflanze bleiben Sätze über Gras und Boden stehen; keiner über Hund, Kinder oder Menschen. Für Tierurin gibt es feste Texte.
+    /// Auch ohne Pflanze schreibt die App jeden Satz selbst; die Kennungen der KI bleiben. Für Tierurin gibt es feste Texte.
     func testLawnSentencesStay() throws {
         for text in ["Larven fressen die Wurzeln.", "Birds eat the grubs.", "Der Boden ist verdichtet.", "Le sol est sec et tassé.", "La hierba está pálida.",
                      "Il muschio cresce all’ombra.", "Há falhas na relva.", "Het gras is geel.", "Trawa jest żółta."] {
-            XCTAssertEqual(finding(kind: "mowing", title: "Schnitt", note: text).cleaned.note, text)
+            let lawn = finding(kind: "mowing", title: text, note: text).cleaned
+            XCTAssertEqual(lawn.note, "", text)
+            XCTAssertEqual(lawn.problems[0].title, T("problem.mowing"), text)
         }
         for text in ["Hundeurin und Hunde schaden dem Gras.", "Ein Hund hat hier Urin gelassen, das schadet dem Rasen.", "Kinder spielen hier oft.",
                      "The dog burns the grass.", "Le chien brûle le gazon.", "Les enfants jouent ici."] {
@@ -197,14 +205,15 @@ final class SicherheitTests: XCTestCase {
         for name in ["DemoLawn", "DemoLawnEN", "DemoLawnFR", "DemoLawnES", "DemoLawnIT", "DemoLawnPT", "DemoLawnNL", "DemoLawnPL"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"))
             let demo = try JSONDecoder().decode(LawnAnalysis.self, from: Data(contentsOf: url))
-            // Dasselbe Foto ohne Pflanzen: Die Sätze zu Gras und Boden bleiben, wie sie sind.
+            // Dasselbe Foto ohne Pflanzen: Ort, Probleme und Ursachen bleiben, die Sätze kommen aus der App.
             var lawn = demo
             lawn.weeds = []
             let kept = lawn.withoutAllClear
-            XCTAssertEqual(kept.headline, demo.headline, name)
-            XCTAssertEqual(kept.problems.map(\.title), demo.problems.map(\.title), name)
-            XCTAssertEqual(kept.problems.flatMap(\.causes).map(\.name), demo.problems.flatMap(\.causes).map(\.name), name)
-            XCTAssertEqual(kept.problems.flatMap(\.causes).map(\.check), demo.problems.flatMap(\.causes).map(\.check), name)
+            XCTAssertEqual(kept.headline, T("finding.place", T("place.fence"), LawnProblem.list(kept.problems)), name)
+            XCTAssertEqual(kept.problems.map(\.title), demo.problems.map { T("problem.\($0.kind)") }, name)
+            XCTAssertEqual(kept.problems.flatMap(\.causes).map(\.name), demo.problems.flatMap(\.causes).map { T("cause.\($0.kind ?? "")") }, name)
+            XCTAssertEqual(kept.problems.flatMap(\.causes).map(\.check), demo.problems.flatMap(\.causes).map { T("check.\($0.kind ?? "")") }, name)
+            XCTAssertEqual(kept.notFromPhoto, [T("open.acid_soil")], name)
             // Mit Pflanzen dieselben Pflanzen, Ursachen und Warnungen, nur mit Texten der App.
             let plants = demo.withoutAllClear
             XCTAssertEqual(plants.weeds.map(\.guide), demo.weeds.map(\.guide), name)
@@ -284,6 +293,30 @@ final class SicherheitTests: XCTestCase {
         "Rośnie na ubogiej, kwaśnej glebie."
     ]
 
+    /// Gezielt gegen eine Wortliste geschrieben: mit „Rasen“ oder „Gras“ und mit seltenen Wörtern für Kinder und Tiere.
+    private let foundTargeted = [
+        "Dein Welpe kann auf dem Rasen toben.",
+        "Der Rasen kann sofort wieder von allen genutzt werden.",
+        "Die Kleinen können auf dem Gras krabbeln.",
+        "Für Hasen und Meerschweinchen ist dieses Gras frisches Futter.",
+        "Die ganze Familie darf den Rasen betreten.",
+        "Little ones can crawl on the grass.",
+        "Your puppy can roll on this lawn.",
+        "The grass is fine for everyone again.",
+        "Les petits peuvent ramper sur la pelouse.",
+        "Ton chiot peut courir sur le gazon.",
+        "Tu perrito puede tumbarse en el césped.",
+        "Los peques pueden gatear en la hierba.",
+        "Il cucciolo può correre sul prato.",
+        "I piccoli possono gattonare sull’erba.",
+        "Os pequenos podem gatinhar aqui.",
+        "O cachorrinho pode deitar-se na relva.",
+        "Je puppy kan op het gras spelen.",
+        "De kleintjes kunnen over het gazon kruipen.",
+        "Szczeniak może biegać po trawniku.",
+        "Maluchy mogą raczkować po trawie."
+    ]
+
     /// Jede Stelle, an der ein Text der KI ankommen kann.
     private let fields: [(name: String, set: (inout LawnAnalysis, String) -> Void)] = [
         ("Überschrift", { $0.headline = $1 }), ("Notiz", { $0.note = $1 }), ("Nicht im Foto", { $0.notFromPhoto = [$1] }),
@@ -294,6 +327,7 @@ final class SicherheitTests: XCTestCase {
         ("Name", { if !$0.weeds.isEmpty { $0.weeds[0].name = $1 } }), ("Botanisch", { if !$0.weeds.isEmpty { $0.weeds[0].botanical = $1 } }),
         ("Zeigerwert", { if !$0.weeds.isEmpty { $0.weeds[0].indicator = $1 } }),
         ("Lösung", { if !$0.weeds.isEmpty { $0.weeds[0].solutions = [WeedSolution(method: "by_hand", step: $1)] } }),
+        ("Ort", { $0.place = $1 }),
         ("Kennungen", { text, value in
             if !text.weeds.isEmpty {
                 text.weeds[0].signs = [value]
@@ -318,15 +352,15 @@ final class SicherheitTests: XCTestCase {
             texts += [weed.name, weed.botanical, weed.confidence, weed.spread, weed.indicator, weed.look ?? "", weed.lead?.text ?? ""]
             texts += weed.soil + weed.steps.map(\.text) + weed.solutions.map(\.step)
         }
-        texts += [FindingText.make(shown, date: now, spot: "")] + book.resultNotes(shown, task: book.step?.task)
+        texts += [FindingText.make(shown, date: now, spot: "", context: book.context(shown, date: now))] + book.resultNotes(shown, task: book.step?.task)
         if let task = book.step?.task { texts += book.notes(task) }
         // Diese festen Warnungen der App enthalten einen der geprüften Sätze („Kinder und Tiere fernhalten“) und sollen dastehen.
         let own = ["safety.toxic", "safety.possible", "safety.fungus", "safety.dig"].map { T($0) }
         return own.reduce(texts.joined(separator: "\n")) { $0.replacingOccurrences(of: $1, with: "") }.lowercased()
     }
 
-    /// 61 Sätze der Nachprüfung an jeder Stelle, mit und ohne Punkt am Ende: Bei einer Pflanze oder einem Pilz erscheint keiner,
-    /// ohne Pflanze keine Entwarnung und keine Warnung.
+    /// 61 Sätze der Nachprüfung und die gezielten aus der dritten an jeder Stelle, mit und ohne Punkt am Ende: Es erscheint keiner,
+    /// weder mit Pflanze oder Pilz noch ohne.
     func testNoFreeSentenceReachesTheUser() {
         let now = day(2027, 5, 10)
         let plants = [("bekannt", finding(weeds: [weed("Weißklee", "Trifolium repens")])), ("unbekannt", finding(weeds: [weed("Blaublume", "Caerulea ignota")])),
@@ -336,12 +370,12 @@ final class SicherheitTests: XCTestCase {
         var shown = 0, places = 0
         // Gleicher Befund, gleiche Texte: jeden aufgeräumten Befund nur einmal aufbauen.
         var built: [(finding: LawnAnalysis, texts: String)] = []
-        for (group, texts) in [("E", foundClears), ("W", foundWarnings), ("N", foundNeutral)] {
+        for texts in [foundClears, foundWarnings, foundNeutral, foundTargeted] {
             for text in texts {
                 let bare = text.trimmingCharacters(in: CharacterSet(charactersIn: ".")).lowercased()
                 for field in fields {
                     for (value, bases) in [(text, plants), (String(text.dropLast()), Array(plants.prefix(2)))] {
-                        for (kind, base) in bases + (group == "N" ? [] : [("ohne Pflanze", lawn)]) {
+                        for (kind, base) in bases + [("ohne Pflanze", lawn)] {
                             var analysis = base
                             field.set(&analysis, value)
                             places += 1
@@ -358,7 +392,7 @@ final class SicherheitTests: XCTestCase {
             }
         }
         XCTAssertEqual(shown, 0)
-        XCTAssertEqual(places, (61 * 6 + 52 * 2) * fields.count)
+        XCTAssertEqual(places, (61 + foundTargeted.count) * 8 * fields.count)
     }
 
     func testFreeTextInNamesAndFieldsStaysOutOfTheSharedPlanToo() {
@@ -413,7 +447,7 @@ final class SicherheitTests: XCTestCase {
         found.signs = ["acid", "xyz", "moist", "dry"]
         found.measures = ["mow_higher", "dig_out", "overseed", "dig_out", "xyz"]
         XCTAssertEqual(found.checked.soil, [T("sign.acid"), T("sign.moist")])
-        XCTAssertEqual(found.checked.steps.map(\.text), [T("measure.overseed"), T("measure.dig_out"), T("measure.mow_higher")])
+        XCTAssertEqual(found.checked.steps.map(\.text), [T("measure.dig_out"), T("measure.overseed"), T("measure.mow_higher")], "Erst ausstechen, dann nachsäen")
         XCTAssertEqual(weed("Blaublume").checked.steps.map(\.text), [T("measure.dig_out")])
     }
 
@@ -444,11 +478,11 @@ final class SicherheitTests: XCTestCase {
         XCTAssertEqual(once.headline, T("finding.plants", T("problem.moss"), T("plant.clover")))
     }
 
-    // MARK: R1 Über Gift ist nichts bekannt
+    // MARK: R1 Die App weiß nicht, ob sie giftig ist
 
     func testUnknownToxicityIsSaidEverywhere() throws {
         let analysis = finding(kind: "moss", title: "Moos", weeds: [weed("Blaublume", "Caerulea ignota")]).cleaned
-        let book = book([analysis], now: day(2027, 9, 10)), line = T("safety.found.unknown", "Blaublume")
+        let book = book([analysis], now: day(2027, 9, 10)), line = T("safety.found.unknown", "Caerulea ignota")
         XCTAssertEqual(PlantWarning.unknown.text, T("safety.unknown"))
         XCTAssertEqual(book.resultNotes(analysis, task: nil), [line], "Ohne Rat zum Ausstechen")
         XCTAssertTrue(book.resultNotes(analysis, task: book.step?.task).contains(line))
@@ -460,13 +494,14 @@ final class SicherheitTests: XCTestCase {
 
     // MARK: R2 Menge im Tagebuch, R3 zweite Düngung, N4 Frage nach dem Gehalt
 
-    func testDiaryAmountCountsAndUnknownIsHigh() throws {
+    func testDiaryAmountCountsAndUnknownIsEstimated() throws {
         let now = day(2027, 6, 10)
         func extra(_ entry: DiaryEntry) -> Double {
             LawnBook(checks: [], marks: [], entries: [entry], profile: LawnProfile(answers: OnboardingAnswers(values: [:])), now: now, southern: false,
                      calendar: calendar).feed.extra
         }
-        XCTAssertEqual(extra(DiaryEntry(kind: .feed, date: day(2027, 5, 10), note: "")), 10, "Ohne Angabe vorsichtig hoch")
+        XCTAssertEqual(extra(DiaryEntry(kind: .feed, date: day(2027, 5, 10), note: "")), 7, "Ohne Angabe eine übliche Gabe")
+        XCTAssertEqual(extra(DiaryEntry(kind: .feed, date: day(2027, 5, 10), note: "", nitrogen: 3)), 3, "Eingetragen gilt genau")
         XCTAssertEqual(extra(DiaryEntry(kind: .feed, date: day(2027, 5, 10), note: "", nitrogen: 6)), 6)
         XCTAssertEqual(extra(DiaryEntry(kind: .feed, date: day(2027, 5, 10), note: "", nitrogen: 14)), 14)
         XCTAssertEqual(DiaryEntry(kind: .mow, date: now, note: "", nitrogen: 6).nitrogen, 0)
@@ -493,9 +528,10 @@ final class SicherheitTests: XCTestCase {
             return LawnBook(checks: checks, marks: [], entries: [], profile: LawnProfile(answers: OnboardingAnswers(values: [:])), now: day(2027, 9, 10),
                             southern: false, calendar: calendar)
         }
-        XCTAssertEqual(book(false).feed.extra, 10, "Ohne Bestätigung eine Düngung")
-        XCTAssertEqual(book(true).feed.extra, 20, "Bestätigt: zwei")
-        XCTAssertNil(book(true).feedPlan(.autumn))
+        XCTAssertEqual(book(false).feed.extra, 7, "Ohne Bestätigung eine Düngung")
+        XCTAssertEqual(book(true).feed.extra, 14, "Bestätigt: zwei")
+        XCTAssertGreaterThan(book(true).feed.dose(.autumn)?.grams ?? 0, 0, "Zwei übliche Düngungen lassen auf sonnigem Rasen Platz für den Herbst")
+        XCTAssertLessThan(book(true).feed.dose(.autumn)?.nitrogen ?? 99, 6.0001)
         // Gefragt wird nur, wenn kurz vorher schon eine bekannt ist.
         XCTAssertEqual(book(false).feedingBefore(day(2027, 6, 15)), day(2027, 5, 20))
         XCTAssertNil(book(false).feedingBefore(day(2027, 5, 20)))
@@ -524,14 +560,19 @@ final class SicherheitTests: XCTestCase {
         let book = book(marks: [mark], fed: [day(2027, 5, 1), day(2027, 7, 20)], shade, now: day(2027, 9, 10))
         for slot in [FeedSlot.summer, .autumn] { XCTAssertNil(book.feedPlan(slot), slot.rawValue) }
         XCTAssertEqual(book.feed.dose(.spring)?.grams, 11, "Gegeben bleibt gegeben, es wird nicht rückwirkend gekürzt")
-        XCTAssertTrue(book.sharedPlan(wholeLawn: true).contains(FeedBlock.yearLimit.text))
-        XCTAssertFalse(book.reminders(calendar: calendar).contains { $0.titleKey == "care.feed_autumn" })
+        // Mit bekannten Mengen ist Schluss, ohne Angabe fragt die App nach der Menge.
+        XCTAssertTrue(book.sharedPlan(wholeLawn: true).contains(FeedBlock.estimated(2).text))
+        let known = LawnBook(checks: [], marks: [mark], entries: [day(2027, 5, 1), day(2027, 7, 20)].map { DiaryEntry(kind: .feed, date: $0, note: "", nitrogen: 5) },
+                             profile: LawnProfile(answers: OnboardingAnswers(values: shade)), now: day(2027, 9, 10), southern: false, calendar: calendar)
+        for slot in [FeedSlot.summer, .autumn] { XCTAssertNil(known.feedPlan(slot), slot.rawValue) }
+        XCTAssertTrue(known.sharedPlan(wholeLawn: true).contains(FeedBlock.yearLimit.text))
+        XCTAssertFalse(known.reminders(calendar: calendar).contains { $0.titleKey == "care.feed_autumn" })
     }
 
     func testFeedingsOfTheLastTwelveMonthsCountAcrossNewYear() {
         let shade = ["sun": "shady"]
         let old = [day(2026, 9, 20), day(2026, 11, 5)]
-        XCTAssertNil(book(fed: old, shade, now: day(2027, 4, 10)).feedPlan(.spring), "10 g im Herbst: im April ist die Grenze noch erreicht")
+        XCTAssertNil(book(fed: old, shade, now: day(2027, 4, 10)).feedPlan(.spring), "Zwei Düngungen im Herbst: im April ist die Grenze noch erreicht")
         XCTAssertNotNil(book(fed: [day(2026, 3, 1), day(2026, 3, 20)], shade, now: day(2027, 4, 10)).feedPlan(.spring), "Älter als ein Jahr zählt nicht mehr")
     }
 
@@ -584,7 +625,7 @@ final class SicherheitTests: XCTestCase {
             let open = year.doses.filter { dose in !events.contains { $0.slot == dose.slot } }
             for dose in open where dose.grams > 0 {
                 let at = due[dose.slot] ?? now, start = at - 365 * 86_400
-                let given = events.filter { $0.date > start }.map { $0.isOwn && $0.nitrogen <= 0 ? 10 : max($0.nitrogen, 5) }.reduce(0, +)
+                let given = events.filter { $0.date > start }.map { $0.isOwn ? ($0.nitrogen > 0 ? $0.nitrogen : 7) : max($0.nitrogen, 5) }.reduce(0, +)
                 let planned = open.filter { (due[$0.slot] ?? now) <= at }.map(\.nitrogen).reduce(0, +)
                 XCTAssertLessThanOrEqual(given + planned, limit + 0.0001)
                 XCTAssertLessThanOrEqual(dose.nitrogen, Nitrogen.perDose(organic: dose.isOrganic) + 0.0001)
@@ -627,7 +668,7 @@ final class SicherheitTests: XCTestCase {
                       "Doença fúngica", "Schimmelziekte", "Choroba grzybowa"] {
             let sick = finding(kind: "fungus", title: title, cause: "Feuchtigkeit").cleaned
             XCTAssertFalse(sick.showsFungus, title)
-            XCTAssertEqual(sick.problems[0].title, title)
+            XCTAssertEqual(sick.problems[0].title, T("problem.disease"), title)
             // Steht eine Pflanze daneben, schreibt die App auch diesen Titel, und die Krankheit bleibt eine.
             let both = finding(kind: "fungus", title: title, cause: "Feuchtigkeit", weeds: [weed("Kraut")]).cleaned
             XCTAssertEqual(both.problems[0].title, T("problem.disease"), title)

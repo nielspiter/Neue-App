@@ -37,6 +37,12 @@ struct LawnBook {
     /// Letztes Rasenfoto (kein Unkraut).
     let latest: LawnCheck?
     let feed: FeedYear
+    /// Dasselbe ohne die Düngungen, deren Menge nur geschätzt ist.
+    private let feedKnown: FeedYear
+    /// Düngungen der letzten zwölf Monate ohne Mengenangabe, neueste zuerst.
+    let estimates: [FeedEstimate]
+    /// Was laut Haken und Tagebuch wann gemacht wurde.
+    let work: [(kind: DiaryKind, date: Date)]
     /// Tage aller Düngungen, auch der gemeldeten.
     let feedDates: [Date]
     /// Letzte Düngung, die noch wirkt.
@@ -68,9 +74,12 @@ struct LawnBook {
         // Düngungen: Haken, Tagebuch und die Antwort „frisch gedüngt“, auch auf älteren Fotos derselben Stelle.
         let plain = CareCalendar.tasks(profile: profile, problems: [], southern: southern)
         let marked = marks.compactMap { mark in FeedLog.date(of: mark, tasks: plain, calendar: calendar) }
-        let logged = entries.filter { $0.kind == .feed }.map { FeedEvent(date: $0.date, nitrogen: $0.nitrogen, isOwn: true) }
+        let logged = entries.filter { $0.kind == .feed }.map { FeedEvent(date: $0.date, nitrogen: $0.nitrogen, isOwn: true, entryID: $0.id) }
         let said = lawn.filter { $0.answer == .fed }.map { FeedReport(date: $0.date, isAgain: $0.fedAgain) }
         feedDates = marked + logged.map(\.date) + said.map(\.date)
+        let kinds: [String: DiaryKind] = ["overseed": .seed, "first_mow": .mow, "last_mow": .mow, "water": .water]
+        work = marked.map { (kind: .feed, date: $0) } + marks.compactMap { mark in kinds[CareMark.taskID(of: mark.key)].map { (kind: $0, date: mark.date) } }
+            + entries.map { (kind: $0.kind, date: $0.date) }
         let recent = FeedBlock.recent(feedDates, now: now, calendar: calendar)
         recentFeed = recent
 
@@ -113,7 +122,11 @@ struct LawnBook {
                 due[slot] = next
             }
         }
-        feed = FeedYear.make(limit: Nitrogen.perYear(profile.use, sun: profile.sun), packs: FeedPacks.packs, events: events, due: due, now: now)
+        let limit = Nitrogen.perYear(profile.use, sun: profile.sun), packs = FeedPacks.packs
+        feed = FeedYear.make(limit: limit, packs: packs, events: events, due: due, now: now)
+        feedKnown = FeedYear.make(limit: limit, packs: packs, events: events, due: due, now: now, countsEstimates: false)
+        estimates = events.filter { $0.isEstimated && $0.date > now - FeedYear.window }.sorted { $0.date > $1.date }
+            .map { FeedEstimate(date: $0.date, entryID: $0.entryID) }
         // Giftige und unsichere Pflanzen aus allen Befunden des letzten Jahres, auch aus Fotos eines einzelnen Unkrauts.
         plants = checks.filter { now.timeIntervalSince($0.date) < Double(Self.findingDays) * 86_400 }.sorted { $0.date > $1.date }
             .flatMap { $0.analysis?.weeds ?? [] }.filter(\.needsCare)
@@ -127,7 +140,14 @@ struct LawnBook {
 
     func agenda(_ wanted: Int) -> MonthAgenda {
         MonthAgenda.make(month: wanted, year: year, tasks: tasks, marks: markKeys, preferred: wanted == month ? step?.task.id : nil,
-                         blocked: wanted == month ? Set(tasks.filter { block($0) != nil }.map(\.id)) : [])
+                         blocked: wanted == month ? Set(tasks.filter { isBlocked($0) }.map(\.id)) : [])
+    }
+
+    /// Fehlt nur eine Menge, bleibt das Düngen dran: Die App fragt danach.
+    private func isBlocked(_ task: CareTask) -> Bool {
+        guard let block = block(task) else { return false }
+        if case .estimated = block { return false }
+        return true
     }
 
     /// Gemähter Anteil je Monatsbahn dieses Jahres.
@@ -213,7 +233,13 @@ struct LawnBook {
             if findings.contains(where: { $0.isFresh && $0.diagnosis.kinds.contains("drought") }) { return .dry }
             if let recentFeed { return recentFeed }
         }
-        return (feed.dose(slot)?.grams ?? 0) > 0 ? nil : .yearLimit
+        return limit(slot)
+    }
+
+    /// Reicht das Jahr für diese Gabe noch? Eine geschätzte Menge allein sperrt nicht, sie fragt nach.
+    func limit(_ slot: FeedSlot) -> FeedBlock? {
+        if (feed.dose(slot)?.grams ?? 0) > 0 { return nil }
+        return !estimates.isEmpty && (feedKnown.dose(slot)?.grams ?? 0) > 0 ? .estimated(estimates.count) : .yearLimit
     }
 
     func plan(_ task: CareTask, wholeLawn: Bool) -> StepPlan? {
@@ -236,12 +262,26 @@ struct LawnBook {
         return slot
     }
 
+    /// Was unter einer Arbeit steht. Solange nach der Packung gefragt wird, keine Menge, und der Ring führt zur Frage statt abzuhaken.
+    func line(_ step: WorkStep, wholeLawn: Bool) -> (asks: Bool, plan: StepPlan?, notes: [String]) {
+        guard step.prep == nil else { return (false, nil, []) }
+        // Fehlt die Menge früherer Düngungen, steht statt der Gabe die Nachfrage da; eintragen lässt sie sich auf der Seite des Schritts.
+        if !step.isDone, let block = block(step.task), case .estimated = block { return (true, nil, [block.text]) }
+        let asks = !step.isDone && asksPack(step.task) != nil
+        return (asks, asks ? nil : plan(step.task, wholeLawn: wholeLawn), step.isDone ? [] : notes(step.task, showsAmount: !asks))
+    }
+
     /// Beim Abhaken gemerkt: der Stickstoff, den die App gerade rät.
     func nitrogen(_ task: CareTask) -> Double { task.feedSlot.flatMap { feed.dose($0) }?.nitrogen ?? 0 }
 
     /// Die letzte bekannte Düngung in den sechs Wochen vor diesem Tag. Dann fragt die App, ob noch einmal gedüngt wurde.
     func feedingBefore(_ date: Date) -> Date? {
         feedDates.filter { $0 < date - 43_200 && $0 > date - Double(Nitrogen.pauseDays) * 86_400 }.max()
+    }
+
+    /// Jahreszeit und Tagebuch zu einem Befund, als feste Sätze der App.
+    func context(_ analysis: LawnAnalysis, date: Date, calendar: Calendar = .current) -> [String] {
+        FindingContext.lines(analysis, date: date, southern: southern, work: work, calendar: calendar)
     }
 
     // MARK: Hinweise am Schritt
@@ -263,15 +303,18 @@ struct LawnBook {
     /// Der Jahresplan zum Teilen, mit denselben Hinweisen.
     func sharedPlan(wholeLawn: Bool) -> String {
         PlanText.make(tasks: tasks, profile: profile, year: year, notes: { task in
-            guard let slot = task.feedSlot, feedPlan(slot) == nil else { return notes(task) }
-            return [FeedBlock.yearLimit.text]
+            guard let slot = task.feedSlot, let limit = limit(slot) else { return notes(task) }
+            return [limit.text]
         }, plan: { task in task.feedSlot.map { feedPlan($0) } ?? plan(task, wholeLawn: wholeLawn) })
     }
 
-    /// Mitteilungen; ans Düngen erinnert die App nicht, solange die Grenze erreicht ist.
+    /// Mitteilungen; ans Düngen erinnert die App nicht, solange die Grenze erreicht ist. Ist die Menge nur geschätzt, sagt die Mitteilung das.
     func reminders(calendar: Calendar = .current) -> [CareReminders.Planned] {
-        CareReminders.plan(tasks.filter { task in task.feedSlot.map { feedPlan($0) != nil } ?? true }, done: markKeys, after: now, calendar: calendar,
-                           notes: { notes($0, showsAmount: false) })
+        CareReminders.plan(tasks.filter { task in task.feedSlot.map { limit($0) != .yearLimit } ?? true }, done: markKeys, after: now, calendar: calendar,
+                           notes: { task in
+            guard let slot = task.feedSlot, let limit = limit(slot) else { return notes(task, showsAmount: false) }
+            return [limit.text]
+        })
     }
 
     /// Die Gabe, die jetzt oder als Nächstes dran ist.
@@ -358,7 +401,7 @@ enum FeedLog {
             }
             let key = DiaryWork.markKey(.feed, date: entry.date, tasks: tasks, calendar: calendar)
             let isNew = key.map { used.insert($0).inserted } ?? false
-            result.append(FeedEvent(date: entry.date, nitrogen: entry.nitrogen, isOwn: true, slot: isNew ? key.flatMap { season[$0] } : nil))
+            result.append(FeedEvent(date: entry.date, nitrogen: entry.nitrogen, isOwn: true, slot: isNew ? key.flatMap { season[$0] } : nil, entryID: entry.entryID))
         }
         let before = Double(Nitrogen.pauseDays) * 86_400
         for report in said.sorted(by: { $0.date < $1.date }) {

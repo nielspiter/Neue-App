@@ -46,6 +46,7 @@ struct CheckResultView: View {
 
     // MARK: Brauchbares Foto
 
+    private var photoDate: Date { saved?.date ?? Heute.now }
     private var book: LawnBook { LawnBook(checks: checks, marks: marks, entries: entries, stand: stand) }
 
     private var usable: some View {
@@ -55,7 +56,7 @@ struct CheckResultView: View {
             HStack {
                 RoundButton(symbol: "xmark", label: T("common.close"), onPhoto: true) { onDone(nil) }
                 Spacer()
-                ShareLink(item: FindingText.make(analysis, date: saved?.date ?? Heute.now, spot: spot)) {
+                ShareLink(item: FindingText.make(analysis, date: photoDate, spot: spot, context: book.context(analysis, date: photoDate))) {
                     RoundIcon(symbol: "square.and.arrow.up", onPhoto: true)
                 }
                 .buttonStyle(.plain)
@@ -90,7 +91,8 @@ struct CheckResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isDemo && !DemoPhoto.isSeeded { DemoPill().padding(.bottom, 10) }
                     FindingBody(analysis: analysis, isWeed: isWeed, help: help, checkID: saved?.id,
-                                notice: HelpNow.notice(analysis, answer: answer, book: book), answer: answer, onAnswer: setAnswer, again: again,
+                                notice: HelpNow.notice(analysis, answer: answer, book: book), estimates: HelpNow.estimates(analysis, answer: answer, book: book),
+                                context: book.context(analysis, date: photoDate), answer: answer, onAnswer: setAnswer, again: again,
                                 action: typeSize.isAccessibilitySize ? AnyView(mainButton(help)) : nil)
                     more.padding(.top, 24)
                 }
@@ -296,9 +298,21 @@ struct HelpNow {
     static func notice(_ analysis: LawnAnalysis, answer: SpotAnswer?, book: LawnBook) -> String? {
         let diagnosis = Diagnosis.make(analysis, answer: answer, recentlyFed: book.recentFeed != nil)
         if diagnosis.kinds.contains("fed") { return book.recentFeed?.text ?? T("feed.block.said") }
-        guard !diagnosis.asks, let step = MainStep.make(analysis: analysis, profile: book.profile, month: book.month, southern: book.southern,
-                                                        answer: answer, recentlyFed: book.recentFeed != nil) else { return nil }
-        return book.block(step.task)?.text
+        return block(analysis, answer: answer, book: book)?.text
+    }
+
+    /// Düngungen ohne Menge, wenn allein ihre Schätzung den Schritt aufhält; dann steht unter dem Hinweis der Knopf zum Nachtragen.
+    static func estimates(_ analysis: LawnAnalysis, answer: SpotAnswer?, book: LawnBook) -> [FeedEstimate] {
+        guard case .estimated? = block(analysis, answer: answer, book: book) else { return [] }
+        return book.estimates
+    }
+
+    private static func block(_ analysis: LawnAnalysis, answer: SpotAnswer?, book: LawnBook) -> FeedBlock? {
+        let diagnosis = Diagnosis.make(analysis, answer: answer, recentlyFed: book.recentFeed != nil)
+        guard !diagnosis.asks, !diagnosis.kinds.contains("fed"),
+              let step = MainStep.make(analysis: analysis, profile: book.profile, month: book.month, southern: book.southern,
+                                       answer: answer, recentlyFed: book.recentFeed != nil) else { return nil }
+        return book.block(step.task)
     }
 }
 
@@ -359,6 +373,10 @@ struct FindingBody: View {
     let checkID: UUID?
     /// Warum gerade nicht gedüngt wird.
     var notice: String?
+    /// Düngungen, deren Menge fehlt und den Hinweis auslöst.
+    var estimates: [FeedEstimate] = []
+    /// Jahreszeit und Tagebuch zu diesem Befund.
+    var context: [String] = []
     var answer: SpotAnswer?
     var onAnswer: (SpotAnswer?) -> Void = { _ in }
     var again: FedAgain?
@@ -376,6 +394,7 @@ struct FindingBody: View {
                 weeds
             } else {
                 cause
+                ForEach(context, id: \.self) { line in mute(line).padding(.top, 8) }
                 detailsRow
                 if analysis.showsFungus { PlantNotes(warning: .fungus).padding(.top, 14) }
                 // Mit Rat steht der Hinweis direkt am Schritt, sonst hier.
@@ -452,6 +471,7 @@ struct FindingBody: View {
             } else if let notice {
                 SectionTitle(T("finding.now"))
                 Text(notice).font(.body).foregroundStyle(Rasen.ink).fixedSize(horizontal: false, vertical: true)
+                FeedEstimateButton(estimates: estimates).padding(.top, 8)
                 if let cause = Advice.topCause(analysis), !cause.check.isEmpty { mute(cause.check).padding(.top, 6) }
             } else if analysis.traits.allGood {
                 SectionTitle(T("finding.now"))
@@ -595,7 +615,7 @@ struct CheckDetailView: View {
         .toolbar {
             if let analysis = check.analysis {
                 ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: FindingText.make(analysis, date: check.date, spot: check.spot)) {
+                    ShareLink(item: FindingText.make(analysis, date: check.date, spot: check.spot, context: book.context(analysis, date: check.date))) {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .accessibilityLabel(T("share.finding.button"))
@@ -603,6 +623,8 @@ struct CheckDetailView: View {
             }
         }
     }
+
+    private var book: LawnBook { LawnBook(checks: checks, marks: marks, entries: entries, stand: stand) }
 
     private func again(_ book: LawnBook) -> FedAgain? {
         guard check.answer == .fed, let since = book.feedingBefore(check.date) else { return nil }
@@ -613,10 +635,12 @@ struct CheckDetailView: View {
     }
 
     @ViewBuilder private func content(_ analysis: LawnAnalysis) -> some View {
-        let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
+        let book = self.book
         let help = HelpNow.make(analysis, spot: check.spot, answer: check.answer, book: book, isFresh: book.isFresh(check))
         FindingBody(analysis: analysis, isWeed: !check.countsForTraits, help: help, checkID: check.id,
-                    notice: HelpNow.notice(analysis, answer: check.answer, book: book), answer: check.answer, onAnswer: { new in
+                    notice: HelpNow.notice(analysis, answer: check.answer, book: book),
+                    estimates: HelpNow.estimates(analysis, answer: check.answer, book: book),
+                    context: book.context(analysis, date: check.date), answer: check.answer, onAnswer: { new in
                         check.answerRaw = new?.rawValue ?? ""
                         try? context.save()
                     }, again: again(book))

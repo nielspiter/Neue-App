@@ -37,6 +37,7 @@ struct CareCalendarView: View {
         .onAppear {
             // Nur für Bildschirmfotos (`-shotCalc YES`, `-shotMaterial lime`, `-shotYear YES`, `-shotDiary YES`, `-shotMonth 4`, `-shotLane 4`).
             let defaults = UserDefaults.standard
+            if defaults.bool(forKey: "shotFeedEntry") { addingEntry = true }
             if path.isEmpty, defaults.bool(forKey: "shotDiary") { path = [.diary] }
             if path.isEmpty, defaults.bool(forKey: "shotYear") { path = [.year] }
             if lane == nil, (1...12).contains(defaults.integer(forKey: "shotLane")) { lane = defaults.integer(forKey: "shotLane") }
@@ -445,9 +446,11 @@ struct CalculatorView: View {
             Hairline()
             FeedSettings(dose: dose, year: book.feed).padding(.vertical, 12)
         } else {
-            Text(FeedBlock.yearLimit.text).font(.body).foregroundStyle(Rasen.ink)
+            let limit = book.limit(slot) ?? .yearLimit
+            Text(limit.text).font(.body).foregroundStyle(Rasen.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 12)
+            if case .estimated = limit { FeedEstimateButton(estimates: book.estimates).padding(.bottom, 12) }
         }
     }
 

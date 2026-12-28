@@ -77,11 +77,10 @@ struct DiaryEntrySheet: View {
     @State private var kind: DiaryKind = .mow
     @State private var date: Date = Heute.now
     @State private var note: String = ""
-    @State private var knowsAmount = false
-    @State private var percent: Double = 20
-    @State private var grams: Double = 25
+    @State private var knowsAmount = true
+    @State private var amount = FeedAmount()
 
-    private var nitrogen: Double { kind == .feed && knowsAmount ? grams * percent / 100 : 0 }
+    private var nitrogen: Double { kind == .feed && knowsAmount ? amount.nitrogen : 0 }
 
     var body: some View {
         NavigationStack {
@@ -98,7 +97,7 @@ struct DiaryEntrySheet: View {
                 } footer: {
                     Text(T("diary.footer"))
                 }
-                if kind == .feed { amount }
+                if kind == .feed { amountSection }
             }
             .navigationTitle(T("diary.add"))
             .navigationBarTitleDisplayMode(.inline)
@@ -115,21 +114,113 @@ struct DiaryEntrySheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .onAppear {
+            #if DEBUG
+            // Nur für Bildschirmfotos (`-shotFeedEntry YES`).
+            if UserDefaults.standard.bool(forKey: "shotFeedEntry") { kind = .feed }
+            #endif
+        }
+        .onChange(of: kind) { _, new in
+            // Vorbelegt mit der eigenen Packung, sonst mit einer üblichen Menge.
+            if new == .feed { amount = FeedAmount.start(date, packs: FeedPacks.packs, southern: Hemisphere.isSouthern()) }
+        }
     }
 
-    /// Gehalt und Menge zählen für die Jahresgrenze; ohne Angabe rechnet die App vorsichtig hoch.
-    private var amount: some View {
+    /// Gehalt und Menge zählen für die Jahresgrenze; ohne Angabe schätzt die App eine übliche Gabe.
+    private var amountSection: some View {
         Section {
             Toggle(T("diary.feed.knows"), isOn: $knowsAmount)
                 .accessibilityIdentifier("diary.feed.knows")
             if knowsAmount {
-                Stepper(T("feed.percent", Int(percent)), value: $percent, in: Nitrogen.percentRange, step: 1)
-                Stepper(T("plan.per.grams", Int(grams)), value: $grams, in: 5...300, step: 5)
+                FeedAmountFields(amount: $amount)
             }
         } footer: {
             Text(knowsAmount ? T("feed.nitrogen", FeedSettings.number(nitrogen)).capitalizedFirst
                  : T("diary.feed.unknown", FeedSettings.number(FeedEvent.unknown)))
         }
+    }
+}
+
+/// Gehalt der Packung und Menge je m².
+struct FeedAmountFields: View {
+    @Binding var amount: FeedAmount
+
+    var body: some View {
+        Stepper(T("feed.percent", Int(amount.percent)), value: $amount.percent, in: Nitrogen.percentRange, step: 1)
+        Stepper(T("plan.per.grams", Int(amount.grams)), value: $amount.grams, in: 5...300, step: 5)
+    }
+}
+
+/// Knopf unter der Nachfrage: fehlende Mengen nachtragen.
+struct FeedEstimateButton: View {
+    let estimates: [FeedEstimate]
+    @State private var isOpen = false
+
+    var body: some View {
+        if !estimates.isEmpty {
+            Button { isOpen = true } label: { Text(T("diary.feed.knows")) }
+                .buttonStyle(PillStyle(kind: .soft, height: 48))
+                .accessibilityIdentifier("feed.estimate")
+                .sheet(isPresented: $isOpen) { FeedEstimateSheet(estimates: estimates) }
+        }
+    }
+}
+
+/// Trägt zu Düngungen ohne Menge den Gehalt und die Menge nach. Sie stehen danach mit Menge im Tagebuch.
+struct FeedEstimateSheet: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query private var entries: [DiaryEntry]
+    let estimates: [FeedEstimate]
+    @State private var amounts: [String: FeedAmount]
+
+    init(estimates: [FeedEstimate]) {
+        self.estimates = estimates
+        let packs = FeedPacks.packs, southern = Hemisphere.isSouthern()
+        _amounts = State(initialValue: Dictionary(estimates.map { ($0.id, FeedAmount.start($0.date, packs: packs, southern: southern)) },
+                                                  uniquingKeysWith: { first, _ in first }))
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                ForEach(estimates) { item in
+                    Section {
+                        FeedAmountFields(amount: amount(item))
+                    } header: {
+                        Text(item.date.shortDay)
+                    } footer: {
+                        Text(T("feed.nitrogen", FeedSettings.number(amount(item).wrappedValue.nitrogen)).capitalizedFirst)
+                    }
+                }
+            }
+            .navigationTitle(T("diary.feed.knows"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save) }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func amount(_ item: FeedEstimate) -> Binding<FeedAmount> {
+        Binding(get: { amounts[item.id] ?? FeedAmount() }, set: { amounts[item.id] = $0 })
+    }
+
+    private func save() {
+        for item in estimates {
+            let nitrogen = amount(item).wrappedValue.nitrogen
+            if let id = item.entryID {
+                for entry in entries where entry.id == id { entry.nitrogen = nitrogen }
+            } else {
+                context.insert(DiaryEntry(kind: .feed, date: item.date, note: "", nitrogen: nitrogen))
+            }
+        }
+        try? context.save()
+        Stand.bump()
+        Haptics.success()
+        dismiss()
     }
 }
 
@@ -324,11 +415,12 @@ struct Backup: Codable, Equatable {
 
 /// Der Befund zum Weitergeben (Nachbar, Gärtner, Notiz). Ohne Foto, ohne Mengen, ohne Mittel.
 enum FindingText {
-    static func make(_ analysis: LawnAnalysis, date: Date, spot: String) -> String {
+    static func make(_ analysis: LawnAnalysis, date: Date, spot: String, context: [String] = []) -> String {
         var lines = [T("share.finding.title", date.shortDay)]
         if !spot.isEmpty { lines.append(T("share.finding.spot", spot)) }
         lines.append("")
         lines.append(analysis.headline)
+        lines += context
         for problem in analysis.problems {
             lines.append("")
             lines.append(problem.title.capitalizedFirst)

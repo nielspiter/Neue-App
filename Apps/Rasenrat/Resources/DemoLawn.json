@@ -10,6 +10,7 @@
     "moss": { "level": "weak", "reason": "Mehrere Moospolster im Schattenstreifen." },
     "weeds": { "level": "good", "reason": "Nur einzelne Pflänzchen am Zaun." }
   },
+  "place": "fence",
   "share_affected": "half",
   "problems": [
     {

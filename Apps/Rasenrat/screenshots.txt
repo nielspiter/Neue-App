@@ -124,6 +124,13 @@ gift-fr-ergebnis -shotStage 2 -seedDemo YES -shotToxic YES -shotScan YES -shotSm
 duenger-start -shotStage 2 -seedEmpty YES -shotDate 2027-04-14
 duenger-schritt -shotStage 2 -seedEmpty YES -shotStep feed_spring -shotDate 2027-04-14
 duenger-g-schritt -shotStage 2 -seedEmpty YES -shotStep feed_spring -shotDate 2027-04-14 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# schaetzung- = drei Düngungen ohne Menge: Die App fragt nach, statt zu sperren. eintrag- = Düngung ins Tagebuch, Menge vorbelegt.
+schaetzung-start -shotStage 2 -seedEmpty YES -shotFed YES -shotDate 2027-09-11
+schaetzung-schritt -shotStage 2 -seedEmpty YES -shotFed YES -shotStep feed_autumn -shotDate 2027-09-11
+schaetzung-g-schritt -shotStage 2 -seedEmpty YES -shotFed YES -shotStep feed_autumn -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+schaetzung-k-fr-schritt -shotStage 2 -seedEmpty YES -shotFed YES -shotStep feed_autumn -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
+eintrag-duenger -shotStage 2 -seedDemo YES -startTab calendar -shotFeedEntry YES -shotDate 2027-09-11
+eintrag-g-duenger -shotStage 2 -seedDemo YES -startTab calendar -shotFeedEntry YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 duenger-k-start -shotStage 2 -seedEmpty YES -shotSmall YES -shotDate 2027-04-14
 # s-<Sprache> = Start und Ergebnis in jeder weiteren Sprache; Französisch und Polnisch (lange Wörter) auch auf engen Seiten.
 s-en-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (en)

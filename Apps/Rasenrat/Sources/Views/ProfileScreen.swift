@@ -231,6 +231,10 @@ enum ScreenshotSupport {
         guard defaults.bool(forKey: "seedDemo") || defaults.bool(forKey: "seedEmpty") else { return }
         clear(context)
         if defaults.bool(forKey: "seedDemo"), let demo = sample() { DemoYear.insert(demo, into: context) }
+        // Drei Düngungen ohne Menge, für die Nachfrage im Herbst (`-shotFed YES`).
+        if defaults.bool(forKey: "shotFed") {
+            for days in [160.0, 105, 55] { context.insert(DiaryEntry(kind: .feed, date: Heute.now - days * 86_400, note: "")) }
+        }
         try? context.save()
         Stand.bump()
         Achievements.evaluate(context: context, badges: badges)

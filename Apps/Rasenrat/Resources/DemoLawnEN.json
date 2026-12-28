@@ -22,6 +22,7 @@
       "reason": "Only a few small plants by the fence."
     }
   },
+  "place": "fence",
   "share_affected": "half",
   "problems": [
     {

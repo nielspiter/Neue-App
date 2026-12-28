@@ -47,6 +47,7 @@ struct StepView: View {
                         Text(block.text).font(.body.weight(.semibold)).foregroundStyle(Rasen.warn)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 14)
+                        if case .estimated = block { FeedEstimateButton(estimates: book.estimates).padding(.top, 12) }
                     } else if let slot = asks(task, book) {
                         FeedQuestion(slot: slot).padding(.top, 14)
                     } else if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {

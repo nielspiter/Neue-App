@@ -100,11 +100,12 @@ final class RasenratTests: XCTestCase {
         XCTAssertFalse(cleaned.problems[0].causes.contains { $0.level == .lessLikely })
     }
 
-    func testNatureFirstOrdering() throws {
-        let cleaned = try demo().cleaned
-        XCTAssertEqual(cleaned.weeds[0].steps.map(\.method), [.natural, .byHand, .care])
-        let mixed = [WeedStep(text: "c", method: .care), WeedStep(text: "b", method: .byHand), WeedStep(text: "a", method: .natural)]
-        XCTAssertEqual(WeedMethod.ordered(mixed).map(\.method), [.natural, .byHand, .care])
+    /// Erst der eigene Rat zur Pflanze, dann in der Reihenfolge der Arbeit: entfernen, Boden vorbereiten, nachsäen, pflegen.
+    func testOwnAdviceComesFirstThenTheOrderOfWork() throws {
+        let clover = try demo().cleaned.weeds[0]
+        XCTAssertEqual(clover.steps.first?.text, clover.guide?.help)
+        XCTAssertEqual(Measure.inOrder([.mowHigher, .overseed, .feed, .digOut, .aerate]), [.digOut, .aerate, .overseed, .feed, .mowHigher])
+        for guide in PlantGuide.all { XCTAssertEqual(Measure.inOrder(guide.also).count, Set(guide.also).count, guide.id) }
     }
 
     func testNotALawnIsNotUsable() throws {

@@ -297,8 +297,8 @@ final class NachpruefungTests: XCTestCase {
         for name in ["Hexenring-Pilz", "Mushroom", "Champignon", "Seta", "Fungo", "Cogumelo", "Paddenstoel", "Grzyb"] {
             XCTAssertEqual(weed(name).warning, .fungus, name)
         }
-        XCTAssertEqual(weed("Borstenhirse", "Setaria viridis").warning, .unknown, "Gras ist kein Pilz")
-        XCTAssertEqual(weed("Weißklee", "Trifolium repens").warning, .unknown)
+        XCTAssertEqual(weed("Borstenhirse", "Setaria viridis").warning, .possible, "Gras ist kein Pilz")
+        XCTAssertEqual(weed("Weißklee", "Trifolium repens").warning, .possible)
         for warning in [PlantWarning.toxic, .possible, .fungus] {
             XCTAssertNotNil(warning.text)
             XCTAssertNotNil(warning.short)

@@ -78,6 +78,9 @@ enum PlantWords {
         " peut ", " puede", " puo ", " pode", " kan ", " moze", "vielleicht", " moglich", " possibl", " perhaps ", " maybe ", " wenn ", " roh "
     ]
 
+    /// „Weiß nicht, ob sie giftig ist“ ist keine Entwarnung.
+    private static let open = [" ob ", " if ", " whether ", " czy ", " sait pas si ", " sabe si ", " sa se ", " sabe se ", " weet niet of "]
+
     /// „Hat jemand davon gegessen: Notruf“ ist nie eine Entwarnung.
     private static let emergency = ["notruf", "giftzentr", "giftnot", "emergenc", "emergenz", "poison cent", "antipoison", "antiven", "antigif", "urgenc", "pogotow"]
 
@@ -158,11 +161,11 @@ enum PlantWords {
             let left = text.split(separator: " ").map(String.init)
             // „sans danger“, „non toxique“ und „nietrująca“ sind schon als Ganzes eine Entwarnung.
             let whole = harmless.filter(text.contains).flatMap { $0.split(separator: " ").map(String.init) }
-            return left.contains { negations.contains($0) && !whole.contains($0) } || has(text, doubt.filter { [" ob ", " if ", " whether ", " czy ", " roh "].contains($0) })
+            return left.contains { negations.contains($0) && !whole.contains($0) } || has(text, open + [" roh "])
                 ? .possible : .clear
         }
         let isDenied = isNegated(rest, isPoison ? poison : danger + bad)
-        if isDenied { return has(rest, [" ob ", " if ", " whether ", " czy "]) ? .possible : .clear }
+        if isDenied { return has(rest, open) ? .possible : .clear }
         return isPoison && !has(rest, doubt) ? .toxic : .possible
     }
 
@@ -174,48 +177,32 @@ enum PlantWords {
         return list[max(place - 5, 0)..<place].contains(where: negations.contains)
     }
 
-    // MARK: Was stehen bleiben darf
+    // MARK: Botanische Namen
 
-    /// Wörter für Gras, Boden, Licht und Wasser in den acht Sprachen. Ein freier Satz bleibt nur stehen, wenn er davon handelt.
-    private static let lawn = [
-        "rasen", " gras", "halm", "boden", " erde ", "moos", "schatt", "licht", "sonne", "fleck", " stell", " luck", "filz", "wurzel", "wasser", "trocken",
-        "feucht", "larven", " kalk", "unkraut", " grun", "sattgrun",
-        "lawn", "grass", " blade", " soil", " moss", " shade", " sun", " patch", " spot", " gap", "thatch", " root", " water", " dry", " moist", " weed", " grub", " green", " lime ",
-        " gazon", " herbe", " brin", " sol ", " terre ", " mousse", " ombre", " soleil", " lumiere", " tache", " zone", " trou", " feutre", " racine", " eau ", " vert", " chaul",
-        " cesped", " hierba", " suelo", " tierra", " musgo", " sombra", " luz ", " mancha", " zona", " hueco", " raices", " raiz", " agua", " verde", " cal ",
-        " prato", " erba", " terreno", " terra ", " muschio", " luce", " macchi", " vuot", " radic", " acqua", " sole ", " calce ",
-        " relva", " solo ", " falha", " humid",
-        " grond", " bodem", " aarde", " mos ", " schaduw", " zon ", " vlek", " plek", " gat", " wortel", " groen", " onkruid", " vilt",
-        " traw", " zdzbl", " gleb", " ziemi", " mech ", " mchu ", " cien", " slon", " swiatl", " plam", " miejsc", " luk", " korzen", " wod", " zielon", " wapn"
-    ]
+    /// Endungen lateinischer Artnamen.
+    private static let latinEndings = ["a", "e", "i", "us", "um", "is", "es", "os", "as", "ns", "on", "or", "er", "ix", "ax", "ex", "yx", "ys"]
+    /// „Planta amiga“ hat die Form eines botanischen Namens, ist aber keiner.
+    private static let notGenus: Set<String> = ["planta", "plante", "plantae", "pianta", "erba", "erbe", "herbe", "herba", "hierba", "erva", "relva", "flor", "fleur",
+        "fiore", "blume", "kleine", "roslina", "trawa", "mala", "maleza", "mauvaise", "infestante", "super", "bonne", "buona", "buena", "good", "weed", "herb"]
+    private static let ownGenera = Set((PlantGuide.all.flatMap(\.latin) + PlantSafety.toxicBotanical).compactMap { $0.split(separator: " ").first.map(String.init) })
 
-    /// Nur Sätze über Gras und Boden; keiner über Gift, Essbarkeit, Pilzarten, Kinder, Tiere oder Menschen.
-    static func lawnOnly(_ text: String) -> String {
-        let all = Sentences.split(text)
-        let kept = all.filter { isAboutLawn(plain($0)) && isQuiet($0, in: .lawn) }
-        return kept.count == all.count ? text : kept.joined(separator: " ")
+    /// „Stellaria media“, „Ranunculus spec.“, „Festuca rubra subsp. commutata“: Gattung groß, Art klein mit lateinischer Endung. Sonst leer.
+    /// Die Gattung allein gilt nur, wenn sie in den Listen der App steht.
+    static func botanicalName(_ given: String) -> String {
+        let text = cleanedName(given).text, words = text.split(separator: " ").map(String.init)
+        guard let genus = words.first, words.count <= 6, text.count <= 60, genus.count >= 3, genus.first?.isUppercase == true,
+              genus.dropFirst().allSatisfy({ $0.isLowercase || $0 == "-" }), !notGenus.contains(genus.lowercased()) else { return "" }
+        let isOwn = ownGenera.contains(genus.lowercased())
+        guard isOwn || verdict(text, in: .plant) == nil else { return "" }
+        let marks: Set<String> = ["subsp.", "ssp.", "var.", "×", "x", "L.", "agg.", "f.", "spec.", "sp.", "spp."]
+        let rest = Array(words.dropFirst())
+        guard rest.isEmpty ? isOwn : rest.allSatisfy({ word in marks.contains(word) || isEpithet(word) }) else { return "" }
+        guard rest.filter({ !marks.contains($0) }).count <= 1 || rest.contains(where: marks.contains) else { return "" }
+        return text
     }
 
-    private static func isAboutLawn(_ text: String) -> Bool { has(text, lawn) }
-
-    private static func isQuiet(_ text: String, in place: Place) -> Bool {
-        verdict(text, in: place) == nil && !has(plain(text), creatures) && !PlantSafety.namesMushroom(text)
-    }
-
-    /// Ein Name statt eines Satzes: kurz, ohne Satzende. Im Zweifel nimmt die App ihren eigenen.
-    static func isLabel(_ text: String, in place: Place) -> Bool {
-        let words = plain(text).split(separator: " ").count
-        guard (1...5).contains(words), text.count <= 45, !text.contains(where: { ".!?\n".contains($0) }) else { return false }
-        guard isQuiet(text, in: place) else { return false }
-        return place == .plant ? text.split(separator: " ").count <= 3 : words <= 3 || isAboutLawn(plain(text))
-    }
-
-    /// „Stellaria media“, „Ranunculus spec.“, „Festuca rubra subsp. commutata“: zwei Wörter, mehr nur mit einem Kürzel.
-    static func isBotanical(_ text: String) -> Bool {
-        let words = text.split(separator: " ")
-        guard (1...5).contains(words.count), text.count <= 60, !text.contains(where: { "!?,;:\n".contains($0) }) else { return false }
-        guard words.count <= 2 || words.contains(where: { ["subsp.", "ssp.", "var.", "×", "x", "L.", "agg.", "f."].contains(String($0)) }) else { return false }
-        return verdict(text, in: .plant) == nil
+    private static func isEpithet(_ word: String) -> Bool {
+        word.count >= 3 && word.allSatisfy { $0.isLowercase || $0 == "-" } && latinEndings.contains(where: word.hasSuffix)
     }
 
     // MARK: Aufräumen

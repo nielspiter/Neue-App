@@ -27,12 +27,12 @@ benutzen wollen oder dürfen.
 - **Hauptschritt:** Die Startseite nennt die Schritte des Befunds als zwei Zeilen zum Abhaken (leerer Kreis vor „Moos ausrechen“ und „Schattenrasen nachsäen“, die Menge erst beim zweiten); der Kalender nennt dieselben Arbeiten. Der zweite Haken hakt den Kalender-Schritt ab, der erste gilt bis zum nächsten Foto. Startseite, Ergebnis und Schritt-Seite nennen Aufgabe, Zeitfenster und Menge, gerechnet auf dem iPhone. Nachsäen gilt nur für die betroffenen Stellen (je Stelle eigene Fläche; beim ganzen Rasen aus dem Anteil im Foto geschätzt, ohne Befund 10 m² angenommen, einstellbar) oder auf Wunsch für den ganzen Rasen; bei zu wenig Licht heißt der Rat Schattenrasen, vorher Sonnenstunden zählen.
 - **Stellen-Verlauf:** Fotos einer Stelle zuordnen („Am Zaun“), Vorher und Jetzt nebeneinander, Merkmal-Verlauf.
   Nachkontrollen einer gespeicherten Stelle zählen nicht als Gratis-Auswertung und gehen auch, wenn diese verbraucht sind.
-- **Unkraut-Bestimmung** mit eigenem Wissen zu 44 häufigen Rasenpflanzen (`PlantGuide`, acht Sprachen): woran man sie erkennt, was sie über den Boden sagt, was hilft. Bei anderen Pflanzen wählt die KI nur Kennungen (`signs`, `measures`), die App schreibt feste Sätze. Reihenfolge: natürlich → von Hand → Pflege. Die Aussagen zu den Pflanzen sind noch fachlich gegenzulesen.
+- **Unkraut-Bestimmung** mit eigenem Wissen zu 44 häufigen Rasenpflanzen (`PlantGuide`, acht Sprachen): woran man sie erkennt, was sie über den Boden sagt, was hilft. Bei anderen Pflanzen wählt die KI nur Kennungen (`signs`, `measures`), die App schreibt feste Sätze. Der eigene Rat zur Pflanze steht immer zuerst, danach die Reihenfolge der Arbeit: entfernen, Boden vorbereiten, nachsäen, pflegen. Die Aussagen zu den Pflanzen sind noch fachlich gegenzulesen.
 - **Jahres-Pflegekalender** aus fester Tabelle (Stand 11/2026, „bitte selbst prüfen“), angepasst an Nutzung, Sonne,
   Klima (mild / durchschnittlich / rau), Probleme und Südhalbkugel; Haken und Erinnerungen je Zeitfenster (Nachsäen im Frühjahr hakt den Herbst nicht ab); Erinnerungen nur lokal; Plan als Text teilen.
 - **Düngen nur mit Grund:** Bei gelben oder braunen Stellen fragt die App kurz nach (trocken, Tier, frisch gedüngt, blass, weiß nicht). Dünger rät sie nur bei wahrscheinlichem Nährstoffmangel und nie bei Trockenheit, Tierurin oder in den sechs Wochen nach einer Düngung. Einträge im Tagebuch zählen wie Haken.
-- **Stickstoff statt Gramm:** Gehalt und Art der Packung einstellbar, Grenze je Gabe und für jede zwölf Monate; mehr lässt sich nicht wählen. Alles in den letzten zwölf Monaten Gedüngte zählt mit (Haken, Tagebuch, Antwort „frisch gedüngt“), je Düngung mindestens 5 g; die Menge einer abgehakten Gabe bleibt fest. Eine Düngung ohne die App zählt ohne Angabe 10 g; im Tagebuch lassen sich Gehalt und Menge eintragen. Zwei Meldungen am Foto zählen als eine Düngung, bis der Nutzer die zweite bestätigt. Vor der ersten Menge fragt die App mit einem Tipp, ob mehr als 28 % auf der Packung steht; ohne Antwort zeigen Startseite, Ergebnis, Schritt, Monatsliste und Rechner keine Menge. Geteilter Plan und Zeile unter „Ich“ rechnen bis dahin mit 28 % und sagen es dazu.
-- **Warnhinweise:** Bei jeder Pflanze „Nie essen oder verfüttern“, bei Giftpflanzen (feste Liste auf dem Gerät und Angabe der KI) ein ruhiger Warnhinweis. Beim Ausstechen stehen Handschuhe, Kinder und Tiere direkt am Schritt, mit Namen, wenn die Pflanze giftig, vielleicht giftig oder nicht sicher bestimmt ist (`StepNotes`: Ergebnis, Anleitung, Startseite, Monatsliste, Mitteilung, geteilter Plan). Ist eine Pflanze oder ein Pilz im Befund, erscheint kein freier Satz der KI: Überschrift aus Problem und Name, alle Sätze aus der App. In Befunden ohne Pflanze bleiben nur Sätze über Gras und Boden stehen. Warnungen in weggelassenen Sätzen heben das Feld `toxic` an, Entwarnungen und Kennungen senken nie etwas (`PlantWords`). Ist über Giftigkeit nichts bekannt, steht auch das da. Pilze bestimmt die App nie. Nach Dünger und Kalk: Kinder und Tiere fernhalten; Eisensulfat nur als Warnung, ohne Menge.
+- **Stickstoff statt Gramm:** Gehalt und Art der Packung einstellbar, Grenze je Gabe und für jede zwölf Monate; mehr lässt sich nicht wählen. Alles in den letzten zwölf Monaten Gedüngte zählt mit (Haken, Tagebuch, Antwort „frisch gedüngt“), je Düngung mindestens 5 g; die Menge einer abgehakten Gabe bleibt fest. Im Tagebuch sind Gehalt und Menge offen und vorbelegt (eigene Packung, sonst 25 g mit 20 %) und zählen genau. Ohne Angabe schätzt die App 7 g. Reicht das Jahr nur wegen einer Schätzung nicht, sperrt sie nicht, sondern sagt das und fragt nach der Menge (`FeedBlock.estimated`). Zwei Meldungen am Foto zählen als eine Düngung, bis der Nutzer die zweite bestätigt. Vor der ersten Menge fragt die App mit einem Tipp, ob mehr als 28 % auf der Packung steht; ohne Antwort zeigen Startseite, Ergebnis, Schritt, Monatsliste und Rechner keine Menge. Geteilter Plan und Zeile unter „Ich“ rechnen bis dahin mit 28 % und sagen es dazu.
+- **Warnhinweise:** Bei jeder Pflanze „Nie essen oder verfüttern“, bei Giftpflanzen (feste Liste auf dem Gerät und Angabe der KI) ein ruhiger Warnhinweis. Beim Ausstechen stehen Handschuhe, Kinder und Tiere direkt am Schritt, mit Namen, wenn die Pflanze giftig, vielleicht giftig oder nicht sicher bestimmt ist (`StepNotes`: Ergebnis, Anleitung, Startseite, Monatsliste, Mitteilung, geteilter Plan). In keinem Befund erscheint ein freier Satz der KI: Sie wählt Kennungen, die App schreibt Überschrift (Ort, Problem, Name) und alle Sätze. Dazu kommen Jahreszeit und Tagebuch (`FindingContext`). Den Namen einer Pflanze zeigt die App nur aus ihren eigenen Listen, sonst den botanischen, sonst „Unbekannte Pflanze“. Warnungen in weggelassenen Sätzen heben das Feld `toxic` an, Entwarnungen und Kennungen senken nie etwas (`PlantWords`). Weiß die App nicht, ob eine Pflanze giftig ist, steht genau das da. Pilze bestimmt die App nie. Nach Dünger und Kalk: Kinder und Tiere fernhalten; Eisensulfat nur als Warnung, ohne Menge.
 - **Mengenrechner** gratis und ohne Foto: Dünger, Nachsaat, Neuansaat, Kalk, Wasser; Wert je m² änderbar, Warnung bei
   zu viel. Die KI nennt nie Mengen.
 - „Wir verkaufen nichts: keine Marken, keine Provision“ unter „Ich“.
@@ -92,12 +92,62 @@ Alle Quellen **nur Suchauszug**, nicht selbst im Ganzen gelesen: Die Seiten von 
 | Höchstens je Gabe, mineralisch | 5 g N je m² | Plantura (https://www.plantura.garden/rasen/duengen/stickstoffduenger-fuer-rasen); Bayerische Gartenakademie, zitiert bei https://www.garden-shop.at/bewaesserung-duengung/duengerrechner/ |
 | Höchstens je Gabe, organisch | 10 g N je m² | LWG, Rasenpflege (https://www.lwg.bayern.de/mam/cms06/landespflege/dateien/rasenpflege.pdf); im Auszug bleibt offen, ob je Gabe oder im Jahr |
 | Höchstens im Jahr | 20 g N je m² | Deutsche Rasengesellschaft, Gebrauchsrasen 10 bis 20 g (https://rasengesellschaft.de/rasenthema-detailansicht/rasenthema-dezember-2013) und 15 bis 28 g (https://rasengesellschaft.de/rasenthema-detailansicht/maerz-2022-03); Landwirtschaftskammer Niedersachsen 20 bis 25 g in 3 bis 5 Gaben (https://www.lwk-niedersachsen.de/gartenakademie/news/38976_Einen_schoenen_dichtgruenen_Rasen) |
-| Jede Düngung zählt mindestens | 5 g N je m² | keine Quelle, eigene vorsichtige Festlegung |
-| Düngung ohne die App, Menge unbekannt | 10 g N je m² | keine Quelle, eigene vorsichtige Festlegung |
+| Eine abgehakte Düngung zählt mindestens | 5 g N je m² | keine Quelle, eigene vorsichtige Festlegung |
+| Düngung ohne die App, Menge unbekannt (geschätzt) | 7 g N je m² | Landwirtschaftskammer Niedersachsen: 20 bis 25 g im Jahr in 3 bis 5 Gaben, also 4 bis 8 g je Gabe (Verweis oben); drei Gaben im Jahr üblich (Rasengesellschaft, zitiert bei https://www.oekotest.de/freizeit-technik/rasen-duengen-wann-ist-der-beste-zeitpunkt-fuer-die-herbstduengung-und-welcher-duenger-eignet-sich_11219_1.html). 20 g durch 3 sind knapp 7 g |
 | Höchstens im Jahr, Schatten | 10 g N je m² | keine Quelle, eigene vorsichtige Festlegung |
 | Pause zwischen zwei Düngungen | 6 Wochen | keine Quelle, eigene vorsichtige Festlegung |
 | Eisensulfat: Flecken, Kinder, Tiere | Warnung, keine Menge | RHS (https://www.rhs.org.uk/advice/profile?pid=422), Lawnsmith |
 | Giftpflanzen | feste Warnliste, nicht vollständig | BfR, Risiko Pflanze (https://www.bfr.bund.de/cm/350/risiko-pflanze-einschaetzung-und-hinweise.pdf) |
+
+## Quellen zur Giftigkeit der 44 Rasenpflanzen (28.12.2026)
+Alle **nur Suchauszug**. Im Zweifel gilt der strengere Hinweis. „Die App weiß es nicht“ heißt nie ungiftig.
+
+| Pflanze | Hinweis in der App | Quelle |
+|---|---|---|
+| Weißklee (*Trifolium repens*) | kann giftig sein | https://equine.ca.uky.edu/news-story/toxin-topic-alsike-clover-and-red-clover |
+| Rotklee (*Trifolium pratense*) | kann giftig sein | https://www.canr.msu.edu/news/know_what_you_grow_clover_toxicity_and_horses |
+| Hopfenklee (*Medicago lupulina*) | kann giftig sein | https://extensionpubs.unl.edu/publication/ec3037/pdf/view/ec3037-2018.pdf |
+| Löwenzahn (*Taraxacum*) | die App weiß es nicht | https://ker.com/?p=6257 |
+| Gänseblümchen (*Bellis*) | kann giftig sein | https://plants.ces.ncsu.edu/plants/bellis-perennis |
+| Breitwegerich (*Plantago major*) | die App weiß es nicht | https://horsedvm.com/poisonous/plantain |
+| Spitzwegerich (*Plantago lanceolata*) | die App weiß es nicht | https://thehorse.com/?p=21251 |
+| Vogelmiere (*Stellaria media*) | kann giftig sein | https://cals.cornell.edu/weed-science/weed-profiles/common-chickweed |
+| Hornkraut (*Cerastium*) | die App weiß es nicht | keine gefunden |
+| Ehrenpreis (*Veronica*) | die App weiß es nicht | https://plantpono.org/wp-content/uploads/WRA_Report_Veronica-persica_2024-06-14.pdf |
+| Braunelle (*Prunella*) | die App weiß es nicht | https://phytochem.nal.usda.gov/node/6247, kein Bericht über Vergiftungen |
+| Kriechender Günsel (*Ajuga*) | kann giftig sein | https://plantaddicts.com/is-ajuga-poisonous/, Angaben widersprechen sich |
+| Schafgarbe (*Achillea*) | kann giftig sein | https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/yarrow |
+| Gundermann (*Glechoma*) | giftig | https://www.nrcs.usda.gov/sites/default/files/2022-09/GroundIvy-CreepingCharlie.pdf |
+| Hahnenfuß (*Ranunculus repens*) | giftig | https://extension.missouri.edu/publications/g4970 |
+| Scharbockskraut (*Ficaria*) | giftig | https://mda.state.mn.us/lesser-celandine |
+| Jakobskreuzkraut (*Jacobaea vulgaris*) | giftig | https://www.countryfile.com/wildlife/trees-plants/ragwort-guide |
+| Schachtelhalm (*Equisetum*) | giftig | https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/field-horsetail |
+| Johanniskraut (*Hypericum*) | giftig | https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/st-johns-wort |
+| Fingerhirse (*Digitaria*) | kann giftig sein | https://fieldreport.caes.uga.edu/publications/C915/nitrate-toxicity-in-animals/ (kann Nitrat anreichern) |
+| Einjährige Rispe (*Poa annua*) | die App weiß es nicht | keine gefunden |
+| Quecke (*Elymus repens*) | kann giftig sein | https://extension.usu.edu/rangeplants/grasses-and-grasslikes/quackgrass (Mutterkorn) |
+| Borstenhirse (*Setaria*) | kann giftig sein | https://extension.umn.edu/horse-pastures-and-facilities/plants-cause-mouth-blisters (Borsten verletzen das Maul) |
+| Distel (*Cirsium*) | kann giftig sein | https://www.ndsu.edu/agriculture/extension/publications/nitrate-poisoning-livestock (Nitrat) |
+| Kleiner Sauerampfer (*Rumex acetosella*) | kann giftig sein | https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/dock |
+| Ampfer (*Rumex obtusifolius*) | kann giftig sein | https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/dock |
+| Brennnessel (*Urtica*) | kann giftig sein | https://www.petpoisonhelpline.com/poison/stinging-nettle/ |
+| Ackerwinde (*Convolvulus arvensis*) | kann giftig sein | https://pubmed.ncbi.nlm.nih.gov/7495531 |
+| Hirtentäschel (*Capsella*) | kann giftig sein | https://edepot.wur.nl/576217 |
+| Behaartes Schaumkraut (*Cardamine hirsuta*) | die App weiß es nicht | https://plants.ces.ncsu.edu/plants/cardamine-hirsuta, ohne Angabe zu Gift |
+| Ferkelkraut (*Hypochaeris*) | kann giftig sein | https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/catsear |
+| Habichtskraut (*Hieracium pilosella*) | die App weiß es nicht | keine gefunden |
+| Herbst-Löwenzahn (*Scorzoneroides autumnalis*) | kann giftig sein | https://www.lls.nsw.gov.au/help-and-advice/livestock-health-and-production/livestock-advice/plants-poisonous-to-livestock (Verwechslung mit Ferkelkraut) |
+| Kriechendes Fingerkraut (*Potentilla reptans*) | die App weiß es nicht | https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/cinquefoil (dort nicht als giftig geführt) |
+| Sauerklee (*Oxalis corniculata*) | kann giftig sein | https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/shamrock-plant |
+| Vogelknöterich (*Polygonum aviculare*) | kann giftig sein | https://rangeplants.tamu.edu/plant/knotweed/ |
+| Hornklee (*Lotus corniculatus*) | kann giftig sein | https://www.nature.com/articles/1931109a0.pdf |
+| Taubnessel (*Lamium*) | kann giftig sein | https://www.canr.msu.edu/weeds/extension/henbit |
+| Mastkraut (*Sagina*) | die App weiß es nicht | https://inature.app/species/sagina-procumbens-l, zu wenig bekannt |
+| Veilchen (*Viola*) | kann giftig sein | https://garden.rcplondon.ac.uk/Plant/Details/1348 (Samen und Wurzeln) |
+| Wilde Möhre (*Daucus*) | kann giftig sein | https://equine.mgcafe.uky.edu/news-story/weed-month-wild-carrot, Verwechslung mit Schierling |
+| Wolfsmilch (*Euphorbia*) | giftig | https://www.rhs.org.uk/plants/popular/euphorbia/growing-guide |
+| Storchschnabel (*Geranium*) | die App weiß es nicht | keine gefunden |
+| Giersch (*Aegopodium*) | kann giftig sein | https://www.gartenjournal.net/giersch-verwechslung (Verwechslung) |
 
 ## Fotos vor dem Store
 - Weißklee: seit 25.12.2026 ein echtes Foto (`demo-klee.jpg`, Pexels-Lizenz, Herkunft in `BILDNACHWEISE.md`).
@@ -108,9 +158,9 @@ Alle Quellen **nur Suchauszug**, nicht selbst im Ganzen gelesen: Die Seiten von 
 Acht Sprachen: DE, EN, FR, ES, IT, PT, NL, PL (App-Texte, Beispiele, Warnlisten, Datenschutz- und Hilfeseite, `docs/store-texte.md`). FR, ES, IT, PT, NL und PL sind noch nicht von Muttersprachlern gegengelesen.
 
 ## Offene Punkte
-- Rezept `lawn` im Proxy veröffentlichen, bevor diese Fassung hochgeladen wird (Feld `toxic`, Kennungen `signs`, `measures`, `evidence`, Regeln zu Gift, Pilzen und Dünger). Ohne die Kennungen läuft die App weiter, dann mit allgemeineren Sätzen.
+- Rezept `lawn` im Proxy veröffentlichen, bevor diese Fassung hochgeladen wird (Feld `toxic`, Kennungen `signs`, `measures`, `evidence`, `place`, Regeln zu Gift, Pilzen und Dünger). Ohne die Kennungen läuft die App weiter, dann mit allgemeineren Sätzen.
 - Aussagen zu 44 Rasenpflanzen, Zeigerwerten und Maßnahmen (`plant.*`, `sign.*`, `measure.*`, `check.*`) fachlich gegenlesen lassen.
-- Quellen der Düngermengen selbst lesen (siehe oben).
+- Quellen der Düngermengen und zur Giftigkeit selbst lesen (siehe oben).
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/rasenrat/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 
