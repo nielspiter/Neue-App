@@ -252,7 +252,7 @@
   "winevinegar": {
     "name": "Vinagre de vino",
     "why": "El vinagre ya no es alcohol; la mayoría de las interpretaciones lo permiten. Para kosher, al ser un producto de la uva, requiere supervisión.",
-    "ask": ""
+    "ask": "¿De qué está hecho el vinagre de su producto, contiene todavía alcohol y tiene supervisión kosher?"
   },
   "insectprotein": {
     "name": "Insectos",
@@ -1093,5 +1093,15 @@
     "name": "Levadura química",
     "why": "Mezcla de bicarbonato, un ácido y almidón. El ácido es a veces crémor tártaro, que puede contar para kosher.",
     "ask": ""
+  },
+  "peperoni": {
+    "name": "Peperoni (verdura o salami)",
+    "why": "En alemán e italiano, peperoni es una verdura. En algunos envases la palabra designa un salami, a menudo con cerdo.",
+    "ask": "¿«Peperoni» en su producto se refiere a la verdura o a un salami y, si es un salami, de qué animal?"
+  },
+  "anis": {
+    "name": "Especia o licor (anís)",
+    "why": "La palabra puede referirse a la especia o al licor de anís. El envase no indica cuál es.",
+    "ask": "¿«Anís» en su producto se refiere a la especia o al licor?"
   }
 }

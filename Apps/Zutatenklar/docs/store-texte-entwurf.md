@@ -123,7 +123,7 @@ Pfade relativ zu `Apps/Zutatenklar/`, außer wo `Packages/` oder `proxy/` steht.
 | 7 | Grund je Zutat („Weil …“) | `Sources/Rules.swift:134` `evaluate` (`reason`); `why.*`-Texte in `Localizable.strings` |
 | 8 | Quelle der Einstufung (Tabelle, Packung, eigene Angabe, KI-Vermutung) | `Sources/Rules.swift:28` `Basis`; `evaluate` setzt `.table/.label/.user/.ai` |
 | 9 | Urteil rechnet das iPhone, gleicher Text + Profil = gleiches Ergebnis | `Sources/Rules.swift:133` (Kommentar A9), `:225` `results`; KI liest nur: `proxy/src/recipes/halal.ts` Systemtext („READ and CLASSIFY, never to judge“) |
-| 10 | Eingebaute Zutaten-Tabelle, ohne Netz | `Resources/Lexicon.json` (219 Einträge, Version 2026-12, gültig bis 2027-11); `Sources/Lexicon.swift:113` `load(bundle:)` |
+| 10 | Eingebaute Zutaten-Tabelle, ohne Netz | `Resources/Lexicon.json` (221 Einträge, Version 2026-12, gültig bis 2027-11); `Sources/Lexicon.swift:113` `load(bundle:)` |
 | 11 | Strittige Punkte selbst entscheiden (Alkohol im Aroma, Karmin, Meeresfrüchte) | `Sources/Models.swift:144` `Topic` (alcohol, insect, shellfish), `:158` `TopicChoice`; `Sources/Rules.swift:134` `evaluate` (Abschnitt „Strittiger Punkt“) |
 | 12 | Fertige Herstellerfrage zum Kopieren oder Teilen | `Sources/Rules.swift:300` `MakerQuestion`; `Sources/Views/Sheets.swift:122` `AskMakerSheet` (`ShareLink` `:157`) |
 | 13 | Erinnerung nach einer Woche (bei erlaubten Mitteilungen) | `Sources/ZutatenklarApp.swift:56` `AnswerReminder` (`afterDays: 7`, `requestPermission`); Aufruf `Sources/Views/Sheets.swift:180` |

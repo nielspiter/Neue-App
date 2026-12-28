@@ -252,7 +252,7 @@
   "winevinegar": {
     "name": "Aceto di vino",
     "why": "L'aceto non è più alcol; la maggior parte delle interpretazioni lo ammette. Per il kosher, in quanto prodotto dell'uva, richiede una supervisione.",
-    "ask": ""
+    "ask": "Da che cosa è ricavato l'aceto del vostro prodotto, contiene ancora alcol ed è sotto controllo kosher?"
   },
   "insectprotein": {
     "name": "Insetti",
@@ -1093,5 +1093,15 @@
     "name": "Lievito chimico",
     "why": "Miscela di bicarbonato, un acido e amido. L'acido è a volte cremor tartaro, che può contare per kosher.",
     "ask": ""
+  },
+  "peperoni": {
+    "name": "Peperoni (verdura o salame)",
+    "why": "In italiano e in tedesco i peperoni sono una verdura. Su alcune confezioni la parola indica un salame, spesso con carne di maiale.",
+    "ask": "Nel vostro prodotto «peperoni» indica la verdura o un salame e, se è un salame, di quale animale?"
+  },
+  "anis": {
+    "name": "Spezia o liquore (anice)",
+    "why": "La parola può indicare la spezia o un liquore all'anice. La confezione non lo precisa.",
+    "ask": "Nel vostro prodotto «anice» indica la spezia o un liquore?"
   }
 }

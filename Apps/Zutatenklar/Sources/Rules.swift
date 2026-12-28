@@ -202,6 +202,11 @@ enum Rules {
                 candidates.append(judge(vague ? .unclear : entry.rule(diet), vague ? entry.why + " " + T("why.wording") : entry.why,
                                         .table, entry: entry, source: .unknown, open: vague || entry.isAmbiguous))
             }
+            // „peperoni“, „anís“: Hält die Auswertung es für Schwein oder Alkohol, wird daraus nie ein milderes Urteil.
+            if !stated, Homonyms.trustsGuess(entries), ![.plant, .syntheticOrMineral, .microbial, .unknown].contains(ingredient.source) {
+                candidates.append(judge(sourceRule(ingredient.source, diet), T("why.ai", T("why.\(ingredient.source.rawValue)")), .ai,
+                                        entry: nil, source: ingredient.source, open: false))
+            }
             if stated {
                 // Die Packung sagt, woher es kommt: Das ersetzt die „kann tierisch sein“-Einträge, nie einen eindeutigen.
                 candidates.append(judge(sourceRule(ingredient.source, diet), T("why.\(ingredient.source.rawValue)"), .label,
@@ -329,22 +334,24 @@ enum Rules {
     static func results(for reading: LabelReading, overrides: [String: Override], profile: DietProfile,
                         lexicon: Lexicon = .shared) -> [IngredientResult] {
         reading.ingredients.enumerated().map { index, ingredient in
+            // Zum Nachschlagen zählt die Sprache der Liste, angezeigt wird immer, was gedruckt ist.
+            let looked = Homonyms.localized(ingredient, language: reading.product.labelLanguage)
             let override = overrides[key(ingredient)]
             var perDiet: [Diet: DietVerdict] = [:]
             for diet in profile.diets {
-                perDiet[diet] = evaluate(ingredient, override: override, diet: diet, strictness: profile.strictness,
+                perDiet[diet] = evaluate(looked, override: override, diet: diet, strictness: profile.strictness,
                                          topics: profile.topics, lexicon: lexicon)
             }
-            let entries = lexicon.matches(ingredient)
+            let entries = lexicon.matches(looked)
             // Verweis und Herstellerfrage gehören zu dem Eintrag, der das Urteil bestimmt.
             let worst = perDiet.values.map(\.verdict).max()
             let deciding = profile.diets.compactMap { perDiet[$0] }.first { $0.verdict == worst }?.entryID
             return IngredientResult(index: index, ingredient: ingredient,
                                     entry: entries.first { $0.id == deciding } ?? entries.first,
                                     perDiet: perDiet, overridden: override != nil,
-                                    knownOrigins: knownOrigins(ingredient, override: override, entries: entries, lexicon: lexicon),
+                                    knownOrigins: knownOrigins(looked, override: override, entries: entries, lexicon: lexicon),
                                     ownSource: override?.source,
-                                    flagged: worst == .fits ? nil : flaggedSegments(ingredient, profile: profile, lexicon: lexicon))
+                                    flagged: worst == .fits ? nil : flaggedSegments(looked, profile: profile, lexicon: lexicon))
         }
     }
 
