@@ -1166,3 +1166,83 @@ Nur an eigenen, konstruierten Belegen, in den Mustern kein Fall, wird immer gefr
 - Kein GitHub-Lauf zu `d7b265002`. Tests mit Oberfläche und Datenbank liefen hier nicht.
 - Wartet auf Fotos: die Liste aus Lauf 15, die Oberfläche ist unverändert.
 - Nur am iPhone: Kamera, echte Fotos, Bewegungen, VoiceOver, Kauf.
+
+# Boerse (Belego) – 28.12., Funktion nach Runde 17
+Programmstand `644f5d14b` gegen `d7b265002` (Runde 16, zuletzt geprüft). Pfade ab `Apps/Boerse/Sources/`, V = `Views/`, L = `DokumentLeser.swift`. Leser, Rechenkern und Prüfseite (`Entwurf`) unverändert unter Linux übersetzt: 2.882 öffentliche Musterbelege, je mit Euro und Franken, dazu eigene Zufallsbelege. Am iPhone nichts bedient, kein Xcode-Bau.
+
+**Urteil: Funktion BESTANDEN** (0 schwer, 0 mittel, 4 klein). **Der Stand ist trotzdem noch nicht grün zu bekommen: Zwei Tests scheitern, darunter der neue zu E4.** Die App rechnet dort richtig, die Tests geben die Schritte in falscher Reihenfolge hinein (T1). GitHub-Lauf 52200299741 stand am Ende der Prüfung weiter in der Warteschlange; mit diesem Stand ist ein roter Lauf zu erwarten.
+
+## Je Punkt
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| E1 / (a) „30,00 € stimmt“ | bestanden | V`ErfassenView.swift:1000-1049`, `:1429`; V`PruefBlatt.swift:277-302`. Einzelheiten unten |
+| E2 / (b) umgeordnete Abzüge | bestanden | V`ErfassenView.swift:786-794`. 6.000 Zufallsbelege, alte und neue Fassung mit gleichem Ergebnis |
+| (c) unbewiesene Stückzahl leer | bestanden | L`:657`; V`ErfassenView.swift:917`, `:1404`. Kein Kauf oder Verkauf mit leerer Stückzahl ohne Frage, keiner speicherbar |
+| (d) Reste des Bauers | bestanden, alt | siehe unten: beim Öffnen als sicher gezeigt, keiner sofort speicherbar |
+| (e) angepasste alte Tests | einer berechtigt, einer scheitert | T1 |
+| E4 / (f) Teilverkauf, Haltepfad | App bestanden, Test nicht | `Depotblatt.swift:55-64`, V`PositionView.swift:31-35` |
+| E5 Kosten im Jahr | bestanden | `Depotblatt.swift`, `kostenImJahr`: dieselbe Rechnung wie die Auswertung, keine Zahl bei fehlender Angabe zu einem Fonds; „Beträge ausblenden“ wirkt |
+| E3, E6, E7, E8 | am Quelltext ohne Befund | Farben, Lücken, Schwellen nachgerechnet; das Aussehen zeigen die Fotos |
+| N1, N2, N3 | bestanden | St. Galler Kantonalbank: alle 5 Käufe und Verkäufe richtig, 25 kommt nicht mehr vor; `erstebank/Kauf12` 45; `tradegateag/Kauf02` 1.560; Sammelbelege leer und gefragt |
+| N4 | bestanden | `FlatExDegiroVerkauf01`: 0,9569, 80 Stück, 52,7076 €. Wer 4.406,40 (Dollar) einträgt, wird jetzt gewarnt und bekommt 4.216,61 € angeboten |
+
+## (a) Kann ein Dollarbetrag aus Versehen als Euro gespeichert werden?
+Nur mit einem ausdrücklichen Tipp auf „30,00 € stimmt“. 1.500 eigene Belege in USD, GBP, CHF, SEK, JPY, je drei Felder (Betrag, Kurs, Gebühr oder Quellensteuer), 4.500 fremde Zahlen als Euro getippt:
+- 4.500-mal gewarnt, nie speicherbar, die Frage steht immer vorn. Auch bei Eingabe Ziffer für Ziffer.
+- Mit gedrucktem Kurs bietet der Hauptknopf den umgerechneten Wert an, nie einen falschen. Ohne Kurs heißt er „Betrag ändern“ und nennt keine Zahl.
+- Der richtige Eurobetrag löst nie eine Warnung aus.
+- Der Ausweg steht klein unter dem Warnsatz, der beide Währungen nennt, und nie auf dem Hauptknopf. Wird die Zahl danach geändert, prüft die App neu.
+- Nach dem Ausweg gibt es keine zweite Rückfrage. In 2.152 von 4.500 Fällen zeigt die Rechnung unter dem Blatt den Widerspruch weiter an, in den übrigen nichts mehr. Das ist vertretbar, weil der Tipp selbst die Antwort auf die Warnung ist. Kein Mangel.
+- Musterbelege: Zahl der Warnungen in beiden Ländern unverändert.
+
+## (b) Abzüge
+- 6.000 Zufallsbelege (Kauf, Verkauf, Ausschüttung; Provision, Entgelt, Kapitalertragsteuer, Soli, Kirchensteuer, Quellensteuer, Steuererstattung; Zeilen gemischt, einzelne unlesbar, fehlend oder ohne Summe). Wer jede Frage richtig beantwortet, speichert immer genau den Beleg, auch das Vorzeichen der Erstattung. Alle Rechnungszeilen enden mit der Summe des Belegs.
+- In 1.270 Fällen fragt die App in anderer Reihenfolge als vorher. Das gespeicherte Ergebnis ist in keinem anders als mit der alten Fassung.
+- Wer nur den Hauptknopf drückt, obwohl ein Abzug fehlt oder unlesbar ist, speichert zu wenig Abzug. Nennt der Beleg eine Summe, steht die Warnung da; nennt er keine, nicht. Beides war vorher genauso.
+- Musterbelege mit Zeilen: bei 201 andere Reihenfolge. 23 Kombinationen aus Sprache und Region, 20.539 fertige Buchungen gespeichert und wieder geöffnet, 0 Abweichungen.
+
+## (c) Leere Stückzahl
+- Kauf und Verkauf: „Stück“ steht unter den offenen Fragen, der Knopf heißt „Stück eintragen“, gespeichert wird erst mit einer Zahl über 0.
+- Ausschüttung: Fehlt die Stückzahl, wird wie bisher nicht gefragt (287 Musterbelege, vorher 284). Keine Rechnung benutzt sie dort, die Beträge sind davon unabhängig.
+- Alle geänderten Musterbelege einzeln angesehen (Euro 55, Franken 54): kein Betrag, keine Gebühr, keine Steuer und kein Tag anders.
+- Die Aussage „Kein vorher richtig gelesener Beleg wurde schlechter“ stimmt nur für Käufe und Verkäufe. `baaderbank/Depoteinlieferung01` (1 Stück), `onvista/Kapitalherabsetzung01` und `fintechgroupbank/FinTechWertpapierAusgang03` sind jetzt leer, weil sie mehrere Kennungen nennen. Alle drei werden gefragt, kein Mangel.
+
+| Stückzahl, Käufe und Verkäufe (979) | Deutschland vorher | jetzt | Schweiz vorher | jetzt |
+|---|---|---|---|---|
+| richtig, ohne Frage | 596 | 608 | 622 | 635 |
+| falsch, ohne Frage | 13 | 9 | 9 | 5 |
+| falsch vorgeschlagen oder im Feld, mit Frage | 15 | 9 | 18 | 12 |
+
+## (d) Die genannten Reste: sicher oder fraglich?
+- **Anleihen `ingdiba/Kauf12, 17, 18` (Deutschland):** 1.000 und 10.000 stehen beim Öffnen ohne Fragezeichen da. Kurs, Betrag und Gebühren sind offen. Sobald der Kurs eingetragen ist, fragt die App nach der Stückzahl, und wer sie bestätigt, sieht die Warnung, dass Stück × Kurs nicht passt.
+- **`ingdiba/Kauf20`:** 2.000 bleibt ohne Frage, der Hauptknopf ergänzt 1,00 € als Kurs. Der Wert von 2.000 € stimmt, auf dem Beleg steht der Nennwert 2.000. Dasselbe Papier zeigt beim Verkauf (`Verkauf13`) ebenfalls 2.000. Wie in Runde 16 kein Mangel.
+- **Kontoauszüge `sbroker/GiroKontoauszug01, 03, 08, 39, 42`:** 2 oder 3 Stück ohne Fragezeichen („Anzahl Anlagen“). Tag, Kurs und Betrag sind leer, es ist keine Abrechnung. Kein Mangel; wer es beheben will: „Anzahl Anlagen“ nicht als Stückzahl lesen.
+
+## (f) Teilverkauf und Haltepfad
+40.000 zufällige Folgen aus Käufen, Teilverkäufen, Komplettverkauf mit Neukauf, Bruchstücken und Splits, der Anschaffungswert unabhängig nachgerechnet, Schritte in der Reihenfolge der Seite:
+- 27.991 mit Verkauf: Summe und Anschaffungswert stehen da und stimmen auf Rundung, die Gebühren darin auch.
+- Mit Split: Summe ohne Betrag. Mehr verkauft als gekauft oder gekürzte Liste: keine Summe. Passt der Wert nicht, steht keiner da.
+
+## Offene Punkte
+**T1, klein für Kunden, aber vor dem nächsten GitHub-Lauf zu beheben, neu: Zwei Tests scheitern.** Hier ausgeführt: `RundeSiebzehnTests.testPathAfterSaleShowsProceedsAndCost` (Zeile 112, Betrag fehlt) und `RundeSiebenTests.testHoldingPathOnlyWhenTheRowsAddUp` in `WirkungTests.swift:1122` (0 statt 7.502,65).
+- Ursache: `bestandsweg` erwartet die Schritte seit dieser Runde mit dem neuesten zuerst und dreht sie um (`Depotblatt.swift:58`). Die Seite liefert sie so (V`PositionView.swift:31`), beide Tests geben sie mit dem ältesten zuerst hinein. Ohne Verkauf fällt das nicht auf.
+- Der Bauer hat geschrieben, dass Tests mit Oberfläche oder Datenspeicher erst auf GitHub laufen. Diese beiden rechnen nur und lassen sich vorher ausführen.
+- **Lösung:** in beiden Tests `schritte.reversed()` übergeben und die Reihenfolge in den Kommentar der Funktion schreiben. Die erwarteten Werte sind richtig: So eingegeben kommt 7.986,12 € heraus, genau der Wert des Rechenkerns.
+
+**N5, klein, neu: Steht unter „Wir haben für Sie gekauft“ ein Datum, wird der Tag zur Stückzahl.** „Wir haben für Sie gekauft“, darunter „3. November 2026“, darunter „Stück 5“: Die App schlägt 3 vor, vorher 5 ohne Frage. Gefragt wird immer. In den Mustern kein Fall. **Lösung:** L`:872`, nach der Zahl keinen Punkt und keinen Monatsnamen zulassen. **Test:** diese drei Zeilen ergeben 5.
+
+**N6, klein, alt: „Ihr Bestand beträgt insgesamt 120 Stück“ schlägt die gekauften 5 Stück.** Ohne gedruckten Kurs steht 120 ungefragt im Feld. Nur an einem eigenen Beleg gezeigt, vorher genauso. **Lösung:** Zeilen mit „Bestand“ oder „bisher“ übergehen. **Test:** diese Zeile neben „Stück 5“ ergibt 5.
+
+**N7, klein, neu sichtbar: „0 € im Jahr“ bei einem Depot nur aus Aktien.** Hat niemand eine Depotgebühr eingetragen, steht das auf der Hauptseite. Die Auswertung rechnet ebenso, dort steht es aber neben der Erklärung. **Lösung:** bei 0 keine Zahl zeigen. **Test:** nur Aktien, Depotgebühr 0: keine Zahl.
+
+## Tests und Texte
+- 267 Tests im Quelltext, vorher 248: 19 neu, 2 geändert, keiner entfallen. Unter Linux liefen 171 mit den Texten der App: 169 bestanden, 2 gescheitert (T1).
+- `testMissingTaxCanBeNone`: berechtigt. Nur die Reihenfolge ist anders, geprüft werden weiter alle drei Abzüge. Er braucht die Oberfläche und lief hier nicht; dieselbe Reihenfolge prüft `testDeductionsOnTheSlipComeFirst`, bestanden.
+- `testHoldingPathOnlyWhenTheRowsAddUp`: Die neue Erwartung ist richtig und strenger als vorher (Wert statt „kein Betrag“), der Test scheitert aber (T1).
+- Geänderte Ansichten auf Typ- und Übersetzungsfehler gelesen: keiner gefunden. Das ersetzt keinen Bau.
+- `check_strings.py` „Übersetzungen OK“, die 24 neuen Texte stehen in allen 8 Sprachen. Kern und `PrivacyInfo` (C617.1, CA92.1) unverändert. Keine verlorene Funktion.
+
+## Nicht geprüft
+- GitHub-Lauf 52200299741 und Fotolauf 52200484060: beide in der Warteschlange, kein Ergebnis.
+- Wartet auf Fotos: `4c-pruefen-dollar-warnung` (hell, dunkel, 320, größte Schrift), gerollte Seiten bei größter Schrift, `3d-auswertung-anbieter`, `11-ein-beleg-groesste-schrift`.
+- Nur am iPhone: Kamera, echte Fotos, Bewegungen, VoiceOver, Kauf.

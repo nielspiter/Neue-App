@@ -46,3 +46,105 @@ Kleineres (niedrig): ohne Termin kein Früh-Hinweis bei Wehen (`Tracking.swift:2
 Terminrechnung (Periode, Zyklus, Übertragung Tag 3/5, Woche), Kalendertag statt Uhrzeit, 40+x. Alte Fassung speicherte den Termin um Mitternacht, die Übernahme verschiebt ihn daher nicht. Haken nur selbst gesetzt; Lösch-Rückfrage in 8 Sprachen (Ernährung, Toxoplasmose und Vorsorge-Haken nicht genannt). Proxy-Rezept nur erweitert, alte App-Fassungen laufen weiter. Beispielpreise nur in Entwickler-Fassungen (`PaywallView.swift:90-94`).
 ## Nicht geprüft / offen
 Alles am laufenden Programm: Mitteilungen, Löschen der Fotodateien, Kauf, große Schrift, dunkel, VoiceOver. KI-Fotoerkennung: nicht prüfbar, nicht als Mangel gewertet; F4–F7 beschreiben, was die App mit einer möglichen KI-Antwort macht. Proxy-Test lokal nicht lauffähig (Paket fehlt), in der CI grün. Seiten von CDC und NHS von hier gesperrt: CDC-Warnliste nicht abgeglichen, NHS nur über Suchergebnis. Blutdruck-Schwellen, Zuckertest-Fenster und ACOG nicht im Netz belegt.
+
+
+# 28.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Quelltext gelesen; Ampel, Tabelle und Terminrechnung unter Linux aus dem Original-Quelltext übersetzt und nachgerechnet. Kein iPhone, kein Mac.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Vorprüfung mit NP1 bis NP8 | `354d46707` (22.12.) | dieser Bericht, oben |
+| NP1 bis NP8 bearbeitet | `3e95a73d6` (22.12.) | Lauf 51120641085: Übersetzungen und Proxy grün, Bau der App abgebrochen, also kein Beleg |
+| Letzter Stand mit grünen Tests laut Commit-Text | `f52f02595` (26.12., 05:23 UTC) | „103 Tests grün“, kein Lauf dazu bei GitHub |
+| Geprüft | `485d23d0a` (26.12., 15:53 UTC) | zwei Commits später, `[skip ci]`; kein Prüflauf bei GitHub; 105 Tests im Quelltext |
+
+Letzter grüner Prüflauf bei GitHub: 49807844572 vom 16.12. (`5c4cb1555`), vor dem Umbau. Pfade ohne Ordner liegen unter `Apps/Bauchgefuehl/Sources/` oder `Sources/Views/`.
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel, alle Aufgaben NP1 bis NP7 sind im Quelltext gelöst, NP8 bis auf die Angaben des Inhabers. Warnzeichen, Notruf, Terminrechnung und das Ende nach einem Verlust sind gut. Offen sind vier mittlere Mängel (T1 bis T4).
+
+## 1. Alte Aufgaben
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| NP1 Wehen vor 37+0 | bestanden | `ctr.early` in allen 8 Sprachen mit „37+0“ und Erklärung; Test `testEveryTextAboutEarlyLabourSays37Plus0`; ohne Termin eigener Hinweis (Tracking:240-249) |
+| NP2 falsche Beruhigung | bestanden | Jede Frage klärt nur ihr eigenes Risiko (Pregnancy:356-392), strengeres Gesamturteil bleibt (:305-312), Alkohol im Gerichtsnamen (:321-332); fünf Tests; 20.000 eigene Zufallsfälle ohne Fehler. Lücke in der Tabelle selbst: T1 |
+| NP3 Fehlalarme | bestanden | FoodText:63-120, `testHarmlessNamesAreNotRed`, `testRealRisksStayRed` |
+| NP4 Tageswechsel | bestanden | DayClock erneuert um Mitternacht, bei Rückkehr und Zeitzonenwechsel; HomeView, WeekView, Werkzeuge lesen `day.now`; Test vorhanden |
+| NP5 Norwegen | bestanden | Warning:32 „113“, Test; Quellen in `QUELLEN.md`, für Länder außerhalb Europas nur Sammelliste (dort so vermerkt) |
+| NP6 nach Verlust | bestanden | AppRoute zeigt nur noch ClosingView; Bezahlseite verfällt (ClosingView:131-134); Neubeginn nur mit Rückfrage; Archiv ohne Prüf-Knopf |
+| NP7 Glocke | bestanden | Glocke nur bei wirklich geplanter Mitteilung (OwnReminders:62-65), Sprachwechsel textet neu (RootView:47), zwei Tests |
+| NP8 Daten | teilweise | Schlüsselbund, Zwischenspeicher, Land und Sprache stehen da; `testDeleteReallyDeletesEverything` ruft das Löschen auf und prüft alle 9 Tabellen. **Offen, Inhaber:** Name, Anschrift, E-Mail auf Datenschutz- und Hilfeseite |
+
+## 2. Neue Mängel
+
+### T1, mittel: Harzer, Limburger, Esrom können „Passt“ werden
+- **Ablauf:** Harzer Käse fotografieren. Die KI-Anleitung nennt Käse mit Schmiere nur aus Rohmilch als Risiko (`proxy/src/recipes/pregnancy.ts`, Liste „avoid“) und schlägt als Frage „aus pasteurisierter Milch?“ vor. Antwort „ja“: **Passt**. Nachgerechnet: `finalVerdict` gibt `ok`. Die Tabelle kennt Harzer, Limburger, Romadur, Esrom, Munster, Taleggio und Tilsiter nicht; die Suche nach „Harzer“ oder „Limburger“ findet nichts und rät zum Foto.
+- **Warum falsch:** Das Bundeszentrum für Ernährung, zu dem die Hauptquelle der App gehört, schreibt: Weichkäse mit klebriger Rinde wie Esrom oder Limburger und Sauermilchkäse wie Harzer Roller sind für Schwangere nicht zu empfehlen (bzfe.de, „Listeriose und Toxoplasmose in der Schwangerschaft“; nur als Suchtreffer gelesen, Seite von hier gesperrt). Mehrere weitere Seiten sagen ausdrücklich: auch aus pasteurisierter Milch.
+- **Häufigkeit:** gewöhnlicher Käse in Deutschland und Österreich, Harzer oft als Eiweiß-Tipp.
+- **Lösung:** eigener Eintrag „Käse mit klebriger Rinde, Sauermilchkäse“, Stufe Rot, höchstens mit der Frage „durch und durch heiß überbacken?“; Stichwörter in 8 Sprachen (auch Handkäse, Mainzer, Romadur, Munster, Époisses, Taleggio). Denselben Satz in die KI-Anleitung. Seite vorher am echten Rechner lesen, auch zu Tilsiter.
+- **Test:** jeder dieser Namen mit KI-Frage „pasteurisiert?“ und Antwort „ja“ wird nie Grün; Suche „Harzer“ findet den Eintrag.
+
+### T2, mittel: Ohne Adresse des Dienstes wird das eigene Foto zu „Toast mit Spiegelei“
+- **Ablauf:** In einem Bau ohne Adresse (`Config/Base.xcconfig`, leer) eigenes Foto aufnehmen. Nach 2,6 Sekunden fragt die App, ob Toast, Spiegelei, Tomate stimmen, und zeigt darunter das eigene Foto mit Urteil. Oben steht klein „Beispiel-Ergebnis (Demo)“. Eine Gratis-Prüfung ist weg.
+- **Ursache:** BauchgefuehlApp:33 gibt dem Kern immer ein Beispiel mit; AnalysisClient:109-116 liefert es für jedes Foto; ScanFlow:678 zählt es. `countsAsScan` in RootView:62 fragt nur, ob das Ergebnis brauchbar ist.
+- **Milderung:** Ein Beispiel wird nicht gespeichert und zählt kein Koffein (FoodResultView:170). Nur wenn beim Hochladen die Adresse fehlt.
+- **Lösung:** Beispiel nur bei Bildschirmfotos mitgeben (`ScreenshotSupport.isActive`), sonst `nil`. Dann muss die Seite sagen: „Zurzeit nicht möglich, es wurde nichts verschickt.“ Vor dem Hochladen die Adresse prüfen.
+- **Test:** ohne Adresse und ohne Bildschirmfoto-Schalter: Fehlerseite, Gratis-Zähler unverändert.
+
+### T3, mittel: Mitteilungen verraten die Schwangerschaft auf dem Sperrbildschirm
+- **Ablauf:** Termin „Ultraschall“ mit Erinnerung (Schalter ist voreingestellt an). Am Vorabend steht auf dem gesperrten iPhone „Ultraschall · Morgen um 09:30“, ebenso „Hebamme“, „Zuckertest“, „Geburtsvorbereitung“. Täglich um 8 Uhr: „Trinota · Zeit für Folsäure und Jod“. Beides lesen Kollegen und Familie mit, auch in den ersten zwölf Wochen, wenn viele noch nichts sagen wollen.
+- **Ursache:** OwnReminders:53 und :87 nehmen die Art des Termins als Titel; Pregnancy:263 mit `rem.supplement`. Keine Einstellung und kein Hinweis dazu.
+- **Lösung:** voreingestellt neutral: „Trinota · Morgen um 09:30 hast du einen Termin“ und „Deine tägliche Erinnerung“. Wer will, schaltet „Art des Termins zeigen“ ein.
+- **Test:** für jede Terminart und jede der 8 Sprachen kommt der Titel der Art weder in Titel noch Text vor; ebenso kein „Folsäure“.
+
+### T4, mittel: Medikamente und Kosmetik sind nicht abgefangen
+- **Ablauf:** „Ibuprofen“ in der Liste suchen. Antwort: „Nicht in der Liste? Fotografiere es einfach, dann prüft Trinota jede Zutat.“ Foto der Packung: Für die KI-Anleitung ist ein Bild brauchbar, sobald ein Etikett zu sehen ist (`is_food`). Sie verbietet Rat zu Medikamenten, sagt aber nicht, was dann zu melden ist. Kosmetik und Nahrungsergänzung (Retinol, Lebertran, Johanniskraut) kommen gar nicht vor. Meldet die KI „ok“, zeigt die App **Passt**; nachgerechnet mit „Ibuprofen 400“ als Etikett.
+- **Schaden:** Ibuprofen ist im letzten Drittel verboten. Dass die App Medikamente nicht prüft, steht nur klein in der Fußzeile.
+- **Offen:** Was die KI wirklich antwortet, war nicht prüfbar. Der falsche Rat in der leeren Suche ist sicher.
+- **Lösung:** KI-Anleitung: Medikament, Nahrungsergänzung oder Kosmetik ergibt `is_food: false`, kein Urteil, Hinweis auf Ärztin oder Apotheke. In der leeren Suche `disclaimer.noMedication` groß dazu. Auf dem Gerät eine kurze Liste sperren (Ibuprofen, Aspirin, Paracetamol, Retinol, Lebertran, Johanniskraut): „Kein Urteil“.
+- **Test:** diese Namen als Zutat und als Gericht ergeben nie `ok`; Proxy-Test, dass die Anleitung den Satz enthält.
+
+### Klein
+| ID | Mangel | Lösung |
+|---|---|---|
+| K1 | **C617.1 fehlt** in `Resources/PrivacyInfo.xcprivacy` (nur CA92.1). Der Kern liest Datei-Zeitstempel (ResultCache:40-41, 62-65) und bringt keine eigene Datei mit. Vor dem Hochladen Pflicht | Eintrag ergänzen |
+| K2 | Netz der Tabelle hat Lücken, wenn die KI ein Risiko übersieht: „Kalbsleber“, „Hühnerleber“, „Leberknödel“ (nur „Leber“ allein zählt, Lexicon:176), „Sushi“, „Lachs-Nigiri“, „Mettwurst“, „Landjäger“, „Räucherschinken“, „Speck“, „Rumkugeln“, „Weinbrandpralinen“ bleiben „ok“. Die KI-Anleitung nennt Leber, rohen Fisch und Alkohol als Rot | Stichwörter ergänzen, Test je Name |
+| K3 | Packung von vorn, Zutaten nicht gelesen, KI „ok“ mit mittlerer Sicherheit: „Passt“ (Models:43-47 verlangt nur bei „label“ die volle Liste). Die KI-Anleitung verbietet das, die App fängt es nicht ab | Packung ohne „high“ nie Grün |
+| K4 | In Ägypten, Chile, Paraguay, Kuba, Libanon und auf den Azoren zeigt die App am Tag der Umstellung auf Sommerzeit einen Tag zu viel, weil es dort um Mitternacht keine 0 Uhr gibt (Pregnancy:59-61) | mittags statt um 0 Uhr zählen |
+| K5 | „Er bleibt nur auf deinem iPhone“ (`profile.due.footer`), „werden nirgends hochgeladen“ (`bump.footer`): Die Datenschutzseite nennt richtig die iCloud-Sicherung | Sätze anpassen |
+| K6 | Datenschutzseite nennt „die zuletzt benutzten Werkzeuge“; die speichert die App nicht mehr | streichen |
+| K7 | Nach einem Verlust steht nirgends auf der ersten Seite, dass ein Abo weiterläuft; das steht nur unter Einstellungen | ein ruhiger Satz mit Weg zum Kündigen, nur bei laufendem Abo |
+| K8 | Länder ohne hinterlegten Notruf (zum Beispiel Türkei, Serbien, Japan): „Sofort den Notruf wählen“ ohne Nummer und Knopf | Nummern mit Quelle ergänzen |
+| K9 | Kein Kauf-Test eingebunden (`project.yml`); gilt für fast alle Apps | wie in ABLAUF beschrieben |
+
+## 3. Sicherheit, Punkt für Punkt
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Unsichere Erkennung nie Grün | bestanden | „low“ nie Grün, unlesbar kein Urteil (Models:35-39, Pregnancy:312); Kopfzeile „Noch nicht essen“, solange etwas offen ist (:449-456) |
+| Rohmilch, roher Fisch, Leber, Alkohol, Tonic, Energydrink, Fencheltee | bestanden | Rot in der Tabelle, keine Antwort hebt das auf (`testNoAnswerMakesAnythingRedGreen`); Rest T1, K2 |
+| Wortwahl | bestanden | „Passt“ nur mit „In diesem Bild nichts Auffälliges gefunden. Was das Foto nicht zeigt …“, nie „sicher“ oder „unbedenklich“ als Urteil |
+| Warnzeichen | bestanden | Blutung, Flüssigkeit, weniger Bewegung, Schmerzen, Kopfschmerz mit Sehstörung, plötzliche Schwellung, Fieber: sofort anrufen; Bewusstlosigkeit, Krampf, Atemnot, sehr starke Blutung: Notruf (Warning:8-10) |
+| Notruf ohne Suchen | bestanden | „Wann sofort anrufen?“ steht fest auf „Heute“ (HomeView:98), Knopf ganz oben, also zwei Tipps; auch aus Tritten, Wehen, Beschwerden, Blutdruck und nach dem Ende. Gratis, ohne Netz |
+| Blutdruck | bestanden | Hinweis ab 140/90 und 160/110 steht immer da, unabhängig vom Eintrag |
+| Tritte | bestanden | „Auch dann, wenn du schon 10 gezählt hast. Warte nicht bis morgen.“ steht immer da |
+| Verlust | bestanden | Ich, „Begleitung beenden“, Auswahl, bestätigen. Geplante und schon gezeigte Mitteilungen weg, Erinnerung an künftigen Terminen aus, keine Woche, kein Baby, keine Abzeichen, kein Kaufangebot, keine Bewertungsfrage; Texte ruhig (`closing.loss.*`), Hilfe-Seite. 14 Tage nach dem Termin fragt die App vorsichtig von selbst |
+| Löschen | bestanden | alle 9 Tabellen, 10 Schlüssel, Bericht, Zwischenspeicher, zugestellte Mitteilungen |
+| Was das Gerät verlässt | bestanden | Woche, Ernährung, Toxoplasmose, Koffein, Sprache, Land, Notiz (Recipe:113-134) stehen in Zustimmung und Datenblatt. Sicherung in iCloud steht im Datenblatt |
+| Quellen und Stand | bestanden | je Eintrag Quelle und „zu prüfen bis Ende 2027“, danach Warnung in der Liste (Lexicon:56). Etliche Quellen sind laut `QUELLEN.md` nur Suchtreffer |
+| Erinnerung vor Ende des Gratis-Tests | bestanden | zwei Tage vorher, Satz und Zeitpunkt passen (TrinotaPaywall:222, 388) |
+
+**Termin nachgerechnet:** 60.000 Zufallsfälle, 18 Zeitzonen, 2026 bis 2031 mit Schaltjahr 2028, gegen eine eigene Tageszählung: letzte Periode mit Zyklus 21 bis 45, Woche, Embryo-Transfer, Termin vom Ultraschall. Alle Termine richtig, auch nach einer Reise in eine andere Zeitzone. Woche, Drittel und Tage richtig bis auf 173 Abweichungen, alle K4. Berlin, London, New York, Tokio, Auckland ohne Fehler. Eine Korrektur nach dem Ultraschall geht jederzeit über „Termin ändern“.
+
+## 4. Funktionen vorher und heute
+
+Keine Hauptfunktion verloren. Verschoben: Koffein und Folsäure von „Heute“ nach „Werkzeuge“; Essen hat einen eigenen Reiter. Entfallen: die zwei zuletzt benutzten Werkzeuge auf „Heute“ und der Wehen-Balken dort ab Woche 36. Der Wehen-Timer steht ab Woche 36 an erster Stelle unter „Werkzeuge“, also einen Tipp weiter.
+
+**Tests:** nicht abgeschwächt. Entfernt sind nur Prüfungen zu entfallenen Teilen (zuletzt benutzte Werkzeuge, Wehen-Balken, alte Frucht-Zeichnung); die Überschrift wurde strenger („Noch nicht essen“ statt „Nur gut durchgegart“). `scripts/check_strings.py`: 8 Sprachen in Ordnung.
+
+## 5. Nicht prüfbar, wartet auf Fotos
+- Antworten der KI zu echten Fotos, vor allem Medikamente, Kosmetik und Harzer (T1, T4).
+- Mitteilungen auf dem Sperrbildschirm, Anruf-Knöpfe, Kauf, Wechsel um Mitternacht am Gerät.
+- Seiten von BfR und BZfE sind von hier gesperrt; T1 vor dem Bau dort nachlesen.
+- **Wartet auf Fotos:** Heute mit Warnzeichen-Zeile auf kleinem iPhone, „Wann sofort anrufen?“, Ergebnis mit offener Frage, Ende nach Verlust mit Hilfe-Seite, Wehen bei 36+3.
