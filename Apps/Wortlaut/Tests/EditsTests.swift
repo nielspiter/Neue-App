@@ -143,7 +143,64 @@ final class EditsTests: XCTestCase {
         XCTAssertEqual(conversation.isHandEdited, true)
     }
 
+    /// Die Korrektur bleibt zurückholbar, auch nach vielen neuen Fassungen, in denen nur ein anderer Absatz stehen blieb.
+    func testCorrectionSurvivesManyRewrites() async throws {
+        let conversation = try visit()
+        XCTAssertTrue(conversation.correct(conversation.segments[0].id, text: "Guten Abend."))
+        for round in 1...4 {
+            let work = TranscriptWork(transcribe: { _, _, _, _ in
+                Rewrite(segments: [Segment(start: 0, end: 10, text: "Neu \(round).")],
+                        pieces: [Rewrite.Piece(start: 0, end: 50, state: .text), Rewrite.Piece(start: 50, end: 70, state: .silent)])
+            })
+            XCTAssertTrue(work.rewrite(conversation, languageCode: "de-DE", context: context))
+            await work.finished()
+            XCTAssertEqual(conversation.segments.map(\.text), ["Neu \(round).", "Bis bald."])
+            XCTAssertNotEqual(conversation.isHandEdited, true, "Der korrigierte Absatz ist ersetzt")
+        }
+        XCTAssertTrue(conversation.previousVersions.contains { $0.isHandEdited == true && $0.segments.first?.text == "Guten Abend." })
+    }
+
     // MARK: K2 – Zusammenfassung
+
+    /// Beginnt eine Aufnahme, hält das Zusammenfassen an und fängt danach von vorn an.
+    func testRecordingPausesTheSummary() async throws {
+        let conversation = try visit()
+        let work = summaryWork("• Eisen niedrig")
+        XCTAssertTrue(work.start(conversation, context: context))
+        work.recorder(isOpen: true)
+        XCTAssertNil(work.job)
+        XCTAssertFalse(work.start(conversation, context: context), "Nicht während der Aufnahme")
+        await work.finished()
+        XCTAssertNil(conversation.summary)
+        work.recorder(isOpen: false)
+        XCTAssertEqual(work.job?.id, conversation.id)
+        await work.finished()
+        XCTAssertEqual(conversation.summary, "• Eisen niedrig")
+        XCTAssertNil(work.job)
+        // Währenddessen gelöscht: nicht wieder anfangen.
+        XCTAssertTrue(work.start(conversation, context: context))
+        work.recorder(isOpen: true)
+        work.forget(conversation.id)
+        work.recorder(isOpen: false)
+        XCTAssertNil(work.job)
+        await work.finished()
+    }
+
+    /// Antwortet das Modell nicht, gibt es eine Meldung, und das nächste Gespräch ist nicht blockiert.
+    func testHangingModelDoesNotBlock() async throws {
+        let conversation = try visit()
+        let work = SummaryWork(ask: { _, _ in
+            await withCheckedContinuation { done in DispatchQueue.global().asyncAfter(deadline: .now() + 1) { done.resume() } }
+            return "• Zu spät"
+        }, limit: 0.1)
+        XCTAssertTrue(work.start(conversation, context: context))
+        let end = Date.now.addingTimeInterval(0.9)
+        while work.job != nil, Date.now < end { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertNil(work.job)
+        XCTAssertEqual(work.takeMessage(for: conversation.id), T("summary.error.failed"))
+        await work.finished()
+        XCTAssertNil(conversation.summary, "Eine verspätete Antwort zählt nicht")
+    }
 
     private func summaryWork(_ answer: String) -> SummaryWork {
         SummaryWork(ask: { _, _ in

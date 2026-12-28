@@ -15,53 +15,78 @@ struct SummaryLine: Equatable {
     static let taskSign = "TODO:"
 
     static func parse(_ summary: String) -> [SummaryLine] {
+        let lines = summary.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
         var number = 0
-        return summary.split(whereSeparator: \.isNewline).compactMap { raw in
-            var line = raw.trimmingCharacters(in: .whitespaces)
+        return lines.enumerated().compactMap { index, raw in
+            var line = raw
             let isHeading = line.hasPrefix("#")
             if isHeading { line = line.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces) }
-            let body = withoutBullet(line)
-            // Nur fortlaufende Nummern sind eine Liste; „3. Mai“ behält seine Zahl.
-            if body == line, let rest = withoutNumber(number + 1, line) {
-                number += 1
-                line = withoutBullet(rest)
-            } else {
-                line = body
-            }
-            if line.hasPrefix(taskSign) {
-                let task = line.dropFirst(taskSign.count).trimmingCharacters(in: .whitespaces)
+            line = withoutBullet(line)
+            // Vor dem Kennzeichen ist jede Nummer eine Aufzählung, sonst nur eine fortlaufende; „3. Mai“ behält seine Zahl.
+            if let rest = withoutNumber(line), let task = task(in: withoutBullet(rest.text)) {
+                number = rest.number
                 return isNothing(task) ? nil : SummaryLine(text: task, isTask: true)
+            }
+            if let task = task(in: line) { return isNothing(task) ? nil : SummaryLine(text: task, isTask: true) }
+            if let rest = withoutNumber(raw), rest.number == number + 1,
+               number > 0 || lines.dropFirst(index + 1).contains(where: { withoutNumber($0)?.number == 2 }) {
+                number += 1
+                line = withoutBullet(rest.text)
             }
             return line.isEmpty || isHeading || line.hasSuffix(":") ? nil : SummaryLine(text: line, isTask: false)
         }
     }
 
+    /// Weder Punkt noch Nummer noch Kennzeichen am Anfang.
+    static func isPlain(_ line: String) -> Bool {
+        withoutBullet(line) == line && withoutNumber(line) == nil && !line.replacingOccurrences(of: "*", with: "").hasPrefix("TODO")
+    }
+
+    /// Der Text hinter dem Kennzeichen; kleine Abweichungen des Modells („TODO :“, „TODO 1:“) zählen mit.
+    private static func task(in line: String) -> String? {
+        guard line.hasPrefix("TODO") else { return nil }
+        let rest = line.dropFirst(4).drop { $0.isWhitespace || $0.isNumber }
+        guard rest.first == ":" else { return nil }
+        return rest.dropFirst().trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Auch das Kästchen einer Liste („- [ ] “) fällt weg.
     private static func withoutBullet(_ line: String) -> String {
         guard let first = line.first else { return line }
         let rest = line.dropFirst()
         // „-5 Grad“ bleibt stehen: Strich und Stern zählen nur mit Abstand.
         guard "•·●▪◦‣".contains(first) || ("-–—*".contains(first) && rest.first?.isWhitespace == true) else { return line }
-        return rest.trimmingCharacters(in: .whitespaces)
+        let text = rest.trimmingCharacters(in: .whitespaces)
+        for box in ["[ ]", "[]", "[x]", "[X]"] where text.hasPrefix(box) { return text.dropFirst(box.count).trimmingCharacters(in: .whitespaces) }
+        return text
     }
 
-    private static func withoutNumber(_ number: Int, _ line: String) -> String? {
-        for sign in [". ", ") "] where line.hasPrefix("\(number)" + sign) {
-            return line.dropFirst("\(number)".count + sign.count).trimmingCharacters(in: .whitespaces)
-        }
-        return nil
+    private static func withoutNumber(_ line: String) -> (number: Int, text: String)? {
+        let digits = line.prefix { $0.isASCII && $0.isNumber }
+        let rest = line.dropFirst(digits.count)
+        guard let number = Int(digits), rest.hasPrefix(". ") || rest.hasPrefix(") ") else { return nil }
+        return (number, rest.dropFirst(2).trimmingCharacters(in: .whitespaces))
     }
 
-    /// „TODO: keine“: Das Modell meldet, dass nichts vereinbart wurde.
+    /// „TODO: keine“, „TODO: Es wurden keine Aufgaben vereinbart“: Das Modell meldet, dass nichts vereinbart wurde. Verglichen wird ohne
+    /// die Füllwörter; bleibt ein anderes Wort übrig, ist es eine Aufgabe.
     private static func isNothing(_ task: String) -> Bool {
-        let words = task.lowercased().trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
-        return words.isEmpty || nothing.contains(words)
+        let words = task.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { !fillers.contains($0) }
+        return words.isEmpty || nothing.contains(words.joined(separator: " "))
     }
+
+    private static let fillers: Set<String> = [
+        "there", "were", "was", "are", "agreed", "n", "a", "es", "wurden", "wurde", "gab", "gibt", "vereinbart", "vereinbarten", "besprochen",
+        "il", "y", "été", "ont", "convenue", "convenues", "se", "acordó", "acordaron", "acordada", "acordadas", "hay", "hubo",
+        "è", "sono", "stata", "state", "ci", "concordata", "concordate", "concordato", "concordati", "foi", "foram", "há", "houve", "combinada", "combinadas",
+        "er", "zijn", "werden", "afgesproken", "ustalono", "ustalonych"
+    ]
 
     private static let nothing: Set<String> = [
-        "none", "nothing", "no tasks", "no agreed tasks", "n/a", "keine", "nichts", "keine aufgaben", "keine aufgaben vereinbart",
-        "aucune", "aucune tâche", "aucune tâche convenue", "ninguna", "ninguna tarea", "ninguna tarea acordada", "nessuna", "nessuna attività",
-        "nessun compito", "nenhuma", "nenhuma tarefa", "nenhuma tarefa combinada", "geen", "geen taken", "geen taken afgesproken",
-        "brak", "brak zadań", "brak ustalonych zadań"
+        "none", "nothing", "no tasks", "no task", "keine", "nichts", "keine aufgaben", "keine aufgabe",
+        "aucune", "aucun", "rien", "aucune tâche", "pas de tâche", "pas de tâches", "ninguna", "ninguno", "nada", "ninguna tarea", "no tareas",
+        "nessuna", "nessuno", "niente", "nessuna attività", "nessun compito", "nenhuma", "nenhum", "nenhuma tarefa", "não tarefas",
+        "geen", "niets", "geen taken", "brak", "nic", "brak zadań", "nie ma zadań", "nie zadań", "żadnych zadań", "nie żadnych zadań"
     ]
 
     /// Beginn des Absatzes, in dem es darum ging: mindestens zwei gemeinsame Wörter ab 4 Buchstaben, und kein anderer Absatz
@@ -204,7 +229,12 @@ enum OnDeviceSummary {
 
     private static func cleaned(_ answer: String) throws -> String {
         let lines = answer.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
-        let text = lines.filter { !isBoldHeading($0) }.joined(separator: "\n").replacingOccurrences(of: "**", with: "")
+        // Eine fette kurze Zeile ist nur dann eine Überschrift, wenn darunter Punkte folgen; sonst ginge ein Satz verloren.
+        let kept = lines.enumerated().filter { index, line in
+            guard isBoldHeading(line), index + 1 < lines.count else { return true }
+            return SummaryLine.isPlain(lines[index + 1])
+        }
+        let text = kept.map(\.element).joined(separator: "\n").replacingOccurrences(of: "**", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { throw Failure.failed }
         return text
@@ -212,7 +242,7 @@ enum OnDeviceSummary {
 
     /// „**Aufgaben**“ allein in einer Zeile ist eine Zwischenüberschrift.
     private static func isBoldHeading(_ line: String) -> Bool {
-        line.count > 4 && line.hasPrefix("**") && line.hasSuffix("**") && !line.contains(SummaryLine.taskSign)
+        line.count > 4 && line.hasPrefix("**") && line.hasSuffix("**") && !line.contains("TODO")
             && line.split(separator: " ").count <= 3
     }
 

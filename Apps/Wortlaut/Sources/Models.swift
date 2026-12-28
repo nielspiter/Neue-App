@@ -11,6 +11,8 @@ struct Segment: Codable, Hashable, Identifiable, Sendable {
     var speaker: String?
     /// Vom Nutzer markiert („wichtig“).
     var marked = false
+    /// Von Hand korrigiert. (Freiwillig: Ältere Stände der App kennen es nicht.)
+    var isCorrected: Bool?
 
     /// Zeiten, die sich nicht speichern lassen (unendlich, keine Zahl), würden sonst die ganze Abschrift unspeicherbar machen.
     var storable: Segment {

@@ -72,13 +72,26 @@ final class WortlautTests: XCTestCase {
 
     func testExportTextAndSubtitles() {
         let segments = [Segment(start: 0, end: 2, text: "Hallo.", speaker: "Ich"), Segment(start: 2, end: 2, text: "Ja.")]
-        let text = Exporter.plainText(title: "T", date: "D", segments: segments, options: ExportOptions(speakers: true, timestamps: true))
-        XCTAssertTrue(text.contains("Ich · 00:00: Hallo."))
-        XCTAssertTrue(text.contains("00:02: Ja."))
+        // „Ich“ folgt der Sprache der App, nicht der des Rechners, auf dem der Test läuft.
+        let saved = UserDefaults.standard.string(forKey: AppLanguageChoice.storageKey)
+        defer { UserDefaults.standard.set(saved, forKey: AppLanguageChoice.storageKey) }
+        for (code, me) in ["de": "Ich", "en": "Me"] {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let text = Exporter.plainText(title: "T", date: "D", segments: segments, options: ExportOptions(speakers: true, timestamps: true))
+            XCTAssertTrue(text.contains(me + " · 00:00: Hallo."), text)
+            XCTAssertTrue(text.contains("00:02: Ja."), text)
+        }
         let srt = Exporter.srt(segments: segments, options: ExportOptions(speakers: false, timestamps: false))
         XCTAssertTrue(srt.hasPrefix("1\n00:00:00,000 --> 00:00:02,000\nHallo.\n"))
         // Ein Absatz ohne Dauer bekommt mindestens eine halbe Sekunde.
         XCTAssertTrue(srt.contains("00:00:02,000 --> 00:00:02,500"))
+    }
+
+    /// Die Kauf-Prüfung braucht ein Programm, das Apples Laden vorher nicht gefragt hat.
+    @MainActor
+    func testUnitTestsRunWithoutTheRealApp() {
+        XCTAssertTrue(Launch.isUnitTest)
+        XCTAssertFalse(WortlautApp.didStart)
     }
 
     func testRecentSearchesKeepsFiveNewestWithoutDuplicates() throws {

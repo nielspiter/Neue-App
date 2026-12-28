@@ -26,6 +26,14 @@ final class WortlautUITests: XCTestCase {
         return true
     }
 
+    /// Der Aufnahmeknopf steht nur auf „Gespräche“. iOS öffnet die App sonst dort, wo ein früherer Test aufgehört hat (`-startTab home`).
+    private func tapRecord() {
+        let record = app.buttons["tab.record"]
+        let isThere = record.waitForExistence(timeout: 20)
+        XCTAssertTrue(isThere, "Kein Aufnahmeknopf. Zu sehen: " + (isThere ? "" : app.buttons.allElementsBoundByIndex.map(\.label).joined(separator: ", ")))
+        record.tap()
+    }
+
     private func text(containing part: String) -> XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
     }
@@ -80,10 +88,8 @@ final class WortlautUITests: XCTestCase {
 
     /// Vor der allerersten Aufnahme kommt die Frage nach dem Einverständnis auch dann, wenn der Hinweis abgeschaltet ist.
     func testConsentComesBeforeTheFirstRecording() {
-        launch(["-seedEmpty", "YES", "-qaMic", "tone", "-qaSpeech", "denied", "-wortlaut.consentEachTime", "NO", "-wortlaut.recordedAt", "()"])
-        let record = app.buttons["tab.record"]
-        XCTAssertTrue(record.waitForExistence(timeout: 20))
-        record.tap()
+        launch(["-seedEmpty", "YES", "-startTab", "home", "-qaMic", "tone", "-qaSpeech", "denied", "-wortlaut.consentEachTime", "NO", "-wortlaut.recordedAt", "()"])
+        tapRecord()
         let go = app.buttons["consent.go"]
         XCTAssertTrue(go.waitForExistence(timeout: 10), "Die Frage kommt vor der Aufnahme")
         XCTAssertTrue(text(containing: "aufnehmen und mitschreiben").exists)
@@ -94,10 +100,8 @@ final class WortlautUITests: XCTestCase {
 
     /// Abgeschaltet und nicht die erste: Die Aufnahme beginnt sofort.
     func testSwitchedOffConsentIsNotAskedAgain() {
-        launch(["-seedDemo", "YES", "-demoCount", "1", "-qaMic", "tone", "-qaSpeech", "denied", "-wortlaut.consentEachTime", "NO", "-wortlaut.recordedAt", "()"])
-        let record = app.buttons["tab.record"]
-        XCTAssertTrue(record.waitForExistence(timeout: 20))
-        record.tap()
+        launch(["-seedDemo", "YES", "-demoCount", "1", "-startTab", "home", "-qaMic", "tone", "-qaSpeech", "denied", "-wortlaut.consentEachTime", "NO", "-wortlaut.recordedAt", "()"])
+        tapRecord()
         XCTAssertTrue(app.descendants(matching: .any)["Nimmt auf"].firstMatch.waitForExistence(timeout: 20))
         XCTAssertFalse(app.buttons["consent.go"].exists)
     }

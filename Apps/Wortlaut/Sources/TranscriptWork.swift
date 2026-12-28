@@ -65,8 +65,9 @@ final class TranscriptWork {
             guard result.hasText else { return T("transcript.redo.nothing") }
             var merged = result.merge(into: conversation.segments, gaps: conversation.gaps)
             merged.segments = Marks.apply(conversation.markTimes, to: merged.segments)
-            // Bleibt ein Absatz stehen, kann er von Hand korrigiert sein: Dann behält auch die neue Fassung den Vermerk und damit ihren Schutz.
-            let keepsCorrection = merged.kept > 0 && conversation.isHandEdited == true
+            // Bleibt ein von Hand korrigierter Absatz stehen, behält auch die neue Fassung den Vermerk und damit ihren Schutz. Sonst nicht:
+            // Zu viele geschützte Fassungen würden die mit der echten Korrektur verdrängen.
+            let keepsCorrection = merged.segments.contains { $0.isCorrected == true }
             // Während des Abschreibens korrigiert: Die Korrektur steckt in der früheren Fassung, und das wird gesagt.
             let wasEdited = conversation.segments.map(\.text) != before
             conversation.replaceTranscript(with: TranscriptVersion(segments: merged.segments, gaps: merged.gaps, languageCode: languageCode,

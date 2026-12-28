@@ -2,8 +2,38 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Für die Modultests startet eine leere App. Die echte fragt sofort nach dem Start Apples Laden (`Purchases` im Kern), also bevor die
+/// Kauf-Prüfung ihren Test-Laden eingerichtet hat; danach lieferte der Test-Laden in demselben Programm mal Abos und mal keine.
+/// Bedientests und Nutzer bekommen immer die echte App.
 @main
+enum Launch {
+    static var isUnitTest: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        #else
+        return false
+        #endif
+    }
+
+    @MainActor
+    static func main() {
+        #if DEBUG
+        if isUnitTest { UnitTestApp.main(); return }
+        #endif
+        WortlautApp.main()
+    }
+}
+
+#if DEBUG
+struct UnitTestApp: App {
+    var body: some Scene { WindowGroup { Color.clear } }
+}
+#endif
+
 struct WortlautApp: App {
+    /// Wurde die echte App in diesem Programm schon angelegt? (Nur für die Modultests.)
+    @MainActor private(set) static var didStart = false
+
     @State private var core = WortlautApp.makeCore()
     /// Stand des Einstiegs, vom Kern verwaltet (0 = noch nicht begonnen, 2 = fertig).
     @AppStorage("core.stage") private var stage = 0
@@ -14,6 +44,7 @@ struct WortlautApp: App {
 
     /// `-showPaywall YES` (Bildschirmfotos) öffnet `PlusView` in `RootView`, nicht die Bezahlseite des Kerns.
     @MainActor private static func makeCore() -> CoreServices {
+        didStart = true
         let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
         core.isPaywallPresented = false
         return core
