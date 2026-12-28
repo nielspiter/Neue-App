@@ -486,6 +486,7 @@ final class ZeichnungsTests: XCTestCase {
         inEveryLanguage { language in
             let houses = (1...12).map { T("house.\($0)") }
             XCTAssertEqual(Set(houses).count, 12, language)
+            if language == "es" { XCTAssertFalse(houses.contains { $0.contains(" de el ") }, "auf Spanisch „del“") }
             for (index, text) in houses.enumerated() { XCTAssertTrue(text.contains("\(index + 1)"), "\(language): \(text)") }
             for system in [Ephemeris.HouseSystem.placidus, .wholeSign] {
                 let chart = NatalChart(birth: .demo, system: system)
