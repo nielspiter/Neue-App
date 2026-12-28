@@ -175,3 +175,36 @@ Frischer Prüfer, nichts gebaut. Stand `0bb9491260d632f891fd30d1fdaa338841c45f81
 - Amtliche Seiten (AWMF, ch.ch) sind hier gesperrt; N4 beruht auf Auszügen.
 - Apple Health, Mitteilungen, Käufe, Teilen und das fertige PDF am Gerät.
 - **Wartet auf Fotos** (Lauf 52193124024): Zielfrage mit 140/90, Heute mit sehr hohem Wert, Eintragen mit sehr hohem Wert.
+
+
+# 28.12., Nachbesserung Lauf 1
+
+Derselbe Nachprüfer. Stand `59774df27b89f0e77b7f50e3be76493272933fdb` gegen `0bb949126`, nur die Änderungen.
+
+**Urteil: noch nicht bestanden, wegen N5 (mittel, neu).** N4 und R1 bis R4, R6 sind behoben, R5 bis auf einen Rest. LAUFZEILE
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N4 Schwangerschaft | **behoben** | alle 8 Sprachen gelesen: eigene Grenzen, 135/85 zu Hause, 160/110 sofort Hilfe, die eigene Praxis geht vor; 140/90 ist weg. Fachlich gegenlesen bleibt offen |
+| R1 Begründung | behoben | Verlauf, Tagesblatt, Bericht zeigen denselben Satz wie Heute |
+| R2 Notruf auf Reisen | behoben | „Notruf Schweiz: 144. Im Ausland: örtlicher Notruf.“ in 8 Sprachen, ohne Nummer keine Zeile |
+| R3 Kopie nach dem Löschen | behoben | Kopie kommt nicht wieder. Eine echte neue Messung verschwindet nur bei gleichen Werten und weniger als 1 Sekunde Abstand; ab 1 Sekunde kommt sie (nachgerechnet 0 / 0,9 / 1 / 30 / 60 s). Zwei echte Messungen liegen weiter auseinander. Einzige Ausnahme: Eine App speichert nur Minuten und beide Messungen fallen in dieselbe Minute; im Alltag nicht zu erwarten. 4.000 Zufallsreihen erneut ohne Abweichung |
+| R4 höheres Ziel für zu Hause | gebaut, **führt zu N5** | alte Ziele gelten als nicht bestätigt, geänderte Zahlen nehmen die Bestätigung zurück |
+| R5 sehr hoher Wert zählt nicht als „Im Ziel“ | behoben, Rest R7 | Heute, Wochenzeile, Verlauf, Bericht, PDF zählen gleich |
+| R6 leere Zeile | behoben | `MeView.goalNote` |
+
+## N5, mittel: Mit dem Schalter steht „Im Ziel“ auch bei klar zu hohen Werten
+- **Ablauf:** Ziel auf 180/110 stellen, „Meine Praxis hat dieses Ziel für zu Hause genannt“ einschalten. 178/108 zu Hause steht als „Im Ziel“ da (nachgerechnet), auch im Verlauf, im Bericht und im PDF. Zwei mmHg höher meldet dieselbe App „Sehr hoher Wert“. Eine Obergrenze gibt es nicht (Insights `isForHome`, TargetEditor 100–180 / 60–110).
+- **Der Hinweistext reicht nicht:** Er nennt keine Obergrenze und verschwindet, sobald der Schalter an ist (`PracticeGoalConfirm`). Danach sagt keine Stelle beim Ziel mehr, dass zu Hause ab 135/85 als erhöht gilt.
+- **Häufigkeit:** So hohe Ziele sind selten, die Folge ist aber eine falsche Entwarnung, täglich wiederholt. Ein Praxisziel von 140/90 oder 150/90 versehentlich zu bestätigen, ist gut möglich.
+- **Obergrenze mit Quelle:** 145/85. Das ist das höchste Ziel, das ich in einer Leitlinie für Messungen zu Hause gefunden habe (NICE NG136, ab 80 Jahren, zu Hause unter 145/85, Praxis unter 150/90). Die europäische Leitlinie ESH 2023 nennt ab 80 Jahren oben 140 bis 150, aber für die Praxis. Alles Suchauszüge.
+- **Lösung:** Schalter nur bis 145/85 anbieten. Darüber bleibt das Ziel gespeichert, wird nie verglichen, auch nicht mit schon gespeicherter Bestätigung; Text: „Ziele über 145/85 vergleicht TensiNote nicht.“ Bei bestätigtem Ziel bleibt klein stehen: „Zu Hause gilt ein Mittel ab 135/85 als erhöht.“
+- **Test:** alle einstellbaren Ziele mit Bestätigung: verglichen wird höchstens bis 145/85, nie „Im Ziel“ ab 145 oben oder ab 85 unten; der Satz zu 135/85 steht auch bei eingeschaltetem Schalter da.
+
+## R7, klein: Bild und Zählung können sich sichtbar widersprechen
+- 182/84, 110/70, 110/70: Heute zeigt „Im Ziel: morgens 0 von 1“, der Punkt in der Woche darüber liegt aber unter der Linie und ist nicht rot (Tracks:66-71 nimmt nur das Mittel). Dasselbe im Bericht und im PDF, wo dabeisteht „Unter der Linie heißt im Ziel“. Im Verlauf steht ein roter Punkt vor 134/75 (Mittel), die Erklärung lautet „Nicht im Ziel: oben ab 135 oder unten ab 85“. Heute sagt nicht, warum das Urteil fehlt.
+- Das Wochenmittel widerspricht nicht: Es urteilt über die ganze Woche, nicht über eine Tageszeit.
+- Sehr selten: Neben 180 müssen die anderen Messungen derselben Tageszeit im Mittel unter 90 (eine) oder unter 113 (zwei) liegen.
+- **Lösung:** ein kurzer Satz, wo es vorkommt: „Eine Messung war sehr hoch, deshalb nicht im Ziel.“ Test mit dieser Reihe.
+
+**Tests:** Ein Test geändert (Schwangerschaft), zu Recht und strenger. Neu sind vier. Unter Linux wiederholt (drei Zeitzonen, je 676 Prüfungen, 0 Fehler), ohne die drei Zeilen, die Ansichten brauchen. `testHigherTargetCountsOnlyWhenConfirmed` prüft keine Obergrenze. `check_strings.py`: „Übersetzungen OK“. Beim Lesen kein Übersetzungsfehler gefunden.

@@ -158,7 +158,7 @@ Frischer Prüfer, nichts gebaut. Geprüft: `f8dd318ea3ea71677d7f6238894ab81275e0
 
 **Urteil: noch nicht bestanden.** Von N1 bis N10 sind neun Punkte behoben. N2 ist es nur teilweise: Es bleiben zwei mittlere Mängel in `RemovalDecision` (P1, P2). Schwere Mängel habe ich nicht gefunden.
 
-__LAUF__
+**Xcode: noch kein Ergebnis.** Lauf 52193826574 stand am 28.12. um 00:47 UTC nach rund 30 Minuten noch beim Schritt „XcodeGen installieren“, also vor dem Übersetzen. Beim Lesen der Oberfläche fielen mir keine Typ- oder Übersetzungsfehler auf; das ersetzt den Bau nicht. Die Tests, die ein iPhone brauchen (N1, N7, Datum aus dem Foto, Datenblatt), sind damit nirgends belegt gelaufen.
 
 ### Mängel vom 27.12.
 
