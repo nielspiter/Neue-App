@@ -321,3 +321,76 @@ Verlorene Funktionen: keine gefunden.
 - Bau und Tests: Ergebnis von 52193451971 abwarten.
 - Wie die KI Brüche und Aufgaben wirklich schreibt („1/2“ oder „½“, mit oder ohne „=“): braucht echte Antworten.
 - Wartet auf Fotos (52193450477): Schwärz-Seite mit längerem Hinweis, offene Stelle mit „Selbst nachgerechnet“, freier Text in der Kinderansicht.
+
+
+# 28.12., Funktion nach Lauf 2
+
+Derselbe Prüfer wie nach Lauf 1, nichts an der App geändert. Geprüft nur die Änderungen: `a00be14d372f15f1d06b854711fa7af896c5b583` gegen `ef5caf17a9b85519fb42cf011117edc8c1d62c6b`. Rechen-, Lesart- und Satzcode unter Linux ausgeführt (Satztrennung nachgebaut), Oberfläche und Tests nur gelesen. Prüflauf 52196750967: Übersetzungen und Proxy grün, **der App-Bau lief beim Schreiben noch**. Bau und Tests sind also weiter ohne Nachweis; beim Lesen keinen Übersetzungsfehler gefunden.
+
+**Urteil: noch nicht bestanden, nur wegen Q1 (mittel, neu in Lauf 2).** P1 bis P9 sind behoben. Kein schwerer Mangel mehr.
+
+## 1. 162 neue Aufgaben (keine aus der Liste von Lauf 1)
+
+| Gruppe | Aufgaben | richtig, Haken: unnötig offen | richtig, nur anders geschrieben: offen | falscher Haken unbemerkt | Kreuz an Richtigem unbemerkt, Lösung der KI richtig | dasselbe, Lösung der KI falsch |
+|---|---|---|---|---|---|---|
+| Brüche | 30 | 0 | 0 | 0 | 0 | 0 |
+| Gemischte Zahlen | 14 | 0 | 0 | 0 | 0 | 0 |
+| Einheiten | 28 | 0 | 0 | 0 | 0 | 7 |
+| Prozent | 20 | 0 | 1 | 0 | 0 | 4 |
+| Ketten, Klammern, Minuszahlen | 22 | 0 | 0 | 0 | 0 | 2 |
+| Rest, nicht aufgehend | 18 | 0 | 4 | 0 | 0 | 1 |
+| Schreibweisen aus mehreren Ländern, Lücken | 30 | 0 | 0 | 0 | 0 | 4 |
+| Summe | 162 | **0** | 5 | **0** | **0** | **18** |
+
+- Bei allen 162 Aufgaben und jeder Entscheidung blieben Antwort und Lösung wörtlich stehen, das Zeichen folgte der Entscheidung. Nichts wird umgeschrieben oder ersetzt.
+- „Falscher Haken unbemerkt 0“ gilt, wenn die Lösung der KI richtig ist. Macht sie in Antwort und Lösung denselben Fehler, bleiben 17 von 162 unbemerkt.
+- Das Eingabefeld des Kindes nahm nie eine falsche und lehnte nie die übliche richtige Zahl ab.
+- Sieben „falsche“ Werte meiner Liste waren beim ersten Durchlauf vertippt oder in Wahrheit gleichwertig („3 h 75 min“ ist 4 h 15 min). Ich habe sie berichtigt und alles neu gerechnet; die Tabelle zeigt den zweiten Durchlauf.
+- **„6 : 1/2“:** wie entschieden. 12 mit Haken bleibt zu, 12 mit Kreuz und jede 3 werden offen. „12 oder 17?“, 12 gewählt: richtig, Lösung bleibt 12.
+
+## 2. Mängel
+
+### Q1 (mittel, neu): Nicht gekürzt oder nicht umgewandelt gilt als „Antwort und Lösung sind gleich“
+- **Ablauf:** „Kürze 12/18“, das Kind schreibt 6/9, Lösung 2/3, die KI sagt zu Recht „falsch“. Die App stellt die Aufgabe offen: „Antwort und Lösung sind gleich, die KI hat sie trotzdem nicht als richtig gewertet.“ Bei „Ist richtig“ gibt es volle Punkte ohne Vermerk. Bei „Ist falsch“ steht in Mappe und PDF: „So gelesen, auf dem Blatt stimmt es aber nicht“, obwohl 6/9 genau so auf dem Blatt steht.
+- **Ebenso:** „Simplify 6/8“ mit 6/8, „Schreibe als Dezimalzahl: 3/4“ mit 3/4, „Schreibe als gemischte Zahl: 7/2“ mit 3,5. Im Stand davor blieben alle zu (beide Stände verglichen).
+- **Ursache:** AnswerCheck `same` vergleicht jetzt den Wert von Brüchen; die Ausnahme `isUnreduced` gilt nur bei „teilweise richtig“, nicht bei „falsch“.
+- **Häufigkeit:** Nicht fertig gekürzt ist der übliche Fehler auf Kürzen- und Umwandeln-Blättern (5. bis 7. Klasse). Es tritt auf, wenn die KI „falsch“ statt „teilweise“ sagt; wie oft, zeigen nur echte Antworten.
+- **Lösung:** Gleicher Wert, aber andere Schreibweise ist nur dann ein Zweifel, wenn die App die Aufgabe selbst rechnet („2/8 + 4/8 =“). Bei `same` ohne eigene Rechnung nur wörtliche Gleichheit oder dieselbe Zahl als Dezimalzahl („1,5“ und „1.5“), nicht Bruch gegen Bruch oder Bruch gegen Dezimalzahl.
+- **Test:** die vier Aufgaben oben mit „wrong“ bleiben zu; „2/8 + 4/8 = 6/8“, „2,5 / 2.5 / wrong“ und „56 / 56 / wrong“ bleiben offen.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| Q2 | Zwei zulässige Zahlen, die KI sagt richtig, die App fragt trotzdem: „2 : 3“ mit 0,67 und Lösung 2/3; 66,7 % und 67 %; „Miss die Strecke“ 4,9 cm und 5 cm; Kreisumfang 18,84 und 18,85 cm; „Nenne eine gerade Zahl“ (`differs`). Neu in Lauf 2, der Satz dazu stimmt | Passt die Antwort gerundet zur eigenen Rechnung oder zur Lösung, zu lassen. Bei gemessenen Größen erst ab deutlichem Abstand fragen |
+| Q3 | Der Vermerk „So gelesen, auf dem Blatt stimmt es aber nicht“ steht auch, wenn richtig gelesen wurde und nur die Form nicht genügt („17 : 5 = 3,4“ statt 3 Rest 2) | Neutral: „Von Hand als falsch gewertet“ |
+| Q4 | „10 : 3 = 3“ (auf Ganze gerundet), „8.30 + 0.45 = 9.15“ (Uhrzeit mit Punkt), „23 h 30 min + 45 min = 0 h 15 min“ und eine Nummer wie „3: 7 · 8 =“ gelten als falsch gerechnet. Selten, wird nur offen | Mit Q2 zusammen; Nummer mit Doppelpunkt abtrennen |
+| Q5 | Unsichere Ziffer innerhalb einer Zahl („4 oder 8?“ bei 24 cm): keine Auswahl. „Ist richtig“ lässt 24 cm stehen, jetzt ehrlich mit Vermerk | Ziffer einsetzen, wenn sie nur einmal vorkommt |
+
+## 3. Unbemerkte falsche Kreuze (26 im Bericht, 18 bei mir)
+
+- **Einordnung: klein, kein Hindernis.** Es braucht dafür zwei Dinge zugleich: Die KI löst die Aufgabe selbst falsch, und die Aufgabe gehört zu einer Art, die die App nicht rechnet (Flächen, Uhrzeit, Hochzahl, „+ 20 %“, £, $ vor der Zahl, „por“, „24:6“ ohne „=“). Bei richtiger Lösung der KI bleibt kein einziges Kreuz an einer richtigen Antwort unbemerkt.
+- **Sagt die App es ehrlich?** Für Erwachsene ja: „Vorschlag der KI“ mit Herkunft in jeder aufgeklappten Aufgabe, „Vorschlag der KI, ohne Gewähr. Es gilt die Bewertung der Lehrkraft.“ unter Ergebnis und Mappe und auf dem PDF (Pieces `originText`, CorrectionResultView:463, SheetExport:275).
+- **Lücke beim Kind (Q6, klein):** Eltern beginnen in der Kinderansicht. Dort steht nach „Lösungsweg ansehen“ nur „Richtig ist 34 cm²“; der Hinweis kommt erst auf der Schlussseite. Vorschlag: Bei Aufgaben, die die App nicht nachrechnen konnte, unter dem Lösungsweg „Vorschlag der KI. Kommt es dir komisch vor? Rechnet zusammen nach.“
+- Leicht nachzurüsten: „24:6“ ohne „=“, „£“ und „$“ vor der Zahl, „por“, „²“ bei Zahlen.
+
+## 4. Punkte aus Lauf 1
+
+| Punkt | Urteil | Beleg |
+|---|---|---|
+| P1 | bestanden | 44 neue Bruch- und gemischte Aufgaben ohne Fehler; eigene Werte kommen nie in Antwort oder Lösung |
+| P2 | bestanden | „ligt/liegt“ im Satz, „x = 1/7“, „Rest 3/8“, englisch „had/hat“: Text, Zeichen und Lösung passen zusammen. Nicht zu beurteilen: offen mit „Gewählt: …“, bleibt auf derselben Seite. Vermerk in Ergebnis, Mappe, Fehlersammlung, Kinderansicht und PDF |
+| P3 | bestanden | Fehlersammlung zeigt gelbe Stelle, Art und geprüfte Regel, Verbesserung erst auf Tippen (gelesen, nicht gelaufen) |
+| P4 | bestanden | gelesene Zahl bleibt, auch „3,4“; Wortlaut Q3 |
+| P5, P6 | bestanden | 0,88 bleibt zu, 600 bleibt stehen; alle genannten Schreibweisen geprüft; Rest Q2, Q4 |
+| P7, P8 | bestanden | doppelter Fehler im Satz in drei eigenen Texten berichtigt; Spanisch über den neuen Test gelesen |
+| P9 | bestanden | Teilpunkte als dritte Wahl |
+| Zwei geänderte Erwartungen | berechtigt | Lösung bleibt 54 statt 56, Antwort 56 statt „?“: genau das verlangten P1 und P4. Beide sind durch neue Prüfungen ergänzt (Lösung gilt als zweifelhaft; Vermerk), also nicht abgeschwächt |
+| Alte Mappen, Beispieldateien, 8 Sprachen | bestanden | laden unverändert, nichts wird nachträglich offen; `check_strings.py` OK; Kern, Proxy und Skripte unverändert |
+
+Wurde mit dem Stand aus Lauf 1 eine falsche Zahl gespeichert („6 : 1/2 = 3“), bleibt sie stehen. Der Stand war nie veröffentlicht, deshalb kein Mangel.
+
+## 5. Nicht prüfbar
+- Bau und Tests: Lauf 52196750967 abwarten.
+- Ob die KI bei nicht gekürzten Brüchen „falsch“ oder „teilweise“ sagt (Q1) und wie oft sie selbst falsch rechnet: braucht echte Blätter.
+- Wartet auf Fotos: neue Vermerke, „Gewählt: …“, drei Knöpfe mit Teilpunkten bei großer Schrift.
