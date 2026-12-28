@@ -1,0 +1,104 @@
+{
+ "app": "Laechelcheck",
+ "stand": "d6fccaf13",
+ "marktfuehrer": "keiner belegt (Nische fast leer; Hauptvorlage Enamel ohne Bewertungen, docs/branche/funktionen/Laechelcheck.md)",
+ "kern": [
+  {
+   "funktion": "Zahnfarbe aus dem Foto als Stufe",
+   "status": "geht",
+   "beleg": "Views/ShadeResultView.swift:276-290, 338-355",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Farbstich am weißen Blatt ausgleichen",
+   "status": "geht",
+   "beleg": "LightCheck.swift:64-100; Views/ShadeResultView.swift:61-76, 253-256",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Aufnahme-Hilfe (Rahmen, Licht, kein Blitz)",
+   "status": "geht",
+   "beleg": "Views/CapturePage.swift:140-200; Recipe.swift:110-125",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vergleich vorher/nachher",
+   "status": "geht",
+   "beleg": "Views/ComparePage.swift:46-72; Views/HistoryView.swift:141-143",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf über Wochen mit Kurve und Erinnerung",
+   "status": "geht",
+   "beleg": "Views/ComparePage.swift:116-150; Care.swift:391",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ehrlich 'unverändert'",
+   "status": "geht",
+   "beleg": "Models.swift:231-275; Views/HistoryView.swift:130-138",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Schlechte Fotos ablehnen / nicht zählen",
+   "status": "geht",
+   "beleg": "Views/RootView.swift:63-68; Views/ShadeResultView.swift:263-266",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Protokoll: Getränke, Rauchen, Aufhellung",
+   "status": "geht",
+   "beleg": "Views/DiaryView.swift:78-126; Views/ProfilePages.swift:129-216",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Weißabgleich mit einem Blatt Papier",
+   "beleg": "LightCheck.swift:64-100"
+  },
+  {
+   "funktion": "Vergleichsbild teilen",
+   "beleg": "Views/ComparePage.swift:90-95"
+  },
+  {
+   "funktion": "CSV-Export",
+   "beleg": "Views/ProfileScreen.swift:97"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 12,
+  "pflichtfragen": 5,
+  "unnoetig": [
+   "Zahnarzt-Frage ändert das erste Ergebnis nicht (nur Planzeile und Erinnerung) und steht auch im Profil; Soll A18 nennt nur Ziel, Aufhellung, Gewohnheiten (Recipe.swift:159; Views/ProfilePages.swift:284-286)"
+  ],
+  "beleg": "Willkommen 1, Ziel 1, Gewohnheiten 2, Geburtsjahr 2, Aufhellung 1, Zahnarzt 1, Plan 1, Foto-Knopf 1, Zustimmung 1, Auslöser 1. LaechelcheckApp.swift:40-86; Recipe.swift:126-175"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "Enamel 2-3 Tipper ist laut Konkurrenzdatei nur geschätzt, daher kein Vergleichswert"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Zahnarzt-Frage aus dem Fragebogen nehmen; Termin im Profil bzw. nach dem ersten gesicherten Foto anbieten",
+   "datei": "Recipe.swift, Views/PlanView.swift",
+   "abnahme": "Erster Weg 11 statt 12 Antippen; Zahnarzt-Erinnerung weiter im Profil einstellbar",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Foto aus der Mediathek mit seinem Aufnahmedatum in den Verlauf übernehmen (heute zählt jedes als 'jetzt'; ein altes Vorher-Foto wird falsch eingeordnet). Ohne Datum in der Datei: nachfragen oder heute kennzeichnen",
+   "datei": "Packages/PhotoCore/.../Capture/CaptureView.swift:112-120, Sources/Models.swift:292",
+   "abnahme": "Importiertes Foto mit EXIF-Datum erscheint an diesem Datum im Verlauf und in der Kurve; Kamerafotos unverändert",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

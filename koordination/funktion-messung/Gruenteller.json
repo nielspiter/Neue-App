@@ -1,0 +1,115 @@
+{
+ "app": "Gruenteller",
+ "stand": "6043e61d9",
+ "marktfuehrer": "kein eigener Marktführer für pflanzliche Ernährung; Yazio (Kalorienzähler), Cronometer (docs/branche/funktionen/Gruenteller.md)",
+ "kern": [
+  {
+   "funktion": "Mahlzeit per Foto erfassen",
+   "status": "geht",
+   "beleg": "Views/RootView.swift:36-50; Views/PlateResultView.swift:454-477",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Erkannte Zutaten und Mengen berichtigen",
+   "status": "halb",
+   "beleg": "Views/PlateResultView.swift:367-440",
+   "bemerkung": "Zutaten nur streichen, nicht ergänzen; Menge nur für den ganzen Teller (Regler), nicht je Zutat"
+  },
+  {
+   "funktion": "Kritische Nährstoffe als Stufen zuerst",
+   "status": "geht",
+   "beleg": "Views/PlateResultView.swift:322-350",
+   "bemerkung": "sechs Nährstoffe; Vitamin D laut Soll noch Prüffrage"
+  },
+  {
+   "funktion": "Lücke zeigen und was sie füllt (mit Menge)",
+   "status": "geht",
+   "beleg": "Views/WeekView.swift:155-172, 492-528",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Wochen-Sicht",
+   "status": "geht",
+   "beleg": "Views/WeekView.swift:137-157, 256-281",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tabletten und Angereichertes zählen mit",
+   "status": "geht",
+   "beleg": "Views/WeekView.swift:199-238; Views/PlateResultView.swift:229-246",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Schnell nachtragen ohne Foto",
+   "status": "geht",
+   "beleg": "Views/QuickEntryView.swift:87-108, 253-272",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Lebensmittel suchen in eigener Sprache",
+   "status": "geht",
+   "beleg": "Views/QuickEntryView.swift:198-230; QuickFoods.swift:86",
+   "bemerkung": "feste Tabelle mit etwa 50 Einträgen"
+  },
+  {
+   "funktion": "Einfach statt Zahlenwand",
+   "status": "geht",
+   "beleg": "Views/PlateResultView.swift:322-350 (Zahlen erst auf Wunsch)",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Einkaufsliste der Lücken, teilbar",
+   "beleg": "Views/ShoppingView.swift:68, 150-227"
+  },
+  {
+   "funktion": "Tausch an genau dieser Mahlzeit",
+   "beleg": "Views/PlateResultView.swift:295-320, 446-452"
+  },
+  {
+   "funktion": "Pflanzen-Vielfalt je Woche",
+   "beleg": "Views/WeekView.swift:257, 281"
+  },
+  {
+   "funktion": "Verlauf als Text und CSV teilen",
+   "beleg": "Views/JourneyView.swift:96-97"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 17,
+  "pflichtfragen": 8,
+  "unnoetig": [
+   "Frage 'since' (seit wann vegan) ändert nur eine Hinweiszeile im Plan (Nutrition.swift:381; Views/TargetsRevealView.swift:31)",
+   "Info-Seite 'ready' ohne Eingabe (Recipe.swift:183)"
+  ],
+  "beleg": "Willkommen 1, Fragen 12 (mit B12 täglich, Frau), Plan 1, Foto-Knopf 1, Zustimmung 1, Auslöser 1; iOS-Kameraabfrage nicht mitgezählt. Views/WelcomeView.swift; Recipe.swift:131-188; Views/PlateQuestions.swift:390-404"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht belegt (keine Tipp-Zählung für Yazio/Cronometer in der Konkurrenzdatei)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Im Foto-Ergebnis eine nicht erkannte Zutat ergänzen (aus der geprüften Tabelle, Suche wie 'Ohne Foto'), die sechs Stufen rechnen sofort neu; Hinweistext 'result.items.hint' anpassen",
+   "datei": "Views/PlateResultView.swift",
+   "abnahme": "Foto ohne erkannte Linsen: Linsen hinzufügen, Eisen/Eiweiß steigen, gesicherter Teller enthält sie und zählt für die Pflanzen-Vielfalt",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Frage 'seit wann vegan' und Info-Seite 'ready' aus dem Fragebogen nehmen (Preishinweis auf die neue letzte Frage)",
+   "datei": "Recipe.swift, Views/PlateQuestions.swift",
+   "abnahme": "Erster Weg 15 statt 17 Antippen; Preis steht weiter am Ende des Fragebogens",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

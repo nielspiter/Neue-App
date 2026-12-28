@@ -1,0 +1,117 @@
+{
+ "app": "Leichtraum",
+ "stand": "fa78d89de",
+ "marktfuehrer": "keiner für Foto-Plan belegt; beliebtester Vergleich Tody (Putzplan), Foto-Apps Mopkin u. a. (docs/branche/funktionen/Leichtraum.md)",
+ "kern": [
+  {
+   "funktion": "Foto ergibt Aufgaben zum Bild",
+   "status": "geht",
+   "beleg": "Views/RootView.swift:130-138; Views/PlanResultView.swift:93-135, 320-343",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Kleine Schritte zum Abhaken mit Dauer",
+   "status": "geht",
+   "beleg": "Views/SpaceDetailView.swift:152-190; Views/FocusTimerView.swift:322-333",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "An Zeit und Kraft anpassen",
+   "status": "halb",
+   "beleg": "Recipe.swift:162; Views/MeView.swift:112-132; Views/FocusTimerView.swift:208",
+   "bemerkung": "einmal beim Start gefragt; für heute ändern geht nur im Profil"
+  },
+  {
+   "funktion": "Erste Aufgabe gratis, ohne Einrichten",
+   "status": "geht",
+   "beleg": "Recipe.swift:44; Views/HomeView.swift:248",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Freundlicher, nicht wertender Ton",
+   "status": "geht",
+   "beleg": "Resources/de.lproj/Localizable.strings:174, 189, 304-305",
+   "bemerkung": "Wortprobe, kein Volltext-Audit"
+  },
+  {
+   "funktion": "Fortschritt und Belohnung ohne Strafe",
+   "status": "geht",
+   "beleg": "Models.swift:626; Views/GoneView.swift:116; LeichtraumApp.swift:64-78",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vorher und Nachher mit echten Fotos",
+   "status": "geht",
+   "beleg": "Views/RootView.swift:118-160; Views/PlanResultView.swift:237-297",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Privates bleibt privat (Satz vor dem Foto, keine Auswertung)",
+   "status": "geht",
+   "beleg": "Views/Welcome.swift:80-98; Recipe.swift:118",
+   "bemerkung": "Verhalten der KI ungeprüft"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Zonen, eine nach der anderen",
+   "beleg": "Views/PlanResultView.swift:180-210"
+  },
+  {
+   "funktion": "Entscheidungshilfe je Gegenstand",
+   "beleg": "Views/DecisionView.swift:205"
+  },
+  {
+   "funktion": "Schritte vorlesen",
+   "beleg": "Views/FocusTimerView.swift:64-67; Views/StepReader.swift"
+  },
+  {
+   "funktion": "Zeitblock mit Uhr und Mitteilung",
+   "beleg": "Views/FocusTimerView.swift:256-288"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 7,
+  "pflichtfragen": 2,
+  "unnoetig": [
+   "Nach 'Los geht's' auf der Erklärseite noch einmal 'Raum fotografieren' auf der leeren Startseite (Views/Welcome.swift:95; Views/HomeView.swift:248)"
+  ],
+  "beleg": "Willkommen 1, Ziel 1, Zeit 1, Erklärseite 1, Raum fotografieren 1, Zustimmung 1, Auslöser 1. LeichtraumApp.swift:34-55"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 2
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht belegt (keine Tipp-Zählung in der Konkurrenzdatei)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Zeit für diesen Einsatz (5/15/60) direkt auf der Start- bzw. Ergebnisseite wählbar machen (LimitMenu besteht schon), ohne Pflichtfrage",
+   "datei": "Views/HomeView.swift, Views/PlanResultView.swift, Views/ZonePhoto.swift:826",
+   "abnahme": "Von Start aus in 2 Antippen auf 5 Minuten; Knopftext und Uhr folgen; ohne Antippen keine zusätzliche Frage",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Nach dem ersten fertigen Block die tägliche Erinnerung einmal anbieten (Soll-Übernahme 5); heute nur im Profil zu finden",
+   "datei": "Views/FocusTimerView.swift, Views/MeView.swift:146-184",
+   "abnahme": "Nach dem ersten Block erscheint einmal ein abwählbares Angebot; Ja plant DailyReminder, Nein kommt nicht wieder",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Knopf der Erklärseite öffnet direkt die Kamera (mit der Zustimmung davor)",
+   "datei": "Views/Welcome.swift, Views/RootView.swift",
+   "abnahme": "Erster Weg 6 statt 7 Antippen; Abbrechen führt zur Startseite",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

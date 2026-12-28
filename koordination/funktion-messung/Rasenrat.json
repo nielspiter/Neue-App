@@ -1,0 +1,126 @@
+{
+ "app": "Rasenrat",
+ "stand": "2c7bfa195",
+ "marktfuehrer": "RasenCoach (direkter deutscher Konkurrent, 14 Bewertungen); US: Sunday, Yard Mastery (docs/branche/funktionen/Rasenrat.md)",
+ "kern": [
+  {
+   "funktion": "Foto ergibt Befund mit Ursachen",
+   "status": "geht",
+   "beleg": "Views/RootView.swift:73-90; Views/CheckResultView.swift:129-160",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Rat mit Bezug zum eigenen Foto",
+   "status": "geht",
+   "beleg": "Recipe.swift:73-95; Views/CheckResultView.swift:453-480",
+   "bemerkung": "KI ungeprüft, Kennzahl N2 nicht gemessen"
+  },
+  {
+   "funktion": "Ein nächster Schritt mit Zeitfenster und Menge",
+   "status": "geht",
+   "beleg": "Views/LawnHomeView.swift:185-215",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Jahresplan nach Region und Monat mit Erinnerung",
+   "status": "geht",
+   "beleg": "LawnLogic.swift:150-180; Views/Components.swift:542-580; RasenratApp.swift:86-135",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Mengenrechner Dünger, Saat, Kalk, Wasser",
+   "status": "geht",
+   "beleg": "Views/CareCalendarView.swift:180, 369",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Herstellerneutral, eigenes Produkt erfassbar",
+   "status": "geht",
+   "beleg": "Feeding.swift:29-40; Views/Components.swift:286",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tagebuch / erledigt abhaken",
+   "status": "geht",
+   "beleg": "Views/LawnHomeView.swift:421-480; Diary.swift:74-110",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Foto-Verlauf derselben Stelle",
+   "status": "geht",
+   "beleg": "Views/RecordsView.swift:99-170",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erster Befund gratis",
+   "status": "geht",
+   "beleg": "Recipe.swift:43; Views/RootView.swift:81",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kein Konto, Sicherung als Datei",
+   "status": "geht",
+   "beleg": "Diary.swift:264-400; Views/ProfileScreen.swift:161-183",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Probe statt Urteil, wenn das Foto nicht reicht",
+   "beleg": "Views/CheckResultView.swift:335-360"
+  },
+  {
+   "funktion": "Unkraut bestimmen mit Warnhinweisen",
+   "beleg": "Views/WeedsView.swift; PlantGuide.swift"
+  },
+  {
+   "funktion": "Plan und Befund teilen",
+   "beleg": "Views/CareCalendarView.swift:126; Views/CheckResultView.swift:59"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 13,
+  "pflichtfragen": 5,
+  "unnoetig": [
+   "Info-Seite 'promise' ohne Eingabe (Recipe.swift:170)",
+   "'Jetzt auswerten' nach dem Auslöser, weil die freiwilligen Nachfotos den Start aufhalten (Recipe.swift:73-85 ohne autoAnalyzeAfterFirstShot; CaptureView.swift:397-404)"
+  ],
+  "beleg": "Willkommen 1, Fragen 7 (Sorgen: 2), Plan 1, Foto-Knopf 1, Zustimmung 1, Auslöser 1, Auswerten 1; bis zum Plan mit nächstem Schritt 9. Recipe.swift:131-175"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht belegt (keine Tipp-Zählung für RasenCoach in der Konkurrenzdatei)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Beim Rasen-Foto nach dem ersten Auslösen sofort auswerten (autoAnalyzeAfterFirstShot wie Lächelcheck); Nachfotos bleiben über 'weitere Fotos' wählbar. Unkraut-Modus mit Blatt/Wurzel so lassen",
+   "datei": "Recipe.swift",
+   "abnahme": "Rasen-Foto: Auslöser führt direkt zur Auswertung; mit gewählten Zusatzfotos weiter drei Aufnahmen; erster Weg 12, zweite Nutzung 2 Antippen",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Info-Seite 'promise' streichen und die Zusagen auf die Planseite nehmen",
+   "datei": "Recipe.swift, Views/LawnPlanView.swift",
+   "abnahme": "Ein Antippen weniger bis zum Plan; Preishinweis steht auf der neuen letzten Frage",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Wetter (Trockenheit, Regen, Frost) beim nächsten Schritt berücksichtigen ('lieber warten'); braucht Standort oder PLZ und einen Wetterdienst",
+   "datei": "LawnBook.swift, Views/LawnHomeView.swift",
+   "abnahme": "Bei Trockenperiode oder Frost zeigt der Düngeschritt 'warten' mit Grund; ohne Zustimmung läuft alles wie heute",
+   "wirkung": "mittel",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  }
+ ]
+}

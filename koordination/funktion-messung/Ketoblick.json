@@ -1,0 +1,115 @@
+{
+ "app": "Ketoblick",
+ "stand": "e6d8f043c",
+ "marktfuehrer": "Carb Manager",
+ "kern": [
+  {
+   "funktion": "Netto-Kohlenhydrate als Hauptwert, als Spanne",
+   "status": "geht",
+   "beleg": "Apps/Ketoblick/Sources/KetoCheck.swift:11,269",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Foto vom Essen auswerten",
+   "status": "geht",
+   "beleg": "Apps/Ketoblick/Sources/Views/RootView.swift:91; Recipe.swift (scanConfig)",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Urteil vor dem Essen: passt es ins Budget?",
+   "status": "geht",
+   "beleg": "Apps/Ketoblick/Sources/KetoCheck.swift:269",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tagesbudget mit Rest, Wert änderbar",
+   "status": "geht",
+   "beleg": "Apps/Ketoblick/Sources/Views/TodayView.swift:31-40; Views/ProfileScreen.swift:52-60,150-165",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Etikett fotografieren oder Werte selbst rechnen",
+   "status": "geht",
+   "beleg": "Apps/Ketoblick/Sources/LabelMath.swift; Views/KetoComponents.swift:389",
+   "bemerkung": "Foto-Weg: KI ungeprüft"
+  },
+  {
+   "funktion": "Portion und Zutaten berichtigen",
+   "status": "geht",
+   "beleg": "Apps/Ketoblick/Sources/Views/KetoResultView.swift:57,581,675-680",
+   "bemerkung": "Portion 0,5/1/1,5, keine doppelte"
+  },
+  {
+   "funktion": "Ohne Foto: beschreiben oder selbst eintragen",
+   "status": "geht",
+   "beleg": "Apps/Ketoblick/Sources/Views/KetoComponents.swift:389,576",
+   "bemerkung": "Beschreiben: KI ungeprüft"
+  },
+  {
+   "funktion": "Speichern, ändern, löschen, noch einmal eintragen, Verlauf, Export",
+   "status": "geht",
+   "beleg": "Apps/Ketoblick/Sources/Views/KetoResultView.swift:825; Views/TodayView.swift:146; Views/KetoComponents.swift:235-240; Models.swift:547",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Tausch zum Foto mit gerechneter Ersparnis",
+   "beleg": "Apps/Ketoblick/Sources/Views/KetoResultView.swift:633-650"
+  },
+  {
+   "funktion": "Nachfrage zu versteckten Kohlenhydraten, „Noch unklar“ statt falschem Ja",
+   "beleg": "Apps/Ketoblick/Sources/Views/KetoResultView.swift:264-300"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 25,
+  "pflichtfragen": 5,
+  "unnoetig": [
+   "Geschlecht",
+   "Größe",
+   "Gewicht",
+   "Aktivität (alle vier ändern nur Richtwerte/Kalorien, nicht Netto-Urteil gegen die Grenze)",
+   "Info-Seite „Bereit“",
+   "Ziel nur bei „abnehmen“ wirksam, laut Soll aber gewollt"
+  ],
+  "beleg": "Gezählt am Quelltext, ohne Gerät. Erstes Ergebnis = Ergebnisseite; Kamera-Erlaubnis und KI-Zustimmung mitgezählt. Zählweise: Frau, Voreinstellung der Dose, „Nichts davon“, Jahrgang mit einer Eingabe. Apps/Ketoblick/Sources/KetoblickApp.swift:56-95; Recipe.swift (questions); Views/BoxSizeView.swift:141,207; KetoPlan.swift:127-175. pflichtfragen = Ziel, Geschlecht, Größe, Gewicht, Aktivität; Schutzfragen nicht mitgezählt"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3,
+  "beleg": "Fotografieren, Auslöser, Speichern (Ergebnis nach 2); „Noch einmal“ 1"
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: keine belegte Zählung, fremde App nicht installiert"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Größe, Gewicht, Aktivität und Geschlecht aus dem Pflichtweg nehmen und unter „Ich“ als freiwillig für Richtwerte anbieten; Größe und Gewicht nur bei Ziel „abnehmen“ fragen (Untergewichts-Schutz). Ohne Angaben: kein Defizit, keine Richtwerte, Schwangerschaftsfrage an alle. Soll A18 nennt nur Budget, Ziel, Schutzfragen",
+   "datei": "Apps/Ketoblick/Sources/Recipe.swift; KetoPlan.swift; Views/ProfileScreen.swift",
+   "abnahme": "Ziel ungleich abnehmen: 4 Fragen und mindestens 5 Antippen weniger; Schutztests unverändert grün; bei abnehmen ohne BMI nie Rat zum Weglassen aus Defizit",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Info-Seite „Bereit“ vor dem Plan entfallen lassen",
+   "datei": "Apps/Ketoblick/Sources/Recipe.swift (ready, readyDiary)",
+   "abnahme": "Nach der letzten Schutzfrage folgt direkt der Plan; 1 Antippen weniger",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Portion „Doppelt“ ergänzen (Vergleich Nr. 6: halbe, ganze, doppelte); heute höchstens anderthalb",
+   "datei": "Apps/Ketoblick/Sources/Views/KetoResultView.swift:57,583",
+   "abnahme": "Ergebnis lässt sich mit einem Antippen verdoppeln, Urteil und gespeicherte Werte folgen",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

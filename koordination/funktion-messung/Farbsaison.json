@@ -1,0 +1,116 @@
+{
+ "app": "Farbsaison",
+ "stand": "5b4589f9e",
+ "marktfuehrer": "Dressika",
+ "kern": [
+  {
+   "funktion": "Selfie ergibt Typ (12) und Palette, auch aus Mediathek",
+   "status": "geht",
+   "beleg": "Apps/Farbsaison/Sources/Views/RootView.swift:205",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Typ und Palette gratis im ersten Ergebnis",
+   "status": "geht",
+   "beleg": "Apps/Farbsaison/Sources/Views/ReadingResultView.swift:8; Recipe.swift (freeScans)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gleiches Foto, gleicher Typ; Bestätigung durch weitere Selfies",
+   "status": "geht",
+   "beleg": "Apps/Farbsaison/Sources/Models.swift:395; SelfieTally.swift:5",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Lichtprüfung",
+   "status": "geht",
+   "beleg": "Apps/Farbsaison/Sources/Views/Components.swift:59; Packages/PhotoCore (PhotoQuality)",
+   "bemerkung": "Ablehnen schlechten Lichts durch KI ungeprüft"
+  },
+  {
+   "funktion": "Begründung: Unterton, Kontrast, Haar, Augen, berichtigen",
+   "status": "geht",
+   "beleg": "Apps/Farbsaison/Sources/Models.swift:18; Views/ReadingResultView.swift:80,321",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Zwischen zwei Typen: Nachbartyp vergleichen",
+   "status": "geht",
+   "beleg": "Apps/Farbsaison/Sources/Views/ReadingResultView.swift:231; Views/DrapeView.swift:7",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tücher-Probe am eigenen Foto",
+   "status": "geht",
+   "beleg": "Apps/Farbsaison/Sources/Views/DrapeView.swift:7; Views/DrapeTestView.swift:6",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Palette speichern, teilen, ohne Netz",
+   "status": "geht",
+   "beleg": "Apps/Farbsaison/Sources/Views/PaletteView.swift:68,232",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Kleidungsstück gegen Palette, am Gerät gerechnet",
+   "beleg": "Apps/Farbsaison/Sources/Views/ColorCheckView.swift:7"
+  },
+  {
+   "funktion": "Tücher-Test ohne KI und ohne Senden",
+   "beleg": "Apps/Farbsaison/Sources/Views/DrapeTestView.swift:6"
+  },
+  {
+   "funktion": "Typ festgeschrieben statt Sprung bei jedem Foto",
+   "beleg": "Apps/Farbsaison/Sources/SelfieTally.swift:5"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 14,
+  "pflichtfragen": 0,
+  "unnoetig": [
+   "Seite „erste Richtung“",
+   "Licht-Blatt als eigene Seite vor jedem Selfie",
+   "Auswerten-Pfeil nach dem Selfie"
+  ],
+  "beleg": "Gezählt am Quelltext, ohne Gerät. Erstes Ergebnis = Ergebnisseite; Kamera-Erlaubnis und KI-Zustimmung mitgezählt. Los, Jahrgang+Weiter, vier Antworten, Weiter (Plan), Selfie, Licht-Start, Zustimmen, Kamera erlauben, Auslöser, Pfeil. Alle Fragen gehen an die KI oder prüfen das Alter. Apps/Farbsaison/Sources/Recipe.swift (questions, faceScan); Views/PlanView.swift; Views/RootView.swift:164-178,249-256"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 4,
+  "beleg": "Selfie, Licht-Start, Auslöser, Pfeil"
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: keine belegte Zählung, fremde App nicht installiert"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "autoAnalyzeAfterFirstShot einschalten; Handgelenk-Foto bleibt über „Weitere Fotos“ vor dem Auslösen",
+   "datei": "Apps/Farbsaison/Sources/Recipe.swift (faceScan)",
+   "abnahme": "Selfie ohne Zusatzwahl wird sofort ausgewertet; 1 Antippen weniger; Handgelenk weiter möglich",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Licht-Blatt nur beim ersten Selfie (und nach abgelehntem Foto) zeigen; Kurzhinweis bleibt in der Kamera, „Für jemand anderen“ bleibt erreichbar. Soll P1 (Hinweis vor der Kamera) bleibt beim ersten Mal erfüllt",
+   "datei": "Apps/Farbsaison/Sources/Views/RootView.swift:249-256; Views/Components.swift:59",
+   "abnahme": "Zweites Selfie: Knopf öffnet direkt die Kamera (mit FM1: 2 statt 4 Antippen); „Für jemand anderen“ in höchstens 2 Antippen",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Seite „erste Richtung“ mit dem Selfie-Knopf zusammenlegen: „Weiter“ startet direkt das erste Selfie",
+   "datei": "Apps/Farbsaison/Sources/Views/PlanView.swift; FarbsaisonApp/RootView (core.wantsImmediateScan)",
+   "abnahme": "Nach der letzten Frage führt ein Antippen zum Licht-Hinweis; ohne KI-Dienst kommt die Meldung statt der Kamera",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

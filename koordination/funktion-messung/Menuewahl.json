@@ -1,0 +1,113 @@
+{
+ "app": "Menuewahl",
+ "stand": "027d961c1",
+ "marktfuehrer": "Menu Order AI",
+ "kern": [
+  {
+   "funktion": "Karte fotografieren, Gerichte lesen",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Views/RootView.swift:65",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Bis zu drei Seiten",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Recipe.swift:78",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Drei Empfehlungen mit Grund, dazu „Lieber nicht“",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Models.swift:92; Views/MenuResultView.swift:256-300",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Profil: Ziel, Allergien (15 und freie), Abneigungen",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Models.swift:571; Views/ProfileScreen.swift:191-245",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bestell-Tipps je Gericht",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Models.swift:407; Views/MenuResultView.swift",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Allergie: immer Personal fragen, versteckte Zutat",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Views/MenuResultView.swift:203; Allergenpruefung.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Alle gelesenen Gerichte mit Anzahl",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Views/MenuResultView.swift:256",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Übersetzung, Bestellkarte mit Vorlesen",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Views/WaiterCardView.swift:6,222-268",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Besuche merken, „Hat es geschmeckt?“",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Views/PlacesView.swift:377-397; Models.swift:1208",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gratis ohne Konto, Jahr/Monat",
+   "status": "geht",
+   "beleg": "Apps/Menuewahl/Sources/Recipe.swift (config); Views/MenuPaywall.swift",
+   "bemerkung": "Kauf in StoreKit nicht geprüft"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Eigene Allergieprüfung am Gerät über die KI hinaus",
+   "beleg": "Apps/Menuewahl/Sources/Allergenpruefung.swift"
+  },
+  {
+   "funktion": "Bestellsatz in der Sprache der Karte, zur Bedienung gedreht",
+   "beleg": "Apps/Menuewahl/Sources/Views/WaiterCardView.swift:94-135"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 9,
+  "pflichtfragen": 0,
+  "unnoetig": [
+   "Auswerten-Pfeil nach der ersten Seite"
+  ],
+  "beleg": "Gezählt am Quelltext, ohne Gerät. Erstes Ergebnis = Ergebnisseite; Kamera-Erlaubnis und KI-Zustimmung mitgezählt. Weiter, Ziel, Weiter, „Nichts davon“, Fertig, Zustimmen, Kamera erlauben, Auslöser, Pfeil. Apps/Menuewahl/Sources/MenuewahlApp.swift:60-95; Views/WelcomeView.swift:39,106; Packages/PhotoCore/.../CaptureView.swift:286-303,400"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3,
+  "beleg": "Karte fotografieren, Auslöser, Pfeil"
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: keine belegte Zählung, fremde App nicht installiert"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "autoAnalyzeAfterFirstShot einschalten; mehrere Seiten über „Weitere Fotos“ vor dem ersten Auslösen",
+   "datei": "Apps/Menuewahl/Sources/Recipe.swift (scanConfig)",
+   "abnahme": "Einseitige Karte: Ergebnis nach 2 statt 3 Antippen; drei Seiten weiter möglich",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Karte von der Webseite auch als PDF annehmen (Datei wählen, Seiten 1–3 als Bilder). Bildschirmfoto aus der Mediathek geht schon; PDF und „Teilen an“ fehlen (Soll: Foto aus anderer App teilen)",
+   "datei": "Apps/Menuewahl/Sources/Views/TableView.swift; Views/RootView.swift (presetImages des Kerns)",
+   "abnahme": "PDF-Karte aus „Dateien“ führt zum selben Ergebnis wie ein Foto; verschlüsseltes/leeres PDF zeigt Meldung",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "app": "Habgut",
+ "stand": "2734b476e",
+ "marktfuehrer": "Home Contents",
+ "kern": [
+  {
+   "funktion": "Raum fotografieren, mehrere Vorschläge abhaken",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Views/RootView.swift:112; Views/RoomResultView.swift:440",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "KI füllt Bezeichnung, Marke/Modell, Wertspanne",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Views/RoomResultView.swift:320-345; proxy/src/recipes/inventory.ts:43",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Foto je Gegenstand, Einzelheiten später (Serie, Mediathek, von Hand)",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Views/SeriesCaptureView.swift (save); Views/RoomsView.swift:350-372",
+   "bemerkung": "ohne Name und Wert, siehe FM3"
+  },
+  {
+   "funktion": "Felder: Seriennummer, Kaufdatum, Preis, Beleg, Raum, Garantie",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Views/ItemEditView.swift:82,433,453-500",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Beleg fotografieren/PDF, Datum und Betrag lesen",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Views/ItemEditView.swift:651-676; ReceiptReader.swift:208",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Heutiger Wert getrennt vom Kaufpreis",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Valuation.swift:134-143",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "PDF und Tabelle nach Räumen",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Views/CheckView.swift:40,262; Export.swift:106,168",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Sicherung und Wiederherstellen",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Views/CheckView.swift:255-295; Backup.swift:362; Views/WelcomeView.swift:58-86",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ändern, Löschen, Suchen, Filtern",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Search.swift:24; Views/RoomsView.swift:99,242",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ohne Konto, Sperre mit Face ID/Code",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/HabgutApp.swift (LockedRoot); Lock.swift:79",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Grenzen vorab sichtbar, Kauf und Wiederherstellen",
+   "status": "geht",
+   "beleg": "Apps/Habgut/Sources/Views/PlanView.swift (plan.free); Views/HabgutPaywall.swift:313,327",
+   "bemerkung": "Kauf in StoreKit nicht geprüft"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Ein Raumfoto ergibt mehrere Einträge mit Nummern auf dem Foto",
+   "beleg": "Apps/Habgut/Sources/Views/RoomResultView.swift:440-478"
+  },
+  {
+   "funktion": "Abgleich mit der Versicherungssumme",
+   "beleg": "Apps/Habgut/Sources/Views/CheckView.swift:113"
+  },
+  {
+   "funktion": "Schadensakte mit Teilmengen und PDF",
+   "beleg": "Apps/Habgut/Sources/Views/ClaimView.swift:7"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 9,
+  "pflichtfragen": 1,
+  "unnoetig": [
+   "Auswerten-Pfeil nach dem ersten Foto",
+   "Raumfrage (ändert das erste Ergebnis nicht; 2 Antippen)"
+  ],
+  "beleg": "Gezählt am Quelltext, ohne Gerät. Erstes Ergebnis = Ergebnisseite; Kamera-Erlaubnis und KI-Zustimmung mitgezählt. Los, Raum, Weiter, Fotografieren (Plan), Zustimmen, Kamera erlauben, Auslöser, Pfeil = 8 bis zur Liste, +1 Übernehmen = 9. Apps/Habgut/Sources/Recipe.swift:118-145; Packages/PhotoCore/Sources/PhotoCore/Capture/CaptureView.swift:286-303,400; Onboarding/OnboardingFlow.swift:138-143"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 4,
+  "beleg": "Raum erfassen, Auslöser, Pfeil, Übernehmen"
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: keine belegte Zählung, fremde App nicht installiert"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "autoAnalyzeAfterFirstShot einschalten: nach dem ersten Foto sofort auswerten, Zusatzfotos über den Knopf „Weitere Fotos“ davor",
+   "datei": "Apps/Habgut/Sources/Recipe.swift (scanConfig)",
+   "abnahme": "Ein Foto ohne Zusatzwahl startet die Auswertung; zweite Nutzung 3 statt 4 Antippen",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Raumfrage überspringbar machen oder Wohnzimmer, Küche, Schlafzimmer vorwählen (Rückfall gibt es schon in Household.chosenRooms)",
+   "datei": "Apps/Habgut/Sources/Recipe.swift (questions)",
+   "abnahme": "Ohne Raumwahl weiter mit einem Antippen; Grundriss zeigt drei Räume",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Für Sachen aus Serienaufnahme, Mediathek oder von Hand mit Foto: „Aus dem Foto benennen und schätzen“. Heute bekommt nur der Raum-Scan Name und Wert, diese Sachen fehlen in der Summe",
+   "datei": "Apps/Habgut/Sources/Views/ItemEditView.swift; Views/RoomsView.swift",
+   "abnahme": "Sache nur mit Foto erhält nach einem Antippen Vorschlag für Name und Spanne; Nutzer bestätigt; Zählung als Auswertung ist sichtbar",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": true
+  }
+ ]
+}
