@@ -101,10 +101,10 @@
 "practice.again" = "Otra vez";
 "practice.clean" = "Limpio";
 "practice.elapsed" = "%d min en el atril";
-"practice.fb.again" = "Otra vez a tempo %d.";
-"practice.fb.clean" = "Limpio al tempo meta %d. Esta sección está lista.";
-"practice.fb.down" = "Un poco más lento: tempo %d.";
-"practice.fb.up" = "Bien. Sigue a tempo %d.";
+"practice.fb.again" = "Otra vez a %d";
+"practice.fb.clean" = "Limpio al tempo meta %d";
+"practice.fb.down" = "Un poco más lento: %d";
+"practice.fb.up" = "Bien, ahora %d";
 "practice.finish" = "Listo";
 "practice.missing" = "Esta obra ya no existe.";
 "practice.note" = "Nota";

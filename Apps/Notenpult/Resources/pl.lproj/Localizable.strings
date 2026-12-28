@@ -101,10 +101,10 @@
 "practice.again" = "Jeszcze raz";
 "practice.clean" = "Czysto";
 "practice.elapsed" = "%d min przy pulpicie";
-"practice.fb.again" = "Jeszcze raz w tempie %d.";
-"practice.fb.clean" = "Czysto w tempie docelowym %d. Ten fragment jest opanowany.";
-"practice.fb.down" = "Trochę wolniej: teraz tempo %d.";
-"practice.fb.up" = "Dobrze. Dalej w tempie %d.";
+"practice.fb.again" = "Jeszcze raz w tempie %d";
+"practice.fb.clean" = "Czysto w tempie docelowym %d";
+"practice.fb.down" = "Trochę wolniej: %d";
+"practice.fb.up" = "Dobrze, teraz %d";
 "practice.finish" = "Gotowe";
 "practice.missing" = "Ten utwór już nie istnieje.";
 "practice.note" = "Notatka";

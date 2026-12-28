@@ -215,28 +215,60 @@ struct PrintMap {
     func line(_ band: Band) -> StaffLine? {
         let rows = band.top..<band.bottom
         guard let pitch = self.pitch(rows, band.span), let tops = self.tops(rows, band.span, pitch) else { return nil }
+        let span = start(band.span, tops, pitch)...band.span.upperBound
         // Viel höher als seine Systeme: Hier hängen mehrere Zeilen zusammen, etwa auf einem schief liegenden Blatt.
         guard Double(rows.count) <= 26 * pitch * Double(tops.count) else { return nil }
-        let w = Double(width), left = Double(band.span.lowerBound), right = Double(band.span.upperBound + 1)
+        let w = Double(width), left = Double(span.lowerBound), right = Double(span.upperBound + 1)
         // Ganz am Anfang und am Ende steht kein innerer Taktstrich.
         let first: Double = left + 1.5 * pitch, last: Double = right - 1.2 * pitch
-        let inner = bars(band.span, tops, pitch).filter { $0 > first && $0 < last }
-        let over = overhang(rows, band.span.lowerBound, pitch)
-        let number = tops.first.flatMap { self.number(rows, left: band.span.lowerBound, over: Int(over), top: $0.at(band.span.lowerBound), pitch) }
+        let inner = bars(span, tops, pitch).filter { $0 > first && $0 < last }
+        let (over, isWhole) = overhang(rows, span.lowerBound, pitch)
+        let number = !isWhole ? nil : tops.first.flatMap { self.number(rows, left: span.lowerBound, over: Int(over), top: $0.at(span.lowerBound), pitch) }
         return StaffLine(pitch: pitch / w, left: left / w, right: right / w, bars: inner.map { $0 / w },
-                         free: self.free(band.span, tops, pitch).map { $0 / w }, ink: self.ink(rows), overhang: number == nil ? over / w : 0, number: number,
-                         hasRepeat: hasRepeat(band.span, tops, pitch))
+                         free: self.free(span, tops, pitch).map { $0 / w }, ink: self.ink(rows), overhang: number == nil ? over / w : 0, number: number,
+                         hasRepeat: hasRepeat(span, tops, pitch))
     }
 
-    /// Wie weit Taktzahl und Klammer links vor die Notenlinien ragen, höchstens drei Linienabstände. Einzelne dunkle Punkte zählen nicht.
-    private func overhang(_ rows: Range<Int>, _ left: Int, _ pitch: Double) -> Double {
-        let first = max(0, left - Int(3 * pitch)), some = max(2, Int(pitch / 2))
-        for x in first..<max(first, left) {
+    /// Wo die Notenlinien wirklich beginnen: Eine Klammer und eine Taktzahl darüber kreuzen eine Spalte auch vier Mal und sehen in `span`
+    /// aus wie Linien. Hier müssen in jedem System alle fünf an ihrer Stelle liegen, einen ganzen Linienabstand weit.
+    private func start(_ span: ClosedRange<Int>, _ tops: [Slope], _ pitch: Double) -> Int {
+        let wide = max(4, Int(pitch)), last = min(span.upperBound, span.lowerBound + Int(6 * pitch))
+        func hasLines(_ x: Int) -> Bool {
+            tops.allSatisfy { top in
+                (0..<5).allSatisfy { line in
+                    let y = Int((top.at(x) + Double(line) * pitch).rounded())
+                    return (y - 2...y + 2).contains { isDark(x, $0) }
+                }
+            }
+        }
+        guard last + wide <= span.upperBound else { return span.lowerBound }
+        for x in span.lowerBound...last where hasLines(x) {
+            // Blasse Linien dürfen kurz aussetzen.
+            if (x..<(x + wide)).filter(hasLines).count * 10 >= wide * 8 {
+                // Wenige Bildpunkte sind nur der weiche Rand.
+                return Double(x - span.lowerBound) >= 0.5 * pitch ? x : span.lowerBound
+            }
+        }
+        return span.lowerBound
+    }
+
+    /// Wie weit Taktzahl und Klammer links vor die Notenlinien ragen, höchstens fünf Linienabstände: So breit ist auch eine große
+    /// dreistellige Zahl. Einzelne dunkle Punkte zählen nicht. Reicht der Druck noch weiter, ist es Text, etwa der Name des Instruments
+    /// (`isWhole` = `false`): Dann bleiben wie bisher drei Abstände stehen, und nichts davon wird als Taktzahl verschoben.
+    private func overhang(_ rows: Range<Int>, _ left: Int, _ pitch: Double) -> (over: Double, isWhole: Bool) {
+        let some = max(2, Int(pitch / 2))
+        func hasPrint(_ x: Int) -> Bool {
             var count = 0
             for y in rows { for column in x..<min(left, x + some) where isDark(column, y) { count += 1 } }
-            if Double(count) >= pitch { return Double(left - x) }
+            return Double(count) >= pitch
         }
-        return 0
+        func over(_ reach: Double) -> Double {
+            let first = max(0, left - Int(reach * pitch))
+            return (first..<max(first, left)).first(where: hasPrint).map { Double(left - $0) } ?? 0
+        }
+        let far = over(5), edge = left - Int(5 * pitch)
+        guard edge > 0, far >= Double(left - edge), hasPrint(edge - 1) else { return (far, true) }
+        return (over(3), false)
     }
 
     /// Steht vor den Linien nur eine Taktzahl, ganz über der obersten Linie? Dann ihr Kasten samt dem Teil, der schon über der Zeile steht.

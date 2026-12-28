@@ -101,10 +101,10 @@
 "practice.again" = "Nog eens";
 "practice.clean" = "Zuiver";
 "practice.elapsed" = "%d min aan de lessenaar";
-"practice.fb.again" = "Nog eens op tempo %d.";
-"practice.fb.clean" = "Zuiver op doeltempo %d. Dit deel zit.";
-"practice.fb.down" = "Iets langzamer: verder op tempo %d.";
-"practice.fb.up" = "Goed. Verder op tempo %d.";
+"practice.fb.again" = "Nog eens op %d";
+"practice.fb.clean" = "Zuiver op doeltempo %d";
+"practice.fb.down" = "Iets langzamer: %d";
+"practice.fb.up" = "Goed, nu %d";
 "practice.finish" = "Klaar";
 "practice.missing" = "Dit stuk bestaat niet meer.";
 "practice.note" = "Notitie";

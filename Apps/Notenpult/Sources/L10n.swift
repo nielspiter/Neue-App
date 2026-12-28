@@ -34,9 +34,13 @@ enum AppSprache {
         return Bundle.preferredLocalizations(from: supported, forPreferences: Locale.preferredLanguages).first ?? "en"
     }
 
-    /// Für Datum und Zahlen: bei „Wie das iPhone“ die Einstellungen des iPhones, sonst die gewählte Sprache.
-    static var locale: Locale {
-        chosen.isEmpty ? Locale.autoupdatingCurrent : Locale(identifier: chosen)
+    /// Für Datum und Zahlen: immer die Sprache der Texte, dazu die Region des iPhones. Kennt die App die Sprache des iPhones nicht, sind
+    /// ihre Texte englisch, und das Datum ist es dann auch.
+    static var locale: Locale { locale(code: code, isSystem: chosen.isEmpty, device: .autoupdatingCurrent) }
+
+    static func locale(code: String, isSystem: Bool, device: Locale) -> Locale {
+        if isSystem, device.language.languageCode?.identifier == code { return device }
+        return Locale(identifier: device.region.map { "\(code)_\($0.identifier)" } ?? code)
     }
 
     static var bundle: Bundle {

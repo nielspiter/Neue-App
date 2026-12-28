@@ -165,8 +165,15 @@ struct PracticeView: View {
     // MARK: Noten
 
     /// Die Bilder in Reihen von wenigen Takten, auf Seiten verteilt.
-    private func notePages(_ width: CGFloat, limit: CGFloat, keepsBars: Bool = true) -> NotePages {
-        NotePages(pictures.map { ($0.staves, $0.size) }, width: width, limit: limit, keepsBars: keepsBars)
+    private func notePages(_ width: CGFloat, limit: CGFloat, resting: CGFloat? = nil, keepsBars: Bool = true) -> NotePages {
+        NotePages(pictures.map { ($0.staves, $0.size) }, width: width, limit: limit, resting: resting, keepsBars: keepsBars)
+    }
+
+    /// Dieselben Reihen vor dem Start und beim Spielen: gleich groß und gleich weit auseinander. Beim Start kommen unten nur welche dazu.
+    private func steadyRows(_ width: CGFloat, rest: CGFloat, play: CGFloat) -> (rest: NotePages, play: NotePages, gap: CGFloat) {
+        let below: CGFloat = shownText.map { noteHeight(width, $0) } ?? 0
+        let still = notePages(width, limit: rest - below), live = notePages(width, limit: play, resting: rest - below)
+        return (still, live, min(still.gap(limit: rest - below), live.gap(limit: play)))
     }
 
     /// Alle Notenzeilen sicher erkannt. Sonst ist das ganze Foto zu sehen, und die Seite sagt es.
@@ -189,14 +196,14 @@ struct PracticeView: View {
             .accessibilityIdentifier("notes")
     }
 
-    /// Im Stehen: ein Tipp zeigt die Noten quer, ein Wisch die nächsten Takte.
+    /// Im Stehen: ein Tipp zeigt die Noten quer, ein Wisch die nächsten Takte. `gap`: fester Abstand der Reihen.
     @ViewBuilder
-    private func restingNotes(_ width: CGFloat, limit: CGFloat) -> some View {
+    private func restingNotes(_ width: CGFloat, limit: CGFloat, gap: CGFloat? = nil) -> some View {
         if isSure {
             // Im Rollenden der größten Schrift ist wenig Platz; dort blättert man lieber, als dass die Noten winzig werden.
             let text = shownText, below: CGFloat = large ? 0 : text.map { noteHeight(width, $0) } ?? 0, room: CGFloat = limit - below
             VStack(spacing: 0) {
-                NoteRowsView(pictures: pictures, pages: notePages(width, limit: room, keepsBars: !large), width: width, limit: room, position: nil, place: $shown,
+                NoteRowsView(pictures: pictures, pages: notePages(width, limit: room, keepsBars: !large), width: width, limit: room, position: nil, gap: gap, place: $shown,
                              onTap: { Drehung.turn(landscape: true) })
                 if let text { sheetNote(width, text) }
             }
@@ -277,28 +284,34 @@ struct PracticeView: View {
 
     // MARK: Hochformat, beim Spielen
 
-    /// Nur das Nötige: was gespielt wird, die Noten groß, Tempo mit Taktlinie und „Stopp“. Die Frage kommt erst danach.
+    /// Nur das Nötige: was gespielt wird, die Noten groß, Tempo mit Taktlinie und „Stopp“. Die Frage kommt erst danach. Titel und Noten
+    /// bleiben beim Start, wo sie waren; was unten frei wird, bekommen weitere Reihen und die Taktlinie.
     private func playing(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
-        let top: CGFloat = 8, air: CGFloat = small ? 10 : 14, button: CGFloat = large ? 60 : Stil.buttonHeight + 4
+        let m = PracticeMeasures(height: size.height, isSmall: small), isSteady = !large && !pictures.isEmpty
+        let title = titleHeight(piece, section, size.width)
+        let top: CGFloat = isSteady ? m.top(isWhole: isWhole) : 8, air: CGFloat = m.playAir, button: CGFloat = large ? 60 : Stil.buttonHeight + 4
         // Der Sprung der Note gehört zur Taktlinie: Ihr Rahmen reicht bis knapp unter die Noten, und darüber hinaus kommt sie nie.
-        let over: CGFloat = small ? 4 : 6
+        let over: CGFloat = m.over
         // Ohne Metronom steht dort die laufende Zeit, gleich hoch: So springen die Noten zwischen beidem nicht.
-        let beats: CGFloat = air - over + (large ? 112 : small ? 74 : 84)
-        let limit = size.height - 44 - top - over - beats - air - button - 14
-        let resting: CGFloat = (large ? Self.largeSheet : PracticeMeasures(height: size.height, isSmall: small).limit(title: titleHeight(piece, section, size.width))) - linesHeight - markHeight
+        let least: CGFloat = large ? air - over + 112 : m.beats
+        let limit: CGFloat = isSteady ? m.playing(title: title, isWhole: isWhole) : size.height - 44 - top - over - least - air - button - 14
+        let resting: CGFloat = (large ? Self.largeSheet : m.limit(title: title)) - linesHeight - markHeight
         let bars = barsToFollow(piece, section)
         // Ganz durchspielen, ohne dass die Noten mitlaufen: Dann bleibt das Blatt ganz, so muss niemand mitten im Stück tippen.
-        let pages = isSure && (!isWhole || bars != nil) ? notePages(size.width, limit: limit) : nil
+        let hasRows = isSure && (!isWhole || bars != nil)
+        let steady = hasRows && isSteady && !isWhole ? steadyRows(size.width, rest: m.limit(title: title), play: limit) : nil
+        let pages: NotePages? = hasRows ? steady?.play ?? notePages(size.width, limit: limit) : nil
+        let beats: CGFloat = steady.map { m.beatsHeight(free: limit - $0.play.height(gap: $0.gap)) } ?? least
         return BarWatch { clicked in
             let place = position(clicked, bars)
             VStack(spacing: 0) {
-                playingHead(piece, section, isCountIn: place == .countIn)
+                if isSteady { steadyHead(piece, section, size.width, isCountIn: place == .countIn) } else { playingHead(piece, section, isCountIn: place == .countIn) }
                 if pictures.isEmpty {
                     playingWithoutNotes(piece, section, size).frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    playingNotes(pages, size.width, limit: limit, resting: resting, place: place).padding(.top, top)
+                    playingNotes(pages, size.width, limit: limit, resting: resting, gap: steady?.gap, place: place).padding(.top, top)
                     Spacer(minLength: 0)
-                    playingBeats.frame(maxWidth: .infinity, minHeight: beats, maxHeight: large ? 158 : 136, alignment: .bottomLeading).pultMargins().padding(.top, over)
+                    playingBeats(steady == nil ? 0 : beats).frame(maxWidth: .infinity, minHeight: beats, maxHeight: large ? 158 : max(136, beats), alignment: .bottomLeading).pultMargins().padding(.top, over)
                 }
                 ButtonRow() {
                     if recorder.recordingStarted != nil { recordButton(piece, section) }
@@ -312,6 +325,25 @@ struct PracticeView: View {
         }
     }
 
+    /// Kopf und Titel genau wie vor dem Start; nur Übezeit, „Fertig“, Pfeil und „Vergrößern“ sind weg.
+    private func steadyHead(_ piece: Piece, _ section: PieceSection, _ width: CGFloat, isCountIn: Bool) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                if isCountIn { countInText }
+            }
+            .frame(height: 44)
+            titleText(title(piece, section), twoLines: isTwoLines(piece, section, width), hasMenu: false)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, Stil.underHead)
+        }
+        .pultMargins()
+    }
+
+    private var countInText: some View {
+        Text(T("practice.countIn")).font(Stil.text(.subheadline)).foregroundStyle(Stil.accent).lineLimit(1).fixedSize().accessibilityIdentifier("countIn")
+    }
+
     private func playingHead(_ piece: Piece, _ section: PieceSection, isCountIn: Bool) -> some View {
         HStack(spacing: 12) {
             // Bei größter Schrift ist nur für eines Platz.
@@ -322,7 +354,7 @@ struct PracticeView: View {
             }
             Spacer(minLength: 0)
             if isCountIn {
-                Text(T("practice.countIn")).font(Stil.text(.subheadline)).foregroundStyle(Stil.accent).lineLimit(1).fixedSize().accessibilityIdentifier("countIn")
+                countInText
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -331,9 +363,9 @@ struct PracticeView: View {
     }
 
     @ViewBuilder
-    private func playingNotes(_ pages: NotePages?, _ width: CGFloat, limit: CGFloat, resting: CGFloat, place: PlayPosition?) -> some View {
+    private func playingNotes(_ pages: NotePages?, _ width: CGFloat, limit: CGFloat, resting: CGFloat, gap: CGFloat?, place: PlayPosition?) -> some View {
         if let pages {
-            NoteRowsView(pictures: pictures, pages: pages, width: width, limit: limit, position: place, isByHand: place == nil, isPlaying: true, place: $shown, onTurn: { isByHand = true })
+            NoteRowsView(pictures: pictures, pages: pages, width: width, limit: limit, position: place, isByHand: place == nil, isPlaying: true, gap: gap, place: $shown, onTurn: { isByHand = true })
         } else if !isSure {
             VStack(spacing: 0) {
                 roll(width, limit - linesHeight, resting: resting)
@@ -374,12 +406,14 @@ struct PracticeView: View {
     }
 
     /// Links das Tempo, daneben die Note, die mit dem Klick hüpft. Ohne Metronom an derselben Stelle die laufende Zeit.
+    /// `height`: Platz dafür, wenn er feststeht; sonst 0.
     @ViewBuilder
-    private var playingBeats: some View {
+    private func playingBeats(_ height: CGFloat) -> some View {
         let number: CGFloat = small ? 48 : 56
         if isSilent {
             VStack(alignment: .leading, spacing: 0) {
-                if let playClock { PlayTime(clock: playClock, size: number).frame(height: number) }
+                let time: CGFloat = max(number, min(112, height - 30))
+                if let playClock { PlayTime(clock: playClock, size: time).frame(height: time) }
                 Text(T("practice.noClick")).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
             }
         } else {
@@ -389,7 +423,7 @@ struct PracticeView: View {
                     if !large { Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).lineLimit(1) }
                 }
                 .fixedSize()
-                BeatLine(thickness: 4, digits: large ? 24 : 15, tallest: 96, air: large ? 40 : 28)
+                BeatLine(thickness: 4, digits: large ? 24 : 15, tallest: height > 136 ? 150 : 96, air: large ? 40 : 28)
             }
         }
     }
@@ -410,7 +444,8 @@ struct PracticeView: View {
             head(hasPlayed ? lastTry(section) : feedback)
             titleRow(piece, section, size.width).padding(.top, Stil.underHead)
             if hasNotes {
-                restingNotes(size.width, limit: limit).padding(.top, m.top)
+                restingNotes(size.width, limit: limit, gap: isSure ? steadyRows(size.width, rest: limit, play: m.playing(title: titleHeight(piece, section, size.width), isWhole: false)).gap : nil)
+                    .padding(.top, m.top)
                 Spacer(minLength: 0)
                 tempoRow(piece, section).pultMargins().padding(.top, m.air)
                 if hasProblem, !hasPlayed {
@@ -1267,10 +1302,29 @@ struct PracticeMeasures {
     /// Auf niedrigen iPhones flacher, sonst passte dort eine Notenreihe weniger.
     var stairs: CGFloat { height < 750 ? 74 : 86 }
 
+    /// Kopfzeile, Titel und Luft: Darunter beginnen die Noten, vor dem Start und beim Spielen.
+    private func head(_ title: CGFloat, isWhole: Bool = false) -> CGFloat { 44 + (isSmall ? 0 : 4) + title + top(isWhole: isWhole) }
+    /// Beim ganzen Stück steht vor dem Start das ganze Blatt da, etwas dichter unter dem Titel.
+    func top(isWhole: Bool) -> CGFloat { isWhole ? (isSmall ? 8 : 12) : top }
+
+    // MARK: Beim Spielen
+
+    /// Luft über und unter der Taktlinie, und wie hoch sie mindestens ist.
+    var over: CGFloat { isSmall ? 4 : 6 }
+    var playAir: CGFloat { isSmall ? 10 : 14 }
+    var beats: CGFloat { isSmall ? 80 : 92 }
+
+    func playing(title: CGFloat, isWhole: Bool) -> CGFloat {
+        let button: CGFloat = (isSmall ? 52 : 56) + 4
+        return height - head(title, isWhole: isWhole) - over - beats - playAir - button - 14
+    }
+
+    /// Brauchen die Noten nicht alles, wird die Taktlinie höher und die Note größer: So bleibt keine leere Fläche.
+    func beatsHeight(free: CGFloat) -> CGFloat { min(220, beats + max(0, free)) }
+
     /// So hoch dürfen die Noten sein.
     func limit(title: CGFloat) -> CGFloat {
-        let head: CGFloat = 44 + (isSmall ? 0 : 4) + title + top
-        return height - head - air - Self.row - stairs - Self.gap - block
+        return height - head(title) - air - Self.row - stairs - Self.gap - block
     }
 }
 

@@ -31,6 +31,8 @@ struct NoteRowsView: View {
     var isByHand = false
     /// Beim Spielen verteilen sich die Reihen auf die ganze Höhe.
     var isPlaying = false
+    /// Fester Abstand der Reihen: vor dem Start und beim Spielen derselbe, damit beim Start keine springt.
+    var gap: CGFloat?
     @Binding var place: NotePlace
     /// Was ein Tipp auf die Noten tut; `nil` = weiter zur nächsten Seite.
     var onTap: (() -> Void)?
@@ -45,7 +47,7 @@ struct NoteRowsView: View {
         if windows.indices.contains(index) {
             let shown = windows[index]
             let used: CGFloat = pages.rows[shown].map(\.height).reduce(0, +) + (windows.count > 1 ? NotePages.footer : 0)
-            let air = Self.spread(limit - used, rows: shown.count, isPlaying: isPlaying, isWhole: windows.count == 1)
+            let air = gap.map { (gap: $0, above: CGFloat(0)) } ?? Self.spread(limit - used, rows: shown.count, isPlaying: isPlaying, isWhole: windows.count == 1)
             let name: String = windows.count > 1 ? T("a11y.photo") + ", " + T("a11y.page", index + 1, windows.count) : T("a11y.photo")
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: air.gap) {
@@ -77,7 +79,7 @@ struct NoteRowsView: View {
         }
     }
 
-    /// Bleibt Platz, stehen die Reihen lockerer, beim Spielen bis 56 auseinander. Sind es dafür zu wenige, rücken sie
+    /// Ohne festen Abstand: Bleibt Platz, stehen die Reihen lockerer, beim Spielen bis 56 auseinander. Sind es dafür zu wenige, rücken sie
     /// in die Mitte; bei mehreren Seiten (`isWhole` = `false`) nicht, sonst begänne jede auf einer anderen Höhe.
     static func spread(_ free: CGFloat, rows: Int, isPlaying: Bool, isWhole: Bool) -> (gap: CGFloat, above: CGFloat) {
         let count = CGFloat(max(1, rows)), gap: CGFloat = min(isPlaying ? 56 : 24, max(NoteRows.gap, free / count))

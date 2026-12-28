@@ -14,6 +14,9 @@
 12-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de
 13-ergebnis-gerollt -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de -shotScroll YES
 14-ergebnis-platz-belegt -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de -shotDemo own
+dark
+p07-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de
+light
 15-ueben-vor-dem-spielen -shotStage 2 -seedDemo YES -shotOpen practice
 16-ueben-klickt-schlag-1 -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click1
 17-ueben-klickt-schlag-3 -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3
@@ -138,7 +141,6 @@ p04-dunkel-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPract
 p05-dunkel-quer-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -shotLandscape YES
 p06-dunkel-quer-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -shotLandscape YES
 p06b-dunkel-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice click2
-p07-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de
 p08-dunkel-metronom -shotStage 2 -seedDemo YES -startTab tools -shotBeat 3
 p09-dunkel-stimmgeraet -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner
 p10-dunkel-stuecke -shotStage 2 -seedDemo YES -startTab pieces

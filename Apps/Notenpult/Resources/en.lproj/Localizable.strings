@@ -101,10 +101,10 @@
 "practice.again" = "Again";
 "practice.clean" = "Clean";
 "practice.elapsed" = "%d min at the stand";
-"practice.fb.again" = "Again at tempo %d.";
-"practice.fb.clean" = "Clean at the goal tempo %d. This section is secure.";
-"practice.fb.down" = "A little slower: now tempo %d.";
-"practice.fb.up" = "Good. On to tempo %d.";
+"practice.fb.again" = "Again at %d";
+"practice.fb.clean" = "Clean at goal tempo %d";
+"practice.fb.down" = "A little slower: %d";
+"practice.fb.up" = "Good, now %d";
 "practice.finish" = "Done";
 "practice.missing" = "This piece no longer exists.";
 "practice.note" = "Note";

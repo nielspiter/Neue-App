@@ -101,10 +101,10 @@
 "practice.again" = "Nochmal";
 "practice.clean" = "Sauber";
 "practice.elapsed" = "%d Min. am Pult";
-"practice.fb.again" = "Nochmal mit Tempo %d.";
-"practice.fb.clean" = "Sauber im Zieltempo %d. Dieser Abschnitt sitzt.";
-"practice.fb.down" = "Etwas langsamer: weiter mit Tempo %d.";
-"practice.fb.up" = "Gut. Weiter mit Tempo %d.";
+"practice.fb.again" = "Nochmal mit %d";
+"practice.fb.clean" = "Sauber im Zieltempo %d";
+"practice.fb.down" = "Etwas langsamer: %d";
+"practice.fb.up" = "Gut, jetzt %d";
 "practice.finish" = "Fertig";
 "practice.missing" = "Dieses Stück gibt es nicht mehr.";
 "practice.note" = "Notiz";

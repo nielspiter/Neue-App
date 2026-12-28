@@ -101,10 +101,10 @@
 "practice.again" = "Encore";
 "practice.clean" = "Propre";
 "practice.elapsed" = "%d min au pupitre";
-"practice.fb.again" = "Encore au tempo %d.";
-"practice.fb.clean" = "Propre au tempo visé %d. Cette section est acquise.";
-"practice.fb.down" = "Un peu plus lent : tempo %d.";
-"practice.fb.up" = "Bien. On continue au tempo %d.";
+"practice.fb.again" = "Encore à %d";
+"practice.fb.clean" = "Propre au tempo visé %d";
+"practice.fb.down" = "Un peu plus lent : %d";
+"practice.fb.up" = "Bien, maintenant %d";
 "practice.finish" = "Terminé";
 "practice.missing" = "Ce morceau n’existe plus.";
 "practice.note" = "Note";

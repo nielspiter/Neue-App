@@ -101,10 +101,10 @@
 "practice.again" = "Outra vez";
 "practice.clean" = "Limpo";
 "practice.elapsed" = "%d min na estante";
-"practice.fb.again" = "Outra vez a tempo %d.";
-"practice.fb.clean" = "Limpo no andamento meta %d. Esta secção está segura.";
-"practice.fb.down" = "Um pouco mais lento: tempo %d.";
-"practice.fb.up" = "Bem. Continue a tempo %d.";
+"practice.fb.again" = "Outra vez a %d";
+"practice.fb.clean" = "Limpo no andamento meta %d";
+"practice.fb.down" = "Um pouco mais lento: %d";
+"practice.fb.up" = "Bem, agora %d";
 "practice.finish" = "Concluído";
 "practice.missing" = "Esta peça já não existe.";
 "practice.note" = "Nota";

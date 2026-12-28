@@ -195,13 +195,17 @@ struct NotePages: Equatable {
     static let mostDots = 12
 
     /// `keepsBars`: Jeder Takt muss auf einer Seite ganz zu sehen sein. Ist er selbst dafür zu groß, werden alle Noten kleiner.
-    init(_ pages: [(staves: SheetStaves, size: CGSize)], width: CGFloat, limit: CGFloat, keepsBars: Bool) {
+    /// `resting`: Höhe vor dem Start. Sie bestimmt dann auch beim Spielen, wie groß die Noten sind: Beim Start springt nichts.
+    init(_ pages: [(staves: SheetStaves, size: CGSize)], width: CGFloat, limit: CGFloat, resting: CGFloat? = nil, keepsBars: Bool) {
         var least = NoteRows.least(width)
         while true {
             let rows = NoteRows.rows(pages, width: width, least: least), heights = rows.map(\.height), spans = NoteRows.spans(rows)
-            let all = NoteRows.windows(heights, limit: limit, spans: spans)
-            let room: CGFloat = all.count > 1 ? limit - Self.footer : limit
-            let windows = all.count > 1 ? NoteRows.windows(heights, limit: room, spans: spans) : all
+            func split(_ limit: CGFloat) -> (windows: [Range<Int>], room: CGFloat) {
+                let all = NoteRows.windows(heights, limit: limit, spans: spans)
+                guard all.count > 1 else { return (all, limit) }
+                return (NoteRows.windows(heights, limit: limit - Self.footer, spans: spans), limit - Self.footer)
+            }
+            let windows = split(limit).windows, room = split(min(limit, resting ?? limit)).room
             let fits = spans.allSatisfy { span in
                 heights[span].reduce(0, +) + NoteRows.gap * CGFloat(span.count - 1) <= room
             }
@@ -214,6 +218,19 @@ struct NotePages: Equatable {
             }
             least -= 0.5
         }
+    }
+
+    /// So hoch wird die höchste Seite, wenn die Reihen `gap` auseinanderstehen, samt der Zeile darunter.
+    func height(gap: CGFloat) -> CGFloat {
+        let tallest: CGFloat = windows.map { rows[$0].map(\.height).reduce(0, +) + gap * CGFloat($0.count - 1) }.max() ?? 0
+        return tallest + (windows.count > 1 ? Self.footer : 0)
+    }
+
+    /// Abstand der Reihen, der auf jeder Seite passt, höchstens 24.
+    func gap(limit: CGFloat) -> CGFloat {
+        let used: CGFloat = windows.count > 1 ? Self.footer : 0
+        let free = windows.map { (limit - used - rows[$0].map(\.height).reduce(0, +)) / CGFloat($0.count) }.min() ?? 0
+        return min(24, max(NoteRows.gap, free))
     }
 
     /// Der erste Takt, der auf einer Seite zu sehen ist.
