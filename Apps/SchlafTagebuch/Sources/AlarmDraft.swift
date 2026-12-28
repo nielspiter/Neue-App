@@ -47,6 +47,19 @@ struct AlarmDraft: Equatable {
         alarm(after: now, calendar: calendar).timeIntervalSince(now) < SleepDays.long
     }
 
+    /// Wird diese Zeit zur gewohnten Weckzeit? Ein kurzer Wecker nie, außer jemand stellt ihn nachts (0 bis 5 Uhr) an zwei Tagen gleich,
+    /// etwa nach einer Spätschicht.
+    func becomesHabit(_ defaults: UserDefaults = .standard, now: Date, calendar: Calendar = .current) -> Bool {
+        guard isForNap(now: now, calendar: calendar) else { return true }
+        guard calendar.component(.hour, from: now) < 5 else { return false }
+        let last = (defaults.string(forKey: AlarmSettings.shortKey) ?? "").split(separator: "|").compactMap { Double($0) }
+        let isSame = last.count == 2 && Int(last[0]) == minutesOfDay
+        // Am selben Abend zweimal gestellt ist noch keine Gewohnheit.
+        if isSame, now.timeIntervalSince1970 - last[1] < 12 * 3600 { return false }
+        defaults.set("\(minutesOfDay)|\(Int(now.timeIntervalSince1970))", forKey: AlarmSettings.shortKey)
+        return isSame
+    }
+
     var minutesOfDay: Int { hour * 60 + minute }
     var clock: String { SleepMath.clockLabel(minutesOfDay: minutesOfDay) }
 
@@ -86,8 +99,30 @@ enum NightStart {
         if isNap(night, in: context) {
             putBack(night.notes, writtenAt: night.bedtime, defaults: defaults)
             night.notes = []
+        } else {
+            takeNotesFromNaps(for: night, in: context)
         }
         DiaryStore.save(context)
+    }
+
+    /// Abends eingenickt, dann ins Bett: Erst mit der Nacht wird der erste Schlaf zum Schläfchen. Die Notizen des Abends gehören der Nacht.
+    private static func takeNotesFromNaps(for night: Night, in context: ModelContext, calendar: Calendar = .current) {
+        guard night.notes.isEmpty else { return }
+        let all = ((try? context.fetch(FetchDescriptor<Night>())) ?? []).filter { $0.id != night.id } + [night]
+        let naps = all.napIDs, day = SleepDays.day(night.facts, calendar)
+        let evening = all.first { other in
+            naps.contains(other.id) && !other.notes.isEmpty && other.bedtime < night.bedtime && SleepDays.day(other.facts, calendar) == day
+        }
+        guard let evening else { return }
+        night.notes = evening.notes
+        evening.notes = []
+    }
+
+    /// „Nacht abbrechen“. Misslingt das Löschen, bleibt sie stehen, aber ohne Weckzeit: Der abgebrochene Wecker darf nicht wiederkommen.
+    static func discard(_ night: Night, in context: ModelContext) {
+        guard !DiaryStore.remove([night], in: context) else { return }
+        night.alarmTime = nil
+        DiaryStore.shared.hasFailed = true
     }
 
     /// Schläfchen neben den Einträgen, die schon im Tagebuch stehen.
@@ -139,7 +174,10 @@ enum NightStart {
         night.bedZoneID = calendar.timeZone.identifier
         night.getUp(at: wake, isGuess: state.stoppedAt == nil && (isGuess || wake != now), zone: calendar.timeZone)
         night.bedtimeIsOpen = true
-        if !isNap(night, in: context) { night.notes = EveningDraft.take(defaults, now: wake) }
+        if !isNap(night, in: context) {
+            night.notes = EveningDraft.take(defaults, now: wake)
+            takeNotesFromNaps(for: night, in: context, calendar: calendar)
+        }
         return insert(night, into: context)
     }
 

@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Startseite „Nacht“ mit zwei Zuständen. Nicht gestellt: Uhrzeit und Tonringe grau, die Sonne ist der Knopf und stellt den Wecker.
 /// Gestellt: Uhrzeit kräftig, Haken, darunter, wann er leise und wann er laut ist; statt des Knopfs eine kleinere, halbe Sonne mit Ringen.
-/// „Bettzeit merken“ steht klein darunter: Erst dieser Tipp beginnt die Nacht, er ist freiwillig. Daneben lässt sich der Wecker ausschalten,
+/// „Bettzeit merken“ steht darunter als einziger kräftiger Knopf: Erst dieser Tipp beginnt die Nacht, er ist freiwillig. Daneben lässt sich der Wecker ausschalten,
 /// bei sehr großer Schrift hinter „Ändern“.
 struct NightHomeView: View {
     /// Wecker stellen oder die gestellte Zeit ändern (nach dem Speichern der Einstellungen).
@@ -118,8 +118,10 @@ struct NightHomeView: View {
     // MARK: Aufbau
 
     private func regular(size: CGSize) -> some View {
-        let below = Metrics.belowHorizon - Metrics.tabBar
-        let radius = Metrics.homeSunRadius(width: size.width, above: size.height - below)
+        let ground = Metrics.belowHorizon - Metrics.tabBar
+        // Die Sonne behält beim Stellen ihr Maß, nur der Horizont steigt.
+        let radius = Metrics.homeSunRadius(width: size.width, above: size.height - ground)
+        let below = isSet ? ground + Metrics.setLift : ground
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 alarmBlock
@@ -130,10 +132,10 @@ struct NightHomeView: View {
             sun(radius: radius)
             VStack(spacing: 0) {
                 if isSet {
-                    bedButton.padding(.top, 8)
-                    anywayText.multilineTextAlignment(.center).padding(.top, 2)
+                    bedButton.padding(.top, Metrics.setGaps.button)
+                    anywayText.multilineTextAlignment(.center).padding(.top, Metrics.setGaps.note)
                 }
-                ways.padding(.top, isSet ? 0 : 14)
+                ways.padding(.top, isSet ? Metrics.setGaps.ways : 14)
             }
             .padding(.horizontal, Metrics.side)
             .frame(maxWidth: .infinity, minHeight: below, alignment: .top)
@@ -275,20 +277,12 @@ struct NightHomeView: View {
         }
     }
 
-    /// „Bettzeit merken“: freiwillig und deshalb klein und ruhig. Niemand soll glauben, ohne diesen Tipp bliebe es still.
+    /// „Bettzeit merken“: der eine nächste Schritt. Dass es auch ohne ihn klingelt, steht direkt darunter.
     private var bedButton: some View {
         Button(action: onNight) {
-            Text(T("sleep.button")).font(Typo.scaled(17, weight: .semibold, limit: isBig ? 36 : 24)).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
-                .lineLimit(isBig ? 2 : 1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, 26)
-                .padding(.vertical, isBig ? 14 : 0)
-                .frame(maxWidth: isBig ? .infinity : nil, minHeight: 48)
-                .background(Palette.card, in: Capsule())
-                .contentShape(Capsule())
+            Text(T("sleep.button")).lineLimit(isBig ? 2 : 1).minimumScaleFactor(0.7)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MainButtonStyle(height: Metrics.bedButton))
         .accessibilityHint(T("home.sun.anyway"))
     }
 
@@ -334,7 +328,7 @@ struct NightHomeView: View {
     }
 
     /// Der Ton, der kommt: je vier Minuten sanfter Anstieg ein Ring, wie auf der Weckzeit-Seite. Grau, solange nichts gestellt ist.
-    /// Gestellt ist das Bild niedriger; der freie Platz darüber wächst mit, so bleibt der Horizont beim Stellen stehen.
+    /// Gestellt ist das Bild niedriger; der freie Platz darüber gehört dem Text.
     private func rings(button: CGFloat, radius: CGFloat, lift: CGFloat) -> some View {
         let count = SunScene.rings(window: isSet ? engine.currentWindow : window)
         let scale = isSet ? Metrics.setRingScale(radius: button) : Metrics.homeRingScale(radius: button)

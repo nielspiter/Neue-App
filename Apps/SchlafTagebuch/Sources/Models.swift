@@ -84,9 +84,11 @@ enum SleepDays {
         let days = Dictionary(grouping: all.indices.filter { all[$0].wakeTime != nil && !result[$0] }) { day(all[$0], calendar) }
         for indices in days.values {
             let open = indices.filter { all[$0].chosenKind == nil && all[$0].length < long }
+            let rest = indices.filter { all[$0].chosenKind != nil || all[$0].length >= long }.map { all[$0] }
             guard let longest = open.max(by: { (all[$0].length, all[$1].bedtime) < (all[$1].length, all[$0].bedtime) }) else { continue }
-            let isAlone = open.count == indices.count
-            for index in open { result[index] = !isAlone || index != longest || isTiny(all[index], calendar) }
+            // Unterbrochene Nacht: Wer den kürzeren Teil selbst mitzählt, verliert den längeren dadurch nicht.
+            let isMain = rest.allSatisfy { $0.length < long && $0.length <= all[longest].length && gap($0, all[longest]) <= short }
+            for index in open { result[index] = !isMain || index != longest || isTiny(all[index], calendar) }
         }
         return result
     }
@@ -95,10 +97,16 @@ enum SleepDays {
     static func main(_ all: [NightFacts]) -> [NightFacts] { zip(all, naps(all)).filter { !$0.1 }.map(\.0) }
 
     /// Der Tag, zu dem ein Schlaf gehört: der des Aufstehens. Wer nach 20 Uhr einnickt und noch am Abend aufwacht, gehört zur kommenden Nacht.
-    private static func day(_ night: NightFacts, _ calendar: Calendar) -> Date {
+    static func day(_ night: NightFacts, _ calendar: Calendar) -> Date {
         let day = night.wakeDay(calendar), bed = night.bedCalendar(calendar)
         guard let wake = night.wakeTime, bed.component(.hour, from: night.bedtime) >= 20, bed.isDate(night.bedtime, inSameDayAs: wake) else { return day }
         return calendar.date(byAdding: .day, value: 1, to: day) ?? day
+    }
+
+    /// Zeit zwischen zwei Schläfen.
+    private static func gap(_ one: NightFacts, _ two: NightFacts) -> TimeInterval {
+        guard let first = one.wakeTime, let second = two.wakeTime else { return .infinity }
+        return max(one.bedtime.timeIntervalSince(second), two.bedtime.timeIntervalSince(first))
     }
 
     /// Unter zwei Stunden, nach 6 Uhr begonnen und am selben Tag vorbei.
@@ -122,7 +130,7 @@ extension Array where Element == Night {
     /// Tage, die schon einen Hauptschlaf haben.
     func mainDays(_ calendar: Calendar = .current) -> [Date] {
         let naps = napIDs
-        return filter { $0.wakeTime != nil && !naps.contains($0.id) }.map { $0.facts.wakeDay(calendar) }
+        return filter { $0.wakeTime != nil && !naps.contains($0.id) }.map { SleepDays.day($0.facts, calendar) }
     }
 }
 

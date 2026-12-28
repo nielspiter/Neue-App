@@ -129,7 +129,7 @@ struct AlarmPage: View {
     /// Erst speichern und stellen, dann schließen: Der Wecker läuft schon, bevor die Seite weg ist.
     private func setAlarm() {
         // Ein Wecker für ein Schläfchen soll morgen nicht als gewohnte Weckzeit dastehen.
-        draft.save(keepsTime: !draft.isForNap(now: ShotClock.now()))
+        draft.save(keepsTime: draft.becomesHabit(now: ShotClock.now()))
         onSet(draft)
         dismiss()
     }
@@ -240,18 +240,40 @@ struct AlarmFactsSheet: View {
         var id: String { title }
     }
 
-    /// Wann er klingelt (`true`) und wann nicht. Beendet: nur mit dem System-Wecker klingelt es wirklich. Vor der Antwort von iOS
-    /// (`nil`) steht dazu nichts da.
-    static func facts(rings: Bool, level: SafetyLevel?, backup: String) -> [Fact] {
+    /// Was ihn nicht stört, was ihn leise macht und was ihn verhindert.
+    enum Effect: CaseIterable { case rings, faint, never }
+
+    /// Jeder Fall in genau einer Gruppe. Beendet: nur mit dem System-Wecker klingelt es wirklich. Vor der Antwort von iOS (`nil`) steht dazu
+    /// nichts da.
+    static func facts(_ effect: Effect, level: SafetyLevel?, backup: String) -> [Fact] {
         let closed = Fact(title: T("facts.closed"), detail: closedDetail(level, backup: backup))
-        if rings {
+        switch effect {
+        case .rings:
             let always = [Fact(title: T("facts.silent")), Fact(title: T("facts.forgot"))]
             return level == .system ? always + [closed] : always
+        case .faint:
+            return [Fact(title: T("facts.volume")), Fact(title: T("facts.headphones"))]
+        case .never:
+            let never = [Fact(title: T("facts.unset")), Fact(title: T("facts.off")), Fact(title: T("facts.restart"), detail: T("facts.restart.sub"))]
+            return level == nil || level == .system ? never : [closed] + never
         }
-        let never = [Fact(title: T("facts.volume"), detail: T("facts.volume.sub")),
-                     Fact(title: T("facts.restart"), detail: T("facts.restart.sub")),
-                     Fact(title: T("facts.unset")), Fact(title: T("facts.off"))]
-        return level == nil || level == .system ? never : [closed] + never
+    }
+
+    /// Ein Satz unter der Gruppe: was die App nicht sieht und was Mitteilungen nicht können.
+    static func note(_ effect: Effect, level: SafetyLevel?) -> String? {
+        switch effect {
+        case .rings: return nil
+        case .faint: return T("facts.volume.sub")
+        case .never: return level == .notification ? T("facts.notification.sub") : nil
+        }
+    }
+
+    static func title(_ effect: Effect) -> String {
+        switch effect {
+        case .rings: return T("facts.also")
+        case .faint: return T("facts.faint")
+        case .never: return T("facts.not")
+        }
     }
 
     /// Mitteilungen sind erlaubt, der Ersatzwecker aber abgelehnt: Der Weg in die Einstellungen steht dann zusätzlich da.
@@ -272,8 +294,9 @@ struct AlarmFactsSheet: View {
                 RoundHeadButton(label: T("common.done")) { dismiss() }.padding(.top, 4)
                 PageTitle(T("facts.title"), size: 28).padding(.top, 14)
                 picture.padding(.top, 28)
-                list(T("facts.also"), Self.facts(rings: true, level: level, backup: backup)).padding(.top, 28)
-                list(T("facts.not"), Self.facts(rings: false, level: level, backup: backup)).padding(.top, 28)
+                ForEach(Effect.allCases, id: \.self) { effect in
+                    list(Self.title(effect), Self.facts(effect, level: level, backup: backup), note: Self.note(effect, level: level)).padding(.top, 24)
+                }
                 Text(T("facts.once")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 20)
@@ -304,19 +327,20 @@ struct AlarmFactsSheet: View {
 
     // MARK: Listen
 
-    private func list(_ title: String, _ facts: [Fact]) -> some View {
+    /// Je Fall eine Zeile, rechts das Nötigste dazu.
+    private func list(_ title: String, _ facts: [Fact], note: String?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(title, size: 21).padding(.bottom, 5)
+            PageTitle(title, size: 21).padding(.bottom, 2)
             ForEach(facts) { fact in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(fact.title).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                    if let detail = fact.detail { Text(detail).font(Typo.text(15)).monospacedDigit().foregroundStyle(Palette.muted) }
+                ListRow(title: fact.title, height: 44, arrow: false, line: fact.id != facts.first?.id) {
+                    if let detail = fact.detail { Text(detail).font(Typo.text(15)).monospacedDigit() }
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 11)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .top) { if fact.id != facts.first?.id { Hairline() } }
                 .accessibilityElement(children: .combine)
+            }
+            if let note {
+                Text(note).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
             }
         }
     }

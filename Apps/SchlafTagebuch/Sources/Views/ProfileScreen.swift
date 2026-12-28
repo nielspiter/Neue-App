@@ -11,6 +11,8 @@ struct ProfileScreen: View {
     let onAlarm: (AlarmDraft?) -> Void
     /// Danach zum Reiter Nacht: Dort steht, dass er gestellt ist.
     let onNight: () -> Void
+    /// Öffnet den Eintrag für einen Tag, der im Protokoll fehlt.
+    let onEdit: (MorningDraft) -> Void
 
     @Environment(CoreServices.self) private var core
     @Environment(AlarmEngine.self) private var engine
@@ -175,8 +177,18 @@ struct ProfileScreen: View {
     /// Fehlt die Erlaubnis für die Sicherung, steht das neben „So klingelt der Wecker“.
     private var warning: String? { level?.isWarning == true ? T("safety.short.missing") : nil }
 
+    /// Das Protokoll und darunter seine Nächte; ein fehlender Tag lässt sich dort nachtragen.
+    private var protocolBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            protocolRow
+            if !finished.isEmpty {
+                ProtocolSuns(nights: SleepProtocol.recent(finished.map(\.facts))) { onEdit(.forDay($0, among: nights)) }
+            }
+        }
+    }
+
     /// Protokoll für den Arzttermin: mit Plus teilen, sonst zur Bezahlseite; ohne Nächte nur die Erklärung.
-    @ViewBuilder private var protocolBlock: some View {
+    @ViewBuilder private var protocolRow: some View {
         if finished.isEmpty {
             protocolLabel(T("profile.pdf.empty"), locked: false, arrow: false)
         } else if core.purchases.hasAccess, let protocolURL {
@@ -187,22 +199,19 @@ struct ProfileScreen: View {
     }
 
     private func protocolLabel(_ detail: String, locked: Bool, arrow: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    PageTitle(T("profile.pdf.title"), size: 21)
-                    HStack(alignment: .firstTextBaseline, spacing: 7) {
-                        if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
-                        Text(detail)
-                    }
-                    .font(Typo.text(15)).foregroundStyle(Palette.muted)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                PageTitle(T("profile.pdf.title"), size: 21)
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
+                    Text(detail)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if arrow { RowArrow() }
+                .font(Typo.text(15)).foregroundStyle(Palette.muted)
             }
-            if !finished.isEmpty { ProtocolSuns(nights: SleepProtocol.recent(finished.map(\.facts))) }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if arrow { RowArrow() }
         }
         .contentShape(Rectangle())
     }

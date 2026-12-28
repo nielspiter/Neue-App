@@ -102,7 +102,7 @@ struct RootView: View {
             switch id {
             case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
             case "trend": TrendView(onNight: { tab = "night" }, onDiary: { tab = "diary" })
-            case "me": ProfileScreen(onAlarm: { setAlarm($0) }, onNight: { tab = "night" })
+            case "me": ProfileScreen(onAlarm: { setAlarm($0) }, onNight: { tab = "night" }, onEdit: { morning = $0 })
             default: NightHomeView(onAlarm: { setAlarm($0) }, onNight: beginNight, onFree: beginFreeNight, onOpenNight: { morning = MorningDraft(night: $0) })
             }
         }

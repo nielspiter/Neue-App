@@ -24,7 +24,7 @@ enum ShareFiles {
         let counted = nights.counted.map(\.facts)
         // Kein altes Protokoll liegen lassen, wenn die letzte ganze Nacht gelöscht ist.
         if counted.isEmpty { clear() }
-        return (counted.isEmpty ? nil : SleepProtocol.file(counted), NightTable.file(nights))
+        return (counted.isEmpty ? nil : SleepProtocol.file(counted, left: SleepProtocol.left(nights)), NightTable.file(nights))
     }
 
     static func clear() { try? FileManager.default.removeItem(at: folder) }

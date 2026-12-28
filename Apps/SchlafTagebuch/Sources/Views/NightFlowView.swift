@@ -74,7 +74,7 @@ struct NightFlowView: View {
     private func cancel() {
         engine.stop()
         UIApplication.shared.isIdleTimerDisabled = false
-        if let night, !DiaryStore.remove([night], in: context) { DiaryStore.shared.hasFailed = true }
+        if let night { NightStart.discard(night, in: context) }
         onFinish(nil)
     }
 }
@@ -325,7 +325,9 @@ struct NightScreen: View {
     /// Gleiche Plätze wie auf der Startseite: Tag, Weckzeit, Zustand; darunter, worauf es ankommt.
     private func setPage(alarm: Date, now: Date) -> some View {
         let day = NightHomeView.dayTitle(alarm: alarm, now: now)
-        return page {
+        // Beginnt am Horizont der Startseite, der mit der Sonne auf den der Nacht sinkt.
+        let lift = isSunk ? 0 : Metrics.setLift
+        return page(below: Metrics.belowHorizon + lift) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 12) {
                     Text(day).font(Typo.scaled(21, weight: .semibold, limit: 34)).foregroundStyle(ink)
@@ -353,7 +355,7 @@ struct NightScreen: View {
             }
         } light: { size in
             // Beginnt genau wie die Startseite: gleiche Sonne, gleiche Ringe. Dann verschwinden die Ringe und die Sonne geht unter.
-            let home = Metrics.homeSunRadius(width: size.width, above: size.height)
+            let home = Metrics.homeSunRadius(width: size.width, above: size.height + lift)
             let small = Metrics.setSunRadius(radius: home)
             let large = Metrics.sunRadius(width: size.width, above: size.height)
             LightScene(layers: nightLayers, visible: isSunk ? 0.055 : NightHomeView.setVisible, radius: isSunk ? large : small,

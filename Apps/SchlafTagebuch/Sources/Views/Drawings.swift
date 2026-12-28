@@ -72,6 +72,18 @@ struct SunDisc: View {
     }
 }
 
+/// Noch nichts gewählt: der blasse Umriss einer Sonne über dem Horizont. Ihre Höhe kommt bei keinem Gefühl vor.
+struct SunOutline: View {
+    static let visible = 0.66
+    let radius: CGFloat
+
+    var body: some View {
+        SunShape(visible: Self.visible).fill(Palette.card)
+            .overlay { SunShape(visible: Self.visible).stroke(Palette.horizon, lineWidth: 2) }
+            .frame(width: radius * 2, height: radius * 2)
+    }
+}
+
 /// Ein Wort mittig im sichtbaren Teil einer Sonne, so breit, wie sie dort ist.
 struct SunWord: View {
     let text: String
@@ -621,38 +633,87 @@ struct AverageNight: View {
     }
 }
 
-/// „Ich“: die Nächte, die im Protokoll stehen, als Sonnen auf einer Linie. Man sieht, was man teilt, bevor man es öffnet. Fehlen Tage
-/// dazwischen, bricht die Linie dort ab.
+/// „Ich“: die Nächte, die im Protokoll stehen, als Sonnen auf einer Linie. Man sieht, was man teilt, bevor man es öffnet. Ein Tag ohne
+/// Eintrag hat einen offenen Kreis; ein Tipp darauf trägt ihn nach.
 struct ProtocolSuns: View {
     let nights: [NightFacts]
+    let onMissing: (Date) -> Void
 
-    /// Die Nächte in ihrer Reihenfolge; `nil` = hier fehlen ein oder mehrere Tage.
-    static func slots(_ nights: [NightFacts], calendar: Calendar = .current) -> [NightFacts?] {
-        var result: [NightFacts?] = []
+    enum Slot: Equatable {
+        case night(NightFacts)
+        /// Ein einzelner Tag ohne Eintrag.
+        case missing(Date)
+        /// Mehrere Tage ohne Eintrag auf einem Platz.
+        case more
+    }
+
+    /// Bis zu zwei fehlende Tage stehen einzeln da, eine längere Pause auf einem Platz.
+    static let singleDays = 2
+    /// Darüber wird es eng: Dann steht nur noch ein einzelner fehlender Tag für sich.
+    static let maxSlots = 20
+
+    /// Die Nächte in ihrer Reihenfolge, dazwischen die Tage ohne Eintrag.
+    static func slots(_ nights: [NightFacts], calendar: Calendar = .current) -> [Slot] {
+        let all = slots(nights, single: singleDays, calendar: calendar)
+        return all.count > maxSlots ? slots(nights, single: 1, calendar: calendar) : all
+    }
+
+    private static func slots(_ nights: [NightFacts], single: Int, calendar: Calendar) -> [Slot] {
+        var result: [Slot] = []
         var last: Date?
         for night in nights {
-            let day = night.wakeDay(calendar)
-            if let last, let days = calendar.dateComponents([.day], from: last, to: day).day, days > 1 { result.append(nil) }
-            result.append(night)
+            let day = SleepDays.day(night, calendar)
+            if let last, let days = calendar.dateComponents([.day], from: last, to: day).day, days > 1 {
+                if days - 1 > single {
+                    result.append(.more)
+                } else {
+                    result += (1..<days).compactMap { calendar.date(byAdding: .day, value: $0, to: last) }.map { .missing($0) }
+                }
+            }
+            result.append(.night(night))
             last = day
         }
         return result
     }
 
-    private func day(_ night: NightFacts) -> String { night.wakeDay(.current).local(.dateTime.day(.defaultDigits)) }
+    /// Ein Tag: Sonne oder offener Kreis, Linie, Datum. Noch nicht erreichte Tage zeigen nur die Linie.
+    @ViewBuilder private func place(_ slot: Slot?, radius: CGFloat) -> some View {
+        switch slot {
+        case let .night(night):
+            column(SleepDays.day(night, .current).local(.dateTime.day(.defaultDigits)), radius: radius) {
+                SunMark(night.feeling, radius: radius, horizon: nil, width: radius * 2)
+            }
+            .accessibilityHidden(true)
+        case let .missing(day):
+            Button { onMissing(day) } label: {
+                column(day.local(.dateTime.day(.defaultDigits)), radius: radius) {
+                    Circle().strokeBorder(Palette.muted, lineWidth: 1.5).frame(width: 10, height: 10).padding(.bottom, 2)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(day.local(.dateTime.weekday(.wide).day().month(.wide)))
+            .accessibilityValue(T("diary.day.missing"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onMissing(day) }
+        case .more:
+            column("…", radius: radius) { EmptyView() }.accessibilityHidden(true)
+        case nil:
+            column(" ", radius: radius) { EmptyView() }.accessibilityHidden(true)
+        }
+    }
 
-    /// Ein Tag: Sonne, Linie, Datum. Fehlt er, bleibt der Platz leer; noch nicht erreichte Tage zeigen nur die Linie.
-    private func place(_ index: Int, of slots: [NightFacts?], radius: CGFloat) -> some View {
-        let night = index < slots.count ? slots[index] : nil
-        let isGap = index < slots.count && night == nil
+    private func column<Mark: View>(_ label: String, radius: CGFloat, @ViewBuilder mark: () -> Mark) -> some View {
+        let mark = mark()
         return VStack(spacing: 5) {
             ZStack(alignment: .bottom) {
                 Color.clear
-                if let night { SunMark(night.feeling, radius: radius, horizon: nil, width: radius * 2) }
+                mark
             }
             .frame(height: radius * 2.36)
-            .overlay(alignment: .bottom) { if !isGap { horizon } }
-            Text(night.map { day($0) } ?? " ")
+            .overlay(alignment: .bottom) { horizon }
+            Text(label)
                 .font(Typo.scaled(14, weight: .regular, limit: 20)).monospacedDigit().foregroundStyle(Palette.muted)
                 .lineLimit(1).minimumScaleFactor(0.6)
         }
@@ -672,13 +733,13 @@ struct ProtocolSuns: View {
             ForEach(0..<2, id: \.self) { row in
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(0..<columns, id: \.self) { column in
-                        place(row * columns + column, of: slots, radius: radius).frame(maxWidth: .infinity)
+                        let index = row * columns + column
+                        place(index < slots.count ? slots[index] : nil, radius: radius).frame(maxWidth: .infinity)
                     }
                 }
             }
         }
         .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)
     }
 }
 

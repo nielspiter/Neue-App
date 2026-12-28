@@ -121,6 +121,12 @@ struct MorningDraft: Identifiable, Equatable {
         return missed(on: day, now: now, calendar: calendar)
     }
 
+    /// Ein Tag ohne zählende Nacht: der Eintrag, dem noch eine Zeit fehlt, sonst einer zum Nachtragen.
+    static func forDay(_ day: Date, among nights: [Night], now: Date = .now, calendar: Calendar = .current) -> MorningDraft {
+        let open = nights.first { $0.wakeTime != nil && $0.isOpen && SleepDays.day($0.facts, calendar) == day }
+        return open.map { MorningDraft(night: $0) } ?? missed(on: day, now: now, calendar: calendar)
+    }
+
     /// Vergessene Nacht, die am Morgen von `date` endete.
     static func missed(on date: Date, now: Date = .now, calendar: Calendar = .current) -> MorningDraft {
         let day = calendar.startOfDay(for: date)
@@ -257,20 +263,23 @@ struct MorningEntryView: View {
 
     private var entry: some View {
         GeometryReader { proxy in
-            ScrollView {
-                if isBig { page.steadyIndicator(height: proxy.size.height) } else { page }
+            ScrollViewReader { reader in
+                ScrollView {
+                    if isBig { page.steadyIndicator(height: proxy.size.height) } else { page }
+                }
+                .softBottom(onlyBig: true)
+                .shotScroll()
+                // Sehr große Schrift: Die angeschnittene nächste Zeile und der stehende Rollbalken zeigen, dass es weitergeht.
+                .scrollIndicators(isBig ? .hidden : .automatic)
+                .coordinateSpace(name: SteadyIndicator.space)
+                .onChange(of: problem) { _, found in if found != nil { show(problemWith: reader) } }
             }
-            .softBottom(onlyBig: true)
-            .shotScroll()
-            // Sehr große Schrift: Die angeschnittene nächste Zeile und der stehende Rollbalken zeigen, dass es weitergeht.
-            .scrollIndicators(isBig ? .hidden : .automatic)
-            .coordinateSpace(name: SteadyIndicator.space)
         }
-        .bottomAction(staysFixed: true) { saveArea }
+        .bottomAction(staysFixed: true) { saveButton }
         .nachtBackground()
         .nachtSheet()
         .alert(T("morning.savefailed"), isPresented: $saveFailed) { Button(T("common.done"), role: .cancel) {} }
-        .onChange(of: draft) { _, _ in problem = nil }
+        .onChange(of: draft) { old, new in recheck(old, new) }
         .confirmationDialog(T(isNap ? "nap.delete.confirm" : "morning.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T(isNap ? "nap.delete" : "morning.delete"), role: .destructive) {
                 delete()
@@ -352,21 +361,40 @@ struct MorningEntryView: View {
     private var saveButton: some View {
         Button(T("morning.save"), action: save)
             .buttonStyle(MainButtonStyle())
-            .disabled(!Feeling.range.contains(draft.feeling))
+            .disabled(!Self.canSave(feeling: draft.feeling, problem: problem))
     }
 
-    /// Über dem Knopf steht, warum nicht gespeichert wurde, mit dem Weg zum vorhandenen Eintrag.
-    private var saveArea: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let problem {
-                Text(problem.text).font(Typo.text(16, bold: true)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if case let .overlap(other) = problem {
-                    Button(T("morning.overlap.open")) { if isChanged { confirmOpen = other } else { open(other) } }.buttonStyle(QuietButtonStyle())
-                }
+    /// Solange die Zeiten nicht passen, führt nur der Weg darunter weiter.
+    static func canSave(feeling: Int, problem: MorningDraft.Problem?) -> Bool { Feeling.range.contains(feeling) && problem == nil }
+
+    /// Direkt unter den Zeiten: warum es so nicht geht, mit dem Weg zum vorhandenen Eintrag.
+    private func problemNote(_ problem: MorningDraft.Problem) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(problem.text).font(Typo.text(16, bold: true)).foregroundStyle(Palette.danger)
+                .fixedSize(horizontal: false, vertical: true)
+            if case let .overlap(other) = problem {
+                Button(T("morning.overlap.open")) { if isChanged { confirmOpen = other } else { open(other) } }.buttonStyle(QuietButtonStyle())
             }
-            saveButton
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 14)
+        .id(Self.problemID)
+    }
+
+    private static let problemID = "zeiten"
+
+    /// Erst wenn die Meldung im Aufbau steht, lässt sich zu ihr rollen.
+    private func show(problemWith reader: ScrollViewProxy) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { reader.scrollTo(Self.problemID) }
+        }
+    }
+
+    /// Neue Zeiten werden sofort geprüft; eine Meldung bleibt, bis sie passen.
+    private func recheck(_ old: MorningDraft, _ new: MorningDraft) {
+        guard problem != nil || old.bed != new.bed || old.wake != new.wake else { return }
+        problem = new.problem(in: context)
     }
 
     private func open(_ other: Night) {
@@ -409,25 +437,32 @@ struct MorningEntryView: View {
         }
     }
 
-    /// Zeigt die Wahl: je besser, desto höher. Vor der Wahl nur der Horizont und was zu tun ist.
+    /// Sind die Zeiten aufgeklappt, gehört der Platz ihnen: Sonne klein, damit keine Zeile angeschnitten ist.
+    private var isCompact: Bool { isNew || editTimes }
+
+    static func sunRadius(isCompact: Bool, isSmall: Bool) -> CGFloat {
+        if isCompact { return isSmall ? 44 : 52 }
+        return isSmall ? 84 : 126
+    }
+
+    /// Zeigt die Wahl: je besser, desto höher. Vor der Wahl steht dort ein blasser Umriss ohne Wort.
     private var sun: some View {
-        let radius: CGFloat = UIScreen.main.bounds.height < 700 ? 84 : 126
+        let radius = Self.sunRadius(isCompact: isCompact, isSmall: UIScreen.main.bounds.height < 700)
         let isChosen = Feeling.range.contains(draft.feeling)
         let visible = SunShape.visible(Double(draft.feeling))
         // Oben Platz für die ganz aufgegangene Sonne, die leicht über dem Horizont schwebt.
         return SunScene(visible: visible, radius: radius, height: radius * 2.18)
             .overlay(alignment: .bottom) {
                 Group {
-                    if isChosen {
-                        SunWord(text: Feeling.title(draft.feeling), visible: visible, radius: radius, size: Self.wordSize(draft.feeling))
+                    if !isChosen {
+                        SunOutline(radius: radius).transition(.opacity)
+                    } else if !isCompact || draft.feeling > 2 {
+                        // In den flachen kleinen Sonnen ist kein Platz für ein Wort; es steht darunter in der Leiste.
+                        SunWord(text: Feeling.title(draft.feeling), visible: visible, radius: radius,
+                                size: isCompact ? 22 : Self.wordSize(draft.feeling))
                             .offset(y: draft.feeling == 5 ? -radius * 0.16 : 0)
                             .id(draft.feeling)
                             .transition(.opacity)
-                    } else {
-                        Text(T("morning.choose")).font(Typo.text(17)).foregroundStyle(Palette.muted)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, Metrics.side)
-                            .padding(.bottom, 20)
                     }
                 }
             }
@@ -519,6 +554,7 @@ struct MorningEntryView: View {
             }
             .accessibilityHint(T("morning.times.hint"))
             if editTimes { timePickers.padding(.bottom, 12) }
+            if let problem { problemNote(problem) }
             if showsKind { kindRow }
             Button { extra = .latency } label: {
                 ListRow(T("morning.asleep"), draft.latency == .unknown ? T("morning.add") : T("latency.value", draft.latency.title))
@@ -581,9 +617,17 @@ struct MorningEntryView: View {
         .padding(.top, 6)
     }
 
-    /// „America/New_York“ → „New York“.
-    static func city(_ zone: TimeZone) -> String {
-        (zone.identifier.split(separator: "/").last.map(String.init) ?? zone.identifier).replacingOccurrences(of: "_", with: " ")
+    /// Der Ort in der Sprache der App: „Europe/Vienna“ → „Wien“.
+    static func city(_ zone: TimeZone, locale: Locale = AppSprache.locale) -> String {
+        if zone.identifier.contains("/"), !zone.identifier.hasPrefix("Etc/") {
+            let format = DateFormatter()
+            format.locale = locale
+            format.timeZone = zone
+            format.dateFormat = "VVV"
+            let name = format.string(from: .now)
+            if !name.isEmpty { return name }
+        }
+        return (zone.identifier.split(separator: "/").last.map(String.init) ?? zone.identifier).replacingOccurrences(of: "_", with: " ")
     }
 
     private var noteText: String {

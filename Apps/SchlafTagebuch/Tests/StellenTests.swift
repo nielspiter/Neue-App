@@ -338,7 +338,9 @@ final class StellenTests: XCTestCase {
     }
 
     func testFactsPromiseOnlyWhatTheBackupCanDo() {
-        func facts(_ rings: Bool, _ level: SafetyLevel?) -> [AlarmFactsSheet.Fact] { AlarmFactsSheet.facts(rings: rings, level: level, backup: "7:01") }
+        func facts(_ rings: Bool, _ level: SafetyLevel?) -> [AlarmFactsSheet.Fact] {
+            AlarmFactsSheet.facts(rings ? .rings : .never, level: level, backup: "7:01")
+        }
         let closed = T("facts.closed")
         XCTAssertEqual(facts(true, .system).last, AlarmFactsSheet.Fact(title: closed, detail: T("facts.closed.system", "7:01")))
         XCTAssertFalse(facts(false, .system).contains { $0.title == closed })
@@ -348,6 +350,14 @@ final class StellenTests: XCTestCase {
         }
         XCTAssertFalse((facts(true, nil) + facts(false, nil)).contains { $0.title == closed }, "Vor der Antwort von iOS")
         XCTAssertTrue(facts(true, nil).contains { $0.title == T("facts.forgot") }, "Klingelt auch ohne „Bettzeit merken“")
+        // Kein Warnhinweis ist entfallen und keiner steht doppelt da.
+        for level in [SafetyLevel?.none, .system, .notification, .open, .missing] {
+            let titles = AlarmFactsSheet.Effect.allCases.flatMap { AlarmFactsSheet.facts($0, level: level, backup: "7:01") }.map(\.title)
+            let keys = ["silent", "forgot", "volume", "headphones", "unset", "off", "restart"] + (level == nil ? [] : ["closed"])
+            XCTAssertEqual(titles.sorted(), keys.map { T("facts." + $0) }.sorted())
+            XCTAssertEqual(AlarmFactsSheet.note(.faint, level: level), T("facts.volume.sub"))
+        }
+        XCTAssertEqual(AlarmFactsSheet.note(.never, level: .notification), T("facts.notification.sub"), "Stumm bleiben auch Mitteilungen still")
     }
 
     // MARK: Verlauf
@@ -491,6 +501,38 @@ final class StellenTests: XCTestCase {
         }
     }
 
+    /// Prüfbericht E1: Gestellt steigt der Horizont, „Bettzeit merken“ hat die ganze Breite und Abstand zur Leiste.
+    func testSetHorizonLeavesRoomForTheMainButton() {
+        XCTAssertTrue((65...85).contains(Metrics.setLift(isSmall: false)))
+        for isSmall in [false, true] {
+            let below = Metrics.belowHorizon - Metrics.tabBar + Metrics.setLift(isSmall: isSmall)
+            let used = Metrics.setGaps.button + Metrics.bedButton + Metrics.setGaps.note + 20 + Metrics.setGaps.ways + 44
+            XCTAssertGreaterThanOrEqual(below - used, isSmall ? 16 : 24, "Luft bis zur Leiste")
+        }
+        XCTAssertGreaterThanOrEqual(Metrics.bedButton, 52)
+    }
+
+    /// Prüfbericht E2 und E3.
+    func testMorningEntryLocksWhileTheTimesClash() {
+        XCTAssertTrue(MorningEntryView.canSave(feeling: 4, problem: nil))
+        XCTAssertFalse(MorningEntryView.canSave(feeling: 4, problem: .tooLong))
+        XCTAssertFalse(MorningEntryView.canSave(feeling: 0, problem: nil), "Nichts vorgewählt")
+        XCTAssertLessThan(MorningEntryView.sunRadius(isCompact: true, isSmall: false) * 2, MorningEntryView.sunRadius(isCompact: false, isSmall: false))
+        for value in Feeling.range { XCTAssertNotEqual(SunShape.visible(Double(value)), SunOutline.visible, accuracy: 0.02) }
+    }
+
+    /// Prüfbericht E4: ein Beleg in einer Zeile, der nicht den Satz wiederholt.
+    func testWeekProofIsOneLine() throws {
+        let nights = (1...6).map { day -> NightFacts in
+            let bed = calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: day % 2 == 0 ? 22 : 23, minute: 30))!
+                .addingTimeInterval(day % 2 == 0 ? 0 : 3600)
+            return NightFacts(bedtime: bed, wakeTime: bed.addingTimeInterval(8 * 3600), feeling: day % 2 == 0 ? 5 : 2)
+        }
+        let proof = try XCTUnwrap(TrendView.proof(nights, calendar: calendar))
+        XCTAssertEqual(proof.components(separatedBy: " · ").count, 2)
+        XCTAssertNil(TrendView.proof([], calendar: calendar))
+    }
+
     func testLongWordsOnTheSunShrinkInsteadOfBreaking() {
         XCTAssertEqual(NightHomeView.sunLines("Welterusten"), 1)
         XCTAssertEqual(NightHomeView.sunLines("Wecker stellen"), 2)
@@ -508,9 +550,16 @@ final class StellenTests: XCTestCase {
         XCTAssertEqual(ProtocolSuns.slots(recent, calendar: calendar).count, 14, "Jeder Tag eingetragen: keine Lücke")
         let missing = recent.enumerated().filter { $0.offset != 3 && $0.offset != 4 }.map(\.element)
         let slots = ProtocolSuns.slots(missing, calendar: calendar)
-        XCTAssertEqual(slots.count, 13)
+        XCTAssertEqual(slots.count, 14, "Jeder fehlende Tag hat seinen Platz")
         XCTAssertEqual([1, 14, 15, 20].map { ProtocolSuns.columns($0) }, [7, 7, 8, 10], "Immer zwei Reihen")
-        XCTAssertEqual(slots.firstIndex { $0 == nil }, 3, "Fehlende Tage sind als Lücke zu sehen")
+        let gaps = slots.compactMap { slot -> Date? in if case let .missing(day) = slot { return day } else { return nil } }
+        XCTAssertEqual(gaps, [3, 4].map { recent[$0].wakeDay(calendar) }, "Ein Tipp trägt genau diesen Tag nach")
+        XCTAssertEqual(ProtocolSuns.slots([nights[0], nights[9]], calendar: calendar), [.night(nights[0]), .more, .night(nights[9])], "Lange Pause")
+        let rare = (0..<14).map { index -> NightFacts in
+            let bed = calendar.date(from: DateComponents(year: 2026, month: 10, day: 1 + index * 3, hour: 23))!
+            return NightFacts(bedtime: bed, wakeTime: bed.addingTimeInterval(8 * 3600), feeling: 3)
+        }
+        XCTAssertEqual(ProtocolSuns.slots(rare, calendar: calendar).count, 27, "Viele Lücken: je Lücke ein Platz")
     }
 
     func testNeedLineGrowsWithTheNight() {

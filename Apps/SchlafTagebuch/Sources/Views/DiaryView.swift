@@ -245,12 +245,14 @@ struct DiaryCalendar: View {
         return [Date?](repeating: nil, count: lead) + days
     }
 
-    /// Nacht je Tag des Aufstehens. Liegen zwei auf einem Tag, zählt die spätere. Schläfchen stehen nur in der Liste, sie verdeckten sonst die Nacht.
+    /// Nacht je Tag des Aufstehens. Liegen zwei auf einem Tag, zählt die spätere; wer abends nur einnickt, verdeckt aber die Nacht dieses
+    /// Tages nicht (`SleepDays.day`). Schläfchen stehen nur in der Liste.
     static func byDay(_ nights: [Night], calendar: Calendar) -> [Date: Night] {
         var result: [Date: Night] = [:]
         let naps = nights.napIDs
         for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) where night.wakeTime != nil && !naps.contains(night.id) {
-            result[night.facts.wakeDay(calendar)] = night
+            let day = night.facts.wakeDay(calendar)
+            result[result[day] == nil ? day : SleepDays.day(night.facts, calendar)] = night
         }
         return result
     }

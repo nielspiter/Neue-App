@@ -24,7 +24,20 @@ enum SleepProtocol {
         }
     }
 
-    static func pdf(_ nights: [NightFacts], now: Date = .now) -> Data {
+    /// Was im Zeitraum des Protokolls im Tagebuch steht und darin fehlt, z. B. „2 × Schläfchen“; `nil` = nichts.
+    static func left(_ nights: [Night], calendar: Calendar = .current) -> String? {
+        guard let first = recent(nights.counted.map(\.facts)).first?.wakeDay(calendar) else { return nil }
+        let naps = nights.napIDs
+        let inside = nights.filter { $0.wakeTime != nil && $0.facts.wakeDay(calendar) >= first }
+        return leftText(naps: inside.filter { naps.contains($0.id) }.count, open: inside.filter { $0.isOpen && !naps.contains($0.id) }.count)
+    }
+
+    static func leftText(naps: Int, open: Int) -> String? {
+        let parts = [naps > 0 ? "\(naps) × " + T("kind.nap") : "", open > 0 ? "\(open) × " + T("trend.left.open") : ""].filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
+    static func pdf(_ nights: [NightFacts], left: String? = nil, now: Date = .now) -> Data {
         let recent = Self.recent(nights)
         var blocks: [ReportBlock] = []
         var summary: [(String, String)] = [(T("pdf.nights"), "\(recent.count)")]
@@ -38,6 +51,7 @@ enum SleepProtocol {
         if let feeling = SleepMath.averageFeeling(recent) {
             summary.append((T("pdf.avgFeeling"), feeling.oneDecimal + " / 5"))
         }
+        if let left { summary.append((T("trend.left"), left)) }
         blocks.append(.keyValues(summary))
         blocks.append(.spacer(10))
         blocks.append(.table(ReportTable(
@@ -66,7 +80,7 @@ enum SleepProtocol {
     }
 
     /// Schreibt das PDF in den Zwischenordner (zum Teilen) und gibt die Adresse zurück.
-    static func file(_ nights: [NightFacts], now: Date = .now) -> URL? {
-        ShareFiles.write(pdf(nights, now: now), name: T("pdf.filename") + ".pdf")
+    static func file(_ nights: [NightFacts], left: String? = nil, now: Date = .now) -> URL? {
+        ShareFiles.write(pdf(nights, left: left, now: now), name: T("pdf.filename") + ".pdf")
     }
 }

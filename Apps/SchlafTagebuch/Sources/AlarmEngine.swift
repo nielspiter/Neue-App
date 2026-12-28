@@ -15,6 +15,8 @@ enum AlarmSettings {
     static let snoozeKey = "nacht.alarm.snooze"
     static let soundKey = "nacht.alarm.sound"
     static let vibrateKey = "nacht.alarm.vibrate"
+    /// Zuletzt nachts gestellter kurzer Wecker (`AlarmDraft.becomesHabit`).
+    static let shortKey = "nacht.alarm.short"
     static let reminderKey = "nacht.reminder.enabled"
     static let reminderHourKey = "nacht.reminder.hour"
     static let reminderMinuteKey = "nacht.reminder.minute"
@@ -28,7 +30,7 @@ enum AlarmSettings {
     /// Längstes sanftes Fenster in Minuten. 0 = ohne sanften Anlauf, klingelt genau zur Weckzeit.
     static let maxWindow = 40
 
-    static let all = [hourKey, minuteKey, windowKey, legacyEnabledKey, snoozeKey, soundKey, vibrateKey,
+    static let all = [hourKey, minuteKey, windowKey, legacyEnabledKey, snoozeKey, soundKey, vibrateKey, shortKey,
                       reminderKey, reminderHourKey, reminderMinuteKey, reminderBasisKey, eveningKey, autoDarkKey]
 }
 

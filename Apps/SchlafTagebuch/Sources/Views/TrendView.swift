@@ -3,8 +3,8 @@ import SwiftData
 import Combine
 import PhotoCore
 
-/// Verlauf. 7 Tage: zuerst groß der Satz aus den eigenen Einträgen mit seinen zwei Durchschnitten, darunter die Woche, darüber die
-/// angetippte Nacht in Worten. 30 Tage: der Satz mit zwei großen Durchschnittssonnen, vor und nach Mitternacht; alle Monate: je Monat eine.
+/// Verlauf. 7 Tage: zuerst die Woche als Sonnen, darüber die angetippte Nacht in Worten, dann der Satz aus den eigenen Einträgen mit einer
+/// Zeile als Beleg. 30 Tage: der Satz mit zwei großen Durchschnittssonnen, vor und nach Mitternacht; alle Monate: je Monat eine.
 /// Dann, mit eigener Überschrift, der Schnitt und der Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite verspricht.
 struct TrendView: View {
     var onNight: () -> Void = {}
@@ -63,9 +63,8 @@ struct TrendView: View {
     /// „Nicht mitgezählt: 5 × Schläfchen“, führt ins Tagebuch.
     @ViewBuilder private var leftRow: some View {
         let left = Self.left(nights, days: range.days, now: today)
-        let parts = [left.naps > 0 ? "\(left.naps) × " + T("kind.nap") : "", left.open > 0 ? "\(left.open) × " + T("trend.left.open") : ""]
-        if left.naps + left.open > 0 {
-            Button(action: onDiary) { ListRow(T("trend.left"), parts.filter { !$0.isEmpty }.joined(separator: ", ")) }
+        if let text = SleepProtocol.leftText(naps: left.naps, open: left.open) {
+            Button(action: onDiary) { ListRow(T("trend.left"), text) }
                 .buttonStyle(.plain)
                 .accessibilityHint(T("tab.diary"))
         }
@@ -156,16 +155,17 @@ struct TrendView: View {
         VStack(alignment: .leading, spacing: 0) {
             if let lead { leading(lead).padding(.bottom, 34) }
             if range == .week {
-                PageTitle(Self.broken(statement.text), size: 28)
-                sideRows(facts).padding(.top, 10)
+                week(facts)
+                PageTitle(Self.broken(statement.text), size: 21).padding(.top, 32)
+                if let proof = Self.proof(facts) { Text(proof).font(Typo.text(17)).foregroundStyle(Palette.ink).padding(.top, 8) }
             } else {
-                PageTitle(Self.broken(statement.text), size: lead == nil ? 28 : 21)
+                // Unter einem ersten Vergleich nennt der Titel nur noch, worum es geht; das Ergebnis steht an den Sonnen.
+                PageTitle(lead != nil && statement.compared != nil ? T("trend.midnight") : Self.broken(statement.text), size: lead == nil ? 28 : 21)
                 // Bei 30 Tagen steht das Wort groß an der Sonne, das erklärt die Höhe.
                 if range == .all { footnote(T("diary.legend")).padding(.top, 6) }
                 suns(facts).padding(.top, range == .all ? 20 : 14)
             }
-            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .all ? 20 : 12) }
-            if range == .week { week(facts).padding(.top, 28) }
+            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .all ? 20 : (range == .week ? 6 : 12)) }
             values(facts).padding(.top, 30)
             leftRow
             comparison(without: lead?.note)
@@ -205,15 +205,11 @@ struct TrendView: View {
         }
     }
 
-    /// 7 Tage: derselbe Beleg als zwei Zeilen, die bessere Gruppe zuerst. Die großen Sonnen gehören hier den einzelnen Nächten.
-    private func sideRows(_ facts: [NightFacts]) -> some View {
-        let pair = PaywallSuns(sides: Self.averages(facts), radius: 0)
-        let words = pair.words, heights = pair.heights
-        return VStack(spacing: 0) {
-            ForEach(pair.sides.indices, id: \.self) { index in
-                valueRow(pair.sides[index].caption, words[index], sun: heights[index], height: 48)
-            }
-        }
+    /// 7 Tage: derselbe Beleg als eine Zeile, die bessere Gruppe zuerst. Die Sonnen gehören hier den einzelnen Nächten.
+    static func proof(_ facts: [NightFacts], calendar: Calendar = .current) -> String? {
+        let pair = PaywallSuns(sides: averages(facts, calendar: calendar), radius: 0)
+        guard !pair.sides.isEmpty else { return nil }
+        return zip(pair.sides, pair.words).map { $0.caption + ": " + $1 }.joined(separator: " · ")
     }
 
     /// Gefühl und Zubettgehzeit der gewählten Nacht als Titel, darunter jede der sieben Nächte als Sonne mit Tag.
@@ -222,9 +218,9 @@ struct TrendView: View {
         if let shown = WeekSuns.shown(items, selected: selectedNight) {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("trend.night", shown.label)).font(Typo.text(17)).foregroundStyle(Palette.muted)
-                    PageTitle(Feeling.title(Int(shown.feeling.rounded())) + ", " + T("plan.short.bed") + " " + shown.detail, size: 21)
+                    PageTitle(Feeling.title(Int(shown.feeling.rounded())) + ", " + T("plan.short.bed") + " " + shown.detail, size: 24)
                         .monospacedDigit()
+                    Text(T("trend.night", shown.label)).font(Typo.text(15)).foregroundStyle(Palette.muted)
                 }
                 // Jede Sonne liest beides schon vor.
                 .accessibilityHidden(true)
@@ -320,8 +316,8 @@ struct TrendView: View {
         }
     }
 
-    private func valueRow(_ title: String, _ value: String, detail: String? = nil, sun: Double? = nil, line: Bool = true, height: CGFloat = 54) -> some View {
-        ListRow(title: title, height: height, arrow: false, line: line) {
+    private func valueRow(_ title: String, _ value: String, detail: String? = nil, sun: Double? = nil, line: Bool = true) -> some View {
+        ListRow(title: title, arrow: false, line: line) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if let detail { Text(detail).font(Typo.text(15)).foregroundStyle(Palette.muted) }
                 Text(value).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
