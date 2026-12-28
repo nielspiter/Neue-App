@@ -148,27 +148,29 @@ struct DocumentEditorView: View {
             SendView(documentID: value.id)
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<RepairAnalysis, PhotoSuggestionView>(
-                config: AppRecipe.photoItemsConfig(),
-                countsAsScan: { $0.isUsable },
-                onClose: { showScan = false }
-            ) { scan in
-                PhotoSuggestionView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    onClose: { scan.close() },
-                    onRetake: {
-                        // Keine Auswertung mehr frei: erst schließen, dann die eigene Bezahlseite zeigen.
-                        if core.gate.canScan { scan.retake() } else { scan.close(); core.offerPaywallSoon() }
-                    },
-                    onAdd: { items in
-                        doc.wrappedValue.items.append(contentsOf: items.map { item in
-                            var item = item
-                            if store.company.isSmallBusiness { item.tax = .smallBusiness }
-                            return item
-                        })
-                        scan.close()
-                    }
-                )
+            TradeGate(onClose: { showScan = false }) {
+                ScanFlowView<RepairAnalysis, PhotoSuggestionView>(
+                    config: AppRecipe.photoItemsConfig(),
+                    countsAsScan: { $0.isUsable },
+                    onClose: { showScan = false }
+                ) { scan in
+                    PhotoSuggestionView(
+                        image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                        onClose: { scan.close() },
+                        onRetake: {
+                            // Keine Auswertung mehr frei: erst schließen, dann die eigene Bezahlseite zeigen.
+                            if core.gate.canScan { scan.retake() } else { scan.close(); core.offerPaywallSoon() }
+                        },
+                        onAdd: { items in
+                            doc.wrappedValue.items.append(contentsOf: items.map { item in
+                                var item = item
+                                if store.company.isSmallBusiness { item.tax = .smallBusiness }
+                                return item
+                            })
+                            scan.close()
+                        }
+                    )
+                }
             }
         }
     }

@@ -37,10 +37,10 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     Artikel, Aus Foto, Rabatt, Summen, Zahlungen, Vorschau), `SendView` (Prüfliste, XRechnung-Schalter, ShareLink PDF+XML,
     „Als gesendet markieren“), `CustomersView`, `MoreView` (Firma, Steuer, Bank, § 19, Zahlungsziel, Artikel, Übersicht,
     Kern-`CoreSettingsView`), `PhotoSuggestionView` (Vorschläge aus `RepairAnalysis`, Proxy-Rezept `repair` unverändert),
-    `BusinessPlanView` (nach dem Fragebogen). Gratis 3 Dokumente (`NewDocument.mayCreate`), dann Bezahlseite.
+    nach dem Fragebogen direkt die App; „Sichern und Einlesen“ (`BusinessBackup`, `BackupView`, `SichernTests`). Gratis 3 Dokumente (`NewDocument.mayCreate`), dann Bezahlseite.
   - Alte Mieter-Bildschirme gelöscht (CaseDetail, Home, OtherViews, Parts, ProblemResult, QuickQuestions, Report).
     `Models.swift`, `Planner.swift`, `QuoteReader.swift` bleiben (Foto-Auswertung, alte Tests). SwiftData-Container entfernt.
-  - Fragebogen: Gewerk, Kleinunternehmer (Ja setzt § 19 in den Firmendaten), Kunden, Info E-Rechnung.
+  - Fragebogen (das Gewerk fragt seit 12/2026 erst `TradeGate` vor dem ersten „Aus Foto“): Kleinunternehmer (Ja setzt § 19 in den Firmendaten), Kunden, Info E-Rechnung.
     Bezahlseite-Vorteile neu. Texte DE+EN komplett neu (`check_strings.py` OK), Kamera-Text neu.
   - Tests: `Tests/BillingStoreTests.swift` neu (Nummern, Umwandeln, Abschlag, § 19, Summen/Zahlungen, Speichern+Laden,
     Duplizieren, Beispieldaten, Eingaben), `HandfestTests` angepasst (Kontext, Aus-Foto-Vorschläge, Jahreszeiten-Test entfernt).

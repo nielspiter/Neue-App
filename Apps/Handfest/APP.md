@@ -15,7 +15,7 @@ auch Kleinunternehmer nach § 19 UStG. Leitbild: Invoice Simple (`LEITBILD.md`),
 | Proxy-ID | `repair` (`proxy/src/recipes/repair.ts`), nur für „Aus Foto“ |
 | Abos | `handfest.premium.yearly`, `handfest.premium.monthly`, 7 Tage gratis; Preis-Vorschlag 134,99 €/Jahr, 12,99 €/Monat (`SOLL.md`, Inhaber kann widersprechen) |
 | Gratis | 3 Dokumente (Angebote oder Rechnungen, auch Kopien), 3 Auswertungen „Aus Foto“. Eine Stornorechnung und der Ersatz für eine stornierte Rechnung zählen nicht: Berichtigen geht immer |
-| Aufbau | Menüleiste mit Plus „Neu“ in der Mitte (`.dock`): Rechnungen · Angebote · [+] · Kunden · Mehr. Fragebogen mit Balken, Zeilen, Fragen → „Ihr Betrieb“ → App, eigene Bezahlseite (Gratis-Umfang genannt), Listen ohne Karten |
+| Aufbau | Menüleiste mit Plus „Neu“ in der Mitte (`.dock`): Rechnungen · Angebote · [+] · Kunden · Mehr. Fragebogen mit Balken, Zeilen, Fragen → App (das Gewerk fragt erst das erste „Aus Foto“), eigene Bezahlseite (Gratis-Umfang genannt), Listen ohne Karten |
 | Schrift | Barlow (SIL Open Font License, `Resources/Fonts`), auch in PDF und Navigationsleiste |
 | Farben | Weiß, Schwarz `#0B0B0F`, Limette `#A3E635` (nur Gemessenes und Bezahltes), Rot `#C9302B` |
 
@@ -84,7 +84,7 @@ Dateischutz „complete“). Zur KI geht nur etwas, wenn der Nutzer „Aus Foto�
 | --- | --- | --- | --- |
 | Nur bei „Aus Foto“ | 1 bis 3 Fotos der Arbeit (nah, weit) | Proxy → KI-Dienst | Arbeit erkennen, Posten mit Preisspanne vorschlagen |
 | Nur bei „Aus Foto“, wenn eingetragen | Freie Beschreibung (`description`) | Proxy → KI-Dienst | Zusatzinfo (z. B. „Armatur tauschen, 2 Stunden“) |
-| Nur bei „Aus Foto“ | Gewerk aus dem Fragebogen (`tools`), fester Satz „Handwerker schreibt Angebot“ (`skill`) | Proxy → KI-Dienst | Passende Posten |
+| Nur bei „Aus Foto“ | Gewerk, einmal vor dem ersten Foto gefragt (`tools`), fester Satz „Handwerker schreibt Angebot“ (`skill`) | Proxy → KI-Dienst | Passende Posten |
 | Immer (Kern, nur bei „Aus Foto“) | App-Kennung, Sprache des iPhones, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
 | Immer (Kern, nur bei „Aus Foto“) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch |
 
@@ -96,6 +96,7 @@ Alles Folgende bleibt auf dem iPhone oder verlässt es nur, wenn der Nutzer selb
 | Funktion | Daten | Wohin | Hinweis |
 | --- | --- | --- | --- |
 | Logo, Fotos zur Leistung, Unterschrift | Bilder | nur Gerät (Application Support/Handfest/Bilder, Dateischutz „complete“) | im PDF nur, wenn der Nutzer teilt; beim Löschen mitgelöscht |
+| Sichern und Einlesen (Mehr) | Dokumente, Kunden, Artikel, Firmendaten, Bilder, gesendete Rechnungen in einer Datei `.metriva` (unverschlüsselt, mit Prüfsumme) | dorthin, wo der Nutzer sie ablegt | die Kopie im Zwischenspeicher wird nach dem Teilen gelöscht; Einlesen ergänzt nur, überschreibt nie |
 | Per E-Mail senden / Erinnerung | Kundenadresse, PDF, XRechnung | Mail-App des Nutzers (Apple-Mailfenster), kein eigener Server | Nutzer tippt selbst „Senden“ |
 | Kunden aus Kontakten | nur der eine gewählte Kontakt (Name, Firma, Mail, Telefon, Adresse) | nur Gerät | Systemauswahl ohne Kontakte-Freigabe, kein Zugriff aufs Adressbuch |
 | Zahlcode (GiroCode) | Firmenname, IBAN, BIC, Betrag, Rechnungsnummer | nur im PDF (auf dem Gerät erzeugt) | |

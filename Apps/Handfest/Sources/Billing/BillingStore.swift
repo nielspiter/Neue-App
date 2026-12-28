@@ -801,6 +801,18 @@ final class BillingStore {
         persist()
     }
 
+    /// Übernimmt das Ergebnis des Einlesens (`BusinessBackup`). Lässt es sich nicht sichern, bleibt alles wie vorher: `false`.
+    func adopt(_ merged: BillingData) -> Bool {
+        guard loadProblem != .unavailable else { return false }
+        let before = data, hadFailed = saveFailed
+        data = merged
+        persist()
+        guard fileURL != nil, saveFailed else { return true }
+        data = before
+        saveFailed = hadFailed
+        return false
+    }
+
     /// Ersetzt alles durch Beispieldaten (nur für Bildschirmfotos).
     func replaceAll(with sample: BillingData) {
         data = sample

@@ -77,29 +77,31 @@ struct RootView: View {
             NewDocumentSheet { choice in create(choice == .invoice ? .invoice : .offer, measuring: choice == .measure) }
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<RepairAnalysis, PhotoSuggestionView>(
-                config: AppRecipe.photoItemsConfig(),
-                countsAsScan: { $0.isUsable },
-                onClose: { showScan = false }
-            ) { scan in
-                PhotoSuggestionView(
-                    image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    onClose: { scan.close() },
-                    onRetake: {
-                        if core.gate.canScan { scan.retake() } else { scan.close(); core.offerPaywallSoon() }
-                    },
-                    onAdd: { items in
-                        var doc = store.draft(.invoice)
-                        doc.items = items.map { item in
-                            var item = item
-                            if store.company.isSmallBusiness { item.tax = .smallBusiness }
-                            return item
+            TradeGate(onClose: { showScan = false }) {
+                ScanFlowView<RepairAnalysis, PhotoSuggestionView>(
+                    config: AppRecipe.photoItemsConfig(),
+                    countsAsScan: { $0.isUsable },
+                    onClose: { showScan = false }
+                ) { scan in
+                    PhotoSuggestionView(
+                        image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                        onClose: { scan.close() },
+                        onRetake: {
+                            if core.gate.canScan { scan.retake() } else { scan.close(); core.offerPaywallSoon() }
+                        },
+                        onAdd: { items in
+                            var doc = store.draft(.invoice)
+                            doc.items = items.map { item in
+                                var item = item
+                                if store.company.isSmallBusiness { item.tax = .smallBusiness }
+                                return item
+                            }
+                            store.save(doc)
+                            scan.close()
+                            navigator.open(doc)
                         }
-                        store.save(doc)
-                        scan.close()
-                        navigator.open(doc)
-                    }
-                )
+                    )
+                }
             }
         }
         .reviewPrompt(core: core, isBusy: showScan || showNew || navigator.paid != nil)

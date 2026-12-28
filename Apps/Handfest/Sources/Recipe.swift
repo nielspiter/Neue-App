@@ -143,20 +143,11 @@ enum AppRecipe {
         return context
     }
 
+    /// Die Gewerke zur Auswahl. Gefragt wird erst beim ersten „Aus Foto“ (`TradeGate`): Nur dort ändert die Antwort etwas.
+    static let trades = ["plumbing", "electrical", "painting", "carpentry", "tiling", "construction", "other"]
+
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "trade", title: T("q.trade.title"), subtitle: T("q.trade.sub"),
-                kind: .choice([
-                    OnboardingOption("plumbing", title: T("q.trade.plumbing")),
-                    OnboardingOption("electrical", title: T("q.trade.electrical")),
-                    OnboardingOption("painting", title: T("q.trade.painting")),
-                    OnboardingOption("carpentry", title: T("q.trade.carpentry")),
-                    OnboardingOption("tiling", title: T("q.trade.tiling")),
-                    OnboardingOption("construction", title: T("q.trade.construction")),
-                    OnboardingOption("other", title: T("q.trade.other"))
-                ])
-            ),
             OnboardingQuestion(
                 id: "smallBusiness", title: T("q.small.title"), subtitle: T("q.small.sub"),
                 kind: .choice([

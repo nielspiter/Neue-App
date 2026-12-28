@@ -61,6 +61,7 @@ struct MoreView: View {
             MoreRow(title: T("more.plus"), value: core.purchases.hasAccess ? T("more.plus.active") : T("more.plus.free"))
         }
         .buttonStyle(.plain)
+        link(T("backup.title")) { BackupView().subpage(T("backup.title")) }
         link(T("language.title"), value: LanguageSettings.shared.choice.nativeName) { LanguageView() }
         link(T("more.core"), isLast: true) { corePage }
     }
