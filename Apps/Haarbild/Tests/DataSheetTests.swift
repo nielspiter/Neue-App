@@ -43,6 +43,26 @@ final class DataSheetTests: XCTestCase {
     override func setUp() {
         super.setUp()
         Recorder.requests = []
+        // Wie in der App: Der Kern schickt erst etwas los, wenn genau diesem Dienst zugestimmt wurde.
+        AIConsent.give(for: .openAI)
+    }
+
+    override func tearDown() {
+        AIConsent.withdraw()
+        super.tearDown()
+    }
+
+    /// Ohne Zustimmung geht nichts raus, auch nicht ohne Fotos.
+    func testNothingIsSentWithoutConsent() async {
+        AIConsent.withdraw()
+        do {
+            _ = try await client().analyze(HairAnalysis.self, imagesJPEG: [Data([0xFF, 0xD8, 0x09])], context: ["has_previous": "yes"])
+            XCTFail("ohne Zustimmung darf es kein Ergebnis geben")
+        } catch AnalysisError.consentMissing {
+        } catch {
+            XCTFail("falscher Fehler: \(error)")
+        }
+        XCTAssertTrue(Recorder.requests.isEmpty, "keine Anfrage ohne Zustimmung")
     }
 
     /// Wie in der App: mit dem Dienst, dem zugestimmt wurde.

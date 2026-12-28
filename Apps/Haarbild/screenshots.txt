@@ -32,6 +32,11 @@ vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES
 vor-der-kamera-erstes-mal -shotStage 2 -seedEmpty YES -showGuide YES
 vor-der-kamera-nass -shotStage 2 -seedDemo YES -showGuide YES -shotGuide wet
 vor-der-kamera-geschnitten -shotStage 2 -seedDemo YES -showGuide YES -shotGuide cut
+heute-kein-vergleich -shotStage 2 -seedDemo YES -startTab today -seedRestarts YES
+verlauf-kein-vergleich -shotStage 2 -seedDemo YES -startTab timeline -seedRestarts YES
+einzelner-check-kein-vergleich -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedRestarts YES
+heute-immer-unsicher -shotStage 2 -seedDemo YES -startTab today -seedWeak YES
+verlauf-etwas-lichter -shotStage 2 -seedDemo YES -seedThinner YES -startTab timeline
 ich-stand -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage progress
 heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES
 einzelner-check -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES
@@ -53,6 +58,7 @@ gross-heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom 
 gross-einzelner-check -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedSymptom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-ich-daten -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage data -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-ich-stand -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-verlauf-kein-vergleich -shotStage 2 -seedDemo YES -startTab timeline -seedRestarts YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
 # Andere Sprachen, die engsten Seiten
@@ -99,6 +105,10 @@ nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES
 nachfragen-arzthinweis -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES
 gross-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult weak
+ergebnis-immer-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult weak -seedWeak YES
+ergebnis-kein-vergleich -shotStage 2 -seedDemo YES -shotScan YES -shotResult newStart -seedRestarts YES
+gross-ergebnis-kein-vergleich -shotStage 2 -seedDemo YES -shotScan YES -shotResult newStart -seedRestarts YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+pl-ergebnis-kein-vergleich -shotStage 2 -seedDemo YES -shotScan YES -shotResult newStart -seedRestarts YES -app.language pl
 ergebnis-neues-startbild -shotStage 2 -seedDemo YES -shotScan YES -shotResult newStart
 ergebnis-startbild-wiederholen -shotStage 2 -seedEmpty YES -shotScan YES -shotResult badStart
 ergebnis-ohne-vergleich -shotStage 2 -seedEmpty YES -shotScan YES -shotResult noStart
@@ -109,6 +119,7 @@ dark
 dunkel-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES
 dunkel-ergebnis-startbild-wiederholen -shotStage 2 -seedEmpty YES -shotScan YES -shotResult badStart
 dunkel-ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult weak
+dunkel-ergebnis-kein-vergleich -shotStage 2 -seedDemo YES -shotScan YES -shotResult newStart -seedRestarts YES
 dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 light
 
@@ -127,6 +138,8 @@ klein-ich-pflege -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage c
 klein-ich-daten -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage data
 klein-vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES -shotGuide cut
 klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+klein-heute-kein-vergleich -shotStage 2 -seedDemo YES -startTab today -seedRestarts YES
+klein-ergebnis-kein-vergleich -shotStage 2 -seedDemo YES -shotScan YES -shotResult newStart -seedRestarts YES
 klein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 klein-ergebnis-startbild-wiederholen -shotStage 2 -seedEmpty YES -shotScan YES -shotResult badStart
 klein-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES

@@ -117,6 +117,7 @@ struct HairPaywall: View {
         strips.padding(.top, 18)
         VStack(alignment: .leading, spacing: 0) {
             Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            honestNote.padding(.top, 8)
             plans.padding(.top, 8)
             finePrint.padding(.top, 8)
             buyButton.padding(.top, 14)
@@ -161,6 +162,7 @@ struct HairPaywall: View {
             // Nie kleiner als die Namen der Abos darunter.
             Text(title).headline(32, limit: 56)
             plans.padding(.top, 8)
+            honestNote.padding(.top, 14)
             finePrint.padding(.top, 14)
             Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 20)
@@ -174,6 +176,13 @@ struct HairPaywall: View {
         }
         .padding(.horizontal, Ink.margin)
         .padding(.top, 12)
+    }
+
+    /// Vor dem Kauf gesagt, nicht danach: ab wann ein Vergleich etwas taugt und wie lange ein Rückgang verborgen bleiben kann.
+    private var honestNote: some View {
+        Text(T("paywall.honest")).font(isLarge ? .body : .subheadline).foregroundStyle(Ink.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("paywall.honest")
     }
 
     private var closeButton: some View {

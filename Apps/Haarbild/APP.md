@@ -31,13 +31,25 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
   Wasserwaage sagt, wohin man drehen soll.
 - **Ehrliches Urteil in einem Satz:** „Kein Unterschied erkennbar“, „Noch kein sicherer Unterschied“, „Ansatz etwas lichter“, „Etwas dichter“ oder
   „Nicht vergleichbar“. Stufen in Worten mit einer Skala aus drei Feldern (licht, mittel, dicht; „sehr licht“ füllt keines), keine Zahl.
-  Gemeldet wird eine Veränderung erst, wenn mindestens zwei sichere Checks in Folge (Abstand ab zwei Wochen) sie bestätigen. Bezug ist das Startbild, nicht der letzte Check:
-  im Mittel 3 Punkte über 2 Checks, 2,5 über 3 oder 2 über 4 (gegen das Mittel der ersten beiden; gegen das Startbild allein 4, 3,3 und 3),
-  jeder einzelne ab 1,5. Jeder Bereich zählt für sich. Urteil, Stufe, Abzeichen und PDF lesen dieselbe Quelle (`HairMath.states`, `Sources/HairTrend.swift`).
+  Gemeldet wird eine Veränderung frühestens ab dem vierten sicheren Check (Abstand ab 14 Kalendertagen): die ersten zwei gegen die letzten
+  zwei, im Mittel ab 3 Punkten und jedes Paar ab 2,5. Ab dem sechsten Check die ersten drei gegen die letzten drei, im Mittel ab 2 Punkten,
+  mindestens sechs der neun Paare ab 1,5 und keines in die andere Richtung. Ein Sprung gleich nach dem Startbild zählt nur, wenn die letzten drei
+  Checks im Mittel 5,5 Punkte vom Startbild abweichen; darunter steht offen da, dass nur das erste Foto anders aussieht.
+  Jeder Bereich zählt für sich. Urteil, Stufe, Abzeichen und PDF lesen dieselbe Quelle (`HairMath.states`, `Sources/HairTrend.swift`).
   Fotos mit niedriger Sicherheit, nassem Haar oder ungleichem Licht bestätigen nie etwas, und der Grund steht überall dabei.
-  Gerechnet (Zufallsreihen, sieben Checks, angenommene Streuung 0,5 bis 0,75 je Bereich und 0 bis 0,5 gemeinsam): höchstens 9,3 % falsche Meldungen je Halbjahr,
-  vorher 59 bis 98 %. Die Streuung der echten KI ist noch nicht gemessen; danach die Schwellen prüfen.
-- **Startbild:** wird so streng geprüft wie jeder Vergleich. Ist die Aufnahme unsicher, bittet die App um ein neues Foto, ohne Gratis-Check. Nach
+  Gerechnet (Zufallsreihen, sieben Checks, drei Bereiche, ganze Zahlen), falsche Meldungen je Halbjahr bei Streuung je Bereich / gemeinsam:
+  0,4/0,3 0 %, 0,6/0,4 1,6 %, 0,75/0,5 6,3 %, 0,9/0,6 14 %; 0,6/0,4 mit 10 % Ausreißer-Fotos (3 Punkte) 9,3 %, mit Ausreißern einzeln je Bereich 12 %.
+  Ein Rückgang um 3 Punkte wird dabei zu 87 bis 97 % erkannt, ein langsamer (8 auf 5 in einem halben Jahr) nur zu 50 bis 56 %, drei Checks
+  später zu 80 bis 88 %. Über ein ganzes Jahr fallen mehr Falschmeldungen an (0,6/0,4: 4 %, mit Ausreißer-Fotos 22 %).
+  Die Streuung der echten KI ist noch nicht gemessen; danach die Schwellen prüfen.
+- **Offen gesagt:** Unter „Kein Unterschied“ (erste sechs Checks) und „Noch kein sicherer Unterschied“ steht, dass ein langsamer Rückgang oft erst
+  nach einem halben Jahr oder später sichtbar wird und man bei Sorgen nicht auf die App warten soll. Die Bezahlseite sagt vor dem Kauf, dass ein sicherer
+  Vergleich frühestens ab dem vierten Check möglich ist. „Gleich geblieben“ gibt es erst nach sechs sicheren Checks ohne offene Abweichung.
+- **Immer wieder neu begonnen:** Gefragt ist der Unterschied zum letzten Foto (andere Haarfarbe, viel kürzer oder länger, frisch rasiert). Kommen nach zwei
+  Unterbrechungen keine vier passenden Checks zusammen, steht da „So ist kein Vergleich möglich“, daneben das allererste Startbild mit den Stufen
+  von damals und jetzt. Auch nach einem einzelnen Neubeginn wird genannt, wenn es jetzt deutlich lichter aussieht als auf dem ersten Startbild.
+- **Immer unsicher:** Ab dem zweiten unsicheren Foto in Folge sagt die App, dass damit kein Vergleich gelingt.
+- **Startbild:** wird so streng geprüft wie jeder Vergleich. Ist die Aufnahme unsicher, bittet die App um ein neues Foto, ohne Gratis-Check. Wer das Ergebnis trotzdem ansieht, verbraucht einen. Nach
   Schneiden, Färben oder Rasieren wird der Check auf Wunsch neues Startbild.
 - **Stufe als Schätzung:** ähnelt Norwood 1–7 oder Ludwig I–III, als Spanne; sonst „kein typisches Muster“.
 - **Vergleich:** drei Bereiche mal drei Checks, auf Wunsch zwei beliebige Checks im Großen mit Naht oder nebeneinander, darunter alle

@@ -33,16 +33,23 @@ enum Symptom: String, CaseIterable, Codable {
                 "quemazon", "=arde", "=arden", "escuece", "prur", "prude", "pizzic", "brucia", "bruciore", "coceira", "comich", "=ardor", "queimadura",
                 "queimacao", "jeuk", "swedz", "swiad", "piecze", "pieka"],
         .scar: ["narbe", "narbig", "vernarb", "=scar", "=scars", "=scarring", "=scarred", "cicatri", "litteken", "blizn"],
-        .wound: ["=wund", "=wunde", "=wunden", "=blutet", "=blutig", "=bluten", "blutung", "=eiter", "eitrig", "eitert", "pustel", "entzund", "wound",
+        .wound: ["=wund", "=wunde", "=wunden", "=blutet", "=blutig", "=bluten", "blutung", "=eiter", "eitrig", "eitert", "pustel", "entzund", "=nasst", "nassende", "oozing", "=oozes", "weeping", "suinte", "supura", "=essuda", "=nattend", "=saczy", "wound",
                  "bleed", "=blood", "=pus", "pustul", "scab", "infect", "inflam", "=plaie", "=plaies", "saign", "croute", "herida", "sangr", "costra",
                  "ferita", "ferite", "sanguin", "crosta", "crosticin", "ferida", "infec", "infiam", "infecc", "=wond", "=wonden", "wondje", "bloed",
                  "korstje", "ontstek", "ontstoken", "krwaw", "strup", "=ropa", "ropn", "zapalen"],
-        .redness: ["rotung", "gerotet", "redness", "rougeur", "rojez", "rojeces", "enrojec", "irritad", "arrossa", "rossore", "vermelhid", "avermelh",
+        .redness: ["rotung", "gerotet", "redness", "rougeur", "rote stelle", "roten stelle", "rote fleck", "roten fleck", "roter fleck", "rote punkt",
+                   "rote haut", "rote kopfhaut", "kopfhaut ist rot", "red spot", "red area", "red mark", "red bump", "red skin", "red scalp", "red patch",
+                   "scalp is red", "tache rouge", "taches rouge", "plaque rouge", "zone rouge", "zones rouge", "peau rouge", "bouton rouge", "chevelu rouge",
+                   "mancha roja", "zona roja", "punto rojo", "grano rojo", "granos rojo", "piel roja", "cabelludo rojo", "macchia rossa", "macchie rosse",
+                   "chiazza rossa", "chiazze rosse", "zona rossa", "zone rosse", "punti rossi", "pelle rossa", "cute rossa", "mancha vermelha",
+                   "manchas vermelha", "zona vermelha", "zonas vermelha", "ponto vermelho", "pontos vermelho", "pele vermelha", "cabeludo vermelho",
+                   "rode plek", "rode vlek", "rode huid", "rode hoofdhuid", "rode stip", "hoofdhuid is rood", "czerwone plam", "czerwona plam",
+                   "czerwone miejsc", "czerwone krost", "czerwone kropk", "czerwona skor", "skora jest czerwona", "rojez", "rojeces", "enrojec", "irritad", "arrossa", "rossore", "vermelhid", "avermelh",
                    "roodheid", "zaczerwien"],
-        .sudden: ["plotzlich", "schlagartig", "buschel", "uber nacht", "sudden", "clump", "overnight", "handful", "soudain", "brusque", "par touffe",
+        .sudden: ["plotzlich", "schlagartig", "buschel", "uber nacht", "auf einmal", "von heute auf morgen", "all at once", "tout a coup", "dun coup", "de golpe", "allimprovvis", "di colpo", "de uma vez", "de um dia para o outro", "opeens", "in een keer", "z dnia na dzien", "raptown", "sudden", "clump", "overnight", "handful", "soudain", "brusque", "par touffe",
                   "par poignee", "repentin", "de repente", "mechones", "subit", "improvvis", "=ciocche", "=tufos", "plotseling", "=ineens", "plukken",
                   "nagle", "naglym", "garsci"],
-        .patchy: ["kreisrund", "runde stelle", "runden stelle", "runde kahle", "kahle stelle", "kahlen stelle", "kahlstelle", "fleckig", "patch",
+        .patchy: ["kreisrund", "kahler fleck", "kahlen fleck", "kahle fleck", "runde loch", "rundes loch", "runden loch", "runde locher", "loch im haar", "locher im haar", "round hole", "hole in my hair", "bald area", "trou rond", "trou dans les cheveux", "trous dans les cheveux", "agujero en el pelo", "buco nei capelli", "buchi nei capelli", "buraco no cabelo", "rond gat", "gat in mijn haar", "lysa plam", "lyse plam", "dziura we wlosach", "runde stelle", "runden stelle", "runde kahle", "kahle stelle", "kahlen stelle", "kahlstelle", "fleckig", "patch",
                   "bald spot", "round spot", "=plaque", "=plaques", "zone ronde", "zones rondes", "pelade", "=calva", "=calvas", "redond", "placas",
                   "parche", "chiazz", "rotond", "pelada", "clareira", "kale plek", "ronde plek", "plackowat", "lyse", "lysy placek", "okragl", "=placki",
                   "alopecia areata"]
@@ -81,12 +88,31 @@ enum Symptom: String, CaseIterable, Codable {
         return stems.indices.allSatisfy { words[index + $0].hasPrefix(stems[$0]) }
     }
 
+    /// „Es juckt nicht“, „het jeukt helemaal niet“, „ça ne gratte pas“: Die Verneinung steht dahinter. Sie gilt nur, wenn der Gedanke dort
+    /// auch endet. „Die Schmerzen gehen nicht weg“ und „es juckt nicht nur“ bleiben Beschwerden.
+    private static let behind: Set<String> = ["nicht", "niet", "pas", "plus"]
+    private static let fillers: Set<String> = ["gar", "uberhaupt", "auch", "mehr", "es", "tut", "helemaal", "ook", "meer", "het", "doet", "du", "tout", "non"]
+    private static let joints: Set<String> = ["und", "en", "et", "oder", "of", "ou"]
+    private static let turns: Set<String> = ["aber", "but", "mais", "pero", "ma", "mas", "maar", "ale", "sondern"]
+
+    private static func isNegatedBehind(_ words: [String], at index: Int) -> Bool {
+        var position = index + 1
+        while position < words.count, fillers.contains(words[position]) { position += 1 }
+        guard position < words.count, behind.contains(words[position]) else { return false }
+        var next = position + 1
+        while next < words.count, fillers.contains(words[next]) { next += 1 }
+        return next == words.count || joints.contains(words[next]) || turns.contains(words[next])
+    }
+
     private static func isNegated(_ words: [String], at index: Int) -> Bool {
+        if isNegatedBehind(words, at: index) { return true }
         let lower = max(index - 3, 0)
         for position in stride(from: index - 1, through: lower, by: -1) where position >= 0 && negations.contains(words[position]) {
             // Nach „aber“ beginnt ein neuer Gedanke, nach „nicht nur“ folgt gerade doch etwas.
             let between = words[(position + 1)..<index]
-            return !between.contains { limits.contains($0) || ["aber", "but", "mais", "pero", "ma", "mas", "maar", "ale", "sondern"].contains($0) }
+            // „Es juckt nicht und schmerzt“: Das „nicht“ gehört zum Wort davor.
+            if behind.contains(words[position]), between.contains(where: joints.contains) { continue }
+            return !between.contains { limits.contains($0) || turns.contains($0) }
         }
         return false
     }

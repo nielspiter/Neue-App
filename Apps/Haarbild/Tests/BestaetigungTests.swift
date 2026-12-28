@@ -224,17 +224,22 @@ final class BestaetigungTests: XCTestCase {
         withExtendedLifetime(container) {}
     }
 
+    /// Erst nach sechs sicheren Checks: Vorher ist ein langsamer Rückgang noch gar nicht erkennbar (N6).
     func testSteadyBadgeForCalmSeries() throws {
         let (container, context) = try store()
-        let all = [7.0, 6, 7].enumerated().map { check(-56 + $0.offset * 28, [$0.element, 7, 7]) }
+        let all = [7.0, 6, 7, 7, 6, 7].enumerated().map { check(-140 + $0.offset * 28, [$0.element, 7, 7]) }
         all.forEach { context.insert($0) }
         XCTAssertTrue(Achievements.isSteady(all))
-        XCTAssertFalse(Achievements.isSteady(Array(all.prefix(2))))
+        for count in 1..<6 { XCTAssertFalse(Achievements.isSteady(Array(all.prefix(count))), "\(count) Checks") }
+        let open = [7.0, 6, 7, 7, 6, 5].enumerated().map { check(-140 + $0.offset * 28, [$0.element, 7, 7]) }
+        open.forEach { context.insert($0) }
+        XCTAssertEqual(HairMath.story(of: open[5], in: open)?.verdict, .pending)
+        XCTAssertFalse(Achievements.isSteady(open), "„noch nicht sicher“ ist nicht „gleich geblieben“")
         withExtendedLifetime(container) {}
     }
 
     func testLevelAndVerdictNeverContradict() {
-        for series in [[9.0, 8, 7, 6, 5, 4, 3], [8, 7, 7, 6, 6, 5, 5], [4, 4, 5, 6, 7, 8, 8], [7, 4, 4, 4, 4, 4, 4]] {
+        for series in [[9.0, 8, 7, 6, 5, 4, 3], [8, 7, 7, 6, 6, 5, 5], [4, 4, 5, 6, 7, 8, 8], [9, 3, 3, 3, 3, 3, 3]] {
             let states = hairline(series)
             let start = states[0].levels[.hairline] ?? .medium
             for state in states {

@@ -50,7 +50,9 @@ struct TodayView: View {
 
     /// Die letzten drei Termine; nach einer Gegenprobe die beiden Fotos, um die es geht.
     private var band: [HairCheck] {
-        isProbe ? Array(trend.suffix(2)) : Array(HairMath.strips(trend, plan: plan).suffix(3))
+        // Beginnt der Vergleich immer wieder neu, bleibt das allererste Startbild vorn.
+        if let first = trend.first, HairMath.isInterrupted(checks) { return [first] + trend.dropFirst().suffix(2) }
+        return isProbe ? Array(trend.suffix(2)) : Array(HairMath.strips(trend, plan: plan).suffix(3))
     }
 
     /// Bis der nächste Check fällig ist, gibt es mit dem Startbild allein nichts zu vergleichen. Ein älteres Foto aus der
@@ -161,12 +163,13 @@ struct TodayView: View {
 
     private func title(_ story: HairMath.Story?) -> String {
         guard let story else { return T("today.first.title") }
-        if story.startsNew { return story.title }
+        if story.startsNew || story.isInterrupted { return story.title }
         return story.verdict == .first && latest?.countsForTrend == true ? T("today.start.title") : story.title
     }
 
     /// Seit wann, oder was der nächste Check klärt. Ohne Veränderung sagt die Überschrift schon alles.
     private func sentence(_ story: HairMath.Story) -> String? {
+        if story.isInterrupted { return T("interrupted.d") }
         switch story.verdict {
         case .thinner: return story.previousDate.map { T("result.thinner", $0.dayMonth) }
         case .denser: return story.previousDate.map { T("result.denser", $0.dayMonth) }

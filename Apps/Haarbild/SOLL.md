@@ -262,7 +262,7 @@ vollständig umsetzt, sonst teilweise.
 
 ### Anspruch
 
-*Wer seinen Haaransatz beobachtet, sieht nach drei Checks im Abstand von vier Wochen ehrlicher, ob sich etwas verändert hat, als mit Handyfotos im Fotoalbum: gleiche Aufnahme-Punkte, Überblenden je Zone und „unverändert“ oder „nicht vergleichbar“ statt erfundener Veränderung.*
+*Wer seinen Haaransatz beobachtet, sieht ab dem vierten Check im Abstand von vier Wochen (bei langsamem Rückgang oft erst nach vielen Monaten) ehrlicher, ob sich etwas verändert hat, als mit Handyfotos im Fotoalbum: gleiche Aufnahme-Punkte, Überblenden je Zone und „unverändert“ oder „nicht vergleichbar“ statt erfundener Veränderung.*
 
 Stärkste Alternative: **Fotoalbum plus Kalender-Erinnerung** (kostenlos). Danach ChatGPT mit Foto (kostenlos, aber ohne Verlauf, gleiche Aufnahme und Schwelle) und Hair-Apps mit Zahlenwert (z. B. Wochenabos mit „Haar-Score“). Vorsprung ungeprüft, bis Menschen beide Wege an denselben Fotos vergleichen.
 

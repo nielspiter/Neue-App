@@ -133,6 +133,7 @@ struct CheckDetailView: View {
     }
 
     private func sentence(_ story: HairMath.Story) -> String? {
+        if story.isInterrupted { return T("interrupted.d") }
         if story.startsNew { return T("result.newStart") }
         guard let before = story.previousDate else { return story.verdict == .pending ? T("verdict.pending.d") : nil }
         switch story.verdict {

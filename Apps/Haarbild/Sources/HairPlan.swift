@@ -339,6 +339,8 @@ enum HairMath {
         let counts: Bool
         /// Neues Startbild (nach Schneiden, Färben oder Rasieren): Ab hier beginnt der Vergleich neu.
         var startsNew = false
+        /// Das Haar sah anders aus als auf dem Foto davor, ob neues Startbild oder nicht.
+        var changed = false
     }
 
     /// Die eine Quelle für die gezeigte Stufe je Check und Zone (Messlatte Nr. 37/38). Ergebnis, Heute, Liste,
@@ -349,7 +351,7 @@ enum HairMath {
 
     static func entries(_ checks: [HairCheck]) -> [LevelEntry] {
         checks.compactMap { check in
-            check.analysis.map { LevelEntry(date: check.date, analysis: $0, counts: check.countsForTrend, startsNew: check.startsNew) }
+            check.analysis.map { LevelEntry(date: check.date, analysis: $0, counts: check.countsForTrend, startsNew: check.startsNew, changed: check.isChanged) }
         }
     }
 
@@ -438,9 +440,10 @@ enum HairMath {
     }
 
     /// Ein Check nach weniger als zwei Wochen zeigt kaum etwas (Haar wächst etwa 1 cm im Monat).
-    static func isTooSoon(last: Date?, now: Date = .now) -> Bool {
+    /// Gezählt werden Kalendertage: Die Erinnerung am 14. Tag kommt morgens, der Check davor war vielleicht abends.
+    static func isTooSoon(last: Date?, now: Date = .now, calendar: Calendar = .current) -> Bool {
         guard let last else { return false }
-        return now.timeIntervalSince(last) < 14 * 24 * 3600
+        return daysUntil(now, now: last, calendar: calendar) < 14
     }
 
     /// Anteil der Pflege-Ziele dieser Woche, 0 bis 1.

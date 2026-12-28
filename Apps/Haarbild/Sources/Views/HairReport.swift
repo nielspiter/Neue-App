@@ -164,6 +164,7 @@ struct HairReportPage: View {
     /// Urteil wie in der App, damit Stufe und Satz nie auseinanderlaufen.
     static func verdict(_ check: HairCheck, _ story: HairMath.Story?) -> String? {
         guard check.countsForTrend, let story else { return nil }
+        if story.isInterrupted { return story.title }
         guard story.verdict != .first, let start = story.startCheck ?? story.previousCheck else { return story.title }
         return story.title + " (" + T("report.since", start.date.shortDay) + ")"
     }

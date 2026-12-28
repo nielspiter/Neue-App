@@ -19,6 +19,12 @@ struct HairResultView: View {
     var changes: [HairChange] = []
     /// Beschwerden aus dem, was beim Nachfragen eingetippt wurde.
     var symptoms: [Symptom] = []
+    /// So viele zu unsichere Fotos gab es in diesem Durchgang schon.
+    var weakBefore = 0
+    /// „Ergebnis trotzdem ansehen“ wurde für diese Fotos schon gewählt; nach einer Nachfrage gilt das weiter.
+    var isAccepted = false
+    /// Das ganze Ergebnis wird trotz unsicherer Aufnahme angesehen: Das zählt als Check.
+    var onAccept: () -> Void = {}
     /// Nachfragen oder ergänzen: dieselben Fotos mit der Frage neu auswerten (kostet keine Gratis-Auswertung).
     var canAsk: Bool = false
     var onAsk: ([String: String]) -> Void = { _ in }
@@ -42,12 +48,16 @@ struct HairResultView: View {
     /// Nach Schneiden, Färben oder Rasieren: Dieser Check wird neues Startbild.
     @State private var restarts = true
     /// Als Startbild nicht gut genug, aber trotzdem ohne Vergleich gewollt.
-    @State private var keepsWithoutStart = ScreenshotSupport.keepsWithoutStart
+    @State private var wantsAnyway = ScreenshotSupport.keepsWithoutStart
 
     private var history: [HairCheck] { checks.filter { $0 !== savedCheck } }
 
     /// Geändertes Haar zählt nur, wenn es schon etwas zu vergleichen gibt.
     private var isChanged: Bool { !changes.isEmpty && HairMath.hasStart(history) }
+
+    private var isTooWeak: Bool { analysis.isTooWeakForStart(hasStart: HairMath.hasStart(history), restarts: isChanged && restarts) }
+    /// Eine Ergänzung kann die Aufnahme doch noch brauchbar machen, dann zählt sie wieder normal.
+    private var keepsWithoutStart: Bool { (wantsAnyway || isAccepted) && isTooWeak }
 
     private var story: HairMath.Story {
         HairMath.story(new: analysis, date: resultDate, history: history, changed: isChanged, restarts: isChanged && restarts,
@@ -56,7 +66,7 @@ struct HairResultView: View {
 
     /// Das Startbild wird so streng geprüft wie jeder spätere Vergleich: Es bleibt über Monate der Bezug.
     private var needsBetterStart: Bool {
-        !saved && !keepsWithoutStart && analysis.isTooWeakForStart(hasStart: HairMath.hasStart(history), restarts: isChanged && restarts)
+        !saved && !keepsWithoutStart && isTooWeak
     }
 
     private var doctorText: String? { DoctorHint.text(analysis, symptoms: symptoms) }
@@ -154,7 +164,10 @@ struct HairResultView: View {
                         Text(T("start.reason", analysis.captureText)).font(.body.weight(.medium)).foregroundStyle(Ink.text)
                     }
                     Text(T("start.body")).font(.body).foregroundStyle(Ink.text)
-                    Text(T("start.free")).font(.subheadline).foregroundStyle(Ink.muted)
+                    if weakBefore + HairMath.unsureInRow(history) >= 1 {
+                        Text(T("weak.again")).font(.body).foregroundStyle(Ink.text)
+                    }
+                    if !core.purchases.hasAccess { Text(T("start.free")).font(.subheadline).foregroundStyle(Ink.muted) }
                     if let text = doctorText { DoctorNote(text: text).padding(.top, 8) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -165,7 +178,10 @@ struct HairResultView: View {
             VStack(spacing: 2) {
                 Button(T("result.retake"), action: onRetake).buttonStyle(InkButton())
                     .accessibilityIdentifier("start.retake")
-                Button(T("start.anyway")) { keepsWithoutStart = true }
+                Button(T("start.anyway")) {
+                    wantsAnyway = true
+                    onAccept()
+                }
                     .buttonStyle(InkTextButton())
                     .accessibilityIdentifier("start.anyway")
             }
@@ -317,6 +333,7 @@ struct HairResultView: View {
     private func sentence(_ story: HairMath.Story) -> String? {
         guard analysis.hasZones else { return nil }
         if keepsWithoutStart { return T("exclude.noStart") }
+        if story.isInterrupted { return T("interrupted.d") }
         if isChanged { return restarts ? T("result.newStart") : T("exclude.changed") }
         guard let before = story.previousDate else { return story.verdict == .pending ? T("verdict.pending.d") : T("result.first") }
         switch story.verdict {

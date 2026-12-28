@@ -333,6 +333,9 @@ final class HairCheck {
     /// Ab diesem Check wird neu verglichen.
     var startsNew: Bool { role == Role.newStart.rawValue && countsForTrend }
 
+    /// Haar anders als auf dem Foto davor: vorher angegeben oder nachträglich markiert.
+    var isChanged: Bool { !changes.isEmpty || correction == CheckCorrection.cut.rawValue }
+
     /// Aus dem Vergleich genommen, weil sich das Haar geändert hat, aber gut genug für ein neues Startbild.
     var canStartNew: Bool {
         guard !startsNew, analysisData != nil else { return false }
@@ -462,6 +465,7 @@ extension Array where Element == CareLog {
 }
 
 /// Was sich am Haar selbst geändert hat, bevor ein Check gemacht wird. Danach wäre jeder Vergleich mit früher falsch.
+/// Gefragt ist der Unterschied zum letzten Foto, nicht ob gefärbt oder geschnitten wurde: Dieselbe Farbe wie zuletzt stört nicht.
 enum HairChange: String, CaseIterable, Identifiable {
     case cut, coloured, shaved
 

@@ -71,7 +71,18 @@ struct TimelineScreen: View {
         }
     }
 
+    /// Was unter dem Urteil offen bleibt, mit denselben Worten wie im Ergebnis: keine Reihe, erstes Startbild, langsamer Rückgang.
+    private func notes(_ story: HairMath.Story) -> [String] {
+        var lines: [String] = []
+        if story.isInterrupted { lines.append(T("interrupted.d")) }
+        if story.isStartApart { lines.append(T("start.apart")) }
+        if let text = story.originText { lines.append(text) }
+        if HairMath.showsSlowNote(story) { lines.append(T("slow.note")) }
+        return lines
+    }
+
     @ViewBuilder private var page: some View {
+        let story = strips.count > 1 ? strips.last.flatMap { HairMath.story(of: $0, in: checks) } : nil
         VStack(alignment: .leading, spacing: 10) {
             Text(title).headline()
             if checks.isEmpty {
@@ -81,6 +92,14 @@ struct TimelineScreen: View {
         }
         .padding(.horizontal, Ink.margin)
         grid
+        if let story, !notes(story).isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(notes(story), id: \.self) { Text($0).font(.body).foregroundStyle(Ink.text) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 14)
+        }
         latestChange.padding(.horizontal, Ink.margin)
         if isLarge { mainButton.padding(.horizontal, Ink.margin).padding(.top, 16) }
         if !checks.isEmpty { history.padding(.horizontal, Ink.margin).padding(.top, 32) }
@@ -102,13 +121,15 @@ struct TimelineScreen: View {
     private var title: String {
         guard let first = strips.first, let last = strips.last else { return T("timeline.empty.title") }
         guard first !== last, let story = HairMath.story(of: last, in: checks) else { return T("today.start.title") }
-        if story.verdict == .first { return story.title }
+        if story.verdict == .first || story.isInterrupted { return story.title }
         return HairWords.overall(story.change, from: (story.startCheck ?? first).date, to: last.date)
     }
 
     /// Drei Spalten, neueste rechts. Solange es weniger Checks gibt, bleiben die Plätze rechts leer.
     private var columns: [HairCheck?] {
-        let last: [HairCheck?] = strips.suffix(3).map { $0 }
+        var last: [HairCheck?] = strips.suffix(3).map { $0 }
+        // Beginnt der Vergleich immer wieder neu, bleibt das allererste Startbild links stehen.
+        if strips.count > 3, HairMath.isInterrupted(checks) { last[0] = strips.first }
         return last + Array(repeating: nil, count: 3 - last.count)
     }
 

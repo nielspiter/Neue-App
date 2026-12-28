@@ -76,6 +76,11 @@ struct ComparePage: View {
                             Text(sentence(pair)).font(.body).foregroundStyle(Ink.muted)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.top, 2)
+                            if showsSlowNote(pair, zone) {
+                                Text(T("slow.note")).font(.body).foregroundStyle(Ink.text)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.top, 10)
+                            }
                         }
                         ZoneTiles(tiles: HairZone.allCases.map(tile), selection: Binding(get: { zone }, set: { picked = $0 }), height: 56)
                             .padding(.top, 14)
@@ -134,6 +139,17 @@ struct ComparePage: View {
         return trend == .up || trend == .down
     }
 
+    /// Derselbe Zusatz wie im Ergebnis, solange zwischen den beiden noch nichts sicher erkennbar sein kann.
+    private func showsSlowNote(_ pair: Pair, _ zone: HairZone) -> Bool {
+        let verdict: HairMath.Verdict
+        switch trend(pair, zone) {
+        case .stable: verdict = .unchanged
+        case .unsure: verdict = .pending
+        default: return false
+        }
+        return HairMath.showsSlowNote(verdict, appointments: HairMath.state(of: pair.after, in: checks)?.appointments ?? 0)
+    }
+
     private func choose(before: HairCheck, after: HairCheck) {
         beforeID = before.id
         afterID = after.id
@@ -173,8 +189,9 @@ struct ComparePage: View {
 
     private func sentence(_ pair: Pair) -> String {
         let weeks = HairMath.weeksBetween(pair.before.date, pair.after.date)
+        let isInterrupted = pair.crossesStart && HairMath.isInterrupted(checks)
         let apart = weeks < 1 ? T("result.apart.days") : T("timeline.weeks", weeks)
-        if pair.crossesStart { return T("timeline.newStart") + " " + apart }
+        if pair.crossesStart { return T("timeline.newStart") + " " + apart + (isInterrupted ? " " + T("interrupted.d") : "") }
         let weak = pair.isReliable ? pair.after.weakReason ?? pair.before.weakReason : nil
         if let weak { return weak + ". " + apart }
         let isPlain = pair.isReliable || pair.before.isImported || pair.after.isImported

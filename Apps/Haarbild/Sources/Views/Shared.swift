@@ -194,10 +194,15 @@ struct StoryNotes: View {
 
     static func lines(_ story: HairMath.Story, weakReason: String?, showsTreatment: Bool) -> [String] {
         var lines: [String] = []
-        if let weakReason, story.verdict == .pending { lines.append(weakReason) }
-        if story.verdict == .unchanged, story.appointments > 2, let start = story.startCheck {
+        if let weakReason, story.verdict == .pending || (story.isInterrupted && story.unsureInRow > 0) { lines.append(weakReason) }
+        if story.unsureInRow >= 2 { lines.append(T("weak.again")) }
+        // Steht das Startbild allein da, sagt „auch seit dem Startbild kein Unterschied“ das Falsche.
+        if story.isStartApart, story.verdict == .pending || story.verdict == .unchanged { lines.append(T("start.apart")) }
+        if let text = story.originText { lines.append(text) }
+        if story.verdict == .unchanged, story.appointments >= HairMath.firstVerdict, !story.isStartApart, let start = story.startCheck {
             lines.append(T("result.sinceStart", start.date.dayMonth))
         }
+        if HairMath.showsSlowNote(story) { lines.append(T("slow.note")) }
         if showsTreatment { lines.append(T("treat.keep")) }
         return lines
     }

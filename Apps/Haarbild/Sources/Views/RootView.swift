@@ -15,6 +15,16 @@ struct ScanMemory {
     var shown: HairAnalysis?
     /// Bei einer reinen Frage bleibt diese Einschätzung stehen; die neue Auswertung liefert nur die Antwort.
     var base: HairAnalysis?
+    /// Zu unsichere Fotos in diesem Durchgang.
+    var weakShots = 0
+    /// Ein zu unsicheres Startbild wurde trotzdem ganz angesehen (zählt einmal als Check).
+    var isAccepted = false
+
+    /// - Returns: `true` beim ersten Mal für diese Fotos.
+    mutating func accept() -> Bool {
+        defer { isAccepted = true }
+        return !isAccepted
+    }
 
     func output(_ new: HairAnalysis) -> HairAnalysis { base?.answered(by: new) ?? new }
 
@@ -27,6 +37,8 @@ struct ScanMemory {
 
     /// Neues Foto: nichts vom alten Ergebnis bleibt. Was über Beschwerden geschrieben wurde, gilt weiter.
     mutating func retake() {
+        if let shown, shown.isUsable, shown.hasZones, !shown.isSure { weakShots += 1 }
+        isAccepted = false
         images = []
         shown = nil
         base = nil
@@ -109,6 +121,8 @@ struct RootView: View {
                 let analysis = ScreenshotSupport.shotAnalysis(memory.output(scan.output))
                 HairResultView(images: scan.images, analysis: analysis, isDemo: scan.isDemo,
                                changes: ScreenshotSupport.resultCase == "newStart" ? [.cut] : memory.changes, symptoms: memory.symptoms,
+                               weakBefore: memory.weakShots, isAccepted: memory.isAccepted,
+                               onAccept: { if memory.accept(), !scan.isDemo { core.gate.recordSuccessfulScan() } },
                                canAsk: scan.canReanalyze,
                                onAsk: { additions in
                                    memory.ask(additions, about: analysis)
@@ -212,7 +226,8 @@ struct RootView: View {
 
     private func requestScan() { showGuide = true }
 
-    /// Ein unbrauchbares Foto und ein zu unsicheres Startbild kosten keinen Gratis-Check.
+    /// Ein unbrauchbares Foto und ein zu unsicheres Startbild kosten keinen Gratis-Check. Wer das unsichere Ergebnis trotzdem ganz
+    /// ansieht, verbraucht einen (`onAccept`), sonst gäbe es volle Ergebnisse ohne Grenze.
     private func countsAsCheck(_ analysis: HairAnalysis) -> Bool {
         let hasStart = HairMath.hasStart(checks)
         return analysis.isUsable && !analysis.isTooWeakForStart(hasStart: hasStart, restarts: hasStart && !memory.changes.isEmpty)

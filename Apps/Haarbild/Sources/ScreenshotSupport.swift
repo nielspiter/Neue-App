@@ -115,7 +115,7 @@ enum ScreenshotSupport {
             return
         }
         let calendar = Calendar.current
-        let start = calendar.date(byAdding: .day, value: startOnly ? -2 : -58, to: .now) ?? .now
+        let start = calendar.date(byAdding: .day, value: startOnly ? -2 : thinner ? -86 : -58, to: .now) ?? .now
         let year = calendar.component(.year, from: .now) - 34
         var plan = HairPlan.make(
             from: OnboardingAnswers(values: [
@@ -130,6 +130,11 @@ enum ScreenshotSupport {
             (-30, thinner ? 5.5 : 6, 6, 6.5),
             (-2, 5.5, 6.5, 7)
         ]
+        // Eine Veränderung ist frühestens mit dem vierten Check sicher: davor zwei dichte, danach zwei lichtere.
+        if thinner { steps = [(-86, 9.5, 6, 6.5), (-58, 9.5, 6, 6.5), (-30, 5.5, 6, 6.5), (-2, 5.5, 6.5, 7)] }
+        // Bei jedem Check anderes Haar (`-seedRestarts YES`): Es kommt nie ein Vergleich zustande.
+        let restarts = shotValue("seedRestarts") != nil
+        if restarts { steps[0].hairline = 8.5 }
         if startOnly {
             steps = [(-2, 6, 5.5, 6.5)]
         } else if isShot {
@@ -155,18 +160,22 @@ enum ScreenshotSupport {
                     CareSuggestion(title: T("demo.care.3"), detail: T("demo.care.3.d"), reason: T("demo.care.3.r"), frequency: "weekly")
                 ],
                 changeVsPrevious: "",
-                comparable: index > 0 ? "yes" : "first", comparableNote: "",
+                comparable: index == 0 ? "first" : shotValue("seedWeak") != nil ? "partly" : "yes", comparableNote: "",
                 seeDoctor: false, doctorReason: "",
                 summary: T("demo.summary"), note: ""
             )
             lastAnalysis = analysis
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
             let photos = HairZone.allCases.map { zone -> Data? in
-                DemoArt.hair(zone: zone, step: index, steady: !thinner).jpegData(compressionQuality: 0.8)
+                DemoArt.hair(zone: zone, step: thinner ? max(index - 1, 0) : index, steady: !thinner && !restarts).jpegData(compressionQuality: 0.8)
             }
             let check = HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis)
             // Eingetippte Beschwerden (`-seedSymptom YES`): der Hinweis auf die Praxis auf „Heute“ und in der Einzelansicht.
             if index == steps.count - 1, shotValue("seedSymptom") != nil { check.symptoms = Symptom.raw([.pain, .scar]) }
+            if restarts, index > 0 {
+                check.changes = HairChange.coloured.rawValue
+                check.role = HairCheck.Role.newStart.rawValue
+            }
             // Nach dem Schneiden ohne neues Startbild (`-seedCut YES`): das Angebot in der Einzelansicht.
             if index == steps.count - 1, shotValue("seedCut") != nil { check.changes = HairChange.cut.rawValue }
             context.insert(check)

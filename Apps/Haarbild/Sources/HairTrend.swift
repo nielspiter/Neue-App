@@ -2,26 +2,35 @@ import Foundation
 
 /// Wann eine Veränderung als sicher gilt.
 ///
-/// Die Einschätzung schwankt von Foto zu Foto. Ein einzelner Check sagt deshalb nie „lichter“ oder „dichter“. Verglichen wird
-/// immer mit dem Startbild (gemittelt mit dem zweiten Check), und erst mehrere passende Checks in Folge bestätigen etwas:
-/// je kleiner der Unterschied, desto mehr. Die Grenzen sind gerechnet, nicht gemessen: Bei unverändertem Haar bleibt die
-/// Falschmeldung im halben Jahr (sieben Checks) unter 10 %, auch bei der stärksten angenommenen Streuung (0,75 je Bereich,
-/// 0,5 gemeinsames Licht). Nach einer Messung mit echten Doppelfotos neu festlegen. Prüfung: `BestaetigungTests`.
+/// Die Einschätzung schwankt von Foto zu Foto. Ein einzelner Check sagt deshalb nie „lichter“ oder „dichter“. Verglichen werden
+/// Gruppen: ab dem vierten Check die ersten zwei gegen die letzten zwei, ab dem sechsten die ersten drei gegen die letzten drei.
+/// Ein Ausreißer allein darf nichts melden, deshalb zählt nicht nur das Mittel, sondern auch, ob die einzelnen Checks beider
+/// Gruppen paarweise zueinander passen. Die Grenzen sind gerechnet, nicht gemessen (Zahlen: APP.md). Nach einer Messung mit
+/// echten Doppelfotos neu festlegen. Prüfung: `BestaetigungTests`.
 extension HairMath {
-    /// So viele passende Checks in Folge, und so weit müssen sie im Mittel abweichen.
+    /// Vergleich zweier gleich großer Gruppen.
     struct Proof {
+        /// So viele Checks am Anfang und am Ende.
         let checks: Int
+        /// So weit liegen die Mittel mindestens auseinander.
         let mean: Double
+        /// So viele der Paare (jeder frühe mit jedem späten Check) liegen mindestens um `step` auseinander …
+        let pairs: Int
+        let step: Double
+        /// … und kein einziges weniger als das.
+        let least: Double
     }
 
-    /// Gegen das Mittel aus Startbild und zweitem Check.
-    static let proofs = [Proof(checks: 2, mean: 3), Proof(checks: 3, mean: 2.5), Proof(checks: 4, mean: 2)]
-    /// Gegen das Startbild allein: strenger, weil ein einzelnes Foto stärker schwankt.
-    static let startProofs = [Proof(checks: 2, mean: 4), Proof(checks: 3, mean: 3.3), Proof(checks: 4, mean: 3)]
+    static let proofs = [Proof(checks: 2, mean: 3, pairs: 4, step: 2.5, least: 2.5), Proof(checks: 3, mean: 2, pairs: 6, step: 1.5, least: 0)]
+    /// Sprung gleich nach dem Startbild: Das erste Foto allein ist ein schwacher Bezug, deshalb nur bei einem sehr großen Unterschied.
+    /// Alles darunter bleibt offen und wird genannt (`Track.isStartApart`).
+    static let startProof = (checks: 3, mean: 5.5)
+    /// Ab so vielen sicheren Checks kann Haarbild überhaupt etwas melden.
+    static let firstVerdict = 4
 
     /// Stand eines Bereichs nach einer Reihe von Terminen.
     struct Track: Equatable {
-        /// Bezug: Startbild, ab dem zweiten Check das Mittel der ersten beiden.
+        /// Bezug: Startbild, ab dem zweiten Check das Mittel der ersten beiden; nach einer Bestätigung die Gruppe, gegen die sie gilt.
         let reference: Double
         /// Bestätigte Richtung seit dem Startbild.
         let trend: Trend
@@ -29,6 +38,8 @@ extension HairMath {
         let anchor: Double
         /// Der letzte Termin weicht ab, bestätigt ist aber noch nichts.
         let isPending: Bool
+        /// Nur das Startbild passt nicht zu allen Checks danach: Haar oder Foto, das lässt sich nicht unterscheiden.
+        let isStartApart: Bool
         let level: DensityLevel
 
         /// Bestätigte Abweichung vom Bezug, mit Vorzeichen.
@@ -38,17 +49,20 @@ extension HairMath {
     /// - Parameter values: Dichte eines Bereichs je Termin, ältester zuerst.
     static func track(_ values: [Double]) -> Track? {
         guard let start = values.first else { return nil }
-        let reference = values.count > 1 ? (start + values[1]) / 2 : start
+        var reference = values.count > 1 ? (start + values[1]) / 2 : start
         var trend = Trend.stable
         var anchor = reference
         for end in values.indices.dropFirst(2) {
-            let last = (values[end - 1] + values[end]) / 2
-            if let direction = proven(values, upTo: end, reference: reference) {
+            if let proof = proven(Array(values[...end])) {
                 // Schon bestätigt: Die Stufe wandert erst weiter, wenn der Unterschied wieder deutlich ist.
-                if trend != direction || abs(last - anchor) >= 1.5 { anchor = last }
-                trend = direction
+                if trend != proof.trend || abs(proof.late - anchor) >= 1.5 {
+                    anchor = proof.late
+                    reference = proof.early
+                }
+                trend = proof.trend
             } else if trend != .stable, returned(values[end - 1] - reference, trend), returned(values[end] - reference, trend) {
                 trend = .stable
+                reference = (start + values[1]) / 2
                 anchor = reference
             }
         }
@@ -58,9 +72,11 @@ extension HairMath {
         let isPending = trend == .stable && values.count > 1
             && (Self.trend(latest - reference) != .stable
                 || (fromStart != .stable && (values.count == 2 || Self.trend(before - start) == fromStart)))
+        let jumps = Set(values.dropFirst().map { Self.trend($0 - start) })
+        let isStartApart = trend == .stable && values.count >= firstVerdict && jumps.count == 1 && jumps != [.stable]
         let first = DensityLevel(start), now = DensityLevel(anchor)
         let level = trend == .down ? min(first, now) : trend == .up ? max(first, now) : first
-        return Track(reference: reference, trend: trend, anchor: anchor, isPending: isPending, level: level)
+        return Track(reference: reference, trend: trend, anchor: anchor, isPending: isPending, isStartApart: isStartApart, level: level)
     }
 
     /// Wieder in der Nähe des Bezugs oder darüber hinaus.
@@ -68,18 +84,24 @@ extension HairMath {
         trend == .down ? Self.trend(deviation) != .down : Self.trend(deviation) != .up
     }
 
-    private static func proven(_ values: [Double], upTo end: Int, reference: Double) -> Trend? {
-        // Das zweite Foto steckt im Bezug und kann ihm gegenüber nichts bestätigen.
-        for (list, base, first) in [(proofs, reference, 2), (startProofs, values[0], 1)] {
-            for proof in list where end - proof.checks + 1 >= first {
-                let deviations = values[(end - proof.checks + 1)...end].map { $0 - base }
-                let mean = deviations.reduce(0, +) / Double(proof.checks)
-                guard abs(mean) >= proof.mean - 0.001 else { continue }
-                let direction: Trend = mean < 0 ? .down : .up
-                if deviations.allSatisfy({ trend($0) == direction }) { return direction }
+    /// Bestätigt die Reihe bis hierher eine Richtung? Dazu die Mittel beider Gruppen.
+    private static func proven(_ values: [Double]) -> (trend: Trend, early: Double, late: Double)? {
+        func mean(_ list: [Double]) -> Double { list.reduce(0, +) / Double(list.count) }
+        for proof in proofs.reversed() where values.count >= proof.checks * 2 {
+            let first = Array(values.prefix(proof.checks)), last = Array(values.suffix(proof.checks))
+            let early = mean(first), late = mean(last)
+            guard abs(late - early) >= proof.mean - 0.001 else { continue }
+            let sign = late < early ? -1.0 : 1.0
+            let gaps = first.flatMap { old in last.map { ($0 - old) * sign + 0.001 } }
+            if gaps.allSatisfy({ $0 >= proof.least }), gaps.filter({ $0 >= proof.step }).count >= proof.pairs {
+                return (sign < 0 ? .down : .up, early, late)
             }
         }
-        return nil
+        guard values.count > startProof.checks, let start = values.first else { return nil }
+        let last = Array(values.suffix(startProof.checks)), late = mean(last)
+        let direction: Trend = late < start ? .down : .up
+        guard abs(late - start) >= startProof.mean - 0.001, last.allSatisfy({ trend($0 - start) == direction }) else { return nil }
+        return (direction, start, late)
     }
 
     /// Alles, was nach einem Check gilt: Urteil, Stufen und Startbild. Die eine Quelle für jede Ansicht, Abzeichen und Bericht.
@@ -92,6 +114,10 @@ extension HairMath {
         let start: Int?
         /// Termine mit sicherer Aufnahme seit dem Startbild (Checks innerhalb von zwei Wochen zählen als einer).
         let appointments: Int
+        /// So oft hat sich das Haar geändert, ohne dass dazwischen genug Checks für einen Vergleich zusammenkamen.
+        let interruptions: Int
+        /// So viele Checks in Folge, dieser eingeschlossen, waren zu unsicher zum Bestätigen.
+        let unsureInRow: Int
     }
 
     private struct Appointment {
@@ -109,6 +135,7 @@ extension HairMath {
         var result: [State] = []
         var series: [Appointment] = []
         var start: Int?
+        var interruptions = 0, unsureInRow = 0
         for (index, entry) in entries.enumerated() {
             if entry.counts, entry.startsNew {
                 series = []
@@ -130,6 +157,13 @@ extension HairMath {
                     series.append(Appointment(date: entry.date, values: values))
                 }
             }
+            if entry.changed {
+                interruptions += 1
+            } else if isSure, series.count >= firstVerdict {
+                interruptions = 0
+            }
+            // Nahaufnahmen und unbrauchbare Fotos sagen dazu nichts.
+            if entry.analysis.isUsable, entry.analysis.hasZones { unsureInRow = entry.analysis.isSure ? 0 : unsureInRow + 1 }
             var tracks: [HairZone: Track] = [:]
             for zone in HairZone.allCases { tracks[zone] = track(series.compactMap { $0.value(zone) }) }
             var levels: [HairZone: DensityLevel] = [:]
@@ -140,7 +174,8 @@ extension HairMath {
             }
             let verdict = entry.counts && (start == index || entry.startsNew) ? Change(verdict: .first)
                 : Self.change(entry, isSure: isSure, earlier: earlier, probed: probed, tracks: tracks)
-            result.append(State(change: verdict, levels: levels, tracks: tracks, start: start, appointments: series.count))
+            result.append(State(change: verdict, levels: levels, tracks: tracks, start: start, appointments: series.count,
+                                interruptions: interruptions, unsureInRow: unsureInRow))
         }
         return result
     }
@@ -210,14 +245,40 @@ extension HairMath {
         var startsNew = false
         /// Sichere Termine seit dem Startbild, dieser eingeschlossen.
         var appointments = 0
+        /// Das Haar war schon zum zweiten Mal in Folge anders als zuvor: So kommt kein Vergleich zustande. Dann liegt das allererste
+        /// Startbild daneben (`previousCheck`), damit ein echter Rückgang zu sehen bleibt.
+        var isInterrupted = false
+        /// So viele Checks in Folge waren zu unsicher.
+        var unsureInRow = 0
+        /// In mindestens einem Bereich weicht nur das Startbild von allen späteren Checks ab.
+        var isStartApart = false
+        /// Allererstes Startbild mit seinen Stufen, wenn seither neu begonnen wurde: bei jeder Unterbrechung, sonst nur, wenn es jetzt
+        /// in einem Bereich deutlich lichter aussieht. So verschwindet kein Rückgang hinter einem neuen Startbild.
+        var origin: Origin?
+
+        struct Origin {
+            let date: Date
+            let levels: [HairZone: DensityLevel]
+        }
 
         var verdict: Verdict { change.verdict }
         var previousDate: Date? { previousCheck?.date }
         /// Fotos dürfen aneinandergelegt werden (Naht); sonst stehen sie getrennt nebeneinander.
-        var isComparable: Bool { previousCheck != nil && verdict != .notComparable && verdict != .first }
+        var isComparable: Bool { previousCheck != nil && !isInterrupted && verdict != .notComparable && verdict != .first }
+
+        /// Stufen auf dem ersten Startbild und jetzt in Worten, nur für Bereiche, die beide Male zu sehen sind. Kein Urteil.
+        var originText: String? {
+            guard let origin else { return nil }
+            let zones = HairZone.allCases.filter { origin.levels[$0] != nil && levels[$0] != nil }
+            guard !zones.isEmpty else { return nil }
+            func words(_ levels: [HairZone: DensityLevel]) -> String {
+                zones.compactMap { zone in levels[zone].map { "\(zone.title): \($0.title)" } }.joined(separator: ", ")
+            }
+            return T("interrupted.levels", origin.date.dayMonth, words(origin.levels), words(levels))
+        }
 
         /// Überschrift, überall gleich.
-        var title: String { startsNew ? T("verdict.newStart") : change.title }
+        var title: String { isInterrupted ? T("verdict.interrupted") : startsNew ? T("verdict.newStart") : change.title }
         var short: String { startsNew ? T("verdict.newStart.short") : verdict.short }
     }
 
@@ -226,6 +287,24 @@ extension HairMath {
         let all = states(earlier.map(\.entry) + [entry])
         guard let state = all.last else { return nil }
         let isFirst = state.change.verdict == .first
+        let first = earlier.firstIndex { $0.entry.counts && $0.entry.analysis.isSure }
+        // Zählt dieser Check nicht, gilt für „jetzt“ seine eigene Schätzung, nicht die Stufe der Reihe.
+        var own = state.levels
+        if !entry.counts { for zone in HairZone.allCases { own[zone] = entry.analysis.density(zone).map(DensityLevel.init) } }
+        if state.interruptions >= 2, entry.counts || entry.changed, let first {
+            return Story(levels: own, previous: all[first].levels, change: Change(verdict: .notComparable),
+                         previousCheck: earlier[first].check, startCheck: isFirst ? nil : state.start.flatMap { $0 < earlier.count ? earlier[$0].check : nil },
+                         startsNew: entry.startsNew && entry.counts, appointments: state.appointments, isInterrupted: true,
+                         unsureInRow: state.unsureInRow, origin: Story.Origin(date: earlier[first].check.date, levels: all[first].levels))
+        }
+        var origin: Story.Origin?
+        if entry.counts, let first, let begin = state.start, begin > first {
+            let isLower = HairZone.allCases.contains { zone in
+                guard let old = earlier[first].entry.analysis.density(zone), let track = state.tracks[zone] else { return false }
+                return trend(track.anchor - old) == .down
+            }
+            if isLower { origin = Story.Origin(date: earlier[first].check.date, levels: all[first].levels) }
+        }
         let start = state.start.flatMap { $0 < earlier.count ? $0 : nil }
         let last = earlier.lastIndex { $0.entry.counts }
         let shown: Int?
@@ -238,7 +317,8 @@ extension HairMath {
         let old = state.change.verdict == .notComparable ? nil : shown
         return Story(levels: state.levels, previous: old.map { all[$0].levels } ?? [:], change: state.change,
                      previousCheck: shown.map { earlier[$0].check }, startCheck: isFirst ? nil : start.map { earlier[$0].check },
-                     startsNew: entry.startsNew && entry.counts, appointments: state.appointments)
+                     startsNew: entry.startsNew && entry.counts, appointments: state.appointments, unsureInRow: state.unsureInRow,
+                     isStartApart: entry.counts && state.tracks.values.contains(where: \.isStartApart), origin: origin)
     }
 
     static func story(of check: HairCheck, in checks: [HairCheck]) -> Story? {
@@ -255,13 +335,19 @@ extension HairMath {
     static func story(new analysis: HairAnalysis, date: Date, history: [HairCheck], changed: Bool = false,
                       restarts: Bool = false, rejected: Bool = false) -> Story {
         let counts = analysis.countsForTrend && !rejected && (!changed || restarts)
-        let entry = LevelEntry(date: date, analysis: analysis, counts: counts, startsNew: restarts)
+        let entry = LevelEntry(date: date, analysis: analysis, counts: counts, startsNew: restarts, changed: changed || restarts)
         return story(dated(history.filter { $0.date < date }), entry)
             ?? Story(levels: [:], previous: [:], change: Change(verdict: .notComparable), previousCheck: nil)
     }
 
     /// Gibt es schon ein Startbild? Sonst wird das nächste Foto so streng geprüft wie eines.
     static func hasStart(_ checks: [HairCheck]) -> Bool { states(dated(checks).map(\.entry)).last?.start != nil }
+
+    /// So viele der letzten Checks in Folge waren zu unsicher.
+    static func unsureInRow(_ checks: [HairCheck]) -> Int { states(dated(checks).map(\.entry)).last?.unsureInRow ?? 0 }
+
+    /// Beginnt der Vergleich immer wieder neu, ohne dass je genug Checks zusammenkommen?
+    static func isInterrupted(_ checks: [HairCheck]) -> Bool { (states(dated(checks).map(\.entry)).last?.interruptions ?? 0) >= 2 }
 
     // MARK: Zwei frei gewählte Checks
 
@@ -281,16 +367,29 @@ extension HairMath {
     }
 
     /// Vorschlag für den Vergleich einer Zone: das älteste und das neueste Foto dieser Zone.
-    /// Belastbare und eingelesene Fotos zuerst, sonst alle mit Foto. Nach einem neuen Startbild zuerst die laufende Reihe.
+    /// Belastbare und eingelesene Fotos zuerst, sonst alle mit Foto. Nach einem neuen Startbild zuerst die laufende Reihe,
+    /// außer sie beginnt immer wieder neu: Dann bleibt das allererste Startbild daneben.
     /// `nil`, wenn es keine zwei gibt.
     static func comparePair(_ checks: [HairCheck], zone: HairZone) -> (before: HairCheck, after: HairCheck)? {
         let all = checks.filter { $0.zonePhoto(zone) != nil }.sorted { $0.date < $1.date }
         let good = all.filter { $0.countsForTrend || $0.isImported }
-        let restart = checks.filter(\.startsNew).map(\.date).max()
+        var restart = checks.filter(\.startsNew).map(\.date).max()
+        if restart != nil, isInterrupted(checks) { restart = nil }
         let current = good.filter { check in restart.map { check.date >= $0 } ?? true }
         let list = current.count >= 2 ? current : good.count >= 2 ? good : all
         guard list.count >= 2, let first = list.first, let last = list.last else { return nil }
         return (first, last)
+    }
+
+    /// Bis ein Rückgang sicher erkennbar ist, vergehen oft viele Monate. Das steht unter jedem „kein Unterschied“ der ersten sechs Checks
+    /// und unter jedem „noch nicht sicher“.
+    static func showsSlowNote(_ verdict: Verdict, appointments: Int) -> Bool {
+        verdict == .pending || (verdict == .unchanged && appointments <= 6)
+    }
+
+    /// Auch dort, wo nur die Stufen von damals und jetzt nebeneinanderstehen.
+    static func showsSlowNote(_ story: Story) -> Bool {
+        story.isInterrupted || story.origin != nil || showsSlowNote(story.verdict, appointments: story.appointments)
     }
 
     /// Unter „lichter“ oder „noch unsicher“ steht bei einer laufenden Behandlung der Rat, nichts eigenmächtig zu beenden.
