@@ -73,3 +73,38 @@ Beim zufällig gleichen Stand blieb die erste Gegenprobe grün; erst der dafür 
 - **Grenze der Regel:** Fehlt eine Fahrt, die kleiner ist als 1 km und 2 % der Kilometer seit dem letzten Ablesen (bei 1.000 km rund 21 km), lässt sie sich nicht vom Messfehler unterscheiden und steht als „Unterschied zum Tacho“ da. Öfter ablesen verkleinert die Grenze. Im Jahrestest sind die fehlenden Fahrten deshalb größer gewählt. Misst der Standort zu viel, kann auch eine etwas größere fehlende Fahrt darin verschwinden.
 - Ergebnis des Prüflaufs, Fotos einsammeln und ansehen, neue Zeile der Prüfliste am Bild prüfen.
 - Die offenen Punkte aus Lauf 3 gelten weiter.
+
+# Nachtrag, Lauf 5: N4 und k13 bis k15, 28.12.2026
+
+**Stand:** App-Zweig `claude/fahrtenbuch-leitbild`, Commit f3395510f71b1086565d393a4512f1f0d7c1818d.
+**Prüflauf:** Zweig `claude/pruef-wegbuch5` (2e7ef41b1), Tests 52212233189, voller Fotosatz 52212232418, beide bei Übergabe ohne Ergebnis.
+**Ältere Läufe:** 52202234922 abgebrochen, der App-Bau hatte nicht begonnen. 52208532113 wartet beim App-Bau noch auf einen Mac; daraus gab es also keine Bau- oder Testfehler mitzunehmen.
+**Lokal (Linux):** 168 von 184 Tests in Berlin, New York und Indien; rot nur `testPdfContainsData` (dort kein PDF). Oberflächentests nicht gelaufen, Ansichten nur auf Schreibfehler geprüft. Übersetzungen OK (8 Sprachen).
+
+## Änderungen
+| Punkt | Änderung | Test |
+|---|---|---|
+| N4, Eingang | „lückenlos im …“ nur ohne Unterschied zum Tacho ab 1 km (Summe oder ein einzelner Abschnitt), darunter ruhig „Unterschied zum Tacho: +20 km“. Statt „Alles im Buch“ steht dann „Alle Fahrten eingeordnet“ | `testSeamlessNeedsMatchingOdometer` (1.010, 990 und 975 km), `testSeamlessLooksAtEveryDifference`, `testInboxHeadNamesTheDifference` |
+| N4, Bericht | „Keine Angaben offen“ nur ohne solchen Unterschied, dazu eine Zeile mit den Kilometern. Sie zählt nicht als Aufgabe | dieselben |
+| N4, weitere Stellen | Mitteilung am Monatsende versprach eine „lückenlose“ Kette, die Store-Texte „Lücken fallen sofort auf“. Beide sagen jetzt, dass der eingetragene Tachostand zeigt, ob Kilometer fehlen (8 Sprachen). PDF und Tabelle behaupten nichts dergleichen. „lückenlos“ in den Pflichtregeln beschreibt das Gesetz und bleibt | nur gelesen |
+| k13 | Mit „am Tacho nachgesehen“ bestätigte Stände werden an der Fahrt gemerkt (neues optionales Feld) und rücken nie nach. Im Beispiel bleibt B bei 1.020 bis 1.050, die 12 km zu viel stehen als Unterschied da | `testConfirmedStandNeverMoves`, mit und ohne Bestätigung |
+| k14 | „Summe der Unterschiede prüfen“ und die neue Zeile öffnen ein Blatt mit jedem Abschnitt, in dem Tacho und Fahrten auseinanderliegen (Datum, Stände, Kilometer), gleich wie im PDF. In „Fahrten“ stehen Unterschiede ab 1 km als ruhige Zeile | `testListOfDifferencesAddsUpToTheLine`; das Öffnen nur am Bild (Motiv 35) |
+| k15 | Grenze unverändert. Passt die Lücke noch zu 3 Prozent Messfehler, steht dabei „Vielleicht nur ein Messfehler, keine fehlende Fahrt.“ in App, PDF und Tabelle | `testGapsJustAboveTheLimitAreWordedCarefully`: 2,5 und 3 Prozent mit, 6 Prozent ohne Zusatz |
+| Älterer Rest | Nicht behoben: Der abgelesene Stand liegt hier weiter unter dem gerechneten, als die Messtoleranz erlaubt. Ihn trotzdem gelten zu lassen, wäre eine neue Regel. Stattdessen steht in Prüfliste und PDF „Solange Tachostände sich widersprechen, kann die Summe vom Tacho abweichen.“ | `testContradictingStandsAreAPoint` belegt den Fall und den Prüfpunkt, nicht den Satz |
+
+**Gegenprobe:** fünf Stellen einzeln zurückgenommen (N4 drei, k13, k15), jedes Mal wurde der zugehörige Test rot. Für Eingangs-Überschrift, k14 und den Satz zum älteren Rest keine Gegenprobe.
+**Alte Tests:** unverändert.
+
+## Entscheidungen
+- Heben sich Unterschiede auf, stehen beide da („+5 km / −5 km“), statt nichts zu zeigen.
+- Ist die Summe schon ein Prüfpunkt, steht sie nur dort, nicht doppelt.
+- Bestätigungen aus älteren Ständen der App sind nicht nachträglich gemerkt; die App ist noch nicht erschienen.
+- Mitbehoben: Ein widersprüchlicher Stand zählt für „lückenlos“ jetzt nach derselben Ortszeit wie im Bericht (ohne eigenen Test).
+
+## Bilder
+Auf dem Prüfzweig zusätzlich: 33 Eingang mit Unterschied, 34 Bericht mit Unterschied, 35 Liste der Unterschiede, 36 Fahrten mit Unterschied.
+
+## Offen
+- Ergebnis beider Läufe, Fotos einsammeln und ansehen, besonders 33 bis 36 und 25/26 (längere Wörter).
+- Die Grenze aus Lauf 4 bleibt: Eine kurze vergessene Fahrt erscheint als Unterschied, nicht als Lücke.
+- Die offenen Punkte aus Lauf 3 gelten weiter.
