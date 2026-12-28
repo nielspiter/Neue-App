@@ -206,7 +206,6 @@ light
 24d-tagebuch-nach-einplanen -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot g-diary-saved
 24e-planeditor-aus-festen-mahlzeiten -shotStage 2 -seedDemo YES -startTab profile -showFixedMeals YES -taskShot g-fest-editor
 24f-feste-mahlzeiten-nach-speichern -shotStage 2 -seedDemo YES -startTab profile -showFixedMeals YES -holdBars YES -taskShot g-fest-saved
-24g-ergebnis-weiss-nicht-annahme -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half -shotFat unknown -shotSlot lunch -taskShot b-draft
 24h-wiegung-ausserhalb-zeitraum -shotStage 2 -seedDemo YES -taskShot c-outside
 24i-restaurant-gegessen-gebucht -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot d-booked
 24j-restaurant-rueckgaengig-ausgefuehrt -shotStage 2 -seedDemo YES -startTab diary -taskShot d-undone

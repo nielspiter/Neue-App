@@ -248,10 +248,10 @@
 "s2.items.more" = "More";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Total";
-"fat.question" = "Was there more oil than you can see?";
+"fat.question" = "Add oil or butter";
 "fat.hint" = "Fat barely shows on photos. One tablespoon of oil is about 90 kcal.";
 "fat.hint.likely" = "Looks fried, creamy or sauced. Fat barely shows on photos: one tablespoon of oil is about 90 kcal.";
-"fat.none" = "No";
+"fat.none" = "None";
 "fat.little" = "Some";
 "fat.lot" = "A lot";
 "fat.item" = "Oil, butter or sauce";
@@ -330,7 +330,7 @@
 "text.check" = "Estimated from your text only, with more uncertainty than a photo. Naming amounts helps.";
 "text.footer" = "For the estimate your text is sent, no photo, along with language, region and a random device ID. Counts like a photo analysis.";
 "paywall.b.text" = "Unlimited text descriptions instead of photos";
-"paywall.b.range" = "An approximate number, one follow-up question and correction with every estimate";
+"paywall.b.range" = "One clear number for every photo, with amounts and ingredients you can change anytime";
 "paywall.free" = "Free forever without a subscription: diary, logging by hand, search, barcode, label, your own numbers, weight, history, goals, reminders, export, backup and deleting. The weekly check still shows you how the scale and your plan fit together; the suggestion for a new daily goal is part of Premium, and you can change your daily goal yourself any time. Estimates by photo or text come with the trial and with Premium. After the trial or when the subscription ends, everything you logged stays readable; the first charge is shown with its date below the button.";
 "today.addNoPhoto" = "No photo";
 "week.title" = "Nutrition";
@@ -1329,7 +1329,7 @@
 "log.ai.photo" = "Take a photo of your meal";
 "log.ai.tip1" = "Whole plate in view, from slightly above";
 "log.ai.tip2" = "A fork or hand next to it helps judge size";
-"log.ai.tip3" = "You get an honest approximate number and at most one follow-up question";
+"log.ai.tip3" = "You get one number and can change amounts and ingredients anytime";
 "log.quick.footer" = "Your own numbers, e.g. from a package without a barcode. Only calories are required.";
 "z2.quick.title" = "Quick entry";
 "z2.quick.macros" = "Protein, fat, carbs (optional)";
@@ -2119,8 +2119,8 @@
 "help3.range.title" = "Why does it say “approx.”?";
 "help3.range.body" = "A photo can’t show how much oil is in the food or how densely the rice is packed. So estimates from a photo or description carry “approx.” before the number, e.g. approx. 750 kcal: estimated, not weighed. It can be off by about a quarter to a third. Totals with estimates carry “approx.” too. If you enter a number yourself or it comes from a package, it shows without “approx.”.";
 "help3.range.where" = "Result after the photo, diary, day values on “Today”";
-"help3.question.title" = "The one follow-up question after a photo";
-"help3.question.body" = "Often one thing is especially uncertain: the portion, the size of the plate or bowl, or hidden fat such as oil and sauce. Then Kalorama asks only that one thing instead of holding you up with many questions. If the amount is hard to see on the photo, it says “Very rough estimate” or shows the question right away. Your answer goes into the number. You can also skip it. It is always an estimate with “approx.”.";
+"help3.question.title" = "Adjusting the result after a photo";
+"help3.question.body" = "After the photo you see one clear number. Kalorama does not ask any follow-up questions. If you want to adjust something, change the amount or single ingredients, or add oil or butter. The number updates right away, without a new photo. The values are estimated from the photo, not weighed; that is why it says “approx.”.";
 "help3.question.where" = "Result after the photo";
 "help3.logging.title" = "Ways to log";
 "help3.logging.body" = "Photo, description in words, barcode, nutrition label, search in the food database, your own numbers, your own dishes and favourites. With the plate you collect several things and log them together after checking. Only photo and description go to the AI service for an estimate.";
@@ -3294,7 +3294,7 @@
 "astra1.result.loggedIn" = "Logged to %@";
 "astra1.result.loggedInKcal" = "Logged to %1$@ · %2$@";
 "astra1.result.loggedShort" = "Logged";
-"astra1.result.eatenTitle" = "How much of it did you eat?";
+"astra1.result.eatenTitle" = "Amount eaten";
 "astra1.detail.servedPlate" = "Whole served plate";
 "astra1.share.before" = "So far: %@ of the served plate. Values are recalculated when you change it.";
 "astra1.share.change" = "Before: %1$@, now: %2$@ – of the served plate.";
@@ -4307,7 +4307,7 @@
 "p8.help.missedDays.body" = "It happens to everyone. A day without entries does not count as 0 in the weekly check, it is simply missing. You can add meals later in the diary, even roughly with “approx.”. If a day with few entries looks incomplete, “Today” asks once, calmly. With “No, not everything” that day does not count in the weekly check, and your target stays as it is while there are too few usable days. It is about the average over weeks, not a perfect day.";
 "p8.help.missedDays.where" = "Diary: pick a day and add entries";
 "p8.help.eatingOut.title" = "Eating out and at restaurants";
-"p8.help.eatingOut.body" = "When eating out you rarely know what the kitchen adds; oil, butter and sauces are hard to see in photos. Photograph the plate or the menu and answer the one follow-up question if it comes. The estimate deliberately stays a range with “approx.”. A single meal out barely moves the average of a week; it is not worth worrying about.";
+"p8.help.eatingOut.body" = "When eating out you rarely know what the kitchen adds; oil, butter and sauces are hard to see in photos. Photograph the plate or the menu and add oil or butter if you like. You get one number with “approx.”. A single meal out barely moves the average of a week; it is not worth worrying about.";
 "p8.help.eatingOut.where" = "Photo button in the middle: plate or menu";
 "p8.basics.title" = "Basics";
 "p8.basics.step" = "%1$d of %2$d";
@@ -5290,9 +5290,6 @@
 "gp26.dataCard.title" = "Your data";
 "gp26.dataCard.body" = "Your diary is kept on this iPhone. Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed. With the online food search and the barcode scan, the search term or barcode number goes to Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
-"z2.range.line" = "Usually between %1$@ and %2$@ kcal";
-"z2.range.origin" = "estimated from your photo";
-"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Days with entries: %d of %d";
 "s2.days.note" = "The last 7 days. A day off is not a setback.";
 "s2.days.empty" = "The days on which you log something will show up here.";

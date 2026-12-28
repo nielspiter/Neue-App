@@ -248,10 +248,10 @@
 "s2.items.more" = "Mehr";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Summe";
-"fat.question" = "War mehr Öl drin, als man sieht?";
+"fat.question" = "Öl oder Butter dazurechnen";
 "fat.hint" = "Fett sieht man auf Fotos kaum. Ein Esslöffel Öl sind rund 90 kcal.";
 "fat.hint.likely" = "Sieht gebraten, cremig oder mit Soße aus. Fett sieht man auf Fotos kaum: Ein Esslöffel Öl sind rund 90 kcal.";
-"fat.none" = "Nein";
+"fat.none" = "Nichts";
 "fat.little" = "Etwas";
 "fat.lot" = "Viel";
 "fat.item" = "Öl, Butter oder Soße";
@@ -330,7 +330,7 @@
 "text.check" = "Nur aus deinem Text geschätzt, ohne Foto ungenauer. Mengen nennen hilft.";
 "text.footer" = "Zur Schätzung geht dein Text hinaus, kein Foto. Dazu Sprache, Region und eine zufällige Geräte-Kennung. Zählt wie eine Foto-Auswertung.";
 "paywall.b.text" = "Unbegrenzt per Text beschreiben statt fotografieren";
-"paywall.b.range" = "Bei jeder Schätzung eine Circa-Zahl, eine Rückfrage und Korrektur";
+"paywall.b.range" = "Eine klare Zahl bei jedem Foto, Menge und Zutaten jederzeit änderbar";
 "paywall.free" = "Ohne Abo bleiben für immer gratis: Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Zahlen, Gewicht, Verlauf, Ziele, Erinnerungen, Export, Sicherung und Löschen. Der Wochen-Abgleich zeigt dir weiterhin, wie Waage und Plan zusammenpassen; der Vorschlag für ein neues Tagesziel gehört zu Premium, dein Tagesziel änderst du jederzeit selbst. Schätzungen per Foto oder Text gibt es im Test und mit Premium. Nach dem Test oder Abo-Ende bleibt alles Eingetragene lesbar; die erste Abbuchung steht mit Datum unter dem Knopf.";
 "today.addNoPhoto" = "Ohne Foto";
 "week.title" = "Ernährung";
@@ -1329,7 +1329,7 @@
 "log.ai.photo" = "Mahlzeit fotografieren";
 "log.ai.tip1" = "Ganzer Teller im Bild, von schräg oben";
 "log.ai.tip2" = "Gabel oder Hand daneben hilft bei der Größe";
-"log.ai.tip3" = "Du bekommst eine ehrliche Circa-Zahl und höchstens eine Rückfrage";
+"log.ai.tip3" = "Du bekommst eine Zahl und kannst Menge und Zutaten jederzeit ändern";
 "log.quick.footer" = "Eigene Zahlen, z. B. von einer Verpackung ohne Strichcode. Nur Kalorien sind Pflicht.";
 "z2.quick.title" = "Schnell eintragen";
 "z2.quick.macros" = "Eiweiß, Fett, Kohlenhydrate (freiwillig)";
@@ -2119,8 +2119,8 @@
 "help3.range.title" = "Warum steht da „ca.“?";
 "help3.range.body" = "Ein Foto zeigt nicht, wie viel Öl im Essen steckt oder wie dicht der Reis liegt. Darum steht bei Schätzungen aus Foto oder Beschreibung „ca.“ vor der Zahl, z. B. ca. 750 kcal: geschätzt, nicht gewogen. Sie kann um etwa ein Viertel bis ein Drittel abweichen. Summen mit Schätzungen stehen ebenfalls mit „ca.“. Trägst du selbst eine Zahl ein oder kommt sie von einer Packung, steht sie ohne „ca.“.";
 "help3.range.where" = "Ergebnis nach dem Foto, Tagebuch, Tageswerte auf „Heute“";
-"help3.question.title" = "Die eine Rückfrage nach dem Foto";
-"help3.question.body" = "Oft ist eine Sache besonders unsicher: die Portion, die Größe von Teller oder Schüssel oder verstecktes Fett wie Öl und Soße. Dann fragt Kalorama nur dieses eine nach, statt dich mit vielen Fragen aufzuhalten. Ist die Menge auf dem Foto kaum zu sehen, steht dort „Sehr grobe Schätzung“ oder gleich die Frage. Deine Antwort fließt in die Zahl ein. Du kannst sie auch überspringen. Es bleibt immer eine Schätzung mit „ca.“.";
+"help3.question.title" = "Das Ergebnis nach dem Foto anpassen";
+"help3.question.body" = "Nach dem Foto steht eine klare Zahl da. Kalorama fragt nicht nach. Möchtest du etwas anpassen, änderst du die Menge oder einzelne Zutaten, oder du rechnest Öl oder Butter dazu. Die Zahl rechnet sich sofort neu, ohne neues Foto. Die Werte sind aus dem Foto geschätzt, nicht gewogen; darum steht „ca.“ davor.";
 "help3.question.where" = "Ergebnis nach dem Foto";
 "help3.logging.title" = "Wege zum Eintragen";
 "help3.logging.body" = "Foto, Beschreibung in Worten, Strichcode, Nährwert-Etikett, Suche in der Lebensmittel-Datenbank, eigene Zahlen, eigene Gerichte und Favoriten. Mit dem Teller sammelst du mehrere Dinge und trägst sie nach dem Prüfen zusammen ein. Nur Foto und Beschreibung gehen zur Schätzung an den KI-Dienst.";
@@ -3294,7 +3294,7 @@
 "astra1.result.loggedIn" = "Eingetragen in %@";
 "astra1.result.loggedInKcal" = "Eingetragen in %1$@ · %2$@";
 "astra1.result.loggedShort" = "Eingetragen";
-"astra1.result.eatenTitle" = "Wie viel davon hast du gegessen?";
+"astra1.result.eatenTitle" = "Gegessene Menge";
 "astra1.detail.servedPlate" = "Ganzer servierter Teller";
 "astra1.share.before" = "Bisher: %@ vom servierten Teller. Werte werden beim Ändern mit umgerechnet.";
 "astra1.share.change" = "Vorher: %1$@, jetzt: %2$@ – bezogen auf den servierten Teller.";
@@ -4307,7 +4307,7 @@
 "p8.help.missedDays.body" = "Das passiert jedem. Ein Tag ohne Eintrag zählt im Wochen-Abgleich nicht als 0, er fehlt einfach. Du kannst Mahlzeiten im Tagebuch nachtragen, auch grob mit „ca.“. Wirkt ein Tag mit wenigen Einträgen unvollständig, fragt „Heute“ einmal ruhig nach. Mit „Nein, nicht alles“ zählt der Tag im Wochen-Abgleich nicht mit, und dein Ziel bleibt, wie es ist, solange zu wenige brauchbare Tage da sind. Es geht um den Schnitt über Wochen, nicht um einen perfekten Tag.";
 "p8.help.missedDays.where" = "Tagebuch: Tag wählen und nachtragen";
 "p8.help.eatingOut.title" = "Essen unterwegs und im Restaurant";
-"p8.help.eatingOut.body" = "Auswärts weißt du selten, was in der Küche dazukommt; Öl, Butter und Soßen sind auf Fotos kaum zu sehen. Fotografiere den Teller oder die Speisekarte und beantworte die eine Rückfrage, wenn sie kommt. Die Schätzung bleibt bewusst eine Spanne mit „ca.“. Ein einzelnes Essen außer Haus verschiebt den Schnitt einer Woche kaum; es lohnt sich nicht, darüber zu grübeln.";
+"p8.help.eatingOut.body" = "Auswärts weißt du selten, was in der Küche dazukommt; Öl, Butter und Soßen sind auf Fotos kaum zu sehen. Fotografiere den Teller oder die Speisekarte und rechne bei Bedarf Öl oder Butter dazu. Du bekommst eine Zahl mit „ca.“. Ein einzelnes Essen außer Haus verschiebt den Schnitt einer Woche kaum; es lohnt sich nicht, darüber zu grübeln.";
 "p8.help.eatingOut.where" = "Foto-Knopf in der Mitte: Teller oder Speisekarte";
 "p8.basics.title" = "Grundlagen";
 "p8.basics.step" = "%1$d von %2$d";
@@ -5290,9 +5290,6 @@
 "gp26.dataCard.title" = "Deine Daten";
 "gp26.dataCard.body" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Bei der Online-Lebensmittelsuche und beim Strichcode gehen Suchbegriff oder Strichcode-Nummer an Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
-"z2.range.line" = "Meist zwischen %1$@ und %2$@ kcal";
-"z2.range.origin" = "geschätzt aus deinem Foto";
-"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Tage mit Einträgen: %d von %d";
 "s2.days.note" = "Die letzten 7 Tage. Ein freier Tag ist kein Rückschritt.";
 "s2.days.empty" = "Hier erscheinen die Tage, an denen du etwas einträgst.";

@@ -249,10 +249,10 @@
 "s2.items.more" = "Plus";
 "s2.items.nudge.a11y" = "%1$@ : %2$@";
 "s2.items.sum" = "Total";
-"fat.question" = "Y avait-il plus d’huile qu’on n’en voit ?";
+"fat.question" = "Ajouter de l’huile ou du beurre";
 "fat.hint" = "Les matières grasses se voient à peine sur les photos. Une cuillère à soupe d’huile, c’est environ 90 kcal.";
 "fat.hint.likely" = "Le plat semble frit, crémeux ou en sauce. Les matières grasses se voient à peine sur les photos : une cuillère à soupe d’huile, c’est environ 90 kcal.";
-"fat.none" = "Non";
+"fat.none" = "Rien";
 "fat.little" = "Un peu";
 "fat.lot" = "Beaucoup";
 "fat.item" = "Huile, beurre ou sauce";
@@ -331,7 +331,7 @@
 "text.check" = "L’estimation repose uniquement sur ton texte : elle est moins précise qu’avec une photo. Pour l’affiner, indique les quantités.";
 "text.footer" = "Pour l’estimation, ton texte est envoyé, sans photo, avec la langue, la région et un identifiant d’appareil aléatoire. Ça compte comme une analyse photo.";
 "paywall.b.text" = "Descriptions par texte illimitées à la place des photos";
-"paywall.b.range" = "À chaque estimation : une valeur approximative, une question pour préciser et la possibilité de corriger";
+"paywall.b.range" = "Une valeur claire pour chaque photo, quantité et ingrédients modifiables à tout moment";
 "paywall.free" = "Gratuit à vie, sans abonnement : journal, saisie manuelle, recherche, code-barres, étiquette, valeurs personnalisées, poids, historique, objectifs, rappels, export, sauvegarde et suppression. Le bilan hebdomadaire continue de te montrer si ton poids évolue comme prévu. La suggestion d’un nouvel objectif quotidien fait partie de Premium, mais tu peux toujours modifier ton objectif toi-même. Les estimations par photo ou par texte sont incluses pendant l’essai et avec Premium. Après l’essai ou la fin de l’abonnement, tu peux toujours consulter tout ce que tu as enregistré. Le montant et la date du premier prélèvement sont indiqués sous le bouton.";
 "today.addNoPhoto" = "Sans photo";
 "week.title" = "Nutrition";
@@ -1330,7 +1330,7 @@
 "log.ai.photo" = "Prends ton repas en photo";
 "log.ai.tip1" = "Cadre toute l’assiette, légèrement de dessus";
 "log.ai.tip2" = "Place une fourchette ou ta main à côté pour donner une idée de la taille de la portion";
-"log.ai.tip3" = "Tu obtiens une estimation sans fausse précision, avec au plus une question pour l’affiner";
+"log.ai.tip3" = "Tu obtiens une valeur et tu peux modifier la quantité et les ingrédients à tout moment";
 "log.quick.footer" = "Saisis tes propres valeurs, par exemple celles d’un emballage sans code-barres. Seules les calories sont obligatoires.";
 "z2.quick.title" = "Saisie rapide";
 "z2.quick.macros" = "Protéines, lipides, glucides (facultatif)";
@@ -2120,8 +2120,8 @@
 "help3.range.title" = "Pourquoi la mention « env. » ?";
 "help3.range.body" = "Une photo ne montre pas combien d’huile il y a dans un plat ni à quel point le riz est tassé. C’est pour ça que les valeurs tirées d’une photo ou d’une description sont précédées de « env. ». Par exemple, « env. 750 kcal » indique une estimation, pas une valeur obtenue par pesée. L’écart peut être d’environ un quart à un tiers. Les totaux qui incluent des estimations portent aussi la mention « env. ». Les valeurs que tu saisis ou qui viennent d’un emballage s’affichent sans cette mention.";
 "help3.range.where" = "Résultat après la photo, journal et valeurs du jour dans « Aujourd’hui »";
-"help3.question.title" = "Une seule question après la photo";
-"help3.question.body" = "Souvent, c’est un seul détail qui est difficile à évaluer : la portion, la taille de l’assiette ou du bol, ou les matières grasses qu’on ne voit pas dans l’huile ou la sauce. Kalorama te pose alors une seule question, pour ne pas te faire perdre de temps. Si la quantité est difficile à voir sur la photo, Kalorama affiche « Estimation très approximative » ou te pose directement la question. Ta réponse est prise en compte dans le calcul, mais tu peux passer la question. La valeur reste une estimation, avec la mention « env. ».";
+"help3.question.title" = "Ajuster le résultat après la photo";
+"help3.question.body" = "Après la photo, une seule valeur s’affiche. Kalorama ne te pose pas de question. Pour ajuster le résultat, modifie la quantité ou certains ingrédients, ou ajoute de l’huile ou du beurre. La valeur est recalculée aussitôt, sans nouvelle photo. Les valeurs sont estimées d’après la photo, pas pesées ; c’est pourquoi elles portent la mention « env. ».";
 "help3.question.where" = "Résultat après la photo";
 "help3.logging.title" = "Comment ajouter des aliments";
 "help3.logging.body" = "Photo, description écrite, code-barres, étiquette nutritionnelle, recherche dans la base d’aliments, saisie manuelle, plats perso et favoris. Dans l’assiette, rassemble plusieurs aliments, vérifie-les, puis ajoute-les d’un coup. Seules la photo et la description sont envoyées au service d’IA pour obtenir une estimation.";
@@ -3295,7 +3295,7 @@
 "astra1.result.loggedIn" = "Ajouté à %@";
 "astra1.result.loggedInKcal" = "Ajouté à %1$@ · %2$@";
 "astra1.result.loggedShort" = "Ajouté au journal";
-"astra1.result.eatenTitle" = "Quelle part en as-tu mangée ?";
+"astra1.result.eatenTitle" = "Quantité mangée";
 "astra1.detail.servedPlate" = "Toute l’assiette";
 "astra1.share.before" = "Pour l’instant : %@ de l’assiette servie. Les valeurs s’ajustent si tu modifies cette part.";
 "astra1.share.change" = "Avant : %1$@, maintenant : %2$@ – de l’assiette servie.";
@@ -4308,7 +4308,7 @@
 "p8.help.missedDays.body" = "Ça arrive à tout le monde. Une journée sans saisie ne compte pas comme 0 dans le bilan hebdomadaire : elle n’est pas prise en compte. Tu peux ajouter tes repas plus tard dans le journal, même avec des quantités approximatives (« env. »). Si une journée contient peu de saisies et semble incomplète, « Aujourd’hui » te pose la question une seule fois, sans pression. Si tu réponds « Non, pas tout », la journée ne compte pas dans le bilan hebdomadaire. Ton objectif ne change pas tant qu’il n’y a pas assez de jours exploitables. Ce qui compte, c’est la moyenne sur plusieurs semaines, pas une journée parfaite.";
 "p8.help.missedDays.where" = "Journal : choisis un jour et complète tes saisies";
 "p8.help.eatingOut.title" = "Manger à l’extérieur ou au resto";
-"p8.help.eatingOut.body" = "Quand tu manges à l’extérieur, tu sais rarement ce qui a été ajouté en cuisine : l’huile, le beurre et les sauces se voient mal sur une photo. Prends ton assiette ou le menu en photo et réponds à la question de précision si elle s’affiche. L’estimation reste volontairement une fourchette précédée de « env. ». Un seul repas à l’extérieur change à peine ta moyenne de la semaine. Pas de quoi t’en faire.";
+"p8.help.eatingOut.body" = "Quand tu manges à l’extérieur, tu sais rarement ce qui a été ajouté en cuisine : l’huile, le beurre et les sauces se voient mal sur une photo. Prends ton assiette ou le menu en photo et ajoute de l’huile ou du beurre si besoin. Tu obtiens une valeur précédée de « env. ». Un seul repas à l’extérieur change à peine ta moyenne de la semaine. Pas de quoi t’en faire.";
 "p8.help.eatingOut.where" = "Bouton photo au centre : assiette ou menu";
 "p8.basics.title" = "Les bases";
 "p8.basics.step" = "%1$d sur %2$d";
@@ -5291,9 +5291,6 @@
 "gp26.dataCard.title" = "Tes données";
 "gp26.dataCard.body" = "Ton journal est conservé sur cet iPhone. Les photos et descriptions de ce que tu manges (assiette, menu, emballage, recette) ne sont envoyées pour analyse que si tu le choisis et donnes ton accord. Quand tu recherches un aliment en ligne ou que tu scannes un code-barres, le terme recherché ou le numéro du code-barres est transmis à Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
-"z2.range.line" = "En général, entre %1$@ et %2$@ kcal";
-"z2.range.origin" = "d’après ta photo";
-"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Jours avec au moins une saisie : %d sur %d";
 "s2.days.note" = "Les 7 derniers jours. Faire une pause d’un jour, ce n’est pas reculer.";
 "s2.days.empty" = "Les jours où tu notes quelque chose s’affichent ici.";

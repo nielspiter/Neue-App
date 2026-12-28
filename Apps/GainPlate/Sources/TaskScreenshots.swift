@@ -13,7 +13,7 @@ extension ScreenshotSupport {
     /// `-taskShot a-plus|a-portion|a-booked|a-detail|b-draft|b-book|b-bar|b-edit|b-saved|b-detail|c-edit|c-saved|
     /// c-basis|d-editor|d-planned|d-day|d-skip|d-eat|e-empty|e-today|e-diary`.
     nonisolated static var taskShot: String? { UserDefaults.standard.string(forKey: "taskShot") }
-    /// `-shotFat none|little|lot`: Fettfrage im Foto-Ergebnis schon beantwortet.
+    /// `-shotFat none|little|lot`: Öl im Foto-Ergebnis schon dazugerechnet.
     nonisolated static var fatShot: HiddenFat? { HiddenFat(rawValue: UserDefaults.standard.string(forKey: "shotFat") ?? "") }
     /// `-shotBook YES`: im Foto-Ergebnis „Ins Tagebuch eintragen“ wie getippt (echte Buchung).
     nonisolated static var booksResult: Bool { UserDefaults.standard.bool(forKey: "shotBook") }
@@ -28,8 +28,7 @@ extension ScreenshotSupport {
         let value: Double = UserDefaults.standard.double(forKey: "shotShare")
         return value > 0 ? value : nil
     }
-    /// `-shotFat unknown`: im Foto-Ergebnis „Weiß ich nicht“ gewählt (Annahme in Worten, Bild 24g).
-    nonisolated static var fatUnknownShot: Bool { UserDefaults.standard.string(forKey: "shotFat") == "unknown" }
+
     /// Aufgabe e: zweites, leeres iPhone.
     nonisolated static var emptiesDevice: Bool { taskShot == "e-empty" }
     /// `-myWeekDaysBack 5`: „Meine Woche“ mit einem früheren Tag gewählt (Bild 23a, Woche mit Schätzungen).

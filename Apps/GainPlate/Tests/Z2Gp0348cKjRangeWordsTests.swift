@@ -43,7 +43,6 @@ final class Z2Gp0348cKjRangeWordsTests: XCTestCase {
         "gx.goal.kcal.value",
         "gx.history.kcalFrom", "log.counter.a11y", "nextcard.remaining.range", "ns.week.dayA11y",
         "p8.help.loseSafety.body", "prot4.zahl.preview.today.n", "s2.plate.a11y", "today.span", "training.footer.off",
-        "z2.range.line",
     ]
 
     /// Das Muster vor GP-0348c, Zeilen unverändert aus `Units.swift` (Stand 7891a0adf).

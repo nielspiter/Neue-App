@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Ergebnis-Karte nach dem Foto: Bild oben, eine Zahl mit „ca.“ und Circa-Hinweis (Entscheidung Niels 2.12.2026:
-/// eine Zahl mit Circa-Hinweis; früher eine Spanne), die eine Rückfrage, änderbare Posten, Ergänzen und neu auswerten,
+/// eine Zahl mit Circa-Hinweis; früher eine Spanne), ohne Rückfrage (28.12.2026), änderbare Posten, Ergänzen und neu auswerten,
 /// Tipp für mehr. Die Spanne wird weiter gerechnet und gespeichert, aber nicht gezeigt.
 struct MealResultView: View {
     @Environment(\.theme) private var theme
@@ -77,7 +77,7 @@ struct MealResultView: View {
     @State private var showsItems = false
     /// Auf jener Seite „Zutat ergänzen“ gewählt: das Blatt öffnet sich, sobald sie zu ist.
     @State private var addsAfterItems = false
-    /// GP-0385: Das Foto steht frei; der Teller liegt darunter auf dem Blatt. Mit zugeklappter Ölfrage bleibt alles bis zum
+    /// GP-0385: Das Foto steht frei; der Teller liegt darunter auf dem Blatt. Mit zugeklappten Einzelheiten bleibt alles bis zum
     /// Circa-Hinweis über dem Auslauf.
     static let photoHeight: CGFloat = 232
     /// In größter Schrift kein Fotostreifen: Das Foto liegt dort als Stück auf dem Teller (vorher ein Balken mit harter Kante).
@@ -94,21 +94,12 @@ struct MealResultView: View {
     static let pullDistance: CGFloat = 9
     static let plateOverhang: CGFloat = 12
     static let largeTypePlateSide: CGFloat = 112
-    /// GP-0386: Erst die Menge, dann das Öl. Die Ölfrage liegt in der Zeile „Nährwerte, Öl, Zutaten“ und klappt auf, sobald die
-    /// Menge gewählt ist.
-    @State private var showsFatChoices = false
     /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
     @State private var testLogged = false
     @State private var testMotifID: UUID?
     @State private var name: String = ""
-    /// Bildschirmfotos: `-shotFat little` zeigt die Fettfrage schon beantwortet (Urteil Aufgaben-1, Aufgabe b).
+    /// Bildschirmfotos: `-shotFat little` zeigt „Etwas“ Öl schon dazugerechnet.
     @State private var fat: HiddenFat? = ScreenshotSupport.fatShot
-    /// Die eine Rückfrage je Teller (Portion oder Fett): offen, beantwortet oder übersprungen.
-    @State private var questionState: QuestionState = ScreenshotSupport.fatShot != nil ? .answered
-        : (ScreenshotSupport.fatUnknownShot ? .skipped : .open)
-    @State private var portionAnswer: PortionAnswer?
-    /// Antwort auf die Frage nach der Teller- oder Schüsselgröße (Rezept-Fassung 6).
-    @State private var plateAnswer: PlateSizeAnswer?
     @State private var excluded: Set<Int> = []
     /// Paket P1 Nr. 2: geänderte Grammzahl je Zutat (Index → Gramm je ganzer Portion, `ItemGrams`).
     @State private var gramEdits: [Int: Double] = [:]
@@ -145,10 +136,20 @@ struct MealResultView: View {
     }
 
     private var confidence: Confidence { Confidence(analysis.confidence) }
-    /// Welche eine Frage dieser Teller bekommt (oder keine).
+    /// Nur für die gespeicherte Spanne (Ziel erreicht, Wochenschnitt): was am Foto offen ist. Es wird nie gefragt oder gezeigt.
     private var question: PlateQuestion { PlateQuestion.pick(for: analysis, includingSmallPortions: true) }
-    /// Angezeigte Stufe, passend zur Breite der Spanne: ohne Antwort auf die Frage „niedrig“ statt „mittel“.
+    private var questionState: QuestionState {
+        switch question {
+        case .fat: return fat == nil ? .open : .answered
+        case .portion, .plate: return abs(portion - 1) < 0.01 ? .open : .answered
+        case .none: return .open
+        }
+    }
+    /// Gespeicherte Stufe, passend zur Breite der Spanne.
     private var shownConfidence: Confidence { span.shown }
+    /// Entscheidung des Inhabers 28.12.2026: eine klare Zahl, keine Spanne und keine Rückfrage. Öl oder Butter rechnet nur dazu,
+    /// wer es selbst antippt; die Zeile gibt es bei Essen, außer die KI hält zusätzliches Fett für unwahrscheinlich.
+    private var offersFat: Bool { analysis.isFood && (analysis.hiddenFat != "unlikely" || fat != nil) }
 
     /// Posten, die der Nutzer nicht abgewählt hat.
     private var includedItems: [MealItem] {
@@ -188,9 +189,6 @@ struct MealResultView: View {
 
     private var proteinRange: (low: Double, high: Double) { (span.proteinLow, span.proteinHigh) }
 
-    /// Frage noch offen: Spanne blasser zeigen, bis die Antwort (oder „Weiß ich nicht“) kommt.
-    private var questionOpen: Bool { question != .none && questionState == .open }
-
     var body: some View {
         ZStack {
             content
@@ -216,16 +214,11 @@ struct MealResultView: View {
         }
         .onChange(of: analysis) { _, new in
             ScanRescue.shared.draft.resultShown()
-            // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl und Rückfrage zurücksetzen (die Frage kann eine andere sein).
+            // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl und Öl zurücksetzen.
             name = new.mealName
             excluded = []
             gramEdits = [:]
-            questionState = .open
-            showsFatChoices = false
             fat = nil
-            if portionAnswer != nil || plateAnswer != nil { portion = 1 }
-            portionAnswer = nil
-            plateAnswer = nil
         }
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(
@@ -289,7 +282,7 @@ struct MealResultView: View {
                 sheetPage
             } else {
             // Reihenfolge (Urteil Aufgaben-1, Abschnitt 6): Status und Ziel, was erkannt wurde, die eine Zahl mit „ca.“,
-            // Menge, Fett, dann die eine Aktion unten. Das Foto ist klein, damit Menge und Fettfrage ohne Rollen sichtbar sind.
+            // Menge, Fett, dann die eine Aktion unten. Das Foto ist klein, damit die Menge ohne Rollen sichtbar sind.
             VStack(spacing: GPSpace.outer) {
                 topBar
                 compactHeader
@@ -431,7 +424,7 @@ struct MealResultView: View {
             .background { SurfaceStyle.current.background.color.ignoresSafeArea(edges: .top) }
     }
 
-    /// GP-0383: Name, Teller, Zahl, Restbedarf, Menge, die offene Frage; Nährwerte, Zutaten und Genauigkeit liegen in der einen
+    /// GP-0383: Name, Teller, Zahl, Restbedarf, Menge; Nährwerte, Zutaten und Genauigkeit liegen in der einen
     /// aufklappbaren Zeile. Alles Weitere beginnt unter dem festen Knopf.
     private var sheetBody: some View {
         let isLarge: Bool = typeSize.isAccessibilitySize
@@ -457,8 +450,6 @@ struct MealResultView: View {
                 }
                 .id(Self.amountID)
             }
-            // Portion und Tellergröße stehen offen da und bleiben nach der Antwort an ihrer Stelle; das Öl steht unter den Nährwerten.
-            if question != .none, question != .fat { questionCard }
             detailsBlock
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -502,21 +493,14 @@ struct MealResultView: View {
 
     // MARK: GP-0386 Nährwerte, Öl, Zutaten
 
-    /// Eine Zeile mit den Nährwerten darunter; aufgeklappt Öl, Zutaten, Spanne, Rechenweg und Quelle. Der Circa-Hinweis steht
+    /// Eine Zeile mit den Nährwerten darunter; aufgeklappt Öl, Zutaten, Rechenweg und Quelle. Der Circa-Hinweis steht
     /// immer da (Entscheidung Niels 2.12.2026), zugeklappt kurz, offen in ganzer Länge.
     private var detailsBlock: some View {
         VStack(alignment: .leading, spacing: 14) {
             detailsRow
-            if question == .fat, fatIsOpen || showsExplanation { fatCard }
             if showsExplanation {
+                if offersFat { fatCard }
                 itemsLink
-                if showsNumbers,
-                   let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn(), showsOrigin: false) {
-                    Text(rangeLine)
-                        .font(.callout)
-                        .foregroundColor(SurfaceStyle.current.primaryText.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
                 VStack(alignment: .leading, spacing: 8) { explanation }
             }
         }
@@ -534,7 +518,7 @@ struct MealResultView: View {
     }
 
     private var detailsTitleKey: String {
-        if question == .fat { return showsNumbers ? "gp386.details.oil" : "gp386.details.oil.plain" }
+        if offersFat { return showsNumbers ? "gp386.details.oil" : "gp386.details.oil.plain" }
         return showsNumbers ? "gp383.details.title" : "gp383.details.plain"
     }
 
@@ -543,11 +527,7 @@ struct MealResultView: View {
         let summary: String = detailsSummary
         return Button {
             Haptics.tick()
-            withAnimation(.snappy) {
-                showsExplanation.toggle()
-                // Zuklappen räumt auch die Ölfrage weg; eine gegebene Antwort bleibt sichtbar.
-                if !showsExplanation { showsFatChoices = false }
-            }
+            withAnimation(.snappy) { showsExplanation.toggle() }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -625,7 +605,7 @@ struct MealResultView: View {
         }
     }
 
-    /// Die Kalorien als einzige große Zahl; die Spanne steht in der aufklappbaren Zeile. Ohne Zahlen (Schutzfall, zahlenarm) nichts.
+    /// Die Kalorien als einzige große Zahl; ohne Spanne (Inhaber 28.12.2026). Ohne Zahlen (Schutzfall, zahlenarm) nichts.
     @ViewBuilder private var sheetFigure: some View {
         if showsNumbers {
             figureText.lineLimit(1).minimumScaleFactor(0.45)
@@ -633,7 +613,7 @@ struct MealResultView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
-                .accessibilityValue([afterLine, showsVeryRough ? T("one.rough") : nil].compactMap { $0 }.joined(separator: " "))
+                .accessibilityValue(afterLine ?? "")
                 .accessibilityHint(resultHint)
         }
     }
@@ -650,11 +630,6 @@ struct MealResultView: View {
                         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                         .foregroundColor(SurfaceStyle.current.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
-                }
-                if showsVeryRough {
-                    Label(T("one.rough"), systemImage: "exclamationmark.circle")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundColor(hintColor)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -743,12 +718,6 @@ struct MealResultView: View {
                 .foregroundColor(hintColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if question == .fat {
-            Text(analysis.hiddenFat == "likely" ? T("fat.hint.likely") : T("fat.hint"))
-                .font(.footnote)
-                .foregroundColor(hintColor)
-                .fixedSize(horizontal: false, vertical: true)
-        }
         SourceNote(.estimated, source: Z2ResultSource.source(), asOf: analyzedAt)
     }
 
@@ -775,7 +744,7 @@ struct MealResultView: View {
         }
     }
 
-    /// Der Entwurf vor der Buchung: Ziel, die eine Zahl für den gewählten Anteil, Menge, Fettfrage, Posten.
+    /// Der Entwurf vor der Buchung: Ziel, die eine Zahl für den gewählten Anteil, Menge, Öl, Posten.
     @ViewBuilder
     private var draftBody: some View {
                 BookingHeader()
@@ -785,19 +754,10 @@ struct MealResultView: View {
                     // Schutzfall ohne Energiewerte (V3).
                     if showsNumbers {
                         approxNumbers
-                            // Bis zur Antwort blasser: die Zahl ist noch grob, solange die Frage offen ist (Prüfer-Bedingung).
-                            .opacity(Z2PhotoContrast.figureOpacity(questionOpen: questionOpen, stage2: Z2PhotoContrast.isStage2))
                     }
-                    if questionOpen {
-                        Label(T("q.open.hint"), systemImage: "arrow.down.circle")
-                            .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    // Menge vor der Fettfrage, beides vor der einen Aktion (nicht hinter der festen Leiste).
+                    // Menge und Öl vor der einen Aktion (nicht hinter der festen Leiste); beides freiwillig.
                     if analysis.isFood { eatenRow }
-                    // Die eine Frage steht direkt darunter: Bei „niedrig“ zuerst die Frage, nicht eine geratene Zahl.
-                    questionCard
+                    if offersFat { fatCard }
                     // Grund der Unsicherheit (ohne Stufe), damit man ihn auf dem Foto nachprüfen kann.
                     if let reason = confidenceReason {
                         Text(reason)
@@ -838,7 +798,7 @@ struct MealResultView: View {
                 if !usesSheet { itemsCard.id(Z2ResultScrollShot.itemsID) }
                 // Rückmeldung (Entscheidung 2.12.2026): ein Tipp, bleibt auf dem iPhone.
                 if analysis.isFood && !scan.isDemo {
-                    EstimateFeedbackRow(kcalShown: scaled.kcal, question: question.rawValue)
+                    EstimateFeedbackRow(kcalShown: scaled.kcal, question: PlateQuestion.none.rawValue)
                 }
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
                 if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
@@ -910,14 +870,6 @@ struct MealResultView: View {
             parts.append(T("result.anchor", anchor))
         }
         if !analysis.note.isEmpty, analysis.note != analysis.confidenceReason { parts.append(analysis.note) }
-        // Übersprungen: sagen, warum die Spanne breiter ist.
-        if questionState == .skipped {
-            switch question {
-            case .fat: parts.append(T("q.skipped.fat"))
-            case .plate: parts.append(T("est6.q.skipped.plate"))
-            case .portion, .none: parts.append(T("q.skipped.portion"))
-            }
-        }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
@@ -985,167 +937,8 @@ struct MealResultView: View {
         return key == "astra1.result.loggedInKcal" ? T(key, savedSlotName, resultKcalText) : T(key, savedSlotName)
     }
 
-    /// Die eine Frage des Tellers, oder nichts.
-    @ViewBuilder
-    private var questionCard: some View {
-        switch question {
-        case .portion: portionQuestionCard
-        case .plate: plateQuestionCard
-        case .fat: fatCard
-        case .none: EmptyView()
-        }
-    }
-
-    /// Eine Zeile „Reis: ca. 1 Tasse gekocht (≈ 180 g)“; ohne Alltagsmenge nur die Gramm.
-    private func assumedLine(_ item: MealItem) -> String {
-        let measure = (item.household ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        return measure.isEmpty
-            ? T("q.portion.line.grams", item.name, item.grams.whole)
-            : T("q.portion.line", item.name, measure, item.grams.whole)
-    }
-
-    /// „So viel haben wir angenommen“ und „Wie groß war die Portion?“: klein, mittel (wie angenommen), groß, weiß nicht.
-    /// Nur Alltagswissen als Antwort, nie Gramm oder kcal (Prüfer-Bedingung). Die Antwort setzt den Portionsregler.
-    private var portionQuestionCard: some View {
-        SurfaceOrCard(padding: GPSpace.outer) {
-            VStack(alignment: .leading, spacing: 10) {
-                if !includedItems.isEmpty {
-                    Text(T("q.portion.assumed")).font(GPText.section.font)
-                    ForEach(Array(includedItems.enumerated()), id: \.offset) { _, item in
-                        Text(assumedLine(item))
-                            .font(GPText.body.font)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                HStack(spacing: 8) {
-                    Image(systemName: "fork.knife").foregroundStyle(Color.surfaceSecondary)
-                    Text(T("q.portion.title")).font(GPText.section.font)
-                }
-                Z2XxlStack(spacing: 8) {
-                    ForEach(PortionAnswer.allCases) { option in
-                        let on = questionState == .answered && portionAnswer == option
-                        Button {
-                            Haptics.tick()
-                            withAnimation(.snappy) {
-                                portionAnswer = option
-                                portion = option.scale
-                                questionState = .answered
-                            }
-                        } label: {
-                            VStack(spacing: 2) {
-                                Text(option.title).font(GPText.section.font)
-                                    .lineLimit(1).minimumScaleFactor(0.7)
-                                Text(option.subtitle)
-                                    .font(GPText.caption.font)
-                                    .lineLimit(1).minimumScaleFactor(0.7)
-                                    .opacity(0.8)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .gpChoice(on)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(on ? .isSelected : [])
-                    }
-                }
-                unknownButton
-            }
-        }
-    }
-
-    /// „Weiß ich nicht“ und darunter, sobald gewählt, die gerechnete Annahme in Worten.
-    private var unknownButton: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            unknownToggle
-            if questionState == .skipped, let text = ResultWording.assumption(for: question) {
-                Text(text)
-                    .font(GPText.caption.font)
-                    .foregroundStyle(Color.surfaceSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    /// „Weiß ich nicht“: überspringt die Frage; dann gilt die breitere Spanne „niedrig“ mit Grund.
-    private var unknownToggle: some View {
-        let on = questionState == .skipped
-        return Button { skipQuestion() } label: {
-            Label(T("fat.unknown"), systemImage: on ? "checkmark.circle.fill" : "circle")
-                .font(GPText.body.font)
-                .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.surfaceSecondary))
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private func skipQuestion() {
-        Haptics.tick()
-        withAnimation(.snappy) {
-            if question == .fat { fat = nil }
-            if question == .portion, portionAnswer != nil { portion = 1; portionAnswer = nil }
-            if question == .plate, plateAnswer != nil { portion = 1; plateAnswer = nil }
-            questionState = .skipped
-        }
-    }
-
-    /// „Wie groß war der Teller oder die Schüssel?“ (Rezept-Fassung 6): wenn die Größe auf dem Foto nicht zu sehen ist.
-    /// Antwort nur aus Alltagswissen (klein, normal, groß), nie Gramm oder kcal. Sie setzt den Portionsregler.
-    private var plateQuestionCard: some View {
-        SurfaceOrCard(padding: GPSpace.outer) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(systemName: "circle.circle").foregroundStyle(Color.surfaceSecondary)
-                    Text(T("est6.plate.title")).font(GPText.section.font)
-                }
-                Text(T("est6.plate.hint"))
-                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Z2XxlStack(spacing: 8) {
-                    ForEach(PlateSizeAnswer.allCases) { option in
-                        plateOptionButton(option)
-                    }
-                }
-                unknownButton
-            }
-        }
-    }
-
-    private func plateOptionButton(_ option: PlateSizeAnswer) -> some View {
-        let on: Bool = questionState == .answered && plateAnswer == option
-        return Button {
-            Haptics.tick()
-            withAnimation(.snappy) {
-                plateAnswer = option
-                portion = option.scale
-                questionState = .answered
-            }
-        } label: {
-            VStack(spacing: 2) {
-                Text(option.title).font(GPText.section.font)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                Text(option.subtitle)
-                    .font(GPText.caption.font)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .opacity(0.8)
-            }
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .gpChoice(on)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
     /// Angezeigte Zahl des Ergebnisses: „ca. 650 kcal“, gerundet nach `ApproxDisplay`.
     var resultKcalText: String { ApproxDisplay.kcalText(scaled.kcal) }
-
-    /// Sehr grobe Schätzung (Stufe „niedrig“): ein Wort neben der Zahl statt einer Stufe; steht die Frage noch offen,
-    /// übernimmt sie diese Aufgabe. Unter 300 angezeigten kcal immer (Absicherung K), dazu ein Tipp „Menge selbst eingeben“, keine Pflichtfrage.
-    private var showsVeryRough: Bool {
-        ApproxDisplay.showsVeryRough(shown: span.shown, kcal: scaled.kcal, questionOpen: questionOpen)
-    }
 
     private var smallShown: Bool { analysis.isFood && ApproxDisplay.isSmallShown(scaled.kcal) }
 
@@ -1171,18 +964,6 @@ struct MealResultView: View {
     private var approxNumbers: some View {
         VStack(alignment: leadingHead ? .leading : .center, spacing: 6) {
             approxFigure
-            // Stufe 2 (GP-0022, D197): Spanne und Herkunft aus den vorhandenen Werten; ohne Schalter nichts.
-            if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
-               ownHead, let band = Z2ResultHead.band(kcal: scaled.kcal, low: range.low, high: range.high) {
-                // GP-0339: Spanne als Band mit Marke beim Wert, Satz darunter.
-                Z2KcalBandLine(band: band, caption: rangeLine, centered: !leadingHead)
-            } else if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
-                Text(rangeLine)
-                    .font(GPText.caption.font)
-                    .foregroundStyle(hintColor)
-                    .multilineTextAlignment(leadingHead ? .leading : .center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.
             if smallShown && eaten != .custom { amountYourselfButton }
         }
@@ -1222,11 +1003,6 @@ struct MealResultView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
-            if showsVeryRough {
-                Label(T("one.rough"), systemImage: "exclamationmark.circle")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(hintColor)
-            }
             Text(resultHint)
                 .font(GPText.caption.font)
                 .foregroundStyle(hintColor)
@@ -1236,7 +1012,6 @@ struct MealResultView: View {
         .frame(maxWidth: .infinity, alignment: leadingHead ? .leading : .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
-        .accessibilityValue(showsVeryRough ? T("one.rough") : "")
         .accessibilityHint(resultHint)
     }
 
@@ -1254,28 +1029,17 @@ struct MealResultView: View {
         .frame(maxWidth: .infinity, alignment: leadingHead ? .leading : .center)
     }
 
+    /// Vorgewählt ist, was gerechnet wird: nichts dazu.
     private var fatChoices: [Z2ChoiceRow.Item] {
-        var items: [Z2ChoiceRow.Item] = HiddenFat.allCases.map { (option: HiddenFat) -> Z2ChoiceRow.Item in
-            let isOn: Bool = questionState == .answered && fat == option
-            return Z2ChoiceRow.Item(id: option.rawValue, title: option.title, isOn: isOn, action: { answerFat(option) })
-        }
-        items.append(Z2ChoiceRow.Item(id: "unknown", title: T("gp375.fat.unknown"), isOn: questionState == .skipped,
-                                      action: { skipQuestion() }))
-        return items
-    }
-
-    private func answerFat(_ option: HiddenFat) {
-        Haptics.tick()
-        withAnimation(.snappy) {
-            fat = option
-            questionState = .answered
+        HiddenFat.allCases.map { (option: HiddenFat) -> Z2ChoiceRow.Item in
+            Z2ChoiceRow.Item(id: option.rawValue, title: option.title, isOn: (fat ?? HiddenFat.none) == option, action: {
+                Haptics.tick()
+                withAnimation(.snappy) { fat = option }
+            })
         }
     }
 
-    /// Die Antworten zum Öl stehen offen da, sobald die Menge gewählt ist, und immer mit einer Antwort.
-    private var fatIsOpen: Bool { showsFatChoices || questionState != .open }
-
-    /// „War mehr Öl drin, als man sieht?“: das größte Loch jeder Foto-Schätzung (Messlatte B1.1). Nichts ist vorausgewählt.
+    /// „Öl oder Butter dazurechnen“: freiwillig, keine Frage. Die Zahl steht ohne Zutun fest.
     private var fatCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("fat.question"))
@@ -1284,13 +1048,6 @@ struct MealResultView: View {
                 .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
             Z2ChoiceRow(items: fatChoices)
-            // „Weiß nicht“ rechnet nichts dazu; die Spanne bleibt dann „niedrig“ (breiter).
-            if questionState == .skipped, let text = ResultWording.assumption(for: question) {
-                Text(text)
-                    .font(.footnote)
-                    .foregroundColor(hintColor)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1645,7 +1402,7 @@ struct MealResultView: View {
                     }
                 }
         }
-        .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(gramEdits.values.reduce(0, +))-\(String(describing: questionState))") { renderShare() }
+        .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(gramEdits.values.reduce(0, +))") { renderShare() }
         .onAppear(perform: recordTestLog)
     }
 
@@ -1659,21 +1416,10 @@ struct MealResultView: View {
         testMotifID = DepthTestLog.record(shown: analysis, image: image, depthText: reading?.sent, core: core)
     }
 
-    /// Antwort auf die eine Rückfrage fürs Testprotokoll (an der gezeigten Schätzung).
+    /// Dazugerechnetes Öl fürs Testprotokoll (an der gezeigten Schätzung).
     private func recordTestAnswer() {
         guard let id = testMotifID else { return }
-        let answer: String
-        switch questionState {
-        case .answered:
-            switch question {
-            case .fat: answer = fat?.rawValue ?? ""
-            case .portion: answer = portionAnswer?.rawValue ?? ""
-            case .plate: answer = plateAnswer?.rawValue ?? ""
-            case .none: answer = ""
-            }
-        case .skipped: answer = "skipped"
-        case .open: answer = ""
-        }
+        let answer: String = fat?.rawValue ?? ""
         DepthTestLog.update(id) { motif in
             if let index = motif.runs.firstIndex(where: \.shown) { motif.runs[index].answer = answer }
         }
@@ -1681,11 +1427,11 @@ struct MealResultView: View {
 
     /// „Gegessen statt serviert“ (G-17) direkt über „Eintragen“: Alles ist vorausgewählt (kein zusätzlicher Tipp nötig),
     /// „Etwa die Hälfte“ halbiert Kalorien, Eiweiß und Spanne, „Menge ändern“ rollt zum Portionsregler.
-    /// Kleine Schätzung (unter etwa 350 kcal für den ganzen Teller): dieselbe Zeile hervorgehoben als „Weniger als
-    /// gedacht?“ mit „Kleiner Teller“ dazu. Jede Mengenänderung bleibt ein Tipp, die KI wird nicht neu gefragt.
+    /// Kleine Schätzung (unter etwa 350 kcal für den ganzen Teller): dieselbe Zeile auf einer Karte
+    /// mit „Kleiner Teller“ dazu. Jede Mengenänderung bleibt ein Tipp, die KI wird nicht neu gefragt.
     private var eatenRow: some View {
         let small: Bool = isSmallEstimate
-        let title: String = small ? T("rob.small.title") : T("astra1.result.eatenTitle")
+        let title: String = T("astra1.result.eatenTitle")
         let titleFont: Font = small || usesSheet ? GPText.section.font : GPText.caption.font
         let fill: Color = small ? Color.cardBackground : Color.clear
         return VStack(alignment: .leading, spacing: Z2PhotoContrast.chipRowSpacing(stage2: Z2PhotoContrast.isStage2)) {
@@ -1693,15 +1439,8 @@ struct MealResultView: View {
                 .foregroundStyle(small || usesSheet ? AnyShapeStyle(SurfaceStyle.current.primaryText.color) : AnyShapeStyle(Color.surfaceSecondary))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if small {
-                Text(T("rob.small.hint"))
-                    .font(GPText.caption.font)
-                    .foregroundStyle(Color.surfaceSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
             if usesSheet { eatenSegments } else { eatenChips }
-            if small && SmallPortionRow.offersSmallPlate(question: question) {
+            if small {
                 smallPlateButton
             }
         }
@@ -1709,7 +1448,7 @@ struct MealResultView: View {
         .background(fill, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
     }
 
-    /// Ganzer servierter Teller laut Foto (Portion 1 ×, alles gegessen, ohne Fett-Antwort): Bezug für „klein“.
+    /// Ganzer servierter Teller laut Foto (Portion 1 ×, alles gegessen, ohne dazugerechnetes Öl): Bezug für „klein“.
     private var servedBaseKcal: Double {
         if analysis.items.isEmpty { return analysis.total.kcal }
         return analysis.items.reduce(0.0) { sum, item in sum + item.kcal }
@@ -1719,7 +1458,7 @@ struct MealResultView: View {
         SmallPortionRow.isSmall(servedKcal: servedBaseKcal, isFood: analysis.isFood)
     }
 
-    /// „Kleiner Teller (¾ ×)“: setzt die Portion wie die Antwort „Klein“ auf die Tellerfrage; noch ein Tipp nimmt es zurück.
+    /// „Kleiner Teller (¾ ×)“: setzt die Portion auf drei Viertel; noch ein Tipp nimmt es zurück.
     private var smallPlateButton: some View {
         let on: Bool = SmallPortionRow.isSmallPlate(portion)
         let label: String = T("rob.small.plate", PortionScale.label(SmallPortionRow.smallPlatePortion))
@@ -1750,14 +1489,11 @@ struct MealResultView: View {
     }
 
     private func chooseEaten(_ share: EatenShare) {
-        withAnimation(.snappy) {
-            eaten = share
-            showsFatChoices = true
-        }
+        withAnimation(.snappy) { eaten = share }
         if share == .custom { portionFocus += 1 }
     }
 
-    /// Auf dem Blatt ein Umschalter statt vier Kapseln: so sieht die Menge anders aus als die Frage darunter.
+    /// Auf dem Blatt ein Umschalter statt vier Kapseln: so sieht die Menge anders aus als das Öl darunter.
     private var eatenSegments: some View {
         let large: Bool = typeSize.isAccessibilitySize
         return Z2Segments(items: EatenShare.allCases.map { share in
