@@ -123,7 +123,7 @@
 "plan.after.next" = "Jetzt fehlt nur das Nachher-Foto";
 "plan.finished.list" = "Fertige Räume";
 "plan.empty.d" = "Jeder gesicherte Raum bringt seine Schritte und Einkäufe hierher.";
-"profile.ai.body" = "Übertragen wird nur, wenn Sie einen Vorschlag anfordern. Farbe testen und Möbel stellen läuft ganz auf dem iPhone.";
+"profile.ai.body" = "Übertragen wird nur, wenn Sie einen Vorschlag anfordern. Farbe testen und Möbel stellen läuft ganz auf dem iPhone. Damit dasselbe Foto dasselbe Ergebnis bringt, bleiben die Antworten des KI-Dienstes bis zu 14 Tage auf Ihrem iPhone, auch was darin über Ihre Angaben steht. Danach löscht die App sie, sobald Sie sie wieder öffnen. „Alle Daten löschen“ und das Zurücknehmen der Zustimmung entfernen sie sofort. In die Geräte-Sicherung kommen diese Antworten nicht.";
 "profile.language" = "Sprache";
 "profile.language.device" = "Wie das iPhone";
 "profile.housing" = "Wohnsituation";

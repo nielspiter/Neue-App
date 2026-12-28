@@ -372,10 +372,7 @@ extension InteriorProposal {
     static func rangeText(_ low: Int, _ high: Int) -> String {
         if high <= 0 { return T("price.free") }
         if low == high { return high.euro }
-        // Das Währungszeichen steht einmal: vorn („€150–300“) oder hinten („150–300 €“), je nach Sprache.
-        let first = low.formatted(.number.locale(AppLanguage.locale))
-        let last = high.formatted(.number.locale(AppLanguage.locale))
-        return high.euro.hasPrefix(last) ? first + "–" + high.euro : low.euro + "–" + last
+        return Money.range(PriceEstimate(low: Double(low), typical: Double(low), high: Double(high)), locale: AppLanguage.locale)
     }
 }
 

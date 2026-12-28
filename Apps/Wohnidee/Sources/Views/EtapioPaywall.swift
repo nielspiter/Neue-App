@@ -59,11 +59,11 @@ struct EtapioPaywall: View {
         }
         var list: [Offer] = []
         if let yearly = purchases.yearly {
-            list.append(Offer(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                              perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
+            list.append(Offer(id: yearly.id, isYearly: true, price: yearly.textPrice,
+                              perMonth: Money.store(yearly.price / 12, style: yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
         }
         if let monthly = purchases.monthly {
-            list.append(Offer(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+            list.append(Offer(id: monthly.id, isYearly: false, price: monthly.textPrice, perMonth: nil,
                               trialDays: purchases.trialDays(for: monthly)))
         }
         return list

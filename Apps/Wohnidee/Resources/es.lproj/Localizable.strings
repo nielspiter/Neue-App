@@ -123,7 +123,7 @@
 "plan.after.next" = "Solo falta la foto del después";
 "plan.finished.list" = "Espacios terminados";
 "plan.empty.d" = "Cada espacio guardado trae aquí sus pasos y compras.";
-"profile.ai.body" = "Solo se envía algo cuando pides una propuesta. Probar colores y colocar muebles ocurre solo en el iPhone.";
+"profile.ai.body" = "Solo se envía algo cuando pides una propuesta. Probar colores y colocar muebles ocurre solo en el iPhone. Para que la misma foto dé el mismo resultado, las respuestas del servicio de IA se conservan hasta 14 días en tu iPhone, también lo que digan sobre tus datos. Después, la app las borra en cuanto vuelves a abrirla. «Borrar todos los datos» y retirar el consentimiento las eliminan de inmediato. Estas respuestas no se incluyen en la copia de seguridad del dispositivo.";
 "profile.language" = "Idioma";
 "profile.language.device" = "Como el iPhone";
 "profile.housing" = "Situación de vivienda";

@@ -123,7 +123,7 @@
 "plan.after.next" = "Só falta a foto depois";
 "plan.finished.list" = "Espaços concluídos";
 "plan.empty.d" = "Cada espaço guardado traz para aqui os seus passos e compras.";
-"profile.ai.body" = "Só é enviado algo quando pede uma proposta. Testar cores e dispor móveis acontece só no iPhone.";
+"profile.ai.body" = "Só é enviado algo quando pede uma proposta. Testar cores e dispor móveis acontece só no iPhone. Para que a mesma foto dê o mesmo resultado, as respostas do serviço de IA ficam até 14 dias no seu iPhone, incluindo o que dizem sobre os seus dados. Depois, a app apaga-as assim que a voltar a abrir. «Apagar todos os dados» e retirar o consentimento eliminam-nas de imediato. Estas respostas não entram na cópia de segurança do dispositivo.";
 "profile.language" = "Idioma";
 "profile.language.device" = "Como o iPhone";
 "profile.housing" = "Habitação";

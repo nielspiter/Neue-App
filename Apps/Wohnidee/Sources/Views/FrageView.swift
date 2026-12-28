@@ -75,7 +75,7 @@ struct FrageView: View {
     private var priceHint: String {
         let free = core.gate.freeScans
         if let product = core.purchases.yearly {
-            return Self.hint(free: free, price: product.displayPrice, trial: core.purchases.trialDays(for: product))
+            return Self.hint(free: free, price: product.textPrice, trial: core.purchases.trialDays(for: product))
         }
         #if DEBUG
         // Bildschirmfotos: Ohne Antwort von Apple steht der geplante Preis da.

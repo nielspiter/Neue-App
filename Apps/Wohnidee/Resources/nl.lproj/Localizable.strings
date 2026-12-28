@@ -123,7 +123,7 @@
 "plan.after.next" = "Alleen de nafoto ontbreekt nog";
 "plan.finished.list" = "Voltooide ruimtes";
 "plan.empty.d" = "Elke bewaarde ruimte zet hier haar stappen en aankopen neer.";
-"profile.ai.body" = "Er wordt alleen iets verstuurd als u een voorstel vraagt. Kleuren testen en meubels plaatsen gebeurt helemaal op de iPhone.";
+"profile.ai.body" = "Er wordt alleen iets verstuurd als u een voorstel vraagt. Kleuren testen en meubels plaatsen gebeurt helemaal op de iPhone. Zodat dezelfde foto hetzelfde resultaat geeft, blijven de antwoorden van de AI-dienst tot 14 dagen op uw iPhone, ook wat daarin over uw gegevens staat. Daarna verwijdert de app ze zodra u haar weer opent. ‘Alle gegevens verwijderen’ en het intrekken van uw toestemming wissen ze meteen. Deze antwoorden komen niet in de reservekopie van het apparaat.";
 "profile.language" = "Taal";
 "profile.language.device" = "Zoals de iPhone";
 "profile.housing" = "Woonsituatie";

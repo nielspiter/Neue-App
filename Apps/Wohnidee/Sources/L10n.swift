@@ -49,7 +49,8 @@ enum AppLanguage {
         return bundle
     }
 
-    static var locale: Locale { Locale(identifier: current) }
+    /// Zahlen, Preise und Datum wie im Kern: Sprache der Texte, Land nur, wo man sie spricht.
+    static var locale: Locale { TextLanguage.numbers(language: current, device: .current) }
 }
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.

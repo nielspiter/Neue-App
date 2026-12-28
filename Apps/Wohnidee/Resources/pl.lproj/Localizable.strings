@@ -123,7 +123,7 @@
 "plan.after.next" = "Brakuje tylko zdjęcia po";
 "plan.finished.list" = "Gotowe pokoje";
 "plan.empty.d" = "Każdy zapisany pokój dodaje tu swoje kroki i zakupy.";
-"profile.ai.body" = "Dane są wysyłane tylko, gdy poprosisz o propozycję. Próby kolorów i ustawianie mebli działają w całości na iPhonie.";
+"profile.ai.body" = "Dane są wysyłane tylko, gdy poprosisz o propozycję. Próby kolorów i ustawianie mebli działają w całości na iPhonie. Aby to samo zdjęcie dawało ten sam wynik, odpowiedzi usługi AI pozostają na twoim iPhonie do 14 dni, także to, co mówią o twoich danych. Potem aplikacja usuwa je, gdy tylko ponownie ją otworzysz. „Usuń wszystkie dane” i wycofanie zgody usuwają je od razu. Te odpowiedzi nie trafiają do kopii zapasowej urządzenia.";
 "profile.language" = "Język";
 "profile.language.device" = "Jak w iPhonie";
 "profile.housing" = "Sytuacja mieszkaniowa";

@@ -123,7 +123,7 @@
 "plan.after.next" = "Only the after photo is left";
 "plan.finished.list" = "Finished rooms";
 "plan.empty.d" = "Every saved room brings its steps and purchases here.";
-"profile.ai.body" = "Data is only sent when you ask for ideas. Trying colours and arranging furniture happens entirely on the iPhone.";
+"profile.ai.body" = "Data is only sent when you ask for ideas. Trying colours and arranging furniture happens entirely on the iPhone. So that the same photo gives the same result, the AI service’s answers stay on your iPhone for up to 14 days, including what they say about your details. After that, the app deletes them the next time you open it. “Delete all data” and withdrawing your consent remove them immediately. These answers are not included in the device backup.";
 "profile.language" = "Language";
 "profile.language.device" = "Same as iPhone";
 "profile.housing" = "Housing";

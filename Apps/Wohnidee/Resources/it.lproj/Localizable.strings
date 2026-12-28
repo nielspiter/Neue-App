@@ -123,7 +123,7 @@
 "plan.after.next" = "Manca solo la foto dopo";
 "plan.finished.list" = "Stanze finite";
 "plan.empty.d" = "Ogni stanza salvata porta qui i suoi passi e acquisti.";
-"profile.ai.body" = "Si invia qualcosa solo quando chiedi una proposta. Prove di colore e mobili restano sull’iPhone.";
+"profile.ai.body" = "Si invia qualcosa solo quando chiedi una proposta. Prove di colore e mobili restano sull’iPhone. Perché la stessa foto dia lo stesso risultato, le risposte del servizio di IA restano fino a 14 giorni sul tuo iPhone, compreso ciò che dicono delle tue indicazioni. Poi l’app le elimina appena la riapri. «Elimina tutti i dati» e la revoca del consenso le rimuovono subito. Queste risposte non finiscono nel backup del dispositivo.";
 "profile.language" = "Lingua";
 "profile.language.device" = "Come l’iPhone";
 "profile.housing" = "Situazione abitativa";

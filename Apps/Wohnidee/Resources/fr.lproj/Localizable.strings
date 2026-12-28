@@ -123,7 +123,7 @@
 "plan.after.next" = "Il ne manque que la photo après";
 "plan.finished.list" = "Pièces terminées";
 "plan.empty.d" = "Chaque pièce enregistrée ajoute ici ses étapes et achats.";
-"profile.ai.body" = "Rien n’est transmis sans demande de proposition. Les essais de couleur et le placement des meubles restent sur l’iPhone.";
+"profile.ai.body" = "Rien n’est transmis sans demande de proposition. Les essais de couleur et le placement des meubles restent sur l’iPhone. Pour que la même photo donne le même résultat, les réponses du service d’IA restent jusqu’à 14 jours sur votre iPhone, y compris ce qu’elles disent de vos indications. Ensuite, l’app les supprime dès que vous l’ouvrez de nouveau. « Supprimer toutes les données » et le retrait de votre accord les effacent immédiatement. Ces réponses ne sont pas incluses dans la sauvegarde de l’appareil.";
 "profile.language" = "Langue";
 "profile.language.device" = "Comme l’iPhone";
 "profile.housing" = "Situation de logement";
