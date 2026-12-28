@@ -631,6 +631,8 @@ extension DocStore {
     func readText(of id: UUID) async {
         guard let doc = docs.first(where: { $0.id == id }), let pdf = PDFDocument(url: pdfURL(for: doc)) else { return }
         let reading = await TextRecognizer.read(pdf: pdf)
+        // Inzwischen andere Seiten: Dieser Text gehört zur alten Fassung.
+        guard docs.first(where: { $0.id == id })?.revision == doc.revision else { return }
         applyText(reading.texts, unsure: reading.unsure, to: id)
     }
 

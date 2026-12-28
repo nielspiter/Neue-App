@@ -34,6 +34,8 @@ struct PageOrderView: View {
         let image: UIImage
         /// Erste gelesene Zeile, für VoiceOver.
         var line = ""
+        /// Vierteldrehungen im Uhrzeigersinn („Seiten bearbeiten“); `image` ist schon so gedreht.
+        var turns = 0
 
         func spoken(_ number: Int) -> String { line.isEmpty ? T("order.page", number) : T("order.page", number) + ", " + line }
     }
@@ -111,6 +113,9 @@ private struct PageOrderRow: View {
     let page: PageOrderView.Page
     let number: Int
     let onMove: (Int) -> Void
+    /// Drehen und Entfernen gibt es nur bei „Seiten bearbeiten“.
+    var onTurn: (() -> Void)?
+    var onRemove: (() -> Void)?
 
     var body: some View {
         HStack(spacing: PageOrderList.gap) {
@@ -118,12 +123,27 @@ private struct PageOrderRow: View {
             Text(T("order.page", number)).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
+            if let onTurn { tool("rotate.right", T("pages.turn"), onTurn) }
+            if let onRemove { tool("trash", T("pages.remove"), onRemove) }
         }
         .padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(page.spoken(number))
         .accessibilityAction(named: T("order.up")) { onMove(-1) }
         .accessibilityAction(named: T("order.down")) { onMove(1) }
+        .accessibilityActions {
+            if let onTurn { Button(T("pages.turn"), action: onTurn) }
+            if let onRemove { Button(T("pages.remove"), action: onRemove) }
+        }
+    }
+
+    private func tool(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 19, weight: .medium)).foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 
@@ -135,6 +155,8 @@ struct PageOrderList: UIViewRepresentable {
     static let thumb = CGSize(width: 60, height: 85)
 
     @Binding var pages: [PageOrderView.Page]
+    var onTurn: ((Int) -> Void)?
+    var onRemove: ((Int) -> Void)?
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -189,11 +211,11 @@ struct PageOrderList: UIViewRepresentable {
         /// Reihenfolge und Nummern wie in `pages`.
         func show() {
             guard let source else { return }
-            let ids = parent.pages.map(\.id), isNew = source.snapshot().numberOfItems == 0
+            let ids = parent.pages.map(\.id), shown = Set(source.snapshot().itemIdentifiers), isNew = shown.isEmpty
             var snapshot = NSDiffableDataSourceSnapshot<Int, Int>()
             snapshot.appendSections([0])
             snapshot.appendItems(ids)
-            if !isNew { snapshot.reconfigureItems(ids) }
+            snapshot.reconfigureItems(ids.filter(shown.contains))
             source.apply(snapshot, animatingDifferences: !isNew)
         }
 
@@ -203,10 +225,14 @@ struct PageOrderList: UIViewRepresentable {
 
         private func fill(_ cell: UICollectionViewListCell, _ id: Int) {
             guard let i = parent.pages.firstIndex(where: { $0.id == id }) else { return }
-            let row = PageOrderRow(page: parent.pages[i], number: i + 1) { [weak self] step in
+            let onMove: (Int) -> Void = { [weak self] step in
                 guard let self else { return }
                 self.parent.pages = PageOrderView.moved(self.parent.pages, id, by: step)
             }
+            let turn: (() -> Void)? = parent.onTurn.map { action in { action(id) } }
+            // Eine Seite bleibt immer: Ein Papier ohne Seiten gibt es nicht.
+            let remove: (() -> Void)? = parent.pages.count > 1 ? parent.onRemove.map { action in { action(id) } } : nil
+            let row = PageOrderRow(page: parent.pages[i], number: i + 1, onMove: onMove, onTurn: turn, onRemove: remove)
             cell.contentConfiguration = UIHostingConfiguration { row.dynamicTypeSize(...Typo.largest) }.margins(.all, 0)
             var ground = UIBackgroundConfiguration.clear()
             ground.backgroundColor = UIColor(Palette.paper)
@@ -234,7 +260,7 @@ private struct PageThumb: View {
         }
         .frame(width: Self.box.width, height: Self.box.height)
         .accessibilityHidden(true)
-        .task {
+        .task(id: ObjectIdentifier(image)) {
             let scale = 3 * min(Self.box.width / max(image.size.width, 1), Self.box.height / max(image.size.height, 1))
             let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
             small = await image.byPreparingThumbnail(ofSize: size) ?? image

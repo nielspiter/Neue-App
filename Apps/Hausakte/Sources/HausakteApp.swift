@@ -31,6 +31,7 @@ struct HausakteApp: App {
                 .environment(\.locale, AppLang.locale)
                 .dynamicTypeSize(...Typo.largest)
                 .id(language)
+                .onOpenURL { nav.receive($0) }
         }
     }
 }
@@ -132,6 +133,18 @@ final class AppNav {
     var expected: DocKind?
     /// Mappe, aus der heraus gescannt wird („Weiteres Papier hinzufügen“). Gilt wie `expected` nur ohne Hinweis im Text.
     var hint: Folder?
+
+    /// Dateien aus „Teilen“ oder „Öffnen mit“, die noch auf das Ablegen warten (`RootView` nimmt eine nach der anderen).
+    var incoming: [URL] = []
+    /// „Seiten bearbeiten“ ist offen: Eine ankommende Datei darf die Änderungen dort nicht wegwerfen.
+    var isEditingPages = false
+
+    /// Eine Datei aus einer anderen App. Ein offenes Papier macht Platz für die Ablegen-Seite.
+    func receive(_ url: URL) {
+        guard url.isFileURL, !incoming.contains(url) else { return }
+        incoming.append(url)
+        if !isEditingPages { openDoc = nil }
+    }
 
     /// „Scannen“ an der Lücke in einer Mappe.
     func scanMissing(_ kind: DocKind) {

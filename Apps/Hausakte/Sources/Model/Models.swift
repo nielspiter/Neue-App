@@ -185,6 +185,14 @@ struct Deadline: Codable, Hashable, Sendable {
         self.reckoning = reckoning
     }
 
+    /// Die Seite mit der Textstelle gibt es nicht mehr: Das Datum bleibt, gilt aber wie selbst eingetragen.
+    mutating func loseQuote() {
+        quote = nil
+        page = nil
+        line = nil
+        certainty = .manual
+    }
+
     /// Gewünschter Tag der Erinnerung (9 Uhr). Liegt er schon zurück, holt `ReminderPlanner` sie am nächsten Tag nach.
     func reminderDate(calendar: Calendar = .current) -> Date {
         let day = calendar.date(byAdding: .day, value: -leadDays, to: calendar.startOfDay(for: date)) ?? date
@@ -299,6 +307,17 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
     var openFields: [OpenField]?
     /// Der Nutzer hat gesagt, dass dieses Papier keine Frist hat (z. B. unbefristeter Mietvertrag): nicht weiter nachfragen.
     var noDeadline: Bool?
+    /// Zählt die Fassungen der PDF nach „Seiten bearbeiten“; `nil` = wie abgelegt. Jede Fassung ist eine eigene Datei.
+    var revision: Int?
+    /// Die Fassung vor der letzten Änderung der Seiten. Sie bleibt liegen, bis der Nutzer sie löscht oder erneut ändert.
+    var previous: Version?
+
+    struct Version: Codable, Hashable, Sendable {
+        var revision: Int?
+        var pageCount: Int
+        var pageTexts: [String]
+        var deadline: Deadline?
+    }
 
     enum OpenField: String, Codable, CaseIterable, Sendable { case title, kind, folder, person, deadline }
 
@@ -324,7 +343,13 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
         noDeadline = new == nil ? true : nil
     }
 
-    var fileName: String { id.uuidString + ".pdf" }
+    var fileName: String { Self.fileName(id, revision) }
+
+    /// „<Kennung>.pdf“, nach „Seiten bearbeiten“ „<Kennung>.r1.pdf“ und so fort.
+    static func fileName(_ id: UUID, _ revision: Int?) -> String { id.uuidString + (revision.map { ".r\($0)" } ?? "") + ".pdf" }
+
+    /// Diese Fassung, wie sie jetzt ist.
+    var version: Version { Version(revision: revision, pageCount: pageCount, pageTexts: pageTexts, deadline: deadline) }
 
     /// Text noch nicht gelesen (App vor dem Ende der Erkennung beendet)? Dann wird das beim Start nachgeholt.
     var needsText: Bool { openFields != nil || pageTexts.isEmpty }

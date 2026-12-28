@@ -407,3 +407,17 @@
 "store.unopened" = "%d PDF n’ont pas pu être ouverts. Les fichiers restent sur l’iPhone.";
 "store.unopened.one" = "%d PDF n’a pas pu être ouvert. Le fichier reste sur l’iPhone.";
 "store.unopened.few" = "%d PDF n’ont pas pu être ouverts. Les fichiers restent sur l’iPhone.";
+/* Seiten bearbeiten, Ausweis auf einem Blatt */
+"pages.edit" = "Modifier les pages";
+"pages.add" = "Ajouter une page";
+"pages.turn" = "Faire pivoter la page";
+"pages.remove" = "Retirer la page";
+"pages.failed" = "Cela n’a pas fonctionné. Le document est inchangé. Le stockage de l’iPhone est-il plein ?";
+"pages.discard.title" = "Abandonner les modifications ?";
+"pages.discard.body" = "Le document reste tel qu’il était.";
+"pages.previous" = "Version précédente";
+"pages.previous.body" = "Les pages d’avant votre dernière modification sont encore sur cet iPhone. La restauration échange les deux versions.";
+"pages.restore" = "Restaurer";
+"pages.previous.delete" = "Supprimer définitivement";
+"doc.oneSheet" = "Recto et verso sur une feuille A4";
+"doc.oneSheet.failed" = "Aucune carte n’est clairement reconnaissable sur ces pages. Scannez uniquement la carte, recto et verso, sans bordure.";

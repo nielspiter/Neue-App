@@ -407,3 +407,17 @@
 "store.unopened" = "%d PDFs ließen sich nicht öffnen. Die Dateien bleiben auf dem iPhone.";
 "store.unopened.one" = "%d PDF ließ sich nicht öffnen. Die Datei bleibt auf dem iPhone.";
 "store.unopened.few" = "%d PDFs ließen sich nicht öffnen. Die Dateien bleiben auf dem iPhone.";
+/* Seiten bearbeiten, Ausweis auf einem Blatt */
+"pages.edit" = "Seiten bearbeiten";
+"pages.add" = "Seite hinzufügen";
+"pages.turn" = "Seite drehen";
+"pages.remove" = "Seite entfernen";
+"pages.failed" = "Das hat nicht geklappt. Das Papier ist unverändert. Ist der iPhone-Speicher voll?";
+"pages.discard.title" = "Änderungen verwerfen?";
+"pages.discard.body" = "Das Papier bleibt, wie es war.";
+"pages.previous" = "Vorherige Fassung";
+"pages.previous.body" = "Die Seiten vor der letzten Änderung liegen noch auf diesem iPhone. Beim Zurückholen werden die beiden Fassungen getauscht.";
+"pages.restore" = "Zurückholen";
+"pages.previous.delete" = "Endgültig löschen";
+"doc.oneSheet" = "Beide Seiten auf einem A4-Blatt";
+"doc.oneSheet.failed" = "Auf den Seiten ist keine Karte klar zu erkennen. Scannen Sie nur die Karte, vorne und hinten, ohne Rand.";

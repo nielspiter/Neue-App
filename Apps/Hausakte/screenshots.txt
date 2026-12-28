@@ -54,6 +54,8 @@ light
 59-seiten-verloren -shotStage 2 -shotReady YES -seedDemo YES -shotScreen verloren
 60-it-abgelegt -shotStage 2 -shotReady YES -seedDemo YES -shotScreen abgelegt -shotReminders YES -app.language it
 61-es-fristen -shotStage 2 -shotReady YES -seedDemo YES -startTab deadlines -app.language es
+64-seiten -shotStage 2 -shotReady YES -seedDemo YES -shotScreen seiten
+65-seiten-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -shotScreen seiten -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 45-akte-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotReminders YES
 46-ablegen-dunkel -shotStage 2 -shotReady YES -seedDemo YES -shotScreen ablegen -shotReminders YES

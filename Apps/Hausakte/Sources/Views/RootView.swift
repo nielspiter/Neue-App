@@ -59,6 +59,8 @@ struct RootView: View {
     @State private var expected: DocKind?
     /// Mappe, in die das nächste Papier soll, wenn sein Text nichts verrät.
     @State private var hint: Folder?
+    /// Die Bezahlseite steht da, weil eine geteilte Datei über die Gratis-Grenze ginge.
+    @State private var isIncomingBlocked = false
     @State private var wasInBackground = false
     /// Zeitzone beim letzten Lesen: Fristen sind Kalendertage und werden für die neue Zone neu gelesen.
     @State private var zone = TimeZone.current.identifier
@@ -96,7 +98,9 @@ struct RootView: View {
             .onChange(of: store.isUnreadable) { _, isUnreadable in if !isUnreadable { offerPending() } }
             .onChange(of: notice) { _, notice in if notice == nil { offerPending() } }
             .onChange(of: lost?.id) { _, id in if id == nil { offerPending() } }
-            .onChange(of: core.isPaywallPresented) { _, isOpen in if !isOpen { offerPending() } }
+            .onChange(of: core.isPaywallPresented) { _, isOpen in if !isOpen { paywallClosed() } }
+            .onChange(of: nav.incoming) { _, files in if !files.isEmpty { offerPending() } }
+            .onChange(of: guardian.isLocked) { _, isLocked in if !isLocked, !nav.incoming.isEmpty { offerPending() } }
             .onChange(of: showPicker) { _, isOpen in if !isOpen { offerAfterPicking() } }
             .onChange(of: showFiles) { _, isOpen in if !isOpen { offerAfterPicking() } }
     }
@@ -172,12 +176,42 @@ struct RootView: View {
     /// Nichts anderes ist offen.
     private var isFree: Bool {
         scanned == nil && lost == nil && notice == nil && nav.openDoc == nil && !isLoadingPhotos && !scanNext && !scanAgain
-            && !showCamera && !showPicker && !showFiles && !core.isPaywallPresented
+            && !showCamera && !showPicker && !showFiles && !core.isPaywallPresented && !core.wantsImmediateScan
     }
 
-    /// Papiere, deren Ablegen unterbrochen wurde, eines nach dem anderen wieder zeigen.
+    /// Eine geteilte Datei: derselbe Weg wie „PDF oder Bild aus „Dateien““, mit derselben Gratis-Grenze.
+    private func takeIncoming(_ url: URL) {
+        guard mayAdd() else {
+            isIncomingBlocked = true
+            return
+        }
+        nav.incoming.removeAll { $0 == url }
+        intake.replacing = nil
+        expected = nil
+        hint = nil
+        importFile(url) { Incoming.remove(url) }
+    }
+
+    /// Ohne Kauf bleibt die geteilte Datei draußen; das Original liegt weiter in der anderen App.
+    private func paywallClosed() {
+        if isIncomingBlocked {
+            isIncomingBlocked = false
+            if !store.canAdd(hasAccess: core.purchases.hasAccess) {
+                nav.incoming.forEach { Incoming.remove($0) }
+                nav.incoming = []
+            }
+        }
+        offerPending()
+    }
+
+    /// Geteilte Dateien, dann Papiere, deren Ablegen unterbrochen wurde, eines nach dem anderen zeigen.
     private func offerPending() {
         guard !AppClock.isDemo, isFree, !store.isUnreadable else { return }
+        if let url = nav.incoming.first {
+            // Erst entsperren, dann einlesen.
+            if !guardian.isLocked { takeIncoming(url) }
+            return
+        }
         Task {
             let found = await Recovery.offer(in: store)
             guard isFree else { return }
@@ -212,6 +246,8 @@ struct RootView: View {
         if phase == .background {
             wasInBackground = true
             if lockEnabled { guardian.lock() }
+            // Kopien, bei denen die App vor dem Einlesen endete.
+            if nav.incoming.isEmpty { Incoming.clear() }
         }
         if phase == .active, wasInBackground {
             wasInBackground = false
@@ -367,19 +403,22 @@ struct RootView: View {
         }
     }
 
-    private func importFile(_ url: URL) {
+    /// `done`: Die Seiten sind gesichert oder die Datei ist nicht zu gebrauchen.
+    private func importFile(_ url: URL, done: (() -> Void)? = nil) {
         do {
-            receive(ScannedPages(source: try PageSource.read(url)))
+            receive(ScannedPages(source: try PageSource.read(url)), done: done)
         } catch PageSource.ReadError.locked {
             notice = .locked
+            done?()
         } catch {
             notice = .unreadable
+            done?()
         }
     }
 
     /// Seiten zuerst sichern, dann den Laufzettel öffnen.
-    private func receive(_ pages: ScannedPages) {
-        intake.secure(pages.source, id: pages.id, store: store)
+    private func receive(_ pages: ScannedPages, done: (() -> Void)? = nil) {
+        intake.secure(pages.source, id: pages.id, store: store, done: done)
         scanned = pages
     }
 
@@ -395,9 +434,10 @@ struct RootView: View {
             showForPhoto(defaults.string(forKey: "shotScreen"))
         }
         #endif
+        // Vor dem Anbieten: Eine geteilte Datei wartet, bis entsperrt ist.
+        guardian.start(enabled: lockEnabled)
         offerPending()
         nav.refreshDay()
-        guardian.start(enabled: lockEnabled)
         // Reste vom letzten Teilen (App dabei beendet) entfernen.
         if scanned == nil, defaults.string(forKey: "shotScreen") != "export" { Cleanup.sharedCopies() }
         replan()
@@ -414,7 +454,7 @@ struct RootView: View {
     /// Beispiel-Akte.
     private func showForPhoto(_ name: String?) {
         switch name {
-        case "papier": nav.openDoc = store.upcoming(from: AppClock.now).first
+        case "papier", "seiten": nav.openDoc = store.upcoming(from: AppClock.now).first
         case "ablegen", "abgelegt", "name": scanned = ScannedPages(source: .images([DemoPaper.scan(.liability)]))
         case "reihenfolge":
             let kinds: [DemoPaper.Kind] = [.lease, .handover, .liability]

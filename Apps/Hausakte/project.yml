@@ -44,6 +44,17 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Die Kamera fotografiert Ihre Papiere ab. Die Bilder werden auf diesem iPhone gespeichert."
         NSFaceIDUsageDescription: "Mit Face ID sperren Sie Ihre Akte, damit niemand sonst Ihre Papiere sieht."
+        # „Teilen“ und „Öffnen mit“ aus Mail und Dateien: iOS legt eine Kopie in Documents/Inbox, das Original bleibt, wo es ist.
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: PDF
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.adobe.pdf]
+          - CFBundleTypeName: Bild
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.jpeg, public.png, public.heic, public.tiff]
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

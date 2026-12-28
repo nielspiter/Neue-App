@@ -407,3 +407,17 @@
 "store.unopened" = "Non è stato possibile aprire %d PDF. I file restano sull’iPhone.";
 "store.unopened.one" = "Non è stato possibile aprire %d PDF. Il file resta sull’iPhone.";
 "store.unopened.few" = "Non è stato possibile aprire %d PDF. I file restano sull’iPhone.";
+/* Seiten bearbeiten, Ausweis auf einem Blatt */
+"pages.edit" = "Modifica pagine";
+"pages.add" = "Aggiungi pagina";
+"pages.turn" = "Ruota pagina";
+"pages.remove" = "Rimuovi pagina";
+"pages.failed" = "Non ha funzionato. Il documento è invariato. Lo spazio dell’iPhone è pieno?";
+"pages.discard.title" = "Scartare le modifiche?";
+"pages.discard.body" = "Il documento resta com’era.";
+"pages.previous" = "Versione precedente";
+"pages.previous.body" = "Le pagine precedenti all’ultima modifica sono ancora su questo iPhone. Il ripristino scambia le due versioni.";
+"pages.restore" = "Ripristina";
+"pages.previous.delete" = "Elimina definitivamente";
+"doc.oneSheet" = "Fronte e retro su un foglio A4";
+"doc.oneSheet.failed" = "In queste pagine non si riconosce chiaramente una tessera. Scansioni solo la tessera, fronte e retro, senza bordo.";

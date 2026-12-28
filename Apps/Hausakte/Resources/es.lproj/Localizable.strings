@@ -407,3 +407,17 @@
 "store.unopened" = "No se han podido abrir %d PDF. Los archivos siguen en el iPhone.";
 "store.unopened.one" = "No se ha podido abrir %d PDF. El archivo sigue en el iPhone.";
 "store.unopened.few" = "No se han podido abrir %d PDF. Los archivos siguen en el iPhone.";
+/* Seiten bearbeiten, Ausweis auf einem Blatt */
+"pages.edit" = "Editar páginas";
+"pages.add" = "Añadir página";
+"pages.turn" = "Girar página";
+"pages.remove" = "Quitar página";
+"pages.failed" = "No ha funcionado. El documento sigue igual. ¿Está lleno el almacenamiento del iPhone?";
+"pages.discard.title" = "¿Descartar los cambios?";
+"pages.discard.body" = "El documento queda como estaba.";
+"pages.previous" = "Versión anterior";
+"pages.previous.body" = "Las páginas anteriores al último cambio siguen en este iPhone. Al recuperarlas, se intercambian las dos versiones.";
+"pages.restore" = "Recuperar";
+"pages.previous.delete" = "Eliminar definitivamente";
+"doc.oneSheet" = "Ambas caras en una hoja A4";
+"doc.oneSheet.failed" = "No se reconoce claramente una tarjeta en estas páginas. Escanee solo la tarjeta, por delante y por detrás, sin borde.";

@@ -196,7 +196,7 @@ final class DocStore {
 
     // MARK: Schreiben
 
-    enum StoreError: Error { case unreadable, badPDF }
+    enum StoreError: Error { case unreadable, badPDF, missing }
 
     /// Legt ein Papier ab: PDF schreiben, dann Verzeichnis sichern. Erst wenn beides geklappt hat, steht es in der Akte.
     @discardableResult
@@ -255,9 +255,97 @@ final class DocStore {
             next.trashed = (next.trashed ?? []) + [doc.id]
         }
         guard isGone else { return }
-        try? FileManager.default.removeItem(at: pdfURL(for: doc))
+        removeFiles(of: doc.id)
         // Liegen seine Seiten noch in der Zwischenablage, käme es sonst zurück.
         ScanInbox.queue.async { [inbox] in ScanInbox.clear(doc.id, in: inbox) }
+    }
+
+    // MARK: Seiten ändern
+
+    /// Neue Seiten für ein abgelegtes Papier. Die neue Fassung wird als eigene Datei geschrieben und gilt erst, wenn das Verzeichnis sie nennt.
+    /// Scheitert oder endet etwas davor, bleibt alles, wie es war. Die alte Fassung bleibt als `previous` liegen.
+    /// - Parameters:
+    ///   - origins: je neuer Seite ihre alte Nummer (ab 0), `nil` bei hinzugefügten Seiten.
+    ///   - rereads: Der Text muss neu gelesen werden (neue oder gedrehte Seiten); das macht danach `readText(of:)`.
+    @discardableResult
+    func setPages(of id: UUID, pdf: Data, origins: [Int?], rereads: Bool) throws -> Doc {
+        guard !isUnreadable else { throw StoreError.unreadable }
+        guard let i = index.docs.firstIndex(where: { $0.id == id }) else { throw StoreError.missing }
+        guard !origins.isEmpty, PDFMaker.pageCount(pdf) == origins.count else { throw StoreError.badPDF }
+        let old = index.docs[i]
+        var doc = old
+        doc.pageCount = origins.count
+        if !old.pageTexts.isEmpty {
+            doc.pageTexts = origins.map { origin in
+                guard let origin, old.pageTexts.indices.contains(origin) else { return "" }
+                return old.pageTexts[origin]
+            }
+        }
+        // Die Frist bleibt. Ihre Fundstelle wandert mit der Seite; ist die Seite weg, gibt es keine Stelle mehr zu zeigen.
+        if let page = old.deadline?.page {
+            if let now = origins.firstIndex(of: page - 1) { doc.deadline?.page = now + 1 } else { doc.deadline?.loseQuote() }
+        }
+        // Eine Frist auf den neuen Seiten darf die Erkennung eintragen, wenn noch keine da ist.
+        if rereads, old.openFields == nil { doc.openFields = old.deadline == nil && old.noDeadline != true ? [.deadline] : [] }
+        doc.previous = old.version
+        return try switchVersion(to: doc, pdf: pdf, from: old, at: i)
+    }
+
+    /// Die vorherige Fassung gilt wieder; die jetzige wird zur vorherigen. So lässt sich auch das Zurückholen zurücknehmen.
+    @discardableResult
+    func restorePrevious(of id: UUID) throws -> Doc {
+        guard !isUnreadable else { throw StoreError.unreadable }
+        guard let i = index.docs.firstIndex(where: { $0.id == id }), let before = index.docs[i].previous else { throw StoreError.missing }
+        let old = index.docs[i]
+        let pdf = try Data(contentsOf: root.appendingPathComponent(Doc.fileName(id, before.revision)))
+        guard PDFMaker.pageCount(pdf) == before.pageCount else { throw StoreError.badPDF }
+        var doc = old
+        doc.pageCount = before.pageCount
+        doc.pageTexts = before.pageTexts
+        // Diese Fassung wurde abgelöst, bevor ihr Text gelesen war.
+        if before.pageTexts.contains(""), old.openFields == nil { doc.openFields = [] }
+        if var now = old.deadline {
+            if let then = before.deadline, then.kind == now.kind, DateScan.calendar.isDate(then.date, inSameDayAs: now.date) {
+                // Dieselbe Frist: Die Fundstelle kommt zurück, Haken und Erinnerung bleiben, wie sie jetzt sind.
+                now.quote = then.quote
+                now.page = then.page
+                now.line = then.line
+                if now.certainty == .manual { now.certainty = then.certainty }
+            } else if now.quote != nil {
+                now.loseQuote()
+            }
+            doc.deadline = now
+        }
+        doc.previous = old.version
+        return try switchVersion(to: doc, pdf: pdf, from: old, at: i)
+    }
+
+    /// Die vorherige Fassung endgültig löschen.
+    func dropPrevious(of id: UUID) {
+        guard let doc = index.docs.first(where: { $0.id == id }), let before = doc.previous else { return }
+        let isDone = change { next in
+            if let i = next.docs.firstIndex(where: { $0.id == id }) { next.docs[i].previous = nil }
+        }
+        if isDone { try? FileManager.default.removeItem(at: root.appendingPathComponent(Doc.fileName(id, before.revision))) }
+    }
+
+    /// Erst die Datei, dann das Verzeichnis, dann erst weg mit der vorletzten Fassung.
+    private func switchVersion(to new: Doc, pdf: Data, from old: Doc, at i: Int) throws -> Doc {
+        var doc = new
+        doc.revision = (files(of: old.id).compactMap { $0.revision }.max() ?? 0) + 1
+        let url = pdfURL(for: doc)
+        try pdf.write(to: url, options: [.atomic, .completeFileProtection])
+        var next = pruned(index)
+        next.docs[i] = doc
+        do {
+            try write(next)
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
+        index = next
+        if let last = old.previous { try? FileManager.default.removeItem(at: root.appendingPathComponent(Doc.fileName(old.id, last.revision))) }
+        return doc
     }
 
     /// PDFs ohne Eintrag: Die App endete zwischen dem Schreiben der PDF und dem Verzeichnis. Sie erscheinen wieder zum Ablegen (`Recovery`).
@@ -271,13 +359,13 @@ final class DocStore {
     /// Der Nutzer hat ein solches Papier verworfen. Abgelegte Papiere rührt das nicht an.
     func dropOrphan(_ id: UUID) {
         guard orphans.contains(id) else { return }
-        try? FileManager.default.removeItem(at: pdfURL(id))
+        removeFiles(of: id)
     }
 
     /// Gelöschte, deren PDF wirklich weg ist, muss sich das Verzeichnis nicht mehr merken.
     private func pruned(_ index: ArchiveIndex) -> ArchiveIndex {
         var out = index
-        let left = (index.trashed ?? []).filter { FileManager.default.fileExists(atPath: pdfURL($0).path) }
+        let left = (index.trashed ?? []).filter { !files(of: $0).isEmpty }
         out.trashed = left.isEmpty ? nil : left
         return out
     }
@@ -359,7 +447,8 @@ final class DocStore {
             isUnreadable = false
             // Gelöscht, aber die PDF blieb liegen. Was in der Akte steht, behält seine PDF immer.
             let filed = Set(index.docs.map(\.id))
-            for id in index.trashed ?? [] where !filed.contains(id) { try? FileManager.default.removeItem(at: pdfURL(id)) }
+            for id in index.trashed ?? [] where !filed.contains(id) { removeFiles(of: id) }
+            removeStrayVersions()
         } catch {
             isUnreadable = true
             try? backUpIndex()
@@ -375,8 +464,48 @@ final class DocStore {
 
     /// Alle PDF-Dateien der Ablage (Name = Kennung des Papiers).
     private var storedPDFs: [UUID] {
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
-        return files.filter { $0.hasSuffix(".pdf") }.compactMap { UUID(uuidString: String($0.dropLast(4))) }
+        Set(fileNames.compactMap { Self.parse($0)?.id }).sorted { $0.uuidString < $1.uuidString }
+    }
+
+    /// „<Kennung>.pdf“ oder „<Kennung>.r3.pdf“ → Kennung und Fassung; `nil` bei allem anderen.
+    static func parse(_ name: String) -> (id: UUID, revision: Int?)? {
+        let parts = name.components(separatedBy: ".")
+        guard parts.last == "pdf", let id = UUID(uuidString: parts[0]) else { return nil }
+        if parts.count == 2 { return (id, nil) }
+        guard parts.count == 3, parts[1].hasPrefix("r"), let n = Int(parts[1].dropFirst()) else { return nil }
+        return (id, n)
+    }
+
+    /// Alle Dateien eines Papiers: jede Fassung seiner PDF, die älteste zuerst.
+    private func files(of id: UUID) -> [(name: String, revision: Int?)] {
+        var out: [(name: String, revision: Int?)] = []
+        for name in fileNames {
+            guard name.hasPrefix(id.uuidString), let found = Self.parse(name) else { continue }
+            out.append((name: name, revision: found.revision))
+        }
+        return out.sorted { ($0.revision ?? 0) < ($1.revision ?? 0) }
+    }
+
+    private var fileNames: [String] { (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? [] }
+
+    private func removeFiles(of id: UUID) {
+        for file in files(of: id) { try? FileManager.default.removeItem(at: root.appendingPathComponent(file.name)) }
+    }
+
+    /// Fassungen, die das Verzeichnis nicht kennt: Die App endete beim Ändern der Seiten. Die gültige und die vorherige bleiben immer.
+    private func removeStrayVersions() {
+        let names = Set(fileNames)
+        var kept: [UUID: Set<String>] = [:]
+        // Fehlt die gültige Datei, wird nichts gelöscht: Eine andere Fassung ist dann vielleicht das einzige Exemplar.
+        for doc in index.docs where names.contains(doc.fileName) {
+            var own: Set<String> = [doc.fileName]
+            if let before = doc.previous { own.insert(Doc.fileName(doc.id, before.revision)) }
+            kept[doc.id] = own
+        }
+        for name in names {
+            guard let id = Self.parse(name)?.id, let own = kept[id], !own.contains(name) else { continue }
+            try? FileManager.default.removeItem(at: root.appendingPathComponent(name))
+        }
     }
 
     /// Verzeichnis aus den vorhandenen PDFs neu anlegen (nur auf Wunsch, wenn es unlesbar bleibt). Text, Art, Mappe
@@ -388,15 +517,18 @@ final class DocStore {
         var next = ArchiveIndex()
         var skipped = 0
         for id in storedPDFs {
-            let url = pdfURL(id)
+            // Die jüngste Fassung ist immer die gültige (`setPages`, `restorePrevious`).
+            let revision = files(of: id).last?.revision
+            let url = root.appendingPathComponent(Doc.fileName(id, revision))
             guard let pdf = PDFDocument(url: url), pdf.pageCount > 0 else {
                 skipped += 1
                 continue
             }
             let created = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.creationDate] as? Date
-            next.docs.append(Doc(id: id, title: DocKind.other.title, kind: .other, folder: .home, created: created ?? .now,
-                                 pageCount: pdf.pageCount, pageTexts: [], serial: next.docs.count + 1,
-                                 openFields: Doc.OpenField.allCases))
+            var doc = Doc(id: id, title: DocKind.other.title, kind: .other, folder: .home, created: created ?? .now,
+                          pageCount: pdf.pageCount, pageTexts: [], serial: next.docs.count + 1, openFields: Doc.OpenField.allCases)
+            doc.revision = revision
+            next.docs.append(doc)
         }
         try ensureRoot()
         isUnreadable = false

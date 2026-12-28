@@ -407,3 +407,17 @@
 "store.unopened" = "%d PDFs could not be opened. The files stay on your iPhone.";
 "store.unopened.one" = "%d PDF could not be opened. The file stays on your iPhone.";
 "store.unopened.few" = "%d PDFs could not be opened. The files stay on your iPhone.";
+/* Seiten bearbeiten, Ausweis auf einem Blatt */
+"pages.edit" = "Edit pages";
+"pages.add" = "Add page";
+"pages.turn" = "Rotate page";
+"pages.remove" = "Remove page";
+"pages.failed" = "That didn’t work. The document is unchanged. Is your iPhone storage full?";
+"pages.discard.title" = "Discard changes?";
+"pages.discard.body" = "The document stays as it was.";
+"pages.previous" = "Previous version";
+"pages.previous.body" = "The pages from before your last change are still on this iPhone. Restoring swaps the two versions.";
+"pages.restore" = "Restore";
+"pages.previous.delete" = "Delete permanently";
+"doc.oneSheet" = "Both sides on one A4 sheet";
+"doc.oneSheet.failed" = "No card can be clearly made out on these pages. Scan just the card, front and back, without a border.";

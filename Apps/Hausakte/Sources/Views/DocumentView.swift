@@ -21,6 +21,10 @@ struct DocumentView: View {
     @State private var showPDF = false
     @State private var shared: SharedFile?
     @State private var shareFailed = false
+    @State private var editPages = false
+    @State private var showPrevious = false
+    @State private var restoreFailed = false
+    @State private var cardFailed = false
     /// Gemessen: der sichtbare Raum über dem Hauptknopf, der Titel und der Block mit der Frist.
     @State private var room: CGFloat = 0
     @State private var headHeight: CGFloat = 0
@@ -49,6 +53,7 @@ struct DocumentView: View {
         }
         .sheet(item: $shared, onDismiss: PaperShare.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
         .alert(T("me.export.failed"), isPresented: $shareFailed) { Button(T("common.close"), role: .cancel) {} }
+        .modifier(PageVersions(docID: docID, editPages: $editPages, showPrevious: $showPrevious, restoreFailed: $restoreFailed, cardFailed: $cardFailed))
         .alert(T("doc.deleteConfirm"), isPresented: $confirmDelete) {
             Button(T("doc.delete"), role: .destructive) {
                 if let doc { store.delete(doc) }
@@ -97,6 +102,19 @@ struct DocumentView: View {
             shared = SharedFile(url: try PaperShare.copy(doc, from: store.pdfURL(for: doc)))
         } catch {
             shareFailed = true
+        }
+    }
+
+    /// Vorder- und Rückseite in Originalgröße auf einem Blatt teilen. Das Papier selbst bleibt, wie es ist.
+    private func shareCard(_ doc: Doc) {
+        let url = store.pdfURL(for: doc), title = doc.title
+        Task {
+            let pdf = await Task.detached(priority: .userInitiated) { PDFDocument(url: url).flatMap { CardSheet.pdf(from: $0) } }.value
+            guard let pdf else {
+                cardFailed = true
+                return
+            }
+            do { shared = SharedFile(url: try PaperShare.write(pdf, title: title)) } catch { shareFailed = true }
         }
     }
 
@@ -292,6 +310,13 @@ struct DocumentView: View {
             } label: { ValueRow(label: T("filing.person"), value: store.person(doc.personID)?.name ?? T("person.household")) }
             ValueRow(label: T("doc.reference"), value: doc.reference, isLink: false)
             ValueRow(label: T("export.filed"), value: doc.created.numeric, isLink: false)
+            if [.idCard, .driverLicense].contains(doc.kind), doc.pageCount == 2 {
+                Button { shareCard(doc) } label: { ValueRow(title: T("doc.oneSheet")) }.accessibilityIdentifier("oneSheet")
+            }
+            Button { editPages = true } label: { ValueRow(title: T("pages.edit")) }.accessibilityIdentifier("editPages")
+            if doc.previous != nil {
+                Button { showPrevious = true } label: { ValueRow(title: T("pages.previous")) }.accessibilityIdentifier("previousPages")
+            }
             Button { newTitle = doc.title; renaming = true } label: { ValueRow(title: T("doc.rename")) }
             Button {
                 reading = true
@@ -328,6 +353,44 @@ struct DocumentView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Seiten bearbeiten und die Fassung davor zurückholen oder löschen.
+private struct PageVersions: ViewModifier {
+    let docID: UUID
+    @Binding var editPages: Bool
+    @Binding var showPrevious: Bool
+    @Binding var restoreFailed: Bool
+    @Binding var cardFailed: Bool
+    @Environment(DocStore.self) private var store
+    @Environment(AppNav.self) private var nav
+
+    func body(content: Content) -> some View {
+        content
+            .fullScreenCover(isPresented: $editPages) {
+                PageEditView(docID: docID).environment(store).environment(nav).dynamicTypeSize(...Typo.largest)
+            }
+            .alert(T("pages.previous"), isPresented: $showPrevious) {
+                Button(T("pages.restore")) {
+                    do {
+                        let back = try store.restorePrevious(of: docID)
+                        if back.needsText { Task { [store, docID] in await store.readText(of: docID) } }
+                    } catch {
+                        restoreFailed = true
+                    }
+                }
+                Button(T("pages.previous.delete"), role: .destructive) { store.dropPrevious(of: docID) }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("pages.previous.body"))
+            }
+            .alert(T("pages.failed"), isPresented: $restoreFailed) { Button(T("common.close"), role: .cancel) {} }
+            .alert(T("doc.oneSheet.failed"), isPresented: $cardFailed) { Button(T("common.close"), role: .cancel) {} }
+            .onAppear {
+                // Nur für Bildschirmfotos der CI.
+                if AppClock.isDemo, UserDefaults.standard.string(forKey: "shotScreen") == "seiten" { editPages = true }
+            }
     }
 }
 

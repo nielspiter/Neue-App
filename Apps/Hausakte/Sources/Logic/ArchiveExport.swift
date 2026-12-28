@@ -101,11 +101,20 @@ enum PaperShare {
     }
 
     static func copy(_ doc: Doc, from pdf: URL) throws -> URL {
+        try make(doc.title) { try FileManager.default.copyItem(at: pdf, to: $0) }
+    }
+
+    /// Eine eigens gezeichnete PDF, z. B. beide Seiten eines Ausweises auf einem Blatt.
+    static func write(_ pdf: Data, title: String) throws -> URL {
+        try make(title) { try pdf.write(to: $0, options: .atomic) }
+    }
+
+    private static func make(_ title: String, _ fill: (URL) throws -> Void) throws -> URL {
         clear()
         let fm = FileManager.default
         try fm.createDirectory(at: workDirectory, withIntermediateDirectories: true)
-        let target = workDirectory.appendingPathComponent(fileName(doc.title))
-        try fm.copyItem(at: pdf, to: target)
+        let target = workDirectory.appendingPathComponent(fileName(title))
+        try fill(target)
         try? fm.setAttributes([.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: target.path)
         return target
     }
@@ -133,6 +142,7 @@ enum Cleanup {
         let gone = store.wipe()
         sharedCopies()
         ScanInbox.clear(in: inbox)
+        Incoming.clear()
         PageThumbs.clear()
         QuoteLocator.clear()
         await ReminderPlanner.forgetAll(center: center, defaults: defaults)

@@ -407,3 +407,17 @@
 "store.unopened" = "Nie udało się otworzyć %d plików PDF. Pliki pozostają na iPhonie.";
 "store.unopened.one" = "Nie udało się otworzyć %d pliku PDF. Plik pozostaje na iPhonie.";
 "store.unopened.few" = "Nie udało się otworzyć %d plików PDF. Pliki pozostają na iPhonie.";
+/* Seiten bearbeiten, Ausweis auf einem Blatt */
+"pages.edit" = "Edytuj strony";
+"pages.add" = "Dodaj stronę";
+"pages.turn" = "Obróć stronę";
+"pages.remove" = "Usuń stronę";
+"pages.failed" = "Nie udało się. Dokument pozostał bez zmian. Czy pamięć iPhone’a jest pełna?";
+"pages.discard.title" = "Odrzucić zmiany?";
+"pages.discard.body" = "Dokument pozostanie taki, jaki był.";
+"pages.previous" = "Poprzednia wersja";
+"pages.previous.body" = "Strony sprzed ostatniej zmiany są nadal na tym iPhonie. Przywrócenie zamienia obie wersje miejscami.";
+"pages.restore" = "Przywróć";
+"pages.previous.delete" = "Usuń na stałe";
+"doc.oneSheet" = "Obie strony na jednej kartce A4";
+"doc.oneSheet.failed" = "Na tych stronach nie widać wyraźnie karty. Zeskanuj samą kartę, przód i tył, bez marginesu.";

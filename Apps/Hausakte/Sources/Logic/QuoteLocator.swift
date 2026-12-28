@@ -777,7 +777,7 @@ enum PaperHead {
     }
 
     /// Kasten um alles, was dunkler ist als `limit`; einzelne Staubkörner zählen nicht.
-    private static func box(_ gray: [UInt8], cols: Int, rows: Range<Int>, darkerThan limit: UInt8) -> CGRect? {
+    static func box(_ gray: [UInt8], cols: Int, rows: Range<Int>, darkerThan limit: UInt8) -> CGRect? {
         var perColumn = [Int](repeating: 0, count: cols)
         var top: Int?, bottom = 0
         for y in rows {
