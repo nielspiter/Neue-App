@@ -4,11 +4,13 @@
 - **Unsicherheit in Textform steht an einer Stelle** (`Sources/Doubt.swift`): „[?]“ hinter jedem offenen Wort, „[unleserlich]“ für Lücken, dazu eine
   Zeile Erklärung. Kopie, Teilen, PDF und „Liste kopieren“ nutzen sie; unter einer Übersetzung stehen die unsicheren Wörter ebenso.
   Der Wächter-Test (`Tests/DoubtTests.swift`) prüft das mit Zufallstexten. Neue Ausfuhren immer über `written` und `writtenTranslation`.
-- **Spalten:** Jede Zeile hat `left` und `right` (Rezept Fassung 3). Ohne Lage werden Wörter nur markiert, wenn sie sicher passen (`WordLayout.find`).
+- **Spalten:** Jede Zeile hat `left` und `right` (Rezept Fassung 3). Die Werte sind geschätzt: `ColumnPlace` (`Sources/Columns.swift`) erkennt
+  damit nur, ob daneben eine Spalte steht, und trennt an der Lücke. Ohne Nachbarspalte bleibt die ganze Breite. Ohne Lage werden Wörter nur markiert, wenn sie sicher passen (`WordLayout.find`).
 - **Entwurf:** Eine frische Lesung liegt sofort in `DraftStore` und wird nach einem Neustart angeboten (`Sources/Draft.swift`).
 - Ohne KI-Adresse zeigt die App eine ehrliche Meldung; das Beispiel als Ergebnis gibt es nur noch in Fotoläufen.
 - **Vor dem Hochladen:** Rezept `zeilenweise` (Fassung 3) auf den Sammelzweig bringen und veröffentlichen. `zeilenweise_uebersetzen` nicht.
-- Kern: eigener kleiner Commit, der die Drehung beim Auslösen auch auf dem iPhone übernimmt. Am Gerät prüfen.
+- Kern: zwei eigene Commits. Die Drehung beim Auslösen gilt auch auf dem iPhone, nur für die Rückkamera; dazu der Knopf „Foto drehen“
+  (`ScanFlowConfig.offersRotation`, Standard aus, hier an). Beides am Gerät prüfen.
 
 
 ## Stand Meisterentwurf (25.12.2026) – gilt vor allem Älteren unten

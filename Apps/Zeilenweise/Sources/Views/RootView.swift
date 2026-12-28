@@ -51,7 +51,7 @@ struct RootView: View {
                 Button(T("draft.open")) { openedDraft = found }
                 Button(T("result.close.discard"), role: .destructive) { DraftStore.clear() }
             } message: { found in
-                Text(found.reading.title.isEmpty ? T("draft.text") : "\(found.reading.title)\n\(T("draft.text"))")
+                Text([found.reading.title, T("draft.text"), found.missing > 0 ? T("draft.missing") : ""].filter { !$0.isEmpty }.joined(separator: "\n"))
             }
         }
         .fullScreenCover(item: $openedDraft) { found in
@@ -227,17 +227,21 @@ struct ResultScreen: View {
     @State private var asksToRetake = false
     @State private var showsLimit = false
     @State private var isDrafted = false
+    /// Das iPhone konnte die offene Seite nicht zwischensichern.
+    @State private var isUnsafe = false
 
     var body: some View {
         ReadingView(reading: shown.reading, images: images, sampleID: sampleID, target: shown.language,
                     onClose: { if isSaved { scan.close() } else { asksToClose = true } },
                     onSave: save, onRetake: retake, onSavedChange: { isSaved = $0 },
-                    onEdits: { DraftStore.update($0) })
+                    onEdits: { if !DraftStore.update($0) { isUnsafe = true } })
+            .draftAlert($isUnsafe)
             // Sofort sichern: Beendet iOS die App im Hintergrund, bleibt die gelesene Seite erhalten.
             .task {
                 guard !scan.isDemo, !ScreenshotSupport.isShot, !isDrafted, !isSaved else { return }
                 isDrafted = true
-                await DraftStore.begin(reading: shown.reading, language: shown.language, images: images)
+                let isSafe = await DraftStore.begin(reading: shown.reading, language: shown.language, images: images)
+                if !isSafe, !isSaved { isUnsafe = true }
             }
             .confirmationDialog(T("result.close.title"), isPresented: $asksToClose, titleVisibility: .visible) {
                 Button(T("result.close.discard"), role: .destructive) { DraftStore.clear(); scan.close() }

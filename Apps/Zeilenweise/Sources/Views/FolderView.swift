@@ -101,12 +101,15 @@ private struct FolderRow: View {
                     HStack(alignment: .firstTextBaseline, spacing: 12) { title; Spacer(minLength: 0); year }
                 }
                 if let line {
-                    let text = Passage.find(at: line, in: source.page.reading.lines) { source.shown.text($0, in: source.page) }.text
+                    let passage = Passage.find(at: line, in: source.page.reading.lines) { source.shown.text($0, in: source.page) }
+                    let shown = source.page.preview(passage.text, of: passage.window, language: source.shown.language)
+                    let text = shown.text
                     if typeSize.isAccessibilitySize {
                         Text(text).font(Typo.small).foregroundStyle(Ink.muted).lineLimit(3)
                     } else {
                         OneLine(text: text)
                     }
+                    if !shown.note.isEmpty { Text(shown.note).font(Typo.tiny).foregroundStyle(Ink.unsureText).lineLimit(2) }
                 }
             }
             .padding(.horizontal, StyleMetrics.margin)
@@ -118,7 +121,7 @@ private struct FolderRow: View {
     }
 
     private var title: some View {
-        Text(source.title).font(Typo.bold(20, .title3)).foregroundStyle(Ink.text).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+        Text(source.page.signed(source.title)).font(Typo.bold(20, .title3)).foregroundStyle(Ink.text).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
             .multilineTextAlignment(.leading)
     }
 

@@ -98,7 +98,9 @@ enum AppRecipe {
             // Feine Handschrift braucht schärfere Fotos (Kosten je Seite: Hürde H4, SOLL.md 13).
             sendsFineDetail: true,
             context: { ["target_language": TargetLanguage.current] },
-            capturePrivacyLine: T("scan.privacy")
+            capturePrivacyLine: T("scan.privacy"),
+            // Flach über dem Tisch kennt das iPhone seine Lage nicht: von Hand drehen, bevor die Seite eine Lesung kostet.
+            offersRotation: true
         )
     }
 

@@ -266,5 +266,8 @@
 "save.failed.text" = "O iPhone não conseguiu guardar a página. O armazenamento pode estar cheio. Liberte espaço e toque de novo em «Guardar na pasta».";
 "draft.title" = "Página ainda não guardada";
 "draft.text" = "Esta página ainda não está na pasta. A leitura e as alterações continuam aqui.";
+"draft.failed.title" = "Rascunho não guardado";
+"draft.failed.text" = "O iPhone não conseguiu guardar um rascunho desta página. O armazenamento pode estar cheio. Liberte espaço e ponha a página na pasta antes de fechar a app.";
+"draft.missing" = "Falta uma fotografia, porque o iPhone não conseguiu guardá-la a tempo.";
 "draft.open" = "Continuar a ler";
 "core.error.notConfigured" = "De momento não é possível. Nada foi enviado.";

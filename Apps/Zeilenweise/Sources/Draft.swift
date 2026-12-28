@@ -9,6 +9,8 @@ struct PageDraft: Identifiable {
     let language: String
     let edits: PageEdits
     let pages: [Data]
+    /// So viele Fotos fehlen, weil das iPhone sie nicht mehr sichern konnte.
+    var missing = 0
 }
 
 /// Legt eine frische Lesung sofort auf dem iPhone ab: Beendet iOS die App im Hintergrund, geht nichts verloren und die Seite muss nicht
@@ -20,6 +22,8 @@ enum DraftStore {
         let id: String
         let language: String
         let reading: HandwritingReading
+        /// Anzahl der Fotos, die dazugehören.
+        let photos: Int
     }
 
     nonisolated static let directory = URL.applicationSupportDirectory.appendingPathComponent("ManuLinea-Entwurf", isDirectory: true)
@@ -27,26 +31,30 @@ enum DraftStore {
     /// Foto, wie es auch die Mappe ablegt.
     nonisolated static func jpeg(_ image: UIImage) -> Data? { ImagePrep.uploadJPEG(ImagePrep.resized(image, maxSide: 2048), fine: true) }
 
-    /// Neuer Entwurf. Text und Änderungen stehen sofort auf dem iPhone, die Fotos einen Augenblick später.
-    static func begin(reading: HandwritingReading, language: String, edits: PageEdits = PageEdits(), images: [UIImage], in folder: URL = directory) async {
+    /// Neuer Entwurf. Text und Änderungen stehen sofort auf dem iPhone, die Fotos einen Augenblick später. `false`, wenn etwas davon nicht
+    /// gesichert werden konnte (Speicher voll).
+    @discardableResult
+    static func begin(reading: HandwritingReading, language: String, edits: PageEdits = PageEdits(), images: [UIImage], in folder: URL = directory) async -> Bool {
         clear(in: folder)
         let id = UUID().uuidString
-        guard let head = try? JSONEncoder().encode(Head(id: id, language: language, reading: reading)),
+        guard let head = try? JSONEncoder().encode(Head(id: id, language: language, reading: reading, photos: images.count)),
               (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil,
-              (try? head.write(to: folder.appendingPathComponent("seite.json"), options: .atomic)) != nil else { return }
-        update(edits, in: folder)
+              (try? head.write(to: folder.appendingPathComponent("seite.json"), options: .atomic)) != nil else { return false }
+        var isComplete = update(edits, in: folder)
         for (index, image) in images.enumerated() {
             let data = await Task.detached(priority: .userInitiated) { jpeg(image) }.value
             // Inzwischen gesichert, verworfen oder durch eine neue Seite ersetzt.
-            guard self.head(in: folder)?.id == id else { return }
-            try? data?.write(to: photo(index, in: folder), options: .atomic)
+            guard self.head(in: folder)?.id == id else { return true }
+            if (try? data?.write(to: photo(index, in: folder), options: .atomic)) == nil { isComplete = false }
         }
+        return isComplete
     }
 
-    /// Berichtigungen nachtragen; ohne Entwurf geschieht nichts.
-    static func update(_ edits: PageEdits, in folder: URL = directory) {
-        guard FileManager.default.fileExists(atPath: folder.appendingPathComponent("seite.json").path) else { return }
-        try? JSONEncoder().encode(edits).write(to: folder.appendingPathComponent("aenderungen.json"), options: .atomic)
+    /// Berichtigungen nachtragen; ohne Entwurf geschieht nichts. `false`, wenn das iPhone sie nicht sichern konnte.
+    @discardableResult
+    static func update(_ edits: PageEdits, in folder: URL = directory) -> Bool {
+        guard FileManager.default.fileExists(atPath: folder.appendingPathComponent("seite.json").path) else { return true }
+        return (try? JSONEncoder().encode(edits).write(to: folder.appendingPathComponent("aenderungen.json"), options: .atomic)) != nil
     }
 
     static func load(in folder: URL = directory) -> PageDraft? {
@@ -54,7 +62,8 @@ enum DraftStore {
         let edits = (try? Data(contentsOf: folder.appendingPathComponent("aenderungen.json"))).flatMap { try? JSONDecoder().decode(PageEdits.self, from: $0) }
         var pages: [Data] = []
         while let data = try? Data(contentsOf: photo(pages.count, in: folder)) { pages.append(data) }
-        return PageDraft(id: head.id, reading: head.reading, language: head.language, edits: edits ?? PageEdits(), pages: pages)
+        return PageDraft(id: head.id, reading: head.reading, language: head.language, edits: edits ?? PageEdits(), pages: pages,
+                         missing: max(0, head.photos - pages.count))
     }
 
     static func clear(in folder: URL = directory) { try? FileManager.default.removeItem(at: folder) }
@@ -81,6 +90,17 @@ extension SavedDocument {
         return true
     }
 
+    /// Seite löschen und alles, was sonst noch von ihr auf dem iPhone liegt: zwischengespeicherte Antworten, Ausschnitte und Ausfuhren.
+    @MainActor
+    func remove(from context: ModelContext, answers: URL = AnswerCache.directory) {
+        let reading = self.reading
+        context.delete(self)
+        try? context.save()
+        AnswerCache.remove(reading, in: answers)
+        CutStore.clear()
+        ExportFolder.clear()
+    }
+
     /// Abzeichen und Bewertungsfrage nach dem Ablegen.
     @MainActor
     func celebrate(_ edits: PageEdits, context: ModelContext, badges: BadgeStore, core: CoreServices) {
@@ -101,6 +121,7 @@ struct DraftScreen: View {
     @State private var images: [UIImage]
     @State private var isSaved = false
     @State private var asksToClose = false
+    @State private var isUnsafe = false
 
     init(draft: PageDraft, onSaved: @escaping () -> Void, onClose: @escaping () -> Void) {
         self.draft = draft; self.onSaved = onSaved; self.onClose = onClose
@@ -110,7 +131,9 @@ struct DraftScreen: View {
     var body: some View {
         ReadingView(reading: draft.reading, images: images, target: draft.language,
                     onClose: { if isSaved { onClose() } else { asksToClose = true } },
-                    onSave: save, onSavedChange: { isSaved = $0 }, edits: draft.edits, onEdits: { DraftStore.update($0) })
+                    onSave: save, onSavedChange: { isSaved = $0 }, edits: draft.edits,
+                    onEdits: { if !DraftStore.update($0) { isUnsafe = true } })
+            .draftAlert($isUnsafe)
             .confirmationDialog(T("result.close.title"), isPresented: $asksToClose, titleVisibility: .visible) {
                 Button(T("result.close.discard"), role: .destructive) { DraftStore.clear(); onClose() }
                 Button(T("common.cancel"), role: .cancel) {}
@@ -128,8 +151,22 @@ struct DraftScreen: View {
     }
 }
 
+extension View {
+    /// Das iPhone kann die offene Seite nicht zwischensichern: Dann muss der Nutzer es wissen, solange sie noch da ist.
+    func draftAlert(_ isPresented: Binding<Bool>) -> some View {
+        background {
+            Color.clear.alert(T("draft.failed.title"), isPresented: isPresented) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("draft.failed.text"))
+            }
+        }
+    }
+}
+
 /// Zwischengespeicherte Antworten der Auswertung (Text ohne Foto), die der Kern auf dem iPhone ablegt. Wer eine Seite löscht, löscht auch
-/// ihre Antwort; abgelaufene Antworten verschwinden dabei gleich mit.
+/// ihre Antwort; abgelaufene Antworten verschwinden dabei gleich mit. Antworten nachträglicher Übersetzungen nennen ihre Seite nicht, sie
+/// gehen deshalb immer mit: Die Übersetzungen selbst stehen in der Mappe.
 enum AnswerCache {
     /// Ordner und Frist des Kerns (`ResultCache`).
     static let directory = URL.applicationSupportDirectory.appendingPathComponent("PhotoCoreResults", isDirectory: true)
@@ -145,7 +182,8 @@ enum AnswerCache {
             let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
             let answer = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(Answer.self, from: $0) }?.result
             let isOwn = own != nil && answer.map(stored) == own
-            if isOwn || now.timeIntervalSince(date) >= maxAge { try? manager.removeItem(at: url) }
+            let isReading = answer?.lines.contains { !$0.original.isEmpty } ?? false
+            if isOwn || !isReading || now.timeIntervalSince(date) >= maxAge { try? manager.removeItem(at: url) }
         }
     }
 

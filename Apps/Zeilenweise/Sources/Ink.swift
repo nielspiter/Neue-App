@@ -31,15 +31,15 @@ enum InkMask {
     /// Mehr als dieser Anteil dunkler Fläche ist keine Schrift auf Papier (sehr dunkles Foto, Umschlag …).
     static let maxCoverage = 0.4
 
-    /// `span`: Nur in diesem Teil der Breite steht die Zeile (Spalten); `nil`, wenn das nicht bekannt ist.
-    static func make(from strip: UIImage, text: String, span: ClosedRange<Double>? = nil) -> InkLine? {
+    /// `span`: wo die Zeile in der Breite steht und was daneben steht; `nil`, wenn das nicht bekannt ist.
+    static func make(from strip: UIImage, text: String, span: ColumnPlace? = nil) -> InkLine? {
         guard let cg = strip.cgImage, cg.width >= 8, cg.height >= 8 else { return nil }
         let scale = min(1, Double(maxWidth) / Double(cg.width))
         let w = max(8, Int(Double(cg.width) * scale)), h = max(8, Int(Double(cg.height) * scale))
         guard var gray = grayscale(cg, width: w, height: h), var mask = alpha(&gray, width: w, height: h) else { return nil }
-        if let span { WordLayout.clear(&mask, width: w, outside: span) }
+        let isSure = WordLayout.limit(&mask, width: w, to: span)
         guard let image = template(mask, width: w, height: h) else { return nil }
-        var found = WordLayout.find(in: mask, width: w, height: h, words: Words.tokens(text), isPlaced: span != nil)
+        var found = WordLayout.find(in: mask, width: w, height: h, words: Words.tokens(text), place: isSure ? span : nil)
         // Unlesbares am Zeilenende („[...]“) ist oft nur ein blasser Rest: bis zur letzten Spur von Tinte mitnehmen.
         if let end = Words.tokens(text).last, end.contains("["), !found.isEmpty {
             found[found.count - 1].end = max(found[found.count - 1].end, lastTrace(in: mask, width: w, height: h))
@@ -354,9 +354,21 @@ enum WordLayout {
         for i in alpha.indices where i % width < from || i % width >= to { alpha[i] = 0 }
     }
 
-    /// Leer, wenn die Wörter nicht sicher zur Schrift passen: Dann wird nichts markiert statt das falsche Wort. `isPlaced`: Der Teil der
-    /// Breite, in dem die Zeile steht, ist bekannt.
-    static func find(in alpha: [UInt8], width: Int, height: Int, words: [String], isPlaced: Bool = false) -> [InkWord] {
+    /// Nimmt die Nachbarspalten weg, an der Lücke davor. `false`, wenn die Lage unbekannt ist oder eine Lücke sich nicht sicher zeigt.
+    static func limit(_ alpha: inout [UInt8], width: Int, to place: ColumnPlace?) -> Bool {
+        guard let place, width > 0 else { return false }
+        guard place.before != nil || place.after != nil else { return true }
+        // Einzelne Punkte sind Schmutz, keine Schrift.
+        var sums = [Int](repeating: 0, count: width)
+        for i in alpha.indices where alpha[i] > 100 { sums[i % width] += 1 }
+        let part = place.part(of: sums.map { $0 >= 2 })
+        if part.range != 0...1 { clear(&alpha, width: width, outside: part.range) }
+        return part.isSure
+    }
+
+    /// Leer, wenn die Wörter nicht sicher zur Schrift passen: Dann wird nichts markiert statt das falsche Wort. `place`: genannte Lage der
+    /// Zeile, wenn sie bekannt und von ihren Nachbarn sicher getrennt ist.
+    static func find(in alpha: [UInt8], width: Int, height: Int, words: [String], place: ColumnPlace? = nil) -> [InkWord] {
         guard !words.isEmpty else { return [] }
         let weights = words.map(weight)
         var best: (cost: Double, words: [InkWord])?
@@ -367,7 +379,10 @@ enum WordLayout {
             guard let found = fit(sums, span: span, weights: weights, height: height) else { continue }
             if best == nil || found.cost < best!.cost { best = found }
         }
-        guard let best, isPlausible(best.words, cost: best.cost, weights: weights, height: height, isPlaced: isPlaced) else { return [] }
+        guard let best, let first = best.words.first, let last = best.words.last else { return [] }
+        // Reicht die Schrift viel weiter als genannt, steht daneben etwas, das die Lesung nicht kennt.
+        let isPlaced = place?.fits(from: Double(first.start) / Double(width), to: Double(last.end) / Double(width)) ?? false
+        guard isPlausible(best.words, cost: best.cost, weights: weights, height: height, isPlaced: isPlaced) else { return [] }
         return best.words
     }
 

@@ -266,5 +266,8 @@
 "save.failed.text" = "iPhone nie mógł zapisać strony. Być może brakuje pamięci. Proszę zwolnić miejsce i ponownie dotknąć „Do teczki”.";
 "draft.title" = "Strona jeszcze niezapisana";
 "draft.text" = "Tej strony nie ma jeszcze w teczce. Odczyt i zmiany nadal tu są.";
+"draft.failed.title" = "Nie zapisano wersji roboczej";
+"draft.failed.text" = "iPhone nie mógł zapisać wersji roboczej tej strony. Być może brakuje pamięci. Proszę zwolnić miejsce i włożyć stronę do teczki przed zamknięciem aplikacji.";
+"draft.missing" = "Brakuje zdjęcia, ponieważ iPhone nie zdążył go zapisać.";
 "draft.open" = "Czytaj dalej";
 "core.error.notConfigured" = "Chwilowo niemożliwe. Nic nie zostało wysłane.";

@@ -266,5 +266,8 @@
 "save.failed.text" = "L'iPhone non ha potuto salvare la pagina. Forse la memoria è piena. Liberi spazio e tocchi di nuovo «In cartella».";
 "draft.title" = "Pagina non ancora salvata";
 "draft.text" = "Questa pagina non è ancora nella cartella. La lettura e le modifiche ci sono ancora.";
+"draft.failed.title" = "Bozza non salvata";
+"draft.failed.text" = "L'iPhone non ha potuto salvare una bozza di questa pagina. Forse la memoria è piena. Liberi spazio e metta la pagina nella cartella prima di chiudere l'app.";
+"draft.missing" = "Manca una foto perché l'iPhone non ha potuto salvarla in tempo.";
 "draft.open" = "Continua a leggere";
 "core.error.notConfigured" = "Al momento non è possibile. Non è stato inviato nulla.";

@@ -266,5 +266,8 @@
 "save.failed.text" = "De iPhone kon de pagina niet bewaren. Misschien is de opslag vol. Maak ruimte vrij en tik nogmaals op ‘In de map’.";
 "draft.title" = "Pagina nog niet bewaard";
 "draft.text" = "Deze pagina ligt nog niet in de map. De lezing en uw wijzigingen zijn er nog.";
+"draft.failed.title" = "Concept niet bewaard";
+"draft.failed.text" = "De iPhone kon geen concept van deze pagina bewaren. Misschien is de opslag vol. Maak ruimte vrij en leg de pagina in de map voordat u de app sluit.";
+"draft.missing" = "Er ontbreekt een foto, omdat de iPhone die niet op tijd kon bewaren.";
 "draft.open" = "Verder lezen";
 "core.error.notConfigured" = "Op dit moment niet mogelijk. Er is niets verstuurd.";

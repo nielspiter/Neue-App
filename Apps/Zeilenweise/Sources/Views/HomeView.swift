@@ -48,18 +48,20 @@ struct HomeView: View {
         let passage = line.map { Passage.find(at: $0, in: lines) { source.shown.text($0, in: source.page) } }
         return VStack(alignment: .leading, spacing: 0) {
             Group {
-                Text(source.title).font(Typo.screenTitle).foregroundStyle(Ink.text)
+                Text(source.page.signed(source.title)).font(Typo.screenTitle).foregroundStyle(Ink.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if !source.subtitle.isEmpty { Text(source.subtitle).font(Typo.small).foregroundStyle(Ink.muted).padding(.top, 2) }
             }
             .padding(.horizontal, StyleMetrics.margin)
             if let passage {
+                let shown = source.page.preview(passage.text, of: passage.window, language: source.shown.language)
                 SourceBand(source: source, lines: passage.window, passage: passage).padding(.top, typeSize.isAccessibilitySize ? 14 : 22)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(Self.place(of: passage, in: lines)).font(Typo.small).foregroundStyle(Ink.muted)
-                    Text(passage.text).font(Typo.passage).foregroundStyle(Ink.text).lineSpacing(1)
+                    Text(shown.text).font(Typo.passage).foregroundStyle(Ink.text).lineSpacing(1)
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                    if !shown.note.isEmpty { note(shown.note) }
                     Button { open(source) } label: { ForwardLabel(title: T("home.continue")) }.buttonStyle(.plain).padding(.top, 4)
                 }
                 .padding(.horizontal, StyleMetrics.margin)
@@ -79,13 +81,19 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     SourceBand(source: source, lines: [line])
                     VStack(alignment: .leading, spacing: 2) {
+                        let shown = source.page.preview(source.shown.text(line, in: source.page), of: [line], language: source.shown.language)
                         Text(T("line.number", line.line)).font(Typo.tiny).foregroundStyle(Ink.muted)
-                        FittedLine(text: source.shown.text(line, in: source.page))
+                        FittedLine(text: shown.text)
+                        if !shown.note.isEmpty { note(shown.note) }
                     }
                     .padding(.horizontal, StyleMetrics.margin)
                 }
             }
         }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(Typo.tiny).foregroundStyle(Ink.unsureText).fixedSize(horizontal: false, vertical: true)
     }
 
     private func open(_ source: PageSource) {
@@ -157,14 +165,12 @@ struct DocumentScreen: View {
         }
         .confirmationDialog(T("doc.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("doc.delete"), role: .destructive) {
-                let page = document, store = context, reading = document.reading
+                let page = document, store = context
                 dismiss()
                 // Erst löschen, wenn die Ansicht zu ist: Sie liest bis dahin noch aus der Seite.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(700))
-                    store.delete(page)
-                    try? store.save()
-                    AnswerCache.remove(reading)
+                    page.remove(from: store)
                 }
             }
         }

@@ -266,5 +266,8 @@
 "save.failed.text" = "El iPhone no ha podido guardar la página. Puede que no quede espacio. Libere espacio y toque de nuevo «A la carpeta».";
 "draft.title" = "Página aún sin guardar";
 "draft.text" = "Esta página aún no está en la carpeta. La lectura y sus cambios siguen aquí.";
+"draft.failed.title" = "No se ha podido guardar el borrador";
+"draft.failed.text" = "El iPhone no ha podido guardar un borrador de esta página. Puede que no quede espacio. Libere espacio y ponga la página en la carpeta antes de cerrar la app.";
+"draft.missing" = "Falta una foto porque el iPhone no ha podido guardarla a tiempo.";
 "draft.open" = "Seguir leyendo";
 "core.error.notConfigured" = "No es posible en este momento. No se ha enviado nada.";

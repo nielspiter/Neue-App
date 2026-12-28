@@ -266,5 +266,8 @@
 "save.failed.text" = "The iPhone could not store the page. Its storage may be full. Free up some space and tap “To folder” again.";
 "draft.title" = "Page not saved yet";
 "draft.text" = "This page is not in the folder yet. The reading and your changes are still here.";
+"draft.failed.title" = "Could not keep a draft";
+"draft.failed.text" = "The iPhone could not keep a draft of this page. Its storage may be full. Free up some space and put the page in the folder before you close the app.";
+"draft.missing" = "A photo is missing because the iPhone could not store it in time.";
 "draft.open" = "Continue reading";
 "core.error.notConfigured" = "Not possible at the moment. Nothing was sent.";

@@ -266,5 +266,8 @@
 "save.failed.text" = "Das iPhone konnte die Seite nicht ablegen. Vielleicht ist der Speicher voll. Schaffen Sie Platz und tippen Sie noch einmal auf „In die Mappe“.";
 "draft.title" = "Seite noch nicht gesichert";
 "draft.text" = "Diese Seite liegt noch nicht in der Mappe. Lesung und Änderungen sind noch da.";
+"draft.failed.title" = "Zwischensichern nicht möglich";
+"draft.failed.text" = "Das iPhone konnte diese Seite nicht zwischensichern. Vielleicht ist der Speicher voll. Schaffen Sie Platz und legen Sie die Seite in die Mappe, bevor Sie die App schließen.";
+"draft.missing" = "Ein Foto fehlt, weil das iPhone es nicht mehr sichern konnte.";
 "draft.open" = "Weiterlesen";
 "core.error.notConfigured" = "Zurzeit nicht möglich. Es wurde nichts verschickt.";

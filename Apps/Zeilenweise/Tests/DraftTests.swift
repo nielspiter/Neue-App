@@ -62,6 +62,50 @@ final class DraftTests: XCTestCase {
         XCTAssertNil(DraftStore.load())
     }
 
+    /// R3: Kann das iPhone den Entwurf nicht sichern, sagt es das der Ansicht. Ein fehlendes Foto wird beim Weiterlesen genannt.
+    func testFailedDraftIsReported() async throws {
+        defer { DraftStore.clear(in: folder) }
+        // Wo der Ordner hin soll, liegt schon eine Datei: Sichern ist unmöglich.
+        try Data("x".utf8).write(to: folder)
+        let blocked = folder.appendingPathComponent("entwurf", isDirectory: true)
+        let failed = await DraftStore.begin(reading: try demo(), language: "en", images: [photo], in: blocked)
+        XCTAssertFalse(failed)
+        try FileManager.default.removeItem(at: folder)
+        let done = await DraftStore.begin(reading: try demo(), language: "en", images: [photo, photo], in: folder)
+        XCTAssertTrue(done)
+        XCTAssertTrue(DraftStore.update(PageEdits(), in: folder))
+        XCTAssertEqual(DraftStore.load(in: folder)?.missing, 0)
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("foto-2.jpg"))
+        XCTAssertEqual(DraftStore.load(in: folder)?.missing, 1)
+        for key in ["draft.failed.title", "draft.failed.text", "draft.missing"] { XCTAssertNotEqual(T(key), key) }
+    }
+
+    /// Eine Seite löschen: Eintrag, zwischengespeicherte Lesung und nachträgliche Übersetzungen gehen, andere Seiten bleiben.
+    func testDeletingAPageTakesEverythingWithIt() throws {
+        defer { DraftStore.clear(in: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let container = try ModelContainer(for: SavedDocument.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let reading = try demo(), other = try XCTUnwrap(Samples.reading("aarau"))
+        func store(_ name: String, _ body: Data) throws -> URL {
+            let url = folder.appendingPathComponent(name + ".json")
+            try (Data(#"{"result":"#.utf8) + body + Data("}".utf8)).write(to: url)
+            return url
+        }
+        let own = try store("a", JSONEncoder().encode(reading)), stays = try store("b", JSONEncoder().encode(other))
+        let translation = try store("c", Data(#"{"lines":[{"key":"z1","translation":"Dear Wilhelm"}]}"#.utf8))
+        try Data("x".utf8).write(to: XCTUnwrap(ExportFolder.file(named: "rest.pdf")))
+        let page = SavedDocument(reading: reading, pages: [], targetLanguage: "en"), second = SavedDocument(reading: other, pages: [], targetLanguage: "en")
+        context.insert(page); context.insert(second)
+        try context.save()
+        page.remove(from: context, answers: folder)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<SavedDocument>()), 1)
+        for url in [own, translation, ExportFolder.url] { XCTAssertFalse(FileManager.default.fileExists(atPath: url.path), url.lastPathComponent) }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: stays.path))
+    }
+
+    func testRotateButtonIsSwitchedOn() { XCTAssertTrue(AppRecipe.scanConfig().offersRotation) }
+
     // MARK: K6 – Ablegen scheitert
 
     func testFailedSavingKeepsTheDraftAndLeavesNoHalfPage() async throws {

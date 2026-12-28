@@ -265,12 +265,103 @@ final class DoubtTests: XCTestCase {
         var picture = twoColumns()
         let words = ["Johann", "Hansen", "Bauer"]
         XCTAssertTrue(WordLayout.find(in: picture.alpha, width: picture.width, height: picture.height, words: words).isEmpty, "Ohne Lage wird nichts markiert")
-        WordLayout.clear(&picture.alpha, width: picture.width, outside: 0.01...0.36)
-        let found = WordLayout.find(in: picture.alpha, width: picture.width, height: picture.height, words: words, isPlaced: true)
+        let place = ColumnPlace(own: 0.01...0.36, after: 0.55)
+        XCTAssertTrue(WordLayout.limit(&picture.alpha, width: picture.width, to: place))
+        let found = WordLayout.find(in: picture.alpha, width: picture.width, height: picture.height, words: words, place: place)
         XCTAssertEqual(found.count, 3)
         guard found.count == 3 else { return }
         XCTAssertEqual(Double(found[1].start), 130, accuracy: 6)
         XCTAssertEqual(Double(found[1].end), 215, accuracy: 6)
+    }
+
+    /// N1: Die Ränder der Auswertung dürfen danebenliegen (bis 10 %). Von der eigenen Zeile fehlt trotzdem nie ein Strich.
+    func testInaccurateEdgesNeverCutOffTheLine() {
+        let picture = twoColumns(), words = ["Johann", "Hansen", "Bauer"]
+        func ink(_ alpha: [UInt8], _ part: Range<Int>) -> Int { alpha.indices.filter { alpha[$0] > 0 && part.contains($0 % picture.width) }.count }
+        for own in stride(from: -0.1, through: 0.1, by: 0.02) {
+            for next in stride(from: -0.1, through: 0.1, by: 0.02) {
+                var alpha = picture.alpha
+                let place = ColumnPlace(own: 0.02...(0.325 + own), after: 0.56 + next)
+                XCTAssertTrue(WordLayout.limit(&alpha, width: picture.width, to: place), "\(own) \(next)")
+                XCTAssertEqual(ink(alpha, 0..<330), ink(picture.alpha, 0..<330), "\(own) \(next)")
+                XCTAssertEqual(ink(alpha, 330..<1000), 0, "\(own) \(next)")
+                let found = WordLayout.find(in: alpha, width: picture.width, height: picture.height, words: words, place: place)
+                XCTAssertEqual(found.count, 3)
+                XCTAssertEqual(Double(found.last?.end ?? 0), 325, accuracy: 6)
+            }
+        }
+    }
+
+    /// Ein gewöhnlicher Brief: Neben der Zeile steht nichts, also bleibt sie ganz, wie knapp der Rand auch genannt ist.
+    func testLineWithoutANeighbourKeepsItsWholeWidth() throws {
+        var letter = [line(1, "Johann Hansen Bauer"), line(2, "und so weiter")]
+        letter[0].left = 0.12; letter[0].right = 0.225
+        letter[1].left = 0.02; letter[1].right = 0.9
+        let place = try XCTUnwrap(ColumnPlace.of([letter[0]], in: letter))
+        XCTAssertNil(place.before)
+        XCTAssertNil(place.after, "Zeilen übereinander sind keine Spalten, auch wenn ihre Höhen gleich genannt sind")
+        var picture = twoColumns()
+        for i in picture.alpha.indices where i % picture.width >= 400 { picture.alpha[i] = 0 }
+        let before = picture.alpha
+        XCTAssertTrue(WordLayout.limit(&picture.alpha, width: picture.width, to: place))
+        XCTAssertEqual(picture.alpha, before)
+        let found = WordLayout.find(in: picture.alpha, width: picture.width, height: picture.height, words: ["Johann", "Hansen", "Bauer"], place: place)
+        XCTAssertEqual(found.count, 3)
+        // Kennt die Lesung die zweite Spalte nicht, reicht die Schrift viel weiter als genannt: keine Markierung.
+        let whole = twoColumns()
+        XCTAssertTrue(WordLayout.find(in: whole.alpha, width: whole.width, height: whole.height, words: ["Johann", "Hansen", "Bauer"], place: place).isEmpty)
+    }
+
+    func testNeighbourColumnsAreFoundOnTheSameHeight() throws {
+        var table = [line(1, "links"), line(2, "mitte"), line(3, "rechts"), line(4, "tiefer"), line(5, "andere Seite", page: 2)]
+        for (index, sides) in [(0.05, 0.3), (0.35, 0.6), (0.7, 0.9), (0.7, 0.9), (0.7, 0.9)].enumerated() { table[index].left = sides.0; table[index].right = sides.1 }
+        table[3].top = 0.3; table[3].bottom = 0.4
+        let middle = try XCTUnwrap(ColumnPlace.of([table[1]], in: table))
+        XCTAssertEqual(try XCTUnwrap(middle.before), 0.31, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(middle.after), 0.69, accuracy: 0.001)
+        XCTAssertNil(try XCTUnwrap(ColumnPlace.of([table[3]], in: table)).before)
+        table[1].left = nil
+        XCTAssertNil(ColumnPlace.of([table[1]], in: table))
+    }
+
+    /// Eine Linie der Tabelle in der Lücke stört nicht; ohne deutliche Lücke bleibt die Zeile ganz und gilt als unsicher.
+    func testColumnsAreOnlySplitAtAClearGap() {
+        func inked(_ parts: [Range<Int>]) -> [Bool] { (0..<1000).map { x in parts.contains { $0.contains(x) } } }
+        let place = ColumnPlace(own: 0.02...0.3, after: 0.4)
+        let ruled = place.part(of: inked([20..<100, 120..<290, 340..<343, 390..<600]))
+        XCTAssertTrue(ruled.isSure)
+        XCTAssertTrue((0.29...0.39).contains(ruled.range.upperBound), "\(ruled.range)")
+        let tight = place.part(of: inked([20..<300, 320..<380, 400..<600]))
+        XCTAssertFalse(tight.isSure)
+        XCTAssertEqual(tight.range, 0...1)
+    }
+
+    // MARK: Prüfung nach Lauf 1 – R1, R2
+
+    /// Den unsicheren Namen von Hand zu ändern zählt wie eine Wahl.
+    func testNameChangedByHandIsNoLongerUnsure() {
+        var text = baptism()
+        let line = text.reading.lines[0]
+        text.correct(line, original: "den 14. Martii 1843 Johann Jansen", modern: "den 14. März 1843 Johann Jansen", translation: "", language: "en")
+        let person = FactList.facts(of: text).first { $0.title.hasPrefix("Johann") }
+        XCTAssertEqual(person?.shownTitle, "Johann Jansen")
+        XCTAssertEqual(FactList.facts(of: baptism()).first { $0.title.hasPrefix("Johann") }?.isUncertain, true)
+    }
+
+    /// Start und Mappe: dieselben Zeichen in der Vorschau, nach der Wahl weg.
+    func testPreviewCarriesTheSigns() {
+        var text = baptism()
+        let line = text.reading.lines[0]
+        let today = text.preview("den 14. März 1843 …", of: [line], language: nil)
+        XCTAssertEqual(today.text, "den 14 [?]. März 1843 …")
+        XCTAssertEqual(today.note, "", "Hansen steht nicht in der Vorschau")
+        let translated = text.preview("the child was baptised on 14 March", of: [line], language: "en")
+        XCTAssertEqual(translated.text, "the child was baptised on 14 [?] March")
+        XCTAssertEqual(translated.note, T("text.unsure", "Hansen [?]"))
+        for word in line.uncertainWords { text.choose(word.text, line: line, word: word) }
+        XCTAssertEqual(text.preview("den 14. März 1843 …", of: [line], language: nil).text, "den 14. März 1843 …")
+        let twice = page([self.line(1, "N. und N.", words: [word("N", 2)])])
+        XCTAssertEqual(twice.preview("N. und N.", of: twice.reading.lines, language: nil).note, T("text.unsure", "N [?]"), "Welches gemeint ist, sagt nur die Seite")
     }
 
     func testLineKnowsItsColumn() throws {
@@ -327,13 +418,19 @@ final class DoubtExportTests: XCTestCase {
                 context.fill(CGRect(x: start, y: 212, width: 84, height: 3))
             }
         }
-        let cut = try XCTUnwrap(PaperCut.make(from: photo, top: 0.44, bottom: 0.56, span: 0.01...0.36))
+        let columns = ColumnPlace(own: 0.01...0.275, after: 0.55)
+        let cut = try XCTUnwrap(PaperCut.make(from: photo, top: 0.44, bottom: 0.56, span: columns))
         XCTAssertFalse(cut.own.isEmpty)
         XCTAssertLessThan(cut.inkEnd, 0.4)
+        XCTAssertGreaterThan(cut.inkEnd, 0.32, "Das letzte Wort bleibt ganz, obwohl der Rand 5 % zu knapp genannt ist")
+        // Ohne Nachbarspalte schneidet auch ein zu knapper Rand nichts ab.
+        let alone = try XCTUnwrap(PaperCut.make(from: photo, top: 0.44, bottom: 0.56, span: ColumnPlace(own: 0.05...0.75)))
+        XCTAssertGreaterThan(alone.inkEnd, 0.85)
+        XCTAssertLessThan(alone.inkStart, 0.03)
         let whole = try XCTUnwrap(PaperCut.make(from: photo, top: 0.44, bottom: 0.56))
         XCTAssertGreaterThan(whole.inkEnd, 0.8)
         let strip = try XCTUnwrap(LineGeometry.strip(of: photo, top: 0.44, bottom: 0.56))
-        let left = try XCTUnwrap(InkMask.make(from: strip, text: "Johann Hansen Bauer", span: 0.01...0.36))
+        let left = try XCTUnwrap(InkMask.make(from: strip, text: "Johann Hansen Bauer", span: columns))
         XCTAssertEqual(left.words.count, 3)
         XCTAssertEqual(left.words[1].start / left.width, 0.13, accuracy: 0.02)
         XCTAssertEqual(left.words[1].end / left.width, 0.214, accuracy: 0.02)

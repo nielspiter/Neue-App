@@ -136,6 +136,26 @@ extension PageText {
         return DoubtSign.signed(text, after: Set(words).flatMap { DoubtSign.places(of: $0, in: text) })
     }
 
+    /// Text einer Vorschau (Start, Mappe) mit denselben Zeichen wie überall. Jedes offene Wort dieser Zeilen, das genau einmal dasteht,
+    /// trägt sein Zeichen; die übrigen und unsichere Zeilen nennt der Hinweis darunter.
+    func preview(_ text: String, of lines: [ReadLine], language: String?) -> (text: String, note: String) {
+        var places: [Range<Int>] = [], rest: [String] = []
+        for line in lines {
+            for word in openWords(line) {
+                let names = (language == nil ? [TextLayer.modern] : [.modern, .original]).compactMap { name(of: word, in: line, $0) }
+                let hits = names.map { DoubtSign.places(of: $0, in: text) }.first { !$0.isEmpty } ?? []
+                if hits.count == 1 {
+                    places += hits
+                } else if let name = names.first, !hits.isEmpty || language != nil, !rest.contains(name) {
+                    // In der heutigen Schreibweise fehlt das Wort nur, wenn die Vorschau vorher endet.
+                    rest.append(name)
+                }
+            }
+        }
+        let notes = (rest.isEmpty ? [] : [Self.unsureNote(rest)]) + doubtNotes(for: lines, language: nil)
+        return (DoubtSign.signed(text, after: places), notes.joined(separator: ", "))
+    }
+
     // MARK: Namen und Daten
 
     /// Steckt ein noch offenes Wort dieser Zeilen in Datum, Ort, Person oder Zitat?
@@ -151,9 +171,10 @@ extension PageText {
         }
     }
 
-    /// Hat der Nutzer das unsichere Wort dieses Namens schon entschieden?
+    /// Hat der Nutzer das unsichere Wort dieses Namens schon entschieden? Den Namen selbst zu ändern zählt wie eine Wahl.
     func isDecided(_ name: String) -> Bool {
-        reading.lines.contains { line in
+        if !reading.people.contains(where: { $0.name.trimmingCharacters(in: .whitespaces) == name }) { return true }
+        return reading.lines.contains { line in
             decidedWords(line).contains { word in
                 guard let pick = edits.chosen[Self.key(line, word)] else { return false }
                 return Words.contains(pick, in: name) || Words.contains(word.modern(for: pick, in: line), in: name)
