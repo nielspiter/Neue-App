@@ -38,6 +38,8 @@ def app(a):
     # Echtes Alter: wann dieses Bild zum ersten Mal hochgeladen wurde (Sammel-Übernahmen täuschen sonst ein neues Datum vor)
     d = git('log', '--remotes=origin/claude', '--reverse', '--format=%cs', '--find-object=' + roh[i][1], '--', ':(top)docs/screenshots').decode().split()
     d = d[0] if d else git('log', '-1', '--format=%cs', c).decode().strip()
+    # Nie neuere Fotos durch ältere ersetzen (im flachen Klon liefert git log sonst alte Stände)
+    if n in ANS and d < ANS[n][0]: print('übersprungen (älter):', a['name'], d, '<', ANS[n][0]); return None
     im = roh[i][0].crop((0, 0, roh[i][0].width, min(roh[i][0].height, int(roh[i][0].width * 2.17)))); im.thumbnail((200, 440))
     json.dump(dict(d=d, b=b), open(f'{ZIEL}/bilder/{n}.json', 'w'), ensure_ascii=False)
     return n, a['name'], [d, len(b), i, webp(im, 60), c[:9]]
