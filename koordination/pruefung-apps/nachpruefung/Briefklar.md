@@ -637,3 +637,24 @@ Gemessen unter Linux mit dem App-Code (ohne Ansichten): 77 frische Briefe je mit
 ## Die genannte Grenze
 Umschriebene Kündigung einer Firma ohne Arbeitswort und ohne Meldung: vertretbar, klein. Die KI müsste Absender, Thema und Meldung zugleich falsch lesen, und die Gegenseite war eine falsche Frage bei jedem Firmenbrief.
 Die Grenze ist aber enger beschrieben, als sie ist: Auch „Hiermit sprechen wir die fristlose Kündigung aus“, „Wir kündigen Ihnen ordentlich zum 31. März“ und der Betreff „Kündigung“ führen zu keiner Frage, die Liste sagt „keine Frist gefunden“ (Lauf 5 fragte). Ebenfalls klein aus demselben Grund, aber mitbeheben: Das Rezept lässt die KI bei Kündigungen immer „Kündigung“ in den Betreff schreiben. Steht das Wort im Betreff oder Satz und ist kein anderer Vertrag genannt, soll die App fragen. Das gilt nur, wenn Fassung 7 des Rezepts vor der App veröffentlicht ist; ohne sie fehlt die Meldung der KI immer, dann wäre es mittel.
+
+# 28.12., Funktion nach Lauf 7
+
+Stand `812f65ff7c1bb8792ed4f24e61990568b720a9fb` gegen `3dee8c363`. **Bestanden: NEIN** (ein mittlerer Mangel, N21, Folge der Lösung zu N20).
+Gemessen unter Linux mit dem App-Code (ohne Ansichten): 18 gewöhnliche und 20 Betrugsbriefe mit Adressen, 17 zur Kündigung, 10 zu den kleinen Punkten, dazu 840 gebildete Aufgabensätze alt gegen neu. Die Zufallsbriefe des Bauers liegen nicht vor; statt seiner 3.281 Fälle habe ich 168 eigene mildere Fälle durchgesehen. Seine Tests nur gelesen, kein Mac-Lauf.
+
+**N21, mittel: Eine bloße Webadresse steht wieder groß als Aufgabe, und eigene Alarme der App fallen weg.** Mein Vorschlag zu N20 war zu eng: Er nannte nur wenige Tätigkeitswörter, der Bauer hat sie so umgesetzt.
+- Ohne Meldung der KI, Absender Amt, Finanzamt, Polizei, Krankenkasse: „Ausweis auf portal-beispiel.de hochladen“, „Erstattung unter … beantragen“, „Registriere dich auf …“ gaben in Lauf 6 Alarm mit verdeckter Forderung. Jetzt steht der Satz groß, ohne jeden Hinweis.
+- „Verwarngeld über strafzettel.com begleichen“ (Polizei), „Daten auf buerger-portal.net eintragen“ (Amt): in Lauf 6 allgemeiner Text und Hinweis, jetzt groß mit Adresse, ohne Hinweis.
+- 7 von 20 frischen Betrugsbriefen zeigen die Webadresse groß, in Lauf 6 keiner. Mit Meldung der KI steht wenigstens der Warnkasten da, die Aufgabe bleibt aber oft groß („Daten auf … eintragen“, „Erstattung bei … beantragen“).
+- Aufrufen, öffnen, besuchen, anmelden und „auf/unter … zahlen“ werden weiter ersetzt.
+- Häufigkeit: eher selten, weil das Rezept Adressen als Aufgabe nicht will; der Schaden ist aber genau der, vor dem die App schützen soll.
+- Lösung: nicht das Tätigkeitswort entscheiden lassen, sondern das Wort vor der Adresse. In Aufgabe und Schritt-Titel zählt „auf, unter, über, via + Adresse“ immer als Link, bei Amt, Polizei, Gericht, Kasse und Bank auch „bei“. „an, von, mit + Adresse“ und E-Mail-Adressen bleiben Namen. In Erklärungen zählt die Adresse, wenn der Satz etwas verlangt (Daten, Ausweis, Karte, Konto, Erstattung, Geld, bestätigen, registrieren); „Mehr dazu steht auf stadtwerke.de“ bleibt stehen. Acht Sprachen.
+- Test: die genannten Sätze wie in Lauf 6 (Alarm oder Hinweis, Adresse nie groß); alle Zeilen aus `Prueftafel.adressen` unverändert.
+
+**In Ordnung**
+- N20 behoben: 18 von 18 gewöhnlichen Briefen mit E-Mail, Firmenname oder Webadresse unverfälscht, kein falscher Hinweis, Titel bleiben.
+- Kündigung: 5 von 5 echten fragen (deutsch, englisch, französisch), 12 von 12 anderen ohne Meldung still, auch „Unser Mitarbeiter hat gekündigt“.
+- Haftbefehl, Niederländisch, Italienisch, Polnisch: Alarm, Forderung verdeckt. „über die Seite im Code“ und „mit Handy und Code“ gekürzt, Hinweis steht da.
+
+**Klein, selten:** „Mit der Handykamera auf den Code 28 € zahlen“ steht noch groß. „PIN an … @… schicken“ steht ohne Meldung der KI wieder groß, wie in Lauf 5.
