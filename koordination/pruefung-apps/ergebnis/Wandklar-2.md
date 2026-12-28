@@ -48,3 +48,40 @@ Neue Tests stehen in `Tests/VerlaufTests.swift`. „Gegenprobe“: Ich habe die 
 - Ergebnis beider Läufe. Danach am Bild ansehen: Kalender bei „An einem anderen Tag“, Knopf „Ursache ist behoben“, Rückfrage beim Wieder öffnen. Ob der Fotosatz diese drei zeigt, habe ich nicht geprüft.
 - Endet die App, während ein Befund noch ungespeichert offen ist, gehen dieser Befund und ein dazu gemerktes Folgefoto verloren.
 - Die Texte in sieben Fremdsprachen hat niemand mit dieser Muttersprache gelesen.
+
+# Nachtrag Lauf 3: W1 bis W5
+
+## Stand
+- App-Zweig `claude/wandklar-leitbild`: `824bd7b508b2184d3f2e89eb86eb0367f8e3f88e` (vorher `0622c2d85`).
+- Prüfzweig `claude/pruef-wandklar3`: `9bc95c2301e45ae72a12fab4678b6a4b0857fcb7` (gleicher Stand, Intel-Mac, nur Wandklar).
+
+## Prüflauf
+- Prüflauf auf GitHub: **52201304168**. Voller Fotosatz: **52201622694**. Bei der Übergabe ohne Ergebnis.
+- 52199419259 und 52199566832 sind abgebrochen. In beiden wartete der App-Bau noch auf einen Rechner.
+- Linux: 83 Tests ohne iPhone-Teile, 0 Fehler (vorher 77). Übersetzungen OK, Syntaxprüfung ohne Fehler.
+- **Nicht belegt:** Oberfläche und iPhone-Tests wurden weiterhin nie übersetzt.
+
+## Je Punkt
+Alle Tests stehen in `Tests/VerlaufTests.swift`. Jede Gegenprobe (Änderung zurückgenommen) wurde rot.
+
+| Nr. | Änderung | Test |
+|---|---|---|
+| W1 | Wer eine gespeicherte Antwort ändert, die auf Wasser gedeutet hat, wird sofort gefragt: „Meine Antwort war falsch“ oder „Ursache ist behoben“. Berichtigen beendet nur den Hinweis aus dieser Antwort und setzt kein Datum; Hinweise aus Fotos und anderen Antworten bleiben. An der Stelle führt „Meine Antwort war falsch“ zu den Fragen | `testAWrongAnswerCanBeCorrected` (60/8/7 → „selbst entfernen“, 45/25/20 → Fachleute bleiben), `testCorrectingOneAnswerKeepsTheOthers` |
+| W2 | Für den Haken zählt auch das erste Bild einer Prüfung mit Folgefoto | `testVisitSeesTheFirstPhotoOfACheck` |
+| W3 | „Angabe zurücknehmen“ steht unter „Ursache behoben, von dir angegeben am …“. Hinweise aus Fotos und Antworten gelten wieder, neuere Antworten bleiben | `testFixedStatementCanBeTakenBack` |
+| W4 | Nach „behoben“ fehlt der Satz zu Hahn und Strom, bis ein neues Foto wieder einen Wasserschaden zeigt. Fachleute stehen weiter an | `testNoTapAdviceAfterTheCauseIsFixed` |
+| W5 | Verglichen wird mit dem ersten Foto, auf dem etwas zu sehen war (0, 300, 500, 900 → „größer“) | `testAZeroAtTheStartDoesNotHideGrowth` |
+
+**Zufallsverläufe:** `testRandomHistoriesNeverLoosen` enthält jetzt Berichtigen und Zurücknehmen und prüft bei jedem Schritt, dass ein Wasser-Hinweis auch neben anderen Gründen nicht verschwindet. `testRandomHarmlessHistoriesStaySelfRemoval` enthält ein versehentliches „Ja“ mit Berichtigung.
+
+## Entscheidungen
+- Berichtigt wird je Antwort. Wer zwei falsche „Ja“ gegeben hat, berichtigt beide.
+- Gespeichert wird beides erst mit „Sichern“ im Ursachen-Check; „Abbrechen“ verwirft die Wahl.
+- Im Grenzfall (35 % Wasser im Foto) kann auch ein „Nein“ den Hinweis auslösen. Dann fragt die App auch beim Ändern dieser Antwort.
+- „Angabe zurücknehmen“ fragt nicht nach, weil es nur strenger macht. Bei mehreren Angaben gilt es für die neueste.
+- Ein Haken „Fachleute“ aus der Zeit einer falschen Antwort deckt kein späteres echtes Wasserzeichen.
+
+## Fotosatz
+Acht neue Bilder: Frage beim Ändern einer Antwort (auch größte Schrift), Wasser-Hinweis an der Stelle, Rückfrage „behoben“, Zurücknehmen, Wieder öffnen, Kalender (auch größte Schrift). Bei drei Bildern ist die Rollhöhe geschätzt; der Knopf könnte außerhalb des Ausschnitts liegen.
+
+Damit überholt: im ersten Teil die Entscheidung zum versehentlichen „Ja“ und der offene Punkt, ob der Fotosatz die neuen Stellen zeigt.
