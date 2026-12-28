@@ -2847,4 +2847,145 @@ final class WegbuchTests: XCTestCase {
         XCTAssertNotNil(Rules.kmDeviation(confirmed))
         XCTAssertFalse(confirmed.endIsCutEstimate)
     }
+
+    // MARK: N4, k13 bis k15
+
+    /// N4: „lückenlos“ und „Keine Angaben offen“ nur, wenn die Kilometer zum Tacho passen. 30 mal 33 km, Tacho 1.010 und 990.
+    func testSeamlessNeedsMatchingOdometer() {
+        let december = (from: date(2026, 12, 1, 0), to: date(2027, 1, 1, 0))
+        let bare: [Trip] = (1...30).map { detected(date(2026, 12, $0), km: 33, purpose: .privat) }
+        for (total, shown) in [(1010.0, [20.0]), (990, []), (975, [-15])] {
+            let readings = [reading(1000, date(2026, 12, 1, 1)), reading(1000 + total, date(2026, 12, 31))]
+            // Mit Pflichtangaben, damit nur der Unterschied den Ausschlag gibt.
+            let trips: [Trip] = completed(bare, readings).map { var t = $0; t.from = "A"; t.to = "B"; return t }
+            let month = Rules.bookMonth(trips, readings: readings, vehicleID: "v1", now: date(2026, 12, 31, 20), calendar: cal)
+            XCTAssertEqual(month?.differenceKm, shown, "\(total)")
+            XCTAssertEqual(month?.isSeamless, shown.isEmpty, "\(total)")
+            let result = facts(trips, readings, from: december.from, to: december.to)
+            XCTAssertTrue(result.check.isEmpty, "\(total): der Unterschied zählt nicht als Aufgabe")
+            XCTAssertEqual(result.differenceKm, shown)
+            XCTAssertEqual(result.isComplete, shown.isEmpty)
+        }
+        XCTAssertEqual(ReportBuilder.differenceValue([20]), T("report.km", "+20").keptTogether)
+    }
+
+    /// N4: Alle 6 Tage abgelesen, je 5 km fehlen: auch dann nicht lückenlos. Heben sich Unterschiede auf, stehen beide da.
+    func testSeamlessLooksAtEveryDifference() {
+        func month(_ rest: [Double]) -> BookMonth? {
+            var odo: Double = 1000
+            var readings = [reading(odo, date(2026, 12, 1, 1))]
+            var trips: [Trip] = []
+            for (index, extra) in rest.enumerated() {
+                for day in 1...5 { trips.append(detected(date(2026, 12, index * 5 + day), km: 50, purpose: .privat)) }
+                odo += 250 + extra
+                readings.append(reading(odo, date(2026, 12, index * 5 + 5, 20)))
+            }
+            trips = completed(trips, readings).map { var t = $0; t.from = "A"; t.to = "B"; return t }
+            return Rules.bookMonth(trips, readings: readings, vehicleID: "v1", now: date(2026, 12, 31, 20), calendar: cal)
+        }
+        XCTAssertEqual(month([5, 5, 5, 5, 5])?.differenceKm, [25])
+        XCTAssertEqual(month([5, 5, 5, 5, 5])?.isSeamless, false)
+        XCTAssertEqual(month([5, -5])?.differenceKm, [5, -5])
+        XCTAssertEqual(month([5, -5])?.isSeamless, false)
+        XCTAssertEqual(month([0.4, -0.4])?.differenceKm, [])
+        XCTAssertEqual(month([0, 0])?.isSeamless, true)
+    }
+
+    /// N4: Auch die Überschrift im Eingang sagt „Alles im Buch“ nur, wenn der Tacho dazu passt.
+    @MainActor
+    func testInboxHeadNamesTheDifference() throws {
+        for (total, key) in [(122.0, "inbox.head.sorted"), (120, "inbox.head.done")] {
+            let store = makeStore("head\(Int(total))")
+            store.addReading(reading(1000, date(2026, 12, 1), vehicle: store.activeVehicleID))
+            var t = detected(date(2026, 12, 5), km: 120, purpose: .privat)
+            t.vehicleID = store.activeVehicleID
+            t.from = "A"
+            t.to = "B"
+            store.add(Rules.taking(try XCTUnwrap(Rules.odoProposal(for: t, trips: [], readings: store.readings)), for: t))
+            store.addReading(reading(1000 + total, date(2026, 12, 6), vehicle: store.activeVehicleID))
+            XCTAssertEqual(InboxState(store: store, open: [], now: date(2026, 12, 7)).title, T(key))
+        }
+    }
+
+    /// k13: Ein mit „am Tacho nachgesehen“ bestätigter Beginn rückt nicht nach, wenn davor eine Fahrt dazukommt.
+    @MainActor
+    func testConfirmedStandNeverMoves() throws {
+        for confirms in [true, false] {
+            let store = makeStore("confirmed\(confirms)")
+            let one = store.activeVehicleID
+            let two = Vehicle(name: "Zwei", plate: "BI-ZW 2")
+            store.saveVehicle(two)
+            store.addReading(reading(1000, date(2026, 12, 1), vehicle: two.id))
+            store.addReading(reading(500, date(2026, 12, 1), vehicle: one))
+            func addTaken(_ day: Int, _ km: Double, _ vehicle: String) throws -> Trip {
+                var t = detected(date(2026, 12, day), km: km, purpose: .privat)
+                t.vehicleID = vehicle
+                store.add(t)
+                let next = Rules.taking(try XCTUnwrap(Rules.odoProposal(for: t, trips: store.trips, readings: store.readings)), for: t)
+                XCTAssertTrue(store.update(Rules.inheritingEstimate(next, trips: store.trips, readings: store.readings), reason: "Stände"))
+                return try XCTUnwrap(store.trips.first { $0.id == t.id })
+            }
+            let a = try addTaken(2, 20, two.id)
+            let b = try addTaken(6, 30, two.id)
+            XCTAssertEqual([a.odoEnd, b.odoStart, b.odoEnd], [1020, 1020, 1050])
+            var x = try addTaken(4, 12, one)
+            if confirms { XCTAssertTrue(store.confirmStand(1020, vehicleID: two.id)) }
+            x.vehicleID = two.id
+            x = Rules.movedVehicle(x, from: one, trips: store.trips, readings: store.readings)
+            XCTAssertTrue(store.update(x, reason: "anderes Auto"))
+            let after = try XCTUnwrap(store.trips.first { $0.id == b.id })
+            XCTAssertEqual([after.odoStart, after.odoEnd], confirms ? [1020, 1050] : [1032, 1062])
+            XCTAssertEqual(after.startIsEstimated, !confirms)
+            // Kilometer gehen nicht verloren, und was nicht passt, bleibt sichtbar.
+            XCTAssertEqual(store.trips.first { $0.id == x.id }?.distance, 12)
+            let spans = Rules.spans(store.trips, readings: store.readings, vehicleID: two.id)
+            XCTAssertEqual(Rules.visibleDifference(spans), confirms ? [-12] : [])
+        }
+    }
+
+    /// k14: Die Liste hinter der Zeile enthält jeden Unterschied, ihre Summe ist die der Zeile.
+    func testListOfDifferencesAddsUpToTheLine() {
+        var trips: [Trip] = []
+        var odo: Double = 1000
+        var readings = [reading(odo, date(2026, 12, 1, 1))]
+        for day in 1...28 {
+            trips.append(detected(date(2026, 12, day), km: 20, purpose: .privat))
+            odo += 20.9
+            readings.append(reading(odo, date(2026, 12, day, 20)))
+        }
+        let result = facts(trips, readings, from: date(2026, 12, 1, 0), to: date(2027, 1, 1, 0))
+        XCTAssertEqual(result.check.driftKm, 25.2, accuracy: 0.001)
+        XCTAssertEqual(result.differences.count, 28)
+        XCTAssertEqual(result.differences.reduce(0) { $0 + $1.difference }, result.check.driftKm, accuracy: 0.001)
+        XCTAssertEqual(result.differenceKm.first ?? 0, result.check.driftKm, accuracy: 0.001)
+    }
+
+    /// k15: Misst der Standort 2,5 oder 3 Prozent zu wenig, bleibt es eine Lücke, der Text nennt den möglichen Messfehler.
+    func testGapsJustAboveTheLimitAreWordedCarefully() throws {
+        for (share, careful) in [(0.025, true), (0.03, true), (0.06, false)] {
+            let readings = [reading(1000, date(2026, 12, 1, 1)), reading(3000, date(2026, 12, 31))]
+            let bare: [Trip] = (1...30).map { detected(date(2026, 12, $0), km: 2000 * (1 - share) / 30, purpose: .privat) }
+            for trips in [bare, completed(bare, readings)] {
+                let gaps = Rules.gaps(trips, readings: readings, vehicleID: "v1")
+                XCTAssertEqual(gaps.count, 1, "\(share)")
+                let gap = try XCTUnwrap(gaps.first)
+                XCTAssertEqual(gap.mayBeMeasuring, careful, "\(share)")
+                XCTAssertEqual(ReportBuilder.gapText(gap).contains(T("gap.maybe")), careful)
+            }
+        }
+        // Eine ganz ohne Messung fehlende Fahrt ist nie ein Messfehler.
+        let plain = [trip(date(2026, 12, 2), odo: (1000, 1020), purpose: .privat), trip(date(2026, 12, 3), odo: (1022, 1040), purpose: .privat)]
+        XCTAssertEqual(Rules.gaps(plain, vehicleID: "v1").map(\.mayBeMeasuring), [false])
+    }
+
+    /// Älterer Rest: Widersprechen sich Stände, sagt der Bericht, dass die Summe abweichen kann.
+    func testContradictingStandsAreAPoint() {
+        let start = [reading(1000, date(2026, 12, 1, 1))]
+        let trips = completed((1...30).map { detected(date(2026, 12, $0), km: 20, purpose: .privat) }, start)
+        // Der Standort misst gut 3 Prozent zu viel: Der Tacho steht unter dem gerechneten Stand.
+        let result = facts(trips, start + [reading(1580, date(2026, 12, 31))], from: date(2026, 12, 1, 0), to: date(2027, 1, 1, 0))
+        XCTAssertNotEqual(result.sum.driven, 580)
+        XCTAssertGreaterThan(result.check.conflicts, 0)
+        XCTAssertFalse(result.isComplete)
+    }
 }

@@ -34,6 +34,8 @@ struct ReportView: View {
     /// Freier Zeitraum: Vorjahr oder von–bis.
     @State private var custom: ReportBuilder.Period?
     @State private var pickingPeriod = false
+    /// Blatt mit allen Abschnitten, in denen Tacho und Fahrten auseinanderliegen.
+    @State private var showingDifferences = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Erster Eintrag des gezeigten Fahrzeugs (Fahrt oder abgelesener Stand).
@@ -87,7 +89,7 @@ struct ReportView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         periodPills
                         summary(period: period, facts: facts).padding(.top, 8)
-                        checkList(facts.check, gaps: gaps).padding(.top, 18)
+                        checkList(facts, gaps: gaps).padding(.top, 18)
                         shareButtons.padding(.top, 14)
                         // Größte Schrift: Summe, was fehlt und „PDF teilen“ zuerst, das Bild danach.
                         if typeSize.isAccessibilitySize {
@@ -123,6 +125,8 @@ struct ReportView: View {
                     select(.custom)
                 }
             }
+            .sheet(isPresented: $showingDifferences) { DifferencesPage(spans: facts.differences, period: period.title) }
+            .task { await openForShot() }
             .onChange(of: "\(period.title)-\(store.chain.entries.count)-\(vehicle.id)-\(store.dayStamp)") { _, _ in
                 if isVisible { prepareFiles() } else { pdfURL = nil; csvURL = nil }
             }
@@ -240,9 +244,19 @@ struct ReportView: View {
     // MARK: Was noch fehlt
 
     /// Was zu tun ist, als Aufforderung. Gelb = Angabe fehlt, leer mit Rand = Kilometer fehlen. Tippen führt dorthin.
-    private func checkList(_ check: TaxCheck, gaps: [OdometerGap]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(check.isEmpty ? T("report.needs.none") : T("report.needs")).wegSection()
+    private func checkList(_ facts: ReportFacts, gaps: [OdometerGap]) -> some View {
+        let check: TaxCheck = facts.check
+        return VStack(alignment: .leading, spacing: 0) {
+            // Keine Aufgabe, nur eine Auskunft: deshalb ohne Zeichen und über der Überschrift. Ist die Summe ein Prüfpunkt, steht sie dort.
+            if !facts.differenceKm.isEmpty && check.driftKm == 0 {
+                WegRow(T("report.difference"), value: ReportBuilder.differenceValue(facts.differenceKm)) { showingDifferences = true }
+                    .padding(.bottom, check.isEmpty ? 0 : 14)
+            }
+            if facts.isComplete {
+                Text(T("report.needs.none")).wegSection()
+            } else if !check.isEmpty {
+                Text(T("report.needs")).wegSection()
+            }
             if check.unsorted > 0 {
                 WegRow(TN("report.needs.open", check.unsorted), value: T("report.km", check.unsortedKm.kmShort), mark: .open) { openTab("inbox") }
             }
@@ -258,7 +272,7 @@ struct ReportView: View {
                 }
             }
             if check.conflicts > 0 {
-                WegRow(TN("report.needs.conflicts", check.conflicts), mark: .open) { openTab("trips") }
+                WegRow(TN("report.needs.conflicts", check.conflicts), sub: T("report.conflicts.sum"), mark: .open) { openTab("trips") }
             }
             if check.overlaps > 0 {
                 WegRow(TN("report.needs.overlaps", check.overlaps), mark: .open) { openTab("trips") }
@@ -267,12 +281,23 @@ struct ReportView: View {
                 WegRow(TN("report.needs.deviations", check.deviations), mark: .open) { openTab("trips") }
             }
             if check.driftKm != 0 {
-                WegRow(T("report.needs.drift"), value: T("report.km", ReportBuilder.signed(check.driftKm)), mark: .open) { openTab("trips") }
+                WegRow(T("report.needs.drift"), value: ReportBuilder.differenceValue([check.driftKm]), mark: .open) {
+                    showingDifferences = true
+                }
             }
             if check.plateMissing {
                 WegRow(T("report.needs.plate"), mark: .open) { openTab("more") }
             }
         }
+    }
+
+    /// Nur für Bildschirmfotos (`-shotOpen differences`).
+    private func openForShot() async {
+        #if DEBUG
+        guard UserDefaults.standard.string(forKey: "shotOpen") == "differences" else { return }
+        try? await Task.sleep(nanoseconds: 600_000_000)
+        showingDifferences = true
+        #endif
     }
 
     // MARK: Teilen und Siegel
@@ -324,6 +349,43 @@ struct ReportView: View {
     private func fileName(_ period: ReportBuilder.Period, _ ext: String) -> String {
         let safe = period.title.replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "/", with: "-")
         return "\(T("report.file"))-\(safe).\(ext)"
+    }
+}
+
+/// Unterschiede zum Tacho, Abschnitt für Abschnitt, dieselben wie im PDF.
+private struct DifferencesPage: View {
+    let spans: [StandSpan]
+    let period: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        WegPage(T("report.difference"), note: period.capitalizedFirst, onLeave: { dismiss() }) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                Text(T("difference.why")).weg(.body).foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 10)
+                ForEach(Array(spans.filter { abs($0.difference) >= 0.05 }.enumerated()), id: \.offset) { _, span in
+                    row(span)
+                }
+            }
+            .wegMargin()
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private func row(_ span: StandSpan) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(span.gap.localEnd.dayYear).weg(.body).foregroundStyle(W.fg)
+                Text(ReportBuilder.differenceText(span)).wegNote()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(ReportBuilder.differenceValue([span.difference])).weg(.cellFigure).foregroundStyle(W.fg).fixedSize()
+        }
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { WegRule() }
+        .accessibilityElement(children: .combine)
     }
 }
 

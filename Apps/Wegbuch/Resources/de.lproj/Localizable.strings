@@ -208,7 +208,7 @@
 "basis.homeWork" = "die Fahrt verbindet Zuhause und Büro";
 "basis.homeWork.short" = "Zuhause ↔ Büro";
 "reminder.odo.title" = "Tachostand ablesen";
-"reminder.odo.text" = "Monatsende: Tragen Sie den Stand vom Tacho ein, dann bleibt die Kette lückenlos.";
+"reminder.odo.text" = "Monatsende: Tragen Sie den Stand vom Tacho ein, dann sehen Sie, ob Kilometer fehlen.";
 "editor.rememberPlace" = "Ziel als Ort merken";
 "report.custom.title" = "Zeitraum wählen";
 "report.custom.lastYear" = "Ganzes Jahr %@";
@@ -543,6 +543,10 @@
 "reason.recalculated" = "Nach Umbuchen oder Löschen neu gerechnet";
 "trip.deviation.km" = "gemessen %@ km, Tacho %@ km";
 "report.needs.drift" = "Summe der Unterschiede prüfen";
+"inbox.head.sorted" = "Alle Fahrten eingeordnet";
+"gap.maybe" = "Vielleicht nur ein Messfehler, keine fehlende Fahrt.";
+"difference.why" = "Hier passen Tacho und Fahrten nicht genau zusammen. Das kann ein Messfehler sein oder eine vergessene kurze Fahrt.";
+"report.conflicts.sum" = "Solange Tachostände sich widersprechen, kann die Summe vom Tacho abweichen.";
 "kern.paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfen Sie Ihre Internetverbindung.";
 "kern.trial.reminder.detail" = "Wir erinnern Sie per Mitteilung, dass der Test bald endet.";
 "kern.trial.reminder.detail.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie, dass der Test bald endet.";

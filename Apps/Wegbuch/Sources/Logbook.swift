@@ -67,6 +67,8 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
     /// Vorgeschlagener Endstand, der deutlich gekürzt ist, weil der Tacho bis zum nächsten bekannten Stand weniger zulässt als gemessen.
     /// Gilt nur, solange er noch der Endstand ist: Nach einer Eingabe von Hand oder dem Aufteilen zählt er nicht mehr.
     var cutEnd: Double?
+    /// Stände dieser Fahrt, die jemand mit „am Tacho nachgesehen“ bestätigt hat. Sie rücken nie nach.
+    var confirmedStands: [Double]?
 
     var start: Date { Date(timeIntervalSince1970: startTime) }
     var end: Date { Date(timeIntervalSince1970: endTime) }
@@ -254,6 +256,8 @@ struct OdometerGap: Equatable, Sendable {
     /// Kilometer, die dazwischen schon in Fahrten ohne Tachostand stehen, und diese Fahrten.
     var inTrips: Double = 0
     var tripIDs: [UUID] = []
+    /// Nur knapp über der Messungenauigkeit: Es kann auch ein Messfehler sein statt einer vergessenen Fahrt.
+    var mayBeMeasuring = false
     /// Zeitzone am Ende der Lücke (`Rules.zone(at:trips:vehicleID:)`).
     var zone: String?
     /// Ende der Lücke, wie die Uhr vor Ort es zeigte.
@@ -310,7 +314,7 @@ enum Rules {
 
     /// So weit dürfen Tacho und `measured` gemessene Kilometer auseinanderliegen: 2 Prozent der Strecke laut Tacho, dazu 1 km, weil ein
     /// Tacho nur ganze Kilometer zeigt.
-    static func tolerance(_ measured: Double) -> Double { gapTolerance + max(0, measured) * 0.02 / 0.98 }
+    static func tolerance(_ measured: Double, share: Double = 0.02) -> Double { gapTolerance + max(0, measured) * share / (1 - share) }
 
     /// Fristende einer Fahrt: der siebte Kalendertag nach dem Ende der Fahrt, bis Mitternacht.
     static func deadline(of trip: Trip, calendar: Calendar = .current) -> Date {
@@ -507,12 +511,16 @@ enum Rules {
         // Kilometern des Abschnitts passt. Reicht das nicht für alle Reste, bleiben die größten Lücken.
         for (_, group) in Dictionary(grouping: result.indices, by: { section[$0] }) {
             let measured: Double = calculatedKm[section[group[0]]] + group.reduce(0) { $0 + result[$1].gap.inTrips }
-            let limit: Double = tolerance(measured) + (group.map { result[$0].rounding }.max() ?? 0)
+            let rounding: Double = group.map { result[$0].rounding }.max() ?? 0
+            let limit: Double = tolerance(measured) + rounding
+            // Bis 3 Prozent bleibt es eine Lücke, der Text sagt aber dazu, dass es ein Messfehler sein kann.
+            let doubt: Double = tolerance(measured, share: 0.03) + rounding
             for sign in [1.0, -1.0] {
                 var sum: Double = 0
                 for index in group.filter({ result[$0].gap.km * sign > result[$0].tolerance }).sorted(by: { abs(result[$0].gap.km) < abs(result[$1].gap.km) }) {
                     sum += abs(result[index].gap.km)
                     if sum <= limit { result[index].isMeasuring = true }
+                    result[index].gap.mayBeMeasuring = sum > limit && sum <= doubt
                 }
             }
         }
@@ -1371,7 +1379,7 @@ extension Rules {
             let calculated: [Double] = calculatedStands(of: trip, readings: readings, trips: trips)
             let endIsRead: Bool = trip.odoEnd.map { !calculated.contains($0) && !trip.endIsCutEstimate } ?? false
             if let start = trip.odoStart {
-                let follows: Bool = inserted != nil && !endIsRead && trip.odoEnd != nil && result.isEmpty
+                let follows: Bool = inserted != nil && !(trip.confirmedStands ?? []).contains(start) && !endIsRead && trip.odoEnd != nil && result.isEmpty
                     && start == odoBefore(trip, trips: before, readings: readings)
                 guard calculated.contains(start) || follows else { break }
                 result.append(trip)

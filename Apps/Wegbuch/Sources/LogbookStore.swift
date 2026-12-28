@@ -369,6 +369,7 @@ final class LogbookStore {
         for trip in marked {
             var next = trip
             next.clearEstimate(value)
+            next.confirmedStands = (next.confirmedStands ?? []) + [value]
             guard update(next, reason: T("reason.stand"), now: now) else { return false }
         }
         return true

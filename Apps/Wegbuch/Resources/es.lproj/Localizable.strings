@@ -208,7 +208,7 @@
 "basis.homeWork" = "el viaje une casa y trabajo";
 "basis.homeWork.short" = "casa ↔ trabajo";
 "reminder.odo.title" = "Anota el cuentakilómetros";
-"reminder.odo.text" = "Fin de mes: anota la lectura para que la cadena siga completa.";
+"reminder.odo.text" = "Fin de mes: anota la lectura para ver si faltan kilómetros.";
 "editor.rememberPlace" = "Guardar destino como lugar";
 "report.custom.title" = "Elegir periodo";
 "report.custom.lastYear" = "Año %@ completo";
@@ -543,6 +543,10 @@
 "reason.recalculated" = "Recalculado tras mover o borrar un viaje";
 "trip.deviation.km" = "medidos %@ km, cuentakilómetros %@ km";
 "report.needs.drift" = "Revisar la diferencia total";
+"inbox.head.sorted" = "Todos los viajes clasificados";
+"gap.maybe" = "Quizá solo sea un error de medición, no un viaje que falta.";
+"difference.why" = "Aquí el cuentakilómetros y los viajes no coinciden del todo. Puede ser un error de medición o un viaje corto olvidado.";
+"report.conflicts.sum" = "Mientras haya lecturas contradictorias, el total puede diferir del cuentakilómetros.";
 "kern.paywall.unavailable" = "No se pudieron cargar las suscripciones. Comprueba tu conexión a internet.";
 "kern.trial.reminder.detail" = "Te avisaremos con una notificación de que la prueba termina pronto.";
 "kern.trial.reminder.detail.ask" = "Si permites las notificaciones, te avisaremos de que la prueba termina pronto.";

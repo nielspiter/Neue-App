@@ -44,7 +44,7 @@ privat? Ein Tipp in der Mitteilung genügt. Fahrten von Hand gehen genauso schne
 Rückgängig. Kilovia schlägt den Zweck aus Ihren Orten, früheren Fahrten und Arbeitszeiten vor und sagt, warum. Anlass und
 Geschäftspartner tippen Sie an, statt sie zu schreiben.
 
-**Ein Buch, das zusammenhält** – Fahrten reihen sich wie Tachostände aneinander; Lücken fallen sofort auf. Jede Änderung bleibt
+**Ein Buch, das zusammenhält** – Fahrten reihen sich wie Tachostände aneinander. Tragen Sie ab und zu den Tachostand ein, sehen Sie, ob Kilometer fehlen. Jede Änderung bleibt
 mit Grund und Datum sichtbar. Fahrten aufteilen, zusammenführen oder die Rückfahrt mit einem Tipp anlegen.
 
 **Bericht fürs Finanzamt** – Monat oder Jahr als PDF mit Änderungsprotokoll und Prüfsumme, dazu eine Tabelle (CSV), direkt an Steuerberater oder
@@ -66,7 +66,7 @@ One tap in the notification is enough. Manual trips are just as quick, with dist
 **Sorted in seconds** – Open trips wait in the inbox, oldest first with its deadline. Swipe, confirm, done – with undo. Kilovia
 suggests the purpose from your places, earlier trips and working hours and tells you why. Tap the reason and the contact instead of typing.
 
-**A log that holds together** – Trips line up like odometer readings, so gaps stand out at once. Every change stays visible with
+**A log that holds together** – Trips line up like odometer readings. Enter a reading now and then to see whether kilometres are missing. Every change stays visible with
 reason and date. Split trips, merge them, or add the return trip with one tap.
 
 **Reports for your taxes** – A month or a year as a PDF with change log and checksum, plus a table (CSV), ready to share with your accountant. On the first workday of each month, Kilovia reminds you to create the report.
@@ -85,7 +85,7 @@ Kilovia tient votre carnet de bord sans que vous ayez à y penser.
 
 **Classé en quelques secondes** – Les trajets à classer attendent dans « À trier », le plus ancien en haut avec son délai. Glisser, confirmer, terminé – avec annulation possible. Kilovia propose le motif d'après vos lieux, vos trajets précédents et vos horaires de travail, et vous dit pourquoi. Le motif du déplacement et le partenaire visité se choisissent d'un toucher, sans rien taper.
 
-**Un carnet qui se tient** – Les trajets s'enchaînent comme les relevés du compteur ; les écarts sautent aux yeux. Chaque modification reste visible, avec sa raison et sa date. Divisez ou fusionnez des trajets, ou créez le trajet retour d'un toucher.
+**Un carnet qui se tient** – Les trajets s'enchaînent comme les relevés du compteur. Saisissez un relevé de temps en temps pour voir s'il manque des kilomètres. Chaque modification reste visible, avec sa raison et sa date. Divisez ou fusionnez des trajets, ou créez le trajet retour d'un toucher.
 
 **Un rapport pour le fisc** – Le mois ou l'année en PDF avec historique des modifications et somme de contrôle, plus un tableau (CSV), à partager directement avec votre conseiller fiscal ou votre comptable. Le premier jour ouvré du mois, Kilovia vous rappelle le rapport.
 
@@ -94,7 +94,7 @@ Kilovia tient votre carnet de bord sans que vous ayez à y penser.
 Gratuit : 15 nouveaux trajets par mois, consultation et export toujours inclus. Avec Kilovia Premium : trajets illimités et détection automatique des trajets.
 Kilovia est conçu selon les exigences courantes d'un carnet de bord ; vérifiez auprès de votre conseiller fiscal s'il convient à votre situation.
 
-*2033 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*2079 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung ES
 
@@ -104,7 +104,7 @@ Kilovia lleva tu libro de viajes sin que tengas que pensar en ello.
 
 **Clasificados en segundos** – Los viajes pendientes esperan en la bandeja, el más antiguo arriba con su plazo. Desliza, confirma y listo, con opción de deshacer. Kilovia sugiere el motivo a partir de tus lugares, tus viajes anteriores y tu horario laboral, y te explica por qué. El motivo del viaje y el cliente o contacto se eligen con un toque, sin escribir.
 
-**Un libro coherente** – Los viajes se encadenan como las lecturas del cuentakilómetros, así que los huecos saltan a la vista. Cada cambio queda visible con su motivo y su fecha. Divide viajes, únelos o crea el viaje de vuelta con un toque.
+**Un libro coherente** – Los viajes se encadenan como las lecturas del cuentakilómetros. Anota una lectura de vez en cuando y verás si faltan kilómetros. Cada cambio queda visible con su motivo y su fecha. Divide viajes, únelos o crea el viaje de vuelta con un toque.
 
 **Informe para Hacienda** – Un mes o un año en PDF con registro de cambios y suma de control, más una tabla (CSV), para compartir directamente con tu asesor fiscal o tu gestoría. El primer día laborable de cada mes, Kilovia te recuerda el informe.
 
@@ -113,7 +113,7 @@ Kilovia lleva tu libro de viajes sin que tengas que pensar en ello.
 Gratis: 15 viajes nuevos al mes; consultar y exportar, siempre. Con Kilovia Premium: viajes ilimitados y detección automática de viajes.
 Kilovia sigue los requisitos habituales de un libro de viajes; consulta con tu asesor fiscal si es suficiente en tu caso.
 
-*1831 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1858 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung IT
 
@@ -123,7 +123,7 @@ Kilovia tiene il tuo registro chilometrico senza che tu debba pensarci.
 
 **Ordinati in pochi secondi** – I viaggi da ordinare aspettano in «In arrivo», il più vecchio in alto con la sua scadenza. Scorri, conferma, fatto – con la possibilità di annullare. Kilovia propone lo scopo in base ai tuoi luoghi, ai viaggi precedenti e all'orario di lavoro, e ti spiega perché. Motivo del viaggio e partner visitato si scelgono con un tocco, senza scrivere.
 
-**Un registro coerente** – I viaggi si susseguono come le letture del contachilometri, così le lacune saltano subito all'occhio. Ogni modifica resta visibile con motivo e data. Dividi o unisci i viaggi, oppure crea il viaggio di ritorno con un tocco.
+**Un registro coerente** – I viaggi si susseguono come le letture del contachilometri. Inserisci una lettura ogni tanto e vedrai se mancano chilometri. Ogni modifica resta visibile con motivo e data. Dividi o unisci i viaggi, oppure crea il viaggio di ritorno con un tocco.
 
 **Report per il fisco** – Un mese o un anno in PDF con registro delle modifiche e checksum, più una tabella (CSV), da condividere direttamente con il commercialista o con l'ufficio contabilità. Il primo giorno lavorativo del mese, Kilovia ti ricorda il report.
 
@@ -132,7 +132,7 @@ Kilovia tiene il tuo registro chilometrico senza che tu debba pensarci.
 Gratis: 15 nuovi viaggi al mese, consultazione ed esportazione sempre. Con Kilovia Premium: viaggi illimitati e rilevamento automatico dei viaggi.
 Kilovia segue i requisiti comuni di un registro chilometrico; verifica con il tuo consulente fiscale se è sufficiente nel tuo caso.
 
-*1932 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1955 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung PT
 
@@ -142,7 +142,7 @@ O Kilovia mantém o seu livro de viagens sem que tenha de pensar nisso.
 
 **Classificadas em segundos** – As viagens por classificar esperam na Entrada, a mais antiga no topo com o respetivo prazo. Deslize, confirme, feito – com opção de anular. O Kilovia sugere a finalidade com base nos seus locais, nas viagens anteriores e no horário de trabalho, e explica porquê. O motivo da viagem e o parceiro visitado escolhem-se com um toque, sem escrever.
 
-**Um livro coerente** – As viagens encadeiam-se como as leituras do conta-quilómetros, por isso as lacunas saltam logo à vista. Cada alteração fica visível com motivo e data. Divida ou junte viagens, ou crie a viagem de regresso com um toque.
+**Um livro coerente** – As viagens encadeiam-se como as leituras do conta-quilómetros. Registe uma leitura de vez em quando e verá se faltam quilómetros. Cada alteração fica visível com motivo e data. Divida ou junte viagens, ou crie a viagem de regresso com um toque.
 
 **Relatório para as Finanças** – Um mês ou um ano em PDF com registo de alterações e soma de controlo, mais uma tabela (CSV), para partilhar diretamente com o seu contabilista ou com a contabilidade. No primeiro dia útil de cada mês, o Kilovia lembra-o do relatório.
 
@@ -151,7 +151,7 @@ O Kilovia mantém o seu livro de viagens sem que tenha de pensar nisso.
 Grátis: 15 novas viagens por mês; consulta e exportação sempre. Com o Kilovia Premium: viagens ilimitadas e deteção automática de viagens.
 O Kilovia segue os requisitos habituais de um livro de viagens; confirme com o seu contabilista se é suficiente no seu caso.
 
-*1903 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1929 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung NL
 
@@ -161,7 +161,7 @@ Kilovia houdt je rittenregistratie bij zonder dat je eraan hoeft te denken.
 
 **Ingedeeld in seconden** – Open ritten wachten in de inbox, de oudste bovenaan met de termijn erbij. Vegen, bevestigen, klaar – ongedaan maken kan ook. Kilovia stelt het doel voor op basis van je plaatsen, eerdere ritten en werktijden, en vertelt waarom. De reden van de rit en de zakenpartner tik je aan in plaats van ze te typen.
 
-**Eén doorlopend logboek** – Ritten sluiten op elkaar aan zoals kilometerstanden, zodat gaten meteen opvallen. Elke wijziging blijft zichtbaar met reden en datum. Ritten splitsen, samenvoegen of de terugrit met één tik aanmaken.
+**Eén doorlopend logboek** – Ritten sluiten op elkaar aan zoals kilometerstanden. Voer af en toe de kilometerstand in en je ziet of er kilometers ontbreken. Elke wijziging blijft zichtbaar met reden en datum. Ritten splitsen, samenvoegen of de terugrit met één tik aanmaken.
 
 **Rapport voor de belasting** – Een maand of een jaar als pdf met wijzigingslog en controlesom, plus een tabel (csv), direct te delen met je belastingadviseur of boekhouding. Op de eerste werkdag van de maand herinnert Kilovia je aan het rapport.
 
@@ -170,7 +170,7 @@ Kilovia houdt je rittenregistratie bij zonder dat je eraan hoeft te denken.
 Gratis: 15 nieuwe ritten per maand, bekijken en exporteren altijd. Met Kilovia Premium: onbeperkt ritten en automatische ritherkenning.
 Kilovia is opgezet volgens de gangbare eisen aan een rittenregistratie; vraag je belastingadviseur of het in jouw situatie volstaat.
 
-*1780 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1826 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung PL
 
@@ -180,7 +180,7 @@ Kilovia prowadzi Twoją ewidencję przebiegu, a Ty nie musisz o tym pamiętać.
 
 **Przypisane w kilka sekund** – Otwarte przejazdy czekają w zakładce „Do sprawdzenia”, najstarszy na górze, z terminem. Przesuń, potwierdź, gotowe – z możliwością cofnięcia. Kilovia proponuje cel na podstawie Twoich miejsc, wcześniejszych przejazdów i godzin pracy, i wyjaśnia dlaczego. Cel podróży i kontrahenta wybierasz jednym dotknięciem, zamiast je wpisywać.
 
-**Spójna ewidencja** – Przejazdy łączą się ze sobą jak kolejne stany licznika, więc luki od razu rzucają się w oczy. Każda zmiana pozostaje widoczna wraz z powodem i datą. Dziel przejazdy, łącz je lub dodaj przejazd powrotny jednym dotknięciem.
+**Spójna ewidencja** – Przejazdy łączą się ze sobą jak kolejne stany licznika. Wpisuj co jakiś czas stan licznika, a zobaczysz, czy brakuje kilometrów. Każda zmiana pozostaje widoczna wraz z powodem i datą. Dziel przejazdy, łącz je lub dodaj przejazd powrotny jednym dotknięciem.
 
 **Raport dla urzędu skarbowego** – Miesiąc lub rok jako PDF z historią zmian i sumą kontrolną oraz tabela (CSV), do udostępnienia bezpośrednio doradcy podatkowemu lub księgowości. W pierwszy dzień roboczy miesiąca Kilovia przypomina o raporcie.
 
@@ -189,7 +189,7 @@ Kilovia prowadzi Twoją ewidencję przebiegu, a Ty nie musisz o tym pamiętać.
 Bezpłatnie: 15 nowych przejazdów miesięcznie, przeglądanie i eksport zawsze. Z Kilovia Premium: nieograniczona liczba przejazdów i automatyczne wykrywanie przejazdów.
 Kilovia jest zbudowana zgodnie z typowymi wymaganiami dotyczącymi ewidencji przebiegu; czy wystarczy w Twoim przypadku, ustal z doradcą podatkowym.
 
-*1909 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1944 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Offen
 - Beschreibung FR/ES/IT/PT/NL/PL: erledigt am 15.12. (Fachwörter wie in `werkzeuge/texte.py`, je ≤ 4000 Zeichen). Gegenlesen durch zweites Modell (`qa/frei_llm.py`) war nicht möglich: kein freier Anbieter erreichbar (Netz der Umgebung sperrt die Anbieter-Hosts). Offen: Gegenlesen durch zweites Modell und Astra, am besten auch durch Muttersprachler.

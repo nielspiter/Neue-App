@@ -208,7 +208,7 @@
 "basis.homeWork" = "de rit verbindt thuis en werk";
 "basis.homeWork.short" = "thuis ↔ werk";
 "reminder.odo.title" = "Kilometerstand noteren";
-"reminder.odo.text" = "Einde van de maand: voer de kilometerstand in, dan blijft de reeks compleet.";
+"reminder.odo.text" = "Einde van de maand: voer de kilometerstand in, dan zie je of er kilometers ontbreken.";
 "editor.rememberPlace" = "Bestemming als plaats opslaan";
 "report.custom.title" = "Periode kiezen";
 "report.custom.lastYear" = "Heel %@";
@@ -543,6 +543,10 @@
 "reason.recalculated" = "Opnieuw berekend na verplaatsen of verwijderen van een rit";
 "trip.deviation.km" = "gemeten %@ km, teller %@ km";
 "report.needs.drift" = "Totaal verschil controleren";
+"inbox.head.sorted" = "Alle ritten ingedeeld";
+"gap.maybe" = "Misschien alleen een meetfout, geen ontbrekende rit.";
+"difference.why" = "Hier komen de teller en de ritten niet precies overeen. Dat kan een meetfout zijn of een vergeten korte rit.";
+"report.conflicts.sum" = "Zolang kilometerstanden elkaar tegenspreken, kan het totaal afwijken van de teller.";
 "kern.paywall.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
 "kern.trial.reminder.detail" = "We herinneren je met een melding eraan dat de proefperiode bijna afloopt.";
 "kern.trial.reminder.detail.ask" = "Als je meldingen toestaat, herinneren we je eraan dat de proefperiode bijna afloopt.";

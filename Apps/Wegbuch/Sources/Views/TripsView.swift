@@ -25,6 +25,7 @@ struct TripsView: View {
         let spans = Rules.spans(all, readings: readings, vehicleID: vehicleID, in: interval)
         let gaps = spans.filter(\.isGap).map(\.gap)
         let deviations = spans.filter(\.isDeviation)
+        let differences = spans.filter { !$0.isDeviation && !Rules.visibleDifference([$0]).isEmpty }
         let conflicts = Rules.odoConflicts(all, readings: readings, vehicleID: vehicleID)
         let overlaps = Rules.overlapping(all, vehicleID: vehicleID)
         let misread = Rules.readingConflicts(all, readings: readings, vehicleID: vehicleID)
@@ -42,6 +43,10 @@ struct TripsView: View {
                         }
                         ForEach(deviations, id: \.gap.toTime) { span in
                             WegWarning(ReportBuilder.differenceText(span)).padding(.top, 12)
+                        }
+                        ForEach(Array(differences.enumerated()), id: \.offset) { _, span in
+                            Text(T("report.difference") + ": " + ReportBuilder.differenceValue([span.difference]) + ". "
+                                + ReportBuilder.differenceText(span)).wegNote().padding(.top, 12)
                         }
                         if let problem = store.chainProblem {
                             Text(chainText(problem)).weg(.bodyStrong).foregroundStyle(W.danger)
@@ -319,7 +324,7 @@ struct TripsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
                     Text(T("range", gap.fromKm.odo, gap.toKm.odo)).weg(.note).foregroundStyle(W.mute)
-                    if !gap.tripIDs.isEmpty { Text(ReportBuilder.gapText(gap)).weg(.note).foregroundStyle(W.mute) }
+                    if !gap.tripIDs.isEmpty || gap.mayBeMeasuring { Text(ReportBuilder.gapText(gap)).weg(.note).foregroundStyle(W.mute) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)

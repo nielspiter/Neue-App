@@ -208,7 +208,7 @@
 "basis.homeWork" = "przejazd łączy dom i pracę";
 "basis.homeWork.short" = "dom ↔ praca";
 "reminder.odo.title" = "Odczytaj licznik";
-"reminder.odo.text" = "Koniec miesiąca: wpisz stan licznika, aby ciąg był kompletny.";
+"reminder.odo.text" = "Koniec miesiąca: wpisz stan licznika, aby sprawdzić, czy brakuje kilometrów.";
 "editor.rememberPlace" = "Zapisz cel jako miejsce";
 "report.custom.title" = "Wybierz okres";
 "report.custom.lastYear" = "Cały rok %@";
@@ -543,6 +543,10 @@
 "reason.recalculated" = "Przeliczono po przeniesieniu lub usunięciu przejazdu";
 "trip.deviation.km" = "zmierzono %@ km, licznik %@ km";
 "report.needs.drift" = "Sprawdź łączną różnicę";
+"inbox.head.sorted" = "Wszystkie przejazdy przypisane";
+"gap.maybe" = "Być może to tylko błąd pomiaru, a nie brakujący przejazd.";
+"difference.why" = "Tutaj licznik i przejazdy nie zgadzają się dokładnie. Może to być błąd pomiaru albo krótki, zapomniany przejazd.";
+"report.conflicts.sum" = "Dopóki stany licznika są sprzeczne, suma może różnić się od licznika.";
 "kern.paywall.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
 "kern.trial.reminder.detail" = "Wyślemy Ci powiadomienie, że okres próbny wkrótce się kończy.";
 "kern.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci, że okres próbny wkrótce się kończy.";

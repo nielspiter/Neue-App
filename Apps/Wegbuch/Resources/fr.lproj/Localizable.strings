@@ -208,7 +208,7 @@
 "basis.homeWork" = "le trajet relie domicile et travail";
 "basis.homeWork.short" = "domicile ↔ travail";
 "reminder.odo.title" = "Relevez le compteur";
-"reminder.odo.text" = "Fin du mois : saisissez le relevé du compteur pour garder la chaîne complète.";
+"reminder.odo.text" = "Fin du mois : saisissez le relevé du compteur pour voir s'il manque des kilomètres.";
 "editor.rememberPlace" = "Enregistrer la destination comme lieu";
 "report.custom.title" = "Choisir la période";
 "report.custom.lastYear" = "Année %@ entière";
@@ -543,6 +543,10 @@
 "reason.recalculated" = "Recalculé après déplacement ou suppression d'un trajet";
 "trip.deviation.km" = "mesuré %@ km, compteur %@ km";
 "report.needs.drift" = "Vérifier l'écart total";
+"inbox.head.sorted" = "Tous les trajets sont classés";
+"gap.maybe" = "Peut-être une simple erreur de mesure, pas un trajet manquant.";
+"difference.why" = "Ici, le compteur et les trajets ne concordent pas exactement. Il peut s'agir d'une erreur de mesure ou d'un court trajet oublié.";
+"report.conflicts.sum" = "Tant que des relevés se contredisent, le total peut différer du compteur.";
 "kern.paywall.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "kern.trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
 "kern.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappellerons que l'essai se termine bientôt.";

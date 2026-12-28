@@ -504,7 +504,7 @@ struct InboxView: View {
                                           vehicleID: store.drivingVehicleID)
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(gap.km), km: gap.km,
                       start: gap.fromKm, end: gap.toKm, beforeKm: around.beforeKm, afterKm: around.afterKm)
-            if !gap.tripIDs.isEmpty { Text(ReportBuilder.gapText(gap)).wegNote().wegMargin().padding(.top, 12) }
+            if !gap.tripIDs.isEmpty || gap.mayBeMeasuring { Text(ReportBuilder.gapText(gap)).wegNote().wegMargin().padding(.top, 12) }
             Button(Sheet.closingTitle(gap)) { sheet = .closing(gap, trips: store.trips) }
                 .buttonStyle(WegButtonStyle())
                 .wegMargin()
@@ -530,6 +530,9 @@ struct InboxView: View {
                         .minimumScaleFactor(0.5)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     Text(T(month.isSeamless ? "inbox.month.closed" : "inbox.inMonth", month.date.monthName)).wegSection()
+                    if !month.differenceKm.isEmpty {
+                        Text(T("report.difference") + ": " + ReportBuilder.differenceValue(month.differenceKm)).wegNote().padding(.top, 4)
+                    }
                 }
                 .accessibilityElement(children: .combine)
                 .padding(.top, 14)
@@ -772,7 +775,9 @@ struct InboxState {
             line = stand.map { T("inbox.first.text", $0.odo) } ?? T("inbox.empty.message")
         } else {
             kind = .done
-            title = T("inbox.head.done")
+            // Weicht der Tacho ab, sind zwar alle Fahrten eingeordnet, aber nicht alle Kilometer im Buch.
+            let month: BookMonth? = Rules.bookMonth(mine, readings: store.readings, vehicleID: vehicleID, now: now)
+            title = T(month?.differenceKm.isEmpty ?? true ? "inbox.head.done" : "inbox.head.sorted")
             line = nil
         }
         self.gap = first

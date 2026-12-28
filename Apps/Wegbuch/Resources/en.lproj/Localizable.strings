@@ -208,7 +208,7 @@
 "basis.homeWork" = "the trip connects home and work";
 "basis.homeWork.short" = "home ↔ work";
 "reminder.odo.title" = "Read your odometer";
-"reminder.odo.text" = "End of the month: enter your odometer reading to keep the chain complete.";
+"reminder.odo.text" = "End of the month: enter your odometer reading to see whether kilometres are missing.";
 "editor.rememberPlace" = "Save destination as place";
 "report.custom.title" = "Choose period";
 "report.custom.lastYear" = "Full year %@";
@@ -543,6 +543,10 @@
 "reason.recalculated" = "Recalculated after a trip was moved or deleted";
 "trip.deviation.km" = "measured %@ km, odometer %@ km";
 "report.needs.drift" = "Check total difference";
+"inbox.head.sorted" = "All trips sorted";
+"gap.maybe" = "Perhaps only a measuring error, not a missing trip.";
+"difference.why" = "Here the odometer and your trips do not match exactly. This can be a measuring error or a short trip you forgot.";
+"report.conflicts.sum" = "As long as odometer readings contradict each other, the total may differ from the odometer.";
 "kern.paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "kern.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "kern.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";

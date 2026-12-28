@@ -117,7 +117,8 @@ enum ReportBuilder {
 
     /// Was an einer Lücke steht: nichts im Buch, oder nur ein Teil davon in Fahrten ohne Tachostand.
     static func gapText(_ gap: OdometerGap) -> String {
-        !gap.tripIDs.isEmpty ? T("gap.partly", gap.total.kmShort, gap.inTrips.kmShort) : T("csv.gap.remark")
+        let text: String = !gap.tripIDs.isEmpty ? T("gap.partly", gap.total.kmShort, gap.inTrips.kmShort) : T("csv.gap.remark")
+        return gap.mayBeMeasuring ? text + ". " + T("gap.maybe") : text
     }
 
     /// Unterschied zwischen Tacho und Fahrten in Worten, für App, PDF und Tabelle.
@@ -128,6 +129,11 @@ enum ReportBuilder {
 
     /// Kilometer mit Vorzeichen.
     static func signed(_ km: Double) -> String { (km < 0 ? "−" : "+") + abs(km).km }
+
+    /// „+20 km“, oder „+5 km / −5 km“, wenn es sich in der Summe aufhebt.
+    static func differenceValue(_ km: [Double]) -> String {
+        km.map { T("report.km", ($0 < 0 ? "−" : "+") + abs($0).kmShort).keptTogether }.joined(separator: " / ")
+    }
 
     /// Beginn und Ende, wie die Uhr vor Ort sie gezeigt hat; das Enddatum nur, wenn es ein anderer Tag ist.
     static func timeText(_ trip: Trip, calendar: Calendar = .current) -> String {
@@ -195,6 +201,10 @@ enum ReportBuilder {
         let range = Rules.odoRange(store.trips, readings: store.readings, vehicleID: vehicle.id, in: period.interval)
         var blocks: [ReportBlock] = [
             .keyValues(summary(facts, vehicle: vehicle, period: period, range: range)),
+        ]
+        // Ehrlich gesagt statt geglättet: Bei einem Widerspruch steht nicht fest, welcher Stand stimmt.
+        if facts.check.conflicts > 0 { blocks.append(.paragraph(T("report.conflicts.sum"))) }
+        blocks += [
             .spacer(8),
             .table(ReportTable(columns: [
                 .init(T("report.col.date"), share: 1.3),

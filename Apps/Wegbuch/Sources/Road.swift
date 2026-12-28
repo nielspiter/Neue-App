@@ -90,8 +90,10 @@ struct BookMonth: Equatable, Sendable {
     let back: Int
     let km: Double
     let parts: [RoadPart]
-    /// Keine Lücke und keine offene Angabe.
+    /// Keine Lücke, keine offene Angabe und kein Unterschied zum Tacho ab 1 km.
     let isSeamless: Bool
+    /// Der Unterschied dazu, wie im Bericht (`Rules.visibleDifference`).
+    let differenceKm: [Double]
 }
 
 /// Ein Stück im Monatsbild. Passt eine Fahrt nicht mehr in die Reihe, läuft sie in der nächsten weiter.
@@ -274,6 +276,17 @@ extension Rules {
         dated(trips, gaps: gaps).map(\.part)
     }
 
+    /// Unterschied zum Tacho, der gezeigt wird: ab 1 km die Summe. Heben sich einzelne Unterschiede ab 1 km auf, stehen das Mehr
+    /// und das Weniger da. Leer: nichts zu zeigen; nur dann heißt es „lückenlos“ und „Keine Angaben offen“.
+    static func visibleDifference(_ spans: [StandSpan]) -> [Double] {
+        // Gezeigt wird auf 0,1 km genau.
+        func counts(_ km: Double) -> Bool { (abs(km) * 10).rounded() >= 10 }
+        let sum: Double = spans.reduce(0) { $0 + $1.difference }
+        if counts(sum) { return [sum] }
+        let single: [Double] = spans.map(\.difference).filter(counts)
+        return [single.filter { $0 > 0 }.reduce(0, +), single.filter { $0 < 0 }.reduce(0, +)].filter { $0 != 0 }
+    }
+
     /// Der Monat mit der letzten Fahrt eines Fahrzeugs; `nil`, solange es keine gibt.
     static func bookMonth(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, now: Date,
                           calendar: Calendar = .current) -> BookMonth? {
@@ -286,13 +299,14 @@ extension Rules {
         let open: [OdometerGap] = spans.filter(\.isGap).map(\.gap)
         let doubtful: Set<UUID> = odoConflicts(mine, readings: readings, vehicleID: vehicleID).union(overlapping(mine, vehicleID: vehicleID))
         let misread: Bool = readingConflicts(mine, readings: readings, vehicleID: vehicleID).contains {
-            month.holds(Date(timeIntervalSince1970: $0.time))
+            month.holds(localTime($0, trips: mine))
         }
         let complete: Bool = list.allSatisfy { RoadKind($0) != .open } && doubtful.isDisjoint(with: ids) && !misread
             && !spans.contains(where: \.isDeviation)
+        let difference: [Double] = visibleDifference(spans)
         return BookMonth(date: month.start, back: calendar.dateComponents([.month], from: month.start, to: current.start).month ?? 0,
                          km: list.reduce(0) { $0 + $1.distance }, parts: band(list, gaps: open),
-                         isSeamless: open.isEmpty && complete)
+                         isSeamless: open.isEmpty && complete && difference.isEmpty, differenceKm: difference)
     }
 
     /// Verteilt das Band auf gleich lange Reihen, sodass ein geschlossenes Rechteck entsteht. Alle Stücke haben denselben
@@ -515,6 +529,10 @@ struct ReportFacts: Equatable, Sendable {
     let measured: [UUID: Double]
     let sum: RoadSum
     let check: TaxCheck
+    /// Unterschied zum Tacho, den App und Prüfliste nennen (`Rules.visibleDifference`).
+    var differenceKm: [Double] { Rules.visibleDifference(differences) }
+    /// „Keine Angaben offen“ stimmt nur, wenn auch die Kilometer zum Tacho passen.
+    var isComplete: Bool { check.isEmpty && differenceKm.isEmpty }
 
     init(_ all: [Trip], readings: [OdometerReading], vehicle: Vehicle, in interval: DateInterval) {
         let id: String = vehicle.id
