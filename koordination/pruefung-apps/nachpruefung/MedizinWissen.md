@@ -262,3 +262,6 @@ Geänderte Zeilen Zeichen für Zeichen gleich mit `2937236bb8a0cabc16895ff62481c
 | M4 | behoben (gelesen): eigenes Kennzeichen `isDiscarded`, keine Auswertung beim Schließen, kein Stand abgelegt; Test ergänzt |
 
 Kein alter Test entfernt oder abgeschwächt. `check_strings.py`: „Übersetzungen OK“. Schreibprüfung der Quellen und Tests ohne Fehler. Keine verlorene Funktion gefunden.
+
+## 5. Prüflauf 52205177022
+Beim Abschluss **noch ohne Ergebnis**: Übersetzungen und Proxy bestanden; Kern-Tests und App-Bau warten auf einen Mac-Rechner. Der Lauf baut `0fa8d85529bb8b506224178eca1b52f8d6496004`, das sich von diesem Stand nur in `ci.yml`, `screenshots.yml` und `aktive_apps.txt` unterscheidet. Auch das „Ja“ für `d378dc054` und `3632b5fb7` gilt erst mit grünen Kern-Tests.
