@@ -263,7 +263,7 @@
 "profile.language.footer" = "Vale per le nuove lettere. Le risposte sono nella lingua della lettera.";
 "profile.badges" = "Traguardi";
 "profile.independent" = "Briefklar è indipendente e non fa parte di alcun ufficio pubblico. Nessuna consulenza legale.";
-"settings.delete.message" = "Vengono eliminate tutte le lettere con foto, scadenze, note e risposte, i promemoria, i tuoi dati, la lingua scelta, i traguardi e i risultati in memoria. Restano gli eventi del calendario, i PDF condivisi e l’abbonamento. Restano nel portachiavi anche il numero di lettere gratuite usate e un identificatore casuale del dispositivo.";
+"settings.delete.message" = "Vengono eliminate tutte le lettere con foto, scadenze, note e risposte, i promemoria, i tuoi dati, la lingua scelta e i traguardi. Restano gli eventi del calendario, i PDF condivisi e l’abbonamento. Restano nel portachiavi anche il numero di lettere gratuite usate e un identificatore casuale del dispositivo.";
 "paywall.headline" = "Capire ogni lettera, rispettare ogni scadenza";
 "paywall.sub" = "Con Premium spieghiamo ogni nuova lettera, con i passi e la lettera di risposta.";
 "paywall.free" = "Senza abbonamento restano gratis tre lettere, tutte le scadenze, i promemoria e l’archivio.";

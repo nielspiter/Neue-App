@@ -263,7 +263,7 @@
 "profile.language.footer" = "Applies to new letters. Replies to the sender are written in the language of the letter.";
 "profile.badges" = "Badges";
 "profile.independent" = "Briefklar is independent and not part of any authority. No legal advice.";
-"settings.delete.message" = "This deletes all letters with photos, deadlines, notes and replies, planned reminders, your sender details, language choice, badges and cached results. Entries in your calendar, shared PDFs and your subscription remain. The number of free letters used and a random device identifier also stay in the keychain.";
+"settings.delete.message" = "This deletes all letters with photos, deadlines, notes and replies, planned reminders, your sender details, language choice and badges. Entries in your calendar, shared PDFs and your subscription remain. The number of free letters used and a random device identifier also stay in the keychain.";
 "paywall.headline" = "Understand every letter, keep every deadline";
 "paywall.sub" = "With Premium we explain every further letter, with steps and a reply letter.";
 "paywall.free" = "Without a subscription, three letters, all deadlines, reminders and your archive stay free.";

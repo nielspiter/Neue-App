@@ -197,13 +197,13 @@ enum Letters {
 
     static func money(_ amount: LetterAnalysis.Amount) -> String {
         let code = amount.currency.count == 3 ? amount.currency.uppercased() : "EUR"
-        return amount.value.formatted(.currency(code: code).locale(AppLang.locale))
+        return amount.value.formatted(.currency(code: code).locale(AppLang.numbers))
     }
 
     /// Betrag für Überschriften: „412 €“ ohne Cent, wenn er glatt ist.
     static func shortMoney(_ value: Double, currency: String = "EUR") -> String {
         let digits = value.rounded() == value ? 0 : 2
-        return value.formatted(.currency(code: currency).precision(.fractionLength(digits)).locale(AppLang.locale))
+        return value.formatted(.currency(code: currency).precision(.fractionLength(digits)).locale(AppLang.numbers))
     }
 
     // MARK: Land und Erklärsprache

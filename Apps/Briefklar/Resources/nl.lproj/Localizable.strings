@@ -263,7 +263,7 @@
 "profile.language.footer" = "Geldt voor nieuwe brieven. Antwoorden schrijven we in de taal van de brief.";
 "profile.badges" = "Badges";
 "profile.independent" = "Briefklar is onafhankelijk en hoort bij geen enkele instantie. Geen juridisch advies.";
-"settings.delete.message" = "Verwijderd worden alle brieven met foto’s, termijnen, notities en antwoorden, geplande herinneringen, jouw gegevens, taalkeuze, badges en tijdelijk bewaarde resultaten. Agenda-afspraken, gedeelde pdf’s en je abonnement blijven. Ook het aantal gebruikte gratis brieven en een willekeurig apparaatkenmerk blijven in de sleutelhanger.";
+"settings.delete.message" = "Verwijderd worden alle brieven met foto’s, termijnen, notities en antwoorden, geplande herinneringen, jouw gegevens, taalkeuze en badges. Agenda-afspraken, gedeelde pdf’s en je abonnement blijven. Ook het aantal gebruikte gratis brieven en een willekeurig apparaatkenmerk blijven in de sleutelhanger.";
 "paywall.headline" = "Elke brief begrijpen, elke termijn halen";
 "paywall.sub" = "Met Premium leggen we elke volgende brief uit, met stappen en een antwoordbrief.";
 "paywall.free" = "Zonder abonnement blijven drie brieven, alle termijnen, herinneringen en je archief gratis.";

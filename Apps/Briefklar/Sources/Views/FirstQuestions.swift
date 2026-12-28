@@ -109,12 +109,12 @@ struct FirstQuestions: View {
         let free = core.gate.freeScans
         let year = CoreText.current("period.year")
         if let yearly = core.purchases.yearly {
-            return Self.priceText(free: free, price: yearly.displayPrice, period: year, trial: core.purchases.trialDays(for: yearly))
+            return Self.priceText(free: free, price: yearly.textPrice, period: year, trial: core.purchases.trialDays(for: yearly))
         }
         #if DEBUG
         if ScreenshotSupport.isShot {
             let config = core.purchases.config
-            let sample = config.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(AppLang.locale))
+            let sample = config.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(AppLang.numbers))
             return Self.priceText(free: free, price: sample, period: year, trial: config.trialDays)
         }
         #endif

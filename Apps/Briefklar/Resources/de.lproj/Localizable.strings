@@ -263,7 +263,7 @@
 "profile.language.footer" = "Gilt für neue Briefe. Antworten an den Absender schreiben wir in der Sprache des Briefs.";
 "profile.badges" = "Abzeichen";
 "profile.independent" = "Unabhängig, gehört zu keiner Behörde. Keine Rechtsberatung.";
-"settings.delete.message" = "Gelöscht werden alle Briefe mit Fotos, Fristen, Notizen und Antworten, geplante Erinnerungen, dein Absender, die Sprachwahl, Abzeichen und zwischengespeicherte Ergebnisse. Einträge in deinem Kalender, geteilte PDFs und dein Abo bleiben. Auch die Zahl deiner Gratis-Briefe und eine zufällige Gerätekennung bleiben im Schlüsselbund.";
+"settings.delete.message" = "Gelöscht werden alle Briefe mit Fotos, Fristen, Notizen und Antworten, geplante Erinnerungen, dein Absender, die Sprachwahl und Abzeichen. Einträge in deinem Kalender, geteilte PDFs und dein Abo bleiben. Auch die Zahl deiner Gratis-Briefe und eine zufällige Gerätekennung bleiben im Schlüsselbund.";
 "paywall.headline" = "Jeden Brief verstehen, keine Frist verpassen";
 "paywall.sub" = "Mit Premium erklären wir jeden weiteren Brief, mit Schritten und Antwortbrief.";
 "paywall.free" = "Ohne Abo bleiben drei Briefe, alle Fristen, Erinnerungen und deine Ablage gratis.";

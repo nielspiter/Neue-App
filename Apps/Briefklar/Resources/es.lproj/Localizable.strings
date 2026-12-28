@@ -263,7 +263,7 @@
 "profile.language.footer" = "Vale para cartas nuevas. Las respuestas van en el idioma de la carta.";
 "profile.badges" = "Insignias";
 "profile.independent" = "Briefklar es independiente y no pertenece a ninguna autoridad. No es asesoría legal.";
-"settings.delete.message" = "Se eliminan todas las cartas con fotos, plazos, notas y respuestas, los recordatorios, tus datos de remitente, el idioma elegido, las insignias y los resultados guardados. Las entradas del calendario, los PDF compartidos y tu suscripción se mantienen. También quedan en el llavero el número de cartas gratis usadas y un identificador aleatorio del dispositivo.";
+"settings.delete.message" = "Se eliminan todas las cartas con fotos, plazos, notas y respuestas, los recordatorios, tus datos de remitente, el idioma elegido y las insignias. Las entradas del calendario, los PDF compartidos y tu suscripción se mantienen. También quedan en el llavero el número de cartas gratis usadas y un identificador aleatorio del dispositivo.";
 "paywall.headline" = "Entiende cada carta, cumple cada plazo";
 "paywall.sub" = "Con Premium te explicamos cada carta nueva, con pasos y carta de respuesta.";
 "paywall.free" = "Sin suscripción siguen gratis tres cartas, todos los plazos, los recordatorios y tu archivo.";

@@ -263,7 +263,7 @@
 "profile.language.footer" = "Dotyczy nowych pism. Odpowiedzi piszemy w języku pisma.";
 "profile.badges" = "Odznaki";
 "profile.independent" = "Briefklar jest niezależny i nie należy do żadnego urzędu. To nie jest porada prawna.";
-"settings.delete.message" = "Usunięte zostaną wszystkie pisma ze zdjęciami, terminami, notatkami i odpowiedziami, przypomnienia, Twoje dane, wybrany język, odznaki i zapisane wyniki. Wpisy w kalendarzu, udostępnione PDF i subskrypcja pozostaną. W pęku kluczy pozostaną też liczba wykorzystanych darmowych pism i losowy identyfikator urządzenia.";
+"settings.delete.message" = "Usunięte zostaną wszystkie pisma ze zdjęciami, terminami, notatkami i odpowiedziami, przypomnienia, Twoje dane, wybrany język i odznaki. Wpisy w kalendarzu, udostępnione PDF i subskrypcja pozostaną. W pęku kluczy pozostaną też liczba wykorzystanych darmowych pism i losowy identyfikator urządzenia.";
 "paywall.headline" = "Zrozum każde pismo, zdąż w każdym terminie";
 "paywall.sub" = "Z Premium wyjaśnimy każde kolejne pismo, z krokami i odpowiedzią.";
 "paywall.free" = "Bez subskrypcji trzy pisma, wszystkie terminy, przypomnienia i archiwum są darmowe.";

@@ -26,6 +26,9 @@ enum AppLang {
     /// Sprache der App mit dem Land des iPhones (für Datum und Beträge).
     static var locale: Locale { locale(for: effective) }
 
+    /// Für Preise und Beträge: Komma, Punkt und Währungszeichen folgen der Sprache des Textes, nicht dem Land des iPhones.
+    static var numbers: Locale { TextLanguage.numbers(language: effective, device: .current) }
+
     static func locale(for code: String) -> Locale {
         guard let region = Locale.current.region?.identifier else { return Locale(identifier: code) }
         return Locale(identifier: "\(code)_\(region)")

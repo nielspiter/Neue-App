@@ -70,8 +70,8 @@ struct BriefklarApp: App {
     }
 }
 
-/// Räumt beim Start zwischengespeicherte Ergebnisse weg, die älter als 14 Tage sind. Der Kern benutzt sie dann nicht mehr,
-/// löscht sie aber erst, wenn es sehr viele werden.
+/// Räumt beim Start alte Ergebnisse weg. Briefklar hebt keine Antworten mehr zum Wiederverwenden auf (`reusesAnswers: false`);
+/// der Kern leert den Speicher beim Start, das hier bleibt als zweite Sicherung.
 enum StaleResults {
     static let maxAge: TimeInterval = 14 * 24 * 3600
 

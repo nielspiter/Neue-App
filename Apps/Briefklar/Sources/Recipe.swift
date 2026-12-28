@@ -58,7 +58,9 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        texts: coreTexts
+        texts: coreTexts,
+        // Fristen und Warnungen nie aus einer alten Antwort: Jede Auswertung fragt neu.
+        reusesAnswers: false
     )
 
     /// Eigener Wortlaut für Texte des Kerns, in der gewählten Sprache.
@@ -85,7 +87,10 @@ enum AppRecipe {
         "sv-nr", "svnr", "sv-nummer", "sv nr", "ahv-nr", "ahv-nummer", "ahv nr", "ahvn13", "ahv-versichertennummer", "numéro avs", "numero avs",
         "versicherungs-nummer", "versicherten-nummer", "sv nummer", "kv nr", "kv nummer", "rv nr", "nr. ahv", "nr ahv", "n° avs", "no avs", "no. avs", "n. avs",
         // Mit Leerzeichen davor: sonst träfe es auch „signé le“ und „mandato il“.
-        " né le", " née le", "né(e) le", " nato il", " nata il", "social security"
+        " né le", " née le", "né(e) le", " nato il", " nata il", "social security",
+        // Mit Doppelpunkt: Nur das Feld „Anschrift:“, nie der Satz „bis zum 14.12. an die oben genannte Anschrift“.
+        "anschrift:", "anschrift :", "wohnanschrift:", "adresse:", "adresse :", "wohnadresse:", "address:", "address :", "dirección:", "direccion:",
+        "domicilio:", "indirizzo:", "residenza:", "domicile:", "domicile :", "morada:", "endereço:", "adres:", "woonadres:", "adres zamieszkania:"
     ]
 
     /// Beispiel-Ergebnis nur für die automatischen Bildschirmfotos. Ohne Adresse des Dienstes gibt es sonst eine ehrliche Meldung,

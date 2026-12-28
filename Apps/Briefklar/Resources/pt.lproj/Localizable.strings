@@ -263,7 +263,7 @@
 "profile.language.footer" = "Vale para novas cartas. As respostas são na língua da carta.";
 "profile.badges" = "Medalhas";
 "profile.independent" = "O Briefklar é independente e não pertence a nenhuma autoridade. Não é aconselhamento jurídico.";
-"settings.delete.message" = "São eliminadas todas as cartas com fotos, prazos, notas e respostas, os lembretes, os seus dados, a língua escolhida, as medalhas e os resultados em memória. Mantêm-se as entradas do calendário, os PDF partilhados e a subscrição. Também ficam no porta-chaves o número de cartas grátis usadas e um identificador aleatório do dispositivo.";
+"settings.delete.message" = "São eliminadas todas as cartas com fotos, prazos, notas e respostas, os lembretes, os seus dados, a língua escolhida e as medalhas. Mantêm-se as entradas do calendário, os PDF partilhados e a subscrição. Também ficam no porta-chaves o número de cartas grátis usadas e um identificador aleatório do dispositivo.";
 "paywall.headline" = "Entender cada carta, cumprir cada prazo";
 "paywall.sub" = "Com o Premium explicamos cada nova carta, com passos e carta de resposta.";
 "paywall.free" = "Sem subscrição, três cartas, todos os prazos, os lembretes e o arquivo continuam grátis.";

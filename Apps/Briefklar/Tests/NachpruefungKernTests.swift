@@ -58,17 +58,18 @@ final class NachpruefungKernTests: XCTestCase {
                     ("Bitte zahlen Sie 412,00 € bis zum 14.12.2026.", CGRect(x: 0.08, y: 0.56, width: 0.6, height: 0.014)),
                     ("IBAN DE89 3704 0044 0532 0130 00", CGRect(x: 0.08, y: 0.60, width: 0.5, height: 0.014))]
         func covered(_ lines: [(String, CGRect)]) -> [String] {
-            let bars = Redaction.rects(from: lines, config: config)
+            let bars = Redaction.rects(from: lines, config: config, year: 2026)
             return lines.filter { line in bars.contains { $0.intersects(line.1.insetBy(dx: 0.002, dy: line.1.height * 0.4)) } }.map(\.0)
         }
         // Eigene Zeilen: Nur die Versichertennummer liegt unter dem Balken.
         let apart = [sender] + address + [("Datum: 20.11.2026", right(0.16)), ("Aktenzeichen: 123/456", right(0.18)),
                                           ("Versichertennummer: A123456789", left(0.30))] + body
         XCTAssertEqual(covered(apart), ["Versichertennummer: A123456789"])
-        // Dieselbe Zeile: Datum und Aktenzeichen rechts sind mit verdeckt. Frist, Betrag und IBAN im Text bleiben frei.
+        // Dieselbe Zeile: Das Briefdatum neben der Versichertennummer bleibt frei (Kern-Paket 1), das Aktenzeichen neben dem Geburtsdatum ist verdeckt.
+        // Frist, Betrag und IBAN im Text bleiben frei.
         let level = [sender] + address + [("Versichertennummer: A123456789", left(0.30)), ("Datum: 20.11.2026", right(0.30)),
                                           ("Geburtsdatum: 1.1.1980", left(0.33)), ("Aktenzeichen: 123/456", right(0.33))] + body
-        XCTAssertEqual(covered(level), ["Versichertennummer: A123456789", "Datum: 20.11.2026", "Geburtsdatum: 1.1.1980", "Aktenzeichen: 123/456"])
+        XCTAssertEqual(covered(level), ["Versichertennummer: A123456789", "Geburtsdatum: 1.1.1980", "Aktenzeichen: 123/456"])
         // Deshalb nennt der Hinweis am Foto in jeder Sprache den Ausweg.
         let before = UserDefaults.standard.string(forKey: AppLang.key)
         defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
@@ -76,6 +77,50 @@ final class NachpruefungKernTests: XCTestCase {
             UserDefaults.standard.set(language, forKey: AppLang.key)
             XCTAssertTrue(T("redact.own.hint").contains(word), language)
         }
+    }
+
+    /// „Anschrift:“ als Feld ist verdeckt, in jeder Sprache der App. Fristsätze mit dem Wort bleiben lesbar.
+    func testAddressFieldsAreCoveredButSentencesStay() {
+        let config = RedactionConfig(keywords: AppRecipe.redactedWords, searchedTopShare: 1, hint: "")
+        func box(_ y: Double, width: Double = 0.5) -> CGRect { CGRect(x: 0.1, y: y, width: width, height: 0.014) }
+        for line in ["Anschrift: Musterweg 5, 12345 Musterstadt", "Address: 5 Sample Street", "Adresse : 5 rue Exemple", "Dirección: Calle Ejemplo 5", "Indirizzo: Via Esempio 5",
+                     "Morada: Rua Exemplo 5", "Adres: Voorbeeldstraat 5", "Adres zamieszkania: ul. Przykładowa 5"] {
+            XCTAssertEqual(Redaction.rects(from: [(line, box(0.2))], config: config, year: 2026).count, 1, line)
+        }
+        let below = [("Anschrift:", box(0.2, width: 0.1)), ("Musterweg 5", box(0.22, width: 0.15)), ("Bitte antworten Sie bis zum 14.12.2026.", box(0.5))]
+        let bars = Redaction.rects(from: below, config: config, year: 2026)
+        XCTAssertTrue(bars.contains { $0.intersects(below[1].1) })
+        XCTAssertFalse(bars.contains { $0.intersects(below[2].1) })
+        for line in ["Senden Sie den Widerspruch bis zum 14.12.2026 an die oben genannte Anschrift.", "Bitte teilen Sie Ihre neue Anschrift bis 14.12.2026 mit.",
+                     "Send it to the address above by 14 December 2026."] {
+            XCTAssertTrue(Redaction.rects(from: [(line, box(0.2))], config: config, year: 2026).isEmpty, line)
+        }
+    }
+
+    // MARK: Kern-Paket 2
+
+    /// Fristen und Warnungen kommen nie aus einer gemerkten Antwort, und kein Text sagt etwas anderes.
+    func testAnswersAreNeverReused() {
+        XCTAssertFalse(AppRecipe.config.reusesAnswers)
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for (language, word) in ["de": "zwischengespeichert", "en": "cached", "fr": "en mémoire", "es": "resultados guardados", "it": "in memoria", "pt": "em memória", "nl": "tijdelijk bewaard", "pl": "zapisane wyniki"] {
+            UserDefaults.standard.set(language, forKey: AppLang.key)
+            XCTAssertFalse(T("settings.delete.message").contains(word), language)
+        }
+    }
+
+    /// Beträge folgen der Sprache des Textes, nicht dem Land des iPhones.
+    func testAmountsFollowTheTextLanguage() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        XCTAssertTrue(Letters.shortMoney(34.99).hasPrefix("34,99"))
+        UserDefaults.standard.set("en", forKey: AppLang.key)
+        XCTAssertTrue(Letters.shortMoney(34.99).contains("34.99"))
+        UserDefaults.standard.set("pt", forKey: AppLang.key)
+        XCTAssertTrue(Letters.shortMoney(34.99).hasPrefix("34,99"))
+        XCTAssertEqual(AppLang.numbers, TextLanguage.numbers(language: "pt", device: .current))
     }
 
     // MARK: K1 Datenblatt für Apple

@@ -118,12 +118,12 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 
 Gespeichert wird nur auf dem iPhone. Zur Auswertung verlässt das Gerät nur, was hier steht. **Wann:** erst nach der
 Zustimmung zur KI-Auswertung und nur, wenn der Nutzer „Auswerten“ tippt; bei Ablehnung nichts. **An wen:** unseren
-Vermittler (Cloudflare Worker, speichert nichts) und von dort an den KI-Dienst (derzeit OpenAI). Ein gespeichertes
-Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
+Vermittler (Cloudflare Worker, speichert nichts) und von dort an den KI-Dienst (derzeit OpenAI). Antworten
+werden nicht zum Wiederverwenden aufgehoben: Dasselbe Foto noch einmal auszuwerten ist eine neue Auswertung.
 
 | Feld | Inhalt | Warum |
 |---|---|---|
-| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. Vor dem Senden: Geburtsdatum und Versicherungsnummern werden auf dem iPhone schwarz überdeckt, soweit die App ihre Bezeichnung in der Zeile findet (Texterkennung auf dem Gerät, Wortliste `AppRecipe.redactedWords`), weitere Balken (z. B. über der eigenen Adresse) zieht der Nutzer selbst; gesendet und gespeichert wird nur das geschwärzte Foto. Aktenzeichen, Kundennummer und IBAN bleiben lesbar, weil Antwortschreiben und Betrugs-Prüfung sie brauchen. Ein Balken reicht bis zum rechten Rand und kann dort auch das Briefdatum verdecken; er lässt sich wegtippen. Die Erkennung ist eine Hilfe, keine Garantie, du prüfst die Vorschau vor dem Senden. | die Auswertung |
+| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. Vor dem Senden: Geburtsdatum, Versicherungsnummern und das Feld „Anschrift:“ werden auf dem iPhone schwarz überdeckt, soweit die App ihre Bezeichnung in der Zeile findet (Texterkennung auf dem Gerät, Wortliste `AppRecipe.redactedWords`), weitere Balken (z. B. über der eigenen Adresse) zieht der Nutzer selbst; gesendet und gespeichert wird nur das geschwärzte Foto. Aktenzeichen, Kundennummer und IBAN bleiben lesbar, weil Antwortschreiben und Betrugs-Prüfung sie brauchen. Ein Balken reicht bis zum rechten Rand und kann dort auch das Briefdatum verdecken; er lässt sich wegtippen. Die Erkennung ist eine Hilfe, keine Garantie, du prüfst die Vorschau vor dem Senden. | die Auswertung |
 | `app`, `locale`, `region` | App-Kennung, Sprache des iPhones oder der App und Land | Antwort in der richtigen Sprache und Rechtslage |
 | `X-Device-Id` | zufällige Kennung im Schlüsselbund dieses iPhones, kein Name; bleibt auch nach „Alle Daten löschen“ | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
 | `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |
@@ -138,9 +138,6 @@ und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen 
 in Fehlerprotokolle schreibt.
 
 Ohne eingerichtete Adresse des Vermittlers öffnet sich keine Kamera: „Zurzeit nicht möglich“, nichts wird gesendet oder gezählt.
-
-## Wünsche an den Kern
-- Zwischenspeicher der Auswertung für einen einzelnen Brief löschen.
 
 ## Familie
 Gehört zur Familie mit Champion Rotstift. Kein großer Umbau mehr (Fall-Akte, Verlauf kommen als Familien-Baustein);

@@ -263,7 +263,7 @@
 "profile.language.footer" = "Vaut pour les nouveaux courriers. Les réponses sont écrites dans la langue du courrier.";
 "profile.badges" = "Badges";
 "profile.independent" = "Briefklar est indépendant et ne dépend d’aucune administration. Pas de conseil juridique.";
-"settings.delete.message" = "Seront supprimés : tous les courriers avec photos, délais, notes et réponses, les rappels prévus, vos coordonnées, le choix de la langue, les badges et les résultats en mémoire. Les entrées du calendrier, les PDF partagés et votre abonnement restent. Le nombre de courriers gratuits utilisés et un identifiant aléatoire de l’appareil restent aussi dans le trousseau.";
+"settings.delete.message" = "Seront supprimés : tous les courriers avec photos, délais, notes et réponses, les rappels prévus, vos coordonnées, le choix de la langue et les badges. Les entrées du calendrier, les PDF partagés et votre abonnement restent. Le nombre de courriers gratuits utilisés et un identifiant aléatoire de l’appareil restent aussi dans le trousseau.";
 "paywall.headline" = "Comprendre chaque courrier, tenir chaque délai";
 "paywall.sub" = "Avec Premium, nous expliquons chaque nouveau courrier, avec les étapes et une lettre de réponse.";
 "paywall.free" = "Sans abonnement, trois courriers, tous les délais, les rappels et vos archives restent gratuits.";
