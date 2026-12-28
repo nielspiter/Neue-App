@@ -78,6 +78,8 @@ struct InkField: View {
 /// Nachfragen oder etwas ergänzen. Dieselben Fotos werden mit den Angaben noch einmal ausgewertet.
 struct AskSheet: View {
     @Environment(\.dismiss) private var dismiss
+    /// Der Schalter gilt sofort, auch ohne neue Auswertung.
+    @Binding var hasLoss: Bool
     let onAsk: ([String: String]) -> Void
     @State private var question = ScreenshotSupport.askText
     @State private var fact = ""
@@ -106,21 +108,48 @@ struct AskSheet: View {
         return Symptom.allCases.filter(typed.contains)
     }
 
+    private var asksLoss: Bool { Symptom.mentionsLoss(question) || Symptom.mentionsLoss(fact) }
+
     private var additions: [String: String] { Self.additions(question: question, fact: fact) }
 
+    /// Nichts geschrieben, nur geschaltet: Dafür braucht es keine neue Auswertung.
+    private var isOnlySwitch: Bool { additions.isEmpty && hasLoss }
+
     var body: some View {
-        SheetFrame(title: T("ask.button"), button: T("ask.send"), disabled: additions.isEmpty, onClose: { dismiss() }, onButton: {
+        SheetFrame(title: T("ask.button"), button: isOnlySwitch ? T("ask.done") : T("ask.send"),
+                   disabled: additions.isEmpty && !hasLoss, onClose: { dismiss() }, onButton: {
             let values = additions
             dismiss()
-            onAsk(values)
+            if !values.isEmpty { onAsk(values) }
         }) {
             InkField(label: T("ask.question"), placeholder: T("ask.question.p"), text: $question, limit: Self.limit)
             InkField(label: T("ask.fact"), placeholder: T("ask.fact.p"), text: $fact, limit: Self.limit)
-            // Sofort, ohne auf eine Antwort zu warten: Diese Beschwerden gehören in eine Praxis.
-            if let note = Symptom.note(symptoms) { DoctorNote(text: note) }
+            LossSwitch(isOn: $hasLoss, asks: asksLoss)
+            // Sofort, ohne auf eine Antwort zu warten.
+            if let hint = DoctorHint(nil, symptoms: hasLoss ? symptoms + [.loss] : symptoms) { DoctorNote(hint: hint) }
             Text(T("ask.foot")).font(.subheadline).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
         }
         .presentationDetents([.large])
         .presentationBackground(Ink.page)
+    }
+}
+
+/// „Haare fallen plötzlich oder stark aus“: freiwillig, und die einzige Art, das anzugeben. Aus getipptem Text wird es nie abgeleitet.
+struct LossSwitch: View {
+    @Binding var isOn: Bool
+    /// Der Text klingt danach: aufmerksam machen, ohne etwas zu behaupten.
+    var asks = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if asks, !isOn { Text(T("loss.ask")).font(.body.weight(.medium)).foregroundStyle(Ink.text) }
+            Toggle(T("symptom.loss"), isOn: $isOn)
+                .font(.body).foregroundStyle(Ink.text)
+                .tint(Ink.toggle)
+                .padding(.trailing, 2)
+                .accessibilityIdentifier("loss.switch")
+            Text(T("loss.sub")).font(.subheadline).foregroundStyle(Ink.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

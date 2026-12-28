@@ -164,6 +164,14 @@
 "welcome.a11y" = "Przykład stworzony przez AI: dwa obrazy wiru, po lewej wcześniej, po prawej dziś. Włosy biegną dalej za szwem.";
 "seam.hint" = "Przeciągnij, aby porównać";
 "seam.a11y" = "Szew między starym a nowym zdjęciem: %@";
+"symptom.loss" = "Włosy wypadają nagle lub mocno";
+"loss.sub" = "Dobrowolnie, tylko jeśli teraz cię to dotyczy. Pojawi się wtedy przy tej kontroli i w raporcie dla lekarza.";
+"loss.ask" = "Chodzi o wypadanie włosów? Jeśli to zdanie teraz cię dotyczy, włącz je.";
+"doctor.loss" = "Zaznaczono, że włosy wypadają nagle lub mocno. Pokaż to szybko dermatologowi, nawet jeśli na zdjęciu nic nie widać.";
+"doctor.question" = "Krótkie pytanie";
+"doctor.afterNote" = "Po twojej notatce analiza zaleca wizytę u dermatologa.";
+"ask.done" = "Gotowe";
+"demo.ask.loss" = "Moje włosy wypadają dużo mniej. Czy to widać?";
 "thinner.care" = "Kilka kontroli pokazuje mniej włosów. Poproś dermatologa o wyjaśnienie przyczyny, a przy nagłym lub silnym wypadaniu zrób to szybko.";
 "apart.care" = "Jeśli włosy wypadają nagle lub mocno albo się martwisz, nie czekaj na aplikację. Szybko zapytaj dermatologa.";
 "start.apart.fix" = "Nie udało się tylko pierwsze zdjęcie? Otwórz tę kontrolę w zakładce „Porównanie” i wybierz powód przy „Coś się nie zgadza?”. Potem Haarbild porównuje od następnego dobrego zdjęcia.";
@@ -218,7 +226,7 @@
 "capture.angle" = "niekorzystny kąt";
 "capture.distance" = "niekorzystna odległość";
 "scale.needsPhotos" = "Do określenia stopnia potrzebne są też czubek i wir";
-"doctor.typed" = "Wspominasz o: %@. To sprawa dla dermatologa, nawet jeśli na zdjęciu nic nie widać.";
+"doctor.typed" = "Czy teraz cię to dotyczy: %@? W takim razie pokaż to dermatologowi, nawet jeśli na zdjęciu nic nie widać.";
 "doctor.irritated" = "Skóra głowy wygląda na zdjęciach na podrażnioną. Jeśli to nie minie albo swędzi, piecze lub boli, pokaż ją dermatologowi.";
 "doctor.sudden.past" = "Na początku zaznaczono nagłe wypadanie włosów. Jeśli trwa lub przyczyna nie jest znana, dermatolog może ją ustalić.";
 "symptom.pain" = "ból";

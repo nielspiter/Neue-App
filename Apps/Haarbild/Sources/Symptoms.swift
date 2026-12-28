@@ -1,11 +1,11 @@
 import Foundation
 
-/// Beschwerden, die jemand beim Nachfragen eintippt und die in eine Praxis gehören, auch wenn das Foto nichts zeigt.
-/// Erkannt wird auf dem iPhone, nur anhand von Wörtern, in allen acht Sprachen. Das ist keine Diagnose, und lieber steht der
-/// Hinweis einmal zu viel da als einmal zu wenig.
+/// Beschwerden, die in eine Hautarztpraxis gehören, auch wenn das Foto nichts zeigt.
+/// Eine Angabe ist nur, was jemand angetippt hat (`loss`). Aus getipptem Text entsteht nie eine Angabe, nur eine Frage: Wörter allein
+/// unterscheiden nicht, ob etwas besser geworden ist, jemand anderen betrifft oder längst vorbei ist. Erkannt wird auf dem iPhone.
 enum Symptom: String, CaseIterable, Codable {
-    /// `sudden` meint plötzlichen oder starken Ausfall.
-    case pain, itch, scar, wound, redness, sudden, patchy
+    /// `sudden` steht nur in älteren Checks, dort aus dem Text erkannt; es wird nie als Angabe gezeigt. `loss` ist der Schalter.
+    case pain, itch, scar, wound, redness, sudden, patchy, loss
 
     var title: String { T("symptom.\(rawValue)") }
 
@@ -17,9 +17,10 @@ enum Symptom: String, CaseIterable, Codable {
 
     static func raw(_ list: [Symptom]) -> String { allCases.filter(list.contains).map(\.rawValue).joined(separator: ",") }
 
-    /// Hinweis zu eingetippten Beschwerden, `nil` ohne.
-    static func note(_ list: [Symptom]) -> String? {
-        list.isEmpty ? nil : T("doctor.typed", list.map(\.title).joined(separator: ", "))
+    /// Frage zu dem, was im Text vorkam, `nil` ohne.
+    static func question(_ list: [Symptom]) -> String? {
+        let open = list.filter { $0 != .loss }
+        return open.isEmpty ? nil : T("doctor.typed", open.map(\.title).joined(separator: ", "))
     }
 
     // MARK: Erkennen
@@ -47,9 +48,6 @@ enum Symptom: String, CaseIterable, Codable {
                    "rode plek", "rode vlek", "rode huid", "rode hoofdhuid", "rode stip", "hoofdhuid is rood", "czerwone plam", "czerwona plam",
                    "czerwone miejsc", "czerwone krost", "czerwone kropk", "czerwona skor", "skora jest czerwona", "rojez", "rojeces", "enrojec", "irritad", "arrossa", "rossore", "vermelhid", "avermelh",
                    "roodheid", "zaczerwien"],
-        .sudden: ["plotzlich", "schlagartig", "buschel", "uber nacht", "auf einmal", "von heute auf morgen", "all at once", "tout a coup", "dun coup", "de golpe", "allimprovvis", "di colpo", "de uma vez", "de um dia para o outro", "opeens", "in een keer", "z dnia na dzien", "raptown", "sudden", "clump", "overnight", "handful", "soudain", "brusque", "par touffe",
-                  "par poignee", "repentin", "de repente", "mechones", "subit", "improvvis", "=ciocche", "=tufos", "plotseling", "=ineens", "plukken",
-                  "nagle", "naglym", "garsci"],
         .patchy: ["kreisrund", "kahler fleck", "kahlen fleck", "kahle fleck", "runde loch", "rundes loch", "runden loch", "runde locher", "loch im haar", "locher im haar", "round hole", "hole in my hair", "bald area", "trou rond", "trou dans les cheveux", "trous dans les cheveux", "agujero en el pelo", "buco nei capelli", "buchi nei capelli", "buraco no cabelo", "rond gat", "gat in mijn haar", "lysa plam", "lyse plam", "dziura we wlosach", "runde stelle", "runden stelle", "runde kahle", "kahle stelle", "kahlen stelle", "kahlstelle", "fleckig", "patch",
                   "bald spot", "round spot", "=plaque", "=plaques", "zone ronde", "zones rondes", "pelade", "=calva", "=calvas", "redond", "placas",
                   "parche", "chiazz", "rotond", "pelada", "clareira", "kale plek", "ronde plek", "plackowat", "lyse", "lysy placek", "okragl", "=placki",
@@ -65,47 +63,22 @@ enum Symptom: String, CaseIterable, Codable {
         "pl": [.pain: ["=bol", "=bolu", "boli", "=bole", "bolesn"], .wound: ["=rana", "=rany", "=ran"]]
     ]
 
-    /// „Auf einmal“ kann auch „gleichzeitig“ heißen. Geht es im selben Satzteil um Fotos, zählt es nur mit einem Wort für Ausfall.
-    private static let atOnce: Set<String> = ["auf einmal", "all at once", "tout a coup", "dun coup", "de golpe", "de uma vez", "di colpo", "in een keer"]
-    private static let photoWords = ["foto", "photo", "bild", "aufnahm", "picture", "imag", "immag", "afbeeld", "zdjec"]
-    private static let lossWords = ["ausfall", "haarausfall", "ausgefall", "haarverlust", "fallen", "verlier", "verlor", "weniger", "kahl", "loss", "losing", "lost",
-                                    "falling", "fell", "shed", "bald", "chute", "tomb", "perd", "caida", "cae", "cayo", "pierd", "menos", "cadut", "cadono", "meno",
-                                    "queda", "cai", "caiu", "uitval", "haaruitval", "verlies", "verloor", "minder", "kaal", "wypad", "stracil", "mniej"]
-
-    /// Starker Ausfall ohne das Wort „plötzlich“: Haar, Ausfall und Stärke im selben Satzteil, in beliebiger Reihenfolge.
-    private struct HeavyLoss {
-        let hair: [String]
-        let loss: [String]
-        let strength: [String]
-    }
-
-    private static let heavyLoss = [
-        HeavyLoss(hair: ["haar", "kopfhaar"], loss: ["ausfall", "haarausfall", "haarverlust", "ausgefallen", "=fallen", "=gehen", "verlier", "verlor"],
-                  strength: ["stark", "massiv", "extrem", "heftig", "schnell", "=viel", "=viele", "=rasant"]),
-        HeavyLoss(hair: ["hair"], loss: ["hair loss", "hairloss", "falling", "fall out", "falls out", "shedding", "losing", "lost"],
-                  strength: ["=fast", "quick", "rapid", "a lot", "=lots", "heav", "sever", "massiv", "excessiv", "extrem"]),
-        HeavyLoss(hair: ["cheveu"], loss: ["chute", "tomb", "=perds", "perdu"], strength: ["beaucoup", "=fort", "=forte", "=vite", "rapid", "massiv", "intens", "enorm"]),
-        HeavyLoss(hair: ["=pelo", "cabello"], loss: ["caida", "=cae", "=caen", "cayendo", "pierdo", "perdiendo"], strength: ["=mucho", "=mucha", "fuert", "rapid", "intens", "masiv"]),
-        HeavyLoss(hair: ["capell"], loss: ["caduta", "cadono", "cadendo", "perdo", "perdendo", "perdita"], strength: ["=molto", "=molti", "=tanti", "=forte", "rapid", "veloc", "intens", "massicc"]),
-        HeavyLoss(hair: ["cabelo"], loss: ["queda", "=cai", "=caem", "=cair", "caindo", "perco", "perdendo"], strength: ["=muito", "=muita", "=forte", "rapid", "intens", "massiv", "depressa"]),
-        HeavyLoss(hair: ["haar", "=haren"], loss: ["haaruitval", "uitval", "=valt", "=vallen", "verlies", "verloor", "haarverlies"], strength: ["=veel", "=snel", "hevig", "sterk", "=erg", "=ernstige"]),
-        HeavyLoss(hair: ["wlos"], loss: ["wypad", "=trace", "utrat"], strength: ["mocno", "siln", "=duzo", "szybk", "bardzo", "intensyw", "masow"])
+    /// Klingt der Text nach Haarausfall? Absichtlich weit und ohne Rücksicht auf Verneinung oder Besserung: Die App macht damit nur auf den
+    /// Schalter aufmerksam und behauptet nichts.
+    private static let lossWords = [
+        "ausfall", "haarausfall", "haarverlust", "ausgefall", "ausgeh", "ausgegang", "=fallen", "=fallt", "=fielen", "haare gehen", "haar geht", "verlier", "verlor", "buschel",
+        "plotzlich", "schlagartig", "massenhaft", "kahl", "=loss", "hairloss", "=lose", "losing", "loosing", "=lost", "falling", "=fall", "falls out", "fell out",
+        "coming out", "comes out", "shed", "clump", "chunk", "handful", "sudden", "thinning", "chute", "tombe", "perd", "perte", "poignee", "touffe", "soudain",
+        "caida", "=cae", "=caen", "cayendo", "=cayo", "pierd", "perdi", "mechones", "punado", "repentin", "de repente", "cadut", "cadono", "cadendo", "perdo", "perdendo",
+        "perdit", "ciocche", "manciat", "improvvis", "queda", "=cai", "=caem", "=cair", "caindo", "caiu", "perder", "perco", "tufos", "subit", "uitval",
+        "haaruitval", "haarverlies", "=valt", "=vallen", "verlies", "verliez", "verloor", "=plukken", "plotseling", "=kaal", "wypad", "=trac", "=trace", "strac", "utrat",
+        "=garsc", "garsci", "nagle", "=lysie"
     ]
 
-    private static func isHeavyLoss(_ words: [String]) -> Bool {
-        func places(_ patterns: [String]) -> [Int] { words.indices.filter { index in patterns.contains { matches($0, words, at: index) } } }
-        return heavyLoss.contains { group in
-            guard !places(group.hair).isEmpty else { return false }
-            // „Die Haare fallen schön“, „gehen schnell zu frisieren“: Diese zwei Wörter brauchen das „aus“.
-            let losses = places(group.loss).filter { !["fallen", "gehen"].contains(words[$0]) || words.contains("aus") }
-            return losses.contains { !isNegated(words, at: $0) } && places(group.strength).contains { !isNegated(words, at: $0) }
-        }
-    }
-
-    /// Meint „auf einmal“ hier die Fotos?
-    private static func isAboutPhotos(_ words: [String]) -> Bool {
-        func has(_ stems: [String]) -> Bool { words.contains { word in stems.contains { word.hasPrefix($0) } } }
-        return has(photoWords) && !has(lossWords)
+    static func mentionsLoss(_ text: String) -> Bool {
+        // Ein Komma trennt hier nichts: „Haare gehen, seit März, aus“.
+        let words = parts(text).flatMap { $0 }
+        return words.indices.contains { index in lossWords.contains { matches($0, words, at: index) } }
     }
 
     private static let negations: Set<String> = [
@@ -161,36 +134,48 @@ enum Symptom: String, CaseIterable, Codable {
         return false
     }
 
+    /// Beschwerden, nach denen die App fragen soll. Haarausfall ist nicht dabei, dafür gibt es den Schalter (`mentionsLoss`).
     /// - Parameter language: Sprache der App, für Wörter, die nur dort eindeutig sind.
     static func found(in text: String, language: String = AppLang.current) -> [Symptom] {
         let phrases = parts(text)
         return allCases.filter { symptom in
             let patterns = (common[symptom] ?? []) + (own[language]?[symptom] ?? [])
             return phrases.contains { words in
-                if symptom == .sudden, isHeavyLoss(words) { return true }
-                let isAboutPhotos = isAboutPhotos(words)
-                return words.indices.contains { index in
-                    patterns.contains { matches($0, words, at: index) && !(isAboutPhotos && atOnce.contains($0)) } && !isNegated(words, at: index)
+                words.indices.contains { index in
+                    patterns.contains { matches($0, words, at: index) } && !isNegated(words, at: index)
                 }
             }
         }
     }
 }
 
-/// Der eine Hinweis auf die Hautarztpraxis: eingetippte Beschwerden, dazu was die Auswertung gesehen hat. Überall gleich.
-enum DoctorHint {
-    static func text(_ analysis: HairAnalysis?, symptoms: [Symptom]) -> String? {
-        var lines: [String] = []
-        if let typed = Symptom.note(symptoms) { lines.append(typed) }
+/// Der eine Hinweis auf die Hautarztpraxis, überall gleich: was angetippt wurde, was die Auswertung gesehen hat, und als Frage, was im Text vorkam.
+struct DoctorHint {
+    /// Angetippt oder auf dem Foto gesehen.
+    private(set) var facts: [String] = []
+    /// Nur im Text erkannt: Das fragt die App, sie behauptet es nicht.
+    let question: String?
+
+    init?(_ analysis: HairAnalysis?, symptoms: [Symptom]) {
+        question = Symptom.question(symptoms)
+        if symptoms.contains(.loss) { facts.append(T("doctor.loss")) }
         if let analysis {
             if analysis.seeDoctor {
-                lines.append(analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
+                facts.append(analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
             } else if analysis.scalp == "irritated" {
-                lines.append(T("doctor.irritated"))
+                facts.append(T("doctor.irritated"))
             }
         }
-        return lines.isEmpty ? nil : lines.joined(separator: " ")
+        if facts.isEmpty, question == nil { return nil }
     }
 
-    static func text(_ check: HairCheck) -> String? { text(check.analysis, symptoms: check.typedSymptoms) }
+    init?(_ check: HairCheck) { self.init(check.analysis, symptoms: check.typedSymptoms) }
+
+    var title: String { facts.isEmpty ? T("doctor.question") : T("doctor.title") }
+    var text: String { (facts + [question].compactMap { $0 }).joined(separator: " ") }
+    /// Für den geteilten Text: ohne die Frage, sie richtet sich an die Person selbst.
+    var shared: String? { facts.isEmpty ? nil : T("doctor.title") + ": " + facts.joined(separator: " ") }
+
+    static func text(_ analysis: HairAnalysis?, symptoms: [Symptom]) -> String? { DoctorHint(analysis, symptoms: symptoms)?.text }
+    static func text(_ check: HairCheck) -> String? { DoctorHint(check)?.text }
 }

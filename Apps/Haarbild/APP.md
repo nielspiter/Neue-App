@@ -29,12 +29,12 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 - **Gleiche Aufnahme:** Vor der Kamera stehen die Fotos vom letzten Mal, vier Regeln und die kurze Frage nach nassem, deutlich anders geschnittenem, gefärbtem oder rasiertem Haar. In der Kamera steht links die Hälfte des
   letzten Fotos, rechts läuft das Kamerabild (`SeamTemplate`); beim ersten Mal hilft ein gezeichneter Umriss (`HeadOutline`). Die
   Wasserwaage sagt, wohin man drehen soll.
-- **Ehrliches Urteil in einem Satz:** „Kein Unterschied erkennbar“, „Noch kein sicherer Unterschied“, „Ansatz etwas lichter“ (ab drei Punkten „deutlich
-  lichter“), „Etwas dichter“ oder „Nicht vergleichbar“. Stufen in Worten mit einer Skala aus drei Feldern (licht, mittel, dicht; „sehr licht“ füllt keines), keine Zahl.
+- **Ehrliches Urteil in einem Satz:** „Kein Unterschied erkennbar“, „Noch kein sicherer Unterschied“, „Ansatz etwas lichter“ (ab drei Punkten, auch seit dem Startbild, und bei „sehr licht“
+  „deutlich lichter“), „Etwas dichter“ oder „Nicht vergleichbar“. Stufen in Worten mit einer Skala aus drei Feldern (licht, mittel, dicht; „sehr licht“ füllt keines), keine Zahl.
   Gemeldet wird eine Veränderung frühestens ab dem vierten sicheren Check (Abstand ab 14 Kalendertagen): die ersten zwei gegen die letzten
   zwei, im Mittel ab 3 Punkten und jedes Paar ab 2,5. Ab dem sechsten Check die ersten drei gegen die letzten drei, im Mittel ab 2 Punkten,
   mindestens sechs der neun Paare ab 1,5 und keines in die andere Richtung. Ein Sprung gleich nach dem Startbild zählt nur, wenn die letzten drei
-  Checks im Mittel 5,5 Punkte vom Startbild abweichen. Weicht es vom Mittel aller Checks danach ab 1,5 Punkten ab, steht offen da, dass das erste
+  Checks im Mittel 5,5 Punkte vom Startbild abweichen. Weicht es vom Mittel aller Checks danach ab 2 Punkten ab, steht offen da, dass das erste
   Foto anders aussieht, dazu der Rat zur Hautarztpraxis bei plötzlichem Ausfall und der Ausweg, dieses Foto aus dem Vergleich zu nehmen.
   Jeder Bereich zählt für sich. Urteil, Stufe, Abzeichen und PDF lesen dieselbe Quelle (`HairMath.states`, `Sources/HairTrend.swift`).
   Fotos mit niedriger Sicherheit, nassem Haar oder ungleichem Licht bestätigen nie etwas, und der Grund steht überall dabei.
@@ -45,6 +45,9 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
   Die Streuung der echten KI ist noch nicht gemessen; danach die Schwellen prüfen.
 - **Rat zur Hautarztpraxis bei „lichter“:** Ist weniger Haar bestätigt, steht an Ergebnis, Heute, Vergleich, Einzelansicht und bei zwei Checks im Großen
   immer der Satz, die Ursache in einer Hautarztpraxis klären zu lassen (`StoryNotes.advice`), unabhängig von der KI.
+- **Starker oder plötzlicher Ausfall wird angetippt, nie aus Text gelesen:** Ein freiwilliger Schalter beim Nachfragen. Nur er löst den Hinweis und die Zeile
+  „Selbst angegeben“ im PDF aus (`HairCheck.hasLoss`, eine Stelle). Klingt eine Notiz nach Ausfall oder rät die KI erst seit der Notiz zur Praxis, macht die App
+  nur auf den Schalter aufmerksam. Andere Beschwerden aus dem Text und Hinweise aus älteren Checks stehen als Frage da.
 - **Offen gesagt:** Unter „Kein Unterschied“ (erste sechs Checks) und „Noch kein sicherer Unterschied“ steht, dass ein langsamer Rückgang oft erst
   nach einem halben Jahr oder später sichtbar wird und man bei Sorgen nicht auf die App warten soll. Bei „nicht sicher“ steht, was das
   heißt und was das nächste Foto besser macht. Die Planseite vor dem ersten Check und die Bezahlseite vor dem Kauf sagen, dass ein sicherer
@@ -94,8 +97,8 @@ des Vermittlers (Kern und Vermittler).
 - Keine Medikamente, Wirkstoffe, Präparate, Transplantationen oder Kliniken (in der KI-Anweisung verboten).
   Wer schon eine ärztliche Behandlung hat, kann sie nur abhaken.
 - Hautarzt-Hinweis bei Angabe „plötzlich“ im Fragebogen und wenn die KI kreisrunde Stellen, Rötung, Schuppung,
-  Wunden oder büschelweisen Ausfall sieht. Eingetippte Schmerzen, Brennen, Narben, Wunden, plötzlicher oder kreisrunder Ausfall
-  zeigen den Hinweis sofort auf dem iPhone, in acht Sprachen (`Sources/Symptoms.swift`), auch bei unbrauchbarem Foto. Gespeichert wird nur die Art, nicht der Text. Keine Diagnose.
+  Wunden oder büschelweisen Ausfall sieht. Der Schalter „Haare fallen plötzlich oder stark aus“ zeigt ihn sofort;
+  eingetippte Schmerzen, Brennen, Narben, Wunden oder kreisrunde Stellen stehen als Frage da, auf dem iPhone, in acht Sprachen (`Sources/Symptoms.swift`), auch bei unbrauchbarem Foto. Gespeichert wird nur die Art, nicht der Text. Keine Diagnose.
 - Bei „lichter“ oder „noch kein sicherer Unterschied“ und laufender Behandlung: Rat, nichts ohne Rückfrage in der Praxis zu beenden.
 - Check früher als zwei Wochen nach dem letzten: freundlicher Hinweis, dass man noch kaum etwas sieht.
 - Hinweis „keine ärztliche Beratung“ auf jeder Seite mit Werten.

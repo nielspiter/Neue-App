@@ -284,8 +284,8 @@ struct TodayView: View {
     }
 
     @ViewBuilder private var doctorNote: some View {
-        if let text = latest.flatMap(DoctorHint.text) {
-            DoctorNote(text: text)
+        if let hint = latest.flatMap({ DoctorHint($0) }) {
+            DoctorNote(hint: hint)
         } else if let text = plan?.onsetNote(now: now) {
             DoctorNote(text: text)
         }

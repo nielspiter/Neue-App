@@ -218,6 +218,11 @@ struct StoryNotes: View {
         return lines
     }
 
+    /// Urteil für den geteilten Text: mit den Stufen und demselben Satz zur Hautarztpraxis wie in der App.
+    static func shared(_ story: HairMath.Story) -> [String] {
+        [story.title + ". " + HairWords.summary(story.levels)] + [advice(story)].compactMap { $0 }
+    }
+
     /// Unter zwei frei gewählten Checks: was „nicht sicher“ heißt und wann eine Hautarztpraxis hilft.
     /// - Parameter isApart: Das ältere ist ein Startbild, das von allen späteren Checks abweicht.
     static func pair(_ trend: HairMath.Trend?, appointments: Int, isApart: Bool = false) -> [String] {
@@ -260,11 +265,19 @@ struct StoryNotes: View {
 /// Hinweis auf die Hautarztpraxis (plötzlicher oder fleckiger Ausfall, Rötung).
 struct DoctorNote: View {
     let text: String
+    var title = T("doctor.title")
+
+    init(text: String) { self.text = text }
+
+    init(hint: DoctorHint) {
+        text = hint.text
+        title = hint.title
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(Ink.text).frame(height: 2)
-            Text(T("doctor.title")).sectionTitle().padding(.top, 14)
+            Text(title).sectionTitle().padding(.top, 14)
             Text(text).font(.body).foregroundStyle(Ink.text).padding(.top, 6)
             Text(T("doctor.foot")).font(.subheadline).foregroundStyle(Ink.muted).padding(.top, 6)
         }

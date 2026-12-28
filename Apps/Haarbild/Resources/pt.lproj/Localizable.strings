@@ -164,6 +164,14 @@
 "welcome.a11y" = "Exemplo criado com IA: duas imagens de uma coroa, antes à esquerda, hoje à direita. O cabelo continua para lá da costura.";
 "seam.hint" = "Arrasta para comparar";
 "seam.a11y" = "Costura entre a foto antiga e a nova: %@";
+"symptom.loss" = "Queda de cabelo súbita ou forte";
+"loss.sub" = "Opcional, só se te estiver a acontecer agora. Aparece depois neste registo e no relatório para o médico.";
+"loss.ask" = "É sobre queda de cabelo? Se esta frase se aplica a ti neste momento, ativa-a.";
+"doctor.loss" = "Indicaste uma queda de cabelo súbita ou forte. Mostra isso depressa a um dermatologista, mesmo que a foto não mostre nada.";
+"doctor.question" = "Uma pergunta rápida";
+"doctor.afterNote" = "Depois da tua nota, a análise aconselha uma consulta num dermatologista.";
+"ask.done" = "Concluído";
+"demo.ask.loss" = "A minha queda de cabelo melhorou muito. Nota-se?";
 "thinner.care" = "Vários registos mostram menos cabelo. Pede a um dermatologista que esclareça a causa, e depressa se a queda for súbita ou forte.";
 "apart.care" = "Se o cabelo te cai de repente ou em grande quantidade, ou se isso te preocupa, não esperes pela app. Pergunta depressa a um dermatologista.";
 "start.apart.fix" = "Só a primeira foto saiu mal? Abre esse registo em «Comparar» e escolhe um motivo em «Algo não está certo?». Depois, o Haarbild compara a partir da foto boa seguinte.";
@@ -218,7 +226,7 @@
 "capture.angle" = "ângulo desfavorável";
 "capture.distance" = "distância desfavorável";
 "scale.needsPhotos" = "Para um grau são precisos também topo e coroa";
-"doctor.typed" = "Escreveste sobre: %@. Isso deve ser visto por um dermatologista, mesmo que a foto não mostre nada.";
+"doctor.typed" = "Isto está a acontecer-te agora: %@? Então mostra-o a um dermatologista, mesmo que a foto não mostre nada.";
 "doctor.irritated" = "Nas fotos o couro cabeludo parece irritado. Se continuar assim ou der comichão, ardor ou dor, mostra-o a um dermatologista.";
 "doctor.sudden.past" = "No início indicaste uma queda súbita. Se continuar ou a causa ainda for desconhecida, um dermatologista pode esclarecê-la.";
 "symptom.pain" = "dor";

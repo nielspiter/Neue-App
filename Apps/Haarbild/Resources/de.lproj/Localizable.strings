@@ -164,6 +164,14 @@
 "welcome.a11y" = "Beispiel, mit KI erzeugt: zwei Bilder eines Haarwirbels, links früher, rechts heute. Die Haare laufen über die Naht weiter.";
 "seam.hint" = "Zum Vergleichen ziehen";
 "seam.a11y" = "Naht zwischen altem und neuem Foto: %@";
+"symptom.loss" = "Haare fallen plötzlich oder stark aus";
+"loss.sub" = "Freiwillig, nur wenn es gerade auf dich zutrifft. Es steht dann bei diesem Check und im Bericht für die Praxis.";
+"loss.ask" = "Geht es dir um Haarausfall? Wenn dieser Satz gerade auf dich zutrifft, schalte ihn ein.";
+"doctor.loss" = "Du hast angegeben: Deine Haare fallen plötzlich oder stark aus. Lass das bald in einer Hautarztpraxis ansehen, auch wenn auf dem Foto nichts zu sehen ist.";
+"doctor.question" = "Kurz nachgefragt";
+"doctor.afterNote" = "Nach deiner Notiz empfiehlt die Auswertung einen Termin in einer Hautarztpraxis.";
+"ask.done" = "Fertig";
+"demo.ask.loss" = "Mein Haarausfall ist viel besser geworden. Sieht man das?";
 "thinner.care" = "Mehrere Checks zeigen weniger Haar. Lass die Ursache in einer Hautarztpraxis klären, bei plötzlichem oder starkem Ausfall bald.";
 "apart.care" = "Fallen dir plötzlich oder stark Haare aus oder machst du dir Sorgen, warte nicht auf die App. Frag bald in einer Hautarztpraxis.";
 "start.apart.fix" = "Ist nur das erste Foto misslungen? Dann öffne diesen Check unter „Vergleich“ und wähle bei „Stimmt etwas nicht?“ einen Grund. Danach vergleicht Haarbild ab dem nächsten guten Foto.";
@@ -218,7 +226,7 @@
 "capture.angle" = "Winkel ungünstig";
 "capture.distance" = "Abstand ungünstig";
 "scale.needsPhotos" = "Für eine Stufe braucht es auch Oberkopf und Wirbel";
-"doctor.typed" = "Du hast geschrieben: %@. Das gehört in eine Hautarztpraxis, auch wenn auf dem Foto nichts zu sehen ist.";
+"doctor.typed" = "Trifft das gerade auf dich zu: %@? Dann lass es in einer Hautarztpraxis ansehen, auch wenn auf dem Foto nichts zu sehen ist.";
 "doctor.irritated" = "Die Kopfhaut wirkt auf den Fotos gereizt. Bleibt das so oder juckt, brennt oder schmerzt es, lass es in einer Hautarztpraxis ansehen.";
 "doctor.sudden.past" = "Du hast beim Start plötzlichen Ausfall angegeben. Hält er an oder ist die Ursache noch offen, kann eine Hautarztpraxis sie klären.";
 "symptom.pain" = "Schmerzen";

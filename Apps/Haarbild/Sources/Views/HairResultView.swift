@@ -17,8 +17,12 @@ struct HairResultView: View {
     let isDemo: Bool
     /// Vor der Kamera angegeben: geschnitten, gefärbt oder rasiert.
     var changes: [HairChange] = []
-    /// Beschwerden aus dem, was beim Nachfragen eingetippt wurde.
+    /// Beschwerden, die im getippten Text vorkamen: Die App fragt danach.
     var symptoms: [Symptom] = []
+    /// Der Schalter „Haare fallen plötzlich oder stark aus“.
+    var loss: Binding<Bool> = .constant(false)
+    /// Auf den Schalter aufmerksam machen.
+    var asksLoss = false
     /// So viele zu unsichere Fotos gab es in diesem Durchgang schon.
     var weakBefore = 0
     /// „Ergebnis trotzdem ansehen“ wurde für diese Fotos schon gewählt; nach einer Nachfrage gilt das weiter.
@@ -69,7 +73,9 @@ struct HairResultView: View {
         !saved && !keepsWithoutStart && isTooWeak
     }
 
-    private var doctorText: String? { DoctorHint.text(analysis, symptoms: symptoms) }
+    private var stated: [Symptom] { loss.wrappedValue ? symptoms + [.loss] : symptoms }
+    private var doctorHint: DoctorHint? { DoctorHint(analysis, symptoms: stated) }
+    private var showsLoss: Bool { asksLoss || loss.wrappedValue }
 
     /// Im Beispiel-Modus kommt vom Kern nur ein Bild: dann die Beispielbilder aller Bereiche zeigen, passend zur Auswertung.
     private var shownImages: [UIImage] {
@@ -88,7 +94,7 @@ struct HairResultView: View {
             // Bildschirmfoto „Nachfragen“ (`-showAsk YES`), nur im Beispiel-Modus.
             if isDemo, UserDefaults.standard.bool(forKey: "showAsk") { showAsk = true }
         }
-        .sheet(isPresented: $showAsk) { AskSheet(onAsk: onAsk) }
+        .sheet(isPresented: $showAsk) { AskSheet(hasLoss: loss, onAsk: onAsk) }
         .confirmationDialog(T("result.discard.title"), isPresented: $confirmsDiscard, titleVisibility: .visible) {
             Button(T("result.discard"), role: .destructive, action: onDone)
             Button(T("common.cancel"), role: .cancel) {}
@@ -123,8 +129,12 @@ struct HairResultView: View {
                     if !analysis.note.isEmpty { Text(analysis.note).font(.body).foregroundStyle(Ink.text) }
                     Text(T("result.notCounted")).font(.subheadline).foregroundStyle(Ink.muted)
                     // Der Hinweis auf die Praxis hängt nicht davon ab, ob das Foto gelungen ist.
-                    if analysis.issue != "looks_underage", let text = doctorText ?? planStore.plan?.onsetNote() {
-                        DoctorNote(text: text).padding(.top, 8)
+                    if analysis.issue != "looks_underage" {
+                        if let hint = doctorHint {
+                            DoctorNote(hint: hint).padding(.top, 8)
+                        } else if let text = planStore.plan?.onsetNote() {
+                            DoctorNote(text: text).padding(.top, 8)
+                        }
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -168,7 +178,7 @@ struct HairResultView: View {
                         Text(T("weak.again")).font(.body).foregroundStyle(Ink.text)
                     }
                     if !core.purchases.hasAccess { Text(T("start.free")).font(.subheadline).foregroundStyle(Ink.muted) }
-                    if let text = doctorText { DoctorNote(text: text).padding(.top, 8) }
+                    if let hint = doctorHint { DoctorNote(hint: hint).padding(.top, 8) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -326,7 +336,8 @@ struct HairResultView: View {
                 .disabled(saved)
                 .accessibilityIdentifier("result.restart")
         }
-        if let text = doctorText { DoctorNote(text: text).padding(.top, 20) }
+        if let hint = doctorHint { DoctorNote(hint: hint).padding(.top, 20) }
+        if showsLoss { LossSwitch(isOn: loss, asks: asksLoss).disabled(saved).padding(.top, 20) }
         if let answer = analysis.answer, !answer.isEmpty { answerBlock(answer).padding(.top, 20) }
     }
 
@@ -458,11 +469,11 @@ struct HairResultView: View {
     /// Kurzer Text zum Teilen (Nachricht an Friseur oder Hautarzt); Fotos bleiben dabei auf dem iPhone.
     private var shareText: String {
         var lines = ["Haarbild, \(resultDate.fullDay)"]
-        if analysis.hasZones { lines.append(story.title + ". " + HairWords.summary(story.levels)) }
+        if analysis.hasZones { lines += StoryNotes.shared(story) }
         if !analysis.summary.isEmpty { lines.append(analysis.summary) }
         if analysis.hasStage || analysis.needsPhotosForStage { lines.append(analysis.stageLine) }
         if story.previousDate != nil, let reason = analysis.weakReason { lines.append(reason) }
-        if let text = doctorText { lines.append(T("doctor.title") + ": " + text) }
+        if let shared = doctorHint?.shared { lines.append(shared) }
         lines.append(T("result.scalp") + ": " + scalpTitle(analysis.scalp))
         if let condition = analysis.hairCondition, !condition.isEmpty { lines.append(condition) }
         if let answer = analysis.answer, !answer.isEmpty { lines.append(answer) }
@@ -513,7 +524,7 @@ struct HairResultView: View {
             if restarts { check.role = HairCheck.Role.newStart.rawValue }
         }
         if keepsWithoutStart { check.role = HairCheck.Role.noStart.rawValue }
-        check.symptoms = Symptom.raw(symptoms)
+        check.symptoms = Symptom.raw(stated)
         let hadOne = !checks.isEmpty
         let isFirstStart = check.countsForTrend && !checks.contains(where: \.countsForTrend)
         savedCheck = check

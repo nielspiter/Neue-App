@@ -19,7 +19,7 @@ enum ScreenshotSupport {
     nonisolated static var resultCase: String? { shotValue("shotResult") }
     nonisolated static var keepsWithoutStart: Bool { resultCase == "noStart" }
     /// Vorausgefüllte Frage im Nachfragen-Blatt (`-shotAsk YES`), damit der Hinweis auf die Praxis zu sehen ist.
-    nonisolated static var askText: String { shotValue("shotAsk") == nil ? "" : T("demo.ask") }
+    nonisolated static var askText: String { shotValue("shotAsk").map { $0 == "loss" ? T("demo.ask.loss") : T("demo.ask") } ?? "" }
 
     nonisolated private static func shotValue(_ key: String) -> String? {
         #if DEBUG
@@ -170,8 +170,8 @@ enum ScreenshotSupport {
                 DemoArt.hair(zone: zone, step: thinner ? max(index - 1, 0) : index, steady: !thinner && !restarts).jpegData(compressionQuality: 0.8)
             }
             let check = HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis)
-            // Eingetippte Beschwerden (`-seedSymptom YES`): der Hinweis auf die Praxis auf „Heute“ und in der Einzelansicht.
-            if index == steps.count - 1, shotValue("seedSymptom") != nil { check.symptoms = Symptom.raw([.pain, .scar]) }
+            // Angetippter Ausfall (`-seedSymptom YES`) oder eine Frage aus einem älteren Check (`-seedSymptom old`): der Hinweis auf die Praxis auf „Heute“ und in der Einzelansicht.
+            if index == steps.count - 1, let seed = shotValue("seedSymptom") { check.symptoms = Symptom.raw(seed == "old" ? [.pain, .sudden] : [.loss]) }
             if restarts, index > 0 {
                 check.changes = HairChange.coloured.rawValue
                 check.role = HairCheck.Role.newStart.rawValue

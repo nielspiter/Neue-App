@@ -39,6 +39,7 @@ heute-immer-unsicher -shotStage 2 -seedDemo YES -startTab today -seedWeak YES
 verlauf-deutlich-lichter -shotStage 2 -seedDemo YES -seedThinner YES -startTab timeline
 ich-stand -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage progress
 heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES
+heute-alte-frage -shotStage 2 -seedDemo YES -startTab today -seedSymptom old
 einzelner-check -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES
 einzelner-check-arzthinweis -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedSymptom YES
 einzelner-check-geschnitten -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedCut YES
@@ -103,6 +104,7 @@ fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language fr
 pl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language pl
 nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES
 nachfragen-arzthinweis -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES
+nachfragen-schalter -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk loss
 gross-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES -shotAsk YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult weak
 ergebnis-immer-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult weak -seedWeak YES

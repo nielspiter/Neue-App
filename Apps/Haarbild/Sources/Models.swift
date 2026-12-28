@@ -282,7 +282,7 @@ final class HairCheck {
     var changes: String = ""
     /// `Role`: neues Startbild oder ein Foto, das als Startbild nicht reicht. Leer = normaler Check.
     var role: String = ""
-    /// Beim Nachfragen eingetippte Beschwerden, nur als Art (`Symptom`, mit Komma getrennt), nie der Text selbst.
+    /// Beschwerden: angetippt (`Symptom.loss`) oder im getippten Text erkannt und nur als Frage gezeigt, nur als Art (`Symptom`, mit Komma getrennt), nie der Text selbst.
     var symptoms: String = ""
 
     enum Role: String { case newStart, noStart }
@@ -360,6 +360,16 @@ final class HairCheck {
     var weakReason: String? { countsForTrend ? analysis?.weakReason : nil }
 
     var typedSymptoms: [Symptom] { Symptom.list(symptoms) }
+
+    /// Der Schalter „Haare fallen plötzlich oder stark aus“, die einzige Stelle für diese Angabe. Wer ihn bedient, hat auch die Frage
+    /// aus einem älteren Check beantwortet.
+    var hasLoss: Bool {
+        get { typedSymptoms.contains(.loss) }
+        set {
+            let others = typedSymptoms.filter { $0 != .loss && $0 != .sudden }
+            symptoms = Symptom.raw(newValue ? others + [.loss] : others)
+        }
+    }
 
     var isCorrected: Bool { CheckCorrection(rawValue: correction) != nil }
 

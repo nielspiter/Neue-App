@@ -164,6 +164,14 @@
 "welcome.a11y" = "Example made with AI: two pictures of a crown, earlier on the left, today on the right. The hair continues across the seam.";
 "seam.hint" = "Drag to compare";
 "seam.a11y" = "Seam between old and new photo: %@";
+"symptom.loss" = "Hair is falling out suddenly or heavily";
+"loss.sub" = "Optional, only if it applies to you right now. It then appears with this check and in the report for your doctor.";
+"loss.ask" = "Is this about hair loss? If this line applies to you right now, switch it on.";
+"doctor.loss" = "You stated that your hair is falling out suddenly or heavily. Have a dermatologist look at it soon, even if the photo shows nothing.";
+"doctor.question" = "A quick question";
+"doctor.afterNote" = "After your note, the analysis suggests an appointment with a dermatologist.";
+"ask.done" = "Done";
+"demo.ask.loss" = "My hair loss is a lot better. Can you see that?";
 "thinner.care" = "Several checks show less hair. Have a dermatologist find out why, and soon if the loss is sudden or heavy.";
 "apart.care" = "If you are losing hair suddenly or heavily, or if you are worried, do not wait for the app. Ask a dermatologist soon.";
 "start.apart.fix" = "Did only the first photo go wrong? Then open that check under “Compare” and choose a reason at “Something wrong?”. After that, Haarbild compares from the next good photo.";
@@ -218,7 +226,7 @@
 "capture.angle" = "unfavourable angle";
 "capture.distance" = "unfavourable distance";
 "scale.needsPhotos" = "A stage also needs photos of the top and crown";
-"doctor.typed" = "You wrote about: %@. That is something for a dermatologist, even if the photo shows nothing.";
+"doctor.typed" = "Does this apply to you right now: %@? Then have a dermatologist look at it, even if the photo shows nothing.";
 "doctor.irritated" = "The scalp looks irritated in the photos. If it stays that way or itches, burns or hurts, have a dermatologist look at it.";
 "doctor.sudden.past" = "At the start you reported sudden hair loss. If it continues or the cause is still unknown, a dermatologist can find out.";
 "symptom.pain" = "pain";

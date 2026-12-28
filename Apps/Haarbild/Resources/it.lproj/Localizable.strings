@@ -164,6 +164,14 @@
 "welcome.a11y" = "Esempio creato con l’IA: due immagini di un vertice, prima a sinistra, oggi a destra. I capelli proseguono oltre la cucitura.";
 "seam.hint" = "Trascina per confrontare";
 "seam.a11y" = "Cucitura tra la foto vecchia e la nuova: %@";
+"symptom.loss" = "Caduta dei capelli improvvisa o forte";
+"loss.sub" = "Facoltativo, solo se ti sta succedendo ora. Compare poi in questo controllo e nel rapporto per il medico.";
+"loss.ask" = "Si tratta di caduta dei capelli? Se questa frase vale per te adesso, attivala.";
+"doctor.loss" = "Hai indicato una caduta dei capelli improvvisa o forte. Fatti vedere presto da un dermatologo, anche se nella foto non si vede nulla.";
+"doctor.question" = "Una breve domanda";
+"doctor.afterNote" = "Dopo la tua nota, l’analisi consiglia un appuntamento da un dermatologo.";
+"ask.done" = "Fatto";
+"demo.ask.loss" = "La caduta dei capelli è molto diminuita. Si vede?";
 "thinner.care" = "Più controlli mostrano meno capelli. Fai chiarire la causa a un dermatologo, presto se la caduta è improvvisa o forte.";
 "apart.care" = "Se perdi capelli all’improvviso o in gran quantità, o se ti preoccupa, non aspettare l’app. Chiedi presto a un dermatologo.";
 "start.apart.fix" = "È venuta male solo la prima foto? Apri quel controllo in «Confronto» e scegli un motivo in «Qualcosa non torna?». Poi Haarbild confronta dalla successiva foto buona.";
@@ -218,7 +226,7 @@
 "capture.angle" = "angolo sfavorevole";
 "capture.distance" = "distanza sfavorevole";
 "scale.needsPhotos" = "Per uno stadio servono anche sommità e vertice";
-"doctor.typed" = "Hai scritto di: %@. È una cosa da far vedere a un dermatologo, anche se nella foto non si vede nulla.";
+"doctor.typed" = "Ti succede adesso: %@? Allora fallo vedere a un dermatologo, anche se nella foto non si vede nulla.";
 "doctor.irritated" = "Nelle foto il cuoio capelluto sembra irritato. Se resta così o prude, brucia o fa male, fallo vedere a un dermatologo.";
 "doctor.sudden.past" = "All’inizio hai indicato una caduta improvvisa. Se continua o la causa non è chiara, un dermatologo può scoprirla.";
 "symptom.pain" = "dolore";

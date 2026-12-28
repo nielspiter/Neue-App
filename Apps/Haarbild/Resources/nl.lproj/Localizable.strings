@@ -164,6 +164,14 @@
 "welcome.a11y" = "Voorbeeld gemaakt met AI: twee beelden van een kruin, links eerder, rechts vandaag. Het haar loopt door over de naad.";
 "seam.hint" = "Sleep om te vergelijken";
 "seam.a11y" = "Naad tussen oude en nieuwe foto: %@";
+"symptom.loss" = "Haar valt plotseling of sterk uit";
+"loss.sub" = "Vrijwillig, alleen als het nu voor jou geldt. Het staat dan bij deze check en in het rapport voor de arts.";
+"loss.ask" = "Gaat het om haaruitval? Als deze zin nu voor jou geldt, zet hem dan aan.";
+"doctor.loss" = "Je hebt aangegeven dat je haar plotseling of sterk uitvalt. Laat er snel een huidarts naar kijken, ook als er op de foto niets te zien is.";
+"doctor.question" = "Even gevraagd";
+"doctor.afterNote" = "Na je notitie raadt de analyse een afspraak bij een huidarts aan.";
+"ask.done" = "Klaar";
+"demo.ask.loss" = "Mijn haaruitval is veel minder geworden. Zie je dat?";
 "thinner.care" = "Meerdere checks laten minder haar zien. Laat een huidarts de oorzaak uitzoeken, en snel als de uitval plotseling of sterk is.";
 "apart.care" = "Verlies je plotseling of veel haar, of maak je je zorgen, wacht dan niet op de app. Vraag het snel een huidarts.";
 "start.apart.fix" = "Is alleen de eerste foto mislukt? Open die check dan onder ‘Vergelijken’ en kies bij ‘Klopt er iets niet?’ een reden. Daarna vergelijkt Haarbild vanaf de volgende goede foto.";
@@ -218,7 +226,7 @@
 "capture.angle" = "ongunstige hoek";
 "capture.distance" = "ongunstige afstand";
 "scale.needsPhotos" = "Voor een stadium zijn ook bovenop en kruin nodig";
-"doctor.typed" = "Je schreef over: %@. Laat dat door een huidarts bekijken, ook als er op de foto niets te zien is.";
+"doctor.typed" = "Geldt dit nu voor jou: %@? Laat er dan een huidarts naar kijken, ook als er op de foto niets te zien is.";
 "doctor.irritated" = "De hoofdhuid lijkt op de foto’s geïrriteerd. Blijft dat zo of jeukt, brandt of doet het pijn, laat er dan een huidarts naar kijken.";
 "doctor.sudden.past" = "Bij de start gaf je plotselinge haaruitval aan. Houdt die aan of is de oorzaak nog onbekend, dan kan een huidarts dat uitzoeken.";
 "symptom.pain" = "pijn";

@@ -178,20 +178,157 @@ final class PraxisTests: XCTestCase {
         withExtendedLifetime(container) {}
     }
 
-    // MARK: K11 Rest
+    // MARK: N9, K20 Aus Text wird keine Angabe
 
-    func testHeavyLossIsRecognisedAndPhotosAtOnceAreNot() {
-        let cases: [(String, String, [Symptom])] = [
-            ("de", "Meine Haare fallen seit zwei Wochen stark aus", [.sudden]), ("de", "starker Haarausfall nach Fieber", [.sudden]),
-            ("de", "Ich verliere sehr viele Haare", [.sudden]), ("en", "My hair is falling out fast", [.sudden]), ("en", "heavy hair loss", [.sudden]),
-            ("fr", "Je perds beaucoup de cheveux", [.sudden]), ("es", "Se me cae mucho el pelo", [.sudden]), ("it", "Perdo molti capelli", [.sudden]),
-            ("pt", "O cabelo cai muito", [.sudden]), ("nl", "Ik heb veel haaruitval", [.sudden]), ("pl", "Włosy mocno wypadają", [.sudden]),
-            ("pt", "coçar muito", [.itch]),
-            ("de", "Alle drei Fotos auf einmal gemacht", []), ("en", "I took the photos all at once", []),
-            ("de", "Auf dem Foto fallen auf einmal Haare aus", [.sudden]), ("de", "Haarausfall auf einmal", [.sudden]),
-            ("de", "Kein starker Haarausfall", []), ("de", "Mein Haar ist stark und dick", []), ("de", "Die Haare fallen schnell ins Gesicht", []),
-            ("de", "Der Haarausfall ist nicht stark", []), ("en", "I am losing weight fast", [])
-        ]
-        for (language, text, expected) in cases { XCTAssertEqual(Symptom.found(in: text, language: language), expected, text) }
+    /// Besserung, Mittel, andere Menschen: Daraus machte die Worterkennung „Du hast geschrieben: plötzlicher oder starker Ausfall“.
+    private let harmless: [(String, String)] = [
+        ("de", "Der Haarausfall ist viel besser geworden"), ("de", "Haarausfall hat stark nachgelassen"), ("de", "Nicht mehr so viel Haarausfall"),
+        ("de", "Nehme seit März ein Mittel gegen starken Haarausfall"), ("de", "Mein Vater hatte starken Haarausfall"), ("de", "Kein starker Haarausfall"),
+        ("en", "hair loss is a lot better"), ("en", "My dad had severe hair loss"), ("it", "La caduta dei capelli è molto diminuita"),
+        ("fr", "Ma chute de cheveux va beaucoup mieux"), ("es", "Ya no se me cae tanto el pelo"), ("pt", "A queda de cabelo melhorou muito"),
+        ("nl", "Veel minder haaruitval"), ("pl", "Włosy wypadają dużo mniej"), ("de", "Alle drei Fotos auf einmal gemacht"),
+        ("de", "Alle Checks auf einmal nachgeholt"), ("de", "Mein Haar ist stark und dick"), ("pt", "O cabelo cai muito bem sobre a testa"),
+        ("nl", "Mijn haar valt erg mooi")
+    ]
+    /// Echter Ausfall, auch die Sätze, die die Wortliste übersah.
+    private let losses: [(String, String)] = [
+        ("de", "Meine Haare fallen seit zwei Wochen stark aus"), ("de", "starker Haarausfall nach Fieber"), ("de", "Ich verliere sehr viele Haare"),
+        ("de", "Die Haare fallen mir massenhaft aus"), ("de", "Haare gehen rapide aus"), ("de", "Haarausfall seit einer Woche, sehr stark!"),
+        ("de", "Auf dem Foto fallen auf einmal Haare aus"), ("de", "Mir gehen büschelweise Haare aus"),
+        ("en", "My hair is falling out fast"), ("en", "heavy hair loss"), ("en", "I'm losing a ton of hair"), ("en", "so much hair is falling out"),
+        ("en", "hair is coming out in chunks"), ("en", "I am shedding like crazy"),
+        ("fr", "Je perds beaucoup de cheveux"), ("fr", "Perte de cheveux brutale"), ("fr", "Mes cheveux tombent par poignées"),
+        ("es", "Se me cae mucho el pelo"), ("es", "El pelo se me cae a puñados"), ("es", "Estoy perdiendo pelo"),
+        ("it", "Perdo molti capelli"), ("it", "I capelli cadono a manciate"), ("pt", "O cabelo cai muito"), ("pt", "Estou a perder muito cabelo"),
+        ("nl", "Ik heb veel haaruitval"), ("nl", "Mijn haar valt met plukken uit"), ("nl", "Ik verlies veel haar"),
+        ("pl", "Włosy mocno wypadają"), ("pl", "Tracę dużo włosów"), ("pl", "Włosy wychodzą garściami")
+    ]
+
+    /// Kein Satz, ob harmlos oder ernst, wird zur Angabe: nicht im Hinweis, nicht gespeichert, nicht im PDF.
+    func testTextNeverBecomesAStatementAboutHairLoss() throws {
+        let (container, context) = try store()
+        for (language, text) in harmless + losses {
+            XCTAssertEqual(Symptom.found(in: text, language: language), [], text)
+            var memory = ScanMemory()
+            let shown = rated([7, 7, 7])
+            memory.ask([T("ask.fact"): text], about: shown)
+            XCTAssertFalse(memory.hasLoss, text)
+            XCTAssertNil(DoctorHint(memory.output(shown), symptoms: memory.symptoms), text)
+            let check = checks(hairline([7]), in: context)[0]
+            check.symptoms = Symptom.raw(memory.symptoms)
+            XCTAssertNil(HairReportPage.stated(check), text)
+        }
+        withExtendedLifetime(container) {}
+    }
+
+    /// Klingt es nach Ausfall, macht die App auf den Schalter aufmerksam. Nach einer gewöhnlichen Notiz nicht.
+    func testLossInTheTextPointsToTheSwitch() {
+        for (_, text) in losses {
+            var memory = ScanMemory()
+            memory.ask([T("ask.question"): text], about: rated([7, 7, 7]))
+            XCTAssertTrue(memory.asksLoss(rated([7, 7, 7])), text)
+        }
+        for text in ["Sind das Schuppen?", "Haare waren frisch gewaschen", "Are those flakes?", "Hair was freshly washed", "Alle drei Fotos auf einmal gemacht",
+                     "Pelo recién lavado", "Capelli appena lavati", "Cabelo acabado de lavar", "Haar was net gewassen", "Włosy świeżo umyte", "Cheveux fraîchement lavés"] {
+            XCTAssertFalse(Symptom.mentionsLoss(text), text)
+        }
+    }
+
+    /// Rät die KI erst seit der Notiz zur Praxis, bleibt der Rat, aber ihr Satz über den Text fällt weg.
+    func testTheAIOnlyPointsToTheSwitchToo() {
+        var memory = ScanMemory(), new = rated([7, 7, 7])
+        new.seeDoctor = true
+        new.doctorReason = "Du hast starken Ausfall beschrieben."
+        for field in ["ask.question", "ask.fact"] {
+            memory.ask([T(field): "Mein Vater hatte das auch"], about: rated([7, 7, 7]))
+            let shown = memory.output(new)
+            XCTAssertTrue(shown.seeDoctor, "der Rat geht nicht verloren")
+            XCTAssertEqual(shown.doctorReason, T("doctor.afterNote"))
+            XCTAssertTrue(memory.asksLoss(shown))
+        }
+        var before = rated([7, 7, 7])
+        before.seeDoctor = true
+        before.doctorReason = "Runde Stelle am Wirbel."
+        memory.ask([T("ask.fact"): "frisch gewaschen"], about: before)
+        XCTAssertEqual(memory.output(new).doctorReason, before.doctorReason, "was auf dem Foto zu sehen war, bleibt stehen")
+        memory.retake()
+        XCTAssertEqual(memory.output(new).doctorReason, new.doctorReason, "neues Foto ohne Notiz: der Satz der KI")
+    }
+
+    /// Nur der Schalter löst Hinweis und PDF-Zeile aus, in acht Sprachen, und lässt sich zurücknehmen.
+    func testOnlyTheSwitchStatesHeavyLoss() throws {
+        let (container, context) = try store()
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        let check = checks(hairline([7]), in: context)[0]
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            check.hasLoss = true
+            XCTAssertEqual(check.symptoms, "loss")
+            let hint = try XCTUnwrap(DoctorHint(check))
+            XCTAssertEqual(hint.title, T("doctor.title"))
+            XCTAssertEqual(hint.text, T("doctor.loss"))
+            XCTAssertEqual(HairReportPage.stated(check), T("report.typed", T("symptom.loss")), code)
+            check.hasLoss = false
+            XCTAssertNil(DoctorHint(check), code)
+            XCTAssertNil(HairReportPage.stated(check), code)
+        }
+        withExtendedLifetime(container) {}
+    }
+
+    /// Früher aus dem Text gespeichert: bleibt als Frage, wird nicht zur Angabe und nicht gelöscht. Wer den Schalter bedient, hat geantwortet.
+    func testOldNotesStayAsAQuestion() throws {
+        let (container, context) = try store()
+        let old = checks(hairline([7]), in: context)[0]
+        old.symptoms = "pain,sudden"
+        let hint = try XCTUnwrap(DoctorHint(old))
+        XCTAssertEqual(hint.title, T("doctor.question"))
+        XCTAssertTrue(hint.facts.isEmpty)
+        XCTAssertNil(hint.shared, "eine Frage wird nicht geteilt")
+        XCTAssertTrue(hint.text.contains(T("symptom.sudden")) && hint.text.contains(T("symptom.pain")))
+        XCTAssertFalse(old.hasLoss)
+        XCTAssertNil(HairReportPage.stated(old))
+        XCTAssertEqual(old.symptoms, "pain,sudden", "nichts still umgedeutet")
+        old.hasLoss = true
+        XCTAssertEqual(old.symptoms, "pain,loss")
+        old.hasLoss = false
+        XCTAssertEqual(old.symptoms, "pain")
+        withExtendedLifetime(container) {}
+    }
+
+    func testOtherComplaintsAreStillFound() {
+        XCTAssertEqual(Symptom.found(in: "coçar muito", language: "pt"), [.itch])
+        XCTAssertEqual(Symptom.found(in: "Starker Haarausfall und Schmerzen", language: "de"), [.pain])
+    }
+
+    // MARK: K18, K19, K21
+
+    /// Erst ab zwei Punkten gilt das erste Foto als Ausnahme.
+    func testTheFirstPhotoIsApartFromTwoPoints() throws {
+        let (container, context) = try store()
+        XCTAssertFalse(try story(checks(hairline([7, 5, 5, 6, 5, 6, 5]), in: context)).isStartApart, "1,67 Punkte")
+        XCTAssertTrue(try story(checks(hairline([7, 5, 5, 5, 5, 5, 5]), in: context)).isStartApart, "zwei Punkte")
+        withExtendedLifetime(container) {}
+    }
+
+    func testTheSharedTextCarriesTheAdvice() throws {
+        let (container, context) = try store()
+        let loss = StoryNotes.shared(try story(checks(hairline([9, 9, 3, 3]), in: context)))
+        XCTAssertTrue(loss[0].contains(T("verdict.zone.thinner.strong", HairZone.hairline.title)))
+        XCTAssertTrue(loss.contains(T("thinner.care")))
+        XCTAssertEqual(StoryNotes.shared(try story(checks(hairline([7, 7, 7, 7, 7, 7, 7]), in: context))).count, 1, "ohne Anlass kein Rat")
+        withExtendedLifetime(container) {}
+    }
+
+    /// Neben „sehr licht“ steht nie „etwas lichter“, und fünf Punkte seit dem Startbild sind „deutlich“.
+    func testSlightlyNeverStandsNextToVeryThin() throws {
+        let (container, context) = try store()
+        for values in [[7.0, 4, 4, 4, 3, 2, 2], [4, 4, 4, 2, 2, 2], [9, 7, 7, 5, 5, 5]] {
+            let all = checks(hairline(values), in: context), story = try story(all)
+            XCTAssertEqual(story.verdict, .thinner, "\(values)")
+            XCTAssertEqual(story.title, T("verdict.zone.thinner.strong", HairZone.hairline.title), "\(values)")
+            XCTAssertTrue(HairMath.isStrongPair(all[0], all[all.count - 1], zone: .hairline, in: all), "\(values)")
+        }
+        withExtendedLifetime(container) {}
     }
 }

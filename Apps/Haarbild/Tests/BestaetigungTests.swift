@@ -291,16 +291,20 @@ final class BestaetigungTests: XCTestCase {
 
     func testTypedSymptomsAreFoundInEightLanguages() {
         let cases: [(String, String, [Symptom])] = [
-            ("de", "Die Stelle schmerzt und da ist eine Narbe", [.pain, .scar]), ("de", "Mir fallen plötzlich ganze Büschel aus", [.sudden]),
+            ("de", "Die Stelle schmerzt und da ist eine Narbe", [.pain, .scar]), ("de", "Mir fallen plötzlich ganze Büschel aus", []),
             ("de", "eine kreisrunde Stelle", [.patchy]),
-            ("en", "It hurts and there is a scar", [.pain, .scar]), ("en", "sudden loss, a round patch", [.sudden, .patchy]),
-            ("fr", "J’ai mal, il y a une cicatrice", [.pain, .scar]), ("fr", "chute soudaine, une plaque", [.sudden, .patchy]),
-            ("es", "Me duele y tengo una cicatriz", [.pain, .scar]), ("es", "de repente, una calva redonda", [.sudden, .patchy]),
-            ("it", "Mi fa male, c’è una cicatrice", [.pain, .scar]), ("it", "caduta improvvisa, una chiazza", [.sudden, .patchy]),
-            ("pt", "Tenho dor e uma cicatriz", [.pain, .scar]), ("pt", "de repente, uma falha redonda", [.sudden, .patchy]),
-            ("nl", "Het doet pijn, een litteken", [.pain, .scar]), ("nl", "plotseling een kale plek", [.sudden, .patchy]),
-            ("pl", "Boli mnie, mam bliznę", [.pain, .scar]), ("pl", "nagle okrągły placek", [.sudden, .patchy])
+            ("en", "It hurts and there is a scar", [.pain, .scar]), ("en", "sudden loss, a round patch", [.patchy]),
+            ("fr", "J’ai mal, il y a une cicatrice", [.pain, .scar]), ("fr", "chute soudaine, une plaque", [.patchy]),
+            ("es", "Me duele y tengo una cicatriz", [.pain, .scar]), ("es", "de repente, una calva redonda", [.patchy]),
+            ("it", "Mi fa male, c’è una cicatrice", [.pain, .scar]), ("it", "caduta improvvisa, una chiazza", [.patchy]),
+            ("pt", "Tenho dor e uma cicatriz", [.pain, .scar]), ("pt", "de repente, uma falha redonda", [.patchy]),
+            ("nl", "Het doet pijn, een litteken", [.pain, .scar]), ("nl", "plotseling een kale plek", [.patchy]),
+            ("pl", "Boli mnie, mam bliznę", [.pain, .scar]), ("pl", "nagle okrągły placek", [.patchy])
         ]
+        // Haarausfall wird nie aus dem Text zur Beschwerde (N9), die App macht nur auf den Schalter aufmerksam.
+        for (language, text, _) in cases where ["plötzlich", "sudden", "soudaine", "repente", "improvvisa", "plotseling", "nagle"].contains(where: text.contains) {
+            XCTAssertTrue(Symptom.mentionsLoss(text), "\(language): \(text)")
+        }
         for (language, text, expected) in cases { XCTAssertEqual(Symptom.found(in: text, language: language), expected, text) }
         for (language, text) in [("de", "Sind das Schuppen?"), ("de", "Keine Schmerzen, frisch gewaschen"), ("en", "No pain, it is not sudden"),
                                  ("fr", "Je n’ai pas de douleur"), ("es", "Sin dolor"), ("it", "Senza dolore"), ("pt", "sem dor"),

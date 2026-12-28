@@ -14,6 +14,8 @@ struct CheckDetailView: View {
     @State private var pendingPhoto: HairZone?
     @State private var confirmsDelete = false
     @State private var gone = false
+    /// Der Schalter bleibt stehen, auch wenn er hier gerade ausgeschaltet wurde.
+    @State private var showsLoss = false
     @State private var picked: HairZone?
     @Query(sort: \HairCheck.date) private var allChecks: [HairCheck]
     @Query private var treatments: [Treatment]
@@ -129,7 +131,13 @@ struct CheckDetailView: View {
         }
         StoryNotes(story: story, weakReason: check.weakReason,
                    showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: planStore.plan))
-        if let text = DoctorHint.text(check) { DoctorNote(text: text).padding(.top, 20) }
+        if let hint = DoctorHint(check) { DoctorNote(hint: hint).padding(.top, 20) }
+        // Ein Versehen lässt sich zurücknehmen, eine alte Frage beantworten.
+        if showsLoss || check.hasLoss || check.typedSymptoms.contains(.sudden) {
+            LossSwitch(isOn: Binding(get: { check.hasLoss }, set: { check.hasLoss = $0; try? context.save() }))
+                .padding(.top, 20)
+                .onAppear { showsLoss = true }
+        }
     }
 
     private func sentence(_ story: HairMath.Story) -> String? {

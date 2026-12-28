@@ -164,6 +164,14 @@
 "welcome.a11y" = "Exemple créé par IA : deux images d’un vertex, avant à gauche, aujourd’hui à droite. Les cheveux se prolongent au-delà de la couture.";
 "seam.hint" = "Glisse pour comparer";
 "seam.a11y" = "Couture entre l’ancienne et la nouvelle photo : %@";
+"symptom.loss" = "Chute de cheveux soudaine ou forte";
+"loss.sub" = "Facultatif, seulement si c’est ton cas en ce moment. Cela figure alors dans ce bilan et dans le rapport pour le médecin.";
+"loss.ask" = "Tu parles de chute de cheveux ? Si cette phrase est vraie pour toi en ce moment, active-la.";
+"doctor.loss" = "Tu as indiqué une chute de cheveux soudaine ou forte. Montre-le vite à un dermatologue, même si la photo ne montre rien.";
+"doctor.question" = "Une petite question";
+"doctor.afterNote" = "Après ta note, l’analyse conseille un rendez-vous chez un dermatologue.";
+"ask.done" = "Terminé";
+"demo.ask.loss" = "Ma chute de cheveux va beaucoup mieux. Est-ce que ça se voit ?";
 "thinner.care" = "Plusieurs bilans montrent moins de cheveux. Fais-en chercher la cause par un dermatologue, sans tarder si la chute est soudaine ou forte.";
 "apart.care" = "Si tes cheveux tombent soudainement ou beaucoup, ou si cela t’inquiète, n’attends pas l’app. Demande vite à un dermatologue.";
 "start.apart.fix" = "Seule la première photo est ratée ? Ouvre ce bilan sous « Comparer » et choisis une raison à « Quelque chose ne va pas ? ». Haarbild comparera alors à partir de la bonne photo suivante.";
@@ -218,7 +226,7 @@
 "capture.angle" = "angle défavorable";
 "capture.distance" = "distance défavorable";
 "scale.needsPhotos" = "Pour un stade, il faut aussi le dessus et le vertex";
-"doctor.typed" = "Tu as mentionné : %@. C’est à montrer à un dermatologue, même si la photo ne montre rien.";
+"doctor.typed" = "Est-ce ton cas en ce moment : %@ ? Alors montre-le à un dermatologue, même si la photo ne montre rien.";
 "doctor.irritated" = "Le cuir chevelu paraît irrité sur les photos. Si cela persiste ou si ça gratte, brûle ou fait mal, montre-le à un dermatologue.";
 "doctor.sudden.past" = "Au départ, tu as signalé une chute soudaine. Si elle continue ou si la cause reste inconnue, un dermatologue peut l’élucider.";
 "symptom.pain" = "douleurs";

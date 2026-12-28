@@ -240,7 +240,7 @@ final class LangzeitTests: XCTestCase {
     func testMoreWordsAndNegationsBehindTheWord() {
         let cases: [(String, String, [Symptom])] = [
             ("de", "Da ist ein kahler Fleck", [.patchy]), ("de", "Ich habe kahle Flecken", [.patchy]), ("de", "ein rundes Loch im Haar", [.patchy]),
-            ("de", "rote Stellen am Oberkopf", [.redness]), ("de", "Haarausfall auf einmal", [.sudden]), ("de", "Es nässt", [.wound]),
+            ("de", "rote Stellen am Oberkopf", [.redness]), ("de", "Haarausfall auf einmal", []), ("de", "Es nässt", [.wound]),
             ("en", "red spots on my scalp", [.redness]), ("es", "manchas rojas en la cabeza", [.redness]), ("it", "macchie rosse in testa", [.redness]),
             ("pt", "manchas vermelhas na cabeça", [.redness]), ("nl", "rode plekken op mijn hoofd", [.redness]),
             ("pl", "czerwone plamy na głowie", [.redness]), ("fr", "des taches rouges", [.redness]),

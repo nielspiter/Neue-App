@@ -169,6 +169,9 @@ struct HairReportPage: View {
         return story.title + " (" + T("report.since", start.date.shortDay) + ")"
     }
 
+    /// „Selbst angegeben“ steht nur bei dem, was angetippt wurde, nie bei etwas aus einem Text.
+    static func stated(_ check: HairCheck) -> String? { check.hasLoss ? T("report.typed", T("symptom.loss")) : nil }
+
     private func details(_ check: HairCheck, _ story: HairMath.Story?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(check.date.fullDay).font(.system(size: 12, weight: .semibold))
@@ -177,12 +180,12 @@ struct HairReportPage: View {
                     Text(verdict).font(.system(size: 10, weight: .semibold)).lineLimit(2)
                 }
                 Text(analysis.stageLine).font(.system(size: 10)).lineLimit(2)
-                if !analysis.pattern.isEmpty { Text(analysis.pattern).font(.system(size: 9)).lineLimit(check.weakReason == nil && check.typedSymptoms.isEmpty ? 2 : 1) }
+                if !analysis.pattern.isEmpty { Text(analysis.pattern).font(.system(size: 9)).lineLimit(check.weakReason == nil && !check.hasLoss ? 2 : 1) }
                 if let reason = check.weakReason {
                     Text(reason).font(.system(size: 9, weight: .semibold)).lineLimit(2)
                 }
-                if !check.typedSymptoms.isEmpty {
-                    Text(T("report.typed", check.typedSymptoms.map(\.title).joined(separator: ", "))).font(.system(size: 9)).lineLimit(2)
+                if let stated = Self.stated(check) {
+                    Text(stated).font(.system(size: 9)).lineLimit(2)
                 }
                 Text(conf(analysis.confidence)).font(.system(size: 9)).foregroundStyle(gray)
             }
