@@ -277,6 +277,7 @@ final class GarageStore {
                 $0.clearedLights = nil
                 $0.confirmedLights = nil
                 $0.calmLights = nil
+                $0.steadyLights = nil
             }
             for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
                 inspection.findings[i].dismissed = cleared
@@ -295,6 +296,7 @@ final class GarageStore {
                 $0.clearedLights = off.sorted()
                 $0.confirmedLights = $0.confirmedLights?.filter { $0 != name }
                 $0.calmLights = $0.calmLights?.filter { $0 != name }
+                $0.steadyLights = $0.steadyLights?.filter { $0 != name }
                 $0.warningLightsCleared = isAllOff
             }
             for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
@@ -313,6 +315,13 @@ final class GarageStore {
     func calmLight(_ name: String, in inspectionID: UUID) {
         setWarningLight(name, cleared: false, in: inspectionID)
         change(inspectionID) { $0.update(.interior) { $0.calmLights = Set($0.calmLights ?? []).union([name]).sorted() } }
+    }
+
+    /// Antwort auf „Blinkt sie?“ bei der Motorleuchte: Ja ist ein Stopp, Nein nimmt nur die Frage weg.
+    func setBlinking(_ name: String, _ isBlinking: Bool, in inspectionID: UUID) {
+        if isBlinking { return confirmLight(name, in: inspectionID) }
+        setWarningLight(name, cleared: false, in: inspectionID)
+        change(inspectionID) { $0.update(.interior) { $0.steadyLights = Set($0.steadyLights ?? []).union([name]).sorted() } }
     }
 
     /// Der Nutzer hat eine Achse nachgemessen (oder nimmt das zurück).
@@ -403,7 +412,10 @@ final class GarageStore {
                     colors[name] = old.color
                     kinds[name] = old.kind?.rawValue
                 }
-                if isConfirmed { stillConfirmed.formUnion(twins.isEmpty ? [light] : twins.filter { sign($0).isLitByHandbrake || sign($0).level == .look }) }
+                if isConfirmed {
+                    let isBlinking = inspection.isBlinkAnswer(light)
+                    stillConfirmed.formUnion(twins.isEmpty ? [light] : twins.filter { isBlinking || sign($0).isLitByHandbrake || sign($0).level == .look })
+                }
             }
             let lights = analysis.warningLights + kept
             inspection.update(station) { record in
@@ -429,6 +441,8 @@ final class GarageStore {
                 record.lightKinds = kinds.isEmpty ? nil : kinds
                 // Im Handbuch steht nach dem nächsten Foto noch dasselbe.
                 record.calmLights = record.calmLights?.filter(lights.contains)
+                // Ob sie blinkt, kann beim nächsten Foto anders sein.
+                record.steadyLights = images.isEmpty ? record.steadyLights?.filter(lights.contains) : nil
                 record.analyzedAt = now
                 record.isDemo = isDemo
             }

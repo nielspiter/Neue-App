@@ -185,6 +185,8 @@ struct StationRecord: Codable, Hashable, Sendable {
     var lightKinds: [String: String]?
     /// Leuchten, mit denen man laut Handbuch weiterfahren darf (Antwort des Nutzers).
     var calmLights: [String]?
+    /// Motorleuchten, die laut Nutzer nicht blinken.
+    var steadyLights: [String]?
     var analyzedAt: Date?
     /// Beispiel-Ergebnis (Auswertung nicht eingerichtet): sichtbar markiert, zählt in keinem Vergleich.
     var isDemo = false
@@ -212,6 +214,8 @@ enum StationIssue: Hashable, Sendable {
     case manualLights([String])
     /// Leuchten, deren Farbe sich aus dem Namen nicht ergibt: beide Fälle erklären.
     case unknownLights([String])
+    /// Motorleuchte blinkt: Stopp mit eigenem Text.
+    case blinkingLights([String])
     /// Gelbe Leuchten: vor dem Kauf klären.
     case warningLights([String])
     /// Profil sieht gefährlich niedrig aus: nachmessen.
@@ -221,7 +225,7 @@ enum StationIssue: Hashable, Sendable {
     /// Warnleuchten haben einen eigenen Baustein mit „geht aus“.
     var isWarningLight: Bool {
         switch self {
-        case .stopLights, .handbrakeLights, .manualLights, .unknownLights, .warningLights: return true
+        case .stopLights, .blinkingLights, .handbrakeLights, .manualLights, .unknownLights, .warningLights: return true
         case .lowTread, .odometer: return false
         }
     }
@@ -235,6 +239,7 @@ enum StationIssue: Hashable, Sendable {
     var text: String {
         switch self {
         case .stopLights(let names): return DriveStop.light(names.joined(separator: ", ")).text
+        case .blinkingLights(let names): return DriveStop.blink(names.joined(separator: ", ")).text
         case .handbrakeLights(let names): return T("lamp.handbrake", names.joined(separator: ", "))
         case .manualLights(let names): return T("lamp.look", names.joined(separator: ", "))
         case .unknownLights(let names): return T("issue.lights", names.joined(separator: ", ")) + ". " + T("result.warnings.unknown")
@@ -321,12 +326,15 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
             var list: [StationIssue] = []
             if !isFound("warning_light") {
                 func named(_ level: WarningLamp.Level) -> [String] { openLights.filter { !isStopLight($0) && lampLevel($0) == level } }
-                let stops = warningLights.filter(isStopLight)
+                let blinks = warningLights.filter(isBlinking), unclear = named(.unknown).filter(isUnclear)
+                let stops = warningLights.filter { isStopLight($0) && !blinks.contains($0) }
                 if !stops.isEmpty { list.append(.stopLights(stops)) }
+                if !blinks.isEmpty { list.append(.blinkingLights(blinks)) }
                 if !named(.ask).isEmpty { list.append(.handbrakeLights(named(.ask))) }
                 if !named(.look).isEmpty { list.append(.manualLights(named(.look))) }
-                if !named(.unknown).isEmpty { list.append(.unknownLights(named(.unknown))) }
-                if !named(.check).isEmpty { list.append(.warningLights(named(.check))) }
+                if !unclear.isEmpty { list.append(.unknownLights(unclear)) }
+                let clear = named(.unknown).filter { !isUnclear($0) } + named(.check)
+                if !clear.isEmpty { list.append(.warningLights(clear)) }
             }
             if let read = odometer, let listed = listedKm, Rules.odometerConflict(read: read, listed: listed), !isFound("odometer") {
                 list.append(.odometer(read: read, listed: listed))

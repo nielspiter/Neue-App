@@ -16,7 +16,7 @@ enum WarningLamp {
         case stop
     }
 
-    static func level(_ name: String) -> Level { parts(name).map(single).max { $0.rawValue < $1.rawValue } ?? .unknown }
+    static func level(_ name: String) -> Level { isBlinking(name) ? .stop : parts(name).map(single).max { $0.rawValue < $1.rawValue } ?? .unknown }
 
     /// Geht es um die Bremse selbst (nicht um ABS oder einen Assistenten)?
     static func isBrake(_ name: String) -> Bool {
@@ -33,6 +33,7 @@ enum WarningLamp {
     /// zusätzlich den Flüssigkeitsstand meldet. Nie bei Belag, Bremslicht, Service oder reiner Bremsflüssigkeit und nie, wenn der Name noch eine andere
     /// rote Leuchte nennt: Die Antwort zur Handbremse sagt nichts über den Öldruck.
     static func isLitByHandbrake(_ name: String) -> Bool {
+        guard !isBlinking(name) else { return false }
         let serious = parts(name).filter { single($0).rawValue >= Level.ask.rawValue }
         guard !serious.isEmpty, serious.allSatisfy({ $0 == handbrakePart || matches($0, brake) }) else { return false }
         return serious.contains(handbrakePart) || !serious.contains { matches($0, fluid) || matches($0, oil) || matches($0, #"remolie|bremsoel"#) }
@@ -46,15 +47,15 @@ enum WarningLamp {
 
     fileprivate enum Topic { case oil, brake, coolant, battery, steering }
 
-    /// Kein Mangel? Nur über diese Listen: Tür, Haube, Klappe, Gurt (immer rot) und feste harmlose Anzeigen (nie in Rot). Die ganze Bezeichnung muss
-    /// passen, ein Störungswort hebt alles auf. Gurtstraffer und Rückhaltesystem gehören zum Airbag, nicht zum Gurt.
+    /// Kein Mangel? Nur über diese Listen: Tür, Haube, Klappe, Gurt (immer rot, `LampWords`) und feste harmlose Anzeigen (nie in Rot). Jedes Wort
+    /// muss passen, ein Störungswort hebt alles auf. Gurtstraffer und Rückhaltesystem gehören zum Airbag, nicht zum Gurt.
     fileprivate static func note(_ name: String, color: String?) -> LampNote? {
         let parts = parts(name)
         guard !parts.isEmpty, !isFault(name), parts.allSatisfy({ single($0) == .check || isListed($0) }) else { return nil }
-        if parts.allSatisfy({ matches($0, opening) }) { return .opening }
-        if parts.allSatisfy({ matches($0, belt) && !matches($0, restraint) }) { return .belt }
+        if parts.allSatisfy(isOpening) { return .opening }
+        if parts.allSatisfy(isBelt) { return .belt }
         guard color != "red" else { return nil }
-        if parts.allSatisfy({ isEntry($0, refill) }) { return .refill }
+        if parts.allSatisfy(isRefill) { return .refill }
         // Eine Funktion ist nur dann sicher bloß an, wenn sie grün oder weiß leuchtet; Gelb kann ihre Störung sein.
         let isOn = color == "green" || color == "white"
         return parts.allSatisfy { isEntry($0, display) || isEntry($0, press) || (isEntry($0, cruise) && color != "yellow") || ((isEntry($0, function) || isEntry($0, hold)) && isOn) }
@@ -62,16 +63,21 @@ enum WarningLamp {
     }
 
     /// Steht eine harmlose Anzeige mit genau diesem Namen auf der Liste?
-    fileprivate static func isListed(_ name: String) -> Bool { [display, press, refill, cruise, function, hold].contains { isEntry(name, $0) } }
-    fileprivate static func isRefill(_ name: String) -> Bool { isEntry(name, refill) }
+    fileprivate static func isListed(_ name: String) -> Bool { isRefill(name) || [display, press, cruise, function, hold].contains { isEntry(name, $0) } }
+    fileprivate static func isRefill(_ name: String) -> Bool { isEntry(name, refill) || LampWords.isRefill(words(name)) }
+    private static func isOpening(_ name: String) -> Bool { LampWords.isOpening(words(name)) }
+    private static func isBelt(_ name: String) -> Bool { LampWords.isBelt(words(name)) }
+    /// Elektroauto fast leer: laden statt Werkstatt.
+    static func isCharge(_ name: String) -> Bool { LampWords.isCharge(words(name)) && !isFault(name) }
     fileprivate static func isKey(_ name: String) -> Bool { matches(cleaned(name), key) }
     fileprivate static func isAdBlue(_ name: String) -> Bool { matches(cleaned(name), "adblue") }
 
     /// Der ganze Name, nicht nur ein Wort darin: „Ladekabel: Batterie lädt nicht“ ist keine Anzeige.
     private static func isEntry(_ name: String, _ list: String) -> Bool {
-        let text = cleaned(name).replacingOccurrences(of: #"[^\p{L}\p{N}]+"#, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
-        return matches(text, "^(?:" + before + " )*(?:" + list + ")(?: " + after + ")*$")
+        matches(words(name).joined(separator: " "), "^(?:" + before + " )*(?:" + list + ")(?: " + after + ")*$")
     }
+
+    private static func words(_ name: String) -> [String] { cleaned(name).split { !$0.isLetter && !$0.isNumber }.map(String.init) }
 
     /// Störung, Fehler, Leck, anhalten: hebt jede Entwarnung auf.
     static func isFault(_ name: String) -> Bool { matches(cleaned(name), fault) }
@@ -86,6 +92,8 @@ enum WarningLamp {
 
     /// Stufe nach Name und Farbe, ohne die Kennung der KI.
     fileprivate static func level(_ name: String, color: String?) -> Level {
+        // Gelb und nur leer: laden. In Rot oder ohne Farbe bleibt die Batterie, was sie ist.
+        if color == "yellow", isCharge(name) { return .check }
         let level = level(name)
         // „Parkbremse gestört“ in Rot ist mehr als eine angezogene Handbremse.
         if level == .ask, color == "red", isFault(name) { return .stop }
@@ -101,7 +109,7 @@ enum WarningLamp {
     fileprivate static func isHarmlessRed(_ name: String) -> Bool {
         let text = cleaned(name)
         if matches(text, alwaysRed) { return true }
-        return !isFault(name) && (matches(text, [belt, opening, key, service].joined(separator: "|")) || (isListed(name) && !isEntry(name, hold) && !isEntry(name, press)))
+        return !isFault(name) && (isBelt(name) || isOpening(name) || matches(text, key + "|" + service) || (isListed(name) && !isEntry(name, hold) && !isEntry(name, press)))
     }
 
     fileprivate static func isSameName(_ a: String, _ b: String) -> Bool { cleaned(a) == cleaned(b) }
@@ -120,26 +128,26 @@ enum WarningLamp {
 
     /// „ABS und Bremse“ sind zwei Leuchten in einem Wort, „Bremse (Handbremse oder Bremsflüssigkeit)“ hat zwei Gründe: Der ernstere zählt.
     private static func parts(_ name: String) -> [String] {
-        cleaned(name).replacingOccurrences(of: #"[,;/+&]| (?:und|and|et|y|e|en|i) "#, with: "|", options: .regularExpression)
+        replacing(cleaned(name), #"[,;/+&]| (?:und|and|et|y|e|en|i) "#, with: "|")
             .split(separator: "|").map(String.init).flatMap { part -> [String] in
                 guard matches(part, handbrake) else { return [part] }
                 // Rot ist die Handbremsleuchte immer; der Rest zählt nur, wenn er selbst etwas Ernstes nennt.
-                let rest = [handbrake, red].reduce(part) { $0.replacingOccurrences(of: $1, with: " ", options: .regularExpression) }
+                let rest = [handbrake, red].reduce(part) { replacing($0, $1, with: " ") }
                 return [handbrakePart] + (single(rest) == .stop ? [rest] : [])
             }
     }
 
     /// „Start-Stopp“ und „Feux stop“ enthalten kein „STOP“, „kein roter Alarm“ ist nicht rot.
-    private static func cleaned(_ name: String) -> String {
+    static func cleaned(_ name: String) -> String {
         [(#"start\W{0,3}stopp?|stopp?\W{0,3}start"#, "startautomatik"), (#"\b(?:feux?|luc[ei]|luz|luces|lampadin[ae]|bombilla|lampada|swiatl\w*|zarowk\w*)\W(?:d[ei]\W)?stop"#, "bremslicht"),
          (#"\b(?:kein\w*|no|not|pas de|aucune?|ningun\w*|nessun\w*|sem|nenhum\w*|geen|brak)\W+(?:rot\w*|red|rouge\w*|roj[oa]\w*|ross[oa]|vermelh\w*|rood|rode|czerwon\w*)\b"#, "")]
-            .reduce(folded(name)) { $0.replacingOccurrences(of: $1.0, with: $1.1, options: .regularExpression) }
+            .reduce(folded(name)) { replacing($0, $1.0, with: $1.1) }
     }
 
     private static func single(_ text: String) -> Level {
         let isSerious = [oil, brake, coolant, battery].contains { matches(text, $0) }
         // „Mala presión de aceite“ ist keine offene „mala“.
-        if !isSerious, matches(text, belt) || matches(text, opening) { return .check }
+        if !isSerious, isBelt(text) || isOpening(text) { return .check }
         // „Bremse treten“, „Brake hold“, „Kühlmittel kalt“ nennen etwas Ernstes, melden aber nichts davon.
         if isListed(text) { return .check }
         if text == handbrakePart { return .ask }
@@ -160,23 +168,37 @@ enum WarningLamp {
             .folding(options: .diacriticInsensitive, locale: nil)
     }
 
-    private static func matches(_ text: String, _ pattern: String) -> Bool {
-        text.range(of: pattern, options: .regularExpression) != nil
+    static func matches(_ text: String, _ pattern: String) -> Bool {
+        expression(pattern)?.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
     }
+
+    private static func replacing(_ text: String, _ pattern: String, with new: String) -> String {
+        expression(pattern)?.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: new) ?? text
+    }
+
+    private static func expression(_ pattern: String) -> NSRegularExpression? {
+        if let known = expressions.object(forKey: pattern as NSString) { return known }
+        guard let new = try? NSRegularExpression(pattern: pattern) else { return nil }
+        expressions.setObject(new, forKey: pattern as NSString)
+        return new
+    }
+
+    /// Fertige Suchmuster; sie jedes Mal neu zu bauen, kostet fast die ganze Zeit. `NSCache` darf von überall benutzt werden.
+    private nonisolated(unsafe) static let expressions = NSCache<NSString, NSRegularExpression>()
 
     // Namen in den acht Sprachen der App, ohne Akzente und klein geschrieben.
     private static let red = #"\b(?:rot|rote[rsn]?|red|rouge|roj[oa]|ross[oa]|vermelh[oa]|rood|rode|czerwon[aey]|stopp?)\b"#
     private static let yellow = #"\b(?:gelb|orange|yellow|amber|jaune|ambar|amarill|giall|arancio|amarel|laranja|geel|gele|oranje|zolt|pomarancz)"#
-    private static let oil = #"\b(?:oel|oil)|motoroel|getriebeoel|huile|aceite|\bolio|\boleo|olie|\bolej"#
+    static let oil = #"\b(?:oel|oil)|motoroel|getriebeoel|huile|aceite|\bolio|\boleo|olie|\bolej"#
     private static let brake = #"brems|brak(?:e|ing)|frein|\bfren|travao|travoes|travag|freio|\brem(?:men|sys|vloei|olie|druk|kracht|blok|licht|lamp|\b)|(?:hand|parkeer|voet)rem|hamul|hamow"#
     private static let coolant = #"kuhl|chlodnicz|uberhitz|motor (?:zu |ist )?hei(?:s|ß)|(?:engine|motor) (?:is |too |te )?(?:hot|heet)|(?:moteur|motor|motore) (?:\w+ )?(?:chaud|caliente|caldo|quente)|goracy|coolant|cooling|overheat|temperat|refroid|surchauff|refriger|sobrecalent|raffredd|surriscald|arrefec|sobreaquec|koel|oververhit|chlodz|przegrz"#
     private static let battery = #"batter|bateri|\baccu|akumulat|ladekontroll|ladeleuchte|ladesystem|lichtmaschine|generator|alternat|alternad|charging|\bdynamo|ladowan"#
     private static let assistants = #"\babs\b|anti-?\s?(?:blo[ck]|lock)|notbrems|bremsassist|brake assist|emergency brak|freinage d.?urgence|frenad[ao] de emergencia|frenata di? ?.?emergenza|travagem de emerg|noodrem|hamowania awar"#
     /// Belagverschleiß ist eine Service-Meldung; ein ernster Fund an der Bremse stoppt trotzdem (`Inspection.driveStops`).
     private static let handbrake = #"(?:hand|feststell|park)brems|(?:parking|park|hand) ?brak|\bepb\b|electronic parking|frein\w* (?:a main|a mano|de stationnement|de parking)|\bfren\w* (?:de mano|a mano|de estacionamiento|di stazionamento|manuale)|(?:travao|freio) (?:de mao|de estacionamento)|(?:hand|parkeer)rem|hamul\w* (?:reczn|postoj)"#
-    private static let bulb = #"bremslicht|brems\w*birne|remlicht|\bbulb|gluhlampe|gluhbirne|licht (?:\w+ ){0,2}(?:defekt|ausgefallen|kaputt)|bremsleuchte\w* (?:\w+ ){0,2}(?:ausgefallen|defekt|kaputt)|ampoule|bombilla|lampadina|lampada (?:fundida|queimada)|gloeilamp|zarowk|brake lights? (?:out|fault|defect|blown)"#
+    static let bulb = #"bremslicht|brems\w*birne|remlicht|\bbulb|gluhlampe|gluhbirne|licht (?:\w+ ){0,2}(?:defekt|ausgefallen|kaputt)|bremsleuchte\w* (?:\w+ ){0,2}(?:ausgefallen|defekt|kaputt)|ampoule|bombilla|lampadina|lampada (?:fundida|queimada)|gloeilamp|zarowk|brake lights? (?:out|fault|defect|blown)"#
         + #"|\b(?:luz|luces|luc[ei]|lampada|swiatl\w*) (?:\w+ ){0,3}(?:fundid|guast|queimad|fulminat|bruciat|przepal|spalon|defect|averiad|avariad|uszkodz)"#
-    private static let service = #"wechsel|service|wartung|inspektion|\bchange|vidange|cambio|\btroca|mudanca|ververs|wymian|fallig|\bdue\b|entretien|mantenimiento|manutenzion|manutenc|tagliando|revision|revisao|onderhoud|przeglad|serwis"#
+    static let service = #"wechsel|service|wartung|inspektion|\bchange|vidange|cambio|\btroca|mudanca|ververs|wymian|fallig|\bdue\b|entretien|mantenimiento|manutenzion|manutenc|tagliando|revision|revisao|onderhoud|przeglad|serwis"#
     private static let fluid = #"flussig|fluid|liquid|vloei|plyn"#
     /// Bei vielen Autos immer rot, ohne dass man deshalb anhalten müsste; eine Störung ist hier schon gemeint.
     private static let alwaysRed = #"airbag|\bsrs\b|leuchtweite|headl\w+ level|"# + [restraint, bulb, guards].joined(separator: "|")
@@ -184,9 +206,8 @@ enum WarningLamp {
     private static let pressure = #"druck|pressure|press[aeio]|presion|cisnien"#
     /// Temperaturen, die nichts über die Kühlung des Motors sagen: draußen und im Abgas.
     private static let otherTemperature = #"(?=.*temperat)(?:.*(?:au(?:ss|ß)en|abgas|exhaust|outside|ambient|exterieur|echappement|exterior|escape|esterna|scarico|externa|buiten|uitlaat|zewnetrz|spalin))"#
-    private static let wear = #"belag|\bpads?\b|plaquette|pastiglie|pastilla|pastilha|blokken|klock|lining|garniture|\bforros?\b|remvoering|okladzin|bremsscheib|brake dis[ck]|verschliss|verschleiss|verschleiß|\bworn\b"#
-    private static let belt = #"gurt|an(?:ge)?schnall|(?:seat|safety|fasten)[ -]?(?:your )?(?:seat ?)?belt|ceinture|cintur|\bcinto|gordel|buckle|\bpas(?:y|ow)\b|\bpas bezp|zapnij|zapiac"#
-    private static let restraint = #"gurtstraff|ruckhalt|restraint|pre-?tension|pretensor|pretension|pre-?tensor|retenue|retencion|ritenuta|retencao|gordelspann|napinacz"#
+    static let wear = #"belag|\bpads?\b|plaquette|pastiglie|pastilla|pastilha|blokken|klock|lining|garniture|\bforros?\b|remvoering|okladzin|bremsscheib|brake dis[ck]|verschliss|verschleiss|verschleiß|\bworn\b"#
+    static let restraint = #"gurtstraff|(?:seat|safety) ?belt tension|ruckhalt|restraint|pre-?tension|pretensor|pretension|pre-?tensor|retenue|retencion|ritenuta|retencao|gordelspann|napinacz"#
     /// Störungswörter in den acht Sprachen.
     private static let fault: String = #"stor(?:ung|t)|gestort|fehler|fehlfunktion|defekt|kaputt|ausfall|ausgefallen|\bleck|undicht|werkstatt|anhalten|beschadigt|uberhitz|ladt nicht"#
         + #"|fault|fail|malfunction|\berror|\bleak|defect|broken|damaged|workshop|overheat|not (?:charging|working)|panne|defaut|defaill|dysfonct|erreur|anomali|fuite|atelier|surchauff"#
@@ -198,26 +219,26 @@ enum WarningLamp {
     private static let fuel = #"kraftstoff|benzin|diesel|\btank|\bfuel|\bgas(?:oline|anlage|leck|leak)?\b|petrol|carburant|essence|combustib|gasolina|brandstof|paliw"#
     private static let leak = #"leck|undicht|\bleak|fuite|\bfuga|perdita|vazament|\blek|wyciek|nieszczeln"#
     /// In Rot ein Stopp, sonst zu klären.
-    private static let redStop = #"reifenpanne|platter reifen|puncture|flat t[iy]re|crevaison|pinchazo|foratura|\bfuro\b|lekke band|przebit|wasser im (?:kraftstoff|diesel)|water in (?:the )?(?:fuel|diesel)|eau dans le (?:carburant|gazole)|agua en el (?:combustible|filtro)|acqua nel (?:carburante|gasolio)|agua no (?:combustivel|filtro)|water in (?:de )?brandstof|woda w paliwie"#
+    static let redStop = #"reifenpanne|platter reifen|puncture|flat t[iy]re|crevaison|pinchazo|foratura|\bfuro\b|lekke band|przebit|wasser im (?:kraftstoff|diesel)|water in (?:the )?(?:fuel|diesel)|eau dans le (?:carburant|gazole)|agua en el (?:combustible|filtro)|acqua nel (?:carburante|gasolio)|agua no (?:combustivel|filtro)|water in (?:de )?brandstof|woda w paliwie"#
     /// Bauteile, bei denen Rot einen Ausfall meldet.
-    private static let grave: String = #"getriebe|gearbox|transmission|boite de vitesse|caja de cambio|cambio automatico|caixa de (?:velocidade|cambio)|versnellingsbak|skrzyni|(?<!anhanger)kupplung|\bclutch|embrayage|embrague|frizione|embraiagem|koppeling|sprzegl"#
+    static let grave: String = #"getriebe|gearbox|transmission|boite de vitesse|caja de cambio|cambio automatico|caixa de (?:velocidade|cambio)|versnellingsbak|skrzyni|(?<!anhanger)kupplung|\bclutch|embrayage|embrague|frizione|embraiagem|koppeling|sprzegl"#
         + #"|hochvolt|high.?voltage|haute tension|alta tension|hoogspanning|hoogvolt|wysokie\w* napi|elektroantrieb|antriebssystem|hybridsystem|electric drive|hybrid system|drive system|zentralwarn|master warning"#
         + #"|luftfeder|fahrwerk|sto(?:ss|ß)dampf|suspension|sospension|suspensao|\bvering|zawieszeni|differen[tzc]i|dyferencjal|kraftstoffdruck|fuel pressure|pression (?:de |du )?carburant|presion de combustible|pressione (?:del )?carburante|pressao (?:do |de )?combustivel|brandstofdruk|cisnienie paliwa"#
         + #"|gasanlage|zahnriemen|steuerriemen|steuerkette|timing (?:belt|chain)|courroie|correa de|cinghia|correia|distributieriem|pasek rozrzadu"#
     /// Lenkung, Servolenkung und Lenkungssperre.
-    private static let steering = #"lenkung|servolenk|servooel|lenkhilf|lenksystem|lenksaule|lenkrad(?:schloss|sperr|verriegel)|steering(?! wheel heat)|\beps\b|direction(?: assist|$)|direccion|sterzo|servosterz|direcao|stuurbekracht|stuurinricht|stuurslot|stuurkolom|kierownic|wspomagani"#
+    static let steering = #"lenkung|servolenk|servooel|lenkhilf|lenksystem|lenksaule|lenkrad(?:schloss|sperr|verriegel)|steering(?! wheel heat)|\beps\b|direction(?: assist|$)|direccion|sterzo|servosterz|direcao|stuurbekracht|stuurinricht|stuurslot|stuurkolom|kierownic|wspomagani"#
 
     // Feste Liste harmloser Anzeigen. Es zählt nur der ganze Name, davor und danach dürfen allein diese Füllwörter stehen.
     private static let before = #"(?:voyant|temoin|indicateur|spia|testigo|kontrolka|kontrollleuchte|warnleuchte|lampje|indicador|luz avisadora|symbol|bitte|the|de|du|des|del|della|di|da|do|la|le|el|d)"#
     private static let after = #"(?:aktiv\w*|active|an|ein|eingeschaltet|on|activ\w*|actif|allume\w*|encendid\w*|attiv\w*|acces\w*|ativ\w*|ligad\w*|aan|wlaczon\w*|aus|off|leuchtet|leuchte|kontrollleuchte|lampe|anzeige|light|lights|lamp|indicator|symbol|niedrig|schwach|leer|low|empty|weak|nachfullen|auffullen|wechseln|faible|bas|basse|baj[oa]|bass[oa]|scarica|baix[oa]|frac[oa]|laag|leeg|nisk\w*|slab\w*)"#
-    private static let display: String = #"fernlicht(?:assistent)?|abblendlicht|standlicht|tagfahrlicht|parklicht|positionslicht|nebelscheinwerfer|nebelschlu(?:ss|ß)(?:leuchte|licht)|blinker|fahrtrichtungsanzeiger|anhangerblinker|warnblink(?:er|anlage|leuchte|licht)|eco|eco modus|sportmodus|ready|fahrbereit|heckscheibenheizung|au(?:ss|ß)entemperatur(?: glatte)?|glatte|glattewarnung|frostwarnung|(?:motor|kuhlmittel) kalt|ladekabel(?: angeschlossen| eingesteckt)?|schlussel ?batterie|batterie (?:im |des )?schlussels?|beifahrer ?airbag (?:aus|off|deaktiviert|abgeschaltet)"#
-        + #"|(?:high|low|main|dipped) beams?(?: assist)?|(?:parking|side|position|daytime running|tail) ?lights?|(?:front |rear )?fog ?(?:light|lamp)s?|turn signals?|direction indicators?|hazard(?: warning)?(?: lights?| flashers?)?|eco mode|sport mode|rear window (?:heater|defroster|defogger)|outside temperature|ice warning|icy road|(?:engine|coolant) cold|charging cable(?: connected)?|key(?: fob)? battery|passenger air ?bag off"#
-        + #"|feux? de (?:route|croisement|position|detresse)|feux? (?:de |anti)?brouillard(?: avant| arriere)?|clignotants?|mode eco|moteur froid|temperature exterieure|verglas|pile (?:de )?(?:la )?cle|airbag passager desactive"#
-        + #"|luz(?: larga| corta| de carretera| de cruce| de posicion)|luces (?:largas|cortas|de carretera|de cruce|de posicion|de emergencia|antiniebla)|(?:luz )?antiniebla(?: delanter\w*| traser\w*)?|intermitentes?|indicador(?:es)? de direccion|modo eco|motor frio|temperatura exterior|hielo|pila (?:de )?(?:la )?llave|airbag (?:del )?(?:acompanante|pasajero) desactivado"#
-        + #"|abbaglianti|anabbaglianti|luci di (?:posizione|emergenza)|fendinebbia|retronebbia|frecce|quattro frecce|indicatori? di direzione|modalita eco|motore freddo|temperatura esterna|ghiaccio|batteria (?:della )?chiave|airbag passeggero disattivato"#
-        + #"|maximos|medios|luzes de presenca|farol de nevoeiro|farois de nevoeiro|luz de nevoeiro|piscas?|quatro piscas|gelo|(?:pilha|bateria) da chave|airbag (?:do )?passageiro (?:desativado|desligado)"#
-        + #"|grootlicht|dimlicht|stadslicht|mistlamp(?:en)?|mistachterlicht|richtingaanwijzers?|knipperlicht(?:en)?|alarmlicht(?:en)?|motor koud|buitentemperatuur|gladheid|sleutelbatterij|batterij (?:van de )?sleutel|passagiersairbag uit"#
-        + #"|swiatla (?:drogowe|mijania|pozycyjne|awaryjne|przeciwmgielne)(?: przednie| tylne)?|kierunkowskaz\w*|tryb eco|silnik zimny|temperatura zewnetrzna|gololedz|bateria (?:w )?(?:kluczyk\w*|klucz\w*)"#
+    private static let display: String = #"fernlicht(?:assistent)?|abblendlicht|standlicht|tagfahrlicht|parklicht|positionslicht|nebelscheinwerfer|nebelschlu(?:ss|ß)(?:leuchte|licht)|blinker|fahrtrichtungsanzeiger|anhangerblinker|warnblink(?:er|anlage|leuchte|licht)|eco|eco modus|sportmodus|ready|fahrbereit|heckscheibenheizung|au(?:ss|ß)entemperatur(?: glatte)?|glatte|glattewarnung|frostwarnung|(?:motor|kuhlmittel) kalt|ladekabel(?: angeschlossen| eingesteckt)?|schlussel ?batterie|batterie (?:im |des )?schlussels?|beifahrer ?airbag (?:aus|off|deaktiviert|abgeschaltet)|sitzheizung|lenkradheizung|winterreifen|geschwindigkeitswarnung|fernbedienungs? ?batterie|batterie (?:der )?fernbedienung"#
+        + #"|(?:high|low|main|dipped) beams?(?: assist)?|(?:parking|side|position|daytime running|tail) ?lights?|(?:front |rear )?fog ?(?:light|lamp)s?|turn signals?|direction indicators?|hazard(?: warning)?(?: lights?| flashers?)?|eco mode|sport mode|rear window (?:heater|defroster|defogger)|outside temperature|ice (?:warning|possible)|icy road|(?:engine|coolant) cold|charging cable(?: connected)?|key(?: fob)? battery|passenger air ?bag off|(?:heated seats?|seat heat(?:er|ing))|(?:heated steering wheel|steering wheel heat(?:er|ing)?)|winter t[iy]res?|(?:over)?speed (?:warning|alert)|remote(?: control| key)? battery"#
+        + #"|feux? de (?:route|croisement|position|detresse)|feux? (?:de |anti)?brouillard(?: avant| arriere)?|clignotants?|mode eco|moteur froid|temperature exterieure|verglas|pile (?:de )?(?:la )?cle|airbag passager desactive|sieges? chauffants?|volant chauffant|pneus (?:d )?hiver|(?:alerte|avertissement) (?:de )?vitesse|pile (?:de )?(?:la )?telecommande"#
+        + #"|luz(?: larga| corta| de carretera| de cruce| de posicion)|luces (?:largas|cortas|de carretera|de cruce|de posicion|de emergencia|antiniebla)|(?:luz )?antiniebla(?: delanter\w*| traser\w*)?|intermitentes?|indicador(?:es)? de direccion|modo eco|motor frio|temperatura exterior|hielo|pila (?:de )?(?:la )?llave|airbag (?:del )?(?:acompanante|pasajero) desactivado|(?:asientos? calefactables?|calefaccion (?:del? )?asientos?)|(?:volante calefactable|calefaccion del volante)|neumaticos de invierno|(?:aviso|alerta) de velocidad|pila del mando"#
+        + #"|abbaglianti|anabbaglianti|luci di (?:posizione|emergenza)|fendinebbia|retronebbia|frecce|quattro frecce|indicatori? di direzione|modalita eco|motore freddo|temperatura esterna|ghiaccio|batteria (?:della )?chiave|airbag passeggero disattivato|(?:sedili riscaldati|riscaldamento sedil[ei])|(?:volante riscaldato|riscaldamento volante)|pneumatici invernali|(?:avviso|allarme) (?:di )?velocita|batteria (?:del )?telecomando"#
+        + #"|maximos|medios|luzes de presenca|farol de nevoeiro|farois de nevoeiro|luz de nevoeiro|piscas?|quatro piscas|gelo|(?:pilha|bateria) da chave|airbag (?:do )?passageiro (?:desativado|desligado)|(?:bancos? aquecidos?|aquecimento d[oe]s? bancos?)|(?:volante aquecido|aquecimento do volante)|pneus de inverno|(?:aviso|alerta) de velocidade|pilha do (?:tele)?comando"#
+        + #"|grootlicht|dimlicht|stadslicht|mistlamp(?:en)?|mistachterlicht|richtingaanwijzers?|knipperlicht(?:en)?|alarmlicht(?:en)?|motor koud|buitentemperatuur|gladheid|sleutelbatterij|batterij (?:van de )?sleutel|passagiersairbag uit|stoelverwarming|(?:stuurverwarming|stuurwielverwarming)|winterbanden|snelheidswaarschuwing|batterij (?:van de )?afstandsbediening"#
+        + #"|swiatla (?:drogowe|mijania|pozycyjne|awaryjne|przeciwmgielne)(?: przednie| tylne)?|kierunkowskaz\w*|tryb eco|silnik zimny|temperatura zewnetrzna|gololedz|bateria (?:w )?(?:kluczyk\w*|klucz\w*)|(?:podgrzewanie (?:foteli?|siedzen)|podgrzewane fotele)|(?:o?(?:pod)?grzewanie kierownicy|podgrzewana kierownica)|opony zimowe|ostrzezenie o predkosci|bateria (?:w )?pilo\w*"#
     /// „Bremse treten“: nur die kurze Aufforderung. „Bremspedal fest treten! Bremse gestört“ bleibt eine Bremswarnung.
     private static let press = #"(?:brems(?:e|pedal)|fu(?:ss|ß)bremse) (?:treten|betatigen)|(?:press|depress|apply) (?:the )?(?:foot )?brake(?: pedal)?|appuye[rz] sur (?:le |la )?(?:pedale de )?frein|pis[ae]r? el (?:pedal del? )?freno|premere il (?:pedale del )?freno|carreg\w+ no (?:pedal do )?travao|rem(?:pedaal)? intrappen|(?:wcisnij|nacisnij) (?:pedal )?hamul\w+"#
     /// Kraftstoff und Wischwasser. Nicht AdBlue: Ist es leer, startet der Motor eventuell nicht mehr.
@@ -228,16 +249,11 @@ enum WarningLamp {
     private static let function = #"spur(?:halte)?(?:assistent|warnung)|totwinkel(?:warner|assistent)|mudigkeitswarnung|einparkhilfe|startautomatik|lane (?:keep(?:ing)?|departure)(?: assist| warning)?|blind spot(?: monitor| warning| assist)?|driver alert|parking (?:aid|assist|sensors?)|maintien de voie|angles? morts?|asistente de carril|angulo muerto|assistente (?:di )?corsia|angolo cieco|assistente de faixa|angulo morto|rijstrookassistent|dode hoek|asystent pasa ruchu|martwe pole"#
     /// Hält den Wagen mit der Bremse: in Rot nachsehen.
     private static let hold = #"auto ?hold|brake hold|hill ?(?:hold|start|descent)(?: assist| control)?|berganfahr(?:hilfe|assistent)|bergabfahrhilfe"#
-    /// Türen, Haube, Kofferraum, Heckklappe. Nicht die Drosselklappe: „Klappe“ zählt nur allein oder am Heck.
-    private static let opening = #"\btur(?:en)?\b|\bdoors?\b|\bportes?\b|puerta|\bport[ae]\b|portiera|deur|drzwi"#
-        + #"|\bhaube|motorhaube|kofferraum|heckklappe|\bklappe|\bbonnet|\bhood\b|\bboot\b|\btrunk|tailgate|liftgate|\bcoffre|\bcapot|\bhayon|maletero|\bcapo\b"#
-        + #"|\bporton|cofano|bagagliaio|portellone|\bmala aberta|^mala$|bagageira|kofferbak|motorkap|achterklep|\bmask[aiy]\b|bagaznik|\bklap[ay]\b"#
-        + #"|\bportieres?\b|\bportas\b|schiebedach|sunroof|toit ouvrant|techo solar|tetto apribile|teto de abrir|schuifdak|szyberdach|tankdeckel|tankklappe|(?:fuel|gas) cap|bouchon (?:de |du )?(?:carburant|reservoir)|tapon (?:de |del )?(?:combustible|deposito)|tappo (?:del )?(?:carburante|serbatoio)|tampa do (?:combustivel|deposito)|tankdop|korek (?:paliwa|wlewu)"#
     /// Wegfahrsperre und Abstandswarnung.
     private static let guards = #"wegfahrsperr|diebstahl|alarmanlage|anti-?theft|car alarm|antirrobo|antifurto|immobili[sz]|imobiliz|inmoviliz|anti-?demarrage|startonderbrek|startblokk|abstandswarn|distance (?:warn|alert)"#
         + #"|(?:alerte|avertissement) (?:de )?distance|(?:aviso|alerta|avviso|allarme) (?:de |di )?distan|afstandswaarsch|odleglosc"#
-    private static let key = #"schlussel|\bkey|\bcle\b|llave|chiave|chave|sleutel|klucz"#
-    private static let known = #"airbag|\bsrs\b|\bes[pc]\b|\bdsc\b|traction|traktion|traccion|trazione|tracao|motor|engine|moteur|silnik|\bmil\b|reifendruck|tpms|rdks|ty?i?re pressure|pneu|bandenspanning|opon|partikel|\bdpf\b|\bfap\b|vorgluh|glow|adblue|service|wartung|vidange|entretien|mantenimiento|manutenzion|manutenc|tagliando|onderhoud|przeglad|serwis|inspektion|tank|fuel|kraftstoff|startautomatik"#
+    static let key = #"schlussel|\bkey|\bcle\b|llave|chiave|chave|sleutel|klucz"#
+    private static let known = #"abgas(?:kontroll|leucht|warnleucht)|airbag|\bsrs\b|\bes[pc]\b|\bdsc\b|traction|traktion|traccion|trazione|tracao|motor|engine|moteur|silnik|\bmil\b|reifendruck|tpms|rdks|ty?i?re pressure|pneu|bandenspanning|opon|partikel|\bdpf\b|\bfap\b|vorgluh|glow|adblue|service|wartung|vidange|entretien|mantenimiento|manutenzion|manutenc|tagliando|onderhoud|przeglad|serwis|inspektion|tank|fuel|kraftstoff|startautomatik"#
 }
 
 /// Feste Kennung einer Leuchte aus der KI-Anweisung (ab Fassung 6). „unknown“ und Unbekanntes haben keine.
@@ -328,6 +344,12 @@ struct LampSign: Hashable, Sendable {
     /// Kein Mangel? Das sagt nur der Name; eine Kennung, die etwas Ernsteres nennt, hebt es auf.
     var note: LampNote? { kind?.level(color: color) == nil && level.rawValue <= WarningLamp.Level.unknown.rawValue ? WarningLamp.note(name, color: color) : nil }
 
+    /// Wovon die Leuchte handelt. Es entscheidet der Name; die Kennung hilft nur, wo er nichts sagt, denn hier geht es um den Text, nicht um die Stufe.
+    var advice: LampAdvice? { LampAdvice.named(name) ?? kind.flatMap(LampAdvice.init(kind:)) }
+
+    /// Gelbe Motorleuchte (oder ohne sichere Farbe): Dann zählt, ob sie blinkt.
+    var isEngine: Bool { level.rawValue <= WarningLamp.Level.unknown.rawValue && note == nil && advice == .engine }
+
     /// Text für harmlose Namen, die trotzdem zu klären sind.
     fileprivate var hintKey: String? {
         // Dieser Satz nennt auch die Störung; er gilt ebenso, wenn in Rot erst das Handbuch gefragt ist.
@@ -354,6 +376,8 @@ struct LampSign: Hashable, Sendable {
 /// Grund, nicht (weiter) zu fahren. Steht vor allem anderen an Station, Garage, Bericht, Checkliste und PDF.
 enum DriveStop: Hashable, Sendable {
     case light(String)
+    /// Blinkende Motorleuchte. Sie ist gelb, darum mit eigenem Text.
+    case blink(String)
     /// Allgemeine Bremsleuchte, bevor die Handbremse geklärt ist.
     case brakeLight(String)
     case brake(String)
@@ -369,6 +393,7 @@ enum DriveStop: Hashable, Sendable {
     var text: String {
         switch self {
         case .light(let name), .brakeLight(let name): return T("stop.light", name)
+        case .blink(let name): return T("stop.blink", name)
         case .brake(let name): return T("stop.brake", name)
         case .tire(let name): return T("stop.tire", name)
         }
@@ -408,11 +433,13 @@ extension Inspection {
     func driveStops(at station: StationID) -> [DriveStop] {
         guard record(station).done else { return [] }
         var list: [DriveStop] = station == .interior
-            ? warningLights.filter(isStopLight).map { asksHandbrake($0) ? .brakeLight($0) : .light($0) } : []
+            ? warningLights.filter(isStopLight).map { isBlinking($0) ? .blink($0) : asksHandbrake($0) ? .brakeLight($0) : .light($0) } : []
         for finding in findings where finding.station == station && finding.counts {
             if finding.kind == "warning_light" {
                 let isListed = record(station).warningLights.contains { WarningLamp.isNamed($0, in: finding) }
-                if WarningLamp.level(finding.title) == .stop, !isListed { list.append(.light(finding.title)) }
+                if WarningLamp.level(finding.title) == .stop, !isListed {
+                    list.append(WarningLamp.isBlinking(finding.title) ? .blink(finding.title) : .light(finding.title))
+                }
             } else if finding.severity == .critical {
                 if WarningLamp.isBrakeDefect(finding) { list.append(.brake(finding.title)) } else if finding.kind == "tire" { list.append(.tire(finding.title)) }
             }
@@ -440,18 +467,22 @@ extension Inspection {
     /// Leuchten, die etwas zu klären geben. Bloße Hinweise gehören nicht dazu.
     var openLights: [String] { warningLights.filter { note($0) == nil } }
 
-    /// Texte zur Leuchte. Antworten, die zu ihr passen: Eine Erinnerung an den Service geht nicht mit dem Motorstart aus.
+    /// Unbekannter Name und keine Farbe: Dann erklärt der Text beide Fälle.
+    func isUnclear(_ light: String) -> Bool { lampLevel(light) == .unknown && sign(light).color == nil }
+
+    /// Fester Satz zur Leuchte, je Gruppe (Motor, Airbag, Reifen …). Nur ohne einen wirklich bekannten Grund steht der allgemeine da.
     func lampHint(_ light: String) -> String {
         if let note = note(light) { return note.hintKey }
-        if WarningLamp.isOilLevel(light) { return "lamp.oil.hint" }
-        if WarningLamp.isService(light) { return "lamp.service.hint" }
-        if let key = sign(light).hintKey { return key }
-        return lampLevel(light) == .unknown ? "result.warnings.unknown" : "result.warnings.hint"
+        if let key = reminderKey(light) { return key }
+        if !isStopLight(light), !isUnclear(light), let advice = sign(light).advice { return advice.hintKey }
+        return isUnclear(light) ? "result.warnings.unknown" : "result.warnings.hint"
     }
 
+    /// Antworten, die zur Leuchte passen: Ein Service oder ein Reifen geht nicht mit dem Motorstart aus.
     func lampAction(_ light: String, isOn: Bool) -> String {
         guard isOn else { return "result.warnings.on" }
         if sign(light).isLitByHandbrake { return "lamp.ask.no" }
+        if isBlinkAnswer(light) { return "lamp.blink.undo" }
         if let note = note(light) { return note.offKey }
         return isReminder(light) ? "lamp.settle" : "result.warnings.off"
     }
@@ -461,9 +492,28 @@ extension Inspection {
         return isReminder(light) || note(light) != nil ? "lamp.settled" : "result.warnings.cleared"
     }
 
-    private func isReminder(_ light: String) -> Bool {
-        !isStopLight(light) && (WarningLamp.isService(light) || WarningLamp.isOilLevel(light) || sign(light).hintKey != nil)
+    /// Service, Ölstand, AdBlue, Schlüssel und Funktionen haben eigene Sätze. Ein Störungstext („Airbag: Service nötig, Fehler“) ist kein Service.
+    private func reminderKey(_ light: String) -> String? {
+        if !(WarningLamp.isFault(light) && sign(light).advice != nil) {
+            if WarningLamp.isOilLevel(light) { return "lamp.oil.hint" }
+            if WarningLamp.isService(light) { return "lamp.service.hint" }
+        }
+        return sign(light).hintKey
     }
+
+    private func isReminder(_ light: String) -> Bool {
+        !isStopLight(light) && (reminderKey(light) != nil || (!isUnclear(light) && sign(light).advice?.endsWithEngineStart == false))
+    }
+
+    /// „Blinkt sie?“ Eine Frage mit einem Tipp; sie sperrt nichts, denn der Satz an der Leuchte nennt die Gefahr schon.
+    func asksBlinking(_ light: String) -> Bool {
+        !isStopLight(light) && sign(light).isEngine && record(.interior).steadyLights?.contains(light) != true
+    }
+
+    /// Laut Nutzer blinkt die Motorleuchte.
+    func isBlinkAnswer(_ light: String) -> Bool { isConfirmed(light) && sign(light).isEngine }
+
+    func isBlinking(_ light: String) -> Bool { WarningLamp.isBlinking(light) || isBlinkAnswer(light) }
 
     /// Rote Leuchte, oder eine, die laut Nutzer ein Stopp ist (brennt bei gelöster Handbremse, steht so im Handbuch).
     func isStopLight(_ light: String) -> Bool { lampLevel(light) == .stop || isConfirmed(light) }

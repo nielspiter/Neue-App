@@ -352,8 +352,17 @@ struct WarningLights: View {
             } else {
                 Text(T(inspection.lampDone(name), name)).lupe(.rowTitle).foregroundStyle(Lupe.mute)
             }
+            if isOn, inspection.asksBlinking(name) {
+                Text(T("lamp.blink.ask")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
+                LampAnswer(title: T("lamp.blink.yes")) { store.setBlinking(name, true, in: inspectionID) }
+                LampAnswer(title: T("lamp.blink.no")) { store.setBlinking(name, false, in: inspectionID) }
+            }
             Button {
-                store.setWarningLight(name, cleared: isOn, in: inspectionID)
+                if isOn, inspection.isBlinkAnswer(name) {
+                    store.setBlinking(name, false, in: inspectionID)
+                } else {
+                    store.setWarningLight(name, cleared: isOn, in: inspectionID)
+                }
                 Haptics.tick()
             } label: {
                 Text(T(inspection.lampAction(name, isOn: isOn)))

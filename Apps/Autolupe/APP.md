@@ -64,10 +64,13 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
   auch bei gelöster Handbremse leuchtet; erst „Ja“ macht die Handbremse zum Stopp. „Bremse“ ohne Zusatz bleibt bis zur Antwort Stopp, Öldruck immer.
   Gefragt wird nie bei Belag, Bremslicht, Service oder reiner Bremsflüssigkeit. Die KI liefert ab Fassung 6 Farbe und eine feste Kennung (`LampKind`) mit. Sagt nur
   die Kennung Gefahr und ist der Name als harmlos bekannt, fragt die App nach dem Handbuch, statt sofort zu stoppen.
-- **Leuchten, Regel (28.12., KI-Anweisung Fassung 8):** „Kein Mangel“ sagt nur der **Name** (feste Listen in `WarningLamp`, der ganze Name muss passen), nie in Rot (außer Gurt,
+- **Leuchten, Regel (28.12., KI-Anweisung Fassung 9):** „Kein Mangel“ sagt nur der **Name** (feste Listen in `WarningLamp`, der ganze Name muss passen), nie in Rot (außer Gurt,
   Tür, Haube, Klappe: immer rot) und nie mit Störungswort. Die Kennung der KI kann nur verschärfen (`LampSign.level`). Unbekannter Name: Rot = Handbuch-Frage, sonst klären.
   Lenkung (auch Lenkungssperre), Getriebe, Hochvolt, Fahrwerk, Zahnriemen: Rot = Stopp, Gelb = klären, ohne sichere Farbe Frage. Weiß ist eine eigene Farbe. Gleicher Name
   zweimal: Die ernstere Leuchte gilt. Offene Fragen stehen auch auf der Checkliste zur Probefahrt. Sollwerte: Tabelle des Prüfers in `testEveryCommonLamp`.
+- **Tür, Gurt, Tank (Lauf 7):** `LampWords` vergleicht ganze Wörter. Ein Wort nennt das Teil, jedes andere muss auf der Füllwortliste stehen; ein fremdes Wort („Seitenairbag Tür“) hebt die Entwarnung auf.
+- **Motorleuchte (Lauf 7):** Sagt der Name „blinkt“ oder „Zündaussetzer“, ist es ein Stopp. Sonst fragt die App „Blinkt sie?“ (ein Tipp). Ja = Stopp, übersteht weitere Fotos; Nein entwarnt nicht.
+- **Sätze je Gruppe (Lauf 7):** `LampAdvice` wählt nach dem Namen einen festen Satz und den passenden Knopf. Er ändert nie die Stufe. Leeres Elektroauto in Gelb = laden.
 - **Weiteres Foto (28.12.):** löscht keine gesehene Gefahr. Reifen je Achse zusammengeführt, je Achse gilt der niedrigste Wert (`GarageStore.merged`);
   heraus geht es nur durch „nachgemessen“, „Stimmt nicht“ oder „ging aus“. Ein klarer Fund ergibt ab 9 fertigen Stationen auch bei Lücken ein Urteil, im Vergleich aber keinen Vorteil.
 - **Derselbe Schaden (28.12.):** `Damage` legt gleiche Funde zweier Stationen zusammen (höherer Betrag); im Zweifel, auch bei zwei Bauteilen einer Ecke, fragt die App und zählt bis zur Antwort einmal.

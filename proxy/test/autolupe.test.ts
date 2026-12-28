@@ -173,8 +173,8 @@ test("autolupe: prompt never lets a photo measure tread in millimetres", () => {
   assert.doesNotMatch(system, /only 3 mm/);
 });
 
-test("autolupe: version 8 asks for name, color and kind of each warning light, seen and not guessed", () => {
-  assert.equal(recipe.version, "8");
+test("autolupe: version 9 asks for name, color and kind of each warning light, seen and not guessed", () => {
+  assert.equal(recipe.version, "9");
   const lamp = (recipe.schema as any).properties.warning_lights.items;
   assert.deepEqual(lamp.properties.color.enum, [...LAMP_COLORS]);
   assert.deepEqual([...lamp.required].sort(), ["color", "kind", "name"]);
@@ -185,6 +185,8 @@ test("autolupe: version 8 asks for name, color and kind of each warning light, s
   assert.match(system, /never join two lights in one name/);
   for (const kind of LAMP_KINDS) assert.ok(system.includes(`"${kind}"`), kind);
   assert.match(system, /never the battery of the key/);
+  assert.match(system, /an electric car only needs charging/);
+  assert.match(system, /merely low charge level of an electric car/);
   assert.match(system, /choose the serious one/);
   assert.match(system, /never oil, coolant, brake fluid, power steering fluid or a leak/);
   assert.match(system, /or the electronic steering lock/);

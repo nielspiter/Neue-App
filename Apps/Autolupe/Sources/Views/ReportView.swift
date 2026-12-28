@@ -489,6 +489,7 @@ enum ReportExport {
             for stop in stops { blocks.append(.paragraph(stop.text + (stop.isBrakeLight ? " " + T("stop.handbrake") : ""))) }
         }
         for issue in inspection.issues where !issue.isStop { blocks.append(.paragraph(issue.text)) }
+        if inspection.openLights.contains(where: { !inspection.isStopLight($0) && inspection.sign($0).isEngine }) { blocks.append(.paragraph(T("lamp.engine.hint"))) }
         for line in StationText.treadChecks(inspection) { blocks.append(.paragraph(line)) }
         var facts: [(String, String)] = [(T("ms.walk"), T("walk.done", inspection.doneCount))]
         if sums.hasRange { facts.append((T("report.range"), sums.rangeText)) }

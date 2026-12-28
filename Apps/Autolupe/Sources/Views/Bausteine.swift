@@ -536,7 +536,15 @@ struct LampQuestions: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func answer(_ title: String, _ action: @escaping () -> Void) -> some View {
+    private func answer(_ title: String, _ action: @escaping () -> Void) -> some View { LampAnswer(title: title, action: action) }
+}
+
+/// Antwort zu einer Leuchte: ein Tipp.
+struct LampAnswer: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
         Button {
             action()
             Haptics.tick()
