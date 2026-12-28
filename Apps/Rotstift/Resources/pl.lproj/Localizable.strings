@@ -556,3 +556,6 @@
 "parents.detail" = "Punkty, rozwiązania, zdjęcie i odpis";
 "follow.position" = "Krok %d z %d";
 "detail.more.parents" = "Więcej dla rodziców";
+"scan.tip.more" = "Kilka stron? Najpierw dotknij opcji pod spustem";
+"scan.more" = "Kilka stron lub klucz odpowiedzi";
+"scan.single" = "Tylko jedna strona";

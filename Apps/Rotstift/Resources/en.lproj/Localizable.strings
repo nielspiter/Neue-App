@@ -556,3 +556,6 @@
 "parents.detail" = "Points, answers, photo and transcript";
 "follow.position" = "Step %d of %d";
 "detail.more.parents" = "More for parents";
+"scan.tip.more" = "Several pages? Tap below the shutter first";
+"scan.more" = "Several pages or answer key";
+"scan.single" = "Just one page";

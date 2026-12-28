@@ -556,3 +556,6 @@
 "parents.detail" = "Punkte, Lösungen, Foto und Abschrift";
 "follow.position" = "Schritt %d von %d";
 "detail.more.parents" = "Mehr für Eltern";
+"scan.tip.more" = "Mehrere Seiten? Vorher unter dem Auslöser antippen";
+"scan.more" = "Mehrere Seiten oder Lösungsblatt";
+"scan.single" = "Nur eine Seite";

@@ -1,6 +1,10 @@
 # Übergabe Hausaufgaben-Hilfe (Rotstift) · Projekt-id „hausaufgaben“
 
 
+## Funktion (28.12.2026)
+- FM1: Ein Foto führt direkt zur Schwärz-Vorschau (6 statt 7 Tipper beim Erststart, danach 3 statt 4; am Quelltext gezählt). „Mehrere Seiten oder Lösungsblatt“ steht
+  unter dem Auslöser und schaltet auf bis zu vier Fotos um (`AppRecipe.scanConfig(morePages:)`); bei „Nächste Arbeit“ bleibt die Wahl.
+
 ## Nachprüfung 28.12., Lauf 2 (28.12.2026)
 - P1: `Sources/SumReader.swift` rechnet mit genauen Brüchen, gemischten Zahlen, Klammern, Rest und Lücken. „6 : 1/2“: übliche Lesart gilt, offen (`Doubt.unclear`) nur, wenn eine Zahl nur zur anderen Lesart passt. Einfache Größen und Prozent: `Sources/QuantityReader.swift`. `TaskResult.settle` ersetzt keine Lösung mehr; `isSolutionDoubtful` nennt den Widerspruch.
 - P2, P4: Lesarten auch als Teil der Antwort (`ReadingChoice`), sonst offen mit `chosenReading`; Vermerke `TaskResult.remarks`. P3: Fehlersammlung nutzt `TextReviewCard(onlyMistakes:)`. P5 gerundet, P6 `Doubt.differs`, P7 Satz aus dem berichtigten Text, P8 „¿“, P9 `decidePartly()`.

@@ -355,6 +355,27 @@ final class AbnahmeTests: XCTestCase {
         XCTAssertTrue(shots[2].title.contains("4"), "4. Platz nennt Seite 4: \(shots[2].title)")
     }
 
+    // MARK: Funktion FM1: ein Foto führt direkt zur Schwärz-Vorschau, mehrere Seiten sind vorher wählbar
+
+    func testOnePageGoesStraightToThePreview() {
+        let one = AppRecipe.scanConfig(answers: OnboardingAnswers(), onMorePages: {})
+        XCTAssertTrue(one.autoAnalyzeAfterFirstShot, "Einseitiges Blatt: kein zusätzlicher Tipp „Auswerten“")
+        XCTAssertNotNil(one.redaction, "Vor dem Senden steht weiter die Vorschau mit „Neues Foto“")
+        XCTAssertTrue(one.checksPhotoQuality, "Ein unscharfes Foto wird vorher abgefangen")
+        XCTAssertEqual(one.alternateEntries.map(\.title), [T("scan.more")])
+    }
+
+    func testMorePagesStayPossible() {
+        var toggled = 0
+        let one = AppRecipe.scanConfig(answers: OnboardingAnswers(), onMorePages: { toggled += 1 })
+        one.alternateEntries.first?.action()
+        XCTAssertEqual(toggled, 1)
+        let more = AppRecipe.scanConfig(answers: OnboardingAnswers(), morePages: true, onMorePages: {})
+        XCTAssertFalse(more.autoAnalyzeAfterFirstShot, "Nach dem ersten Foto geht es mit Seite 2 weiter")
+        XCTAssertEqual(more.extraShots.count, 3, "bis zu 4 Seiten")
+        XCTAssertEqual(more.alternateEntries.map(\.title), [T("scan.single")], "Zurück zu einer Seite")
+    }
+
     // MARK: P6: Erinnerung wird beim Löschen abbestellt
 
     @MainActor

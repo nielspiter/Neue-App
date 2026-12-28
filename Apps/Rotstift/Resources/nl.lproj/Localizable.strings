@@ -556,3 +556,6 @@
 "parents.detail" = "Punten, oplossingen, foto en transcriptie";
 "follow.position" = "Stap %d van %d";
 "detail.more.parents" = "Meer voor ouders";
+"scan.tip.more" = "Meerdere pagina's? Tik eerst op de optie onder de ontspanner";
+"scan.more" = "Meerdere pagina's of antwoordblad";
+"scan.single" = "Slechts één pagina";

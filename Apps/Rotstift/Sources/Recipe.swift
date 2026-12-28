@@ -119,10 +119,14 @@ enum AppRecipe {
         "scuola primaria", "scuola media", "escola básica", "escola primária", "basisschool", "szkoła podstawowa"
     ]
 
-    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+    /// Eine Seite ist der Normalfall: Nach dem ersten Foto kommt gleich die Schwärz-Vorschau (dort geht „Neues Foto“ ohne Kosten).
+    /// - Parameters:
+    ///   - morePages: vor dem Auslösen gewählt: bis zu vier Seiten oder das Lösungsblatt, dann „Auswerten“.
+    ///   - onMorePages: schaltet um, als sichtbare Zeile unter dem Auslöser. `nil` = keine Zeile.
+    static func scanConfig(answers: OnboardingAnswers, morePages: Bool = false, onMorePages: (() -> Void)? = nil) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: [T("scan.tip.1"), T("scan.tip.2"), morePages ? T("scan.tip.3") : T("scan.tip.more")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             extraShots: [
@@ -135,6 +139,8 @@ enum AppRecipe {
             // Schärfere Fotos (sendsFineDetail) erst nach der Modellentscheidung des Inhabers (Mehrkosten).
             // Name, Klasse, Datum oben auf dem Blatt vor dem Senden schwärzen; der Nutzer prüft die Vorschau.
             consentNote: T("consent.note"),
+            autoAnalyzeAfterFirstShot: !morePages,
+            alternateEntries: onMorePages.map { [AlternateEntry(title: morePages ? T("scan.single") : T("scan.more"), action: $0)] } ?? [],
             redaction: RedactionConfig(keywords: redactionKeywords, hint: T("scan.redact.hint")),
             context: { context(answers: answers) }
         )

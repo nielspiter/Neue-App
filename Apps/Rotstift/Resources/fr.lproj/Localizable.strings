@@ -556,3 +556,6 @@
 "parents.detail" = "Points, solutions, photo et transcription";
 "follow.position" = "Étape %d sur %d";
 "detail.more.parents" = "Plus pour les parents";
+"scan.tip.more" = "Plusieurs pages ? Touchez d'abord l'option sous le déclencheur";
+"scan.more" = "Plusieurs pages ou corrigé";
+"scan.single" = "Une seule page";

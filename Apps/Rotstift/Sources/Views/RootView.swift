@@ -11,6 +11,8 @@ struct RootView: View {
     @State private var showScan = false
     /// Arbeitskopie und gespeicherte Arbeit über eine Rückfrage hinweg (Rotstift-P2).
     @State private var draft = ResultDraft()
+    /// Vor dem Auslösen gewählt: mehrere Seiten oder Lösungsblatt. Gilt für diese Arbeit und, bei „Nächste Arbeit“, für die folgende.
+    @State private var morePages = false
 
     var body: some View {
         TabShell(
@@ -40,11 +42,12 @@ struct RootView: View {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         }
-        .fullScreenCover(isPresented: $showScan) {
+        // `morePages` ausdrücklich mitgeben, damit die offene Kamera dem Umschalten folgt.
+        .fullScreenCover(isPresented: $showScan) { [morePages] in
             ScanFlowView<CorrectionAnalysis, AnyView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), morePages: morePages, onMorePages: { self.morePages.toggle() }),
                 countsAsScan: { $0.isUsable },
-                onClose: { draft.reset(); showScan = false }
+                onClose: { draft.reset(); showScan = false; self.morePages = false }
             ) { scan in
                 AnyView(CorrectionResultView(
                     images: ScreenshotSupport.shotImages ?? scan.images,
@@ -70,6 +73,8 @@ struct RootView: View {
                         scan.close()
                         Task { @MainActor in
                             try? await Task.sleep(for: .milliseconds(600))
+                            // Ein Klassensatz hat meist gleich viele Seiten: Wahl der vorigen Arbeit behalten.
+                            self.morePages = morePages
                             showScan = true
                         }
                     },
