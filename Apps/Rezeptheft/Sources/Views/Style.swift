@@ -223,6 +223,20 @@ struct ZutatZeile: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if line.isHeading {
+            // „Für den Teig“ gliedert die Liste.
+            Text(line.name.hasSuffix(":") ? String(line.name.dropLast()) : line.name)
+                .font(Typo.bodyBold())
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+        } else {
+            zeile
+        }
+    }
+
+    private var zeile: some View {
         AmountColumn(amount: IngredientFormat.amount(line)) {
             if typeSize.isAccessibilitySize {
                 GrosseZeile(IngredientFormat.name(line), faded: faded)

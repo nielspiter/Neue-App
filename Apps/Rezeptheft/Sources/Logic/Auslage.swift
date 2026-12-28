@@ -76,6 +76,7 @@ enum Zutaten {
     private static func grams(_ line: IngredientLine, form: ZutatForm) -> Double {
         guard let quantity = line.quantity, quantity > 0 else { return form == .salz || form == .pfeffer ? 3 : 16 }
         if let base = line.unit?.toBase { return quantity * base }
+        if let size = line.size { return quantity * size.value * (size.unit.toBase ?? 1) }
         switch line.unit {
         case .pinch: return quantity
         case .clove: return quantity * 6

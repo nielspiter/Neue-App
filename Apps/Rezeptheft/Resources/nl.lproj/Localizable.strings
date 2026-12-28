@@ -409,7 +409,6 @@
 "profile.restore.offline" = "De App Store is nu niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw.";
 "review.duplicate" = "Deze link is al bewaard: “%@”.";
 "review.line.delete" = "Wis regel";
-"review.servings.unknown" = "In het recept stond geen aantal porties. Controleer het, want CookTab rekent hiermee alle hoeveelheden om.";
 "shop.aisle.move" = "Naar ander schap";
 "shop.had" = "%1$@ van %2$@ gehaald";
 "shop.hidden" = "%d afgevinkte items verborgen";
@@ -503,3 +502,18 @@
 "books.all.count.one" = "%d recept";
 "plus.more" = "en elk ander recept";
 "plus.month" = "per maand";
+"amount.about" = "ca.";
+"amount.each" = "elk %@";
+"cook.timer.step" = "Stap %d";
+"review.ask.check" = "Klopt deze regel? De foto was hier onduidelijk.";
+"review.answer.right" = "Klopt";
+"review.ask.servings" = "Voor hoeveel personen is het recept?";
+"review.servings.yield" = "In het origineel staat: “%@”.";
+"review.servings.keep" = "Weet ik niet";
+"detail.check" = "Controleer: hoeveelheid niet zeker gelezen";
+"detail.servings.unknown" = "Aantal porties onbekend. Hoeveelheden zoals in het origineel.";
+"add.photo.failed" = "De camera is gestopt, er is niets gelezen. Probeer het opnieuw.";
+"add.photo.denied" = "CookTab mag de camera niet gebruiken. Sta het toe in de instellingen van de iPhone.";
+"add.photo.settings" = "Instellingen openen";
+"profile.export" = "Alle recepten bewaren";
+"profile.export.sub" = "Als tekstbestand, leesbaar in elke app";

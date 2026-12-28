@@ -25,6 +25,7 @@ struct ProfileView: View {
     @State private var restoreNote: String?
     @State private var showManage = false
     @State private var deleteFailed = false
+    @State private var backup: DateiTeilen?
 
     private var weeksPlanned: Int { Set(entries.compactMap { DayKey.date($0.key) }.map { Week.start(of: $0) }).count }
 
@@ -79,6 +80,7 @@ struct ProfileView: View {
             Text(restoreNote ?? "")
         }
         .saveFailedAlert(isPresented: $deleteFailed)
+        .sheet(item: $backup) { $0.presentationDetents([.medium, .large]) }
         .confirmationDialog(T("profile.deleteAll.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("profile.deleteAll.confirm"), role: .destructive) { deleteAll() }
             Button(T("common.cancel"), role: .cancel) {}
@@ -143,6 +145,28 @@ struct ProfileView: View {
                         Text(T("units.metric")).tag(UnitSystem.metric.rawValue)
                         Text(T("units.us")).tag(UnitSystem.us.rawValue)
                     }
+                }
+            }
+            if !recipes.isEmpty {
+                line {
+                    Button { exportAll() } label: {
+                        HStack(spacing: 8) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("profile.export"))
+                                    .foregroundStyle(Palette.ink)
+                                Text(T("profile.export.sub"))
+                                    .font(Typo.small())
+                                    .foregroundStyle(Palette.sub)
+                            }
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            rowSymbol("square.and.arrow.up")
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -379,6 +403,16 @@ struct ProfileView: View {
         case .notFound: restoreNote = T("profile.restore.none")
         case .unreachable: restoreNote = T("profile.restore.offline")
         case .cancelled: restoreNote = nil
+        }
+    }
+
+    /// Alle Rezepte als Textdatei teilen (in Dateien sichern, verschicken).
+    private func exportAll() {
+        Haptics.tick()
+        do {
+            backup = DateiTeilen(url: try RecipeBackup.file(recipes))
+        } catch {
+            deleteFailed = true
         }
     }
 

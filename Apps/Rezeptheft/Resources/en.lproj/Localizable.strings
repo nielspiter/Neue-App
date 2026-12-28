@@ -409,7 +409,6 @@
 "profile.restore.offline" = "The App Store can’t be reached right now. Please check your internet connection and try again.";
 "review.duplicate" = "This link is already saved: “%@”.";
 "review.line.delete" = "Delete line";
-"review.servings.unknown" = "The recipe didn’t say how many it serves. Please check, as CookTab scales all amounts from this.";
 "shop.aisle.move" = "Move to another aisle";
 "shop.had" = "%1$@ of %2$@ bought";
 "shop.hidden" = "%d done items hidden";
@@ -503,3 +502,18 @@
 "books.all.count.one" = "%d recipe";
 "plus.more" = "and every other one";
 "plus.month" = "per month";
+"amount.about" = "approx.";
+"amount.each" = "%@ each";
+"cook.timer.step" = "Step %d";
+"review.ask.check" = "Is this line right? The photo was unclear here.";
+"review.answer.right" = "That’s right";
+"review.ask.servings" = "How many people does the recipe serve?";
+"review.servings.yield" = "The original says: “%@”.";
+"review.servings.keep" = "I don’t know";
+"detail.check" = "Please check: amount not read reliably";
+"detail.servings.unknown" = "Servings unknown. Amounts as in the original.";
+"add.photo.failed" = "The camera stopped and nothing was read. Please try again.";
+"add.photo.denied" = "CookTab isn’t allowed to use the camera. Allow it in the iPhone settings.";
+"add.photo.settings" = "Open Settings";
+"profile.export" = "Back up all recipes";
+"profile.export.sub" = "As a text file any app can read";

@@ -58,7 +58,7 @@ struct AddToShoppingSheet: View {
         ShoppingBuilder.extras(listed, weekStart: weekStart).first { $0.recipeID == recipe.id }
     }
 
-    private var stapleKeys: Set<String> { Set(staples.map(\.key)) }
+    private var stapleKeys: Set<String> { Set(staples.map(\.currentKey)) }
 
     private var factor: Double { Double(servings) / Double(max(1, recipe.servings)) }
 
@@ -75,6 +75,8 @@ struct AddToShoppingSheet: View {
         var out: [Row] = []
         for (index, text) in recipe.ingredients.enumerated() {
             let line = IngredientParser.parse(text)
+            // „Für den Teig:“ ist nichts zum Kaufen.
+            if line.isHeading { continue }
             out.append(Row(id: index, line: line.scaled(by: f), staple: keys.contains(line.key)))
         }
         return out
@@ -109,7 +111,14 @@ struct AddToShoppingSheet: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .softFill(Palette.tile)
                     }
-                    servingsRow
+                    if recipe.servingsKnown {
+                        servingsRow
+                    } else {
+                        Text(T("detail.servings.unknown"))
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     ingredientCard
                     if existing != nil {
                         Button {

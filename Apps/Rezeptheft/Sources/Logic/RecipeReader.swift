@@ -19,6 +19,10 @@ struct RecipeDraft: Equatable, Sendable {
     var dishMotif: String = ""
     /// Von wem das Rezept ist („Oma“), frei eingetragen. Leer = nicht angegeben.
     var person: String = ""
+    /// Angabe zur Menge, die keine Portionenzahl ist („1 Springform (26 cm)“), für die Rückfrage.
+    var yieldText: String?
+    /// Zutatenzeilen, die das Foto nur undeutlich hergab.
+    var doubtful: Set<String> = []
 
     var parsedIngredients: [IngredientLine] { ingredients.map(IngredientParser.parse) }
     var uncertainCount: Int { parsedIngredients.filter { !$0.confident }.count }
@@ -187,9 +191,11 @@ enum RecipeReader {
             .filter { !$0.isEmpty }
         d.steps = instructions(r["recipeInstructions"]).map { plainLine($0) }
             .filter { !$0.isEmpty }
-        let yield = servings(r["recipeYield"] ?? r["yield"])
+        let yields = strings(r["recipeYield"] ?? r["yield"]) + [string(r["recipeYield"] ?? r["yield"])].compactMap { $0 }
+        let yield = yields.compactMap { servings($0) }.first
         d.servings = yield ?? 2
         d.servingsKnown = yield != nil
+        if yield == nil { d.yieldText = yields.map { plainLine($0) }.first { !$0.isEmpty } }
         d.minutes = minutes(string(r["totalTime"])) ?? sumMinutes(string(r["prepTime"]), string(r["cookTime"]))
         d.imageURL = image(r["image"])
         return d
@@ -226,7 +232,7 @@ enum RecipeReader {
             return list.flatMap { item -> [String] in
                 if let s = item as? String { return [s] }
                 if let dict = item as? [String: Any] {
-                    if let inner = dict["itemListElement"] { return instructions(inner) }
+                    if let inner = dict["itemListElement"] { return section(string(dict["name"]), instructions(inner)) }
                     if let t = string(dict["text"] ?? dict["name"]) { return [t] }
                 }
                 return []
@@ -236,11 +242,26 @@ enum RecipeReader {
         return []
     }
 
+    /// Name eines Abschnitts („Für die Soße“) vor seinen ersten Schritt setzen, wenn der Schritt ihn nicht schon nennt.
+    private static func section(_ name: String?, _ steps: [String]) -> [String] {
+        let title = (name ?? "").trimmingCharacters(in: CharacterSet(charactersIn: ": \n"))
+        guard !title.isEmpty, let index = steps.firstIndex(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
+              !stepHeaders.contains(title.lowercased()), !steps[index].localizedCaseInsensitiveContains(title) else { return steps }
+        var out = steps
+        out[index] = title + ": " + steps[index].trimmingCharacters(in: .whitespacesAndNewlines)
+        return out
+    }
+
+    /// Portionenzahl aus „4“, „4 Portionen“, „serves 4-6“. „1 Springform“, „26 cm“ und „100 Plätzchen“ sind keine: nil, die Prüfansicht fragt.
     static func servings(_ v: Any?) -> Int? {
-        if let n = v as? NSNumber { return max(1, n.intValue) }
-        guard let s = string(v) else { return nil }
-        let digits = s.split(whereSeparator: { !$0.isNumber }).first.flatMap { Int($0) }
-        return digits.map { min(max($0, 1), 50) }
+        guard let s = string(v)?.lowercased() else { return nil }
+        let words = s.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        guard !words.isEmpty else { return nil }
+        if words.allSatisfy({ Int($0) != nil }) {
+            guard let n = words.first.flatMap({ Int($0) }), (1...50).contains(n) else { return nil }
+            return n
+        }
+        return servingsHint(s)
     }
 
     /// ISO-8601-Dauer „PT1H15M“ → 75.
@@ -464,7 +485,8 @@ enum RecipeReader {
     /// Liest Titel, Zutaten und Schritte aus freiem Text. Mit Überschriften („Zutaten“, „Zubereitung“) genau, sonst nach Form.
     /// Nichts geht still verloren: was nicht erkannt wird, steht vor dem ersten Schritt bei den Zutaten, danach bei den Schritten.
     /// `wrapped`: Text aus einem Bild; umbrochene Zeilen eines Schritts werden wieder zusammengefügt.
-    static func parseText(_ text: String, wrapped: Bool = false) -> RecipeDraft {
+    /// `doubtful`: Zeilen, die die Texterkennung nur undeutlich gelesen hat.
+    static func parseText(_ text: String, wrapped: Bool = false, doubtful: [String] = []) -> RecipeDraft {
         var d = RecipeDraft()
         d.origin = "text"
         d.servingsKnown = false
@@ -477,7 +499,9 @@ enum RecipeReader {
             return parts.count > 2 ? parts.map { IngredientParser.cleanLine($0) } : [line]
         }
         // „… Zutaten: 200 g Mehl … Zubereitung: …“ in einer Zeile: vor jeder Überschrift umbrechen.
-        lines = lines.flatMap { splitAtHeaders($0) }.filter { !$0.isEmpty && !$0.hasPrefix("#") }
+        lines = lines.flatMap { splitAtHeaders($0) }
+        let startsWithIngredient = firstIsIngredient(lines)
+        lines = joinColumns(lines.filter { !$0.isEmpty && !$0.hasPrefix("#") })
 
         let hasStepHeader = lines.contains { header($0)?.section == .steps }
         var section = Section.none
@@ -509,6 +533,12 @@ enum RecipeReader {
                 d.servingsKnown = true
                 if isOnlyServings(line), header(line) == nil { continue }
             }
+            if section != .steps, isYield(line) {
+                // „Für 12 Stück“ ist keine Zutat und keine Portionenzahl: bleibt als Überschrift stehen.
+                d.yieldText = line
+                d.ingredients.append(line.hasSuffix(":") ? line : line + ":")
+                continue
+            }
             if let head = header(line) {
                 section = head.section
                 pendingHead = nil
@@ -518,7 +548,8 @@ enum RecipeReader {
                 }
                 continue
             }
-            if d.title.isEmpty, section == .none, IngredientParser.parse(line).unit == nil {
+            if d.title.isEmpty, section == .none, d.ingredients.isEmpty || d.yieldText != nil, !startsWithIngredient,
+               IngredientParser.parse(line).unit == nil {
                 d.title = shortTitle(line)
                 if line.count <= 90 { continue } // sonst steht im Titel nur der Anfang: ganze Zeile unten behalten
             }
@@ -534,7 +565,8 @@ enum RecipeReader {
                         addStep(line)
                     }
                 } else if isHead {
-                    continue // „Für den Teig:“ gliedert nur
+                    // „Für den Teig:“ gliedert die Zutaten und bleibt als Überschrift stehen.
+                    d.ingredients.append(line.hasSuffix(":") ? line : line + ":")
                 } else if isSentence(line, loose: section == .none && !d.ingredients.isEmpty) {
                     if !d.ingredients.isEmpty { section = .steps }
                     addStep(line)
@@ -553,7 +585,67 @@ enum RecipeReader {
         }
         if let head = pendingHead { d.steps.append(head) }
         if d.title.isEmpty { d.title = T("draft.untitled") }
+        let unclear = doubtful.map { IngredientParser.cleanLine($0) }.filter { !$0.isEmpty }
+        d.doubtful = Set(d.ingredients.filter { line in unclear.contains { line.contains($0) } })
         return d
+    }
+
+    /// Text ohne Titel: Die erste Zeile ist schon eine Zutat („4 Eier“). „3 Bohnen Eintopf“ mit Leerzeile danach ist ein Titel.
+    private static func firstIsIngredient(_ lines: [String]) -> Bool {
+        guard let index = lines.firstIndex(where: { !$0.isEmpty }) else { return false }
+        let parsed = IngredientParser.parse(lines[index])
+        guard parsed.quantity != nil, servingsHint(lines[index].lowercased()) == nil else { return false }
+        if parsed.unit != nil || parsed.name.split(separator: " ").count == 1 { return true }
+        return index + 1 < lines.count && !lines[index + 1].isEmpty && IngredientParser.parse(lines[index + 1]).quantity != nil
+    }
+
+    /// „Für 12 Stück“, „Ergibt ca. 24 Kekse“, „Für 1 Springform (26 cm)“.
+    static func isYield(_ line: String) -> Bool {
+        let words = line.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        let starts: Set<String> = ["für", "ergibt", "macht", "reicht", "for", "makes", "yield", "yields", "pour", "donne", "para", "rinde", "per", "voor", "dla", "na", "rende"]
+        let fillers: Set<String> = ["für", "ca", "etwa", "about", "circa", "environ", "approx", "around", "ongeveer", "około", "unos", "unas", "cerca", "de", "di", "for", "pour", "para", "per", "voor"]
+        guard words.count <= 8, let first = words.first, starts.contains(first), !line.hasSuffix(".") else { return false }
+        let rest = words.dropFirst().drop(while: { fillers.contains($0) })
+        guard let number = rest.first, Int(number) != nil, rest.count > 1, servingsHint(line.lowercased()) == nil else { return false }
+        let unit = rest.dropFirst().first.flatMap { MeasureUnit.words[$0] }
+        return unit == nil || unit == .piece
+    }
+
+    /// Mengenspalte und Zutatenspalte eines Kochbuchs wieder zusammenführen: „250 g“ / „Mehl“ → „250 g Mehl“. Steht die ganze Spalte
+    /// untereinander, nur bei gleich vielen Zeilen; sonst bleiben die Mengen allein stehen und werden nachgefragt.
+    static func joinColumns(_ lines: [String]) -> [String] {
+        func isName(_ line: String) -> Bool {
+            !NumberReader.hasNumber(line) && line.split(separator: " ").count <= 4 && !line.hasSuffix(":") && !line.hasSuffix(".") && header(line) == nil
+                && line.contains(where: \.isLetter)
+        }
+        var out: [String] = []
+        var index = 0
+        var joined = false
+        while index < lines.count {
+            var amounts = index
+            var hasUnit = joined
+            while amounts < lines.count, let amount = IngredientParser.amountOnly(lines[amounts]) {
+                if amount.unit != nil { hasUnit = true }
+                amounts += 1
+            }
+            let count = amounts - index
+            guard count > 0, hasUnit else {
+                if count > 0 { out += lines[index..<amounts]; index = amounts } else { out.append(lines[index]); index += 1 }
+                joined = false
+                continue
+            }
+            let names = lines[amounts...].prefix(while: isName)
+            guard count == 1 ? !names.isEmpty : names.count == count else {
+                out += lines[index..<amounts]
+                index = amounts
+                joined = false
+                continue
+            }
+            for offset in 0..<count { out.append(lines[index + offset] + " " + lines[amounts + offset]) }
+            index = amounts + count
+            joined = true
+        }
+        return out
     }
 
     /// „Für den Teig“, „For the sauce“ ohne Doppelpunkt.
@@ -580,7 +672,7 @@ enum RecipeReader {
 
     /// „200 g Mehl, 3 Eier, 1 Prise Salz“ in einer Zeile → drei Zutaten (nur an Kommas, nach denen eine neue Menge beginnt).
     static func splitInline(_ text: String) -> [String] {
-        let marked = text.replacingOccurrences(of: #"[,;]\s+(?=[\d½¼¾⅓⅔])"#, with: "\n", options: .regularExpression)
+        let marked = text.replacingOccurrences(of: #"[,;]\s+(?=[\d½¼¾⅓⅔⅛])(?!\d+(?:[.,]\d+)?\s?%)"#, with: "\n", options: .regularExpression)
         return marked.components(separatedBy: "\n").map { IngredientParser.cleanLine($0) }.filter { !$0.isEmpty }
     }
 
@@ -635,12 +727,12 @@ enum RecipeReader {
         for (i, word) in words.enumerated() where servingWords.contains(word) {
             var j = i - 1
             var found: Int?
-            while j >= 0, i - j <= 3, let n = Int(words[j]) ?? (["bis", "to", "à", "a", "o", "oder", "or"].contains(words[j]) ? -1 : nil) {
+            while j >= 0, i - j <= 3, let n = NumberReader.integer(words[j]).flatMap({ words[j].count > 1 || Int(words[j]) != nil ? $0 : nil }) ?? (["bis", "to", "à", "a", "o", "oder", "or"].contains(words[j]) ? -1 : nil) {
                 if n > 0 { found = n }
                 j -= 1
             }
-            if found == nil, i + 1 < words.count { found = Int(words[i + 1]) }
-            if let n = found { return min(max(n, 1), 50) }
+            if found == nil, i + 1 < words.count { found = NumberReader.integer(words[i + 1]) }
+            if let n = found { return n <= 50 ? n : nil }
         }
         return nil
     }
@@ -655,7 +747,7 @@ enum RecipeReader {
     /// Die Zeile sagt nur, für wie viele das Rezept ist (dann ist sie keine Zutat).
     static func isOnlyServings(_ line: String) -> Bool {
         let words = line.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
-        return words.allSatisfy { Int($0) != nil || servingWords.contains($0) || servingFillers.contains($0) }
+        return words.allSatisfy { NumberReader.integer($0) != nil || servingWords.contains($0) || servingFillers.contains($0) }
     }
 
     /// „Zubereitungszeit: 30 Minuten“, „Prep time 10 min“, „Gesamt: 1 Std.“ → Minuten.

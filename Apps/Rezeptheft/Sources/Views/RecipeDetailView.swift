@@ -43,8 +43,9 @@ struct RecipeDetailView: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
     private var factor: Double { Double(servings) / Double(max(1, recipe.servings)) }
+    /// Alle Zeilen mit Zwischenüberschriften: Die Stelle ist die in `recipe.ingredients` (Haken, Einkauf).
     private var lines: [IngredientLine] {
-        recipe.parsedIngredients.map { IngredientFormat.display($0, factor: factor, units: units) }
+        recipe.ingredientRows.map { IngredientFormat.display($0, factor: factor, units: units) }
     }
 
     /// Steht das Rezept (ohne Plan) auf der Einkaufsliste dieser Woche?
@@ -281,13 +282,13 @@ struct RecipeDetailView: View {
     private var ingredients: some View {
         VStack(alignment: .leading, spacing: 0) {
             Adaptive(spacing: 8) {
-                Text(T("detail.amountFor"))
+                Text(recipe.servingsKnown ? T("detail.amountFor") : T("detail.servings.unknown"))
                     .font(Typo.body())
                     .foregroundStyle(Palette.sub)
-                    .lineLimit(1)
+                    .lineLimit(recipe.servingsKnown ? 1 : 4)
                     .minimumScaleFactor(0.7)
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
-                servingsControl
+                if !typeSize.isAccessibilitySize, recipe.servingsKnown { Spacer(minLength: 4) }
+                if recipe.servingsKnown { servingsControl }
             }
             .frame(minHeight: 48)
             // Untereinander brauchen die Knöpfe Luft zur Linie.
@@ -300,8 +301,14 @@ struct RecipeDetailView: View {
                     .padding(.vertical, 10)
             }
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                Hairline()
-                ingredientRow(index, line: line)
+                if line.isHeading {
+                    ZutatZeile(line: line)
+                        .padding(.top, 14)
+                        .padding(.bottom, 6)
+                } else {
+                    Hairline()
+                    ingredientRow(index, line: line)
+                }
             }
         }
     }
@@ -337,7 +344,17 @@ struct RecipeDetailView: View {
         } label: {
             HStack(alignment: .center, spacing: 12) {
                 ZutatIcon(line.name.isEmpty ? line.raw : line.name, unit: line.unit, size: large ? 44 : 32, faded: done)
-                ZutatZeile(line: line, faded: done)
+                VStack(alignment: .leading, spacing: 2) {
+                    ZutatZeile(line: line, faded: done)
+                    // Eine nicht sicher gelesene Zahl rechnet nicht mit und steht nie still da wie eine sichere.
+                    if line.needsCheck {
+                        Text(T("detail.check"))
+                            .font(Typo.small())
+                            .foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.leading, large ? 0 : 92)
+                    }
+                }
             }
             .padding(.vertical, 8)
             .frame(minHeight: 48)
@@ -480,7 +497,14 @@ struct RecipeDetailView: View {
     }
 
     private func saveEdit() {
+        let before = recipe.servings
+        let wasKnown = recipe.servingsKnown
         recipe.apply(editDraft)
+        if !wasKnown, recipe.servingsKnown {
+            // Bisher unbekannt und im Ganzen eingeplant: Das bleibt ein ganzes Rezept.
+            for entry in entries where entry.recipeID == recipe.id && entry.servings == before { entry.servings = recipe.servings }
+            for entry in listed where entry.recipeID == recipe.id && entry.servings == before { entry.servings = recipe.servings }
+        }
         recipe.cookbookIDs = Array(editBooks)
         servings = recipe.servings
         do {
@@ -523,8 +547,13 @@ struct PlanRecipeSheet: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var day: Date = Calendar.current.startOfDay(for: CoreClock.now)
     @State private var meal: Meal = Prefs.meals.contains(.dinner) ? .dinner : (Prefs.meals.first ?? .dinner)
-    @State private var servings = Prefs.household
+    @State private var servings: Int
     @State private var saved = false
+
+    init(recipe: SavedRecipe) {
+        self.recipe = recipe
+        _servings = State(initialValue: recipe.plannedServings(household: Prefs.household))
+    }
 
     private var days: [Date] {
         let start = Calendar.current.startOfDay(for: CoreClock.now)
@@ -574,9 +603,16 @@ struct PlanRecipeSheet: View {
                         ForEach(Prefs.meals) { Text($0.title).tag($0) }
                     }
                     .modifier(MealPickerStyle(large: typeSize.isAccessibilitySize))
-                    MengenWahl(TN("common.servings", servings), less: T("detail.servings.less"), more: T("detail.servings.more"),
-                               canLess: servings > 1, canMore: servings < 50, stretch: true,
-                               onLess: { servings -= 1 }, onMore: { servings += 1 })
+                    if recipe.servingsKnown {
+                        MengenWahl(TN("common.servings", servings), less: T("detail.servings.less"), more: T("detail.servings.more"),
+                                   canLess: servings > 1, canMore: servings < 50, stretch: true,
+                                   onLess: { servings -= 1 }, onMore: { servings += 1 })
+                    } else {
+                        Text(T("detail.servings.unknown"))
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Button {
                         add()
                     } label: {

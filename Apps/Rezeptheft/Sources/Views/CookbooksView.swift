@@ -16,6 +16,7 @@ struct CookbooksView: View {
     @State private var nameText = ""
     @State private var renaming: Cookbook?
     @State private var deleting: Cookbook?
+    @State private var saveFailed = false
     @AppStorage(RecipeSort.storageKey) private var sortRaw = RecipeSort.newest.rawValue
 
     private var results: [SavedRecipe] {
@@ -64,6 +65,7 @@ struct CookbooksView: View {
             } message: {
                 Text(verbatim: (deleting.map { $0.name + "\n" } ?? "") + T("books.delete.message"))
             }
+            .saveFailedAlert(isPresented: $saveFailed)
         }
     }
 
@@ -291,15 +293,27 @@ struct CookbooksView: View {
         let name = nameText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
         context.insert(Cookbook(name: name, sortIndex: (cookbooks.map(\.sortIndex).max() ?? -1) + 1))
-        try? context.save()
-        Haptics.success()
+        if save() { Haptics.success() }
+    }
+
+    /// Sichern; scheitert es, wird die Änderung zurückgenommen und gemeldet.
+    @discardableResult
+    private func save() -> Bool {
+        do {
+            try context.save()
+            return true
+        } catch {
+            context.rollback()
+            saveFailed = true
+            return false
+        }
     }
 
     private func renameBook() {
         let name = nameText.trimmingCharacters(in: .whitespacesAndNewlines)
         if let book = renaming, !name.isEmpty {
             book.name = name
-            try? context.save()
+            save()
         }
         renaming = nil
     }
@@ -311,7 +325,7 @@ struct CookbooksView: View {
             recipe.cookbookIDs.removeAll { $0 == id }
         }
         context.delete(book)
-        try? context.save()
+        save()
         deleting = nil
     }
 }

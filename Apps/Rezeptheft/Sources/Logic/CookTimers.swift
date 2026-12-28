@@ -28,6 +28,9 @@ final class CookTimers {
         var total: Int
         /// Schon gemeldet, dass die Zeit um ist.
         var alerted = false
+        /// Schritt (ab 0) und Stelle im Schritt, aus der die Zeit stammt. Fehlt bei älteren gespeicherten Timern.
+        var step: Int?
+        var spot: Int?
 
         func remaining(at now: Date) -> Int {
             guard let end else { return paused }
@@ -89,12 +92,26 @@ final class CookTimers {
         return list.filter { item in item.end.map { now.timeIntervalSince($0) < 3600 } ?? true }
     }
 
+    /// Zeiten eines Schritts, für die noch kein Timer läuft, mit ihrer Stelle im Schritt. Zwei Schritte mit „10 Minuten“ sind zwei Timer.
+    nonisolated static func startable(_ times: [StepTime], step: Int, recipeID: UUID, items: [Item]) -> [(spot: Int, time: StepTime)] {
+        let own = items.filter { $0.recipeID == recipeID }
+        return times.enumerated().filter { pair in
+            !own.contains { $0.label == pair.element.text && ($0.step == nil || ($0.step == step && $0.spot == pair.offset)) }
+        }.map { (spot: $0.offset, time: $0.element) }
+    }
+
+    /// „10 Minuten · Schritt 3“ für die Mitteilung.
+    nonisolated static func title(_ item: Item) -> String {
+        item.step.map { item.label + " · " + T("cook.timer.step", $0 + 1) } ?? item.label
+    }
+
     /// `elapsed`: schon vergangene Sekunden (nur Bildschirmfotos).
-    func start(_ time: StepTime, recipe: SavedRecipe, servings: Int, notify: Bool = true, elapsed: Int = 0) {
+    func start(_ time: StepTime, recipe: SavedRecipe, servings: Int, step: Int? = nil, spot: Int? = nil, notify: Bool = true, elapsed: Int = 0) {
         now = Date()
         let left = max(0, time.seconds - elapsed)
         let item = Item(label: time.text, recipeID: recipe.id, recipeTitle: recipe.title, servings: servings,
-                        end: now.addingTimeInterval(TimeInterval(left)), paused: left, total: max(1, time.seconds))
+                        end: now.addingTimeInterval(TimeInterval(left)), paused: left, total: max(1, time.seconds),
+                        step: step, spot: spot)
         items.append(item)
         save()
         startLoop()
@@ -151,7 +168,7 @@ final class CookTimers {
     private func schedule(_ id: UUID) async {
         guard let item = items.first(where: { $0.id == id }), let end = item.end else { return }
         await Reminders.scheduleOnce(id: item.notificationID, at: end, title: T("cook.timer.done"),
-                                     body: T("cook.timer.note", item.label, item.recipeTitle))
+                                     body: T("cook.timer.note", Self.title(item), item.recipeTitle))
         // Zwischenzeitlich angehalten oder beendet: nicht mehr melden.
         if items.first(where: { $0.id == id })?.end != end { Reminders.cancel([item.notificationID]) }
     }

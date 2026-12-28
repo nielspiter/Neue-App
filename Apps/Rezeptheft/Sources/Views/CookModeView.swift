@@ -229,10 +229,10 @@ struct CookModeView: View {
 
     // MARK: Timer
 
-    private func startTimer(_ time: StepTime) {
+    private func startTimer(_ time: StepTime, step: Int, spot: Int) {
         Haptics.tap()
         withAnimation(.easeInOut(duration: 0.2)) {
-            timers.start(time, recipe: recipe, servings: servings)
+            timers.start(time, recipe: recipe, servings: servings, step: step, spot: spot)
         }
     }
 
@@ -268,7 +268,9 @@ struct CookModeView: View {
     private func timerRow(_ item: CookTimers.Item) -> some View {
         let left = item.remaining(at: timers.now)
         let finished = item.isFinished(at: timers.now)
-        let label = item.recipeID == recipe.id ? T("cook.timer.of", StepTimes.spoken(item.total)) : item.recipeTitle
+        let place = item.step.map { T("cook.timer.step", $0 + 1) }
+        let label = [place, item.recipeID == recipe.id ? T("cook.timer.of", StepTimes.spoken(item.total)) : item.recipeTitle]
+            .compactMap { $0 }.joined(separator: " · ")
         let single = timers.items.count == 1
         let clock = HStack(alignment: .center, spacing: 10) {
             ring(item.share(at: timers.now), size: single ? 48 : 40, line: single ? 4.5 : 4)
@@ -367,8 +369,7 @@ struct CookModeView: View {
     /// Schritttext sehr groß, darunter die Zutaten dieses Schritts mit Form und Menge, dann der Timer.
     private func stepPage(_ index: Int) -> some View {
         let used = ingredients(inStep: index)
-        let running = Set(timers.items.filter { $0.recipeID == recipe.id }.map(\.label))
-        let times = StepTimes.find(in: steps[index]).filter { !running.contains($0.text) }
+        let times = CookTimers.startable(StepTimes.find(in: steps[index]), step: index, recipeID: recipe.id, items: timers.items)
         let otherAmounts = servings != recipe.servings && StepAmounts.contains(steps[index])
         let base = Self.stepSize(steps[index])
         // Sehr große Schrift: Menge und Zutat zuerst, sonst lägen sie unter dem Timer. Ab drei Zutaten bliebe kein Platz für den Schritt.
@@ -400,8 +401,8 @@ struct CookModeView: View {
             if !times.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     // Läuft der Timer schon, steht er unten; der Startknopf ist dann überflüssig.
-                    ForEach(Array(times.enumerated()), id: \.offset) { _, time in
-                        timerStart(time)
+                    ForEach(times, id: \.spot) { item in
+                        timerStart(item.time, step: index, spot: item.spot)
                     }
                 }
             }
@@ -439,18 +440,28 @@ struct CookModeView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// „Timer 18 Min starten“ über die ganze Breite, mit Rand.
-    private func timerStart(_ time: StepTime) -> some View {
-        Button {
-            startTimer(time)
+    /// „Timer 18 Min starten“ über die ganze Breite, mit Rand. Es steht die gelesene Dauer da, nicht der Text: So fällt ein Lesefehler
+    /// vor dem Start auf. Schreibt das Rezept es anders („1/2 Stunde“, „20–25 Minuten“), steht das darunter.
+    private func timerStart(_ time: StepTime, step: Int, spot: Int) -> some View {
+        let spoken = StepTimes.spoken(time.seconds)
+        return Button {
+            startTimer(time, step: step, spot: spot)
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "timer")
                     .font(.system(.title3, design: .default, weight: .medium))
-                Text(T("cook.timer.start", time.text))
-                    .font(.system(.title3, design: .default, weight: .semibold))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("cook.timer.start", spoken))
+                        .font(.system(.title3, design: .default, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    if time.text != spoken {
+                        Text("„" + time.text + "“")
+                            .font(Typo.small())
+                            .foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .multilineTextAlignment(.leading)
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 18)
@@ -466,7 +477,7 @@ struct CookModeView: View {
     private var ingredientPanel: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Kicker(TN("detail.ingredients.for", servings))
+                Kicker(recipe.servingsKnown ? TN("detail.ingredients.for", servings) : T("detail.servings.unknown"))
                     .padding(.bottom, 6)
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Hairline()
@@ -543,7 +554,7 @@ struct CookModeView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         FittedTitle(T("cook.finished.title"), size: 42, limit: 60)
                             .accessibilityAddTraits(.isHeader)
-                        Text(T("cook.finished.text", recipe.title, TN("common.servings", servings)))
+                        Text(recipe.servingsKnown ? T("cook.finished.text", recipe.title, TN("common.servings", servings)) : recipe.title)
                             .font(Typo.body())
                             .foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)

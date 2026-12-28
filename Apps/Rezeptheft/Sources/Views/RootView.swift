@@ -185,6 +185,7 @@ struct RootView: View {
 /// Einzelne Seiten für automatische Bildschirmfotos (`-shotOpen recipe`), siehe `screenshots.txt`.
 enum ShotScreen: String, Identifiable {
     case recipe, steps, plain, cook, timer, review, link, profile, toList, planSheet, store, emptyBook, meals, finished, photo
+    case text, importError, canQuestion, servingsQuestion, timerDone, twoTimers, scaled
 
     var id: String { rawValue }
 }
@@ -216,7 +217,7 @@ struct ShotView: View {
             CookModeView(recipe: recipe, servings: 4, startStep: 2)
                 .onAppear {
                     if CookTimers.shared.items.isEmpty, recipe.steps.count > 2, let time = StepTimes.find(in: recipe.steps[2]).first {
-                        CookTimers.shared.start(time, recipe: recipe, servings: 4, notify: false, elapsed: 5 * 60)
+                        CookTimers.shared.start(time, recipe: recipe, servings: 4, step: 2, spot: 0, notify: false, elapsed: 5 * 60)
                     }
                 }
         case .review:
@@ -231,7 +232,60 @@ struct ShotView: View {
         case .store: ShoppingView(inStore: true)
         case .emptyBook: NavigationStack { RecipeListView(bookID: UUID(), title: T("demo.book.baking")) }
         case .meals: NavigationStack { MealsEditor() }
+        case .text:
+            AddRecipeSheet(flow: flow).onAppear {
+                flow.pasteText = T("demo.review.text")
+                flow.screen = .text
+            }
+        case .importError:
+            AddRecipeSheet(flow: flow).onAppear {
+                flow.linkText = recipe.sourceURL ?? ""
+                flow.error = Importer.message(.noRecipe)
+                flow.partial = recipe.draft
+                flow.screen = .link
+            }
+        case .canQuestion:
+            NavigationStack {
+                ReviewRecipeView(draft: $draft, books: $books, dishKey: "shot", isNew: true, isSaving: false, onCancel: {}, onSave: {})
+            }
+            .onAppear { if !draft.ingredients.isEmpty { draft.ingredients[0] = "2 Dosen Tomaten" } }
+        case .servingsQuestion:
+            NavigationStack {
+                ReviewRecipeView(draft: $draft, books: $books, dishKey: "shot", isNew: true, isSaving: false, onCancel: {}, onSave: {})
+            }
+            .onAppear {
+                guard let cake = recipes.first(where: { $0.origin == "photo" }) else { return }
+                draft = cake.draft
+                draft.servingsKnown = false
+                draft.yieldText = "1 Springform (26 cm)"
+            }
+        case .timerDone:
+            CookModeView(recipe: recipe, servings: 4, startStep: 2).onAppear { startTimers(recipe, count: 1, elapsed: 24 * 3600) }
+        case .twoTimers:
+            // Shakshuka: Schritt 3 „10 Minuten“, Schritt 4 „6–8 Minuten“.
+            let two = recipes.first { $0.origin == "social" } ?? recipe
+            CookModeView(recipe: two, servings: 4, startStep: 3).onAppear { startTimers(two, count: 2, elapsed: 90) }
+        case .scaled:
+            CookModeView(recipe: scaledExample(recipe), servings: 8, startStep: 0)
         }
+    }
+
+    /// Die ersten Zeiten des Rezepts als laufende Timer (ohne Mitteilung).
+    private func startTimers(_ recipe: SavedRecipe, count: Int, elapsed: Int) {
+        guard CookTimers.shared.items.isEmpty else { return }
+        let all = recipe.steps.enumerated().flatMap { step in
+            StepTimes.find(in: step.element).enumerated().map { (step: step.offset, spot: $0.offset, time: $0.element) }
+        }
+        for item in all.prefix(count) {
+            CookTimers.shared.start(item.time, recipe: recipe, servings: 4, step: item.step, spot: item.spot, notify: false, elapsed: elapsed)
+        }
+    }
+
+    /// Ein Schritt mit Menge im Text, für doppelt so viele Personen: zeigt den Hinweis zur Umrechnung.
+    private func scaledExample(_ recipe: SavedRecipe) -> SavedRecipe {
+        var draft = recipe.draft
+        if !draft.steps.isEmpty, let line = recipe.ingredients.last { draft.steps[0] = line + ": " + draft.steps[0] }
+        return SavedRecipe(draft: draft)
     }
 }
 
@@ -329,7 +383,7 @@ enum DemoData {
 
         // Eingekauft ist alles außer dem, was erst für die Shakshuka gebraucht wird.
         let bought = ShoppingBuilder.lines(entries: plan.filter { $0.recipeID != shakshuka.id }, recipes: [veg, apple, risotto],
-                                           staples: Set(staples.map(\.key)))
+                                           staples: Set(staples.map(\.currentKey)))
         for line in bought { context.insert(ShoppingCheck(line: line, weekStart: week)) }
         try? context.save()
     }

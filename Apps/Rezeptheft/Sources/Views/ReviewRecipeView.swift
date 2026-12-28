@@ -30,6 +30,8 @@ struct ReviewRecipeView: View {
     /// Unsichere Zeilen, die der Nutzer mit „So lassen“ bestätigt hat (nur für diese Ansicht).
     @State private var kept: Set<String> = []
     @State private var showAllLines = false
+    /// Die Frage nach den Personen ist beantwortet, auch mit „Weiß ich nicht“ (nur für diese Ansicht).
+    @State private var servingsAnswered = false
     /// Schritte aufgeklappt (vor dem Speichern prüfbar).
     @State private var showSteps = false
     /// „Original ansehen“: Quelltext der Zeile und Link der Quelle.
@@ -51,10 +53,18 @@ struct ReviewRecipeView: View {
     private var openUnsure: [UnsureItem] {
         parsed.enumerated().compactMap { pair -> UnsureItem? in
             let line = pair.element
-            guard !kept.contains(line.raw), let question = ReviewQuestion.make(for: line) else { return nil }
+            guard let question = question(for: line) else { return nil }
             return UnsureItem(index: pair.offset, line: line, question: question)
         }
     }
+
+    /// Offene Rückfrage zu einer Zeile (nil: klar oder schon bestätigt).
+    private func question(for line: IngredientLine) -> ReviewQuestion? {
+        kept.contains(line.raw) ? nil : ReviewQuestion.make(for: line, doubtful: draft.doubtful.contains(line.raw))
+    }
+
+    /// „1 Springform“ ist keine Personenzahl: nachfragen statt annehmen.
+    private var askServings: Bool { isNew && !draft.servingsKnown && !servingsAnswered }
 
     struct UnsureItem: Identifiable {
         let index: Int
@@ -137,8 +147,12 @@ struct ReviewRecipeView: View {
     /// „Rezept speichern“. Ist noch etwas offen, steht darunter „Noch 1 Frage“ und der Knopf führt dorthin.
     private func mainButton(_ proxy: ScrollViewProxy) -> some View {
         let open = isNew ? openUnsure : []
+        let count = open.count + (askServings ? 1 : 0)
         return Button {
-            if let first = open.first {
+            if askServings {
+                Haptics.tick()
+                withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(Self.servingsID, anchor: .center) }
+            } else if let first = open.first {
                 Haptics.tick()
                 showAllLines = true
                 withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(Self.askID(first.index), anchor: .center) }
@@ -148,15 +162,16 @@ struct ReviewRecipeView: View {
         } label: {
             VStack(spacing: 1) {
                 Text(isNew ? T("add.title") : T("common.save"))
-                if !open.isEmpty { Text(TN("review.ask.go", open.count)).font(Typo.small()) }
+                if count > 0 { Text(TN("review.ask.go", count)).font(Typo.small()) }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
         }
         .buttonStyle(FilledButtonStyle())
-        .disabled(open.isEmpty ? !canSave : isSaving)
+        .disabled(count == 0 ? !canSave : isSaving)
     }
 
+    private static let servingsID = "ask-servings"
     private static func askID(_ index: Int) -> String { "ask-\(index)" }
 
     /// Ginge beim Abbrechen etwas verloren? Ein eingelesenes Rezept zählt immer, sonst nur Änderungen.
@@ -169,7 +184,7 @@ struct ReviewRecipeView: View {
     /// Zeichnung beim Öffnen einmal festlegen: Tippen am Titel lässt sie nicht springen, und sie wird mitgespeichert.
     private func fixDish() {
         guard draft.dishMotif.isEmpty else { return }
-        draft.dishMotif = DishArt.style(key: dishKey, title: draft.title, ingredients: draft.ingredients).motif.rawValue
+        draft.dishMotif = DishArt.style(key: dishKey, title: draft.title, ingredients: draft.parsedIngredients.filter { !$0.isHeading }.map(\.raw)).motif.rawValue
     }
 
     /// Kopf: Titel links, rechts das Bild (oder Foto); darunter „Von wem?“, Portionen und Dauer.
@@ -182,8 +197,47 @@ struct ReviewRecipeView: View {
             if let duplicateTitle { notice(T("review.duplicate", duplicateTitle)) }
             personField
             amounts
-            if !draft.servingsKnown { notice(T("review.servings.unknown")) }
+            if askServings {
+                servingsQuestion
+            } else if !draft.servingsKnown {
+                notice(T("detail.servings.unknown"))
+            }
         }
+    }
+
+    /// „Für wie viele Personen ist das Rezept?“ mit der Angabe aus dem Original und klaren Antworten.
+    private var servingsQuestion: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("review.ask.servings"))
+                .font(Typo.bodyBold())
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let yield = draft.yieldText {
+                Text(T("review.servings.yield", yield))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.subOnSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Adaptive(spacing: 8) {
+                ForEach([2, 4, 6, 8], id: \.self) { count in
+                    answerChip("\(count)") {
+                        Haptics.tick()
+                        draft.servings = count
+                        draft.servingsKnown = true
+                    }
+                    .accessibilityLabel(TN("common.servings", count))
+                }
+            }
+            answerChip(T("review.servings.keep")) {
+                Haptics.tick()
+                servingsAnswered = true
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .softFill(Palette.tile, radius: Look.askRadius)
+        .id(Self.servingsID)
     }
 
     @ViewBuilder
@@ -255,16 +309,17 @@ struct ReviewRecipeView: View {
                     answerChip(option.label) {
                         Haptics.tick()
                         if index >= 0 && index < draft.ingredients.count {
-                            draft.ingredients[index] = Self.answered(option, line: line)
+                            draft.ingredients[index] = option.replacement
                         }
                     }
                 }
-                answerChip(question.options.isEmpty ? T("review.answer.enter") : T("review.answer.other")) {
+                answerChip(question.kind == .check ? T("common.edit") : question.options.isEmpty ? T("review.answer.enter") : T("review.answer.other")) {
                     editIngredients = true
                 }
             }
             // Gleichwertige Antwort, deshalb ein Knopf wie die anderen.
-            answerChip(question.options.isEmpty ? T("review.answer.noAmount") : T("review.answer.unknown")) {
+            answerChip(question.kind == .check ? T("review.answer.right")
+                       : question.options.isEmpty ? T("review.answer.noAmount") : T("review.answer.unknown")) {
                 Haptics.tick()
                 kept.insert(line.raw)
             }
@@ -288,12 +343,6 @@ struct ReviewRecipeView: View {
         .id(Self.askID(index))
     }
 
-    /// „400 g Tomaten (Dose)“: Sonst stünden nach der Antwort frische Tomaten im Bild und auf der Einkaufsliste.
-    static func answered(_ option: ReviewQuestion.Option, line: IngredientLine) -> String {
-        guard line.unit == .can, let unit = line.unit, Zutaten.form(for: line.name, unit: unit) == .dose else { return option.replacement }
-        return option.replacement + " (" + unit.label(for: line.quantity) + ")"
-    }
-
     /// „Wie viel enthält die Dose?“ / „Welche Menge?“
     private func questionText(_ question: ReviewQuestion) -> String {
         switch question.kind {
@@ -305,6 +354,8 @@ struct ReviewRecipeView: View {
             }
         case .amount:
             return T("review.ask.amount")
+        case .check:
+            return T("review.ask.check")
         }
     }
 
@@ -334,9 +385,9 @@ struct ReviewRecipeView: View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline()
             amountRow(T("detail.servings.label")) {
-                MengenWahl("\(draft.servings)", less: T("detail.servings.less"), more: T("detail.servings.more"),
+                MengenWahl(draft.servingsKnown ? "\(draft.servings)" : T("review.minutes.none"), less: T("detail.servings.less"), more: T("detail.servings.more"),
                            canLess: draft.servings > 1, canMore: draft.servings < 50, stretch: typeSize.isAccessibilitySize,
-                           valueWidth: 108, spoken: TN("common.servings", draft.servings),
+                           valueWidth: 108, spoken: draft.servingsKnown ? TN("common.servings", draft.servings) : T("detail.servings.unknown"),
                            onLess: { changeServings(-1) }, onMore: { changeServings(1) })
             }
             Hairline()
@@ -394,7 +445,7 @@ struct ReviewRecipeView: View {
                 .buttonStyle(.plain)
             }
             ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
-                if !kept.contains(line.raw), let question = ReviewQuestion.make(for: line) {
+                if let question = question(for: line) {
                     unsureField(index: index, line: line, question: question)
                 } else {
                     Hairline()
@@ -421,8 +472,8 @@ struct ReviewRecipeView: View {
     private func ingredientRow(_ line: IngredientLine) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ZutatZeile(line: line)
-            if line.quantity == nil {
-                Text(T("review.noAmount"))
+            if line.quantity == nil, !line.isHeading {
+                Text(line.needsCheck ? T("detail.check") : T("review.noAmount"))
                     .font(Typo.small())
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
@@ -441,7 +492,7 @@ struct ReviewRecipeView: View {
     /// Zeilen der Tabelle: zuerst nur die ersten sechs, wenn der Rest sicher gelesen ist.
     private var visibleLines: [IngredientLine] {
         let rest = parsed.dropFirst(Self.collapsedLines)
-        if showAllLines || rest.isEmpty || rest.contains(where: { ReviewQuestion.make(for: $0) != nil }) { return parsed }
+        if showAllLines || rest.isEmpty || rest.contains(where: { ReviewQuestion.make(for: $0, doubtful: draft.doubtful.contains($0.raw)) != nil }) { return parsed }
         return Array(parsed.prefix(Self.collapsedLines))
     }
 

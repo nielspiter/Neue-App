@@ -9,7 +9,7 @@ planen und daraus eine Einkaufsliste bekommen, die gleiche Zutaten zusammenzähl
 
 | Was | Wert |
 |---|---|
-| Bundle-ID | `com.nielspiter.rezeptheft` (Teilen-Erweiterung `com.nielspiter.rezeptheft.share`) |
+| Bundle-ID | `com.nielspiter.rezeptheft` |
 | Proxy-ID | keine (keine KI-Auswertung, nichts verlässt das Gerät) |
 | Abos | `rezeptheft.premium.yearly` 35,99 € (7 Tage Test), `rezeptheft.premium.monthly` 5,49 € (kein Wochenabo) |
 | Gratis | 5 Importe pro Woche (nur gelungene zählen); von Hand schreiben, Kochbücher, Plan, Einkaufsliste, Kochmodus unbegrenzt |

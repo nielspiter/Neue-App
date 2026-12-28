@@ -62,6 +62,18 @@ struct ShoppingView: View {
         var unit: MeasureUnit?
         /// Schon besorgte Menge, wenn nur noch ein Rest fehlt („2 von 4 besorgt“).
         var had: String?
+        /// Zubereitung aus dem Rezept („fein gewürfelt“): trennt die Ware nicht, bleibt aber lesbar.
+        var note: String?
+        /// „Tasse“ ohne genormtes Maß: wird nicht umgerechnet.
+        var localCup = false
+
+        /// Teilmenge dieser Zeile in den gewählten Maßen.
+        func text(_ quantity: Double?, _ lower: Double?) -> String {
+            var line = IngredientLine(quantity: quantity, unit: unit, name: "", raw: "", confident: true)
+            line.lower = lower
+            line.localCup = localCup
+            return IngredientFormat.amount(UnitSystem.convert(line, to: Prefs.units))
+        }
 
         /// „Noch 2“, wenn ein Teil schon besorgt ist, sonst „2“.
         var need: String {
@@ -101,12 +113,14 @@ struct ShoppingView: View {
     private func items(_ rows: [ShoppingProgress.Row]) -> [Item] {
         var result: [Item] = rows.filter { $0.state != .cleared }.map { row in
             let line = row.line
-            var item = Item(id: "line:" + line.id, source: .line(row), amount: IngredientFormat.amount(line.quantity, line.unit),
-                            name: Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit),
+            var item = Item(id: "line:" + line.id, source: .line(row), amount: IngredientFormat.amount(UnitSystem.convert(line.amountLine, to: Prefs.units)),
+                            name: Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit) + Quantity.size(line.amountLine),
                             recipes: line.recipes, unmerged: line.unmerged, aisle: line.aisle,
                             checked: row.state == .checked, parts: line.parts, unit: line.unit)
+            item.note = line.note
+            item.localCup = line.localCup
             item.had = row.had.map {
-                T("shop.had", IngredientFormat.amount($0, line.unit), IngredientFormat.amount(row.full.quantity, row.full.unit))
+                T("shop.had", item.text($0, nil), IngredientFormat.amount(UnitSystem.convert(row.full.amountLine, to: Prefs.units)))
             }
             return item
         }
@@ -114,8 +128,9 @@ struct ShoppingView: View {
             // „2 Zitronen“ steht wie die übrigen Zeilen: Menge links, Name daneben.
             let parsed = IngredientParser.parse(extra.text)
             let split = parsed.quantity != nil && parsed.name != parsed.raw
+            let shown = UnitSystem.convert(parsed, to: Prefs.units)
             var item = Item(id: "extra:" + extra.id.uuidString, source: .extra(extra),
-                            amount: split ? IngredientFormat.amount(parsed.quantity, parsed.unit) : "", name: split ? parsed.name : extra.text,
+                            amount: split ? IngredientFormat.amount(shown) : "", name: split ? IngredientFormat.name(shown) : extra.text,
                             recipes: [], unmerged: [], aisle: Aisle(rawValue: extra.aisle) ?? .other, checked: extra.checked)
             if split {
                 item.unit = parsed.unit
@@ -451,6 +466,7 @@ struct ShoppingView: View {
     /// Für VoiceOver: Menge, Zutat, Stand und alle Rezepte mit ihren Teilmengen.
     private func spoken(_ item: Item) -> String {
         var parts = [item.need.isEmpty ? item.name : item.need + " " + item.name]
+        if let note = item.note { parts.append(note) }
         if let had = item.had { parts.append(had) }
         parts += item.unmerged
         parts += originLines(item)
@@ -482,6 +498,7 @@ struct ShoppingView: View {
     @ViewBuilder
     private func hints(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 1) {
+            if let note = item.note { Text(note) }
             if !item.unmerged.isEmpty {
                 Text(item.withoutAmount ? item.unmerged.map { "„" + $0 + "“" }.joined(separator: " · ")
                      : T("shop.check", item.unmerged.joined(separator: ", ")))
@@ -535,7 +552,7 @@ struct ShoppingView: View {
     private func originLines(_ item: Item) -> [String] {
         let parts = item.parts.isEmpty ? item.recipes.map { ShoppingPart(recipe: $0, quantity: nil) } : item.parts
         return parts.map { part in
-            let amount = IngredientFormat.amount(part.quantity, item.unit)
+            let amount = item.text(part.quantity, part.lower)
             return amount.isEmpty ? part.recipe : amount + " · " + part.recipe
         }
     }
@@ -592,9 +609,9 @@ struct ShoppingView: View {
                             .font(Typo.rowTitle())
                             .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(entry.skipped.isEmpty
-                             ? TN("common.servings", entry.servings)
-                             : TN("common.servings", entry.servings) + " · " + TN("shop.listed.skipped", entry.skipped.count))
+                        Text(([byID[entry.recipeID]?.servingsKnown == false ? nil : TN("common.servings", entry.servings),
+                               entry.skipped.isEmpty ? nil : TN("shop.listed.skipped", entry.skipped.count)] as [String?])
+                            .compactMap { $0 }.joined(separator: " · "))
                             .font(Typo.note())
                             .foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)
@@ -627,7 +644,7 @@ struct ShoppingView: View {
             out.append("")
             out.append(aisle.title)
             for item in list {
-                out.append("☐ " + (item.amount.isEmpty ? item.name : item.amount + " " + item.name))
+                out.append("☐ " + (item.amount.isEmpty ? item.name : item.amount + " " + item.name) + (item.note.map { ", " + $0 } ?? ""))
             }
         }
         out.append("")
@@ -756,6 +773,7 @@ struct ShoppingView: View {
                 // Eine Zahl reicht: Wie viel noch fehlt, steht oben rechts. Vorgelesen wird auch der Stand der Abteilung.
                 Text(item.aisle.title)
                     .accessibilityLabel(item.aisle.title + ": " + T(stand.total == 1 ? "shop.store.aisle.one" : "shop.store.aisle", stand.done, stand.total))
+                if let note = item.note { Text(note) }
                 if item.withoutAmount { Text(T("shop.noAmount")) }
                 // Bei sehr großer Schrift zählt nur Menge, Name und Ort; der Rest bliebe unter dem Knopf.
                 if let had = item.had, !typeSize.isAccessibilitySize { Text(had) }
@@ -936,7 +954,7 @@ struct ShoppingView: View {
 
     private func addStaple(_ name: String) {
         let key = IngredientParser.key(for: name)
-        guard !key.isEmpty, !staples.contains(where: { $0.key == key }) else { return }
+        guard !key.isEmpty, !staples.contains(where: { $0.currentKey == key }) else { return }
         context.insert(PantryStaple(name: name))
         try? context.save()
         Haptics.success()
@@ -1066,7 +1084,7 @@ struct StaplesEditor: View {
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         let key = IngredientParser.key(for: name)
         guard !name.isEmpty, !key.isEmpty else { return }
-        if !staples.contains(where: { $0.key == key }) {
+        if !staples.contains(where: { $0.currentKey == key }) {
             context.insert(PantryStaple(name: name))
             try? context.save()
         }

@@ -129,12 +129,14 @@ enum Importer {
     /// Wie `fromImages`; ist der erkannte Text kein vollständiges Rezept, steht er in `partial` (als Schritte).
     static func readImages(_ images: [UIImage], origin: String) async -> Outcome {
         var text = ""
+        var doubtful: [String] = []
         for image in images {
             let page = await recognize(image)
-            if !page.isEmpty { text += page + "\n" }
+            if !page.text.isEmpty { text += page.text + "\n" }
+            doubtful += page.doubtful
         }
         guard text.trimmingCharacters(in: .whitespacesAndNewlines).count > 10 else { return Outcome(result: .failure(.noText)) }
-        var draft = RecipeReader.parseText(text, wrapped: true)
+        var draft = RecipeReader.parseText(text, wrapped: true, doubtful: doubtful)
         draft.origin = origin
         if origin == "photo", let first = images.first { draft.imageData = shrink(first) }
         if draft.isUsable { return Outcome(result: .success(draft)) }
@@ -145,8 +147,9 @@ enum Importer {
         return Outcome(result: .failure(.noRecipe), partial: partial)
     }
 
-    static func recognize(_ image: UIImage) async -> String {
-        guard let cg = image.cgImage else { return "" }
+    /// Erkannter Text; `doubtful`: Zeilen, bei denen sich Apples Texterkennung selbst nicht sicher ist.
+    static func recognize(_ image: UIImage) async -> (text: String, doubtful: [String]) {
+        guard let cg = image.cgImage else { return ("", []) }
         let orientation = image.cgOrientation
         let first = AppLanguage.current
         // Synchron im Hintergrund ausführen, Ergebnis danach lesen (kein Rückruf, der doppelt kommen könnte).
@@ -158,9 +161,9 @@ enum Importer {
             let supported = (try? request.supportedRecognitionLanguages()) ?? ["en-US"]
             request.recognitionLanguages = languages(first: first, supported: supported)
             let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation)
-            guard (try? handler.perform([request])) != nil else { return "" }
-            let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-            return lines.joined(separator: "\n")
+            guard (try? handler.perform([request])) != nil else { return ("", []) }
+            let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first }
+            return (lines.map(\.string).joined(separator: "\n"), lines.filter { $0.confidence < 0.5 }.map(\.string))
         }.value
     }
 

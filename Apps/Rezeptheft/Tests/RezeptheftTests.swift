@@ -446,13 +446,18 @@ final class ReviewQuestionTests: XCTestCase {
         let q = ReviewQuestion.make(for: IngredientParser.parse("1 Dose Tomaten"))
         XCTAssertEqual(q?.kind, .size(.can))
         XCTAssertEqual(q?.options.map(\.label), ["400 g", "800 g"])
-        XCTAssertEqual(q?.options.map(\.replacement), ["400 g Tomaten", "800 g Tomaten"])
+        // Die Dose bleibt eine Dose, nur mit Größe (früher wurden daraus „400 g Tomaten“).
+        XCTAssertEqual(q?.options.map(\.replacement), ["1 Dose Tomaten (400 g)", "1 Dose Tomaten (800 g)"])
     }
 
-    func testTwoCansDoubleTheAmount() {
+    func testTwoCansStayTwoCans() {
         let q = ReviewQuestion.make(for: IngredientParser.parse("2 Dosen Kichererbsen"))
-        XCTAssertEqual(q?.options.first?.replacement, "800 g Kichererbsen")
-        XCTAssertEqual(IngredientParser.parse(q?.options.first?.replacement ?? "").quantity, 800)
+        XCTAssertEqual(q?.options.first?.replacement, "2 Dosen Kichererbsen (" + T("amount.each", "400 g") + ")")
+        let answered = IngredientParser.parse(q?.options.first?.replacement ?? "")
+        XCTAssertEqual(answered.quantity, 2)
+        XCTAssertEqual(answered.unit, .can)
+        XCTAssertEqual(answered.size, PackSize(value: 400, unit: .g))
+        XCTAssertEqual(answered.name, "Kichererbsen")
     }
 
     func testSizeAlreadyKnown() {
@@ -495,8 +500,9 @@ final class IngredientDetailTests: XCTestCase {
         XCTAssertEqual(a.unit, .g)
         XCTAssertEqual(a.name, "Tomaten")
         let b = IngredientParser.parse("2 Dosen à 400 g Tomaten")
-        XCTAssertEqual(b.quantity, 800)
-        XCTAssertEqual(b.unit, .g)
+        XCTAssertEqual(b.quantity, 2)
+        XCTAssertEqual(b.unit, .can)
+        XCTAssertEqual(b.size, PackSize(value: 400, unit: .g))
     }
 
     func testHalves() {

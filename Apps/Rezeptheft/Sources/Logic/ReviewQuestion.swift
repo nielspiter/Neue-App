@@ -1,7 +1,7 @@
 import Foundation
 
 /// Rückfrage beim Prüfen eines eingelesenen Rezepts (Übernahme aus Astras Entwurf): klare Antwortknöpfe statt Freitext.
-/// „1 Dose Tomaten“ → „Wie viel enthält die Dose?“ · 400 g · 800 g · Andere · Unbekannt.
+/// „1 Dose Tomaten“ → „Wie viel enthält die Dose?“ · 400 g · 800 g · Andere · Unbekannt. Die Dose bleibt eine Dose, nur mit Größe.
 /// Unsicher gelesene Zeilen („etwas Feta nach Geschmack“) → Menge eingeben oder ohne Menge übernehmen.
 /// Reine Funktion: erfindet keine Mengen, schlägt nur übliche Größen vor; die Wahl trifft der Nutzer.
 struct ReviewQuestion: Equatable, Sendable {
@@ -10,12 +10,14 @@ struct ReviewQuestion: Equatable, Sendable {
         case size(MeasureUnit)
         /// Menge fehlt oder ist vage.
         case amount
+        /// Vom Foto undeutlich gelesen: die ganze Zeile ansehen.
+        case check
     }
 
     struct Option: Equatable, Sendable {
         /// Knopf, z. B. „400 g“.
         var label: String
-        /// Neue Zutatenzeile, z. B. „400 g Tomaten“ (wird wie jede Zeile neu gelesen).
+        /// Neue Zutatenzeile, z. B. „1 Dose Tomaten (400 g)“ (wird wie jede Zeile neu gelesen).
         var replacement: String
     }
 
@@ -30,18 +32,21 @@ struct ReviewQuestion: Equatable, Sendable {
     ]
 
     /// Rückfrage zu einer Zeile, oder nil, wenn die Zeile klar ist.
-    static func make(for line: IngredientLine) -> ReviewQuestion? {
-        if let q = line.quantity, q > 0, let unit = line.unit, let list = sizes[unit], !hasSize(line.name),
+    /// `doubtful`: Die Texterkennung war sich bei dieser Zeile nicht sicher.
+    static func make(for line: IngredientLine, doubtful: Bool = false) -> ReviewQuestion? {
+        if line.isHeading { return nil }
+        if let q = line.quantity, q > 0, let unit = line.unit, let list = sizes[unit], line.size == nil, !hasSize(line.name),
            !(unit == .pack && isSmallSachet(line.name)) {
             let options = list.map { grams -> Option in
-                let total = Int((q * Double(grams)).rounded())
-                return Option(label: "\(grams) g", replacement: "\(total) g \(line.name)")
+                let size = "\(grams) g"
+                return Option(label: size, replacement: line.raw + " (" + (q > 1 ? T("amount.each", size) : size) + ")")
             }
             return ReviewQuestion(kind: .size(unit), options: options)
         }
         if !line.confident {
             return ReviewQuestion(kind: .amount, options: [])
         }
+        if doubtful { return ReviewQuestion(kind: .check, options: []) }
         return nil
     }
 

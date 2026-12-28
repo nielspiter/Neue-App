@@ -139,6 +139,8 @@ enum Aisle: String, CaseIterable, Codable, Sendable, Identifiable {
     /// Mit Einheit: „1 TL Paprika“ ist das Pulver aus dem Gewürzregal, „1 rote Paprika“ das Gemüse.
     static func classify(_ line: IngredientLine) -> Aisle {
         let found = classify(line.name)
+        // Dose und Glas stehen im Vorratsregal, nicht beim frischen Gemüse oder Fisch.
+        if line.unit == .can || line.unit == .jar, [.produce, .meat, .other].contains(found), own(line.name) == nil { return .pantry }
         guard found == .produce, let unit = line.unit, [.tsp, .tbsp, .pinch].contains(unit) else { return found }
         let name = line.name.lowercased()
         return groundPeppers.contains(where: { name.contains($0) }) && own(line.name) == nil ? .spices : found
@@ -152,7 +154,8 @@ enum Aisle: String, CaseIterable, Codable, Sendable, Identifiable {
     /// Von Hand gewählter Gang.
     private static func own(_ name: String, defaults: UserDefaults = .standard) -> Aisle? {
         guard let all = defaults.dictionary(forKey: overridesKey) as? [String: String], !all.isEmpty else { return nil }
-        return all[IngredientParser.key(for: name)].flatMap { Aisle(rawValue: $0) }
+        // Ältere Zuordnungen sind ohne Zusatz gemerkt („Mehl, glutenfrei“ unter „mehl“): Sie gelten weiter.
+        return (all[IngredientParser.key(for: name)] ?? all[IngredientParser.baseKey(for: name)]).flatMap { Aisle(rawValue: $0) }
     }
 
     private static func fits(_ text: String, _ aisle: Aisle) -> Bool {

@@ -362,7 +362,7 @@ struct PlanView: View {
         var parts: [String] = showsMeal ? [entry.mealKind.title] : []
         if let recipe {
             if !cooked, let m = recipe.minutes { parts.append(T("common.minutes", m)) }
-            parts.append(T("plan.entry.servings", entry.servings))
+            if recipe.servingsKnown { parts.append(T("plan.entry.servings", entry.servings)) }
         }
         let line = parts.map { Text(verbatim: $0) }
         guard cooked else { return line }
@@ -418,6 +418,7 @@ struct PlanEntrySheet: View {
     let entry: PlanEntry
     let title: String
     let days: [Date]
+    @Query private var recipes: [SavedRecipe]
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var day: Date
@@ -446,7 +447,7 @@ struct PlanEntrySheet: View {
                     Picker(T("plan.pick.meal"), selection: $meal) {
                         ForEach(Meal.allCases) { Text($0.title).tag($0) }
                     }
-                    if entry.recipeID != nil {
+                    if let id = entry.recipeID, recipes.first(where: { $0.id == id })?.servingsKnown ?? true {
                         MengenWahl(TN("common.servings", servings), less: T("detail.servings.less"), more: T("detail.servings.more"),
                                    canLess: servings > 1, canMore: servings < 50, stretch: true,
                                    onLess: { servings -= 1 }, onMore: { servings += 1 })
@@ -577,7 +578,7 @@ struct PlanAddSheet: View {
     private func add(_ recipe: SavedRecipe) {
         guard !saved else { return }
         saved = true
-        context.insert(PlanEntry(day: day, meal: meal, recipeID: recipe.id, servings: Prefs.household))
+        context.insert(PlanEntry(day: day, meal: meal, recipeID: recipe.id, servings: recipe.plannedServings(household: Prefs.household)))
         try? context.save()
         Haptics.success()
         dismiss()

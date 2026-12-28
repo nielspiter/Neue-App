@@ -29,7 +29,7 @@ enum ZutatCache {
         let key = hasher.finalize()
         if let known = recipes[key] { return known }
         if recipes.count > 400 { recipes.removeAll() }
-        let made = Zutaten.make(title: title, ingredients: ingredients.map(IngredientParser.parse), steps: steps)
+        let made = Zutaten.make(title: title, ingredients: ingredients.map(IngredientParser.parse).filter { !$0.isHeading }, steps: steps)
         recipes[key] = made
         return made
     }
@@ -529,10 +529,14 @@ struct Schild: View {
 }
 
 extension IngredientLine {
-    /// „Zwiebel“ aus „Zwiebel, fein gewürfelt“: Auf ein Schild passt nur der Name.
+    /// „Zwiebel“ aus „Zwiebel, fein gewürfelt“: Auf ein Schild passt nur der Name. „Mehl, glutenfrei“ bleibt ganz stehen.
     var kurz: String {
-        let name = IngredientFormat.name(self)
-        return name.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? name
+        var line = self
+        if prefix == nil {
+            line.size = nil
+            line.also = nil
+        }
+        return ShoppingMerger.shoppingName(IngredientFormat.name(line))
     }
 
     /// Dieselbe Zeile ohne Zubereitung nach dem Komma („1 Zwiebel“ statt „1 Zwiebel, fein gewürfelt“).

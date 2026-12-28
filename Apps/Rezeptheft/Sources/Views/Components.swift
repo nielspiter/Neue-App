@@ -110,8 +110,8 @@ enum IngredientFormat {
     }
 
     static func amount(_ line: IngredientLine) -> String {
-        guard let q = line.quantity else { return "" }
-        return [Quantity.format(q), line.unit?.label(for: q)].compactMap { $0 }.joined(separator: " ")
+        // „Saft von 2 Zitronen“ steht ganz im Namen.
+        line.prefix == nil ? Quantity.text(line) : ""
     }
 
     /// Menge mit Einheit in den gewählten Maßen (Einkaufsliste, Start, Herkunft je Rezept).
@@ -121,13 +121,15 @@ enum IngredientFormat {
 
     /// Menge zum Lesen aus der Entfernung: „1 Liter“ statt „1 l“ (die Eins und das kleine L sehen gleich aus).
     static func bigAmount(_ line: IngredientLine) -> String {
-        guard line.unit == .l, let q = line.quantity else { return amount(line) }
-        return Quantity.format(q) + " " + T(q > 1 ? "unit.l.long.pl" : "unit.l.long")
+        guard line.unit == .l, line.prefix == nil, let q = line.quantity else { return amount(line) }
+        return [line.approx, Quantity.range(line.lower, q), T(q > 1 ? "unit.l.long.pl" : "unit.l.long")].compactMap { $0 }.joined(separator: " ")
     }
 
     static func name(_ line: IngredientLine) -> String {
         if line.quantity == nil && !line.confident { return line.raw }
-        return Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit)
+        let name = Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit)
+        guard let prefix = line.prefix else { return name + Quantity.size(line) }
+        return [prefix, Quantity.text(line), name].joined(separator: " ")
     }
 
     static func full(_ line: IngredientLine) -> String {
@@ -140,11 +142,16 @@ enum IngredientFormat {
 enum RecipeText {
     static func text(_ recipe: SavedRecipe, servings: Int, units: UnitSystem) -> String {
         let factor = Double(servings) / Double(max(1, recipe.servings))
-        var out: [String] = [recipe.title, TN("share.servings", servings)]
+        var out: [String] = [recipe.title]
+        if recipe.servingsKnown { out.append(TN("share.servings", servings)) }
         if let m = recipe.minutes { out.append(T("common.minutes", m)) }
         out.append("")
         out.append(T("detail.ingredients"))
-        for line in recipe.parsedIngredients {
+        for line in recipe.ingredientRows {
+            if line.isHeading {
+                out.append(line.name)
+                continue
+            }
             out.append("• " + IngredientFormat.full(IngredientFormat.display(line, factor: factor, units: units)))
         }
         if !recipe.steps.isEmpty {
@@ -165,6 +172,46 @@ enum RecipeText {
         out.append(T("share.footer"))
         return out.joined(separator: "\n")
     }
+}
+
+/// Sicherung aller Rezepte als eine Textdatei: Zutaten wortgetreu wie gespeichert, nichts umgerechnet.
+enum RecipeBackup {
+    static func text(_ recipes: [SavedRecipe]) -> String {
+        recipes.sorted { $0.createdAt < $1.createdAt }.map(one).joined(separator: "\n\n" + String(repeating: "—", count: 20) + "\n\n") + "\n"
+    }
+
+    private static func one(_ recipe: SavedRecipe) -> String {
+        var out = [recipe.title]
+        if recipe.servingsKnown { out.append(TN("share.servings", recipe.servings)) }
+        if let m = recipe.minutes { out.append(T("common.minutes", m)) }
+        if !recipe.person.isEmpty { out.append(T("detail.from", recipe.person)) }
+        if let url = recipe.sourceURL { out.append(T("share.source", url)) }
+        if !recipe.ingredients.isEmpty { out += ["", T("detail.ingredients")] + recipe.ingredients }
+        if !recipe.steps.isEmpty { out += ["", T("detail.steps")] + recipe.steps.enumerated().map { "\($0.offset + 1). \($0.element)" } }
+        let note = recipe.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !note.isEmpty { out += ["", T("detail.note") + ": " + note] }
+        return out.joined(separator: "\n")
+    }
+
+    /// Schreibt die Datei zum Teilen („CookTab 2027-01-15.txt“) in den Zwischenspeicher der App.
+    static func file(_ recipes: [SavedRecipe], now: Date = CoreClock.now) throws -> URL {
+        let day = DayKey.string(now)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("CookTab \(day).txt")
+        try Data(text(recipes).utf8).write(to: url, options: .atomic)
+        return url
+    }
+}
+
+/// Teilen-Blatt von iOS für eine fertige Datei.
+struct DateiTeilen: UIViewControllerRepresentable, Identifiable {
+    let url: URL
+    var id: String { url.path }
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 /// Suche über Titel und Zutaten.
@@ -443,7 +490,7 @@ struct TimerStrip: View {
                                 .font(Typo.bodyBold().monospacedDigit())
                                 .lineLimit(1)
                                 .fixedSize()
-                            Text(item.recipeTitle)
+                            Text((item.step.map { T("cook.timer.step", $0 + 1) + " · " } ?? "") + item.recipeTitle)
                                 .font(Typo.note())
                                 .lineLimit(1)
                             Spacer(minLength: 0)

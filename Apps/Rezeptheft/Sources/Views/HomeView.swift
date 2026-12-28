@@ -411,7 +411,7 @@ struct HomeView: View {
         var parts: [String] = []
         if !recipe.person.isEmpty { parts.append(T("detail.from", recipe.person)) }
         if let m = recipe.minutes { parts.append(T("common.minutes", m)) }
-        parts.append(TN("common.servings", servings))
+        if recipe.servingsKnown { parts.append(TN("common.servings", servings)) }
         return parts
     }
 

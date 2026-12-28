@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 import VisionKit
+import AVFoundation
 import UIKit
 import PhotoCore
 
@@ -13,6 +14,7 @@ struct AddRecipeSheet: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.openURL) private var openURL
     @Bindable var flow: AddFlow
     @Query private var allRecipes: [SavedRecipe]
     @State private var showScanner = false
@@ -49,6 +51,11 @@ struct AddRecipeSheet: View {
                 Task { await importImages(images, origin: "photo") }
             } onCancel: {
                 showScanner = false
+            } onFail: {
+                showScanner = false
+                // Auch „Nicht erlauben“ in der Kamera-Abfrage landet hier.
+                flow.error = Self.cameraDenied ? T("add.photo.denied") : T("add.photo.failed")
+                flow.partial = nil
             }
             .ignoresSafeArea()
         }
@@ -310,6 +317,15 @@ struct AddRecipeSheet: View {
     private func errorBlock(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             errorBanner(text)
+            if text == T("add.photo.denied") {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: {
+                    Text(T("add.photo.settings"))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SoftButtonStyle())
+            }
             if flow.partial != nil {
                 Text(T("add.partial.text"))
                     .font(Typo.note())
@@ -470,10 +486,20 @@ struct AddRecipeSheet: View {
         Haptics.tap()
     }
 
+    /// Hat der Nutzer (oder die Bildschirmzeit) die Kamera für die App gesperrt?
+    private static var cameraDenied: Bool {
+        [.denied, .restricted].contains(AVCaptureDevice.authorizationStatus(for: .video))
+    }
+
     private func startPhoto() {
         guard core.purchases.hasAccess else { nav.presentPaywall(core); return }
         guard VNDocumentCameraViewController.isSupported else {
             flow.error = T("add.photo.unsupported")
+            flow.partial = nil
+            return
+        }
+        guard !Self.cameraDenied else {
+            flow.error = T("add.photo.denied")
             flow.partial = nil
             return
         }
@@ -628,8 +654,10 @@ struct AddRecipeSheet: View {
 struct DocumentScanner: UIViewControllerRepresentable {
     var onFinish: ([UIImage]) -> Void
     var onCancel: () -> Void
+    /// Die Kamera ist abgebrochen (Fehler von iOS), nicht der Nutzer.
+    var onFail: () -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish, onCancel: onCancel) }
+    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish, onCancel: onCancel, onFail: onFail) }
 
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let controller = VNDocumentCameraViewController()
@@ -642,11 +670,13 @@ struct DocumentScanner: UIViewControllerRepresentable {
     final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
         let onFinish: ([UIImage]) -> Void
         let onCancel: () -> Void
+        let onFail: () -> Void
         private var done = false
 
-        init(onFinish: @escaping ([UIImage]) -> Void, onCancel: @escaping () -> Void) {
+        init(onFinish: @escaping ([UIImage]) -> Void, onCancel: @escaping () -> Void, onFail: @escaping () -> Void) {
             self.onFinish = onFinish
             self.onCancel = onCancel
+            self.onFail = onFail
         }
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
@@ -665,7 +695,7 @@ struct DocumentScanner: UIViewControllerRepresentable {
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
             guard !done else { return }
             done = true
-            onCancel()
+            onFail()
         }
     }
 }

@@ -25,6 +25,8 @@ final class SavedRecipe {
     var dishMotif: String = ""
     /// Von wem das Rezept ist („Oma“). Neues Feld mit Standardwert.
     var person: String = ""
+    /// Stand die Portionenzahl im Original? Neues Feld mit Standardwert; sonst rechnet der Plan nicht um.
+    var servingsKnown: Bool = true
 
     /// `id`: Kennung aus dem Entwurf (damit die Zeichnung beim Prüfen und nach dem Speichern dieselbe ist).
     init(draft: RecipeDraft, cookbookIDs: [UUID] = [], now: Date = .now, id: UUID? = nil) {
@@ -34,6 +36,7 @@ final class SavedRecipe {
         sourceName = draft.sourceName
         origin = draft.origin
         servings = max(1, draft.servings)
+        servingsKnown = draft.servingsKnown
         minutes = draft.minutes
         ingredients = draft.ingredients
         steps = draft.steps
@@ -44,10 +47,17 @@ final class SavedRecipe {
         createdAt = now
     }
 
-    var parsedIngredients: [IngredientLine] { ingredients.map(IngredientParser.parse) }
+    /// Zutaten ohne Zwischenüberschriften (zum Rechnen, Einkaufen und Zuordnen).
+    var parsedIngredients: [IngredientLine] { ingredientRows.filter { !$0.isHeading } }
+
+    /// Alle Zeilen wie im Rezept, mit Zwischenüberschriften („Für den Teig“), Stelle für Stelle wie `ingredients`.
+    var ingredientRows: [IngredientLine] { ingredients.map(IngredientParser.parse) }
+
+    /// Portionen beim Einplanen: der Haushalt. Ist die Portionenzahl des Rezepts unbekannt, die ganze Menge wie im Rezept.
+    func plannedServings(household: Int) -> Int { servingsKnown ? max(1, household) : max(1, servings) }
 
     var draft: RecipeDraft {
-        RecipeDraft(title: title, sourceURL: sourceURL, sourceName: sourceName, servings: servings, minutes: minutes,
+        RecipeDraft(title: title, sourceURL: sourceURL, sourceName: sourceName, servings: servings, servingsKnown: servingsKnown, minutes: minutes,
                     ingredients: ingredients, steps: steps, imageURL: nil, imageData: imageData, origin: origin,
                     dishMotif: dishMotif, person: person)
     }
@@ -55,6 +65,7 @@ final class SavedRecipe {
     func apply(_ d: RecipeDraft) {
         title = d.title.trimmingCharacters(in: .whitespacesAndNewlines)
         servings = max(1, d.servings)
+        servingsKnown = d.servingsKnown
         minutes = d.minutes
         ingredients = d.ingredients.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         steps = d.steps.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -258,6 +269,9 @@ final class PantryStaple {
         self.name = name
         self.key = IngredientParser.key(for: name)
     }
+
+    /// Schlüssel aus dem Namen: Früher war „Mehl, glutenfrei“ als „mehl“ gemerkt und blendete jedes Mehl aus.
+    var currentKey: String { name.isEmpty ? key : IngredientParser.key(for: name) }
 }
 
 /// Alle Modelle für den Speicher.
@@ -321,7 +335,7 @@ enum ShoppingBuilder {
             let skipped = Set(extra.skipped)
             for text in recipe.ingredients where !skipped.contains(text) {
                 let line = IngredientParser.parse(text)
-                guard !staples.contains(line.key) else { continue }
+                guard !line.isHeading, !staples.contains(line.key) else { continue }
                 items.append(.init(line: line.scaled(by: factor), recipe: recipe.title))
             }
         }
@@ -338,7 +352,7 @@ enum ShoppingBuilder {
     static func week(_ weekStart: Date, entries: [PlanEntry], recipes: [SavedRecipe], staples: [PantryStaple],
                      listed: [ShoppingRecipe], checks: [ShoppingCheck]) -> [ShoppingProgress.Row] {
         let days = DayKey.week(from: weekStart)
-        let merged = Self.lines(entries: entries.filter { days.contains($0.key) }, recipes: recipes, staples: Set(staples.map(\.key)),
+        let merged = Self.lines(entries: entries.filter { days.contains($0.key) }, recipes: recipes, staples: Set(staples.map(\.currentKey)),
                           extras: listed.filter { $0.isIn(days) })
         return ShoppingProgress.rows(merged, checks: checks.filter { $0.isIn(days) }.map(\.record))
     }
@@ -391,6 +405,8 @@ enum ShoppingProgress {
             guard need > had * 1.01 + 0.001 else { return Row(line: line, full: line, state: state, had: nil) }
             var rest = line
             rest.quantity = need - had
+            // „2–3“, davon 2 besorgt: noch 1 (die Spanne sagt dann nichts mehr).
+            rest.lower = line.lower.map { $0 - had }.flatMap { $0 > 0 ? $0 : nil }
             // Teilmengen je Rezept passen nicht mehr zum Rest: nur die Rezeptnamen zeigen.
             rest.parts = line.parts.map { ShoppingPart(recipe: $0.recipe, quantity: nil) }
             return Row(line: rest, full: line, state: .open, had: had)

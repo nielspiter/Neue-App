@@ -409,7 +409,6 @@
 "profile.restore.offline" = "L’App Store non è raggiungibile al momento. Controlla la connessione a internet e riprova.";
 "review.duplicate" = "Questo link è già salvato: “%@”.";
 "review.line.delete" = "Elimina riga";
-"review.servings.unknown" = "La ricetta non indica le porzioni. Controllale: CookTab le usa per calcolare le quantità.";
 "shop.aisle.move" = "Sposta in un altro reparto";
 "shop.had" = "%1$@ di %2$@ presi";
 "shop.hidden" = "%d articoli presi nascosti";
@@ -503,3 +502,18 @@
 "books.all.count.one" = "%d ricetta";
 "plus.more" = "e tutte le altre";
 "plus.month" = "al mese";
+"amount.about" = "circa";
+"amount.each" = "%@ ciascuna";
+"cook.timer.step" = "Passaggio %d";
+"review.ask.check" = "Questa riga è giusta? Qui la foto era poco leggibile.";
+"review.answer.right" = "È giusta";
+"review.ask.servings" = "Per quante persone è la ricetta?";
+"review.servings.yield" = "Nell’originale c’è scritto: «%@».";
+"review.servings.keep" = "Non lo so";
+"detail.check" = "Da controllare: quantità non letta con certezza";
+"detail.servings.unknown" = "Porzioni sconosciute. Quantità come nell’originale.";
+"add.photo.failed" = "La fotocamera si è interrotta e non è stato letto nulla. Riprovi.";
+"add.photo.denied" = "CookTab non può usare la fotocamera. Lo consenta nelle impostazioni dell’iPhone.";
+"add.photo.settings" = "Apri impostazioni";
+"profile.export" = "Salva tutte le ricette";
+"profile.export.sub" = "Come file di testo, leggibile ovunque";
