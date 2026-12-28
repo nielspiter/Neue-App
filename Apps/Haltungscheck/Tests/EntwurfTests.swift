@@ -59,7 +59,9 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(WeekBars.gain([0, 6_000]), 0)
         XCTAssertEqual(WeekBars.gain([]), 0)
         XCTAssertEqual(StatsPeriod.months3.weeks(first: nil), 13)
-        XCTAssertEqual(StatsPeriod.all.weeks(first: day(100)), 15)
+        // 100 Tage berühren je nach Wochentag 15 oder 16 Kalenderwochen; genau und samt Summe in `NachpruefungTests`.
+        XCTAssertEqual(StatsPeriod.all.weeks(first: day(100)), LogMath.weekCount(from: day(100), to: .now))
+        XCTAssertEqual(StatsPeriod.all.weeks(first: day(98)), 15)
     }
 
     // MARK: Training
@@ -92,10 +94,9 @@ final class EntwurfTests: XCTestCase {
         for item in all { XCTAssertEqual(item.entries.count, 4) }
         let plan = try XCTUnwrap(StarterPlan.all.first { $0.id == "full_a" })
         let planned = PlannedLift.list(plan.items, workouts: all, custom: [], unit: .kg)
-        XCTAssertEqual(planned.map(\.number), ["70", "55", LogMath.kg(47.5), "30"])
-        XCTAssertNotNil(planned[0].side)
-        XCTAssertNil(planned[2].side)
-        XCTAssertNil(planned[3].plus)
+        XCTAssertEqual(planned.map(\.number), ["65", LogMath.kg(52.5), LogMath.kg(47.5), "30"], "das Gewicht vom letzten Mal")
+        XCTAssertEqual(planned.map(\.offer), [T("next.offer", WeightUnit.kg.format(70)), T("next.offer", WeightUnit.kg.format(55)), nil, nil])
+        XCTAssertTrue(planned.allSatisfy { $0.note == nil })
     }
 
     /// In der Pause steht „8 × 70 kg“, ohne Gewicht wie sonst auch.

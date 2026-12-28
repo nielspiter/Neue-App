@@ -103,6 +103,15 @@ final class VideoHonestyTests: XCTestCase {
                 let text = bundle.localizedString(forKey: key, value: "#fehlt#", table: nil)
                 XCTAssertNotEqual(text, "#fehlt#", "\(code): \(key)")
             }
+            // „Geschätzt“ steht direkt an der Tiefe und an den Winkeln im Ziel, nicht nur im Satz darunter.
+            let word = try XCTUnwrap(["de": "geschätzt", "en": "estimated", "es": "estimad", "fr": "estimé", "it": "stimat", "nl": "geschat",
+                                      "pl": "szacunkowo", "pt": "estimad"][code])
+            for key in ["verdict.depth.yes", "verdict.depth.almost", "verdict.depth.no", "angle.fine"] {
+                XCTAssertTrue(bundle.localizedString(forKey: key, value: nil, table: nil).contains(word), "\(code): \(key)")
+            }
+            for key in ["video.fail.unclear", "video.fail.unclear.d", "video.first20"] {
+                XCTAssertNotEqual(bundle.localizedString(forKey: key, value: "#fehlt#", table: nil), "#fehlt#", "\(code): \(key)")
+            }
         }
         // Der neutrale Satz sagt ausdrücklich, dass er keine Bestätigung ist.
         let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))

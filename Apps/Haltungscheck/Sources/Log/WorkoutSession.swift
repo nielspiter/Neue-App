@@ -32,8 +32,8 @@ struct ActiveWorkout: Codable, Equatable {
     }
 
     var doneSetCount: Int { entries.reduce(0) { $0 + $1.doneSets.count } }
-    /// Sätze mit eingetragenen Wiederholungen, aber ohne Haken (Nachfrage beim Beenden, wie im Video-Katalog bei Strong).
-    var openFilledCount: Int { entries.reduce(0) { $0 + $1.sets.filter { !$0.done && ($0.reps ?? 0) > 0 }.count } }
+    /// Sätze mit selbst eingetragenen Wiederholungen, aber ohne Haken (Nachfrage beim Beenden, wie im Video-Katalog bei Strong).
+    var openFilledCount: Int { entries.reduce(0) { $0 + $1.sets.filter(\.isEnteredButOpen).count } }
     var volume: Double { entries.reduce(0) { $0 + $1.volume } }
     /// Weder ein erledigter Satz noch einer mit eingetragenen Wiederholungen.
     var hasNothingToSave: Bool { doneSetCount == 0 && openFilledCount == 0 }
@@ -68,6 +68,12 @@ final class WorkoutSession {
     var lastEntryID: UUID? { lastEntry }
     /// Namen eigener Übungen (Kennung → Name), damit sie auch auf dem Sperrbildschirm stimmen.
     @ObservationIgnored var customNames: [String: String] = [:]
+
+    /// Satz, dessen Gewicht gerade geändert wird, und die offenen Sätze, die dabei mitgehen. Einmal bestimmt, damit beim Hochzählen
+    /// von 60 auf 72,5 kg kein Satz hängen bleibt, der schon vorher mit Absicht bei 70 kg stand.
+    @ObservationIgnored private var weightCarry: (set: UUID, followers: Set<UUID>)?
+    /// Übungen, bei denen schon nach dem fehlenden Gewicht gefragt wurde.
+    @ObservationIgnored private var weightAsked: Set<UUID> = []
 
     /// Standard-Pause in Sekunden (Einstellungen), 0 = aus.
     var restDefault: Int {
@@ -130,6 +136,8 @@ final class WorkoutSession {
     func startEmpty() {
         guard current == nil else { isPresented = true; return }
         lastEntry = nil
+        weightCarry = nil
+        weightAsked = []
         current = ActiveWorkout(title: Self.defaultTitle())
         isPresented = true
         syncLive()
@@ -152,6 +160,8 @@ final class WorkoutSession {
             return entry
         }
         lastEntry = nil
+        weightCarry = nil
+        weightAsked = []
         current = ActiveWorkout(title: title, routineID: routineID, entries: entries)
         isPresented = true
         syncLive()
@@ -171,7 +181,11 @@ final class WorkoutSession {
         guard let current else { return nil }
         let entries = current.entries.compactMap { entry -> LoggedExercise? in
             var kept = entry
-            kept.sets = entry.doneSets
+            kept.sets = entry.doneSets.map { set in
+                var clean = set
+                clean.isSuggested = nil
+                return clean
+            }
             kept.restChanged = nil
             return kept.sets.isEmpty ? nil : kept
         }
@@ -208,16 +222,19 @@ final class WorkoutSession {
         syncLive()
     }
 
-    /// Übung tauschen (Gerät belegt): offene Sätze und Ziel gehen auf die neue Übung über, mit leeren Werten.
+    /// Übung tauschen (Gerät belegt): offene Sätze gehen auf die neue Übung über, mit leeren Werten. Das Ziel nur, wenn beide in
+    /// derselben Art zählen; sonst würden aus 8 Wiederholungen 8 Sekunden.
     /// Schon erledigte Sätze bleiben unter der alten Übung stehen, damit nichts verloren geht.
     /// Antwort: Kennung des neuen Eintrags, damit er offen bleibt.
     @discardableResult
-    func replace(entry id: UUID, with liftID: String) -> UUID? {
+    func replace(entry id: UUID, with liftID: String, custom: [CustomLift] = []) -> UUID? {
         guard var entries = current?.entries, let e = entries.firstIndex(where: { $0.id == id }) else { return nil }
         let old = entries[e]
         guard old.liftID != liftID else { return id }
         let open = old.sets.filter { !$0.done }.map { LoggedSet(kind: $0.kind) }
-        var fresh = LoggedExercise(liftID: liftID, sets: open.isEmpty ? [LoggedSet()] : open, targetReps: old.targetReps)
+        let sameCount = LiftLibrary.lift(old.liftID, custom: custom).countsLike(LiftLibrary.lift(liftID, custom: custom))
+        var fresh = LoggedExercise(liftID: liftID, sets: open.isEmpty ? [LoggedSet()] : open,
+                                   targetReps: sameCount ? old.targetReps : nil)
         fresh.linkedNext = old.linkedNext
         fresh.restSeconds = old.restSeconds
         fresh.restChanged = old.restChanged
@@ -272,11 +289,11 @@ final class WorkoutSession {
         set.done ? set : FocusSetValues.filled(set, previous: previous, lift: lift, target: target)
     }
 
-    /// Beim Beenden: alle Sätze mit eingetragenen Wiederholungen als erledigt zählen.
+    /// Beim Beenden: alle Sätze mit selbst eingetragenen Wiederholungen als erledigt zählen.
     func completeFilledSets() {
         guard let entries = current?.entries else { return }
         for e in entries.indices {
-            for s in entries[e].sets.indices where !entries[e].sets[s].done && (entries[e].sets[s].reps ?? 0) > 0 {
+            for s in entries[e].sets.indices where entries[e].sets[s].isEnteredButOpen {
                 current?.entries[e].sets[s].done = true
             }
         }
@@ -335,7 +352,10 @@ final class WorkoutSession {
     func addSet(to entry: UUID) {
         guard let e = index(of: entry) else { return }
         let last = current?.entries[e].sets.last
-        current?.entries[e].sets.append(LoggedSet(kind: .normal, kg: last?.kg, reps: last?.reps))
+        var added = LoggedSet(kind: .normal, kg: last?.kg, reps: last?.reps)
+        // Aus einem erledigten Satz übernommen: noch nichts, was die Person für diesen Satz eingetragen hat.
+        if let last, last.done || last.isSuggested == true { added.isSuggested = true }
+        current?.entries[e].sets.append(added)
         syncLive()
     }
 
@@ -345,17 +365,52 @@ final class WorkoutSession {
         syncLive()
     }
 
+    /// Satz von Hand geändert. Ein neues Gewicht gilt für alle folgenden offenen Arbeitssätze mit, die noch leer sind oder dasselbe
+    /// Gewicht hatten, bis es wieder geändert wird. Erledigte Sätze, Aufwärm- und Dropsätze bleiben, wie sie sind.
     func update(_ set: LoggedSet, in entry: UUID) {
+        guard let e = index(of: entry), var sets = current?.entries[e].sets,
+              let s = sets.firstIndex(where: { $0.id == set.id }) else { return }
+        let old = sets[s]
+        var changed = set
+        if changed.reps != old.reps { changed.isSuggested = nil }
+        sets[s] = changed
+        if changed.kg != old.kg, Self.takesWeight(changed) {
+            if weightCarry?.set != changed.id {
+                let followers = sets[(s + 1)...].filter { Self.takesWeight($0) && !$0.done && ($0.kg == nil || $0.kg == old.kg) }
+                weightCarry = (changed.id, Set(followers.map(\.id)))
+            }
+            for index in sets.indices where !sets[index].done && weightCarry?.followers.contains(sets[index].id) == true {
+                sets[index].kg = changed.kg
+            }
+        }
+        current?.entries[e].sets = sets
+    }
+
+    private static func takesWeight(_ set: LoggedSet) -> Bool { set.kind.isWorking && set.kind != .drop }
+
+    /// Nur diesen einen Satz ablegen (Haken), ohne andere mitzunehmen.
+    private func store(_ set: LoggedSet, in entry: UUID) {
         guard let e = index(of: entry), let s = current?.entries[e].sets.firstIndex(where: { $0.id == set.id }) else { return }
+        weightCarry = nil
         current?.entries[e].sets[s] = set
+    }
+
+    /// Ob vor dem Haken einmal nach dem Gewicht gefragt wird: Übung mit Gewicht, aber keins eingestellt. Je Übung nur beim ersten Mal.
+    func asksForWeight(_ set: LoggedSet, in entry: UUID, lift: Lift) -> Bool {
+        guard !set.done, lift.measure == .weightReps, (set.kg ?? 0) <= 0 else { return false }
+        return weightAsked.insert(entry).inserted
     }
 
     /// Vorschlag „70 kg probieren“ übernehmen: gilt für alle offenen Arbeitssätze dieser Übung.
     func applyAdvice(kg: Double?, reps: Int?, to entry: UUID) {
         guard let e = index(of: entry), let sets = current?.entries[e].sets else { return }
-        for s in sets.indices where !sets[s].done && sets[s].kind.isWorking && sets[s].kind != .drop {
+        weightCarry = nil
+        for s in sets.indices where !sets[s].done && Self.takesWeight(sets[s]) {
             if let kg { current?.entries[e].sets[s].kg = kg }
-            if let reps { current?.entries[e].sets[s].reps = reps }
+            if let reps {
+                current?.entries[e].sets[s].reps = reps
+                current?.entries[e].sets[s].isSuggested = true
+            }
         }
     }
 
@@ -368,7 +423,8 @@ final class WorkoutSession {
     func toggleDone(_ set: LoggedSet, in entry: UUID, rest: Bool = true) {
         var changed = set
         changed.done.toggle()
-        update(changed, in: entry)
+        changed.isSuggested = nil
+        store(changed, in: entry)
         guard changed.done else { syncLive(); return }
         lastEntry = entry
         current?.lastDoneAt = .now

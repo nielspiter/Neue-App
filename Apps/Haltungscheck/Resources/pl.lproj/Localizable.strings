@@ -100,7 +100,7 @@
 "train.first.cta" = "Sprawdź pierwsze ćwiczenie";
 
 /* Fixes */
-"faults.intro" = "To błędy z twoich ostatnich zdjęć. Przećwicz poprawkę, a potem sprawdź ćwiczenie ponownie.";
+"faults.intro" = "Oto co zwróciło uwagę w twoich ostatnich nagraniach, według szacunku iPhone’a. Przećwicz poprawkę, a potem sprawdź ćwiczenie ponownie.";
 "faults.open" = "W trakcie";
 "faults.fixed" = "Poprawione";
 "faults.none" = "Brak otwartych błędów. Sprawdź inne ćwiczenie!";
@@ -754,9 +754,9 @@
 "kern.link.privacy" = "Prywatność";
 "paywall.free.diary" = "Historia i propozycje ciężaru pozostają darmowe.";
 "q.equipment.both.sub" = "Raz tu, raz tam";
-"verdict.depth.yes" = "Głębokość jest dobra";
-"verdict.depth.almost" = "Prawie dość nisko";
-"verdict.depth.no" = "Jeszcze nie dość nisko";
+"verdict.depth.yes" = "Głębokość w zakresie docelowym (szacunkowo)";
+"verdict.depth.almost" = "Prawie dość nisko (szacunkowo)";
+"verdict.depth.no" = "Jeszcze nie dość nisko (szacunkowo)";
 "verdict.knee.high" = "Mocniej ugnij kolana";
 "verdict.knee.low" = "Mniej uginaj kolana";
 "verdict.hip.high" = "Mocniej ugnij biodra";
@@ -799,7 +799,7 @@
 "angle.upto" = "cel do %d°";
 "angle.from" = "cel od %d°";
 "angle.goal" = "Cel";
-"angle.fine" = "W porządku: %@";
+"angle.fine" = "W zakresie docelowym (szacunkowo): %@";
 "angle.range" = "Cel %d–%d°";
 "calendar.count.one" = "Jeden trening w tym miesiącu";
 "common.back" = "Wstecz";
@@ -887,7 +887,6 @@
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Dzisiaj";
 "history.add" = "Dodaj";
-"more.than.last" = "niż ostatnio";
 "paywall.row.notrial" = "bez okresu próbnego";
 "set.log" = "Zapisz serię";
 "set.log.short" = "Zapisz";
@@ -916,3 +915,14 @@
 "stats.in.months3" = "w 3 miesiące";
 "stats.in.year" = "w rok";
 "stats.in.all" = "od pierwszego treningu";
+"video.fail.unclear" = "Nie da się pewnie ocenić";
+"video.fail.unclear.d" = "Widać było za mało wyraźnych powtórzeń. Potrzebne są co najmniej dwa pełne, a przy utrzymywaniu pozycji kilka spokojnych sekund.";
+"video.first20" = "Analizowane jest pierwsze 20 sekund.";
+"next.offer" = "Propozycja: %@";
+"advice.brake.pause" = "Dłuższa przerwa, zacznij lżej.";
+"advice.brake.effort" = "Ostatnio było bardzo ciężko, dziś nie zwiększaj.";
+"advice.brake.pain" = "Zgłoszono ból, dziś nie zwiększaj.";
+"weight.missing.title" = "Nie ustawiono ciężaru";
+"weight.missing.msg" = "Bez ciężaru seria liczy się jako 0. Ustaw go, a będzie obowiązywać też w kolejnych seriach.";
+"weight.missing.set" = "Ustaw ciężar";
+"weight.missing.log" = "Zapisz bez ciężaru";

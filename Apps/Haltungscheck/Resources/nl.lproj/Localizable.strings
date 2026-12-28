@@ -100,7 +100,7 @@
 "train.first.cta" = "Eerste oefening checken";
 
 /* Fixes */
-"faults.intro" = "Dit zijn de fouten uit je laatste foto’s. Oefen de verbetering en check de oefening daarna opnieuw.";
+"faults.intro" = "Dit viel op in je laatste opnames, geschat door je iPhone. Oefen de verbetering en check de oefening daarna opnieuw.";
 "faults.open" = "Mee bezig";
 "faults.fixed" = "Verbeterd";
 "faults.none" = "Geen open fouten. Check een andere oefening!";
@@ -754,9 +754,9 @@
 "kern.link.privacy" = "Privacy";
 "paywall.free.diary" = "Je geschiedenis en gewichtsvoorstellen blijven gratis.";
 "q.equipment.both.sub" = "Soms hier, soms daar";
-"verdict.depth.yes" = "Diepte is goed";
-"verdict.depth.almost" = "Bijna diep genoeg";
-"verdict.depth.no" = "Nog niet diep genoeg";
+"verdict.depth.yes" = "Diepte binnen het doelbereik (geschat)";
+"verdict.depth.almost" = "Bijna diep genoeg (geschat)";
+"verdict.depth.no" = "Nog niet diep genoeg (geschat)";
 "verdict.knee.high" = "Buig je knieën verder";
 "verdict.knee.low" = "Buig je knieën minder";
 "verdict.hip.high" = "Buig verder vanuit je heup";
@@ -799,7 +799,7 @@
 "angle.upto" = "doel tot %d°";
 "angle.from" = "doel vanaf %d°";
 "angle.goal" = "Doel";
-"angle.fine" = "In orde: %@";
+"angle.fine" = "Binnen het doelbereik (geschat): %@";
 "angle.range" = "Doel %d–%d°";
 "calendar.count.one" = "Eén training deze maand";
 "common.back" = "Terug";
@@ -887,7 +887,6 @@
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Vandaag";
 "history.add" = "Toevoegen";
-"more.than.last" = "dan vorige keer";
 "paywall.row.notrial" = "zonder proefperiode";
 "set.log" = "Set noteren";
 "set.log.short" = "Noteren";
@@ -916,3 +915,14 @@
 "stats.in.months3" = "in 3 maanden";
 "stats.in.year" = "in een jaar";
 "stats.in.all" = "sinds je eerste training";
+"video.fail.unclear" = "Niet zeker te beoordelen";
+"video.fail.unclear.d" = "Er waren te weinig duidelijke herhalingen te zien. Er zijn minstens twee volledige nodig, of bij vasthouden een paar rustige seconden.";
+"video.first20" = "De eerste 20 seconden worden geanalyseerd.";
+"next.offer" = "Voorstel: %@";
+"advice.brake.pause" = "Een tijd niet getraind, begin lichter.";
+"advice.brake.effort" = "Vorige keer was het heel zwaar, vandaag niet verhogen.";
+"advice.brake.pain" = "Je hebt pijn aangegeven, vandaag niet verhogen.";
+"weight.missing.title" = "Nog geen gewicht ingesteld";
+"weight.missing.msg" = "Zonder gewicht telt de set als 0. Stel het in, dan geldt het ook voor de volgende sets.";
+"weight.missing.set" = "Gewicht instellen";
+"weight.missing.log" = "Zonder gewicht noteren";

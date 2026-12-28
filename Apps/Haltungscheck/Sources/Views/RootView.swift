@@ -20,6 +20,8 @@ struct RootView: View {
     @Query private var customLifts: [CustomLift]
     @Environment(\.scenePhase) private var scenePhase
 
+    /// Der heutige Tag; über Mitternacht zeichnen Verlauf, „Ich“, Statistik und Start damit neu.
+    @State private var dayWatch = DayWatch()
     @State private var tab: DiaryTab = .training
     @State private var keyboardShown = false
     @State private var summaryID: SummaryRoute?
@@ -195,7 +197,9 @@ struct RootView: View {
             guard phase == .active else { return }
             session.customNames = Dictionary(customLifts.map { ($0.liftID, $0.name) }, uniquingKeysWith: { first, _ in first })
             session.refreshRest()
+            dayWatch.refresh()
         }
+        .environment(\.today, dayWatch.today)
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo`, `-shotWorkout`, `-shotScreen` …), im normalen Betrieb ohne Wirkung.

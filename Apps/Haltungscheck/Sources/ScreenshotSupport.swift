@@ -265,7 +265,7 @@ enum DemoVideo {
         // Tiefster Punkt: mit Abweichung Knie 110° (über dem Ziel 50 bis 100°), sonst 90° und alles im Zielbereich.
         // Alle Winkel stammen aus der gezeichneten Haltung, damit Bild und Zahlen dasselbe sagen.
         let lowest: Double = kind == "clean" ? 90 : 110
-        let depths: [Double] = [0, 0.3, 0.6, 0.9, 1, 0.85, 0.5, 0.2, 0, 0.3, 0.6, 0.9, 0.98, 0.85, 0.5, 0.2, 0]
+        let depths: [Double] = [0, 0.3, 0.6, 0.9, 1, 0.85, 0.5, 0.2, 0, 0.3, 0.6, 0.9, 1, 0.85, 0.5, 0.2, 0]
         // Der Stand und der tiefste Punkt mit Abweichung sind fertige Bilder; gemessen wird an deren Gelenken.
         let standing = BodyFigure.example(start: true)
         let deepest = kind == "clean" ? figure(depth: 1, lowest: lowest) : BodyFigure.example()
@@ -273,10 +273,10 @@ enum DemoVideo {
             let pose = DemoArt.pose(depth == 0 ? standing : depth == 1 ? deepest : figure(depth: depth, lowest: lowest))
             return FrameSample(time: Double(index) * 0.25, pose: pose, angles: AngleMath.measure(pose, aspect: DemoArt.aspect))
         }
-        let key = samples[4]
-        return .done(VideoAnalyzer.Output(samples: samples, keySample: key,
+        guard let part = MotionRules.part(samples, exercise: .squat) else { return .failed(.unclear) }
+        return .done(VideoAnalyzer.Output(part: part,
                                           keyImage: DemoArt.image(figure: deepest, showsFloor: false),
-                                          aspect: DemoArt.aspect, startSample: samples[0],
+                                          aspect: DemoArt.aspect,
                                           startImage: DemoArt.image(figure: standing)))
     }
 

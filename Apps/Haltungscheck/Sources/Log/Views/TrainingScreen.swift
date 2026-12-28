@@ -8,11 +8,13 @@ enum FreeLimits {
     static let customLifts = 7
 }
 
-/// Reiter „Training“: die nächste fällige Routine mit dem Gewicht von heute auf der Hantel (orange, was dazukommt) und dem
+/// Reiter „Training“: die nächste fällige Routine mit dem Gewicht vom letzten Mal auf der Hantel, dem Vorschlag für mehr und dem
 /// einen Knopf „Training starten“. Darunter als helle Kapseln „Andere Routine“ und „Leeres Training“.
 struct TrainingScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.today) private var today
     @Environment(WorkoutSession.self) private var session
+    @Environment(PlanStore.self) private var planStore
     @Query(sort: \Routine.created) private var routines: [Routine]
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
@@ -44,7 +46,8 @@ struct TrainingScreen: View {
 
     @ViewBuilder
     private func due(_ next: NextUp) -> some View {
-        let planned = PlannedLift.list(next.routine.items, workouts: workouts, custom: custom)
+        let planned = PlannedLift.list(next.routine.items, workouts: workouts, custom: custom,
+                                       pain: planStore.plan?.painCaution ?? false, now: max(today, .now))
         if typeSize.isAccessibilitySize {
             dueLarge(next, planned: planned)
         } else {
@@ -118,7 +121,7 @@ struct TrainingScreen: View {
         ZStack {
             HStack(spacing: 0) {
                 Spacer(minLength: 0)
-                ArrivingImage(lift: item.lift, kg: item.todayKg, previous: item.lastKg, place: .today)
+                ArrivingImage(lift: item.lift, kg: item.todayKg, previous: nil, place: .today)
                     .frame(width: image * 250 / 300, height: image)
             }
             HStack(spacing: 0) {
@@ -132,11 +135,12 @@ struct TrainingScreen: View {
                         .foregroundStyle(Brand.muted)
                     NumberUnit(value: item.number, unit: item.unit, size: number)
                         .padding(.vertical, -4)
-                    if let more = item.more {
-                        Text(more)
+                    if let offer = item.offer {
+                        Text(offer)
                             .font(Brand.action)
                             .foregroundStyle(Brand.accent)
-                        Text(T("more.than.last"))
+                    } else if let note = item.note {
+                        Text(note)
                             .font(Brand.font(.body))
                             .foregroundStyle(Brand.muted)
                     }
@@ -146,8 +150,6 @@ struct TrainingScreen: View {
                 .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in width * 0.455 }
                 .padding(.leading, 20)
                 .accessibilityElement(children: .combine)
-                // Einmal reicht zu sehen: Das Bild zeigt die neue Scheibe, der Satz dazu wird nur vorgelesen.
-                .accessibilityHint(item.side ?? "")
                 Spacer(minLength: 0)
             }
         }
@@ -216,22 +218,22 @@ struct TrainingScreen: View {
                                 NumberUnit(value: main.number, unit: main.unit, size: 92, cap: 108)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            LiftImage(lift: main.lift, kg: main.todayKg, previous: main.lastKg, place: .largeType)
+                            LiftImage(lift: main.lift, kg: main.todayKg, previous: nil, place: .largeType)
                                 .frame(width: 124, height: 140)
                                 .padding(.trailing, -20)
                         }
-                        if let more = main.more {
-                            Text(more)
+                        if let offer = main.offer {
+                            Text(offer)
                                 .font(Brand.font(.body, weight: .medium))
                                 .foregroundStyle(Brand.accent)
-                            Text(T("more.than.last"))
+                        } else if let note = main.note {
+                            Text(note)
                                 .font(Brand.font(.body))
                                 .foregroundStyle(Brand.muted)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .combine)
-                    .accessibilityHint(main.side ?? "")
                     .padding(.top, 14)
                 }
                 startButton(next)
@@ -282,6 +284,7 @@ struct EmptyBarPage: View {
     /// Die sieben Tage dieser Woche statt der leeren Stange.
     var showsWeek = false
     var runSecond: () -> Void = {}
+    @Environment(\.today) private var today
 
     var body: some View {
         GeometryReader { geo in
@@ -292,7 +295,7 @@ struct EmptyBarPage: View {
                         .padding(.horizontal, 20)
                     Spacer(minLength: 24)
                     if showsWeek {
-                        WeekRow(days: LogMath.weekDays([]))
+                        WeekRow(days: LogMath.weekDays([], now: today))
                             .padding(.horizontal, 20)
                     } else {
                         EmptyBar()

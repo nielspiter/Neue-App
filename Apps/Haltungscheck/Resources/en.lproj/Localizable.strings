@@ -100,7 +100,7 @@
 "train.first.cta" = "Check first exercise";
 
 /* Fixes */
-"faults.intro" = "These are the faults from your latest photos. Practise the fix, then check the exercise again.";
+"faults.intro" = "This is what stood out in your latest recordings, estimated by your iPhone. Practise the fix, then check the exercise again.";
 "faults.open" = "Working on";
 "faults.fixed" = "Fixed";
 "faults.none" = "No open faults. Check another exercise!";
@@ -754,9 +754,9 @@
 "kern.link.privacy" = "Privacy";
 "paywall.free.diary" = "Your history and weight suggestions stay free.";
 "q.equipment.both.sub" = "Sometimes here, sometimes there";
-"verdict.depth.yes" = "Depth is good";
-"verdict.depth.almost" = "Almost deep enough";
-"verdict.depth.no" = "Not deep enough yet";
+"verdict.depth.yes" = "Depth in the target range (estimated)";
+"verdict.depth.almost" = "Almost deep enough (estimated)";
+"verdict.depth.no" = "Not deep enough yet (estimated)";
 "verdict.knee.high" = "Bend your knees more";
 "verdict.knee.low" = "Bend your knees less";
 "verdict.hip.high" = "Bend more at the hips";
@@ -799,7 +799,7 @@
 "angle.upto" = "target up to %d°";
 "angle.from" = "target from %d°";
 "angle.goal" = "Target";
-"angle.fine" = "OK: %@";
+"angle.fine" = "In the target range (estimated): %@";
 "angle.range" = "Target %d–%d°";
 "calendar.count.one" = "One workout this month";
 "common.back" = "Back";
@@ -887,7 +887,6 @@
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Today";
 "history.add" = "Add";
-"more.than.last" = "than last time";
 "paywall.row.notrial" = "no free trial";
 "set.log" = "Log set";
 "set.log.short" = "Log";
@@ -916,3 +915,14 @@
 "stats.in.months3" = "in 3 months";
 "stats.in.year" = "in one year";
 "stats.in.all" = "since your first workout";
+"video.fail.unclear" = "Can’t be judged reliably";
+"video.fail.unclear.d" = "There were too few clear reps. It takes at least two full ones, or a few steady seconds for holds.";
+"video.first20" = "Only the first 20 seconds are analysed.";
+"next.offer" = "Suggestion: %@";
+"advice.brake.pause" = "It’s been a while, start lighter.";
+"advice.brake.effort" = "Last time was very hard, don’t increase today.";
+"advice.brake.pain" = "You reported pain, don’t increase today.";
+"weight.missing.title" = "No weight set yet";
+"weight.missing.msg" = "Without a weight, this set counts as 0. Set it once and it applies to the next sets too.";
+"weight.missing.set" = "Set weight";
+"weight.missing.log" = "Log without weight";

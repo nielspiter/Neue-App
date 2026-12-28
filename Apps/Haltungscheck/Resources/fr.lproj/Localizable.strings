@@ -100,7 +100,7 @@
 "train.first.cta" = "Vérifier un premier exercice";
 
 /* Fixes */
-"faults.intro" = "Voici les erreurs de tes dernières photos. Travaille la correction, puis vérifie à nouveau l’exercice.";
+"faults.intro" = "Voici ce qui ressort de tes dernières prises, estimé par l’iPhone. Travaille la correction, puis vérifie à nouveau l’exercice.";
 "faults.open" = "En cours";
 "faults.fixed" = "Corrigées";
 "faults.none" = "Aucune erreur en cours. Vérifie un autre exercice !";
@@ -754,9 +754,9 @@
 "kern.link.privacy" = "Confidentialité";
 "paywall.free.diary" = "L’historique et les suggestions de charge restent gratuits.";
 "q.equipment.both.sub" = "Tantôt ici, tantôt là";
-"verdict.depth.yes" = "La profondeur est bonne";
-"verdict.depth.almost" = "Presque assez bas";
-"verdict.depth.no" = "Pas encore assez bas";
+"verdict.depth.yes" = "Profondeur dans la zone cible (estimée)";
+"verdict.depth.almost" = "Presque assez bas (estimé)";
+"verdict.depth.no" = "Pas encore assez bas (estimé)";
 "verdict.knee.high" = "Plie davantage les genoux";
 "verdict.knee.low" = "Plie moins les genoux";
 "verdict.hip.high" = "Plie davantage les hanches";
@@ -799,7 +799,7 @@
 "angle.upto" = "cible jusqu’à %d°";
 "angle.from" = "cible à partir de %d°";
 "angle.goal" = "Cible";
-"angle.fine" = "Correct : %@";
+"angle.fine" = "Dans la zone cible (estimé) : %@";
 "angle.range" = "Cible %d–%d°";
 "calendar.count.one" = "Une séance ce mois-ci";
 "common.back" = "Retour";
@@ -887,7 +887,6 @@
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Aujourd’hui";
 "history.add" = "Ajouter";
-"more.than.last" = "que la dernière fois";
 "paywall.row.notrial" = "sans essai gratuit";
 "set.log" = "Noter la série";
 "set.log.short" = "Noter";
@@ -916,3 +915,14 @@
 "stats.in.months3" = "en 3 mois";
 "stats.in.year" = "en un an";
 "stats.in.all" = "depuis ta première séance";
+"video.fail.unclear" = "Impossible à évaluer avec certitude";
+"video.fail.unclear.d" = "Trop peu de répétitions nettes étaient visibles. Il en faut au moins deux complètes ou, pour un maintien, quelques secondes stables.";
+"video.first20" = "Les 20 premières secondes sont analysées.";
+"next.offer" = "Suggestion : %@";
+"advice.brake.pause" = "Ça fait un moment, commence plus léger.";
+"advice.brake.effort" = "C’était très dur la dernière fois, n’augmente pas aujourd’hui.";
+"advice.brake.pain" = "Tu as signalé des douleurs, n’augmente pas aujourd’hui.";
+"weight.missing.title" = "Aucun poids réglé";
+"weight.missing.msg" = "Sans poids, la série compte pour 0. Règle-le et il vaudra aussi pour les séries suivantes.";
+"weight.missing.set" = "Régler le poids";
+"weight.missing.log" = "Enregistrer sans poids";

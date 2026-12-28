@@ -351,10 +351,12 @@ struct BigNumber: View {
     }
 }
 
-/// Vorschlag als fertige Zahl zum Antippen. `nil` bei „halten“.
+/// Vorschlag als fertige Zahl zum Antippen; er gilt erst nach dem Tipp. `nil` bei „halten“.
 struct AdviceOffer: Equatable {
     var kg: Double?
     var reps: Int?
+    /// „70 kg“, „13 Wdh.“, „35 s“.
+    let amount: String
     let title: String
     let reason: String
     /// Zurück auf das letzte Mal: „Bei 65 kg bleiben“.
@@ -369,21 +371,21 @@ struct AdviceOffer: Equatable {
         case let .increase(from, step, sets, reps):
             let next = unit.increased(from, kgIncrement: step)
             kg = next
-            title = T("advice.try", unit.format(next))
+            amount = unit.format(next)
             reason = T("advice.why.kg", sets, reps, unit.format(from))
             stayTitle = T("advice.stay", unit.format(from))
             stayKg = from
             stayReps = nil
         case let .moreReps(more):
             reps = least + more
-            title = T("advice.try", T("set.text.reps", least + more))
+            amount = T("set.text.reps", least + more)
             reason = T("advice.why.reps", least)
             stayTitle = T("advice.stay", T("set.text.reps", least))
             stayKg = nil
             stayReps = least
         case let .moreTime(seconds):
             reps = least + seconds
-            title = T("advice.try", SetText.time(least + seconds))
+            amount = SetText.time(least + seconds)
             reason = T("advice.why.time", least)
             stayTitle = T("advice.stay", SetText.time(least))
             stayKg = nil
@@ -391,6 +393,7 @@ struct AdviceOffer: Equatable {
         case .hold:
             return nil
         }
+        title = T("advice.try", amount)
     }
 
     func isApplied(to set: LoggedSet) -> Bool {
@@ -400,14 +403,52 @@ struct AdviceOffer: Equatable {
     }
 }
 
+/// Was heute für eine Übung vorgeschlagen wird. Startseite und Training rechnen beide hiermit und zeigen darum dasselbe:
+/// das Gewicht vom letzten Mal und, wenn nichts dagegen spricht, ein Angebot zum Steigern.
+struct TodayAdvice {
+    let previous: [LoggedSet]
+    let advice: LogMath.Advice?
+    let offer: AdviceOffer?
+    /// Grund, warum es kein Angebot gibt; nur gesetzt, wenn er dastehen soll.
+    let brake: LogMath.Brake?
+
+    /// `pain`: Schmerzen bei Bewegung im Fragebogen angegeben.
+    init(lift: Lift, target: Int?, workouts: [Workout], pain: Bool, now: Date, calendar: Calendar = .current, unit: WeightUnit = .current) {
+        let last = LogMath.lastTime(liftID: lift.id, before: now, in: workouts)
+        let sets = last?.sets ?? []
+        let found = LogMath.advice(lift: lift, previous: sets, target: target)
+        let possible = found.flatMap { AdviceOffer($0, measure: lift.measure, previous: sets, unit: unit) }
+        let reason = last.flatMap {
+            LogMath.brake(last: $0.workout.start, sets: sets, feeling: $0.workout.feeling, pain: pain, now: now, calendar: calendar)
+        }
+        previous = sets
+        offer = reason == nil ? possible : nil
+        // Ohne Angebot bleibt nur „noch nicht steigern“ mit seinem Grund stehen.
+        advice = reason != nil && possible != nil ? nil : found
+        // Die lange Pause steht immer da, die anderen Gründe nur, wenn sonst mehr vorgeschlagen worden wäre.
+        brake = reason == .pause || possible != nil ? reason : nil
+    }
+}
+
 /// Die Zeile unter dem Namen der Übung: warum heute mehr geht, warum nicht, oder einfach das letzte Mal.
 enum AdviceText {
-    static func line(advice: LogMath.Advice?, offer: AdviceOffer?, measure: Measure, last: LoggedSet?, easy: Bool) -> String {
+    static func line(advice: LogMath.Advice?, offer: AdviceOffer?, measure: Measure, last: LoggedSet?, easy: Bool,
+                     brake: LogMath.Brake? = nil) -> String {
+        if let brake { return self.brake(brake) }
         if let offer { return easy ? offer.reason + " " + T("advice.rpe.easy") : offer.reason }
         if case let .hold(setNumber, got, target)? = advice {
             return measure == .time ? T("advice.hold.time", setNumber, got, target) : T("advice.hold.reps", setNumber, got, target)
         }
         guard let last else { return T("focus.first") }
         return T("focus.last") + " " + SetText.short(last, measure: measure)
+    }
+
+    /// „Länger nicht trainiert, fang leichter an.“
+    static func brake(_ brake: LogMath.Brake) -> String {
+        switch brake {
+        case .pause: return T("advice.brake.pause")
+        case .effort: return T("advice.brake.effort")
+        case .pain: return T("advice.brake.pain")
+        }
     }
 }

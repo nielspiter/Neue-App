@@ -55,12 +55,14 @@ enum MotionRules {
     /// Index des Standbilds in der Schlüssel-Position (z. B. tiefster Punkt der Kniebeuge).
     static func keyIndex(_ samples: [FrameSample], exercise: Exercise) -> Int? {
         let key = key(for: exercise)
+        // Beim Halten zählt erst, was mehrere Bilder hintereinander gilt; ein einzelnes schiefes Bild ist ein Messfehler.
+        if exercise == .plank { return lasting(samples, joint: key.joint)?.index }
         let candidates = samples.enumerated().compactMap { index, sample in sample.angles[key.joint].map { (index, $0) } }
         let best = key.smallest ? candidates.min { $0.1 < $1.1 } : candidates.max { $0.1 < $1.1 }
         return best?.0
     }
 
-    /// Kleinster und größter Wert eines Winkels über das ganze Video.
+    /// Kleinster und größter Wert eines Winkels über die ausgewerteten Bilder.
     static func range(_ samples: [FrameSample], joint: Joint) -> ClosedRange<Double>? {
         let values = samples.compactMap { $0.angles[joint] }
         guard let low = values.min(), let high = values.max() else { return nil }
@@ -91,7 +93,7 @@ enum MotionRules {
     }
 
     /// Winkel der Schlüssel-Position außerhalb des Zielbereichs, dazu bei Liegestütz und Unterarmstütz
-    /// eine durchhängende Körperlinie irgendwo im Video.
+    /// eine durchhängende Körperlinie irgendwo im ausgewerteten Teil, wenn sie mehrere Bilder hintereinander anhält.
     static func findings(exercise: Exercise, key: FrameSample, samples: [FrameSample]) -> [MotionFinding] {
         var result: [MotionFinding] = []
         for check in exercise.checks {
@@ -103,7 +105,7 @@ enum MotionRules {
                                         degrees: value.rounded(), check: check, status: status, above: above))
         }
         if [.pushup, .plank].contains(exercise), let check = exercise.check(for: .bodyLine),
-           let lowest = range(samples, joint: .bodyLine)?.lowerBound,
+           let lowest = lasting(samples, joint: .bodyLine)?.degrees,
            check.status(for: lowest) == .fix, !result.contains(where: { $0.joint == .bodyLine }) {
             result.append(MotionFinding(code: "angle_body_line_low", joint: .bodyLine, degrees: lowest.rounded(), check: check,
                                         status: .fix, above: false))
@@ -124,6 +126,202 @@ enum MotionRules {
         return best.0
     }
 
+    // MARK: Nur die Übung selbst (28.12.2026)
+
+    /// So viele Bilder hintereinander muss ein Wert gelten, bevor er zählt.
+    static let lastingFrames = 3
+    /// So viele klare Wiederholungen braucht ein Urteil.
+    static let neededReps = 2
+    /// So lange muss eine Haltung mindestens ruhig zu sehen sein (Sekunden).
+    static let neededHold = 2.0
+    /// Kleinere Bewegungen sind Wackeln, keine Wiederholung.
+    private static let smallestSwing = 25.0
+    /// Wiederholungen, deren tiefste Punkte weiter auseinanderliegen, gehören nicht zusammen (z. B. Hocke beim Weg zum iPhone).
+    private static let alikeWithin = 25.0
+
+    /// Kleinster Winkel, der mehrere Bilder hintereinander nicht überschritten wurde, und das Bild, in dem er steht.
+    static func lasting(_ samples: [FrameSample], joint: Joint) -> (index: Int, degrees: Double)? {
+        let values = samples.enumerated().compactMap { index, sample in sample.angles[joint].map { (index: index, degrees: $0) } }
+        guard values.count >= lastingFrames else { return nil }
+        let windows = (0...(values.count - lastingFrames)).compactMap { start in
+            values[start..<(start + lastingFrames)].max { $0.degrees < $1.degrees }
+        }
+        return windows.min { $0.degrees < $1.degrees }
+    }
+
+    /// Eine Wiederholung: Beginn, entscheidender Moment und Ende als Stellen in den Bildern.
+    struct Rep: Equatable {
+        let start: Int
+        let key: Int
+        let end: Int
+        let degrees: Double
+    }
+
+    /// Der Teil des Videos, der zur Übung gehört, und das Bild, an dem sie beurteilt wird.
+    struct Part {
+        /// Nur die Bilder der Übung; Aufstellen, Aufstehen und der Weg zum iPhone fehlen.
+        let samples: [FrameSample]
+        /// Das gezeigte Bild.
+        let shown: FrameSample
+        /// Die beurteilten Winkel. Sie stammen aus dem entscheidenden Moment; hängt die Körperlinie in einem anderen Bild durch,
+        /// steht deren Wert hier.
+        let angles: [Joint: Double]
+        /// Klare Wiederholungen; beim Halten 0.
+        let reps: Int
+        let start: FrameSample?
+        let findings: [MotionFinding]
+    }
+
+    /// Schneidet die Übung aus dem Video heraus und beurteilt nur sie. `nil`, wenn zu wenig klar zu sehen ist.
+    static func part(_ samples: [FrameSample], exercise: Exercise) -> Part? {
+        let clean = withoutGlitches(samples)
+        if exercise == .plank {
+            guard let hold = longestLying(clean, trims: true), let first = hold.first, let last = hold.last,
+                  last.time - first.time >= neededHold, let key = keyIndex(hold, exercise: exercise) else { return nil }
+            return judged(hold, exercise: exercise, key: hold[key], reps: 0, start: nil)
+        }
+        // Liegestütz: erst die Bilder im Liegen, dann darin die Wiederholungen.
+        guard let room = exercise == .pushup ? longestLying(clean, trims: false) : clean else { return nil }
+        let reps = clearReps(room, exercise: exercise)
+        guard reps.count >= neededReps, let first = reps.first, let last = reps.last else { return nil }
+        let piece = Array(room[first.start...last.end])
+        // Die mittlere Wiederholung, nicht die beste: Eine einzelne tiefere sagt nichts über die anderen. Bei gerader Zahl die flachere.
+        let smallest = key(for: exercise).smallest
+        let sorted = reps.sorted { $0.degrees == $1.degrees ? $0.key < $1.key : $0.degrees < $1.degrees }
+        let middle = smallest ? sorted[sorted.count / 2].degrees : sorted[(sorted.count - 1) / 2].degrees
+        guard let typical = sorted.first(where: { $0.degrees == middle }) else { return nil }
+        return judged(piece, exercise: exercise, key: room[typical.key], reps: reps.count, start: room[typical.start])
+    }
+
+    private static func judged(_ piece: [FrameSample], exercise: Exercise, key: FrameSample, reps: Int, start: FrameSample?) -> Part {
+        var key = key
+        // Eine schiefe Linie nur in diesem einen Bild zählt nicht.
+        if let lowest = lasting(piece, joint: .bodyLine), let here = key.angles[.bodyLine], here < lowest.degrees {
+            var angles = key.angles
+            angles[.bodyLine] = lowest.degrees
+            key = FrameSample(time: key.time, pose: key.pose, angles: angles)
+        }
+        let findings = findings(exercise: exercise, key: key, samples: piece)
+        var angles = key.angles
+        var shown = key
+        if let line = findings.first(where: { $0.joint == .bodyLine }), let lowest = lasting(piece, joint: .bodyLine),
+           (key.angles[.bodyLine] ?? 180).rounded() != line.degrees {
+            angles[.bodyLine] = lowest.degrees
+            // Das Bild gehört zu dem Winkel, der als wichtigster benannt wird.
+            let elbow = findings.first { $0.status == .fix && $0.joint != .bodyLine }
+            if elbow == nil { shown = piece[lowest.index] }
+        }
+        return Part(samples: piece, shown: shown, angles: angles, reps: reps, start: start, findings: findings)
+    }
+
+    /// Nimmt Werte heraus, die nur in einem einzigen Bild weit neben beiden Nachbarn liegen, während die Nachbarn sich einig sind.
+    static func withoutGlitches(_ samples: [FrameSample]) -> [FrameSample] {
+        samples.indices.map { index in
+            guard index > 0, index < samples.count - 1 else { return samples[index] }
+            let sample = samples[index]
+            let angles = sample.angles.filter { joint, value in
+                guard let before = samples[index - 1].angles[joint], let after = samples[index + 1].angles[joint] else { return true }
+                let isAlone = min(abs(value - before), abs(value - after)) > 40 && (value - before) * (value - after) > 0
+                return !(isAlone && abs(before - after) < 20)
+            }
+            return angles.count == sample.angles.count ? sample : FrameSample(time: sample.time, pose: sample.pose, angles: angles)
+        }
+    }
+
+    /// Liegt der Körper gestreckt und waagrecht? Im Vierfüßlerstand und beim Aufstehen sind die Knie gebeugt oder der Rumpf aufrecht.
+    static func isLying(_ sample: FrameSample) -> Bool {
+        (sample.angles[.trunkLean] ?? 90) >= 50 && (sample.angles[.knee] ?? 180) >= 140
+    }
+
+    /// Längster Abschnitt im Liegen; ein bis zwei schlecht erkannte Bilder dazwischen trennen ihn nicht.
+    /// `trims`: an beiden Enden zwei Bilder weglassen, weil dort das Hinlegen und Aufstehen beginnt.
+    private static func longestLying(_ samples: [FrameSample], trims: Bool) -> [FrameSample]? {
+        var runs: [[Int]] = []
+        for index in samples.indices where isLying(samples[index]) {
+            if let last = runs.last?.last, index - last <= 3 { runs[runs.count - 1].append(index) } else { runs.append([index]) }
+        }
+        guard var best = runs.max(by: { $0.count < $1.count }), best.count >= 5 else { return nil }
+        if trims, best.count >= 9 { best = Array(best.dropFirst(2).dropLast(2)) }
+        return best.map { samples[$0] }
+    }
+
+    /// Alle klaren Wiederholungen: aus der Ausgangsstellung hinein und wieder ganz zurück, in der passenden Haltung.
+    /// Am Anfang und Ende fällt weg, was deutlich anders ist als die übrigen.
+    static func clearReps(_ samples: [FrameSample], exercise: Exercise) -> [Rep] {
+        let all = swings(samples, exercise: exercise)
+        // Größte Gruppe mit ähnlichem Endpunkt; gibt es zwei gleich große, ist nicht klar, welche die Übung ist.
+        let groups = all.map { low in all.filter { $0.degrees >= low.degrees && $0.degrees <= low.degrees + alikeWithin } }
+        let most = groups.map(\.count).max() ?? 0
+        guard most >= neededReps else { return [] }
+        let largest = groups.filter { $0.count == most }
+        guard let group = largest.first,
+              largest.allSatisfy({ other in other.contains { group.contains($0) } }) else { return [] }
+        guard let first = all.firstIndex(where: { group.contains($0) }), let last = all.lastIndex(where: { group.contains($0) }) else { return [] }
+        return Array(all[first...last])
+    }
+
+    private static func swings(_ samples: [FrameSample], exercise: Exercise) -> [Rep] {
+        let key = key(for: exercise)
+        // Vorzeichen so, dass der entscheidende Moment immer der kleinste Wert ist.
+        let sign: Double = key.smallest ? 1 : -1
+        let values = samples.enumerated().compactMap { index, sample in sample.angles[key.joint].map { (index: index, value: $0 * sign) } }
+        guard var high = values.first else { return [] }
+        var low = high
+        var turns: [(index: Int, value: Double, isLow: Bool)] = []
+        var direction = 0
+        for item in values {
+            if direction != -1, item.value > high.value { high = item }
+            if direction != 1, item.value < low.value { low = item }
+            if direction != -1, high.value - item.value >= smallestSwing {
+                turns.append((high.index, high.value, false))
+                direction = -1
+                low = item
+            } else if direction != 1, item.value - low.value >= smallestSwing {
+                turns.append((low.index, low.value, true))
+                direction = 1
+                high = item
+            }
+        }
+        if direction == 1 { turns.append((high.index, high.value, false)) }
+
+        return turns.indices.compactMap { place -> Rep? in
+            guard turns[place].isLow, place > 0, place + 1 < turns.count else { return nil }
+            let bottom = turns[place]
+            let before = turns[place - 1], after = turns[place + 1]
+            // Beide Enden müssen zurück in die Ausgangsstellung reichen.
+            guard isRest(before.value * sign, exercise), isRest(after.value * sign, exercise) else { return nil }
+            let fall = before.value - bottom.value, rise = after.value - bottom.value
+            guard min(fall, rise) >= 0.6 * max(fall, rise), isInPose(samples[bottom.index], exercise) else { return nil }
+            let inside = values.filter { $0.index >= before.index && $0.index <= after.index }
+            // Ein einziges Bild unten ist noch keine klare Wiederholung.
+            guard inside.filter({ $0.value <= bottom.value + 0.5 * min(fall, rise) }).count >= 2 else { return nil }
+            let start = inside.last { $0.index < bottom.index && $0.value >= bottom.value + 0.9 * fall }?.index ?? before.index
+            let end = inside.first { $0.index > bottom.index && $0.value >= bottom.value + 0.9 * rise }?.index ?? after.index
+            return Rep(start: start, key: bottom.index, end: end, degrees: bottom.value * sign)
+        }
+    }
+
+    /// Ausgangsstellung: stehend, gestreckte Arme oder beim Drücken die Stange an den Schultern. Mit Absicht großzügig.
+    private static func isRest(_ degrees: Double, _ exercise: Exercise) -> Bool {
+        switch exercise {
+        case .squat, .lunge, .deadlift: return degrees >= 140
+        case .pushup: return degrees >= 120
+        case .overheadPress: return degrees <= 120
+        case .plank: return false
+        }
+    }
+
+    /// Passt die Haltung im entscheidenden Moment zur Übung? Gehen beugt zwar die Knie, aber nicht die Hüfte; beim Bücken nach dem
+    /// iPhone sind beim Kreuzheben die Knie viel zu tief; hängende Arme sind kein Drücken.
+    private static func isInPose(_ sample: FrameSample, _ exercise: Exercise) -> Bool {
+        switch exercise {
+        case .squat, .lunge: return (sample.angles[.hip] ?? 0) <= 145 && (sample.angles[.trunkLean] ?? 0) <= 75
+        case .deadlift: return (sample.angles[.knee] ?? 180) >= 85
+        case .overheadPress: return (sample.angles[.shoulder] ?? 180) >= 110
+        case .pushup, .plank: return isLying(sample)
+        }
+    }
+
     /// Genug erkannt? Mindestens fünf Standbilder mit dem Schlüssel-Winkel.
     static func isUsable(_ samples: [FrameSample], exercise: Exercise) -> Bool {
         samples.filter { $0.angles[key(for: exercise).joint] != nil }.count >= 5
@@ -134,18 +332,24 @@ enum MotionRules {
 /// Das Video verlässt das Gerät nicht.
 enum VideoAnalyzer {
     struct Output {
-        let samples: [FrameSample]
-        let keySample: FrameSample
+        /// Nur der Teil mit der Übung (`MotionRules.part`).
+        let part: MotionRules.Part
+        /// Bild zu `part.shown`.
         let keyImage: UIImage
         let aspect: Double
-        var startSample: FrameSample?
+        /// Bild zu `part.start`.
         var startImage: UIImage?
     }
 
     enum Failure: Error {
         case unreadable
         case tooFewFrames
+        /// Person erkannt, aber zu wenige klare Wiederholungen für ein Urteil.
+        case unclear
     }
+
+    /// Nur so viele Sekunden vom Anfang werden ausgewertet; der Bericht sagt das dazu.
+    static let longest = 20.0
 
     /// Höchstens die ersten 20 Sekunden, etwa 80 Standbilder.
     static func analyze(url: URL, exercise: Exercise) async throws -> Output {
@@ -159,7 +363,7 @@ enum VideoAnalyzer {
         guard let duration = try? await asset.load(.duration).seconds, duration.isFinite, duration > 0 else {
             throw Failure.unreadable
         }
-        let length = min(duration, 20)
+        let length = min(duration, longest)
         let step = max(length / 80, 0.08)
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
@@ -181,16 +385,12 @@ enum VideoAnalyzer {
             }
             time += step
         }
-        guard MotionRules.isUsable(samples, exercise: exercise),
-              let index = MotionRules.keyIndex(samples, exercise: exercise) else {
-            throw Failure.tooFewFrames
-        }
-        let key = samples[index]
-        let keyFrame = try await generator.image(at: CMTime(seconds: key.time, preferredTimescale: 600))
-        var output = Output(samples: samples, keySample: key, keyImage: UIImage(cgImage: keyFrame.image), aspect: aspect)
-        if let start = MotionRules.startIndex(samples, exercise: exercise, keyIndex: index),
-           let frame = try? await generator.image(at: CMTime(seconds: samples[start].time, preferredTimescale: 600)) {
-            output.startSample = samples[start]
+        guard MotionRules.isUsable(samples, exercise: exercise) else { throw Failure.tooFewFrames }
+        guard let part = MotionRules.part(samples, exercise: exercise) else { throw Failure.unclear }
+        let keyFrame = try await generator.image(at: CMTime(seconds: part.shown.time, preferredTimescale: 600))
+        var output = Output(part: part, keyImage: UIImage(cgImage: keyFrame.image), aspect: aspect)
+        if let start = part.start,
+           let frame = try? await generator.image(at: CMTime(seconds: start.time, preferredTimescale: 600)) {
             output.startImage = UIImage(cgImage: frame.image)
         }
         return output

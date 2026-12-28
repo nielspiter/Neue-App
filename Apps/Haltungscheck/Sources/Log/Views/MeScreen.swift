@@ -6,6 +6,7 @@ import PhotoCore
 /// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
 /// darunter die Woche (Ziel und bewegtes Gewicht), drei Bilder für Kalender, Körpermaße und Technik und die Einstellungen. Premium steht als letzte Zeile.
 struct MeScreen: View {
+    @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
@@ -143,7 +144,7 @@ struct MeScreen: View {
         let open = ProgressMath.openFaults(checks).count
         let hints = open == 0 ? "" : open == 1 ? T("me.tech.open.one") : T("me.tech.open", open)
         let weightText = weight.map { WeightUnit.current.format($0.weightKg) } ?? ""
-        let month = Date.now.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased
+        let month = today.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased
         return VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("me.group.progress"))
             Menu {
@@ -174,7 +175,7 @@ struct MeScreen: View {
                 // Drei Bilder nebeneinander wie die Bestwerte oben, groß genug zum Erkennen: die Trainingstage des Monats, der Körper, die Haltung.
                 HStack(alignment: .top, spacing: 12) {
                     NavigationLink { CalendarScreen() } label: {
-                        PictureTile(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start))) }
+                        PictureTile(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start)), month: today) }
                     }
                     NavigationLink { MeasuresScreen() } label: {
                         PictureTile(title: T("me.measures.short"), value: weightText) {
@@ -211,7 +212,7 @@ struct MeScreen: View {
 
     /// Das Wochenziel als Kreise wie im Verlauf: so viele, wie geplant sind, ein Haken je Training dieser Woche.
     private var goalRow: some View {
-        let done = WeeklyGoal.doneThisWeek(workouts)
+        let done = WeeklyGoal.doneThisWeek(workouts, now: today)
         return HStack(spacing: 12) {
             AdaptiveStack(spacing: 6) {
                 Text(T("me.goal"))
@@ -251,6 +252,7 @@ struct MeScreen: View {
 
 /// Statistik als Vorschau: was diese Woche bewegt wurde und die letzten vier Wochen als Balken, wie auf der eigenen Seite.
 struct StatsPreview: View {
+    @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
     let workouts: [Workout]
     let custom: [CustomLift]
@@ -261,7 +263,7 @@ struct StatsPreview: View {
 
     var body: some View {
         let metric = LogMath.WeeklyMetric.volume
-        let values = LogMath.weeklyMetric(workouts, metric: metric, custom: custom, weeks: 4, unit: unit).map(\.value)
+        let values = LogMath.weeklyMetric(workouts, metric: metric, custom: custom, weeks: 4, now: today, unit: unit).map(\.value)
         let number = metric.number(values.last ?? 0)
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {

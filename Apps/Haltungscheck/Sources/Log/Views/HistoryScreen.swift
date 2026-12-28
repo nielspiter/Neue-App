@@ -5,6 +5,7 @@ import PhotoCore
 /// Reiter „Verlauf“: oben die laufende Woche mit ihren sieben Tagen, darunter die Trainings, neueste zuerst. Jede Zeile zeigt
 /// die ersten zwei Übungen des Tages mit Gewicht und Zuwachs, nur das neueste Training mit Bild. „Nachtragen“ legt ein vergessenes Training an.
 struct HistoryScreen: View {
+    @Environment(\.today) private var today
     @Environment(WorkoutSession.self) private var session
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
@@ -51,13 +52,14 @@ struct HistoryScreen: View {
                         .padding(.top, 18)
                         .padding(.bottom, 10)
                     ForEach(HistoryMonth.group(workouts)) { month in
-                        if !month.isCurrent {
-                            SectionTitle(month.title)
+                        let isCurrent = month.isCurrent(today)
+                        if !isCurrent {
+                            SectionTitle(month.title(today))
                                 .padding(.top, 28)
                                 .padding(.bottom, 10)
                         }
                         ForEach(month.workouts) { workout in
-                            if !month.isCurrent || workout.id != month.workouts.first?.id { Hairline() }
+                            if !isCurrent || workout.id != month.workouts.first?.id { Hairline() }
                             NavigationLink(value: workout.id) {
                                 TimelineRow(workout: workout, lifted: lifted[workout.id] ?? [], custom: custom,
                                             isLatest: workout.id == workouts.first?.id)
@@ -91,11 +93,11 @@ struct HistoryMonth: Identifiable {
     let workouts: [Workout]
 
     /// Der laufende Monat braucht keine Überschrift.
-    var isCurrent: Bool { Calendar.current.isDate(id, equalTo: .now, toGranularity: .month) }
+    func isCurrent(_ today: Date) -> Bool { Calendar.current.isDate(id, equalTo: today, toGranularity: .month) }
 
     /// „Dezember“, in früheren Jahren „Dezember 2025“.
-    var title: String {
-        let thisYear = Calendar.current.isDate(id, equalTo: .now, toGranularity: .year)
+    func title(_ today: Date) -> String {
+        let thisYear = Calendar.current.isDate(id, equalTo: today, toGranularity: .year)
         let style = Date.FormatStyle.dateTime.month(.wide).locale(AppLanguage.locale)
         return id.formatted(thisYear ? style : style.year()).firstUppercased
     }
@@ -117,16 +119,17 @@ extension String {
 
 /// Kopf des Verlaufs: in einem Satz, was diese Woche noch fehlt, darunter ihre sieben Tage.
 struct StreakBand: View {
+    @Environment(\.today) private var today
     let workouts: [Workout]
     let goal: Int
 
     var body: some View {
-        let done = WeeklyGoal.doneThisWeek(workouts)
+        let done = WeeklyGoal.doneThisWeek(workouts, now: today)
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(Self.left(done: done, goal: goal))
-            WeekRow(days: LogMath.weekDays(workouts), done: done, goal: goal)
+            WeekRow(days: LogMath.weekDays(workouts, now: today), done: done, goal: goal)
                 .padding(.top, 12)
-            if let streak = Self.streak(LogMath.weekStreak(workouts)) {
+            if let streak = Self.streak(LogMath.weekStreak(workouts, now: today)) {
                 Text(streak)
                     .font(Brand.font(.body))
                     .foregroundStyle(Brand.muted)
@@ -152,6 +155,7 @@ struct StreakBand: View {
 
 /// Die sieben Tage dieser Woche: ein Haken auf dunklem Grund an jedem Trainingstag, heute kräftig.
 struct WeekRow: View {
+    @Environment(\.today) private var today
     let days: [LogMath.DayMark]
     var done = 0
     var goal = 0
@@ -172,7 +176,7 @@ struct WeekRow: View {
     }
 
     private func day(_ mark: LogMath.DayMark) -> some View {
-        let isToday = marksToday && Calendar.current.isDateInToday(mark.day)
+        let isToday = marksToday && Calendar.current.isDate(mark.day, inSameDayAs: today)
         return VStack(spacing: 6) {
             Text(mark.day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)))
                 .font(Brand.font(.subheadline, weight: isToday ? .medium : .regular))

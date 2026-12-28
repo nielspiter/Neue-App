@@ -16,12 +16,12 @@ struct LoadPlate: Equatable {
     }
 }
 
-/// Rechnung hinter dem Zeichen von Setfolio. Ohne Zuwachs die größte Scheibe zuerst, bei 20 kg beginnend, wie man im Studio lädt.
+/// Rechnung hinter dem Zeichen von Setfolio. Ohne Zuwachs die größte Scheibe zuerst, bei 25 kg beginnend, wie man im Studio lädt.
 /// Mit Zuwachs bleibt liegen, was beim letzten Mal auflag, und die neuen Scheiben kommen dazu.
 enum LoadBarMath {
-    /// Übliche Scheiben. 25er fehlen bewusst: In den meisten Studios ist 20 die größte, und das Bild muss zum Regal passen.
-    static let sizes: [Double] = [20, 15, 10, 5, 2.5, 1.25]
-    /// Mehr Scheiben je Seite passen auf keine Hülse. Neun braucht schon 277,5 kg: 6 × 20, 5, 2,5 und 1,25.
+    /// Übliche Scheiben, schwerste zuerst.
+    static let sizes: [Double] = [25, 20, 15, 10, 5, 2.5, 1.25]
+    /// Mehr Scheiben je Seite passen auf keine Hülse. Neun braucht erst 337,5 kg: 6 × 25, 5, 2,5 und 1,25.
     static let mostPlates = 9
 
     /// Gewicht einer Seite in Scheiben, schwerste zuerst.

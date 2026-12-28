@@ -23,6 +23,10 @@ struct Lift: Identifiable, Equatable, Hashable {
     var isCustom: Bool { id.hasPrefix("custom.") }
     /// Laufen, Rad, Schwimmen …: Dauer in Minuten eintragen und zeigen (gespeichert bleiben Sekunden).
     var countsMinutes: Bool { measure == .time && muscle == .cardio }
+    /// Ob beide Übungen dasselbe zählen: Wiederholungen, Sekunden oder Minuten.
+    func countsLike(_ other: Lift) -> Bool {
+        (measure == .time) == (other.measure == .time) && countsMinutes == other.countsMinutes
+    }
     /// Spaltenkopf der Dauer oder Wiederholungen.
     var amountTitle: String {
         if countsMinutes { return T("set.col.min") }

@@ -21,12 +21,17 @@ enum LogMath {
 
     /// Letzte Sätze einer Übung vor `date` (für die Vorwert-Spalte).
     static func previousSets(liftID: String, before date: Date, in workouts: [Workout]) -> [LoggedSet] {
+        lastTime(liftID: liftID, before: date, in: workouts)?.sets ?? []
+    }
+
+    /// Das letzte Training vor `date`, in dem die Übung einen erledigten Satz hat, samt diesen Sätzen.
+    static func lastTime(liftID: String, before date: Date, in workouts: [Workout]) -> (workout: Workout, sets: [LoggedSet])? {
         let earlier = workouts.filter { $0.start < date }.sorted { $0.start > $1.start }
         for workout in earlier {
             let sets = doneSets(of: liftID, in: workout)
-            if !sets.isEmpty { return sets }
+            if !sets.isEmpty { return (workout, sets) }
         }
-        return []
+        return nil
     }
 
     /// Vorwert für den Satz an Stelle `index` in `sets`, nach Satz-Art zugeordnet: der n-te Aufwärmsatz bekommt den
@@ -189,6 +194,32 @@ enum LogMath {
         }
     }
 
+    /// Warum heute kein Steigern vorgeschlagen wird, obwohl letztes Mal vielleicht alles geschafft war.
+    enum Brake: Equatable {
+        /// Lange nicht gemacht: gleiches Gewicht als Ausgangspunkt, dazu der Rat, leichter anzufangen.
+        case pause
+        /// Letztes Mal an der Grenze (RPE ab 9 oder das Training „sehr schwer“).
+        case effort
+        /// Im Fragebogen Schmerzen bei Bewegung angegeben.
+        case pain
+    }
+
+    /// Ab mehr als so vielen Tagen Abstand gibt es keinen Vorschlag zum Steigern. Quelle: McMaster u. a. 2013, Sports Medicine 43(5),
+    /// 367–384 (doi 10.1007/s40279-013-0031-3): Kraft hält bis etwa drei Wochen ohne Training, danach nimmt sie schneller ab.
+    static let longPauseDays = 21
+    /// Ab dieser Anstrengung war höchstens noch eine Wiederholung drin (Skala 6 bis 10); vorsichtig gewählt.
+    static let hardRPE: Double = 9
+
+    /// Grund gegen das Steigern oder `nil`. Die lange Pause geht vor, dann Schmerzen, dann die Anstrengung vom letzten Mal.
+    static func brake(last: Date, sets: [LoggedSet], feeling: Int, pain: Bool, now: Date, calendar: Calendar = .current) -> Brake? {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: last), to: calendar.startOfDay(for: now)).day ?? 0
+        if days > longPauseDays { return .pause }
+        if pain { return .pain }
+        let hardest = sets.filter { $0.kind.isWorking && $0.done }.compactMap(\.rpe).max() ?? 0
+        // Gefühl: 1 ist „sehr schwer“, 0 heißt keine Angabe.
+        return hardest >= hardRPE || feeling == 1 ? .effort : nil
+    }
+
     /// Letztes Mal hatten alle erledigten Arbeitssätze eine Anstrengung (RPE) bis 8 eingetragen: es war noch Luft.
     /// Ohne RPE-Angabe bei auch nur einem Satz `false` (keine Vermutung).
     static func allSetsEasy(_ previous: [LoggedSet]) -> Bool {
@@ -200,21 +231,57 @@ enum LogMath {
         }
     }
 
+    // MARK: Kalenderwochen
+    // Eine Rechnung für Statistik, „Ich“ und Verlauf: Eine Woche reicht von ihrem ersten Augenblick bis vor den der nächsten.
+
+    /// Beginn der Kalenderwoche, `offset` Wochen nach der von `date`. Geht über die Wochenmitte, damit eine Zeitumstellung um
+    /// Mitternacht den Beginn nicht verschiebt.
+    static func weekStart(_ date: Date, offset: Int = 0, calendar: Calendar = .current) -> Date? {
+        guard let start = calendar.dateInterval(of: .weekOfYear, for: date)?.start,
+              let middle = calendar.date(byAdding: .day, value: offset * 7 + 3, to: start) else { return nil }
+        return calendar.dateInterval(of: .weekOfYear, for: middle)?.start
+    }
+
+    /// Zahl der Kalenderwochen von der Woche mit `first` bis zur Woche mit `now`, beide mitgezählt.
+    static func weekCount(from first: Date, to now: Date, calendar: Calendar = .current) -> Int {
+        guard let start = weekStart(first, calendar: calendar), let end = weekStart(now, calendar: calendar) else { return 1 }
+        return max(Int((end.timeIntervalSince(start) / (7 * 86_400)).rounded()) + 1, 1)
+    }
+
+    /// Trainings der letzten `weeks` Kalenderwochen, je Woche eine Liste (älteste Woche zuerst, die laufende zuletzt).
+    static func byWeek(_ workouts: [Workout], weeks: Int, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, workouts: [Workout])] {
+        guard weeks > 0 else { return [] }
+        let starts = (0...weeks).compactMap { weekStart(now, offset: $0 - weeks + 1, calendar: calendar) }
+        guard starts.count == weeks + 1 else { return [] }
+        var lists = [[Workout]](repeating: [], count: weeks)
+        for workout in workouts {
+            let start = workout.start
+            guard start >= starts[0], start < starts[weeks] else { continue }
+            // Letzte Woche, die nicht nach dem Training beginnt.
+            var low = 0
+            var high = weeks - 1
+            while low < high {
+                let middle = (low + high + 1) / 2
+                if starts[middle] <= start { low = middle } else { high = middle - 1 }
+            }
+            lists[low].append(workout)
+        }
+        return lists.enumerated().map { (week: starts[$0.offset], workouts: $0.element) }
+    }
+
+    /// Trainings der laufenden Kalenderwoche.
+    static func thisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> [Workout] {
+        byWeek(workouts, weeks: 1, now: now, calendar: calendar).first?.workouts ?? []
+    }
+
     /// Wochen in Folge mit mindestens einem Training, bis zur aktuellen Woche (die laufende Woche zählt mit, wenn trainiert).
     static func weekStreak(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> Int {
-        let weeks = Set(workouts.compactMap { calendar.dateInterval(of: .weekOfYear, for: $0.start)?.start })
-        guard var cursor = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return 0 }
+        let weeks = Set(workouts.compactMap { weekStart($0.start, calendar: calendar) })
+        func trained(_ back: Int) -> Bool { weekStart(now, offset: -back, calendar: calendar).map(weeks.contains) ?? false }
         // Laufende Woche ohne Training bricht die Serie noch nicht.
-        if !weeks.contains(cursor) {
-            guard let last = calendar.date(byAdding: .weekOfYear, value: -1, to: cursor) else { return 0 }
-            cursor = last
-        }
+        let first = trained(0) ? 0 : 1
         var count = 0
-        while weeks.contains(cursor) {
-            count += 1
-            guard let previous = calendar.date(byAdding: .weekOfYear, value: -1, to: cursor) else { break }
-            cursor = previous
-        }
+        while trained(first + count) { count += 1 }
         return count
     }
 
@@ -235,12 +302,8 @@ enum LogMath {
 
     /// Volumen je Woche für die letzten `weeks` Wochen (älteste zuerst).
     static func weeklyVolume(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, volume: Double, count: Int)] {
-        guard let current = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
-        return (0..<weeks).reversed().compactMap { back in
-            guard let start = calendar.date(byAdding: .weekOfYear, value: -back, to: current),
-                  let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
-            let inWeek = workouts.filter { $0.start >= start && $0.start < end }
-            return (week: start, volume: inWeek.reduce(0) { $0 + $1.volume }, count: inWeek.count)
+        byWeek(workouts, weeks: weeks, now: now, calendar: calendar).map { item in
+            (week: item.week, volume: item.workouts.reduce(0) { $0 + $1.volume }, count: item.workouts.count)
         }
     }
 
@@ -278,13 +341,8 @@ enum LogMath {
     /// Summe einer Kennzahl je Woche für die letzten `weeks` Wochen (älteste zuerst), dieselben Wochen wie `weeklyVolume`.
     static func weeklyMetric(_ workouts: [Workout], metric: WeeklyMetric, custom: [CustomLift] = [], weeks: Int = 12,
                              now: Date = .now, calendar: Calendar = .current, unit: WeightUnit? = nil) -> [(week: Date, value: Double)] {
-        guard weeks > 0, let current = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
-        return (0..<weeks).reversed().compactMap { back in
-            guard let start = calendar.date(byAdding: .weekOfYear, value: -back, to: current),
-                  let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
-            let inWeek = workouts.filter { $0.start >= start && $0.start < end }
-            let sum = inWeek.reduce(0.0) { $0 + metricValue($1, metric: metric, custom: custom, unit: unit) }
-            return (week: start, value: sum)
+        byWeek(workouts, weeks: weeks, now: now, calendar: calendar).map { item in
+            (week: item.week, value: item.workouts.reduce(0.0) { $0 + metricValue($1, metric: metric, custom: custom, unit: unit) })
         }
     }
 
@@ -321,11 +379,11 @@ enum LogMath {
         return Int(((now - before) / before * 100).rounded())
     }
 
-    /// Erledigte Arbeitssätze je Muskelgruppe in den letzten `days` Tagen.
-    static func muscleSets(_ workouts: [Workout], custom: [CustomLift], days: Int = 30, now: Date = .now) -> [(muscle: MuscleGroup, sets: Int)] {
-        let since = now.addingTimeInterval(-Double(days) * 86_400)
+    /// Erledigte Arbeitssätze je Muskelgruppe in den letzten `weeks` Kalenderwochen, denselben wie bei den Summen daneben.
+    static func muscleSets(_ workouts: [Workout], custom: [CustomLift], weeks: Int, now: Date = .now,
+                           calendar: Calendar = .current) -> [(muscle: MuscleGroup, sets: Int)] {
         var counts: [MuscleGroup: Int] = [:]
-        for workout in workouts where workout.start >= since {
+        for workout in byWeek(workouts, weeks: weeks, now: now, calendar: calendar).flatMap(\.workouts) {
             for entry in workout.entries {
                 let muscle = LiftLibrary.lift(entry.liftID, custom: custom).muscle
                 counts[muscle, default: 0] += entry.doneSets.filter { $0.kind.isWorking }.count

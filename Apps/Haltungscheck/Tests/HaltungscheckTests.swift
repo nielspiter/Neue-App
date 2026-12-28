@@ -267,11 +267,15 @@ final class HaltungscheckTests: XCTestCase {
     }
 
     func testSaggingPlankFoundAnywhereInVideo() {
-        let samples = (0..<6).map { sample(Double($0), [.bodyLine: $0 == 3 ? 148 : 175, .shoulder: 90]) }
-        let key = samples[0]
-        let findings = MotionRules.findings(exercise: .plank, key: MotionRules.keyIndex(samples, exercise: .plank).map { samples[$0] } ?? key,
-                                            samples: samples)
-        XCTAssertEqual(findings.map(\.code), ["angle_body_line_low"])
+        func codes(_ samples: [FrameSample]) -> [String] {
+            let key = MotionRules.keyIndex(samples, exercise: .plank).map { samples[$0] } ?? samples[0]
+            return MotionRules.findings(exercise: .plank, key: key, samples: samples).map(\.code)
+        }
+        let samples = (0..<8).map { sample(Double($0), [.bodyLine: (3...5).contains($0) ? 148 : 175, .shoulder: 90]) }
+        XCTAssertEqual(codes(samples), ["angle_body_line_low"])
+        XCTAssertEqual(MotionRules.part(samples, exercise: .plank)?.findings.map(\.code), ["angle_body_line_low"])
+        // Ein einziges Bild ist ein Messfehler, kein Durchhängen.
+        XCTAssertEqual(codes((0..<8).map { sample(Double($0), [.bodyLine: $0 == 3 ? 148 : 175, .shoulder: 90]) }), [])
         XCTAssertFalse(MotionRules.isUsable(Array(samples.prefix(4)), exercise: .plank))
     }
 

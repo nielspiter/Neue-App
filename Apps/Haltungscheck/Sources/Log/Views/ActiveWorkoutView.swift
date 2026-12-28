@@ -10,6 +10,7 @@ struct ActiveWorkoutView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(WorkoutSession.self) private var session
     @Environment(TechniqueLauncher.self) private var launcher
+    @Environment(PlanStore.self) private var planStore
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
     @Query private var routines: [Routine]
@@ -30,6 +31,8 @@ struct ActiveWorkoutView: View {
     @State private var editingTitle = false
     /// Übung mit erledigten Sätzen: vor dem Entfernen fragen.
     @State private var removing: LoggedExercise?
+    /// Satz ohne Gewicht, für den gerade nachgefragt wird.
+    @State private var withoutWeight: PendingSet?
     /// Von Hand geöffnete Übung; ohne Wahl ist die erste Übung mit offenem Satz offen.
     @State private var focusID: UUID?
     /// Übungen mit dem eigenen Körper, für die ein Zusatzgewicht eingetragen wird.
@@ -115,7 +118,7 @@ struct ActiveWorkoutView: View {
             }
             .sheet(item: $replacing) { entry in
                 LiftPickerSheet(single: true) { ids in
-                    if let id = ids.first { focusID = session.replace(entry: entry.id, with: id) }
+                    if let id = ids.first { focusID = session.replace(entry: entry.id, with: id, custom: custom) }
                 }
             }
             .sheet(item: $platesFor) { entry in
@@ -152,6 +155,7 @@ struct ActiveWorkoutView: View {
             } message: {
                 Text(T("save.failed.msg"))
             }
+            .modifier(WeightQuestion(pending: $withoutWeight) { complete($0.set, in: $0.entry) })
             .confirmationDialog(removeTitle, isPresented: isRemoving, titleVisibility: .visible) {
                 if let entry = removing {
                     Button(T("workout.remove"), role: .destructive) { session.remove(entry: entry.id) }
@@ -334,7 +338,7 @@ struct ActiveWorkoutView: View {
         let ready: LoggedSet
         let before: LoggedSet?
         let offer: AdviceOffer?
-        /// Liegt der Vorschlag schon auf der Stange?
+        /// Hat die Person den Vorschlag angenommen?
         let applied: Bool
         let caption: String
     }
@@ -342,17 +346,18 @@ struct ActiveWorkoutView: View {
     private func currentStep(_ entry: LoggedExercise) -> CurrentStep? {
         guard let index = entry.sets.firstIndex(where: { !$0.done }) else { return nil }
         let lift = LiftLibrary.lift(entry.liftID, custom: custom)
-        let previous = previousSets(entry.liftID)
+        // Dieselbe Rechnung wie auf der Startseite.
+        let today = TodayAdvice(lift: lift, target: entry.targetReps, workouts: workouts, pain: planStore.plan?.painCaution ?? false,
+                                now: session.current?.start ?? .now)
+        let previous = today.previous
         let before = LogMath.previousSet(at: index, in: entry.sets, previous: previous, fallbackToLast: true)
         let set = entry.sets[index]
         let ready = FocusSetValues.filled(set, previous: before, lift: lift, target: entry.targetReps)
-        var advice: LogMath.Advice?
-        if set.kind.isWorking { advice = LogMath.advice(lift: lift, previous: previous, target: entry.targetReps) }
-        var offer: AdviceOffer?
-        if let advice { offer = AdviceOffer(advice, measure: lift.measure, previous: previous) }
+        let isWork = set.kind.isWorking
+        let offer = isWork ? today.offer : nil
         let applied = offer?.isApplied(to: set) ?? false
-        let caption = AdviceText.line(advice: advice, offer: offer, measure: lift.measure, last: before,
-                                      easy: rpeOn && LogMath.allSetsEasy(previous))
+        let caption = AdviceText.line(advice: isWork ? today.advice : nil, offer: offer, measure: lift.measure, last: before,
+                                      easy: rpeOn && LogMath.allSetsEasy(previous), brake: isWork ? today.brake : nil)
         return CurrentStep(lift: lift, index: index, set: set, ready: ready, before: before, offer: offer, applied: applied, caption: caption)
     }
 
@@ -526,7 +531,13 @@ struct ActiveWorkoutView: View {
     }
 
     private func doneButton(_ entry: LoggedExercise, step: CurrentStep) -> some View {
-        Button(doneTitle(step)) { complete(step.ready, in: entry.id) }
+        Button(doneTitle(step)) {
+            if session.asksForWeight(step.ready, in: entry.id, lift: step.lift) {
+                withoutWeight = PendingSet(set: step.ready, entry: entry.id)
+            } else {
+                complete(step.ready, in: entry.id)
+            }
+        }
             .buttonStyle(MainButtonStyle())
             .disabled((step.ready.reps ?? 0) <= 0)
     }
@@ -913,6 +924,27 @@ struct LargeTypeAction<Action: View>: ViewModifier {
     }
 }
 
+/// Satz einer Übung mit Gewicht, der ohne Gewicht abgehakt werden soll.
+struct PendingSet {
+    let set: LoggedSet
+    let entry: UUID
+}
+
+/// Fragt einmal je Übung nach, bevor ein Satz ohne Gewicht zählt (`WorkoutSession.asksForWeight`).
+struct WeightQuestion: ViewModifier {
+    @Binding var pending: PendingSet?
+    let onLog: (PendingSet) -> Void
+
+    func body(content: Content) -> some View {
+        content.alert(T("weight.missing.title"), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), presenting: pending) { item in
+            Button(T("weight.missing.set"), role: .cancel) {}
+            Button(T("weight.missing.log")) { onLog(item) }
+        } message: { _ in
+            Text(T("weight.missing.msg"))
+        }
+    }
+}
+
 /// „Alle Sätze bearbeiten“: alle Sätze einer Übung als Tabelle (Art ändern, löschen, Haken entfernen, Satz anhängen).
 struct SetTableSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -923,6 +955,7 @@ struct SetTableSheet: View {
     let showsRPE: Bool
     let onChecked: () -> Void
     @FocusState private var focused: Bool
+    @State private var withoutWeight: PendingSet?
 
     private var entry: LoggedExercise? { session.current?.entries.first { $0.id == entryID } }
 
@@ -936,6 +969,10 @@ struct SetTableSheet: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .modifier(WeightQuestion(pending: $withoutWeight) { item in
+                session.toggleDone(item.set, in: item.entry)
+                onChecked()
+            })
             .screenBackground()
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -993,6 +1030,10 @@ struct SetTableSheet: View {
                       onChange: { session.update($0, in: entry.id) },
                       onToggle: {
                           focused = false
+                          if session.asksForWeight(ready, in: entry.id, lift: lift) {
+                              withoutWeight = PendingSet(set: ready, entry: entry.id)
+                              return
+                          }
                           Haptics.tick()
                           session.toggleDone(ready, in: entry.id)
                           onChecked()
@@ -1238,7 +1279,8 @@ struct NumberCell: View {
 
     static func format(_ value: Double?, decimals: Bool) -> String {
         guard let value else { return "" }
-        return decimals ? LogMath.kg(value) : "\(Int(value))"
+        // Ohne Tausenderzeichen: „1.050“ läse `parse` als 1,05.
+        return decimals ? value.formatted(.number.grouping(.never).precision(.fractionLength(0...2)).locale(AppLanguage.locale)) : "\(Int(value))"
     }
 }
 

@@ -100,7 +100,7 @@
 "train.first.cta" = "Erste Übung prüfen";
 
 /* Korrekturen */
-"faults.intro" = "Das sind die Fehler aus deinen letzten Aufnahmen. Übe die Korrektur, dann prüfe die Übung neu.";
+"faults.intro" = "Das sind die Auffälligkeiten aus deinen letzten Aufnahmen, geschätzt vom iPhone. Übe die Korrektur, dann prüfe die Übung neu.";
 "faults.open" = "Daran arbeitest du";
 "faults.fixed" = "Behoben";
 "faults.none" = "Keine offenen Fehler. Prüfe eine weitere Übung!";
@@ -754,9 +754,9 @@
 "kern.link.privacy" = "Datenschutz";
 "paywall.free.diary" = "Verlauf und Gewichtsvorschläge bleiben gratis.";
 "q.equipment.both.sub" = "Mal hier, mal dort";
-"verdict.depth.yes" = "Tiefe passt";
-"verdict.depth.almost" = "Fast tief genug";
-"verdict.depth.no" = "Noch nicht tief genug";
+"verdict.depth.yes" = "Tiefe im Zielbereich (geschätzt)";
+"verdict.depth.almost" = "Fast tief genug (geschätzt)";
+"verdict.depth.no" = "Noch nicht tief genug (geschätzt)";
 "verdict.knee.high" = "Knie weiter beugen";
 "verdict.knee.low" = "Knie weniger beugen";
 "verdict.hip.high" = "Hüfte weiter beugen";
@@ -799,7 +799,7 @@
 "angle.upto" = "Ziel bis %d°";
 "angle.from" = "Ziel ab %d°";
 "angle.goal" = "Ziel";
-"angle.fine" = "In Ordnung: %@";
+"angle.fine" = "Im Zielbereich (geschätzt): %@";
 "angle.range" = "Ziel %d–%d°";
 "calendar.count.one" = "Ein Training in diesem Monat";
 "common.back" = "Zurück";
@@ -887,7 +887,6 @@
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Heute";
 "history.add" = "Nachtragen";
-"more.than.last" = "als letztes Mal";
 "paywall.row.notrial" = "ohne Probezeit";
 "set.log" = "Satz eintragen";
 "set.log.short" = "Eintragen";
@@ -916,3 +915,14 @@
 "stats.in.months3" = "in 3 Monaten";
 "stats.in.year" = "in einem Jahr";
 "stats.in.all" = "seit dem ersten Training";
+"video.fail.unclear" = "Nicht sicher zu beurteilen";
+"video.fail.unclear.d" = "Dafür waren zu wenige klare Wiederholungen zu sehen. Es braucht mindestens zwei ganze, beim Halten ein paar ruhige Sekunden.";
+"video.first20" = "Ausgewertet werden die ersten 20 Sekunden.";
+"next.offer" = "Vorschlag: %@";
+"advice.brake.pause" = "Länger nicht trainiert, fang leichter an.";
+"advice.brake.effort" = "Letztes Mal war es sehr schwer, heute nicht steigern.";
+"advice.brake.pain" = "Du hast Schmerzen angegeben, heute nicht steigern.";
+"weight.missing.title" = "Noch kein Gewicht eingestellt";
+"weight.missing.msg" = "Ohne Gewicht zählt der Satz mit 0. Stell es ein, dann gilt es auch für die nächsten Sätze.";
+"weight.missing.set" = "Gewicht einstellen";
+"weight.missing.log" = "Ohne Gewicht eintragen";

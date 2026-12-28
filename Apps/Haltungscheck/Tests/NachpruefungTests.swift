@@ -1,0 +1,485 @@
+import XCTest
+import PhotoCore
+@testable import Haltungscheck
+
+/// Nachprüfung 28.12.2026 (N1 bis N5, K1 bis K9): je Punkt eine Prüfung, die ohne die Änderung scheitert.
+@MainActor
+final class NachpruefungTests: XCTestCase {
+    override func tearDown() {
+        AppLanguage.chosen = ""
+        WorkoutSession().discard()
+        super.tearDown()
+    }
+
+    /// Immer dieselbe Folge, damit ein Fehler wiederkommt.
+    private struct Dice: RandomNumberGenerator {
+        var state: UInt64
+        mutating func next() -> UInt64 {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            var x = state
+            x ^= x >> 33
+            x = x &* 0xff51_afd7_ed55_8ccd
+            return x ^ (x >> 33)
+        }
+    }
+
+    private func calendar(_ zone: String, firstWeekday: Int) throws -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+        calendar.firstWeekday = firstWeekday
+        calendar.minimumDaysInFirstWeek = firstWeekday == 2 ? 4 : 1
+        return calendar
+    }
+
+    private func set(_ kg: Double?, _ reps: Int?, done: Bool = true, kind: SetKind = .normal, rpe: Double? = nil) -> LoggedSet {
+        LoggedSet(kind: kind, kg: kg, reps: reps, done: done, rpe: rpe)
+    }
+
+    private func workout(_ start: Date, _ sets: [LoggedSet], feeling: Int = 3) -> Workout {
+        Workout(start: start, end: start.addingTimeInterval(3_000), title: "A", feeling: feeling,
+                entries: [LoggedExercise(liftID: "squat", sets: sets, targetReps: 8)])
+    }
+
+    private func daysAgo(_ days: Double) -> Date { Date.now.addingTimeInterval(-days * 86_400) }
+
+    // MARK: N1, K9, K2: eine Rechnung für alle Seiten
+
+    /// Beispiel des Prüfers: Sonntag, 25.10. mit 1440 kg, heute Montag, 28.12. mit 520 kg.
+    func testAllTimeStartsWithTheFirstWorkout() throws {
+        let calendar = try calendar("Europe/Vienna", firstWeekday: 2)
+        let first = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 10, day: 25, hour: 18)))
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 28, hour: 12)))
+        let all = [workout(first, [set(60, 8), set(60, 8), set(60, 8)]), workout(now.addingTimeInterval(-3_600), [set(65, 8)])]
+        let weeks = StatsPeriod.all.weeks(first: first, now: now, calendar: calendar)
+        XCTAssertEqual(weeks, 11)
+        let sum = LogMath.weeklyMetric(all, metric: .volume, weeks: weeks, now: now, calendar: calendar, unit: .kg).reduce(0.0) { $0 + $1.value }
+        XCTAssertEqual(sum, 1_960)
+        XCTAssertEqual(sum, WeightUnit.kg.moved(all))
+    }
+
+    /// Zufällige Tagebücher über Wochen-, Jahres- und Zeitumstellungen: „Alles“ = Summe auf „Ich“, die Woche ist überall dieselbe.
+    func testStatsMeAndHistoryAgreeEverywhere() throws {
+        var dice = Dice(state: 20_261_228)
+        for zone in ["Europe/Vienna", "America/New_York", "Pacific/Auckland", "Asia/Kolkata", "America/Santiago", "Pacific/Kiritimati", "Africa/Cairo", "Asia/Tehran"] {
+            for firstWeekday in [1, 2, 7] {
+                let calendar = try calendar(zone, firstWeekday: firstWeekday)
+                for round in 0..<14 {
+                    // Jede zweite Runde liegt „heute“ in den Tagen um Neujahr, sonst irgendwo in drei Jahren.
+                    let newYear = try XCTUnwrap(calendar.date(from: DateComponents(year: 2025 + round % 3, month: 1, day: 1)))
+                    let now = round.isMultiple(of: 2) ? newYear.addingTimeInterval(Double.random(in: -6...6, using: &dice) * 86_400)
+                        : newYear.addingTimeInterval(Double.random(in: 0...1_000, using: &dice) * 86_400)
+                    // Bis über sieben Jahre zurück; auch genau zum Beginn einer Woche.
+                    let reach = [20.0, 90, 400, 2_700][round % 4]
+                    var starts = (0..<Int.random(in: 1...25, using: &dice)).map { _ in now.addingTimeInterval(-Double.random(in: 0...reach, using: &dice) * 86_400) }
+                    if let week = calendar.dateInterval(of: .weekOfYear, for: starts[0])?.start { starts.append(week) }
+                    let all = starts.map { workout($0, [set(Double(Int.random(in: 8...40, using: &dice)) * 2.5, 8)]) }
+                    let text = "\(zone) \(firstWeekday) \(now)"
+
+                    let weeks = StatsPeriod.all.weeks(first: starts.min(), now: now, calendar: calendar)
+                    let volume = LogMath.weeklyMetric(all, metric: .volume, weeks: weeks, now: now, calendar: calendar, unit: .kg)
+                    XCTAssertEqual(volume.reduce(0.0) { $0 + $1.value }, WeightUnit.kg.moved(all), accuracy: 0.001, text)
+                    let counts = LogMath.weeklyMetric(all, metric: .workouts, weeks: weeks, now: now, calendar: calendar).map(\.value)
+                    XCTAssertEqual(counts.reduce(0, +), Double(all.count), text)
+                    XCTAssertEqual(LogMath.muscleSets(all, custom: [], weeks: weeks, now: now, calendar: calendar).reduce(0) { $0 + $1.sets }, all.count, text)
+
+                    // Diese Woche: Statistik = Wochenziel auf „Ich“ = Haken im Verlauf.
+                    XCTAssertEqual(counts.last, Double(WeeklyGoal.doneThisWeek(all, now: now, calendar: calendar)), text)
+                    let days = LogMath.weekDays(all, now: now, calendar: calendar).filter(\.trained).count
+                    XCTAssertEqual(days, Set(LogMath.thisWeek(all, now: now, calendar: calendar).map { calendar.startOfDay(for: $0.start) }).count, text)
+                    // Serie im Verlauf = Wochen in Folge mit einem Balken in der Statistik.
+                    let bars = (counts.last ?? 0) > 0 ? counts : Array(counts.dropLast())
+                    XCTAssertEqual(LogMath.weekStreak(all, now: now, calendar: calendar), bars.reversed().prefix { $0 > 0 }.count, text)
+                    // Vier Wochen: Muskeln zählen dieselben Trainings wie die Summen daneben.
+                    XCTAssertEqual(LogMath.muscleSets(all, custom: [], weeks: 4, now: now, calendar: calendar).reduce(0) { $0 + $1.sets },
+                                   Int(counts.suffix(4).reduce(0, +)), text)
+                }
+            }
+        }
+    }
+
+    /// Der erste Augenblick der neuen Woche gehört nur zu ihr.
+    func testWeekEndsBeforeTheNextOne() throws {
+        let calendar = try calendar("Europe/Vienna", firstWeekday: 2)
+        let monday = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 28)))
+        let all = [workout(monday, [set(60, 8)])]
+        XCTAssertEqual(WeeklyGoal.doneThisWeek(all, now: monday.addingTimeInterval(-60), calendar: calendar), 0)
+        XCTAssertEqual(WeeklyGoal.doneThisWeek(all, now: monday, calendar: calendar), 1)
+    }
+
+    /// K2: Nach Mitternacht und beim Zurückkommen wechselt der Tag, am selben Tag bleibt er stehen.
+    func testNewDayIsNoticed() throws {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: .now)
+        var clock = day.addingTimeInterval(23 * 3_600)
+        let center = NotificationCenter()
+        let watch = DayWatch(center: center) { clock }
+        let evening = watch.today
+        clock = day.addingTimeInterval(23 * 3_600 + 600)
+        watch.refresh()
+        XCTAssertEqual(watch.today, evening)
+        clock = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: day)).addingTimeInterval(1)
+        center.post(name: .NSCalendarDayChanged, object: nil)
+        XCTAssertEqual(watch.today, clock)
+        clock = try XCTUnwrap(calendar.date(byAdding: .day, value: 7, to: clock))
+        watch.refresh()
+        XCTAssertEqual(watch.today, clock)
+        // Damit steht am Montag die neue Woche da.
+        let all = [workout(day, [set(60, 8)])]
+        XCTAssertEqual(WeeklyGoal.doneThisWeek(all, now: day), 1)
+        XCTAssertEqual(WeeklyGoal.doneThisWeek(all, now: watch.today), 0)
+    }
+
+    // MARK: N2: Gewicht gilt weiter
+
+    /// Hakt alle offenen Sätze so ab wie „Satz eintragen“.
+    private func checkAll(_ session: WorkoutSession, previous: [LoggedSet] = []) {
+        for entry in session.current?.entries ?? [] {
+            for index in entry.sets.indices {
+                guard let now = session.current?.entries.first(where: { $0.id == entry.id }), !now.sets[index].done else { continue }
+                let before = LogMath.previousSet(at: index, in: now.sets, previous: previous, fallbackToLast: true)
+                let ready = FocusSetValues.filled(now.sets[index], previous: before, lift: LiftLibrary.lift(now.liftID), target: now.targetReps)
+                session.toggleDone(ready, in: now.id, rest: false)
+            }
+        }
+    }
+
+    private func started(_ liftID: String = "squat", last: [LoggedSet] = [], sets: Int = 3) -> WorkoutSession {
+        let session = WorkoutSession()
+        session.discard()
+        session.start(title: "R", routineID: nil, items: [RoutineItem(liftID: liftID, sets: sets, reps: 8)]) { _ in last }
+        return session
+    }
+
+    private func sets(_ session: WorkoutSession) -> [LoggedSet] { session.current?.entries.last?.sets ?? [] }
+
+    private func enter(_ kg: Double?, at index: Int, _ session: WorkoutSession) {
+        guard let entry = session.current?.entries.last else { return XCTFail("kein Eintrag") }
+        var changed = entry.sets[index]
+        changed.kg = kg
+        session.update(changed, in: entry.id)
+    }
+
+    func testWeightOfTheFirstSetHoldsForAll() {
+        let session = started()
+        // Getippt: erst „6“, dann „60“.
+        enter(6, at: 0, session)
+        enter(60, at: 0, session)
+        checkAll(session)
+        XCTAssertEqual(sets(session).map(\.kg), [60, 60, 60])
+        XCTAssertEqual(session.makeWorkout(title: "", note: "", feeling: 0)?.volume, 1_440)
+        session.discard()
+
+        let later = started(last: [set(60, 8), set(60, 8), set(60, 8)])
+        enter(70, at: 0, later)
+        XCTAssertEqual(sets(later).map(\.kg), [70, 70, 70])
+        enter(65, at: 1, later)
+        XCTAssertEqual(sets(later).map(\.kg), [70, 65, 65], "bis es geändert wird")
+        later.discard()
+    }
+
+    func testWeightLeavesOtherSetsAlone() {
+        // Mit Absicht schwerere Sätze bleiben, auch wenn der erste beim Hochzählen an ihnen vorbeikommt.
+        let session = started(last: [set(60, 8), set(70, 8), set(80, 8)])
+        for kg in stride(from: 62.5, through: 75, by: 2.5) { enter(kg, at: 0, session) }
+        XCTAssertEqual(sets(session).map(\.kg), [75, 70, 80])
+        session.discard()
+
+        // Erledigte, Aufwärm- und Dropsätze werden nie still geändert.
+        let mixed = started(sets: 4)
+        guard let entry = mixed.current?.entries.first else { return XCTFail("kein Eintrag") }
+        mixed.toggleDone(LoggedSet(id: entry.sets[1].id, reps: 8), in: entry.id, rest: false)
+        mixed.update(LoggedSet(id: entry.sets[2].id, kind: .drop), in: entry.id)
+        enter(60, at: 0, mixed)
+        XCTAssertEqual(sets(mixed).map(\.kg), [60, nil, nil, 60])
+        mixed.discard()
+    }
+
+    func testMissingWeightIsAskedOnce() {
+        let session = started()
+        guard let entry = session.current?.entries.first else { return XCTFail("kein Eintrag") }
+        let squat = LiftLibrary.lift("squat")
+        XCTAssertFalse(session.asksForWeight(set(60, 8, done: false), in: entry.id, lift: squat))
+        XCTAssertFalse(session.asksForWeight(set(nil, 30, done: false), in: entry.id, lift: LiftLibrary.lift("plank")))
+        XCTAssertFalse(session.asksForWeight(set(nil, 8, done: false), in: entry.id, lift: LiftLibrary.lift("push_up")))
+        XCTAssertTrue(session.asksForWeight(set(nil, 8, done: false), in: entry.id, lift: squat))
+        XCTAssertFalse(session.asksForWeight(set(nil, 8, done: false), in: entry.id, lift: squat), "nur einmal")
+        session.discard()
+    }
+
+    // MARK: N4: Steigern nur als Vorschlag
+
+    /// Startet wie auf der Startseite und liefert, was beide Seiten zeigen.
+    private func today(_ last: Workout, pain: Bool = false) throws -> (bar: [Double?], offer: Double?, brake: LogMath.Brake?, page: PlannedLift) {
+        let session = WorkoutSession()
+        session.discard()
+        defer { session.discard() }
+        let item = RoutineItem(liftID: "squat", sets: 3, reps: 8)
+        NextUp.start(title: "R", routineID: nil, items: [item], session: session, workouts: [last], custom: [])
+        let advice = TodayAdvice(lift: LiftLibrary.lift("squat"), target: 8, workouts: [last], pain: pain, now: .now, unit: .kg)
+        let page = try XCTUnwrap(PlannedLift.list([item], workouts: [last], custom: [], pain: pain, unit: .kg).first)
+        XCTAssertEqual(page.todayKg, sets(session).first?.kg, "Startseite und Training zeigen dasselbe Gewicht")
+        XCTAssertEqual(page.offer, advice.offer.map { T("next.offer", $0.amount) }, "und denselben Vorschlag")
+        XCTAssertEqual(page.note, advice.brake.map(AdviceText.brake))
+        return (sets(session).map(\.kg), advice.offer?.kg, advice.brake, page)
+    }
+
+    func testMoreWeightIsOnlyOffered() throws {
+        let full = [set(100, 8), set(100, 8), set(100, 8)]
+        let soon = try today(workout(daysAgo(3), full))
+        XCTAssertEqual(soon.bar, [100, 100, 100], "nie ungefragt mehr auf der Stange")
+        XCTAssertEqual(soon.offer, 105)
+        XCTAssertNil(soon.brake)
+        XCTAssertEqual(soon.page.number, "100")
+        XCTAssertNotNil(soon.page.offer)
+
+        let long = try today(workout(daysAgo(120), full))
+        XCTAssertEqual(long.bar, [100, 100, 100])
+        XCTAssertNil(long.offer)
+        XCTAssertEqual(long.brake, .pause)
+        XCTAssertEqual(long.page.note, T("advice.brake.pause"))
+        XCTAssertEqual(try today(workout(daysAgo(21), full)).offer, 105)
+        XCTAssertNil(try today(workout(daysAgo(22), full)).offer)
+
+        for rpe in [9.0, 9.5, 10] {
+            let hard = try today(workout(daysAgo(3), [set(100, 8, rpe: 8), set(100, 8, rpe: rpe), set(100, 8)]))
+            XCTAssertNil(hard.offer, "RPE \(rpe)")
+            XCTAssertEqual(hard.brake, .effort)
+        }
+        XCTAssertEqual(try today(workout(daysAgo(3), [set(100, 8, rpe: 8.5), set(100, 8, rpe: 8)])).offer, 105)
+        XCTAssertNil(try today(workout(daysAgo(3), full, feeling: 1)).offer, "„sehr schwer“")
+        let pain = try today(workout(daysAgo(3), full), pain: true)
+        XCTAssertNil(pain.offer)
+        XCTAssertEqual(pain.brake, .pain)
+        // Nicht alles geschafft: Der bisherige Grund steht da, kein zweiter.
+        let short = TodayAdvice(lift: LiftLibrary.lift("squat"), target: 8, workouts: [workout(daysAgo(3), [set(100, 8), set(100, 6)])],
+                                pain: true, now: .now, unit: .kg)
+        XCTAssertEqual(short.advice, .hold(setNumber: 2, got: 6, target: 8))
+        XCTAssertNil(short.brake)
+    }
+
+    func testAcceptedOfferGoesOnTheBar() {
+        let session = started(last: [set(100, 8), set(100, 8), set(100, 8)])
+        guard let entry = session.current?.entries.first else { return XCTFail("kein Eintrag") }
+        session.applyAdvice(kg: 105, reps: nil, to: entry.id)
+        XCTAssertEqual(sets(session).map(\.kg), [105, 105, 105])
+        session.applyAdvice(kg: 100, reps: nil, to: entry.id)
+        XCTAssertEqual(sets(session).map(\.kg), [100, 100, 100])
+        session.discard()
+    }
+
+    // MARK: K3, K4
+
+    /// Was die App eingesetzt hat, ist nichts Eingetragenes und wird beim Beenden nicht mitgezählt.
+    func testOnlyOwnEntriesCountAsFilled() {
+        let last = [set(nil, 12), set(nil, 12), set(nil, 12)]
+        let session = started("push_up", last: last)
+        guard let entry = session.current?.entries.first else { return XCTFail("kein Eintrag") }
+        XCTAssertEqual(session.current?.openFilledCount, 0)
+        session.applyAdvice(kg: nil, reps: 13, to: entry.id)
+        XCTAssertEqual(sets(session).map(\.reps), [13, 13, 13])
+        XCTAssertEqual(session.current?.openFilledCount, 0)
+        XCTAssertEqual(session.current?.hasNothingToSave, true)
+
+        var own = sets(session)[1]
+        own.reps = 11
+        session.update(own, in: entry.id)
+        XCTAssertEqual(session.current?.openFilledCount, 1)
+        session.toggleDone(sets(session)[0], in: entry.id, rest: false)
+        session.removeSet(sets(session)[2].id, from: entry.id)
+        session.removeSet(sets(session)[1].id, from: entry.id)
+        session.addSet(to: entry.id)
+        XCTAssertEqual(session.current?.openFilledCount, 0, "aus dem erledigten Satz übernommen")
+        session.completeFilledSets()
+        let saved = session.makeWorkout(title: "", note: "", feeling: 0)?.entries.first?.sets ?? []
+        XCTAssertEqual(saved.map(\.reps), [13])
+        XCTAssertTrue(saved.allSatisfy { $0.isSuggested == nil })
+        session.discard()
+    }
+
+    /// Entwürfe und Sicherungen ohne das neue Feld bleiben lesbar.
+    func testOlderSetsStayReadable() throws {
+        let old = Data(#"{"id":"6F9619FF-8B86-D011-B42D-00CF4FC964FF","kind":"normal","kg":60,"reps":8,"done":true}"#.utf8)
+        XCTAssertNil(try JSONDecoder().decode(LoggedSet.self, from: old).isSuggested)
+    }
+
+    func testSwapKeepsTheGoalOnlyForTheSameCount() {
+        func goal(_ from: String, _ to: String) -> Int? {
+            let session = started(from)
+            defer { session.discard() }
+            guard let entry = session.current?.entries.first else { return nil }
+            session.replace(entry: entry.id, with: to)
+            return session.current?.entries.first?.targetReps
+        }
+        XCTAssertNil(goal("squat", "plank"), "8 Wiederholungen sind keine 8 Sekunden")
+        XCTAssertNil(goal("plank", "running"))
+        XCTAssertNil(goal("plank", "squat"))
+        XCTAssertEqual(goal("squat", "db_bench_press"), 8)
+        XCTAssertEqual(goal("bench_press", "push_up"), 8)
+    }
+
+    // MARK: K1, K8, N5
+
+    func testBigNumbersSurviveTheInputField() {
+        for code in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
+            AppLanguage.chosen = code
+            for value in [1_050.0, 1_000, 9_999.75, 999.5, 62.5, 0] {
+                XCTAssertEqual(NumberCell.parse(NumberCell.format(value, decimals: true)), value, "\(code) \(value)")
+            }
+            let kg = WeightUnit.lb.kilograms(from: 1_050)
+            XCTAssertEqual(NumberCell.parse(NumberCell.format(WeightUnit.lb.value(kg), decimals: true)) ?? 0, 1_050, accuracy: 0.001, code)
+        }
+    }
+
+    func testPlateRackHas25() {
+        XCTAssertEqual(WeightUnit.kg.plates, [25, 20, 15, 10, 5, 2.5, 1.25])
+        XCTAssertEqual(LogMath.platesPerSide(target: 100, bar: 20).plates, [25, 15])
+        XCTAssertEqual(LoadBarMath.plates(load: 70, previous: nil, bar: 20), [LoadPlate(25)])
+    }
+
+    func testPrivacyFileNamesBothReasons() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let types = try XCTUnwrap(plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let reasons = Dictionary(uniqueKeysWithValues: types.compactMap { item -> (String, [String])? in
+            guard let type = item["NSPrivacyAccessedAPIType"] as? String else { return nil }
+            return (type, item["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [])
+        })
+        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
+    }
+
+    // MARK: K7
+
+    func testVideoEstimatesAreNotCalledFaults() throws {
+        let words = ["de": "Fehler", "en": "fault", "es": "fallo", "fr": "erreur", "it": "errori", "nl": "fouten", "pl": "błęd", "pt": "erros"]
+        for (code, word) in words {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            let text = try XCTUnwrap(Bundle(path: path)).localizedString(forKey: "faults.intro", value: "#fehlt#", table: nil)
+            XCTAssertNotEqual(text, "#fehlt#")
+            XCTAssertFalse(text.localizedCaseInsensitiveContains(word), code)
+        }
+    }
+}
+
+/// N3 und K6: Nur die eigentliche Übung zählt. Körperpunkte sind gerechnet, kein echtes Video.
+@MainActor
+final class VideoPartTests: XCTestCase {
+    private func timed(_ angles: [[Joint: Double]]) -> [FrameSample] {
+        angles.enumerated().map { FrameSample(time: Double($0.offset) * 0.15, pose: BodyPose(), angles: $0.element) }
+    }
+
+    private func pose(_ p: [(Double, Double)]) -> [Joint: Double] {
+        let points = p.map { PosePoint(x: $0.0, y: $0.1) }
+        return AngleMath.measure(BodyPose(shoulder: points[0], elbow: points[1], wrist: points[2], hip: points[3], knee: points[4], ankle: points[5]),
+                                 aspect: 0.75)
+    }
+
+    private var plank: [Joint: Double] { pose([(0.25, 0.70), (0.25, 0.82), (0.33, 0.82), (0.50, 0.715), (0.65, 0.725), (0.80, 0.74)]) }
+    private var kneeling: [Joint: Double] { pose([(0.35, 0.55), (0.34, 0.69), (0.33, 0.82), (0.60, 0.56), (0.60, 0.82), (0.80, 0.83)]) }
+    private var standing: [Joint: Double] { pose([(0.5, 0.3), (0.5, 0.42), (0.5, 0.52), (0.5, 0.55), (0.5, 0.72), (0.5, 0.9)]) }
+
+    private func knee(_ degrees: Double) -> [Joint: Double] { [.knee: degrees, .hip: degrees * 0.95, .trunkLean: (180 - degrees) * 0.4] }
+
+    private func squats(_ lowest: [Double]) -> [[Joint: Double]] {
+        lowest.flatMap { low in (0..<20).map { knee((175 + low) / 2 + (175 - low) / 2 * cos(Double($0) / 20 * 2 * .pi)) } } + [knee(175)]
+    }
+
+    private func pushups(_ count: Int, line: (Int) -> Double = { _ in 175 }) -> [[Joint: Double]] {
+        (0...(count * 20)).map { [.elbow: 130 + 40 * cos(Double($0) / 20 * 2 * .pi), .bodyLine: line($0), .trunkLean: 80, .knee: 172] }
+    }
+
+    func testGettingUpDoesNotCountForThePlank() throws {
+        let hold = Array(repeating: plank, count: 70)
+        let calm = try XCTUnwrap(MotionRules.part(timed(hold), exercise: .plank))
+        XCTAssertTrue(calm.findings.isEmpty)
+        let around = Array(repeating: standing, count: 6) + Array(repeating: kneeling, count: 5) + hold + Array(repeating: kneeling, count: 5)
+            + Array(repeating: standing, count: 5)
+        let whole = try XCTUnwrap(MotionRules.part(timed(around), exercise: .plank))
+        XCTAssertEqual(whole.findings, calm.findings)
+        XCTAssertEqual(whole.angles, calm.angles)
+        XCTAssertNil(MotionRules.part(timed(Array(repeating: kneeling, count: 70)), exercise: .plank), "nicht sicher zu beurteilen")
+        XCTAssertNil(MotionRules.part(timed(Array(repeating: standing, count: 30) + Array(repeating: plank, count: 6)), exercise: .plank))
+    }
+
+    func testCrouchToTheIPhoneDoesNotCountForTheSquat() throws {
+        let shallow = squats([115, 115, 115])
+        let alone = try XCTUnwrap(MotionRules.part(timed(shallow), exercise: .squat))
+        XCTAssertEqual(alone.reps, 3)
+        XCTAssertEqual(alone.angles[.knee] ?? 0, 115, accuracy: 1)
+        XCTAssertTrue(alone.findings.contains { $0.code == "angle_knee_high" })
+        for tail in [[170, 150, 110, 70, 70, 110, 170], [170, 150, 110, 70, 70, 70], [165, 172]] as [[Double]] {
+            let whole = try XCTUnwrap(MotionRules.part(timed(tail.reversed().map(knee) + shallow + tail.map(knee)), exercise: .squat))
+            XCTAssertEqual(whole.reps, 3, "\(tail)")
+            XCTAssertEqual(whole.angles, alone.angles, "\(tail)")
+            XCTAssertEqual(whole.findings, alone.findings, "\(tail)")
+        }
+        // Hocke fast wie eine Wiederholung: Die mittlere zählt, nicht die tiefste.
+        let near = try XCTUnwrap(MotionRules.part(timed(squats([112, 110, 92])), exercise: .squat))
+        XCTAssertGreaterThan(near.angles[.knee] ?? 0, 100)
+    }
+
+    func testTooFewClearRepsAreNotJudged() {
+        XCTAssertNil(MotionRules.part(timed(squats([90])), exercise: .squat), "eine einzige")
+        XCTAssertNil(MotionRules.part(timed(squats([115, 70])), exercise: .squat), "welche ist die Übung?")
+        XCTAssertNil(MotionRules.part(timed(squats([115, 115, 70, 70])), exercise: .squat), "zwei gleich große Gruppen")
+        XCTAssertNil(MotionRules.part(timed(Array(repeating: knee(170), count: 60)), exercise: .squat))
+        // Gehen: Knie beugt sich, Hüfte kaum.
+        let steps = (0..<60).map { [Joint.knee: 145 + 30 * cos(Double($0) / 8 * 2 * .pi), .hip: 165, .trunkLean: 5] }
+        XCTAssertNil(MotionRules.part(timed(steps), exercise: .squat))
+        XCTAssertEqual(MotionRules.part(timed(squats([90, 92])), exercise: .squat)?.reps, 2)
+        XCTAssertFalse(VideoReportView.failTitle(.unclear) == VideoReportView.failTitle(.tooFewFrames))
+        XCTAssertTrue(VideoReportView.failText(.unclear).contains(T("video.first20")))
+        XCTAssertEqual(VideoAnalyzer.longest, 20)
+    }
+
+    func testOneBadFrameChangesNothing() throws {
+        // Einmal oben im Stand, einmal am tiefsten Punkt.
+        for (index, degrees) in [(20, 60.0), (10, 45), (30, 45)] {
+            var frames = squats([95, 95, 95])
+            frames[index] = knee(degrees)
+            let part = try XCTUnwrap(MotionRules.part(timed(frames), exercise: .squat))
+            XCTAssertEqual(part.angles[.knee] ?? 0, 95, accuracy: 1.5)
+            XCTAssertEqual(part.reps, 3)
+        }
+    }
+
+    func testPushupShowsTheFrameThatSags() throws {
+        let clean = try XCTUnwrap(MotionRules.part(timed(pushups(3)), exercise: .pushup))
+        XCTAssertTrue(clean.findings.isEmpty)
+        // Aufstehen ohne und mit erkannten Knien.
+        let up: [[Joint: Double]] = [[.elbow: 165, .bodyLine: 150], [.elbow: 165, .bodyLine: 95], [.elbow: 170, .bodyLine: 100]]
+        XCTAssertEqual(try XCTUnwrap(MotionRules.part(timed(pushups(3) + up), exercise: .pushup)).findings, [])
+        XCTAssertEqual(try XCTUnwrap(MotionRules.part(timed(pushups(3) + Array(repeating: kneeling, count: 6)), exercise: .pushup)).findings, [])
+        XCTAssertEqual(try XCTUnwrap(MotionRules.part(timed(pushups(3) { $0 == 30 ? 140 : 175 }), exercise: .pushup)).findings, [], "ein Bild")
+
+        // Hängt oben zwischen zwei Wiederholungen durch: Bild und Wert stammen von dort, der Ellbogen aus dem tiefsten Punkt.
+        let sag = try XCTUnwrap(MotionRules.part(timed(pushups(3) { (18...23).contains($0) ? 145 : 175 }), exercise: .pushup))
+        XCTAssertEqual(sag.findings.map(\.code), ["angle_body_line_low"])
+        XCTAssertEqual(sag.angles[.bodyLine], 145)
+        XCTAssertEqual(sag.shown.angles[.bodyLine], 145)
+        XCTAssertEqual(sag.angles[.elbow] ?? 0, 90, accuracy: 1)
+    }
+
+    /// Hängende Arme vor und nach dem Drücken sind keine Wiederholung.
+    func testHangingArmsAreNoPress() throws {
+        func arm(_ elbow: Double, _ shoulder: Double) -> [Joint: Double] { [.elbow: elbow, .shoulder: shoulder, .trunkLean: 4] }
+        let press = (0...40).map { step -> [Joint: Double] in
+            let up = (1 - cos(Double(step) / 20 * 2 * .pi)) / 2
+            return arm(60 + 100 * up, 40 + 130 * up)
+        }
+        let hang = Array(repeating: arm(172, 15), count: 5) + [arm(120, 25), arm(80, 35)]
+        let part = try XCTUnwrap(MotionRules.part(timed(hang + press + hang.reversed()), exercise: .overheadPress))
+        XCTAssertEqual(part.reps, 2)
+        XCTAssertGreaterThan(part.shown.angles[.shoulder] ?? 0, 150)
+    }
+
+    /// Das Beispiel für Bildschirmfotos geht durch dieselben Regeln.
+    func testDemoVideoUsesTheSameRules() throws {
+        guard case let .done(output) = DemoVideo.phase("deviation") else { return XCTFail("nicht ausgewertet") }
+        XCTAssertEqual(output.part.reps, 2)
+        XCTAssertEqual(output.part.angles[.knee] ?? 0, 110, accuracy: 0.5)
+        XCTAssertNotNil(output.part.start)
+        guard case let .done(clean) = DemoVideo.phase("clean") else { return XCTFail("nicht ausgewertet") }
+        XCTAssertTrue(clean.part.findings.isEmpty)
+    }
+}

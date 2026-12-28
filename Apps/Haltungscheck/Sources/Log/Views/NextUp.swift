@@ -49,87 +49,57 @@ struct NextUp {
         return NextUp(routine: next, typicalMinutes: minutes)
     }
 
-    /// Startet mit den Vorwerten aus dem Verlauf. Wo beim letzten Mal alle Sätze geschafft sind, liegt der Vorschlag
-    /// („5 kg mehr“) schon auf der Stange; „Bei 65 kg bleiben“ nimmt ihn mit einem Tipp zurück.
+    /// Startet mit den Gewichten vom letzten Mal. Mehr Gewicht liegt nie ungefragt auf der Stange: „70 kg probieren“ steht als
+    /// Vorschlag daneben und gilt erst nach dem Tipp.
     static func start(title: String, routineID: UUID?, items: [RoutineItem], session: WorkoutSession, workouts: [Workout],
-                      custom: [CustomLift]) {
+                      custom: [CustomLift], now: Date = .now) {
         guard session.current == nil else {
             session.isPresented = true
             return
         }
-        let now = Date.now
         session.start(title: title, routineID: routineID, items: items) { liftID in
             LogMath.previousSets(liftID: liftID, before: now, in: workouts)
-        }
-        for entry in session.current?.entries ?? [] {
-            let lift = LiftLibrary.lift(entry.liftID, custom: custom)
-            let previous = LogMath.previousSets(liftID: entry.liftID, before: now, in: workouts)
-            guard let advice = LogMath.advice(lift: lift, previous: previous, target: entry.targetReps),
-                  let offer = AdviceOffer(advice, measure: lift.measure, previous: previous) else { continue }
-            session.applyAdvice(kg: offer.kg, reps: offer.reps, to: entry.id)
         }
     }
 }
 
-/// Eine Übung der nächsten Routine, so wie sie auf der Startseite steht: was heute auf der Stange liegt und was davon neu ist.
+/// Eine Übung der nächsten Routine, so wie sie auf der Startseite steht: das Gewicht vom letzten Mal, mit dem auch das
+/// Training beginnt, und der Vorschlag für mehr.
 struct PlannedLift: Identifiable, Equatable {
     let id: UUID
     let name: String
     let lift: Lift
-    /// Gewicht vom letzten Mal, sonst aus der Routine.
-    let lastKg: Double?
-    /// Gewicht für heute; gleich wie `lastKg`, wenn nichts dazukommt.
+    /// Gewicht vom letzten Mal, sonst aus der Routine; damit beginnt das Training.
     let todayKg: Double?
-    /// Zahl und Einheit für heute: „70“ und „kg“, „12“ und „Wdh.“, „30“ und „s“.
+    /// Zahl und Einheit für heute: „65“ und „kg“, „12“ und „Wdh.“, „30“ und „s“.
     let number: String
     let unit: String
     /// „3 × 8“, beim Halten nur „3 Sätze“, denn die Sekunden stehen schon als Zahl da.
     let sets: String
-    /// „+5“, wenn das letzte Mal alle Sätze geschafft sind, sonst `nil`.
-    let plus: String?
-    /// „5 kg mehr“, passend zu `plus`.
-    let more: String?
-    /// „Je Seite 2,5 kg mehr“, nur bei der Langhantel und wenn sich das Gewicht laden lässt.
-    let side: String?
+    /// „Vorschlag: 70 kg“, wenn letztes Mal alle Sätze geschafft sind und nichts dagegen spricht. Angenommen wird er im Training.
+    let offer: String?
+    /// Warum heute nichts vorgeschlagen wird, z. B. „Länger nicht trainiert, fang leichter an.“
+    let note: String?
 
     /// Ganzer Wert in einer Zeile: „55 kg“.
     var value: String { number + "\u{00A0}" + unit }
 
-    static func list(_ items: [RoutineItem], workouts: [Workout], custom: [CustomLift], now: Date = .now,
+    static func list(_ items: [RoutineItem], workouts: [Workout], custom: [CustomLift], pain: Bool = false, now: Date = .now,
                      unit: WeightUnit = .current) -> [PlannedLift] {
-        items.map { one($0, workouts: workouts, custom: custom, now: now, unit: unit) }
+        items.map { one($0, workouts: workouts, custom: custom, pain: pain, now: now, unit: unit) }
     }
 
-    private static func one(_ item: RoutineItem, workouts: [Workout], custom: [CustomLift], now: Date, unit: WeightUnit) -> PlannedLift {
+    private static func one(_ item: RoutineItem, workouts: [Workout], custom: [CustomLift], pain: Bool, now: Date,
+                            unit: WeightUnit) -> PlannedLift {
         let lift = LiftLibrary.lift(item.liftID, custom: custom)
-        let previous = LogMath.previousSets(liftID: item.liftID, before: now, in: workouts)
-        let best = LogMath.bestSet(previous)
-        let bestKg = (best?.kg ?? 0) > 0 ? best?.kg : nil
-        let last = bestKg ?? item.kg
-        var today = last
-        var reps = best?.reps ?? item.reps
-        var plus: String?
-        var more: String?
-        if let advice = LogMath.advice(lift: lift, previous: previous, target: item.reps),
-           let offer = AdviceOffer(advice, measure: lift.measure, previous: previous, unit: unit) {
-            if let kg = offer.kg, let last {
-                today = kg
-                plus = LoadText.plus(from: last, to: kg, unit: unit)
-                more = T("more.by", LoadText.difference(from: last, to: kg, unit: unit))
-            } else if case let .moreReps(extra) = advice {
-                reps = offer.reps ?? reps
-                plus = "+\(extra)"
-                more = T("more.by", T("set.text.reps", extra))
-            } else if case let .moreTime(seconds) = advice {
-                reps = offer.reps ?? reps
-                plus = "+\(seconds)"
-                more = T("more.by", T("set.text.time", seconds))
-            }
-        }
-        let shown = amount(kg: today, reps: reps, lift: lift, unit: unit)
-        return PlannedLift(id: item.id, name: lift.name, lift: lift, lastKg: last, todayKg: today,
-                           number: shown.number, unit: shown.unit, sets: setsText(item, lift: lift), plus: plus, more: more,
-                           side: SideLoad.moreText(kg: today, previous: last, equipment: lift.equipment, unit: unit))
+        let today = TodayAdvice(lift: lift, target: item.reps, workouts: workouts, pain: pain, now: now, unit: unit)
+        // Derselbe Satz, mit dem auch das Training beginnt (`WorkoutSession.start`).
+        let first = LogMath.previousSet(at: 0, in: [LoggedSet()], previous: today.previous, fallbackToLast: true)
+        let kg = lift.measure == .time ? nil : first?.kg ?? item.kg
+        let shown = amount(kg: kg, reps: first?.reps ?? item.reps, lift: lift, unit: unit)
+        return PlannedLift(id: item.id, name: lift.name, lift: lift, todayKg: kg,
+                           number: shown.number, unit: shown.unit, sets: setsText(item, lift: lift),
+                           offer: today.offer.map { T("next.offer", $0.amount) }, note: today.brake.map(AdviceText.brake))
     }
 
     private static func amount(kg: Double?, reps: Int, lift: Lift, unit: WeightUnit) -> (number: String, unit: String) {
@@ -146,7 +116,7 @@ struct PlannedLift: Identifiable, Equatable {
     }
 }
 
-/// Zeile der nächsten Routine: Name und daneben „3 × 8“, rechts orange was dazukommt und das Gewicht von heute. Passt beides nicht
+/// Zeile der nächsten Routine: Name und daneben „3 × 8“, rechts das Gewicht von heute. Passt beides nicht
 /// nebeneinander, stehen die Sätze darunter.
 struct PlannedRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -198,7 +168,7 @@ struct PlannedRow: View {
         }
     }
 
-    private var amount: some View { LoadValue(value: item.value, plus: item.plus) }
+    private var amount: some View { LoadValue(value: item.value) }
 
     private func name(_ text: String) -> some View {
         Text(text)
@@ -251,7 +221,6 @@ enum WeeklyGoal {
 
     /// Trainings in der laufenden Kalenderwoche.
     static func doneThisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> Int {
-        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
-        return workouts.filter { week.contains($0.start) }.count
+        LogMath.thisWeek(workouts, now: now, calendar: calendar).count
     }
 }

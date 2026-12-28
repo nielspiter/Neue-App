@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Auswertung eines Videos auf dem iPhone: Schlüssel-Position automatisch gefunden, Winkel über die ganze Bewegung,
+/// Auswertung eines Videos auf dem iPhone: nur die Wiederholungen selbst (`MotionRules.part`), Winkel im entscheidenden Moment,
 /// Wiederholungen. Nichts davon verlässt das Gerät.
 struct VideoReportView: View {
     @Environment(\.modelContext) private var context
@@ -89,10 +89,10 @@ struct VideoReportView: View {
                     BodyFigureView(figure: .standard(exercise), quiet: true)
                         .frame(height: 220)
                         .padding(.bottom, 16)
-                    Text(failure == .tooFewFrames ? T("video.fail.pose") : T("video.fail.read"))
+                    Text(Self.failTitle(failure))
                         .font(Brand.heading(.title2))
                         .foregroundStyle(Brand.ink)
-                    Text(T("video.fail.tip"))
+                    Text(Self.failText(failure))
                         .font(Brand.font(.body))
                         .foregroundStyle(Brand.muted)
                     Spacer(minLength: 24)
@@ -112,6 +112,20 @@ struct VideoReportView: View {
         }
     }
 
+    static func failTitle(_ failure: VideoAnalyzer.Failure) -> String {
+        switch failure {
+        case .unreadable: return T("video.fail.read")
+        case .tooFewFrames: return T("video.fail.pose")
+        case .unclear: return T("video.fail.unclear")
+        }
+    }
+
+    /// Bei zu wenig klaren Wiederholungen zusätzlich, was dafür nötig ist und welcher Teil des Videos zählt.
+    static func failText(_ failure: VideoAnalyzer.Failure) -> String {
+        guard failure == .unclear else { return T("video.fail.tip") }
+        return [T("video.fail.unclear.d"), T("video.fail.tip"), T("video.first20")].joined(separator: " ")
+    }
+
     private func retake() {
         try? FileManager.default.removeItem(at: movie)
         onRetake?()
@@ -121,7 +135,7 @@ struct VideoReportView: View {
 
     private func results(_ output: VideoAnalyzer.Output) -> [AngleResult] {
         exercise.checks.compactMap { check in
-            output.keySample.angles[check.joint].map {
+            output.part.angles[check.joint].map {
                 AngleResult(joint: check.joint, degrees: $0.rounded(), measured: true, check: check, comment: "")
             }
         }
@@ -129,12 +143,12 @@ struct VideoReportView: View {
 
     private func report(_ output: VideoAnalyzer.Output) -> some View {
         let results = results(output)
-        let findings = MotionRules.findings(exercise: exercise, key: output.keySample, samples: output.samples)
+        let findings = output.part.findings
         return GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        TechniqueStage(image: output.keyImage, pose: output.keySample.pose, exercise: exercise, results: results,
+                        TechniqueStage(image: output.keyImage, pose: output.part.shown.pose, exercise: exercise, results: results,
                                        drawn: preset != nil,
                                        height: typeSize.isAccessibilitySize ? 228 : TechniqueStage.height(room: geo.size.height))
                         head(output, results: results, findings: findings)
@@ -228,7 +242,7 @@ struct VideoReportView: View {
                 .font(Brand.font(.body))
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            if let startImage = output.startImage, let start = output.startSample {
+            if let startImage = output.startImage, let start = output.part.start {
                 AdaptiveStack(spacing: 14, vertical: .center) {
                     PoseOverlayImage(image: startImage, pose: start.pose, results: [])
                         .frame(width: 110)
@@ -244,7 +258,7 @@ struct VideoReportView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("video.range")).padding(.bottom, 4)
             ForEach(exercise.checks, id: \.joint) { check in
-                if let range = MotionRules.range(output.samples, joint: check.joint) {
+                if let range = MotionRules.range(output.part.samples, joint: check.joint) {
                     rangeRow(check.joint.title, low: range.lowerBound, high: range.upperBound)
                     Hairline()
                 }
@@ -263,11 +277,10 @@ struct VideoReportView: View {
     }
 
     private func facts(_ output: VideoAnalyzer.Output) -> String {
-        let key = MotionRules.key(for: exercise)
-        let reps = MotionRules.reps(output.samples.compactMap { $0.angles[key.joint] }, smallest: key.smallest)
-        var facts: [String] = [T("video.keyframe", output.keySample.time.oneDecimal), T("video.frames", output.samples.count)]
+        let reps = output.part.reps
+        var facts: [String] = [T("video.keyframe", output.part.shown.time.oneDecimal), T("video.frames", output.part.samples.count)]
         if reps > 0 { facts.append(reps == 1 ? T("video.reps.one") : T("video.reps", reps)) }
-        return facts.joined(separator: ", ")
+        return facts.joined(separator: ", ") + ". " + T("video.first20")
     }
 
     private func rangeRow(_ name: String, low: Double, high: Double) -> some View {
@@ -319,7 +332,7 @@ struct VideoReportView: View {
             strengths: [], mainCue: "", changeVsPrevious: "", painFlag: false, safetyNote: ""
         )
         let photo = ImagePrep.resized(output.keyImage, maxSide: 1200).jpegData(compressionQuality: 0.8)
-        let check = TechniqueCheck(exercise: exercise.rawValue, photo: photo, analysis: analysis, pose: output.keySample.pose,
+        let check = TechniqueCheck(exercise: exercise.rawValue, photo: photo, analysis: analysis, pose: output.part.shown.pose,
                                    poseAspect: output.aspect, hits: TechniqueMath.hits(results))
         check.source = "video"
         context.insert(check)

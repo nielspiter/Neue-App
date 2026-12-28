@@ -11,16 +11,13 @@ enum StatsPeriod: String, CaseIterable, Identifiable {
     /// „in 4 Wochen“, „seit dem ersten Training“.
     var phrase: String { T("stats.in.\(rawValue)") }
 
-    /// Zahl der Wochen (bei „Alles“ seit dem ersten Training, höchstens fünf Jahre).
-    func weeks(first: Date?, now: Date = .now) -> Int {
+    /// Zahl der Kalenderwochen bis zur laufenden; bei „Alles“ ab der Woche des ersten Trainings, damit keins fehlt.
+    func weeks(first: Date?, now: Date = .now, calendar: Calendar = .current) -> Int {
         switch self {
         case .weeks4: return 4
         case .months3: return 13
         case .year: return 52
-        case .all:
-            guard let first else { return 4 }
-            let days = Calendar.current.dateComponents([.day], from: first, to: now).day ?? 0
-            return min(max(days / 7 + 1, 4), 260)
+        case .all: return max(first.map { LogMath.weekCount(from: $0, to: now, calendar: calendar) } ?? 0, 4)
         }
     }
 }
@@ -59,6 +56,7 @@ extension LogMath.WeeklyMetric {
 /// Statistik: eine große Zahl für den gewählten Zeitraum, darunter genau die Wochen, aus denen sie besteht, und die übrigen
 /// Kennzahlen für denselben Zeitraum. Dieselbe Seite zeigt auch jede einzelne Kennzahl. Ganzer Zeitraum gratis.
 struct StatsScreen: View {
+    @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
@@ -72,10 +70,10 @@ struct StatsScreen: View {
     }
 
     var body: some View {
-        let weeks = period.weeks(first: workouts.last?.start)
+        let weeks = period.weeks(first: workouts.last?.start, now: today)
         let comparable = period != .all
         let all = LogMath.weeklyMetric(workouts, metric: metric, custom: custom, weeks: comparable ? weeks * 2 + 1 : weeks,
-                                       unit: WeightUnit.current)
+                                       now: today, unit: WeightUnit.current)
         let shown = Array(all.suffix(weeks))
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -139,8 +137,8 @@ struct StatsScreen: View {
     // MARK: Übrige Kennzahlen
 
     private func rows(weeks: Int) -> some View {
-        let muscles = LogMath.muscleSets(workouts, custom: custom, days: weeks * 7)
-        let records = LiftLoad.bestsThisWeek(workouts)
+        let muscles = LogMath.muscleSets(workouts, custom: custom, weeks: weeks, now: today)
+        let records = LiftLoad.bestsThisWeek(workouts, now: today)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach([LogMath.WeeklyMetric.duration, .reps, .workouts]) { item in
                 NavigationLink { StatsScreen(metric: item, period: period) } label: {
@@ -160,7 +158,7 @@ struct StatsScreen: View {
     }
 
     private func sum(_ item: LogMath.WeeklyMetric, weeks: Int) -> Double {
-        LogMath.weeklyMetric(workouts, metric: item, custom: custom, weeks: weeks).reduce(0.0) { $0 + $1.value }
+        LogMath.weeklyMetric(workouts, metric: item, custom: custom, weeks: weeks, now: today).reduce(0.0) { $0 + $1.value }
     }
 }
 
@@ -322,7 +320,7 @@ struct WeekBars: View {
         let hasNumbers = weeks.count <= 5
         let isStacked = isWeight && weeks.count <= 13
         VStack(spacing: 10) {
-            HStack(alignment: .bottom, spacing: hasNumbers ? 10 : isStacked ? 3 : 1) {
+            HStack(alignment: .bottom, spacing: hasNumbers ? 10 : isStacked ? 3 : weeks.count > 120 ? 0 : 1) {
                 ForEach(Array(values.enumerated()), id: \.offset) { index, _ in
                     column(index, values: values, top: top, hasNumbers: hasNumbers, isStacked: isStacked)
                         .frame(maxWidth: .infinity)
@@ -398,6 +396,7 @@ struct WeekBars: View {
 
 /// Sätze je Muskelgruppe mit Anteil.
 struct MuscleScreen: View {
+    @Environment(\.today) private var today
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
     @State private var period: StatsPeriod
@@ -407,8 +406,7 @@ struct MuscleScreen: View {
     }
 
     var body: some View {
-        let days = period.weeks(first: workouts.last?.start) * 7
-        let muscles = LogMath.muscleSets(workouts, custom: custom, days: days)
+        let muscles = LogMath.muscleSets(workouts, custom: custom, weeks: period.weeks(first: workouts.last?.start, now: today), now: today)
         let total = max(muscles.reduce(0) { $0 + $1.sets }, 1)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {

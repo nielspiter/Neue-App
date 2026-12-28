@@ -100,7 +100,7 @@
 "train.first.cta" = "Controlla il primo esercizio";
 
 /* Fixes */
-"faults.intro" = "Questi sono gli errori delle tue ultime foto. Esercita la correzione, poi controlla di nuovo l’esercizio.";
+"faults.intro" = "Ecco cosa è emerso dalle tue ultime riprese, stimato dall’iPhone. Esercita la correzione, poi controlla di nuovo l’esercizio.";
 "faults.open" = "In corso";
 "faults.fixed" = "Corretti";
 "faults.none" = "Nessun errore aperto. Controlla un altro esercizio!";
@@ -754,9 +754,9 @@
 "kern.link.privacy" = "Privacy";
 "paywall.free.diary" = "La cronologia e i suggerimenti di peso restano gratis.";
 "q.equipment.both.sub" = "Un po’ qui, un po’ lì";
-"verdict.depth.yes" = "La profondità va bene";
-"verdict.depth.almost" = "Quasi abbastanza in basso";
-"verdict.depth.no" = "Non ancora abbastanza in basso";
+"verdict.depth.yes" = "Profondità nel range ideale (stimata)";
+"verdict.depth.almost" = "Quasi abbastanza in basso (stimato)";
+"verdict.depth.no" = "Non ancora abbastanza in basso (stimato)";
 "verdict.knee.high" = "Piega di più le ginocchia";
 "verdict.knee.low" = "Piega meno le ginocchia";
 "verdict.hip.high" = "Piega di più le anche";
@@ -799,7 +799,7 @@
 "angle.upto" = "obiettivo fino a %d°";
 "angle.from" = "obiettivo da %d°";
 "angle.goal" = "Obiettivo";
-"angle.fine" = "A posto: %@";
+"angle.fine" = "Nel range ideale (stimato): %@";
 "angle.range" = "Obiettivo %d–%d°";
 "calendar.count.one" = "Un allenamento questo mese";
 "common.back" = "Indietro";
@@ -887,7 +887,6 @@
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Oggi";
 "history.add" = "Aggiungi";
-"more.than.last" = "rispetto all’ultima volta";
 "paywall.row.notrial" = "senza prova gratuita";
 "set.log" = "Registra serie";
 "set.log.short" = "Registra";
@@ -916,3 +915,14 @@
 "stats.in.months3" = "in 3 mesi";
 "stats.in.year" = "in un anno";
 "stats.in.all" = "dal primo allenamento";
+"video.fail.unclear" = "Non valutabile con certezza";
+"video.fail.unclear.d" = "Si vedevano troppo poche ripetizioni chiare. Ne servono almeno due complete o, nelle tenute, qualche secondo fermo.";
+"video.first20" = "Vengono analizzati i primi 20 secondi.";
+"next.offer" = "Proposta: %@";
+"advice.brake.pause" = "È passato un po’ di tempo, parti più leggero.";
+"advice.brake.effort" = "L’ultima volta è stata molto dura, oggi non aumentare.";
+"advice.brake.pain" = "Hai segnalato dolore, oggi non aumentare.";
+"weight.missing.title" = "Nessun peso impostato";
+"weight.missing.msg" = "Senza peso la serie vale 0. Impostalo e varrà anche per le serie successive.";
+"weight.missing.set" = "Imposta peso";
+"weight.missing.log" = "Registra senza peso";

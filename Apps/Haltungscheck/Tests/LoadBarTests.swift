@@ -15,11 +15,11 @@ final class LoadBarTests: XCTestCase {
     func testOldPlatesStayAndOnlyTheGainIsOrange() {
         XCTAssertEqual(LoadBarMath.plates(load: 65, previous: 60, bar: 20), [LoadPlate(20), LoadPlate(2.5, fresh: 1)])
         XCTAssertEqual(LoadBarMath.plates(load: 70, previous: 65, bar: 20), [LoadPlate(20), LoadPlate(2.5), LoadPlate(2.5, fresh: 1)])
-        XCTAssertEqual(LoadBarMath.plates(load: 100, previous: 95, bar: 20), [LoadPlate(20), LoadPlate(15), LoadPlate(2.5), LoadPlate(2.5, fresh: 1)],
+        XCTAssertEqual(LoadBarMath.plates(load: 100, previous: 95, bar: 20), [LoadPlate(25), LoadPlate(10), LoadPlate(2.5), LoadPlate(2.5, fresh: 1)],
                        "keine orange 20er bei 5 kg mehr")
-        XCTAssertEqual(LoadBarMath.plates(load: 90, previous: 85, bar: 20), [LoadPlate(20), LoadPlate(10), LoadPlate(2.5), LoadPlate(2.5, fresh: 1)])
+        XCTAssertEqual(LoadBarMath.plates(load: 90, previous: 85, bar: 20), [LoadPlate(25), LoadPlate(5), LoadPlate(2.5), LoadPlate(2.5, fresh: 1)])
         XCTAssertEqual(LoadBarMath.plates(load: 85, previous: 65, bar: 20), [LoadPlate(20), LoadPlate(10, fresh: 1), LoadPlate(2.5)], "innen die schwerste")
-        XCTAssertEqual(LoadBarMath.plates(load: 90, previous: nil, bar: 20), [LoadPlate(20), LoadPlate(15)], "ohne letztes Mal nichts Neues")
+        XCTAssertEqual(LoadBarMath.plates(load: 90, previous: nil, bar: 20), [LoadPlate(25), LoadPlate(10)], "ohne letztes Mal nichts Neues")
         XCTAssertTrue(LoadBarMath.plates(load: 0, previous: nil, bar: 20).isEmpty)
     }
 

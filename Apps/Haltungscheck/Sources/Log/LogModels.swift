@@ -28,6 +28,12 @@ struct LoggedSet: Codable, Equatable, Identifiable {
     var done = false
     /// Anstrengung (RPE 6–10 in halben Schritten), nur wenn in den Einstellungen eingeschaltet; ältere Daten haben `nil`.
     var rpe: Double?
+    /// Die Wiederholungen hat die App eingesetzt (angenommener Vorschlag, angehängter Satz), nicht die Person. Nur im laufenden
+    /// Training; gespeicherte Sätze haben `nil`.
+    var isSuggested: Bool?
+
+    /// Offener Satz, in den die Person selbst Wiederholungen eingetragen hat.
+    var isEnteredButOpen: Bool { !done && (reps ?? 0) > 0 && isSuggested != true }
 
     var volume: Double { done ? (kg ?? 0) * Double(reps ?? 0) : 0 }
 }
