@@ -235,3 +235,89 @@ Vor der Freigabe: Die Zeichen auf dem Foto brauchen die Fassung des Rezepts von 
 - Wie oft die KI falsch liest oder falsch urteilt: braucht echte Blätter. Fotos gehen verkleinert hinaus (`sendsFineDetail` aus, Entscheidung offen); bei kleiner Schrift ist das ein Risiko.
 - Texterkennung beim Schwärzen, Kamera, Kauf, Mitteilungen: nur auf dem Gerät.
 - Wartet auf Fotos: Ergebnis mit geklärter Lesung, freier Text in der Kinderansicht, mehrseitiges Blatt.
+
+
+# 28.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts an der App geändert. Nur Funktion, keine Design-Noten. Geprüft: `ef5caf17a9b85519fb42cf011117edc8c1d62c6b` gegen `02f0a7a24`. Rechen-, Lesart- und Satzlogik mit dem echten Quelltext unter Linux ausgeführt; nur die Satztrennung war nachgebaut. Prüflauf 52193451971: Übersetzungen und Proxy grün, App-Bau lief beim Schreiben noch. **Es gibt also noch keinen Nachweis, dass dieser Stand baut und die Tests grün sind.** Beim Lesen der geänderten Oberfläche und Tests keinen Übersetzungsfehler gefunden.
+
+**Urteil: nicht bestanden.** N3, N4, N6, N7, K1 bis K4 behoben. N1 behoben bis auf einen neuen schweren Fehler bei Brüchen (P1). N2 und N5 nur teilweise (P2, P3).
+
+## 1. Eigene Liste mit 277 Aufgaben (N1)
+
+| Gruppe | Aufgaben | richtiges Urteil unnötig offen | falsches Kreuz bemerkt | falscher Haken bemerkt |
+|---|---|---|---|---|
+| Grundrechnen | 60 | 0 | 60 | 60 |
+| Große Zahlen je Land | 20 | 0 | 20 | 12 |
+| Brüche und gemischte Zahlen | 46 | **20** | 46 | 29 |
+| Dezimalzahlen je Land | 37 | 0 | 37 | 35 |
+| Rest, nicht aufgehend | 34 | 0 | 34 | 2 |
+| Prozent | 12 | 0 | 12 | 0 |
+| Einheiten, Uhrzeit | 20 | 0 | 20 | 0 |
+| Gleichungen, Platzhalter | 12 | 0 | 12 | 0 |
+| Ketten, Punkt vor Strich | 20 | 0 | 20 | 19 |
+| Andere Schreibweise der Aufgabe | 16 | 0 | 16 | 3 |
+| Summe | 277 | **20** | 277 | 160 |
+
+- „Falsches Kreuz bemerkt“: Antwort und Lösung sind richtig, die KI sagt „falsch“. Das wird immer bemerkt, auch wo die App nicht rechnen kann, weil beide Texte gleich sind.
+- „Falscher Haken bemerkt“: Die Lösung der KI ist richtig, die Antwort falsch, die KI sagt „richtig“. Das geht nur bei Aufgaben, die die App rechnen kann.
+- Zu viel „bitte nachsehen“ gibt es außerhalb der Brüche in dieser Liste nicht. Rest, Einheiten, Prozent und Uhrzeit stören nicht. Zwei Sonderfälle: P5.
+
+## 2. Mängel
+
+### P1 (schwer, neu): Brüche und gemischte Zahlen werden falsch gerechnet, und das falsche Ergebnis ersetzt die richtige Lösung
+- **Ablauf:** „6 : 1/2 =“, Kind schreibt 12, KI sagt richtig. Die App rechnet 6 : 1 : 2 = 3 und meldet „Selbst nachgerechnet: Das Urteil der KI passt hier nicht“. Auf „Ist richtig“ steht dann „6 : 1/2 = **3**“ mit Haken, Lösung 3. Stehen „12 oder 17?“ zur Wahl und man tippt 12, gilt die richtige 12 als **falsch**, „Richtig ist 3“. Danach nimmt auch das Eingabefeld des Kindes die 3 an und die 12 nicht.
+- **Weitere:** „2 1/2 · 2“ ergibt 21 statt 5 (das Leerzeichen fällt weg, aus 2 1/2 wird 21/2), „1/2 : 1/4“ ergibt 0,125 statt 2, „1 1/2 + 1/2“ ergibt 6 statt 2, „5 1/2 + 2 1/2“ ergibt 36 statt 8.
+- **Ursache:** AnswerCheck `value`/`tokens` behandeln „/“ wie „:“ von links; `clean` entfernt Leerzeichen zwischen Zahlen; Models `settle` schreibt das Ergebnis als Lösung hinein. Vorher war das harmlos, weil die Rechnung nur galt, wenn sie zur Lösung passte.
+- **Häufigkeit:** jedes Blatt mit Teilen durch Brüche oder mit gemischten Zahlen (etwa 5. bis 7. Klasse), wenn die KI „1/2“ schreibt und das Ergebnis eine ganze Zahl oder Dezimalzahl ist. Mit „½“ rechnet die App nicht, dort passiert nichts.
+- **Lösung:** Bruch als eine Zahl lesen (Zähler/Nenner bindet stärker als „:“ und „·“), „2 1/2“ als gemischte Zahl. Einfacher und sicher: nicht rechnen, wenn „/“ neben „:“, „÷“ oder „/“ steht oder zwei Zahlen nur durch ein Leerzeichen getrennt sind und danach „/“ folgt.
+- **Test:** die fünf Aufgaben oben mit richtigem Urteil bleiben unangetastet; nach „Ist richtig“ und nach Wahl von 12 bleiben Antwort und Lösung 12. Ebenso „3/4 : 3/8 = 2“, „4 : 1/4 = 16“, „3 1/2 − 1/2 = 3“. „3/4 − 1/4“ und „35 000 : 7“ gehen weiter.
+
+### P2 (mittel, Rest von N2): Außerhalb reiner Rechnungen widersprechen sich Text und Zeichen weiter
+- **Ablauf A:** Diktat, die KI liest „Dort ligt ein Stein.“, Hinweis „'ligt' oder 'liegt'?“. Auf dem Blatt steht „liegt“, man tippt „Ist richtig“. Ergebnis: „Dort **ligt** ein Stein.“ mit Haken, in Ergebnis, Mappe und PDF.
+- **Ablauf B:** „5 + __ = 12“, gelesen 1, Lösung 7, „Ist richtig“: „1“ mit Haken, Lösung 7. Ebenso „x = 1“ und „24 cm“.
+- **Ablauf C:** Gelesen wurde das Richtige, auf dem Blatt steht es falsch, „Ist falsch“: Kreuz bei „Dort liegt ein Stein.“, darunter „Richtig ist Dort liegt ein Stein.“
+- **Ursache:** Auswahl nur, wenn eine Lesart genau die ganze Antwort und höchstens 12 Zeichen lang ist (`options`, `alternative`); sonst gibt `answer(for:correct:)` ohne eigene Rechnung die alte Lesung zurück.
+- **Häufigkeit:** bei jedem unsicheren Wort in einem Satz und jeder unsicheren Ziffer in Gleichung oder Platzhalter, die so entschieden wird.
+- **Lösung:** Lesarten auch als Teil der Antwort anbieten und nur diese Stelle ersetzen. Bleibt es bei „Ist richtig“ und passt die gelesene Antwort nicht zur Lösung, nicht als Abschrift ausgeben: bei einem Lesehinweis die Lösung übernehmen, sonst „von dir als richtig bestätigt“. Für C siehe P4.
+- **Test:** A, B und C; Antwort, Zeichen und Lösung widersprechen sich danach nicht. Auch über `CorrectionSheet` (PDF), das bisher keinen Test dazu hat.
+
+### P3 (mittel, Rest von N5): Die Fehlersammlung zeigt bei freien Texten sofort die Lösung
+- **Ablauf:** Lernstand oder Lernziel antippen, Fehlersammlung öffnet sich. Bei Rechnungen steht die Lösung erst nach Tippen da, bei Texten sofort „go → went“ samt Regel (MistakeCollection:104-111).
+- **Häufigkeit:** jeder freie Text mit Fehlern. Der Kommentar im Quelltext verspricht das Gegenteil („die Lösung erst auf Tippen“).
+- **Lösung:** wie in `TextReviewCard(forChild: true)`: gelbe Stelle, Fehlerart, geprüfte Regel, Verbesserung auf Tippen.
+- **Test:** Fehlersammlung mit `DemoText` enthält zu Beginn weder „went“ noch eine verratende Regel.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| P4 | „Ist falsch“, obwohl die gelesene Zahl stimmt: überall steht „Antwort: ?“ und „Geschrieben: ?“ ohne Erklärung. Für Eltern im Moment der Wahl noch zu erraten, später in Mappe und PDF nicht. Bei „17 : 5 = 3,4“ (verlangt war 3 Rest 2) verschwindet sogar die echte Antwort des Kindes. Selten | Statt „?“: „anders als gelesen“ oder kurz nach der Zahl fragen. Steht in der Lösung etwas anderes als die eigene Rechnung (3 Rest 2), die Antwort behalten |
+| P5 | Gerundet oder überschlagen: „7 : 8 = 0,88“ und „398 + 204 = 600“ werden offen; nach „Ist richtig“ steht 0,875 und 602 da, was das Kind nie schrieb | Stimmen Antwort und Lösung der KI überein, bei „Ist richtig“ beide lassen. Test mit beiden Aufgaben |
+| P6 | Nachgerechnet wird nur mit „=“ am Ende. „7 · 8“, „7 · 8 = __“, „= …“, „= □“, „a) 7 · 8 =“, „7•8 =“ und „1.200 + 300 =“ bleiben ungeprüft, ein falscher Haken fällt dort nicht auf. Das Rezept verlangt nur „the task in a few words“ | Diese Formen in `normalized` aufnehmen oder im Rezept vorgeben. Vor der Freigabe an echten Antworten zählen, wie oft gerechnet wird |
+| P7 | Gleiches Wort zweimal falsch im selben Satz, von der KI nur einmal genannt (das Rezept sagt „Do not list the same error twice“): Lösung auf dem Übungsblatt „Mein Hund ist ein guter hund.“ | Liegt der berichtigte Text vor, den Satz daraus nehmen. Test mit diesem Satz |
+| P8 | Spanisch: „¿124 o 144?“ bietet keine Auswahl, wenn 144 gelesen wurde (`bare` kennt „¿“ nicht) | „¿“ und „¡“ ergänzen |
+| P9 | „Teilweise richtig“ mit gleicher Zahl (Antwortsatz fehlt): wird offen, danach gibt es nur volle oder null Punkte; die Teilpunkte der KI sind weg, lassen sich aber von Hand setzen | Teilpunkte als dritte Wahl anbieten |
+
+## 3. Punkte des Berichts
+
+| Punkt | Urteil | Beleg |
+|---|---|---|
+| N1 | teilweise | Liste oben; alle vier Fälle des Berichts richtig; Beispieldateien unverändert; P1 |
+| N2 | teilweise | reine Rechnungen in 8 Sprachen nachgerechnet, außer P8 richtig; Ergebnis, Mappe, PDF und Fehlersammlung lesen `studentAnswer` (Pieces:198, 237, SheetExport:209, MistakeCollection:136); P2 |
+| N3 | bestanden | `demoResult` nur mit `-shotScan`; sonst `.notConfigured` vor jedem Zählen und Speichern (AnalysisClient:110, ScanFlow:670-680), kein „Noch einmal“ |
+| N4 | bestanden | 12 eigene Texte mit 1 bis 4 Fehlern je Satz: keine falsche Einsetzung, auch „das das“, „the the“, Kommas, Wortstellung, Französisch; Rest P7 |
+| N5 | teilweise | Ergebnis und Mappe gut: erst gelbe Stellen, Fassungen nur für Eltern, verratende Regeln fallen weg; P3 |
+| N6 | bestanden | Elternansicht, Antwort vor allem anderen (CorrectionResultView:210-216) |
+| N7 | bestanden | C617.1 neben CA92.1 |
+| K1 bis K4 | bestanden | Quelltext und Tests; K2 außer P8 |
+| Alte Mappen | bestanden | alte Aufgaben ohne die neuen Felder laden, Urteil und Punkte gleich, nichts wird nachträglich offen; am gespeicherten Modell nichts geändert |
+| Tests | bestanden | kein alter Test geändert oder entfernt, 290 Zeilen neu. Keiner enthält einen Bruch, deshalb blieb P1 unbemerkt |
+| 8 Sprachen, Datenblatt | bestanden | `check_strings.py` OK; APP.md nennt Gesichter, Namen und Nachrechnen |
+
+Verlorene Funktionen: keine gefunden.
+
+## 4. Nicht prüfbar
+- Bau und Tests: Ergebnis von 52193451971 abwarten.
+- Wie die KI Brüche und Aufgaben wirklich schreibt („1/2“ oder „½“, mit oder ohne „=“): braucht echte Antworten.
+- Wartet auf Fotos (52193450477): Schwärz-Seite mit längerem Hinweis, offene Stelle mit „Selbst nachgerechnet“, freier Text in der Kinderansicht.

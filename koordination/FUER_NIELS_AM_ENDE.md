@@ -304,5 +304,5 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **TensiNote (Pulsbuch):** In welchen Ländern soll die App verkauft werden? Davon hängt die Liste der Notrufnummern ab. Vor dem Verkauf sollte eine medizinische Fachperson die Sätze zu Zielwerten und Schwangerschaft gegenlesen.
 - **Listinta (Zutatenklar):** Vor dem Verkauf sollte jemand Sachkundiges die Einordnung der Zutaten für halal und koscher gegenlesen.
 - **Calendula (Zyklus):** Ihr Ja zur Anzeige der fruchtbaren Tage (als Schätzung, nicht als Verhütung).
-- **KI-Dienst veröffentlichen, bevor diese Apps hochgeladen werden:** Listinta, Pictolex, Etapio, Murento, Margino, NotaVolta. Technisch vorbereitet; ausgelöst wird es erst mit Ihrem Ja.
+- **KI-Dienst veröffentlichen, bevor diese Apps hochgeladen werden:** Listinta, Pictolex, Etapio, Murento, Margino, NotaVolta, Klarilo (dort besonders wichtig: die alte Fassung kürzt lange Nachrichten und erkennt keine Krise). Technisch vorbereitet; ausgelöst wird es erst mit Ihrem Ja.
 - **Name, Anschrift und E-Mail des Anbieters** fehlen weiter auf den Hilfe- und Datenschutzseiten vieler Apps (einmal für alle).
