@@ -1,10 +1,10 @@
 # Bauchgefuehl (Trinota), Runde 3: U5-Rest und K13 bis K17
 
-**Stand:** Zweig `claude/schwangerschaft-leitbild`, Commit `eb4f3490a434f9a4aa4683ae937b97ec8a3f9831` (28.12.2026).
-**Prüflauf:** Zweig `claude/pruef-bauchgefuehl3`, Commit `29221ebfe03ea6c84bf875d7c8d3e50b2ed50ab0`: CI **52264490598**, voller Fotosatz **52264489785**. Bei der Übergabe wartete der App-Bau noch, Ergebnis offen.
-Abgebrochen, App-Bau nie begonnen, also keine Baufehler daraus: 52218376770, 52218374928. Prüf-Arbeitsbäume entfernt.
+**Stand:** Zweig `claude/schwangerschaft-leitbild`, Commit `7beaaba93d23b9503bcee2040a11036b568080b3` (28.12.2026).
+**Prüflauf:** Zweig `claude/pruef-bauchgefuehl3`, Commit `21d9dee9c6017fc4e5e71c76fbe27341b68f702c`: CI **52271784820**, voller Fotosatz **52271783612**. Bei der Übergabe wartete der App-Bau noch, Ergebnis offen.
+Abgebrochen, App-Bau nie begonnen, also keine Baufehler daraus: 52218376770, 52218374928 und zwei eigene überholte (52264490598, 52264489785). Prüf-Arbeitsbäume entfernt.
 
-**Hier geprüft (Linux, ohne Oberfläche):** 114 Tests der Logik, 0 Fehler, vollständiger Lauf. Dienst: 98 Tests, 0 Fehler. Übersetzungen OK. Läufe, die die Zeitgrenze oder das Nutzungslimit traf, habe ich wiederholt; alle Zahlen unten stammen aus vollständigen Läufen.
+**Hier geprüft (Linux, ohne Oberfläche):** 114 Tests der Logik, 0 Fehler, vollständiger Lauf. Dienst: 98 Tests, 0 Fehler. Übersetzungen OK. Läufe, die die Zeitgrenze oder das Nutzungslimit traf, habe ich wiederholt; alle Zahlen unten stammen aus vollständigen Läufen. Die Listen wurden kurz vor der letzten kleinen Korrektur (Mousse) gemessen.
 
 ## Je Punkt
 
@@ -18,7 +18,7 @@ Abgebrochen, App-Bau nie begonnen, also keine Baufehler daraus: 52218376770, 522
 | K17 | Mascarpone mit Löffelbiskuit (oder Kaffee und Kakao) fragt nach rohem Ei, auch als „Dessert im Glas“. | `testMascarponeWithSpongeFingersAsksForTheEgg` |
 
 **Gegenprobe:** U5 und K13 bis K17 einzeln zurückgenommen (7 Fälle), jedes Mal schlug der passende Test an.
-**Endungs-Test mit allen Kombinationen:** lief bei der Übergabe noch, bis dahin ohne Fehler. Die Auswahl (jede dreizehnte) ist vollständig ohne Fehler durch.
+**Endungs-Test mit allen Kombinationen:** einmal vollständig gelaufen. Er fand eine echte Lücke, eine zu weite Ausnahme bei „Mousse…“ (Mousseröllchen, Mousseriegel ergaben „Passt“). Behoben und als Test aufgenommen; danach lief der normale Umfang (jede dreizehnte Kombination) vollständig ohne Fehler, der große nicht noch einmal.
 
 **Übernommen:** `c9bbd5ca4` (Antworten auf Niederländisch und Polnisch). **Nicht übernommen:** `b2a1e7da4` und `e8c1ea99c`, weil die App die Essstörungs-Hilfe des Kerns nicht zeigt (`showsEatingDisorderHelp: false`).
 
