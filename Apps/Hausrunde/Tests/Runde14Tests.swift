@@ -137,6 +137,22 @@ final class Runde14Tests: XCTestCase {
             }
         }
     }
+
+    /// Der Strich von „Bestzeit“ kreuzt den letzten Lauf an einer grauen Stelle, sonst hieße das grüne oder rote Stück darunter scheinbar „Bestzeit“.
+    func testBestzeitStehtNichtAnEinemFarbigenStueck() throws {
+        let lake = RouteBook.shape(of: DemoData.timed(DemoData.loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312))
+        let kms: [RouteVerdict] = [.slower, .faster, .even, .even, .slower, .slower, .faster, .even]
+        let marks = RouteBook.verdicts(kms, along: lake, reversed: false, scale: 1, every: 1000)
+        let most = RouteBook.verdicts(kms.indices.map { $0 == 5 }, along: lake, reversed: false, scale: 1, every: 1000)
+        for size in [CGSize(width: 370, height: 300), CGSize(width: 370, height: 240), CGSize(width: 343, height: 200), CGSize(width: 288, height: 170)] {
+            let picture = RingPicture.make(shape: lake, size: size, count: 6, best: 4, style: .saved, verdicts: marks, most: most)
+            let place = try XCTUnwrap(picture.bestPlace(CGSize(width: 53, height: 19), beside: picture.markBox(CGSize(width: 40, height: 25))), "\(size)")
+            func away(_ part: RingPicture.Part) -> CGFloat {
+                part.points.map { p in (0...12).map { hypot(place.foot.x + (place.edge.x - place.foot.x) * CGFloat($0) / 12 - p.x, place.foot.y + (place.edge.y - place.foot.y) * CGFloat($0) / 12 - p.y) }.min() ?? 99 }.min() ?? 99
+            }
+            XCTAssertGreaterThan(picture.parts.filter { $0.verdict != .even }.map(away).min() ?? 99, 4, "\(size)")
+        }
+    }
     // ENDE BILD
 
     /// Schwarz bleibt der Strecke: „gleich“ ist auf dem Ring grau, und alle drei Wertungen haben verschiedene Farben.

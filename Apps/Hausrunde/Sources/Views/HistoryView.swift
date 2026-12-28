@@ -192,7 +192,8 @@ struct HistoryView: View {
                     Text(verbatim: Self.kind(a, way: isBelow ? way : nil)).font(S.text(13)).foregroundStyle(S.sub)
                 }
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                if !large { Spacer(minLength: 0) }
+                // Der Name bekommt allen Platz, der frei ist; ein Abstandhalter daneben nähme ihm die Hälfte.
+                .frame(maxWidth: large ? nil : .infinity, alignment: .leading)
                 if !isBelow { Text(way).font(S.num(17)).foregroundStyle(S.ink).lineLimit(1).fixedSize() }
                 Text(RouteMath.durationText(a.moving)).font(S.num(17, bold: false)).foregroundStyle(S.ink)
                     .lineLimit(1).fixedSize().frame(minWidth: large ? nil : 48, alignment: large ? .leading : .trailing)
