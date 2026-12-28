@@ -1261,3 +1261,58 @@ Das Modell stört viel öfter als der Alltag; die Zahlen vergleichen die Stände
 - **Lauf:** CI 52163255593 selbst gelesen: grün, 204 Tests, 0 Fehler, `TEST SUCCEEDED`. App-Ordner (`27855b902`) und `Packages` (`c7631cc2e`) des gebauten Stands `d1e4fcf26` gleichen `3d287cbf9` genau; abweichend sind nur vier Lauf-Dateien (`.github`, `scripts`). Kern-Tests übersprungen, Kern unverändert. Tempo unter Linux: 500 Flüge, Start und Logbuch je rund 1 ms; auf einem iPhone nicht gemessen.
 - **Wartet auf Fotos (Lauf 52169958691, noch in der Warteschlange):** 104 „Anschluss weg“ trotz Ersatz, 105 zweiter Umweg-Flug annulliert, 106 Ersatz ab München mit OS 87 darunter, 107 Logbuch mit „Mitflug angeben“, 108 Flugseite mit „Mit LH 400 geflogen“. Dort auch zu sehen: ob „Mitflug angeben“ in langen Sprachen und bei größter Schrift passt; dafür gibt es bisher kein eigenes Foto.
 - **Nicht prüfbar:** Bedienung, VoiceOver, Kauf, Kamera, Mitteilungen am iPhone. **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen.
+
+# Startbahn – 28.12., Funktion nach Lauf 17
+Avinota, `6f7595e9c` gegen `3d287cbf9` (Lauf 16) · Pfade ab `Apps/Startbahn/`, S = `Sources/`, V = `Sources/Views/`. Die echten Regeldateien beider Stände liefen unter Linux (Swift 6.0.3, SwiftData-Markierung entfernt) mit eigenen festen Reisen, dem Vergleichsmodell aus Lauf 16 und einer neuen Geldprobe. Oberfläche am Quelltext gelesen, nichts bedient. Uhrzeiten sind Wiener Zeit.
+
+**Urteil: NICHT BESTANDEN, nur wegen Y1 (mittel, Geld).** X1 bis X6 sind behoben, gewöhnliche Reisen sind unverändert. Y1 ist alt und das Spiegelbild von X2: Diesmal nimmt „Rechte“ den Flug von **gestern** als Ersatz und nennt nur die Hälfte. Die Regel aus `REISEREGEL.md` gilt also noch nicht überall. Außerdem steht der Mac-Bau aus.
+
+## X1 bis X6
+| Punkt | Ergebnis | Eigene Reisen |
+|---|---|---|
+| X1 Rückflug im Ersatzweg | bestanden | München–Heathrow aus, Ersatz nach Gatwick oder Stansted, weiter nach Edinburgh, am nächsten Tag zurück; ebenso New York mit kurzer Rückkehr: alle vier Flüge, Erinnerungen und Logbuch richtig. Rest: Y5 |
+| X2 Flug von morgen | bestanden, wenn beide Reisen schon eingetragen sind | 30 Minuten bis 5 Stunden Verspätung, Rückweg mit Umstieg und direkt: nichts verknüpft, statt 250 € die Frage „Mitgeflogen?“. Reste: Y2, Y3 |
+| X3 Rückweg verpasst | bestanden | Anschluss abends weg, neuer am selben Abend oder nächsten Morgen; beide Anschlüsse am selben Tag weg; Rückflug aus und Ersatz zu spät: Start, Plätze, Logbuch richtig |
+| X4 Newark statt JFK | bestanden | mit Rückreise ab Newark: während des Flugs steht der neue Flug da |
+| X5 Nachbarflughafen zu spät | bestanden | Stuttgart statt Frankfurt; Köln an 8:00: Anschluss 9:00 sicher weg, 9:36 Frage, ab 10:12 zählt er |
+| X6 „gefährdet“ im Flug | Regel bestanden, Zeile nur gelesen | S`FlightData.swift:133`, V`FlightDetailView.swift:115`. Kein Übersetzungsfehler zu sehen |
+
+## Mittel
+- **Y1 (alt): Fällt heute ein Flug aus, den man gestern schon einmal flog, nennt „Rechte“ sofort die Hälfte, gerechnet mit dem Flug von gestern.** Ablauf: gestern Wien–Frankfurt und zurück, heute dasselbe. Der Flug um 7:00 fällt aus (am selben Tag erfahren, Grund Airline). Man antwortet auf „Gab es einen Ersatzflug?“ mit „Ja, ich trage die Ankunft ein“. Das Blatt für die Ankunft öffnet sich **nicht**, stattdessen steht da „125 €, halbiert (Ersatz kam bald an)“. Kam man fünf Stunden später an, stehen 250 € zu. Der Fall enthält den Flug von gestern, und dessen Seite nennt auch 125 €. Ebenso beim Rückflug, bei „nicht mitgenommen“, und wenn der Ersatz nach Köln ging und eingetragen ist. Wien–Madrid: 200 statt 400 €, Frankfurt–New York: 300 statt 600 €.
+  **Richtig ist es**, wenn der Ersatz auf derselben Strecke eingetragen ist, wenn man die Ankunft selbst über „Ändern“ einträgt (dann 250 €) oder wenn die Reise einen Umstieg hat (dann fragt die App).
+  **Wie oft:** nur bei derselben Strecke an zwei Tagen hintereinander (Pendler, Messe), dort aber bei jedem Ausfall mit Ersatz auf dem normalen Weg der App, sogar ohne Umstieg. So häufig wie X2. Mittel, weil ein berechtigter Betrag still halbiert wird. **Ursache:** `Plan.replacement` (S`Reise.swift`) sucht zwei Tage vor **und** nach dem Ausfall; `Plan.startsAnew` prüft nur Flüge danach. S`Faelle.swift:270-281` übernimmt das ungeprüft. `Journey.returned` kennt den Fall davor schon, darum stimmt der Start. Weil damit eine Ankunft „bekannt“ ist (minus 24 Stunden), öffnet V`RightsView.swift:604` das Blatt nicht. **Lösung:** in `standIn` und `detour` keinen früheren Flug nehmen, wenn man danach und vor dem Ausfall wieder am Abflugort ankam, oder wenn er lange vorher landete. Nachgerechnet: überall die Frage statt des Betrags, 71 Tests grün, in der Geldprobe kein fremder Flug mehr. Achtung bei der Grenze: Mit zwölf Stunden wird auch ein echter Ersatz vom Vorabend (17:00 statt 7:00) zur Frage; die Rückkehr zuerst prüfen und die Grenze etwas weiter ziehen. **Test:** Reise oben, `rerouted = true`: Betrag 0, `input.arrivalDelayMinutes == nil`, Fall ohne den Flug von gestern; mit Ankunft fünf Stunden später 250 €; Ersatz vom Vorabend bleibt Teil des Falls.
+
+## Klein
+| ID | Ablauf und Beleg | Lösung | Test |
+|---|---|---|---|
+| Y2 (Rest von X2) | Erst die Verspätung von heute eintragen (45 Minuten, Umstieg knapp geschafft), **danach** die Reise von morgen, und davon den Anschlussflug zuerst oder nur ihn: Er gilt als neuer Anschluss von heute, „Rechte“ nennt 250 €. In der richtigen Reihenfolge stimmt es. Es löst sich, sobald man an einem der Flüge etwas ändert oder die Ankunft über „Ändern“ einträgt. `lostFlight` ohne `known` kennt den Kalendertag nicht, obwohl Regel 7 ihn nennt. Klein, weil ein einzelner Flug am nächsten Tag meist wirklich der neue ist | nach jedem Eintragen `relink` aufrufen (V`AddFlightView.swift:315`); bei knappem Umstieg und anderem Tag nur fragen | Verspätung, dann Anschluss von morgen, dann Zubringer von morgen: `replacedBy == nil` |
+| Y3 (Rest von X2) | Zubringer heute aus, „Mitgeflogen: Nein“ beim Anschluss, Rückflug heute **direkt** (Hamburg–Wien), morgen dieselbe Reise: Der Anschluss wird mit dem von morgen verknüpft, nach der Antwort zum Aufenthalt 250 € mit dessen Ankunft. `startsAnew` lässt bei ausgefallenem Zubringer nur einen Flug vom Ziel zum Abflugort gelten, nicht den direkten Heimflug. Vier Bedingungen zugleich, und bei Ausfall am selben Tag ist der Betrag meist trotzdem richtig | jeder Abflug vom Ziel, den man antrat, beweist die Ankunft dort | `answerFlew(false)`: `replacedBy == nil` |
+| Y4 (neu) | Tagesreise ganz ausgefallen (hin **und** zurück), beides auf morgen verschoben und eingetragen, „Ersatzflug: Ja“: Bisher standen 250 € da, jetzt fragt die App noch einmal nach Ersatz oder Ankunft. Trägt man die Ankunft ein, stimmt der Betrag. `startsAnew` zählt auch einen ausgefallenen Rückflug als Rückkehr, gegen den eigenen Satz „Fiel der Flug dazwischen aus, ist man noch dort“ | ausgefallene und verpasste Flüge in `startsAnew` nicht als Rückkehr zählen | beide aus, beide morgen: Fall = Ausfall und Flug von morgen, 250 € |
+| Y5 (alt) | Wien–Paris CDG aus, Ersatz nach Orly, weiter nach Nizza und abends über Orly zurück: Der Start springt zum letzten Flug, zwei Flüge ohne Erinnerung. `Plan.ways` hält Orly für das „spätere Ziel“. Braucht Hin- und Rückweg über zwei Flughäfen derselben Stadt | ein späteres Ziel nur, wenn es weiter weg liegt als das erste | Start um 11:00 = Flug nach Nizza |
+
+## Die eine Regel gegen den Quelltext
+Sie gilt bei Anschluss weg, Umstieg zu kurz, Verknüpfen, „Mitgeflogen“, „gefährdet“ und in `Journey`. **Sie gilt nicht:** rückwärts bei „Rechte“ (Y1); beim Eintragen ohne Kalendertag (Y2); für ausgefallene Rückflüge (Y4); und in der zweiten Schleife von `Instead` (S`Faelle.swift:255-267`, Ersatz kam nach dem Anschluss an): Dort zählt ein Flug derselben Strecke bis zu zwei Tage später ohne Prüfung, auch nach einem Flug vom Ziel zurück. Der Betrag stimmte in allen gerechneten Reisen, nur der falsche Flug steht im Fall; klein, mit Y1 beheben. `undecided`, `doubted` und `landing` fragen die Regel ebenfalls nicht, lösen aber nur Fragen aus. Der Satz „bei Rechte überall dort, wo die App selbst einen Ersatz sucht“ stimmt darum noch nicht.
+
+## Reste des Bauers, eingeordnet
+- **Drei lange Störungsketten im Logbuch (Nr. 1719, 3389, 6197):** klein. Vier und mehr Störungen hintereinander, änderbar, ohne Geld.
+- **Wien–Graz aus, Ersatz nach Klagenfurt:** klein. Bis zur geplanten Ankunft steht der ausgefallene Flug da, danach der neue; mit „Ersatzflug: Ja“ sofort der neue. Erinnerung, Plätze und Logbuch stimmen durchgehend. Keine falsche Aussage.
+- **Mehr Fragen nach Bahnfahrten:** kein Mangel. In meiner Stichprobe 285 statt 113 von 40.598 stark gestörten Reisen, dafür 62 statt 787 falsche Logbuch-Einträge. Die Frage kommt nur nach einem Ausfall ohne eingetragenen Ersatz und ist mit einem Tippen beantwortet.
+
+## Zahlen
+| 40.598 Reisen (Startzahl 23), betroffen | Lauf 16 | Lauf 17 |
+|---|---|---|
+| Start falsch im Flug / am Boden | 550 / 847 | 50 / 124 |
+| Erinnerung fremd / fehlt | 1.259 / 52 | 478 / 7 |
+| Logbuch zu viel / fehlt | 787 / 84 | 62 / 25 |
+| Plätze falsch, ohne Zug / mit Zug | 1.231 / 1.050 | 116 / 938 |
+
+- **Gewöhnliche Reisen:** 17.931 ohne Störung Zeichen für Zeichen gleich, auch bei „Rechte“. Nur verspätet: 387 von 15.278 anders, alle mit verpasstem Anschluss.
+- **Geldprobe (neu):** 13.529 gestörte Reisen, alle Fragen der App wahrheitsgemäß beantwortet, Betrag mit der wirklichen Ankunft verglichen. Kein berechtigter Betrag fiel gegenüber Lauf 16 weg, neu zu hoch ist keiner. Beträge mit einem Flug aus einer fremden Reise: 23 → 15 Fälle, mit der Lösung zu Y1 keiner. Die übrigen Abweichungen kommen vom Vergleich: Ersatz flog mehr als eine Stunde früher ab (dann steht die Hälfte zu), der Ersatz war selbst drei Stunden zu spät, oder der Flug ging wegen einer anderen Reise verloren.
+- **„Kein Betrag geändert“ (Bericht des Bauers) stimmt am Ende der Fragen, nicht davor:** In 28 meiner Zwischenstände wird aus einem Betrag erst eine Frage, in 10 umgekehrt.
+
+## Tests, Sprachen, Lauf
+- 204 → 225 Tests (21 neu in `Tests/Runde17Tests.swift`), keiner entfernt. Einzige geänderte alte Zeile (`Runde16Tests.swift:47`) ist strenger. Unter Linux 71 Tests der Runden 13 bis 17 und des Modells grün; am alten Stand sind 19 der 21 neuen rot, wie berichtet. Y1 deckt kein Test ab.
+- `check_strings.py`: Übersetzungen OK, keine neuen Texte. `C617.1` vorhanden. Kern unverändert.
+- **CI 52194586572 (`4e6f45eb7`, App-Ordner und Kern gleich `6f7595e9c`): noch kein Ergebnis.** Übersetzungen und Proxy grün, der App-Bau wartet auf einen Mac. Bis dahin ist die Übersetzung für das iPhone nicht belegt.
+- **Wartet auf Fotos:** Lauf 52194585496 in der Warteschlange; 104 bis 108 und die Zeile „Mit … geflogen“ während des Flugs.
+- **Nicht prüfbar:** Bedienung, VoiceOver, Kauf, Kamera, Mitteilungen am iPhone. **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen.
