@@ -615,3 +615,5 @@
 "water.fixed.undo" = "Angabe zurücknehmen";
 "cc.change.question" = "Frage: „%@“ Deine Antwort: „%@“.";
 "cc.water.counts" = "Deine Antwort „%@“ spricht für Wasser aus dem Bau. War sie falsch, tippe die richtige an.";
+"scan.more" = "Nah- und Raumfoto dazu";
+"scan.single" = "Nur ein Foto";

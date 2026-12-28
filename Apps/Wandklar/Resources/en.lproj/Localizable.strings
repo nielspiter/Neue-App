@@ -615,3 +615,5 @@
 "water.fixed.undo" = "Undo this statement";
 "cc.change.question" = "Question: “%@” Your answer: “%@”.";
 "cc.water.counts" = "Your answer “%@” points to water from the building. If it was wrong, tap the right one.";
+"scan.more" = "Add close-up and room photo";
+"scan.single" = "Just one photo";

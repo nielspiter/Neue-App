@@ -615,3 +615,5 @@
 "water.fixed.undo" = "Annuler cette indication";
 "cc.change.question" = "Question : « %@ » Votre réponse : « %@ ».";
 "cc.water.counts" = "Votre réponse « %@ » fait penser à de l'eau venant du bâtiment. Si elle était fausse, touchez la bonne.";
+"scan.more" = "Ajouter gros plan et vue d'ensemble";
+"scan.single" = "Une seule photo";

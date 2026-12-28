@@ -615,3 +615,5 @@
 "water.fixed.undo" = "Anular esta indicação";
 "cc.change.question" = "Pergunta: «%@» A sua resposta: «%@».";
 "cc.water.counts" = "A sua resposta «%@» aponta para água vinda do edifício. Se estava errada, toque na correta.";
+"scan.more" = "Juntar grande plano e vista geral";
+"scan.single" = "Só uma foto";

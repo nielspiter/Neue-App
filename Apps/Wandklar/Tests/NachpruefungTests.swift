@@ -278,6 +278,26 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertTrue(AppRecipe.scanConfig(spot: nil, isFollowUp: true).isFreeOfCharge)
     }
 
+    // MARK: Funktion FM1: ein Foto führt direkt zum Befund, Nah- und Raumfoto sind vorher wählbar
+
+    func testFirstPhotoIsRatedRightAway() {
+        for config in [AppRecipe.scanConfig(spot: nil, onMorePhotos: {}), AppRecipe.scanConfig(spot: nil, isFollowUp: true, onMorePhotos: {})] {
+            XCTAssertTrue(config.autoAnalyzeAfterFirstShot, "Kein zusätzlicher Tipp „Auswerten“")
+            XCTAssertTrue(config.checksPhotoQuality, "Ein unscharfes Foto wird abgefangen, bevor es etwas kostet")
+            XCTAssertEqual(config.alternateEntries.map(\.title), [T("scan.more")])
+        }
+    }
+
+    func testCloseUpAndRoomPhotoStayPossible() {
+        var tapped = 0
+        AppRecipe.scanConfig(spot: nil, onMorePhotos: { tapped += 1 }).alternateEntries.first?.action()
+        XCTAssertEqual(tapped, 1)
+        let more = AppRecipe.scanConfig(spot: nil, morePhotos: true, onMorePhotos: {})
+        XCTAssertFalse(more.autoAnalyzeAfterFirstShot)
+        XCTAssertEqual(more.extraShots.count, 2)
+        XCTAssertEqual(more.alternateEntries.map(\.title), [T("scan.single")])
+    }
+
     // MARK: N8 Rückfrage
 
     func testBlockedSpotDoesNotSuggestRemoval() throws {

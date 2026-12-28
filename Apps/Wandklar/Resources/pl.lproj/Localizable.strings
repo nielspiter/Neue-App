@@ -615,3 +615,5 @@
 "water.fixed.undo" = "Cofnij tę informację";
 "cc.change.question" = "Pytanie: „%@” Twoja odpowiedź: „%@”.";
 "cc.water.counts" = "Twoja odpowiedź „%@” wskazuje na wodę z budynku. Jeśli była błędna, dotknij właściwej.";
+"scan.more" = "Dodaj zbliżenie i widok ogólny";
+"scan.single" = "Tylko jedno zdjęcie";

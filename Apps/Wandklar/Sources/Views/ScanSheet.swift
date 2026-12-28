@@ -24,10 +24,13 @@ struct ScanSheet: View {
     let onClose: () -> Void
     /// Kringel und Messung der laufenden Prüfung: überstehen eine Rückfrage, nicht aber ein neues Foto.
     @State private var draft = FindingDraft()
+    /// Vor dem Auslösen gewählt: Nahaufnahme und Überblick dazu.
+    @State private var morePhotos = false
 
     var body: some View {
         ScanFlowView<MoldAnalysis, AnyView>(
-            config: AppRecipe.scanConfig(spot: request.target, room: request.room, note: draft.note),
+            config: AppRecipe.scanConfig(spot: request.target, room: request.room, note: draft.note,
+                                         morePhotos: morePhotos, onMorePhotos: { morePhotos.toggle() }),
             presetImages: request.photo.map { [$0] } ?? [],
             // Nachkontrollen sind über `isFreeOfCharge` in der ScanFlowConfig frei (siehe Recipe.scanConfig).
             countsAsScan: { $0.isUsable },
@@ -85,10 +88,13 @@ struct FollowUpSheet: View {
     let onSaved: (Spot) -> Void
     let onClose: () -> Void
     @State private var draft = FindingDraft()
+    /// Vor dem Auslösen gewählt: Nahaufnahme und Überblick dazu.
+    @State private var morePhotos = false
 
     var body: some View {
         ScanFlowView<MoldAnalysis, AnyView>(
-            config: AppRecipe.scanConfig(spot: target, room: room, isFollowUp: true, note: draft.note),
+            config: AppRecipe.scanConfig(spot: target, room: room, isFollowUp: true, note: draft.note,
+                                         morePhotos: morePhotos, onMorePhotos: { morePhotos.toggle() }),
             countsAsScan: { $0.isUsable },
             onFailure: { failure in
                 guard failure.reason != .analysis(.notConfigured) else { return }

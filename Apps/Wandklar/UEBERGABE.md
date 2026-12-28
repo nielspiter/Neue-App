@@ -4,6 +4,11 @@ Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: �
 Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
+## Funktion (28.12.2026)
+
+- FM1: Das erste Foto wird sofort ausgewertet (6 statt 7 Tipper beim Erststart, danach 2 statt 3; am Quelltext gezählt). „Nah- und Raumfoto dazu“ steht unter dem
+  Auslöser und schaltet auf bis zu drei Fotos um (`AppRecipe.scanConfig(morePhotos:)`). Unscharf, unbrauchbar und Folgefoto kosten weiter nichts.
+
 ## Stand 28.12.2026 (Mängel der Nachprüfung vom 27.12.)
 
 - Eine Entscheidungsstelle zum Selbst-Entfernen: `Sources/RemovalDecision.swift`. Alle Ansichten und die Rückfrage lesen nur sie.

@@ -99,7 +99,11 @@ enum AppRecipe {
     ///   - room: beim ersten Start vorher gewählter Raum (nur ohne `spot`); geht wie bei Kontrollfotos als `room` mit.
     ///   - isFollowUp: Foto, um das die Auswertung selbst gebeten hat: Es kostet nichts und führt nie auf die Bezahlseite.
     ///   - note: Entscheidung der App, die bei einer Rückfrage mitgeht.
-    static func scanConfig(spot: Spot?, room presetRoom: Room? = nil, isFollowUp: Bool = false, note: AskNote? = nil) -> ScanFlowConfig {
+    ///   - morePhotos: vor dem Auslösen gewählt: Nahaufnahme und Überblick dazu. Sonst wird gleich das erste Foto ausgewertet; ein
+    ///     unscharfes fängt die Foto-Prüfung ab, ein unbrauchbares zählt nicht, und ein erbetenes Folgefoto ist frei.
+    ///   - onMorePhotos: schaltet um, als sichtbare Zeile unter dem Auslöser. `nil` = keine Zeile.
+    static func scanConfig(spot: Spot?, room presetRoom: Room? = nil, isFollowUp: Bool = false, note: AskNote? = nil,
+                           morePhotos: Bool = false, onMorePhotos: (() -> Void)? = nil) -> ScanFlowConfig {
         let room = spot?.room ?? presetRoom
         return ScanFlowConfig(
             title: spot == nil ? T("scan.title") : T("scan.title.recheck"),
@@ -115,6 +119,8 @@ enum AppRecipe {
             isFreeOfCharge: isFollowUp || spot?.latestAnalysis != nil,
             // Das letzte Foto der Stelle liegt halb durchscheinend über der Kamera: gleicher Abstand, gleicher Winkel.
             referenceImages: isFollowUp ? [] : (spot?.latest?.photo).flatMap(UIImage.init(data:)).map { [$0] } ?? [],
+            autoAnalyzeAfterFirstShot: !morePhotos,
+            alternateEntries: onMorePhotos.map { [AlternateEntry(title: morePhotos ? T("scan.single") : T("scan.more"), action: $0)] } ?? [],
             context: {
                 var values = AppRecipe.context(answers: OnboardingStore.load())
                 if let room { values["room"] = room.aiName }

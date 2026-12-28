@@ -615,3 +615,5 @@
 "water.fixed.undo" = "Deze opgave terugnemen";
 "cc.change.question" = "Vraag: \"%@\" Je antwoord: \"%@\".";
 "cc.water.counts" = "Je antwoord \"%@\" wijst op water uit het gebouw. Klopte het niet, tik dan het juiste antwoord aan.";
+"scan.more" = "Close-up en overzicht erbij";
+"scan.single" = "Slechts één foto";
