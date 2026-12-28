@@ -41,6 +41,20 @@ actor PdfPages {
         return autoreleasepool { Self.render(page, maxSide: maxSide) }
     }
 
+    /// Alle gewählten Seiten in dieser Reihenfolge. Bricht zwischen den Seiten ab, sobald die Aufgabe abgebrochen ist; lässt nie still
+    /// eine Seite weg.
+    func images(_ wanted: [Int]) async throws -> [UIImage] {
+        var result: [UIImage] = []
+        for index in wanted {
+            try Task.checkCancellation()
+            guard let page = image(index) else { throw Failure.unreadable }
+            result.append(page)
+            await Task.yield()
+        }
+        try Task.checkCancellation()
+        return result
+    }
+
     /// Mit Drehung, Zuschnitt und allen Anmerkungen: Was jemand im PDF mit einem Balken überdeckt hat, bleibt überdeckt.
     private static func render(_ page: PDFPage, maxSide: CGFloat) -> UIImage? {
         // `thumbnail` rechnet je nach Gerät in Punkten oder Pixeln: an einem kleinen Bild messen, damit das große die gewünschte Pixelzahl hat.

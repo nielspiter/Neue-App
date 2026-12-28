@@ -83,27 +83,13 @@ struct RootView: View {
                 showFiles = true
             }
         }) { [pdfImages] in
-            ScanFlowView<StudyAnalysis, AnyView>(
-                config: AppRecipe.scanConfig(fromPDF: !pdfImages.isEmpty, onPDF: {
-                    wantsPDF = true
-                    showScan = false
-                }),
-                presetImages: pdfImages,
-                countsAsScan: { $0.isUsable },
-                rejection: { analysis in
-                    analysis.refusalKey.map { ScanRejection(title: T("refusal.title"), tip: T($0)) }
-                },
-                onClose: { showScan = false }
-            ) { scan in
-                AnyView(ResultView(
-                    images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
-                    onDone: { saved in
-                        if saved { tab = "learn"; core.notePositiveMoment() }
-                        scan.close()
-                    }
-                ))
-            }
+            ScriptScanView(pdfImages: pdfImages, onPDF: {
+                wantsPDF = true
+                showScan = false
+            }, onSaved: {
+                tab = "learn"
+                core.notePositiveMoment()
+            }, onClose: { showScan = false })
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -166,6 +152,50 @@ struct RootView: View {
     private func syncReminder() {
         let dues = allCards().map { $0.dueStart() }
         Task { await LearnReminder.sync(dues) }
+    }
+}
+
+/// Foto-Ablauf, mit der Kamera oder mit fertigen PDF-Seiten.
+struct ScriptScanView: View {
+    let pdfImages: [UIImage]
+    let onPDF: () -> Void
+    let onSaved: () -> Void
+    let onClose: () -> Void
+    @Environment(CoreServices.self) private var core
+    /// Der Kern hat die PDF-Seiten übernommen. Was danach kommt („Neu aufnehmen“), stammt aus der Kamera.
+    @State private var pagesTaken = false
+
+    /// Nur die PDF-Seiten selbst überspringen die Prüfung auf Unschärfe und Dunkelheit, Kamerafotos nie.
+    nonisolated static func isPDF(_ pdfImages: [UIImage], pagesTaken: Bool) -> Bool { !pdfImages.isEmpty && !pagesTaken }
+
+    /// Der Kern übernimmt vorgegebene Bilder, sobald Zustimmung und Zugang da sind.
+    private var takesPages: Bool { !pdfImages.isEmpty && core.hasAIConsent && core.gate.canScan }
+
+    var body: some View {
+        ScanFlowView<StudyAnalysis, AnyView>(
+            config: AppRecipe.scanConfig(fromPDF: Self.isPDF(pdfImages, pagesTaken: pagesTaken), onPDF: onPDF),
+            presetImages: pdfImages,
+            countsAsScan: { $0.isUsable },
+            rejection: { analysis in
+                analysis.refusalKey.map { ScanRejection(title: T("refusal.title"), tip: T($0)) }
+            },
+            onClose: onClose
+        ) { scan in
+            AnyView(ResultView(
+                images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
+                onRetake: scan.retake,
+                onDone: { saved in
+                    if saved { onSaved() }
+                    scan.close()
+                }
+            ))
+        }
+        .task(id: takesPages) {
+            guard takesPages, !pagesTaken else { return }
+            // Die Übernahme geschieht im selben Durchgang wie das Erscheinen oder die Zustimmung; ein Foto braucht länger als diese Pause.
+            do { try await Task.sleep(nanoseconds: 300_000_000) } catch { return }
+            pagesTaken = true
+        }
     }
 }
 

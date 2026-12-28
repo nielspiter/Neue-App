@@ -103,6 +103,42 @@ final class PdfPagesTests: XCTestCase {
         XCTAssertThrowsError(try PdfPages(data: Data(contentsOf: url))) { XCTAssertEqual($0 as? PdfPages.Failure, .locked) }
     }
 
+    /// „Abbrechen“ während des Umwandelns: Es kommen keine Seiten mehr an. Ohne Abbruch kommen alle, eine fehlende ist ein Fehler.
+    func testCancelStopsTheConversion() async throws {
+        let pages = try PdfPages(data: pdf(["Eins", "Zwei", "Drei", "Vier"]))
+        let work = Task { () throws -> Int in
+            // Wartet bis zum Abbruch, damit er sicher vor der ersten Seite kommt.
+            while !Task.isCancelled { await Task.yield() }
+            return try await pages.images([0, 1, 2, 3]).count
+        }
+        work.cancel()
+        do {
+            let count = try await work.value
+            XCTFail("\(count) Seiten trotz Abbruch")
+        } catch {
+            XCTAssertTrue(error is CancellationError)
+        }
+
+        let all = try await pages.images([1, 3])
+        XCTAssertEqual(all.count, 2)
+        do {
+            _ = try await pages.images([0, 9])
+            XCTFail("fehlende Seite still weggelassen")
+        } catch {
+            XCTAssertEqual(error as? PdfPages.Failure, .unreadable)
+        }
+    }
+
+    /// „Neu aufnehmen“ nach einem PDF öffnet die Kamera: Diese Fotos werden wieder auf Unschärfe und Dunkelheit geprüft.
+    func testCameraPhotoAfterAPDFIsChecked() {
+        let page = UIImage()
+        XCTAssertTrue(ScriptScanView.isPDF([page], pagesTaken: false))
+        XCTAssertFalse(ScriptScanView.isPDF([page], pagesTaken: true))
+        XCTAssertFalse(ScriptScanView.isPDF([], pagesTaken: false))
+        XCTAssertFalse(AppRecipe.scanConfig(fromPDF: ScriptScanView.isPDF([page], pagesTaken: false)).checksPhotoQuality)
+        XCTAssertTrue(AppRecipe.scanConfig(fromPDF: ScriptScanView.isPDF([page], pagesTaken: true)).checksPhotoQuality)
+    }
+
     func testSelectionTogglesOff() {
         var selection = PdfSelection()
         selection.toggle(3)

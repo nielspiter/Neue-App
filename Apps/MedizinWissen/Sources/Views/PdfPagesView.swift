@@ -16,6 +16,8 @@ struct PdfPagesView: View {
     @State private var selection = PdfSelection()
     @State private var isRendering = false
     @State private var failed = false
+    /// Läuft gerade die Umwandlung? „Abbrechen“ und Wegwischen beenden sie.
+    @State private var work: Task<Void, Never>?
 
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 18, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2)
@@ -53,8 +55,16 @@ struct PdfPagesView: View {
             }
             .navigationTitle(T("pdf.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: onCancel) } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) {
+                        work?.cancel()
+                        onCancel()
+                    }
+                }
+            }
         }
+        .onDisappear { work?.cancel() }
     }
 
     private func finish() {
@@ -62,18 +72,19 @@ struct PdfPagesView: View {
         isRendering = true
         failed = false
         let wanted = selection.pages
-        Task { @MainActor in
-            var images: [UIImage] = []
-            for index in wanted {
-                if let image = await pages.image(index) { images.append(image) }
-            }
-            isRendering = false
-            // Nie still eine Seite weglassen.
-            guard images.count == wanted.count else {
+        work = Task { @MainActor in
+            do {
+                let images = try await pages.images(wanted)
+                // Zwischen dem letzten Bild und hier kann noch „Abbrechen“ gekommen sein.
+                try Task.checkCancellation()
+                isRendering = false
+                onDone(images)
+            } catch is CancellationError {
+                isRendering = false
+            } catch {
+                isRendering = false
                 failed = true
-                return
             }
-            onDone(images)
         }
     }
 }
