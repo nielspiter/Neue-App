@@ -140,7 +140,7 @@ final class BackupTests: XCTestCase {
         source.insert(ReplacedMeal(meal: Meal(date: day, name: "Ersetzt", kcal: 300, protein: 10), summaryID: nil))
         // Eigene Berichtigung eines Strichcodes (2.12.2026): nur lokal, kommt mit der Sicherung mit.
         source.insert(ProductCorrection(barcode: "4000000000001", per100: Nutrients(kcal: 70, protein: 12, carbs: 4, fat: 0.5),
-                                        updated: day))
+                                        changedAt: day))
         // Paket P4: Bewegung, auch aus Apple Health übernommen.
         source.insert(ExerciseEntry(date: day, kind: .running, minutes: 40, intensity: .vigorous, kcal: 520,
                                     source: ExerciseEntry.healthSource, healthID: "W-1"))
@@ -191,6 +191,7 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<ReplacedMeal>()), 1)
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<ProductCorrection>()), 1)
         XCTAssertEqual(try target.fetch(FetchDescriptor<ProductCorrection>()).first?.kcal100, 70)
+        XCTAssertEqual(try target.fetch(FetchDescriptor<ProductCorrection>()).first?.changedAt, day)
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<ExerciseEntry>()), 1)
         XCTAssertEqual(try target.fetch(FetchDescriptor<ExerciseEntry>()).first?.healthID, "W-1")
 
