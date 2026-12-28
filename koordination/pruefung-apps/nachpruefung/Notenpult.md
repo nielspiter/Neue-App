@@ -820,3 +820,51 @@ CI 52135190809 selbst gelesen: grün, **207 Tests, 0 Fehler**, Proxy 97 von 97; 
 **Wartet auf Fotos (Lauf 52135385724):** Üben mit Schalter an und aus (15, 23c) und auf dem kleinen iPhone, ob „Schläge/Min.“ neben den Schalter passt; Taktzahl über dem Zeilenanfang, auch dunkel (17, 25b, p35); nicht erkannte Noten (31d, p22c, p36b); Stück mit Knopf (50); Liste ohne Foto (49, p48); Löschblatt, auch bei großer Schrift (64); Einrichtung (02, p20, p32); längste Sprachen.
 **Auf keinem Foto zu sehen:** N1 (das Beispiel hat 32 Takte), N3, Blätter mit Klammer am Zeilenanfang, Mikrofon-Hinweis anstelle der Treppe.
 **Nur am iPhone:** Ton, Mikrofon, Bluetooth, VoiceOver am Schalter, Rollen mit weichem Rand, Wegwischen des Löschblatts.
+
+# Notenpult – 28.12., Funktion nach Lauf 10
+Stand `33fefb761e297cea18baf867a5836942498db0ad` gegen `62ba6d1bd` (Lauf 9) · Pfade ab `Apps/Notenpult/Sources/`, V = `Views/`. Alle Änderungen und Tests gelesen; `PrintMap`, `SheetStaves`, `NoteRows` und `Models` mit dem echten Quelltext unter Linux gerechnet, alt und neu nebeneinander. Nichts am iPhone bedient, nichts gehört. Ohne Design-Noten.
+
+**Urteil: BESTANDEN, unter dem Vorbehalt, dass CI 52200245729 grün wird (beim Abschluss noch in der Warteschlange).** N1–N4 sind behoben, durch E1–E6 kein neuer Fehler gefunden, keine Funktion verloren. Zwei kleine Punkte bei Taktzahlen links vor der Zeile, beide älter als Lauf 10. Auflage bleibt: KI-Dienst mit dem Feld `bar_flow` vor oder mit der App veröffentlichen, vorher etwa 20 echte Blätter.
+
+## Punkte aus Lauf 9
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Schlüsselspitze reißt ab | **bestanden** | Beispielblatt mit neuen Zahlen (3 Schriften, 6 Größen, 3 Lagen, 4 Höhen; 6.048 Zeilen): Spitze bei der Zahl vorher 550-mal, jetzt nie. Mittig stehende Zahlen immer ganz. Beispielblatt selbst unverändert. `PrintMap.swift:244-318`, `testLongNumbersLeaveTheClefWhole` |
+| N2 verschachtelte Abschnitte | **bestanden** | `Models.swift`, `untangled`: 60.000 ordentliche Listen mit einem eingeschachtelten Abschnitt: keiner bleibt verschachtelt. 60.000 völlig wilde Listen: nie ein Takt verloren, auch nicht durch „−“. Nur bei wilden Listen mit drei und mehr Überschneidungen bleibt in jeder zehnten eine Verschachtelung; ohne Schaden, kein Mangel. `testNestedSectionsAreUntangled` |
+| N3 quer beide Hinweise | **bestanden** | V`PracticeLandscape.swift`, `restingText`, benutzt in V`PracticeView.swift:583-588`; `testLandscapeNamesBoth` |
+| N4 „Zu sehen: Takte 9–16“ | **bestanden** | `Models.swift:195-198`, hochkant mit „Takte markieren“, quer als Satz; erscheint in 60.000 Stücken genau dann, wenn andere Takte zu sehen sind. `testOtherBarsAreNamed` |
+
+## Strich am Zeilenanfang und der geänderte Test
+**Die Teständerung war berechtigt.** Das Programm blieb dabei gleich, alle alten Erwartungen stehen unverändert da, der Fall mit Strich kam mit eigener Erwartung hinzu. Der Befund des Bauers stimmt: Mit Strich bleibt die Zahl stehen, in Lauf 9 genauso wie jetzt.
+
+**Was der Nutzer sieht** (nachgerechnet und als Bild nachgebaut: eine Zeile, zwei Zeilen, zwei mit Klammer; Strich 1 bis 5 Punkte dick, gerade und 0,6° schief):
+- Die Taktzahl steht richtig da, wo sie gedruckt ist, oben links vor der Zeile. **Keine falsche Zahl**, außer im Fall K1.
+- Alle Reihen rücken gemeinsam um 6 bis 31 pt ein, die Linien stehen untereinander. Größe und Zahl der Reihen blieben in den Proben gleich.
+- **Kein falscher Takt beim Üben:** Der Strich zählt nicht als Taktstrich, außer im Fall K2; dort laufen die Noten gar nicht mit.
+
+**Schwere: klein, nur Aussehen.** Kommt im Alltag oft vor (Klavier, Duett, Partitur, handgeschriebene Blätter), bewirkt aber weder Schaden noch eine falsche Aussage. Muss nicht geändert werden.
+
+## Klein, beide nicht neu
+- **K1 Große dreistellige Taktzahl ganz links vor der Zeile verliert vorn etwas.** Gesucht wird höchstens drei Linienabstände weit (`PrintMap.swift:231`). Ziffern ab etwa 1,4 Linienabständen Höhe werden angeschnitten; mit Strich am Zeilenanfang kann aus 125 eine 25 werden. Übliche Taktzahlen sind kleiner, und mittige oder über der Zeile stehende sind nicht betroffen, darum trotz der falschen Zahl nur klein. In Lauf 9 genauso (551 zu 553 Fälle in derselben Probe).
+  · Lösung: bis fünf Linienabstände suchen; endet der Druck dort nicht, Zahl samt Rand stehen lassen. · Test: 125 ganz links, Höhe 1,5 Linienabstände, mit und ohne Strich; alle Ziffern im Bild.
+- **K2 Klaviernoten mit Klammer und Taktzahl genau darüber: Der Anfangsstrich zählt manchmal als Taktstrich.** Klammer und Ziffern zusammen sehen wie Notenlinien aus, der Zeilenanfang rutscht um rund zwei Linienabstände nach links (`PrintMap.swift`, `span`), die Zeile hat dann 5 statt 4 Takte. Nur bei Klammer, Strich und einer Zahl, die ganz links über der Klammer steht: 18 von 24 gezeichneten Blättern; in den 192 anderen nie. Folge: Die Taktzahl passt nicht, also **laufen die Noten nicht mit** (`knowsBars`), der Nutzer blättert selbst; die betroffene Reihe steht etwas versetzt. Falsch markiert wird nichts. In Lauf 9 genauso.
+  · Lösung: den Zeilenanfang erst dort setzen, wo die fünf Linien im gefundenen Abstand liegen. · Test: zwei Zeilen mit Klammer, Strich und Zahl links; vier Takte je Zeile, linker Rand am Strich.
+
+## Änderungen E1–E6
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| E1 Metronom-Zeichen | bestanden | Nur neu gezeichnet; Schalter, Vorlesen und Leiste wirken wie vorher |
+| E2 Spielzeit, Reihen verteilt | bestanden | Zeit steht im Hintergrund still und läuft danach weiter (`PracticeClock.swift`, V`PracticeView.swift:147-163`), endet mit „Stopp“. `testPlayTimeCountsOnlyPlaying`, `testRowsFillTheHeight` |
+| E3 Quer neben der Insel | bestanden | Strich unter dem Takt rechnet mit demselben Rand (V`PracticeLandscape.swift`, `mark`). `testNumbersKeepClearOfTheCamera` |
+| E4 Große Schrift | bestanden | Treppe entfällt nur im Urteil, das nächste Tempo steht an den Knöpfen |
+| E5 Nicht erkannte Zeilen | bestanden | „Mehr Zeilen“ erreicht das Ende ohne Lücke (`testMoreLinesReachTheEnd`). Sichtbar steht nur noch „Spiel bis Takt …“; „Zeilen nicht sicher erkannt“ sagt bei Abschnitten nur noch die Sprachausgabe. So im Design-Bericht A verlangt, kein Mangel |
+| E6 Bezahlseite | bestanden | Preis, Zeitraum, erste Abbuchung, Verlängerung und Kündigung unverändert, auch bei großer Schrift. Das eine Gratis-Stück steht jetzt im Satz darunter. Erinnerung nennt den Tag, nicht mehr „zwei Tage vor Ende“ |
+
+Unverändert: Mikrofon, Tonerkennung, Klick, Fahrplan, Speicherformat, Foto und Auswertung, `Packages`, `proxy`. C617.1 vorhanden, „Übersetzungen OK“ selbst laufen lassen.
+
+## Tests und Läufe
+Alle 207 alten Testnamen da, 12 neu, keine alte Erwartung abgeschwächt (zwei alte Tests kennen den neuen linken Rand, einer hat zwei Höhen mehr).
+CI 52183503028 (`69be233d6`) selbst gelesen: 219 Tests, 1 Fehler. CI 52200245729 (`6d3a17476`): App-Ordner, Packages und proxy sind gleich `33fefb761`; Übersetzungen und Proxy grün, **App-Bau wartet noch auf einen Mac**.
+
+**Wartet auf Fotos (52183665518, noch in der Warteschlange):** Metronom an und aus, Spielzeit, quer neben der Insel, große Schrift, nicht erkannte Zeilen, Bezahlseite. **Auf keinem Foto:** Strich oder Klammer am Zeilenanfang, Zahlen ab 100.
+**Nur am iPhone:** Ton, Mikrofon, Bluetooth, VoiceOver, „Mehr Zeilen“ mit dem Finger, echte Klavierblätter.
