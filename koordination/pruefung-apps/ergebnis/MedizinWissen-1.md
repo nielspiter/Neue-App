@@ -8,7 +8,7 @@ Grundlage: `nachpruefung/MedizinWissen.md` (N1 bis N7, K1 bis K14). Ausgangsstan
 - Prüfzweig `claude/pruef-medizinwissen1`: `c6b70fdacbc8aa727b1f7b939486f2adaac14629`.
 
 ## Prüflauf
-- Bau und Tests (CI): Lauf 52201941490, gestartet. Voller Fotosatz: Lauf 52201940664, gestartet. Ergebnis bei Übergabe siehe unten, Abschnitt „Offen“.
+- Bau, App-Tests und Kern-Tests (CI): Lauf 52203091542, von Hand gestartet. Er ersetzt Lauf 52201941490, der die Kern-Tests übersprungen hätte (Abbruch angefordert). Voller Fotosatz: Lauf 52201940664. Beide warteten bei Übergabe noch auf einen Mac-Rechner von GitHub; es gibt kein Ergebnis.
 - Vorab unter Linux (Attrappen statt SwiftData und XCTest, ohne Oberfläche): neue Tests und 26 vorhandene Logik-Tests, 423 Prüfungen, 0 Fehler, auch mit Zeitzone Los Angeles und Tokio. Das ersetzt den Xcode-Bau nicht.
 - Gegenprobe unter Linux: Für N2, N3, N4 (3 Teile), K2, K3, K4, K6 (2 Teile) und K7 wurde die Änderung einzeln ausgeschaltet; jedes Mal schlug mindestens ein Test an. Für N1 wären mit der alten Wortliste und der alten Suche 22 von 66 Skriptzeilen schwarz und 28 von 48 Patientenköpfen offen gewesen, jetzt 0 und 0. Für N5, N7, K1, K5, K8 bis K14 gibt es keine Gegenprobe.
 
@@ -45,7 +45,7 @@ Weitere Lücken: `testWholeRound`, `testSubmitExam` (Lernstand, offene Fragen, Z
 - Ältere Karten holen den Vergleich beim Öffnen einmal nach; dabei können schon als geprüft markierte Karten einmal wieder „bitte prüfen“ tragen. Danach gilt „Geprüft, stimmt“.
 - Neue Speicherfelder haben Vorgaben, Skripte und Lernstände sollten ohne Verlust weiterlesen. Ein Test mit einer Datenbank der alten Fassung fehlt.
 - Bezahlseite und Store-Texte sagen nicht mehr „Jede Karte mit Quelle“, weil ein nicht gefundener Beleg jetzt offen benannt wird.
-- Datenschutz- und Hilfeseite ergänzt (Zwischenablage, Zähler, Grenzen der Schwärzung). Sie liegen nur auf dem App-Zweig.
+- Datenschutz- und Hilfeseite ergänzt (Angefangenes, Zähler, Grenzen der Schwärzung). Sie liegen nur auf dem App-Zweig.
 
 ## Vor dem Hochladen
 - Die KI-Anweisung dieser Fassung (Rezept Version „2“, `proxy/src/recipes/medizinwissen.ts`) vor der App veröffentlichen (N6). Der Sammelzweig hebc7k (Stand `870de4ef4`) hat noch Version 1. Danach mit `ki-dienst-pruefen.yml` prüfen. Hier wurde nichts veröffentlicht und der Sammelzweig nicht angefasst.
