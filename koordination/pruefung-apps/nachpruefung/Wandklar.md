@@ -149,3 +149,93 @@ Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Pfade ohne Zu
 - **KI:** echte Antworten, weil der Dienst pausiert (OpenAI-Guthaben leer). Vor allem N8 und die Sicherheitssätze in 8 Sprachen.
 - **iPhone:** Kamera mit Vorlage des letzten Fotos, Mitteilungen, Kauf mit Apple-Testkonto.
 - **Wartet auf Fotos:** Befund, Stelle mit Vergleich, Mängelanzeige und PDF mit Hoch- und Querfotos, große Schrift.
+
+## 28.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut. Geprüft: `f8dd318ea3ea71677d7f6238894ab81275e055d8` (Zweig `claude/wandklar-leitbild`) gegen `f82da6519`. Pfade liegen unter `Apps/Wandklar/Sources`.
+
+**Wie geprüft:** Unterschied zum alten Stand gelesen, dazu Oberfläche, Tests, Ablauf des Kerns und KI-Anweisung. Die Regeln habe ich unter Linux übersetzt und mit eigenen Fällen gerechnet. Die 62 Tests des Bauers, die ohne iPhone-Teile laufen, sind auch hier grün. Die App selbst lief nicht.
+
+**Urteil: noch nicht bestanden.** Von N1 bis N10 sind neun Punkte behoben. N2 ist es nur teilweise: Es bleiben zwei mittlere Mängel in `RemovalDecision` (P1, P2). Schwere Mängel habe ich nicht gefunden.
+
+__LAUF__
+
+### Mängel vom 27.12.
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N1 Beispiel als eigener Befund | behoben | Beispiel nur im Debug-Bau mit zwei Startargumenten (DemoData:58-64). Sonst wirft der Kern „nicht eingerichtet“, bevor etwas gezählt wird (AnalysisClient, ScanFlow `analyze`) |
+| N2 Entscheidung zum Selbst-Entfernen | **teilweise** | Antworten wirken jetzt auf Befund, Stelle und Fahrplan. Lücken: P1, P2 |
+| N3 Langsames Wachstum | behoben | Vergleich auch mit dem ersten Foto, kein Abschließen bei Wachstum; `testSlowGrowthIsNoticed` |
+| N4 Wiederkehr | behoben, mit P3 und P4 | 0 → 500 und „erledigt“ → neues Foto ergeben „Fachleute“ |
+| N5 Datum alter Fotos | behoben | aus dem Foto gelesen oder erfragt; der Verlauf ordnet danach; ein nachgereichtes großes altes Foto sperrt die Anleitung (gerechnet) |
+| N6 Foto ohne Netz | behoben, Rest siehe unten | Schließen der Fehlerseite führt zu „Foto behalten“; Nachholen trägt in dasselbe Foto ein |
+| N7 Folgefoto | behoben | frei, ohne Bezahlseite; der alte Befund bleibt darunter offen |
+| N8 Rückfrage | behoben im Code | Vorschlag fehlt, die Entscheidung geht mit (188 Zeichen), der Satz der App steht vor der Antwort. Echte KI-Antworten nicht prüfbar |
+| N9 PDF | behoben | Seitenverhältnis bleibt, das höchste Foto der Zeile zählt |
+| N10 C617.1 | behoben | in `Resources/PrivacyInfo.xcprivacy` |
+| N11 KI-Anweisung | offen, bekannt | vor der Veröffentlichung übernehmen |
+| K1 bis K11 | behoben; K3, K4 und K9 mit Lücke | siehe P1 und P5 |
+
+### Eigene Rechenfälle zu `RemovalDecision`
+
+Ausgangslage ohne weitere Angabe: Beispiel-Befund, niemand empfindlich.
+
+| Fall | Ergebnis |
+|---|---|
+| 50 bis 3.500 cm² geschätzt | selbst entfernen möglich |
+| ab 3.560 cm² geschätzt, ab 5.000 cm² gemessen | Fachleute |
+| 4.999 cm² gemessen | selbst entfernen möglich |
+| empfindliche Menschen | Fachleute |
+| Haushaltsfrage offen | keine Anleitung |
+| nur „nach Regen“ oder nur „unten, weißer Rand“ | Fachleute |
+| jede andere einzelne Ja-Antwort, auch „Bad darüber“ | selbst entfernen möglich |
+| Schrank an der Außenwand, nasse Fenster, Wäsche, Bad darüber, auch im Sommer | kein Wasser-Hinweis, also nicht übervorsichtig |
+| Keller: Lüften 45, Leck 25, Feuchte von unten 20 | Fachleute |
+| **danach Rückfrage, Folgefoto oder Kontrollfoto mit 50/20/15** | **selbst entfernen (P2)** |
+| **Fachleute abgehakt, dann Wasserschaden mit „Jetzt handeln“** | **„Fachleute waren da“ (P1)** |
+
+### Neue Mängel
+
+**P1, mittel: Nach dem Haken bei „Fachleute“ geht ein neuer, schlimmerer Befund unter**
+- **Häufigkeit:** gelegentlich. Weiter fotografieren nach dem Besuch ist genau das, was die App rät.
+- **Ablauf:** Haken gesetzt, neues Foto zeigt Wasserschaden mit „Jetzt handeln“ (gerechnet: 400 → 450 cm² und 3.800 → 6.500 cm²). Der nächste Schritt lautet „Fachleute waren da. Beobachte weiter“, ohne rote Fläche. In „Heute tun“ fehlen Wasser abdrehen, Strom, Notdienst und der Anruf bei der Vermietung; der Knopf zur Mängelanzeige unter der Warnung fehlt auch. Eine Anleitung zum Entfernen erscheint nicht.
+- **Ursache:** Der Haken fällt nur bei Wachstum oder Wiederkehr (SpotStore:38-43, Models `growsAgain`). RemovalDecision:46 fragt nicht, ob der neue Befund einen neuen Grund nennt.
+- **Lösung:** Der Haken gilt nur für den Stand beim Abhaken. Kommt danach ein neuer Grund dazu (Wasserschaden, „Jetzt handeln“, tief im Material, über der Grenze, Antwort mit Wasser-Hinweis), stehen Fachleute neu an.
+- **Test:** 400 cm², Haken, dann Wasserschaden 450 cm² mit „Jetzt handeln“ → Warnung, „Heute tun“ beginnt mit Wasser und Strom. Gegenprobe: gleicher Befund wie beim Haken → „Fachleute waren da“ bleibt.
+
+**P2, mittel: Ein Wasser-Hinweis aus dem Foto geht mit der nächsten Auswertung verloren**
+- **Häufigkeit:** gelegentlich, vor allem im Keller oder Erdgeschoss, wenn die KI mehrere Ursachen nennt.
+- **Ablauf:** Befund „Fachleute, mögliches Leck oder Feuchte von unten“. Rückfrage zu denselben Fotos, die KI gewichtet etwas anders → „Klein genug zum Selbst-Entfernen“ samt Anleitung. Ebenso beim Folgefoto und beim nächsten Kontrollfoto. Der Bericht sagt „Eine Rückfrage macht den Befund nie milder“; das ist damit widerlegt.
+- **Ursache:** RemovalDecision:38 prüft Wasser nur am neuesten Befund. `earlierNeedsProfessional` und `stricter` nutzen die alte Regel (eine Ursache allein ab 40).
+- **Nebenbei:** Auch „Nein“ bei „nach Regen“ hebt den Hinweis des Fotos auf (gerechnet mit dem Keller-Fall und mit Leck 38). Das widerspricht dem Satz „keine lockert sie“ (RemovalDecision:4).
+- **Lösung:** Wasser-Hinweis jedes Fotos zuerst ohne Antworten prüfen, für alle früheren Befunde und in `stricter`. Antworten dürfen nur verschärfen.
+- **Test:** 45/25/20, danach 50/20/15 als Rückfrage, Folgefoto und Kontrollfoto → immer Fachleute; dazu „Nein“ bei „nach Regen“.
+
+| Nr. | Schwere, Häufigkeit | Was | Lösung und Test |
+|---|---|---|---|
+| P3 | klein, selten | „Wieder öffnen“ allein gilt als Wiederkehr, etwa nach versehentlichem Abschließen. Schritte und Meldedatum sind weg, der Brief schreibt „ist wieder aufgetreten“, zurücknehmen geht nicht. Dasselbe behauptet der Brief, wenn schon das erste Foto die Fläche 0 hatte | Beim Öffnen fragen „Ist die Stelle wieder da?“; Wiederkehr nur, wenn vorher etwas zu sehen war. Test für beide Fälle |
+| P4 | klein, selten | 400 → 0 → 900 cm² zählt als Wachstum, nicht als Wiederkehr. Fachleute stehen an, aber Meldung und erledigte Schritte bleiben abgehakt | Wiederkehr vor Wachstum prüfen; Test mit dieser Reihe |
+| P5 | klein, gelegentlich | Nach Wachstum fällt der Haken „Fachleute“ bei jedem neuen Foto ohne Kringel, auch wenn die Fläche gleich blieb (300 → 900, Haken, 900) | bei Schätzungen mit dem Foto beim Haken vergleichen; Test mit dieser Reihe |
+| P6 | klein, selten | Beim Nachholen einer Auswertung ein Folgefoto gespeichert: Das erste Foto bleibt „noch nicht ausgewertet“ | ersten Befund mit eintragen; Test |
+| P7 | klein, gelegentlich | „An einem anderen Tag“ trägt heute ein und lässt sich sofort bestätigen | erst nach Wahl eines Tages freigeben; Test |
+
+### Die beiden Lücken des Bauers
+
+| Lücke | Schwere | Begründung |
+|---|---|---|
+| Foto weg, wenn die App vor „Foto speichern“ endet | klein | Nur wenn iOS die App in diesen Minuten beendet. Normales Schließen fragt nach. Ein neues Foto ist meist möglich, die Stelle bleibt. Trotzdem günstig zu schließen: beim Scheitern sofort als Entwurf ablegen |
+| Folgefoto ohne Netz nicht behalten | klein | Der erste Befund bleibt offen, „Noch einmal“ geht, und das freie Foto gilt erst mit einem brauchbaren Ergebnis als verbraucht |
+
+### Tests und Umstieg alter Daten
+
+- **Geänderte alte Tests: berechtigt, nicht abgeschwächt.** Fünf statt vier Sicherheitssätze folgt aus K1 und bleibt ein genauer Vergleich. Die zwei neuen Felder in `DataSheetTests` stehen im Datenblatt und in der Datenschutzseite; der Aufbau entspricht jetzt der App. Kein alter Test wurde entfernt.
+- **Lücken der neuen Tests:** `testEveryCombinationOfAnswersGivesOneDecision` rechnet dieselbe Formel wie die App und deckt nur einen einzelnen Befund ab. `testSecondOpinionNeverLoosens` prüft nur Fläche und Tiefe, nicht die Ursachen. Darum blieb P2 unbemerkt.
+- **Alte Daten: in Ordnung, gelesen und teils gerechnet.** Neue Felder sind freiwillig oder haben einen Startwert, ein alter Befund ohne sie wird gelesen. Alte Fotos gelten als „Datum nicht bestätigt“. Mit einer echten alten Datenbank nicht geprüft.
+- `check_strings.py`: „Übersetzungen OK“.
+
+### Nicht prüfbar
+
+- echte KI-Antworten, Kamera, Datum aus echten iPhone-Fotos, Mitteilungen, Kauf
+- Güte der neuen Übersetzungen
+- **Wartet auf Fotos:** Der Fotolauf 52193953875 ist abgebrochen, weil der Rechner GitHub nicht erreichte (kein Fehler der App). Er muss neu gestartet werden.
