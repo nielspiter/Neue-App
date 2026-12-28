@@ -338,3 +338,54 @@ Bücher ließen sich nicht wiederholen; die Größen passen zu den beiden Fälle
 
 **Verlorene Funktionen:** keine.
 **Nicht prüfbar:** Übersetzung der Ansichten, Bedienung und echtes PDF (kein Mac).
+
+# 28.12., Funktion nach Lauf 5
+
+**Stand:** f3395510f71b1086565d393a4512f1f0d7c1818d gegen 267409864. Geprüft: N4, k13 bis k15, der Satz zum älteren Rest, geänderte Tests, Texte in acht Sprachen, neue Fehler. Am Quelltext und mit Swift für Linux.
+**GitHub-Lauf 52212233189:** Übersetzungen und Proxy grün, „App bauen (Wegbuch)“ beim Schreiben noch ohne Ergebnis. 52208532113 wurde beim App-Bau abgebrochen. Die Ansichten seit Lauf 2 sind also weiter nicht auf einem Mac übersetzt.
+
+**Urteil: noch nicht bestanden, knapp.** N4 und k13 bis k15 sind behoben. Bei der Suche nach falschen Versprechen fand sich ein mittlerer Mangel (N5). Er bestand schon vor Lauf 5 und wurde in den früheren Nachprüfungen übersehen.
+
+## 1. Die gemeldeten Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N4 „lückenlos“ | bestanden | Eigene Fälle: 30 mal 33 km mit 20 oder 10 km Unterschied und alle 6 Tage 5 km: nicht mehr lückenlos. Eingang und Bericht nennen die Kilometer, „Keine Angaben offen“ entfällt |
+| k13 bestätigter Stand | bestanden | Eigener Ablauf aus Lauf 4: B bleibt bei 1.020 bis 1.050, auch nach dem Löschen der umgebuchten Fahrt. Ohne Bestätigung rückt B wie vorher nach |
+| k14 Liste der Unterschiede | bestanden, Öffnen nur gelesen | Beide Zeilen öffnen das Blatt, es nutzt dieselben Abschnitte wie das PDF |
+| k15 vorsichtiger Text | bestanden | Test mit 2,5, 3 und 6 Prozent grün; Text in App, PDF und Tabelle aus derselben Stelle |
+| Satz zum älteren Rest | ehrlich | Er steht in Prüfliste und PDF, sobald ein Widerspruch gezählt wird. In allen 11 betroffenen Berichten aus Lauf 4 war das der Fall |
+| Alte Tests | unverändert | nur 7 neue Tests dazu |
+| Alle Tests unter Linux | 167 von 168 | Berlin, New York, Indien; rot nur `testPdfContainsData` (Ersatz ohne PDF). „Übersetzungen OK“ |
+| Neue Ansichten | kein Typfehler gefunden | Aufrufe gegen `WegRow`, `WegPage` und die Hilfen verglichen, `-parse` ohne Fehler. Sicher erst mit dem Mac |
+
+## 2. Mittlerer Mangel
+
+**N5: Ohne neuen abgelesenen Stand verspricht die App mehr, als sie weiß.**
+
+- **Häufigkeit:** Alltag mit Fahrterkennung: Vorschläge übernehmen und selten oder nie am Tacho nachsehen. Den Willkommenstext sieht jeder.
+- **Ablauf, nachgerechnet:** 28 Fahrten zu 33 km, alle Vorschläge übernommen, eine Fahrt von 40 km fehlt, Tacho nach der Einrichtung nie abgelesen. Eingang: „Alles im Buch“ und „lückenlos im November“. Der Tacho stünde bei 1.964, das Buch endet bei 1.924. Ebenso, wenn zuletzt am 10. abgelesen wurde und am 13. eine Fahrt fehlt.
+- **Willkommen:** „Fehlt eine, sehen Sie sofort die Lücke.“ (`welcome.text`, 8 Sprachen). Genau dieses Versprechen hat der Bauer in Store und Mitteilung als falsch gestrichen.
+- **Ursache:** Gerechnete Stände schließen immer aneinander an. Ohne Ablesen kann keine Lücke entstehen.
+- **Lösung:** „lückenlos“ und „Alles im Buch“ nur, wenn der Endstand der letzten Fahrt des Monats abgelesen ist oder danach ein Stand abgelesen wurde. Sonst „im November“ und „Alle Fahrten eingeordnet“. Willkommen: „Fehlt eine, zeigt es der nächste abgelesene Tachostand.“
+- **Test:** 28 Fahrten mit übernommenen Vorschlägen ohne Ablesen: nicht lückenlos. Danach ein passender abgelesener Stand: lückenlos.
+
+## 3. Texte
+
+| Ort | Ergebnis |
+|---|---|
+| App, 8 Sprachen | „lückenlos“ nur an zwei Stellen: Monat (siehe N5) und Pflichtregel (beschreibt das Gesetz, richtig) |
+| Mitteilungen, Bezahlseite, PDF | kein falsches Versprechen. Der Bericht sagt „entscheidet das Finanzamt“ |
+| Store-Texte | in Ordnung: „sehen Sie, ob Kilometer fehlen“, keine Anerkennung behauptet |
+| Hilfeseite (`docs/wegbuch/support.html`) | in Ordnung: „Das entscheidet das Finanzamt … nicht anhand der App“ |
+
+## 4. Kleine Mängel
+
+| Nr. | Was | Lösung und Test |
+|---|---|---|
+| k16 | „Alles im Buch“ schaut nur auf den Monat der letzten Fahrt. November +15 km, erste Fahrten im Dezember: wieder „Alles im Buch“ | Überschrift auch bei einem Unterschied im Vormonat „Alle Fahrten eingeordnet“. Test mit genau diesem Ablauf |
+| k17 | `VORSTELLUNG.md` sagt noch „Lücken im Tachostand fallen sofort auf“ und „alles bleibt auf dem iPhone“. Nur intern | an die Store-Texte angleichen |
+| k18 | Hilfeseite: Statt einer Adresse steht „[E-Mail-Adresse für Hilfe eintragen]“ | vor der Einreichung eintragen (Sache des Inhabers) |
+
+**Verlorene Funktionen:** keine.
+**Nicht prüfbar:** Übersetzung der Ansichten, Öffnen des neuen Blatts, Bedienung und echtes PDF (kein Mac).
