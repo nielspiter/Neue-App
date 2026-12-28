@@ -5,8 +5,6 @@ import PhotoCore
 /// Woher die Antwort stammt, ruhig unter dem Text; antippen zeigt die ganze Seite.
 struct SourceNote: View {
     let card: StudyCard
-    /// Zitat nur zeigen, wenn die Stelle nicht ohnehin im Bild steht.
-    var showsQuote = true
     let onOpen: () -> Void
 
     private var hasPhoto: Bool { card.page != nil }
@@ -14,11 +12,8 @@ struct SourceNote: View {
     var body: some View {
         if !card.isOwn {
             VStack(alignment: .leading, spacing: 6) {
-                if showsQuote, !card.sourceQuote.isEmpty {
-                    Text(AttributedString.marked(T("quote", card.sourceQuote)))
-                        .font(.subheadline)
-                        .foregroundStyle(Palette.ink)
-                }
+                // Ein Zitat, das auf dem Foto nicht zu finden war, steht hier nie wie eine Fundstelle.
+                if card.isQuoteMissing { Text(T("source.missing")).font(.subheadline).foregroundStyle(Palette.muted) }
                 if card.needsCheck {
                     Label(T("learn.check"), systemImage: "exclamationmark.circle")
                         .font(.subheadline)
@@ -26,7 +21,7 @@ struct SourceNote: View {
                 }
                 if hasPhoto {
                     Button(action: onOpen) {
-                        Text(T("learn.source", card.sourcePhoto, card.sourceHint))
+                        Text(card.place == nil ? T("learn.source.photo", card.sourcePhoto) : T("learn.source", card.sourcePhoto, card.sourceHint))
                             .font(.subheadline)
                             .foregroundStyle(Palette.muted)
                             .underline()
@@ -36,7 +31,7 @@ struct SourceNote: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("learn.source.hint"))
-                } else {
+                } else if !card.fromMaterial {
                     Text(T("learn.source.general")).font(.subheadline).foregroundStyle(Palette.muted)
                 }
             }
@@ -48,6 +43,8 @@ struct SourceNote: View {
 /// Die ganze Seite mit der markierten Stelle. Ältere Karten ohne gespeicherte Stelle suchen sie hier auf dem iPhone.
 struct SourceSheet: View {
     let card: StudyCard
+    /// Stellen, die in der laufenden Runde noch drankommen: Sie bleiben auch hier verdeckt.
+    var covered: [PageMark] = []
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @State private var searched = false
@@ -58,7 +55,12 @@ struct SourceSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if !card.sourceQuote.isEmpty {
-                        Text(T("quote", card.sourceQuote).glued).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+                        if let place = card.place {
+                            // Der Wortlaut der Zeile verriete sonst, was in ihr noch verdeckt ist.
+                            if !place.sharesLine(with: covered) { Text(T("quote", card.sourceQuote).glued).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink) }
+                        } else if searched {
+                            Text(T("source.claimed", card.sourceQuote).glued).foregroundStyle(Palette.ink)
+                        }
                     }
                     if let page = card.page {
                         if searched, card.place == nil {
@@ -84,7 +86,7 @@ struct SourceSheet: View {
 
     /// Antippen vergrößert auf das Doppelte, dann lässt sich die Seite seitlich schieben.
     private func photo(_ page: PageRef) -> some View {
-        let marks = card.place.map { [PageMark(id: "answer", rects: $0.answer, look: .known)] } ?? []
+        let marks = covered + (card.place.map { [PageMark(id: "answer", rects: $0.answer, look: .known)] } ?? [])
         return PageLoader(page: page) { image in
             GeometryReader { geo in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -158,7 +160,7 @@ struct CardEditor: View {
                     Section {
                         ForEach(fields.options.indices, id: \.self) { i in
                             HStack(alignment: .top, spacing: 12) {
-                                Button { fields.correct = i } label: {
+                                Button { fields.choose(i, original: original) } label: {
                                     LetterDot(letter: LetterDot.name(i), isSelected: fields.correct == i)
                                         .frame(minWidth: 44, minHeight: 44)
                                 }
@@ -221,7 +223,7 @@ struct CardDetailSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     content
                     SourceLine(card: card) { showSource = true }
-                    SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
+                    SourceNote(card: card) { showSource = true }
                     if card.needsCheck {
                         Button(T("card.checked")) {
                             card.needsCheck = false
@@ -231,7 +233,7 @@ struct CardDetailSheet: View {
                         .buttonStyle(.ink)
                     }
                     if card.lastSeen != nil {
-                        Text(card.due <= .now ? T("card.due.now") : T("card.due", card.due.local(date: .long, time: .omitted)))
+                        Text(card.isDue() ? T("card.due.now") : T("card.due", card.dueDay().local(date: .long, time: .omitted)))
                             .font(.footnote)
                             .foregroundStyle(Palette.muted)
                     }
@@ -253,6 +255,7 @@ struct CardDetailSheet: View {
                 CardEditor(title: T("result.edit"), fields: CardFields(card)) { fields in
                     fields.write(to: card)
                     try? context.save()
+                    if card.needsSearch, let deck = card.deck { Task { await PlaceSearch.run(deck, in: context) } }
                 }
             }
             .confirmationDialog(T("card.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -272,7 +275,7 @@ struct CardDetailSheet: View {
                         .accessibilityAddTraits(i == card.correctIndex ? .isSelected : [])
                 }
             }
-            Text(card.back.glued).foregroundStyle(Palette.ink)
+            if !card.back.isEmpty { Text(card.back.glued).foregroundStyle(Palette.ink) }
         }
     }
 }

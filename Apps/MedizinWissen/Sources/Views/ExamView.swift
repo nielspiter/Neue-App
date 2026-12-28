@@ -10,19 +10,33 @@ struct ExamView: View {
     let onClose: () -> Void
 
     @Environment(\.modelContext) private var context
-    @State private var index = 0
-    @State private var answers: [Int: Int] = [:]
+    @State private var index: Int
+    @State private var answers: [Int: Int]
     /// Ausgeschlossene Antworten je Frage; ohne Einfluss auf die Auswertung.
-    @State private var struck: [Int: Set<Int>] = [:]
+    @State private var struck: [Int: Set<Int>]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var startedAt = Date.now
+    @State private var startedAt: Date
     @State private var isFinished = false
     @State private var usedSeconds = 0
     @State private var confirmQuit = false
     @State private var confirmSubmit = false
 
+    /// `resumed` = Stand einer Prüfung, die iOS mit der App beendet hat; ihre Zeit ist weitergelaufen.
+    init(cards: [StudyCard], subject: String, resumed: RunningExam? = nil, onClose: @escaping () -> Void) {
+        self.cards = cards
+        self.subject = subject
+        self.onClose = onClose
+        _index = State(initialValue: min(max(0, resumed?.index ?? 0), max(0, cards.count - 1)))
+        _answers = State(initialValue: resumed?.answers ?? [:])
+        _struck = State(initialValue: resumed?.struck ?? [:])
+        _startedAt = State(initialValue: resumed?.startedAt ?? .now)
+    }
+
     private var limit: Int { ExamMode.seconds(for: cards.count) }
-    private var endsAt: Date { startedAt.addingTimeInterval(TimeInterval(limit)) }
+    private var endsAt: Date { ExamMode.endsAt(startedAt, count: cards.count) }
+    private var state: RunningExam {
+        RunningExam(cards: cards.map(\.id), subject: subject, startedAt: startedAt, index: index, answers: answers, struck: struck)
+    }
     private var openCount: Int { cards.count - answers.count }
 
     var body: some View {
@@ -30,6 +44,7 @@ struct ExamView: View {
             if isFinished { ExamResultView(cards: cards, answers: answers, seconds: usedSeconds, onClose: onClose) } else { running }
         }
         .bogenHintergrund()
+        .onChange(of: state, initial: true) { _, state in if !isFinished { state.save() } }
         .task {
             if UserDefaults.standard.string(forKey: "shotExam") == "result" { answerForShot() }
             if UserDefaults.standard.bool(forKey: "shotStrike"), let card = cards.first {
@@ -40,7 +55,12 @@ struct ExamView: View {
             }
         }
         .confirmationDialog(T("exam.quit.confirm"), isPresented: $confirmQuit, titleVisibility: .visible) {
-            Button(T("exam.quit"), role: .destructive, action: onClose)
+            Button(T("exam.quit"), role: .destructive) {
+                // Zuerst als beendet merken, sonst legte die nächste Änderung den Stand wieder ab.
+                isFinished = true
+                RunningExam.remove()
+                onClose()
+            }
         }
         .confirmationDialog(T("exam.submit.open", openCount), isPresented: $confirmSubmit, titleVisibility: .visible) {
             Button(T("exam.submit"), action: submit)
@@ -159,18 +179,10 @@ struct ExamView: View {
         }
     }
 
-    /// Auswerten: Ergebnis merken und beantwortete Fragen in die Wiederholung übernehmen. Offene Fragen zählen als
-    /// nicht richtig, ändern aber den Lernstand nicht.
     private func submit() {
         guard !isFinished else { return }
-        usedSeconds = min(limit, max(0, Int(Date.now.timeIntervalSince(startedAt))))
-        for (i, choice) in answers where cards.indices.contains(i) {
-            StudyStore.record(Repetition.answer(forChoice: choice, of: cards[i]), for: cards[i], in: context)
-        }
-        context.insert(ExamRecord(date: .now, subject: subject, correct: ExamMode.correct(cards, answers: answers),
-                                  total: cards.count, seconds: usedSeconds))
-        try? context.save()
-        UserDefaults.standard.set(true, forKey: ExamMode.freeUsedKey)
+        usedSeconds = ExamMode.submit(cards, answers: answers, subject: subject, startedAt: startedAt, in: context)
+        RunningExam.remove()
         Haptics.success()
         isFinished = true
     }
@@ -250,8 +262,8 @@ struct ExamResultView: View {
             // Eigene und richtige Antwort in der Reihenfolge der Frage, A vor B.
             ForEach(shown, id: \.self) { i in answerLine(i, card) }
             SourceLine(card: card) { source = card }
-            Text(card.back.glued).foregroundStyle(Palette.ink)
-            SourceNote(card: card, showsQuote: card.place == nil) { source = card }
+            if !card.back.isEmpty { Text(card.back.glued).foregroundStyle(Palette.ink) }
+            SourceNote(card: card) { source = card }
         }
     }
 

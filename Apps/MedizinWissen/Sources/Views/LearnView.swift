@@ -16,7 +16,6 @@ struct LearnView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var allCards: [StudyCard]
-    @State private var index = 0
     @State private var revealed = false
     /// Wie weit der Streifen schon abgezogen ist, 0…1.
     @State private var peeled: CGFloat = 0
@@ -26,18 +25,15 @@ struct LearnView: View {
     @State private var choice: Int?
     @State private var second: Int?
     @State private var struck: Set<Int> = []
-    /// Karten der Runde, danach alles, was mit „Nochmal“ beantwortet wurde (je Karte höchstens zweimal zusätzlich).
-    @State private var queue: [StudyCard]
-    @State private var known: Set<UUID> = []
-    @State private var seen: Set<UUID> = []
+    @State private var run: LearnRound
     @State private var showSource = false
 
     init(cards: [StudyCard], onClose: @escaping () -> Void) {
         self.onClose = onClose
-        _queue = State(initialValue: cards)
+        _run = State(initialValue: LearnRound(cards))
     }
 
-    private var card: StudyCard? { index < queue.count ? queue[index] : nil }
+    private var card: StudyCard? { run.card }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -50,7 +46,8 @@ struct LearnView: View {
         }
         .bogenHintergrund()
         .sheet(isPresented: $showSource) {
-            if let card { SourceSheet(card: card) }
+            // Auch die ganze Seite verrät nichts, was in der Runde noch kommt.
+            if let card { SourceSheet(card: card, covered: resting(card, card.place)) }
         }
         .task { prepareShot() }
     }
@@ -70,7 +67,7 @@ struct LearnView: View {
                     .padding(.bottom, 12)
                 }
                 // Neue Karte: wieder von oben lesen.
-                .id(index)
+                .id(run.index)
             }
         }
         .topCover()
@@ -82,7 +79,7 @@ struct LearnView: View {
         HStack {
             RoundButton(symbol: "xmark", label: T("learn.close"), action: onClose)
             Spacer(minLength: 12)
-            Text(T("learn.progress", min(index + 1, queue.count), queue.count))
+            Text(T("learn.progress", min(run.index + 1, run.queue.count), run.queue.count))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(Palette.ink)
         }
@@ -109,7 +106,7 @@ struct LearnView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { if revealed { showSource = true } }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(revealed ? T("learn.window.open", card.sourceQuote) : T("learn.window.covered"))
+                .accessibilityLabel(SpokenCard.window(card, revealed: revealed, others: resting(card, place)))
                 .accessibilityAddTraits(revealed ? .isButton : [])
                 .accessibilityHint(revealed ? T("learn.source.hint") : "")
                 .accessibilityAction { if revealed { showSource = true } }
@@ -130,7 +127,7 @@ struct LearnView: View {
                     Text(rest.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
-                SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
+                SourceNote(card: card) { showSource = true }
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             } else {
                 PageTitle(card.front, size: card.front.count > 90 ? 26 : 32)
@@ -158,19 +155,15 @@ struct LearnView: View {
         return rest.isEmpty ? nil : rest
     }
 
-    /// Grün ist nur die gesuchte Stelle. Was heute noch drankommt, bleibt grau verdeckt, damit es nichts verrät; Gewusstes steht offen da.
+    /// Grün ist nur die gesuchte Stelle. Was heute oder in dieser Runde noch drankommt, bleibt grau verdeckt, damit es nichts verrät; Gewusstes steht offen da.
     private func marks(_ card: StudyCard, _ place: Place) -> [PageMark] {
         let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
         return resting(card, place) + [PageMark(id: card.id.uuidString, rects: place.answer, look: look)]
     }
 
-    /// Andere Stellen dieser Seite, die heute noch drankommen.
-    private func resting(_ card: StudyCard, _ place: Place) -> [PageMark] {
-        let all = card.deck?.marks(page: card.sourcePhoto) ?? []
-        let open = all.filter { mark in
-            mark.look != .known && !Place(line: place.line, answer: mark.rects).overlaps(place)
-        }
-        return open.map { PageMark(id: $0.id, rects: $0.rects, look: .resting) }
+    /// Andere Stellen dieser Seite, die heute oder in dieser Runde noch drankommen.
+    private func resting(_ card: StudyCard, _ place: Place?) -> [PageMark] {
+        card.deck?.resting(around: place, of: card, coming: run.coming) ?? []
     }
 
     private func reveal() {
@@ -224,8 +217,10 @@ struct LearnView: View {
                     Text(verdict(card)).font(.title3.weight(.semibold))
                         .foregroundStyle(solvedAtFirst(card) || choice == nil ? Palette.ink : Palette.redText)
                     strip(card, onShown: onStrip)
-                    Text(card.back.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                    SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
+                    if !card.back.isEmpty {
+                        Text(card.back.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    SourceNote(card: card) { showSource = true }
                 }
             }
             .padding(.horizontal, Palette.margin)
@@ -265,11 +260,11 @@ struct LearnView: View {
             return
         }
         isUncovering = true
-        let turn = index
+        let turn = run.index
         withAnimation(.easeInOut(duration: 0.4)) { peeled = 1 }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(650))
-            guard index == turn, isUncovering else { return }
+            guard run.index == turn, isUncovering else { return }
             isUncovering = false
             withAnimation(.easeOut(duration: 0.2)) { revealed = true }
         }
@@ -314,26 +309,20 @@ struct LearnView: View {
         .frame(minHeight: 44)
         .contentShape(Rectangle())
         // Kein Button: Ein Wisch innerhalb der Zeile würde sonst beim Loslassen als Antwort zählen.
-        .onTapGesture { if isStruck { toggleStrike(i) } else { pick(i, card) } }
+        .onTapGesture { press(i, card, isStruck: isStruck) }
         .onSideSwipe { if !revealed, !isWrong { toggleStrike(i) } }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(optionLabel(i, card, isRight: isRight, isWrong: isWrong))
+        .accessibilityLabel(SpokenCard.option(i, of: card, revealed: revealed, isStruck: struck.contains(i), isWrongPick: isWrong))
         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { pick(i, card) }
+        .accessibilityAction { press(i, card, isStruck: isStruck) }
         .accessibilityAction(named: Text(isStruck ? T("learn.unstrike", LetterDot.name(i)) : T("learn.strike", LetterDot.name(i)))) {
             if !revealed, !isWrong { toggleStrike(i) }
         }
     }
 
-    private func optionLabel(_ i: Int, _ card: StudyCard, isRight: Bool, isWrong: Bool) -> String {
-        var parts = ["\(LetterDot.name(i)): \(card.options[i])"]
-        if struck.contains(i), !revealed { parts.append(T("learn.struck")) }
-        if isRight { parts.append(T("exam.right")) }
-        if isWrong {
-            parts.append(T("learn.wrong"))
-            if i < card.wrongExplanations.count { parts.append(card.wrongExplanations[i]) }
-        }
-        return parts.joined(separator: ". ")
+    /// Tippen und Doppeltippen mit VoiceOver tun dasselbe: Eine ausgeschlossene Antwort kommt zuerst zurück.
+    private func press(_ i: Int, _ card: StudyCard, isStruck: Bool) {
+        if isStruck { toggleStrike(i) } else { pick(i, card) }
     }
 
     // MARK: Knöpfe
@@ -390,7 +379,7 @@ struct LearnView: View {
     /// Wann die Stelle nach dieser Antwort wieder verdeckt wird.
     private func nextText(_ value: Repetition.Answer, _ card: StudyCard) -> String {
         if value == .again {
-            return T(queue.filter { $0.id == card.id }.count < 3 ? "learn.next.soon" : "learn.next.later")
+            return T(run.returns(card) ? "learn.next.soon" : "learn.next.later")
         }
         let due = Repetition.dueAfter(value, card: card, exam: StudyPlan.exam())
         return NextDay.short(due)
@@ -398,13 +387,9 @@ struct LearnView: View {
 
     // MARK: Fertig
 
-    private var dueLeft: Int { Spot.count(Repetition.dueCards(allCards)) }
-
-    /// Karten der Runde, jede einmal.
-    private var round: [StudyCard] {
-        var ids: Set<UUID> = []
-        return queue.filter { ids.insert($0.id).inserted }
-    }
+    /// Gezählt werden überall Fragen, nicht Stellen: Zwei Fragen können unter demselben Streifen liegen.
+    private var dueLeft: Int { Repetition.dueCards(allCards).count }
+    private var round: [StudyCard] { run.cards }
 
     /// Der Lohn der Runde: Alle aufgedeckten Antworten, aus dem eigenen Skript ausgeschnitten, mit dem Tag, an dem sie wiederkommen.
     private var finished: some View {
@@ -427,7 +412,7 @@ struct LearnView: View {
                         }
                     }
                     ForEach(others) { card in
-                        foundRow([card]) { Text(AttributedString.marked(SourceFinder.firstSentence(card.back))).foregroundStyle(Palette.ink) }
+                        foundRow([card]) { Text(AttributedString.marked(card.shortAnswer)).foregroundStyle(Palette.ink) }
                     }
                 }
             }
@@ -459,21 +444,21 @@ struct LearnView: View {
 
     private var resultText: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("learn.done.body", known.count, seen.count))
+            Text(T("learn.done.body", run.known.count, run.seen.count))
             Text(nextLine)
         }
         .foregroundStyle(Palette.ink)
     }
 
     private func foundRow<Piece: View>(_ cards: [StudyCard], @ViewBuilder piece: @escaping () -> Piece) -> some View {
-        let next = NextDay.short(cards.map(\.due).min() ?? .now)
+        let next = NextDay.short(cards.map { $0.dueStart() }.min() ?? .now)
         return PairRow(leading: piece) {
             Text(next).font(.subheadline).foregroundStyle(Palette.muted).fixedSize()
         }
         .padding(.vertical, 13)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(SourceFinder.firstSentence(cards[0].back)), \(next)")
+        .accessibilityLabel("\(cards[0].shortAnswer), \(next)")
     }
 
     private var nextLine: String {
@@ -509,29 +494,25 @@ struct LearnView: View {
     private func answer(_ answer: Repetition.Answer, _ card: StudyCard) {
         StudyStore.record(answer, for: card, in: context)
         try? context.save()
-        // Gezählt wird der erste Versuch in dieser Runde.
-        if !seen.contains(card.id), answer != .again { known.insert(card.id) }
-        seen.insert(card.id)
-        if answer == .again, queue.filter({ $0.id == card.id }).count < 3 { queue.append(card) }
         revealed = false
         peeled = 0
         isUncovering = false
         choice = nil
         second = nil
         struck = []
-        index += 1
-        if index >= queue.count { Haptics.success() }
+        run.advance(answer)
+        if run.isFinished { Haptics.success() }
     }
 
     /// Nur für Bildschirmfotos: `-shotAt 2` springt, `-shotReveal YES` deckt auf, `-shotChoice right|wrong` antwortet, `-shotStrike YES` streicht zwei Antworten durch, `-shotDone YES` beendet.
     private func prepareShot() {
         let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: "shotLearn"), index == 0 else { return }
+        guard defaults.bool(forKey: "shotLearn"), run.index == 0 else { return }
         if defaults.bool(forKey: "shotDone") {
-            for (i, card) in queue.enumerated() { answer(i == 1 ? .unsure : .sure, card) }
+            for (i, card) in run.queue.enumerated() { answer(i == 1 ? .unsure : .sure, card) }
             return
         }
-        index = min(max(0, defaults.integer(forKey: "shotAt")), max(0, queue.count - 1))
+        run.index = min(max(0, defaults.integer(forKey: "shotAt")), max(0, run.queue.count - 1))
         if defaults.bool(forKey: "shotReveal") { revealed = true; peeled = 1 }
         guard let card, card.isQuestion else { return }
         if defaults.bool(forKey: "shotStrike") { struck = Set(card.options.indices.filter { $0 != card.correctIndex }.prefix(2)) }
@@ -547,12 +528,18 @@ struct LearnView: View {
 enum NextDay {
     /// „heute“, „morgen“ oder „in 3 Tagen“.
     static func short(_ date: Date, now: Date = .now) -> String {
-        let days = max(0, Repetition.daysLeft(until: date, now: now) ?? 0)
+        let days = max(0, Repetition.daysLeft(until: Self.start(date), now: now) ?? 0)
         if days == 0 { return T("learn.next.today") }
         return days == 1 ? T("learn.next.tomorrow") : T("learn.next.days", days)
     }
 
+    /// Ein ganzer Kalendertag beginnt mit dem Lerntag um 4 Uhr, sonst hieße es nachts „um 00:00“.
+    private static func start(_ date: Date) -> Date {
+        Calendar.current.startOfDay(for: date) == date ? Repetition.opens(date) : date
+    }
+
     static func name(_ date: Date, now: Date = .now) -> String {
+        let date = Self.start(date)
         switch Repetition.daysLeft(until: date, now: now) ?? 0 {
         case ..<1: return T("day.at", date.local(date: .omitted, time: .shortened))
         case 1: return T("day.tomorrow")

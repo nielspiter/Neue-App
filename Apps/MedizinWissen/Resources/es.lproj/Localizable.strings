@@ -77,8 +77,8 @@
 "learn.check" = "Compruébalo en tus apuntes.";
 "learn.close" = "Terminar";
 "learn.done.body" = "Sabías %d de %d a la primera.";
-"learn.done.left" = "Hoy quedan %d partes tapadas.";
-"learn.done.left.one" = "Hoy queda %d parte tapada.";
+"learn.done.left" = "Hoy quedan %d preguntas pendientes.";
+"learn.done.left.one" = "Hoy queda %d pregunta pendiente.";
 "learn.done.next" = "La próxima parte se tapa %@.";
 "learn.done.round" = "Ronda terminada.";
 "learn.done.title" = "Todo destapado.";
@@ -112,7 +112,7 @@
 "paywall.b.questions" = "Tarjetas y casos clínicos";
 "paywall.b.scripts" = "Analizar páginas de apuntes";
 "paywall.b.simulation" = "Exámenes cronometrados";
-"paywall.b.source" = "Cada tarjeta con su fuente en tu foto";
+"paywall.b.source" = "Tarjetas con su fuente en tu foto";
 "paywall.cta.start" = "Empezar suscripción";
 "paywall.free" = "Sin suscripción: %d fotos y 1 examen. Estudiar y practicar es siempre gratis.";
 "paywall.headline" = "Todos tus apuntes te preguntan.";
@@ -148,7 +148,7 @@
 "practice.deck" = "Apuntes";
 "practice.deck.all" = "Todos";
 "practice.empty" = "En cuanto fotografíes una página, aquí practicas por asignatura, apuntes o progreso.";
-"practice.footer" = "Ves la solución al momento. Las fechas solo cambian si no sabías algo.";
+"practice.footer" = "Ves la solución al momento. Lo que aún no toca conserva su fecha si lo sabes.";
 "practice.kind" = "Tipo";
 "practice.kind.all" = "Tarjetas y casos";
 "practice.none" = "Ninguna tarjeta coincide";
@@ -250,7 +250,7 @@
 "sample.a11y" = "Ejemplo: página de apuntes sobre diabetes, las respuestas están tapadas con tiras verdes";
 "sample.label" = "Ejemplo: página de unos apuntes inventados, en inglés";
 "scan.button" = "Fotografiar apuntes";
-"scan.consent" = "Fotografía solo material de estudio, nunca nombres ni datos de pacientes.";
+"scan.consent" = "Fotografía solo material que tengas permiso para usar, nunca nombres ni datos de pacientes.";
 "scan.describe" = "Opcional: tema o examen (p. ej. «MIR, riñón»)";
 "scan.extra.hint" = "Opcional: más páginas, más tarjetas";
 "scan.extra.page2" = "Ahora la página 2";
@@ -265,7 +265,7 @@
 "scan.tip.3" = "No fotografíes datos de pacientes";
 "scan.title" = "Fotografía una página de apuntes";
 "source.nophoto" = "No hay foto guardada para estos apuntes.";
-"source.notfound" = "No se ha encontrado el lugar exacto en la foto. Busca en la página las palabras de arriba.";
+"source.notfound" = "Este texto no se ha reconocido en la foto. Compara la respuesta con la página.";
 "source.photo.a11y" = "Foto %d de tus apuntes";
 "source.title" = "Fuente";
 "start.decks" = "Tus apuntes";
@@ -322,3 +322,9 @@
 "practice.filter" = "Selección";
 "learn.done.dates" = "Próximo repaso";
 "learn.done.dates.why" = "Lo dudoso suele volver antes.";
+"scan.redact" = "Sin historias clínicas reales. Los datos reconocidos están tapados; revisa el resto: desliza para tapar más, toca una barra para quitarla.";
+"scan.unavailable" = "Ahora mismo no es posible. No se ha enviado nada.";
+"source.missing" = "No se ha encontrado en tu foto.";
+"source.claimed" = "La IA cita como fuente: «%@»";
+"learn.source.photo" = "Ver foto %d";
+"result.terms.note" = "Explicado por la IA, compruébalo.";

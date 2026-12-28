@@ -77,8 +77,8 @@
 "learn.check" = "À vérifier dans votre cours.";
 "learn.close" = "Terminer";
 "learn.done.body" = "%d sur %d sues du premier coup.";
-"learn.done.left" = "%d passages restent masqués aujourd'hui.";
-"learn.done.left.one" = "%d passage reste masqué aujourd'hui.";
+"learn.done.left" = "%d questions restent ouvertes aujourd'hui.";
+"learn.done.left.one" = "%d question reste ouverte aujourd'hui.";
 "learn.done.next" = "Le prochain passage sera masqué %@.";
 "learn.done.round" = "Série terminée.";
 "learn.done.title" = "Tout est découvert.";
@@ -112,7 +112,7 @@
 "paywall.b.questions" = "Fiches et cas cliniques";
 "paywall.b.scripts" = "Analyser des pages de cours";
 "paywall.b.simulation" = "Examens chronométrés";
-"paywall.b.source" = "Chaque fiche avec sa source dans votre photo";
+"paywall.b.source" = "Des fiches avec leur source dans votre photo";
 "paywall.cta.start" = "Démarrer l'abonnement";
 "paywall.free" = "Sans abonnement : %d photos et 1 examen. Réviser et s'entraîner restent gratuits.";
 "paywall.headline" = "Tout votre cours vous interroge.";
@@ -148,7 +148,7 @@
 "practice.deck" = "Cours";
 "practice.deck.all" = "Tous";
 "practice.empty" = "Dès que vous aurez photographié une page, vous pourrez réviser ici par matière, cours ou progression.";
-"practice.footer" = "Vous voyez la réponse tout de suite. Les dates ne changent que si vous ne saviez pas.";
+"practice.footer" = "Vous voyez la réponse tout de suite. Ce qui n'est pas encore à revoir garde sa date si vous le savez.";
 "practice.kind" = "Type";
 "practice.kind.all" = "Fiches et cas";
 "practice.none" = "Aucune fiche ne correspond";
@@ -250,7 +250,7 @@
 "sample.a11y" = "Exemple : page de cours sur le diabète, les réponses sont masquées par des bandes vertes";
 "sample.label" = "Exemple : page d'un cours fictif, en anglais";
 "scan.button" = "Photographier un cours";
-"scan.consent" = "Photographiez uniquement des cours, jamais de noms ni de données de patients.";
+"scan.consent" = "Photographiez uniquement des documents que vous avez le droit d'utiliser, jamais de noms ni de données de patients.";
 "scan.describe" = "Facultatif : thème ou examen (p. ex. « EDN, rein »)";
 "scan.extra.hint" = "Facultatif : plus de pages, plus de fiches";
 "scan.extra.page2" = "Maintenant la page 2";
@@ -265,7 +265,7 @@
 "scan.tip.3" = "Ne photographiez aucune donnée de patient";
 "scan.title" = "Photographier une page de cours";
 "source.nophoto" = "Aucune photo n'est enregistrée pour ce cours.";
-"source.notfound" = "Le passage exact n'a pas été trouvé sur la photo. Cherchez la citation ci-dessus sur la page.";
+"source.notfound" = "Ce passage n'a pas été reconnu sur la photo. Comparez la réponse avec la page.";
 "source.photo.a11y" = "Photo %d de votre cours";
 "source.title" = "Source";
 "start.decks" = "Vos cours";
@@ -322,3 +322,9 @@
 "practice.filter" = "Sélection";
 "learn.done.dates" = "Prochaine révision";
 "learn.done.dates.why" = "Ce qui était hésitant revient en général plus tôt.";
+"scan.redact" = "Pas de vrais dossiers de patients. Les données reconnues sont masquées, vérifiez le reste : glissez pour masquer d'autres zones, touchez une barre pour l'enlever.";
+"scan.unavailable" = "Impossible pour le moment. Rien n'a été envoyé.";
+"source.missing" = "Introuvable sur votre photo.";
+"source.claimed" = "L'IA cite comme source : « %@ »";
+"learn.source.photo" = "Voir la photo %d";
+"result.terms.note" = "Expliqué par l'IA, à vérifier.";

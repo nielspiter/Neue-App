@@ -77,8 +77,8 @@
 "learn.check" = "Sprawdź w swoim skrypcie.";
 "learn.close" = "Zakończ";
 "learn.done.body" = "Od razu znane: %d z %d.";
-"learn.done.left" = "Zakryte jeszcze dziś miejsca: %d.";
-"learn.done.left.one" = "Zakryte jeszcze dziś miejsca: %d.";
+"learn.done.left" = "Pytania na dziś, które zostały: %d.";
+"learn.done.left.one" = "Pytania na dziś, które zostały: %d.";
 "learn.done.next" = "Następne zakrycie: %@.";
 "learn.done.round" = "Runda ukończona.";
 "learn.done.title" = "Wszystko odkryte.";
@@ -112,7 +112,7 @@
 "paywall.b.questions" = "Fiszki i przypadki kliniczne";
 "paywall.b.scripts" = "Analiza stron skryptu";
 "paywall.b.simulation" = "Egzaminy na czas";
-"paywall.b.source" = "Każda fiszka ze źródłem na Twoim zdjęciu";
+"paywall.b.source" = "Fiszki ze źródłem na Twoim zdjęciu";
 "paywall.cta.start" = "Rozpocznij subskrypcję";
 "paywall.free" = "Bez subskrypcji: %d zdjęcia i 1 egzamin. Nauka i ćwiczenia są zawsze bezpłatne.";
 "paywall.headline" = "Cały skrypt Cię odpytuje.";
@@ -148,7 +148,7 @@
 "practice.deck" = "Skrypt";
 "practice.deck.all" = "Wszystkie";
 "practice.empty" = "Gdy sfotografujesz stronę, poćwiczysz tu według przedmiotu, skryptu lub postępów.";
-"practice.footer" = "Odpowiedź widzisz od razu. Terminy zmieniają się tylko wtedy, gdy czegoś nie wiesz.";
+"practice.footer" = "Odpowiedź widzisz od razu. To, co nie jest jeszcze na dziś, zachowuje termin, jeśli to wiesz.";
 "practice.kind" = "Rodzaj";
 "practice.kind.all" = "Fiszki i przypadki";
 "practice.none" = "Brak pasujących fiszek";
@@ -250,7 +250,7 @@
 "sample.a11y" = "Przykład: strona skryptu o cukrzycy, odpowiedzi są zakryte zielonymi paskami";
 "sample.label" = "Przykład: strona z wymyślonego skryptu, po angielsku";
 "scan.button" = "Sfotografuj skrypt";
-"scan.consent" = "Fotografuj tylko materiały do nauki, nigdy nazwiska ani dane pacjentów.";
+"scan.consent" = "Fotografuj tylko materiały, których wolno Ci do tego użyć, nigdy nazwiska ani dane pacjentów.";
 "scan.describe" = "Opcjonalnie: temat lub egzamin (np. „LEK, nerka”)";
 "scan.extra.hint" = "Opcjonalnie: więcej stron, więcej fiszek";
 "scan.extra.page2" = "Teraz strona 2";
@@ -265,7 +265,7 @@
 "scan.tip.3" = "Nie fotografuj danych pacjentów";
 "scan.title" = "Sfotografuj stronę skryptu";
 "source.nophoto" = "Dla tego skryptu nie zapisano zdjęcia.";
-"source.notfound" = "Nie znaleziono dokładnego miejsca na zdjęciu. Poszukaj na stronie słów podanych wyżej.";
+"source.notfound" = "Tego tekstu nie rozpoznano na zdjęciu. Porównaj odpowiedź ze stroną.";
 "source.photo.a11y" = "Zdjęcie %d Twojego skryptu";
 "source.title" = "Źródło";
 "start.decks" = "Twoje skrypty";
@@ -322,3 +322,9 @@
 "practice.filter" = "Wybór";
 "learn.done.dates" = "Następna powtórka";
 "learn.done.dates.why" = "To, co było niepewne, zwykle wraca wcześniej.";
+"scan.redact" = "Bez prawdziwej dokumentacji pacjentów. Rozpoznane dane są zasłonięte, resztę sprawdź samodzielnie: przeciągnij, aby zasłonić więcej, stuknij pasek, aby go usunąć.";
+"scan.unavailable" = "Teraz to niemożliwe. Nic nie zostało wysłane.";
+"source.missing" = "Nie znaleziono na Twoim zdjęciu.";
+"source.claimed" = "AI podaje jako źródło: „%@”";
+"learn.source.photo" = "Zobacz zdjęcie %d";
+"result.terms.note" = "Wyjaśnienie od AI, sprawdź je.";

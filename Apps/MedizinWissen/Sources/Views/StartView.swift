@@ -37,6 +37,7 @@ struct StartView: View {
         .onChange(of: scenePhase) { _, phase in if phase == .active { now = .now } }
         .onChange(of: session?.id) { _, _ in now = .now }
         .task(id: decks.count) {
+            // Solange ein Skript offen ist, sucht es selbst; hier werden alle nachgeholt.
             for deck in decks { await PlaceSearch.run(deck, in: context) }
         }
         .task {
@@ -53,7 +54,7 @@ struct StartView: View {
         func height(_ card: StudyCard) -> CGFloat { card.place?.line.minY ?? 1 }
         let sorted = (decks.first?.cards ?? []).sorted { height($0) < height($1) }
         let questions = Array(sorted.filter(\.isQuestion).reversed())
-        let plain = sorted.filter { !$0.isQuestion && $0.due <= now }
+        let plain = sorted.filter { !$0.isQuestion && $0.isDue(now) }
         return Array((wantsQuestion ? questions + plain : plain + questions).prefix(5))
     }
 
@@ -140,7 +141,7 @@ struct StartView: View {
 
     private func pageLabel(_ deck: Deck, _ page: Int) -> String {
         let open = due.filter { $0.deck?.id == deck.id && $0.sourcePhoto == page }
-        return [Subjects.title(deck.subject), deck.title, open.isEmpty ? T("decks.nothing") : TN("decks.due", Spot.count(open))].joined(separator: ", ")
+        return [Subjects.title(deck.subject), deck.title, open.isEmpty ? T("decks.nothing") : TN("decks.due", open.count)].joined(separator: ", ")
     }
 
     // MARK: Darunter

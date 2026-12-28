@@ -20,7 +20,7 @@ struct DecksView: View {
     private static let groupedFrom = 8
 
     private var sorted: [Deck] {
-        decks.map { deck in (deck: deck, due: deck.cards.filter { $0.due <= .now }.map(\.due).min() ?? .distantFuture) }
+        decks.map { deck in (deck: deck, due: deck.cards.filter { $0.isDue() }.map(\.due).min() ?? .distantFuture) }
             .sorted { $0.due < $1.due }
             .map { $0.deck }
     }
@@ -186,12 +186,11 @@ struct DecksView: View {
     }
 }
 
-/// Wann in einem Skript wieder etwas verdeckt wird.
+/// Wann in einem Skript wieder etwas verdeckt wird. Gezählt werden Fragen, wie im Titel von „Lernen“.
 enum DeckStatus {
     static func text(_ deck: Deck, due: [StudyCard], now: Date = .now) -> String {
-        if !due.isEmpty { return TN("decks.due", Spot.count(due)) }
+        if !due.isEmpty { return TN("decks.due", due.count) }
         guard let next = Repetition.nextUp(deck.cards, now: now) else { return T("decks.count.none") }
-        let same = deck.cards.filter { Calendar.current.isDate($0.due, inSameDayAs: next.date) }
         let days = Repetition.daysLeft(until: next.date, now: now) ?? 0
         let day: String
         if days <= 1 {
@@ -199,7 +198,7 @@ enum DeckStatus {
         } else {
             day = days < 7 ? T("day.weekday", next.date.local(.dateTime.weekday(.wide))) : T("day.on", next.date.local(.dateTime.day().month(.abbreviated)))
         }
-        return T("decks.next", Spot.count(same), day)
+        return T("decks.next", next.count, day)
     }
 }
 
@@ -291,7 +290,7 @@ struct DeckDetailView: View {
     private var sorted: [StudyCard] { deck.cards.sorted { ($0.due, $0.front) < ($1.due, $1.front) } }
 
     private func mark(_ card: StudyCard) -> MiniStrip.Mark {
-        if card.due <= .now { return .covered }
+        if card.isDue() { return .covered }
         return card.lastAnswer == 0 ? .wrong : .known
     }
 
@@ -355,12 +354,16 @@ struct DeckDetailView: View {
                 Text(T("deck.cards"))
             }
             if !deck.termNames.isEmpty {
-                Section(T("result.terms")) {
+                Section {
                     ForEach(Array(zip(deck.termNames, deck.termShorts).enumerated()), id: \.offset) { _, term in
                         DisclosureGroup(term.0) {
                             Text(term.1).font(.subheadline).foregroundStyle(Palette.muted)
                         }
                     }
+                } header: {
+                    Text(T("result.terms"))
+                } footer: {
+                    Text(T("result.terms.note"))
                 }
             }
             if let exportURL, !deck.cards.isEmpty {
@@ -396,8 +399,8 @@ struct DeckDetailView: View {
                 let context = self.context
                 dismiss()
                 afterDismissal {
-                    context.delete(deck)
-                    try? context.save()
+                    StudyStore.delete(deck, in: context)
+                    AnkiExport.removeFiles()
                 }
             }
         }
@@ -466,11 +469,23 @@ enum AnkiExport {
                 let letters = ["A", "B", "C", "D", "E"]
                 let options = card.options.enumerated().map { "\(letters[min($0.offset, 4)]) \($0.element)" }
                 front = ([card.vignette, card.front] + options).filter { !$0.isEmpty }.joined(separator: " · ")
-                back = "\(letters[min(max(card.correctIndex, 0), 4)]) · \(card.back)"
+                back = [letters[min(max(card.correctIndex, 0), 4)], card.back].filter { !$0.isEmpty }.joined(separator: " · ")
             }
+            let notes = notes(for: card)
+            if !notes.isEmpty { back += " (" + notes.joined(separator: " ") + ")" }
             lines.append(clean(front) + "\t" + clean(back))
         }
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// Was die Karte in der App kennzeichnet, steht auch in der Datei: Dort fehlt sonst jeder Hinweis auf eine unsichere Antwort.
+    static func notes(for card: StudyCard) -> [String] {
+        guard !card.isOwn else { return [] }
+        var notes: [String] = []
+        if card.needsCheck { notes.append(T("learn.check")) }
+        if !card.fromMaterial { notes.append(T("learn.source.general") + ".") }
+        if card.isQuoteMissing { notes.append(T("source.missing")) }
+        return notes
     }
 
     static func file(for deck: Deck) -> URL? {

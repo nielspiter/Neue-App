@@ -9,6 +9,19 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = "learn"
     @State private var showScan = false
+    /// Nach einem Neustart: Prüfung und Ergebnis, die noch offen waren.
+    @State private var resumed: Resumed?
+
+    private enum Resumed: Identifiable {
+        case exam(RunningExam, [StudyCard])
+        case result(PendingResult, [Data])
+        var id: String {
+            switch self {
+            case .exam: return "exam"
+            case .result: return "result"
+            }
+        }
+    }
 
     var body: some View {
         TabShell(
@@ -34,10 +47,13 @@ struct RootView: View {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context)
             // Der Fragebogen kann einen neuen Prüfungstag gesetzt haben.
+            StudyPlan.keepStart()
             Repetition.replan(allCards(), exam: StudyPlan.exam())
             try? context.save()
             syncReminder()
+            resume()
         }
+        .fullScreenCover(item: $resumed) { item in resumedPage(item) }
         .onChange(of: scenePhase) { _, phase in if phase != .active { syncReminder() } }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<StudyAnalysis, AnyView>(
@@ -68,8 +84,42 @@ struct RootView: View {
 
     private func allCards() -> [StudyCard] { (try? context.fetch(FetchDescriptor<StudyCard>())) ?? [] }
 
+    /// Nur beim ersten Erscheinen nach dem Start; Bildschirmfotos beginnen immer frisch.
+    private static var didResume = false
+
+    private func resume() {
+        guard !Self.didResume else { return }
+        Self.didResume = true
+        guard !UserDefaults.standard.bool(forKey: "seedDemo") else { return Unfinished.removeAll() }
+        if let exam = RunningExam.load() {
+            if let cards = exam.resolve(allCards()) { resumed = .exam(exam, cards) } else { RunningExam.remove() }
+        } else if let pending = PendingResult.load() {
+            resumed = .result(pending.result, pending.photos)
+        }
+    }
+
+    @ViewBuilder
+    private func resumedPage(_ item: Resumed) -> some View {
+        switch item {
+        case .exam(let exam, let cards):
+            ExamView(cards: cards, subject: exam.subject, resumed: exam, onClose: { resumed = nil })
+        case .result(let pending, let photos):
+            ResultView(
+                images: [], analysis: pending.analysis, isDemo: false, restored: (pending.dropped, photos),
+                onRetake: {
+                    resumed = nil
+                    afterDismissal { showScan = true }
+                },
+                onDone: { saved in
+                    if saved { tab = "learn" }
+                    resumed = nil
+                }
+            )
+        }
+    }
+
     private func syncReminder() {
-        let dues = allCards().map(\.due)
+        let dues = allCards().map { $0.dueStart() }
         Task { await LearnReminder.sync(dues) }
     }
 }
@@ -84,6 +134,7 @@ enum ScreenshotSupport {
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               let exam = Calendar.current.date(byAdding: .day, value: 34, to: .now) else { return }
         UserDefaults.standard.set(exam.timeIntervalSince1970, forKey: StudyPlan.examKey)
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: StudyPlan.startKey)
     }
 
     private static var didSeed = false
@@ -95,7 +146,8 @@ enum ScreenshotSupport {
         try? StudyStore.wipe(context)
         let now = Date.now
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: now)
+        // Lerntag, damit auch nachts etwas fällig ist.
+        let today = Repetition.studyDay(now)
         func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: today) ?? now }
 
         /// Karten in der Reihenfolge des Beispiels, Fallfragen am Ende; `days` = Termin in Tagen ab heute.

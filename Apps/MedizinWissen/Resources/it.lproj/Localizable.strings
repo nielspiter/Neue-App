@@ -77,8 +77,8 @@
 "learn.check" = "Verifica con i tuoi appunti.";
 "learn.close" = "Termina";
 "learn.done.body" = "%d su %d sapute al primo colpo.";
-"learn.done.left" = "Oggi restano coperti %d punti.";
-"learn.done.left.one" = "Oggi resta coperto %d punto.";
+"learn.done.left" = "Oggi restano %d domande.";
+"learn.done.left.one" = "Oggi resta %d domanda.";
 "learn.done.next" = "Prossimo punto coperto: %@.";
 "learn.done.round" = "Giro completato.";
 "learn.done.title" = "Tutto scoperto.";
@@ -112,7 +112,7 @@
 "paywall.b.questions" = "Flashcard e casi clinici";
 "paywall.b.scripts" = "Analizzare pagine di appunti";
 "paywall.b.simulation" = "Esami a tempo";
-"paywall.b.source" = "Ogni flashcard con la fonte nella tua foto";
+"paywall.b.source" = "Flashcard con la fonte nella tua foto";
 "paywall.cta.start" = "Avvia abbonamento";
 "paywall.free" = "Senza abbonamento: %d foto e 1 esame. Studiare ed esercitarsi è sempre gratis.";
 "paywall.headline" = "Tutti i tuoi appunti ti interrogano.";
@@ -148,7 +148,7 @@
 "practice.deck" = "Appunti";
 "practice.deck.all" = "Tutti";
 "practice.empty" = "Appena avrai fotografato una pagina, qui ti eserciti per materia, appunti o progressi.";
-"practice.footer" = "Vedi subito la soluzione. Le date cambiano solo se non sapevi qualcosa.";
+"practice.footer" = "Vedi subito la soluzione. Ciò che non è ancora da ripassare mantiene la sua data se lo sai.";
 "practice.kind" = "Tipo";
 "practice.kind.all" = "Flashcard e casi";
 "practice.none" = "Nessuna flashcard adatta";
@@ -250,7 +250,7 @@
 "sample.a11y" = "Esempio: pagina di appunti sul diabete, le risposte sono coperte da strisce verdi";
 "sample.label" = "Esempio: pagina di appunti inventati, in inglese";
 "scan.button" = "Fotografa appunti";
-"scan.consent" = "Fotografa solo materiale di studio, mai nomi o dati di pazienti.";
+"scan.consent" = "Fotografa solo materiale che puoi usare per questo, mai nomi o dati di pazienti.";
 "scan.describe" = "Facoltativo: argomento o esame (es. «Fisiologia, rene»)";
 "scan.extra.hint" = "Facoltativo: più pagine, più flashcard";
 "scan.extra.page2" = "Ora la pagina 2";
@@ -265,7 +265,7 @@
 "scan.tip.3" = "Non fotografare dati di pazienti";
 "scan.title" = "Fotografa una pagina di appunti";
 "source.nophoto" = "Nessuna foto salvata per questi appunti.";
-"source.notfound" = "Il punto esatto non è stato trovato nella foto. Cerca nella pagina le parole qui sopra.";
+"source.notfound" = "Questo testo non è stato riconosciuto nella foto. Confronta la risposta con la pagina.";
 "source.photo.a11y" = "Foto %d dei tuoi appunti";
 "source.title" = "Fonte";
 "start.decks" = "I tuoi appunti";
@@ -322,3 +322,9 @@
 "practice.filter" = "Selezione";
 "learn.done.dates" = "Prossimo ripasso";
 "learn.done.dates.why" = "Ciò che era incerto di solito torna prima.";
+"scan.redact" = "Niente documenti di pazienti reali. I dati riconosciuti sono coperti, controlla il resto: trascina per coprire altro, tocca una barra per toglierla.";
+"scan.unavailable" = "Al momento non è possibile. Non è stato inviato nulla.";
+"source.missing" = "Non trovato nella tua foto.";
+"source.claimed" = "L'IA indica come fonte: «%@»";
+"learn.source.photo" = "Guarda la foto %d";
+"result.terms.note" = "Spiegato dall'IA, da verificare.";

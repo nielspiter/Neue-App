@@ -13,8 +13,10 @@ struct ResultView: View {
 
     @Environment(\.modelContext) private var context
     @State private var saved = false
+    /// Verworfen: Ab jetzt wird der Vorschlag nicht mehr abgelegt.
+    @State private var isLeaving = false
     @State private var draft: StudyAnalysis
-    @State private var dropped: Set<String> = []
+    @State private var dropped: Set<String>
     @State private var sheet: SheetTarget?
     @State private var confirmLeave: Leave?
     @State private var saveFailed = false
@@ -27,7 +29,13 @@ struct ResultView: View {
     @State private var targetID: UUID?
     @Query(sort: \Deck.created, order: .reverse) private var decks: [Deck]
 
-    init(images: [UIImage], analysis: StudyAnalysis, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
+    private let restoredPhotos: [Data]?
+
+    /// `restored` = Ergebnis, das beim Beenden der App noch nicht gespeichert war: verworfene Karten und die verkleinerten Fotos.
+    init(images: [UIImage], analysis: StudyAnalysis, isDemo: Bool, restored: (dropped: Set<String>, photos: [Data])? = nil,
+         onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
+        restoredPhotos = restored?.photos
+        _dropped = State(initialValue: restored?.dropped ?? [])
         self.images = images
         self.analysis = analysis
         self.isDemo = isDemo
@@ -50,12 +58,12 @@ struct ResultView: View {
         let cards = draft.cards.indices.map { i -> Entry in
             let card = draft.cards[i]
             return Entry(id: "c\(i)", index: i, isQuestion: false, photo: card.sourcePhoto, place: card.place,
-                         needsCheck: card.certainty != "sure" || !card.fromMaterial)
+                         needsCheck: card.needsCheck)
         }
         let questions = draft.questions.indices.filter { draft.questions[$0].isValid }.map { i -> Entry in
             let question = draft.questions[i]
             return Entry(id: "q\(i)", index: i, isQuestion: true, photo: question.sourcePhoto, place: question.place,
-                         needsCheck: question.certainty != "sure" || !question.fromMaterial)
+                         needsCheck: question.needsCheck)
         }
         return cards + questions
     }
@@ -98,6 +106,7 @@ struct ResultView: View {
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .bottomArea { saveBar }
         .task { await search() }
+        .onChange(of: PendingResult(analysis: draft, dropped: dropped)) { _, pending in keep(pending) }
         .sheet(item: $sheet) { target in content(target) }
         .confirmationDialog(T("result.leave"), isPresented: Binding(
             get: { confirmLeave != nil }, set: { if !$0 { confirmLeave = nil } }
@@ -186,11 +195,17 @@ struct ResultView: View {
         if isDemo, let sample = SampleDeck.page(), let photo = SampleDeck.pageJPEG() {
             photos = [photo]
             lines = [sample.lines]
+        } else if let restoredPhotos {
+            photos = restoredPhotos
+            lines = await Task.detached(priority: .userInitiated) { restoredPhotos.map { SourceFinder.lines(in: $0) } }.value
         } else {
             let originals = images
             let small = await Task.detached(priority: .userInitiated) { originals.compactMap { PhotoStore.jpeg($0) } }.value
             guard !Task.isCancelled else { return }
             photos = small
+            // Die Auswertung ist gezählt: Beendet iOS die App vor dem Speichern, steht das Ergebnis beim nächsten Start wieder da.
+            PendingResult.savePhotos(small)
+            keep(PendingResult(analysis: draft, dropped: dropped))
             lines = await Task.detached(priority: .userInitiated) { small.map { SourceFinder.lines(in: $0) } }.value
         }
         guard !Task.isCancelled else { return }
@@ -198,6 +213,10 @@ struct ResultView: View {
             draft = draft.located(in: lines)
             isSearching = false
         }
+    }
+
+    private func keep(_ pending: PendingResult) {
+        if !isDemo, !saved, !isLeaving, !photos.isEmpty { pending.save() }
     }
 
     private var targetName: String { decks.first { $0.id == targetID }?.title ?? T("result.target.new") }
@@ -225,6 +244,7 @@ struct ResultView: View {
             ForEach(entries) { entry in item(entry) }
             if !draft.keyTerms.isEmpty {
                 Text(T("result.terms")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink).padding(.top, 14)
+                Text(T("result.terms.note")).font(.footnote).foregroundStyle(Palette.muted)
                 ForEach(draft.keyTerms, id: \.term) { term in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(term.term).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -289,7 +309,10 @@ struct ResultView: View {
     private func sourceLine(_ entry: Entry) -> String {
         let fromMaterial = entry.isQuestion ? draft.questions[entry.index].fromMaterial : draft.cards[entry.index].fromMaterial
         let hint = entry.isQuestion ? draft.questions[entry.index].sourceHint : draft.cards[entry.index].sourceHint
-        return fromMaterial ? T("learn.source", entry.photo, hint) : T("learn.source.general")
+        guard fromMaterial else { return T("learn.source.general") }
+        // Vor der Suche und ohne Treffer wird keine Fundstelle behauptet.
+        if entry.place != nil { return T("learn.source", entry.photo, hint) }
+        return isSearching ? "" : T("source.missing")
     }
 
     // MARK: Blätter
@@ -322,9 +345,9 @@ struct ResultView: View {
 
     private func write(_ fields: CardFields, to entry: Entry) {
         if entry.isQuestion {
-            fields.write(to: &draft.questions[entry.index])
+            fields.write(to: &draft.questions[entry.index], pages: lines)
         } else {
-            fields.write(to: &draft.cards[entry.index])
+            fields.write(to: &draft.cards[entry.index], pages: lines)
         }
     }
 
@@ -341,7 +364,7 @@ struct ResultView: View {
     private var saveBar: some View {
         Button(saveTitle, action: save)
             .buttonStyle(.ink)
-            .disabled(saved || kept.isEmpty || photos.isEmpty)
+            .disabled(saved || isSearching || kept.isEmpty || photos.isEmpty)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
@@ -358,6 +381,8 @@ struct ResultView: View {
     }
 
     private func go(_ way: Leave) {
+        isLeaving = true
+        PendingResult.remove()
         switch way {
         case .close: onDone(saved)
         case .retake: onRetake()
@@ -382,6 +407,7 @@ struct ResultView: View {
             return
         }
         saved = true
+        PendingResult.remove()
         Haptics.success()
         onDone(true)
     }
@@ -400,7 +426,7 @@ private struct EntryText: View {
             if !vignette.isEmpty { Text(vignette.glued).font(.subheadline).foregroundStyle(Palette.muted) }
             Text(front.glued).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
             Text(answer.glued).foregroundStyle(Palette.ink)
-            Text(source).font(.footnote).foregroundStyle(Palette.muted)
+            if !source.isEmpty { Text(source).font(.footnote).foregroundStyle(Palette.muted) }
             if check { Text(T("learn.check")).font(.subheadline).foregroundStyle(Palette.redText) }
         }
         .fixedSize(horizontal: false, vertical: true)

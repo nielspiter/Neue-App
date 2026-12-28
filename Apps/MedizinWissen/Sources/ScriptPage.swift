@@ -20,12 +20,17 @@ extension Deck {
     }
 
     /// Fotografierte Seiten, aus denen Karten stammen.
-    var pageNumbers: [Int] { Set(cards.filter { $0.fromMaterial && !$0.isOwn }.map(\.sourcePhoto)).sorted() }
+    var pageNumbers: [Int] { Set(cards.filter { $0.fromMaterial && !$0.isOwn && $0.sourcePhoto >= 1 }.map(\.sourcePhoto)).sorted() }
 }
 
 extension StudyCard {
-    /// Seite, auf der die Antwort steht (`nil` bei eigenen Karten und Allgemeinwissen).
-    var page: PageRef? { fromMaterial && !isOwn ? deck?.page(sourcePhoto) : nil }
+    /// Kurze Antwort für Listen; bei Fallfragen ohne Begründung die richtige Antwort selbst.
+    var shortAnswer: String {
+        back.isEmpty && options.indices.contains(correctIndex) ? options[correctIndex] : SourceFinder.firstSentence(back)
+    }
+
+    /// Seite, auf der die Antwort steht (`nil` bei eigenen Karten, Allgemeinwissen und wenn die KI ein Foto nannte, das es nicht gibt).
+    var page: PageRef? { fromMaterial && !isOwn && sourcePhoto >= 1 ? deck?.page(sourcePhoto) : nil }
 }
 
 /// Geladene Seiten, hell oder für den Dunkelmodus umgerechnet.

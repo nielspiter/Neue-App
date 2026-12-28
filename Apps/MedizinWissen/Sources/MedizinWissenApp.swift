@@ -16,7 +16,7 @@ struct MedizinWissenApp: App {
         ScreenshotSupport.prepare()
         AppRecipe.applyCoreLanguage()
         _core = State(initialValue: CoreServices(
-            config: AppRecipe.config, paywall: AppRecipe.paywall(), demoResult: SampleDeck.data()
+            config: AppRecipe.config, paywall: AppRecipe.paywall(), demoResult: AppRecipe.demoResult()
         ))
     }
 

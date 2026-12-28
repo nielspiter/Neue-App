@@ -99,10 +99,10 @@ struct ProfileScreen: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Je Tag so viele Felder, wie Stellen verdeckt werden; ab acht nur noch sieben und die Zahl. Heute sind sie verdeckt (grün),
+    /// Je Tag so viele Felder, wie Fragen drankommen; ab acht nur noch sieben und die Zahl. Heute sind sie verdeckt (grün),
     /// an den Tagen danach noch aufgedeckt (heller Marker), wie auf den Seiten selbst.
     private var days: some View {
-        let counts = Spot.forecast(cards)
+        let counts = Repetition.forecast(cards)
         return VStack(alignment: .leading, spacing: 0) {
             Text(T("plan.forecast")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -263,16 +263,12 @@ struct ProfileScreen: View {
     }
 
     private func syncReminder() {
-        let dues = cards.map(\.due)
+        let dues = cards.map { $0.dueStart() }
         Task { await LearnReminder.sync(dues) }
     }
 
     private func saveExam() {
-        if hasExam {
-            UserDefaults.standard.set(exam.timeIntervalSince1970, forKey: StudyPlan.examKey)
-        } else {
-            UserDefaults.standard.removeObject(forKey: StudyPlan.examKey)
-        }
+        StudyPlan.setExam(hasExam ? exam : nil)
         Repetition.replan(cards, exam: StudyPlan.exam())
         try? context.save()
     }
@@ -288,11 +284,14 @@ struct ProfileScreen: View {
         }
         Reminders.cancel(LearnReminder.ids)
         AnkiExport.removeFiles()
+        Unfinished.removeAll()
+        AnalysisCache.clear()
         hasExam = false
         path = []
         reminderDenied = false
-        for key in [StudyPlan.examKey, StudyPlan.minutesKey, LearnReminder.onKey, LearnReminder.minuteKey, ExamMode.freeUsedKey, AppSprache.key] {
-            UserDefaults.standard.removeObject(forKey: key)
-        }
+        for key in Self.ownKeys { UserDefaults.standard.removeObject(forKey: key) }
     }
+
+    /// Einstellungen, die beim Löschen verschwinden. Der Zähler der Gratis-Prüfung (`ExamMode.freeUsedKey`) gehört nicht dazu, wie der der Gratis-Fotos.
+    static let ownKeys = [StudyPlan.examKey, StudyPlan.startKey, StudyPlan.minutesKey, LearnReminder.onKey, LearnReminder.minuteKey, AppSprache.key]
 }

@@ -77,8 +77,8 @@
 "learn.check" = "Please check against your notes.";
 "learn.close" = "End";
 "learn.done.body" = "Knew %d of %d right away.";
-"learn.done.left" = "%d spots are still covered today.";
-"learn.done.left.one" = "%d spot is still covered today.";
+"learn.done.left" = "%d questions are still open today.";
+"learn.done.left.one" = "%d question is still open today.";
 "learn.done.next" = "The next spot gets covered %@.";
 "learn.done.round" = "Round finished.";
 "learn.done.title" = "Everything uncovered.";
@@ -112,7 +112,7 @@
 "paywall.b.questions" = "Flashcards and case questions";
 "paywall.b.scripts" = "Evaluate pages of notes";
 "paywall.b.simulation" = "Timed exams";
-"paywall.b.source" = "Every card with its source in your photo";
+"paywall.b.source" = "Cards with their source in your photo";
 "paywall.cta.start" = "Start subscription";
 "paywall.free" = "Without a subscription: %d photos and 1 exam. Studying and practising are always free.";
 "paywall.headline" = "All of your notes quiz you.";
@@ -148,7 +148,7 @@
 "practice.deck" = "Notes";
 "practice.deck.all" = "All";
 "practice.empty" = "Once you have photographed a page, you can practise here by subject, notes or progress.";
-"practice.footer" = "You see the answer right away. Dates only change if you did not know something.";
+"practice.footer" = "You see the answer right away. Anything not due yet keeps its date if you know it.";
 "practice.kind" = "Type";
 "practice.kind.all" = "Cards and cases";
 "practice.none" = "No cards match";
@@ -250,7 +250,7 @@
 "sample.a11y" = "Sample: page of notes on diabetes, the answers are covered with green strips";
 "sample.label" = "Sample: a page from made-up notes";
 "scan.button" = "Photograph notes";
-"scan.consent" = "Only photograph study material, never names or data of patients.";
+"scan.consent" = "Only photograph material you are allowed to use for this, and never names or data of patients.";
 "scan.describe" = "Optional: topic or exam (e.g. “USMLE, kidney”)";
 "scan.extra.hint" = "Optional: more pages, more cards";
 "scan.extra.page2" = "Now page 2";
@@ -265,7 +265,7 @@
 "scan.tip.3" = "Do not photograph patient data";
 "scan.title" = "Photograph a page of notes";
 "source.nophoto" = "No photo is saved for these notes.";
-"source.notfound" = "The exact spot could not be found in the photo. Look for the wording above on the page.";
+"source.notfound" = "This wording could not be found in the photo. Please compare the answer with the page.";
 "source.photo.a11y" = "Photo %d of your notes";
 "source.title" = "Source";
 "start.decks" = "Your notes";
@@ -322,3 +322,9 @@
 "practice.filter" = "Selection";
 "learn.done.dates" = "Next review";
 "learn.done.dates.why" = "What you were unsure about usually comes back sooner.";
+"scan.redact" = "Please no real patient records. Details we recognised are covered; check the rest yourself: drag to cover more, tap a bar to remove it.";
+"scan.unavailable" = "Not possible at the moment. Nothing was sent.";
+"source.missing" = "Not found in your photo.";
+"source.claimed" = "The AI gives this as its source: “%@”";
+"learn.source.photo" = "View photo %d";
+"result.terms.note" = "Explained by the AI, please check.";

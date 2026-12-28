@@ -86,8 +86,21 @@ enum AppRecipe {
     static func applyCoreLanguage() {
         CoreText.apply(
             language: AppSprache.chosen.isEmpty ? nil : AppSprache.chosen,
-            overrides: ["disclaimer.medical": T("disclaimer.long"), "settings.health": T("profile.notice")]
+            overrides: [
+                "disclaimer.medical": T("disclaimer.long"), "settings.health": T("profile.notice"),
+                // Ohne Adresse der Auswertung: ehrlich sagen, dass nichts verschickt wurde.
+                "error.notConfigured": T("scan.unavailable")
+            ]
         )
+    }
+
+    /// Beispiel-Auswertung nur für automatische Bildschirmfotos (`-shotScan YES` in Testbauten). Sonst nie: Zum eigenen Foto erschienen fremde Karten.
+    static func demoResult(_ defaults: UserDefaults = .standard) -> Data? {
+        #if DEBUG
+        return defaults.bool(forKey: "shotScan") ? SampleDeck.data() : nil
+        #else
+        return nil
+        #endif
     }
 
     static func scanConfig() -> ScanFlowConfig {
@@ -105,11 +118,8 @@ enum AppRecipe {
             consentNote: T("scan.consent"),
             // Skripte haben kleine Schrift: schärfer hochladen (2048 px).
             sendsFineDetail: true,
-            // Patientendaten sollen gar nicht erst übertragen werden: typische Felder werden geschwärzt.
-            redaction: RedactionConfig(
-                keywords: ["patient", "geburtsdatum", "geb.", "versichertennummer", "fallnummer", "date of birth", "mrn"],
-                searchedTopShare: 1
-            ),
+            // Patientendaten sollen gar nicht erst übertragen werden: ausgefüllte Felder werden geschwärzt, Lernstoff bleibt lesbar.
+            redaction: RedactionConfig(keywords: PatientFields.keywords, searchedTopShare: 1, hint: T("scan.redact")),
             context: {
                 let answers = OnboardingStore.load()
                 var context: [String: String] = [:]
@@ -153,9 +163,9 @@ enum AppRecipe {
     /// Antworten übernehmen: Prüfungsdatum (Wochen ab heute) und Tagesziel in Minuten.
     static func apply(_ answers: OnboardingAnswers, defaults: UserDefaults = .standard, now: Date = .now) {
         if let weeks = answers.int("exam"), let exam = Calendar.current.date(byAdding: .day, value: weeks * 7, to: now) {
-            defaults.set(exam.timeIntervalSince1970, forKey: StudyPlan.examKey)
+            StudyPlan.setExam(exam, defaults: defaults, now: now)
         } else {
-            defaults.removeObject(forKey: StudyPlan.examKey)
+            StudyPlan.setExam(nil, defaults: defaults)
         }
         defaults.set(answers.int("minutes") ?? 20, forKey: StudyPlan.minutesKey)
     }
@@ -169,6 +179,31 @@ enum StudyPlan {
     static func exam(_ defaults: UserDefaults = .standard) -> Date? {
         let t = defaults.double(forKey: examKey)
         return t > 0 ? Date(timeIntervalSince1970: t) : nil
+    }
+
+    /// Beginn des Lernplans. Er bleibt stehen, damit „Stoff sammeln“ nicht jeden Tag mitwandert.
+    static let startKey = "plan.start"
+
+    static func start(_ defaults: UserDefaults = .standard) -> Date? {
+        let t = defaults.double(forKey: startKey)
+        return t > 0 ? Date(timeIntervalSince1970: t) : nil
+    }
+
+    /// Prüfungstag eintragen, verschieben oder (`nil`) entfernen. Verschieben behält den Beginn; nach einer vergangenen Prüfung beginnt ein neuer Plan.
+    static func setExam(_ exam: Date?, defaults: UserDefaults = .standard, now: Date = .now) {
+        guard let exam else {
+            defaults.removeObject(forKey: examKey)
+            defaults.removeObject(forKey: startKey)
+            return
+        }
+        let isOver = self.exam(defaults).map { (Repetition.daysLeft(until: $0, now: now) ?? 0) < 0 } ?? true
+        defaults.set(exam.timeIntervalSince1970, forKey: examKey)
+        if isOver || start(defaults) == nil { defaults.set(now.timeIntervalSince1970, forKey: startKey) }
+    }
+
+    /// Ältere Fassungen kannten den Beginn nicht: Dann zählt er ab jetzt.
+    static func keepStart(_ defaults: UserDefaults = .standard, now: Date = .now) {
+        if exam(defaults) != nil, start(defaults) == nil { defaults.set(now.timeIntervalSince1970, forKey: startKey) }
     }
 
     static func dailyMinutes(_ defaults: UserDefaults = .standard) -> Int {

@@ -45,6 +45,25 @@ struct Place: Equatable, Sendable {
         min(a.maxY, b.maxY) - max(a.minY, b.minY) > min(a.height, b.height) * 0.5
     }
 
+    /// Liegt einer dieser Streifen in der zitierten Zeile? Dann verriete ihr Wortlaut eine andere Antwort.
+    func sharesLine(with marks: [PageMark]) -> Bool {
+        let row = line.insetBy(dx: 0, dy: line.height * 0.25)
+        return marks.flatMap(\.rects).contains { $0.intersects(row) }
+    }
+
+    /// Teile von `rect`, die in derselben Zeile links und rechts neben `answer` liegen. Schmale Ränder zählen nicht.
+    static func outside(_ rect: CGRect, of answer: [CGRect]) -> [CGRect] {
+        var parts = [rect]
+        for box in answer where sameRow(rect, box) && rect.intersects(box) {
+            parts = parts.flatMap { part -> [CGRect] in
+                guard part.minX < box.maxX, part.maxX > box.minX else { return [part] }
+                return [CGRect(x: part.minX, y: part.minY, width: box.minX - part.minX, height: part.height),
+                        CGRect(x: box.maxX, y: part.minY, width: part.maxX - box.maxX, height: part.height)]
+            }
+        }
+        return parts.filter { $0.width > 0.02 }
+    }
+
     /// Fasst Stellen zusammen, die dieselben Wörter verdecken; `members` sind die Plätze in der übergebenen Liste.
     static func groups(_ places: [Place?]) -> [(place: Place, members: [Int])] {
         var groups: [(place: Place, members: [Int])] = []
@@ -86,8 +105,9 @@ extension SourceFinder {
             let wanted = keys(answer).filter { key in !known.contains { matches($0, key) } }
             guard !wanted.isEmpty else { continue }
             let hits = tokens.indices.filter { i in keys(tokens[i].word.text).contains { key in wanted.contains { matches($0, key) } } }
-            guard let from = hits.first, var to = hits.last else { continue }
+            guard var from = hits.first, var to = hits.last else { continue }
             while to + 1 < tokens.count, tokens[to + 1].line == tokens[to].line, isUnit(tokens[to + 1].word.text) { to += 1 }
+            if isList(answer) { (from, to) = wholeList(from, to, in: tokens) }
             // Derselbe Wert in einer zweiten Einheit dahinter, „126 mg/dl (7,0 mmol/l)“, verriete die Antwort.
             if tokens[from...to].contains(where: { $0.word.text.contains(where: \.isNumber) }), let end = bracketedValue(after: to, in: tokens) { to = end }
             let boxes = found.indices.compactMap { index -> CGRect? in
@@ -99,6 +119,38 @@ extension SourceFinder {
         return Place(line: whole, answer: found.map { row in
             strip(over: row.words.map(\.box)).map { CGRect(x: row.box.minX, y: $0.minY, width: row.box.width, height: $0.height) } ?? row.box
         })
+    }
+
+    private static let joiners: Set<String> = ["und", "oder", "sowie", "bzw.", "and", "or", "et", "ou", "y", "o", "e", "i", "oraz", "lub", "en", "&", "+", "/"]
+
+    /// Nennt die Antwort mehrere Glieder („Fieber, Husten und Dyspnoe“)?
+    static func isList(_ answer: String) -> Bool {
+        let words = answer.split(whereSeparator: \.isWhitespace)
+        return words.dropLast().contains { $0.hasSuffix(",") || $0.hasSuffix(";") } || words.dropFirst().dropLast().contains { joiners.contains($0.lowercased()) }
+    }
+
+    /// Die ganze Aufzählung rund um die gefundenen Wörter: Nennt die KI ein Glied mit einem anderen Wort als das Skript, bliebe es sonst lesbar.
+    private static func wholeList(_ from: Int, _ to: Int, in tokens: [(line: Int, word: Word)]) -> (Int, Int) {
+        func text(_ i: Int) -> String { tokens[i].word.text }
+        func endsItem(_ i: Int) -> Bool { text(i).hasSuffix(",") || text(i).hasSuffix(";") }
+        func isJoiner(_ i: Int) -> Bool { joiners.contains(text(i).lowercased()) }
+        func isBreak(_ i: Int) -> Bool { [":", ".", ")", ","].contains { text(i).hasSuffix($0) } || endsItem(i) }
+        var last = to
+        while last + 1 < tokens.count, endsItem(last) || isJoiner(last + 1) {
+            last += 1
+            if isJoiner(last), last + 1 < tokens.count { last += 1 }
+            while last + 1 < tokens.count, tokens[last + 1].line == tokens[last].line, !isBreak(last), !isJoiner(last + 1), !text(last + 1).hasPrefix("(") { last += 1 }
+        }
+        var first = from
+        while first > 0, endsItem(first - 1) || (isJoiner(first - 1) && first > 1) {
+            var start = isJoiner(first - 1) ? first - 2 : first - 1
+            let nearest = start
+            while start > 0, tokens[start - 1].line == tokens[nearest].line, !isBreak(start - 1), !isJoiner(start - 1) { start -= 1 }
+            // Beginnt die Zeile nicht mit der Aufzählung („Zeichen sind Fieber, …“), bleibt ihr Anfang lesbar.
+            let isClear = start > 0 && tokens[start - 1].line == tokens[nearest].line
+            first = isClear ? start : nearest
+        }
+        return (first, last)
     }
 
     /// Ein Streifen über Wörter einer Zeile. Liegt sie im Foto einen Hauch schräg, bleibt er so hoch wie ein Wort: Aus dieser Höhe rechnet
@@ -176,12 +228,30 @@ extension SourceFinder {
 }
 
 extension StudyAnalysis.CardDraft {
+    /// Stelle suchen und den Beleg mit dem Foto vergleichen. Ein Foto, das es nicht gibt, belegt nichts.
+    mutating func locate(in pages: [[SourceFinder.Line]]) {
+        guard fromMaterial else { return }
+        let lines = pages.indices.contains(sourcePhoto - 1) ? pages[sourcePhoto - 1] : []
+        place = located(in: lines)
+        isUnproven = place == nil || !Evidence.agrees(quote: &sourceQuote, answers: [back], in: lines)
+    }
+
     func located(in lines: [SourceFinder.Line]) -> Place? {
         SourceFinder.place(quote: sourceQuote, asked: front, answers: [back], in: lines)
     }
 }
 
 extension StudyAnalysis.QuestionDraft {
+    mutating func locate(in pages: [[SourceFinder.Line]]) {
+        guard fromMaterial else { return }
+        let lines = pages.indices.contains(sourcePhoto - 1) ? pages[sourcePhoto - 1] : []
+        place = located(in: lines)
+        var quote = sourceQuote ?? ""
+        let right = options.indices.contains(correctIndex) ? options[correctIndex] : ""
+        isUnproven = place == nil || !Evidence.agrees(quote: &quote, answers: [right], explanation: explanation, asked: vignette + " " + question, in: lines)
+        sourceQuote = quote
+    }
+
     func located(in lines: [SourceFinder.Line]) -> Place? {
         let right = options.indices.contains(correctIndex) ? options[correctIndex] : ""
         return SourceFinder.place(quote: sourceQuote ?? "", asked: vignette + " " + question, answers: [right, explanation], in: lines)
@@ -192,14 +262,8 @@ extension StudyAnalysis {
     /// Stellen auf den Fotos suchen; `pages` sind die erkannten Zeilen je Foto.
     func located(in pages: [[SourceFinder.Line]]) -> StudyAnalysis {
         var copy = self
-        for i in copy.cards.indices where copy.cards[i].fromMaterial && copy.cards[i].place == nil {
-            let page = copy.cards[i].sourcePhoto - 1
-            if pages.indices.contains(page) { copy.cards[i].place = copy.cards[i].located(in: pages[page]) }
-        }
-        for i in copy.questions.indices where copy.questions[i].fromMaterial && copy.questions[i].place == nil {
-            let page = copy.questions[i].sourcePhoto - 1
-            if pages.indices.contains(page) { copy.questions[i].place = copy.questions[i].located(in: pages[page]) }
-        }
+        for i in copy.cards.indices where copy.cards[i].place == nil { copy.cards[i].locate(in: pages) }
+        for i in copy.questions.indices where copy.questions[i].place == nil { copy.questions[i].locate(in: pages) }
         return copy
     }
 }
@@ -232,10 +296,9 @@ struct Spot: Identifiable {
 
     /// Verdeckte Stellen an den nächsten Tagen; der erste Eintrag ist heute samt allem Überfälligen.
     static func forecast(_ cards: [StudyCard], days: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [Int] {
-        let today = calendar.startOfDay(for: now)
         var groups = [[StudyCard]](repeating: [], count: days)
         for card in cards {
-            let ahead = calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: card.due)).day ?? 0
+            let ahead = Repetition.studyDays(until: card.dueDay(calendar), now: now, calendar: calendar)
             if ahead < days { groups[max(0, ahead)].append(card) }
         }
         return groups.map { count($0) }
@@ -243,11 +306,25 @@ struct Spot: Identifiable {
 }
 
 extension Deck {
+    /// Graue Streifen beim Lernen: alles auf dieser Seite, was heute oder in dieser Runde noch drankommt, außer der gesuchten Stelle selbst.
+    /// `coming` sind die Karten, die in der Runde noch folgen, auch die mit „Nochmal“ beantworteten.
+    func resting(around place: Place?, of card: StudyCard, coming: [StudyCard], now: Date = .now) -> [PageMark] {
+        let ids = Set(coming.map(\.id))
+        let open = cards.filter {
+            $0.sourcePhoto == card.sourcePhoto && $0.fromMaterial && !$0.isOwn && $0.id != card.id && ($0.isDue(now) || ids.contains($0.id))
+        }
+        return Spot.group(open).compactMap { spot in
+            // Fragt eine andere Karte teilweise dieselben Wörter ab, bleibt nur ihr Rest grau.
+            let rects = spot.place.answer.flatMap { Place.outside($0, of: place?.answer ?? []) }
+            return rects.isEmpty ? nil : PageMark(id: spot.id, rects: rects, look: .resting)
+        }
+    }
+
     /// Streifen und Marker einer Seite: Fälliges ist verdeckt, alles andere trägt den Marker.
     func marks(page: Int, now: Date = .now, next: StudyCard? = nil) -> [PageMark] {
         let own = cards.filter { $0.sourcePhoto == page && $0.fromMaterial && !$0.isOwn }
         return Spot.group(own).map { spot in
-            let isDue = spot.cards.contains { $0.due <= now }
+            let isDue = spot.cards.contains { $0.isDue(now) }
             let isNext = next.map { card in spot.cards.contains { $0.id == card.id } } ?? false
             return PageMark(id: spot.id, rects: spot.place.answer, look: isDue ? .covered(lifted: isNext) : .known)
         }
@@ -258,7 +335,7 @@ extension Deck {
     /// Der Teil der Seite, um den es heute geht: alle fälligen Stellen, sonst alle.
     func section(page: Int, now: Date = .now) -> Place? {
         let spots = Spot.group(cards.filter { $0.sourcePhoto == page && $0.fromMaterial && !$0.isOwn })
-        let due = spots.filter { spot in spot.cards.contains { $0.due <= now } }
+        let due = spots.filter { spot in spot.cards.contains { $0.isDue(now) } }
         return Place.section((due.isEmpty ? spots : due).map(\.place))
     }
 
@@ -269,22 +346,62 @@ extension Deck {
     }
 }
 
-/// Sucht die Stellen älterer Karten nach, die noch vor dieser Fassung gespeichert wurden.
+/// Sucht Stellen nach (ältere und geänderte Karten) und vergleicht den Beleg mit dem Foto.
 @MainActor
 enum PlaceSearch {
     static func run(_ deck: Deck, in context: ModelContext) async {
-        let open = deck.cards.filter { !$0.placeSearched && $0.fromMaterial && !$0.isOwn && !$0.sourceQuote.isEmpty }
-        guard !open.isEmpty else { return }
-        for number in Set(open.map(\.sourcePhoto)).sorted() where number >= 1 && number <= deck.photos.count {
-            let photo = deck.photos[number - 1]
-            let lines = await Task.detached(priority: .utility) { SourceFinder.lines(in: photo) }.value
+        let open = deck.cards.filter(\.needsSearch)
+        guard !open.isEmpty, !deck.photos.isEmpty else { return }
+        for number in Set(open.map(\.sourcePhoto)).sorted() {
+            let photo = number >= 1 && number <= deck.photos.count ? deck.photos[number - 1] : nil
+            let lines = await Task.detached(priority: .utility) { photo.map { SourceFinder.lines(in: $0) } }.value
             // Während der Suche kann das Skript gelöscht worden sein.
             guard !Task.isCancelled, !deck.isDeleted, deck.modelContext != nil else { return }
-            for card in open where card.sourcePhoto == number && !card.isDeleted {
-                card.place = card.located(in: lines)
-            }
+            for card in open where card.sourcePhoto == number && !card.isDeleted && card.needsSearch { card.locate(in: lines) }
         }
         try? context.save()
+    }
+}
+
+extension StudyCard {
+    /// Aus einem Foto entstanden, aber die Stelle ist noch nicht gesucht oder der Beleg noch nicht verglichen.
+    var needsSearch: Bool { fromMaterial && !isOwn && (!placeSearched || !evidenceChecked) }
+
+    /// Die Suche ist gelaufen und hat den Beleg nicht gefunden: Dann wird keine Fundstelle behauptet.
+    var isQuoteMissing: Bool { fromMaterial && !isOwn && placeSearched && place == nil }
+
+    /// `lines` = erkannte Zeilen des Fotos, `nil` = dieses Foto gibt es nicht. Eine schon gefundene Stelle bleibt, wo sie ist.
+    func locate(in lines: [SourceFinder.Line]?) {
+        if !placeSearched { place = lines.flatMap { located(in: $0) } }
+        evidenceChecked = true
+        guard let lines else {
+            sourcePhoto = 0
+            place = nil
+            needsCheck = true
+            return
+        }
+        // Eine früher gefundene Stelle verliert ihren Beleg nicht, nur weil die Texterkennung diesmal gar nichts liefert.
+        if lines.isEmpty, place != nil { return }
+        var quote = sourceQuote
+        let right = isQuestion && options.indices.contains(correctIndex) ? [options[correctIndex]] : []
+        let agrees = isQuestion
+            ? Evidence.agrees(quote: &quote, answers: right, explanation: back, asked: vignette + " " + front, in: lines)
+            : Evidence.agrees(quote: &quote, answers: [back], in: lines)
+        if place == nil || !agrees { needsCheck = true }
+        sourceQuote = quote
+    }
+
+    /// Ergebnis der Suche aus dem Vorschlag übernehmen. Lief sie dort noch nicht, holt `PlaceSearch` sie nach.
+    func takeEvidence(_ found: Place?, isUnproven: Bool) {
+        if found != nil || isUnproven {
+            place = found
+            evidenceChecked = true
+        }
+        if fromMaterial, sourcePhoto == 0 {
+            place = nil
+            evidenceChecked = true
+            needsCheck = true
+        }
     }
 }
 

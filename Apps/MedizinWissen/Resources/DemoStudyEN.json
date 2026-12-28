@@ -43,7 +43,7 @@
   },
   {
    "front": "From which HbA1c value do we speak of diabetes?",
-   "back": "From 6.5 % (48 mmol/mol). It reflects blood glucose over the past 8 to 12 weeks.",
+   "back": "From 6.5 %. It reflects blood glucose over the past 8 to 12 weeks.",
    "source_photo": 1,
    "source_hint": "Section 2",
    "source_quote": "HbA1c from 6.5 %: average of 8 to 12 weeks",

@@ -1,5 +1,6 @@
 import Foundation
 import PhotoCore
+import SwiftData
 
 /// Auswahl für eine eigene Lernrunde (Reiter „Üben“, ohne Uhr).
 struct PracticeFilter: Equatable {
@@ -33,7 +34,7 @@ struct PracticeFilter: Equatable {
             }
             switch state {
             case .all: return true
-            case .due: return card.due <= now
+            case .due: return card.isDue(now)
             case .fresh: return card.lastAnswer < 0
             case .wrong: return card.lastAnswer == 0
             case .check: return card.needsCheck
@@ -75,6 +76,23 @@ enum ExamMode {
         return rows
     }
 
+    static func endsAt(_ startedAt: Date, count: Int) -> Date { startedAt.addingTimeInterval(TimeInterval(seconds(for: count))) }
+
+    /// Abgeben: Ergebnis merken und beantwortete Fragen in die Wiederholung übernehmen. Offene Fragen zählen als nicht richtig, ändern
+    /// aber den Lernstand nicht. Erst jetzt ist die Gratis-Prüfung verbraucht. Gibt die gebrauchten Sekunden zurück, höchstens die erlaubten.
+    @MainActor
+    static func submit(_ cards: [StudyCard], answers: [Int: Int], subject: String, startedAt: Date, now: Date = .now,
+                       in context: ModelContext, defaults: UserDefaults = .standard) -> Int {
+        let used = min(seconds(for: cards.count), max(0, Int(now.timeIntervalSince(startedAt))))
+        for (i, choice) in answers where cards.indices.contains(i) {
+            StudyStore.record(Repetition.answer(forChoice: choice, of: cards[i]), for: cards[i], in: context, now: now)
+        }
+        context.insert(ExamRecord(date: now, subject: subject, correct: correct(cards, answers: answers), total: cards.count, seconds: used))
+        try? context.save()
+        defaults.set(true, forKey: freeUsedKey)
+        return used
+    }
+
     static func clock(_ seconds: Int) -> String {
         let s = max(0, seconds)
         return String(format: "%d:%02d", s / 60, s % 60)
@@ -94,7 +112,8 @@ struct CardFields: Equatable {
 
     var isComplete: Bool {
         func filled(_ s: String) -> Bool { !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        guard filled(front), filled(back) else { return false }
+        // Eine Fallfrage darf ohne Begründung bleiben, zum Beispiel wenn jetzt eine andere Antwort richtig ist.
+        guard filled(front), isQuestion || filled(back) else { return false }
         return !isQuestion || (options.allSatisfy(filled) && options.indices.contains(correct))
     }
 
@@ -124,29 +143,68 @@ struct CardFields: Equatable {
         correct = draft.correctIndex
     }
 
+    /// Eine andere Antwort ist richtig: Die Begründung der alten gilt nicht mehr. Zurück zur alten holt auch sie zurück.
+    mutating func choose(_ index: Int, original: CardFields) {
+        if index != original.correct, back == original.back { back = "" }
+        if index == original.correct, back.isEmpty { back = original.back }
+        correct = index
+    }
+
+    /// Fragt die Karte jetzt etwas anderes ab? Dann muss ihre Stelle neu gesucht werden. Eine geänderte Fallbeschreibung ändert die Stelle nicht.
+    private func asksAnew(_ old: CardFields) -> Bool {
+        if front != old.front || back != old.back || correct != old.correct { return true }
+        return isQuestion && options[correct] != old.options[correct]
+    }
+
+    /// Texte, wie sie gespeichert werden: Bei einer neuen richtigen Antwort fallen ihre alte Begründung und die zu den beiden Antworten weg.
+    private func settled(_ old: CardFields, _ texts: [String]) -> (back: String, wrong: [String]) {
+        var wrong = Self.explanations(texts, old: old.options, new: options)
+        guard correct != old.correct else { return (back, wrong) }
+        for i in [correct, old.correct] where wrong.indices.contains(i) { wrong[i] = "" }
+        return (back == old.back ? "" : back, wrong)
+    }
+
     func write(to card: StudyCard) {
+        let old = CardFields(card)
+        let isNew = asksAnew(old)
         if isQuestion {
-            card.wrongExplanations = Self.explanations(card.wrongExplanations, old: card.options, new: options)
+            let texts = settled(old, card.wrongExplanations)
+            card.wrongExplanations = texts.wrong
             card.vignette = vignette
             card.options = options
             card.correctIndex = correct
+            card.back = texts.back
+        } else {
+            card.back = back
         }
         card.front = front
-        card.back = back
+        // Bis `PlaceSearch` die neue Stelle hat, gibt es keine: Der alte Streifen läge über den falschen Wörtern.
+        if isNew, card.fromMaterial, !card.isOwn {
+            card.placeNumbers = []
+            card.placeSearched = false
+            card.evidenceChecked = false
+        }
     }
 
-    func write(to draft: inout StudyAnalysis.CardDraft) {
+    /// `pages` = erkannte Zeilen je Foto; die Stelle wird gleich neu gesucht.
+    func write(to draft: inout StudyAnalysis.CardDraft, pages: [[SourceFinder.Line]]) {
+        let isNew = asksAnew(CardFields(draft))
         draft.front = front
         draft.back = back
+        if isNew { draft.locate(in: pages) }
     }
 
-    func write(to draft: inout StudyAnalysis.QuestionDraft) {
-        draft.wrongExplanations = Self.explanations(draft.wrongExplanations, old: draft.options, new: options)
+    func write(to draft: inout StudyAnalysis.QuestionDraft, pages: [[SourceFinder.Line]]) {
+        let old = CardFields(draft)
+        let isNew = asksAnew(old)
+        let texts = settled(old, draft.wrongExplanations)
+        draft.wrongExplanations = texts.wrong
         draft.question = front
-        draft.explanation = back
+        draft.explanation = texts.back
         draft.vignette = vignette
         draft.options = options
         draft.correctIndex = correct
+        if isNew { draft.locate(in: pages) }
     }
 
     /// Wer eine Antwort umschreibt, verliert ihre alte Begründung: Sie passt nicht mehr zum neuen Text.
@@ -197,20 +255,29 @@ struct PlanPhase: Equatable, Identifiable {
     }
 
     /// Ab zwei Wochen drei Abschnitte, darunter nur noch wiederholen und die letzte Woche. Nach der Prüfung keine.
-    static func phases(until exam: Date, now: Date = .now, calendar: Calendar = .current) -> [PlanPhase] {
+    /// `start` = Beginn des Plans: Die Grenzen hängen an ihm und wandern nicht mit; vergangene Abschnitte fallen weg.
+    static func phases(until exam: Date, start: Date? = nil, now: Date = .now, calendar: Calendar = .current) -> [PlanPhase] {
         guard let left = Repetition.daysLeft(until: exam, now: now, calendar: calendar), left > 0 else { return [] }
         let today = calendar.startOfDay(for: now)
-        func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: today) ?? today }
-        if left <= 7 { return [PlanPhase(kind: .final, start: today, end: day(left))] }
-        let finalStart = left - 7
-        if left < 14 {
-            return [PlanPhase(kind: .repeating, start: today, end: day(finalStart)),
-                    PlanPhase(kind: .final, start: day(finalStart), end: day(left))]
+        let first = min(today, calendar.startOfDay(for: start ?? now))
+        let total = Repetition.daysLeft(until: exam, now: first, calendar: calendar) ?? left
+        func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: first) ?? first }
+        let finalStart = total - 7
+        var all: [PlanPhase]
+        if total <= 7 {
+            all = [PlanPhase(kind: .final, start: first, end: day(total))]
+        } else if total < 14 {
+            all = [PlanPhase(kind: .repeating, start: first, end: day(finalStart)),
+                   PlanPhase(kind: .final, start: day(finalStart), end: day(total))]
+        } else {
+            let collect = max(1, finalStart * 2 / 3)
+            all = [PlanPhase(kind: .collect, start: first, end: day(collect)),
+                   PlanPhase(kind: .repeating, start: day(collect), end: day(finalStart)),
+                   PlanPhase(kind: .final, start: day(finalStart), end: day(total))]
         }
-        let collect = max(1, finalStart * 2 / 3)
-        return [PlanPhase(kind: .collect, start: today, end: day(collect)),
-                PlanPhase(kind: .repeating, start: day(collect), end: day(finalStart)),
-                PlanPhase(kind: .final, start: day(finalStart), end: day(left))]
+        all.removeAll { $0.end <= today }
+        if let now = all.first { all[0] = PlanPhase(kind: now.kind, start: today, end: now.end) }
+        return all
     }
 }
 

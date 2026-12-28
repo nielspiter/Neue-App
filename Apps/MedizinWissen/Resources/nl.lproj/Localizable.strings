@@ -77,8 +77,8 @@
 "learn.check" = "Controleer dit met je dictaat.";
 "learn.close" = "Stoppen";
 "learn.done.body" = "%d van %d meteen goed.";
-"learn.done.left" = "Vandaag zijn er nog %d plekken afgeplakt.";
-"learn.done.left.one" = "Vandaag is er nog %d plek afgeplakt.";
+"learn.done.left" = "Vandaag staan er nog %d vragen open.";
+"learn.done.left.one" = "Vandaag staat er nog %d vraag open.";
 "learn.done.next" = "De volgende plek wordt %@ afgeplakt.";
 "learn.done.round" = "Ronde klaar.";
 "learn.done.title" = "Alles onthuld.";
@@ -112,7 +112,7 @@
 "paywall.b.questions" = "Flashcards en casusvragen";
 "paywall.b.scripts" = "Pagina's laten uitwerken";
 "paywall.b.simulation" = "Tentamens op tijd";
-"paywall.b.source" = "Elke kaart met bron in je foto";
+"paywall.b.source" = "Kaarten met bron in je foto";
 "paywall.cta.start" = "Abonnement starten";
 "paywall.free" = "Zonder abonnement: %d foto's en 1 tentamen. Leren en oefenen zijn altijd gratis.";
 "paywall.headline" = "Je hele dictaat overhoort je.";
@@ -148,7 +148,7 @@
 "practice.deck" = "Dictaat";
 "practice.deck.all" = "Alle";
 "practice.empty" = "Zodra je een pagina hebt gefotografeerd, oefen je hier per vak, dictaat of voortgang.";
-"practice.footer" = "Je ziet het antwoord meteen. Data veranderen alleen als je iets niet wist.";
+"practice.footer" = "Je ziet het antwoord meteen. Wat nog niet aan de beurt is, houdt zijn datum als je het weet.";
 "practice.kind" = "Soort";
 "practice.kind.all" = "Kaarten en casussen";
 "practice.none" = "Geen passende kaarten";
@@ -250,7 +250,7 @@
 "sample.a11y" = "Voorbeeld: dictaatpagina over diabetes, de antwoorden zijn met groene strips afgeplakt";
 "sample.label" = "Voorbeeld: pagina uit een verzonnen dictaat, in het Engels";
 "scan.button" = "Dictaat fotograferen";
-"scan.consent" = "Fotografeer alleen studiemateriaal, nooit namen of gegevens van patiënten.";
+"scan.consent" = "Fotografeer alleen materiaal dat je hiervoor mag gebruiken, en nooit namen of gegevens van patiënten.";
 "scan.describe" = "Optioneel: onderwerp of tentamen (bijv. „nier”)";
 "scan.extra.hint" = "Optioneel: meer pagina's, meer kaarten";
 "scan.extra.page2" = "Nu pagina 2";
@@ -265,7 +265,7 @@
 "scan.tip.3" = "Fotografeer geen patiëntgegevens";
 "scan.title" = "Fotografeer een pagina";
 "source.nophoto" = "Bij dit dictaat is geen foto bewaard.";
-"source.notfound" = "De precieze plek is niet gevonden op de foto. Zoek de woorden hierboven op de pagina.";
+"source.notfound" = "Deze tekst is niet herkend op de foto. Vergelijk het antwoord met de pagina.";
 "source.photo.a11y" = "Foto %d van je dictaat";
 "source.title" = "Bron";
 "start.decks" = "Je dictaten";
@@ -322,3 +322,9 @@
 "practice.filter" = "Selectie";
 "learn.done.dates" = "Volgende herhaling";
 "learn.done.dates.why" = "Waar je over twijfelde, komt meestal eerder terug.";
+"scan.redact" = "Geen echte patiëntendossiers. Herkende gegevens zijn afgedekt, controleer de rest zelf: sleep om meer af te dekken, tik op een balk om hem weg te halen.";
+"scan.unavailable" = "Dat kan nu niet. Er is niets verstuurd.";
+"source.missing" = "Niet gevonden op je foto.";
+"source.claimed" = "De AI noemt als bron: “%@”";
+"learn.source.photo" = "Foto %d bekijken";
+"result.terms.note" = "Uitgelegd door de AI, controleer dit.";

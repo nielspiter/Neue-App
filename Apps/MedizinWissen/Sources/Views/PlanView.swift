@@ -10,7 +10,7 @@ struct PlanView: View {
 
     private var exam: Date? { StudyPlan.exam() }
     private var minutes: Int { StudyPlan.dailyMinutes() }
-    private var phases: [PlanPhase] { exam.map { PlanPhase.phases(until: $0) } ?? [] }
+    private var phases: [PlanPhase] { exam.map { PlanPhase.phases(until: $0, start: StudyPlan.start()) } ?? [] }
 
     var body: some View {
         ScrollView {

@@ -42,6 +42,10 @@ struct StudyAnalysis: Codable, Equatable {
         var certainty: String
         /// Stelle auf dem Foto, auf dem iPhone gesucht (siehe `Place`); kommt nicht vom Vermittler.
         var place: Place? = nil
+        /// Die Suche auf dem iPhone hat den Beleg nicht bestätigt (siehe `Evidence`).
+        var isUnproven = false
+
+        var needsCheck: Bool { certainty != "sure" || !fromMaterial || isUnproven }
 
         enum CodingKeys: String, CodingKey {
             case front, back, sourcePhoto = "source_photo", sourceHint = "source_hint", sourceQuote = "source_quote"
@@ -63,6 +67,9 @@ struct StudyAnalysis: Codable, Equatable {
         var fromMaterial: Bool
         var certainty: String
         var place: Place? = nil
+        var isUnproven = false
+
+        var needsCheck: Bool { certainty != "sure" || !fromMaterial || isUnproven }
 
         enum CodingKeys: String, CodingKey {
             case vignette, question, options, correctIndex = "correct_index", explanation
@@ -129,9 +136,13 @@ final class StudyCard {
     var placeNumbers: [Double] = []
     /// Wurde die Stelle schon gesucht? Ältere Karten holen das beim ersten Öffnen nach.
     var placeSearched: Bool = false
+    /// Wurde der Beleg schon mit dem Foto verglichen (Zeile da, gleiche Zahlen)? Ältere Karten holen das einmal nach.
+    var evidenceChecked: Bool = false
     // Wiederholung (siehe `Repetition`)
     var box: Int = 0
     var due: Date = Date.now
+    /// Zeitzone, in der `due` gesetzt wurde; leer bei älteren Karten (siehe `dueDay`).
+    var dueZone: String = ""
     var lastSeen: Date?
     var timesRight: Int = 0
     var timesWrong: Int = 0
@@ -202,18 +213,20 @@ extension StudyAnalysis {
     func append(to deck: Deck, photos: [Data], now: Date = .now) {
         let offset = deck.photos.count
         deck.photos.append(contentsOf: photos)
+        // Der Hinweis der KI gilt auch für Karten, die in ein vorhandenes Skript kommen.
+        if !note.isEmpty, !deck.note.contains(note) { deck.note = deck.note.isEmpty ? note : deck.note + "\n" + note }
         for term in keyTerms where !deck.termNames.contains(term.term) {
             deck.termNames.append(term.term)
             deck.termShorts.append(term.short)
         }
         for draft in cards {
             let card = StudyCard(front: draft.front, back: draft.back)
-            card.sourcePhoto = draft.sourcePhoto + offset
+            card.sourcePhoto = Self.photoNumber(draft.sourcePhoto, of: photos.count, after: offset)
             card.sourceHint = draft.sourceHint
             card.sourceQuote = draft.sourceQuote
             card.fromMaterial = draft.fromMaterial
-            card.needsCheck = draft.certainty != "sure" || !draft.fromMaterial
-            if let place = draft.place { card.place = place }
+            card.needsCheck = draft.needsCheck
+            card.takeEvidence(draft.place, isUnproven: draft.isUnproven)
             card.due = now
             deck.add(card)
         }
@@ -223,15 +236,20 @@ extension StudyAnalysis {
             card.options = draft.options
             card.correctIndex = draft.correctIndex
             card.wrongExplanations = draft.wrongExplanations
-            card.sourcePhoto = draft.sourcePhoto + offset
+            card.sourcePhoto = Self.photoNumber(draft.sourcePhoto, of: photos.count, after: offset)
             card.sourceHint = draft.sourceHint
             card.sourceQuote = draft.sourceQuote ?? ""
             card.fromMaterial = draft.fromMaterial
-            card.needsCheck = draft.certainty != "sure" || !draft.fromMaterial
-            if let place = draft.place { card.place = place }
+            card.needsCheck = draft.needsCheck
+            card.takeEvidence(draft.place, isUnproven: draft.isUnproven)
             card.due = now
             deck.add(card)
         }
+    }
+
+    /// Fotonummer im Skript. Nennt die KI ein Foto, das es nicht gibt, bleibt 0: Sonst zeigte die Karte später auf ein fremdes Foto.
+    private static func photoNumber(_ number: Int, of count: Int, after offset: Int) -> Int {
+        number < 1 || (count > 0 && number > count) ? 0 : number + offset
     }
 
     /// Antworten jeder Fallfrage mischen: KI-Dienste setzen die richtige Antwort auffällig oft an die erste Stelle.
@@ -270,6 +288,13 @@ enum StudyStore {
         for review in try context.fetch(FetchDescriptor<Review>()) { context.delete(review) }
         for exam in try context.fetch(FetchDescriptor<ExamRecord>()) { context.delete(exam) }
         try context.save()
+    }
+
+    /// Ein Skript mit seinen Karten und Fotos löschen, auch aus dem Zwischenspeicher der Auswertungen. Andere Skripte bleiben.
+    static func delete(_ deck: Deck, in context: ModelContext, cache: URL = AnalysisCache.folder) {
+        context.delete(deck)
+        try? context.save()
+        AnalysisCache.clear(in: cache)
     }
 
     /// Antwort eintragen: Karte weiterschieben und im Protokoll festhalten.

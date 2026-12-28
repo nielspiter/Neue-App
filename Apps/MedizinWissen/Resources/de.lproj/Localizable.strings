@@ -77,8 +77,8 @@
 "learn.check" = "Bitte mit deinem Skript prüfen.";
 "learn.close" = "Beenden";
 "learn.done.body" = "%d von %d gleich gewusst.";
-"learn.done.left" = "Heute sind noch %d Stellen verdeckt.";
-"learn.done.left.one" = "Heute ist noch %d Stelle verdeckt.";
+"learn.done.left" = "Heute sind noch %d Fragen offen.";
+"learn.done.left.one" = "Heute ist noch %d Frage offen.";
 "learn.done.next" = "Die nächste Stelle wird %@ verdeckt.";
 "learn.done.round" = "Runde geschafft.";
 "learn.done.title" = "Alles aufgedeckt.";
@@ -112,7 +112,7 @@
 "paywall.b.questions" = "Karteikarten und Fallfragen";
 "paywall.b.scripts" = "Skriptseiten auswerten";
 "paywall.b.simulation" = "Prüfungen auf Zeit";
-"paywall.b.source" = "Jede Karte mit Quelle aus deinem Foto";
+"paywall.b.source" = "Karten mit Quelle aus deinem Foto";
 "paywall.cta.start" = "Abo starten";
 "paywall.free" = "Ohne Abo: %d Fotos und 1 Prüfung. Lernen und Üben sind immer gratis.";
 "paywall.headline" = "Das ganze Skript fragt dich ab.";
@@ -148,7 +148,7 @@
 "practice.deck" = "Skript";
 "practice.deck.all" = "Alle";
 "practice.empty" = "Hier übst du nach Fach, Skript oder Lernstand, sobald du eine Seite fotografiert hast.";
-"practice.footer" = "Du siehst die Lösung sofort. Termine ändern sich nur, wenn du etwas nicht wusstest.";
+"practice.footer" = "Du siehst die Lösung sofort. Was noch nicht dran ist, behält seinen Termin, wenn du es weißt.";
 "practice.kind" = "Art";
 "practice.kind.all" = "Karten und Fälle";
 "practice.none" = "Dazu gibt es keine Karten";
@@ -250,7 +250,7 @@
 "sample.a11y" = "Beispiel: Skriptseite über Diabetes, die Antworten sind mit grünen Streifen verdeckt";
 "sample.label" = "Beispiel: Seite aus einem erfundenen Skript";
 "scan.button" = "Skript fotografieren";
-"scan.consent" = "Fotografiere nur Lernunterlagen, keine Namen oder Daten von Patientinnen und Patienten.";
+"scan.consent" = "Fotografiere nur Unterlagen, die du dafür verwenden darfst, und keine Namen oder Daten von Patientinnen und Patienten.";
 "scan.describe" = "Optional: Thema oder Prüfung (z. B. „Physikum, Niere“)";
 "scan.extra.hint" = "Optional: mehr Seiten, mehr Karten";
 "scan.extra.page2" = "Jetzt Seite 2";
@@ -265,7 +265,7 @@
 "scan.tip.3" = "Keine Patientendaten fotografieren";
 "scan.title" = "Skriptseite fotografieren";
 "source.nophoto" = "Zu diesem Skript ist kein Foto gespeichert.";
-"source.notfound" = "Die genaue Stelle ließ sich auf dem Foto nicht finden. Such den Wortlaut oben auf der Seite.";
+"source.notfound" = "Dieser Beleg steht so nicht erkennbar auf dem Foto. Bitte vergleiche die Antwort mit der Seite.";
 "source.photo.a11y" = "Foto %d deines Skripts";
 "source.title" = "Quelle";
 "start.decks" = "Deine Skripte";
@@ -322,3 +322,9 @@
 "practice.filter" = "Auswahl";
 "learn.done.dates" = "Nächste Wiederholung";
 "learn.done.dates.why" = "Was unsicher war, kommt meist früher wieder.";
+"scan.redact" = "Bitte keine echten Patientenunterlagen. Erkannte Angaben sind überdeckt, prüfe den Rest selbst: Ziehen überdeckt weitere Stellen, Antippen entfernt einen Balken.";
+"scan.unavailable" = "Zurzeit nicht möglich. Es wurde nichts verschickt.";
+"source.missing" = "Auf deinem Foto nicht gefunden.";
+"source.claimed" = "Die KI nennt als Beleg: „%@“";
+"learn.source.photo" = "Foto %d ansehen";
+"result.terms.note" = "Von der KI erklärt, bitte prüfen.";
