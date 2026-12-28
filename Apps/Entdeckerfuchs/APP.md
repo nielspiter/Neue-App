@@ -1,7 +1,7 @@
 # Entdeckerfuchs
 
 **Zweck:** Ein Kind fotografiert zusammen mit einem Elternteil ein Ding, ein Tier oder eine Pflanze. Der Fuchs sagt,
-was es ist und wie sicher er sich ist. Dann liest er eine kurze, altersgerechte Erklärung vor, stellt ein Mini-Quiz und
+was es ist und wie sicher er sich ist. Dann liest er eine kurze Erklärung vor, stellt ein Mini-Quiz und
 zeigt eine kleine Entdecker-Aufgabe aus der festen Liste der App. Der Fuchs trägt den ausgeschnittenen Fund in seinen Bau.
 
 **Zielgruppe:** Familien mit Kindern von etwa 3 bis 11 Jahren. **Eingerichtet und freigegeben wird die App von den
@@ -24,15 +24,17 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
 - **Unsicherheit als Spiel:** Sicherheitsstufe in Kindersprache. Rät der Fuchs nur, fragt er erst nach einem Merkmal. Sagt das Kind
   „Nein“, nennt er seine zweite Vermutung und schaut auf Wunsch noch einmal hin. Geratenes bleibt auch im Bau „Vielleicht …“
   oder „unbekannt“ und kommt nie ins Quiz. Den Namen kann ein Erwachsener dort berichtigen.
-- **Vorlesen** mit der Stimme des iPhones in der Sprache des Textes (automatisch oder auf Knopfdruck), Satzlänge nach Altersstufe.
-- **Feste Schutzsätze**, unabhängig von der KI (`HazardWords.swift`, `ContentGuard.swift`): Pilze, Pflanzen, Tiere und eine eigene
-  Warnliste in acht Sprachen (scharf, spitz, Medikament, Strom, Feuer, Chemie, Glas, Verkehr, Wasser, Kleinteile, Waffen, Essen) bekommen
-  immer den Satz der App, auch nach dem Umbenennen. Geraten, unbekannt oder selbst benannt heißt: „Erst einen Erwachsenen fragen“.
-  Die KI kann die Stufe nur verschärfen. Sätze, die zum Anfassen, Essen, Klettern oder Ähnlichem einladen oder Gefahr verharmlosen,
-  lässt das iPhone weg. **Grenze:** Eine Wortliste kennt nicht jedes Wort und nicht jede Umschreibung.
+- **Vorlesen** mit der Stimme des iPhones in der Sprache des Textes (automatisch oder auf Knopfdruck).
+- **Ohne Hinweis bleibt nur, was sicher harmlos ist** (`HarmlessThings.swift`): Der ganze Name steht auf einer kurzen Liste (Stuhl, Ball,
+  Buch …, acht Sprachen), die KI ist sicher und meldet keine Gefahr. Alles andere trägt den freundlichen Hinweis „Komm, wir fragen einen
+  Erwachsenen!“, Tiere, Pflanzen, Pilze und Beeren immer. Erkennen Warnliste (`HazardWords.swift`) oder KI eine Gefahr, steht dort ein
+  deutliches Schild. Auch vieles Harmlose bekommt so den Hinweis; das ist gewollt.
+- **Freie KI-Texte nur bei sicher Harmlosem**, und auch dort durch die Satz-Sperre (`ContentGuard.swift`). Sonst stehen Erklärung,
+  „Wusstest du?“, Gegenfrage und Eltern-Tipp fest in der App (`FindFacts.swift`, neun Gruppen mit je vier Sätzen, acht Sprachen), und Merkmale,
+  Rätsel und Nachfragen fallen weg. Von der KI kommen dann nur Name, zweite Vermutung und Art. Das gilt auch für alte Einträge, im Buch und beim Vorlesen.
 - **Feste Aufgaben** (`Tasks.swift`): je Alter (3–5, 6–8, 9–11) und Art des Funds, immer mit „zusammen mit einem Erwachsenen“.
   Aufgabentexte der KI werden nicht gezeigt. Unter 6 nichts mit Rädern, Strom, Metall oder Kleinteilen.
-- **Der Bau** nach Themen, Verlauf, Abzeichen ohne Zeitdruck. Dasselbe Ding zählt als wiedergefunden, nicht doppelt. Ein Bau je Familie,
+- **Der Bau** nach Themen, Verlauf, Abzeichen ohne Zeitdruck. Dasselbe Ding zählt als wiedergefunden, nicht doppelt (zwei „Hunde“ oder ein roter und ein blauer Ball bleiben getrennt). Ein Bau je Familie,
   nicht je Kind; die Altersstufe gilt für alle.
 - **Quiz aus dem eigenen Bau** ohne Internet, mit Farbfeldern für Kinder, die noch nicht lesen. Falsche Antworten kommen zuerst aus derselben Kammer;
   Ober- und Unterbegriffe (Käfer/Marienkäfer) stehen nie zusammen zur Wahl.
@@ -46,7 +48,7 @@ Zur Auswertung werden Foto und die hier genannten Angaben übertragen. Bau, Quiz
 | Feld | Wann | An wen | Zweck |
 |---|---|---|---|
 | Foto (verkleinert, als JPEG neu erzeugt, ohne Ort und Kameradaten) | nur nach Foto machen/aussuchen, nur mit Eltern-Erlaubnis, nur wenn das iPhone keinen Menschen erkannt hat | Vermittler (Cloudflare Worker) → OpenAI | Erkennen und Erklären |
-| Altersstufe (`3-5`, `6-8`, `9-11`) | mit jedem Foto | dito | Satzlänge |
+| Altersstufe (`3-5`, `6-8`, `9-11`) | mit jedem Foto | dito | Satzlänge der KI-Texte (nur bei sicher Harmlosem zu sehen) |
 | Lieblingsthemen (englische Wörter, z. B. „animals“) | mit jedem Foto, falls gewählt | dito | Beispiele |
 | Eingetippter Name nach „Das stimmt nicht“ (höchstens 60 Zeichen) | nur beim erneuten Fragen, nur nach der Elternsperre | dito | bessere Erkennung |
 | Sprache, Land (z. B. `de`, `DE`) | mit jedem Foto (Kern) | dito | Sprache der Antwort |

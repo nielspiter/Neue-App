@@ -84,9 +84,35 @@ struct FindAnalysis: Codable, Hashable {
     var kind: FindCategory { FindCategory(rawValue: category) ?? .home }
     var certainty: Certainty { Certainty(rawValue: confidence) ?? .guess }
 
-    /// Sicherheitsstufe nach den festen Regeln und der Warnliste der App (kann die KI nur verschärfen, nie lockern).
-    /// Auch die zweite Vermutung zählt: Könnte es ein Fliegenpilz sein, gilt die Warnung schon.
+    /// Sicherheitsstufe der App. Ohne Hinweis bleibt nur, was sicher harmlos ist (`isSurelyHarmless`). Alles andere heißt mindestens
+    /// „Erst einen Erwachsenen fragen“; Regeln und Warnliste verschärfen das bei erkannter Gefahr.
     var effectiveSafety: SafetyLevel {
+        if isSurelyHarmless { return .none }
+        return max(knownDanger, isNature ? .dontTouch : .askFirst)
+    }
+
+    /// Nur wenn alles zusammenkommt: Der ganze Name steht auf der kurzen Liste, die KI ist sicher, meldet keine Gefahr, und weder
+    /// Merkmale noch Warnliste sprechen dagegen.
+    var isSurelyHarmless: Bool {
+        guard certainty == .sure, origin == nil, safety == SafetyLevel.none.rawValue, !isNature,
+              ["thing", "toy_art", "building", "sky"].contains(subjectKind), ![.food, .vehicles].contains(kind),
+              Set(traits).isDisjoint(with: ["tiny", "uses_electricity", "edible_food", "lives_in_water", "has_wheels"]),
+              HarmlessThings.contains(name, language: textLanguage), isPlainDisplayName else { return false }
+        return knownDanger == .none && !HazardWords.mentionsDanger(features ?? [], language: textLanguage)
+    }
+
+    /// „ein roter Ball“ sagt nicht mehr als „Ball“, „ein Ball mit Nägeln“ schon.
+    private var isPlainDisplayName: Bool {
+        let full = WordPattern.plain(displayName)
+        if full.isEmpty || full == WordPattern.plain(name) || HarmlessThings.contains(displayName, language: textLanguage) { return true }
+        let words = full.split(separator: " ")
+        guard let first = words.first, Certainty.articles.contains(String(first)) else { return false }
+        return HarmlessThings.contains(words.dropFirst().joined(separator: " "), language: textLanguage)
+    }
+
+    /// Was feste Regeln, KI und Warnliste zusammen an Gefahr kennen (die KI kann nur verschärfen, nie lockern).
+    /// Auch die zweite Vermutung zählt: Könnte es ein Fliegenpilz sein, gilt die Warnung schon.
+    private var knownDanger: SafetyLevel {
         let rules = SafetyRules.effective(kind: subjectKind, category: kind, proposed: SafetyLevel(rawValue: safety) ?? .askFirst,
                                           traits: Set(traits), certainty: certainty)
         let words = HazardWords.level(names: [name, displayName, alternative], marks: features ?? [],
@@ -99,10 +125,8 @@ struct FindAnalysis: Codable, Hashable {
         SafetyRules.isNature(kind: subjectKind, category: kind, traits: Set(traits))
     }
 
-    /// Schutzsatz: fest von der App; bei Dingen (nicht bei Natur) darf die KI einen Satz ergänzen.
-    var safetyText: String? {
-        SafetyRules.note(for: effectiveSafety, aiNote: isNature ? "" : safetyNote)
-    }
+    /// Schutzsatz: immer fest von der App, nie von der KI.
+    var safetyText: String? { SafetyRules.note(for: effectiveSafety, aiNote: "") }
 
     /// Eine kurze Zeile fürs Warnband („Nur anschauen, nicht anfassen“), `nil` bei harmlosen Dingen.
     var safetyLine: String? {
@@ -133,10 +157,20 @@ struct FindAnalysis: Codable, Hashable {
         return copy
     }
 
-    /// Gleicher Name = gleiches Ding? Nur, wenn der Name sicher genug und genau genug ist: Zwei „Käfer“ oder zwei Vermutungen
-    /// sind nicht dasselbe Tier.
+    /// Gleicher Name = gleiches Ding? Nur, wenn der Name sicher genug ist. Zwei „Käfer“ sind nicht dasselbe Tier, derselbe Ball oder
+    /// Stuhl zu Hause aber schon: Allgemeine Namen zählen nur bei Dingen und Spielzeug, und nie Wörter wie „Gegenstand“.
     var isSameThingByName: Bool {
-        origin != .unknown && (origin == .family || certainty != .guess) && !HazardWords.isGeneral(name, language: textLanguage)
+        guard origin != .unknown, origin == .family || certainty != .guess else { return false }
+        guard HazardWords.isGeneral(name, language: textLanguage) else { return true }
+        return !isNature && ["thing", "toy_art"].contains(subjectKind) && [.home, .toys, .tech].contains(kind)
+            && !HazardWords.isVague(name, language: textLanguage)
+    }
+
+    /// Der rote Ball ist nicht der blaue Ball.
+    static func sameColors(_ a: Set<String>, _ b: Set<String>) -> Bool {
+        let colors: Set<String> = ["red", "yellow", "green", "blue"]
+        let x = a.intersection(colors), y = b.intersection(colors)
+        return x.isEmpty || y.isEmpty || !x.isDisjoint(with: y)
     }
 
     /// Das Merkmal passte nicht: Der erste Name und alles, was dazu gehörte, fällt weg. Kammer, Farbe und Schutz bleiben.
@@ -146,8 +180,47 @@ struct FindAnalysis: Codable, Hashable {
         return copy
     }
 
-    /// Aufgeräumt: höchstens drei gültige Quizfragen, Texte ohne Leerzeilen, Unsicherheit bei Pilzen nie "sicher".
+    /// Die Fassung, die die App zeigt, vorliest, druckt und speichert. Freie Texte der KI bleiben nur bei sicher Harmlosem stehen;
+    /// sonst kommen Erklärung, „Wusstest du?“, Gegenfrage und Eltern-Tipp fest aus der App (`FindFacts`), Merkmale, Rätsel und
+    /// Nachfragen fallen weg. Zweimal anwenden ändert nichts mehr.
     var cleaned: FindAnalysis {
+        var copy = tidied
+        guard copy.isUsable else { return copy }
+        // Vor dem Weglassen gemessen: Eine Gefahr, die nur in den Merkmalen stand, bleibt.
+        let level = max(effectiveSafety, copy.effectiveSafety)
+        guard level != .none else { return copy }
+        copy.safety = level.rawValue
+        copy.safetyNote = ""
+        // Name und zweite Vermutung sind auch KI-Text: kurz, ohne Satz.
+        if !Self.isShortName(copy.name) {
+            copy.name = FindFacts.unknownName(in: copy.textLanguage)
+            copy.confidence = Certainty.guess.rawValue
+        }
+        if Certainty.article(name: copy.name, displayName: copy.displayName) == nil { copy.displayName = copy.name }
+        if !Self.isShortName(copy.alternative) { copy.alternative = "" }
+        copy.group = copy.group.flatMap { Self.isShortName($0) ? $0 : nil }
+        copy.features = []
+        copy.quiz = []
+        copy.questions = []
+        copy.explanation = FindFacts.explanation(for: copy)
+        copy.funFact = FindFacts.funFact(for: copy)
+        copy.parentTip = FindFacts.parentTip(for: copy)
+        copy.lookCloser = copy.origin == nil && copy.certainty != .sure ? FindFacts.question(for: copy) : ""
+        return copy
+    }
+
+    private static func isShortName(_ text: String) -> Bool {
+        text.count <= 50 && !text.hasSuffix(".") && !text.contains(where: { "!?:;".contains($0) }) && text.split(separator: " ").count <= 6
+    }
+
+    /// Für den Bau: wie `cleaned`. Was heute abgelehnt würde, aber schon im Bau liegt, wird zum unbekannten Fund.
+    var forDen: FindAnalysis {
+        let clean = cleaned
+        return clean.isUsable ? clean : asUnknown.cleaned
+    }
+
+    /// Freie Texte aufgeräumt und gefiltert: höchstens drei gültige Quizfragen, keine Leerzeilen, Unsicherheit bei Pilzen nie „sicher“.
+    var tidied: FindAnalysis {
         var copy = ContentGuard.apply(self)
         copy.name = copy.name.trimmingCharacters(in: .whitespacesAndNewlines)
         copy.displayName = copy.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -162,7 +235,10 @@ struct FindAnalysis: Codable, Hashable {
         copy.features = (copy.features ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.prefix(3).map { $0 }
         copy.traits = Array(Set(copy.traits.filter { Trait(rawValue: $0) != nil })).sorted()
         if ["fungus", "plant"].contains(copy.subjectKind), copy.certainty == .sure { copy.confidence = Certainty.fairlySure.rawValue }
-        if copy.certainty == .sure { copy.lookCloser = ""; copy.alternative = "" }
+        if copy.certainty == .sure {
+            copy.lookCloser = ""
+            copy.alternative = ""
+        }
         // Rätsel zu etwas nur Geratenem würden die Vermutung zur Tatsache machen.
         if copy.certainty == .guess { copy.quiz = [] }
         // Aufgaben kommen nur aus der festen Liste der App (`FindTask`).
@@ -200,10 +276,11 @@ enum Certainty: String, CaseIterable {
         let full = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard full.count > name.count, full.lowercased().hasSuffix(" " + name.lowercased()) else { return nil }
         let word = String(full.dropLast(name.count)).trimmingCharacters(in: .whitespaces)
-        let known = ["ein", "eine", "einen", "der", "die", "das", "a", "an", "the", "un", "une", "una", "uno", "um", "uma", "een", "le", "la", "les",
-                     "el", "il", "lo", "o", "de", "het"]
-        return known.contains(word.lowercased()) ? word.lowercased() : nil
+        return articles.contains(word.lowercased()) ? word.lowercased() : nil
     }
+
+    static let articles: Set<String> = ["ein", "eine", "einen", "der", "die", "das", "a", "an", "the", "un", "une", "una", "uno", "um", "uma", "een",
+                                        "le", "la", "les", "el", "il", "lo", "o", "de", "het"]
 }
 
 enum FindCategory: String, CaseIterable, Identifiable {
@@ -261,24 +338,28 @@ enum SafetyLevel: String, CaseIterable, Comparable {
     private var rank: Int {
         switch self {
         case .none: return 0
-        case .askAdult: return 1
-        case .dontTouch: return 2
-        // Strenger als „nicht anfassen“, denn der Satz sagt beides: „Nicht anfassen und nicht essen“.
-        case .dontEat: return 3
-        case .askFirst: return 4
+        case .dontTouch: return 1
+        // Strenger als „nicht anfassen“, denn der Satz sagt beides: „nicht anfassen, nicht essen“.
+        case .dontEat: return 2
+        case .askFirst: return 3
+        // Ab hier ist eine Gefahr erkannt, nicht nur nichts bekannt.
+        case .askAdult: return 4
         case .keepAway: return 5
         }
     }
     static func < (a: SafetyLevel, b: SafetyLevel) -> Bool { a.rank < b.rank }
+
+    /// Erkannte Gefahr sieht deutlich anders aus als der freundliche Hinweis, der bei fast jedem Fund steht.
+    var isAlarm: Bool { self >= .askAdult }
 
     /// Eine kurze Zeile für das Warnband.
     var title: String { T("safety.\(rawValue)") }
     var symbol: String {
         switch self {
         case .none: return "checkmark"
-        case .askAdult, .askFirst: return "figure.and.child.holdinghands"
-        case .dontTouch: return "hand.raised.fill"
-        case .dontEat: return "mouth.fill"
+        // Freundlich: Kind und Erwachsener fragen zusammen.
+        case .dontTouch, .dontEat, .askFirst: return "figure.and.child.holdinghands"
+        case .askAdult: return "hand.raised.fill"
         case .keepAway: return "exclamationmark.triangle.fill"
         }
     }
@@ -289,6 +370,13 @@ enum SafetyRules {
     static func effective(kind: String, category: FindCategory, proposed: SafetyLevel, traits: Set<String> = [],
                           certainty: Certainty = .sure) -> SafetyLevel {
         var level = proposed
+        if isNature(kind: kind, category: category, traits: traits) {
+            // Der feste Satz bei Tieren und Pflanzen sagt schon „nicht anfassen“ und „Erwachsene fragen“.
+            if level == .askAdult { level = .dontTouch }
+        } else if level == .dontTouch || level == .dontEat {
+            // Bei einem Ding meint die KI damit eine Gefahr: Klinge, Seife.
+            level = .askAdult
+        }
         let isAnimal = kind == "animal" || category == .animals
         // Geraten heißt unbekannt: erst fragen, nicht anfassen, nicht essen.
         if certainty == .guess { level = max(level, .askFirst) }
@@ -300,7 +388,7 @@ enum SafetyRules {
         case "animal":
             level = max(level, .dontTouch)
         case "vehicle":
-            level = max(level, .askAdult)
+            level = max(level, .askFirst)
         default:
             break
         }
@@ -462,9 +550,29 @@ final class Find {
         self.photo = photo
     }
 
+    /// Immer nach den Regeln von heute, auch bei alten Einträgen: Ansicht, Vorlesen, Quiz und Buch nehmen alle diesen Weg.
     var analysis: FindAnalysis? {
-        analysisData.flatMap { try? JSONDecoder().decode(FindAnalysis.self, from: $0) }
+        guard let data = analysisData else { return nil }
+        if let known = Self.read.object(forKey: data as NSData) { return known.value }
+        guard let value = (try? JSONDecoder().decode(FindAnalysis.self, from: data))?.forDen else { return nil }
+        Self.read.setObject(ReadAnalysis(value), forKey: data as NSData)
+        return value
     }
+
+    private final class ReadAnalysis {
+        let value: FindAnalysis
+        init(_ value: FindAnalysis) { self.value = value }
+    }
+    /// Entdecker-Buch und Quiz lesen alle Funde auf einmal.
+    private static let read = NSCache<NSData, ReadAnalysis>()
+
+    /// Schreibt alte Einträge einmal nach den heutigen Regeln um, auch den Namen.
+    func applyRules() {
+        guard let today = analysis else { return }
+        name = today.name
+        update(from: today)
+    }
+
     /// Neue Erklärung zum selben Ding übernehmen (z. B. nach dem zweiten Foto).
     func update(from analysis: FindAnalysis) {
         displayName = analysis.displayName

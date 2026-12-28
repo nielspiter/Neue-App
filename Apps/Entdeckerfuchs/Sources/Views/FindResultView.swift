@@ -170,7 +170,7 @@ struct FindResultView: View {
     /// Bilder ausgeschaltet: Der Fund ist hier als runder Ausschnitt zu sehen, gespeichert wird er nicht.
     private func cutout() async -> StickerMaker.Result {
         // Der Simulator kann nicht freistellen: Bildschirmfotos zeigen dasselbe Motiv, von Hand ausgeschnitten.
-        if ShotArgs.flag("shotScan"), let ready = DemoData.sticker("ladybird") { return .init(image: ready, isCutout: true) }
+        if ShotArgs.flag("shotScan"), let ready = DemoData.sticker(DemoData.shotSticker) { return .init(image: ready, isCutout: true) }
         guard keepPhoto else {
             let photo = image
             let circle = await Task.detached(priority: .userInitiated) { StickerMaker.round(photo) }.value
@@ -331,8 +331,13 @@ struct FindResultView: View {
     static func stick(_ analysis: FindAnalysis, picture: Data?, context: ModelContext, now: Date = .now) -> Find {
         let name = analysis.name
         let known: [Find] = analysis.isSameThingByName ? (try? context.fetch(FetchDescriptor<Find>(predicate: #Predicate<Find> { $0.name == name }))) ?? [] : []
+        // Bei „Ball“ oder „Stuhl“ muss mehr passen als der Name: dieselbe Kammer und keine andere Farbe.
+        let isGeneral = HazardWords.isGeneral(name, language: analysis.textLanguage)
+        let colors = Set(analysis.traits)
         let find: Find
-        if let first = known.first(where: { !$0.isGuess }) {
+        if let first = known.first(where: { old in
+            !old.isGuess && (!isGeneral || (old.category == analysis.kind && FindAnalysis.sameColors(old.traits, colors)))
+        }) {
             find = first
             find.timesFound += 1
             find.date = now
@@ -454,7 +459,8 @@ struct WrongNameSheet: View {
     }
 }
 
-/// Der Schutzsatz, immer gleich gestaltet: Zeichen in der Aktionsfarbe, kräftige Schrift.
+/// Der Schutzsatz in zwei Fassungen. Freundlich, wie er bei fast jedem Fund steht: kleines Zeichen, ruhige Schrift.
+/// Bei erkannter Gefahr: ein volles Schild in der Aktionsfarbe, das man nicht übersieht.
 struct SafetyLine: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let level: SafetyLevel
@@ -467,17 +473,21 @@ struct SafetyLine: View {
         layout {
             Image(systemName: level.symbol)
                 .font(.fox(.title3, .bold))
-                .foregroundStyle(Color.foxAccentText)
+                .foregroundStyle(level.isAlarm ? Color.white : Color.foxAccentText)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(minWidth: 28)
             Text(text)
-                .font(.fox(.headline, .heavy))
-                .foregroundStyle(Color.foxInk)
+                .font(.fox(.headline, level.isAlarm ? .heavy : .bold))
+                .foregroundStyle(level.isAlarm ? Color.white : Color.foxInk)
                 .fixedSize(horizontal: false, vertical: true)
                 // Größer ginge nur auf Kosten des Satzes: Er stünde nicht mehr ganz auf der Seite.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(level.isAlarm ? 14 : 0)
+        .background {
+            if level.isAlarm { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.foxOrange) }
+        }
         .accessibilityElement(children: .combine)
     }
 }

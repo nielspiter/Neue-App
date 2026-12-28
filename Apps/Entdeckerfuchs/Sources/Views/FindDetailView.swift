@@ -76,7 +76,7 @@ struct FindDetailView: View {
                 // Frisch heimgetragen endet die Kammer über den Knöpfen, der Rest liegt in der nächsten darunter.
                 FoldRooms(seed: 8, fold: fold, spacing: isNew ? 20 : 28, top: isNew ? 30 : 36) {
                     head
-                    if let analysis = find.analysis?.cleaned {
+                    if let analysis = find.analysis {
                         details(analysis)
                         honesty
                     }

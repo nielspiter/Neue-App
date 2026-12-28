@@ -120,7 +120,8 @@ struct FindTask: Equatable {
 
     static func choices(band: AgeBand, theme: Theme, level: SafetyLevel) -> [FindTask] {
         let any = [FindTask(id: "\(band.word).any1"), FindTask(id: "\(band.word).any2")]
-        // Bei Geratenem und Gefährlichem nur das, was ganz ohne den Fund geht: malen und erzählen.
+        // Dinge, die nicht sicher harmlos sind: nur das, was ganz ohne den Fund geht (malen und erzählen). „Rate, woraus das gemacht
+        // ist“ lädt zum Befühlen ein und kommt darum nur bei Stuhl, Ball und Co.
         return level >= .askFirst ? any : [FindTask(id: "\(band.word).\(theme.rawValue)")] + any
     }
 

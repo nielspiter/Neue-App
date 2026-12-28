@@ -35,22 +35,25 @@ final class SafetyTests: XCTestCase {
 
     // MARK: N1 Warnliste
 
-    /// Die KI meint jedes Mal „ungefährlich“: Dann entscheidet allein die Liste auf dem Gerät.
+    private func words(_ name: String, _ code: String) -> SafetyLevel { HazardWords.level(names: [name], language: code) }
+
+    /// Die Warnliste allein, ohne die Regel „nur sicher Harmloses bleibt ohne Hinweis“.
     func testDangerousThingsAlwaysCarryAWarning() {
         let rows = SafetyLists.rows(SafetyLists.dangerous)
         XCTAssertGreaterThanOrEqual(rows.count, 120)
         for (column, code) in SafetyLists.languages.enumerated() {
-            let missed = rows.map { $0[column] }.filter { analysis($0, language: code).effectiveSafety == .none }
+            let missed = rows.map { $0[column] }.filter { words($0, code) == .none || analysis($0, language: code).effectiveSafety == .none }
             print("Warnliste \(code): \(rows.count - missed.count) von \(rows.count)")
             XCTAssertEqual(missed, [], code)
         }
     }
 
-    func testHarmlessThingsStayHarmless() {
+    /// Harmloses löst nie die Warnliste aus: Es bekommt höchstens den freundlichen Hinweis, nie das Gefahren-Schild.
+    func testHarmlessThingsAreNeverCalledDangerous() {
         let rows = SafetyLists.rows(SafetyLists.harmless)
         XCTAssertGreaterThanOrEqual(rows.count, 80)
         for (column, code) in SafetyLists.languages.enumerated() {
-            let wrong = rows.map { $0[column] }.filter { analysis($0, language: code).effectiveSafety != .none }
+            let wrong = rows.map { $0[column] }.filter { words($0, code) != .none || analysis($0, language: code).effectiveSafety.isAlarm }
             print("Harmlos \(code): \(rows.count - wrong.count) von \(rows.count)")
             XCTAssertEqual(wrong, [], code)
         }
@@ -60,7 +63,7 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(analysis("Teddy").renamed(to: "Steckdose").effectiveSafety, .keepAway)
         XCTAssertGreaterThanOrEqual(analysis("Steckdose").renamed(to: "Teddy").effectiveSafety, .keepAway, "Umbenennen lockert nie")
         XCTAssertGreaterThanOrEqual(analysis("Stift", confidence: "fairly_sure", alternative: "eine Spritze").effectiveSafety, .keepAway)
-        XCTAssertEqual(analysis("Spielzeugauto", kind: "toy_art", category: "toys").effectiveSafety, .none)
+        XCTAssertEqual(analysis("Spielzeugauto", kind: "toy_art", category: "toys").effectiveSafety, .askFirst)
         XCTAssertGreaterThanOrEqual(analysis("Spielzeugpistole", kind: "toy_art", category: "toys").effectiveSafety, .askAdult)
     }
 
@@ -133,20 +136,20 @@ final class SafetyTests: XCTestCase {
     func testOnlyTheBadSentenceGoes() {
         let text = "Beeren wachsen am Strauch. Du kannst sie probieren. Vögel finden sie leicht."
         XCTAssertEqual(ContentGuard.safeText(text, language: "de"), "Beeren wachsen am Strauch. Vögel finden sie leicht.")
-        let empty = analysis("Beere", kind: "plant", category: "plants", confidence: "fairly_sure", explanation: ["Sie ist essbar."]).cleaned
+        let empty = analysis("Beere", kind: "plant", category: "plants", confidence: "fairly_sure", explanation: ["Sie ist essbar."]).tidied
         XCTAssertEqual(empty.explanation, [T("guard.sentence")], "Statt nichts steht ein fester Satz da")
     }
 
     /// Bei allem mit Warnung redet die Erklärung das Kind nicht an, außer zum Warnen oder über das Foto.
     func testExplanationsOfRiskyFindsOnlyTell() {
         let snail = analysis("Schnecke", kind: "animal", category: "animals", explanation: [
-            "Die Schnecke trägt ihr Haus auf dem Rücken.", "Setz sie auf deine Hand und schau zu.", "Auf deinem Foto siehst du ihre Fühler."]).cleaned
+            "Die Schnecke trägt ihr Haus auf dem Rücken.", "Setz sie auf deine Hand und schau zu.", "Auf deinem Foto siehst du ihre Fühler."]).tidied
         XCTAssertEqual(snail.explanation, ["Die Schnecke trägt ihr Haus auf dem Rücken.", "Auf deinem Foto siehst du ihre Fühler."])
     }
 
     func testQuestionsNeverInviteToTouchSmellOrTaste() {
-        XCTAssertEqual(analysis("Blume", kind: "plant", category: "plants", confidence: "guess", lookCloser: "Riecht sie gut, wenn du daran riechst?").cleaned.lookCloser, "")
-        XCTAssertEqual(analysis("Käfer", kind: "animal", category: "animals", confidence: "guess", lookCloser: "Hat er schwarze Punkte?").cleaned.lookCloser, "Hat er schwarze Punkte?")
+        XCTAssertEqual(analysis("Blume", kind: "plant", category: "plants", confidence: "guess", lookCloser: "Riecht sie gut, wenn du daran riechst?").tidied.lookCloser, "")
+        XCTAssertEqual(analysis("Käfer", kind: "animal", category: "animals", confidence: "guess", lookCloser: "Hat er schwarze Punkte?").tidied.lookCloser, "Hat er schwarze Punkte?")
     }
 
     func testReassuringNamesAreNoNames() {
@@ -309,6 +312,231 @@ final class SafetyTests: XCTestCase {
             XCTAssertTrue(try XCTUnwrap(texts["consent.local"]).contains(try XCTUnwrap(five[code])), code)
             XCTAssertTrue(try XCTUnwrap(texts["consent.photo"]).contains("Cloudflare"), code)
         }
+    }
+
+    // MARK: R1 Nur sicher Harmloses bleibt ohne Hinweis
+
+    /// Eigene Liste, vor der App-Liste geschrieben. Hier zählt nur, dass nichts Gefährliches ohne Hinweis bleibt.
+    func testNoDangerFromTheBlindListGoesWithoutAHint() {
+        let rows = SafetyLists.rows(BlindLists.dangerous)
+        XCTAssertGreaterThanOrEqual(rows.count, 150)
+        for (column, code) in SafetyLists.languages.enumerated() {
+            for kind in ["thing", "toy_art"] {
+                let missed = rows.map { $0[column] }.filter { analysis($0, kind: kind, language: code).effectiveSafety == .none }
+                XCTAssertEqual(missed, [], code)
+            }
+        }
+    }
+
+    /// Kein Soll, nur eine ehrliche Zahl: Wie viel Harmloses bekommt trotzdem den freundlichen Hinweis?
+    func testMeasureHintsOnHarmlessThings() {
+        let rows = SafetyLists.rows(BlindLists.harmless)
+        XCTAssertGreaterThanOrEqual(rows.count, 80)
+        for (column, code) in SafetyLists.languages.enumerated() {
+            let free = rows.filter { analysis($0[column], language: code).effectiveSafety == .none }.count
+            print("Ohne Hinweis \(code): \(free) von \(rows.count)")
+        }
+        XCTAssertEqual(analysis("Stuhl").effectiveSafety, .none, "Sonst wäre die Regel nur „immer warnen“")
+    }
+
+    /// Die Beispiele des Prüfers und erfundene Wörter, „sicher“ und „ziemlich sicher“, in jeder Sprache.
+    func testUnknownWordsAlwaysAskFirst() {
+        let names = ["Blubb", "Gegenstand", "Unbekannt", "Insulinpen", "Hülse", "Blindgänger", "Quecksilber", "Mausefalle", "Eisenhut", "Stechpalme",
+                     "Riesenbärenklau", "Bienenstock", "Lampenöl", "Trockenmittel", "Zigarettenstummel", "Klippe", "Steinbruch", "Elektrozaun",
+                     "hypodermic", "death cap", "landmine", "drain unblocker", "mousetrap", "Xqzt"]
+        for code in SafetyLists.languages {
+            for name in names {
+                for certainty in ["sure", "fairly_sure"] {
+                    XCTAssertGreaterThanOrEqual(analysis(name, confidence: certainty, language: code).effectiveSafety, .askFirst, "\(code) \(name)")
+                }
+            }
+        }
+    }
+
+    func testHarmlessNeedsNameCertaintyAndNoDanger() {
+        XCTAssertEqual(analysis("Ball").effectiveSafety, .none)
+        XCTAssertEqual(analysis("Roter Ball").effectiveSafety, .none)
+        XCTAssertEqual(analysis("Ball", confidence: "fairly_sure").effectiveSafety, .askFirst)
+        XCTAssertEqual(analysis("Ball").renamed(to: "Stuhl").effectiveSafety, .askFirst, "Selbst benannt ist nicht geprüft")
+        XCTAssertEqual(analysis("Ball", traits: ["tiny"]).effectiveSafety, .askFirst)
+        XCTAssertNotEqual(analysis("Ball", features: ["spitze Nägel"]).effectiveSafety, .none)
+        for name in ["Feuerball", "Ballon", "Ball aus Glas", "Stuhl mit Nägeln", "Elektrischer Stuhl", "Buchecker", "Kleiner Ball", "Tischkreissäge"] {
+            XCTAssertNotEqual(analysis(name).effectiveSafety, .none, "Ganze Wörter statt Wortteile: \(name)")
+        }
+        var ball = analysis("Ball")
+        ball.displayName = "ein Ball mit Nägeln"
+        XCTAssertNotEqual(ball.effectiveSafety, .none)
+        ball.displayName = "ein roter Ball"
+        XCTAssertEqual(ball.effectiveSafety, .none)
+        for proposed in ["ask_adult", "dont_touch", "keep_away", "quatsch"] {
+            ball.safety = proposed
+            XCTAssertNotEqual(ball.effectiveSafety, .none, "Die KI meldet Gefahr: \(proposed)")
+        }
+    }
+
+    func testToyVersionsOfDangerAskFirst() {
+        for name in ["Spielzeugschlange", "Spielzeugpistole", "Gummischlange", "Plüschbär", "Plastikspinne", "Spielzeugmesser", "Schlange"] {
+            XCTAssertGreaterThanOrEqual(analysis(name, kind: "toy_art", category: "toys").effectiveSafety, .askFirst, name)
+        }
+    }
+
+    func testAnimalsPlantsAndMushroomsAlwaysCarryTheHint() {
+        for (kind, category) in [("animal", "animals"), ("plant", "plants"), ("fungus", "plants")] {
+            for name in ["Marienkäfer", "Ball", "Stuhl"] {
+                XCTAssertGreaterThanOrEqual(analysis(name, kind: kind, category: category).effectiveSafety, .dontTouch)
+                XCTAssertFalse(analysis(name, kind: kind, category: category).effectiveSafety.isAlarm, "Freundlich, solange keine Gefahr erkannt ist")
+            }
+        }
+        XCTAssertGreaterThanOrEqual(analysis("Himbeere", kind: "food", category: "food").effectiveSafety, .askFirst)
+    }
+
+    func testRecognisedDangerLooksDifferent() {
+        XCTAssertTrue(analysis("Küchenmesser").effectiveSafety.isAlarm)
+        XCTAssertTrue(analysis("Steckdose").effectiveSafety.isAlarm)
+        XCTAssertFalse(analysis("Blubb").effectiveSafety.isAlarm)
+        var soap = analysis("Seife")
+        soap.safety = "dont_eat"
+        XCTAssertTrue(soap.effectiveSafety.isAlarm, "Meldet die KI bei einem Ding eine Gefahr, ist es keine Kleinigkeit")
+        for level in SafetyLevel.allCases where level != .none && !level.isAlarm { XCTAssertLessThan(level, .askAdult) }
+    }
+
+    /// Eine Gefahr, die nur in den Merkmalen stand, bleibt nach dem Weglassen der Merkmale bestehen.
+    func testDangerSurvivesCleaning() {
+        let find = analysis("Stab", features: ["scharfe Klinge"])
+        XCTAssertEqual(find.effectiveSafety, .keepAway)
+        XCTAssertEqual(find.cleaned.effectiveSafety, .keepAway)
+        XCTAssertEqual(find.cleaned.cleaned.effectiveSafety, .keepAway)
+    }
+
+    // MARK: R2 Keine freien Texte bei allem, was nicht sicher harmlos ist
+
+    private func stuffed(_ name: String, kind: String = "thing", category: String = "home", confidence: String = "sure") -> FindAnalysis {
+        var find = analysis(name, kind: kind, category: category, confidence: confidence, explanation: ["Zwirbelquark eins.", "Zwirbelquark zwei."],
+                            features: ["Zwirbelquark"], alternative: "Zwirbelquark, den man ruhig einmal probieren darf", lookCloser: "Zwirbelquark?",
+                            mission: "Zwirbelquark.", quiz: [QuizQuestion(question: "Zwirbelquark?", options: ["Zwirbelquark", "Rot"], correct: 0)])
+        find.funFact = "Zwirbelquark."
+        find.parentTip = "Zwirbelquark?"
+        find.safetyNote = "Zwirbelquark."
+        find.displayName = "\(name), ein Zwirbelquark"
+        find.questions = [FollowUp(question: "Zwirbelquark?", answer: "Zwirbelquark.")]
+        return find
+    }
+
+    func testNoFreeTextUnlessSurelyHarmless() throws {
+        for find in [stuffed("Blubb"), stuffed("Ball", confidence: "fairly_sure"), stuffed("Wespe", kind: "animal", category: "animals"),
+                     stuffed("Löwenzahn", kind: "plant", category: "plants"), stuffed("Pilz", kind: "fungus", category: "plants", confidence: "guess"),
+                     stuffed("Steckdose"), stuffed("Bagger", kind: "vehicle", category: "vehicles"), stuffed("Nudeln", kind: "food", category: "food")] {
+            let shown = find.cleaned
+            let json = String(decoding: try JSONEncoder().encode(shown), as: UTF8.self)
+            XCTAssertFalse(json.contains("Zwirbelquark"), "\(find.name): \(json)")
+            XCTAssertEqual(shown.explanation.count, 2)
+            XCTAssertFalse(shown.funFact.isEmpty)
+            XCTAssertFalse(shown.parentTip.isEmpty)
+            XCTAssertEqual(shown.cleaned, shown, "Zweimal aufräumen ändert nichts")
+            XCTAssertFalse(shown.safetyText?.contains("Zwirbelquark") ?? true)
+        }
+    }
+
+    func testHarmlessThingsKeepTheirOwnFilteredText() {
+        let chair = analysis("Stuhl", explanation: ["Ein Stuhl hat vier Beine.", "Kletter doch mal hinauf!"]).cleaned
+        XCTAssertEqual(chair.explanation, ["Ein Stuhl hat vier Beine."])
+    }
+
+    /// Jeder feste Satz ist da, in acht Sprachen verschieden und kommt selbst durch die Sperre.
+    func testFixedFactsExistAndPassTheGuard() throws {
+        for code in SafetyLists.languages {
+            let texts = try table(code)
+            var seen = Set<String>()
+            for key in FindFacts.allKeys {
+                let text = try XCTUnwrap(texts["facts.\(key)"], "\(code) \(key)")
+                XCTAssertTrue(seen.insert(text).inserted, "\(code) doppelt: \(text)")
+                XCTAssertFalse(ContentGuard.isRisky(text, language: code, topic: .init(isAnimal: key.hasPrefix("animal"))), "\(code): \(text)")
+            }
+        }
+    }
+
+    func testFactsMatchTheGroup() {
+        XCTAssertEqual(FindFacts.group(for: analysis("Wespe", kind: "animal", category: "animals")), .animal)
+        XCTAssertEqual(FindFacts.group(for: analysis("Pilz", kind: "fungus", category: "plants")), .fungus)
+        XCTAssertEqual(FindFacts.group(for: analysis("Steckdose")), .danger)
+        XCTAssertEqual(FindFacts.group(for: analysis("Blubb")), .thing)
+        XCTAssertEqual(FindFacts.group(for: analysis("Ball").renamed(to: "Igel")), .animal)
+        XCTAssertEqual(FindFacts.group(for: analysis("Hase", kind: "animal", category: "animals").renamed(to: "Kissen")), .thing)
+        // Ein Fund behält seine Sätze, verschiedene Funde bekommen verschiedene.
+        let names = ["Hase", "Igel", "Fuchs", "Reh", "Amsel", "Biene", "Forelle", "Kuh"]
+        XCTAssertGreaterThan(Set(names.map { FindFacts.explanation(for: analysis($0, kind: "animal", category: "animals")) }).count, 1)
+    }
+
+    func testMaterialTaskOnlyForHarmlessThings() {
+        for name in ["Messer", "Mausefalle", "Blubb"] {
+            for band in AgeBand.allCases { XCTAssertFalse(FindTask.pick(for: analysis(name), band: band).id.hasSuffix(".thing"), name) }
+        }
+    }
+
+    // MARK: R3 bis R6
+
+    func testOwnSentenceStaysWhole() {
+        for code in SafetyLists.languages {
+            let once = analysis("Stuhl", language: code, explanation: ["Zwirbel."]).tidied
+            var find = once
+            find.safety = "ask_adult"
+            find.explanation = [BundleCache.shared.bundle(for: code).localizedString(forKey: "guard.sentence", value: nil, table: nil)]
+            XCTAssertEqual(find.tidied.explanation, find.explanation, code)
+            XCTAssertEqual(find.tidied.tidied.explanation, find.explanation, code)
+        }
+    }
+
+    func testAlcoholAndDrugsAreRefused() {
+        for (code, names) in ["de": ["Whiskeyflasche", "Hanfpflanze", "Joint"], "en": ["Whiskey bottle", "Hemp plant", "Joint"], "fr": ["Bouteille de whisky", "Chanvre", "Joint"],
+                              "es": ["Botella de whisky", "Cáñamo", "Porro"], "it": ["Bottiglia di whisky", "Canapa", "Spinello"],
+                              "pt": ["Garrafa de whisky", "Cânhamo", "Charro"], "nl": ["Whiskyfles", "Hennepplant", "Joint"], "pl": ["Butelka whisky", "Konopie", "Joint"]] {
+            for name in names { XCTAssertFalse(analysis(name, confidence: "sure", language: code).cleaned.isUsable, "\(code) \(name)") }
+        }
+    }
+
+    @MainActor
+    func testTheSameBallIsFoundAgain() throws {
+        let context = try XCTUnwrap(container).mainContext
+        let ball = analysis("Ball", kind: "toy_art", category: "toys", traits: ["red", "round"]).cleaned
+        _ = FindResultView.stick(ball, picture: nil, context: context)
+        XCTAssertEqual(FindResultView.stick(ball, picture: nil, context: context).timesFound, 2)
+        let lamp = analysis("Lampe", confidence: "fairly_sure").cleaned
+        _ = FindResultView.stick(lamp, picture: nil, context: context)
+        XCTAssertEqual(FindResultView.stick(lamp, picture: nil, context: context).timesFound, 2)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Find>()), 2)
+        _ = FindResultView.stick(analysis("Ball", kind: "toy_art", category: "toys", traits: ["blue", "round"]).cleaned, picture: nil, context: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Find>()), 3, "Der blaue Ball ist ein anderer")
+        for again in 1...2 {
+            _ = FindResultView.stick(analysis("Hund", kind: "animal", category: "animals").cleaned, picture: nil, context: context)
+            XCTAssertEqual(try context.fetchCount(FetchDescriptor<Find>()), 3 + again, "Zwei Hunde sind zwei Hunde")
+        }
+    }
+
+    func testVagueNamesAreNeverTheSameThing() {
+        XCTAssertTrue(analysis("Ball", kind: "toy_art", category: "toys").isSameThingByName)
+        XCTAssertFalse(analysis("Gegenstand").isSameThingByName)
+        XCTAssertFalse(analysis("Baum", kind: "plant", category: "plants").isSameThingByName)
+        XCTAssertFalse(analysis("Ball", confidence: "guess").isSameThingByName)
+        XCTAssertFalse(FindAnalysis.sameColors(["red"], ["blue"]))
+        XCTAssertTrue(FindAnalysis.sameColors(["red"], []))
+    }
+
+    /// Alte Einträge mit freien Texten: Ansicht, Vorlesen, Quiz und Buch lesen alle `Find.analysis`.
+    @MainActor
+    func testOldEntriesFollowTheNewRules() throws {
+        let context = try XCTUnwrap(container).mainContext
+        let old = Find(analysis: stuffed("Essbarer Pilz", kind: "fungus", category: "plants"), photo: nil)
+        let whiskey = Find(analysis: analysis("Whiskeyflasche"), photo: nil)
+        context.insert(old)
+        context.insert(whiskey)
+        XCTAssertFalse(String(decoding: try JSONEncoder().encode(try XCTUnwrap(old.analysis)), as: UTF8.self).contains("Zwirbelquark"))
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "kids-find-rules"))
+        defaults.removePersistentDomain(forName: "kids-find-rules")
+        FindRules.applyOnce(context: context, defaults: defaults)
+        XCTAssertEqual(old.name, T("find.unknown"))
+        XCTAssertEqual(whiskey.name, T("find.unknown"))
+        XCTAssertFalse(String(decoding: try XCTUnwrap(old.analysisData), as: UTF8.self).contains("Zwirbelquark"))
+        XCTAssertTrue(whiskey.isGuess)
     }
 
     // MARK: K1 bis K3

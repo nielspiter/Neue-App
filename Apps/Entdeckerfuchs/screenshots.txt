@@ -39,7 +39,12 @@ light
 3b-nicht-geprueft -shotStage 2 -seedDemo YES -shotScan YES -shotCamera notchecked
 3c-start-3-bis-5 -shotStage 2 -seedDemo YES -shotBefore YES -shotAge 3-5 -shotMission in.round
 3d-fund-9-bis-11 -shotStage 2 -seedDemo YES -startTab album -shotFind 0 -shotAge 9-11
+3e-ergebnis-harmlos -shotStage 2 -seedDemo YES -shotScan YES -shotResult harmless
+3f-ergebnis-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger
+3g-en-eltern -shotStage 2 -seedDemo YES -startTab parents -entdeckerfuchs.language en -AppleLanguages (en) -AppleLocale en_GB
 # Lange Sprachen
+48-pl-ergebnis-geraten -shotStage 2 -seedDemo YES -shotScan YES -shotGuess YES -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+49-fr-ergebnis-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 40-fr-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 41-fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 42-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
@@ -66,7 +71,11 @@ light
 75-gross-regeln -shotStage 2 -seedDemo YES -shotScan YES -shotCamera intro -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 76-gross-nicht-moeglich -shotStage 2 -seedDemo YES -shotScan YES -shotCamera unavailable -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 77-gross-fragen -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+78-gross-ergebnis-harmlos -shotStage 2 -seedDemo YES -shotScan YES -shotResult harmless -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+79-gross-ergebnis-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Kleinste Schrift
+8f-klein-ergebnis-harmlos -shotStage 2 -seedDemo YES -shotScan YES -shotResult harmless -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+8g-klein-ergebnis-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 80-klein-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 81-klein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 82-klein-ergebnis-geraten -shotStage 2 -seedDemo YES -shotScan YES -shotGuess YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
@@ -100,3 +109,5 @@ dark
 96-dunkel-nicht-moeglich -shotStage 2 -seedDemo YES -shotScan YES -shotCamera unavailable
 97-dunkel-elternsperre -shotStage 1
 98-dunkel-fragen -shotStage 0 -shotQuestion 2
+99-dunkel-ergebnis-harmlos -shotStage 2 -seedDemo YES -shotScan YES -shotResult harmless
+9a-dunkel-ergebnis-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger

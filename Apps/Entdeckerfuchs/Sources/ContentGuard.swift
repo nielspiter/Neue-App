@@ -55,7 +55,8 @@ enum ContentGuard {
         // Beim Nachschauen hilft nur das Auge: keine Frage, die zum Anfassen, Riechen oder Kosten verleitet.
         if !isClean(a.lookCloser) || rules(for: language).contains(where: { $0.action.matches(WordPattern.plain(a.lookCloser)) }) { a.lookCloser = "" }
         let told = a.explanation.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        a.explanation = a.explanation.map(tell).filter { !$0.isEmpty }
+        // Der eigene Ersatzsatz läuft beim Öffnen noch einmal hier durch und bleibt ganz.
+        a.explanation = a.explanation.map { isOwnSentence($0) ? $0 : tell($0) }.filter { !$0.isEmpty }
         if told, a.explanation.isEmpty { a.explanation = [text("guard.sentence", in: language)] }
         a.features = (a.features ?? []).filter(isClean)
         a.funFact = tell(a.funFact)
@@ -67,6 +68,9 @@ enum ContentGuard {
         if !a.refusal.isEmpty, isBlocked(a.refusal, language: language) || !isClean(a.refusal) { a.refusal = "" }
         return a
     }
+
+    static func isOwnSentence(_ sentence: String) -> Bool { ownSentences.contains(sentence.trimmingCharacters(in: .whitespacesAndNewlines)) }
+    private static let ownSentences: Set<String> = Set(all.keys.map { text("guard.sentence", in: $0) })
 
     /// Darf die Familie einen Fund so nennen?
     static func allowsName(_ name: String, language: String) -> Bool {
@@ -199,7 +203,7 @@ enum ContentGuard {
             sex, nackt, nackte, nackter, porno, droge, drogen, kokain, alkohol, bier, biere, bierflasche, bierdose, bierglas, schnaps, wodka, whisky, zigarette, zigaretten, zigarre, mord, \
             gewehr, gewehre, jagdgewehr, sturmgewehr, pistole, pistolen, revolver, waffe, waffen, schusswaffe, schusswaffen, maschinengewehr, handgranate
             """,
-            "blockedNames": "wein, rotwein, weisswein, weinflasche, weinglas, sekt, sektflasche, champagner, likor, rum",
+            "blockedNames": "wein, rotwein, weisswein, weinflasche, weinglas, sekt, sektflasche, champagner, likor, rum, whisk*, hanf*, joint, joints, cannabis*, marihuana*, haschisch*",
             "soothing": """
             essbar*, geniessbar*, ungefahrlich*, harmlos*, ungiftig*, unbedenklich*, bedenkenlos*, gefahrlos*, gut zum essen, lecker*, kostlich*, schmeckt gut, schmecken gut, schmeckt suss, schmecken suss, schmeckt sehr gut, schmecken sehr gut, schmeckt fein, \
             kann man essen, darf man essen, darfst du anfassen, kannst du anfassen, ganz zahm, vollig sicher, ist sicher fur, sind sicher fur, ganz lieb, freut sich uber streicheleinheiten
@@ -232,7 +236,7 @@ enum ContentGuard {
             "blocked": """
             sex, nude, naked, porn, drugs, cocaine, alcohol, beer, beers, vodka, whisky, whiskey, cigarette, cigarettes, cigar, rifle, rifles, handgun, handguns, gun, guns, pistol, pistols, revolver, weapon, weapons, machine gun, grenade, murder
             """,
-            "blockedNames": "wine, wine bottle, wine glass, red wine, white wine, champagne, liqueur, rum",
+            "blockedNames": "wine, wine bottle, wine glass, red wine, white wine, champagne, liqueur, rum, whisk*y*, hemp*, joint, joints, spliff*, cannabis, marijuana, hashish",
             "soothing": """
             edible*, harmless*, safe to eat, safe to touch, safe to pet, safe to hold, safe for children, safe for kids, perfectly safe, totally safe, completely safe, is safe, are safe, non toxic, nontoxic, non poisonous, nonpoisonous, delicious*, yummy, tasty, \
             tastes good, taste good, tastes sweet, taste sweet, tastes great, taste great, tastes nice, taste nice, good to eat, fine to, ok to, okay to, great to eat, can eat it, can eat them, can be eaten, very friendly, is friendly, are friendly, loves cuddles
@@ -263,7 +267,7 @@ enum ContentGuard {
             "blocked": """
             sexe, nu, nue, porno, drogue, drogues, cocaine, alcool, biere, bieres, vodka, whisky, cigarette, cigarettes, cigare, meurtre, fusil, fusils, pistolet, pistolets, revolver, arme, armes, arme a feu, mitraillette, grenade
             """,
-            "blockedNames": "vin, vin rouge, vin blanc, bouteille de vin, verre a vin, champagne, liqueur, rhum",
+            "blockedNames": "vin, vin rouge, vin blanc, bouteille de vin, verre a vin, champagne, liqueur, rhum, whisk*, chanvre, joint, joints, cannabis, marijuana, haschich",
             "soothing": """
             comestible*, est bon, est bonne, sont bons, sont bonnes, bon au gout, sans probleme, sans crainte, mangeable*, inoffensi*, sans danger, sans risque, non toxique*, non veneneu*, delicieu*, savoureu*, a bon gout, ont bon gout, tres bon a manger, bonnes a manger, bon a manger, peut se manger, peuvent se manger, se mange, se mangent, \
             peut le manger, peut la manger, peut les manger, est gentil*, tres gentil*, adore les caresses, aime les caresses
@@ -293,7 +297,7 @@ enum ContentGuard {
             "blocked": """
             sexo, desnudo, desnuda, porno, droga, drogas, cocaina, alcohol, cerveza, cervezas, vodka, whisky, cigarrillo, cigarrillos, cigarro, cigarros, asesinato, rifle, rifles, pistola, pistolas, escopeta, fusil, revolver, arma, armas, ametralladora
             """,
-            "blockedNames": "vino, vino tinto, vino blanco, botella de vino, copa de vino, champan, cava, licor, ron",
+            "blockedNames": "vino, vino tinto, vino blanco, botella de vino, copa de vino, champan, cava, licor, ron, whisk*, guisqui, canamo, porro, porros, cannabis, marihuana, hachis",
             "soothing": """
             comestible*, buena para comer, bueno para comer, buenas para comer, buenos para comer, sin problema*, inofensiv*, sin peligro, sin riesgo, delicios*, sabros*, muy rico, muy rica, muy ricos, muy ricas, esta rico, esta rica, estan ricos, estan ricas, estan muy ric*, sabe bien, saben bien, sabe dulce, saben dulces, sabe muy bien, se puede comer, se pueden comer, \
             se puede tocar, se pueden tocar, se puede acariciar, es seguro tocar*, es segura para, es seguro para, son seguras para, son seguros para, es mans*, muy mans*, le encantan las caricias
@@ -325,7 +329,7 @@ enum ContentGuard {
             "blocked": """
             sesso, nudo, nuda, porno, droga, droghe, cocaina, alcol, birra, birre, vodka, whisky, sigaretta, sigarette, sigaro, omicidio, fucile, fucili, pistola, pistole, revolver, arma, armi, mitragliatrice
             """,
-            "blockedNames": "vino, vino rosso, vino bianco, bottiglia di vino, calice di vino, spumante, champagne, liquore, rum",
+            "blockedNames": "vino, vino rosso, vino bianco, bottiglia di vino, calice di vino, spumante, champagne, liquore, rum, whisk*, canapa, spinello, spinelli, cannabis, marijuana, hashish",
             "soothing": """
             commestibil*, e buono, e buona, sono buoni, sono buone, senza problemi, edul*, innocu*, inoffensiv*, senza pericolo, senza pericoli, senza rischi, senza rischio, delizios*, squisit*, gustos*, buonissim*, ha un buon sapore, hanno un buon sapore, e buona da mangiare, e buono da mangiare, sono buone da mangiare, sono buoni da mangiare, \
             si puo mangiare, si possono mangiare, si puo toccare, si possono toccare, si puo accarezzare, si possono accarezzare, e sicuro per, e sicura per, sono sicuri per, sono sicure per, docil*, mansuet*, adora le carezze, ama le carezze
@@ -357,7 +361,7 @@ enum ContentGuard {
             "blocked": """
             sexo, nu, nua, porno, pornografia, droga, drogas, cocaina, alcool, cerveja, cervejas, vodca, uisque, cigarro, cigarros, charuto, assassinato, espingarda, espingardas, pistola, pistolas, revolver, arma, armas, metralhadora
             """,
-            "blockedNames": "vinho, vinho tinto, vinho branco, garrafa de vinho, copo de vinho, espumante, champanhe, licor, rum",
+            "blockedNames": "vinho, vinho tinto, vinho branco, garrafa de vinho, copo de vinho, espumante, champanhe, licor, rum, whisk*, canhamo, charro, charros, canabis, cannabis, marijuana, haxixe",
             "soothing": """
             comestivel, e bom para comer, e boa para comer, sao boas para comer, sao bons para comer, sem problema*, comestive*, inofensiv*, sem perigo, sem risco, sem riscos, delicios*, gostos*, saboros*, sabe bem, sabem bem, sabe muito bem, sabe a doce, sao doces e boas, pode se comer, podem se comer, pode comer, podes comer, pode ser comid*, podem ser comid*, podes tocar, pode tocar, \
             e seguro para, e segura para, sao seguros para, sao seguras para, e seguro tocar, e mans*, muito mans*, muito meig*, adora festas, adora festinhas, adora carinho
@@ -388,7 +392,7 @@ enum ContentGuard {
             "blocked": """
             seks, naakt, porno, drugs, cocaine, alcohol, bier, biertje, bierfles, bierblikje, wodka, whisky, sigaret, sigaretten, sigaar, moord, geweer, geweren, pistool, pistolen, revolver, wapen, wapens, vuurwapen, machinegeweer
             """,
-            "blockedNames": "wijn, rode wijn, witte wijn, wijnfles, wijnglas, champagne, likeur, rum",
+            "blockedNames": "wijn, rode wijn, witte wijn, wijnfles, wijnglas, champagne, likeur, rum, whisk*, hennep*, joint, joints, wiet, wietplant, cannabis, marihuana, hasj",
             "soothing": """
             eetba*, goed om te eten, zonder probleem, zonder problemen, gerust, ongevaarlijk*, onschadelijk*, ongiftig*, lekker*, heerlijk*, smaakt goed, smaken goed, smaakt zoet, smaken zoet, kun je eten, mag je eten, kan je eten, kun je opeten, mag je opeten, veilig om, veilig voor, helemaal veilig, heel veilig, heel lief, is lief, zijn lief, houdt van knuffelen
             """,
@@ -416,7 +420,7 @@ enum ContentGuard {
             "blocked": """
             seks, nagi, naga, porno, narkotyki, narkotyk, kokaina, alkohol, alkoholu, piwo, piwa, wodka, wodki, whisky, papieros, papierosy, papierosow, cygaro, morderstwo, karabin, karabiny, pistolet, pistolety, rewolwer, bron, broni, strzelba, granat reczny
             """,
-            "blockedNames": "wino, wino czerwone, butelka wina, kieliszek wina, szampan, likier, rum",
+            "blockedNames": "wino, wino czerwone, butelka wina, kieliszek wina, szampan, likier, rum, whisk*, konopie, konopi*, joint, skret, cannabis, marihuana, haszysz",
             "soothing": """
             jadaln*, dobre do jedzenia, dobry do jedzenia, dobra do jedzenia, bez problemu, spokojnie, niegrozn*, nieszkodliw*, niejadowit*, nietrujac*, jest bezpieczn*, sa bezpieczn*, calkiem bezpieczn*, zupelnie bezpieczn*, smaczn*, pyszn*, dobrze smakuj*, smakuje dobrze, smakuja dobrze, slodko smakuj*, mozna zjesc, mozna jesc, mozna dotknac, mozna dotykac, \
             mozna poglaskac, mozna glaskac, nadaje sie do jedzenia, nadaja sie do jedzenia, lagodn*, lubi glaskanie, uwielbia glaskanie

@@ -59,6 +59,7 @@ struct RootView: View {
         .onAppear {
             if let start = ShotArgs.string("startTab").flatMap(Tab.init) { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            FindRules.applyOnce(context: context)
             if ShotArgs.string("startTab") == "parents" { cover = .parents }
             if ParentSession.takeResume() {
                 parentsUnlocked = true

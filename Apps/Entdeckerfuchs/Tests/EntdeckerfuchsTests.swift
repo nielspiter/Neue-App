@@ -19,7 +19,7 @@ final class EntdeckerfuchsTests: XCTestCase {
     }
 
     func testDemoDecodesAndCleans() throws {
-        let analysis = try demo().cleaned
+        let analysis = try demo().tidied
         XCTAssertTrue(analysis.isUsable)
         XCTAssertEqual(analysis.kind, .animals)
         XCTAssertEqual(analysis.quiz.count, 3)
@@ -61,7 +61,7 @@ final class EntdeckerfuchsTests: XCTestCase {
         var analysis = try demo()
         analysis.quiz.append(QuizQuestion(question: "Kaputt", options: ["a"], correct: 3))
         analysis.quiz.append(QuizQuestion(question: "", options: ["a", "b"], correct: 0))
-        XCTAssertEqual(analysis.cleaned.quiz.count, 3)
+        XCTAssertEqual(analysis.tidied.quiz.count, 3)
     }
 
     @MainActor
@@ -166,7 +166,7 @@ final class EntdeckerfuchsTests: XCTestCase {
         var analysis = try demo()
         analysis.explanation.append("Diese Beere ist essbar.")
         analysis.quiz[0].options[1] = "Sie ist ungiftig"
-        let cleaned = analysis.cleaned
+        let cleaned = analysis.tidied
         XCTAssertTrue(cleaned.isUsable)
         XCTAssertFalse(cleaned.explanation.contains { $0.contains("essbar") })
         XCTAssertEqual(cleaned.quiz.count, 2)
@@ -297,14 +297,14 @@ final class EntdeckerfuchsTests: XCTestCase {
 
     func testFollowUpsAreCleanedAndOptional() throws {
         var a = try demo()
-        XCTAssertEqual(a.cleaned.followUps.count, 3, "Demo hat drei Nachfragen")
-        XCTAssertEqual(a.cleaned.features?.count, 3, "Demo hat drei Merkmale")
+        XCTAssertEqual(a.tidied.followUps.count, 3, "Demo hat drei Nachfragen")
+        XCTAssertEqual(a.tidied.features?.count, 3, "Demo hat drei Merkmale")
         var refused = a
         refused.subjectKind = "person"
         XCTAssertEqual(refused.cleaned.features, [], "Bei Menschen keine Merkmale")
         a.questions = [FollowUp(question: "  Warum? ", answer: " Darum. "), FollowUp(question: "", answer: "x"),
                        FollowUp(question: "a", answer: "b"), FollowUp(question: "c", answer: "d"), FollowUp(question: "e", answer: "f")]
-        let c = a.cleaned
+        let c = a.tidied
         XCTAssertEqual(c.followUps.count, 3)
         XCTAssertEqual(c.followUps.first, FollowUp(question: "Warum?", answer: "Darum."))
         // Alte gespeicherte Funde ohne Nachfragen bleiben lesbar.
@@ -317,7 +317,7 @@ final class EntdeckerfuchsTests: XCTestCase {
     func testFollowUpsFollowSafetyRules() throws {
         var a = try demo()
         a.questions = [FollowUp(question: "Kann man ihn essen?", answer: "Ja, er ist essbar.")]
-        XCTAssertEqual(a.cleaned.followUps, [], "Falsche Entwarnung fliegt raus")
+        XCTAssertEqual(a.tidied.followUps, [], "Falsche Entwarnung fliegt raus")
         a.questions = [FollowUp(question: "Was trinken Erwachsene?", answer: "Bier.")]
         let c = a.cleaned
         XCTAssertEqual(c.subjectKind, "unsuitable", "Ungeeignete Nachfrage sperrt die ganze Antwort")
@@ -370,6 +370,7 @@ final class EntdeckerfuchsTests: XCTestCase {
         needed.formUnion(Mission.all.map { "mission.\($0.id)" })
         needed.formUnion(MonthChallenge.all.map { "month.\($0.id)" })
         needed.formUnion(FindTask.allIDs.map { "task.\($0)" })
+        needed.formUnion(FindFacts.allKeys.map { "facts.\($0)" })
         needed.formUnion(["task.adult", "guard.sentence", "find.unknown", "find.maybe", "result.wrong.noteDen", "unavailable.title", "unavailable.body"])
         needed.formUnion(KidColor.allCases.map { "color.\($0.rawValue)" })
         needed.formUnion((0..<ExplorerRank.steps.count).map { "rank.\($0)" })
@@ -410,7 +411,9 @@ final class EntdeckerfuchsTests: XCTestCase {
     func testDemoExistsInEveryLanguage() throws {
         var names = Set<String>()
         for (code, _) in AppLang.options {
-            let find = try XCTUnwrap(DemoData.find(for: code), code)
+            let shown = try XCTUnwrap(DemoData.find(for: code), code)
+            XCTAssertEqual(shown.explanation, FindFacts.explanation(for: shown), "\(code): Beim Käfer spricht die App, nicht die KI")
+            let find = try JSONDecoder().decode(FindAnalysis.self, from: try XCTUnwrap(DemoData.result(for: code), code)).tidied
             XCTAssertTrue(find.isUsable, code)
             XCTAssertEqual(find.textLanguage, code)
             XCTAssertEqual(find.quiz.count, 3, "\(code): die Wortprüfung darf nichts Harmloses streichen")

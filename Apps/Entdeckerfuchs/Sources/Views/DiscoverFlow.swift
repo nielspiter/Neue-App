@@ -264,6 +264,7 @@ struct DiscoverFlow: View {
                 raw.language = AppLang.answerLanguage
                 // Bildschirmfoto: dieselbe Antwort, aber nur geraten.
                 if ShotArgs.flag("shotGuess") { raw.confidence = Certainty.guess.rawValue }
+                if isScreenshot { raw = DemoData.shotVariant(of: raw) }
                 let analysis = raw.cleaned
                 let wait = isScreenshot ? 0 : 1.6 - Date().timeIntervalSince(started)
                 if wait > 0 { try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }

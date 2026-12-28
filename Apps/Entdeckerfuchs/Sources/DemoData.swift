@@ -19,6 +19,28 @@ enum DemoData {
         result(for: language).flatMap { try? JSONDecoder().decode(FindAnalysis.self, from: $0) }?.cleaned
     }
 
+    /// Bildschirmfotos: `-shotResult harmless` zeigt einen sicher harmlosen Fund, `-shotResult danger` das Schild bei erkannter Gefahr.
+    static func shotVariant(of demo: FindAnalysis) -> FindAnalysis {
+        guard let shot = ShotArgs.string("shotResult") else { return demo }
+        var find = demo.renamed(to: T(shot == "danger" ? "seed.watch" : "seed.chair"))
+        find.origin = nil
+        find.subjectKind = "thing"
+        find.traits = []
+        find.confidence = Certainty.sure.rawValue
+        find.category = (shot == "danger" ? FindCategory.tech : .home).rawValue
+        find.safety = (shot == "danger" ? SafetyLevel.askAdult : .none).rawValue
+        find.explanation = shot == "danger" ? [] : [T("seed.chair.text")]
+        return find
+    }
+
+    static var shotSticker: String {
+        switch ShotArgs.string("shotResult") {
+        case "danger": return "watch"
+        case "harmless": return "chair"
+        default: return "ladybird"
+        }
+    }
+
     /// Echtes, frei nutzbares Foto (Herkunft: Resources/DemoPhotos/LIZENZEN.md).
     static func photo(_ name: String) -> UIImage? {
         Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
@@ -70,8 +92,9 @@ enum ScreenshotSupport {
             analysis.category = sample.kind.rawValue
             analysis.traits = sample.traits
             analysis.subjectKind = sample.kind == .animals ? "animal" : sample.kind == .plants ? "plant" : "thing"
-            analysis.confidence = Certainty.fairlySure.rawValue
+            analysis.confidence = (sample.id == "chair" ? Certainty.sure : .fairlySure).rawValue
             analysis.origin = nil
+            if sample.id == "chair" { analysis.explanation = [T("seed.chair.text")] }
             insert(analysis, sticker: sample.id, daysAgo: sample.daysAgo)
         }
         // `-shotBefore YES`: Der Käfer von heute fehlt noch, die Aufgabe ist offen.
@@ -83,6 +106,24 @@ enum ScreenshotSupport {
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
+    }
+}
+
+/// Funde aus älteren Fassungen einmal nach den heutigen Regeln umschreiben: Name, Schutzstufe und Texte.
+enum FindRules {
+    static let version = 2
+    private static let key = "kids.findRules"
+
+    @MainActor
+    static func applyOnce(context: ModelContext, defaults: UserDefaults = .standard) {
+        guard defaults.integer(forKey: key) < version, let finds = try? context.fetch(FetchDescriptor<Find>()) else { return }
+        for find in finds { find.applyRules() }
+        do {
+            try context.save()
+            defaults.set(version, forKey: key)
+        } catch {
+            // Beim nächsten Start noch einmal; gezeigt wird ohnehin immer `Find.analysis` nach den heutigen Regeln.
+        }
     }
 }
 

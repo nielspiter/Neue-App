@@ -106,6 +106,37 @@ enum HazardWords {
         return level
     }
 
+    /// Steht in einem Merkmal etwas Scharfes, Heißes, Giftiges oder Zerbrechliches?
+    static func mentionsDanger(_ texts: [String], language: String) -> Bool {
+        guard let table = tables[language] ?? tables["en"] else { return true }
+        return texts.contains { text in
+            let plain = table.harmless.removing(from: WordPattern.plain(text))
+            return table.groups.contains { ($0.0 == .help || $0.0 == .away) && $0.1.matches(plain) }
+        }
+    }
+
+    static func isAnimal(_ name: String, language: String) -> Bool {
+        guard let table = tables[language] ?? tables["en"] else { return false }
+        let plain = table.harmless.removing(from: WordPattern.plain(name))
+        return table.groups.contains { ($0.0 == .animal || $0.0 == .beast) && $0.1.matches(plain) }
+    }
+
+    /// Wörter, die gar kein bestimmtes Ding nennen: Zwei „Gegenstände“ sind nie derselbe Fund.
+    static func isVague(_ name: String, language: String) -> Bool {
+        (vague[language] ?? vague["en"]!).split(separator: " ").contains { $0 == WordPattern.plain(name) }
+    }
+
+    private static let vague: [String: String] = [
+        "de": "ding gegenstand gerat maschine werkzeug mobel kleidung spielzeug figur gefass instrument musikinstrument",
+        "en": "thing object item device machine tool furniture clothing clothes toy figure container instrument",
+        "fr": "chose objet appareil machine outil meuble vetement jouet figurine recipient instrument",
+        "es": "cosa objeto aparato maquina herramienta mueble ropa juguete figura recipiente instrumento",
+        "it": "cosa oggetto apparecchio macchina attrezzo strumento mobile vestito giocattolo statuina contenitore",
+        "pt": "coisa objeto objecto aparelho maquina ferramenta movel roupa brinquedo figura recipiente instrumento",
+        "nl": "ding voorwerp apparaat machine gereedschap meubel kleding speelgoed figuur bak instrument",
+        "pl": "rzecz przedmiot urzadzenie maszyna narzedzie mebel ubranie zabawka figurka pojemnik instrument"
+    ]
+
     /// Nennt das Wort nur eine Gruppe („Käfer“, „Baum“, „Auto“)?
     static func isGeneral(_ name: String, language: String) -> Bool {
         guard let table = tables[language] ?? tables["en"] else { return false }
