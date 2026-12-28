@@ -22,17 +22,20 @@ public final class PendingScan<Output: Decodable>: Identifiable {
     public let images: [UIImage]
     /// Entfernungs-Messung des Hauptfotos (wie `ScanResult.depth`).
     public let depth: DepthReading?
+    /// Was der Nutzer in der Kamera dazugeschrieben hat (wie `ScanResult.userDescription`); `nil` = nichts. Nur im Speicher.
+    public let userDescription: String?
     public let started: Date
     public private(set) var state: State = .running
 
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let work: @MainActor () async -> State
 
-    init(id: UUID, images: [UIImage], depth: DepthReading? = nil, started: Date = Date(),
+    init(id: UUID, images: [UIImage], depth: DepthReading? = nil, userDescription: String? = nil, started: Date = Date(),
          work: @escaping @MainActor () async -> State) {
         self.id = id
         self.images = images
         self.depth = depth
+        self.userDescription = userDescription
         self.started = started
         self.work = work
     }
