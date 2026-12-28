@@ -95,17 +95,118 @@ final class AddFlow {
     /// Noch nicht gelesen (kein Netz, kein freier Import): Der Eintrag bleibt liegen, auch wenn das Blatt zugeht.
     var sharedWaits = false
 
-    /// Gelesen, gespeichert oder verworfen: Der Eintrag kommt aus der Ablage. Ungelesenes bleibt liegen.
-    func finishShared(_ inbox: SharedInbox = SharedInbox()) {
+    /// Kein Netz oder kein freier Import: Nach dem Schließen kommt nicht gleich der nächste Eintrag mit derselben Meldung.
+    var queuePaused = false
+    /// Laufendes Laden einer Seite, damit „Abbrechen“ es beenden kann.
+    var importTask: Task<Void, Never>?
+    /// Was aus dem Teilen-Menü ins Feld kam; alles andere hat der Nutzer selbst eingegeben.
+    private var sharedInput: String?
+    /// Selbst Eingegebenes, dem ein geteilter Eintrag das Feld genommen hat. Kommt danach zurück.
+    private var own: OwnInput?
+
+    private struct OwnInput {
+        var screen: Screen
+        var link: String
+        var text: String
+    }
+
+    /// Einen Eintrag aus dem Teilen-Menü in sein Feld setzen. Schon Getipptes wird beiseitegelegt, nicht überschrieben.
+    func openShared(_ item: SharedItem, as shared: Importer.Shared, inbox: SharedInbox = SharedInbox()) {
+        finishShared(inbox)
+        let link = linkText == sharedInput ? "" : linkText
+        let text = pasteText == sharedInput ? "" : pasteText
+        if !link.isEmpty || !text.isEmpty {
+            let typing = (screen == .text && !text.isEmpty) || (screen == .link && !link.isEmpty)
+            own = OwnInput(screen: typing ? screen : .choose, link: link, text: text)
+        }
+        linkText = ""
+        pasteText = ""
+        sharedID = item.id
+        sharedWaits = true
+        queuePaused = false
+        error = nil
+        partial = nil
+        switch shared {
+        case .link(let value):
+            linkText = value
+            sharedInput = value
+            screen = .link
+        case .text(let value):
+            pasteText = value
+            sharedInput = value
+            screen = .text
+        }
+    }
+
+    /// Import gescheitert. Ungeladenes bleibt in der Ablage, öffnet sich aber nicht mehr von selbst; sonst ist der Eintrag gelesen.
+    func importFailed(_ failure: Importer.Failure, partial: RecipeDraft? = nil, inbox: SharedInbox = SharedInbox()) {
+        error = Importer.message(failure)
+        self.partial = partial
+        queuePaused = failure == .network
+        let unread = failure == .network || failure == .unreachable
+        sharedWaits = sharedID != nil && unread
+        if unread, let id = sharedID { inbox.markFailed(id) }
+    }
+
+    /// „Abbrechen“ während des Ladens: wie ungeladen, nur ohne Fehlermeldung.
+    func importCancelled(_ inbox: SharedInbox = SharedInbox()) {
+        guard let id = sharedID else { return }
+        inbox.markFailed(id)
+        sharedWaits = true
+        queuePaused = true
+    }
+
+    /// Steht im Feld inzwischen etwas anderes, gehört das Ergebnis nicht mehr zum geteilten Eintrag: Ungelesenes bleibt liegen.
+    func releaseShared(ifChanged input: String, inbox: SharedInbox = SharedInbox()) {
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard sharedID != nil, trimmed != sharedInput?.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+        detachShared(inbox)
+    }
+
+    /// Den geteilten Eintrag verlassen (Zurück, Schließen). Wartet er noch, steht er danach in der Liste statt im Feld.
+    func leaveShared(_ inbox: SharedInbox = SharedInbox()) {
+        if sharedID != nil, sharedWaits { clearSharedField() }
+        finishShared(inbox)
+    }
+
+    /// „Verwerfen“: Der Eintrag wird ungelesen gelöscht.
+    func discardShared(_ inbox: SharedInbox = SharedInbox()) {
+        sharedWaits = false
+        clearSharedField()
+        finishShared(inbox)
+    }
+
+    private func clearSharedField() {
+        if linkText == sharedInput { linkText = "" }
+        if pasteText == sharedInput { pasteText = "" }
+        error = nil
+        partial = nil
+        screen = .choose
+    }
+
+    private func detachShared(_ inbox: SharedInbox) {
         if let id = sharedID, !sharedWaits { inbox.remove(id) }
         sharedID = nil
         sharedWaits = false
     }
 
+    /// Gelesen, gespeichert oder verworfen: Der Eintrag kommt aus der Ablage. Ungelesenes bleibt liegen, selbst Getipptes kehrt zurück.
+    func finishShared(_ inbox: SharedInbox = SharedInbox()) {
+        detachShared(inbox)
+        guard let own else { return }
+        self.own = nil
+        sharedInput = nil
+        linkText = own.link
+        pasteText = own.text
+        screen = own.screen
+        error = nil
+        partial = nil
+    }
+
     /// Blatt geschlossen: Ein offener Entwurf in der Prüfansicht bleibt zur Sicherheit auch in der Ablage.
     func sheetClosed(_ inbox: SharedInbox = SharedInbox()) {
         guard screen != .review, !busy else { return }
-        finishShared(inbox)
+        leaveShared(inbox)
     }
 
     func reset() {
@@ -120,6 +221,7 @@ final class AddFlow {
         partial = nil
         countsAsImport = false
         duplicateTitle = nil
+        sharedInput = nil
     }
 }
 

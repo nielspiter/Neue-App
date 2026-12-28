@@ -502,3 +502,6 @@
 "add.photo.settings" = "Abrir ajustes";
 "profile.export" = "Guardar todas las recetas";
 "profile.export.sub" = "Como archivo de texto, sin fotos, recetarios ni plan. Para guardar, no para restaurar.";
+"import.error.unreachable" = "No se puede cargar esta página. Copia allí la receta y usa “Pegar texto”.";
+"add.shared.title" = "Compartido, aún sin leer";
+"add.shared.stays" = "Queda guardado: lo encontrarás en “%@”.";

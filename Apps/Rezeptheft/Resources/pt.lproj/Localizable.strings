@@ -502,3 +502,6 @@
 "add.photo.settings" = "Abrir definições";
 "profile.export" = "Guardar todas as receitas";
 "profile.export.sub" = "Como ficheiro de texto, sem fotos, livros nem plano. Para guardar, não para repor.";
+"import.error.unreachable" = "Não é possível carregar esta página. Copie lá a receita e use «Colar texto».";
+"add.shared.title" = "Partilhado, ainda por ler";
+"add.shared.stays" = "Fica guardado: volta a encontrá-lo em «%@».";

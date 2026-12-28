@@ -502,3 +502,6 @@
 "add.photo.settings" = "Instellingen openen";
 "profile.export" = "Alle recepten bewaren";
 "profile.export.sub" = "Als tekstbestand, zonder foto’s, kookboeken en planning. Om te bewaren, niet om terug te zetten.";
+"import.error.unreachable" = "Deze pagina kan niet worden geladen. Kopieer het recept daar en gebruik “Plak tekst”.";
+"add.shared.title" = "Gedeeld, nog niet gelezen";
+"add.shared.stays" = "Blijft bewaard: je vindt het terug onder “%@”.";

@@ -502,3 +502,6 @@
 "add.photo.settings" = "Otwórz ustawienia";
 "profile.export" = "Zapisz wszystkie przepisy";
 "profile.export.sub" = "Jako plik tekstowy, bez zdjęć, książek i planu. Do przechowania, nie do przywracania.";
+"import.error.unreachable" = "Tej strony nie można wczytać. Skopiuj tam przepis i użyj opcji „Wklej tekst”.";
+"add.shared.title" = "Udostępnione, jeszcze nieodczytane";
+"add.shared.stays" = "Zostaje zapamiętane: znajdziesz to w „%@”.";

@@ -49,11 +49,12 @@ struct RootView: View {
         .screenBg()
         .tint(Palette.ink)
         .sheet(isPresented: $nav.showAdd, onDismiss: {
-            // Ungelesenes (kein Netz) kommt erst beim nächsten Öffnen der App wieder, nicht sofort.
-            let waits = addFlow.sharedWaits
+            // Ohne Netz oder freien Import kommt der nächste Eintrag erst beim nächsten Öffnen der App, nicht sofort.
+            let paused = addFlow.queuePaused
+            addFlow.queuePaused = false
             addFlow.sheetClosed()
             // Später: Vorher kann noch die Bezahlseite aufgehen (`presentPaywall`, Angebot nach dem ersten Rezept).
-            if !waits { takeShared(after: 1.8) }
+            if !paused { takeShared(after: 1.8) }
         }) {
             AddRecipeSheet(flow: addFlow)
                 .environment(nav)

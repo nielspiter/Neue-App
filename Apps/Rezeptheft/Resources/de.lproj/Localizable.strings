@@ -502,3 +502,6 @@
 "add.photo.settings" = "Einstellungen öffnen";
 "profile.export" = "Alle Rezepte sichern";
 "profile.export.sub" = "Als Textdatei ohne Fotos, Kochbücher und Plan. Zum Aufheben, nicht zum Zurückspielen.";
+"import.error.unreachable" = "Diese Seite lässt sich nicht laden. Kopieren Sie das Rezept dort und nehmen Sie „Text einfügen“.";
+"add.shared.title" = "Geteilt, noch nicht gelesen";
+"add.shared.stays" = "Bleibt gemerkt: Sie finden es unter „%@“ wieder.";

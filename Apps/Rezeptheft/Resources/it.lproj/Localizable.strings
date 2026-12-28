@@ -502,3 +502,6 @@
 "add.photo.settings" = "Apri impostazioni";
 "profile.export" = "Salva tutte le ricette";
 "profile.export.sub" = "Come file di testo, senza foto, ricettari né piano. Da conservare, non per il ripristino.";
+"import.error.unreachable" = "Questa pagina non si può caricare. Copia lì la ricetta e usa “Incolla testo”.";
+"add.shared.title" = "Condiviso, non ancora letto";
+"add.shared.stays" = "Resta in memoria: lo ritrovi in “%@”.";

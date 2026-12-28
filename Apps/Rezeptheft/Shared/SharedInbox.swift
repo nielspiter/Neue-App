@@ -8,6 +8,9 @@ struct SharedItem: Codable, Equatable, Identifiable {
     var date: Date
     /// Schon einmal gezeigt, aber ohne freien Import: Dann drängt sich das Blatt nicht bei jedem Öffnen auf.
     var shown = false
+    /// Ließ sich nicht laden (kein Netz, Seite antwortet nicht) oder das Laden wurde abgebrochen. Wartet dann in „Neues Rezept holen“
+    /// auf einen Tipp und hält die übrigen nicht auf. Freiwillig, damit schon Abgelegtes weiter lädt.
+    var failed: Bool?
 }
 
 /// Ablage zwischen Teilen-Menü (`ShareExtension`) und App: eine App-Gruppe auf diesem iPhone, kein Netz.
@@ -48,15 +51,23 @@ struct SharedInbox {
         return store(Array(list.suffix(Self.limit)))
     }
 
-    /// Das Nächste zum Einlesen, das Älteste zuerst. Ohne freien Import nur, was noch nie gezeigt wurde.
+    /// Das Nächste, das sich von selbst öffnet, das Älteste zuerst. Einmal Gescheitertes nie; ohne freien Import nur, was noch
+    /// nie gezeigt wurde.
     func next(canImport: Bool) -> SharedItem? {
-        items.first { canImport || !$0.shown }
+        items.first { $0.failed != true && (canImport || !$0.shown) }
     }
 
-    func markShown(_ id: UUID) {
+    /// Schon einmal geöffnet und noch nicht gelesen: steht in „Neues Rezept holen“ zum Antippen oder Löschen.
+    var waiting: [SharedItem] { items.filter { $0.failed == true || $0.shown } }
+
+    func markShown(_ id: UUID) { change(id) { $0.shown = true } }
+
+    func markFailed(_ id: UUID) { change(id) { $0.failed = true } }
+
+    private func change(_ id: UUID, _ edit: (inout SharedItem) -> Void) {
         store(items.map { item in
             var copy = item
-            if copy.id == id { copy.shown = true }
+            if copy.id == id { edit(&copy) }
             return copy
         })
     }

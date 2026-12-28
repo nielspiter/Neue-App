@@ -502,3 +502,6 @@
 "add.photo.settings" = "Ouvrir les réglages";
 "profile.export" = "Sauvegarder toutes les recettes";
 "profile.export.sub" = "En fichier texte, sans photos, carnets ni planning. À conserver, pas à réimporter.";
+"import.error.unreachable" = "Impossible de charger cette page. Copiez-y la recette, puis choisissez « Coller du texte ».";
+"add.shared.title" = "Partagé, pas encore lu";
+"add.shared.stays" = "C’est gardé : vous le retrouverez sous « %@ ».";

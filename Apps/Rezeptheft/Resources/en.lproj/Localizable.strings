@@ -502,3 +502,6 @@
 "add.photo.settings" = "Open Settings";
 "profile.export" = "Back up all recipes";
 "profile.export.sub" = "As a text file without photos, cookbooks or plan. To keep, not to restore from.";
+"import.error.unreachable" = "This page can’t be loaded. Copy the recipe there and use “Paste text”.";
+"add.shared.title" = "Shared, not read yet";
+"add.shared.stays" = "It’s kept for you: find it again under “%@”.";

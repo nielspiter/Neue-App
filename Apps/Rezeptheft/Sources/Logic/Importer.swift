@@ -5,7 +5,11 @@ import Vision
 /// Holt Rezepte auf dem iPhone: Webseite laden und lesen, Text aus Fotos erkennen. Kein Server, keine KI.
 enum Importer {
     enum Failure: Error, Equatable {
-        case invalidLink, network, blocked, noRecipe, noText
+        case invalidLink, blocked, noRecipe, noText
+        /// Kein oder zu schlechtes Netz: später noch einmal versuchen.
+        case network
+        /// Das Netz geht, aber diese Seite antwortet nicht oder nur ungesichert.
+        case unreachable
     }
 
     /// Erster Link in einem Text (z. B. aus der Zwischenablage oder einer geteilten Bildunterschrift).
@@ -28,6 +32,30 @@ enum Importer {
         if !draft.ingredients.isEmpty, !draft.steps.isEmpty { return .text(text) }
         if let url = firstURL(in: text) { return .link(url.absoluteString) }
         return .text(text)
+    }
+
+    /// Kurzer Name eines wartenden Eintrags: Adresse ohne Vorsatz oder erste Zeile des Textes.
+    static func label(_ item: SharedItem) -> String {
+        let full: String
+        switch shared(item) {
+        case .link(let link):
+            guard let parts = URLComponents(string: link), let host = parts.host else { full = link; break }
+            full = (host.hasPrefix("www.") ? String(host.dropFirst(4)) : host) + (parts.path == "/" ? "" : parts.path)
+        case .text(let text):
+            full = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? text
+        }
+        return full.count > 60 ? String(full.prefix(59)) + "…" : full
+    }
+
+    /// Liegt es am Netz oder an der Seite? Bei Zeitüberschreitung im Zweifel am Netz.
+    static func failure(for error: Error) -> Failure {
+        guard let code = (error as? URLError)?.code else { return .unreachable }
+        switch code {
+        case .notConnectedToInternet, .networkConnectionLost, .timedOut, .dataNotAllowed, .internationalRoamingOff, .callIsActive, .cancelled:
+            return .network
+        default:
+            return .unreachable
+        }
     }
 
     /// Dieselbe Seite? Ohne „www.“, Schrägstrich am Ende und Anhänge zur Verfolgung; Video-Kennungen (`v=`) und Seiten-Nummern zählen.
@@ -85,7 +113,12 @@ enum Importer {
         request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
                          forHTTPHeaderField: "User-Agent")
         request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
-        guard let loaded = try? await session.data(for: request) else { return Outcome(result: .failure(.network)) }
+        let loaded: (Data, URLResponse)
+        do {
+            loaded = try await session.data(for: request)
+        } catch {
+            return Outcome(result: .failure(failure(for: error)))
+        }
         let data = loaded.0
         let finalURL = loaded.1.url ?? url
         if let status = (loaded.1 as? HTTPURLResponse)?.statusCode, status >= 400 {
@@ -192,6 +225,7 @@ enum Importer {
         switch failure {
         case .invalidLink: return T("import.error.link")
         case .network: return T("import.error.network")
+        case .unreachable: return T("import.error.unreachable")
         case .blocked: return T("import.error.blocked")
         case .noRecipe: return T("import.error.norecipe")
         case .noText: return T("import.error.notext")

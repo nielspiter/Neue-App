@@ -11,6 +11,8 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 ## Stand 28.12.2026 (Funktion F1–F4, Zweig `claude/funktion-rezeptheft`, noch nicht übersetzt)
 - FM1 Teilen-Erweiterung `RezeptheftShare`: legt Link oder Text in die App-Gruppe (`Shared/SharedInbox.swift`), die App liest beim nächsten Öffnen
   auf dem Weg des eingefügten Links (`AddRecipeSheet.readShared`), gleiche Gratis-Grenze.
+  Was sich nicht laden lässt, öffnet sich nur einmal von selbst und wartet danach in „Neues Rezept holen“ (`SharedInbox.waiting`) auf Tipp oder Löschen;
+  das Laden lässt sich abbrechen; selbst Getipptes kehrt nach einem geteilten Eintrag zurück (`AddFlow.openShared`, `finishShared`).
 - Vor dem nächsten TestFlight bei Apple nötig: Kennung `com.nielspiter.rezeptheft.share`, App-Gruppe `group.com.nielspiter.rezeptheft` an beiden Kennungen
   (`scripts/asc_faehigkeiten.json` nennt sie noch nicht).
 - FM2 Einstieg: eine Frage (Maße), keine Zwischenseite (`ReadyView` entfällt).

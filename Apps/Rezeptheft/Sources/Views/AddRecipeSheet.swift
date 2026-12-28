@@ -22,6 +22,8 @@ struct AddRecipeSheet: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var clipboardHasLink = false
     @State private var saveFailed = false
+    /// Geteiltes, das sich nicht laden ließ oder auf einen freien Import wartet.
+    @State private var waiting: [SharedItem] = []
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
@@ -73,8 +75,10 @@ struct AddRecipeSheet: View {
                 if flow.screen != .review && !flow.busy { readClipboardAndImport() }
             }
             readShared()
+            waiting = SharedInbox().waiting
         }
         .onChange(of: nav.sharedItem?.id) { _, _ in readShared() }
+        .onChange(of: flow.screen) { _, _ in waiting = SharedInbox().waiting }
     }
 
     // MARK: Wege
@@ -94,6 +98,8 @@ struct AddRecipeSheet: View {
                 if let error = flow.error { errorBlock(error) }
 
                 linkBlock
+
+                if !waiting.isEmpty { waitingBlock }
 
                 // Foto ohne Rückfrage: zwei getrennte Zeilen, Texterkennung danach gleich.
                 groupTitle(T("add.group.image"))
@@ -135,6 +141,39 @@ struct AddRecipeSheet: View {
             .padding(.bottom, 24)
         }
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// Geteilt, aber noch nicht gelesen: antippen liest noch einmal, der Papierkorb löscht.
+    private var waitingBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            groupTitle(T("add.shared.title"))
+                .padding(.top, 18)
+            VStack(spacing: 0) {
+                ForEach(waiting) { item in
+                    let name = Importer.label(item)
+                    Hairline()
+                    HStack(spacing: 4) {
+                        wayRow(symbol: item.link == nil ? "text.alignleft" : "link", title: name, detail: nil) {
+                            guard allowImport() else { return }
+                            nav.sharedItem = item
+                        }
+                        Button {
+                            Haptics.tap()
+                            SharedInbox().remove(item.id)
+                            waiting = SharedInbox().waiting
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundStyle(Palette.sub)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(flow.busy)
+                        .accessibilityLabel(T("common.delete") + ": " + name)
+                    }
+                }
+            }
+        }
     }
 
     private func groupTitle(_ text: String) -> some View {
@@ -345,17 +384,54 @@ struct AddRecipeSheet: View {
         }
     }
 
+    /// Geteiltes, das noch wartet: sagen, wo es bleibt, und das Verwerfen anbieten.
+    @ViewBuilder
+    private var sharedBlock: some View {
+        if flow.sharedID != nil, flow.sharedWaits, !flow.busy {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("add.shared.stays", T("add.sheet.title")))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    Haptics.tap()
+                    flow.discardShared()
+                } label: {
+                    Text(T("common.discard"))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SoftButtonStyle())
+            }
+        }
+    }
+
     private var busyOverlay: some View {
         ZStack {
             Palette.bg.opacity(0.92).ignoresSafeArea()
             VStack(spacing: 14) {
-                ProgressView().tint(Palette.ink)
-                Text(T("add.reading"))
-                    .font(Typo.section())
-                    .foregroundStyle(Palette.ink)
+                VStack(spacing: 14) {
+                    ProgressView().tint(Palette.ink)
+                    Text(T("add.reading"))
+                        .font(Typo.section())
+                        .foregroundStyle(Palette.ink)
+                }
+                .accessibilityElement(children: .combine)
+                // Eine Seite, die nicht antwortet, hält das Blatt bis zu 45 Sekunden fest.
+                if let running = flow.importTask {
+                    Button {
+                        Haptics.tap()
+                        running.cancel()
+                    } label: {
+                        Text(T("common.cancel"))
+                            .font(Typo.bodyBold())
+                            .foregroundStyle(Palette.ink)
+                            .frame(minWidth: 88, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Link einfügen
@@ -377,8 +453,9 @@ struct AddRecipeSheet: View {
                     .font(Typo.body())
                     .inputField(padding: 14)
                 if let error = flow.error { errorBlock(error) }
+                sharedBlock
                 Button {
-                    Task { await importLink() }
+                    startLinkImport()
                 } label: {
                     Text(T("add.link.go"))
                 }
@@ -406,6 +483,7 @@ struct AddRecipeSheet: View {
                 .font(Typo.body())
                 .inputField(padding: 8)
             if let error = flow.error { errorBlock(error) }
+            sharedBlock
             Button {
                 importText()
             } label: {
@@ -424,6 +502,8 @@ struct AddRecipeSheet: View {
     private var backButton: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button {
+                // Was jetzt kommt, gehört nicht mehr zum geteilten Eintrag; ungelesen bleibt er liegen.
+                flow.leaveShared()
                 flow.error = nil
                 flow.partial = nil
                 flow.screen = .choose
@@ -471,7 +551,7 @@ struct AddRecipeSheet: View {
             flow.error = T("import.error.link")
             return
         }
-        Task { await importLink() }
+        startLinkImport()
     }
 
     /// Aus dem Teilen-Menü: denselben Weg gehen wie ein eingefügter Link oder Text, mit derselben Gratis-Grenze.
@@ -480,28 +560,17 @@ struct AddRecipeSheet: View {
         nav.sharedItem = nil
         // Läuft hier schon etwas anderes, bleibt der Eintrag liegen und kommt danach dran.
         guard !flow.busy, flow.screen != .review, !showScanner, !showPicker else { return }
-        flow.finishShared()
-        flow.sharedID = item.id
-        flow.sharedWaits = true
-        flow.error = nil
-        flow.partial = nil
         let shared = Importer.shared(item)
-        switch shared {
-        case .link(let link):
-            flow.linkText = link
-            flow.screen = .link
-        case .text(let text):
-            flow.pasteText = text
-            flow.screen = .text
-        }
+        flow.openShared(item, as: shared)
         guard core.purchases.hasAccess || ImportAllowance.remaining() > 0 else {
             // Nicht ungefragt die Bezahlseite öffnen: Der Link steht im Feld, der Eintrag wartet auf den nächsten freien Import.
             SharedInbox().markShown(item.id)
             flow.error = Self.freeUntilText(0)
+            flow.queuePaused = true
             return
         }
         switch shared {
-        case .link: Task { await importLink() }
+        case .link: startLinkImport()
         case .text: importText()
         }
     }
@@ -568,19 +637,33 @@ struct AddRecipeSheet: View {
         return allRecipes.first { recipe in recipe.sourceURL.map { Importer.samePage($0, link) } ?? false }?.title
     }
 
+    private func startLinkImport() {
+        guard !flow.busy, flow.importTask == nil else { return }
+        flow.importTask = Task { @MainActor in
+            await importLink()
+            flow.importTask = nil
+        }
+    }
+
     private func importLink() async {
         guard !flow.busy, allowImport() else { return }
+        flow.releaseShared(ifChanged: flow.linkText)
         fieldFocused = false
         flow.busy = true
         flow.error = nil
         flow.partial = nil
         let outcome = await Importer.readLink(flow.linkText)
         flow.busy = false
+        guard !Task.isCancelled else {
+            flow.importCancelled()
+            return
+        }
         handle(outcome.result, partial: outcome.partial)
     }
 
     private func importText() {
         guard !flow.busy, allowImport() else { return }
+        flow.releaseShared(ifChanged: flow.pasteText)
         fieldFocused = false
         let draft = RecipeReader.parseText(flow.pasteText)
         if draft.ingredients.isEmpty && draft.steps.isEmpty {
@@ -631,21 +714,19 @@ struct AddRecipeSheet: View {
             flow.partial = nil
             flow.countsAsImport = true
             flow.sharedWaits = false
+            flow.queuePaused = false
             flow.duplicateTitle = duplicate(of: draft)
             flow.screen = .review
             Haptics.success()
         case .failure(let failure):
-            flow.error = Importer.message(failure)
-            flow.partial = partial
-            // Ohne Netz bleibt ein geteilter Link für das nächste Öffnen liegen; sonst ist er gelesen.
-            flow.sharedWaits = flow.sharedID != nil && failure == .network
+            flow.importFailed(failure, partial: partial)
             Haptics.warning()
         }
     }
 
     private func cancelDraft() {
-        flow.finishShared()
         flow.reset()
+        flow.finishShared()
     }
 
     private func save() {
@@ -669,8 +750,8 @@ struct AddRecipeSheet: View {
         if flow.countsAsImport { ImportAllowance.record() }
         core.notePositiveMoment()
         Haptics.success()
-        flow.finishShared()
         flow.reset()
+        flow.finishShared()
         nav.showAdd = false
         offerPlusOnceAfterFirstRecipe(wasFirst: wasFirst)
     }
