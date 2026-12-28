@@ -530,3 +530,27 @@ Geprüft: a937ffa0b gegen ac7c68f8e. **Ergebnis: bestanden NEIN.** Kein schwerer
 
 **Offen:** Lauf 52285948792 (App-Bau) wartet auf einen Rechner, kein Testergebnis; wartet auf Fotos.
 **Nicht prüfbar:** Bau und Tests auf iOS, Ansichten am Gerät.
+
+# 28.12., Nachtrag 4 zu Runde 5 (N14 bis N16)
+
+Geprüft: b62b402d0 gegen a937ffa0b, nur N14 bis N16 und ihre Folgen. **Ergebnis: bestanden NEIN**, wegen eines Satzes (N17). Die Rechnung stimmt.
+
+## Mängel
+
+| Nr. | Schwere | Befund | Lösung und Test |
+|---|---|---|---|
+| N17 | mittel (falsche Aussage, kein Schaden durch die Zahl) | **Späteres Anheben um 10 kcal mit falschem Satz.** Wer den Vorschlag des Abgleichs übernimmt und weiter zunimmt, liest danach: „Dein selbst gesetztes Tagesziel … Das wäre Abnehmen … Darum hat Kalorama es einmal auf diese Grenze angehoben.“ Der Wert kam von der App, und es passiert mehrmals. Beispiel Frau 60 kg, wenig aktiv: 1580 übernommen, am 36. Tag 1590, am 83. Tag 1600. Nachgestellt über 16 Wochen, Halten, echter Bedarf 0 bis 400 kcal unter der Formel: 37 von 300 Verläufen, 78 Meldungen, alle zu Werten der App. Bei Bedarf unter 2000 kcal 32 von 70 Verläufen, bis zu 4 Meldungen je Person. Die Häufigkeit hängt an diesen Annahmen | Satz ohne „selbst gesetzt“ und ohne „einmal“, etwa: „Dein Tagesziel lag unter der Grenze von 10 Prozent unter deinem geschätzten Verbrauch. Kalorama hat es auf diese Grenze angehoben.“ Oder merken, dass der Wert von der App kam, und dann still oder neutral anheben. Test: Abgleich übernehmen, 1 kg schwerer, Schutz: Meldung nennt den Wert nicht „selbst gesetzt“ |
+| N18 | klein | Wechsel kooperativ → manuell macht ältere Tageswerte gültig. Liegen sie unter der Grenze, hebt der Schutz gleich danach an, denn `TargetPriority.offered` greift nur bei geänderten Tagen. Im Zufallstest 233 von 769 solchen Wechseln (konstruierte Ausgangswerte); im nachgestellten echten Ablauf 60 → 72 kg nicht erreicht | auch bei geändertem Stil prüfen |
+
+## Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N14, Vorschlag übernehmen | behoben | 8.000 eigene Zufallsfälle, vom Schutz sofort geändert, vorher → jetzt: Abgleich 138 → 0, Tempo 330 → 0, Halten 927 → 0, Körperumbau 927 → 0, Tage zurücksetzen 592 → 0, offene Kalorien-Frage 1 → 0, Neu-Berechnung 384 → 0. Weiter zunehmen und Ende des Definierens 0. Stil wechseln 1.878 → 573, siehe N18 |
+| Alt gegen neu, Abgleich | bestanden | 15.440 Paare mit gleichem Ausgangsziel: 15.332 gleich, 108 höher, 0 niedriger |
+| Entscheidung zum Gewicht | vertretbar | Es gilt das neuere Gewicht, nach der nächsten Wiegung wieder die Waage (nachgerechnet 51 → 50 kg). Folge an der BMI-Grenze: Waage 50 kg (BMI 18,4) ergäbe 1790 kcal, neu berechnet mit 51 kg (BMI 18,7) 1620, bis zur nächsten Wiegung. Schutzfall und BMI-Ende hängen weiter am Trend |
+| N15 | behoben | neutraler Satz in acht Sprachen, `check_strings.py`: Übersetzungen OK |
+| N16 | behoben | im Code geprüft: Vergleich je kg (`TargetPriority.asksHealth`), neue Angabe setzt zurück; Test des Bauers deckt 80 → 81 kg ab |
+| Tests | nicht abgeschwächt | Zufallstest um „Abgleich übernehmen“ erweitert |
+
+**Offen:** App-Bau und Ansichten auf iOS, wartet auf Fotos.
