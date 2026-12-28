@@ -340,3 +340,24 @@ O9 Stelle im Foto: roter 60-px-Block links im Ausschnitt; überflüssige Bildunt
 O10 Menüleiste weiß auf Beige (Kern TabShell); Prüfen 95 px leer → „Zuletzt geprüft“ (2 Produkte) zurück, Zackenkante oben+unten oder keine.
 O11 Schutzplan: Schritt 3 18 px über Knopf → ≥ 32 px; Kiwi fehlt in „Darauf achtet Spurenfrei“ → eigene Einträge zeigen oder Hinweis „Eigene Zutaten fügst du im Profil hinzu“.
 O12 Profil/Bezahlseite (Kern).
+
+## Lauf 15 Design (29.12., frischer Prüfer, Bilder 9cfc2d534 aus Stand 1a40ca5c4, Mac grün 212 Tests)
+Gesamt: 1 Klarheit 8,0 · 2 Ästhetik 7,5 · 3 Handwerk 7,0 · 4 Eigenständigkeit 8,0 · 5 Durchgängigkeit 6,5 → Ø 7,4
+Nur App-eigene Bildschirme: 1 8,5 · 2 8,0 · 3 7,5 · 4 8,5 · 5 7,5 → Ø 8,0
+Q1 (Sicherheit) 3-ergebnis + 3-ergebnis-zutaten y≈330 vs. y≈395–480: Kopf sagt „4 Treffer“, Begründungszeilen gibt es nur für Kiwi und Schalenfrüchte; Erdnüsse/Sesam-Spur stehen nur als Fließtext unten (y≈750). → Je Treffer eine Zeile (Erdnüsse … Spur, Sesam … Spur), Anzahl Zeilen = Trefferzahl.
+Q2 (Sicherheit) 4-produkte y≈475: „Hafer-Kekse · Kein Treffer“ ohne „keine Garantie“, grauer Minus-Kreis liest sich wie „neutral/ok“. → Zeile „Kein Treffer – keine Garantie“, Symbol wie im Bericht mit Wort, nicht nur Zeichen.
+Q3 (Sicherheit) 3-ergebnis-mia-kein-treffer: geprüft, nicht grün, „keine Garantie“ in Überschrift, Hinweis bei y≈500, Ich-Warnung rot oben (y≈340) – in Ordnung. Mängel: Banner bricht „(2 / Treffer)“ um (y≈335–355) → kürzer „Ich: nicht geeignet · 2 Treffer“; Uhrzeit doppelt (Kopf 22:59 und Plakette y≈397) → Plakette nur „Gelesen für Mia“.
+Q4 (Sicherheit) 3-ergebnis-zutaten y≈690: „Weitere Allergene im Produkt (3)“ zugeklappt kürzt eine Allergenliste. → Namen direkt in der Zeile zeigen (z. B. „Gluten, Milch, Soja“), Aufklappen nur für Details.
+Q5 3-ergebnis-mia y≈485/635: Gelb-ocker gestrichelte Spur bei „Allergie“ – Farbe nach Schwere korrekt, aber Legende y≈445 zeigt Ocker, im Ich-Bericht rot: Legende ist je Person anders, ohne Erklärung. → Legende „rot = meiden, ocker = Warnung“ einmal fest erklären.
+Q6 3-ergebnis-stelle-im-foto y≈200 und y≈405: Ausschnitt oben schneidet „Fruch…“ rechts ab; roter Rahmen im Foto überdeckt die Oberkante der Zeile „Kiwi, Himbeere)“. → Ausschnitt auf ganze Zeile, Rahmen 3–4 pt Innenabstand. Großer bordeauxroter Fotohintergrund wirkt wie Warnfläche → neutral dunkel.
+Q7 2-pruefen y≈790–815: „Zuletzt geprüft“-Zeile von Menüleiste angeschnitten, rote Schrift halb sichtbar. → Abstand so, dass die erste Zeile ganz oder gar nicht sichtbar ist (Inhalt höher setzen oder Notfall-Karte kompakter).
+Q8 4-produkte y≈380–720: Buchstaben-Kacheln (H, B, P, S, K) wirken generisch, Farbe ohne Bedeutung. → Ausschnitt des Fotos oder Beleg-Symbol im Küchenbeleg-Stil.
+Q9 1-schutzplan y≈760–780: Schritt 3 hinter Verlauf abgeschnitten, Name „Schalenfrüchte (Nüsse)“ y≈305 vs. „Nüsse“ in Karte/Profil. → Liste kürzer oder scrollbar sichtbar machen; überall dieselbe Bezeichnung.
+Q10 (Kern) 1-begruessung, 1-fragebogen-*, 3-zustimmung, 6-profil, 7-bezahlseite: kühles Grau-Weiß statt Creme/Beleg der App; Bruch zwischen Fragebogen (grau) → Schutzplan (creme) → Zustimmung (grau). → Kern-Hintergrund/Karten aus Theme der App übernehmen.
+Q11 (Kern) 1-fragebogen-staerke y≈325–555: Nummern 1/2/3 sehen aus wie Schritte, kein Auswahlkreis, kein Weiter-Knopf; Preis-Kleingedrucktes y≈800 steht mitten im Fragebogen. → Auswahlkreis rechts wie bei Allergenen, Preis erst auf Bezahlseite.
+Q12 (Kern) 7-bezahlseite y≈490 und y≈650: „7 Tage gratis. Erste Abbuchung am 4. Januar 2027“ doppelt. → Einen der beiden Texte streichen. Nur Schild-Symbol, kein App-Bezug (Beleg/Zutatenliste) → Kopfbild im Küchenbeleg-Stil.
+Q13 (Kern) bezahlseite-groesste-schrift y≈775–855: Knopfschrift wächst nicht mit, Plakette „Günstiger…“ vom Fußbereich halb verdeckt, Preise erst nach Scrollen. → Knopf mit Dynamic Type, Untertitel bei großer Schrift kürzen.
+Q14 (Kern) 6-profil y≈349: „Käufe wiederherstellen“ ohne Symbol, Text springt gegenüber Zeilen mit Symbol nach links; Überschrift y≈143 mit großem Leerraum darüber. → Symbol ergänzen oder alle Zeilen auf eine Kante.
+Q15 8-ergebnis-dunkel: Lachsrot auf Bordeaux y≈250–410 ausreichend lesbar; Ich-Wahlschalter hell auf dunkel gut. 8-karte-dunkel y≈840: schwarze Menüleiste gegen braunen Grund sichtbarer Bruch → Menüleiste im Dunkel-Braun.
+Q16 5-karte / 5-karte-vollbild: klar, Spurenwarnung oben rot, Nüsse im Vollbild aufgeschlüsselt – gut. Sprach-Leiste y≈280 schneidet „Françai“ (gewollt), Karte y≈470 zeigt „Nüsse“ ohne Aufschlüsselung, Vollbild mit → in beiden gleich.
+Für 9+ fehlt: Trefferzahl = Begründungszeilen (Q1), „keine Garantie“ auch in der Produktliste (Q2), Kern-Bildschirme im App-Theme (Q10), Fragebogen-Auswahl eindeutig (Q11), Foto-Ausschnitt sauber (Q6), Produktkacheln mit Eigenleben (Q8).
