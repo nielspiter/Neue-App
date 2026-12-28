@@ -236,3 +236,10 @@ Vorgelesen und geteilt (gerechnet): „Kein klares Zeichen gefunden. Es kann tro
 **Angepasste alte Tests:** beide berechtigt. `testSafeIsNeverAVerdict` prüft jetzt strenger (kein Satz der KI mehr). Der Rezept-Test zu „sicher“ läuft nun mit „Unklar“, weil bei „harmlos“ alles wegfällt; dafür gibt es einen neuen Test. Keine Abschwächung. Die Sammlung enthält jetzt auch meine 131 früheren Nachrichten, sie taugt deshalb nicht als Beleg für Neues.
 
 **Nachgerechnet:** Proxy 109 von 109, `check_strings.py` „Übersetzungen OK“. **Verlorene Funktionen:** keine.
+
+### GitHub-Läufe (28.12., 01:30 UTC)
+- **52198005003 (Vorstand 79e3723d5, Prüfzweig `afd36a11c`):** Die App baut mit Xcode; 72 Tests gelaufen, **1 rot**; danach als abgebrochen vermerkt. Die Ablauf-Tests (`AskFlowTests`) sind dort ohne Fehler.
+- **k21, klein, aber der nächste Lauf wird daran rot:** `testSchemaSampleScamDecodes` (NachgefragtTests, Zeile 68 im Vorstand) erwartet als letztes vorgelesenes Stück „2. Kind unter alter Nummer anrufen“. Seit N7 kommt danach der Rat „Money: please check with someone …“. Das Verhalten ist richtig, die Erwartung veraltet. In `2a29e2933` stehen Test und Code an dieser Stelle unverändert, also bleibt er rot. Lösung: letztes Stück `careful`, vorletztes `todo.1` erwarten.
+- **52200707005 (dieser Stand):** App-Bau wartet noch auf einen Mac, Übersetzungen und Proxy grün. Ob dieser Stand baut, ist offen; beim Lesen kein Typfehler gefunden. Fotolauf 52200718080 wartet ebenfalls.
+
+**Nicht prüfbar:** Güte der KI, echte Sprechpausen, neue Zeilen auf Bezahlseite und „Betrug?“ in größter Schrift (wartet auf Fotos).
