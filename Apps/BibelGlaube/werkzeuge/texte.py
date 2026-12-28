@@ -360,6 +360,10 @@ X = [
  ("note.unsaved", "Änderungen an der Notiz sichern?", "Save the changes to this note?"),
  ("note.discard", "Änderungen verwerfen", "Discard changes"),
  ("plans.starter", "Neu in der Bibel? Fang hier an", "New to the Bible? Start here"),
+ # Freiwillige Fragen, Vers als Bild (28.12.2026)
+ ("plans.find", "Passenden Plan finden", "Find a plan that suits you"),
+ ("share.image", "Als Bild teilen", "Share as image"),
+ ("share.text", "Als Text teilen", "Share as text"),
 ]
 
 # Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>

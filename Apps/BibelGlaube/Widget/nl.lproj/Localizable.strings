@@ -1,0 +1,4 @@
+"widget.name" = "Tekst van de dag";
+"widget.description" = "Elke dag een vers in jouw vertaling, ook zonder internet.";
+"widget.setup" = "Open Lucevia één keer, dan staat hier de tekst van de dag.";
+"widget.setup.short" = "Open Lucevia één keer";

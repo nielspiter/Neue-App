@@ -357,6 +357,9 @@
 "note.unsaved" = "Save the changes to this note?";
 "note.discard" = "Discard changes";
 "plans.starter" = "New to the Bible? Start here";
+"plans.find" = "Find a plan that suits you";
+"share.image" = "Share as image";
+"share.text" = "Share as text";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";

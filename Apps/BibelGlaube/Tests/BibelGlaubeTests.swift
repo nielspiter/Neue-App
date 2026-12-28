@@ -941,6 +941,88 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertNotEqual(DailyVerse.ref(for: a, calendar: cal), DailyVerse.ref(for: b, calendar: cal))
     }
 
+    /// Widget: derselbe Vers wie „Heute“, in jeder Ausgabe und an jedem Tag eines Jahres; Wechsel genau um Mitternacht.
+    @MainActor
+    func testWidgetShowsTheVerseOfToday() throws {
+        let cal = Calendar(identifier: .gregorian)
+        let start = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 15)))
+        for t in Translation.allCases {
+            let data = try XCTUnwrap(VerseWidgetData.decode(WidgetSync.data(in: t).encoded), "\(t)")
+            XCTAssertEqual(data.verses.count, DailyVerse.list.count)
+            XCTAssertFalse(data.verses.contains { $0.text.isEmpty || $0.place.isEmpty }, "\(t)")
+            for n in 0..<366 {
+                let day = try XCTUnwrap(cal.date(byAdding: .day, value: n, to: start))
+                let ref = DailyVerse.ref(for: day, calendar: cal)
+                let shown = try XCTUnwrap(data.verse(on: day, calendar: cal))
+                XCTAssertEqual(shown.text, Bible.quote(Bible.text(t)?.text(ref) ?? ""), "\(t) \(n)")
+                XCTAssertEqual(shown.place, ref.label(in: t))
+            }
+        }
+        let changes = VerseWidgetData.changes(from: start, days: 2, calendar: cal)
+        XCTAssertEqual(changes.count, 3)
+        XCTAssertEqual(changes.first, start)
+        XCTAssertEqual(changes[1], cal.date(from: DateComponents(year: 2026, month: 12, day: 28)))
+        XCTAssertNil(VerseWidgetData.decode(nil), "App noch nie offen: Hinweis statt eines Verses")
+    }
+
+    /// Vers als Bild: Auch der längste Vers jeder Ausgabe passt lesbar, ohne das Buch zu berühren; zu viele Verse ergeben kein Bild.
+    func testVerseImageFitsTheLongestVerse() throws {
+        for t in Translation.allCases {
+            var longest = VerseRef(book: "EST", chapter: 8, verse: 9), length = 0
+            let bible = try text(t)
+            for book in Bible.books {
+                for c in 1...book.chapters {
+                    for (v, words) in bible.verses(book.code, c) where words.count > length {
+                        longest = VerseRef(book: book.code, chapter: c, verse: v)
+                        length = words.count
+                    }
+                }
+            }
+            let image = try XCTUnwrap(VerseImage.make([longest], in: t), "\(t)")
+            let fit = try XCTUnwrap(image.fit, "\(t) \(longest)")
+            XCTAssertGreaterThanOrEqual(fit.size, VerseImage.smallest)
+            let picture = try XCTUnwrap(image.render(), "\(t)")
+            XCTAssertEqual(picture.size, CGSize(width: VerseImage.width, height: fit.height))
+            XCTAssertTrue(image.source.hasSuffix(t.title), image.source)
+        }
+        let shepherd = try XCTUnwrap(VerseImage.make([VerseRef(book: "PSA", chapter: 23, verse: 1)], in: .luther1912))
+        XCTAssertEqual(shepherd.fit?.size, 76, "kurze Verse groß")
+        XCTAssertNotNil(BookImage.file(shepherd.photo))
+        let gap = try XCTUnwrap(VerseImage.make([VerseRef(book: "PSA", chapter: 23, verse: 1), VerseRef(book: "PSA", chapter: 23, verse: 4)], in: .luther1912))
+        XCTAssertTrue(gap.text.contains(" … "), "Ausgelassenes bleibt sichtbar")
+        XCTAssertNil(VerseImage.make((1...22).map { VerseRef(book: "EST", chapter: 9, verse: $0) }, in: .luther1912))
+        XCTAssertNil(VerseImage.make([], in: .luther1912))
+    }
+
+    /// Erster Start: keine Pflichtfragen. Wer früher mitten im Fragebogen aufgehört hat, landet auch in der App.
+    func testNoRequiredQuestions() throws {
+        let suite = "bibel.start.\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { d.removePersistentDomain(forName: suite) }
+        FirstStart.skipOldQuestions(defaults: d)
+        XCTAssertEqual(d.integer(forKey: WelcomeView.stageKey), 0, "neu: Begrüßung")
+        d.set(true, forKey: WelcomeView.seenKey)
+        FirstStart.skipOldQuestions(defaults: d)
+        XCTAssertEqual(d.integer(forKey: WelcomeView.stageKey), FirstStart.done, "aus dem alten Fragebogen")
+        d.set(1, forKey: WelcomeView.stageKey)
+        FirstStart.skipOldQuestions(defaults: d)
+        XCTAssertEqual(d.integer(forKey: WelcomeView.stageKey), FirstStart.done, "aus dem alten Planvorschlag")
+    }
+
+    /// Die freiwilligen Fragen setzen die Erinnerung; „Ohne Erinnerung“ schaltet sie wieder aus.
+    func testPlanFinderSetsReminder() throws {
+        let suite = "bibel.finder.\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { d.removePersistentDomain(forName: suite) }
+        AppRecipe.applyReminder(OnboardingAnswers(values: ["time": "evening"]), defaults: d)
+        XCTAssertTrue(d.bool(forKey: Prefs.reminderOnKey))
+        XCTAssertEqual(d.integer(forKey: Prefs.reminderHourKey), 20)
+        XCTAssertEqual(d.integer(forKey: Prefs.reminderMinuteKey), 30)
+        AppRecipe.applyReminder(OnboardingAnswers(values: ["time": "none"]), defaults: d)
+        XCTAssertFalse(d.bool(forKey: Prefs.reminderOnKey))
+        XCTAssertFalse(d.bool(forKey: Prefs.reminderBlockedKey))
+    }
+
     /// Sprachauswahl: Wahl wirkt sofort, „Wie das iPhone“ fällt auf eine der 8 Sprachen zurück.
     func testLanguageChoice() {
         let d = UserDefaults.standard
@@ -1657,7 +1739,7 @@ final class StorageTests: XCTestCase {
             guard let type = entry["NSPrivacyAccessedAPIType"] as? String else { return nil }
             return (type, entry["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [])
         })
-        XCTAssertEqual(reasons, ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"], "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1"]])
+        XCTAssertEqual(reasons, ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1", "1C8F.1"], "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1"]])
     }
 
     /// Die Hilfeseiten nennen die Knöpfe so, wie sie in der App heißen.

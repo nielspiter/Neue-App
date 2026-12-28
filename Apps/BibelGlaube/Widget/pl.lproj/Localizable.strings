@@ -1,0 +1,4 @@
+"widget.name" = "Werset dnia";
+"widget.description" = "Codziennie werset w wybranym przekładzie, także bez internetu.";
+"widget.setup" = "Otwórz raz aplikację Lucevia, a pojawi się tu werset dnia.";
+"widget.setup.short" = "Otwórz raz Lucevię";

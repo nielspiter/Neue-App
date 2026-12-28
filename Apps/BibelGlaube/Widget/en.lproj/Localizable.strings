@@ -1,0 +1,4 @@
+"widget.name" = "Verse of the day";
+"widget.description" = "A verse every day in your translation, even without internet.";
+"widget.setup" = "Open Lucevia once and the verse of the day will appear here.";
+"widget.setup.short" = "Open Lucevia once";

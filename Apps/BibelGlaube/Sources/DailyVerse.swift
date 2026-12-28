@@ -5,11 +5,8 @@ import PhotoCore
 /// innerhalb von 60 Tagen (außer rund um den Jahreswechsel).
 enum DailyVerse {
     static func ref(for date: Date = CoreClock.now, calendar: Calendar = .current) -> VerseRef {
-        let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
-        let year = calendar.component(.year, from: date)
-        // Jahr mischt die Reihenfolge leicht, damit nicht jedes Jahr am gleichen Tag derselbe Vers kommt.
-        let index = (day - 1 + year * 7) % list.count
-        return list[index]
+        // Dieselbe Rechnung wie im Widget.
+        list[DailyOrder.index(for: date, count: list.count, calendar: calendar)]
     }
 
     static let list: [VerseRef] = [

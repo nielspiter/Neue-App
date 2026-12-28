@@ -1,0 +1,4 @@
+"widget.name" = "Verset du jour";
+"widget.description" = "Chaque jour un verset dans ta traduction, même sans internet.";
+"widget.setup" = "Ouvre Lucevia une fois et le verset du jour s’affichera ici.";
+"widget.setup.short" = "Ouvre Lucevia une fois";

@@ -357,6 +357,9 @@
 "note.unsaved" = "Zapisać zmiany w notatce?";
 "note.discard" = "Odrzuć zmiany";
 "plans.starter" = "Pierwszy raz z Biblią? Zacznij tutaj";
+"plans.find" = "Znajdź odpowiedni plan";
+"share.image" = "Udostępnij jako obraz";
+"share.text" = "Udostępnij jako tekst";
 "book.GEN" = "Rodzaju";
 "book.EXO" = "Wyjścia";
 "book.LEV" = "Kapłańska";

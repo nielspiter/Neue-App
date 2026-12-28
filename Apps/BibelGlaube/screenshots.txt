@@ -3,9 +3,10 @@
 light
 # Leere Zustände zuerst
 01-einstieg -shotStage 0
-erster-plan -shotStage 1
 heute-leer -shotStage 2 -seedDemo YES -shotDeleted YES -startTab today
 plaene-leer -shotStage 2 -seedDemo YES -shotDeleted YES -startTab plans
+plan-finden -shotStage 2 -seedDemo YES -shotDeleted YES -startTab plans -showPlanFinder YES
+erster-plan -shotStage 2 -seedDemo YES -shotDeleted YES -startTab plans -showFirstPlan YES
 ich-leer -shotStage 2 -seedDemo YES -shotDeleted YES -startTab me
 # Mit Beispieldaten
 02-heute -shotStage 2 -seedDemo YES -startTab today
@@ -18,6 +19,7 @@ ich-leer -shotStage 2 -seedDemo YES -shotDeleted YES -startTab me
 08-plaene -shotStage 2 -seedDemo YES -startTab plans
 08b-plaene-rueckstand -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES
 09-vers -shotStage 2 -seedDemo YES -startTab bible -showTools YES
+09b-vers-als-bild -shotStage 2 -seedDemo YES -startTab today -showShareImage YES
 10-plaene-mehrere -shotStage 2 -seedDemo YES -startTab plans -shotMorePlans YES
 11-alle-tage -shotStage 2 -seedDemo YES -startTab plans -showPlan psalmen30
 12-neuer-plan -shotStage 2 -seedDemo YES -startTab plans -showPlan new

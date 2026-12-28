@@ -1,0 +1,4 @@
+"widget.name" = "Versículo del día";
+"widget.description" = "Cada día un versículo en tu traducción, también sin internet.";
+"widget.setup" = "Abre Lucevia una vez y aquí aparecerá el versículo del día.";
+"widget.setup.short" = "Abre Lucevia una vez";

@@ -357,6 +357,9 @@
 "note.unsaved" = "Wijzigingen in de notitie opslaan?";
 "note.discard" = "Wijzigingen niet opslaan";
 "plans.starter" = "Nieuw met de Bijbel? Begin hier";
+"plans.find" = "Een passend plan vinden";
+"share.image" = "Delen als afbeelding";
+"share.text" = "Delen als tekst";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";

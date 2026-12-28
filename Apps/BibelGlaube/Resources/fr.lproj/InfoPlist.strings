@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Lucevia";
 "NSCameraUsageDescription" = "L’appareil photo sert uniquement aux photos prises dans l’app.";
+"NSPhotoLibraryAddUsageDescription" = "Lucevia n’enregistre une image de verset dans tes photos que si tu le choisis au moment du partage. L’app ne lit aucune autre photo.";

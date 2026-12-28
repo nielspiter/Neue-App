@@ -131,15 +131,13 @@ struct TodayView: View {
     }
 
     private func shareLink(_ text: String) -> some View {
-        ShareLink(item: "\(Bible.quoted(text)) — \(verseRef.label) (\(translation.title))") {
+        VerseShare(text: "\(Bible.quoted(text)) — \(verseRef.label) (\(translation.title))", image: VerseImage.make([verseRef], in: translation)) {
             Image(systemName: "square.and.arrow.up")
                 .font(.system(size: isLarge ? 28 : 20))
                 .foregroundStyle(Palette.accent)
                 .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("action.share"))
     }
 
     // MARK: Buch

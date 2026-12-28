@@ -365,6 +365,7 @@ private struct PlanCatalogList: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query private var enrollments: [PlanEnrollment]
+    @State private var showFinder = false
 
     private var needsPlus: Bool {
         let active = enrollments.filter { $0.finishedAt == nil && $0.plan != nil }.count
@@ -388,6 +389,11 @@ private struct PlanCatalogList: View {
             }
             SectionLabel(T("plans.more")).padding(.top, 28).padding(.bottom, 6)
             ForEach(PlanCatalog.byLength.filter { !known.contains($0.id) && $0.id != starter?.id }) { plan in row(plan) }
+        }
+        .sheet(isPresented: $showFinder) { PlanFinder { showFinder = false }.listTypeSize() }
+        .onAppear {
+            // Bildschirmfotos: `-showPlanFinder YES` (Fragen) und `-showFirstPlan YES` (Vorschlag).
+            if isFirst, ShotArgs.once("showPlanFinder") || UserDefaults.standard.bool(forKey: "showFirstPlan") { showFinder = true }
         }
     }
 
@@ -423,6 +429,10 @@ private struct PlanCatalogList: View {
             } label: { InkTitle(text: T("plan.start")) }
                 .buttonStyle(.ink)
                 .padding(.top, 18)
+            // Freiwillig: drei Fragen, dann ein passender Plan und auf Wunsch die Erinnerung.
+            Button { showFinder = true } label: { LinkLabel(T("plans.find")).frame(maxWidth: .infinity) }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -901,9 +911,33 @@ struct ReminderBlockedNote: View {
     }
 }
 
-/// Seite nach dem Fragebogen: vorgeschlagener erster Plan, das Buch ist schon an seiner ersten Stelle aufgeschlagen.
+/// „Passenden Plan finden“: die drei Fragen des Kerns, danach der Vorschlag. Schließen geht jederzeit und ändert nichts.
+struct PlanFinder: View {
+    let onClose: () -> Void
+    @State private var answers: OnboardingAnswers?
+
+    var body: some View {
+        Group {
+            if let answers {
+                FirstPlanView(plan: AppRecipe.suggestedPlan(answers), onStart: { AppRecipe.applyReminder(answers) }, onContinue: onClose)
+            } else {
+                OnboardingFlow(questions: AppRecipe.questions, minimumAge: nil, initial: OnboardingStore.load(), finishTitle: T("q.finish")) { result in
+                    withAnimation { answers = result }
+                }
+            }
+        }
+        .sheetPage(T("plans.find"), onClose: onClose)
+        .onAppear {
+            if ShotArgs.once("showFirstPlan") { answers = OnboardingAnswers() }
+        }
+    }
+}
+
+/// Vorgeschlagener erster Plan, das Buch ist schon an seiner ersten Stelle aufgeschlagen.
 struct FirstPlanView: View {
     let plan: ReadingPlan
+    /// Läuft, bevor der Plan beginnt (merkt die gewählte Erinnerung). Wer sich nur umsieht, bekommt keine.
+    var onStart: () -> Void = {}
     let onContinue: () -> Void
     @Environment(\.modelContext) private var context
     @Query private var enrollments: [PlanEnrollment]
@@ -974,6 +1008,7 @@ struct FirstPlanView: View {
                     context.insert(PlanEnrollment(planID: plan.id))
                     try? context.save()
                 }
+                onStart()
                 Task { await ReminderPlanner.refresh() }
                 onContinue()
             } label: {

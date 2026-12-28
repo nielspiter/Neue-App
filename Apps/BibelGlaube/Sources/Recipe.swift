@@ -133,7 +133,7 @@ enum AppRecipe {
         freeNote: T("paywall.free")
     ) }
 
-    /// Fragebogen des Kerns; die Begrüßung davor ist eine eigene Seite (`WelcomeView`).
+    /// Drei freiwillige Fragen unter „Pläne“ (`PlanFinder`): Sie bestimmen Planvorschlag und Erinnerung.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -188,6 +188,17 @@ enum AppRecipe {
         case "evening": return (20, 30)
         default: return nil
         }
+    }
+
+    /// Merkt die gewählte Erinnerung; geplant wird sie danach von `ReminderPlanner.refresh`. „Ohne Erinnerung“ schaltet eine früher
+    /// gewählte auch wirklich aus.
+    static func applyReminder(_ answers: OnboardingAnswers, defaults: UserDefaults = .standard) {
+        let time = reminderTime(answers)
+        if let time {
+            defaults.set(time.hour, forKey: Prefs.reminderHourKey)
+            defaults.set(time.minute, forKey: Prefs.reminderMinuteKey)
+        }
+        ReminderPlanner.set(time != nil, defaults: defaults)
     }
 }
 

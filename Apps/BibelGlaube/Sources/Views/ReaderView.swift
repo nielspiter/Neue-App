@@ -781,8 +781,9 @@ struct ReaderView: View {
         action("rectangle.split.1x2", T("action.compare")) { compareTarget = selectedRefs.first }
             .disabled(selected.count != 1)
             .opacity(selected.count == 1 ? 1 : 0.4)
-        ShareLink(item: selectedText) { symbolCell("square.and.arrow.up", T("action.share")) }
-            .buttonStyle(.plain)
+        VerseShare(text: selectedText, image: VerseImage.make(selectedRefs, in: translation)) {
+            symbolCell("square.and.arrow.up", T("action.share"))
+        }
     }
 
     private func action(_ symbol: String, _ title: String, run: @escaping () -> Void) -> some View {

@@ -1,11 +1,11 @@
 import SwiftUI
 import PhotoCore
 
-/// Begrüßung vor dem Fragebogen: das aufgeschlagene Buch (Markenzeichen) groß, ein Satz, ein Knopf. Eigene Seite, weil die Erklärseite des
+/// Begrüßung beim ersten Start: das aufgeschlagene Buch (Markenzeichen) groß, ein Satz, ein Knopf. Eigene Seite, weil die Erklärseite des
 /// Kerns nur ein Symbol zeigen kann (Wunsch an den Kern in APP.md).
 struct WelcomeView: View {
     static let seenKey = "bibel.welcomed"
-    /// Schlüssel des Kerns für den Stand des Einstiegs (0 = Fragebogen, 1 = erster Plan, 2 = App).
+    /// Schlüssel des Kerns für den Stand des Einstiegs (0 = Begrüßung, 2 = App).
     static let stageKey = "core.stage"
 
     let onContinue: () -> Void

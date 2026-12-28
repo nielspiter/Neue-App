@@ -1,0 +1,4 @@
+"widget.name" = "Vers des Tages";
+"widget.description" = "Jeden Tag ein Vers in deiner Übersetzung, auch ohne Internet.";
+"widget.setup" = "Öffne Lucevia einmal, dann steht hier der Vers des Tages.";
+"widget.setup.short" = "Lucevia einmal öffnen";

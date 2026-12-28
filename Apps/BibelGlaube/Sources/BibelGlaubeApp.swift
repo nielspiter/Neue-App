@@ -8,21 +8,30 @@ struct BibelGlaubeApp: App {
     @State private var badges = BadgeStore(badges: Achievements.badges)
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
-    /// Begrüßung gesehen? Danach folgt der Fragebogen des Kerns.
+    /// Begrüßung gesehen? Danach geht es gleich in die App: Der Tagesvers steht nach einem Tipp da, ohne Pflichtfragen.
     @AppStorage(WelcomeView.seenKey) private var welcomed = false
-    /// Stand des Einstiegs im Kern (0 = Fragebogen).
+    /// Stand des Einstiegs im Kern (0 = Begrüßung steht noch aus, 2 = App).
     @AppStorage(WelcomeView.stageKey) private var stage = 0
     /// Steigt erst, wenn auch die Kern-Texte in der neuen Sprache geladen sind.
     @State private var textVersion = 0
 
-    init() { DemoData.freezeClock() }
+    init() {
+        DemoData.freezeClock()
+        FirstStart.skipOldQuestions()
+    }
 
     var body: some Scene {
         WindowGroup {
             Group {
-                // `-shotQuestions YES` (nur Bildschirmfotos): gleich der Fragebogen.
-                if stage == 0 && !welcomed && !UserDefaults.standard.bool(forKey: "shotQuestions") {
-                    WelcomeView { withAnimation { welcomed = true } }.listTypeSize().transition(.opacity)
+                if stage != FirstStart.done {
+                    WelcomeView {
+                        withAnimation {
+                            welcomed = true
+                            stage = FirstStart.done
+                        }
+                    }
+                    .listTypeSize()
+                    .transition(.opacity)
                 } else {
                     root
                 }
@@ -42,26 +51,27 @@ struct BibelGlaubeApp: App {
         .modelContainer(for: [VerseMark.self, Prayer.self, PlanEnrollment.self, ReadingDay.self, ReadChapter.self])
     }
 
+    /// Fragen und Planvorschlag des Kerns kommen hier nie an die Reihe: Sie stehen freiwillig unter „Pläne“ (`PlanFinder`).
     private var root: some View {
         CoreRoot(
-            questions: AppRecipe.questions,
-            finishTitle: T("q.finish"),
-            onAnswers: { answers in
-                let time = AppRecipe.reminderTime(answers)
-                if let time {
-                    let d = UserDefaults.standard
-                    d.set(time.hour, forKey: Prefs.reminderHourKey)
-                    d.set(time.minute, forKey: Prefs.reminderMinuteKey)
-                }
-                // „Ohne Erinnerung“ schaltet eine früher gewählte auch wirklich aus.
-                ReminderPlanner.set(time != nil)
-                if time == nil { Task { await ReminderPlanner.refresh() } }
-            },
-            plan: { answers, next in
-                FirstPlanView(plan: AppRecipe.suggestedPlan(answers), onContinue: next).listTypeSize()
-            },
+            questions: [],
+            onAnswers: { _ in },
+            plan: { _, _ in EmptyView() },
             main: { RootView() }
         )
+    }
+}
+
+/// Erster Start: Begrüßung, dann gleich „Heute“.
+enum FirstStart {
+    /// Wert des Kerns für „Einstieg fertig“.
+    static let done = 2
+
+    /// Wer in einer früheren Fassung mitten im Fragebogen oder beim Planvorschlag aufgehört hat, landet in der App.
+    static func skipOldQuestions(defaults: UserDefaults = .standard) {
+        let stage = defaults.integer(forKey: WelcomeView.stageKey)
+        guard stage == 1 || (stage == 0 && defaults.bool(forKey: WelcomeView.seenKey)) else { return }
+        defaults.set(done, forKey: WelcomeView.stageKey)
     }
 }
 

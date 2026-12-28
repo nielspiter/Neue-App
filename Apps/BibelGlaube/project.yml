@@ -24,14 +24,25 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      # Kleine Ablage für das Widget (App-Gruppe): nur die festen Tagesverse, keine eigenen Einträge.
+      - package: PhotoCore
+        product: PhotoCoreShared
+      - target: BibelGlaubeWidget
+    entitlements:
+      path: Config/BibelGlaube.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.bibelglaube]
     info:
       path: Generated/Info.plist
       properties:
         CFBundleDisplayName: "Lucevia"
         # Apple verlangt den Text, weil der gemeinsame Kern Kamera-Code enthält (Fehler 90683).
         NSCameraUsageDescription: "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden."
+        # Pflicht, weil „Bild sichern“ im Teilen-Blatt sonst abstürzt. Nur Schreiben, keine Fotos lesen.
+        NSPhotoLibraryAddUsageDescription: "Lucevia sichert ein Vers-Bild nur dann in deinen Fotos, wenn du es beim Teilen auswählst. Andere Fotos liest die App nicht."
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -52,6 +63,43 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Widget „Vers des Tages“ für Home- und Sperrbildschirm. Liest nur die App-Gruppe, kein Netz.
+  BibelGlaubeWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+      # Leseschrift des Bibeltexts.
+      - path: Resources/Fonts/Literata-Variable.ttf
+        buildPhase: resources
+    dependencies:
+      - package: PhotoCore
+        product: PhotoCoreShared
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Config/BibelGlaubeWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.bibelglaube]
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Lucevia
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
+        UIAppFonts: [Literata-Variable.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.bibelglaube.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   BibelGlaubeTests:
     type: bundle.unit-test
     platform: iOS

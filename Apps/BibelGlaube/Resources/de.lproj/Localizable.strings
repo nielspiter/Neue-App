@@ -357,6 +357,9 @@
 "note.unsaved" = "Änderungen an der Notiz sichern?";
 "note.discard" = "Änderungen verwerfen";
 "plans.starter" = "Neu in der Bibel? Fang hier an";
+"plans.find" = "Passenden Plan finden";
+"share.image" = "Als Bild teilen";
+"share.text" = "Als Text teilen";
 "book.GEN" = "1. Mose";
 "book.EXO" = "2. Mose";
 "book.LEV" = "3. Mose";

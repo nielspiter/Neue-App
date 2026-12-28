@@ -13,7 +13,11 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var nav = AppNav()
     @AppStorage("bibel.appearance") private var appearance = 0
+    /// Das Widget zeigt dieselbe Übersetzung wie die App.
+    @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @State private var showPlus = false
+    /// Nur für Bildschirmfotos.
+    @State private var showShareImage = false
     /// Notiz, die beim letzten Mal angefangen, aber nicht gesichert wurde.
     @State private var pendingNote: VerseRef?
     @State private var resumedNote: VerseRef?
@@ -54,6 +58,11 @@ struct RootView: View {
         .paperBackground()
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
         .plusPage($showPlus)
+        .fullScreenCover(isPresented: $showShareImage) {
+            if let picture = VerseImage.make([DailyVerse.ref(for: nav.today)], in: Prefs.translation)?.render() {
+                Image(uiImage: picture).resizable().scaledToFit().accessibilityLabel(T("share.image"))
+            }
+        }
         .badgeCelebration(store: badges)
         .reviewPrompt(core: core, isBusy: nav.isCelebrating)
         .alert(T("note.resume", pendingNote?.label ?? ""), isPresented: asksForNote, presenting: pendingNote) { ref in
@@ -66,7 +75,13 @@ struct RootView: View {
             seedForScreenshots()
             pendingNote = NoteDraft.pending()
             Achievements.evaluate(context: context, badges: badges)
+            WidgetSync.refresh()
             Task { await ReminderPlanner.refresh() }
+        }
+        .onChange(of: translationRaw) { _, _ in WidgetSync.refresh() }
+        // Tipp aufs Widget „Vers des Tages“ (`lucevia://today`).
+        .onOpenURL { url in
+            if url.host() == "today" { nav.go("today") }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -146,6 +161,8 @@ struct RootView: View {
             badges.reset()
             nav.forgetPlace()
         }
+        // `-showShareImage YES`: das Bild, das „Als Bild teilen“ erzeugt.
+        showShareImage = ShotArgs.once("showShareImage")
         // `-showPaywall` kommt von den gemeinsamen Foto-Listen: auch dort die eigene Bezahlseite.
         if ShotArgs.once("showPlus") || ShotArgs.once("showPaywall") { showPlus = true }
     }

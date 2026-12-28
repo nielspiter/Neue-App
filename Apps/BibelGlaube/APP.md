@@ -51,6 +51,10 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Lesetage zählen als Kalendertag („2026-12-22“), nicht als Zeitpunkt: Reisen über Zeitzonen unterbrechen die Serie nicht.
 - Texte: nur `werkzeuge/texte.py` und `werkzeuge/sprachen/*.json` ändern, dann `python3 werkzeuge/texte.py`. Französisch und Portugiesisch duzen.
 
+- Erster Start ohne Pflichtfragen (28.12.2026): Begrüßung, ein Tipp, Tagesvers. Die drei Fragen stehen freiwillig unter „Pläne“ → „Passenden Plan finden“ (`PlanFinder`); die Erinnerung gilt erst, wenn der Plan beginnt.
+- Vers als Bild (`VerseImage`): „Teilen“ auf „Heute“ und im Leser fragt „Als Bild“ oder „Als Text“. Buchbild des Themas, Schrift 76 bis 40 px auf 1080 px Breite; mehrere Verse nur, wenn sie lesbar passen.
+- Widget „Vers des Tages“ (Ziel `BibelGlaubeWidget`, App-Gruppe `group.com.nielspiter.bibelglaube`): Die App legt alle 60 Tagesverse der gewählten Übersetzung ab (`WidgetSync`), das Widget rechnet den Tag selbst (`DailyOrder`). Vor dem nächsten TestFlight-Upload bei Apple freischalten: App-ID `com.nielspiter.bibelglaube.widget` und App Groups für beide IDs (`scripts/asc_faehigkeiten.json`).
+
 ## Eigene Seiten statt der des Kerns
 - `WelcomeView` (Begrüßung): großes Buchbild; die Erklärseite des Kerns kann nur ein Symbol zeigen.
 - `PlusView` (Bezahlseite): Datum und Anrede in der Sprache der App, eine geschlossene Bibel mit drei Lesebändchen für drei Pläne statt Funkelsymbol (drei Blautöne, weil Gold nur „gelesen“ heißt), alles bis zum Knopf auf einem Blick. Gekauft wird
@@ -61,7 +65,7 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 ## Startargumente nur für Bildschirmfotos (mit `-seedDemo YES`)
 `-showPlus YES` (eigene Bezahlseite, Beispielpreise nur im Entwicklungsbau), `-shotScrollTo subscription`, `-shotReminderBlocked YES`,
 `-shotMorePlans YES` (zwei weitere laufende Pläne), `-shotBacklog YES` (zwei Tage Rückstand), `-showDayDone`, `-showMyBook`, `-showShelf`, `-showMarks`, `-showDays`, `-showTools`, `-showCompare`, `-showEnd`, `-showPicker`, `-showPrayers`, `-showSettings` (je `YES`), `-showPlan <Kennung>` (`new` = Neuer Plan),
-`-shotDeleted YES` (alles gelöscht); ohne Beispieldaten: `-shotQuestions YES` (Begrüßung überspringen).
+`-shotDeleted YES` (alles gelöscht); mit `-shotDeleted YES -startTab plans`: `-showPlanFinder YES` (Fragen), `-showFirstPlan YES` (Vorschlag); `-showShareImage YES` (Vers als Bild).
 Beispieldaten ersetzen vorhandene; die Uhr der App steht damit auf dem 27. Dezember 2026 (`DemoData.freezeClock`).
 
 ## Wünsche an den Kern

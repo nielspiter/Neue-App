@@ -340,7 +340,7 @@ struct SettingsPage: View {
         showRestoreNotice = true
     }
 
-    /// Begrüßung und Fragebogen noch einmal zeigen; Antworten und alle Einträge bleiben.
+    /// Begrüßung noch einmal zeigen; Antworten und alle Einträge bleiben.
     private func restartIntro() {
         let answers = OnboardingStore.load()
         UserDefaults.standard.removeObject(forKey: WelcomeView.seenKey)

@@ -1795,6 +1795,21 @@
   "en": "New to the Bible? Start here"
  },
  {
+  "key": "plans.find",
+  "de": "Passenden Plan finden",
+  "en": "Find a plan that suits you"
+ },
+ {
+  "key": "share.image",
+  "de": "Als Bild teilen",
+  "en": "Share as image"
+ },
+ {
+  "key": "share.text",
+  "de": "Als Text teilen",
+  "en": "Share as text"
+ },
+ {
   "key": "book.GEN",
   "de": "1. Mose",
   "en": "Genesis"

@@ -357,6 +357,9 @@
 "note.unsaved" = "Salvare le modifiche alla nota?";
 "note.discard" = "Scarta le modifiche";
 "plans.starter" = "Prima volta con la Bibbia? Inizia qui";
+"plans.find" = "Trova il piano adatto a te";
+"share.image" = "Condividi come immagine";
+"share.text" = "Condividi come testo";
 "book.GEN" = "Genesi";
 "book.EXO" = "Esodo";
 "book.LEV" = "Levitico";
