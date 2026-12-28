@@ -1,9 +1,24 @@
 # Handfest (Metriva): Nachbesserung 1 (N1–N6, K1–K10) nach der Nachprüfung vom 28.12.
 
-**Stand:** Zweig `claude/handfest-erechnung`, Commit `399f0523793580c7e9c5c4497ecb1d678e1b04dd` (M1, R1, R2; davor Skonto-Zahlung `136255d8d87156599dd859017fc05d01a393c2e5`, N1–K10 `65e8e623765bc71e8395538e1cdea414f7a933cd`).
-**Prüfzweig:** `claude/pruef-handfest3`, Commit `c60cc03ed510e08684b1c40994c4cf182d6d6419`, gebaut aus genau diesem Stand.
-**Läufe:** Bau und Tests [52215147244](https://github.com/nielspiter/Neue-App/actions/runs/52215147244), voller Fotosatz [52215146472](https://github.com/nielspiter/Neue-App/actions/runs/52215146472). Beide am 28.12. gestartet, das Ergebnis wurde nicht abgewartet. **Ob die ganze App baut und die Tests durchlaufen, ist offen.**
+**Stand:** Zweig `claude/handfest-erechnung`, Commit `e11a6f4a629cfa2fc70207214c1d6dae847173c9` (Nachtrag 3; davor `399f0523793580c7e9c5c4497ecb1d678e1b04dd` mit M1, R1, R2; Skonto-Zahlung `136255d8d87156599dd859017fc05d01a393c2e5`, N1–K10 `65e8e623765bc71e8395538e1cdea414f7a933cd`).
+**Prüfzweig:** `claude/pruef-handfest4`, Commit `b8b5674eca58eab2292f05d68d414b07fe0c1f90`, gebaut aus genau diesem Stand.
+**Läufe:** Bau und Tests [52259766834](https://github.com/nielspiter/Neue-App/actions/runs/52259766834), am 28.12. gestartet, Ergebnis nicht abgewartet und damit **offen**. Der Fotosatz [52215146472](https://github.com/nielspiter/Neue-App/actions/runs/52215146472) wartet noch und zeigt den Stand davor (`399f05237`, `claude/pruef-handfest3`).
 Die Läufe 52212204951 und 52212204100 (`claude/pruef-handfest2`) wurden abgebrochen: In beiden wartete der App-Bau noch auf einen Mac, es gab also keine Bau- oder Testfehler zum Mitnehmen.
+
+## Nachtrag 3: roter Prüflauf 52215147244, R3, R4
+- **Der Lauf:** Die App baut auf dem Mac. 248 Tests, 41 rote Stellen, **alle 41 aus einem Test:** `testExcerptShowsTheAmountsOfTheDocument` (nur die Steuerzeilen).
+- **Ursache:** Der Auszug lässt keine Zeile weg und rechnet richtig: Dieselbe Prüfung verglich auch Endsumme und Positionen, ohne Fehler. Anders ist die Schreibweise. Die App schrieb Beträge nach Sprache **und Land** des iPhones, die Rechnung nur nach der Sprache. iOS nimmt für „Deutsch, Region USA“ die Trennzeichen der USA: „838.25 €“ in der App, „838,25 €“ auf der Rechnung. Das steht so im veröffentlichten iOS-Quelltext (ICU); dass der Prüf-Mac auf USA steht, ist geschlossen, das Protokoll zeigt den falschen Text nicht. Linux hatte dafür einen Ersatz, darum fiel es dort nicht auf.
+- **Behoben in der App, Test unverändert:** Alle Beträge der App benutzen jetzt dieselbe Schreibweise wie das Blatt. PDF und XRechnung waren nicht betroffen. Neuer Test `testAmountsInTheAppReadLikeTheSheet` (alle Sprachen), läuft nur auf dem Mac.
+- **Sichtbar** ist das bei fremdem Land (auch Österreich und Schweiz) und zum Teil in anderen Sprachen: Englisch „838.25 €“ wie auf dem Blatt statt „€838.25“. Mit Deutsch und Deutschland, wie auf allen Fotos, bleibt es gleich; der Fotolauf läuft darum weiter.
+
+| Punkt | Änderung | Test |
+|---|---|---|
+| R3 | Nach „A-12-25“, „A-12-26“ folgt „A-12-27“, nach „2612-26“ „2612-27“, auch über den Jahreswechsel. „24/26“ läuft weiter wie bisher | `testCounterReachingTheYearNumberStaysTheCounter` |
+| R4 | Steht Skonto nur in der Notiz, öffnen „Als bezahlt markieren“ und „Zahlung erfassen“ das Zahlungsblatt; mit einem Tipp wird nichts gebucht | `testSkontoInTheNoteIsNotBookedAtOnce` |
+
+- **Entscheidung R3:** Als Zähler gilt die Stelle nur, wenn alles andere in der Nummer gleich blieb. Die Regel „früher kein Jahr, also jetzt keins“ allein hätte nach „40/26“ (geschrieben am 2. Januar 2027) die „1/27“ falsch gelesen. Rest: Wechselt der vordere Teil genau beim Erreichen der Jahreszahl („2611-25“, dann „2612-26“), gilt die 26 weiter als Jahr.
+- **Entscheidung R4:** Das Blatt schlägt weiter den vollen Betrag vor; „Als Skonto anerkennen“ gibt es nur bei vereinbartem Feld, weil die App Prozent und Frist aus der Notiz nicht kennt. Ein abgezogener Betrag bleibt dann als Rest offen.
+- **Geprüft unter Linux:** 136 Tests, 0 Fehler; Gegenprobe: 4 Verfälschungen zu R3 und R4, jedes Mal scheitert der zugehörige Test. `check_strings.py` in Ordnung. Ansichten und die neue Schreibweise der Beträge sind nur gelesen und auf Schreibfehler geprüft; das zeigt erst der Mac-Lauf. Die Zufallsrechnungen wurden nicht wiederholt, am Rechnen hat sich nichts geändert.
 
 ## Nachtrag 2: M1, R1, R2 aus der Nachprüfung
 | Punkt | Änderung | Test |
@@ -15,7 +30,7 @@ Die Läufe 52212204951 und 52212204100 (`claude/pruef-handfest2`) wurden abgebro
 - **Berichtigter Test:** `testAfterTheTermMarkPaidTakesTheFullAmount` hielt das alte Verhalten fest (nach der Frist immer voller Betrag). Er heißt jetzt `testAfterTheTermTheAppStillAsks` und verlangt die Rückfrage.
 - **Geprüft unter Linux:** 134 Tests, 0 Fehler. 20 000 Zufallsrechnungen samt den neuen Auswahlen in Python nachgespielt: 0 Abweichungen. 5 081 Belege: 0 Abweichungen bei den Beträgen; nach den amtlichen Regeln 0 ungültig. Gegenprobe: 6 Änderungen zu M1 und R1 einzeln verfälscht, jedes Mal scheitert ein Test; für R2 nicht gemacht.
 - **Nicht geprüft:** Das Zahlungsblatt, die Nummernfrage und die Datumsfelder sind nur gelesen und auf Schreibweise geprüft. Neu im Fotosatz: `27-skonto-frage` und `28-uebersicht`; die Nummernfrage hat kein Foto.
-- **Rest zu R1:** Endet eine Nummer ohne Jahr zufällig auf die Jahreszahl (etwa „A-12-26“ als 26. Beleg), hält die App die 26 weiter für das Jahr und macht mit „A-13-26“ weiter. Die Nummer bleibt einmalig.
+- **Rest zu R1:** behoben, siehe R3 in Nachtrag 3.
 
 ## Nachtrag 1: Skonto beim Zahlungseingang (Stand `136255d8d`, Knöpfe seit Nachtrag 2 geändert)
 - **In der Frist:** „Als bezahlt markieren“ und „Zahlung erfassen“ bieten den Betrag mit Abzug an. Kommt genau dieser Betrag, gilt die Rechnung als „bezahlt mit Skonto“; nichts bleibt offen oder wird überfällig.
