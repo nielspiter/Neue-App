@@ -96,3 +96,132 @@ Frischer Prüfer, nichts gebaut. Stand `6876676ae395d1ade700256d4b235c7c2bc8505c
 - **Wartet auf Fotos:** Ergebnis, Notfall-Seite, Monatsblick und PDF in 8 Sprachen.
 - **KI:** ob Notfall-Fotos und Notizen wirklich „sofort“ ergeben (Freigabetest in `SOLL.md`).
 - **iPhone:** Anruf und Kartensuche in den Ländern, Erkennung der Körperpunkte.
+
+# 28.12., Funktion nach Lauf 1
+
+**Stand:** `de3a4dfb9f603f588c551520e32c3c7f65b25ba1` gegen `6876676ae395d1ade700256d4b235c7c2bc8505c`. Prüfer hat nichts gebaut.
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel, 4 mittlere, 7 kleine. Keine Funktion verloren.
+
+## Wie geprüft
+- Eigene Liste mit 200 Eingaben, geschrieben vor dem Lesen von Wortliste und Bauer-Bericht (67 Notfälle, 33 Gifte, 60 harmlose Notizen, 40 harmlose Lebensmittel; Schwerpunkt Deutsch). Danach, mit Kenntnis der Regeln, eine zweite Liste mit Fallen (25 Notfälle mit Verneinung im selben Satz, 31 harmlose, 60 Lebensmittel).
+- Regeln unter Linux übersetzt und gerechnet; Tests des Vermittlungsdienstes 165 von 165; `check_strings.py` „Übersetzungen OK“, 586 Texte je Sprache.
+- Neue Ansichten nur gelesen: kein Typfehler gefunden. **Übersetzen kann sie nur der Mac.**
+
+## Ergebnis der eigenen Listen
+| Liste | Ergebnis |
+|---|---|
+| 67 Notfall-Notizen | 50 Alarm, 5 Nachfrage, **12 nichts** (18 %) |
+| 25 Notfälle mit Verneinung im selben Satz (Fallen) | 6 Alarm, 5 Nachfrage, 9 nur „heute“, **5 nichts** |
+| 33 Gifte, eingetippt beim Futter | 23 erkannt, 10 „Nicht auf unserer Liste … im Zweifel sofort anrufen“ mit Notfallknöpfen, **0 grün** |
+| 60 harmlose Notizen | 59 ruhig, 1 Nachfrage, 0 Alarm |
+| 31 harmlose Notizen (Fallen) | 8 falscher Alarm, 9 Nachfrage, 2 „heute“, 12 ruhig |
+| 40 + 60 harmlose Lebensmittel | 0 + 8 falscher Alarm |
+| Alte Futterliste (99) | 98 richtig (vorher 69) |
+
+**Was zeigt die App bei Unerkanntem?** Futter: nie grün, Notfallknöpfe immer da. Notiz: Die Kamera geht auf, keine Warnung vorab; danach entscheidet allein die KI. Übersieht sie es auch, steht „Weiter beobachten“ da. Der Knopf „Notdienst suchen“ ist trotzdem auf jeder Seite.
+
+## Mittlere Mängel
+**M1. „Nicht“ im selben Satz löscht einen echten Notfall** (neu, `NoteCheck.isDenied`)
+- Häufigkeit: hoch, so schreiben viele. Ablauf: „Es geht ihm nicht gut und er krampft“, „Er ist nicht fit und erbricht ständig“, „hört nicht und wurde angefahren“, „he is not well and collapsed“, „il ne va pas bien et il convulse“, „no está bien y convulsiona“: **nichts erkannt**. „frisst nicht und krampft“ gibt nur „heute“, in en, fr, es, it, nl, pt ebenso. Mit Komma wird es erkannt.
+- Ursache: Die Verneinung reicht zwei Wörter weit und über „und“ hinweg.
+- Lösung: Verneinung nur direkt vor dem Zeichen oder in einer echten Aufzählung („kein Fieber oder Erbrechen“); bei „und“ mit neuem Verb endet sie. Im Zweifel nachfragen statt schweigen.
+- Test: die 25 Sätze unten, jeder muss Alarm oder Nachfrage geben; „kein Durchfall, kein Erbrechen“ bleibt ruhig.
+
+**M2. Lücken bei gewöhnlichen Notfall-Sätzen** (Rest von N2)
+- 12 von 67 ohne jede Reaktion: „will brechen aber es kommt nix“ (die Trennung bei „aber“ zerreißt den Satz), „hat 3 Ibus erwischt“, „war im Auto eingesperrt, hechelt wie irre“, „Zahnfleisch ist schneeweiß“, „hinterbeine gehen plötzlich nicht mehr“, Katze „kann nicht pullern“, „hechelt mit offenem Maul“, Kaninchen „will nicht mal mehr Petersilie, sitzt nur in der Ecke“, „macht keine Knödel mehr“, „hat seit heute Morgen nichts angerührt“, „Maden am Po“, „liegt auf der Seite und strampelt“.
+- Mildernd: Die meisten Zeichen werden vorher zum Ankreuzen gezeigt. Verschärfend: Unter dem Feld steht „Dein iPhone prüft den Text zuerst auf Notfälle“, das klingt nach Sicherheit.
+- Lösung: Sätze ergänzen, vor allem aber ehrlich bleiben: Wird bei ausgefüllter Notiz nichts erkannt, unter dem Feld oder im Ergebnis bei „beobachten“ sagen „Dein iPhone erkennt nicht jeden Notfall. Im Zweifel anrufen.“ Für die KI ein eigenes Ja/Nein-Feld „Notfall in der Notiz“, das das iPhone auswertet.
+- Test: diese 12 Sätze; dazu bei „beobachten“ mit unerkannter Notiz steht der Zusatz.
+
+**M3. Giftnummer Österreich: für Tiere nicht belegt** (B1)
+- 01 406 43 43 stimmt und ist rund um die Uhr besetzt, ist aber die Stelle für Menschen. Eine Seite schreibt, die Stelle nenne auf ihren amtlichen Seiten keine Beratung zu vergifteten Haustieren ([go4vet](https://www.go4vet.com/hund/krankheiten/vergiftung-hund/)), eine zweite beschreibt sie als Beratung bei Vergiftungen von Menschen und verweist bei Tieren an die Praxis ([tierhelferwissen](https://tierhelferwissen.com/notfall/oesterreich/)); ein Tierschutzverein empfahl sie 2020 dennoch ([VGT](https://vgt.at/presse/news/2020/news20201214ih.php)). „Tiere“ auf der [amtlichen Seite](https://www.gesundheit.gv.at/service/notruf/vergiftungsinformationszentrale.html) meint etwa Schlangenbisse. Alles nur Suchauszüge.
+- `PoisonHelp.swift` nennt sie „Giftauskunft, die auch bei Tieren hilft“. Das ist nicht belegt; im Notfall kostet ein vergeblicher Anruf Zeit.
+- Lösung: Österreich herausnehmen, bis die Stelle es bestätigt, oder dazuschreiben „für Menschen; ob sie bei Tieren berät, wissen wir nicht“. Test: Region AT ohne Zeile, oder mit diesem Satz.
+
+**M4. Wachsendes Jungtier gilt als auffällig** (gab es schon vorher, im ersten Bericht übersehen)
+- Häufigkeit: jeder Welpe und jedes Kätzchen, das gewogen wird. 5 auf 7 kg im Monat: „Mindestens 10 Prozent schwerer … Ruf in den nächsten Tagen die Praxis an.“ Das kommt in der Wachstumszeit jeden Monat.
+- Lösung: `findings` bekommt die Altersgruppe; Zunahme beim Jungtier nicht melden, Abnahme weiter. Test: Jungtier 5 auf 7 kg leer, 5 auf 4,4 kg Anruf, erwachsen 5 auf 5,6 kg wie bisher.
+
+## Kleine Mängel
+- **k1 Falscher Alarm ohne „Nein“:** „zuckt im Schlaf mit den Pfoten“ (Schlaf = „schlaff“), „Pfote ist steif nach langem Liegen“, „hatte früher mal epileptische Anfälle“, „Floh gebissen“, „Schlangenmuster“, „geht ständig aufs Klo zum Buddeln“, Kaninchen „frisst nicht so gern Paprika“, „Bauch etwas dicker seit der Kastration“. Es bleibt auch mit Foto bei „sofort“. Lösung: „Trifft nicht zu“ auch auf der Notfall-Seite. „hat Karotten gefressen“ löst die Gift-Nachfrage aus.
+- **k2 Kompott gilt als „Dünger oder Kompost“, Notfall:** auch compote, compota, composta, kompot. Dazu Haschee (Cannabis) und Champignon auf Englisch (Alkohol, „champagn“). Lösung: feste Ausnahmen, bei „kompost“ kein Tippfehler-Vergleich.
+- **k3 Filter K2 streicht auch Warnungen:** „Gib keine Schmerzmittel für Menschen“, „Hat Ibuprofen gefressen: Das kann die Nieren schädigen“ und die Ursache „Vergiftung durch Schmerzmittel“ fallen weg, ebenso „2 Tropfen Blut im Urin“. Stufe und Knöpfe bleiben. Nicht gestrichen: „Gib ihm Kohletabletten“, „Trag Zinkoxid auf“, „Mach Erbrechen mit Salz“. Lösung: verneinte Sätze und Vergiftungsgründe behalten, Erbrechen auslösen immer streichen.
+- **k4 Gewicht, 5-Prozent-Satz zu oft:** siehe Reihen. Lösung: gegen den Mittelwert der letzten Wägungen vergleichen oder erst bei zwei Wägungen in Folge melden; der Vergleich mit dem Höchstwert bleibt für 10 Prozent. Eine gewollte Diät wird ebenfalls gemeldet.
+- **k5 Futter:** Rosienen, choclate, Knobi, Rumkugeln, M&Ms, Zartbitter, Trockenfrüchte, Guacamole, Weihnachtsstern, Kartoffelkraut unbekannt (nicht grün, aber ohne Namen des Gifts). Menge fragt die App nicht ab, sie sagt nur „was und wie viel“ am Telefon.
+- **k6 Frankreich:** Zwei Suchen nennen den Anruf kostenlos, Spenden freiwillig ([CNITV](https://www.helloasso.com/associations/cnitv)). „Wissen wir nicht“ ist ehrlich, könnte aber besser sein.
+- **k7 Quelltext-Angabe:** `PoisonHelp.swift` sagt, die Nummern seien „auf der Seite der Stelle selbst“ gefunden; laut APP.md sind es nur Suchauszüge.
+
+## Voraussetzung vor der Veröffentlichung (gemeinsamer Teil, nicht vom Bauer verursacht)
+`languageName` kennt auf diesem Stand Niederländisch und Polnisch nicht: Beide Rezepte lassen die KI dort **auf Englisch** antworten. Behoben auf `claude/kern-antwortsprachen` (`c9bbd5ca4`), hier nicht enthalten. Muss vor dem Hochladen des Vermittlers dabei sein.
+
+## Alte Punkte
+| Punkt | Ergebnis |
+|---|---|
+| N1 Beispiel als Ergebnis | behoben (gelesen: ohne Adresse Fehler statt Beispiel) |
+| N2 eingetippter Notfall | teilweise: „hat Rattengift gefressen“ geht, auch ohne Tier im Bild; Rest M1, M2 |
+| N3 unsicher bleibt grün | behoben: „low“ und „poor“ heben an; „limited“ bleibt „beobachten“, aber mit ehrlichem Satz |
+| N4 Monatsblick | behoben: 5,00 auf 3,23 kg ab dem zweiten Monat Anruf; alle Einzelabweichungen benannt; Rest k4, M4 |
+| N5 Erinnerungen | behoben, siehe unten |
+| N6 Gift-Suche | behoben für die alte Liste (98 von 99), nie grün |
+| N7 verstorben | behoben (gelesen): bleibt, umkehrbar, keine Erinnerung |
+| K1, K3, K4, K5, K6, K7, K8 | behoben (Datenblatt lesbar, Rest gelesen oder gerechnet) |
+| K2 | behoben mit Nebenwirkung k3 |
+| B1 | GB, US, FR richtig; AT siehe M3 |
+| B2 | gebaut: Impfung, Wurmkur, Termin, Gewichtsverlauf, im Bericht |
+| B3 | offen (Inhaber) |
+
+## Reihen über Zeit (3000 Tiere je Zeile, 12 Wägungen im Monatsabstand)
+| Tier | 5-Prozent-Satz je Wägung | Anruf je Wägung | Anruf im Jahr mindestens einmal |
+|---|---|---|---|
+| stabil, Schwankung 1 % | 0,2 % | 0 % | 0 % |
+| stabil, Schwankung 2 % | **14,6 %** | 0,1 % | 0,5 % |
+| stabil, Schwankung 3 % | **31,5 %** | 2,3 % | 18,7 % |
+| Hamster 40 g, Schwankung 5 % | 27,1 % | **19,1 %** | 80 % |
+| Verlust 1 % im Monat | 44,5 % | 21,6 % | 95 % |
+| Verlust 2 % im Monat | 22,1 % | 60,9 % | 100 % |
+Langsamer Verlust wird also sicher erkannt. Der Preis sind milde Sätze über dem Ziel von 5 bis 10 %. Die Schwankungen sind Annahmen.
+
+**Erinnerungen bei täglichem Start** (8 Wochen, 5 Uhrzeiten, 3 Ausgangslagen, danach 8 Wochen ungeöffnet): nichts verschiebt sich, nie täglich; Monatsblick alle 7, Vorsorge alle 14, unbekanntes Datum alle 30 Tage. Nach dem letzten Öffnen noch höchstens drei Mal.
+**Regeln:** Warnzeichen immer „sofort“, nichts senkt die Stufe, 20.000 Kontrolltermine in 5 Zeitzonen: 0 Fehler.
+
+## Nummern
+| Land | Tiere? | Kosten | Urteil |
+|---|---|---|---|
+| GB 01202 509000 | ja, für Tierhalter | 30 Pfund je Fall ([PDSA](https://pdsa.org.uk/get-involved/our-campaigns/pet-survivor/apl)) | richtig |
+| US (888) 426-4435 | ja | Gebühr möglich ([ASPCA](https://www.aspca.org/pet-care/animal-poison-control)); Dritte nennen 95 Dollar | richtig |
+| FR 04 78 87 10 40 | ja, auch Privatleute, 8:30 bis 24 Uhr ([chien.com](https://www.chien.com/sante/centre-antipoison-veterinaire-22341.php)) | laut Dritten kostenlos | richtig |
+| AT 01 406 43 43 | nicht belegt | unbekannt | M3 |
+
+## Geänderte Tests
+Alle drei Änderungen sind richtig und nicht abgeschwächt (K1 und N4 verlangen die neue Erwartung). Einschränkung: `isCaught` zählt „heute“ als erkannt, dadurch fällt „frisst nicht und krampft“ im Test nicht auf. `testWithoutServiceNothingIsShownAsAResult` bricht still ab, wenn eine Adresse eingetragen ist.
+
+## Offen
+- **Laufstand:** CI 52216449501 (Übersetzungen und Vermittler grün, App-Bau noch offen) und Fotos 52216465376 liefen beim Prüfen noch. Kein eigener Lauf gestartet.
+- Nicht prüfbar: echte KI-Antworten, Mitteilungen und Anrufe am iPhone, Ablage und Löschen in der Datenbank, Seiten der Giftstellen selbst (gesperrt), Übersetzungen durch Muttersprachler.
+
+## Die 25 Sätze zu M1
+- dog, de: „frisst nicht und krampft“
+- dog, de: „er frisst nicht und atmet schwer“
+- dog, de: „hat keinen Appetit und blutet stark aus dem Po“
+- dog, de: „geht nicht raus und taumelt“
+- dog, de: „trinkt nichts frisst nicht erbricht ständig“
+- dog, de: „steht nicht auf und sein Bauch ist hart“
+- cat, de: „frisst nicht und erbricht dauernd“
+- cat, de: „kein Appetit und blutiger Urin“
+- cat, de: „hört nicht und wurde angefahren“
+- dog, de: „hat nicht aufgepasst und ist vom Balkon gestürzt“
+- dog, de: „hat nicht nur Schokolade gefressen sondern auch Rosinen“
+- dog, de: „ich war nicht da er hat Rattengift gefressen“
+- dog, de: „geht ihm nicht gut hat Schokolade gefressen“
+- dog, de: „geht ihm nicht gut krampft“
+- dog, de: „es geht ihr gar nicht gut und sie röchelt“
+- dog, en: „not eating and having seizures“
+- dog, en: „he is not well and collapsed“
+- dog, en: „not himself, ate chocolate“
+- cat, en: „not eating and vomiting blood“
+- dog, fr: „ne mange pas et convulse“
+- dog, es: „no come y convulsiona“
+- dog, it: „non mangia e barcolla“
+- dog, nl: „eet niet en krampt“
+- dog, pl: „nie je i ma drgawki“
+- dog, pt: „não come e desmaiou“
