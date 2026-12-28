@@ -40,8 +40,7 @@ errors = []
 warnings = []
 targets = [(ROOT / "Packages/PhotoCore/Sources/PhotoCore", ROOT / "Packages/PhotoCore/Sources/PhotoCore/Resources", r'\bL\("([A-Za-z0-9_.]+)"')]
 for app in sorted((ROOT / "Apps").glob("*")):
-    # Ordner ohne project.yml sind keine App (z. B. Apps/Restitu: nur eine Daten-Datei zum Nachladen).
-    if (app / "Resources").exists() and (app / "project.yml").exists():
+    if (app / "Resources").exists():
         targets.append((app / "Sources", app / "Resources", r'\bT\("([A-Za-z0-9_.]+)"'))
 
 for src, res, pattern in targets:
