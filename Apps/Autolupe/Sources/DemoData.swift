@@ -118,6 +118,12 @@ enum DemoData {
                     $0.isDemo = isSample
                 }
             }
+            // Wirklich beurteilt: Profil und Anzeigen waren zu sehen.
+            inspection.update(.tires) {
+                $0.treadFrontMm = 5
+                $0.treadRearMm = 5
+            }
+            inspection.update(.interior) { $0.odometerKm = car.mileageKm }
             return inspection
         }
     }
@@ -143,7 +149,7 @@ enum DemoData {
     static let vinListing = Car(name: "VW Golf VII 1.4 TSI", vin: "WVWZZZAUZGW123456", firstRegistration: "03/2016", listingMake: "VW", listingModel: "Golf")
 
     @MainActor
-    static func seed(into store: GarageStore, partial: Bool = false, now: Date = .now) {
+    static func seed(into store: GarageStore, partial: Bool = false, doubt: Bool = false, now: Date = .now) {
         let all = examples(now: now)
         var inspections: [Inspection] = []
         var photos: [UUID: [StationID: UIImage]] = [:]
@@ -159,9 +165,18 @@ enum DemoData {
                     for station in StationID.allCases where !done.contains(station) {
                         inspection.update(station) { $0 = StationRecord(station: station) }
                     }
-                } else {
-                    inspection.update(.tires) { $0.treadFrontMm = 5 }
-                    inspection.update(.interior) { $0.odometerKm = 118_400 }
+                }
+            }
+            if doubt, index == 0 {
+                // Bildschirmfoto: rote und gelbe Leuchte, nicht beurteiltes Profil, derselbe Schaden von zwei Stationen.
+                inspection.update(.interior) { $0.warningLights = ["Öldruck", "Airbag"] }
+                inspection.update(.tires) { ($0.treadFrontMm, $0.treadRearMm) = (nil, nil) }
+                if var twin = inspection.findings.first {
+                    twin.id = UUID()
+                    twin.station = .front
+                    twin.side = nil
+                    twin.photoIndex = nil
+                    inspection.findings.append(twin)
                 }
             }
             for sample in samples {

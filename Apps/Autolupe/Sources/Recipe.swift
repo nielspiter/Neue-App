@@ -74,8 +74,8 @@ enum AppRecipe {
         return texts
     }
 
-    /// Kern-Texte, die hier etwas anderes sagen müssen: „Alles löschen“ nennt genau, was weg ist.
-    static let ownCoreKeys = ["settings.delete.message", "settings.language", "paywall.restore", "paywall.terms"]
+    /// Kern-Texte, die hier etwas anderes sagen müssen: „Alles löschen“ nennt genau, was weg ist, und ohne KI-Adresse steht dort, dass nichts verschickt wurde.
+    static let ownCoreKeys = ["settings.delete.message", "settings.language", "paywall.restore", "paywall.terms", "error.notConfigured"]
 
     /// Inhalt für die Bezahlseite des Kerns. Gezeigt wird überall `LupePaywall`; der Kern verlangt ihn beim Anlegen der Dienste.
     static var paywall: PaywallContent {
@@ -87,6 +87,20 @@ enum AppRecipe {
             freeNote: T("paywall.free.label") + " " + T("paywall.free")
         )
     }
+
+    /// Beispiel-Ergebnis nur für automatische Bildschirmfotos (`-shotScan`). Sonst nie: Ohne Adresse des KI-Dienstes stünde es als
+    /// Ergebnis unter dem eigenen Foto.
+    static func demoResult(isShot: Bool) -> Data? { isShot ? StationAnalysis.demoJSON : nil }
+
+    /// Schwärzen vor dem Senden anbieten: überall, wo ein Kennzeichen im Bild sein kann. Gesucht wird nichts, deshalb verspricht der
+    /// Text auch nichts. Die Fahrgestellnummer hat einen eigenen Scan, der das iPhone nie verlässt.
+    static func redaction(for station: StationID) -> RedactionConfig? {
+        guard UserDefaults.standard.object(forKey: redactKey) as? Bool ?? true, station.mayShowPlate else { return nil }
+        return RedactionConfig(keywords: [], hint: T("scan.redact.hint"))
+    }
+
+    /// Profil: „Kennzeichen vor dem Senden schwärzen“, ab Werk an.
+    static let redactKey = "al.redact"
 
     /// Einstellungen für die Auswertung einer Station: bis zu vier Fotos (ein Hauptfoto, drei Zusatzfotos).
     static func scanConfig(station: StationID, car: Car?, isFree: Bool) -> ScanFlowConfig {
@@ -105,6 +119,7 @@ enum AppRecipe {
             consentNote: T("scan.consent"),
             isFreeOfCharge: isFree,
             sendsFineDetail: station == .interior || station == .tires,
+            redaction: redaction(for: station),
             context: {
                 var ctx: [String: String] = [
                     "station": station.rawValue,
@@ -122,4 +137,9 @@ enum AppRecipe {
             capturePrivacyLine: T("scan.privacy")
         )
     }
+}
+
+extension StationID {
+    /// Kann hier ein Kennzeichen im Bild sein? Alle Außenstationen und der Kofferraum; nicht Motorraum, Innenraum und Reifen.
+    var mayShowPlate: Bool { ![StationID.engine, .interior, .tires].contains(self) }
 }

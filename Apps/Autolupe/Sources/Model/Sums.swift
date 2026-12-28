@@ -9,8 +9,8 @@ struct CarSums: Equatable, Sendable {
     let afterLow: Double?
     let afterHigh: Double?
 
-    init(findings: [Finding], asking price: Double?) {
-        let range = Rules.negotiation(findings, askingPrice: price)
+    init(findings: [Finding], asking price: Double?, answers: [String: Bool] = [:]) {
+        let range = Rules.negotiation(findings, askingPrice: price, answers: answers)
         let after = Rules.realisticPrice(askingPrice: price, range: range)
         low = range.low
         high = range.high
@@ -20,7 +20,7 @@ struct CarSums: Equatable, Sendable {
     }
 
     init(_ inspection: Inspection, _ car: Car) {
-        self.init(findings: inspection.findings, asking: car.askingPrice)
+        self.init(findings: inspection.findings, asking: car.askingPrice, answers: inspection.sameDamage ?? [:])
     }
 
     /// Gibt es überhaupt etwas zu verhandeln?

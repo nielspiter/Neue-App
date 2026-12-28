@@ -471,6 +471,125 @@ struct PhotoCloseButton: View {
     }
 }
 
+/// „Nicht weiterfahren“: gefüllte Fläche mit Achteck und Überschrift. Gelbe Hinweise sind nur eine Textzeile mit Dreieck; der
+/// Unterschied bleibt so auch ohne Farbe erkennbar.
+struct StopNotice: View {
+    let stops: [DriveStop]
+
+    var body: some View {
+        if !stops.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                LupeStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "exclamationmark.octagon.fill").font(.title3.weight(.bold)).accessibilityHidden(true)
+                    Text(DriveStop.title(stops)).lupe(.head)
+                    LupeSpacer()
+                }
+                ForEach(stops, id: \.self) { stop in
+                    Text(stop.text).font(.body.weight(.semibold))
+                    if stop.isBrakeLight { Text(T("stop.handbrake")).font(.body) }
+                }
+            }
+            .foregroundStyle(Lupe.onAc)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Lupe.warn, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// Auffälliger Messwert oder gelbe Leuchte: eine Zeile mit Dreieck.
+struct IssueLine: View {
+    let text: String
+
+    var body: some View {
+        LupeStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "exclamationmark.triangle").font(.body.weight(.semibold)).accessibilityHidden(true)
+            Text(text).lupe(.rowTitle)
+        }
+        .foregroundStyle(Lupe.warn)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Was auf den Fotos nicht zu beurteilen war.
+struct UncheckedNote: View {
+    let lines: [String]
+
+    var body: some View {
+        if !lines.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("report.unchecked")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                ForEach(lines, id: \.self) { Text($0).lupe(.body).foregroundStyle(Lupe.mute) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// Ein Schaden, von zwei Stationen aus zu sehen: zählt einmal. Im Zweifel fragt die App, und jede Antwort lässt sich ändern.
+struct SameDamageList: View {
+    @Environment(GarageStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let inspectionID: UUID
+    /// Nur Paare mit diesen Funden; `nil` = alle.
+    var findings: Set<UUID>?
+
+    private var links: [Damage.Link] {
+        (store.inspection(inspectionID)?.damageLinks ?? []).filter { link in
+            findings.map { $0.contains(link.first.id) || $0.contains(link.second.id) } ?? true
+        }
+    }
+
+    var body: some View {
+        if !links.isEmpty {
+            VStack(alignment: .leading, spacing: 14) { ForEach(links) { row($0) } }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func row(_ link: Damage.Link) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if link.asks { Text(T("same.title")).lupe(.rowTitle).foregroundStyle(Lupe.fg) }
+            Text(link.text).lupe(.body).foregroundStyle(Lupe.mute)
+            if link.asks, link.isMerged { Text(T("same.until")).lupe(.body).foregroundStyle(Lupe.mute) }
+            if link.asks {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 0) { answers(link) }
+                } else {
+                    HStack(spacing: 24) { answers(link) }
+                }
+            } else {
+                choice(T(link.isMerged ? "same.split" : "same.join")) { store.setSameDamage(link, !link.isMerged, in: inspectionID) }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private func answers(_ link: Damage.Link) -> some View {
+        choice(T("same.yes")) { store.setSameDamage(link, true, in: inspectionID) }
+        choice(T("same.no")) { store.setSameDamage(link, false, in: inspectionID) }
+    }
+
+    private func choice(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            Haptics.tick()
+        } label: {
+            Text(title).lupe(.bodyStrong).foregroundStyle(Lupe.ac)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// Hinweis zum Reifenprofil: Eindruck vom Foto und wie man nachmisst. Nennt nie einen Wert aus dem Foto.
 struct TreadNote: View {
     let tread: TreadImpression

@@ -61,6 +61,9 @@ struct ChecklistsView: View {
             ProgressLine(done: done, total: list.itemKeys.count)
                 .padding(.top, 8)
                 .padding(.bottom, 6)
+            if list == .drive, let stops = store.currentCar.flatMap({ store.latestInspection(for: $0.id) })?.driveStops, !stops.isEmpty {
+                StopNotice(stops: stops).padding(.vertical, 8)
+            }
             ForEach(list.itemKeys, id: \.self) { key in
                 item(key, car: carID)
             }

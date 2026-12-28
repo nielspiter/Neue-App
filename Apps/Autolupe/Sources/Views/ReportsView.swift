@@ -139,6 +139,7 @@ struct ReportsView: View {
                             if !col.inspection.isComplete {
                                 Text(T("walk.done", col.inspection.doneCount)).lupe(.note).foregroundStyle(Lupe.mute)
                             }
+                            ForEach(StationText.compareNotes(col.inspection), id: \.self) { Text($0).lupe(.noteStrong).foregroundStyle(Lupe.fg) }
                             if col.inspection.hasSample, !comparesOnlySamples { Text(T("demo.tag")).lupe(.note).foregroundStyle(Lupe.mute) }
                         }
                         .padding(.top, 10)
@@ -157,7 +158,7 @@ struct ReportsView: View {
             }
             HStack(alignment: .top, spacing: 0) {
                 ForEach(cols) { col in
-                    cell(col) { findingsLine(col.inspection.remarkCount).padding(.bottom, 4) }
+                    cell(col) { findingsLine(col.inspection).padding(.bottom, 4) }
                 }
             }
         }
@@ -219,12 +220,12 @@ struct ReportsView: View {
     }
 
     /// „1 Fund“ mit Pfeil: Dahinter stehen Fotos und Einzelheiten.
-    private func findingsLine(_ count: Int) -> some View {
+    private func findingsLine(_ inspection: Inspection) -> some View {
         HStack(spacing: 4) {
-            Text(Fmt.findings(count)).lupe(.body).lineLimit(1).minimumScaleFactor(0.7)
+            Text(StationText.count(inspection)).lupe(.body).lineLimit(1).minimumScaleFactor(0.7)
             Glyph(kind: .chevron, size: 11)
         }
-        .foregroundStyle(findingsColor(count))
+        .foregroundStyle(findingsColor(inspection.remarkCount))
         .frame(minHeight: 44)
     }
 
@@ -236,10 +237,11 @@ struct ReportsView: View {
                     Text(col.car.displayName).lupe(.head).foregroundStyle(Lupe.fg)
                     ForEach(col.hints, id: \.self) { Text($0).lupe(.bodyStrong).foregroundStyle(Lupe.fg) }
                 }
-                Text(Fmt.findings(col.inspection.remarkCount)).font(.body).foregroundStyle(findingsColor(col.inspection.remarkCount))
+                Text(StationText.count(col.inspection)).font(.body).foregroundStyle(findingsColor(col.inspection.remarkCount))
                 if !col.inspection.isComplete {
                     Text(T("walk.done", col.inspection.doneCount)).font(.body).foregroundStyle(Lupe.mute)
                 }
+                ForEach(StationText.compareNotes(col.inspection), id: \.self) { Text($0).font(.body.weight(.semibold)).foregroundStyle(Lupe.fg) }
                 if col.inspection.hasSample, !comparesOnlySamples { Text(T("demo.tag")).font(.body).foregroundStyle(Lupe.mute) }
                 stackedAfter(col.sums)
                 Text(T("reports.row.price") + " " + (col.sums.askingText ?? "–")).font(.body.monospacedDigit()).foregroundStyle(Lupe.mute)
@@ -297,7 +299,7 @@ struct ReportsView: View {
                                 .multilineTextAlignment(.leading)
                         }
                         LupeSpacer()
-                        Text(Fmt.findings(inspection.remarkCount)).lupe(.body)
+                        Text(StationText.count(inspection)).lupe(.body)
                             .foregroundStyle(findingsColor(inspection.remarkCount))
                     }
                     Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)

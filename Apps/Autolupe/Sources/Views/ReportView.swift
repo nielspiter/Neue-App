@@ -102,6 +102,7 @@ struct ReportView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if inspection.hasSample, !sums.hasRange { SampleTag().frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 6) }
             TitleText(text: T(Rules.verdict(inspection, listedKm: car.mileageKm).key))
+            if !inspection.driveStops.isEmpty { StopNotice(stops: inspection.driveStops).padding(.top, 14) }
             if isLarge {
                 amounts(sums, isSample: inspection.hasSample).padding(.top, 14)
                 questionsButton(inspection).padding(.top, 18)
@@ -116,7 +117,9 @@ struct ReportView: View {
                 }
             } else {
                 findings(inspection, sums).padding(.top, 8)
+                SameDamageList(inspectionID: inspection.id).padding(.vertical, 8)
             }
+            if !inspection.uncheckedLines.isEmpty { UncheckedNote(lines: inspection.uncheckedLines).padding(.vertical, 14) }
             if !isLarge {
                 if sums.hasRange {
                     Rectangle().fill(Lupe.fg).frame(height: 2).accessibilityHidden(true)
@@ -200,7 +203,7 @@ struct ReportView: View {
         }
         if let read = inspection.odometer, let listed = car.mileageKm, Rules.odometerConflict(read: read, listed: listed) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("report.odometer.conflict", Fmt.distance(km: read), Fmt.distance(km: listed))).lupe(.rowTitle).foregroundStyle(Lupe.warn)
+                IssueLine(text: T("report.odometer.conflict", Fmt.distance(km: read), Fmt.distance(km: listed)))
                 Text(T("report.odometer.hint")).lupe(.body).foregroundStyle(Lupe.mute)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -364,6 +367,7 @@ private struct FindingSheet: View {
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         FindingWords(finding: finding)
+                        SameDamageList(inspectionID: inspectionID, findings: [finding.id]).padding(.top, 14)
                         Button {
                             store.setDismissed(finding.id, in: inspectionID, !finding.dismissed)
                             Haptics.tick()
@@ -473,7 +477,13 @@ enum ReportExport {
         let sums = CarSums(inspection, car)
         var blocks: [ReportBlock] = [.heading(T(Rules.verdict(inspection, listedKm: car.mileageKm).key))]
         if inspection.hasSample { blocks.append(.note(T("demo.note"))) }
-        for issue in inspection.issues { blocks.append(.paragraph(issue.text)) }
+        // Nicht fahren steht vor allem anderen, in Worten statt in Farbe.
+        let stops = inspection.driveStops
+        if !stops.isEmpty {
+            blocks.append(.heading(T("stop.mark") + ": " + DriveStop.title(stops)))
+            for stop in stops { blocks.append(.paragraph(stop.text + (stop.isBrakeLight ? " " + T("stop.handbrake") : ""))) }
+        }
+        for issue in inspection.issues where !issue.isStop { blocks.append(.paragraph(issue.text)) }
         var facts: [(String, String)] = [(T("ms.walk"), T("walk.done", inspection.doneCount))]
         if sums.hasRange { facts.append((T("report.range"), sums.rangeText)) }
         if !car.vin.isEmpty { facts.append((T("form.vin"), car.vin)) }
@@ -498,11 +508,18 @@ enum ReportExport {
                 .init(T("report.col.confidence"), share: 1),
                 .init(T("report.col.euro"), share: 1.1, alignment: .right),
             ], rows: rows)))
+            for link in inspection.damageLinks where link.asks || link.isMerged {
+                blocks.append(.note(link.text + (link.asks && link.isMerged ? " " + T("same.until") : "")))
+            }
         }
         let asks = inspection.counted.map(\.question).filter { !$0.isEmpty }
         if !asks.isEmpty {
             blocks.append(.heading(T("report.negotiation")))
             for question in asks { blocks.append(.paragraph("• " + question)) }
+        }
+        if !inspection.uncheckedLines.isEmpty {
+            blocks.append(.heading(T("report.unchecked")))
+            for line in inspection.uncheckedLines { blocks.append(.paragraph(line)) }
         }
         let open = StationID.allCases.filter { !inspection.record($0).done }
         if !open.isEmpty {

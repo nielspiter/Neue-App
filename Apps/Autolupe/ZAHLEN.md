@@ -5,7 +5,7 @@ Jede Zahl, die die App ohne KI benutzt. Vor jeder neuen Fassung prüfen; Änderu
 
 | Zahl | Wert | Code-Stelle | Quelle | Stand | Status |
 |---|---|---|---|---|---|
-| Mindestprofil gesetzlich (DE) | 1,6 mm | `Rules.legalTreadMm` (Sources/Model/Inspection.swift) | StVZO § 36 Abs. 2 | 14.12.2026 | belegt (Gesetzestext) |
+| Mindestprofil gesetzlich (DE); nur Schwelle für „sieht sehr niedrig aus“, in keinem Text genannt (28.12.2026: Werte je Land und Winter nicht am Gesetzestext nachprüfbar, darum allgemein „hängt von Land und Jahreszeit ab“) | 1,6 mm | `Rules.legalTreadMm` (Sources/Model/Inspection.swift) | StVZO § 36 Abs. 2 | 14.12.2026 | belegt (Gesetzestext) |
 | Empfohlenes Profil Sommerreifen | 3,0 mm | `Rules.recommendedTreadMm` | ADAC „Profiltiefe: Test zeigt, wie gefährlich abgefahrene Reifen sind“ (adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/reifen/sicherheit/abgefahrene-reifen/): Sommerreifen ab 3 mm tauschen, Winterreifen unter 4 mm | 14.12.2026 | belegt |
 | Übliche Laufleistung je Jahr | 5.000–17.000 km | `Rules.kmPerYear` | KBA „Verkehr in Kilometern“, berichtet von auto-motor-und-sport.de, vision-mobility.de, ecomento.de: 2024 im Mittel 12.309 km, Benziner 9.555, Diesel 16.984; Benziner 2025: 8.406; mit dem Alter sinkt die Fahrleistung | 22.12.2026 | Obergrenze = Mittel der Diesel (belegt); Untergrenze = eigene Festlegung, gut ein Drittel unter dem Mittel der Benziner, damit normale ältere Benziner nicht auffallen. USA (rund 21.700 km im Jahr) vor US-Start belegen |
 | Höchster Verhandlungsspielraum | 35 % des Angebotspreises | `Rules.maxDiscountShare` | eigene Festlegung: darüber ist es kein Rabatt mehr, sondern ein Fall für die Werkstatt | 14.12.2026 | Annahme (koordination/entscheidungen/fahrzeugcheck.md) |

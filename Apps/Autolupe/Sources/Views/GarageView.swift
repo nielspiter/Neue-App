@@ -186,11 +186,11 @@ struct GarageView: View {
     /// Warnleuchte, Tacho, Reifen: Auffälliges ohne eigenes Foto am Auto.
     @ViewBuilder
     private func issues(_ inspection: Inspection) -> some View {
-        ForEach(inspection.issues, id: \.self) { issue in
-            Text(issue.text).lupe(.rowTitle).foregroundStyle(Lupe.warn)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+        if !inspection.driveStops.isEmpty { StopNotice(stops: inspection.driveStops).padding(.top, 8) }
+        ForEach(inspection.issues.filter { !$0.isStop }, id: \.self) { issue in
+            IssueLine(text: issue.text).padding(.top, 8)
         }
+        UncheckedNote(lines: inspection.uncheckedLines).padding(.top, inspection.uncheckedLines.isEmpty ? 0 : 8)
     }
 
     @ViewBuilder
@@ -329,7 +329,7 @@ struct GarageView: View {
                 if inspection.isComplete {
                     LinkRow(title: T("garage.newWalk"), height: Self.row) { newWalk(car.id) }.lupeWholeLine()
                 } else {
-                    LinkRow(title: T("garage.report"), value: Fmt.findings(inspection.remarkCount), height: Self.row) { openReport(inspection.id) }
+                    LinkRow(title: T("garage.report"), value: StationText.count(inspection), height: Self.row) { openReport(inspection.id) }
                         .lupeWholeLine()
                 }
                 LupeRule()

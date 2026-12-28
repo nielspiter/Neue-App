@@ -56,6 +56,12 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
 - **Zeichen:** Schließen ist überall das Kreuz links, „Beispiel“ steht rechts; an der Lupe steht unten mittig der Name des Funds.
 - **Aussehen:** Systemschrift (San Francisco), weißer Grund, Grün für Knöpfe, Rot nur für Funde. Alle Werte in `Sources/Style/Stil.swift`.
 - **Beträge:** eine Rechnung (`Sources/Model/Sums.swift`) für Garage, Bericht, Vergleich, Bezahlseite und PDF, mit Tests.
+- **Nicht geprüft (28.12.):** „Ohne Fund“ gibt es nur für Beurteiltes (`Inspection.gaps`): Profil vorn und hinten gesehen, Anzeigen bei laufendem Motor
+  gesehen, kein Foto-Tipp ohne Fund. Sonst „nicht geprüft“ in App, Bericht, PDF und Vergleich; dort nie ein Vorteil.
+- **Nicht weiterfahren (28.12.):** Rote Leuchten und ernste Mängel an der Bremse nach fester Liste in der App (`WarningLamp`, `DriveStop`), nicht nach der KI.
+  Gefüllte Fläche mit Achteck und Überschrift; gelb ist eine Zeile mit Dreieck.
+- **Derselbe Schaden (28.12.):** `Damage` legt gleiche Funde zweier Stationen zusammen (höherer Betrag); im Zweifel fragt die App und zählt bis zur Antwort einmal.
+- **Kennzeichen (28.12.):** Vorschau zum Schwärzen vor dem Senden an Außenstationen und Kofferraum (im Profil abschaltbar). Keine automatische Erkennung.
 - **Reifen:** Ein Foto ist keine Messung. Die App nennt nie Millimeter vom Foto, sondern „bitte nachmessen“ und wie das geht.
 - **Vergleich:** nur zwei messbare Hinweise („Leichteste Funde“, „Niedrigster Preis nach Abzug“), keine Kaufempfehlung.
 - **Bezahlseite und Einstieg** sind eigene Seiten (`LupePaywall`, `WelcomeView`); der Kern bekommt dafür nur den Umgebungswert `paywallPage`.

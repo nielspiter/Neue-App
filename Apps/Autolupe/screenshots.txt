@@ -15,6 +15,12 @@ light
 05-pruefbericht -shotStage 2 -seedDemo YES -startTab reports -shotOpen report
 05b-bericht-fund -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -shotOpenFinding YES
 05c-fragen -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -shotQuestions YES
+# Rote Leuchte, nicht geprüftes Profil, derselbe Schaden von zwei Stationen.
+02c-garage-stopp -shotStage 2 -seedDemo YES -shotDoubt YES
+05d-bericht-stopp -shotStage 2 -seedDemo YES -shotDoubt YES -startTab reports -shotOpen report
+05e-fund-doppelt -shotStage 2 -seedDemo YES -shotDoubt YES -startTab reports -shotOpen report -shotOpenFinding YES
+06b-vergleich-stopp -shotStage 2 -seedDemo YES -shotDoubt YES -startTab reports
+11b-probefahrt-stopp -shotStage 2 -seedDemo YES -shotDoubt YES -startTab lists
 06-vergleich -shotStage 2 -seedDemo YES -startTab reports
 07-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 08-garage-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -43,6 +49,7 @@ pl2-garage-polnisch -shotStage 2 -seedDemo YES -al.language pl
 pl3-rundgang-polnisch -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk -al.language pl
 pl4-fund-polnisch -shotStage 2 -seedDemo YES -shotScan YES -al.language pl
 pl5-pruefbericht-polnisch -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -al.language pl
+pl5b-bericht-stopp-polnisch -shotStage 2 -seedDemo YES -shotDoubt YES -startTab reports -shotOpen report -al.language pl
 pl6-vergleich-polnisch -shotStage 2 -seedDemo YES -startTab reports -al.language pl
 pl7-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -al.language pl
 # Größte Schrift, die iOS anbietet (Garage: 08).
@@ -51,6 +58,7 @@ g1b-verkaeufer-gross -shotStage 0 -shotSeller YES -UIPreferredContentSizeCategor
 g3-rundgang-gross -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g4-fund-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g5-pruefbericht-gross -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g5b-bericht-stopp-gross -shotStage 2 -seedDemo YES -shotDoubt YES -startTab reports -shotOpen report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g6-vergleich-gross -shotStage 2 -seedDemo YES -startTab reports -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g7-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g7b-bezahlseite-gross-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -al.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -63,6 +71,7 @@ d1-einstieg-dunkel -shotStage 0
 d3-rundgang-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
 d4-fund-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 d5-pruefbericht-dunkel -shotStage 2 -seedDemo YES -startTab reports -shotOpen report
+d5b-bericht-stopp-dunkel -shotStage 2 -seedDemo YES -shotDoubt YES -startTab reports -shotOpen report
 d6-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab reports
 d7-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 d10-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile

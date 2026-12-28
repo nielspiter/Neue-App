@@ -16,6 +16,7 @@ struct WalkView: View {
     @State private var current: StationID = .front
     @State private var scanStation: StationID?
     @State private var showCapAlert = false
+    @State private var showOffAlert = false
     @State private var prepared = false
     /// Ganzes Auto statt des Ausschnitts.
     @State private var showsAll = false
@@ -48,6 +49,11 @@ struct WalkView: View {
         }
         .fullScreenCover(item: $scanStation) { station in
             ConsentGate(asks: asksConsent(station), onDecline: { scanStation = nil }) { scanFlow(station) }
+        }
+        .alert(T("walk.off.title"), isPresented: $showOffAlert) {
+            Button(T("common.ok"), role: .cancel) {}
+        } message: {
+            Text(T("walk.off.text"))
         }
         .alert(T("walk.cap.title"), isPresented: $showCapAlert) {
             Button(T("common.ok"), role: .cancel) {}
@@ -191,7 +197,10 @@ struct WalkView: View {
 
     @ViewBuilder
     private func lastResult(_ inspection: Inspection) -> some View {
-        if let text = StationText.lastResult(inspection, current) {
+        let stops = inspection.driveStops(at: current)
+        if !stops.isEmpty {
+            StopNotice(stops: stops).padding(.top, 8)
+        } else if let text = StationText.lastResult(inspection, current) {
             Text(text).lupe(.body).foregroundStyle(inspection.state(current) == .flag ? Lupe.warn : Lupe.mute)
                 .padding(.top, 4)
         }
@@ -260,6 +269,11 @@ struct WalkView: View {
     }
 
     private func open(_ station: StationID) {
+        // Ohne Adresse des KI-Dienstes gar nicht erst fotografieren lassen.
+        guard core.analysis.proxy.isConfigured || core.analysis.isDemo else {
+            showOffAlert = true
+            return
+        }
         // Faire Grenze (Kosten je Tag), auch gratis: Unklare Fotos verbrauchen keinen Gratis-Versuch, kosten aber.
         let isFree = store.isFree(inspectionID, station: station)
         if isFree || core.purchases.hasAccess, store.isOverDailyCap {

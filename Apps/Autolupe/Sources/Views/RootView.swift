@@ -139,7 +139,7 @@ struct RootView: View {
         if let start = defaults.string(forKey: "startTab"), !Self.didSeed { tab = start }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
-        DemoData.seed(into: store, partial: defaults.bool(forKey: "shotPartial"))
+        DemoData.seed(into: store, partial: defaults.bool(forKey: "shotPartial"), doubt: defaults.bool(forKey: "shotDoubt"))
         // Nur für Bildschirmfotos: `-shotOpen vin` Fahrgestellnummer, `-shotOpen walk` Rundgang des ersten Autos,
         // `-shotOpen form` Angaben zum Auto.
         let open = defaults.string(forKey: "shotOpen")

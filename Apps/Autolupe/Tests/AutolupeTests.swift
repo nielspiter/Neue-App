@@ -165,7 +165,7 @@ final class AutolupeTests: XCTestCase {
     func testVerdict() {
         var inspection = Inspection(carID: UUID(), started: fixedNow)
         XCTAssertEqual(Rules.verdict(inspection), .tooEarly)
-        for station in StationID.allCases { inspection.update(station) { $0.done = true } }
+        inspection = complete()
         XCTAssertEqual(Rules.verdict(inspection), .unremarkable)
         inspection.findings = [finding(200, 300)]
         XCTAssertEqual(Rules.verdict(inspection), .withDiscount)
@@ -444,7 +444,14 @@ final class AutolupeTests: XCTestCase {
 
     private func complete(_ stations: [StationID] = StationID.allCases) -> Inspection {
         var inspection = Inspection(carID: UUID(), started: fixedNow)
-        for station in stations { inspection.update(station) { $0.done = true } }
+        for station in stations {
+            inspection.update(station) {
+                $0.done = true
+                // Wirklich beurteilt: Profil vorn und hinten gesehen, Anzeigen gelesen.
+                if station == .tires { ($0.treadFrontMm, $0.treadRearMm) = (5, 5) }
+                if station == .interior { $0.odometerKm = 118_400 }
+            }
+        }
         return inspection
     }
 
@@ -860,7 +867,8 @@ final class AutolupeTests: XCTestCase {
         let car = store.save(Car(name: "A"))
         let id = store.startInspection(for: car.id, now: fixedNow).id
         for station in StationID.allCases {
-            store.apply(StationAnalysis(), station: station, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+            let seen = station == .tires ? StationAnalysis(treadVisible: true, treadFrontMm: 5, treadRearMm: 5) : StationAnalysis()
+            store.apply(seen, station: station, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
         }
         store.apply(StationAnalysis(warningLights: ["Airbag"]), station: .interior, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
         var seen = try XCTUnwrap(store.inspection(id))
@@ -897,8 +905,8 @@ final class AutolupeTests: XCTestCase {
             $0.odometerKm = 90_000
             $0.retakeTip = "Motor laufen lassen."
         }
-        XCTAssertEqual(inspection.state(.interior), .check)
-        XCTAssertEqual(StationText.lastResult(inspection, .interior), "Motor laufen lassen.")
+        XCTAssertEqual(inspection.state(.interior), .unchecked)
+        XCTAssertEqual(StationText.lastResult(inspection, .interior), T("gap.lights") + " Motor laufen lassen.")
     }
 
     @MainActor
@@ -907,9 +915,9 @@ final class AutolupeTests: XCTestCase {
         let id = store.startInspection(for: store.save(Car(name: "A")).id, now: fixedNow).id
         store.apply(StationAnalysis(odometerVisible: true, odometerKm: 90_000, retakeTip: "Näher heran."), station: .interior, images: [],
                     to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
-        store.apply(StationAnalysis(treadVisible: true, treadFrontMm: 6, retakeTip: "Näher heran."), station: .tires, images: [],
+        store.apply(StationAnalysis(treadVisible: true, treadFrontMm: 6, treadRearMm: 6, retakeTip: "Näher heran."), station: .tires, images: [],
                     to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
-        XCTAssertEqual(store.inspection(id)?.state(.interior), .check)
+        XCTAssertEqual(store.inspection(id)?.state(.interior), .unchecked)
         XCTAssertEqual(store.inspection(id)?.state(.tires), .clear)
     }
 
@@ -1058,7 +1066,7 @@ final class AutolupeTests: XCTestCase {
     func testVerdictNeverSaysBuy() throws {
         let words = ["de": "kauf", "en": "buy", "fr": "achet", "es": "compr", "it": "compra", "pt": "compr", "nl": "koop", "pl": "kup"]
         for (language, word) in words {
-            for key in ["verdict.discount", "verdict.ok", "verdict.clarify", "verdict.workshop", "verdict.tooEarly"] {
+            for key in ["verdict.discount", "verdict.ok", "verdict.clarify", "verdict.workshop", "verdict.stop", "verdict.tooEarly"] {
                 let text = try XCTUnwrap(table(language)[key])
                 XCTAssertFalse(text.lowercased().contains(word), "\(language) \(key)")
             }
@@ -1217,7 +1225,7 @@ final class AutolupeTests: XCTestCase {
     // MARK: Reifenprofil nie als Zahl
 
     func testTreadIsOnlyAnImpression() {
-        var inspection = complete()
+        var inspection = Inspection(carID: UUID(), started: fixedNow)
         XCTAssertNil(inspection.tread)
         for (mm, wanted) in [(1.2, TreadImpression.veryLow), (1.6, .low), (2.9, .low), (3.0, .fine), (7.0, .fine)] {
             inspection.update(.tires) { $0.treadFrontMm = mm }

@@ -33,6 +33,9 @@ struct StationResultView: View {
         output.isInconclusive ? [] : (inspection?.findings ?? []).filter { $0.station == station }
     }
     private var selected: Finding? { list.first { $0.id == selectedID } ?? list.first }
+    private var stops: [DriveStop] { output.isInconclusive ? [] : inspection?.driveStops(at: station) ?? [] }
+    /// Was hier nicht zu beurteilen war; dann gilt auch die Zusammenfassung der KI nicht als Entwarnung.
+    private var gaps: [StationGap] { output.isInconclusive ? [] : inspection?.gaps(at: station) ?? [] }
     private var issues: [StationIssue] { inspection?.issues(at: station) ?? [] }
     /// Bei den Reifen ohne Millimeter: Aus einem Foto lässt sich nichts messen.
     private var summary: String {
@@ -45,6 +48,7 @@ struct StationResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 photos
                 VStack(alignment: .leading, spacing: 0) {
+                    if !stops.isEmpty { StopNotice(stops: stops).padding(.bottom, 16) }
                     if let finding = selected {
                         detail(finding)
                     } else {
@@ -132,9 +136,7 @@ struct StationResultView: View {
     private func detail(_ finding: Finding) -> some View {
         FindingWords(finding: finding)
         ForEach(issues.filter { !$0.isWarningLight }, id: \.self) { issue in
-            Text(issue.text).lupe(.rowTitle).foregroundStyle(Lupe.warn)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+            IssueLine(text: issue.text).padding(.top, 12)
         }
         let others = list.filter { $0.id != finding.id }
         if !others.isEmpty {
@@ -149,6 +151,7 @@ struct StationResultView: View {
             }
             .padding(.top, 14)
         }
+        SameDamageList(inspectionID: inspectionID, findings: Set(list.map(\.id))).padding(.top, 14)
     }
 
     /// Nichts gefunden oder Foto unklar.
@@ -169,11 +172,9 @@ struct StationResultView: View {
             }
         } else {
             ForEach(issues.filter { !$0.isWarningLight }, id: \.self) { issue in
-                Text(issue.text).lupe(.rowTitle).foregroundStyle(Lupe.warn)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                IssueLine(text: issue.text).padding(.top, 8)
             }
-            if issues.isEmpty, !summary.isEmpty {
+            if issues.isEmpty, gaps.isEmpty, stops.isEmpty, !summary.isEmpty {
                 Text(summary).font(.body).foregroundStyle(Lupe.fg)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
@@ -186,7 +187,12 @@ struct StationResultView: View {
     @ViewBuilder
     private var measurements: some View {
         if !output.isInconclusive {
-            if let tip = inspection?.record(station).retakeTip {
+            ForEach(gaps, id: \.self) { gap in
+                Text(gap.text).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+            }
+            if let tip = inspection?.openTip(at: station) {
                 Text(tip).font(.body).foregroundStyle(Lupe.fg)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
@@ -307,36 +313,48 @@ struct FindingWords: View {
     }
 }
 
-/// Warnleuchten, die auf dem Foto leuchten. Mit nur eingeschalteter Zündung leuchten sie bei jedem Auto; darum lässt sich hier
-/// mit einem Tipp sagen, dass sie bei laufendem Motor ausgehen.
+/// Warnleuchten, die auf dem Foto leuchten, jede für sich. Mit nur eingeschalteter Zündung leuchten sie bei jedem Auto; darum lässt
+/// sich je Leuchte sagen, dass sie bei laufendem Motor ausging. Was bei Rot zu tun ist, steht darüber in `StopNotice`.
 struct WarningLights: View {
     @Environment(GarageStore.self) private var store
     let inspectionID: UUID
 
-    private var record: StationRecord? { store.inspection(inspectionID)?.record(.interior) }
-    private var isCleared: Bool { record?.warningLightsCleared == true }
-    private var names: String { (record?.warningLights ?? []).joined(separator: ", ") }
-
     var body: some View {
+        let inspection = store.inspection(inspectionID)
+        let active = inspection?.warningLights ?? []
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(Set(inspection?.record(.interior).warningLights ?? [])).sorted(), id: \.self) { name in
+                row(name, isOn: active.contains(name))
+            }
+        }
+    }
+
+    private func row(_ name: String, isOn: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T(isCleared ? "result.warnings.cleared" : "issue.lights", names)).lupe(.rowTitle)
-                .foregroundStyle(isCleared ? Lupe.mute : Lupe.warn)
-                .fixedSize(horizontal: false, vertical: true)
-            if !isCleared {
-                Text(T("result.warnings.hint")).lupe(.body).foregroundStyle(Lupe.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+            if isOn {
+                let level = WarningLamp.level(name)
+                if level == .stop {
+                    Label(T("issue.lights", name), systemImage: "exclamationmark.octagon.fill").lupe(.rowTitle).foregroundStyle(Lupe.warn)
+                } else {
+                    IssueLine(text: T("issue.lights", name))
+                    Text(T(level == .unknown ? "result.warnings.unknown" : "result.warnings.hint")).lupe(.body).foregroundStyle(Lupe.mute)
+                }
+            } else {
+                Text(T("result.warnings.cleared", name)).lupe(.rowTitle).foregroundStyle(Lupe.mute)
             }
             Button {
-                store.setWarningLightsCleared(!isCleared, in: inspectionID)
+                store.setWarningLight(name, cleared: isOn, in: inspectionID)
                 Haptics.tick()
             } label: {
-                Text(T(isCleared ? "result.warnings.on" : "result.warnings.off"))
+                Text(T(isOn ? "result.warnings.off" : "result.warnings.on"))
                     .lupe(.bodyStrong).foregroundStyle(Lupe.ac)
                     .multilineTextAlignment(.leading)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(name + ": " + T(isOn ? "result.warnings.off" : "result.warnings.on"))
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -272,11 +272,36 @@ final class GarageStore {
     /// Warnleuchte ging bei laufendem Motor aus (oder leuchtet doch weiter). Gleichlautende Funde der KI zählen mit.
     func setWarningLightsCleared(_ cleared: Bool, in inspectionID: UUID) {
         change(inspectionID) { inspection in
-            inspection.update(.interior) { $0.warningLightsCleared = cleared }
+            inspection.update(.interior) {
+                $0.warningLightsCleared = cleared
+                $0.clearedLights = nil
+            }
             for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
                 inspection.findings[i].dismissed = cleared
             }
         }
+    }
+
+    /// Nur diese eine Leuchte ging aus (oder leuchtet doch weiter); die anderen bleiben, wie sie sind.
+    func setWarningLight(_ name: String, cleared: Bool, in inspectionID: UUID) {
+        change(inspectionID) { inspection in
+            let record = inspection.record(.interior)
+            var off = Set(record.warningLightsCleared == true ? record.warningLights : record.clearedLights ?? [])
+            if cleared { off.insert(name) } else { off.remove(name) }
+            let isAllOff = record.warningLights.allSatisfy(off.contains)
+            inspection.update(.interior) {
+                $0.clearedLights = off.sorted()
+                $0.warningLightsCleared = isAllOff
+            }
+            for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
+                if inspection.findings[i].title.localizedCaseInsensitiveContains(name) { inspection.findings[i].dismissed = cleared }
+            }
+        }
+    }
+
+    /// Antwort auf „Ist das derselbe Schaden?“.
+    func setSameDamage(_ link: Damage.Link, _ isSame: Bool, in inspectionID: UUID) {
+        change(inspectionID) { $0.sameDamage = ($0.sameDamage ?? [:]).merging([link.id: isSame]) { $1 } }
     }
 
     /// Ausdrücklich ein neuer Rundgang; der alte Bericht bleibt. Ein noch leerer Rundgang wird wiederverwendet.
@@ -322,22 +347,28 @@ final class GarageStore {
         let files = storePhotos(images, inspectionID: inspectionID, station: station)
         let old = before?.photos ?? []
         change(inspectionID) { inspection in
+            let earlier = inspection.findings.filter { $0.station == station }
             inspection.findings.removeAll { $0.station == station }
             let photos = images.isEmpty ? old : files
-            inspection.findings.append(contentsOf: analysis.findings(for: station, photoCount: photos.count))
+            let found = analysis.findings(for: station, photoCount: photos.count)
+            // Dieselben Fotos, neu ausgewertet: „Stimmt nicht“ und die Antwort zu doppelten Schäden gelten weiter.
+            inspection.findings.append(contentsOf: images.isEmpty ? Self.carried(from: earlier, to: found) : found)
             inspection.update(station) { record in
                 record.done = !unclear
                 record.skipped = false
                 record.photos = photos
-                // Neben einer klaren Aussage zählt der Tipp nur im Innenraum (Motor war aus); sonst wäre er bloß ein Extra-Wunsch.
-                record.retakeTip = (unclear || station == .interior) && !analysis.retakeTip.trimmed.isEmpty ? analysis.retakeTip : nil
+                // Ob der Tipp etwas nachzuholen verlangt oder nur ein Extra-Wunsch ist, entscheidet `Inspection.gaps`.
+                record.retakeTip = analysis.retakeTip.trimmed.isEmpty ? nil : analysis.retakeTip
                 record.summary = analysis.summary
                 if counts { record.analyses += 1 }
                 record.treadFrontMm = analysis.treadFront
                 record.treadRearMm = analysis.treadRear
                 record.odometerKm = analysis.odometer
                 // „Ging aus“ gilt weiter, wenn dieselben Leuchten nur neu ausgewertet wurden.
-                if Set(record.warningLights) != Set(analysis.warningLights) || !images.isEmpty { record.warningLightsCleared = nil }
+                if Set(record.warningLights) != Set(analysis.warningLights) || !images.isEmpty {
+                    record.warningLightsCleared = nil
+                    record.clearedLights = nil
+                }
                 record.warningLights = analysis.warningLights
                 record.analyzedAt = now
                 record.isDemo = isDemo
@@ -346,6 +377,35 @@ final class GarageStore {
         if !isDemo { notePaint(analysis.paintColor, station: station, inspectionID: inspectionID) }
         if !images.isEmpty { removePhotos(old.filter { !files.contains($0) }, inspectionID: inspectionID) }
         return !unclear
+    }
+
+    /// Neue Funde derselben Fotos den früheren zuordnen: gleicher Titel und gleiche Art, sonst Art, Bauteil und Seite, wenn es je genau
+    /// einen gibt. Zugeordnete behalten Kennung und „Stimmt nicht“; wird ein Fund ernster, zählt er wieder.
+    nonisolated static func carried(from earlier: [Finding], to found: [Finding]) -> [Finding] {
+        func spot(_ f: Finding) -> String { [f.kind, f.part ?? "", f.side ?? ""].joined(separator: "|") }
+        var rest = earlier
+        var result = found
+        var open: [Int] = []
+        for i in found.indices {
+            if let j = rest.firstIndex(where: { $0.title == found[i].title && $0.kind == found[i].kind }) {
+                result[i] = keeping(rest.remove(at: j), in: found[i])
+            } else {
+                open.append(i)
+            }
+        }
+        for i in open {
+            let old = rest.filter { spot($0) == spot(found[i]) }
+            guard old.count == 1, open.filter({ spot(found[$0]) == spot(found[i]) }).count == 1 else { continue }
+            result[i] = keeping(old[0], in: found[i])
+        }
+        return result
+    }
+
+    nonisolated private static func keeping(_ old: Finding, in new: Finding) -> Finding {
+        var result = new
+        result.id = old.id
+        result.dismissed = old.dismissed && new.severity.rank <= old.severity.rank
+        return result
     }
 
     /// Lackfarbe vom Foto übernehmen, solange keine feststeht. Was im Formular gewählt ist, bleibt.
@@ -359,7 +419,12 @@ final class GarageStore {
     /// Fund als „stimmt nicht“ markieren oder zurücknehmen.
     func setDismissed(_ findingID: UUID, in inspectionID: UUID, _ dismissed: Bool) {
         change(inspectionID) { inspection in
-            if let i = inspection.findings.firstIndex(where: { $0.id == findingID }) { inspection.findings[i].dismissed = dismissed }
+            guard let i = inspection.findings.firstIndex(where: { $0.id == findingID }) else { return }
+            // „Stimmt nicht“ gilt dem Schaden: auch für denselben Fund von der Nachbarstation, sonst rückte der nach.
+            let twins = dismissed ? inspection.damageLinks.filter { $0.isMerged && !$0.asks && [$0.first.id, $0.second.id].contains(findingID) }
+                .flatMap { [$0.first.id, $0.second.id] } : []
+            inspection.findings[i].dismissed = dismissed
+            for j in inspection.findings.indices where twins.contains(inspection.findings[j].id) { inspection.findings[j].dismissed = true }
         }
     }
 

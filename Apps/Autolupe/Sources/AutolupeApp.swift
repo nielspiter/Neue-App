@@ -18,7 +18,7 @@ struct AutolupeApp: App {
         // Texte, Datum und Zahlen des Kerns in der Sprache, die im Profil gewählt ist.
         let language = LupeLanguage.current
         CoreText.apply(language: language.isEmpty ? nil : language, overrides: AppRecipe.coreTexts)
-        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: StationAnalysis.demoJSON)
+        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoResult(isShot: UserDefaults.standard.bool(forKey: "shotScan")))
     }
 
     var body: some Scene {

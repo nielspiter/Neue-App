@@ -17,7 +17,7 @@ enum StationText {
             return parts.joined(separator: " · ")
         }
         parts.append(finding.confidence.title)
-        let more = inspection.counted.filter { $0.station == station }.count + inspection.issues(at: station).count - 1
+        let more = inspection.findings(at: station).filter(\.counts).count + inspection.issues(at: station).count - 1
         if more > 0 { parts.append(T("garage.more", more)) }
         return parts.joined(separator: " · ")
     }
@@ -30,21 +30,48 @@ enum StationText {
             return record.skipped ? T("walk.skipped") : nil
         }
         let here = inspection.findings(at: station).filter(\.counts)
-        var parts = here.isEmpty ? [] : [Fmt.findings(here.count) + ": " + here.map(\.title).joined(separator: ", ")]
-        parts += inspection.issues(at: station).map(\.text)
-        if let tip = record.retakeTip { parts.append(tip) }
-        let text = parts.isEmpty ? T("result.verdict.clear") : parts.joined(separator: ". ")
+        // „Nicht weiterfahren“ steht vor allem anderen.
+        var parts = inspection.driveStops(at: station).map(\.text)
+        if !here.isEmpty { parts.append(Fmt.findings(here.count) + ": " + here.map(\.title).joined(separator: ", ")) }
+        parts += inspection.issues(at: station).filter { !$0.isStop }.map(\.text)
+        parts += inspection.gaps(at: station).map(\.text)
+        if let tip = inspection.openTip(at: station) { parts.append(tip) }
+        // Ein Foto entwarnt beim Profil nie: Auch ohne Auffälligkeit bleibt „bitte nachmessen“.
+        if station == .tires, parts.isEmpty, let tread = inspection.tread { parts.append(T(tread.key)) }
+        let text = parts.isEmpty ? T("result.verdict.clear") : sentences(parts)
         return record.isDemo ? T("demo.tag") + ": " + text : text
+    }
+
+    /// Sätze aneinanderreihen, ohne doppelten Punkt.
+    static func sentences(_ parts: [String]) -> String {
+        parts.enumerated().map { index, part in
+            index < parts.count - 1 && !(part.last.map { ".!?".contains($0) } ?? true) ? part + "." : part
+        }.joined(separator: " ")
+    }
+
+    /// Zahl der Funde für Vergleich und Listen. „Ohne Fund“ nur, wenn alle zwölf Stationen beurteilt sind.
+    static func count(_ inspection: Inspection) -> String {
+        inspection.remarkCount == 0 && inspection.judgedStations.count < StationID.allCases.count
+            ? T("report.partly") : Fmt.findings(inspection.remarkCount)
+    }
+
+    /// Vergleich, unter dem Namen: „Nicht weiterfahren“ und wie viele Stationen nicht zu beurteilen waren.
+    static func compareNotes(_ inspection: Inspection) -> [String] {
+        let unchecked = inspection.doneCount - inspection.judgedStations.count
+        return [inspection.driveStops.contains(where: \.forbidsDriving) ? T("stop.title") : nil,
+                unchecked > 0 ? T("compare.unchecked", unchecked) : nil].compactMap { $0 }
     }
 
     /// Urteil über eine Station.
     static func verdict(_ inspection: Inspection, _ station: StationID) -> String {
+        if inspection.driveStops(at: station).contains(where: \.forbidsDriving) { return T("stop.title") }
         let active = inspection.findings(at: station).filter(\.counts)
         if active.contains(where: { $0.severity == .critical && $0.confidence != .low }) { return T("result.verdict.workshop") }
         switch inspection.state(station) {
         case .flag: return T("result.verdict.flag")
         case .check: return T("result.verdict.check")
-        case .clear, .open: return T("result.verdict.clear")
+        case .unchecked: return T("result.verdict.unchecked")
+        case .clear, .open: return T(station == .tires ? "result.verdict.tires" : "result.verdict.clear")
         }
     }
 

@@ -650,6 +650,7 @@ extension StationState {
         case .flag: return T("state.flag")
         case .check: return T("state.check")
         case .clear: return T("state.clear")
+        case .unchecked: return T("state.unchecked")
         case .open: return T("state.open")
         }
     }

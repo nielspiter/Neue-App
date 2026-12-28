@@ -9,6 +9,7 @@ struct ProfileView: View {
     @Environment(GarageStore.self) private var store
     @AppStorage(LupeLanguage.key) private var language = ""
     @AppStorage(Units.key) private var units = Units.km.rawValue
+    @AppStorage(AppRecipe.redactKey) private var redacts = true
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var path: [ProfilePage] = []
     @State private var asksDelete = false
@@ -112,6 +113,12 @@ struct ProfileView: View {
             LupeRule()
             languageRow
             LupeRule()
+            Toggle(isOn: $redacts) {
+                Text(T("profile.redact")).font(.body).foregroundStyle(Lupe.fg).fixedSize(horizontal: false, vertical: true)
+            }
+            .tint(Lupe.btn)
+            .frame(minHeight: 52)
+            LupeRule()
             LinkRow(title: T("profile.ai")) { path.append(.privacy) }
             LupeRule()
             LinkRow(title: CoreText.current("settings.support")) { path.append(.help) }
@@ -157,6 +164,7 @@ struct ProfileView: View {
         .confirmationDialog(CoreText.current("settings.delete.confirmTitle"), isPresented: $asksDelete, titleVisibility: .visible) {
             Button(CoreText.current("settings.delete.confirm"), role: .destructive) {
                 store.deleteAll()
+                redacts = true
                 core.resetOnboarding()
             }
         } message: {
@@ -266,6 +274,7 @@ private struct PrivacyPage: View {
             Text(CoreText.current("settings.privacy.title")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                 .fixedSize(horizontal: false, vertical: true)
             Note(text: String(format: CoreText.current("settings.privacy.body"), service.name)).padding(.top, 4)
+            Note(text: T("scan.consent")).padding(.top, 8)
             VStack(alignment: .leading, spacing: 0) {
                 if core.hasAIConsent {
                     LinkRow(title: String(format: CoreText.current("settings.consent.withdraw"), service.name)) { core.withdrawAIConsent() }
