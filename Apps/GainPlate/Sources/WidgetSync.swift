@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCoreShared
 
 extension GainWidgetValues {
     /// Tageswerte aus den heutigen Mahlzeiten, gleiche Rechnung wie Ring und Tagebuch.
