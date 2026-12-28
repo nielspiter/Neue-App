@@ -2,24 +2,45 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
+/// Erklärt, warum ein Ziel über 135/85 nicht verglichen wird. Die Zahl bleibt, wie sie eingetragen wurde.
+struct PracticeGoalNote: View {
+    var body: some View {
+        Text(T("goal.practice")).font(Praxis.text(15, .semibold, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("goal.practice")
+    }
+}
+
 /// Neutraler Hinweis bei sehr hohen Werten: was jetzt zu tun ist, keine Deutung.
 /// Inhalt nach dem Patientenblatt der Nationalen VersorgungsLeitlinie Hypertonie (leitlinien.de).
 struct VeryHighNotice: View {
     /// Die Messung, um die es geht („184/100“), wenn auf der Seite groß ein Mittel steht.
     var value: String?
+    /// Nur auf „Heute“: Dort bleibt der Hinweis stehen, bis er hiermit geschlossen wird.
+    var onClose: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(value.map { "\(T("veryhigh.title")): \($0)" } ?? T("veryhigh.title")).font(Praxis.text(17, .semibold))
-            Text(T("veryhigh.text")).font(Praxis.text(17))
-            Text(T("veryhigh.emergency")).font(Praxis.text(17, .semibold))
+            message
+            if let onClose {
+                Button(T("veryhigh.close"), action: onClose).buttonStyle(QuietButtonStyle())
+                    .accessibilityIdentifier("veryhigh.close")
+            }
         }
         .foregroundStyle(Praxis.ink)
-        .fixedSize(horizontal: false, vertical: true)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
         .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(Praxis.ink, lineWidth: 1))
+    }
+
+    private var message: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(value.map { "\(T("veryhigh.title")): \($0)" } ?? T("veryhigh.title")).font(Praxis.text(17, .semibold))
+            Text(T("veryhigh.text")).font(Praxis.text(17))
+            Text(EmergencyCall.text()).font(Praxis.text(17, .semibold))
+        }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 }
@@ -131,11 +152,14 @@ struct MeasuringGuideView: View {
                     CuffPhoto()
                     Text(T("guide.threshold")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                    Text(T("guide.pregnancy")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(T("guide.sources")).font(Praxis.text(15, .semibold)).foregroundStyle(Praxis.mute)
                         source("Deutsche Hochdruckliga", "https://www.hochdruckliga.de")
                         source("ESC 2024", "https://doi.org/10.1093/eurheartj/ehae178")
                         source("leitlinien.de", "https://www.leitlinien.de/themen/hypertonie")
+                        source("AWMF 015-018", "https://register.awmf.org/de/leitlinien/detail/015-018")
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         NotADoctorLine()

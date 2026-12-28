@@ -77,7 +77,8 @@
 "guide.6" = "Vor dem Arzttermin sieben Tage lang so messen und alle Werte mitnehmen.";
 "guide.open" = "So messen Sie richtig";
 "guide.sources" = "Quellen";
-"guide.threshold" = "Zur Einordnung in den Leitlinien: Bei Messungen zu Hause gilt ein Mittel ab 135/85 mmHg als erhöht, in der Praxis ab 140/90. Welcher Wert für Sie richtig ist, legt Ihre Arztpraxis mit Ihnen fest.";
+"guide.threshold" = "Zur Einordnung in den europäischen Leitlinien: Bei Messungen zu Hause gilt ein Mittel ab 135/85 mmHg als erhöht, in der Praxis ab 140/90. Welcher Wert für Sie richtig ist, legt Ihre Arztpraxis mit Ihnen fest.";
+"guide.pregnancy" = "In der Schwangerschaft gelten niedrigere Grenzen: Rufen Sie schon ab 140/90 mmHg am selben Tag Ihre Arztpraxis an. Ab 160/110 mmHg holen Sie sofort ärztliche Hilfe.";
 "guide.title" = "So messen Sie richtig";
 "health.failed" = "Apple Health hat nicht geantwortet. Bitte versuchen Sie es noch einmal.";
 "health.footer" = "So kommen Werte an, die Ihr Messgerät über seine eigene App in Apple Health ablegt. Gilt für „Meine Werte“, nicht für weitere Personen. Übernommen wird das letzte Jahr.";
@@ -117,7 +118,7 @@
 "me.goal" = "Mein Ziel";
 "me.goal.add" = "Eintragen";
 "me.goal.none" = "Noch kein Ziel eingetragen";
-"me.goal.note" = "Beide Werte darunter, wie vom Arzt genannt";
+"me.goal.note" = "Beide Werte darunter, für Messungen zu Hause";
 "me.language" = "Sprache";
 "me.language.system" = "Wie das iPhone";
 "me.manage" = "Abo verwalten oder kündigen";
@@ -184,6 +185,7 @@
 "premium.name" = "Premium";
 "q.finish" = "Weiter";
 "q.target.both" = "Beide Werte unter";
+"q.target.home" = "Gemeint ist Ihr Ziel für Messungen zu Hause. Sprechen Sie es mit Ihrer Arztpraxis ab: Es liegt oft etwas niedriger als das für die Praxis.";
 "q.target.other" = "Anderer Wert";
 "q.target.other.sub" = "Sie tragen beide Zahlen selbst ein.";
 "q.target.sub" = "TensiNote vergleicht nur mit diesem Wert und deutet nichts.";
@@ -271,7 +273,9 @@
 "value.pulse" = "Puls";
 "value.pulse.unit" = "pro Minute";
 "value.top" = "Oben";
-"veryhigh.emergency" = "Sofort 112 bei Atemnot, starker Brustenge, Verwirrtheit, Lähmung, Seh- oder Sprechstörung.";
+"veryhigh.emergency" = "Sofort Notruf %@ bei Atemnot, starker Brustenge, Verwirrtheit, Lähmung, Seh- oder Sprechstörung.";
+"veryhigh.emergency.local" = "Sofort den örtlichen Notruf rufen bei Atemnot, starker Brustenge, Verwirrtheit, Lähmung, Seh- oder Sprechstörung.";
+"veryhigh.close" = "Gelesen, Hinweis schließen";
 "veryhigh.text" = "Bleiben Sie ruhig sitzen und messen Sie nach etwa 30 Minuten noch einmal. Ist der Wert dann nicht besser, rufen Sie Ihre Arztpraxis an. In der Schwangerschaft gleich ärztliche Hilfe holen.";
 "veryhigh.title" = "Sehr hoher Wert";
 "week.done.one" = "Nur eine fehlt: %1$@, %2$@.";
@@ -285,6 +289,8 @@
 "goal.short" = "Ziel unter %d";
 "goal.over" = "%d über Ziel";
 "goal.over.named" = "%1$@ %2$d über Ziel";
+"goal.practice" = "Ziele über 135/85 sind meist für Messungen in der Praxis gedacht. Zu Hause gilt ein Mittel ab 135/85 als erhöht. TensiNote speichert Ihr Ziel unverändert, vergleicht aber nicht damit. Fragen Sie in Ihrer Arztpraxis nach dem Ziel für zu Hause.";
+"goal.practice.today" = "Kein Vergleich: Ihr Ziel %@ liegt über der Grenze für zu Hause (135/85).";
 "next.today" = "Nächste Messung heute, %@";
 "next.today.evening" = "Nächste Messung heute Abend";
 "next.today.morning" = "Nächste Messung heute Morgen";
@@ -301,6 +307,7 @@
 "report.mark.text" = "Diese Messung ist nicht im Ziel.";
 "report.person" = "Name, Geburtsdatum";
 "report.person.note" = "Beides ist freiwillig, steht oben im PDF und wird auf diesem iPhone gespeichert. Es verlässt das iPhone nur, wenn Sie einen Bericht teilen oder das iPhone sichern. Ohne Angabe druckt TensiNote dort eine Linie zum Ausfüllen von Hand.";
+"report.practice" = "Das eingetragene Ziel liegt über 135/85, der Grenze für Messungen zu Hause. Die Werte sind deshalb nicht damit verglichen.";
 "report.today" = "heute";
 "week.inTarget" = "Im Ziel:";
 "week.hits" = "%1$d von %2$d";

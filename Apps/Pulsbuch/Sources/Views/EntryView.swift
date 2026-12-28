@@ -17,6 +17,7 @@ struct EntryView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
+    @Environment(VeryHighNotes.self) private var notes
 
     enum Field: Hashable { case systolic, diastolic, pulse, weight, note }
     /// Welche der drei Zahlen die Tasten gerade füllen.
@@ -194,9 +195,12 @@ struct EntryView: View {
         return T("entry.delete.confirm", existing.value.pressure, "\(when.weekdayDay), \(when.shown(date: .omitted, time: .shortened))")
     }
 
-    private var isVeryHigh: Bool {
-        guard numbersCheck == .ok, !isTyping, let s = Int(systolic), let d = Int(diastolic) else { return false }
-        return Insights.isVeryHigh(systolic: s, diastolic: d)
+    private var isVeryHigh: Bool { Self.showsVeryHigh(systolic: systolic, diastolic: diastolic) }
+
+    /// Der Hinweis hängt nur am oberen und unteren Wert. Ein halb getippter Puls nimmt ihn nicht weg.
+    static func showsVeryHigh(systolic: String, diastolic: String) -> Bool {
+        guard let value = entered(systolic: systolic, diastolic: diastolic) else { return false }
+        return Insights.isVeryHigh(systolic: value.systolic, diastolic: value.diastolic)
     }
 
     // MARK: Zahlen
@@ -217,7 +221,7 @@ struct EntryView: View {
             let room = geo.size.width - ScaleStroke.width - 8
             let column = nameColumn(sizes.digits, width: room)
             ZStack(alignment: .topLeading) {
-                ScaleStroke(mean: entered, part: Daypart(date: date), target: people.active.target, height: sizes.field,
+                ScaleStroke(mean: entered, part: Daypart(date: date), target: people.active.homeTarget, height: sizes.field,
                             progress: entered == nil ? 0 : 1)
                     .animation(.easeOut(duration: 0.3), value: entered)
                     .offset(x: geo.size.width - ScaleStroke.width, y: -ScaleStroke.headroom)
@@ -265,8 +269,10 @@ struct EntryView: View {
     }
 
     /// Diese eine Messung, sobald oberer und unterer Wert stehen und möglich sind.
-    private var entered: Average? {
-        guard Self.isComplete(systolic, field: .systolic), Self.isComplete(diastolic, field: .diastolic),
+    private var entered: Average? { Self.entered(systolic: systolic, diastolic: diastolic) }
+
+    static func entered(systolic: String, diastolic: String) -> Average? {
+        guard isComplete(systolic, field: .systolic), isComplete(diastolic, field: .diastolic),
               let s = Int(systolic), let d = Int(diastolic), Insights.check(systolic: s, diastolic: d, pulse: nil) == .ok else { return nil }
         return Average(systolic: s, diastolic: d)
     }
@@ -287,7 +293,7 @@ struct EntryView: View {
     /// Himbeere heißt überall dasselbe: Diese Zahl ist nicht im Ziel. Solange noch getippt wird oder ohne Ziel bleibt sie dunkel.
     private func color(_ field: Field) -> Color {
         if active == field && replaces { return Praxis.mute }
-        guard let target = people.active.target, let entered else { return Praxis.ink }
+        guard let target = people.active.homeTarget, let entered else { return Praxis.ink }
         let check = target.check(entered)
         let isOver = field == .systolic ? check.isUpperOver : (field == .diastolic && check.isLowerOver)
         return isOver ? Praxis.over : Praxis.ink
@@ -503,44 +509,32 @@ struct EntryView: View {
     private func save() {
         guard canSave, let s = Int(systolic), let d = Int(diastolic), case .success(let kilograms) = Insights.weight(weight) else { return }
         let p = Int(pulse) ?? 0
-        let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let saved: Reading
-        if let existing {
-            existing.systolic = s
-            existing.diastolic = d
-            existing.pulse = p
-            existing.weightKg = kilograms
-            existing.note = text
-            existing.tags = tags
-            if dateChosen {
-                existing.date = min(date, AppClock.now)
-                existing.utcOffset = TimeZone.current.secondsFromGMT(for: existing.date)
-            }
-            saved = existing
-        } else {
-            saved = Reading(date: dateChosen ? min(date, AppClock.now) : AppClock.now, systolic: s, diastolic: d, pulse: p, weightKg: kilograms,
-                            tags: tags, note: text, person: people.activeID)
-            context.insert(saved)
-        }
+        let draft = ReadingDraft(systolic: s, diastolic: d, pulse: p, weightKg: kilograms, tags: tags, note: note, date: dateChosen ? date : nil)
         // Nur Messungen der Hauptperson, die nicht selbst aus Apple Health stammen, gehen dorthin.
-        let exports = HealthSync.writes && saved.person == Person.mainID && saved.healthID.isEmpty
-        if exports, saved.exportID.isEmpty { saved.exportID = UUID().uuidString }
+        let owner = existing?.person ?? people.activeID
+        let exports = HealthSync.writes && owner == Person.mainID && (existing?.healthID ?? "").isEmpty
+        let saved: Reading
         do {
-            try context.save()
+            saved = try ReadingStore.save(draft, over: existing, person: owner, exports: exports, in: context)
         } catch {
-            context.rollback()
             saveFailed = true
             return
         }
         isDone = true
-        Haptics.success()
         if exports {
             let item = HealthSync.Export(id: saved.exportID, date: saved.date, systolic: s, diastolic: d, pulse: p)
             Task { await HealthSync.write(item) }
         }
         let all = ((try? context.fetch(FetchDescriptor<Reading>())) ?? []).filter { $0.person == people.activeID }.map(\.value)
-        Achievements.evaluate(readings: all, badges: badges)
-        core.notePositiveMoment()
+        // Vor dem Schließen: „Heute“ und die Frage nach einer Bewertung wissen dann schon von einem sehr hohen Wert.
+        notes.update(all, person: people.activeID)
+        if VeryHighNotes.isQuietDay(all, now: AppClock.now) {
+            Haptics.tick()
+        } else {
+            Haptics.success()
+            Achievements.evaluate(readings: all, badges: badges)
+            core.notePositiveMoment()
+        }
         onSaved()
         dismiss()
     }
@@ -549,11 +543,9 @@ struct EntryView: View {
         guard let existing, !isDone else { return }
         let healthID = existing.healthID
         let exportID = existing.exportID
-        context.delete(existing)
         do {
-            try context.save()
+            try ReadingStore.delete([existing], in: context)
         } catch {
-            context.rollback()
             saveFailed = true
             return
         }

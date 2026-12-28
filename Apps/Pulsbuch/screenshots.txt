@@ -4,7 +4,7 @@
 # -shotNow hält die Zeit der App fest (nur Testbau), -seedDemo und -shotEmpty ersetzen vorhandene Werte.
 light
 z0-heute-leer -shotStage 2 -shotEmpty YES -shotNow 2026-12-10T09:41:00
-z0-frage-ziel -shotStage 1
+z0-frage-ziel -shotStage 1 -shotGoal 140
 01-einstieg -shotStage 0
 02-heute -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00
 03-eintragen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T07:37:30 -shotOpen entry -shotEntry 134/84/69
@@ -17,7 +17,7 @@ z1-heute-nicht-im-ziel -shotStage 2 -seedDemo YES -shotNow 2026-12-09T07:45:00
 z6-heute-nach-erster-messung -shotStage 2 -seedDemo YES -shotNow 2026-12-10T07:38:18
 z7-eintragen-sehr-hoher-wert -shotStage 2 -seedDemo YES -shotNow 2026-12-10T07:37:30 -shotOpen entry -shotEntry 184/112/88
 z9-verlauf-tag -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotOpen day
-z12-heute-dritter-tag -shotStage 2 -seedDemo YES -shotNow 2026-12-05T09:41:00
+z8-heute-sehr-hoher-wert -shotStage 2 -seedDemo YES -shotVeryHigh YES -shotNow 2026-12-10T09:41:00
 z13-so-messen-sie-richtig -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotOpen guide
 # Größte Schrift
 09-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

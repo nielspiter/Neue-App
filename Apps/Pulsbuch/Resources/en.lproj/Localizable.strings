@@ -77,7 +77,8 @@
 "guide.6" = "Do this for seven days before your appointment and bring all readings.";
 "guide.open" = "How to measure correctly";
 "guide.sources" = "Sources";
-"guide.threshold" = "What the guidelines say: for home readings, an average of 135/85 mmHg or more counts as high, at the doctor’s 140/90 or more. Your doctor decides with you which value is right for you.";
+"guide.threshold" = "What the European guidelines say: for home readings, an average of 135/85 mmHg or more counts as raised, at the doctor’s 140/90 or more. Other limits may apply in your country. Your doctor decides with you which value is right for you.";
+"guide.pregnancy" = "Lower limits apply in pregnancy: from 140/90 mmHg, call your doctor the same day. From 160/110 mmHg, get medical help at once.";
 "guide.title" = "How to measure correctly";
 "health.failed" = "Apple Health did not respond. Please try again.";
 "health.footer" = "This brings in readings that your monitor’s own app saves to Apple Health. Applies to your own readings, not to other people you added. Covers the last year.";
@@ -117,7 +118,7 @@
 "me.goal" = "My target";
 "me.goal.add" = "Enter";
 "me.goal.none" = "No target entered yet";
-"me.goal.note" = "Both values below this, as given by your doctor";
+"me.goal.note" = "Both values below this, for readings at home";
 "me.language" = "Language";
 "me.language.system" = "Same as iPhone";
 "me.manage" = "Manage or cancel subscription";
@@ -184,6 +185,7 @@
 "premium.name" = "Premium";
 "q.finish" = "Continue";
 "q.target.both" = "Both values below";
+"q.target.home" = "This means your target for readings at home. Agree it with your doctor: it is often a little lower than the one used at the practice.";
 "q.target.other" = "Another value";
 "q.target.other.sub" = "You enter both numbers yourself.";
 "q.target.sub" = "TensiNote only compares with this value and interprets nothing.";
@@ -271,7 +273,9 @@
 "value.pulse" = "Pulse";
 "value.pulse.unit" = "per minute";
 "value.top" = "Upper";
-"veryhigh.emergency" = "Call 112 or your local emergency number at once for breathlessness, chest tightness, confusion, paralysis, or trouble seeing or speaking.";
+"veryhigh.emergency" = "Call %@ at once for breathlessness, chest tightness, confusion, paralysis, or trouble seeing or speaking.";
+"veryhigh.emergency.local" = "Call your local emergency number at once for breathlessness, chest tightness, confusion, paralysis, or trouble seeing or speaking.";
+"veryhigh.close" = "I have read this, close";
 "veryhigh.text" = "Stay seated and calm, and measure again after about 30 minutes. If it is no better, call your doctor. If you are pregnant, get medical help straight away.";
 "veryhigh.title" = "Very high reading";
 "week.done.one" = "Only one is missing: %1$@, %2$@.";
@@ -285,6 +289,8 @@
 "goal.short" = "Target below %d";
 "goal.over" = "%d above";
 "goal.over.named" = "%1$@ %2$d above target";
+"goal.practice" = "Targets above 135/85 are usually meant for readings at the doctor’s. At home, an average of 135/85 or more counts as raised. TensiNote keeps your target unchanged but does not compare against it. Ask your doctor for your target at home.";
+"goal.practice.today" = "No comparison: your target %@ is above the limit for home readings (135/85).";
 "next.today" = "Next reading today, %@";
 "next.today.evening" = "Next reading this evening";
 "next.today.morning" = "Next reading this morning";
@@ -301,6 +307,7 @@
 "report.mark.text" = "This reading is not in target.";
 "report.person" = "Name, date of birth";
 "report.person.note" = "Both are optional, appear at the top of the PDF and are saved on this iPhone. They leave it only when you share a report or back up the iPhone. If you leave them out, TensiNote prints a line there to fill in by hand.";
+"report.practice" = "The target entered is above 135/85, the limit for home readings. The readings are therefore not compared with it.";
 "report.today" = "today";
 "week.inTarget" = "In target:";
 "week.hits" = "%1$d of %2$d";

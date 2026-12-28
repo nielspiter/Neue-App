@@ -77,7 +77,8 @@
 "guide.6" = "Faites ainsi pendant sept jours avant la consultation et apportez toutes les valeurs.";
 "guide.open" = "Comment bien mesurer";
 "guide.sources" = "Sources";
-"guide.threshold" = "Ce que disent les recommandations : à domicile, une moyenne à partir de 135/85 mmHg est considérée comme élevée, au cabinet à partir de 140/90. Votre médecin fixe avec vous la valeur qui vous convient.";
+"guide.threshold" = "Ce que disent les recommandations européennes : à domicile, une moyenne à partir de 135/85 mmHg est considérée comme élevée, au cabinet à partir de 140/90. Votre médecin fixe avec vous la valeur qui vous convient.";
+"guide.pregnancy" = "Pendant la grossesse, les limites sont plus basses : dès 140/90 mmHg, appelez votre médecin le jour même. Dès 160/110 mmHg, demandez tout de suite une aide médicale.";
 "guide.title" = "Comment bien mesurer";
 "health.failed" = "Apple Health n’a pas répondu. Veuillez réessayer.";
 "health.footer" = "Récupère les valeurs que l’app de votre tensiomètre enregistre dans Apple Health. Concerne vos propres valeurs, pas les autres personnes. Couvre la dernière année.";
@@ -117,7 +118,7 @@
 "me.goal" = "Mon objectif";
 "me.goal.add" = "Saisir";
 "me.goal.none" = "Aucun objectif saisi";
-"me.goal.note" = "Les deux valeurs en dessous, selon votre médecin";
+"me.goal.note" = "Les deux valeurs en dessous, pour les mesures à domicile";
 "me.language" = "Langue";
 "me.language.system" = "Comme l’iPhone";
 "me.manage" = "Gérer ou résilier l’abonnement";
@@ -184,6 +185,7 @@
 "premium.name" = "Premium";
 "q.finish" = "Continuer";
 "q.target.both" = "Les deux valeurs sous";
+"q.target.home" = "Il s’agit de votre objectif pour les mesures à domicile. Convenez-en avec votre médecin : il est souvent un peu plus bas que celui du cabinet.";
 "q.target.other" = "Autre valeur";
 "q.target.other.sub" = "Vous saisissez vous-même les deux nombres.";
 "q.target.sub" = "TensiNote compare seulement avec cette valeur et n’interprète rien.";
@@ -271,7 +273,9 @@
 "value.pulse" = "Pouls";
 "value.pulse.unit" = "par minute";
 "value.top" = "Haut";
-"veryhigh.emergency" = "Appelez tout de suite le 112 en cas d’essoufflement, de forte oppression, de confusion, de paralysie ou de troubles de la vue ou de la parole.";
+"veryhigh.emergency" = "Appelez tout de suite le %@ en cas d’essoufflement, de forte oppression, de confusion, de paralysie ou de troubles de la vue ou de la parole.";
+"veryhigh.emergency.local" = "Appelez tout de suite le numéro d’urgence local en cas d’essoufflement, de forte oppression, de confusion, de paralysie ou de troubles de la vue ou de la parole.";
+"veryhigh.close" = "J’ai lu, fermer";
 "veryhigh.text" = "Restez assis au calme et mesurez de nouveau après environ 30 minutes. Si la valeur ne baisse pas, appelez votre médecin. En cas de grossesse, consultez sans attendre.";
 "veryhigh.title" = "Valeur très élevée";
 "week.done.one" = "Il n’en manque qu’une : %1$@, %2$@.";
@@ -285,6 +289,8 @@
 "goal.short" = "Objectif < %d";
 "goal.over" = "%d au-dessus";
 "goal.over.named" = "%1$@ %2$d au-dessus de l’objectif";
+"goal.practice" = "Les objectifs au-dessus de 135/85 sont le plus souvent prévus pour les mesures au cabinet. À domicile, une moyenne à partir de 135/85 est considérée comme élevée. TensiNote conserve votre objectif tel quel, mais ne compare pas avec lui. Demandez à votre médecin votre objectif à domicile.";
+"goal.practice.today" = "Pas de comparaison : votre objectif %@ dépasse la limite à domicile (135/85).";
 "next.today" = "Prochaine mesure aujourd’hui, %@";
 "next.today.evening" = "Prochaine mesure ce soir";
 "next.today.morning" = "Prochaine mesure ce matin";
@@ -301,6 +307,7 @@
 "report.mark.text" = "Cette mesure est hors objectif.";
 "report.person" = "Nom, date de naissance";
 "report.person.note" = "Ces deux informations sont facultatives, figurent en haut du PDF et sont enregistrées sur cet iPhone. Elles ne le quittent que si vous partagez un rapport ou sauvegardez l’iPhone. Sans elles, TensiNote imprime une ligne à remplir à la main.";
+"report.practice" = "L’objectif saisi dépasse 135/85, la limite pour les mesures à domicile. Les valeurs ne sont donc pas comparées avec lui.";
 "report.today" = "aujourd’hui";
 "week.inTarget" = "Dans l’objectif :";
 "week.hits" = "%1$d sur %2$d";

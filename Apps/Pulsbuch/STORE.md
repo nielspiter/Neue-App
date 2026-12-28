@@ -33,8 +33,8 @@ Die Startseite zeigt Ihre letzten Messungen auf einer Skala und für 7 Tage, wan
 BERICHT FÜR DEN ARZT – GRATIS
 Diagramm über 7 oder 30 Tage und ein PDF mit Zusammenfassung und allen Messungen für Ihren nächsten Termin. Dazu eine Tabelle (CSV).
 
-IHR ZIELBEREICH
-Hat Ihr Arzt Ihnen einen Zielbereich genannt, tragen Sie ihn ein. TensiNote vergleicht nur damit und deutet nichts.
+IHR ZIEL
+Hat Ihr Arzt Ihnen ein Ziel für Messungen zu Hause genannt, tragen Sie die beiden Obergrenzen ein, zum Beispiel unter 135/85. TensiNote vergleicht nur damit und deutet nichts.
 
 ERINNERUNGEN
 Morgens und abends zur gewählten Uhrzeit.
@@ -50,7 +50,7 @@ Diagramm über 90 Tage und die ganze Zeit, Vergleich mit dem Zeitraum davor und 
 
 8 Sprachen, in der App umschaltbar: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Wichtig: TensiNote misst keinen Blutdruck, stellt keine Diagnose und empfiehlt keine Behandlung. Besprechen Sie Ihre Werte mit Ihrem Arzt. Bei akuten Beschwerden rufen Sie 112 an.
+Wichtig: TensiNote misst keinen Blutdruck, stellt keine Diagnose und empfiehlt keine Behandlung. Besprechen Sie Ihre Werte mit Ihrem Arzt. Bei akuten Beschwerden rufen Sie den Notruf Ihres Landes, in der EU 112.
 
 ## English (GB/IE)
 
@@ -74,8 +74,8 @@ The home screen shows your latest readings on a scale and, for the last 7 days, 
 REPORT FOR YOUR DOCTOR – FREE
 A chart over 7 or 30 days and a PDF with a summary and every reading for your next appointment, plus a spreadsheet (CSV).
 
-YOUR TARGET RANGE
-If your doctor has given you a target range, enter it. TensiNote only compares against it and interprets nothing.
+YOUR TARGET
+If your doctor has given you a target for readings at home, enter its two upper limits, for example below 135/85. TensiNote only compares against them and interprets nothing.
 
 REMINDERS
 Morning and evening at the time you choose.
@@ -91,7 +91,7 @@ Charts over 90 days and all time, comparison with the period before, and several
 
 8 languages, switchable in the app.
 
-Important: TensiNote does not measure blood pressure, does not diagnose and does not recommend treatment. Discuss your readings with your doctor. For acute symptoms, call 112 or 999.
+Important: TensiNote does not measure blood pressure, does not diagnose and does not recommend treatment. Discuss your readings with your doctor. For acute symptoms, call your local emergency number (112 in the EU, 999 in the UK).
 
 ## Français
 
@@ -115,8 +115,8 @@ L’écran Aujourd’hui montre vos dernières mesures sur une échelle et, pour
 RAPPORT POUR LE MÉDECIN – GRATUIT
 Un graphique sur 7 ou 30 jours et un PDF avec un résumé et toutes vos mesures pour votre prochain rendez-vous, ainsi qu’un tableau (CSV).
 
-VOTRE PLAGE CIBLE
-Si votre médecin vous a indiqué une plage cible, saisissez-la. TensiNote se contente de comparer et n’interprète rien.
+VOTRE OBJECTIF
+Si votre médecin vous a indiqué un objectif pour les mesures à domicile, saisissez ses deux limites hautes, par exemple moins de 135/85. TensiNote se contente de comparer et n’interprète rien.
 
 RAPPELS
 Le matin et le soir, à l’heure de votre choix.
@@ -132,7 +132,7 @@ Graphique sur 90 jours et toute la durée, comparaison avec la période précéd
 
 8 langues au choix dans l’app : Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Important : TensiNote ne mesure pas la tension, ne pose aucun diagnostic et ne recommande aucun traitement. Parlez de vos valeurs avec votre médecin. En cas de symptômes aigus, appelez le 112.
+Important : TensiNote ne mesure pas la tension, ne pose aucun diagnostic et ne recommande aucun traitement. Parlez de vos valeurs avec votre médecin. En cas de symptômes aigus, appelez le numéro d’urgence de votre pays (112 dans l’UE).
 
 ## Español
 
@@ -156,8 +156,8 @@ La pantalla Hoy muestra sus últimas mediciones en una escala y, para los últim
 INFORME PARA EL MÉDICO – GRATIS
 Un gráfico de 7 o 30 días y un PDF con un resumen y todas sus mediciones para su próxima consulta, además de una tabla (CSV).
 
-SU RANGO OBJETIVO
-Si su médico le ha indicado un rango objetivo, introdúzcalo. TensiNote solo compara con él y no interpreta nada.
+SU OBJETIVO
+Si su médico le ha indicado un objetivo para las mediciones en casa, introduzca sus dos límites superiores, por ejemplo menos de 135/85. TensiNote solo compara con ellos y no interpreta nada.
 
 RECORDATORIOS
 Por la mañana y por la noche, a la hora que usted elija.
@@ -173,7 +173,7 @@ Gráfico de 90 días y de todo el tiempo, comparación con el periodo anterior y
 
 8 idiomas a elegir en la app: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Importante: TensiNote no mide la tensión, no diagnostica y no recomienda ningún tratamiento. Comente sus valores con su médico. Si tiene síntomas agudos, llame al 112.
+Importante: TensiNote no mide la tensión, no diagnostica y no recomienda ningún tratamiento. Comente sus valores con su médico. Si tiene síntomas agudos, llame al número de emergencias de su país (112 en la UE).
 
 ## Italiano
 
@@ -197,8 +197,8 @@ La schermata Oggi mostra le Sue ultime misurazioni su una scala e, per gli ultim
 RESOCONTO PER IL MEDICO – GRATIS
 Un grafico di 7 o 30 giorni e un PDF con riepilogo e tutte le misurazioni per la Sua prossima visita, più una tabella (CSV).
 
-IL SUO INTERVALLO OBIETTIVO
-Se il Suo medico Le ha indicato un intervallo obiettivo, lo inserisca. TensiNote si limita a confrontare e non interpreta nulla.
+IL SUO OBIETTIVO
+Se il Suo medico Le ha indicato un obiettivo per le misurazioni a casa, inserisca i due limiti superiori, per esempio sotto 135/85. TensiNote si limita a confrontare e non interpreta nulla.
 
 PROMEMORIA
 Al mattino e alla sera, all’ora che preferisce.
@@ -214,7 +214,7 @@ Grafico su 90 giorni e sull’intero periodo, confronto con il periodo precedent
 
 8 lingue, selezionabili nell’app: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Importante: TensiNote non misura la pressione, non fa diagnosi e non consiglia terapie. Parli dei Suoi valori con il Suo medico. In caso di sintomi acuti, chiami il 112.
+Importante: TensiNote non misura la pressione, non fa diagnosi e non consiglia terapie. Parli dei Suoi valori con il Suo medico. In caso di sintomi acuti, chiami il numero di emergenza del Suo Paese (112 nell’UE).
 
 ## Português (Portugal)
 
@@ -238,8 +238,8 @@ O ecrã Hoje mostra as suas últimas medições numa escala e, para os últimos 
 RELATÓRIO PARA O MÉDICO – GRÁTIS
 Um gráfico de 7 ou 30 dias e um PDF com um resumo e todas as medições para a sua próxima consulta, além de uma tabela (CSV).
 
-O SEU INTERVALO-ALVO
-Se o seu médico lhe indicou um intervalo-alvo, introduza-o. O TensiNote apenas compara com ele e não interpreta nada.
+O SEU OBJETIVO
+Se o seu médico lhe indicou um objetivo para medições em casa, introduza os dois limites superiores, por exemplo abaixo de 135/85. O TensiNote apenas compara com eles e não interpreta nada.
 
 LEMBRETES
 De manhã e à noite, à hora que escolher.
@@ -255,7 +255,7 @@ Gráfico de 90 dias e de todo o período, comparação com o período anterior e
 
 8 idiomas à escolha na app: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Importante: o TensiNote não mede a tensão, não faz diagnósticos e não recomenda tratamentos. Fale sobre os seus valores com o seu médico. Em caso de sintomas agudos, ligue para o 112.
+Importante: o TensiNote não mede a tensão, não faz diagnósticos e não recomenda tratamentos. Fale sobre os seus valores com o seu médico. Em caso de sintomas agudos, ligue para o número de emergência do seu país (112 na UE).
 
 ## Nederlands
 
@@ -279,8 +279,8 @@ Het scherm Vandaag toont uw laatste metingen op een schaal en voor de laatste 7 
 RAPPORT VOOR DE ARTS – GRATIS
 Een grafiek over 7 of 30 dagen en een PDF met een samenvatting en al uw metingen voor uw volgende afspraak, plus een tabel (CSV).
 
-UW STREEFBEREIK
-Heeft uw arts u een streefbereik gegeven, vul het dan in. TensiNote vergelijkt alleen daarmee en interpreteert niets.
+UW DOEL
+Heeft uw arts u een doel voor metingen thuis gegeven, vul dan de twee bovengrenzen in, bijvoorbeeld onder 135/85. TensiNote vergelijkt alleen daarmee en interpreteert niets.
 
 HERINNERINGEN
 ’s Ochtends en ’s avonds op het tijdstip dat u kiest.
@@ -296,7 +296,7 @@ Grafiek over 90 dagen en de hele periode, vergelijking met de periode ervoor en 
 
 8 talen, in de app te kiezen: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Belangrijk: TensiNote meet geen bloeddruk, stelt geen diagnose en raadt geen behandeling aan. Bespreek uw waarden met uw arts. Bel bij acute klachten 112.
+Belangrijk: TensiNote meet geen bloeddruk, stelt geen diagnose en raadt geen behandeling aan. Bespreek uw waarden met uw arts. Bel bij acute klachten het alarmnummer van uw land (112 in de EU).
 
 ## Polski
 
@@ -320,8 +320,8 @@ Ekran Dziś pokazuje ostatnie pomiary na skali oraz to, kiedy w ostatnich 7 dnia
 RAPORT DLA LEKARZA – BEZPŁATNIE
 Wykres z 7 lub 30 dni oraz PDF z podsumowaniem i wszystkimi pomiarami na najbliższą wizytę, a do tego tabela (CSV).
 
-ZAKRES DOCELOWY
-Jeśli lekarz podał zakres docelowy, można go wpisać. TensiNote jedynie porównuje z nim wyniki i niczego nie interpretuje.
+CEL
+Jeśli lekarz podał cel dla pomiarów w domu, można wpisać obie górne granice, na przykład poniżej 135/85. TensiNote jedynie porównuje z nimi wyniki i niczego nie interpretuje.
 
 PRZYPOMNIENIA
 Rano i wieczorem o wybranej godzinie.
@@ -337,4 +337,4 @@ Wykres z 90 dni i całego okresu, porównanie z poprzednim okresem i kilka osób
 
 8 języków do wyboru w aplikacji: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Ważne: TensiNote nie mierzy ciśnienia, nie stawia diagnozy i nie zaleca leczenia. Wyniki należy omówić z lekarzem. W razie nagłych dolegliwości należy zadzwonić pod numer 112.
+Ważne: TensiNote nie mierzy ciśnienia, nie stawia diagnozy i nie zaleca leczenia. Wyniki należy omówić z lekarzem. W razie nagłych dolegliwości należy zadzwonić pod numer alarmowy swojego kraju (112 w UE).

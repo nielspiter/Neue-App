@@ -14,7 +14,7 @@ struct DaySheet: View {
     init(day: Date) { self.day = day }
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
-    private var target: TargetRange? { people.active.target }
+    private var target: TargetRange? { people.active.homeTarget }
 
     private var readings: [Reading] {
         everyone.alive.filter { $0.person == people.activeID && Calendar.current.isDate($0.wallDate, inSameDayAs: day) }

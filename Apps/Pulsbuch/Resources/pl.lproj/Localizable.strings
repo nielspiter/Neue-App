@@ -77,7 +77,8 @@
 "guide.6" = "Robić tak przez siedem dni przed wizytą i zabrać wszystkie wyniki.";
 "guide.open" = "Jak mierzyć prawidłowo";
 "guide.sources" = "Źródła";
-"guide.threshold" = "Co mówią wytyczne: w pomiarach domowych średnia od 135/85 mmHg uchodzi za podwyższoną, w gabinecie od 140/90. Właściwą wartość ustala lekarz razem z pacjentem.";
+"guide.threshold" = "Co mówią europejskie wytyczne: w pomiarach domowych średnia od 135/85 mmHg uchodzi za podwyższoną, w gabinecie od 140/90. Właściwą wartość ustala lekarz razem z pacjentem.";
+"guide.pregnancy" = "W ciąży obowiązują niższe granice: już od 140/90 mmHg należy tego samego dnia zadzwonić do lekarza. Od 160/110 mmHg od razu szukać pomocy lekarskiej.";
 "guide.title" = "Jak mierzyć prawidłowo";
 "health.failed" = "Apple Health nie odpowiada. Proszę spróbować ponownie.";
 "health.footer" = "W ten sposób trafiają tu wyniki, które aplikacja ciśnieniomierza zapisuje w Apple Health. Dotyczy własnych wyników, nie innych osób. Obejmuje ostatni rok.";
@@ -117,7 +118,7 @@
 "me.goal" = "Mój cel";
 "me.goal.add" = "Wpisz";
 "me.goal.none" = "Nie wpisano jeszcze celu";
-"me.goal.note" = "Obie wartości poniżej, zgodnie z zaleceniem lekarza";
+"me.goal.note" = "Obie wartości poniżej, dla pomiarów w domu";
 "me.language" = "Język";
 "me.language.system" = "Jak w iPhonie";
 "me.manage" = "Zarządzaj subskrypcją lub ją anuluj";
@@ -184,6 +185,7 @@
 "premium.name" = "Premium";
 "q.finish" = "Dalej";
 "q.target.both" = "Obie wartości poniżej";
+"q.target.home" = "Chodzi o cel dla pomiarów w domu. Należy ustalić go z lekarzem: często jest nieco niższy niż cel dla gabinetu.";
 "q.target.other" = "Inna wartość";
 "q.target.other.sub" = "Obie liczby wpisujesz samodzielnie.";
 "q.target.sub" = "TensiNote tylko porównuje z tą wartością i niczego nie interpretuje.";
@@ -271,7 +273,9 @@
 "value.pulse" = "Tętno";
 "value.pulse.unit" = "na minutę";
 "value.top" = "Górne";
-"veryhigh.emergency" = "Od razu dzwonić pod 112 przy duszności, silnym ucisku w klatce, splątaniu, niedowładzie, zaburzeniach widzenia lub mowy.";
+"veryhigh.emergency" = "Od razu dzwonić pod %@ przy duszności, silnym ucisku w klatce, splątaniu, niedowładzie, zaburzeniach widzenia lub mowy.";
+"veryhigh.emergency.local" = "Od razu dzwonić pod lokalny numer alarmowy przy duszności, silnym ucisku w klatce, splątaniu, niedowładzie, zaburzeniach widzenia lub mowy.";
+"veryhigh.close" = "Przeczytane, zamknij";
 "veryhigh.text" = "Proszę spokojnie posiedzieć i zmierzyć ponownie po około 30 minutach. Jeśli wynik się nie poprawi, zadzwonić do lekarza. W ciąży od razu szukać pomocy lekarskiej.";
 "veryhigh.title" = "Bardzo wysoki wynik";
 "week.done.one" = "Brakuje tylko jednego: %1$@, %2$@.";
@@ -285,6 +289,8 @@
 "goal.short" = "Cel poniżej %d";
 "goal.over" = "%d powyżej";
 "goal.over.named" = "%1$@ %2$d powyżej celu";
+"goal.practice" = "Cele powyżej 135/85 dotyczą zwykle pomiarów w gabinecie. W domu średnia od 135/85 uchodzi za podwyższoną. TensiNote zachowuje cel bez zmian, ale z nim nie porównuje. O cel dla pomiarów w domu należy zapytać lekarza.";
+"goal.practice.today" = "Bez porównania: cel %@ przekracza granicę dla pomiarów w domu (135/85).";
 "next.today" = "Następny pomiar dziś, %@";
 "next.today.evening" = "Następny pomiar dziś wieczorem";
 "next.today.morning" = "Następny pomiar dziś rano";
@@ -301,6 +307,7 @@
 "report.mark.text" = "Ten pomiar jest poza celem.";
 "report.person" = "Imię, data urodzenia";
 "report.person.note" = "Obie dane są dobrowolne, widnieją u góry pliku PDF i są zapisywane na tym iPhonie. Opuszczają go tylko po udostępnieniu raportu lub przy tworzeniu kopii zapasowej iPhone’a. Bez nich TensiNote drukuje tam linię do wypełnienia odręcznie.";
+"report.practice" = "Wpisany cel przekracza 135/85, granicę dla pomiarów w domu. Dlatego wyników z nim nie porównano.";
 "report.today" = "dzisiaj";
 "week.inTarget" = "W celu:";
 "week.hits" = "%1$d z %2$d";

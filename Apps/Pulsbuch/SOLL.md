@@ -30,13 +30,15 @@ Blood Pressure Log (Custom Arts). Apple Health selbst speichert Werte, hat aber 
 - Heute: letzter Wert groß, 7-Tage-Mittel morgens und abends, Knopf „Wert eintragen“, nächste Erinnerung.
 - Verlauf: Liste nach Tagen, Filter Zeitraum (7/30/90/alles) und Stichwort, Mittel der Auswahl, bearbeiten, löschen.
 - Bericht: Diagramm 7/30/90 Tage (oberer/unterer Wert, Puls), Morgen/Abend-Mittel, Pulsdruck; PDF und CSV teilen (gratis).
-- Einordnung: ab Werk nur **eigener Zielbereich** (vom Arzt, vom Nutzer eingetragen; Vorgabe leer). Leitlinien-Farben
+- Einordnung: ab Werk nur das **eigene Ziel für Messungen zu Hause** als zwei Obergrenzen (vom Arzt, vom Nutzer eingetragen; Vorgabe leer).
+  Ein Ziel über 135/85 bleibt gespeichert, wird aber nicht verglichen; die App sagt, warum. Leitlinien-Farben
   (ESH 2023, mit Quelle) nur auf Wunsch, Satz „Orientierung, keine Diagnose“ (Frage an den Inhaber, bis dahin so).
-- Ich: Mess-Erinnerungen morgens/abends (lokale Mitteilungen), Apple Health schreiben (lesen später), Einheiten
-  (mmHg, kg/lb), Zielbereich, Export, Hinweis „misst nicht, ersetzt keinen Arzt“, Datenschutz, Abo verwalten.
+- Ich: Mess-Erinnerungen morgens/abends (lokale Mitteilungen), Apple Health lesen und schreiben, Einheiten
+  fest (mmHg, kg), Ziel, Export, Hinweis „misst nicht, ersetzt keinen Arzt“, Datenschutz, Abo verwalten.
 - Hinweis „misst nicht, ersetzt keinen Arzt“ sichtbar im Fragebogen und im PDF-Bericht. Bei sehr hohen Werten
   (oberer ≥ 180 oder unterer ≥ 110) nur, was zu tun ist, nach dem Patientenblatt der Nationalen VersorgungsLeitlinie
-  Hypertonie (leitlinien.de): ruhig bleiben, nach etwa 30 Minuten erneut messen, sonst Praxis, bei Warnzeichen 112.
+  Hypertonie (leitlinien.de): ruhig bleiben, nach etwa 30 Minuten erneut messen, sonst Praxis, bei Warnzeichen der Notruf nach dem Land des iPhones
+  (`EmergencyCall`), sonst „örtlicher Notruf“. Der Hinweis steht auf „Heute“, bis er geschlossen wird; an solchen Tagen keine Bewertungsfrage, keine Feier.
 
 ## 6. Vorsprung
 1. Keine Werbung, kein Konto, keine Cloud, keine Kaufaufforderung beim Start (Hauptkritik am Leitbild).

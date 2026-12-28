@@ -12,6 +12,7 @@ struct MeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(People.self) private var people
+    @Environment(VeryHighNotes.self) private var notes
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -175,8 +176,9 @@ struct MeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            if let target, !target.isForHome { PracticeGoalNote() }
             if target != nil || people.hasSeveral {
-                Text([people.hasSeveral ? T("me.target.person", people.active.title) : "", target == nil ? "" : T("me.goal.note")]
+                Text([people.hasSeveral ? T("me.target.person", people.active.title) : "", target?.isForHome == true ? T("me.goal.note") : ""]
                     .filter { !$0.isEmpty }.joined(separator: "\n"))
                     .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                     .fixedSize(horizontal: false, vertical: true)
@@ -383,8 +385,11 @@ struct MeView: View {
     }
 
     private func remove(_ person: Person) {
-        guard deleteReadings(readings.filter { $0.person == person.id }) else { return }
-        people.remove(person.id)
+        do {
+            try ReadingStore.remove(person, people: people, notes: notes, in: context)
+        } catch {
+            failure = T("me.delete.failed")
+        }
     }
 
     // MARK: Apple Health
@@ -442,9 +447,7 @@ struct MeView: View {
     }
 
     private func export() {
-        let groups = people.list.map { person in
-            Insights.ExportGroup(name: person.title, readings: readings.filter { $0.person == person.id }.map(\.value))
-        }
+        let groups = ReadingStore.exportGroups(people.list, readings: readings)
         do {
             table = SharedFile(url: try ShareFiles.write(Data(Insights.csv(groups).utf8), name: T("report.file.csv")))
         } catch {
@@ -452,38 +455,24 @@ struct MeView: View {
         }
     }
 
-    /// Löscht einzeln statt im Ganzen, damit offene Listen sofort stimmen. `false`, wenn es nicht geklappt hat.
-    private func deleteReadings(_ items: [Reading]) -> Bool {
-        for item in items { context.delete(item) }
-        do {
-            try context.save()
-            return true
-        } catch {
-            context.rollback()
-            failure = T("me.delete.failed")
-            return false
-        }
-    }
-
     /// Alles, was TensiNote auf diesem iPhone gespeichert hat: Messungen, Personen, Ziele, Erinnerungen, Abzeichen, Schalter,
-    /// Berichte und die Antworten vom Anfang. Danach beginnt die App wie neu.
+    /// Berichte, die gewählte Sprache und die Antworten vom Anfang. Danach beginnt die App wie neu.
     private func deleteEverything() {
-        guard deleteReadings(readings) else { return }
+        do {
+            try ReadingStore.eraseEverything(people: people, badges: badges, notes: notes, in: context)
+        } catch {
+            failure = T("me.delete.failed")
+            return
+        }
         // Vor dem Schließen gemerkt: Danach gibt es diese Seite nicht mehr.
         let services = core
         ReminderScheduler.cancelAll()
-        UserDefaults.standard.removeObject(forKey: ReminderPlan.key)
-        HealthSync.reset()
-        ShareFiles.clear()
-        people.reset()
-        badges.reset()
-        WeekMilestone.reset()
-        UserDefaults.standard.removeObject(forKey: GoalQuestionView.askedKey)
         dismiss()
         // Erst das Blatt schließen, dann zurück zur Begrüßung.
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 500_000_000)
             services.resetOnboarding()
+            ReadingStore.eraseStart()
         }
     }
 
@@ -651,7 +640,7 @@ private struct PersonCard: View {
     private var figure: some View {
         if let last {
             SpanNumbers(mean: Average(systolic: last.systolic, diastolic: last.diastolic), size: 60, height: Self.height, width: 16, gap: 18,
-                        unit: unit, part: last.daypart, target: person.target)
+                        unit: unit, part: last.daypart, target: person.homeTarget)
         } else {
             GhostBar(width: 16, height: Self.height)
         }
@@ -707,7 +696,12 @@ struct TargetEditor: View {
                     if on {
                         Stepper(value: $upper, in: Self.uppers, step: 5) { limit(upper, T("value.top"), spoken: T("target.sys", upper)) }
                         Stepper(value: $lower, in: Self.lowers(upper), step: 5) { limit(lower, T("value.bottom"), spoken: T("target.dia", lower)) }
+                        if !TargetRange(systolicBelow: upper, diastolicBelow: lower).isForHome { PracticeGoalNote() }
                     }
+                } header: {
+                    Text(T("q.target.home")).font(Praxis.text(17)).foregroundStyle(Praxis.ink).textCase(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 8)
                 } footer: { Text(T("target.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
             }
             .font(Praxis.text(17))

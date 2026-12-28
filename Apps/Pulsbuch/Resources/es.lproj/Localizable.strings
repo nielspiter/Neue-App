@@ -77,7 +77,8 @@
 "guide.6" = "Hágalo así durante siete días antes de la consulta y lleve todos los valores.";
 "guide.open" = "Cómo medir correctamente";
 "guide.sources" = "Fuentes";
-"guide.threshold" = "Lo que dicen las guías: en casa, una media desde 135/85 mmHg se considera alta; en la consulta, desde 140/90. Su médico decide con usted qué valor es el adecuado.";
+"guide.threshold" = "Lo que dicen las guías europeas: en casa, una media desde 135/85 mmHg se considera alta; en la consulta, desde 140/90. Su médico decide con usted qué valor es el adecuado.";
+"guide.pregnancy" = "En el embarazo los límites son más bajos: desde 140/90 mmHg, llame a su médico el mismo día. Desde 160/110 mmHg, busque ayuda médica de inmediato.";
 "guide.title" = "Cómo medir correctamente";
 "health.failed" = "Apple Health no ha respondido. Inténtelo de nuevo.";
 "health.footer" = "Así llegan los valores que la app de su tensiómetro guarda en Apple Health. Vale para sus propios valores, no para otras personas. Abarca el último año.";
@@ -117,7 +118,7 @@
 "me.goal" = "Mi objetivo";
 "me.goal.add" = "Anotar";
 "me.goal.none" = "Aún no ha anotado un objetivo";
-"me.goal.note" = "Ambos valores por debajo, según indicó su médico";
+"me.goal.note" = "Ambos valores por debajo, para mediciones en casa";
 "me.language" = "Idioma";
 "me.language.system" = "Igual que el iPhone";
 "me.manage" = "Gestionar o cancelar la suscripción";
@@ -184,6 +185,7 @@
 "premium.name" = "Premium";
 "q.finish" = "Continuar";
 "q.target.both" = "Ambos valores por debajo de";
+"q.target.home" = "Se trata de su objetivo para las mediciones en casa. Acuérdelo con su médico: suele ser algo más bajo que el de la consulta.";
 "q.target.other" = "Otro valor";
 "q.target.other.sub" = "Usted introduce las dos cifras.";
 "q.target.sub" = "TensiNote solo compara con ese valor y no interpreta nada.";
@@ -271,7 +273,9 @@
 "value.pulse" = "Pulso";
 "value.pulse.unit" = "por minuto";
 "value.top" = "Alta";
-"veryhigh.emergency" = "Llame enseguida al 112 si tiene falta de aire, opresión fuerte en el pecho, confusión, parálisis o problemas para ver o hablar.";
+"veryhigh.emergency" = "Llame enseguida al %@ si tiene falta de aire, opresión fuerte en el pecho, confusión, parálisis o problemas para ver o hablar.";
+"veryhigh.emergency.local" = "Llame enseguida al número de emergencias local si tiene falta de aire, opresión fuerte en el pecho, confusión, parálisis o problemas para ver o hablar.";
+"veryhigh.close" = "Leído, cerrar el aviso";
 "veryhigh.text" = "Quédese sentado y tranquilo y vuelva a medir al cabo de unos 30 minutos. Si no mejora, llame a su médico. En el embarazo, busque ayuda médica enseguida.";
 "veryhigh.title" = "Valor muy alto";
 "week.done.one" = "Solo falta una: %1$@, %2$@.";
@@ -285,6 +289,8 @@
 "goal.short" = "Objetivo < %d";
 "goal.over" = "%d por encima";
 "goal.over.named" = "%1$@ %2$d por encima del objetivo";
+"goal.practice" = "Los objetivos por encima de 135/85 suelen estar pensados para la consulta. En casa, una media desde 135/85 se considera alta. TensiNote guarda su objetivo sin cambios, pero no compara con él. Pregunte a su médico por su objetivo en casa.";
+"goal.practice.today" = "Sin comparación: su objetivo %@ supera el límite para casa (135/85).";
 "next.today" = "Próxima medición hoy, %@";
 "next.today.evening" = "Próxima medición esta noche";
 "next.today.morning" = "Próxima medición esta mañana";
@@ -301,6 +307,7 @@
 "report.mark.text" = "Esta medición está fuera del objetivo.";
 "report.person" = "Nombre, fecha de nacimiento";
 "report.person.note" = "Ambos datos son opcionales, aparecen al principio del PDF y se guardan en este iPhone. Solo salen de él si usted comparte un informe o hace una copia de seguridad del iPhone. Si los deja en blanco, TensiNote imprime una línea para rellenarla a mano.";
+"report.practice" = "El objetivo anotado supera 135/85, el límite para mediciones en casa. Por eso los valores no se comparan con él.";
 "report.today" = "hoy";
 "week.inTarget" = "Dentro del objetivo:";
 "week.hits" = "%1$d de %2$d";

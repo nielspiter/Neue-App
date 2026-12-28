@@ -5,6 +5,9 @@ import PhotoCore
 enum DoctorReport {
     static func pdf(readings: [ReadingValue], period: Period, target: TargetRange?, name: String, born: Date? = nil,
                     now: Date = AppClock.now) -> Data {
+        let entered = target
+        // Ein Ziel über der Grenze für zu Hause steht im Kopf, verglichen wird damit nicht.
+        let target = entered.flatMap { $0.isForHome ? $0 : nil }
         let selected = Insights.within(readings, days: period.days, now: now).sorted { $0.date < $1.date }
         let days = Insights.chartDays(selected, period: period, now: now)
         var blocks: [ReportBlock] = []
@@ -13,7 +16,8 @@ enum DoctorReport {
         if selected.isEmpty {
             blocks.append(.keyValues([(T("report.avg.every"), T("report.empty"))]))
         } else {
-            blocks.append(.drawing(height: 98, draw: { ReportHead.means(selected, target: target, in: $0) }))
+            blocks.append(.drawing(height: 98, draw: { ReportHead.means(selected, target: target, entered: entered, in: $0) }))
+            if entered != nil, target == nil { blocks.append(.note(T("report.practice"))) }
             blocks.append(.heading(T("report.chart.title")))
             let chart = ReportChart(readings: selected, first: days.first, count: days.count, target: target)
             blocks.append(.drawing(height: chart.height, draw: { chart.draw(in: $0) }))
@@ -51,9 +55,9 @@ enum DoctorReport {
         // Aus den gezeigten Zahlen, damit „oben minus unten“ nachzurechnen ist.
         let shown = all.shown(target)
         rows.append((T("report.pp"), "\(shown.systolic - shown.diastolic) mmHg"))
-        if let target, let share = Insights.shareInTarget(readings, target: target) {
+        if let target {
             let hits = Insights.countInTarget(readings, target: target)
-            let percent = share.formatted(.percent.precision(.fractionLength(0)).locale(LanguageChoice.locale))
+            let percent = Insights.percent(hits, of: readings.count).formatted(.percent.locale(LanguageChoice.locale))
             rows.append((T("report.inTarget"), T("report.inTarget.value", hits, readings.count, percent)))
             if hits < readings.count { rows.append((T("report.mark", missedMark), T("report.mark.text"))) }
         }
@@ -184,15 +188,15 @@ enum ReportHead {
         }
     }
 
-    static func means(_ readings: [ReadingValue], target: TargetRange?, in rect: CGRect) {
+    static func means(_ readings: [ReadingValue], target: TargetRange?, entered: TargetRange?, in rect: CGRect) {
         for (index, part) in [Daypart.morning, .evening].enumerated() {
             column(part, readings, target: target, x: rect.minX + CGFloat(index) * 185, y: rect.minY)
         }
         let x = rect.minX + 370
         let room = rect.maxX - x
         Ink.text(T("report.target"), x: x, baseline: rect.minY + 9, size: 10, weight: .semibold, room: room)
-        guard let target else { return Ink.text(T("report.target.none"), x: x, baseline: rect.minY + 41, size: 12, room: room) }
-        Ink.text(target.text, x: x, baseline: rect.minY + 41, size: 20, room: room)
+        guard let entered else { return Ink.text(T("report.target.none"), x: x, baseline: rect.minY + 41, size: 12, room: room) }
+        Ink.text(entered.text, x: x, baseline: rect.minY + 41, size: 20, room: room)
         Ink.text("mmHg", x: x, baseline: rect.minY + 66, size: 9, color: Ink.gray)
     }
 

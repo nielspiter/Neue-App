@@ -20,7 +20,7 @@ struct HistoryView: View {
         var id: Date { day }
     }
 
-    private var target: TargetRange? { people.active.target }
+    private var target: TargetRange? { people.active.homeTarget }
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
     private var isFiltered: Bool { daypart != nil || tag != nil }
 

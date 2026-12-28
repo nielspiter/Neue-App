@@ -123,6 +123,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   CI 51368049361 (Stand 09825ee0, Umbenennung) zweimal ohne Mac abgebrochen (Job wartete ~40 Min, kein Runner; viele Läufe anderer
   Zweige in der Warteschlange, evtl. Actions-Rahmen erschöpft). Änderung betrifft nur Texte/Name/Symbol; beim nächsten Wecken einmal neu starten.
 
+- 28.12. (Zugang 1, Bau nach der Nachprüfung vom 27.12.): N1 bis N3 und K1 bis K11 umgesetzt, neue Tests in `Tests/SicherheitTests.swift`.
+  Neu: `EmergencyCall`, `VeryHighNotes`, `ReadingStore`. Bericht: `koordination/pruefung-apps/ergebnis/Pulsbuch-1.md` (cznay1).
+
 ## Nächster Schritt (Stand 23.12.)
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, Antworten in `koordination/projektseite/antworten/`
    abholen, dann UEBERGABE.md, VERLAUF.md und `koordination/projektseite/projekte/blutdruck.json` (cznay1) nachziehen und pushen.

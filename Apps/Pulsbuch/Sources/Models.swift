@@ -42,7 +42,11 @@ final class Reading {
 
     static func wall(_ date: Date, offset: Int?, zone: TimeZone = .current) -> Date {
         guard let offset else { return date }
-        return date.addingTimeInterval(TimeInterval(offset - zone.secondsFromGMT(for: date)))
+        // Die Uhrzeit dort, gelesen auf der Uhr hier. Es zählt, wie die Uhr hier zu DIESER Uhrzeit steht, nicht zum Augenblick der Messung:
+        // Dazwischen kann die Zeitumstellung liegen.
+        let there = date.addingTimeInterval(TimeInterval(offset))
+        let near = there.addingTimeInterval(-TimeInterval(zone.secondsFromGMT(for: date)))
+        return there.addingTimeInterval(-TimeInterval(zone.secondsFromGMT(for: near)))
     }
 
     var tags: Set<ReadingTag> {
@@ -51,7 +55,8 @@ final class Reading {
     }
 
     var value: ReadingValue {
-        ReadingValue(date: wallDate, systolic: systolic, diastolic: diastolic, pulse: pulse, weightKg: weightKg, tags: tags, note: note)
+        ReadingValue(date: wallDate, systolic: systolic, diastolic: diastolic, pulse: pulse, weightKg: weightKg, tags: tags, note: note,
+                     moment: date)
     }
 }
 
@@ -70,7 +75,10 @@ struct ReadingValue: Equatable, Sendable {
     var weightKg: Double? = nil
     var tags: Set<ReadingTag> = []
     var note: String = ""
+    /// Der echte Zeitpunkt, wenn `date` die Uhrzeit am Ort der Messung ist.
+    var moment: Date? = nil
 
+    var instant: Date { moment ?? date }
     var daypart: Daypart { Daypart(date: date) }
     /// „132/84“
     var pressure: String { "\(systolic)/\(diastolic)" }

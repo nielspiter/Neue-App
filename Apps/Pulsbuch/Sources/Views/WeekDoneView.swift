@@ -16,7 +16,7 @@ struct WeekDoneView: View {
     @State private var isComplete = false
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
-    private var target: TargetRange? { people.active.target }
+    private var target: TargetRange? { people.active.homeTarget }
 
     var body: some View {
         let columns = Insights.weekColumns(readings, now: lastDay)

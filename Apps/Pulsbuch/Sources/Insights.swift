@@ -70,7 +70,15 @@ struct TargetRange: Equatable, Codable, Sendable {
 
     func contains(_ reading: ReadingValue) -> Bool { check(systolic: reading.systolic, diastolic: reading.diastolic).isUnder }
 
-    var text: String { T("target.below", "\(systolicBelow)/\(diastolicBelow)") }
+    var text: String { T("target.below", numbers) }
+    /// „140/90“
+    var numbers: String { "\(systolicBelow)/\(diastolicBelow)" }
+
+    /// Ab 135/85 gilt ein Mittel zu Hause als erhöht (`guide.threshold`). Höher darf ein Ziel für zu Hause nicht liegen, sonst stünde
+    /// „Im Ziel“ an Werten, die die eigene Anleitung erhöht nennt.
+    static let homeLimit = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+    /// `false`: Das Ziel ist wohl für die Praxis gedacht (z. B. „unter 140/90“). Es bleibt gespeichert, wird aber nicht verglichen.
+    var isForHome: Bool { systolicBelow <= Self.homeLimit.systolicBelow && diastolicBelow <= Self.homeLimit.diastolicBelow }
 
     /// Frühere Ablage aus der Zeit vor mehreren Personen; wird beim ersten Start übernommen.
     static let legacyKey = "pulsbuch.target"
@@ -233,21 +241,23 @@ enum Insights {
     }
 
     static func newestSitting(_ readings: [ReadingValue], calendar: Calendar = .current) -> Sitting? {
-        guard let last = readings.max(by: { $0.date < $1.date }) else { return nil }
+        // Nach einem Flug nach Westen steht die neueste Messung auf der Uhr vor der davor: Es zählt der echte Zeitpunkt.
+        guard let last = readings.max(by: { $0.instant < $1.instant }) else { return nil }
         let same = readings.filter { $0.daypart == last.daypart && calendar.isDate($0.date, inSameDayAs: last.date) }
         guard let mean = average(same) else { return nil }
-        return Sitting(part: last.daypart, readings: same.sorted { $0.date < $1.date }, mean: mean, date: last.date)
+        return Sitting(part: last.daypart, readings: same.sorted { $0.instant < $1.instant }, mean: mean, date: last.date)
     }
 
     /// So lange nach einem sehr hohen Wert gilt eine weitere Messung noch nicht als die Wiederholung nach etwa 30 Minuten.
     static let repeatAfter: TimeInterval = 20 * 60
 
-    /// Der Hinweis bei sehr hohem Wert prüft jede einzelne Messung, nie das Mittel. Er bleibt, bis nach der Ruhezeit ein Wert darunter
-    /// eingetragen ist: Eine zweite Messung gleich danach nimmt ihn nicht weg. Das Ergebnis ist die Messung, um die es geht.
+    /// Ein sehr hoher Wert, auf den noch keine Wiederholung nach der Ruhezeit folgte. Geprüft wird jede einzelne Messung, nie das Mittel;
+    /// eine zweite gleich danach ändert nichts. Solange gibt es kein Urteil „Im Ziel“ und keine Pause von einer Minute. Wie lange der
+    /// Hinweis selbst steht, regelt `VeryHighNotes`: bis er geschlossen wird.
     static func veryHigh(_ readings: [ReadingValue], now: Date = AppClock.now) -> ReadingValue? {
-        guard let last = readings.map(\.date).max(), now.timeIntervalSince(last) < 24 * 3600 else { return nil }
-        return readings.filter { last.timeIntervalSince($0.date) < repeatAfter && isVeryHigh(systolic: $0.systolic, diastolic: $0.diastolic) }
-            .max { $0.date < $1.date }
+        guard let last = readings.map(\.instant).max(), now.timeIntervalSince(last) < 24 * 3600 else { return nil }
+        return readings.filter { last.timeIntervalSince($0.instant) < repeatAfter && isVeryHigh(systolic: $0.systolic, diastolic: $0.diastolic) }
+            .max { $0.instant < $1.instant }
     }
 
     /// Fehlt hier eine Messung, die noch kommen kann? Sonst wurde sie ausgelassen.
@@ -418,6 +428,13 @@ enum Insights {
     static func shareInTarget(_ readings: [ReadingValue], target: TargetRange?) -> Double? {
         guard let target, !readings.isEmpty else { return nil }
         return Double(countInTarget(readings, target: target)) / Double(readings.count)
+    }
+
+    /// Anteil in ganzen Prozent. 100 heißt alle und 0 heißt keine: 249 von 250 sind 99.
+    static func percent(_ hits: Int, of count: Int) -> Int {
+        guard count > 0, hits > 0 else { return 0 }
+        guard hits < count else { return 100 }
+        return min(max(Int((Double(hits) / Double(count) * 100).rounded()), 1), 99)
     }
 
     /// Stichworte, Gewicht und Notiz in einer Zeile.

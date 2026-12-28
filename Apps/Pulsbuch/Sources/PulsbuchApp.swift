@@ -7,6 +7,7 @@ struct PulsbuchApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     @State private var people = People()
+    @State private var notes = VeryHighNotes()
     @AppStorage(LanguageChoice.storageKey) private var language = ""
 
     init() {
@@ -35,6 +36,7 @@ struct PulsbuchApp: App {
             .environment(core)
             .environment(badges)
             .environment(people)
+            .environment(notes)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, LanguageChoice.locale)
             .environment(\.onboardingHero, AnyView(WelcomeHero()))
@@ -51,10 +53,11 @@ struct PulsbuchApp: App {
     }
 }
 
-/// Abzeichen auswerten (leise, ohne Druck).
+/// Abzeichen auswerten (leise, ohne Druck). An einem Tag mit sehr hohem Wert wird nichts gefeiert.
 @MainActor
 enum Achievements {
-    static func evaluate(readings: [ReadingValue], badges: BadgeStore, sharedReport: Bool = false) {
+    static func evaluate(readings: [ReadingValue], badges: BadgeStore, sharedReport: Bool = false, now: Date = AppClock.now) {
+        guard !VeryHighNotes.isQuietDay(readings, now: now) else { return }
         badges.evaluate("first", when: !readings.isEmpty)
         if sharedReport { badges.evaluate("report", when: true) }
     }

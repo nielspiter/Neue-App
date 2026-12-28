@@ -19,7 +19,7 @@ struct ReportView: View {
     @State private var showsComparison = false
     @State private var showsOffer = false
 
-    private var target: TargetRange? { people.active.target }
+    private var target: TargetRange? { people.active.homeTarget }
     private var isLocked: Bool { period.needsPremiumForChart && !core.purchases.hasAccess }
 
     var body: some View {

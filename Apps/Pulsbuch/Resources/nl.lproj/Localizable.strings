@@ -77,7 +77,8 @@
 "guide.6" = "Doe dit zeven dagen vóór uw afspraak en neem alle waarden mee.";
 "guide.open" = "Zo meet u goed";
 "guide.sources" = "Bronnen";
-"guide.threshold" = "Wat de richtlijnen zeggen: thuis geldt een gemiddelde vanaf 135/85 mmHg als verhoogd, bij de arts vanaf 140/90. Uw arts bepaalt samen met u welke waarde voor u goed is.";
+"guide.threshold" = "Wat de Europese richtlijnen zeggen: thuis geldt een gemiddelde vanaf 135/85 mmHg als verhoogd, bij de arts vanaf 140/90. Uw arts bepaalt samen met u welke waarde voor u goed is.";
+"guide.pregnancy" = "Tijdens de zwangerschap gelden lagere grenzen: bel vanaf 140/90 mmHg dezelfde dag uw arts. Zoek vanaf 160/110 mmHg meteen medische hulp.";
 "guide.title" = "Zo meet u goed";
 "health.failed" = "Apple Health reageerde niet. Probeer het opnieuw.";
 "health.footer" = "Zo komen waarden binnen die de app van uw meter in Apple Health opslaat. Geldt voor uw eigen waarden, niet voor andere personen. Omvat het afgelopen jaar.";
@@ -117,7 +118,7 @@
 "me.goal" = "Mijn doel";
 "me.goal.add" = "Invoeren";
 "me.goal.none" = "Nog geen doel ingevoerd";
-"me.goal.note" = "Beide waarden eronder, zoals uw arts heeft genoemd";
+"me.goal.note" = "Beide waarden eronder, voor metingen thuis";
 "me.language" = "Taal";
 "me.language.system" = "Zoals de iPhone";
 "me.manage" = "Abonnement beheren of opzeggen";
@@ -184,6 +185,7 @@
 "premium.name" = "Premium";
 "q.finish" = "Verder";
 "q.target.both" = "Beide waarden onder";
+"q.target.home" = "Bedoeld is uw doel voor metingen thuis. Spreek het af met uw arts: het ligt vaak iets lager dan het doel in de praktijk.";
 "q.target.other" = "Andere waarde";
 "q.target.other.sub" = "U voert beide getallen zelf in.";
 "q.target.sub" = "TensiNote vergelijkt alleen met deze waarde en interpreteert niets.";
@@ -271,7 +273,9 @@
 "value.pulse" = "Pols";
 "value.pulse.unit" = "per minuut";
 "value.top" = "Boven";
-"veryhigh.emergency" = "Bel meteen 112 bij benauwdheid, een zwaar drukkend gevoel op de borst, verwardheid, verlamming of problemen met zien of praten.";
+"veryhigh.emergency" = "Bel meteen %@ bij benauwdheid, een zwaar drukkend gevoel op de borst, verwardheid, verlamming of problemen met zien of praten.";
+"veryhigh.emergency.local" = "Bel meteen het lokale alarmnummer bij benauwdheid, een zwaar drukkend gevoel op de borst, verwardheid, verlamming of problemen met zien of praten.";
+"veryhigh.close" = "Gelezen, melding sluiten";
 "veryhigh.text" = "Blijf rustig zitten en meet na ongeveer 30 minuten opnieuw. Is de waarde niet beter, bel dan uw arts. Bent u zwanger, zoek dan meteen medische hulp.";
 "veryhigh.title" = "Zeer hoge waarde";
 "week.done.one" = "Er ontbreekt er maar één: %1$@, %2$@.";
@@ -285,6 +289,8 @@
 "goal.short" = "Doel onder %d";
 "goal.over" = "%d erboven";
 "goal.over.named" = "%1$@ %2$d boven doel";
+"goal.practice" = "Doelen boven 135/85 zijn meestal bedoeld voor metingen in de praktijk. Thuis geldt een gemiddelde vanaf 135/85 als verhoogd. TensiNote bewaart uw doel ongewijzigd, maar vergelijkt er niet mee. Vraag uw arts naar uw doel voor thuis.";
+"goal.practice.today" = "Geen vergelijking: uw doel %@ ligt boven de grens voor thuis (135/85).";
 "next.today" = "Volgende meting vandaag, %@";
 "next.today.evening" = "Volgende meting vanavond";
 "next.today.morning" = "Volgende meting vanochtend";
@@ -301,6 +307,7 @@
 "report.mark.text" = "Deze meting valt buiten het doel.";
 "report.person" = "Naam, geboortedatum";
 "report.person.note" = "Beide zijn optioneel, staan boven aan de pdf en worden op deze iPhone bewaard. Ze verlaten de iPhone alleen als u een rapport deelt of een reservekopie maakt. Vult u niets in, dan drukt TensiNote daar een lijn af om met de hand in te vullen.";
+"report.practice" = "Het ingevoerde doel ligt boven 135/85, de grens voor metingen thuis. De waarden zijn er daarom niet mee vergeleken.";
 "report.today" = "vandaag";
 "week.inTarget" = "Binnen doel:";
 "week.hits" = "%1$d van %2$d";

@@ -14,6 +14,12 @@ struct Person: Codable, Equatable, Identifiable, Sendable {
     var isMain: Bool { id == Self.mainID }
     var title: String { name.isEmpty ? T("people.me") : name }
 
+    /// Womit Messungen verglichen werden. `nil` ohne Ziel und bei einem Ziel über der Grenze für zu Hause: Dann stehen nur die Werte da,
+    /// und die App sagt, warum. Jede Ansicht vergleicht hiermit; `target` ist nur, was eingetragen wurde.
+    var homeTarget: TargetRange? { target.flatMap { $0.isForHome ? $0 : nil } }
+    /// Das eingetragene Ziel, wenn es nicht verglichen wird.
+    var practiceTarget: TargetRange? { target.flatMap { $0.isForHome ? nil : $0 } }
+
     var birthDate: Date? { born.flatMap { AppClock.parse($0 + "T12:00:00") } }
 
     static func born(_ date: Date) -> String {

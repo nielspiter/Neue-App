@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(People.self) private var people
+    @Environment(VeryHighNotes.self) private var notes
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -37,6 +38,14 @@ struct RootView: View {
 
     /// Messungen der angezeigten Person, neueste zuerst.
     private var readings: [Reading] { everyone.alive.filter { $0.person == people.activeID } }
+
+    /// Sehr hohe Werte aller Personen mit ihrem Zeitpunkt.
+    private var high: [ReadingValue] {
+        everyone.alive.filter { Insights.isVeryHigh(systolic: $0.systolic, diastolic: $0.diastolic) }.map(\.value)
+    }
+
+    /// Heute ein sehr hoher Wert oder noch ein offener Hinweis, egal bei wem: keine Feier, keine Frage nach einer Bewertung.
+    private var isQuiet: Bool { notes.hasOpen || VeryHighNotes.isQuietDay(high, now: AppClock.now) }
 
     /// Neunzig Tage; für automatische Bildschirmfotos auch `-shotPeriod month`.
     private static var offerPeriod: Period {
@@ -79,14 +88,22 @@ struct RootView: View {
         }
         .sheet(isPresented: $showsGuide) { MeasuringGuideView() }
         .onAppear(perform: start)
+        .onChange(of: high) { _, _ in updateNotes() }
         .task { await importFromHealth() }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
+            updateNotes()
             Task { await importFromHealth() }
             // Mitteilungen inzwischen in den iPhone-Einstellungen erlaubt: Erinnerungen nachholen.
             ReminderScheduler.apply(ask: false)
         }
-        .reviewPrompt(core: core, isBusy: cover != nil)
+        // Als eigene, unsichtbare Fläche: An einem Tag mit sehr hohem Wert gibt es sie nicht, also fragt auch niemand.
+        .background { if !isQuiet { Color.clear.reviewPrompt(core: core, isBusy: cover != nil) } }
+    }
+
+    private func updateNotes() {
+        let all = Dictionary(grouping: everyone.alive, by: \.person)
+        for person in people.list { notes.update((all[person.id] ?? []).map(\.value), person: person.id) }
     }
 
     private func importFromHealth() async {
@@ -97,7 +114,7 @@ struct RootView: View {
     /// Sieben Tage morgens und abends gemessen: einmal groß zeigen, frühestens nach einer Woche wieder.
     private func celebrateIfDue() {
         let now = AppClock.now
-        guard cover == nil, !showsGuide, !showsOffer,
+        guard cover == nil, !showsGuide, !showsOffer, !isQuiet,
               let end = Insights.fullWeekEnd(readings.map(\.value), now: now),
               WeekMilestone.isDue(person: people.activeID, now: now) else { return }
         WeekMilestone.mark(person: people.activeID, now: now)
@@ -108,7 +125,8 @@ struct RootView: View {
     /// Startargumente für automatische Bildschirmfotos.
     private func start() {
         let defaults = UserDefaults.standard
-        DemoData.seedIfRequested(context: context, people: people)
+        DemoData.seedIfRequested(context: context, people: people, notes: notes)
+        updateNotes()
         if let wanted = defaults.string(forKey: "startTab") {
             if wanted == "me" { cover = .settings } else { tab = wanted }
         }

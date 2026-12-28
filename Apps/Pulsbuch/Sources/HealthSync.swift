@@ -22,21 +22,60 @@ enum HealthMerge {
         var diastolic: Int
     }
 
-    /// Was neu übernommen wird: mögliche Werte, noch nicht vorhanden, nicht vom Nutzer gelöscht und nicht dieselbe Messung,
-    /// die er schon von Hand eingetragen hat (gleiche Werte, höchstens 10 Minuten Unterschied).
+    /// Ergebnis eines Abgleichs.
+    struct Plan: Equatable, Sendable {
+        /// Neu zu übernehmen.
+        var fresh: [Candidate] = []
+        /// Kennungen, die zu einem Eintrag von Hand gehören.
+        var matched: Set<String> = []
+    }
+
+    /// Von Hand eingetragen und vom Gerät gemeldet: höchstens so weit auseinander ist es dieselbe Messung.
+    static let handGap: TimeInterval = 600
+
     static func toImport(_ candidates: [Candidate], known: [Known], ignored: Set<String>) -> [Candidate] {
+        plan(candidates, known: known, ignored: ignored, matched: []).fresh
+    }
+
+    /// Was neu übernommen wird: mögliche Werte, noch nicht vorhanden, nicht vom Nutzer gelöscht und nicht schon von Hand eingetragen.
+    ///
+    /// - Zwei gleiche Messungen kurz nacheinander sind zwei. Ein Eintrag von Hand steht deshalb für genau eine Messung aus Apple Health,
+    ///   und eine schon übernommene hält eine zweite nicht auf.
+    /// - Gleiche Werte im selben Augenblick sind eine einzige: Eine andere App hat sie doppelt oder unter neuer Kennung abgelegt.
+    static func plan(_ candidates: [Candidate], known: [Known], ignored: Set<String>, matched: Set<String>) -> Plan {
         let knownIDs = Set(known.map(\.healthID))
+        let imported = known.filter { !$0.healthID.isEmpty }
+        let byHand = known.filter(\.healthID.isEmpty)
         var seen = Set<String>()
-        return candidates.filter { item in
-            guard !knownIDs.contains(item.id), !ignored.contains(item.id), seen.insert(item.id).inserted else { return false }
+        var open: [Candidate] = []
+        for item in candidates {
+            guard !knownIDs.contains(item.id), !ignored.contains(item.id), seen.insert(item.id).inserted else { continue }
             let pulse = item.pulse > 0 ? item.pulse : nil
-            guard Insights.check(systolic: item.systolic, diastolic: item.diastolic, pulse: pulse) == .ok else { return false }
-            return !known.contains { other in
-                other.systolic == item.systolic && other.diastolic == item.diastolic
-                    && abs(other.date.timeIntervalSince(item.date)) < 600
+            guard Insights.check(systolic: item.systolic, diastolic: item.diastolic, pulse: pulse) == .ok else { continue }
+            let isTwin = imported.contains { $0.systolic == item.systolic && $0.diastolic == item.diastolic && isSameMoment($0.date, item.date) }
+                || open.contains { $0.systolic == item.systolic && $0.diastolic == item.diastolic && isSameMoment($0.date, item.date) }
+            if !isTwin { open.append(item) }
+        }
+        // Jeder Eintrag von Hand bekommt höchstens eine Messung. Eine früher zugeordnete geht vor, sonst fiele nun die andere weg.
+        var pairs: [(hand: Int, item: Int, isOld: Bool, gap: TimeInterval)] = []
+        for (hand, entry) in byHand.enumerated() {
+            for (index, item) in open.enumerated() where entry.systolic == item.systolic && entry.diastolic == item.diastolic {
+                let gap = abs(entry.date.timeIntervalSince(item.date))
+                if gap < handGap { pairs.append((hand, index, matched.contains(item.id), gap)) }
             }
         }
+        pairs.sort { $0.isOld == $1.isOld ? $0.gap < $1.gap : $0.isOld }
+        var usedHands = Set<Int>()
+        var result = Plan()
+        for pair in pairs where !usedHands.contains(pair.hand) && !result.matched.contains(open[pair.item].id) {
+            usedHands.insert(pair.hand)
+            result.matched.insert(open[pair.item].id)
+        }
+        result.fresh = open.filter { !result.matched.contains($0.id) && !matched.contains($0.id) }
+        return result
     }
+
+    private static func isSameMoment(_ first: Date, _ second: Date) -> Bool { abs(first.timeIntervalSince(second)) < 1 }
 }
 
 /// Apple Health in beide Richtungen, beides ab Werk aus und einzeln schaltbar. Alles geschieht auf dem iPhone.
@@ -51,6 +90,9 @@ enum HealthSync {
     static let writeKey = "pulsbuch.health.write"
     /// Gelöschte übernommene Messungen, damit sie nicht wiederkommen.
     static let ignoredKey = "pulsbuch.health.ignored"
+    /// Messungen aus Apple Health, die schon von Hand eingetragen waren. Sie kommen auch dann nicht wieder, wenn der Eintrag später
+    /// berichtigt oder gelöscht wird.
+    static let matchedKey = "pulsbuch.health.matched"
 
     private static let store = HKHealthStore()
     private static var isImporting = false
@@ -89,11 +131,6 @@ enum HealthSync {
             && store.authorizationStatus(for: diastolicType) == .sharingAuthorized
     }
 
-    /// Alle Schalter und gemerkten Kennungen löschen.
-    static func reset() {
-        for key in [readKey, writeKey, ignoredKey] { UserDefaults.standard.removeObject(forKey: key) }
-    }
-
     // MARK: Lesen
 
     /// Übernimmt neue Messungen. Gibt die Anzahl zurück.
@@ -103,47 +140,71 @@ enum HealthSync {
         isImporting = true
         defer { isImporting = false }
         let since = Calendar.current.date(byAdding: .year, value: -1, to: now) ?? now
-        let candidates = await readPressure(since: since, until: now)
+        let samples = await readPressure(since: since, until: now)
         // Während des Lesens ausgeschaltet oder alles gelöscht: nichts mehr anlegen.
-        guard reads, !candidates.isEmpty else { return 0 }
+        guard reads, !samples.isEmpty else { return 0 }
+        // Erst Bekanntes aussortieren, dann nur zu neuen Messungen den Puls suchen: Sonst wären es bei jedem Öffnen Hunderte Abfragen.
+        let fresh = Set(plan(samples.map(\.candidate), in: context).fresh.map(\.id))
+        var candidates = samples.map(\.candidate)
+        for (index, sample) in samples.enumerated() where fresh.contains(sample.candidate.id) {
+            candidates[index].pulse = await pulse(near: sample.pair)
+        }
+        guard reads else { return 0 }
+        return merge(candidates, into: context)
+    }
+
+    private static func plan(_ candidates: [HealthMerge.Candidate], in context: ModelContext, defaults: UserDefaults = .standard) -> HealthMerge.Plan {
         let main = Person.mainID
         let stored = (try? context.fetch(FetchDescriptor<Reading>(predicate: #Predicate<Reading> { $0.person == main }))) ?? []
         let known = stored.map { HealthMerge.Known(healthID: $0.healthID, date: $0.date, systolic: $0.systolic, diastolic: $0.diastolic) }
-        let ignored = Set(UserDefaults.standard.stringArray(forKey: ignoredKey) ?? [])
-        let fresh = HealthMerge.toImport(candidates, known: known, ignored: ignored)
-        for item in fresh {
+        return HealthMerge.plan(candidates, known: known, ignored: Set(defaults.stringArray(forKey: ignoredKey) ?? []),
+                                matched: Set(defaults.stringArray(forKey: matchedKey) ?? []))
+    }
+
+    /// Legt an, was neu ist, und merkt sich, was schon von Hand eingetragen war. Gibt die Anzahl zurück.
+    static func merge(_ candidates: [HealthMerge.Candidate], into context: ModelContext, defaults: UserDefaults = .standard) -> Int {
+        let found = plan(candidates, in: context, defaults: defaults)
+        for item in found.fresh {
             context.insert(Reading(date: item.date, systolic: item.systolic, diastolic: item.diastolic, pulse: item.pulse,
                                    utcOffset: item.utcOffset, healthID: item.id))
         }
-        guard !fresh.isEmpty else { return 0 }
-        do { try context.save() } catch { context.rollback(); return 0 }
-        return fresh.count
+        if !found.fresh.isEmpty {
+            do { try context.save() } catch { context.rollback(); return 0 }
+        }
+        let old = Set(defaults.stringArray(forKey: matchedKey) ?? [])
+        if !found.matched.isSubset(of: old) { defaults.set(old.union(found.matched).sorted(), forKey: matchedKey) }
+        return found.fresh.count
     }
 
     /// Merkt sich eine gelöschte übernommene Messung.
-    static func ignore(_ healthID: String) {
+    static func ignore(_ healthID: String, defaults: UserDefaults = .standard) {
         guard !healthID.isEmpty else { return }
-        var ids = UserDefaults.standard.stringArray(forKey: ignoredKey) ?? []
+        var ids = defaults.stringArray(forKey: ignoredKey) ?? []
         ids.append(healthID)
-        UserDefaults.standard.set(ids, forKey: ignoredKey)
+        defaults.set(ids, forKey: ignoredKey)
     }
 
-    private static func readPressure(since: Date, until: Date) async -> [HealthMerge.Candidate] {
+    /// Eine Messung aus Apple Health, noch ohne Puls, mit ihrem Eintrag dort.
+    private struct Sample {
+        let candidate: HealthMerge.Candidate
+        let pair: HKCorrelation
+    }
+
+    private static func readPressure(since: Date, until: Date) async -> [Sample] {
         let period = HKQuery.predicateForSamples(withStart: since, end: until, options: .strictStartDate)
         let samples = await query(pressureType, predicate: period, limit: 2000)
-        var result: [HealthMerge.Candidate] = []
+        var result: [Sample] = []
         for sample in samples {
             guard let pair = sample as? HKCorrelation, pair.sourceRevision.source != HKSource.default(),
                   let upper = pair.objects(for: systolicType).first as? HKQuantitySample,
                   let lower = pair.objects(for: diastolicType).first as? HKQuantitySample else { continue }
             let unit = HKUnit.millimeterOfMercury()
             let zone = (pair.metadata?[HKMetadataKeyTimeZone] as? String).flatMap(TimeZone.init(identifier:))
-            let beats = await pulse(near: pair)
-            result.append(HealthMerge.Candidate(
+            result.append(Sample(candidate: HealthMerge.Candidate(
                 id: pair.uuid.uuidString, date: pair.startDate,
                 systolic: Int(upper.quantity.doubleValue(for: unit).rounded()),
                 diastolic: Int(lower.quantity.doubleValue(for: unit).rounded()),
-                pulse: beats, utcOffset: zone?.secondsFromGMT(for: pair.startDate)))
+                pulse: 0, utcOffset: zone?.secondsFromGMT(for: pair.startDate)), pair: pair))
         }
         return result
     }

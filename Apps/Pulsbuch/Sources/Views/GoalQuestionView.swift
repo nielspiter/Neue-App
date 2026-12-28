@@ -66,6 +66,8 @@ struct GoalQuestionView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(T("q.target.title")).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
                         .accessibilityAddTraits(.isHeader)
+                    Text(T("q.target.home")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+                        .accessibilityIdentifier("goal.home")
                     Text(T("q.target.sub")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                     Text(T("q.target.both")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink).padding(.top, 14)
                     if isLarge {
@@ -73,6 +75,7 @@ struct GoalQuestionView: View {
                     } else {
                         HStack(spacing: 10) { ForEach(Self.presets, id: \.systolicBelow) { card($0) } }
                     }
+                    if let target = choice?.target, !target.isForHome { PracticeGoalNote() }
                     other
                     row(.later, T("q.target.unknown"), T("q.target.unknown.sub"))
                 }
@@ -95,6 +98,13 @@ struct GoalQuestionView: View {
         }
         .readableWidth()
         .background(Praxis.paper.ignoresSafeArea())
+        .onAppear {
+            #if DEBUG
+            // Nur für automatische Bildschirmfotos: `-shotGoal 140` wählt eine Karte vor.
+            let wanted = UserDefaults.standard.integer(forKey: "shotGoal")
+            if let target = Self.presets.first(where: { $0.systolicBelow == wanted }) { choice = .preset(target) }
+            #endif
+        }
         .sheet(isPresented: $showsEditor) {
             TargetEditor(person: Person(id: Person.mainID, name: "", target: choice?.target)) { choice = .other($0) }
         }

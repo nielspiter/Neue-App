@@ -14,12 +14,13 @@ struct TodayView: View {
     let onGuide: () -> Void
     let onSettings: () -> Void
     @Environment(People.self) private var people
+    @Environment(VeryHighNotes.self) private var notes
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 0 bis 1: Nach einer neuen Messung wächst der Strich von heute.
     @State private var grown: CGFloat = 1
 
-    private var target: TargetRange? { people.active.target }
+    private var target: TargetRange? { people.active.homeTarget }
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
@@ -36,11 +37,14 @@ struct TodayView: View {
     }
 
     private func content(now: Date) -> some View {
-        let urgent = self.urgent(now: now)
-        // Nach einem sehr hohen Wert gilt der Hinweis (Ruhe, nach 30 Minuten noch einmal), nicht die Pause von einer Minute.
-        let due = urgent == nil ? Insights.secondReadingDue(dates: readings.map(\.date), now: now) : nil
-        let next = urgent == nil && due == nil && !readings.isEmpty
-            ? Self.next(readings.map(\.value), plan: ReminderPlan.load(), now: now) : nil
+        let values = readings.map(\.value)
+        // Der Hinweis steht, bis er geschlossen wird.
+        let urgent = notes.current(values, person: people.activeID, now: now)
+        // Nach einem sehr hohen Wert gilt Ruhe und nach 30 Minuten noch einmal, nicht die Pause von einer Minute. Auch ohne den Hinweis.
+        let isResting = urgent != nil || Insights.veryHigh(values, now: now) != nil
+        let due = !isResting ? Insights.secondReadingDue(dates: readings.map(\.date), now: now) : nil
+        let next = !isResting && due == nil && !readings.isEmpty
+            ? Self.next(values, plan: ReminderPlan.load(), now: now) : nil
         return VStack(spacing: 0) {
             PageHead(title: T("tab.today")) {
                 RoundButton(symbol: "gearshape", label: T("settings.open"), action: onSettings)
@@ -50,7 +54,7 @@ struct TodayView: View {
             .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
             GeometryReader { geo in
                 ScrollView {
-                    page(now: now, due: due, urgent: urgent, next: isLarge ? next : nil, size: geo.size)
+                    page(now: now, due: due, urgent: urgent, isResting: isResting, next: isLarge ? next : nil, size: geo.size)
                         .frame(minHeight: geo.size.height, alignment: .top)
                 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -96,12 +100,7 @@ struct TodayView: View {
         return (min(max(room - week, leastHero), 200), week)
     }
 
-    /// Geprüft wird jede einzelne Messung, nie das Mittel, das groß auf der Seite steht.
-    private func urgent(now: Date) -> ReadingValue? {
-        Insights.veryHigh(readings.map { ReadingValue(date: $0.date, systolic: $0.systolic, diastolic: $0.diastolic, pulse: $0.pulse) }, now: now)
-    }
-
-    private func page(now: Date, due: Date?, urgent: ReadingValue?, next: String?, size: CGSize) -> some View {
+    private func page(now: Date, due: Date?, urgent: ReadingValue?, isResting: Bool, next: String?, size: CGSize) -> some View {
         let sitting = Insights.newestSitting(readings.map(\.value))
         let plan = Self.heights(size.height)
         // In der Pause steht statt der Woche nur, was jetzt zählt: ruhig sitzen bleiben.
@@ -109,7 +108,7 @@ struct TodayView: View {
         let hero: CGFloat = urgent != nil ? 132 : (due == nil ? plan.hero : paused)
         return VStack(alignment: .leading, spacing: 0) {
             if let sitting {
-                result(sitting, now: now, height: hero)
+                result(sitting, now: now, height: hero, isResting: isResting)
             } else {
                 if !isLarge { Spacer(minLength: 0) }
                 start(size: size)
@@ -117,7 +116,9 @@ struct TodayView: View {
             if sitting == nil {
                 Spacer(minLength: 0)
             } else if let urgent {
-                VeryHighNotice(value: urgent.pressure).padding(.top, isLarge ? 28 : 20)
+                VeryHighNotice(value: "\(urgent.pressure), \(Self.when(urgent.date, now: now))",
+                               onClose: { notes.close(readings.map(\.value), person: people.activeID) })
+                    .padding(.top, isLarge ? 28 : 20)
             } else if let due {
                 SecondReadingBlock(due: due, picture: Self.picture(size.height)).padding(.top, isLarge ? 36 : 24)
                 Spacer(minLength: 0)
@@ -136,13 +137,29 @@ struct TodayView: View {
 
     /// Zuerst das Urteil für beide Werte, dann von wann sie sind, dann die zwei Zahlen groß neben ihrem Strich.
     @ViewBuilder
-    private func result(_ sitting: Insights.Sitting, now: Date, height: CGFloat) -> some View {
-        if isLarge { large(sitting, now: now) } else { normal(sitting, now: now, height: height) }
+    private func result(_ sitting: Insights.Sitting, now: Date, height: CGFloat, isResting: Bool) -> some View {
+        if isLarge { large(sitting, now: now, isResting: isResting) } else { normal(sitting, now: now, height: height, isResting: isResting) }
     }
 
-    private func normal(_ sitting: Insights.Sitting, now: Date, height: CGFloat) -> some View {
+    /// Urteil über das Mittel. Nicht nach einem sehr hohen Wert: Mit den Messungen danach kann das Mittel im Ziel liegen, und „Im Ziel“
+    /// über dem Hinweis wäre eine Entwarnung. Bei einem Ziel für die Praxis steht hier, warum es kein Urteil gibt.
+    @ViewBuilder
+    private func verdict(_ mean: Average, base: CGFloat, isResting: Bool) -> some View {
+        if isResting {
+            EmptyView()
+        } else if let target {
+            GoalSentence(isUnder: target.check(mean).isUnder, base: base).padding(.top, isLarge ? 0 : 6)
+        } else if let entered = people.active.practiceTarget {
+            Text(T("goal.practice.today", entered.numbers)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, isLarge ? 0 : 6)
+                .accessibilityIdentifier("today.practice")
+        }
+    }
+
+    private func normal(_ sitting: Insights.Sitting, now: Date, height: CGFloat, isResting: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let target { GoalSentence(isUnder: target.check(sitting.mean).isUnder, base: 28).padding(.top, 6) }
+            verdict(sitting.mean, base: 28, isResting: isResting)
             caption(sitting, now: now).padding(.top, 4)
             MeasureFigure(mean: sitting.mean, part: sitting.part, target: target, height: height, progress: grown)
                 .padding(.top, 22)
@@ -153,11 +170,11 @@ struct TodayView: View {
     }
 
     /// Größte Schrift: dieselbe Reihenfolge, erst wann gemessen wurde, dann die Zahlen untereinander neben ihrem Strich mit beiden Grenzen, danach jede Angabe in ihrer Zeile.
-    private func large(_ sitting: Insights.Sitting, now: Date) -> some View {
+    private func large(_ sitting: Insights.Sitting, now: Date, isResting: Bool) -> some View {
         let details = Self.details(sitting)
         let excess = target.map { Excess(sitting.mean, target: $0).lines } ?? []
         return VStack(alignment: .leading, spacing: 10) {
-            if let target { GoalSentence(isUnder: target.check(sitting.mean).isUnder, base: 22) }
+            verdict(sitting.mean, base: 22, isResting: isResting)
             when(sitting, now: now)
             LargeMeasure(mean: sitting.mean, part: sitting.part, target: target, progress: grown)
                 .accessibilityIdentifier("today.value")

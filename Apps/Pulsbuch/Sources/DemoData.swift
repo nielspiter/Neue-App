@@ -5,7 +5,7 @@ import SwiftData
 /// `-seedDemo YES` eine Woche, dazu `-shotPeople YES` zweite Person, `-shotMonth YES` 30 oder `-shotLong YES` 180 Tage; `-shotEmpty YES` erster Tag.
 @MainActor
 enum DemoData {
-    static func seedIfRequested(context: ModelContext, people: People) {
+    static func seedIfRequested(context: ModelContext, people: People, notes: VeryHighNotes) {
         #if DEBUG
         let defaults = UserDefaults.standard
         let isFull = defaults.bool(forKey: "seedDemo")
@@ -13,10 +13,15 @@ enum DemoData {
         for old in (try? context.fetch(FetchDescriptor<Reading>())) ?? [] { context.delete(old) }
         people.reset()
         WeekMilestone.reset()
+        notes.reset()
         ReminderPlan().save()
         if isFull {
             people.setTarget(TargetRange(systolicBelow: 135, diastolicBelow: 85), for: Person.mainID)
             for reading in samples() { context.insert(reading) }
+            // `-shotVeryHigh YES`: gerade eben ein sehr hoher Wert.
+            if defaults.bool(forKey: "shotVeryHigh") {
+                context.insert(Reading(date: AppClock.now.addingTimeInterval(-60), systolic: 184, diastolic: 100, pulse: 88, tags: [.sitting, .leftArm]))
+            }
             // `-shotMonth YES`: nur die letzten 30 Tage. `-shotLong YES`: 180 Tage.
             if defaults.bool(forKey: "shotLong") { for reading in older() { context.insert(reading) } }
             else if defaults.bool(forKey: "shotMonth") { for reading in older(from: monthIndex) { context.insert(reading) } }
