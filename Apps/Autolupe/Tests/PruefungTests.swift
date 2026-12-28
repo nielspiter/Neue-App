@@ -812,6 +812,17 @@ final class PruefungTests: XCTestCase {
         }
     }
 
+    /// Ein Störungswort hebt auch bei Gurt, Tür und Service jede Entwarnung auf.
+    func testFaultWordEndsTheAllClear() {
+        for name in ["Gurt gestört", "Tür Störung", "Motorhaube defekt", "Seat belt fault", "Porte défaut", "Cinturón avería", "Usterka pas bezpieczeństwa"] {
+            for color in [nil, "red", "yellow", "white"] {
+                for kind in [nil, LampKind.seatBelt, .door, .indicator] { XCTAssertNil(LampSign(name: name, color: color, kind: kind).note, name) }
+            }
+            XCTAssertEqual(LampSign(name: name, color: "red").level, .look, name)
+        }
+        XCTAssertEqual(LampSign(name: "Service Störung", color: "red", kind: .service).level, .look)
+    }
+
     /// H3: Texte zum Bremspedal sind eine Bremswarnung, nur die kurze Aufforderung nicht.
     func testBrakeTextsStayAStop() {
         for name in ["Bremspedal fest treten! Bremse gestört", "Störung Bremse: Bremspedal kräftig betätigen", "Brake fault: press pedal firmly", "Bremsbetätigung gestört",
