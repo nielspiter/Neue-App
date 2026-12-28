@@ -571,6 +571,14 @@
 "gap.maybe.line" = "Eine vergessene Fahrt oder nur eine Messabweichung.";
 "gap.maybe.action" = "Klären";
 "inbox.deviating" = "Fahrt prüfen";
+"trip.check" = "Tacho stimmt, Messung war ungenau";
+"trip.checked" = "Geprüft am %@: Tacho stimmt, Messung war ungenau (eigene Angabe).";
+"trip.checked.log" = "Tacho stimmt, Messung war ungenau (%@)";
+"trip.checked.count" = "%ld Fahrten: Tacho stimmt, Messung ungenau";
+"trip.checked.count.one" = "%ld Fahrt: Tacho stimmt, Messung ungenau";
+"trip.checked.part" = "Messung ungenau (eigene Angabe)";
+"trip.check.fix" = "Fahrt berichtigen";
+"trip.check.rule" = "Stimmt der Tacho, können Sie das angeben. Beide Kilometerzahlen bleiben stehen, auch in PDF und Tabelle, mit Datum. Jede Änderung an der Fahrt hebt die Angabe auf. Ob sie genügt, entscheidet das Finanzamt.";
 "kern.paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfen Sie Ihre Internetverbindung.";
 "kern.trial.reminder.detail" = "Wir erinnern Sie per Mitteilung, dass der Test bald endet.";
 "kern.trial.reminder.detail.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie, dass der Test bald endet.";

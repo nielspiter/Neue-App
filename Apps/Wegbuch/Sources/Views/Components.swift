@@ -86,8 +86,15 @@ struct TripDoubts: View {
         let overlaps: Bool = Rules.overlapping(others + [trip], vehicleID: trip.vehicleID).contains(trip.id)
         if !trip.deleted {
             if overlaps { WegWarning(T("trip.overlap.detail")).padding(.vertical, 8) }
-            if let found = Rules.kmDeviation(trip, trips: others) {
-                WegWarning(T("trip.deviation.detail", found.odo.kmShort, found.measured.kmShort)).padding(.vertical, 8)
+            if let found = Rules.kmDoubt(trip, trips: others, readings: store.readings) {
+                if let time = Rules.measureCheckTime(trip, measured: found.measured) {
+                    Text(T("trip.deviation.km", found.measured.kmShort, found.odo.kmShort).capitalizedFirst + ". "
+                        + T("trip.checked", Date(timeIntervalSince1970: time).dayYear)).wegNote().padding(.vertical, 6)
+                } else if found.isPoint {
+                    WegWarning(T("trip.deviation.detail", found.odo.kmShort, found.measured.kmShort)).padding(.vertical, 8)
+                } else {
+                    Text(T("trip.deviation.detail", found.odo.kmShort, found.measured.kmShort)).wegNote().padding(.vertical, 6)
+                }
             }
             if let km = trip.unseenKm { WegWarning(T("trip.unseen", km.kmShort)).padding(.vertical, 8) }
             if let km = trip.skippedKm { WegWarning(T("trip.skipped", km.kmShort)).padding(.vertical, 8) }
@@ -100,8 +107,9 @@ struct TripDoubts: View {
 /// Texte rund um eine Fahrt.
 enum TripText {
     /// „gemessen 12 km, Tacho 52 km“.
-    static func deviation(_ trip: Trip, trips: [Trip]) -> String {
-        guard let found = Rules.kmDeviation(trip, trips: trips) else { return "" }
+    @MainActor
+    static func deviation(_ trip: Trip, store: LogbookStore) -> String {
+        guard let found = Rules.kmDeviation(trip, trips: store.trips, readings: store.readings) else { return "" }
         return T("trip.deviation.km", found.measured.kmShort, found.odo.kmShort)
     }
 

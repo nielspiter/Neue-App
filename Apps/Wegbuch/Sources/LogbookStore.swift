@@ -298,6 +298,8 @@ final class LogbookStore {
         var trip = trip
         if trip.purpose != nil && trip.classifiedTime == nil { trip.classifiedTime = now.timeIntervalSince1970 }
         if trip.timeZone == nil { trip.timeZone = TimeZone.current.identifier }
+        // Eine Kopie oder der zweite Teil einer geteilten Fahrt übernimmt die Angabe nicht.
+        trip.measureCheck = nil
         trip = Rules.inheritingEstimate(trip, trips: trips, readings: readings)
         return write { try book.append(BookItem.trip(trip), at: now) }
     }
@@ -379,6 +381,8 @@ final class LogbookStore {
             trip = Rules.inheritingEstimate(trip, trips: trips, readings: readings)
         }
         let old: Trip? = items[index]?.trip
+        // Jede andere Änderung hebt „Tacho stimmt, Messung war ungenau“ auf.
+        if let old, old.measureCheck != nil, trip.measureCheck == old.measureCheck, trip != old { trip.measureCheck = nil }
         guard write({ try book.correct(index, with: BookItem.trip(trip), reason: reason, at: now) }) else { return false }
         if let old, !old.deleted, trip.deleted || old.vehicleID != trip.vehicleID {
             recalculate(vehicleID: old.vehicleID, from: old.startTime, now: now)
@@ -390,7 +394,8 @@ final class LogbookStore {
     /// Nach dem Umbuchen oder Löschen: Gerechnete Stände der Fahrten danach rücken nach, jeweils als sichtbare Korrekturzeile.
     /// Klappt eine Zeile nicht, bleibt ihr alter Stand stehen und die Lücke sichtbar.
     private func recalculate(vehicleID: String, from time: Double, inserted: UUID? = nil, now: Date) {
-        for trip in Rules.recalculated(trips, readings: readings, vehicleID: vehicleID, from: time, inserted: inserted) {
+        for var trip in Rules.recalculated(trips, readings: readings, vehicleID: vehicleID, from: time, inserted: inserted) {
+            trip.measureCheck = nil
             guard let index = index(of: trip.id),
                   write({ try book.correct(index, with: BookItem.trip(trip), reason: T("reason.recalculated"), at: now) }) else { return }
         }
@@ -412,6 +417,22 @@ final class LogbookStore {
             guard update(next, reason: T("reason.stand"), now: now) else { return false }
         }
         return true
+    }
+
+    /// „Tacho stimmt, Messung war ungenau“: eigene Angabe mit Datum. Beide Kilometerzahlen bleiben, wie sie sind.
+    @discardableResult
+    func confirmMeasure(_ id: UUID, now: Date = WegClock.now) -> Bool {
+        guard var trip = trips.first(where: { $0.id == id }),
+              let check = Rules.measureCheck(trip, trips: trips, readings: readings, now: now) else { return false }
+        trip.measureCheck = check
+        return update(trip, reason: T("trip.check"), now: now)
+    }
+
+    @discardableResult
+    func withdrawMeasure(_ id: UUID, now: Date = WegClock.now) -> Bool {
+        guard var trip = trips.first(where: { $0.id == id }), trip.measureCheck != nil else { return false }
+        trip.measureCheck = nil
+        return update(trip, reason: T("reason.check.undone"), now: now)
     }
 
     /// Ordnet eine offene Fahrt ein (Korrekturzeile „Eingeordnet“).

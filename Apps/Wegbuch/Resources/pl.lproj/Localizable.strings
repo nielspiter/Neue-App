@@ -571,6 +571,14 @@
 "gap.maybe.line" = "Zapomniany przejazd albo tylko odchyłka pomiaru.";
 "gap.maybe.action" = "Wyjaśnij";
 "inbox.deviating" = "Sprawdź przejazd";
+"trip.check" = "Licznik się zgadza, pomiar był niedokładny";
+"trip.checked" = "Sprawdzono %@: licznik się zgadza, pomiar był niedokładny (własne oświadczenie).";
+"trip.checked.log" = "Licznik się zgadza, pomiar był niedokładny (%@)";
+"trip.checked.count" = "Przejazdy z poprawnym licznikiem i niedokładnym pomiarem: %ld";
+"trip.checked.count.one" = "Przejazdy z poprawnym licznikiem i niedokładnym pomiarem: %ld";
+"trip.checked.part" = "Pomiar niedokładny (własne oświadczenie)";
+"trip.check.fix" = "Popraw przejazd";
+"trip.check.rule" = "Jeśli licznik się zgadza, możesz to zaznaczyć. Obie odległości pozostają widoczne, także w pliku PDF i tabeli, z datą. Każda zmiana przejazdu unieważnia oświadczenie. O tym, czy wystarczy, decyduje urząd skarbowy.";
 "kern.paywall.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
 "kern.trial.reminder.detail" = "Wyślemy Ci powiadomienie, że okres próbny wkrótce się kończy.";
 "kern.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci, że okres próbny wkrótce się kończy.";

@@ -571,6 +571,14 @@
 "gap.maybe.line" = "Un viaje olvidado o solo una desviación de medición.";
 "gap.maybe.action" = "Aclarar";
 "inbox.deviating" = "Revisar el viaje";
+"trip.check" = "El cuentakilómetros es correcto, la medición fue imprecisa";
+"trip.checked" = "Revisado el %@: el cuentakilómetros es correcto, la medición fue imprecisa (declaración propia).";
+"trip.checked.log" = "El cuentakilómetros es correcto, la medición fue imprecisa (%@)";
+"trip.checked.count" = "%ld viajes: cuentakilómetros correcto, medición imprecisa";
+"trip.checked.count.one" = "%ld viaje: cuentakilómetros correcto, medición imprecisa";
+"trip.checked.part" = "Medición imprecisa (declaración propia)";
+"trip.check.fix" = "Corregir el viaje";
+"trip.check.rule" = "Si el cuentakilómetros es correcto, puedes indicarlo. Las dos distancias siguen visibles, también en el PDF y la tabla, con la fecha. Cualquier cambio en el viaje anula la declaración. Hacienda decide si es suficiente.";
 "kern.paywall.unavailable" = "No se pudieron cargar las suscripciones. Comprueba tu conexión a internet.";
 "kern.trial.reminder.detail" = "Te avisaremos con una notificación de que la prueba termina pronto.";
 "kern.trial.reminder.detail.ask" = "Si permites las notificaciones, te avisaremos de que la prueba termina pronto.";

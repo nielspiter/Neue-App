@@ -571,6 +571,14 @@
 "gap.maybe.line" = "Uma viagem esquecida ou só um desvio de medição.";
 "gap.maybe.action" = "Esclarecer";
 "inbox.deviating" = "Verificar a viagem";
+"trip.check" = "Conta-quilómetros certo, medição imprecisa";
+"trip.checked" = "Verificado a %@: conta-quilómetros certo, medição imprecisa (declaração própria).";
+"trip.checked.log" = "Conta-quilómetros certo, medição imprecisa (%@)";
+"trip.checked.count" = "%ld viagens: conta-quilómetros certo, medição imprecisa";
+"trip.checked.count.one" = "%ld viagem: conta-quilómetros certo, medição imprecisa";
+"trip.checked.part" = "Medição imprecisa (declaração própria)";
+"trip.check.fix" = "Corrigir a viagem";
+"trip.check.rule" = "Se o conta-quilómetros estiver certo, pode indicá-lo. As duas distâncias continuam visíveis, também no PDF e na tabela, com a data. Qualquer alteração à viagem anula a declaração. Se é suficiente, decidem as Finanças.";
 "kern.paywall.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
 "kern.trial.reminder.detail" = "Enviamos-lhe uma notificação a avisar que o teste termina em breve.";
 "kern.trial.reminder.detail.ask" = "Se permitir notificações, avisamos que o teste termina em breve.";

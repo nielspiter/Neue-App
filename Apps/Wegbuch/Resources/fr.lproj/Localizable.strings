@@ -571,6 +571,14 @@
 "gap.maybe.line" = "Un trajet oublié ou un simple écart de mesure.";
 "gap.maybe.action" = "Clarifier";
 "inbox.deviating" = "Vérifier le trajet";
+"trip.check" = "Compteur exact, mesure imprécise";
+"trip.checked" = "Vérifié le %@ : compteur exact, mesure imprécise (déclaration personnelle).";
+"trip.checked.log" = "Compteur exact, mesure imprécise (%@)";
+"trip.checked.count" = "%ld trajets : compteur exact, mesure imprécise";
+"trip.checked.count.one" = "%ld trajet : compteur exact, mesure imprécise";
+"trip.checked.part" = "Mesure imprécise (déclaration personnelle)";
+"trip.check.fix" = "Corriger le trajet";
+"trip.check.rule" = "Si le compteur est exact, vous pouvez l'indiquer. Les deux distances restent visibles, aussi dans le PDF et le tableau, avec la date. Toute modification du trajet annule cette déclaration. L'administration fiscale décide si elle suffit.";
 "kern.paywall.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "kern.trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
 "kern.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappellerons que l'essai se termine bientôt.";

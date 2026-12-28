@@ -571,6 +571,14 @@
 "gap.maybe.line" = "A forgotten trip or only a measuring deviation.";
 "gap.maybe.action" = "Clarify";
 "inbox.deviating" = "Check trip";
+"trip.check" = "Odometer is right, measurement was inaccurate";
+"trip.checked" = "Checked on %@: odometer is right, measurement was inaccurate (own statement).";
+"trip.checked.log" = "Odometer is right, measurement was inaccurate (%@)";
+"trip.checked.count" = "%ld trips: odometer right, measurement inaccurate";
+"trip.checked.count.one" = "%ld trip: odometer right, measurement inaccurate";
+"trip.checked.part" = "Measurement inaccurate (own statement)";
+"trip.check.fix" = "Correct the trip";
+"trip.check.rule" = "If the odometer is right, you can state that. Both distances stay visible, also in the PDF and the spreadsheet, with the date. Any change to the trip cancels the statement. Whether it is sufficient is up to the tax office.";
 "kern.paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "kern.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "kern.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";

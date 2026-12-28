@@ -20,6 +20,8 @@ enum Sheet: Identifiable {
     case record
     /// Unterschiede zum Tacho in einem Zeitraum (nil = ganzes Buch), dessen Name und das Fahrzeug.
     case differences(DateInterval?, String, vehicleID: String)
+    /// Fahrten, deren Tacho von der Messung abweicht, sonst wie `differences`.
+    case deviations(DateInterval?, String, vehicleID: String)
 
     /// Weg, eine Lücke zu schließen: Stehen dazwischen Fahrten ohne Tachostand, deren Stände der Reihe nach ergänzen, sonst würden
     /// dieselben Kilometer ein zweites Mal eingetragen.
@@ -48,6 +50,7 @@ enum Sheet: Identifiable {
         case .odometer: return "odo"
         case .record: return "record"
         case .differences: return "differences"
+        case .deviations: return "deviations"
         }
     }
 
@@ -131,6 +134,11 @@ struct RootView: View {
                 RecordSheet()
             case .differences(let interval, let period, let vehicleID):
                 DifferencesPage(interval: interval, period: period, vehicleID: vehicleID) { next in
+                    sheet = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { open(next) }
+                }
+            case .deviations(let interval, let period, let vehicleID):
+                DeviationsPage(interval: interval, period: period, vehicleID: vehicleID) { next in
                     sheet = nil
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { open(next) }
                 }
@@ -287,7 +295,7 @@ struct RootView: View {
                 $0.section?.isCheckable ?? false
             }) { store.confirmDifference(span, vehicleID: id) }
             if name == "differences" || name.hasSuffix("List") { sheet = .differences(nil, T("inbox.differences.all"), vehicleID: id) }
-        case "deviation":
+        case "deviation", "deviationList", "deviationChecked":
             // Eine Fahrt vergessen, die nächste erkannt, das Ende abgelesen: gemessen 12 km, Tacho 52 km.
             var trip = DemoData.detected(store)[1]
             trip.gpsKm = 12
@@ -296,6 +304,8 @@ struct RootView: View {
             trip.startTime = DemoData.at(12, 22, 18, 0)
             trip.endTime = DemoData.at(12, 22, 18, 24)
             store.add(trip, now: trip.end)
+            if name == "deviationChecked" { store.confirmMeasure(trip.id) }
+            if name == "deviationList" { sheet = .deviations(nil, T("inbox.differences.all"), vehicleID: store.drivingVehicleID) }
         case "booked":
             if let first = store.openTrips.first { store.stageClassify(first, as: .business) }
         default: break

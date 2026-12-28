@@ -537,8 +537,13 @@ struct InboxView: View {
                 .padding(.top, 14)
             }
             if let trip = state.deviating {
-                WegRow(T("inbox.deviating"), sub: trip.localStart.dayYear + ", " + TripText.deviation(trip, trips: store.trips)) { sheet = .edit(trip) }
-                    .padding(.top, 8)
+                WegRow(T("inbox.deviating"), sub: trip.localStart.dayYear + ", " + TripText.deviation(trip, store: store)) {
+                    sheet = .deviations(nil, T("inbox.differences.all"), vehicleID: store.drivingVehicleID)
+                }
+                .padding(.top, 8)
+            }
+            if let text = state.checkedTripsText {
+                WegRow(text) { sheet = .deviations(nil, T("inbox.differences.all"), vehicleID: store.drivingVehicleID) }.padding(.top, 8)
             }
             if state.hasDifferences {
                 WegRow(T("inbox.differences"), sub: state.checkedText) {
@@ -758,8 +763,10 @@ struct InboxState {
     private(set) var needsReading = false
     /// Unterschiede zum Tacho, offene oder bestätigte: Der Weg dorthin steht mit da.
     private(set) var hasDifferences = false
-    /// Zahl der als Messabweichung bestätigten Abschnitte.
+    /// Zahl der als Messabweichung bestätigten Abschnitte und Fahrten.
     private(set) var checked = 0
+    /// Fahrten mit der Angabe „Tacho stimmt, Messung war ungenau“, mit der Summe in Kilometern.
+    private(set) var checkedTripsText: String?
     /// Was davon geprüft ist, mit der Summe in Kilometern.
     private(set) var checkedText: String?
     /// Die jüngste Fahrt, deren Tacho deutlich von den gemessenen Kilometern abweicht.
@@ -806,17 +813,18 @@ struct InboxState {
             // Eingeordnet heißt noch nicht vollständig: „Alles im Buch“ nur, wenn der Tacho es belegt.
             let book: BookState = Rules.bookState(store.roadTrips, readings: store.readings, vehicleID: vehicleID, now: now,
                                                   checks: store.checks)
+            checked = book.checked + book.checkedTrips
+            checkedTripsText = ReportBuilder.checkedTripsText(book.checkedTrips, book.checkedTripKm)
             plateMissing = store.drivingVehicle?.plate.trimmed.isEmpty ?? true
-            title = !book.isWhole || plateMissing ? T("inbox.head.sorted") : book.checked > 0 ? TN("inbox.head.checked", book.checked) : T("inbox.head.done")
+            title = !book.isWhole || plateMissing ? T("inbox.head.sorted") : checked > 0 ? TN("inbox.head.checked", checked) : T("inbox.head.done")
             hasDifferences = book.hasDifferences
-            checked = book.checked
             checkedText = ReportBuilder.checkedText(book.checked, book.checkedKm)
             deviating = book.deviating.first
             let notes: [String] = Self.notes(book) + (plateMissing ? [T("report.needs.plate")] : [])
             line = notes.isEmpty ? nil : notes.joined(separator: "\n")
             needsReading = book.needsReading
             month = book.month
-            isSeamless = book.checked == 0 && book.deviating.isEmpty && book.deviations == 0 && (book.month?.isSeamless ?? false)
+            isSeamless = checked == 0 && book.deviating.isEmpty && book.deviations == 0 && (book.month?.isSeamless ?? false)
         }
         self.gap = first
     }

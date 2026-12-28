@@ -116,6 +116,9 @@ struct BookState: Equatable, Sendable {
     let checkedKm: [Double]
     /// Fahrten, deren Tacho deutlich von den gemessenen Kilometern abweicht, die jüngste zuerst.
     let deviating: [Trip]
+    /// Dieselben, wenn jemand „Tacho stimmt, Messung war ungenau“ angegeben hat, und ihre Abweichungen zusammen.
+    let checkedTrips: Int
+    let checkedTripKm: [Double]
     /// Unterschiede, die dieselbe Prüfung brauchen, aber zu keiner einzelnen Fahrt gehören.
     let deviations: Int
     /// Ein Jahr, sonst ein Monat, in dem die Unterschiede zusammen zu groß sind (`Rules.drift`), auch wenn sie bestätigt sind.
@@ -352,12 +355,13 @@ extension Rules {
         let ids = Set(list.map(\.id))
         let spans: [StandSpan] = spans(mine, readings: readings, vehicleID: vehicleID, in: month, checks: checks)
         let open: [OdometerGap] = spans.filter(\.isGap).map(\.gap)
+        let doubts: [TripDoubt] = kmDoubts(mine, readings: readings, vehicleID: vehicleID).filter { ids.contains($0.trip.id) }
         let doubtful: Set<UUID> = odoConflicts(mine, readings: readings, vehicleID: vehicleID).union(overlapping(mine, vehicleID: vehicleID))
         let misread: Bool = readingConflicts(mine, readings: readings, vehicleID: vehicleID).contains {
             month.holds(localTime($0, trips: mine))
         }
         let complete: Bool = list.allSatisfy { RoadKind($0) != .open } && doubtful.isDisjoint(with: ids) && !misread
-            && !spans.contains(where: \.isDeviation) && kmDeviations(mine, vehicleID: vehicleID).allSatisfy { !ids.contains($0.id) }
+            && !spans.contains(where: \.isDeviation) && !doubts.contains(where: \.isOpen)
             && drift(spans, driven: RoadSum(list, gaps: open, differences: spans).driven) == 0
         let difference: [Double] = visibleDifference(spans)
         let isRead: Bool = list.max { $0.endTime < $1.endTime }.map { final in
@@ -367,7 +371,7 @@ extension Rules {
         let settled: Bool = open.isEmpty && complete && difference.isEmpty && isRead
         return BookMonth(date: month.start, back: calendar.dateComponents([.month], from: month.start, to: current.start).month ?? 0,
                          km: list.reduce(0) { $0 + $1.distance }, parts: band(list, gaps: open),
-                         isSeamless: settled && checkedCount(spans) == 0, isRead: isRead, isSettled: settled, differenceKm: difference)
+                         isSeamless: settled && checkedCount(spans) == 0 && doubts.isEmpty, isRead: isRead, isSettled: settled, differenceKm: difference)
     }
 
     /// Stand des ganzen Buchs für den Eingang. Die Lücken des laufenden Monats zeigt er schon vorher (`InboxState.Kind.gaps`).
@@ -392,12 +396,14 @@ extension Rules {
                 other = BookState.Rest(date: date, missing: missing, differenceKm: difference, isDoubt: open.allSatisfy(\.mayBeMeasuring))
             }
         }
-        let deviating: [Trip] = kmDeviations(mine, vehicleID: vehicleID).reversed()
+        let doubts: [TripDoubt] = kmDoubts(mine, readings: readings, vehicleID: vehicleID)
+        let checkedTrips: [TripDoubt] = doubts.filter { $0.checkedTime != nil }
         return BookState(month: month,
                          conflicts: odoConflicts(mine, readings: readings, vehicleID: vehicleID).count
                             + readingConflicts(mine, readings: readings, vehicleID: vehicleID).count,
                          overlaps: overlapping(mine, vehicleID: vehicleID).count, other: other, checked: checkedCount(all),
-                         checkedKm: checkedKm(all), deviating: deviating, deviations: all.filter(\.isDeviation).count,
+                         checkedKm: checkedKm(all), deviating: doubts.filter(\.isOpen).map(\.trip).reversed(),
+                         checkedTrips: checkedTrips.count, checkedTripKm: plusMinus(checkedTrips.map(\.km)), deviations: all.filter(\.isDeviation).count,
                          drift: drift(months, trips: mine, starts: starts, calendar: calendar),
                          hasDoubt: all.contains { $0.isGap && $0.gap.mayBeMeasuring })
     }
@@ -588,6 +594,8 @@ struct TaxCheck: Equatable, Sendable {
     let unsortedKm: Double
     let incompleteKm: Double
     let gapKm: Double
+    /// Jede Lücke kann auch ein Messfehler sein. Fehlt irgendwo sicher etwas, darf der beruhigende Satz nicht dabeistehen.
+    let allGapsMayBeMeasuring: Bool
 
     init(_ trips: [Trip], gaps: [OdometerGap], conflicts: Int = 0, overlaps: Int = 0, deviations: Int = 0,
          driftKm: Double = 0, plateMissing: Bool = false) {
@@ -605,6 +613,7 @@ struct TaxCheck: Equatable, Sendable {
         unsortedKm = open.reduce(0) { $0 + $1.distance }
         incompleteKm = partial.reduce(0) { $0 + $1.distance }
         gapKm = gaps.reduce(0) { $0 + $1.km }
+        allGapsMayBeMeasuring = !gaps.isEmpty && gaps.allSatisfy(\.mayBeMeasuring)
     }
 
     /// Alle offenen Punkte zusammen.
@@ -633,8 +642,8 @@ struct ReportFacts: Equatable, Sendable {
     let overlaps: Set<UUID>
     /// Fahrten, deren Tacho deutlich von den gemessenen Kilometern abweicht.
     let deviations: Set<UUID>
-    /// Gemessene Kilometer dieser Fahrten.
-    let measured: [UUID: Double]
+    /// Alle Zweifel an einzelnen Fahrten: diese, bestätigte und bloße Vermerke.
+    let doubts: [UUID: TripDoubt]
     let sum: RoadSum
     let check: TaxCheck
     /// Unterschied zum Tacho, den App und Prüfliste nennen (`Rules.visibleDifference`).
@@ -645,6 +654,8 @@ struct ReportFacts: Equatable, Sendable {
     var checked: Int { Rules.checkedCount(differences) }
     /// Die Summe dieser Abweichungen in Kilometern.
     var checkedKm: [Double] { Rules.checkedKm(differences) }
+    /// Fahrten mit der Angabe „Tacho stimmt, Messung war ungenau“, älteste zuerst.
+    var checkedTrips: [TripDoubt] { trips.compactMap { doubts[$0.id] }.filter { $0.checkedTime != nil } }
 
     init(_ all: [Trip], readings: [OdometerReading], vehicle: Vehicle, in interval: DateInterval, checks: [DifferenceCheck] = []) {
         let id: String = vehicle.id
@@ -664,10 +675,9 @@ struct ReportFacts: Equatable, Sendable {
             interval.holds(Rules.localTime($0, trips: all))
         }
         overlaps = Rules.overlapping(all, vehicleID: id).intersection(ids)
-        var found: [UUID: Double] = [:]
-        for trip in list where !trip.deleted { found[trip.id] = Rules.kmDeviation(trip, trips: all)?.measured }
-        measured = found
-        deviations = Set(found.keys)
+        let found: [TripDoubt] = Rules.kmDoubts(all, readings: readings, vehicleID: id).filter { ids.contains($0.trip.id) }
+        doubts = Dictionary(found.map { ($0.trip.id, $0) }, uniquingKeysWith: { a, _ in a })
+        deviations = Set(found.filter(\.isOpen).map(\.trip.id))
         sum = RoadSum(list, gaps: gaps, differences: differences)
         check = TaxCheck(list, gaps: gaps, conflicts: conflicts.count + readingConflicts.count, overlaps: overlaps.count,
                          deviations: deviations.count + differences.filter(\.isDeviation).count,

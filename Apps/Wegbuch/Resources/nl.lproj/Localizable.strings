@@ -571,6 +571,14 @@
 "gap.maybe.line" = "Een vergeten rit of alleen een meetafwijking.";
 "gap.maybe.action" = "Ophelderen";
 "inbox.deviating" = "Rit controleren";
+"trip.check" = "Teller klopt, meting was onnauwkeurig";
+"trip.checked" = "Gecontroleerd op %@: teller klopt, meting was onnauwkeurig (eigen opgave).";
+"trip.checked.log" = "Teller klopt, meting was onnauwkeurig (%@)";
+"trip.checked.count" = "%ld ritten: teller klopt, meting onnauwkeurig";
+"trip.checked.count.one" = "%ld rit: teller klopt, meting onnauwkeurig";
+"trip.checked.part" = "Meting onnauwkeurig (eigen opgave)";
+"trip.check.fix" = "Rit corrigeren";
+"trip.check.rule" = "Klopt de teller, dan kun je dat aangeven. Beide afstanden blijven zichtbaar, ook in de pdf en de tabel, met datum. Elke wijziging van de rit heft de opgave op. Of die volstaat, bepaalt de Belastingdienst.";
 "kern.paywall.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
 "kern.trial.reminder.detail" = "We herinneren je met een melding eraan dat de proefperiode bijna afloopt.";
 "kern.trial.reminder.detail.ask" = "Als je meldingen toestaat, herinneren we je eraan dat de proefperiode bijna afloopt.";

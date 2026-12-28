@@ -3150,6 +3150,239 @@ final class WegbuchTests: XCTestCase {
         }
     }
 
+    /// Eine Fahrt mit gemessenen `km`, vor der `missing` Kilometer vergessen wurden; Beginn und Ende abgelesen.
+    @MainActor
+    private func forgetful(_ name: String, km: Double, missing: Double) throws -> LogbookStore {
+        let store = makeStore(name)
+        givePlate(store)
+        store.addReading(reading(1000, date(2026, 12, 1), vehicle: store.activeVehicleID), now: date(2026, 12, 1))
+        var t = detected(date(2026, 12, 5), km: km, purpose: .privat)
+        t.vehicleID = store.activeVehicleID
+        t.from = "A"
+        t.to = "B"
+        t.odoStart = 1000
+        t.odoEnd = 1000 + km + missing
+        XCTAssertTrue(store.add(t, now: date(2026, 12, 5, 20)))
+        return store
+    }
+
+    /// k20: „Tacho stimmt, Messung war ungenau“ schließt den Punkt ab, beide Zahlen bleiben, jede Änderung hebt die Angabe auf.
+    @MainActor
+    func testRightOdometerCanBeStated() throws {
+        let now = date(2026, 12, 20)
+        func state(_ store: LogbookStore) -> InboxState { InboxState(store: store, open: [], now: now) }
+        let done = TN("inbox.head.checked", 1), sorted = T("inbox.head.sorted")
+        let store = try forgetful("k20", km: 14, missing: 8)
+        let id = try XCTUnwrap(store.trips.first).id
+        let before = try XCTUnwrap(store.trips.first)
+        XCTAssertEqual(state(store).title, sorted)
+        XCTAssertTrue(store.confirmMeasure(id, now: now))
+        XCTAssertFalse(store.confirmMeasure(id, now: now), "gilt schon")
+        XCTAssertEqual([state(store).title, state(store).line], [done, nil])
+        XCTAssertFalse(state(store).isSeamless)
+        XCTAssertEqual(state(store).month?.isSeamless, false)
+        XCTAssertEqual(state(store).checkedTripsText, ReportBuilder.checkedTripsText(1, [8]))
+        XCTAssertFalse(state(store).hasDifferences, "Auf der Seite der Unterschiede stünde nichts")
+        var plain = try XCTUnwrap(store.trips.first)
+        plain.measureCheck = nil
+        XCTAssertEqual(plain, before, "Es wird nichts umgerechnet")
+
+        // Bericht, PDF-Kopf, Tabelle und Protokoll nennen beide Zahlen und das Datum, in Monat und Jahr.
+        let km = T("trip.deviation.km", 14.0.kmShort, 22.0.kmShort)
+        let note = T("trip.checked", now.dayYear)
+        let vehicle = try XCTUnwrap(store.activeVehicle)
+        for (period, facts) in checkLists(store) {
+            XCTAssertTrue(facts.check.isEmpty)
+            XCTAssertEqual(facts.sum.driven, 22, accuracy: 0.001)
+            let remark = ReportBuilder.remarks(try XCTUnwrap(facts.trips.first), facts: facts).joined()
+            let csv: String = ReportBuilder.csv(facts: facts, vehicle: vehicle)
+            for text in [km, note] { XCTAssertTrue(remark.contains(text) && csv.contains(text), text) }
+            let head = ReportBuilder.summary(facts, vehicle: vehicle, period: period, range: (1000, 1022))
+            XCTAssertEqual(head.first { $0.0 == T("trip.checked.part") }?.1, ReportBuilder.checkedTripsText(1, [8]))
+        }
+        XCTAssertTrue(ChangeLog.text(try XCTUnwrap(store.changeLines(of: id).last).changes).contains(km))
+
+        // Rückgängig, danach wieder.
+        XCTAssertTrue(store.withdrawMeasure(id, now: now))
+        XCTAssertEqual(state(store).title, sorted)
+        XCTAssertEqual(store.changeLines(of: id).last?.entry.reason, T("reason.check.undone"))
+        XCTAssertTrue(store.confirmMeasure(id, now: now))
+        XCTAssertEqual(state(store).title, done)
+
+        // Sicherung mit und ohne Angabe.
+        let data = try XCTUnwrap(ReportBuilder.backup(store: store, now: now))
+        let other = makeStore("k20load")
+        XCTAssertTrue(other.restore(try XCTUnwrap(ReportBuilder.readBackup(data)), now: now))
+        XCTAssertEqual(state(other).title, done)
+        XCTAssertFalse(String(decoding: try JSONEncoder().encode(before), as: UTF8.self).contains("measureCheck"))
+
+        // Jede Änderung an der Fahrt hebt sie auf, auch eine an Zweck oder Notiz.
+        let changes: [(String, (inout Trip) -> Void)] = [
+            ("Ziel", { $0.to = "C" }), ("Notiz", { $0.note = "x" }), ("Zweck", { $0.purpose = .commute }),
+            ("Ende", { $0.odoEnd = 1023 }), ("Messung", { $0.gpsKm = 13 }), ("Zeit", { $0.endTime += 60 })
+        ]
+        for (index, change) in changes.enumerated() {
+            let copy = try forgetful("k20change\(index)", km: 14, missing: 8)
+            let tripID = try XCTUnwrap(copy.trips.first).id
+            XCTAssertTrue(copy.confirmMeasure(tripID, now: now))
+            var next = try XCTUnwrap(copy.trips.first)
+            change.1(&next)
+            XCTAssertTrue(copy.update(next, reason: "geändert", now: now))
+            XCTAssertNil(copy.trips.first?.measureCheck, change.0)
+            XCTAssertEqual([state(copy).title, state(copy).line], [sorted, TN("report.needs.deviations", 1)], change.0)
+            XCTAssertTrue(ChangeLog.text(try XCTUnwrap(copy.changeLines(of: tripID).last).changes).contains(T("difference.state.open")), change.0)
+            // Auch am Speicher vorbei gilt eine fremde Bestätigung nicht.
+            next.measureCheck = try XCTUnwrap(store.trips.first?.measureCheck)
+            XCTAssertNil(Rules.measureCheckTime(next, measured: 14), change.0)
+        }
+        // Ohne deutliche Abweichung gibt es nichts zu bestätigen.
+        let fine = try forgetful("k20fine", km: 14, missing: 2)
+        XCTAssertFalse(fine.confirmMeasure(try XCTUnwrap(fine.trips.first).id, now: now))
+    }
+
+    /// k21: 4 km vor einer Fahrt von 12 km, 12 km vor einer von 80 km: nicht mehr „lückenlos“, und die Prüfliste nennt es.
+    @MainActor
+    func testShortForgottenTripIsNoticed() throws {
+        let now = date(2026, 12, 20)
+        for (km, missing, isPoint) in [(12.0, 4.0, true), (80, 12, true), (80, 4, true), (12, 3, false), (80, 2, false)] {
+            let store = try forgetful("k21\(Int(km))\(Int(missing))", km: km, missing: missing)
+            let state = InboxState(store: store, open: [], now: now)
+            let name = "\(missing) vor \(km)"
+            XCTAssertEqual(state.title, T(isPoint ? "inbox.head.sorted" : "inbox.head.done"), name)
+            XCTAssertEqual(state.isSeamless, !isPoint, name)
+            for (_, facts) in checkLists(store) { XCTAssertEqual(facts.check.count, isPoint ? 1 : 0, name) }
+        }
+    }
+
+    /// k21: Ist der Beginn nur gerechnet, steckt in der Fahrt der Messfehler aller Fahrten seit dem Ablesen. Er ist kein Prüfpunkt,
+    /// „lückenlos“ heißt es trotzdem nicht, und die Tabelle nennt beide Zahlen.
+    func testMeasuringErrorBeforeAReadEndIsNoPoint() throws {
+        var trips: [Trip] = []
+        for day in 2...6 {
+            var t = trip(date(2026, 12, day), odo: (1000 + Double(day - 2) * 30, 1030 + Double(day - 2) * 30), purpose: .privat, vehicle: car.id)
+            t.from = "A"
+            t.to = "B"
+            t.gpsKm = 30
+            t.odoEstimates = [1000, 1030, 1060, 1090, 1120, 1150].filter { $0 == t.odoStart || $0 == t.odoEnd }
+            trips.append(t)
+        }
+        // Am Ende der fünften Fahrt abgelesen: 4 km mehr, bei 150 km seit dem Ablesen gewöhnlich.
+        trips[4].odoEnd = 1154
+        trips[4].odoEstimates = [1120]
+        let readings = [reading(1000, date(2026, 12, 1))]
+        let doubt = try XCTUnwrap(Rules.kmDoubts(trips, readings: readings, vehicleID: car.id).first)
+        XCTAssertFalse(doubt.isPoint)
+        let month = try XCTUnwrap(Rules.bookMonth(trips, readings: readings, vehicleID: car.id, now: date(2026, 12, 20), calendar: cal))
+        XCTAssertTrue(month.isSettled)
+        XCTAssertFalse(month.isSeamless)
+        let result = facts(trips, readings, from: date(2026, 12, 1, 0), to: date(2027, 1, 1, 0))
+        XCTAssertEqual(result.check.deviations, 0)
+        XCTAssertEqual(ReportBuilder.remarks(trips[4], facts: result), [T("trip.deviation.km", 30.0.kmShort, 34.0.kmShort), T("trip.estimated")])
+        // Wurde kurz davor abgelesen, erklärt der Messfehler es nicht mehr.
+        let later = readings + [reading(1120, date(2026, 12, 6, 1))]
+        XCTAssertEqual(Rules.kmDoubts(trips, readings: later, vehicleID: car.id).map(\.isPoint), [true])
+    }
+
+    /// Fund 40: alte gegen neue Meldegrenze mit Zufallswerten, auch extremen. Keine Stelle ist milder.
+    func testNewTripLimitIsNeverMilder() {
+        func old(_ trip: Trip) -> Bool {
+            guard let a = trip.odoStart, let b = trip.odoEnd, b >= a, let km = trip.gpsKm ?? trip.routeKm, km > 0 else { return false }
+            return abs(b - a - km) > (trip.endIsCut ? Rules.tolerance(km) : max(5, km * 0.2))
+        }
+        var seed: UInt64 = 20_261_229
+        func random(_ below: Int) -> Int {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Int((seed >> 33) % UInt64(below))
+        }
+        var both = 0, stricter = 0
+        for _ in 0..<20_000 {
+            let km: Double = [0, 0.1, 1, 5, 25, 100, 1_000, 50_000][random(8)] * Double(1 + random(20)) / 10
+            let more: Double = [0, 1, 3, 5, km * 0.03, km * 0.2, km, 10_000][random(8)] * [1, 1.001, 0.999, -1, -1.001, -0.5][random(6)]
+            var t = trip(date(2026, 12, 2), odo: (1000, 1000 + max(-5, km + more)), purpose: .privat, vehicle: car.id)
+            if random(5) == 0 { t.routeKm = km } else { t.gpsKm = km }
+            if random(5) == 0 { t.cutEnd = t.odoEnd }
+            if random(3) == 0 { t.odoEstimates = [1000] }
+            var past = trip(date(2026, 12, 1), odo: (0, 1000), purpose: .privat, vehicle: car.id)
+            past.odoEstimates = [0, 1000]
+            let new: Bool = Rules.kmDeviation(t, trips: [past, t]) != nil
+            XCTAssertTrue(new || !old(t), "milder: gemessen \(km), Unterschied \(more)")
+            both += new && old(t) ? 1 : 0
+            stricter += new && !old(t) ? 1 : 0
+            // Strenger nur, wo der Tacho mehr zeigt als eine Messung.
+            if new && !old(t) { XCTAssertTrue(more > 3 && t.gpsKm != nil) }
+        }
+        XCTAssertGreaterThan(both, 1000)
+        XCTAssertGreaterThan(stricter, 100)
+    }
+
+    /// k21, Zufallsbücher: Gewöhnliche Messungenauigkeit meldet nicht ständig, vergessene 4 km gehen nicht als „lückenlos“ durch.
+    /// Der Standort misst 0 bis 3 Prozent zu wenig, schwankt um 1 Prozent und verliert am Anfang bis 300 m; der Tacho zeigt ganze Kilometer.
+    func testUsualMeasuringErrorsDoNotNag() {
+        var seed: UInt64 = 20_261_230
+        func random() -> Double {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Double((seed >> 33) % 1_000_000) / 1_000_000
+        }
+        /// Jede wievielte Fahrt am Ende abgelesen wird; die anderen bekommen gerechnete Stände.
+        for every in [1, 5, 10] {
+            var drives = 0, points = 0, notes = 0, oldPoints = 0, forgotten = 0, silent = 0, silentBefore = 0
+            for book in 0..<60 {
+                let short: Double = 1 - Double(book % 4) / 100
+                var real: Double = 1000 + random()
+                var stand: Double = real.rounded(.down)
+                var trips: [Trip] = []
+                var isEstimated = false
+                var missed = Set<UUID>()
+                let readings = [reading(stand, date(2026, 1, 1, 1))]
+                for index in 0..<100 {
+                    let misses: Bool = book >= 30 && random() < 0.1
+                    if misses { real += 4 }
+                    let km: Double = 3 + random() * random() * 120
+                    real += km
+                    let start: Date = date(2026, 1, 2, 8).addingTimeInterval(Double(index) * 86_400)
+                    var t = detected(start, km: (max(0.1, (km - random() * 0.3) * (short + (random() - 0.5) * 0.02)) * 10).rounded() / 10, minutes: 100, purpose: .privat)
+                    t.vehicleID = car.id
+                    t.odoStart = stand
+                    if isEstimated { t.markEstimated(stand) }
+                    isEstimated = (index + 1) % every != 0
+                    stand = isEstimated ? (stand + (t.gpsKm ?? 0)).rounded() : max(stand, real.rounded(.down))
+                    t.odoEnd = stand
+                    if isEstimated { t.markEstimated(stand) }
+                    if misses && !isEstimated { missed.insert(t.id) }
+                    trips.append(t)
+                }
+                let doubts = Rules.kmDoubts(trips, readings: readings, vehicleID: car.id)
+                let known = Set(doubts.map(\.trip.id))
+                func wasPoint(_ t: Trip) -> Bool { abs(t.distance - (t.gpsKm ?? 0)) > max(5, (t.gpsKm ?? 0) * 0.2) }
+                if book < 30 {
+                    drives += trips.count
+                    points += doubts.filter(\.isPoint).count
+                    notes += doubts.filter { !$0.isPoint }.count
+                    oldPoints += trips.filter(wasPoint).count
+                } else {
+                    forgotten += missed.count
+                    silent += missed.subtracting(known).count
+                    silentBefore += trips.filter { missed.contains($0.id) && !wasPoint($0) }.count
+                }
+            }
+            print("Zufallsfahrten, jede \(every). abgelesen: \(drives) Fahrten, Punkte \(points) (alt \(oldPoints)), Vermerke \(notes); "
+                + "vergessene 4 km \(forgotten), davon still \(silent) (alt \(silentBefore))")
+            // Die alte Schwelle meldet bei gerechneten Ständen selbst schon; gemessen wird, was dazukommt.
+            XCTAssertLessThan(Double(points - oldPoints), Double(drives) * 0.01, "jede \(every).")
+            XCTAssertLessThan(Double(silent), Double(forgotten) * 0.35, "jede \(every).")
+        }
+    }
+
+    /// k22: Der beruhigende Satz steht nur, wenn er für jede Lücke stimmt.
+    func testReassuringSentenceNeedsEveryGap() {
+        func gap(_ km: Double, _ maybe: Bool) -> OdometerGap {
+            OdometerGap(afterTripID: nil, beforeTripID: nil, fromKm: 0, toKm: km, fromTime: 0, toTime: 1, mayBeMeasuring: maybe)
+        }
+        XCTAssertFalse(TaxCheck([], gaps: [gap(40, false), gap(10, true)]).allGapsMayBeMeasuring)
+        XCTAssertTrue(TaxCheck([], gaps: [gap(9, true), gap(10, true)]).allGapsMayBeMeasuring)
+        XCTAssertFalse(TaxCheck([], gaps: []).allGapsMayBeMeasuring)
+    }
+
     /// Fehlt nur das Kennzeichen, nennt der Eingang genau das.
     @MainActor
     func testMissingPlateIsNamed() throws {
@@ -3265,7 +3498,7 @@ final class WegbuchTests: XCTestCase {
         // Große Läufe nur von Hand: WEG_BOOKS="100-140".
         let wanted: [Int] = (ProcessInfo.processInfo.environment["WEG_BOOKS"] ?? "0-2").split(separator: "-").compactMap { Int($0) }
         let books = (wanted.first ?? 0)...(wanted.last ?? 2)
-        var whole = 0, checked = 0, deviating = 0, drifting = 0, doubtful = 0
+        var whole = 0, checked = 0, deviating = 0, drifting = 0, doubtful = 0, stated = 0, wholeStated = 0
         for book in books {
             var random = UInt64(book) &* 0x9E37_79B9_7F4A_7C15 &+ 1
             func next(_ limit: Int) -> Int {
@@ -3318,6 +3551,10 @@ final class WegbuchTests: XCTestCase {
                     store.add(t, now: now)
                 }
                 if isCareful || next(3) == 0 { store.addReading(reading(odo, now, vehicle: id), now: now) }
+                for doubt in Rules.kmDoubts(store.trips, readings: store.readings, vehicleID: id) where doubt.isOpen && book % 2 == 1 && step % 3 == 0 {
+                    XCTAssertTrue(store.confirmMeasure(doubt.trip.id, now: now))
+                    stated += 1
+                }
                 for span in Rules.spans(store.trips, readings: store.readings, vehicleID: id, checks: store.checks)
                     where (span.section?.isCheckable ?? false) && span.checkedTime == nil && (isCareful || next(2) == 0) {
                     store.confirmDifference(span, vehicleID: id, now: now)
@@ -3332,6 +3569,7 @@ final class WegbuchTests: XCTestCase {
                 guard isWhole || state.isSeamless else { continue }
                 whole += isWhole ? 1 : 0
                 checked += store.checks.isEmpty ? 0 : 1
+                wholeStated += lists.contains { !$0.facts.checkedTrips.isEmpty } ? 1 : 0
                 for (period, facts) in lists where isWhole {
                     let name = "Buch \(book), Schritt \(step), \(period.title)"
                     XCTAssertTrue(facts.check.isEmpty, name)
@@ -3339,13 +3577,15 @@ final class WegbuchTests: XCTestCase {
                     let csv: String = ReportBuilder.csv(facts: facts, vehicle: store.activeVehicle ?? car)
                     let head: String = ReportBuilder.summary(facts, vehicle: store.activeVehicle ?? car, period: period, range: (nil, nil)).map { $0.0 }.joined()
                     for key in ["csv.gap.remark", "trip.conflict", "trip.overlap", "trip.deviation", "report.needs.drift"] {
+                        // Eine bestätigte Fahrt nennt die Tabelle weiter, mit Datum.
+                        if key == "trip.deviation" && !facts.checkedTrips.isEmpty { continue }
                         XCTAssertFalse(csv.contains(T(key)), name + key)
                         XCTAssertFalse(head.contains(T(key)), name + key)
                     }
                 }
                 // „lückenlos“ steht nur unter dem gezeigten Monat, aber nie neben einer beanstandeten Fahrt oder Bestätigung.
                 if state.isSeamless {
-                    XCTAssertTrue(store.checks.isEmpty && lists.allSatisfy { $0.facts.check.deviations == 0 }, "Buch \(book), Schritt \(step)")
+                    XCTAssertTrue(store.checks.isEmpty && lists.allSatisfy { $0.facts.check.deviations == 0 && $0.facts.checkedTrips.isEmpty }, "Buch \(book), Schritt \(step)")
                 }
             }
         }
@@ -3354,7 +3594,8 @@ final class WegbuchTests: XCTestCase {
         XCTAssertGreaterThan(checked, 0)
         XCTAssertGreaterThan(deviating, 0)
         XCTAssertGreaterThan(drifting, 0)
-        print("Zufallsbücher: ganz \(whole), mit Bestätigung \(checked), abweichende Fahrt \(deviating), Summe \(drifting), Zweifel \(doubtful)")
+        print("Zufallsbücher: ganz \(whole), mit Bestätigung \(checked), abweichende Fahrt \(deviating), Summe \(drifting), Zweifel \(doubtful), "
+            + "Tacho stimmt \(stated), damit ganz \(wholeStated)")
     }
 
     // MARK: Messabweichung geprüft

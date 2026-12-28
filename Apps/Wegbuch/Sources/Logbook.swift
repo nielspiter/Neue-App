@@ -69,6 +69,8 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
     var cutEnd: Double?
     /// Stände dieser Fahrt, die jemand mit „am Tacho nachgesehen“ bestätigt hat. Sie rücken nie nach.
     var confirmedStands: [Double]?
+    /// „Tacho stimmt, Messung war ungenau“. Gilt nur, solange an der Fahrt alles bleibt, wie es war (`Rules.measureCheckTime`).
+    var measureCheck: MeasureCheck?
 
     var start: Date { Date(timeIntervalSince1970: startTime) }
     var end: Date { Date(timeIntervalSince1970: endTime) }
@@ -121,6 +123,15 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
         let known: [Double] = (odoEstimates ?? []).filter { $0 != value }
         odoEstimates = known.isEmpty ? nil : known
     }
+}
+
+/// Eigene Angabe zu einer Fahrt, deren Tacho deutlich von der Messung abweicht: Der Tacho stimmt. Sie rechnet nichts um.
+struct MeasureCheck: Codable, Equatable, Sendable {
+    var time: Double
+    var odoKm: Double
+    var measuredKm: Double
+    /// Prüfwert der übrigen Angaben der Fahrt (`Rules.mark`).
+    var mark: String
 }
 
 /// Kilometerstand vom Tacho (von Hand oder später per Foto, immer vom Nutzer bestätigt).
@@ -214,6 +225,20 @@ struct DifferenceCheck: Codable, Equatable, Sendable {
         fromKm == section.fromKm && toKm == section.toKm && fromTime == section.fromTime && toTime == section.toTime
             && abs(differenceKm - section.differenceKm) < 0.001
     }
+}
+
+/// Eine Fahrt, deren Tacho mehr oder weniger zeigt als gemessen (`Rules.kmDoubt`).
+struct TripDoubt: Equatable, Sendable {
+    let trip: Trip
+    let odo: Double
+    let measured: Double
+    /// Punkt der Prüfliste; sonst nur ein Vermerk, der gegen „lückenlos“ spricht.
+    let isPoint: Bool
+    /// Wann jemand „Tacho stimmt, Messung war ungenau“ angegeben hat.
+    let checkedTime: Double?
+    /// Punkt der Prüfliste und noch nicht bestätigt.
+    var isOpen: Bool { isPoint && checkedTime == nil }
+    var km: Double { odo - measured }
 }
 
 /// Abschnitt zwischen zwei abgelesenen Ständen.
@@ -638,9 +663,35 @@ enum Rules {
         let read: [String] = readings.filter {
             $0.vehicleID == vehicleID && !($0.deleted ?? false) && $0.time >= section.fromTime && $0.time <= section.toTime
         }.map { "\($0.time),\($0.value)" }
-        // FNV-1a: Es geht nur ums Wiedererkennen; gegen Verändern schützt die Kette.
-        let hash: UInt64 = (driven + read).sorted().joined(separator: ";").utf8.reduce(0xcbf2_9ce4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
+        return mark(Array((driven + read).sorted().joined(separator: ";").utf8))
+    }
+
+    /// FNV-1a: Es geht nur ums Wiedererkennen; gegen Verändern schützt die Kette.
+    private static func mark(_ bytes: [UInt8]) -> String {
+        let hash: UInt64 = bytes.reduce(0xcbf2_9ce4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
         return String(hash, radix: 16)
+    }
+
+    /// Prüfwert aller Angaben einer Fahrt außer der Bestätigung selbst.
+    static func mark(_ trip: Trip) -> String {
+        var plain = trip
+        plain.measureCheck = nil
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return mark([UInt8]((try? encoder.encode(plain)) ?? Data()))
+    }
+
+    /// Bestätigung „Tacho stimmt, Messung war ungenau“; `nil`, wenn der Tacho gar nicht deutlich abweicht oder sie schon gilt.
+    static func measureCheck(_ trip: Trip, trips: [Trip], readings: [OdometerReading], now: Date) -> MeasureCheck? {
+        guard !trip.deleted, let found = kmDeviation(trip, trips: trips, readings: readings),
+              measureCheckTime(trip, measured: found.measured) == nil else { return nil }
+        return MeasureCheck(time: now.timeIntervalSince1970, odoKm: found.odo, measuredKm: found.measured, mark: mark(trip))
+    }
+
+    /// Wann bestätigt; `nil` ohne Bestätigung oder wenn sich an der Fahrt oder ihrer Messung seither etwas geändert hat.
+    static func measureCheckTime(_ trip: Trip, measured: Double) -> Double? {
+        guard let check = trip.measureCheck, abs(check.measuredKm - measured) < 0.001, check.mark == mark(trip) else { return nil }
+        return check.time
     }
 
     /// Bestätigung für den Abschnitt eines Unterschieds; `nil`, wenn er zu groß ist, eine Lücke enthält oder nicht abgelesen endet.
@@ -658,7 +709,11 @@ enum Rules {
 
     /// Summe der bestätigten Abweichungen, je Abschnitt einmal; heben sie sich auf, stehen Mehr und Weniger da.
     static func checkedKm(_ spans: [StandSpan]) -> [Double] {
-        let km: [Double] = spans.filter { $0.checkedTime != nil }.map(\.difference)
+        plusMinus(spans.filter { $0.checkedTime != nil }.map(\.difference))
+    }
+
+    /// Die Summe; heben sich die Teile auf, stehen Mehr und Weniger da.
+    static func plusMinus(_ km: [Double]) -> [Double] {
         let sum: Double = km.reduce(0, +)
         guard abs(sum) < 1, km.contains(where: { abs($0) >= 1 }) else { return km.isEmpty ? [] : [sum] }
         return [km.filter { $0 > 0 }.reduce(0, +), km.filter { $0 < 0 }.reduce(0, +)].filter { $0 != 0 }
@@ -681,13 +736,14 @@ enum Rules {
         return abs(open) > tolerance(driven - open) ? open : 0
     }
 
-    /// Fahrten, deren Tacho deutlich von den gemessenen Kilometern abweicht (`kmDeviation`), älteste zuerst.
-    static func kmDeviations(_ trips: [Trip], vehicleID: String) -> [Trip] {
-        let mine: [Trip] = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }
-        let recognised: [Trip] = mine.filter { $0.origin == .automatic }
-        // Andere Fahrten zählen nur, wenn die Fahrt selbst nicht gemessen ist.
-        return mine.filter { kmDeviation($0, trips: ($0.gpsKm ?? $0.routeKm) == nil ? recognised : []) != nil }
-            .sorted { $0.startTime < $1.startTime }
+    /// Alle Zweifel an einzelnen Fahrten (`kmDoubt`), älteste Fahrt zuerst, mit dem Zeitpunkt einer gültigen Bestätigung.
+    static func kmDoubts(_ trips: [Trip], readings: [OdometerReading], vehicleID: String) -> [TripDoubt] {
+        let mine: [Trip] = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted { $0.startTime < $1.startTime }
+        return mine.compactMap { trip in
+            guard let found = kmDoubt(trip, trips: mine, readings: readings) else { return nil }
+            return TripDoubt(trip: trip, odo: found.odo, measured: found.measured, isPoint: found.isPoint,
+                             checkedTime: found.isPoint ? measureCheckTime(trip, measured: found.measured) : nil)
+        }
     }
 
     /// Die eine Regel für Tage und Monate: Eine Fahrt zählt an dem Tag, den die Uhr vor Ort beim Losfahren zeigte, ein abgelesener
@@ -802,17 +858,57 @@ enum Rules {
     }
 
     /// Weichen die Tachostände deutlich von den gemessenen Kilometern ab (Standort, Route oder in derselben Zeit erkannte
-    /// Fahrten)? Dann fehlt vermutlich eine Fahrt davor, oder ein Stand ist falsch. Schwelle: 5 km oder 20 Prozent.
-    static func kmDeviation(_ trip: Trip, trips: [Trip] = []) -> (odo: Double, measured: Double)? {
+    /// Fahrten)? Dann fehlt vermutlich eine Fahrt davor, oder ein Stand ist falsch. Schwelle: `kmDoubt`.
+    static func kmDeviation(_ trip: Trip, trips: [Trip] = [], readings: [OdometerReading] = []) -> (odo: Double, measured: Double)? {
+        guard let found = kmDoubt(trip, trips: trips, readings: readings), found.isPoint else { return nil }
+        return (found.odo, found.measured)
+    }
+
+    /// Mehr Kilometer am Tacho, als eine einzelne gemessene Fahrt erklärt, sind ab 3 km nicht mehr üblich.
+    static let tripDoubtMinimum = 3.0
+
+    /// Wie `kmDeviation`, nennt aber auch, was kein Prüfpunkt ist (`isPoint`), aber gegen „lückenlos“ spricht.
+    ///
+    /// Zeigt der Tacho mehr als gemessen, kann davor eine kurze Fahrt fehlen: ab 3 km, bei langen Fahrten ab 1 km und 3 Prozent
+    /// (`checkShare`). Ist der Beginn nur gerechnet, steckt in dieser Fahrt der Messfehler aller Kilometer seit dem letzten abgelesenen
+    /// Stand; soweit er das erklärt, ist es kein Prüfpunkt. Eine Route ist keine Messung, dort bleibt es bei der alten Schwelle. Zeigt
+    /// der Tacho weniger, kann keine Fahrt fehlen, ebenso. Die alte Schwelle (5 km oder 20 Prozent) gilt immer zusätzlich.
+    static func kmDoubt(_ trip: Trip, trips: [Trip] = [], readings: [OdometerReading] = []) -> (odo: Double, measured: Double, isPoint: Bool)? {
         guard let a = trip.odoStart, let b = trip.odoEnd, b >= a else { return nil }
-        let recognised: Double = trips
-            .filter { !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID && $0.origin == .automatic
-                && $0.startTime < trip.endTime && $0.endTime > trip.startTime }
-            .compactMap(\.gpsKm).reduce(0, +)
-        guard let measured = trip.gpsKm ?? trip.routeKm ?? (recognised > 0 ? recognised : nil), measured > 0 else { return nil }
+        var recognised: Double?
+        if trip.gpsKm == nil && trip.routeKm == nil {
+            recognised = trips
+                .filter { $0.startTime < trip.endTime && $0.endTime > trip.startTime && $0.origin == .automatic
+                    && !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID }
+                .compactMap(\.gpsKm).reduce(0, +)
+        }
+        guard let measured = trip.gpsKm ?? trip.routeKm ?? recognised, measured > 0 else { return nil }
+        let more: Double = b - a - measured
         // Hat die App den Endstand selbst gekürzt, zählt schon, was über den Messfehler hinausgeht.
-        guard abs(b - a - measured) > (trip.endIsCut ? tolerance(measured) : max(5, measured * 0.2)) else { return nil }
-        return (b - a, measured)
+        let known: Double = trip.endIsCut ? tolerance(measured) : max(5, measured * 0.2)
+        if abs(more) > known { return (b - a, measured, true) }
+        // 1 m Luft, damit genau 3 km nicht am Runden hängen.
+        guard more > max(tripDoubtMinimum, tolerance(measured, share: checkShare)) + 0.001 else { return nil }
+        if trip.gpsKm == nil && trip.routeKm != nil { return (b - a, measured, false) }
+        let since: Double = measured + calculatedKm(before: trip, trips: trips, readings: readings)
+        return (b - a, measured, more > max(tripDoubtMinimum, tolerance(since, share: checkShare)) + 0.001)
+    }
+
+    /// Kilometer der Fahrten davor, seit denen kein Stand abgelesen ist; 0, wenn der Beginn dieser Fahrt abgelesen ist.
+    private static func calculatedKm(before trip: Trip, trips: [Trip], readings: [OdometerReading]) -> Double {
+        guard trip.startIsEstimated else { return 0 }
+        let read: Double = readings.filter { $0.vehicleID == trip.vehicleID && !($0.deleted ?? false) && $0.time <= trip.startTime }
+            .map(\.time).max() ?? -.infinity
+        var sum: Double = 0
+        let earlier: [Trip] = trips.filter {
+            !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID && $0.endTime <= trip.startTime && $0.startTime >= read
+        }
+        for past in earlier.sorted(by: { $0.startTime > $1.startTime }) {
+            if past.odoEnd != nil && !past.endIsEstimated { break }
+            sum += past.distance
+            if past.odoStart != nil && !past.startIsEstimated { break }
+        }
+        return sum
     }
 
     /// Fahrten, deren Anfangsstand unter dem Endstand einer früheren Fahrt oder einem früher abgelesenen Stand desselben

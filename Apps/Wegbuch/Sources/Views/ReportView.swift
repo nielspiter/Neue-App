@@ -251,6 +251,10 @@ struct ReportView: View {
                 }
                     .padding(.bottom, check.isEmpty ? 0 : 14)
             }
+            if let text = ReportBuilder.checkedTripsText(facts) {
+                WegRow(text) { sheet = .deviations(period.interval, period.title, vehicleID: store.activeVehicleID) }
+                    .padding(.bottom, check.isEmpty ? 0 : 14)
+            }
             if facts.isComplete {
                 Text(T("report.needs.none")).wegSection()
             } else if !check.isEmpty {
@@ -265,7 +269,7 @@ struct ReportView: View {
                 }
             }
             if check.gaps > 0 {
-                WegRow(TN("report.needs.gaps", check.gaps), sub: gaps.contains(where: \.mayBeMeasuring) ? T("gap.maybe") : nil, value: T("report.km", check.gapKm.kmShort), mark: .hole) {
+                WegRow(TN("report.needs.gaps", check.gaps), sub: check.allGapsMayBeMeasuring ? T("gap.maybe") : nil, value: T("report.km", check.gapKm.kmShort), mark: .hole) {
                     // Eine einzige Lücke gleich schließen, sonst in „Fahrten“ auswählen.
                     if gaps.count == 1, let gap = gaps.first { sheet = .closing(gap, trips: store.trips, vehicleID: store.activeVehicleID) } else { openTab("trips") }
                 }
@@ -278,14 +282,8 @@ struct ReportView: View {
             }
             if check.deviations > 0 {
                 WegRow(TN("report.needs.deviations", check.deviations), mark: .open) {
-                    // Eine einzige Fahrt gleich öffnen.
-                    if check.deviations == 1, let trip = facts.trips.first(where: { facts.deviations.contains($0.id) }) {
-                        sheet = .edit(trip)
-                    } else if facts.deviations.isEmpty {
-                        sheet = .differences(period.interval, period.title, vehicleID: store.activeVehicleID)
-                    } else {
-                        openTab("trips")
-                    }
+                    sheet = facts.deviations.isEmpty ? .differences(period.interval, period.title, vehicleID: store.activeVehicleID)
+                        : .deviations(period.interval, period.title, vehicleID: store.activeVehicleID)
                 }
             }
             if check.driftKm != 0 {
@@ -445,6 +443,72 @@ struct DifferencesPage: View {
                 && (($0.startTime == section.toTime && $0.odoStart == section.toKm) || ($0.endTime == section.toTime && $0.odoEnd == section.toKm))
         }) ?? store.trips.first(where: { $0.id == (span.gap.beforeTripID ?? span.gap.afterTripID) }) else { return nil }
         return { onOpen(.edit(trip)) }
+    }
+}
+
+/// „Tacho stimmt, Messung war ungenau“ zu einer Fahrt, oder diese Angabe zurücknehmen.
+struct MeasureCheckButton: View {
+    @Environment(LogbookStore.self) private var store
+    let trip: Trip
+
+    var body: some View {
+        if let found = Rules.kmDeviation(trip, trips: store.trips, readings: store.readings), !trip.isOpen {
+            if Rules.measureCheckTime(trip, measured: found.measured) != nil {
+                WegTextButton(title: T("undo.action")) { store.withdrawMeasure(trip.id) }
+            } else {
+                WegTextButton(title: T("trip.check")) {
+                    if store.confirmMeasure(trip.id) { Haptics.tick() }
+                }
+            }
+        }
+    }
+}
+
+/// Fahrten, deren Tacho deutlich von der Messung abweicht: berichtigen, oder angeben, dass der Tacho stimmt. Offene zuerst.
+struct DeviationsPage: View {
+    /// nil = ganzes Buch.
+    let interval: DateInterval?
+    let period: String
+    let vehicleID: String
+    /// Schließt das Blatt und öffnet das nächste.
+    let onOpen: (Sheet) -> Void
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    private var doubts: [TripDoubt] {
+        let all: [TripDoubt] = Rules.kmDoubts(store.trips, readings: store.readings, vehicleID: vehicleID).filter { doubt in
+            doubt.isPoint && (interval?.holds(doubt.trip.localStart) ?? true)
+        }
+        return all.reversed().filter(\.isOpen) + all.reversed().filter { !$0.isOpen }
+    }
+
+    var body: some View {
+        WegPage(T("inbox.deviating"), note: period.capitalizedFirst, onLeave: { dismiss() }) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if let error = store.lastError { Text(error).wegNote(W.danger).padding(.bottom, 10) }
+                ForEach(doubts, id: \.trip.id) { doubt in row(doubt) }
+                Text(T("trip.check.rule")).wegNote().padding(.top, 16)
+            }
+            .wegMargin()
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private func row(_ doubt: TripDoubt) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(doubt.trip.localStart.dayYear + ", " + TripText.route(doubt.trip)).weg(.body).foregroundStyle(W.fg)
+                Text(T("trip.deviation.detail", doubt.odo.kmShort, doubt.measured.kmShort)).wegNote()
+                if let time = doubt.checkedTime { Text(T("trip.checked", Date(timeIntervalSince1970: time).dayYear)).wegNote() }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            WegTextButton(title: T("trip.check.fix")) { onOpen(.edit(doubt.trip)) }
+            MeasureCheckButton(trip: doubt.trip)
+        }
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { WegRule() }
     }
 }
 

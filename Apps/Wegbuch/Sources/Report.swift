@@ -112,7 +112,7 @@ enum ReportBuilder {
         if !missing.isEmpty { result.append(T("trip.missing", missing.map { T($0.titleKey) }.joined(separator: ", "))) }
         if facts.conflicts.contains(trip.id) { result.append(T("trip.conflict")) }
         if facts.overlaps.contains(trip.id) { result.append(T("trip.overlap")) }
-        if facts.deviations.contains(trip.id) { result.append(deviationText(trip, facts: facts)) }
+        if let doubt = facts.doubts[trip.id] { result.append(deviationText(doubt)) }
         if [trip.odoStart, trip.odoEnd].contains(where: { $0.map { facts.estimated.contains($0) } ?? false }) {
             result.append(T("trip.estimated"))
         }
@@ -123,9 +123,22 @@ enum ReportBuilder {
     }
 
     /// „Tacho weicht von der gemessenen Strecke ab (gemessen 100 km, Tacho 90 km)“.
-    static func deviationText(_ trip: Trip, facts: ReportFacts) -> String {
-        guard let measured = facts.measured[trip.id] else { return T("trip.deviation") }
-        return T("trip.deviation") + " (" + T("trip.deviation.km", measured.kmShort, trip.distance.kmShort) + ")"
+    /// Ist es kein Prüfpunkt, stehen nur beide Zahlen da; ist es bestätigt, das Datum dazu.
+    static func deviationText(_ doubt: TripDoubt) -> String {
+        let km: String = T("trip.deviation.km", doubt.measured.kmShort, doubt.odo.kmShort)
+        guard doubt.isPoint else { return km }
+        let text: String = T("trip.deviation") + " (" + km + ")"
+        return doubt.checkedTime.map { text + ". " + T("trip.checked", Date(timeIntervalSince1970: $0).dayYear) } ?? text
+    }
+
+    /// „2 Fahrten: Tacho stimmt, Messung ungenau, zusammen +12 km“; `nil` ohne solche Fahrt.
+    static func checkedTripsText(_ count: Int, _ km: [Double]) -> String? {
+        count == 0 ? nil : TN("trip.checked.count", count) + ", " + T("difference.checked.sum", differenceValue(km))
+    }
+
+    static func checkedTripsText(_ facts: ReportFacts) -> String? {
+        let list: [TripDoubt] = facts.checkedTrips
+        return checkedTripsText(list.count, Rules.plusMinus(list.map(\.km)))
     }
 
     /// Was an einer Lücke steht: nichts im Buch, oder nur ein Teil davon in Fahrten ohne Tachostand.
@@ -200,6 +213,7 @@ enum ReportBuilder {
         if abs(sum.difference) >= 0.05 { result.append((T("report.difference"), signed(sum.difference) + " km")) }
         // Nur zur Auskunft: Die geprüften stecken im Unterschied schon drin.
         if let text = checkedText(facts.checked, facts.checkedKm) { result.append((T("difference.checked.part"), text)) }
+        if let text = checkedTripsText(facts) { result.append((T("trip.checked.part"), text)) }
         if check.driftKm != 0 { result.append((T("report.needs.drift"), differenceValue([check.driftKm]))) }
         result.append((T("report.drivenAll"), sum.driven.km + " km"))
         // Reicht die Strecke zwischen zwei Ständen über die Grenze des Zeitraums, passen Stände und Summe nur hiermit zusammen.
@@ -381,7 +395,7 @@ enum ReportBuilder {
                          ("", false), (differenceNote(span), false)])
         }
         // Die Summe der geprüften steht als Vermerk, ohne Zahl in der Kilometerspalte: Dort zählt schon jede Zeile einzeln.
-        let notes: [String] = [checkedText(facts.checked, facts.checkedKm),
+        let notes: [String] = [checkedText(facts.checked, facts.checkedKm), checkedTripsText(facts),
                                facts.check.driftKm == 0 ? nil : T("report.needs.drift") + ": " + differenceValue([facts.check.driftKm])].compactMap { $0 }
         let total: [String] = notes.map { note in
             var cells: [(text: String, isNumber: Bool)] = tableColumns.map { _ in ("", false) }

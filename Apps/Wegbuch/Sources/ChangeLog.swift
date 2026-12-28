@@ -43,6 +43,14 @@ enum ChangeLog {
         add("field.partner", old.partner.trimmed, new.partner.trimmed)
         add("field.detour", old.detour.trimmed, new.detour.trimmed)
         add("field.note", old.note.trimmed, new.note.trimmed)
+        if old.measureCheck != new.measureCheck {
+            func note(_ check: MeasureCheck?) -> String? {
+                check.map { T("trip.checked.log", T("trip.deviation.km", $0.measuredKm.kmShort, $0.odoKm.kmShort)) }
+            }
+            // Weggefallen oder zurückgenommen heißt „nicht mehr bestätigt“, davor stand nichts da.
+            result.append(FieldChange(titleKey: "report.difference", old: note(old.measureCheck) ?? "–",
+                                      new: note(new.measureCheck) ?? T("difference.state.open")))
+        }
         if old.deleted != new.deleted {
             result.append(FieldChange(titleKey: "report.state", old: T("report.state.kept"), new: T("report.deleted")))
         }

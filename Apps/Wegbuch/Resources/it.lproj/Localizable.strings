@@ -571,6 +571,14 @@
 "gap.maybe.line" = "Un viaggio dimenticato o solo uno scarto di misura.";
 "gap.maybe.action" = "Chiarisci";
 "inbox.deviating" = "Controlla il viaggio";
+"trip.check" = "Il contachilometri è giusto, la misura era imprecisa";
+"trip.checked" = "Verificato il %@: contachilometri giusto, misura imprecisa (dichiarazione propria).";
+"trip.checked.log" = "Contachilometri giusto, misura imprecisa (%@)";
+"trip.checked.count" = "%ld viaggi: contachilometri giusto, misura imprecisa";
+"trip.checked.count.one" = "%ld viaggio: contachilometri giusto, misura imprecisa";
+"trip.checked.part" = "Misura imprecisa (dichiarazione propria)";
+"trip.check.fix" = "Correggi il viaggio";
+"trip.check.rule" = "Se il contachilometri è giusto, puoi indicarlo. Entrambe le distanze restano visibili, anche nel PDF e nella tabella, con la data. Ogni modifica al viaggio annulla la dichiarazione. Se basta, lo decide il fisco.";
 "kern.paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
 "kern.trial.reminder.detail" = "Ti avviseremo con una notifica che la prova sta per terminare.";
 "kern.trial.reminder.detail.ask" = "Se consenti le notifiche, ti avviseremo che la prova sta per terminare.";

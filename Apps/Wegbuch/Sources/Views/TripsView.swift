@@ -443,7 +443,10 @@ struct TripDetailView: View {
             if !trip.deleted && conflict { WegWarning(T("trip.conflict")).padding(.vertical, 8) }
             if !trip.deleted && Rules.classifiedLate(trip) { Text(T("trip.late")).wegNote().padding(.vertical, 6) }
             TripDoubts(trip: trip)
-            if !trip.deleted { confirmStands(trip) }
+            if !trip.deleted {
+                MeasureCheckButton(trip: trip)
+                confirmStands(trip)
+            }
             if byLocation { WegLine(T("field.km.gps"), TripText.km(trip)) }
             WegLine(T("field.purpose"), trip.deleted ? T("trip.deleted") : trip.purpose.map { T($0.titleKey) } ?? T("report.open"))
             Group {
