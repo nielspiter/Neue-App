@@ -31,6 +31,7 @@ struct FindResultView: View {
     @State private var showCatalog = false
     @State private var page: WebPage?
     @State private var limitMessage: String?
+    @State private var freigabe = ""
     /// Gewählter Zustand; Start ist der vom Foto.
     @State private var stage: String
     /// Der Satz zum Brett steht nur beim ersten Ergebnis mit Wert da.
@@ -52,12 +53,23 @@ struct FindResultView: View {
 
     private var image: UIImage { images[0] }
     /// Was vor einem Verkauf mit einer Behörde zu klären ist; dann gibt es keinen Verkaufsrat.
-    private var klaerung: [Klaerung] { savedFind.map { Klaerung.fuer($0) } ?? Klaerung.fuer(analysis) }
+    private var klaerung: [Klaerung] { Klaerung.offen(gefunden, savedFind?.klaerungRaw ?? freigabe) }
+    private var gefunden: [Klaerung] { savedFind.map { Klaerung.gefunden($0) } ?? Klaerung.fuer(analysis) }
+    /// Aufheben geht schon vor dem Sichern; beim Sichern wandert die Antwort mit.
+    private var aufheben: Binding<String> {
+        Binding(get: { savedFind?.klaerungRaw ?? freigabe }, set: { neu in
+            freigabe = neu
+            if let savedFind {
+                savedFind.klaerungRaw = neu
+                try? context.save()
+            }
+        })
+    }
     private var eigenerWert: Double { savedFind?.checkedValue ?? 0 }
     private var isFlea: Bool { askingPrice > 0 }
     private var undetermined: Bool { Valuation.isUndetermined(analysis) }
     private var priceCall: Valuation.PriceCall {
-        savedFind.flatMap { Valuation.priceCall(for: $0) } ?? Valuation.priceCall(for: analysis, price: askingPrice)
+        savedFind.flatMap { Valuation.priceCall(for: $0) } ?? Valuation.priceCall(for: analysis, price: askingPrice, klaerung: klaerung)
     }
 
     var body: some View {
@@ -161,7 +173,7 @@ struct FindResultView: View {
                         .onDisappear { brettGelesen = true }
                     }
                     if gross, isFlea || undetermined { VStack(spacing: 12) { actions }.padding(.top, 24) }
-                    if !klaerung.isEmpty { KlaerungBlock(arten: klaerung).padding(.top, 20) }
+                    if !gefunden.isEmpty { KlaerungBlock(gefunden: gefunden, freigabe: aufheben).padding(.top, 20) }
                     if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.top, 16) }
                     rows.padding(.top, 20).id("rows")
                     if isDemo {
@@ -262,7 +274,10 @@ struct FindResultView: View {
                 InvLink(title: T("detail.catalog")) { showCatalog = true }
             }
             if !undetermined, klaerung.isEmpty {
-                InvAbschnitt(title: T("short.sell")) { line(Valuation.sellText(analysis)) }
+                InvAbschnitt(title: T("short.sell")) {
+                    VerkaufHinweis()
+                    line(Valuation.sellText(analysis, klaerung: klaerung))
+                }
             }
         }
     }
@@ -308,6 +323,7 @@ struct FindResultView: View {
         let find = Find(analysis: analysis, photo: ImagePrep.uploadJPEG(image) ?? ImagePrep.thumbnailJPEG(image), askingPrice: askingPrice)
         find.morePhotos = images.dropFirst().compactMap { ImagePrep.uploadJPEG($0) }
         find.beispiel = isDemo
+        find.klaerungRaw = freigabe
         context.insert(find)
         savedFind = find
         return find

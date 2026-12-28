@@ -1142,7 +1142,7 @@
 "clear.weapon" = "Możliwa broń lub amunicja. Przepisy o posiadaniu, zgłaszaniu i sprzedaży zależą od kraju. Zwykle właściwy jest urząd do spraw broni lub policja.";
 "clear.banned_symbol" = "Możliwe symbole zakazanej organizacji. Przepisy o pokazywaniu, oferowaniu i sprzedaży zależą od kraju. Najpierw zapytaj właściwy urząd.";
 "guide.clear.title" = "Wyjaśnij przed sprzedażą";
-"guide.clear.short" = "Kość słoniowa, broń, zakazane symbole: kogo najpierw zapytać.";
+"guide.clear.short" = "Kość słoniowa, broń, zakazane symbole, znaleziska: kogo najpierw zapytać.";
 "guide.clear.s1.h" = "Chronione zwierzęta i rośliny";
 "guide.clear.s1.b" = "Kość słoniowa, szylkret, niektóre futra, wypchane zwierzęta i niektóre gatunki drewna, jak palisander brazylijski, pochodzą od gatunków chronionych. Zależnie od kraju, gatunku i wieku sprzedaż wymaga dokumentów lub zezwolenia. Zapytaj urząd ochrony przyrody, zanim coś zaoferujesz.";
 "guide.clear.s2.h" = "Broń i amunicja";
@@ -1172,3 +1172,15 @@
 "split.missing.head" = "Jeszcze nieuwzględnione:";
 "split.even.open" = "Na razie nikt nie musi dopłacać. Podział jest gotowy dopiero, gdy każdy przedmiot ma wartość i osobę.";
 "split.rounded" = "Kwoty zaokrąglone, różnice poniżej %@ pominięto.";
+
+/* 28.12.2026: fester Satz an jedem Verkaufsweg, Hinweis aufheben */
+"clear.always" = "W przypadku wyrobów zwierzęcych, broni, militariów, znalezisk z wykopalisk i dawnych dóbr kultury zapytaj urząd przed sprzedażą.";
+"clear.cultural_property" = "Możliwe znalezisko z wykopalisk lub dawne dobro kultury. Przepisy o znaleziskach, wywozie i sprzedaży zależą od kraju. Zwykle właściwy jest urząd ochrony zabytków lub kultury.";
+"clear.no" = "Nie dotyczy";
+"clear.asked" = "Już zapytano";
+"clear.undo" = "Cofnij";
+"clear.lifted.no" = "Wskazówka wyłączona: zaznaczono, że nie dotyczy.";
+"clear.lifted.asked" = "Wskazówka wyłączona: zaznaczono, że urząd został zapytany.";
+"clear.sell.open" = "Ocena nie podaje sposobu sprzedaży tego przedmiotu.";
+"guide.clear.s5.h" = "Znaleziska z wykopalisk i dawne dobra kultury";
+"guide.clear.s5.b" = "Stare monety, fibule, lampy, naczynia lub ikony mogą być znaleziskami archeologicznymi albo chronionymi dobrami kultury. Przepisy o zgłaszaniu, własności, wywozie i sprzedaży zależą od kraju. Zapytaj urząd ochrony zabytków lub kultury i zanotuj, skąd pochodzi przedmiot.";

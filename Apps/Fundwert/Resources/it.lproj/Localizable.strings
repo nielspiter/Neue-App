@@ -1142,7 +1142,7 @@
 "clear.weapon" = "Indizi di un'arma o di munizioni. Le regole su possesso, denuncia e vendita cambiano da paese a paese. Di solito è competente l'autorità per le armi o la polizia.";
 "clear.banned_symbol" = "Indizi di simboli di un'organizzazione vietata. Le regole per mostrarli, offrirli e venderli cambiano da paese a paese. Chiedi prima all'autorità competente.";
 "guide.clear.title" = "Da chiarire prima di vendere";
-"guide.clear.short" = "Avorio, armi, simboli vietati: a chi chiedere prima.";
+"guide.clear.short" = "Avorio, armi, simboli vietati, reperti: a chi chiedere prima.";
 "guide.clear.s1.h" = "Animali e piante protetti";
 "guide.clear.s1.b" = "Avorio, tartaruga, alcune pellicce, animali imbalsamati e alcuni legni come il palissandro brasiliano provengono da specie protette. A seconda del paese, della specie e dell'età, per vendere servono documenti o un permesso. Chiedi all'autorità per la tutela della natura prima di offrire qualcosa.";
 "guide.clear.s2.h" = "Armi e munizioni";
@@ -1172,3 +1172,15 @@
 "split.missing.head" = "Non ancora incluso:";
 "split.even.open" = "Per ora non serve alcuna compensazione. Sarà finito solo quando ogni oggetto avrà un valore e una persona.";
 "split.rounded" = "Importi arrotondati, differenze sotto %@ tralasciate.";
+
+/* 28.12.2026: fester Satz an jedem Verkaufsweg, Hinweis aufheben */
+"clear.always" = "Per prodotti di origine animale, armi, cimeli militari, reperti di scavo e beni culturali antichi, chiedi all'autorità prima di vendere.";
+"clear.cultural_property" = "Indizi di un reperto di scavo o di un bene culturale antico. Le regole su ritrovamento, esportazione e vendita cambiano da paese a paese. Di solito è competente l'autorità per i beni culturali.";
+"clear.no" = "Non è il caso";
+"clear.asked" = "Ho chiesto";
+"clear.undo" = "Annulla";
+"clear.lifted.no" = "Avviso rimosso: hai indicato che non si applica.";
+"clear.lifted.asked" = "Avviso rimosso: hai indicato di aver chiesto.";
+"clear.sell.open" = "La stima non indica alcun canale di vendita per questo pezzo.";
+"guide.clear.s5.h" = "Reperti di scavo e beni culturali antichi";
+"guide.clear.s5.b" = "Monete, fibule, lucerne, vasi o icone antichi possono essere reperti di scavo o beni culturali protetti. Le regole su denuncia, proprietà, esportazione e vendita cambiano da paese a paese. Chiedi all'autorità per i beni culturali e annota da dove viene il pezzo.";

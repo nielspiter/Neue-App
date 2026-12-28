@@ -240,6 +240,8 @@ final class Piece {
     /// Weitere Fotos derselben Einschätzung und Kennzeichen für ein gesichertes Beispiel (wie bei `Find`).
     @Attribute(.externalStorage) var morePhotosData: Data?
     var beispiel: Bool = false
+    /// Hinweis „Vor dem Verkauf klären“ vom Menschen aufgehoben (`Klaerung.freigabe`); leer = nicht aufgehoben.
+    var klaerungRaw: String = ""
 
     init(analysis: FurnitureAppraisal, photo: Data?, photoCount: Int) {
         self.title = analysis.piece.title

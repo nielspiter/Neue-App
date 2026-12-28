@@ -1142,7 +1142,7 @@
 "clear.weapon" = "Indices d'une arme ou de munitions. Les règles sur la détention, la déclaration et la vente varient selon le pays. L'autorité chargée des armes ou la police est en général compétente.";
 "clear.banned_symbol" = "Indices de symboles d'une organisation interdite. Les règles pour les montrer, les proposer et les vendre varient selon le pays. Renseigne-toi d'abord auprès de l'autorité compétente.";
 "guide.clear.title" = "À vérifier avant de vendre";
-"guide.clear.short" = "Ivoire, armes, symboles interdits : à qui demander d'abord.";
+"guide.clear.short" = "Ivoire, armes, symboles interdits, trouvailles : à qui demander d'abord.";
 "guide.clear.s1.h" = "Animaux et plantes protégés";
 "guide.clear.s1.b" = "L'ivoire, l'écaille de tortue, certaines fourrures, les animaux naturalisés et certains bois comme le palissandre du Brésil proviennent d'espèces protégées. Selon le pays, l'espèce et l'âge, la vente demande des justificatifs ou une autorisation. Interroge l'autorité chargée de la protection de la nature avant de proposer quoi que ce soit.";
 "guide.clear.s2.h" = "Armes et munitions";
@@ -1172,3 +1172,15 @@
 "split.missing.head" = "Pas encore pris en compte :";
 "split.even.open" = "Aucune compensation n'est nécessaire pour l'instant. Ce sera terminé quand chaque objet aura une valeur et une personne.";
 "split.rounded" = "Montants arrondis, écarts de moins de %@ ignorés.";
+
+/* 28.12.2026: fester Satz an jedem Verkaufsweg, Hinweis aufheben */
+"clear.always" = "Pour les produits d'origine animale, les armes, les objets militaires, les trouvailles de fouilles et les biens culturels anciens, demande à l'autorité avant de vendre.";
+"clear.cultural_property" = "Indices d'une trouvaille de fouilles ou d'un bien culturel ancien. Les règles sur les trouvailles, l'exportation et la vente varient selon le pays. L'autorité chargée du patrimoine ou de la culture est en général compétente.";
+"clear.no" = "Pas concerné";
+"clear.asked" = "J'ai demandé";
+"clear.undo" = "Annuler";
+"clear.lifted.no" = "Avis levé : tu as indiqué qu'il ne s'applique pas.";
+"clear.lifted.asked" = "Avis levé : tu as indiqué avoir demandé.";
+"clear.sell.open" = "L'estimation n'indique aucune voie de vente pour cette pièce.";
+"guide.clear.s5.h" = "Trouvailles de fouilles et biens culturels anciens";
+"guide.clear.s5.b" = "Des monnaies, fibules, lampes, récipients ou icônes anciens peuvent provenir de fouilles ou être des biens culturels protégés. Les règles sur la déclaration, la propriété, l'exportation et la vente varient selon le pays. Interroge l'autorité chargée du patrimoine ou de la culture et note d'où vient la pièce.";

@@ -126,9 +126,9 @@ enum Valuation {
         return item.place.isEmpty ? item.title : "\(item.title) (\(item.place))"
     }
 
-    static func priceCall(for analysis: AntiqueAnalysis, price: Double) -> PriceCall {
+    static func priceCall(for analysis: AntiqueAnalysis, price: Double, klaerung: [Klaerung]? = nil) -> PriceCall {
         // Ist vorher etwas mit einer Behörde zu klären, gibt es auch keinen Kaufrat.
-        if isValueUnclear(analysis) || !Klaerung.fuer(analysis).isEmpty { return .unclear }
+        if isValueUnclear(analysis) || !(klaerung ?? Klaerung.fuer(analysis)).isEmpty { return .unclear }
         if price > analysis.value.normalized.typical { return .leave }
         return isAuthenticityProven(analysis) ? .worth : .worthIfGenuine
     }
@@ -142,7 +142,7 @@ enum Valuation {
             if price > find.checkedValue { return .leave }
             return isAuthenticityProven(analysis) ? .worth : .worthIfGenuine
         }
-        return priceCall(for: analysis, price: price)
+        return priceCall(for: analysis, price: price, klaerung: [])
     }
 
     /// Gekauft unter der unteren Schätzung, und der Wert ist nicht unklar.
@@ -347,6 +347,11 @@ enum Valuation {
         return sentences(item.title, 1).trimmingCharacters(in: CharacterSet(charactersIn: ".")) + ". " + sentences(item.why, 1)
     }
 
+    /// Bei einem Hinweis nennt die KI absichtlich keinen Verkaufsweg. Hebt der Mensch ihn auf, darf daraus kein „behalten“ werden.
+    static func ohneVerkaufsweg(_ analysis: AntiqueAnalysis) -> Bool {
+        !(analysis.clarify ?? []).isEmpty && analysis.selling.bestChannel == "keep"
+    }
+
     /// „So verkaufen“: ein klarer Weg, ein Satz dazu.
     static func sellText(_ analysis: AntiqueAnalysis, klaerung: [Klaerung]? = nil) -> String {
         if !(klaerung ?? Klaerung.fuer(analysis)).isEmpty { return T("clear.lead") }
@@ -354,6 +359,8 @@ enum Valuation {
         if appraisalAdvised(analysis) {
             let who = analysis.appraisal.expert == "none" ? T("expert.certified_appraiser") : analysis.appraisal.expertTitle
             first = T("rec.expert", who)
+        } else if ohneVerkaufsweg(analysis) {
+            return T("clear.sell.open")
         } else if analysis.selling.bestChannel == "keep" {
             first = T("rec.keep")
         } else {
@@ -366,9 +373,10 @@ enum Valuation {
 
     /// Ehrlicher Verkaufstext zum Einfügen in eine Anzeige: was es ist, Zeit, Material, Zustand mit Mängeln.
     /// Keine Echtheitsbehauptung, Hersteller nur, wenn eine Marke lesbar ist.
-    static func listingText(for analysis: AntiqueAnalysis, ownerFacts: String = "") -> String {
+    /// `klaerung`: was für das gesicherte Stück noch offen ist; ohne Angabe wird es hier ermittelt.
+    static func listingText(for analysis: AntiqueAnalysis, ownerFacts: String = "", klaerung: [Klaerung]? = nil) -> String {
         // Kein Anzeigentext, solange etwas mit der zuständigen Behörde zu klären ist.
-        if !Klaerung.fuer(analysis, eigenes: [ownerFacts]).isEmpty { return T("clear.lead") }
+        if !(klaerung ?? Klaerung.fuer(analysis, eigenes: [ownerFacts])).isEmpty { return T("clear.lead") }
         var lines: [String] = [analysis.object.title]
         var facts: [String] = []
         if !analysis.period.label.isEmpty { facts.append(T("listing.period", analysis.period.label)) }
@@ -391,8 +399,8 @@ enum Valuation {
 
     /// Fertige Anfrage an ein Auktionshaus: was es ist, was sichtbar ist, was offen ist. Keine Wertangabe,
     /// damit das Haus unvoreingenommen schätzt; ohne Echtheitsbehauptung.
-    static func auctionInquiry(for analysis: AntiqueAnalysis, ownerFacts: String = "") -> String {
-        if !Klaerung.fuer(analysis, eigenes: [ownerFacts]).isEmpty { return T("clear.lead") }
+    static func auctionInquiry(for analysis: AntiqueAnalysis, ownerFacts: String = "", klaerung: [Klaerung]? = nil) -> String {
+        if !(klaerung ?? Klaerung.fuer(analysis, eigenes: [ownerFacts])).isEmpty { return T("clear.lead") }
         var lines: [String] = [T("inquiry.greeting"), "", T("inquiry.intro", analysis.object.title)]
         var facts: [String] = []
         if !analysis.period.label.isEmpty { facts.append(T("listing.period", analysis.period.label)) }
@@ -419,6 +427,9 @@ enum Valuation {
 
     /// Ab diesem oberen Schätzwert lohnt sich ein Blick vom Fachmann fast immer.
     static let appraisalThreshold: Double = 500
+
+    /// „Am besten: ein Auktionshaus“ ist auch ein Verkaufsweg: nicht nennen, solange etwas mit einer Behörde zu klären ist.
+    static func nenntGutachter(_ analysis: AntiqueAnalysis, klaerung: [Klaerung]) -> Bool { klaerung.isEmpty && appraisalAdvised(analysis) }
 
     static func appraisalAdvised(_ analysis: AntiqueAnalysis) -> Bool {
         let high = analysis.value.normalized.high

@@ -1,15 +1,45 @@
 import Foundation
 
 /// Was vor einem Verkauf mit der zuständigen Behörde zu klären ist: geschützte Arten (z. B. Elfenbein), Waffen und Munition, Zeichen
-/// verbotener Organisationen. Die App sagt nie, ob etwas erlaubt oder verboten ist; sie gibt dann nur keinen Verkaufsrat.
-/// Zwei Wege, die sich ergänzen: das Feld `clarify_before_sale` der KI und diese feste Wortliste in allen acht Sprachen.
+/// verbotener Organisationen, Ausgrabungsfunde und altes Kulturgut. Die App sagt nie, ob etwas erlaubt oder verboten ist; sie gibt dann nur keinen Verkaufsrat.
+/// Drei Wege, die sich ergänzen: das Feld `clarify_before_sale` der KI, diese feste Wortliste in allen acht Sprachen und, weil beide etwas
+/// übersehen können, ein fester Satz an jedem Verkaufsweg und über jedem Anzeigentext (`VerkaufHinweis`).
 enum Klaerung: String, CaseIterable, Identifiable {
     case species = "protected_species"
     case weapon
     case symbol = "banned_symbol"
+    case culture = "cultural_property"
 
     var id: String { rawValue }
     var text: String { T("clear.\(rawValue)") }
+
+    // MARK: Aufheben
+
+    /// Der Mensch weiß es besser oder hat gefragt: Dann gibt es die Verkaufswege wieder. Rücknehmbar.
+    enum Antwort: String {
+        case nein = "no"
+        case gefragt = "asked"
+        var text: String { T("clear.lifted.\(rawValue)") }
+    }
+
+    /// Gespeicherte Form, z. B. „no:weapon,protected_species“. Sie gilt nur für diese Gruppen; kommt später eine neue dazu, steht der Hinweis wieder da.
+    static func freigabe(_ antwort: Antwort, _ arten: [Klaerung]) -> String {
+        antwort.rawValue + ":" + arten.map(\.rawValue).joined(separator: ",")
+    }
+
+    static func antwort(_ freigabe: String) -> Antwort? { freigabe.split(separator: ":").first.flatMap { Antwort(rawValue: String($0)) } }
+
+    /// Was nach der Antwort noch offen ist.
+    static func offen(_ gefunden: [Klaerung], _ freigabe: String) -> [Klaerung] {
+        let parts = freigabe.split(separator: ":")
+        guard antwort(freigabe) != nil, parts.count == 2 else { return gefunden }
+        let done = Set(parts[1].split(separator: ",").map(String.init))
+        return gefunden.filter { !done.contains($0.rawValue) }
+    }
+
+    /// Noch offene Punkte: Sie sperren Verkaufsweg, Anzeigentext und Kaufrat.
+    static func fuer(_ find: Find) -> [Klaerung] { offen(gefunden(find), find.klaerungRaw) }
+    static func fuer(_ piece: Piece) -> [Klaerung] { offen(gefunden(piece), piece.klaerungRaw) }
 
     // MARK: Prüfen
 
@@ -17,13 +47,13 @@ enum Klaerung: String, CaseIterable, Identifiable {
         let object = analysis.object
         let marken = analysis.marks.flatMap { [$0.name, $0.meaning] }
         let stueck = [object.title, object.material, object.style]
-        // Auf Bildern, Figuren und Porzellan sind Waffen nur dargestellt, bei Spielzeug nachgemacht. Eigene Angaben zählen immer.
+        // Auf Bildern, Figuren und Porzellan sind Waffen und Amphoren nur dargestellt, bei Spielzeug nachgemacht. Eigene Angaben zählen immer.
         let dargestellt = ["painting", "print_graphic", "sculpture", "book_paper", "porcelain_ceramics", "toy"].contains(object.category)
         return treffer(ki: analysis.clarify ?? [], texte: stueck + marken + [analysis.condition.summary] + eigenes,
-                       waffentexte: (dargestellt ? [] : stueck) + eigenes)
+                       sachtexte: (dargestellt ? [] : stueck) + eigenes)
     }
 
-    static func fuer(_ find: Find) -> [Klaerung] {
+    static func gefunden(_ find: Find) -> [Klaerung] {
         guard let analysis = find.analysis else { return [] }
         let umbenannt = find.title != analysis.object.title
         return fuer(analysis, eigenes: (umbenannt ? [find.title] : []) + [find.ownerFacts, find.notes])
@@ -32,33 +62,35 @@ enum Klaerung: String, CaseIterable, Identifiable {
     static func fuer(_ analysis: FurnitureAppraisal, eigenes: [String] = []) -> [Klaerung] {
         let piece = analysis.piece
         let stueck = [piece.title, piece.kind, piece.style, analysis.wood?.name ?? ""] + piece.materials
-        // Ein Gewehrschrank ist keine Waffe: Bei Möbeln zählt dafür nur die Angabe der KI.
-        return treffer(ki: analysis.clarify ?? [], texte: stueck + analysis.clues.map(\.clue) + eigenes, waffentexte: [])
+        // Ein Gewehrschrank ist keine Waffe, ein Tisch auf Amphoren kein Fund: Bei Möbeln zählt dafür nur die Angabe der KI.
+        return treffer(ki: analysis.clarify ?? [], texte: stueck + analysis.clues.map(\.clue) + eigenes, sachtexte: [])
     }
 
-    static func fuer(_ piece: Piece) -> [Klaerung] {
+    static func gefunden(_ piece: Piece) -> [Klaerung] {
         guard let analysis = piece.analysis else { return [] }
         return fuer(analysis, eigenes: [piece.title, piece.ownNote, piece.ownMaker])
     }
 
-    private static func treffer(ki: [String], texte: [String], waffentexte: [String]) -> [Klaerung] {
+    private static func treffer(ki: [String], texte: [String], sachtexte: [String]) -> [Klaerung] {
         // Listen fragen beim Zeichnen oft nach demselben Stück: Ergebnis merken.
-        let key = [ki, texte, waffentexte].map { $0.joined(separator: "\u{1F}") }.joined(separator: "\u{1E}") as NSString
+        let key = [ki, texte, sachtexte].map { $0.joined(separator: "\u{1F}") }.joined(separator: "\u{1E}") as NSString
         if let known = speicher.object(forKey: key) as? [String] { return known.compactMap(Klaerung.init(rawValue:)) }
-        let found = suche(ki: ki, texte: texte, waffentexte: waffentexte)
+        let found = suche(ki: ki, texte: texte, sachtexte: sachtexte)
         speicher.setObject(found.map(\.rawValue) as NSArray, forKey: key)
         return found
     }
 
     private static let speicher = NSCache<NSString, NSArray>()
 
-    private static func suche(ki: [String], texte: [String], waffentexte: [String]) -> [Klaerung] {
+    private static func suche(ki: [String], texte: [String], sachtexte: [String]) -> [Klaerung] {
         allCases.filter { art in
             if ki.contains(art.rawValue) { return true }
             switch art {
             case .species: return enthaelt(texte, arten, ohne: nurFarbe)
             case .symbol: return enthaelt(texte, zeichenwoerter, ohne: [])
-            case .weapon: return enthaelt(waffentexte, waffen, ohne: keineWaffe)
+            case .weapon: return enthaelt(sachtexte, waffen, ohne: keineWaffe)
+            case .culture:
+                return enthaelt(texte, ikonen, ohne: keinFund) || enthaelt(sachtexte, kulturgut, ohne: keinFund) || fundstueck(sachtexte)
             }
         }
     }
@@ -74,81 +106,211 @@ enum Klaerung: String, CaseIterable, Identifiable {
     }
 
     /// `wort*` = Wortanfang, `*wort*` = auch mitten im Wort (deutsche Zusammensetzungen), sonst das ganze Wort.
+    /// „Kein Elfenbein“, „Imitat“ und „faux ivory“ zählen nicht.
     private static func enthaelt(_ texte: [String], _ liste: [String], ohne ausnahmen: [String]) -> Bool {
         texte.contains { text in
             var rest = einfach(text)
             for ausnahme in ausnahmen { rest = rest.replacingOccurrences(of: ausnahme, with: " ") }
-            return liste.contains { wort in
-                var suche = wort
-                var vorn = " ", hinten = " "
-                if suche.hasPrefix("*") { suche.removeFirst(); vorn = "" }
-                if suche.hasSuffix("*") { suche.removeLast(); hinten = "" }
-                return rest.contains(vorn + suche + hinten)
-            }
+            return liste.contains { kommtVor($0, in: rest) }
         }
     }
 
-    /// Elfenbein, Schildpatt, Zähne und Horn geschützter Tiere, Rio-Palisander, ausgestopfte Tiere. Figuren solcher Tiere zählen nicht.
+    private static func kommtVor(_ wort: String, in text: String) -> Bool {
+        var suche = wort
+        var vorn = " ", hinten = " "
+        if suche.hasPrefix("*") { suche.removeFirst(); vorn = "" }
+        if suche.hasSuffix("*") { suche.removeLast(); hinten = "" }
+        suche = vorn + suche + hinten
+        var start = text.startIndex
+        while let fund = text.range(of: suche, range: start..<text.endIndex) {
+            if !verneint(text, fund) { return true }
+            start = text.index(after: fund.lowerBound)
+        }
+        return false
+    }
+
+    /// Steht direkt davor „kein“ oder „Imitation“ oder direkt danach „Imitat“?
+    private static func verneint(_ text: String, _ fund: Range<String.Index>) -> Bool {
+        var davor = text[..<fund.lowerBound].split(separator: " ").map(String.init)
+        // Bei `*wort*` gehört ein angefangenes Wort noch zum Fund.
+        if fund.lowerBound > text.startIndex, text[fund.lowerBound] != " ", text[text.index(before: fund.lowerBound)] != " " { _ = davor.popLast() }
+        for _ in 0..<2 {
+            guard let letztes = davor.last else { break }
+            if nein.contains(letztes) || imitat.contains(letztes) { return true }
+            guard fuellwort.contains(letztes) else { break }
+            davor.removeLast()
+        }
+        var danach = text[fund.upperBound...].split(separator: " ").map(String.init)
+        // Ebenso der Rest eines Worts nach `wort*`.
+        if fund.upperBound < text.endIndex, text[fund.upperBound] != " ", text[text.index(before: fund.upperBound)] != " ", !danach.isEmpty {
+            danach.removeFirst()
+        }
+        return danach.first.map { imitat.contains($0) } ?? false
+    }
+
+    private static let nein: Set<String> = ["kein", "keine", "keinen", "keinem", "no", "not", "non", "pas", "sans", "ohne", "without", "sin", "senza", "geen",
+                                            "zonder", "nie", "bez", "nao", "sem"]
+    private static let imitat: Set<String> = ["imitat", "imitate", "imitation", "imitationen", "optik", "faux", "fake", "imitacion", "imitazione", "finto", "finta",
+                                              "imitatie", "imitacja", "imitacji", "imitacao", "simili", "falso", "sztuczna", "nep"]
+    private static let fuellwort: Set<String> = ["d", "de", "di", "en", "es", "e", "of", "to", "von", "van", "aus", "echtes", "echte", "real", "genuine", "a", "l",
+                                                 "und", "in", "z", "is", "il", "la", "el", "the"]
+
+    /// Zeit und Gegenstand im selben Text, z. B. „römische Münze“. Einzeln sagen beide nichts.
+    private static func fundstueck(_ texte: [String]) -> Bool {
+        texte.contains { text in
+            let rest = einfach(text)
+            return zeiten.contains { kommtVor($0, in: rest) } && dinge.contains { kommtVor($0, in: rest) }
+        }
+    }
+
+    /// Elfenbein, Schildpatt, Zähne, Horn, Felle und Leder geschützter Tiere, rote Koralle, Rio-Palisander, ausgestopfte Tiere.
+    /// Figuren solcher Tiere zählen nicht.
     private static let arten: [String] = [
-        "*elfenbein*", "*schildpatt*", "walrosszahn*", "walrosszahne*", "narwalzahn*", "nashornhorn*", "horn vom nashorn", "rhinozeroshorn*", "*fischbein*", "rio palisander*", "riopalisander*", "tierpraparat*",
-        "*ausgestopft*", "dalbergia nigra",
-        "ivory", "ivories", "tortoiseshell", "tortoise shell", "walrus tusk*", "narwhal tusk*", "rhino horn*", "rhinoceros horn*", "brazilian rosewood", "rio rosewood",
-        "taxidermy", "whalebone",
-        "ivoire*", "ecaille de tortue", "dent de morse", "dent de narval", "corne de rhinoceros", "palissandre de rio", "palissandre du bresil", "taxidermie*",
-        "marfil*", "carey", "concha de tortuga", "colmillo de morsa", "cuerno de rinoceronte", "palisandro de rio", "palisandro de brasil", "taxidermia*",
-        "palo de rosa de brasil",
-        "avorio", "avori", "in tartaruga", "guscio di tartaruga", "zanna di tricheco", "dente di narvalo", "corno di rinoceronte", "palissandro brasiliano", "palissandro di rio", "tassidermia*",
-        "ivoor*", "schildpad*", "walrustand*", "neushoornhoorn*", "rio palissander*", "braziliaans palissander", "opgezet dier", "opgezette dieren",
-        "kosc sloniowa", "kosci sloniowej", "koscia sloniowa", "szylkret*", "kiel morsa", "kly morsa", "rog nosorozca", "rogu nosorozca",
-        "palisander brazylijski", "palisander z rio",
-        "marfim", "marfins", "carapaca de tartaruga", "casco de tartaruga", "chifre de rinoceronte", "jacaranda da bahia", "pau rosa do brasil"
+        "*elfenbein*", "*schildpatt*", "walrosszahn*", "walrosszahne*", "narwalzahn*", "nashornhorn*", "horn vom nashorn",
+        "rhinozeroshorn*", "*fischbein*", "rio palisander*", "riopalisander*", "tierpraparat*", "vogelpraparat*", "prapariert*",
+        "*ausgestopft*", "dalbergia nigra", "ozelot*", "leopardenfell*", "leopardenmantel*", "leopardenpelz*", "leopardmantel*",
+        "jaguarfell*", "tigerfell*", "luchsfell*", "luchsmantel*", "luchspelz*", "robbenfell*", "seehundfell*", "eisbarenfell*",
+        "krokodilleder*", "krokoleder*", "kroko tasche*", "krokotasche*", "krokodiltasche*", "alligatorleder*", "pythonleder*",
+        "schlangenleder*", "rote koralle*", "roter koralle*", "rote korallen", "edelkoralle*", "korallenkette*", "korallenast*",
+        "korallenzweig*", "schildkrotenpanzer*", "schildkrotpanzer*", "pottwal*", "walzahn*", "walknochen*", "scrimshaw*",
+        "ivory", "ivories", "tortoiseshell", "tortoise shell", "turtle shell", "walrus tusk*", "narwhal tusk*", "rhino horn*",
+        "rhinoceros horn*", "brazilian rosewood", "rio rosewood", "taxiderm*", "whalebone", "whale tooth", "whale teeth", "sperm whale*",
+        "stuffed bird*", "stuffed owl*", "stuffed fox*", "mounted bird*", "ocelot*", "leopard skin*", "leopard fur*", "leopard coat*",
+        "leopard pelt*", "tiger skin*", "jaguar skin*", "lynx fur*", "lynx coat*", "sealskin*", "seal fur*", "polar bear skin*",
+        "crocodile leather", "crocodile skin*", "crocodile bag*", "crocodile handbag*", "alligator leather", "alligator skin*",
+        "alligator bag*", "python skin*", "snakeskin*", "red coral*", "coral necklace*", "coral branch*",
+        "ivoire*", "ecaille de tortue", "carapace de tortue", "dent de morse", "dent de narval", "dent de cachalot", "cachalot",
+        "corne de rhinoceros", "palissandre de rio", "palissandre du bresil", "taxidermi*", "empaille*", "naturalises",
+        "oiseau naturalise", "animal naturalise", "peau de leopard", "manteau de leopard", "manteau en leopard", "peau de tigre",
+        "fourrure d ocelot", "cuir de crocodile", "peau de crocodile", "cuir d alligator", "peau de python", "corail rouge",
+        "collier de corail", "branche de corail",
+        "marfil*", "carey", "concha de tortuga", "caparazon de tortuga", "colmillo de morsa", "diente de cachalote", "cachalote",
+        "cuerno de rinoceronte", "palisandro de rio", "palisandro de brasil", "palo de rosa de brasil", "disecad*", "piel de leopardo",
+        "abrigo de leopardo", "piel de tigre", "piel de ocelote", "ocelote", "piel de cocodrilo", "cuero de cocodrilo",
+        "bolso de cocodrilo", "piel de serpiente", "piel de piton", "coral rojo", "collar de coral", "rama de coral",
+        "avorio", "avori", "in tartaruga", "di tartaruga", "zanna di tricheco", "dente di narvalo", "dente di capodoglio", "capodoglio",
+        "corno di rinoceronte", "palissandro brasiliano", "palissandro di rio", "tassidermi*", "impagliat*", "imbalsamat*",
+        "pelle di leopardo", "pelliccia di leopardo", "pelliccia di ocelot", "pelle di tigre", "pelle di coccodrillo",
+        "borsa di coccodrillo", "pelle di serpente", "pelle di pitone", "corallo rosso", "collana di corallo", "ramo di corallo",
+        "*ivoor*", "schildpad*", "walrustand*", "potvis*", "walvistand*", "neushoornhoorn*", "rio palissander*", "braziliaans palissander",
+        "opgezet dier", "opgezette*", "opgezet vogel*", "luipaardvel*", "luipaardbont*", "luipaardjas*", "tijgervel*", "ocelotbont*",
+        "krokodillenleer*", "krokodillenleren", "krokodillenle*", "krokodilleer*", "slangenleer*", "rood koraal", "rode koraal",
+        "bloedkoraal*", "koralen ketting",
+        "kosc sloniowa", "kosci sloniowej", "koscia sloniowa", "szylkret*", "kiel morsa", "kly morsa", "zab kaszalota", "zeba kaszalota",
+        "kaszalot*", "rog nosorozca", "rogu nosorozca", "palisander brazylijski", "palisander z rio", "wypchan*", "skora lamparta",
+        "skora leoparda", "futro z lamparta", "futro z leoparda", "futro lamparta", "futro z ocelota", "ocelot*", "skora tygrysa",
+        "skora krokodyla", "skory krokodyla", "skory krokodylej", "skora weza", "skory weza", "koral czerwony", "czerwony koral",
+        "czerwonego korala", "skorupa zolwia",
+        "marfim", "marfins", "em tartaruga", "de tartaruga", "dente de cachalote", "chifre de rinoceronte", "jacaranda da bahia",
+        "pau rosa do brasil", "embalsamad*", "empalhad*", "pele de leopardo", "casaco de leopardo", "pele de tigre", "pele de ocelote",
+        "jaguatirica", "pele de crocodilo", "couro de crocodilo", "mala de crocodilo", "pele de cobra", "coral vermelho", "colar de coral"
     ]
 
-    /// „Elfenbeinfarben“ ist eine Farbe, kein Elfenbein.
+    /// „Elfenbeinfarben“ ist eine Farbe, kein Elfenbein; ein bronzenes „schildpad“ ist eine Schildkröte.
     private static let nurFarbe: [String] = [
-        "elfenbeinfarb", "elfenbeinton", "elfenbeinweiss", "elfenbeinporzellan", "elfenbeinglasur", "elfenbeinschwarz",
-        " ivory colou", " ivory color", " ivory glaze", " ivory ground", " ivory white", " ivory tone", " ivory porcelain", " ivory black", " ivory paint",
-        " couleur ivoire", " ton ivoire", " blanc ivoire", " email ivoire", " porcelaine ivoire", " fond ivoire",
-        " color marfil", " tono marfil", " blanco marfil", " esmalte marfil",
-        " color avorio", " colore avorio", " tono avorio", " bianco avorio", " smalto avorio",
-        "ivoorkleur", "ivoorwit",
-        " kolorze kosci sloniowej", " kolor kosci sloniowej", " odcieniu kosci sloniowej",
-        " cor marfim", " cor de marfim", " tom marfim", " branco marfim"
+        "elfenbeinfarb", "elfenbeinton", "elfenbeinweiss", "elfenbeinporzellan", "elfenbeinglasur", "elfenbeinschwarz", "elfenbeinoptik",
+        "elfenbeinimitat", "elfenbeinkuste", "schildpattoptik", "schildpattmuster", "schildpattfarb", "schildpattimitat",
+        "schildpattkatze", "schildpattkater", "schildpatt katze", "ausgestopfter teddy", "ausgestopfte puppe",
+        "ivory colou", "ivory color", "ivory glaze", "ivory ground", "ivory white", "ivory tone", "ivory porcelain", "ivory black",
+        "ivory paint", "ivory coast", "tortoiseshell cat", "tortoiseshell pattern", "tortoiseshell glaze", "tortoiseshell effect",
+        "couleur ivoire", "ton ivoire", "blanc ivoire", "email ivoire", "porcelaine ivoire", "fond ivoire", "cote d ivoire",
+        "color marfil", "tono marfil", "blanco marfil", "esmalte marfil", "costa de marfil", "color avorio", "colore avorio",
+        "tono avorio", "bianco avorio", "smalto avorio", "costa d avorio", "sedia impagliata", "sedie impagliate", "sedile impagliato",
+        "ivoorkleur", "ivoorwit", "ivoorkust", "keramische schildpad", "keramieken schildpad", "bronzen schildpad", "houten schildpad",
+        "porseleinen schildpad", "stenen schildpad", "glazen schildpad", "koperen schildpad", "zilveren schildpad", "gouden schildpad",
+        "schildpad van", "schildpad beeld", "schildpadbeeld", "schildpad figuur", "schildpad keramiek", "opgezette rand",
+        "kolorze kosci sloniowej", "kolor kosci sloniowej", "odcieniu kosci sloniowej", "cor marfim", "cor de marfim", "tom marfim",
+        "branco marfim", "costa do marfim", "cadeira empalhada", "cadeiras empalhadas", "assento empalhado"
     ]
 
     /// Echte Waffen und Munition. Mehrdeutige Wörter („Büchse“, „Arme“, „Granat“, „Karabiner“, „cartouche“) stehen bewusst nicht darin.
     private static let waffen: [String] = [
-        "*pistole*", "*revolver*", "*gewehr*", "*flinte", "muskete*", "sabel", "*reitersabel", "degen", "*schwert", "schwerter", "*dolch", "dolche",
-        "bajonett*", "*bajonett", "*munition*", "patronen", "patronenhulse*", "handgranate*", "schusswaffe*", "stichwaffe*", "hiebwaffe*",
-        "pistol", "pistols", "rifle*", "shotgun*", "firearm*", "musket*", "sword", "swords", "sabre", "saber", "dagger*", "bayonet*", "ammunition",
-        "ammo", "hand grenade*", "flintlock*",
-        "pistolet*", "fusil", "fusils", "carabine*", "mousquet*", "sabre*", "epee", "epees", "poignard*", "baionnette*", "munitions", "grenade a main",
-        "arme a feu", "armes a feu", "arme blanche", "armes blanches",
-        "pistola*", "escopeta*", "carabina*", "mosquete", "mosquetes", "sable", "espada*", "punal*", "bayoneta*", "municion*", "granada de mano", "arma", "armas", "armi",
-        "fucile", "fucili", "moschett*", "sciabol*", "spada", "pugnale", "pugnali", "baionett*", "munizion*", "bomba a mano",
-        "pistool", "geweer", "geweren", "sabels", "zwaard*", "dolk*", "bajonet*", "munitie", "handgranaat", "vuurwapen*",
-        "rewolwer*", "karabin", "strzelb*", "szabl*", "szpad*", "miecz", "miecze", "miecza", "sztylet*", "bagnet*", "amunicj*", "granat reczny", "bron palna", "bron biala",
-        "espingarda*", "sabres", "punhal*", "punhais", "baioneta*", "municao", "municoes", "granada de mao"
+        "*pistole*", "*revolver*", "*gewehr*", "*flinte", "muskete*", "sabel", "*reitersabel", "offizierssabel", "degen", "*schwert",
+        "schwerter", "*dolch", "dolche", "bajonett*", "*bajonett", "*munition*", "patronen", "patronenhulse*", "handgranate*",
+        "granathulse*", "granatenhulse*", "kartuschenhulse*", "artilleriehulse*", "artilleriegranate*", "schusswaffe*", "stichwaffe*",
+        "hiebwaffe*",
+        "pistol", "pistols", "rifle*", "shotgun*", "firearm*", "musket*", "sword", "swords", "sabre", "saber", "dagger*", "bayonet*",
+        "ammunition", "ammo", "hand grenade*", "artillery shell*", "shell case*", "shell casing*", "trench art", "flintlock*",
+        "pistolet*", "fusil", "fusils", "carabine*", "mousquet*", "sabre*", "epee", "epees", "poignard*", "baionnette*", "munitions",
+        "grenade a main", "obus", "arme a feu", "armes a feu", "arme blanche", "armes blanches",
+        "pistola*", "escopeta*", "carabina*", "mosquete", "mosquetes", "sable", "espada*", "punal*", "bayoneta*", "municion*",
+        "granada de mano", "vaina de obus", "vaina de artilleria", "casquillo de obus", "proyectil de artilleria", "arma", "armas", "armi",
+        "fucile", "fucili", "moschett*", "sciabol*", "spada", "pugnale", "pugnali", "baionett*", "munizion*", "bomba a mano", "bossolo*",
+        "proiettile*",
+        "pistool", "*geweer", "*geweren", "sabels", "zwaard*", "dolk*", "bajonet*", "munitie", "handgranaat", "granaathuls*",
+        "patroonhuls*", "vuurwapen*",
+        "rewolwer*", "karabin", "strzelb*", "szabl*", "szpad*", "miecz", "miecze", "miecza", "sztylet*", "bagnet*", "amunicj*",
+        "granat reczny", "luska artyleryjska", "luski artyleryjskie", "luska po pocisku", "bron palna", "bron biala",
+        "espingarda*", "sabres", "punhal*", "punhais", "baioneta*", "municao", "municoes", "granada de mao", "capsula de artilharia",
+        "involucro de granada", "capsula de obus"
     ]
 
-    /// Die gekreuzten Schwerter sind eine Porzellanmarke.
+    /// Die gekreuzten Schwerter sind eine Porzellanmarke; ein Pistolengriff gehört zur Kaffeekanne.
     private static let keineWaffe: [String] = [
-        "gekreuzte schwerter", "gekreuzten schwerter", "gekreuzten schwertern", "schwertermarke",
-        "crossed swords", "crossed sword", "epees croisees", "espadas cruzadas", "spade incrociate", "gekruiste zwaarden", "skrzyzowane miecze",
-        "skrzyzowanych mieczy"
+        "gekreuzte schwerter", "gekreuzten schwerter", "gekreuzten schwertern", "schwertermarke", "crossed swords", "crossed sword",
+        "epees croisees", "espadas cruzadas", "spade incrociate", "gekruiste zwaarden", "skrzyzowane miecze", "skrzyzowanych mieczy",
+        "pistolengriff", "pistolenform", "gewehrschrank", "waffenschrank", "gewehrstander", "spielzeuggewehr", "spielzeugpistole",
+        "spielzeugrevolver", "holzschwert", "fusil a aiguiser", "fusil de boucher", "fusil de cuisine", "zwaardleli", "toy pistol",
+        "toy rifle", "toy sword", "rifle cabinet", "pistol grip", "pistolet a eau", "pistola de juguete", "pistola giocattolo",
+        "speelgoedpistool", "speelgoedgeweer", "karabinerhaken"
     ]
 
     /// Zeichen verbotener Organisationen aus der Zeit des Nationalsozialismus.
     private static let zeichenwoerter: [String] = [
-        "*hakenkreuz*", "ns zeit", "ns abzeichen", "ns dolch", "ss runen", "sigrunen", "nsdap", "hitlerjugend", "drittes reich", "dritten reich",
-        "dritten reiches", "dritten reichs",
-        "swastika*", "nazi", "nazis", "third reich", "hitler*",
-        "croix gammee*", "svastika*", "nazie", "nazies", "troisieme reich",
-        "esvastica*", "cruz gamada", "tercer reich",
-        "svastic*", "croce uncinata", "nazista", "nazisti", "nazistas", "terzo reich",
-        "hakenkruis*", "derde rijk",
-        "swastyk*", "nazistowsk*", "trzecia rzesza", "trzeciej rzeszy",
-        "suastica*", "terceiro reich"
+        "*hakenkreuz*", "ns zeit", "ns abzeichen", "ns dolch", "ns orden", "ss runen", "sigrunen", "nsdap", "hitlerjugend", "wehrmacht*",
+        "waffen ss", "drittes reich", "dritten reich", "dritten reiches", "dritten reichs", "eisernes kreuz", "eisernen kreuz",
+        "mutterkreuz*",
+        "swastika*", "nazi", "nazis", "third reich", "hitler*", "iron cross 1939", "1939 iron cross", "german iron cross",
+        "croix gammee*", "svastika*", "nazie", "nazies", "troisieme reich", "croix de fer 1939", "croix de fer allemande",
+        "esvastica*", "cruz gamada", "tercer reich", "cruz de hierro 1939", "cruz de hierro alemana",
+        "svastic*", "croce uncinata", "nazista", "nazisti", "nazistas", "terzo reich", "croce di ferro 1939", "croce di ferro tedesca",
+        "hakenkruis*", "derde rijk", "ijzeren kruis 1939", "duits ijzeren kruis",
+        "swastyk*", "nazistowsk*", "trzecia rzesza", "trzeciej rzeszy", "krzyz zelazny", "zelazny krzyz",
+        "suastica*", "terceiro reich", "cruz de ferro 1939", "cruz de ferro alema"
+    ]
+
+    /// Ausgrabungsfunde und altes Kulturgut.
+    private static let kulturgut: [String] = [
+        "ausgrabung*", "ausgegraben*", "bodenfund*", "grabbeigabe*", "grabfund*", "sondenfund*", "etruskisch*", "uschebti*", "amphore*",
+        "archaologisch*", "keilschrift*",
+        "excavat*", "archaeolog*", "archeolog*", "etruscan", "ushabti*", "shabti*", "amphora*", "cuneiform*", "grave goods",
+        "fouilles", "etrusque*", "ouchebti*", "oushebti*", "chaouabti*",
+        "excavacion*", "arqueolog*", "etrusc*", "ushebti*", "anfora*",
+        "scavo", "scavi", "reperto archeologico", "ushabty*",
+        "opgraving*", "etruskisch*", "oesjabti*", "sjabti*", "amfoor*", "amforen", "bodemvondst*",
+        "wykopalisk*", "archeologiczn*", "etrusk*", "uszebti*", "amfor*",
+        "escavac*", "chauabti*"
+    ]
+
+    /// Ikonen: auch auf Gemälden, deshalb getrennt.
+    private static let ikonen: [String] = [
+        "ikone", "ikonen", "russische ikone*", "russian icon*", "orthodox icon*", "greek icon*", "byzantine icon*", "icon painting*",
+        "religious icon*", "icone russe*", "icone orthodoxe*", "icone grecque*", "icone religieuse*", "icono ruso*", "icono ortodoxo*",
+        "icono bizantino*", "icono religioso*", "icona russa", "icona ortodossa", "icona bizantina", "icona religiosa", "icone russe",
+        "icone ortodosse", "ikoon", "russisch icoon", "orthodox icoon", "religieus icoon", "iconen", "ikona", "ikony", "icone russo",
+        "icone ortodoxo", "icone bizantino", "icone religioso"
+    ]
+
+    /// Hersteller „Amphora“ in Turn-Teplitz, Amphorenform, Design-Ikone.
+    private static let keinFund: [String] = [
+        "amphora turn", "turn teplitz", "amphora werk", "riessner", "amphorenvase", "amphorenform", "design ikone", "designikone",
+        "stilikone", "moderne ikone"
+    ]
+
+    /// Zeiten, die nur zusammen mit einem Gegenstand aus `dinge` zählen.
+    private static let zeiten: [String] = [
+        "romisch*", "roman", "romain*", "romano", "romana", "romanos", "romanas", "romani", "romane", "romein*", "rzymsk*", "keltisch*",
+        "celtic", "celte*", "celtic*", "celtyck*", "byzantin*", "bizantin*", "bizantyn*", "agyptisch*", "altagyptisch*", "egyptian",
+        "egyptien*", "egipci*", "egizi*", "egyptisch*", "egipsk*", "griechisch*", "antike griechisch*", "ancient greek", "grec",
+        "grecque*", "griego*", "griega*", "greco", "greca", "grieks*", "greck*", "grego", "grega"
+    ]
+
+    /// Gegenstände, die nur zusammen mit einer Zeit aus `zeiten` zählen.
+    private static let dinge: [String] = [
+        "*munze", "*munzen", "coin*", "monnaie*", "moneda*", "moneta*", "monete", "munt", "munten", "monet*", "moeda*", "fibel*", "fibul*",
+        "*ollampe*", "*tonlampe*", "lampe", "oil lamp*", "lampe a huile", "lampara", "lucern*", "lampada", "olielamp*", "lamp", "lampk*",
+        "lampa", "lampada de oleo", "candeia", "skarabaus", "scarab*", "skarabeusz*", "escarabeo*", "escaravelho*", "urne", "urna", "urn",
+        "terracotta", "terrakotta"
     ]
 }
 

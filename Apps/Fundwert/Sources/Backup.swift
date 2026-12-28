@@ -72,6 +72,7 @@ enum Backup {
         /// Ab 28.12.: weitere Fotos und Kennzeichen für ein Beispiel (fehlen in älteren Dateien).
         var morePhotosData: Data?
         var beispiel: Bool?
+        var klaerungRaw: String?
     }
 
     /// Person aus „Nachlass aufteilen“.
@@ -116,6 +117,7 @@ enum Backup {
         /// Ab 28.12.: weitere Fotos und Kennzeichen für ein Beispiel (fehlen in älteren Dateien).
         var morePhotosData: Data?
         var beispiel: Bool?
+        var klaerungRaw: String?
     }
 
     struct File: Codable {
@@ -151,7 +153,10 @@ enum Backup {
             finds = findList.compactMap(\.wert)
             pieces = pieceList?.compactMap(\.wert)
             heirs = heirList?.compactMap(\.wert)
-            unlesbar = findList.count - finds.count + (pieceList?.count ?? 0) - (pieces?.count ?? 0)
+            let findsLost: Int = findList.count - finds.count
+            let piecesLost: Int = (pieceList?.count ?? 0) - (pieces?.count ?? 0)
+            let heirsLost: Int = (heirList?.count ?? 0) - (heirs?.count ?? 0)
+            unlesbar = findsLost + piecesLost + heirsLost
         }
     }
 
@@ -205,7 +210,7 @@ enum Backup {
                    soldPrice: p.soldPrice, soldAt: p.soldAt, workDone: p.workDone, ownCondition: p.ownCondition,
                    ownCost: p.ownCost, listingEdited: p.listingEdited, purchasePrice: p.purchasePrice,
                    purchaseDate: p.purchaseDate, heirRaw: p.heirRaw, wishRaw: p.wishRaw,
-                   morePhotosData: p.morePhotosData, beispiel: p.beispiel)
+                   morePhotosData: p.morePhotosData, beispiel: p.beispiel, klaerungRaw: p.klaerungRaw)
     }
 
     static func entry(_ find: Find) -> Entry {
@@ -215,7 +220,7 @@ enum Backup {
               paidPrice: find.paidPrice, appraisedValue: find.appraisedValue, notes: find.notes, ownerFacts: find.ownerFacts,
               questionsData: find.questionsData, checkedValue: find.checkedValue, shelf: find.shelf,
               valueFeedback: find.valueFeedback, heirRaw: find.heirRaw, wishRaw: find.wishRaw,
-              morePhotosData: find.morePhotosData, beispiel: find.beispiel)
+              morePhotosData: find.morePhotosData, beispiel: find.beispiel, klaerungRaw: find.klaerungRaw)
     }
 
     static func encode(_ finds: [Find], pieces: [Piece] = [], heirs: [Heir] = [], now: Date = .now) throws -> Data {
@@ -274,6 +279,7 @@ enum Backup {
             p.listingEdited = e.listingEdited; p.purchasePrice = e.purchasePrice; p.purchaseDate = e.purchaseDate
             p.heirRaw = e.heirRaw ?? ""; p.wishRaw = e.wishRaw ?? ""
             p.morePhotosData = e.morePhotosData; p.beispiel = e.beispiel ?? false
+            p.klaerungRaw = e.klaerungRaw ?? ""
             context.insert(p)
             ergebnis.neu += 1
             if let item = erinnerung(p, now: now) { ergebnis.erinnerungen.append(item) }
@@ -305,6 +311,7 @@ enum Backup {
             find.wishRaw = entry.wishRaw ?? ""
             find.morePhotosData = entry.morePhotosData
             find.beispiel = entry.beispiel ?? false
+            find.klaerungRaw = entry.klaerungRaw ?? ""
             context.insert(find)
             ergebnis.neu += 1
         }

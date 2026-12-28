@@ -316,12 +316,12 @@ enum ScreenshotSupport {
         return (image, analysis)
     }
 
-    /// `-shotCase clear`: Ergebnis und Stück mit dem Hinweis „Vor dem Verkauf klären“; `open`: ein zugeteiltes Stück ohne Wert;
+    /// `-shotCase clear`: Ergebnis und Stück mit dem Hinweis „Vor dem Verkauf klären“, `cleared`: im Stück aufgehoben; `open`: ein zugeteiltes Stück ohne Wert;
     /// `example`: gesichertes Beispiel einer früheren Fassung.
     private static var shotCase: String { UserDefaults.standard.string(forKey: "shotCase") ?? "" }
 
     static func mitKlaerung(_ analysis: AntiqueAnalysis, isDemo: Bool) -> AntiqueAnalysis {
-        guard isDemo, shotCase == "clear" else { return analysis }
+        guard isDemo, ["clear", "cleared"].contains(shotCase) else { return analysis }
         var result = analysis
         result.clarify = [Klaerung.species.rawValue]
         return result
@@ -350,6 +350,7 @@ enum ScreenshotSupport {
             if index < 3 { find.shelf = index == 1 ? T("sample.shelf.attic") : T("sample.shelf.living") }
             find.decision = sample.decision
             find.beispiel = index == 0 && shotCase == "example"
+            if index == 0, shotCase == "cleared" { find.klaerungRaw = Klaerung.freigabe(.gefragt, [.species]) }
             if sample.decision != nil { find.stage = .decided }
             context.insert(find)
         }

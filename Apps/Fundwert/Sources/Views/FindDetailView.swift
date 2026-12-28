@@ -44,7 +44,9 @@ struct FindDetailView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     header
                     if find.beispiel { BeispielHinweis(text: T("example.note")) }
-                    if !klaerung.isEmpty { KlaerungBlock(arten: klaerung) }
+                    if !find.beispiel, !gefunden.isEmpty {
+                        KlaerungBlock(gefunden: gefunden, freigabe: Binding(get: { find.klaerungRaw }, set: { find.klaerungRaw = $0; save() }))
+                    }
                     nextStep(proxy: proxy)
                     sections(proxy: proxy)
                 }
@@ -78,7 +80,7 @@ struct FindDetailView: View {
         .background(Inv.paper.ignoresSafeArea())
         .sheet(isPresented: $showNextText) {
             if let analysis = find.analysis {
-                NextStepPreview(analysis: analysis, ownerFacts: find.ownerFacts, inquiry: Valuation.appraisalAdvised(analysis))
+                NextStepPreview(analysis: analysis, ownerFacts: find.ownerFacts, klaerung: klaerung, inquiry: Valuation.appraisalAdvised(analysis))
             }
         }
         .solidHeader()
@@ -199,6 +201,7 @@ struct FindDetailView: View {
         }
     }
 
+    private var gefunden: [Klaerung] { Klaerung.gefunden(find) }
     private var klaerung: [Klaerung] { find.beispiel ? [] : Klaerung.fuer(find) }
 
     /// Wert und Stück auf dem Brett wie im Ergebnis. Ein eigener Wert ersetzt die Schätzung.
@@ -587,15 +590,20 @@ struct CatalogSheet: View {
                 VStack(alignment: .leading, spacing: 8) {
                     CatalogHeading(T("result.advice"))
                     if !klaerung.isEmpty {
-                        KlaerungBlock(arten: klaerung)
+                        KlaerungBlock(gefunden: klaerung)
                     } else {
-                        KeyValueRow(T("result.channel"), value: analysis.selling.channelTitle)
+                        VerkaufHinweis()
+                        if Valuation.ohneVerkaufsweg(analysis) {
+                            paragraph(T("clear.sell.open"))
+                        } else {
+                            KeyValueRow(T("result.channel"), value: analysis.selling.channelTitle)
+                        }
                         if !analysis.selling.note.isEmpty { paragraph(analysis.selling.note) }
                     }
                     if let metall = Valuation.metalHint(analysis) { paragraph(metall) }
                     ForEach(analysis.careTips, id: \.self) { paragraph($0) }
                 }
-                if Valuation.appraisalAdvised(analysis) { AppraisalNote(appraisal: analysis.appraisal) }
+                if Valuation.nenntGutachter(analysis, klaerung: klaerung) { AppraisalNote(appraisal: analysis.appraisal) }
                 if !analysis.note.isEmpty { paragraph(analysis.note) }
                 Text(T("result.disclaimer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)

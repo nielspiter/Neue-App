@@ -78,6 +78,7 @@ struct SoldItemsBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if zeigtVerkaeufe {
+                VerkaufHinweis()
                 Text(T("sold.lead")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -130,17 +131,19 @@ struct NextStepPreview: View {
     @Environment(\.dismiss) private var dismiss
     let analysis: AntiqueAnalysis
     let ownerFacts: String
+    let klaerung: [Klaerung]
     @State var inquiry: Bool
 
-    init(analysis: AntiqueAnalysis, ownerFacts: String, inquiry: Bool) {
+    init(analysis: AntiqueAnalysis, ownerFacts: String, klaerung: [Klaerung], inquiry: Bool) {
         self.analysis = analysis
         self.ownerFacts = ownerFacts
+        self.klaerung = klaerung
         self._inquiry = State(initialValue: inquiry || UserDefaults.standard.bool(forKey: "shotInquiry"))
     }
 
     private var text: String {
-        inquiry ? Valuation.auctionInquiry(for: analysis, ownerFacts: ownerFacts)
-                : Valuation.listingText(for: analysis, ownerFacts: ownerFacts)
+        inquiry ? Valuation.auctionInquiry(for: analysis, ownerFacts: ownerFacts, klaerung: klaerung)
+                : Valuation.listingText(for: analysis, ownerFacts: ownerFacts, klaerung: klaerung)
     }
 
     var body: some View {
@@ -152,6 +155,7 @@ struct NextStepPreview: View {
                         Text(T("next.tab.listing")).tag(false)
                     }
                     .pickerStyle(.segmented)
+                    VerkaufHinweis()
                     Text(inquiry ? T("inquiry.hint") : T("listing.hint"))
                         .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                         .fixedSize(horizontal: false, vertical: true)

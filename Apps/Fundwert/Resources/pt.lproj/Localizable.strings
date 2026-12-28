@@ -1142,7 +1142,7 @@
 "clear.weapon" = "Indícios de uma arma ou de munições. As regras sobre posse, declaração e venda variam consoante o país. Em geral, é competente a autoridade das armas ou a polícia.";
 "clear.banned_symbol" = "Indícios de símbolos de uma organização proibida. As regras para mostrar, oferecer e vender variam consoante o país. Pergunta primeiro à autoridade competente.";
 "guide.clear.title" = "Esclarecer antes de vender";
-"guide.clear.short" = "Marfim, armas, símbolos proibidos: a quem perguntar primeiro.";
+"guide.clear.short" = "Marfim, armas, símbolos proibidos, achados: a quem perguntar primeiro.";
 "guide.clear.s1.h" = "Animais e plantas protegidos";
 "guide.clear.s1.b" = "O marfim, a tartaruga, algumas peles, os animais embalsamados e algumas madeiras, como o jacarandá-da-baía, vêm de espécies protegidas. Consoante o país, a espécie e a idade, a venda exige documentos ou uma licença. Pergunta à autoridade de conservação da natureza antes de oferecer alguma coisa.";
 "guide.clear.s2.h" = "Armas e munições";
@@ -1172,3 +1172,15 @@
 "split.missing.head" = "Ainda não incluído:";
 "split.even.open" = "Por agora não é preciso compensar nada. Só fica concluído quando cada objeto tiver um valor e uma pessoa.";
 "split.rounded" = "Valores arredondados, diferenças abaixo de %@ omitidas.";
+
+/* 28.12.2026: fester Satz an jedem Verkaufsweg, Hinweis aufheben */
+"clear.always" = "Em produtos de origem animal, armas, objetos militares, achados de escavação e bens culturais antigos, pergunta à autoridade antes de vender.";
+"clear.cultural_property" = "Indícios de um achado de escavação ou de um bem cultural antigo. As regras sobre achados, exportação e venda variam consoante o país. Em geral, é competente a autoridade do património ou da cultura.";
+"clear.no" = "Não se aplica";
+"clear.asked" = "Já perguntei";
+"clear.undo" = "Anular";
+"clear.lifted.no" = "Aviso retirado: indicaste que não se aplica.";
+"clear.lifted.asked" = "Aviso retirado: indicaste que já perguntaste.";
+"clear.sell.open" = "A avaliação não indica nenhuma via de venda para esta peça.";
+"guide.clear.s5.h" = "Achados de escavação e bens culturais antigos";
+"guide.clear.s5.b" = "Moedas, fíbulas, lâmpadas, vasos ou ícones antigos podem ser achados arqueológicos ou bens culturais protegidos. As regras sobre declaração, propriedade, exportação e venda variam consoante o país. Pergunta à autoridade do património ou da cultura e anota de onde vem a peça.";

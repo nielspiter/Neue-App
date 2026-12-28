@@ -173,6 +173,7 @@ struct ChannelList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            VerkaufHinweis()
             ForEach(Selling.orderedChannels(analysis)) { quote in
                 let channel = SaleChannel.find(quote.channel)
                 let estimate = PriceEstimate(low: quote.low, typical: quote.typical, high: quote.high, currency: analysis.currency).normalized

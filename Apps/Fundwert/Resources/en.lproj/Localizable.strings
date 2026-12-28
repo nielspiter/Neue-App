@@ -1142,7 +1142,7 @@
 "clear.weapon" = "Signs of a weapon or ammunition. Rules on owning, reporting and selling differ by country. The firearms authority or the police are usually responsible.";
 "clear.banned_symbol" = "Signs of symbols of a banned organisation. Rules on showing, offering and selling differ by country. Ask the responsible authority first.";
 "guide.clear.title" = "Check before selling";
-"guide.clear.short" = "Ivory, weapons, banned symbols: who to ask first.";
+"guide.clear.short" = "Ivory, weapons, banned symbols, finds: who to ask first.";
 "guide.clear.s1.h" = "Protected animals and plants";
 "guide.clear.s1.b" = "Ivory, tortoiseshell, some furs, taxidermy and some woods such as Brazilian rosewood come from protected species. Depending on country, species and age, a sale needs proof or a permit. Ask the nature conservation or wildlife authority before you offer anything.";
 "guide.clear.s2.h" = "Weapons and ammunition";
@@ -1172,3 +1172,15 @@
 "split.missing.head" = "Not included yet:";
 "split.even.open" = "No payment is needed so far. It is only finished once every object has a value and a person.";
 "split.rounded" = "Amounts rounded, differences under %@ left out.";
+
+/* 28.12.2026: fester Satz an jedem Verkaufsweg, Hinweis aufheben */
+"clear.always" = "For animal products, weapons, militaria, excavation finds and old cultural property, ask the authority before you sell.";
+"clear.cultural_property" = "Signs of an excavation find or old cultural property. Rules on finds, export and selling differ by country. The heritage or culture authority is usually responsible.";
+"clear.no" = "Does not apply";
+"clear.asked" = "I have asked";
+"clear.undo" = "Undo";
+"clear.lifted.no" = "Notice lifted: you stated that it does not apply.";
+"clear.lifted.asked" = "Notice lifted: you stated that you have asked.";
+"clear.sell.open" = "The assessment names no way to sell this piece.";
+"guide.clear.s5.h" = "Excavation finds and old cultural property";
+"guide.clear.s5.b" = "Old coins, brooches, lamps, vessels or icons may be excavation finds or protected cultural property. Rules on reporting, ownership, export and selling differ by country. Ask the heritage or culture authority and note where the piece comes from.";

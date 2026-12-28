@@ -1142,7 +1142,7 @@
 "clear.weapon" = "Hinweis auf eine Waffe oder Munition. Für Besitz, Meldung und Verkauf gelten je nach Land eigene Regeln. Zuständig ist meist die Waffenbehörde oder die Polizei.";
 "clear.banned_symbol" = "Hinweis auf Zeichen einer verbotenen Organisation. Für Zeigen, Anbieten und Verkaufen gelten je nach Land eigene Regeln. Frage vorher bei der zuständigen Behörde.";
 "guide.clear.title" = "Vor dem Verkauf klären";
-"guide.clear.short" = "Elfenbein, Waffen, verbotene Zeichen: wen du vorher fragst.";
+"guide.clear.short" = "Elfenbein, Waffen, verbotene Zeichen, Funde: wen du vorher fragst.";
 "guide.clear.s1.h" = "Geschützte Tiere und Pflanzen";
 "guide.clear.s1.b" = "Elfenbein, Schildpatt, manche Felle, ausgestopfte Tiere und einige Hölzer wie Rio-Palisander stammen von geschützten Arten. Je nach Land, Art und Alter braucht es für den Verkauf Nachweise oder eine Genehmigung. Frage die Naturschutz- oder Artenschutzbehörde, bevor du etwas anbietest.";
 "guide.clear.s2.h" = "Waffen und Munition";
@@ -1172,3 +1172,15 @@
 "split.missing.head" = "Noch nicht eingerechnet:";
 "split.even.open" = "Bisher ist kein Ausgleich nötig. Fertig ist es erst, wenn alle Stücke einen Wert haben und zugeteilt sind.";
 "split.rounded" = "Beträge gerundet, Unterschiede unter %@ weggelassen.";
+
+/* 28.12.2026: fester Satz an jedem Verkaufsweg, Hinweis aufheben */
+"clear.always" = "Bei Tierprodukten, Waffen, Militaria, Ausgrabungsfunden und altem Kulturgut vor dem Verkauf bei der Behörde nachfragen.";
+"clear.cultural_property" = "Hinweis auf einen Ausgrabungsfund oder altes Kulturgut. Für Fund, Ausfuhr und Verkauf gelten je nach Land eigene Regeln. Zuständig ist meist die Denkmal- oder Kulturbehörde.";
+"clear.no" = "Trifft nicht zu";
+"clear.asked" = "Habe nachgefragt";
+"clear.undo" = "Zurücknehmen";
+"clear.lifted.no" = "Hinweis aufgehoben: Du hast angegeben, dass er nicht zutrifft.";
+"clear.lifted.asked" = "Hinweis aufgehoben: Du hast angegeben, dass du nachgefragt hast.";
+"clear.sell.open" = "Die Einschätzung nennt für dieses Stück keinen Verkaufsweg.";
+"guide.clear.s5.h" = "Ausgrabungsfunde und altes Kulturgut";
+"guide.clear.s5.b" = "Alte Münzen, Fibeln, Lampen, Gefäße oder Ikonen können Bodenfunde oder geschütztes Kulturgut sein. Je nach Land gelten eigene Regeln für Meldung, Eigentum, Ausfuhr und Verkauf. Frage die Denkmal- oder Kulturbehörde und halte fest, woher das Stück kommt.";

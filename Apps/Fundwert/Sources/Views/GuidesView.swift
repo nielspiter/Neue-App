@@ -9,13 +9,14 @@ struct AntiqueGuide: Identifiable, Hashable {
     var title: String { T("guide.\(id).title") }
     var short: String { T("guide.\(id).short") }
     var sections: [(heading: String, body: String)] {
-        (1...4).map { (T("guide.\(id).s\($0).h"), T("guide.\(id).s\($0).b")) }
+        // Beim Klären steht „So gehst du vor“ (4) nach den Ausgrabungsfunden (5).
+        (id == "clear" ? [1, 2, 3, 5, 4] : [1, 2, 3, 4]).map { (T("guide.\(id).s\($0).h"), T("guide.\(id).s\($0).b")) }
     }
 
     static func == (lhs: AntiqueGuide, rhs: AntiqueGuide) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
-    /// Vor dem Verkauf klären: geschützte Arten, Waffen, Zeichen verbotener Organisationen.
+    /// Vor dem Verkauf klären: geschützte Arten, Waffen, Zeichen verbotener Organisationen, Ausgrabungsfunde und Kulturgut.
     static let clear = AntiqueGuide(id: "clear", symbol: "checkmark.shield")
 
     static let all: [AntiqueGuide] = [

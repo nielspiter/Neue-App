@@ -323,6 +323,8 @@ final class Find {
     @Attribute(.externalStorage) var morePhotosData: Data?
     /// Gesichertes Beispiel-Ergebnis einer früheren Fassung: kein eigenes Stück, zählt nirgends mit (`Beispiel`).
     var beispiel: Bool = false
+    /// Hinweis „Vor dem Verkauf klären“ vom Menschen aufgehoben (`Klaerung.freigabe`); leer = nicht aufgehoben.
+    var klaerungRaw: String = ""
 
     init(analysis: AntiqueAnalysis, photo: Data?, askingPrice: Double = 0) {
         self.title = analysis.object.title

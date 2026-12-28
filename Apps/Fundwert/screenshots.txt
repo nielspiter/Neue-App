@@ -48,6 +48,7 @@ light
 # Nachprüfung 28.12.2026: Klärung vor dem Verkauf, offenes Stück beim Aufteilen, gesichertes Beispiel.
 4-ergebnis-klaeren -shotStage 2 -seedDemo YES -shotScan YES -shotCase clear
 6-stueck-klaeren -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode finds -shotDetail YES -shotCase clear
+6-stueck-aufgehoben -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode finds -shotDetail YES -shotCase cleared
 6-aufteilen-offen -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -shotCase open
 6-stueck-beispiel -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode finds -shotDetail YES -shotCase example
 6-sammlung-beispiel -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode finds -shotCase example

@@ -96,7 +96,9 @@ enum BerichtSeiten {
         }
         if let analysis = find.analysis {
             let klaerung = Klaerung.fuer(find)
-            add(T("clear.title"), klaerung.map(\.text).joined(separator: " "))
+            // Aufgehoben: Im Bericht steht, dass es ein Hinweis war und was der Besitzer dazu angegeben hat.
+            let aufgehoben = klaerung.isEmpty && !Klaerung.gefunden(find).isEmpty ? Klaerung.antwort(find.klaerungRaw)?.text ?? "" : ""
+            add(T("clear.title"), klaerung.isEmpty ? aufgehoben : klaerung.map(\.text).joined(separator: " "))
             add(T("result.condition"), analysis.condition.summary.isEmpty ? analysis.condition.title : analysis.condition.summary)
             add(T("dossier.damages"), analysis.condition.damages.joined(separator: "; "))
             add(T("dossier.marks"), analysis.marks.map { "\($0.name) (\($0.location))" }.joined(separator: "; "))

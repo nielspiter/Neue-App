@@ -1142,7 +1142,7 @@
 "clear.weapon" = "Indicios de un arma o de munición. Las normas sobre tenencia, declaración y venta cambian según el país. Suele ser competente la autoridad de armas o la policía.";
 "clear.banned_symbol" = "Indicios de símbolos de una organización prohibida. Las normas para mostrarlos, ofrecerlos y venderlos cambian según el país. Pregunta antes a la autoridad competente.";
 "guide.clear.title" = "Aclarar antes de vender";
-"guide.clear.short" = "Marfil, armas, símbolos prohibidos: a quién preguntar antes.";
+"guide.clear.short" = "Marfil, armas, símbolos prohibidos, hallazgos: a quién preguntar antes.";
 "guide.clear.s1.h" = "Animales y plantas protegidos";
 "guide.clear.s1.b" = "El marfil, el carey, algunas pieles, los animales disecados y algunas maderas como el palisandro de Brasil proceden de especies protegidas. Según el país, la especie y la antigüedad, la venta exige documentos o un permiso. Pregunta a la autoridad de protección de la naturaleza antes de ofrecer nada.";
 "guide.clear.s2.h" = "Armas y munición";
@@ -1172,3 +1172,15 @@
 "split.missing.head" = "Aún sin incluir:";
 "split.even.open" = "De momento no hace falta compensar nada. Solo estará terminado cuando todos los objetos tengan un valor y una persona.";
 "split.rounded" = "Importes redondeados, se omiten diferencias de menos de %@.";
+
+/* 28.12.2026: fester Satz an jedem Verkaufsweg, Hinweis aufheben */
+"clear.always" = "Con productos de origen animal, armas, militaria, hallazgos arqueológicos y bienes culturales antiguos, pregunta a la autoridad antes de vender.";
+"clear.cultural_property" = "Indicios de un hallazgo arqueológico o de un bien cultural antiguo. Las normas sobre hallazgos, exportación y venta cambian según el país. Suele ser competente la autoridad de patrimonio o cultura.";
+"clear.no" = "No es el caso";
+"clear.asked" = "Ya he preguntado";
+"clear.undo" = "Deshacer";
+"clear.lifted.no" = "Aviso retirado: has indicado que no se aplica.";
+"clear.lifted.asked" = "Aviso retirado: has indicado que ya has preguntado.";
+"clear.sell.open" = "La valoración no indica ninguna vía de venta para esta pieza.";
+"guide.clear.s5.h" = "Hallazgos arqueológicos y bienes culturales antiguos";
+"guide.clear.s5.b" = "Monedas, fíbulas, lámparas, vasijas o iconos antiguos pueden ser hallazgos arqueológicos o bienes culturales protegidos. Las normas sobre declaración, propiedad, exportación y venta cambian según el país. Pregunta a la autoridad de patrimonio o cultura y anota de dónde procede la pieza.";

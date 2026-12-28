@@ -1142,7 +1142,7 @@
 "clear.weapon" = "Aanwijzing voor een wapen of munitie. De regels voor bezit, melden en verkopen verschillen per land. Meestal is de wapeninstantie of de politie bevoegd.";
 "clear.banned_symbol" = "Aanwijzing voor symbolen van een verboden organisatie. De regels voor tonen, aanbieden en verkopen verschillen per land. Vraag het eerst na bij de bevoegde instantie.";
 "guide.clear.title" = "Eerst uitzoeken, dan verkopen";
-"guide.clear.short" = "Ivoor, wapens, verboden symbolen: aan wie je het eerst vraagt.";
+"guide.clear.short" = "Ivoor, wapens, verboden symbolen, vondsten: aan wie je het eerst vraagt.";
 "guide.clear.s1.h" = "Beschermde dieren en planten";
 "guide.clear.s1.b" = "Ivoor, schildpad, sommige bontsoorten, opgezette dieren en enkele houtsoorten zoals Braziliaans palissander komen van beschermde soorten. Afhankelijk van land, soort en leeftijd zijn voor verkoop bewijzen of een vergunning nodig. Vraag het de natuurbeschermingsinstantie voordat je iets aanbiedt.";
 "guide.clear.s2.h" = "Wapens en munitie";
@@ -1172,3 +1172,15 @@
 "split.missing.head" = "Nog niet meegerekend:";
 "split.even.open" = "Er hoeft tot nu toe niets te worden bijbetaald. Het is pas klaar als elk voorwerp een waarde en een persoon heeft.";
 "split.rounded" = "Bedragen afgerond, verschillen onder %@ weggelaten.";
+
+/* 28.12.2026: fester Satz an jedem Verkaufsweg, Hinweis aufheben */
+"clear.always" = "Vraag het bij dierlijke producten, wapens, militaria, opgravingsvondsten en oud cultuurgoed na bij de instantie voordat je verkoopt.";
+"clear.cultural_property" = "Aanwijzing voor een opgravingsvondst of oud cultuurgoed. De regels voor vondsten, uitvoer en verkoop verschillen per land. Meestal is de erfgoed- of cultuurinstantie bevoegd.";
+"clear.no" = "Niet van toepassing";
+"clear.asked" = "Ik heb het nagevraagd";
+"clear.undo" = "Ongedaan maken";
+"clear.lifted.no" = "Melding opgeheven: je hebt aangegeven dat die niet van toepassing is.";
+"clear.lifted.asked" = "Melding opgeheven: je hebt aangegeven dat je het hebt nagevraagd.";
+"clear.sell.open" = "De inschatting noemt geen verkoopweg voor dit stuk.";
+"guide.clear.s5.h" = "Opgravingsvondsten en oud cultuurgoed";
+"guide.clear.s5.b" = "Oude munten, fibula's, lampen, vaatwerk of iconen kunnen bodemvondsten of beschermd cultuurgoed zijn. De regels voor melden, eigendom, uitvoer en verkoop verschillen per land. Vraag het de erfgoed- of cultuurinstantie en noteer waar het stuk vandaan komt.";

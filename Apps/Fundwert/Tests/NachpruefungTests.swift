@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import SwiftUI
 import PhotoCore
 @testable import Fundwert
 
@@ -131,7 +132,12 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
         XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
         let data = try XCTUnwrap(file["NSPrivacyCollectedDataTypes"] as? [[String: Any]]).compactMap { $0["NSPrivacyCollectedDataType"] as? String }
-        XCTAssertEqual(Set(data), ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID"])
+        XCTAssertEqual(Set(data), ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID",
+                                   "NSPrivacyCollectedDataTypeOtherUserContent"], "eigene Angaben und Fragen werden gesendet")
+        for entry in try XCTUnwrap(file["NSPrivacyCollectedDataTypes"] as? [[String: Any]]) {
+            XCTAssertEqual(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool, false)
+            XCTAssertEqual(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
+        }
     }
 
     // MARK: N3 Vor dem Verkauf klären
@@ -191,14 +197,149 @@ final class NachpruefungTests: XCTestCase {
         let claims = ["ist erlaubt", "ist verboten", "is allowed", "is forbidden", "is illegal", "est interdit", "está prohibid", "è vietat", "is verboden", "jest zakazan"]
         for option in FundLanguage.options {
             use(option.id)
-            let texts = Klaerung.allCases.map(\.text) + [T("clear.lead"), T("clear.flea")] + AntiqueGuide.clear.sections.prefix(3).map { $0.1 }
-            XCTAssertEqual(AntiqueGuide.clear.sections.count, 4)
+            let texts = Klaerung.allCases.map(\.text) + [T("clear.lead"), T("clear.flea"), T("clear.always")] + AntiqueGuide.clear.sections.prefix(4).map { $0.1 }
+            XCTAssertEqual(AntiqueGuide.clear.sections.count, 5)
             for text in texts {
                 XCTAssertFalse(text.isEmpty || text.hasPrefix("clear.") || text.hasPrefix("guide."), option.id)
                 for claim in claims { XCTAssertFalse(text.localizedCaseInsensitiveContains(claim), "\(option.id): \(text)") }
             }
         }
         XCTAssertTrue(AntiqueGuide.all.contains(.clear))
+    }
+
+    // MARK: 28.12., zweite Runde
+
+    /// Die 24 Beispiele, die Liste und KI vorher übersehen haben, und Entsprechungen in anderen Sprachen.
+    func testOverlookedPiecesNowGetTheHint() throws {
+        let cases: [(String, Klaerung)] = [
+            ("Ozelot-Pelzmantel", .species), ("Leopardenfell", .species), ("Leopard skin rug", .species), ("Handtasche aus Krokodilleder", .species),
+            ("Kette aus roter Koralle", .species), ("Schildkrötenpanzer", .species), ("Pottwalzahn mit Gravur", .species), ("Caixa em tartaruga", .species),
+            ("Pájaro disecado", .species), ("Uccello impagliato", .species), ("Opgezette vogel", .species), ("Wypchany ptak", .species),
+            ("Pássaro embalsamado", .species), ("Crocodile leather handbag", .species), ("Collier de corail rouge", .species),
+            ("Römische Fibel", .culture), ("Römische Öllampe", .culture), ("Etruskische Vase", .culture), ("Uschebti", .culture), ("Amphore", .culture),
+            ("Römische Münze", .culture), ("Russische Ikone", .culture), ("Roman coin", .culture), ("Monnaie romaine", .culture),
+            ("Moneda romana", .culture), ("Moneta romana", .culture), ("Romeinse munt", .culture), ("Moneta rzymska", .culture),
+            ("Moeda romana", .culture), ("Icône russe", .culture),
+            ("Granathülse", .weapon), ("Obus gravé", .weapon), ("Jachtgeweer", .weapon), ("Eisernes Kreuz 1939", .symbol)
+        ]
+        for (title, expected) in cases {
+            XCTAssertEqual(Klaerung.fuer(try plain(title)), [expected], title)
+        }
+        // Eine Ikone ist oft als Gemälde eingeordnet.
+        XCTAssertEqual(Klaerung.fuer(try plain("Ikone", category: "painting")), [.culture])
+        var flagged = try plain("Dose")
+        flagged.clarify = ["cultural_property"]
+        XCTAssertEqual(Klaerung.fuer(flagged), [.culture])
+    }
+
+    func testFalseAlarmsAreGone() throws {
+        for title in ["Kaffeekanne mit Pistolengriff", "Gewehrschrank", "Griff in Elfenbeinoptik", "Dose, Schildpatt-Imitat", "Faux ivory box",
+                      "Schildpattkatze", "Fusil à aiguiser", "Spielzeuggewehr", "Keramische schildpad", "Zwaardlelies, schilderij",
+                      "Kein Elfenbein", "Griff aus Bein, kein Elfenbein", "Not ivory", "Elfenbeinfarbene Vase", "Degenknauf-Lampe",
+                      "Römisches Glas, Murano-Stil", "Roman policier", "Designikone der 60er", "Silbermünze 1974"] {
+            XCTAssertEqual(Klaerung.fuer(try plain(title)), [], title)
+        }
+        // Die Beispielstücke bleiben in allen Sprachen ohne Hinweis.
+        for option in FundLanguage.options {
+            for (name, isFurniture) in [("DemoFind", false), ("DemoPiece", true)] {
+                guard let url = Bundle.main.url(forResource: name, withExtension: "json", subdirectory: nil, localization: option.id) else { continue }
+                let data = try Data(contentsOf: url)
+                let hits = isFurniture ? Klaerung.fuer(try JSONDecoder().decode(FurnitureAppraisal.self, from: data))
+                    : Klaerung.fuer(try JSONDecoder().decode(AntiqueAnalysis.self, from: data))
+                XCTAssertEqual(hits, [], name + " " + option.id)
+            }
+        }
+        // Verneint wird nur das direkt genannte Material.
+        XCTAssertEqual(Klaerung.fuer(try plain("Kein Kunststoff, echtes Elfenbein")), [.species])
+        XCTAssertEqual(Klaerung.fuer(try plain("Elfenbein, kein Imitat")), [.species])
+    }
+
+    /// Auch ohne Treffer steht der Satz an jedem Verkaufsweg; er ist in allen acht Sprachen da und führt zum Leitfaden.
+    func testAPieceWithoutAnyHitStillShowsTheFixedSentence() throws {
+        var texts = Set<String>()
+        for option in FundLanguage.options {
+            use(option.id)
+            let text = T("clear.always")
+            XCTAssertGreaterThan(text.count, 60, option.id)
+            XCTAssertNotEqual(text, "clear.always")
+            texts.insert(text)
+            for key in ["clear.no", "clear.asked", "clear.undo", "clear.lifted.no", "clear.lifted.asked", "clear.sell.open"] { XCTAssertNotEqual(T(key), key, option.id) }
+        }
+        XCTAssertEqual(texts.count, 8)
+        XCTAssertEqual(Klaerung.fuer(try plain("Vase")), [])
+    }
+
+    func testTheFixedSentenceIsDrawn() {
+        let renderer = ImageRenderer(content: VerkaufHinweis().frame(width: 320))
+        XCTAssertGreaterThan(renderer.uiImage?.size.height ?? 0, 60)
+    }
+
+    func testTheOwnerCanLiftTheHintAndTakeItBack() throws {
+        use("de")
+        var ivory = try plain("Elfenbeinfigur")
+        ivory.clarify = ["protected_species"]
+        ivory.selling.bestChannel = "keep"
+        ivory.selling.note = ""
+        ivory.appraisal.recommended = false
+        let find = makeFind(ivory)
+        XCTAssertEqual(Klaerung.fuer(find), [.species])
+        XCTAssertEqual(Valuation.listingText(for: ivory, klaerung: Klaerung.fuer(find)), T("clear.lead"))
+        for antwort in [Klaerung.Antwort.nein, .gefragt] {
+            find.klaerungRaw = Klaerung.freigabe(antwort, Klaerung.gefunden(find))
+            XCTAssertEqual(Klaerung.fuer(find), [])
+            XCTAssertEqual(Klaerung.gefunden(find), [.species], "der Hinweis bleibt klein stehen")
+            XCTAssertEqual(Klaerung.antwort(find.klaerungRaw), antwort)
+            let text = Valuation.listingText(for: ivory, klaerung: Klaerung.fuer(find))
+            XCTAssertTrue(text.contains("Elfenbeinfigur"), text)
+            XCTAssertFalse(text.contains(T("clear.lead")))
+            XCTAssertTrue(Valuation.auctionInquiry(for: ivory, klaerung: []).contains("Elfenbeinfigur"))
+            XCTAssertTrue(BerichtSeiten.facts(find).contains { $0.value == antwort.text }, "im Bericht steht die eigene Angabe")
+        }
+        // Die KI nennt bei einem Hinweis keinen Weg: daraus wird kein „behalten“.
+        XCTAssertTrue(Valuation.ohneVerkaufsweg(ivory))
+        XCTAssertTrue(Valuation.sellText(ivory, klaerung: []).hasPrefix(T("clear.sell.open")))
+        // Eine neue Gruppe ist nicht mit aufgehoben.
+        find.ownerFacts = "mit Hakenkreuz"
+        XCTAssertEqual(Klaerung.fuer(find), [.symbol])
+        find.ownerFacts = ""
+        // Die Antwort bleibt in der Sicherung erhalten.
+        let entry = try XCTUnwrap(Backup.decode(Backup.encode([find])).finds.first)
+        XCTAssertEqual(entry.klaerungRaw, find.klaerungRaw)
+        find.klaerungRaw = ""
+        XCTAssertEqual(Klaerung.fuer(find), [.species], "zurückgenommen")
+    }
+
+    func testTheFurnitureListingComesBackToo() throws {
+        use("de")
+        var chest = try furniture()
+        chest.clarify = ["protected_species"]
+        chest.listing.title = ""
+        chest.listing.description = ""
+        let piece = Piece(analysis: chest, photo: nil, photoCount: 1)
+        container.mainContext.insert(piece)
+        XCTAssertEqual(Klaerung.fuer(piece), [.species])
+        piece.klaerungRaw = Klaerung.freigabe(.nein, Klaerung.gefunden(piece))
+        let text = Selling.listingText(chest, measurements: piece.measurements, ownMaker: "", ownNote: "", klaerung: Klaerung.fuer(piece))
+        XCTAssertTrue(text.contains(chest.piece.title), text)
+        let entry = try XCTUnwrap(Backup.decode(Backup.encode([], pieces: [piece])).pieces?.first)
+        XCTAssertEqual(entry.klaerungRaw, piece.klaerungRaw)
+    }
+
+    func testNoAuctionHouseWhileSomethingIsOpen() throws {
+        var ivory = try plain("Elfenbeinfigur")
+        ivory.appraisal.recommended = true
+        XCTAssertTrue(Valuation.appraisalAdvised(ivory))
+        XCTAssertFalse(Valuation.nenntGutachter(ivory, klaerung: Klaerung.fuer(ivory)))
+        XCTAssertTrue(Valuation.nenntGutachter(ivory, klaerung: []))
+    }
+
+    func testTheFurnitureExampleHasNoCurrencyInTheTable() throws {
+        let piece = Piece(analysis: try furniture(), photo: nil, photoCount: 1)
+        container.mainContext.insert(piece)
+        let currency = "\"" + (try XCTUnwrap(piece.analysis)).value.asIs.currency + "\""
+        XCTAssertTrue(Selling.exportCSV([piece]).contains(currency))
+        piece.beispiel = true
+        XCTAssertFalse(Selling.exportCSV([piece]).contains(currency))
     }
 
     // MARK: N4 Aufteilen mit offenen Stücken
@@ -352,13 +493,15 @@ final class NachpruefungTests: XCTestCase {
         var list = try XCTUnwrap(json["finds"] as? [[String: Any]])
         list[1]["id"] = "kaputt"
         json["finds"] = list
+        // Beschädigte Personen zählen ebenso.
+        json["heirs"] = [["id": "kaputt"]]
         let file = try Backup.decode(JSONSerialization.data(withJSONObject: json))
-        XCTAssertEqual(file.unlesbar, 1)
+        XCTAssertEqual(file.unlesbar, 2)
         let other = try ModelContainer(for: Find.self, Piece.self, Heir.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let result = Backup.spieleEin(file, existing: [], into: ModelContext(other), now: listed)
         XCTAssertEqual(result.neu, 2)
-        XCTAssertEqual(result.unlesbar, 1)
-        XCTAssertTrue(result.meldung.contains(T("backup.unreadable.one")), result.meldung)
+        XCTAssertEqual(result.unlesbar, 2)
+        XCTAssertTrue(result.meldung.contains(TZ("backup.unreadable", 2, 2)), result.meldung)
         // Die Erinnerung ans Inserat steckt nicht in der Datei und muss neu gesetzt werden.
         XCTAssertEqual(result.erinnerungen.map(\.id), ["listed-" + piece.id.uuidString])
         XCTAssertGreaterThan(try XCTUnwrap(result.erinnerungen.first?.am), listed)

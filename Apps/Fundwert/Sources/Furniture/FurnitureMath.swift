@@ -217,10 +217,16 @@ enum Selling {
     }
 
     /// Fertiger Anzeigentext mit Maßen, Transport und Privatverkauf-Hinweis.
-    static func listingText(_ analysis: FurnitureAppraisal, measurements: Measurements, ownMaker: String, ownNote: String) -> String {
+    static func listingText(_ analysis: FurnitureAppraisal, measurements: Measurements, ownMaker: String, ownNote: String,
+                            klaerung: [Klaerung]? = nil) -> String {
         // Kein Anzeigentext, solange etwas mit der zuständigen Behörde zu klären ist.
-        if !Klaerung.fuer(analysis, eigenes: [ownMaker, ownNote]).isEmpty { return T("clear.lead") }
+        if !(klaerung ?? Klaerung.fuer(analysis, eigenes: [ownMaker, ownNote])).isEmpty { return T("clear.lead") }
         var parts = [analysis.listing.description]
+        if analysis.listing.description.isEmpty {
+            // Bei einem Hinweis schreibt die KI keinen Anzeigentext; nach dem Aufheben entsteht er aus der Bestimmung.
+            parts = [([analysis.piece.title, analysis.piece.era] + analysis.piece.materials).filter { !$0.isEmpty }.joined(separator: ", "),
+                     ([analysis.condition.summary] + analysis.condition.issues).filter { !$0.isEmpty }.joined(separator: ". ")]
+        }
         let maker = makerForListing(analysis, ownMaker: ownMaker)
         if !maker.isEmpty && !analysis.listing.description.localizedCaseInsensitiveContains(maker) {
             parts.append(T("mw.listing.maker", maker))
@@ -242,8 +248,9 @@ enum Selling {
             let aiMaker = [analysis.piece.designer, analysis.piece.maker].first(where: { !$0.isEmpty }) ?? ""
             let maker = piece.ownMaker.isEmpty ? aiMaker : piece.ownMaker
             let era = piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra
-            let row = [piece.title, maker, era, T("mw.attribution.\(analysis.attribution)"), piece.beispiel ? "" : Money.plain(v.low), piece.beispiel ? "" : Money.plain(v.typical),
-                       piece.beispiel ? "" : Money.plain(v.high), v.currency, piece.decision.title, piece.measurements.isComplete ? piece.measurements.line : "",
+            let row = [piece.title, maker, era, T("mw.attribution.\(analysis.attribution)"), piece.beispiel ? "" : Money.plain(v.low),
+                       piece.beispiel ? "" : Money.plain(v.typical),
+                       piece.beispiel ? "" : Money.plain(v.high), piece.beispiel ? "" : v.currency, piece.decision.title, piece.measurements.isComplete ? piece.measurements.line : "",
                        piece.purchasePrice > 0 ? Money.plain(piece.purchasePrice) : "",
                        piece.purchaseDate.map(Datum.kurz) ?? "",
                        // Messlatte Nr. 37: Sicherheit von Wert und Einordnung wandert mit in den Export.

@@ -77,7 +77,7 @@ export const recipe: AnalysisRecipe = {
       note: str,
     })),
     best_channel: oneOf(...CHANNELS),
-    clarify_before_sale: arr(oneOf("protected_species", "weapon", "banned_symbol")),
+    clarify_before_sale: arr(oneOf("protected_species", "weapon", "banned_symbol", "cultural_property")),
     transport: oneOf("parcel", "freight", "pickup_only"),
     listing: obj({ title: str, description: str, keywords: arr(str) }),
     search_query: str,
@@ -114,7 +114,7 @@ ${PRICE_RULES}
 Selling:
 - channels: exactly one entry for each of ${CHANNELS.join(", ")}. kleinanzeigen = local private sale with pickup, the main place for furniture in Germany; ebay = good for small pieces that can be shipped and for sought-after design; auction = design or art auction house, only worthwhile for proven designer pieces or antiques of high value (seller commission is charged, the app deducts it); dealer = immediate sale to a vintage dealer or buyer, fast but low. sell_days for the typical price. note: one short sentence why it fits or not.
 - best_channel: where this piece most likely sells best for a private person.
-- clarify_before_sale: list every group the object (or a visible part, inlay, mark or symbol) plausibly belongs to: "protected_species" (real ivory, tortoiseshell, rhino horn, walrus or narwhal tusk, protected furs, taxidermy, Brazilian rosewood), "weapon" (real firearms, edged weapons, ammunition, including antique or decorative ones; not a mere depiction or a toy), "banned_symbol" (symbols of banned organisations, e.g. Nazi swastika or SS runes). A mere colour such as "ivory-coloured" does not count. Empty list if none applies.
+- clarify_before_sale: list every group the object (or a visible part, inlay, mark or symbol) plausibly belongs to: "protected_species" (real ivory, tortoiseshell, rhino horn, walrus or narwhal tusk, sperm whale tooth, red coral, turtle shell, furs of protected cats or seals, crocodile or snake leather, taxidermy, Brazilian rosewood), "weapon" (real firearms, edged weapons, ammunition and empty shell cases, including antique, engraved or decorative ones; not a mere depiction or a toy), "banned_symbol" (symbols of banned organisations, e.g. Nazi swastika or SS runes, also Nazi-era medals), "cultural_property" (possible excavation finds and old cultural property: ancient coins, oil lamps, fibulae, amphorae, shabtis, archaeological objects, old icons). A mere colour such as "ivory-coloured", a clear imitation, or a modern object in an antique style does not count. Empty list if none applies.
 - If clarify_before_sale is not empty: leave listing.title and listing.description empty, listing.keywords an empty list and every channels note empty, and give no selling advice in any other field. Never state or imply that owning or selling it is allowed or forbidden, and do not cite laws, cut-off dates or exemptions; only say that the owner should ask the responsible authority before any sale.
 - transport: "parcel" for small items, "freight" for pieces that need a freight forwarder, "pickup_only" for large pieces.
 - listing.title at most 60 characters. listing.description: 3 to 5 short honest sentences a private seller can paste: what it is, era and style, material, condition with every visible flaw, pickup or shipping. Do not write measurements or placeholders for them; the app appends the measurements the owner enters. Never invent a maker. If the maker is not proven, write "in the style of" instead of the name. listing.keywords: 3 to 6 search words.

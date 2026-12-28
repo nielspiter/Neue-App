@@ -98,7 +98,9 @@ struct PieceDetailView: View {
                                  skill: skill, goal: goal, diy: $piece.doItYourself, ownCost: piece.ownCost)
                 }
                 if piece.beispiel { BeispielHinweis(text: T("example.note.furniture")) }
-                if !klaerung.isEmpty { KlaerungBlock(arten: klaerung) }
+                if !piece.beispiel, !gefunden.isEmpty {
+                    KlaerungBlock(gefunden: gefunden, freigabe: Binding(get: { piece.klaerungRaw }, set: { piece.klaerungRaw = $0; persist() }))
+                }
                 VStack(spacing: 0) {
                     Rectangle().fill(Inv.line).frame(height: 1)
                     if !piece.beispiel { decisionRow }
@@ -123,7 +125,7 @@ struct PieceDetailView: View {
                         Button { showListing = true } label: { InvZeile(title: T("mw.detail.listing")) }.buttonStyle(.plain)
                     }
                 }
-                if Selling.needsAppraiser(analysis) { AppraiserNote() }
+                if klaerung.isEmpty, Selling.needsAppraiser(analysis) { AppraiserNote() }
                 Text(T("mw.result.disclaimer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -133,6 +135,7 @@ struct PieceDetailView: View {
     }
 
     /// Was vor einem Verkauf mit einer Behörde zu klären ist; dann gibt es keinen Anzeigentext.
+    private var gefunden: [Klaerung] { Klaerung.gefunden(piece) }
     private var klaerung: [Klaerung] { piece.beispiel ? [] : Klaerung.fuer(piece) }
 
     // MARK: Entscheidung
@@ -215,14 +218,14 @@ struct PieceDetailView: View {
         }
         let listed = piece.listedAt != nil
         let action = channel?.sellLink() != nil ? T("mw.step.list.open") : T("mw.step.list.done")
-        return RoadmapStep(id: "list", title: T("mw.step.list"), detail: T("mw.step.list.d", channel?.name ?? T("mw.channel.local")),
+        return RoadmapStep(id: "list", title: T("mw.step.list"), detail: T("mw.step.list.d", channel?.name ?? T("mw.channel.local")) + "\n\n" + T("clear.always"),
                            state: listed ? .done : piece.hasMeasurements ? .current : .upcoming,
                            actionTitle: listed ? nil : action, action: { listNow(channel) })
     }
 
     private func listNow(_ channel: SaleChannel?) {
         if let analysis = piece.effectiveAnalysis {
-            UIPasteboard.general.string = analysis.listing.title + "\n\n" + finalListing(analysis)
+            UIPasteboard.general.string = listingTitle(analysis) + "\n\n" + finalListing(analysis)
         }
         piece.listedAt = .now
         persist()
@@ -320,7 +323,12 @@ struct PieceDetailView: View {
     }
 
     private func generatedListing(_ analysis: FurnitureAppraisal) -> String {
-        Selling.listingText(analysis, measurements: piece.measurements, ownMaker: piece.ownMaker, ownNote: piece.ownNote)
+        Selling.listingText(analysis, measurements: piece.measurements, ownMaker: piece.ownMaker, ownNote: piece.ownNote, klaerung: klaerung)
+    }
+
+    /// Bei einem Hinweis schreibt die KI keinen Titel; nach dem Aufheben steht dort der Name des Stücks.
+    private func listingTitle(_ analysis: FurnitureAppraisal) -> String {
+        analysis.listing.title.isEmpty ? piece.title : analysis.listing.title
     }
 
     /// Selbst geänderter Text hat Vorrang vor dem erzeugten.
@@ -334,7 +342,8 @@ struct PieceDetailView: View {
         return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(analysis.listing.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
+                    VerkaufHinweis()
+                    Text(listingTitle(analysis)).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if editingListing {
                         TextEditor(text: $piece.listingEdited)
@@ -375,9 +384,9 @@ struct PieceDetailView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 KnopfLeiste {
-                    ShareLink(item: analysis.listing.title + "\n\n" + text) { Text(T("mw.detail.share")) }.buttonStyle(.haupt)
+                    ShareLink(item: listingTitle(analysis) + "\n\n" + text) { Text(T("mw.detail.share")) }.buttonStyle(.haupt)
                     Button(copied ? T("mw.detail.copied") : T("mw.detail.copy")) {
-                        UIPasteboard.general.string = analysis.listing.title + "\n\n" + text
+                        UIPasteboard.general.string = listingTitle(analysis) + "\n\n" + text
                         copied = true
                     }
                     .buttonStyle(.leise)
