@@ -57,6 +57,10 @@ extension BillingDocument {
         return agreed.off
     }
 
+    /// Vor dem Buchen das Zahlungsblatt öffnen: Skonto ist vereinbart oder steht nur frei in der Notiz (auch bei Rechnungen aus der
+    /// Zeit vor dem Feld). Dann ist nicht klar, wie viel kam und wann.
+    var asksBeforePaid: Bool { openSkonto != nil || (hasSkontoOnlyInNote && totals.dueCents > 0) }
+
     /// Vorschlag für den Zahltag mit Skonto: heute, nach der Frist ihr letzter Tag. Der Nutzer kann ihn ändern.
     func suggestedSkontoDay(today: Date) -> Date {
         guard let agreed = agreedSkonto else { return today }

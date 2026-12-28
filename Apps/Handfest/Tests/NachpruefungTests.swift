@@ -318,6 +318,31 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(store.nextNumber(for: .invoice, date: date(1, 5, year: 2027)), "1/27")
     }
 
+    /// „A-12-25“ → „A-12-26“ → „A-12-27“: Der Zähler wird nicht zum Jahr, nur weil er bei der Jahreszahl ankommt.
+    func testCounterReachingTheYearNumberStaysTheCounter() {
+        for (start, expected, nextYear) in [
+            ("A-12-24", ["A-12-25", "A-12-26", "A-12-27", "A-12-28"], "A-12-29"),
+            ("2612-25", ["2612-26", "2612-27", "2612-28", "2612-29"], "2612-30"),
+            ("26-25", ["26-26", "26-27", "26-28", "26-29"], "27-1"),
+            ("24/26", ["25/26", "26/26", "27/26", "28/26"], "1/27"),
+        ] {
+            let store = Cases.store()
+            var doc = Cases.document(.invoice, in: store, items: Cases.simpleItems())
+            doc.number = start
+            store.save(doc)
+            let numbers = (0..<4).map { _ in Cases.document(.invoice, in: store, items: Cases.simpleItems()).number }
+            XCTAssertEqual(numbers, expected)
+            XCTAssertNil(store.numberQuestion(date: date(12, 5)), start)
+            XCTAssertEqual(store.nextNumber(for: .invoice, date: date(1, 5, year: 2027)), nextYear)
+        }
+        func groups(_ last: String, _ earlier: [(String, Int)], year: Int) -> [Int] {
+            Numbering.yearGroups(in: last, year: year, earlier: earlier.map { (number: $0.0, year: $0.1) })
+        }
+        XCTAssertEqual(groups("A-12-27", [("A-12-25", 2026), ("A-12-26", 2026)], year: 2027), [], "auch über den Jahreswechsel")
+        XCTAssertEqual(groups("1/27", [("39/26", 2026), ("40/26", 2027)], year: 2027), [1], "neues Jahr, die letzte alte Nummer am 2. Januar")
+        XCTAssertEqual(groups("1/27", [("1/26", 2026)], year: 2027), [1], "eine Rechnung im Jahr")
+    }
+
     func testAmbiguousNumberIsAskedOnceAndNeverRepeats() throws {
         for (group, expected, nextYear) in [(0, "26/27", "27/1"), (1, "27/26", "1/27")] {
             let store = Cases.store()

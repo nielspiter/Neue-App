@@ -223,11 +223,10 @@ struct DocumentEditorView: View {
 
     /// Der beste Moment: Die Seite „… hat bezahlt.“ legt sich darüber.
     private func markPaid(_ value: BillingDocument) {
-        if value.openSkonto != nil {
+        guard store.markPaidIfClear(value.id) else {
             payingID = value.id
             return
         }
-        store.markPaid(value.id)
         reload()
         navigator.celebrate(value.id, in: store)
     }
@@ -729,7 +728,7 @@ struct PaymentsView: View {
                 if doc.sentAt != nil, doc.totals.dueCents > 0, doc.totals.grossCents > 0 {
                     Button(T("pay.add"), systemImage: "eurosign.circle") { showPayment = true }
                     Button(T("pay.full"), systemImage: "checkmark.circle") {
-                        if doc.openSkonto != nil { showPayment = true } else { doc.settle(withSkonto: false, on: .now) }
+                        if doc.asksBeforePaid { showPayment = true } else { doc.settle(withSkonto: false, on: .now) }
                     }
                 }
             } footer: {

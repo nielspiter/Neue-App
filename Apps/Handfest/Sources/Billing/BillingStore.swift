@@ -303,7 +303,7 @@ final class BillingStore {
         let key: String
         let last: String
         let lastYear: Int
-        /// Wo das Jahr steht; mehrere Stellen = nicht zu unterscheiden, der Nutzer entscheidet.
+        /// Wo das Jahr steht; mehrere Stellen = nicht zu unterscheiden, der Nutzer entscheidet; leer = kein Jahr.
         let yearGroups: [Int]
     }
 
@@ -320,7 +320,8 @@ final class BillingStore {
     }
 
     private func nextNumber(_ own: OwnFormat, year: Int, yearGroup: Int?) -> String? {
-        Numbering.next(after: own.last, lastYear: own.lastYear, year: year, existing: takenNumbers, yearGroup: yearGroup)
+        Numbering.next(after: own.last, lastYear: own.lastYear, year: year, existing: takenNumbers, yearGroup: yearGroup,
+                       hasYear: !own.yearGroups.isEmpty)
     }
 
     /// „26/26“: Welche Zahl das Jahr ist, lässt sich nicht erkennen. Die App fragt einmal und merkt sich die Antwort.
@@ -706,6 +707,13 @@ final class BillingStore {
         guard var doc = document(id), doc.totals.dueCents > 0 else { return }
         doc.settle(withSkonto: withSkonto, on: date)
         setPayments(doc.payments, of: id)
+    }
+
+    /// „Als bezahlt markieren“ mit einem Tipp: bucht nur, wenn Betrag und Tag eindeutig sind. `false` heißt: das Zahlungsblatt öffnen.
+    func markPaidIfClear(_ id: UUID, date: Date = .now) -> Bool {
+        guard document(id)?.asksBeforePaid != true else { return false }
+        markPaid(id, date: date)
+        return true
     }
 
     // MARK: Kunden, Artikel, Firma

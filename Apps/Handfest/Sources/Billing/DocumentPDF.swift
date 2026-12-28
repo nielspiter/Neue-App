@@ -116,7 +116,7 @@ enum DocumentPDF {
     private static var isGerman: Bool { LanguageSettings.shared.effectiveCode == "de" }
 
     /// Nur die Sprache, ohne Land: Auf einem deutschen iPhone („fr_DE“) stünde sonst auch auf dem französischen Blatt „1.204,97“.
-    private static var numberLocale: Locale { Locale(identifier: LanguageSettings.shared.effectiveCode) }
+    static var numberLocale: Locale { Locale(identifier: LanguageSettings.shared.effectiveCode) }
 
     static func money(_ cents: Int) -> String {
         guard !isGerman else { return Money.germanText(cents) }

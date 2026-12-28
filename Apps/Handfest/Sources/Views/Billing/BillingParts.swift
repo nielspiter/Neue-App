@@ -93,15 +93,16 @@ struct PaidMoment: Identifiable, Hashable {
 }
 
 extension Int {
-    /// Betrag in Cent als Euro-Text der Gerätesprache, z. B. „1.234,50 €“.
-    var euro: String { (Decimal(self) / 100).formatted(.currency(code: "EUR").locale(LanguageSettings.shared.locale)).plainSpaces }
+    /// Betrag in Cent wie auf dem Blatt, z. B. „1.234,50 €“, bricht vor dem € nicht um. Es zählt nur die Sprache der App: Mit dem Land des
+    /// iPhones (deutsche App, Region USA) schriebe iOS „1,234.50 €“, die Rechnung daneben aber „1.234,50 €“.
+    var euro: String { DocumentPDF.money(self) + "\u{00A0}€" }
 
-    /// Betrag in einem Satz der App: Zahlen der gewählten Sprache, vor dem € wie auf dem Blatt ein gewöhnliches Leerzeichen.
-    var euroInText: String { euro.replacingOccurrences(of: "\u{00A0}€", with: " €") }
+    /// Betrag in einem Satz der App: genau wie auf dem Blatt, vor dem € ein gewöhnliches Leerzeichen.
+    var euroInText: String { DocumentPDF.euro(self) }
 
     /// Runder Betrag ohne Nachkommastellen, z. B. „500 €“.
     var wholeEuro: String {
-        (Decimal(self) / 100).formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(LanguageSettings.shared.locale)).plainSpaces
+        (Decimal(self) / 100).formatted(.number.precision(.fractionLength(0)).locale(DocumentPDF.numberLocale)).plainSpaces + "\u{00A0}€"
     }
 }
 

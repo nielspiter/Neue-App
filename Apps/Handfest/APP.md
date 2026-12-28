@@ -51,19 +51,20 @@ Bildmotiv: ein Maßband, auf dem ein Strich genau eine Einheit ist: senkrecht ei
 ## Besonderheiten
 - Keine Zusage „GoBD-konform“ oder „erfüllt die E-Rechnungspflicht“ (Frage an den Inhaber offen). Die App sagt nur, was sie
   erzeugt (XRechnung nach EN 16931) und dass die Prüfliste beim Ausfüllen hilft.
+- Beträge schreibt die App überall wie das Blatt, nach ihrer Sprache und nicht nach dem Land des iPhones.
 - Beträge rechnet die App in Cent (keine Rundungsfehler), Steuer je Satz, Nummernkreis RE-/AN-JAHR-NNN ohne Neuvergabe; wer
   ein eigenes Format einträgt („2026/17“), bekommt es weitergezählt.
 - Skonto (nur Rechnungen): eigenes Feld bei den Angaben (Prozent, Tage), als Satz im PDF und als `#SKONTO#TAGE=…#PROZENT=…#` in der XRechnung.
   Gerechnet vom noch offenen Betrag; die Rechnung selbst ändert sich nicht. Steht Skonto nur in der Notiz, weist „Senden“ darauf hin.
 - Skonto beim Zahlungseingang (`SkontoPayment.swift`): War Skonto vereinbart, fragen „Als bezahlt markieren“ und „Zahlung erfassen“ immer,
   auch nach der Frist: voller Betrag, mit Skonto oder anderer Betrag, mit dem Zahltag (Vorschlag mit Skonto: heute, nach der Frist ihr
-  letzter Tag). Bei anderem Betrag folgt „Als Skonto anerkennen“ oder „Rest bleibt offen“ (nur bis zu einem Zehntel der Rechnung, mehr ist eine Teilzahlung). Ein offener Rest lässt sich unter „Zahlungen“
+  letzter Tag). Steht Skonto nur in der Notiz, öffnet sich statt der Buchung das Zahlungsblatt mit Betrag und Tag. Bei anderem Betrag folgt „Als Skonto anerkennen“ oder „Rest bleibt offen“ (nur bis zu einem Zehntel der Rechnung, mehr ist eine Teilzahlung). Ein offener Rest lässt sich unter „Zahlungen“
   nachträglich anerkennen; wird eine Zahlung gelöscht, verfällt der Abzug. Er hängt an der Zahlung und steht getrennt je Steuersatz
   (Netto und Steuer) in Übersicht und CSV; PDF und XRechnung der gestellten Rechnung bleiben unverändert. Eine Schlussrechnung zieht
   einen mit Skonto bezahlten Abschlag weiter mit dem gestellten Betrag ab; stornierte Rechnungen zählen keinen Skonto.
 - Zahltag: unter „Zahlungen“ jederzeit änderbar. Die Übersicht zählt nach Zahltag, die CSV nach Rechnungsdatum; beides steht dabei.
 - Eigene Nummern („27/26“ oder „26/27“): Welche Zahl das Jahr ist, sagen die früheren Nummern im selben Format. Lässt es sich nicht
-  erkennen („26/26“ als erste), fragt die App einmal und merkt sich die Antwort (`numberYearGroups`). Eine Nummer entsteht nie doppelt.
+  erkennen („26/26“ als erste), fragt die App einmal und merkt sich die Antwort (`numberYearGroups`). Lief der Zähler schon an dieser Stelle („A-12-25“, „A-12-26“), ist sie kein Jahr. Eine Nummer entsteht nie doppelt.
 - Leistung: ein Tag, ein Zeitraum oder beim Abschlag „noch nicht erbracht“; dann erfindet die App kein Datum.
 - Alter Entwurf: Vor dem Senden fragt die App, ob das Datum auf heute gesetzt wird; die Frist rückt gleich lang mit.
 - Ein Angebot mit gesendetem Abschlag lässt sich nicht löschen, bis der Abschlag storniert ist.

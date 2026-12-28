@@ -263,21 +263,20 @@ struct InvoiceListView: View {
         }
         if store.invoiceGroup(of: doc).countsAsOpen, store.rights(for: doc).pay {
             Button(T("pay.full"), systemImage: "checkmark.circle") {
-                // War Skonto vereinbart, ist nicht klar, wie viel kam und wann: erst fragen.
-                if doc.openSkonto != nil {
+                // Bei Skonto ist nicht klar, wie viel kam und wann: erst fragen.
+                guard store.markPaidIfClear(doc.id) else {
                     payingID = doc.id
                     return
                 }
-                store.markPaid(doc.id)
                 navigator.celebrate(doc.id, in: store)
             }
             Button(T("pay.add"), systemImage: "eurosign.circle") { askPayment(doc) }
         }
     }
 
-    /// Mit vereinbartem Skonto gleich das Blatt: Es fragt nach Betrag und Zahltag zusammen.
+    /// Mit Skonto gleich das Blatt: Es fragt nach Betrag und Zahltag zusammen.
     private func askPayment(_ doc: BillingDocument) {
-        if doc.openSkonto != nil { payingID = doc.id } else { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
+        if doc.asksBeforePaid { payingID = doc.id } else { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
     }
 
     private func overdueText(_ doc: BillingDocument) -> String {

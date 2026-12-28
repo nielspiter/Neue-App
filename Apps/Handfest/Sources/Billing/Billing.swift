@@ -547,13 +547,13 @@ enum Numbering {
     }
 
     /// Zählt das eigene Format des Betriebs weiter: „2026/17“ → „2026/18“, im neuen Jahr „2027/1“. `lastYear` ist das Jahr des
-    /// Dokuments mit der Nummer `last`, `yearGroup` die Stelle der Zahl, die das Jahr ist (sonst die erste mögliche).
-    /// `nil`, wenn sich darin nichts zählen lässt.
-    static func next(after last: String, lastYear: Int, year: Int, existing: [String], yearGroup: Int? = nil) -> String? {
+    /// Dokuments mit der Nummer `last`, `yearGroup` die Stelle der Zahl, die das Jahr ist (sonst die erste mögliche);
+    /// mit `hasYear: false` steht darin kein Jahr. `nil`, wenn sich darin nichts zählen lässt.
+    static func next(after last: String, lastYear: Int, year: Int, existing: [String], yearGroup: Int? = nil, hasYear: Bool = true) -> String? {
         let last = last.trimmingCharacters(in: .whitespacesAndNewlines)
         let groups = digitGroups(in: last)
         guard !groups.isEmpty else { return nil }
-        let possible = possibleYears(in: last, year: lastYear)
+        let possible = hasYear ? possibleYears(in: last, year: lastYear) : []
         let yearGroup = yearGroup.flatMap { possible.contains($0) ? $0 : nil } ?? possible.first
         let long = yearGroup.flatMap { last[groups[$0]].count == 4 ? $0 : nil }
         // Wer im Dezember schon „2027/1“ schreibt, bleibt im selben Jahr dabei.
@@ -596,10 +596,10 @@ enum Numbering {
     }
 
     /// Wo in `number` das Jahr steht. Kommen mehrere Zahlen in Frage („26/26“), entscheiden die früheren Nummern im selben
-    /// Format, die jüngste zuerst: Nach „25/26“ steht das Jahr hinten. Mehrere Stellen heißt: nicht zu unterscheiden.
+    /// Format, die jüngste zuerst: Nach „25/26“ steht das Jahr hinten. Mehrere Stellen heißt: nicht zu unterscheiden, keine: Es steht kein Jahr darin.
     static func yearGroups(in number: String, year: Int, earlier: [(number: String, year: Int)]) -> [Int] {
         let number = number.trimmingCharacters(in: .whitespacesAndNewlines)
-        let possible = possibleYears(in: number, year: year)
+        let possible = possibleYears(in: number, year: year).filter { !isCounter($0, in: number, earlier: earlier) }
         guard possible.count > 1 else { return possible }
         let format = shape(number)
         for old in earlier.reversed() where shape(old.number) == format {
@@ -607,6 +607,24 @@ enum Numbering {
             if same.count == 1 { return same }
         }
         return possible
+    }
+
+    /// „A-12-25“, „A-12-26“: Lief an dieser Stelle schon der Zähler hoch, während alles andere gleich blieb, ist die 26 kein Jahr.
+    /// Geprüft wird nur diese eine Reihe rückwärts; „40/25“ vor „1/26“ gehört nicht dazu, dort begann ein neues Jahr.
+    private static func isCounter(_ place: Int, in number: String, earlier: [(number: String, year: Int)]) -> Bool {
+        func values(_ text: String) -> [Int?] { digitGroups(in: text).map { Int(text[$0]) } }
+        let format = shape(number)
+        var row = values(number)
+        for old in earlier.reversed() where shape(old.number) == format {
+            let text = old.number.trimmingCharacters(in: .whitespacesAndNewlines), before = values(text)
+            guard let value = before[place], let next = row[place], value < next,
+                  before.indices.allSatisfy({ $0 == place || before[$0] == row[$0] }) else { return false }
+            let digits = text[digitGroups(in: text)[place]].count
+            let isYear = digits == 4 ? abs(value - old.year) <= 1 : digits == 2 && value == old.year % 100
+            if !isYear { return true }
+            row = before
+        }
+        return false
     }
 
     /// Das Format ohne die Zahlen selbst: „26/017“ → „#/#“.

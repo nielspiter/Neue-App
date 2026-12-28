@@ -97,6 +97,34 @@ final class SkontoZahlungTests: XCTestCase {
         XCTAssertNil(try XCTUnwrap(store.document(sent(store, skonto: nil))).openSkonto, "ohne Vereinbarung keine Frage")
     }
 
+    /// Skonto nur frei in der Notiz, auch aus der Zeit vor dem Feld: Ein Tipp bucht nicht, es öffnet sich das Zahlungsblatt.
+    func testSkontoInTheNoteIsNotBookedAtOnce() throws {
+        let store = Cases.store()
+        func noted(_ note: String) -> UUID {
+            var doc = store.draft(.invoice, date: date(12, 1))
+            doc.customer = Cases.customer()
+            doc.items = Cases.simpleItems()
+            doc.note = note
+            store.save(doc)
+            store.markSent(doc.id, date: date(12, 1))
+            return doc.id
+        }
+        let id = noted("Bei Zahlung in 10 Tagen 2 % Skonto.")
+        XCTAssertFalse(store.markPaidIfClear(id, date: date(12, 8)), "erst fragen")
+        XCTAssertEqual(store.document(id)?.payments, [])
+        store.addPayment(Payment(date: date(12, 8), amountCents: 20_992), to: id)
+        XCTAssertFalse(store.markPaidIfClear(id, date: date(12, 9)), "auch der Rest wird nicht still gebucht")
+        XCTAssertEqual(store.document(id)?.paidCents, 20_992)
+        store.addPayment(Payment(date: date(12, 9), amountCents: 428), to: id)
+        XCTAssertEqual(store.document(id)?.asksBeforePaid, false, "nichts mehr offen")
+        XCTAssertFalse(store.markPaidIfClear(sent(store), date: date(12, 8)), "vereinbartes Skonto fragt wie bisher")
+        for note in ["", "Zahlbar ohne Skonto."] {
+            let plain = noted(note)
+            XCTAssertTrue(store.markPaidIfClear(plain, date: date(12, 8)), note)
+            XCTAssertEqual(store.document(plain)?.totals.dueCents, 0)
+        }
+    }
+
     /// Der stehen gebliebene Rest wird nie still als Geld gebucht.
     func testARemainingRestIsAskedToo() throws {
         let store = Cases.store()

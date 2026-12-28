@@ -588,6 +588,21 @@ final class BlattTests: XCTestCase {
         }
     }
 
+    /// Beträge in der App stehen da wie auf dem Blatt, gleich welches Land am iPhone eingestellt ist (Prüf-Mac: USA).
+    func testAmountsInTheAppReadLikeTheSheet() {
+        XCTAssertEqual(120_497.euro, "1.204,97\u{00A0}€")
+        XCTAssertEqual((-5_400).euro, "-54,00\u{00A0}€")
+        XCTAssertEqual(120_400.wholeEuro, "1.204\u{00A0}€")
+        XCTAssertEqual(83_825.euroInText, "838,25 €")
+        for choice in AppLanguageChoice.allCases {
+            LanguageSettings.shared.select(choice)
+            for cents in [0, 5, 83_825, 120_497, -5_400, 123_456_789] {
+                XCTAssertEqual(cents.euroInText, DocumentPDF.euro(cents), choice.rawValue)
+                XCTAssertEqual(cents.euro, DocumentPDF.money(cents) + "\u{00A0}€", choice.rawValue)
+            }
+        }
+    }
+
     func testExcerptSumsUpLongLists() {
         var doc = BillingDocument(kind: .invoice, number: "RE-1", issueDate: today)
         doc.items = (1...60).map { LineItem(title: "Leistung Nr. \($0)", unitPriceCents: 1_000) }
