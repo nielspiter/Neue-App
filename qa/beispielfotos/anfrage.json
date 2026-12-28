@@ -257,5 +257,183 @@
    "name": "demo-ring2",
    "search": "wedding ring unsplash"
   }
+ ],
+ "Wortfang": [
+  {
+   "name": "w1-wohnzimmer",
+   "search": "living room sofa lamp plant haslicense:unrestricted"
+  },
+  {
+   "name": "w1-wohnzimmer-b",
+   "search": "living room interior unsplash"
+  },
+  {
+   "name": "w1-schlafzimmer",
+   "search": "bedroom bed pillow nightstand lamp incategory:CC-Zero"
+  },
+  {
+   "name": "w1-badezimmer",
+   "search": "bathroom sink mirror bathtub toilet haslicense:unrestricted"
+  },
+  {
+   "name": "w1-schreibtisch",
+   "search": "desk laptop keyboard notebook pen unsplash"
+  },
+  {
+   "name": "w1-schreibtisch-b",
+   "search": "office desk computer monitor chair incategory:CC-Zero"
+  },
+  {
+   "name": "w1-obst",
+   "search": "fruit bowl banana orange grapes haslicense:unrestricted"
+  },
+  {
+   "name": "w1-gemuese",
+   "search": "vegetables tomatoes carrots peppers onions haslicense:unrestricted"
+  },
+  {
+   "name": "w1-kochen",
+   "search": "cutting board knife garlic onion tomato unsplash"
+  },
+  {
+   "name": "w1-backen",
+   "search": "baking flour eggs rolling pin dough haslicense:unrestricted"
+  },
+  {
+   "name": "w1-garten",
+   "search": "gardening tools watering can shovel flowers haslicense:unrestricted"
+  },
+  {
+   "name": "w1-werkzeug",
+   "search": "hammer screwdriver pliers tools haslicense:unrestricted"
+  },
+  {
+   "name": "w1-strand",
+   "search": "beach umbrella chairs sea sand unsplash"
+  },
+  {
+   "name": "w1-strand-b",
+   "search": "beach chair parasol sea incategory:CC-Zero"
+  },
+  {
+   "name": "w1-berge",
+   "search": "mountain lake forest clouds reflection unsplash"
+  },
+  {
+   "name": "w1-wald",
+   "search": "mushroom moss forest leaves incategory:CC-Zero"
+  },
+  {
+   "name": "w1-bauernhof",
+   "search": "farm barn cow fence meadow haslicense:unrestricted"
+  },
+  {
+   "name": "w1-hafen",
+   "search": "harbour fishing boat rope pier incategory:CC-Zero"
+  },
+  {
+   "name": "w1-flughafen",
+   "search": "airport airplane tarmac terminal haslicense:unrestricted"
+  },
+  {
+   "name": "w1-auto",
+   "search": "car interior steering wheel dashboard unsplash"
+  },
+  {
+   "name": "w1-fahrrad",
+   "search": "bicycle basket leaning wall unsplash"
+  },
+  {
+   "name": "w1-spielzeug",
+   "search": "toys teddy bear blocks ball haslicense:unrestricted"
+  },
+  {
+   "name": "w1-musik",
+   "search": "guitar piano drums music room unsplash"
+  },
+  {
+   "name": "w1-klassenzimmer",
+   "search": "classroom chairs desks blackboard haslicense:unrestricted"
+  },
+  {
+   "name": "w1-bibliothek",
+   "search": "library bookshelves ladder reading incategory:CC-Zero"
+  },
+  {
+   "name": "w1-waesche",
+   "search": "laundry room washing machine basket haslicense:unrestricted"
+  },
+  {
+   "name": "w1-park",
+   "search": "park bench trees path lamp unsplash"
+  },
+  {
+   "name": "w1-camping",
+   "search": "camping tent campfire unsplash"
+  },
+  {
+   "name": "w1-winter",
+   "search": "snow cabin winter trees house incategory:CC-Zero"
+  },
+  {
+   "name": "w1-reisegepaeck",
+   "search": "travel flat lay camera map passport sunglasses unsplash"
+  },
+  {
+   "name": "w1-reisegepaeck-b",
+   "search": "backpack hiking boots camera map gear haslicense:unrestricted"
+  },
+  {
+   "name": "w1-altstadt",
+   "search": "old town river bridge church tower haslicense:unrestricted"
+  },
+  {
+   "name": "w1-naehen",
+   "search": "sewing scissors thread needle buttons haslicense:unrestricted"
+  },
+  {
+   "name": "w1-malen",
+   "search": "paint brushes pencils paper watercolor unsplash"
+  },
+  {
+   "name": "w1-tisch",
+   "search": "table setting fork knife napkin candle unsplash"
+  },
+  {
+   "name": "w1-kamin",
+   "search": "fireplace living room armchair haslicense:unrestricted"
+  },
+  {
+   "name": "w1-kosmetik",
+   "search": "makeup lipstick brush perfume flat lay unsplash"
+  },
+  {
+   "name": "w1-accessoires",
+   "search": "watch belt wallet sunglasses flat lay unsplash"
+  },
+  {
+   "name": "w1-baustelle",
+   "search": "construction site crane worker helmet haslicense:unrestricted"
+  },
+  {
+   "name": "w1-picknick",
+   "search": "picnic blanket basket food haslicense:unrestricted"
+  },
+  {
+   "name": "w1-spielplatz",
+   "search": "playground slide swing haslicense:unrestricted"
+  },
+  {
+   "name": "w1-balkon",
+   "search": "terrace garden table chairs flower pots haslicense:unrestricted"
+  },
+  {
+   "name": "w1-fruehstueck",
+   "search": "breakfast table eggs jam juice bread haslicense:unrestricted"
+  },
+  {
+   "name": "w1-katze",
+   "search": "cat window sill curtain plant unsplash"
+  }
  ]
 }
