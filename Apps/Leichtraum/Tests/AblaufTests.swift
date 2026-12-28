@@ -144,7 +144,8 @@ final class AblaufTests: XCTestCase {
         let before = AppRecipe.alwaysKeep
         defer { AppRecipe.alwaysKeep = before }
         AppRecipe.alwaysKeep = []
-        let space = Space(plan: try Fixture.demo("DemoPlan", "de"), photo: nil)
+        // In der Sprache der App: Fremde Wörter kennt ihre Harmlos-Liste nicht.
+        let space = Space(plan: try Fixture.demo("DemoPlan", AppText.language), photo: nil)
         let box = try XCTUnwrap(space.items.first { $0.suggestion == .trash })
         space.decide(box.id, .keep)
         XCTAssertEqual(AppRecipe.alwaysKeep, [box.name])
@@ -175,7 +176,7 @@ final class AblaufTests: XCTestCase {
 
     /// Viele zufällige Schritte an einem Raum: Es gilt immer, was der Bildschirm behauptet.
     func testRandomStepsKeepTheRoomHonest() throws {
-        for seed in 1...120 {
+        for seed in 1...Dice.rounds(120) {
             var dice = Dice(seed)
             let space = try room([PlanTask(title: "1", zone: "A"), PlanTask(title: "2", zone: "B")])
             for step in 0..<40 {

@@ -116,7 +116,7 @@ test("declutter: the AI writes in all eight languages of the app", () => {
 // Dieselben Listen prüft der App-Test `VorsichtTests`: So geht alles Harmlose durch Vermittler und App.
 const list = (name: string) => JSON.parse(readFileSync(new URL(`../../Apps/Leichtraum/Tests/${name}.json`, import.meta.url), "utf8"));
 const guard = (over: Record<string, unknown>) => (recipe.finalize!(answer({ items: [{ ...item("X", "trash", "none"), ...over }] }), {}) as any).items[0];
-const GROUPS = ["gas", "battery", "paint", "chemical", "medicine", "electronics", "lamp", "flammable", "none", "unsure"];
+const GROUPS = ["gas", "battery", "paint", "chemical", "medicine", "electronics", "lamp", "flammable", "ammunition", "none", "unsure"];
 
 test("declutter: every item and task carries one fixed danger group", () => {
   const props = (recipe.schema as any).properties;
@@ -144,20 +144,23 @@ test("declutter: ordinary things in eight languages keep their suggestion", () =
 test("declutter: a reported danger group is never taken back", () => {
   const names: string[] = [...list("HarmlosBeispiele").rows.flat(), ...list("GefahrBeispiele").rows.flatMap((row: string[]) => row.slice(1))];
   names.forEach((name, index) => {
-    const hazard = GROUPS.filter((g) => g !== "none")[index % 9];
+    const hazard = GROUPS.filter((g) => g !== "none" && g !== "unsure")[index % 9];
     for (const suggestion of ["trash", "donate", "sell"]) {
       const out = guard({ name, suggestion, hazard });
       assert.notEqual(out.hazard, "none", name);
       assert.notEqual(out.suggestion, "trash", name);
       if (!["electronics", "lamp"].includes(out.hazard)) assert.equal(out.suggestion, "keep", name);
-      if (!["unsure", "electronics", "lamp"].includes(hazard)) assert.equal(out.hazard, hazard, name);
+      if (!["electronics", "lamp"].includes(hazard)) assert.equal(out.hazard, hazard, name);
     }
   });
 });
 
 test("declutter: unknown groups count as unsure, a missing field stays missing", () => {
-  assert.deepEqual([guard({ hazard: "explosive" }).hazard, guard({ hazard: "explosive" }).suggestion], ["unsure", "keep"]);
-  assert.deepEqual([guard({ hazard: "unsure", suggestion: "donate" }).suggestion, guard({ hazard: "unsure", suggestion: "donate" }).reason], ["keep", ""]);
+  assert.equal(guard({ hazard: "explosive" }).hazard, "unsure");
+  // Den Vorschlag behält „unsure“ hier; ob er stehen bleibt, entscheidet die Harmlos-Liste der App (`testOldAndUnknownAnswersStaySafe`).
+  assert.deepEqual([guard({ hazard: "unsure", suggestion: "donate" }).hazard, guard({ hazard: "unsure", suggestion: "donate" }).suggestion], ["unsure", "donate"]);
+  assert.deepEqual([guard({ name: "Gasflasche", hazard: "unsure" }).hazard, guard({ name: "Gasflasche", hazard: "unsure" }).suggestion], ["gas", "keep"]);
+  assert.equal(guard({ name: "Munition", hazard: "none" }).hazard, "ammunition");
   // Die App fragt bei einer Antwort ohne das Feld selbst nach; der Vermittler erfindet kein „none“.
   assert.equal("hazard" in guard({ name: "Graues Ding" }), false);
   const tasks = (recipe.finalize!(answer({ tasks: [{ title: "A", hazard: "bombe" }, { title: "B", hazard: "gas" }, { title: "C" }] }), {}) as any).tasks;

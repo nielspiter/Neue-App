@@ -51,7 +51,7 @@ beschriftet (`BILDNACHWEISE.md`). Wer sie tauscht, misst die Lagen in `DemoPlan`
 `Welcome.swift` neu.
 
 ## Offene Punkte
-- Vermittler `declutter` Fassung 4 veröffentlichen, **bevor** ein neuer Bau hochgeladen wird (Vergleich mit zwei Fotos, feste Gefahrgruppe je Ding, acht Sprachen). Danach Lage der Zonen, die Gefahrgruppen (auch Gas, Feuerzeug, Medikament) und den Vergleich an 20 echten Fotos prüfen.
+- Vermittler `declutter` Fassung 5 veröffentlichen, **bevor** ein neuer Bau hochgeladen wird (Vergleich mit zwei Fotos, feste Gefahrgruppe je Ding, acht Sprachen). Danach Lage der Zonen, die Gefahrgruppen (auch Gas, Feuerzeug, Medikament) und den Vergleich an 20 echten Fotos prüfen.
 - Store-Texte, App-Texte und Hilfeseiten in FR, ES, IT, PT, NL und PL von Muttersprachlern gegenlesen lassen (`docs/store-texte-sprachen.md`).
 - Quellen der Vorsicht-Sätze im Original nachlesen (bisher nur Suchauszüge, siehe unten).
 - Name, Anschrift und Support-E-Mail in `docs/leichtraum/privacy.html` und `support.html` (Niels).
@@ -90,15 +90,26 @@ es nicht; `always_keep` lenkt nur die Vorschläge Richtung „behalten“. Noch 
 Zwei Seiten prüfen, die vorsichtigere gilt, keine hebt die Warnung der anderen auf:
 
 1. Die KI meldet je Ding und Aufgabe eine feste Gefahrgruppe (`hazard`): Gas/Druckbehälter, Batterie, Farbe/Lösemittel, Chemie, Medikament, Elektro,
-   Leuchtmittel, Brennbares, keine, unsicher. Ein unbekannter Wert zählt als „unsicher“. Fehlt das Feld (alte Antwort) und kennt auch das iPhone das Ding nicht,
-   wird aus „Entsorgen“ oder „Spenden“ der Satz zum Nachfragen.
+   Leuchtmittel, Brennbares, Munition, keine, unsicher. Ein unbekannter Wert zählt als „unsicher“. „Keine“ entwarnt nicht (siehe 3).
 2. Das iPhone prüft den Namen selbst (`Sources/Care.swift`, Wortlisten je Sprache in `Resources/Care.json`): ganze Wörter und ihr Zusammenhang
    („Pile di riviste“ ist ein Stapel, „Pile scariche“ sind Batterien). Der Vermittler fängt nur die klarsten Fälle.
+3. „Entsorgen“ und „Spenden“ bleiben nur stehen, wenn das Ding außerdem in der festen Harmlos-Liste steht (`harmless` in `Care.json`: Kleidung, Bücher, Papier,
+   Geschirr, Spielzeug, Möbel, Textilien, Deko, Handwerkzeug). Es zählt das Hauptwort („Boot wax“ ist Wachs), Behälter zählen nur, wenn sie klar leer oder für
+   Essen und Trinken sind. Sonst steht der Satz zum Nachfragen da. Steht das Ding in der Liste, behält es den Vorschlag auch bei „unsicher“.
+   „Behalten“ und „Verkaufen“ bekommen bei unbekannten Dingen keinen Satz.
 
-Messung am 28.12. (Listen vor der Änderung geschrieben, allein die Wortliste, KI meldet „keine“): 100 gefährliche Dinge in acht Sprachen vorher 444 von 800
-erkannt, 150 harmlose vorher 24 von 1200 falsch gewarnt; nachher 800 und 0, weil die Wortliste daran ergänzt wurde. Aussagekräftiger ist die zweite Probe,
-geschrieben nach der ersten Ergänzung und vor ihrer Messung: 59 von 80 gefährlichen erkannt, 4 von 80 harmlosen falsch eingeordnet (danach ergänzt).
-Neue Wörter wird die Liste also immer wieder nicht kennen; dafür ist die Meldung der KI da, und die ist noch nicht an echten Fotos geprüft.
+Messung am 28.12., Wortlisten allein, die KI meldet „keine“, acht Sprachen. Jede Probe wurde vor ihrer ersten Messung geschrieben, danach wurden die Listen ergänzt;
+nur die erste Messung sagt etwas über neue Wörter aus. „Ohne Hinweis“ = gefährlich oder unklar, aber kein Satz; „unnötig“ = harmlos, aber ein Satz.
+
+| Probe | ohne Hinweis, zuerst | unnötig, zuerst | nach dem Ergänzen |
+| --- | --- | --- | --- |
+| Dritte (104 / 152; Stand davor: 99 von 104 ohne Hinweis) | 0 von 104 | 2 von 152 (Wortliste in Kenntnis der Probe geschrieben) | 0 und 1 |
+| Vierte (104 / 152) | 0 von 104 | 58 von 152 | 0 und 1 |
+| Fünfte (96 / 152) | 7 von 96 | 16 von 152 | 0 und 3 |
+| Sechste (96, nur Gefährliches mit harmlosem Wort im Namen) | 14 von 96 | – | 0 |
+
+Das Ziel (0 ohne Hinweis, höchstens 5 von 100 unnötig) ist bei neuen Wörtern also nicht belegt, nur bei den eingetragenen. Die Meldung der KI kommt als zweite Seite
+dazu und ist noch nicht an echten Fotos geprüft.
 
 Genannt wird je Land nur, was belegt ist; sonst „Frag bei der örtlichen Sammelstelle“. **Alle Quellen: nur Suchauszug**, die Seiten selbst
 ließen sich in der Arbeitsumgebung nicht öffnen.
@@ -113,5 +124,5 @@ ließen sich in der Arbeitsumgebung nicht öffnen.
 | Geräte: Wertstoffhof, große Elektro-Geschäfte | DE | verbraucherzentrale.de |
 | Geräte, Farben: örtliche Sammelstelle fragen | alle übrigen, Farben überall | je Ort verschieden |
 | Gas, Spraydosen, Feuerzeuge, Brennbares, Unklares: beim Wertstoffhof fragen | überall gleich | je Ort verschieden, deshalb nur „frag nach“ |
-| Munition: liegen lassen, Polizei anrufen | überall gleich | DE: anwalt.de, anwalt-suchservice.de, helpster.de (nur zweite Hand); andere Länder nicht belegt |
+| Munition (eigener Satz): liegen lassen, Polizei anrufen; FR auch Gendarmerie, ES auch Guardia Civil | überall gleich | DE: anwalt.de, anwalt-suchservice.de, helpster.de (nur zweite Hand); CH: Armee; GB: Polizei Northamptonshire, Dorset; FR: Präfekturen; ES: Guardia Civil (062); AT, IT, PT, NL, PL, US nicht belegt |
 | Datenträger, Papiere, Fremdes, Erinnerungen | überall gleich | keine Rechtsaussage |

@@ -319,7 +319,8 @@
 "care.battery.local" = "Pile e batterie scariche: chiedi al punto di raccolta locale dove portarle.";
 "care.electronics.shop" = "Il centro di raccolta prende gli apparecchi rotti. I grandi negozi di elettronica prendono anche quelli piccoli.";
 "care.electronics.local" = "Apparecchi rotti: chiedi al punto di raccolta locale dove portarli.";
-"care.gas" = "Gas, bombolette, accendini e prodotti infiammabili: chiedi al centro di raccolta dove portarli. Non toccare le munizioni e chiama la polizia.";
+"care.gas" = "Gas, bombolette, accendini e prodotti infiammabili: chiedi al centro di raccolta dove portarli.";
+"care.ammunition" = "Munizioni: non toccarle e chiama la polizia.";
 "care.unsure" = "Non è chiaro che cosa sia. Nel dubbio chiedi al centro di raccolta prima di darlo via.";
 "care.chemical" = "Vernici, smalti e detergenti forti: chiedi al punto di raccolta locale dove portarli.";
 "care.data" = "Potrebbe contenere ancora i tuoi dati. Salvali e cancellali prima di darlo via.";
@@ -328,7 +329,8 @@
 "care.memory" = "I ricordi non hanno fretta. Tienili finché non hai le idee chiare.";
 "care.task.medicine" = "Raccogliere i medicinali";
 "care.task.battery" = "Raccogliere le pile";
-"care.task.gas" = "Bombolette e accendini: prima chiedere";
+"care.task.gas" = "Gas e prodotti infiammabili: prima chiedere";
+"care.task.ammunition" = "Non toccare le munizioni";
 "care.task.unsure" = "Mettere da parte ciò che non è chiaro e chiedere";
 "care.task.chemical" = "Raccogliere vernici e detergenti";
 "care.task.data" = "Mettere da parte i dispositivi con dati";

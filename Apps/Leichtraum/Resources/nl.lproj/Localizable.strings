@@ -319,7 +319,8 @@
 "care.battery.local" = "Lege batterijen en accu’s: vraag bij het inzamelpunt in je buurt waar ze heen kunnen.";
 "care.electronics.shop" = "De milieustraat neemt kapotte apparaten aan. Grote elektronicawinkels nemen ook kleine aan.";
 "care.electronics.local" = "Kapotte apparaten: vraag bij het inzamelpunt in je buurt waar ze heen kunnen.";
-"care.gas" = "Gas, spuitbussen, aanstekers en brandbare spullen: vraag bij de milieustraat waar ze heen kunnen. Laat munitie liggen en bel de politie.";
+"care.gas" = "Gas, spuitbussen, aanstekers en brandbare spullen: vraag bij de milieustraat waar ze heen kunnen.";
+"care.ammunition" = "Munitie: laat het liggen, raak het niet aan en bel de politie.";
 "care.unsure" = "Het is niet duidelijk wat dit is. Vraag het bij twijfel na bij de milieustraat voordat je het weggeeft.";
 "care.chemical" = "Verf, lak en sterke schoonmaakmiddelen: vraag bij het inzamelpunt in je buurt waar ze heen kunnen.";
 "care.data" = "Hier kunnen je gegevens nog op staan. Bewaar en wis ze voordat je het weggeeft.";
@@ -328,7 +329,8 @@
 "care.memory" = "Herinneringen hebben geen haast. Bewaar ze tot je het zeker weet.";
 "care.task.medicine" = "Medicijnen bij elkaar leggen";
 "care.task.battery" = "Batterijen bij elkaar leggen";
-"care.task.gas" = "Spuitbussen en aanstekers: eerst navragen";
+"care.task.gas" = "Gas en brandbare spullen: eerst navragen";
+"care.task.ammunition" = "Munitie laten liggen";
 "care.task.unsure" = "Onduidelijke spullen apart leggen en navragen";
 "care.task.chemical" = "Verf en schoonmaakmiddelen bij elkaar zetten";
 "care.task.data" = "Apparaten met gegevens apart leggen";

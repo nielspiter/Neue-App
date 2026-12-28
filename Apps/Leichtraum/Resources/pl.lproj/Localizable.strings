@@ -319,7 +319,8 @@
 "care.battery.local" = "Zużyte baterie i akumulatory: zapytaj w lokalnym punkcie zbiórki, gdzie je oddać.";
 "care.electronics.shop" = "Zepsute urządzenia przyjmuje punkt zbiórki. Małe przyjmują też duże sklepy z elektroniką.";
 "care.electronics.local" = "Zepsute urządzenia: zapytaj w lokalnym punkcie zbiórki, gdzie je oddać.";
-"care.gas" = "Gaz, aerozole, zapalniczki i rzeczy łatwopalne: zapytaj w punkcie zbiórki, gdzie je oddać. Amunicji nie dotykaj i zadzwoń na policję.";
+"care.gas" = "Gaz, aerozole, zapalniczki i rzeczy łatwopalne: zapytaj w punkcie zbiórki, gdzie je oddać.";
+"care.ammunition" = "Amunicja: nie dotykaj jej i zadzwoń na policję.";
 "care.unsure" = "Nie wiadomo dokładnie, co to jest. W razie wątpliwości zapytaj w punkcie zbiórki, zanim to oddasz.";
 "care.chemical" = "Farby, lakiery i silne środki czyszczące: zapytaj w lokalnym punkcie zbiórki, gdzie je oddać.";
 "care.data" = "Mogą tu być jeszcze twoje dane. Zapisz je i usuń, zanim to oddasz.";
@@ -328,7 +329,8 @@
 "care.memory" = "Wspomnienia mogą poczekać. Zachowaj je, dopóki nie masz pewności.";
 "care.task.medicine" = "Zebrać leki w jedno miejsce";
 "care.task.battery" = "Zebrać baterie w jedno miejsce";
-"care.task.gas" = "Aerozole i zapalniczki: najpierw zapytać";
+"care.task.gas" = "Gaz i rzeczy łatwopalne: najpierw zapytać";
+"care.task.ammunition" = "Nie dotykać amunicji";
 "care.task.unsure" = "Odłożyć na bok to, co niejasne, i zapytać";
 "care.task.chemical" = "Zebrać farby i środki czyszczące";
 "care.task.data" = "Odłożyć na bok urządzenia z danymi";

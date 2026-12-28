@@ -319,7 +319,8 @@
 "care.battery.local" = "Empty batteries: ask the local collection point where they go.";
 "care.electronics.shop" = "Your local collection point takes broken devices. Large shops that sell electrical goods also take small ones.";
 "care.electronics.local" = "Broken devices: ask the local collection point where they go.";
-"care.gas" = "Gas, spray cans, lighters and anything flammable: ask the local collection point where they go. Leave ammunition where it is and call the police.";
+"care.gas" = "Gas, spray cans, lighters and anything flammable: ask the local collection point where they go.";
+"care.ammunition" = "Ammunition: leave it where it is, do not touch it and call the police.";
 "care.unsure" = "It is not clear what this is. If in doubt, ask the local collection point before you give it away.";
 "care.chemical" = "Paint, varnish and strong cleaners: ask the local collection point where they go.";
 "care.data" = "Your data may still be on it. Back it up and erase it before you give it away.";
@@ -328,7 +329,8 @@
 "care.memory" = "Memories can wait. Keep them until you are sure.";
 "care.task.medicine" = "Put the medicines together";
 "care.task.battery" = "Put the batteries together";
-"care.task.gas" = "Gas and lighters: ask first";
+"care.task.gas" = "Gas and flammable things: ask first";
+"care.task.ammunition" = "Leave the ammunition where it is";
 "care.task.unsure" = "Set unclear things aside and ask";
 "care.task.chemical" = "Put paint and cleaners together";
 "care.task.data" = "Set devices with data aside";

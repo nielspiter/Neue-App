@@ -319,7 +319,8 @@
 "care.battery.local" = "Leere Batterien und Akkus: Frag bei der örtlichen Sammelstelle, wohin damit.";
 "care.electronics.shop" = "Kaputte Geräte nimmt der Wertstoffhof. Kleine nehmen auch große Geschäfte, die Elektrogeräte verkaufen.";
 "care.electronics.local" = "Kaputte Geräte: Frag bei der örtlichen Sammelstelle, wohin damit.";
-"care.gas" = "Gas, Spraydosen, Feuerzeuge und Brennbares: Frag beim Wertstoffhof nach, wohin damit. Munition liegen lassen und die Polizei anrufen.";
+"care.gas" = "Gas, Spraydosen, Feuerzeuge und Brennbares: Frag beim Wertstoffhof nach, wohin damit.";
+"care.ammunition" = "Munition: Liegen lassen, nicht anfassen und die Polizei anrufen.";
 "care.unsure" = "Hier ist nicht klar, was es ist. Frag im Zweifel beim Wertstoffhof nach, bevor du es weggibst.";
 "care.chemical" = "Farben, Lacke und scharfe Reiniger: Frag bei der örtlichen Sammelstelle, wohin damit.";
 "care.data" = "Hier können noch deine Daten drauf sein. Sichere und lösche sie, bevor du es weggibst.";
@@ -328,7 +329,8 @@
 "care.memory" = "Erinnerungen haben Zeit. Behalte sie, bis du dir sicher bist.";
 "care.task.medicine" = "Medikamente zusammenlegen";
 "care.task.battery" = "Batterien zusammenlegen";
-"care.task.gas" = "Feuerzeuge und Brennbares: erst nachfragen";
+"care.task.gas" = "Gas und Brennbares: erst nachfragen";
+"care.task.ammunition" = "Munition liegen lassen";
 "care.task.unsure" = "Unklares zur Seite legen und nachfragen";
 "care.task.chemical" = "Farben und Reiniger zusammenstellen";
 "care.task.data" = "Geräte mit Daten zur Seite legen";

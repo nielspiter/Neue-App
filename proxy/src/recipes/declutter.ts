@@ -13,7 +13,7 @@ const languageOf = (code: string): string => NAMES[code.toLowerCase().slice(0, 2
 const care = oneOf("none", "medicine", "battery", "chemical", "data", "papers", "foreign", "memory", "electronics");
 
 /** Feste Gefahrgruppe je Gegenstand und Aufgabe. Dieselben Namen wie `Hazard` in der App. */
-const HAZARDS = ["gas", "battery", "paint", "chemical", "medicine", "electronics", "lamp", "flammable", "none", "unsure"];
+const HAZARDS = ["gas", "battery", "paint", "chemical", "medicine", "electronics", "lamp", "flammable", "ammunition", "none", "unsure"];
 const hazard = oneOf(...HAZARDS);
 
 /**
@@ -24,8 +24,9 @@ const hazard = oneOf(...HAZARDS);
 const NAMED: [string, RegExp][] = [
   ["medicine", /medikament|medicin(?!e balls?\b)|medicament|médicament|medicijn|geneesmiddel|farmac|\bleki\b/i],
   ["battery", /batterie[ns]?\b(?! de cuisine| di pentole| da cucina)|batterij(?:en)?\b|\bbatter(?:y|ies)\b(?![ -](?:charger|operated|powered|free))|\bakkus?\b|\bbaterie\b|\b(?:piles|pilas|pilhas|pile) (?:usagées|usées|rechargeables|bouton|gastadas|usadas|recargables|gastas|recarregáveis|scariche|ricaricabili|usate|aaa?\b)/i],
+  ["ammunition", /munition|munición|munizion|muniç(?:ão|ões)|munitie|amunicj/i],
   ["gas", /gasflasche|gaskartusch|campinggas|propan|\bbutan|butaan|gas (?:bottle|cylinder|canister|cartridge)|(?:bouteilles?|cartouches?) de gaz|bombonas?\b|\bbombol[ae]\b|\bbotijas?\b|gasfles|\bbutl[aei]\b/i],
-  ["flammable", /feuerzeug|\blighters\b|\bbriquets?\b|\bmecheros?\b|\baccendin[oi]\b|\bisqueiros?\b|aansteker|zapalnicz|feuerwerk|firework|vuurwerk|fajerwerk|munition|munición|munizion|muniç(?:ão|ões)|munitie|amunicj/i],
+  ["flammable", /feuerzeug|\blighters\b|\bbriquets?\b|\bmecheros?\b|\baccendin[oi]\b|\bisqueiros?\b|aansteker|zapalnicz|feuerwerk|firework|vuurwerk|fajerwerk/i],
   ["papers", /reisep(?:ass|äss)|personalausweis|passport|passeport|pasaporte|passaport|paspoort|paszport|dowód osobisty|identity card|carte d'identité|carta d'identità/i],
 ];
 
@@ -43,7 +44,8 @@ function guarded(item: Record<string, unknown>): Record<string, unknown> {
   const danger = found !== "none" && found !== "papers" && [undefined, "none", "unsure", "electronics", "lamp"].includes(reported) ? found : reported;
   const kind = told !== "none" ? told : ["medicine", "battery", "papers"].includes(found) ? found : "none";
   const out: Record<string, unknown> = { ...item, care: kind, ...(danger === undefined ? {} : { hazard: danger }) };
-  const isDangerous = danger !== undefined && danger !== "none";
+  // „unsure“ läuft unverändert durch: Die App prüft gegen ihre feste Harmlos-Liste und fragt sonst nach.
+  const isDangerous = danger !== undefined && danger !== "none" && danger !== "unsure";
   if (kind === "none" && !isDangerous) return out;
   // Nie „Entsorgen“ bei Dingen mit Vorsicht; nur ein Gerät oder eine Lampe darf weiter „Verkaufen“ oder „Spenden“ heißen.
   const isDevice = ["none", "electronics"].includes(kind) && (!isDangerous || danger === "electronics" || danger === "lamp");
@@ -67,10 +69,11 @@ const quoted = (text: string): string => text.replace(/["“”„«»<>`]/g, "'
  * Mit `phase: "after"` vergleicht dieselbe Anleitung das Nachher-Foto (erstes Bild) mit dem Vorher-Foto (zweites Bild).
  * Fassung 3: beide Fotos, Feld `same_space`, Feld `care` mit Nachschritt, Beschreibung des Menschen im Text.
  * Fassung 4: feste Gefahrgruppe `hazard` je Gegenstand und Aufgabe, im Zweifel „unsure“.
+ * Fassung 5: eigene Gruppe für Munition; „unsure“ behält den Vorschlag, denn ob nachgefragt wird, entscheidet die App.
  */
 export const recipe: AnalysisRecipe = {
   id: "declutter",
-  version: "4",
+  version: "5",
   schemaName: "declutter_plan",
   schema: obj({
     is_space: bool,
@@ -111,9 +114,9 @@ Rules:
 - items: 4 to 12 visible things or groups ("about 20 pens"). sure = false if you cannot clearly tell what it is.
 - Personal or sentimental things (photos, letters, children's drawings, gifts): suggestion "keep", question about a memory box. Ignore documents with text and screens; never read or repeat their content.
 - care: "medicine" (medicines), "battery" (batteries, rechargeable cells, power banks), "chemical" (paint, varnish, solvents, cleaners, spray cans), "data" (phones, computers, drives, discs, memory cards), "papers" (identity papers, documents, bills, files), "foreign" (borrowed things or things that clearly belong to someone else), "memory" (photos, letters, diaries, keepsakes, gifts), "electronics" (other electrical devices, cables, lamps); otherwise "none". For every item with care other than "none" never suggest "trash" and never write in question, reason, tasks or storage_tip that it should be thrown away or where to dispose of it; the app shows its own sentence. Set care on a task as well when the task is about such things.
-- hazard: exactly one danger group for every item and every task, chosen by what the thing is, not by how it looks. "gas" (gas bottles and cartridges, spray cans, fire extinguishers, anything under pressure), "flammable" (lighters, matches, fuel, spirits, lamp oil, firelighters, fireworks, flares, ammunition), "battery" (batteries, rechargeable cells, power banks), "paint" (paint, varnish, thinner, nail polish, resin), "chemical" (cleaners, drain opener, acids, chlorine, poison, pesticides, antifreeze, motor oil, mercury, glue), "medicine" (medicines, syringes, inhalers), "lamp" (light bulbs, tubes), "electronics" (anything with a plug, cable or circuit).
+- hazard: exactly one danger group for every item and every task, chosen by what the thing is, not by how it looks. "gas" (gas bottles and cartridges, spray cans, fire extinguishers, anything under pressure), "flammable" (lighters, matches, fuel, spirits, lamp oil, firelighters, fireworks, flares), "ammunition" (cartridges, bullets, grenades, shells), "battery" (batteries, rechargeable cells, power banks), "paint" (paint, varnish, thinner, nail polish, resin), "chemical" (cleaners, drain opener, acids, chlorine, poison, pesticides, antifreeze, motor oil, mercury, glue), "medicine" (medicines, syringes, inhalers), "lamp" (light bulbs, tubes), "electronics" (anything with a plug, cable or circuit).
 - hazard is "none" only if you clearly recognise a harmless everyday thing, such as clothes, books, paper, dishes, toys, textiles or furniture. Colours and stacks are not dangers: clothes in different colours or a pile of books are "none". If you cannot tell what is in a bottle, can, canister, tube or box, or the thing could burn, leak, explode or be poisonous, never use "none": use the group that fits, otherwise "unsure".
-- For hazard other than "none" the same rule applies as for care: never suggest "trash", never write that it should be thrown away or where. For "unsure" also never suggest "donate" or "sell". A task that touches one dangerous thing gets the group of that thing.
+- For hazard other than "none" and "unsure" the same rule applies as for care: never suggest "trash", never write that it should be thrown away or where. With "unsure" give the suggestion you would otherwise give; the app checks it and asks first where needed. A task that touches one dangerous thing gets the group of that thing.
 - Never mention money amounts or prices. worth_a_look = true only for things that look clearly valuable and in good condition (then the reason may say "could be worth a closer look"); otherwise false.
 - zones: 2 to 5 zones named after what is visible. Order tasks so the first one is the easiest, quickest visible win, and finish one zone before the next.
 - Position of every zone and item: left, top, width, height in whole percent of the photo (0 to 100, origin top left). Zones must not overlap; follow real edges such as shelf boards, and together they should cover the part of the photo that shows things. A box around an item must contain the whole visible item. If you cannot place a zone or item, use 0 for all four values.
