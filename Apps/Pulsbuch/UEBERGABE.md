@@ -127,6 +127,8 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Neu: `EmergencyCall`, `VeryHighNotes`, `ReadingStore`. Bericht: `koordination/pruefung-apps/ergebnis/Pulsbuch-1.md` (cznay1).
 - 28.12. (Nachbesserung): N4 (Schwangerschaft 135/85 zu Hause) und R1 bis R6 umgesetzt, Tests in derselben Datei.
 - 28.12. (zweite Nachbesserung): N5 (bestätigtes Ziel höchstens 145/85) und R7 (Satz bei sehr hoher Einzelmessung) umgesetzt.
+- 28.12. (Zweig `claude/funktion-pulsbuch`, noch nicht übersetzt): Medikamentenliste je Person (Einstellungen → Medikamente), oben im PDF,
+  nicht in der CSV; Datenschutz-Texte und „Alle Daten löschen“ nennen sie. Beispielliste für Bilder: `-shotMeds YES`.
 
 ## Nächster Schritt (Stand 23.12.)
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, Antworten in `koordination/projektseite/antworten/`

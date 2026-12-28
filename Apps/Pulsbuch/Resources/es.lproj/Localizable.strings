@@ -110,7 +110,7 @@
 "me.data" = "Datos y privacidad";
 "me.delete" = "Eliminar todos los datos";
 "me.delete.confirm" = "¿Eliminarlo todo?";
-"me.delete.detail" = "Elimina de este iPhone todas las mediciones, personas, objetivos, recordatorios y ajustes. Lo que está en Apple Health se queda allí. La suscripción se cancela aparte.";
+"me.delete.detail" = "Elimina de este iPhone todas las mediciones, personas, objetivos, medicamentos, recordatorios y ajustes. Lo que está en Apple Health se queda allí. La suscripción se cancela aparte.";
 "me.delete.failed" = "No se ha podido eliminar. Inténtelo de nuevo.";
 "me.evening" = "Recordatorio por la noche";
 "me.evening.time" = "Hora de la noche";
@@ -130,7 +130,7 @@
 "me.premium.get" = "Ver Premium";
 "me.premium.off" = "no activo";
 "me.premium.on" = "activo";
-"me.privacy.body" = "Sin cuenta, sin publicidad, sin servidor nuestro. TensiNote guarda en este iPhone las mediciones, los objetivos y las personas con su nombre y fecha de nacimiento, y no nos envía nada de ello. La fecha de nacimiento es opcional y solo aparece en el PDF. El PDF y la tabla solo salen si usted los comparte. Si hace una copia de seguridad del iPhone, por ejemplo con iCloud, los datos forman parte de su copia. TensiNote usa Apple Health solo si usted lo activa en los ajustes, y solo para la presión arterial y el pulso.";
+"me.privacy.body" = "Sin cuenta, sin publicidad, sin servidor nuestro. TensiNote guarda en este iPhone las mediciones, los objetivos, los medicamentos y las personas con su nombre y fecha de nacimiento, y no nos envía nada de ello. La fecha de nacimiento y los medicamentos son opcionales y solo aparecen en el PDF. El PDF y la tabla solo salen si usted los comparte. Si hace una copia de seguridad del iPhone, por ejemplo con iCloud, los datos forman parte de su copia. TensiNote usa Apple Health solo si usted lo activa en los ajustes, y solo para la presión arterial y el pulso.";
 "me.privacy.link" = "Política de privacidad";
 "me.reminders" = "Recordatorios";
 "me.reminders.denied" = "Las notificaciones de TensiNote están desactivadas. No llegará ningún recordatorio.";
@@ -166,7 +166,7 @@
 "people.me" = "Mis valores";
 "people.premium" = "Forma parte de Premium";
 "people.remove" = "Quitar";
-"people.remove.confirm" = "¿Eliminar a %@ y todas sus mediciones?";
+"people.remove.confirm" = "¿Eliminar a %@ y todas sus mediciones y medicamentos?";
 "people.shown" = "Se muestra: %@";
 "people.title" = "Personas";
 "period.all" = "Todo";
@@ -332,3 +332,13 @@
 "posture.heart" = "Manguito a la altura del corazón, dos dedos por encima de la flexura del codo";
 "today.avg.morning" = "Media de esta mañana";
 "today.avg.evening" = "Media de esta noche";
+
+/* Medikamente */
+"meds.title" = "Medicamentos";
+"meds.add" = "Añadir medicamento";
+"meds.dose" = "Dosis";
+"meds.since" = "Desde cuándo";
+"meds.since.date" = "desde el %@";
+"meds.footer" = "Solo lo que usted anota, para la consulta. Aparece en la parte superior del PDF. TensiNote no lo comprueba ni lo interpreta y no recomienda ninguna dosis.";
+"report.meds" = "Medicamentos";
+"report.meds.note" = "Datos anotados por la propia persona, no comprobados por TensiNote.";

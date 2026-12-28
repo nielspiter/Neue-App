@@ -432,7 +432,7 @@ struct ReportPreview: View {
 
     private func draw() {
         data = DoctorReport.pdf(readings: readings, period: period, target: people.active.target, name: people.active.name,
-                                born: people.active.birthDate)
+                                born: people.active.birthDate, medications: people.active.medications ?? [])
     }
 
     /// Die Datei entsteht erst beim Teilen und wird danach gelöscht.

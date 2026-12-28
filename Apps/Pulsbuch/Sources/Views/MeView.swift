@@ -34,6 +34,7 @@ struct MeView: View {
     @State private var askName = false
     @State private var removing: Person?
     @State private var editsPeople = false
+    @State private var medication: Medication?
     @AppStorage(HealthSync.readKey) private var healthRead = false
     @AppStorage(HealthSync.writeKey) private var healthWrite = false
     @State private var healthNote: String?
@@ -41,7 +42,7 @@ struct MeView: View {
     @State private var showsOffer = false
     @AppStorage(LanguageChoice.storageKey) private var language = ""
 
-    enum Page: String, Hashable { case reminders, people, health, language, premium, privacy }
+    enum Page: String, Hashable { case reminders, people, medications, health, language, premium, privacy }
 
     var body: some View {
         dialogs
@@ -89,6 +90,8 @@ struct MeView: View {
                     }
                     SettingGroup {
                         link(.people, T("people.title")) { state(people.hasSeveral ? "\(people.list.count)" : people.active.title) }
+                        SettingLine()
+                        link(.medications, T("meds.title")) { state(medications.isEmpty ? "" : "\(medications.count)") }
                         if HealthSync.isAvailable {
                             SettingLine()
                             link(.health, "Apple Health") { status(healthRead || healthWrite, on: T("me.on"), off: T("me.off")) }
@@ -206,6 +209,7 @@ struct MeView: View {
                         .accessibilityIdentifier("people.edit")
                 }
             })
+        case .medications: subpage(T("meds.title")) { form { medicationSection } }
         case .health: subpage("Apple Health") { form { healthSection } }
         case .language: subpage(T("me.language")) { form { languageSection } }
         case .premium: subpage(T("premium.name")) { form { premiumSection } }
@@ -266,6 +270,11 @@ struct MeView: View {
     private var dialogs: some View {
         pages
             .sheet(isPresented: $editTarget) { TargetEditor(person: people.active) }
+            .sheet(item: $medication) { entry in
+                MedicationSheet(medication: entry, isNew: !medications.contains { $0.id == entry.id },
+                                onSave: { people.save($0, for: people.activeID) },
+                                onRemove: { people.removeMedication(entry.id, for: people.activeID) })
+            }
             .sheet(isPresented: $showGuide) { MeasuringGuideView() }
             .sheet(item: $table, onDismiss: ShareFiles.clear) { file in
                 ShareSheet(url: file.url) { _ in table = nil }.presentationDetents([.medium, .large])
@@ -396,6 +405,39 @@ struct MeView: View {
         } catch {
             failure = T("me.delete.failed")
         }
+    }
+
+    // MARK: Medikamente
+
+    private var medications: [Medication] { people.active.medications ?? [] }
+
+    /// Liste der angezeigten Person. Nur Aufschreiben: keine Prüfung, keine Deutung, keine Empfehlung.
+    private var medicationSection: some View {
+        Section {
+            ForEach(medications) { entry in
+                Button { medication = entry } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(entry.name).foregroundStyle(Praxis.ink)
+                            let details = [entry.dose, entry.sinceDate.map { T("meds.since.date", $0.shown(date: .numeric, time: .omitted)) } ?? ""]
+                                .filter { !$0.isEmpty }.joined(separator: " · ")
+                            if !details.isEmpty { Text(details).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
+                        }
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        Chevron()
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            Button(T("meds.add")) { medication = Medication() }
+                .foregroundStyle(Praxis.ink)
+                .accessibilityIdentifier("meds.add")
+        } header: {
+            if people.hasSeveral { Text(T("people.shown", people.active.title)) }
+        } footer: { Text(T("meds.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
     }
 
     // MARK: Apple Health
@@ -659,6 +701,68 @@ private struct PersonCard: View {
         }
         .font(Praxis.text(17)).foregroundStyle(Praxis.mute)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Ein Medikament aufschreiben oder ändern: Name, Dosis und seit wann, alles freier Text des Nutzers.
+struct MedicationSheet: View {
+    let isNew: Bool
+    let onSave: (Medication) -> Void
+    let onRemove: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var entry: Medication
+    @State private var hasSince: Bool
+    @State private var since: Date
+
+    init(medication: Medication, isNew: Bool, onSave: @escaping (Medication) -> Void, onRemove: @escaping () -> Void) {
+        self.isNew = isNew
+        self.onSave = onSave
+        self.onRemove = onRemove
+        _entry = State(initialValue: medication)
+        _hasSince = State(initialValue: medication.sinceDate != nil)
+        _since = State(initialValue: medication.sinceDate ?? AppClock.now)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(T("report.name"), text: $entry.name).accessibilityIdentifier("meds.name")
+                    TextField(T("meds.dose"), text: $entry.dose).accessibilityIdentifier("meds.dose")
+                    Toggle(T("meds.since"), isOn: $hasSince).tint(Praxis.action)
+                    if hasSince {
+                        DatePicker(T("meds.since"), selection: $since, in: ...AppClock.now, displayedComponents: .date)
+                            .datePickerStyle(.wheel).labelsHidden()
+                    }
+                } footer: { Text(T("meds.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
+                if !isNew {
+                    Section {
+                        Button(T("people.remove"), role: .destructive) {
+                            onRemove()
+                            dismiss()
+                        }
+                        .foregroundStyle(Praxis.delete)
+                    }
+                }
+            }
+            .font(Praxis.text(17))
+            .scrollContentBackground(.hidden)
+            .background(Praxis.paper)
+            .navigationTitle(isNew ? T("meds.add") : T("meds.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.done")) {
+                        entry.since = hasSince ? Person.born(since) : nil
+                        onSave(entry)
+                        dismiss()
+                    }
+                    .disabled(entry.cleaned == nil)
+                }
+            }
+        }
+        .tint(Praxis.ink)
     }
 }
 

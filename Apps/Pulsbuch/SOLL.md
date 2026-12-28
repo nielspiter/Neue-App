@@ -29,7 +29,7 @@ Blood Pressure Log (Custom Arts). Apple Health selbst speichert Werte, hat aber 
   Eingaben auf Plausibilität prüfen (oberer > unterer, Bereiche 50–300 / 30–200 / 30–250), sonst Hinweis „Bitte prüfen“.
 - Heute: letzter Wert groß, 7-Tage-Mittel morgens und abends, Knopf „Wert eintragen“, nächste Erinnerung.
 - Verlauf: Liste nach Tagen, Filter Zeitraum (7/30/90/alles) und Stichwort, Mittel der Auswahl, bearbeiten, löschen.
-- Bericht: Diagramm 7/30/90 Tage (oberer/unterer Wert, Puls), Morgen/Abend-Mittel, Pulsdruck; PDF und CSV teilen (gratis).
+- Bericht: Diagramm 7/30/90 Tage (oberer/unterer Wert, Puls), Morgen/Abend-Mittel, Pulsdruck; PDF und CSV teilen (gratis). Medikamentenliste je Person (Name, Dosis, seit wann) oben im PDF, ohne Deutung und Empfehlung.
 - Einordnung: ab Werk nur das **eigene Ziel für Messungen zu Hause** als zwei Obergrenzen (vom Arzt, vom Nutzer eingetragen; Vorgabe leer).
   Ein Ziel über 135/85 bleibt gespeichert, wird aber erst verglichen, wenn die Person bestätigt, dass es für zu Hause genannt wurde (höchstens 145/85); die App sagt, warum. Leitlinien-Farben
   (ESH 2023, mit Quelle) nur auf Wunsch, Satz „Orientierung, keine Diagnose“ (Frage an den Inhaber, bis dahin so).

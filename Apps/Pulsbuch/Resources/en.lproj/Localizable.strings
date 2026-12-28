@@ -110,7 +110,7 @@
 "me.data" = "Data and privacy";
 "me.delete" = "Delete all data";
 "me.delete.confirm" = "Really delete everything?";
-"me.delete.detail" = "Deletes all readings, people, targets, reminders and settings from this iPhone. Anything in Apple Health stays there. A subscription must be cancelled separately.";
+"me.delete.detail" = "Deletes all readings, people, targets, medication, reminders and settings from this iPhone. Anything in Apple Health stays there. A subscription must be cancelled separately.";
 "me.delete.failed" = "Deleting did not work. Please try again.";
 "me.evening" = "Evening reminder";
 "me.evening.time" = "Evening time";
@@ -130,7 +130,7 @@
 "me.premium.get" = "See Premium";
 "me.premium.off" = "not active";
 "me.premium.on" = "active";
-"me.privacy.body" = "No account, no ads, no server of ours. TensiNote stores readings, targets and people with their name and date of birth on this iPhone and sends none of it to us. The date of birth is optional and appears only in the PDF. The PDF and the table go out only when you share them yourself. If you back up your iPhone, for example with iCloud, the data is part of your backup. TensiNote uses Apple Health only if you turn it on in the settings, and only for blood pressure and pulse.";
+"me.privacy.body" = "No account, no ads, no server of ours. TensiNote stores readings, targets, medication and people with their name and date of birth on this iPhone and sends none of it to us. Date of birth and medication are optional and appear only in the PDF. The PDF and the table go out only when you share them yourself. If you back up your iPhone, for example with iCloud, the data is part of your backup. TensiNote uses Apple Health only if you turn it on in the settings, and only for blood pressure and pulse.";
 "me.privacy.link" = "Privacy policy";
 "me.reminders" = "Reminders";
 "me.reminders.denied" = "Notifications are turned off for TensiNote, so no reminder will arrive.";
@@ -166,7 +166,7 @@
 "people.me" = "My readings";
 "people.premium" = "Part of Premium";
 "people.remove" = "Remove";
-"people.remove.confirm" = "Delete %@ and all related readings?";
+"people.remove.confirm" = "Delete %@ and all related readings and medication?";
 "people.shown" = "Showing: %@";
 "people.title" = "People";
 "period.all" = "All";
@@ -332,3 +332,13 @@
 "posture.heart" = "Cuff at heart level, two fingers above the elbow crease";
 "today.avg.morning" = "This morning’s average";
 "today.avg.evening" = "This evening’s average";
+
+/* Medikamente */
+"meds.title" = "Medication";
+"meds.add" = "Add medication";
+"meds.dose" = "Dose";
+"meds.since" = "Since";
+"meds.since.date" = "since %@";
+"meds.footer" = "Only what you enter yourself, for your doctor. It appears at the top of the PDF. TensiNote does not check or interpret it and recommends no dose.";
+"report.meds" = "Medication";
+"report.meds.note" = "Self-reported, not checked by TensiNote.";

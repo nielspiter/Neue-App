@@ -110,7 +110,7 @@
 "me.data" = "Gegevens en privacy";
 "me.delete" = "Alle gegevens verwijderen";
 "me.delete.confirm" = "Echt alles verwijderen?";
-"me.delete.detail" = "Verwijdert alle metingen, personen, doelen, herinneringen en instellingen van deze iPhone. Wat in Apple Health staat, blijft daar. Een abonnement zegt u apart op.";
+"me.delete.detail" = "Verwijdert alle metingen, personen, doelen, medicijnen, herinneringen en instellingen van deze iPhone. Wat in Apple Health staat, blijft daar. Een abonnement zegt u apart op.";
 "me.delete.failed" = "Verwijderen is niet gelukt. Probeer het opnieuw.";
 "me.evening" = "Herinnering ’s avonds";
 "me.evening.time" = "Tijdstip ’s avonds";
@@ -130,7 +130,7 @@
 "me.premium.get" = "Premium bekijken";
 "me.premium.off" = "niet actief";
 "me.premium.on" = "actief";
-"me.privacy.body" = "Geen account, geen reclame, geen server van ons. TensiNote bewaart metingen, doelen en personen met naam en geboortedatum op deze iPhone en stuurt daarvan niets naar ons. De geboortedatum is optioneel en staat alleen in de pdf. De pdf en de tabel gaan er alleen uit als u ze zelf deelt. Maakt u een reservekopie van uw iPhone, bijvoorbeeld met iCloud, dan zitten de gegevens in uw reservekopie. TensiNote gebruikt Apple Health alleen als u het in de instellingen inschakelt, en alleen voor bloeddruk en pols.";
+"me.privacy.body" = "Geen account, geen reclame, geen server van ons. TensiNote bewaart metingen, doelen, medicijnen en personen met naam en geboortedatum op deze iPhone en stuurt daarvan niets naar ons. De geboortedatum en de medicijnen zijn optioneel en staan alleen in de pdf. De pdf en de tabel gaan er alleen uit als u ze zelf deelt. Maakt u een reservekopie van uw iPhone, bijvoorbeeld met iCloud, dan zitten de gegevens in uw reservekopie. TensiNote gebruikt Apple Health alleen als u het in de instellingen inschakelt, en alleen voor bloeddruk en pols.";
 "me.privacy.link" = "Privacybeleid";
 "me.reminders" = "Herinneringen";
 "me.reminders.denied" = "Meldingen staan uit voor TensiNote. Er komt dus geen herinnering.";
@@ -166,7 +166,7 @@
 "people.me" = "Mijn waarden";
 "people.premium" = "Hoort bij Premium";
 "people.remove" = "Verwijderen";
-"people.remove.confirm" = "%@ en alle bijbehorende metingen verwijderen?";
+"people.remove.confirm" = "%@ en alle bijbehorende metingen en medicijnen verwijderen?";
 "people.shown" = "Getoond: %@";
 "people.title" = "Personen";
 "period.all" = "Alles";
@@ -332,3 +332,13 @@
 "posture.heart" = "Manchet op harthoogte, twee vingers boven de elleboogplooi";
 "today.avg.morning" = "Gemiddeld vanochtend";
 "today.avg.evening" = "Gemiddeld vanavond";
+
+/* Medikamente */
+"meds.title" = "Medicijnen";
+"meds.add" = "Medicijn toevoegen";
+"meds.dose" = "Dosering";
+"meds.since" = "Sinds wanneer";
+"meds.since.date" = "sinds %@";
+"meds.footer" = "Alleen uw eigen gegevens, voor de praktijk. Ze staan bovenaan in de pdf. TensiNote controleert en duidt ze niet en raadt geen dosering aan.";
+"report.meds" = "Medicijnen";
+"report.meds.note" = "Eigen opgave, niet gecontroleerd door TensiNote.";

@@ -17,6 +17,11 @@ enum DemoData {
         ReminderPlan().save()
         if isFull {
             people.setTarget(TargetRange(systolicBelow: 135, diastolicBelow: 85), for: Person.mainID)
+            // Erfundene Einträge für das Bild der Liste (`-shotMeds YES`), ohne Bezug zu den Werten.
+            if defaults.bool(forKey: "shotMeds") {
+                people.save(Medication(name: "Medikament A", dose: "5 mg", since: "2026-03-02"), for: Person.mainID)
+                people.save(Medication(name: "Medikament B", dose: "10 mg"), for: Person.mainID)
+            }
             for reading in samples() { context.insert(reading) }
             // `-shotVeryHigh YES`: gerade eben ein sehr hoher Wert.
             if defaults.bool(forKey: "shotVeryHigh") {

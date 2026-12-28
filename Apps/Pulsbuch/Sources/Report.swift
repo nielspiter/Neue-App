@@ -4,6 +4,7 @@ import PhotoCore
 /// Bericht für den Arzt (PDF) und Tabelle (CSV). Entsteht auf dem iPhone; verlässt es nur, wenn der Nutzer teilt.
 enum DoctorReport {
     static func pdf(readings: [ReadingValue], period: Period, target: TargetRange?, name: String, born: Date? = nil,
+                    medications: [Medication] = [],
                     now: Date = AppClock.now) -> Data {
         let entered = target
         // Ein Ziel über der Grenze für zu Hause steht im Kopf, verglichen wird damit nicht.
@@ -13,6 +14,12 @@ enum DoctorReport {
         var blocks: [ReportBlock] = []
         // Wem das Blatt gehört. Ohne Angabe bleibt eine Linie zum Ausfüllen von Hand.
         blocks.append(.drawing(height: 28, draw: { ReportHead.person(name: name, born: born, in: $0) }))
+        // Nur die eigenen Angaben, wörtlich und in der eingetragenen Reihenfolge.
+        if !medications.isEmpty {
+            blocks.append(.heading(T("report.meds")))
+            blocks.append(.table(medicationTable(medications)))
+            blocks.append(.note(T("report.meds.note")))
+        }
         if selected.isEmpty {
             blocks.append(.keyValues([(T("report.avg.every"), T("report.empty"))]))
         } else {
@@ -79,6 +86,14 @@ enum DoctorReport {
         if average.pulse > 0 { parts.append(T("today.pulse", average.pulse)) }
         parts.append(TN("count.readings", average.count))
         return parts.joined(separator: " · ")
+    }
+
+    static func medicationTable(_ medications: [Medication]) -> ReportTable {
+        ReportTable(columns: [
+            .init(T("report.name"), share: 1.6), .init(T("meds.dose"), share: 1.6), .init(T("meds.since"), share: 1)
+        ], rows: medications.map { entry in
+            [entry.name, entry.dose.isEmpty ? "–" : entry.dose, entry.sinceDate?.shown(date: .numeric, time: .omitted) ?? "–"]
+        })
     }
 
     /// Messwoche: je Tag alle Werte morgens und abends nebeneinander, so wie im Blutdruckpass.

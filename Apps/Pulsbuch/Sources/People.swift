@@ -1,6 +1,25 @@
 import Foundation
 import Observation
 
+/// Ein Medikament, wie es der Nutzer selbst aufschreibt: freier Text, nur für den Bericht. Die App prüft, deutet und empfiehlt nichts.
+struct Medication: Codable, Equatable, Identifiable, Sendable {
+    var id: String = UUID().uuidString
+    var name = ""
+    var dose = ""
+    /// Seit wann, ein Tag wie `Person.born`. Freiwillig.
+    var since: String?
+
+    var sinceDate: Date? { since.flatMap { AppClock.parse($0 + "T12:00:00") } }
+
+    /// Ohne Leerzeichen und Zeilenwechsel am Rand; ohne Namen gibt es keinen Eintrag.
+    var cleaned: Medication? {
+        var result = self
+        result.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        result.dose = dose.trimmingCharacters(in: .whitespacesAndNewlines)
+        return result.name.isEmpty ? nil : result
+    }
+}
+
 /// Eine Person, für die Werte geführt werden. Die Hauptperson hat die leere Kennung und lässt sich nicht entfernen.
 struct Person: Codable, Equatable, Identifiable, Sendable {
     var id: String
@@ -9,6 +28,8 @@ struct Person: Codable, Equatable, Identifiable, Sendable {
     var target: TargetRange?
     /// Geburtsdatum für den Bericht („1958-03-04“), nur wenn der Nutzer es selbst einträgt. Ein Tag, keine Uhrzeit: Er bleibt auf Reisen gleich.
     var born: String?
+    /// Medikamente für den Bericht, nur was der Nutzer selbst einträgt. `nil` in Daten aus älteren Fassungen.
+    var medications: [Medication]?
 
     static let mainID = ""
     var isMain: Bool { id == Self.mainID }
@@ -89,6 +110,21 @@ final class People {
     func setBorn(_ date: Date?, for id: String) {
         guard let index = list.firstIndex(where: { $0.id == id }) else { return }
         list[index].born = date.map(Person.born)
+        save()
+    }
+
+    /// Legt ein Medikament an oder ändert es (gleiche Kennung). Ohne Namen geschieht nichts.
+    func save(_ medication: Medication, for id: String) {
+        guard let entry = medication.cleaned, let index = list.firstIndex(where: { $0.id == id }) else { return }
+        var all = list[index].medications ?? []
+        if let place = all.firstIndex(where: { $0.id == entry.id }) { all[place] = entry } else { all.append(entry) }
+        list[index].medications = all
+        save()
+    }
+
+    func removeMedication(_ medicationID: String, for id: String) {
+        guard let index = list.firstIndex(where: { $0.id == id }) else { return }
+        list[index].medications?.removeAll { $0.id == medicationID }
         save()
     }
 

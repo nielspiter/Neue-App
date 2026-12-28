@@ -110,7 +110,7 @@
 "me.data" = "Dane i prywatność";
 "me.delete" = "Usuń wszystkie dane";
 "me.delete.confirm" = "Na pewno usunąć wszystko?";
-"me.delete.detail" = "Usuwa z tego iPhone’a wszystkie pomiary, osoby, cele, przypomnienia i ustawienia. Dane w Apple Health tam pozostają. Subskrypcję anuluje się osobno.";
+"me.delete.detail" = "Usuwa z tego iPhone’a wszystkie pomiary, osoby, cele, leki, przypomnienia i ustawienia. Dane w Apple Health tam pozostają. Subskrypcję anuluje się osobno.";
 "me.delete.failed" = "Nie udało się usunąć. Proszę spróbować ponownie.";
 "me.evening" = "Przypomnienie wieczorem";
 "me.evening.time" = "Godzina wieczorem";
@@ -130,7 +130,7 @@
 "me.premium.get" = "Zobacz Premium";
 "me.premium.off" = "nieaktywne";
 "me.premium.on" = "aktywne";
-"me.privacy.body" = "Bez konta, bez reklam, bez naszego serwera. TensiNote zapisuje na tym iPhonie pomiary, cele i osoby z imieniem i datą urodzenia i niczego z tego nam nie przesyła. Data urodzenia jest dobrowolna i widnieje tylko w pliku PDF. Plik PDF i tabela wychodzą tylko po samodzielnym udostępnieniu. Kopia zapasowa iPhone’a, na przykład w iCloud, zawiera także te dane. TensiNote używa Apple Health tylko po włączeniu w ustawieniach i tylko dla ciśnienia i tętna.";
+"me.privacy.body" = "Bez konta, bez reklam, bez naszego serwera. TensiNote zapisuje na tym iPhonie pomiary, cele, leki i osoby z imieniem i datą urodzenia i niczego z tego nam nie przesyła. Data urodzenia i leki są dobrowolne i widnieją tylko w pliku PDF. Plik PDF i tabela wychodzą tylko po samodzielnym udostępnieniu. Kopia zapasowa iPhone’a, na przykład w iCloud, zawiera także te dane. TensiNote używa Apple Health tylko po włączeniu w ustawieniach i tylko dla ciśnienia i tętna.";
 "me.privacy.link" = "Polityka prywatności";
 "me.reminders" = "Przypomnienia";
 "me.reminders.denied" = "Powiadomienia dla TensiNote są wyłączone. Przypomnienie nie przyjdzie.";
@@ -166,7 +166,7 @@
 "people.me" = "Moje wyniki";
 "people.premium" = "Należy do Premium";
 "people.remove" = "Usuń";
-"people.remove.confirm" = "Usunąć: %@ i wszystkie powiązane pomiary?";
+"people.remove.confirm" = "Usunąć: %@ i wszystkie powiązane pomiary i leki?";
 "people.shown" = "Wyświetlane: %@";
 "people.title" = "Osoby";
 "period.all" = "Wszystko";
@@ -332,3 +332,13 @@
 "posture.heart" = "Mankiet na wysokości serca, dwa palce nad zgięciem łokcia";
 "today.avg.morning" = "Średnia dziś rano";
 "today.avg.evening" = "Średnia dziś wieczorem";
+
+/* Medikamente */
+"meds.title" = "Leki";
+"meds.add" = "Dodaj lek";
+"meds.dose" = "Dawka";
+"meds.since" = "Od kiedy";
+"meds.since.date" = "od %@";
+"meds.footer" = "Tylko własne zapiski dla lekarza. Znajdują się u góry pliku PDF. TensiNote ich nie sprawdza ani nie interpretuje i nie zaleca żadnej dawki.";
+"report.meds" = "Leki";
+"report.meds.note" = "Dane własne, niesprawdzone przez TensiNote.";
