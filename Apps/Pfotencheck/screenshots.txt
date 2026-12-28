@@ -16,8 +16,6 @@ stelle-ohne-foto -shotStage 2 -seedDemo YES -seedNoPhoto YES -shotSetup what -ap
 10-notfall -shotStage 2 -seedDemo YES -startTab emergency -app.language de
 fragebogen-tierart -shotStage 0 -shotQuestion 0 -app.language de
 fragebogen-alter -shotStage 0 -shotQuestion 1 -app.language de
-fragebogen-sorgen -shotStage 0 -shotQuestion 2 -app.language de
-fragebogen-vorsorge -shotStage 0 -shotQuestion 3 -app.language de
 tier-anlegen -shotStage 1 -app.language de
 warnzeichen -shotStage 2 -seedDemo YES -shotSetup flags -app.language de
 wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language de

@@ -13,14 +13,6 @@
 "q.welcome.title" = "É grave?";
 "q.species.title" = "De que animal se trata?";
 "q.age.title" = "Que idade tem o seu animal?";
-"q.concerns.title" = "A que quer estar mais atento?";
-"q.concerns.none" = "Nada em especial";
-"q.checkup.title" = "Quando foi a última consulta de rotina?";
-"q.checkup.sub" = "Por exemplo, uma vacina. Assim se sabe quando é a próxima.";
-"q.checkup.lt6" = "Nos últimos 6 meses";
-"q.checkup.lt12" = "Há 6 a 12 meses";
-"q.checkup.gt12" = "Há mais de um ano";
-"q.checkup.unknown" = "Não sei";
 "species.dog" = "Cão";
 "species.cat" = "Gato";
 "species.rabbit" = "Coelho";
@@ -70,8 +62,6 @@
 "setup.pet.title" = "Como se chama o seu animal?";
 "pet.namePlaceholder" = "Nome";
 "setup.plan.checkup" = "Consultas de rotina";
-"setup.plan.checkup.next" = "A cada %1$d meses, a próxima em %2$@.";
-"setup.plan.checkup.due" = "A cada %d meses. Agora seria uma boa altura.";
 "setup.plan.round" = "Uma olhadela por semana";
 "setup.plan.round.d" = "Olhos, orelhas, boca, patas, pelo: a app diz o que se segue.";
 "setup.plan.round.first" = "Primeiro: %@. Depois, o resto por ordem.";
@@ -628,3 +618,5 @@
 "passed.home.title" = "A ficha fica";
 "passed.home.body" = "Encontra-a sempre em «Ficha».";
 "kern.error.notConfigured" = "De momento não é possível. Nada foi enviado nem contado. Se houver um sinal de alerta, ligue diretamente ao veterinário.";
+"setup.plan.checkup.d" = "A cada %d meses. Regista a data da última em «Ficha», «Próxima consulta».";
+"checkup.enter" = "Registar a data da última";

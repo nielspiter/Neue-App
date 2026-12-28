@@ -132,7 +132,7 @@ nicht Diagnose spielt, sondern die Frage „heute, morgen oder beobachten?“ be
 | A16 Mehr als ChatGPT | erfüllt | Notfall-Regeln und Vorsorge-Termine rechnet das Gerät (`Triage.swift`); Praxis-Bericht |
 | A17 Datenschutz-Satz, Export frei | teilweise | Praxis-Bericht frei. Begrüßung sagt nur „Gesundheits-Akte je Tier, nur auf deinem iPhone“, nichts zur Übertragung des Fotos. Der Name des Tiers geht mit an die KI (`Recipe.swift`, `pet_name`) |
 | A21 ⛔ Zustimmung vor dem ersten Foto | offen | Kein Zustimmungs-Bildschirm im Kern. Datenschutzseite nennt den Dienst (`docs/pfotencheck/privacy.html`) |
-| A18 Fragebogen kurz und nützlich | erfüllt | Vier Fragen (Tierart, Alter, Bereiche, letzte Vorsorge), alle steuern Regeln oder Plan |
+| A18 Fragebogen kurz und nützlich | erfüllt | Zwei Fragen (Tierart, Alter), beide steuern Warnzeichen und Dringlichkeit. Die letzte Vorsorge ändert nur den Termin und wird in der Akte eingetragen |
 | A19 ⛔ Technik sauber | teilweise | Fotos hell und dunkel ohne abgeschnittenen Text. Befund: Akte zeigt denselben Beispiel-Check doppelt, „Offene Punkte“ 1 im hellen und 2 im dunklen Foto (Beispieldaten). Kein Stufe-1-Bericht, große Schrift nicht geprüft |
 | A20 ⛔ Eigenständig, Schutz | erfüllt | Eigene Zeile „Haustier-Gesundheit“ in `docs/VARIANTEN.md`, eigener Tierarzt-Hinweis, keine Medikamente |
 

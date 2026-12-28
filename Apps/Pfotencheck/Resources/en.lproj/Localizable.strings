@@ -13,14 +13,6 @@
 "q.welcome.title" = "Is it serious?";
 "q.species.title" = "What kind of pet is it?";
 "q.age.title" = "How old is your pet?";
-"q.concerns.title" = "What would you like to watch closely?";
-"q.concerns.none" = "Nothing in particular";
-"q.checkup.title" = "When was the last vet check-up?";
-"q.checkup.sub" = "A vaccination, for example. It tells us when the next one is due.";
-"q.checkup.lt6" = "In the last 6 months";
-"q.checkup.lt12" = "6 to 12 months ago";
-"q.checkup.gt12" = "More than a year ago";
-"q.checkup.unknown" = "I don’t know";
 "species.dog" = "Dog";
 "species.cat" = "Cat";
 "species.rabbit" = "Rabbit";
@@ -70,8 +62,6 @@
 "setup.pet.title" = "What’s your pet’s name?";
 "pet.namePlaceholder" = "Name";
 "setup.plan.checkup" = "Vet check-ups";
-"setup.plan.checkup.next" = "Every %1$d months, next in %2$@.";
-"setup.plan.checkup.due" = "Every %d months. Now would be a good time.";
 "setup.plan.round" = "A quick look every week";
 "setup.plan.round.d" = "Eyes, ears, mouth, paws, coat: the app tells you what’s next.";
 "setup.plan.round.first" = "First: %@. Then the rest in turn.";
@@ -628,3 +618,5 @@
 "passed.home.title" = "The record stays";
 "passed.home.body" = "You can find it anytime under “Record”.";
 "kern.error.notConfigured" = "Not possible right now. Nothing was sent and nothing was counted. If there is a warning sign, call your vet directly.";
+"setup.plan.checkup.d" = "Every %d months. Enter the date of the last one under “Record”, “Next check-up”.";
+"checkup.enter" = "Enter date of the last one";

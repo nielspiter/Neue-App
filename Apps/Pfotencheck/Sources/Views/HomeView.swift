@@ -507,7 +507,7 @@ private struct ExamplePet: View {
     }
 }
 
-/// Nachfrage zur Vorsorge: heute erledigt oder eine Praxis suchen. Auf Start und in der Akte gleich.
+/// Nachfrage zur Vorsorge: heute erledigt, Datum der letzten eintragen oder eine Praxis suchen. Auf Start und in der Akte gleich.
 private struct CheckupDialog: ViewModifier {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -515,6 +515,7 @@ private struct CheckupDialog: ViewModifier {
     @Environment(\.openURL) private var openURL
     let pet: Pet
     @Binding var isPresented: Bool
+    @State private var entersDate = false
 
     func body(content: Content) -> some View {
         content.confirmationDialog(T("checkup.ask", pet.displayName), isPresented: $isPresented, titleVisibility: .visible) {
@@ -526,9 +527,11 @@ private struct CheckupDialog: ViewModifier {
                 CareReminders.refresh(context)
                 Achievements.evaluate(context: context, badges: badges)
             }
+            Button(T("checkup.enter")) { entersDate = true }
             Button(T("vet.find")) { openURL(Contact.practiceMapURL) }
             Button(T("common.cancel"), role: .cancel) {}
         }
+        .sheet(isPresented: $entersDate) { CheckupDateSheet(pet: pet) }
     }
 }
 
