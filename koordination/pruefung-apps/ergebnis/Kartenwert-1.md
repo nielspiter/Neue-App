@@ -6,8 +6,8 @@
 - Kern, Rezepte und gemeinsame Skripte unverändert. Neu im Proxy nur ein Test.
 
 ## Prüfläufe
-- Bau und Tests (CI): Lauf 52200498238, gestartet 28.12.2026, Ergebnis bei Übergabe offen
-- Voller Fotosatz: Lauf @SHOTS@, gestartet 28.12.2026, Ergebnis bei Übergabe offen. Fotos sind noch nicht eingesammelt und nicht angesehen.
+- Bau und Tests (CI): Lauf 52200498238, gestartet 28.12.2026. „Übersetzungen und Proxy“ darin grün; Bau und App-Tests bei Übergabe offen (wartet auf den Vorrang von GainPlate)
+- Voller Fotosatz: Lauf 52200587192, gestartet 28.12.2026, Ergebnis bei Übergabe offen. Fotos sind noch nicht eingesammelt und nicht angesehen.
 - Hier geprüft: `check_strings.py` „Übersetzungen OK“; neue Rezepttests und Münz-Rezepttests grün (8 andere Proxy-Testdateien laufen hier nicht, weil das Paket `openai` nicht installiert ist);
   Ordner-Logik und Betrags-Filter mit dem Original-Code unter Linux übersetzt, 28 von 28 Vergleichen richtig; alle Swift-Dateien auf Schreibfehler der Sprache gelesen.
 - **Nicht geprüft:** Die App als Ganzes ist hier nicht übersetzt worden, die Swift-Tests sind hier nicht gelaufen.
