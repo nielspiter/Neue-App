@@ -236,7 +236,7 @@
 "compare.row.bf" = "Tkanka tłuszczowa %@";
 "compare.row.done" = "Przeanalizowane";
 "compare.withoutAI" = "zapisane bez AI";
-"compare.withoutAI.d" = "Zapisano bez AI. Zdjęcie służy do porównania.";
+"compare.withoutAI.d" = "To zdjęcie nie zostało wysłane. Służy tylko do porównania.";
 "compare.private" = "Zapisane w aplikacji, nie w bibliotece. Udostępniasz tylko to, co klikniesz.";
 "detail.weight" = "Waga: %@ kg";
 "detail.delete" = "Usuń check-in";
@@ -484,6 +484,3 @@
 "share.cover.off" = "Na udostępnionym obrazie widać twoją twarz.";
 "share.cover.failed" = "Na jednym ze zdjęć nie da się pewnie zasłonić głowy. Udostępnij linię albo wyłącz zasłanianie. Wtedy będzie widać twoją twarz.";
 "pay.paused.free" = "Zapisywanie zdjęć bez AI i podgląd linii pozostają bezpłatne.";
-"late.go" = "Przeanalizuj teraz";
-"late.discard.d" = "Check-in i zdjęcie zostaną, przepadnie tylko wynik. Analiza i tak się liczy.";
-"late.nothing" = "Nic nie wysłano. Check-in pozostaje bez zmian.";

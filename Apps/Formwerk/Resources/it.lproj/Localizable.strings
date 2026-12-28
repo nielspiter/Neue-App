@@ -236,7 +236,7 @@
 "compare.row.bf" = "Grasso %@";
 "compare.row.done" = "Analizzato";
 "compare.withoutAI" = "salvato senza IA";
-"compare.withoutAI.d" = "Salvata senza IA. La foto serve per il confronto.";
+"compare.withoutAI.d" = "Questa foto non è mai stata inviata. Serve solo per il confronto.";
 "compare.private" = "Salvato nell’app, non nella tua libreria. Si condivide solo ciò che tocchi tu.";
 "detail.weight" = "Peso: %@ kg";
 "detail.delete" = "Elimina check-in";
@@ -484,6 +484,3 @@
 "share.cover.off" = "Nell’immagine condivisa si vede il tuo volto.";
 "share.cover.failed" = "In una delle foto non si riesce a coprire la testa in modo affidabile. Condividi la linea oppure disattiva l’opzione. In quel caso si vedrà il tuo volto.";
 "pay.paused.free" = "Salvare foto senza IA e vedere la tua linea resta gratis.";
-"late.go" = "Analizza ora";
-"late.discard.d" = "Il check-in con la foto resta, si perde solo il risultato. Vale comunque come analisi.";
-"late.nothing" = "Non è stato inviato nulla. Il check-in resta com’è.";

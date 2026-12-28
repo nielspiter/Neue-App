@@ -236,7 +236,7 @@
 "compare.row.bf" = "Graisse %@";
 "compare.row.done" = "Analysé";
 "compare.withoutAI" = "enregistré sans IA";
-"compare.withoutAI.d" = "Enregistrée sans IA. La photo sert à comparer.";
+"compare.withoutAI.d" = "Cette photo n’a jamais été envoyée. Elle sert seulement à comparer.";
 "compare.private" = "Enregistré dans l’app, pas dans votre photothèque. Rien n’est partagé sans votre geste.";
 "detail.weight" = "Poids : %@ kg";
 "detail.delete" = "Supprimer le bilan";
@@ -484,6 +484,3 @@
 "share.cover.off" = "Votre visage est visible sur l’image partagée.";
 "share.cover.failed" = "Sur l’une des photos, la tête ne peut pas être masquée de façon fiable. Partagez la ligne ou désactivez le masquage. Votre visage sera alors visible.";
 "pay.paused.free" = "Enregistrer des photos sans IA et voir votre ligne reste gratuit.";
-"late.go" = "Analyser maintenant";
-"late.discard.d" = "Votre bilan et sa photo restent, seul le résultat est perdu. L’analyse compte quand même.";
-"late.nothing" = "Rien n’a été envoyé. Votre bilan reste tel quel.";

@@ -236,7 +236,7 @@
 "compare.row.bf" = "Lichaamsvet %@";
 "compare.row.done" = "Geanalyseerd";
 "compare.withoutAI" = "bewaard zonder AI";
-"compare.withoutAI.d" = "Bewaard zonder AI. De foto dient om te vergelijken.";
+"compare.withoutAI.d" = "Deze foto is nooit verstuurd. Hij dient alleen om te vergelijken.";
 "compare.private" = "Bewaard in de app, niet in je bibliotheek. Er wordt alleen gedeeld wat jij aantikt.";
 "detail.weight" = "Gewicht: %@ kg";
 "detail.delete" = "Check-in verwijderen";
@@ -484,6 +484,3 @@
 "share.cover.off" = "Op de gedeelde foto is je gezicht te zien.";
 "share.cover.failed" = "Op een van de foto’s is je hoofd niet betrouwbaar af te dekken. Deel de lijn of zet het afdekken uit. Dan is je gezicht te zien.";
 "pay.paused.free" = "Foto’s zonder AI opslaan en je lijn bekijken blijft gratis.";
-"late.go" = "Nu analyseren";
-"late.discard.d" = "Je check-in met foto blijft, alleen het resultaat is weg. Het telt toch als analyse.";
-"late.nothing" = "Er is niets verstuurd. Je check-in blijft zoals hij is.";

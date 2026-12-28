@@ -236,7 +236,7 @@
 "compare.row.bf" = "Grasa %@";
 "compare.row.done" = "Analizado";
 "compare.withoutAI" = "guardado sin IA";
-"compare.withoutAI.d" = "Guardada sin IA. La foto sirve para comparar.";
+"compare.withoutAI.d" = "Esta foto nunca se envió. Solo sirve para comparar.";
 "compare.private" = "Guardado en la app, no en tu fototeca. Solo se comparte lo que tú tocas.";
 "detail.weight" = "Peso: %@ kg";
 "detail.delete" = "Borrar control";
@@ -484,6 +484,3 @@
 "share.cover.off" = "En la imagen compartida se ve tu cara.";
 "share.cover.failed" = "En una de las fotos no se puede tapar la cabeza de forma fiable. Comparte la línea o desactiva la opción. Entonces se verá tu cara.";
 "pay.paused.free" = "Guardar fotos sin IA y ver tu línea sigue siendo gratis.";
-"late.go" = "Analizar ahora";
-"late.discard.d" = "Tu control y la foto se quedan, solo se pierde el resultado. Aun así cuenta como análisis.";
-"late.nothing" = "No se envió nada. Tu control queda como está.";

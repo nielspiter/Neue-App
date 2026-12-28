@@ -101,8 +101,7 @@ enum AppRecipe {
     }
 
     /// Auswertung der schon aufgenommenen Fotos. Aufgenommen wird mit der eigenen Kamera der App (`CheckInCamera`).
-    /// - Parameter day: Tag des Fotos bei einem gespeicherten Check-in; `nil` = gerade aufgenommen.
-    static func scanConfig(plan: BodyPlan?, previous: CheckIn?, sides: [PhotoSide] = [.front], day: Date? = nil, knowsWeight: Bool = true) -> ScanFlowConfig {
+    static func scanConfig(plan: BodyPlan?, previous: CheckIn?, sides: [PhotoSide] = [.front]) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -112,22 +111,19 @@ enum AppRecipe {
                 ExtraShot(title: T("photo.back"), hint: T("camera.hint.back"))
             ],
             consentNote: T("consent.note"),
-            context: { analysisContext(plan: plan, previous: previous, now: day ?? .now, sides: sides, knowsWeight: knowsWeight) }
+            context: { analysisContext(plan: plan, previous: previous, sides: sides) }
         )
     }
 
     /// Angaben für die KI. Keine Namen, nur das, was die Schätzung verbessert.
-    /// - Parameters:
-    ///   - sides: welche Fotos wirklich mitgehen, in dieser Reihenfolge.
-    ///   - knowsWeight: `false` = Das Gewicht im Plan gehört nicht zu diesem Foto und bleibt weg.
-    static func analysisContext(plan: BodyPlan?, previous: CheckIn?, now: Date = .now, sides: [PhotoSide] = [.front],
-                                knowsWeight: Bool = true) -> [String: String] {
+    /// - Parameter sides: welche Fotos wirklich mitgehen, in dieser Reihenfolge.
+    static func analysisContext(plan: BodyPlan?, previous: CheckIn?, now: Date = .now, sides: [PhotoSide] = [.front]) -> [String: String] {
         var context: [String: String] = ["photos": sides.map { "\($0)" }.joined(separator: ", ")]
         if let plan {
             context["sex"] = plan.sex.rawValue
             context["age"] = String(plan.currentAge(now: now))
             context["height_cm"] = String(Int(plan.heightCm))
-            if knowsWeight { context["weight_kg"] = plan.weightKg.oneDecimalPlain }
+            context["weight_kg"] = plan.weightKg.oneDecimalPlain
             context["goal"] = plan.effectiveGoal.promptText
             context["experience"] = plan.experience
             if plan.hidesNumbers { context["hide_body_fat"] = "yes" }

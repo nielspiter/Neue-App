@@ -236,7 +236,7 @@
 "compare.row.bf" = "Body fat %@";
 "compare.row.done" = "analysed";
 "compare.withoutAI" = "saved without AI";
-"compare.withoutAI.d" = "Saved without AI. The photo is used for comparing.";
+"compare.withoutAI.d" = "This photo was never sent. It is only used for comparing.";
 "compare.private" = "Stored in the app, not in your library. Only what you tap yourself is shared.";
 "detail.weight" = "Weight: %@ kg";
 "detail.delete" = "Delete check-in";
@@ -484,6 +484,3 @@
 "share.cover.off" = "Your face is visible in the shared picture.";
 "share.cover.failed" = "Your head can’t be covered reliably in one of the photos. Share the line instead, or turn covering off. Your face will then be visible.";
 "pay.paused.free" = "Saving photos without AI and viewing your line stays free.";
-"late.go" = "Analyse now";
-"late.discard.d" = "Your check-in and photo stay, only the result is lost. It still counts as an analysis.";
-"late.nothing" = "Nothing was sent. Your check-in stays as it is.";

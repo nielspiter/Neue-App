@@ -236,7 +236,7 @@
 "compare.row.bf" = "Körperfett %@";
 "compare.row.done" = "ausgewertet";
 "compare.withoutAI" = "ohne KI gespeichert";
-"compare.withoutAI.d" = "Ohne KI gespeichert. Das Foto dient dem Vergleich.";
+"compare.withoutAI.d" = "Dieses Foto wurde nie übertragen. Es dient nur dem Vergleich.";
 "compare.private" = "Gespeichert in der App, nicht in deiner Mediathek. Geteilt wird nur, was du selbst antippst.";
 "detail.weight" = "Gewicht: %@ kg";
 "detail.delete" = "Check-in löschen";
@@ -484,6 +484,3 @@
 "share.cover.off" = "Auf dem geteilten Bild ist dein Gesicht zu sehen.";
 "share.cover.failed" = "Der Kopf lässt sich auf einem der Fotos nicht sicher verdecken. Teile die Linie, oder schalte das Verdecken aus. Dann ist dein Gesicht zu sehen.";
 "pay.paused.free" = "Fotos ohne KI speichern und deine Linie ansehen bleibt gratis.";
-"late.go" = "Jetzt auswerten";
-"late.discard.d" = "Dein Check-in mit Foto bleibt, nur das Ergebnis ist dann weg. Als Auswertung zählt sie trotzdem.";
-"late.nothing" = "Es wurde nichts gesendet. Dein Check-in bleibt, wie er ist.";
