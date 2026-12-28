@@ -34,4 +34,4 @@ Zuerst lesen (auf origin/claude/project-thread-cznay1, mit `git show`): koordina
 - Bei jeder App mit Test oder Bild belegen: leer, kein Netz, verweigerte Berechtigung, Neustart, lange Texte, 8 Sprachen, dunkel, große Schrift, Bezahlseite. Quelltext allein gilt höchstens als „halb“.
 - Soll-Liste = jede Funktion des Marktführers + 1–2 der besten von Nr. 2 und 3 + ausdrückliche Wünsche aus entscheidungen/<id>.md. Höchstens 8 P- und 6 D-Aufgaben je Lauf; Akzentfarbe laut Stilregister, ein eigenes Markenzeichen.
 
-**Kein KI-Look (Inhaber 28.12.):** Vor jedem Design-Bau die Zeile der App und die Regel in `KI_LOOK.md` lesen.
+**Kein KI-Look (Inhaber 28.12.):** Vor jedem Design-Bau die Zeile der App und die Regel in `DESIGN_WERTUNG.md` (Maßstab) und `KI_LOOK.md` (Ideen) lesen.

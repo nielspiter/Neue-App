@@ -5,11 +5,11 @@
 **Dritter Prüfer ChatGPT:** erledigt 28.12.2026, volle Antworten in `docs/qualitaet/gegenlesen/frage-design-ki-look-a.md` und `-b.md`. Wichtigster Rat: „nicht zu wenig Schmuck, sondern zu viel Erklärung“; ein echtes Beispiel im Bild statt Häkchen, Etiketten und Kleindruck.
 
 ## Regel (Inhaber 28.12.2026)
-1. **Ziel höchstens 2,0** im Mittel der Prüfer, die nichts über Ziel und Vorgeschichte wissen; zusätzlich zu den fünf Design-Noten. Prüfen am neuen Fotosatz, der ohnehin entsteht, kein eigener Mac-Lauf.
+1. **Ziel und Maßstab:** siehe `DESIGN_WERTUNG.md` (neuer, geht vor).
 2. **Ein eigenes Motiv**, das nur zu dieser App passt und echte Daten zeigt. Es trägt Start, Einstieg, Bezahlseite und kleine Symbole.
 3. **Weg damit:** Verläufe auf Knöpfen und Schrift, App-Symbol mit Schein über zentrierter Überschrift, Einstieg aus Symbol und drei Häkchen, Kachelraster aus Symbol, Titel, Untertitel, Funkelsterne, Karten in Karten, Etiketten ohne Nutzen, Farbflächen statt Fotos, graue Erklärabsätze. Rechtlich nötige Hinweise bleiben, kurz und lesbar.
 4. **Einstieg und Bezahlseite je App eigen:** zeigen ein echtes Ergebnis dieser App.
-5. **Keine neue Schablone:** weiß, schwarze Pille, dünne große Zahl ist auch eine. Neue Fassung neben fünf andere Apps legen; ohne Namen muss man sie erkennen.
+5. **Ähnlichkeit ist erlaubt**, wenn die App hochwertig und menschlich wirkt (Inhaber 28.12.). Grenze ist nur, dass Apple sie nicht als Wiederholung ablehnt.
 6. **Alt gegen Neu blind.** Gewinnt die neue Fassung nicht, bleibt die alte.
 7. Ideen unten sind Vorschläge, keine Bauaufträge. Verständlich und bedienbar geht vor Verzierung; Papier, Stempel, Handschrift nur, wo sie etwas erklären, sonst entsteht die nächste Masche.
 
@@ -76,7 +76,7 @@ Mittel aus drei Prüfern: A und B = zwei Claude-Modelle, C = ChatGPT (28.12.2026
 | Homevia | 1.0 | 1 | 1.5 | 0.5 | 26.12. | Fast nichts, nur schwarzer Standardknopf und dünne Überschrift / Die dünnen Überschriften und schwarzen Knöpfe wirken etwas modisch. | Gezeichneter Tunnel reißt bei Störung | Den Tunnel je nach Ort kleine Zeichnungen aufnehmen lassen, etwa Kaffeetasse im Café oder Koffer im Hotel. | Tunnel beim Verbinden sichtbar zusammenwachsen lassen, mit Namen des Cafés. | Bei einer Unterbrechung kleine Datenpunkte sichtbar vor dem Riss anhalten und nach der Verbindung weiterlaufen lassen. |
 | Etavo | 0.7 | 1 | 1 | 0 | 28.12. | Fast nichts, nur dünne große Zahlen und schwarze Pillen / Nur die schwarze Schaltfläche am unteren Rand wirkt vertraut und austauschbar. | Straße mit gelbem Auto als Fortschritt | Die Strecke täglich an gelernte Themen anpassen: Kreisverkehr, Bahnübergang oder Baustelle tauchen unterwegs auf. | Gefahrene Etappen als wachsende Landkarte mit Orten und Schildern sammeln. | Falsch beantwortete Fragen als kleine Baustellen auf der nächsten Lernstrecke wieder auftauchen lassen. |
 
-## Gruppen, die sich zu ähnlich sehen
+## Gruppen mit ähnlichem Aussehen (kein Mangel an sich, siehe Regel 5)
 - Farbsaison, Ketoblick, Grünteller, Formwerk, Metriva, Haarbild, Entdeckerfuchs, Trinota: Gleicher Bausatz: zweifarbiger Verlauf auf Knöpfen und Symbolen, nur die Farben wechseln. 2, 36 und 58 sind fast verwechselbar.
 - Farbsaison, Stilfaden, Setfolio: Dieselbe Bezahlseite: großes Verlaufsbanner mit weißem Symbol und demselben Symbol blass dahinter.
 - Ketoblick, ManuLinea, TintaTempo, Lächelcheck, Etapio, Aspekta, Grünteller, Murento, Rasenrat, Listinta, Metriva, Alternio, Restlos, Habgut, Haarbild, Briefklar, Entdeckerfuchs, Menüwahl, Margino, Pfotencheck, Kilovia, PlanDuo, Trinota: Dieselbe Bezahlseite: App-Symbol, meist mit Schein, mittige Überschrift, zwei Preiskästen, Etikett Günstiger pro Monat, viel Kleingedrucktes.
