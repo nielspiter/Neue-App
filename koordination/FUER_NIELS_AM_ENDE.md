@@ -1,5 +1,7 @@
 # Für Niels am Ende (gebündelt)
 
+**28.12.2026: Der Inhaber will vorerst nichts veröffentlichen, auch nicht den KI-Dienst und die Datenschutz-/Hilfeseiten. Erst ganz am Schluss wieder fragen.**
+
 Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreichung, Schlüssel anlegen, Anfragen an fremde Firmen. Je Projekt ein Abschnitt, jeweils mit der Empfehlung, die bis dahin als Annahme gilt.
 
 ## Alle Projekte
