@@ -49,8 +49,9 @@ KI-Prüfer geben zu gute Noten, für schlichte leere Seiten ebenso wie für eine
 5. **Varianten entwerfen.** Für jedes wichtige Element mehrere deutlich verschiedene Fassungen. Eine Fassung unter Anspruchsniveau kommt nicht in den Vorrat.
 6. **Blind prüfen.** Claude und ChatGPT bewerten unabhängig, ohne die Note des anderen und ohne zu wissen, was alt oder neu ist. Gemini nur mit bestehender Freigabe.
 7. **Einen Stil je App zusammenstellen** und bauen. Nicht die besten Einzelteile mischen, sondern die passenden.
-8. **Weitere Runden, bis mindestens 9 von 10** erreicht sind, am echten Bildschirmfoto des neuesten Baus gemessen. Gegen die Vorbilder vergleichen, nicht nur gegen die eigene alte Fassung.
-9. **Fertige Projekte beobachten.** Bei jeder größeren Änderung und mindestens einmal im Vierteljahr: Vorbilder neu ansehen, eigene App neu bewerten. Fällt sie zurück, geht sie wieder in Schritt 5.
+8. **Soll und Ist je App abgleichen** nach `koordination/design-elemente/SOLL_KRITERIEN.md`: Funktion, Bedienung, klarer nächster Schritt, Spaß, Design, Bezahlseite. Größte Wirkung zuerst umsetzen.
+9. **Weitere Runden, bis mindestens 9 von 10** erreicht sind, am echten Bildschirmfoto des neuesten Baus gemessen. Gegen die Vorbilder vergleichen, nicht nur gegen die eigene alte Fassung.
+10. **Fertige Projekte beobachten.** Bei jeder größeren Änderung und mindestens einmal im Vierteljahr: Vorbilder neu ansehen, eigene App neu bewerten. Fällt sie zurück, geht sie wieder in Schritt 5.
 
 „Fertig“ heißt: Funktion geprüft **und** Design bei mindestens 9 von 10. Das Urteil des Inhabers zählt mehr als jede Prüfernote. Weicht er ab, wird die Eichung oben ergänzt.
 
@@ -67,6 +68,7 @@ KI-Prüfer geben zu gute Noten, für schlichte leere Seiten ebenso wie für eine
 | Datei | Inhalt |
 |---|---|
 | `koordination/design-elemente/ERFOLGSFAKTOREN.md` | Warum Marktführer erfolgreich sind (in Arbeit) |
+| `koordination/design-elemente/SOLL_KRITERIEN.md` | Zwölf Kriterien mit Prüffragen; danach wird jede App gemessen |
 | `koordination/design-elemente/REIHENFOLGE.md` | Reihenfolge der Überarbeitung |
 | `koordination/design-elemente/AUFTRAG_INHABER.md` | Stufenplan der laufenden Verbesserung |
 | `koordination/design-elemente/ELEMENTE_EIGENE.md` | Liste 1: Elemente der eigenen Apps |
