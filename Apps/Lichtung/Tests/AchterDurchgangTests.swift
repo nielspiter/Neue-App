@@ -14,14 +14,7 @@ final class AchterDurchgangTests: XCTestCase {
 
     @MainActor func testEmptyAreaLeadsToAnAreaWithSomethingInIt() throws {
         for area in AreaKind.allCases {
-            var report = DemoLibrary.report()
-            switch area {
-            case .series: report.series = []
-            case .duplicates: report.duplicates = []
-            case .oldScreenshots: report.oldScreenshots = []
-            case .expired: report.expired = []
-            case .videos: report.videos = []
-            }
+            let report = demo(without: area)
             let next = try XCTUnwrap(StartView.next(report, after: area), "\(area)")
             XCTAssertNotEqual(next.area, area)
             XCTAssertEqual(next.area, StartView.rows(report).first, "\(area): zuerst der größte")
@@ -32,10 +25,87 @@ final class AchterDurchgangTests: XCTestCase {
         XCTAssertNil(StartView.next(LibraryReport(), after: .series), "Nirgends etwas: weiter zum Durchgang des Monats")
     }
 
-    @MainActor func testEmptyAreaShowsTwoRowsOfPhotos() {
-        let report = DemoLibrary.report()
+    /// Demo mit genau einem leeren Bereich.
+    private func demo(without area: AreaKind) -> LibraryReport {
+        var report = DemoLibrary.report()
+        switch area {
+        case .series: report.series = []
+        case .duplicates: report.duplicates = []
+        case .oldScreenshots: report.oldScreenshots = []
+        case .expired: report.expired = []
+        case .videos: report.videos = []
+        }
+        return report
+    }
+
+    /// Alles, was die App vorschlägt oder ansehen lässt.
+    private func open(_ report: LibraryReport) -> Set<String> {
+        Set(report.series.flatMap { $0.deletable().map(\.item.id) } + report.duplicates.flatMap { $0.extras.map(\.id) }
+            + report.expired.map(\.id) + report.oldScreenshots.map(\.id))
+    }
+
+    /// Unter „bleiben“ steht nichts, was zugleich vorgeschlagen, vorgemerkt oder zu prüfen ist (Nachprüfung 28.12.2026, M1).
+    @MainActor func testPhotosThatStayAreNeverProposed() throws {
+        for area in AreaKind.allCases {
+            let report = demo(without: area)
+            for most in [8, 12] {
+                let shown = StartView.newest(report, without: [], most: most)
+                XCTAssertTrue(open(report).isDisjoint(with: shown.map(\.id)), "\(area)")
+                XCTAssertLessThanOrEqual(shown.count, most)
+                XCTAssertFalse(shown.contains(where: \.isVideo))
+            }
+        }
+        // Frische Serie: sechs der acht neuesten Bilder, dazu ein Bild zum Prüfen.
+        let photos = (0..<8).map { LibItem(id: "n\($0)", bytes: 1_000_000, date: .now, isVideo: false, duration: 0, pixelWidth: 4032, pixelHeight: 3024) }
+        var fresh = LibraryReport()
+        fresh.items = photos
+        fresh.series = [try XCTUnwrap(PhotoSeries.make(id: "s", members: photos.prefix(6).enumerated().map { i, item in
+            SeriesMember(item: item, metrics: ShotMetrics(sharpness: Double(1000 - i * 100), faceQuality: nil, eyesOpen: 0, faces: 0, brightness: 0.5))
+        }))]
+        let proposed = open(fresh)
+        XCTAssertFalse(proposed.isEmpty)
+        let shown = StartView.newest(fresh, without: ["n7"], most: 8).map(\.id)
+        XCTAssertTrue(proposed.union(["n7"]).isDisjoint(with: shown))
+        XCTAssertFalse(shown.isEmpty, "Das beste Bild und das freie bleiben")
+        // Ist jedes neue Bild offen, bleibt nichts zu zeigen; dann entfällt der Block samt Satz.
+        XCTAssertTrue(StartView.newest(fresh, without: Set(photos.map(\.id)), most: 8).isEmpty)
+    }
+
+    /// Weniger statt älterer Bilder: Was wegfällt, wird nicht aufgefüllt.
+    @MainActor func testMissingPhotosAreNotFilledUp() {
+        var report = LibraryReport()
+        report.items = (0..<20).map { LibItem(id: "n\($0)", bytes: 1, date: .now, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1) }
         XCTAssertEqual(StartView.newest(report, without: [], most: 8).count, 8)
-        XCTAssertFalse(StartView.newest(report, without: [], most: 8).contains(where: \.isVideo))
+        XCTAssertEqual(StartView.newest(report, without: ["n0", "n1"], most: 8).map(\.id), ["n2", "n3", "n4", "n5"])
+    }
+
+    // MARK: S1, S2, S4
+
+    @MainActor func testReminderIsCheckedOnEveryVisit() {
+        XCTAssertTrue(MeView.isShown(tab: "me", phase: .active))
+        XCTAssertFalse(MeView.isShown(tab: "start", phase: .active), "Nach einem Seitenwechsel wird neu geprüft")
+        XCTAssertFalse(MeView.isShown(tab: "me", phase: .background), "Nach den iPhone-Einstellungen wird neu geprüft")
+    }
+
+    /// Bleibt nur Verschontes, ist aufgeräumt; der Bereich bleibt erreichbar.
+    @MainActor func testOnlySparedCopiesMeansNothingToDo() {
+        let photos = ["k0", "k1"].map { LibItem(id: $0, bytes: 1_000_000, date: .now, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1) }
+        var report = LibraryReport()
+        report.items = photos
+        report.duplicates = [DuplicateGroup(items: photos)]
+        XCTAssertEqual(StartView.primary(report)?.area, .duplicates)
+        XCTAssertTrue(StartView.reviewed(report).isEmpty)
+        report.spared = ["k1"]
+        XCTAssertNil(StartView.primary(report), "Sonst stünde da „0 MB, können weg“")
+        XCTAssertEqual(StartView.reviewed(report), [.duplicates])
+        XCTAssertNil(StartView.next(report, after: .series))
+    }
+
+    func testHelpTextsInEveryLanguage() throws {
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            XCTAssertTrue(try text("help.pull", language).contains("FotoSaldo"), language)
+            XCTAssertNotEqual(try text("help.estimate", language), "help.estimate", language)
+        }
     }
 
     // MARK: E2 Start

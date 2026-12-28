@@ -10,8 +10,11 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
 - **Kleine iPhones** (Höhe unter 700, `LStyle.isShort`): Bezahlseite ohne Bilder, Start mit niedriger Vorschau, Bordkarte als `BoardingStub`.
 - **Fotos** löst der fertige Zustand aus (`ShotCurtain`): neue Ansichten mit `.shotReady(...)` melden, sonst hebt sich der Vorhang erst nach 12 s.
   `-shotState areaEmpty` leert nur den gezeigten Bereich.
-- **Eigene Wahl bleibt nach Rückgängig** (`choose` ändert auch `passHistory`); Verschontes zählt nicht in `proposal`. `ReadingCache.version` = 6.
+- **Eigene Wahl bleibt nach Rückgängig** (`choose` ändert auch `passHistory`); Verschontes zählt nicht in `proposal`. `ReadingCache.version` = 7.
 - Garantie und Gültigkeit über Monate oder Jahre werden nie als „vorbei“ vorgeschlagen (`ExpiryParser`).
+- **„Deine neuesten Bilder bleiben“** (`StartView.newest`) zeigt nie Vorgeschlagenes, Vorgemerktes oder „zum Prüfen“ und füllt nicht mit älteren auf.
+- **Seiten bleiben stehen**: `.task` läuft nur einmal. Was bei jedem Besuch zu prüfen ist, an `.task(id:)` hängen (`MeView.isShown`).
+- Bleibt nur Verschontes (`StartView.reviewed`), gilt der Start als aufgeräumt; die Zeile dorthin bleibt.
 
 ## Stand 27.12.2026 (sechster Durchgang, Nachprüfung N1–N3, K1–K7)
 - **„Doch behalten“** läuft über `LibraryStore.rescue`, nicht über `keep`: Es gilt auch in allen Ständen von `passHistory`.

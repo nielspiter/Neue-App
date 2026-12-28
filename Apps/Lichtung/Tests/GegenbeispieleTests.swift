@@ -165,7 +165,9 @@ final class GegenbeispieleTests: XCTestCase {
                      // Zeiträume, „de 27“, Quartal, Woche und Dauer (Nachprüfung 27.12.2026, F3)
                      "gültig 01/25-12/27", "gültig 01/25 – 12/27", "válido até dezembro de 27", "válido hasta diciembre de 27", "bis Ende 27", "gültig bis Q3 27",
                      "KW 45/27", "EXP 12 27", "24 Monate Garantie, Kauf 03.05.2025", "Gutschein, 3 Jahre gültig", "Gutschein\nein Jahr gültig ab Kauf 03.05.2025",
-                     "2 year warranty", "garantie 2 ans", "garantía de 3 años", "garanzia 24 mesi", "garantia de 2 anos", "2 jaar garantie", "gwarancja 24 miesiące"]
+                     "2 year warranty", "garantie 2 ans", "garantía de 3 años", "garanzia 24 mesi", "garantia de 2 anos", "2 jaar garantie", "gwarancja 24 miesiące",
+                     // Kürzel, Jahreszeiten, Haltbarkeit (Nachprüfung 28.12.2026, S3)
+                     "Garantie 24 Mon.", "2 J. Garantie", "expires in 24 months", "läuft in 3 Jahren ab", "bis Mitte 27", "bis Herbst 27", "bis Anfang 28", "MHD 03 28", "Vignette 27"]
         for text in texts {
             var r = LibraryReport()
             let item = LibItem(id: "s", bytes: 1, date: old, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)
@@ -177,7 +179,7 @@ final class GegenbeispieleTests: XCTestCase {
         }
         // Gegenprobe: ohne Datum oder mit einem vergangenen bleibt es ein alter Screenshot.
         for text in ["Rezept Linsensuppe", "Arzttermin 12.03.2026", "Highscore 98 Punkte", "Pizza 9.50 €", "Summe 12.80", "Treffen 9.35 Uhr", "iOS 17.40", "Bus 10:45",
-                     "Nov 27, 2025", "gültig bis 09/25", "gültig 01/24-09/25", "bis Ende 25", "Garantie abgelehnt", "Urlaub 3 Jahre her", "KW 45"] {
+                     "Nov 27, 2025", "gültig bis 09/25", "gültig 01/24-09/25", "bis Ende 25", "Garantie abgelehnt", "Urlaub 3 Jahre her", "KW 45", "Mo. 24. Mon.", "Mitte 25", "MHD 03 25", "Vignette 25"] {
             var r = LibraryReport()
             r.items = [LibItem(id: "s", bytes: 1, date: old, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)]
             r.readings = ["s": ScreenshotReading(finding: ExpiryParser.evaluate(text: text, captured: old), latest: ExpiryParser.furthestDay(in: text, captured: old))]
