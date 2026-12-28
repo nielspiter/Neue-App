@@ -321,7 +321,7 @@ struct CheckInResultView: View {
     private func sentence(_ story: LineStory) -> String {
         guard let comparison = story.comparison else { return care == nil ? T("result.line.first") : T("result.line.new") }
         guard !hideNumbers, let change = comparison.shoulders else { return T("result.line.new") }
-        if change.isOpen { return T("measure.open") }
+        if change.isOpen { return T("measure.waiting") }
         if ScreenshotSupport.showsExamples { return change.exampleSentence() }
         if change.isSame { return T("result.shoulders.same") }
         return change.percent > 0 ? T("result.shoulders.wider") : T("result.shoulders.narrower")
@@ -435,10 +435,16 @@ struct CheckInResultView: View {
     private func bodyFat(_ story: LineStory?) -> Text {
         let now = Text(analysis.bodyFat.text).fontWeight(.semibold)
         guard story?.comparison?.isComparable == true, let start, start.bfHigh > 0 else { return now }
-        guard BodyFatChange.step(before: start.bodyFat, after: analysis.bodyFat) != 0 else {
-            return now + Text(", " + T("bfchange.same")).foregroundColor(Ink.sub)
-        }
+        let found = verdict(since: start)
+        guard found.isChange else { return now + Text(", " + found.text).foregroundColor(Ink.sub) }
         return Text(start.bodyFat.text + " → ").foregroundColor(Ink.sub) + now
+    }
+
+    /// Körperfett gegenüber einem früheren Check-in; eine Veränderung braucht ein zweites Foto.
+    private func verdict(since old: CheckIn) -> BodyFatChange.Verdict {
+        let earlier = self.earlier
+        guard let index = earlier.firstIndex(where: { $0.id == old.id }) else { return .same }
+        return series.bodyFat(earlier.map(\.assessedBodyFat) + [analysis.bodyFat], from: index, to: earlier.count)
     }
 
     private func fact(_ title: String, _ value: Text) -> some View {
@@ -497,7 +503,7 @@ struct CheckInResultView: View {
 
     private var change: String? {
         guard care == nil, isComparable, let previous, previous.bfHigh > 0 else { return nil }
-        return T("result.since", previous.date.shortDay, BodyFatChange.text(before: previous.bodyFat, after: analysis.bodyFat))
+        return T("result.since", previous.date.shortDay, verdict(since: previous).text)
     }
 
     private var regions: some View {

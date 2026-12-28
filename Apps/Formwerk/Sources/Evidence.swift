@@ -50,7 +50,35 @@ struct PhotoSeries {
     /// Startbild für ein Foto: das älteste davor, das für sich taugt und zu ihm passt (Kleidung, Neigung, Haltung, Abstand).
     func reference(for index: Int) -> Int? {
         guard photos.indices.contains(index), photos[index].isUsable else { return nil }
-        return photos[..<index].firstIndex { $0.isUsable && OutlineComparison(before: $0.outline, after: photos[index].outline).isComparable }
+        return photos.indices[..<index].first { photos[$0].isUsable && pair($0, index).isComparable }
+    }
+
+    /// Ein Fotopaar ohne Bestätigung. Über 7 % an den Schultern gelten als gedreht, außer drei Fotos nacheinander zeigen denselben Unterschied.
+    func pair(_ start: Int, _ end: Int) -> OutlineComparison {
+        let found = OutlineComparison(before: photos[start].outline, after: photos[end].outline)
+        guard found.issues == [.turned], isLasting(start, end) else { return found }
+        return OutlineComparison(before: photos[start].outline, after: photos[end].outline, isLasting: true)
+    }
+
+    /// So weit dürfen die drei Fotos untereinander abweichen, in Prozent: die normale Streuung einer Aufnahme.
+    static let lastingSpread = 4.0
+
+    private func isLasting(_ start: Int, _ end: Int) -> Bool {
+        guard start < end else { return false }
+        // Brauchbare Fotos nach dem Startbild, die abgesehen von der Drehung dazu passen.
+        let shifts = photos.indices.dropFirst(start + 1).compactMap { index -> (index: Int, shift: Double)? in
+            guard photos[index].isUsable else { return nil }
+            return OutlineComparison(before: photos[start].outline, after: photos[index].outline, isLasting: true).shoulderShift.map { (index, $0) }
+        }
+        guard let place = shifts.firstIndex(where: { $0.index == end }) else { return false }
+        return (max(0, place - 2)...place).contains { first in
+            guard first + 2 < shifts.count else { return false }
+            let three = Array(shifts[first...(first + 2)])
+            let values = three.map(\.shift)
+            guard let low = values.min(), let high = values.max(), high - low <= Self.lastingSpread else { return false }
+            guard low >= OutlineComparison.shoulderTolerance || high <= -OutlineComparison.shoulderTolerance else { return false }
+            return zip(three, three.dropFirst()).allSatisfy { photos[$1.index].date.timeIntervalSince(photos[$0.index].date) >= Self.spacing }
+        }
     }
 
     /// Foto, mit dem das nächste verglichen wird: Startbild des neuesten brauchbaren, sonst dieses selbst.
@@ -60,20 +88,39 @@ struct PhotoSeries {
 
     /// Vergleich zweier Fotos. Eine Veränderung steht erst fest, wenn das Foto davor oder danach sie in derselben Richtung zeigt.
     func comparison(from start: Int, to end: Int) -> OutlineComparison {
-        let pair = OutlineComparison(before: photos[start].outline, after: photos[end].outline)
-        guard pair.isComparable, start < end else { return pair }
+        let found = pair(start, end)
+        guard found.isComparable, start < end else { return found }
+        return found.confirmed(by: witnesses(from: start, to: end).map { pair(start, $0) })
+    }
+
+    /// Je ein Foto davor und danach, das zum Startbild passt und eine Veränderung bestätigen kann.
+    /// - Parameter counts: nimmt nur Fotos, für die das gilt (z. B. mit Körperfett-Schätzung).
+    func witnesses(from start: Int, to end: Int, where counts: (Int) -> Bool = { _ in true }) -> [Int] {
+        guard start < end else { return [] }
         let before = Array(((start + 1)..<end).reversed()), after = Array(photos.indices.dropFirst(end + 1))
-        return pair.confirmed(by: [witness(start, before, end), witness(start, after, end)].compactMap { $0 })
+        return [witness(start, before.filter(counts), end), witness(start, after.filter(counts), end)].compactMap { $0 }
+    }
+
+    /// Körperfett zweier Fotos. Auch hier zählt eine Veränderung erst, wenn ein weiteres Foto sie in derselben Richtung zeigt.
+    /// - Parameter ranges: Schätzung je Foto, `nil` ohne Auswertung.
+    func bodyFat(_ ranges: [BodyFatRange?], from start: Int, to end: Int) -> BodyFatChange.Verdict {
+        guard ranges.count == photos.count, start < end, let old = ranges[start], let new = ranges[end] else { return .same }
+        let step = BodyFatChange.step(before: old, after: new)
+        guard step != 0 else { return .same }
+        let agrees = witnesses(from: start, to: end) { ranges[$0] != nil }.contains { index in
+            guard let other = ranges[index] else { return false }
+            return BodyFatChange.step(before: old, after: other) * step > 0
+        }
+        return agrees ? .changed(step) : .open
     }
 
     /// Nächstes brauchbares Foto, das zum Startbild passt und weit genug von beiden entfernt ist.
-    private func witness(_ start: Int, _ order: [Int], _ end: Int) -> OutlineComparison? {
+    private func witness(_ start: Int, _ order: [Int], _ end: Int) -> Int? {
         for index in order {
             let photo = photos[index]
             guard photo.isUsable, abs(photo.date.timeIntervalSince(photos[end].date)) >= Self.spacing,
                   photo.date.timeIntervalSince(photos[start].date) >= Self.spacing else { continue }
-            let pair = OutlineComparison(before: photos[start].outline, after: photo.outline)
-            if pair.isComparable { return pair }
+            if pair(start, index).isComparable { return index }
         }
         return nil
     }
@@ -88,9 +135,11 @@ struct OutfitOption: Equatable, Identifiable {
     var id: Date { date }
 
     static let limit = 3
+    /// Beim Einlesen und Ändern alter Fotos stehen mehr zur Wahl als gleich nach der Aufnahme.
+    static let longLimit = 8
 
     /// Neueste zuerst, jede Kleidung einmal, nur von Fotos, die sich vergleichen lassen.
-    static func options(from photos: [BodyPhoto]) -> [OutfitOption] {
+    static func options(from photos: [BodyPhoto], limit: Int = OutfitOption.limit) -> [OutfitOption] {
         var result: [OutfitOption] = []
         for photo in photos.sorted(by: { $0.date > $1.date }) where photo.isUsable {
             let outfit = photo.outline?.capture?.outfit

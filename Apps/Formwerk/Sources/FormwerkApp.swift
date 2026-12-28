@@ -16,7 +16,16 @@ struct FormwerkApp: App {
     private let isPersistent: Bool
 
     init() {
-        let store = PlanStore()
+        let defaults = UserDefaults.standard
+        // Stand des Einstiegs im Kern: 0 = Fragebogen, 1 = Plan, 2 = fertig.
+        let isSetUp = defaults.integer(forKey: "core.stage") > 0
+        let store = PlanStore(isSetUp: isSetUp)
+        if ScreenshotSupport.stage > 0, store.plan == nil {
+            store.plan = ScreenshotSupport.plan()
+        } else if isSetUp, store.needsQuestions {
+            // Aus der Sicherung kam nicht alles zurück, oder eine Frage ist neu: noch einmal fragen, mit den alten Antworten als Vorauswahl.
+            defaults.set(0, forKey: "core.stage")
+        }
         let opened = FormStore.open()
         container = opened.container
         isPersistent = opened.isPersistent

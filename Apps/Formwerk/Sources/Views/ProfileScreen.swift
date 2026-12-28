@@ -215,7 +215,7 @@ struct ProfileScreen: View {
             .foregroundStyle(Ink.text)
             if !notAllowed { Text(reminderText).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true) }
             if let care = Care.needed(plan: planStore.plan, checkIns: checkIns) { CareNote(text: care.text) }
-            Button(T("profile.redo")) { OnboardingStore.reset() }.buttonStyle(.formText)
+            Button(T("profile.redo")) { planStore.askAgain() }.buttonStyle(.formText)
         }
         .navigationTitle(T("me.goal"))
         .navigationBarTitleDisplayMode(.inline)
@@ -229,7 +229,7 @@ struct ProfileScreen: View {
         ) {
             Section {
                 LanguagePicker()
-                ShareLink(item: CheckInExport.make(checkIns: checkIns, measures: measures, hidesBodyFat: planStore.plan?.hidesNumbers ?? false),
+                ShareLink(item: CheckInExport.make(checkIns: checkIns, measures: measures, hidesBodyFat: planStore.plan?.hidesNumbers ?? true),
                           preview: SharePreview("Formwerk.csv")) {
                     Text(T("export.button"))
                 }
@@ -295,7 +295,7 @@ struct ProfileScreen: View {
         Reminders.cancel([CheckInReminder.id] + TrainingReminder.allIDs)
         CheckInReminder.clearDelivered()
         // Auch die Merker der Bewegungen und der ersten Seite: Danach beginnt alles wie beim ersten Start.
-        for key in [SelfTimer.key, WelcomeView.key, "formwerk.ghost", "formwerk.shown.home", "formwerk.shown.result"] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [SelfTimer.key, WelcomeView.key, "formwerk.ghost", "formwerk.shown.home", "formwerk.shown.result", CheckInReminder.plannedKey] { UserDefaults.standard.removeObject(forKey: key) }
         planStore.reset()
     }
 }

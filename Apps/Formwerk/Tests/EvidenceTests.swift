@@ -149,6 +149,73 @@ final class EvidenceTests: XCTestCase {
         XCTAssertTrue(changed.withoutClothes.isGood)
     }
 
+    // MARK: Drehung oder echte Veränderung (N7)
+
+    func testBigChangeCountsOnceThreePhotosShowIt() throws {
+        let start = try line()
+        func series(_ shifts: [Double]) -> PhotoSeries {
+            PhotoSeries(photos: ([0] + shifts).enumerated().map { photo(Double($0.offset) * 14, scaled(start, shoulders: $0.element)) })
+        }
+        // Ein oder zwei Fotos: Der Körper steht wohl gedreht.
+        XCTAssertEqual(series([12]).comparison(from: 0, to: 1).issues, [.turned])
+        XCTAssertEqual(series([12, 11]).comparison(from: 0, to: 2).issues, [.turned])
+        let real = series([12, 11, 12])
+        XCTAssertEqual(real.reference(for: 3), 0, "Das Startbild wandert nicht mehr")
+        XCTAssertEqual(real.comparison(from: 0, to: 3).shoulders?.percent, 12)
+        XCTAssertEqual(series([-10, -9, -10]).comparison(from: 0, to: 3).shoulders?.percent, -10)
+        // Mal so, mal so gedreht, oder ein Ausreißer dazwischen: keine Veränderung.
+        XCTAssertEqual(series([12, -10, 12]).comparison(from: 0, to: 3).issues, [.turned])
+        XCTAssertEqual(series([12, 0, 12]).comparison(from: 0, to: 3).issues, [.turned])
+        // Drei Fotos vom selben Tag sind nur ein Beleg.
+        let sameDay = PhotoSeries(photos: [photo(0, start)] + [28, 28.01, 28.02].map { photo($0, scaled(start, shoulders: 12)) })
+        XCTAssertEqual(sameDay.comparison(from: 0, to: 3).issues, [.turned])
+    }
+
+    /// Echte +12 % in einem Jahr standen bisher als +7 % da, weil das Startbild mitwanderte.
+    func testSlowGrowthKeepsItsStart() throws {
+        let start = try line()
+        let series = PhotoSeries(photos: (0...12).map { photo(Double($0) * 28, scaled(start, shoulders: Double($0))) })
+        XCTAssertEqual(series.reference(for: 12), 0)
+        XCTAssertEqual(try XCTUnwrap(LineStory(series)).comparison?.shoulders?.percent, 12)
+    }
+
+    // MARK: Kleidung nachträglich (N4)
+
+    func testChangedClothesMakeAnOldPhotoComparable() throws {
+        let mine = try line(outfit: "a")
+        var old = try line(pitch: nil, outfit: nil)
+        XCTAssertEqual(PhotoSeries(photos: [photo(0, old), photo(90, mine)]).comparison(from: 0, to: 1).issues, [.clothes])
+        old.capture?.outfit = OutfitOption.options(from: [photo(90, mine)]).first?.outfit
+        XCTAssertTrue(PhotoSeries(photos: [photo(0, old), photo(90, mine)]).comparison(from: 0, to: 1).isComparable)
+        let many = try (0..<6).map { photo(Double($0), try line(outfit: "\($0)")) }
+        XCTAssertEqual(OutfitOption.options(from: many).count, 3)
+        XCTAssertEqual(OutfitOption.options(from: many, limit: OutfitOption.longLimit).count, 6)
+    }
+
+    // MARK: Körperfett (N8)
+
+    func testBodyFatNeedsASecondPhoto() throws {
+        let body = try line()
+        func verdict(_ mids: [Double?], days: [Double]? = nil, to end: Int? = nil) -> BodyFatChange.Verdict {
+            let photos = mids.indices.map { photo(days?[$0] ?? Double($0) * 14, body) }
+            let ranges = mids.map { mid in mid.map { BodyFatRange(low: $0 - 2, high: $0 + 2) } }
+            return PhotoSeries(photos: photos).bodyFat(ranges, from: 0, to: end ?? mids.count - 1)
+        }
+        XCTAssertEqual(verdict([22, 17]), .open)
+        XCTAssertEqual(verdict([22, nil, 17]), .open, "Ein Foto ohne Auswertung bestätigt nichts")
+        XCTAssertEqual(verdict([22, 22, 17]), .open)
+        XCTAssertEqual(verdict([22, 27, 17]), .open)
+        XCTAssertEqual(verdict([22, 17, 17]), .changed(-1))
+        XCTAssertEqual(verdict([22, 17, 17], to: 1), .changed(-1), "Das nächste Foto bestätigt auch rückwirkend")
+        XCTAssertEqual(verdict([22, 17, 17], days: [0, 28, 28.01]), .open)
+        XCTAssertEqual(verdict([22, 21, 20]), .same)
+        XCTAssertEqual(BodyFatChange.Verdict.open.text, T("measure.unsure"))
+        XCTAssertFalse(BodyFatChange.Verdict.open.isChange)
+        let a = BodyFatRange(low: 20, high: 24), b = BodyFatRange(low: 15, high: 19)
+        XCTAssertFalse(BodyFatChange.spans(before: a, after: b, .open).contains("→"))
+        XCTAssertTrue(BodyFatChange.spans(before: a, after: b, .changed(-1)).contains("→"))
+    }
+
     // MARK: Höhe, Führung, Kleidungsfrage
 
     func testCameraHeightFollowsTiltAndPicture() throws {
@@ -235,6 +302,30 @@ final class EvidenceTests: XCTestCase {
 
     func testFewFalseAlarmsWithoutAnyChange() throws {
         XCTAssertLessThanOrEqual(try reported(waistAtEnd: 0), 0.05)
+    }
+
+    /// Drei Auswertungen eines unveränderten Körpers, jede Schätzung streut um ±2 Punkte: Wie oft meldet die App am Ende eine Veränderung?
+    private func bodyFatReported(change: Double, noise: Double, rounds: Int = 2000) throws -> Double {
+        let body = try line()
+        var dice = Dice(state: 7), hits = 0
+        let photos = (0..<3).map { photo(Double($0) * 14, body) }
+        for _ in 0..<rounds {
+            let ranges: [BodyFatRange?] = [0, change, change].map { shift in
+                let mid = 22 + shift + dice.noise(noise)
+                return BodyFatRange(low: mid - 2, high: mid + 2)
+            }
+            if PhotoSeries(photos: photos).bodyFat(ranges, from: 0, to: 2).isChange { hits += 1 }
+        }
+        return Double(hits) / Double(rounds)
+    }
+
+    func testFewFalseBodyFatAlarms() throws {
+        XCTAssertLessThan(try bodyFatReported(change: 0, noise: 2), 0.1)
+        XCTAssertLessThan(try bodyFatReported(change: 0, noise: 2.5), 0.1)
+    }
+
+    func testRealBodyFatChangeIsFound() throws {
+        XCTAssertGreaterThanOrEqual(try bodyFatReported(change: -8, noise: 2), 0.7)
     }
 
     func testRealChangeIsFound() throws {

@@ -181,7 +181,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             if wider == nil, narrower == nil, isWaiting(story) {
                 // Das Foto zeigt etwas, aber noch kein zweites bestätigt es.
-                sinceLabel(T("measure.open"))
+                sinceLabel(T("measure.waiting"))
             }
             if let wider {
                 changeLabel(wider, .shoulders)
@@ -246,7 +246,7 @@ struct HomeView: View {
                 ExampleValuesNote()
             }
         } else if isWaiting(story) {
-            sinceLabel(T("measure.open"))
+            sinceLabel(T("measure.waiting"))
         }
     }
 

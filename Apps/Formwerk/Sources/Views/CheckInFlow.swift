@@ -26,9 +26,17 @@ struct CheckInFlow: View {
     /// Kennung der Kleidung; `nil` = Frage noch offen.
     @State private var outfit: String?
     /// Kopien mit verdecktem Kopf: Nur sie gehen zur Auswertung.
-    @State private var covered: [UIImage] = []
+    @State private var covered: [UIImage] = ScreenshotSupport.showsSend ? [ScreenshotSupport.coveredPicture] : []
     @State private var isCovering = false
-    @State private var coverFailed = false
+    /// Welches Foto sich nicht sicher verdecken ließ und warum.
+    @State private var refusal: Refusal?
+    /// „Das wird geschickt“ steht da.
+    @State private var showsSend = ScreenshotSupport.showsSend
+
+    private struct Refusal {
+        let index: Int
+        let problem: HeadProblem
+    }
 
     private var plan: BodyPlan? { planStore.plan }
     private var care: Care? { Care.needed(plan: plan, checkIns: checkIns) }
@@ -42,6 +50,7 @@ struct CheckInFlow: View {
         line.capture = shot.capture(outline: line, outfit: outfit)
         return line
     }
+    private var isMinorPhoto: Bool { plan?.mayBeMinor(onAnyOf: [date] + shot.fileDates.compactMap { $0 }) == true }
     /// Ein altes Foto aus der Mediathek verschiebt den nächsten Termin nicht.
     private var newestDate: Date { max(date, checkIns.last?.date ?? date) }
 
@@ -49,6 +58,14 @@ struct CheckInFlow: View {
         Group {
             if isAnalyzing {
                 analysis
+            } else if showsSend, !covered.isEmpty {
+                SendPreview(images: covered) {
+                    showsSend = false
+                    isAnalyzing = true
+                } onBack: {
+                    showsSend = false
+                    covered = []
+                }
             } else {
                 CheckInCamera(
                     images: $images,
@@ -56,7 +73,7 @@ struct CheckInFlow: View {
                     startOutline: startOutline,
                     check: outlineReady ? ShotCheck(outline: outline, date: date, earlier: earlier) : nil,
                     clothes: ClothesQuestion(options: outlineReady && line != nil ? outfits : [], answer: outfit, onAnswer: answer),
-                    isMinorPhoto: plan?.mayBeMinor(on: date) == true,
+                    isMinorPhoto: isMinorPhoto,
                     careText: care?.pauses == true ? care?.text : nil,
                     isSaving: isSaving || isCovering,
                     onAnalyze: { Task { await analyze() } },
@@ -79,7 +96,12 @@ struct CheckInFlow: View {
             outlineReady = true
         }
         .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
-        .alert(T("face.failed"), isPresented: $coverFailed) { Button(T("common.ok")) {} } message: { Text(T("face.failed.d")) }
+        .alert(T("face.failed"), isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } }), presenting: refusal) { found in
+            Button(T("face.retake")) { drop(from: found.index) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { found in
+            Text(photoName(found.index) + ": " + found.problem.text + " " + T("face.nothing"))
+        }
         .privacyShield()
     }
 
@@ -95,29 +117,40 @@ struct CheckInFlow: View {
             outfit = OutfitOption.newID()
             return
         }
-        if let known = option.outfit {
-            outfit = known
-            return
-        }
-        // Älteres Foto ohne Kennung: Beide bekommen jetzt dieselbe.
-        let id = OutfitOption.newID()
-        checkIns.last { $0.date == option.date }?.setOutfit(id)
-        try? context.save()
-        outfit = id
+        outfit = CheckInStore.outfit(for: option, in: checkIns, context: context)
     }
 
-    /// Erst den Kopf verdecken, dann auswerten. Lässt er sich nicht finden, geht nichts hinaus.
+    /// Erst den Kopf verdecken, dann zeigen, was geschickt wird. Ist er nicht sicher verdeckt, geht nichts hinaus.
     private func analyze() async {
-        guard !isCovering, care?.pauses != true else { return }
+        guard !isCovering, care?.pauses != true, !isMinorPhoto else { return }
         isCovering = true
         defer { isCovering = false }
-        guard let ready = await FaceCover.cover(images) else {
-            coverFailed = true
+        switch await FaceCover.cover(images) {
+        case .refused(let index, let problem):
+            refusal = Refusal(index: index, problem: problem)
+        case .ready(let copies):
+            guard copies.count == images.count, !copies.isEmpty else { return }
+            covered = copies
+            showsSend = true
+        }
+    }
+
+    private func photoName(_ index: Int) -> String {
+        switch index {
+        case 0: return T("photo.front")
+        case 1: return T("photo.side")
+        default: return T("photo.back")
+        }
+    }
+
+    /// Das nicht verdeckbare Foto weglassen; danach lässt es sich neu aufnehmen. Ist es das von vorn, beginnt die Aufnahme neu.
+    private func drop(from index: Int) {
+        guard index > 0 else {
+            retake()
             return
         }
-        guard !images.isEmpty else { return }
-        covered = ready
-        isAnalyzing = true
+        images = Array(images.prefix(index))
+        shot.fileDates = Array(shot.fileDates.prefix(index))
     }
 
     private var analysis: some View {
@@ -150,6 +183,7 @@ struct CheckInFlow: View {
         images = []
         covered = []
         shot = FrontShot()
+        showsSend = false
         isAnalyzing = false
     }
 

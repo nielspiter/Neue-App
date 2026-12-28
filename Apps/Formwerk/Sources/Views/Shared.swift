@@ -104,6 +104,32 @@ struct FocusLine: View {
     }
 }
 
+/// Eine Antwort über die ganze Breite; die gewählte ist gefüllt.
+struct ChoiceRow: View {
+    let title: String
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Text(title).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if isOn { Image(systemName: "checkmark").accessibilityHidden(true) }
+            }
+            .font(.body.weight(isOn ? .semibold : .regular))
+            .foregroundStyle(isOn ? Ink.onText : Ink.text)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .background(isOn ? Ink.text : Ink.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
 struct Hairline: View {
     var body: some View { Rectangle().fill(Ink.hair).frame(height: 1).accessibilityHidden(true) }
 }

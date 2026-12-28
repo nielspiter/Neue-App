@@ -32,7 +32,8 @@ struct ProgressScreen: View {
     @State private var metric: Metric?
     @State private var region = BodyRegion.shoulders
     @State private var showMeasure = false
-    @State private var showImport = false
+    @State private var showImport = ScreenshotSupport.opensImport
+    @State private var path: [UUID] = []
     @State private var showsAllBadges = false
     /// Angetipptes Foto auf der Zeitachse; `nil` = das neueste.
     @State private var picked: Int?
@@ -52,7 +53,7 @@ struct ProgressScreen: View {
 
     var body: some View {
         let lines = HistoryLines(checkIns, comparesNothing: care != nil)
-        return NavigationStack {
+        return NavigationStack(path: $path) {
             GeometryReader { geo in
                 FormPage(title: headline(lines), fold: checkIns.isEmpty && !isLarge ? geo.size.height : nil) {
                     if let care { CareNote(text: care.text).foldGap(16) }
@@ -79,6 +80,9 @@ struct ProgressScreen: View {
             }
             .sheet(isPresented: $showMeasure) { MeasureSheet() }
             .sheet(isPresented: $showImport) { ImportPhotosView() }
+            .task(id: checkIns.count) {
+                if ScreenshotSupport.opensDetail, path.isEmpty, let last = checkIns.last { path = [last.id] }
+            }
         }
     }
 
@@ -169,7 +173,7 @@ struct ProgressScreen: View {
         }
         controls.foldGap(16)
         if !hidesNumbers, current.part != nil, let picked = shownIndex(shown), lines.lines[picked].story?.comparison?.isOpen == true {
-            Text(T("measure.open")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true).foldGap(12)
+            Text(T("measure.waiting")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true).foldGap(12)
         }
         if let caption, !shown.isEmpty {
             Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true).foldGap(12)

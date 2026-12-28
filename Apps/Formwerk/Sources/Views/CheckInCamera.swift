@@ -27,7 +27,7 @@ struct CheckInCamera: View {
     /// Prüfung des ersten Fotos; `nil`, solange sie läuft.
     let check: ShotCheck?
     let clothes: ClothesQuestion
-    /// Das Aufnahmedatum liegt vor dem 18. Geburtstag: Dieses Foto nimmt die App nicht an.
+    /// Eines der Fotos stammt vielleicht aus der Zeit vor dem 18. Geburtstag: Dann nimmt die App keines an.
     let isMinorPhoto: Bool
     /// Schwangerschaft, nach der Geburt, niedriges Gewicht: Foto speichern ja, Auswertung nein.
     let careText: String?
@@ -353,6 +353,7 @@ struct CheckInCamera: View {
                     return
                 }
                 if isFirst { shot = front }
+                shot.fileDates.append(.now)
                 add(image)
             }
         }
@@ -372,7 +373,9 @@ struct CheckInCamera: View {
             return
         }
         // Das Datum steht im Foto oder der Nutzer nennt es; „heute“ nimmt die App nie von selbst an.
-        if images.isEmpty { shot = FrontShot(taken: PhotoDate.taken(data)) }
+        let day = PhotoDate.taken(data)
+        if images.isEmpty { shot = FrontShot(taken: day) }
+        shot.fileDates.append(day)
         add(image)
     }
 
@@ -452,35 +455,16 @@ struct CheckInCamera: View {
                 Text(T("clothes.title")).font(.headline).foregroundStyle(Ink.text)
                 Text(T("clothes.d")).font(.subheadline).foregroundStyle(Ink.sub)
                 ForEach(clothes.options) { option in
-                    choice(T("clothes.same", option.date.dayWithYearIfOld()), isOn: clothes.answer != nil && clothes.answer == option.outfit) {
+                    ChoiceRow(title: T("clothes.same", option.date.dayWithYearIfOld()), isOn: clothes.answer != nil && clothes.answer == option.outfit) {
                         clothes.onAnswer(option)
                     }
                 }
-                choice(T("clothes.other"), isOn: clothes.answer != nil && !clothes.options.contains { $0.outfit == clothes.answer }) {
+                ChoiceRow(title: T("clothes.other"), isOn: clothes.answer != nil && !clothes.options.contains { $0.outfit == clothes.answer }) {
                     clothes.onAnswer(nil)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private func choice(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Text(title).multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                if isOn { Image(systemName: "checkmark").accessibilityHidden(true) }
-            }
-            .font(.body.weight(isOn ? .semibold : .regular))
-            .foregroundStyle(isOn ? Ink.onText : Ink.text)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-            .background(isOn ? Ink.text : Ink.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     /// Gleich sagen, ob sich das Foto vergleichen lässt: Jetzt steht das iPhone noch.

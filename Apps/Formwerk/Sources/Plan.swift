@@ -69,6 +69,11 @@ struct BodyPlan: Codable, Equatable {
         return calendar.component(.year, from: date) - born < Self.minimumYears
     }
 
+    /// Zu einem Foto können mehrere Tage gehören: das Datum aus der Datei und das genannte. Einer unter der Grenze genügt.
+    func mayBeMinor(onAnyOf dates: [Date], calendar: Calendar = .current) -> Bool {
+        dates.contains { mayBeMinor(on: $0, calendar: calendar) }
+    }
+
     var bmi: Double {
         let m = heightCm / 100
         return m > 0 ? weightKg / (m * m) : 0
@@ -189,6 +194,30 @@ struct BodyPlan: Codable, Equatable {
         plan.isExpecting = sex != .male && answers["expecting"] == "yes"
         return plan
     }
+
+    /// Plan aus gesicherten Antworten, z. B. nach dem Umzug auf ein neues iPhone. `nil`, wenn eine Angabe für den Schutz fehlt:
+    /// Dann fragt die App neu, statt etwas anzunehmen.
+    static func restored(from answers: OnboardingAnswers, now: Date = .now) -> BodyPlan? {
+        guard let sex = answers["sex"].flatMap(Sex.init(rawValue:)), let year = answers.int("birthYear"),
+              AgeGate.isOldEnough(birthYear: year, minimumAge: minimumYears, now: now),
+              answers.double("height") != nil, answers.double("weight") != nil, let feel = answers["bodyFeel"] else { return nil }
+        if sex != .male, answers["expecting"] == nil { return nil }
+        if feel != "struggle", answers["numbers"] == nil { return nil }
+        return make(from: answers, now: now)
+    }
+
+    /// Schreibt spätere Änderungen aus dem Profil in die Antworten: So überstehen sie Sicherung und erneuten Fragebogen.
+    func written(into answers: OnboardingAnswers) -> OnboardingAnswers {
+        var result = answers
+        // Was nie beantwortet wurde, bleibt offen: Ein angenommener Wert sähe sonst wie eine Antwort aus.
+        if let isExpecting, sex != .male, isExpecting || answers["expecting"] != nil { result["expecting"] = isExpecting ? "yes" : "no" }
+        if let old = answers.double("weight"), old != weightKg { result["weight"] = String(weightKg) }
+        if hideBodyFat || answers["numbers"] != nil { result["numbers"] = hideBodyFat ? "hide" : "show" }
+        return result
+    }
+
+    /// Pläne aus früheren Fassungen kennen die Frage nach einer Schwangerschaft nicht.
+    var lacksAnswers: Bool { isExpecting == nil && sex != .male }
 }
 
 /// Schutz: eine Entscheidung für alle Seiten, damit der Hinweis nirgends fehlt.
@@ -198,9 +227,10 @@ struct Care: Equatable {
     /// Zahlen und Veränderungen bleiben bei jedem Hinweis weg.
     let pauses: Bool
 
+    /// Ohne Plan kennt Formwerk keine Angabe zum Schutz: Bis er wieder da ist, gilt der strengste.
     /// - Parameter analysis: letzte Auswertung. Auffällig wenig Körperfett oder ein Hinweis der KI: Zahlen und Veränderungen bleiben weg.
     static func needed(plan: BodyPlan?, analysis: PhysiqueAnalysis?) -> Care? {
-        guard let plan else { return analysis?.wellbeingFlag == true ? Care(text: T("care.home"), pauses: false) : nil }
+        guard let plan else { return Care(text: T("care.missing"), pauses: true) }
         if plan.isExpecting == true { return Care(text: T("care.expecting"), pauses: true) }
         if plan.lowBMI { return Care(text: T("care.lowbmi"), pauses: true) }
         if analysis?.wellbeingFlag == true || plan.needsCare(bodyFat: analysis?.bodyFat) { return Care(text: T("care.home"), pauses: false) }
@@ -241,22 +271,45 @@ final class PlanStore {
     /// Steigt nach „Alle Daten löschen“: Der Fragebogen beginnt dann wirklich leer.
     private(set) var resets = 0
     var plan: BodyPlan? {
-        didSet { save() }
+        didSet {
+            save()
+            guard let plan else { return }
+            // Änderungen im Profil gehören auch in die Antworten: Sie kommen mit der iPhone-Sicherung zurück, der Plan nicht immer.
+            let answers = loadAnswers()
+            guard !answers.values.isEmpty else { return }
+            let updated = plan.written(into: answers)
+            if updated != answers { saveAnswers(updated) }
+        }
     }
+
+    /// Fragebogen fertig, aber es fehlt eine Angabe für den Schutz: Er wird noch einmal gezeigt.
+    var needsQuestions: Bool { plan?.lacksAnswers ?? true }
 
     /// Gewicht, Geburtsjahr und Körperbild liegen im geschützten Ordner des Verlaufs, nicht in den App-Einstellungen:
     /// Die wären immer in der iPhone-Sicherung.
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let defaults: UserDefaults
 
-    init(folder: URL = PhotoVault.storeFolder, defaults: UserDefaults = .standard) {
+    @ObservationIgnored private let loadAnswers: () -> OnboardingAnswers
+    @ObservationIgnored private let saveAnswers: (OnboardingAnswers) -> Void
+
+    /// - Parameter isSetUp: Der Fragebogen ist laut Einstellungen schon fertig. Fehlt dann der Plan, kam er nicht aus der Sicherung mit.
+    init(folder: URL = PhotoVault.storeFolder, defaults: UserDefaults = .standard, isSetUp: Bool = false,
+         loadAnswers: @escaping () -> OnboardingAnswers = OnboardingStore.load,
+         saveAnswers: @escaping (OnboardingAnswers) -> Void = OnboardingStore.save) {
         file = folder.appendingPathComponent("Plan.json")
         self.defaults = defaults
+        self.loadAnswers = loadAnswers
+        self.saveAnswers = saveAnswers
         if let data = try? Data(contentsOf: file) {
             plan = try? JSONDecoder().decode(BodyPlan.self, from: data)
         } else if let data = defaults.data(forKey: Self.key) {
             // Frühere Fassungen: einmal umziehen.
             plan = try? JSONDecoder().decode(BodyPlan.self, from: data)
+            save()
+        }
+        if plan == nil, isSetUp, let restored = BodyPlan.restored(from: loadAnswers()) {
+            plan = restored
             save()
         }
     }
@@ -268,6 +321,14 @@ final class PlanStore {
 
     func reset() {
         plan = nil
+        resets += 1
+    }
+
+    /// Fragebogen noch einmal zeigen, mit den Antworten von heute als Vorauswahl (auch den im Profil geänderten).
+    func askAgain() {
+        let answers = loadAnswers()
+        OnboardingStore.reset()
+        saveAnswers(plan?.written(into: answers) ?? answers)
         resets += 1
     }
 
@@ -299,13 +360,34 @@ enum CheckInReminder {
 
     static var isOn: Bool { UserDefaults.standard.bool(forKey: storageKey) }
 
-    /// Termin der Mitteilung: Tag des nächsten Check-ins, 9 Uhr; liegt er in der Vergangenheit, morgen 9 Uhr.
+    /// Termin der Mitteilung: Tag des nächsten Check-ins, 9 Uhr; ist der vorbei, das nächste Mal 9 Uhr.
     static func date(plan: BodyPlan, last: Date?, now: Date = .now, calendar: Calendar = .current) -> Date {
-        let day = plan.nextCheckIn(after: last)
-        let atNine = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
-        if atNine > now { return atNine }
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
-        return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: tomorrow) ?? tomorrow
+        func nine(_ day: Date) -> Date { calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day }
+        let planned = nine(plan.nextCheckIn(after: last))
+        if planned > now { return planned }
+        let today = nine(now)
+        return today > now ? today : nine(calendar.date(byAdding: .day, value: 1, to: now) ?? now)
+    }
+
+    /// Für welchen Termin schon eine Mitteilung gesetzt wurde und wann sie kommt.
+    struct Planned: Codable, Equatable {
+        var due: Date
+        var at: Date
+    }
+
+    static let plannedKey = "formwerk.reminders.planned"
+
+    /// Je Termin genau eine Mitteilung: Ein neuer Start der App verschiebt sie nicht, und nach der Zustellung kommt keine zweite.
+    /// `nil` = für diesen Termin wurde schon erinnert.
+    static func next(plan: BodyPlan, last: Date?, planned: Planned?, now: Date = .now, calendar: Calendar = .current) -> Planned? {
+        let due = calendar.startOfDay(for: plan.nextCheckIn(after: last))
+        if let planned, planned.due == due { return planned.at > now ? planned : nil }
+        return Planned(due: due, at: date(plan: plan, last: last, now: now, calendar: calendar))
+    }
+
+    private static var planned: Planned? {
+        get { UserDefaults.standard.data(forKey: plannedKey).flatMap { try? JSONDecoder().decode(Planned.self, from: $0) } }
+        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: plannedKey) }
     }
 
     /// Setzt die Mitteilung neu, wenn Erinnerungen an sind. Gibt `false` zurück, wenn der Nutzer Mitteilungen verbietet.
@@ -313,10 +395,18 @@ enum CheckInReminder {
     @MainActor @discardableResult
     static func reschedule(plan: BodyPlan?, last: Date?, asks: Bool = true) async -> Bool {
         Reminders.cancel([id])
-        guard isOn, let plan else { return true }
+        guard isOn, let plan else {
+            planned = nil
+            return true
+        }
         let allowed = asks ? await Reminders.requestPermission() : await Reminders.isAuthorized()
-        guard allowed else { return false }
-        await Reminders.scheduleOnce(id: id, at: date(plan: plan, last: last), title: "Formwerk", body: T("rem.checkin"))
+        guard allowed else {
+            planned = nil
+            return false
+        }
+        guard let upcoming = next(plan: plan, last: last, planned: planned) else { return true }
+        planned = upcoming
+        await Reminders.scheduleOnce(id: id, at: upcoming.at, title: "Formwerk", body: T("rem.checkin"))
         return true
     }
 

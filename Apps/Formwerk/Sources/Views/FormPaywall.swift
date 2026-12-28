@@ -78,7 +78,7 @@ struct FormPaywall: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        let example = PaywallExample.make(checkIns: checkIns, hidesNumbers: planStore.plan?.hidesNumbers ?? false,
+        let example = PaywallExample.make(checkIns: checkIns, hidesNumbers: planStore.plan?.hidesNumbers ?? true,
                                          care: Care.needed(plan: planStore.plan, checkIns: checkIns))
         return GeometryReader { geo in
             ScrollView {
@@ -126,6 +126,9 @@ struct FormPaywall: View {
                 finePrint.padding(.top, 12)
                 Text(T("pay.free")).font(.subheadline).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
+                // Wie genau es ist, steht vor dem Kauf da, nicht erst im Ergebnis.
+                Text(T("pay.accuracy")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
                 HStack(spacing: 8) {
                     restoreLink
                     Spacer(minLength: 0)
@@ -148,6 +151,7 @@ struct FormPaywall: View {
             // Wie die Preise begrenzt: Kleingedrucktes steht nie größer da als der Betrag.
             finePrint.padding(.top, 14).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             promises.padding(.top, 20)
+            Text(T("pay.accuracy")).font(.subheadline).foregroundStyle(Ink.sub).padding(.top, 12)
             Text(example.title).font(.subheadline).foregroundStyle(Ink.sub).padding(.top, 24)
             ForEach(example.labels) { label in
                 VStack(alignment: .leading, spacing: 2) {

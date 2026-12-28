@@ -47,7 +47,71 @@ final class CareTests: XCTestCase {
             XCTAssertEqual(care.text, T("care.home"))
             XCTAssertFalse(care.pauses)
         }
-        XCTAssertFalse(try XCTUnwrap(Care.needed(plan: nil, analysis: analysis(flag: true))).pauses)
+        // Ohne Plan ist keine Angabe zum Schutz bekannt: strengster Schutz (N3, vorher nur bei einem Hinweis der KI).
+        for found in [nil, analysis(), analysis(flag: true)] {
+            let care = try XCTUnwrap(Care.needed(plan: nil, analysis: found))
+            XCTAssertTrue(care.pauses)
+            XCTAssertEqual(care.text, T("care.missing"))
+        }
+    }
+
+    // MARK: Aus der Sicherung (N3, N10)
+
+    private let complete = ["goal": "muscle", "sex": "female", "expecting": "yes", "birthYear": "1990", "height": "168", "weight": "70", "bodyFeel": "good", "numbers": "show"]
+
+    func testPlanComesBackFromTheAnswers() throws {
+        let p = try XCTUnwrap(BodyPlan.restored(from: OnboardingAnswers(values: complete)))
+        XCTAssertEqual(p.isExpecting, true)
+        XCTAssertEqual(p.weightKg, 70)
+        XCTAssertEqual(p.birthYear, 1990)
+        XCTAssertTrue(try XCTUnwrap(Care.needed(plan: p, analysis: nil)).pauses)
+    }
+
+    /// Fehlt eine Angabe für den Schutz, wird gefragt und nichts angenommen.
+    func testMissingAnswersAreAskedAgain() {
+        for key in ["sex", "expecting", "birthYear", "height", "weight", "bodyFeel", "numbers"] {
+            var values = complete
+            values[key] = nil
+            XCTAssertNil(BodyPlan.restored(from: OnboardingAnswers(values: values)), key)
+        }
+        XCTAssertNil(BodyPlan.restored(from: OnboardingAnswers()))
+        var young = complete
+        young["birthYear"] = String(Calendar.current.component(.year, from: Date()) - 17)
+        XCTAssertNil(BodyPlan.restored(from: OnboardingAnswers(values: young)))
+        // Männer werden nach einer Schwangerschaft nicht gefragt, wer kämpft, nicht nach Zahlen.
+        var other = complete
+        other["sex"] = "male"
+        other["expecting"] = nil
+        other["bodyFeel"] = "struggle"
+        other["numbers"] = nil
+        XCTAssertEqual(BodyPlan.restored(from: OnboardingAnswers(values: other))?.hideBodyFat, true)
+    }
+
+    func testProfileChangesReachTheAnswers() throws {
+        var values = complete
+        values["expecting"] = "no"
+        let answers = OnboardingAnswers(values: values)
+        var p = try XCTUnwrap(BodyPlan.restored(from: answers))
+        XCTAssertEqual(p.written(into: answers), answers, "Ohne Änderung bleibt alles, wie es ist")
+        p.isExpecting = true
+        p.hideBodyFat = true
+        p.weightKg = 52
+        let written = p.written(into: answers)
+        let back = try XCTUnwrap(BodyPlan.restored(from: written))
+        XCTAssertEqual(back.isExpecting, true)
+        XCTAssertTrue(back.hideBodyFat)
+        XCTAssertTrue(back.lowBMI)
+        // Nicht beantwortete Fragen bleiben offen.
+        XCTAssertNil(plan(["sex": "female"]).written(into: OnboardingAnswers(values: ["sex": "female"]))["expecting"])
+    }
+
+    /// Jeder bekannte Tag eines Fotos zählt: der aus der Datei auch dann, wenn ein anderer genannt wird (N5).
+    func testEveryDateOfAPhotoCountsForTheAge() throws {
+        let p = plan(["birthYear": "2000"])
+        func date(_ year: Int) throws -> Date { try XCTUnwrap(Calendar.current.date(from: DateComponents(year: year, month: 6, day: 1))) }
+        XCTAssertTrue(p.mayBeMinor(onAnyOf: [try date(2025), try date(2016)]))
+        XCTAssertFalse(p.mayBeMinor(onAnyOf: [try date(2025), try date(2020)]))
+        XCTAssertFalse(p.mayBeMinor(onAnyOf: []))
     }
 
     /// In dieser Zeit plant die App ruhiger, die eigene Wahl bleibt für später erhalten.

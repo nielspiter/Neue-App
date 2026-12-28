@@ -322,7 +322,7 @@ struct CompareView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         } else if measured.isOpen, !hideNumbers {
-            Text(T("measure.open")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+            Text(T("measure.waiting")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -382,8 +382,10 @@ struct CompareView: View {
         // „Zahlen ausblenden“ meint alle: Körperfett, Gewicht und Maßband.
         guard !hideNumbers else { return [] }
         var result: [Fact] = []
-        if measured.isComparable, before.bfHigh > 0, after.bfHigh > 0 {
-            result.append(Fact(title: T("result.bodyFat"), value: BodyFatChange.spans(before: before.bodyFat, after: after.bodyFat)))
+        if measured.isComparable, before.bfHigh > 0, after.bfHigh > 0,
+           let one = checkIns.firstIndex(where: { $0.id == before.id }), let two = checkIns.firstIndex(where: { $0.id == after.id }) {
+            let verdict = PhotoSeries(checkIns).bodyFat(checkIns.map(\.assessedBodyFat), from: one, to: two)
+            result.append(Fact(title: T("result.bodyFat"), value: BodyFatChange.spans(before: before.bodyFat, after: after.bodyFat, verdict)))
         }
         if before.weightKg > 0, after.weightKg > 0 {
             result.append(Fact(title: T("measure.weight"), value: signed(after.weightKg - before.weightKg) + " kg"))
@@ -676,6 +678,7 @@ struct CheckInDetailView: View {
 
     @State private var confirmDelete = false
     @State private var extras: [UIImage] = []
+    @State private var dateRefused = false
 
     private var care: Care? { Care.needed(plan: planStore.plan, checkIns: all) }
     private var hideNumbers: Bool { planStore.plan?.hidesNumbers == true || care != nil }
@@ -696,6 +699,8 @@ struct CheckInDetailView: View {
                     Text(T("detail.weight", checkIn.weightKg.oneDecimal)).font(.body).foregroundStyle(Ink.text)
                 }
                 Hairline()
+                circumstances
+                Hairline()
                 Button(T("detail.delete"), role: .destructive) { confirmDelete = true }
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.red)
@@ -715,6 +720,52 @@ struct CheckInDetailView: View {
         } message: {
             Text(T("detail.delete.d"))
         }
+    }
+
+    // MARK: Tag und Kleidung nachträglich ändern
+
+    private var outfit: String? { checkIn.outline?.capture?.outfit }
+    /// Kleidung der anderen Fotos.
+    private var outfits: [OutfitOption] {
+        OutfitOption.options(from: all.filter { $0.id != checkIn.id }.map(\.bodyPhoto), limit: OutfitOption.longLimit)
+    }
+
+    @ViewBuilder
+    private var circumstances: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            DatePicker(T("detail.date"), selection: Binding(get: { checkIn.date }, set: { move(to: $0) }), in: ...Date.now, displayedComponents: .date)
+                .font(.body).foregroundStyle(Ink.text)
+            if dateRefused { Text(T("import.minor")).font(.footnote).foregroundStyle(Ink.text) }
+            if checkIn.outline != nil {
+                Text(T("detail.clothes")).font(.headline).foregroundStyle(Ink.text).padding(.top, 6)
+                Text(T("detail.clothes.d")).font(.subheadline).foregroundStyle(Ink.sub)
+                ForEach(outfits) { option in
+                    ChoiceRow(title: T("detail.clothes.same", option.date.dayWithYearIfOld()), isOn: outfit != nil && outfit == option.outfit) {
+                        dress(CheckInStore.outfit(for: option, in: all, context: context))
+                    }
+                }
+                ChoiceRow(title: T("detail.clothes.other"), isOn: outfit != nil && !outfits.contains { $0.outfit == outfit }) {
+                    // Schon eine eigene Kleidung: nichts zu ändern.
+                    guard outfit == nil || outfits.contains(where: { $0.outfit == outfit }) else { return }
+                    dress(OutfitOption.newID())
+                }
+            }
+        }
+    }
+
+    private func dress(_ outfit: String) {
+        checkIn.setOutfit(outfit)
+        try? context.save()
+    }
+
+    private func move(to day: Date) {
+        guard day <= .now, !Calendar.current.isDate(day, inSameDayAs: checkIn.date) else { return }
+        // Auch auf diesem Weg kommt kein Foto aus der Zeit vor dem 18. Geburtstag in den Verlauf.
+        dateRefused = planStore.plan?.mayBeMinor(on: day) != false
+        guard !dateRefused else { return }
+        checkIn.date = day
+        try? context.save()
+        Task { await CheckInReminder.reschedule(plan: planStore.plan, last: all.map(\.date).max(), asks: false) }
     }
 
     private var photos: some View {

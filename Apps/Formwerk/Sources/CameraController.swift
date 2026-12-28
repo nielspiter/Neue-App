@@ -176,6 +176,8 @@ struct FrontShot: Equatable {
     var fieldOfView: Double?
     /// `nil` = Foto aus der Mediathek ohne Datum: Der Nutzer muss es nennen.
     var taken: Date?
+    /// Aufnahmetag je Foto (vorn, Seite, Rücken), wie er in der Datei steht. Für die Altersprüfung zählt er immer.
+    var fileDates: [Date?] = []
 
     /// Angaben für die Körperlinie dieses Fotos.
     func capture(outline: BodyOutline, outfit: String?) -> CaptureInfo {

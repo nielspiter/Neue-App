@@ -146,37 +146,129 @@ final class PrivacyTests: XCTestCase {
 
     // MARK: Kopf verdecken
 
-    func testHeadIsCoveredFromTheLineAlone() throws {
+    /// Punkte einer ganzen Person von vorn, Kopf bei 10 bis 22 % der Bildhöhe.
+    private func marks() -> BodyMarks {
+        func mark(_ x: Double, _ y: Double) -> BodyMarks.Mark { BodyMarks.Mark(x: x, y: y, confidence: 0.8) }
+        return BodyMarks(marks: [
+            .nose: mark(0.5, 0.17), .leftEye: mark(0.515, 0.16), .rightEye: mark(0.485, 0.16), .leftEar: mark(0.54, 0.165), .rightEar: mark(0.46, 0.165),
+            .neck: mark(0.5, 0.26), .leftShoulder: mark(0.6, 0.26), .rightShoulder: mark(0.4, 0.26), .leftAnkle: mark(0.54, 0.9), .rightAnkle: mark(0.46, 0.9)
+        ])
+    }
+
+    /// Die Linie allein genügt nicht mehr: Bei angeschnittenen Fotos läge der Kopf woanders (N1).
+    func testLineAloneIsNotEnough() throws {
         let line = try XCTUnwrap(ExampleBody.template)
-        let area = try XCTUnwrap(FaceCover.areas(faces: [], outline: line).first)
-        XCTAssertLessThan(Double(area.minY), line.top)
-        XCTAssertEqual(Double(area.maxY), line.top + line.bodyHeight * FaceCover.share, accuracy: 0.001)
-        // Jeder Punkt der Linie am Kopf liegt in der Fläche.
-        for point in line.points where Double(point.y) < line.top + line.bodyHeight * 0.12 {
-            XCTAssertTrue(area.contains(CGPoint(x: point.x / CGFloat(line.aspect), y: point.y)))
-        }
+        XCTAssertEqual(HeadRule.check(faces: [], bodies: [], people: 1, outline: line, aspect: line.aspect), .refused(.unsure))
     }
 
     func testFaceIsCoveredWithMargin() throws {
-        let face = CGRect(x: 0.4, y: 0.1, width: 0.2, height: 0.1)
-        let area = try XCTUnwrap(FaceCover.areas(faces: [face], outline: nil).first)
+        let line = try XCTUnwrap(BodyOutline.trace(ExampleBody.mask()))
+        let face = CGRect(x: 0.46, y: 0.13, width: 0.08, height: 0.08)
+        guard case .covered(let area) = HeadRule.check(faces: [face], bodies: [marks()], people: 1, outline: line, aspect: 0.75) else {
+            return XCTFail("nicht verdeckt")
+        }
         XCTAssertTrue(area.contains(face))
         XCTAssertGreaterThan(area.width, face.width * 1.5)
-        // Am Bildrand bleibt die Fläche im Bild.
-        let edge = try XCTUnwrap(FaceCover.areas(faces: [CGRect(x: 0, y: 0, width: 0.2, height: 0.1)], outline: nil).first)
-        XCTAssertGreaterThanOrEqual(edge.minX, 0)
-        XCTAssertGreaterThanOrEqual(edge.minY, 0)
+        XCTAssertGreaterThanOrEqual(area.minX, 0)
+        XCTAssertGreaterThanOrEqual(area.minY, 0)
     }
 
     /// Ohne gefundenen Kopf geht nichts hinaus.
     func testNothingIsSentWithoutAHead() async {
-        XCTAssertTrue(FaceCover.areas(faces: [], outline: nil).isEmpty)
         let empty = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 400)).image { context in
             UIColor.white.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 300, height: 400))
         }
-        let covered = await FaceCover.cover([empty])
-        XCTAssertNil(covered)
+        let outcome = await FaceCover.cover([empty])
+        guard case .refused(let index, let problem) = outcome else { return XCTFail("gesendet") }
+        XCTAssertEqual(index, 0)
+        XCTAssertEqual(problem, .unsure)
+    }
+
+    /// Hochkant aufgenommen, quer gespeichert (so liegen Fotos vom iPhone in der Mediathek): Die Fläche sitzt trotzdem oben.
+    func testCoverSitsRightOnATurnedPhoto() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let wide = UIGraphicsImageRenderer(size: CGSize(width: 400, height: 300), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 400, height: 300))
+        }
+        let turned = UIImage(cgImage: try XCTUnwrap(wide.cgImage), scale: 1, orientation: .right)
+        XCTAssertEqual(turned.size, CGSize(width: 300, height: 400))
+        let covered = Redaction.apply([CGRect(x: 0.4, y: 0.05, width: 0.2, height: 0.2)], to: turned)
+        let picture = try XCTUnwrap(covered.cgImage)
+        XCTAssertEqual(covered.imageOrientation, .up)
+        XCTAssertLessThan(picture.width, picture.height)
+        XCTAssertLessThan(try brightness(picture, x: 0.5, y: 0.15), 0.1)
+        for (x, y) in [(0.15, 0.15), (0.5, 0.4), (0.5, 0.9), (0.85, 0.5)] { XCTAssertGreaterThan(try brightness(picture, x: x, y: y), 0.9) }
+    }
+
+    /// Helligkeit eines Bildpunkts, Ursprung oben links.
+    private func brightness(_ picture: CGImage, x: Double, y: Double) throws -> Double {
+        let spot = CGRect(x: Int(x * Double(picture.width)), y: Int(y * Double(picture.height)), width: 1, height: 1)
+        let point = try XCTUnwrap(picture.cropping(to: spot))
+        var value: UInt8 = 0
+        let context = try XCTUnwrap(CGContext(data: &value, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1,
+                                              space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.draw(point, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return Double(value) / 255
+    }
+
+    // MARK: Sicherung (N3)
+
+    /// Neues iPhone: Die Einstellungen sind da, der geschützte Ordner ist leer.
+    func testPlanAndProtectionSurviveANewPhone() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("neu-\(UUID().uuidString)", isDirectory: true)
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "formwerk.restore.test"))
+        defaults.removePersistentDomain(forName: "formwerk.restore.test")
+        defer {
+            PhotoVault.removeAll(in: folder)
+            defaults.removePersistentDomain(forName: "formwerk.restore.test")
+        }
+        var answers = OnboardingAnswers(values: ["goal": "muscle", "sex": "female", "expecting": "no", "birthYear": "1990", "height": "168",
+                                                 "weight": "70", "bodyFeel": "good", "numbers": "show"])
+        func store(isSetUp: Bool = true) -> PlanStore {
+            PlanStore(folder: folder, defaults: defaults, isSetUp: isSetUp, loadAnswers: { answers }, saveAnswers: { answers = $0 })
+        }
+        XCTAssertNil(store(isSetUp: false).plan, "Vor dem Fragebogen gibt es keinen Plan")
+        // Im Profil geändert: Das steht danach auch in den Antworten.
+        let first = store()
+        XCTAssertFalse(first.needsQuestions)
+        first.plan?.isExpecting = true
+        first.plan?.hideBodyFat = true
+        XCTAssertEqual(answers["expecting"], "yes")
+        PhotoVault.removeAll(in: folder)
+        let restored = store()
+        XCTAssertEqual(restored.plan?.isExpecting, true)
+        XCTAssertEqual(restored.plan?.hideBodyFat, true)
+        XCTAssertFalse(restored.needsQuestions)
+        // Eine Antwort fehlt: neu fragen, bis dahin strengster Schutz.
+        PhotoVault.removeAll(in: folder)
+        answers["expecting"] = nil
+        let incomplete = store()
+        XCTAssertNil(incomplete.plan)
+        XCTAssertTrue(incomplete.needsQuestions)
+        XCTAssertEqual(Care.needed(plan: incomplete.plan, analysis: nil)?.pauses, true)
+    }
+
+    /// Ein Foto da, ein älteres eingelesen und „wie am …“ gewählt: Der Vergleich geht (N4).
+    func testImportedPhotoCanMatchTheFirstOne() throws {
+        let context = try memory()
+        var line = try XCTUnwrap(BodyOutline.trace(ExampleBody.mask()))
+        line.capture = CaptureInfo(pitch: 0)
+        try CheckInStore.add(images: [picture], outline: line, analysis: nil, in: context)
+        let mine = try context.fetch(FetchDescriptor<CheckIn>(sortBy: [SortDescriptor(\.date)]))
+        let option = try XCTUnwrap(OutfitOption.options(from: mine.map(\.bodyPhoto)).first)
+        line.capture = CaptureInfo(outfit: CheckInStore.outfit(for: option, in: mine, context: context))
+        try CheckInStore.add(images: [picture], date: .now.addingTimeInterval(-90 * 86_400), outline: line, analysis: nil, in: context)
+        let both = try context.fetch(FetchDescriptor<CheckIn>(sortBy: [SortDescriptor(\.date)]))
+        XCTAssertEqual(PhotoSeries(both).comparison(from: 0, to: 1).issues, [])
+        // Falsch geantwortet: nachträglich zu ändern, in beide Richtungen.
+        both[0].setOutfit(OutfitOption.newID())
+        XCTAssertEqual(PhotoSeries(both).comparison(from: 0, to: 1).issues, [.clothes])
+        both[0].setOutfit(try XCTUnwrap(both[1].outline?.capture?.outfit))
+        XCTAssertTrue(PhotoSeries(both).comparison(from: 0, to: 1).isComparable)
+        for checkIn in both { CheckInStore.delete(checkIn, in: context) }
     }
 
     // MARK: Plan, Zwischenspeicher, Datenblatt

@@ -368,7 +368,7 @@ struct ShotCheck: Equatable {
         becomesStart = own.isEmpty && !earlier.isEmpty && found == nil
         reference = found.map { earlier[$0].date }
         let start = found.flatMap { earlier[$0].outline }
-        issues = start.map { OutlineComparison(before: $0, after: outline).issues } ?? own
+        issues = found.map { series.pair($0, earlier.count).issues } ?? own
         if let old = start?.capture?.height, let new = outline?.capture?.height, abs(new - old) > 0.15 { heightShift = new - old } else { heightShift = 0 }
     }
 
@@ -472,8 +472,12 @@ struct OutlineComparison: Equatable {
         self.waist = waist
     }
 
+    /// Ab diesem Unterschied der Schultern gilt der Körper als gedreht, solange ihn nicht drei Fotos nacheinander zeigen (`PhotoSeries`).
+    static let turnedLimit = 7.0
+
     /// Ein einzelnes Fotopaar. Was die App zeigt, kommt aus `PhotoSeries`: Dort muss ein weiteres Foto es bestätigen.
-    init(before: BodyOutline?, after: BodyOutline?) {
+    /// - Parameter isLasting: Drei Fotos nacheinander zeigen diesen Unterschied; dann ist es keine Drehung.
+    init(before: BodyOutline?, after: BodyOutline?, isLasting: Bool = false) {
         guard let before, let after, before.bodyHeight > 0, after.bodyHeight > 0 else {
             issues = [.missing]
             shoulders = nil
@@ -490,7 +494,7 @@ struct OutlineComparison: Equatable {
         if size < 0.85 || size > 1.18 { found.append(.distance) }
         let shoulderShift = Self.percent(before.shoulders, before, after.shoulders, after)
         // Schultern werden in Wochen nicht 8 % breiter: Dann steht der Körper gedreht zur Kamera.
-        if found.isEmpty, let shoulderShift, abs(shoulderShift) > 7 { found.append(.turned) }
+        if found.isEmpty, !isLasting, let shoulderShift, abs(shoulderShift) > Self.turnedLimit { found.append(.turned) }
         // Stoff und ein anders geneigtes iPhone ändern die Breite so stark wie Monate Training.
         if before.capture?.outfit == nil || before.capture?.outfit != after.capture?.outfit { found.append(.clothes) }
         if let old = before.capture?.pitch, let new = after.capture?.pitch, abs(old - new) > Self.angleTolerance { found.append(.angle) }

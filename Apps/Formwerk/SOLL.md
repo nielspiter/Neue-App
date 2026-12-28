@@ -204,7 +204,7 @@ Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle frühere
 **Geändert für den Sperrfehler „falscher Trend“:** Der letzte Check-in wird nicht mehr an die KI geschickt
 (`Recipe.swift`), die KI schreibt keinen „Veränderung seit letztem Mal“-Satz mehr (`proxy/src/recipes/physique.ts`).
 Verglichen wird nur auf dem iPhone. Seit 28.12.2026: Muskelgruppen erst ab 2 Stufen, Körperfett erst, wenn sich die Spannen nicht mehr
-berühren, Schultern ab 4 % und Taille ab 5 %, jeweils von einem zweiten Foto in gleicher Kleidung bestätigt.
+berühren, Schultern ab 4 % und Taille ab 5 %, jeweils von einem zweiten Foto in gleicher Kleidung bestätigt (Körperfett ebenso).
 
 **Anspruch (eng, prüfbar):** Erwachsene, die trainieren, sehen alle paar Wochen in Worten, welche Muskelgruppen
 aufholen und wo Luft nach oben ist, ohne Note für den Körper. Stärkste Alternative: Fotoalbum mit Kalender-Erinnerung

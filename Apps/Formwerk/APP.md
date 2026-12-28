@@ -24,9 +24,9 @@
 - **Maße nur bei gleicher Aufnahme:** Schultern und Taille in Prozent zur Körperhöhe. Weichen Kleidung, Haltung, Neigung, Abstand
   oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 4 % (Schultern) und 5 % (Taille) gilt als gleich, bei
   unbekannter Neigung unter 6 % und 7 %. Eine Veränderung steht erst da, wenn ein zweites Foto sie bestätigt, sonst „noch unsicher“
-  (`Evidence.swift`: `PhotoSeries`).
+  (`Evidence.swift`: `PhotoSeries`). Dasselbe gilt für Körperfett. Über 7 % an den Schultern gilt als gedreht, außer drei Fotos nacheinander zeigen es.
 - **Startbild:** das älteste Foto, das für sich taugt und zum neuen passt. Ein untaugliches erstes Foto sperrt nichts mehr.
-- **Kleidung:** kurze Frage nach der Aufnahme („Ja, wie am …“). Ohne Antwort oder bei anderer Kleidung kein Vergleich.
+- **Kleidung:** kurze Frage nach der Aufnahme und beim Einlesen („Ja, wie am …“), auf der Detailseite samt Tag jederzeit änderbar. Ohne Antwort oder bei anderer Kleidung kein Vergleich.
 - **Der Spalt:** überall dieselbe Rechnung (`LineGap`, `LineStory`): neueste Linie gegen ihr Startbild. Er steht nur an Schulter
   und Rumpfseite, nur in der gemessenen Richtung und nie bei „gleich“ oder ungleichen Aufnahmen. Bewegte Arme zählen nicht.
 - **Verlauf mit echten Abständen:** die Linie über die volle Breite, die Startlinie blass dahinter (`HistoryFigure`); jedes Foto auf seinem Datum, antippen zeigt seine Linie, ausgelassene Termine als offener Kreis, der nächste ist eingetragen
@@ -59,7 +59,11 @@
 - Schwangerschaft, Zeit nach der Geburt und niedriger BMI (< 18,5): keine Auswertung, keine Zahlen, kein Vergleich, Ziel „Fit bleiben“,
   Fotos höchstens alle 2 Wochen geplant, höchstens 4 Trainings. Derselbe Hinweis auf allen Seiten (`Care`). Die Angabe wird nie gesendet.
 - Sehr niedrige Körperfett-Schätzung oder Hinweis der KI: Zahlen und Veränderungen bleiben überall weg, Hilfe-Karte statt Definitions-Tipps.
-- Fotos aus der Zeit vor dem 18. Geburtstag (nach Aufnahmedatum) nimmt die App nicht an.
+- Fotos aus der Zeit vor dem 18. Geburtstag nimmt die App nicht an: geprüft wird jedes Foto, auch Seite und Rücken; das Datum aus der Datei zählt immer.
+- Kopf verdecken (`HeadRule.swift`): nur mit sicheren Körperpunkten, genau einer Person, ganz im Bild, nichts vor dem Gesicht. Sonst wird nichts
+  gesendet und die App bittet um ein neues Foto. Vor dem Senden steht „Das wird geschickt“ mit den verdeckten Kopien (`SendPreview`).
+- Fehlt der Plan nach einer Wiederherstellung, entsteht er aus den Antworten neu; fehlt eine Angabe für den Schutz, wird neu gefragt.
+  Ohne Plan gilt der strengste Schutz (`Care`).
 - Check-in nach weniger als 3 Tagen: freundliche Rückfrage.
 
 ## Braucht Inhaber
@@ -81,7 +85,7 @@ Stand 2026-12-28. Nur nach der Zustimmungs-Seite und nur, wenn der Nutzer „Aus
 
 | Feld | Warum | Wann | An wen |
 | --- | --- | --- | --- |
-| Foto (1 bis 3) | Kopf vorher auf dem iPhone schwarz verdeckt (`FaceCover.swift`; nicht gefunden = nichts gesendet), neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
+| Foto (1 bis 3) | Kopf vorher auf dem iPhone schwarz verdeckt (`FaceCover.swift`, `HeadRule.swift`; nicht sicher verdeckt = nichts gesendet), neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
 | App-Kennung, Sprache, Region | Sprache der Antwort | bei jeder Auswertung | wie oben |
 | Geräte-Kennung (X-Device-Id) | zufällig, ohne Personenbezug, nur für die Begrenzung der Anfragen | bei jeder Auswertung | nur Vermittler |
 | Geschlecht, Alter, Größe, Gewicht | Körperfett-Spanne | bei jeder Auswertung | wie oben |

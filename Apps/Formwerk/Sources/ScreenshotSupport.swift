@@ -93,6 +93,38 @@ enum ScreenshotSupport {
         return best
     }
 
+    /// `-shotStage 0|1|2` (Kern): 0 = kein Bildschirmfoto oder Fragebogen.
+    static var stage: Int { UserDefaults.standard.integer(forKey: "shotStage") }
+    /// `-shotSend YES`: „Das wird geschickt“ zeigen.
+    static var showsSend: Bool { UserDefaults.standard.bool(forKey: "shotSend") }
+    /// `-shotDetail YES`: den neuesten Check-in im Verlauf öffnen.
+    static var opensDetail: Bool { UserDefaults.standard.bool(forKey: "shotDetail") }
+    /// `-shotImport YES`: „Ältere Fotos“ mit einem Beispielfoto öffnen.
+    static var opensImport: Bool { UserDefaults.standard.bool(forKey: "shotImport") }
+
+    static let oldDate = Date.now.addingTimeInterval(-120 * 86_400)
+
+    /// Beispielfoto mit verdecktem Kopf. Es zeigt den ganzen Körper, deshalb genügt hier die Linie; echte Fotos prüft `HeadRule`.
+    static var coveredPicture: UIImage {
+        guard let line = livePhotoLine, line.aspect > 0 else { return livePicture }
+        let height = CGFloat(line.bodyHeight), aspect = CGFloat(line.aspect)
+        let area = CGRect(x: (CGFloat(line.axis) - height * 0.09) / aspect, y: CGFloat(line.top) - height * 0.03, width: height * 0.18 / aspect, height: height * 0.19)
+        return Redaction.apply([area.intersection(CGRect(x: 0, y: 0, width: 1, height: 1))], to: livePicture)
+    }
+
+    /// Angaben der Beispielperson.
+    static func plan(startingAt start: Date = .now) -> BodyPlan {
+        let year = Calendar.current.component(.year, from: .now) - 29
+        return BodyPlan.make(
+            from: OnboardingAnswers(values: [
+                "goal": "recomp", "sex": "male", "birthYear": String(year), "height": "181", "weight": "84.2",
+                "experience": "intermediate", "trainingDays": "4", "focusWish": "shoulders,back",
+                "rhythm": "2", "bodyFeel": "good", "numbers": "show"
+            ]),
+            now: start
+        )
+    }
+
     @MainActor
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
@@ -106,15 +138,7 @@ enum ScreenshotSupport {
         UserDefaults.standard.set(mark, forKey: "formwerk.seed")
         let calendar = Calendar.current
         let start = calendar.date(byAdding: .day, value: -44, to: .now) ?? .now
-        let year = calendar.component(.year, from: .now) - 29
-        planStore.plan = BodyPlan.make(
-            from: OnboardingAnswers(values: [
-                "goal": "recomp", "sex": "male", "birthYear": String(year), "height": "181", "weight": "84.2",
-                "experience": "intermediate", "trainingDays": "4", "focusWish": "shoulders,back",
-                "rhythm": "2", "bodyFeel": "good", "numbers": "show"
-            ]),
-            now: start
-        )
+        planStore.plan = plan(startingAt: start)
         if care == "expecting" {
             planStore.plan?.sex = .female
             planStore.plan?.isExpecting = true

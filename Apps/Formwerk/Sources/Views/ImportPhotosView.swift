@@ -10,8 +10,9 @@ struct ImportPhotosView: View {
         let image: UIImage
         /// `nil` = steht nicht im Foto und wurde noch nicht genannt.
         var date: Date?
-        /// Stand das Datum im Foto?
-        let dateFromPhoto: Bool
+        /// Datum, wie es im Foto steht. Für die Altersprüfung zählt es immer, auch wenn jemand ein anderes einstellt.
+        let fileDate: Date?
+        var dateFromPhoto: Bool { fileDate != nil && date == fileDate }
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -22,18 +23,25 @@ struct ImportPhotosView: View {
     @Query(sort: \CheckIn.date, order: .reverse) private var checkIns: [CheckIn]
 
     @State private var picked: [PhotosPickerItem] = []
-    @State private var items: [Item] = []
+    @State private var items: [Item] = ScreenshotSupport.opensImport ? [Item(image: ScreenshotSupport.livePicture, date: ScreenshotSupport.oldDate, fileDate: ScreenshotSupport.oldDate)] : []
     @State private var isWorking = false
     @State private var failed = false
     /// Auf allen diesen Fotos dieselbe Kleidung? `nil` = noch nicht beantwortet, dann ohne Vergleich.
     @State private var sameClothes: Bool?
+    /// „Dasselbe wie am …“: mit welchem früheren Foto diese Kleidung übereinstimmt.
+    @State private var match: OutfitOption?
+    @State private var isOtherClothes = false
+
+    /// Kleidung der Fotos, die schon im Verlauf liegen.
+    private var outfits: [OutfitOption] { OutfitOption.options(from: checkIns.map(\.bodyPhoto), limit: OutfitOption.longLimit) }
+    /// Dieselbe Frage wie nach der Aufnahme. Bei mehreren Fotos nur, wenn sie untereinander zusammenpassen.
+    private var asksForMatch: Bool { !outfits.isEmpty && (items.count == 1 || sameClothes == true) }
 
     private var hasMinor: Bool { items.contains { isMinor($0) } }
     private var canSave: Bool { !hasMinor && items.allSatisfy { $0.date != nil } }
 
     private func isMinor(_ item: Item) -> Bool {
-        guard let date = item.date else { return false }
-        return planStore.plan?.mayBeMinor(on: date) == true
+        planStore.plan?.mayBeMinor(onAnyOf: [item.date, item.fileDate].compactMap { $0 }) == true
     }
 
     var body: some View {
@@ -60,6 +68,7 @@ struct ImportPhotosView: View {
                                 .pickerStyle(.segmented)
                             }
                         }
+                        if asksForMatch { matchQuestion }
                         Button(T("import.save")) { Task { await save() } }.buttonStyle(.formMain).disabled(!canSave)
                     }
                     if isWorking { ProgressView().frame(maxWidth: .infinity) }
@@ -84,6 +93,31 @@ struct ImportPhotosView: View {
         }
         .alert(T("import.failed"), isPresented: $failed) { Button(T("common.ok")) {} }
         .privacyShield()
+    }
+
+    private var matchQuestion: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("clothes.title")).font(.headline).foregroundStyle(Ink.text)
+            Text(T("clothes.d")).font(.subheadline).foregroundStyle(Ink.sub)
+            ForEach(outfits) { option in
+                ChoiceRow(title: T("clothes.same", option.date.dayWithYearIfOld()), isOn: match == option) {
+                    match = option
+                    isOtherClothes = false
+                }
+            }
+            ChoiceRow(title: T("clothes.other"), isOn: isOtherClothes) {
+                match = nil
+                isOtherClothes = true
+            }
+        }
+    }
+
+    /// Kennung für alle Fotos zusammen. `nil` = nicht beantwortet, dann ohne Vergleich.
+    private func sharedOutfit() -> String? {
+        if asksForMatch, let match { return CheckInStore.outfit(for: match, in: checkIns, context: context) }
+        // Allererstes Foto: Diese Kleidung ist ab jetzt die eine, wie in der Kamera.
+        if items.count == 1 { return isOtherClothes || outfits.isEmpty ? OutfitOption.newID() : nil }
+        return sameClothes == true ? OutfitOption.newID() : nil
     }
 
     private func picker(_ title: String) -> some View {
@@ -144,7 +178,7 @@ struct ImportPhotosView: View {
                 continue
             }
             let date = PhotoDate.taken(data)
-            items.append(Item(image: image, date: date, dateFromPhoto: date != nil))
+            items.append(Item(image: image, date: date, fileDate: date))
         }
         items.sort { ($0.date ?? .distantFuture) < ($1.date ?? .distantFuture) }
     }
@@ -154,12 +188,12 @@ struct ImportPhotosView: View {
         isWorking = true
         defer { isWorking = false }
         let newest = (items.compactMap(\.date) + checkIns.map(\.date)).max()
-        let shared = OutfitOption.newID()
+        let shared = sharedOutfit(), isApart = items.count > 1 && sameClothes == false
         for item in items {
             guard let date = item.date else { continue }
             var outline = await OutlineVision.outline(from: item.image)
-            // Neigung unbekannt; Kleidung nur, wenn der Nutzer sie genannt hat. Einzelne Fotos bekommen eine eigene Kennung.
-            outline?.capture = CaptureInfo(outfit: sameClothes == true ? shared : sameClothes == false ? OutfitOption.newID() : nil)
+            // Neigung unbekannt; Kleidung nur, wenn der Nutzer sie genannt hat.
+            outline?.capture = CaptureInfo(outfit: isApart ? OutfitOption.newID() : shared)
             do {
                 try CheckInStore.add(images: [item.image], date: date, outline: outline, analysis: nil, in: context)
             } catch {

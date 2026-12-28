@@ -19,6 +19,9 @@ light
 2c-start-pl -shotStage 2 -seedDemo YES -startTab home -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 07-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 05-verlauf -shotStage 2 -seedDemo YES -startTab progress
+5f-detail-unten -shotStage 2 -seedDemo YES -startTab progress -shotDetail YES -shotScrollEnd YES
+5g-detail-unten-groesste-schrift -shotStage 2 -seedDemo YES -startTab progress -shotDetail YES -shotScrollEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+5h-altes-foto-kleidung -shotStage 2 -seedDemo YES -startTab progress -shotImport YES
 5b-verlauf-unten -shotStage 2 -seedDemo YES -startTab progress -shotScrollEnd YES
 5c-verlauf-fr -shotStage 2 -seedDemo YES -startTab progress -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 5d-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -47,6 +50,8 @@ dark
 6e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 3f-kamera-dunkel -shotStage 2 -seedDemo YES -shotCameraPreview YES
 3g-foto-pruefung-dunkel -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotOutfit YES
+3n-das-wird-geschickt-dunkel -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotSend YES
+5i-altes-foto-kleidung-dunkel -shotStage 2 -seedDemo YES -startTab progress -shotImport YES
 3h-zustimmung-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 light
 03-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
@@ -55,6 +60,8 @@ light
 3d-foto-pruefung -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES
 3i-foto-pruefung-kleidung-beantwortet -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotOutfit YES
 3j-foto-pruefung-groesste-schrift -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+3l-das-wird-geschickt -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotSend YES
+3m-das-wird-geschickt-groesste-schrift -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotSend YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 3e-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 3k-zustimmung-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
@@ -77,6 +84,8 @@ klein-09-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
 klein-10-foto-pruefung -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES
 klein-11-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 klein-12-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+klein-15-das-wird-geschickt -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotSend YES
+klein-16-altes-foto-kleidung -shotStage 2 -seedDemo YES -startTab progress -shotImport YES
 klein-13-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 klein-14-schutz-start -shotStage 2 -seedDemo YES -startTab home -shotCare expecting
 # Zuletzt: Schutzhinweis bei Schwangerschaft und niedrigem Gewicht. Legt den Beispiel-Verlauf neu an.

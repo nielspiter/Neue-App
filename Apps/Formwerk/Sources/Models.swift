@@ -120,11 +120,38 @@ enum BodyFatChange {
     /// „21–25 % → 16–20 %“: am Ergebnis und im Vergleich dieselbe Angabe. Liegt der Unterschied in der Schwankung, steht „etwa gleich“:
     /// Zwei Spannen mit Pfeil sähen dort nach einer Veränderung aus, die ein Foto nicht belegt.
     static func spans(before: BodyFatRange, after: BodyFatRange) -> String {
-        step(before: before, after: after) == 0 ? text(before: before, after: after) : before.text + " → " + after.text
+        spans(before: before, after: after, .changed(step(before: before, after: after)))
     }
 
-    static func text(before: BodyFatRange, after: BodyFatRange) -> String {
-        switch step(before: before, after: after) {
+    /// Was zwei Fotos über das Körperfett sagen, nach der Bestätigung durch ein weiteres (`PhotoSeries.bodyFat`).
+    enum Verdict: Equatable {
+        case same
+        /// Das Foto zeigt einen Unterschied, aber noch kein zweites.
+        case open
+        case changed(Int)
+
+        var text: String {
+            switch self {
+            case .same: return T("bfchange.same")
+            case .open: return T("measure.unsure")
+            case .changed(let step): return BodyFatChange.text(step)
+            }
+        }
+
+        var isChange: Bool {
+            if case .changed(let step) = self { return step != 0 }
+            return false
+        }
+    }
+
+    static func spans(before: BodyFatRange, after: BodyFatRange, _ verdict: Verdict) -> String {
+        verdict.isChange ? before.text + " → " + after.text : verdict.text
+    }
+
+    static func text(before: BodyFatRange, after: BodyFatRange) -> String { text(step(before: before, after: after)) }
+
+    static func text(_ step: Int) -> String {
+        switch step {
         case -2: return T("bfchange.muchLower")
         case -1: return T("bfchange.lower")
         case 0: return T("bfchange.same")
@@ -250,6 +277,8 @@ final class CheckIn {
     var allFileNames: [String] { ([photoFile] + extraFileNames).filter { !$0.isEmpty } }
 
     var bodyFat: BodyFatRange { BodyFatRange(low: bfLow, high: bfHigh) }
+    /// `nil` ohne Auswertung.
+    var assessedBodyFat: BodyFatRange? { bfHigh > 0 ? bodyFat : nil }
 
     func score(for region: String) -> Double? {
         analysis?.regions.first { $0.region == region && $0.score >= 1 }?.score
@@ -259,6 +288,15 @@ final class CheckIn {
 /// Speichern und Löschen von Check-ins samt Fotos, Zwischenspeicher und Linie.
 @MainActor
 enum CheckInStore {
+    /// Kennung zu einer gewählten Kleidung. Hat das ältere Foto noch keine, bekommen beide jetzt dieselbe.
+    static func outfit(for option: OutfitOption, in checkIns: [CheckIn], context: ModelContext) -> String {
+        if let known = option.outfit { return known }
+        let id = OutfitOption.newID()
+        checkIns.last { $0.date == option.date }?.setOutfit(id)
+        try? context.save()
+        return id
+    }
+
     /// Fotos in den geschützten Ordner schreiben und den Check-in anlegen. Scheitert etwas, bleibt nichts Halbes liegen.
     static func add(images: [UIImage], date: Date = .now, outline: BodyOutline?, analysis: PhysiqueAnalysis?, weightKg: Double = 0,
                     in context: ModelContext) throws {
