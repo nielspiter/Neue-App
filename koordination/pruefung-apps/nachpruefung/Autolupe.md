@@ -301,3 +301,54 @@ Kurze Nachprüfung, nichts gebaut. Geprüft: `8d53eef0fd05c60bfce85d1510d5c74ca1
 
 ## 6. Nicht prüfbar
 Fotos (Lauf 52210722935, nicht angesehen), Schwärzen und Kamera am Gerät, wie die KI Leuchten wirklich nennt.
+
+# 28.12., Funktion nach Lauf 3
+
+Kurze Nachprüfung, nichts gebaut. Geprüft: `84530d2ee7379adb101d4643af079cc43508aebf` gegen `8d53eef0fd05c60bfce85d1510d5c74ca1ae9381`; der App-Stand im Prüfzweig (`b691515ea`) ist derselbe. Mit dem echten App-Code unter Linux nachgerechnet, Ansichten nur gelesen.
+
+**Urteil: noch nicht bestanden, sehr knapp.** M1 bis M5 sind für die gemeldeten Fälle behoben. Ein neuer mittlerer Mangel (F1) kommt aus der neuen Farbe. Er lässt sich mit einer Ergänzung einer Wortliste beheben.
+
+## 1. M1 bis M5
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| M1 Belag, Bremslicht | behoben, Rest K10 | keine Frage und kein Stopp bei den gemeldeten Namen |
+| M2 Stopp ersetzt | behoben | Öldruck/Ölwechsel, Bremsflüssigkeit/Belag, Bremsflüssigkeit/Handbremse, Batterie/Schlüsselbatterie, Kühlmittel/Außentemperatur: Der Stopp bleibt, auch wenn die zweite Leuchte als geklärt gilt |
+| M3 „óleo dos travões“ | behoben | Stopp ohne Frage |
+| M4 eine Station | behoben | unter 9 fertigen Stationen wieder „Noch zu wenig gesehen“ |
+| M5 zwei Gründe | behoben | Stopp mit passender Frage |
+
+## 2. Farbe der Leuchte (KI-Anweisung Fassung 6)
+- **Gelb statt Rot gelesen:** ändert bei keinem der 211 Namen aus meinen drei Listen den Stopp. Eine Lücke bleibt bei Namen, die die App nicht kennt, zum Beispiel „Lenkung“: Ohne Farbe steht dort „Leuchtet sie rot: anhalten, Motor aus“. Liest die KI fälschlich Gelb, entfällt dieser Satz. Klein (K11).
+- **Rot hebt Harmloses auf Stopp:** ja, siehe F1. Richtig ausgenommen sind Airbag, Gurt, Tür, Schlüssel, Birne, Service und Handbremse.
+- **Alte und neue App:** vertragen sich. Fassung 6 schickt die Namen wie bisher und die Farben als eigene Liste; ältere Apps lesen nur die Namen. Neue App mit älterer Fassung: ohne Farbe, wie bisher. Passt die Zahl der Farben nicht, gilt keine. 17 von 17 Proxy-Tests grün. Kein echter KI-Aufruf.
+
+## 3. Neue Liste
+30 neue Namen, geschrieben, bevor ich die Umsetzung gelesen habe (16 gefährlich, 14 harmlos), jeder mit jeder Antwort.
+- **Gefährlich: 16 von 16 Stopp.** „Ja, leuchtet weiter“ hält den Stopp, „geht aus“ nimmt ihn weg, „leuchtet doch weiter“ bringt ihn zurück.
+- **Harmlos: 5 von 14 mit Stopp** (K10). Die alten Listen: 131 von 131 und 50 von 50.
+
+## 4. Neue Mängel
+
+### F1, mittel: Offene Motorhaube oder Heckklappe heißt „Nicht fahren, erst in die Werkstatt“
+- **Häufigkeit:** gelegentlich. Beim Rundgang kommt der Innenraum direkt nach dem Motorraum: Motor an, Haube oft noch offen. Viele Autos zeigen eine offene Haube oder Klappe rot an.
+- **Ablauf (nachgerechnet):** KI nennt „Motorhaube offen“, rot. Urteil und PDF: „Nicht fahren, erst in die Werkstatt. Rote Warnleuchte: Motorhaube offen. Sicher anhalten, Motor aus … Erst muss eine Werkstatt oder der Pannendienst nachsehen.“ Einziger Knopf: „Geht bei laufendem Motor aus“. Ebenso Kofferraum, Heckklappe, bonnet, boot, trunk, hood, coffre, capot, maletero, bagagliaio, cofano, mala, kofferbak, maska, bagażnik (16 von 16 geprüften Namen). Vor Lauf 3 stand dort „Erst klären“.
+- Dasselbe bei Wegfahrsperre und Abstandswarnung, dort seltener.
+- **Ursache:** `harmlessRed` (Safety.swift) kennt Türen, aber keine Haube und keine Klappe.
+- **Lösung:** Haube, Klappe, Kofferraum in acht Sprachen wie „Tür“ behandeln, dazu Wegfahrsperre und Abstandswarnung. Hinweis „Schließen und noch einmal nachsehen“. In der KI-Anweisung: offene Türen, Haube und Klappe sowie die angezogene Handbremse nicht als Warnleuchte melden.
+- **Test:** die 16 Namen mit Rot: kein Stopp. „Lenkung“, „Öldruck“ mit Rot: weiter Stopp.
+
+### Klein
+- **K10:** Seltenere Namen für Belag und Bremslicht sind noch Stopp mit Handbremsen-Frage: „Bremsscheiben und Beläge verschlissen“, „Brake lining worn“, „Garnitures de frein usées“, „Forros de freno gastados“, „Bremsleuchte links ausgefallen“. Vorsichtige Richtung.
+- **K11:** Bei unbekannten Namen auch mit Gelb den Satz für beide Farben zeigen.
+- **Empfehlung statt weiterer Wortlisten:** Die KI soll je Leuchte zusätzlich eine feste Kennung nennen (Öldruck, Bremse, Handbremse, Belag, Kühlmittel, Batterie, Tür oder Klappe, Service, andere). Der Name dient dann nur der Anzeige, die Wortliste bleibt als Rückfall. Sonst findet jede neue Liste neue Lücken. Kein Muss für diese Freigabe.
+
+## 5. Tests, Sprachen, Prüflauf
+- **Geänderter Test: berechtigt.** Der Reifen-Test erwartet mit einer fertigen Station wieder „Noch zu wenig gesehen“ (Folge von M4); die Reifenwarnung wird weiter geprüft. 107 alte und 41 aus den Prüfläufen, keiner entfernt.
+- Der Farbtest prüft „Tür offen“ mit Rot, aber keine Haube oder Klappe.
+- `check_strings.py`: Übersetzungen OK. Ansichten gelesen: keine Typfehler gefunden.
+- **Lauf 52212038424:** beim Abschluss (02:49 UTC) nicht fertig. „Übersetzungen und Proxy“ grün, „App bauen (Autolupe)“ in der Warteschlange. **Die Oberfläche aus Lauf 1 bis 3 ist noch nirgends übersetzt, die App-Tests sind unbelegt.**
+- **Vor dem Hochladen Pflicht:** Fassung 6 auf den Sammelzweig bringen und veröffentlichen.
+
+## 6. Nicht prüfbar
+Fotos (Lauf 52212037098, nicht angesehen), Gerät, wie zuverlässig die KI Namen und Farbe der Leuchten liest.
