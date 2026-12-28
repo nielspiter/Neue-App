@@ -314,5 +314,6 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Metriva (Handfest):** Drei Sätze auf den Rechnungen vom Steuerberater bestätigen lassen: Leistung „noch nicht erbracht“, Skonto und 0 % Steuer.
 - **Setfolio (Haltungscheck):** Für die Videoprüfung brauchen wir einige echte Übungsvideos vom iPhone (Kniebeuge, Kreuzheben, Ausfallschritt, je 5 Wiederholungen von der Seite).
 - **Ketoblick:** Vor dem Verkauf eine Ernährungs- oder Diabetesfachkraft über die Hinweise zu Medikamenten, Schwangerschaft und Insulin schauen lassen.
+- **Kamera-Test am echten iPhone (für alle Foto-Apps):** etwa zehn Fotos hochkant, quer und flach über dem Tisch, dazu ein Selfie. Die Liste steht in `pruefung-apps/nachpruefung/Zeilenweise.md`.
 - **Sepalio (Blattkunde):** Vor dem Verkauf jede Giftnotruf-Nummer einmal auf der Seite der jeweiligen Stelle bestätigen (macht Claude, sobald die Seiten erreichbar sind).
 - **Name, Anschrift und E-Mail des Anbieters** fehlen weiter auf den Hilfe- und Datenschutzseiten vieler Apps (einmal für alle).
