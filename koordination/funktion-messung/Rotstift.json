@@ -1,0 +1,107 @@
+{
+ "app": "Rotstift",
+ "stand": "c8b94deed",
+ "marktfuehrer": "GradeUp (einziger größerer Nachbar im deutschen Store); für Lehrkräfte Korektly u. a.",
+ "kern": [
+  {
+   "funktion": "Foto ergibt Fehler Aufgabe für Aufgabe mit Fehlerart",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:122-141; Sources/Views/CorrectionResultView.swift",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Unsicher Gelesenes bestätigen lassen",
+   "status": "geht",
+   "beleg": "Sources/Views/OpenCheck.swift; Sources/Models.swift:118-126",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Punkte ändern, Note rechnet neu",
+   "status": "geht",
+   "beleg": "Sources/Views/Pieces.swift:273-280; Sources/Models.swift:359",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Notenschlüssel nach Land, einstellbar",
+   "status": "geht",
+   "beleg": "Sources/Grading.swift:8-99; Sources/Views/ProfileScreen.swift:284",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Mehrere Seiten und Lösungsblatt",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:128-134",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Fehler im Foto anstreichen",
+   "status": "geht",
+   "beleg": "Sources/Views/CorrectionResultView.swift:202,277",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erklärung fürs Kind, Übungen, Rückfrage",
+   "status": "geht",
+   "beleg": "Sources/Views/CorrectionResultView.swift:432-441; Sources/Views/Pieces.swift:672-700",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Fehler über mehrere Arbeiten sammeln",
+   "status": "geht",
+   "beleg": "Sources/Views/MistakeCollection.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Korrekturbogen als PDF teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/SheetExport.swift:359",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gratis-Korrektur, kein Wochenabo",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:51-59",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Namen auf dem Blatt vor dem Senden schwärzen",
+   "beleg": "Sources/Recipe.swift:90-138"
+  },
+  {
+   "funktion": "Ansicht und Sprache fürs Kind",
+   "beleg": "Sources/Views/CorrectionResultView.swift:52"
+  },
+  {
+   "funktion": "Erinnerung und nächste Arbeit als Lernkontrolle",
+   "beleg": "Sources/Grading.swift (FollowUp); Sources/Views/CorrectionResultView.swift:164"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 7,
+  "pflichtfragen": 0,
+  "unnoetig": [
+   "'Auswerten' nach dem ersten Foto bei einseitigen Blättern"
+  ],
+  "beleg": "Sources/Recipe.swift:122-197 (Begrüßung, 2 Fragen mit Wirkung, Zustimmung, Auslöser, Auswerten, Schwärz-Vorschau); am Quelltext gezählt"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 4
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht belegt (Vergleich nennt nur einzelne Schritte, keine Gesamtzahl für diese Aufgabe)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Nach dem ersten Foto direkt zur Schwärz-Vorschau; 'Weitere Seiten/Lösungsblatt' als Wahl vor dem Auslösen",
+   "datei": "Sources/Recipe.swift (scanConfig, autoAnalyzeAfterFirstShot)",
+   "abnahme": "Einseitiges Blatt: ein Tipp weniger; bis zu 4 Seiten weiter möglich",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "app": "Fundwert",
+ "stand": "e95976264",
+ "marktfuehrer": "Curio / AntiqSnap (beste Umsetzung laut Vergleich: 'Antiquitäten erkennen per Foto')",
+ "kern": [
+  {
+   "funktion": "Foto ergibt Art, Epoche, Herkunft, Material mit 'erkannt an'",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:5-47; Sources/Views/RootView.swift:178-205",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Wert als Spanne, zwei Verkaufswege",
+   "status": "geht",
+   "beleg": "Sources/Views/FindResultView.swift:414; Sources/Models.swift (dealerPrice)",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Sicherheit und 'Könnte auch sein'",
+   "status": "geht",
+   "beleg": "Sources/Views/Parts.swift:198-206; Sources/Views/FindDetailView.swift:650",
+   "bemerkung": "'Könnte auch sein' steht im gespeicherten Stück."
+  },
+  {
+   "funktion": "Gleiches Stück, gleiches Ergebnis",
+   "status": "halb",
+   "beleg": "Sources/Valuation.swift:195-206 (Stufen); gesucht: featurePrint, wiedererk, duplicate",
+   "bemerkung": "Gespeichertes bleibt gleich und Werte sind gerundet; ein erneut fotografiertes Stück wird nicht wiedererkannt."
+  },
+  {
+   "funktion": "Geführte Zusatzfotos (Marke, Unterseite, Schäden)",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:123-132",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Eigenes Wissen eingeben und neu auswerten",
+   "status": "geht",
+   "beleg": "Sources/Views/RefineSheet.swift:159; Sources/Views/FindResultView.swift:90",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Ansage Gutachter",
+   "status": "geht",
+   "beleg": "Sources/Views/FindResultView.swift:490-503; Sources/Valuation.swift:448-453",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Sammlung mit Sortieren nach Wert/Datum",
+   "status": "geht",
+   "beleg": "Sources/Views/CollectionView.swift:14,307; Sources/Valuation.swift:670",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verkaufstext",
+   "status": "geht",
+   "beleg": "Sources/Valuation.swift:375-396; Sources/Views/FindResultView.swift:291",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Sammlung teilen und sichern",
+   "status": "geht",
+   "beleg": "Sources/Views/CollectionView.swift:325; Sources/Views/Sicherung.swift:89",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gratis ausprobieren, kein Wochenabo",
+   "status": "geht",
+   "beleg": "Sources/Views/WelcomeView.swift:129-146; Sources/Views/RootView.swift:122-139",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Flohmarkt-Modus: lohnt sich bis zu diesem Preis",
+   "beleg": "Sources/Views/FleaMarketView.swift; Sources/Views/RootView.swift:41"
+  },
+  {
+   "funktion": "Erbe aufteilen",
+   "beleg": "Sources/Views/TeilungView.swift; Sources/Teilung.swift"
+  },
+  {
+   "funktion": "Klärung vor Verkauf (Elfenbein, Waffen, Zeichen)",
+   "beleg": "Sources/Klaerung.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 5,
+  "pflichtfragen": 0,
+  "unnoetig": [
+   "'Auswerten' nach dem ersten Foto im Flohmarkt-Modus"
+  ],
+  "beleg": "Sources/Views/WelcomeView.swift:52,120; ZustimmungView; Sources/Recipe.swift:123-132 (kein autoAnalyzeAfterFirstShot); Situationsfrage freiwillig"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht belegt"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Am Flohmarkt (und bei Marken-Foto) nach dem ersten Foto sofort auswerten; weiteres Foto vorher wählbar",
+   "datei": "Sources/Recipe.swift (scanConfig, autoAnalyzeAfterFirstShot)",
+   "abnahme": "Flohmarkt: Preis eingeben, auslösen, Ergebnis; kein zusätzlicher Tipp 'Auswerten'",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Schon erfasstes Stück wiedererkennen (Bildvergleich auf dem Gerät) und das gespeicherte Ergebnis anbieten",
+   "datei": "Sources/Views/RootView.swift, neu",
+   "abnahme": "Test: dasselbe Foto bzw. leicht verschobenes Foto eines Sammlungsstücks zeigt 'schon erfasst' mit altem Wert; fremdes Stück nicht",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

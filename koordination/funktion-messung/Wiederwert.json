@@ -1,0 +1,159 @@
+{
+ "app": "Wiederwert",
+ "stand": "45013bb4c",
+ "marktfuehrer": "ThriftAI (Funktionsliste); Ablauf-Leitbild laut SOLL: Kleinanzeigen",
+ "kern": [
+  {
+   "funktion": "Foto genügt für ein Ergebnis",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:134-170; Sources/Views/RootView.swift:587",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Mehrere Fotos je Teil (Teil, Etikett, Mängel)",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:144-147",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Marke, Größe, Zustand erkennen und vor dem Speichern ändern",
+   "status": "geht",
+   "beleg": "Sources/Views/ItemResultView.swift:270,2085-2091; Sources/Views/RootView.swift:173",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Rückfrage bei Unsicherheit (Frage oder Etikett-Foto)",
+   "status": "halb",
+   "beleg": "Sources/Views/ItemResultView.swift:1768-1801",
+   "bemerkung": "Nur fehlende Größe; bei unsicherer Marke keine Bitte um Etikett-Foto."
+  },
+  {
+   "funktion": "Preisspanne statt Einzelzahl",
+   "status": "geht",
+   "beleg": "Sources/PriceChoice.swift:68-80; Sources/Views/ItemResultView.swift:1835,1955",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Sicherheit in Worten mit Grund",
+   "status": "geht",
+   "beleg": "Sources/PriceChoice.swift:75-80; Sources/Selling.swift:151",
+   "bemerkung": "Am Quelltext nur auf der neuen Oberfläche (TestFlight) an der Preiszeile."
+  },
+  {
+   "funktion": "Begründung am Preis",
+   "status": "geht",
+   "beleg": "Sources/Views/ItemResultView.swift:2026; Sources/Selling.swift:185",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Echte Marktdaten neben der KI-Zahl",
+   "status": "halb",
+   "beleg": "Sources/Views/ItemResultView.swift:1888-1891",
+   "bemerkung": "Nur Sprung zur eBay-Suche verkaufter Artikel; keine Vergleichspreise in der App."
+  },
+  {
+   "funktion": "Zustand antippen ändert den Preis",
+   "status": "halb",
+   "beleg": "Sources/FactPick.swift:172-177; Sources/Views/ItemResultView.swift:1125-1130",
+   "bemerkung": "Die Zustands-Auswahl ändert nur den Zustand; der Preis bleibt. Neu bewerten geht nur über das Korrekturblatt."
+  },
+  {
+   "funktion": "Was nach Gebühren und Versand bleibt",
+   "status": "geht",
+   "beleg": "Sources/Selling.swift:416; Sources/Views/ItemResultView.swift:1117",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Beste Plattform mit Grund",
+   "status": "halb",
+   "beleg": "Sources/Views/ItemResultView.swift:565",
+   "bemerkung": "Empfehlung wählt die Plattform nur vor, ohne Grund; Plattform-Preise laut SOLL Ä46 bewusst nicht im Ergebnis."
+  },
+  {
+   "funktion": "Urteil in einem Wort: lohnt sich das?",
+   "status": "fehlt",
+   "beleg": "Sources/Selling.swift:95; Sources/Views/ItemResultView.swift:2262 (beide ohne Aufrufer; gesucht: verdict, lohnt, judge)",
+   "bemerkung": "Laut SOLL Ä3 nicht mehr Hauptaussage; deshalb keine Aufgabe. Toter Code."
+  },
+  {
+   "funktion": "Verlauf, Stand je Teil, echter Erlös",
+   "status": "geht",
+   "beleg": "Sources/Views/StackView.swift; Sources/StandOverview.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gesamtwert der offenen Teile",
+   "status": "geht",
+   "beleg": "Sources/Views/StackView.swift:892; Sources/Views/StackView.swift:181",
+   "bemerkung": "Nur selbst bestätigte Preise (bewusst)."
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Einstell-Hilfe füllt Börsen-Formulare",
+   "beleg": "Sources/BoerseAssistant.swift; Sources/Views/BoerseAssistantView.swift"
+  },
+  {
+   "funktion": "Belegregel: keine unbelegte Marke/Material im Inserat",
+   "beleg": "Sources/Selling.swift (safeTitle/safeBrand)"
+  },
+  {
+   "funktion": "Angebot prüfen mit eigenem Vergleichspreis",
+   "beleg": "Sources/Views/BargainView.swift; Sources/Selling.swift:867"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 7,
+  "pflichtfragen": 2,
+  "unnoetig": [
+   "Frage Verkaufs-Erfahrung (steuert nur Tipps und Ausfüll-Liste)",
+   "Frage Monatsziel (schreibt nur das Sparziel)"
+  ],
+  "beleg": "SOLL.md:270 (nahe Fassung, Simulator); Sources/Recipe.swift:190-251; Sources/NewSurface.swift"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht belegt (SOLL.md:277-279: Tipper des Leitbilds nicht gezählt)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Wahl eines anderen Zustands wirkt auf den Preis: Neubewertung anbieten (ein Tipp) oder Orientierung sichtbar anpassen",
+   "datei": "Sources/Views/ItemResultView.swift (pickGrade), Sources/FactPick.swift",
+   "abnahme": "Test: Zustand von 'sehr gut' auf 'stark getragen' führt zu neuer Spanne oder zu sichtbarem Knopf 'neu bewerten'; alter Preis steht nicht unkommentiert da",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Bei unsicherer oder fehlender Marke eine Zeile 'Etikett fotografieren', das Foto ergänzt und wertet neu aus, ohne einen weiteren Gratis-Zähler",
+   "datei": "Sources/Views/ItemResultView.swift:1768-1801",
+   "abnahme": "Beispiel mit brandConfidence=low zeigt die Bitte; nach Etikett-Foto neue Angaben am selben Teil",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Fragen Erfahrung und Monatsziel aus dem Erststart nehmen (Monatsziel bei 'Einnahmen', Tipps standardmäßig offen beim ersten Teil)",
+   "datei": "Sources/Recipe.swift:190-211",
+   "abnahme": "Erststart bis zum ersten Ergebnis 5 statt 7 Tipper (Simulator-Zähltest)",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM4",
+   "was": "Vergleichspreise verkaufter Artikel in der App zeigen (eBay-Datenzugang)",
+   "datei": "Sources/Views/ItemResultView.swift:1888, proxy",
+   "abnahme": "Ergebnis zeigt mindestens 3 Vergleichstreffer mit Preis und Datum",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  }
+ ]
+}

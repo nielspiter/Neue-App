@@ -1,0 +1,107 @@
+{
+ "app": "Wandklar",
+ "stand": "9f728a4f5",
+ "marktfuehrer": "Mold Finder AI bzw. MoldIQ (Schimmel-Erkenner; kein klarer Führer belegt)",
+ "kern": [
+  {
+   "funktion": "Foto ergibt Einschätzung mit Dringlichkeit",
+   "status": "geht",
+   "beleg": "Sources/Views/ScanSheet.swift:29-60; Sources/Rules.swift",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Andere Erklärung (Salz, Stockfleck, Ruß)",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:115; Sources/Views/FindingResultView.swift:341,384-420",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Sofort-Schritte mit Schutz",
+   "status": "geht",
+   "beleg": "Sources/Views/FindingResultView.swift; Sources/Rules.swift",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Klare Grenze Fachbetrieb",
+   "status": "geht",
+   "beleg": "Sources/Rules.swift; Sources/RemovalDecision.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ursache finden (Fragen, Rechnung am Gerät)",
+   "status": "geht",
+   "beleg": "Sources/CauseCheck.swift; Sources/Views/CauseCheckView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf je Stelle mit Vergleich",
+   "status": "geht",
+   "beleg": "Sources/Views/SpotDetailView.swift; Sources/Recipe.swift:113-117",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erinnerung zur Nachkontrolle",
+   "status": "geht",
+   "beleg": "Sources/Reminding.swift",
+   "bemerkung": "Zustellung am Gerät nicht geprüft"
+  },
+  {
+   "funktion": "Bericht als PDF für den Vermieter",
+   "status": "geht",
+   "beleg": "Sources/Views/CauseCheckView.swift:232,384",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Foto aus der Mediathek",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:26; Sources/Views/ScanSheet.swift:31",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erster Befund gratis, kein Wochenabo",
+   "status": "geht",
+   "beleg": "Sources/Views/ScanSheet.swift:33; SOLL.md:28",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Taupunkt kalte Ecke und 'Bringt Lüften jetzt etwas?'",
+   "beleg": "Sources/Views/AirView.swift:272-309"
+  },
+  {
+   "funktion": "Ursachen-Check mit festen Fragen",
+   "beleg": "Sources/CauseCheck.swift"
+  },
+  {
+   "funktion": "Mängelanzeige mit Fotos",
+   "beleg": "Sources/DefectPDF.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 7,
+  "pflichtfragen": 0,
+  "unnoetig": [
+   "'Auswerten' nach dem ersten Foto"
+  ],
+  "beleg": "Sources/WandklarApp.swift:37-49; Sources/Recipe.swift:109-112,165-185; am Quelltext gezählt (Haushalt: wählen + Weiter)"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht belegt"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Nach dem ersten Foto sofort auswerten; Nah- und Raumfoto vorher wählbar (Folgefoto auf Bitte der Auswertung bleibt frei)",
+   "datei": "Sources/Recipe.swift:102-125",
+   "abnahme": "Erststart 6 statt 7 Tipper, weitere Fotos weiter möglich",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

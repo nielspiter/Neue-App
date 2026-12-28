@@ -1,0 +1,132 @@
+{
+ "app": "Handfest",
+ "stand": "e11a6f4a6",
+ "marktfuehrer": "Invoice Simple (LEITBILD.md; der ältere Funktionsvergleich zur Foto-Schätzung gilt seit dem Umbau nicht mehr)",
+ "kern": [
+  {
+   "funktion": "Angebot/Rechnung in einem Formular mit Rabatt und Steuer",
+   "status": "geht",
+   "beleg": "Sources/Views/Billing/DocumentEditorView.swift:200-220; Sources/Billing/Billing.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kunden speichern, aus Kontakten übernehmen",
+   "status": "geht",
+   "beleg": "Sources/Views/Billing/CustomersView.swift:544; DocumentEditorView.swift:994",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Artikel/Leistungen speichern und einfügen",
+   "status": "geht",
+   "beleg": "Sources/Views/Billing/DocumentEditorView.swift:249,1016-1038",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "PDF mit Logo ansehen und senden",
+   "status": "geht",
+   "beleg": "Sources/Views/Billing/SendView.swift:64-105; MoreView.swift:390",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Angebot zu Rechnung, Abschlag, Schlussrechnung",
+   "status": "geht",
+   "beleg": "Sources/Billing/BillingStore.swift:456,561",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bezahlt markieren und Teilzahlung",
+   "status": "geht",
+   "beleg": "Sources/Billing/BillingStore.swift:679-720",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Offene und überfällige Beträge auf einen Blick",
+   "status": "geht",
+   "beleg": "Sources/Billing/BillingStore.swift:813-840; Sources/Views/Billing/TapeList.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zahlungserinnerung an den Kunden",
+   "status": "geht",
+   "beleg": "Sources/Views/Billing/SendView.swift:621-622",
+   "bemerkung": "Von Hand mit fertigem Text; automatischer Versand bräuchte Server."
+  },
+  {
+   "funktion": "Unterschrift und Fotos am Dokument",
+   "status": "geht",
+   "beleg": "Sources/Views/Billing/AttachmentsSection.swift; Sources/Billing/DocumentPDF.swift:12-19",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Auswertung/Export für Steuerberater",
+   "status": "geht",
+   "beleg": "Sources/Views/Billing/MoreView.swift:488-507,513-552",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Daten sichern und auf neuem Gerät wiederherstellen",
+   "status": "fehlt",
+   "beleg": "gesucht: Sicherung, backup, restore, fileImporter; nur Kopie bei defekter Datei (Sources/Billing/BillingStore.swift:144-151)",
+   "bemerkung": "Invoice Simple gleicht über ein Konto ab. Hier nur das iPhone-Backup."
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "XRechnung (EN 16931) mit Prüfliste vor dem Senden",
+   "beleg": "Sources/Billing/XRechnung.swift; Sources/Billing/Billing.swift:703-739"
+  },
+  {
+   "funktion": "Positionen aus Foto (KI ungeprüft), zählen erst nach Übernahme",
+   "beleg": "Sources/Views/Billing/PhotoSuggestionView.swift"
+  },
+  {
+   "funktion": "Aufmaß mit Skizze",
+   "beleg": "Sources/Views/Billing/MeasureSheet.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 16,
+  "pflichtfragen": 1,
+  "unnoetig": [
+   "Frage Gewerk (wirkt nur auf 'Aus Foto', nicht auf die erste Rechnung)",
+   "Zusammenfassungs-Seite 'Ihr Betrieb' ohne Eingabe"
+  ],
+  "beleg": "Sources/Views/MetrivaRoot.swift:28-48; Sources/Recipe.swift:129-187; BusinessPlanView.swift. Zahl am Quelltext geschätzt (ohne Texteingabe), nicht am Gerät gemessen"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 10
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "LEITBILD.md:46 nennt 8 bis 10 nur geschätzt, nicht gemessen"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Alle Daten als eine Datei sichern und wieder einlesen (Dokumente, Kunden, Artikel, Firma, Bilder)",
+   "datei": "Sources/Billing/BillingStore.swift, Sources/Views/Billing/MoreView.swift",
+   "abnahme": "Test: sichern, 'Alle Daten löschen', einlesen ergibt identische Dokumente und Nummernkreis; keine doppelte Nummer",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Seite 'Ihr Betrieb' entfallen lassen (nach den Fragen direkt in die App)",
+   "datei": "Sources/Views/MetrivaRoot.swift:28-45",
+   "abnahme": "Erststart ein Tipp weniger",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Gewerk erst beim ersten 'Aus Foto' fragen",
+   "datei": "Sources/Recipe.swift:146-159",
+   "abnahme": "Erststart zwei Fragen statt drei; Gewerk geht beim ersten Foto trotzdem an die KI",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}
