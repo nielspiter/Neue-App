@@ -109,7 +109,7 @@ enum ScreenshotSupport {
 
 /// Funde aus älteren Fassungen einmal nach den heutigen Regeln umschreiben: Name, Schutzstufe und Texte.
 enum FindRules {
-    static let version = 4
+    static let version = 5
     private static let key = "kids.findRules"
 
     @MainActor

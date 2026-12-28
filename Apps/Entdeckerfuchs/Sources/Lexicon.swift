@@ -218,6 +218,31 @@ enum Lexicon {
         house_part = building,thing
         houseplant = plant,thing
         household = thing
+        guinea_pig mammal animal
+        hamster mammal animal
+        deer mammal animal
+        rhino mammal animal
+        kangaroo mammal animal
+        fox mammal animal
+        goat mammal animal
+        donkey mammal animal
+        seal mammal animal
+        hippo mammal animal
+        meerkat mammal animal
+        owl bird animal
+        parrot bird animal
+        tadpole - animal
+        spider_web - thing,animal
+        bird_nest - thing,animal,plant
+        chocolate dish food,thing
+        lightning - sky
+        vacuum_cleaner device thing
+        washing_machine device thing
+        globe household thing
+        board_game toy toy_art,thing
+        cheese dish food
+        road_sign - thing,building
+        mailbox - thing,building
         """
         var out: [String: Spec] = [:]
         for row in rows.split(separator: "\n") {
@@ -282,8 +307,8 @@ enum Lexicon {
     /// Mit Schild: Tiere (Löwe, Krokodil), Pflanzen, Fahrzeuge und Gebäude sind zum Anschauen da, dort erzählt der genaue Eintrag, sonst die
     /// Gruppe. Dinge mit Schild behalten die Sätze zur Gefahr; Ausnahmen sind `lookOnly`. Ein Rätsel gibt es unter dem Schild nie.
     static func underShield(_ hit: Hit, for find: FindAnalysis, level: SafetyLevel) -> Hit? {
-        // Bei wirklich gefährlichem Werkzeug (Abstand halten) bleiben die Sätze zur Gefahr.
-        if lookOnly.contains(hit.entry.id), hit.entry.id != "tool" || level == .askAdult { return hit }
+        // Zum Werkzeug erzählt der Fuchs nur unter genau den Namen im Eintrag (Spaten, „Werkzeug“). Messer, Säge, Axt behalten die Sätze zur Gefahr.
+        if lookOnly.contains(hit.entry.id), hit.entry.id != "tool" || (hit.isExact && level == .askAdult) { return hit }
         guard ["animal", "plant", "vehicle", "building", "sky"].contains(find.subjectKind) else { return nil }
         if hit.isExact { return hit }
         guard find.subjectKind == "animal", let entry = group(of: hit.entry.id).flatMap({ book(for: find.textLanguage)[$0] }) else { return nil }
@@ -291,7 +316,7 @@ enum Lexicon {
     }
 
     /// Ihre Sätze beschreiben nur und laden zu nichts ein.
-    private static let lookOnly: Set<String> = ["sea", "tool", "traffic_light"]
+    private static let lookOnly: Set<String> = ["sea", "tool", "traffic_light", "road_sign"]
 
     /// Name, Oberbegriff und Kennung müssen zusammenpassen. Unbekannte Kennung, unsicherer Fund oder Widerspruch: nur der Gruppentext.
     static func hit(for find: FindAnalysis, region: String? = Locale.current.region?.identifier) -> Hit? {

@@ -96,11 +96,29 @@ enum HazardWords {
         let metal: WordPattern
     }
 
+    /// Wörter mit zwei Bedeutungen: Sprache, Art des Funds, harmlose Bedeutung. „Glace“ als Essen ist Speiseeis, als Ding oder draußen bleibt
+    /// es die Eisfläche mit Schild. Alles andere im Namen warnt weiter.
+    private static let harmlessForKind: [String: [String: WordPattern]] = [
+        "en": ["toy_art": WordPattern("jigsaw, jigsaws")],
+        "fr": ["food": WordPattern("glace, glaces"), "animal": WordPattern("punaise, punaises")],
+        "nl": ["food": WordPattern("ijs")],
+        "es": ["building": WordPattern("escalera, escaleras")],
+        "it": ["building": WordPattern("scala, scale")],
+        "pt": ["building": WordPattern("escada, escadas"), "vehicle": WordPattern("eletrico, eletricos")],
+        "pl": ["toy_art": WordPattern("drabinki"), "building": WordPattern("drabinki")]
+    ]
+
     /// Strengste Stufe, die ein Name verlangt.
     /// - Parameter marks: Erkennungsmerkmale; hier zählt nur, was wirklich gefährlich ist („scharfe Klinge“).
-    static func level(names: [String], marks: [String] = [], isToy: Bool = false, language: String) -> SafetyLevel {
+    /// - Parameter kind: Art des Funds, nur für `harmlessForKind`.
+    static func level(names: [String], marks: [String] = [], isToy: Bool = false, kind: String? = nil, language: String) -> SafetyLevel {
         guard let table = tables[language] ?? tables["en"] else { return .none }
-        func strip(_ text: String) -> String { table.harmless.removing(from: WordPattern.plain(text)) }
+        let twofold = kind.flatMap { harmlessForKind[language]?[$0] }
+        func strip(_ text: String) -> String {
+            let plain = table.harmless.removing(from: WordPattern.plain(text))
+            guard let twofold, isMeant(plain, twofold, orMore: kind == "food") else { return plain }
+            return twofold.removing(from: plain)
+        }
         var level = SafetyLevel.none
         for raw in names where !raw.isEmpty {
             let name = strip(raw)
@@ -113,6 +131,15 @@ enum HazardWords {
             if let away = table.groups.first(where: { $0.0 == .away })?.1, away.matches(strip(mark)) { level = .keepAway }
         }
         return level
+    }
+
+    /// Der ganze Name ist das Wort, höchstens mit Artikel davor: „une glace“ ja, „escalera de mano“ (die Leiter) nein.
+    /// Beim Essen darf noch etwas folgen: „glace au chocolat“ ja, „plaque de glace“ nein.
+    private static func isMeant(_ plain: String, _ word: WordPattern, orMore: Bool) -> Bool {
+        var words = plain.split(separator: " ").map(String.init)
+        if words.count > 1, Certainty.articles.contains(words[0]) { words.removeFirst() }
+        guard let first = words.first, words.count == 1 || orMore else { return false }
+        return word.matches(first)
     }
 
     /// Steht in einem Merkmal etwas Scharfes, Heißes, Giftiges oder Zerbrechliches?
@@ -223,6 +250,7 @@ enum HazardWords {
             """,
             "beast": "wespe*, *wespe, *wespen, hornisse*, *nest von wespen, wespennest*, zecke*, *zecke, *schlange, *schlangen, kreuzotter*, skorpion*, *qualle, *quallen, quallen*, wildschwein*, bar, *braunbar, eisbar, wolf, *wolf, lowe, tiger, krokodil*, hai, *hai, fledermaus*, eichenprozessionsspinner*, bulle, stier",
             "harmless": """
+            eistute*, schultute*, zuckertute*, heissluftballon*, \
             feuerwehr*, feuerwanze*, feuerkafer*, feuersalamander*, feuerrot*, durchmesser*, *spielplatz, kuckucksuhr*, tannennadel*, nadelbaum*, fingernagel*, lowenzahn*, \
             regenbogen*, glasnudel*, wasserpistole*, klebepistole*, brillenglas*, vorleser, kleiderhaken*, sandale*, rutschbahn*, *spiegelei, spielautomat*, *malkasten, \
             fernglas, *fernglas, bucherregal*, globus*, kubus, omnibus modell, computermaus*, waschbecken*, wassertropfen*, regentropfen*, sauerkraut*, notenblatt*, arbeitsblatt*, kaffeetasse*, kaffeebecher*, kaffeekanne*, aufzug*, uberzug*, schreibmaschine*, nahmaschine*, kaffeemaschine*, spulmaschine, spulmaschinen, waschmaschine, waschmaschinen, vergrosserungsglas*, bilderbuch*, bus*uhr*, anzug, *anzug, \
@@ -266,6 +294,7 @@ enum HazardWords {
             """,
             "beast": "wasp*, hornet*, tick, ticks, snake*, *snake, adder*, viper*, scorpion*, jellyfish*, *boar, boars, bear, bears, wolf, wolves, lion, lions, tiger*, crocodile*, alligator*, shark*, bat, bull, bulls, processionary*",
             "harmless": """
+            ice cream*, icecream*, streetcar*, harbour seal*, harbor seal*, ice lolly, ice lollies, hot air balloon*, seesaw*, see saw, jigsaw puzzle*, beach ball*, blade of grass, blades of grass, sea star*, sea animal*, sea creature*, pill bug*, vacuum cleaner*, robot vacuum cleaner*, \
             computer mouse*, fire engine*, fire truck*, firetruck*, firefighter*, fire station*, firebug*, firefly, fireflies, teddy bear*, magnifying glass, magnifying lens, glasses, water gun*, water pistol*, glue gun*, pancake*, doughnut*, donut*, coconut mat, \
             shopping trolley, soap dish, baseball bat, cardboard box*, flower pot*, floor plan, snowman, streetlight model, street map*, pinwheel, pin board, fingernail*, toenail*, bookcase*, seashell*, starfish, sea shell*, iron man, football*, wellington*, bathroom*, bath mat*, bath towel*, bath duck*
             """,
@@ -306,6 +335,7 @@ enum HazardWords {
             """,
             "beast": "guepe*, frelon*, tique*, serpent*, vipere*, scorpion*, meduse*, sanglier*, ours, loup, loups, lion, lions, tigre*, crocodile*, requin*, chauve souris, taureau*, processionnaire*",
             "harmless": """
+            cornet de glace, cornets de glace, boule de glace, boules de glace, creme glacee, ballon de plage, ballons de plage, \
             feu tricolore*, feux tricolore*, feu de circulation, feux de circulation, feu de signalisation, feux de signalisation, feu rouge, feu vert, feu orange, feu pieton*, feux pieton*, feu pour pietons, \
             souris d ordinateur, camion de pompiers, ours en peluche, ballon de foot*, ballon de basket, lunettes, fer a cheval, pomme de terre, pommes de terre, moulin a vent, seau de plage, serviette de plage, cerf volant, chateau fort, arc en ciel, pain d epice, chaise electrique jouet, boite aux lettres, montre a gousset, \
             pistolet a eau, pistolet a colle, plaque de rue, tapis de souris, fruit de mer, etoile de mer, bonhomme de neige, piece de theatre, piece de puzzle, prise de judo, rose des vents, cheval a bascule, livre d images, pots de fleurs, pot de fleurs, dent de lion, papier a lettres, couverture*, oeil de tigre
@@ -347,6 +377,7 @@ enum HazardWords {
             """,
             "beast": "avispa*, avispon*, garrapata*, serpiente*, culebra*, vibora*, escorpion*, alacran*, medusa*, jabali*, oso, osos, lobo*, leon, leones, tigre*, cocodrilo*, tiburon*, murcielago*, toro*, procesionaria*",
             "harmless": """
+            globo terrestre, globos terrestres, caballito de mar, caballitos de mar, cangrejo de mar, langosta de mar, balon de playa, escalera de caracol, \
             raton de ordenador, diente de leon, camion de bomberos, oso de peluche, lupa, gafas, estrella de mar, globo terraqueo, molino de viento, pistola de agua, pistola de silicona, pelota de playa, cubo de playa, toalla de playa, mapa de carreteras, hoja de papel, caballito*, cuadro, reloj de sol, cometa, muneco de nieve, plato, mochila*, maceta*, \
             boton de flor, rosa de los vientos, arcoiris, calcetin*
             """,
@@ -386,6 +417,7 @@ enum HazardWords {
             """,
             "beast": "vespa, vespe, calabron*, zecca, zecche, serpent*, viper*, scorpion*, medus*, cinghial*, orso, orsi, lupo, lupi, leone, leoni, tigre, tigri, coccodrill*, squal*, pipistrell*, toro, tori, processionaria",
             "harmless": """
+            pallone da spiaggia, palloni da spiaggia, granchio di mare, granchi di mare, scala a chiocciola, \
             camion dei pompieri, dente di leone, vigili del fuoco, cimice del fuoco, cimici del fuoco, cimice di fuoco, autopompa, orso di peluche, orsacchiotto*, lente d ingrandimento, occhiali*, stella marina, stella di mare, mulino a vento, pistola ad acqua, cavallo a dondolo, pupazzo di neve, vaso da fiori, vasi da fiori, arcobaleno, secchiello, foglio, rosa dei venti, dente, cartella di scuola, orologio, ferro di cavallo, tenda da finestra, quadro, tazza di plastica, scala musicale
             """,
             "toy": "giocattol*, di peluche, peluche*, di legno, modellin*, playmobil*",
@@ -424,6 +456,7 @@ enum HazardWords {
             """,
             "beast": "vespa*, vespao, carraca*, carrapato*, cobra*, serpente*, vibora*, escorpiao, alforreca*, medusa*, agua viva, javali*, urso, ursos, lobo*, leao, leoes, tigre*, crocodilo*, tubarao, morcego*, touro*, processionaria*",
             "harmless": """
+            queijo da serra, barco a vela, barcos a vela, bola de praia, bolas de praia, lagosta*, bicho de conta, bichos de conta, porta da rua, escada em caracol, \
             rato de computador, dente de leao, rato do computador, carro de bombeiros, vara de arames, urso de peluche, guarda chuva, estrela do mar, moinho de vento, pistola de agua, balde de praia, toalha de praia, boneco de neve, folha de papel, rosa dos ventos, arco iris, lapis de cor, cavalo de baloico, porta moedas, maquina de escrever, maquina fotografica, quadro, relogio*, copo de plastico, livro*
             """,
             "toy": "brinquedo*, de brincar, de peluche, peluche*, de madeira, miniatura*, playmobil*",
@@ -499,6 +532,7 @@ enum HazardWords {
             """,
             "beast": "osa, osy, os, szerszen*, kleszcz*, waz, weze, zmij*, skorpion*, meduz*, dzik, dziki, niedzwiedz*, wilk, wilki, lew, lwy, tygrys*, krokodyl*, rekin*, nietoperz*, byk, byki, *korowodka",
             "harmless": """
+            lod na patyku, lody na patyku, dziki owoc, dzikie owoce, \
             mysz komputerowa, myszka komputerowa, straz pozarna, woz strazacki, mis pluszowy, tecza, pilka, pilka nozna, pilki, tablet graficzny, pistolet na wode, rzekotk*, *z obrazkami, kon na biegunach, jazda konna, latarnia morska, szklo powiekszajace, kosc, koszyk*, wiatrak*, doniczk*, gwiazda morska, balwan*, okulary, zegar*, kubek*, plastikowy kubek, ser, kosiarka zabawka
             """,
             "toy": "zabawk*, pluszow*, pluszak*, maskotk*, drewnian*, model, model *, playmobil*",

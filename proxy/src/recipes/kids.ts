@@ -30,6 +30,9 @@ export const KIDS_LEXICON = [
   "motorcycle", "slide", "swing", "castle", "sun", "snow", "bricks", "stairs", "window", "key", "toilet", "bathtub",
   "toothbrush", "fridge", "tv", "pizza", "cake", "ice_cream", "egg", "caterpillar", "sheep", "pig", "sea_animal",
   "crawler", "dish", "vegetable", "vehicle", "sky_light", "playground", "house_part", "houseplant", "household",
+  "guinea_pig", "hamster", "deer", "rhino", "kangaroo", "fox", "goat", "donkey", "seal", "hippo", "meerkat", "owl",
+  "parrot", "tadpole", "spider_web", "bird_nest", "chocolate", "lightning", "vacuum_cleaner", "washing_machine",
+  "globe", "board_game", "cheese", "road_sign", "mailbox",
 ] as const;
 
 /** Entdeckerfuchs: Ein Kind fotografiert (mit einem Erwachsenen) ein Ding, ein Tier oder eine Pflanze und

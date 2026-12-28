@@ -394,7 +394,7 @@ enum ContentGuard {
         ],
         "nl": [
             "blocked": """
-            seks, naakt, porno, drugs, cocaine, alcohol, bier, biertje, bierfles, bierblikje, wodka, whisky, sigaret, sigaretten, sigaar, moord, geweer, geweren, pistool, pistolen, revolver, wapen, wapens, vuurwapen, machinegeweer
+            seks, naakt, porno, drugs, cocaine, alcohol, bier, biertje, bierfles, bierflesje, bierflesjes, bierflessen, bierblikje, bierblikjes, bierblik, bierglas, bierglazen, bierkrat, pilsje, pils, wodka, whisky, sigaret, sigaretten, sigaar, moord, geweer, geweren, pistool, pistolen, revolver, wapen, wapens, vuurwapen, machinegeweer
             """,
             "blockedNames": "wijn, rode wijn, witte wijn, wijnfles, wijnglas, champagne, likeur, rum, whisk*, hennep*, joint, joints, wiet, wietplant, cannabis, marihuana, hasj",
             "soothing": """

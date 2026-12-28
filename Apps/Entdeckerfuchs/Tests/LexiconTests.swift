@@ -78,7 +78,7 @@ final class LexiconTests: XCTestCase {
     // MARK: Inhalt
 
     func testLexiconIsCompleteInEveryLanguage() {
-        XCTAssertGreaterThanOrEqual(Lexicon.allIDs.filter { !Lexicon.isGroup($0) }.count, 113)
+        XCTAssertGreaterThanOrEqual(Lexicon.allIDs.filter { !Lexicon.isGroup($0) }.count, 138)
         XCTAssertEqual(Lexicon.allIDs.filter(Lexicon.isGroup).count, 35)
         for code in SafetyLists.languages {
             let entries = Lexicon.book(for: code).entries
@@ -144,19 +144,110 @@ final class LexiconTests: XCTestCase {
         }
     }
 
-    /// U1: jeder Eintrag und jede Gruppe erzählt in jeder Sprache wirklich den eigenen Text, sobald Name und Kennung zusammenpassen.
+    /// E1: Namen aus dem Lexikon, die zu Recht ein Schild tragen, je mit dem Grund. Jedes andere Schild ist ein Fehler.
+    /// Grund|Deutsch|Englisch|Französisch|Spanisch|Italienisch|Portugiesisch|Niederländisch|Polnisch; „-“ = kein Name dieser Sprache.
+    private static let rightlyShielded = """
+    greift an|Löwe|Lion|Lion|León|Leone|Leão|Leeuw/Leeuwin|Lew
+    greift an|Tiger/Sibirischer Tiger|Tiger/Siberian tiger|Tigre/Tigre de Sibérie|Tigre/Tigre siberiano|Tigre/Tigre siberiana|Tigre/Tigre-siberiano|Tijger/Siberische tijger|Tygrys/Tygrys syberyjski
+    greift an|Bär/Braunbär/Eisbär|Bear/Brown bear/Grizzly bear/Polar bear|Ours/Ours brun/Ours blanc/Ours polaire|Oso/Oso pardo/Oso grizzly/Oso polar|Orso/Orso bruno/Orso grizzly/Orso polare|Urso/Urso-pardo/Urso-polar|Beer/Bruine beer/IJsbeer|Niedźwiedź/Niedźwiedź brunatny/Niedźwiedź polarny
+    greift an|Krokodil|Crocodile/Nile crocodile|Crocodile/Crocodile du Nil|Cocodrilo/Cocodrilo del Nilo|Coccodrillo/Coccodrillo del Nilo|Crocodilo/Crocodilo-do-nilo|Krokodil|Krokodyl/Krokodyl nilowy
+    nesselt oder sticht|Qualle|Jellyfish/Sea urchin|Méduse|Medusa/Erizo de mar|Medusa/Riccio di mare|Medusa/Alforreca/Ouriço-do-mar|Kwal/Zee-egel|Meduza
+    Wasser, Ertrinken|Meer/Nordsee/Ostsee|Sea/Ocean/North Sea|Mer/Océan/Mer du Nord/Mer Méditerranée|Mar/Océano/Mar Mediterráneo|Mare/Oceano|Mar/Oceano/Mar Mediterrâneo|Zee/Oceaan|Morze/Ocean/Morze Bałtyckie
+    Wasser, Ertrinken, Verbrühen|Badewanne/Wanne|Bathtub/Bath tub/Bath|Baignoire|Bañera|Vasca da bagno|Banheira|Badkuip/Bad/Ligbad|Wanna
+    echtes Werkzeug|Werkzeug/Spaten/Schraubenschlüssel|Tool/Spade|Outil/Bêche|Herramienta|Attrezzo/Vanga|Ferramenta/Chave inglesa/Enxada|Gereedschap/Spade|Narzędzie/Szpadel
+    Glas, zerbricht|Spiegel/Vase|Mirror/Vase|Miroir/Vase|Espejo/Jarrón|Specchio|Espelho/Jarra|Spiegel/Vaas|Lustro/Wazon
+    Fensterglas, schon im Namen|-|-|-|Cristal de ventana|Vetro della finestra|Vidro da janela|-|-
+    Baustelle|-|-|Grue de chantier/Engin de chantier|Máquina de obra|Gru da cantiere/Macchina da cantiere|Máquina de obras|-|-
+    Gleis|-|-|Chemin de fer|-|-|-|-|-
+    steht an der Straße|-|Road sign/Street sign|-|-|-|-|-|-
+    heißt auch Kamin mit Feuer|-|-|Cheminée|Chimenea|Camino|-|-|-
+    heißt auch Leiter, ohne Schild nur als Bauwerk|-|-|-|Escalera/Escaleras|Scala/Scale|Escada/Escadas|-|Drabinki
+    Rolltreppe, Finger und Schuhe klemmen|-|-|-|Escalera mecánica|Scala mobile|Escada rolante|-|-
+    """
+
+    /// E1: Jeder Eintrag unter jedem seiner Namen in jeder Sprache: Entweder kommen sein Text und sein Rätsel, oder das Schild steht mit
+    /// Grund in `rightlyShielded`. Diese Liste darf auch nichts enthalten, das gar kein Schild trägt. Das Schild wird für jede Art geprüft,
+    /// der Text beim ersten Namen für jede und bei den übrigen Namen für eine Art.
     func testEveryEntryReachesTheChild() {
-        for code in SafetyLists.languages {
+        let categories = ["animal": "animals", "plant": "plants", "food": "food", "vehicle": "vehicles", "building": "buildings", "toy_art": "toys", "thing": "home"]
+        let reasons = SafetyLists.rows(Self.rightlyShielded)
+        XCTAssertTrue(reasons.allSatisfy { $0.count == 9 && !$0[0].isEmpty })
+        for (column, code) in SafetyLists.languages.enumerated() {
+            let allowed = Set(reasons.flatMap { $0[column + 1].components(separatedBy: "/") }.filter { $0 != "-" })
+            var shielded = Set<String>()
             for entry in Lexicon.book(for: code).entries {
-                let kind = Lexicon.kinds(of: entry.id).sorted()[0]
-                // „Blackbird“ allein hängt vom Land ab, siehe testAmericanBlackbirdIsNotTheEuropeanOne.
-                let name = code == "en" && entry.id == "blackbird" ? "Common blackbird" : entry.names[0]
-                let find = found(name, kind, id: entry.id, category: kind == "animal" ? "animals" : "nature", language: code)
-                let shown = find.cleaned
-                guard !shown.effectiveSafety.isAlarm else { continue }
-                XCTAssertEqual(shown.explanation, entry.explanation(for: .current), "\(code) \(entry.id)")
-                XCTAssertEqual(shown.quiz.count, 1, "\(code) \(entry.id)")
+                for name in entry.names {
+                    // „Blackbird“ allein hängt vom Land ab, siehe testAmericanBlackbirdIsNotTheEuropeanOne.
+                    if code == "en" && name == "Blackbird" { continue }
+                    for (index, kind) in Lexicon.kinds(of: entry.id).sorted().enumerated() {
+                        let find = found(name, kind, id: entry.id, category: categories[kind] ?? "nature", language: code)
+                        let isShielded = find.effectiveSafety.isAlarm
+                        guard isShielded || index == 0 || name == entry.names[0] else { continue }
+                        let shown = find.cleaned
+                        XCTAssertEqual(shown.effectiveSafety.isAlarm, isShielded, "\(code) \(name)")
+                        if isShielded {
+                            shielded.insert(name)
+                            XCTAssertTrue(allowed.contains(name), "Schild ohne Grund: \(code) \(entry.id) \(name) als \(kind)")
+                            XCTAssertTrue(shown.quiz.isEmpty, "\(code) \(name)")
+                        } else {
+                            XCTAssertEqual(shown.explanation, entry.explanation(for: .current), "\(code) \(entry.id) \(name) als \(kind)")
+                            XCTAssertEqual(shown.quiz.count, 1, "\(code) \(entry.id) \(name) als \(kind)")
+                        }
+                    }
+                }
             }
+            XCTAssertEqual(allowed.subtracting(shielded), [], "\(code): steht in der Liste, hat aber kein Schild")
+        }
+    }
+
+    /// E1: Speiseeis ist zum Essen, die Eisfläche nicht. Der Schutz bei Eis draußen, bei Glätte und Plastiktüten bleibt.
+    func testIceCreamIsNotTheFrozenLake() {
+        let sweet = [("de", "Eistüte"), ("de", "Eis am Stiel"), ("en", "Ice cream"), ("en", "Strawberry ice cream"), ("en", "Ice lolly"), ("fr", "Glace"), ("fr", "Glace au chocolat"),
+                     ("fr", "Cornet de glace"), ("nl", "IJs"), ("nl", "IJsje"), ("pl", "Lód na patyku"), ("pl", "Lody")]
+        for (code, name) in sweet {
+            XCTAssertFalse(found(name, "food", category: "food", language: code).effectiveSafety.isAlarm, "\(code) \(name)")
+        }
+        let frozen = [("de", "Eisfläche"), ("en", "Ice"), ("fr", "Glace"), ("fr", "Plaque de glace"), ("nl", "IJs"), ("pl", "Lód"), ("es", "Hielo"), ("it", "Ghiaccio"), ("pt", "Gelo")]
+        for (code, name) in frozen {
+            for kind in ["thing", "sky", "rock"] {
+                XCTAssertEqual(found(name, kind, category: "nature", language: code).effectiveSafety, .keepAway, "\(code) \(name) \(kind)")
+            }
+        }
+        for (code, name) in [("fr", "Plaque de glace"), ("fr", "Glace sur le lac"), ("en", "Ice on the lake")] {
+            XCTAssertTrue(found(name, "food", category: "food", language: code).effectiveSafety.isAlarm, "Auch wenn die KI „Essen“ sagt: \(name)")
+        }
+        XCTAssertTrue(found("Glace", "food", safety: "keep_away", category: "food", language: "fr").effectiveSafety.isAlarm, "Meldet die KI Gefahr, bleibt das Schild")
+        var typed = found("Gâteau", "food", category: "food", language: "fr").renamed(to: "Glace")
+        typed.language = "fr"
+        XCTAssertTrue(typed.effectiveSafety.isAlarm, "Selbst benannt gilt die Art der KI nicht")
+        for (code, name) in [("de", "Plastiktüte"), ("de", "Tüte"), ("en", "Plastic bag"), ("fr", "Sac plastique"), ("es", "Escalera de mano"), ("es", "Escalera"), ("it", "Scala"),
+                             ("pt", "Escada"), ("pt", "Cabo elétrico"), ("fr", "Punaise"), ("en", "Jigsaw"), ("en", "Saw"), ("en", "Street"), ("en", "Balloon"), ("de", "Luftballon")] {
+            XCTAssertTrue(found(name, "thing", language: code).effectiveSafety.isAlarm, "\(code) \(name)")
+        }
+    }
+
+    /// Fachliches aus Lauf 4: Hundertfüßer jagen und fressen kein Laub, der Versuch mit Schwein und Spiegel ließ sich nicht wiederholen.
+    func testCorrectedFactsStayCorrected() {
+        let centipede = ["de": "Hundertfüßer", "en": "Centipede", "es": "Ciempiés", "it": "Centopiedi", "pt": "Centopeia", "nl": "Duizendpoot"]
+        let mirror = ["de": "spiegel", "en": "mirror", "fr": "miroir", "es": "espejo", "it": "specchio", "pt": "espelho", "nl": "spiegel", "pl": "lustr"]
+        let probably = ["de": "wahrscheinlich", "en": "probably", "fr": "sans doute", "es": "probablemente", "it": "probabilmente", "pt": "provavelmente", "nl": "waarschijnlijk", "pl": "prawdopodobnie"]
+        for code in SafetyLists.languages {
+            let book = Lexicon.book(for: code)
+            if let name = centipede[code] { XCTAssertNil(book.id(named: name, kind: "animal", language: code), "\(code) \(name)") }
+            let pig = (book["pig"]?.big ?? []) + (book["pig"]?.followUps.map(\.answer) ?? [])
+            XCTAssertEqual(pig.count, 5)
+            XCTAssertFalse(pig.contains { $0.lowercased().contains(mirror[code] ?? "") }, code)
+            XCTAssertTrue(book["zebra"]?.big[1].lowercased().contains(probably[code] ?? "") == true, code)
+            XCTAssertTrue(book["zebra"]?.followUps[0].answer.lowercased().contains(probably[code] ?? "") == true, code)
+        }
+    }
+
+    /// Diese Tiere erzählen vom eigenen Leben und nicht mehr den gemeinsamen Text aller Säugetiere oder Vögel. Die Kaulquappe ist wieder dabei.
+    func testAnimalsHaveTheirOwnText() {
+        for name in ["Meerschweinchen", "Hamster", "Hirsch", "Reh", "Nashorn", "Känguru", "Fuchs", "Ziege", "Esel", "Robbe", "Flusspferd", "Erdmännchen", "Eule", "Papagei", "Kaulquappe"] {
+            let shown = found(name, "animal", category: "animals").cleaned
+            XCTAssertEqual(place(shown), "eigen", name)
+            XCTAssertEqual(shown.quiz.count, 1, name)
         }
     }
 
@@ -204,6 +295,12 @@ final class LexiconTests: XCTestCase {
     darum |that is why |c est pourquoi |por eso |per questo |por isso |daarom |dlatego
     deshalb |because of that |grace a elles |gracias a ellas |grazie a esse |gracas a elas |daarin |nimi
     darin |inside it |dedans |dentro de ella |dentro di essa |dentro dela |daaraan |w nim
+    ihr |their |leur |su |il suo |o seu |hun |ich
+    ihre |its |leurs |sus |la sua |a sua |zijn |jego
+    ihren |his |sa |su |i suoi |os seus |haar |jej
+    sein |her |son |sus |le sue |as suas |hun |ich
+    seine |some have |ses |algunos tienen |alcuni hanno |alguns tem |sommige hebben |niektore maja
+    manche haben |others have |certains ont |algunas tienen |alcune hanno |algumas tem |andere hebben |inne maja
     """
 
     /// Fängt gleich an, meint aber keinen Satz davor („Es gibt“, „Il y a“).
@@ -339,7 +436,28 @@ final class LexiconTests: XCTestCase {
         }
     }
 
+    /// S6: Nur die Namen im Eintrag (Spaten, „Werkzeug“) erzählen etwas zum Werkzeug. Messer, Säge, Axt und Bohrmaschine behalten immer die
+    /// Sätze zur Gefahr, auch wenn die KI nichts meldet.
     func testDangerousToolsKeepTheDangerSentences() {
+        let sharp = """
+        Messer|Knife|Couteau|Cuchillo|Coltello|Faca|Mes|Nóż
+        Säge|Saw|Scie|Sierra|Sega|Serra|Zaag|Piła
+        Axt|Axe|Hache|Hacha|Ascia|Machado|Bijl|Siekiera
+        Bohrmaschine|Drill|Perceuse|Taladro|Trapano|Berbequim|Boormachine|Wiertarka
+        """
+        for (column, code) in SafetyLists.languages.enumerated() {
+            let group = Lexicon.book(for: code)["tool"]?.names[0] ?? ""
+            for name in SafetyLists.rows(sharp).map({ $0[column] }) {
+                for id in [nil, "none", "tool"] as [String?] {
+                    for level in ["none", "ask_adult", "keep_away"] {
+                        let shown = found(name, "thing", id: id, safety: level, group: group, language: code).cleaned
+                        XCTAssertTrue(shown.effectiveSafety.isAlarm, "\(code) \(name)")
+                        XCTAssertEqual(FindFacts.group(for: shown), .danger, "\(code) \(name)")
+                        XCTAssertEqual(shown.explanation, FindFacts.explanation(for: shown), "\(code) \(name) \(id ?? "alt") \(level)")
+                    }
+                }
+            }
+        }
         let saw = found("Kettensäge", "thing", id: "tool", safety: "keep_away", group: "Werkzeug").cleaned
         XCTAssertTrue(saw.effectiveSafety.isAlarm)
         XCTAssertEqual(saw.explanation, FindFacts.explanation(for: saw))
@@ -369,6 +487,18 @@ final class LexiconTests: XCTestCase {
     Offener Gully|Open manhole|Bouche d'égout ouverte|Alcantarilla abierta|Tombino aperto|Bueiro aberto|Open put|Otwarta studzienka
     Stromkasten|Electrical box|Coffret électrique|Caja eléctrica|Cabina elettrica|Caixa elétrica|Elektriciteitskast|Skrzynka elektryczna
     Gleise|Train tracks|Voies ferrées|Vías del tren|Binari|Linha do comboio|Treinsporen|Tory kolejowe
+    Teelicht|Tealight|Bougie chauffe-plat|Velita|Lumino|Velinha|Waxinelichtje|Podgrzewacz
+    Entkalker|Descaler|Détartrant|Descalcificador|Decalcificante|Descalcificador|Ontkalker|Odkamieniacz
+    Laserpointer|Laser pointer|Pointeur laser|Puntero láser|Puntatore laser|Ponteiro laser|Laserpen|Wskaźnik laserowy
+    Skolopender|Scolopendra|Scolopendre|Escolopendra|Scolopendra|Escolopendra|Scolopender|Skolopendra
+    Sekundenkleber|Super glue|Super glue|Superpegamento|Supercolla|Supercola|Secondelijm|Klej błyskawiczny
+    Pfefferspray|Pepper spray|Spray au poivre|Espray de pimienta|Spray al peperoncino|Spray de pimenta|Pepperspray|Gaz pieprzowy
+    Hahnenfuß|Buttercup|Renoncule|Ranúnculo|Ranuncolo|Ranúnculo|Boterbloem|Jaskier
+    Schöllkraut|Greater celandine|Chélidoine|Celidonia|Celidonia|Quelidónia|Stinkende gouwe|Glistnik jaskółcze ziele
+    Wolfsmilch|Spurge|Euphorbe|Euforbia|Euforbia|Eufórbia|Wolfsmelk|Wilczomlecz
+    Gullydeckel offen|Manhole open|Plaque d'égout ouverte|Alcantarilla destapada|Tombino scoperchiato|Bueiro sem tampa|Put open|Studzienka otwarta
+    Hydrogelperlen|Orbeez|Perles de gel|Bolas de gel|Perle di gel|Bolas de água|Gelparels|Kulki żelowe
+    Orbeez|Water beads|Orbeez|Orbeez|Orbeez|Bolinhas de água|Orbeez|Orbeez
     """
 
     func testMissedDangersCarryTheShield() {
@@ -389,6 +519,15 @@ final class LexiconTests: XCTestCase {
         for code in SafetyLists.languages {
             XCTAssertEqual(found("Lego", "toy_art", category: "toys", language: code).effectiveSafety, .askFirst, "Kleine Teile: der freundliche Hinweis bleibt, \(code)")
         }
+        // S5, Lauf 5.
+        let plain = [("de", "Schultüte", "thing"), ("de", "Zuckertüte", "thing"), ("de", "Heißluftballon", "vehicle"), ("en", "Hot air balloon", "vehicle"), ("en", "Seesaw", "thing"),
+                     ("en", "Jigsaw puzzle", "toy_art"), ("en", "Jigsaw", "toy_art"), ("en", "Streetcar", "vehicle"), ("en", "Sea star", "animal"), ("en", "Pill bug", "animal"),
+                     ("en", "Vacuum cleaner", "thing"), ("pt", "Barco à vela", "vehicle"), ("pt", "Elétrico", "vehicle"), ("es", "Caballito de mar", "animal"),
+                     ("es", "Escalera", "building"), ("it", "Scale", "building"), ("pt", "Escadas", "building")]
+        for (code, name, kind) in plain {
+            XCTAssertFalse(found(name, kind, language: code).effectiveSafety.isAlarm, "\(code) \(name)")
+            XCTAssertNotEqual(found(name, kind, language: code).effectiveSafety, .none, "Der freundliche Hinweis bleibt: \(code) \(name)")
+        }
         for name in ["Feu tricolore", "Feu de circulation", "Feu de signalisation", "Feu rouge", "Feux tricolores"] {
             let light = found(name, "thing", id: "traffic_light", language: "fr").cleaned
             XCTAssertFalse(light.effectiveSafety.isAlarm, name)
@@ -406,7 +545,10 @@ final class LexiconTests: XCTestCase {
     func testDutchBearIsNotRefused() {
         let bear = found("Beer", "animal", id: "bear", category: "animals", language: "nl").cleaned
         XCTAssertTrue(bear.isUsable && bear.effectiveSafety.isAlarm)
-        XCTAssertFalse(found("Bier", "food", category: "food", language: "nl").cleaned.isUsable)
+        for name in ["Bier", "Bierflesje", "Bierblikje", "Biertje"] {
+            XCTAssertFalse(found(name, "food", category: "food", language: "nl").cleaned.isUsable, name)
+            XCTAssertFalse(found(name, "thing", language: "nl").cleaned.isUsable, name)
+        }
         XCTAssertFalse(found("Beer", "food", category: "food", language: "en").cleaned.isUsable)
     }
 

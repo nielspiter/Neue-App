@@ -120,7 +120,7 @@ struct FindAnalysis: Codable, Hashable {
         let rules = SafetyRules.effective(kind: subjectKind, category: kind, proposed: SafetyLevel(rawValue: safety) ?? .askFirst,
                                           traits: Set(traits), certainty: certainty)
         let words = HazardWords.level(names: [name, displayName, alternative], marks: features ?? [],
-                                      isToy: subjectKind == "toy_art" || kind == .toys, language: textLanguage)
+                                      isToy: subjectKind == "toy_art" || kind == .toys, kind: origin == nil ? subjectKind : nil, language: textLanguage)
         return max(rules, words)
     }
 
