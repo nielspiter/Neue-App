@@ -32,10 +32,11 @@ def bloecke(datei):
         out.append((app, ordner, leitbild, auftrag, rows))
     return out
 
-alle = bloecke(os.path.join(BASE, "auftraege.md"))
+NURDATEI = os.environ.get("AUFTRAG_DATEI")  # z. B. meinungen.md: nur diese Liste
+alle = bloecke(os.path.join(BASE, NURDATEI or "auftraege.md"))
 ursprung = {o: (a, l, t) for a, o, l, t, _ in alle if t}
 alle += [(a, o, l, (ursprung.get(o, ("", "", ""))[2] + "\n" + t).strip(), r)
-         for a, o, l, t, r in bloecke(os.path.join(BASE, "nachsuche.md"))]
+         for a, o, l, t, r in ([] if NURDATEI else bloecke(os.path.join(BASE, "nachsuche.md")))]
 jobs = []
 for app, ordner, leitbild, auftrag, rows in alle:
     if NUR and ordner not in NUR:

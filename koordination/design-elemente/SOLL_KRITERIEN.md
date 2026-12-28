@@ -61,6 +61,7 @@ Abgeleitet aus `ERFOLGSFAKTOREN.md`. Schätzung von Claude nach den vier Analyse
 - **Fertig** ist eine App bei mindestens 9 im Design, 9 gesamt und allen Mindestwerten.
 
 - **Eigene Vorteile zählen zum Soll:** Jede App braucht drei bis fünf klare Vorteile gegenüber dem Marktführer, davon mindestens zwei gebaut und geprüft, bevor sie fertig ist. Sie stehen mit Abnahme in `VORTEILE.md`.
+- **Beschwerde ist nicht gleich Schwäche:** Kriterium 5 zählt nur echte Schwächen. Was Nutzer stört, aber Geld bringt, wird ehrlich übernommen oder getestet (`../werkzeuge/wettbewerb/WIRTSCHAFT.md`). Ein Vorteil darf die Einnahmen nicht mindern (`umsatz` ist „gewinn“ oder „neutral“; „risiko“ nur in der umgebauten Fassung).
 
 ## 4. Ablauf je App
 

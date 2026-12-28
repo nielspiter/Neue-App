@@ -17,6 +17,9 @@ Einfaches Deutsch ohne Fachwörter, je Feld höchstens 25 Wörter (`was` bei Vor
 Ergebnis als JSON-Liste:
 `{"app","silber","bronze","schwaechen":[{"krit","was","beleg"}×8],"besser":[{"wer","was","beleg"}],"vorteile":[{"titel","krit","gegen","was","anregung":"Platz 2|Platz 3|eigene Lösung","stand","aufwand":"klein|mittel|groß","abnahme","fm":"","ja_noetig":false}],"weglassen":[{"was","warum"}],"satz"}`
 
+## Zweiter Schritt: hinterfragen
+Jede Schwäche nach `WIRTSCHAFT.md` einordnen (`art`, `grund`), jeden Vorteil auf Einnahmen prüfen (`umsatz`), dazu `uebernehmen`: kritisierte Dinge, die wir bewusst ehrlich übernehmen.
+
 ## Technik
 `mitbewerber.txt`: je App die App-Store-Kennungen von Marktführer, Platz 2, Platz 3 (Auswahl von Claude nach Zahl der Bewertungen und gleicher Aufgabe, keine amtliche Rangliste). `rev.py` holt die hilfreichsten Bewertungen (DE, US), `pack.py` baut die Belegpakete (Pfade anpassen), `check.py` prüft das Ergebnis. Die Suche von Apple sperrt nach etwa 40 schnellen Abfragen; langsam abfragen.
 Dünn belegt (28.12.2026): Briefklar, Grünteller, Lächelcheck, Murento, Pfotencheck (keine Schwäche belegt), Menüwahl, Trinota (eine). Dort eigene Tests des Marktführers nachholen. ManuLinea und Restitu haben einen unpassenden Marktführer; neu bestimmen.

@@ -23,6 +23,14 @@ Ein Element zählt nur dann als Erfolgsfaktor, wenn es den Unterschied zu einem 
 3. daraus drei bis fünf eigene Vorteile festgelegt, jeder so genau, dass er baubar und messbar ist.
 
 *Umsetzen:* jede reine Verbesserung für den Nutzer und jede einfache Zusatzfunktion mit klarem Mehrwert. *Weglassen und aufschreiben, warum:* was auch schaden kann (überfrachtet, verwirrt, bricht Konzept oder einheitlichen Stil), was kaum Mehrwert bringt oder extrem viel Aufwand kostet. Kein Wettlauf um die Zahl der Funktionen, keine Mischung von Stilen mehrerer Wettbewerber.
+**Beschwerde ist nicht gleich Schwäche (Inhaber, 28.12.2026):** Jede Kritik an den Top 3 (Bewertungen, YouTube, soziale Medien) wird eingeordnet:
+- *Echte Schwäche* (verwirrende Menüs, falsche Ergebnisse, Abstürze, schlechte Umsetzung): verbessern. Das bringt bessere Bewertungen und kostet keinen Umsatz.
+- *Stört, bringt aber Geld* (frühe Bezahlseite, wenig gratis, Preis, Jahresabo, längerer persönlicher Einstieg): Bleiben die Nutzerzahlen trotz Kritik hoch, ist das wirtschaftlich ein Vorteil. Nicht als Mangel „beseitigen“, sondern in ehrlicher Form übernehmen oder testen. „Alles gratis“ ist kein Vorteil an sich.
+- *Grenze* (täuschende Preise, versteckter Schließen-Knopf, erschwerte Kündigung, Abbuchung nach Kündigung): nie, auch wenn es Geld bringt. Apple entfernt solche Apps.
+- *Unklar*: als Test aufschreiben.
+
+Gratis bleiben immer: Sicherheits- und Gesundheitswarnungen, gesetzliche Fristen, die eigenen Daten ansehen und mitnehmen.
+
 Ergebnis und Vorgehen: `koordination/design-elemente/VORTEILE.md`, Werkzeug: `koordination/werkzeuge/wettbewerb/`.
 
 ## 1. Was der Inhaber unter Top-Design versteht

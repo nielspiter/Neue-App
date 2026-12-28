@@ -36,7 +36,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - 18.12.2026 ~14:03 Wien · Vermarktungsweg (Funnel) der Marktführer je App mit dem Werkzeug REM auslesen und nachbauen (Anzeigen, Landingpage, App Store, Testphase + Preis), eigene Regeln (ehrliche Bezahlseite, nichts veröffentlichen ohne Ja) gehen vor · docs/branche/vermarktung/VERMARKTUNGSWEG_2026-12-18.md, Paket MKT-0001
 
 ## Recherche
-- Videos: Bremse 250 $ bleibt (14.12. 23:10) – alle bisher ausgewerteten Videos (meist 30–53 je App) reichen; Lücken kostenlos per Internet-Recherche. (Früher: 75 je App), Bildschirm-Katalog, Internet (App Store DE/US, Hilfeseiten, ≥ 40 Bewertungen, Tests, Foren).
+- Videos: Bremse 280 $ (Inhaber 28.12.; vorher 250 $) – alle bisher ausgewerteten Videos (meist 30–53 je App) reichen; Lücken kostenlos per Internet-Recherche. (Früher: 75 je App), Bildschirm-Katalog, Internet (App Store DE/US, Hilfeseiten, ≥ 40 Bewertungen, Tests, Foren).
 - Marktführer = Vorlage für Funktionen und Abläufe; belegt bessere Ideen von Nr. 2/3 übernehmen. Mehr Videos → Nachbesserung bei 30/45/75.
 
 ## Design, Name, Logo
@@ -49,7 +49,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Platz 1 wird ohne Rückfrage gebaut (vorab freigegeben); alle anderen Entwürfe bleiben austauschbar erhalten. Reihenfolge Name → Markenidee → Logo → Grundstil → Bildschirme.
 
 ## Werkzeuge und Geld
-- OpenAI (Astra): 200 € aufgeladen, Rahmen ca. 215 $; Google Cloud (Gemini/Vertex) für Videos, Grenze 250 $; nie AI-Studio-Guthaben kaufen.
+- OpenAI (Astra): 200 € aufgeladen, Rahmen ca. 215 $; Google Cloud (Gemini/Vertex) für Videos, Grenze 280 $ (28.12.); nie AI-Studio-Guthaben kaufen.
 - Freie KI-Modelle (qa/frei_llm.py) als kostenlose Zusatzhilfe, nur intern, nie Nutzer-/Patientendaten.
 - Geld, Verträge, Recht, Geheimnisse, Einreichen bei Apple, Daten, die das Handy verlassen: nur mit seinem Ja (seine Anweisung zählt als Ja). Keine Schlüssel in Chat/Repo.
 - 15.12.2026 ~00:30 Konto 2 · Fahrzeug-Check heißt jetzt **Rondaro** (Einigung Claude + Astra, ersetzt Arbeitsname Autolupe); Stil Frischluft v2.3 eingebaut.
@@ -123,5 +123,7 @@ Stufenplan und Eichung durch den Inhaber (Quedo zu hoch bewertet): `design-eleme
 - Zusätzlich zwei weitere Mitbewerber je App (Platz 2 und 3) prüfen: Was machen sie klar besser? Als Anregung nutzen, nicht 1:1 übernehmen; oft gibt es eine vierte, bessere Lösung.
 - **Umsetzen:** alles, was eine reine Verbesserung für den Nutzer ist, und einfach umzusetzende Zusatzfunktionen mit erkennbarem Mehrwert.
 - **Weglassen:** was auch schaden kann (überfrachtet, verwirrt, passt nicht zum Konzept, bricht den einheitlichen Stil), was keinen klaren Mehrwert bringt oder extrem viel Aufwand kostet. Kein Wettlauf um die Zahl der Funktionen.
+- **Beschwerde ist nicht gleich Schwäche (Inhaber, 28.12.2026):** Jede Kritik aus Bewertungen, YouTube oder sozialen Medien an den Top 3 wird hinterfragt. Stört etwas Nutzer, bringt aber mehr Verdienst und die Nutzerzahlen bleiben hoch (z. B. frühe Bezahlseite), ist es wirtschaftlich ein Vorteil und wird nicht „beseitigt“, sondern in ehrlicher Form übernommen oder getestet. Verbessert werden echte Mängel (verwirrende Menüs, schlechte Umsetzung, falsche Ergebnisse), die zu besseren Bewertungen führen. Täuschendes nie. Regel: `werkzeuge/wettbewerb/WIRTSCHAFT.md`.
+- **Videos wieder ansehen (Inhaber, 28.12.2026):** YouTube-Videos, in denen Apps vorgestellt und bewertet werden, über seinen Google-Zugang auswerten. **Kostengrenze am 28.12.2026 vom Inhaber von 250 auf 280 $ angehoben** (Schätzung nach kosten.csv, Stand 257,53 $) für etwa 120 Testvideos. Der Schlüssel liegt nur bei Zugang 1.
 - Ergebnis kommt schriftlich ins Soll-Konzept jeder App, in den Leitstand und in die dauerhafte Arbeitsanweisung.
 

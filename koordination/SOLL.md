@@ -910,3 +910,6 @@ hauptsächlich vom Zugang 1.“
 
 ### Nachtrag 17.12.2026 – Durcharbeiten bis TestFlight
 Siehe koordination/ENTSCHEIDUNGSWEG.md (gilt vor älteren Nachträgen, die eine Antwort des Inhabers abwarten).
+
+## Nachtrag 28.12.2026: Video-Kostengrenze 280 $ (Inhaber, bindend, ersetzt 250 $ vom 14.12.)
+Für etwa 120 neue Testvideos zu den Top 3 je App. Regel zur Auswertung: `werkzeuge/wettbewerb/WIRTSCHAFT.md` (Beschwerde ist nicht gleich Schwäche). Ablauf: `docs/leitbild/videos/UEBERGABE.md`.

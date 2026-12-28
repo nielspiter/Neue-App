@@ -1,5 +1,10 @@
 # Übergabe: Hilfsmittel „Videos der Marktführer lesen“ (Projekt-id videos)
 
+## AUFTRAG INHABER 28.12.2026: Testvideos wieder ansehen, Kostengrenze jetzt 280 $ (ersetzt die Antwort vom 14.12.)
+Ausführen: Zugang 1 (nur dort liegt der Schlüssel für aiplatform.googleapis.com; Zugang 2 bekommt 401). Liste: `meinungen.md` (liegt sie noch nicht da, stellt Zugang 2 sie gerade fertig). Start:
+`AUFTRAG_DATEI=meinungen.md BACKEND=vertex CAP_USD=280 PAR=6 python3 docs/leitbild/videos/werkzeug/lauf.py .`
+Nie AI-Studio-Guthaben nachkaufen. Danach je App neue Kritik nach `koordination/werkzeuge/wettbewerb/WIRTSCHAFT.md` einordnen, in `koordination/leitstand/vorteile.json` ergänzen, `bau.py` ausführen, Leitstand aktualisieren.
+
 ## ANTWORT INHABER 14.12. ~23:10 Wien: Kostenbremse bleibt bei 250 $ (NICHT anheben). Keine weiteren bezahlten Auswertungen. Jetzt nur noch kostenlose Schritte: BILDSCHIRME.md/ZUSAMMENFASSUNG.md aus vorhandenen video-*.md (ohne Gemini-Aufrufe über der Bremse), Meldung „KATALOG <App>“. Selbstlauf danach abschalten (update_trigger enabled=false). Siehe koordination/SOLL.md Nachtrag 23:10.
 
 
