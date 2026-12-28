@@ -40,6 +40,14 @@ struct SendView: View {
     /// Genau die Dateien, die zuletzt ins Teilen-Blatt gingen; sie werden beim Markieren als gesendet aufbewahrt.
     @State private var sharedFiles: [URL] = []
     @State private var confirmMark = false
+    /// Der Entwurf trägt ein altes Datum: erst fragen, dann auf diesem Weg hinaus.
+    @State private var askDate = false
+    @State private var way = Way.send
+    /// „Datum behalten“ gilt, solange diese Seite offen ist.
+    @State private var keepsDate = false
+
+    /// Wege, auf denen ein Dokument die App verlässt.
+    private enum Way { case send, other, pdfOnly }
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -58,10 +66,9 @@ struct SendView: View {
             VStack(alignment: .leading, spacing: 0) {
                 excerpt(doc, now)
                 Hairline()
-                if now.isInvoice {
-                    if showAllChecks || now.checks.contains(where: { !$0.ok }) { checkLines(doc, now) }
-                    attachRow(doc, now)
-                }
+                if showAllChecks || now.checks.contains(where: { !$0.ok }) { checkLines(doc, now) }
+                if now.skontoOnlyInNote { skontoRow }
+                if now.isInvoice { attachRow(doc, now) }
             }
             .padding(.horizontal, 20)
         } footer: {
@@ -108,8 +115,14 @@ struct SendView: View {
             Button(T("send.markSent")) { store.markSent(doc.id, files: files) }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
-            Text(naming(doc) + "\n" + T("send.mark.message"))
+            Text(markMessage(doc, isOld: now.isOld))
         }
+        .modifier(OldDateAlert(
+            isPresented: $askDate,
+            message: doc.kind == .offer ? T("send.oldDate.offer", longDate(doc.issueDate)) : T("send.oldDate.message", longDate(doc.issueDate)),
+            today: { answerDate(movesToToday: true) },
+            keep: { answerDate(movesToToday: false) }
+        ))
         .onAppear {
             if ScreenshotSupport.shotOpen == "sendMissing" { showAllChecks = true }
         }
@@ -124,10 +137,10 @@ struct SendView: View {
                 }
             }
             if now.shareXML || now.isBlocked, now.allowsPDFOnly, !pdfOnly.isEmpty {
-                Button(T("send.share.pdfOnly"), systemImage: "doc") { startShare(pdfOnly, doc) }
+                Button(T("send.share.pdfOnly"), systemImage: "doc") { leave(.pdfOnly, doc, now) }
             }
             if !now.isBlocked, !files.isEmpty, MailComposer.canSend || now.step == .remind {
-                Button(T("send.share.other"), systemImage: "square.and.arrow.up") { startShare(files, doc) }
+                Button(T("send.share.other"), systemImage: "square.and.arrow.up") { leave(.other, doc, now) }
             }
         } label: {
             RoundIcon(symbol: "ellipsis").accessibilityLabel(T("editor.more"))
@@ -407,6 +420,54 @@ struct SendView: View {
         doc.number + " · " + (doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
     }
 
+    private func markMessage(_ doc: BillingDocument, isOld: Bool) -> String {
+        var lines = [naming(doc)]
+        if isOld { lines.append(T("send.mark.oldDate", longDate(doc.issueDate))) }
+        lines.append(T("send.mark.message"))
+        return lines.joined(separator: "\n")
+    }
+
+    private func longDate(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.wide).year().locale(LanguageSettings.shared.locale)).unbroken
+    }
+
+    // MARK: Altes Datum
+
+    /// Vor jedem Weg hinaus: Liegt der Entwurf schon länger, erst nach dem Datum fragen.
+    private func leave(_ way: Way, _ doc: BillingDocument, _ now: SendSituation) {
+        self.way = way
+        if now.isOld, !keepsDate { askDate = true } else { start(way, doc) }
+    }
+
+    private func answerDate(movesToToday: Bool) {
+        if movesToToday { store.moveToToday(documentID, today: store.today) } else { keepsDate = true }
+        guard let doc = store.document(documentID) else { return }
+        if movesToToday {
+            // Genau das neue Blatt geht hinaus, nicht das mit dem alten Datum.
+            files = SendFiles.write(doc: doc, company: store.issuer(for: doc), includeXML: files.contains { $0.pathExtension.lowercased() == "xml" })
+            pdfOnly = files.filter { $0.pathExtension.lowercased() == "pdf" }
+        }
+        Task { @MainActor in
+            // Die Frage muss erst zu sein, bevor Mail oder Teilen aufgeht.
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            start(way, doc)
+        }
+    }
+
+    private func start(_ way: Way, _ doc: BillingDocument) {
+        switch way {
+        case .pdfOnly: startShare(pdfOnly, doc)
+        case .other: startShare(files, doc)
+        case .send:
+            // Direkt per Mail, Kundenadresse vorbelegt, danach automatisch „gesendet“; ohne Mail-Konto über Teilen.
+            guard MailComposer.canSend else { return startShare(files, doc) }
+            mailDraft = MailDraft(recipient: doc.customer.email,
+                                  subject: DocumentPDF.title(doc) + " " + doc.number,
+                                  body: T("mail.body", DocumentPDF.title(doc), doc.number, store.issuer(for: doc).party.name),
+                                  attachments: files)
+        }
+    }
+
     private func startShare(_ items: [URL], _ doc: BillingDocument) {
         sharedFiles = items
         share = ShareTarget(items: items, subject: DocumentPDF.title(doc) + " " + doc.number, message: nil)
@@ -454,6 +515,27 @@ struct SendView: View {
             } else if let first = missing.first {
                 gapLine(first, more: missing.count - 1, doc)
             }
+            Hairline()
+        }
+    }
+
+    /// Skonto steht nur frei in der Notiz: Die E-Rechnung kann es so nicht lesen. Ein Tipp öffnet das Feld dafür.
+    private var skontoRow: some View {
+        VStack(spacing: 0) {
+            Button { fixing = FixTarget(key: .skonto) } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("send.skontoNote")).font(.app(.body)).foregroundStyle(Palette.ink)
+                        Text(T("send.skontoNote.sub")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    RowArrow()
+                }
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             Hairline()
         }
     }
@@ -546,18 +628,8 @@ struct SendView: View {
             }
             .buttonStyle(InkPillStyle())
         } else {
-            // Direkt per Mail, Kundenadresse vorbelegt, danach automatisch „gesendet“; ohne Mail-Konto über Teilen.
-            Button(T("send.title")) {
-                if MailComposer.canSend {
-                    mailDraft = MailDraft(recipient: doc.customer.email,
-                                          subject: DocumentPDF.title(doc) + " " + doc.number,
-                                          body: T("mail.body", DocumentPDF.title(doc), doc.number, company.party.name),
-                                          attachments: files)
-                } else {
-                    startShare(files, doc)
-                }
-            }
-            .buttonStyle(InkPillStyle())
+            Button(T("send.title")) { leave(.send, doc, now) }
+                .buttonStyle(InkPillStyle())
         }
     }
 
@@ -628,6 +700,24 @@ struct SendView: View {
         let doc: BillingDocument
         let company: Company
         let xml: Bool
+    }
+}
+
+/// „Rechnungsdatum auf heute setzen?“ vor dem Senden eines alten Entwurfs.
+private struct OldDateAlert: ViewModifier {
+    @Binding var isPresented: Bool
+    let message: String
+    let today: () -> Void
+    let keep: () -> Void
+
+    func body(content: Content) -> some View {
+        content.alert(T("send.oldDate.title"), isPresented: $isPresented) {
+            Button(T("send.oldDate.today"), action: today)
+            Button(T("send.oldDate.keep"), action: keep)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(message)
+        }
     }
 }
 
@@ -739,13 +829,14 @@ enum SendFiles {
     static func write(doc: BillingDocument, company: Company, includeXML: Bool) -> [URL] {
         let folder = doc.id.uuidString
         try? FileManager.default.removeItem(at: SharedFiles.root.appendingPathComponent(folder, isDirectory: true))
+        return contents(doc: doc, company: company, includeXML: includeXML).compactMap { SharedFiles.write($0.data, name: $0.name, folder: folder) }
+    }
+
+    /// PDF und, wenn gewünscht, XRechnung eines Dokuments.
+    static func contents(doc: BillingDocument, company: Company, includeXML: Bool) -> [(data: Data, name: String)] {
         let letter = pdf(doc: doc, company: company)
-        var urls = [SharedFiles.write(letter.data, name: letter.name, folder: folder)]
-        if includeXML {
-            let xml = kept("xml", doc) { (Data(XRechnungCII.xml(for: doc.asIssued, company: company).utf8), XRechnungCII.fileName(for: doc)) }
-            urls.append(SharedFiles.write(xml.data, name: xml.name, folder: folder))
-        }
-        return urls.compactMap { $0 }
+        guard includeXML else { return [letter] }
+        return [letter, kept("xml", doc) { (Data(XRechnungCII.xml(for: doc.asIssued, company: company).utf8), XRechnungCII.fileName(for: doc)) }]
     }
 
     static func pdf(doc: BillingDocument, company: Company) -> (data: Data, name: String) {

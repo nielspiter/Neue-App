@@ -177,7 +177,7 @@
 "check.number" = "Fortlaufende Nummer";
 "check.number.fix" = "Nummer im Dokument eintragen; jede Nummer nur einmal";
 "check.serviceDate" = "Leistungsdatum";
-"check.serviceDate.fix" = "Leistungsdatum im Dokument wählen";
+"check.serviceDate.fix" = "Leistungsdatum im Dokument wählen; bei mehreren Tagen liegt das Ende nicht vor dem Beginn";
 "check.items" = "Positionen geprüft";
 "check.items.fix" = "Mindestens eine Position, alle Vorschläge übernommen oder gelöscht";
 "check.taxNote" = "Hinweis zur Steuer";
@@ -229,7 +229,6 @@
 "photo.add" = "Übernehmen";
 "photo.retake" = "Neues Foto";
 "photo.none" = "Auf dem Foto war keine Arbeit zu erkennen. Bitte ein anderes Foto versuchen.";
-"photo.demo" = "Beispiel-Ergebnis: Die Auswertung ist noch nicht eingerichtet.";
 "paywall.headline" = "Rechnungen ohne Grenze";
 "paywall.sub" = "Angebote, Rechnungen und E-Rechnung für Ihren Betrieb, direkt vom iPhone.";
 "paywall.b.docs" = "Angebote und Rechnungen";
@@ -367,7 +366,7 @@
 "csv.title" = "Für den Steuerberater";
 "csv.year" = "Jahr";
 "csv.share" = "Rechnungen %@ als Tabelle (CSV) teilen";
-"csv.footer" = "Alle Rechnungen des Jahres mit Beträgen und Zahlungen. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Öffnet in Excel oder Numbers.";
+"csv.footer" = "Alle gesendeten Rechnungen des Jahres mit Beträgen und Zahlungen, ohne Entwürfe. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Öffnet in Excel oder Numbers.";
 "status.cancelled" = "storniert";
 "row.cancels" = "Storno zu %@";
 "pdf.title.storno" = "Stornorechnung";
@@ -622,3 +621,37 @@
 "customers.group.toBill" = "Noch abzurechnen";
 "customers.group.others" = "Weitere Kunden";
 "tape.gap.until" = "bis %@";
+
+/* Nachprüfung 28.12.: Skonto, 0 %, Leistungszeitraum, altes Datum, Sammel-Ausgabe */
+"note.zeroRated" = "Steuersatz 0 % nach § 12 Abs. 3 UStG (Photovoltaikanlage).";
+"note.servicePending" = "Abschlag vor Ausführung: Die Leistung ist noch nicht erbracht.";
+"pdf.skonto" = "Bei Zahlung bis %1$@ gewähren wir %2$@ %% Skonto (%3$@); dann sind %4$@ zu zahlen.";
+"pdf.service" = "Leistung";
+"pdf.servicePending" = "noch nicht erbracht";
+"pdf.servicePeriod" = "Leistungszeitraum";
+"sum.noVat" = "Ohne MwSt. (%1$@) auf %2$@";
+"editor.servicePending" = "Leistung noch nicht erbracht";
+"editor.serviceDays" = "Mehrere Tage";
+"editor.serviceStart" = "Leistung von";
+"editor.serviceEnd" = "Leistung bis";
+"editor.skonto" = "Skonto";
+"editor.skonto.short" = "%1$@ %%, %2$d Tage";
+"editor.skonto.percent" = "%@ %% Abzug";
+"editor.skonto.days" = "bei Zahlung in %d Tagen";
+"editor.skonto.footer" = "Weniger zahlen für schnelles Bezahlen. Steht als Satz im PDF und lesbar in der E-Rechnung.";
+"check.skonto" = "Skonto passt zum Zahlungsziel";
+"check.skonto.fix" = "Das Skonto darf nicht später enden als „Zahlbar bis“";
+"send.skontoNote" = "Skonto steht nur in der Notiz";
+"send.skontoNote.sub" = "Tragen Sie es bei den Angaben ein, dann nennen PDF und E-Rechnung denselben Abzug";
+"send.oldDate.title" = "Datum auf heute setzen?";
+"send.oldDate.today" = "Auf heute setzen";
+"send.oldDate.keep" = "Datum behalten";
+"send.oldDate.message" = "Diese Rechnung trägt das Datum %@. Mit dem heutigen Datum rückt auch „Zahlbar bis“ nach hinten.";
+"send.oldDate.offer" = "Dieses Angebot trägt das Datum %@. Mit dem heutigen Datum rückt auch „Gültig bis“ nach hinten.";
+"send.mark.oldDate" = "Die Rechnung trägt das Datum %@.";
+"delete.lastNumber" = "Ihre letzte Rechnungsnummer ist %@. Notieren Sie sie: Nach dem Löschen beginnt die Zählung wieder bei 001.";
+"archive.share" = "Alle Rechnungen sichern (%d)";
+"archive.footer" = "Eine ZIP-Datei mit allen gesendeten und stornierten Rechnungen: PDF, dazu die XRechnung, wo es eine gibt. Entwürfe sind nicht dabei.";
+"archive.failed" = "Die Datei konnte nicht erstellt werden. Bitte prüfen Sie den freien Speicher und versuchen Sie es noch einmal.";
+"offer.kept.title" = "Dieses Angebot bleibt";
+"offer.kept.message" = "Zu diesem Angebot ist schon ein Abschlag gesendet: %@. Nur mit dem Angebot zieht die Schlussrechnung ihn ab. Löschen geht erst, wenn der Abschlag storniert ist.";

@@ -26,7 +26,7 @@ else
 fi
 COUNT=$(env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" "$WORK/erzeuger" "$OUT" "$APP/Resources/de.lproj/Localizable.strings") \
   || fail "Beispiele lassen sich nicht erzeugen"
-[ "$COUNT" -ge 17 ] || fail "nur $COUNT Beispiele erzeugt"
+[ "$COUNT" -ge 23 ] || fail "nur $COUNT Beispiele erzeugt"
 
 # 2. Prüfprogramm Saxon (liegt bei, siehe regelwerk/QUELLEN.md; kein Netz nötig).
 JAVA=java

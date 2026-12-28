@@ -164,7 +164,7 @@ struct DocumentForm: View {
 
     @ViewBuilder
     private var noteRow: some View {
-        let texts = ([DocumentPDF.stornoText(doc) ?? "", doc.note] + doc.hintTexts(DocumentPDF.euro)).filter { !$0.isEmpty }.joined(separator: "\n")
+        let texts = ([DocumentPDF.stornoText(doc) ?? "", doc.note] + doc.addedTexts(money: DocumentPDF.euro, date: DocumentPDF.date)).filter { !$0.isEmpty }.joined(separator: "\n")
         if actions != nil || !texts.isEmpty {
             FormRow(action: actions?.note, hint: T("editor.note")) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -301,8 +301,9 @@ private struct DocumentFacts: View {
     private var start: Fact { Fact(title: T("pdf.date"), value: Self.text(doc.issueDate)) }
 
     private var service: Fact? {
-        guard doc.kind.isInvoice, let date = doc.serviceDate else { return nil }
-        return Fact(title: T("pdf.serviceDate"), value: Self.text(date))
+        guard doc.kind.isInvoice else { return nil }
+        if doc.isServicePending { return Fact(title: T("pdf.service"), value: T("pdf.servicePending")) }
+        return doc.serviceText(Self.text).map { Fact(title: doc.servicePeriod == nil ? T("pdf.serviceDate") : T("pdf.servicePeriod"), value: $0) }
     }
 
     private var end: Fact? {
@@ -313,6 +314,9 @@ private struct DocumentFacts: View {
     private var references: [Fact] {
         var facts: [Fact] = []
         if let original = doc.cancelsNumber { facts.append(Fact(title: T("pdf.cancels"), value: original)) }
+        if let skonto = doc.activeSkonto {
+            facts.append(Fact(title: T("editor.skonto"), value: T("editor.skonto.short", skonto.percentText, skonto.days).unbroken))
+        }
         if !doc.buyerReference.isEmpty { facts.append(Fact(title: T("pdf.reference"), value: doc.buyerReference)) }
         if !doc.customer.vatID.isEmpty { facts.append(Fact(title: T("pdf.buyerVatID"), value: FieldFormat.compact(doc.customer.vatID))) }
         return facts
@@ -328,7 +332,8 @@ private struct DocumentTotals: View {
         let sums = DocumentSums(doc) { $0.euroInText }
         VStack(alignment: .leading, spacing: 7) {
             ForEach(Array(sums.head.enumerated()), id: \.offset) { _, row in sumRow(row) }
-            if isSmallBusiness {
+            // Mit Positionen steht der Grund schon in der Steuerzeile darüber.
+            if isSmallBusiness, !doc.totals.breakdown.contains(where: { $0.rate.category == .exempt }) {
                 Text(T("sum.smallBusiness")).font(.app(.footnote)).foregroundStyle(Palette.muted)
             }
             if !sums.deductions.isEmpty {

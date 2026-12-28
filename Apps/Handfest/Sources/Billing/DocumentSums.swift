@@ -26,9 +26,10 @@ struct DocumentSums: Equatable, Sendable {
             head.append(Row(title: T("sum.discount", Input.text(milli: doc.discountBasisPoints * 10)), cents: -t.allowanceCents))
         }
         head.append(Row(title: T("sum.net"), cents: t.taxBasisCents))
-        // Jede berechnete Steuer steht da, auch wenn der Betrieb inzwischen Kleinunternehmer ist: Die Zeilen ergeben die Summe.
-        for part in t.breakdown where part.rate.category == .standard {
-            head.append(Row(title: T("sum.vat", part.rate.percentText, money(part.basisCents)), cents: part.taxCents))
+        // Jeder Steuersatz steht da, auch 0 % und der Grund, warum keine Steuer berechnet wird (§ 14 Abs. 4 Nr. 8 UStG) – und
+        // jede berechnete Steuer, auch wenn der Betrieb inzwischen Kleinunternehmer ist: Die Zeilen ergeben die Summe.
+        for part in t.breakdown {
+            head.append(Row(title: Self.taxTitle(part.rate, money(part.basisCents)), cents: part.taxCents))
         }
         // Dokumente aus älteren Fassungen kennen nur die Summe der Abschläge; sie steht weiter unter „Bereits bezahlt“.
         let paid = doc.paidCents + (doc.deductions == nil ? doc.prepaidCents : 0)
@@ -39,8 +40,8 @@ struct DocumentSums: Equatable, Sendable {
         if !deductions.isEmpty {
             let parts = doc.remainder
             rest.append(Row(title: T("sum.restNet"), cents: parts.reduce(0) { $0 + $1.netCents }))
-            for part in parts where part.rate.category == .standard {
-                rest.append(Row(title: T("sum.vat", part.rate.percentText, money(part.netCents)), cents: part.taxCents))
+            for part in parts where part.rate.category != .exempt {
+                rest.append(Row(title: Self.taxTitle(part.rate, money(part.netCents)), cents: part.taxCents))
             }
             if paid != 0 { rest.append(Row(title: T("sum.restGross"), cents: doc.claimCents, strong: true)) }
         }
@@ -59,5 +60,14 @@ struct DocumentSums: Equatable, Sendable {
             title = T("sum.gross")
         }
         total = Row(title: title, cents: t.dueCents)
+    }
+
+    /// „MwSt. 19 % auf …“, „MwSt. 0 % auf …“ oder „Ohne MwSt. (§ 13b UStG) auf …“.
+    static func taxTitle(_ rate: TaxRate, _ basis: String) -> String {
+        switch rate.category {
+        case .standard, .zeroRated: T("sum.vat", rate.percentText, basis)
+        case .reverseCharge: T("sum.noVat", "§ 13b UStG", basis)
+        case .exempt: T("sum.noVat", "§ 19 UStG", basis)
+        }
     }
 }

@@ -4,9 +4,12 @@ import Foundation
 /// Semikolon als Trenner und Komma als Dezimalzeichen (öffnet in deutschem Excel/Numbers direkt), UTF-8 mit BOM.
 /// Die Datei entsteht nur auf dem Gerät; der Nutzer teilt sie selbst.
 enum CSVExport {
+    /// Nur was gilt: gesendete Rechnungen, Stornos und Rechnungen, auf die schon Geld eingegangen ist. Entwürfe nie.
+    static func belongs(_ doc: BillingDocument) -> Bool { doc.kind.isInvoice && doc.isLocked }
+
     static func invoices(_ documents: [BillingDocument], year: Int, calendar: Calendar = .current) -> String {
         let rows = documents
-            .filter { $0.kind.isInvoice && calendar.component(.year, from: $0.issueDate) == year }
+            .filter { belongs($0) && calendar.component(.year, from: $0.issueDate) == year }
             .sorted { ($0.issueDate, $0.number) < ($1.issueDate, $1.number) }
             .map { doc -> [String] in
                 let t = doc.totals
@@ -23,7 +26,7 @@ enum CSVExport {
                     doc.number,
                     DocumentPDF.title(doc),
                     XRechnungCII.germanDate(doc.issueDate),
-                    doc.serviceDate.map(XRechnungCII.germanDate) ?? "",
+                    doc.serviceText(XRechnungCII.germanDate) ?? "",
                     doc.dueDate.map(XRechnungCII.germanDate) ?? "",
                     doc.customer.name,
                     doc.customer.vatID,
@@ -53,6 +56,6 @@ enum CSVExport {
 
     /// Jahre, in denen es Rechnungen gibt (neueste zuerst).
     static func years(_ documents: [BillingDocument], calendar: Calendar = .current) -> [Int] {
-        Array(Set(documents.filter(\.kind.isInvoice).map { calendar.component(.year, from: $0.issueDate) })).sorted(by: >)
+        Array(Set(documents.filter(belongs).map { calendar.component(.year, from: $0.issueDate) })).sorted(by: >)
     }
 }

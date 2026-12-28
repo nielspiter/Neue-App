@@ -177,7 +177,7 @@
 "check.number" = "Doorlopend nummer";
 "check.number.fix" = "Vul het nummer in het document in; elk nummer maar één keer";
 "check.serviceDate" = "Leveringsdatum";
-"check.serviceDate.fix" = "Kies de leveringsdatum in het document";
+"check.serviceDate.fix" = "Kies de leveringsdatum in het document; bij meerdere dagen ligt het einde niet voor het begin";
 "check.items" = "Regels gecontroleerd";
 "check.items.fix" = "Minstens één regel; accepteer of verwijder alle suggesties";
 "check.taxNote" = "Belastingopmerking";
@@ -229,7 +229,6 @@
 "photo.add" = "Toevoegen";
 "photo.retake" = "Nieuwe foto";
 "photo.none" = "Er kon geen klus in de foto worden herkend. Probeer een andere foto.";
-"photo.demo" = "Voorbeeldresultaat: de analyse is nog niet ingesteld.";
 "paywall.headline" = "Onbeperkt facturen";
 "paywall.sub" = "Offertes, facturen en e-facturen voor uw bedrijf, direct vanaf uw iPhone.";
 "paywall.b.docs" = "Offertes en facturen";
@@ -367,7 +366,7 @@
 "csv.title" = "Voor uw boekhouder";
 "csv.year" = "Jaar";
 "csv.share" = "Facturen %@ als tabel (CSV) delen";
-"csv.footer" = "Alle facturen van het jaar met bedragen en betalingen. Eindfacturen tonen alleen de rest na de termijnen, creditfacturen zijn negatief. Opent in Excel of Numbers.";
+"csv.footer" = "Alle verstuurde facturen van het jaar met bedragen en betalingen, zonder concepten. Eindfacturen tonen alleen de rest na de termijnen, creditfacturen zijn negatief. Opent in Excel of Numbers.";
 "status.cancelled" = "gecrediteerd";
 "row.cancels" = "Creditering van %@";
 "pdf.title.storno" = "Creditfactuur";
@@ -622,3 +621,37 @@
 "customers.group.toBill" = "Nog te factureren";
 "customers.group.others" = "Andere klanten";
 "tape.gap.until" = "tot %@";
+
+/* Nachprüfung 28.12.: Skonto, 0 %, Leistungszeitraum, altes Datum, Sammel-Ausgabe */
+"note.zeroRated" = "Btw-tarief 0 % volgens § 12 lid 3 UStG (zonnepanelen).";
+"note.servicePending" = "Termijn vooraf: het werk is nog niet uitgevoerd.";
+"pdf.skonto" = "Bij betaling uiterlijk %1$@ geldt %2$@ %% betalingskorting (%3$@); u betaalt dan %4$@.";
+"pdf.service" = "Werk";
+"pdf.servicePending" = "nog niet uitgevoerd";
+"pdf.servicePeriod" = "Periode";
+"sum.noVat" = "Zonder btw (%1$@) over %2$@";
+"editor.servicePending" = "Werk nog niet uitgevoerd";
+"editor.serviceDays" = "Meerdere dagen";
+"editor.serviceStart" = "Werk van";
+"editor.serviceEnd" = "Werk tot";
+"editor.skonto" = "Betalingskorting";
+"editor.skonto.short" = "%1$@ %%, %2$d dagen";
+"editor.skonto.percent" = "%@ %% korting";
+"editor.skonto.days" = "bij betaling binnen %d dagen";
+"editor.skonto.footer" = "Minder betalen bij snel betalen. Staat als zin in de pdf en leesbaar in de e-factuur.";
+"check.skonto" = "Betalingskorting past bij de vervaldatum";
+"check.skonto.fix" = "De korting mag niet na de vervaldatum eindigen";
+"send.skontoNote" = "Korting staat alleen in de notitie";
+"send.skontoNote.sub" = "Vul die in bij de gegevens, dan noemen pdf en e-factuur dezelfde korting";
+"send.oldDate.title" = "Datum op vandaag zetten?";
+"send.oldDate.today" = "Op vandaag zetten";
+"send.oldDate.keep" = "Datum behouden";
+"send.oldDate.message" = "Deze factuur heeft als datum %@. Met de datum van vandaag schuift ook de vervaldatum op.";
+"send.oldDate.offer" = "Deze offerte heeft als datum %@. Met de datum van vandaag schuift ook de geldigheid op.";
+"send.mark.oldDate" = "De factuur heeft als datum %@.";
+"delete.lastNumber" = "Uw laatste factuurnummer is %@. Noteer het: na het verwijderen begint de nummering weer bij 001.";
+"archive.share" = "Alle facturen opslaan (%d)";
+"archive.footer" = "Eén zip-bestand met alle verstuurde en geannuleerde facturen: pdf en, indien aanwezig, de XRechnung. Zonder concepten.";
+"archive.failed" = "Het bestand kon niet worden gemaakt. Controleer de vrije opslag en probeer het opnieuw.";
+"offer.kept.title" = "Deze offerte blijft";
+"offer.kept.message" = "Voor deze offerte is al een termijn verstuurd: %@. Alleen met de offerte trekt de eindfactuur die af. Verwijderen kan pas als de termijn is gecrediteerd.";

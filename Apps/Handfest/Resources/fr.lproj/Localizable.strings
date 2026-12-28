@@ -177,7 +177,7 @@
 "check.number" = "Numéro séquentiel";
 "check.number.fix" = "Saisir le numéro dans le document ; chaque numéro une seule fois";
 "check.serviceDate" = "Date de la prestation";
-"check.serviceDate.fix" = "Choisissez la date de la prestation dans le document";
+"check.serviceDate.fix" = "Choisir la date de la prestation dans le document ; sur plusieurs jours, la fin ne précède pas le début";
 "check.items" = "Lignes vérifiées";
 "check.items.fix" = "Au moins une ligne ; acceptez ou supprimez toutes les suggestions";
 "check.taxNote" = "Mention fiscale";
@@ -229,7 +229,6 @@
 "photo.add" = "Ajouter";
 "photo.retake" = "Nouvelle photo";
 "photo.none" = "Aucun chantier n’a pu être reconnu sur la photo. Essayez une autre photo.";
-"photo.demo" = "Exemple de résultat : l’analyse n’est pas encore configurée.";
 "paywall.headline" = "Factures illimitées";
 "paywall.sub" = "Devis, factures et factures électroniques pour votre entreprise, directement depuis votre iPhone.";
 "paywall.b.docs" = "Devis et factures";
@@ -367,7 +366,7 @@
 "csv.title" = "Pour votre expert-comptable";
 "csv.year" = "Année";
 "csv.share" = "Partager les factures %@ en tableau (CSV)";
-"csv.footer" = "Toutes les factures de l’année avec montants et paiements. Les factures de solde n’indiquent que le reste après acomptes, les annulations sont négatives. S’ouvre dans Excel ou Numbers.";
+"csv.footer" = "Toutes les factures envoyées de l’année avec montants et paiements, sans les brouillons. Les factures de solde n’indiquent que le reste après acomptes, les annulations sont négatives. S’ouvre dans Excel ou Numbers.";
 "status.cancelled" = "annulée";
 "row.cancels" = "Annule %@";
 "pdf.title.storno" = "Facture d'annulation";
@@ -622,3 +621,37 @@
 "customers.group.toBill" = "Reste à facturer";
 "customers.group.others" = "Autres clients";
 "tape.gap.until" = "au %@";
+
+/* Nachprüfung 28.12.: Skonto, 0 %, Leistungszeitraum, altes Datum, Sammel-Ausgabe */
+"note.zeroRated" = "Taux de TVA 0 % selon § 12 al. 3 UStG (installation photovoltaïque).";
+"note.servicePending" = "Acompte avant exécution : la prestation n’a pas encore été réalisée.";
+"pdf.skonto" = "Pour un paiement d’ici au %1$@, nous accordons %2$@ %% d’escompte (%3$@) ; il reste alors %4$@ à payer.";
+"pdf.service" = "Prestation";
+"pdf.servicePending" = "pas encore réalisée";
+"pdf.servicePeriod" = "Période";
+"sum.noVat" = "Sans TVA (%1$@) sur %2$@";
+"editor.servicePending" = "Prestation pas encore réalisée";
+"editor.serviceDays" = "Plusieurs jours";
+"editor.serviceStart" = "Prestation du";
+"editor.serviceEnd" = "Prestation au";
+"editor.skonto" = "Escompte";
+"editor.skonto.short" = "%1$@ %%, %2$d jours";
+"editor.skonto.percent" = "%@ %% de remise";
+"editor.skonto.days" = "si paiement sous %d jours";
+"editor.skonto.footer" = "Payer moins en payant vite. Indiqué par une phrase dans le PDF et lisible dans la facture électronique.";
+"check.skonto" = "L’escompte correspond à l’échéance";
+"check.skonto.fix" = "L’escompte ne doit pas se terminer après l’échéance";
+"send.skontoNote" = "L’escompte figure seulement dans la note";
+"send.skontoNote.sub" = "Indiquez-le dans les détails : le PDF et la facture électronique mentionneront la même remise";
+"send.oldDate.title" = "Mettre la date d’aujourd’hui ?";
+"send.oldDate.today" = "Mettre aujourd’hui";
+"send.oldDate.keep" = "Garder la date";
+"send.oldDate.message" = "Cette facture est datée du %@. Avec la date d’aujourd’hui, l’échéance est aussi reportée.";
+"send.oldDate.offer" = "Ce devis est daté du %@. Avec la date d’aujourd’hui, sa validité est aussi reportée.";
+"send.mark.oldDate" = "La facture est datée du %@.";
+"delete.lastNumber" = "Votre dernier numéro de facture est %@. Notez-le : après la suppression, la numérotation recommence à 001.";
+"archive.share" = "Enregistrer toutes les factures (%d)";
+"archive.footer" = "Un fichier ZIP avec toutes les factures envoyées et annulées : PDF, et la XRechnung si elle existe. Sans les brouillons.";
+"archive.failed" = "Le fichier n’a pas pu être créé. Vérifiez l’espace libre et réessayez.";
+"offer.kept.title" = "Ce devis est conservé";
+"offer.kept.message" = "Un acompte a déjà été envoyé pour ce devis : %@. Sans le devis, la facture finale ne peut pas le déduire. La suppression est possible une fois l’acompte annulé.";

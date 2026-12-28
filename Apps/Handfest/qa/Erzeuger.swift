@@ -15,10 +15,11 @@ let texts: [String: String] = {
     return result
 }()
 
-/// Wie `T()` der App, aber nur Deutsch und nur Text-Platzhalter.
+/// Wie `T()` der App, aber nur Deutsch und nur Text-Platzhalter (der Reihe nach oder mit Nummer).
 func T(_ key: String, _ args: CVarArg...) -> String {
     var text = texts[key] ?? key
-    for arg in args {
+    for (index, arg) in args.enumerated() {
+        text = text.replacingOccurrences(of: "%\(index + 1)$@", with: "\(arg)")
         if let range = text.range(of: "%@") { text.replaceSubrange(range, with: "\(arg)") }
     }
     return text.replacingOccurrences(of: "%%", with: "%")

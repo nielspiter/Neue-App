@@ -73,10 +73,12 @@ struct MoreView: View {
         CoreSettingsView(
             layout: CoreSettingsLayout(order: [.privacy, .help, .legal, .app, .subscription], titles: [.subscription: T("more.plus")]),
             onDeleteAllData: { AppReset.deleteAll(store: store, navigator: navigator) }
-        ) { EmptyView() }
+        ) { InvoiceArchiveSection() }
             .scrollContentBackground(.hidden)
             .background(Palette.soft.ignoresSafeArea())
             .subpage(T("more.core"))
+            // Der Text vor dem Löschen nennt die letzte Rechnungsnummer.
+            .onChange(of: store.lastInvoiceNumber, initial: true) { _, number in CoreTexts.apply(lastNumber: number) }
     }
 }
 
@@ -334,6 +336,7 @@ struct OverviewView: View {
                 }
             }
             CSVExportSection()
+            InvoiceArchiveSection()
         }
         .scrollContentBackground(.hidden)
         .background(Palette.soft.ignoresSafeArea())
@@ -491,6 +494,54 @@ struct CSVExportSection: View {
         .task(id: CSVKey(year: year, documents: store.data.documents)) {
             if let first = years.first, !years.contains(year) { year = first }
             file = CSVExport.write(CSVExport.invoices(store.data.documents, year: year), year: year)
+        }
+    }
+}
+
+/// Alle vergebenen Rechnungen auf einmal sichern (PDF und XRechnung als ZIP), vor dem Löschen oder für die Aufbewahrung.
+struct InvoiceArchiveSection: View {
+    @Environment(BillingStore.self) private var store
+    @State private var isWorking = false
+    @State private var hasFailed = false
+    @State private var file: ArchiveFile?
+
+    private struct ArchiveFile: Identifiable {
+        let id = UUID()
+        let url: URL
+    }
+
+    var body: some View {
+        let count = InvoiceArchive.documents(in: store).count
+        if count > 0 {
+            Section {
+                Button(action: collect) {
+                    HStack {
+                        Text(T("archive.share", count))
+                        Spacer(minLength: 8)
+                        if isWorking { ProgressView() }
+                    }
+                }
+                .disabled(isWorking)
+                .sheet(item: $file) { item in
+                    ShareSheet(items: [item.url], subject: item.url.lastPathComponent, message: nil) { _ in file = nil }
+                        .ignoresSafeArea()
+                        .presentationDetents([.medium, .large])
+                }
+            } footer: {
+                Text(hasFailed ? T("archive.failed") : T("archive.footer"))
+            }
+        }
+    }
+
+    private func collect() {
+        isWorking = true
+        Task { @MainActor in
+            // Erst den Fortschritt zeigen, dann schreiben.
+            try? await Task.sleep(nanoseconds: 50_000_000)
+            let url = InvoiceArchive.write(from: store)
+            isWorking = false
+            hasFailed = url == nil
+            file = url.map(ArchiveFile.init(url:))
         }
     }
 }

@@ -359,10 +359,11 @@ final class VorpruefungTests: XCTestCase {
         let blocked: [String: [ChecklistItem.Key]] = [
             "ustid-unbekanntes-land": [.buyerVatID], "ustid-mit-text": [.buyerVatID], "titel-nur-steuerzeichen": [.items],
             "titel-unsichtbar": [.items], "ort-nur-steuerzeichen": [.buyerAddress], "kunde-nur-steuerzeichen": [.buyerName],
-            "land-unbekannt": [.buyerAddress], "referenz-unsichtbar": [.buyerReference], "nummer-doppelt-mit-leerzeichen": [.number]
+            "land-unbekannt": [.buyerAddress], "referenz-unsichtbar": [.buyerReference], "nummer-doppelt-mit-leerzeichen": [.number],
+            "skonto-null": [.skonto], "skonto-nach-zahlungsziel": [.skonto], "zeitraum-rueckwaerts": [.serviceDate], "ohne-leistungsdatum": [.serviceDate]
         ]
         let edges = Cases.edgeCases()
-        XCTAssertEqual(edges.count, 22)
+        XCTAssertEqual(edges.count, 30)
         for edge in edges { XCTAssertEqual(edge.gaps, blocked[edge.sample.name] ?? [], edge.sample.name) }
         let cancelling = try XCTUnwrap(edges.first { $0.sample.name == "rabatt-hebt-sich-auf" })
         XCTAssertTrue(cancelling.sample.xml.contains("<ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>"))

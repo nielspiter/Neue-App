@@ -46,6 +46,7 @@ extension BillingData {
         for index in copy.articles.indices { copy.articles[index].item.setSmallBusiness(company.isSmallBusiness) }
         for index in copy.documents.indices where !copy.documents[index].isLocked {
             copy.documents[index].applyTaxStatus(of: company)
+            copy.documents[index].followTaxStatus(of: company)
             let doc = copy.documents[index]
             guard let offerID = doc.convertedFrom, doc.kind == .invoice || doc.kind == .finalInvoice else { continue }
             let partials = documents.filter { $0.convertedFrom == offerID && $0.kind == .partialInvoice }
@@ -64,6 +65,11 @@ extension BillingDocument {
         kind = partials.isEmpty ? .invoice : .finalInvoice
         deductions = partials.isEmpty ? nil : partials.map(Deduction.init(partial:))
         prepaidCents = deductions?.reduce(0) { $0 + $1.grossCents } ?? 0
+    }
+
+    /// Ein gesendetes Angebot, dessen Steuer sich mit dem Betrieb geändert hat, zeigt auch dessen heutigen Briefkopf.
+    mutating func followTaxStatus(of company: Company) {
+        if let issuer, issuer.isSmallBusiness != company.isSmallBusiness { self.issuer = company }
     }
 
     /// Ein Abschlag zählt nur, wenn er gesendet und nicht storniert ist.
@@ -178,13 +184,27 @@ final class BillingStore {
         return target
     }
 
-    /// Alle Dokumentnummern (AN-2026-001, RE-2026-014 …), die sich in einer beschädigten Datei noch finden lassen.
+    /// Alle Dokumentnummern, die sich in einer beschädigten Datei noch finden lassen: AN-2026-001, RE-2026-014 … und eigene
+    /// Formate wie „2026/17“ (dort, wo die Datei eine Nummer nennt).
     nonisolated static func numbers(in raw: Data) -> [String] {
         let text = String(decoding: raw, as: UTF8.self)
         guard let pattern = try? NSRegularExpression(pattern: #"(?:AN|RE)-[0-9]{4}-[0-9]{1,9}"#) else { return [] }
         let found = pattern.matches(in: text, range: NSRange(text.startIndex..., in: text))
             .compactMap { Range($0.range, in: text).map { String(text[$0]) } }
-        return Array(Set(found)).sorted()
+        return Array(Set(found + namedNumbers(in: text))).sorted()
+    }
+
+    nonisolated private static func namedNumbers(in text: String) -> [String] {
+        let string = #""(?:[^"\\]|\\.)*""#
+        func matches(_ pattern: String, in text: String, group: Int) -> [String] {
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+            return regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
+                .compactMap { Range($0.range(at: group), in: text).map { String(text[$0]) } }
+        }
+        let single = matches(#""(?:number|registeredNumber|cancelsNumber|cancelledByNumber)"\s*:\s*("# + string + ")", in: text, group: 1)
+        let used = matches(#""usedNumbers"\s*:\s*\[([^\]]*)"#, in: text, group: 1).flatMap { matches(string, in: $0, group: 0) }
+        return (single + used).compactMap { try? JSONDecoder().decode([String].self, from: Data("[\($0)]".utf8)).first }
+            .filter(FieldFormat.isFilled)
     }
 
     nonisolated static var defaultURL: URL? {
@@ -261,12 +281,21 @@ final class BillingStore {
 
     // MARK: Nummern
 
+    /// Die zuletzt vergebene Rechnungsnummer (gesendet, bezahlt oder Storno); „Alle Daten löschen“ nennt sie.
+    var lastInvoiceNumber: String? { data.documents.last { $0.kind.isInvoice && $0.isLocked }?.number }
+
     static func prefix(for kind: DocumentKind) -> String { kind == .offer ? "AN" : "RE" }
 
     func nextNumber(for kind: DocumentKind, date: Date = .now) -> String {
         let prefix = BillingStore.prefix(for: kind)
         let year = Calendar.current.component(.year, from: date)
-        return Numbering.next(prefix: prefix, year: year, existing: data.documents.map(\.number) + data.usedNumbers)
+        let existing = data.documents.map(\.number) + data.usedNumbers
+        // Wer zuletzt ein eigenes Format eingetragen hat („2026/17“), bekommt es weitergezählt.
+        if let last = data.documents.last(where: { BillingStore.prefix(for: $0.kind) == prefix }), !Numbering.isStandard(last.number, prefix: prefix),
+           let next = Numbering.next(after: last.number, lastYear: Calendar.current.component(.year, from: last.issueDate), year: year, existing: existing) {
+            return next
+        }
+        return Numbering.next(prefix: prefix, year: year, existing: existing)
     }
 
     // MARK: Anlegen
@@ -294,14 +323,17 @@ final class BillingStore {
         var doc = doc
         let previous = document(doc.id)
         if let index = data.documents.firstIndex(where: { $0.id == doc.id }), isLocked(data.documents[index]) {
+            // Gesperrt heißt vergeben; das bleibt vermerkt, auch wenn die letzte Zahlung wieder verschwindet.
+            if data.documents[index].registeredNumber == nil { data.documents[index].registeredNumber = data.documents[index].number }
             data.documents[index].payments = doc.payments
-            if !doc.payments.isEmpty { markUsed(data.documents[index].number) }
+            if !doc.payments.isEmpty { markUsed(at: index) }
             data.documents[index].wantsEInvoice = doc.wantsEInvoice
             // Die Empfänger-Adresse der E-Rechnung ist kein Rechnungsinhalt nach § 14 UStG: fehlt sie, darf sie dazu.
             if data.documents[index].customer.email.isEmpty { data.documents[index].customer.email = doc.customer.email }
             persist()
             return
         }
+        if doc.registeredNumber == nil { doc.registeredNumber = previous?.registeredNumber }
         for i in doc.items.indices { doc.items[i].setSmallBusiness(company.isSmallBusiness) }
         // Die Abzüge kommen immer frisch aus den Abschlägen, nie aus einem alten Stand der Ansicht.
         if let offerID = doc.convertedFrom, doc.kind == .invoice || doc.kind == .finalInvoice, doc.deductions != nil || doc.prepaidCents == 0 {
@@ -313,12 +345,14 @@ final class BillingStore {
             data.documents.append(doc)
         }
         // Sobald Geld eingegangen ist, ist die Nummer vergeben.
-        if doc.kind.isInvoice, !doc.payments.isEmpty { markUsed(doc.number) }
+        if doc.kind.isInvoice, !doc.payments.isEmpty, let index = data.documents.firstIndex(where: { $0.id == doc.id }) { markUsed(at: index) }
         if doc.customer != previous?.customer { rememberCustomer(doc.customer) }
         persist()
     }
 
-    private func markUsed(_ number: String) {
+    private func markUsed(at index: Int) {
+        let number = data.documents[index].number
+        data.documents[index].registeredNumber = number
         if !data.usedNumbers.contains(number) { data.usedNumbers.append(number) }
     }
 
@@ -338,13 +372,19 @@ final class BillingStore {
     func rights(for doc: BillingDocument) -> Rights {
         let locked = isLocked(doc)
         let isOpenInvoice = doc.kind.isInvoice && doc.sentAt != nil && doc.cancelledByNumber == nil && doc.cancelsNumber == nil
-        return Rights(edit: !locked, delete: !locked, cancel: isOpenInvoice, pay: isOpenInvoice && doc.totals.dueCents > 0)
+        return Rights(edit: !locked, delete: !locked && sentPartials(of: doc).isEmpty, cancel: isOpenInvoice, pay: isOpenInvoice && doc.totals.dueCents > 0)
     }
 
-    /// Löscht Entwürfe und Angebote. Ausgestellte Rechnungen bleiben (nur Storno); dann `false`.
+    /// Gesendete, nicht stornierte Abschläge dieses Angebots. Solange es sie gibt, bleibt das Angebot: Nur über das Angebot weiß
+    /// die Schlussrechnung, was schon verlangt wurde.
+    func sentPartials(of offer: BillingDocument) -> [BillingDocument] {
+        offer.kind == .offer ? partialInvoices(for: offer.id).filter(\.countsAsDeduction) : []
+    }
+
+    /// Löscht Entwürfe und Angebote. Ausgestellte Rechnungen bleiben (nur Storno), Angebote mit gesendetem Abschlag auch; dann `false`.
     @discardableResult
     func delete(_ id: UUID) -> Bool {
-        guard let removed = document(id), !isLocked(removed) else { return false }
+        guard let removed = document(id), rights(for: removed).delete else { return false }
         data.documents.removeAll { $0.id == id }
         if removed.kind == .partialInvoice { refreshDeductions(of: removed.convertedFrom) }
         persist()
@@ -420,6 +460,7 @@ final class BillingStore {
 
     /// Prüfliste eines Dokuments mit allem, was nur der Speicher weiß (doppelte Nummer, Schlussrechnung schon gesendet).
     func checks(for doc: BillingDocument) -> [ChecklistItem] {
+        guard doc.kind.isInvoice else { return Checklist.offerChecks(doc, company: issuer(for: doc)) }
         let checks = Checklist.check(doc, company: issuer(for: doc), otherNumbers: otherNumbers(than: doc.id))
         guard finalInvoiceBlockingSend(of: doc) != nil else { return checks }
         return [ChecklistItem(key: .partialTooLate, ok: false, eInvoiceOnly: false)] + checks
@@ -440,9 +481,23 @@ final class BillingStore {
         return final
     }
 
-    /// Nummern aller anderen Dokumente (die Prüfliste meldet doppelte).
+    /// Nummern aller anderen Dokumente und jede früher vergebene Nummer (die Prüfliste meldet doppelte).
     func otherNumbers(than id: UUID) -> Set<String> {
-        Set(data.documents.filter { $0.id != id }.map(\.number))
+        var numbers = Set(data.documents.filter { $0.id != id }.map(\.number))
+        // Die eigene vergebene Nummer zählt nicht als fremd; ältere Fassungen haben sie nicht eigens vermerkt.
+        let own = document(id).flatMap { $0.registeredNumber ?? ($0.isLocked || $0.sentAt != nil ? $0.number : nil) }
+        numbers.formUnion(data.usedNumbers.filter { $0 != own })
+        return numbers
+    }
+
+    /// Setzt das Datum eines alten Entwurfs auf heute; die Fälligkeit wandert mit. `nil`, wenn es nichts zu tun gibt.
+    @discardableResult
+    func moveToToday(_ id: UUID, today: Date = .now) -> BillingDocument? {
+        guard let index = data.documents.firstIndex(where: { $0.id == id }), !isLocked(data.documents[index]),
+              data.documents[index].hasOldDate(today: today) else { return nil }
+        data.documents[index].moveDate(to: today, paymentDays: data.documents[index].kind == .offer ? 30 : company.paymentDays)
+        persist()
+        return data.documents[index]
     }
 
     /// Abschlagsrechnung über einen Anteil des Angebots (z. B. 30 %). Nach der Schlussrechnung kein weiterer Abschlag, und
@@ -476,7 +531,9 @@ final class BillingStore {
         var storno = BillingDocument(kind: .invoice, number: nextNumber(for: .invoice, date: date), issueDate: date)
         storno.customer = original.customer
         storno.buyerReference = original.buyerReference
-        storno.serviceDate = original.serviceDate ?? original.issueDate
+        storno.serviceDate = original.isServicePending ? nil : original.serviceDate ?? original.issueDate
+        storno.serviceEnd = original.serviceEnd
+        storno.servicePending = original.servicePending
         storno.dueDate = date
         storno.items = original.items.filter { !$0.isSuggestion }.map { var item = $0; item.id = UUID(); return item }
         storno.discountBasisPoints = original.discountBasisPoints
@@ -522,6 +579,7 @@ final class BillingStore {
         copy.items = source.items.map { var item = $0; item.id = UUID(); return item }
         copy.discountBasisPoints = source.discountBasisPoints
         copy.note = source.note
+        copy.skonto = source.skonto
         copy.applyTaxStatus(of: company)
         if copy.wantsEInvoice == nil { copy.wantsEInvoice = source.wantsEInvoice }
         if copy.kind.isInvoice { copy.copiedFrom = source.id }
@@ -553,7 +611,7 @@ final class BillingStore {
         if doc.issuer == nil { data.documents[index].issuer = company }
         // Was der Kunde bekommen hat, steht fest: auch die Hinweise für Privatkunden.
         data.documents[index].homeownerHints = doc.showsHomeownerHints
-        markUsed(data.documents[index].number)
+        markUsed(at: index)
         if doc.kind.isInvoice {
             data.documents[index].issuedPayments = doc.payments
             SentArchive.keep(files, for: id)
@@ -566,7 +624,7 @@ final class BillingStore {
     func addPayment(_ payment: Payment, to id: UUID) {
         guard let index = data.documents.firstIndex(where: { $0.id == id }) else { return }
         data.documents[index].payments.append(payment)
-        if data.documents[index].kind.isInvoice { markUsed(data.documents[index].number) }
+        if data.documents[index].kind.isInvoice { markUsed(at: index) }
         persist()
     }
 
@@ -575,6 +633,7 @@ final class BillingStore {
     func removePayment(_ paymentID: UUID, from id: UUID) -> Bool {
         guard let index = data.documents.firstIndex(where: { $0.id == id }),
               data.documents[index].payments.contains(where: { $0.id == paymentID }) else { return false }
+        if data.documents[index].registeredNumber == nil { data.documents[index].registeredNumber = data.documents[index].number }
         data.documents[index].payments.removeAll { $0.id == paymentID }
         persist()
         return true
@@ -646,6 +705,7 @@ final class BillingStore {
             for index in data.articles.indices { data.articles[index].item.setSmallBusiness(company.isSmallBusiness) }
             for index in data.documents.indices where !isLocked(data.documents[index]) {
                 data.documents[index].applyTaxStatus(of: company, updatesNote: true)
+                data.documents[index].followTaxStatus(of: company)
             }
         }
         persist()
@@ -716,7 +776,10 @@ extension Conversion {
     /// Abschlagsrechnung: je Steuersatz eine Zeile mit dem Anteil am Netto des Angebots (nach Rabatt).
     static func partial(from offer: BillingDocument, basisPoints: Int, number: String, date: Date, paymentDays: Int) -> BillingDocument {
         var invoice = BillingDocument(kind: .partialInvoice, number: number, issueDate: date)
-        invoice.serviceDate = offer.serviceDate ?? date
+        // Ein Abschlag geht oft vor der Arbeit hinaus: ohne Datum im Angebot sagt er „noch nicht erbracht“, statt eines zu erfinden.
+        invoice.serviceDate = offer.serviceDate
+        invoice.serviceEnd = offer.serviceEnd
+        invoice.servicePending = offer.serviceDate == nil ? true : nil
         invoice.dueDate = Calendar.current.date(byAdding: .day, value: paymentDays, to: date)
         invoice.customer = offer.customer
         invoice.buyerReference = offer.buyerReference
@@ -738,6 +801,7 @@ extension BillingDocument {
         convertedFrom = offerID
         if original.kind == .partialInvoice {
             kind = .partialInvoice
+            if original.isServicePending { (serviceDate, serviceEnd, servicePending) = (nil, nil, true) }
         } else {
             deduct(partials)
         }

@@ -177,7 +177,7 @@
 "check.number" = "Número correlativo";
 "check.number.fix" = "Indique el número en el documento; cada número solo una vez";
 "check.serviceDate" = "Fecha del servicio";
-"check.serviceDate.fix" = "Elija la fecha del servicio en el documento";
+"check.serviceDate.fix" = "Elija la fecha del servicio en el documento; si son varios días, el final no puede ser anterior al inicio";
 "check.items" = "Partidas revisadas";
 "check.items.fix" = "Al menos una partida; acepte o elimine todas las sugerencias";
 "check.taxNote" = "Nota fiscal";
@@ -229,7 +229,6 @@
 "photo.add" = "Añadir";
 "photo.retake" = "Nueva foto";
 "photo.none" = "No se pudo reconocer ningún trabajo en la foto. Pruebe con otra foto.";
-"photo.demo" = "Resultado de ejemplo: el análisis aún no está configurado.";
 "paywall.headline" = "Facturas ilimitadas";
 "paywall.sub" = "Presupuestos, facturas y facturas electrónicas para su negocio, directamente desde el iPhone.";
 "paywall.b.docs" = "Presupuestos y facturas";
@@ -367,7 +366,7 @@
 "csv.title" = "Para su gestor";
 "csv.year" = "Año";
 "csv.share" = "Compartir facturas de %@ como tabla (CSV)";
-"csv.footer" = "Todas las facturas del año con importes y pagos. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Se abre en Excel o Numbers.";
+"csv.footer" = "Todas las facturas enviadas del año con importes y pagos, sin borradores. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Se abre en Excel o Numbers.";
 "status.cancelled" = "anulada";
 "row.cancels" = "Anula %@";
 "pdf.title.storno" = "Factura rectificativa";
@@ -622,3 +621,37 @@
 "customers.group.toBill" = "Pendiente de facturar";
 "customers.group.others" = "Otros clientes";
 "tape.gap.until" = "hasta %@";
+
+/* Nachprüfung 28.12.: Skonto, 0 %, Leistungszeitraum, altes Datum, Sammel-Ausgabe */
+"note.zeroRated" = "Tipo de IVA 0 % según § 12 ap. 3 UStG (instalación fotovoltaica).";
+"note.servicePending" = "Anticipo antes de la ejecución: el servicio aún no se ha prestado.";
+"pdf.skonto" = "Si paga hasta el %1$@, aplicamos un %2$@ %% de descuento por pronto pago (%3$@); el importe es entonces %4$@.";
+"pdf.service" = "Servicio";
+"pdf.servicePending" = "aún no prestado";
+"pdf.servicePeriod" = "Periodo";
+"sum.noVat" = "Sin IVA (%1$@) sobre %2$@";
+"editor.servicePending" = "Servicio aún no prestado";
+"editor.serviceDays" = "Varios días";
+"editor.serviceStart" = "Servicio desde";
+"editor.serviceEnd" = "Servicio hasta";
+"editor.skonto" = "Descuento por pronto pago";
+"editor.skonto.short" = "%1$@ %%, %2$d días";
+"editor.skonto.percent" = "%@ %% de descuento";
+"editor.skonto.days" = "si paga en %d días";
+"editor.skonto.footer" = "Pagar menos por pagar pronto. Aparece como frase en el PDF y legible en la factura electrónica.";
+"check.skonto" = "El descuento encaja con el vencimiento";
+"check.skonto.fix" = "El descuento no puede terminar después del vencimiento";
+"send.skontoNote" = "El descuento solo está en la nota";
+"send.skontoNote.sub" = "Indíquelo en los datos para que el PDF y la factura electrónica digan lo mismo";
+"send.oldDate.title" = "¿Poner la fecha de hoy?";
+"send.oldDate.today" = "Poner hoy";
+"send.oldDate.keep" = "Mantener la fecha";
+"send.oldDate.message" = "Esta factura lleva la fecha %@. Con la fecha de hoy también se aplaza el vencimiento.";
+"send.oldDate.offer" = "Este presupuesto lleva la fecha %@. Con la fecha de hoy también se amplía la validez.";
+"send.mark.oldDate" = "La factura lleva la fecha %@.";
+"delete.lastNumber" = "Su último número de factura es %@. Anótelo: después de borrar, la numeración empieza de nuevo en 001.";
+"archive.share" = "Guardar todas las facturas (%d)";
+"archive.footer" = "Un archivo ZIP con todas las facturas enviadas y anuladas: PDF y, si existe, la XRechnung. Sin borradores.";
+"archive.failed" = "No se pudo crear el archivo. Compruebe el espacio libre e inténtelo de nuevo.";
+"offer.kept.title" = "Este presupuesto se conserva";
+"offer.kept.message" = "Ya se ha enviado un anticipo de este presupuesto: %@. Solo con el presupuesto lo descuenta la factura final. Podrá borrarlo cuando el anticipo esté anulado.";

@@ -51,7 +51,14 @@ Bildmotiv: ein Maßband, auf dem ein Strich genau eine Einheit ist: senkrecht ei
 ## Besonderheiten
 - Keine Zusage „GoBD-konform“ oder „erfüllt die E-Rechnungspflicht“ (Frage an den Inhaber offen). Die App sagt nur, was sie
   erzeugt (XRechnung nach EN 16931) und dass die Prüfliste beim Ausfüllen hilft.
-- Beträge rechnet die App in Cent (keine Rundungsfehler), Steuer je Satz, Nummernkreis RE-/AN-JAHR-NNN ohne Neuvergabe.
+- Beträge rechnet die App in Cent (keine Rundungsfehler), Steuer je Satz, Nummernkreis RE-/AN-JAHR-NNN ohne Neuvergabe; wer
+  ein eigenes Format einträgt („2026/17“), bekommt es weitergezählt.
+- Skonto (nur Rechnungen): eigenes Feld bei den Angaben (Prozent, Tage), als Satz im PDF und als `#SKONTO#TAGE=…#PROZENT=…#` in der XRechnung.
+  Gerechnet vom noch offenen Betrag; die Rechnung selbst ändert sich nicht. Steht Skonto nur in der Notiz, weist „Senden“ darauf hin.
+- Leistung: ein Tag, ein Zeitraum oder beim Abschlag „noch nicht erbracht“; dann erfindet die App kein Datum.
+- Alter Entwurf: Vor dem Senden fragt die App, ob das Datum auf heute gesetzt wird; die Frist rückt gleich lang mit.
+- Ein Angebot mit gesendetem Abschlag lässt sich nicht löschen, bis der Abschlag storniert ist.
+- Ohne eingerichtete KI-Adresse zeigt „Aus Foto“ eine Meldung; ein Beispiel-Ergebnis gibt es nur auf Bildschirmfotos.
 
 ## Offene Punkte (Niels)
 - Name „Handfest“ ist ein Arbeitsname: vor dem Start im App Store prüfen, ob er frei ist.
@@ -83,7 +90,8 @@ Alles Folgende bleibt auf dem iPhone oder verlässt es nur, wenn der Nutzer selb
 | Kunden aus Kontakten | nur der eine gewählte Kontakt (Name, Firma, Mail, Telefon, Adresse) | nur Gerät | Systemauswahl ohne Kontakte-Freigabe, kein Zugriff aufs Adressbuch |
 | Zahlcode (GiroCode) | Firmenname, IBAN, BIC, Betrag, Rechnungsnummer | nur im PDF (auf dem Gerät erzeugt) | |
 | Mitteilung bei Fälligkeit | Rechnungsnummer | lokale Mitteilung (iOS), kein Server | standardmäßig aus; ohne Betrag/Kundenname |
-| CSV für den Steuerberater | Rechnungsliste eines Jahres | temporäre Datei auf dem Gerät | Nutzer teilt selbst |
+| CSV für den Steuerberater | gesendete Rechnungen eines Jahres, keine Entwürfe | temporäre Datei auf dem Gerät | Nutzer teilt selbst |
+| Alle Rechnungen sichern (ZIP, seit 28.12.) | PDF und XRechnung aller gesendeten und stornierten Rechnungen | temporäre Datei auf dem Gerät | Nutzer teilt selbst |
 
 App-Store-Datenschutzangaben (Vorschlag): „Fotos“ (nur bei „Aus Foto“, an den KI-Dienst, nicht verknüpft, kein Tracking),
 „Andere Diagnosedaten/Kennung“ nur die zufällige Geräte-Kennung am Proxy (Missbrauchsschutz, nicht verknüpft). Dazu „Andere Nutzerinhalte“ für die freiwillige

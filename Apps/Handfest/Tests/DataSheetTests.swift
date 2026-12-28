@@ -25,7 +25,9 @@ final class DataSheetTests: XCTestCase {
         var company = Company(); company.party = Party(name: "Firma"); company.iban = "DE02120300000000202051"
         let year = Calendar.current.component(.year, from: doc.issueDate)
 
+        doc.sentAt = doc.issueDate  // nur Gesendetes steht in der Tabelle
         let csv = CSVExport.invoices([doc], year: year)
+        XCTAssertTrue(csv.contains("RE-2026-020"))
         XCTAssertFalse(csv.contains("999,00"), "Vorschlag nicht in der Summe der CSV")
         XCTAssertFalse(XRechnungCII.xml(for: doc, company: company).contains("VORSCHLAG-NICHT-UEBERNOMMEN"))
         XCTAssertFalse(GiroCode.payload(for: doc, company: company)?.contains("1099.00") ?? false, "Zahlcode nur über Übernommenes")

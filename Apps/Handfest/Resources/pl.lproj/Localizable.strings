@@ -177,7 +177,7 @@
 "check.number" = "Kolejny numer";
 "check.number.fix" = "Wpisz numer w dokumencie; każdy numer tylko raz";
 "check.serviceDate" = "Data wykonania usługi";
-"check.serviceDate.fix" = "Wybierz datę wykonania usługi w dokumencie";
+"check.serviceDate.fix" = "Wybierz datę usługi w dokumencie; przy kilku dniach koniec nie może być przed początkiem";
 "check.items" = "Pozycje sprawdzone";
 "check.items.fix" = "Co najmniej jedna pozycja; zaakceptuj lub usuń wszystkie sugestie";
 "check.taxNote" = "Uwaga podatkowa";
@@ -229,7 +229,6 @@
 "photo.add" = "Dodaj";
 "photo.retake" = "Nowe zdjęcie";
 "photo.none" = "Na zdjęciu nie rozpoznano żadnego zlecenia. Spróbuj z innym zdjęciem.";
-"photo.demo" = "Przykładowy wynik: analiza nie jest jeszcze skonfigurowana.";
 "paywall.headline" = "Faktury bez limitu";
 "paywall.sub" = "Oferty, faktury i e-faktury dla Twojej firmy, prosto z iPhone’a.";
 "paywall.b.docs" = "Oferty i faktury";
@@ -367,7 +366,7 @@
 "csv.title" = "Dla księgowego";
 "csv.year" = "Rok";
 "csv.share" = "Udostępnij faktury z %@ jako tabelę (CSV)";
-"csv.footer" = "Wszystkie faktury z roku z kwotami i płatnościami. Faktury końcowe pokazują tylko resztę po zaliczkach, anulowania są ujemne. Otwiera się w Excelu lub Numbers.";
+"csv.footer" = "Wszystkie wysłane faktury z roku z kwotami i płatnościami, bez szkiców. Faktury końcowe pokazują tylko resztę po zaliczkach, anulowania są ujemne. Otwiera się w Excelu lub Numbers.";
 "status.cancelled" = "anulowana";
 "row.cancels" = "Korekta do %@";
 "pdf.title.storno" = "Faktura korygująca";
@@ -622,3 +621,37 @@
 "customers.group.toBill" = "Do zafakturowania";
 "customers.group.others" = "Inni klienci";
 "tape.gap.until" = "do %@";
+
+/* Nachprüfung 28.12.: Skonto, 0 %, Leistungszeitraum, altes Datum, Sammel-Ausgabe */
+"note.zeroRated" = "Stawka VAT 0 % zgodnie z § 12 ust. 3 UStG (instalacja fotowoltaiczna).";
+"note.servicePending" = "Zaliczka przed wykonaniem: usługa nie została jeszcze wykonana.";
+"pdf.skonto" = "Przy płatności do %1$@ udzielamy %2$@ %% rabatu za szybką płatność (%3$@); do zapłaty jest wtedy %4$@.";
+"pdf.service" = "Usługa";
+"pdf.servicePending" = "jeszcze niewykonana";
+"pdf.servicePeriod" = "Okres usługi";
+"sum.noVat" = "Bez VAT (%1$@) od %2$@";
+"editor.servicePending" = "Usługa jeszcze niewykonana";
+"editor.serviceDays" = "Kilka dni";
+"editor.serviceStart" = "Usługa od";
+"editor.serviceEnd" = "Usługa do";
+"editor.skonto" = "Rabat za szybką płatność";
+"editor.skonto.short" = "%1$@ %%, %2$d dni";
+"editor.skonto.percent" = "%@ %% rabatu";
+"editor.skonto.days" = "przy płatności w ciągu %d dni";
+"editor.skonto.footer" = "Mniej do zapłaty przy szybkiej płatności. Widoczne jako zdanie w PDF i czytelne w e-fakturze.";
+"check.skonto" = "Rabat pasuje do terminu płatności";
+"check.skonto.fix" = "Rabat nie może kończyć się po terminie płatności";
+"send.skontoNote" = "Rabat jest tylko w notatce";
+"send.skontoNote.sub" = "Wpisz go w danych, wtedy PDF i e-faktura podadzą ten sam rabat";
+"send.oldDate.title" = "Ustawić dzisiejszą datę?";
+"send.oldDate.today" = "Ustaw dzisiaj";
+"send.oldDate.keep" = "Zachowaj datę";
+"send.oldDate.message" = "Ta faktura ma datę %@. Z dzisiejszą datą przesunie się też termin płatności.";
+"send.oldDate.offer" = "Ta oferta ma datę %@. Z dzisiejszą datą przesunie się też termin ważności.";
+"send.mark.oldDate" = "Faktura ma datę %@.";
+"delete.lastNumber" = "Ostatni numer faktury to %@. Zapisz go: po usunięciu numeracja zacznie się znowu od 001.";
+"archive.share" = "Zapisz wszystkie faktury (%d)";
+"archive.footer" = "Jeden plik ZIP ze wszystkimi wysłanymi i anulowanymi fakturami: PDF oraz XRechnung, jeśli istnieje. Bez szkiców.";
+"archive.failed" = "Nie udało się utworzyć pliku. Sprawdź wolne miejsce i spróbuj ponownie.";
+"offer.kept.title" = "Ta oferta zostaje";
+"offer.kept.message" = "Do tej oferty wysłano już zaliczkę: %@. Tylko z ofertą faktura końcowa ją odliczy. Usunięcie będzie możliwe po anulowaniu zaliczki.";

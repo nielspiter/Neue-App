@@ -177,7 +177,7 @@
 "check.number" = "Sequential number";
 "check.number.fix" = "Enter the number in the document; use each number only once";
 "check.serviceDate" = "Date of service";
-"check.serviceDate.fix" = "Pick the date of service in the document";
+"check.serviceDate.fix" = "Choose the date of service in the document; for several days the end must not be before the start";
 "check.items" = "Line items checked";
 "check.items.fix" = "At least one item; accept or delete all suggestions";
 "check.taxNote" = "Tax note";
@@ -229,7 +229,6 @@
 "photo.add" = "Add";
 "photo.retake" = "New photo";
 "photo.none" = "No job could be recognised in the photo. Please try another photo.";
-"photo.demo" = "Sample result: analysis is not set up yet.";
 "paywall.headline" = "Unlimited invoices";
 "paywall.sub" = "Quotes, invoices and e-invoices for your business, straight from your iPhone.";
 "paywall.b.docs" = "Quotes and invoices";
@@ -367,7 +366,7 @@
 "csv.title" = "For your accountant";
 "csv.year" = "Year";
 "csv.share" = "Share %@ invoices as spreadsheet (CSV)";
-"csv.footer" = "All invoices of the year with amounts and payments. Final invoices show only the remainder after partial invoices, cancellations are negative. Opens in Excel or Numbers.";
+"csv.footer" = "All sent invoices of the year with amounts and payments, without drafts. Final invoices show only the remainder after partial invoices, cancellations are negative. Opens in Excel or Numbers.";
 "status.cancelled" = "cancelled";
 "row.cancels" = "Cancels %@";
 "pdf.title.storno" = "Cancellation invoice";
@@ -622,3 +621,37 @@
 "customers.group.toBill" = "Still to be invoiced";
 "customers.group.others" = "Other customers";
 "tape.gap.until" = "to %@";
+
+/* Nachprüfung 28.12.: Skonto, 0 %, Leistungszeitraum, altes Datum, Sammel-Ausgabe */
+"note.zeroRated" = "VAT rate 0 % under § 12 (3) UStG (photovoltaic system).";
+"note.servicePending" = "Partial invoice in advance: the work has not been carried out yet.";
+"pdf.skonto" = "If you pay by %1$@, you may deduct a %2$@ %% early payment discount (Skonto, %3$@); the amount due is then %4$@.";
+"pdf.service" = "Service";
+"pdf.servicePending" = "not carried out yet";
+"pdf.servicePeriod" = "Service period";
+"sum.noVat" = "No VAT (%1$@) on %2$@";
+"editor.servicePending" = "Work not carried out yet";
+"editor.serviceDays" = "Several days";
+"editor.serviceStart" = "Service from";
+"editor.serviceEnd" = "Service until";
+"editor.skonto" = "Early payment discount";
+"editor.skonto.short" = "%1$@ %%, %2$d days";
+"editor.skonto.percent" = "%@ %% off";
+"editor.skonto.days" = "if paid within %d days";
+"editor.skonto.footer" = "Pay less for paying quickly. Shown as a sentence in the PDF and machine-readable in the e-invoice.";
+"check.skonto" = "Early payment discount fits the due date";
+"check.skonto.fix" = "The discount must not end after the due date";
+"send.skontoNote" = "Discount is only in the note";
+"send.skontoNote.sub" = "Enter it in the details so that PDF and e-invoice state the same deduction";
+"send.oldDate.title" = "Set the date to today?";
+"send.oldDate.today" = "Set to today";
+"send.oldDate.keep" = "Keep the date";
+"send.oldDate.message" = "This invoice is dated %@. With today’s date, the due date moves as well.";
+"send.oldDate.offer" = "This quote is dated %@. With today’s date, its validity moves as well.";
+"send.mark.oldDate" = "The invoice is dated %@.";
+"delete.lastNumber" = "Your last invoice number is %@. Write it down: after deleting, numbering starts again at 001.";
+"archive.share" = "Save all invoices (%d)";
+"archive.footer" = "One ZIP file with all sent and cancelled invoices: PDF, plus the XRechnung where there is one. Drafts are not included.";
+"archive.failed" = "The file could not be created. Please check the free storage and try again.";
+"offer.kept.title" = "This quote stays";
+"offer.kept.message" = "A partial invoice for this quote has already been sent: %@. The final invoice can only deduct it with the quote. You can delete it once the partial invoice is cancelled.";

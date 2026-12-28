@@ -29,6 +29,40 @@ struct TaxRate: Codable, Hashable, Sendable {
         let whole = basisPoints / 100, frac = basisPoints % 100
         return frac == 0 ? "\(whole)" : String(format: "%d.%02d", whole, frac)
     }
+
+    /// Kurz für die Spalte „MwSt.“ auf dem Papier: der Satz, auch 0 %, sonst der Paragraf, warum keine Steuer berechnet wird.
+    var shortText: String {
+        switch category {
+        case .standard, .zeroRated: percentText + " %"
+        case .reverseCharge: "§ 13b"
+        case .exempt: "§ 19"
+        }
+    }
+}
+
+/// Skonto: So viel Prozent darf der Kunde abziehen, wenn er innerhalb so vieler Tage ab Rechnungsdatum zahlt.
+struct Skonto: Codable, Hashable, Sendable {
+    /// Prozent in Hundertsteln: 200 = 2 %.
+    var basisPoints = 200
+    var days = 10
+
+    var isValid: Bool { (1..<10_000).contains(basisPoints) && (1...365).contains(days) }
+    /// „2.00“, wie es die XRechnung verlangt (Regel BR-DE-18).
+    var percentXML: String { String(format: "%d.%02d", basisPoints / 100, basisPoints % 100) }
+    /// „2“ oder „2,5“ für Menschen.
+    var percentText: String { Input.text(milli: basisPoints * 10) }
+
+    func cents(of due: Int) -> Int { Money.roundDiv(due * basisPoints, 10_000) }
+    /// Vorschlag beim Einschalten: 2 % bei zehn Tagen, aber nie länger als das Zahlungsziel.
+    static func suggested(for doc: BillingDocument) -> Skonto {
+        let calendar = Calendar.current
+        let term = doc.dueDate.flatMap {
+            calendar.dateComponents([.day], from: calendar.startOfDay(for: doc.issueDate), to: calendar.startOfDay(for: $0)).day
+        } ?? 10
+        return Skonto(basisPoints: 200, days: max(1, min(10, term)))
+    }
+
+    func lastDay(from issueDate: Date) -> Date { Calendar.current.date(byAdding: .day, value: days, to: issueDate) ?? issueDate }
 }
 
 /// Einheiten mit den Kennungen der UN/ECE-Empfehlung 20 (für die E-Rechnung).
@@ -221,7 +255,13 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     var issueDate: Date
     /// Leistungsdatum (Pflichtangabe auf jeder Rechnung).
     var serviceDate: Date?
+    /// Letzter Tag, wenn die Leistung mehrere Tage dauerte (Leistungszeitraum). `nil` = nur ein Tag.
+    var serviceEnd: Date?
+    /// Abschlag vor der Arbeit: Es gibt noch kein Leistungsdatum, und das Dokument sagt genau das.
+    var servicePending: Bool?
     var dueDate: Date?
+    /// Skonto für schnelles Bezahlen. `nil` = keins.
+    var skonto: Skonto?
     var customer = Party()
     /// Leitweg-ID bei Behörden oder Bestell-/Kundennummer bei Firmen (Käuferreferenz der E-Rechnung).
     var buyerReference: String = ""
@@ -255,6 +295,75 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     var copiedFrom: UUID?
     /// Hinweise für Privatkunden (Aufbewahrung, enthaltene Arbeitskosten). `nil` = noch nicht gewählt, dann `suggestsHomeownerHints`.
     var homeownerHints: Bool?
+    /// Die Nummer, unter der dieses Dokument vergeben ist (gesendet oder bezahlt). Jede andere je vergebene Nummer ist gesperrt.
+    var registeredNumber: String?
+
+    /// Die Leistung ist noch nicht erbracht (nur solange kein Datum eingetragen ist).
+    var isServicePending: Bool { servicePending == true && serviceDate == nil }
+
+    /// Der Leistungszeitraum, wenn es mehr als ein Tag ist.
+    var servicePeriod: (start: Date, end: Date)? {
+        guard let serviceDate, let serviceEnd, !Calendar.current.isDate(serviceDate, inSameDayAs: serviceEnd) else { return nil }
+        return (serviceDate, serviceEnd)
+    }
+
+    /// Leistungstag oder Zeitraum als Text; `date` schreibt den Tag.
+    func serviceText(_ date: (Date) -> String) -> String? {
+        if let period = servicePeriod { return date(period.start) + " – " + date(period.end) }
+        return serviceDate.map(date)
+    }
+
+    /// Das Skonto, wenn es auf dieser Rechnung gilt: nicht beim Storno und nur, solange etwas zu zahlen ist.
+    var activeSkonto: Skonto? {
+        guard kind.isInvoice, cancelsNumber == nil, let skonto, skonto.isValid, totals.dueCents > 0 else { return nil }
+        return skonto
+    }
+
+    /// Das Skonto als Satz auf dem Papier, mit Tag, Betrag und dem, was dann zu zahlen ist.
+    func skontoText(money: (Int) -> String, date: (Date) -> String) -> String? {
+        guard let skonto = activeSkonto else { return nil }
+        let due = totals.dueCents, off = skonto.cents(of: due)
+        return T("pdf.skonto", date(skonto.lastDay(from: issueDate)), skonto.percentText, money(off), money(due - off))
+    }
+
+    /// Die Notiz spricht von Skonto („kein Skonto“ zählt nicht).
+    var noteMentionsSkonto: Bool {
+        let text = note.lowercased()
+        let words = ["skonto", "escompte", "cash discount", "early payment discount", "pronto pago", "pronto pagamento", "betalingskorting"]
+        return words.contains { word in
+            text.contains(word) && !["kein \(word)", "keinen \(word)", "ohne \(word)", "no \(word)", "sans \(word)"].contains(where: text.contains)
+        }
+    }
+
+    /// Skonto steht nur frei in der Notiz: Die E-Rechnung kann es dann nicht lesen.
+    var hasSkontoOnlyInNote: Bool { kind.isInvoice && cancelsNumber == nil && skonto == nil && noteMentionsSkonto }
+
+    /// Grund für den Steuersatz 0 % (§ 12 Abs. 3 UStG), wenn er vorkommt und nicht schon in der Notiz steht.
+    var zeroRateText: String? {
+        guard items.contains(where: { !$0.isSuggestion && $0.tax.category == .zeroRated }),
+              !note.filter({ !$0.isWhitespace }).contains("§12") else { return nil }
+        return T("note.zeroRated")
+    }
+
+    /// Alle Sätze, die die App selbst unter das Dokument schreibt: 0 %, Skonto, Hinweise für Privatkunden.
+    func addedTexts(money: (Int) -> String, date: (Date) -> String) -> [String] {
+        [zeroRateText, skontoText(money: money, date: date)].compactMap { $0 } + hintTexts(money)
+    }
+
+    /// Ein Entwurf (oder ein nie gesendetes Angebot), der ein früheres Datum trägt als der Tag, an dem er hinausgeht.
+    func hasOldDate(today: Date) -> Bool {
+        sentAt == nil && !isLocked && issueDate < Calendar.current.startOfDay(for: today)
+    }
+
+    /// Setzt das Datum auf `day`; die Frist (Zahlungsziel oder Gültigkeit) bleibt gleich lang. Nummer und Leistungsdatum bleiben.
+    mutating func moveDate(to day: Date, paymentDays: Int) {
+        let calendar = Calendar.current, day = Day.noon(day)
+        if let dueDate {
+            let term = calendar.dateComponents([.day], from: calendar.startOfDay(for: issueDate), to: calendar.startOfDay(for: dueDate)).day ?? paymentDays
+            self.dueDate = calendar.date(byAdding: .day, value: term < 0 ? paymentDays : term, to: day)
+        }
+        issueDate = day
+    }
 
     /// Der Kunde sieht nach Privatkunde aus: keine USt-IdNr., keine Käuferreferenz, keine E-Rechnung gewählt.
     var suggestsHomeownerHints: Bool {
@@ -432,6 +541,63 @@ enum Numbering {
             .compactMap { $0.hasPrefix(head) ? Int($0.dropFirst(head.count)) : nil }
         return head + String(format: "%03d", (used.max() ?? 0) + 1)
     }
+
+    /// Zählt das eigene Format des Betriebs weiter: „2026/17“ → „2026/18“, im neuen Jahr „2027/1“. `lastYear` ist das Jahr des
+    /// Dokuments mit der Nummer `last`. `nil`, wenn sich darin nichts zählen lässt.
+    static func next(after last: String, lastYear: Int, year: Int, existing: [String]) -> String? {
+        let last = last.trimmingCharacters(in: .whitespacesAndNewlines)
+        let groups = digitGroups(in: last)
+        guard !groups.isEmpty else { return nil }
+        // Jahr: vierstellig oder, wenn es das nicht gibt, zweistellig. Eine einzige Zahl ist immer der Zähler.
+        func yearIndex(_ digits: Int, _ matches: (Int) -> Bool) -> Int? {
+            groups.count < 2 ? nil : groups.firstIndex { last[$0].count == digits && (Int(last[$0]).map(matches) ?? false) }
+        }
+        let long = yearIndex(4) { abs($0 - lastYear) <= 1 }
+        let short = long == nil ? yearIndex(2) { $0 == lastYear % 100 } : nil
+        // Wer im Dezember schon „2027/1“ schreibt, bleibt im selben Jahr dabei.
+        let year = year + (long.flatMap { Int(last[groups[$0]]) }.map { $0 - lastYear } ?? 0)
+        let yearGroup = long ?? short
+        guard let counter = groups.indices.last(where: { $0 != yearGroup }), last[groups[counter]].count <= 15 else { return nil }
+        func pattern(year text: String?) -> (head: String, tail: String) {
+            var head = String(last[..<groups[counter].lowerBound]), tail = String(last[groups[counter].upperBound...])
+            if let yearGroup, let text {
+                if yearGroup < counter {
+                    head = String(last[..<groups[yearGroup].lowerBound]) + text + last[groups[yearGroup].upperBound..<groups[counter].lowerBound]
+                } else {
+                    tail = String(last[groups[counter].upperBound..<groups[yearGroup].lowerBound]) + text + last[groups[yearGroup].upperBound...]
+                }
+            }
+            return (head, tail)
+        }
+        let all = (existing + [last]).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        func counters(_ pattern: (head: String, tail: String)) -> [String] {
+            all.filter { $0.count > pattern.head.count + pattern.tail.count && $0.hasPrefix(pattern.head) && $0.hasSuffix(pattern.tail) }
+                .map { String($0.dropFirst(pattern.head.count).dropLast(pattern.tail.count)) }
+                .filter { $0.count <= 15 && $0.allSatisfy { $0.isASCII && $0.isNumber } }
+        }
+        let target = pattern(year: long != nil ? String(format: "%04d", year) : String(format: "%02d", year % 100))
+        // Aufgefüllt wird nur, wenn der Betrieb selbst Nullen voranstellt („017“).
+        let width = (counters(pattern(year: nil)) + counters(target)).filter { $0.hasPrefix("0") }.map(\.count).max() ?? 1
+        let number = String((counters(target).compactMap { Int($0) }.max() ?? 0) + 1)
+        return target.head + String(repeating: "0", count: max(0, width - number.count)) + number + target.tail
+    }
+
+    private static func digitGroups(in text: String) -> [Range<String.Index>] {
+        var groups: [Range<String.Index>] = []
+        var index = text.startIndex
+        while index < text.endIndex {
+            guard text[index].isASCII, text[index].isNumber else { index = text.index(after: index); continue }
+            let start = index
+            while index < text.endIndex, text[index].isASCII, text[index].isNumber { index = text.index(after: index) }
+            groups.append(start..<index)
+        }
+        return groups
+    }
+
+    /// Das Format der App: RE-2026-014 oder AN-2026-014.
+    static func isStandard(_ number: String, prefix: String) -> Bool {
+        number.trimmingCharacters(in: .whitespacesAndNewlines).range(of: "^\(prefix)-[0-9]{4}-[0-9]+$", options: .regularExpression) != nil
+    }
 }
 
 /// Aus einem Angebot eine Rechnung machen (ein Knopf wie beim Leitbild).
@@ -454,6 +620,8 @@ enum Conversion {
         invoice.issuedPayments = nil
         invoice.copiedFrom = nil
         invoice.homeownerHints = nil
+        invoice.registeredNumber = nil
+        invoice.servicePending = nil
         invoice.decision = nil
         // Die Unterschrift gehört zum Angebot (Datei je Dokument); Fotos werden mitgenommen.
         invoice.hasSignature = false
@@ -466,7 +634,7 @@ enum Conversion {
 struct ChecklistItem: Hashable, Sendable {
     enum Key: String, Sendable {
         case partialTooLate, sellerName, sellerAddress, sellerTaxID, buyerName, buyerAddress, number, serviceDate, items, taxRate, taxNote,
-             sellerEmail, sellerContact, buyerEmail, buyerVatID, buyerReference, iban, dueDate
+             sellerEmail, sellerContact, buyerEmail, buyerVatID, buyerReference, iban, dueDate, skonto
     }
     let key: Key
     let ok: Bool
@@ -486,14 +654,17 @@ enum Checklist {
         // § 13b: Ohne USt-IdNr. des Kunden ist die E-Rechnung ungültig (EN 16931, Regel BR-AE-02).
         let reverse = !company.isSmallBusiness && doc.items.contains { !$0.isSuggestion && $0.tax.category == .reverseCharge }
         let buyerVatOK = filled(b.vatID) ? FieldFormat.isVatID(b.vatID) : !reverse
-        return [
+        // Ein Abschlag vor der Arbeit sagt „noch nicht erbracht“; ein Zeitraum darf nicht rückwärts laufen.
+        let calendar = Calendar.current
+        let periodOK = doc.serviceDate.map { start in doc.serviceEnd.map { calendar.startOfDay(for: $0) >= calendar.startOfDay(for: start) } ?? true }
+        let list = [
             ChecklistItem(key: .sellerName, ok: filled(s.name), eInvoiceOnly: false),
             ChecklistItem(key: .sellerAddress, ok: address(s), eInvoiceOnly: false),
             ChecklistItem(key: .sellerTaxID, ok: (filled(s.vatID) || filled(s.taxNumber)) && vatOK, eInvoiceOnly: false),
             ChecklistItem(key: .buyerName, ok: filled(b.name), eInvoiceOnly: false),
             ChecklistItem(key: .buyerAddress, ok: address(b), eInvoiceOnly: false),
             ChecklistItem(key: .number, ok: filled(doc.number) && !numbers.contains(FieldFormat.compact(doc.number)), eInvoiceOnly: false),
-            ChecklistItem(key: .serviceDate, ok: doc.serviceDate != nil, eInvoiceOnly: false),
+            ChecklistItem(key: .serviceDate, ok: periodOK ?? doc.isServicePending, eInvoiceOnly: false),
             ChecklistItem(key: .items, ok: itemsOK(doc.items), eInvoiceOnly: false),
             ChecklistItem(key: .taxRate, ok: ratesOK(doc.items, company: company), eInvoiceOnly: false),
             ChecklistItem(key: .taxNote, ok: TaxNote.missing(in: doc, company: company).isEmpty && !TaxNote.contradicts(doc, company: company),
@@ -507,6 +678,24 @@ enum Checklist {
             // Ohne IBAN geht nur die E-Rechnung nicht; eine falsche IBAN darf auch auf kein PDF (samt Zahlcode).
             ChecklistItem(key: .iban, ok: FieldFormat.isIBAN(company.iban), eInvoiceOnly: !filled(company.iban)),
             ChecklistItem(key: .dueDate, ok: doc.dueDate != nil, eInvoiceOnly: true)
+        ]
+        guard doc.kind.isInvoice, doc.cancelsNumber == nil, let skonto = doc.skonto else { return list }
+        return list + [ChecklistItem(key: .skonto, ok: skontoOK(skonto, in: doc), eInvoiceOnly: false)]
+    }
+
+    /// Prozent und Tage ergeben Sinn, und das Skonto endet nicht erst nach dem Zahlungsziel.
+    private static func skontoOK(_ skonto: Skonto, in doc: BillingDocument) -> Bool {
+        guard skonto.isValid else { return false }
+        guard let due = doc.dueDate else { return true }
+        let calendar = Calendar.current
+        return calendar.startOfDay(for: skonto.lastDay(from: doc.issueDate)) <= calendar.startOfDay(for: due)
+    }
+
+    /// Ein Angebot braucht kein § 14 UStG, aber einen Absender und mindestens eine übernommene Position.
+    static func offerChecks(_ doc: BillingDocument, company: Company) -> [ChecklistItem] {
+        [
+            ChecklistItem(key: .sellerName, ok: FieldFormat.isFilled(company.party.name), eInvoiceOnly: false),
+            ChecklistItem(key: .items, ok: doc.items.contains { !$0.isSuggestion && FieldFormat.isFilled($0.title) }, eInvoiceOnly: false)
         ]
     }
 

@@ -177,7 +177,7 @@
 "check.number" = "Número sequencial";
 "check.number.fix" = "Indique o número no documento; cada número só uma vez";
 "check.serviceDate" = "Data do serviço";
-"check.serviceDate.fix" = "Escolha a data do serviço no documento";
+"check.serviceDate.fix" = "Escolha a data do serviço no documento; em vários dias, o fim não pode ser anterior ao início";
 "check.items" = "Linhas verificadas";
 "check.items.fix" = "Pelo menos uma linha; aceite ou elimine todas as sugestões";
 "check.taxNote" = "Menção sobre o IVA";
@@ -229,7 +229,6 @@
 "photo.add" = "Adicionar";
 "photo.retake" = "Nova foto";
 "photo.none" = "Não foi possível reconhecer nenhum trabalho na foto. Tente outra foto.";
-"photo.demo" = "Resultado de exemplo: a análise ainda não está configurada.";
 "paywall.headline" = "Faturas ilimitadas";
 "paywall.sub" = "Orçamentos, faturas e faturas eletrónicas para a sua empresa, diretamente a partir do iPhone.";
 "paywall.b.docs" = "Orçamentos e faturas";
@@ -367,7 +366,7 @@
 "csv.title" = "Para o contabilista";
 "csv.year" = "Ano";
 "csv.share" = "Partilhar faturas de %@ como tabela (CSV)";
-"csv.footer" = "Todas as faturas do ano com valores e pagamentos. As faturas finais mostram só o resto após os adiantamentos; as anulações, em negativo. Abre no Excel ou Numbers.";
+"csv.footer" = "Todas as faturas enviadas do ano com valores e pagamentos, sem rascunhos. As faturas finais mostram só o resto após os adiantamentos; as anulações, em negativo. Abre no Excel ou Numbers.";
 "status.cancelled" = "anulada";
 "row.cancels" = "Anula %@";
 "pdf.title.storno" = "Nota de crédito";
@@ -622,3 +621,37 @@
 "customers.group.toBill" = "Ainda por faturar";
 "customers.group.others" = "Outros clientes";
 "tape.gap.until" = "até %@";
+
+/* Nachprüfung 28.12.: Skonto, 0 %, Leistungszeitraum, altes Datum, Sammel-Ausgabe */
+"note.zeroRated" = "Taxa de IVA 0 % nos termos do § 12 n.º 3 UStG (instalação fotovoltaica).";
+"note.servicePending" = "Adiantamento antes da execução: o serviço ainda não foi prestado.";
+"pdf.skonto" = "Para pagamento até %1$@, concedemos %2$@ %% de desconto (%3$@); o valor a pagar é então %4$@.";
+"pdf.service" = "Serviço";
+"pdf.servicePending" = "ainda não prestado";
+"pdf.servicePeriod" = "Período";
+"sum.noVat" = "Sem IVA (%1$@) sobre %2$@";
+"editor.servicePending" = "Serviço ainda não prestado";
+"editor.serviceDays" = "Vários dias";
+"editor.serviceStart" = "Serviço de";
+"editor.serviceEnd" = "Serviço até";
+"editor.skonto" = "Desconto de pronto pagamento";
+"editor.skonto.short" = "%1$@ %%, %2$d dias";
+"editor.skonto.percent" = "%@ %% de desconto";
+"editor.skonto.days" = "se pagar em %d dias";
+"editor.skonto.footer" = "Pagar menos por pagar depressa. Aparece como frase no PDF e legível na fatura eletrónica.";
+"check.skonto" = "O desconto corresponde ao vencimento";
+"check.skonto.fix" = "O desconto não pode terminar depois do vencimento";
+"send.skontoNote" = "O desconto está só na nota";
+"send.skontoNote.sub" = "Indique-o nos dados para que o PDF e a fatura eletrónica digam o mesmo";
+"send.oldDate.title" = "Usar a data de hoje?";
+"send.oldDate.today" = "Usar hoje";
+"send.oldDate.keep" = "Manter a data";
+"send.oldDate.message" = "Esta fatura tem a data %@. Com a data de hoje, o vencimento também avança.";
+"send.oldDate.offer" = "Este orçamento tem a data %@. Com a data de hoje, a validade também avança.";
+"send.mark.oldDate" = "A fatura tem a data %@.";
+"delete.lastNumber" = "O seu último número de fatura é %@. Anote-o: depois de apagar, a numeração recomeça em 001.";
+"archive.share" = "Guardar todas as faturas (%d)";
+"archive.footer" = "Um ficheiro ZIP com todas as faturas enviadas e anuladas: PDF e, se existir, a XRechnung. Sem rascunhos.";
+"archive.failed" = "Não foi possível criar o ficheiro. Verifique o espaço livre e tente novamente.";
+"offer.kept.title" = "Este orçamento mantém-se";
+"offer.kept.message" = "Já foi enviado um adiantamento deste orçamento: %@. Só com o orçamento a fatura final o deduz. Pode apagá-lo depois de anular o adiantamento.";

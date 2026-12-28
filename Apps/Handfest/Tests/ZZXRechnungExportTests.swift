@@ -11,7 +11,7 @@ final class ZZXRechnungExportTests: XCTestCase {
         for sample in samples {
             print("XRECHNUNG-EXPORT \(sample.name) \(Data(sample.xml.utf8).base64EncodedString())")
         }
-        XCTAssertEqual(samples.count, 17)
+        XCTAssertEqual(samples.count, 23)
     }
 
     /// Der Bauschritt legt seinen Beleg ins Testpaket. Fehlt er, lief die Prüfung nicht, und der Lauf wird rot.

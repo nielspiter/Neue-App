@@ -113,8 +113,8 @@ struct PhotoSuggestionView: View {
         if !analysis.trade.isEmpty {
             Text(analysis.trade).font(.app(.body)).foregroundStyle(Palette.muted).padding(.top, 2)
         }
-        // Ohne eingerichteten Dienst zeigt der Kern ein Beispiel; auf Bildschirmfotos genügt das Wort dafür.
-        if isDemo { small(T(ScreenshotSupport.shotImage == nil ? "photo.demo" : "paper.example")).padding(.top, 8) }
+        // Ein Beispiel gibt es nur auf Bildschirmfotos (`AppRecipe.demoResult`); es heißt dort auch so.
+        if isDemo { small(T("paper.example")).padding(.top, 8) }
         safety
         if items.isEmpty {
             Text(T("photo.none")).font(.app(.body)).foregroundStyle(Palette.ink).padding(.top, 20)
@@ -188,7 +188,8 @@ struct PhotoSuggestionView: View {
             Button(T("photo.retake"), action: onRetake).buttonStyle(InkPillStyle())
         } else {
             SumAndButton(title: T("photo.sum"), amount: items.reduce(0) { $0 + $1.item.netCents }.euro) {
-                Button(T("photo.add")) { onAdd(items.map(\.item)) }.buttonStyle(InkPillStyle())
+                // Ein Beispiel wird nie zur Rechnungsposition.
+                Button(T("photo.add")) { if isDemo { onClose() } else { onAdd(items.map(\.item)) } }.buttonStyle(InkPillStyle())
             }
         }
     }

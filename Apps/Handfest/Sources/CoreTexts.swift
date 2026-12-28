@@ -5,16 +5,17 @@ import PhotoCore
 /// und mit dem, was Metriva wirklich speichert. Der Kern spricht sonst mit „du“ und von „Analysen“.
 /// Die App reicht die Texte beim Start und bei jedem Sprachwechsel weiter, damit auch Abo, Datenschutz und Löschen folgen.
 enum CoreTexts {
-    static func texts(for language: String) -> [String: String] {
+    /// `lastNumber`: letzte vergebene Rechnungsnummer. Nach dem Löschen beginnt die Zählung neu, und das steht dann mit da.
+    static func texts(for language: String, lastNumber: String? = nil) -> [String: String] {
         var texts = table[language] ?? table["en"] ?? [:]
         // Sagt vor dem Löschen genau, was die App speichert.
-        texts["settings.delete.message"] = T("delete.message")
+        texts["settings.delete.message"] = T("delete.message") + (lastNumber.map { " " + T("delete.lastNumber", $0) } ?? "")
         return texts
     }
 
-    static func apply() {
+    static func apply(lastNumber: String? = nil) {
         let language = LanguageSettings.shared.effectiveCode
-        CoreText.apply(language: language, overrides: texts(for: language))
+        CoreText.apply(language: language, overrides: texts(for: language, lastNumber: lastNumber))
     }
 
     static let table: [String: [String: String]] = [

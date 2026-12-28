@@ -94,14 +94,18 @@ enum XRechnungCII {
         x.close()
 
         x.open("ram:ApplicableHeaderTradeDelivery")
-        if let service = doc.serviceDate {
+        // Ein Zeitraum steht weiter unten; ein Abschlag vor der Arbeit nennt keinen Tag, sondern sagt es in den Hinweisen.
+        if doc.servicePeriod == nil, let service = doc.serviceDate {
             x.open("ram:ActualDeliverySupplyChainEvent"); x.date("ram:OccurrenceDateTime", service); x.close()
         }
         x.close()
 
         x.open("ram:ApplicableHeaderTradeSettlement")
         x.leaf("ram:InvoiceCurrencyCode", "EUR")
-        if !company.iban.isEmpty {
+        if doc.cancelsNumber != nil {
+            // Beim Storno ist nichts zu überweisen: keine IBAN, nur die Pflichtangabe „Verrechnung unter Partnern“ (UNTDID 4461: 97).
+            x.open("ram:SpecifiedTradeSettlementPaymentMeans"); x.leaf("ram:TypeCode", "97"); x.close()
+        } else if !company.iban.isEmpty {
             x.open("ram:SpecifiedTradeSettlementPaymentMeans")
             x.leaf("ram:TypeCode", "58")
             x.open("ram:PayeePartyCreditorFinancialAccount"); x.leaf("ram:IBANID", FieldFormat.compact(company.iban)); x.close()
@@ -117,6 +121,12 @@ enum XRechnungCII {
             x.leaf("ram:RateApplicablePercent", part.rate.percentText)
             x.close()
         }
+        if let period = doc.servicePeriod {
+            x.open("ram:BillingSpecifiedPeriod")
+            x.date("ram:StartDateTime", period.start)
+            x.date("ram:EndDateTime", period.end)
+            x.close()
+        }
         for part in totals.breakdown where part.allowanceCents != 0 {
             x.open("ram:SpecifiedTradeAllowanceCharge")
             x.open("ram:ChargeIndicator"); x.leaf("udt:Indicator", "false"); x.close()
@@ -130,12 +140,8 @@ enum XRechnungCII {
             x.close()
         }
         x.open("ram:SpecifiedTradePaymentTerms")
-        if let due = doc.dueDate {
-            x.leaf("ram:Description", "Zahlbar ohne Abzug bis " + germanDate(due))
-            x.date("ram:DueDateDateTime", due)
-        } else {
-            x.leaf("ram:Description", "Zahlbar sofort ohne Abzug")
-        }
+        x.leaf("ram:Description", paymentTerms(doc))
+        if let due = doc.dueDate, doc.cancelsNumber == nil { x.date("ram:DueDateDateTime", due) }
         x.close()
         x.open("ram:SpecifiedTradeSettlementHeaderMonetarySummation")
         x.leaf("ram:LineTotalAmount", Money.xml(totals.lineNetCents))
@@ -159,9 +165,25 @@ enum XRechnungCII {
         return x.text
     }
 
+    /// Zahlungsbedingung (BT-20). Skonto steht in der Schreibweise der XRechnung (Regel BR-DE-18) in einer eigenen Zeile, darunter
+    /// dasselbe in Worten. Steht Skonto nur in der Notiz, heißt es nicht „ohne Abzug“, damit sich die Rechnung nicht widerspricht.
+    static func paymentTerms(_ doc: BillingDocument) -> String {
+        if let original = doc.cancelsNumber { return "Stornorechnung: hebt die Rechnung \(trimmed(original)) auf. Es ist nichts zu überweisen." }
+        let payable = doc.dueDate.map { "bis " + germanDate($0) } ?? "sofort"
+        if let skonto = doc.activeSkonto {
+            let due = doc.totals.dueCents, off = skonto.cents(of: due)
+            return "#SKONTO#TAGE=\(skonto.days)#PROZENT=\(skonto.percentXML)#\n"
+                + "Bei Zahlung bis \(germanDate(skonto.lastDay(from: doc.issueDate))) \(skonto.percentText) % Skonto (\(Money.germanText(off)) EUR), "
+                + "zu zahlen dann \(Money.germanText(due - off)) EUR. Sonst zahlbar \(payable)."
+        }
+        if doc.noteMentionsSkonto { return "Zahlbar " + payable }
+        return doc.dueDate == nil ? "Zahlbar sofort ohne Abzug" : "Zahlbar ohne Abzug " + payable
+    }
+
     /// Notiz des Nutzers und je abgezogenem Abschlag eine Zeile mit Nummer, Netto und Steuer (§ 14 Abs. 5 UStG).
     static func notes(_ doc: BillingDocument) -> [String] {
-        var result = ([trimmed(doc.note)] + doc.homeownerHintTexts).filter { !$0.isEmpty }
+        var result = ([trimmed(doc.note), doc.zeroRateText ?? ""] + doc.homeownerHintTexts).filter { !$0.isEmpty }
+        if doc.kind.isInvoice, doc.isServicePending { result.append(T("note.servicePending")) }
         guard let deductions = doc.deductions, !deductions.isEmpty else { return result }
         result += deductions.map { deduction in
             "Abzüglich Abschlagsrechnung \(deduction.number) vom \(germanDate(deduction.issueDate)): "
@@ -176,7 +198,8 @@ enum XRechnungCII {
         let tax = switch part.rate.category {
         case .standard: "USt. \(part.rate.percentText) % " + Money.germanText(part.taxCents) + " EUR"
         case .reverseCharge: "Steuerschuldnerschaft des Leistungsempfängers"
-        case .exempt, .zeroRated: "ohne USt."
+        case .zeroRated: "USt. 0 % 0,00 EUR"
+        case .exempt: "ohne USt."
         }
         return "netto " + Money.germanText(part.netCents) + " EUR, " + tax
     }

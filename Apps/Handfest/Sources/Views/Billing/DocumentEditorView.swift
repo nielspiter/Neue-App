@@ -27,6 +27,8 @@ struct DocumentEditorView: View {
     @State private var confirmCancel = false
     @State private var blockedByFinal: BillingDocument?
     @State private var partialTooMuch = false
+    /// Das Angebot bleibt, weil es einen gesendeten Abschlag gibt.
+    @State private var showKept = false
     /// Beim Öffnen von „Zahlungen“ gemerkt: War schon alles bezahlt?
     @State private var paidBefore: Bool?
 
@@ -178,6 +180,11 @@ struct DocumentEditorView: View {
         } footer: {
             bottomBar(value)
         }
+        .alert(T("offer.kept.title"), isPresented: $showKept) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("offer.kept.message", store.sentPartials(of: value).map(\.number).joined(separator: ", ")))
+        }
     }
 
     private func sheetActions(_ doc: Binding<BillingDocument>) -> DocumentForm.Actions {
@@ -313,6 +320,9 @@ struct DocumentEditorView: View {
             // Ausgestellte Rechnungen lassen sich nicht löschen, nur stornieren (Prüfbericht P4).
             if rights.delete {
                 Button(T("editor.delete"), systemImage: "trash", role: .destructive) { confirmDelete = true }
+            } else if !store.sentPartials(of: value).isEmpty {
+                // Statt eines fehlenden Knopfs der Grund: Ohne das Angebot zöge die Schlussrechnung den Abschlag nicht mehr ab.
+                Button(T("editor.delete"), systemImage: "trash") { showKept = true }
             }
         } label: {
             RoundIcon(symbol: "ellipsis").accessibilityLabel(T("editor.more"))
@@ -575,9 +585,7 @@ struct DocumentDetailsSheet: View {
                             .focused($focused, equals: .number)
                     }
                     DatePicker(T("editor.date"), selection: $doc.issueDate, displayedComponents: .date)
-                    if isInvoice {
-                        DatePicker(T("editor.serviceDate"), selection: dateBinding(\.serviceDate), displayedComponents: .date)
-                    }
+                    if isInvoice { serviceRows }
                     DatePicker(isInvoice ? T("editor.due") : T("editor.validUntil"), selection: dateBinding(\.dueDate), displayedComponents: .date)
                     TextField(T("editor.reference"), text: $doc.buyerReference)
                         .autocorrectionDisabled()
@@ -585,6 +593,7 @@ struct DocumentDetailsSheet: View {
                 } footer: {
                     Text(T("editor.reference.footer").keepsHyphen)
                 }
+                if isInvoice, doc.cancelsNumber == nil { skontoSection }
                 Section(T("editor.discount")) {
                     Stepper(value: Binding(get: { doc.discountBasisPoints / 100 },
                                            set: { doc.discountBasisPoints = $0 * 100 }), in: 0...50) {
@@ -594,7 +603,8 @@ struct DocumentDetailsSheet: View {
             }
             .onAppear {
                 // Die Felder zeigen immer ein Datum; fehlt es im Dokument, wird das gezeigte auch wirklich eingetragen.
-                if isInvoice, doc.serviceDate == nil { doc.serviceDate = doc.issueDate }
+                // Ein Abschlag vor der Arbeit hat keines, und das ist keine Lücke.
+                if isInvoice, doc.serviceDate == nil, !doc.isServicePending { doc.serviceDate = doc.issueDate }
                 if focus == .dueDate, doc.dueDate == nil { doc.dueDate = Calendar.current.date(byAdding: .day, value: 14, to: doc.issueDate) }
                 focused = focus
             }
@@ -605,6 +615,59 @@ struct DocumentDetailsSheet: View {
                     Button(T("common.done")) { dismiss() }
                 }
             }
+        }
+    }
+
+    // MARK: Leistung und Skonto
+
+    @ViewBuilder
+    private var serviceRows: some View {
+        if doc.kind == .partialInvoice {
+            Toggle(T("editor.servicePending"), isOn: Binding(get: { doc.isServicePending }, set: { setPending($0) }))
+                .toggleStyle(InkSwitchStyle())
+        }
+        if !doc.isServicePending {
+            DatePicker(doc.serviceEnd == nil ? T("editor.serviceDate") : T("editor.serviceStart"), selection: serviceStart, displayedComponents: .date)
+            Toggle(T("editor.serviceDays"), isOn: Binding(get: { doc.serviceEnd != nil }, set: { on in
+                doc.serviceEnd = on ? (doc.serviceDate ?? doc.issueDate) : nil
+            }))
+            .toggleStyle(InkSwitchStyle())
+            if doc.serviceEnd != nil {
+                DatePicker(T("editor.serviceEnd"), selection: dateBinding(\.serviceEnd), displayedComponents: .date)
+            }
+        }
+    }
+
+    private func setPending(_ on: Bool) {
+        doc.servicePending = on ? true : nil
+        doc.serviceDate = on ? nil : doc.issueDate
+        doc.serviceEnd = nil
+    }
+
+    /// Rückt der Beginn hinter das Ende, geht das Ende mit.
+    private var serviceStart: Binding<Date> {
+        Binding(get: { doc.serviceDate ?? .now }, set: { start in
+            doc.serviceDate = start
+            if let end = doc.serviceEnd, end < start { doc.serviceEnd = start }
+        })
+    }
+
+    private var skontoSection: some View {
+        Section {
+            Toggle(T("editor.skonto"), isOn: Binding(get: { doc.skonto != nil }, set: { on in
+                doc.skonto = on ? Skonto.suggested(for: doc) : nil
+            }))
+            .toggleStyle(InkSwitchStyle())
+            if let skonto = doc.skonto {
+                Stepper(value: Binding(get: { skonto.basisPoints }, set: { doc.skonto?.basisPoints = $0 }), in: 50...1_000, step: 50) {
+                    Text(T("editor.skonto.percent", skonto.percentText))
+                }
+                Stepper(value: Binding(get: { skonto.days }, set: { doc.skonto?.days = $0 }), in: 1...90) {
+                    Text(T("editor.skonto.days", skonto.days))
+                }
+            }
+        } footer: {
+            Text(doc.skontoText(money: DocumentPDF.euro, date: DocumentPDF.date) ?? T("editor.skonto.footer"))
         }
     }
 

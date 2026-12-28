@@ -14,6 +14,30 @@ struct LetterPDF {
     private static let right: CGFloat = 595 - 48
     private static let bottom: CGFloat = 842 - 96
     private static var width: CGFloat { right - left }
+    /// Hier beginnt auf Folgeseiten der Inhalt unter dem Tabellenkopf.
+    private static let tableTop: CGFloat = 64 + 17
+
+    /// Teilt einen Text, der nicht ganz passt, hinter dem letzten Wort, das noch passt. `breaksWords`: Passt nicht einmal das erste
+    /// Wort (auf einer leeren Seite), wird mitten darin getrennt; ein Zeichen geht immer, damit es weitergeht.
+    static func split(_ value: String, breaksWords: Bool, fits: (String) -> Bool) -> (head: String, tail: String) {
+        if fits(value) { return (value, "") }
+        func longest(_ ends: [String.Index]) -> String.Index? {
+            var low = 0, high = ends.count  // ends[..<low] passt, ends[high...] nicht
+            while low < high {
+                let middle = (low + high) / 2
+                if fits(String(value[..<ends[middle]])) { low = middle + 1 } else { high = middle }
+            }
+            return low == 0 ? nil : ends[low - 1]
+        }
+        let spaces = value.indices.filter { value[$0].isWhitespace && $0 != value.startIndex }
+        if let end = longest(spaces) {
+            return (String(value[..<end]), String(value[end...].drop(while: \.isWhitespace)))
+        }
+        guard breaksWords else { return ("", value) }
+        let characters = value.indices.dropFirst().map { $0 }
+        let end = longest(characters) ?? characters.first ?? value.endIndex
+        return (String(value[..<end]), String(value[end...]))
+    }
     private static let ink = UIColor(red: 0.063, green: 0.078, blue: 0.094, alpha: 1)
     private static let muted = UIColor(red: 0.36, green: 0.39, blue: 0.44, alpha: 1)
     private static let line = UIColor(red: 0.85, green: 0.87, blue: 0.89, alpha: 1)
@@ -65,6 +89,25 @@ struct LetterPDF {
             }
         }
 
+        /// Text, der über die Seite hinausliefe: Was noch passt, steht hier, der Rest auf den nächsten Seiten.
+        func flow(_ value: String, _ style: Style, width: CGFloat, header: (() -> Void)? = nil) {
+            var rest = value, isFresh = false
+            while !rest.isEmpty {
+                let room = Self.bottom - y
+                let parts = Self.split(rest, breaksWords: isFresh) { height($0, style, width: width) <= room }
+                if !parts.head.isEmpty {
+                    text(parts.head, style, x: Self.left, y: y, width: width)
+                    y += height(parts.head, style, width: width)
+                }
+                rest = parts.tail
+                isFresh = !rest.isEmpty
+                if isFresh {
+                    newPage()
+                    header?()
+                }
+            }
+        }
+
         newPage()
         y = letterhead()
         y = title(at: y)
@@ -81,13 +124,23 @@ struct LetterPDF {
             let nameHeight = height(item.title, name, width: columns[0].width)
             let detailHeight = detail.isEmpty ? 0 : height(detail, detailStyle, width: columns[0].width) + 2
             let rowHeight = nameHeight + detailHeight + 14
-            ensure(rowHeight, header: itemHeader)
-            text(item.title, name, x: columns[0].x, y: y + 7, width: columns[0].width)
-            if !detail.isEmpty { text(detail, detailStyle, x: columns[0].x, y: y + 9 + nameHeight, width: columns[0].width) }
+            // Höher als eine ganze Seite: Der Text läuft über die Seiten, Menge und Preis stehen an seinem Anfang.
+            let isTall = rowHeight > Self.bottom - Self.tableTop
+            ensure(isTall ? 80 : rowHeight, header: itemHeader)
             for (column, cell) in zip(columns.dropFirst(), cells) {
                 text(cell, Style(size: 10, alignment: .right), x: column.x, y: y + 7, width: column.width)
             }
-            y += rowHeight
+            if isTall {
+                y += 7
+                flow(item.title, name, width: columns[0].width, header: itemHeader)
+                y += 2
+                if !detail.isEmpty { flow(detail, detailStyle, width: columns[0].width, header: itemHeader) }
+                y += 7
+            } else {
+                text(item.title, name, x: columns[0].x, y: y + 7, width: columns[0].width)
+                if !detail.isEmpty { text(detail, detailStyle, x: columns[0].x, y: y + 9 + nameHeight, width: columns[0].width) }
+                y += rowHeight
+            }
             fill(Self.line, CGRect(x: Self.left, y: y, width: Self.width, height: 0.5))
         }
 
@@ -95,7 +148,7 @@ struct LetterPDF {
         let sums = DocumentSums(doc, money: DocumentPDF.euro)
         y += 14
         for row in sums.head {
-            ensure(18)
+            ensure(sumHeight(row))
             y = sumRow(row, at: y)
         }
         if !sums.deductions.isEmpty {
@@ -113,7 +166,7 @@ struct LetterPDF {
                         index == 0 ? deduction.number : "",
                         index == 0 ? DocumentPDF.date(deduction.issueDate) : "",
                         DocumentPDF.money(part.netCents),
-                        part.rate.category != .standard ? "–" : part.rate.percentText + " %",
+                        part.rate.shortText,
                         DocumentPDF.money(part.taxCents),
                         DocumentPDF.money(part.netCents + part.taxCents)
                     ]
@@ -127,20 +180,26 @@ struct LetterPDF {
             y += 12
         }
         for row in sums.rest {
-            ensure(18)
+            ensure(sumHeight(row))
             y = sumRow(row, at: y)
         }
         ensure(48)
         y = totalRow(sums.total, at: y + 4)
 
         // Notiz, Storno-Satz, Zahlung
-        for paragraph in ([DocumentPDF.stornoText(doc), doc.note].compactMap { $0 } + doc.hintTexts(DocumentPDF.euro)) {
+        for paragraph in ([DocumentPDF.stornoText(doc), doc.note].compactMap { $0 } + doc.addedTexts(money: DocumentPDF.euro, date: DocumentPDF.date)) {
             for block in paragraph.components(separatedBy: "\n") where !block.trimmingCharacters(in: .whitespaces).isEmpty {
                 let style = Style(size: 10)
                 let blockHeight = height(block, style, width: Self.width)
-                ensure(min(blockHeight, 300))
-                text(block, style, x: Self.left, y: y, width: Self.width)
-                y += blockHeight + 6
+                if blockHeight <= 300 {
+                    ensure(blockHeight)
+                    text(block, style, x: Self.left, y: y, width: Self.width)
+                    y += blockHeight
+                } else {
+                    ensure(60)
+                    flow(block, style, width: Self.width)
+                }
+                y += 6
             }
         }
         if doc.kind.isInvoice, doc.cancelsNumber == nil, doc.cancelledByNumber == nil, !company.iban.isEmpty, doc.totals.dueCents > 0 {
@@ -198,7 +257,13 @@ struct LetterPDF {
             (T("pdf.date"), DocumentPDF.date(doc.issueDate))
         ]
         if let original = doc.cancelsNumber { facts.append((T("pdf.cancels"), original)) }
-        if doc.kind.isInvoice, let service = doc.serviceDate { facts.append((T("pdf.serviceDate"), DocumentPDF.date(service))) }
+        if doc.kind.isInvoice {
+            if doc.isServicePending {
+                facts.append((T("pdf.service"), T("pdf.servicePending")))
+            } else if let service = doc.serviceText(DocumentPDF.date) {
+                facts.append((doc.servicePeriod == nil ? T("pdf.serviceDate") : T("pdf.servicePeriod"), service))
+            }
+        }
         if let due = doc.dueDate, doc.cancelsNumber == nil {
             facts.append((doc.kind.isInvoice ? T("pdf.due") : T("pdf.validUntil"), DocumentPDF.date(due)))
         }
@@ -245,7 +310,7 @@ struct LetterPDF {
         [
             DocumentPDF.quantity(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit),
             DocumentPDF.money(item.unitPriceCents),
-            item.tax.category != .standard ? (item.tax.category == .reverseCharge ? "§ 13b" : "–") : item.tax.percentText + " %",
+            item.tax.shortText,
             DocumentPDF.money(item.netCents)
         ]
     }
@@ -267,7 +332,11 @@ struct LetterPDF {
         let color = row.strong ? Self.ink : Self.muted
         text(row.title, Style(size: 10, weight: weight, color: color), x: Self.sumX, y: y, width: 160)
         text(DocumentPDF.euro(row.cents), Style(size: 10, weight: weight, alignment: .right), x: Self.sumX + 160, y: y, width: Self.right - Self.sumX - 160)
-        return y + max(18, height(row.title, Style(size: 10, weight: weight), width: 160) + 5)
+        return y + sumHeight(row)
+    }
+
+    private func sumHeight(_ row: DocumentSums.Row) -> CGFloat {
+        max(18, height(row.title, Style(size: 10, weight: row.strong ? .semibold : .regular), width: 160) + 5)
     }
 
     /// Die Summe: 1 pt schwarze Linie darüber, dann Titel und große Zahl.

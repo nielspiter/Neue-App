@@ -154,6 +154,7 @@ final class BillingTests: XCTestCase {
     func testCSVExportListsInvoicesOfYear() {
         var d = invoice(); d.customer.name = "Berg; Söhne"
         var other = invoice(); other.number = "RE-2025-001"; other.issueDate = date(2025, 3, 1)
+        d.sentAt = d.issueDate; other.sentAt = other.issueDate  // nur Gesendetes steht in der Tabelle
         let csv = CSVExport.invoices([d, other], year: 2026)
         let lines = csv.components(separatedBy: "\r\n").filter { !$0.isEmpty }
         XCTAssertEqual(lines.count, 2)                       // Kopfzeile + eine Rechnung

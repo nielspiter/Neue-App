@@ -177,7 +177,7 @@
 "check.number" = "Numero progressivo";
 "check.number.fix" = "Inserisca il numero nel documento; ogni numero una sola volta";
 "check.serviceDate" = "Data della prestazione";
-"check.serviceDate.fix" = "Scelga la data della prestazione nel documento";
+"check.serviceDate.fix" = "Scelga la data della prestazione nel documento; per più giorni la fine non può precedere l’inizio";
 "check.items" = "Voci verificate";
 "check.items.fix" = "Almeno una voce; accetti o elimini tutti i suggerimenti";
 "check.taxNote" = "Nota fiscale";
@@ -229,7 +229,6 @@
 "photo.add" = "Aggiungi";
 "photo.retake" = "Nuova foto";
 "photo.none" = "Nessun lavoro riconosciuto nella foto. Provi con un’altra foto.";
-"photo.demo" = "Risultato di esempio: l’analisi non è ancora configurata.";
 "paywall.headline" = "Fatture illimitate";
 "paywall.sub" = "Preventivi, fatture e fatture elettroniche per la Sua attività, direttamente dall’iPhone.";
 "paywall.b.docs" = "Preventivi e fatture";
@@ -367,7 +366,7 @@
 "csv.title" = "Per il commercialista";
 "csv.year" = "Anno";
 "csv.share" = "Condividi le fatture %@ come tabella (CSV)";
-"csv.footer" = "Tutte le fatture dell’anno con importi e pagamenti. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Si apre in Excel o Numbers.";
+"csv.footer" = "Tutte le fatture inviate dell’anno con importi e pagamenti, senza bozze. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Si apre in Excel o Numbers.";
 "status.cancelled" = "stornata";
 "row.cancels" = "Storno di %@";
 "pdf.title.storno" = "Nota di credito";
@@ -622,3 +621,37 @@
 "customers.group.toBill" = "Ancora da fatturare";
 "customers.group.others" = "Altri clienti";
 "tape.gap.until" = "al %@";
+
+/* Nachprüfung 28.12.: Skonto, 0 %, Leistungszeitraum, altes Datum, Sammel-Ausgabe */
+"note.zeroRated" = "Aliquota IVA 0 % ai sensi del § 12 c. 3 UStG (impianto fotovoltaico).";
+"note.servicePending" = "Acconto prima dell’esecuzione: la prestazione non è ancora stata eseguita.";
+"pdf.skonto" = "Per il pagamento entro il %1$@ concediamo uno sconto del %2$@ %% (%3$@); l’importo da pagare è allora %4$@.";
+"pdf.service" = "Prestazione";
+"pdf.servicePending" = "non ancora eseguita";
+"pdf.servicePeriod" = "Periodo";
+"sum.noVat" = "Senza IVA (%1$@) su %2$@";
+"editor.servicePending" = "Prestazione non ancora eseguita";
+"editor.serviceDays" = "Più giorni";
+"editor.serviceStart" = "Prestazione dal";
+"editor.serviceEnd" = "Prestazione al";
+"editor.skonto" = "Sconto cassa";
+"editor.skonto.short" = "%1$@ %%, %2$d giorni";
+"editor.skonto.percent" = "%@ %% di sconto";
+"editor.skonto.days" = "con pagamento entro %d giorni";
+"editor.skonto.footer" = "Pagare meno pagando presto. Compare come frase nel PDF e in forma leggibile nella fattura elettronica.";
+"check.skonto" = "Lo sconto cassa è coerente con la scadenza";
+"check.skonto.fix" = "Lo sconto non può terminare dopo la scadenza";
+"send.skontoNote" = "Lo sconto è solo nella nota";
+"send.skontoNote.sub" = "Lo inserisca nei dati: PDF e fattura elettronica indicheranno lo stesso sconto";
+"send.oldDate.title" = "Impostare la data di oggi?";
+"send.oldDate.today" = "Imposta oggi";
+"send.oldDate.keep" = "Mantieni la data";
+"send.oldDate.message" = "Questa fattura porta la data %@. Con la data di oggi si sposta anche la scadenza.";
+"send.oldDate.offer" = "Questo preventivo porta la data %@. Con la data di oggi si sposta anche la validità.";
+"send.mark.oldDate" = "La fattura porta la data %@.";
+"delete.lastNumber" = "Il Suo ultimo numero di fattura è %@. Lo annoti: dopo l’eliminazione la numerazione riparte da 001.";
+"archive.share" = "Salva tutte le fatture (%d)";
+"archive.footer" = "Un file ZIP con tutte le fatture inviate e stornate: PDF e, se presente, la XRechnung. Senza bozze.";
+"archive.failed" = "Impossibile creare il file. Controlli lo spazio libero e riprovi.";
+"offer.kept.title" = "Questo preventivo resta";
+"offer.kept.message" = "Per questo preventivo è già stato inviato un acconto: %@. Solo con il preventivo la fattura di saldo lo detrae. Potrà eliminarlo dopo lo storno dell’acconto.";

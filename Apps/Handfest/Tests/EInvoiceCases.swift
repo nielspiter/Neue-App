@@ -199,6 +199,41 @@ enum EInvoiceCases {
             s.save(d)
             result.append(sample("kunde-oesterreich", d.id, in: s))
         }
+        // 18 Skonto 2 % bei 10 Tagen, 19 Storno dazu
+        do {
+            let s = store()
+            var d = document(.invoice, in: s, items: simpleItems())
+            d.skonto = Skonto(basisPoints: 200, days: 10)
+            s.save(d)
+            result.append(sample("skonto", d.id, in: s))
+            s.markSent(d.id, date: date(2026, 12, 1))
+            result.append(sample("storno-skonto", s.cancel(d.id, date: date(2026, 12, 20))!.id, in: s))
+        }
+        // 20 Schlussrechnung nach einem Abschlag vor der Arbeit, mit 2,5 % Skonto auf den Rest; 21 Storno dieses Abschlags
+        do {
+            let s = store()
+            let offer = document(.offer, in: s, items: simpleItems())
+            let partial = s.partialInvoice(from: offer.id, basisPoints: 3_000, date: date(2026, 12, 2))!
+            s.markSent(partial.id, date: date(2026, 12, 2))
+            var final = s.convertToInvoice(offer.id, date: date(2026, 12, 16))!
+            final.skonto = Skonto(basisPoints: 250, days: 7)
+            s.save(final)
+            result.append(sample("schlussrechnung-skonto", final.id, in: s))
+            result.append(sample("storno-abschlag", s.cancel(partial.id, date: date(2026, 12, 17))!.id, in: s))
+        }
+        // 22 Nur 0 % (Photovoltaik), über mehrere Tage; 23 0 % mit Abschlag und 19 % gemischt
+        do {
+            let s = store()
+            var d = document(.invoice, in: s, items: simpleItems(tax: .zero))
+            d.serviceDate = date(2026, 11, 23)
+            d.serviceEnd = date(2026, 11, 27)
+            s.save(d)
+            result.append(sample("null-prozent-zeitraum", d.id, in: s))
+            let offer = document(.offer, in: s, items: simpleItems(tax: .zero) + simpleItems())
+            let partial = s.partialInvoice(from: offer.id, basisPoints: 3_000, date: date(2026, 12, 2))!
+            s.markSent(partial.id, date: date(2026, 12, 2))
+            result.append(sample("schlussrechnung-null-prozent", s.convertToInvoice(offer.id, date: date(2026, 12, 16))!.id, in: s))
+        }
         return result
     }
 
@@ -248,6 +283,14 @@ enum EInvoiceCases {
                               LineItem(title: "c", quantityMilli: 7_777, unitPriceCents: 1, tax: .reduced)]) { $0.discountBasisPoints = 700 }
         add("zu-viel-bezahlt", simpleItems()) { $0.payments = [Payment(date: date(2026, 12, 3), amountCents: 30_000)] }
         add("faellig-vor-datum", simpleItems()) { $0.dueDate = date(2026, 1, 1) }
+        add("skonto-krumm", items()) { $0.skonto = Skonto(basisPoints: 1, days: 1) }
+        add("skonto-null", simpleItems()) { $0.skonto = Skonto(basisPoints: 0, days: 10) }
+        add("skonto-nach-zahlungsziel", simpleItems()) { $0.skonto = Skonto(basisPoints: 200, days: 30) }
+        add("skonto-bei-gutschrift", [LineItem(title: "Gutschrift", unitPriceCents: -5_000)]) { $0.skonto = Skonto() }
+        add("skonto-in-der-notiz", simpleItems()) { $0.note = "2 % Skonto bei Zahlung innerhalb von 10 Tagen.\n#SKONTO#" }
+        add("zeitraum-rueckwaerts", simpleItems()) { $0.serviceEnd = date(2026, 11, 1) }
+        add("zeitraum-ein-tag", simpleItems()) { $0.serviceEnd = $0.serviceDate }
+        add("ohne-leistungsdatum", simpleItems()) { $0.serviceDate = nil }
         add("nummer-doppelt-mit-leerzeichen", simpleItems()) { $0.number = s.documents[0].number + " " }
         return result
     }

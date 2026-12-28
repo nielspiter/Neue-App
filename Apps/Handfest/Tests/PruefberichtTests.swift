@@ -352,8 +352,8 @@ final class PruefberichtTests: XCTestCase {
 
     func testEverySampleForTheOfficialCheckIsComplete() {
         let samples = Cases.all()
-        XCTAssertEqual(samples.count, 17)
-        XCTAssertEqual(Set(samples.map(\.name)).count, 17)
+        XCTAssertEqual(samples.count, 23)
+        XCTAssertEqual(Set(samples.map(\.name)).count, 23)
         for sample in samples {
             XCTAssertEqual(missing(sample.document, sample.company), [], sample.name)
             XCTAssertEqual(sample.document.totals.taxBasisCents + sample.document.totals.taxCents, sample.document.totals.grossCents, sample.name)
