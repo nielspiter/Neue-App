@@ -17,7 +17,7 @@
 ## Mittel
 | Nr. | Änderung | Test |
 | --- | --- | --- |
-| M1 | Neu `Notiz.swift`. Der Vermittler gibt die Notiz wörtlich zurück (`user_note`, nicht vom Modell), die KI meldet dazu `note_check`. Gerät und KI lesen getrennt und ergänzen sich nur. Allergie, Unverträglichkeit, Ernährung und Schwangerschaft gelten für diesen Besuch wie das Profil: Warnung oben und am Knopf, Aussortieren, Frage auf der Karte, auch im Verlauf. Die Rückfrage der KI bleibt auch bei leerem Profil. Nicht sicher verstanden: „erst fragen“, Notiz im Wortlaut auf der Bestellkarte. Knopf „Ins Profil übernehmen“, nie still. | `NotizTests`: 37 Notizen mit Einschränkung, 8 mit Schwangerschaft, 30 Verneinungen und Wünsche, 10 unklare; der Fall der Prüfung (leeres Profil, `tree_nuts`, Pesto) |
+| M1 | Neu `Notiz.swift`. Der Vermittler gibt die Notiz wörtlich zurück (`user_note`, nicht vom Modell), die KI meldet dazu `note_check`. Gerät und KI lesen getrennt und ergänzen sich nur. Allergie, Unverträglichkeit, Ernährung und Schwangerschaft gelten für diesen Besuch wie das Profil: Warnung oben und am Knopf, Aussortieren, Frage auf der Karte, auch im Verlauf. Die Rückfrage der KI bleibt auch bei leerem Profil. Nicht sicher verstanden: „erst fragen“, Notiz im Wortlaut auf der Bestellkarte. Knopf „Ins Profil übernehmen“, nie still. | `NotizTests`: 37 Notizen mit Einschränkung, 8 mit Schwangerschaft, 36 Verneinungen und Wünsche, 9 unklare; der Fall der Prüfung (leeres Profil, `tree_nuts`, Pesto) |
 | M2 | Eine Regel, `DinerProfile.mustAsk`: gefunden = raus, nicht gefunden = „erst fragen“, für alle 15 Einschränkungen, selbst Getipptes und Schwangerschaft. „Passt“ steht auch in den Zeilen und Gruppen nie allein. Kein Schwein: eigener Hinweis und feste Frage in acht Sprachen, die sechs Gerichte ergänzt. | `testOneRuleForEveryRestriction` (alle x bekannt/unbekannt, Karte italienisch und türkisch), `testPorkQuestionInEveryLanguage` |
 
 ## Klein
@@ -32,7 +32,7 @@
 
 ## Ehrliche Zahlen zur Notiz
 - Beim ersten Lauf der eigenen Liste wurden 2 von 34 nicht erkannt („intollerante“, „notenallergie“); sie fielen auf „erst fragen“. „soy celíaco“ meldete zusätzlich Soja. Behoben.
-- Danach 57 weitere Notizen durchgesehen: keine mit Allergie oder Verbot blieb still. Die Listen stammen vom Bauer, also nicht unabhängig.
+- Danach 60 weitere Notizen durchgesehen: keine mit Allergie oder Verbot blieb still. Die Listen stammen vom Bauer, also nicht unabhängig.
 - Wie gut die KI `note_check` füllt, ist **nicht gemessen** (kein echter Aufruf). Kosten je Karte steigen leicht, ebenfalls nicht gemessen.
 
 ## Entscheidungen
