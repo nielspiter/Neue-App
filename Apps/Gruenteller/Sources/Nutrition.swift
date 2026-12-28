@@ -140,7 +140,8 @@ enum SupplementCover {
 
     static func isWeekly(_ supplement: Supplement, targets: NutrientTargets) -> Bool { supplement == .b12 && targets.b12Weekly }
 
-    /// `weekly`: Art der Dosis, die beim Abhaken galt. Nur ganz alte Haken haben keine Angabe, für sie gilt die Einstellung.
+    /// `weekly`: Art der Dosis, die beim Abhaken galt. Ohne Angabe gilt die Einstellung; gespeicherte Haken
+    /// nennen sie immer (`SupplementLog.taken`).
     static func covers(dose: Date, supplement: Supplement, weekly: Bool? = nil, day: Date, targets: NutrientTargets,
                        calendar: Calendar = .current) -> Bool {
         let isWeekly = supplement == .b12 && (weekly ?? targets.b12Weekly)
@@ -152,6 +153,13 @@ enum SupplementCover {
 
     static func covers(_ taken: WeekStatus.SupplementTaken, day: Date, targets: NutrientTargets, calendar: Calendar = .current) -> Bool {
         covers(dose: taken.date, supplement: taken.supplement, weekly: taken.weekly, day: day, targets: targets, calendar: calendar)
+    }
+
+    /// „Sonntag, 22. November“, in derselben Zeitzone geschrieben, in der die Tage gezählt sind.
+    static func dayText(_ date: Date, calendar: Calendar = .current) -> String {
+        var style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
     }
 
     /// Letzter Tag, an dem eine Wochendosis noch gilt.
@@ -207,12 +215,11 @@ enum DoseStory: Equatable, Sendable {
         return .ticked(times: doses.filter { !isWeekly($0) }.count)
     }
 
-    var text: String {
+    func text(calendar: Calendar = .current) -> String {
         switch self {
         case .ticked(let times): return T(times == 1 ? "field.ticked.once" : "field.ticked", times)
         case .weekly(let taken, let until):
-            let style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
-            return T("field.ticked.weekly", taken.formatted(style), until.formatted(style))
+            return T("field.ticked.weekly", SupplementCover.dayText(taken, calendar: calendar), SupplementCover.dayText(until, calendar: calendar))
         }
     }
 }
@@ -222,6 +229,12 @@ enum CatchUp {
     /// Gestern zuerst, sechs Tage zurück.
     static func days(before now: Date, calendar: Calendar = .current) -> [Date] {
         (1...6).compactMap { calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now)) }
+    }
+
+    /// Nachgetragen wird die Dosis, die jetzt eingestellt ist. Bei B12 sagt die Überschrift, welche das ist.
+    static func titleKey(_ supplement: Supplement, targets: NutrientTargets) -> String {
+        guard supplement == .b12 else { return "detail.catchUp" }
+        return SupplementCover.isWeekly(supplement, targets: targets) ? "detail.catchUp.weekly" : "detail.catchUp.daily"
     }
 
     /// Mittags eingetragen bleibt der Tag auch nach einem Wechsel der Zeitzone meist derselbe.

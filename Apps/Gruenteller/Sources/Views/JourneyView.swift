@@ -153,7 +153,7 @@ struct JourneyView: View {
                 .padding(.top, limit == .max ? 24 : 18)
                 .id(entry.id == days.first?.id ? "plates" : entry.day.formatted(.iso8601))
             ForEach(rows) { plate in
-                NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate) }
+                NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate, day: WeekPlate.day(plate.date, without: plate.id, plates: entry.plates, logs: logs, targets: targets)) }
                     .buttonStyle(.plain)
                 if plate.id != rows.last?.id { Rule() }
             }

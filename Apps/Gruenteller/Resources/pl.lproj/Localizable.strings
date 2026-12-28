@@ -535,3 +535,11 @@
 "quick.almondfortified.p" = "1 szklanka (200 ml)";
 "field.ticked.weekly" = "odhaczone przez ciebie: %@, liczy się do: %@";
 "supp.weekly.again" = "Przyjęta ponownie";
+"quick.b12plain" = "Napój roślinny z B12";
+"quick.b12plain.p" = "1 szklanka (200 ml)";
+"quick.oatb12" = "Napój owsiany z B12";
+"quick.oatb12.p" = "1 szklanka (200 ml)";
+"quick.almondb12" = "Napój migdałowy z B12";
+"quick.almondb12.p" = "1 szklanka (200 ml)";
+"detail.catchUp.weekly" = "Odhacz wcześniejszą dawkę tygodniową";
+"detail.catchUp.daily" = "Odhacz wcześniejsze tabletki dzienne";

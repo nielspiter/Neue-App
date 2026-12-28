@@ -28,6 +28,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
   Kalendertage ab der Einnahme (`SupplementCover`), nicht bis Sonntag. Vergessene Haken der letzten sechs Tage lassen sich im
   Nährstoffblatt nachtragen. Ein Tag nur mit Haken ist kein Esstag.
   Jeder Haken merkt sich, ob er eine Tages- oder Wochen-Dosis war (`SupplementLog.weekly`); Umschalten ändert frühere Haken nicht.
+  Haken aus alten Fassungen ohne Angabe zählen nur an ihrem Tag.
   Läuft eine Wochen-Dosis noch, trägt „Neu genommen“ die nächste ein, ohne die alte zu löschen.
 - **B12 aus einem Foto zählt nie allein:** erst nach „Steht B12 auf der Packung?“ oder mit abgehaktem Präparat.
 - **Algen und viel Jod:** Das Jod-Feld heißt dann „unklar“, dazu ein ruhiger Hinweis. Grenze 500 µg am Tag; Eisen-Hinweis über 40 mg.

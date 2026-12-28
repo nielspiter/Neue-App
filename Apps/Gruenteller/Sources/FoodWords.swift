@@ -128,12 +128,12 @@ enum FoodWords {
 }
 
 /// Liest, was neben einem Drink an Zusätzen steht: „Hafermilch mit Calcium und B12“, „calcium-fortified soy milk“.
-struct DrinkExtras {
-    /// Drink → derselbe mit Calcium, mit Calcium und B12.
-    static let upgrades: [String: (calcium: String, full: String)] = [
-        "soydrink": ("calciumplain", "calciumdrink"), "calciumplain": ("calciumplain", "calciumdrink"),
-        "oatdrink": ("oatcalcium", "oatfortified"), "oatcalcium": ("oatcalcium", "oatfortified"),
-        "almonddrink": ("almondcalcium", "almondfortified"), "almondcalcium": ("almondcalcium", "almondfortified")
+struct DrinkExtras: Sendable {
+    /// Je Drink derselbe mit Calcium, mit B12 und mit beidem.
+    private static let families = [
+        (plain: "soydrink", calcium: "calciumplain", b12: "b12plain", full: "calciumdrink"),
+        (plain: "oatdrink", calcium: "oatcalcium", b12: "oatb12", full: "oatfortified"),
+        (plain: "almonddrink", calcium: "almondcalcium", b12: "almondb12", full: "almondfortified")
     ]
 
     private let enriched: [String]
@@ -143,7 +143,11 @@ struct DrinkExtras {
     private let vitamins = Self.words(FoodLexicon.vitamins)
     private let pills = Self.words(FoodLexicon.pills)
 
-    init(_ codes: [String]) {
+    /// Einmal je Sprache gebaut, nicht bei jedem getippten Buchstaben.
+    private static let known = Dictionary(uniqueKeysWithValues: FoodLexicon.languages.map { ($0, DrinkExtras(FoodWords.languages($0))) })
+    static func of(_ language: String) -> DrinkExtras { known[language] ?? DrinkExtras(FoodWords.languages(language)) }
+
+    private init(_ codes: [String]) {
         enriched = codes.flatMap { Self.words(FoodLexicon.enriched[$0] ?? "") }
         joins = codes.flatMap { Self.words((FoodLexicon.joins[$0] ?? "") + " " + (FoodLexicon.links[$0] ?? "")) }
         ands = codes.flatMap { Self.words(FoodLexicon.ands[$0] ?? "") }
@@ -164,15 +168,17 @@ struct DrinkExtras {
     }
 
     func read(_ food: String, at range: Range<Int>, in tokens: [FoodWords.Token], used: Set<Int>) -> (food: String, words: Set<Int>) {
-        guard let upgrade = Self.upgrades[food] else { return (food, []) }
-        var hasCalcium = false
-        var hasB12 = false
+        guard let family = Self.families.first(where: { [$0.plain, $0.calcium, $0.b12].contains(food) }) else { return (food, []) }
+        var hasCalcium = food == family.calcium
+        var hasB12 = food == family.b12
+        // „Angereichert“ allein heißt mit Calcium. Nennt der Satz den Zusatz, zählt nur der genannte.
+        var isEnriched = false
         var words: Set<Int> = []
 
         // Davor, ohne Lücke: „angereicherte Hafermilch“, „Calcium-Sojadrink“.
         var before = range.lowerBound - 1
         while before >= 0, !tokens[before + 1].afterBreak, !used.contains(before), fits(enriched, tokens[before]) || fits(calcium, tokens[before]) {
-            hasCalcium = true
+            if fits(enriched, tokens[before]) { isEnriched = true } else { hasCalcium = true }
             words.insert(before)
             before -= 1
         }
@@ -180,7 +186,7 @@ struct DrinkExtras {
         // Dahinter: höchstens Bindewörter bis zum nächsten Zusatz. Ein „und“ zählt erst nach dem ersten Zusatz.
         var index = range.upperBound
         var pending: Set<Int> = []
-        var hasAny = false
+        var hasAny = hasCalcium || hasB12
         while index < tokens.count, !tokens[index].afterBreak, !used.contains(index) {
             let token = tokens[index]
             let size = b12(at: index, in: tokens)
@@ -196,7 +202,7 @@ struct DrinkExtras {
                 continue
             }
             if fits(enriched, token) {
-                hasCalcium = true
+                isEnriched = true
                 hasAny = true
                 words.insert(index)
             } else if fits(joins, token) || fits(vitamins, token) || (hasAny && fits(ands, token)) {
@@ -206,8 +212,8 @@ struct DrinkExtras {
             }
             index += 1
         }
-        if hasB12 { return (upgrade.full, words) }
-        return hasCalcium ? (upgrade.calcium, words) : (food, [])
+        if hasB12 { return (hasCalcium ? family.full : family.b12, words) }
+        return hasCalcium || isEnriched ? (family.calcium, words) : (food, [])
     }
 }
 
@@ -243,7 +249,7 @@ extension QuickFoods {
         }
         var open = used
 
-        let drinkExtras = DrinkExtras(codes)
+        let drinkExtras = DrinkExtras.of(language)
         // Längere Treffer zuerst: „Hafermilch“ vor „Hafer“, „Süßkartoffel“ vor „Kartoffel“.
         for (food, pattern) in FoodLexicon.sorted(codes) {
             while let range = FoodWords.find(pattern, in: tokens, used: used) {

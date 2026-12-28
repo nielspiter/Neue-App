@@ -94,8 +94,6 @@ struct RootView: View {
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, targetsStore: targetsStore, badges: badges)
-            logs.stampOld(targets: targetsStore.current)
-            try? context.save()
             if let start = ScreenshotSupport.startTab { tab = start }
         }
     }

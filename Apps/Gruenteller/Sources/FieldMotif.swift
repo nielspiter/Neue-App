@@ -87,7 +87,7 @@ enum FieldMotif: Equatable, Sendable {
     private static func shortName(_ food: QuickFood) -> String {
         switch food.id {
         case "calciumdrink", "calciumplain", "soydrink", "oatdrink", "almonddrink", "oatcalcium", "oatfortified", "almondcalcium",
-             "almondfortified":
+             "almondfortified", "b12plain", "oatb12", "almondb12":
             return T("field.name.drink")
         case "soyyogurt": return T("field.name.yogurt")
         case "yeastflakes", "yeastplain": return T("field.name.yeast")

@@ -536,3 +536,11 @@
 "quick.almondfortified.p" = "1 Glas (200 ml)";
 "field.ticked.weekly" = "von dir abgehakt am %@, gilt bis %@";
 "supp.weekly.again" = "Neu genommen";
+"quick.b12plain" = "Pflanzendrink mit B12";
+"quick.b12plain.p" = "1 Glas (200 ml)";
+"quick.oatb12" = "Haferdrink mit B12";
+"quick.oatb12.p" = "1 Glas (200 ml)";
+"quick.almondb12" = "Mandeldrink mit B12";
+"quick.almondb12.p" = "1 Glas (200 ml)";
+"detail.catchUp.weekly" = "Wochendosis nachtragen";
+"detail.catchUp.daily" = "Tages-Tablette nachtragen";

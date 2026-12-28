@@ -218,7 +218,7 @@ struct WeekView: View {
     /// Bei der Wochendosis: bis zu welchem Tag sie noch gilt.
     private func lasts(_ state: SupplementRowState) -> String {
         guard let dose = state.weeklyDose else { return "" }
-        return T("supp.weekly.until", SupplementCover.lastDay(of: dose).formatted(.dateTime.weekday(.wide).day().month(.wide)))
+        return T("supp.weekly.until", SupplementCover.dayText(SupplementCover.lastDay(of: dose)))
     }
 
     private func toggle(_ supplement: Supplement) {
@@ -264,7 +264,7 @@ struct WeekView: View {
             .modifier(todayPlates.isEmpty ? WholeLine(limit: nil) : line)
             .padding(.top, 24)
             ForEach(todayPlates) { plate in
-                NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate) }
+                NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate, day: WeekPlate.day(plate.date, without: plate.id, plates: todayPlates, logs: logs, targets: targets)) }
                     .buttonStyle(.plain)
                     .modifier(line)
                     .contextMenu {
@@ -454,7 +454,7 @@ struct NutrientDetailSheet: View {
     @ViewBuilder
     private var catchUp: some View {
         if let supplement {
-            PartTitle(T("detail.catchUp")).padding(.top, 26)
+            PartTitle(T(CatchUp.titleKey(supplement, targets: targetsStore.current))).padding(.top, 26)
             ForEach(CatchUp.days(before: clock.now), id: \.self) { day in
                 let done = logs.contains { $0.supplement == supplement && Calendar.current.isDate($0.date, inSameDayAs: day) }
                 Button { toggle(supplement, on: day) } label: {

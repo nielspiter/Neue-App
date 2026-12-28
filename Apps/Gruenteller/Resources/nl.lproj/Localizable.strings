@@ -535,3 +535,11 @@
 "quick.almondfortified.p" = "1 glas (200 ml)";
 "field.ticked.weekly" = "door jou afgevinkt op %@, geldt tot en met %@";
 "supp.weekly.again" = "Opnieuw genomen";
+"quick.b12plain" = "Plantaardige drink met B12";
+"quick.b12plain.p" = "1 glas (200 ml)";
+"quick.oatb12" = "Haverdrink met B12";
+"quick.oatb12.p" = "1 glas (200 ml)";
+"quick.almondb12" = "Amandeldrink met B12";
+"quick.almondb12.p" = "1 glas (200 ml)";
+"detail.catchUp.weekly" = "Eerdere weekdosis afvinken";
+"detail.catchUp.daily" = "Eerdere dagtabletten afvinken";

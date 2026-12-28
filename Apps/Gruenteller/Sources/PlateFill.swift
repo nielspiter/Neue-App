@@ -263,8 +263,8 @@ enum PlateStory {
     }
 
     /// Kurze Zeile unter einem Teller: der stärkste Nährstoff in Worten.
-    static func strongest(_ amounts: NutrientAmounts, seaweed: Bool = false, targets: NutrientTargets) -> String? {
-        let known = Nutrient.allCases.filter { $0 != .iodine || !SafetyLimit.isIodineUnclear(amounts.iodine, seaweed: seaweed) }
+    static func strongest(_ amounts: NutrientAmounts, seaweed: Bool = false, day: DayCover = .none, targets: NutrientTargets) -> String? {
+        let known = Nutrient.allCases.filter { day.level($0, amounts: amounts, seaweed: seaweed, targets: targets) != .unclear }
         let ranked = known.map { ($0, amounts[$0] / max(targets.daily[$0], 0.0001)) }
         guard let top = ranked.max(by: { $0.1 < $1.1 }) else { return nil }
         let level = NutrientInsight.level(for: top.1)

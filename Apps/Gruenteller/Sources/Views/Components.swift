@@ -172,7 +172,7 @@ struct FieldStoryRow: View {
                 RowText(title: plate.name, detail: detail(plate, times: times))
             case .supplement(let supplement, let doses):
                 CheckDot(on: true).frame(width: 52)
-                RowText(title: supplement.title, detail: doses.text)
+                RowText(title: supplement.title, detail: doses.text())
             }
             Spacer(minLength: 0)
         }
@@ -277,10 +277,12 @@ struct PlateRow: View {
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(\.dynamicTypeSize) private var typeSize
     let plate: Plate
+    /// Übrige Mahlzeiten und Haken des Tages.
+    let day: DayCover
 
     private var detail: String {
         let time = plate.date.formatted(date: .omitted, time: .shortened)
-        let parts = [time, PlateStory.strongest(plate.amounts, seaweed: plate.seaweed, targets: targetsStore.current),
+        let parts = [time, PlateStory.strongest(plate.amounts, seaweed: plate.seaweed, day: day, targets: targetsStore.current),
                      plate.confidence == "low" ? T("row.uncertain") : nil]
         return parts.compactMap { $0 }.joined(separator: ", ")
     }

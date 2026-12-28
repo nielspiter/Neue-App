@@ -356,14 +356,64 @@ final class CareTests: XCTestCase {
         XCTAssertFalse(SupplementLog(date: monday, supplement: .iodine, targets: weekly).weekly ?? true)
     }
 
-    /// Haken aus früheren Fassungen bekommen die Dosis, die beim ersten Start eingestellt ist, genau einmal.
-    func testOldTicksAreStampedOnce() {
-        let old = SupplementLog(date: date(2026, 11, 23), supplement: .b12, targets: daily)
+    /// P1: Haken aus früheren Fassungen kennen ihre Dosis nicht. Sie decken nur ihren Tag, auch wenn jetzt die Wochendosis eingestellt ist.
+    func testOldTicksCoverOnlyTheirDay() {
+        let old = SupplementLog(date: date(2026, 11, 23), supplement: .b12, targets: weekly)
         old.weekly = nil
-        [old].stampOld(targets: weekly)
-        XCTAssertEqual(old.weekly, true)
-        [old].stampOld(targets: daily)
-        XCTAssertEqual(old.weekly, true)
+        for targets in [daily, weekly] {
+            func covered(_ day: Int) -> Set<Nutrient> {
+                DayCover.on(date(2026, 11, day), entries: [], supplements: [old].taken, targets: targets, calendar: calendar).covered
+            }
+            XCTAssertEqual(covered(23), [.b12])
+            for day in 24...29 { XCTAssertEqual(covered(day), [], "Tag \(day)") }
+            // Eine Tages-Tablette, sieben Tage gegessen: ein Siebtel, nicht „gut“.
+            let entries = (23...29).map { meal(date(2026, 11, $0)) }
+            let week = WeekStatus.compute(entries: entries, supplements: [old].taken, targets: targets, weekOf: date(2026, 11, 25),
+                                          calendar: calendar, now: date(2026, 11, 30))
+            XCTAssertEqual(week.coverage(for: .b12)?.ratio ?? 1, 1.0 / 7, accuracy: 0.001)
+            XCTAssertEqual(week.coverage(for: .b12)?.light, .red)
+        }
+    }
+
+    /// Beim Nachtragen sagt die Überschrift, welche B12-Dosis eingetragen wird.
+    func testCatchUpNamesTheDose() throws {
+        XCTAssertEqual(CatchUp.titleKey(.b12, targets: weekly), "detail.catchUp.weekly")
+        XCTAssertEqual(CatchUp.titleKey(.b12, targets: daily), "detail.catchUp.daily")
+        XCTAssertEqual(CatchUp.titleKey(.iodine, targets: weekly), "detail.catchUp")
+        for language in LanguageTests.all {
+            XCTAssertNotEqual(try LanguageTests.text("detail.catchUp.weekly", language), try LanguageTests.text("detail.catchUp.daily", language))
+        }
+    }
+
+    /// Sonntag genommen gilt sieben Kalendertage bis Samstag, und genau diesen Tag schreibt die App, in jeder Zeitzone.
+    func testWeeklyDoseEndsAndReadsOnTheSameDayEverywhere() throws {
+        for name in ["Europe/Berlin", "America/Los_Angeles", "UTC", "Asia/Tokyo", "Pacific/Auckland", "Pacific/Honolulu"] {
+            var local = calendar
+            local.timeZone = try XCTUnwrap(TimeZone(identifier: name))
+            for hour in [0, 9, 23] {
+                let sunday = try XCTUnwrap(local.date(from: DateComponents(year: 2026, month: 11, day: 22, hour: hour, minute: 30)))
+                let dose = WeekStatus.SupplementTaken(date: sunday, supplement: .b12, weekly: true)
+                let lasting = (0..<10).filter {
+                    SupplementCover.covers(dose, day: local.date(byAdding: .day, value: $0, to: sunday)!, targets: daily, calendar: local)
+                }
+                XCTAssertEqual(lasting, Array(0..<7), name)
+                let until = SupplementCover.lastDay(of: sunday, calendar: local)
+                XCTAssertEqual(local.dateComponents([.month, .day, .weekday], from: until), DateComponents(month: 11, day: 28, weekday: 7), name)
+                let text = try XCTUnwrap(DoseStory.of([dose], targets: daily, calendar: local)).text(calendar: local)
+                XCTAssertTrue(text.contains("22") && text.contains("28"), "\(name): \(text)")
+            }
+        }
+    }
+
+    /// P2: Am Tag mit Algen nennt die Zeile eines anderen Tellers Jod nicht als stärksten Nährstoff.
+    func testPlateRowFollowsTheDay() {
+        let salty = NutrientAmounts(protein: 2, iodine: 60)
+        XCTAssertEqual(PlateStory.strongest(salty, targets: .fallback), T("row.much", Nutrient.iodine.inSentence))
+        let day = DayCover.on(date(2026, 11, 24), entries: [meal(date(2026, 11, 24, 13), seaweed: true)], supplements: [], targets: .fallback,
+                              calendar: calendar)
+        XCTAssertNil(PlateStory.strongest(salty, day: day, targets: .fallback))
+        XCTAssertEqual(PlateStory.strongest(NutrientAmounts(protein: 40, iodine: 60), day: day, targets: .fallback),
+                       T("row.much", Nutrient.protein.inSentence))
     }
 
     /// Sonntag genommen, Mittwoch darauf angesehen: Das Blatt nennt Tag und Ende statt „1-mal diese Woche“.
@@ -372,9 +422,10 @@ final class CareTests: XCTestCase {
         let dose = WeekStatus.SupplementTaken(date: sunday, supplement: .b12, weekly: true)
         let story = try XCTUnwrap(DoseStory.of([dose], targets: daily, calendar: calendar))
         XCTAssertEqual(story, .weekly(taken: sunday, until: date(2026, 11, 28, 0)))
-        XCTAssertNotEqual(story.text, T("field.ticked.once", 1))
-        XCTAssertTrue(story.text.contains("22"), story.text)
-        XCTAssertTrue(story.text.contains("28"), story.text)
+        let text = story.text(calendar: calendar)
+        XCTAssertNotEqual(text, T("field.ticked.once", 1))
+        XCTAssertTrue(text.contains("22"), text)
+        XCTAssertTrue(text.contains("28"), text)
         let tablets = [23, 24].map { WeekStatus.SupplementTaken(date: date(2026, 11, $0), supplement: .b12, weekly: false) }
         XCTAssertEqual(DoseStory.of(tablets, targets: weekly, calendar: calendar), .ticked(times: 2))
         XCTAssertEqual(DoseStory.of([dose] + tablets, targets: weekly, calendar: calendar), .ticked(times: 2))

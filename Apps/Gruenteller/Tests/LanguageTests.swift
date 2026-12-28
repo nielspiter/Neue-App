@@ -107,18 +107,25 @@ final class LanguageTests: XCTestCase {
             "pl": ["mleko owsiane z wapniem i B12", "mleko sojowe z wapniem", "mleko migdałowe z witaminą B12"]
         ]
         for language in Self.all {
-            for (sentence, id) in zip(sentences[language] ?? [], ["oatfortified", "calciumplain", "almondfortified"]) {
+            for (sentence, id) in zip(sentences[language] ?? [], ["oatfortified", "calciumplain", "almondb12"]) {
                 let reading = QuickFoods.read(sentence, language: language)
                 XCTAssertEqual(reading.foods.map(\.id), [id], "\(language): \(sentence)")
                 XCTAssertTrue(reading.unknown.isEmpty && reading.animals.isEmpty, "\(language): \(sentence) \(reading)")
             }
         }
         let more: [(String, String, [String], [String])] = [
-            ("soy milk with B12", "en", ["calciumdrink"], []), ("fortified oat milk", "en", ["oatcalcium"], []),
+            ("soy milk with B12", "en", ["b12plain"], []), ("fortified oat milk", "en", ["oatcalcium"], []),
             ("calcium-fortified soy milk", "en", ["calciumplain"], []), ("Hafermilch mit B-12 und Calcium", "de", ["oatfortified"], []),
             ("Pflanzendrink mit Calcium, Vitamin D und B12", "de", ["calciumplain"], ["B12"]),
             ("Sojadrink und Hafermilch mit Calcium", "de", ["soydrink", "oatcalcium"], []),
             ("Hafermilch mit Calcium und Banane", "de", ["oatcalcium", "banana"], []),
+            // P5: Nur B12 genannt, nur B12 gerechnet.
+            ("Hafermilch mit B12", "de", ["oatb12"], []), ("Pflanzendrink mit B12", "de", ["b12plain"], []),
+            ("Pflanzendrink mit B12 und Calcium", "de", ["calciumdrink"], []), ("lait de soja enrichi en B12", "fr", ["b12plain"], []),
+            // P3, P4: Tofu, Tablette und Spray sind nicht der Drink.
+            ("Hafermilch mit Calciumtofu", "de", ["oatdrink"], ["Calciumtofu"]),
+            ("Hafermilch mit Calciumtablette", "de", ["oatdrink"], ["Calciumtablette"]),
+            ("Hafermilch mit B12-Spray", "de", ["oatdrink"], ["B12", "Spray"]), ("oat milk with B12 spray", "en", ["oatdrink"], ["B12", "spray"]),
             // Nicht der Drink: wird genannt, nicht gerechnet.
             ("Hafermilch und B12-Tablette", "de", ["oatdrink"], ["B12", "Tablette"]),
             ("Hafermilch, Calcium", "de", ["oatdrink"], ["Calcium"]), ("Tofu mit Calcium", "de", ["tofu"], ["Calcium"]),
@@ -128,6 +135,10 @@ final class LanguageTests: XCTestCase {
             let reading = QuickFoods.read(sentence, language: language)
             XCTAssertEqual(reading.foods.map(\.id), foods, sentence)
             XCTAssertEqual(reading.unknown, unknown, sentence)
+        }
+        for (plain, rich) in [("soydrink", "b12plain"), ("oatdrink", "oatb12"), ("almonddrink", "almondb12")] {
+            XCTAssertEqual(QuickFoods.food(plain)?.amounts.calcium, QuickFoods.food(rich)?.amounts.calcium)
+            XCTAssertEqual(QuickFoods.food(rich)?.amounts.b12, QuickFoods.food("calciumdrink")?.amounts.b12)
         }
         // Hafer und Mandel bekommen nicht das Protein von Soja.
         for (plain, rich) in [("oatdrink", "oatfortified"), ("almonddrink", "almondfortified")] {

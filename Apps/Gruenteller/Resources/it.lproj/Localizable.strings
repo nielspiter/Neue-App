@@ -535,3 +535,11 @@
 "quick.almondfortified.p" = "1 bicchiere (200 ml)";
 "field.ticked.weekly" = "spuntato da te %@, vale fino a %@";
 "supp.weekly.again" = "Presa di nuovo";
+"quick.b12plain" = "Bevanda vegetale con B12";
+"quick.b12plain.p" = "1 bicchiere (200 ml)";
+"quick.oatb12" = "Bevanda d’avena con B12";
+"quick.oatb12.p" = "1 bicchiere (200 ml)";
+"quick.almondb12" = "Bevanda di mandorla con B12";
+"quick.almondb12.p" = "1 bicchiere (200 ml)";
+"detail.catchUp.weekly" = "Spuntare una dose settimanale passata";
+"detail.catchUp.daily" = "Spuntare compresse giornaliere passate";

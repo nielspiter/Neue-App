@@ -535,3 +535,11 @@
 "quick.almondfortified.p" = "1 vaso (200 ml)";
 "field.ticked.weekly" = "marcado por ti el %@, cuenta hasta el %@";
 "supp.weekly.again" = "Tomada de nuevo";
+"quick.b12plain" = "Bebida vegetal con B12";
+"quick.b12plain.p" = "1 vaso (200 ml)";
+"quick.oatb12" = "Bebida de avena con B12";
+"quick.oatb12.p" = "1 vaso (200 ml)";
+"quick.almondb12" = "Bebida de almendra con B12";
+"quick.almondb12.p" = "1 vaso (200 ml)";
+"detail.catchUp.weekly" = "Marcar una dosis semanal anterior";
+"detail.catchUp.daily" = "Marcar comprimidos diarios anteriores";
