@@ -265,7 +265,7 @@
 "story.shade" = "%@, livello da %d a %d";
 "trend.unclear" = "Nessuna differenza sicura";
 "trend.noise.detail.one" = "Una differenza di 1 livello non prova ancora nulla: la stima da sola può variare così tanto.";
-"since.same.detail" = "Entrambe le foto sono stimate allo stesso livello. Una foto del telefono non vede piccoli cambiamenti.";
+"since.same.detail" = "La stima dà lo stesso livello. Una foto del telefono non vede piccoli cambiamenti.";
 "since.brighter" = "%2$d livelli più chiaro dal giorno %1$@";
 "since.darker" = "%2$d livelli più scuro dal giorno %1$@";
 "reason.too_warm" = "Luce di lampada";
@@ -382,7 +382,7 @@
 "goal.curious.detail" = "Il colore dei tuoi denti, stimato da una foto";
 
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
-"trend.real.short" = "Maggiore dell’incertezza supposta delle due foto.";
+"trend.real.short" = "Maggiore dell’incertezza che supponiamo.";
 "whitening.method" = "Metodo";
 "whitening.more" = "Altre informazioni";
 
@@ -401,7 +401,7 @@
 "poor.clipped" = "La foto è troppo chiara";
 "poor.paper.clipped" = "Il foglio è sovraesposto. Così non si può controllare il colore della luce.";
 "cond.cast.clipped" = "Foglio sovraesposto";
-"cond.cast.none" = "Non è stato possibile misurare il bianco del foglio, quindi al massimo mediamente confrontabile.";
+"cond.cast.none" = "Non è stato possibile misurare il bianco del foglio, quindi al massimo mediamente confrontabile. Consiglio: tieni tutto il foglio nella foto, proprio accanto alla guancia.";
 "scan.off.title" = "Al momento non è possibile";
 "scan.off.detail" = "L’analisi non è disponibile in questo momento. Non è stata scattata nessuna foto e nulla è stato inviato o contato. Cronologia, diario e promemoria continuano a funzionare.";
 "reminder.dentist.body.approx" = "Il prossimo controllo è più o meno adesso, stimato dalla tua risposta. Meglio prenotare.";
@@ -417,3 +417,10 @@
 "whitening.care.source" = "Fonti: direttiva 2011/84/UE, Verbraucherzentrale, Mobil Krankenkasse, MotherToBaby. Il consiglio sul dolore è una cautela generale.";
 "me.whitening.minor" = "dai 18 anni";
 "goal.minor" = "Tenere d’occhio il colore";
+"story.mean" = "dal giorno %@, stimato sulla media di due foto per volta";
+"history.fromTo.mean" = "In media da %@ a %@. Il livello 1 è il più chiaro.";
+"source.trend.mean" = "Da quattro foto che contano confrontiamo con più precisione: la media delle prime due con quella delle ultime due. Allora bastano %@ livelli, o %@ se ci sono foto solo mediamente confrontabili.";
+"paywall.limits" = "I piccoli cambiamenti spesso non vengono rilevati.";
+"whitening.switch.title" = "Quando è iniziato «%@»?";
+"whitening.switch.today" = "Oggi";
+"whitening.switch.keep" = "Mantieni l’inizio: %@";

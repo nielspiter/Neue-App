@@ -265,7 +265,7 @@
 "story.shade" = "%@, stopień od %d do %d";
 "trend.unclear" = "Brak pewnej różnicy";
 "trend.noise.detail.one" = "Różnica o 1 stopień niczego jeszcze nie dowodzi: tyle może się wahać sam szacunek.";
-"since.same.detail" = "Oba zdjęcia oszacowano na ten sam stopień. Zdjęcie z telefonu nie pokaże małych zmian.";
+"since.same.detail" = "Szacunek daje ten sam stopień. Zdjęcie z telefonu nie pokaże małych zmian.";
 "since.brighter" = "Od %1$@ jaśniej o %2$d na skali";
 "since.darker" = "Od %1$@ ciemniej o %2$d na skali";
 "reason.too_warm" = "Światło lampy";
@@ -382,7 +382,7 @@
 "goal.curious.detail" = "Kolor zębów oszacowany ze zdjęcia";
 
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
-"trend.real.short" = "Większa niż zakładana niepewność obu zdjęć.";
+"trend.real.short" = "Większa niż niepewność, którą zakładamy.";
 "whitening.method" = "Metoda";
 "whitening.more" = "Więcej na ten temat";
 
@@ -401,7 +401,7 @@
 "poor.clipped" = "Zdjęcie jest za jasne";
 "poor.paper.clipped" = "Kartka jest prześwietlona. Nie da się sprawdzić barwy światła.";
 "cond.cast.clipped" = "Kartka prześwietlona";
-"cond.cast.none" = "Nie udało się zmierzyć bieli kartki, więc zdjęcie jest co najwyżej średnio porównywalne.";
+"cond.cast.none" = "Nie udało się zmierzyć bieli kartki, więc zdjęcie jest co najwyżej średnio porównywalne. Wskazówka: trzymaj całą kartkę w kadrze, tuż przy policzku.";
 "scan.off.title" = "Chwilowo niemożliwe";
 "scan.off.detail" = "Ocena jest teraz niedostępna. Nie zrobiono zdjęcia, niczego nie wysłano ani nie policzono. Historia, dziennik i przypomnienia działają dalej.";
 "reminder.dentist.body.approx" = "Następna kontrola wypada mniej więcej teraz, według Twojej odpowiedzi. Najlepiej umów się na wizytę.";
@@ -417,3 +417,10 @@
 "whitening.care.source" = "Źródła: dyrektywa 2011/84/UE, Verbraucherzentrale, Mobil Krankenkasse, MotherToBaby. Rada dotycząca bólu to ogólna ostrożność.";
 "me.whitening.minor" = "od 18 lat";
 "goal.minor" = "Obserwować kolor zębów";
+"story.mean" = "od %@, szacunkowo ze średniej po dwa zdjęcia";
+"history.fromTo.mean" = "Średnio z %@ na %@. Stopień 1 jest najjaśniejszy.";
+"source.trend.mean" = "Od czterech zdjęć, które się liczą, porównujemy dokładniej: średnią dwóch pierwszych ze średnią dwóch ostatnich. Wtedy różnica musi wynosić co najmniej %@, a przy tylko średnio porównywalnych zdjęciach %@.";
+"paywall.limits" = "Małe zmiany często pozostają niezauważone.";
+"whitening.switch.title" = "Kiedy zaczęło się „%@”?";
+"whitening.switch.today" = "Dzisiaj";
+"whitening.switch.keep" = "Początek bez zmian: %@";

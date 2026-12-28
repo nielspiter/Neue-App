@@ -5,20 +5,21 @@ struct SmileStory: Equatable {
     let title: String
     let detail: String
 
-    /// Aussage über alle vergleichbaren Fotos (neueste zuerst): das neueste gegen das erste. `nil` ohne vergleichbares Foto.
+    /// Aussage über alle vergleichbaren Fotos (neueste zuerst), siehe `ShadeTrend.overall`. `nil` ohne vergleichbares Foto.
     static func overall(_ comparable: [SmileCheck]) -> SmileStory? {
         guard let newest = comparable.first else { return nil }
-        guard comparable.count > 1, let first = comparable.last else {
+        guard let first = comparable.last, let trend = ShadeTrend.overall(comparable.reversed().map(\.reading)) else {
             return SmileStory(title: T("today.one.title"), detail: shade(stage: newest.stage, low: newest.lowStage, high: newest.highStage))
         }
-        return against(ShadeTrend.between(first.reading, newest.reading), date: first.date)
+        return against(trend, date: first.date, isMean: comparable.count >= ShadeTrend.photosForMeans)
     }
 
-    static func against(_ trend: ShadeTrend, date: Date) -> SmileStory {
+    /// `isMean`: aus je zwei Fotos gemittelt, nicht nur gegen das Foto vom genannten Tag.
+    static func against(_ trend: ShadeTrend, date: Date, isMean: Bool = false) -> SmileStory {
         let day = Day.long(date)
         switch trend {
-        case .brighter(let steps): return SmileStory(title: T("trend.brighter", steps), detail: T("story.than", day))
-        case .darker(let steps): return SmileStory(title: T("trend.darker", steps), detail: T("story.than", day))
+        case .brighter(let steps): return SmileStory(title: T("trend.brighter", steps), detail: T(isMean ? "story.mean" : "story.than", day))
+        case .darker(let steps): return SmileStory(title: T("trend.darker", steps), detail: T(isMean ? "story.mean" : "story.than", day))
         case .withinNoise: return SmileStory(title: T("trend.unclear"), detail: T("story.since", day))
         case .notComparable: return SmileStory(title: T("trend.notComparable"), detail: T("story.with", day))
         }
@@ -103,8 +104,12 @@ extension ShadeTrend {
 
     /// Wann die App von einer Veränderung spricht, mit den Schwellen, die wirklich gelten.
     static var rule: String {
-        T("source.trend", ShadeUncertainty.threshold(.good, .good), ShadeUncertainty.threshold(.fair, .fair))
+        T("source.trend", ShadeUncertainty.threshold(.good, .good), ShadeUncertainty.threshold(.fair, .fair)) + " "
+            + T("source.trend.mean", step(ShadeUncertainty.meanThreshold(allGood: true)), step(ShadeUncertainty.meanThreshold(allGood: false)))
     }
+
+    /// „3,5“ oder „5“
+    static func step(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...1))) }
 
     var detail: String {
         switch self {

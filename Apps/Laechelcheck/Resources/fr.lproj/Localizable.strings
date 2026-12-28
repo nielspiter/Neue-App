@@ -265,7 +265,7 @@
 "story.shade" = "%@, niveau %d à %d";
 "trend.unclear" = "Pas de différence sûre";
 "trend.noise.detail.one" = "Un écart de 1 niveau ne prouve encore rien : l’estimation seule peut varier autant.";
-"since.same.detail" = "Les deux photos sont estimées au même niveau. Une photo de téléphone ne voit pas les petits changements.";
+"since.same.detail" = "L’estimation donne le même niveau. Une photo de téléphone ne voit pas les petits changements.";
 "since.brighter" = "Plus clair de %2$d niveaux depuis le %1$@";
 "since.darker" = "Plus foncé de %2$d niveaux depuis le %1$@";
 "reason.too_warm" = "Lumière de lampe";
@@ -382,7 +382,7 @@
 "goal.curious.detail" = "La couleur de tes dents, estimée sur une photo";
 
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
-"trend.real.short" = "Plus grand que l’incertitude supposée des deux photos.";
+"trend.real.short" = "Plus grand que l’incertitude que nous supposons.";
 "whitening.method" = "Méthode";
 "whitening.more" = "En savoir plus";
 
@@ -401,7 +401,7 @@
 "poor.clipped" = "La photo est trop claire";
 "poor.paper.clipped" = "La feuille est surexposée. Impossible de vérifier la couleur de la lumière.";
 "cond.cast.clipped" = "Feuille surexposée";
-"cond.cast.none" = "Le blanc de la feuille n’a pas pu être mesuré, donc au mieux moyennement comparable.";
+"cond.cast.none" = "Le blanc de la feuille n’a pas pu être mesuré, donc au mieux moyennement comparable. Conseil : garde toute la feuille dans l’image, juste contre la joue.";
 "scan.off.title" = "Impossible pour le moment";
 "scan.off.detail" = "L’analyse n’est pas disponible pour l’instant. Aucune photo n’a été prise, rien n’a été envoyé ni compté. Historique, journal et rappels continuent de fonctionner.";
 "reminder.dentist.body.approx" = "Ton prochain contrôle est à faire à peu près maintenant, estimé d’après ta réponse. Prends rendez-vous.";
@@ -417,3 +417,10 @@
 "whitening.care.source" = "Sources : directive 2011/84/UE, Verbraucherzentrale, Mobil Krankenkasse, MotherToBaby. Le conseil en cas de douleur est une précaution générale.";
 "me.whitening.minor" = "dès 18 ans";
 "goal.minor" = "Garder un œil sur la couleur";
+"story.mean" = "depuis le %@, estimé sur la moyenne de deux photos chacune";
+"history.fromTo.mean" = "En moyenne de %@ à %@. Le niveau 1 est le plus clair.";
+"source.trend.mean" = "À partir de quatre photos qui comptent, nous comparons plus précisément : la moyenne des deux premières avec celle des deux dernières. %@ niveaux suffisent alors, ou %@ si des photos ne sont que moyennement comparables.";
+"paywall.limits" = "Les petits changements passent souvent inaperçus.";
+"whitening.switch.title" = "Quand « %@ » a-t-il commencé ?";
+"whitening.switch.today" = "Aujourd’hui";
+"whitening.switch.keep" = "Garder le début : %@";

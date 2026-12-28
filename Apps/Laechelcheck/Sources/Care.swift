@@ -160,6 +160,8 @@ struct ReminderDesk {
     var isAllowed: () async -> Bool
     var add: (_ id: String, _ date: Date, _ title: String, _ body: String) async -> Void
     var cancel: ([String]) -> Void
+    /// Ausdrücklich abgelehnt: Dann sagt es die Seite, die eine Erinnerung zusagt.
+    var isDenied: () async -> Bool = { await Reminders.promise() == .none }
 
     static let live = ReminderDesk(
         ask: { await Reminders.requestPermission() },
@@ -287,6 +289,8 @@ enum PhotoRhythm {
     static let reminderID = "laechelcheck.photo.weekly"
     static let daysKey = "laechelcheck.photo.days"
     static let customKey = "laechelcheck.photo.days.custom"
+    /// Beginn der geplanten Reihe und wofür sie gilt (letztes Foto, Takt). Bleibt über Neustarts gleich.
+    static let seriesKey = "laechelcheck.photo.series"
     /// So viele Termine stehen im Voraus fest: Wer eine Mitteilung übergeht, bekommt im selben Takt die nächste.
     static let ahead = 6
     static var reminderIDs: [String] { [reminderID] + (1..<ahead).map { "\(reminderID).\($0)" } }
@@ -313,20 +317,51 @@ enum PhotoRhythm {
         return calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: last))
     }
 
-    /// Alle geplanten Mitteilungen. `last` ist das letzte Foto, das zählt; ohne eines (oder wenn der Termin vorbei ist) ist das
-    /// Foto heute dran, und die Mitteilung kommt morgen um 10 Uhr. `window` ist der Tag, an dem schon „Jetzt ans Fenster“ kommt.
-    static func reminderDates(last: Date?, hasPhotos: Bool, days: Int = intervalDays, window: Date? = nil,
+    /// Reihe der Mitteilungen: Beginn, dazu das Foto und der Takt, für die sie gilt.
+    struct Series: Codable, Equatable {
+        var start: Date
+        var last: Date?
+        var days: Int
+
+        func fits(last other: Date?, days: Int) -> Bool {
+            guard self.days == days else { return false }
+            switch (last, other) {
+            case (nil, nil): return true
+            case (let mine?, let other?): return abs(mine.timeIntervalSince(other)) < 1
+            default: return false
+            }
+        }
+    }
+
+    /// Die geplante Reihe gilt weiter, solange Foto und Takt gleich bleiben: Ein Neustart verschiebt nichts. Eine neue beginnt am
+    /// Termin; ist der schon vorbei oder zählt noch kein Foto, wird genau einmal morgen um 10 Uhr nachgeholt, danach im Takt.
+    static func series(last: Date?, days: Int = intervalDays, planned: Series? = nil, now: Date = .now, calendar: Calendar = .current) -> Series {
+        if let planned, planned.fits(last: last, days: days) { return planned }
+        let due = nextPhoto(after: last, days: days, calendar: calendar).map { ReminderDesk.atTen($0, calendar: calendar) }
+        return Series(start: due.flatMap { $0 > now ? $0 : nil } ?? ReminderDesk.tomorrowAtTen(now, calendar: calendar), last: last, days: days)
+    }
+
+    /// Die nächsten Mitteilungen. `last` ist das letzte Foto, das zählt. `window` ist der Tag, an dem schon „Jetzt ans Fenster“ kommt.
+    static func reminderDates(last: Date?, hasPhotos: Bool, days: Int = intervalDays, planned: Series? = nil, window: Date? = nil,
                               now: Date = .now, calendar: Calendar = .current) -> [Date] {
         guard hasPhotos, days > 0 else { return [] }
-        let due = nextPhoto(after: last, days: days, calendar: calendar).map { ReminderDesk.atTen($0, calendar: calendar) }
-        let first = due.flatMap { $0 > now ? $0 : nil } ?? ReminderDesk.tomorrowAtTen(now, calendar: calendar)
-        return (0..<ahead).compactMap { calendar.date(byAdding: .day, value: $0 * days, to: first) }
+        let start = series(last: last, days: days, planned: planned, now: now, calendar: calendar).start
+        let gone = max(0, (calendar.dateComponents([.day], from: start, to: now).day ?? 0) / days)
+        return (gone...(gone + ahead)).compactMap { calendar.date(byAdding: .day, value: $0 * days, to: start) }
+            .map { ReminderDesk.atTen($0, calendar: calendar) }
+            .filter { $0 > now }.prefix(ahead)
             .filter { date in window.map { !calendar.isDate($0, inSameDayAs: date) } ?? true }
+    }
+
+    private static var planned: Series? {
+        get { UserDefaults.standard.data(forKey: seriesKey).flatMap { try? JSONDecoder().decode(Series.self, from: $0) } }
+        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: seriesKey) }
     }
 
     static func reset() {
         UserDefaults.standard.removeObject(forKey: daysKey)
         UserDefaults.standard.removeObject(forKey: customKey)
+        planned = nil
         ReminderDesk.current.cancel(reminderIDs)
     }
 
@@ -334,12 +369,15 @@ enum PhotoRhythm {
     @discardableResult
     static func schedule(last: Date?, hasPhotos: Bool, asks: Bool, now: Date = .now) async -> Bool {
         let desk = ReminderDesk.current
-        let dates = reminderDates(last: last, hasPhotos: hasPhotos, window: WindowReminder.day(now: now), now: now)
-        guard !dates.isEmpty else {
+        guard hasPhotos else {
+            planned = nil
             desk.cancel(reminderIDs)
             return true
         }
         guard await (asks ? desk.ask() : desk.isAllowed()) else { return false }
+        let current = series(last: last, planned: planned, now: now)
+        let dates = reminderDates(last: last, hasPhotos: hasPhotos, planned: current, window: WindowReminder.day(now: now), now: now)
+        planned = current
         desk.cancel(reminderIDs)
         for (id, date) in zip(reminderIDs, dates) { await desk.add(id, date, T("reminder.photo.title"), T("reminder.photo.body")) }
         return true
@@ -439,6 +477,17 @@ enum WhiteningPlan {
     /// Unter 18 keine Erwartung, kein Takt, keine Bilanz: nur der Verweis auf die Praxis.
     static var isAllowed: Bool { Adult.isAdult(OnboardingStore.load()) }
 
+    /// Im Plan geht es ums Aufhellen: eine Methode ist gewählt oder das Ziel heißt „Aufhellung verfolgen“. Nur ab 18.
+    static func needsCare(_ answers: OnboardingAnswers) -> Bool {
+        let method = answers["whitening"].flatMap(WhiteningMethod.init(rawValue:)) ?? .none
+        return Adult.isAdult(answers) && (method != .none || answers["goal"] == "whitening")
+    }
+
+    /// Das Ziel „Aufhellung verfolgen“ fällt nach dem Geburtsjahr weg: Das sagt der Fragebogen sofort.
+    static func losesGoal(_ answers: OnboardingAnswers) -> Bool {
+        answers["goal"] == "whitening" && answers.int("birthYear") != nil && !Adult.isAdult(answers)
+    }
+
     /// Übernimmt die Antwort, auch beim zweiten Mal. Dieselbe Methode behält ihren Beginn.
     static func seedFromAnswers(_ answers: OnboardingAnswers, now: Date = .now) {
         let answered = answers["whitening"].flatMap(WhiteningMethod.init(rawValue:))
@@ -446,19 +495,29 @@ enum WhiteningPlan {
         if let answered { choose(answered, now: now) }
     }
 
-    static func choose(_ value: WhiteningMethod, now: Date = .now) {
+    /// Eine andere Methode beginnt heute, außer der Nutzer behält den Beginn (`keepsStart`). Sonst bekäme sie die Zeit der alten gutgeschrieben.
+    static func choose(_ value: WhiteningMethod, keepsStart: Bool = false, now: Date = .now) {
+        let old = method
         method = value
         if value == .none {
             start = nil
-        } else if UserDefaults.standard.object(forKey: startKey) == nil {
+        } else if UserDefaults.standard.object(forKey: startKey) == nil || (old != value && !keepsStart) {
             start = now
         }
     }
 
-    /// Bilanz seit Beginn der Aufhellung: Ausgangsfoto gegen das neueste.
+    /// Bilanz seit Beginn der Aufhellung. Mit vier zählenden Fotos, davon zwei seit dem Beginn: Mittel gegen Mittel, am Anfang die
+    /// letzten beiden von davor. Sonst Ausgangsfoto gegen das neueste.
     static func balance(checks: [SmileCheck], since start: Date?) -> ShadeTrend? {
-        guard let pair = Self.pair(checks: checks, since: start) else { return nil }
-        return ShadeTrend.between(pair.first.reading, pair.last.reading)
+        guard let start, let pair = Self.pair(checks: checks, since: start) else { return nil }
+        let sorted = TrendSet.comparable(checks).sorted { $0.date < $1.date }
+        let day = Calendar.current.startOfDay(for: start)
+        let after = sorted.filter { $0.date >= day }
+        let series = sorted.filter { $0.date < day }.suffix(2) + after
+        guard after.count >= 2, series.count >= ShadeTrend.photosForMeans else {
+            return ShadeTrend.between(pair.first.reading, pair.last.reading)
+        }
+        return ShadeTrend.overall(series.map(\.reading))
     }
 
     /// Ausgangsfoto: das letzte, das vor dem ersten Tag der Aufhellung zählt; fehlt es, das erste danach.

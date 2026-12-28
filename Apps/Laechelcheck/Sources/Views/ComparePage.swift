@@ -111,7 +111,7 @@ struct ComparePage: View {
     private func whitening(_ change: ShadeTrend) -> some View {
         PageSection(T("history.balance")) {
             Fact(title: change.title, detail: T("history.balance.since", WhiteningPlan.method.title, Day.long(WhiteningPlan.start ?? .now)))
-            Fact(title: change.detail, detail: WhiteningPlan.method.expectation)
+            Fact(title: change.verdict, detail: WhiteningPlan.method.expectation)
         }
     }
 }

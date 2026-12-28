@@ -140,6 +140,10 @@ enum AppRecipe {
             ),
             // Vor der Aufhellung: Unter 18 fragt die App nicht danach.
             OnboardingQuestion(id: "birthYear", title: T("q.age.title"), subtitle: T("q.age.sub"), kind: .birthYear),
+            // „Aufhellung verfolgen“ gewählt und noch nicht sicher 18: gleich hier sagen, nicht still weglassen.
+            OnboardingQuestion(id: "minor", title: T("whitening.minor.title"),
+                               kind: .info(systemImage: "calendar", bullets: [T("whitening.minor.detail")]),
+                               isVisible: { WhiteningPlan.losesGoal($0) }),
             OnboardingQuestion(
                 id: "whitening", title: T("q.whitening.title"), subtitle: T("q.whitening.sub"),
                 kind: .choice([

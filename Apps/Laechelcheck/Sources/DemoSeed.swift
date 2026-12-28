@@ -102,7 +102,9 @@ enum ScreenshotSupport {
 }
 
 /// Die Fotoreihe der Bildschirmfotos: fünf Samstage, einer davon bei Lampenlicht. Nachgestellte Bilder, siehe BILDNACHWEISE.md.
-/// Die Stufen sind an den Schneidezähnen der Bilder gemessen (Farbe gegen die Farbleiste der App): rund 8, 9, 6 und 6, alle in der gezeigten Spanne.
+/// Die Stufen sind an den mittleren Schneidezähnen der Bilder gemessen (Farbe im Verhältnis zum Blatt, gegen die Farbleiste der App):
+/// 11, 11, 9 (Lampe), 8, 8. Nie an die Regel anpassen: Die App nennt das „Kein sicherer Unterschied“, und genau das zeigen die Bilder.
+/// `testDemoStagesAreMeasured` misst nach.
 enum DemoSeries {
     struct Item {
         let days: Int
@@ -114,11 +116,11 @@ enum DemoSeries {
     }
 
     static let items = [
-        Item(days: 28, nearest: "A3", low: "D4", high: "D3", isLamplit: false, sample: .first),
-        Item(days: 21, nearest: "A3", low: "A3", high: "B3", isLamplit: false, sample: .second),
-        Item(days: 14, nearest: "B3", low: "A3", high: "B4", isLamplit: true, sample: .lamplit),
-        Item(days: 7, nearest: "A2", low: "D2", high: "C1", isLamplit: false, sample: .fourth),
-        Item(days: 0, nearest: "A2", low: "D2", high: "C1", isLamplit: false, sample: .today)
+        Item(days: 28, nearest: "B3", low: "D3", high: "A3.5", isLamplit: false, sample: .first),
+        Item(days: 21, nearest: "B3", low: "D3", high: "A3.5", isLamplit: false, sample: .second),
+        Item(days: 14, nearest: "A3", low: "C2", high: "B3", isLamplit: true, sample: .lamplit),
+        Item(days: 7, nearest: "D4", low: "C2", high: "A3", isLamplit: false, sample: .fourth),
+        Item(days: 0, nearest: "D4", low: "C2", high: "A3", isLamplit: false, sample: .today)
     ]
 
     @MainActor
@@ -132,7 +134,8 @@ enum DemoSeries {
             analysis.shade.darkerBound = item.high
             if item.isLamplit { analysis.photo.lighting = "too_warm" }
             return SmileCheck(analysis: analysis, photo: item.sample.data, date: date(item.days), whitening: .dentistHome,
-                              light: LightCheck.Result(warmth: item.isLamplit ? 0.3 : 0, cast: item.isLamplit ? .warm : .neutral))
+                              // Wirklich am Blatt im Bild gemessen, wie bei einem eigenen Foto.
+                              light: item.sample.picture?.light(fallback: (item.sample.lips ?? Sample.today.lips)?.box))
         }
     }
 }

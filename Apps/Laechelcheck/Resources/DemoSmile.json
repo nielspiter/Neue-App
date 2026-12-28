@@ -8,9 +8,9 @@
     "tip": "Halte das Blatt beim nächsten Mal etwas näher an die Wange, dann liegt es im gleichen Licht wie die Zähne."
   },
   "shade": {
-    "nearest": "A2",
-    "lighter_bound": "D2",
-    "darker_bound": "C1",
+    "nearest": "D4",
+    "lighter_bound": "C2",
+    "darker_bound": "A3",
     "tone": "yellowish",
     "even": false,
     "even_note": "Die Eckzähne wirken etwas dunkler als die Schneidezähne. Das ist häufig und kein Grund zur Sorge."

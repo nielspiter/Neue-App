@@ -8,9 +8,9 @@
     "tip": "Mach das Foto morgen am Fenster und schalte die Lampen aus."
   },
   "shade": {
-    "nearest": "B3",
-    "lighter_bound": "A3",
-    "darker_bound": "B4",
+    "nearest": "A3",
+    "lighter_bound": "C2",
+    "darker_bound": "B3",
     "tone": "yellowish",
     "even": true,
     "even_note": ""

@@ -48,9 +48,16 @@ struct ShadeResultView: View {
         ShadeTrend.between(check.reading, ShadeReading(stage: analysis.stage, range: range, quality: comparability))
     }
 
+    /// Über alle zählenden Fotos und dieses, wie später im Verlauf.
+    private var overall: ShadeTrend? {
+        ShadeTrend.overall(earlier.reversed().map(\.reading) + [ShadeReading(stage: analysis.stage, range: range, quality: comparability)])
+    }
+
     private var story: SmileStory {
         if isMisleading { return SmileStory.misleading(conditions, light: light) }
-        if let first { return SmileStory.against(trend(against: first), date: first.date) }
+        if let first, let overall {
+            return SmileStory.against(overall, date: first.date, isMean: earlier.count + 1 >= ShadeTrend.photosForMeans)
+        }
         return SmileStory(title: T("group.\(ShadeScale.group(of: analysis.stage))"),
                           detail: T("result.range", range.lowerBound, range.upperBound))
     }
@@ -197,8 +204,7 @@ struct ShadeResultView: View {
 
     /// Der eine Satz unter den Leisten. Alles Weitere (letztes Foto, Licht, Sicherheit) steht unter „Mehr zu diesem Foto“.
     private var verdict: String {
-        guard let first else { return SmileStory.conditions(conditions, light: light) }
-        return trend(against: first).verdict
+        overall?.verdict ?? SmileStory.conditions(conditions, light: light)
     }
 
     // MARK: Mehr
@@ -220,6 +226,8 @@ struct ShadeResultView: View {
                 ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in paragraph(tip) }
             }
         }
+        // Schwangerschaft, Dauer, Schmerzen: offen, nicht hinter „Mehr zu diesem Foto“.
+        if WhiteningPlan.method != .none { Fact(title: T("whitening.care.title"), detail: T("whitening.care")) }
         ConfidenceBadge(analysis.trustLevel, style: .dots)
         if scan.canReanalyze {
             Button(T("result.correct")) { showCorrection = true }.buttonStyle(PillStyle(.soft))
@@ -259,7 +267,6 @@ struct ShadeResultView: View {
             if WhiteningPlan.method != .none {
                 Fact(title: WhiteningPlan.method.title, detail: WhiteningPlan.method.expectation)
                 small(T("whitening.restorations"))
-                small(T("whitening.care"))
             }
             small(ShadeTrend.rule)
         }

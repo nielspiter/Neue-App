@@ -148,6 +148,7 @@ struct PaywallPage: View {
                 Spacer(minLength: 0)
                 closeButton
             }
+            limits.padding(.top, 6).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             // Zwei Abos mit vollem Preis und der Knopf müssen zusammen auf eine Seite passen.
             plans.padding(.top, 6).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             // Der Titel bleibt das Größte: Knopf und Abbuchung wachsen nur bis zur Größe der Preise.
@@ -181,11 +182,18 @@ struct PaywallPage: View {
 
     private func offerText(isLarge: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("paywall.sample")).font(.footnote).foregroundStyle(Smile.mute)
+            // Was die App aus diesen beiden Fotos wirklich macht (`DemoSeries`, mit Test).
+            Text([T("paywall.sample"), T("trend.unclear")].joined(separator: ": ")).font(.footnote).foregroundStyle(Smile.mute)
             SubTitle(T("paywall.claim"))
             Text(T("paywall.sub", core.gate.freeScans)).font(isLarge ? .body : .subheadline)
+            if !isLarge { limits }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Vor dem Kauf: Wie grob der Vergleich ist. Bei größter Schrift über den Preisen, damit er im ersten Bild steht.
+    private var limits: some View {
+        Text(T("paywall.limits")).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Abos

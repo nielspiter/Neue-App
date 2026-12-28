@@ -136,4 +136,22 @@ light
 19-pl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
 19-pl-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -AppleLanguages (pl) -AppleLocale pl_PL
 19-pl-ich -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (pl) -AppleLocale pl_PL
-
+# Zweite Runde: Fragebogen unter 18 mit Ziel Aufhellung, Plan mit Hinweisen, Bezahlseite in allen Sprachen.
+light
+20-minor-hinweis -shotStage 0 -seedDemo YES -seedMinor YES -shotQuestion 3
+20b-minor-hinweis-gross -shotStage 0 -seedDemo YES -seedMinor YES -shotQuestion 3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20c-minor-plan -shotStage 1 -seedDemo YES -seedMinor YES
+21-en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
+21-en-plan -shotStage 1 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
+21-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+21-fr-plan -shotStage 1 -seedDemo YES -AppleLanguages (fr) -AppleLocale fr_FR
+21-es-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (es) -AppleLocale es_ES
+21-es-plan -shotStage 1 -seedDemo YES -AppleLanguages (es) -AppleLocale es_ES
+21-it-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (it) -AppleLocale it_IT
+21-it-plan -shotStage 1 -seedDemo YES -AppleLanguages (it) -AppleLocale it_IT
+21-pt-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pt) -AppleLocale pt_PT
+21-pt-plan -shotStage 1 -seedDemo YES -AppleLanguages (pt) -AppleLocale pt_PT
+21-nl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (nl) -AppleLocale nl_NL
+21-nl-plan -shotStage 1 -seedDemo YES -AppleLanguages (nl) -AppleLocale nl_NL
+21-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
+21-pl-plan -shotStage 1 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL

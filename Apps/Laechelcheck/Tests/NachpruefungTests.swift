@@ -15,7 +15,7 @@ final class NachpruefungTests: XCTestCase {
         var desk: ReminderDesk {
             ReminderDesk(ask: { self.asked += 1; return self.isAllowed }, isAllowed: { self.isAllowed },
                          add: { id, date, _, body in self.pending[id] = date; self.bodies[id] = body },
-                         cancel: { ids in ids.forEach { self.pending[$0] = nil } })
+                         cancel: { ids in ids.forEach { self.pending[$0] = nil } }, isDenied: { !self.isAllowed })
         }
     }
 
@@ -342,5 +342,181 @@ final class NachpruefungTests: XCTestCase {
         for word in ["Schwangerschaft", "Stillzeit", "länger", "Schmerzen"] { XCTAssertTrue(texts["whitening.care"]?.contains(word) == true, word) }
         XCTAssertTrue(texts["stain.smoking.tip"]?.contains("aufzuhören") == true)
         for word in ["Sprache", "Land", "zufällige Kennung", "Ergänzen"] { XCTAssertTrue(texts["kt.consent.send.detail"]?.contains(word) == true, word) }
+    }
+
+    // MARK: Zweite Runde, M1
+
+    /// Weißes Blatt im Tageslicht vor einer Wand: neutral oder „nicht gemessen“, nie „gelb statt weiß“.
+    /// Je sechs Abstände zwischen Wange und Blatt vor cremefarbener und hellcremefarbener Wand sind die zwölf Fälle der Nachprüfung.
+    func testWallIsNeverTheYellowPaper() {
+        for (name, wall) in [("creme", SelfieGrid.cream), ("hellcreme", SelfieGrid.lightCream), ("grau", SelfieGrid.grey),
+                             ("blau", SelfieGrid.blue), ("weiß", SelfieGrid.white)] {
+            for start in [0.62, 0.66, 0.70, 0.74, 0.78, 0.82] {
+                XCTAssertEqual(SelfieGrid(wall: wall, sheet: start...0.99).cast, .neutral, "\(name), Blatt ab \(start)")
+            }
+            for start in [0.90, 0.94, 0.97] {
+                let cast = SelfieGrid(wall: wall, sheet: start...1).cast
+                XCTAssertTrue(cast == nil || cast == .neutral, "\(name), Blatt halb im Bild ab \(start)")
+            }
+            let none = SelfieGrid(wall: wall, paper: nil).cast
+            XCTAssertTrue(none == nil || none == .neutral, "\(name), kein Blatt")
+        }
+        XCTAssertNil(SelfieGrid(wall: SelfieGrid.cream, paper: nil).cast, "die Wand allein ist kein Blatt")
+        XCTAssertNil(SelfieGrid(wall: SelfieGrid.cream, paper: (1, 1, 1)).cast, "überbelichtetes Blatt vor Creme: unklar")
+        XCTAssertNil(SelfieGrid(wall: SelfieGrid.cream, paper: (0.68, 0.68, 0.68)).cast, "Blatt im Schatten vor Creme: unklar")
+    }
+
+    /// Eine echte Lampe wird weiter erkannt, wenn das Blatt eindeutig ist.
+    func testYellowPaperIsStillFound() {
+        for wall in [SelfieGrid.dark, SelfieGrid.grey] {
+            XCTAssertEqual(SelfieGrid(wall: wall, light: SelfieGrid.lamp).cast, .warm)
+        }
+        // Fenster auf Mundhöhe hinter gelbem Blatt: Widerspruch, also keine Aussage und höchstens „mittel“.
+        XCTAssertNil(SelfieGrid(wall: SelfieGrid.dark, light: SelfieGrid.lamp, window: 0...0.2).cast)
+        // Neutrales Blatt vor Fenster bleibt neutral.
+        XCTAssertEqual(SelfieGrid(wall: SelfieGrid.dark, sheet: 0.64...0.84, window: 0.86...1).cast, .neutral)
+    }
+
+    // MARK: M2
+
+    /// Acht Wochen lang jeden Tag neu gestartet: Die Erinnerung kommt im Takt, egal wann die App aufgeht.
+    func testWeeklyReminderSurvivesDailyRestarts() async {
+        let calendar = Calendar.current
+        let begin = calendar.date(from: DateComponents(year: 2026, month: 3, day: 10))!
+        for hour in [0, 8, 9, 10, 12, 23] {
+            for age in [nil, 0, 3, 9, 40] as [Int?] {
+                PhotoRhythm.reset()
+                desk.pending = [:]
+                PhotoRhythm.choose(7)
+                let last = age.map { calendar.date(byAdding: .day, value: -$0, to: calendar.date(byAdding: .hour, value: -1, to: begin)!)! }
+                var came: [Date] = []
+                for day in 0..<56 {
+                    let start = calendar.date(byAdding: .day, value: day, to: begin)!
+                    let now = calendar.date(bySettingHour: hour, minute: 30, second: 0, of: start)!
+                    came += deliver(until: now)
+                    await PhotoRhythm.schedule(last: last, hasPhotos: true, asks: false, now: now)
+                }
+                came += deliver(until: calendar.date(byAdding: .day, value: 56, to: begin)!)
+                let label = "Start \(hour) Uhr, letztes Foto vor \(age.map(String.init) ?? "–") Tagen"
+                XCTAssertTrue((7...8).contains(came.count), "\(label): \(came.count) Mitteilungen")
+                for (one, next) in zip(came, came.dropFirst()) {
+                    XCTAssertEqual(calendar.dateComponents([.day], from: calendar.startOfDay(for: one), to: calendar.startOfDay(for: next)).day, 7, label)
+                }
+            }
+        }
+    }
+
+    /// Was bis `now` fällig war, ist gekommen.
+    private func deliver(until now: Date) -> [Date] {
+        let due = desk.pending.filter { $0.value <= now }
+        due.keys.forEach { desk.pending[$0] = nil }
+        return due.values.sorted()
+    }
+
+    /// Ein neues zählendes Foto beginnt die Reihe neu, ein nicht zählendes nicht.
+    func testNewPhotoStartsANewSeries() {
+        let old = PhotoRhythm.series(last: day(1, 8), days: 7, now: day(3, 9), calendar: berlin)
+        XCTAssertEqual(old.start, day(4, 9, 10), "überfällig: einmal nachgeholt")
+        XCTAssertEqual(PhotoRhythm.series(last: day(1, 8), days: 7, planned: old, now: day(6, 9), calendar: berlin), old)
+        XCTAssertEqual(PhotoRhythm.series(last: day(6, 9), days: 7, planned: old, now: day(6, 9), calendar: berlin).start, day(13, 9, 10))
+    }
+
+    // MARK: M3
+
+    /// Die gezeigten Stufen sind die an den Bildern gemessenen: mittlere Schneidezähne im Verhältnis zum Blatt, gegen die Farbleiste.
+    @MainActor
+    func testDemoStagesAreMeasured() throws {
+        let teeth: [Sample: (x: ClosedRange<Double>, y: ClosedRange<Double>)] = [
+            .first: (0.547...0.686, 0.463...0.566), .second: (0.55...0.693, 0.459...0.573), .lamplit: (0.547...0.70, 0.427...0.549),
+            .fourth: (0.561...0.707, 0.439...0.556), .today: (0.561...0.71, 0.434...0.549)
+        ]
+        func measured(_ sample: Sample) throws -> Double {
+            let grid = try XCTUnwrap(ColorGrid(try XCTUnwrap(sample.picture).image)), spot = try XCTUnwrap(teeth[sample])
+            return ToothMeter.stage(grid, x: spot.x, y: spot.y)
+        }
+        let checks = DemoSeries.checks { _ in .now }
+        for (item, check) in zip(DemoSeries.items, checks) {
+            XCTAssertEqual(Double(check.stage), try measured(item.sample), accuracy: 0.8, item.sample.rawValue)
+        }
+        // Das Ergebnis-Beispiel gehört zum neuesten Bild, das Lampen-Beispiel zum Lampenbild.
+        XCTAssertEqual(try analysisFile("DemoSmile").stage, checks[4].stage)
+        XCTAssertEqual(try analysisFile("DemoSmileLamp").stage, checks[2].stage)
+    }
+
+    private func analysisFile(_ name: String) throws -> SmileAnalysis {
+        try JSONDecoder().decode(SmileAnalysis.self, from: Data(contentsOf: try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"))))
+    }
+
+    // MARK: M4 und die offenen Hinweise
+
+    func testLimitsAreNamedInEveryLanguage() throws {
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: language))
+            let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+            for key in ["paywall.limits", "whitening.care", "whitening.minor.detail", "source.trend.mean", "cond.cast.none"] {
+                XCTAssertFalse(texts[key]?.isEmpty ?? true, "\(language): \(key)")
+            }
+        }
+    }
+
+    func testCareShowsWhereWhiteningIsMeant() throws {
+        let year = Calendar.current.component(.year, from: .now)
+        XCTAssertTrue(WhiteningPlan.needsCare(answer(birthYear: 1992, ["whitening": "home_kit"])))
+        XCTAssertTrue(WhiteningPlan.needsCare(answer(birthYear: 1992, ["goal": "whitening", "whitening": "none"])))
+        XCTAssertFalse(WhiteningPlan.needsCare(answer(birthYear: 1992, ["goal": "care", "whitening": "none"])))
+        // Unter 18 sagt der Fragebogen gleich nach dem Geburtsjahr, dass das Ziel wegfällt.
+        let minor = answer(birthYear: year - 17, ["goal": "whitening"])
+        XCTAssertFalse(WhiteningPlan.needsCare(minor))
+        let ids = AppRecipe.questions.map(\.id)
+        XCTAssertEqual(try XCTUnwrap(ids.firstIndex(of: "minor")), try XCTUnwrap(ids.firstIndex(of: "birthYear")) + 1)
+        let page = try XCTUnwrap(AppRecipe.questions.first { $0.id == "minor" })
+        XCTAssertTrue(page.isVisible(minor))
+        XCTAssertFalse(page.isVisible(answer(birthYear: 1992, ["goal": "whitening"])))
+        XCTAssertFalse(page.isVisible(answer(birthYear: year - 17, ["goal": "care"])))
+        XCTAssertFalse(page.isVisible(OnboardingAnswers(values: ["goal": "whitening"])), "vor dem Geburtsjahr")
+    }
+
+    /// Eine andere Methode bekommt nicht die Zeit der alten gutgeschrieben, außer der Nutzer will es so.
+    func testNewMethodStartsItsOwnTime() {
+        let begin = Date.now.addingTimeInterval(-30 * 86_400), today = Date.now
+        WhiteningPlan.choose(.homeKit, now: begin)
+        WhiteningPlan.choose(.inOffice, keepsStart: true, now: today)
+        XCTAssertEqual(WhiteningPlan.start, begin)
+        WhiteningPlan.choose(.toothpaste, now: today)
+        XCTAssertEqual(WhiteningPlan.start, today)
+    }
+
+    // MARK: Vergleich aus je zwei Fotos
+
+    func testMeansOfTwoDecideFromFourPhotos() {
+        func good(_ stages: [Int]) -> [ShadeReading] { stages.map { ShadeReading(stage: $0, range: max($0 - 1, 1)...min($0 + 1, 16), quality: .good) } }
+        XCTAssertNil(ShadeTrend.overall(good([9])))
+        XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5])), .brighter(4), "unter vier Fotos: erstes gegen neuestes")
+        XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5, 5])), .brighter(3), "3,5 Stufen, genannt werden nur volle")
+        XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5, 6])), .withinNoise(-3))
+        XCTAssertEqual(ShadeTrend.overall(good([12, 7, 7, 7, 7])), .withinNoise(-3), "ein Ausreißer am Anfang reicht nicht")
+        XCTAssertEqual(ShadeTrend.overall(good([5, 5, 9, 9])), .darker(4))
+        var fair = good([9, 9, 5, 5])
+        fair[1].quality = .fair
+        XCTAssertEqual(ShadeTrend.overall(fair), .withinNoise(-4), "ein mittleres Foto: erst ab 5")
+        fair[2].stage = 4
+        fair[3].stage = 4
+        XCTAssertEqual(ShadeTrend.overall(fair), .brighter(5))
+    }
+
+    /// Acht Wochen, gleich gebliebene Zähne: In der letzten Woche melden höchstens 5 von 100 Reihen fälschlich eine Veränderung.
+    func testFalseAlarmsOfTheWholeSeries() {
+        var dice = Dice(state: 11)
+        for (quality, share) in [(Comparability.good, 0.02), (.fair, 0.05)] {
+            let alarms = (0..<10_000).filter { _ in
+                let series = (0..<9).map { _ -> ShadeReading in
+                    let stage = min(16, max(1, Int((9 + dice.gauss() * ShadeUncertainty.perPhoto(quality)).rounded())))
+                    return ShadeReading(stage: stage, range: stage...stage, quality: quality)
+                }
+                if case .withinNoise? = ShadeTrend.overall(series) { return false }
+                return true
+            }.count
+            XCTAssertLessThan(Double(alarms) / 10_000, share, quality.rawValue)
+        }
     }
 }

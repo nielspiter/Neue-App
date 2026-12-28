@@ -36,6 +36,18 @@ private struct Note: View {
     }
 }
 
+/// „Mitteilungen sind aus …“, wo eine Seite Erinnerungen zusagt.
+private struct DeniedNote: View {
+    let isDenied: Bool
+
+    var body: some View {
+        if isDenied { Text(T("reminder.denied")).font(.subheadline).foregroundStyle(Smile.lamp).fixedSize(horizontal: false, vertical: true) }
+    }
+
+    @MainActor
+    static func check() async -> Bool { await ReminderDesk.current.isDenied() && !ScreenshotSupport.isShot }
+}
+
 /// Auswahl als Zeilen mit Haken.
 private struct ChoiceList<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
@@ -73,16 +85,22 @@ private struct ChoiceList<Value: Hashable>: View {
 struct RhythmPage: View {
     @Environment(\.modelContext) private var context
     @State private var days = PhotoRhythm.intervalDays
+    @State private var isDenied = false
 
     var body: some View {
         SubPage(T("profile.photo.rhythm")) {
             ChoiceList(options: [7, 14, 28].map { (value: $0, title: ProfileScreen.rhythmText($0)) }, selection: $days)
                 .onChange(of: days) { _, value in
                     PhotoRhythm.choose(value)
-                    PhotoRhythm.replan(context, asks: true)
+                    Task {
+                        await PhotoRhythm.replan(context, asks: true).value
+                        isDenied = await DeniedNote.check()
+                    }
                 }
+            DeniedNote(isDenied: isDenied)
             if WhiteningPlan.isAllowed { Note(T("profile.reminders.footer")) }
         }
+        .task { isDenied = await DeniedNote.check() }
     }
 }
 
@@ -95,6 +113,8 @@ struct WhiteningPage: View {
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     @State private var method = WhiteningPlan.method
     @State private var start = WhiteningPlan.start ?? .now
+    @State private var isDenied = false
+    @State private var asksForStart = false
 
     private var options: [(value: WhiteningMethod, title: String)] {
         WhiteningMethod.allCases.map { (value: $0, title: $0.title) }
@@ -104,7 +124,15 @@ struct WhiteningPage: View {
         SubPage(T("diary.whitening")) {
             if WhiteningPlan.isAllowed { plan } else { minor }
         }
-        .onChange(of: method) { _, value in change(to: value) }
+        .onChange(of: method) { old, value in change(from: old, to: value) }
+        .confirmationDialog(T("whitening.switch.title", method.title), isPresented: $asksForStart, titleVisibility: .visible) {
+            Button(T("whitening.switch.today")) {
+                start = .now
+                WhiteningPlan.start = start
+            }
+            Button(T("whitening.switch.keep", Day.long(start))) {}
+        }
+        .task { isDenied = await DeniedNote.check() }
     }
 
     private var minor: some View {
@@ -137,6 +165,7 @@ struct WhiteningPage: View {
                         .onChange(of: start) { _, value in WhiteningPlan.start = value }
                     Rule()
                 }
+                DeniedNote(isDenied: isDenied)
             }
             care
             DisclosureGroup {
@@ -216,11 +245,16 @@ struct WhiteningPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func change(to value: WhiteningMethod) {
-        WhiteningPlan.choose(value)
+    /// Von einer Methode zur anderen: Die Seite fragt nach dem Beginn, bis dahin bleibt der alte.
+    private func change(from old: WhiteningMethod, to value: WhiteningMethod) {
+        WhiteningPlan.choose(value, keepsStart: true)
+        asksForStart = old != .none && value != .none
         if let begin = WhiteningPlan.start { start = begin }
         PhotoRhythm.applyDefault(for: value)
-        PhotoRhythm.replan(context, asks: true)
+        Task {
+            await PhotoRhythm.replan(context, asks: true).value
+            isDenied = await DeniedNote.check()
+        }
     }
 }
 
@@ -255,7 +289,7 @@ struct DentistPage: View {
                     ChoiceList(options: [6, 12].map { (value: $0, title: T("profile.months", $0)) }, selection: $months)
                 }
             }
-            if isDenied { Text(T("reminder.denied")).font(.subheadline).foregroundStyle(Smile.lamp).fixedSize(horizontal: false, vertical: true) }
+            DeniedNote(isDenied: isDenied)
             Note(T("profile.dentist.footer"))
             Note(T("today.dentist.body"))
         }

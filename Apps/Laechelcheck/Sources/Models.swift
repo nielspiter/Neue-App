@@ -199,6 +199,9 @@ enum ShadeUncertainty {
         let spread = (first * first + second * second + 1.0 / 6).squareRoot()
         return Int((1.96 * spread + 0.5).rounded(.up))
     }
+
+    /// Kleinster Unterschied zwischen zwei Mitteln aus je zwei Fotos. Ist eines der vier nur mittel vergleichbar, gilt der größere.
+    static func meanThreshold(allGood: Bool) -> Double { allGood ? 3.5 : 5 }
 }
 
 /// „Heller“ oder „dunkler“ nur, wenn drei Dinge zusammenkommen: Beide Fotos zählen (Licht vergleichbar), die geschätzten Spannen
@@ -215,6 +218,30 @@ enum ShadeTrend: Equatable, Sendable {
         guard !previous.range.overlaps(current.range),
               abs(delta) >= ShadeUncertainty.threshold(previous.quality, current.quality) else { return .withinNoise(delta) }
         return delta < 0 ? .brighter(-delta) : .darker(delta)
+    }
+
+    /// Ab so vielen zählenden Fotos stehen je zwei am Anfang und am Ende.
+    static let photosForMeans = 4
+
+    /// Mittel der ersten zwei und der letzten zwei Fotos (älteste zuerst). `nil` bei weniger als vier.
+    static func means(_ readings: [ShadeReading]) -> (first: Double, last: Double)? {
+        guard readings.count >= photosForMeans else { return nil }
+        func mean(_ pair: ArraySlice<ShadeReading>) -> Double { Double(pair.reduce(0) { $0 + $1.stage }) / Double(pair.count) }
+        return (mean(readings.prefix(2)), mean(readings.suffix(2)))
+    }
+
+    /// Aussage über eine ganze Reihe zählender Fotos, älteste zuerst. Ein einzelnes falsch geschätztes Foto verfälscht das Mittel
+    /// aus zweien weniger. Unter vier Fotos gilt die Regel für zwei einzelne. Genannt werden nur ganze Stufen, die voll erreicht sind.
+    static func overall(_ readings: [ShadeReading]) -> ShadeTrend? {
+        guard readings.count > 1, let first = readings.first, let last = readings.last else { return nil }
+        if readings.contains(where: { $0.quality == .poor }) { return .notComparable }
+        guard let means = means(readings) else { return between(first, last) }
+        let used = readings.prefix(2) + readings.suffix(2)
+        let delta = means.last - means.first
+        guard abs(delta) >= ShadeUncertainty.meanThreshold(allGood: used.allSatisfy { $0.quality == .good }) else {
+            return .withinNoise(Int(delta.rounded(.awayFromZero)))
+        }
+        return delta < 0 ? .brighter(Int(-delta)) : .darker(Int(delta))
     }
 }
 

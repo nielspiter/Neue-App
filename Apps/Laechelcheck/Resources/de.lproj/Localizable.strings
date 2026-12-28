@@ -265,7 +265,7 @@
 "story.shade" = "%@, Stufe %d bis %d";
 "trend.unclear" = "Kein sicherer Unterschied";
 "trend.noise.detail.one" = "1 Stufe Unterschied ist noch kein Beweis: So viel kann allein die Schätzung schwanken.";
-"since.same.detail" = "Beide Fotos sind auf dieselbe Stufe geschätzt. Kleine Veränderungen sieht ein Handyfoto nicht.";
+"since.same.detail" = "Geschätzt ist dieselbe Stufe. Kleine Veränderungen sieht ein Handyfoto nicht.";
 "since.brighter" = "Seit %1$@ %2$d Stufen heller";
 "since.darker" = "Seit %1$@ %2$d Stufen dunkler";
 "reason.too_warm" = "Lampenlicht";
@@ -382,7 +382,7 @@
 "goal.curious.detail" = "Deine Zahnfarbe, aus einem Foto geschätzt";
 
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
-"trend.real.short" = "Größer als die angenommene Unsicherheit beider Fotos.";
+"trend.real.short" = "Größer als die Unsicherheit, die wir annehmen.";
 "whitening.method" = "Methode";
 "whitening.more" = "Mehr dazu";
 
@@ -401,7 +401,7 @@
 "poor.clipped" = "Das Foto ist zu hell";
 "poor.paper.clipped" = "Das Blatt ist überbelichtet. So lässt sich die Lichtfarbe nicht prüfen.";
 "cond.cast.clipped" = "Blatt überbelichtet";
-"cond.cast.none" = "Das Weiß des Blatts ließ sich nicht messen, darum höchstens mittel vergleichbar.";
+"cond.cast.none" = "Das Weiß des Blatts ließ sich nicht messen, darum höchstens mittel vergleichbar. Tipp: das Blatt ganz ins Bild und direkt an die Wange halten.";
 "scan.off.title" = "Zurzeit nicht möglich";
 "scan.off.detail" = "Die Auswertung ist gerade nicht erreichbar. Es wurde kein Foto gemacht, nichts verschickt und nichts gezählt. Verlauf, Tagebuch und Erinnerungen gehen weiter.";
 "reminder.dentist.body.approx" = "Deine nächste Kontrolle ist ungefähr jetzt dran, geschätzt nach deiner Angabe. Am besten einen Termin ausmachen.";
@@ -417,3 +417,10 @@
 "whitening.care.source" = "Quellen: EU-Richtlinie 2011/84/EU, Verbraucherzentrale, Mobil Krankenkasse, MotherToBaby. Der Rat bei Schmerzen ist allgemeine Vorsicht.";
 "me.whitening.minor" = "ab 18";
 "goal.minor" = "Zahnfarbe im Blick behalten";
+"story.mean" = "seit %@, im Mittel aus je zwei Fotos geschätzt";
+"history.fromTo.mean" = "Im Mittel von %@ auf %@. Stufe 1 ist am hellsten.";
+"source.trend.mean" = "Ab vier Fotos, die zählen, vergleichen wir genauer: das Mittel der ersten zwei mit dem Mittel der letzten zwei. Dann reichen %@ Stufen, bei nur mittel vergleichbaren Fotos %@.";
+"paywall.limits" = "Kleine Veränderungen bleiben oft unerkannt.";
+"whitening.switch.title" = "Wann hat „%@“ begonnen?";
+"whitening.switch.today" = "Heute";
+"whitening.switch.keep" = "Beginn bleibt: %@";

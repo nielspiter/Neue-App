@@ -265,7 +265,7 @@
 "story.shade" = "%@, nível %d a %d";
 "trend.unclear" = "Sem diferença segura";
 "trend.noise.detail.one" = "Uma diferença de 1 nível ainda não prova nada: só a estimativa pode variar isso.";
-"since.same.detail" = "As duas fotos são estimadas no mesmo nível. Uma foto de telemóvel não vê pequenas mudanças.";
+"since.same.detail" = "A estimativa dá o mesmo nível. Uma foto de telemóvel não vê pequenas mudanças.";
 "since.brighter" = "%2$d níveis mais claro desde %1$@";
 "since.darker" = "%2$d níveis mais escuro desde %1$@";
 "reason.too_warm" = "Luz de candeeiro";
@@ -382,7 +382,7 @@
 "goal.curious.detail" = "A cor dos teus dentes, estimada a partir de uma foto";
 
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
-"trend.real.short" = "Maior do que a incerteza suposta das duas fotos.";
+"trend.real.short" = "Maior do que a incerteza que supomos.";
 "whitening.method" = "Método";
 "whitening.more" = "Mais informações";
 
@@ -401,7 +401,7 @@
 "poor.clipped" = "A foto está demasiado clara";
 "poor.paper.clipped" = "A folha está sobre-exposta. Assim não se pode verificar a cor da luz.";
 "cond.cast.clipped" = "Folha sobre-exposta";
-"cond.cast.none" = "Não foi possível medir o branco da folha, por isso é no máximo medianamente comparável.";
+"cond.cast.none" = "Não foi possível medir o branco da folha, por isso é no máximo medianamente comparável. Dica: mantém a folha toda na foto, encostada à bochecha.";
 "scan.off.title" = "De momento não é possível";
 "scan.off.detail" = "A análise não está disponível neste momento. Não foi tirada nenhuma foto, nada foi enviado nem contado. Histórico, diário e lembretes continuam a funcionar.";
 "reminder.dentist.body.approx" = "A tua próxima consulta é mais ou menos agora, estimado pela tua resposta. O melhor é marcar.";
@@ -417,3 +417,10 @@
 "whitening.care.source" = "Fontes: Diretiva 2011/84/UE, Verbraucherzentrale, Mobil Krankenkasse, MotherToBaby. O conselho sobre a dor é precaução geral.";
 "me.whitening.minor" = "a partir dos 18";
 "goal.minor" = "Acompanhar a cor dos dentes";
+"story.mean" = "desde %@, estimado pela média de duas fotos de cada vez";
+"history.fromTo.mean" = "Em média, de %@ para %@. O nível 1 é o mais claro.";
+"source.trend.mean" = "A partir de quatro fotos que contam comparamos com mais precisão: a média das duas primeiras com a das duas últimas. Então bastam %@ níveis, ou %@ se houver fotos só medianamente comparáveis.";
+"paywall.limits" = "As pequenas mudanças passam muitas vezes despercebidas.";
+"whitening.switch.title" = "Quando começou «%@»?";
+"whitening.switch.today" = "Hoje";
+"whitening.switch.keep" = "Manter o início: %@";

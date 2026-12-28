@@ -11,6 +11,8 @@ struct PlanView: View {
     private var second: Date { PhotoRhythm.nextPhoto(after: .now) ?? .now }
     private var habits: [StainKind] { answers.list("habits").compactMap { StainKind(rawValue: $0) } }
 
+    private var showsCare: Bool { WhiteningPlan.needsCare(answers) }
+
     private var dentistDetail: String {
         switch answers["dentist"] {
         case "longer", "unknown": return T("plan.dentist.soon")
@@ -27,6 +29,7 @@ struct PlanView: View {
                 if typeSize.isAccessibilitySize { button.padding(.horizontal, Smile.margin) }
                 strips
                 VStack(alignment: .leading, spacing: 20) {
+                    if showsCare { Fact(title: T("whitening.care.title"), detail: T("whitening.care")) }
                     Fact(title: T("plan.dentist.title"), detail: dentistDetail)
                     Text(T("plan.honest")).font(.footnote).foregroundStyle(Smile.mute)
                         .fixedSize(horizontal: false, vertical: true)

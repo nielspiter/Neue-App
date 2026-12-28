@@ -265,7 +265,7 @@
 "story.shade" = "%@, level %d to %d";
 "trend.unclear" = "No certain difference";
 "trend.noise.detail.one" = "A difference of 1 level proves nothing yet: the estimate alone can vary that much.";
-"since.same.detail" = "Both photos are estimated at the same level. A phone photo cannot show small changes.";
+"since.same.detail" = "The estimate is the same level. A phone photo cannot show small changes.";
 "since.brighter" = "%2$d levels lighter since %1$@";
 "since.darker" = "%2$d levels darker since %1$@";
 "reason.too_warm" = "Lamp light";
@@ -382,7 +382,7 @@
 "goal.curious.detail" = "Your tooth colour, estimated from a photo";
 
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
-"trend.real.short" = "Bigger than the assumed uncertainty of both photos.";
+"trend.real.short" = "Bigger than the uncertainty we assume.";
 "whitening.method" = "Method";
 "whitening.more" = "More about this";
 
@@ -401,7 +401,7 @@
 "poor.clipped" = "The photo is too bright";
 "poor.paper.clipped" = "The paper is overexposed, so the light colour cannot be checked.";
 "cond.cast.clipped" = "Paper overexposed";
-"cond.cast.none" = "The white of the paper could not be measured, so at most fairly comparable.";
+"cond.cast.none" = "The white of the paper could not be measured, so at most fairly comparable. Tip: hold the whole sheet in the picture, right next to your cheek.";
 "scan.off.title" = "Not possible at the moment";
 "scan.off.detail" = "The estimate is not available right now. No photo was taken, nothing was sent and nothing was counted. History, diary and reminders keep working.";
 "reminder.dentist.body.approx" = "Your next check-up is due around now, estimated from your answer. Best book an appointment.";
@@ -417,3 +417,10 @@
 "whitening.care.source" = "Sources: EU Directive 2011/84/EU, Verbraucherzentrale, Mobil Krankenkasse, MotherToBaby. The advice on pain is general caution.";
 "me.whitening.minor" = "from 18";
 "goal.minor" = "Keep an eye on tooth colour";
+"story.mean" = "since %@, estimated from the average of two photos each";
+"history.fromTo.mean" = "On average from %@ to %@. Level 1 is the lightest.";
+"source.trend.mean" = "From four photos that count, we compare more precisely: the average of the first two with the average of the last two. Then %@ levels are enough, or %@ if photos are only fairly comparable.";
+"paywall.limits" = "Small changes often go unnoticed.";
+"whitening.switch.title" = "When did “%@” start?";
+"whitening.switch.today" = "Today";
+"whitening.switch.keep" = "Keep the start: %@";

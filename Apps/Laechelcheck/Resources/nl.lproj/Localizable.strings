@@ -265,7 +265,7 @@
 "story.shade" = "%@, stap %d tot %d";
 "trend.unclear" = "Geen zeker verschil";
 "trend.noise.detail.one" = "1 stap verschil bewijst nog niets: zoveel kan de schatting alleen al schommelen.";
-"since.same.detail" = "Beide foto’s zijn op dezelfde stap geschat. Kleine veranderingen ziet een telefoonfoto niet.";
+"since.same.detail" = "De schatting geeft dezelfde stap. Kleine veranderingen ziet een telefoonfoto niet.";
 "since.brighter" = "Sinds %1$@ %2$d stappen lichter";
 "since.darker" = "Sinds %1$@ %2$d stappen donkerder";
 "reason.too_warm" = "Lamplicht";
@@ -382,7 +382,7 @@
 "goal.curious.detail" = "Je tandkleur, geschat uit een foto";
 
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
-"trend.real.short" = "Groter dan de aangenomen onzekerheid van beide foto’s.";
+"trend.real.short" = "Groter dan de onzekerheid die we aannemen.";
 "whitening.method" = "Methode";
 "whitening.more" = "Meer hierover";
 
@@ -401,7 +401,7 @@
 "poor.clipped" = "De foto is te licht";
 "poor.paper.clipped" = "Het papier is overbelicht. Zo is de lichtkleur niet te controleren.";
 "cond.cast.clipped" = "Papier overbelicht";
-"cond.cast.none" = "Het wit van het papier was niet te meten, dus hoogstens redelijk vergelijkbaar.";
+"cond.cast.none" = "Het wit van het papier was niet te meten, dus hoogstens redelijk vergelijkbaar. Tip: houd het hele vel in beeld, direct tegen je wang.";
 "scan.off.title" = "Op dit moment niet mogelijk";
 "scan.off.detail" = "De schatting is nu niet bereikbaar. Er is geen foto gemaakt, niets verstuurd en niets geteld. Verloop, dagboek en herinneringen werken gewoon door.";
 "reminder.dentist.body.approx" = "Je volgende controle is ongeveer nu aan de beurt, geschat op basis van je antwoord. Maak het liefst een afspraak.";
@@ -417,3 +417,10 @@
 "whitening.care.source" = "Bronnen: EU-richtlijn 2011/84/EU, Verbraucherzentrale, Mobil Krankenkasse, MotherToBaby. Het advies bij pijn is algemene voorzichtigheid.";
 "me.whitening.minor" = "vanaf 18";
 "goal.minor" = "Tandkleur in de gaten houden";
+"story.mean" = "sinds %@, geschat uit het gemiddelde van telkens twee foto’s";
+"history.fromTo.mean" = "Gemiddeld van %@ naar %@. Stap 1 is het lichtst.";
+"source.trend.mean" = "Vanaf vier foto’s die meetellen vergelijken we preciezer: het gemiddelde van de eerste twee met dat van de laatste twee. Dan zijn %@ stappen genoeg, of %@ als foto’s maar redelijk vergelijkbaar zijn.";
+"paywall.limits" = "Kleine veranderingen blijven vaak onopgemerkt.";
+"whitening.switch.title" = "Wanneer begon ‘%@’?";
+"whitening.switch.today" = "Vandaag";
+"whitening.switch.keep" = "Begin blijft: %@";

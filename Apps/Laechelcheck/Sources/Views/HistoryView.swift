@@ -125,9 +125,12 @@ struct HistoryView: View {
 
     /// Bei einer echten Veränderung stehen die beiden Stufen da, aus denen sich der Titel ergibt.
     private var scale: String {
-        guard let newest = comparable.first, let first = comparable.last, first.id != newest.id else { return T("history.scale") }
-        switch ShadeTrend.between(first.reading, newest.reading) {
-        case .brighter, .darker: return T("history.fromTo", first.stage, newest.stage)
+        let readings = Array(comparable.reversed().map(\.reading))
+        guard let first = readings.first, let last = readings.last, let trend = ShadeTrend.overall(readings) else { return T("history.scale") }
+        switch trend {
+        case .brighter, .darker:
+            guard let means = ShadeTrend.means(readings) else { return T("history.fromTo", first.stage, last.stage) }
+            return T("history.fromTo.mean", ShadeTrend.step(means.first), ShadeTrend.step(means.last))
         case .withinNoise, .notComparable: return T("history.scale")
         }
     }

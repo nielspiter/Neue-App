@@ -5,7 +5,7 @@ Unterschied der Zähne. Ist es gelb, hat das Licht getäuscht. Das sieht man, oh
 Schrift: Das Datum steht auf dem Blatt im Foto.
 
 **Eine Seite, ein Satz.** Die großen Fotostreifen sind das Lauteste, der Titel sagt in Worten, was man daran sieht. Heute
-zeigt das letzte Foto groß und direkt darunter, über dem Knopf, das leere Blatt mit dem nächsten Termin; „4 Stufen heller“ ist dort nur eine
+zeigt das letzte Foto groß und direkt darunter, über dem Knopf, das leere Blatt mit dem nächsten Termin; „Kein sicherer Unterschied“ (oder „4 Stufen heller“) ist dort nur eine
 kleine Zeile. Ist heute kein Foto dran, stehen dort erstes und letztes Foto untereinander, der Termin am Knopf. Im Ergebnis stehen unter den Fotos zwei schmale Leisten mit Stufe und geschätzter Spanne. Der Vergleich beginnt mit dem
 Schieberegler (Münder deckungsgleich, `PairPlacement`) und zeigt beide Spannen auf einer gemeinsamen Leiste. Jede Leiste nennt „hell“ und „dunkel“.
 

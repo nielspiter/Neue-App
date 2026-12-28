@@ -13,8 +13,8 @@ final class LaechelcheckTests: XCTestCase {
     func testDemoDecodes() throws {
         let analysis = try demo()
         XCTAssertTrue(analysis.isUsable)
-        XCTAssertEqual(analysis.stage, 5)
-        XCTAssertEqual(analysis.stageRange, 4...6)
+        XCTAssertEqual(analysis.stage, 8, "am Beispielbild gemessen, siehe testDemoStagesAreMeasured")
+        XCTAssertEqual(analysis.stageRange, 7...9)
         XCTAssertEqual(analysis.conditions.comparability, .good)
         XCTAssertEqual(analysis.trustLevel, .medium, "höchstens mittel, bis Testfotos die Licht-Schwankung messen")
     }
@@ -103,7 +103,7 @@ final class LaechelcheckTests: XCTestCase {
     /// Das Hellste im Bild ist oft ein Fenster. Es darf das gelbe Blatt nicht neutral aussehen lassen.
     func testWindowIsNeverThePaper() {
         let window = ColorGrid.Cell(red: 1, green: 1, blue: 1)
-        let warmPaper = grid(paper: ColorGrid.Cell(red: 0.95, green: 0.88, blue: 0.75), window: window)
+        let warmPaper = grid(paper: ColorGrid.Cell(red: 0.95, green: 0.88, blue: 0.75), light: (1.05, 0.95, 0.78), window: window)
         XCTAssertEqual(LightCheck.measure(warmPaper, mouth: gridMouth)?.cast, .warm)
         XCTAssertNil(LightCheck.measure(grid(paper: nil, window: window), mouth: gridMouth))
     }
@@ -212,7 +212,7 @@ final class LaechelcheckTests: XCTestCase {
         }
         XCTAssertNil(SmileStory.sinceLast(.notComparable, date: before.date))
         XCTAssertEqual(ShadeTrend.withinNoise(1).detail, T("trend.noise.detail.one"))
-        XCTAssertTrue(ShadeTrend.rule.contains("4") && ShadeTrend.rule.contains("7"), "die Erklärung nennt die echten Schwellen")
+        XCTAssertTrue(ShadeTrend.rule.contains("4") && ShadeTrend.rule.contains("7") && ShadeTrend.rule.contains(ShadeTrend.step(3.5)), "die Erklärung nennt die echten Schwellen")
     }
 
     /// „Gelb statt weiß“ steht nur da, wenn das iPhone es am Blatt gemessen hat.
@@ -405,15 +405,18 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(lamp.conditions.comparability, .poor)
     }
 
-    /// Die Fotoreihe erzählt, was in den Entwürfen steht: 9, 9, zählt nicht, 5, 5.
+    /// Die Fotoreihe zeigt, was die App mit diesen Bildern macht: 11, 11, zählt nicht, 8, 8, also kein sicherer Unterschied.
     @MainActor
-    func testDemoSeriesMatchesDesign() {
+    func testDemoSeriesShowsTheRealAnswer() {
         let checks = DemoSeries.checks { Date(timeIntervalSince1970: 1_765_000_000 - Double($0) * 86_400) }
-        XCTAssertEqual(checks.map(\.stage)[0], 9)
+        XCTAssertEqual(checks.map(\.stage), [11, 11, 9, 8, 8])
         XCTAssertEqual(checks.map(\.countsInTrend), [true, true, false, true, true])
         let comparable = Array(TrendSet.comparable(checks).reversed())
-        XCTAssertEqual(SmileStory.overall(comparable)?.title, T("trend.brighter", 4))
-        XCTAssertEqual(SmileStory.overall(Array(comparable.dropFirst()))?.title, T("trend.brighter", 4))
+        XCTAssertEqual(SmileStory.overall(comparable)?.title, T("trend.unclear"))
+        XCTAssertEqual(SmileStory.overall(Array(comparable.dropFirst()))?.title, T("trend.unclear"))
+        XCTAssertEqual(checks.map { $0.light?.cast }, [.neutral, .neutral, .warm, .neutral, .neutral], "am Blatt im Bild gemessen")
+        // Die Bezahlseite nennt für das erste und das neueste Bild dieses Ergebnis.
+        XCTAssertEqual(ShadeTrend.between(checks[0].reading, checks[4].reading).title, T("trend.unclear"))
         XCTAssertEqual(ShadeTrend.between(comparable[1].reading, comparable[0].reading), .withinNoise(0))
     }
 
