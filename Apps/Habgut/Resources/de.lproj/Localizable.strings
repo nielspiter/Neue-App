@@ -61,7 +61,7 @@
 "q.welcome.title" = "Weißt du noch, was alles da war?";
 "q.welcome.sub" = "Ein Foto je Raum, und Habgut schreibt die Liste, die deine Hausratversicherung nach einem Schaden sehen will.";
 "q.rooms.title" = "Welche Räume hast du?";
-"q.rooms.sub" = "Daraus zeichnen wir deinen Grundriss. Du kannst ihn später ändern.";
+"q.rooms.sub" = "Daraus zeichnen wir deinen Grundriss. Ohne Auswahl: Wohnzimmer, Küche, Schlafzimmer. Du kannst ihn später ändern.";
 "q.finish" = "Grundriss zeichnen";
 "plan.title" = "Dein Zuhause, noch leer";
 "plan.sub" = "Mit jedem Foto kommen die Möbel an ihren Platz.";
@@ -74,6 +74,7 @@
 "scan.tip.1" = "Aus einer Ecke fotografieren, dann passt am meisten drauf.";
 "scan.tip.2" = "Licht an. Schranktüren auf, wenn der Inhalt mit soll.";
 "scan.tip.3" = "Bitte ohne Personen, Briefe und Unterlagen im Bild.";
+"scan.tip.4" = "Noch eine Raumseite oder ein Typenschild? Vorher oben rechts „Weitere Fotos“ einschalten.";
 "scan.privacy" = "Belege und Kaufpreise gehen nie mit.";
 "scan.step.1" = "Sachen suchen";
 "scan.step.2" = "Gleiches zusammenfassen";

@@ -61,7 +61,7 @@
 "q.welcome.title" = "Lembrar-se-ia de tudo o que tinha?";
 "q.welcome.sub" = "Uma foto por divisão e o Habgut escreve a lista que o seguro de recheio pede após um sinistro.";
 "q.rooms.title" = "Que divisões tem?";
-"q.rooms.sub" = "Com isto desenhamos a sua planta. Pode alterá-la depois.";
+"q.rooms.sub" = "Com isto desenhamos a sua planta. Sem escolha: sala, cozinha e quarto. Pode alterá-la depois.";
 "q.finish" = "Desenhar a planta";
 "plan.title" = "A sua casa, ainda vazia";
 "plan.sub" = "A cada foto, os móveis ocupam o seu lugar.";
@@ -74,6 +74,7 @@
 "scan.tip.1" = "Fotografe a partir de um canto para apanhar o máximo.";
 "scan.tip.2" = "Acenda a luz. Abra os armários se quiser incluir o conteúdo.";
 "scan.tip.3" = "Sem pessoas, cartas ou documentos na foto, por favor.";
+"scan.tip.4" = "Outro lado ou uma placa? Primeiro ative «Mais fotografias» no canto superior direito.";
 "scan.privacy" = "Recibos e preços nunca são enviados.";
 "scan.step.1" = "A procurar objetos";
 "scan.step.2" = "A agrupar os iguais";

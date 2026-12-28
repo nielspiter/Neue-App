@@ -61,7 +61,7 @@
 "q.welcome.title" = "Ricorderesti tutto quello che avevi?";
 "q.welcome.sub" = "Una foto per stanza e Habgut scrive l’elenco che l’assicurazione casa chiede dopo un danno.";
 "q.rooms.title" = "Quali stanze hai?";
-"q.rooms.sub" = "Da qui disegniamo la tua pianta. Potrai cambiarla dopo.";
+"q.rooms.sub" = "Da qui disegniamo la tua pianta. Senza scelta: soggiorno, cucina, camera. Potrai cambiarla dopo.";
 "q.finish" = "Disegna la pianta";
 "plan.title" = "La tua casa, ancora vuota";
 "plan.sub" = "A ogni foto i mobili prendono posto.";
@@ -74,6 +74,7 @@
 "scan.tip.1" = "Scatta da un angolo, così entra di più.";
 "scan.tip.2" = "Accendi la luce. Apri gli armadi se vuoi includere il contenuto.";
 "scan.tip.3" = "Senza persone, lettere o documenti nella foto, per favore.";
+"scan.tip.4" = "Un altro lato o una targhetta? Prima attiva “Altre foto” in alto a destra.";
 "scan.privacy" = "Scontrini e prezzi non vengono mai inviati.";
 "scan.step.1" = "Cerco gli oggetti";
 "scan.step.2" = "Raggruppo quelli uguali";

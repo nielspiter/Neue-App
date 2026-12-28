@@ -61,7 +61,7 @@
 "q.welcome.title" = "Would you remember everything you had?";
 "q.welcome.sub" = "One photo per room, and Habgut writes the list your home insurer asks for after a loss.";
 "q.rooms.title" = "Which rooms do you have?";
-"q.rooms.sub" = "We draw your floor plan from this. You can change it later.";
+"q.rooms.sub" = "We draw your floor plan from this. If you skip: living room, kitchen, bedroom. You can change it later.";
 "q.finish" = "Draw the floor plan";
 "plan.title" = "Your home, still empty";
 "plan.sub" = "With every photo the furniture moves in.";
@@ -74,6 +74,7 @@
 "scan.tip.1" = "Shoot from a corner to fit in as much as possible.";
 "scan.tip.2" = "Lights on. Open the cupboards if their contents should count.";
 "scan.tip.3" = "Please keep people, letters and documents out of the picture.";
+"scan.tip.4" = "Another side of the room or a type plate? First turn on “More photos” at the top right.";
 "scan.privacy" = "Receipts and prices are never sent.";
 "scan.step.1" = "Finding things";
 "scan.step.2" = "Grouping identical things";

@@ -61,7 +61,7 @@
 "q.welcome.title" = "Vous souviendriez-vous de tout ?";
 "q.welcome.sub" = "Une photo par pièce, et Habgut rédige la liste que votre assurance habitation demande après un sinistre.";
 "q.rooms.title" = "Quelles pièces avez-vous ?";
-"q.rooms.sub" = "Nous en dessinons votre plan. Vous pourrez le modifier plus tard.";
+"q.rooms.sub" = "Nous en dessinons votre plan. Sans choix : salon, cuisine, chambre. Vous pourrez le modifier plus tard.";
 "q.finish" = "Dessiner le plan";
 "plan.title" = "Votre logement, encore vide";
 "plan.sub" = "À chaque photo, les meubles prennent leur place.";
@@ -74,6 +74,7 @@
 "scan.tip.1" = "Placez-vous dans un angle pour cadrer un maximum de choses.";
 "scan.tip.2" = "Allumez la lumière. Ouvrez les placards si leur contenu compte.";
 "scan.tip.3" = "Sans personnes, lettres ni documents sur la photo, s’il vous plaît.";
+"scan.tip.4" = "Un autre côté ou une plaque signalétique ? Activez d’abord « Autres photos » en haut à droite.";
 "scan.privacy" = "Factures et prix ne partent jamais avec.";
 "scan.step.1" = "Recherche des objets";
 "scan.step.2" = "Regroupement des objets identiques";

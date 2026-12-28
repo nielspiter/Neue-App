@@ -61,7 +61,7 @@
 "q.welcome.title" = "Czy pamiętasz, co tam wszystko było?";
 "q.welcome.sub" = "Jedno zdjęcie na pokój, a Habgut przygotuje listę, o którą ubezpieczyciel poprosi po szkodzie.";
 "q.rooms.title" = "Jakie masz pomieszczenia?";
-"q.rooms.sub" = "Na tej podstawie narysujemy plan mieszkania. Później możesz go zmienić.";
+"q.rooms.sub" = "Na tej podstawie narysujemy plan mieszkania. Bez wyboru: salon, kuchnia, sypialnia. Później możesz go zmienić.";
 "q.finish" = "Narysuj plan";
 "plan.title" = "Twój dom, jeszcze pusty";
 "plan.sub" = "Z każdym zdjęciem meble trafiają na swoje miejsce.";
@@ -74,6 +74,7 @@
 "scan.tip.1" = "Zrób zdjęcie z rogu, wtedy zmieści się najwięcej.";
 "scan.tip.2" = "Włącz światło. Otwórz szafki, jeśli ich zawartość ma się liczyć.";
 "scan.tip.3" = "Bez osób, listów i dokumentów na zdjęciu.";
+"scan.tip.4" = "Druga strona pokoju albo tabliczka? Najpierw włącz „Więcej zdjęć” w prawym górnym rogu.";
 "scan.privacy" = "Paragony i ceny nigdy nie są wysyłane.";
 "scan.step.1" = "Szukanie rzeczy";
 "scan.step.2" = "Łączenie takich samych";

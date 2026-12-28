@@ -61,7 +61,7 @@
 "q.welcome.title" = "Weet je nog wat er allemaal stond?";
 "q.welcome.sub" = "Eén foto per kamer en Habgut maakt de lijst die je inboedelverzekeraar na schade wil zien.";
 "q.rooms.title" = "Welke kamers heb je?";
-"q.rooms.sub" = "Hiermee tekenen we je plattegrond. Je kunt hem later aanpassen.";
+"q.rooms.sub" = "Hiermee tekenen we je plattegrond. Zonder keuze: woonkamer, keuken, slaapkamer. Je kunt hem later aanpassen.";
 "q.finish" = "Plattegrond tekenen";
 "plan.title" = "Je huis, nog leeg";
 "plan.sub" = "Met elke foto krijgen de meubels hun plek.";
@@ -74,6 +74,7 @@
 "scan.tip.1" = "Fotografeer vanuit een hoek, dan past er het meeste op.";
 "scan.tip.2" = "Licht aan. Kastdeuren open als de inhoud mee moet.";
 "scan.tip.3" = "Graag zonder mensen, brieven of papieren in beeld.";
+"scan.tip.4" = "Nog een kant of een typeplaatje? Zet eerst rechtsboven ‘Meer foto's’ aan.";
 "scan.privacy" = "Bonnen en prijzen gaan nooit mee.";
 "scan.step.1" = "Spullen zoeken";
 "scan.step.2" = "Gelijke spullen samenvoegen";

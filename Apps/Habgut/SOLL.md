@@ -223,7 +223,7 @@ Blatt ausgibt, das ein deutscher Versicherer sehen will, mit ehrlich gekennzeich
 - **A15 Verlauf und Erinnerung:** jährliche Erinnerung (V4); Datum der letzten Prüfung je Raum.
 - **A16 Mehr als ChatGPT:** Summen, Abgleich mit der Versicherungssumme und PDF entstehen auf dem Gerät.
 - **A17 Datenschutz-Satz vor dem ersten Foto**, wörtlich nach Messlatte. Wichtig hier: nicht „alles bleibt auf dem iPhone“ schreiben, denn das Raumfoto wird zur Auswertung kurz übertragen. Belegfotos werden nicht übertragen; das ausdrücklich sagen und einhalten. Export frei (B5.4).
-- **A18 Fragebogen kurz:** Wohnfläche, Versicherungssumme (freiwillig), Räume. Mehr nicht.
+- **A18 Fragebogen kurz:** Wohnfläche, Versicherungssumme (freiwillig), Räume. Mehr nicht. Stand 28.12.2026: nur noch die Raumfrage, überspringbar; ohne Wahl gelten Wohnzimmer, Küche, Schlafzimmer.
 - **A4 ⛔ Kein Wochenabo:** nur Monats- und Jahresprodukt.
 - **A20 ⛔ Eigenständig:** Ergebnis ist eine Raum-Liste zum Abhaken, kein Einzelbefund; sichtbar anders als Fundwert.
 

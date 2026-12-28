@@ -12,7 +12,7 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
 | Proxy-ID | `inventory` (`proxy/src/recipes/inventory.ts`) |
 | Abos | `habgut.premium.yearly` **35,99 €** (7 Tage gratis), `habgut.premium.monthly` **4,99 €**. **Kein Wochenabo, kein Einmalkauf** (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz). Bezug: Retinelle 39,90 €/Jahr und 5,69 €/Monat, Under My Roof 39,99 €/Jahr und 5,99 €/Monat (Store DE, Stand 2026-11-28, `docs/branche/funktionen/Habgut.md`) |
 | Gratis | 5 Raumfotos. Immer gratis und unbegrenzt: Eintragen von Hand, Ändern, Abgleich mit der Versicherungssumme, Schadensliste, PDF, Tabelle, Sicherung |
-| Aufbau | Leitbild **Das Modell deiner Wohnung** (`LEITBILD.md`, 25.12.2026): Die Wohnung ist ein Modell schräg von oben mit wiedererkennbaren Möbeln. Leere Räume tragen ein Plus, im Schadensfall bleibt von fehlenden Sachen nur die rote Form. Eigene Begrüßung → eine Frage (Räume) → leerer Grundriss → erstes Raumfoto → Raum erfasst. Eigene Bezahlseite, klassische Leiste ohne schwebenden Kamera-Knopf, Systemschrift |
+| Aufbau | Leitbild **Das Modell deiner Wohnung** (`LEITBILD.md`, 25.12.2026): Die Wohnung ist ein Modell schräg von oben mit wiedererkennbaren Möbeln. Leere Räume tragen ein Plus, im Schadensfall bleibt von fehlenden Sachen nur die rote Form. Eigene Begrüßung → eine Frage (Räume, überspringbar) → leerer Grundriss → erstes Raumfoto → Raum erfasst. Eigene Bezahlseite, klassische Leiste ohne schwebenden Kamera-Knopf, Systemschrift |
 | Farben | Weiß `#FFFFFF`, Blau `#1F4E8C`, dunkel `#0B0F15` mit `#8FB6EA`; Rot `#C22F25` nur für „weg oder beschädigt“ |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Umschalter unter „Ich“; Texte aus `tools/texte.py` |
 | Bereiche | Zuhause · Liste · Versicherung · Ich |
@@ -21,6 +21,8 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
 - **Raumfoto → Liste zum Abhaken:** bis zu 25 Gegenstände mit heutigem Neuwert als Spanne, Sicherheitsstufe,
   „warum dieser Wert“, Wertsachen-Kennzeichen, Ort der Seriennummer. Marke nur, wenn lesbar. Gleiches wird
   zusammengefasst (4 Stühle). Was schon im Raum steht, bekommt die KI mit, damit nichts doppelt kommt.
+- **Ein Foto genügt:** Die Auswertung startet nach dem ersten Raumfoto sofort. Andere Raumseite und Typenschild nimmt man auf,
+  wenn man in der Kamera vorher „Weitere Fotos“ einschaltet (Tipp in der Kamera). Dunkle oder unscharfe Fotos hält schon das iPhone an, ohne sie zu senden.
 - **Eintrag wie der Versicherer ihn will:** Bezeichnung, Marke/Modell, Seriennummer, Anzahl, Zustand, Kaufdatum,
   Kaufpreis, Neuwert heute, Foto, Belegfoto, Notiz, Raum. Der heutige Wert trägt sein Etikett („eigene Angabe“,
   „KI-Schätzung“ oder „nur Kaufpreis“); Kaufpreis und Beleg werden getrennt davon als Nachweis geführt.

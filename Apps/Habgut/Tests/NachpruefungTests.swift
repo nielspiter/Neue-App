@@ -128,6 +128,39 @@ final class NachpruefungTests: XCTestCase {
         }
     }
 
+    // MARK: Funktion FM1, FM2 (28.12.)
+
+    /// Ein Raumfoto startet die Auswertung ohne weiteres Antippen; die Zusatzfotos bleiben, und ein Tipp nennt den Knopf dafür.
+    func testOnePhotoStartsTheAnalysisAndMoreStayPossible() throws {
+        let context = ModelContext(try container())
+        let kitchen = Room(kind: .kitchen)
+        context.insert(kitchen)
+        for room in [nil, kitchen] {
+            let config = AppRecipe.scanConfig(room: room)
+            XCTAssertTrue(config.autoAnalyzeAfterFirstShot)
+            XCTAssertEqual(config.extraShots.count, 2, "andere Raumseite und Typenschild")
+            XCTAssertTrue(config.checksPhotoQuality, "dunkel oder unscharf fällt vor dem Senden auf")
+            XCTAssertFalse(config.isFreeOfCharge)
+            XCTAssertTrue(config.tips.contains(T("scan.tip.4")))
+        }
+        // So heißt der Knopf in der Kamera (Kern, `capture.moreShots`).
+        let button = ["de": "Weitere Fotos", "en": "More photos", "fr": "Autres photos", "es": "Más fotos", "it": "Altre foto",
+                      "pt": "Mais fotografias", "nl": "Meer foto's", "pl": "Więcej zdjęć"]
+        for language in AppLang.codes {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let tip = try XCTUnwrap(Bundle(path: path)).localizedString(forKey: "scan.tip.4", value: nil, table: nil)
+            XCTAssertTrue(tip.contains(try XCTUnwrap(button[language])), "\(language): \(tip)")
+        }
+    }
+
+    /// Die Raumfrage lässt sich überspringen; der Grundriss hat dann drei Räume, mit Wahl genau die gewählten.
+    func testRoomQuestionCanBeSkipped() throws {
+        let question = try XCTUnwrap(AppRecipe.questions.first { $0.id == "rooms" })
+        XCTAssertTrue(question.isSkippable)
+        XCTAssertEqual(Household.chosenRooms(OnboardingAnswers()), [.living, .kitchen, .bedroom])
+        XCTAssertEqual(Household.chosenRooms(OnboardingAnswers(values: ["rooms": "office,garage"])), [.office, .garage])
+    }
+
     // MARK: N3
 
     func testDuplicatesAreFound() {

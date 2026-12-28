@@ -116,13 +116,16 @@ enum AppRecipe {
         let known = knownItems(room?.sortedItems ?? [])
         return ScanFlowConfig(
             title: room?.name ?? T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: [T("scan.tip.1"), T("scan.tip.4"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             extraShots: [
                 ExtraShot(title: T("scan.extra.other"), hint: T("scan.extra.other.hint")),
                 ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint"))
             ],
+            // Ein Foto genügt: Die Auswertung startet sofort. Raumseite und Typenschild kommen über „Weitere Fotos“ dazu (Tipp 4).
+            // Ein misslungenes Foto kostet nichts: zu dunkel oder unscharf fällt schon auf dem iPhone auf, eine leere Liste zählt nicht.
+            autoAnalyzeAfterFirstShot: true,
             context: {
                 var values: [String: String] = [:]
                 if let roomName { values["room"] = roomName }
@@ -142,7 +145,9 @@ enum AppRecipe {
                     [RoomKind.living, .kitchen, .bedroom, .kids, .bathroom, .office, .hallway, .basement, .garage].map {
                         OnboardingOption($0.rawValue, title: $0.title)
                     }
-                )
+                ),
+                // Ohne Wahl geht es mit einem Antippen weiter: Wohnzimmer, Küche, Schlafzimmer (`Household.chosenRooms`).
+                isSkippable: true
             )
         ]
     }
