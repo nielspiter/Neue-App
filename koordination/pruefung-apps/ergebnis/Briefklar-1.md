@@ -3,7 +3,8 @@
 ## Stand
 - App-Zweig `claude/pruefung-briefklar`, Commit `57d026f2faad40a5a2941ff5049112a2f1de899b` (Ausgang `23295c1341d6656c698e01a908e08c0b9c82eb80`).
 - Prüfzweig `claude/pruef-briefklar1`, Commit `653fd7d188ca4a825b7483c911444984004fa494` (nur Mac-Typ, Zeitgrenze, aktive App geändert).
-- Prüflauf (Bau, Tests): **52212930072**. Voller Fotosatz (72 Fotos, 3 Teile): **52212938770**. Bei Übergabe LAUFSTAND
+- Prüflauf (Bau, Tests): **52212930072**. Voller Fotosatz (72 Fotos, 3 Teile): **52212938770**. Bei Übergabe ist „Übersetzungen und Proxy“ grün; Mac-Bau, Tests und Fotos warten noch auf einen freien Mac bei GitHub.
+- **Der Swift-Code der Oberfläche ist noch nirgends übersetzt worden.** Das zeigt erst der Prüflauf.
 - Hier geprüft (Linux, ohne Mac): `check_strings.py` „Übersetzungen OK“; Proxy `typecheck` sauber, 166 von 166 Tests; 20 neue Logik-Tests ohne Fehler;
   49 alte Tests ohne Oberfläche: 48 ohne Fehler, 1 Fehler nur durch den Linux-Ersatz für Sprachnamen. Tests mit Oberfläche, Fotos, Speicher und die 5 Kern-Tests laufen erst im Prüflauf.
 - Nicht geprüft: ob die alten Fassungen an jedem neuen Test einzeln scheitern (die meisten Tests benutzen neue Bausteine und lassen sich mit dem alten Stand nicht übersetzen).
