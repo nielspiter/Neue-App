@@ -36,3 +36,40 @@
 - Schwarze Streifen auf k10h, k12 und x1h im Satz 13 halte ich für Aufnahmefehler des Simulators; am neuen Satz gegenprüfen.
 - Am Gerät ungeprüft.
 - Nur von einem Prüfer genannt, nicht beauftragt, nicht geändert: Text der Notbremse, Pause, Bezahlseite, Titel „Offenes WLAN“, „…“ im verdeckten Schlüssel (x4d3, 320 Breite mit Tastatur).
+
+---
+
+# Nachtrag: Nachbesserung P1 bis P3 (28.12.)
+
+- **Stand:** App-Zweig `claude/vpn-leitbild`, ee06e9e9b65607ff210bef6f0f74fc6247e50e04.
+- **Prüfzweig:** `claude/pruef-heimtunnel16`, 0daca8a5538ed865524282b74444c4cf98fdcd92. **CI 52275426289, bei der Übergabe in der Warteschlange, Ergebnis offen.**
+- **Alter Lauf 52266789753:** abgebrochen, sein App-Bau hatte nicht begonnen.
+- **Fotos 52267037203** laufen weiter, am Stand vor dieser Nachbesserung (f1baf69b9). An Aufbau und Texten hat sich nichts geändert, nur wann ein Satz erscheint.
+- **Hier geprüft:** Swift-Syntax aller Dateien; `TunnelController` und `TunnelBedienung` im Linux-Nachbau des Prüfers, alter Stand gegen neuen. Das iOS-Verhalten darin ist ein Modell. Die neuen Tests selbst sind noch nicht gelaufen.
+
+| Punkt | Änderung | Nachbau alt → neu | Test (`Runde14Tests`) |
+|---|---|---|---|
+| P1 | Eine andere Einrichtung gilt erst, wenn sie fertig gelesen ist (beim Schreiben und beim Lesen). Teilen sich altes und neues Zuhause den einen iOS-Platz, bleibt ein neuer Tunnel so lange ohne Namen | „Wählen nach Fehlversuch“ Hof → Eltern: falscher Name 11 von 12 → 0; „Löschen abgelehnt“ Hof → Eltern: ohne Namen 10 von 12 → 0; übrige Paare 0 → 0 | `testSelbstVerbundenerTunnelBekommtNieDenAltenNamen`, `testWechselInIOSBekommtBeimLesenNichtDenAltenNamen` |
+| P2 | Wer während eines bloßen Versuchs ein anderes Zuhause wählt, gibt es iOS sofort. Führt der Auto-Schutz trotzdem noch woanders hin, steht weder „startet gleich“ noch „versucht es weiter“ da. Nach dem Löschen zählen die Fehler des übrigen Zuhauses wieder | „startet gleich“ dauerhaft → Fehler des gewählten Zuhauses | `testWahlWaehrendEinesVersuchsGibtIOSDasNeueZiel`, `testStartetGleichNurZumGewaehltenZuhause`, `testNachDemLoeschenZaehltDerFehlerDesUebrigen` |
+| P3 | Der Neubeginn ist ein Vorgang; „Trennen“ davor oder währenddessen verhindert den Start | nach 5, 20, 60 ms wieder verbunden → getrennt | `testTrennenWaehrendDesNeubeginnsBleibtGetrennt` |
+| Testlücke | Lehnt iOS alles ab, bleiben Pause und ihr Ende | | `testAbgelehntesLoeschenLaesstNichtDasAlteStehen`, erweitert |
+
+## Die 2 von 1.215 Lagen zur Notbremse
+- **Derselbe Startwert ging nicht:** Der Zufallslauf des Prüfers hatte keinen festen Startwert. Ich habe stattdessen den gemeldeten Ablauf mit allen 16 verdeckten Möglichkeiten nachgestellt (Notbremse an/aus, iOS nimmt Löschen und Schreiben an oder nicht).
+- **Ergebnis:** Am alten Stand weichen 2 von 16 ab, **der Fehler lag in der App**. War das einzige Zuhause gelöscht und tippte jemand danach „Trennen“, schrieb die App die gelöschte Einrichtung aus dem Speicher an iOS zurück, samt Notbremse. iOS hatte sie also **an**, die App sagte nichts davon. Still aus war sie in keiner der 16 Lagen.
+- **Behoben:** Nach dem Löschen liest die App neu, und ohne eingerichtetes Zuhause schreibt „Trennen“ nichts. Danach 0 von 16. Test: `testTrennenLegtKeinGeloeschtesZuhauseWiederAn`.
+- **Zufallsläufe neu, jetzt mit festem Startwert 1 bis 6:** 7.237 Lagen, kein falsches Ziel, keine Abweichung der Notbremse. Alter Stand mit Startwert 1: 1 falsches Ziel in 1.196 Lagen.
+- **Annahme:** Dass iOS eine gelöschte Einrichtung beim Schreiben wieder anlegt, ist Verhalten des Modells, am Gerät nicht geprüft. Die Behebung schadet nicht, falls es anders ist.
+
+## Wo ein Name steht
+- **Start, WLAN-Prüfung, Zuhause:** aus dem Ziel des laufenden Tunnels; ist es nicht belegt, steht kein Name da, jetzt auch beim Trennen.
+- **Tagebuch:** aus der Uhr der Verbindung, die denselben belegten Wert bekommt; unbelegt bleibt der Eintrag ohne Namen.
+- **Hinweis „Der Auto-Schutz führt noch zu …“:** nennt die Einrichtung bei iOS, nicht den Tunnel.
+- **Mitteilungen** nennen keinen Zuhause-Namen. **Ein Widget** gibt es in der App nicht.
+
+## Entscheidungen
+- Die Lösung des Prüfers (Name gleich nach dem Speichern setzen) ist durch die strengere ersetzt: Zwischen Speichern und Rückmeldung bliebe sonst eine kleine Lücke.
+- Folge von P2: Ein von Hand begonnener Versuch zum alten Zuhause endet, wenn man ein anderes wählt (nur mit Auto-Schutz). Greift der Auto-Schutz in diesem Netz nicht, muss man danach selbst auf „Nach Hause tunneln“ tippen.
+
+## Offen
+- CI 52275426289 und die Fotos. Am Gerät: Reihenfolge bei P1, Verhalten von iOS nach dem Löschen.

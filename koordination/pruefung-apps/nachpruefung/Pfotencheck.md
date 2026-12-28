@@ -412,7 +412,7 @@ Also 14 von 120 sicher still, bis zu 29 je nach Auslegung. Wer „Nichts davon�
 
 **Die 15 Auslegungsfälle:** Heu bleibt liegen (en, fr, nl), Meerschweinchen will kein Gemüse (de, en), Gewichtsverlust mit nassem Kinn, Hamster mit nassem Po, „Katzenstreu seit gestern trocken“ (en, es, pt, pl), Katze bei der Geburt erschöpft, Bartagame mit schwarzem Bart, rotbrauner Urin, offene Naht.
 
-**Gut abgedeckt:** Hitze 6 von 6 über die Seite. Trauben, Rosinen, Xylit, Schneckenkorn und Lilie: 11 von 11 über Wort oder Seite. Vögel 12 von 13.
+**Gut abgedeckt:** Hitze 6 von 6 über die Seite. Trauben, Rosinen, Xylit, Schneckenkorn und Lilie: 12 von 12 über Wort oder Seite. Vögel 13 von 14.
 
 **Schwere:** mittel. Hundeflohmittel auf der Katze, stockende Geburt und Kaninchen mit wenig Kot kommen im Alltag vor, und Stunden zählen. Unter (a) stand in all diesen Fällen „im Zweifel heute anrufen“.
 
