@@ -163,20 +163,27 @@ final class Z2CoverageProfileRowsTests: XCTestCase {
         for symbol in symbols { XCTAssertFalse(symbol.hasSuffix(".fill"), symbol) }
     }
 
-    /// X-Befund PR 80: Die Datenkarte hat einen eigenen Text und nennt alle Datenflüsse (Tageswerte, Open Food Facts).
+    /// X-Befund PR 80: Die Datenkarte hat einen eigenen Text und nennt genau die Datenflüsse, die es gibt: Fotos,
+    /// Beschreibungen und die Suche. Tageswerte gehen seit 28.12.2026 (K16) nicht mehr hinaus und stehen darum nicht mehr da.
     func testDataCardBodyNamesAllDataFlowsInBothLanguages() throws {
         XCTAssertEqual(GainPrivacy.sentence, T("priv9.sentence"))
         XCTAssertFalse(T("gp26.dataCard.title").hasPrefix("gp26."))
         XCTAssertFalse(T("gp26.dataCard.body").hasPrefix("gp26."))
         XCTAssertNotEqual(T("gp26.dataCard.body"), GainPrivacy.sentence)
         let bundle = Bundle(for: PlanStore.self)
-        for (lang, dayValues) in [("de", "Tageswerte"), ("en", "day values")] {
+        XCTAssertEqual(Recipe.analysisContext(), [:], "gehen wieder Tageswerte mit, muss die Karte sie nennen")
+        let flows: [(lang: String, sent: [String], dayValues: String)] = [
+            (lang: "de", sent: ["Fotos", "Beschreibungen", "Suchbegriff", "Strichcode-Nummer"], dayValues: "Tageswerte"),
+            (lang: "en", sent: ["Photos", "descriptions", "search term", "barcode number"], dayValues: "day values")
+        ]
+        for (lang, sent, dayValues) in flows {
             let path = try XCTUnwrap(bundle.path(forResource: lang, ofType: "lproj"), lang)
             let table = try XCTUnwrap(Bundle(path: path), lang)
             let body = table.localizedString(forKey: "gp26.dataCard.body", value: "__fehlt__", table: nil)
             XCTAssertNotEqual(body, "__fehlt__", lang)
             XCTAssertTrue(body.contains("Open Food Facts"), lang)
-            XCTAssertTrue(body.contains(dayValues), lang)
+            for flow in sent { XCTAssertTrue(body.contains(flow), "\(lang) \(flow)") }
+            XCTAssertFalse(body.contains(dayValues), lang)
         }
     }
 }

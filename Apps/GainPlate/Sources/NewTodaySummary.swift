@@ -19,7 +19,8 @@ struct NewTodaySummary: Equatable {
     /// `kcalTarget`: GP-0350, Tagesziel eines vergangenen Tages, wie es an dem Tag galt (`Z2DayTargets`); nil = Plan.
     /// `dayMacros`: GP-0350c (R4), Nährwert-Ziele eines vergangenen Tages, wie sie an dem Tag galten
     /// (`Z2DayTargets.macros`); nil = Plan. Nur mit Plan (ohne Plan gibt es keine Ziele für Kohlenhydrate und Fett).
-    static func make(plan: GainPlan?, meals: [Meal], day: Date, calendar: Calendar = .current,
+    /// `countsMissing`: K12, Einträge ohne Angabe zählen; die Wochenleiste zeigt sie nicht und spart sich das Lesen.
+    static func make(plan: GainPlan?, meals: [Meal], day: Date, calendar: Calendar = .current, countsMissing: Bool = true,
                      extraKcal: Double = 0, kcalTarget: Double? = nil,
                      dayMacros: Z2DayTargets.Macros? = nil) -> NewTodaySummary {
         let dayMeals: [Meal] = meals.on(day, calendar: calendar)
@@ -42,7 +43,7 @@ struct NewTodaySummary: Equatable {
                                                        high: span.high, step: 1)
         let budget: Bool = (plan?.currentPhase ?? .gain) != .gain || RecompGoal.isActive(plan)
         return NewTodaySummary(eaten: totals, targets: targets, left: left, hasEstimates: estimates,
-                               mealCount: dayMeals.count, isBudget: budget, missingNote: dayMeals.missingNote)
+                               mealCount: dayMeals.count, isBudget: budget, missingNote: countsMissing ? dayMeals.missingNote : nil)
     }
 
     /// Gegessen eines Nährwerts (Eiweiß, Kohlenhydrate, Fett).
@@ -152,8 +153,8 @@ enum NewTodayWeek {
         return zip(days, starts).map { day, start in
             let dayMeals: [Meal] = byDay[start] ?? []
             guard !dayMeals.isEmpty else { return (has: false, progress: 0) }
-            return (has: true, progress: NewTodaySummary.make(plan: plan, meals: dayMeals, day: day,
-                                                               calendar: calendar).kcalProgress)
+            return (has: true, progress: NewTodaySummary.make(plan: plan, meals: dayMeals, day: day, calendar: calendar,
+                                                               countsMissing: false).kcalProgress)
         }
     }
 

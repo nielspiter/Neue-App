@@ -5,7 +5,8 @@ import PhotoCore
 /// GP-0071 (D241): Leistung der Heute-Seite. Die reinen Berechnungen (Tagessummen, Wochenleiste mit Punkten und Ringen,
 /// Tage mit Einträgen, Wochenrückblick) bleiben mit 60 Einträgen am Tag und 90 Tagen Verlauf (5400 Einträge) unter 50 ms.
 /// Nur Logik, keine Ansichten. Erzeugte Testdaten im Speicher, keine echten Nutzerdaten. Gemessen wird der Median aus
-/// 5 Läufen nach einem Aufwärmlauf; die Grenze bleibt 50 ms.
+/// 5 Läufen nach einem Aufwärmlauf; die Grenze bleibt 50 ms. Auf einem langsameren Rechner wächst sie nur so weit, wie eine
+/// feste Vergleichsarbeit dort länger dauert (`slowness`).
 final class Z2Gp0071PerformanceTests: XCTestCase {
     private let limitMs: Double = 50
     /// Alle vier Berechnungen zusammen: je 50 ms, gemeinsam 100 ms. Auf den geteilten CI-Macs schwankte die Summe
@@ -13,6 +14,9 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
     private let combinedLimitMs: Double = 100
     /// Gemessene Zeiten; `Z9Gp0071ReportTests` gibt sie als letzte Testklasse aus (die CI zeigt nur das Ende des Logs).
     static var results: [String: Double] = [:]
+    /// Dauer der Vergleichsarbeit auf den üblichen CI-Macs (macos-26, Apple-Chip). Die Tagessumme enthält dieselbe Arbeit und
+    /// brauchte dort in vier Läufen vom 16. bis 22.12.2026 zwischen 11,6 und 17,8 ms; 18 ms ist also schon der langsamste Fall.
+    private let referenceMs: Double = 18
     private let entriesPerDay = 60
     private let days = 90
 
@@ -61,6 +65,19 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
         return times[times.count / 2]
     }
 
+    /// Wie viel langsamer ist dieser Rechner als der übliche? Nie unter 1. Gemessen mit Arbeit, die nur hier im Test steht
+    /// (Datum jedes Eintrags lesen und mit einem Tag vergleichen): Wird die App langsamer, wächst die Grenze nicht mit.
+    private func slowness(_ meals: [Meal]) -> Double {
+        var sink = 0
+        let ms = medianMs {
+            for meal in meals where calendar.isDate(meal.date, inSameDayAs: now) { sink += 1 }
+        }
+        XCTAssertEqual(sink, 6 * entriesPerDay)
+        print("GP-0071 Vergleichsarbeit: \(ms) ms (üblich höchstens \(referenceMs))")
+        Self.results["Vergleichsarbeit"] = ms
+        return max(ms / referenceMs, 1)
+    }
+
     func testTestDataShape() {
         let meals = makeMeals()
         XCTAssertEqual(meals.count, 5400)
@@ -83,27 +100,29 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
 
     func testDaySummaryUnderLimit() {
         let meals = makeMeals()
+        let limit: Double = limitMs * slowness(meals)
         var sink = 0.0
         let ms = medianMs { sink += NewTodaySummary.make(plan: nil, meals: meals, day: now, calendar: calendar).eaten.kcal }
-        print("GP-0071 Tagessumme: \(ms) ms (Grenze \(limitMs))")
+        print("GP-0071 Tagessumme: \(ms) ms (Grenze \(limit))")
         Self.results["Tagessumme"] = ms
         XCTAssertGreaterThan(sink, 0)
-        XCTAssertLessThan(ms, limitMs)
+        XCTAssertLessThan(ms, limit)
     }
 
     func testWeekStripUnderLimit() {
         let meals = makeMeals()
         let week = fullWeek
+        let limit: Double = limitMs * slowness(meals)
         var sink = 0.0
         let ms = medianMs {
             for i in NewTodayWeek.stripInfo(for: week, plan: nil, meals: meals, calendar: calendar) {
                 sink += (i.has ? 1 : 0) + i.progress
             }
         }
-        print("GP-0071 Wochenleiste (Punkte und Ringe): \(ms) ms (Grenze \(limitMs))")
+        print("GP-0071 Wochenleiste (Punkte und Ringe): \(ms) ms (Grenze \(limit))")
         Self.results["Wochenleiste (Punkte und Ringe)"] = ms
         XCTAssertGreaterThan(sink, 0)
-        XCTAssertLessThan(ms, limitMs)
+        XCTAssertLessThan(ms, limit)
     }
 
     func testDaysWithEntriesUnderLimit() {
@@ -136,6 +155,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
         let meals = makeMeals()
         let weights: [(date: Date, kg: Double)] = [(date: now, kg: 70)]
         let week = fullWeek
+        let limit: Double = combinedLimitMs * slowness(meals)
         var sink = 0.0
         let ms = medianMs {
             sink += NewTodaySummary.make(plan: nil, meals: meals, day: now, calendar: calendar).eaten.kcal
@@ -146,10 +166,10 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
             sink += Double(WeekReview.content(meals: meals, weights: weights, plan: nil, state: .normal, now: now,
                                               calendar: calendar).loggedDays)
         }
-        print("GP-0071 Alles zusammen: \(ms) ms (Grenze \(combinedLimitMs))")
+        print("GP-0071 Alles zusammen: \(ms) ms (Grenze \(limit))")
         Self.results["Alles zusammen"] = ms
         XCTAssertGreaterThan(sink, 0)
-        XCTAssertLessThan(ms, combinedLimitMs)
+        XCTAssertLessThan(ms, limit)
     }
 }
 

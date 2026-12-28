@@ -113,6 +113,7 @@ final class Nachpruefung28Runde4Tests: XCTestCase {
         XCTAssertEqual(NewTodaySummary.make(plan: nil, meals: [gap, full], day: now).missingNote,
                        T("gp409.day.missing.one", MissingMacros.name(.protein)))
         XCTAssertNil(NewTodaySummary.make(plan: nil, meals: [full], day: now).missingNote)
+        XCTAssertNil(NewTodaySummary.make(plan: nil, meals: [gap], day: now, countsMissing: false).missingNote, "Wochenleiste")
     }
 
     func testEveryDaySumShowsTheNote() throws {
