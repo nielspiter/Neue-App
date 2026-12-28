@@ -95,6 +95,26 @@ final class SecondColumnTests: XCTestCase {
         XCTAssertTrue(isCovered(date, [("Anschrift: Lindenweg 12", box(0.08, 0.1, 0.35)), ("Wien, 3. Mai 2024", date)]))
     }
 
+    /// „Muster, 3. Mai 2026“ ist kein Ort, wenn Muster auch im überdeckten Namen steht; der eigene Ort bleibt lesbar.
+    func testNameBeforeTheDateStaysCovered() {
+        let date = box(0.65, 0.1, 0.25)
+        for (field, day, native) in [("Anschrift", "3. Mai 2026", "Wien, 3. Mai 2026"), ("Address", "3 May 2026", "London, 3 May 2026"), ("Adresse", "le 3 mai 2026", "Paris, le 3 mai 2026"),
+                                     ("Dirección", "3 de mayo de 2026", "Madrid, 3 de mayo de 2026"), ("Indirizzo", "3 maggio 2026", "Roma, 3 maggio 2026"),
+                                     ("Endereço", "3 de maio de 2026", "Lisboa, 3 de maio de 2026"), ("Adres", "3 mei 2026", "Amsterdam, 3 mei 2026"), ("Adres", "3 maja 2026", "Warszawa, 3 maja 2026")] {
+            func block(_ text: String) -> [(String, CGRect)] {
+                [(field, box(0.08, 0.1, 0.1)), ("Erika Müster", box(0.08, 0.132, 0.2)), ("Lindenweg 12", box(0.08, 0.164, 0.2)),
+                 ("1010 " + native.prefix { $0 != "," }, box(0.08, 0.196, 0.2)), (text, date)]
+            }
+            for name in ["Müster", "Muster", "Erika"] { XCTAssertTrue(isCovered(date, block(name + ", " + day)), name + " " + day) }
+            XCTAssertTrue(isFree(date, block(native)), native)
+            // Der Name steht in einem anderen Feld.
+            let filled = [("Name: Mia Muster", box(0.08, 0.05, 0.3)), (field + ": Lindenweg 12", box(0.08, 0.1, 0.35))]
+            XCTAssertTrue(isCovered(date, filled + [("Muster, " + day, date)]), day)
+            XCTAssertTrue(isFree(date, filled + [(native, date)]), native)
+        }
+        XCTAssertTrue(isCovered(date, [("Name: Mia Muster", box(0.08, 0.05, 0.3)), ("Kundennummer: 471100", box(0.08, 0.1, 0.35)), ("Muster, den 3. Mai 2026", date)]))
+    }
+
     func testStreetBelowTheAddressFieldIsCovered() {
         let entry = box(0.1, 0.135, 0.25)
         for street in ["Lindenweg 12", "Lindenweg 12a", "Lange Straße 5, Tür 3", "Hauptstr. 7", "12 Example Road", "12 rue des Lilas", "Calle Mayor 5", "Via Roma 5", "Rua Augusta 5", "Lindelaan 12", "ul. Lipowa 12", "Los Olivos 3"] {

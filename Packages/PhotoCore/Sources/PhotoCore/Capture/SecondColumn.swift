@@ -44,10 +44,11 @@ enum SecondColumn {
 
     // MARK: Zweite Spalte
 
-    static func isUnrelated(_ text: String, to field: Field, year: Int) -> Bool {
+    /// `names`: Wörter aus überdeckten Zeilen ohne Zahl, siehe `nameWords`.
+    static func isUnrelated(_ text: String, to field: Field, year: Int, names: Set<String> = []) -> Bool {
         // Lange Nummern und Adressen im Netz sind nie sicher.
-        if has("@|(?:\\d[\\s/-]?){6,}", text), !isLetterDate(text, beside: field, year: year) { return false }
-        return isTask(text) || isAmount(text) || isHeading(text) || isLetterDate(text, beside: field, year: year)
+        if has("@|(?:\\d[\\s/-]?){6,}", text), !isLetterDate(text, beside: field, year: year, names: names) { return false }
+        return isTask(text) || isAmount(text) || isHeading(text) || isLetterDate(text, beside: field, year: year, names: names)
     }
 
     private static let count = "^\\W*(?:\\d{1,2}\\s*[.)]|\\p{L}\\s*\\))?\\s*"
@@ -112,17 +113,30 @@ enum SecondColumn {
     /// Briefdatum: ein Tag aus diesem oder dem vorigen Jahr. Ein Geburtsdatum liegt fast immer weiter zurück; bleibt ein Zweifel, ist es keins:
     /// Mit „Datum“ davor neben jedem Feld, mit Ort und „den“ auch neben einer Nummer, mit Ort oder „den“ neben einer Anschrift.
     /// Ein bloßes „03.05.2026“ kann das Geburtsdatum eines Säuglings sein und bleibt schwarz.
-    private static func isLetterDate(_ text: String, beside field: Field, year: Int) -> Bool {
+    private static func isLetterDate(_ text: String, beside field: Field, year: Int, names: Set<String>) -> Bool {
         let years = "(?:\(year - 1)|\(year))"
         let day = "(?:\\d{1,2}\\s?[./-]\\s?\\d{1,2}\\s?[./-]\\s?\(years)|\(years)-\\d{2}-\\d{2}"
             + "|\\d{1,2}(?:\\.|er|st|nd|rd|th|º)?\\s+(?:de\\s+|of\\s+)?\(month),?\\s+(?:de\\s+|del\\s+)?\(years)|\(month)\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\(years))\\s*(?:r\\.?)?\\s*$"
         let place = "(?:(?:Bad|Sankt|St\\.|San|New|Den)\\s+)?\\p{Lu}[\\p{L}-]+"
         if has("^\\W*(?i:datum|date|fecha|data)\\s*:?\\s*" + day, text) { return true }
+        // „Muster, 3. Mai 2026“: Steht das Wort vor dem Datum auch im überdeckten Namen, ist es kein Ort.
+        if !names.isDisjoint(with: words(String(text.prefix { !$0.isNumber }))) { return false }
         switch field {
         case .address: return has("^\\W*(?:\(place)\\s*,\\s*(?:(?:\(link)|a)\\s+)?|\(link)\\s+)" + day, text)
         case .number: return has("^\\W*\(place)\\s*,?\\s+\(link)\\s+" + day, text)
         case .other: return false
         }
+    }
+
+    /// Wörter, die ein Name sein können. Zeilen mit einer Zahl zählen nicht: „1010 Wien“ würde sonst jeden Brief aus dem eigenen Ort schwärzen.
+    static func nameWords(_ lines: [String]) -> Set<String> {
+        Set(lines.filter { !has("\\d", $0) }.flatMap(words))
+    }
+
+    private static func words(_ text: String) -> [String] {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en"))
+            .split { !$0.isLetter }.map(String.init)
+            .filter { $0.count > 1 && !["den", "am", "on", "the", "le", "el", "il", "li", "em", "op", "dnia", "bad", "sankt", "st", "san", "new"].contains($0) }
     }
 
     // MARK: Hilfen

@@ -36,16 +36,16 @@ public enum ImagePrep {
         return UIImage(cgImage: cgImage)
     }
 
-    /// Aufnahmezeit, wie sie im Foto steht, mit der Zeitzone des Fotos, wenn es eine nennt. `nil` = keine Angabe.
-    /// Nur die Aufnahmezeit selbst zählt, nicht der Zeitpunkt einer Bearbeitung oder des Speicherns.
+    /// Aufnahmezeit, wie sie im Foto steht, mit der Zeitzone des Fotos, wenn es eine nennt. `nil` = keine Angabe
+    /// oder eine in der Zukunft. Nur die Aufnahmezeit selbst zählt, nicht der Zeitpunkt einer Bearbeitung oder des Speicherns.
     /// Auch für Apps, die ein Foto selbst aus der Mediathek laden. Bleibt auf dem iPhone, nie an den KI-Dienst senden.
-    public static func captureDate(data: Data, fallback: TimeZone = .current) -> Date? {
+    public static func captureDate(data: Data, fallback: TimeZone = .current, now: Date = Date()) -> Date? {
         guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any] else { return nil }
         return CaptureDate.parse(
             original: exif[kCGImagePropertyExifDateTimeOriginal] as? String,
-            offset: exif[kCGImagePropertyExifOffsetTimeOriginal] as? String, fallback: fallback
+            offset: exif[kCGImagePropertyExifOffsetTimeOriginal] as? String, fallback: fallback, now: now
         )
     }
 

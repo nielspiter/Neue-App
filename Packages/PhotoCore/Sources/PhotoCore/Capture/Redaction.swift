@@ -75,15 +75,20 @@ public enum Redaction {
         let labels = found.map(\.box)
         var result: [CGRect] = []
         var empty: [(box: CGRect, right: CGFloat, below: [CGRect], isAddress: Bool)] = []
-        for line in found {
+        let fields = found.map { line in
             let isEmpty = keywords.contains { isLabelOnly(line.text, lowered: line.lowered, keyword: $0) }
             let isAddress = SecondColumn.isAddressField(line.text)
-            let below = isEmpty ? entriesBelow(line.box, in: lines, besides: labels, isAddress: isAddress) : []
+            return (line: line, isEmpty: isEmpty, isAddress: isAddress,
+                    below: isEmpty ? entriesBelow(line.box, in: lines, besides: labels, isAddress: isAddress) : [])
+        }
+        let besideEmpty = fields.filter(\.isEmpty).flatMap { entriesBeside($0.line.box, in: lines, besides: labels) }
+        let names = SecondColumn.nameWords(found.map(\.text) + fields.flatMap { $0.below.map(\.text) } + lines.filter { besideEmpty.contains($0.1) }.map(\.0))
+        for (line, isEmpty, isAddress, below) in fields {
             let field: SecondColumn.Field = isAddress && (!isEmpty || below.contains { SecondColumn.isStreet($0.text) }) ? .address
                 : !isEmpty && SecondColumn.isNumberField(line.text) ? .number : .other
             // Neben einem leeren Feld ohne Schreiblinie könnte das Nächste der Eintrag selbst sein: nur mit großem Abstand Schluss.
             let gap: CGFloat = isEmpty && !line.text.contains("__") && field != .address ? 0.15 : SecondColumn.gap
-            let right = rightEnd(of: line.box, in: lines, labels: labels, gap: gap, field: field, year: year)
+            let right = rightEnd(of: line.box, in: lines, labels: labels, gap: gap, field: field, year: year, names: names)
             if let rect = bar(over: line.box, to: right) { result.append(rect) }
             if isEmpty { empty.append((line.box, right, below.map(\.box), isAddress)) }
         }
@@ -94,7 +99,7 @@ public enum Redaction {
             let beside = entriesBeside(label.box, in: lines, besides: labels).filter { $0.minX < label.right }
             for entry in beside where !result.contains(where: { covers($0, entry) }) {
                 // Der Eintrag kann etwas höher oder tiefer stehen als das Feldwort: Der Balken endet nie vor dem des Feldworts.
-                let right = max(label.right, rightEnd(of: entry, in: lines, labels: labels, gap: SecondColumn.gap, field: .other, year: year))
+                let right = max(label.right, rightEnd(of: entry, in: lines, labels: labels, gap: SecondColumn.gap, field: .other, year: year, names: names))
                 if let rect = bar(over: entry, to: right) { result.append(rect) }
             }
             if beside.isEmpty || label.isAddress { below += label.below }
@@ -123,14 +128,14 @@ public enum Redaction {
     /// Wo der Balken über einem Feld endet: am rechten Rand oder kurz vor der zweiten Spalte. Die Lücke davor bleibt schwarz,
     /// dort kann Handschrift stehen, die nicht erkannt wurde. Schluss ist nur, wenn von dort an alles in dieser Höhe
     /// sicher nicht zum Feld gehört oder einen eigenen Balken hat.
-    private static func rightEnd(of box: CGRect, in lines: [(String, CGRect)], labels: [CGRect], gap: CGFloat, field: SecondColumn.Field, year: Int) -> CGFloat {
+    private static func rightEnd(of box: CGRect, in lines: [(String, CGRect)], labels: [CGRect], gap: CGFloat, field: SecondColumn.Field, year: Int, names: Set<String>) -> CGFloat {
         // Bei schiefem Foto wandert die Zeile nach oben oder unten: Zur Höhe des Felds gehört auch, was an seinen Nachbarn anschließt.
         var row: [(String, CGRect)] = []
         for line in lines.filter({ $0.1 != box && $0.1.maxX > box.maxX }).sorted(by: { $0.1.minX < $1.1.minX })
         where sharesRow(line.1, with: box) || row.contains(where: { sharesRow(line.1, with: $0.1) }) {
             row.append(line)
         }
-        let isFree = row.map { !labels.contains($0.1) && SecondColumn.isUnrelated($0.0, to: field, year: year) }
+        let isFree = row.map { !labels.contains($0.1) && SecondColumn.isUnrelated($0.0, to: field, year: year, names: names) }
         var reached = box.maxX
         for index in row.indices {
             if isFree[index], row[index].1.minX - reached >= gap,

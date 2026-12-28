@@ -26,6 +26,16 @@ final class CaptureDateTests: XCTestCase {
         }
     }
 
+    /// Falsch gestellte Kamera: Eine Aufnahme aus der Zukunft gibt es nicht.
+    func testFutureCountsAsNoDate() throws {
+        let moment = Date(timeIntervalSince1970: 1_777_810_029)
+        func parse(_ now: Date) -> Date? { CaptureDate.parse(original: "2026:05:03 14:07:09", offset: "+02:00", now: now) }
+        XCTAssertEqual(parse(moment), moment)
+        XCTAssertEqual(parse(moment.addingTimeInterval(-120)), moment)
+        XCTAssertNil(parse(moment.addingTimeInterval(-600)))
+        XCTAssertNil(CaptureDate.parse(original: "2999:01:01 10:00:00", offset: nil))
+    }
+
     /// Foto mit Kameradaten wie aus der Mediathek.
     private func photo(_ properties: [CFString: Any]) throws -> Data {
         let image = try XCTUnwrap(ImagePrep.placeholder(color: .gray, size: CGSize(width: 60, height: 80)).cgImage)
@@ -45,6 +55,7 @@ final class CaptureDateTests: XCTestCase {
     func testPhotoFile() throws {
         XCTAssertEqual(ImagePrep.captureDate(data: try datedPhoto(), fallback: vienna), Date(timeIntervalSince1970: 1_777_810_029))
         XCTAssertNil(ImagePrep.captureDate(data: try photo([:])))
+        XCTAssertNil(ImagePrep.captureDate(data: try datedPhoto(), now: Date(timeIntervalSince1970: 1_700_000_000)))
         // Zeitpunkt der letzten Bearbeitung ist keine Aufnahmezeit.
         XCTAssertNil(ImagePrep.captureDate(data: try photo([kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFDateTime: "2026:05:03 14:07:09"]])))
         XCTAssertNil(ImagePrep.captureDate(data: Data([1, 2, 3])))

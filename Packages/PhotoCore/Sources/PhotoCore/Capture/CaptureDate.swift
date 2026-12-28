@@ -5,8 +5,8 @@ enum CaptureDate {
     /// - Parameters:
     ///   - original: Aufnahmezeit im Foto, Form „2026:05:03 14:07:09" (Uhrzeit am Ort der Aufnahme).
     ///   - offset: Zeitzone im Foto, z. B. „+02:00". Fehlt sie, gilt die Uhrzeit in `fallback`.
-    /// - Returns: `nil`, wenn keine lesbare Aufnahmezeit da ist. Geraten wird nicht.
-    static func parse(original: String?, offset: String?, fallback: TimeZone = .current) -> Date? {
+    /// - Returns: `nil`, wenn keine lesbare Aufnahmezeit da ist oder sie in der Zukunft liegt (falsch gestellte Kamera). Geraten wird nicht.
+    static func parse(original: String?, offset: String?, fallback: TimeZone = .current, now: Date = Date()) -> Date? {
         guard let original else { return nil }
         let halves = original.trimmingCharacters(in: CharacterSet(charactersIn: " \0")).split(separator: " ")
         guard halves.count == 2 else { return nil }
@@ -23,7 +23,9 @@ enum CaptureDate {
         guard (1...12).contains(month), (0...23).contains(hour), (0...59).contains(minute), (0...59).contains(second),
               let date = calendar.date(from: parts),
               // Den 31. Februar rechnet der Kalender sonst still in den März um.
-              calendar.component(.month, from: date) == month, calendar.component(.day, from: date) == dayOfMonth else { return nil }
+              calendar.component(.month, from: date) == month, calendar.component(.day, from: date) == dayOfMonth,
+              // Fünf Minuten Spielraum: Kamera und iPhone gehen nie ganz gleich.
+              date <= now.addingTimeInterval(300) else { return nil }
         return date
     }
 
