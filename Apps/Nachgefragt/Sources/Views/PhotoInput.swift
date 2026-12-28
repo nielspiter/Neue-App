@@ -35,8 +35,11 @@ struct PhotoPicking {
     }
 
     /// Fotos zum Senden vorbereiten (verkleinert, ohne Standort- und Kameradaten). `fine`, damit kleine Schrift und Links lesbar bleiben.
-    static func jpegs(_ images: [UIImage]) -> [Data] {
-        images.prefix(maxPhotos).compactMap { ImagePrep.uploadJPEG($0, fine: true) }
+    /// `nil`, wenn auch nur eines nicht ging: Dann wird nichts geschickt, statt ein Foto still wegzulassen.
+    static func jpegs(_ images: [UIImage], prepare: (UIImage) -> Data? = { ImagePrep.uploadJPEG($0, fine: true) }) -> [Data]? {
+        let chosen = images.prefix(maxPhotos)
+        let ready = chosen.compactMap(prepare)
+        return ready.count == chosen.count ? ready : nil
     }
 }
 

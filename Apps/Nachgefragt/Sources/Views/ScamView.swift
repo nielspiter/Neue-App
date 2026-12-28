@@ -61,10 +61,11 @@ struct ScamView: View {
             // Bei sehr großer Schrift zuerst der Knopf: Der Satz füllte sonst den ersten Bildschirm.
             if !isLarge { advice.padding(.top, 18) }
             VStack(alignment: .leading, spacing: 14) {
+                AlertBoxes(text: draft, mode: .scam) { check(isWished: true) }
                 if let message = asker.errorMessage { NoticeLine(text: message) }
                 SpeechStatusView(speech: speech)
                 if asker.isWorking {
-                    WorkingBlock().padding(.top, 12)
+                    WorkingBlock { asker.cancel() }.padding(.top, 12)
                 } else {
                     input(photos)
                     ways
@@ -175,8 +176,9 @@ struct ScamView: View {
         typing = false
         asker.clearNotices()
         speech.start(languageCode: AppLanguageChoice.resolvedCode) { text, byUser in
-            draft = text
-            isCall = true
+            // Wer eine eingefügte Nachricht mündlich ergänzt, zeigt weiter eine Nachricht.
+            if !hasText { isCall = true }
+            draft = TranscriptCollector.joined(draft, text)
             if byUser { check() }
         }
     }
@@ -258,7 +260,7 @@ struct ScamView: View {
                 VStack(spacing: 0) {
                     ForEach(recent) { zettel in
                         NoteRow(
-                            zettel: zettel, showsDay: true, isFirst: zettel.id == recent.first?.id, isLast: zettel.id == recent.last?.id
+                            zettel: store.shown(zettel), showsDay: true, isFirst: zettel.id == recent.first?.id, isLast: zettel.id == recent.last?.id
                         ) { asker.path = [.note(zettel.id)] }
                     }
                 }
@@ -268,11 +270,15 @@ struct ScamView: View {
         }
     }
 
-    private func check() {
+    private func check(isWished: Bool = false) {
         typing = false
+        guard let images = PhotoPicking.jpegs(asker.scamPhotos) else {
+            picking.problem = .loadFailed
+            return
+        }
         let source: MessageSource = hasText ? (isCall ? .call : .text) : .photo
-        let request = AskRequest(mode: .scam, text: draft, images: PhotoPicking.jpegs(asker.scamPhotos), source: source)
-        asker.ask(request, core: core, store: store) {
+        let request = AskRequest(mode: .scam, text: draft, images: images, source: source)
+        asker.ask(request, isWished: isWished, core: core, store: store) {
             draft = ""
             asker.scamPhotos = []
             showsText = false

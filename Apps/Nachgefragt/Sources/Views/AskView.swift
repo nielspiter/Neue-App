@@ -38,7 +38,12 @@ struct AskView: View {
     private var showsWrite: Bool { panel == .write || !draft.isEmpty }
     private var showsPhoto: Bool { panel == .photo || !asker.askPhotos.isEmpty }
     private var isPanelOpen: Bool { showsWrite || showsPhoto }
-    private var showsCrisis: Bool { asker.showsCrisisHelp || ScreenshotSupport.showsCrisis }
+    /// Notruf oder Krisentelefon stehen da: schon beim Schreiben, nicht erst nach dem Senden.
+    private var showsAlert: Bool {
+        let alerts = Asker.alerts(in: draft, mode: .question)
+        return alerts.emergency || alerts.crisis || asker.showsEmergencyHelp || asker.showsCrisisHelp
+            || ScreenshotSupport.showsCrisis || ScreenshotSupport.showsEmergency
+    }
 
     // MARK: Seite
 
@@ -48,7 +53,7 @@ struct AskView: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
             notices
             if asker.isWorking {
-                WorkingBlock(question: draft).padding(.top, 28)
+                WorkingBlock(question: draft) { asker.cancel() }.padding(.top, 28)
             } else if isPanelOpen {
                 panels(photos).padding(.top, Look.gap)
                 choiceButtons.padding(.top, 28)
@@ -70,18 +75,18 @@ struct AskView: View {
     @ViewBuilder
     private var notices: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if showsCrisis { CrisisBox() }
+            AlertBoxes(text: draft, mode: .question) { send(isWished: true) }
             if let message = asker.errorMessage { NoticeLine(text: message) }
             SpeechStatusView(speech: speech)
         }
-        .padding(.top, showsCrisis || asker.errorMessage != nil || speech.needsNotice ? Look.gap : 0)
+        .padding(.top, showsAlert || asker.errorMessage != nil || speech.needsNotice ? Look.gap : 0)
     }
 
     // MARK: Fragezeichen mit Sprech-Knopf
 
     /// Das Fragezeichen nimmt, was neben Überschrift und Knöpfen frei ist; auf kleinen iPhones wird es kleiner.
     private func markScale(height: CGFloat) -> CGFloat {
-        if showsCrisis || asker.errorMessage != nil || speech.needsNotice { return 0.42 }
+        if showsAlert || asker.errorMessage != nil || speech.needsNotice { return 0.42 }
         let others: CGFloat = isLarge ? 526 : 416
         // 416 rechnet mit zwei Zeilen Überschrift (rund 96 Punkte); steht mehr da, wird das Zeichen kleiner statt die Zeile unten verdeckt.
         let extra = isLarge ? 0 : max(0, headHeight - 100)
@@ -119,7 +124,7 @@ struct AskView: View {
         typing = false
         asker.clearNotices()
         speech.start(languageCode: AppLanguageChoice.resolvedCode) { text, byUser in
-            draft = text
+            draft = TranscriptCollector.joined(draft, text)
             // Von selbst beendet (Anruf, andere App): Der Text steht im Schreibfeld, geschickt wird erst auf Wunsch.
             if byUser { send() }
         }
@@ -224,10 +229,14 @@ struct AskView: View {
 
     // MARK: Abschicken
 
-    private func send() {
+    private func send(isWished: Bool = false) {
         typing = false
-        let request = AskRequest(mode: .question, text: draft, images: PhotoPicking.jpegs(asker.askPhotos))
-        asker.ask(request, core: core, store: store) {
+        guard let images = PhotoPicking.jpegs(asker.askPhotos) else {
+            picking.problem = .loadFailed
+            return
+        }
+        let request = AskRequest(mode: .question, text: draft, images: images)
+        asker.ask(request, isWished: isWished, core: core, store: store) {
             draft = ""
             asker.askPhotos = []
             panel = nil
@@ -238,8 +247,17 @@ struct AskView: View {
 /// „Die Antwort wird geschrieben …“: Eine Schlinge läuft die Schnur entlang, darüber die eigene Frage.
 struct WorkingBlock: View {
     var question: String = ""
+    let onCancel: () -> Void
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            waiting
+            Button(T("common.cancel"), action: onCancel).buttonStyle(.wordOutlined)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var waiting: some View {
         VStack(alignment: .leading, spacing: 18) {
             if !question.isEmpty {
                 Text(verbatim: question)

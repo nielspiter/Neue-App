@@ -9,3 +9,4 @@
 | 14.12.2026 ~22:00 | Konto 2 | Wecker-Runden (stündlich) | Entwürfe Platz 1, Marke vorläufig Klarilo, Rätselheft eingebaut, Prüflauf 1 grün, Lauf 2 neu angestoßen; Übergabe an „KI-Chat (Teil 2)“ |
 | 14.12.2026 ~22:15 | Konto 2 | „übernimm alle Apps …“ (Teil 2 übernimmt) | 45 Videos abgeglichen (SOLL.md Abschnitt 15); Erklärseite vor Mikrofon-Abfrage (MicIntroSheet) und Abo-Hinweis im Profil eingebaut, 8 Sprachen (192 Schlüssel) |
 | 15.12.2026 ~03:00 | Konto 2 | Wecker-Runde | Prüflauf grün; neue Design-Vorgabe (DESIGN_STANDARD) erkannt → Übergabe an Teil 3 |
+| 28.12.2026 | Bau-Helfer | Nachprüfung N1 bis N10 und kleine Punkte (nachpruefung/Nachgefragt.md) | Festes Betrugs-Netz, Notfall und Krise am Text, geheime Angaben unkenntlich, kein Beispiel als Antwort, Sprechen hängt an; Rezept askhelper Fassung 3 |

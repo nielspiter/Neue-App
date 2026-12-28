@@ -190,24 +190,60 @@ struct TranscriptCollector: Equatable {
         let new = partial.trimmingCharacters(in: .whitespacesAndNewlines)
         // Leere Zwischenstände dürfen nichts löschen.
         guard !new.isEmpty else { return }
-        let before = finished.joined(separator: " ")
-        if !before.isEmpty, new.lowercased().hasPrefix(before.lowercased()) {
+        let newWords = Self.words(new)
+        let before = finished.flatMap(Self.words)
+        if !before.isEmpty, newWords.count > before.count, Self.common(before, Array(newWords.prefix(before.count + 2))) * 5 >= before.count * 4 {
             // Manchmal liefert das Endergebnis doch wieder alles: nicht doppelt aufschreiben.
             finished = []
-        } else if startsOver(new) {
+        } else if !current.isEmpty, !Self.isRevision(newWords, of: Self.words(current)) {
             finished.append(current)
         }
         current = new
     }
 
-    /// Neuer Anfang: viel kürzer als das Bisherige und mit einem anderen ersten Wort. Verbesserungen einzelner Wörter
-    /// ändern die Länge kaum und zählen darum nicht als neuer Anfang.
-    private func startsOver(_ new: String) -> Bool {
-        let oldWords = current.split(separator: " ")
-        let newWords = new.split(separator: " ")
-        guard oldWords.count >= 2, let first = newWords.first, let oldFirst = oldWords.first else { return false }
-        guard newWords.count * 2 <= oldWords.count else { return false }
-        return first.lowercased() != oldFirst.lowercased()
+    /// Ist das Neue dieselbe Aussage, nur weiter oder verbessert? Sonst hat die Erkennung nach einer Pause neu begonnen und
+    /// beides bleibt stehen. Im Zweifel lieber ein Wort doppelt als eines verloren.
+    private static func isRevision(_ new: [String], of old: [String]) -> Bool {
+        guard !old.isEmpty else { return true }
+        guard !new.isEmpty else { return false }
+        // Die Erkennung nimmt höchstens die letzten Wörter zurück, nie den größeren Teil.
+        guard new.count * 4 >= old.count * 3 || old.count - new.count <= 1 else { return false }
+        let shared = common(old, Array(new.prefix(old.count + 2)))
+        if old.count <= 2 { return shared >= 1 || (new.count == old.count && isSimilar(old.joined(), new.joined())) }
+        return shared * 2 >= min(old.count, new.count)
+    }
+
+    private static func words(_ text: String) -> [String] {
+        PlainText.plain(text).split { !$0.isLetter && !$0.isNumber }.map(String.init)
+    }
+
+    /// Wie viele Wörter in gleicher Reihenfolge in beiden stehen; ähnliche („Fernseh“, „Fernseher“) zählen als gleich.
+    private static func common(_ a: [String], _ b: [String]) -> Int {
+        guard !a.isEmpty, !b.isEmpty else { return 0 }
+        var row = [Int](repeating: 0, count: b.count + 1)
+        for x in a {
+            var diagonal = 0
+            for (index, y) in b.enumerated() {
+                let above = row[index + 1]
+                row[index + 1] = isSimilar(x, y) ? diagonal + 1 : max(above, row[index])
+                diagonal = above
+            }
+        }
+        return row[b.count]
+    }
+
+    private static func isSimilar(_ a: String, _ b: String) -> Bool {
+        if a == b { return true }
+        let shorter = min(a.count, b.count)
+        guard shorter >= 3 else { return false }
+        let same = zip(a, b).prefix { $0 == $1 }.count
+        return same * 3 >= max(a.count, b.count) * 2
+    }
+
+    /// „Sprechen“ hängt an, was schon im Schreibfeld steht.
+    static func joined(_ draft: String, _ spoken: String) -> String {
+        let written = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        return written.isEmpty ? spoken : written + " " + spoken
     }
 }
 

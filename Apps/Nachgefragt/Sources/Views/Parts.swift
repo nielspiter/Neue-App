@@ -250,7 +250,7 @@ struct CrisisBox: View {
                 .foregroundStyle(Look.ink)
             if let line = CrisisLine.current {
                 CallButton(title: T("crisis.call", line.display), url: line.dialURL)
-                Text(T("crisis.line", line.name))
+                Text(line.text)
                     .font(Look.body)
                     .foregroundStyle(Look.mute)
             } else {
@@ -263,12 +263,69 @@ struct CrisisBox: View {
             Text(T("crisis.danger"))
                 .font(Look.body)
                 .foregroundStyle(Look.ink)
-            CallButton(title: T("emergency.call", EmergencyNumber.current), url: URL(string: "tel:\(EmergencyNumber.current)"), kind: .outlined)
+            EmergencyCall(kind: .outlined)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Look.highlight, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
+    }
+}
+
+/// Lebensgefahr: der Notruf des Landes als großer Knopf. Ohne belegte Nummer der „örtliche Notruf“. Funktioniert ohne KI und Internet.
+struct EmergencyBox: View {
+    var isReading = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("emergency.title"))
+                .font(Look.sectionTitle)
+                .foregroundStyle(Look.caution)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            EmergencyCall(kind: .danger)
+        }
+        .boxed(color: Look.caution)
+        .spokenMark(isReading)
+    }
+}
+
+/// Knopf mit der Notrufnummer, sonst der Satz „örtlicher Notruf“ ohne Knopf.
+struct EmergencyCall: View {
+    let kind: WordButtonStyle.Kind
+
+    var body: some View {
+        if let number = EmergencyNumber.current {
+            CallButton(title: T("emergency.call", number), url: EmergencyNumber.dialURL(number), kind: kind)
+        } else {
+            Text(T("emergency.local"))
+                .font(Look.bodyStrong)
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Notruf und Krisentelefon zu dem, was gerade im Schreibfeld steht oder gefragt wurde.
+struct AlertBoxes: View {
+    let text: String
+    let mode: AskMode
+    let onAnyway: () -> Void
+    @Environment(Asker.self) private var asker
+
+    var body: some View {
+        let alerts = Asker.alerts(in: text, mode: mode)
+        let emergency = alerts.emergency || asker.showsEmergencyHelp || ScreenshotSupport.showsEmergency
+        let crisis = alerts.crisis || asker.showsCrisisHelp || ScreenshotSupport.showsCrisis
+        if emergency || crisis {
+            VStack(alignment: .leading, spacing: 12) {
+                if emergency { EmergencyBox() }
+                if crisis { CrisisBox() }
+                if asker.waitsForWish {
+                    Button(T("ask.anyway"), action: onAnyway).buttonStyle(.wordOutlined)
+                }
+            }
+        }
     }
 }
 

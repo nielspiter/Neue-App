@@ -59,7 +59,7 @@ struct RootView: View {
         .sheet(isPresented: $asker.showsConsent) {
             ConsentSheet(
                 onAgree: { asker.consentGiven(core: core, store: store) },
-                onDecline: { asker.consentDeclined() }
+                onDecline: { asker.consentDeclined(core: core, store: store) }
             )
             .keepsTextSize()
             .interactiveDismissDisabled()

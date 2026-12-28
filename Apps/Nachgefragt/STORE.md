@@ -16,24 +16,24 @@ Klarilo ist der ruhige Helfer für alle, die eine Frage haben und keine Lust auf
 
 SO GEHT'S
 • Auf „Sprechen“ tippen und die Frage sagen. Oder schreiben. Oder ein Foto zeigen: ein Schild, eine Packung, ein Gerät, einen Fahrplan.
-• Die Antwort kommt als großer Zettel: kurze Überschrift, wenige Sätze, Schritte mit Nummern. Auf Wunsch wird sie vorgelesen.
+• Die Antwort kommt in großer Schrift: kurze Überschrift, wenige Sätze, Schritte mit Nummern. Auf Wunsch wird sie vorgelesen.
 • „Nochmal einfacher“ oder „Ausführlicher“ antippen, wenn es passt oder nicht passt.
 
 BETRUGS-CHECK
-Eine SMS, Mail oder ein Anruf kommt Ihnen komisch vor? Foto oder Bildschirmfoto zeigen oder den Anruf erzählen. Sie bekommen ein klares Urteil: „Vorsicht“, „Unklar“ oder „Wohl harmlos“, drei Gründe und was Sie jetzt tun können. Die Einschätzung kann sich irren; im Zweifel rufen Sie Ihre Bank oder die Polizei selbst an.
+Eine SMS, Mail oder ein Anruf kommt Ihnen komisch vor? Foto oder Bildschirmfoto zeigen oder den Anruf erzählen. Sie bekommen ein klares Urteil: „Vorsicht“, „Unklar“ oder „Nichts Auffälliges gefunden“, drei Gründe und was Sie jetzt tun können. Die Einschätzung kann sich irren; im Zweifel rufen Sie Ihre Bank oder die Polizei selbst an.
 
 SCHON GEKLICKT ODER BEZAHLT?
 Eine feste Seite führt Sie Schritt für Schritt: Bank anrufen, Karte sperren, Beweise sichern, Anzeige erstatten. Sie geht auch ohne Internet und kostet keine Frage.
 
-MEINE ZETTEL
-Alle Antworten bleiben als Zettel auf Ihrem iPhone. Mit einem Tipp schicken Sie einen Zettel an Ihre Vertrauensperson.
+ANTWORTEN
+Alle Antworten bleiben auf Ihrem iPhone. Mit einem Tipp schicken Sie eine Antwort an Ihre Vertrauensperson.
 
 GUT ZU WISSEN
-• Kein Konto nötig. Ihre Frage als Text und gezeigte Fotos werden zur Beantwortung an einen KI-Dienst übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Gesprochene Fragen wandelt Ihr iPhone selbst in Text um. Ihre Zettel liegen auf Ihrem iPhone.
+• Kein Konto nötig. Ihre Frage als Text und gezeigte Fotos werden zur Beantwortung an einen KI-Dienst übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Gesprochene Fragen wandelt Ihr iPhone selbst in Text um. Ihre Antworten liegen auf Ihrem iPhone.
 • Große Schrift, jeder Knopf mit Wort, Vorlesen in einstellbarem Tempo. 8 Sprachen.
 • Bei Gesundheit, Geld und Recht gibt Klarilo keinen Rat, sondern sagt, wen Sie fragen können.
 • Jeden Tag 3 Fragen gratis. Premium: bis zu 40 Fragen am Tag. Sonst ist alles gleich. Das Abo verlängert sich von selbst und ist bis 24 Stunden vor Ablauf in den iPhone-Einstellungen kündbar.
-• Jede Antwort kommt von einer KI und kann sich irren. Falsche oder unpassende Antworten können Sie in der App melden.
+• Antworten kommen von einer KI und können sich irren. Bekannte Betrugsmerkmale prüft Ihr iPhone zusätzlich selbst. Falsche oder unpassende Antworten können Sie in der App melden.
 
 Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Datenschutz: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
@@ -56,7 +56,7 @@ HOW IT WORKS
 • Tap “Explain more simply” or “In more detail” whenever you like.
 
 SCAM CHECK
-A text, email or call seems odd? Show a photo or screenshot, or describe the call. You get a clear verdict: “Caution”, “Unclear” or “Probably harmless”, three reasons and what to do now. The assessment can be wrong; if in doubt, call your bank or the police yourself.
+A text, email or call seems odd? Show a photo or screenshot, or describe the call. You get a clear verdict: “Caution”, “Unclear” or “Nothing suspicious found”, three reasons and what to do now. The assessment can be wrong; if in doubt, call your bank or the police yourself.
 
 ALREADY CLICKED OR PAID?
 A fixed page takes you through it step by step: call your bank, block the card, keep the evidence, report it. It also works without the internet and does not use up a question.
@@ -69,7 +69,7 @@ GOOD TO KNOW
 • Large text, every button labelled with a word, reading aloud at your own speed. 8 languages.
 • For health, money and legal matters Klarilo gives no advice but tells you whom to ask.
 • 3 free questions every day. Premium: up to 40 questions a day. Everything else is the same. The subscription renews automatically; cancel in the iPhone Settings at least 24 hours before it ends.
-• Every answer comes from an AI and can be wrong. You can report wrong or inappropriate answers in the app.
+• Answers come from an AI and can be wrong. Your iPhone also checks for known signs of fraud itself. You can report wrong or inappropriate answers in the app.
 
 Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
@@ -92,7 +92,7 @@ COMMENT ÇA MARCHE
 • Touchez « Plus simplement » ou « Plus en détail » quand vous le souhaitez.
 
 VÉRIFIER UN MESSAGE
-Un SMS, un e-mail ou un appel vous semble bizarre ? Montrez une photo ou une capture d’écran, ou racontez l’appel. Vous recevez un avis clair : « Prudence », « Incertain » ou « Sans doute inoffensif », trois raisons et ce que vous pouvez faire. L’évaluation peut se tromper ; en cas de doute, appelez vous-même votre banque ou la police.
+Un SMS, un e-mail ou un appel vous semble bizarre ? Montrez une photo ou une capture d’écran, ou racontez l’appel. Vous recevez un avis clair : « Prudence », « Incertain » ou « Rien de suspect trouvé », trois raisons et ce que vous pouvez faire. L’évaluation peut se tromper ; en cas de doute, appelez vous-même votre banque ou la police.
 
 DÉJÀ CLIQUÉ OU PAYÉ ?
 Une page fixe vous guide pas à pas : appeler la banque, bloquer la carte, garder les preuves, porter plainte. Elle marche aussi sans Internet et ne compte pas comme une question.
@@ -128,7 +128,7 @@ ASÍ FUNCIONA
 • Toque «Más sencillo» o «Con más detalle» cuando quiera.
 
 COMPROBAR UN MENSAJE
-¿Un SMS, un correo o una llamada le parece raro? Muestre una foto o captura de pantalla, o cuente la llamada. Recibe un veredicto claro: «Cuidado», «Dudoso» o «Probablemente inofensivo», tres motivos y qué hacer ahora. La valoración puede equivocarse; ante la duda, llame usted mismo a su banco o a la policía.
+¿Un SMS, un correo o una llamada le parece raro? Muestre una foto o captura de pantalla, o cuente la llamada. Recibe un veredicto claro: «Cuidado», «Dudoso» o «Nada sospechoso encontrado», tres motivos y qué hacer ahora. La valoración puede equivocarse; ante la duda, llame usted mismo a su banco o a la policía.
 
 ¿YA HA HECHO CLIC O PAGADO?
 Una página fija le guía paso a paso: llamar al banco, bloquear la tarjeta, guardar las pruebas, denunciar. Funciona también sin internet y no gasta ninguna pregunta.
@@ -164,7 +164,7 @@ COME FUNZIONA
 • Tocchi «Più semplice» o «Più in dettaglio» quando vuole.
 
 VERIFICARE UN MESSAGGIO
-Un SMS, una email o una telefonata le sembra strana? Mostri una foto o uno screenshot, oppure racconti la telefonata. Riceve un giudizio chiaro: «Attenzione», «Incerto» o «Probabilmente innocuo», tre motivi e cosa fare adesso. La valutazione può sbagliare; nel dubbio chiami lei stesso la banca o la polizia.
+Un SMS, una email o una telefonata le sembra strana? Mostri una foto o uno screenshot, oppure racconti la telefonata. Riceve un giudizio chiaro: «Attenzione», «Incerto» o «Niente di sospetto trovato», tre motivi e cosa fare adesso. La valutazione può sbagliare; nel dubbio chiami lei stesso la banca o la polizia.
 
 HA GIÀ CLICCATO O PAGATO?
 Una pagina fissa la guida passo per passo: chiamare la banca, bloccare la carta, conservare le prove, fare denuncia. Funziona anche senza internet e non consuma domande.
@@ -200,7 +200,7 @@ COMO FUNCIONA
 • Toque em «Mais simples» ou «Com mais detalhe» quando quiser.
 
 VERIFICAR UMA MENSAGEM
-Um SMS, e-mail ou chamada parece estranho? Mostre uma foto ou captura de ecrã, ou conte a chamada. Recebe um veredicto claro: «Cuidado», «Duvidoso» ou «Provavelmente inofensivo», três motivos e o que fazer agora. A avaliação pode falhar; na dúvida, ligue você mesmo para o banco ou para a polícia.
+Um SMS, e-mail ou chamada parece estranho? Mostre uma foto ou captura de ecrã, ou conte a chamada. Recebe um veredicto claro: «Cuidado», «Duvidoso» ou «Nada de suspeito encontrado», três motivos e o que fazer agora. A avaliação pode falhar; na dúvida, ligue você mesmo para o banco ou para a polícia.
 
 JÁ CLICOU OU PAGOU?
 Uma página fixa guia-o passo a passo: ligar para o banco, bloquear o cartão, guardar as provas, apresentar queixa. Funciona também sem internet e não gasta perguntas.
@@ -236,7 +236,7 @@ ZO WERKT HET
 • Tik op ‘Nog eenvoudiger’ of ‘Uitgebreider’ wanneer u wilt.
 
 BERICHT CONTROLEREN
-Lijkt een sms, mail of telefoontje vreemd? Laat een foto of schermafbeelding zien of vertel over het telefoontje. U krijgt een duidelijk oordeel: ‘Pas op’, ‘Onduidelijk’ of ‘Waarschijnlijk onschuldig’, drie redenen en wat u nu kunt doen. De inschatting kan fout zijn; bel bij twijfel zelf uw bank of de politie.
+Lijkt een sms, mail of telefoontje vreemd? Laat een foto of schermafbeelding zien of vertel over het telefoontje. U krijgt een duidelijk oordeel: ‘Pas op’, ‘Onduidelijk’ of ‘Niets verdachts gevonden’, drie redenen en wat u nu kunt doen. De inschatting kan fout zijn; bel bij twijfel zelf uw bank of de politie.
 
 AL GEKLIKT OF BETAALD?
 Een vaste pagina helpt u stap voor stap: bank bellen, kaart blokkeren, bewijs bewaren, aangifte doen. Dit werkt ook zonder internet en kost geen vraag.
@@ -272,7 +272,7 @@ JAK TO DZIAŁA
 • Dotknij „Prościej” albo „Dokładniej”, kiedy chcesz.
 
 SPRAWDŹ WIADOMOŚĆ
-SMS, e-mail lub telefon wydaje się dziwny? Pokaż zdjęcie lub zrzut ekranu albo opowiedz o rozmowie. Otrzymasz jasną ocenę: „Uwaga”, „Niejasne” lub „Raczej nieszkodliwe”, trzy powody i co teraz zrobić. Ocena może być błędna; w razie wątpliwości zadzwoń sam do banku lub na policję.
+SMS, e-mail lub telefon wydaje się dziwny? Pokaż zdjęcie lub zrzut ekranu albo opowiedz o rozmowie. Otrzymasz jasną ocenę: „Uwaga”, „Niejasne” lub „Nic podejrzanego”, trzy powody i co teraz zrobić. Ocena może być błędna; w razie wątpliwości zadzwoń sam do banku lub na policję.
 
 LINK JUŻ OTWARTY ALBO ZAPŁACONE?
 Stała strona prowadzi krok po kroku: telefon do banku, blokada karty, zachowanie dowodów, zgłoszenie na policję. Działa też bez internetu i nie zużywa pytania.

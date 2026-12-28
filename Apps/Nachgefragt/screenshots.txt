@@ -6,10 +6,11 @@ light
 01c-vorlesen -shotStage 0 -shotQuestion 2
 02-fragen -shotStage 2 -seedDemo YES -startTab ask
 02b-krise -shotStage 2 -seedDemo YES -startTab ask -shotCrisis YES
+02d-notfall -shotStage 2 -seedDemo YES -startTab ask -shotEmergency YES
 02c-zustimmung -shotStage 2 -seedDemo YES -shotConsentAsk YES
 03-sprechen -shotStage 2 -seedDemo YES -startTab ask -shotListening YES
 04-vorsicht -shotStage 2 -seedDemo YES -shotNote scam
-04f-wohl-harmlos -shotStage 2 -seedDemo YES -shotNote harmless
+04f-nichts-auffaelliges -shotStage 2 -seedDemo YES -shotNote harmless
 04b-schon-passiert -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES
 04c-geld-ueberwiesen -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -shotHappened money
 04d-nur-geklickt -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -shotHappened click

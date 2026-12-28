@@ -33,8 +33,8 @@ enum Route: Hashable {
     case profile
 }
 
-/// Stellt Fragen an das Rezept `askhelper` über den Kern (`AnalysisClient`), prüft Zustimmung und Tagesgrenze
-/// und legt jede Antwort als Zettel ab.
+/// Stellt Fragen an das Rezept `askhelper` über den Kern (`AnalysisClient`) und legt jede Antwort ab. Vorher laufen auf dem iPhone
+/// Notfall, Krise und das feste Betrugs-Netz: unabhängig von Zustimmung, Verbindung und Tagesgrenze.
 @MainActor
 @Observable
 final class Asker {
@@ -43,6 +43,10 @@ final class Asker {
         let style: AnswerStyle
         let replacing: UUID?
         let onSuccess: (() -> Void)?
+        /// Ergebnis des festen Betrugs-Netzes, sobald auch die Fotos gelesen sind.
+        var finding: ScamFinding? = nil
+        /// Trotz Notruf oder Krisentelefon auf dem Bildschirm ausdrücklich gewünscht.
+        var isWished = false
     }
 
     /// Geöffnete Seiten über dem Menü.
@@ -55,6 +59,10 @@ final class Asker {
     var showsConsent = false
     /// Die Frage klang nach einer seelischen Krise: Krisentelefon zeigen.
     private(set) var showsCrisisHelp = false
+    /// Die Frage klang nach Lebensgefahr: Notruf zeigen.
+    private(set) var showsEmergencyHelp = false
+    /// Notruf oder Krisentelefon stehen da und die Zustimmung fehlt noch: Gefragt wird erst auf Wunsch („Trotzdem Klarilo fragen“).
+    private(set) var waitsForWish = false
     /// Wunsch, im Menü unten einen Bereich zu öffnen (z. B. „Neue Nachricht“ auf dem Betrugs-Ergebnis). RootView setzt ihn zurück.
     var openTab: MainTab? = nil
     /// Menü unten ausblenden, solange zugehört oder getippt wird.
@@ -81,14 +89,14 @@ final class Asker {
     // MARK: Fragen
 
     /// Neue Frage stellen. Danach öffnet sich der Zettel.
-    func ask(_ request: AskRequest, core: CoreServices, store: NoteStore, onSuccess: (() -> Void)? = nil) {
-        run(Pending(request: request, style: .normal, replacing: nil, onSuccess: onSuccess), core: core, store: store)
+    func ask(_ request: AskRequest, isWished: Bool = false, core: CoreServices, store: NoteStore, onSuccess: (() -> Void)? = nil) {
+        run(Pending(request: request, style: .normal, replacing: nil, onSuccess: onSuccess, isWished: isWished), core: core, store: store)
     }
 
     /// Denselben Zettel einfacher oder ausführlicher neu schreiben lassen.
     func rewrite(_ zettel: Zettel, style: AnswerStyle, core: CoreServices, store: NoteStore) {
         let original = originals.first { $0.id == zettel.id }?.request ?? Self.requestFromNote(zettel)
-        run(Pending(request: original, style: style, replacing: zettel.id, onSuccess: nil), core: core, store: store)
+        run(Pending(request: original, style: style, replacing: zettel.id, onSuccess: nil, isWished: true), core: core, store: store)
     }
 
     /// Nach der Zustimmung die zurückgestellte Frage abschicken.
@@ -100,10 +108,19 @@ final class Asker {
         run(waiting, core: core, store: store)
     }
 
-    func consentDeclined() {
+    func consentDeclined(core: CoreServices, store: NoteStore) {
         showsConsent = false
+        let waiting = pending
         pending = nil
+        if let waiting, answerLocally(waiting, core: core, store: store) { return }
         errorMessage = T("consent.declined")
+    }
+
+    /// „Abbrechen“ beim Warten: Text und Fotos bleiben stehen, gezählt wird nichts.
+    func cancel() {
+        running?.cancel()
+        running = nil
+        isWorking = false
     }
 
     /// Gratis-Fragen, die heute noch übrig sind (`nil` mit Abo).
@@ -116,20 +133,32 @@ final class Asker {
     func clearNotices() {
         errorMessage = nil
         showsCrisisHelp = false
+        showsEmergencyHelp = false
+        waitsForWish = false
+    }
+
+    /// Klingt der Text nach Lebensgefahr oder Krise? Läuft schon beim Schreiben, ohne Netz, Zustimmung und Abo. Eine verdächtige
+    /// Nachricht („Oma, Hilfe, Unfall!“) ist im Betrugs-Check kein eigener Notfall.
+    nonisolated static func alerts(in text: String, mode: AskMode) -> (emergency: Bool, crisis: Bool) {
+        let emergency = EmergencyCheck.matches(text) && (mode == .question || ScamNet.check(text).level == .none)
+        return (emergency, CrisisCheck.matches(text))
     }
 
     func dayChanged() { dayMark += 1 }
 
-    /// „Alle Daten löschen“: laufende Frage abbrechen, sonst käme ihr Zettel danach noch an.
-    func forgetSession() {
-        running?.cancel()
-        running = nil
-        isWorking = false
+    /// „Alle Antworten löschen“: laufende Frage abbrechen, sonst käme ihre Antwort danach noch an, und die letzten Fragen vergessen.
+    func forgetAnswers() {
+        cancel()
         pending = nil
         originals.removeAll()
+        unreadNote = nil
+    }
+
+    /// „Alle Daten löschen“.
+    func forgetSession() {
+        forgetAnswers()
         askPhotos = []
         scamPhotos = []
-        unreadNote = nil
         clearNotices()
         path.removeAll()
     }
@@ -143,22 +172,58 @@ final class Asker {
         let request = job.request
         guard !isWorking, !request.isEmpty else { return }
         clearNotices()
+        (showsEmergencyHelp, showsCrisisHelp) = Self.alerts(in: request.text, mode: request.mode)
         guard !request.isTooLong else {
             errorMessage = T("error.tooLong", AskRequest.maxLength)
             return
         }
-        let isCrisis = request.mode == .question && CrisisCheck.matches(request.text)
-        showsCrisisHelp = isCrisis
-        let isDemo = core.analysis.isDemo
-        if !isDemo && !core.hasAIConsent {
-            // In einer Krise steht das Krisentelefon da und nichts legt sich darüber.
-            guard !isCrisis else { return }
-            pending = job
-            showsConsent = true
+        guard job.finding == nil, !request.images.isEmpty else {
+            var ready = job
+            ready.finding = job.finding ?? ScamNet.check(request.text)
+            send(ready, core: core, store: store)
+            return
+        }
+        // Bildschirmfotos zuerst auf dem iPhone lesen, damit das Netz sie auch ohne KI prüft.
+        isWorking = true
+        running = Task {
+            let seen = await PhotoText.read(request.images)
+            guard !Task.isCancelled else { return }
+            var ready = job
+            ready.finding = ScamNet.check(request.text + "\n" + seen)
+            isWorking = false
+            send(ready, core: core, store: store)
+        }
+    }
+
+    /// Gehört die Frage in den Betrugs-Check? (Bereich „Fragen“: gleiche Regeln wie unter „Betrug?“)
+    private func routed(_ job: Pending) -> Pending {
+        guard job.request.mode == .question, job.replacing == nil else { return job }
+        let asked = ScamNet.check(job.request.text)
+        // Klingt es zugleich nach Notfall oder Krise, zählt nur ein klarer Verdacht.
+        let isFraud = showsCrisisHelp || showsEmergencyHelp
+            ? asked.level == .caution
+            : ScamNet.isFraudQuestion(asked) || job.finding.map(ScamNet.isFraudPhoto) == true
+        guard isFraud else { return job }
+        var request = job.request
+        request.mode = .scam
+        request.source = request.images.isEmpty ? .text : .photo
+        return Pending(request: request, style: job.style, replacing: nil, onSuccess: job.onSuccess, finding: job.finding, isWished: job.isWished)
+    }
+
+    private func send(_ unrouted: Pending, core: CoreServices, store: NoteStore) {
+        let job = routed(unrouted)
+        let needsPeople = showsCrisisHelp || showsEmergencyHelp
+        guard core.analysis.proxy.isConfigured else {
+            if !answerLocally(job, core: core, store: store) { errorMessage = T("core.error.notConfigured") }
+            return
+        }
+        guard core.hasAIConsent else {
+            askForConsent(job, needsPeople: needsPeople)
             return
         }
         let premium = core.purchases.hasAccess
-        guard isDemo || isCrisis || allowance.canAsk(premium: premium) else {
+        guard needsPeople || allowance.canAsk(premium: premium) else {
+            if answerLocally(job, core: core, store: store) { return }
             if premium {
                 errorMessage = T("limit.premium", DailyAllowance.premiumPerDay)
             } else {
@@ -170,55 +235,93 @@ final class Asker {
         isWorking = true
         running = Task {
             do {
-                let answer = try await fetch(request, style: job.style, core: core)
+                let answer = try await fetch(job.request, style: job.style, core: core)
                 try Task.checkCancellation()
-                receive(answer.note, fromCache: answer.fromCache, isCrisis: isCrisis, job: job, core: core, store: store)
-            } catch is CancellationError {
-                // Abgebrochen durch „Alle Daten löschen“: Dort ist schon aufgeräumt.
-                return
-            } catch AnalysisError.consentMissing {
-                pending = job
-                showsConsent = true
+                receive(answer.note, fromCache: answer.fromCache, needsPeople: needsPeople, job: job, core: core, store: store)
             } catch {
-                if !Task.isCancelled { errorMessage = (error as? LocalizedError)?.errorDescription ?? T("error.generic") }
+                // Abgebrochen: Dort ist schon aufgeräumt.
+                guard !Task.isCancelled else { return }
+                isWorking = false
+                if (error as? AnalysisError) == .consentMissing {
+                    askForConsent(job, needsPeople: needsPeople)
+                } else if !answerLocally(job, core: core, store: store) {
+                    errorMessage = (error as? LocalizedError)?.errorDescription ?? T("error.generic")
+                }
             }
             if !Task.isCancelled { isWorking = false }
         }
     }
 
-    private func receive(_ note: HelperNote, fromCache: Bool, isCrisis: Bool, job: Pending, core: CoreServices, store: NoteStore) {
-        guard note.isUsable else {
+    /// Über Notruf und Krisentelefon legt sich nichts von selbst.
+    private func askForConsent(_ job: Pending, needsPeople: Bool) {
+        if needsPeople, !job.isWished {
+            waitsForWish = true
+        } else {
+            pending = job
+            showsConsent = true
+        }
+    }
+
+    /// Ohne KI (keine Verbindung, keine Zustimmung, Gratis-Fragen verbraucht): Bei Verdacht kommt die feste Prüfung vom iPhone.
+    /// Ohne Verdacht `false`: Dann sagt die App ehrlich, dass es keine Antwort gibt, nie „nichts gefunden“.
+    private func answerLocally(_ job: Pending, core: CoreServices, store: NoteStore) -> Bool {
+        guard job.replacing == nil, job.request.mode == .scam, let finding = job.finding, finding.level != .none else { return false }
+        open(HelperNote.local(finding), job: job, store: store)
+        return true
+    }
+
+    private func receive(_ raw: HelperNote, fromCache: Bool, needsPeople asked: Bool, job: Pending, core: CoreServices, store: NoteStore) {
+        guard raw.isUsable else {
             // Sonst käme beim nächsten Versuch dieselbe leere Antwort aus dem Zwischenspeicher.
             AnswerCopies.clear()
-            errorMessage = T("error.empty")
+            if !answerLocally(job, core: core, store: store) { errorMessage = T("error.empty") }
             return
         }
-        let needsPeople = isCrisis || note.isEmergency || note.topic == .crisis
-        if !core.analysis.isDemo, !fromCache, !needsPeople { allowance.record() }
+        var note = raw
+        note.isLocal = nil
+        let needsPeople = asked || note.isEmergency || note.topic == .crisis
         if let id = job.replacing {
             guard let old = store.note(id: id) else { return }
-            let checked = old.mode == .scam ? note.keepingStricterVerdict(than: old.note) : note
-            store.replaceNote(id: id, with: checked)
+            var new = old
+            new.note = note
+            new = new.guarded(by: old.mode == .scam ? job.finding : nil)
+            // Die neue Fassung darf nie milder sein: Dann bleibt die alte stehen und es kostet keine Frage.
+            guard old.mode != .scam || new.note.verdict.strictness >= store.shown(old).note.verdict.strictness else {
+                errorMessage = T("note.kept")
+                return
+            }
+            if !fromCache, !needsPeople { allowance.record() }
+            store.replaceNote(id: id, with: new.note)
             unreadNote = id
-        } else {
-            let zettel = Zettel(
-                mode: job.request.mode, question: job.request.trimmedText, photoCount: job.request.images.count, note: note, source: job.request.source
-            )
-            originals.append((zettel.id, job.request))
-            if originals.count > Self.keptOriginals { originals.removeFirst() }
-            store.add(zettel)
-            unreadNote = zettel.id
-            showsCrisisHelp = false
-            path = [.note(zettel.id)]
-            if !needsPeople { core.notePositiveMoment() }
+            job.onSuccess?()
+            return
         }
+        if !fromCache, !needsPeople { allowance.record() }
+        open(note, job: job, store: store)
+        if !needsPeople { core.notePositiveMoment() }
+    }
+
+    /// Antwort ablegen und zeigen.
+    private func open(_ note: HelperNote, job: Pending, store: NoteStore) {
+        // Hat die KI in einer gewöhnlichen Frage Betrug erkannt, wird daraus eine Prüfung.
+        let isScam = job.request.mode == .scam || (note.askMode == .scam && note.scam.verdict == ScamVerdict.caution.rawValue)
+        var request = job.request
+        request.mode = isScam ? .scam : .question
+        if isScam, request.source == nil { request.source = request.images.isEmpty ? .text : .photo }
+        let zettel = Zettel(
+            mode: request.mode, question: SecretFilter.redacted(request.trimmedText), photoCount: request.images.count, note: note, source: request.source
+        ).guarded(by: job.finding)
+        originals.append((zettel.id, request))
+        if originals.count > Self.keptOriginals { originals.removeFirst() }
+        store.add(zettel)
+        unreadNote = zettel.id
+        path = [.note(zettel.id)]
         job.onSuccess?()
     }
 
     private func fetch(_ request: AskRequest, style: AnswerStyle, core: CoreServices) async throws -> (note: HelperNote, fromCache: Bool) {
-        if core.analysis.isDemo { return (try await DemoNotes.answer(for: request.mode), false) }
         var context = Self.context(for: request, style: style, now: .now)
-        if request.images.isEmpty { context["description"] = request.trimmedText }
+        if request.images.isEmpty { context["description"] = SecretFilter.redacted(request.trimmedText) }
         let answer = try await core.analysis.analyzeDetailed(HelperNote.self, imagesJPEG: Array(request.images.prefix(4)), context: context)
         return (answer.output, answer.fromCache)
     }
@@ -226,11 +329,13 @@ final class Asker {
     /// Kontext für das Rezept `askhelper`: mode, description, simpler, longer, today, country, emergency, previous_result.
     nonisolated static func context(for request: AskRequest, style: AnswerStyle, now: Date, region: String? = Locale.current.region?.identifier) -> [String: String] {
         var context: [String: String] = [
-            "mode": request.mode.rawValue, "today": now.isoDay, "emergency": EmergencyNumber.number(region: region)
+            "mode": request.mode.rawValue, "today": now.isoDay
         ]
+        if let number = EmergencyNumber.number(region: region) { context["emergency"] = number }
         if let region { context["country"] = region }
-        if !request.images.isEmpty, !request.trimmedText.isEmpty { context["description"] = request.trimmedText }
-        if let previous = request.previousAnswer { context["previous_result"] = previous }
+        // PIN, TAN, Passwort, IBAN und Ausweisnummer verlassen das iPhone nicht.
+        if !request.images.isEmpty, !request.trimmedText.isEmpty { context["description"] = SecretFilter.redacted(request.trimmedText) }
+        if let previous = request.previousAnswer { context["previous_result"] = SecretFilter.redacted(previous) }
         switch style {
         case .normal: break
         case .simpler: context["simpler"] = "true"
@@ -255,7 +360,7 @@ final class Asker {
     }
 }
 
-/// Beispiel-Zettel in der Sprache der App, solange der Vermittlungs-Dienst nicht eingerichtet ist (Demo-Modus, Bildschirmfotos).
+/// Beispiel-Antworten in der Sprache der App, nur für Bildschirmfotos und Tests. Als Antwort auf eine echte Frage erscheinen sie nie.
 enum DemoNotes {
     static func note(for mode: AskMode) -> HelperNote {
         switch mode {
@@ -277,11 +382,5 @@ enum DemoNotes {
         }
     }
 
-    /// Für den Kern: Er zeigt Beispiele nur, wenn es eines gibt.
     static func data(for mode: AskMode) -> Data? { try? JSONEncoder().encode(note(for: mode)) }
-
-    static func answer(for mode: AskMode) async throws -> HelperNote {
-        try await Task.sleep(nanoseconds: 1_500_000_000)
-        return note(for: mode)
-    }
 }

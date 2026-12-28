@@ -54,7 +54,7 @@ Entscheidungsweg: `koordination/entscheidungen/kichat.md` (Zweig cznay1).
 - **Vorbereitet:** Akzent umschaltbar; Länge der Antwort im Proxy-Rezept `proxy/src/recipes/askhelper.ts` (eine Zeile).
 
 ## Betrugs-Check – `docs/screenshots/Nachgefragt-4-betrugs-check.jpg`, Ergebnis `-4b-stempel.jpg`
-- **Ziel:** verdächtige SMS, Mail oder Anruf-Notiz zeigen und sofort wissen: Vorsicht / Unklar / Wohl harmlos – mit drei Gründen und was jetzt zu tun ist.
+- **Ziel:** verdächtige SMS, Mail oder Anruf-Notiz zeigen und sofort wissen: Vorsicht / Unklar / Nichts Auffälliges gefunden – mit drei Gründen und was jetzt zu tun ist.
 - **Warum so:** Markenzeichen 1 und wichtigster Unterschied zu ChatGPT (dort nur auf Nachfrage). Urteil als feine dreiteilige Ampel-Leiste
   mit Punkt **und Wort** (nie nur Farbe; Blindtest v2: Akzentfarbe bedeutet nie „sicher“). Handlung zuerst („Nicht klicken, Bank selbst anrufen“).
   Annahme: ein Bildschirmfoto der Nachricht ist für Ältere machbar; sonst Foto vom Bildschirm mit der Kamera.

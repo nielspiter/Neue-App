@@ -42,6 +42,17 @@ final class NoteStore {
         notes.first { mode == nil || $0.mode == mode }
     }
 
+    /// Schon geprüfte Fassungen, damit Listen nicht bei jedem Neuzeichnen prüfen.
+    @ObservationIgnored private var checked: [UUID: (from: Zettel, to: Zettel)] = [:]
+
+    /// So wird eine Antwort gezeigt: mit den festen Regeln der App (`Zettel.guarded`). Gespeichert bleibt das Original.
+    func shown(_ zettel: Zettel) -> Zettel {
+        if let known = checked[zettel.id], known.from == zettel { return known.to }
+        let result = zettel.guarded()
+        checked[zettel.id] = (zettel, result)
+        return result
+    }
+
     func note(id: UUID) -> Zettel? {
         notes.first { $0.id == id }
     }
@@ -75,6 +86,7 @@ final class NoteStore {
 
     func deleteAll() {
         notes.removeAll()
+        checked.removeAll()
         isUnread = false
         saveFailed = false
         for url in [fileURL, damagedURL] { try? FileManager.default.removeItem(at: url) }
@@ -127,7 +139,7 @@ private struct ReadableEntry: Decodable {
 }
 
 /// Fragen pro Tag: ohne Abo 3 gratis, mit Abo eine faire Tagesgrenze (Bauhandbuch Schritt 4: kein Minus beim Vielnutzer).
-/// Gezählt wird nur eine gelungene Antwort (nicht bei Notfall oder Krise und nicht bei einer schon gespeicherten), auch „Nochmal einfacher“ und „Ausführlicher“ (jede kostet einen KI-Aufruf).
+/// Gezählt wird nur eine gelungene Antwort (nicht bei Notfall oder Krise, nicht bei einer schon gespeicherten, nicht bei der Prüfung ohne KI), auch „Nochmal einfacher“ und „Ausführlicher“ (jede kostet einen KI-Aufruf).
 struct DailyAllowance {
     static let freePerDay = 3
     /// Annahme bis zur Kostenmessung des Rezepts `askhelper` (siehe APP.md).

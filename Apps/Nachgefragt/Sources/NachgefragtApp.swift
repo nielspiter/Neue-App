@@ -14,7 +14,7 @@ struct NachgefragtApp: App {
 
     init() {
         ScreenshotSupport.prepare()
-        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoNotes.data(for: .question))
+        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
         AppLanguageChoice.syncCore()
         _core = State(initialValue: services)
     }
@@ -86,7 +86,7 @@ enum ScreenshotSupport {
     static var seedsDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
     /// `-shotNote question|scam`: die neueste Beispiel-Antwort dieser Art öffnen.
     static var openNote: AskMode? { UserDefaults.standard.string(forKey: "shotNote").flatMap(AskMode.init(rawValue:)) }
-    /// `-shotNote harmless`: das neueste Beispiel mit dem Urteil „Wohl harmlos“ öffnen.
+    /// `-shotNote harmless`: das neueste Beispiel mit dem Urteil „Nichts Auffälliges gefunden“ öffnen.
     static var opensHarmless: Bool { UserDefaults.standard.string(forKey: "shotNote") == "harmless" }
     /// `-shotProfile YES`: Profil öffnen.
     static var opensProfile: Bool { UserDefaults.standard.bool(forKey: "shotProfile") }
@@ -101,6 +101,8 @@ enum ScreenshotSupport {
     /// `-shotWays YES`: auf „Betrug?“ die Wege hinter „Anders zeigen“ offen.
     static var showsWays: Bool { UserDefaults.standard.bool(forKey: "shotWays") }
     static var showsCrisis: Bool { UserDefaults.standard.bool(forKey: "shotCrisis") }
+    /// `-shotEmergency YES`: Notruf auf „Fragen“ zeigen.
+    static var showsEmergency: Bool { UserDefaults.standard.bool(forKey: "shotEmergency") }
     /// `-shotPart step.1`: dieses Stück der Antwort als „wird gerade vorgelesen“ markieren.
     static var readPart: String? { UserDefaults.standard.string(forKey: "shotPart") }
 

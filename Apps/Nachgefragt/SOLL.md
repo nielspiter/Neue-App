@@ -27,7 +27,7 @@ Briefklar (eigene Familie) macht Behördenbriefe → Nachgefragt verweist bei Br
 - Ehrliche Grenzen: Hinweis „kann sich irren“ sichtbar; bei Gesundheit, Geld, Recht: „Fragen Sie Ihre Ärztin/Bank/Beratung“ statt Rat.
 
 ## 6. Vorsprung (Markenzeichen, sichtbar auf dem Start)
-1. **Betrugs-Check**: Bildschirmfoto/Foto einer SMS, Mail, eines Anrufs (Notiz) → Ampel-Stempel „Vorsicht / Unklar / Wohl harmlos“ mit 3 Gründen und
+1. **Betrugs-Check**: Bildschirmfoto/Foto einer SMS, Mail, eines Anrufs (Notiz) → Ampel-Stempel „Vorsicht / Unklar / Nichts Auffälliges gefunden“ mit 3 Gründen und
    was zu tun ist („Nicht klicken, Bank selbst anrufen“).
 2. **Fragezettel statt Chat-Blase**: jede Antwort als großer „Zettel“ mit Überschrift in eigenen Worten, nummerierten Schritten, Vorlese-Leiste.
 3. **Vertrauensperson**: Antwort per Teilen an Tochter/Sohn schicken („Frag lieber nochmal nach“), ohne Server.

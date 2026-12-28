@@ -60,7 +60,7 @@ struct NotesView: View {
                 ForEach(groups) { group in
                     dayHeader(group.day, isFirst: group.id == groups.first?.id)
                     ForEach(group.notes) { zettel in
-                        NoteRow(zettel: zettel) { asker.path = [.note(zettel.id)] }
+                        NoteRow(zettel: store.shown(zettel)) { asker.path = [.note(zettel.id)] }
                     }
                 }
                 Text(T("notes.local"))

@@ -48,7 +48,7 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertFalse(note.isEmergency)
         XCTAssertTrue(note.isUsable)
         // Vorgelesen wird genau das, was auf dem Zettel steht.
-        XCTAssertEqual(note.spokenParts(mode: .question).map(\.id), ["title", "answer.0", "answer.1", "step.0", "step.1", "step.2"])
+        XCTAssertEqual(note.spokenParts(mode: .question).map(\.id), ["title", "answer.0", "answer.1", "careful", "step.0", "step.1", "step.2"] + (note.unsure.isEmpty ? [] : ["unsure"]))
     }
 
     func testSchemaSampleScamDecodes() throws {
@@ -319,7 +319,11 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(EmergencyNumber.number(region: "us"), "911")
         XCTAssertEqual(EmergencyNumber.number(region: "GB"), "999")
         XCTAssertEqual(EmergencyNumber.number(region: "AU"), "000")
-        XCTAssertEqual(EmergencyNumber.number(region: nil), "112")
+        XCTAssertEqual(EmergencyNumber.number(region: "CH"), "112")
+        XCTAssertEqual(EmergencyNumber.number(region: "JP"), "119")
+        // Nicht belegt: keine Nummer erfinden, sondern „örtlicher Notruf“.
+        XCTAssertNil(EmergencyNumber.number(region: "IN"))
+        XCTAssertNil(EmergencyNumber.number(region: nil))
     }
 
     func testCrisisLines() {
@@ -327,12 +331,16 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(CrisisLine.line(region: "AT", languageCode: "de")?.display, "142")
         XCTAssertEqual(CrisisLine.line(region: "BE", languageCode: "nl")?.display, "1813")
         XCTAssertEqual(CrisisLine.line(region: "BE", languageCode: "fr")?.display, "0800 32 123")
+        XCTAssertEqual(CrisisLine.line(region: "IT", languageCode: "it")?.hours, 9...24)
+        XCTAssertEqual(CrisisLine.line(region: "IT", languageCode: "it")?.text.contains("24"), true)
+        XCTAssertNil(CrisisLine.line(region: "DE", languageCode: "de")?.hours)
         XCTAssertNil(CrisisLine.line(region: "JP", languageCode: "en"))
         XCTAssertNil(CrisisLine.line(region: nil, languageCode: "de"))
     }
 
     func testCrisisCheckFindsClearWordsOnly() {
-        for text in ["Ich will nicht mehr leben", "Ich möchte sterben", "I want to\nkill  myself", "Je veux mourir", "Chcę umrzeć", "No quiero vivir"] {
+        for text in ["Ich will nicht mehr leben", "Ich möchte sterben", "Ich mag nicht mehr leben", "Ich nehme mir das Leben", "Ich möchte nicht mehr aufwachen",
+                     "I don't want to wake up", "Je ne veux plus vivre", "Non voglio più vivere", "Quero morrer", "Ik wil niet meer leven", "Nie chcę żyć", "I want to\nkill  myself", "Je veux mourir", "Chcę umrzeć", "No quiero vivir"] {
             XCTAssertTrue(CrisisCheck.matches(text), text)
         }
         for text in ["Wie stelle ich den Wecker?", "Wie lange leben Katzen?", "Was kostet eine Todesanzeige?", ""] {
@@ -596,7 +604,7 @@ final class NachgefragtTests: XCTestCase {
     func testScamReadsTheMostImportantAdviceFirst() {
         let note = HelperNote(mode: "scam", title: "Titel", shortAnswer: "Betrug.",
                               scam: HelperNote.ScamPart(verdict: "caution", reasons: ["Grund"], whatToDo: ["Löschen", "Anrufen"]))
-        XCTAssertEqual(note.spokenParts(mode: .scam).map(\.id), ["verdict", "title", "todo.0", "answer.0", "reason.0", "todo.1"])
+        XCTAssertEqual(note.spokenParts(mode: .scam).map(\.id), ["verdict", "title", "fixed", "todo.0", "answer.0", "reason.0", "todo.1"])
     }
 
     @MainActor

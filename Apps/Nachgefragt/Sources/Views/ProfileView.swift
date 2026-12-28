@@ -46,6 +46,7 @@ struct ProfileView: View {
         .onDisappear { reader.stop() }
         .confirmationDialog(T("profile.notes.confirm"), isPresented: $confirmNotes, titleVisibility: .visible) {
             Button(T("profile.notes.delete"), role: .destructive) {
+                asker.forgetAnswers()
                 store.deleteAll()
                 AnswerCopies.clear()
             }

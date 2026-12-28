@@ -559,7 +559,7 @@ struct HookPicture: View {
     }
 }
 
-/// Die geprüfte Nachricht. Vorsicht: Sie hängt am Haken. Unklar: Darüber ein Knoten in Bernstein. Wohl harmlos: Die Schnur läuft vorbei.
+/// Die geprüfte Nachricht. Vorsicht: Sie hängt am Haken. Unklar: Darüber ein Knoten in Bernstein. Nichts Auffälliges: Die Schnur läuft vorbei.
 struct HookedCard: View {
     let verdict: ScamVerdict
     let caption: String
