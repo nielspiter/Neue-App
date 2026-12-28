@@ -247,7 +247,7 @@ enum ShelfExport {
             lines.append(T("mark.pair", diet.title, product.headline))
             for note in product.notes { lines.append("   \(note)") }
         }
-        if let traces = TraceLine.short(reading) { lines.append(traces) }
+        lines += TraceLine.notes(reading)
         let flagged = results.filter { $0.worst != .fits }.sorted { $0.worst > $1.worst }
         if !flagged.isEmpty {
             lines.append("")
@@ -264,7 +264,7 @@ enum ShelfExport {
             let status = Rules.status(check, profile: profile)
             let brand = check.brand.isEmpty ? "" : " (\(check.brand))"
             lines.append("\(check.listDone ? "☑" : "☐") \(check.displayName)\(brand) · \(status.word)")
-            if let traces = TraceLine.short(check.reading) { lines.append("   \(traces)") }
+            for note in TraceLine.notes(check.reading) { lines.append("   \(note)") }
         }
         lines += ["", T("shelf.export.foot"), T("result.allergy")]
         return lines.joined(separator: "\n")
@@ -288,7 +288,7 @@ enum ShelfExport {
                 }
             }
             if !notes.isEmpty { line += "\n   " + notes.joined(separator: " ") }
-            if let traces = TraceLine.short(reading) { line += "\n   " + traces }
+            for note in TraceLine.notes(reading) { line += "\n   " + note }
             lines.append(line)
         }
         lines += ["", T("shelf.export.foot"), T("result.allergy")]
@@ -455,7 +455,7 @@ struct ShoppingLine: View {
     private func spoken(_ status: CheckStatus, _ flagged: [IngredientResult]) -> String {
         var parts = [check.displayName, status.word]
         parts += flagged.map(\.listLabel)
-        if let traces = TraceLine.short(check.reading) { parts.append(traces) }
+        parts += TraceLine.notes(check.reading)
         return parts.joined(separator: ", ")
     }
 

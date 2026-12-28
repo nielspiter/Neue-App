@@ -36,10 +36,16 @@ Hersteller, wenn die Herkunft unklar ist.
 - Der Leuchtstift: die gelesene Zutatenliste als Fließtext, Auffälliges mit einem Strich je Zeile, überall gleich: Gelb = offen, Rot = passt nicht.
   Hinter dem Strich steht im immer gleichen grauen Feld, was offen ist: „woher?“ (Herkunft steht nirgends) oder „strittig“ (Auslegungen gehen auseinander). Bei „Salami
   (Schweinefleisch, Speck, Salz)“ bleibt das Salz frei. Tippen klappt den Grund unter der Zeile auf. Text, Name und Marke lassen sich berichtigen.
-- Fehlt das Ende der Liste, wird nur der Rest fotografiert und angehängt (ohne weitere Gratis-Prüfung). Ob dann alles da ist, bestätigt der
+- Fehlt das Ende der Liste, wird nur der Rest fotografiert und angehängt (höchstens fünf Fotos je Packung ohne weitere
+  Gratis-Prüfung, danach zählt jedes wie eine neue, mit Hinweis). Ob dann alles da ist, bestätigt der
   Nutzer nach dem Vergleich mit der Packung; bis dahin bleibt das Ergebnis offen. Ohne Bestätigung gilt eine Liste nur als vollständig, wenn
   die Auswertung Anfang und Ende gesehen hat, bei mehreren Fotos auch die Überlappung.
-- Volltext und Aufzählung werden verglichen: Steht eine Zutat nur im Volltext, bleibt das Ergebnis offen; sie lässt sich mit einem Tipp übernehmen.
+- Volltext und Aufzählung werden verglichen: Steht eine Zutat nur im Volltext, bleibt das Ergebnis offen; sie lässt sich mit einem Tipp übernehmen
+  oder einzeln zurücknehmen („steht nicht als Zutat auf der Packung“). Zurückgenommenes steht am Ergebnis und in jedem geteilten Text und lässt sich
+  umkehren. Der gelesene Volltext bleibt bei jeder Berichtigung erhalten.
+- Alltägliche Zutaten in acht Sprachen stehen in `tools/alltag.py` (nur Namen, die für sich allein eindeutig sind). Was danach offen bleibt, nennt den Grund.
+- Hinweise auf der Packung (Bio-Anbau, Fettdruck, Lagerung, Herkunft, Füllmenge) erkennt `Sources/LabelNotes.swift`. Ein unbekanntes Wort darin bleibt offen.
+- Ohne eingerichtete Dienst-Adresse zeigt die App „Zurzeit nicht möglich“, bevor ein Foto entsteht. Das Beispiel gibt es nur für automatische Bildschirmfotos.
 - Zutaten werden nach ganzen Wörtern und Zusammensetzungen gesucht, nicht nach Teilstücken („latte“ trifft „Blätterteig“ nicht). Was der Name
   offen lässt („Käsearoma“, „Zwiebelschmalz“) oder die Tabelle nur halb kennt, bleibt offen.
 - **Nicht für Allergien:** steht auf jedem Ergebnis und in jedem geteilten Text. „Kann Spuren enthalten“ steht überall beim Urteil.

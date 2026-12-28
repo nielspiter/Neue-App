@@ -8,7 +8,7 @@ enum PlantWording {
     static let openMark = "¿"
 
     private static func list(_ words: String) -> String {
-        words.split(separator: " ").map { NSRegularExpression.escapedPattern(for: Lexicon.fold(String($0))) }.joined(separator: "|")
+        words.split(whereSeparator: \.isWhitespace).map { NSRegularExpression.escapedPattern(for: Lexicon.fold(String($0))) }.joined(separator: "|")
     }
 
     private static func regex(_ pattern: String) -> NSRegularExpression {
@@ -22,8 +22,13 @@ enum PlantWording {
 
     /// Milch, Sahne und Butter aus Pflanzen: „Hafersahne“, „oat cream“, „leche de almendras“, „śmietanka sojowa“.
     private static let plant: [NSRegularExpression] = {
-        let milk = list("milch melk sahne rahm room creme cream drink schlagcreme cuisine")
+        let milk = list("milch melk sahne drink schlagcreme cuisine")
+        // „Kokosmilchpulver“, „sojamelkpoeder“: getrocknet bleibt es Pflanzenmilch (M4).
+        let dried = "(?:" + list("pulver poeder extrakt extract konzentrat concentraat") + ")?"
         let dePlants = list("soja hafer haver kokos kokosnuss mandel amandel reis rijst cashew dinkel erbsen hanf lupinen pflanzen haselnuss hazelnoot macadamia quinoa")
+        // Aus Hafer, Soja, Reis und Kokos heißt „Creme“ Sahneersatz oder Kokoscreme. „Haselnusscreme“ hat oft Milch: unten bei `open`.
+        let creams = list("creme cream rahm room")
+        let creamGrains = list("soja hafer haver kokos kokosnuss reis rijst dinkel pflanzen")
         let nuts = list("erdnuss erdnüsse mandel amandel cashew haselnuss walnuss pistazien sesam kakao cacao shea kokos pinda noten hazelnoot sonnenblumen soja pflanzen")
         let animalHeads = list("""
         joghurt jogurt yoghurt yogurt quark skyr käse kaas wurst worst fleisch vlees schinken ham hack hackfleisch gehakt schnitzel geschnetzeltes
@@ -31,6 +36,7 @@ enum PlantWording {
         """)
         let strong = list("soja tofu seitan lupinen pflanzen tempeh")
         let enPlants = list("soy soya oat coconut almond rice cashew hazelnut pea hemp macadamia")
+        let enCreams = list("soy soya oat coconut rice")
         let enNuts = list("peanut almond cashew hazelnut cocoa cacao shea coconut nut seed sesame pistachio soy soya")
         let enAnimal = list("yogurt yoghurt cheese meat sausage sausages mince bacon ham egg mozzarella cream milk butter")
         let of = #" (?:de |di |d'|da |do |z )(?:la |l')?"#
@@ -41,7 +47,7 @@ enum PlantWording {
         soja soia almendra almendras amêndoa amêndoas mandorla mandorle amande amandes coco cocco avena avoine aveia arroz riz riso cajou caju anacardo
         anacardos anacardi noisette noisettes nocciola nocciole avellana avellanas avelã avelãs épeautre farro chanvre quinoa pois
         """)
-        let creamPlants = list("soja soia coco cocco avena avoine aveia arroz riz riso amande amandes")
+        let creamPlants = list("soja soia coco cocco avena avoine aveia arroz riz riso")
         let butterPlants = list("""
         soja soia almendra almendras amêndoa amêndoas mandorla mandorle amande amandes coco cocco cajou caju anacardo anacardos anacardi noisette noisettes
         nocciola nocciole maní cacahuete cacahuetes cacahuate cacahouète cacahouètes cacahuète cacahuètes arachide arachides arachidi amendoim cacao cacau karité
@@ -57,10 +63,12 @@ enum PlantWording {
         let plMilkOnly = list("mleko mleczko masło napój") + "|" + Lexicon.fold("śmietan") + #"\p{L}*"#
         let plPlants = ["migdałow", "owsian", "kokosow", "ryżow", "orzechow"].map { Lexicon.fold($0) }.joined(separator: "|")
         return [
-            start + "(?:\(dePlants))(?:n|en|s)?-?(?:\(milk))" + end,
-            start + "(?:\(nuts))(?:n)?-?(?:butter|boter|mus)" + end,
+            start + "(?:\(dePlants))(?:n|en|s)?-?(?:\(milk))-?" + dried + end,
+            start + "(?:\(creamGrains))(?:n|en|s)?-?(?:\(creams))-?" + dried + end,
+            start + "(?:\(nuts))(?:n)?-?(?:butter|boter|mus)-?" + dried + end,
             start + "(?:\(strong))-?(?:\(animalHeads))" + end,
-            start + "(?:\(enPlants))[ -](?:milk|cream|creamer|drink|butter)" + end,
+            start + "(?:\(enPlants))[ -]?(?:milk|creamer|drink|butter)" + end,
+            start + "(?:\(enCreams))[ -]cream" + end,
             start + "(?:\(enNuts))[ -]butter" + end,
             start + "(?:soy|soya|tofu|seitan)[ -](?:\(enAnimal))" + end,
             start + "(?:\(milkHeads))\(of)(?:\(grains))" + end,
@@ -81,10 +89,21 @@ enum PlantWording {
         let enHeads = list("yogurt yoghurt cheese")
         let of = #" (?:de |di |d')"#
         let romance = list("yaourt yogur yogurt iogurte fromage queso formaggio queijo")
+        let nutCreams = list("haselnuss haselnüsse mandel mandeln walnuss cashew pistazien nuss nüsse erbsen macadamia hazelnoot hazelnoten amandel noten")
+        let enNuts = list("hazelnut almond walnut cashew pistachio nut pea macadamia")
+        let romanceCream = list("crème creme crema cream nata panna")
+        let romanceNuts = list("""
+        almendra almendras amêndoa amêndoas mandorla mandorle amande amandes cajou caju anacardo anacardos anacardi noisette noisettes nocciola nocciole
+        avellana avellanas avelã avelãs pistache pistaches pistacho pistachos pistacchio noix nuez noce noci pois piselli
+        """)
         let grains = list("almendra almendras amêndoa mandorla mandorle amande amandes coco cocco avena avoine aveia arroz riz riso cajou caju anacardo anacardos anacardi")
         return [
             start + "(?:\(plants))(?:n|en)?-?(?:\(heads))" + end,
             start + "(?:\(en))[ -](?:\(enHeads))" + end,
+            // „Haselnusscreme“, „crème d'amandes“, „crema di nocciole“: Nussmus oder Aufstrich mit Milch (K2).
+            start + "(?:\(nutCreams))(?:n|en|s)?-?(?:creme|cream|rahm|room)" + end,
+            start + "(?:\(enNuts))[ -]cream" + end,
+            start + "(?:\(romanceCream)) (?:de |di |d'|al |alla |alle |aux |à la )(?:la |le |l'|les )?(?:\(romanceNuts))" + end,
             start + "(?:\(romance))\(of)(?:\(grains))" + end
         ].map(regex)
     }()
@@ -157,12 +176,18 @@ enum LabelText {
     private static let traces = ["kann spuren", "kann ", "können ", "spuren von", "may contain", "may also contain", "traces of", "contains traces",
                                  "peut contenir", "peuvent contenir", "traces", "puede contener", "pueden contener", "trazas", "può contenere",
                                  "possono contenere", "tracce", "pode conter", "podem conter", "vestígios", "kan sporen", "kan ", "sporen van",
-                                 "może zawierać", "mogą zawierać", "śladowe"]
+                                 "może zawierać", "mogą zawierać", "śladowe",
+                                 // „In einem Betrieb hergestellt, der auch Milch verarbeitet“
+                                 "in einem betrieb", "in einer anlage", "in a facility", "in a factory", "on equipment", "dans un atelier", "dans une usine", "en una fábrica",
+                                 "en una instalación", "en instalaciones", "in uno stabilimento", "in uno stabile", "numa fábrica", "numa instalação", "in een bedrijf", "in een fabriek",
+                                 "w zakładzie"]
+    /// Ab hier folgen keine Zutaten mehr, sondern die Nährwert-Tabelle („Fett“, „Eiweiß“).
     private static let ends = ["nährwert", "durchschnittliche nähr", "nutrition", "valeurs nutri", "información nutri", "valor nutri", "valores nutri",
-                               "valori nutri", "dichiarazione nutri", "informação nutri", "declaração nutri", "voedingswaarde", "wartość odżywcza",
-                               "mindestens haltbar", "best before", "à consommer", "consumir preferentemente", "da consumarsi", "consumir de preferência",
-                               "ten minste houdbaar", "najlepiej spożyć", "lagerung", "kühl und trocken", "store in", "keep in", "conserver", "conservar",
-                               "conservare", "bewaren", "przechowywać"]
+                               "valori nutri", "dichiarazione nutri", "informação nutri", "declaração nutri", "voedingswaarde", "wartość odżywcza"]
+    /// Lagerung und Haltbarkeit. Danach kommt meist nichts mehr, aber eine bekannte Zutat dahinter zählt weiter (K4).
+    private static let storage = ["mindestens haltbar", "best before", "à consommer", "consumir preferentemente", "da consumarsi", "consumir de preferência",
+                                  "ten minste houdbaar", "najlepiej spożyć", "lagerung", "kühl und trocken", "store in", "keep in", "conserver", "conservar",
+                                  "conservare", "bewaren", "przechowywać"]
     /// Nach diesen Wörtern ist der Spuren-Satz zu Ende, auch ohne Punkt.
     private static let traceEnds = ["enthalten", "bevatten"]
 
@@ -171,7 +196,20 @@ enum LabelText {
     }
 
     /// Nur der Teil des Textes, der die Zutaten nennt: ohne Überschrift davor, Spuren-Satz, Nährwerte und Lagerhinweis.
-    static func listPart(_ raw: String) -> String {
+    static func listPart(_ raw: String) -> String { sections(raw).map(\.list).joined(separator: ", ") }
+
+    /// Ein Teil des Etiketts: die Zutaten, dahinter Lagerung und Spuren ohne erkennbares Ende.
+    private struct Section {
+        var list: String
+        /// Was nach dem Lagerhinweis steht: Hier zählt nur noch, was die Tabelle kennt.
+        var after = ""
+        /// Spuren-Satz ohne Punkt: Wer weiß, ob danach wieder Zutaten kommen.
+        var openTraces = ""
+    }
+
+    private static func sections(_ raw: String) -> [Section] {
+        // „Country of origin: Turkey“ ist das Land, nicht der Truthahn.
+        let raw = raw.replacingOccurrences(of: #"(?i)(origin\s*:?\s*|product of |produced in |made in |grown in )turkey\b"#, with: "$1Türkei", options: .regularExpression)
         // Zeilenumbrüche mitten im Wort und im Satz aufheben.
         var text = raw.replacingOccurrences(of: #"(\p{L})-\s*\n\s*(?!(?:und|oder|and|et|y|e|en|i)\s)(\p{Ll})"#, with: "$1$2", options: .regularExpression)
             .replacingOccurrences(of: #"\s*\n\s*"#, with: " ", options: .regularExpression)
@@ -186,21 +224,52 @@ enum LabelText {
             }
         }
         parts.append(text)
-        return parts.map(withoutNotes).joined(separator: ", ")
+        return parts.map(section)
     }
 
-    private static func withoutNotes(_ part: String) -> String {
+    private static func section(_ part: String) -> Section {
         var rest = part
         if let end = position(ends, in: rest) { rest = String(rest[..<end]) }
+        var section = Section(list: "")
         var kept = ""
         while let begin = traceStart(in: rest) {
             kept += rest[..<begin]
             let tail = rest[begin...]
             let stops = [tail.range(of: #"[.!](?=\s|$)"#, options: .regularExpression)?.upperBound]
                 + traceEnds.map { tail.range(of: $0, options: .caseInsensitive)?.upperBound }
-            rest = stops.compactMap { $0 }.min().map { String(tail[$0...]) } ?? ""
+                + [isInBrackets(kept) ? closing(of: tail) : nil]
+            if let stop = stops.compactMap({ $0 }).min() {
+                rest = String(tail[stop...])
+            } else {
+                section.openTraces += String(tail)
+                rest = ""
+            }
         }
-        return kept + rest
+        kept += rest
+        if let begin = position(storage, in: kept) {
+            section.after = String(kept[begin...])
+            kept = String(kept[..<begin])
+        }
+        section.list = kept
+        return section
+    }
+
+    /// Steht am Ende des Textes noch eine Klammer offen („Zucker (contains traces of milk), Gelatine“)?
+    private static func isInBrackets(_ text: String) -> Bool {
+        text.reduce(0) { depth, sign in "([".contains(sign) ? depth + 1 : ")]".contains(sign) ? max(0, depth - 1) : depth } > 0
+    }
+
+    /// Das Ende der Klammer, in der der Text beginnt.
+    private static func closing(of text: Substring) -> String.Index? {
+        var depth = 0
+        for index in text.indices {
+            if "([".contains(text[index]) { depth += 1 }
+            if ")]".contains(text[index]) {
+                if depth == 0 { return index }
+                depth -= 1
+            }
+        }
+        return nil
     }
 
     /// Anfang des Spuren-Satzes, nur am Wortanfang („Kann Milch enthalten“, nicht „bekannt“).
@@ -212,23 +281,27 @@ enum LabelText {
     }
 
     /// Einzelne Zutaten des Textes.
-    static func items(_ raw: String) -> [String] {
-        listPart(raw).components(separatedBy: CharacterSet(charactersIn: ",;:()[]•·*"))
+    static func items(_ raw: String) -> [String] { split(listPart(raw)) }
+
+    private static func split(_ text: String) -> [String] {
+        text.components(separatedBy: CharacterSet(charactersIn: ",;:()[]•·*"))
             .flatMap { $0.components(separatedBy: ". ") }
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "."))) }
             .filter { !$0.isEmpty }
     }
 
-    /// „Agente de recubrimiento:“ kündigt eine Zutat an und ist selbst keine.
-    private static func isHeading(_ text: String, in raw: String) -> Bool {
-        raw.contains(text + ":") || raw.contains(text + " :")
+    /// „Agente de recubrimiento:“ kündigt eine Zutat an und ist selbst keine, ebenso „pflanzliche Öle (Palm, Raps)“ vor der Klammer.
+    private static func isHeading(_ text: String, in raw: String, lexicon: Lexicon) -> Bool {
+        if raw.contains(text + ":") || raw.contains(text + " :") { return true }
+        return lexicon.isGeneric(text) && (raw.contains(text + " (") || raw.contains(text + "(") || raw.contains(text + " ["))
     }
 
-    /// Zutaten, die im Volltext stehen, in der Aufzählung aber fehlen, so wie sie gedruckt sind. Schlichtes wie „Zucker“ zählt nicht,
-    /// Unbekanntes schon: Auch das könnte ein Tier sein.
+    /// Zutaten, die im Volltext stehen, in der Aufzählung aber fehlen, so wie sie gedruckt sind. Schlichtes wie „Zucker“ und Hinweise wie
+    /// „aus biologischem Anbau“ zählen nicht, Unbekanntes schon: Auch das könnte ein Tier sein.
     static func missing(_ reading: LabelReading, lexicon: Lexicon = .shared) -> [ReadIngredient] {
         guard !reading.rawText.isEmpty else { return [] }
-        let key = [reading.rawText] + reading.ingredients.map { "\($0.printed)|\($0.name)|\($0.eNumber)|\($0.alcohol)" } + ["¦"] + (reading.notIngredients ?? [])
+        let key = [reading.rawText] + reading.ingredients.map { "\($0.printed)|\($0.name)|\($0.eNumber)|\($0.alcohol)" }
+            + ["¦"] + reading.mayContain + ["¦"] + reading.settledTexts
         return lexicon.cachedGaps(key.joined(separator: "\n")) { find(reading, lexicon: lexicon) }
     }
 
@@ -240,19 +313,33 @@ enum LabelText {
         // Käse ist Milch, und die Frage nach dem Lab steckt schon im Käse.
         if covered.contains("cheese") || covered.contains("microrennet") { covered.formUnion(["dairy", "rennet"]) }
         if reading.ingredients.contains(where: { $0.alcohol || lexicon.mentionsCarrierAlcohol($0) }) { covered.insert("e1510") }
-        var seen = Set(reading.notIngredients ?? [])
+        // Zurückgenommenes und Berichtigtes: die ganze Zeile und, was darin zwischen Kommas und Klammern steht.
+        var seen = Set(reading.settledTexts.flatMap { [$0] + split($0) }.map(Lexicon.fold))
         let words = Set(listed.flatMap { $0.split(whereSeparator: { !$0.isLetter }).map(String.init) })
-        return items(reading.rawText).compactMap { text in
+
+        /// `known`: nur melden, was die Tabelle kennt.
+        func gap(_ text: String, known: Bool = false, except: Set<String> = []) -> ReadIngredient? {
             let fold = Lexicon.fold(text)
             guard !fold.isEmpty, seen.insert(fold).inserted, !listed.contains(where: { " \($0) ".contains(" \(fold) ") }) else { return nil }
-            let entries = lexicon.entries(inText: text)
+            let entries = lexicon.entries(inText: LabelNotes.neutral(text))
             if entries.isEmpty {
                 let own = fold.split(whereSeparator: { !$0.isLetter }).map(String.init).filter { $0.count > 3 }
-                guard !own.isEmpty, !isHeading(text, in: reading.rawText), !lexicon.isPlain(text), !lexicon.isLabel(text), !own.contains(where: words.contains) else { return nil }
-            } else if entries.allSatisfy({ covered.contains($0.id) }) {
+                guard !known, !own.isEmpty, !isHeading(text, in: reading.rawText, lexicon: lexicon), !lexicon.isPlain(text), !lexicon.isLabel(text),
+                      !own.contains(where: words.contains), !LabelNotes.isNote(text, lexicon: lexicon) else { return nil }
+            } else if entries.allSatisfy({ covered.contains($0.id) || except.contains($0.id) }) {
                 return nil
             }
             return ReadIngredient.typed(text)
         }
+
+        let sections = sections(reading.rawText)
+        var found = sections.flatMap { split($0.list) }.compactMap { gap($0) }
+        found += sections.flatMap { split($0.after) }.compactMap { gap($0, known: true) }
+        // Endet der Spuren-Satz nirgends, zeigt der Vergleich mit den gelesenen Spuren, was noch dazugehört.
+        if !reading.mayContain.isEmpty {
+            let traces = Set(reading.mayContain.flatMap { lexicon.entries(inText: $0).map(\.id) })
+            found += sections.flatMap { split($0.openTraces) }.compactMap { gap($0, known: true, except: traces) }
+        }
+        return found
     }
 }

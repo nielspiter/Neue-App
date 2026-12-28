@@ -2,6 +2,7 @@
 Schreibt auch die übersetzten Namen der zweiten Runde (tools/zusatzstoffe.py) in Resources/lexicon.<sprache>.json."""
 import json, os, sys
 from zusatzstoffe import entries as second_round
+import alltag
 # Regeln je Ernährung: ok, unclear, no, ok_strict_unclear (normal passt, streng fraglich), unclear_strict_no
 OK, UN, NO, OS, US = "ok", "unclear", "no", "ok_strict_unclear", "unclear_strict_no"
 E = []
@@ -213,7 +214,7 @@ safe("e160b", "E160b", ["annatto", "bixin", "norbixin"], "Annatto", "Annatto", "
 safe("e172", "E172", ["eisenoxide", "eisenhydroxide", "iron oxides"], "Eisenoxide", "Iron oxides", "Mineralische Farbstoffe.", "Mineral colours.", ["synthetic_or_mineral"])
 safe("e903", "E903", ["carnaubawachs", "carnauba wax"], "Carnaubawachs", "Carnauba wax", "Pflanzliches Wachs von Palmblättern, Überzug für Süßes.", "Plant wax from palm leaves, a glaze for sweets.")
 safe("e1520", "E1520", ["propylenglykol", "propylene glycol"], "Propylenglykol", "Propylene glycol", "Trägerstoff für Aromen, chemisch hergestellt.", "Carrier for flavourings, made synthetically.", ["synthetic_or_mineral"])
-add("e1518", "E1518", ["glycerintriacetat", "triacetin"], "Glycerintriacetat", "Triacetin", ["plant", "animal_unspecified", "synthetic_or_mineral"], OS, OS, OS, OS,
+add("e1518", "E1518", ["glycerintriacetat", "triacetin"], "Glycerintriacetat", "Triacetin", ["plant", "animal_unspecified", "synthetic_or_mineral"], UN, UN, UN, UN,
     "Trägerstoff aus Glycerin und Essigsäure; das Glycerin kann selten tierisch sein.", "Carrier made from glycerol and acetic acid; the glycerol can rarely be animal.")
 add("e640", "E640", ["glycin", "glycine"], "Glycin", "Glycine", ["synthetic_or_mineral", "animal_unspecified"], OK, OS, OS, OS,
     "Geschmacksverstärker, heute meist chemisch hergestellt, früher aus Gelatine.", "Flavour enhancer, today mostly made synthetically, formerly from gelatine.")
@@ -254,7 +255,7 @@ STEMS = """mleczn mleczk indyk kurcza kurczą śmietan serwatk jajeczn wieprz sz
 # Schmalz allein ist vom Schwein; „Zwiebelschmalz“ und „Apfelschmalz“ gibt es auch aus Pflanzenfett.
 OPEN_INSIDE = ["schmalz"]
 # „Crème“ ist auf Französisch Sahne, sonst oft nur eine Creme.
-OPEN_ALWAYS = ["crème"]
+OPEN_ALWAYS = ["crème"] + alltag.OPEN_ALWAYS
 # Englische und feste Wörter der ersten Listen, ebenfalls nur ganz.
 WHOLE = set("""carmine cochineal|carminic acid|cochonilha|cocciniglia|cochinilla|acide carminique|ácido carmínico|acido carminico|natural red 4|gelatin|beeswax|shellac
  alcohol|flavouring|flavourings|flavoring|natural flavouring|natural flavour|aromi|aromes|aromas|aromaty|rennet|animal rennet|microbial rennet|vegetarian rennet
@@ -278,6 +279,16 @@ WHOLE |= second_whole
 for entry in E:
     entry["keys"] += [k for k in MORE.pop(entry["id"], []) if k not in entry["keys"]]
 assert not MORE, MORE.keys()
+
+# Dritte Runde (tools/alltag.py): Schreibweisen des Alltags und berichtigte Texte.
+by_id = {entry["id"]: entry for entry in E}
+for id, keys in alltag.ALL_KEYS.items():
+    by_id[id]["keys"] += [k for k in keys if k not in by_id[id]["keys"]]
+    WHOLE |= {k for k in keys if k not in alltag.COMPOUND}
+for id, texts in alltag.TEXTS.items():
+    by_id[id].update(why_de=texts["why"][0], why_en=texts["why"][1], ask_de=texts["ask"][0], ask_en=texts["ask"][1])
+    for i, lang in enumerate(LANGUAGES, 2):
+        second_names[lang][id] = {**translations[lang][id], "why": texts["why"][i], "ask": texts["ask"][i]}
 
 # Schlichte Lebensmittel, deren Name schon sagt, dass sie pflanzlich, mineralisch oder vergoren sind. Eine Zutat gilt nur
 # dann als schlicht, wenn JEDES ihrer Wörter hier steht. Alles andere bleibt „fraglich“, auch wenn die KI „pflanzlich“ vermutet.
@@ -355,7 +366,7 @@ preservatives antioxidant antioxidants sweetener sweeteners raising leavening an
 concentrated condensed dehydrated salted unsalted smoked cooked roast minced contains from low free full reduced soluble cultured cultures culture solids plain natural pure clarified evaporated sweetened
 acidifiant acidifiants correcteur correcteurs acidité d'acidité émulsifiant émulsifiants stabilisant stabilisants épaississant épaississants gélifiant gélifiants colorant colorants conservateur conservateurs
 antioxydant antioxydants édulcorant édulcorants poudres lever levante enrobage d'enrobage humectant affermissant exhausteur antiagglomérant écrémé écrémée demi entier entière frais fraîche pasteurisé
-pasteurisée concentrée réhydraté fumé fumée cuit cuite salé doux douce contient naturel naturelle naturels naturelles solides ferments fermenté végétale
+pasteurisée concentrée réhydraté fumé fumée cuit cuite doux douce contient naturel naturelle naturels naturelles solides ferments fermenté
 acidulante acidulantes corrector correctores acidez emulgente emulgentes estabilizante estabilizantes espesante espesantes gelificante gelificantes colorante colorantes conservador conservadores conservante
 conservantes antioxidante antioxidantes edulcorante edulcorantes gasificante gasificantes antiaglomerante recubrimiento humectante potenciador potenciadores desnatada desnatado semidesnatada entera entero
 fresco fresca pasteurizada pasteurizado concentrada ahumado cocido cocida contiene naturales sólidos fermentos
@@ -370,8 +381,13 @@ regulator regulatory kwasowości emulgatory stabilizator stabilizatory substancj
 słodząca słodzące spulchniająca spulchniające przeciwzbrylająca glazurująca glazurujące wzmacniacz odtłuszczone odtłuszczony pełne pełny pełnotłuste pasteryzowane pasteryzowana świeże świeży świeża
 wędzony wędzona gotowany gotowana zawiera naturalny naturalna naturalne zagęszczony zagęszczone częściowo roślinna roślinne roślinnego
 """.split()
-WORDS += LABELS
+LABELS += alltag.LABELS
+WORDS += LABELS + alltag.WORDS
 WEAK += LABELS
+# „Pflanzlich“ sagt selbst, woher etwas kommt: „pflanzliches Öl (Raps)“, „huile végétale“, „grasa vegetal“.
+PLANT = """pflanzlich pflanzliche pflanzliches pflanzlicher vegetable végétal végétale végétales végétaux vegetal vegetales vegetais vegetale vegetali plantaardig plantaardige
+ roślinny roślinna roślinne roślinnego roślinnych roślinnym""".split()
+WORDS += PLANT + "kidney graisses huiles aceites grasas grasa oli grassi óleos gorduras oliën vetten vet oleje tłuszcze".split()
 WEAK += """flakes isolate reduced plantbased vegan flocons purée protéines protéine râpée râpé gomme vegan végane végétal proteína proteínas rallado granos negra vegano vegana veganos proteine
  grattugiato vegani fiocchi crema ralado preta vegetais eiwit blaadjes geraspte zwarte veganistische plantaardig proszku białko białka wegańska wegańskie wegański wiórki rind""".split()
 PARTS += [w for w in """erzeugnis zubereitung mischung misch frisch säure bakterien kulturen kultur filet rauch halb gersten grütze stoff rahm haltige haltig brot sojaöl rapsöl olivenöl
@@ -398,7 +414,8 @@ WORDS += """kochsalz siedesalz speisesalz steinsalz jodsalz traubenzucker milchf
  veganistische plantaardig
  pełnoziarnista semolina pszenicy durum słodu jęczmiennego proszku szpinak sałata białko białka grochu sojowe wegańska wegańskie wegański wiórki pieczarki boczniaki drożdżowy cytryny jabłkowy daktyle
 """.split()
-PLAIN = {"parts": sorted(set(PARTS) - {"wein"}), "words": sorted(set(WORDS) - {"salsa"}), "weak": sorted(set(WEAK) - {"agave"})}
+PLAIN = {"parts": sorted(set(PARTS) - {"wein"}), "words": sorted(set(WORDS) - {"salsa"}), "weak": sorted((set(WEAK) | set("kidney öle graisses huiles aceites grasas grasa oli grassi óleos gorduras oliën vetten vet oleje tłuszcze".split())) - {"agave", "raps"} - set(PLANT)),
+         "names": alltag.ALL_NAMES}
 
 # Prüfung
 for x in E:

@@ -91,6 +91,8 @@ struct PlainWords: Codable {
     let words: [String]
     /// Wörter, die allein nichts beweisen („Fett“, „Extrakt“).
     let weak: [String]
+    /// Ganze Namen, die nur genau so feststehen („Öl“, „Tahini“, „masa madre“): ein Wort mehr, und sie zählen nicht.
+    var names: [String]? = nil
 }
 
 /// Je Sprache verschieden: Nur Deutsch und Niederländisch setzen Wörter zusammen („Schweinegelatine“). „Latte“ darf darum nicht in
@@ -134,6 +136,7 @@ final class Lexicon {
     private let plainParts: Set<String>
     private let plainWords: Set<String>
     private let plainWeak: Set<String>
+    private let plainNames: Set<String>
     private let lock = NSLock()
     /// Schon nachgeschlagene Texte: Listen fragen dieselben Zutaten sehr oft ab.
     private var found: [String: Hits] = [:]
@@ -190,6 +193,7 @@ final class Lexicon {
         plainParts = Set((file.plain?.parts ?? []).map { Lexicon.fold($0) })
         plainWords = Set((file.plain?.words ?? []).map { Lexicon.fold($0) })
         plainWeak = Set((file.plain?.weak ?? []).map { Lexicon.fold($0) })
+        plainNames = Set((file.plain?.names ?? []).map { Lexicon.fold($0) })
     }
 
     /// Abgelaufen oder ohne Ablaufdatum: Die Tabelle ist keine belastbare Grundlage mehr.
@@ -292,6 +296,12 @@ final class Lexicon {
         "ochsenherz", "coeur de boeuf", "cœur de bœuf", "corazon de buey", "cuore di bue", "coracao de boi", "carne de membrillo", "haricots beurre",
         "haricot beurre", "couve manteiga", "couve-manteiga", "feijao manteiga", "feijao-manteiga", "alface manteiga", "boterbo", "botersla", "boterham",
         "orange rind", "lemon rind", "lime rind", "citrus rind", "wine gum", "weingummi",
+        "vleestomat", "vleestomaat", "milchdistel", "milchstern", "apple butter", "buttermilk squash", "boterbloem", "lamb's lettuce", "lambs lettuce", "chicken of the woods",
+        "egg fruit", "fish mint", "wine leaves", "pindakaas", "miel de cana", "mel de cana", "abobora manteiga", "creme de tartre", "cream soda", "blood orange", "bloedsinaasappel",
+        // Kidneybohnen sind Bohnen; „kidney“ allein bleibt offen
+        "kidneybohne", "kidney-bohne", "kidney bean", "kidneyboon", "kidneybon", "haricots kidney", "haricot kidney", "fagioli kidney",
+        // Küchenkräuter heißen in den romanischen Sprachen „aromatisch“ und sind kein Aroma
+        "herbes aromatiques", "plantes aromatiques", "hierbas aromaticas", "erbe aromatiche", "piante aromatiche", "ervas aromaticas",
         // Bierhefe ist Hefe; ob sie aus einer Brauerei stammt, steht nicht da
         "bierhefe", "beer yeast", "levure de biere", "levadura de cerveza", "lievito di birra", "levedura de cerveja", "biergist"
     ]
@@ -506,15 +516,31 @@ final class Lexicon {
     /// Nur Bezeichnungen wie „Säuerungsmittel“ oder „entrahmt“, keine Zutat für sich.
     func isLabel(_ text: String) -> Bool { isExplained(Self.fold(text)) && !isPlain(text) }
 
+    /// Ein einzelnes gefaltetes Wort, das die Liste der schlichten Lebensmittel kennt.
+    func isKnownWord(_ word: String) -> Bool { plainPieces(word) != nil }
+
+    /// Nur bekannte Wörter, auch wenn sie nichts beweisen: „pflanzliche Öle“, „Gewürze“ vor einer Klammer.
+    func isGeneric(_ text: String) -> Bool { isKnown(Self.fold(text)).known }
+
     func isPlain(_ text: String) -> Bool {
+        if plainNames.contains(Self.fold(text)) { return true }
         let bare = text.replacingOccurrences(of: #"\d+([.,]\d+)?\s*%?"#, with: " ", options: .regularExpression)
-        let tokens = Self.fold(bare).split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init)
+        // „Natursauerteig (Roggen, Wasser)“, „Trennmittel: Reismehl“: Jeder Abschnitt muss für sich feststehen, bloße Bezeichnungen dürfen dabei sein.
+        let sections = bare.components(separatedBy: Self.breaks).map { Self.fold($0) }.filter { !$0.isEmpty }
+        let named = sections.filter { plainNames.contains($0) }
+        if !named.isEmpty { return sections.allSatisfy { plainNames.contains($0) || isKnown($0).known } }
+        return isKnown(Self.fold(bare)).sure
+    }
+
+    /// Ist jedes Wort bekannt, und ist eines dabei, das für sich etwas beweist?
+    private func isKnown(_ folded: String) -> (known: Bool, sure: Bool) {
+        let tokens = folded.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init)
         var sure = false
         for token in tokens {
-            guard let pieces = plainPieces(token) else { return false }
+            guard let pieces = plainPieces(token) else { return (false, false) }
             if pieces.contains(where: { !plainWeak.contains($0) }) { sure = true }
         }
-        return sure
+        return (true, sure)
     }
 
     /// Zerlegt ein Wort in bekannte Teile („weizen“ + „mehl“), auch mit Fugen-n/-s („Sonnenblume-n-öl“). `nil` = unbekannt.

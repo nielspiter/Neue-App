@@ -476,8 +476,8 @@
   },
   "e1518": {
     "name": "Triacetyna",
-    "why": "Nośnik z glicerolu i kwasu octowego; glicerol rzadko może być pochodzenia zwierzęcego.",
-    "ask": ""
+    "why": "Nośnik z glicerolu i kwasu octowego. Glicerol może być wytwarzany z oleju roślinnego, z tłuszczu zwierzęcego lub chemicznie.",
+    "ask": "Z czego pozyskiwany jest glicerol w triacetynie (E1518) w Państwa produkcie?"
   },
   "e640": {
     "name": "Glicyna",
@@ -1071,8 +1071,8 @@
   },
   "blood": {
     "name": "Krew i osocze krwi",
-    "why": "Krew zwierzęca lub jej składniki. Gatunek i ubój zwykle nie są podane.",
-    "ask": "Z czego otrzymywany jest składnik „Krew i osocze krwi” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+    "why": "Krew zwierzęca lub jej składniki. Dla halal i koszeru krew każdego zwierzęcia jest wykluczona.",
+    "ask": ""
   },
   "offal": {
     "name": "Podroby",
