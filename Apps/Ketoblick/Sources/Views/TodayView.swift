@@ -13,6 +13,7 @@ struct TodayView: View {
     let onScan: () -> Void
     let onNoPhoto: () -> Void
     @State private var editMeal: KetoMeal?
+    @State private var saveFailed = false
 
     private var today: [KetoMeal] { meals.on(.now) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -21,7 +22,7 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                TodayBox(meals: today, budget: planStore.budget).padding(.top, isLarge ? 12 : 16)
+                TodayBox(meals: today, limit: planStore.limit).padding(.top, isLarge ? 12 : 16)
                 if let plan = planStore.plan, plan.hasCaution {
                     PlanCautions(plan: plan).padding(.top, 24)
                 }
@@ -37,6 +38,7 @@ struct TodayView: View {
         .bottomActions(isFixed: !isLarge) { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto) }
         .pageGround()
         .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
+        .saveFailedAlert($saveFailed)
     }
 
     // MARK: Kopf
@@ -55,9 +57,11 @@ struct TodayView: View {
     private var title: String {
         let net = today.totals.netCarbs
         if today.isEmpty { return T("box.empty") }
-        switch CarbLight.forDay(netCarbs: net, budget: planStore.budget) {
+        // Ohne Grenze kein Urteil, nur das Tagebuch.
+        guard let limit = planStore.limit else { return T("box.diary") }
+        switch CarbLight.forDay(netCarbs: net, budget: limit) {
         case .green:
-            if planStore.budget - net < 0.5 { return T("box.full") }
+            if limit - net < 0.5 { return T("box.full") }
             return isLarge ? T("box.room.short") : T("box.room")
         case .yellow: return T("box.over")
         case .red: return T("box.over.far")
@@ -82,8 +86,8 @@ struct TodayView: View {
         let totals = today.totals
         let plan = planStore.plan
         return VStack(spacing: 6) {
-            nutrient(T("macro.protein"), amount(totals.protein, target: plan?.proteinTarget))
-            nutrient(T("macro.fat"), amount(totals.fat, target: plan?.fatTarget))
+            nutrient(T("macro.protein"), amount(totals.protein, target: plan?.shownProtein))
+            nutrient(T("macro.fat"), amount(totals.fat, target: plan?.shownFat))
         }
     }
 
@@ -115,7 +119,7 @@ struct TodayView: View {
 
     /// Häufige Mahlzeiten der letzten Wochen, mit einem Tipp wieder eingetragen.
     private var recent: [KetoMeal] {
-        let earlier = meals.filter { !Calendar.current.isDateInToday($0.date) && !$0.name.isEmpty }.sorted { $0.date > $1.date }
+        let earlier = meals.filter { $0.dayKey() != DayKey.key(.now) && !$0.name.isEmpty }.sorted { $0.date > $1.date }
         let counts = Dictionary(earlier.map { ($0.name.lowercased(), 1) }, uniquingKeysWith: +)
         var seen = Set<String>()
         let unique = earlier.filter { seen.insert($0.name.lowercased()).inserted }
@@ -135,7 +139,7 @@ struct TodayView: View {
                 Button { repeatMeal(meal) } label: {
                     ValueRow(meal.name) {
                         HStack(spacing: 10) {
-                            Text(meal.isEstimate ? T("unit.g.approx", meal.netCarbs.whole) : T("unit.g", meal.netCarbs.whole))
+                            Text(meal.netText)
                                 .font(.body.monospacedDigit())
                                 .foregroundStyle(Tone.text)
                             Image(systemName: "plus").font(.title3.weight(.medium)).foregroundStyle(Tone.ink)
@@ -151,9 +155,12 @@ struct TodayView: View {
 
     private func repeatMeal(_ meal: KetoMeal) {
         context.insert(meal.repeated())
-        try? context.save()
+        guard context.commit() else {
+            saveFailed = true
+            return
+        }
         Haptics.success()
-        Achievements.evaluate(context: context, badges: badges, budget: planStore.budget)
+        Achievements.evaluate(context: context, badges: badges, planStore: planStore)
     }
 
     private var notes: some View {
@@ -162,7 +169,7 @@ struct TodayView: View {
                 nutrient(T("macro.fiber"), amount(today.totals.fiber, target: nil))
                 Text(T("today.longpress")).font(.footnote).foregroundStyle(Tone.mute)
             }
-            Text(T("today.measureHint")).font(.footnote).foregroundStyle(Tone.mute)
+            if planStore.limit != nil { Text(T("today.measureHint")).font(.footnote).foregroundStyle(Tone.mute) }
             MedicalDisclaimer(text: T("disclaimer"))
         }
         .padding(.top, 28)
@@ -173,12 +180,14 @@ struct TodayView: View {
 struct TodayBox: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let meals: [KetoMeal]
-    let budget: Double
+    /// Tagesgrenze; `nil` = nur die Summe, nichts „frei“ und nichts „drüber“.
+    let limit: Double?
 
+    private var budget: Double { limit ?? BoxScale.open(net) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var net: Double { meals.totals.netCarbs }
     private var free: Double { budget - net }
-    private var isOver: Bool { CarbLight.forDay(netCarbs: net, budget: budget) != .green }
+    private var isOver: Bool { limit.map { CarbLight.forDay(netCarbs: net, budget: $0) != .green } ?? false }
     private var isEstimate: Bool { meals.containsEstimate }
     /// Frei am oberen und unteren Ende der Schätzung.
     private var freeRange: (low: Double, high: Double) {
@@ -220,6 +229,7 @@ struct TodayBox: View {
 
     /// Das letzte Fach ist zu schmal für die Beschriftung oder die Leere zu eng: Dann steht der Wert unter der Dose.
     private var needsLine: Bool {
+        if limit == nil { return !meals.isEmpty }
         if isOver { return (last?.net ?? 0) / max(net, 1) < 0.45 }
         return free >= 0.5 && free / max(budget, 1) < 0.21
     }
@@ -231,7 +241,7 @@ struct TodayBox: View {
     @ViewBuilder
     private func freeLabel(_ size: CGSize) -> some View {
         let value = max(free, 0)
-        if isOver || value < 0.5 {
+        if limit == nil || isOver || value < 0.5 {
             EmptyView()
         } else if isLarge, size.width >= 110 {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -311,7 +321,12 @@ struct TodayBox: View {
     @ViewBuilder
     private var below: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if isOver {
+            if limit == nil {
+                if !meals.isEmpty {
+                    Text(T("unit.net", (isEstimate ? "≈ " : "") + net.whole)).font(.title3)
+                    if isEstimate { Text(T("box.estimated", meals.netRange.low.whole, meals.netRange.high.whole)).foregroundStyle(Tone.mute) }
+                }
+            } else if isOver {
                 Text(overText).font(.title3)
                 if isEstimate { Text(T("box.estimated", overRange.low.whole, overRange.high.whole)).foregroundStyle(Tone.mute) }
             } else if free >= 0.5 {
@@ -324,6 +339,10 @@ struct TodayBox: View {
     }
 
     private var spoken: String {
+        guard limit != nil else {
+            let range = meals.netRange
+            return meals.isEmpty ? T("box.empty") : isEstimate ? T("row.range.a11y", range.low.whole, range.high.whole) : T("unit.net", net.whole)
+        }
         var parts = [T("box.a11y", net.whole, budget.whole)]
         parts.append(isOver ? overText : T("box.freeLine", max(free, 0).whole))
         if isEstimate {

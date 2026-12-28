@@ -11,8 +11,8 @@ struct JourneyView: View {
 
     let onScan: () -> Void
 
-    private var greenDays: Int { KetoStats.greenDays(meals, budget: planStore.budget) }
-    private var streak: Int { KetoStats.greenStreak(meals, budget: planStore.budget) }
+    private var greenDays: Int { KetoStats.greenDays(meals, limits: planStore.limits) }
+    private var streak: Int { KetoStats.greenStreak(meals, limits: planStore.limits) }
     private var daysSinceStart: Int {
         guard let start = planStore.plan?.startDate else { return 1 }
         let calendar = Calendar.current
@@ -26,7 +26,8 @@ struct JourneyView: View {
                 PageTitle(T("journey.road")).padding(.bottom, -8)
                 current
                 stages
-                phaseTip
+                // Mit Schutz-Hinweis keine allgemeinen Tipps zu Salz, Müdigkeit oder Eiweiß.
+                if !(planStore.plan?.hasCaution ?? false) { phaseTip }
                 VStack(alignment: .leading, spacing: 14) {
                     SectionTitle(T("journey.badges"))
                     Text(T("journey.badges.count", badges.unlocked.count, badges.all.count)).font(.body).foregroundStyle(Tone.mute)
@@ -52,7 +53,7 @@ struct JourneyView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(currentTitle)
             Text(currentDetail).foregroundStyle(Tone.mute).padding(.top, 2)
-            StageBox(goal: goal, days: KetoStats.fittingDays(meals, budget: planStore.budget), meals: meals)
+            StageBox(goal: goal, days: KetoStats.fittingDays(meals, limits: planStore.limits), meals: meals)
                 .padding(.top, 20)
             Text(streakText).padding(.top, 26)
             Button(T("scan.food"), action: onScan).buttonStyle(MainButtonStyle()).padding(.top, 16)

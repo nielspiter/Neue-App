@@ -1,0 +1,503 @@
+/* Allgemein */
+"common.close" = "Sluiten";
+"common.done" = "Klaar";
+"common.cancel" = "Annuleren";
+"common.back" = "Terug";
+"common.save" = "Bewaren";
+"common.delete" = "Verwijderen";
+
+/* Menü */
+"tab.today" = "Vandaag";
+
+/* Kamera und Analyse */
+"scan.title" = "Maaltijd controleren";
+"scan.tip.1" = "Fotografeer schuin van boven, zodat je het hele bord ziet.";
+"scan.tip.2" = "Neem sauzen, dressing en drankjes mee op de foto: daar zitten vaak koolhydraten in.";
+"scan.tip.3" = "Fotografeer bij verpakkingen de voedingswaardetabel van dichtbij en scherp.";
+"scan.step.1" = "Ingrediënten herkennen …";
+"scan.step.2" = "Porties schatten …";
+"scan.step.3" = "Netto koolhydraten berekenen …";
+"scan.step.4" = "Low-carb wissels zoeken …";
+"scan.describe" = "Optioneel: wat zit erin? (bijv. “met roomsaus”)";
+
+/* Abzeichen */
+"badge.first_scan" = "Eerste blik";
+"badge.first_scan.d" = "Eerste maaltijd gefotografeerd.";
+"badge.first_swap" = "Slim gewisseld";
+"badge.first_swap.d" = "Eerste low-carb wissel overgenomen.";
+"badge.green_day.d" = "Een dag binnen het budget.";
+"badge.green_3" = "Drie op rij";
+"badge.green_30.d" = "In totaal 30 dagen binnen het budget.";
+"badge.meals_25" = "25 maaltijden";
+"badge.meals_25.d" = "25 maaltijden ingevuld.";
+"badge.saved_100" = "100 g minder";
+"badge.saved_100.d" = "100 g koolhydraten minder dankzij wissels.";
+"badge.week_full" = "Volle week";
+"badge.week_full.d" = "Zeven dagen achter elkaar iets ingevuld.";
+
+/* Fragebogen */
+"q.goal.title" = "Wat is je doel met keto?";
+"q.goal.lose" = "Afvallen";
+"q.goal.energy" = "Meer energie en focus";
+"q.goal.bloodSugar" = "Minder suiker, rustigere dagen";
+"q.goal.explore" = "Low-carb gewoon proberen";
+"q.goal.open" = "Waar is je trommel voor?";
+"q.style.title" = "Hoe groot wordt je trommel?";
+"q.style.sub" = "Zoveel netto koolhydraten passen in een dag; je kunt het later aanpassen. In elke trommel ligt dezelfde halloumisalade van 11 g.";
+"q.style.strict" = "Streng: 20 g";
+"q.style.strict.sub" = "Klassiek keto, bijna geen brood, fruit en zoet";
+"q.style.standard" = "Keto: 30 g";
+"q.style.standard.sub" = "Iets meer groente en bessen";
+"q.style.moderate" = "Mild: 50 g";
+"q.style.moderate.sub" = "Goed begin, makkelijker vol te houden";
+"q.style.lowcarb" = "Low-carb: 100 g";
+"q.style.lowcarb.sub" = "Minder koolhydraten, wat meer vrijheid";
+"q.avoid.title" = "Wat eet je niet?";
+"q.avoid.sub" = "Zo stellen we alleen wissels voor die bij je passen.";
+"q.avoid.none" = "Ik eet alles";
+"q.avoid.pork" = "Varkensvlees";
+"q.avoid.dairy" = "Zuivel";
+"q.avoid.nuts" = "Noten";
+"q.avoid.fish" = "Vis";
+"q.avoid.eggs" = "Eieren";
+"q.sex.title" = "Je lichaam";
+"q.sex.sub" = "Om te schatten hoeveel eiwit en vet je nodig hebt.";
+"q.sex.female" = "Vrouw";
+"q.sex.male" = "Man";
+"q.sex.other" = "Anders / zeg ik liever niet";
+"q.birth.title" = "In welk jaar ben je geboren?";
+"q.birth.sub" = "Ketoblick is voor volwassenen vanaf 18 jaar.";
+"q.height.title" = "Hoe lang ben je?";
+"q.weight.title" = "Hoeveel weeg je ongeveer?";
+"q.weight.sub" = "Blijft alleen op je iPhone.";
+"q.activity.title" = "Hoe actief is je dag?";
+"q.activity.low" = "Weinig";
+"q.activity.low.sub" = "Veel zitten, weinig sport";
+"q.activity.medium" = "Gemiddeld";
+"q.activity.medium.sub" = "Veel lopen of 1–3 × per week sporten";
+"q.activity.high" = "Heel actief";
+"q.activity.high.sub" = "Lichamelijk werk of 4 × per week of vaker sporten";
+"q.meds.title" = "Gebruik je medicijnen tegen diabetes of hoge bloeddruk?";
+"q.meds.sub" = "Bijvoorbeeld insuline of tabletten tegen hoge bloedsuiker. Ketoblick geeft geen advies over diabetesmedicijnen, epilepsie of zwangerschap; dat bespreek je met je arts.";
+"q.meds.no" = "Nee";
+"q.meds.yes" = "Ja";
+"q.meds.unsure" = "Weet ik niet zeker";
+"q.pregnant.title" = "Ben je zwanger of geef je borstvoeding?";
+"q.pregnant.no" = "Nee";
+"q.pregnant.yes" = "Ja";
+"q.ed.title" = "Heb je ooit een eetstoornis gehad?";
+"q.ed.sub" = "We vragen dit om je te beschermen. Je antwoord blijft op je iPhone.";
+"q.ed.no" = "Nee";
+"q.ed.yes" = "Ja, nu of vroeger";
+"q.ed.skip" = "Zeg ik liever niet";
+"q.ready.title" = "Bijna klaar";
+"q.ready.b1" = "Fotografeer elke maaltijd voordat je eet";
+"q.ready.b2" = "Neem wissels over met één tik";
+"q.ready.b3" = "Houd je week in de gaten";
+"q.finish" = "Mijn budget berekenen";
+
+/* Hinweise */
+"care.help" = "Bekijk waar je hulp vindt";
+"care.meds.title" = "Praat eerst met je arts";
+"care.meds" = "Bij medicijnen tegen diabetes of hoge bloeddruk kan minder koolhydraten eten leiden tot een te lage bloedsuiker of bloeddruk. Bespreek keto eerst met je arts. Ketoblick geeft geen advies over medicijnen.";
+"care.pregnant.title" = "Nu geen keto, alleen een dagboek";
+"care.pregnant" = "Tijdens zwangerschap en borstvoeding heeft je lichaam koolhydraten nodig. Heel weinig eten daarvan kan in deze periode, vooral bij borstvoeding, in zeldzame gevallen leiden tot een gevaarlijke verzuring van het bloed. Ketoblick geeft je daarom geen grens en stelt geen wissels voor. Bespreek met je arts of verloskundige hoeveel goed is voor jou.";
+"care.ed.title" = "Zorg goed voor jezelf";
+"care.ed" = "We tonen geen calorieën en rekenen geen tekort. Als tellen je belast, neem dan pauze. Hier vind je mensen die naar je luisteren.";
+"care.lowbmi" = "Je gewicht is aan de lage kant. We rekenen daarom geen calorietekort. Praat met je arts voordat je gaat diëten.";
+
+/* Einheiten und Zeilen */
+"unit.net" = "%@ g netto";
+
+/* Ohne Foto eintragen */
+"manual.name" = "Wat heb je gegeten of gedronken?";
+"manual.footer" = "Handig voor koffie met room of verpakkingen met een voedingswaardetabel.";
+
+/* Nährwerte */
+"macro.netCarbs" = "Netto koolhydraten";
+"macro.protein" = "Eiwit";
+"macro.fat" = "Vet";
+"macro.fiber" = "Vezels";
+"macro.kcal" = "kcal";
+
+/* Plan */
+"plan.title" = "Je ketoplan";
+"plan.budget.sub" = "Netto koolhydraten per dag: koolhydraten zonder vezels.";
+"plan.style.strict" = "Streng keto";
+"plan.style.standard" = "Keto";
+"plan.style.moderate" = "Mild keto";
+"plan.style.lowcarb" = "Low-carb";
+"plan.first.title" = "Je eerste dagen";
+"plan.first.1" = "Dag 1 tot 3: drink veel. Moeheid of hoofdpijn komt in het begin vaak voor. Zoek medische hulp bij misselijkheid, braken of snel ademen.";
+"plan.first.2" = "Vanaf dag 4: groente die boven de grond groeit, eieren, vis, vlees en goede vetten als basis.";
+"plan.first.3" = "Vanaf week 2: wissels worden een gewoonte. Let op sauzen en drankjes.";
+"plan.start" = "Beginnen";
+"disclaimer" = "Ketoblick schat voedingswaarden uit foto’s; de waarden kunnen afwijken. Geen medisch advies en geen advies over diabetesmedicijnen, epilepsie of zwangerschap; dat bespreek je met je arts.";
+
+/* Ergebnis */
+"result.notFood.title" = "Geen eten herkend";
+"result.notFood.body" = "We hebben op de foto geen maaltijd gevonden. Probeer het met meer licht en het hele bord in beeld.";
+"result.notFood.free" = "Deze poging telt niet als analyse.";
+"result.retake" = "Nieuwe foto";
+"result.swaps.hint" = "Tik op een wissel, dan rekenen we die meteen mee.";
+"result.swap.on" = "overgenomen";
+"result.swap.off" = "niet overgenomen";
+"result.hidden" = "Verborgen koolhydraten";
+"result.portion" = "Hoeveel eet je ervan?";
+"result.items" = "Op het bord";
+"result.mainSource" = "Belangrijkste bron van koolhydraten";
+"result.item.detail" = "%@ g · %@ g vezels";
+"result.conf.high" = "Goed herkend";
+"result.conf.medium" = "Schatting";
+"result.conf.low" = "Ruwe schatting";
+"result.name" = "Naam van de maaltijd";
+"result.save" = "Toevoegen aan de dag";
+"result.saved" = "Ingevuld";
+
+/* Woche */
+"week.diary" = "Dagboek";
+
+/* Weg */
+"journey.road" = "Je etappes";
+"journey.badges" = "Badges";
+"journey.day" = "Dag %d met Ketoblick";
+"journey.m1.d" = "Eén dag binnen het budget blijven.";
+"journey.m3.d" = "De omschakeling begint.";
+"journey.m14.d" = "Wissels worden een gewoonte.";
+"journey.m30.d" = "Een maand low-carb routine.";
+"journey.reached" = "Gehaald";
+"tip.start.title" = "De eerste dagen";
+"tip.adapt.title" = "Omschakeling";
+"tip.adapt" = "Eet genoeg groente voor de vezels en plan bij elke maaltijd eiwit. Controleer sauzen en drankjes: daar zitten vaak verborgen koolhydraten in.";
+"tip.routine.title" = "Routine";
+"tip.routine" = "Je kent je favoriete wissels nu. Fotografeer ook buiten de deur, vooral in restaurants.";
+"tip.long.title" = "Op lange termijn";
+"tip.long" = "Laat je bloed af en toe door je huisarts controleren als je langer keto eet.";
+
+/* Profil */
+"profile.budget" = "Netto koolhydraten per dag";
+"profile.budget.pregnant" = "Tijdens zwangerschap en borstvoeding is er geen grens. Vragen over je voeding bespreek je met je arts of verloskundige.";
+"profile.style" = "Stijl";
+"profile.redo" = "Vragenlijst opnieuw invullen";
+"profile.reminders" = "Herinneringen";
+"profile.rem.meals" = "Voor de lunch en het avondeten";
+"profile.rem.week" = "Weekoverzicht op zondag";
+"profile.reminders.footer" = "Herinneringen werken alleen op je iPhone.";
+"profile.help" = "Hulp bij eetstoornissen";
+"profile.help.footer" = "Gratis, anoniem en vertrouwelijk.";
+"rem.lunch" = "Voor het eten: maak even een foto en zie wat erin zit.";
+"rem.dinner" = "Hoe gaat je dag? Fotografeer je avondeten.";
+
+/* Runde 1: Spanne, Korrektur, nochmal eintragen */
+"result.hidden.ask" = "Zat er saus, paneerlaag of dressing bij die je niet ziet?";
+"result.hidden.none" = "Nee";
+"result.swap.plus" = "+%@ g";
+"result.items.hint" = "Tik aan wat je niet eet. We rekenen het eraf.";
+"result.item.in" = "wordt gegeten";
+"result.item.out" = "weggelaten";
+"meal.repeat" = "Vandaag nog eens invullen";
+/* Runde 2: Bauvorgabe docs/soll */
+"result.netCarbs.label" = "Netto koolhydraten, van het etiket";
+"result.range.a11y" = "Ongeveer %@ tot %@ gram netto koolhydraten";
+"result.source.label" = "Van het etiket";
+"result.hidden.extra" = "Je antwoord wordt bij de schatting opgeteld.";
+"result.item.basis" = "want: %@";
+"export.title" = "Dagboek als tabel delen";
+
+/* Beschreiben statt fotografieren */
+"describe.title" = "Maaltijd beschrijven";
+"describe.placeholder" = "bijv. schnitzel met friet en salade";
+"describe.footer" = "Eén zin is genoeg. De schatting is minder nauwkeurig dan met een foto. Verstuurd worden deze tekst, je ketostijl, je resterende budget, wat je niet eet, taal, land en een willekeurig apparaatkenmerk.";
+"describe.go" = "Schatten";
+
+/* Portion */
+"portion.normal" = "Normaal";
+
+/* Plan: Herkunft der Zielwerte */
+"plan.targets.title" = "Richtwaarden, geen regels";
+"plan.targets.deficit" = ", min 400 kcal om af te vallen";
+
+/* Vorlagen-Runde */
+"result.correct" = "Corrigeren";
+"correct.title" = "Klopt er iets niet?";
+"correct.what" = "Wat is het echt?";
+"correct.amount" = "Hoeveelheid";
+"correct.amount.placeholder" = "bijv. 150 g rijst, 2 sneetjes";
+"correct.sauce" = "Saus, dressing, paneerlaag";
+"correct.sauce.placeholder" = "bijv. zoete chilisaus";
+"manual.when" = "Wanneer";
+"manual.edit" = "Invoer bewerken";
+"meal.edit" = "Bewerken";
+"today.again.a11y" = "%@ nog eens invullen";
+"month.title" = "Laatste vijf weken";
+"month.day.a11y" = "%@: %@ gram netto, %@";
+"month.empty.a11y" = "%@: niets ingevuld";
+
+/* Nr. 37: Schätzungen bleiben in Folgeansichten Schätzungen */
+"row.range.a11y" = "geschat %@ tot %@ gram netto";
+
+/* Dose */
+"box.room" = "Er is vandaag nog plek";
+"box.room.short" = "Nog plek";
+"box.empty" = "De trommel is leeg";
+"box.full" = "De trommel is vol";
+"box.over" = "Meer dan gepland";
+"box.over.far" = "Veel meer dan gepland";
+"box.free.net" = "netto vrij";
+"box.net" = "Netto koolhydraten";
+"box.free.word" = "vrij";
+"box.freeLine" = "Nog vrij: %@ g netto";
+"box.estimated" = "geschat %@ tot %@";
+"box.overBy" = "%@ g meer";
+"box.overBy.approx" = "≈ %@ g meer";
+"box.tomorrow" = "Morgen is de trommel weer leeg.";
+"box.perDay" = "g netto koolhydraten per dag";
+"box.a11y" = "Trommel: %@ van %@ gram netto koolhydraten gevuld";
+
+/* Stufen als Worte */
+"light.green" = "past";
+"light.yellow" = "meer dan gepland";
+"light.red" = "veel meer dan gepland";
+
+/* Begrüßung */
+"welcome.title" = "Past dit nog in je dag?";
+"welcome.body" = "In je trommel passen de koolhydraten voor één dag. Wat er weinig van heeft, neemt weinig plek in. Een foto voor het eten laat zien of het past.";
+"welcome.sample" = "Voorbeelddag met 30 g netto";
+"welcome.next" = "Verder";
+"welcome.privacy" = "De foto wordt verstuurd voor de analyse, niet door ons bewaard en niet voor training gebruikt; de AI-dienst kan aanvragen kort bewaren. Ook verstuurd: je ketostijl, je resterende budget, wat je niet eet, wat je zelf erbij schrijft, taal, land en een willekeurig apparaatkenmerk.";
+"welcome.tofu" = "Halloumi";
+"welcome.salad" = "Salade";
+"welcome.chicken" = "Kip";
+"welcome.egg" = "Ei";
+"welcome.box.a11y" = "Voorbeeld van een trommel voor één dag: halloumisalade 11 gram, boerenkoolsalade 9 gram, kip 4 gram, ei 3 gram, 3 gram vrij";
+
+/* Fotografieren oder ohne Foto */
+"scan.food" = "Eten fotograferen";
+"scan.food.short" = "Fotograferen";
+"add.noPhoto" = "Zonder foto";
+"add.describe.d" = "Eén zin is genoeg, de AI schat op basis daarvan. Telt als een foto.";
+"add.manual.d" = "Vul zelf waarden in, bijvoorbeeld van het etiket. Altijd gratis.";
+"manual.title" = "Zelf invullen";
+"manual.values" = "Andere waarden";
+"manual.label" = "Berekenen van het etiket";
+"manual.label.kind" = "Etiket";
+"manual.label.eu" = "Europa";
+"manual.label.us" = "VS, Canada";
+"manual.label.carbs" = "Koolhydraten";
+"manual.label.eu.d" = "In Europa staan koolhydraten al zonder vezels op de verpakking. Er wordt niets afgetrokken.";
+"manual.label.us.d" = "In de VS en Canada bevat “Total Carbohydrate” ook de vezels. Die worden afgetrokken.";
+"row.photo" = "geschat van foto";
+"row.described" = "geschat";
+"row.label" = "van het etiket";
+"row.manual" = "zelf ingevuld";
+"row.saved" = "%@ g minder";
+
+/* Einheiten */
+"unit.g" = "%@ g";
+"unit.g.approx" = "≈ %@ g";
+"unit.of" = "%@ van %@ g";
+"unit.of.approx" = "≈ %@ van %@ g";
+"unit.day.one" = "1 dag";
+"unit.days" = "%d dagen";
+
+/* Ergebnis mit Dose */
+"result.no" = "Dit past er niet in";
+"result.tight" = "Net te veel";
+"result.yes" = "Nu past het";
+"result.yes.first" = "Dit past erin";
+"result.yes.maybe" = "Past waarschijnlijk";
+"result.yes.sure" = "Ook aan de bovenkant van de schatting.";
+"result.day" = "Vandaag hierna";
+"result.day.range" = "%@ tot %@ van %@ g";
+"result.left.before" = "Vandaag nog vrij";
+"result.over.before" = "Vandaag al meer";
+"result.left.after" = "Hierna nog vrij";
+"result.on.estimate" = "%@, geschat";
+"result.on.label" = "%@, van het etiket";
+"result.instead" = "%@ in plaats van %@";
+"result.insteadOf" = "in plaats van %@";
+"result.samplePhoto" = "%@, voorbeeldfoto";
+"result.swapped" = "%@, met %@";
+"result.instead.many" = "%d wissels";
+"result.asIs" = "Zo invullen";
+"result.undo" = "Wissel ongedaan maken";
+"result.swaps" = "Andere wissels";
+"result.swap.saving" = "≈ %@ g minder";
+"result.source.label.eu" = "Waarden van het etiket gelezen en omgerekend naar je portie. Op Europese etiketten zijn vezels al afgetrokken.";
+"result.source.label.us" = "Waarden van het etiket gelezen en omgerekend naar je portie. Netto = koolhydraten zonder vezels.";
+"result.source.estimate.d" = "Waarden door de AI uit de foto geschat, daarom een marge. Netto = koolhydraten zonder vezels. Of het past, berekent je iPhone.";
+"result.source.described.d" = "Waarden door de AI uit je beschrijving geschat, daarom een marge. Netto = koolhydraten zonder vezels. Of het past, berekent je iPhone.";
+"step.swap" = "Met %@ in plaats van %@ past het";
+"step.swap.maybe" = "Met %@ in plaats van %@ past het waarschijnlijk";
+"step.swap.do" = "Wisselen";
+"step.leaveOut" = "Zonder %@ past het";
+"step.leaveOut.maybe" = "Zonder %@ past het waarschijnlijk";
+"step.leaveOut.do" = "Weglaten";
+"step.half" = "De halve portie past";
+"step.half.maybe" = "De halve portie past waarschijnlijk";
+"step.half.do" = "Halve portie";
+"step.less" = "Ongeveer %@ g minder.";
+"step.over.d" = "Meer dan gepland. Je kunt het zo invullen.";
+"portion.half" = "Half";
+"portion.oneHalf" = "Anderhalf";
+
+/* Verlauf */
+"tab.week" = "Verloop";
+"tab.profile" = "Ik";
+"week.fit" = "%d van %d dagen";
+"week.fit.one" = "%d van 1 dag";
+"week.fit.sub" = "pasten in de trommel";
+"week.fit.sub.one" = "paste in de trommel";
+"week.eaten" = "Gegeten per dag, netto";
+"week.running" = "Vandaag loopt nog.";
+"week.running.short" = "vandaag loopt nog";
+"week.empty.title" = "Nog geen dagen";
+"week.empty.body" = "Zodra je iets invult, krijgt elke dag hier een eigen trommel.";
+"week.average" = "Gemiddeld per dag";
+"week.streak" = "Op rij binnen budget";
+"week.saved" = "Minder door wissels";
+"week.estimateNote" = "“≈” staat voor schattingen, berekend met het midden van de marge. De export bevat de marge per maaltijd.";
+"month.fits" = "binnen het budget";
+"month.over" = "meer dan gepland";
+"month.none" = "niets ingevuld";
+"month.today" = "vandaag, telt vanaf morgen";
+
+/* Etappen */
+"journey.next" = "Volgende etappe: %d dagen binnen budget";
+"journey.next.one" = "Volgende etappe: 1 dag binnen budget";
+"journey.all" = "Alle etappes gehaald";
+"journey.left" = "nog %d dagen, ze tellen bij elkaar op";
+"journey.left.one" = "nog 1 dag, ze tellen bij elkaar op";
+"journey.count" = "%d dagen binnen budget";
+"journey.streak.on" = "Waarvan %d op rij tot en met gisteren.";
+"journey.streak.one" = "Gisteren paste het.";
+"journey.streak.off" = "Een dag telt zodra hij voorbij is en in de trommel paste.";
+"journey.m1" = "Eerste dag binnen budget";
+"journey.m3" = "3 dagen binnen budget";
+"journey.m7" = "7 dagen binnen budget";
+"journey.m7.d" = "Ze hoeven niet op elkaar te volgen.";
+"journey.m14" = "14 dagen binnen budget";
+"journey.m30" = "30 dagen binnen budget";
+"journey.badges.count" = "%d van %d";
+"tip.start" = "Drink genoeg en gebruik wat meer zout, bijvoorbeeld met een kop bouillon. Hoofdpijn of moeheid komt in het begin vaak voor en gaat meestal over. Zoek medische hulp bij misselijkheid, braken of snel ademen.";
+
+/* Bezahlseite */
+"paywall.title" = "Vooraf weten of het past";
+"paywall.what" = "Onbeperkt maaltijden fotograferen of beschrijven, met ideeën om te wisselen.";
+"paywall.free" = "Zelf invullen en het verloop blijven gratis.";
+"paywall.year" = "Jaarlijks";
+"paywall.month" = "Maandelijks";
+"paywall.trial" = "%d dagen gratis";
+"paywall.noTrial" = "zonder gratis dagen";
+"paywall.perYear" = "%@ per jaar";
+"paywall.perMonth" = "%@ per maand";
+"paywall.inMonth" = "%@ per maand";
+"paywall.cta.trial" = "%d dagen gratis proberen";
+"paywall.cta.start" = "Abonnement starten";
+"paywall.terms" = "Voorwaarden";
+"paywall.terms.trial" = "Eerste afschrijving op %@: %@.";
+"paywall.terms.today" = "Afschrijving vandaag: %@.";
+"paywall.renews.year" = "Wordt elk jaar verlengd tot je opzegt. Dat kan tot 24 uur van tevoren in de iPhone-instellingen.";
+"paywall.renews.month" = "Wordt elke maand verlengd tot je opzegt. Dat kan tot 24 uur van tevoren in de iPhone-instellingen.";
+"paywall.reminder" = "We herinneren je op dag %d.";
+"paywall.reminder.ask" = "Als je meldingen toestaat, herinneren we je op dag %d.";
+"paywall.example.dish" = "Voorbeeld: spaghetti bolognese, 37–55 g";
+"paywall.example.fits" = "Met salade in plaats van pasta";
+"paywall.example.less" = "ongeveer 37 g minder";
+"paywall.example.a11y" = "Voorbeeld: spaghetti bolognese met 37 tot 55 gram past niet in de trommel. Met boerenkoolsalade in plaats van spaghetti, ongeveer 37 gram minder, past het wel.";
+
+/* Plan */
+"plan.levels.title" = "Zoveel past in een dag";
+"plan.levels.fits" = "Past in de trommel";
+"plan.levels.over" = "Meer dan gepland";
+"plan.levels.far" = "Veel meer";
+"plan.levels.upTo" = "tot %@ g";
+"plan.levels.above" = "meer dan %@ g";
+"plan.targets.source" = "Afgerond. Eiwit: 1,5 g per kg normaal gewicht. Calorieën: formule van Mifflin-St Jeor met je activiteit%@. Vet vult de rest aan. Budget, eiwit en vet kun je onder “Ik” aanpassen.";
+"q.ready.sub" = "We berekenen je dagbudget. Zo groot wordt je trommel.";
+
+/* Ich */
+"profile.goals" = "Richtwaarden";
+"profile.budget.footer" = "Zoveel past er per dag in je trommel.";
+
+/* Abzeichen */
+"badge.green_day" = "Eerste dag";
+"badge.green_3.d" = "Drie dagen op rij binnen het budget.";
+"badge.green_7" = "Zeven op rij";
+"badge.green_7.d" = "Zeven dagen op rij binnen het budget.";
+"badge.green_30" = "30 dagen";
+
+/* Erinnerungen und Hinweise */
+"rem.week" = "Je week staat klaar: bekijk wat je hebt gegeten.";
+"today.measureHint" = "De trommel toont alleen je koolhydraatbudget en geschatte waarden. Over je lichaam zegt hij niets.";
+"today.again" = "Nog eens invullen";
+"today.meals" = "Gegeten";
+"today.longpress" = "Tik om te bewerken. Houd vast om nog eens in te vullen of te verwijderen.";
+
+/* Beispieldaten für Bildschirmfotos */
+"seed.eggs" = "Gebakken eieren met paprikapoeder";
+"seed.chicken" = "Kip met boerenkool";
+"seed.salad" = "Boerenkoolsalade met ei";
+"seed.tofu" = "Halloumisalade";
+"seed.pasta" = "Spaghetti bolognese";
+"seed.coffee" = "Koffie met room";
+"seed.bowl" = "Bowl, met halloumi";
+"seed.part.halloumi" = "Gegrilde halloumi";
+"seed.part.greens" = "Komkommer en sla";
+"seed.part.tomato" = "Tomaten";
+"seed.part.chickpeas" = "Kikkererwten";
+
+/* Nachprüfung 28.12.: Klärung, Schutz, Etikett von Hand */
+"q.sglt2.title" = "Gebruik je een medicijn waarvan de werkzame stof eindigt op “-gliflozine”?";
+"q.sglt2.sub" = "Bijvoorbeeld dapagliflozine, empagliflozine of canagliflozine (SGLT2-remmers). Ze worden voorgeschreven bij diabetes, hartfalen of een nierziekte; hier telt elke reden. De naam staat op de verpakking.";
+"q.kidney.title" = "Heb je een nierziekte?";
+"q.kidney.sub" = "Dan tonen we geen richtwaarde voor eiwit. Je antwoord blijft op je iPhone.";
+"q.avoid.vegetarian" = "Vlees en vis (vegetarisch)";
+"q.avoid.vegan" = "Alles van dieren (veganistisch)";
+"q.avoid.gluten" = "Gluten";
+"care.sglt2.title" = "Geen keto zonder je arts";
+"care.sglt2" = "Bij SGLT2-remmers (werkzame stoffen op “-gliflozine”) kan keto leiden tot een gevaarlijke verzuring van het bloed, een ketoacidose, ook bij een normale bloedsuiker. Praat met je arts voordat je minder koolhydraten eet en verander niet zelf iets aan het medicijn. Misselijkheid, braken, buikpijn, snel en diep ademen, extreme moeheid of verwardheid zijn een noodgeval: bel meteen het alarmnummer en noem het medicijn.";
+"care.kidney.title" = "Eiwit: overleg met je arts";
+"care.kidney" = "Bij een nierziekte kan veel eiwit schadelijk zijn. We tonen daarom geen richtwaarde. Bespreek keto en je hoeveelheid eiwit eerst met je arts.";
+"plan.title.diary" = "Je dagboek";
+"plan.targets.source.kidney" = "Afgerond. Voor eiwit is er geen richtwaarde; overleg met je arts. Calorieën: formule van Mifflin-St Jeor met je activiteit%@. Budget en vet kun je onder “Ik” aanpassen.";
+"box.noLimit" = "zonder daggrens";
+"box.diary" = "Vandaag gegeten";
+"month.logged" = "ingevuld";
+"off.title" = "Nu even niet mogelijk";
+"off.body" = "De analyse is nu niet beschikbaar. Er is niets verstuurd en niets geteld. Je kunt de maaltijd zelf invullen.";
+"save.failed.title" = "Niet bewaard";
+"save.failed" = "Dat is niet gelukt en er is niets veranderd. Kijk of er nog ruimte vrij is op je iPhone en probeer het opnieuw.";
+"describe.again" = "Anders beschrijven";
+"result.open" = "Nog niet duidelijk";
+"result.open.sub" = "Deze ene vraag maakt duidelijk of het past.";
+"result.open.sub.diary" = "Deze ene vraag maakt de waarde duidelijk.";
+"result.diary" = "Dit zit erin";
+"result.unreadable.title" = "Etiket niet leesbaar";
+"result.unreadable.body" = "We raden hier geen getal. Fotografeer de voedingswaardetabel van dichtbij, recht en zonder spiegeling.";
+"result.item.unreadable" = "niet leesbaar";
+"result.polyol.d" = "Erytritol trekken we helemaal af. Alle andere polyolen, zoals maltitol, tellen voor de helft mee, omdat ze de bloedsuiker kunnen verhogen.";
+"result.source.mixed.d" = "Deels van het etiket gelezen, deels door de AI geschat, daarom een marge. Netto = koolhydraten zonder vezels. Of het past, berekent je iPhone.";
+"open.label" = "Het etiket van “%@” is niet leesbaar. Kun je het nog eens fotograferen?";
+"open.label.retake" = "Etiket opnieuw fotograferen";
+"open.label.without" = "Verder zonder “%@”";
+"open.number" = "Staat er op het etiket echt %@ g koolhydraten per 100 g?";
+"open.number.us" = "Zijn het volgens het etiket echt %@ g koolhydraten in %@ g?";
+"open.dish" = "Is het echt “%@”, met ongeveer %@ g netto?";
+"open.grams" = "Hoeveel gram “%@” eet je? De hoeveelheid is alleen aangenomen.";
+"open.grams.do" = "Hoeveelheid overnemen";
+"open.yes" = "Ja, klopt";
+"label.erythritol" = "erytritol";
+"label.polyols" = "andere polyolen";
+"label.allulose" = "allulose";
+"manual.label.basis" = "Waarden";
+"manual.label.per100" = "per 100 g";
+"manual.label.perPortion" = "per portie";
+"manual.label.eaten" = "Gegeten hoeveelheid";
+"manual.label.polyols" = "waarvan polyolen";
+"manual.label.polyol.kind" = "Welke?";
+"manual.label.polyol.erythritol" = "alleen erytritol";
+"manual.label.polyol.other" = "andere of gemengd";
+"manual.values.per100" = "Andere waarden per 100 g";
+"demo.choc" = "Chocolade zonder toegevoegde suiker";
+"demo.maltitol" = "maltitol";

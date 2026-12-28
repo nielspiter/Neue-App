@@ -13,7 +13,7 @@
 "scan.title" = "Mahlzeit prüfen";
 "scan.tip.1" = "Fotografiere von schräg oben, damit man alles auf dem Teller sieht.";
 "scan.tip.2" = "Soßen, Dressing und Getränke mit aufs Bild nehmen: Dort verstecken sich oft Kohlenhydrate.";
-"scan.tip.3" = "Bei Packungen ruhig die Nährwerttabelle fotografieren.";
+"scan.tip.3" = "Bei Packungen die Nährwerttabelle nah und scharf fotografieren.";
 "scan.step.1" = "Erkenne Bestandteile …";
 "scan.step.2" = "Schätze Portionen …";
 "scan.step.3" = "Rechne Netto-Kohlenhydrate …";
@@ -100,8 +100,8 @@
 "care.help" = "Hilfe-Adressen ansehen";
 "care.meds.title" = "Erst mit Ärztin oder Arzt sprechen";
 "care.meds" = "Mit Medikamenten gegen Diabetes oder Bluthochdruck kann weniger Kohlenhydrate zu Unterzuckerung oder zu niedrigem Blutdruck führen. Bitte besprich Keto vorher mit deiner Praxis. Ketoblick gibt keinen Rat zu Medikamenten.";
-"care.pregnant.title" = "Kein strenges Keto in Schwangerschaft und Stillzeit";
-"care.pregnant" = "Wir haben dein Budget deshalb auf Low-Carb mit 100 g gesetzt. Bitte sprich mit deiner Hebamme oder Ärztin, bevor du deine Ernährung umstellst.";
+"care.pregnant.title" = "Jetzt kein Keto, nur Tagebuch";
+"care.pregnant" = "In Schwangerschaft und Stillzeit braucht dein Körper Kohlenhydrate. Sehr wenige können in dieser Zeit, vor allem beim Stillen, in seltenen Fällen zu einer gefährlichen Übersäuerung führen. Ketoblick setzt dir deshalb keine Grenze und schlägt keine Tausche vor. Wie viel für dich richtig ist, besprich bitte mit deiner Ärztin, deinem Arzt oder deiner Hebamme.";
 "care.ed.title" = "Gut auf dich achten";
 "care.ed" = "Wir zeigen dir keine Kalorien und rechnen kein Defizit ein. Wenn Zählen dich belastet, mach eine Pause. Hier findest du Menschen, die dir zuhören.";
 "care.lowbmi" = "Dein Gewicht liegt eher niedrig. Wir rechnen deshalb kein Kaloriendefizit ein. Sprich vor einer Diät bitte mit deiner Ärztin oder deinem Arzt.";
@@ -128,7 +128,7 @@
 "plan.style.moderate" = "Sanftes Keto";
 "plan.style.lowcarb" = "Low-Carb";
 "plan.first.title" = "Deine ersten Tage";
-"plan.first.1" = "Tag 1 bis 3: viel trinken. Müdigkeit oder Kopfweh am Anfang sind häufig; wer Blutdruck- oder Entwässerungs-Mittel nimmt, klärt Salz und Umstellung vorher mit der Arztpraxis.";
+"plan.first.1" = "Tag 1 bis 3: viel trinken. Müdigkeit oder Kopfweh am Anfang sind häufig. Bei Übelkeit, Erbrechen oder schnellem Atmen hol ärztliche Hilfe.";
 "plan.first.2" = "Ab Tag 4: Gemüse über der Erde, Eier, Fisch, Fleisch und gute Fette als Grundlage.";
 "plan.first.3" = "Ab Woche 2: Tausch-Ideen werden zur Gewohnheit. Achte auf Soßen und Getränke.";
 "plan.start" = "Los geht’s";
@@ -176,7 +176,7 @@
 
 /* Profil */
 "profile.budget" = "Netto-Kohlenhydrate pro Tag";
-"profile.budget.pregnant" = "In Schwangerschaft und Stillzeit bleibt das Budget bei mindestens 100 g.";
+"profile.budget.pregnant" = "In Schwangerschaft und Stillzeit gibt es keine Grenze. Fragen zur Ernährung klärst du mit deiner Ärztin, deinem Arzt oder deiner Hebamme.";
 "profile.style" = "Stil";
 "profile.redo" = "Fragebogen neu ausfüllen";
 "profile.reminders" = "Erinnerungen";
@@ -185,7 +185,7 @@
 "profile.reminders.footer" = "Erinnerungen laufen nur auf deinem iPhone.";
 "profile.help" = "Hilfe bei Essstörungen";
 "profile.help.footer" = "Kostenlose Beratung, anonym und vertraulich.";
-"rem.lunch" = "Vor dem Essen: kurz fotografieren und sehen, ob es in dein Budget passt.";
+"rem.lunch" = "Vor dem Essen: kurz fotografieren und sehen, was drinsteckt.";
 "rem.dinner" = "Wie sieht dein Tag aus? Fotografiere dein Abendessen.";
 
 /* Runde 1: Spanne, Korrektur, nochmal eintragen */
@@ -207,7 +207,7 @@
 /* Beschreiben statt fotografieren */
 "describe.title" = "Mahlzeit beschreiben";
 "describe.placeholder" = "z. B. Schnitzel mit Pommes und Salat";
-"describe.footer" = "Ein Satz reicht. Die Schätzung ist ungenauer als mit Foto. Übertragen wird nur dieser Text, dein Keto-Stil, dein Rest-Budget und was du nicht isst.";
+"describe.footer" = "Ein Satz reicht. Die Schätzung ist ungenauer als mit Foto. Übertragen werden dieser Text, dein Keto-Stil, dein Rest-Budget, was du nicht isst, Sprache, Land und eine zufällige Geräte-Kennung.";
 "describe.go" = "Schätzen";
 
 /* Portion */
@@ -264,7 +264,7 @@
 "welcome.body" = "In deine Dose passen die Kohlenhydrate für einen Tag. Was wenig davon hat, braucht wenig Platz. Ein Foto vor dem Essen zeigt, ob es passt.";
 "welcome.sample" = "Beispieltag mit 30 g netto";
 "welcome.next" = "Weiter";
-"welcome.privacy" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mitgeschickt werden nur dein Keto-Stil, dein Rest-Budget und was du nicht isst.";
+"welcome.privacy" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Dazu gehen: dein Keto-Stil, dein Rest-Budget, was du nicht isst, was du selbst dazuschreibst, Sprache, Land und eine zufällige Geräte-Kennung.";
 "welcome.tofu" = "Halloumi";
 "welcome.salad" = "Salat";
 "welcome.chicken" = "Huhn";
@@ -283,7 +283,7 @@
 "manual.label.kind" = "Etikett";
 "manual.label.eu" = "Europa";
 "manual.label.us" = "USA, Kanada";
-"manual.label.carbs" = "Kohlenhydrate je Portion";
+"manual.label.carbs" = "Kohlenhydrate";
 "manual.label.eu.d" = "In Europa stehen Kohlenhydrate schon ohne Ballaststoffe auf der Packung. Es wird nichts abgezogen.";
 "manual.label.us.d" = "In den USA und Kanada enthält „Total Carbohydrate“ die Ballaststoffe. Sie werden abgezogen.";
 "row.photo" = "vom Foto geschätzt";
@@ -337,8 +337,7 @@
 "step.half.maybe" = "Die halbe Portion passt wahrscheinlich";
 "step.half.do" = "Halbe Portion";
 "step.less" = "Etwa %@ g weniger.";
-"step.over" = "Heute ist dafür kein Platz mehr";
-"step.over.d" = "Wähl die kleinste Portion oder heb es dir für morgen auf.";
+"step.over.d" = "Mehr als geplant. Du kannst es so eintragen.";
 "portion.half" = "Halb";
 "portion.oneHalf" = "Anderthalb";
 
@@ -380,7 +379,7 @@
 "journey.m14" = "14 Tage im Budget";
 "journey.m30" = "30 Tage im Budget";
 "journey.badges.count" = "%d von %d";
-"tip.start" = "Trink genug und salze ruhig etwas mehr, zum Beispiel mit einer Tasse Brühe. Kopfschmerzen oder Müdigkeit am Anfang sind häufig und gehen meist vorbei. Nimmst du Mittel gegen Bluthochdruck oder zum Entwässern, klär Salz vorher mit der Arztpraxis.";
+"tip.start" = "Trink genug und salze ruhig etwas mehr, zum Beispiel mit einer Tasse Brühe. Kopfschmerzen oder Müdigkeit am Anfang sind häufig und gehen meist vorbei. Bei Übelkeit, Erbrechen oder schnellem Atmen hol ärztliche Hilfe.";
 
 /* Bezahlseite */
 "paywall.title" = "Vorher wissen, ob es passt";
@@ -429,7 +428,7 @@
 "badge.green_30" = "30 Tage";
 
 /* Erinnerungen und Hinweise */
-"rem.week" = "Deine Woche ist da: Sieh nach, wie viele Tage gepasst haben.";
+"rem.week" = "Deine Woche ist da: Sieh dir an, was du gegessen hast.";
 "today.measureHint" = "Die Dose zeigt nur dein Kohlenhydrat-Budget und geschätzte Werte. Über deinen Körper sagt sie nichts.";
 "today.again" = "Noch einmal eintragen";
 "today.meals" = "Gegessen";
@@ -447,3 +446,58 @@
 "seed.part.greens" = "Gurke und Salat";
 "seed.part.tomato" = "Tomaten";
 "seed.part.chickpeas" = "Kichererbsen";
+
+/* Nachprüfung 28.12.: Klärung, Schutz, Etikett von Hand */
+"q.sglt2.title" = "Nimmst du ein Mittel, dessen Wirkstoff auf „-gliflozin“ endet?";
+"q.sglt2.sub" = "Zum Beispiel Dapagliflozin, Empagliflozin oder Canagliflozin (SGLT2-Hemmer). Es gibt sie bei Diabetes, Herzschwäche oder Nierenkrankheit; hier zählt jeder Grund. Der Name steht auf der Packung.";
+"q.kidney.title" = "Hast du eine Nierenkrankheit?";
+"q.kidney.sub" = "Dann zeigen wir dir keinen Richtwert für Eiweiß. Die Antwort bleibt auf deinem iPhone.";
+"q.avoid.vegetarian" = "Fleisch und Fisch (vegetarisch)";
+"q.avoid.vegan" = "Alles vom Tier (vegan)";
+"q.avoid.gluten" = "Gluten";
+"care.sglt2.title" = "Kein Keto ohne deine Arztpraxis";
+"care.sglt2" = "Mit SGLT2-Hemmern (Wirkstoffe auf „-gliflozin“) kann Keto zu einer gefährlichen Übersäuerung des Blutes führen, einer Ketoazidose, auch bei normalem Blutzucker. Sprich mit deiner Praxis, bevor du weniger Kohlenhydrate isst, und ändere das Mittel nicht selbst. Übelkeit, Erbrechen, Bauchschmerzen, schnelles tiefes Atmen, starke Müdigkeit oder Verwirrtheit sind ein Notfall: Ruf sofort den Notruf und nenne das Mittel.";
+"care.kidney.title" = "Eiweiß mit der Arztpraxis klären";
+"care.kidney" = "Bei einer Nierenkrankheit kann viel Eiweiß schaden. Wir zeigen dir deshalb keinen Richtwert dafür. Bitte besprich Keto und deine Eiweißmenge vorher mit deiner Praxis.";
+"plan.title.diary" = "Dein Tagebuch";
+"plan.targets.source.kidney" = "Gerundet. Für Eiweiß gibt es keinen Richtwert, das klärt die Arztpraxis. Kalorien: Mifflin-St-Jeor-Formel mit deiner Aktivität%@. Budget und Fett kannst du unter „Ich“ ändern.";
+"box.noLimit" = "ohne Tagesgrenze";
+"box.diary" = "Heute gegessen";
+"month.logged" = "eingetragen";
+"off.title" = "Zurzeit nicht möglich";
+"off.body" = "Die Auswertung ist gerade nicht erreichbar. Es wurde nichts verschickt und nichts gezählt. Du kannst die Mahlzeit selbst eintragen.";
+"save.failed.title" = "Nicht gespeichert";
+"save.failed" = "Das hat nicht geklappt, es wurde nichts geändert. Prüfe, ob auf dem iPhone noch Platz frei ist, und versuche es noch einmal.";
+"describe.again" = "Anders beschreiben";
+"result.open" = "Noch unklar";
+"result.open.sub" = "Diese eine Frage klärt, ob es passt.";
+"result.open.sub.diary" = "Diese eine Frage klärt den Wert.";
+"result.diary" = "So viel steckt drin";
+"result.unreadable.title" = "Etikett nicht lesbar";
+"result.unreadable.body" = "Wir raten hier keine Zahl. Fotografiere die Nährwerttabelle nah, gerade und ohne Spiegelung.";
+"result.item.unreadable" = "nicht lesbar";
+"result.polyol.d" = "Erythrit ziehen wir ganz ab. Alle anderen Zuckeralkohole wie Maltit zählen zur Hälfte mit, weil sie den Blutzucker erhöhen können.";
+"result.source.mixed.d" = "Teils vom Etikett gelesen, teils von der KI geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Ob es passt, rechnet dein iPhone.";
+"open.label" = "Das Etikett von „%@“ ist nicht lesbar. Kannst du es noch einmal fotografieren?";
+"open.label.retake" = "Etikett neu fotografieren";
+"open.label.without" = "Ohne „%@“ weiter";
+"open.number" = "Steht auf dem Etikett wirklich %@ g Kohlenhydrate je 100 g?";
+"open.number.us" = "Sind es laut Etikett wirklich %@ g Kohlenhydrate in %@ g?";
+"open.dish" = "Ist es wirklich „%@“, mit etwa %@ g netto?";
+"open.grams" = "Wie viel Gramm „%@“ isst du? Die Menge ist nur angenommen.";
+"open.grams.do" = "Menge übernehmen";
+"open.yes" = "Ja, stimmt";
+"label.erythritol" = "Erythrit";
+"label.polyols" = "andere Zuckeralkohole";
+"label.allulose" = "Allulose";
+"manual.label.basis" = "Werte";
+"manual.label.per100" = "je 100 g";
+"manual.label.perPortion" = "je Portion";
+"manual.label.eaten" = "Gegessene Menge";
+"manual.label.polyols" = "davon mehrwertige Alkohole";
+"manual.label.polyol.kind" = "Welche?";
+"manual.label.polyol.erythritol" = "nur Erythrit";
+"manual.label.polyol.other" = "andere oder gemischt";
+"manual.values.per100" = "Weitere Werte je 100 g";
+"demo.choc" = "Schokolade ohne Zuckerzusatz";
+"demo.maltitol" = "Maltit";

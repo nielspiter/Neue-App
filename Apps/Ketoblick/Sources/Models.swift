@@ -24,11 +24,14 @@ final class KetoMeal {
     /// Das Foto zeigt das Gericht nach dem Tausch (heute nur im mitgelieferten Beispiel).
     var photoShowsSwap: Bool = false
     var itemsData: Data?
+    /// Kalendertag beim Eintragen („2026-12-28“). Nach einem Flug bleibt die Mahlzeit an ihrem Tag. Leer = ältere Einträge.
+    var day: String = ""
 
     init(date: Date = .now, name: String, macros: KetoMacros, confidence: String = "manual",
          swapsUsed: Int = 0, carbsSaved: Double = 0, photo: Data? = nil, photoIsOutdated: Bool = false,
-         photoShowsSwap: Bool = false, items: [KetoItem] = []) {
+         photoShowsSwap: Bool = false, items: [KetoItem] = [], calendar: Calendar = .current) {
         self.date = date
+        self.day = DayKey.key(date, calendar: calendar)
         self.name = name
         self.netCarbs = macros.netCarbs
         self.fiber = macros.fiber
@@ -66,9 +69,56 @@ final class KetoMeal {
     }
 
     /// Gleiche Mahlzeit noch einmal (z. B. der tägliche Kaffee mit Sahne), jetzt eingetragen.
-    func repeated(at date: Date = .now) -> KetoMeal {
+    func repeated(at date: Date = .now, calendar: Calendar = .current) -> KetoMeal {
         KetoMeal(date: date, name: name, macros: macros, confidence: confidence, swapsUsed: 0, carbsSaved: 0,
-                 photo: photo, photoIsOutdated: showsOldFood, photoShowsSwap: photoShowsSwap, items: items)
+                 photo: photo, photoIsOutdated: showsOldFood, photoShowsSwap: photoShowsSwap, items: items, calendar: calendar)
+    }
+
+    /// Kalendertag des Eintrags.
+    func dayKey(calendar: Calendar = .current) -> String { day.isEmpty ? DayKey.key(date, calendar: calendar) : day }
+
+    /// Neuer Zeitpunkt; der Tag wandert nur mit, wenn sich der Zeitpunkt wirklich ändert.
+    func move(to new: Date, calendar: Calendar = .current) {
+        guard new != date else { return }
+        date = new
+        day = DayKey.key(new, calendar: calendar)
+    }
+
+    /// Geänderte Werte übernehmen (`nil` = nicht angefasst). Nur eigene Kohlenhydrate machen den Eintrag zur eigenen Angabe;
+    /// wer nur Eiweiß oder Fett ändert, behält die Schätzung mit ihrer Spanne.
+    func change(net: Double? = nil, protein: Double? = nil, fat: Double? = nil, fiber: Double? = nil) {
+        let before = (net: netCarbs, protein: self.protein, fat: self.fat)
+        if let net, net != netCarbs {
+            netCarbs = net
+            confidence = "manual"
+            carbsSaved = 0
+        }
+        if let protein { self.protein = protein }
+        if let fat { self.fat = fat }
+        if let fiber { self.fiber = fiber }
+        kcal = max(kcal + (netCarbs - before.net) * 4 + (self.protein - before.protein) * 4 + (self.fat - before.fat) * 9, 0)
+    }
+}
+
+/// Kalendertag als Text, unabhängig von späteren Zeitzonen.
+enum DayKey {
+    static func key(_ date: Date, calendar: Calendar = .current) -> String {
+        let parts = gregorian(calendar).dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// Beginn dieses Tages im Kalender des Geräts.
+    static func date(_ key: String, calendar: Calendar = .current) -> Date? {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        let noon = gregorian(calendar).date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+        return noon.map { calendar.startOfDay(for: $0) }
+    }
+
+    private static func gregorian(_ calendar: Calendar) -> Calendar {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        return gregorian
     }
 }
 
@@ -109,10 +159,22 @@ struct KetoItem: Codable, Equatable, Hashable {
     var mainCarbSource: Bool
     /// Kurzer Grund für die Schätzung („etwa eine Tasse“, „Etikett: 4 g je 100 g“).
     var basis: String
+    /// "none" = geschätzt, "read" = vom Etikett abgelesen, "unreadable" = Etikett da, Zahl nicht lesbar. `nil` = ältere Antwort.
+    var label: String? = nil
+    /// Woher die Menge stammt: "seen", "package", "stated" oder "guess".
+    var portionFrom: String? = nil
+    /// Gedruckte Werte, auf die Portion umgerechnet.
+    var labelCarbs: Double? = nil
+    var sugarAlcohols: Double? = nil
+    var erythritol: Double? = nil
+    var allulose: Double? = nil
+    var sugarAlcoholName: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case name, grams, netCarbs = "net_carbs_g", fiber = "fiber_g", protein = "protein_g", fat = "fat_g", kcal
-        case mainCarbSource = "main_carb_source", basis
+        case mainCarbSource = "main_carb_source", basis, label, portionFrom = "portion_from", labelCarbs = "label_carbs_g"
+        case sugarAlcohols = "label_sugar_alcohols_g", erythritol = "label_erythritol_g", allulose = "label_allulose_g"
+        case sugarAlcoholName = "sugar_alcohol_name"
     }
 
     init(name: String, grams: Double, netCarbs: Double, fiber: Double, protein: Double, fat: Double, kcal: Double,
@@ -140,6 +202,36 @@ struct KetoItem: Codable, Equatable, Hashable {
         kcal = try c.decode(Double.self, forKey: .kcal)
         mainCarbSource = try c.decode(Bool.self, forKey: .mainCarbSource)
         basis = try c.decodeIfPresent(String.self, forKey: .basis) ?? ""
+        label = try c.decodeIfPresent(String.self, forKey: .label)
+        portionFrom = try c.decodeIfPresent(String.self, forKey: .portionFrom)
+        labelCarbs = try c.decodeIfPresent(Double.self, forKey: .labelCarbs)
+        sugarAlcohols = try c.decodeIfPresent(Double.self, forKey: .sugarAlcohols)
+        erythritol = try c.decodeIfPresent(Double.self, forKey: .erythritol)
+        allulose = try c.decodeIfPresent(Double.self, forKey: .allulose)
+        sugarAlcoholName = try c.decodeIfPresent(String.self, forKey: .sugarAlcoholName)
+    }
+
+    /// Andere Menge desselben Lebensmittels.
+    func scaled(by factor: Double) -> KetoItem {
+        var item = self
+        item.grams *= factor
+        item.netCarbs *= factor
+        item.fiber *= factor
+        item.protein *= factor
+        item.fat *= factor
+        item.kcal *= factor
+        item.labelCarbs = labelCarbs.map { $0 * factor }
+        item.sugarAlcohols = sugarAlcohols.map { $0 * factor }
+        item.erythritol = erythritol.map { $0 * factor }
+        item.allulose = allulose.map { $0 * factor }
+        return item
+    }
+
+    /// Rechnung vom gedruckten Wert zum Netto-Wert; `nil`, wenn nichts abgelesen wurde.
+    func labelValues(kind: LabelCarbs.Kind) -> LabelValues? {
+        guard label == "read", let labelCarbs else { return nil }
+        return LabelValues(kind: kind, carbs: labelCarbs, fiber: fiber, sugarAlcohols: sugarAlcohols ?? 0, erythritol: erythritol ?? 0,
+                           allulose: allulose ?? 0)
     }
 }
 
@@ -211,19 +303,10 @@ extension KetoAnalysis {
             item.mainCarbSource = false
             // Der Grund der Schätzung galt dem alten Bestandteil.
             item.basis = ""
+            item.label = "none"
             result[itemIndex] = item
         }
-        return result.enumerated().filter { !excluded.contains($0.offset) }.map { entry in
-            let item = entry.element
-            var scaled = item
-            scaled.grams = item.grams * portion
-            scaled.netCarbs = item.netCarbs * portion
-            scaled.fiber = item.fiber * portion
-            scaled.protein = item.protein * portion
-            scaled.fat = item.fat * portion
-            scaled.kcal = item.kcal * portion
-            return scaled
-        }
+        return result.enumerated().filter { !excluded.contains($0.offset) }.map { $0.element.scaled(by: portion) }
     }
 
     /// Summe nach Tauschen und Portion. Ohne Bestandteile wird die Summe der KI genommen.
@@ -276,9 +359,9 @@ enum KetoAdvice: Equatable {
     case over
 
     /// Sucht den kleinsten Eingriff, mit dem der Tag im Budget bleibt: erst nichts, dann ein Tausch,
-    /// dann eine Beilage weglassen, dann halbe Portion.
+    /// dann eine Beilage weglassen, dann halbe Portion. `allowsLess == false` = nur Tausche, kein Rat zum Weglassen.
     static func best(for analysis: KetoAnalysis, applied: Set<Int>, excluded: Set<Int>, portion: Double,
-                     extra: Double, before: Double, budget: Double) -> KetoAdvice {
+                     extra: Double, before: Double, budget: Double, allowsLess: Bool = true) -> KetoAdvice {
         func fits(_ a: Set<Int>, _ e: Set<Int>, _ p: Double) -> Bool {
             before + analysis.adjustedTotal(applying: a, excluding: e, portion: p).netCarbs + extra <= budget + 0.5
         }
@@ -287,6 +370,7 @@ enum KetoAdvice: Equatable {
             .filter { !applied.contains($0) && analysis.itemIndex(for: analysis.swaps[$0]) != nil }
             .filter { !excluded.contains(analysis.itemIndex(for: analysis.swaps[$0]) ?? -1) }
         if let swap = swaps.first(where: { fits(applied.union([$0]), excluded, portion) }) { return .swap(swap) }
+        guard allowsLess else { return .over }
         let sources = analysis.items.indices
             .filter { !excluded.contains($0) && analysis.items[$0].netCarbs > 0 }
             .sorted { analysis.items[$0].netCarbs > analysis.items[$1].netCarbs }
@@ -310,7 +394,8 @@ extension Array where Element == KetoMeal {
     var containsEstimate: Bool { contains { $0.isEstimate } }
 
     func on(_ day: Date, calendar: Calendar = .current) -> [KetoMeal] {
-        filter { calendar.isDate($0.date, inSameDayAs: day) }
+        let key = DayKey.key(day, calendar: calendar)
+        return filter { $0.dayKey(calendar: calendar) == key }
     }
 }
 
@@ -323,49 +408,72 @@ struct DaySummary: Identifiable, Equatable {
     let light: CarbLight
     /// Mindestens eine Mahlzeit des Tages ist eine KI-Schätzung.
     var hasEstimate = false
+    /// Grenze, die an diesem Tag galt; `nil` = Tagebuch ohne Grenze, dann gibt es auch kein Urteil.
+    var limit: Double?
 
+    var isJudged: Bool { hasMeals && limit != nil }
     var hasMeals: Bool { mealCount > 0 }
 }
 
 enum KetoStats {
-    /// Die letzten `count` Tage bis heute, ältester zuerst.
-    static func days(_ meals: [KetoMeal], budget: Double, count: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [DaySummary] {
+    /// Die letzten `count` Tage bis heute, ältester zuerst. Jeder Tag zählt mit der Grenze, die an ihm galt.
+    static func days(_ meals: [KetoMeal], limits: BudgetHistory, count: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [DaySummary] {
         let today = calendar.startOfDay(for: now)
         return (0..<count).reversed().compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
             let list = meals.on(day, calendar: calendar)
             let carbs = list.reduce(0.0) { $0 + $1.netCarbs }
-            return DaySummary(day: day, netCarbs: carbs, mealCount: list.count, light: CarbLight.forDay(netCarbs: carbs, budget: budget),
-                              hasEstimate: list.containsEstimate)
+            let limit = limits.limit(on: DayKey.key(day, calendar: calendar))
+            return DaySummary(day: day, netCarbs: carbs, mealCount: list.count, light: CarbLight.forDay(netCarbs: carbs, budget: limit ?? 0),
+                              hasEstimate: list.containsEstimate, limit: limit)
         }
+    }
+
+    static func days(_ meals: [KetoMeal], budget: Double, count: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [DaySummary] {
+        days(meals, limits: BudgetHistory(always: budget), count: count, now: now, calendar: calendar)
     }
 
     /// Abgeschlossene Tage in Folge, die ins Budget passten. Der laufende Tag zählt noch nicht mit; liegt er schon über dem
     /// Budget, ist die Serie gerissen.
-    static func greenStreak(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func greenStreak(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now, calendar: Calendar = .current) -> Int {
         let today = calendar.startOfDay(for: now)
-        guard fits(meals.on(today, calendar: calendar), budget: budget) else { return 0 }
+        let grouped = Dictionary(grouping: meals) { $0.dayKey(calendar: calendar) }
+        func fits(_ day: Date) -> Bool? {
+            let key = DayKey.key(day, calendar: calendar)
+            guard let list = grouped[key], let limit = limits.limit(on: key) else { return nil }
+            return CarbLight.forDay(netCarbs: list.totals.netCarbs, budget: limit) == .green
+        }
+        guard fits(today) ?? true else { return 0 }
         var streak = 0
         var day = today
-        while let previous = calendar.date(byAdding: .day, value: -1, to: day) {
-            let list = meals.on(previous, calendar: calendar)
-            guard !list.isEmpty, fits(list, budget: budget) else { break }
+        while let previous = calendar.date(byAdding: .day, value: -1, to: day), fits(previous) == true {
             streak += 1
             day = previous
         }
         return streak
     }
 
+    static func greenStreak(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
+        greenStreak(meals, limits: BudgetHistory(always: budget), now: now, calendar: calendar)
+    }
+
     /// Anzahl aller abgeschlossenen Tage mit Einträgen, die ins Budget passten.
+    static func greenDays(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now, calendar: Calendar = .current) -> Int {
+        fittingDays(meals, limits: limits, now: now, calendar: calendar).count
+    }
+
     static func greenDays(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
-        fittingDays(meals, budget: budget, now: now, calendar: calendar).count
+        greenDays(meals, limits: BudgetHistory(always: budget), now: now, calendar: calendar)
     }
 
     /// Diese abgeschlossenen Tage, ältester zuerst.
-    static func fittingDays(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> [Date] {
-        let today = calendar.startOfDay(for: now)
-        let grouped = Dictionary(grouping: meals) { calendar.startOfDay(for: $0.date) }
-        return grouped.filter { $0.key < today && fits($0.value, budget: budget) }.keys.sorted()
+    static func fittingDays(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now, calendar: Calendar = .current) -> [Date] {
+        let today = DayKey.key(now, calendar: calendar)
+        let grouped = Dictionary(grouping: meals) { $0.dayKey(calendar: calendar) }
+        return grouped.filter { key, list in
+            guard key < today, let limit = limits.limit(on: key) else { return false }
+            return CarbLight.forDay(netCarbs: list.totals.netCarbs, budget: limit) == .green
+        }.keys.sorted().compactMap { DayKey.date($0, calendar: calendar) }
     }
 
     /// Fünf Kalenderwochen bis zur laufenden, jede ab dem ersten Wochentag des Landes. Die letzte enthält auch die kommenden Tage.
@@ -377,32 +485,44 @@ enum KetoStats {
         }
     }
 
-    /// Wochenbilanz: von den eingetragenen, abgeschlossenen Tagen der letzten sieben passten so viele ins Budget.
-    static func weekResult(_ meals: [KetoMeal], budget: Double, now: Date = .now,
+    /// Wochenbilanz: von den eingetragenen, abgeschlossenen Tagen der letzten sieben passten so viele ins Budget. Tage ohne Grenze zählen nicht.
+    static func weekResult(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now,
                            calendar: Calendar = .current) -> (fitting: Int, finished: Int) {
-        let finished = days(meals, budget: budget, count: 7, now: now, calendar: calendar).dropLast().filter(\.hasMeals)
+        let finished = days(meals, limits: limits, count: 7, now: now, calendar: calendar).dropLast().filter(\.isJudged)
         return (finished.filter { $0.light == .green }.count, finished.count)
     }
 
-    private static func fits(_ list: [KetoMeal], budget: Double) -> Bool {
-        CarbLight.forDay(netCarbs: list.totals.netCarbs, budget: budget) == .green
+    static func weekResult(_ meals: [KetoMeal], budget: Double, now: Date = .now,
+                           calendar: Calendar = .current) -> (fitting: Int, finished: Int) {
+        weekResult(meals, limits: BudgetHistory(always: budget), now: now, calendar: calendar)
     }
 }
 
-/// Netto-Kohlenhydrate aus den Angaben einer Packung.
-enum LabelCarbs {
-    enum Kind: String, CaseIterable {
-        /// Europa: „Kohlenhydrate“ stehen schon ohne Ballaststoffe da.
-        case available
-        /// USA und Kanada: „Total Carbohydrate“ enthält die Ballaststoffe noch.
-        case total
-
-        /// Übliche Etikett-Art im Land des Nutzers.
-        static func usual(region: String) -> Kind { ["US", "CA"].contains(region.uppercased()) ? .total : .available }
+/// Welche Tagesgrenze ab welchem Tag gilt. Ein neues Budget bewertet frühere Tage nicht neu.
+struct BudgetHistory: Codable, Equatable {
+    struct Entry: Codable, Equatable {
+        /// Kalendertag, ab dem die Grenze gilt.
+        var from: String
+        /// `nil` = Tagebuch ohne Grenze (Schwangerschaft, Stillzeit).
+        var limit: Double?
     }
 
-    static func net(carbs: Double, fiber: Double, kind: Kind) -> Double {
-        kind == .total ? max(carbs - fiber, 0) : max(carbs, 0)
+    private(set) var entries: [Entry] = []
+
+    init() {}
+    init(always limit: Double?) { entries = [Entry(from: "", limit: limit)] }
+
+    /// Ab diesem Tag gilt eine neue Grenze; mehrere Änderungen an einem Tag zählen als eine.
+    mutating func set(_ limit: Double?, from day: String) {
+        guard entries.last?.limit != limit || entries.isEmpty else { return }
+        entries.removeAll { $0.from >= day }
+        if let last = entries.last, last.limit == limit { return }
+        entries.append(Entry(from: day, limit: limit))
+    }
+
+    /// Vor dem ersten Eintrag gilt die erste bekannte Grenze.
+    func limit(on day: String) -> Double? {
+        (entries.last { $0.from <= day } ?? entries.first)?.limit
     }
 }
 
@@ -422,19 +542,26 @@ enum CarbLight: String, CaseIterable {
 
 /// Tagebuch als Tabelle (CSV) zum Teilen: immer frei, Daten werden nie eingesperrt.
 enum KetoExport {
-    static func csv(meals: [KetoMeal]) -> String {
+    /// - Parameter showsCalories: `false` bei Hinweis auf eine Essstörung: Dann fehlt die Spalte ganz.
+    static func csv(meals: [KetoMeal], showsCalories: Bool = true) -> String {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
         func clean(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
-        func number(_ value: Double) -> String { String(Int(value.rounded())) }
+        // Ganze Zahlen ohne Komma, 0,4 g bleiben 0.4.
+        func number(_ value: Double) -> String {
+            let tenth = (value * 10).rounded() / 10
+            return tenth == tenth.rounded() ? String(Int(tenth)) : String(tenth)
+        }
         // Schätzungen bleiben auch im Export Schätzungen: Spanne und Quelle stehen in jeder Zeile.
-        var lines = ["date;meal;net_carbs_g;net_carbs_low_g;net_carbs_high_g;estimate;fiber_g;protein_g;fat_g;kcal;source;carbs_saved_g"]
+        let energy = showsCalories ? ["kcal"] : []
+        var lines = [(["date", "meal", "net_carbs_g", "net_carbs_low_g", "net_carbs_high_g", "estimate", "fiber_g", "protein_g", "fat_g"]
+            + energy + ["source", "carbs_saved_g"]).joined(separator: ";")]
         for meal in meals {
             let range = meal.netRange
-            lines.append([formatter.string(from: meal.date), clean(meal.name), number(meal.netCarbs), number(range.low),
-                          number(range.high), meal.isEstimate ? "yes" : "no", number(meal.fiber),
-                          number(meal.protein), number(meal.fat), number(meal.kcal), meal.confidence,
-                          number(meal.carbsSaved)].joined(separator: ";"))
+            let values = [formatter.string(from: meal.date), clean(meal.name), number(meal.netCarbs), number(range.low),
+                          number(range.high), meal.isEstimate ? "yes" : "no", number(meal.fiber), number(meal.protein), number(meal.fat)]
+            lines.append((values + (showsCalories ? [number(meal.kcal)] : []) + [meal.confidence, number(meal.carbsSaved)])
+                .joined(separator: ";"))
         }
         return lines.joined(separator: "\n")
     }

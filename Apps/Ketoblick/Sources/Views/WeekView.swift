@@ -17,8 +17,9 @@ struct WeekView: View {
     let onNoPhoto: () -> Void
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var budget: Double { planStore.budget }
-    private var week: [DaySummary] { KetoStats.days(meals, budget: budget, count: 7) }
+    private var limits: BudgetHistory { planStore.limits }
+    private var showsRewards: Bool { planStore.showsRewards }
+    private var week: [DaySummary] { KetoStats.days(meals, limits: limits, count: 7) }
     private var logged: [DaySummary] { week.filter(\.hasMeals) }
 
     var body: some View {
@@ -36,7 +37,7 @@ struct WeekView: View {
         .onAppear {
             // Nur für Bildschirmfotos: `-shotPage journey|month` öffnet die Unterseite.
             switch UserDefaults.standard.string(forKey: "shotPage") {
-            case "journey": if path.isEmpty { path = [.journey] }
+            case "journey": if path.isEmpty, showsRewards { path = [.journey] }
             case "month": if path.isEmpty { path = [.month] }
             default: break
             }
@@ -67,7 +68,7 @@ struct WeekView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             if !meals.isEmpty {
-                ShareLink(item: KetoExport.csv(meals: meals), preview: SharePreview(T("export.title"))) {
+                ShareLink(item: KetoExport.csv(meals: meals, showsCalories: planStore.plan?.showsCalories ?? true), preview: SharePreview(T("export.title"))) {
                     RoundGlyph(systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.plain)
@@ -76,9 +77,11 @@ struct WeekView: View {
         }
     }
 
-    private var result: (fitting: Int, finished: Int) { KetoStats.weekResult(meals, budget: budget) }
+    private var result: (fitting: Int, finished: Int) { KetoStats.weekResult(meals, limits: limits) }
 
+    /// Bei Essstörung und ohne Grenze steht hier kein Ergebnis.
     private var title: String {
+        guard showsRewards else { return T("tab.week") }
         let result = self.result
         switch result.finished {
         case 0: return T("tab.week")
@@ -89,7 +92,7 @@ struct WeekView: View {
 
     /// Der laufende Tag zählt noch nicht.
     private var subtitle: String? {
-        if meals.isEmpty { return nil }
+        if meals.isEmpty || !showsRewards { return nil }
         let result = self.result
         let isRunning = week.last?.hasMeals ?? false
         if result.finished == 0 { return isRunning ? T("week.running") : nil }
@@ -99,7 +102,7 @@ struct WeekView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 16) {
-            LunchBox(tiles: [], budget: budget, style: .light)
+            LunchBox(tiles: [], budget: 1, style: .light)
                 .frame(height: 170)
                 .accessibilityHidden(true)
             SectionTitle(T("week.empty.title"))
@@ -115,7 +118,7 @@ struct WeekView: View {
         if !isLarge {
             Text(T("week.eaten")).font(.footnote).foregroundStyle(Tone.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
         }
-        WeekBoxes(days: week, meals: meals, budget: budget).padding(.top, isLarge ? 16 : 4)
+        WeekBoxes(days: week, meals: meals, showsLevel: showsRewards).padding(.top, isLarge ? 16 : 4)
         links.padding(.top, 14)
         if isLarge { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto).padding(.top, 20) }
         numbers.padding(.top, 28)
@@ -125,12 +128,14 @@ struct WeekView: View {
     // MARK: Etappen, fünf Wochen, Zahlen
 
     private var links: some View {
-        let done = KetoStats.greenDays(meals, budget: budget)
+        let done = KetoStats.greenDays(meals, limits: limits)
         return VStack(spacing: 0) {
-            Button { path.append(.journey) } label: {
-                ValueRow(stageTitle(done), detail: stageDetail(done)) { Chevron() }
+            if showsRewards {
+                Button { path.append(.journey) } label: {
+                    ValueRow(stageTitle(done), detail: stageDetail(done)) { Chevron() }
+                }
+                Hairline()
             }
-            Hairline()
             Button { path.append(.month) } label: {
                 ValueRow(T("month.title")) { Chevron() }
             }
@@ -153,14 +158,16 @@ struct WeekView: View {
     private var numbers: some View {
         let average = logged.isEmpty ? 0 : logged.reduce(0.0) { $0 + $1.netCarbs } / Double(logged.count)
         let saved = meals.reduce(0.0) { $0 + $1.carbsSaved }
-        let streak = KetoStats.greenStreak(meals, budget: budget)
+        let streak = KetoStats.greenStreak(meals, limits: limits)
         let isEstimate = logged.contains { $0.hasEstimate }
         return VStack(alignment: .leading, spacing: 0) {
             number(T("week.average"), isEstimate ? T("unit.g.approx", average.whole) : T("unit.g", average.whole))
-            Hairline()
-            number(T("week.streak"), streak == 1 ? T("unit.day.one") : T("unit.days", streak))
-            Hairline()
-            number(T("week.saved"), T("unit.g", saved.whole))
+            if showsRewards {
+                Hairline()
+                number(T("week.streak"), streak == 1 ? T("unit.day.one") : T("unit.days", streak))
+                Hairline()
+                number(T("week.saved"), T("unit.g", saved.whole))
+            }
             if meals.containsEstimate {
                 Text(T("week.estimateNote"))
                     .font(.footnote)
@@ -192,24 +199,32 @@ struct WeekView: View {
 
     private var diaryDays: [(day: Date, meals: [KetoMeal])] {
         let calendar = Calendar.current
-        let cutoff = calendar.date(byAdding: .day, value: -13, to: calendar.startOfDay(for: .now)) ?? .distantPast
-        let groups = Dictionary(grouping: meals.filter { $0.date >= cutoff }) { calendar.startOfDay(for: $0.date) }
-        return groups.keys.sorted(by: >).map { day in (day: day, meals: (groups[day] ?? []).sorted { $0.date < $1.date }) }
+        let cutoff = DayKey.key(calendar.date(byAdding: .day, value: -13, to: .now) ?? .distantPast)
+        let groups = Dictionary(grouping: meals.filter { $0.dayKey() >= cutoff }) { $0.dayKey() }
+        return groups.keys.sorted(by: >).compactMap { key in
+            DayKey.date(key).map { day in (day: day, meals: (groups[key] ?? []).sorted { $0.date < $1.date }) }
+        }
     }
 
     private func diaryHead(_ day: Date, _ list: [KetoMeal]) -> some View {
         let net = list.totals.netCarbs
-        let light = CarbLight.forDay(netCarbs: net, budget: budget)
-        let sum = list.containsEstimate ? T("unit.of.approx", net.whole, budget.whole) : T("unit.of", net.whole, budget.whole)
+        let limit = showsRewards ? limits.limit(on: DayKey.key(day)) : nil
+        let sum: String
+        if let limit {
+            let part = list.containsEstimate ? T("unit.of.approx", net.whole, limit.whole) : T("unit.of", net.whole, limit.whole)
+            sum = part + ", " + CarbLight.forDay(netCarbs: net, budget: limit).title
+        } else {
+            sum = list.containsEstimate ? T("unit.g.approx", net.whole) : T("unit.g", net.whole)
+        }
         return ViewThatFits(in: .horizontal) {
             HStack {
                 diaryDay(day)
                 Spacer(minLength: 12)
-                Text(sum + ", " + light.title).monospacedDigit()
+                Text(sum).monospacedDigit()
             }
             VStack(alignment: .leading, spacing: 2) {
                 diaryDay(day)
-                Text(sum + ", " + light.title).monospacedDigit()
+                Text(sum).monospacedDigit()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -228,22 +243,28 @@ extension CarbLight {
     var title: String { T("light.\(rawValue)") }
 }
 
-/// Sieben kleine Dosen untereinander, alle im selben Maßstab: Ein Tag über dem Budget ragt rechts heraus.
+/// Sieben kleine Dosen untereinander, alle im selben Maßstab: Jede ist so breit wie die Grenze, die an ihrem Tag galt;
+/// ein Tag darüber ragt rechts heraus.
 struct WeekBoxes: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let days: [DaySummary]
     let meals: [KetoMeal]
-    let budget: Double
+    /// Stufe („passt“, „mehr als geplant“) mit vorlesen.
+    let showsLevel: Bool
 
     private static let rim: CGFloat = 3
     private static let labelWidth: CGFloat = 62
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Größe einer Dose ohne Grenze.
+    private var open: Double { BoxScale.open(days.filter { $0.limit == nil }.map(\.netCarbs).max() ?? 0) }
+    private func budget(_ day: DaySummary) -> Double { day.limit ?? open }
+    private var widest: Double { max(days.map { budget($0) }.max() ?? 1, 1) }
 
     var body: some View {
         GeometryReader { geo in
             let room = isLarge ? geo.size.width : geo.size.width - Self.labelWidth
-            let inner = BoxLayout.innerWidth(total: days.map(\.netCarbs).max() ?? 0, budget: budget, available: room, rim: Self.rim, minimum: 100)
+            let inner = BoxLayout.innerWidth(total: days.map(\.netCarbs).max() ?? 0, budget: widest, available: room, rim: Self.rim, minimum: 100)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(days) { day in
                     row(day, inner: inner)
@@ -266,7 +287,7 @@ struct WeekBoxes: View {
                         .font(.footnote)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    box(list, inner: inner)
+                    box(list, day: day, inner: inner)
                 }
             } else {
                 HStack(spacing: 0) {
@@ -278,7 +299,7 @@ struct WeekBoxes: View {
                     .minimumScaleFactor(0.6)
                     .frame(width: Self.labelWidth - 4, alignment: .leading)
                     .padding(.trailing, 4)
-                    box(list, inner: inner)
+                    box(list, day: day, inner: inner)
                 }
             }
         }
@@ -292,9 +313,10 @@ struct WeekBoxes: View {
         Text(day.day.formatted(.dateTime.weekday(.abbreviated)).replacingOccurrences(of: ".", with: "")).fontWeight(.semibold)
     }
 
-    private func box(_ list: [KetoMeal], inner: CGFloat) -> some View {
-        LunchBox(tiles: list.tiles, budget: budget,
-                 style: BoxStyle(rim: Self.rim, radius: 16, gap: 1.5, tileRadius: 8, isMini: true, inner: inner))
+    private func box(_ list: [KetoMeal], day: DaySummary, inner: CGFloat) -> some View {
+        LunchBox(tiles: list.tiles, budget: budget(day),
+                 style: BoxStyle(rim: Self.rim, radius: 16, gap: 1.5, tileRadius: 8, isMini: true,
+                                 inner: inner * CGFloat(budget(day) / widest)))
             .frame(height: 52)
     }
 
@@ -305,7 +327,15 @@ struct WeekBoxes: View {
 
     private func spoken(_ day: DaySummary) -> String {
         let date = day.day.formatted(.dateTime.weekday(.wide).day().month(.wide))
-        return day.hasMeals ? T("month.day.a11y", date, day.netCarbs.whole, day.light.title) : T("month.empty.a11y", date)
+        return day.spoken(date, showsLevel: showsLevel)
+    }
+}
+
+extension DaySummary {
+    func spoken(_ date: String, showsLevel: Bool) -> String {
+        guard hasMeals else { return T("month.empty.a11y", date) }
+        guard showsLevel, isJudged else { return date + ": " + T("unit.net", netCarbs.whole) }
+        return T("month.day.a11y", date, netCarbs.whole, light.title)
     }
 }
 
@@ -319,6 +349,8 @@ struct MonthView: View {
     private static let spacing: CGFloat = 6
 
     private var weeks: [[Date]] { KetoStats.calendarWeeks() }
+    /// Bei Essstörung und ohne Grenze zeigt der Kalender nur, ob etwas eingetragen ist.
+    private var showsRewards: Bool { planStore.showsRewards }
 
     var body: some View {
         let days = summaries
@@ -332,8 +364,13 @@ struct MonthView: View {
                 }
                 calendar(days)
                 VStack(alignment: .leading, spacing: 10) {
-                    legend(T("month.fits"), fill: Tone.plain, isRing: false)
-                    legend(T("month.over"), fill: Tone.accent, isRing: false)
+                    if showsRewards {
+                        legend(T("month.fits"), fill: Tone.plain, isRing: false)
+                        legend(T("month.over"), fill: Tone.accent, isRing: false)
+                    }
+                    if days.dropLast().contains(where: { $0.hasMeals && !isRated($0) }) {
+                        legend(T("month.logged"), fill: Tone.soft, isRing: false)
+                    }
                     if days.last?.hasMeals ?? false { legend(T("month.today"), fill: .clear, isRing: true, ring: Tone.ink) }
                     legend(T("month.none"), fill: .clear, isRing: true)
                 }
@@ -351,13 +388,13 @@ struct MonthView: View {
     private var summaries: [DaySummary] {
         let today = Calendar.current.startOfDay(for: .now)
         let count = weeks.joined().filter { $0 <= today }.count
-        return KetoStats.days(meals, budget: planStore.budget, count: count)
+        return KetoStats.days(meals, limits: planStore.limits, count: count)
     }
 
     /// „5 von 6 Tagen passten in die Dose“; der laufende Tag zählt noch nicht.
     private func resultLine(_ days: [DaySummary]) -> String? {
-        let finished = days.dropLast().filter { $0.hasMeals }
-        guard !finished.isEmpty else { return nil }
+        let finished = days.dropLast().filter(\.isJudged)
+        guard showsRewards, !finished.isEmpty else { return nil }
         let fitting = finished.filter { $0.light == .green }.count
         let start = finished.count == 1 ? T("week.fit.one", fitting) : T("week.fit", fitting, finished.count)
         return start + " " + (fitting == 1 ? T("week.fit.sub.one") : T("week.fit.sub"))
@@ -417,8 +454,10 @@ struct MonthView: View {
             .accessibilityHidden(true)
     }
 
+    private func isRated(_ day: DaySummary) -> Bool { showsRewards && day.isJudged }
+
     private func cell(_ day: DaySummary) -> some View {
-        let isOver = day.light != .green
+        let isOver = isRated(day) && day.light != .green
         // Heute zählt noch nicht: nur umrandet, damit die gefüllten Felder zur Zahl oben passen.
         let isRunning = day.hasMeals && Calendar.current.isDateInToday(day.day)
         let isFilled = day.hasMeals && !isRunning
@@ -427,7 +466,7 @@ struct MonthView: View {
             .fontWeight(.medium)
             .foregroundStyle(!day.hasMeals ? Tone.mute : isFilled && isOver ? Color.white : Tone.text)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(!isFilled ? Color.clear : isOver ? Tone.accent : Tone.plain, in: shape)
+            .background(!isFilled ? Color.clear : !isRated(day) ? Tone.soft : isOver ? Tone.accent : Tone.plain, in: shape)
             .overlay { if !isFilled { shape.strokeBorder(isRunning ? Tone.ink : Tone.line, lineWidth: 1.5) } }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken(day))
@@ -435,7 +474,7 @@ struct MonthView: View {
 
     private func spoken(_ day: DaySummary) -> String {
         let date = day.day.formatted(date: .abbreviated, time: .omitted)
-        return day.hasMeals ? T("month.day.a11y", date, day.netCarbs.whole, day.light.title) : T("month.empty.a11y", date)
+        return day.spoken(date, showsLevel: showsRewards)
     }
 
     private func legend(_ text: String, fill: Color, isRing: Bool, ring: Color = Tone.line) -> some View {

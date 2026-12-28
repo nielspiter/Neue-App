@@ -11,6 +11,22 @@ enum ScreenshotSupport {
     /// `-shotSwap YES`: Ergebnis mit schon übernommenem Tausch zeigen.
     static var showsSwap: Bool { UserDefaults.standard.bool(forKey: "shotSwap") }
 
+    /// `-shotManual YES`: „Selbst eintragen“ mit einem Etikett je 100 g.
+    static var showsManual: Bool { UserDefaults.standard.bool(forKey: "shotManual") }
+
+    /// `-shotCameraPreview YES`: die Kamera auch ohne eingerichtete Auswertung zeigen.
+    static var showsCamera: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") }
+
+    /// `-seedPlan pregnant|disorder|cautions`: Beispielplan mit Schutz-Angaben.
+    private static var planAnswers: [String: String] {
+        switch UserDefaults.standard.string(forKey: "seedPlan") {
+        case "pregnant": return ["pregnant": "yes"]
+        case "disorder": return ["edHistory": "yes"]
+        case "cautions": return ["sglt2": "yes", "meds": "yes", "kidney": "yes"]
+        default: return [:]
+        }
+    }
+
     /// Beispiel-Mahlzeit: `manual` = selbst eingetragen, sonst Schätzung vom Foto.
     private struct Sample {
         let name: String
@@ -37,13 +53,15 @@ enum ScreenshotSupport {
         badges.reset()
         let calendar = Calendar.current
         let year = calendar.component(.year, from: .now) - 38
+        let answers = [
+            "goal": "lose", "style": "standard", "sex": "female", "birthYear": String(year), "height": "168",
+            "weight": "79", "activity": "medium", "meds": "no", "sglt2": "no", "kidney": "no", "pregnant": "no", "edHistory": "no"
+        ].merging(planAnswers) { $1 }
         let plan = KetoPlan.make(
-            from: OnboardingAnswers(values: [
-                "goal": "lose", "style": "standard", "sex": "female", "birthYear": String(year), "height": "168",
-                "weight": "79", "activity": "medium", "meds": "no", "pregnant": "no", "edHistory": "no"
-            ]),
+            from: OnboardingAnswers(values: answers),
             now: calendar.date(byAdding: .day, value: -9, to: .now) ?? .now
         )
+        planStore.plan = nil
         planStore.plan = plan
         let day = UserDefaults.standard.string(forKey: "seedDay") ?? "before"
         if day != "none" {
@@ -66,7 +84,7 @@ enum ScreenshotSupport {
         default: break
         }
         try? context.save()
-        Achievements.evaluate(context: context, badges: badges, budget: plan.netCarbBudget)
+        Achievements.evaluate(context: context, badges: badges, planStore: planStore)
         badges.justUnlocked = nil
     }
 
@@ -82,7 +100,7 @@ enum ScreenshotSupport {
 
     /// Die Spaghetti aus dem Beispiel-Ergebnis, getauscht gegen den Grünkohlsalat mit Ei.
     private static func insertSwappedPasta(context: ModelContext) {
-        guard let url = Bundle.main.url(forResource: "DemoKeto", withExtension: "json"), let data = try? Data(contentsOf: url),
+        guard let data = DemoResult.sample(),
               let dish = try? JSONDecoder().decode(KetoAnalysis.self, from: data) else { return }
         context.insert(KetoMeal(date: date(0, 18, 5), name: T("seed.salad"), macros: dish.adjustedTotal(applying: [0], portion: 1),
                                 confidence: dish.confidence, swapsUsed: 1, carbsSaved: dish.carbsSaved(applying: [0], portion: 1),
@@ -109,5 +127,48 @@ enum ScreenshotSupport {
 
     private static func demoPhoto(_ name: String) -> Data? {
         MealPhotos.sample(name).flatMap { ImagePrep.thumbnailJPEG($0) }
+    }
+}
+
+/// Beispiel-Ergebnis für Bildschirmfotos, in der Sprache der App.
+enum DemoResult {
+    static let languages = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
+
+    static func sample(language: String = Bundle.main.preferredLocalizations.first ?? "de") -> Data? {
+        let code = String(language.prefix(2))
+        let url = Bundle.main.url(forResource: "DemoKeto.\(code)", withExtension: "json") ?? Bundle.main.url(forResource: "DemoKeto", withExtension: "json")
+        return url.flatMap { try? Data(contentsOf: $0) }
+    }
+
+    /// `-shotResult question|label|grams|unreadable`: andere Beispiele als das Gericht mit Tausch.
+    static func data() -> Data? {
+        guard let kind = UserDefaults.standard.string(forKey: "shotResult"), let data = sample(),
+              var json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              var item = (json["items"] as? [[String: Any]])?.first else { return sample() }
+        var net = 9.0
+        if kind != "question" {
+            // Zuckerfreie Schokolade: 26 g Kohlenhydrate, davon 23 g Maltit.
+            net = 14.5
+            json["from_label"] = true
+            json["label_kind"] = "available"
+            json["hidden_question"] = ""
+            item["label"] = kind == "unreadable" ? "unreadable" : "read"
+            item["portion_from"] = kind == "grams" ? "guess" : "package"
+            item["label_carbs_g"] = 26
+            item["label_sugar_alcohols_g"] = 23
+            item["sugar_alcohol_name"] = T("demo.maltitol")
+            item["grams"] = 50
+        }
+        let name = kind == "question" ? T("seed.salad") : T("demo.choc")
+        json["meal_name"] = name
+        json["confidence"] = "high"
+        json["swaps"] = [[String: Any]]()
+        json["hidden_carbs"] = [String]()
+        for (key, value) in ["net_carbs_g": net, "fiber_g": 2, "protein_g": 4, "fat_g": 12, "kcal": 180] { item[key] = value }
+        item["name"] = name
+        item["basis"] = ""
+        json["items"] = [item]
+        json["total"] = ["net_carbs_g": net, "fiber_g": 2, "protein_g": 4, "fat_g": 12, "kcal": 180]
+        return try? JSONSerialization.data(withJSONObject: json)
     }
 }

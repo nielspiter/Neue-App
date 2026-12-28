@@ -9,7 +9,8 @@ struct KetoblickApp: App {
     @State private var badges = BadgeStore(badges: Recipe.badges)
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoKeto", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // Das Beispiel nur für automatische Bildschirmfotos: Sonst käme es als Ergebnis des eigenen Fotos.
+        let demo = Availability.demoResult(isShot: UserDefaults.standard.bool(forKey: "shotScan"), load: DemoResult.data)
         _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall, demoResult: demo))
     }
 
@@ -85,7 +86,7 @@ private struct AppEntry: View {
         CoreRoot(
             questions: Recipe.questions,
             finishTitle: T("q.finish"),
-            onAnswers: { planStore.plan = KetoPlan.make(from: $0) },
+            onAnswers: { planStore.plan = KetoPlan.make(from: $0, keeping: planStore.plan) },
             plan: { _, next in KetoPlanView(onContinue: next) },
             main: { RootView() }
         )

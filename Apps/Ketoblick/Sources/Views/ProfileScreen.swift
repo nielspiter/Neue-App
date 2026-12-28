@@ -10,6 +10,7 @@ struct ProfileScreen: View {
     @AppStorage("keto.reminders.meals") private var mealReminders = false
     @AppStorage("keto.reminders.week") private var weekReminder = false
     @State private var showHelp = false
+    @State private var deleteFailed = false
 
     private static let reminderIDs = ["keto.lunch", "keto.dinner", "keto.week"]
 
@@ -30,20 +31,23 @@ struct ProfileScreen: View {
             .navigationTitle(T("tab.profile"))
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showHelp) { HelpSheet() }
+            .saveFailedAlert($deleteFailed)
         }
     }
 
     // MARK: Dose mit Budget
 
-    /// In Schwangerschaft und Stillzeit nie unter 100 g.
-    private func limits(_ plan: KetoPlan) -> ClosedRange<Double> { (plan.pregnancyCaution ? 100 : 15)...150 }
+    private static let range: ClosedRange<Double> = 15...150
 
     private func changeBudget(by step: Double) {
         guard let plan = planStore.plan else { return }
-        let range = limits(plan)
+        let range = Self.range
         let new = min(max(plan.netCarbBudget + step, range.lowerBound), range.upperBound)
         guard new != plan.netCarbBudget else { return }
-        planStore.plan?.netCarbBudget = new
+        var changed = plan
+        changed.netCarbBudget = new
+        changed.ownBudget = true
+        planStore.plan = changed
         Haptics.tick()
     }
 
@@ -54,7 +58,7 @@ struct ProfileScreen: View {
                 .listRowInsets(EdgeInsets(top: 0, leading: Metric.margin - 4, bottom: 4, trailing: Metric.margin - 4))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
-            if let plan = planStore.plan {
+            if let plan = planStore.plan, plan.limit != nil {
                 budgetBox(plan)
                     .listRowInsets(EdgeInsets(top: 8, leading: Metric.margin - 4, bottom: 30, trailing: Metric.margin - 4))
                     .listRowBackground(Color.clear)
@@ -62,13 +66,13 @@ struct ProfileScreen: View {
             }
         } footer: {
             if let plan = planStore.plan {
-                Text(plan.pregnancyCaution ? T("profile.budget.pregnant") : T("profile.budget.footer"))
+                Text(plan.limit == nil ? T("profile.budget.pregnant") : T("profile.budget.footer"))
             }
         }
     }
 
     private func budgetBox(_ plan: KetoPlan) -> some View {
-        let range = limits(plan)
+        let range = Self.range
         return LunchBox(tiles: [], budget: plan.netCarbBudget, style: .light) { _, _ in EmptyView() } free: { _ in
             VStack(spacing: 2) {
                 HStack(spacing: 18) {
@@ -123,16 +127,34 @@ struct ProfileScreen: View {
     private var goalSection: some View {
         if let plan = planStore.plan {
             Section(T("profile.goals")) {
-                Stepper(value: Binding(get: { plan.proteinTarget }, set: { planStore.plan?.proteinTarget = $0 }), in: 40...250, step: 5) {
-                    LabeledContent(T("macro.protein"), value: T("unit.g", plan.proteinTarget.whole))
+                if let protein = plan.shownProtein {
+                    Stepper(value: Binding(get: { protein }, set: { setProtein($0) }), in: 40...250, step: 5) {
+                        LabeledContent(T("macro.protein"), value: T("unit.g", protein.whole))
+                    }
                 }
-                Stepper(value: Binding(get: { plan.fatTarget }, set: { planStore.plan?.fatTarget = $0 }), in: 40...250, step: 5) {
-                    LabeledContent(T("macro.fat"), value: T("unit.g", plan.fatTarget.whole))
+                if let fat = plan.shownFat {
+                    Stepper(value: Binding(get: { fat }, set: { setFat($0) }), in: 40...250, step: 5) {
+                        LabeledContent(T("macro.fat"), value: T("unit.g", fat.whole))
+                    }
                 }
-                LabeledContent(T("profile.style"), value: T("plan.style.\(plan.style.rawValue)"))
+                if plan.limit != nil { LabeledContent(T("profile.style"), value: T("plan.style.\(plan.style.rawValue)")) }
                 Button(T("profile.redo")) { OnboardingStore.reset() }
             }
         }
+    }
+
+    private func setProtein(_ value: Double) {
+        guard var plan = planStore.plan else { return }
+        plan.proteinTarget = value
+        plan.ownProtein = true
+        planStore.plan = plan
+    }
+
+    private func setFat(_ value: Double) {
+        guard var plan = planStore.plan else { return }
+        plan.fatTarget = value
+        plan.ownFat = true
+        planStore.plan = plan
     }
 
     private var remindersSection: some View {
@@ -182,8 +204,15 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.deleteEach(KetoMeal.self)
-        try? context.save()
+        // Bleibt etwas liegen, sagt die App es, statt „gelöscht“ zu behaupten.
+        let isDone = Storage.commit(save: {
+            try context.deleteEach(KetoMeal.self)
+            try context.save()
+        }, undo: { context.rollback() })
+        guard isDone else {
+            deleteFailed = true
+            return
+        }
         planStore.plan = nil
         badges.reset()
         mealReminders = false

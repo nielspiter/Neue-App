@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Ergebnis nach dem Foto: Die Mahlzeit liegt im Maßstab in der Dose des Tages. Ragt sie hinaus, folgt der eine Schritt,
-/// mit dem sie passt; Fragen zu Soße und Portion kommen erst nach dieser Entscheidung. Alle Einzelheiten stehen beim Weiterrollen.
+/// mit dem sie passt. Ist noch etwas offen (Etikett, Menge, Soße), steht dort „Noch unklar“ mit der einen Frage, die es klärt.
+/// Alle Einzelheiten stehen beim Weiterrollen. Gerechnet wird in `KetoCheck`.
 struct KetoResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -11,73 +12,70 @@ struct KetoResultView: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
-    @Query(sort: \KetoMeal.date) private var meals: [KetoMeal]
 
     let image: UIImage
-    let analysis: KetoAnalysis
     let isDemo: Bool
     /// Mahlzeit wurde mit Worten beschrieben, nicht fotografiert: kein Foto zeigen oder speichern.
-    var isDescribed = false
+    let isDescribed: Bool
     let onDone: () -> Void
+    /// Neues Foto; bei einer beschriebenen Mahlzeit zurück zum Satz.
     let onRetake: () -> Void
+    let onManual: () -> Void
     /// Dasselbe Foto mit Angaben des Nutzers neu auswerten (`nil` = nicht mehr möglich).
-    var onCorrect: (([String: String]) -> Void)? = nil
+    let onCorrect: (([String: String]) -> Void)?
+    let onShown: () -> Void
 
-    @State private var showCorrection = false
-    @State private var portion: Double = 1
-    @State private var applied: Set<Int> = []
-    /// Bestandteile, die der Nutzer nicht isst (Indizes in `analysis.items`).
-    @State private var excluded: Set<Int> = []
-    /// Zuschlag für Soße, Panade oder Dressing, die das Foto nicht zeigt.
-    @State private var extraCarbs: Double = 0
-    @State private var name = ""
-    @State private var saved = false
-    @State private var loaded = false
+    @State private var check: KetoCheck
     /// Einträge von heute beim Öffnen. Nach dem Speichern läge die neue Mahlzeit sonst doppelt in der Dose.
-    @State private var eatenBefore: [KetoMeal]?
+    @State private var today: [KetoMeal]
+    @State private var showCorrection = false
+    @State private var grams = ""
+    @State private var name: String
+    @State private var saved = false
+    @State private var saveFailed = false
+    @State private var loaded = false
+
+    /// - Parameters:
+    ///   - analysis: schon nachgerechnet (`KetoAnalysis.checked`).
+    ///   - limit: Tagesgrenze; `nil` = Tagebuch ohne Grenze und ohne Urteil.
+    init(image: UIImage, analysis: KetoAnalysis, eaten: [KetoMeal], limit: Double?, allowsLess: Bool, isDemo: Bool, isDescribed: Bool,
+         onDone: @escaping () -> Void, onRetake: @escaping () -> Void, onManual: @escaping () -> Void,
+         onCorrect: (([String: String]) -> Void)?, onShown: @escaping () -> Void = {}) {
+        self.image = image
+        self.isDemo = isDemo
+        self.isDescribed = isDescribed
+        self.onDone = onDone
+        self.onRetake = onRetake
+        self.onManual = onManual
+        self.onCorrect = onCorrect
+        self.onShown = onShown
+        _check = State(initialValue: KetoCheck(analysis, eaten: eaten, limit: limit, allowsLess: allowsLess))
+        _today = State(initialValue: eaten)
+        _name = State(initialValue: analysis.mealName)
+    }
 
     private static let portions: [Double] = [0.5, 1, 1.5]
-    private static let extras: [Double] = [0, 5, 10, 20]
+    private static let extras: [Double?] = [0, 5, 10, 20]
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     // MARK: Rechnung
 
-    private var budget: Double { planStore.budget }
-    private var today: [KetoMeal] { eatenBefore ?? meals.on(.now) }
-    private var before: Double { today.totals.netCarbs }
-    private var total: KetoMacros {
-        var sum = analysis.adjustedTotal(applying: applied, excluding: excluded, portion: portion)
-        sum.netCarbs += extraCarbs
-        sum.kcal += extraCarbs * 4
-        return sum
-    }
-    /// Alle Bestandteile (gleiche Reihenfolge wie `analysis.items`), mit Tausch und Portion.
-    private var displayItems: [KetoItem] { analysis.adjustedItems(applying: applied, portion: portion) }
-    /// Was gespeichert wird: ohne weggelassene Bestandteile.
-    private var eatenItems: [KetoItem] { analysis.adjustedItems(applying: applied, excluding: excluded, portion: portion) }
-    private var range: (low: Double, high: Double) { estimate(net: total.netCarbs, itemCount: eatenItems.count) }
-    private var advice: KetoAdvice {
-        KetoAdvice.best(for: analysis, applied: applied, excluded: excluded, portion: portion, extra: extraCarbs,
-                        before: before, budget: budget)
-    }
-    private var dayLight: CarbLight { CarbLight.forDay(netCarbs: before + total.netCarbs, budget: budget) }
-    /// Tagesstand nach dieser Mahlzeit als Spanne: bisherige Einträge (mit ihren Spannen) plus diese Schätzung.
-    private var dayLow: Double { today.netRange.low + range.low }
-    private var dayHigh: Double { today.netRange.high + range.high }
-    private var fits: Bool { dayLight == .green }
-    /// Auch am oberen Ende der Schätzung im Budget.
-    private var fitsSurely: Bool { CarbLight.forDay(netCarbs: dayHigh, budget: budget) == .green }
-    private var isChanged: Bool { !applied.isEmpty || !excluded.isEmpty || portion != 1 }
-    private var remaining: Double { budget - before - total.netCarbs }
+    private var analysis: KetoAnalysis { check.analysis }
+    private var total: KetoMacros { check.total }
+    private var range: (low: Double, high: Double) { check.range }
+    private var applied: Set<Int> { check.applied }
+    private var isChanged: Bool { !check.applied.isEmpty || !check.excluded.isEmpty || check.portion != 1 }
+    private var remaining: Double { (check.limit ?? 0) - check.before - total.netCarbs }
+    /// Alles geklärt: Erst dann nennt die Seite, was danach noch frei ist.
+    private var isSettled: Bool { check.openPoint == nil && check.limit != nil }
+    /// Ohne Grenze ist die Dose nur ein Maßstab und nie voll.
+    private var boxBudget: Double { check.limit ?? BoxScale.open(check.before + total.netCarbs) }
 
-    private func estimate(net: Double, itemCount: Int) -> (low: Double, high: Double) {
-        KetoAnalysis.range(netCarbs: net, confidence: analysis.confidence, itemCount: itemCount, fromLabel: analysis.fromLabel)
-    }
-
-    /// Nur Tausche, deren Bestandteil im Ergebnis vorkommt (sonst ließe sich nichts umrechnen).
+    /// Nur Tausche, deren Bestandteil im Ergebnis vorkommt (sonst ließe sich nichts umrechnen). Ohne Grenze keine.
     private var usableSwaps: [IndexedSwap] {
-        analysis.swaps.indices
+        guard check.limit != nil else { return [] }
+        return analysis.swaps.indices
             .filter { analysis.itemIndex(for: analysis.swaps[$0]) != nil }
             .map { IndexedSwap(id: $0, swap: analysis.swaps[$0]) }
     }
@@ -86,23 +84,38 @@ struct KetoResultView: View {
 
     var body: some View {
         Group {
-            if analysis.isFood { content } else { notFood }
+            if analysis.isUnreadable {
+                noResult(title: T("result.unreadable.title"), text: T("result.unreadable.body"))
+            } else if analysis.isFood {
+                content
+            } else {
+                noResult(title: T("result.notFood.title"), text: analysis.note.isEmpty ? T("result.notFood.body") : analysis.note)
+            }
         }
         .pageGround()
         .onAppear(perform: load)
         // Das getauschte Gericht bekommt seinen eigenen Namen, solange der Nutzer keinen eingegeben hat.
-        .onChange(of: applied) { old, new in
+        .onChange(of: check.applied) { old, new in
             if name == dishName(old) { name = dishName(new) }
         }
+        .onChange(of: check.openPoint, initial: true) { _, _ in fillGrams() }
+        .saveFailedAlert($saveFailed)
         .sheet(isPresented: $showCorrection) { correction }
     }
 
     private func load() {
+        onShown()
         guard !loaded else { return }
         loaded = true
-        name = analysis.mealName
-        eatenBefore = meals.on(.now)
-        if ScreenshotSupport.showsSwap, case .swap(let index) = advice { applied.insert(index) }
+        guard ScreenshotSupport.showsSwap else { return }
+        // Bildschirmfoto „passt“: Tausch übernommen und Nachfrage beantwortet.
+        check.extra = 0
+        if case .swap(let index) = check.advice { check.applied.insert(index) }
+    }
+
+    /// Die geratene Menge steht schon im Feld; wer sie bestätigt, tippt nur einmal.
+    private func fillGrams() {
+        if case .grams(let index) = check.openPoint { grams = GramText.text(analysis.items[index].grams.rounded()) }
     }
 
     private func newNames(_ swaps: Set<Int>) -> String {
@@ -135,7 +148,7 @@ struct KetoResultView: View {
                 header
                 box.padding(.top, isLarge ? 14 : 20)
                 if isLarge { largeAnswer } else { answer }
-                if !isPending { questions.padding(.top, 28) }
+                if !isPending, !isBlocked { questions.padding(.top, 28) }
                 details.padding(.top, 32)
             }
             .padding(.horizontal, Metric.margin)
@@ -145,12 +158,17 @@ struct KetoResultView: View {
         .bottomActions(isFixed: !isLarge) { actions }
     }
 
+    /// Noch offen, und zwar nicht nur die Soße: Erst diese Frage, dann alles andere.
+    private var isBlocked: Bool { check.openPoint != nil && check.openPoint != .hidden }
+
     @ViewBuilder
     private var answer: some View {
         underBox.padding(.top, isPending ? 6 : 14)
-        if !fits {
+        if check.verdict == .open {
+            openQuestion.padding(.top, 14)
+        } else if check.isOver {
             VStack(alignment: .leading, spacing: 4) {
-                SectionTitle(fixTitle)
+                if let fixTitle { SectionTitle(fixTitle) }
                 fixNote
             }
             .padding(.top, 14)
@@ -160,14 +178,107 @@ struct KetoResultView: View {
     /// Größte Schrift: Der eine Schritt und sein Knopf stehen direkt unter der Dose, die Zeilen dazu danach.
     @ViewBuilder
     private var largeAnswer: some View {
-        if !fits {
+        if check.verdict == .open {
+            openQuestion.padding(.top, 12)
+        } else if check.isOver, let fixTitle {
             SectionTitle(fixTitle)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.top, 12)
         }
         actions.padding(.top, 16)
-        if !fits { fixNote.padding(.top, 20) }
+        if check.isOver, check.verdict != .open { fixNote.padding(.top, 20) }
         underBox.padding(.top, 20)
+    }
+
+    // MARK: Die eine offene Frage
+
+    @ViewBuilder
+    private var openQuestion: some View {
+        if let point = check.openPoint {
+            question(text(for: point)) {
+                switch point {
+                case .hidden: sauceBar
+                case .grams: gramsField
+                default: EmptyView()
+                }
+            }
+            .disabled(saved)
+        }
+    }
+
+    private func text(for point: KetoCheck.OpenPoint) -> String {
+        switch point {
+        case .label(let index): return T("open.label", analysis.items[index].name)
+        case .number(let index):
+            let item = analysis.items[index]
+            let carbs = item.labelCarbs ?? item.netCarbs
+            if analysis.kind == .available { return T("open.number", (carbs / max(item.grams, 1) * 100).fine) }
+            return T("open.number.us", carbs.fine, item.grams.whole)
+        case .dish: return T("open.dish", analysis.mealName, total.netCarbs.whole)
+        case .grams(let index): return T("open.grams", analysis.items[index].name)
+        case .hidden: return analysis.hiddenQuestion
+        }
+    }
+
+    private var gramsField: some View {
+        HStack(spacing: 8) {
+            TextField(T("correct.amount"), text: $grams)
+                .keyboardType(.decimalPad)
+                .font(.title3.monospacedDigit())
+            Text("g").font(.title3)
+        }
+        .foregroundStyle(Tone.text)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(Tone.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var sauceBar: some View {
+        ChoiceBar(options: Self.extras, selection: Binding(get: { check.extra }, set: { new in change { check.extra = new } })) { value in
+            (value ?? 0) == 0 ? T("result.hidden.none") : T("result.swap.plus", (value ?? 0).whole)
+        }
+    }
+
+    /// Knöpfe zur offenen Frage.
+    @ViewBuilder
+    private func openActions(_ point: KetoCheck.OpenPoint) -> some View {
+        switch point {
+        case .label(let index):
+            Button(T("open.label.retake"), action: onRetake).buttonStyle(MainButtonStyle())
+            Button(T("open.label.without", analysis.items[index].name)) { change { check.excluded.insert(index) } }.buttonStyle(SoftButtonStyle())
+        case .number(let index):
+            Button(T("open.yes")) { change { check.confirmedNumbers.insert(index) } }.buttonStyle(MainButtonStyle())
+            pair {
+                retakeButton
+                asIsButton
+            }
+        case .dish:
+            Button(T("open.yes")) { change { check.confirmedDish = true } }.buttonStyle(MainButtonStyle())
+            pair {
+                if onCorrect != nil { correctButton } else { retakeButton }
+                asIsButton
+            }
+        case .grams(let index):
+            Button(T("open.grams.do")) {
+                guard let value = GramText.parse(grams), value > 0 else { return }
+                change { check.analysis = analysis.with(grams: value, at: index) }
+            }
+            .buttonStyle(MainButtonStyle())
+            .disabled((GramText.parse(grams) ?? 0) <= 0)
+            pair {
+                retakeButton
+                asIsButton
+            }
+        case .hidden:
+            pair {
+                if onCorrect != nil { correctButton } else { retakeButton }
+                asIsButton
+            }
+        }
+    }
+
+    private var asIsButton: some View {
+        Button(T("result.asIs"), action: save).buttonStyle(SoftButtonStyle())
     }
 
     private var header: some View {
@@ -184,19 +295,25 @@ struct KetoResultView: View {
     }
 
     private var title: String {
-        switch dayLight {
-        case .green:
-            if !fitsSurely { return T("result.yes.maybe") }
-            return isChanged ? T("result.yes") : T("result.yes.first")
-        case .yellow: return T("result.tight")
-        case .red: return T("result.no")
+        switch check.verdict {
+        case .open: return T("result.open")
+        case .fits: return isChanged ? T("result.yes") : T("result.yes.first")
+        case .likely: return T("result.yes.maybe")
+        // Mit Schutz-Hinweis neutral, ohne „zu viel“.
+        case .tight: return check.allowsLess ? T("result.tight") : T("box.over")
+        case .over: return check.allowsLess ? T("result.no") : T("box.over.far")
+        case .diary: return T("result.diary")
         }
     }
 
     private var subtitle: String? {
-        if fits, fitsSurely { return analysis.fromLabel ? T("result.netCarbs.label") : T("result.yes.sure") }
-        if fits || dayLight == .yellow { return T("result.day.range", dayLow.whole, dayHigh.whole, budget.whole) }
-        return nil
+        switch check.verdict {
+        case .open: return check.limit == nil ? T("result.open.sub.diary") : T("result.open.sub")
+        case .fits: return check.certainty == "label" ? T("result.netCarbs.label") : T("result.yes.sure")
+        case .likely, .tight: return T("result.day.range", check.dayLow.whole, check.dayHigh.whole, (check.limit ?? 0).whole)
+        case .diary: return T("unit.net", rangeText)
+        case .over: return nil
+        }
     }
 
     // MARK: Dose
@@ -207,8 +324,7 @@ struct KetoResultView: View {
         return today.tiles + [new]
     }
 
-    /// Der Tausch ersetzt die ganze Mahlzeit.
-    private var isWholeSwap: Bool { !applied.isEmpty && analysis.items.count == 1 }
+    private var isWholeSwap: Bool { check.isWholeSwap }
 
     /// Foto des getauschten Gerichts: nur im mitgelieferten Beispiel. Sonst zeigt das Fach den Namen.
     private var swapPhoto: UIImage? {
@@ -217,13 +333,11 @@ struct KetoResultView: View {
         return MealPhotos.sample(photo)
     }
 
-    private var isOver: Bool { before + total.netCarbs > budget + 0.5 }
-
     private var box: some View {
-        LunchBox(tiles: tiles, budget: budget, style: BoxStyle(rim: 10, radius: 38, tileRadius: 16)) { tile, size in
+        LunchBox(tiles: tiles, budget: boxBudget, style: BoxStyle(rim: 10, radius: 38, tileRadius: 16)) { tile, size in
             if tile.id == "new" { caption(size, onPhoto: tile.image != nil) }
         } free: { size in
-            if size.width >= 60 { freeLabel }
+            if isSettled, size.width >= 60 { freeLabel }
         }
         // „Bewegung reduzieren“: überblenden statt schrumpfen.
         .id(reduceMotion ? total.netCarbs : 0)
@@ -241,14 +355,14 @@ struct KetoResultView: View {
 
     /// „Korrigieren“ gehört zum Foto. Nur solange der Tausch offen ist und das neue Fach breit genug ist; sonst steht es unten.
     private var showsPhotoButton: Bool {
-        isPending && !isLarge && !saved && total.netCarbs / max(before + total.netCarbs, 1) >= 0.45
+        isPending && !isLarge && !saved && total.netCarbs / max(check.before + total.netCarbs, 1) >= 0.45
     }
 
     private var photoButton: some View {
         Button {
             if onCorrect != nil { showCorrection = true } else { onRetake() }
         } label: {
-            Label(onCorrect != nil ? T("result.correct") : T("result.retake"), systemImage: onCorrect != nil ? "pencil" : "camera")
+            Label(onCorrect != nil ? T("result.correct") : retakeTitle, systemImage: onCorrect != nil || isDescribed ? "pencil" : "camera")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
@@ -263,8 +377,9 @@ struct KetoResultView: View {
     }
 
     private var spoken: String {
-        [name, T("result.range.a11y", range.low.whole, range.high.whole), T("box.a11y", (before + total.netCarbs).whole, budget.whole)]
-            .joined(separator: ", ")
+        var parts = [name, T("result.range.a11y", range.low.whole, range.high.whole)]
+        if let limit = check.limit { parts.append(T("box.a11y", (check.before + total.netCarbs).whole, limit.whole)) }
+        return parts.joined(separator: ", ")
     }
 
     private var freeLabel: some View {
@@ -293,7 +408,7 @@ struct KetoResultView: View {
                 }
                 .lineLimit(1)
                 if isWide, applied.isEmpty {
-                    Text(analysis.fromLabel ? T("result.on.label", name) : T("result.on.estimate", name)).font(.body).lineLimit(1)
+                    Text(check.certainty == "label" ? T("result.on.label", name) : T("result.on.estimate", name)).font(.body).lineLimit(1)
                 }
             }
             .minimumScaleFactor(0.4)
@@ -310,23 +425,21 @@ struct KetoResultView: View {
     // MARK: Unter der Dose
 
     /// Nach einem Tausch, bei zu schmalem Fach oder großer Schrift: Name und Spanne als Zeile.
-    private var needsLine: Bool { isLarge || !applied.isEmpty || total.netCarbs / max(budget, before + total.netCarbs, 1) < 0.28 }
+    private var needsLine: Bool { isLarge || !applied.isEmpty || total.netCarbs / max(boxBudget, check.before + total.netCarbs, 1) < 0.28 }
 
     private var underBox: some View {
         VStack(alignment: .leading, spacing: 0) {
             if needsLine {
                 ValueRow(name, detail: swapLine) { Text(T("unit.g", rangeText)).font(.body.monospacedDigit()) }
             }
-            if fits {
-                if needsLine || remaining / max(budget, 1) < 0.21 {
-                    ValueRow(T("result.left.after")) { Text(T("unit.g.approx", max(remaining, 0).whole)).font(.body.monospacedDigit()) }
-                }
-            } else {
-                let free = budget - before
+            if let limit = check.limit, check.isOver {
+                let free = limit - check.before
                 ValueRow(free >= 0 ? T("result.left.before") : T("result.over.before")) {
                     Text(today.containsEstimate ? T("unit.g.approx", abs(free).whole) : T("unit.g", abs(free).whole))
                         .font(.body.monospacedDigit())
                 }
+            } else if let limit = check.limit, isSettled, needsLine || remaining / max(limit, 1) < 0.21 {
+                ValueRow(T("result.left.after")) { Text(T("unit.g.approx", max(remaining, 0).whole)).font(.body.monospacedDigit()) }
             }
         }
         .foregroundStyle(Tone.text)
@@ -334,50 +447,27 @@ struct KetoResultView: View {
 
     // MARK: Der eine nächste Schritt (rechnet das Gerät)
 
-    /// Was der Schritt ändern würde.
-    private struct Fix {
-        var applied: Set<Int>
-        var excluded: Set<Int>
-        var portion: Double
-    }
-
     /// Es passt nicht, und ein Schritt steht zur Wahl.
-    private var isPending: Bool { !fits && fix != nil }
+    private var isPending: Bool { check.fix != nil }
 
-    private var fix: Fix? {
-        switch advice {
-        case .swap(let index): return Fix(applied: applied.union([index]), excluded: excluded, portion: portion)
-        case .leaveOut(let index): return Fix(applied: applied, excluded: excluded.union([index]), portion: portion)
-        case .halfPortion: return Fix(applied: applied, excluded: excluded, portion: 0.5)
-        case .fits, .over: return nil
-        }
-    }
-
-    /// Nur behaupten „passt es“, wenn es auch am oberen Ende der Schätzung passt, sonst „wahrscheinlich“.
-    private func isSure(_ fix: Fix) -> Bool {
-        let net = analysis.adjustedTotal(applying: fix.applied, excluding: fix.excluded, portion: fix.portion).netCarbs + extraCarbs
-        let count = analysis.adjustedItems(applying: fix.applied, excluding: fix.excluded, portion: fix.portion).count
-        let high = today.netRange.high + estimate(net: net, itemCount: count).high
-        return CarbLight.forDay(netCarbs: high, budget: budget) == .green
-    }
-
-    private var fixTitle: String {
-        guard let fix else { return T("step.over") }
-        let sure = isSure(fix)
-        switch advice {
+    /// Nur behaupten „passt es“, wenn danach nichts offen ist und es auch am oberen Ende der Schätzung passt, sonst „wahrscheinlich“.
+    /// Ohne Schritt kein Titel: Dass es zu viel ist, steht schon oben.
+    private var fixTitle: String? {
+        guard let fix = check.fix else { return nil }
+        let sure = check.doing(fix).verdict == .fits
+        switch check.advice {
         case .swap(let index):
             let swap = analysis.swaps[index]
             return T(sure ? "step.swap" : "step.swap.maybe", swap.newName, swap.oldName)
-        case .leaveOut(let index): return T(sure ? "step.leaveOut" : "step.leaveOut.maybe", displayItems[index].name)
+        case .leaveOut(let index): return T(sure ? "step.leaveOut" : "step.leaveOut.maybe", check.items[index].name)
         default: return T(sure ? "step.half" : "step.half.maybe")
         }
     }
 
     private var fixDetail: String {
-        guard let fix else { return T("step.over.d") }
-        let after = analysis.adjustedTotal(applying: fix.applied, excluding: fix.excluded, portion: fix.portion).netCarbs + extraCarbs
-        let less = T("step.less", max(total.netCarbs - after, 0).whole)
-        if case .swap(let index) = advice, !analysis.swaps[index].reason.isEmpty { return less + " " + analysis.swaps[index].reason }
+        guard let fix = check.fix else { return T("step.over.d") }
+        let less = T("step.less", max(total.netCarbs - check.doing(fix).total.netCarbs, 0).whole)
+        if case .swap(let index) = check.advice, !analysis.swaps[index].reason.isEmpty { return less + " " + analysis.swaps[index].reason }
         return less
     }
 
@@ -386,7 +476,7 @@ struct KetoResultView: View {
     }
 
     private var fixButton: String {
-        switch advice {
+        switch check.advice {
         case .swap: return T("step.swap.do")
         case .leaveOut: return T("step.leaveOut.do")
         default: return T("step.half.do")
@@ -394,9 +484,10 @@ struct KetoResultView: View {
     }
 
     private func change(_ action: @escaping () -> Void) {
-        let couldNot = !fits
+        let before = check.verdict
         withAnimation(.easeInOut(duration: reduceMotion ? 0.25 : 0.45)) { action() }
-        if couldNot, fits { Haptics.success() } else { Haptics.tick() }
+        let isGood = check.verdict == .fits || check.verdict == .likely
+        if isGood, before != .fits, before != .likely { Haptics.success() } else { Haptics.tick() }
     }
 
     // MARK: Knöpfe
@@ -408,27 +499,23 @@ struct KetoResultView: View {
                 Button {} label: { Label(T("result.saved"), systemImage: "checkmark") }
                     .buttonStyle(MainButtonStyle())
                     .disabled(true)
-            } else if let fix, !fits {
-                Button(fixButton) {
-                    change {
-                        applied = fix.applied
-                        excluded = fix.excluded
-                        portion = fix.portion
-                    }
-                }
+            } else if check.verdict == .open, let point = check.openPoint {
+                openActions(point)
+            } else if let fix = check.fix {
+                Button(fixButton) { change { check = check.doing(fix) } }
                 .buttonStyle(MainButtonStyle())
                 if showsPhotoButton {
-                    Button(T("result.asIs"), action: save).buttonStyle(SoftButtonStyle())
+                    asIsButton
                 } else {
                     pair {
                         if onCorrect != nil { correctButton } else { retakeButton }
-                        Button(T("result.asIs"), action: save).buttonStyle(SoftButtonStyle())
+                        asIsButton
                     }
                 }
             } else {
-                Button(fits ? T("result.save") : T("result.asIs"), action: save).buttonStyle(MainButtonStyle())
+                Button(check.isOver ? T("result.asIs") : T("result.save"), action: save).buttonStyle(MainButtonStyle())
                 if !applied.isEmpty {
-                    Button(T("result.undo")) { change { applied = [] } }.buttonStyle(TextButtonStyle())
+                    Button(T("result.undo")) { change { check.applied = [] } }.buttonStyle(TextButtonStyle())
                 } else {
                     pair {
                         if onCorrect != nil { correctButton }
@@ -449,23 +536,22 @@ struct KetoResultView: View {
         Button(T("result.correct")) { showCorrection = true }.buttonStyle(SoftButtonStyle())
     }
 
+    /// Eine beschriebene Mahlzeit bekommt nie ein neues Foto, sondern einen neuen Satz.
+    private var retakeTitle: String { isDescribed ? T("describe.again") : T("result.retake") }
+
     private var retakeButton: some View {
-        Button(T("result.retake"), action: onRetake).buttonStyle(SoftButtonStyle())
+        Button(retakeTitle, action: onRetake).buttonStyle(SoftButtonStyle())
     }
 
     // MARK: Fragen: Soße und Portion
 
     private var questions: some View {
         VStack(alignment: .leading, spacing: 24) {
-            if !analysis.fromLabel {
-                question(isWholeSwap || analysis.hiddenQuestion.isEmpty ? T("result.hidden.ask") : analysis.hiddenQuestion) {
-                    ChoiceBar(options: Self.extras, selection: Binding(get: { extraCarbs }, set: { new in change { extraCarbs = new } })) { value in
-                        value == 0 ? T("result.hidden.none") : T("result.swap.plus", value.whole)
-                    }
-                }
+            if !check.isAllRead, !(check.verdict == .open && check.openPoint == .hidden) {
+                question(check.asksHidden ? analysis.hiddenQuestion : T("result.hidden.ask")) { sauceBar }
             }
             question(T("result.portion")) {
-                ChoiceBar(options: Self.portions, selection: Binding(get: { portion }, set: { new in change { portion = new } })) { value in
+                ChoiceBar(options: Self.portions, selection: Binding(get: { check.portion }, set: { new in change { check.portion = new } })) { value in
                     value == 0.5 ? T("portion.half") : value == 1.5 ? T("portion.oneHalf") : T("portion.normal")
                 }
             }
@@ -486,13 +572,13 @@ struct KetoResultView: View {
         VStack(alignment: .leading, spacing: 28) {
             if showsSwapList { swapList }
             if !analysis.hiddenCarbs.isEmpty, !isWholeSwap { hiddenList }
-            if !displayItems.isEmpty { itemList }
+            if !check.items.isEmpty { itemList }
             // Solange der Tausch offen ist, stehen Soße und Portion hier; danach direkt unter der Dose.
             if isPending { questions }
             nutrients
             nameField
             origin
-            if !applied.isEmpty || fix != nil { moreButtons }
+            if !applied.isEmpty || check.fix != nil { moreButtons }
             MedicalDisclaimer(text: T("disclaimer"))
         }
         .disabled(saved)
@@ -501,8 +587,8 @@ struct KetoResultView: View {
     /// Der einzige Tausch steht schon oben und unten als Knopf: dann keine zweite Liste.
     private var showsSwapList: Bool {
         guard usableSwaps.count == 1 else { return !usableSwaps.isEmpty }
-        if case .swap = advice { return false }
-        return !(fits && !applied.isEmpty)
+        if case .swap = check.advice { return false }
+        return check.isOver || applied.isEmpty
     }
 
     private var swapList: some View {
@@ -518,10 +604,10 @@ struct KetoResultView: View {
 
     private func swapRow(_ entry: IndexedSwap) -> some View {
         let isOn = applied.contains(entry.id)
-        let original = analysis.itemIndex(for: entry.swap).map { analysis.items[$0].netCarbs * portion } ?? 0
-        let saving = max(original - entry.swap.newNetCarbs * portion, 0)
+        let original = analysis.itemIndex(for: entry.swap).map { analysis.items[$0].netCarbs * check.portion } ?? 0
+        let saving = max(original - entry.swap.newNetCarbs * check.portion, 0)
         return Button {
-            change { if isOn { applied.remove(entry.id) } else { applied.insert(entry.id) } }
+            change { if isOn { check.applied.remove(entry.id) } else { check.applied.insert(entry.id) } }
         } label: {
             HStack(spacing: 12) {
                 CheckMark(isOn: isOn)
@@ -548,22 +634,25 @@ struct KetoResultView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("result.items"))
             Text(T("result.items.hint")).font(.footnote).foregroundStyle(Tone.mute).padding(.bottom, 4)
-            ForEach(Array(displayItems.enumerated()), id: \.offset) { index, item in
+            ForEach(Array(check.items.enumerated()), id: \.offset) { index, item in
                 if index > 0 { Hairline() }
                 itemRow(index, item)
+            }
+            if check.items.contains(where: { ($0.labelValues(kind: analysis.kind)?.otherSugarAlcohols ?? 0) > 0 }) {
+                Text(T("result.polyol.d")).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 6)
             }
         }
     }
 
     private func itemRow(_ index: Int, _ item: KetoItem) -> some View {
-        let isOut = excluded.contains(index)
+        let isOut = check.excluded.contains(index)
         return Button {
-            change { if isOut { excluded.remove(index) } else { excluded.insert(index) } }
+            change { if isOut { check.excluded.remove(index) } else { check.excluded.insert(index) } }
         } label: {
             HStack(spacing: 12) {
                 CheckMark(isOn: !isOut)
                 ValueRow(item.name, detail: itemDetail(item)) {
-                    Text(analysis.fromLabel ? T("unit.g", item.netCarbs.whole) : T("unit.g.approx", item.netCarbs.whole))
+                    Text(amount(item))
                         .font(.body.monospacedDigit())
                         .foregroundStyle(Tone.text)
                 }
@@ -574,10 +663,20 @@ struct KetoResultView: View {
         .accessibilityValue(isOut ? T("result.item.out") : T("result.item.in"))
     }
 
+    private func amount(_ item: KetoItem) -> String {
+        switch item.label {
+        case "unreadable": return T("result.item.unreadable")
+        case "read": return T("unit.g", item.netCarbs.fine)
+        default: return T("unit.g.approx", item.netCarbs.whole)
+        }
+    }
+
     private func itemDetail(_ item: KetoItem) -> String {
         var lines = [T("result.item.detail", item.grams.whole, item.fiber.whole)]
         if item.mainCarbSource { lines.insert(T("result.mainSource"), at: 0) }
         if !item.basis.isEmpty { lines.append(T("result.item.basis", item.basis)) }
+        // Der Rechenweg, sobald vom gedruckten Wert etwas abgezogen wird.
+        if let values = item.labelValues(kind: analysis.kind), values.isReduced { lines.append(values.steps(name: item.sugarAlcoholName)) }
         return lines.joined(separator: "\n")
     }
 
@@ -593,8 +692,10 @@ struct KetoResultView: View {
                 Hairline()
                 value(T("macro.kcal"), total.kcal.whole)
             }
-            Hairline()
-            value(T("result.day"), T("result.day.range", dayLow.whole, dayHigh.whole, budget.whole))
+            if let limit = check.limit {
+                Hairline()
+                value(T("result.day"), T("result.day.range", check.dayLow.whole, check.dayHigh.whole, limit.whole))
+            }
         }
     }
 
@@ -627,8 +728,8 @@ struct KetoResultView: View {
     }
 
     private var confidenceText: String {
-        if analysis.fromLabel { return T("result.source.label") }
-        switch analysis.confidence {
+        switch check.certainty {
+        case "label": return T("result.source.label")
         case "high": return T("result.conf.high")
         case "low": return T("result.conf.low")
         default: return T("result.conf.medium")
@@ -636,9 +737,10 @@ struct KetoResultView: View {
     }
 
     private var originText: String {
-        if isDescribed, !analysis.fromLabel { return T("result.source.described.d") }
-        guard analysis.fromLabel else { return T("result.source.estimate.d") }
-        return analysis.labelKind == "total" ? T("result.source.label.us") : T("result.source.label.eu")
+        let readsSome = analysis.items.contains { $0.label == "read" }
+        if !readsSome { return isDescribed ? T("result.source.described.d") : T("result.source.estimate.d") }
+        guard analysis.fromLabel else { return T("result.source.mixed.d") }
+        return analysis.kind == .total ? T("result.source.label.us") : T("result.source.label.eu")
     }
 
     /// Korrigieren und neues Foto bleiben auch nach einem Tausch erreichbar.
@@ -649,9 +751,9 @@ struct KetoResultView: View {
         }
     }
 
-    // MARK: Nichts erkannt
+    // MARK: Nichts erkannt oder nicht lesbar: zählt nicht, nichts einzutragen
 
-    private var notFood: some View {
+    private func noResult(title: String, text: String) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
@@ -667,49 +769,52 @@ struct KetoResultView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .accessibilityHidden(true)
                 }
-                PageTitle(T("result.notFood.title"))
-                Text(analysis.note.isEmpty ? T("result.notFood.body") : analysis.note).foregroundStyle(Tone.text)
+                PageTitle(title)
+                Text(text).foregroundStyle(Tone.text)
                 Text(T("result.notFood.free")).foregroundStyle(Tone.mute)
-                if isLarge { notFoodActions }
+                if isLarge { noResultActions }
             }
             .font(.body)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Metric.margin)
             .padding(.vertical, 8)
         }
-        .bottomActions(isFixed: !isLarge) { notFoodActions }
+        .bottomActions(isFixed: !isLarge) { noResultActions }
     }
 
-    private var notFoodActions: some View {
+    private var noResultActions: some View {
         VStack(spacing: 10) {
-            Button(T("result.retake"), action: onRetake).buttonStyle(MainButtonStyle())
-            Button(T("common.close"), action: onDone).buttonStyle(SoftButtonStyle())
+            Button(retakeTitle, action: onRetake).buttonStyle(MainButtonStyle())
+            Button(T("manual.title"), action: onManual).buttonStyle(SoftButtonStyle())
         }
     }
 
     // MARK: Speichern
 
     private func save() {
-        guard !saved else { return }
+        guard !saved, check.canLog else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let meal = KetoMeal(
             name: trimmed.isEmpty ? analysis.mealName : trimmed,
             macros: total,
-            confidence: analysis.fromLabel ? "label" : analysis.confidence,
+            confidence: check.certainty,
             swapsUsed: applied.count,
-            carbsSaved: analysis.carbsSaved(applying: applied, excluding: excluded, portion: portion),
+            carbsSaved: check.carbsSaved,
             photo: swapPhoto.flatMap { ImagePrep.thumbnailJPEG($0) } ?? (isDescribed ? nil : ImagePrep.thumbnailJPEG(image)),
             photoIsOutdated: !applied.isEmpty && swapPhoto == nil,
             photoShowsSwap: swapPhoto != nil,
-            items: eatenItems
+            items: check.eatenItems
         )
-        let isGood = fits
+        let isGood = check.verdict == .fits || check.verdict == .likely
         context.insert(meal)
-        try? context.save()
+        guard context.commit() else {
+            saveFailed = true
+            return
+        }
         Haptics.success()
         withAnimation { saved = true }
         if isGood { core.notePositiveMoment() }
-        Achievements.evaluate(context: context, badges: badges, budget: budget)
+        Achievements.evaluate(context: context, badges: badges, planStore: planStore)
         Task {
             try? await Task.sleep(nanoseconds: 900_000_000)
             onDone()

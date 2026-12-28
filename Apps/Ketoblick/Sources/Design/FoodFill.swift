@@ -146,7 +146,7 @@ struct FoodFill: View {
     }
 }
 
-/// Ordnet Essen nach dem Namen einer Gruppe zu (deutsch und englisch); daraus folgen Farbe und Zeichen. Unbekanntes bleibt sandfarben.
+/// Ordnet Essen nach dem Namen einer Gruppe zu (in den acht Sprachen der App); daraus folgen Farbe und Zeichen. Unbekanntes bleibt sandfarben.
 enum Food {
     /// Schrift auf den Farben, hell wie dunkel dieselbe.
     static let ink = Color(hex: 0x17131A)
@@ -161,17 +161,47 @@ enum Food {
     private static let words: [(UInt32, [String])] = [
         (green, ["salat", "salad", "grünkohl", "kohl", "kale", "cabbage", "spinat", "spinach", "brokkoli", "broccoli", "gurke", "cucumber",
                  "zucchini", "courgette", "avocado", "guacamole", "kräuter", "herb", "rucola", "arugula", "rocket", "lettuce", "spargel",
-                 "asparagus", "gemüse", "vegetable", "olive", "pesto", "lauch", "leek", "sellerie", "celery", "erbse", "peas", "green bean"]),
+                 "asparagus", "gemüse", "vegetable", "olive", "pesto", "lauch", "leek", "sellerie", "celery", "erbse", "peas", "green bean",
+                 "laitue", "épinard", "concombre", "chou", "courgette", "roquette", "asperge", "légume", "poireau", "céleri", "petits pois", "haricots verts",
+                 "ensalada", "lechuga", "espinaca", "pepino", "col rizada", "brócoli", "calabac", "aguacate", "rúcula", "espárrago", "verdura", "puerro", "apio",
+                 "insalata", "lattuga", "spinaci", "cetriol", "cavolo", "zucchin", "rucola", "asparag", "porro", "sedano", "piselli",
+                 "alface", "espinafre", "couve", "abobrinha", "curgete", "abacate", "espargo", "legumes", "alho francês", "aipo", "ervilha",
+                 " sla ", "spinazie", "komkommer", "kool", "asperge", "groente", "prei", "selderij", "erwt", "olijven",
+                 "sałat", "szpinak", "ogórek", "ogórk", "kapust", "jarmuż", "brokuł", "cukini", "awokado", "szparag", "warzyw", " por ", "seler", "groszek", "oliwk"]),
         (red, ["tomat", "paprika", "pepper", "beere", "berr", "lachs", "salmon", "garnele", "shrimp", "schinken", "ham ", "speck", "bacon",
-               "karotte", "möhre", "carrot", "rotkohl", "red cabbage", "salami", "bolognese"]),
+               "karotte", "möhre", "carrot", "rotkohl", "red cabbage", "salami", "bolognese",
+               "tomate", "poivron", "fraise", "framboise", "saumon", "crevette", "jambon", "carotte", "chou rouge",
+               "pimiento", "fresa", "frambuesa", "salmón", "gamba", "jamón", "zanahoria",
+               "pomodor", "peperon", "fragol", "lampon", "salmone", "gamber", "prosciutto", "carot",
+               "pimento", "morango", "framboesa", "salmão", "camar", "presunto", "cenoura",
+               "aardbei", "framboz", "zalm", "garnal", "ham ", "wortel", "rode kool",
+               "pomidor", "papryk", "truskawk", " malin", "łoso", "krewet", "szynk", "boczek", "marchew"]),
         (yellow, [" ei ", "eier", "spiegelei", "rührei", "egg", "omelett", "käse", "cheese", "halloumi", "butter", "mais", "corn", "kürbis",
-                  "pumpkin", "zitrone", "lemon", "curry", "kichererbse", "chickpea", "hummus"]),
+                  "pumpkin", "zitrone", "lemon", "curry", "kichererbse", "chickpea", "hummus",
+                  "oeuf", "œuf", "omelette", "fromage", "beurre", "maïs", "potiron", "citrouille", "citron", "pois chiche",
+                  "huevo", "tortilla", "queso", "mantequilla", "maíz", "calabaza", "limón", "garbanzo",
+                  "uovo", "uova", "frittata", "formaggio", "burro", "zucca", "limone", "ceci ",
+                  " ovo ", " ovos ", "omelete", "queijo", "manteiga", "milho", "abóbora", "limão", "grão de bico",
+                  "eieren", "omelet", "kaas", "boter", "maïs", "pompoen", "citroen", "kikkererwt",
+                  "jajk", "jajecznic", "omlet", " ser ", " sera ", " serem ", "masł", "kukurydz", "dyni", "cytryn", "ciecierzyc"]),
         (brown, ["fleisch", "hack", "beef", "meat", "rind", "steak", "schwein", "pork", "huhn", "hähnchen", "hühn", "chicken", "pute", "turkey",
                  "wurst", "sausage", "tofu", "pilz", "champignon", "mushroom", "nuss", "nüsse", "nut", "mandel", "almond", "falafel", "kerne",
-                 "seed", "kaffee", "coffee", "bohne", "bean", "schoko", "choco", "burger", "schnitzel", "zwiebel", "onion"]),
+                 "seed", "kaffee", "coffee", "bohne", "bean", "schoko", "choco", "burger", "schnitzel", "zwiebel", "onion",
+                 "viande", "bœuf", "boeuf", "porc", "poulet", "dinde", "saucisse", "champignon", "noix", "amande", "graine", "café", "chocolat", "oignon",
+                 "carne", "ternera", "cerdo", "pollo", "pavo", "salchicha", " seta", "nuez", "nueces", "almendra", "semilla", "alubia", "cebolla",
+                 "manzo", "maiale", "tacchino", "salsiccia", "fungh", "noci", "mandorl", "semi ", "caffè", "fagiol", "cioccolat", "cipoll",
+                 "frango", "porco", " peru ", "salsicha", "cogumelo", "nozes", "amêndoa", "semente", "feijão", "cebola",
+                 "vlees", "gehakt", " rund", "varken", " kip ", "kipfilet", "kalkoen", "worst", "paddenstoel", "noten", "amandel", "zaden", "koffie", "bonen", " ui ",
+                 "mięs", "wołow", "wieprz", "kurczak", "indyk", "kiełbas", "grzyb", "pieczark", "orzech", "migdał", "pestk", "kawa", "fasol", "czekolad", "cebul"]),
         (cream, ["blumenkohl", "cauliflower", "joghurt", "yog", "sahne", "cream", "creme", "quark", "skyr", "mozzarella", "feta", "mayo", "reis",
                  "rice", "nudel", "pasta", "spaghetti", "noodle", "brot", "bread", "kartoffel", "potato", "pommes", "fries", "fisch", "fish",
-                 "thunfisch", "tuna", "milch", "milk", "kokos", "coconut", "kohlrabi"])
+                 "thunfisch", "tuna", "milch", "milk", "kokos", "coconut", "kohlrabi",
+                 "chou fleur", "yaourt", "crème", "lait ", " riz ", "pâtes", "nouille", " pain ", "pomme de terre", "frites", "poisson", "thon ", "noix de coco",
+                 "coliflor", "yogur", " nata ", "leche", "arroz", "fideos", " pan ", "patata", "pescado", "atún", "coco ",
+                 "cavolfiore", "panna", "latte ", " riso ", " pane ", "patat", "pesce", "tonno", "cocco",
+                 "couve flor", "iogurte", "natas", "leite", "massa", "pão ", "batata", "peixe", "atum",
+                 "bloemkool", "slagroom", "melk", "rijst", "brood", "aardappel", "friet", " vis ", "tonijn",
+                 "kalafior", "jogurt", "śmietan", "mlek", "ryż", "makaron", "chleb", "ziemniak", "frytk", " ryb", "tuńczyk", "kokos"])
     ]
 
     /// Es zählt, was im Namen zuerst steht („Kaffee mit Sahne“ ist Kaffee), bei gleicher Stelle das längere Wort.
@@ -192,8 +222,9 @@ enum Food {
     static func symbol(for name: String) -> String {
         let text = " " + name.lowercased() + " "
         func has(_ words: [String]) -> Bool { words.contains { text.contains($0) } }
-        if has(["kaffee", "coffee", "espresso", "cappuccino", "latte", " tee ", " tea "]) { return "cup.and.saucer.fill" }
-        if has(["fisch", "fish", "lachs", "salmon", "tuna"]) { return "fish.fill" }
+        if has(["kaffee", "coffee", "espresso", "cappuccino", "latte", "caffè", "café", "koffie", " kawa", " tee ", " tea ", " thé ", " té ", " tè ", " chá ", " thee ", "herbat"]) { return "cup.and.saucer.fill" }
+        if has(["fisch", "fish", "lachs", "salmon", "tuna", "poisson", "saumon", " thon ", "pescado", "salmón", "atún", "pesce", "tonno", "peixe",
+                "salmão", "atum", " vis ", "zalm", "tonijn", "ryb", "łoso", "tuńczyk"]) { return "fish.fill" }
         return hex(for: name) == green ? "leaf.fill" : "fork.knife"
     }
 

@@ -14,4 +14,6 @@ extension Double {
     var whole: String { formatted(.number.precision(.fractionLength(0))) }
     /// Eine Nachkommastelle, z. B. "72,5".
     var oneDecimal: String { formatted(.number.precision(.fractionLength(1))) }
+    /// Höchstens eine Nachkommastelle: „0,4“, aber „20“. Für abgelesene und selbst eingetragene Werte.
+    var fine: String { formatted(.number.precision(.fractionLength(0...1))) }
 }

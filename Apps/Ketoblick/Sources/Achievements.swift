@@ -5,12 +5,15 @@ import PhotoCore
 /// Prüft nach jeder Änderung, ob neue Abzeichen verdient sind.
 @MainActor
 enum Achievements {
-    static func evaluate(context: ModelContext, badges: BadgeStore, budget: Double) {
+    static func evaluate(context: ModelContext, badges: BadgeStore, planStore: PlanStore) {
+        // Bei Essstörung und ohne Grenze gibt es keine Belohnungen.
+        guard planStore.showsRewards else { return }
+        let limits = planStore.limits
         let meals = (try? context.fetch(FetchDescriptor<KetoMeal>())) ?? []
-        let greenDays = KetoStats.greenDays(meals, budget: budget)
-        let streak = KetoStats.greenStreak(meals, budget: budget)
+        let greenDays = KetoStats.greenDays(meals, limits: limits)
+        let streak = KetoStats.greenStreak(meals, limits: limits)
         let saved = meals.reduce(0.0) { $0 + $1.carbsSaved }
-        let week = KetoStats.days(meals, budget: budget, count: 7)
+        let week = KetoStats.days(meals, limits: limits, count: 7)
 
         badges.evaluate("first_scan", when: meals.contains { $0.confidence != "manual" })
         badges.evaluate("first_swap", when: meals.contains { $0.swapsUsed > 0 })

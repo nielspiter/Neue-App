@@ -1,0 +1,503 @@
+/* Allgemein */
+"common.close" = "Zamknij";
+"common.done" = "Gotowe";
+"common.cancel" = "Anuluj";
+"common.back" = "Wstecz";
+"common.save" = "Zapisz";
+"common.delete" = "Usuń";
+
+/* Menü */
+"tab.today" = "Dziś";
+
+/* Kamera und Analyse */
+"scan.title" = "Sprawdź posiłek";
+"scan.tip.1" = "Fotografuj lekko z góry, żeby było widać cały talerz.";
+"scan.tip.2" = "Pokaż też sosy, dressing i napoje: często kryją się w nich węglowodany.";
+"scan.tip.3" = "Przy opakowaniach sfotografuj tabelę wartości odżywczych z bliska i ostro.";
+"scan.step.1" = "Rozpoznaję składniki …";
+"scan.step.2" = "Szacuję porcje …";
+"scan.step.3" = "Liczę węglowodany netto …";
+"scan.step.4" = "Szukam zamian low carb …";
+"scan.describe" = "Opcjonalnie: co jest w środku? (np. „z sosem śmietanowym”)";
+
+/* Abzeichen */
+"badge.first_scan" = "Pierwsze spojrzenie";
+"badge.first_scan.d" = "Pierwszy posiłek na zdjęciu.";
+"badge.first_swap" = "Sprytna zamiana";
+"badge.first_swap.d" = "Pierwsza przyjęta zamiana low carb.";
+"badge.green_day.d" = "Jeden dzień w budżecie.";
+"badge.green_3" = "Trzy z rzędu";
+"badge.green_30.d" = "Łącznie 30 dni w budżecie.";
+"badge.meals_25" = "25 posiłków";
+"badge.meals_25.d" = "Zapisane 25 posiłków.";
+"badge.saved_100" = "100 g mniej";
+"badge.saved_100.d" = "100 g węglowodanów mniej dzięki zamianom.";
+"badge.week_full" = "Pełny tydzień";
+"badge.week_full.d" = "Coś zapisane siedem dni z rzędu.";
+
+/* Fragebogen */
+"q.goal.title" = "Jaki masz cel z keto?";
+"q.goal.lose" = "Schudnąć";
+"q.goal.energy" = "Więcej energii i skupienia";
+"q.goal.bloodSugar" = "Mniej cukru, spokojniejszy dzień";
+"q.goal.explore" = "Po prostu spróbować low carb";
+"q.goal.open" = "Do czego jest twoje pudełko?";
+"q.style.title" = "Jak duże ma być twoje pudełko?";
+"q.style.sub" = "Tyle węglowodanów netto mieści się w jednym dniu; możesz to później zmienić. W każdym pudełku jest ta sama sałatka z halloumi, 11 g.";
+"q.style.strict" = "Ściśle: 20 g";
+"q.style.strict.sub" = "Klasyczne keto, prawie bez pieczywa, owoców i słodyczy";
+"q.style.standard" = "Keto: 30 g";
+"q.style.standard.sub" = "Trochę więcej warzyw i owoców jagodowych";
+"q.style.moderate" = "Łagodnie: 50 g";
+"q.style.moderate.sub" = "Dobry początek, łatwiej wytrwać";
+"q.style.lowcarb" = "Low carb: 100 g";
+"q.style.lowcarb.sub" = "Mniej węglowodanów, trochę więcej swobody";
+"q.avoid.title" = "Czego nie jesz?";
+"q.avoid.sub" = "Dzięki temu proponujemy tylko pasujące zamiany.";
+"q.avoid.none" = "Jem wszystko";
+"q.avoid.pork" = "Wieprzowina";
+"q.avoid.dairy" = "Nabiał";
+"q.avoid.nuts" = "Orzechy";
+"q.avoid.fish" = "Ryby";
+"q.avoid.eggs" = "Jajka";
+"q.sex.title" = "Twoje ciało";
+"q.sex.sub" = "Do oszacowania zapotrzebowania na białko i tłuszcz.";
+"q.sex.female" = "Kobieta";
+"q.sex.male" = "Mężczyzna";
+"q.sex.other" = "Inne / wolę nie mówić";
+"q.birth.title" = "W którym roku jest twoja data urodzenia?";
+"q.birth.sub" = "Ketoblick jest dla dorosłych od 18 lat.";
+"q.height.title" = "Ile masz wzrostu?";
+"q.weight.title" = "Ile mniej więcej ważysz?";
+"q.weight.sub" = "Zostaje tylko na twoim iPhonie.";
+"q.activity.title" = "Jak aktywny jest twój dzień?";
+"q.activity.low" = "Raczej mało";
+"q.activity.low.sub" = "Dużo siedzenia, mało sportu";
+"q.activity.medium" = "Średnio";
+"q.activity.medium.sub" = "Dużo chodzenia lub sport 1–3 × w tygodniu";
+"q.activity.high" = "Bardzo aktywny";
+"q.activity.high.sub" = "Praca fizyczna lub sport 4 × w tygodniu i częściej";
+"q.meds.title" = "Czy bierzesz leki na cukrzycę lub nadciśnienie?";
+"q.meds.sub" = "Na przykład insulinę lub tabletki na wysoki cukier. Ketoblick nie udziela porad o lekach na cukrzycę, padaczce ani ciąży; to wyjaśni twój lekarz.";
+"q.meds.no" = "Nie";
+"q.meds.yes" = "Tak";
+"q.meds.unsure" = "Nie wiem dokładnie";
+"q.pregnant.title" = "Czy jesteś w ciąży lub karmisz piersią?";
+"q.pregnant.no" = "Nie";
+"q.pregnant.yes" = "Tak";
+"q.ed.title" = "Czy zdarzyły ci się zaburzenia odżywiania?";
+"q.ed.sub" = "Pytamy, żeby cię chronić. Odpowiedź zostaje na twoim iPhonie.";
+"q.ed.no" = "Nie";
+"q.ed.yes" = "Tak, teraz lub wcześniej";
+"q.ed.skip" = "Wolę nie mówić";
+"q.ready.title" = "Zaraz zaczynamy";
+"q.ready.b1" = "Fotografuj każdy posiłek przed jedzeniem";
+"q.ready.b2" = "Przyjmuj zamiany jednym dotknięciem";
+"q.ready.b3" = "Miej swój tydzień na oku";
+"q.finish" = "Oblicz mój budżet";
+
+/* Hinweise */
+"care.help" = "Zobacz, gdzie znaleźć pomoc";
+"care.meds.title" = "Najpierw porozmawiaj z lekarzem";
+"care.meds" = "Przy lekach na cukrzycę lub nadciśnienie mniejsza ilość węglowodanów może wywołać zbyt niski cukier lub zbyt niskie ciśnienie. Omów keto wcześniej z lekarzem. Ketoblick nie udziela porad o lekach.";
+"care.pregnant.title" = "Teraz bez keto, tylko dziennik";
+"care.pregnant" = "W ciąży i podczas karmienia piersią twoje ciało potrzebuje węglowodanów. Bardzo mała ich ilość w tym czasie, zwłaszcza przy karmieniu, może w rzadkich przypadkach doprowadzić do groźnego zakwaszenia krwi. Dlatego Ketoblick nie wyznacza ci limitu i nie proponuje zamian. O właściwą ilość zapytaj lekarza lub położną.";
+"care.ed.title" = "Zadbaj o siebie";
+"care.ed" = "Nie pokazujemy kalorii i nie liczymy deficytu. Jeśli liczenie cię obciąża, zrób przerwę. Tutaj znajdziesz ludzi, którzy cię wysłuchają.";
+"care.lowbmi" = "Twoja waga jest raczej niska. Dlatego nie liczymy deficytu kalorii. Przed dietą porozmawiaj z lekarzem.";
+
+/* Einheiten und Zeilen */
+"unit.net" = "%@ g netto";
+
+/* Ohne Foto eintragen */
+"manual.name" = "Co zjadasz lub pijesz?";
+"manual.footer" = "Przydatne przy kawie ze śmietanką lub opakowaniach z tabelą wartości odżywczych.";
+
+/* Nährwerte */
+"macro.netCarbs" = "Węglowodany netto";
+"macro.protein" = "Białko";
+"macro.fat" = "Tłuszcz";
+"macro.fiber" = "Błonnik";
+"macro.kcal" = "kcal";
+
+/* Plan */
+"plan.title" = "Twój plan keto";
+"plan.budget.sub" = "Węglowodany netto na dzień: węglowodany bez błonnika.";
+"plan.style.strict" = "Ścisłe keto";
+"plan.style.standard" = "Keto";
+"plan.style.moderate" = "Łagodne keto";
+"plan.style.lowcarb" = "Low carb";
+"plan.first.title" = "Twoje pierwsze dni";
+"plan.first.1" = "Dni 1–3: dużo pij. Zmęczenie lub ból głowy na początku są częste. Przy nudnościach, wymiotach lub szybkim oddechu poszukaj pomocy lekarskiej.";
+"plan.first.2" = "Od dnia 4: warzywa rosnące nad ziemią, jajka, ryby, mięso i dobre tłuszcze jako podstawa.";
+"plan.first.3" = "Od 2. tygodnia: zamiany stają się nawykiem. Uważaj na sosy i napoje.";
+"plan.start" = "Zaczynamy";
+"disclaimer" = "Ketoblick szacuje wartości odżywcze ze zdjęć; mogą się różnić. To nie jest porada medyczna ani porada o lekach na cukrzycę, padaczce lub ciąży; to wyjaśni twój lekarz.";
+
+/* Ergebnis */
+"result.notFood.title" = "Nie rozpoznano jedzenia";
+"result.notFood.body" = "Nie widzimy posiłku na zdjęciu. Spróbuj przy lepszym świetle i z całym talerzem w kadrze.";
+"result.notFood.free" = "Ta próba nie liczy się jako analiza.";
+"result.retake" = "Nowe zdjęcie";
+"result.swaps.hint" = "Dotknij zamiany, a od razu ją policzymy.";
+"result.swap.on" = "przyjęta";
+"result.swap.off" = "nieprzyjęta";
+"result.hidden" = "Ukryte węglowodany";
+"result.portion" = "Ile z tego zjesz?";
+"result.items" = "Na talerzu";
+"result.mainSource" = "Główne źródło węglowodanów";
+"result.item.detail" = "%@ g · %@ g błonnika";
+"result.conf.high" = "Dobrze rozpoznane";
+"result.conf.medium" = "Przybliżony szacunek";
+"result.conf.low" = "Zgrubny szacunek";
+"result.name" = "Nazwa posiłku";
+"result.save" = "Dodaj do dnia";
+"result.saved" = "Zapisano";
+
+/* Woche */
+"week.diary" = "Dziennik";
+
+/* Weg */
+"journey.road" = "Twoje etapy";
+"journey.badges" = "Odznaki";
+"journey.day" = "Dzień %d z Ketoblick";
+"journey.m1.d" = "Jeden dzień w budżecie.";
+"journey.m3.d" = "Zaczyna się zmiana.";
+"journey.m14.d" = "Zamiany stają się nawykiem.";
+"journey.m30.d" = "Miesiąc rutyny low carb.";
+"journey.reached" = "Osiągnięty";
+"tip.start.title" = "Pierwsze dni";
+"tip.adapt.title" = "Zmiana";
+"tip.adapt" = "Jedz dość warzyw ze względu na błonnik i planuj białko do każdego posiłku. Sprawdzaj sosy i napoje: często kryją węglowodany.";
+"tip.routine.title" = "Rutyna";
+"tip.routine" = "Znasz już swoje ulubione zamiany. Rób zdjęcia także poza domem, zwłaszcza w restauracji.";
+"tip.long.title" = "Na dłużej";
+"tip.long" = "Jeśli jesz keto dłużej, co jakiś czas poproś lekarza o sprawdzenie wyników krwi.";
+
+/* Profil */
+"profile.budget" = "Węglowodany netto na dzień";
+"profile.budget.pregnant" = "W ciąży i podczas karmienia piersią nie ma limitu. Pytania o żywienie omów z lekarzem lub położną.";
+"profile.style" = "Styl";
+"profile.redo" = "Wypełnij ankietę ponownie";
+"profile.reminders" = "Przypomnienia";
+"profile.rem.meals" = "Przed obiadem i kolacją";
+"profile.rem.week" = "Podsumowanie tygodnia w niedzielę";
+"profile.reminders.footer" = "Przypomnienia działają tylko na twoim iPhonie.";
+"profile.help" = "Pomoc przy zaburzeniach odżywiania";
+"profile.help.footer" = "Bezpłatnie, anonimowo i poufnie.";
+"rem.lunch" = "Przed jedzeniem: zrób zdjęcie i zobacz, co jest w środku.";
+"rem.dinner" = "Jak mija dzień? Sfotografuj kolację.";
+
+/* Runde 1: Spanne, Korrektur, nochmal eintragen */
+"result.hidden.ask" = "Czy był sos, panierka lub dressing, których nie widać?";
+"result.hidden.none" = "Nie";
+"result.swap.plus" = "+%@ g";
+"result.items.hint" = "Dotknij tego, czego nie jesz. Odliczymy to.";
+"result.item.in" = "zjadane";
+"result.item.out" = "pominięte";
+"meal.repeat" = "Zapisz dziś jeszcze raz";
+/* Runde 2: Bauvorgabe docs/soll */
+"result.netCarbs.label" = "Węglowodany netto, z etykiety";
+"result.range.a11y" = "Około %@ do %@ gramów węglowodanów netto";
+"result.source.label" = "Z etykiety";
+"result.hidden.extra" = "Twoja odpowiedź jest doliczana do szacunku.";
+"result.item.basis" = "bo: %@";
+"export.title" = "Udostępnij dziennik jako tabelę";
+
+/* Beschreiben statt fotografieren */
+"describe.title" = "Opisz posiłek";
+"describe.placeholder" = "np. kotlet z frytkami i surówką";
+"describe.footer" = "Wystarczy jedno zdanie. Szacunek jest mniej dokładny niż ze zdjęciem. Wysyłane są: ten tekst, twój styl keto, pozostały budżet, to, czego nie jesz, język, kraj i losowy identyfikator urządzenia.";
+"describe.go" = "Oszacuj";
+
+/* Portion */
+"portion.normal" = "Normalna";
+
+/* Plan: Herkunft der Zielwerte */
+"plan.targets.title" = "Wartości orientacyjne, nie nakaz";
+"plan.targets.deficit" = ", minus 400 kcal na schudnięcie";
+
+/* Vorlagen-Runde */
+"result.correct" = "Popraw";
+"correct.title" = "Coś się nie zgadza?";
+"correct.what" = "Co to jest naprawdę?";
+"correct.amount" = "Ilość";
+"correct.amount.placeholder" = "np. 150 g ryżu, 2 kromki";
+"correct.sauce" = "Sos, dressing, panierka";
+"correct.sauce.placeholder" = "np. słodki sos chili";
+"manual.when" = "Kiedy";
+"manual.edit" = "Edytuj wpis";
+"meal.edit" = "Edytuj";
+"today.again.a11y" = "Zapisz jeszcze raz: %@";
+"month.title" = "Ostatnie pięć tygodni";
+"month.day.a11y" = "%@: %@ gramów netto, %@";
+"month.empty.a11y" = "%@: nic nie zapisano";
+
+/* Nr. 37: Schätzungen bleiben in Folgeansichten Schätzungen */
+"row.range.a11y" = "szacunkowo %@ do %@ gramów netto";
+
+/* Dose */
+"box.room" = "Dziś jest jeszcze miejsce";
+"box.room.short" = "Jest miejsce";
+"box.empty" = "Pudełko jest puste";
+"box.full" = "Pudełko jest pełne";
+"box.over" = "Więcej niż w planie";
+"box.over.far" = "Dużo więcej niż w planie";
+"box.free.net" = "netto wolne";
+"box.net" = "Węglowodany netto";
+"box.free.word" = "wolne";
+"box.freeLine" = "Jeszcze wolne: %@ g netto";
+"box.estimated" = "szacunkowo %@ do %@";
+"box.overBy" = "%@ g więcej";
+"box.overBy.approx" = "≈ %@ g więcej";
+"box.tomorrow" = "Jutro pudełko znów będzie puste.";
+"box.perDay" = "g węglowodanów netto na dzień";
+"box.a11y" = "Pudełko: zajęte %@ z %@ gramów węglowodanów netto";
+
+/* Stufen als Worte */
+"light.green" = "mieści się";
+"light.yellow" = "więcej niż w planie";
+"light.red" = "dużo więcej niż w planie";
+
+/* Begrüßung */
+"welcome.title" = "Czy to się jeszcze zmieści w twoim dniu?";
+"welcome.body" = "Do twojego pudełka mieszczą się węglowodany na jeden dzień. Co ma ich mało, zajmuje mało miejsca. Zdjęcie przed jedzeniem pokaże, czy się zmieści.";
+"welcome.sample" = "Przykładowy dzień, 30 g netto";
+"welcome.next" = "Dalej";
+"welcome.privacy" = "Zdjęcie jest wysyłane do analizy; nie zapisujemy go i nie służy do trenowania. Usługa AI może krótko przechowywać zapytania. Wysyłane są też: twój styl keto, pozostały budżet, to, czego nie jesz, to, co dopiszesz, język, kraj i losowy identyfikator urządzenia.";
+"welcome.tofu" = "Halloumi";
+"welcome.salad" = "Sałatka";
+"welcome.chicken" = "Kurczak";
+"welcome.egg" = "Jajko";
+"welcome.box.a11y" = "Przykład pudełka na jeden dzień: sałatka z halloumi 11 gramów, sałatka z jarmużu 9 gramów, kurczak 4 gramy, jajko 3 gramy, 3 gramy wolne";
+
+/* Fotografieren oder ohne Foto */
+"scan.food" = "Zrób zdjęcie jedzenia";
+"scan.food.short" = "Zrób zdjęcie";
+"add.noPhoto" = "Bez zdjęcia";
+"add.describe.d" = "Wystarczy jedno zdanie, AI oszacuje na tej podstawie. Liczy się jak zdjęcie.";
+"add.manual.d" = "Wpisz wartości samodzielnie, na przykład z etykiety. Zawsze za darmo.";
+"manual.title" = "Wpisz samodzielnie";
+"manual.values" = "Inne wartości";
+"manual.label" = "Oblicz z etykiety";
+"manual.label.kind" = "Etykieta";
+"manual.label.eu" = "Europa";
+"manual.label.us" = "USA, Kanada";
+"manual.label.carbs" = "Węglowodany";
+"manual.label.eu.d" = "W Europie węglowodany są już podane bez błonnika. Nic nie odejmujemy.";
+"manual.label.us.d" = "W USA i Kanadzie „Total Carbohydrate” zawiera błonnik. Odejmujemy go.";
+"row.photo" = "oszacowane ze zdjęcia";
+"row.described" = "oszacowane";
+"row.label" = "z etykiety";
+"row.manual" = "wpisane samodzielnie";
+"row.saved" = "%@ g mniej";
+
+/* Einheiten */
+"unit.g" = "%@ g";
+"unit.g.approx" = "≈ %@ g";
+"unit.of" = "%@ z %@ g";
+"unit.of.approx" = "≈ %@ z %@ g";
+"unit.day.one" = "1 dzień";
+"unit.days" = "Dni: %d";
+
+/* Ergebnis mit Dose */
+"result.no" = "To się nie mieści";
+"result.tight" = "Trochę za dużo";
+"result.yes" = "Teraz się mieści";
+"result.yes.first" = "To się mieści";
+"result.yes.maybe" = "Prawdopodobnie się mieści";
+"result.yes.sure" = "Także przy górnej granicy szacunku.";
+"result.day" = "Dziś po tym";
+"result.day.range" = "%@ do %@ z %@ g";
+"result.left.before" = "Dziś jeszcze wolne";
+"result.over.before" = "Dziś już więcej";
+"result.left.after" = "Potem wolne";
+"result.on.estimate" = "%@, szacunek";
+"result.on.label" = "%@, z etykiety";
+"result.instead" = "%@ zamiast: %@";
+"result.insteadOf" = "zamiast: %@";
+"result.samplePhoto" = "%@, zdjęcie przykładowe";
+"result.swapped" = "%@, z dodatkiem: %@";
+"result.instead.many" = "Zamiany: %d";
+"result.asIs" = "Zapisz tak";
+"result.undo" = "Cofnij zamianę";
+"result.swaps" = "Inne zamiany";
+"result.swap.saving" = "≈ %@ g mniej";
+"result.source.label.eu" = "Wartości odczytane z etykiety i przeliczone na porcję. Na europejskich etykietach błonnik jest już odjęty.";
+"result.source.label.us" = "Wartości odczytane z etykiety i przeliczone na porcję. Netto = węglowodany bez błonnika.";
+"result.source.estimate.d" = "Wartości oszacowane przez AI ze zdjęcia, dlatego podajemy zakres. Netto = węglowodany bez błonnika. Czy się mieści, liczy twój iPhone.";
+"result.source.described.d" = "Wartości oszacowane przez AI z twojego opisu, dlatego podajemy zakres. Netto = węglowodany bez błonnika. Czy się mieści, liczy twój iPhone.";
+"step.swap" = "%@ zamiast: %@, wtedy się mieści";
+"step.swap.maybe" = "%@ zamiast: %@, wtedy prawdopodobnie się mieści";
+"step.swap.do" = "Zamień";
+"step.leaveOut" = "Bez składnika %@ się mieści";
+"step.leaveOut.maybe" = "Bez składnika %@ prawdopodobnie się mieści";
+"step.leaveOut.do" = "Pomiń";
+"step.half" = "Pół porcji się mieści";
+"step.half.maybe" = "Pół porcji prawdopodobnie się mieści";
+"step.half.do" = "Pół porcji";
+"step.less" = "Około %@ g mniej.";
+"step.over.d" = "Więcej niż w planie. Możesz to tak zapisać.";
+"portion.half" = "Pół";
+"portion.oneHalf" = "Półtorej";
+
+/* Verlauf */
+"tab.week" = "Historia";
+"tab.profile" = "Ja";
+"week.fit" = "Dni w pudełku: %d z %d";
+"week.fit.one" = "Dni w pudełku: %d z 1";
+"week.fit.sub" = "tyle dni zmieściło się w budżecie";
+"week.fit.sub.one" = "tyle dni zmieściło się w budżecie";
+"week.eaten" = "Zjedzone na dzień, netto";
+"week.running" = "Dzisiejszy dzień jeszcze trwa.";
+"week.running.short" = "dziś jeszcze trwa";
+"week.empty.title" = "Jeszcze nie ma dni";
+"week.empty.body" = "Gdy coś zapiszesz, każdy dzień dostanie tu własne pudełko.";
+"week.average" = "Średnio na dzień";
+"week.streak" = "Z rzędu w budżecie";
+"week.saved" = "Mniej dzięki zamianom";
+"week.estimateNote" = "„≈” oznacza szacunki, liczone ze środka zakresu. Eksport zawiera zakres dla każdego posiłku.";
+"month.fits" = "w budżecie";
+"month.over" = "więcej niż w planie";
+"month.none" = "nic nie zapisano";
+"month.today" = "dziś, liczy się od jutra";
+
+/* Etappen */
+"journey.next" = "Następny etap, dni w budżecie: %d";
+"journey.next.one" = "Następny etap: 1 dzień w budżecie";
+"journey.all" = "Wszystkie etapy osiągnięte";
+"journey.left" = "zostało dni: %d, sumują się";
+"journey.left.one" = "został 1 dzień, dni się sumują";
+"journey.count" = "Dni w budżecie: %d";
+"journey.streak.on" = "Z tego z rzędu do wczoraj: %d.";
+"journey.streak.one" = "Wczoraj się zmieściło.";
+"journey.streak.off" = "Dzień liczy się, gdy minie i zmieści się w pudełku.";
+"journey.m1" = "Pierwszy dzień w budżecie";
+"journey.m3" = "3 dni w budżecie";
+"journey.m7" = "7 dni w budżecie";
+"journey.m7.d" = "Nie muszą być z rzędu.";
+"journey.m14" = "14 dni w budżecie";
+"journey.m30" = "30 dni w budżecie";
+"journey.badges.count" = "%d z %d";
+"tip.start" = "Pij wystarczająco i sól trochę więcej, na przykład z filiżanką bulionu. Ból głowy lub zmęczenie na początku są częste i zwykle mijają. Przy nudnościach, wymiotach lub szybkim oddechu poszukaj pomocy lekarskiej.";
+
+/* Bezahlseite */
+"paywall.title" = "Wiedzieć przed jedzeniem";
+"paywall.what" = "Fotografuj lub opisuj posiłki bez limitu, z pomysłami na zamiany.";
+"paywall.free" = "Samodzielne wpisywanie i historia pozostają za darmo.";
+"paywall.year" = "Rocznie";
+"paywall.month" = "Miesięcznie";
+"paywall.trial" = "Dni gratis: %d";
+"paywall.noTrial" = "bez dni gratis";
+"paywall.perYear" = "%@ rocznie";
+"paywall.perMonth" = "%@ miesięcznie";
+"paywall.inMonth" = "%@ miesięcznie";
+"paywall.cta.trial" = "Wypróbuj za darmo, dni: %d";
+"paywall.cta.start" = "Rozpocznij subskrypcję";
+"paywall.terms" = "Warunki";
+"paywall.terms.trial" = "Pierwsza opłata %@: %@.";
+"paywall.terms.today" = "Opłata dziś: %@.";
+"paywall.renews.year" = "Odnawia się co roku, dopóki nie zrezygnujesz. Możesz to zrobić do 24 godzin wcześniej w ustawieniach iPhone’a.";
+"paywall.renews.month" = "Odnawia się co miesiąc, dopóki nie zrezygnujesz. Możesz to zrobić do 24 godzin wcześniej w ustawieniach iPhone’a.";
+"paywall.reminder" = "Przypomnimy ci w dniu %d.";
+"paywall.reminder.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy ci w dniu %d.";
+"paywall.example.dish" = "Przykład: spaghetti bolognese, 37–55 g";
+"paywall.example.fits" = "Z sałatką zamiast makaronu";
+"paywall.example.less" = "około 37 g mniej";
+"paywall.example.a11y" = "Przykład: spaghetti bolognese, 37 do 55 gramów, nie mieści się w pudełku. Z sałatką z jarmużu zamiast spaghetti, około 37 gramów mniej, już się mieści.";
+
+/* Plan */
+"plan.levels.title" = "Tyle mieści się w jednym dniu";
+"plan.levels.fits" = "Mieści się w pudełku";
+"plan.levels.over" = "Więcej niż w planie";
+"plan.levels.far" = "Dużo więcej";
+"plan.levels.upTo" = "do %@ g";
+"plan.levels.above" = "ponad %@ g";
+"plan.targets.source" = "Zaokrąglone. Białko: 1,5 g na kg prawidłowej wagi. Kalorie: wzór Mifflina-St Jeora z twoją aktywnością%@. Tłuszcz uzupełnia resztę. Budżet, białko i tłuszcz zmienisz w zakładce „Ja”.";
+"q.ready.sub" = "Obliczymy twój budżet dzienny. Tak duże będzie twoje pudełko.";
+
+/* Ich */
+"profile.goals" = "Wartości orientacyjne";
+"profile.budget.footer" = "Tyle mieści się w twoim pudełku w jednym dniu.";
+
+/* Abzeichen */
+"badge.green_day" = "Pierwszy dzień";
+"badge.green_3.d" = "Trzy dni z rzędu w budżecie.";
+"badge.green_7" = "Siedem z rzędu";
+"badge.green_7.d" = "Siedem dni z rzędu w budżecie.";
+"badge.green_30" = "30 dni";
+
+/* Erinnerungen und Hinweise */
+"rem.week" = "Twój tydzień jest gotowy: zobacz, co było na talerzu.";
+"today.measureHint" = "Pudełko pokazuje tylko twój budżet węglowodanów i wartości szacunkowe. Nic nie mówi o twoim ciele.";
+"today.again" = "Zapisz jeszcze raz";
+"today.meals" = "Zjedzone";
+"today.longpress" = "Dotknij, aby edytować. Przytrzymaj, aby zapisać jeszcze raz lub usunąć.";
+
+/* Beispieldaten für Bildschirmfotos */
+"seed.eggs" = "Jajka sadzone z papryką";
+"seed.chicken" = "Kurczak z jarmużem";
+"seed.salad" = "Sałatka z jarmużu z jajkiem";
+"seed.tofu" = "Sałatka z halloumi";
+"seed.pasta" = "Spaghetti bolognese";
+"seed.coffee" = "Kawa ze śmietanką";
+"seed.bowl" = "Miska z halloumi";
+"seed.part.halloumi" = "Halloumi z grilla";
+"seed.part.greens" = "Ogórek i sałata";
+"seed.part.tomato" = "Pomidory";
+"seed.part.chickpeas" = "Ciecierzyca";
+
+/* Nachprüfung 28.12.: Klärung, Schutz, Etikett von Hand */
+"q.sglt2.title" = "Czy bierzesz lek, którego substancja czynna kończy się na „-gliflozyna”?";
+"q.sglt2.sub" = "Na przykład dapagliflozynę, empagliflozynę lub kanagliflozynę (inhibitory SGLT2). Przepisuje się je przy cukrzycy, niewydolności serca lub chorobie nerek; tu liczy się każdy powód. Nazwa jest na opakowaniu.";
+"q.kidney.title" = "Czy masz chorobę nerek?";
+"q.kidney.sub" = "Wtedy nie pokazujemy wartości orientacyjnej dla białka. Odpowiedź zostaje na twoim iPhonie.";
+"q.avoid.vegetarian" = "Mięso i ryby (wegetariańsko)";
+"q.avoid.vegan" = "Wszystko odzwierzęce (wegańsko)";
+"q.avoid.gluten" = "Gluten";
+"care.sglt2.title" = "Żadnego keto bez lekarza";
+"care.sglt2" = "Przy inhibitorach SGLT2 (substancje na „-gliflozyna”) keto może prowadzić do groźnego zakwaszenia krwi, kwasicy ketonowej, także przy prawidłowym cukrze. Porozmawiaj z lekarzem, zanim zaczniesz jeść mniej węglowodanów, i nie zmieniaj leku samodzielnie. Nudności, wymioty, ból brzucha, szybki głęboki oddech, silne zmęczenie lub splątanie to stan nagły: natychmiast zadzwoń po pogotowie i podaj nazwę leku.";
+"care.kidney.title" = "Białko: ustal z lekarzem";
+"care.kidney" = "Przy chorobie nerek dużo białka może szkodzić. Dlatego nie pokazujemy wartości orientacyjnej. Omów najpierw z lekarzem keto i swoją ilość białka.";
+"plan.title.diary" = "Twój dziennik";
+"plan.targets.source.kidney" = "Zaokrąglone. Dla białka nie ma wartości orientacyjnej; ustal to z lekarzem. Kalorie: wzór Mifflina-St Jeora z twoją aktywnością%@. Budżet i tłuszcz zmienisz w zakładce „Ja”.";
+"box.noLimit" = "bez limitu dziennego";
+"box.diary" = "Zjedzone dziś";
+"month.logged" = "zapisano";
+"off.title" = "Teraz to niemożliwe";
+"off.body" = "Analiza jest teraz niedostępna. Nic nie zostało wysłane ani policzone. Możesz wpisać posiłek samodzielnie.";
+"save.failed.title" = "Nie zapisano";
+"save.failed" = "Nie udało się i nic nie zostało zmienione. Sprawdź, czy na iPhonie jest wolne miejsce, i spróbuj ponownie.";
+"describe.again" = "Opisz inaczej";
+"result.open" = "Jeszcze niejasne";
+"result.open.sub" = "To jedno pytanie wyjaśni, czy się mieści.";
+"result.open.sub.diary" = "To jedno pytanie wyjaśni wartość.";
+"result.diary" = "Tyle jest w środku";
+"result.unreadable.title" = "Etykieta nieczytelna";
+"result.unreadable.body" = "Nie zgadujemy tu liczby. Sfotografuj tabelę wartości odżywczych z bliska, prosto i bez odblasków.";
+"result.item.unreadable" = "nieczytelne";
+"result.polyol.d" = "Erytrytol odejmujemy w całości. Wszystkie inne poliole, jak maltitol, liczą się w połowie, bo mogą podnosić poziom cukru we krwi.";
+"result.source.mixed.d" = "Częściowo odczytane z etykiety, częściowo oszacowane przez AI, dlatego podajemy zakres. Netto = węglowodany bez błonnika. Czy się mieści, liczy twój iPhone.";
+"open.label" = "Etykieta „%@” jest nieczytelna. Czy możesz sfotografować ją jeszcze raz?";
+"open.label.retake" = "Sfotografuj etykietę ponownie";
+"open.label.without" = "Dalej bez „%@”";
+"open.number" = "Czy na etykiecie naprawdę jest %@ g węglowodanów na 100 g?";
+"open.number.us" = "Czy według etykiety to naprawdę %@ g węglowodanów w %@ g?";
+"open.dish" = "Czy to naprawdę „%@”, około %@ g netto?";
+"open.grams" = "Ile gramów „%@” zjesz? Ta ilość jest tylko założona.";
+"open.grams.do" = "Użyj tej ilości";
+"open.yes" = "Tak, zgadza się";
+"label.erythritol" = "erytrytol";
+"label.polyols" = "inne poliole";
+"label.allulose" = "alluloza";
+"manual.label.basis" = "Wartości";
+"manual.label.per100" = "na 100 g";
+"manual.label.perPortion" = "na porcję";
+"manual.label.eaten" = "Zjedzona ilość";
+"manual.label.polyols" = "w tym poliole";
+"manual.label.polyol.kind" = "Jakie?";
+"manual.label.polyol.erythritol" = "tylko erytrytol";
+"manual.label.polyol.other" = "inne lub mieszane";
+"manual.values.per100" = "Inne wartości na 100 g";
+"demo.choc" = "Czekolada bez dodatku cukru";
+"demo.maltitol" = "maltitol";

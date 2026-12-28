@@ -51,8 +51,27 @@ struct KetoPlan: Codable, Equatable {
     var edCaution: Bool
     /// Niedriger BMI beim Start: kein Defizit.
     var lowBMI: Bool
+    /// Nimmt SGLT2-Hemmer („…gliflozin“), egal wofür, oder weiß es nicht: Gefahr einer Übersäuerung.
+    var sglt2: Bool? = nil
+    /// Nierenkrankheit: kein Richtwert für Eiweiß.
+    var kidney: Bool? = nil
+    /// Selbst eingestellte Werte bleiben beim erneuten Ausfüllen des Fragebogens stehen.
+    var ownBudget: Bool? = nil
+    var ownProtein: Bool? = nil
+    var ownFat: Bool? = nil
 
-    var hasCaution: Bool { medsCaution || pregnancyCaution || edCaution || lowBMI }
+    var sglt2Caution: Bool { sglt2 ?? false }
+    var kidneyCaution: Bool { kidney ?? false }
+    var hasCaution: Bool { medsCaution || pregnancyCaution || edCaution || lowBMI || sglt2Caution || kidneyCaution }
+    /// Tagesgrenze. In Schwangerschaft und Stillzeit gibt es keine: nur Tagebuch, kein Urteil.
+    var limit: Double? { pregnancyCaution ? nil : netCarbBudget }
+    /// Rat, etwas wegzulassen oder nur die Hälfte zu essen, gibt es nur ohne Schutz-Hinweis.
+    var allowsLess: Bool { !hasCaution }
+    /// Serien, Etappen, Abzeichen und „x von y Tagen passten“: nicht bei Essstörung, nicht ohne Grenze.
+    var showsRewards: Bool { !edCaution && !pregnancyCaution }
+    /// Richtwert für Eiweiß; bei Nierenkrankheit und ohne Grenze keiner.
+    var shownProtein: Double? { kidneyCaution || pregnancyCaution ? nil : proteinTarget }
+    var shownFat: Double? { pregnancyCaution ? nil : fatTarget }
     /// Kalorien werden nur gezeigt, wenn kein Hinweis auf eine Essstörung vorliegt.
     var showsCalories: Bool { !edCaution }
     /// Ob die Kalorien ein Abnehm-Defizit enthalten (gleiche Bedingung wie in `make`).
@@ -75,7 +94,8 @@ struct KetoPlan: Codable, Equatable {
         }
     }
 
-    static func make(from answers: OnboardingAnswers, now: Date = .now) -> KetoPlan {
+    /// - Parameter previous: der bisherige Plan beim erneuten Ausfüllen. Startdatum und eigene Werte bleiben erhalten.
+    static func make(from answers: OnboardingAnswers, now: Date = .now, keeping previous: KetoPlan? = nil) -> KetoPlan {
         var style = Style(rawValue: answers["style"] ?? "") ?? .standard
         let goal = Goal(rawValue: answers["goal"] ?? "") ?? .explore
         let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
@@ -85,12 +105,15 @@ struct KetoPlan: Codable, Equatable {
         let weight = answers.double("weight") ?? 78
 
         let meds = answers["meds"] == "yes" || answers["meds"] == "unsure"
-        let pregnant = answers["pregnant"] == "yes"
+        let sglt2 = answers["sglt2"] == "yes" || answers["sglt2"] == "unsure"
+        let kidney = answers["kidney"] == "yes" || answers["kidney"] == "unsure"
+        // Wer die Frage beantwortet und danach „Männlich“ wählt, sieht sie nicht mehr: Dann gilt die alte Antwort nicht.
+        let pregnant = answers["pregnant"] == "yes" && sex != .male
         let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
         let startBMI = KetoPlan.bmi(weight: weight, heightCm: height)
         let lowBMI = startBMI < 18.5
 
-        // In Schwangerschaft und Stillzeit kein strenges Keto: mindestens Low-Carb.
+        // In Schwangerschaft und Stillzeit keine Keto-Stufe; die App zeigt dann gar keine Grenze (`limit`).
         if pregnant { style = .lowcarb }
 
         let activity: Double
@@ -111,11 +134,33 @@ struct KetoPlan: Codable, Equatable {
         let carbs = style.budget
         let fat = max(((kcal - protein * 4 - carbs * 4) / 9).rounded(), 40)
 
-        return KetoPlan(
+        var plan = KetoPlan(
             style: style, goal: goal, sex: sex, age: age, heightCm: height, weightKg: weight,
             netCarbBudget: carbs, proteinTarget: protein, fatTarget: fat, kcalTarget: kcal, startDate: now,
-            medsCaution: meds, pregnancyCaution: pregnant, edCaution: ed, lowBMI: lowBMI
+            medsCaution: meds, pregnancyCaution: pregnant, edCaution: ed, lowBMI: lowBMI,
+            sglt2: sglt2, kidney: kidney
         )
+        if let previous { plan.keepOwnValues(of: previous) }
+        return plan
+    }
+}
+
+extension KetoPlan {
+    /// Das eigene Budget gehört zur gewählten Stufe: Wer eine andere wählt, bekommt deren Wert.
+    mutating func keepOwnValues(of previous: KetoPlan) {
+        startDate = previous.startDate
+        if previous.ownBudget == true, previous.style == style, !pregnancyCaution {
+            netCarbBudget = previous.netCarbBudget
+            ownBudget = true
+        }
+        if previous.ownProtein == true, !kidneyCaution {
+            proteinTarget = previous.proteinTarget
+            ownProtein = true
+        }
+        if previous.ownFat == true {
+            fatTarget = previous.fatTarget
+            ownFat = true
+        }
     }
 }
 
@@ -124,18 +169,40 @@ struct KetoPlan: Codable, Equatable {
 @Observable
 final class PlanStore {
     private static let key = "keto.plan"
+    private static let limitsKey = "keto.limits"
     var plan: KetoPlan? {
-        didSet { save() }
+        didSet {
+            save()
+            remember()
+        }
     }
+    /// Welche Grenze ab welchem Tag galt.
+    private(set) var limits = BudgetHistory()
 
     init() {
+        if let data = UserDefaults.standard.data(forKey: Self.limitsKey) {
+            limits = (try? JSONDecoder().decode(BudgetHistory.self, from: data)) ?? BudgetHistory()
+        }
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             plan = try? JSONDecoder().decode(KetoPlan.self, from: data)
         }
+        if limits.entries.isEmpty { remember() }
     }
 
-    /// Tagesbudget Netto-Kohlenhydrate (ohne Plan 30 g).
-    var budget: Double { plan?.netCarbBudget ?? 30 }
+    /// Tagesgrenze Netto-Kohlenhydrate (ohne Plan 30 g); `nil` = Tagebuch ohne Grenze.
+    var limit: Double? { plan == nil ? 30 : plan?.limit }
+    var allowsLess: Bool { plan?.allowsLess ?? true }
+    var showsRewards: Bool { plan?.showsRewards ?? true }
+
+    private func remember() {
+        guard plan != nil else {
+            limits = BudgetHistory()
+            UserDefaults.standard.removeObject(forKey: Self.limitsKey)
+            return
+        }
+        limits.set(limit, from: DayKey.key(.now))
+        if let data = try? JSONEncoder().encode(limits) { UserDefaults.standard.set(data, forKey: Self.limitsKey) }
+    }
 
     private func save() {
         if let plan, let data = try? JSONEncoder().encode(plan) {

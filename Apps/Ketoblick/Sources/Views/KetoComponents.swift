@@ -45,14 +45,20 @@ struct HelpSheet: View {
     }
 }
 
-/// Alle Hinweise aus dem Plan (Medikamente, Schwangerschaft, Essstörung, niedriger BMI).
+/// Alle Hinweise aus dem Plan (Medikamente, SGLT2-Hemmer, Nieren, Schwangerschaft, Essstörung, niedriger BMI).
 struct PlanCautions: View {
     let plan: KetoPlan
 
     var body: some View {
         VStack(spacing: 10) {
+            if plan.sglt2Caution {
+                CareCard(title: T("care.sglt2.title"), text: T("care.sglt2"))
+            }
             if plan.medsCaution {
                 CareCard(title: T("care.meds.title"), text: T("care.meds"))
+            }
+            if plan.kidneyCaution {
+                CareCard(title: T("care.kidney.title"), text: T("care.kidney"))
             }
             if plan.pregnancyCaution {
                 CareCard(title: T("care.pregnant.title"), text: T("care.pregnant"))
@@ -112,13 +118,14 @@ struct MealRow: View {
     /// Herkunft der Werte unter dem Namen. Auf „Heute“ genügt die Uhrzeit; „≈“ am Wert zeigt die Schätzung.
     var showsSource = true
     let onEdit: () -> Void
+    @State private var saveFailed = false
 
     var body: some View {
         Button(action: onEdit) {
             HStack(spacing: 12) {
                 if showsSource, !typeSize.isAccessibilitySize { compartment }
                 ValueRow(meal.name, detail: detail(withSource: showsSource)) {
-                    Text(meal.isEstimate ? T("unit.g.approx", meal.netCarbs.whole) : T("unit.g", meal.netCarbs.whole))
+                    Text(meal.netText)
                         .font(.body.monospacedDigit())
                         .foregroundStyle(Tone.text)
                 }
@@ -138,6 +145,7 @@ struct MealRow: View {
             Button(action: onEdit) { Label(T("meal.edit"), systemImage: "pencil") }
             Button(role: .destructive, action: delete) { Label(T("common.delete"), systemImage: "trash") }
         }
+        .saveFailedAlert($saveFailed)
     }
 
     /// Im Tagebuch steht vor dem Namen das Fach aus der Dose; auf „Heute“ liegt es schon groß darüber.
@@ -160,7 +168,7 @@ struct MealRow: View {
     private func detail(withSource: Bool) -> String {
         var parts = [meal.date.formatted(date: .omitted, time: .shortened)]
         if withSource { parts.append(source) }
-        if meal.carbsSaved >= 0.5 { parts.append(T("row.saved", meal.carbsSaved.whole)) }
+        if meal.carbsSaved >= 0.5, planStore.showsRewards { parts.append(T("row.saved", meal.carbsSaved.whole)) }
         return parts.joined(separator: ", ")
     }
 
@@ -174,14 +182,13 @@ struct MealRow: View {
 
     private var spoken: String {
         let range = meal.netRange
-        let value = meal.isEstimate ? T("row.range.a11y", range.low.whole, range.high.whole) : T("unit.net", meal.netCarbs.whole)
+        let value = meal.isEstimate ? T("row.range.a11y", range.low.whole, range.high.whole) : T("unit.net", meal.netCarbs.fine)
         return [meal.name, detail(withSource: true), value].joined(separator: ", ")
     }
 
     private func repeatMeal() {
         context.insert(meal.repeated())
-        finish()
-        Haptics.success()
+        if finish() { Haptics.success() }
     }
 
     private func delete() {
@@ -189,9 +196,14 @@ struct MealRow: View {
         finish()
     }
 
-    private func finish() {
-        try? context.save()
-        Achievements.evaluate(context: context, badges: badges, budget: planStore.budget)
+    @discardableResult
+    private func finish() -> Bool {
+        guard context.commit() else {
+            saveFailed = true
+            return false
+        }
+        Achievements.evaluate(context: context, badges: badges, planStore: planStore)
+        return true
     }
 }
 
@@ -215,16 +227,28 @@ struct MealList: View {
 
 /// „Ohne Foto“: erst die Wahl, dann Beschreiben (die KI schätzt) oder selbst eintragen. Alles in einem Blatt.
 struct NoPhotoSheet: View {
-    private enum Step { case choose, describe, manual }
+    enum Step { case choose, describe, manual }
 
     @Environment(\.dismiss) private var dismiss
+    /// Der letzte Satz, wenn er geändert werden soll, und warum es nicht ging.
+    let draft: String
+    let problem: String?
+    let canDescribe: Bool
     let onAnalyze: (String) -> Void
-    @State private var step = Step.choose
+    @State private var step: Step
+
+    init(step: Step = .choose, draft: String = "", problem: String? = nil, canDescribe: Bool = true, onAnalyze: @escaping (String) -> Void) {
+        self.draft = draft
+        self.problem = problem
+        self.canDescribe = canDescribe
+        self.onAnalyze = onAnalyze
+        _step = State(initialValue: step)
+    }
 
     var body: some View {
         switch step {
         case .choose: choose
-        case .describe: DescribeMealSheet(onAnalyze: onAnalyze)
+        case .describe: DescribeMealSheet(text: draft, problem: problem, isAvailable: canDescribe, onAnalyze: onAnalyze)
         case .manual: ManualAddSheet()
         }
     }
@@ -278,20 +302,26 @@ struct ManualAddSheet: View {
     var editing: KetoMeal? = nil
 
     @State private var name = ""
-    @State private var netCarbs: Double = 5
-    @State private var protein: Double = 0
-    @State private var fat: Double = 0
+    @State private var net = ""
+    @State private var protein = ""
+    @State private var fat = ""
+    /// Texte beim Öffnen: Nur was der Nutzer ändert, wird geändert.
+    @State private var original = (net: "", protein: "", fat: "")
     @State private var date = Date.now
     @State private var loaded = false
+    @State private var saveFailed = false
 
-    // Vom Etikett: Kohlenhydrate und Ballaststoffe einer Portion, daraus rechnet die App netto.
+    // Vom Etikett: gedruckte Werte, daraus rechnet die App netto für die gegessene Menge.
     @State private var usesLabel = false
-    @State private var labelKind = LabelCarbs.Kind.usual(region: AppLanguage.region)
-    @State private var labelCarbs: Double = 0
-    @State private var labelFiber: Double = 0
+    @State private var label = LabelEntry(region: AppLanguage.region)
 
-    private var labelNet: Double { LabelCarbs.net(carbs: labelCarbs, fiber: labelFiber, kind: labelKind) }
-    private var finalNet: Double { usesLabel ? labelNet : netCarbs }
+    private var finalNet: Double? { usesLabel ? label.net : GramText.parse(net) }
+    /// Eiweiß und Fett stehen auf derselben Spalte des Etiketts wie die Kohlenhydrate.
+    private var factor: Double { usesLabel ? label.factor ?? 1 : 1 }
+    private var canSave: Bool {
+        !name.trimmingCharacters(in: .whitespaces).isEmpty && finalNet != nil
+            && [protein, fat].allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty || GramText.parse($0) != nil }
+    }
 
     var body: some View {
         NavigationStack {
@@ -304,85 +334,128 @@ struct ManualAddSheet: View {
                     Text(T("manual.footer"))
                 }
                 carbSection
-                Section(T("manual.values")) {
-                    gramStepper(T("macro.protein"), value: $protein)
-                    gramStepper(T("macro.fat"), value: $fat)
+                Section(usesLabel && label.basis == .per100 ? T("manual.values.per100") : T("manual.values")) {
+                    gramField(T("macro.protein"), text: $protein)
+                    gramField(T("macro.fat"), text: $fat)
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(editing == nil ? T("manual.title") : T("manual.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: load)
+            .saveFailedAlert($saveFailed)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) { save() }
-                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button(T("common.save")) { save() }.disabled(!canSave)
                 }
             }
         }
         .presentationDetents([.medium, .large])
     }
 
-    private var earliest: Date { Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .distantPast }
+    private var earliest: Date {
+        let start = Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .distantPast
+        // Ein älterer Eintrag behält beim Bearbeiten seinen Tag.
+        return min(start, editing?.date ?? start)
+    }
 
     private var carbSection: some View {
         Section {
-            if !usesLabel {
-                gramStepper(T("macro.netCarbs"), value: $netCarbs)
-            }
+            if !usesLabel { gramField(T("macro.netCarbs"), text: $net) }
             Toggle(T("manual.label"), isOn: $usesLabel)
             if usesLabel {
-                Picker(T("manual.label.kind"), selection: $labelKind) {
+                Picker(T("manual.label.kind"), selection: $label.kind) {
                     Text(T("manual.label.eu")).tag(LabelCarbs.Kind.available)
                     Text(T("manual.label.us")).tag(LabelCarbs.Kind.total)
                 }
-                gramStepper(T("manual.label.carbs"), value: $labelCarbs)
-                gramStepper(T("macro.fiber"), value: $labelFiber)
-                LabeledContent(T("macro.netCarbs"), value: T("unit.g", labelNet.whole))
+                Picker(T("manual.label.basis"), selection: $label.basis) {
+                    Text(T("manual.label.per100")).tag(LabelEntry.Basis.per100)
+                    Text(T("manual.label.perPortion")).tag(LabelEntry.Basis.perPortion)
+                }
+                if label.basis == .per100 { gramField(T("manual.label.eaten"), text: $label.grams) }
+                gramField(T("manual.label.carbs"), text: $label.carbs)
+                gramField(T("macro.fiber"), text: $label.fiber)
+                gramField(T("manual.label.polyols"), text: $label.sugarAlcohols)
+                if (GramText.parse(label.sugarAlcohols) ?? 0) > 0 {
+                    Picker(T("manual.label.polyol.kind"), selection: $label.sugarAlcohol) {
+                        Text(T("manual.label.polyol.erythritol")).tag(LabelEntry.SugarAlcohol.erythritol)
+                        Text(T("manual.label.polyol.other")).tag(LabelEntry.SugarAlcohol.other)
+                    }
+                }
+                LabeledContent(T("macro.netCarbs"), value: label.net.map { T("unit.g", $0.fine) } ?? "–")
+                if let values = label.values, values.isReduced {
+                    Text(values.steps(name: nil)).font(.footnote).foregroundStyle(.secondary)
+                }
             }
         } footer: {
-            if usesLabel { Text(labelKind == .available ? T("manual.label.eu.d") : T("manual.label.us.d")) }
+            if usesLabel { Text(labelNote) }
         }
     }
 
-    private func gramStepper(_ title: String, value: Binding<Double>) -> some View {
-        Stepper(value: value, in: 0...200, step: 1) {
-            LabeledContent(title, value: T("unit.g", value.wrappedValue.whole))
+    private var labelNote: String {
+        let kind = label.kind == .available ? T("manual.label.eu.d") : T("manual.label.us.d")
+        return kind + " " + T("result.polyol.d")
+    }
+
+    private func gramField(_ title: String, text: Binding<String>) -> some View {
+        LabeledContent(title) {
+            HStack(spacing: 4) {
+                TextField("0", text: text)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .accessibilityLabel(title)
+                Text("g")
+            }
         }
     }
 
     private func load() {
-        guard !loaded, let editing else { return }
+        guard !loaded else { return }
         loaded = true
-        name = editing.name
-        netCarbs = editing.netCarbs.rounded()
-        protein = editing.protein.rounded()
-        fat = editing.fat.rounded()
-        date = editing.date
+        if let editing {
+            name = editing.name
+            date = editing.date
+            original = (GramText.text((editing.netCarbs * 10).rounded() / 10), GramText.text(editing.protein.rounded()),
+                        GramText.text(editing.fat.rounded()))
+            net = original.net
+            protein = original.protein
+            fat = original.fat
+        } else if ScreenshotSupport.showsManual {
+            name = T("demo.choc")
+            usesLabel = true
+            label.kind = .available
+            label.basis = .per100
+            label.grams = "50"
+            label.carbs = "52"
+            label.sugarAlcohols = "46"
+        }
     }
 
     private func save() {
-        let net = finalNet
-        let kcal = net * 4 + protein * 4 + fat * 9
+        guard let value = finalNet else { return }
         let trimmed = name.trimmingCharacters(in: .whitespaces)
+        func other(_ text: String) -> Double { (GramText.parse(text) ?? 0) * factor }
+        let fiber = usesLabel ? label.values?.fiber : nil
         if let editing {
             editing.name = trimmed
-            editing.date = date
-            if editing.netCarbs.rounded() != net || editing.protein.rounded() != protein || editing.fat.rounded() != fat {
-                editing.netCarbs = net
-                editing.protein = protein
-                editing.fat = fat
-                editing.kcal = kcal
-                editing.confidence = "manual"
-                if usesLabel { editing.fiber = labelFiber }
-            }
+            editing.move(to: date)
+            editing.change(net: usesLabel || net != original.net ? value : nil,
+                           protein: protein != original.protein ? other(protein) : nil,
+                           fat: fat != original.fat ? other(fat) : nil, fiber: fiber)
         } else {
-            let macros = KetoMacros(netCarbs: net, fiber: usesLabel ? labelFiber : 0, protein: protein, fat: fat, kcal: kcal)
+            let eatenProtein = other(protein)
+            let eatenFat = other(fat)
+            let macros = KetoMacros(netCarbs: value, fiber: fiber ?? 0, protein: eatenProtein, fat: eatenFat,
+                                    kcal: value * 4 + eatenProtein * 4 + eatenFat * 9)
             context.insert(KetoMeal(date: date, name: trimmed, macros: macros))
         }
-        try? context.save()
+        guard context.commit() else {
+            saveFailed = true
+            return
+        }
         Haptics.success()
-        Achievements.evaluate(context: context, badges: badges, budget: planStore.budget)
+        Achievements.evaluate(context: context, badges: badges, planStore: planStore)
         dismiss()
     }
 }
@@ -390,15 +463,29 @@ struct ManualAddSheet: View {
 /// Für Essen ohne Foto (schon gegessen, im Restaurant): ein Satz, die KI schätzt daraus.
 struct DescribeMealSheet: View {
     @Environment(\.dismiss) private var dismiss
+    let problem: String?
+    let isAvailable: Bool
     let onAnalyze: (String) -> Void
-    @State private var text = ""
+    @State private var text: String
     @FocusState private var focused: Bool
+
+    init(text: String = "", problem: String? = nil, isAvailable: Bool = true, onAnalyze: @escaping (String) -> Void) {
+        self.problem = problem
+        self.isAvailable = isAvailable
+        self.onAnalyze = onAnalyze
+        _text = State(initialValue: text)
+    }
 
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         NavigationStack {
             Form {
+                if !isAvailable {
+                    Section { Text(T("off.body")) } header: { Text(T("off.title")) }
+                } else if let problem {
+                    Section { Text(problem) }
+                }
                 Section {
                     TextField(T("describe.placeholder"), text: $text, axis: .vertical)
                         .lineLimit(2...5)
@@ -413,10 +500,10 @@ struct DescribeMealSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("describe.go")) { onAnalyze(trimmed) }
-                        .disabled(trimmed.count < 3)
+                        .disabled(trimmed.count < 3 || !isAvailable)
                 }
             }
-            .onAppear { focused = true }
+            .onAppear { focused = isAvailable }
         }
         .presentationDetents([.medium, .large])
     }

@@ -15,13 +15,16 @@ struct KetoPlanView: View {
         let plan = self.plan
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                PageTitle(T("plan.title"))
+                PageTitle(plan.limit == nil ? T("plan.title.diary") : T("plan.title"))
                 box(plan)
                 if plan.hasCaution { PlanCautions(plan: plan) }
                 if isLarge { button }
-                levels(plan)
-                targets(plan)
-                firstDays
+                if plan.limit != nil {
+                    levels(plan)
+                    targets(plan)
+                }
+                // „Müdigkeit und Kopfweh sind häufig“ wäre bei einem Schutz-Hinweis gefährlich.
+                if !plan.hasCaution { firstDays }
                 MedicalDisclaimer(text: T("disclaimer"))
             }
             .padding(.horizontal, Metric.margin)
@@ -40,11 +43,15 @@ struct KetoPlanView: View {
         VStack(alignment: .leading, spacing: 20) {
             LunchBox(tiles: [], budget: plan.netCarbBudget) { _, _ in EmptyView() } free: { _ in
                 VStack(spacing: 2) {
-                    Text(plan.netCarbBudget.whole)
-                        .font(.system(size: 112, weight: .light))
-                        .tracking(-3)
-                        .monospacedDigit()
-                    Text(T("box.perDay")).font(.body)
+                    if let limit = plan.limit {
+                        Text(limit.whole)
+                            .font(.system(size: 112, weight: .light))
+                            .tracking(-3)
+                            .monospacedDigit()
+                        Text(T("box.perDay")).font(.body)
+                    } else {
+                        Text(T("box.noLimit")).font(.title2)
+                    }
                 }
                 .foregroundStyle(Tone.text)
                 .lineLimit(1)
@@ -54,9 +61,9 @@ struct KetoPlanView: View {
             .frame(height: isLarge ? 190 : 250)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(plan.netCarbBudget.whole + " " + T("box.perDay"))
+            .accessibilityLabel(plan.limit.map { $0.whole + " " + T("box.perDay") } ?? T("box.noLimit"))
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("plan.style.\(plan.style.rawValue)")).font(.body.weight(.semibold))
+                if plan.limit != nil { Text(T("plan.style.\(plan.style.rawValue)")).font(.body.weight(.semibold)) }
                 Text(T("plan.budget.sub")).foregroundStyle(Tone.mute)
             }
             .font(.body)
@@ -91,14 +98,16 @@ struct KetoPlanView: View {
     private func targets(_ plan: KetoPlan) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("plan.targets.title")).padding(.bottom, 4)
-            line(T("macro.protein"), T("unit.g.approx", Self.rounded(plan.proteinTarget, to: 5).whole))
-            Hairline()
+            if let protein = plan.shownProtein {
+                line(T("macro.protein"), T("unit.g.approx", Self.rounded(protein, to: 5).whole))
+                Hairline()
+            }
             line(T("macro.fat"), T("unit.g.approx", Self.rounded(plan.fatTarget, to: 10).whole))
             if plan.showsCalories {
                 Hairline()
                 line(T("macro.kcal"), "≈ " + Self.rounded(plan.kcalTarget, to: 50).whole)
             }
-            Text(T("plan.targets.source", plan.hasDeficit && plan.showsCalories ? T("plan.targets.deficit") : ""))
+            Text(T(plan.shownProtein == nil ? "plan.targets.source.kidney" : "plan.targets.source", plan.hasDeficit && plan.showsCalories ? T("plan.targets.deficit") : ""))
                 .font(.footnote)
                 .foregroundStyle(Tone.mute)
                 .fixedSize(horizontal: false, vertical: true)

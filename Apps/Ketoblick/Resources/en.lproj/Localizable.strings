@@ -13,7 +13,7 @@
 "scan.title" = "Check a meal";
 "scan.tip.1" = "Shoot from slightly above so the whole plate is visible.";
 "scan.tip.2" = "Include sauces, dressing and drinks: carbs often hide there.";
-"scan.tip.3" = "For packaged food, feel free to photograph the nutrition label.";
+"scan.tip.3" = "For packaged food, photograph the nutrition label close up and in focus.";
 "scan.step.1" = "Recognising ingredients …";
 "scan.step.2" = "Estimating portions …";
 "scan.step.3" = "Calculating net carbs …";
@@ -100,8 +100,8 @@
 "care.help" = "See where to get help";
 "care.meds.title" = "Talk to your doctor first";
 "care.meds" = "With medication for diabetes or high blood pressure, eating fewer carbs can lead to low blood sugar or low blood pressure. Please discuss keto with your doctor first. Ketoblick gives no advice on medication.";
-"care.pregnant.title" = "No strict keto while pregnant or breastfeeding";
-"care.pregnant" = "That's why we set your budget to low carb with 100 g. Please talk to your midwife or doctor before changing your diet.";
+"care.pregnant.title" = "No keto right now, diary only";
+"care.pregnant" = "While you are pregnant or breastfeeding, your body needs carbs. In rare cases, eating very few of them during this time, especially while breastfeeding, can lead to a dangerous build-up of acid in the blood. That is why Ketoblick sets no limit and suggests no swaps. Please talk to your doctor or midwife about how much is right for you.";
 "care.ed.title" = "Take good care of yourself";
 "care.ed" = "We don't show calories and don't plan a deficit. If counting feels stressful, take a break. Here you'll find people who will listen.";
 "care.lowbmi" = "Your weight is on the low side, so we don't plan a calorie deficit. Please talk to your doctor before starting a diet.";
@@ -128,7 +128,7 @@
 "plan.style.moderate" = "Gentle keto";
 "plan.style.lowcarb" = "Low carb";
 "plan.first.title" = "Your first days";
-"plan.first.1" = "Days 1 to 3: drink plenty. Tiredness or headaches at the start are common; if you take blood pressure or water pills, check salt and the switch with your doctor first.";
+"plan.first.1" = "Days 1 to 3: drink plenty. Tiredness or headaches at the start are common. If you feel sick, vomit or breathe fast, get medical help.";
 "plan.first.2" = "From day 4: above-ground vegetables, eggs, fish, meat and good fats as your base.";
 "plan.first.3" = "From week 2: swap ideas become a habit. Watch out for sauces and drinks.";
 "plan.start" = "Let's go";
@@ -176,7 +176,7 @@
 
 /* Profile */
 "profile.budget" = "Net carbs per day";
-"profile.budget.pregnant" = "While pregnant or breastfeeding, the budget stays at 100 g or more.";
+"profile.budget.pregnant" = "There is no limit while you are pregnant or breastfeeding. Please ask your doctor or midwife any questions about your diet.";
 "profile.style" = "Style";
 "profile.redo" = "Retake the questionnaire";
 "profile.reminders" = "Reminders";
@@ -185,7 +185,7 @@
 "profile.reminders.footer" = "Reminders run only on your iPhone.";
 "profile.help" = "Help with eating disorders";
 "profile.help.footer" = "Free support, anonymous and confidential.";
-"rem.lunch" = "Before you eat: take a quick photo and see whether it fits your budget.";
+"rem.lunch" = "Before you eat: take a quick photo and see what’s in it.";
 "rem.dinner" = "How is your day looking? Photograph your dinner.";
 
 /* Runde 1: Spanne, Korrektur, nochmal eintragen */
@@ -207,7 +207,7 @@
 /* Describe instead of photo */
 "describe.title" = "Describe a meal";
 "describe.placeholder" = "e.g. schnitzel with fries and salad";
-"describe.footer" = "One sentence is enough. The estimate is less precise than with a photo. Only this text, your keto style, your remaining budget and what you don't eat are sent.";
+"describe.footer" = "One sentence is enough. The estimate is less precise than with a photo. Sent are this text, your keto style, your remaining budget, what you don’t eat, language, country and a random device ID.";
 "describe.go" = "Estimate";
 
 /* Portion */
@@ -264,7 +264,7 @@
 "welcome.body" = "Your box holds one day of carbs. Food with few carbs takes little room. A photo before you eat shows whether it fits.";
 "welcome.sample" = "Sample day with 30 g net";
 "welcome.next" = "Continue";
-"welcome.privacy" = "Your photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only your keto style, remaining budget and foods you avoid are sent along.";
+"welcome.privacy" = "Your photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Sent along: your keto style, remaining budget, foods you avoid, anything you type in, language, country and a random device ID.";
 "welcome.tofu" = "Halloumi";
 "welcome.salad" = "Salad";
 "welcome.chicken" = "Chicken";
@@ -283,7 +283,7 @@
 "manual.label.kind" = "Label";
 "manual.label.eu" = "Europe";
 "manual.label.us" = "US, Canada";
-"manual.label.carbs" = "Carbs per serving";
+"manual.label.carbs" = "Carbs";
 "manual.label.eu.d" = "European labels already list carbs without fibre. Nothing is subtracted.";
 "manual.label.us.d" = "In the US and Canada, “Total Carbohydrate” includes fibre. It is subtracted.";
 "row.photo" = "estimated from photo";
@@ -337,8 +337,7 @@
 "step.half.maybe" = "Half the portion probably fits";
 "step.half.do" = "Half portion";
 "step.less" = "About %@ g less.";
-"step.over" = "There is no room for this today";
-"step.over.d" = "Choose the smallest portion or save it for tomorrow.";
+"step.over.d" = "More than planned. You can log it as it is.";
 "portion.half" = "Half";
 "portion.oneHalf" = "One and a half";
 
@@ -380,7 +379,7 @@
 "journey.m14" = "14 days within budget";
 "journey.m30" = "30 days within budget";
 "journey.badges.count" = "%d of %d";
-"tip.start" = "Drink enough and add a little more salt, for example with a cup of broth. Headaches or tiredness at first are common and usually pass. If you take blood pressure or water pills, check salt with your doctor first.";
+"tip.start" = "Drink enough and add a little more salt, for example with a cup of broth. Headaches or tiredness at first are common and usually pass. If you feel sick, vomit or breathe fast, get medical help.";
 
 /* Bezahlseite */
 "paywall.title" = "Know before you eat";
@@ -429,7 +428,7 @@
 "badge.green_30" = "30 days";
 
 /* Erinnerungen und Hinweise */
-"rem.week" = "Your week is ready: see how many days fit.";
+"rem.week" = "Your week is ready: take a look at what you ate.";
 "today.measureHint" = "The box only shows your carb budget and estimated values. It says nothing about your body.";
 "today.again" = "Log again";
 "today.meals" = "Eaten";
@@ -447,3 +446,58 @@
 "seed.part.greens" = "Cucumber and salad";
 "seed.part.tomato" = "Tomatoes";
 "seed.part.chickpeas" = "Chickpeas";
+
+/* Nachprüfung 28.12.: Klärung, Schutz, Etikett von Hand */
+"q.sglt2.title" = "Do you take a medicine whose active ingredient ends in “-gliflozin”?";
+"q.sglt2.sub" = "For example dapagliflozin, empagliflozin or canagliflozin (SGLT2 inhibitors). They are prescribed for diabetes, heart failure or kidney disease; any reason counts here. The name is on the pack.";
+"q.kidney.title" = "Do you have kidney disease?";
+"q.kidney.sub" = "If so, we won’t show a guide value for protein. Your answer stays on your iPhone.";
+"q.avoid.vegetarian" = "Meat and fish (vegetarian)";
+"q.avoid.vegan" = "Anything from animals (vegan)";
+"q.avoid.gluten" = "Gluten";
+"care.sglt2.title" = "No keto without your doctor";
+"care.sglt2" = "With SGLT2 inhibitors (active ingredients ending in “-gliflozin”), keto can lead to a dangerous build-up of acid in the blood called ketoacidosis, even with normal blood sugar. Talk to your doctor before you eat fewer carbs, and don’t change the medicine yourself. Nausea, vomiting, stomach pain, fast deep breathing, extreme tiredness or confusion are an emergency: call emergency services right away and name the medicine.";
+"care.kidney.title" = "Check protein with your doctor";
+"care.kidney" = "With kidney disease, a lot of protein can be harmful. That is why we don’t show a guide value for it. Please discuss keto and your protein intake with your doctor first.";
+"plan.title.diary" = "Your diary";
+"plan.targets.source.kidney" = "Rounded. There is no guide value for protein; please ask your doctor. Calories: Mifflin-St Jeor formula with your activity%@. You can change budget and fat under “Me”.";
+"box.noLimit" = "no daily limit";
+"box.diary" = "Eaten today";
+"month.logged" = "logged";
+"off.title" = "Not available right now";
+"off.body" = "Analysis is not available right now. Nothing was sent and nothing was counted. You can enter the meal yourself.";
+"save.failed.title" = "Not saved";
+"save.failed" = "That didn’t work and nothing was changed. Check whether your iPhone has free space and try again.";
+"describe.again" = "Describe again";
+"result.open" = "Not clear yet";
+"result.open.sub" = "This one question settles whether it fits.";
+"result.open.sub.diary" = "This one question settles the value.";
+"result.diary" = "What’s in it";
+"result.unreadable.title" = "Label not readable";
+"result.unreadable.body" = "We won’t guess a number here. Photograph the nutrition label close up, straight on and without glare.";
+"result.item.unreadable" = "not readable";
+"result.polyol.d" = "We subtract erythritol completely. All other sugar alcohols such as maltitol count half, because they can raise blood sugar.";
+"result.source.mixed.d" = "Partly read from the label, partly estimated by the AI, hence a range. Net = carbs minus fibre. Your iPhone works out whether it fits.";
+"open.label" = "The label of “%@” is not readable. Can you photograph it again?";
+"open.label.retake" = "Photograph label again";
+"open.label.without" = "Continue without “%@”";
+"open.number" = "Does the label really say %@ g of carbs per 100 g?";
+"open.number.us" = "According to the label, is it really %@ g of carbs in %@ g?";
+"open.dish" = "Is it really “%@”, with about %@ g net?";
+"open.grams" = "How many grams of “%@” will you eat? The amount is only assumed.";
+"open.grams.do" = "Use this amount";
+"open.yes" = "Yes, that’s right";
+"label.erythritol" = "erythritol";
+"label.polyols" = "other sugar alcohols";
+"label.allulose" = "allulose";
+"manual.label.basis" = "Values";
+"manual.label.per100" = "per 100 g";
+"manual.label.perPortion" = "per serving";
+"manual.label.eaten" = "Amount eaten";
+"manual.label.polyols" = "of which sugar alcohols";
+"manual.label.polyol.kind" = "Which?";
+"manual.label.polyol.erythritol" = "only erythritol";
+"manual.label.polyol.other" = "other or mixed";
+"manual.values.per100" = "Other values per 100 g";
+"demo.choc" = "No added sugar chocolate";
+"demo.maltitol" = "maltitol";

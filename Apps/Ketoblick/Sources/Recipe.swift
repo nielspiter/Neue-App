@@ -63,7 +63,8 @@ enum Recipe {
         symbol: "camera"
     )
 
-    static func scanConfig(remainingNetCarbs: Double, plan: KetoPlan?, mealText: String? = nil) -> ScanFlowConfig {
+    static func scanConfig(remainingNetCarbs: Double, plan: KetoPlan?, mealText: String? = nil,
+                           onStart: @escaping () -> Void = {}) -> ScanFlowConfig {
         ScanFlowConfig(
             title: mealText == nil ? T("scan.title") : T("describe.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -71,14 +72,19 @@ enum Recipe {
             descriptionPrompt: mealText == nil ? T("scan.describe") : nil,
             checksPhotoQuality: mealText == nil,
             context: {
-                var context = ["remaining_net_carbs": String(Int(max(remainingNetCarbs, 0).rounded()))]
-                switch plan?.style {
-                case .strict: context["style"] = "strict"
-                case .lowcarb: context["style"] = "lowcarb"
-                default: context["style"] = "keto"
+                onStart()
+                var context: [String: String] = [:]
+                // Ohne Grenze (Schwangerschaft, Stillzeit) gehen weder Rest noch Stil mit.
+                if plan == nil || plan?.limit != nil {
+                    context["remaining_net_carbs"] = String(Int(max(remainingNetCarbs, 0).rounded()))
+                    switch plan?.style {
+                    case .strict: context["style"] = "strict"
+                    case .lowcarb: context["style"] = "lowcarb"
+                    default: context["style"] = "keto"
+                    }
                 }
-                let avoid = OnboardingStore.load().list("avoid").filter { $0 != "none" }
-                if !avoid.isEmpty { context["avoid"] = avoid.joined(separator: ", ") }
+                let avoid = AvoidFilter.request(OnboardingStore.load().list("avoid"))
+                if !avoid.isEmpty { context["avoid"] = avoid }
                 if let mealText { context["meal_text"] = String(mealText.prefix(280)) }
                 return context
             }
@@ -97,6 +103,17 @@ enum Recipe {
         Badge(id: "week_full", title: T("badge.week_full"), detail: T("badge.week_full.d"), systemImage: "calendar.badge.checkmark")
     ]
 
+    private static func yesNoUnsure(_ id: String) -> OnboardingQuestion {
+        OnboardingQuestion(
+            id: id, title: T("q.\(id).title"), subtitle: T("q.\(id).sub"),
+            kind: .choice([
+                OnboardingOption("no", title: T("q.meds.no")),
+                OnboardingOption("yes", title: T("q.meds.yes")),
+                OnboardingOption("unsure", title: T("q.meds.unsure"))
+            ])
+        )
+    }
+
     /// Die ersten zwei Fragen, Größe der Dose (`style`) und Ziel (`goal`), stellt die App auf eigenen Seiten (`BoxSizeView`, `GoalView`).
     /// Sie stehen auch hier, damit der Balken durchzählt und „Zurück“ von der dritten Frage aus geht.
     static var questions: [OnboardingQuestion] {
@@ -113,14 +130,7 @@ enum Recipe {
             ),
             OnboardingQuestion(
                 id: "avoid", title: T("q.avoid.title"), subtitle: T("q.avoid.sub"),
-                kind: .multiChoice([
-                    OnboardingOption("none", title: T("q.avoid.none")),
-                    OnboardingOption("pork", title: T("q.avoid.pork")),
-                    OnboardingOption("dairy", title: T("q.avoid.dairy")),
-                    OnboardingOption("nuts", title: T("q.avoid.nuts")),
-                    OnboardingOption("fish", title: T("q.avoid.fish")),
-                    OnboardingOption("eggs", title: T("q.avoid.eggs"))
-                ])
+                kind: .multiChoice(AvoidFilter.options.map { OnboardingOption($0, title: T("q.avoid.\($0)")) })
             ),
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
@@ -159,6 +169,8 @@ enum Recipe {
                     OnboardingOption("unsure", title: T("q.meds.unsure"))
                 ])
             ),
+            yesNoUnsure("sglt2"),
+            yesNoUnsure("kidney"),
             OnboardingQuestion(
                 id: "pregnant", title: T("q.pregnant.title"),
                 kind: .choice([
