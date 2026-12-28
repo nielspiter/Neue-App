@@ -52,10 +52,10 @@ struct PlanCautions: View {
     var body: some View {
         VStack(spacing: 10) {
             if plan.sglt2Caution {
-                CareCard(title: T("care.sglt2.title"), text: T("care.sglt2"))
+                CareCard(title: T("care.sglt2.title"), text: T("care.sglt2") + " " + T("care.noPush"))
             }
             if plan.medsCaution {
-                CareCard(title: T("care.meds.title"), text: T("care.meds"))
+                CareCard(title: T("care.meds.title"), text: T("care.meds") + (plan.sglt2Caution ? "" : " " + T("care.noPush")))
             }
             if plan.kidneyCaution {
                 CareCard(title: T("care.kidney.title"), text: T("care.kidney"))
@@ -334,7 +334,7 @@ struct ManualAddSheet: View {
                     Text(T("manual.footer"))
                 }
                 carbSection
-                Section(usesLabel && label.basis == .per100 ? T("manual.values.per100") : T("manual.values")) {
+                Section(valuesTitle) {
                     gramField(T("macro.protein"), text: $protein)
                     gramField(T("macro.fat"), text: $fat)
                 }
@@ -352,6 +352,11 @@ struct ManualAddSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private var valuesTitle: String {
+        guard usesLabel else { return T("manual.values") }
+        return label.basis == .per100 ? T("manual.values.per100") : T("manual.values.perPortion")
     }
 
     private var earliest: Date {
@@ -373,7 +378,11 @@ struct ManualAddSheet: View {
                     Text(T("manual.label.per100")).tag(LabelEntry.Basis.per100)
                     Text(T("manual.label.perPortion")).tag(LabelEntry.Basis.perPortion)
                 }
-                if label.basis == .per100 { gramField(T("manual.label.eaten"), text: $label.grams) }
+                if label.basis == .per100 {
+                    gramField(T("manual.label.eaten"), text: $label.grams)
+                } else {
+                    gramField(T("manual.label.portions"), text: $label.portions, unit: "×")
+                }
                 gramField(T("manual.label.carbs"), text: $label.carbs)
                 gramField(T("macro.fiber"), text: $label.fiber)
                 gramField(T("manual.label.polyols"), text: $label.sugarAlcohols)
@@ -398,14 +407,14 @@ struct ManualAddSheet: View {
         return kind + " " + T("result.polyol.d")
     }
 
-    private func gramField(_ title: String, text: Binding<String>) -> some View {
+    private func gramField(_ title: String, text: Binding<String>, unit: String = "g") -> some View {
         LabeledContent(title) {
             HStack(spacing: 4) {
                 TextField("0", text: text)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .accessibilityLabel(title)
-                Text("g")
+                Text(unit)
             }
         }
     }

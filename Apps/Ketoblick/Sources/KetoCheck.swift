@@ -5,6 +5,7 @@ extension KetoAnalysis {
 
     /// Antwort der KI, auf dem iPhone nachgerechnet:
     /// - Was als „gelesen“ kommt, braucht einen gedruckten Wert und eine Menge, sonst gilt das Etikett als nicht lesbar.
+    /// - Widersprechen sich die gelesenen Werte (mehr Zuckeralkohole oder Ballaststoffe als Kohlenhydrate), gilt keiner von ihnen.
     /// - Der Netto-Wert folgt immer der Regel in `LabelValues`, auch wenn der Vermittler noch eine ältere Fassung hat.
     /// - Tausche mit etwas, das der Nutzer nicht isst, fallen weg.
     func checked(avoiding avoid: [String] = []) -> KetoAnalysis {
@@ -18,7 +19,13 @@ extension KetoAnalysis {
                 item.label = "unreadable"
                 return item
             }
-            if let values = item.labelValues(kind: kind) { item.netCarbs = values.net }
+            if let values = item.labelValues(kind: kind) {
+                guard values.isPlausible else {
+                    item.label = "conflict"
+                    return item
+                }
+                item.netCarbs = values.net
+            }
             return item
         }
         if !result.items.isEmpty { result.fromLabel = result.items.allSatisfy { $0.label == "read" } }
@@ -29,8 +36,14 @@ extension KetoAnalysis {
     /// Nur Packungen, und keine Zahl ist lesbar: kein Ergebnis, zählt nicht als Auswertung.
     var isUnreadable: Bool { isFood && !items.isEmpty && items.allSatisfy { $0.label == "unreadable" } }
 
+    /// Essen erkannt, aber kein einziger Bestandteil: keine Angabe, nicht 0 g.
+    var isEmpty: Bool { isFood && items.isEmpty }
+
+    /// Kein Bestandteil hat einen brauchbaren Wert, und mindestens ein Etikett widerspricht sich: „Bitte prüfen“.
+    var isContradictory: Bool { isFood && !items.isEmpty && !isUnreadable && items.allSatisfy(\.hasNoValue) }
+
     /// Es gibt etwas zu zeigen; nur dann zählt der Versuch als Auswertung.
-    var isUsable: Bool { isFood && !isUnreadable }
+    var isUsable: Bool { isFood && !items.allSatisfy(\.hasNoValue) }
 
     /// Dasselbe Lebensmittel in der Menge, die der Nutzer nennt; auch der Tausch dazu wird umgerechnet.
     func with(grams: Double, at index: Int) -> KetoAnalysis {
@@ -44,11 +57,26 @@ extension KetoAnalysis {
     }
 }
 
+extension KetoItem {
+    /// Etikett nicht lesbar oder in sich widersprüchlich: Es gibt keinen Wert, auch nicht 0.
+    var hasNoValue: Bool { label == "unreadable" || label == "conflict" }
+
+    /// „0 g“ gelesen, aber die Energie ist mit Eiweiß, Fett und Ballaststoffen nicht erklärt. Meist fehlt dann der Wert.
+    var isDoubtfulZero: Bool {
+        guard label == "read", (labelCarbs ?? 0) <= 0 else { return false }
+        return kcal - protein * 4 - fat * 9 - fiber * 2 > max(kcal * 0.2, 20)
+    }
+}
+
 /// Das Ergebnis einer Mahlzeit: was gerechnet ist, was noch offen ist und was daraus folgt. „Das passt rein“ gibt es nur,
 /// wenn Zahl, Menge und Nachfragen geklärt sind.
 struct KetoCheck {
     /// Was vor einem Urteil noch fehlt, in der Reihenfolge, in der gefragt wird.
     enum OpenPoint: Equatable {
+        /// Kein Bestandteil da oder alle abgewählt.
+        case nothing
+        /// Zwei gelesene Werte dieses Bestandteils widersprechen sich.
+        case conflict(Int)
         /// Etikett dieses Bestandteils nicht lesbar.
         case label(Int)
         /// Abgelesene Zahl unsicher.
@@ -109,7 +137,10 @@ struct KetoCheck {
 
     // MARK: Was ist offen?
 
-    private func isUnreadable(_ index: Int) -> Bool { analysis.items[index].label == "unreadable" }
+    private func hasNoValue(_ index: Int) -> Bool { analysis.items[index].hasNoValue }
+    private func isDoubtfulZero(_ index: Int) -> Bool {
+        analysis.items[index].isDoubtfulZero && !isSwapped(index) && !confirmedNumbers.contains(index)
+    }
     private func isRead(_ index: Int) -> Bool { analysis.items[index].label == "read" && !isSwapped(index) }
     private func isSwapped(_ index: Int) -> Bool {
         applied.contains { analysis.swaps.indices.contains($0) && analysis.itemIndex(for: analysis.swaps[$0]) == index }
@@ -123,11 +154,14 @@ struct KetoCheck {
     var asksHidden: Bool { !analysis.hiddenQuestion.isEmpty && !isAllRead && !isWholeSwap }
 
     var openPoint: OpenPoint? {
-        if let index = eaten.first(where: { isUnreadable($0) && !isSwapped($0) }) { return .label(index) }
+        if eaten.isEmpty { return .nothing }
+        if let index = eaten.first(where: { hasNoValue($0) && !isSwapped($0) }) {
+            return analysis.items[index].label == "conflict" ? .conflict(index) : .label(index)
+        }
+        if let index = eaten.first(where: isDoubtfulZero) { return .number(index) }
         let isSure = analysis.confidence == "high"
         if !isSure, let index = eaten.first(where: { isRead($0) && !confirmedNumbers.contains($0) }) { return .number(index) }
-        let hasGuess = analysis.items.isEmpty ? analysis.confidence == "low" || analysis.fromLabel
-            : analysis.confidence == "low" && eaten.contains { !isRead($0) && !isSwapped($0) }
+        let hasGuess = analysis.confidence == "low" && eaten.contains { !isRead($0) && !isSwapped($0) }
         if hasGuess, !confirmedDish { return .dish }
         if let index = openPortion { return .grams(index) }
         if asksHidden, extra == nil { return .hidden }
@@ -149,8 +183,8 @@ struct KetoCheck {
 
     // MARK: Rechnung
 
-    /// Ein nicht lesbares Etikett zählt nicht mit.
-    private var left: Set<Int> { excluded.union(analysis.items.indices.filter { isUnreadable($0) && !isSwapped($0) }) }
+    /// Ein nicht lesbares oder widersprüchliches Etikett zählt nicht mit.
+    private var left: Set<Int> { excluded.union(analysis.items.indices.filter { hasNoValue($0) && !isSwapped($0) }) }
 
     var total: KetoMacros {
         var sum = analysis.adjustedTotal(applying: applied, excluding: left, portion: portion)
@@ -167,7 +201,7 @@ struct KetoCheck {
     /// Sicherheit, mit der gerechnet und gespeichert wird. „label“ nur, wenn Zahl und Menge geklärt sind.
     var certainty: String {
         switch openPoint {
-        case .label, .number, .dish, .grams: return "low"
+        case .nothing, .conflict, .label, .number, .dish, .grams: return "low"
         case .hidden, nil: break
         }
         if isAllRead { return "label" }
@@ -222,10 +256,16 @@ struct KetoCheck {
         return next
     }
 
+    /// Es gibt noch gar keinen Wert, den die App zeigen könnte: nie „0 g“.
+    var hasNoTotal: Bool { openPoint != nil && !canLog && eatenItems.allSatisfy { $0.hasNoValue || $0.isDoubtfulZero } }
+
     /// Ohne lesbare Zahl gibt es nichts einzutragen.
     var canLog: Bool {
-        if case .label = openPoint { return false }
-        return true
+        switch openPoint {
+        case .nothing, .conflict, .label: return false
+        case .number(let index): return !isDoubtfulZero(index)
+        case .dish, .grams, .hidden, nil: return true
+        }
     }
 }
 
@@ -237,7 +277,8 @@ enum AvoidFilter {
 
     /// Wortteile in den acht Sprachen der App. Ein Leerzeichen vorn heißt „Wortanfang“, hinten „Wortende“; ohne gilt das Wort
     /// überall, denn deutsche und niederländische Zusammensetzungen tragen es hinten („Schafskäse“, „Walnuss“).
-    private static let pork = ["schwein", "speck", "schinken", "salami", "mettwurst", "bratwurst", "pork", "bacon", "ham ", "chorizo", "prosciutto",
+    private static let pork = ["serrano", "mortadella", "coppa", "iberico", "kassler", "carbonara", "salame", "salsiccia",
+                                "schwein", "speck", "schinken", "salami", "mettwurst", "bratwurst", "pork", "bacon", "ham ", "chorizo", "prosciutto",
                                "porc", "jambon", "lardon", "saucisson", "cerdo", "jamon", "tocino", "panceta", "maiale", "pancetta", "porco",
                                "presunto", "toucinho", "varken", "spek", "wieprz", "szynk", "boczek", "boczk", "kabanos", "guanciale", "speck"]
     private static let meat = pork + ["fleisch", "rind", "kalb", "lamm", "huhn", "huhner", "hahnchen", " pute", " ente ", "wurst", "hack", " steak",
@@ -248,7 +289,8 @@ enum AvoidFilter {
                                       "vaca", "frango", " peru ", "borrego", "salsicha", "vitela",
                                       "vlees", " rund", " kip ", "kipfilet", "kippen", "kalkoen", " eend ", "worst", "gehakt",
                                       " mies", " wolow", "cielec", "kurcz", "indyk", "kaczk", "kielbas", "jagnie", " drob"]
-    private static let fish = ["fisch", "lachs", "thunfisch", "hering", "forelle", "kabeljau", "garnele", "krabbe", "sardine", "makrele", "muschel",
+    private static let fish = ["calamar", "kalamar", "kalmar", "sushi", "sashimi", "tintenfisch", "squid", "octopus", "oktopus", "pulpo", "polpo", " polvo ", "poulpe", "inktvis", "osmiornic", "seppia", "surimi", "kaviar", "caviar", "hummer", "lobster", "scampi", "auster", "oyster", "sardelle", "matjes",
+                                "fisch", "lachs", "thunfisch", "hering", "forelle", "kabeljau", "garnele", "krabbe", "sardine", "makrele", "muschel",
                                "fish", "salmon", "tuna", " cod ", "trout", "shrimp", "prawn", "mackerel", "anchov", "seafood", "crab",
                                "poisson", "saumon", " thon ", "truite", "cabillaud", "crevette", "maquereau", "anchois",
                                "pescado", "salmon", "atun", "trucha", "bacalao", "gamba", "camaron", "anchoa", "marisco",
@@ -256,21 +298,25 @@ enum AvoidFilter {
                                "peixe", "salmao", " atum", "truta", "bacalhau", "camarao", "camaro", "sardinha",
                                " vis ", "zalm", "tonijn", "forel", "kabeljauw", "garnaal", "garnalen", "makreel",
                                " ryb", "losos", "tunczyk", "pstrag", "dorsz", "krewet", "makrel", "sledz"]
-    private static let dairy = ["milch", "kase", "joghurt", "sahne", "quark", "skyr", "butter", "mozzarella", "feta", "halloumi", "parmesan",
+    private static let dairy = ["tzatziki", "zaziki", "tsatsiki", "emmental", " brie ", "raclette", "gruyer", "gorgonzola", "roquefort", "manchego", "edamer", "provolone", "bechamel", "ayran",
+                                "milch", "kase", "joghurt", "sahne", "quark", "skyr", "butter", "mozzarella", "feta", "halloumi", "parmesan",
                                 "ricotta", "mascarpone", "frischkas", "schmand", "creme fraiche", "gouda", "cheddar", "camembert", "burrata",
                                 "milk", "cheese", "yogurt", "yoghurt", "cream", "whey", "kefir", "ghee",
                                 "lait ", "fromage", "yaourt", "creme", "beurre", "leche", "queso", "yogur", " nata ", "mantequilla", "requeson",
                                 "latte", "formaggio", "panna", "burro", "pecorino", "grana", "leite", "queijo", "iogurte", "natas", "manteiga",
                                 "requeijao", "melk", "kaas", " room ", "slagroom", "boter", "kwark", "mlek", "mlecz", " ser ", " sera ", " serem ",
                                 " serek", " serk", "jogurt", "smietan", "masl", "twarog"]
-    private static let eggs = [" ei ", "eier", "ruhrei", "spiegelei", "omelett", "mayo", "egg ", "eggs ", "omelet", "frittata", "oeuf", "huevo",
+    private static let eggs = ["carbonara", "hollandaise", "aioli", "meringue", "baiser", "quiche",
+                                " ei ", "eier", "ruhrei", "spiegelei", "omelett", "mayo", "egg ", "eggs ", "omelet", "frittata", "oeuf", "huevo",
                                "tortilla de huevo", "uovo", "uova", " ovo ", " ovos ", "eieren", "eitje", " jaj", "omlet", "shakshuka"]
-    private static let nuts = ["nuss", "nusse", "mandel", "cashew", "pistazie", "pekan", "macadamia", "marzipan", "nougat", "nut ", "nuts ", "almond",
+    private static let nuts = ["satay", " sate ", "satesaus", "satesosse", "nutella", "frangipane",
+                                "nuss", "nusse", "mandel", "cashew", "pistazie", "pekan", "macadamia", "marzipan", "nougat", "nut ", "nuts ", "almond",
                                "walnut", "hazelnut", "peanut", "pecan", "pistachio", "noix", "noisette", "amande", "cacahuet", "pistache",
                                "nuez", "nueces", "almendra", "avellana", "anacardo", "pistacho", " noce ", " noci", "nocciol", "mandorl",
                                "arachid", "pistacchi", "anacard", " noz ", " nozes", "amendoa", "avela", "amendoim", "pistacio", " caju ",
                                "noot", "noten", "amandel", "pinda", "orzech", "orzesz", "migdal", "nerkowc", "pistacj", "pesto"]
-    private static let gluten = ["weizen", "dinkel", "roggen", "gerste", "brot", "nudel", "pasta", "seitan", "couscous", "bulgur", "panier",
+    private static let gluten = ["toast", "baguette", "bagietk", "pizza", "croissant", "ciabatta", "focaccia", "brioche", "spaghett", "lasagn", "penne ", "ramen", "udon", "gnocchi", "bagel", " pita ", "naan", "flammkuchen", "quiche",
+                                "weizen", "dinkel", "roggen", "gerste", "brot", "nudel", "pasta", "seitan", "couscous", "bulgur", "panier",
                                  "wheat", "spelt", " rye ", "barley", "bread", "noodle", "tortilla", "wrap ", "cracker",
                                  " ble ", "epeautre", "seigle", " orge ", " pain ", "pates", "trigo", "espelta", "centeno", "cebada", " pan ",
                                  "frumento", "farro", "segale", "orzo", " pane ", "centeio", "cevada", " pao ", " massa ",
@@ -280,10 +326,11 @@ enum AvoidFilter {
                                    "noce moscata", "noce di cocco", "nuez moscada", "kokosnoot", "nootmuskaat", "eisberg", "glutenfrei",
                                    "gluten free", "sans gluten", "sin gluten", "senza glutine", "sem gluten", "glutenvrij", "bezgluten",
                                    "salatwrap", "lettuce wrap", "salat wrap",
+                                   "austernpilz", "austernseitling", "oyster mushroom",
                                    "blumenkohlsteak", "blumenkohl steak", "cauliflower steak"]
     /// „Zucchininudeln“ sind keine Nudeln.
     private static let vegetableNoodles = ["zucchini", "zucchine", "courgette", "calabacin", "abobrinha", "curgete", "cukini", "konjak", "konjac", "shirataki"]
-    private static let noodles = ["nudel", "pasta", "noodle", "pates", "makaron", "massa"]
+    private static let noodles = ["spaghett", "lasagn", "penne", "ramen", "udon", "nudel", "pasta", "noodle", "pates", "makaron", "massa"]
 
     private static func words(_ option: String) -> [String] {
         switch option {

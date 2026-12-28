@@ -146,7 +146,7 @@ enum DemoResult {
         return url.flatMap { try? Data(contentsOf: $0) }
     }
 
-    /// `-shotResult question|label|grams|unreadable`: andere Beispiele als das Gericht mit Tausch.
+    /// `-shotResult question|label|grams|unreadable|conflict`: andere Beispiele als das Gericht mit Tausch.
     static func data() -> Data? {
         guard let kind = UserDefaults.standard.string(forKey: "shotResult"), let data = sample(),
               var json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
@@ -160,7 +160,8 @@ enum DemoResult {
             json["hidden_question"] = ""
             item["label"] = kind == "unreadable" ? "unreadable" : "read"
             item["portion_from"] = kind == "grams" ? "guess" : "package"
-            item["label_carbs_g"] = 26
+            // „conflict“: 2,6 statt 26 g gelesen.
+            item["label_carbs_g"] = kind == "conflict" ? 1.3 : 26
             item["label_sugar_alcohols_g"] = 23
             item["sugar_alcohol_name"] = T("demo.maltitol")
             item["grams"] = 50

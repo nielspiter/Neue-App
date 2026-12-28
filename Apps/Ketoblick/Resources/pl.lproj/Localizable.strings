@@ -501,3 +501,13 @@
 "manual.values.per100" = "Inne wartości na 100 g";
 "demo.choc" = "Czekolada bez dodatku cukru";
 "demo.maltitol" = "maltitol";
+"open.conflict" = "Na etykiecie „%@” dwie wartości do siebie nie pasują: na %@ g jest %@ g węglowodanów, ale %@.";
+"open.nothing" = "Nie wybrano żadnego składnika. Dlatego nie ma wartości.";
+"result.check" = "Sprawdź to";
+"result.item.check" = "do sprawdzenia";
+"result.empty.title" = "Brak wartości";
+"result.empty.body" = "Rozpoznaliśmy jedzenie, ale żadnego składnika z wartościami. Zrób zdjęcie z bliska albo wpisz je samodzielnie.";
+"label.polyols.all" = "Poliole";
+"manual.label.portions" = "Liczba porcji";
+"manual.values.perPortion" = "Inne wartości na porcję";
+"care.noPush" = "Dlatego nie liczymy deficytu kalorii i nie pokazujemy serii ani odznak.";

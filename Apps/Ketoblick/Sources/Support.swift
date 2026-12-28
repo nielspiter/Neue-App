@@ -16,6 +16,12 @@ enum Availability {
 }
 
 extension LabelValues {
+    /// Was sich nicht mit den Kohlenhydraten verträgt, z. B. „23 g Zuckeralkohole“.
+    func partsText(factor: Double) -> String {
+        [(minusFiber, T("macro.fiber")), (max(sugarAlcohols, erythritol, 0), T("label.polyols.all")), (minusAllulose, T("label.allulose"))]
+            .filter { $0.0 > 0 }.map { T("unit.g", ($0.0 * factor).fine) + " " + $0.1 }.joined(separator: " + ")
+    }
+
     /// Rechenweg in einer Zeile: „26 − 23 : 2 (Maltit) = 14,5 g“.
     func steps(name: String?) -> String {
         var text = carbs.fine

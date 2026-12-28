@@ -501,3 +501,13 @@
 "manual.values.per100" = "Weitere Werte je 100 g";
 "demo.choc" = "Schokolade ohne Zuckerzusatz";
 "demo.maltitol" = "Maltit";
+"open.conflict" = "Auf dem Etikett von „%@“ passen zwei Werte nicht zusammen: Auf %@ g kommen %@ g Kohlenhydrate, aber %@.";
+"open.nothing" = "Es ist kein Bestandteil ausgewählt. So gibt es keine Angabe.";
+"result.check" = "Bitte prüfen";
+"result.item.check" = "bitte prüfen";
+"result.empty.title" = "Keine Angabe möglich";
+"result.empty.body" = "Wir haben Essen erkannt, aber keinen Bestandteil mit Werten. Fotografiere es näher oder trag es selbst ein.";
+"label.polyols.all" = "Zuckeralkohole";
+"manual.label.portions" = "Zahl der Portionen";
+"manual.values.perPortion" = "Weitere Werte je Portion";
+"care.noPush" = "Deshalb rechnen wir kein Kaloriendefizit ein und zeigen keine Serien und Abzeichen.";

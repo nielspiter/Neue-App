@@ -24,13 +24,14 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 - **Die Dose für den Tag:** Innenbreite = Budget, jede Mahlzeit ein Foto mit der Fläche ihrer Netto-Kohlenhydrate, in der Leere steht der Rest.
   Über dem Budget ragt das Essen heraus („mehr als geplant“, ab 50 % darüber „deutlich mehr“). Bezieht sich nur auf das Budget, nie auf den Körper.
 - **Ergebnis:** passt, passt wahrscheinlich, knapp zu viel oder passt nicht rein, dazu der eine Schritt, mit dem es passt (Tausch, Beilage weglassen,
-  halbe Portion). „Das passt rein“ steht nur da, wenn Zahl, Menge und offene Fragen geklärt sind; sonst „Noch unklar“ mit der einen Frage, die es klärt. Spanne auf dem Foto, Soße und Portion verändern das Fach sofort. Beim Rollen: weitere Tausche, Bestandteile zum Abwählen,
+  halbe Portion). „Das passt rein“ steht nur da, wenn Zahl, Menge und offene Fragen geklärt sind; sonst „Noch unklar“ mit der einen Frage, die es klärt.
+  Widersprechen sich zwei gelesene Etikett-Werte, steht „Bitte prüfen“ mit beiden da, nie 0 g. Ohne Bestandteile gibt es keine Angabe. Spanne auf dem Foto, Soße und Portion verändern das Fach sofort. Beim Rollen: weitere Tausche, Bestandteile zum Abwählen,
   versteckte Kohlenhydrate, Nährwerte, Name, Herkunft der Werte, Korrigieren.
 - **Low-Carb-Tausch zum Foto:** bis zu drei Vorschläge; gespeichert wird das getauschte Gericht mit eigenem Namen ohne das alte Foto; das Fach zeigt seine Bestandteile als beschriftete Farbfelder, die Ersparnis wird gezählt.
 - **Verlauf:** sieben kleine Dosen im selben Maßstab, „5 von 6 Tagen“ (der laufende Tag zählt noch nicht), Etappen 1, 3, 7, 14, 30 Tage im Budget
   (zusammengezählt), fünf Wochen als Kalender mit Wochentagen und Monaten, Durchschnitt, Serie, Ersparnis, Tagebuch der letzten zwei Wochen, Export als Tabelle.
 - **Etiketten richtig gerechnet:** In Europa sind Ballaststoffe bei „Kohlenhydrate“ schon abgezogen, in den USA und Kanada nicht. Der Vermittler
-  rechnet je Etikett-Art nach (`labelNetCarbs` in `keto.ts`), „Selbst eintragen“ bietet dieselbe Rechnung, je Portion oder je 100 g. Mehrwertige Alkohole: Erythrit ganz abgezogen,
+  rechnet je Etikett-Art nach (`labelNetCarbs` in `keto.ts`), „Selbst eintragen“ bietet dieselbe Rechnung, je Portion (mit Zahl der Portionen) oder je 100 g. Mehrwertige Alkohole: Erythrit ganz abgezogen,
   alle anderen (Maltit, Xylit, Sorbit, Isomalt, Laktit, Mannit, unbekannte) zur Hälfte, Allulose nur beim US-Etikett ganz. Der Rechenweg steht beim Bestandteil.
   Quellen (alle nur Suchauszug): UCSF Diabetes Teaching Center (Hälfte-Regel), WebMD (Erythrit), VO (EU) 1169/2011 Anhang XIV, FDA-Leitlinie 2020 (Allulose).
 - **Ohne KI-Adresse** (Vermittler nicht eingerichtet) sagt die App das ehrlich, zeigt kein Beispiel als eigenes Ergebnis und zählt nichts. Beispiele gibt es nur für Bildschirmfotos.
@@ -66,6 +67,8 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
 - **Schwanger oder stillend:** keine Keto-Grenze, kein Rest und kein Urteil, nur Tagebuch, Hinweis auf die Praxis.
 - **Essstörung** (jetzt, früher oder keine Angabe): keine Kalorien, keine Serien, Abzeichen und Etappen, kein Kaloriendefizit,
   Hilfe-Adressen des eigenen Landes (Kern-Baustein `HelpResourcesView`) direkt unter der Dose und unter „Ich“.
+- **Diabetes- oder Blutdruckmittel und SGLT2-Hemmer:** zusätzlich kein Kaloriendefizit, keine Serien, Etappen und Abzeichen. Die Frage nennt Diabetes
+  und Blutdruck zusammen, deshalb gilt es für beide. **Fachlich gegenzulesen**, ebenso ob die Grenze von 20 g mit diesen Mitteln wählbar bleiben soll.
 - Mit einem dieser Hinweise: kein Rat zum Weglassen, keine Tipps zu den ersten Tagen, neutrale Überschriften. Keine Belohnungssprache für Verzicht.
 - Niedriger BMI: kein Defizit, Hinweis auf ärztliche Beratung.
 - Quellen, alle nur Suchauszug und vor dem Einreichen fachlich gegenzulesen: EMA (Ketoazidose unter SGLT2-Hemmern), PMC8325382 und PMC7924151 (Fälle unter Keto),

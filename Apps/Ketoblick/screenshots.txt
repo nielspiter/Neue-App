@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# -seedPlan pregnant|disorder|cautions = Plan mit Schutz-Angaben, -shotResult question|label|grams|unreadable = anderes Ergebnis, -shotManual YES = Selbst eintragen.
+# -seedPlan pregnant|disorder|cautions = Plan mit Schutz-Angaben, -shotResult question|label|grams|unreadable|conflict = anderes Ergebnis, -shotManual YES = Selbst eintragen.
 # -seedDay before|full|over|parts|empty|none = Stand des heutigen Tages (ersetzt vorhandene Beispieldaten), -shotSwap YES = Tausch übernommen.
 light
 z0-verlauf-leer -shotStage 2 -seedDemo YES -seedDay none -startTab week
@@ -32,6 +32,7 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 21-unklar-menge -shotStage 2 -seedDemo YES -shotScan YES -shotResult grams
 21-etikett -shotStage 2 -seedDemo YES -shotScan YES -shotResult label
 21-etikett-unlesbar -shotStage 2 -seedDemo YES -shotScan YES -shotResult unreadable
+21-etikett-widerspruch -shotStage 2 -seedDemo YES -shotScan YES -shotResult conflict
 22-nicht-moeglich -shotStage 2 -seedDemo YES -shotCamera denied
 23-selbst-eintragen -shotStage 2 -seedDemo YES -shotManual YES
 24-fragebogen-sglt2 -shotStage 0 -shotQuestion 9
@@ -41,6 +42,7 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 25-heute-hinweise -shotStage 2 -seedDemo YES -seedPlan cautions -startTab today
 25-heute-schwanger -shotStage 2 -seedDemo YES -seedPlan pregnant -startTab today
 25-heute-essstoerung -shotStage 2 -seedDemo YES -seedPlan disorder -startTab today
+25-verlauf-hinweise -shotStage 2 -seedDemo YES -seedPlan cautions -seedDay full -startTab week
 25-verlauf-schwanger -shotStage 2 -seedDemo YES -seedPlan pregnant -seedDay full -startTab week
 25-verlauf-essstoerung -shotStage 2 -seedDemo YES -seedPlan disorder -seedDay full -startTab week
 25-ergebnis-schwanger -shotStage 2 -seedDemo YES -seedPlan pregnant -shotScan YES -shotResult label
@@ -83,6 +85,7 @@ dark
 41-passt-nicht-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 41-unklar-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult question
 41-etikett-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult label
+41-widerspruch-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult conflict
 41-plan-dunkel -shotStage 1 -seedDemo YES
 41-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
 41-etappen-dunkel -shotStage 2 -seedDemo YES -seedDay full -startTab week -shotPage journey

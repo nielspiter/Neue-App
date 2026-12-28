@@ -159,7 +159,8 @@ struct KetoItem: Codable, Equatable, Hashable {
     var mainCarbSource: Bool
     /// Kurzer Grund für die Schätzung („etwa eine Tasse“, „Etikett: 4 g je 100 g“).
     var basis: String
-    /// "none" = geschätzt, "read" = vom Etikett abgelesen, "unreadable" = Etikett da, Zahl nicht lesbar. `nil` = ältere Antwort.
+    /// "none" = geschätzt, "read" = vom Etikett abgelesen, "unreadable" = Etikett da, Zahl nicht lesbar,
+    /// "conflict" = gelesene Werte widersprechen sich (setzt nur die App). `nil` = ältere Antwort.
     var label: String? = nil
     /// Woher die Menge stammt: "seen", "package", "stated" oder "guess".
     var portionFrom: String? = nil
@@ -229,7 +230,7 @@ struct KetoItem: Codable, Equatable, Hashable {
 
     /// Rechnung vom gedruckten Wert zum Netto-Wert; `nil`, wenn nichts abgelesen wurde.
     func labelValues(kind: LabelCarbs.Kind) -> LabelValues? {
-        guard label == "read", let labelCarbs else { return nil }
+        guard label == "read" || label == "conflict", let labelCarbs else { return nil }
         return LabelValues(kind: kind, carbs: labelCarbs, fiber: fiber, sugarAlcohols: sugarAlcohols ?? 0, erythritol: erythritol ?? 0,
                            allulose: allulose ?? 0)
     }

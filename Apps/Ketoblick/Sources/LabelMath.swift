@@ -81,6 +81,8 @@ struct LabelEntry: Equatable {
     var sugarAlcohol = SugarAlcohol.other
     /// Gegessene Menge in Gramm; nur bei „je 100 g“ nötig.
     var grams = ""
+    /// Zahl der gegessenen Portionen; nur bei „je Portion“.
+    var portions = "1"
 
     init(region: String) {
         kind = LabelCarbs.Kind.usual(region: region)
@@ -95,7 +97,10 @@ struct LabelEntry: Equatable {
 
     /// Umrechnung auf die gegessene Menge; `nil`, solange die Menge fehlt.
     var factor: Double? {
-        guard basis == .per100 else { return 1 }
+        guard basis == .per100 else {
+            guard let portions = GramText.parse(portions), portions > 0 else { return nil }
+            return portions
+        }
         guard let grams = GramText.parse(grams), grams > 0 else { return nil }
         return grams / 100
     }

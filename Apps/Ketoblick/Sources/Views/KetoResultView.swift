@@ -86,6 +86,10 @@ struct KetoResultView: View {
         Group {
             if analysis.isUnreadable {
                 noResult(title: T("result.unreadable.title"), text: T("result.unreadable.body"))
+            } else if analysis.isEmpty {
+                noResult(title: T("result.empty.title"), text: T("result.empty.body"))
+            } else if analysis.isContradictory {
+                noResult(title: T("result.check"), text: conflictTexts + "\n\n" + T("result.unreadable.body"))
             } else if analysis.isFood {
                 content
             } else {
@@ -206,8 +210,23 @@ struct KetoResultView: View {
         }
     }
 
+    /// Beide Werte, wie sie auf dem Etikett stehen: in Europa je 100 g, in den USA je Portion.
+    private func conflictText(_ index: Int) -> String {
+        let item = analysis.items[index]
+        guard let values = item.labelValues(kind: analysis.kind) else { return T("open.label", item.name) }
+        let grams = analysis.kind == .available ? 100 : item.grams
+        let factor = grams / max(item.grams, 1)
+        return T("open.conflict", item.name, grams.whole, (values.carbs * factor).fine, values.partsText(factor: factor))
+    }
+
+    private var conflictTexts: String {
+        analysis.items.indices.filter { analysis.items[$0].label == "conflict" }.map(conflictText).joined(separator: "\n\n")
+    }
+
     private func text(for point: KetoCheck.OpenPoint) -> String {
         switch point {
+        case .nothing: return T("open.nothing")
+        case .conflict(let index): return conflictText(index)
         case .label(let index): return T("open.label", analysis.items[index].name)
         case .number(let index):
             let item = analysis.items[index]
@@ -243,14 +262,17 @@ struct KetoResultView: View {
     @ViewBuilder
     private func openActions(_ point: KetoCheck.OpenPoint) -> some View {
         switch point {
-        case .label(let index):
+        case .nothing:
+            retakeButton
+            manualButton
+        case .label(let index), .conflict(let index):
             Button(T("open.label.retake"), action: onRetake).buttonStyle(MainButtonStyle())
             Button(T("open.label.without", analysis.items[index].name)) { change { check.excluded.insert(index) } }.buttonStyle(SoftButtonStyle())
         case .number(let index):
             Button(T("open.yes")) { change { check.confirmedNumbers.insert(index) } }.buttonStyle(MainButtonStyle())
             pair {
                 retakeButton
-                asIsButton
+                if check.canLog { asIsButton } else { manualButton }
             }
         case .dish:
             Button(T("open.yes")) { change { check.confirmedDish = true } }.buttonStyle(MainButtonStyle())
@@ -277,6 +299,10 @@ struct KetoResultView: View {
         }
     }
 
+    private var manualButton: some View {
+        Button(T("manual.title"), action: onManual).buttonStyle(SoftButtonStyle())
+    }
+
     private var asIsButton: some View {
         Button(T("result.asIs"), action: save).buttonStyle(SoftButtonStyle())
     }
@@ -296,7 +322,7 @@ struct KetoResultView: View {
 
     private var title: String {
         switch check.verdict {
-        case .open: return T("result.open")
+        case .open: return check.canLog ? T("result.open") : T("result.check")
         case .fits: return isChanged ? T("result.yes") : T("result.yes.first")
         case .likely: return T("result.yes.maybe")
         // Mit Schutz-Hinweis neutral, ohne „zu viel“.
@@ -377,7 +403,7 @@ struct KetoResultView: View {
     }
 
     private var spoken: String {
-        var parts = [name, T("result.range.a11y", range.low.whole, range.high.whole)]
+        var parts = [name, check.hasNoTotal ? T("result.check") : T("result.range.a11y", range.low.whole, range.high.whole)]
         if let limit = check.limit { parts.append(T("box.a11y", (check.before + total.netCarbs).whole, limit.whole)) }
         return parts.joined(separator: ", ")
     }
@@ -392,7 +418,8 @@ struct KetoResultView: View {
         .minimumScaleFactor(0.6)
     }
 
-    private var rangeText: String { range.low == range.high ? range.low.whole : "\(range.low.whole)–\(range.high.whole)" }
+    /// Ohne einen einzigen Wert steht „?“, nie „0“.
+    private var rangeText: String { check.hasNoTotal ? "?" : range.low == range.high ? range.low.whole : "\(range.low.whole)–\(range.high.whole)" }
 
     @ViewBuilder
     private func caption(_ size: CGSize, onPhoto: Bool) -> some View {
@@ -638,7 +665,7 @@ struct KetoResultView: View {
                 if index > 0 { Hairline() }
                 itemRow(index, item)
             }
-            if check.items.contains(where: { ($0.labelValues(kind: analysis.kind)?.otherSugarAlcohols ?? 0) > 0 }) {
+            if check.items.contains(where: { $0.label == "read" && ($0.labelValues(kind: analysis.kind)?.otherSugarAlcohols ?? 0) > 0 }) {
                 Text(T("result.polyol.d")).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 6)
             }
         }
@@ -666,6 +693,7 @@ struct KetoResultView: View {
     private func amount(_ item: KetoItem) -> String {
         switch item.label {
         case "unreadable": return T("result.item.unreadable")
+        case "conflict": return T("result.item.check")
         case "read": return T("unit.g", item.netCarbs.fine)
         default: return T("unit.g.approx", item.netCarbs.whole)
         }
@@ -676,7 +704,7 @@ struct KetoResultView: View {
         if item.mainCarbSource { lines.insert(T("result.mainSource"), at: 0) }
         if !item.basis.isEmpty { lines.append(T("result.item.basis", item.basis)) }
         // Der Rechenweg, sobald vom gedruckten Wert etwas abgezogen wird.
-        if let values = item.labelValues(kind: analysis.kind), values.isReduced { lines.append(values.steps(name: item.sugarAlcoholName)) }
+        if item.label == "read", let values = item.labelValues(kind: analysis.kind), values.isReduced { lines.append(values.steps(name: item.sugarAlcoholName)) }
         return lines.joined(separator: "\n")
     }
 
@@ -694,7 +722,7 @@ struct KetoResultView: View {
             }
             if let limit = check.limit {
                 Hairline()
-                value(T("result.day"), T("result.day.range", check.dayLow.whole, check.dayHigh.whole, limit.whole))
+                value(T("result.day"), check.hasNoTotal ? "?" : T("result.day.range", check.dayLow.whole, check.dayHigh.whole, limit.whole))
             }
         }
     }
@@ -813,7 +841,7 @@ struct KetoResultView: View {
         }
         Haptics.success()
         withAnimation { saved = true }
-        if isGood { core.notePositiveMoment() }
+        if isGood, planStore.showsRewards { core.notePositiveMoment() }
         Achievements.evaluate(context: context, badges: badges, planStore: planStore)
         Task {
             try? await Task.sleep(nanoseconds: 900_000_000)

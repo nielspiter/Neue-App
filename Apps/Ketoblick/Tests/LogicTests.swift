@@ -7,8 +7,9 @@ final class LogicTests: XCTestCase {
     // MARK: Bausteine
 
     private func item(_ name: String = "Essen", grams: Double = 100, net: Double, label: String? = "none", portion: String? = "seen",
-                      carbs: Double? = nil, polyols: Double? = nil, erythritol: Double? = nil, fiber: Double = 0) -> KetoItem {
-        var item = KetoItem(name: name, grams: grams, netCarbs: net, fiber: fiber, protein: 0, fat: 0, kcal: 0, mainCarbSource: true)
+                      carbs: Double? = nil, polyols: Double? = nil, erythritol: Double? = nil, fiber: Double = 0, protein: Double = 0,
+                      fat: Double = 0, kcal: Double = 0) -> KetoItem {
+        var item = KetoItem(name: name, grams: grams, netCarbs: net, fiber: fiber, protein: protein, fat: fat, kcal: kcal, mainCarbSource: true)
         item.label = label
         item.portionFrom = portion
         item.labelCarbs = carbs
@@ -113,6 +114,76 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(check.verdict, .tight)
         // Fehlt die Angabe zur Herkunft der Menge, gilt sie beim Etikett als geraten.
         XCTAssertEqual(KetoCheck(dish([item(net: 6, label: "read", portion: nil, carbs: 6)], fromLabel: true).checked(), limit: 15).openPoint, .grams(0))
+    }
+
+    /// K10: 2,6 statt 26 g gelesen, bei 23 g Maltit. Früher „0 g, vom Etikett“ und „Das passt rein“.
+    func testContradictoryLabelIsNeverZero() {
+        let cases = [
+            dish([item("Schokolade", grams: 50, net: 0, label: "read", portion: "package", carbs: 2.6, polyols: 23)], fromLabel: true),
+            dish([item("Bar", grams: 50, net: 0, label: "read", portion: "package", carbs: 5, fiber: 12)], fromLabel: true, kind: "total"),
+            dish([item("Erythrit-Keks", grams: 50, net: 0, label: "read", portion: "package", carbs: 3, erythritol: 20)], fromLabel: true)
+        ]
+        for answer in cases {
+            let result = answer.checked()
+            XCTAssertEqual(result.items[0].label, "conflict")
+            XCTAssertFalse(result.fromLabel)
+            XCTAssertTrue(result.isContradictory, "Eigene Seite „Bitte prüfen“")
+            XCTAssertFalse(result.isUnreadable)
+            XCTAssertFalse(result.isUsable, "Zählt nicht als Auswertung")
+            XCTAssertNotNil(result.items[0].labelValues(kind: result.kind), "Beide Werte bleiben für die Anzeige da")
+            let check = KetoCheck(result, limit: 20)
+            XCTAssertEqual(check.openPoint, .conflict(0))
+            XCTAssertEqual(check.verdict, .open)
+            XCTAssertFalse(check.canLog)
+            XCTAssertTrue(check.hasNoTotal)
+        }
+        // Neben einem Teller: erst prüfen, dann zählt der Rest.
+        let mixed = dish([item("Salat", net: 4), item("Schokolade", grams: 50, net: 0, label: "read", carbs: 2.6, polyols: 23)]).checked()
+        XCTAssertTrue(mixed.isUsable)
+        var check = KetoCheck(mixed, limit: 20)
+        XCTAssertEqual(check.openPoint, .conflict(1))
+        XCTAssertFalse(check.canLog || check.hasNoTotal)
+        check.excluded = [1]
+        XCTAssertEqual(check.verdict, .fits)
+        // Stimmige Etiketten bleiben gelesen, auch am Rand der Rundung.
+        XCTAssertEqual(dish([item(net: 0, label: "read", carbs: 23, polyols: 23.4)]).checked().items[0].label, "read")
+        XCTAssertEqual(dish([item(net: 0, label: "read", carbs: 5, fiber: 12)]).checked().items[0].label, "read", "Europa: Ballaststoffe stehen extra")
+    }
+
+    /// K10: Ein fehlender Wert kommt als „gelesen, 0“.
+    func testZeroThatTheEnergyContradictsAsksFirst() {
+        let chocolate = dish([item("Schokolade", net: 0, label: "read", portion: "package", carbs: 0, protein: 7, fat: 30, kcal: 540)], fromLabel: true).checked()
+        var check = KetoCheck(chocolate, limit: 20)
+        XCTAssertEqual(check.openPoint, .number(0))
+        XCTAssertEqual(check.verdict, .open)
+        XCTAssertFalse(check.canLog, "0 g lässt sich nicht nebenbei eintragen")
+        XCTAssertTrue(check.hasNoTotal)
+        check.confirmedNumbers = [0]
+        XCTAssertEqual(check.verdict, .fits)
+        XCTAssertTrue(check.canLog)
+        let oil = dish([item("Olivenöl", grams: 10, net: 0, label: "read", portion: "stated", carbs: 0, fat: 10, kcal: 90)], fromLabel: true).checked()
+        XCTAssertEqual(KetoCheck(oil, limit: 20).verdict, .fits, "Echte 0 g fragen nicht nach")
+        let steak = dish([item("Steak", grams: 200, net: 0, label: "read", portion: "stated", carbs: 0, protein: 42, fat: 20, kcal: 350)], fromLabel: true).checked()
+        XCTAssertEqual(KetoCheck(steak, limit: 20).verdict, .fits)
+    }
+
+    /// K14: Essen ohne Bestandteile ist keine Angabe.
+    func testNoItemsIsNoValue() {
+        let empty = dish([]).checked()
+        XCTAssertTrue(empty.isEmpty)
+        XCTAssertFalse(empty.isUsable || empty.isUnreadable || empty.isContradictory)
+        for limit in [20, nil] as [Double?] {
+            let check = KetoCheck(empty, limit: limit)
+            XCTAssertEqual(check.verdict, .open)
+            XCTAssertEqual(check.openPoint, .nothing)
+            XCTAssertFalse(check.canLog)
+        }
+        // Alles abgewählt: ebenso.
+        var check = KetoCheck(dish([item("Brot", net: 30)]).checked(), limit: 20)
+        check.excluded = [0]
+        XCTAssertEqual(check.verdict, .open)
+        XCTAssertFalse(check.canLog)
+        XCTAssertTrue(check.hasNoTotal)
     }
 
     func testPlateAndPackageAreJudgedOnTheirOwn() {
@@ -262,7 +333,23 @@ final class LogicTests: XCTestCase {
             XCTAssertNotNil(KetoCheck(rice, limit: 20).fix)
         }
         XCTAssertFalse(plan(["edHistory": "yes"]).showsRewards, "Keine Serien und Abzeichen")
-        XCTAssertTrue(plan(["meds": "yes"]).showsRewards)
+    }
+
+    /// K11: Mit Diabetes- oder Blutdruckmitteln und SGLT2-Hemmern kein Defizit, keine Serien, kein Ansporn. Die Warnung bleibt.
+    func testRiskyMedicationSwitchesOffDeficitAndRewards() {
+        let plain = plan()
+        XCTAssertTrue(plain.hasDeficit && plain.showsRewards)
+        for question in ["meds", "sglt2"] {
+            for answer in ["yes", "unsure"] {
+                let own = plan([question: answer])
+                XCTAssertFalse(own.hasDeficit, "\(question) \(answer)")
+                XCTAssertEqual(own.kcalTarget, plain.kcalTarget + 400, accuracy: 10.001, "\(question) \(answer): Bedarf ohne Abzug")
+                XCTAssertFalse(own.showsRewards, "\(question) \(answer)")
+                XCTAssertTrue(own.hasCaution, "Die Warnung bleibt")
+                XCTAssertNotNil(own.limit)
+            }
+        }
+        XCTAssertTrue(plan(["kidney": "yes"]).showsRewards, "Nieren: nur kein Eiweiß-Richtwert")
     }
 
     // MARK: N9 Selbst eintragen
@@ -305,6 +392,19 @@ final class LogicTests: XCTestCase {
         american.carbs = "17"
         american.fiber = "8"
         XCTAssertEqual(american.net, 9)
+        // K12: Zahl der Portionen.
+        american.portions = "2"
+        XCTAssertEqual(american.net, 18, "Zwei Portionen")
+        XCTAssertEqual(american.factor, 2, "Gilt auch für Eiweiß und Fett")
+        american.portions = "0,5"
+        XCTAssertEqual(american.net, 4.5)
+        for text in ["", "0", "zwei"] {
+            american.portions = text
+            XCTAssertNil(american.net, "Ohne Zahl kein Wert")
+        }
+        american.basis = .per100
+        american.grams = "100"
+        XCTAssertEqual(american.net, 9, "Je 100 g zählt nur die Menge")
     }
 
     // MARK: K1 bis K9
@@ -384,11 +484,16 @@ final class LogicTests: XCTestCase {
             ("eggs", "Rührei"), ("eggs", "omelette aux herbes"), ("eggs", "huevos"), ("eggs", "jajecznica"),
             ("fish", "Räucherlachs"), ("fish", "łosoś"), ("fish", "camarões"), ("pork", "Speckwürfel"), ("pork", "jamón"), ("pork", "boczek"),
             ("gluten", "Vollkornbrot"), ("gluten", "pane integrale"), ("gluten", "volkoren brood"), ("gluten", "makaron"),
-            ("vegetarian", "Hähnchenbrust"), ("vegetarian", "kipfilet"), ("vegan", "Joghurt"), ("vegan", "tonno")
+            ("vegetarian", "Hähnchenbrust"), ("vegetarian", "kipfilet"), ("vegan", "Joghurt"), ("vegan", "tonno"),
+            // K13
+            ("dairy", "Tzatziki"), ("dairy", "Emmentaler"), ("dairy", "Brie"), ("dairy", "Raclette"), ("nuts", "Satay-Spieße"), ("nuts", "saté"),
+            ("gluten", "Low-Carb-Toast"), ("gluten", "Baguette"), ("gluten", "Pizza"), ("pork", "Serrano"), ("pork", "Mortadella"),
+            ("vegetarian", "Serrano"), ("vegetarian", "Mortadella"), ("fish", "Calamari"), ("fish", "Kalamary"), ("fish", "Sushi"),
+            ("vegetarian", "Sushi"), ("vegan", "Tzatziki"), ("gluten", "Vollkorn-Spaghetti")
         ]
         for (avoid, name) in blocked { XCTAssertFalse(AvoidFilter.allows(name, avoid: [avoid]), "\(avoid): \(name)") }
         let allowed: [(String, String)] = [
-            ("nuts", "butternut squash"), ("nuts", "Kokosnuss"), ("eggs", "eggplant"), ("eggs", "Eisbergsalat"), ("dairy", "laitue"), ("dairy", "lattuga"),
+            ("fish", "Austernpilze"), ("gluten", "Zucchini-Spaghetti"), ("nuts", "butternut squash"), ("nuts", "Kokosnuss"), ("eggs", "eggplant"), ("eggs", "Eisbergsalat"), ("dairy", "laitue"), ("dairy", "lattuga"),
             ("gluten", "Zucchininudeln"), ("gluten", "légumes"), ("gluten", "vegetable sticks"), ("fish", "Gurke"), ("vegan", "Blumenkohlreis"),
             ("vegetarian", "Halloumi"), ("none", "Speck"), ("pork", "Champignons")
         ]

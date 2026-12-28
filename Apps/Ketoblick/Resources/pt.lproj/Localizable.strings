@@ -501,3 +501,13 @@
 "manual.values.per100" = "Outros valores por 100 g";
 "demo.choc" = "Chocolate sem açúcar adicionado";
 "demo.maltitol" = "maltitol";
+"open.conflict" = "No rótulo de «%@» há dois valores que não combinam: por %@ g há %@ g de hidratos, mas %@.";
+"open.nothing" = "Não há nenhum ingrediente selecionado. Assim não há valor.";
+"result.check" = "Verifica, por favor";
+"result.item.check" = "verificar";
+"result.empty.title" = "Sem valor possível";
+"result.empty.body" = "Reconhecemos comida, mas nenhum ingrediente com valores. Fotografa mais de perto ou regista à mão.";
+"label.polyols.all" = "Polióis";
+"manual.label.portions" = "Número de porções";
+"manual.values.perPortion" = "Outros valores por porção";
+"care.noPush" = "Por isso não calculamos um défice de calorias e não mostramos séries nem distintivos.";

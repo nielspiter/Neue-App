@@ -67,8 +67,10 @@ struct KetoPlan: Codable, Equatable {
     var limit: Double? { pregnancyCaution ? nil : netCarbBudget }
     /// Rat, etwas wegzulassen oder nur die Hälfte zu essen, gibt es nur ohne Schutz-Hinweis.
     var allowsLess: Bool { !hasCaution }
-    /// Serien, Etappen, Abzeichen und „x von y Tagen passten“: nicht bei Essstörung, nicht ohne Grenze.
-    var showsRewards: Bool { !edCaution && !pregnancyCaution }
+    /// Mittel, bei denen wenig Kohlenhydrate gefährlich werden können. Die Frage nennt Diabetes und Blutdruck zusammen, deshalb gilt beides.
+    var needsDoctorFirst: Bool { medsCaution || sglt2Caution }
+    /// Serien, Etappen, Abzeichen und „x von y Tagen passten“: nicht bei Essstörung, nicht ohne Grenze, nicht vor dem Arztgespräch.
+    var showsRewards: Bool { !edCaution && !pregnancyCaution && !needsDoctorFirst }
     /// Richtwert für Eiweiß; bei Nierenkrankheit und ohne Grenze keiner.
     var shownProtein: Double? { kidneyCaution || pregnancyCaution ? nil : proteinTarget }
     var shownFat: Double? { pregnancyCaution ? nil : fatTarget }
@@ -76,7 +78,8 @@ struct KetoPlan: Codable, Equatable {
     var showsCalories: Bool { !edCaution }
     /// Ob die Kalorien ein Abnehm-Defizit enthalten (gleiche Bedingung wie in `make`).
     var hasDeficit: Bool {
-        goal == .lose && !lowBMI && !edCaution && !pregnancyCaution && KetoPlan.bmi(weight: weightKg, heightCm: heightCm) >= 20
+        goal == .lose && !lowBMI && !edCaution && !pregnancyCaution && !needsDoctorFirst
+            && KetoPlan.bmi(weight: weightKg, heightCm: heightCm) >= 20
     }
 
     static func bmi(weight: Double, heightCm: Double) -> Double {
@@ -123,7 +126,7 @@ struct KetoPlan: Codable, Equatable {
         default: activity = 1.5
         }
         let maintenance = KetoPlan.bmr(sex: sex, weight: weight, heightCm: height, age: age) * activity
-        let allowsDeficit = goal == .lose && !lowBMI && !ed && !pregnant && startBMI >= 20
+        let allowsDeficit = goal == .lose && !lowBMI && !ed && !pregnant && !meds && !sglt2 && startBMI >= 20
         let deficit: Double = allowsDeficit ? 400 : 0
         let minimumKcal: Double = sex == .male ? 1600 : 1400
         let kcal = (max(maintenance - deficit, minimumKcal) / 10).rounded() * 10

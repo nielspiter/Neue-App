@@ -501,3 +501,13 @@
 "manual.values.per100" = "Autres valeurs pour 100 g";
 "demo.choc" = "Chocolat sans sucres ajoutés";
 "demo.maltitol" = "maltitol";
+"open.conflict" = "Sur l’étiquette de « %@ », deux valeurs ne vont pas ensemble : pour %@ g, il y a %@ g de glucides, mais %@.";
+"open.nothing" = "Aucun ingrédient n’est sélectionné. Il n’y a donc pas de valeur.";
+"result.check" = "À vérifier";
+"result.item.check" = "à vérifier";
+"result.empty.title" = "Aucune valeur possible";
+"result.empty.body" = "Nous avons reconnu de la nourriture, mais aucun ingrédient avec des valeurs. Photographie de plus près ou saisis-la toi-même.";
+"label.polyols.all" = "Polyols";
+"manual.label.portions" = "Nombre de portions";
+"manual.values.perPortion" = "Autres valeurs par portion";
+"care.noPush" = "C’est pourquoi nous ne prévoyons pas de déficit calorique et n’affichons ni séries ni badges.";

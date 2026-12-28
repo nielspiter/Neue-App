@@ -501,3 +501,13 @@
 "manual.values.per100" = "Altri valori per 100 g";
 "demo.choc" = "Cioccolato senza zuccheri aggiunti";
 "demo.maltitol" = "maltitolo";
+"open.conflict" = "Sull’etichetta di «%@» due valori non vanno insieme: per %@ g ci sono %@ g di carboidrati, ma %@.";
+"open.nothing" = "Nessun ingrediente è selezionato. Così non c’è un valore.";
+"result.check" = "Da controllare";
+"result.item.check" = "da controllare";
+"result.empty.title" = "Nessun valore possibile";
+"result.empty.body" = "Abbiamo riconosciuto del cibo, ma nessun ingrediente con valori. Fotografa più da vicino o inserisci a mano.";
+"label.polyols.all" = "Polialcoli";
+"manual.label.portions" = "Numero di porzioni";
+"manual.values.perPortion" = "Altri valori per porzione";
+"care.noPush" = "Per questo non calcoliamo un deficit calorico e non mostriamo serie né distintivi.";

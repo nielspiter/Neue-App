@@ -501,3 +501,13 @@
 "manual.values.per100" = "Andere waarden per 100 g";
 "demo.choc" = "Chocolade zonder toegevoegde suiker";
 "demo.maltitol" = "maltitol";
+"open.conflict" = "Op het etiket van “%@” kloppen twee waarden niet met elkaar: per %@ g is er %@ g koolhydraten, maar %@.";
+"open.nothing" = "Er is geen ingrediënt gekozen. Zo is er geen waarde.";
+"result.check" = "Controleer dit";
+"result.item.check" = "controleren";
+"result.empty.title" = "Geen waarde mogelijk";
+"result.empty.body" = "We hebben eten herkend, maar geen ingrediënt met waarden. Fotografeer dichterbij of vul het zelf in.";
+"label.polyols.all" = "Polyolen";
+"manual.label.portions" = "Aantal porties";
+"manual.values.perPortion" = "Andere waarden per portie";
+"care.noPush" = "Daarom rekenen we geen calorietekort en tonen we geen reeksen of badges.";
