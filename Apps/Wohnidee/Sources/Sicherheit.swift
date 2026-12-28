@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Kurze Sicherheitshinweise, nur an dem Schritt, zu dem sie gehören. Höchstens zwei.
+/// Kurze Sicherheitshinweise, nur an dem Schritt, zu dem sie gehören. Höchstens zwei; drei nur, wenn Strom, Kippen und Bohren
+/// zusammenkommen (hoher TV-Schrank mit Licht): Sonst verdrängte das Kippen den Hinweis auf Leitungen in der Wand.
 enum Sicherheit: String, CaseIterable, Identifiable {
     case power, tip, drill, ladder, facade
     var id: String { rawValue }
@@ -46,7 +47,8 @@ enum Sicherheit: String, CaseIterable, Identifiable {
         // Hängende Möbel tragen Gewicht: Der Hinweis bleibt, auch bei flachen und auch, wenn „ohne Bohren“ dabeisteht.
         if hangs(change, title: title, full: full, isFlat: rest != title, isLow: isLow) { found.insert(.drill) }
         if isPainting { found.insert(.ladder) }
-        return Array(allCases.filter { found.contains($0) }.prefix(2))
+        let limit = found.isSuperset(of: [.power, .tip, .drill]) ? 3 : 2
+        return Array(allCases.filter { found.contains($0) }.prefix(limit))
     }
 
     /// Hängt das Stück an der Wand, statt zu stehen? „Schwebendes Lowboard“, „Meuble TV suspendu“, „Bett, Kopfteil an die Wand schrauben“.
