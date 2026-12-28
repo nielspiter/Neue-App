@@ -533,3 +533,77 @@ Beim Lesen kein Fehler. `Redaction.rects` und `covers` sind intern, `AppRecipe.r
 
 ## 7. Nicht prüfbar
 Bau und Tests, Texterkennung auf echten Heften, Verhalten der KI bei verdeckten Stellen, Übersetzungen von `form.improper` und `form.percent` durch Muttersprachler.
+
+## Nachtrag, 28.12.: Stand b7d0abf67 gegen 89394d0cf
+
+Rechnen, Schwärzung, Balkensuche und der Weg KI-Antwort → Nachschritt im Proxy → App unter Linux mit eigenen Fällen ausgeführt, Oberfläche gelesen. Lauf 52264791785: Übersetzungen und Proxy grün, Kern-Tests und App-Bau noch in der Warteschlange.
+
+**Urteil: am Quelltext nicht bestanden, nur wegen U1.** Der Testteil der App lässt sich nicht übersetzen. An der App selbst kein schwerer und kein mittlerer Mangel mehr, S1 ist behoben. U1 ist eine Zeile.
+
+### U1 (schwer für den Prüflauf, kein Schaden für Nutzer): Typfehler in `VerdeckteAufgabenTests`
+- `testCoveredAnswerIsAskedWhateverTheAiSays` (Zeile 21) ruft `ScreenshotSupport.load` auf. `ScreenshotSupport` ist `@MainActor` (RootView.swift:117), Test und Klasse sind es nicht. Dasselbe Muster unter Linux nachgestellt (Swift 6.0.3, Sprachstufe 5): „error: call to main actor-isolated static method 'load' in a synchronous nonisolated context“. `testResultAsksForTaskUnderBar` ist richtig ausgezeichnet.
+- Folge: Kein einziger App-Test läuft, Lauf 52264791785 wird im App-Bau rot. Die Linux-Prüfung des Bauers konnte das nicht zeigen, weil die Umgebung dort nachgebaut ist.
+- **Lösung:** `@MainActor` vor `final class VerdeckteAufgabenTests` und den Prüflauf neu starten. Sonst kein Typfehler gefunden; alle anderen Tests, die `ScreenshotSupport` benutzen, sind ausgezeichnet.
+
+### S1: verdeckte Aufgaben: behoben, kleiner Rest
+
+13 eigene Fälle, je für geschlossene und freie Arbeiten (Aufgabe 2 von 3):
+
+| Fall | Ergebnis |
+|---|---|
+| KI setzt `covered` (nicht bearbeitet, falsch oder richtig; auch wenn die App keinen Balken findet; auch wenn nur die Frage verdeckt ist) | immer **offen**, Note gesperrt |
+| `covered` fehlt, nichts gelesen, Balken zwischen den Nachbarn oder über der ersten Aufgabe | **offen** |
+| `covered` fehlt, nur die Frage verdeckt, Antwort darunter lesbar | **bleibt falsch, 0 Punkte** |
+| `covered` fehlt, ein Teil der Antwort gelesen, ohne Stelle oder Stelle neben dem Balken | **bleibt falsch, 0 Punkte** |
+| `covered` fehlt, KI nennt eine Stelle knapp unter dem Balken | **bleibt „Nicht bearbeitet“, 0 Punkte** |
+| KI lässt die Aufgabe weg | fehlt in Liste, Summe und Höchstpunkten; kein Abzug, aber auch kein Hinweis |
+| Aufgabe wirklich leer, nur der Kopf schwarz | „nicht bearbeitet“, richtig so |
+
+- **Punkte und Note:** Eine offene Aufgabe zählt bei den erreichten Punkten nicht, bei den Höchstpunkten schon (2 von 3). Der Notenvorschlag ist gesperrt, auf dem Bogen stehen „richtig, falsch, offen“ statt Punkten. Nach „ohne diese Aufgabe werten“ fällt sie ganz heraus.
+- **Der Rest ist klein:** Er braucht zwei Dinge zugleich, der Nutzer übergeht den deutlichen Hinweis vor dem Senden, und die KI missachtet die ausdrückliche Regel im Rezept. Wie oft sie das tut, zeigen nur echte Blätter. Günstige Verbesserung: Bei „falsch“ und „nicht bearbeitet“ auch fragen, wenn ein Balken bis etwa eine Zeile über oder neben der Stelle liegt.
+
+### S1c: Suche der Balken im Foto
+
+25 gezeichnete Seiten (19 ohne, 6 mit echtem Balken) und 13 Beispielfotos dieser App:
+
+| Bild | Balken gefunden | Folge |
+|---|---|---|
+| schwarze Schrift, fette Schrift, Tabellenlinien, Schatten bis 5 % Helligkeit, dunkler Tisch, Tafel auf Foto | keine | keine |
+| 16 Pixel dicke Tabellenlinien, sehr dunkle Tafel, Bildschirm im Dunkelmodus, fast schwarzer schiefer Rand | 11 bis 109 | **leere** Aufgaben werden gefragt (4 von 4), beantwortete höchstens 2 von 16 |
+| gedruckter schwarzer Tabellenkopf, Klaviertasten, Balkendiagramm, Quadrat, Kreis | 0 bis 9 | im Versuch keine Rückfrage |
+| dick mit Filzstift durchgestrichen | 1 | diese Aufgabe wird gefragt, vertretbar |
+| 13 Beispielfotos dieser App (Schulblätter ohne Balken) | keine | keine |
+
+- **Was der Nutzer sieht:** „Hier liegt vielleicht ein schwarzer Balken. Schau bitte aufs Blatt …“ mit richtig, falsch, nicht lesbar. Nie ein Urteil, nie Punktabzug. Kostet einen Fingertipp je leerer Aufgabe. Für normale Fotos unkritisch.
+- **Nicht gefunden:** ein einzelner Balken über mehr als 30 % der Seitenhöhe und sehr kleine, schmaler als 4 % der Breite. Dann hilft nur das Rezept.
+
+### T1 bis T7 und Zahlen
+
+| Punkt | Urteil |
+|---|---|
+| T1 | behoben. Neu: Bei „≈“ gelten 10 % Abstand, „22 : 7 ≈ 3,41“ (Zahlendreher) und „398 + 203 ≈ 660“ bleiben still, wenn die KI „richtig“ sagt. Klein; 5 % genügen |
+| T2 | behoben. Kehrseite: „Vielfaches von 7: 20“ und „Teiler von 12: 5“ mit Haken der KI bleiben still, ebenso „Zeichne das Rechteck und berechne die Fläche“ mit 27,5 statt 28 cm². Klein |
+| T3 | behoben, mit neuem Fehler U2 |
+| T4, T6 | offen im Kern, wie gemeldet |
+| T5 | behoben, soweit sinnvoll |
+| T7 | behoben. Hinweis, Tipp und Startseite nennen in allen 8 Sprachen dieselben Angaben. **Die Datenschutzseite gibt es nur auf Deutsch und Englisch** (schon immer so); beide sagen dasselbe. Die Angabe ist dort vollständiger als in der App (auch Lehrkraft, Telefon), kein Widerspruch |
+
+115 eigene Aufgaben: unnötig offen 0, richtige Antwort mit Kreuz unbemerkt 0, falscher Haken unbemerkt 1 (22 : 7, siehe T1). 277 alte Aufgaben unverändert. Schwärzung, dieselbe Liste: Persönliches **87 von 113** (vorher 73), gewöhnliche Aufgaben frei 62 von 62, Sätze mit Feldwort frei weiter 8 von 38.
+
+### Neue kleine Mängel
+
+| Nr. | Ablauf | Lösung |
+|---|---|---|
+| U2 | Das Feldwort „kl“ trifft jetzt Wörter, die mit „Kl“ beginnen, wenn ein großgeschriebenes Wort und danach noch eines oder eine Zahl folgt: „Klebe Bild 3 ein“, „Kläre Aufgabe 4“, „Klammern: Rechne 3 · (4 + 5)“, „Kleidung: Hose, Hemd“, „Klee, Rose, Tulpe“ werden verdeckt, vorher frei. Ursache ist die Kern-Regel „Anfang eines Worts, wenn ein Name folgt“ (`announces`) | „kl“ wieder streichen; „Kl.“ bleibt. „Kl 5b“ ist den Verlust nicht wert. Die fünf Zeilen in `testTasksAndSolutionsStayReadable` aufnehmen |
+| U3 | „geb. 1756“, „Unterschrift“ im Satz, „Email: Write …“, „Geburtstag: Wie alt …“ werden ebenfalls verdeckt | hinnehmbar, nur festhalten |
+| U4 | Entscheidet der Erwachsene eine ganz verdeckte Aufgabe, steht danach „Nicht bearbeitet“ neben dem Haken oder Kreuz, auch im PDF (Pieces.swift:212 und 252, SheetExport `lines`) | bei `doubt == .covered` „Verdeckt“ statt „Nicht bearbeitet“ |
+| U5 | Kommentar in `SchwaerzungTests`: „Bis dahin fragt die App nach“. Das gilt nicht, wenn nur die Frage verdeckt ist und die KI es nicht meldet | „meist“ und Verweis auf Nachtrag 3 |
+
+### Die 20 erwarteten Fehlschläge
+**Ehrlich, kein Versteck.** Erwartet wird das richtige Verhalten („bleibt frei“), der Grund steht dabei, und der Bericht nennt sie. Jeder der 20 schlägt einzeln fehl; behebt der Kern einen, wird der Test rot und meldet es (nachgestellt: 27 Prüfungen, 0 rot, 20 erwartete Fehlschläge). Sie zählen in der Testausgabe nicht als Fehler, deshalb darf „alle Tests grün“ nicht als „keine Lücke“ gelesen werden.
+
+### Verloren
+Keine Funktion. Der Satz „Tippe einen Balken an, um ihn zu entfernen“ ist im neuen Hinweis aufgegangen.
+
+### Nicht prüfbar
+Bau und Tests; `testResultAsksForTaskUnderBar` mit echtem Bild; ob die KI `covered` zuverlässig setzt; der längere Hinweis bei großer Schrift (wartet auf Fotos).
