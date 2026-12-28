@@ -321,3 +321,96 @@ Kein falsches „Passt“ bei Rohem, Rohmilch, Leber, Quecksilber-Fisch, Alkohol
 - Seiten von BfR und BZfE sind von hier gesperrt; die Tabelle für die Fachperson habe ich fachlich nicht abgenommen.
 - Offen wie bisher: NP8 (Angaben des Inhabers), K9 (Kauf-Test).
 - **Wartet auf Fotos:** „Nicht alles geprüft“, Titelfrage, Käse- und Salatfrage im Ergebnis.
+
+# 28.12., Funktion nach Runde 3
+
+Gleicher Nachprüfer, nichts gebaut. Stand `7beaaba93d23b9503bcee2040a11036b568080b3` gegen `219008af76ac302346f9ee64a20b0b0fe5e048fd`. Neue Listen **vor** dem Lesen von Bericht und Änderungen geschrieben. Beide Stände aus dem Original-Quelltext unter Linux übersetzt und mit denselben Listen gerechnet. Ungünstiger Fall wie immer: **Die KI meldet nur „ok“ und keinen Alkohol.** Kein iPhone. Pfade unter `Apps/Bauchgefuehl/Sources/`.
+
+**Urteil: am Quelltext noch nicht bestanden.** Kein schwerer Mangel, die Runde ist klar sicherer als die davor. Zwei mittlere Punkte mit falschem „Passt“ bleiben, einer davon in Teilen neu: U7 (Salat und Obst „to go“, Beutelsalat, Buffet) und U8 (Tiramisu fragt nicht nach Alkohol). Beide sind klein im Aufwand. U5 ist hinnehmbar.
+
+| Prüflauf (`21d9dee9c6017fc4e5e71c76fbe27341b68f702c`) | Stand beim Schreiben |
+|---|---|
+| 52271784820 (Tests) | offen: Übersetzungen und Proxy grün, Kern-Tests übersprungen, App-Bau wartet |
+| 52271783612 (Fotos) | offen: App-Bau wartet |
+
+## 1. Sicherheit: 408 neue heikle Namen in acht Sprachen
+
+| | Runde 2 | Runde 3 |
+|---|---|---|
+| Rot | 119 | 159 |
+| gelb mit Frage, danach „Passt“ | 52 | 85 |
+| „Nicht sicher“ | 227 | 153 |
+| kein Urteil (Mittel) | 5 | 5 |
+| **„Passt“ ohne Frage** | 5 | **6** |
+| als Titel neben Brot, Butter, Tomaten: Ja auf die Titelfrage genügt, oder gleich „Passt“ | 141 | **81** |
+
+Die sechs: Brownie-Teig, Salat vom Buffet, Obst to go, Grüne Papaya, Türkisch Pfeffer (Lakritz), Zander. Zander ist laut Tabelle in Ordnung, also **fünf falsche**. Kein falsches „Passt“ ohne Frage bei Rohmilch, Leber, rohem Fleisch, rohem Fisch, Alkohol, Quecksilberfisch, Sprossen und Koffein. Die Aussage des Bauers „0 Passt“ gilt für seine Listen, nicht allgemein.
+
+### U7, mittel, teils neu: Salat und Obst „to go“, aus dem Beutel oder vom Buffet sind „Passt“ ohne Frage
+- **Ablauf:** Gericht „Salat to go“ mit Kopfsalat, Tomaten, Mais: „Passt“. Ebenso „Beutelsalat“ mit Rucola und Feldsalat, „Obst to go“ mit Melone und Ananas, „Salad to go“. In Runde 2 waren diese vier noch „Nicht sicher“ oder mit Frage. Schon vorher falsch: „Salat vom Buffet“, „Salad bar“, „Obst vom Buffet“, „Brownie-Teig“.
+- **Widerspruch zur eigenen Tabelle:** „Aus dem Beutel oder von der Theke lieber nicht.“ „Salat“ allein fragt richtig, der gefährlichere Name nicht.
+- **Ursache:** „to go“ steht neu bei den harmlosen Beschreibungen (KnownFoods:522). „Beutel“ gilt neu als harmlose Endung (KnownFoods:286). `isOnlySalad` (KnownFoods:61) erkennt den Salat dann nicht mehr, und die Frage entfällt.
+- **Häufigkeit:** Alltag im Supermarkt. Falsch nur, wenn die KI nichts meldet. Als Packung fotografiert bleibt es „Nicht sicher“, weil die Zutatenliste fehlt.
+- **Lösung:** „to go“, „Beutel“, „Buffet“, „Theke“, „Salatbar“ sind nie harmlos. Bei Salat und Obst lösen sie immer die vorhandene Frage aus. „Teig“ hinter Kuchen, Brownie oder Keks ist rot wie Keksteig.
+- **Test:** Salat, Obst, Rohkost mal „to go, aus dem Beutel, vom Buffet, von der Theke, Salatbar“ in acht Sprachen, auch mit Zutaten: ohne Antwort nie `ok`.
+
+### Ein falsches Ja auf die Titelfrage: klein
+- Vier Dinge müssen zusammenkommen: unbekannter Name, KI nennt nur Harmloses, sie meldet auch keinen Alkohol, und die Nutzerin antwortet falsch. Die Frage kam bei 3 von 134 Tellern.
+- **Die neue Fassung reicht fast.** Leber deckt der erste Halbsatz ab („nur drin, was in der Liste steht“): Bei „Crostini toscani: Brot, Zwiebeln, Kapern“ ist das ehrliche Nein richtig. **Rohmilch fehlt wirklich:** „Kakao vom Bauernhof“ mit Milch und Kakao, „Kefir vom Bauernhof“, „Milch vom Automaten“. Hier ist das ehrliche Ja richtig, und trotzdem kommt „Passt“ (K18).
+- **Lösung ohne längeren Satz** (Regel 38 im Ablauf, ein Tipp statt Wortlisten): zwei kurze Fragen. „Ist nur drin, was in der Liste steht?“ und „Ist etwas Rohes, Rohmilch, Leber oder Alkohol dabei?“ „Weiß ich nicht“ bleibt gelb. Dann muss kein weiterer Gerichtsname ergänzt werden.
+
+## 2. Zwei Gefahren in einer Speise
+43 Speisen mit zwei Gefahren gerechnet:
+- **Gut:** 16 sind sofort rot (Eierlikör, Irish Coffee, Coq au vin, Thunfischtatar). Nennt die KI die Zutaten, fragt die App jede einzeln ab: Burger mit Spiegelei (Fleisch und Ei), Käsefondue (Alkohol und Käse), Sushi mit Mayonnaise, Pizza mit Salami und Gorgonzola.
+- **Schlecht:** Speisen, bei denen beides im Rezept steckt und nur eines gefragt wird: **Tiramisu, Matcha-Tiramisu, Zabaione, Sabayon** (fragt Ei, nicht Alkohol), **Trifle, Zuppa inglese, Schwarzwälder Kirschtorte** (fragt Alkohol, nicht Ei). Vitello tonnato fragt nach dem Fleisch und dem Titel, nicht nach Ei und Thunfisch.
+
+### U8, mittel: Tiramisu und Zabaione werden nach „ohne rohes Ei“ zu „Passt“, obwohl oft Alkohol darin ist
+- **Ablauf:** Tiramisu im Restaurant. Einzige Frage: „Ist es bestimmt ohne rohes Ei gemacht?“ Ehrliches Ja, dann „Passt“. Marsala oder Amaretto wird nie erwähnt. Zabaione besteht aus Ei, Zucker und **Wein**.
+- **Was schützt:** Meldet die KI Alkohol oder nennt sie Marsala, ist es rot (nachgerechnet). Ihre Anleitung verlangt das auch bei „kann enthalten“. Darum nicht schwer. Anders als bei der Titelfrage braucht es hier aber **keinen Fehler der Nutzerin**, und Tiramisu ist Alltag.
+- **Lösung:** eine Speise darf zu zwei Einträgen gehören: `tiramisu` und `boozy`. Beide Fragen gibt es schon in acht Sprachen. Nur die oben genannten Speisen, nicht jede Mousse.
+- **Test:** Tiramisu, Zabaione, Sabayon, Trifle, Zuppa inglese: beide Fragen, ein einzelnes Ja ergibt nie `ok`.
+
+## 3. Nutzen (U5): hinnehmbar, klein
+Neue Listen, je einmal gemessen, „nie Passt“:
+
+| Liste | Runde 2 | Runde 3 |
+|---|---|---|
+| 66 Namen | 4 | 4 (6 %) |
+| 40 Teller | 10 | 8 (20 %) |
+| 26 Etiketten | 7 | 3 (12 %) |
+| **zusammen 132** | 21 (16 %) | **15 (11 %)** |
+
+Meine alten Listen: 13 von 322 (4 %), sie sind aber teils eingearbeitet.
+- **Einordnung:** 11 von 100 liegt an der Schwelle, ist ungefährlich und sinkt mit neuen Wörtern nur noch langsam. Auf neuen Namen brachte diese Runde nichts mehr. **Kein Grund, weitere Wortlisten zu bauen**; jede Ergänzung kann wie „to go“ eine Lücke öffnen.
+- **Einfacher:** Bei „Nicht sicher“ neben dem unbekannten Wort eine feste kurze Liste zeigen: „Prüf selbst: roh? Rohmilch? Leber? Alkohol?“ Das hilft sofort, ohne dass die App „Passt“ behauptet.
+- **Eine Ausnahme lohnt:** „Hart gekochtes Ei“ (getrennt geschrieben) ist „Nicht sicher“, „Hartgekochtes Ei“ passt. Das ist in der Schwangerschaft Alltag.
+
+## 4. K13 bis K17, geänderter Test
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| K13 | bestanden | 392 und 398 Zeichen vollständig: „Passt“; Abbruch mit Komma, „(Milch“, „und“, „…“: nicht alles geprüft; ab 1.425 Zeichen ohne Punkt gekürzt |
+| K14 | bestanden, Rest in U7 | alle fünf Beispiele und weitere Sprachen fragen. Ohne Frage: Obstspieß, Melonenbällchen, Fruit platter |
+| K15 | bestanden, zwei Nebenwirkungen (K19) | Fenchel im Etikett von Tee, Kräutertee, Stilltee, Babytee, Tisane immer rot |
+| K16 | bestanden | alle 13 genannten Speisen rot oder mit eigener Frage |
+| K17 | bestanden | „Dessert im Glas“ fragt nach Ei; Alkohol fehlt auch hier, siehe U8 |
+| Test 391 Zeichen | **richtig geändert** | Das alte Beispiel war von einer vollständigen Liste nicht zu unterscheiden. Es endet jetzt mit Komma, die Aussage bleibt |
+
+Der Bauer nennt die Folge selbst: Kürzt der alte KI-Dienst glatt an einer Zutat **und** vergisst „…“, merkt die App es nicht mehr. Deshalb das neue Rezept vor der App veröffentlichen.
+
+## 5. Neue kleine Punkte
+
+| ID | Mangel | Lösung |
+|---|---|---|
+| K18 | Titelfrage nennt keine Rohmilch | siehe Teil 1 |
+| K19 | Fenchel: „Fenchelsalat mit Eistee“ und jedes Gericht mit „Tee“ im Namen und Fenchelgemüse sind rot. Umgekehrt ist eine Packung mit Markennamen ohne das Wort Tee und „Fenchel, Anis, Kümmel“ jetzt „Passt“, vorher „Nicht sicher“ | Rot nur bei Teezutaten im selben Teil; Fenchel mit Anis oder Kümmel als ganze Liste gilt als Tee |
+| K20 | Muskateller-Trauben sind rot als Alkohol („Uvas moscatel“, „Muscat grapes“), ebenso „Salat Mimosa“. Vorher „Nicht sicher“ | Ausnahme mit Traube, raisin, uva, grape; Mimosa nur als Getränk |
+| K21 | Falsche Frage: „Seelachsfilet“ fragt „nicht mehr rosa?“ wie Fleisch (vorher „Passt“), „Wiener Schnitzel“ fragt wie bei Würstchen „vor dem Essen heiß gemacht?“ | Seelachs zu `whitefish`; „Wiener Schnitzel“ zu `meat` |
+
+## 6. Verlorene Funktionen, Typfehler
+- Keine Funktion verloren. Ansichten unverändert gegenüber Runde 2.
+- Der Rechenteil übersetzt unter Linux ohne Fehler. Muster `a < b, c > (…)` kommt nicht vor. `@MainActor` ist nur an der neuen Testklasse dazugekommen und dort richtig. Übersetzungen in Ordnung, neue Fragen in acht Sprachen gelesen, sinngleich.
+- Proxy: Niederländisch und Polnisch jetzt mit Namen genannt, richtig.
+
+## 7. Nicht prüfbar
+Echte Antworten der KI, beide Läufe, App-Tests und Ansichten auf dem iPhone. Rezept mit 1.500 Zeichen unveröffentlicht. Fachliche Abnahme der Tabelle (Punkte 9 bis 12). Offen wie bisher: NP8, K9. **Wartet auf Fotos** wie in Runde 2.
