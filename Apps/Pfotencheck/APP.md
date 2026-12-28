@@ -99,8 +99,8 @@ Die Antworten auf die vier Fragen hat der Bauer selbst zugeordnet; das ist kein 
 `testOccasionNeverCalmsAnEmergency` stellt die Anlässe vor jede Notfall-Notiz der Listen: keine wird grün. Steht nur ein Anlass da, braucht jeder Teilsatz ein eigenes Thema; Liegen und Sitzen ist nur mit „gern“ ruhig,
 dünn, hängend und größer nur bei Fell oder einer Stelle. Manche Wortpaare sind nie ruhig (`pairs`: nasses Maul, unter dem Bett, im Kreis, dickes Ohr).
 
-**Fallen (Nachprüfung zu Lauf 6):** „il est tombé“ sieht ohne Akzent aus wie „son poil tombe“. „tombe“, „cae“, „cade“, „cai“, „valt“, „wypada“, „fällt“ und „falls“ sind nur neben Fell, Krallen, Zähnen, Federn,
-Krusten oder Zecken im selben Satzstück ruhig (`falls`, `shed`; `testFallingOverIsNotShedding`). Salz, Shampoo und Farbe lecken oder trinken fragt in allen 8 Sprachen nach Gift (`testSaltShampooAndPaintAsk`).
+**Fallen (Nachprüfung zu Lauf 6):** „il est tombé“ sieht ohne Akzent aus wie „son poil tombe“. „tombe“, „cae“, „cade“, „cai“, „valt“, „wypada“, „fällt“ und „falls“ sind nur ruhig, wenn Fell, Kralle, Zahn, Feder,
+Kruste oder Zecke selbst ausfällt und sonst nichts Unbekanntes im Satzstück steht (`isShedding`). „seit der Zecke fällt er um“, „fällt hin“ und „se cae“ bleiben neutral (`testFallingAfterATickOrWhileGroomingIsNeverCalm`). Salz, Shampoo und Farbe lecken oder trinken fragt in allen 8 Sprachen nach Gift (`testSaltShampooAndPaintAsk`).
 
 **Pilz:** Hautpilz nur mit Körperstelle im selben Teilsatz und ohne Maul, Fressen, Lecken, Garten oder Finden in der ganzen Notiz (`NoteCheck.isSkinFungus`). „Ist das ein Pilz?“ fragt nach Gift.
 

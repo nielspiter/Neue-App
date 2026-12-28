@@ -74,6 +74,38 @@ final class Nachpruefung6Tests: XCTestCase {
 
     // MARK: Wortliste
 
+    /// „seit der Zecke fällt er um“: Zecke, Kralle, Zahn und Fell zählen nur, wenn sie selbst ausfallen (Nachprüfung zu Lauf 7, P1).
+    func testFallingAfterATickOrWhileGroomingIsNeverCalm() {
+        let falls = [
+            "de": ["seit der Zecke fällt er um", "fällt nach der Zecke um", "fällt beim Krallen schneiden um", "fällt um seit der Zecke", "fällt hin wenn ich das Fell bürste", "fällt auf die Zähne", "seit dem Krallen schneiden fällt er oft", "fällt seit der Zecke", "nach dem Haare schneiden fällt sie", "fällt mit Zecke um", "Zecke entfernt fällt oft", "Fell stumpf fällt um", "fällt beim Fell bürsten hin", "wenn die Krallen lang sind fällt er", "er fällt weil die Krallen lang sind", "Zecke am Ohr fällt um"],
+            "en": ["since the tick he falls over", "falls over after the tick", "he falls when I cut his nails", "falls when I brush his fur", "falls on his teeth", "falls a lot since the tick", "tick removed falls over", "falls off when I brush his fur", "long nails falls a lot", "after the tick she keeps falling"],
+            "fr": ["il tombe depuis la tique", "elle tombe après la tique", "il tombe quand on coupe ses griffes", "il est tombé sur ses dents", "tombe depuis la tique", "tombe quand je brosse son poil", "tique enlevée tombe souvent", "tombe avec ses griffes longues", "ses griffes sont longues il tombe", "tombe sur les dents", "il tombe à cause de ses griffes"],
+            "es": ["se cae desde la garrapata", "se cae cuando le cepillo el pelo", "cae desde la garrapata", "se cae al cortar las uñas", "se cae sobre los dientes", "se cae mucho desde la garrapata", "después de la garrapata se cae", "cae cuando le corto el pelo", "se cae con el pelo largo"],
+            "it": ["cade dopo la zecca", "cade quando taglio le unghie", "cade da quando ha la zecca", "cade sui denti", "cade quando spazzolo il pelo", "dopo la zecca cade spesso", "cade con il pelo lungo", "zecca tolta cade spesso"],
+            "pt": ["cai desde a carraça", "cai quando corto as unhas", "cai sobre os dentes", "cai quando escovo o pelo", "depois da carraça cai muito", "cai depois da carraça", "cai com as unhas compridas"],
+            "nl": ["valt om sinds de teek", "valt bij het nagels knippen", "valt om na de teek", "valt op zijn tanden", "valt als ik zijn vacht borstel", "sinds de teek valt hij vaak", "valt vaak sinds de teek", "teek verwijderd valt vaak", "valt uit de mand sinds de teek"],
+            "pl": ["upada od czasu kleszcza", "od kleszcza wypada", "przewraca się po kleszczu", "wypada przy obcinaniu pazurów", "przewraca się przy czesaniu sierści", "pada od kleszcza", "wypada po kleszczu z legowiska"]
+        ]
+        let sheds = [
+            "de": ["Fell fällt aus", "seine Haare fallen aus", "am Rücken fällt Fell aus", "seit zwei Wochen fällt Fell aus", "die Kralle fällt ab", "ihm fallen viele Haare aus", "das Fell fällt büschelweise aus"],
+            "en": ["his hair falls out", "fur falls out in clumps", "her fur falls out a lot"],
+            "fr": ["son poil tombe", "ses poils tombent beaucoup", "ses dents de lait tombent", "son poil tombe depuis une semaine"],
+            "es": ["se le cae el pelo", "se le cae mucho pelo", "se le caen los dientes de leche"],
+            "it": ["gli cade il pelo", "cadono i denti da latte", "il pelo cade"],
+            "pt": ["cai o pelo", "caem os dentes de leite", "o pelo cai muito"],
+            "nl": ["haar valt uit", "zijn vacht valt uit", "haren vallen in plukken uit"],
+            "pl": ["sierść wypada kępkami", "wypadają zęby mleczne", "sierść wypada"]
+        ]
+        for (language, texts) in falls {
+            for text in texts {
+                for note in [text] + (occasions[language] ?? []).prefix(2).flatMap({ ["\($0), \(text)", "\(text). \($0)"] }) {
+                    XCTAssertFalse(CalmNote.isUnderstood(note) && read(note, language).isCalm, "\(language): \(note)")
+                }
+            }
+        }
+        for (language, texts) in sheds { for text in texts { XCTAssertTrue(CalmNote.isUnderstood(text) && read(text, language).isCalm, "\(language): \(text)") } }
+    }
+
     /// „il est tombé“ sieht ohne Akzent aus wie „son poil tombe“: Umfallen ist nie ruhig, Ausfallen von Fell und Zähnen schon (Nachprüfung zu Lauf 6, K1).
     func testFallingOverIsNotShedding() {
         let falls = [

@@ -42,18 +42,77 @@ enum CalmNote {
         (["auge", "eye", "oeil", "yeux", "ojo", "occhi", "olho", "oog", "ogen", "oko", "oczy"], ["ganz", "sehr", "stark", "extrem", "total", "very", "really", "tres", "muy", "molto", "muito", "erg", "heel", "bardzo"]),
         (["nase", "nose", "nez", "nariz", "naso", "neus", "nos"], ["lauft", "running", "runny", "coule", "cola", "corre", "loopt", "cieknie"])
     ]
-    /// „tombe“, „cae“, „fällt“: Fell, Krallen, Zähne, Federn, Krusten und Zecken fallen aus, ein Tier fällt um. Ohne Akzente sieht „il est tombé“ (gestürzt) genauso aus.
+    /// „tombe“, „cae“, „fällt“: Ruhig nur, wenn Fell, Kralle, Zahn, Feder, Kruste oder Zecke selbst ausfällt (`isShedding`). Sonst kann das Tier fallen.
+    /// Ohne Akzente sieht „il est tombé“ (gestürzt) genauso aus wie „son poil tombe“.
     private static let falls: Set<String> = [
         "fallt", "fallen", "falls", "falling", "fall", "tombe", "tombent", "cae", "caen", "cade", "cadono", "cai", "caem", "valt", "vallen", "wypada", "wypadaja"
     ]
     /// Was ausfallen darf, als Wortanfänge.
     private static let shed = [
-        "haar", "fell", "krall", "zahn", "milchz", "zeck", "krust", "schupp", "feder", "wimper", "schnurrhaar", "winterfell", "unterwoll", "buschel", "warze",
-        "hair", "fur", "coat", "claw", "nail", "tooth", "teeth", "tick", "scab", "crust", "feather", "whisker", "clump", "poil", "pelage", "griffe", "ongle", "dents", "tique", "croute", "plume", "moustache", "touffe",
-        "pelo", "pelaje", "diente", "garrapata", "costra", "pluma", "bigote", "mechon", "peli", "mantello", "unghi", "artigl", "dente", "denti", "zecc", "crost", "piume", "baffi", "ciuff",
-        "unha", "carraca", "bigode", "tufo", "vacht", "nagel", "tand", "teek", "teken", "korst", "veren", "snorha", "pluk",
-        "siers", "wlos", "pazur", "zab", "zeby", "kleszcz", "strup", "pior", "wasy", "kepk"
+        "haar", "haren", "fell", "krall", "zahn", "milchz", "zeck", "krust", "schupp", "feder", "wimper", "schnurrhaar", "winterfell", "unterwoll", "warze",
+        "hair", "fur", "coat", "claw", "nail", "tooth", "teeth", "tick", "scab", "crust", "feather", "whisker", "poil", "pelage", "griffe", "ongle", "dents", "tique", "croute", "plume", "moustache",
+        "pelo", "pelaje", "diente", "garrapata", "costra", "pluma", "bigote", "peli", "mantello", "unghi", "artigl", "dente", "denti", "zecc", "crost", "piume", "baffi",
+        "unha", "carraca", "bigode", "vacht", "nagel", "tand", "teek", "teken", "korst", "veren", "snorha",
+        "siers", "wlos", "pazur", "zab", "zeby", "kleszcz", "strup", "pior", "wasy"
     ]
+    /// „in Büscheln“: So fällt nur Fell aus.
+    private static let tufts = ["buschel", "clump", "touffe", "mechon", "ciuff", "tufo", "pluk", "kepk"]
+    /// Ohne diese Wörter ist auf Deutsch, Englisch und Niederländisch nicht gesagt, dass etwas ausfällt.
+    private static let outward: Set<String> = ["aus", "ab", "raus", "heraus", "out", "off", "uit", "af"]
+    /// Hinter diesen Wörtern ist Zecke, Kralle oder Fell nicht das, was fällt: „seit der Zecke“, „beim Krallen schneiden“, „sur ses dents“.
+    private static let relations: Set<String> = [
+        "seit", "nach", "am", "an", "im", "in", "auf", "on", "at", "for", "since", "from", "depuis", "sur", "au", "aux", "dans", "a", "desde", "en", "sobre", "da", "dal", "dalla", "dai", "su", "sul", "sulla", "na", "no", "nas", "nos", "aos",
+        "ha", "do", "da", "op", "aan", "bij", "sinds", "od", "z", "ze", "przy"
+    ]
+    private static let articles: Set<String> = [
+        "der", "die", "das", "dem", "den", "ein", "eine", "einer", "einem", "sein", "seine", "seiner", "seinem", "ihr", "ihre", "ihrer", "ihrem", "unser", "unsere", "the", "his", "her", "its", "some",
+        "le", "la", "les", "l", "son", "sa", "ses", "des", "du", "de", "el", "los", "las", "su", "sus", "un", "una", "une", "il", "lo", "i", "gli", "del", "dei", "suo", "sua", "o", "os", "as", "um", "uma", "seu", "seus",
+        "het", "een", "zijn", "haar", "jego", "jej"
+    ]
+    /// Was sonst noch im Satzstück stehen darf: wem, wie viel, wie oft, wann. Alles andere („er“, „um“, „hin“, „wenn“, „se cae“) kann ein Sturz sein.
+    private static let shedFillers: Set<String> = [
+        "ihm", "ihr", "gli", "lui", "lhe", "mu", "jej", "viel", "viele", "sehr", "etwas", "ein", "wenig", "paar", "oft", "gerade", "immer", "wieder", "noch", "stark", "ganz", "is", "are", "a", "lot", "much", "more", "some", "often", "still",
+        "beaucoup", "peu", "souvent", "plus", "mucho", "mucha", "muchos", "poco", "molto", "molti", "spesso", "tanto", "muito", "muitos", "pouco", "veel", "vaak", "erg", "steeds", "duzo", "troche", "czesto", "bardzo",
+        "lait", "leche", "latte", "leite", "baby", "milk", "mleczne", "mleczny"
+    ]
+    private static let shedTimes = [
+        "heute", "gester", "tag", "woche", "monat", "winter", "sommer", "fruhling", "herbst", "today", "yester", "day", "week", "month", "summer", "spring", "autumn", "aujourd", "hier", "jour", "semaine", "mois", "hiver", "ete", "printemps",
+        "hoy", "ayer", "dias", "semana", "mes", "invierno", "verano", "oggi", "ieri", "giorn", "settiman", "mesi", "estate", "inverno", "hoje", "ontem", "verao", "vandaag", "gister", "dagen", "weken", "maand", "zomer", "dzis", "wczoraj", "dni", "tygod",
+        "miesiac", "zima", "lato", "zwei", "drei", "two", "three", "deux", "trois", "dos", "tres", "due", "tre", "dois", "twee", "drie", "dwa", "dwoch", "trzy", "trzech"
+    ]
+    private static let shedPlaces = [
+        "ruck", "bauch", "ohr", "pfote", "schwanz", "bein", "back", "belly", "ear", "paw", "tail", "leg", "dos", "ventre", "oreille", "patte", "queue", "lomo", "barriga", "oreja", "pata", "cola", "schiena", "pancia", "orecchi", "zamp", "coda",
+        "costas", "orelha", "cauda", "rug", "buik", "oor", "poot", "poten", "staart", "grzbie", "brzuch", "uch", "uszach", "lap", "ogon"
+    ]
+
+    /// Ist Fell, Kralle, Zahn oder Zecke selbst das, was fällt? `piece` ist das Satzstück um das Fallen herum.
+    private static func isShedding(_ piece: [String], verb: Int) -> Bool {
+        func starts(_ word: String, _ list: [String]) -> Bool { list.contains { word.hasPrefix($0) } }
+        let isGermanic = ["fallt", "fallen", "falls", "falling", "fall", "valt", "vallen"].contains(piece[verb])
+        if isGermanic, !piece.contains(where: outward.contains) { return false }
+        // „se le cae el pelo“, nie „se cae“.
+        if let own = piece.firstIndex(of: "se"), own + 1 >= piece.count || !["le", "les"].contains(piece[own + 1]) { return false }
+        var hasSubject = false
+        for (i, word) in piece.enumerated() where i != verb {
+            var before = i - 1
+            while before >= 0, before != verb, articles.contains(piece[before]) || shedFillers.contains(piece[before]) { before -= 1 }
+            let isGoverned = before >= 0 && before != verb && relations.contains(piece[before])
+            // Niederländisch „haar“ heißt auch „ihr“, darum nur direkt vor dem Fallen.
+            if word == "haar", piece[verb].hasPrefix("va"), i + 1 != verb { continue }
+            if starts(word, tufts) { hasSubject = true; continue }
+            if starts(word, shed) {
+                if isGoverned { return false }
+                // „tique tombe“ ohne Artikel kann heißen: Zecke gehabt, das Tier fällt.
+                if starts(word, ["zeck", "tick", "tique", "garrapata", "zecc", "carraca", "teek", "kleszcz"]), i == 0 || !articles.contains(piece[i - 1]) { return false }
+                hasSubject = true
+                continue
+            }
+            let isPlace = starts(word, shedPlaces) && isGoverned
+            guard isPlace || Int(word) != nil || word == "se" || articles.contains(word) || shedFillers.contains(word) || relations.contains(word) || outward.contains(word) || starts(word, shedTimes) else { return false }
+        }
+        return hasSubject
+    }
+
     private static let joins: Set<String> = ["und", "aber", "and", "but", "et", "mais", "y", "pero", "e", "ma", "mas", "en", "maar", "i", "ale"]
     private static let only: Set<String> = ["nur", "only", "just", "seulement", "solo", "so", "alleen", "tylko", "viel", "lot", "beaucoup", "mucho", "molto", "muito", "veel", "duzo"]
     private static let likes: Set<String> = [
@@ -177,9 +236,7 @@ enum CalmNote {
                 let ends = ["cade", "cadono"].contains(words[i]) ? CalmNote.joins.subtracting(["i"]) : CalmNote.joins
                 let from = words[..<i].lastIndex(where: ends.contains).map { $0 + 1 } ?? 0
                 let to = words[i...].firstIndex(where: ends.contains) ?? words.count
-                // Niederländisch „haar“ heißt auch „ihr“: „valt op haar zij“ ist ein Sturz, „haar valt uit“ nicht.
-                let isHer = ["valt", "vallen"].contains(words[i]) && !words[from..<to].contains("uit")
-                guard words[from..<to].contains(where: { word in !(isHer && word == "haar") && CalmNote.shed.contains { word.hasPrefix($0) } }) else { return false }
+                guard CalmNote.isShedding(Array(words[from..<to]), verb: i - from) else { return false }
             }
             func has(_ starts: [String]) -> Bool { words.contains { word in starts.contains { word.hasPrefix($0) } } }
             if !words.contains(where: CalmNote.likes.contains), CalmNote.pairs.contains(where: { has($0.first) && has($0.second) }) { return false }
