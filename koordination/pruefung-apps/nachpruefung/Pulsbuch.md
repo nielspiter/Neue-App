@@ -1,0 +1,118 @@
+# Pulsbuch (im Store: TensiNote): Nachprüfung der Funktion
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Quelltext der App gelesen; Mittelwerte, Zeiträume, Bericht-Zeilen, Eingabe, Warnhinweis, Reise und Zeitumstellung unter Linux mit dem Original-Code nachgerechnet. Kein iPhone, kein Mac.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Letzter Stand mit grünem Prüflauf | `eba3cd460` (16.12.) | Lauf 49788247939 grün, 12 Tests im Quelltext |
+| Letzter Prüflauf auf dem Zweig | 23.12. | Lauf 51368049361 „failure“: kein Mac frei, nichts gebaut |
+| Letzter Stand mit grünen Tests laut Commit-Text | `0dd1b9917` | „87 Tests grün“, kein Lauf dazu bei GitHub |
+| Heute | `2f975d312` (26.12., 08:10 UTC) | vier Commits später, alle „ungetestet“ (24 Dateien, rund 1.000 Zeilen neu); 90 Tests im Quelltext; **kein Prüflauf zu diesem Stand** |
+
+Pfade ohne Ordner liegen unter `Apps/Pulsbuch/Sources/` oder `Sources/Views/`. „alt“ = `eba3cd460`.
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel. Rechnen, Bericht und Datenschutz auf dem Gerät halten stand. Offen sind drei mittlere Mängel (N1 bis N3), elf kleine, und der heutige Stand ist nie gebaut worden.
+
+## 1. Funktionen vorher und heute
+
+| Funktion vor dem Umbau | Heute | Ergebnis, Beleg |
+|---|---|---|
+| Eintragen: oben, unten, Puls, springt weiter; Arm, Haltung, Gewicht, Notiz | da; Puls jetzt freiwillig, eigene Tasten, 2. Messung mit Zähler | bestanden, EntryView:375-426 |
+| Ändern, Löschen | da, mit Rückfrage und Meldung bei Fehlern | bestanden, EntryView:503-564, DaySheet:50 |
+| Verlauf mit Zeitraum und Stichwort | da, dazu Tageszeit | bestanden, HistoryView:27-35 |
+| Bericht, PDF, CSV gratis für jeden Zeitraum | da, PDF mit Diagramm, Name und Geburtsdatum freiwillig | bestanden, Report:6-36, ReportView:62-66 |
+| Zielfrage mit „Häufig genannter Wert für Messungen zu Hause“ | Hinweis auf „zu Hause“ ist weg | **verloren, siehe N1** (alt `q.target.home`) |
+| Zielbereich | zwei Obergrenzen statt Bereich | gewollt, APP.md |
+| Abzeichen „Eine Woche“ | ersetzt durch den Wochenabschluss | nichts verloren, WeekDoneView |
+| Erinnerungen, Sprache, Abo verwalten, Wiederherstellen, alles löschen | da | bestanden, MeView; Rest K4 |
+| neu: Apple Health in beide Richtungen, mehrere Personen, Vergleich, Messwoche, Anleitung mit Quellen | da | bestanden; Reste N1, K5, K6 |
+
+Nicht gebaut und im Store-Text nicht behauptet: Ablesen per Foto, kPa, Pfund, Widget, Einlesen einer Tabelle. SOLL Nr. 5 nennt „Einheiten (mmHg, kg/lb)“; gebaut sind mmHg und kg. kPa steht in keinem Papier der App.
+
+## 2. Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Ablesen vom Messgerät | entfällt: Es gibt kein Foto-Ablesen (Entscheidung des Inhabers, 20.12.). Von Hand, gespeichert wird nur mit „Speichern“ | entscheidungen/blutdruck.md, EntryView:152 |
+| Vertauschte oder unmögliche Werte | bestanden | alle 1.000.000 Paare 0 bis 999 geprüft, keine Abweichung von 50–300, 30–200, oben über unten; 84/132 gibt „Bitte prüfen“; `testPlausibility` |
+| Springt nie zu früh weiter | bestanden | alle Werte 50–300 und 30–200 Ziffer für Ziffer getippt |
+| Mittelwerte, Zeiträume, Tageszeiten | bestanden | 4.000 eigene Reihen über 7 und 30 Tage, morgens, tagsüber, abends, nachts: keine Abweichung |
+| Zahl und Urteil widersprechen sich nicht | bestanden | dieselben Reihen: „135“ steht nur da, wenn das genaue Mittel nicht unter 135 liegt. Bewusst: 134,6 steht als 134 da |
+| Grenzwerte mit Quelle | bestanden | 135/85 zu Hause, 140/90 in der Praxis, Quellen verlinkt (`guide.threshold`, Components:136-138); Rest K9 |
+| Hausmessung gegen Praxis beim eigenen Ziel | **nicht bestanden, N1** | GoalQuestionView, TodayView:145 |
+| Erste Messung | bestanden | „1 von 2 Messungen“, kein Mittel behauptet (TodayView:209-213) |
+| Warnung ab 180 oder 110 | bestanden | jede einzelne Messung, nie das Mittel; ein Wert darunter nimmt den Hinweis erst nach 20 Minuten weg (nachgerechnet 1, 10, 19, 20, 30 Minuten). Inhalt (180/110, etwa 30 Minuten, 112) mit dem NVL-Patientenblatt abgeglichen (AWMF 2024-04, Hochdruckliga), nur über Suchauszüge. Reste K1, K2 |
+| Notruf je Land | **nicht bestanden, N2** | `veryhigh.emergency` |
+| Keine Diagnose, keine Medikamentenempfehlung | bestanden, alle 8 Sprachen | „vor der Einnahme messen“ ist Messanleitung; `disclaimer.long` |
+| Arztbericht stimmt mit den Einträgen überein | bestanden | PDF, CSV und Bildschirm nutzen dieselben Messungen und dieselbe Rechnung (Report:8, 45-61; ReportView:27, 440); Anteil im Ziel in allen Reihen gleich; Rest K8 |
+| Einheiten | mmHg überall, Apple Health wird in mmHg umgerechnet | HealthSync:139-145 |
+| Apple Health nur wie versprochen | bestanden | beides ab Werk aus, nur Blutdruck und Puls, nur Hauptperson, eigene Einträge werden nicht zurückgelesen, Gelöschtes kommt nicht wieder; Reste K5, K6 |
+| Erinnerungen | bestanden | feste Uhrzeit nach der Uhr des iPhones, läuft über Umstellung und Reise mit; abgelehnte Erlaubnis wird gesagt (MeView:290-299); neue Texte beim Sprachwechsel |
+| Zeitumstellung | bestanden | 28.3. und 31.10.2027: sieben Tage, 14 Messungen, volle Woche |
+| Reise | bestanden, Rest K7 | 7:30 dort bleibt 7:30 hier; der Warnhinweis rechnet mit echten Zeitpunkten (TodayView:101) |
+| Daten nur auf dem Gerät | bestanden | kein Netzaufruf in der App außer Käufen und Verweisen; geteilte Dateien verschlüsselt und danach gelöscht (Report:297-311) |
+| Vollständiges Löschen | bestanden, Rest K4 | MeView:470-488 |
+| Gratis-Grenzen sperren keine Sicherheitsfunktion | bestanden | Warnung, Eintragen, PDF, CSV, Erinnerungen, Health ohne Abo-Prüfung; gesperrt sind nur Diagramm ab 90 Tagen, Vergleich, neue Personen; vorhandene Personen bleiben nach dem Abo nutzbar |
+| Ohne Netz | bestanden | alles geht; die Bezahlseite sagt es und bietet „Noch einmal versuchen“ (Offer:214-224) |
+| Ohne KI-Adresse | bestanden, ohne Wirkung | keine KI (`usesAI: false`, `freeScans: 0`, Recipe:62-91); Beispielwerte nur im Testbau (DemoData:11) |
+| 8 Sprachen | bestanden | `check_strings.py`: „Übersetzungen OK“; je 321 Zeilen |
+| Datenschutz-Datei | **nicht bestanden, N3** | `PrivacyInfo.xcprivacy` |
+
+## 3. Mängel
+
+### N1, mittel: „Im Ziel“ zu Hause, obwohl das Ziel aus der Praxis stammt
+- **Ablauf:** Der Arzt nennt „unter 140/90“, die übliche Zahl für die Praxis. Die App bietet genau das an (GoalQuestionView, `presets`) und vergleicht damit jede Messung zu Hause. 138/88 zu Hause steht groß als „Im Ziel“ da (nachgerechnet), obwohl die eigene Anleitung ein Mittel ab 135/85 zu Hause als erhöht nennt.
+- Weder Zielfrage noch Zielseite sagen in einer der 8 Sprachen, dass das Ziel für Messungen zu Hause gelten muss. Alt stand dort ein Hinweis; er ist beim Umbau verschwunden.
+- **Häufigkeit:** jeder, der ein Praxisziel einträgt, dann täglich.
+- **Lösung:** ein Satz an der Zielfrage und an der Zielseite: „Fragen Sie nach dem Ziel für Messungen zu Hause. Es liegt oft etwas niedriger als das für die Praxis.“ Keine Umrechnung durch die App.
+- **Test:** Der Satz steht in 8 Sprachen und erscheint auf beiden Seiten.
+
+### N2, mittel, sobald die App außerhalb Europas angeboten wird: fester Notruf 112
+- **Ablauf:** Der Hinweis nennt in sieben Sprachen nur 112, nur Englisch sagt „112 or your local emergency number“. Die Nummer hängt an der Sprache, nicht am Land. In Brasilien, Mexiko, Kanada oder den USA ist 112 nicht die offizielle Nummer. Auf welche Länder der Verkauf beschränkt wird, steht nirgends.
+- **Häufigkeit:** selten, dann aber im Notfall.
+- **Lösung:** Nummer nach dem Land des iPhones aus einer kleinen geprüften Liste, sonst „112 oder die örtliche Notrufnummer“. Mindestens diesen Zusatz in allen Sprachen. Sonst Verkauf auf Länder mit 112 beschränken und das festhalten.
+- **Test:** je Land die erwartete Nummer, unbekanntes Land mit Zusatz, unabhängig von der Sprache.
+
+### N3, mittel: Grund für Datei-Zeitstempel fehlt in Apples Datenschutz-Datei
+- `Resources/PrivacyInfo.xcprivacy` nennt nur CA92.1. Der mitgebaute Kern liest Datei-Zeitstempel (`ResultCache.swift:40-65`), der Kern hat keine eigene Datei. Folge: Beanstandung beim Hochladen möglich.
+- **Lösung:** `NSPrivacyAccessedAPICategoryFileTimestamp` mit `C617.1` ergänzen. **Test:** Eintrag vorhanden.
+
+### Klein
+
+| Nr. | Mangel, Ablauf | Lösung und Test |
+|---|---|---|
+| K1 | **Der Warnhinweis verschwindet beim Tippen des Pulses.** 184/100 eingetragen, Hinweis steht da; nach der ersten Ziffer des Pulses („7“) ist er weg, mit der zweiten wieder da, die Seite springt (EntryView:197-209: ein halber Puls gilt als „noch nicht fertig“). Bei jedem sehr hohen Wert mit Puls. Nach dem Speichern steht er auf „Heute“ | Hinweis nur von oben und unten abhängig machen. Test: 184/100 mit Puls „7“ zeigt ihn |
+| K2 | **Der Hinweis auf „Heute“ kann verdeckt werden.** Nach dem vierten gespeicherten Wert fragt die App 1,2 Sekunden später nach einer Bewertung, auch nach 190/115 (EntryView:543, Kern CoreServices:100-112). Ebenso legt sich „Sieben Tage geschafft“ darüber (RootView:104-113). Beides selten, der Hinweis stand schon beim Eintragen | bei sehr hohem Wert weder Bewertung noch Wochenabschluss. Test: beides bleibt aus, solange `veryHigh` etwas liefert |
+| K3 | Über dem Hinweis kann „Im Ziel“ stehen: 182/84, 110/70, 110/70 ergibt ein Mittel im Ziel (nachgerechnet). Sehr selten | Urteil ausblenden, solange der Hinweis steht. Test mit dieser Reihe |
+| K4 | „Alle Daten löschen“ verspricht auch die Einstellungen; die gewählte Sprache und der Zähler für die Bewertungsfrage bleiben (MeView:470-488) | Sprache zurücksetzen oder im Text ausnehmen. Test: nach dem Löschen ist kein Schlüssel der App übrig |
+| K5 | Zwei gleiche Messungen kurz nacheinander: Ist die erste schon aus Apple Health übernommen und kommt die zweite erst beim nächsten Öffnen, fehlt sie für immer (nachgerechnet, HealthSync:34-37) | den Vergleich nach Werten nur gegen von Hand Eingetragenes. Test: bekannte Messung mit Health-Kennung sperrt die zweite nicht |
+| K6 | Mit Apple Health liest die App bei jedem Öffnen das ganze Jahr und sucht zu jeder Messung einzeln den Puls, auch zu längst übernommenen (HealthSync:131-149). Bei vier Messungen am Tag bis zu etwa 1.460 Abfragen, bevor ein neuer Wert erscheint. Dauer nicht gemessen | erst Bekanntes aussortieren, dann den Puls holen. Am Gerät messen |
+| K7 | Flug nach Westen: mittags in Berlin 12:30 gemessen, danach in New York 9:30. „Heute“ zeigt weiter die Messung aus Berlin (nachgerechnet, Insights:235-240). Bei Reisen rund um eine Zeitumstellung kann eine Uhrzeit um eine Stunde danebenliegen (Models:43-46; nachgerechnet 8:00 in Tokio am 28.3. steht als 9:00) | neueste nach echtem Zeitpunkt bestimmen; Verschiebung am Zielzeitpunkt ausrechnen. Test mit beiden Fällen |
+| K8 | Bericht: 249 von 250 im Ziel steht als „100 %“ (Report:56) | unter 100 abrunden. Test mit 249 von 250 |
+| K9 | Die Anleitung nennt auf Englisch 135/85 als „high“ und stützt sich nur auf deutsche und europäische Leitlinien; in den USA gilt eine niedrigere Schwelle (130/80). Nur bei Verkauf dort | „European guidelines“ schreiben |
+| K10 | Schwangerschaft: Der Satz „gleich ärztliche Hilfe“ erscheint erst ab 180/110; für Schwangere gelten schon niedrigere Werte als dringend | in die Anleitung aufnehmen, fachlich gegenlesen |
+| K11 | Papiere veraltet: Der Store-Text spricht von „Zielbereich“, die App kennt zwei Obergrenzen; SOLL Nr. 5 nennt Pfund | Texte angleichen |
+
+Vor dem Einreichen offen und schon bekannt: Name, Anschrift und E-Mail fehlen auf `docs/pulsbuch/privacy.html` und `support.html`; Markenprüfung.
+
+## 4. Tests
+
+- **Abgeschwächt oder entfernt:** nichts im Rechnen. Seit den 87 grünen Tests sind vier entfallen (Pfeil am Strich, Maßstab des Verlaufs, Wochenkreis, Wachsen der Striche), jeweils mit der entfernten Zeichnung; dafür kamen sieben neue. Frühere Tests zu Heute-Zeile und Zielantwort sind durch `testTodayCaption` und `testGoalChoice` ersetzt.
+- „Wenige Tests“ stimmt nicht mehr: 90 statt 12.
+- **Ungetestete Rechen- und Speicherteile:**
+  1. Speichern, Ändern und Löschen einer Messung (EntryView `save`, `remove`), auch der Fehlerfall und „Zeit selbst gestellt“
+  2. „Alle Daten löschen“ und „Person entfernen“ samt ihren Messungen (MeView:385-388, 470-488); getestet ist nur das Zurücksetzen der Personenliste
+  3. Apple Health: Schreiben, Ersetzen, Entfernen, Puls-Zuordnung, Merken gelöschter Kennungen, Abbruch beim Ausschalten; getestet ist nur die Auswahl `toImport`
+  4. Einplanen und Abbestellen der Erinnerungen (`ReminderScheduler`); getestet ist nur der Plan
+  5. Zeitumstellung: kein einziger Test; Reise nur ein Fall (New York nach Berlin), nicht für „Heute“, Woche, Bericht
+  6. Wann der Warnhinweis beim Eintragen erscheint (`isVeryHigh`, `isTyping`) und dass er auf „Heute“ sichtbar bleibt; getestet ist nur die Regel dahinter
+  7. Export aller Personen aus der Datenbank (MeView:444-453); getestet ist nur der Tabellentext
+  8. Öffnen von Daten einer älteren Fassung (neue Felder `utcOffset`, `healthID`, `exportID`)
+
+## 5. Nicht prüfbar
+
+- Ob der heutige Stand überhaupt baut und seine 90 Tests besteht: kein Prüflauf, kein Mac.
+- Apple Health, Mitteilungen, Käufe, Teilen und das fertige PDF am Gerät.
+- **Wartet auf Fotos:** Eintragen mit 184/100 (Hinweis ganz zu sehen, auch auf kleinem iPhone und bei größter Schrift), „Heute“ mit Hinweis, Zielfrage, PDF über 7 und 90 Tage, Apple-Health-Seite.
