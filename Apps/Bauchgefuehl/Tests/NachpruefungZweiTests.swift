@@ -140,7 +140,8 @@ final class NachpruefungZweiTests: XCTestCase {
 
     func testACutListSaysSoAndCostsNothing() throws {
         let start = "Zutaten: " + String(repeating: "Weizenmehl, Zucker, Salz, ", count: 15)
-        let cut = [start + "Butter…", start + "Butter...", "Zutaten: Weizenmehl, Zucker…", String(start.prefix(391)), String((start + start + start + start + start).prefix(1_480))]
+        let cut = [start + "Butter…", start + "Butter...", "Zutaten: Weizenmehl, Zucker…", String(start.prefix(392)), String((start + start + start + start + start).prefix(1_480))]
+        // Der dritte bricht mit Komma ab. Bis K13 (28.12.2026) galt jede Liste um 400 Zeichen ohne Punkt als gekürzt, auch eine vollständige.
         for label in cut {
             let check = analysis([item("Weizenmehl")], dish: "Kekse", kind: "label", label: label)
             XCTAssertTrue(check.isListCut, "\(label.count)")

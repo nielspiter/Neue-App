@@ -5,7 +5,20 @@ import Foundation
 /// Eine Ausnahme gilt immer nur für den Teil, in dem sie steht: „Alkoholfreies Bier und Rum“ bleibt Alkohol.
 enum FoodText {
     static func has(_ text: String, _ pattern: String) -> Bool {
-        text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+        guard let regex = regex(pattern) else { return false }
+        return regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
+    /// Die Muster sind lang und werden je Name dutzendfach gebraucht: nur einmal übersetzen.
+    private static let regexes = NSCache<NSString, NSRegularExpression>()
+    private static func regex(_ pattern: String) -> NSRegularExpression? {
+        if let known = regexes.object(forKey: pattern as NSString) { return known }
+        guard let made = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            assertionFailure("Muster ungültig: \(pattern)")
+            return nil
+        }
+        regexes.setObject(made, forKey: pattern as NSString)
+        return made
     }
 
     static func words(_ text: String) -> [String] {
@@ -103,6 +116,28 @@ enum FoodText {
     private static let cheeseWord = "käse|cheese|fromage|queso|formaggio|queijo|kaas|\(start)ser(em|a)?(?!\\p{L})|camembert|\(start)brie|feta|harzer|gorgonzola|roquefort|mozzarella|ricotta|gouda|cheddar|parmesan|parmigiano|blauschimmel|limburger|münster|halloumi"
     static func isVeganCheese(_ part: String) -> Bool { ["veg", "vég", "weg", "pflanz", "plant", "rośl"].contains(where: part.contains) && has(part, plantBased) && !has(part, negated) && has(part, cheeseWord) }
 
+    /// Tee und Aufguss, auch als Mischung („Kräutertee“, „Tisane“). „Teewurst“ gehört nicht dazu.
+    static func isTea(_ text: String) -> Bool {
+        has(text, "tee(?!\\p{L})|teebeutel|teemischung|kräuteraufguss|(?<!\\p{L})(teas?|thés?|tés?|tè|chás?|thee|herbat\\p{L}*|tisan\\p{L}*|infusi[oó]n\\p{L}*|infus[iã]\\p{L}*|napar\\p{L}*)(?!\\p{L})|kruidenthee|venkelthee")
+    }
+
+    /// Obst, das man fertig geschnitten kauft und roh isst. Bananen und Zitronenscheiben sind immer selbst geschnitten.
+    private static let cutFruit = "mel[oó]n|melão|melões|meloen|cantaloup|pastèque|sandía|anguria|melancia|arbuz|mango|manga|ananas|pineapple|piña|abacaxi|papaya|papaja|kiwi|(?<!\\p{L})(apfel|äpfel|apple|pomme(?!s? de terre)|manzana|mela(?!\\p{L})|mele(?!\\p{L})|maçã|appel|jabłk)"
+        + "|birne|(?<!\\p{L})pears?|poire|(?<!\\p{L})peras?|pfirsich|peach|pêche|erdbeer|strawberr|fraise|fresa|fragol|morango|aardbei|truskaw|(?<!\\p{L})(obst|früchte|fruits?|frutas?|frutta|owoc\\p{L}*)"
+    private static let cutWord = "(fertig ?)?geschnitten\\p{L}*|vorgeschnitten\\p{L}*|stücke?n?|stückchen|würfeln?|scheiben|spalten|schnitze|becher|cups?|cut|pre-cut|sliced|slices|chunks|cubes|diced|pieces|coupée?s?|découpée?s?|morceaux|tranches|cortad\\p{L}*|trozos|rodajas|tagliat\\p{L}*|pezzi|fette"
+        + "|pedaços|fatias|fatiad\\p{L}*|gesneden|stukjes|blokjes|plakjes|krojon\\p{L}*|pokrojon\\p{L}*|kawałk\\p{L}*|plastr\\p{L}*"
+    private static let cutStems = ["schnitt", "stück", "würfel", "scheib", "spalten", "schnitze", "becher", "cup", "cut", "slice", "chunk", "cube", "dice", "piece", "coup", "morceau", "tranche", "cortad", "trozo", "rodaja",
+                                   "tagliat", "pezzi", "fette", "pedaço", "fatia", "gesneden", "stukje", "blokje", "plakje", "kroj", "kawał", "plastr"]
+    private static let keptFruit = "getrocknet|gedörrt|trocken|dried|séch|sec[oa]?s?(?!\\p{L})|gedroogd|suszon|gekocht|gebacken|gedünstet|gebraten|cooked|baked|stewed|cuit|cocid|cott|asad|cozid|dose|konserve|canned|tinned|en conserve|almíbar|sciroppat|em calda|in blik|kuchen|cake|torte|tarte|kompott|compote|mus(?!\\p{L})|tiefkühl|frozen|selbst geschnitten|joghurt|yogurt|yaourt"
+
+    /// „Melonenstücke“, „Mango geschnitten“, „Fruit cup“: wie geschnittenes Obst, mit derselben Frage.
+    static func isCutFruit(_ text: String) -> Bool {
+        // Schnell vorab: Das hier läuft beim Zeichnen oft.
+        let lower = text.lowercased()
+        guard cutStems.contains(where: lower.contains), !has(text, keptFruit) else { return false }
+        return has(text, "(\(cutFruit))\\p{L}*?[\\s,(-]*((in|en|a|em|w|i)\\s+)?(\(cutWord))(?!\\p{L})") || has(text, "(?<!\\p{L})(\(cutWord))\\s+((of|de|di|z)\\s+)?(\(cutFruit))")
+    }
+
     /// Ausdrücklich ganz durchgegart: Damit ist die Frage beantwortet. „Gebraten“ allein sagt das nicht.
     private static let done = "durch(ge)?gegart|durchgegart|durchgebraten|durcherhitzt|well[- ]done|cooked through|fully cooked|bien cuite?s? à cœur|muy hech[oa]|bien hech[oa]|ben cott[oaie]|bem passad[oa]|doorbakken|doorgegaard|dobrze wysmażon"
     private static func saysDone(_ part: String) -> Bool {
@@ -129,10 +164,11 @@ enum FoodText {
         "oysters": "austernpilz|austernseitling|austernsau|austernso|oyster (mushroom|sauce)|oesterzwam|sauce d['’]huître|salsa de ostras|salsa di ostriche",
         // „Poudre à lever“ ist Backpulver.
         "liver": "à lever",
+        "tiramisu": "mousselin|(?<!\\p{L})mousser",
         "sprouts": "brussels?[- ]sprout",
         "sushi": "vegetar|veggie|vegan|végétar|wegetar",
         "rawham": "serrano[- ](chil|pepper)|(chile|chili|pimiento|jalape\\p{L}*) serrano|(jamón|prosciutto|presunto) (cocido|cotto|cozido)",
-        "coffee": "\(decaf)|kaffeekuchen|coffee cake",
+        "coffee": "\(decaf)|(malz|getreide|dinkel|lupinen)kaffee|kaffeekuchen|coffee cake",
         "greentea": decaf
     ]
     private static let decaf = "entkoffein|koffeinfrei|decaf|caffeine[- ]free|décaféin|sans caféine|descafein|sin cafeína|decaffein|senza caffeina|sem cafeína|cafeïnevrij|bezkofein"

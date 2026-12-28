@@ -334,17 +334,20 @@ enum SafetyRules {
     /// (Tiramisu: rohes Ei? „Vino tinto“: Alkohol). Bei einer Speisekarte zählt jedes Gericht für sich.
     static func effectiveItems(_ analysis: FoodCheckAnalysis) -> [FoodItem] {
         let settled = settled(analysis)
+        let isTea = isTea(analysis)
         var items = analysis.items.map { item in
             var item = item
             item.settled = settled
+            item.context = context(item.name, in: analysis, isTea: isTea)
             return item
         }
         // Steht auf dem Etikett etwas Heikles, das die KI nicht als Zutat nennt, kommt es dazu.
         if analysis.isPackage {
-            for part in FoodText.parts(KnownFoods.ingredients(analysis.labelText)) {
-                let known = Set(items.flatMap { concerns($0.name) }.map(\.id))
-                let isNew = concerns(part, except: settled).contains { !known.contains($0.id) } || (AlcoholNet.contains(part) && !items.contains(where: isAlcohol))
-                if isNew { items.append(added(part, settled: settled)) }
+            for part in FoodText.parts(KnownFoods.ingredients(analysis.labelText)).flatMap({ $0.components(separatedBy: ",") }) {
+                let known = Set(items.flatMap { concerns($0) }.map(\.id))
+                let fromContext = context(part, in: analysis, isTea: isTea)
+                let isNew = concerns(part, except: settled).contains { !known.contains($0.id) } || !fromContext.isSubset(of: known) || (AlcoholNet.contains(part) && !items.contains(where: isAlcohol))
+                if isNew { items.append(added(part.trimmingCharacters(in: .whitespaces), settled: settled, context: fromContext)) }
             }
         }
         let name = analysis.dishName
@@ -362,12 +365,33 @@ enum SafetyRules {
         return [title] + items
     }
 
+    /// Tee als Name, bei Packung und Getränk auch, wenn es nur auf dem Etikett oder unter den Zutaten steht.
+    private static func isTea(_ analysis: FoodCheckAnalysis) -> Bool {
+        if FoodText.isTea(analysis.dishName) { return true }
+        guard analysis.isPackage || analysis.photoKind == "drink" else { return false }
+        return FoodText.isTea((analysis.items.map(\.name) + [analysis.labelText]).joined(separator: ", "))
+    }
+
+    /// Was erst zusammen heikel ist. Im Tee zählen die Kräuter wie der Tee selbst (Fenchel, Salbei). Mascarpone mit Löffelbiskuit
+    /// ist Tiramisu, auch wenn das Gericht „Dessert im Glas“ heißt.
+    private static func context(_ name: String, in analysis: FoodCheckAnalysis, isTea: Bool) -> Set<String> {
+        var out: Set<String> = isTea ? Lexicon.teaEntries(name) : []
+        if name.lowercased().contains("mascarpone") {
+            let all = analysis.items.map(\.name).joined(separator: ", ")
+            let text = "\(analysis.dishName), \(all)"
+            let sponge = "löffelbiskuit|biskuit|savoiard|lady ?finger|sponge finger|boudoir|à la cuillère|soletilla|la reine|lange vinger|biszkopt|pavesini"
+            let isLayered = FoodText.has(text, sponge) || (FoodText.has(text, "kakao|cocoa|cacao|cacau") && FoodText.has(text, "kaffee|espresso|coffee|café|caffè|koffie|kaw[aąy]"))
+            if isLayered, !concerns(analysis.dishName).contains(where: { $0.id == "tiramisu" }) { out.insert("tiramisu") }
+        }
+        return out
+    }
+
     /// Fragen, die sich auf einer Packung erledigt haben: Ei, Mayonnaise und Käse sind dort verarbeitet, Rohmilch muss draufstehen.
     /// Für das Ei oder den Käse selbst (Name des Ganzen) bleibt die Frage, ebenso für Rohes. Fleisch und Fisch nur bei Konserven.
     static func settled(_ analysis: FoodCheckAnalysis) -> Set<String> {
         guard analysis.isPackage else { return [] }
         let own = Set(concerns(analysis.dishName).map(\.id))
-        var out: Set<String> = Set(["egg", "cheese"]).subtracting(own).union(["mayo", "dressing"])
+        var out: Set<String> = Set(["egg", "cheese", "cutfruit"]).subtracting(own).union(["mayo", "dressing"])
         let preserved = "konserve|aus der dose|in der dose|(?<!\\p{L})(canned|tinned|sterilis|steriliz)|en conserve|en boîte|en lata|enlatad|in scatola|em lata|in blik|w puszce|konserwa"
         if FoodText.has("\(analysis.dishName) \(analysis.labelText)", preserved) { out.formUnion(["meat", "chicken", "fish"]) }
         return out
@@ -402,11 +426,11 @@ enum SafetyRules {
     /// Steht der Name in der Tabelle auf Rot (oder ist er Alkohol)?
     static func isRed(_ name: String) -> Bool { AlcoholNet.contains(name) || concerns(name).contains { $0.verdict == .avoid } }
 
-    private static func added(_ name: String, settled: Set<String> = []) -> FoodItem {
+    private static func added(_ name: String, settled: Set<String> = [], context: Set<String> = []) -> FoodItem {
         let addsAlcohol = AlcoholNet.contains(name)
-        let entry = addsAlcohol ? Lexicon.entries.first { $0.id == "alcohol" } : concerns(name, except: settled).max { $0.verdict < $1.verdict }
+        let entry = addsAlcohol ? Lexicon.entries.first { $0.id == "alcohol" } : (concerns(name, except: settled) + Lexicon.entries.filter { context.contains($0.id) }).max { $0.verdict < $1.verdict }
         return FoodItem(name: name, status: Verdict.ok.rawValue, risk: addsAlcohol ? "alcohol" : "none", reason: entry?.detail ?? "",
-                        saferOption: "", question: "", ifYes: Verdict.ok.rawValue, ifNo: Verdict.ok.rawValue, settled: settled)
+                        saferOption: "", question: "", ifYes: Verdict.ok.rawValue, ifNo: Verdict.ok.rawValue, settled: settled, context: context)
     }
 
     /// Nicht eindeutig in der geprüften Tabelle: „Nicht sicher, frag nach“, gleich was die KI meint oder welche Antwort kam.
@@ -422,7 +446,10 @@ enum SafetyRules {
     private static func concerns(_ name: String, except settled: Set<String> = []) -> [LexiconEntry] {
         Lexicon.hits(name).filter { $0.verdict != .ok && !settled.contains($0.id) }
     }
-    private static func concerns(_ item: FoodItem) -> [LexiconEntry] { concerns(item.name, except: item.settled) }
+    private static func concerns(_ item: FoodItem) -> [LexiconEntry] {
+        let found = concerns(item.name, except: item.settled)
+        return found + Lexicon.entries.filter { entry in item.context.contains(entry.id) && !found.contains { $0.id == entry.id } }
+    }
 
     /// Stufe der KI; unklar gilt als „kommt darauf an“.
     private static func aiStatus(_ item: FoodItem) -> Verdict {
@@ -605,11 +632,14 @@ enum AlcoholNet {
         "wijn", "likeur", "jenever",
         "wino", "wina", "piwo", "piwa", "wódka", "likier", "nalewka", "szampan",
         "mojito", "caipirinha", "radler", "shandy", "weinbrand", "rumkugel", "rumkugeln", "weinbrandbohne", "weinbrandbohnen", "weinbrandpralinen", "kirschwasser", "baileys",
+        "moscatel", "muscat", "rumem", "winem", "piwem", "likierem", "wódką", "lumumba", "schlehenfeuer", "hugo", "lillet", "adwokat", "mead", "jägermeister", "rumtopf", "feuerzangenbowle", "bowle", "grog", "punsch", "weincreme", "weinschaum", "weinschaumcreme", "wermut", "vermouth", "vermut", "absinth", "absinthe", "sangria", "sangría", "tinto", "spritz", "kir",
+        "mimosa", "negroni", "daiquiri", "daiquirí", "bellini", "martini", "cointreau", "kahlúa", "kahlua", "sambuca", "pernod", "ricard", "pastis", "armagnac", "pisco", "mezcal", "cachaça", "raki", "arak", "slivovitz", "śliwowica",
+        "aquavit", "obstler", "federweißer", "federweisser", "crémant", "lambrusco", "moscato", "guinness", "stout", "lager", "carajillo", "ginjinha", "ginja", "grzaniec", "żubrówka", "soju", "vermú", "ramazzotti", "averna", "poncz",
         "tequila", "campari", "ouzo", "calvados", "alkohol", "alcohol", "alcool", "álcool", "ethanol", "äthanol"
     ]
     /// Zusammengesetzte Wörter: Weizenbier, Glühwein, Kirschlikör; nicht Schwein, Malzbier oder zwijn.
-    private static let endings = ["wein", "bier", "likör", "schnaps", "wijn"]
-    private static let otherEndings = ["schwein", "zwijn", "malzbier"]
+    private static let endings = ["wein", "bier", "likör", "schnaps", "wijn", "grog", "punsch", "bowle", "obstbrand", "geist"]
+    private static let otherEndings = ["schwein", "zwijn", "malzbier", "kinderpunsch", "kinderbowle", "früchtepunsch", "apfelpunsch"]
     private static let beers: Set<String> = ["bier", "beer", "bière", "cerveza", "birra", "cerveja", "piwo", "piwa", "radler", "shandy"]
 
     private static func isWord(_ word: String) -> Bool {
@@ -618,7 +648,7 @@ enum AlcoholNet {
 
     /// Essig aus Wein ist kein Alkohol-Treffer, Weingummi und Root Beer auch nicht.
     static func isHarmless(_ part: String) -> Bool {
-        FoodText.has(part, "essig|vinegar|vinaigre|vinagre|aceto|azijn|ocet|root beer|wine gum|virgin (mojito|caipi)|sugar alcohol|zuckeralkohol|bierhefe|lievito di birra|levure de bière|levadura de cerveza|levedura de cerveja|biergist")
+        FoodText.has(part, "pizza margarita|(œufs?|oeufs?|eggs?|eier) mimosa|essig|vinegar|vinaigre|vinagre|aceto|azijn|ocet|root beer|wine gum|virgin (mojito|caipi)|sugar alcohol|zuckeralkohol|bierhefe|lievito di birra|levure de bière|levadura de cerveza|levedura de cerveja|biergist")
     }
 
     private static func isFree(_ part: String) -> Bool { FoodText.saysAlcoholFree(part) || FoodText.saysZeroPercent(part) }
@@ -626,7 +656,7 @@ enum AlcoholNet {
     static func isAlcoholic(part: String) -> Bool {
         !isHarmless(part) && !isFree(part) && (FoodText.words(part).contains(where: isWord) || FoodText.isDrinkCocktail(part)
             // Weißweinschorle, Rotweinsoße
-            || FoodText.has(part, "(rot|weiß|weiss|port|glüh)wein|weinschorle|(wein|bier)(soße|sosse|sauce)"))
+            || FoodText.has(part, "(rot|weiß|weiss|port|glüh)wein|weinschorle|(wein|bier)(soße|sosse|sauce)|\\p{L}likör\\p{L}|punsch(krapfen|torte|kuchen)|(?<!\\p{L})(kirschwasser\\p{L}|sekt(gelee|creme|torte|schaum|suppe|soße)|rum(rosine|topf|creme|kuchen|torte|soße|früchte))|beschwipst|christ brand|moscow mule|miód pitny|(?<!\\p{L})(champagner|likör|schnaps|whisky|whiskey|wodka|cognac|amaretto|prosecco)\\p{L}+|bloody mary|irish coffee|kir royal|piña colada|pina colada|mai tai|cuba libre|tequila sunrise|long island ice|pharisäer|rüdesheimer kaffee|caffè corretto|hot toddy|(?<!\\p{L})mon chéri"))
     }
 
     static func contains(_ text: String) -> Bool { FoodText.parts(text).contains(where: isAlcoholic) }

@@ -162,7 +162,7 @@
 "lex.homemayo.d" = "Gemaakt met rauw ei. Mayonaise uit de pot is de betere keuze.";
 "lex.jarmayo" = "Mayonaise uit de pot";
 "lex.jarmayo.d" = "Wordt gemaakt met verhit ei en past.";
-"lex.tiramisu" = "Tiramisu, chocolademousse";
+"lex.tiramisu" = "Tiramisu, mousse, carbonara";
 "lex.tiramisu.d" = "Hangt af van het ei. Meestal met rauw ei, dan liever niet. Zonder rauw ei gemaakt, bijvoorbeeld met slagroom, past het.";
 "lex.dough" = "Rauw cake- of koekjesdeeg";
 "lex.dough.d" = "Rauw ei en rauwe bloem kunnen bacteriën bevatten. Pas snoepen als het gebakken is.";
@@ -1022,4 +1022,7 @@
 "lexq.chicken" = "Is het van binnen helemaal gaar, niet meer roze?";
 "result.cut" = "De lijst is te lang, ik heb alleen het begin gecontroleerd. Lees de rest zelf. Een nieuwe foto verandert dat niet. Deze controle telt niet als gratis controle.";
 "act.part" = "Niet alles gecontroleerd";
-"ask.onlylisted" = "De app kent deze naam niet. Zit er alleen in wat in de lijst staat?";
+"ask.onlylisted" = "De app kent deze naam niet. Zit er alleen in wat in de lijst staat, zonder alcohol en zonder rauw ei, vlees of vis?";
+"lex.boozy" = "Taarten en gerechten, vaak met alcohol";
+"lex.boozy.d" = "Schwarzwalder kirschtaart, kaasfondue en dergelijke bevatten vaak alcohol, en ook na bakken of koken blijft er iets over. Zonder alcohol is het prima.";
+"lexq.boozy" = "Weet je zeker dat er geen alcohol in zit?";

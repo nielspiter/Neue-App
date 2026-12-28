@@ -162,7 +162,7 @@
 "lex.homemayo.d" = "Mit rohem Ei gemacht. Mayonnaise aus dem Glas ist die bessere Wahl.";
 "lex.jarmayo" = "Mayonnaise aus dem Glas";
 "lex.jarmayo.d" = "Wird mit erhitztem Ei hergestellt und passt.";
-"lex.tiramisu" = "Tiramisu, Mousse au Chocolat";
+"lex.tiramisu" = "Tiramisu, Mousse, Carbonara";
 "lex.tiramisu.d" = "Kommt auf das Ei an. Meist mit rohem Ei, dann lieber nicht. Ohne rohes Ei gemacht, zum Beispiel mit Sahne, passt es.";
 "lex.dough" = "Roher Kuchen- oder Keksteig";
 "lex.dough.d" = "Rohes Ei und rohes Mehl können Keime enthalten. Erst gebacken naschen.";
@@ -1022,4 +1022,7 @@
 "lexq.chicken" = "Ist es innen ganz durch, nicht mehr rosa?";
 "result.cut" = "Die Liste ist zu lang, ich habe nur den Anfang geprüft. Lies den Rest bitte selbst. Ein neues Foto ändert daran nichts. Diese Prüfung zählt nicht als Gratis-Prüfung.";
 "act.part" = "Nicht alles geprüft";
-"ask.onlylisted" = "Den Namen kennt die App nicht. Ist nur das drin, was in der Liste steht?";
+"ask.onlylisted" = "Den Namen kennt die App nicht. Ist nur drin, was in der Liste steht, ohne Alkohol und ohne rohes Ei, Fleisch oder Fisch?";
+"lex.boozy" = "Kuchen und Gerichte, oft mit Alkohol";
+"lex.boozy.d" = "Schwarzwälder Kirschtorte, Herrencreme, Käsefondue und Ähnliches enthalten oft Alkohol, auch gebacken oder gekocht bleibt etwas übrig. Ohne Alkohol gemacht passt es.";
+"lexq.boozy" = "Ist sicher kein Alkohol darin?";

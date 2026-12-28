@@ -162,7 +162,7 @@
 "lex.homemayo.d" = "Se hace con huevo crudo. La mayonesa de bote es mejor opción.";
 "lex.jarmayo" = "Mayonesa de bote";
 "lex.jarmayo.d" = "Se elabora con huevo calentado y va bien.";
-"lex.tiramisu" = "Tiramisú, mousse de chocolate";
+"lex.tiramisu" = "Tiramisú, mousse, carbonara";
 "lex.tiramisu.d" = "Depende del huevo. Casi siempre lleva huevo crudo; entonces, mejor no. Hecho sin huevo crudo, por ejemplo con nata, va bien.";
 "lex.dough" = "Masa cruda de tarta o galletas";
 "lex.dough.d" = "El huevo crudo y la harina cruda pueden contener gérmenes. Pruébala solo ya horneada.";
@@ -1022,4 +1022,7 @@
 "lexq.chicken" = "¿Está bien hecho por dentro, ya nada rosado?";
 "result.cut" = "La lista es demasiado larga y solo he revisado el principio. Lee el resto tú misma. Otra foto no lo cambia. Esta comprobación no cuenta como gratuita.";
 "act.part" = "No se ha revisado todo";
-"ask.onlylisted" = "La app no conoce este nombre. ¿Lleva solo lo que aparece en la lista?";
+"ask.onlylisted" = "La app no conoce este nombre. ¿Lleva solo lo que aparece en la lista, sin alcohol ni huevo, carne o pescado crudos?";
+"lex.boozy" = "Tartas y platos, a menudo con alcohol";
+"lex.boozy.d" = "La selva negra, la fondue y platos parecidos suelen llevar alcohol, y queda algo incluso después de hornear o cocinar. Sin alcohol va bien.";
+"lexq.boozy" = "¿Es seguro que no lleva alcohol?";

@@ -162,7 +162,7 @@
 "lex.homemayo.d" = "Feita com ovo cru. A maionese de frasco é a melhor escolha.";
 "lex.jarmayo" = "Maionese de frasco";
 "lex.jarmayo.d" = "É feita com ovo aquecido e está bem.";
-"lex.tiramisu" = "Tiramisù, mousse de chocolate";
+"lex.tiramisu" = "Tiramisu, mousse, carbonara";
 "lex.tiramisu.d" = "Depende do ovo. Normalmente leva ovo cru, e então melhor não. Feito sem ovo cru, por exemplo com natas, está bem.";
 "lex.dough" = "Massa crua de bolo ou bolacha";
 "lex.dough.d" = "O ovo cru e a farinha crua podem conter micróbios. Só provar depois de cozido.";
@@ -1022,4 +1022,7 @@
 "lexq.chicken" = "Está bem cozinhado por dentro, já nada rosado?";
 "result.cut" = "A lista é demasiado longa, só verifiquei o início. Lê o resto, por favor. Outra foto não muda nada. Esta verificação não conta como gratuita.";
 "act.part" = "Nem tudo verificado";
-"ask.onlylisted" = "A app não conhece este nome. Só leva o que está na lista?";
+"ask.onlylisted" = "A app não conhece este nome. Só leva o que está na lista, sem álcool e sem ovo, carne ou peixe crus?";
+"lex.boozy" = "Bolos e pratos, muitas vezes com álcool";
+"lex.boozy.d" = "Floresta negra, fondue e pratos semelhantes levam muitas vezes álcool, e fica sempre algum mesmo depois de cozinhar. Sem álcool, serve.";
+"lexq.boozy" = "Tens a certeza de que não leva álcool?";

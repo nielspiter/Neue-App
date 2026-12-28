@@ -101,8 +101,46 @@ enum KnownFoods {
 
     /// Beginnt oder endet ein unbekanntes Wort wie ein heikles („Fetaspinatstrudel“, „Räucheraal“, „Kipsaté“)? Dann ist es kein bloßer Titel.
     static func touchesRisk(_ word: String) -> Bool {
-        !isListed(word) && risky.keys.contains { ($0.count >= 4 || ["aal", "kip", "ham", "cod", "ei"].contains($0)) && (word.hasPrefix($0) || word.hasSuffix($0)) }
+        !isListed(word) && risky.keys.contains { ($0.count >= 4 || ["aal", "kip", "ham", "cod", "ei", "hai"].contains($0)) && (word.hasPrefix($0) || word.hasSuffix($0)) }
     }
+
+    /// Tiere als vorderer Wortteil („Hirschgulasch“, „Rinderrouladen“). Allein stehen sie nicht hier: „rind“ heißt auf Englisch Rinde.
+    private static let animals: [String: String] = {
+        var out: [String: String] = [:]
+        for name in ["rind", "rinder", "schwein", "schweine", "kalb", "kalbs", "lamm", "hammel", "schaf", "ziegen", "zicklein", "hirsch", "reh", "wild", "wildschwein", "hasen", "kaninchen", "enten", "gänse",
+                     "strauß", "straußen", "pferde", "bison", "elch", "rentier", "spanferkel", "ochsen", "gamsfleisch", "gams", "döner"] { out[name] = "meat" }
+        for name in ["hähnchen", "hühner", "hühnchen", "huhn", "puten", "truthahn", "geflügel", "poularden", "perlhuhn", "wachtel"] { out[name] = "chicken" }
+        return out
+    }()
+    /// Endet ein Wort so, ist es Fleisch, außer der vordere Teil ist Gemüse („Selleriesteak“) oder etwas Genaueres („Lachsfilet“).
+    private static let cuts = ["fleisch", "braten", "rouladen", "roulade", "gulasch", "gulaschsuppe", "filet", "filets", "brustfilet", "schnitzel", "steak", "steaks", "lende", "rücken", "keule", "keulen", "schenkel",
+                               "flügel", "brust", "nuggets", "geschnetzeltes", "hack", "medaillons", "nacken", "haxe", "haxen", "rippchen", "schulter", "bein", "beine", "frikassee", "kotelett", "koteletts", "bäckchen", "hüfte", "tafelspitz", "wickel", "beinscheibe", "beinscheiben"]
+        .sorted { $0.count > $1.count }
+    private static let plantFronts = ["sellerie", "kohlrabi", "kartoffel", "pilz", "champignon", "gemüse", "soja", "tofu", "seitan", "kürbis", "aubergine", "zucchini", "bohnen", "linsen", "erbsen", "blumenkohl",
+                                      "frucht", "kokos", "tomaten", "nuss", "austernpilz", "kichererbsen", "rote bete", "melonen"]
+
+    /// Fleischwörter: `nil`, wenn das Wort keines ist.
+    private static func meat(_ word: String, depth: Int) -> (known: Bool, risks: Set<String>)? {
+        guard !word.hasSuffix("gebraten"), let cut = cuts.first(where: { word.hasSuffix($0) }) else { return nil }
+        var front = String(word.dropLast(cut.count))
+        // „Putenrollbraten“, „Schweinekrustenbraten“
+        for middle in ["roll", "krusten", "schmor", "rost", "spieß"] where front.hasSuffix(middle) && front.count > middle.count + 2 { front = String(front.dropLast(middle.count)) }
+        guard front.count >= 3 else { return nil }
+        for piece in [front, front + "e", front + "n"] + (front.hasSuffix("s") ? [String(front.dropLast())] : []) + stems(front) {
+            if let ids = risky[piece] { return (true, ids) }
+            if let id = animals[piece] { return (true, [id]) }
+        }
+        if plantFronts.contains(where: front.hasPrefix) { return (true, []) }
+        let inner = resolve(front, depth: depth + 1)
+        if !inner.risks.isEmpty { return inner }
+        // „Orangenfilets“
+        if cut.hasPrefix("filet"), !front.hasPrefix("kräuter"), owner(front) == "fruit" || owner(front + "e") == "fruit" { return (true, []) }
+        // „Paprikaschnitzel“, „Zwiebelrostbraten“: bekannt ist nur die Zutat vorn, die Frage gilt dem Fleisch.
+        return (inner.known, ["meat"])
+    }
+
+    /// Sagen nur, wie etwas verarbeitet ist: „Vollkornroggenmehl“, „Trockenpflaumen“.
+    private static let prefixes = ["vollkorn", "trocken", "dörr", "bio", "mini", "röst", "instant", "speise", "brat", "back", "ofen", "grill", "schmor", "pfannen", "misch", "dosen"]
 
     private static func resolve(_ word: String, depth: Int = 0) -> (known: Bool, risks: Set<String>) {
         if let ids = risky[word] { return (true, ids) }
@@ -112,12 +150,14 @@ enum KnownFoods {
             if foods[stem] != nil || keywords[stem] != nil || plain.contains(stem) { return (true, []) }
         }
         guard depth < 3 else { return (false, []) }
+        if let found = meat(word, depth: depth) { return found }
         for form in forms where word.hasSuffix(form) {
             let front = String(word.dropLast(form.count))
             guard front.count >= 2 else { continue }
             // Fugen und Beugung: „Lachs-“, „Puten-“, „Rinds-“, „Muschel-“.
             for piece in [front, front + "e", front + "n"] + (front.hasSuffix("s") ? [String(front.dropLast())] : []) + stems(front) {
                 if let ids = risky[piece] { return (true, ids) }
+                if let id = animals[piece] { return (true, [id]) }
             }
             guard front.count >= 3 else { continue }
             if let id = owner(front) ?? owner(front + "e") ?? (front.hasSuffix("s") ? owner(String(front.dropLast())) : nil) {
@@ -133,7 +173,23 @@ enum KnownFoods {
             let front = String(word.dropLast(piece.count))
             guard front.count >= 3 else { continue }
             if let more = risky[front] ?? risky[front + "e"] { return (true, ids.union(more)) }
-            if owner(front) != nil || owner(front + "e") != nil || plain.contains(front) || forms.contains(front) { return (true, ids) }
+            if owner(front) != nil || owner(front + "e") != nil || animals[front] != nil || prefixes.contains(front) || plain.contains(front) || forms.contains(front) { return (true, ids) }
+        }
+        // Mineralsalze auf Etiketten: „Magnesiumchlorid“, „Calciumcitrat“.
+        let minerals = ["magnesium", "calcium", "kalzium", "natrium", "kalium", "ammonium", "eisen", "zink", "di", "tri"]
+        let salts = ["chlorid", "carbonat", "karbonat", "phosphat", "diphosphat", "citrat", "citrate", "lactat", "sorbat", "benzoat", "acetat", "sulfat", "gluconat", "ascorbat", "propionat", "carbonate", "phosphate", "hydrogencarbonat"]
+        if minerals.contains(where: word.hasPrefix), salts.contains(where: word.hasSuffix) { return (true, []) }
+        // „Kirschsaft“, „Birnensaft“. Kräuter wie Petersilie als Saft sind etwas anderes und bleiben unbekannt.
+        if word.hasSuffix("saft") {
+            let front = String(word.dropLast(4))
+            let isHerb = ["petersilie", "basilikum", "kräuter", "brennnessel", "minz", "salbei", "sauerkraut", "aloe"].contains(where: front.hasPrefix)
+            if front.count >= 3, !isHerb, [front, front + "e", front + "n"].contains(where: { owner($0) == "fruit" }) { return (true, []) }
+        }
+        for prefix in prefixes where word.hasPrefix(prefix) {
+            let rest = String(word.dropFirst(prefix.count))
+            guard rest.count >= 4, !plain.contains(rest), !dishes.contains(rest) else { continue }
+            let inner = resolve(rest, depth: depth + 1)
+            if inner.known || !inner.risks.isEmpty { return inner }
         }
         // Nicht im „Kleber“ und nicht, wenn ein genaueres Stichwort passt („Leberkäs-“).
         let inside = loose.filter { piece in
@@ -227,7 +283,7 @@ enum KnownFoods {
         "burger", "sandwich", "toast", "bagel", "wrap", "semmel", "baguette", "stulle", "schnitte", "schnitten", "bowl", "topf", "eintopf", "platte", "spieß", "spieße", "ragout",
         "pfannkuchen", "waffel", "waffeln", "muffin", "muffins", "strudel", "schnecke", "schnecken", "tarte", "quiche", "pizza", "puffer", "bratling", "bratlinge", "frikadelle", "frikadellen", "bällchen", "röllchen",
         "pudding", "kompott", "grütze", "konfitüre", "marmelade", "gelee", "smoothie", "shake", "eis", "dip", "aufstrich", "butter", "öl", "mehl", "stärke", "pulver", "sirup",
-        "flocken", "mark", "schrot", "konzentrat", "püreepulver", "granulat", "gemüse", "omelett",
+        "flocken", "grieß", "tortilla", "tortillas", "platten", "extrakt", "tofu", "klößchen", "beutel", "kolben", "hörnchen", "kipferl", "stangen", "taschen", "ecken", "zopf", "kranz", "schnecken", "taler", "crumble", "glasur", "schoten", "mark", "schrot", "konzentrat", "püreepulver", "granulat", "gemüse", "omelett",
         "cake", "cakes", "pie", "burgers", "balls",
         "saus", "soep", "taart", "plakjes", "blokjes", "koek", "koekjes", "salade", "schotel", "stamppot", "brood", "broodje", "pannenkoek", "ovenschotel", "puree", "poeder", "olie", "meel", "pannenkoeken", "crackers", "burger"
     ].sorted { $0.count > $1.count }
@@ -259,6 +315,10 @@ enum KnownFoods {
 
     static let words: [String: String] = [
         "fruit": """
+        fenchel, fenchelgemüse, fenchelknolle, linsenbolognese, gemüsebolognese, sojabolognese, holunderblütensirup, holunderblüten, elderflower cordial, melanzane alla parmigiana, parmigiana di melanzane, croquetas de espinacas
+        arrabbiata, mirepoix, pebre, chermoula, harissa, ajvar, sambal, escabeche de verduras, verdure grigliate, ensalada mixta de verduras, tumbet, menestra, menestra de verduras, trinxat, tajine de légumes, légumes au four, jardineira, legumes salteados, groentecurry, groentesoep, groenteschotel, hutspot, warzywa na parze, leczo warzywne, kapuśniak, żurawiną
+        jabłek, gruszek, śliwek, wiśni, czereśni, malin, truskawek, ziemniaków, marchwi, buraków, pomidorów, ogórków, papryki, cebuli, warzywa mieszane, kompot, sok owocowy
+        kresse, leipziger allerlei, trockenpflaume, backobst, krautsalat, möhrensalat, warzywo, légumes de saison
         melanzane, brócolos, koperkiem, cranberrys, waldbeeren, beerenmischung, beerenobst, zwetschgen, pflaumenmus, backpflaumen, möhrengemüse, rübchen, kräutermischung, onion rings, corn on the cob, corn cob, carrot sticks, celery sticks, cauliflower rice, mixed salad vegetables, spring greens, collard greens, edamame beans, snow peas, sugar snap peas
         fleurs de brocoli, légumes grillés, légumes rôtis, légumes verts, champignon de paris, tomate séchée, tomates séchées, aubergines grillées, fruits secs, fruits frais, pommes, poires, oranges, bananes, citrons, pêches, abricots, kiwis, raisins secs, pruneaux, pruneau, papaye, fruit de la passion, endive, endives, fenouil, topinambour, choux de bruxelles
         manzanas, peras, naranjas, plátanos, fresas, uvas, arándanos, cerezas, melocotones, espinacas, espárragos, berenjenas, cebollas, zanahorias, tomates cherry, pepinos, pimiento rojo, pimientos asados, judía verde, col rizada, coles de bruselas, boniato, frutos secos, calabaza asada, verduras asadas
@@ -268,7 +328,7 @@ enum KnownFoods {
         gruszki, śliwki, brzoskwinie, morele, wiśnie, czereśnie, pomarańcze, banany, cytryny, sałata lodowa, sałata masłowa, roszponka, brokułami, kalafiorem, dynią, cukinią, papryką, pietruszką, kukurydzą, porem, selerem, owoce suszone, żurawina, porzeczki, agrest, warzywa gotowane, mieszanka warzyw, truskawkowy, truskawkowa, malinowy, wiśniowy, jabłkowy, morelowy
         schalotte, schalotten, fleischtomate, rispentomate, datteltomate, spitzkohl, blaukraut, rotkraut, weißkraut, kraut, knollensellerie, stangensellerie, staudensellerie, suppengemüse, suppengrün, grünkohl, pak choi, pastinake, schwarzwurzel, steckrübe, topinambur, chinakohl, blattgemüse, wurzelgemüse, ofengemüse, grillgemüse, röstzwiebeln, tomatensalsa, tomatenstücke, tomatenwürfel, salatblatt, salatblätter, salatgurke, frühlingslauch, lauchzwiebel, zitronenschale, zitronenzeste, rote grütze, kompott, apfelkompott, fruchtaufstrich, früchte, frucht, kartoffelsuppe
         honigmelone, galiamelone, litschi, papaya, maracuja, passionsfrucht, physalis, sauerkirsche, mirabelle, quitte, sultaninen, korinthen, trockenobst, trockenfrüchte, majoran, estragon, salatherzen, tomatensugo, sugo, letscho, spargelspitzen, zuckerschoten, rübe, karottensticks, gemüsesticks, gemüsespieß, gemüsecurry, gemüsebratling
-        vegetable, veg, mixed vegetables, bell peppers, peppers, mixed greens, greens, tomato salsa, salsa roja, pico de gallo, brussels sprouts, parsnip, turnip, bok choy, scallion, scallions, shallot, shallots, fennel, zucchini noodles, fruit bowl, apple slices, papaya, passion fruit, lychee, currants, sultanas, cranberry sauce, ratatouille, ratatouille niçoise, gazpacho, minestrone, minestrone soup, crudités, vegetable stir fry
+        vegetable, veg, mixed vegetables, bell peppers, peppers, mixed greens, greens, tomato salsa, salsa roja, pico de gallo, brussels sprouts, parsnip, turnip, bok choy, scallion, scallions, shallot, shallots, fennel, zucchini noodles, fruit bowl, papaya, passion fruit, lychee, currants, sultanas, cranberry sauce, ratatouille, ratatouille niçoise, gazpacho, minestrone, minestrone soup, crudités, vegetable stir fry
         poivrons, échalote, échalotes, petits légumes, compote, compote de pommes, compote de pomme, navet, panais, mâche, salade de tomates, salade de concombre, carottes râpées, chou rouge, fruits rouges, julienne de légumes, jardinière de légumes, haricot vert, poêlée de légumes, soupe à l'oignon, velouté, purée de carottes, purée de légumes
         pimientos, chalota, nabo, tomate frito, tomate triturado, salsa de tomate, sofrito, escalivada, pisto, crema de calabaza, crema de verduras, crema de calabacín, puré de verduras, compota de manzana, tomate rallado, ensalada de tomate, verduras, calabacines, champiñón
         polpa di pomodoro, passata di pomodoro, passata, pomodori, pomodori pelati, peperoni, scalogno, caponata, insalata di pomodori, verdure miste, minestrone di verdure, vellutata, bietole, finocchi, radicchio, salsa di pomodoro, sugo di pomodoro
@@ -287,6 +347,11 @@ enum KnownFoods {
         jabłko, jabłka, gruszka, banan, pomarańcza, cytryna, limonka, brzoskwinia, morela, śliwka, wiśnia, czereśnia, winogrona, rodzynki, daktyle, figa, arbuz, truskawka, truskawki, malina, maliny, borówki, jagody, mandarynka, granat, owoce, warzywa, pomidor, pomidory, pomidorki, ogórek, papryka, zielona papryka, marchew, marchewka, cebula, por, czosnek, cukinia, bakłażan, brokuł, brokuły, kalafior, kapusta, szpinak, dynia, kukurydza, seler, szparagi, rzodkiewka, burak, buraki, batat, karczoch, rukola, sałata, zioła, pietruszka, szczypiorek, bazylia, koperek, tymianek, rozmaryn, kolendra, mięta
         """,
         "grains": """
+        püree, stampf, maize, maize starch, modified maize starch, weizenprotein, erbsenprotein, reisstärke, tapioka, tapioca
+        pilaf, riz pilaf, pilau, blätterteig, hefeteig, mürbeteig, strudelteig, pizzateig, filoteig, frühlingsrolle, gemüsemaultasche, puff pastry, shortcrust pastry, filo pastry, dough balls, spring roll, vegetable spring rolls, pâte feuilletée, pâte brisée, pâte à pizza, rouleau de printemps, hojaldre, rollito de primavera, pasta sfoglia, sfoglia, involtino primavera, massa folhada, crepe de legumes, bladerdeeg, ciasto francuskie, sajgonki warzywne, pierogi ruskie, pierogi z serem, pierogi z owocami, pierogi z jagodami, kluski, knedle, łazanki, pyzy, orecchiette, farfalle, rigatoni, pappardelle, linguine, tortiglioni, macarrones, fideos, macarrão, esparguete, spaghetti, penne, fusilli, vermicelli, couscous, cuscuz, cuscús
+        malzkaffee, getreidekaffee, dinkelkaffee
+        cornbread, flatbread, breadsticks, soda bread, krupnik jęczmienny, kasza jęczmienna
+        dinkel, roggen, weizen, hafer, gerste, buchweizen, hirse, mais, tortilla de maíz, tortilla de trigo, wraps, corn tortilla, flour tortilla, wheat tortilla, pain complet, pain de campagne, céréales, céréales complètes, cereales, cereales integrales, cereali, cereali integrali, cereais, cereais integrais, granen, zboża, chleb razowy, pan de molde, boterham, boterhammen, bruine boterham, volkoren boterham, beschuit
         knuspermüsli, crunchy müsli, dampfkartoffeln, stampfkartoffeln, kartoffelgratin, couscoussalat, bulgursalat, ackerbohnenmehl, gerstenmehl, hafermehl, maismehl, reismehl, sojamehl, nudelgericht, spirelli, farfalle nudeln, hörnchennudeln, glasnudeln, mie nudeln, ramennudeln, penne in tomato sauce, wholemeal, wholemeal flour, wholemeal wheat flour, wholewheat flour, whole grain wheat, whole grain oats, rolled oats, oat flakes, wheat semolina, durum wheat, durum wheat semolina, rice cakes, rice cake, tater tots, home fries
         semoule de blé dur, semoule de blé, farine complète, farine de seigle, farine d'épeautre, épeautre, riz cantonais, riz sauté, galettes de riz, pomme purée, pain burger, pain hamburger, baguette tradition, pâtes complètes, coquillettes
         sémola de trigo duro, harina integral, harina de centeno, harina de arroz, harina de maíz, espelta, tortitas de arroz, arroz frito, pan de hamburguesa, papas fritas, patatas cocidas, patatas fritas caseras, ñoquis
@@ -373,6 +438,8 @@ enum KnownFoods {
         olive, avocat, aguacate, abacate, awokado, aceitunas, azeitonas, olijven, oliwki, olives noires, olive nere, zwarte olijven
         """,
         "baked": """
+        windbeutel, profiterole, profiteroles, éclair, cream puff
+        donauwelle, biskuitroulade, biskuitrolle, biskuit, löffelbiskuit, löffelbiskuits, savoiardi, ladyfingers, lady fingers, boudoirs, bizcochos de soletilla, palitos la reine, lange vingers, biszkopty, biszkopt
         digestive biscuits, digestives, oat cookies, oatcakes, galletas maría, biscuit sec, biscuits secs, hefekloß, hefeklöße, germknödel, schokotorte, bolo de chocolate, torta al cioccolato, tarta de chocolate, gâteau au chocolat, chocoladecake
         gebäck, käsekuchen, cheesecake, marmorkuchen, rührkuchen, eierkuchen, palatschinken, crêpes, crepe, kaiserschmarrn, apfelpfannkuchen, streuselkuchen, streusel, biskuitboden, hefezopf, hefekuchen, hefeteilchen, hefeschnecke, plunder, blätterteig, mürbeteig, mürbeteigboden, strudelteig, kuchenboden, obstkuchen, lebkuchen, printen, spekulatius, butterkekse, vollkornkeks, salzstangen, laugengebäck, laugenstange, laugenbrötchen, berliner, krapfen, dampfnudel, buchteln, brandteig, quicheteig, rosinenschnecke, nussecke
         cookie, apple pie, pie crust, pastry crust, puff pastry, shortcrust pastry, shortbread, gingerbread, banana bread, carrot cake, sponge cake, scones, doughnut, doughnuts, cinnamon roll, cinnamon bun, danish pastry, crumble, apple crumble, brownies, pretzel, pretzels, cracker, yorkshire pudding, french toast
@@ -385,6 +452,7 @@ enum KnownFoods {
         cookies, biscuit, biscuits, pancake, waffle, scone, brownie, crackers, gâteau, crêpe, crêpes, gaufre, brioche, galletas, bizcocho, tarta de manzana, gofres, biscotti, crostata, cornetto, bolachas, bolo, panquecas, koekjes, pannenkoeken, wafels, beschuit, ciasto, ciastka, naleśniki, gofry, herbatniki
         """,
         "chocolate": """
+        schokoladenglasur, schokoglasur, kuvertüre, haselnusscreme, nusscreme, nougatcreme, mandelcreme, chocolate icing
         schoko, schokostreusel, chocolat blanc, chocolate blanco, cioccolato bianco, chocolate branco, witte chocolade, biała czekolada, white chocolate, weiße schokolade, confiture de fraises, mermelada de fresa, marmellata di fragole, confettura, confettura extra, marmellate, doce de morango
         nussnougatcreme, nuss nougat creme, schokocreme, schokosoße, schokoraspel, schokodrops, schokostückchen, blaubeermarmelade, aprikosenmarmelade, fruchtgummi, bonbon, bonbons, karamellbonbon, kuvertüre, kakaoglasur, zuckerguss, chocolate chips, chocolate spread, chocolate sauce, marmalade, apricot jam, raspberry jam, pâte à tartiner, gelée, chocolate con leche, chocolate negro, crema di nocciole, cioccolato fondente, cioccolato al latte, chocolate de leite, compota de morango, hagelslag, chocoladepasta, melkchocolade, pure chocolade, aardbeienjam, dżemem, czekoladą, konfitura, powidła, czekolada mleczna
         zartbitterschokolade, milchschokolade, vollmilchschokolade, nougat, dark chocolate, milk chocolate, chocolat, chocolat noir, chocolat au lait, tablette de chocolat, cioccolato, chocolade, czekolada, konfitüre, marmelade, erdbeermarmelade, jam, strawberry jam, confiture, mermelada, marmellata, geleia, compota, dżem
@@ -397,12 +465,15 @@ enum KnownFoods {
         honig, miel, miele, mel, honing, miód
         """,
         "water": """
+        stilles wasser, mineralwasser still, still water, sparkling water, kohlensäure, carbon dioxide, dioxyde de carbone, gaz carbonique, dióxido de carbono, anidride carbonica, koolzuur, dwutlenek węgla
         mineralwasser, leitungswasser, trinkwasser, sparkling water, mineral water, eau, agua, acqua, água, woda, apfelschorle, eiswürfel, ice cubes
         """,
         "juice": """
+        limonade, zitronenlimonade, orangenlimonade, lemonade, limonada, limonata, lemoniada
         saft, karottensaft, traubensaft, zitronensaft, limettensaft, tomatensaft, orangensaftkonzentrat, juice, lemon juice, lime juice, jus d'orange, jus de pomme, jus de citron, zumo de naranja, zumo de manzana, zumo de limón, succo d'arancia, succo di mela, succo di limone, sumo de laranja, sumo de maçã, sumo de limão, sinaasappelsap, appelsap, citroensap, sok pomarańczowy, sok jabłkowy, sok z cytryny
         """,
         "broth": """
+        gulasz, gulasz wołowy, gemüsegulasch, kartoffelgulasch
         bratensoße, bratensaft, kalbsfond, gemüsefond, hühnerfond, hühnerfrikassee, brühpulver, gemüsebrühpulver, gravy, stock, stock cube, bouillon cube, jus de cuisson, sauce brune, jus de viande, bouillon de volaille, fond de veau, caldo, brodo, brodo di pollo, brodo di carne, jus, vleesjus, kippensoep, rosół, bulionem, zupa jarzynowa, chicken soup
         gemüsebrühe, hühnerbrühe, rinderbrühe, vegetable broth, vegetable stock, chicken broth, chicken stock, bouillon, bouillon de légumes, caldo de verduras, caldo de pollo, brodo vegetale, caldo de legumes, groentebouillon, kippenbouillon, bulion, bulion warzywny
         """,
@@ -412,6 +483,8 @@ enum KnownFoods {
         """,
         "mince": "bolognese sauce, bolognaise, boloñesa, ragù, hackfleischsoße, spaghetti bolognese, lasagne bolognese, lasagne alla bolognese, cottage pie, shepherd's pie",
         "pantry": """
+        rohrohrzucker, rohrzucker, vollrohrzucker, kokosblütenzucker, gerinnungsmittel, festigungsmittel, trennmittel, feuchthaltemittel, geliermittel, füllstoff, mehlbehandlungsmittel, schaumverhüter, würze, aromen, raucharoma, buchenholzrauch, natürliche aromen
+        leinöl, sonnenblume, sonnenblumen, carnaubawachs, carnauba wax, cire de carnauba, bienenwachs, schellack, lecithin, lecithine, sonnenblumenlecithin, sonnenblumenlecithine, sojalecithin, sojalecithine, rapslecithin, rapslecithine, citrate, citrates, citratos, citrati, acidulante, acidulantes, acidulant, säuerungsmittel, tomatensugo
         mehlbehandlungsmittel, natriumacetate, ascorbinsäure e, himbeeraroma, erdbeeraroma, vanillearoma, natürliches vanillearoma, natürliches himbeeraroma, natürliches zitronenaroma, zitronenaroma, orangenaroma, raucharoma, fruchtsaftkonzentrat, fruchtsaftkonzentrate, invertzuckercreme, gezuckert, gesüßt, schmelzsalz, schmelzsalze, schaummittel, festigungsmittel, säureregulatoren, säuerungsmittel milchsäure, füllstoff, trägerstoff, modifizierte tapiokastärke, tapiokastärke, wachsmaisstärke, high oleic sunflower oil, partially inverted sugar syrup, inverted sugar syrup, inverted sugar, raising agents, flour treatment agent, acidity regulators, thickeners, emulsifiers, antioxidants, firming agent, emulsifying salts, anti caking agent, bulking agent, spices and herbs, syrup, concentrated lemon juice, concentrated apple juice, tapioca starch
         antioxydant, antioxydants, sirop de sucre, jus de citron concentré, jus de pomme concentré, affermissant, agent de traitement de la farine, agent levant, amidon de blé, amidon de pomme de terre, sel iodé, sel de guérande, arôme naturel de vanille, vanille en gousse, extrait de vanille, huile de tournesol oléique, sucre inverti
         aceite de girasol alto oleico, alto oleico, bicarbonato amónico, sódico, amónico, antiaglomerante, antioxidantes, estabilizantes, espesantes, conservadores, colorantes, azúcar invertido, jarabe de azúcar invertido, zumo de limón concentrado, zumo de limón a partir de concentrado, sal yodada, agente de tratamiento de la harina, extracto de vainilla, almidón de trigo, almidón de patata
@@ -445,6 +518,8 @@ enum KnownFoods {
 
     /// Sagen nichts über den Inhalt. „Roh“, „geräuchert“, „mariniert“, „hausgemacht“ stehen absichtlich nicht hier.
     private static let plain: Set<String> = Set(split("""
+    all, allo, aglio e olio, ajillo, al ajillo, alla griglia, alla norma, primavera, boscaiola, jardinera, campesina, estilo, forestière, paysanne, lyonnaise, niçoise, parisienne, bretonne, normande, milanaise, śląskie, śląska, wiejski, wiejska, polskie, polska, domowego, babuni, boerenstijl, oma, wiener art, badisch, bayerisch, schwäbisch, westfälisch, hausfrauenart, jägerart, bauernart, sweet, sour, süß sauer, teriyaki, tikka, masala, korma, madras, cajun, bbq, barbecue
+    basquaise, provençale, saisonnier, still, konzentrat, cup, becher, to go, schnitze, portion, portionen, schabowy, bruine, bruin, complètes, complete, madrileño, powder
     mono, gousse, herb, sticks, rings, wedge, chunks, cubes, crumbs, sprig, handful, contain, waniliowy, waniliowa, czekoladowy, czekoladowa, natürliches, natürlich, ungeschwefelt, geschwefelt, konventionell, regional, saisonal, lauwarm, abgekühlt, saftig, luftig, locker, zart, bissfest, al dente
     gefüllt, geschmolzen, zerlassen, gestampft, paniert, geschmort, geröstetes, durchgegart, durchgebraten, durcherhitzt, zerkleinert, gewürfelte, geviertelt, halbiert, entsteint, entkernt, geriebene, cremig, mild, würzig, scharf, pikant, gewürzt, herzhaft, fruchtig, lecker, bunter, klassisch, traditionell, deutsch, italienisch, griechisch, französisch, spanisch, indisch, asiatisch, mexikanisch, thailändisch, türkisch, schwäbisch, bayerisch, einfach, leicht, selbstgebacken, dünn, dick, lang, kurz, passiert, konzentriert, teilentölt, entrahmt, raffiniert, kaltgepresst, nativ, pflanzlich, tierisch, jodiert, löslich, fein, grob, filet, brust, keule, schenkel, flügel, garniert, serviert, belegt, dazu, beilagen, extra, sorte, haltung, freilandhaltung, bodenhaltung, anbau, deutschland, frei, laktosefrei, glutenfrei, zuckerfrei, ofen, pur, sowie, je, nach, bei, an, für, bis, davon, anteil, enthalten, gesamt
     melted, stuffed, mashed, minced, breaded, crushed, smashed, creamy, mild, spicy, savoury, savory, seasoned, homestyle, classic, traditional, italian, greek, french, spanish, mexican, indian, asian, thai, simple, light, thin, thick, topped, served, drizzled, garnished, fillet, breast, thigh, thighs, wings, leg, drumstick, nuggets, nugget, strips, roast, stir fry, stir fried, pan, oven, garden, buddha, overnight, new, baby, garnish, sprinkle, free, gluten, dairy, reduced, enriched, modified, refined, concentrated, soluble, whole grain, iodised, no, added, a, to, for, as, per, contains, big, soft, crunchy, golden, assorted, with skin, skin
@@ -489,6 +564,7 @@ enum KnownFoods {
     """))
 
     private static let labelWords: Set<String> = Set(split("""
+    muskatnuss, muskat, i, tr, traces, konzentraten, agent, agents, regulator, regulators
     allergene, allergens, allergènes, alérgenos, allergeni, spuren, trace, gewichtsprozent, vol, min, mindestgehalt, nährwerte, produit, product, produkt, erzeugnis, prodotto, produto, moins, almeno, pelo, menos, minstens, origin, origine, herkunft, landwirtschaft, non, kann, may, enriched
     zutaten, zutat, ingredients, ingrédients, ingredientes, ingredienti, ingrediënten, składniki, enthält, contains, contient, contiene, contém, bevat, zawiera, kakao, mindestens, minimum, davon, g, kg, ml, mg, wasser, aus, eu, nicht
     """))

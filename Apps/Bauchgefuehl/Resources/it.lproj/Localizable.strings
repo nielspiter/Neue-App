@@ -162,7 +162,7 @@
 "lex.homemayo.d" = "Fatta con uovo crudo. La maionese del vasetto è la scelta migliore.";
 "lex.jarmayo" = "Maionese del vasetto";
 "lex.jarmayo.d" = "È fatta con uovo scaldato e va bene.";
-"lex.tiramisu" = "Tiramisù, mousse al cioccolato";
+"lex.tiramisu" = "Tiramisù, mousse, carbonara";
 "lex.tiramisu.d" = "Dipende dall'uovo. Di solito è con uovo crudo, quindi meglio di no. Fatto senza uovo crudo, per esempio con la panna, va bene.";
 "lex.dough" = "Impasto crudo di torte o biscotti";
 "lex.dough.d" = "Uovo crudo e farina cruda possono contenere germi. Assaggia solo dopo la cottura.";
@@ -1022,4 +1022,7 @@
 "lexq.chicken" = "È ben cotto anche all'interno, non più rosato?";
 "result.cut" = "L'elenco è troppo lungo, ho controllato solo l'inizio. Leggi tu il resto. Un'altra foto non cambia nulla. Questo controllo non conta tra quelli gratuiti.";
 "act.part" = "Non tutto controllato";
-"ask.onlylisted" = "L'app non conosce questo nome. C'è solo quello che è nell'elenco?";
+"ask.onlylisted" = "L'app non conosce questo nome. C'è solo quello che è nell'elenco, senza alcol e senza uova, carne o pesce crudi?";
+"lex.boozy" = "Dolci e piatti, spesso con alcol";
+"lex.boozy.d" = "Foresta nera, zuppa inglese, fonduta e simili contengono spesso alcol, e un po' resta anche dopo la cottura. Senza alcol va bene.";
+"lexq.boozy" = "Sei sicura che non ci sia alcol?";

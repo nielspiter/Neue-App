@@ -162,7 +162,7 @@
 "lex.homemayo.d" = "Faite avec de l'œuf cru. La mayonnaise en pot est un meilleur choix.";
 "lex.jarmayo" = "Mayonnaise en pot";
 "lex.jarmayo.d" = "Fabriquée avec de l'œuf chauffé, elle convient.";
-"lex.tiramisu" = "Tiramisu, mousse au chocolat";
+"lex.tiramisu" = "Tiramisu, mousse, carbonara";
 "lex.tiramisu.d" = "Ça dépend de l'œuf. Le plus souvent avec de l'œuf cru, alors mieux vaut éviter. Sans œuf cru, par exemple avec de la crème, il convient.";
 "lex.dough" = "Pâte à gâteau ou à biscuits crue";
 "lex.dough.d" = "L'œuf cru et la farine crue peuvent contenir des germes. Ne la goûte qu'une fois cuite.";
@@ -1022,4 +1022,7 @@
 "lexq.chicken" = "Est-ce bien cuit à cœur, plus du tout rosé ?";
 "result.cut" = "La liste est trop longue, je n'ai vérifié que le début. Lis le reste toi-même. Une nouvelle photo n'y changera rien. Cette vérification n'est pas décomptée de tes essais gratuits.";
 "act.part" = "Tout n'est pas vérifié";
-"ask.onlylisted" = "L'appli ne connaît pas ce nom. N'y a-t-il que ce qui est indiqué dans la liste ?";
+"ask.onlylisted" = "L'appli ne connaît pas ce nom. N'y a-t-il que ce qui est dans la liste, sans alcool ni œuf, viande ou poisson crus ?";
+"lex.boozy" = "Gâteaux et plats, souvent avec de l'alcool";
+"lex.boozy.d" = "Forêt-noire, bourguignon, fondue et plats similaires contiennent souvent de l'alcool, et il en reste même après cuisson. Sans alcool, ça convient.";
+"lexq.boozy" = "Es-tu sûre qu'il n'y a pas d'alcool dedans ?";

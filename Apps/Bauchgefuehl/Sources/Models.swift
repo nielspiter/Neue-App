@@ -60,14 +60,23 @@ struct FoodCheckAnalysis: Codable, Equatable {
     private var label: String { labelText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// So lang darf der Dienst den Text höchstens zurückgeben (`label_text` im Rezept). Die ältere Fassung kürzt schon bei 400.
-    static let labelLimits = [400, 1_500]
+    static let labelLimit = 1_500
 
     /// Die Liste war zu lesen, aber zu lang: Der Dienst hat sie gekürzt („…“), also ist nur der Anfang geprüft.
     /// Vergisst er das Zeichen, verrät es die Länge knapp unter der Grenze ohne Punkt am Ende.
     var isListCut: Bool {
         guard isPackage, confidence != "low", !label.isEmpty else { return false }
         if label.hasSuffix("…") || label.hasSuffix("...") { return confidence == "high" || label.count >= 300 }
-        return !label.hasSuffix(".") && Self.labelLimits.contains { label.count >= $0 * 95 / 100 && label.count <= $0 + 20 }
+        if label.hasSuffix(".") { return false }
+        if label.count >= Self.labelLimit * 95 / 100 { return true }
+        // Rund 400 Zeichen war die Grenze des ersten Rezepts. Eine vollständige Liste kann genauso lang sein; gekürzt ist nur, was mitten im Satz abbricht.
+        return (380...420).contains(label.count) && breaksOff
+    }
+
+    /// Endet der Text mit Komma, Bindestrich, Doppelpunkt, offener Klammer oder einem Bindewort?
+    private var breaksOff: Bool {
+        let open = label.filter { $0 == "(" || $0 == "[" }.count > label.filter { $0 == ")" || $0 == "]" }.count
+        return open || FoodText.has(label, "([,;:(/&-]|(?<!\\p{L})(und|oder|mit|aus|and|or|with|of|et|ou|avec|de|y|o|con|e|di|com|en|met|van|i|lub|z))$")
     }
 
     /// Zählt als Gratis-Prüfung. Eine zu lange Liste nicht: Ein zweites Foto brächte dasselbe Ergebnis.
@@ -98,6 +107,8 @@ struct FoodItem: Codable, Equatable, Hashable, Identifiable {
     var settled: Set<String> = []
     /// Nur der Name des Gerichts: Die Tabelle kennt ihn nicht, aber alle genannten Zutaten. Wird nicht gespeichert, siehe `SafetyRules.isOnlyATitle`.
     var isTitle = false
+    /// Einträge, die erst aus dem Zusammenhang folgen: Fenchel im Tee, Mascarpone mit Löffelbiskuit. Wird nicht gespeichert.
+    var context: Set<String> = []
 
     enum CodingKeys: String, CodingKey {
         case name, status, risk, reason, saferOption = "safer_option", question, ifYes = "if_yes", ifNo = "if_no"
