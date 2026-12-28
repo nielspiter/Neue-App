@@ -101,7 +101,7 @@
 "me.privacy.link" = "Privacy";
 "me.terms" = "Termini";
 "me.support" = "Assistenza";
-"me.notMedical" = "Non è un dispositivo medico. I valori sono stime dal GPS.";
+"me.notMedical" = "Non è un dispositivo medico. I valori sono stime dal GPS. Lapio mostra il battito così com’è in Apple Salute, senza interpretarlo.";
 "paywall.headline" = "Più veloce\ndel tuo record";
 "paywall.sub" = "Plus ti mostra in diretta se sei davanti o dietro il tuo record sul tuo giro.";
 "paywall.b.record" = "Registrazione, storico, esportazione";
@@ -117,9 +117,6 @@
 "q.welcome.b3" = "Nessun account. Le uscite sono salvate sul tuo iPhone.";
 "q.sport.title" = "Cosa fai più spesso?";
 "q.sport.both" = "Entrambi";
-"q.goal.title" = "Quanto a settimana?";
-"q.goal.sub" = "«Oggi» mostra a che punto sei. Modificabile quando vuoi.";
-"q.goal.n" = "%d km a settimana";
 "q.finish" = "Continua";
 "plan.title" = "Come nascono i giri di casa";
 "plan.s1" = "Consenti posizione";
@@ -146,7 +143,7 @@
 "me.live.detail" = "Tempo e distanza mentre sei in giro, con Plus anche il distacco dal record";
 
 /* Apple Health */
-"me.health.detail" = "Salvare lì le tue sessioni e importare le corse dell’Apple Watch";
+"me.health.detail" = "Salvare lì le tue sessioni, importare le corse dell’Apple Watch e mostrare il battito";
 "me.health.imported" = "%d sessioni importate da Salute";
 "source.health" = "Apple Salute";
 
@@ -315,3 +312,5 @@
 "sum.none" = "senza confronto";
 "sum.dotted" = "Punteggiato: senza confronto.";
 "rec.unsure" = "Nessun distacco: il GPS è arrivato tardi.";
+"sum.pulse" = "Battito medio %1$d, massimo %2$d";
+"sum.pulse.ask" = "Mostra il battito da Apple Salute";

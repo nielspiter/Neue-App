@@ -49,6 +49,22 @@ struct SummaryView: View {
     /// `-shotSplits` nur für Bildschirmfotos.
     @State private var showsAll = UserDefaults.standard.bool(forKey: "shotSplits")
     @State private var showsPlus = false
+    /// Puls aus Apple Health, nur gelesen und nur hier gezeigt.
+    @State private var pulse = PulseLink.State.nothing
+
+    private var pulsePlace: PulseLink.Place? {
+        if case .saved(let a) = mode { return PulseLink.place(of: a) }
+        return nil
+    }
+
+    private func readPulse() async {
+        if DemoData.requested {
+            // Bildschirmfoto `-shotPulse YES`: erfundene Werte.
+            if DemoData.shot("shotPulse") != nil, let sample = Pulse(average: 148, highest: 171) { pulse = .pulse(sample) }
+            return
+        }
+        pulse = await PulseLink.read(pulsePlace)
+    }
 
     private var sport: Sport {
         switch mode {
@@ -246,6 +262,15 @@ struct SummaryView: View {
                     legend(look).padding(.top, 4)
                 }
                 if look.target != nil, !compares { PlusRow(text: T("sum.plusTeaser")) { showsPlus = true }.padding(.top, 12) }
+                if pulse == .ask {
+                    Button(T("sum.pulse.ask")) {
+                        Task {
+                            await HealthPulse().ask()
+                            await readPulse()
+                        }
+                    }
+                    .buttonStyle(OutlineButtonStyle(hugs: true)).padding(.top, 12)
+                }
                 allSplits(look).padding(.top, 6)
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
@@ -263,6 +288,7 @@ struct SummaryView: View {
             if case .new(let r) = mode { saveButton(r) } else { doneButton }
         }
         .hrScreen()
+        .task(id: pulsePlace) { await readPulse() }
         .task(id: isNew) { if case .saved(let a) = mode { gpxURL = Export.gpx(a) } }
         .task(id: ShareCard.Facts(title: look.name ?? sport.title, moving: moving, gap: look.gap, gaps: look.gaps)) {
             shareURL = points.count > 2 ? card(look).fileURL() : nil
@@ -399,6 +425,7 @@ struct SummaryView: View {
             Text(sport.showsSpeed ? "\(Units.speed(seconds: moving, meters: distance)) \(Units.speedUnit)"
                                   : "\(Units.pace(seconds: moving, meters: distance)) \(Units.paceUnit)")
             Text(T("sum.ascent", Int(RouteBook.ascent(points).rounded())))
+            if case .pulse(let found) = pulse { Text(found.text) }
             // Womit verglichen wird, steht dabei: Sonst bliebe „+35 s“ ohne Bezug.
             // Wer schneller war, liest die Zeit davor: Sie ist jetzt nicht mehr die Bestzeit.
             if let target = look.target, compares, let gap = look.gap {

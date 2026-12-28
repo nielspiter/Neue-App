@@ -29,7 +29,7 @@ targets:
     dependencies:
       - package: PhotoCore
       - target: LapioWidget
-    # Apple Health (Sources/HealthLink.swift): Trainings mit Strecke schreiben und lesen, ab Werk aus.
+    # Apple Health (Sources/HealthLink.swift): Trainings mit Strecke schreiben und lesen, Puls nur lesen (Sources/Pulse.swift), ab Werk aus.
     entitlements:
       path: Config/Hausrunde.entitlements
       properties:
@@ -49,7 +49,7 @@ targets:
         UIBackgroundModes: [location]
         # Sperrbildschirm-Anzeige während einer Aufzeichnung (Sources/LiveRun.swift; kein Push, kein Netz).
         NSSupportsLiveActivities: true
-        NSHealthShareUsageDescription: "Lapio liest Läufe, Radfahrten und Spaziergänge mit ihrer Strecke aus Apple Health, damit auch Einheiten der Apple Watch Hausrunden und Bestzeiten bilden. Sie bleiben auf diesem iPhone."
+        NSHealthShareUsageDescription: "Lapio liest Läufe, Radfahrten und Spaziergänge mit ihrer Strecke aus Apple Health, damit auch Einheiten der Apple Watch Hausrunden und Bestzeiten bilden. Den Puls liest Lapio nur, um ihn in der Auswertung zu zeigen. Alles bleibt auf diesem iPhone."
         NSHealthUpdateUsageDescription: "Lapio schreibt jede gespeicherte Einheit als Training mit Strecke und Spur in Apple Health."
         NSCameraUsageDescription: "Lapio verwendet die Kamera derzeit nicht. Sollte eine spätere Funktion sie brauchen, fragt Lapio vorher."
         NSLocationWhenInUseUsageDescription: "Lapio zeichnet deine Strecke nur während eines Laufs oder einer Fahrt auf. Die Punkte werden nur auf diesem iPhone gespeichert."

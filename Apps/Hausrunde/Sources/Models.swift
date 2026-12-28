@@ -62,6 +62,8 @@ final class Activity {
     var healthRule: Int?
     /// Sekunden Pause, die in `moving` stecken, weil Apple Health nur ihre Dauer nennt und nicht, wo sie war.
     var unknownPause: Double?
+    /// Wann die eigene Aufzeichnung aufhörte (mit Pausen, anders als `moving`); nil bei Einheiten aus älteren Fassungen und aus Apple Health.
+    var ended: Date?
 
     init(id: UUID = UUID(), start: Date, sport: Sport, distance: Double, moving: Double, ascent: Double = 0,
          source: ActivitySource = .iphone, routeID: UUID? = nil, points: [GeoPoint] = []) {

@@ -123,6 +123,7 @@ enum Library {
     private static func add(_ rec: Recording, context: ModelContext) -> Activity {
         let activity = Activity(start: rec.start, sport: rec.sport, distance: rec.distance, moving: rec.moving,
                                 ascent: RouteBook.ascent(rec.points), points: rec.points)
+        activity.ended = rec.ended
         context.insert(activity)
         assign(activity, context: context, preferred: rec.target?.id)
         return activity

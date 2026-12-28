@@ -24,6 +24,8 @@ struct Recording: Equatable, Codable {
     var moving: TimeInterval
     var distance: Double
     var target: RouteTarget?
+    /// Als die Uhr zuletzt stehen blieb oder die Einheit endete. Fehlt in Sicherungen aus älteren Fassungen.
+    var ended: Date? = nil
 }
 
 /// GPS-Aufzeichnung mit Auto-Pause. Standort nur während einer laufenden Einheit (auch im Hintergrund), nichts verlässt das Gerät.
@@ -58,6 +60,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     private var candidates: [RouteTarget] = []
     private var movingBefore: TimeInterval = 0
     private var resumedAt: Date?
+    /// Seit wann die Uhr steht: Wer pausiert und erst später „Beenden“ hält, war da schon fertig.
+    private var stoppedAt: Date?
     private var slowSince: Date?
     private var lastMatchCheck: Double = 0
     private var timer: Timer?
@@ -210,6 +214,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
 
     func pause() {
         guard phase == .running || phase == .autoPaused else { return }
+        if resumedAt != nil { stoppedAt = now() }
         movingBefore = moving(at: now())
         resumedAt = nil
         phase = .paused
@@ -221,6 +226,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         guard phase == .paused || phase == .autoPaused, !waitsForPermission, !isBlocked else { return }
         if phase == .paused, !points.isEmpty { startsNewPiece = true }
         resumedAt = now()
+        stoppedAt = nil
         slowSince = nil
         recent = []
         phase = .running
@@ -246,7 +252,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     }
 
     private var snapshot: Recording {
-        Recording(sport: sport, start: startDate ?? now(), points: points, moving: moving(at: now()), distance: distance, target: target)
+        Recording(sport: sport, start: startDate ?? now(), points: points, moving: moving(at: now()), distance: distance, target: target,
+                  ended: phase == .running ? now() : stoppedAt)
     }
 
     /// Zwischenstand gegen Absturz, leeren Akku und Beenden durch iOS: alle 50 m oder 10 s, bei langen Einheiten seltener.
@@ -269,6 +276,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         timer = nil
         phase = .idle
         resumedAt = nil
+        stoppedAt = nil
         target = nil
         rival = nil
         candidates = []
@@ -303,6 +311,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     private func stopClock(at time: Date) {
         movingBefore = moving(at: time)
         resumedAt = nil
+        stoppedAt = time
         slowSince = nil
     }
 

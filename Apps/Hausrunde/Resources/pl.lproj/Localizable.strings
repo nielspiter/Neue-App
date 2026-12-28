@@ -101,7 +101,7 @@
 "me.privacy.link" = "Prywatność";
 "me.terms" = "Warunki";
 "me.support" = "Pomoc";
-"me.notMedical" = "To nie wyrób medyczny. Wartości to szacunki z GPS.";
+"me.notMedical" = "To nie wyrób medyczny. Wartości to szacunki z GPS. Lapio pokazuje tętno tak, jak jest w Apple Zdrowie, i go nie interpretuje.";
 "paywall.headline" = "Szybciej niż\nTwój rekord";
 "paywall.sub" = "Plus pokazuje na żywo, czy jesteś przed czy za swoim rekordem na pętli.";
 "paywall.b.record" = "Zapis, historia, eksport";
@@ -117,9 +117,6 @@
 "q.welcome.b3" = "Bez konta. Treningi są zapisane na Twoim iPhonie.";
 "q.sport.title" = "Co robisz najczęściej?";
 "q.sport.both" = "Oba";
-"q.goal.title" = "Ile na tydzień?";
-"q.goal.sub" = "„Dziś” pokazuje postęp. Zmienisz go w każdej chwili.";
-"q.goal.n" = "%d km na tydzień";
 "q.finish" = "Dalej";
 "plan.title" = "Tak powstają pętle";
 "plan.s1" = "Zezwól na lokalizację";
@@ -146,7 +143,7 @@
 "me.live.detail" = "Czas i dystans, dopóki jesteś w trasie, z Plus także różnica do rekordu";
 
 /* Apple Health */
-"me.health.detail" = "Zapisuj tam treningi i przenoś biegi z Apple Watch";
+"me.health.detail" = "Zapisuj tam treningi, przenoś biegi z Apple Watch i zobacz tętno";
 "me.health.imported" = "Przeniesiono %d treningów ze Zdrowia";
 "source.health" = "Apple Zdrowie";
 
@@ -315,3 +312,5 @@
 "sum.none" = "bez porównania";
 "sum.dotted" = "Kropkowane: bez porównania.";
 "rec.unsure" = "Bez różnicy: GPS złapał sygnał za późno.";
+"sum.pulse" = "Tętno średnie %1$d, najwyższe %2$d";
+"sum.pulse.ask" = "Pokaż tętno z Apple Zdrowie";

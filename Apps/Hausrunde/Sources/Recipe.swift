@@ -81,7 +81,7 @@ enum AppRecipe {
         )
     }
 
-    /// Antworten aus dem Fragebogen (`StartFragen`): Wochenziel und Sportart.
+    /// Antworten aus dem Fragebogen (`StartFragen`): die Sportart. Ein Wochenziel aus einer älteren Fassung gilt weiter.
     static func apply(_ answers: OnboardingAnswers) {
         if let g = answers.values["goal"], let v = Double(g) { Prefs.weekGoalKm = v }
         if let s = answers.values["sport"] { UserDefaults.standard.set(s, forKey: Prefs.sportsKey) }

@@ -103,6 +103,12 @@ Wecker: „Wecker › Laufen & Rad (Teil 4) (stündlich)“ trig_017NqR96bhiUmNa
 - „Eine Runde“: Antippen oder waagrecht Ziehen auf den Ringen wählt einen Lauf (`RouteRings.chosen`); nur die letzten acht Läufe und die Bestzeit haben einen eigenen Ring. Die Zeile öffnet weiter den Lauf.
 - „Verlauf“, Monat und Jahr: je Hausrunde ein Bild nur mit den Läufen dieser Zeit (`HistoryView.rounds`, `RingStyle.period`).
 
+## 28.12.2026: Funktion
+- Puls: `Sources/Pulse.swift` liest Schnitt und Höchstwert aus Apple Health, nur in der Auswertung gespeicherter Einheiten, ohne etwas zu speichern.
+  Wer „Apple Health“ schon vorher eingeschaltet hatte, bekommt dort einmal den Knopf „Puls aus Apple Health zeigen“ (erst dann fragt iOS). Am Gerät ungeprüft.
+- Eigene Aufzeichnungen merken sich ihr Ende (`Activity.ended`). Bei langen Pausen steht kein Puls da, weil der Schnitt sonst nicht der des Laufs wäre.
+- Einstieg: nur noch Begrüßung und Sportart; Wochenziel beginnt mit 20 km und steht in „Ich“.
+
 ## 27.12.2026: Runde 14 (Lauf 12 der Prüfung)
 - Menüleiste: eigene Ansicht `Views/PageTabs.swift` statt `TabShell` des Kerns (gleiche Zeichenfelder, Wörter auch bei größter Schrift, 6 pt Luft auf iPhones mit Home-Taste).
 - Ring nach dem Speichern: „Bestzeit“ steht am grünen Ring (`RingPicture.bestPlace`), „gleich“ ist grau (`RouteVerdict.line`), „schneller“ eine volle Linie mit hohlem Punkt, Legende nur schneller und langsamer.

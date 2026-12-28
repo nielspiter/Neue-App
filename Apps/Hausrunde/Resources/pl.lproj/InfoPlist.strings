@@ -1,5 +1,5 @@
 "CFBundleDisplayName" = "Lapio";
 "NSLocationWhenInUseUsageDescription" = "Lapio zapisuje trasę tylko podczas biegu lub jazdy. Punkty są zapisywane tylko na tym iPhonie.";
-"NSHealthShareUsageDescription" = "Lapio odczytuje z Apple Zdrowie biegi, jazdy rowerem i spacery z trasą, aby treningi z Apple Watch też tworzyły stałe trasy i rekordy. Są przechowywane na tym iPhonie.";
+"NSHealthShareUsageDescription" = "Lapio odczytuje z Apple Zdrowie biegi, jazdy rowerem i spacery z trasą, aby treningi z Apple Watch też tworzyły stałe trasy i rekordy. Tętno jest odczytywane tylko po to, by pokazać je w podsumowaniu. Wszystko jest przechowywane na tym iPhonie.";
 "NSHealthUpdateUsageDescription" = "Lapio zapisuje każdy zapisany trening w Apple Zdrowie jako trening z dystansem i trasą.";
 "NSCameraUsageDescription" = "Lapio obecnie nie korzysta z aparatu. Jeśli przyszła funkcja będzie go potrzebować, Lapio najpierw zapyta.";

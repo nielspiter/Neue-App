@@ -101,7 +101,7 @@
 "me.privacy.link" = "Privacidade";
 "me.terms" = "Termos";
 "me.support" = "Suporte";
-"me.notMedical" = "Não é um dispositivo médico. Os valores são estimativas do GPS.";
+"me.notMedical" = "Não é um dispositivo médico. Os valores são estimativas do GPS. O Lapio mostra o pulso como está no Apple Saúde, sem o interpretar.";
 "paywall.headline" = "Mais rápido do que\no seu melhor tempo";
 "paywall.sub" = "O Plus mostra ao vivo se você está à frente ou atrás do seu melhor tempo na sua volta.";
 "paywall.b.record" = "Gravação, histórico, exportação";
@@ -117,9 +117,6 @@
 "q.welcome.b3" = "Sem conta. Seus treinos ficam guardados no seu iPhone.";
 "q.sport.title" = "O que você mais faz?";
 "q.sport.both" = "Os dois";
-"q.goal.title" = "Quanto por semana?";
-"q.goal.sub" = "«Hoje» mostra quanto você já fez. Mude quando quiser.";
-"q.goal.n" = "%d km por semana";
 "q.finish" = "Continuar";
 "plan.title" = "Como surgem as voltas de casa";
 "plan.s1" = "Permitir localização";
@@ -146,7 +143,7 @@
 "me.live.detail" = "Tempo e distância enquanto você treina, com o Plus também a diferença para o melhor tempo";
 
 /* Apple Health */
-"me.health.detail" = "Gravar lá seus treinos e trazer as corridas do Apple Watch";
+"me.health.detail" = "Gravar lá seus treinos, trazer as corridas do Apple Watch e mostrar o pulso";
 "me.health.imported" = "%d treinos trazidos do Saúde";
 "source.health" = "Apple Saúde";
 
@@ -315,3 +312,5 @@
 "sum.none" = "sem comparação";
 "sum.dotted" = "Pontilhado: sem comparação.";
 "rec.unsure" = "Sem diferença: o GPS chegou tarde.";
+"sum.pulse" = "Pulso médio %1$d, máximo %2$d";
+"sum.pulse.ask" = "Mostrar o pulso do Apple Saúde";

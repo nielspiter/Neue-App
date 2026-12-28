@@ -5,7 +5,7 @@ import SwiftData
 
 /// Apple Health (ab Werk aus, im Profil einschalten): Lapio schreibt gespeicherte Einheiten als Training mit Strecke
 /// nach Health und übernimmt Läufe, Radfahrten und Spaziergänge anderer Quellen (z. B. Apple Watch) mit ihrer Spur,
-/// damit auch sie Hausrunden und Bestzeiten bilden. Alles bleibt in Health und in Lapio auf diesem iPhone; nichts geht an einen Server.
+/// damit auch sie Hausrunden und Bestzeiten bilden. Den Puls liest `PulseLink` nur zum Anzeigen. Alles bleibt in Health und in Lapio auf diesem iPhone; nichts geht an einen Server.
 enum HealthLink {
     static let defaultsKey = "hr.health"
     static let lastImportKey = "hr.health.lastImport"
@@ -15,7 +15,7 @@ enum HealthLink {
     static var isOn: Bool { UserDefaults.standard.bool(forKey: defaultsKey) }
     static var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
-    private static let store = HKHealthStore()
+    static let store = HKHealthStore()
     @MainActor private static var isImporting = false
 
     static var shareTypes: Set<HKSampleType> {
@@ -25,7 +25,7 @@ enum HealthLink {
 
     static var readTypes: Set<HKObjectType> {
         [HKObjectType.workoutType(), HKSeriesType.workoutRoute(),
-         HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)]
+         HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), HKQuantityType(.heartRate)]
     }
 
     /// Fragt iOS nach der Freigabe (zeigt das Health-Blatt nur beim ersten Mal).

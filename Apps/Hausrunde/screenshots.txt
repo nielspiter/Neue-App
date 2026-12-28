@@ -3,7 +3,7 @@ light
 # Lapio zeigt überall nur seine eigene Bezahlseite (Foto 19). Diese Zeile hält den gemeinsamen Ablauf davon ab, zusätzlich die Standardseite des
 # Kerns zu fotografieren, die in dieser App nirgends vorkommt: showPaywall UIPreferredContentSizeCategoryName
 1-begruessung -shotStage 0
-2-fragebogen-ziel -shotStage 0 -shotQuestion 2
+2-fragebogen-sportart -shotStage 0 -shotQuestion 1
 3-plan -shotStage 1 -seedDemo YES
 4-heute -shotStage 2 -seedDemo YES
 4b-heute-unten -shotStage 2 -seedDemo YES -shotBottom YES
@@ -17,6 +17,7 @@ light
 6b-alle-kilometer -shotStage 2 -seedDemo YES -shotOpen summary -shotSplits YES
 6c-gespeichert -shotStage 2 -seedDemo YES -startTab history -shotOpen saved
 6i-ring-waechst -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -shotGrow 0.55
+6m-gespeichert-mit-puls -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -shotPulse YES
 6d-neue-bestzeit -shotStage 2 -seedDemo YES -startTab history -shotOpen best
 6e-kuerzere-runde -shotStage 2 -seedDemo YES -shotOffer YES -startTab history -shotOpen saved
 6f-doch-als-ganze-gewertet -shotStage 2 -seedDemo YES -shotOffer YES -shotClaim YES -startTab history -shotOpen saved
@@ -54,7 +55,7 @@ light
 27-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-heute-en -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
 21-auswertung-en -shotStage 2 -seedDemo YES -shotOpen summary -AppleLanguages (en) -AppleLocale en_US
-28-fragebogen-pl -shotStage 0 -shotQuestion 2 -AppleLanguages (pl) -AppleLocale pl_PL
+28-fragebogen-pl -shotStage 0 -shotQuestion 1 -AppleLanguages (pl) -AppleLocale pl_PL
 22-aufzeichnen-pl -shotStage 2 -seedDemo YES -shotOpen record -AppleLanguages (pl) -AppleLocale pl_PL
 22b-gespeichert-pl -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -AppleLanguages (pl) -AppleLocale pl_PL
 23-bezahlseite-pl -shotStage 2 -seedDemo YES -shotOpen plus -AppleLanguages (pl) -AppleLocale pl_PL

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Fragebogen in der Hausschrift: Begrüßung, Sportart, Wochenziel. Antworten sind große Zeilen mit Haarlinien; ein Tipp führt weiter.
+/// Fragebogen in der Hausschrift: Begrüßung und Sportart. Das Wochenziel beginnt mit 20 km und steht in „Ich“. Antworten sind große Zeilen mit Haarlinien; ein Tipp führt weiter.
 struct StartFragen: View {
     let onDone: (OnboardingAnswers) -> Void
     @Environment(CoreServices.self) private var core
@@ -12,7 +12,7 @@ struct StartFragen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     private var large: Bool { typeSize.isAccessibilitySize }
 
-    static let pages = 3
+    static let pages = 2
     /// Weiter, wo der Nutzer war; derselbe Eintrag wie im Kern, damit „Zurücksetzen“ ihn mit löscht. `-shotQuestion` nur für Bildschirmfotos.
     private static let pageKey = "core.onboarding.index"
     private static var firstPage: Int {
@@ -27,15 +27,14 @@ struct StartFragen: View {
                 VStack(alignment: .leading, spacing: short ? 10 : 18) {
                     switch page {
                     case 0: welcome
-                    case 1: sport
-                    default: goal
+                    default: sport
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16).padding(.top, short ? 4 : 12).padding(.bottom, 12)
             }
             .id(page)
-            if page == 2, !large { price.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, short ? 12 : 16) }
+            if page == Self.pages - 1, !large { price.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, short ? 12 : 16) }
             if page == 0 {
                 Button { go(to: 1) } label: { Text(T("q.finish")) }
                     .buttonStyle(StartButtonStyle())
@@ -100,22 +99,6 @@ struct StartFragen: View {
             line
             row(chosen: answers["sport"] == "both", label: T("q.sport.both")) { choice(T("q.sport.both")) } action: { answer("sport", "both") }
         }
-    }
-
-    @ViewBuilder private var goal: some View {
-        title(T("q.goal.title"), T("q.goal.sub"))
-        VStack(spacing: 0) {
-            ForEach([10, 20, 30, 50], id: \.self) { km in
-                if km > 10 { line }
-                row(chosen: answers["goal"] == "\(km)", label: T("q.goal.n", km)) {
-                    HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text(verbatim: "\(km)").font(S.light(short ? 44 : 52)).foregroundStyle(S.ink).monospacedDigit()
-                        Text(T("unit.km")).font(S.text(17)).foregroundStyle(S.sub)
-                    }
-                } action: { answer("goal", "\(km)") }
-            }
-        }
-        .padding(.top, short ? -4 : -10)
         // Sehr große Schrift: Der Preis rollt mit, sonst verdeckte er die Antworten.
         if large { price }
     }
