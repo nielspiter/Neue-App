@@ -2,6 +2,16 @@ import LocalAuthentication
 import Observation
 import SwiftUI
 
+/// Die zwei Fragen der Sperre an das iPhone. Eigener Typ mit benannten Angaben, damit Tests beide ersetzen und nie das echte System fragen.
+struct LockCheck {
+    /// Ist auf dem iPhone ein Code eingerichtet?
+    let hasPasscode: @MainActor () -> Bool
+    /// Face ID, Touch ID oder Code. `true` nur, wenn das iPhone die Person bestätigt hat.
+    let confirm: @MainActor () async -> Bool
+
+    static let iPhone = LockCheck(hasPasscode: { AppLock.systemHasPasscode() }, confirm: { await AppLock.askSystem() })
+}
+
 /// Sperre mit Face ID, Touch ID oder iPhone-Code vor den Körperfotos. Freiwillig, im Profil einschaltbar.
 @MainActor
 @Observable
@@ -14,16 +24,13 @@ final class AppLock {
     /// Von selbst fragt die App je Sperre nur einmal; wer abbricht, tippt danach auf „Entsperren“ (sonst Endlosschleife).
     @ObservationIgnored private var mayAskByItself = true
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let authenticate: @MainActor () async -> Bool
-    @ObservationIgnored private let hasPasscode: @MainActor () -> Bool
+    @ObservationIgnored private let check: LockCheck
     /// Der iPhone-Code wurde abgeschaltet: Entsperren geht erst wieder, wenn einer eingerichtet ist. Das steht dann auf dem Sperrbild.
     private(set) var needsPasscode = false
 
-    init(defaults: UserDefaults = .standard, authenticate: @escaping @MainActor () async -> Bool = AppLock.askSystem,
-         hasPasscode: @escaping @MainActor () -> Bool = AppLock.systemHasPasscode) {
+    init(defaults: UserDefaults = .standard, check: LockCheck = .iPhone) {
         self.defaults = defaults
-        self.hasPasscode = hasPasscode
-        self.authenticate = authenticate
+        self.check = check
         let on = defaults.bool(forKey: Self.key)
         isOn = on
         isLocked = on
@@ -32,7 +39,8 @@ final class AppLock {
     /// Ein- und Ausschalten verlangt beides Mal die Prüfung. `false` = nicht geändert (abgebrochen oder kein Code eingerichtet).
     func set(_ on: Bool) async -> Bool {
         guard on != isOn else { return true }
-        guard await authenticate() else { return false }
+        // Ohne Code gibt es nichts zu prüfen: sofort „nicht geändert“, ohne das System zu fragen.
+        guard check.hasPasscode(), await check.confirm() else { return false }
         isOn = on
         defaults.set(on, forKey: Self.key)
         return true
@@ -47,13 +55,15 @@ final class AppLock {
     func unlock(automatic: Bool = false) async {
         guard isLocked, !isAsking, !automatic || mayAskByItself else { return }
         mayAskByItself = false
+        // Ohne Code bleibt gesperrt, und der Grund steht sofort da.
+        needsPasscode = !check.hasPasscode()
+        guard !needsPasscode else { return }
         isAsking = true
         defer { isAsking = false }
-        if await authenticate() {
+        if await check.confirm() {
             isLocked = false
-            needsPasscode = false
         } else {
-            needsPasscode = !hasPasscode()
+            needsPasscode = !check.hasPasscode()
         }
     }
 

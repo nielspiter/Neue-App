@@ -94,10 +94,10 @@ final class PrivacyTests: XCTestCase {
         defaults.removePersistentDomain(forName: "formwerk.lock.test")
         var allowed = false
         var asked = 0
-        let lock = AppLock(defaults: defaults) {
+        let lock = AppLock(defaults: defaults, check: LockCheck(hasPasscode: { true }, confirm: {
             asked += 1
             return allowed
-        }
+        }))
         let refused = await lock.set(true)
         XCTAssertFalse(refused)
         XCTAssertFalse(lock.isOn)
@@ -116,8 +116,38 @@ final class PrivacyTests: XCTestCase {
         allowed = true
         await lock.unlock()
         XCTAssertFalse(lock.isLocked)
-        XCTAssertTrue(AppLock(defaults: defaults) { true }.isLocked, "Nach einem Neustart ist wieder gesperrt")
+        XCTAssertTrue(AppLock(defaults: defaults, check: LockCheck(hasPasscode: { true }, confirm: { true })).isLocked, "Nach einem Neustart ist wieder gesperrt")
         defaults.removePersistentDomain(forName: "formwerk.lock.test")
+    }
+
+    /// iPhone ohne Code: nichts öffnet sich, nichts wartet, und das System wird gar nicht erst gefragt.
+    func testLockWithoutAPasscodeStaysShutAndNeverWaits() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "formwerk.lock.none"))
+        defaults.removePersistentDomain(forName: "formwerk.lock.none")
+        defer { defaults.removePersistentDomain(forName: "formwerk.lock.none") }
+        var hasPasscode = false
+        var asked = 0
+        // Antwortete das System hier, dann mit „ja“: Trotzdem darf ohne Code nichts aufgehen.
+        let check = LockCheck(hasPasscode: { hasPasscode }, confirm: {
+            asked += 1
+            return true
+        })
+        let off = AppLock(defaults: defaults, check: check)
+        let changed = await off.set(true)
+        XCTAssertFalse(changed)
+        XCTAssertFalse(off.isOn)
+        defaults.set(true, forKey: AppLock.key)
+        let lock = AppLock(defaults: defaults, check: check)
+        await lock.unlock(automatic: true)
+        await lock.unlock()
+        XCTAssertTrue(lock.isLocked)
+        XCTAssertTrue(lock.needsPasscode)
+        XCTAssertEqual(asked, 0)
+        hasPasscode = true
+        await lock.unlock()
+        XCTAssertEqual(asked, 1)
+        XCTAssertFalse(lock.isLocked)
+        XCTAssertFalse(lock.needsPasscode)
     }
 
     /// Der Kern kennt nur das Geburtsjahr. Niemand unter 18 darf durchrutschen, auch nicht am 1. Januar.
@@ -320,7 +350,7 @@ final class PrivacyTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: "formwerk.lock.passcode") }
         defaults.set(true, forKey: AppLock.key)
         var works = false
-        let lock = AppLock(defaults: defaults, authenticate: { works }, hasPasscode: { works })
+        let lock = AppLock(defaults: defaults, check: LockCheck(hasPasscode: { works }, confirm: { works }))
         await lock.unlock()
         XCTAssertTrue(lock.isLocked)
         XCTAssertTrue(lock.needsPasscode)
