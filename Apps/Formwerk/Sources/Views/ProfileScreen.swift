@@ -216,11 +216,32 @@ struct ProfileScreen: View {
             .foregroundStyle(Ink.text)
             if !notAllowed { Text(reminderText).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true) }
             if let care = Care.needed(plan: planStore.plan, checkIns: checkIns) { CareNote(text: care.text) }
+            if let plan = planStore.plan, asksFocusWish(plan) { focusWish(plan) }
             Button(T("profile.redo")) { planStore.askAgain() }.buttonStyle(.formText)
         }
         .navigationTitle(T("me.goal"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+    }
+
+    /// Der Wunsch steht auf der Startseite nur, bis eine Auswertung Schwerpunkte vorschlägt: Danach änderte er nichts mehr.
+    private func asksFocusWish(_ plan: BodyPlan) -> Bool {
+        let suggested = checkIns.first { $0.analysisData != nil }?.analysis?.focus ?? []
+        return !plan.pausesAssessment && suggested.isEmpty
+    }
+
+    private func focusWish(_ plan: BodyPlan) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("q.focus.title")).font(.headline).foregroundStyle(Ink.text)
+            Text(T("q.focus.sub")).font(.subheadline).foregroundStyle(Ink.sub)
+            ForEach(BodyRegion.selectable, id: \.self) { region in
+                ChoiceRow(title: region.title, isOn: plan.focusWish.contains(region.rawValue)) {
+                    planStore.plan?.focusWish = plan.focusWish.contains(region.rawValue)
+                        ? plan.focusWish.filter { $0 != region.rawValue } : plan.focusWish + [region.rawValue]
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var settings: some View {

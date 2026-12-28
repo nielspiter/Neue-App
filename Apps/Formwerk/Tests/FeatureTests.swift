@@ -193,6 +193,39 @@ final class FeatureTests: XCTestCase {
         XCTAssertFalse(expecting.isVisible(OnboardingAnswers(values: ["sex": "male"])))
     }
 
+    /// Vor dem ersten Ergebnis steht nur, was das Ergebnis oder den Schutz ändert; der Rest hat gültige Vorgaben.
+    func testQuestionnaireAsksOnlyWhatChangesTheFirstResult() {
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["goal", "sex", "expecting", "birthYear", "height", "weight", "experience", "bodyFeel", "numbers"])
+        let p = plan([:])
+        XCTAssertEqual(p.trainingDays, 3)
+        XCTAssertEqual(p.rhythmWeeks, 2)
+        XCTAssertEqual(p.focusWish, [])
+        XCTAssertEqual(p.checkInDates.count, 7)
+    }
+
+    /// Im Profil gewählt: Ein neuer Fragebogen setzt es nicht zurück.
+    func testProfileChoicesSurviveANewQuestionnaire() {
+        var p = plan(["sex": "male"])
+        p.trainingDays = 6
+        p.rhythmWeeks = 4
+        p.focusWish = ["arms", "back"]
+        let again = BodyPlan.make(from: p.written(into: OnboardingAnswers(values: ["sex": "male"])))
+        XCTAssertEqual(again.trainingDays, 6)
+        XCTAssertEqual(again.rhythmWeeks, 4)
+        XCTAssertEqual(again.focusWish, ["arms", "back"])
+        p.focusWish = []
+        XCTAssertNil(p.written(into: OnboardingAnswers(values: ["focusWish": "arms"]))["focusWish"])
+    }
+
+    /// Halb ausgefüllter Fragebogen einer früheren Fassung: Die Frage zum Körperbild fällt nicht aus.
+    func testShorterQuestionnaireNeverSkipsAnOpenQuestion() {
+        let old = OnboardingAnswers(values: ["goal": "muscle", "sex": "male", "birthYear": "1990", "height": "180", "weight": "80",
+                                             "experience": "beginner", "trainingDays": "3", "focusWish": "arms"])
+        let index = AppRecipe.resumeIndex(saved: 8, answers: old)
+        XCTAssertEqual(AppRecipe.questions.filter { $0.isVisible(old) }[index].id, "bodyFeel")
+        XCTAssertEqual(AppRecipe.resumeIndex(saved: 2, answers: old), 2)
+    }
+
     /// Mit Schutzhinweis steht auf der Bezahlseite nie die eigene Veränderung.
     func testPaywallShowsNoOwnChangeWithCare() {
         let analysis = PhysiqueAnalysis(usable: true, issue: "none", bodyFat: BodyFatRange(low: 16, high: 20), confidence: "low", summary: "",

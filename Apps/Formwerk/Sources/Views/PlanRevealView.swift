@@ -49,6 +49,11 @@ struct PlanRevealView: View {
                 fact(T("plan.focus"), focus(plan))
                 Hairline()
                 // In dieser Zeit wertet Formwerk nichts aus: dann auch nichts versprechen.
+                // Früher eine eigene Seite im Fragebogen; Kleidung und Haltung nennt die Kamera.
+                if !plan.pausesAssessment {
+                    fact(T("q.ready.title"), T("q.ready.b1"))
+                    Hairline()
+                }
                 fact(T("plan.each"), plan.pausesAssessment ? T("plan.each.pause") : T("plan.each.value"))
                 if let care = Care.needed(plan: plan, analysis: nil) {
                     CareNote(text: care.text)

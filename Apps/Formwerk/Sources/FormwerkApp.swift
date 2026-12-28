@@ -19,6 +19,11 @@ struct FormwerkApp: App {
         let defaults = UserDefaults.standard
         // Stand des Einstiegs im Kern: 0 = Fragebogen, 1 = Plan, 2 = fertig.
         let isSetUp = defaults.integer(forKey: "core.stage") > 0
+        if !isSetUp {
+            let key = "core.onboarding.index", saved = defaults.integer(forKey: key)
+            let index = AppRecipe.resumeIndex(saved: saved, answers: OnboardingStore.load())
+            if index != saved { defaults.set(index, forKey: key) }
+        }
         let store = PlanStore(isSetUp: isSetUp)
         if ScreenshotSupport.stage > 0, store.plan == nil {
             store.plan = ScreenshotSupport.plan()

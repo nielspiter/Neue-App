@@ -322,6 +322,27 @@ enum CheckInStore {
         }
     }
 
+    /// Auswertung zu einem schon gespeicherten Check-in nachtragen: kein zweiter Eintrag, Tag, Fotos und Linie bleiben.
+    /// - Parameter weightKg: 0 = nichts eingetragen, das bisherige Gewicht bleibt.
+    static func assess(_ checkIn: CheckIn, analysis: PhysiqueAnalysis, weightKg: Double = 0, in context: ModelContext) throws {
+        let old = (low: checkIn.bfLow, high: checkIn.bfHigh, index: checkIn.formIndex, weight: checkIn.weightKg, data: checkIn.analysisData)
+        checkIn.analysisData = try JSONEncoder().encode(analysis)
+        checkIn.bfLow = analysis.bodyFat.low
+        checkIn.bfHigh = analysis.bodyFat.high
+        checkIn.formIndex = analysis.formIndex
+        if weightKg > 0 { checkIn.weightKg = weightKg }
+        do {
+            try context.save()
+        } catch {
+            checkIn.analysisData = old.data
+            checkIn.bfLow = old.low
+            checkIn.bfHigh = old.high
+            checkIn.formIndex = old.index
+            checkIn.weightKg = old.weight
+            throw error
+        }
+    }
+
     /// Löscht Eintrag, Fotodateien und die zwischengespeicherten KI-Antworten.
     static func delete(_ checkIn: CheckIn, in context: ModelContext) {
         let names = checkIn.allFileNames

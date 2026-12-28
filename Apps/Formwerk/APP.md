@@ -98,7 +98,8 @@ Stand 2026-12-28. Nur nach der Zustimmungs-Seite und nur, wenn der Nutzer „Aus
 | „Zahlen ausblenden“ | Texte ohne Körperfett-Bezug | wenn eingestellt | wie oben |
 | Ergänzung des Nutzers (Freitext) | neue Einschätzung | nur wenn eingetragen | wie oben |
 
-Nie gesendet: Körperlinie und ihre Maße, Neigung, Höhe, Kleidung, Schwangerschaft oder Geburt, Taille, Verlauf, frühere Ergebnisse, eingelesene und ohne KI gespeicherte Fotos,
+Nie gesendet: Körperlinie und ihre Maße, Neigung, Höhe, Kleidung, Schwangerschaft oder Geburt, Taille, Verlauf, frühere Ergebnisse, eingelesene und ohne KI gespeicherte Fotos
+(außer jemand tippt dort später selbst auf „Jetzt auswerten“; dann gelten Kopf-Verdecken, Vorschau und Zustimmung wie nach der Kamera),
 Antwort zum Körperbild (nur ihre Folge: geändertes Ziel, „Zahlen ausblenden“), Name.
 
 ## Was auf dem iPhone liegt

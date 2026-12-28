@@ -19,7 +19,7 @@ struct BodyPlan: Codable, Equatable {
     var heightCm: Double
     var weightKg: Double
     var experience: String
-    /// Im Fragebogen oder Profil gewählt; geplant wird mit `trainingDays` und `rhythmWeeks`.
+    /// Im Profil gewählt (früher im Fragebogen), sonst die Vorgabe; geplant wird mit `trainingDays` und `rhythmWeeks`.
     private var chosenTrainingDays: Int
     private var chosenRhythmWeeks: Int
     var focusWish: [String]
@@ -37,6 +37,10 @@ struct BodyPlan: Codable, Equatable {
         case goal, sex, age, heightCm, weightKg, experience, focusWish, hideBodyFat, wellbeingCaution, startDate, birthYear, isExpecting
         case chosenTrainingDays = "trainingDays", chosenRhythmWeeks = "rhythmWeeks"
     }
+
+    /// Vorgaben, bis jemand im Profil etwas anderes wählt.
+    static let defaultTrainingDays = 3
+    static let defaultRhythmWeeks = 2
 
     /// Höchstens so viele Einheiten und mindestens so viele Wochen Abstand, solange Formwerk nichts bewertet.
     static let gentleTrainingDays = 4
@@ -175,7 +179,7 @@ struct BodyPlan: Codable, Equatable {
         let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
         let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 25
         let feel = answers["bodyFeel"] ?? "good"
-        let rhythm = answers.int("rhythm") ?? 2
+        let rhythm = answers.int("rhythm") ?? defaultRhythmWeeks
         var plan = BodyPlan(
             goal: goal,
             sex: sex,
@@ -183,8 +187,8 @@ struct BodyPlan: Codable, Equatable {
             heightCm: answers.double("height") ?? 175,
             weightKg: answers.double("weight") ?? 75,
             experience: answers["experience"] ?? "beginner",
-            chosenTrainingDays: min(max(answers.int("trainingDays") ?? 3, 1), 7),
-            chosenRhythmWeeks: [1, 2, 4].contains(rhythm) ? rhythm : 2,
+            chosenTrainingDays: min(max(answers.int("trainingDays") ?? defaultTrainingDays, 1), 7),
+            chosenRhythmWeeks: [1, 2, 4].contains(rhythm) ? rhythm : defaultRhythmWeeks,
             focusWish: answers.list("focusWish"),
             hideBodyFat: feel == "struggle" || answers["numbers"] == "hide",
             wellbeingCaution: feel != "good",
@@ -213,6 +217,10 @@ struct BodyPlan: Codable, Equatable {
         if let isExpecting, sex != .male, isExpecting || answers["expecting"] != nil { result["expecting"] = isExpecting ? "yes" : "no" }
         if let old = answers.double("weight"), old != weightKg { result["weight"] = String(weightKg) }
         if hideBodyFat || answers["numbers"] != nil { result["numbers"] = hideBodyFat ? "hide" : "show" }
+        // Diese drei stehen nur noch im Profil: Ein neuer Fragebogen setzt sie nicht zurück.
+        if (answers.int("trainingDays") ?? Self.defaultTrainingDays) != chosenTrainingDays { result["trainingDays"] = String(chosenTrainingDays) }
+        if (answers.int("rhythm") ?? Self.defaultRhythmWeeks) != chosenRhythmWeeks { result["rhythm"] = String(chosenRhythmWeeks) }
+        if answers.list("focusWish") != focusWish { result["focusWish"] = focusWish.isEmpty ? nil : focusWish.joined(separator: ",") }
         return result
     }
 

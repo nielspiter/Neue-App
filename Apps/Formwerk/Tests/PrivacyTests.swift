@@ -327,6 +327,60 @@ final class PrivacyTests: XCTestCase {
         for checkIn in both { CheckInStore.delete(checkIn, in: context) }
     }
 
+    // MARK: Nachträglich auswerten
+
+    private let adult = BodyPlan.make(from: OnboardingAnswers(values: ["sex": "male", "birthYear": "1990", "height": "180", "weight": "80",
+                                                                       "bodyFeel": "good", "numbers": "show"]))
+
+    /// Ohne KI gespeichert, später ausgewertet: derselbe Eintrag, Tag, Fotos, Linie und Gewicht bleiben.
+    func testStoredCheckInIsAssessedInPlace() throws {
+        let context = try memory()
+        let day = Date.now.addingTimeInterval(-40 * 86_400)
+        try CheckInStore.add(images: [picture, picture], date: day, outline: ExampleBody.template, analysis: nil, weightKg: 82, in: context)
+        let checkIn = try XCTUnwrap(context.fetch(FetchDescriptor<CheckIn>()).first)
+        let files = checkIn.allFileNames, line = checkIn.outline?.points
+        XCTAssertTrue(LateAnalysis.isOffered(for: checkIn, plan: adult))
+        XCTAssertEqual(LateAnalysis.photos(of: checkIn).map(\.side), [.front, .side])
+
+        let analysis = try JSONDecoder().decode(PhysiqueAnalysis.self, from: XCTUnwrap(AppRecipe.demoResult))
+        try CheckInStore.assess(checkIn, analysis: analysis, in: context)
+        let all = try context.fetch(FetchDescriptor<CheckIn>())
+        XCTAssertEqual(all.count, 1, "Kein zweiter Eintrag")
+        XCTAssertEqual(all.first?.analysis, analysis)
+        XCTAssertEqual(all.first?.assessedBodyFat, analysis.bodyFat)
+        XCTAssertEqual(checkIn.date, day)
+        XCTAssertEqual(checkIn.allFileNames, files)
+        XCTAssertEqual(checkIn.outline?.points, line)
+        XCTAssertEqual(checkIn.weightKg, 82)
+        XCTAssertFalse(LateAnalysis.isOffered(for: checkIn, plan: adult), "Schon ausgewertet")
+        CheckInStore.delete(checkIn, in: context)
+    }
+
+    /// Wen die Kamera nicht auswertet, den wertet auch dieser Weg nicht aus.
+    func testLateAnalysisKeepsEveryProtection() {
+        let checkIn = CheckIn(analysis: nil)
+        XCTAssertFalse(LateAnalysis.isOffered(for: checkIn, plan: nil))
+        var expecting = adult
+        expecting.isExpecting = true
+        XCTAssertFalse(LateAnalysis.isOffered(for: checkIn, plan: expecting))
+        // Damals sehr leicht: Das Gewicht vom Tag des Fotos zählt.
+        XCTAssertFalse(LateAnalysis.isOffered(for: CheckIn(analysis: nil, weightKg: 52), plan: adult))
+        var young = adult
+        young.birthYear = Calendar.current.component(.year, from: .now) - 20
+        XCTAssertFalse(LateAnalysis.isOffered(for: CheckIn(date: .now.addingTimeInterval(-5 * 366 * 86_400), analysis: nil), plan: young))
+    }
+
+    /// Zu einem alten Foto geht weder das heutige Alter noch das heutige Gewicht mit.
+    func testOldPhotoIsNotSentWithTodaysWeight() {
+        let old = CheckIn(date: .now.addingTimeInterval(-3 * 366 * 86_400), analysis: nil)
+        XCTAssertFalse(LateAnalysis.knowsWeight(for: old))
+        XCTAssertTrue(LateAnalysis.knowsWeight(for: CheckIn(analysis: nil)))
+        XCTAssertTrue(LateAnalysis.knowsWeight(for: CheckIn(date: old.date, analysis: nil, weightKg: 70)))
+        let context = AppRecipe.analysisContext(plan: adult, previous: nil, now: old.date, knowsWeight: false)
+        XCTAssertNil(context["weight_kg"])
+        XCTAssertEqual(context["age"], String(Calendar.current.component(.year, from: old.date) - 1990))
+    }
+
     // MARK: Plan, Zwischenspeicher, Datenblatt
 
     func testPlanLivesInTheProtectedFolder() throws {

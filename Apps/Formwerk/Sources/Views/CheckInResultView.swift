@@ -22,6 +22,8 @@ struct CheckInResultView: View {
     var date = Date.now
     /// Schon nach der Aufnahme berechnete Linie, mit Neigung und Kleidung.
     var knownOutline: BodyOutline?
+    /// Schon gespeicherter Check-in, der nachträglich ausgewertet wurde: Das Ergebnis kommt an diesen Eintrag.
+    var stored: CheckIn?
     var canReanalyze = false
     var reanalyze: ([String: String]) -> Void = { _ in }
 
@@ -88,7 +90,7 @@ struct CheckInResultView: View {
             Button(T("result.discard"), role: .destructive, action: onDone)
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
-            Text(T("result.discard.d"))
+            Text(stored == nil ? T("result.discard.d") : T("late.discard.d"))
         }
         .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
         .task {
@@ -134,7 +136,7 @@ struct CheckInResultView: View {
     }
 
     /// Zu dunkel, falsche Haltung, weite Kleidung: Als Erinnerungsfoto taugt es trotzdem.
-    private var canSaveWithoutAI: Bool { !["looks_underage", "no_person", "several_people"].contains(analysis.issue) }
+    private var canSaveWithoutAI: Bool { stored == nil && !["looks_underage", "no_person", "several_people"].contains(analysis.issue) }
 
     private var issueText: String {
         switch analysis.issue {
@@ -597,11 +599,15 @@ struct CheckInResultView: View {
         isSaving = true
         defer { isSaving = false }
         let hadOne = previous != nil
-        let line: BodyOutline?
-        if outlineReady { line = outline } else { line = await OutlineVision.outline(from: images[0]) }
         let kilos = NumberInput.value(weightText, in: NumberInput.weight) ?? 0
         do {
-            try CheckInStore.add(images: images, date: date, outline: line, analysis: analysis, weightKg: kilos, in: context)
+            if let stored {
+                try CheckInStore.assess(stored, analysis: analysis, weightKg: kilos, in: context)
+            } else {
+                let line: BodyOutline?
+                if outlineReady { line = outline } else { line = await OutlineVision.outline(from: images[0]) }
+                try CheckInStore.add(images: images, date: date, outline: line, analysis: analysis, weightKg: kilos, in: context)
+            }
         } catch {
             saveFailed = true
             return

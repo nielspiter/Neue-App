@@ -101,7 +101,8 @@ enum AppRecipe {
     }
 
     /// Auswertung der schon aufgenommenen Fotos. Aufgenommen wird mit der eigenen Kamera der App (`CheckInCamera`).
-    static func scanConfig(plan: BodyPlan?, previous: CheckIn?, sides: [PhotoSide] = [.front]) -> ScanFlowConfig {
+    /// - Parameter day: Tag des Fotos bei einem gespeicherten Check-in; `nil` = gerade aufgenommen.
+    static func scanConfig(plan: BodyPlan?, previous: CheckIn?, sides: [PhotoSide] = [.front], day: Date? = nil, knowsWeight: Bool = true) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -111,19 +112,22 @@ enum AppRecipe {
                 ExtraShot(title: T("photo.back"), hint: T("camera.hint.back"))
             ],
             consentNote: T("consent.note"),
-            context: { analysisContext(plan: plan, previous: previous, sides: sides) }
+            context: { analysisContext(plan: plan, previous: previous, now: day ?? .now, sides: sides, knowsWeight: knowsWeight) }
         )
     }
 
     /// Angaben für die KI. Keine Namen, nur das, was die Schätzung verbessert.
-    /// - Parameter sides: welche Fotos wirklich mitgehen, in dieser Reihenfolge.
-    static func analysisContext(plan: BodyPlan?, previous: CheckIn?, now: Date = .now, sides: [PhotoSide] = [.front]) -> [String: String] {
+    /// - Parameters:
+    ///   - sides: welche Fotos wirklich mitgehen, in dieser Reihenfolge.
+    ///   - knowsWeight: `false` = Das Gewicht im Plan gehört nicht zu diesem Foto und bleibt weg.
+    static func analysisContext(plan: BodyPlan?, previous: CheckIn?, now: Date = .now, sides: [PhotoSide] = [.front],
+                                knowsWeight: Bool = true) -> [String: String] {
         var context: [String: String] = ["photos": sides.map { "\($0)" }.joined(separator: ", ")]
         if let plan {
             context["sex"] = plan.sex.rawValue
             context["age"] = String(plan.currentAge(now: now))
             context["height_cm"] = String(Int(plan.heightCm))
-            context["weight_kg"] = plan.weightKg.oneDecimalPlain
+            if knowsWeight { context["weight_kg"] = plan.weightKg.oneDecimalPlain }
             context["goal"] = plan.effectiveGoal.promptText
             context["experience"] = plan.experience
             if plan.hidesNumbers { context["hide_body_fat"] = "yes" }
@@ -146,6 +150,15 @@ enum AppRecipe {
         Badge(id: "block_done", title: T("badge.block_done"), detail: T("badge.block_done.d"), systemImage: "flag.checkered")
     ] }
 
+    /// Frühere Fassungen fragten mehr. Der gemerkte Stand eines halb ausgefüllten Fragebogens zeigt deshalb nie hinter die erste
+    /// offene Frage: Sonst fiele eine Frage zum Schutz aus.
+    static func resumeIndex(saved: Int, answers: OnboardingAnswers) -> Int {
+        let open = questions.filter { $0.isVisible(answers) }.firstIndex { answers[$0.id] == nil }
+        return min(saved, open ?? saved)
+    }
+
+    /// Nur was die erste Auswertung oder den Schutz ändert. Trainingstage, Foto-Abstand und Wunsch-Schwerpunkt haben Vorgaben (`BodyPlan`)
+    /// und stehen im Profil.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -195,29 +208,6 @@ enum AppRecipe {
                 ])
             ),
             OnboardingQuestion(
-                id: "trainingDays", title: T("q.training.title"), subtitle: T("q.training.sub"),
-                kind: .choice([
-                    OnboardingOption("2", title: T("q.training.2")),
-                    OnboardingOption("3", title: T("q.training.3")),
-                    OnboardingOption("4", title: T("q.training.4")),
-                    OnboardingOption("5", title: T("q.training.5"))
-                ])
-            ),
-            OnboardingQuestion(
-                id: "focusWish", title: T("q.focus.title"), subtitle: T("q.focus.sub"),
-                kind: .multiChoice(BodyRegion.selectable.map { region in
-                    OnboardingOption(region.rawValue, title: region.title)
-                })
-            ),
-            OnboardingQuestion(
-                id: "rhythm", title: T("q.rhythm.title"), subtitle: T("q.rhythm.sub"),
-                kind: .choice([
-                    OnboardingOption("1", title: T("q.rhythm.1"), subtitle: T("q.rhythm.1.sub")),
-                    OnboardingOption("2", title: T("q.rhythm.2"), subtitle: T("q.rhythm.2.sub")),
-                    OnboardingOption("4", title: T("q.rhythm.4"), subtitle: T("q.rhythm.4.sub"))
-                ])
-            ),
-            OnboardingQuestion(
                 id: "bodyFeel", title: T("q.feel.title"), subtitle: T("q.feel.sub"),
                 kind: .choice([
                     OnboardingOption("good", title: T("q.feel.good")),
@@ -234,10 +224,6 @@ enum AppRecipe {
                 ]),
                 // Wer angibt, sehr mit dem Körperbild zu kämpfen, bekommt keine Körperfett-Zahlen (änderbar im Profil).
                 isVisible: { $0["bodyFeel"] != "struggle" }
-            ),
-            OnboardingQuestion(
-                id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "camera", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
             )
         ]
     }

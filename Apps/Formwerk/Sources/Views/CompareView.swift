@@ -714,6 +714,7 @@ struct CheckInDetailView: View {
     @State private var confirmDelete = false
     @State private var extras: [UIImage] = []
     @State private var dateRefused = false
+    @State private var assesses = false
 
     private var care: Care? { Care.needed(plan: planStore.plan, checkIns: all) }
     private var hideNumbers: Bool { planStore.plan?.hidesNumbers == true || care != nil }
@@ -729,6 +730,9 @@ struct CheckInDetailView: View {
                     EmptyView()
                 } else if let analysis = checkIn.analysis { details(analysis) } else {
                     Text(T("compare.withoutAI.d")).font(.body).foregroundStyle(Ink.sub)
+                    if LateAnalysis.isOffered(for: checkIn, plan: planStore.plan), PhotoCache.shared.image(for: checkIn) != nil {
+                        Button(T("late.go")) { assesses = true }.buttonStyle(.formMain)
+                    }
                 }
                 if checkIn.weightKg > 0, !hideNumbers {
                     Text(T("detail.weight", checkIn.weightKg.oneDecimal)).font(.body).foregroundStyle(Ink.text)
@@ -749,6 +753,9 @@ struct CheckInDetailView: View {
         .navigationTitle(checkIn.date.fullDay)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .fullScreenCover(isPresented: $assesses) {
+            LateAnalysisFlow(checkIn: checkIn, checkIns: all.reversed(), onClose: { assesses = false })
+        }
         .task { extras = checkIn.extraPhotoData.compactMap { UIImage(data: $0) } }
         .confirmationDialog(T("detail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive, action: delete)
