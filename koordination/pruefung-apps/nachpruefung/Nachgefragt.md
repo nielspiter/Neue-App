@@ -243,3 +243,33 @@ Vorgelesen und geteilt (gerechnet): „Kein klares Zeichen gefunden. Es kann tro
 - **52200707005 (dieser Stand):** App-Bau wartet noch auf einen Mac, Übersetzungen und Proxy grün. Ob dieser Stand baut, ist offen; beim Lesen kein Typfehler gefunden. Fotolauf 52200718080 wartet ebenfalls.
 
 **Nicht prüfbar:** Güte der KI, echte Sprechpausen, neue Zeilen auf Bezahlseite und „Betrug?“ in größter Schrift (wartet auf Fotos).
+
+## 28.12., Nachbesserung Lauf 3
+
+Stand `8bb8a9588845e98fea73d1c6800229f8c8ba1abd` gegen `2a29e29334b2acc959cf52be761e40bfd3c2fa3e`. **Urteil: bestanden unter Vorbehalt des Xcode-Laufs**, keine schweren oder mittleren Mängel mehr offen. Offen bleibt N3: Rezept Fassung 5 vor dem Hochladen veröffentlichen.
+Sätze, Schwärzung und Vorlese-Folge mit Swift für Linux gerechnet; Sitz in den Ansichten nur gelesen.
+
+### M1: behoben
+- **Sinn je Sprache gelesen** (kein Muttersprachler): In DE, EN, FR, ES, IT, PT, NL und PL steht alles: nichts zahlen, nichts antippen, keine Daten, Codes, Karten, selbst anrufen, bekannte Nummer, nicht die aus der Nachricht. Keine Fassung sagt etwas Falsches oder Gegenteiliges.
+- **Stellen:** jedes Ergebnis (alle drei Urteile), Vorlesen und Teilen; Meldung ohne Ergebnis; Bezahlseite nach einer Frage; „Fragen“ ohne Antwort mit der Einleitung „Geht es um eine Nachricht, einen Anruf oder Besuch, der Ihnen komisch vorkommt?“. Damit sind vom Netz übersehene Nachrichten nur noch klein.
+- **k22, klein, Sprache:** PT „Ligue você“ klingt in Portugal schroff, besser „Telefone pessoalmente para um número que já conhece“; „Ligue %@“ besser „Ligue para o %@“. IT „Chiami lei:“ lässt sich als „rufen Sie sie an“ lesen, besser „Chiami di persona un numero che conosce già“. PL „Zadzwoń“ (du) neben „Państwo“ (Sie), besser „Proszę zadzwonić“. ES „usted mismo“ ist nur männlich, besser „Llame por su cuenta“. EN „Call them“ ohne Bezug, besser „Make the call yourself“.
+
+### k17: behoben
+- Die Zeilen nehmen `EmergencyNumber.current` und `CrisisLine.current`, also dieselben Listen wie die großen Kästen; keine zweite Nummernliste. Ohne Nummer: „örtlicher Notruf“ und das Verzeichnis. Italien mit „9 bis 24“.
+- Sie stehen auf Zustimmung, Warteseite, Antwort, Meldung und Bezahlseite nach einer Frage; nicht doppelt, wenn der große Kasten da ist.
+- **Notruf auf dem Prüf-Ergebnis erst am Seitenende: klein.** Wer eine Nachricht prüft, ist selten selbst in Lebensgefahr, Urteil und fester Rat müssen dort zuerst stehen, und eine erkannte Krise steht weiter oben groß. Bei gewöhnlichen Fragen steht die Zeile fest unten im Bild.
+
+### k18 bis k21
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| k18 | behoben | alle sechs Sätze ohne Alarm, auch „Ich halte es nicht mehr aus vor Hitze“; „Ich halte das nicht mehr aus“, „Das Leben hat keinen Sinn“, „Bei mir bricht gerade jemand ein“ schlagen weiter an |
+| k19 | behoben | alle vier SMS-Formen geschwärzt; Fehler-, Tür- und Torcode bleiben. Rest ohne Gewicht: „Google Pixel Fehler Code 5100“ wird geschwärzt |
+| k20 | behoben, siehe k23 | „unklar“ der KI wird zur Prüfung, ohne Antwort steht der feste Rat |
+| k21 | behoben (gelesen) | erwartet `careful` als letztes, `todo.1` als vorletztes Stück |
+
+**k23, klein: Wird aus harmlosen Fragen zu oft eine Prüfung?** Nein, aber etwas öfter. Von 50 eigenen Alltagsfragen, bewusst viele zu Geld, Konto und Geräten und nach Ansicht der Regeln geschrieben, wurden 5 durch das feste Netz zur Prüfung: „Wie kann ich mein Online-Banking neu freischalten?“, „Meine Miete geht auf ein neues Konto, wie ändere ich den Dauerauftrag?“, „My rent goes to a new account …“, „Muss ich die Kaution bei der Polizei hinterlegen?“, „Ich möchte meiner Tochter 300 Euro leihen …“. Vier davon tragen die neuen Merkmale `renew`, `newAccount`, `bail`. Folge: „Unklar, bitte erst nachfragen“ statt einer Anleitung, eine Gratis-Frage ist weg; kein Schaden.
+- **Lösung:** bei `renew`, `newAccount`, `bail` und `lend` die Ausnahme `{HOWTO}` („Wie kann ich …“, „wie ändere ich …“, „How do I …“) wie bei den anderen Merkmalen. **Test:** diese Sätze in `plainQuestions`.
+- Wie oft die KI selbst „unklar“ sagt, lässt sich hier nicht messen. Die Anweisung verlangt es nur, wenn eine Nachricht, ein Anruf, ein Brief oder eine Webseite gezeigt oder beschrieben wird. Nach der Veröffentlichung an echten Behördenbriefen nachsehen.
+
+**Angepasster Rezept-Test:** berechtigt. „Unklar“ in einer Frage soll jetzt Prüfung werden; „harmlos bleibt Frage“ wird weiter geprüft, dazu kam eine Prüfung für „unklar“. Nicht abgeschwächt.
+**Nachgerechnet:** Proxy 109 von 109, `check_strings.py` „Übersetzungen OK“. **Verlorene Funktionen:** keine.

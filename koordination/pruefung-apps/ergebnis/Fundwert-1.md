@@ -1,0 +1,60 @@
+# Fundwert (Estimaro): Nachbesserung 1 nach der Funktionsprüfung vom 28.12.
+
+**Stand:** Zweig `claude/fundwert-leitbild`, Commit `61d348c47667ebad5ad8e846a25ad5df1e0e1cb8` (vorher `83be11f453a2b0b519cfa6b4ea50c49a8927ef09`).
+**Prüfzweig:** `claude/pruef-fundwert1`, Commit `146f8dc2cf98a4f2bfdc861badf388847c80b629`.
+**Läufe:** Bau und Tests [52203833629](https://github.com/nielspiter/Neue-App/actions/runs/52203833629), voller Fotosatz [52203850713](https://github.com/nielspiter/Neue-App/actions/runs/52203850713).
+LAUFSTAND
+
+## Was geprüft ist und was nicht
+- KI-Rezepte: alle 97 Proxy-Tests ohne Fehler, Typprüfung ohne Fehler. `check_strings.py`: Übersetzungen in Ordnung.
+- Rechen- und Textlogik mit Swift unter Linux gebaut und ausgeführt, mit Ersatz für Speicher, KI-Dienst und Kern-Teile: 21 der 22 neuen Tests, dazu 31 Tests aus `FundwertTests`, 18 aus `PruefungTests`, 16 aus `FurnitureTests`, ohne Fehler. Einzelne alte Tests brauchen Oberfläche und liefen dort nicht mit.
+- **Die Oberfläche (SwiftUI), die echte Datenbank und die Übernahme vorhandener Daten hat erst der Lauf auf GitHub zu zeigen.** Unter Linux ist davon nur die Schreibweise geprüft.
+- Mit der echten KI wurde nichts geprüft.
+
+## Schwere und mittlere Punkte
+| Punkt | Änderung | Test (`NachpruefungTests`) |
+| --- | --- | --- |
+| N1 Beispiel als eigenes Ergebnis | Beispieldaten gibt es nur noch in der Entwicklerfassung mit Foto-Startargument (`Beispiel.swift`). Ohne Adresse erscheint „Einschätzung gerade nicht möglich, nichts gezählt“; Neu einschätzen, Fragen und Möbel ebenso. Schon gesicherte Beispiele werden beim Start und nach dem Einspielen einer Sicherung erkannt (Prüfsummen aller 50 je ausgelieferten Fassungen), als „Beispiel, zählt nicht mit“ gezeigt und aus Summe, Aufteilen, Abzeichen, Kaufrat und Tabellenwerten herausgehalten. Gelöscht wird nichts; „Neu einschätzen“ macht daraus eine echte Einschätzung. | `testWithoutTheService…`, `testAnalysisWithoutAddress…`, `testSavedExamples…` (8 Sprachen), `testARealAssessment…` |
+| N2 Datenschutz-Datei | `FileTimestamp` mit `C617.1` ergänzt; dazu die zufällige Geräte-Kennung als „Device ID“ (nicht verknüpft, kein Tracking), die bisher fehlte. | `testPrivacyFileNames…` |
+| N3 Elfenbein, Waffen, Zeichen | Feste Wortliste in 8 Sprachen (`Klaerung.swift`) und neues Feld `clarify_before_sale` in beiden KI-Rezepten. Bei Treffer: Hinweis „Vor dem Verkauf klären“ mit Leitfaden; kein Verkaufsweg, Anzeigentext, Anfragetext, eBay-Verweis und kein Kaufrat. Auch im Bericht. | `testProtectedPieces…`, `testOrdinaryPiecesStayFree`, `testNothingIsSold…`, `testTheHintNeverClaims…`, je ein Proxy-Test |
+| N4 Aufteilen | Jedes zugeteilte Stück ohne Wert steht als Zeile da („Gemälde: noch ohne Wert, bei Bernd“), in App und geteilter Liste. „Gerecht verteilt“ nur, wenn alles zugeteilt ist und einen Wert hat. „Unbekannt“ statt 0. PDF und Tabelle der Sammlung nennen unklare Stücke und Währungen. | `testAnUnclearPainting…`, `testOnlyOpenPieces…`, `testForeignCurrency…` |
+
+## Kleine Punkte
+| Nr. | Änderung | Test |
+| --- | --- | --- |
+| k1 Metallwert | Fester Satz bei Silber und Schmuck: Stempel suchen, wiegen, beim Händler fragen. Keine Zahl. | `testSilverAndJewelry…` |
+| k2 Andere Währung | Eigener Text mit Währung statt „Wert unklar“. | `testForeignCurrency…` |
+| k3 PDF und Tabelle | Währungen genannt, statt 0 „Noch keine Summe“, neue Spalte „Währung“. | `testMixedCollection…` |
+| k4 Cent | 12,50 bleibt 12,50, auch beim Wiederöffnen, in 8 Sprachen hin und zurück. | `testCentsSurvive…` |
+| k5 Kleine Preise | Stufen 1, 2, 3; Gebot nie über dem verlangten Preis; Preise unter 1 lassen sich prüfen. | `testSmallAmounts…` |
+| k6 Ausgleich | Satz „gerundet, Unterschiede unter 5 € weggelassen“, mit Währung. | `testTheSettlement…` |
+| k7 Summe | „3 nicht mitgezählt“ steht direkt bei der Summe. | Zahl in `testMixedCollection…`; die Anzeige selbst nur im Foto |
+| k8 Alle Fotos | Alle Fotos einer Einschätzung werden gesichert, gezeigt, sind einzeln entfernbar, stehen im Bericht und gehen bei Neu einschätzen und Fragen mit (höchstens 4). | `testAllPhotos…` |
+| k9 Sicherung | Beschädigte Einträge werden übersprungen und gezählt; Inserat-Erinnerung wird neu gesetzt. | `testABrokenEntry…` |
+| k10 Gebot | Selbst nachgesehener Wert geht der Schätzung vor. | `testTheOwnLookedUpValue…` |
+| k11 Möbelpreise | Gleiche feste Stufen, auch bei schon gesicherten Möbeln. | `testFurnitureUsesTheSameSteps` |
+
+**Entfernter Darstellungstest:** `testPieceStandsBesideATooNarrowRange` prüfte eine Regel, die es nicht mehr gibt. Ersatz für die neue Regel: `testPieceNeverVanishesOnNarrowRanges` (läuft erst auf GitHub).
+**Zusätzlich:** „Alle Daten löschen“ entfernt auch schon zugestellte Inserat-Mitteilungen. Sieben neue Fotos (`-shotCase clear | open | example`).
+
+## Ursache der roten Läufe vom 22./23.12.
+- 51171655777, 51208862418, 51171836585: GitHub teilte keinen Mac zu („job was not acquired by Runner“). Kein Fehler der App. Der Prüfzweig nutzt deshalb `macos-26-intel`.
+- 51129139731: `testLanguageSwitchReachesPaywallBadgesAndCoreTexts` erwartete einen alten Text; war im folgenden Commit schon angepasst.
+- 51170571934, 51129410804, 51021085681: abgebrochen.
+
+## Entscheidungen
+- Alte Beispiele werden gekennzeichnet statt gelöscht, weil eigene Fotos und Notizen daran hängen können.
+- Die Hinweise sagen nie „erlaubt“ oder „verboten“, nur „je nach Land gelten Regeln, vorher bei der zuständigen Behörde fragen“.
+- Bei Bildern, Figuren, Porzellan und Spielzeug zählt eine dargestellte Waffe nicht, eigene Angaben schon. Bei Möbeln zählt eine Waffe nur, wenn die KI sie meldet. Mehrdeutige Wörter („Büchse“, „Karabiner“) lösen nichts aus.
+- Datenblatt, Datenschutzseite und Store-Texte (acht statt sieben Leitfäden) sind nachgezogen.
+
+## Offen
+- **Vor dem Hochladen zu veröffentlichen: Rezepte `antique` und `furniture`** (`proxy.yml`). Ohne das greift bei N3 nur die Wortliste.
+- Die Wortliste erkennt nicht alles; das steht auch im Leitfaden.
+- In App Store Connect muss bei den Datenschutz-Angaben die Geräte-Kennung zur Datei passen.
+- Die sieben nicht deutschen Fassungen der neuen Texte hat niemand gegengelesen.
+
+## Quellen (Stand 28.12.2026, über die Websuche gefunden)
+- Elfenbein: [EU-Leitfaden 2021/C 528/03](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:52021XC1230(03)), [EU-Kommission, 16.12.2021](https://germany.representation.ec.europa.eu/news/kommission-will-elfenbeinhandel-der-eu-weiter-einschranken-2021-12-16_de), [Bundesamt für Naturschutz](https://www.bfn.de/regelungen)
+- Waffen: [Waffengesetz](https://www.gesetze-im-internet.de/waffg_2002/WaffG.pdf), [§ 20](https://www.gesetze-im-internet.de/waffg_2002/__20.html), [Polizei Berlin, geerbte Waffen](https://www.berlin.de/polizei/_assets/service/hinweise-fuer-personen-die-waffen-geerbt-haben.pdf)
+- Zeichen: [§ 86a Strafgesetzbuch](https://www.gesetze-im-internet.de/stgb/__86a.html)
