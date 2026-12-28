@@ -265,3 +265,581 @@ Kein alter Test entfernt oder abgeschwächt. `check_strings.py`: „Übersetzung
 
 ## 5. Prüflauf 52205177022
 Beim Abschluss **noch ohne Ergebnis**: Übersetzungen und Proxy bestanden; Kern-Tests und App-Bau warten auf einen Mac-Rechner. Der Lauf baut `0fa8d85529bb8b506224178eca1b52f8d6496004`, das sich von diesem Stand nur in `ci.yml`, `screenshots.yml` und `aktive_apps.txt` unterscheidet. Auch das „Ja“ für `d378dc054` und `3632b5fb7` gilt erst mit grünen Kern-Tests.
+
+# 28.12., Kern-Commit 5
+Stand `4c94e5c379f1eddfe348e12a026d3170fb0158dd` gegen `650227aff6cbcef4a6a8123394bf800b4cadb5c6`; „alt“ ist der Kern vor Commit 1 (`c6dc4be75`). Unter Linux nachgerechnet, nicht mit Xcode gebaut. Die 42 neuen Kopfzeilen entstanden vor Ansicht der Änderung.
+
+## Empfehlung: JA
+**Kern-Commits 1 bis 5 (`d582369ad`, `d378dc054`, `3632b5fb7`, `af0e80ddc`, `4c94e5c37`) zusammen in Rotstift, Briefklar und die Foto-Apps übernehmen, sobald die Kern-Tests im Lauf 52209552991 grün sind.** Nur zusammen, nie Commit 1 allein. Offen sind nur kleine Punkte.
+
+## S1 Namen: behoben, Rest klein
+| Zeilen | alt schwarz | jetzt schwarz | verloren |
+|---|---|---|---|
+| 237 bekannte Kopfzeilen, Rotstift-Liste mit „zuname“ | 221 | 217 | 4 (Stand davor 25) |
+| 42 neue Kopfzeilen, Rotstift-Liste | 41 | 37 | 4 |
+| 104 Kopfzeilen, Briefklar-Liste | 54 | 52 | 2, nur Nummern |
+| 104 Kopfzeilen, `letterFields` | 77 | 74 | 3, nur Nummern |
+| 92 harmlose Aufgabenzeilen, Rotstift | 72 | 31 | dazu gegen Stand davor: „Dates and times: write them out.“ |
+| 50 harmlose Briefzeilen, Briefklar / `letterFields` | 4 / 16 | 3 / 11 | nichts dazu |
+
+Keine einzelne Kopfzeile, die der Stand davor schwärzte, ist jetzt offen. Gegenüber dem alten Kern wird keine harmlose Zeile neu schwarz.
+- Noch lesbar (klein, seltene Schreibweisen): „Klassenarbeit Nr. 4 - Mia Muster - 7b“, „Namen der Partner Mia und Ben“, „Apellidos garcía“, „Apellidos ejemplo muestra“, „Classmate: Max“, „Schülerkürzel MM12“, zusammengeklebt „NameLena“, „DatumLena“. Freiwillig: im Muster „Klassenarbeit … Name“ hinter dem Namen auch einen Strich zulassen.
+- Nummern: „Versichertennummern der Kinder A123“, „VersichertennummerA123456789“, „IBANDE12 3456“.
+- MedizinWissen, klein: Die eigene Wortliste kennt „Zuname:“ nicht, „Vor- und Zuname: Mia Muster“ bleibt dort offen (auch früher). Lösung: „zuname“ in `PatientFields.labels`.
+
+## S3 Zeile unter einem leeren Feld: vertretbar, klein
+- Frei sind jetzt: Bruchrechnen, Die Eiszeit, Der Igel, 3+4=7, 12:4=3, Beträge. Schwarz bleiben „Das Wetter“, „Geometrie“, „Im Wald“, „Brüche kürzen“, „Simple Past“ und eine einzelne Zahl („42“).
+- **Ja, lieber zu viel:** Die App kann „Das Wetter“ nicht sicher von „Das Gupta“ unterscheiden. Es trifft nur eine kurze Zeile dicht unter einem leeren oder nicht erkannten Feld im oberen Drittel, ist in der Vorschau sichtbar und in Rotstift mit einem Tipp weg. Die Überschrift ist für die Korrektur selten nötig; ein übersehener Kindername wäre schlimmer.
+- Der Balken ist nur noch so breit wie die Zeile, „120,00 Euro“ daneben bleibt frei.
+- Klein, kein Rückschritt gegen den alten Kern: Steht neben „Geburtsdatum“ ein fremdes Feld („Betrag“, „Zahlbar bis“), hält der Kern dieses für den Eintrag. Das Datum darunter bleibt dann lesbar. Im Stand davor war es in einem Beispiel zufällig vom breiten Balken der Nachbarspalte verdeckt. Lösung: auch bei einem Nachbarn darunter suchen, wenn der Nachbar keine Angabe ist.
+
+## S4 Tempo: behoben
+50 Zeilen mit der Liste von MedizinWissen: 0,40 s statt 1,27 s, fast wie die alte Suche (0,36 s).
+
+## Tests und Lauf
+Neue Tests decken die gemeldeten Zeilen und die Zeile unter einem leeren Feld ab, kein alter Test abgeschwächt. Schreibprüfung ohne Fehler, alle Aufrufe an die geänderte Funktion angepasst.
+Lauf 52209552991: **beim Abschluss noch ohne Ergebnis**, Kern-Tests und App-Bau warten auf einen Mac-Rechner; Übersetzungen und Proxy bestanden. Er baut `b6b46376a85c4da4b36a975e7ff7acd9da0808b6`, Unterschied zu diesem Stand nur `ci.yml`, `screenshots.yml` und `aktive_apps.txt`.
+
+**Beim Übernehmen:** `Redaction.swift` und `ResultCache.swift` waren vor den Commits auf den geprüften Ständen von Rotstift (`b048eff02`) und Briefklar (`23295c134`) gleich wie hier, `CoreTests.swift` nicht; dort sind Überschneidungen möglich, die neuen Tests dabei nicht verlieren.
+
+## Anhang: eigene Listen (alle Namen und Nummern erfunden)
+**42 neue Kopfzeilen**
+```
+Vor- und Zuname des Kindes: Mia Muster
+Zu- und Vorname Muster Mia
+Zuname, Vorname: Muster, Mia
+Zuname mia muster
+ZUNAME: MUSTER
+Name d. Kindes: Mia
+Name u. Klasse: Mia, 4b
+Namen und Klassen: Mia 4a, Ben 4b
+Namen der Partner Mia und Ben
+Teamnamen: Mia, Ben
+Unsere Namen: Mia + Ben
+Von: Mia Muster, Klasse 4b
+Klassenarbeit Mathematik Mia Muster
+Klassenarbeit Nr. 4 - Mia Muster - 7b
+Klassenarbeit am 3.5. Mia Muster
+Klassentest Mia Muster
+Klassensprecherin: Mia Muster
+Schülerin Nr. 14
+Schülernamen Mia, Ben
+Schülerkürzel MM12
+Name of student Tom Sample
+Student: tom sample
+Students tom and ann
+Classwork Tom Sample
+Class teacher: Mrs Sample
+Date of test 5/3 Tom Sample
+Nom de l'élève Léa Exemple
+Prénom et nom Léa Exemple
+Noms et prénoms : Léa Exemple, Tom Essai
+Élèves léa et tom
+Classe de Mme Exemple
+Nombre y curso: Ana, 4º B
+Apellidos ejemplo muestra
+Alumnas ana y eva
+Cognome e nome Esempio Rita
+Alunni rita e marco
+Nome completo do aluno Rita Exemplo
+Turma da professora Ana Exemplo
+Voor- en achternaam Daan Voorbeeld
+Imię ucznia: Jan Przykład
+Nazwisko i imię Przykład Jan
+Uczennica: ola przykład
+```
+**237 Kopfzeilen Schule**
+```
+Vor- u. Zuname Mia Muster
+Vor-/Zuname: Mia Muster
+Vorname, Zuname: Mia Muster
+Zu- und Vorname: Muster Mia
+Zuname
+Namen lena, max
+Namen der Kinder: Lena, Max
+Namen aller Gruppenmitglieder: Lena, Max
+Schülername lena
+Schülerin: lena
+Leerlingen daan en eva
+Name der Schülerin Mia
+Alumnos ana y luis
+Apellidos garcía
+Prénoms des élèves : Léa, Tom
+Nombres de los alumnos: Ana, Luis
+Nomi degli alunni: Rita, Marco
+Nomes dos alunos: Rita, Rui
+Namen van de leerlingen: Daan, Eva
+Imiona uczniów: Ola, Jan
+Student names: Tom, Ann
+Klassenarbeit Nr. 1 Mia Muster 7b
+Klassenarbeit von Mia Muster
+Klassenbuch-Nr. 12 Mia Muster
+Schülernr. 12
+Name: Mia Muster
+Name Mia Muster
+Name
+Name, Vorname: Muster, Mia
+Vor- und Zuname: Mia Muster
+Zuname Muster
+Zuname: Muster
+Namen der Gruppe: Mia, Ben
+Gruppennamen: Mia, Ben
+Nachnamen: Muster, Probe
+Kindername: Mia
+Dein Name: Mia
+Mein Name ist Mia Muster
+Name/Klasse: Mia 4b
+Name: Mia Klasse: 4b Datum: 3.5.
+Schülernummer 4711
+Schüler: Mia Muster
+Schülerinnen und Schüler: Mia, Ben
+Schüler-ID 4711
+Schülerausweis Mia Muster
+Klasse 4b, Mia Muster
+Klassen: 4a, 4b
+Klassenname: 4b
+Klasse/Kurs 10c Mia
+Datum: 3. Mai Mia Muster
+Datum 3.5.26 Name Mia
+Abgabedatum: 3.5. Mia
+Student: Tom Sample
+Student ID: 12345
+Student No. 12345
+Student number 12345
+Studentin Mia Muster
+Studenten: Mia, Ben
+Full name Tom Sample
+Fullname Tom Sample
+Last name: Sample
+First Name / Last Name Tom Sample
+Pupil's name: Tom
+Name(s): Tom, Ann
+Names of group members: Tom, Ann
+Class: 5B Tom Sample
+Class 5B
+Classes 5B
+Date: 5/3 Tom
+Nickname Tom
+Prénom : Léa
+Prénom Léa Exemple
+Prénoms Léa Marie
+Nom : Exemple
+Nom et prénom : Léa Exemple
+NOM ET PRÉNOM LÉA EXEMPLE
+Classe : CM2 Léa
+Classe CM2
+Classes : CM1 et CM2
+Élève : Léa Exemple
+Élèves Léa et Tom
+Élève Léa Exemple
+Eleve Lea Exemple
+Eleves : Lea, Tom
+Nombre: Ana Ejemplo
+Nombre y apellidos: Ana Ejemplo
+Nombre y apellidos Ana Ejemplo
+Apellido Ejemplo
+Apellidos Ejemplo Muestra
+Curso: 4º B Ana
+Curso 4º B
+Cursos: 4º A y B
+Fecha: 3/5 Ana
+Fecha de nacimiento 3/5/2015
+Alumno: Luis Ejemplo
+Alumna Ana Ejemplo
+Alumnado: Ana, Luis
+Alumnas: Ana, Eva
+Alumnos Ana y Luis
+Nome: Rita Esempio
+Nome e cognome Rita Esempio
+Cognome Esempio
+Cognomi: Esempio, Prova
+Alunno: Rita
+Alunna Rita Esempio
+Alunne: Rita, Eva
+Alunni Rita e Marco
+Classe 3A Rita
+Data: 3/5 Rita
+Apelido: Exemplo
+Apelidos: Exemplo, Teste
+Turma: 5B Rita
+Turmas: 5A e 5B
+Aluno: João Exemplo
+Aluno(a): João
+Alunas: Rita, Eva
+Alunos João e Rita
+Naam: Daan Voorbeeld
+Naam Daan Voorbeeld
+Namen: Daan, Eva
+Voornaam: Daan
+Achternaam: Voorbeeld
+Voornamen Daan Pieter
+Leerling: Daan
+Leerling Daan Voorbeeld
+Leerlingen Daan en Eva
+Leerlingnummer 12345
+Klas: 6 Daan
+Imię: Ola
+Imię i nazwisko: Ola Przykład
+Imię i nazwisko Ola Przykład
+Imie i nazwisko Ola
+Imiona: Ola, Jan
+Nazwisko Przykład
+Nazwiska: Przykład, Próba
+Klasa: 3b Ola
+Klasa 3b
+Klasy: 3a i 3b
+Uczeń: Jan Przykład
+Uczennica Ola Przykład
+Uczennice: Ola, Ewa
+Uczniowie Ola i Jan
+Apellidos
+Apellidos: García
+Nombre y apellidos: Ana García
+Nombre: Ana
+Alumnos: Ana, Luis
+Alumno/a: Ana
+Alumno(a): Ana
+Cursos 5
+Élèves : Léa, Tom
+Nom de l'élève : Léa
+Nom de famille : Dupont
+Nom Dupont Prénom Léa
+Nom, Prénom : Dupont Léa
+Prénoms : Léa
+Classe de 5e B
+Nome do aluno: Rita
+Alunos: Rita
+Nome Rita Turma 5
+Nome e cognome: Rita
+Alunni: Rita
+Data di oggi 1/2
+Voornaam: Daan
+Voornaam Daan
+Voornaam
+Achternaam
+Achternaam Jansen
+Naam Daan
+Leerlingen: Daan
+Leerlingnaam Daan
+Leerlingnaam
+Imiona: Anna
+Imię Anna
+Nazwiska: Nowak
+Uczniowie: Anna
+Klasa 3
+Surname
+Familienname
+Schülername
+Namen
+Namen:
+Lastname
+Name: Lena Beispiel
+Name Lena Beispiel
+NameLena Beispiel
+Name.Lena Beispiel
+Namen: Lena, Max
+Namen Lena und Max
+Eure Namen: Lena, Max
+Vornamen: Lena, Max
+Vorname Lena
+Nachname Beispiel
+Familienname Beispiel
+Familienname: Beispiel
+Schülername Lena Beispiel
+Schülername: Lena Beispiel
+Name des Schülers: Lena
+Name des Kindes: Lena
+Schüler Lena Beispiel
+Schülerin Lena Beispiel
+Schülers Name Lena
+Schüler/in Lena
+SchülerIn: Lena
+Schüler*in Lena
+SchülerInnen: Lena, Max
+Unterschrift Schülerin
+Rufname Lena
+Rufname: Lena
+Kindname Lena
+Surname Smith
+First name Lena
+Firstname Lena
+Lastname Smith
+Student name Lena
+Students: Lena, Max
+Student's name Lena
+Studentname Lena
+Names: Lena, Max
+Names Lena and Max
+Classmate: Max
+Klasse 7b Lena Beispiel
+Klasse7b Lena
+Klassen 7b
+Klassenstufe 7 Lena Beispiel
+Klassenarbeit Lena Beispiel 7b
+1. Klassenarbeit Mathe Name Lena
+Klassenarbeit Nr. 2 Lena Beispiel
+Klassenlehrer: Herr Muster
+Klassenlehrerin Frau Muster
+Datum 1.2. Lena
+DatumLena
+Geburtsdatum 1. Februar
+Datum/Name Lena
+NAME LENA
+NAME LENA KLASSE 7B
+NameLenaBeispiel Klasse 7b
+```
+**104 Kopfzeilen Brief**
+```
+Geburtsdatum: 12.03.1950
+Geburtsdatum 12.03.1950
+Geburtsdatum
+Ihr Geburtsdatum lautet 12.03.1950
+Name, Geburtsdatum: Muster, Eva, 12.03.1950
+Eva Muster, geb. 12.03.1950
+Eva Muster geb. Probe
+Eva Muster (geb. am 12.03.1950)
+Eva Muster, geb.12.03.1950
+Versicherte: Eva Muster geb. 1950
+Versichertennummer A123456789
+Versichertennummer: A 123 456 789
+Ihre Versichertennummer lautet A123456789
+Versichertennummer/KVNR A123456789
+Krankenversichertennummer A123456789
+Krankenversichertennummer: A123456789
+Krankenversichertennummer (KVNR): A123456789
+Krankenversichertennummer – A123456789
+Ihre Krankenversichertennummer lautet A123456789
+Ihre Krankenversichertennummer A123456789
+Ihre neue Krankenversichertennummer: A123456789
+Pflegeversichertennummer P123
+Ihre Pflegeversichertennummer lautet P123
+Sozialversicherungsnummer 12 120350 M 123
+Ihre Sozialversicherungsnummer lautet 12 120350 M 123
+SOZIALVERSICHERUNGSNUMMER 12 120350 M 123
+Rentenversicherungsnummer: 12 120350 M 123
+Rentenversicherungsnummer 12 120350 M 123
+Rentenversicherungsnummern: 12, 13
+Rentenversicherungsnummer(n) 12 120350
+Sozialversicherungsnummern der Kinder: 12, 13
+Versichertennummern der Kinder A123, B456
+Geburtsdatums 12.03.1950
+Geburtsdaten: 12.03.1950
+Date of birth: 12 March 1950
+Your date of birth 12/03/1950
+DATE OF BIRTH 12/03/1950
+Social Security Number 078-05-1120
+Social security no. 078-05-1120
+Socialsecurity 078-05-1120
+Kundennummer 4711
+Ihre Kundennummer: 4711
+Kundennummern: 4711, 4712
+Geschäftskundennummer 4711
+Ihre Geschäftskundennummer lautet 4711
+Kunden-Nr. 4711
+Kunden-Nr 4711
+Aktenzeichen 12 O 34/26
+Aktenzeichen: 12 O 34/26
+Unser Aktenzeichen 12 O 34/26
+Geschäftsaktenzeichen 12/26
+IBAN DE00 1234 5678
+IBAN: DE00 1234 5678
+Ihre IBAN DE00 1234 5678
+IBAN-Nummer DE00 1234
+IBANs: DE00, DE01
+Steuernummer 12/345/67890
+Steuernummern: 12/345, 12/346
+Umsatzsteuernummer 12/345
+Ihre Steuernummer lautet 12/345/67890
+Lohnsteuernummer DE 123
+Customer number 4711
+Customer numbers 4711, 4712
+Account 12345678
+Account number: 12345678
+Account holder Eva Sample
+Account name Eva Sample
+Accounts: 12345678
+Your account 12345678
+Subaccount 12345678
+Bankaccount: 12345678
+Geburtsdatum: 01.02.1950
+geb.01.02.1950
+Erika Beispiel, geb.Muster
+Geburtsdatum des Versicherten 01.02.1950
+Krankenversichertennummer A123456789
+Krankenversichertennummer lautet A123456789
+Krankenversichertennummer (KVNR) A123456789
+Krankenversichertennummer – A123456789
+Krankenversichertennummer Erika Beispiel A123456789
+Rentenversichertennummer 12 010250 B 123
+Versichertennummern: A123
+VersichertennummerA123456789
+Rentenversicherungsnummer12 010250
+Rentenversicherungsnummern 12
+Aktenzeichens 12 O 34/20
+Kundennummern 4711
+Kundennummer/Vertragskonto 4711
+Kunden-Nr.4711
+Kunden-Nummer 4711
+Großkundennummer 4711
+Accountnummer 4711
+Accountname Erika Beispiel
+Accountinhaber Erika Beispiel
+Kontoinhaber/IBAN Erika
+IBAN DE12
+IBANDE12 3456
+IBAN-Nr. DE12
+Steuernummern 12/345
+Umsatzsteuernummer DE123
+Bankaccount Erika
+Accounts 4711
+Date of birth 01/02/1950
+social security number 123
+```
+**92 harmlose Aufgabenzeilen**
+```
+Klassenarbeit Nr. 3: Bruchrechnen
+2. Klassenarbeit im Fach Deutsch
+Klassenstufe 5, Arbeitsblatt 7
+Klassenfahrt an die Nordsee
+Klassenzimmer und Pausenhof
+Klassenregeln: leise sein, melden
+Klassische Musik von Mozart
+Berechne den Mittelwert der Klassen.
+In der Klasse 5b sind 24 Kinder.
+Der Schüler rechnet 3 + 4.
+Schülerzeitung: Schreibe einen Bericht.
+Schülerrat und Schülersprecher
+Namenwörter schreibt man groß.
+Namenwort, Tunwort, Wiewort
+Nenne die Namen der vier Jahreszeiten.
+Setze die Namen der Tiere ein.
+Vornamen und Nomen unterscheiden
+Straßennamen richtig schreiben
+Eigennamen schreibt man groß.
+Ortsnamen: Setze ein.
+Ländernamen und Hauptstädte
+Spitznamen: Wie heißt der Hund?
+Tiernamen: Hund, Katze, Maus
+Monatsnamen auf Englisch
+Substantive sind Namen für Dinge.
+Benenne die Teile der Pflanze.
+Im Namen der Freiheit
+Welches Datum ist morgen?
+Datumsangaben im Brief
+Schreibe das Datum richtig auf.
+Name the parts of the plant.
+Name three animals.
+Rename the file and save it.
+The names of the months
+What are the names of the planets?
+Place names: fill in the gaps.
+Surnames and first names in Britain
+Brand names and prices
+Classify the animals.
+Classroom objects: pen, book, ruler
+Classical music
+My classmates are friendly.
+In my class there are 24 pupils.
+Update your notes.
+The candidate won the election.
+Dates and times: write them out.
+Students go to school by bus.
+The student has 5 apples.
+Students' opinions on uniforms
+Username and password: stay safe online
+Tournament rules
+Les noms propres et les noms communs
+Le nom est masculin ou féminin.
+Entoure le nom et le verbe.
+Les élèves partent en voyage.
+L'élève a 5 pommes.
+Dans la classe il y a 24 élèves.
+Classe les mots dans le tableau.
+Classer les nombres du plus petit au plus grand
+Trouve un prénom de fille.
+Les nombres décimaux
+El nombre es un sustantivo.
+Nombres propios y comunes
+Los alumnos van a la escuela.
+El alumno tiene 5 manzanas.
+Curso de matemáticas, tema 3
+El curso del río
+¿Qué fecha es hoy?
+Pon nombre a los animales.
+Il nome è maschile o femminile.
+Nomi propri e comuni
+Gli alunni vanno a scuola.
+La classe ha 24 alunni.
+Classifica gli animali.
+Os alunos vão à escola.
+O aluno tem 5 maçãs.
+A turma tem 24 alunos.
+Nomes próprios e comuns
+De leerlingen gaan naar school.
+De leerling heeft 5 appels.
+Zelfstandige naamwoorden en namen
+Klassieke muziek
+Plaatsnamen: vul in.
+Uczniowie idą do szkoły.
+Uczeń ma 5 jabłek.
+Klasa liczy 24 uczniów.
+Klasyfikuj zwierzęta.
+Nazwiska znanych poetów
+Imiona zwierząt
+Klasówka z matematyki
+Ergebnis: 12 Äpfel
+Lena hat 5 Äpfel und gibt 2 ab.
+```
+**50 harmlose Briefzeilen**
+```
+Sehr geehrte Frau Muster,
+wir danken für Ihr Schreiben vom 3. Mai.
+Ergeb. der Prüfung: Nachzahlung 120 Euro
+Vergeben Sie bitte einen neuen Termin.
+Bitte geben Sie den Betrag an.
+Der Bescheid wird bekannt gegeben.
+Zahlungsfrist: 14 Tage
+Bitte überweisen Sie bis zum 15.06.2026.
+Gegen diesen Bescheid können Sie Widerspruch einlegen.
+Die Versicherten zahlen 14,6 Prozent.
+Versicherungsnehmer und Vertragsbeginn
+Ihre Rentenversicherung informiert
+Die Sozialversicherung teilt mit
+Bitte prüfen Sie die Geburtsurkunde.
+Steuerbescheid für 2025
+Umsatzsteuer 19 %
+Die Steuer beträgt 340 Euro.
+Kundendienst: Mo bis Fr 8 bis 18 Uhr
+Kundenservice erreichen Sie täglich.
+Kundenkarte sperren
+Bitte halten Sie Ihre Akten bereit.
+Das Aktenzeichen steht oben rechts.
+Bitte geben Sie immer das Aktenzeichen an.
+Bitte nennen Sie Ihre Kundennummer.
+Die Steuernummer finden Sie auf Seite 1.
+Bitte teilen Sie uns Ihre IBAN mit.
+Halten Sie Ihre Versichertennummer bereit.
+Das Geburtsdatum des Kindes fehlt.
+Accounting department
+Please account for all costs.
+Taking into account your income
+On account of the delay
+We are accountable to you.
+Your accountant can help.
+Social security benefits increase in 2026
+Social services will contact you.
+Customer service is open daily.
+Customers with questions call us.
+Invoice number 2026-17
+Payment is due by June 15.
+Date of decision: 3 May 2026
+Liban und Syrien
+Libanon: Reisehinweise
+Kaliban und Prospero
+Stromzähler ablesen
+Mahngebühr 5,00 Euro
+Abschlag 85 Euro im Monat
+Vertragsnummer im Kopf des Schreibens
+Rechtsbehelfsbelehrung
+Mit freundlichen Grüßen
+```

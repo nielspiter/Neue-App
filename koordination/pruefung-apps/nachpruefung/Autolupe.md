@@ -246,3 +246,58 @@ Frischer Blick auf den Bau-Lauf 1, nichts gebaut. Geprüft: `46951090470181b5304
 - **Wartet auf Fotos (Lauf 52206346608):** Stopp-Fläche, „Nicht geprüft“, „Derselbe Schaden?“, dunkel, große Schrift, Polnisch. Nicht im Fotosatz: Schwärzen, „Auswertung gerade nicht möglich“.
 - **Am Gerät:** Schwärzen mit vier Fotos (Dauer, Genauigkeit mit dem Finger), Kamera, FIN-Scan, Teilen.
 - **KI:** wie sie Leuchten wirklich nennt, ob sie die Handbremse meldet, wie oft sie nur eine Achse nennt.
+
+# 28.12., Funktion nach Lauf 2
+
+Kurze Nachprüfung, nichts gebaut. Geprüft: `8d53eef0fd05c60bfce85d1510d5c74ca1ae9381` gegen `46951090470181b5304c7a5cc5f8a5c4c58593d5`; der App-Stand im Prüfzweig (`a8b4a1539`) ist derselbe. Rechenteile, Speichern, Urteile und PDF-Inhalt mit dem echten App-Code unter Linux nachgerechnet, Ansichten nur gelesen.
+
+**Urteil: noch nicht bestanden, knapp.** L1 und L2 sind für ihre Fälle behoben. Ein neuer mittlerer Mangel (M1) aus der Handbremsen-Frage. Dazu zwei kleine Lücken bei echten Warnungen (M2, M3), die in derselben Datei liegen und mitbehoben werden sollten. R8 (KI-Anweisung) bleibt Pflicht vor dem Hochladen.
+
+## 1. Alte Punkte
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| L1 Handbremse, Service | behoben, Folge M1 | „Handbremse“: Urteil „Erst klären“, Frage vor dem Urteil. Ölwechsel und Ölstand kein Stopp |
+| L2 Reifen nacheinander | behoben | vorn 1,2 mm, dann nur hinten 6 mm: Warnung vorn bleibt, keine Lücke. „Vorn nachgemessen“ schließt sie. Kritische Bremse bleibt nach einem weiteren Foto Stopp |
+| K1 35 % | behoben | 0-mal über der Grenze in rund 3.000 Zufallsfällen mit Preis |
+| K6 deutlicher Bremsverschleiß | behoben | „Erst in die Werkstatt“ |
+| K7 Textsuche vor dem Schwärzen | offen | liegt im Kern, klein |
+| K8 Zustimmung | behoben | nennt Motorraum, Innenraum, Reifen und den Schalter im Profil, acht Sprachen |
+| K9 zwei Bauteile, ein Riss | behoben | App fragt. 6.000 Zufallsfälle: ohne Frage 0 falsch, nach richtiger Antwort 0 falsch, Reihenfolge ohne Einfluss |
+
+## 2. Echte Bremswarnung
+- **„Bremse“ ohne Zusatz, Frage nicht beantwortet:** bleibt Stopp, Urteil und PDF „Nicht fahren, erst in die Werkstatt“, mit Hinweis zur Handbremse. Die Frage ist kein Fenster, sie lässt sich nicht wegwischen.
+- **„Handbremse“, nicht beantwortet:** kein Stopp, aber Urteil „Erst klären“, und in Bericht und PDF steht „Handbremse lösen. Geht die Leuchte nicht aus, nicht fahren.“ Richtig so.
+- **„Ja, leuchtet weiter“:** Stopp in Bericht und PDF, auch nach einem weiteren Foto ohne die Leuchte. Nennt die KI sie dort anders („Parkbremse“), fragt die App noch einmal. Klein.
+- „Bremsflüssigkeit“ und „Öldruck“: Stopp ohne Frage.
+
+## 3. Neue Liste
+50 neue Namen in acht Sprachen, geschrieben, bevor ich die Umsetzung gelesen habe (26 gefährlich, 24 harmlos): 47 wie erwartet. Die alte Liste: 131 von 131.
+- Gefährlich ohne Stopp: „Nível do óleo dos travões“ (siehe M3) und „Bremse (Handbremse gelöst)“: Hier fragt die App nach der Handbremse, statt zu stoppen. Vertretbar.
+- Harmlos mit Stopp: „Entretien huile“. Klein.
+
+## 4. Neue Mängel
+
+### M1, mittel: Verschlissene Bremsbeläge oder eine defekte Bremslicht-Birne werden zur „roten Warnleuchte, nicht weiterfahren“
+- **Häufigkeit:** gelegentlich bis oft. Die Belag-Anzeige ist bei Gebrauchten üblich, sie ist meist gelb.
+- **Ablauf (nachgerechnet):** KI nennt „Bremsbelagverschleiß“. Die App stuft richtig gelb ein, fragt aber trotzdem: „Leuchtet das auch während der Fahrt oder bei gelöster Handbremse?“ Diese Leuchte brennt immer weiter, die ehrliche Antwort ist „Ja“. Danach steht in Bericht und PDF: „Nicht fahren, erst in die Werkstatt. **Rote Warnleuchte: Bremsbelagverschleiß.** Sicher anhalten, Motor aus …“. In allen acht Sprachen, ebenso bei „Bremslicht defekt“.
+- **Schaden:** falsche Aussage, auch im geteilten PDF; die andere Antwort („geht beim Lösen aus“) wäre gelogen und löscht den Hinweis.
+- **Ursache:** `WarningLamp.isLitByHandbrake` (Safety.swift) prüft nur, ob „Brems…“ vorkommt, nicht die Stufe.
+- **Lösung:** nur fragen, wenn die Stufe `.ask` oder `.stop` ist.
+- **Test:** acht Belag-Namen und zwei Birnen-Namen: keine Frage, kein Stopp. „Bremse“, „Bremssystem“, „Handbremse“: Frage.
+
+### Klein, bitte im selben Lauf mitnehmen
+- **M2: Rote Warnung wird durch eine harmlose mit ähnlichem Namen ersetzt.** Foto 1 „Öldruck“ (Stopp), Foto 2 nennt nur „Ölwechsel fällig“: Der Stopp ist weg, ohne Antwort des Nutzers. Ebenso „Bremsflüssigkeit“ dann „Bremsbelagverschleiß“ oder „Handbremse“, „Batterie“ dann „Schlüsselbatterie“. Selten, aber gegen die eigene Regel „rote Leuchten bleiben“. Ursache: `isSame` vergleicht nur das Thema. Lösung: Als dieselbe Leuchte gilt nur eine mit mindestens gleicher Stufe. Test: diese vier Paare.
+- **M3: „Nível do óleo dos travões“** (portugiesisch für den Stand der Bremsflüssigkeit) gilt als Motorölstand: gelb, „Ölstand messen“. Lösung: Ausnahme für Öl nur, wenn kein Bremswort vorkommt.
+- **M4:** Eine einzige fertige Station mit einem deutlichen Fund ergibt jetzt „Erst nachfragen, dann verhandeln“; 11 offene Stationen stehen erst weiter unten. Vorher hieß es „Noch zu wenig gesehen“. Besser: das neue Urteil erst ab 9 fertigen Stationen.
+- **M5:** „Bremse (Handbremse oder Bremsflüssigkeit)“ bekommt keine Frage, nur den Knopf „Geht bei laufendem Motor aus“. Der Satz „Geht die Leuchte nicht aus, nicht fahren“ steht aber da.
+
+## 5. Tests, Sprachen, Prüflauf
+- **Geänderte Tests: berechtigt.** „Handbremse“ aus der Stopp-Liste genommen (gewollt); der Zufallstest lässt nur Fälle aus, nach denen die App jetzt fragt. Diese Fälle habe ich mit Antwort nachgerechnet: richtig. Ein dritter Test benutzt nur ein echtes Bild statt eines leeren; das fehlt im Bericht des Bauers, ändert aber keine Aussage. 107 alte und 35 aus den Prüfläufen, keiner entfernt.
+- Der neue Listentest prüft die Stufe der Leuchten, nicht die Frage danach. Deshalb fiel M1 nicht auf.
+- `check_strings.py`: Übersetzungen OK. Neue Texte in acht Sprachen gelesen, Sinn stimmt überein.
+- **Ansichten gelesen:** keine Typfehler gefunden.
+- **Lauf 52210724002:** beim Abschluss nicht fertig. „Übersetzungen und Proxy“ grün, „App bauen (Autolupe)“ in der Warteschlange. Der Lauf zu Bau 1 (52206329610) wurde abgebrochen. **Die Oberfläche aus Lauf 1 und 2 ist damit noch nirgends übersetzt, die App-Tests sind unbelegt.**
+
+## 6. Nicht prüfbar
+Fotos (Lauf 52210722935, nicht angesehen), Schwärzen und Kamera am Gerät, wie die KI Leuchten wirklich nennt.
