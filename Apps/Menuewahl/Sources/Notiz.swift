@@ -14,6 +14,8 @@ enum Notiz {
     struct Befund: Equatable {
         var lage: Lage = .harmlos
         var einschraenkungen: [Restriction] = []
+        /// Bekannte Auslöser außerhalb der festen Liste, z. B. Kiwi.
+        var andere: [Zutat] = []
         var schwanger = false
         /// Neben dem Erkannten steht etwas, das die Wortregeln nicht kennen („Nüsse und Kiwi“).
         var rest = false
@@ -27,8 +29,14 @@ enum Notiz {
 
     /// Allergie oder Unverträglichkeit, auch mitten im Wort („Nussallergie“).
     private static let allergie = [
-        "allerg", "alerg", "alerj", "unvertrag", "intoler", "intoller", "nietoler", "uczul", "overgevoelig", "nadwrazliw", "anaphyla", "anafyla", "anafila", "epipen"
+        "allerg", "alerg", "alerj", "unvertrag", "intoler", "intoller", "nietoler", "uczul", "overgevoelig", "nadwrazliw", "anaphyla", "anafyla", "anafila", "epipen",
+        // „Reagiert auf Ei“, „bekommt Ausschlag von Nüssen“
+        "reag", "react", "reakt", "reakc", "reacc", "reazion", "reacao", "reacoes", "ausschlag", "atemnot", "quaddel", "urtic", "orticari", "=rash", "=hives",
+        "ronchas", "wysypk", "uitslag"
     ]
+    /// „Verträgt keine Milch“: gilt auch neben „nicht“, außer jemand verträgt alles.
+    private static let vertraegt = ["vertrag", "supporte", "tolera", "tollera", "verdraag", "verdrag", "toleruj", "znosi"]
+    private static let alles = menge("alles everything tout todo tutto tudo wszystko")
     private static let zoeliakie = ["zoliak", "zoeliak", "coeliac", "coeliak", "coeliaq", "celiac", "celiak", "celiach", "sprue"]
     private static let schwanger = ["schwanger", "pregnan", "enceinte", "grossesse", "embaraz", "incinta", "gravid", "zwanger", "ciaz", "ciezarn"]
     private static let vegetarisch = ["vegetari", "vegetar", "wegetaria", "fleischlos", "meatless", "vleesloos"]
@@ -58,7 +66,7 @@ enum Notiz {
     partner partnerin baby jemand jemandem gast gaste habe hab haben hat hatte bin ist sind und oder auch nur heute abend mittag bitte gern gerne mochte mochten will wollen wurde lust auf zu zum zur
     der die das den dem ein eine einen einem einer mit fur von am im in an etwas was alles viel wenig mehr sehr nicht so ganz vorspeise vorspeisen hauptgericht hauptspeise hauptgerichte
     nachspeise nachtisch dessert teile teilen teilt leicht leichtes leichte klein kleine kleiner kleines gross grosse grosser hunger hungrig schnell zeit scharf scharfes warm warmes kalt kaltes
-    essen esse isst gericht gerichte salat gemuse gunstig teuer euro unter hauptsache bekannt bekannte bekannten lebensmittel schon zwei drei
+    essen esse isst gericht gerichte salat gemuse gunstig teuer euro unter hauptsache hochstens maximal bekannt bekannte bekannten lebensmittel schon zwei drei zweit dritt
     i we you he she it us me my our daughter son child kid kids children wife husband mom mum dad mother father grandma grandpa brother sister friend friends partner someone somebody guest
     have has had am is are and or also only just today tonight lunch dinner please like would want wants to the a an with for of on in some something everything much little more very so
     starter starters main mains course courses share sharing light small big large hungry quick time spicy hot cold eat eats eating dish dishes salad vegetables cheap under known food any don
@@ -74,7 +82,7 @@ enum Notiz {
     eu nos ele ela meu minha meus minhas nossa nosso filha filho filhos crianca criancas mulher marido mae pai irmao irma amigo amiga alguem tenho tem temos sou estou somos tambem so apenas hoje noite almoco
     jantar quero queremos queria vontade os as um uma com para algo tudo muito pouco mais entrada entradas prato pratos principais partilho partilhar dividir leve pequeno pequena fome rapido tempo
     quente frio comer salada legumes conhecida favor
-    ik wij we jij hij zij ons mij me mijn onze dochter zoon kind kinderen vrouw man moeder vader broer zus vriend vriendin vrienden iemand heb heeft hebben ben bent is zijn en of ook alleen vandaag vanavond
+    ik wij we jij hij zij ons mij me mijn onze zijn tweeen twee drieen drie maximaal dochter zoon kind kinderen vrouw man moeder vader broer zus vriend vriendin vrienden iemand heb heeft hebben ben bent is zijn en of ook alleen vandaag vanavond
     middag graag wil willen zin trek de het een met voor van iets alles veel weinig meer erg voorgerecht voorgerechten hoofdgerecht hoofdgerechten deel delen licht klein kleine groot grote honger snel tijd
     pittig heet warm koud eten eet gerecht gerechten salade groenten alstublieft bekende
     ja my on ona nas mi moja moj moje nasza nasz corka syn dziecko dzieci zona maz mama tata matka ojciec brat siostra przyjaciel przyjaciolka przyjaciele ktos mam ma mamy jestem jest i lub albo tez tylko dzis dzisiaj
@@ -122,7 +130,9 @@ enum Notiz {
         return liste
     }
 
-    private static func hat(_ wort: String, _ teile: [String]) -> Bool { teile.contains { wort.contains($0) } }
+    private static func hat(_ wort: String, _ teile: [String]) -> Bool { teile.contains { $0.hasPrefix("=") ? wort == $0.dropFirst() : wort.contains($0) } }
+
+    private static func istZutat(_ wort: String) -> Bool { !treffer([wort]).isEmpty || !Zutat.genannt([wort]).isEmpty }
 
     private static func istFrei(_ wort: String) -> Bool {
         wort == "free" || ["frei", "freie", "freies", "freien", "vrij", "vrije"].contains { wort.count > $0.count && wort.hasSuffix($0) } || ["bezglut", "bezlakt", "bezmlecz", "bezorzech"].contains { wort.hasPrefix($0) }
@@ -135,12 +145,12 @@ enum Notiz {
         while index >= 0 {
             let wort = worte[index]
             if verneiner.contains(wort) { return true }
-            let zutatDavor = hauptwort.contains(worte[stelle]) && !wort.hasSuffix("s") && !treffer([wort]).isEmpty
+            let zutatDavor = hauptwort.contains(worte[stelle]) && !wort.hasSuffix("s") && istZutat(wort)
             guard zwischen.contains(wort) || zutatDavor else { break }
             index -= 1
         }
         guard let letztes = worte.last, stelle < worte.count - 1, verneiner.contains(letztes) else { return false }
-        return treffer(worte).isEmpty
+        return treffer(worte).isEmpty && Zutat.genannt(worte).isEmpty
     }
 
     /// Die Notiz in Gedanken zerlegt: an Satzzeichen und vor „aber“.
@@ -163,10 +173,14 @@ enum Notiz {
         return liste
     }
 
+    /// So viele Zeichen liest der Dienst (`MAX_CONTEXT_VALUE` im Vermittler); das iPhone liest alles.
+    static let dienstLiest = 300
+
     static func befund(_ notiz: String) -> Befund {
         struct Teil {
             var worte: [String]
             var zutaten: [Restriction]
+            var andere: [Zutat]
             var allergie = false
             var verneinteAllergie = false
             var verbot = false
@@ -176,7 +190,7 @@ enum Notiz {
 
         var teile: [Teil] = []
         for worte in gedanken(notiz) {
-            var teil = Teil(worte: worte, zutaten: treffer(worte))
+            var teil = Teil(worte: worte, zutaten: treffer(worte), andere: Zutat.genannt(worte))
             for (stelle, wort) in worte.enumerated() {
                 let verneint = istVerneint(worte, an: stelle)
                 if hat(wort, allergie) || hat(wort, zoeliakie) {
@@ -185,6 +199,7 @@ enum Notiz {
                         if hat(wort, zoeliakie) { dazu([.gluten]) }
                     }
                 }
+                if hat(wort, vertraegt), !hat(wort, allergie), Set(worte).isDisjoint(with: alles) || !Set(worte).isDisjoint(with: ausnahme) { teil.allergie = true }
                 if hat(wort, schwanger), !verneint { befund.schwanger = true }
                 if !verneint {
                     if hat(wort, vegan) { dazu([.vegan]) } else if hat(wort, vegetarisch) { dazu([.vegetarian]) }
@@ -204,21 +219,23 @@ enum Notiz {
                 listeGehtWeiter = false
                 continue
             }
-            let nurListe = teil.worte.allSatisfy { !treffer([$0]).isEmpty || bekannt.contains($0) } && teil.worte.count <= 4
+            let nurListe = teil.worte.allSatisfy { istZutat($0) || bekannt.contains($0) } && teil.worte.count <= 4
             let zaehlt = mitAllergie || teil.verbot || (listeGehtWeiter && nurListe) || (verneintDavor && !Set(teil.worte).isDisjoint(with: gegen))
+            // „Ohne Zwiebeln“ kann ein Wunsch sein: Außerhalb der festen Liste zählt nur, was bei einer Allergie steht. Sonst bleibt es beim Wortlaut.
+            if mitAllergie { for eine in teil.andere where !befund.andere.contains(eine) { befund.andere.append(eine) } } else if !teil.andere.isEmpty { offen = true }
             if zaehlt { dazu(teil.zutaten) } else if !teil.zutaten.isEmpty { offen = true }
             listeGehtWeiter = zaehlt && !teil.zutaten.isEmpty
         }
 
-        let erkannt = !befund.einschraenkungen.isEmpty
+        let erkannt = !befund.einschraenkungen.isEmpty || !befund.andere.isEmpty
         let fremd = teile.flatMap(\.worte).contains { wort in
             !(bekannt.contains(wort) || verneiner.contains(wort) || zwischen.contains(wort) || gegen.contains(wort) || (erkannt && rahmen.contains(wort)) || istFrei(wort) || wort.allSatisfy(\.isNumber)
-              || hat(wort, allergie + zoeliakie + schwanger + vegetarisch + vegan + ohneSchwein) || !treffer([wort]).isEmpty)
+              || hat(wort, allergie + vertraegt + zoeliakie + schwanger + vegetarisch + vegan + ohneSchwein) || istZutat(wort))
         }
-        let allergieOhneZutat = mitAllergie && befund.einschraenkungen.isEmpty
+        let allergieOhneZutat = mitAllergie && !erkannt
         befund.rest = befund.rest || fremd || offen || allergieOhneZutat
-        befund.verdacht = mitAllergie || (offen && verneintDavor) || (fremd && teile.contains { $0.verbot && !$0.verneinteAllergie })
-        if !befund.einschraenkungen.isEmpty || befund.schwanger { befund.lage = .erkannt } else { befund.lage = befund.rest ? .unklar : .harmlos }
+        befund.verdacht = mitAllergie || (offen && verneintDavor) || ((fremd || offen) && teile.contains { $0.verbot && !$0.verneinteAllergie })
+        if erkannt || befund.schwanger { befund.lage = .erkannt } else { befund.lage = befund.rest ? .unklar : .harmlos }
         return befund
     }
 }
@@ -259,24 +276,32 @@ extension DinerProfile {
         let notiz = (analysis.userNote ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let befund = Notiz.befund(notiz)
         dazu(befund.einschraenkungen)
+        func auch(_ eintraege: [String]) {
+            for eintrag in eintraege where !person.otherAllergies.contains(where: { $0.lowercased() == eintrag.lowercased() || (Zutat.zu($0) != nil && Zutat.zu($0) == Zutat.zu(eintrag)) }) {
+                person.otherAllergies.append(eintrag)
+            }
+        }
+        auch(befund.andere.map { $0.name(AppLanguageChoice.current) })
+        // Der Dienst liest nur den Anfang einer langen Notiz: Dann beruhigt seine Meldung nicht.
+        person.notizZuLang = notiz.utf16.count > Notiz.dienstLiest
         var unklar = false
         switch befund.lage {
         case .harmlos: break
         case .erkannt: unklar = befund.rest
-        case .unklar: unklar = befund.verdacht || analysis.noteCheck?.health != "no"
+        case .unklar: unklar = befund.verdacht || analysis.noteCheck?.health != "no" || person.notizZuLang
         }
         person.schwanger = person.schwanger || befund.schwanger
         if let meldung = analysis.noteCheck {
             let genannt = meldung.needs.compactMap(Notiz.einschraenkung)
             dazu(genannt)
             let andere = meldung.other.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)) }.filter { eintrag in
-                guard !eintrag.isEmpty, !person.otherAllergies.contains(where: { $0.lowercased() == eintrag.lowercased() }) else { return false }
+                guard !eintrag.isEmpty else { return false }
                 // „Nüsse“ gehört zu den festen Einschränkungen, nicht zu den eigenen Einträgen.
                 let fest = Notiz.befund("allergie " + eintrag).einschraenkungen
                 dazu(fest)
                 return fest.isEmpty
             }
-            person.otherAllergies += andere.prefix(5)
+            auch(Array(andere.prefix(5)))
             person.schwanger = person.schwanger || meldung.pregnant
             if meldung.health != "no", !notiz.isEmpty, befund.lage != .erkannt, genannt.isEmpty, meldung.other.isEmpty, !meldung.pregnant { unklar = true }
         }
@@ -306,5 +331,57 @@ extension DinerProfile {
         profil.restrictions += neu.restrictions.filter { !profil.restrictions.contains($0) }
         profil.otherAllergies += neu.otherAllergies.filter { !profil.otherAllergies.contains($0) }
         return profil
+    }
+}
+
+extension MenuAnalysis {
+    /// Die Notiz direkt vom iPhone (`ScanResult.userDescription`), in voller Länge. Was der Dienst zurückgibt, zählt nur, wenn sie fehlt.
+    func mitNotiz(_ vomIPhone: String?) -> MenuAnalysis {
+        guard let vomIPhone else { return self }
+        var copy = self
+        copy.userNote = vomIPhone
+        return copy
+    }
+
+    /// Für den gespeicherten Besuch: was die Notiz ergeben hat. Der Wortlaut bleibt nur, wenn er auf der Bestellkarte steht.
+    var fuerVerlauf: MenuAnalysis {
+        var ohneFrage = self
+        ohneFrage.allergyQuestion = ""
+        let ausNotiz = DinerProfile(goal: .balanced, restrictions: []).fuer(ohneFrage)
+        var copy = self
+        copy.userNote = ausNotiz.notiz
+        copy.noteCheck = ausNotiz.mustAsk
+            ? NoteCheck(health: ausNotiz.notiz.isEmpty ? "yes" : "unsure", needs: ausNotiz.restrictions.map(\.kennung), other: ausNotiz.otherAllergies, pregnant: ausNotiz.schwanger)
+            : NoteCheck(health: "no")
+        return copy
+    }
+
+    /// Was die Karte selbst über dieses Gericht sagt: „vegan“ oder „vegetarisch“.
+    func lautKarte(_ dish: TopDish) -> Restriction? {
+        Allergenpruefung.ernaehrung(name: dish.printedName, kuerzel: dish.codes + (listEntry(for: dish)?.codes ?? []), legende: legend)
+    }
+
+    /// Die Angaben für ein einzelnes Gericht: Steht „vegan“ auf der Karte, muss danach niemand fragen. Eine Allergie bleibt immer.
+    func person(_ person: DinerProfile, fuer dish: TopDish) -> DinerProfile {
+        guard let angabe = lautKarte(dish) else { return person }
+        var copy = person
+        copy.restrictions.removeAll { $0 == .pork || $0 == .vegetarian || ($0 == .vegan && angabe == .vegan) }
+        copy.lautKarte = copy.restrictions.count < person.restrictions.count ? angabe : nil
+        return copy
+    }
+
+    /// Eine Warnung über einer ganzen Liste: was bei allen offen ist, und die Ernährung, wenn die Karte sie bei manchen Gerichten nennt.
+    func warnung(_ person: DinerProfile) -> String? {
+        guard person.mustAsk else { return nil }
+        let ernaehrung = person.zuFragen.filter { !$0.isAllergy }
+        let genannt = top.contains { self.person(person, fuer: $0).lautKarte != nil } || dishFits.contains { fit in
+            let angabe = Allergenpruefung.ernaehrung(name: fit.name, kuerzel: fit.codes, legende: legend)
+            return angabe != nil && ernaehrung.contains { $0 != .vegan || angabe == .vegan }
+        }
+        guard genannt, !ernaehrung.isEmpty else { return T("result.unclear", person.allergyText) }
+        var rest = person
+        rest.restrictions.removeAll { !$0.isAllergy }
+        let teil = T("result.diet.open", Restriction.list(ernaehrung))
+        return rest.mustAsk ? T("result.unclear", rest.allergyText) + ". " + teil : teil
     }
 }

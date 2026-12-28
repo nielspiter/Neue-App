@@ -334,7 +334,7 @@
 "language.footer" = "Gilt sofort in der ganzen App. Fenster des iPhones, zum Beispiel die Fotoauswahl, folgen beim nächsten Öffnen.";
 "profile.other.title" = "Andere Allergie";
 "profile.other.placeholder" = "z. B. Kiwi, Mais, Knoblauch";
-"profile.other.footer" = "Mit Komma trennen. Der Satz fürs Personal fragt immer danach. Die Einträge werden nicht übersetzt.";
+"profile.other.footer" = "Mit Komma trennen. Der Satz fürs Personal fragt immer danach. Häufige Zutaten stehen dort in der Sprache des Lokals, alles andere so, wie du es schreibst.";
 "visit.other" = "Etwas anderes gegessen";
 "visit.other.placeholder" = "Name des Gerichts";
 "visit.undo" = "Wahl zurücknehmen";
@@ -346,11 +346,15 @@
 "ask.allergies" = "Allergien";
 "result.pork.hint" = "Speck, Schmalz und Gelatine stehen oft nicht auf der Karte. Bitte fragen.";
 "result.pregnancy.hint" = "Roher Fisch, rohes Fleisch, Rohmilch, rohe Eier und Alkohol stehen oft nicht auf der Karte. Bitte fragen.";
-"result.note.hint" = "Deine Notiz ist nicht sicher verstanden. Sie steht im Wortlaut auf der Bestellkarte.";
+"result.note.hint" = "Deine Notiz ist nicht sicher verstanden. Sie steht im Wortlaut auf der Bestellkarte, nicht übersetzt.";
 "avoid.pregnancy" = "Oft roh oder mit Alkohol, bei Schwangerschaft bitte erst fragen";
 "waiter.diet.pork" = "Ich esse kein Schweinefleisch. Enthält dieses Gericht Schwein, Speck, Schmalz oder Gelatine?";
 "waiter.pregnancy" = "An unserem Tisch ist jemand schwanger. Enthält dieses Gericht rohen Fisch, rohes Fleisch, Rohmilch, rohe Eier oder Alkohol?";
-"waiter.note" = "Bitte beachten: „%@“. Passt dieses Gericht dazu?";
+"waiter.note" = "Notiz des Gastes im Wortlaut: „%@“. Passt dieses Gericht dazu?";
 "note.only" = "Aus deiner Notiz, gilt nur für diesen Besuch: %@";
 "note.adopt" = "Ins Profil übernehmen";
 "note.adopted" = "Steht jetzt in deinem Profil";
+"result.card.says" = "laut Karte %@";
+"result.diet.open" = "%@: bitte fragen, wo es nicht auf der Karte steht";
+"result.note.long" = "Deine Notiz ist lang: Der KI-Dienst liest nur die ersten %d Zeichen, den Rest prüft nur das iPhone.";
+"waiter.note.own" = "Deine Notiz steht im Wortlaut auf der Karte, nicht übersetzt. Bitte erkläre sie selbst: „%@“";

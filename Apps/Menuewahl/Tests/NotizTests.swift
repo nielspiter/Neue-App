@@ -79,7 +79,7 @@ final class NotizTests: XCTestCase {
 
     /// Nicht sicher verstanden: vorsichtige Fassung, und die Notiz steht im Wortlaut auf der Karte.
     func testUnclearNotesAreCautious() throws {
-        for notiz in ["Allergie gegen Kiwi", "fındık alerjim var", "Histamin geht gar nicht", "Ich vertrage keinen Knoblauch", "Reizdarm", "Allergiker am Tisch", "meine Tochter darf das nicht: Fruktose", "Heute gern Fisch", "花生过敏"] {
+        for notiz in ["Allergie gegen Quitte", "fındık alerjim var", "Histamin geht gar nicht", "Ich vertrage keinen Rhabarber", "Reizdarm", "Allergiker am Tisch", "meine Tochter darf das nicht: Fruktose", "Heute gern Fisch", "花生过敏"] {
             let analysis = menu(["Tagesgericht"], note: notiz)
             let person = leer.fuer(analysis)
             pruefeVorsicht(person, T("ask.note"))
@@ -95,6 +95,123 @@ final class NotizTests: XCTestCase {
         XCTAssertFalse(leer.fuer(menu(["Reis"], note: "Romantischer Jahrestag", check: wunsch)).mustAsk)
         XCTAssertTrue(leer.fuer(menu(["Reis"], note: "Kiwiallergie", check: wunsch)).mustAsk)
         XCTAssertTrue(leer.fuer(menu(["Reis"], note: "Romantischer Jahrestag", check: NoteCheck(health: "unsure"))).mustAsk)
+    }
+
+    // MARK: Lauf 3, die Notiz direkt vom iPhone
+
+    /// Der Dienst hat noch die alte Fassung: weder `user_note` noch `note_check`. Die Notiz zählt trotzdem, auch am Ende von 350 Zeichen.
+    func testNoteCountsWithoutTheService() throws {
+        let alt = #"{"is_menu":true,"restaurant":{"name":"","cuisine":"","menu_language":"it"},"allergy_question":"","top":[{"rank":1,"dish":"Trofie al pesto","original_name":"Trofie al pesto","fit_score":95},{"rank":2,"dish":"Tagesgericht","original_name":"Tagesgericht","fit_score":80}]}"#
+        let antwort = try JSONDecoder().decode(MenuAnalysis.self, from: Data(alt.utf8))
+        XCTAssertNil(antwort.userNote)
+        XCTAssertNil(antwort.noteCheck)
+        let lang = String(repeating: "Wir teilen gern Vorspeisen. ", count: 12) + "Meine Tochter hat eine Nussallergie"
+        XCTAssertGreaterThanOrEqual(lang.count, 350)
+        for notiz in ["Meine Tochter hat eine Nussallergie", lang] {
+            // Auch wenn der Dienst nur den Anfang gesehen hat und „harmlos“ meldet.
+            var beruhigt = antwort
+            beruhigt.userNote = String(notiz.prefix(300))
+            beruhigt.noteCheck = NoteCheck(health: "no")
+            for roh in [antwort, beruhigt] {
+                let analysis = roh.mitNotiz(notiz).respecting(leer)
+                XCTAssertEqual(analysis.top.map(\.dish), ["Tagesgericht"])
+                let person = leer.fuer(analysis)
+                pruefeVorsicht(person, Restriction.nuts.short)
+                XCTAssertTrue(person.fragtAmKnopf)
+                XCTAssertEqual(person.notizZuLang, notiz.count > 300)
+                let card = Visit(analysis: analysis.fuerVerlauf, goal: .balanced, photo: nil, askedAllergies: []).orderCard(for: analysis.top[0], profile: leer)
+                XCTAssertEqual(card.allergies, [.nuts])
+                XCTAssertGreaterThan(card.spoken.count, 1)
+            }
+        }
+        // Ohne Notiz vom iPhone gilt weiter, was der Dienst zurückgibt.
+        XCTAssertEqual(leer.fuer(menu(["Reis"], note: "Sesamallergie").mitNotiz(nil)).restrictions, [.sesame])
+        // Unverstandenes hinter Zeichen 300 beruhigt der Dienst nicht.
+        XCTAssertTrue(leer.fuer(menu(["Reis"], check: NoteCheck(health: "no")).mitNotiz(String(repeating: "Romantischer Jahrestag. ", count: 14))).mustAsk)
+    }
+
+    /// Gespeichert wird, was die Notiz ergeben hat; der Wortlaut nur, wenn er auf der Karte steht.
+    func testHistoryStoresOnlyWhatIsNeeded() {
+        let verstanden = menu(["Reis"], note: "Meine Tochter hat eine Nussallergie").fuerVerlauf
+        XCTAssertEqual(verstanden.userNote, "")
+        XCTAssertEqual(leer.fuer(verstanden).restrictions, [.nuts])
+        let offen = menu(["Reis"], note: "Reizdarm").fuerVerlauf
+        XCTAssertEqual(offen.userNote, "Reizdarm")
+        XCTAssertTrue(leer.fuer(offen).mustAsk)
+        let harmlos = menu(["Reis"], note: "Nur Vorspeisen").fuerVerlauf
+        XCTAssertEqual(harmlos.userNote, "")
+        XCTAssertFalse(leer.fuer(harmlos).mustAsk)
+        for eine in Restriction.allCases { XCTAssertEqual(Notiz.einschraenkung(eine.kennung), eine) }
+        XCTAssertEqual(leer.fuer(menu(["Reis"], note: "Kiwiallergie, meine Frau ist schwanger").fuerVerlauf).otherAllergies.map { $0.lowercased() }, ["kiwi"])
+        XCTAssertTrue(leer.fuer(menu(["Reis"], note: "Kiwiallergie, meine Frau ist schwanger").fuerVerlauf).schwanger)
+    }
+
+    /// „Reagiert auf“ ist ein Allergiewort.
+    func testReactionIsAnAllergyWord() {
+        let faelle: [(String, Restriction)] = [("Kind reagiert auf Ei", .egg), ("My son reacts to nuts", .nuts), ("Ma fille réagit aux noix", .nuts), ("Mi hijo reacciona al huevo", .egg),
+                                               ("Mio figlio reagisce alle noci", .nuts), ("O meu filho reage a nozes", .nuts), ("Mijn zoon reageert op melk", .lactose), ("Syn reaguje na mleko", .lactose),
+                                               ("Bekommt Ausschlag von Nüssen", .nuts)]
+        for (notiz, soll) in faelle {
+            for check in [nil, NoteCheck(health: "no")] {
+                let person = leer.fuer(menu(["Tagesgericht"], note: notiz, check: check))
+                XCTAssertEqual(person.restrictions, [soll], notiz)
+                pruefeVorsicht(person, soll.short)
+            }
+        }
+    }
+
+    /// Bekannte Zutat: beim Namen genannt, am Gerät gesucht und auf der Karte in der Sprache des Lokals. Alles andere steht als Wortlaut da.
+    func testKnownIngredientsAreTranslatedAndTheRestIsMarked() throws {
+        for (notiz, wort, italienisch, gericht) in [("Allergie gegen Kiwi", "Kiwi", "kiwi", "Crostata al kiwi"), ("Ich vertrage keinen Knoblauch", "Knoblauch", "aglio", "Spaghetti aglio e olio"), ("Erdbeerallergie", "Erdbeere", "fragola", "Coppa di fragole")] {
+            let analysis = menu([gericht, "Tagesgericht"], note: notiz)
+            let person = leer.fuer(analysis), eigenes = try XCTUnwrap(Zutat.zu(wort)).name(AppLanguageChoice.current)
+            XCTAssertEqual(person.otherAllergies, [eigenes], notiz)
+            pruefeVorsicht(person, eigenes)
+            XCTAssertEqual(analysis.respecting(leer).top.map(\.dish), ["Tagesgericht"], notiz)
+            let card = Visit(analysis: analysis, goal: .balanced, photo: nil, askedAllergies: []).orderCard(for: analysis.top[1], profile: leer)
+            XCTAssertTrue(try XCTUnwrap(card.fixedQuestion).contains(italienisch), card.fixedQuestion ?? "")
+            XCTAssertEqual(card.unuebersetzt, "")
+        }
+        let eigene = DinerProfile(goal: .balanced, restrictions: [], otherAllergies: ["Knoblauch", "Quitte"])
+        let analysis = menu(["Tagesgericht"], note: "Reizdarm")
+        let card = Visit(analysis: analysis, goal: .balanced, photo: nil, askedAllergies: []).orderCard(for: analysis.top[0], profile: eigene)
+        XCTAssertTrue(try XCTUnwrap(card.fixedQuestion).contains("aglio, Quitte"))
+        XCTAssertEqual(card.unuebersetzt, "Quitte")
+        let wortlaut = try XCTUnwrap(card.weitereFragen.last)
+        XCTAssertEqual(wortlaut.text, AppLanguageChoice.text("waiter.note", language: "it", "Reizdarm"))
+        XCTAssertEqual(wortlaut.own, T("waiter.note.own", "Reizdarm"))
+        for zutat in Zutat.alle {
+            XCTAssertEqual(zutat.namen.count, sprachen.count, zutat.namen[0])
+            for name in zutat.namen { XCTAssertEqual(Zutat.zu(name), zutat, name) }
+        }
+        // „Ohne Zwiebeln“ kann ein Wunsch sein, darum steht es im Wortlaut da und nicht als Allergie.
+        XCTAssertTrue(leer.fuer(menu(["Reis"], note: "ohne Zwiebeln")).otherAllergies.isEmpty)
+    }
+
+    /// Nennt die Karte das Gericht vegan, muss danach niemand fragen. Eine Allergie erledigt das nie.
+    func testCardsOwnWordCountsForDietOnly() throws {
+        let vegan = DinerProfile(goal: .balanced, restrictions: [.vegan]), vegetarisch = DinerProfile(goal: .balanced, restrictions: [.vegetarian])
+        let analysis = menu(["Vegane Gemüsebowl", "Vegetarische Lasagne", "Tagesgericht", "Bowl, auf Wunsch vegan", "Nicht vegane Bowl"])
+        func offen(_ profil: DinerProfile, _ stelle: Int) -> Bool { analysis.person(profil, fuer: analysis.top[stelle]).mustAsk }
+        XCTAssertEqual((0..<5).map { offen(vegan, $0) }, [false, true, true, true, true])
+        XCTAssertEqual((0..<5).map { offen(vegetarisch, $0) }, [false, false, true, true, true])
+        let text = analysis.top[0].shortReason(analysis.person(vegan, fuer: analysis.top[0]))
+        XCTAssertTrue(text.contains(T("result.card.says", Restriction.vegan.short)), text)
+        XCTAssertFalse(text.contains(T("result.askfirst")), text)
+        let warnung = try XCTUnwrap(analysis.warnung(vegan))
+        XCTAssertFalse(warnung.contains(T("result.unclear", vegan.allergyText)), warnung)
+        XCTAssertNil(Visit(analysis: analysis, goal: .balanced, photo: nil, askedAllergies: []).orderCard(for: analysis.top[0], profile: vegan).dietQuestion)
+        for allergie in Restriction.allCases where allergie.isAllergy {
+            let person = analysis.person(DinerProfile(goal: .balanced, restrictions: [.vegan, allergie]), fuer: analysis.top[0])
+            XCTAssertEqual(person.restrictions, [allergie])
+            XCTAssertTrue(person.mustAsk)
+            XCTAssertTrue(person.fragtAmKnopf)
+        }
+        XCTAssertTrue(try XCTUnwrap(analysis.warnung(DinerProfile(goal: .balanced, restrictions: [.vegan, .nuts]))).contains(T("result.unclear", Restriction.nuts.short)))
+        // Ernährung allein steht nur einmal da, nicht noch einmal über dem Knopf.
+        XCTAssertFalse(vegan.fragtAmKnopf)
+        XCTAssertFalse(DinerProfile(goal: .balanced, restrictions: [.pork]).fragtAmKnopf)
+        XCTAssertTrue(DinerProfile(goal: .balanced, restrictions: [], otherAllergies: ["Quitte"]).fragtAmKnopf)
     }
 
     // MARK: M1, Meldung und Rückfrage des KI-Dienstes
@@ -197,8 +314,9 @@ final class NotizTests: XCTestCase {
             XCTAssertTrue(frage.contains(worte[sprache]!), sprache + ": " + frage)
         }
         XCTAssertEqual(DinerProfile(goal: .balanced, restrictions: [.pork, .vegetarian]).diet, .vegetarian)
-        for gericht in ["Cassoulet", "Fabada asturiana", "Cochinillo asado", "Pepperoni Pizza", "Grünkohl mit Pinkel", "Gyoza"] {
+        for gericht in ["Cassoulet", "Fabada asturiana", "Cochinillo asado", "Pepperoni Pizza", "Grünkohl mit Pinkel", "Gyoza", "Erbsensuppe", "Erwtensoep", "Grochówka"] {
             XCTAssertTrue(menu([gericht]).respecting(DinerProfile(goal: .balanced, restrictions: [.pork])).top.isEmpty, gericht)
         }
+        XCTAssertFalse(menu(["Vegetarische Erbsensuppe"]).respecting(DinerProfile(goal: .balanced, restrictions: [.pork])).top.isEmpty)
     }
 }

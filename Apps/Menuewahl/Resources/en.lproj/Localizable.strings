@@ -334,7 +334,7 @@
 "language.footer" = "Applies right away throughout the app. Windows from the iPhone itself, such as the photo picker, follow the next time you open the app.";
 "profile.other.title" = "Another allergy";
 "profile.other.placeholder" = "e.g. kiwi, corn, garlic";
-"profile.other.footer" = "Separate with commas. The sentence for the staff always asks about it. Your entries are not translated.";
+"profile.other.footer" = "Separate with commas. The sentence for the staff always asks about it. Common ingredients appear in the restaurant’s language, everything else as you type it.";
 "visit.other" = "Had something else";
 "visit.other.placeholder" = "Name of the dish";
 "visit.undo" = "Undo choice";
@@ -346,11 +346,15 @@
 "ask.allergies" = "allergies";
 "result.pork.hint" = "Bacon, lard and gelatine are often not on the menu. Please ask.";
 "result.pregnancy.hint" = "Raw fish, raw meat, raw milk, raw eggs and alcohol are often not on the menu. Please ask.";
-"result.note.hint" = "Your note was not clearly understood. It appears word for word on the order card.";
+"result.note.hint" = "Your note was not clearly understood. It appears word for word on the order card, not translated.";
 "avoid.pregnancy" = "Often raw or with alcohol, please ask first during pregnancy";
 "waiter.diet.pork" = "I do not eat pork. Does this dish contain pork, bacon, lard or gelatine?";
 "waiter.pregnancy" = "Someone at our table is pregnant. Does this dish contain raw fish, raw meat, raw milk, raw eggs or alcohol?";
-"waiter.note" = "Please note: “%@”. Does this dish fit?";
+"waiter.note" = "Guest’s note, word for word: “%@”. Does this dish fit?";
 "note.only" = "From your note, for this visit only: %@";
 "note.adopt" = "Add to profile";
 "note.adopted" = "Now in your profile";
+"result.card.says" = "%@ according to the menu";
+"result.diet.open" = "%@: please ask where the menu does not say so";
+"result.note.long" = "Your note is long: the AI service reads only the first %d characters, the rest is checked on your iPhone only.";
+"waiter.note.own" = "Your note appears word for word on the card, not translated. Please explain it yourself: “%@”";

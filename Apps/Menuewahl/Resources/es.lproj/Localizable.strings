@@ -334,7 +334,7 @@
 "language.footer" = "Se aplica al instante en toda la app. Las ventanas del iPhone, como el selector de fotos, cambian la próxima vez que abras la app.";
 "profile.other.title" = "Otra alergia";
 "profile.other.placeholder" = "p. ej. kiwi, maíz, ajo";
-"profile.other.footer" = "Separa con comas. La frase para el personal siempre pregunta por ello. Tus entradas no se traducen.";
+"profile.other.footer" = "Separa con comas. La frase para el personal siempre pregunta por ello. Los ingredientes habituales aparecen en el idioma del local; lo demás, tal como lo escribes.";
 "visit.other" = "Comí otra cosa";
 "visit.other.placeholder" = "Nombre del plato";
 "visit.undo" = "Deshacer elección";
@@ -346,11 +346,15 @@
 "ask.allergies" = "alergias";
 "result.pork.hint" = "El tocino, la manteca y la gelatina no suelen aparecer en la carta. Pregunta, por favor.";
 "result.pregnancy.hint" = "El pescado crudo, la carne cruda, la leche cruda, los huevos crudos y el alcohol no suelen aparecer en la carta. Pregunta, por favor.";
-"result.note.hint" = "Tu nota no se ha entendido con seguridad. Aparece tal cual en la tarjeta de pedido.";
+"result.note.hint" = "Tu nota no se ha entendido con seguridad. Aparece tal cual en la tarjeta de pedido, sin traducir.";
 "avoid.pregnancy" = "Suele estar crudo o llevar alcohol; en el embarazo, pregunta antes";
 "waiter.diet.pork" = "No como cerdo. ¿Este plato lleva cerdo, tocino, manteca o gelatina?";
 "waiter.pregnancy" = "En nuestra mesa hay una persona embarazada. ¿Este plato lleva pescado crudo, carne cruda, leche cruda, huevo crudo o alcohol?";
-"waiter.note" = "Tenga en cuenta: «%@». ¿Este plato es adecuado?";
+"waiter.note" = "Nota del cliente, tal cual: «%@». ¿Este plato es adecuado?";
 "note.only" = "De tu nota, solo para esta visita: %@";
 "note.adopt" = "Añadir al perfil";
 "note.adopted" = "Ya está en tu perfil";
+"result.card.says" = "%@ según la carta";
+"result.diet.open" = "%@: pregunta cuando la carta no lo indique";
+"result.note.long" = "Tu nota es larga: el servicio de IA solo lee los primeros %d caracteres; el resto se comprueba solo en tu iPhone.";
+"waiter.note.own" = "Tu nota aparece tal cual en la tarjeta, sin traducir. Explícala tú: «%@»";

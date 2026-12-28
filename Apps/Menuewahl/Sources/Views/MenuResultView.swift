@@ -118,10 +118,14 @@ struct MenuResultView: View {
                 Group {
                     printedLine(selected)
                     // Schutzregel im Leitbild: Allergien stehen über allen Gerichten, im selben Satz wie das Lob, und noch einmal über dem Knopf.
-                    if !profile.mustAsk {
+                    let person = analysis.person(profile, fuer: selected)
+                    if !person.mustAsk {
                         praise(selected)
                     } else {
-                        Warnzeile(text: selected.verdict(asking: profile.zuFragen, and: profile.weiteresZuFragen))
+                        Warnzeile(text: selected.verdict(asking: person.zuFragen, and: person.weiteresZuFragen))
+                    }
+                    if let angabe = person.lautKarte {
+                        Text(T("result.card.says", angabe.short).uppercasedFirst).font(.subheadline).foregroundStyle(Farbe.neben)
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -190,10 +194,13 @@ struct MenuResultView: View {
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityHidden(true)
             }
+            let person = analysis.person(profile, fuer: dish)
             if !dish.watchOut.isEmpty {
-                Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", ")))
+                let oftDrin = T("dish.watch", dish.watchOut.joined(separator: ", "))
+                // Steht oben schon eine Warnung, kommt hier keine zweite dazu.
+                if person.mustAsk { Text(oftDrin).font(.body).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true) } else { Warnzeile(text: oftDrin) }
             }
-            Nachfragehinweise(analysis: analysis, dish: dish, profile: profile)
+            Nachfragehinweise(analysis: analysis, dish: dish, profile: person)
             ausDerNotiz
         }
         .padding(.horizontal, rand)
@@ -269,7 +276,7 @@ struct MenuResultView: View {
                     Speisezeile(name: dish.buttonName ?? dish.dish, wert: MenuInsights.priceText(dish.price, currency: analysis.currency))
                     Group {
                         if dish.showsOriginal { Text(dish.originalName) }
-                        Text(dish.shortReason(asking: profile.mustAsk))
+                        Text(dish.shortReason(analysis.person(profile, fuer: dish)))
                     }
                     .font(.subheadline)
                     .foregroundStyle(Farbe.neben)
@@ -298,10 +305,10 @@ struct MenuResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Die Nachfrage zur Allergie steht fest über dem Knopf, auch wenn man rollt.
+    /// Die Nachfrage zur Allergie (nicht zur Ernährung) steht fest über dem Knopf, auch wenn man rollt.
     private var orderBar: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if profile.mustAsk {
+            if profile.fragtAmKnopf {
                 Warnzeile(text: T("result.ask", profile.allergyText))
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
@@ -377,7 +384,7 @@ struct MenuResultView: View {
 
     private func saveVisit() {
         guard visit == nil, analysis.isUsable else { return }
-        let new = Visit(analysis: analysis, goal: profile.goal, photo: ImagePrep.thumbnailJPEG(images[0]), askedAllergies: askedAllergies,
+        let new = Visit(analysis: analysis.fuerVerlauf, goal: profile.goal, photo: ImagePrep.thumbnailJPEG(images[0]), askedAllergies: askedAllergies,
                         morePhotos: images.dropFirst().compactMap { ImagePrep.thumbnailJPEG($0) })
         // Dieselbe Karte noch einmal fotografiert: kein doppelter Besuch, eigener Name und Wahl bleiben.
         if let replaces {

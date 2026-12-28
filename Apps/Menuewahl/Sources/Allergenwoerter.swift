@@ -188,7 +188,8 @@ struct Allergenwoerter {
             gerichte: """
             salami, salame, salsicc, chorizo, chourico, linguica, morcill, morcela, mortadella, saucisson, saucisse, kielbas, kabanos, wurst, sausage, =worst, rookworst, schabow, spareribs, spare ribs, char siu, tonkatsu,
             carbonara, amatriciana, saltimbocca, cordon bleu, croque, quiche lorraine, leberkas, fleischkas, feijoada, francesinha, porchetta, cotechino, zampone, frikandel, flammkuchen, tarte flambee, cochinita, al pastor, carnitas,
-            rillettes, andouill, boudin, bigos, cobb salad, zurek, migas extrem, chucrut, choucroute, cassoulet, fabada, cochinillo, pepperoni, pinkel, gyoza, stegt flaesk, stamppot met spek
+            rillettes, andouill, boudin, bigos, cobb salad, zurek, migas extrem, chucrut, choucroute, cassoulet, fabada, cochinillo, pepperoni, pinkel, gyoza, stegt flaesk, stamppot met spek, erbsensupp,
+            erbseneintopf, linseneintopf, erwtensoep, snert, grochowk
             """,
             nicht: """
             rinderschinken, putenschinken, turkey ham, turkey bacon, beef bacon, putenspeck, jambon de dinde, rindswurst, rinderwurst, kalbswurst, geflugelwurst, putenwurst, lammwurst, beef sausage, chicken sausage, lamb sausage,

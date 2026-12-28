@@ -8,8 +8,8 @@ struct GerichtZeile: View {
     let selected: Bool
     /// Widerspruch zu den heutigen Angaben (Allergie nach dem Besuch eingestellt); `nil` = nichts gefunden.
     var einwand: String?
-    /// Etwas ist zu fragen: Dann steht „Passt“ nie allein.
-    let fragen: Bool
+    /// Angaben für dieses Gericht. Ist etwas zu fragen, steht „Passt“ nie allein.
+    let person: DinerProfile
     let onSelect: () -> Void
 
     @State private var showsMore = false
@@ -43,7 +43,7 @@ struct GerichtZeile: View {
     private var short: some View {
         VStack(alignment: .leading, spacing: 1) {
             if dish.showsOriginal { Text(dish.originalName) }
-            Text(dish.shortReason(asking: fragen))
+            Text(dish.shortReason(person))
         }
         .font(.subheadline)
         .foregroundStyle(Farbe.neben)
@@ -51,8 +51,8 @@ struct GerichtZeile: View {
     }
 
     private var firstLine: String {
-        guard let tip = dish.orderTips.first else { return dish.summary(asking: fragen) }
-        return dish.summary(asking: fragen) + " " + T("dish.tip", tip.trimmingCharacters(in: CharacterSet(charactersIn: ". ")))
+        guard let tip = dish.orderTips.first else { return dish.summary(asking: person.mustAsk) }
+        return dish.summary(asking: person.mustAsk) + " " + T("dish.tip", tip.trimmingCharacters(in: CharacterSet(charactersIn: ". ")))
     }
 
     private var details: some View {
@@ -115,7 +115,7 @@ struct GerichtDetails: View {
     }
 }
 
-/// Was außerdem offen ist: Kürzel ohne Legende, Zutaten, die selten auf der Karte stehen, und eine Notiz, die die App nicht ganz versteht.
+/// Ruhiger Hinweis unter der einen Warnung, ohne eigenes Warnzeichen. Was außerdem offen ist: Kürzel ohne Legende, Zutaten, die selten auf der Karte stehen, und eine Notiz, die die App nicht ganz versteht.
 struct Nachfragehinweise: View {
     let analysis: MenuAnalysis
     /// `nil` = Hinweis zur ganzen Karte.
@@ -123,17 +123,26 @@ struct Nachfragehinweise: View {
     let profile: DinerProfile
 
     private var kuerzel: String? {
-        guard profile.mustAsk else { return nil }
+        guard profile.fragtAmKnopf else { return nil }
         guard let dish else { return analysis.hasUnexplainedCodes ? T("result.codes.some") : nil }
         let offen = analysis.unexplainedCodes(dish)
         return offen.isEmpty ? nil : T("result.codes.unknown", offen.joined(separator: ", "))
     }
 
+    private var saetze: [String] {
+        [
+            kuerzel.map { $0.hasSuffix(".") ? $0 : $0 + "." },
+            profile.diet.map { T($0 == .pork ? "result.pork.hint" : "result.diet.hint") },
+            profile.schwanger ? T("result.pregnancy.hint") : nil,
+            profile.notiz.isEmpty ? nil : T("result.note.hint"),
+            profile.notizZuLang ? T("result.note.long", Notiz.dienstLiest) : nil
+        ].compactMap { $0 }
+    }
+
     var body: some View {
-        if let kuerzel { Warnzeile(text: kuerzel) }
-        if let diet = profile.diet { Warnzeile(text: T(diet == .pork ? "result.pork.hint" : "result.diet.hint")) }
-        if profile.schwanger { Warnzeile(text: T("result.pregnancy.hint")) }
-        if !profile.notiz.isEmpty { Warnzeile(text: T("result.note.hint")) }
+        if !saetze.isEmpty {
+            Text(saetze.joined(separator: " ")).font(.subheadline).foregroundStyle(Farbe.neben).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
@@ -145,13 +154,11 @@ struct GerichteListe: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if profile.mustAsk {
-                Warnzeile(text: T("result.unclear", profile.allergyText)).padding(.bottom, 6)
-            }
+            if let warnung = analysis.warnung(profile) { Warnzeile(text: warnung).padding(.bottom, 6) }
             Nachfragehinweise(analysis: analysis, dish: nil, profile: profile)
             ForEach(analysis.top) { dish in
                 GerichtZeile(dish: dish, currency: analysis.currency, selected: dish.rank == selectedRank,
-                             einwand: analysis.objection(to: dish, profile: profile), fragen: profile.mustAsk) {
+                             einwand: analysis.objection(to: dish, profile: profile), person: analysis.person(profile, fuer: dish)) {
                     guard dish.rank != selectedRank else { return }
                     Haptics.tick()
                     withAnimation(.easeInOut(duration: 0.25)) { selectedRank = dish.rank }
@@ -215,9 +222,9 @@ struct AllDishesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 // Dieselbe Warnung wie im Ergebnis, über allen Gerichten.
-                if profile.mustAsk {
+                if let warnung = analysis.warnung(profile) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Warnzeile(text: T("result.unclear", profile.allergyText))
+                        Warnzeile(text: warnung)
                         Nachfragehinweise(analysis: analysis, dish: nil, profile: profile)
                     }
                 }

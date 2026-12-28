@@ -27,15 +27,16 @@ light
 # Notiz an der Kamera (Allergie, nicht verstanden, Schwangerschaft) und „kein Schwein“.
 14-notiz-allergie -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotProfile none -shotNote Nussallergie
 14b-notiz-allergie-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -shotProfile none -shotNote Nussallergie
-14c-notiz-unklar -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotProfile none -shotNote Histamin
-14d-notiz-unklar-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -shotProfile none -shotNote Histamin
+14c-notiz-unklar -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotProfile none -shotNote Reizdarm
+14d-notiz-unklar-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -shotProfile none -shotNote Reizdarm
+14f-notiz-kiwi-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -shotProfile none -shotNote Kiwiallergie
 14e-notiz-schwanger -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotProfile none -shotNote schwanger
 15-kein-schwein -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotProfile pork
 15b-kein-schwein-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -shotProfile pork
 15c-kein-schwein-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -shotProfile pork
 # Größte Schrift, die iOS anbietet.
-g14-notiz-unklar-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotProfile none -shotNote Histamin -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g14b-notiz-bestellen-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -shotProfile none -shotNote Histamin -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g14-notiz-unklar-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotProfile none -shotNote Reizdarm -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g14b-notiz-bestellen-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -shotProfile none -shotNote Reizdarm -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-am-tisch-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07b-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g1-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

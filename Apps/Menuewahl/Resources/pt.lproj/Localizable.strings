@@ -334,7 +334,7 @@
 "language.footer" = "Aplica-se de imediato em toda a app. As janelas do iPhone, como a escolha de fotos, mudam na próxima abertura.";
 "profile.other.title" = "Outra alergia";
 "profile.other.placeholder" = "p. ex. kiwi, milho, alho";
-"profile.other.footer" = "Separa com vírgulas. A frase para o pessoal pergunta sempre por isso. O que escreves não é traduzido.";
+"profile.other.footer" = "Separa com vírgulas. A frase para o pessoal pergunta sempre por isso. Os ingredientes comuns aparecem na língua do restaurante; o resto, como o escreves.";
 "visit.other" = "Comi outra coisa";
 "visit.other.placeholder" = "Nome do prato";
 "visit.undo" = "Anular escolha";
@@ -346,11 +346,15 @@
 "ask.allergies" = "alergias";
 "result.pork.hint" = "O toucinho, a banha e a gelatina muitas vezes não estão na ementa. Pergunta, por favor.";
 "result.pregnancy.hint" = "O peixe cru, a carne crua, o leite cru, os ovos crus e o álcool muitas vezes não estão na ementa. Pergunta, por favor.";
-"result.note.hint" = "A tua nota não foi entendida com certeza. Aparece palavra por palavra no cartão de pedido.";
+"result.note.hint" = "A tua nota não foi entendida com certeza. Aparece palavra por palavra no cartão de pedido, sem tradução.";
 "avoid.pregnancy" = "Muitas vezes cru ou com álcool; na gravidez, pergunta antes";
 "waiter.diet.pork" = "Não como porco. Este prato tem porco, toucinho, banha ou gelatina?";
 "waiter.pregnancy" = "Na nossa mesa há uma pessoa grávida. Este prato tem peixe cru, carne crua, leite cru, ovos crus ou álcool?";
-"waiter.note" = "Por favor, tenha em conta: «%@». Este prato é adequado?";
+"waiter.note" = "Nota do cliente, palavra por palavra: «%@». Este prato é adequado?";
 "note.only" = "Da tua nota, só para esta visita: %@";
 "note.adopt" = "Adicionar ao perfil";
 "note.adopted" = "Já está no teu perfil";
+"result.card.says" = "%@ segundo a ementa";
+"result.diet.open" = "%@: pergunta quando a ementa não o indicar";
+"result.note.long" = "A tua nota é longa: o serviço de IA só lê os primeiros %d caracteres; o resto é verificado apenas no teu iPhone.";
+"waiter.note.own" = "A tua nota está no cartão palavra por palavra, sem tradução. Explica-a tu: «%@»";

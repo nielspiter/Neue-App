@@ -334,7 +334,7 @@
 "language.footer" = "Geldt meteen in de hele app. Vensters van de iPhone zelf, zoals de fotokiezer, volgen de volgende keer dat je de app opent.";
 "profile.other.title" = "Andere allergie";
 "profile.other.placeholder" = "bijv. kiwi, mais, knoflook";
-"profile.other.footer" = "Scheid met komma’s. De zin voor het personeel vraagt er altijd naar. Wat je typt, wordt niet vertaald.";
+"profile.other.footer" = "Scheid met komma’s. De zin voor het personeel vraagt er altijd naar. Bekende ingrediënten staan er in de taal van het restaurant, al het andere zoals jij het schrijft.";
 "visit.other" = "Iets anders gegeten";
 "visit.other.placeholder" = "Naam van het gerecht";
 "visit.undo" = "Keuze ongedaan maken";
@@ -346,11 +346,15 @@
 "ask.allergies" = "allergieën";
 "result.pork.hint" = "Spek, reuzel en gelatine staan vaak niet op de kaart. Vraag het even na.";
 "result.pregnancy.hint" = "Rauwe vis, rauw vlees, rauwe melk, rauwe eieren en alcohol staan vaak niet op de kaart. Vraag het even na.";
-"result.note.hint" = "Je notitie is niet met zekerheid begrepen. Ze staat woord voor woord op de bestelkaart.";
+"result.note.hint" = "Je notitie is niet met zekerheid begrepen. Ze staat woord voor woord op de bestelkaart, niet vertaald.";
 "avoid.pregnancy" = "Vaak rauw of met alcohol, vraag het bij zwangerschap eerst";
 "waiter.diet.pork" = "Ik eet geen varkensvlees. Zit er varkensvlees, spek, reuzel of gelatine in dit gerecht?";
 "waiter.pregnancy" = "Aan onze tafel is iemand zwanger. Zit er rauwe vis, rauw vlees, rauwe melk, rauw ei of alcohol in dit gerecht?";
-"waiter.note" = "Let op: “%@”. Past dit gerecht daarbij?";
+"waiter.note" = "Notitie van de gast, woord voor woord: “%@”. Past dit gerecht daarbij?";
 "note.only" = "Uit je notitie, alleen voor dit bezoek: %@";
 "note.adopt" = "Aan profiel toevoegen";
 "note.adopted" = "Staat nu in je profiel";
+"result.card.says" = "%@ volgens de kaart";
+"result.diet.open" = "%@: vraag het als het niet op de kaart staat";
+"result.note.long" = "Je notitie is lang: de AI-dienst leest alleen de eerste %d tekens, de rest wordt alleen op je iPhone gecontroleerd.";
+"waiter.note.own" = "Je notitie staat woord voor woord op de kaart, niet vertaald. Leg ze zelf uit: “%@”";

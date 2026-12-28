@@ -71,7 +71,7 @@ struct RootView: View {
         ) { scan in
             MenuResultView(
                 images: ScreenshotSupport.sampleMenu.map { [$0] } ?? scan.images,
-                analysis: ScreenshotSupport.mitNotiz(scan.output.cleaned).respecting(DinerProfile(answers: OnboardingStore.load())), isDemo: scan.isDemo, replaces: ersetzt,
+                analysis: ScreenshotSupport.mitNotiz(scan.output.cleaned.mitNotiz(scan.userDescription)).respecting(DinerProfile(answers: OnboardingStore.load())), isDemo: scan.isDemo, replaces: ersetzt,
                 onRetake: { visit in
                     zaehler.neuesFoto(gezaehlt: visit != nil)
                     if let visit { ersetzt = visit }

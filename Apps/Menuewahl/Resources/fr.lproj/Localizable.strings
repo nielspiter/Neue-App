@@ -334,7 +334,7 @@
 "language.footer" = "S’applique tout de suite dans toute l’app. Les fenêtres de l’iPhone, comme le choix de photos, suivent à la prochaine ouverture.";
 "profile.other.title" = "Autre allergie";
 "profile.other.placeholder" = "par ex. kiwi, maïs, ail";
-"profile.other.footer" = "Sépare par des virgules. La phrase pour le personnel pose toujours la question. Tes entrées ne sont pas traduites.";
+"profile.other.footer" = "Sépare par des virgules. La phrase pour le personnel pose toujours la question. Les ingrédients courants y figurent dans la langue du restaurant, le reste comme tu l’écris.";
 "visit.other" = "Mangé autre chose";
 "visit.other.placeholder" = "Nom du plat";
 "visit.undo" = "Annuler le choix";
@@ -346,11 +346,15 @@
 "ask.allergies" = "allergies";
 "result.pork.hint" = "Le lard, le saindoux et la gélatine ne figurent souvent pas sur la carte. Demande.";
 "result.pregnancy.hint" = "Le poisson cru, la viande crue, le lait cru, les œufs crus et l’alcool ne figurent souvent pas sur la carte. Demande.";
-"result.note.hint" = "Ta note n’a pas été comprise avec certitude. Elle figure mot pour mot sur la carte de commande.";
+"result.note.hint" = "Ta note n’a pas été comprise avec certitude. Elle figure mot pour mot sur la carte de commande, sans traduction.";
 "avoid.pregnancy" = "Souvent cru ou avec de l’alcool : en cas de grossesse, demande d’abord";
 "waiter.diet.pork" = "Je ne mange pas de porc. Ce plat contient-il du porc, du lard, du saindoux ou de la gélatine ?";
 "waiter.pregnancy" = "Une personne à notre table est enceinte. Ce plat contient-il du poisson cru, de la viande crue, du lait cru, des œufs crus ou de l’alcool ?";
-"waiter.note" = "À noter : « %@ ». Ce plat convient-il ?";
+"waiter.note" = "Note du client, mot pour mot : « %@ ». Ce plat convient-il ?";
 "note.only" = "De ta note, pour cette visite seulement : %@";
 "note.adopt" = "Ajouter au profil";
 "note.adopted" = "C’est dans ton profil";
+"result.card.says" = "%@ selon la carte";
+"result.diet.open" = "%@ : demande quand la carte ne le précise pas";
+"result.note.long" = "Ta note est longue : le service d’IA ne lit que les %d premiers caractères, le reste n’est vérifié que sur ton iPhone.";
+"waiter.note.own" = "Ta note figure mot pour mot sur la carte, sans traduction. Explique-la toi-même : « %@ »";

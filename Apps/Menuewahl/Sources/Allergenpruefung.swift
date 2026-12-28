@@ -37,8 +37,8 @@ enum Allergenpruefung {
     /// - Parameter name: Gerichtsname; nur dort zählt „vegan“ oder „vegetarisch“ als Angabe zum ganzen Gericht.
     static func suchtext(name: [String], beschreibung: [String] = []) -> [Suchtext] {
         let namen = name.filter { !$0.isEmpty }
-        let vegan = namen.contains { angabe($0, ["vegan", "wegansk", "vegetalien"]) }
-        let vegetarisch = vegan || namen.contains { angabe($0, ["vegetaris", "vegetaria", "vegetarien", "wegetaria", "veggie", "fleischlos", "meatless"]) }
+        let vegan = namen.contains { angabe($0, veganWoerter) }
+        let vegetarisch = vegan || namen.contains { angabe($0, vegetarischWoerter) }
         return (namen + beschreibung.filter { !$0.isEmpty }).map { text in
             var liste = woerter(text)
             var ergebnis = Suchtext(text: "", vegetarisch: vegetarisch, vegan: vegan)
@@ -139,6 +139,28 @@ enum Allergenpruefung {
             return muster.offen.contains { enthaelt(bytes, $0) } || (!nurOffen && muster.gerichte.contains { enthaelt(bytes, $0) })
         }
     }
+
+    /// Steht eines der Suchwörter (Schreibweise wie in `Allergenwoerter`) in den Texten?
+    static func steht(_ suche: String, nicht: String = "", in texte: [Suchtext]) -> Bool {
+        let gesucht = teile(suche).map(form), ausnahmen = teile(nicht)
+        return texte.contains { eintrag in
+            var text = eintrag.text
+            for wort in ausnahmen { text = text.replacingOccurrences(of: wort, with: "#") }
+            let bytes = Array(text.utf8)
+            return gesucht.contains { enthaelt(bytes, $0) }
+        }
+    }
+
+    /// Nennt die Karte das Gericht selbst „vegan“ oder „vegetarisch“? Nur im Namen oder über ein erklärtes Kürzel, nie „auf Wunsch“ und nie „nicht vegan“.
+    static func ernaehrung(name: String, kuerzel: [String], legende: [Kuerzel]) -> Restriction? {
+        let texte = [name] + einzeln(kuerzel, legende: legende).compactMap { bedeutung($0, legende: legende) }
+        let gueltig = texte.filter { Set(woerter($0)).isDisjoint(with: ["nicht", "kein", "keine", "not", "non", "no", "pas", "niet", "geen", "nie", "nao", "fast", "almost"]) }
+        if gueltig.contains(where: { angabe($0, veganWoerter) }) { return .vegan }
+        return gueltig.contains(where: { angabe($0, vegetarischWoerter) }) ? .vegetarian : nil
+    }
+
+    private static let veganWoerter = ["vegan", "wegansk", "vegetalien"]
+    private static let vegetarischWoerter = ["vegetaris", "vegetaria", "vegetarien", "wegetaria", "veggie", "fleischlos", "meatless"]
 
     /// Erste Einschränkung, der die Texte oder die erklärten Kürzel widersprechen; `nil` = nichts gefunden (nicht: verträglich).
     static func widerspruch(_ einschraenkungen: [Restriction], name: [String], beschreibung: [String] = [], kuerzel: Set<String> = []) -> Restriction? {

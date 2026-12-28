@@ -334,7 +334,7 @@
 "language.footer" = "Działa od razu w całej aplikacji. Okna samego iPhone’a, na przykład wybór zdjęć, zmienią się przy następnym otwarciu.";
 "profile.other.title" = "Inna alergia";
 "profile.other.placeholder" = "np. kiwi, kukurydza, czosnek";
-"profile.other.footer" = "Oddziel przecinkami. Zdanie dla obsługi zawsze o to pyta. Twoje wpisy nie są tłumaczone.";
+"profile.other.footer" = "Oddziel przecinkami. Zdanie dla obsługi zawsze o to pyta. Popularne składniki są tam w języku lokalu, pozostałe tak, jak je wpiszesz.";
 "visit.other" = "Zjedzone coś innego";
 "visit.other.placeholder" = "Nazwa dania";
 "visit.undo" = "Cofnij wybór";
@@ -346,11 +346,15 @@
 "ask.allergies" = "alergie";
 "result.pork.hint" = "Boczku, smalcu i żelatyny często nie ma w menu. Zapytaj.";
 "result.pregnancy.hint" = "Surowej ryby, surowego mięsa, surowego mleka, surowych jaj i alkoholu często nie ma w menu. Zapytaj.";
-"result.note.hint" = "Notatka nie została na pewno zrozumiana. Jest słowo w słowo na karcie zamówienia.";
+"result.note.hint" = "Notatka nie została na pewno zrozumiana. Jest słowo w słowo na karcie zamówienia, bez tłumaczenia.";
 "avoid.pregnancy" = "Często surowe lub z alkoholem, w ciąży najpierw zapytaj";
 "waiter.diet.pork" = "Nie jem wieprzowiny. Czy to danie zawiera wieprzowinę, boczek, smalec albo żelatynę?";
 "waiter.pregnancy" = "Przy naszym stole jest osoba w ciąży. Czy to danie zawiera surową rybę, surowe mięso, surowe mleko, surowe jajka albo alkohol?";
-"waiter.note" = "Proszę uwzględnić: „%@”. Czy to danie jest odpowiednie?";
+"waiter.note" = "Notatka gościa, słowo w słowo: „%@”. Czy to danie jest odpowiednie?";
 "note.only" = "Z twojej notatki, tylko na tę wizytę: %@";
 "note.adopt" = "Dodaj do profilu";
 "note.adopted" = "Jest już w twoim profilu";
+"result.card.says" = "%@ według menu";
+"result.diet.open" = "%@: zapytaj, jeśli menu tego nie podaje";
+"result.note.long" = "Twoja notatka jest długa: usługa AI czyta tylko pierwsze %d znaków, resztę sprawdza tylko iPhone.";
+"waiter.note.own" = "Twoja notatka jest na karcie słowo w słowo, bez tłumaczenia. Wyjaśnij ją: „%@”";

@@ -172,8 +172,8 @@ struct WaiterCardView: View {
                 Text(own).font(.body)
             }
             ForEach(card.weitereFragen.compactMap(\.own), id: \.self) { Text($0).font(.body) }
-            // Ohne festen Satz in der Sprache der Karte bleibt alles Übrige unübersetzt; eigene Einträge übersetzt die App nie.
-            let offen = Restriction.list(card.fixedQuestion == nil ? card.uncovered : [], and: card.otherAllergies)
+            // Ohne festen Satz in der Sprache der Karte bleibt alles Übrige unübersetzt; eigene Einträge nur, wenn die App die Zutat kennt.
+            let offen = card.unuebersetzt
             if !offen.isEmpty {
                 Label(T("waiter.uncovered", offen), systemImage: "exclamationmark.triangle")
                     .font(.body.weight(.semibold))

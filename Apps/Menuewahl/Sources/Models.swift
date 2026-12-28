@@ -127,7 +127,7 @@ struct MenuAnalysis: Codable, Equatable {
     }
 
     /// Dieselbe Zeile aus der Liste aller Gerichte; dort stehen oft Beschreibung und Kürzel, die beim Vorschlag fehlen.
-    private func listEntry(for dish: TopDish) -> DishFit? {
+    func listEntry(for dish: TopDish) -> DishFit? {
         let names = Set([dish.originalName, dish.dish].map { $0.lowercased() }.filter { !$0.isEmpty })
         return dishFits.first { names.contains($0.name.lowercased()) }
     }
@@ -170,7 +170,8 @@ struct MenuAnalysis: Codable, Equatable {
             return restriction.usuallyContained
         }
         if profile.schwanger, Allergenpruefung.trifft("raw", in: Allergenpruefung.suchtext(name: names, beschreibung: description)) { return T("avoid.pregnancy") }
-        let typed = Dislikes.found(profile.otherAllergies, in: names + description)
+        let texte = Allergenpruefung.suchtext(name: names, beschreibung: description)
+        let typed = profile.otherAllergies.filter { !Dislikes.found([$0], in: names + description).isEmpty || Zutat.zu($0)?.steckt(in: texte) == true }
         return typed.isEmpty ? nil : T("avoid.usual", typed.joined(separator: ", "))
     }
 
@@ -494,6 +495,12 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         return MenuInsights.fitWord(fitScore) + ": " + teile.joined(separator: ", ")
     }
 
+    /// Was in der Zeile steht: „Passt super, erst fragen“ oder „Passt super, laut Karte vegan“.
+    func shortReason(_ person: DinerProfile) -> String {
+        if !person.mustAsk, let angabe = person.lautKarte { return MenuInsights.fitWord(fitScore) + ", " + T("result.card.says", angabe.short) }
+        return shortReason(asking: person.mustAsk)
+    }
+
     /// Kurzer Grund für die Zeilen unter dem Teller: „Passt super, viel Eiweiß“. Ohne viel Eiweiß zählt, wie schwer es ist.
     /// Muss gefragt werden, steht das statt der Eigenschaft: „Passt super, erst fragen“.
     var shortReason: String { shortReason(asking: false) }
@@ -589,6 +596,9 @@ enum Restriction: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Kennung für die Meldung zur Notiz (`needs`).
+    var kennung: String { self == .vegetarian || self == .vegan ? rawValue : forbiddenContents[0] }
+
     var title: String { T("restriction.\(rawValue)") }
     /// Kurzes Wort für Sätze: „Nüsse“, „Gluten“; bei Ernährungsweisen „vegetarisch“.
     var short: String { T("restriction.short.\(rawValue)") }
@@ -672,6 +682,10 @@ struct DinerProfile: Equatable {
     var notiz = ""
     /// Der KI-Dienst stellt eine Rückfrage, nennt aber nicht, wonach.
     var frageOffen = false
+    /// Der KI-Dienst hat nur den Anfang der Notiz gelesen.
+    var notizZuLang = false
+    /// „Vegan“ oder „vegetarisch“ steht beim Gericht auf der Karte und erledigt die Frage danach.
+    var lautKarte: Restriction?
 
     init(goal: DinerGoal, restrictions: [Restriction], dislikes: [String] = [], otherAllergies: [String] = []) {
         self.otherAllergies = otherAllergies
@@ -691,6 +705,8 @@ struct DinerProfile: Equatable {
     /// Die eine Regel für jede Einschränkung: Allergie, Ernährung, kein Schwein, selbst Getipptes, Notiz. Was die Prüfung an einem Gericht
     /// findet, fliegt aus den Vorschlägen; was sie nicht findet, ist unklar, und dann heißt es „erst fragen“.
     var mustAsk: Bool { !zuFragen.isEmpty || !weiteresZuFragen.isEmpty }
+    /// Allergie, Schwangerschaft oder Notiz: Danach fragt auch die Zeile über dem Knopf (Leitbild). Ernährung steht nur einmal, beim Lob.
+    var fragtAmKnopf: Bool { !allergies.isEmpty || !weiteresZuFragen.isEmpty }
     /// Wonach gefragt wird; vegan schließt vegetarisch ein.
     var zuFragen: [Restriction] { restrictions.contains(.vegan) ? restrictions.filter { $0 != .vegetarian } : restrictions }
     var weiteresZuFragen: [String] {
@@ -801,7 +817,8 @@ final class Visit {
 
     /// Bestellkarte im Ergebnis und aus dem Verlauf: fragt nach allem, was heute im Profil steht und damals in der Notiz stand.
     func orderCard(for dish: TopDish, profile: DinerProfile) -> OrderCard {
-        let person = self.person(profile)
+        let alle = self.person(profile)
+        let person = analysis?.person(alle, fuer: dish) ?? alle
         return OrderCard(dish: dish, language: menuLanguage, question: analysis?.allergyQuestion ?? "",
                          questionTranslation: analysis?.allergyQuestionTranslation ?? "",
                          askedAllergies: askedAllergies, allergies: person.allergies, named: analysis?.allergyQuestionNames,
@@ -954,10 +971,18 @@ struct OrderCard: Identifiable, Equatable {
     }
 
     /// Fester Satz in der Sprache der Karte für alles, was der übersetzte Satz nicht nennt. Eigene Einträge stehen darin, wie sie getippt wurden.
+    /// Bekannte Zutaten stehen in der Sprache des Lokals, der Rest im Wortlaut.
     var fixedQuestion: String? {
         guard let fixedLanguage, ownQuestion != nil else { return nil }
-        let names = uncovered.map { AppLanguageChoice.text("restriction.short.\($0.rawValue)", language: fixedLanguage) } + otherAllergies
+        let names = uncovered.map { AppLanguageChoice.text("restriction.short.\($0.rawValue)", language: fixedLanguage) }
+            + otherAllergies.map { Zutat.zu($0)?.name(fixedLanguage) ?? $0 }
         return AppLanguageChoice.text("waiter.allergy.fallback", language: fixedLanguage, names.joined(separator: ", "))
+    }
+
+    /// Was unübersetzt auf der Karte steht und man selbst erklären muss.
+    var unuebersetzt: String {
+        guard fixedLanguage != nil else { return Restriction.list(uncovered, and: otherAllergies) }
+        return otherAllergies.filter { Zutat.zu($0) == nil }.joined(separator: ", ")
     }
 
     /// Frage nach versteckten tierischen Zutaten: in der Sprache der Karte, wenn die App sie spricht, dazu in der eigenen.
@@ -976,7 +1001,11 @@ struct OrderCard: Identifiable, Equatable {
         var fragen: [Frage] = []
         if let dietQuestion { fragen.append(dietQuestion) }
         if schwanger { fragen.append(frage("waiter.pregnancy")) }
-        if !notiz.isEmpty { fragen.append(frage("waiter.note", notiz)) }
+        // Der Wortlaut ist nie übersetzt: Das steht in der Sprache des Lokals davor, und der Gast erfährt es auch.
+        if !notiz.isEmpty {
+            let fremd = fixedLanguage != AppLanguageChoice.current
+            fragen.append(Frage(text: frage("waiter.note", notiz).text, own: fremd ? T("waiter.note.own", notiz) : nil))
+        }
         return fragen
     }
 
@@ -1131,6 +1160,7 @@ enum MenuInsights {
 }
 
 extension String {
+    var uppercasedFirst: String { self.prefix(1).uppercased() + self.dropFirst() }
     /// Nur der erste Buchstabe klein: „Viel Eiweiß“ wird „viel Eiweiß“.
     var lowercasedFirst: String { self.prefix(1).lowercased() + self.dropFirst() }
 }
