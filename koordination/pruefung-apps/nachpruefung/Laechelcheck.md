@@ -299,3 +299,100 @@ Gerechnete Selfies mit wechselnder Kopfgröße, Haut, Haaren, Kleidung und Licht
 - **Läufe auf GitHub offen:** 52218781897 (Bau und Tests) und 52218797479 (Bildschirmfotos) standen beim Ansehen in der Warteschlange. Nicht abgewartet.
 - **Wartet auf Fotos:** Bezahlseite mit dem längeren Satz (alle Sprachen, größte Schrift), Seiten vor dem vierten Foto, Hinweis unter 18.
 - **Nur gerechnete Bilder:** Lichtmessung an echten Selfies, Genauigkeit der KI und ihr Umgang mit überbelichteten Fotos fehlen weiter.
+
+---
+
+# 28.12., Funktion nach Lauf 3
+
+**Geprüft:** `d6fccaf13dac65ad2a176b768a0844ae00f0fe89` gegen `18061229ec49d991c92cce8c31b91acaeecdada5`. Nur M5, S5, S6, geänderte Tests, neue Fehler.
+**Wie:** Rechenteile des echten App-Codes unter Linux übersetzt, eigene Zufalls-Selfies und eigene Zufallsreihen. Ansichten nur gelesen.
+
+**Urteil: bestanden, mit kleinem Rest bei M5. Keine schweren, keine mittleren Mängel. Bau und Tests auf GitHub stehen noch aus.**
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M5 überbelichtet | **behoben bis auf einen kleinen Rest (S7)** | `LightCheck.swift`, `overexposed`; Messung unten |
+| S5 besserer Anfang | **bestanden** | 1,9 Mio. Reihen ohne Verstoß gegen die Schranken |
+| S6 Plan nennt das vierte Foto | **bestanden**, Lage auf dem Foto offen | `PlanView.swift`, `plan.free` in acht Sprachen, vor dem Knopf |
+| Zwei berichtigte Erwartungen | **beide richtig**, strenger statt schwächer | siehe Abschnitt 4 |
+
+## 1. M5 nachgemessen
+
+Eigene Bilder: acht Wände, wechselnde Haut, Haare, Kopfgröße, Lichtverlauf. Gezählt sind nur Bilder, deren Blatt wirklich ausgebrannt ist (362 bis 792 je Zeile). Beide Stände an denselben Bildern.
+
+| Helligkeit | Blatt | erkannt vorher → jetzt | zählt als „neutral“ vorher → jetzt | „nicht gemessen“ vorher → jetzt |
+|---|---|---|---|---|
+| 1,2-fach | auf der Wange | 29 → **95 %** | 4 → 5 % | 68 → 0 % |
+| 1,2-fach | daneben | 31 → **83 %** | 26 → **17 %** | 43 → 0 % |
+| 1,3-fach | auf der Wange | 34 → **97 %** | 2 → 3 % | 64 → 0 % |
+| 1,3-fach | daneben | 36 → **87 %** | 18 → **13 %** | 47 → 0 % |
+| 1,4-fach | auf der Wange | 45 → **97 %** | 1 → 3 % | 54 → 0 % |
+| 1,4-fach | daneben | 39 → **87 %** | 12 → **12 %** | 49 → 0 % |
+
+- Auf der Wange stimmt die Angabe des Bauers (4 bis 7 % zählen weiter). **Neben der Wange sind es bei mir 12 bis 17 statt 4 bis 5 %.**
+- **Fast nur vor hellen, farblosen Wänden:** Blatt daneben, 1,2- bis 1,4-fach: hellgrau 34 %, grau 27 %, weiß 19 %, unruhiges Regal 18 %, altweiß 14 %; creme, Holz und dunkel 0 %.
+- **Ursache:** Die Wand zwischen Wange und Blatt gilt als Blatt, wenn das Licht seitlich abfällt. `isWall` verlangt auf der anderen Seite fast dieselbe Helligkeit (Unterschied unter 0,05). Ohne Lichtverlauf sinkt der Fehler vor Hellgrau von 31 auf 7 %, vor Weiß von 13 auf 0 %.
+
+**Gute Selfies, fälschlich abgelehnt** (rund 790 je Feld):
+
+| Blatt | kein Fenster | Fenster weiter oben | Fenster bis Mundhöhe |
+|---|---|---|---|
+| auf der Wange | 0 % | 0 % | 1,8 % |
+| neben der Wange | 0 % | 0 % | **19,9 %** |
+| halb im Bild | 0 % | 0 % | **12,7 %** |
+
+Die 29 % des Bauers beim halben Blatt sehe ich nicht, dafür mehr beim Blatt neben der Wange. In beiden Messungen betrifft es nur Bilder mit Fenster auf Mundhöhe.
+
+**Kommt der Nutzer weiter? Ja.** Der Text sagt „das Fenster vor dir und nicht im Bild“. Genau das behebt es: Ohne Fenster auf Mundhöhe lehnt die App in meiner Messung kein gutes Foto als zu hell ab. Vorher zählten solche Fotos oft nur als „mittel“ (27 bis 62 % „nicht gemessen“).
+
+## 2. Entsteht über eine Reihe noch ein falsches „heller“?
+
+Neun Wochenfotos, Zähne unverändert, zu helle Fotos wirken 3 bis 6 Stufen heller, Schätzfehler 1,2 angenommen, 11 % mittlere Fotos. „Vorher“ mit 10 % neutral und 55 % „nicht gemessen“. „Jetzt“ mit 575 festen Lagen (gleiche Wand, gleiches Licht, gleiche Haltung je Nutzer, 1,3-fach), damit sich Fehler wie im echten Leben wiederholen. Die KI ist **nicht** eingerechnet; sie soll „zu hell“ zusätzlich melden.
+
+| Zu helle Fotos | „heller“ nach dem 9. Foto, vorher → jetzt | mindestens einmal, vorher → jetzt |
+|---|---|---|
+| keine (Grundfehler) | 0,3 → 0,4 % | 1,5 → 1,5 % |
+| jedes fünfte, zufällig | 2,8 → **1,0 %** | 10,3 → **3,3 %** |
+| jedes zweite, zufällig | 7,0 → **1,7 %** | 19,3 → **3,7 %** |
+| ab dem fünften Foto immer | 44,8 → **10,4 %** | 61,3 → **11,4 %** |
+| dasselbe, Blatt auf der Wange | nicht gerechnet → 5,3 % | nicht gerechnet → 5,8 % |
+| dasselbe, Blatt neben der Wange | nicht gerechnet → **15,8 %** | nicht gerechnet → 17,6 % |
+
+- **Einzelne zu helle Fotos: Das reicht.** Zusammen mit der Vier-Foto-Regel bleibt höchstens gut 1 Punkt über dem Grundfehler.
+- **Wechselt jemand dauerhaft an einen zu hellen Platz** (gute erste Fotos, später immer direkte Sonne), sagt die App noch in 1 von 10 Reihen falsch „heller“. Vorher fast jede zweite. In 39 der 575 Lagen übersieht die Messung mindestens die Hälfte der Fotos, dort hilft auch das vierte Foto nicht.
+
+## 3. S5: zweiter Anfang
+
+- **Schranken:** 1.948.099 Stände aus Zufallsreihen (1 bis 12 Fotos, unregelmäßige Abstände, auch nach Löschen), der zweite Anfang galt 44.046-mal. **Kein Verstoß:** nie eine Aussage unter vier Fotos, kein geteiltes Foto, nichts nach vier Wochen, keine Aussage weggenommen, nie gegen die Richtung des ersten Anfangs, immer die richtige Grenze.
+- **Fehlalarm** (60.000 Reihen, Abstände 3 bis 11 Tage, 11 % mittel, Fehler 1,2): nach dem 9. Foto 0,6 → 0,7 %, mindestens einmal 2,7 → 3,1 %. 4 Stufen erkannt: 44 → 47 %, mindestens einmal 71 → 76 %. Deckt sich mit dem Bauer.
+- **Bei 33 % mittleren Fotos und Fehler 1,5:** 2,0 → 2,9 %, mindestens einmal 8,5 → 11,1 %. Falsche Richtung bei echter Aufhellung 0,07 → 0,09 %.
+- **Härtefall:** Zähne nur in Woche 2 bis 4 um 3 Stufen dunkler, danach wieder wie am Anfang. „Verändert“ nach dem 9. Foto 0,6 → 2,1 %, bei 33 % mittleren Fotos 0,4 → 3,2 %. Grund: Der zweite Anfang nimmt ein dunkleres Foto auf. Selten und klein, kein Mangel.
+- Ganz ohne Preis ist der zweite Anfang also nicht: „nie ein falsches Urteil“ stimmt nicht, „nie eine umgedrehte Richtung“ gegen den ersten Anfang stimmt. Der Zuwachs ist klein und vertretbar.
+- Titel, Datum, Mittelwerte und gezeigtes Foto nutzen überall denselben Anfang (Heute, Verlauf, Vergleichen, Ergebnis). Die Bilanz der Aufhellung behält ihren.
+
+## 4. Geänderte Tests
+
+- **Überbelichtetes Blatt vor Creme, „unklar“ → „überbelichtet“: richtig.** Das ist die Forderung aus M5; „unklar“ hätte mitgezählt.
+- **Gelbes Blatt mit Fenster auf Mundhöhe, „unklar“ → „überbelichtet“: richtig.** Das Foto ist bei Lampenlicht gemacht und darf nicht zählen. In meinen Bildern mit Lampe und Fenster sank „nicht gemessen“ (zählte als mittel) von 60 auf 4 %. Erkennt die KI das Lampenlicht, nennt die App dies als Grund, sonst das Fenster. Beide Ratschläge führen weiter.
+- Übrige Änderungen passen nur die Schreibweise an (`date`). Nichts abgeschwächt oder entfernt. Die Lampe ohne Fenster wird so gut erkannt wie vorher (90 %).
+- `testBurntPaperNeverCounts` rechnet mit gleichmäßigem Licht. Den Fall aus S7 sieht er deshalb nicht.
+
+## 5. Kleine Mängel
+
+| Nr. | Ablauf | Lösung | Test |
+|---|---|---|---|
+| S7 | Blatt **neben** der Wange, helle graue oder weiße Wand, seitliches Licht, überbelichtet: 14 bis 34 % zählen weiter. Folge nur bei dauerhaftem Wechsel an einen zu hellen Platz, und nur, wenn auch die KI es nicht meldet | In `overexposed` die Wand großzügiger erkennen: Helligkeit bis 0,15 statt 0,05 Unterschied. Probeweise gerechnet: grau 28 → 8 %, hellgrau 31 → 18 %, weiß 13 → 12 %. Gute Fotos ohne Fenster weiter 0 % abgelehnt, mit Fenster auf Mundhöhe rund 1 Punkt mehr. Dazu der Tipp „Blatt direkt an die Wange“ im Text zu „zu hell“ | `testBurntPaperNeverCounts` um seitlichen Lichtabfall (Wand links und rechts 0,1 bis 0,2 verschieden) ergänzen |
+
+S7 hält die Freigabe der Funktion nicht auf.
+
+## 6. Neue Fehler
+
+- Keine gefunden. Geänderte Ansichten gelesen: keine Typfehler gesehen, das Muster `a < b, c > (…)` kommt nicht vor. Die geänderten Rechenteile übersetzen unter Linux.
+- `check_strings.py`: „Übersetzungen OK“. Tests zu `smile` und den Antwortsprachen im KI-Dienst: 7 von 7.
+- **Verlorene Funktionen:** keine.
+
+## 7. Nicht prüfbar, offen
+
+- **Läufe auf GitHub offen:** 52221500099 (Bau und Tests) und 52221517200 (Bildschirmfotos) standen beim Ansehen in der Warteschlange. Nicht abgewartet.
+- **Wartet auf Fotos:** Plan mit der neuen Zeile, auch bei größter Schrift und in allen Sprachen.
+- **Nur gerechnete Bilder und angenommene Schätzfehler.** Ob die KI „zu hell“ zuverlässig meldet, zeigen erst echte Fotos. Das Rezept `smile` muss vor dem Hochladen veröffentlicht sein.
