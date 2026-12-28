@@ -310,7 +310,7 @@
 "open.doubt.computed" = "Margino ha hecho la cuenta: el resultado de la IA no encaja aquí. Mira la hoja, por favor.";
 "open.doubt.same" = "La respuesta y la solución son iguales, pero la IA no la ha dado por correcta. Mira la hoja, por favor.";
 "open.doubt.differs" = "La respuesta y la solución son distintas, pero la IA la ha dado por correcta. Mira la hoja, por favor.";
-"open.doubt.unclear" = "Este ejercicio se puede leer de varias formas, por eso Margino no hace la cuenta. Mira la hoja, por favor.";
+"open.doubt.unclear" = "Este ejercicio se puede leer de varias formas y da resultados distintos. Mira la hoja, por favor.";
 "reading.chosen" = "Elegido: %@";
 "reading.open" = "Margino no puede insertarlo ni valorarlo con seguridad. ¿Está bien la respuesta de la hoja?";
 "remark.right" = "Leído así, confirmado a mano como correcto.";
