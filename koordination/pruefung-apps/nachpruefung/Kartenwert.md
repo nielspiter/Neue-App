@@ -186,3 +186,55 @@ Zurück sind auch die Sicherheit in Worten, die Pflegetipps und „Fragen neu be
 
 ## 7. Nicht prüfbar
 Xcode-Bau und Swift-Tests (Lauf offen), echte Erkennung, Preis-Datenbanken, eBay-Seiten der Länder, Kauf, Umstieg auf einem Gerät. **Wartet auf Fotos:** neue Zeilen auf Start, Wert, Verkauf, Ergebnis und Karte, auch auf kleinen iPhones und in großer Schrift.
+
+# 28.12., Nachbesserung N5
+
+Geprüft: `b4bdbc170` gegen `75ca26231` (ein Commit, 30 Dateien, +779/−131). Alle Änderungen am Quelltext und an den Tests gelesen; die Preis-Frage, der Betrags-Filter und die Ordnerseiten mit dem Original-Code unter Linux ausgeführt.
+
+**Urteil: Funktion nach Quelltext bestanden, unter dem Vorbehalt, dass Xcode-Bau und Tests grün werden.** Kein schwerer und kein mittlerer Mangel mehr offen. Fünf kleine Punkte bleiben (K17 bis K21) und müssen nichts aufhalten. Lauf 52202359738: am Ende der Prüfung noch in der Warteschlange, „Übersetzungen und Proxy“ darin grün, der Bau der App nicht begonnen.
+
+## 1. N5: behoben
+
+**Eigene Abläufe:** 20.000 Zufallsfolgen mit je 25 Schritten (500.000 Schritte, 33.945 Antworten): Preis eintragen, Zustand beliebig hin und her, Behalten, Entfernen, Speichern und neu Laden wie nach dem Schließen der App. **Keine Abweichung**: Der Preis verschwindet nur mit „Entfernen“, kommt mit seinem alten Datum zurück, sobald wieder ein Zustand gilt, für den er stand, und die Frage steht genau dann da, wenn sie offen ist.
+
+| Frage | Ergebnis |
+|---|---|
+| Mehrfach hin und her | bestanden, kein Verlust, Frage verschwindet beim alten Zustand |
+| Entfernen, dann zurücktippen | bestanden, Preis und Datum wieder da |
+| App dazwischen geschlossen | bestanden (Speichern und Laden nachgerechnet; jede Antwort und jede Zustandsänderung wird sofort gespeichert) |
+| Münzen | bestanden, dieselbe Rechnung (`UserPrice`), Frage auf der Münzseite |
+| Marktpreis | bestanden, bleibt mit Quelle und Datum stehen |
+| Karte „gegradet“ | vertretbar: Der Preis mit Note wird bei solchen Karten nirgends gezeigt und nirgends gerechnet. Er bleibt gespeichert; wird die Aufbewahrung zurückgestellt, kommt die Frage. Nach dem eigenen Preis fragt die App auch hier |
+| Summe bei offener Frage | rechnerisch richtig: Der alte Preis zählt einmal weiter, nach „Entfernen“ gilt der Marktpreis oder „Preis unbekannt“. Hinweis dazu fehlt, siehe K17 |
+
+**Geht je ein eingetragener Preis still verloren?** Beim Zustand nein. Bei geänderter Ausgabe ja, siehe K18.
+
+**Umgestellte Tests:** Beide sind jetzt richtig. Sie prüfen Bleiben, Entfernen und Zurücktippen, auch mit Datum.
+
+## 2. „Gerade keine Verbindung“: bestanden
+- Zeitüberschreitung (8 Sekunden), kein Netz, Serverfehler (500, 503), „zu viele Anfragen“ (429) und die Anmeldeseite eines WLANs gelten als keine Verbindung. Nur eine echte Antwort (gefunden, 400, 404) zählt als Suche (LivePrices `get`; `testOnlyAnAnswerCountsAsASearch` prüft alles davon außer der Zeitüberschreitung, die im Quelltext denselben Weg nimmt).
+- Ohne Verbindung gibt es keine Tagessperre; beim nächsten Öffnen fragt die Karte wieder.
+- **„Preise auffrischen“ auf dem Start meldet die fehlende Verbindung nicht: klein (K19).** Es entsteht keine falsche Aussage: Der Ladekreis endet, die Zeile „… Preise sind älter als zwei Wochen“ bleibt stehen, und die alten Preise behalten ihr Datum. Der Ordner sagt es schon. Lösung: denselben Satz `price.offline` zeigen.
+
+## 3. K12 bis K16
+
+| Punkt | Ergebnis |
+|---|---|
+| K12 Prüfung eintragen | behoben. Nach Datum „Laut Besitzer geprüft am …“; rücknehmbar. Das Blatt sagt klar, dass die App nichts bestätigt |
+| K12, nirgends „echt“ | bestanden: Inserat, Teilen, Paket und Tabelle nennen das Stück nie echt, in acht Sprachen gelesen. PDF gibt es nicht. „Echtheit“ steht nur im Hinweis und als „nicht geprüft“. „Gegradet“ allein hebt den Verdacht nicht auf, das ist richtig |
+| K13 Nennwert | behoben für Ziffern: „Die 2 Euro Münze ist abgenutzt“ bleibt, „… ist 12 Euro wert“ und „kostet 22 Euro“ verschwinden (elf Sätze gerechnet). Ausgeschrieben („zwei Euro Münze“) weiter verborgen, ohne Schaden |
+| K14 Alte Bestätigungen | behoben |
+| K15 Falsche Satzgröße | behoben |
+| K16 „&“ und „und“ | behoben; 3.000 Zufallssammlungen mit beiden Schreibweisen, keine Karte verloren oder doppelt |
+
+## 4. Kleine Punkte, die bleiben
+- **K17 Offene Frage außerhalb der Karte unsichtbar:** Solange sie offen ist, zählt der Preis für den alten Zustand in der Summe, und das Verkaufsblatt schlägt ihn vor, beides ohne Hinweis. Lösung: im Verkaufsblatt „galt für den alten Zustand“ dazuschreiben.
+- **K18 Ausgabe berichtigt:** Schon ein verbesserter Schreibfehler im Set-Namen oder „DE“ statt „Deutsch“ löscht eigenen Preis und Preis mit Note, ohne Rückfrage und ohne Weg zurück. Der Hinweis steht im selben Blatt unter den Feldern, deshalb klein. Das war vor Lauf 1 schon so. Lösung: dieselbe Frage „Behalten oder entfernen?“ stellen.
+- **K19** Start ohne Meldung bei fehlender Verbindung (Abschnitt 2).
+- **K20 Yu-Gi-Oh!:** Kennt die Datenbank den Namen gar nicht, steht trotzdem „Von dieser Karte gibt es mehrere Ausgaben“. Alt, erst jetzt aufgefallen. Lösung: diesen Satz nur zeigen, wenn es wirklich mehrere sind, sonst „keinen Marktpreis gefunden“.
+- **K21** Name, Anschrift und E-Mail in `docs/kartenwert/privacy.html` (vorher K11, braucht den Inhaber).
+
+## 5. Tests und nicht prüfbar
+- Kein Test abgeschwächt. `check_strings.py`: „Übersetzungen OK“; 13 der neuen und geänderten Texte in allen acht Sprachen gelesen, sinngleich.
+- Ansichten auf Typfehler gelesen, nichts gefunden; die eine ungewöhnliche Schreibweise (Auswahl über eine Antwort, die auch fehlen kann) ist unter Linux übersetzt und richtig.
+- Offen: Xcode-Bau und Swift-Tests, echte Erkennung, Preis-Datenbanken, eBay-Seiten, Kauf, Gerät. **Wartet auf Fotos:** Preis-Frage, Prüfeintrag und „keine Verbindung“; für die Frage bei Münzen und „keine Verbindung“ gibt es laut Bauer kein Foto.
