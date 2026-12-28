@@ -417,3 +417,120 @@ Weil ich die Zeichen selbst gesetzt habe, misst das nur die Regeln der App, nich
 - Alle acht Sprachen vollständig (je 464 Texte, Prüfskript ohne Fehler), neue Texte gelesen, kein Bedeutungsfehler.
 - **Nicht prüfbar:** Lesung der KI mit Rezept Fassung 5, Vorlesen und Mitteilungen am Gerät. Zustellregeln (Einschreiben, Zustellungsurkunde, Hinterlegung) vor dem Start rechtskundig lesen lassen; für das Einschreiben in Deutschland habe ich keine Quelle nachgeschlagen.
 - **Wartet auf Fotos:** Frage bei späterem Tag, „Welcher Weg gilt?“, Bankbrief mit QR-Code, „Rückgängig“, große Schrift.
+
+# 28.12., Funktion nach Lauf 4
+
+Geprüft: `claude/pruefung-briefklar`, Commit `36b4d42b9bfe1601633dfe18482e942db8cc4dc8` gegen `8fa6ff2940f1ba37dae18bf65668fc0a2ca06afe`.
+Laufstand: **offen**. Prüflauf 52269515446 und Fotolauf 52269514521 (Prüfzweig, Commit `2e6f2c37462b65de6a7398f6cfcab991916d0ade`): Übersetzungen und Proxy grün, Kern-Tests und App-Bau warten noch. Die Oberfläche hat noch kein Mac übersetzt.
+Gerechnet unter Linux mit dem echten Code der App. Die Angaben der KI sind von mir gesetzt; ihre Lesung ist nicht geprüft.
+
+**Urteil: am Quelltext nicht bestanden. Kein schwerer, zwei mittlere Mängel, beide neu durch Lauf 4 (N15, N16).** N13 und N14 sind behoben. Beide Lösungen sind klein.
+
+## 1. Mittlere Mängel
+
+### N15, mittel, neu: Der freiwillige Einspruch verdrängt die Zahlung von der Startseite
+- **Ablauf:** Steuerbescheid vom 20. November, Einspruch ein Monat, Nachzahlung 412 € bis 28. Dezember. Ab dem 22. Dezember zeigen Start und Liste bis zum 11. Januar „Bis 21. Dezember Einspruch, … sicherer Tag vorbei, heute klären“. Der Hauptknopf fragt nach dem Ankunftstag. Die Zahlung am 28. Dezember steht dort **nie**, auch nicht am Tag selbst. Erst danach heißt es „412 € zahlen, seit 18 Tagen vorbei“.
+- **Nachgerechnet** mit `Headline` und `NextMove`, in beiden Reihenfolgen der Fristen.
+- **Ursache:** `DueDate.isPast` hält jeden sicheren Tag 21 Tage lang für offen, und `nextDue` nimmt einfach die früheste offene Frist. `earliestDeadlineFirst` macht beim Speichern dasselbe.
+- **Häufigkeit:** Alltag. Betrifft jeden Brief mit einer Frist ab Zustellung und einer späteren Zahlung, Unterlage oder einem Termin.
+- **Was bremst:** Im Brief steht die Zahlung als weitere Zeile, und die Mitteilung zur Zahlung kommt, wenn Mitteilungen erlaubt sind.
+- **Lösung:** Fristen von heute an gehen immer vor. Ein vorbeier sicherer Tag steht nur vorn, wenn im Brief nichts Kommendes mehr ist; sonst bleibt er als Zeile im Brief. Für den Hauptknopf gilt dasselbe. Zu überlegen: Ein freiwilliger Einspruch braucht drei Wochen lang kein „heute klären“ auf der Startseite.
+- **Test:** der Fall oben am 20., 22., 27. und 28. Dezember: ab dem 22. nennen Start, Liste und Hauptknopf die Zahlung. Dazu ein Brief, der erst am 22. Dezember fotografiert wird. Der Beispielbrief zeigt den Fehler nicht, dort liegen beide Fristen auf demselben Tag.
+
+### N16, mittel, neu (aus K20): Das gefälschte Amt mit Link wird nicht mehr als Verdacht gezeigt, und die App nennt den Link als Aufgabe
+**Antwort auf die Frage: ja, das ist ein Schaden im Alltag.** Gefälschte Briefe im Namen von Finanzamt, Rentenversicherung oder Krankenkasse mit Link oder QR-Code sind eine übliche Masche. Wer dem folgt, gibt Zugangs- oder Ausweisdaten preis.
+
+- **Gemessen:** Von meinen 22 Betrugsfällen aus Lauf 3 haben jetzt nur noch 18 eine Warnung statt 21. Neu herabgestuft: Finanzamt „**Ein Link führt nicht zur echten Seite des Finanzamts**“, „ID Austria läuft ab“, niederländische Steuererstattung mit Anmeldung. Von fünf weiteren gefälschten Ämtern mit Link, ohne Wort zu Geld oder Konto, bekamen alle fünf nur den ruhigen Hinweis.
+- **Das Schlimmere ist die Überschrift:** Groß steht „QR-Code scannen und anmelden“ oder „Link öffnen“. Die Startseite zeigt nur das, ohne Hinweis. Vorlesen nennt den Hinweis gar nicht. Oben im Brief steht zugleich „Öffne die Seite selbst, nicht über den Code“. Die App widerspricht sich.
+- **Regel 23 verletzt:** Entwarnt wird, weil die KI den Absender „Amt“ nennt. Genau das behauptet der Fälscher.
+- **Zugleich nur halb gelöst:** Das echte Jobcenter mit „Unterlagen über einen Link hochladen“ bleibt voller Verdacht, weil in der Aufgabe „Kontoauszüge“ steht.
+
+**Lösung, ohne echte Ämter zu verdächtigen:**
+1. **Nie den Link als Aufgabe nennen.** Bei jedem Link-Zeichen eines Amtes heißt es auf Start, im Brief, in Mitteilung und Vorlesen: „Seite selbst öffnen, nicht über den Code“. Das ist auch beim echten Amt richtig und verdächtigt niemanden.
+2. **Ruhig bleibt nur sicher Harmloses.** Feste kurze Liste: Formular, Fragebogen, Unterlagen hochladen. Alles andere warnt: anmelden, Daten bestätigen, Ausweis, verlängern, läuft ab, Erstattung, „nicht die echte Seite“.
+3. **Später besser: das Ziel prüfen.** Den QR-Code auf dem iPhone auslesen und die Adresse mit einer festen Liste der App vergleichen (elster.de, arbeitsagentur.de, gv.at, admin.ch und so weiter). Nur eine Adresse aus der Liste entwarnt, eine unbekannte heißt „nachfragen“.
+4. „Kontoauszüge“ in der Aufgabe zählt nicht als Geldforderung.
+- **Test:** die drei herabgestuften Fälle warnen; Krankenkasse mit Fragebogen und Jobcenter mit Hochladen bleiben ruhig; in keinem Fall mit Link-Zeichen enthält die Überschrift „Link“, „QR“ oder „scannen“.
+
+## 2. N13: keine zu späte Frist mehr
+
+2.500 meiner zufälligen Zustellfälle (DE, AT, CH, acht Zustellwege), je mit fünf Verhaltensweisen: nichts angegeben, nur bestätigt, Fundtag getippt, richtiger Tag, „weiß nicht“.
+
+| Anzeige | Zu spät |
+|---|---|
+| Hauptdatum | **0 von 12.500** |
+| Alle Fristen für Start, Liste und weitere Fristen | **0 von 25.000** |
+| Mitteilungen | **0 von 37.500** |
+| Kalender | nimmt das Hauptdatum, mit Erinnerung drei Tage und einen Tag vorher |
+| Zweite Zeile „Nach deiner Angabe …“, richtiger Tag | 0 von 2.500 |
+| Zweite Zeile, Fundtag oder Abholtag getippt | 857 von 2.500, höchstens 15 Tage |
+| Ohne lesbares Briefdatum, Fundtag getippt | 857 von 2.500, höchstens 15 Tage |
+
+- Die zweite Zeile ist hinnehmbar: Sie heißt „nach deiner Angabe“, das sichere Datum bleibt groß darüber, und die Seite sagt, dass der Tag im Briefkasten zählt.
+- Ohne Briefdatum bleibt der bekannte Rest (K25).
+
+**14 eigene Fristfälle von Hand gerechnet, alle 14 richtig und keiner zu spät:** Monatsende (31. Januar, auch Schaltjahr), Wochenende, Karfreitag und Ostern, Himmelfahrt, Weihnachten, Einspruch, Widerspruch, Mahnbescheid, Vollstreckungsbescheid, Bußgeld, Klage in drei Wochen auch bei Übergabe am Brieftag, vier Wochen in Österreich, 30 Tage in der Schweiz, Zahlung an Vermieter.
+Bei einer Kündigung nennt die App bewusst kein Datum, sondern „meist nur drei Wochen, ab dem Tag, an dem du die Kündigung bekommen hast“. Das ist richtig.
+Voraussetzung bleibt ein richtig gelesenes Briefdatum. Es steht zum Vergleichen darunter.
+
+## 3. Die neun geänderten alten Tests: keiner unberechtigt
+
+| Test | Bewertung |
+|---|---|
+| `testPlanCountsFromTheLetterDate` | berechtigt; nennt jetzt beide Tage genau (21. und 24. Dezember) |
+| `testDeadlineStaysOpenUntilConfirmed` | berechtigt; prüft jetzt den Fall ohne Briefdatum |
+| `testDeadlineStaysWhereItWasSaved` | berechtigt und strenger: das Datum wandert gar nicht mehr |
+| `testEditorInventsNothing` | berechtigt, aber Aussage umgedreht: Unverändertes Sichern bestätigt jetzt ein geschätztes Datum. Passt zum Knopf „Datum stimmt“, siehe K25 |
+| `testTemplateNeverGuessesTheRemedy` | berechtigt und strenger: ohne Weg keine Vorlage |
+| `testWithoutLetterDateNoDayIsNamed` | berechtigt und strenger: ein Schritt mehr bis „sicher“ |
+| `testDepositedLetterCountsFromTheFirstCollectionDay` | berechtigt; Hauptdatum fest, zweite Zeile weiter geprüft |
+| `testLaterDayNeedsAnAnswer` | berechtigt und strenger: nichts vorausgewählt |
+| `testNoCertainDeadlineIsTooLate` | berechtigt und deutlich strenger trotz 1.500 statt 4.000 Fällen: kein erlaubter Rest, Mitteilungen dabei. Kleine Lücke: Die zweite Zeile wird nicht mehr zufällig geprüft |
+
+## 4. Kündigung, die weder Liste noch KI erkennt
+
+**Was der Mensch sieht:** groß „Keine Frist gefunden“, darunter „Lies den Brief trotzdem ganz … Manche Fristen stehen nur im Gesetz“, dann den Satz der KI zum Inhalt, dann klein als Textlink „Ist das eine Kündigung? Hier antippen“. In der Liste steht nur „keine Frist gefunden“. Vorlesen nennt den Link nicht. Es kommt keine Erinnerung. **Die drei Wochen erfährt nur, wer tippt.**
+
+Meine 20 Umschreibungen, vor dem Lesen des Codes geschrieben:
+
+| | erkannt | gefragt | nur Link |
+|---|---|---|---|
+| ohne Meldung der KI | 2 | 9 | 9 |
+| KI meldet „möglich“ | 2 | 18 | 0 |
+
+Acht harmlose Briefe: nie fälschlich als Kündigung behauptet.
+
+**Bewertung: kein schwerer Mangel mehr, klein (K24).** Drei Dinge müssen zusammenkommen: ungewöhnliche Worte, die KI übersieht es trotz eigener Frage, und der Mensch erkennt es selbst nicht. Übliche Kündigungen enthalten das Wort. Der Hinweis allein reicht aber nicht, denn er sagt nicht, warum man tippen soll. Weil die Folge groß ist und die KI nicht gemessen wurde, bitte beides vor dem Start erledigen:
+1. Text mit Grund: „Kündigung? Dann hast du oft nur drei Wochen. Hier antippen.“ (je Land passend). Bei diesen Absendern in der Liste „Kündigung? Bitte prüfen“ statt „keine Frist gefunden“, außer bei fest erkannten harmlosen Briefen wie Lohnabrechnung oder Mieterhöhung.
+2. **Lücke im Netz:** „Die Meldung der KI führt immer zur Frage“ stimmt nicht. Ist der Absender „Firma“ oder „sonstige“ und das Thema „allgemein“, passiert auch bei der Meldung „ja“ nichts. Ist der Absender „Firma“ oder „Anwalt“ mit Thema Arbeit und fehlt die Meldung, bleibt sogar „Wir kündigen Ihr Arbeitsverhältnis“ ohne Frage und ohne Link. Lösung: Thema Arbeit oder Wohnen zählt bei jedem Absender, und eine Meldung der KI führt immer zur Frage.
+3. Mit echter KI 20 umschriebene Kündigungen messen.
+
+## 5. Übrige Punkte
+
+| Punkt | Ergebnis |
+|---|---|
+| N14 | behoben. Zehn neue Sätze (fr, it, tr, uk, de, es, rätoromanisch): kein fremdsprachiger bekam Vorlage oder Entwurf. „ricorso al TAR“ führt zur Frage, das ist vorsichtig genug |
+| K19 | behoben: PIN, Passwort, Kartendaten, Rückruf, falsche Vorladung genügen allein. Rest K26 |
+| K20 | siehe N16 |
+| K21 | die gemeldeten Sätze behoben; Rest K24 |
+| K22, K23 | behoben |
+| Fund 35, Schwärzung | behoben. Balken sind nie Warnzeichen, verdecktes Datum wird nie geraten. Fristsatz, Betrag und Aktenzeichen im Text bleiben frei; Geburtsdatum, Versicherten- und AHV-Nummer werden verdeckt. Rest K27 |
+| Verlorene Funktionen | keine. „Geschätzt“ und der Vorschlag des Ankunftstags sind gewollt entfallen |
+| Nutzen | gestiegen: ein klares Datum ohne Rückfrage. Preis: bei normaler Post in Deutschland im Schnitt gut vier Tage früher |
+
+## 6. Kleine Mängel
+
+| ID | Mangel | Lösung |
+|---|---|---|
+| K24 | Unerkannte Kündigung, siehe Punkt 4 | siehe Punkt 4 |
+| K25 | Ohne lesbares Briefdatum: Wer den Fundtag tippt und „Datum stimmt“ wählt, bekommt ein zu spätes Datum ohne „geschätzt“, auch in Mitteilungen. Selten, und die Seite nennt den richtigen Tag | auch nach dem Bestätigen „nach deiner Angabe“ stehen lassen; besser zuerst nach dem Briefdatum fragen, dann gilt wieder das sichere Datum |
+| K26 | Meldet die KI trotz Verbots eine echte Vorladung oder „Sperrung der Kreditkarte“ als Zeichen, genügt das allein für „erst prüfen“. Der Tag bleibt genannt | Vorladung nur zusammen mit Daten, Geld oder Anruf |
+| K27 | Direkt unter einem leeren „Geburtsdatum:“ wird eine Zeile „Frist 14.12.2026“ verdeckt (nachgestellt). In derselben Zeile wie die Versichertennummer auch das Briefdatum. Die App fragt dann nach, wenn die KI den Balken meldet | Zeilen mit „Frist“, „bis“, „fällig“, „Datum:“ nicht als Eintrag zählen (Kern) |
+
+## 7. Ansichten, Sprachen, nicht prüfbar
+
+- Geänderte Ansichten gelesen: **kein Typfehler gefunden**. Das Muster `a < b, c > (…)` kommt nicht vor. `@MainActor`: Die Testklassen mit Zugriff auf Ansichten tragen es, kein falscher Aufruf gefunden. Die Rechenteile übersetzen unter Linux ohne Fehler. Das ersetzt keinen Bau.
+- Alle acht Sprachen vollständig (Prüfskript ohne Fehler), wichtigste neue Texte gelesen, kein Bedeutungsfehler.
+- **Nicht prüfbar:** Lesung der KI mit Rezept Fassung 6, Vorlesen und Mitteilungen am Gerät, Schwärzung an echten Fotos. „Dann bist du rechtzeitig, egal wie der Brief kam“ rechtskundig lesen lassen.
+- **Vor dem Start nötig:** Rezept Fassung 6 veröffentlichen. Ohne sie fehlen die Meldung zur Kündigung und die Nachfrage bei Balken.
+- **Wartet auf Fotos:** `29-*`, `28-weg-franzoesisch*`, `22-pin`, `23-kuendigung-fragen*`, `24-verdeckt`, große Schrift.
