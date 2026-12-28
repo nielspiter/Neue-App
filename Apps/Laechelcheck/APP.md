@@ -23,18 +23,20 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
 - **Eigene Farbleiste 1–16** mit Spanne und Markierung; intern nutzt die KI die klassische 16er-Zahnfarbskala, in der
   App erscheint kein Markenname und kein Farbcode (Bauvorgabe Abschnitt 9).
 - **Weißes Blatt als Licht-Vergleich:** Die KI beurteilt die Zähne relativ zum Blatt; das iPhone misst zusätzlich die
-  Lichtfarbe am hellsten Bereich (Blatt) nach und stuft Fotos mit Farbstich herunter (`LightCheck.swift`).
+  Lichtfarbe am Blatt neben dem Mund (nie am hellsten Bereich, das wäre oft ein Fenster). Farbstich oder überbelichtetes Blatt: Das Foto zählt nicht.
+  Nicht messbar: höchstens „mittel“ (`LightCheck.swift`).
 - **Vergleichbarkeit in drei Stufen** (gut / mittel / kaum) aus Tageslicht, Blatt, Blickwinkel und Lichtfarbe.
   Sicherheitsstufe wird auf dem iPhone gedeckelt: ohne Blatt höchstens „mittel“, mit Blitz „unsicher“.
-- **Ehrliche Veränderung:** gemeldet erst ab 2 Stufen (beide Fotos gut vergleichbar) bzw. 3 Stufen, sonst
-  „unverändert“; mit kaum vergleichbaren Fotos „nicht vergleichbar“ (`ShadeTrend`).
+- **Ehrliche Veränderung:** gemeldet nur, wenn beide Fotos zählen, die Spannen sich nicht überlappen und der Unterschied größer ist als die
+  angenommene Unsicherheit (4 Stufen bei zwei gut vergleichbaren Fotos, 6 bei gut und mittel, 7 bei zwei mittleren), sonst
+  „kein sicherer Unterschied“; mit kaum vergleichbaren Fotos „nicht vergleichbar“ (`ShadeTrend`).
 - **Fotostreifen:** Das iPhone sucht den Mund (Vision, nur auf dem Gerät) und schneidet jedes Foto gleich aus, damit sich
   Zähne direkt untereinander vergleichen lassen. Liegt das Blatt im gespeicherten Foto rechts, wird es gespiegelt gezeigt.
 - **Verlauf:** alle Fotos als Streifen mit Spanne; was nicht zählt, nennt den Grund. Unter „Vergleichen“: erstes Foto oder
   letztes Mal, Schieberegler, Kurve, Bilanz der Aufhellung, Bild zum Teilen.
 - **Lampenlicht:** eigenes Ergebnis „Das Licht täuscht“ mit Erinnerung für den nächsten Tag um 10 Uhr.
 - **Färbe-Tagebuch:** ein Tipp pro Tasse; Wochen-Last und Tipps mit Anlass („Weil du Kaffee trinkst: …“).
-- **Aufhellung ehrlich:** Erwartung je Methode ohne Stufen-Versprechen, Hinweis Füllungen/Kronen, EU-Regel
+- **Aufhellung ehrlich (nur ab 18; darunter nur der Verweis auf die Zahnarztpraxis):** Hinweise zu Schwangerschaft, Dauer und Schmerzen offen auf der Seite, Erwartung je Methode ohne Stufen-Versprechen, Hinweis Füllungen/Kronen, EU-Regel
   (Richtlinie 2011/84/EU: frei bis 0,1 % Wasserstoffperoxid, bis 6 % nur über Zahnarzt, nicht unter 18).
 - **Putz-Serie** morgens/abends mit Erinnerung, **Zahnarzt-Erinnerung** (6 oder 12 Monate), **Export** als Tabelle.
 
@@ -67,7 +69,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier gen
 | --- | --- | --- | --- |
 | Foto(s): Hauptfoto, optional Nahaufnahme, verkleinert, ohne Standort und Kameradaten | Nur nach Zustimmung, bei jeder Auswertung | Vermittler (Cloudflare Worker) → KI-Dienst (OpenAI) | Farbschätzung |
 | Sprache, Land (`region`) | mit jeder Auswertung (Kern) | wie oben | Antwort in der richtigen Sprache |
-| Ergänzung des Nutzers (`user_correction`: Licht, Blatt, Kronen vorn) | nur wenn der Nutzer „Ergänzen“ nutzt | wie oben | Neu-Einschätzung |
+| Ergänzung des Nutzers (`user_correction`: Licht, Blatt, Kronen vorn) | nur wenn der Nutzer „Ergänzen“ nutzt oder die gemerkte Angabe selbst noch einmal mitschickt | wie oben | Neu-Einschätzung |
 | Zufällige Gerätekennung | mit jeder Auswertung (Kern) | nur Vermittler, nicht gespeichert | Missbrauchsgrenze |
 
 **Bewusst nicht gesendet** (würde das Urteil färben): Gewohnheiten aus dem Fragebogen, Tagebuch, laufende Aufhellung,
@@ -91,7 +93,8 @@ Ablehnung) steht aus; bis dahin A17 höchstens „teilweise“.
 | EU-Grenzen Aufhellung (0,1 % / bis 6 % H₂O₂ nur über Zahnarzt, nicht unter 18) | Richtlinie 2011/84/EU zur Kosmetik-Richtlinie, übernommen in VO (EG) 1223/2009 Anhang III | 2011, unverändert laut Stand 11/2026 (nicht neu geprüft) | EU/EWR; nur bei Methode „Streifen/Gel“ und „Schiene“ gezeigt | 2027-11-28; außerhalb der EU nicht anzeigen (offen) |
 | Reihenfolge der 16 Farbtöne (hell → dunkel) | übliche Helligkeits-Reihenfolge der klassischen 16er-Zahnfarbskala; nur intern | 11/2026 | KI-Antwort → Stufe | 2027-11-28 |
 | Färbe-Gewichte (Kaffee 2, Tee 2, Rotwein 3, Cola 1, Rauchen 4, Beeren 1) und Grenzen 10/25 | eigene grobe Einordnung, **keine Quelle**; in der App als „Grobe Gewichtung je Getränk, keine Messung“ gekennzeichnet | 11/2026 | Tagebuch | vor Einreichen Quelle suchen oder auf Reihenfolge ohne Zahlen reduzieren |
-| Schwelle für Veränderung (2 bzw. 3 Stufen) | eigene Festlegung aus der Unsicherheit von Handyfotos (Studie: ~58 % Treffer bei Helligkeit, Marktfunde Runde 3) | 11/2026 | Verlauf | nach Freigabetest anpassen |
+| Schwelle für Veränderung (4 / 6 / 7 Stufen) | **Annahme, nicht gemessen:** Schätzfehler je Foto 1,2 Stufen (gut) bzw. 2,0 (mittel). Studie ~58 % Treffer bei Helligkeit entspricht rund 0,6 Stufen, vorsichtig verdoppelt (`ShadeUncertainty`). Gerechnet: gleich gebliebene Zähne melden bei diesem Fehler in 3,3 von 100 Vergleichen eine Veränderung (vorher rund 38), eine echte Änderung um 3 Stufen erkennt ein einzelner Vergleich nur in rund 34 von 100 Fällen, um 5 Stufen in rund 76 | 12/2026 | Verlauf | nach Freigabetest anpassen |
+| Hinweise vor dem Aufhellen | Vorher untersuchen lassen: Verbraucherzentrale (node/12908). Schwangerschaft und Stillzeit: Mobil Krankenkasse (Magazin 04-2024), MotherToBaby. Nicht länger als angegeben: MotherToBaby. Unter 18: Richtlinie 2011/84/EU (legislation.gov.uk). Bei Schmerzen aufhören: allgemeine Vorsicht ohne Quelle. **Alle nur Suchauszug, nicht selbst gelesen** | 12/2026 | Aufhellung, Ergebnis | vor Einreichen im Original lesen und von einer Zahnärztin oder einem Zahnarzt gegenlesen lassen |
 | Erwartung je Aufhellungs-Methode | allgemeine Einordnung ohne Zahlen | 11/2026 | Tagebuch, Ergebnis | vor Einreichen von Fachquelle gegenlesen |
 
 ## Wünsche an den Kern

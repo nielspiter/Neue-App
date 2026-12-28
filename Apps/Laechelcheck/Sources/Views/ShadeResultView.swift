@@ -20,9 +20,13 @@ struct ShadeResultView: View {
     @State private var savedID: UUID?
     @State private var showCorrection = false
     @State private var light: LightCheck.Result?
+    /// Erst nach der Messung am Blatt steht fest, ob das Foto zählt.
+    @State private var isMeasured = false
     @State private var picture: SmilePicture?
     @State private var reminder: ReminderState = .open
     @State private var isShown = false
+    /// Gemerkte Angabe zu Kronen und Füllungen.
+    @State private var note = Restorations.note
 
     private enum ReminderState { case open, set, denied }
 
@@ -33,7 +37,7 @@ struct ShadeResultView: View {
     private var isMisleading: Bool { comparability == .poor }
     private var range: ClosedRange<Int> { analysis.stageRange }
     /// Vergleichbare Fotos vor diesem, neueste zuerst.
-    private var earlier: [SmileCheck] { TrendSet.comparable(checks).filter { $0.id != savedID } }
+    private var earlier: [SmileCheck] { TrendSet.comparable(checks).filter { $0.id != savedID && $0.captureID != scan.captureID } }
     private var first: SmileCheck? { earlier.last }
     private var last: SmileCheck? { earlier.first }
     private var tips: [String] {
@@ -41,8 +45,7 @@ struct ShadeResultView: View {
     }
 
     private func trend(against check: SmileCheck) -> ShadeTrend {
-        ShadeTrend.between(previous: check.stage, previousQuality: check.comparability,
-                           current: analysis.stage, currentQuality: comparability)
+        ShadeTrend.between(check.reading, ShadeReading(stage: analysis.stage, range: range, quality: comparability))
     }
 
     private var story: SmileStory {
@@ -96,10 +99,17 @@ struct ShadeResultView: View {
     }
 
     private func prepare() async {
-        if !scan.isDemo || UserDefaults.standard.bool(forKey: "shotScan") { light = LightCheck.measure(scan.image) }
         if scan.opensCorrectionForShot { showCorrection = true }
         let image = scan.image
-        picture = await Task.detached(priority: .userInitiated) { SmileFinder.picture(image) }.value
+        // Nur die Beispielfotos der Bildschirmfotos: reine Mund-Ausschnitte, der Mund liegt an bekannter Stelle.
+        let fallback = scan.isDemo ? Sample.today.lips?.box : nil
+        let found = await Task.detached(priority: .userInitiated) { () -> (SmilePicture, LightCheck.Result?) in
+            let picture = SmileFinder.picture(image)
+            return (picture, picture.light(fallback: fallback))
+        }.value
+        light = found.1
+        picture = found.0
+        isMeasured = true
         withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.45)) { isShown = true }
     }
 
@@ -165,11 +175,12 @@ struct ShadeResultView: View {
             disclosure
         }
         .padding(.horizontal, Smile.margin)
+        .opacity(isMeasured ? 1 : 0)
     }
 
     @ViewBuilder
     private var answer: some View {
-        if analysis.checkWithDentist.suggested { dentist }
+        if analysis.checkWithDentist.suggested { DentistHintView(reason: analysis.checkWithDentist.reason) }
         if isMisleading {
             Fact(title: T("poor.notCounted"), detail: T("poor.why"), tone: Smile.lamp)
             if let last { Text(T("poor.lastGood", Day.long(last.date))).font(.subheadline).foregroundStyle(Smile.mute) }
@@ -188,16 +199,6 @@ struct ShadeResultView: View {
     private var verdict: String {
         guard let first else { return SmileStory.conditions(conditions, light: light) }
         return trend(against: first).verdict
-    }
-
-    private var dentist: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("result.dentist")).font(.body.weight(.semibold)).foregroundStyle(Smile.ink)
-            Text(analysis.checkWithDentist.reason).font(.body).foregroundStyle(Smile.ink)
-            Text(T("result.dentist.body")).font(.subheadline).foregroundStyle(Smile.mute)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Mehr
@@ -223,8 +224,24 @@ struct ShadeResultView: View {
         if scan.canReanalyze {
             Button(T("result.correct")) { showCorrection = true }.buttonStyle(PillStyle(.soft))
         }
+        if !note.isEmpty { remembered }
         if scan.isDemo { DemoPill() }
         MedicalDisclaimer(text: T("result.disclaimer"))
+    }
+
+    /// Die gemerkte Angabe geht nicht von selbst mit: Sie steht hier, und ein Tipp schickt sie mit oder löscht sie.
+    private var remembered: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            small(Restorations.line)
+            if scan.canReanalyze {
+                Button(T("restorations.send")) { scan.reanalyze([T("correct.restorations"): note]) }.buttonStyle(PillStyle(.soft))
+            }
+            Button(T("restorations.delete")) {
+                Restorations.reset()
+                note = ""
+            }
+            .font(.body).foregroundStyle(Smile.accent).frame(minHeight: 44)
+        }
     }
 
     /// Einen Tipp tiefer: Vergleich mit dem letzten Foto, Vergleichbarkeit, Messung am Blatt, Tipp zur Aufnahme und die Erwartung an die laufende Aufhellung.
@@ -242,8 +259,9 @@ struct ShadeResultView: View {
             if WhiteningPlan.method != .none {
                 Fact(title: WhiteningPlan.method.title, detail: WhiteningPlan.method.expectation)
                 small(T("whitening.restorations"))
+                small(T("whitening.care"))
             }
-            small(T("source.trend"))
+            small(ShadeTrend.rule)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -270,8 +288,11 @@ struct ShadeResultView: View {
 
     // MARK: Knöpfe
 
-    @ViewBuilder
     private var actions: some View {
+        buttons.disabled(!isMeasured)
+    }
+
+    private var buttons: some View {
         VStack(spacing: 10) {
             if let status {
                 Text(status).font(.subheadline).foregroundStyle(Smile.mute)
@@ -302,25 +323,23 @@ struct ShadeResultView: View {
     }
 
     private func remind() {
-        Task { reminder = await WindowReminder.schedule() ? .set : .denied }
+        Task {
+            reminder = await WindowReminder.schedule() ? .set : .denied
+            PhotoRhythm.replan(context)
+        }
     }
 
     private func save() {
         guard savedID == nil else { return }
         let counts = !isMisleading
         let photo = scan.image.jpegData(compressionQuality: 0.7)
-        let check = SmileCheck(analysis: analysis, photo: photo, whitening: WhiteningPlan.method, comparability: comparability)
-        savedID = check.id
-        context.insert(check)
-        try? context.save()
+        savedID = SmileSaver.save(analysis, photo: photo, light: light, captureID: scan.captureID, in: context)
         Haptics.success()
         let all = (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? []
         Achievements.evaluate(checks: all, diary: diary, badges: badges)
         core.notePositiveMoment()
         if counts { WindowReminder.cancel() }
-        Task {
-            if await Reminders.requestPermission() { await PhotoRhythm.schedule(after: .now) }
-        }
+        PhotoRhythm.replan(context, asks: true)
     }
 
     private var correctionSheet: some View {
@@ -333,7 +352,44 @@ struct ShadeResultView: View {
             ]
         ) { changes in
             showCorrection = false
+            if let entered = changes[T("correct.restorations")] {
+                Restorations.note = entered
+                note = Restorations.note
+            }
             scan.reanalyze(changes)
         }
+    }
+}
+
+/// Sichert ein Ergebnis im Verlauf. Dieselbe Aufnahme, neu eingeschätzt, ersetzt ihren Eintrag.
+@MainActor
+enum SmileSaver {
+    static func save(_ analysis: SmileAnalysis, photo: Data?, light: LightCheck.Result?, captureID: UUID, in context: ModelContext) -> UUID {
+        let saved = (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? []
+        let check: SmileCheck
+        if let known = saved.first(where: { $0.captureID == captureID }) {
+            known.apply(analysis, light: light)
+            check = known
+        } else {
+            check = SmileCheck(analysis: analysis, photo: photo, whitening: WhiteningPlan.method, light: light, captureID: captureID)
+            context.insert(check)
+        }
+        try? context.save()
+        return check.id
+    }
+}
+
+/// „Lieber anschauen lassen“: im Ergebnis und später beim gesicherten Foto.
+struct DentistHintView: View {
+    let reason: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("result.dentist")).font(.body.weight(.semibold)).foregroundStyle(Smile.ink)
+            Text(reason).font(.body).foregroundStyle(Smile.ink)
+            Text(T("result.dentist.body")).font(.subheadline).foregroundStyle(Smile.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }

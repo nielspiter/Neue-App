@@ -71,9 +71,15 @@ struct EntryView: View {
             onAnswers: { answers in
                 DentistPlan.seedFromAnswers(answers)
                 WhiteningPlan.seedFromAnswers(answers)
-                PhotoRhythm.intervalDays = WhiteningPlan.method == .none ? 28 : 7
+                PhotoRhythm.applyDefault(for: WhiteningPlan.method)
             },
-            plan: { answers, next in PlanView(answers: answers, onContinue: next) },
+            plan: { answers, next in
+                PlanView(answers: answers) {
+                    // Der Plan nennt den ungefähren Termin beim Zahnarzt: Hier ist klar, wofür die Mitteilung ist.
+                    if DentistPlan.lastVisit != nil { Task { await DentistPlan.scheduleReminder(asks: true) } }
+                    next()
+                }
+            },
             main: { RootView() }
         )
     }

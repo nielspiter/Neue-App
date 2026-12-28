@@ -62,7 +62,7 @@ als Alternative zu „3 und Schluss“ prüfen (wie Tooth Shade Scanner, Messlat
 
 **Wer über Wochen aufhellt, erfährt mit Lächelcheck seltener eine Veränderung, die nur am Licht lag, als mit
 Fotoalbum plus Erinnerung.** Prüfbar so: dasselbe Lächeln ohne echte Veränderung bei Fenster- und Lampenlicht,
-mit und ohne Blatt fotografiert; Lächelcheck muss „unverändert“ oder „nicht vergleichbar“ sagen, das Fotoalbum
+mit und ohne Blatt fotografiert; Lächelcheck muss „kein sicherer Unterschied“ oder „nicht vergleichbar“ sagen, das Fotoalbum
 zeigt sichtbar verschiedene Farben.
 
 Stärkste Alternative: **die eigene Fotos-App plus Kalender-Erinnerung** (kostenlos), danach WhiteSmile (gratis mit
@@ -83,7 +83,7 @@ Verlauf und keine Schwelle. Vermerk: **Vorsprung ungeprüft**, bis der Vergleich
   Krankheit; (4) „gut vergleichbar“ bei Blitz oder ohne Blatt.
 - **Zielwert:** grobe Gruppe auf 20 verdeckten Freigabe-Fotos mit bekannter Farbe (Farbmuster-Karte neben dem
   Mund oder Praxis-Messung) in mindestens 75 % richtig oder Nachbar-Gruppe in 100 %; Wiederholung ohne Speicher
-  liefert dieselbe Gruppe in mindestens 90 %; Paare „gleiche Zähne, anderes Licht“ ergeben in 100 % „unverändert“
+  liefert dieselbe Gruppe in mindestens 90 %; Paare „gleiche Zähne, anderes Licht“ ergeben in 100 % „kein sicherer Unterschied“
   oder „nicht vergleichbar“. „Nicht beurteilbar“ (Absage) bei verdeckten Zähnen zählt als richtig.
 - Erreicht der Test den Zielwert nicht, wird das Versprechen verkleinert: dann nur noch Dokumentieren
   (Fotoverlauf unter gleichen Bedingungen) ohne Farbstufe.
@@ -104,7 +104,7 @@ Verlauf und keine Schwelle. Vermerk: **Vorsprung ungeprüft**, bis der Vergleich
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
 | V1 | Weißabgleich mit einem weißen Blatt Papier im Bild: Das iPhone gleicht den Farbstich daran aus, damit zwei Fotos vergleichbar werden | Anleitung „Blatt neben den Mund“; Aufnahme ohne Blatt wird als „weniger verlässlich“ markiert; gleiches Lächeln bei warmem und kaltem Licht landet in derselben oder der Nachbar-Stufe | teilweise: KI urteilt relativ zum Blatt; das iPhone misst die Lichtfarbe am hellsten Bereich nach (`LightCheck`) und stuft Fotos mit Farbstich herunter; ohne Blatt höchstens „mittel sicher“. Echter Weißabgleich vor dem Senden ist Kern-Wunsch |
-| V2 | Veränderung wird erst gemeldet, wenn sie größer ist als die übliche Schwankung; sonst „unverändert“ | Dasselbe Foto zweimal ergibt „unverändert“; die Schwelle rechnet das Gerät | erfüllt: `ShadeTrend` auf dem iPhone, Schwelle 2 Stufen (beide gut vergleichbar) bzw. 3; sonst „unverändert“; mit Test |
+| V2 | Veränderung wird erst gemeldet, wenn sie größer ist als die angenommene Unsicherheit; sonst „kein sicherer Unterschied“ | Dasselbe Foto zweimal ergibt „kein sicherer Unterschied“; die Schwelle rechnet das Gerät | erfüllt: `ShadeTrend` auf dem iPhone, seit 28.12.2026 Schwelle 4 Stufen (beide gut vergleichbar), 6 oder 7 und keine überlappenden Spannen; sonst „kein sicherer Unterschied“ (vorher „unverändert“); mit Test. Der Schätzfehler ist angenommen, nicht gemessen |
 | V3 | Hinweise passend zum eigenen Protokoll (Kaffee, Tee, Rotwein, Rauchen, laufende Aufhellung) statt allgemeiner Tipps | Jeder Hinweis nennt seinen Anlass aus Protokoll oder Fragebogen | erfüllt: Tipps „Weil du Kaffee trinkst: …“ aus Tagebuch und Fragebogen zuerst, danach KI-Tipps |
 
 ### Neuer eigener Vorteil (28.11. spät, weil Enamel „unverändert“ und Lichtführung jetzt auch bietet)
@@ -141,7 +141,7 @@ Falls die Familie echte Beispielfotos verlangt, dann nur frei lizenzierte Bilder
 - **A9 Gleiches Foto, gleiches Ergebnis:** speichern; V2.
 - **A10 Schlechte Fotos ablehnen:** P6.
 - **A11 Korrigieren und neu auswerten:** Protokoll nachtragen, „Aufhellung läuft seit …“, Zahnersatz oder Kronen vorn (die sich nicht aufhellen) angeben.
-- **A12 Nicht mehr behaupten als das Foto hergibt:** keine Aussage zur Zahngesundheit; „unverändert“ heißt nicht „gesund“.
+- **A12 Nicht mehr behaupten als das Foto hergibt:** keine Aussage zur Zahngesundheit; „kein sicherer Unterschied“ heißt nicht „gesund“.
 - **A13 Gemessen und geschätzt trennen:** „Schätzung aus einem Handyfoto, kein Messgerät“ steht an der Leiter.
 - **A14 Nächster Schritt:** Datum der nächsten Aufnahme und ein Hinweis aus dem Protokoll.
 - **A15 Verlauf, Vergleich, Erinnerung:** P2 bis P4.
@@ -162,7 +162,7 @@ Falls die Familie echte Beispielfotos verlangt, dann nur frei lizenzierte Bilder
 ## 8. Die fünf wichtigsten Dinge für diese App
 
 1. Weißabgleich mit dem weißen Blatt: der einzige erklärbare Unterschied zu WhiteSmile und den vielen Kleinst-Apps.
-2. „Unverändert“ ehrlich melden; Veränderung erst oberhalb der Schwankung.
+2. „Kein sicherer Unterschied“ ehrlich melden; Veränderung erst oberhalb der Schwankung.
 3. Eigene, einfache Leiter als Bereich mit Sicherheitsstufe, klar als Schätzung.
 4. Keine Zahnmedizin: kein Wort zu Karies oder Zahnfleisch, keine Produkte, keine geschönte Vorschau.
 5. Vor dem Bau die Konkurrenz nachrecherchieren (Tooth Shade Scanner, Smile AI, TeethMax, Mouthy), weil dieses Papier auf einer einzigen geöffneten Seite steht.
@@ -212,7 +212,7 @@ Pflege-Begleiter), Tooth Shade Scanner (ehrlichste Wortwahl, fairster Preis).
 EN), weiß gemalte Vorschau (PS), Zahn-Befunde (MO), nichts nutzbar ohne Abo (BL), „gemessen“ ohne Beleg (EN).
 
 **Eigenes obendrauf:** Weißabgleich am Blatt Papier mit Messung auf dem iPhone, Vergleichbarkeit je Foto, Veränderung erst
-über der Schwankungsschwelle („unverändert“ ehrlich), Bilanz seit Beginn der Aufhellung.
+über der Unsicherheitsschwelle („kein sicherer Unterschied“ ehrlich), Bilanz seit Beginn der Aufhellung.
 
 **Wiederkehrende Hauptaufgabe (Nr. 33):** alle 1–4 Wochen ein Vergleichsfoto. Tipper beim zweiten Mal: Kamera-Knopf,
 Auslöser, Nahaufnahme, Auswerten, Speichern = 5 (Zielwert ≤ 5; ChatGPT: neuer Chat, Foto, Frage tippen, altes Foto suchen,

@@ -14,7 +14,9 @@ struct PlanView: View {
     private var dentistDetail: String {
         switch answers["dentist"] {
         case "longer", "unknown": return T("plan.dentist.soon")
-        default: return T("plan.dentist.detail")
+        default:
+            guard let due = DentistPlan.upcoming, due > .now else { return T("plan.dentist.soon") }
+            return T("plan.dentist.detail", DentistPlan.monthText(due, isEstimate: DentistPlan.isEstimate))
         }
     }
 

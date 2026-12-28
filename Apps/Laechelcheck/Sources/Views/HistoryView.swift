@@ -126,9 +126,7 @@ struct HistoryView: View {
     /// Bei einer echten Veränderung stehen die beiden Stufen da, aus denen sich der Titel ergibt.
     private var scale: String {
         guard let newest = comparable.first, let first = comparable.last, first.id != newest.id else { return T("history.scale") }
-        let trend = ShadeTrend.between(previous: first.stage, previousQuality: first.comparability,
-                                       current: newest.stage, currentQuality: newest.comparability)
-        switch trend {
+        switch ShadeTrend.between(first.reading, newest.reading) {
         case .brighter, .darker: return T("history.fromTo", first.stage, newest.stage)
         case .withinNoise, .notComparable: return T("history.scale")
         }
@@ -183,7 +181,7 @@ struct HistoryView: View {
         } else {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("history.notCounted")).font(.subheadline.weight(.semibold))
-                Text(SmileStory.poorReason(check.analysis?.conditions)).font(.footnote)
+                Text(SmileStory.poorReason(check.analysis?.conditions, light: check.light)).font(.footnote)
             }
             .foregroundStyle(Smile.lamp)
             .minimumScaleFactor(0.7)
@@ -193,6 +191,7 @@ struct HistoryView: View {
     private func delete(_ check: SmileCheck) {
         context.delete(check)
         try? context.save()
+        PhotoRhythm.replan(context)
     }
 }
 
@@ -222,11 +221,12 @@ struct PhotoPage: View {
                 TitleBlock(title: T("group.\(ShadeScale.group(of: check.stage))"), detail: T("result.range", check.lowStage, check.highStage))
                 ShadeLadder(range: check.lowStage...max(check.lowStage, check.highStage), label: Day.short(check.date))
             } else {
-                TitleBlock(title: T("poor.notCounted"), detail: SmileStory.poorReason(check.analysis?.conditions))
+                TitleBlock(title: T("poor.notCounted"), detail: SmileStory.poorReason(check.analysis?.conditions, light: check.light))
             }
             if let conditions = check.analysis?.conditions {
-                Fact(title: T("result.comparability.\(check.comparability.rawValue)"), detail: SmileStory.conditions(conditions, light: nil))
+                Fact(title: T("result.comparability.\(check.comparability.rawValue)"), detail: SmileStory.conditions(conditions, light: check.light))
             }
+            if let hint = check.analysis?.checkWithDentist, hint.suggested { DentistHintView(reason: hint.reason) }
             if check.whiteningRaw != WhiteningMethod.none.rawValue, let method = WhiteningMethod(rawValue: check.whiteningRaw) {
                 Fact(title: T("result.whitening"), detail: method.title)
             }
@@ -245,5 +245,6 @@ struct PhotoPage: View {
         dismiss()
         context.delete(check)
         try? context.save()
+        PhotoRhythm.replan(context)
     }
 }

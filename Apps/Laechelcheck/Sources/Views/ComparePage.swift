@@ -23,8 +23,7 @@ struct ComparePage: View {
     }
 
     private func trend(_ before: SmileCheck, _ after: SmileCheck) -> ShadeTrend {
-        ShadeTrend.between(previous: before.stage, previousQuality: before.comparability,
-                           current: after.stage, currentQuality: after.comparability)
+        ShadeTrend.between(before.reading, after.reading)
     }
 
     var body: some View {
@@ -73,7 +72,7 @@ struct ComparePage: View {
         .padding(.bottom, 12)
         // Die Erklärung beginnt erst beim Rollen, statt halb hinter der Menüleiste zu stehen.
         .firstScreen()
-        Fact(title: change.detail, detail: T("source.trend"))
+        Fact(title: change.detail, detail: ShadeTrend.rule)
         shareButton
             .task(id: [before.id, after.id]) { shareImage = await ShareCard.image(before: before, after: after, title: story.title) }
     }

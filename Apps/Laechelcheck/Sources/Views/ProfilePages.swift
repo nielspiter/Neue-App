@@ -71,24 +71,26 @@ private struct ChoiceList<Value: Hashable>: View {
 
 /// Wie oft ein Vergleichsfoto dran ist.
 struct RhythmPage: View {
-    @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
+    @Environment(\.modelContext) private var context
     @State private var days = PhotoRhythm.intervalDays
 
     var body: some View {
         SubPage(T("profile.photo.rhythm")) {
             ChoiceList(options: [7, 14, 28].map { (value: $0, title: ProfileScreen.rhythmText($0)) }, selection: $days)
                 .onChange(of: days) { _, value in
-                    PhotoRhythm.intervalDays = value
-                    if let last = checks.first?.date { Task { await PhotoRhythm.schedule(after: last) } }
+                    PhotoRhythm.choose(value)
+                    PhotoRhythm.replan(context, asks: true)
                 }
-            Note(T("profile.reminders.footer"))
+            if WhiteningPlan.isAllowed { Note(T("profile.reminders.footer")) }
         }
     }
 }
 
-/// Laufende Aufhellung: das Fotopaar seit dem Beginn, die gewählte Methode und das Startdatum. Erwartung, EU-Regel und
-/// der Hinweis zu Füllungen stehen ungekürzt unter „Mehr dazu“.
+/// Laufende Aufhellung: das Fotopaar seit dem Beginn, die gewählte Methode und das Startdatum. Die Hinweise zu Schwangerschaft,
+/// Dauer und Schmerzen stehen bei jeder Methode offen da; Erwartung, EU-Regel und Füllungen unter „Mehr dazu“.
+/// Unter 18 steht hier nur der Verweis auf die Zahnarztpraxis.
 struct WhiteningPage: View {
+    @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     @State private var method = WhiteningPlan.method
@@ -100,6 +102,28 @@ struct WhiteningPage: View {
 
     var body: some View {
         SubPage(T("diary.whitening")) {
+            if WhiteningPlan.isAllowed { plan } else { minor }
+        }
+        .onChange(of: method) { _, value in change(to: value) }
+    }
+
+    private var minor: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TitleBlock(title: T("whitening.minor.title"), detail: T("whitening.minor.detail"))
+            Note(T("whitening.eu.source"))
+        }
+    }
+
+    /// Drei kurze Regeln für jede Methode, mit der Quelle.
+    private var care: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Fact(title: T("whitening.care.title"), detail: T("whitening.care"))
+            Note(T("whitening.care.source"))
+        }
+    }
+
+    private var plan: some View {
+        VStack(alignment: .leading, spacing: 20) {
             if method == .none {
                 ChoiceList(options: options, selection: $method)
             } else {
@@ -114,6 +138,7 @@ struct WhiteningPage: View {
                     Rule()
                 }
             }
+            care
             DisclosureGroup {
                 facts.padding(.top, 8)
             } label: {
@@ -121,7 +146,6 @@ struct WhiteningPage: View {
             }
             .disclosureGroupStyle(RowDisclosure())
         }
-        .onChange(of: method) { _, value in change(to: value) }
     }
 
     /// Erstes und neuestes zählendes Foto seit dem Beginn; was noch fehlt, hat schon seinen Platz.
@@ -148,9 +172,8 @@ struct WhiteningPage: View {
         }
     }
 
-    private var firstSinceStart: SmileCheck? {
-        TrendSet.comparable(checks).last { $0.date >= Calendar.current.startOfDay(for: start) }
-    }
+    /// Dasselbe Ausgangsfoto wie in der Bilanz.
+    private var firstSinceStart: SmileCheck? { WhiteningPlan.baseline(checks: checks, since: start) }
 
     private var nextLabel: String {
         guard let next = PhotoRhythm.nextPhoto(after: firstSinceStart?.date ?? .now), next > .now else { return T("tab.today") }
@@ -184,24 +207,20 @@ struct WhiteningPage: View {
     private var facts: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(method.expectation).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
-            if method == .homeKit || method == .dentistHome {
+            if method != .none && method != .toothpaste {
                 Fact(title: T("whitening.eu.title"), detail: T("whitening.eu.body"))
                 Note(T("whitening.eu.source"))
             }
-            Note(T("whitening.restorations"))
+            Note(Restorations.line)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func change(to value: WhiteningMethod) {
-        WhiteningPlan.method = value
-        if value == .none {
-            WhiteningPlan.start = nil
-        } else if WhiteningPlan.start == nil {
-            WhiteningPlan.start = .now
-            start = .now
-        }
-        PhotoRhythm.intervalDays = value == .none ? 28 : 7
+        WhiteningPlan.choose(value)
+        if let begin = WhiteningPlan.start { start = begin }
+        PhotoRhythm.applyDefault(for: value)
+        PhotoRhythm.replan(context, asks: true)
     }
 }
 
@@ -213,14 +232,17 @@ struct DentistPage: View {
     @State private var lastVisit = DentistPlan.lastVisit ?? .now
     @State private var knowsVisit = DentistPlan.lastVisit != nil
     @State private var months = DentistPlan.intervalMonths
+    @State private var isEstimate = DentistPlan.isEstimate
+    @State private var isDenied = false
 
     private var due: Date? { knowsVisit ? DentistPlan.nextDue(lastVisit: lastVisit, months: months) : nil }
 
     var body: some View {
         SubPage(T("profile.dentist")) {
             if let due {
-                TitleBlock(title: due <= .now ? T("today.dentist.overdue") : due.formatted(.dateTime.month(.wide).year()),
+                TitleBlock(title: due <= .now ? T("today.dentist.overdue") : DentistPlan.monthText(due, isEstimate: isEstimate),
                            detail: T("profile.dentist.next"))
+                if isEstimate { Text(T("dentist.approx.detail")).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true) }
             } else {
                 Text(T("today.dentist.unknown")).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
             }
@@ -233,25 +255,30 @@ struct DentistPage: View {
                     ChoiceList(options: [6, 12].map { (value: $0, title: T("profile.months", $0)) }, selection: $months)
                 }
             }
+            if isDenied { Text(T("reminder.denied")).font(.subheadline).foregroundStyle(Smile.lamp).fixedSize(horizontal: false, vertical: true) }
             Note(T("profile.dentist.footer"))
             Note(T("today.dentist.body"))
         }
-        .onChange(of: knowsVisit) { _, _ in save() }
-        .onChange(of: lastVisit) { _, _ in save() }
+        // Ein selbst gewähltes Datum ist keine Schätzung mehr.
+        .onChange(of: knowsVisit) { _, _ in
+            isEstimate = false
+            save()
+        }
+        .onChange(of: lastVisit) { _, _ in
+            isEstimate = false
+            save()
+        }
         .onChange(of: months) { _, _ in save() }
+        // Die Seite sagt eine Erinnerung zu, also muss sie auch geplant sein.
+        .task { if knowsVisit { isDenied = await !DentistPlan.scheduleReminder(asks: !ScreenshotSupport.isShot) && !ScreenshotSupport.isShot } }
     }
 
     private func save() {
         DentistPlan.lastVisit = knowsVisit ? lastVisit : nil
+        DentistPlan.isEstimate = isEstimate
         DentistPlan.intervalMonths = months
         Achievements.evaluate(checks: checks, diary: diary, badges: badges)
-        Task {
-            if knowsVisit, await Reminders.requestPermission() {
-                await DentistPlan.scheduleReminder()
-            } else {
-                Reminders.cancel([DentistPlan.reminderID])
-            }
-        }
+        Task { isDenied = await !DentistPlan.scheduleReminder(asks: true) }
     }
 }
 

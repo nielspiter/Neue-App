@@ -47,3 +47,93 @@ light
 14e-tagebuch-gross -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 14f-ich-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 14g-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Nachprüfung Dezember 2026: neue Zustände und jede Unterseite hell, dunkel, mit größter und kleinster Schrift.
+light
+15-nicht-moeglich -shotStage 2 -seedDemo YES -shotScanOff YES
+15b-unter-18-aufhellung -shotStage 2 -seedDemo YES -seedMinor YES -startTab profile -startPage whitening
+15c-unter-18-ich -shotStage 2 -seedDemo YES -seedMinor YES -startTab profile
+15d-zahnarzt-geschaetzt -shotStage 2 -seedDemo YES -seedEstimate YES -startTab profile -startPage dentist
+15e-takt -shotStage 2 -seedDemo YES -startTab profile -startPage rhythm
+15f-ergaenzen -shotStage 2 -seedDemo YES -shotScan YES -shotCorrect YES
+15g-geburtsjahr -shotStage 0 -shotQuestion 2
+dark
+16-einstieg-dunkel -shotStage 0
+16-foto-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotCameraPreview YES
+16-ich-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab profile
+16-vergleich-dunkel -shotStage 2 -seedDemo YES -seedToday YES -startTab history -startPage compare
+16-fotoseite-dunkel -shotStage 2 -seedDemo YES -seedToday YES -startTab history -startPage photo
+16-takt-dunkel -shotStage 2 -seedDemo YES -startTab profile -startPage rhythm
+16-aufhellung-dunkel -shotStage 2 -seedDemo YES -startTab profile -startPage whitening
+16-zahnarzt-geschaetzt-dunkel -shotStage 2 -seedDemo YES -seedEstimate YES -startTab profile -startPage dentist
+16-abzeichen-dunkel -shotStage 2 -seedDemo YES -startTab profile -startPage badges
+16-einstellungen-dunkel -shotStage 2 -seedDemo YES -startTab profile -startPage settings
+16-nicht-moeglich-dunkel -shotStage 2 -seedDemo YES -shotScanOff YES
+16-ergebnis-lampe-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotLamp YES -qaPhoto beispiel-3-lampe
+16-zustimmung-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+16-unter-18-dunkel -shotStage 2 -seedDemo YES -seedMinor YES -startTab profile -startPage whitening
+16-plan-dunkel -shotStage 1 -seedDemo YES
+16-fragebogen-dunkel -shotStage 0 -shotSkipWelcome YES
+light
+17-vergleich-gross -shotStage 2 -seedDemo YES -seedToday YES -startTab history -startPage compare -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-fotoseite-gross -shotStage 2 -seedDemo YES -seedToday YES -startTab history -startPage photo -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-takt-gross -shotStage 2 -seedDemo YES -startTab profile -startPage rhythm -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-aufhellung-gross -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-zahnarzt-geschaetzt-gross -shotStage 2 -seedDemo YES -seedEstimate YES -startTab profile -startPage dentist -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-abzeichen-gross -shotStage 2 -seedDemo YES -startTab profile -startPage badges -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-einstellungen-gross -shotStage 2 -seedDemo YES -startTab profile -startPage settings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-nicht-moeglich-gross -shotStage 2 -seedDemo YES -shotScanOff YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-ergebnis-lampe-gross -shotStage 2 -seedDemo YES -shotScan YES -shotLamp YES -qaPhoto beispiel-3-lampe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-zustimmung-gross -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-unter-18-gross -shotStage 2 -seedDemo YES -seedMinor YES -startTab profile -startPage whitening -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-plan-gross -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-fragebogen-gross -shotStage 0 -shotSkipWelcome YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-einstieg-klein -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-foto-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-ich-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-heute-klein -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-verlauf-klein -shotStage 2 -seedDemo YES -seedToday YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-tagebuch-klein -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-ergebnis-klein -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-bezahlseite-klein -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-vergleich-klein -shotStage 2 -seedDemo YES -seedToday YES -startTab history -startPage compare -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-fotoseite-klein -shotStage 2 -seedDemo YES -seedToday YES -startTab history -startPage photo -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-takt-klein -shotStage 2 -seedDemo YES -startTab profile -startPage rhythm -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-aufhellung-klein -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-zahnarzt-geschaetzt-klein -shotStage 2 -seedDemo YES -seedEstimate YES -startTab profile -startPage dentist -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-abzeichen-klein -shotStage 2 -seedDemo YES -startTab profile -startPage badges -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-einstellungen-klein -shotStage 2 -seedDemo YES -startTab profile -startPage settings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-nicht-moeglich-klein -shotStage 2 -seedDemo YES -shotScanOff YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-ergebnis-lampe-klein -shotStage 2 -seedDemo YES -shotScan YES -shotLamp YES -qaPhoto beispiel-3-lampe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-zustimmung-klein -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-unter-18-klein -shotStage 2 -seedDemo YES -seedMinor YES -startTab profile -startPage whitening -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-plan-klein -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+18-fragebogen-klein -shotStage 0 -shotSkipWelcome YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+19-en-heute -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
+19-en-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (en) -AppleLocale en_US
+19-en-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -AppleLanguages (en) -AppleLocale en_US
+19-en-ich -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (en) -AppleLocale en_US
+19-fr-heute -shotStage 2 -seedDemo YES -AppleLanguages (fr) -AppleLocale fr_FR
+19-fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR
+19-fr-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -AppleLanguages (fr) -AppleLocale fr_FR
+19-fr-ich -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (fr) -AppleLocale fr_FR
+19-es-heute -shotStage 2 -seedDemo YES -AppleLanguages (es) -AppleLocale es_ES
+19-es-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (es) -AppleLocale es_ES
+19-es-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -AppleLanguages (es) -AppleLocale es_ES
+19-es-ich -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (es) -AppleLocale es_ES
+19-it-heute -shotStage 2 -seedDemo YES -AppleLanguages (it) -AppleLocale it_IT
+19-it-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (it) -AppleLocale it_IT
+19-it-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -AppleLanguages (it) -AppleLocale it_IT
+19-it-ich -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (it) -AppleLocale it_IT
+19-pt-heute -shotStage 2 -seedDemo YES -AppleLanguages (pt) -AppleLocale pt_PT
+19-pt-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pt) -AppleLocale pt_PT
+19-pt-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -AppleLanguages (pt) -AppleLocale pt_PT
+19-pt-ich -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (pt) -AppleLocale pt_PT
+19-nl-heute -shotStage 2 -seedDemo YES -AppleLanguages (nl) -AppleLocale nl_NL
+19-nl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (nl) -AppleLocale nl_NL
+19-nl-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -AppleLanguages (nl) -AppleLocale nl_NL
+19-nl-ich -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (nl) -AppleLocale nl_NL
+19-pl-heute -shotStage 2 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL
+19-pl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
+19-pl-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening -AppleLanguages (pl) -AppleLocale pl_PL
+19-pl-ich -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (pl) -AppleLocale pl_PL
+

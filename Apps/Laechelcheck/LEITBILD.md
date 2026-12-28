@@ -5,7 +5,7 @@ Unterschied der Zähne. Ist es gelb, hat das Licht getäuscht. Das sieht man, oh
 Schrift: Das Datum steht auf dem Blatt im Foto.
 
 **Eine Seite, ein Satz.** Die großen Fotostreifen sind das Lauteste, der Titel sagt in Worten, was man daran sieht. Heute
-zeigt das letzte Foto groß und direkt darunter, über dem Knopf, das leere Blatt mit dem nächsten Termin; „3 Stufen heller“ ist dort nur eine
+zeigt das letzte Foto groß und direkt darunter, über dem Knopf, das leere Blatt mit dem nächsten Termin; „4 Stufen heller“ ist dort nur eine
 kleine Zeile. Ist heute kein Foto dran, stehen dort erstes und letztes Foto untereinander, der Termin am Knopf. Im Ergebnis stehen unter den Fotos zwei schmale Leisten mit Stufe und geschätzter Spanne. Der Vergleich beginnt mit dem
 Schieberegler (Münder deckungsgleich, `PairPlacement`) und zeigt beide Spannen auf einer gemeinsamen Leiste. Jede Leiste nennt „hell“ und „dunkel“.
 
@@ -34,7 +34,7 @@ Ergebnis zweimal 176, Verlauf 96, Bezahlseite 104. Kamera: Vorbild und laufendes
 ## Verbote
 - Kein farbiger oder getönter Grund: Er verfälscht den Blick auf Zahnfarben. Fotos im Dunkeln nicht abdunkeln.
 - Keine Note für das Lächeln, keine geschönte Vorschau, kein „strahlend weiß“.
-- Keine Veränderung melden, die im Bereich der üblichen Schwankung liegt. „Gelb statt weiß“ nur, wenn das iPhone es am Blatt misst.
+- Keine Veränderung melden, die nicht größer ist als die angenommene Unsicherheit beider Fotos; dann heißt es „Kein sicherer Unterschied“, nie „unverändert“. „Gelb statt weiß“ nur, wenn das iPhone es am Blatt misst.
 - Beispielbilder nie ohne das Wort „Beispiel“.
 - Möglichst nie dieselbe Aufnahme als zwei Tage zeigen. Ausnahme seit 26.12.2026: `beispiel-4` und `demo-scan` stammen aus fast derselben Aufnahme (anderer Ausschnitt, andere Neigung und Mundhaltung). Einstieg, erster Tag und Reihe zeigen verschiedene Menschen.
 - Keine Karten mit Schatten, keine Verläufe, keine Großbuchstaben-Titel, kein Mund-Symbol, keine Tassenränder.

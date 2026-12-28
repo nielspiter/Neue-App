@@ -122,7 +122,7 @@ private struct ComparisonToday: View {
     private var rows: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let newest = checks.first, !newest.countsInTrend {
-                Text(T("today.newestPoor", Day.long(newest.date), SmileStory.poorReason(newest.analysis?.conditions)))
+                Text(T("today.newestPoor", Day.long(newest.date), SmileStory.poorReason(newest.analysis?.conditions, light: newest.light)))
                     .font(.subheadline).foregroundStyle(Smile.lamp)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -1,5 +1,6 @@
 import Foundation
 import PhotoCore
+import SwiftData
 
 /// Putz-Protokoll morgens und abends (nur auf dem iPhone, UserDefaults).
 enum BrushLog {
@@ -134,7 +135,9 @@ enum DiaryPhotos {
     }
 
     private static func age(of date: Date, now: Date, calendar: Calendar) -> Int {
-        calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
+        // Von Mittag zu Mittag: Wird die Uhr um Mitternacht umgestellt (Kairo), beginnt ein Tag erst um 1 Uhr und zählte sonst nicht voll.
+        func noon(_ value: Date) -> Date { calendar.date(bySettingHour: 12, minute: 0, second: 0, of: value) ?? value }
+        return calendar.dateComponents([.day], from: noon(date), to: noon(now)).day ?? 0
     }
 }
 
@@ -151,15 +154,51 @@ enum CareTips {
     }
 }
 
+/// Mitteilungen des iPhones. Austauschbar, damit die Tests sehen, was wirklich geplant wird.
+struct ReminderDesk {
+    var ask: () async -> Bool
+    var isAllowed: () async -> Bool
+    var add: (_ id: String, _ date: Date, _ title: String, _ body: String) async -> Void
+    var cancel: ([String]) -> Void
+
+    static let live = ReminderDesk(
+        ask: { await Reminders.requestPermission() },
+        isAllowed: { await Reminders.isAuthorized() },
+        add: { id, date, title, body in await Reminders.scheduleOnce(id: id, at: date, title: title, body: body) },
+        cancel: { Reminders.cancel($0) }
+    )
+    static var current = live
+
+    static let hour = 10
+
+    static func atTen(_ day: Date, calendar: Calendar) -> Date {
+        calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+    }
+
+    static func tomorrowAtTen(_ now: Date, calendar: Calendar) -> Date {
+        atTen(calendar.date(byAdding: .day, value: 1, to: now) ?? now, calendar: calendar)
+    }
+}
+
 /// Zahnarzt-Kontrolle: letzter Besuch und Abstand (nur auf dem iPhone).
 enum DentistPlan {
     static let lastVisitKey = "laechelcheck.dentist.last"
     static let intervalKey = "laechelcheck.dentist.months"
+    /// Der letzte Besuch ist nur aus der Fragebogen-Antwort geschätzt.
+    static let estimateKey = "laechelcheck.dentist.estimate"
+    /// Für welche fällige Kontrolle schon eine Mitteilung geplant ist und wann sie kommt.
+    static let plannedDueKey = "laechelcheck.dentist.planned.due"
+    static let plannedAtKey = "laechelcheck.dentist.planned.at"
     static let reminderID = "laechelcheck.dentist"
 
     static var lastVisit: Date? {
         get { UserDefaults.standard.object(forKey: lastVisitKey) as? Date }
         set { UserDefaults.standard.set(newValue, forKey: lastVisitKey) }
+    }
+
+    static var isEstimate: Bool {
+        get { lastVisit != nil && UserDefaults.standard.bool(forKey: estimateKey) }
+        set { UserDefaults.standard.set(newValue, forKey: estimateKey) }
     }
 
     /// Üblich sind zwei Kontrollen im Jahr; einstellbar 6 oder 12 Monate.
@@ -175,9 +214,21 @@ enum DentistPlan {
 
     static var upcoming: Date? { nextDue(lastVisit: lastVisit, months: intervalMonths) }
 
-    /// Aus der Fragebogen-Antwort einen ungefähren letzten Besuch ableiten, wenn noch keiner eingetragen ist.
+    /// „März 2027“, geschätzt „ca. März 2027“.
+    static func monthText(_ due: Date, isEstimate: Bool) -> String {
+        let month = due.formatted(.dateTime.month(.wide).year())
+        return isEstimate ? T("dentist.approx", month) : month
+    }
+
+    /// Zu welcher Antwort des Fragebogens ein Datum passt.
+    static func answer(for visit: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        let months = calendar.dateComponents([.month], from: visit, to: now).month ?? 0
+        return months < 6 ? "recent" : (months < 12 ? "year" : "longer")
+    }
+
+    /// Aus der Fragebogen-Antwort einen ungefähren letzten Besuch ableiten. Ein selbst eingetragenes Datum bleibt, solange die
+    /// Antwort dazu passt; sonst gilt die neue Antwort, wieder als Schätzung.
     static func seedFromAnswers(_ answers: OnboardingAnswers, now: Date = .now) {
-        guard lastVisit == nil else { return }
         let months: Int?
         switch answers["dentist"] {
         case "recent": months = 3
@@ -185,26 +236,60 @@ enum DentistPlan {
         case "longer": months = 15
         default: months = nil
         }
-        if let months { lastVisit = Calendar.current.date(byAdding: .month, value: -months, to: now) }
+        guard let months else {
+            if isEstimate { lastVisit = nil; isEstimate = false }
+            return
+        }
+        if let lastVisit, answer(for: lastVisit, now: now) == answers["dentist"] { return }
+        lastVisit = Calendar.current.date(byAdding: .month, value: -months, to: now)
+        isEstimate = true
     }
 
-    static func scheduleReminder() async {
-        Reminders.cancel([reminderID])
-        guard let due = upcoming, due > .now else { return }
-        await Reminders.scheduleOnce(id: reminderID, at: due, title: T("reminder.dentist.title"), body: T("reminder.dentist.body"))
+    /// Eine Mitteilung je fälliger Kontrolle: am Tag selbst um 10 Uhr, ist sie schon fällig, morgen um 10 Uhr. `nil`, wenn sie
+    /// für diese Kontrolle schon gekommen ist.
+    static func reminderDate(due: Date, planned: (due: Date, at: Date)?, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        if let planned, planned.due == due { return planned.at > now ? planned.at : nil }
+        let day = ReminderDesk.atTen(due, calendar: calendar)
+        return day > now ? day : ReminderDesk.tomorrowAtTen(now, calendar: calendar)
+    }
+
+    private static var planned: (due: Date, at: Date)? {
+        guard let due = UserDefaults.standard.object(forKey: plannedDueKey) as? Date,
+              let at = UserDefaults.standard.object(forKey: plannedAtKey) as? Date else { return nil }
+        return (due, at)
+    }
+
+    /// Plant die Erinnerung passend zum gespeicherten Stand. `false`, wenn Mitteilungen nicht erlaubt sind.
+    @discardableResult
+    static func scheduleReminder(asks: Bool, now: Date = .now) async -> Bool {
+        let desk = ReminderDesk.current
+        guard let due = upcoming else {
+            desk.cancel([reminderID])
+            return true
+        }
+        guard await (asks ? desk.ask() : desk.isAllowed()) else { return false }
+        desk.cancel([reminderID])
+        guard let at = reminderDate(due: due, planned: planned, now: now) else { return true }
+        UserDefaults.standard.set(due, forKey: plannedDueKey)
+        UserDefaults.standard.set(at, forKey: plannedAtKey)
+        await desk.add(reminderID, at, T("reminder.dentist.title"), T(isEstimate ? "reminder.dentist.body.approx" : "reminder.dentist.body"))
+        return true
     }
 
     static func reset() {
-        UserDefaults.standard.removeObject(forKey: lastVisitKey)
-        UserDefaults.standard.removeObject(forKey: intervalKey)
-        Reminders.cancel([reminderID])
+        for key in [lastVisitKey, intervalKey, estimateKey, plannedDueKey, plannedAtKey] { UserDefaults.standard.removeObject(forKey: key) }
+        ReminderDesk.current.cancel([reminderID])
     }
 }
 
-/// Vergleichsfoto im festen Takt: gleicher Wochentag, gleiche Uhrzeit.
+/// Vergleichsfoto im festen Takt. Hier entstehen alle Mitteilungen dazu, immer aus dem letzten Foto, das zählt, und dem Takt.
 enum PhotoRhythm {
     static let reminderID = "laechelcheck.photo.weekly"
     static let daysKey = "laechelcheck.photo.days"
+    static let customKey = "laechelcheck.photo.days.custom"
+    /// So viele Termine stehen im Voraus fest: Wer eine Mitteilung übergeht, bekommt im selben Takt die nächste.
+    static let ahead = 6
+    static var reminderIDs: [String] { [reminderID] + (1..<ahead).map { "\(reminderID).\($0)" } }
 
     /// 7 (wöchentlich, während einer Aufhellung) oder 28 Tage (sonst).
     static var intervalDays: Int {
@@ -212,36 +297,125 @@ enum PhotoRhythm {
         set { UserDefaults.standard.set(newValue, forKey: daysKey) }
     }
 
+    /// Selbst gewählter Takt: Fragebogen und Aufhellung ändern ihn nicht mehr.
+    static func choose(_ days: Int) {
+        intervalDays = days
+        UserDefaults.standard.set(true, forKey: customKey)
+    }
+
+    static func applyDefault(for method: WhiteningMethod) {
+        guard !UserDefaults.standard.bool(forKey: customKey) else { return }
+        intervalDays = method == .none ? 28 : 7
+    }
+
     static func nextPhoto(after last: Date?, days: Int = intervalDays, calendar: Calendar = .current) -> Date? {
         guard let last else { return nil }
         return calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: last))
     }
 
-    static func reset() {
-        UserDefaults.standard.removeObject(forKey: daysKey)
-        Reminders.cancel([reminderID])
+    /// Alle geplanten Mitteilungen. `last` ist das letzte Foto, das zählt; ohne eines (oder wenn der Termin vorbei ist) ist das
+    /// Foto heute dran, und die Mitteilung kommt morgen um 10 Uhr. `window` ist der Tag, an dem schon „Jetzt ans Fenster“ kommt.
+    static func reminderDates(last: Date?, hasPhotos: Bool, days: Int = intervalDays, window: Date? = nil,
+                              now: Date = .now, calendar: Calendar = .current) -> [Date] {
+        guard hasPhotos, days > 0 else { return [] }
+        let due = nextPhoto(after: last, days: days, calendar: calendar).map { ReminderDesk.atTen($0, calendar: calendar) }
+        let first = due.flatMap { $0 > now ? $0 : nil } ?? ReminderDesk.tomorrowAtTen(now, calendar: calendar)
+        return (0..<ahead).compactMap { calendar.date(byAdding: .day, value: $0 * days, to: first) }
+            .filter { date in window.map { !calendar.isDate($0, inSameDayAs: date) } ?? true }
     }
 
-    static func schedule(after last: Date) async {
-        Reminders.cancel([reminderID])
-        guard let next = nextPhoto(after: last),
-              let at = Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: next) else { return }
-        await Reminders.scheduleOnce(id: reminderID, at: at, title: T("reminder.photo.title"), body: T("reminder.photo.body"))
+    static func reset() {
+        UserDefaults.standard.removeObject(forKey: daysKey)
+        UserDefaults.standard.removeObject(forKey: customKey)
+        ReminderDesk.current.cancel(reminderIDs)
+    }
+
+    /// `false`, wenn Mitteilungen nicht erlaubt sind.
+    @discardableResult
+    static func schedule(last: Date?, hasPhotos: Bool, asks: Bool, now: Date = .now) async -> Bool {
+        let desk = ReminderDesk.current
+        let dates = reminderDates(last: last, hasPhotos: hasPhotos, window: WindowReminder.day(now: now), now: now)
+        guard !dates.isEmpty else {
+            desk.cancel(reminderIDs)
+            return true
+        }
+        guard await (asks ? desk.ask() : desk.isAllowed()) else { return false }
+        desk.cancel(reminderIDs)
+        for (id, date) in zip(reminderIDs, dates) { await desk.add(id, date, T("reminder.photo.title"), T("reminder.photo.body")) }
+        return true
+    }
+
+    @MainActor private static var running: Task<Void, Never>?
+
+    /// Nach jedem Schritt, der den Termin ändert: Sichern, Löschen, Takt, Methode, Alles löschen, App-Start. Plant immer aus dem
+    /// Bestand, die Aufrufe laufen nacheinander.
+    @MainActor @discardableResult
+    static func replan(_ context: ModelContext, asks: Bool = false, now: Date = .now) -> Task<Void, Never> {
+        let checks = (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? []
+        let last = TrendSet.comparable(checks).map(\.date).max()
+        let hasPhotos = !checks.isEmpty
+        let before = running
+        let task = Task { @MainActor in
+            await before?.value
+            await schedule(last: last, hasPhotos: hasPhotos, asks: asks, now: now)
+            await DentistPlan.scheduleReminder(asks: asks, now: now)
+        }
+        running = task
+        return task
     }
 }
 
 /// Einmalige Erinnerung nach einem Foto bei falschem Licht: morgen um 10 Uhr ans Fenster.
 enum WindowReminder {
     static let reminderID = "laechelcheck.photo.window"
+    static let dayKey = "laechelcheck.photo.window.day"
+
+    /// Wann sie kommt, solange das noch bevorsteht.
+    static func day(now: Date = .now) -> Date? {
+        (UserDefaults.standard.object(forKey: dayKey) as? Date).flatMap { $0 > now ? $0 : nil }
+    }
 
     /// `false`, wenn Mitteilungen nicht erlaubt sind.
-    static func schedule() async -> Bool {
-        guard await Reminders.requestPermission() else { return false }
-        await Reminders.scheduleOnce(id: reminderID, afterDays: 1, hour: 10, title: T("reminder.window.title"), body: T("reminder.photo.body"))
+    static func schedule(now: Date = .now) async -> Bool {
+        let desk = ReminderDesk.current
+        guard await desk.ask() else { return false }
+        let date = ReminderDesk.tomorrowAtTen(now, calendar: .current)
+        UserDefaults.standard.set(date, forKey: dayKey)
+        await desk.add(reminderID, date, T("reminder.window.title"), T("reminder.photo.body"))
         return true
     }
 
-    static func cancel() { Reminders.cancel([reminderID]) }
+    static func cancel() {
+        UserDefaults.standard.removeObject(forKey: dayKey)
+        ReminderDesk.current.cancel([reminderID])
+    }
+}
+
+/// Kronen, Füllungen oder Verblendungen vorn, wie unter „Ergänzen“ eingetragen. Bleibt auf dem iPhone und steht bei
+/// jedem weiteren Ergebnis; mitgeschickt wird die Angabe nur, wenn man dort darauf tippt.
+enum Restorations {
+    static let key = "laechelcheck.restorations"
+
+    static var note: String {
+        get { UserDefaults.standard.string(forKey: key) ?? "" }
+        set { UserDefaults.standard.set(String(newValue.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120)), forKey: key) }
+    }
+
+    /// „Deine Angabe: Krone oben links. Füllungen, Kronen und Veneers hellen nicht auf.“
+    static var line: String {
+        note.isEmpty ? T("whitening.restorations") : T("restorations.yours", note) + " " + T("whitening.restorations")
+    }
+
+    static func reset() { UserDefaults.standard.removeObject(forKey: key) }
+}
+
+/// Aufhellen begleitet die App erst ab 18. Bekannt ist nur das Geburtsjahr, darum zählt erst das Jahr nach dem 18. Geburtstag;
+/// ohne Angabe gilt: nicht volljährig.
+enum Adult {
+    static func isAdult(_ answers: OnboardingAnswers, now: Date = .now) -> Bool {
+        guard let year = answers.int("birthYear") else { return false }
+        return AgeGate.age(birthYear: year, now: now) > 18
+    }
 }
 
 /// Laufende Aufhellung: Methode und Beginn (nur auf dem iPhone).
@@ -250,35 +424,56 @@ enum WhiteningPlan {
     static let startKey = "laechelcheck.whitening.start"
 
     static var method: WhiteningMethod {
-        get { WhiteningMethod(rawValue: UserDefaults.standard.string(forKey: methodKey) ?? "") ?? .none }
+        get {
+            guard isAllowed else { return .none }
+            return WhiteningMethod(rawValue: UserDefaults.standard.string(forKey: methodKey) ?? "") ?? .none
+        }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: methodKey) }
     }
 
     static var start: Date? {
-        get { UserDefaults.standard.object(forKey: startKey) as? Date }
+        get { isAllowed ? UserDefaults.standard.object(forKey: startKey) as? Date : nil }
         set { UserDefaults.standard.set(newValue, forKey: startKey) }
     }
 
+    /// Unter 18 keine Erwartung, kein Takt, keine Bilanz: nur der Verweis auf die Praxis.
+    static var isAllowed: Bool { Adult.isAdult(OnboardingStore.load()) }
+
+    /// Übernimmt die Antwort, auch beim zweiten Mal. Dieselbe Methode behält ihren Beginn.
     static func seedFromAnswers(_ answers: OnboardingAnswers, now: Date = .now) {
-        guard UserDefaults.standard.string(forKey: methodKey) == nil,
-              let raw = answers["whitening"], let method = WhiteningMethod(rawValue: raw) else { return }
-        self.method = method
-        if method != .none { start = now }
+        let answered = answers["whitening"].flatMap(WhiteningMethod.init(rawValue:))
+        guard Adult.isAdult(answers, now: now) else { return choose(.none, now: now) }
+        if let answered { choose(answered, now: now) }
     }
 
-    /// Bilanz seit Beginn der Aufhellung: erstes Foto ab Beginn gegen das neueste.
+    static func choose(_ value: WhiteningMethod, now: Date = .now) {
+        method = value
+        if value == .none {
+            start = nil
+        } else if UserDefaults.standard.object(forKey: startKey) == nil {
+            start = now
+        }
+    }
+
+    /// Bilanz seit Beginn der Aufhellung: Ausgangsfoto gegen das neueste.
     static func balance(checks: [SmileCheck], since start: Date?) -> ShadeTrend? {
         guard let pair = Self.pair(checks: checks, since: start) else { return nil }
-        return ShadeTrend.between(previous: pair.first.stage, previousQuality: pair.first.comparability,
-                                  current: pair.last.stage, currentQuality: pair.last.comparability)
+        return ShadeTrend.between(pair.first.reading, pair.last.reading)
     }
 
-    /// Die beiden Fotos der Bilanz. `nil`, solange seit Beginn keine zwei Fotos zählen.
+    /// Ausgangsfoto: das letzte, das vor dem ersten Tag der Aufhellung zählt; fehlt es, das erste danach.
+    static func baseline(checks: [SmileCheck], since start: Date) -> SmileCheck? {
+        let sorted = TrendSet.comparable(checks).sorted { $0.date < $1.date }
+        let day = Calendar.current.startOfDay(for: start)
+        return sorted.last { $0.date < day } ?? sorted.first
+    }
+
+    /// Die beiden Fotos der Bilanz. `nil`, solange seit dem Beginn kein zweites Foto zählt.
     static func pair(checks: [SmileCheck], since start: Date?) -> (first: SmileCheck, last: SmileCheck)? {
-        guard let start else { return nil }
-        let sorted = TrendSet.comparable(checks)
-            .filter { $0.date >= Calendar.current.startOfDay(for: start) }.sorted { $0.date < $1.date }
-        guard let first = sorted.first, let last = sorted.last, first.id != last.id else { return nil }
+        guard let start, let first = baseline(checks: checks, since: start) else { return nil }
+        let day = Calendar.current.startOfDay(for: start)
+        guard let last = TrendSet.comparable(checks).filter({ $0.date >= day }).max(by: { $0.date < $1.date }),
+              first.id != last.id else { return nil }
         return (first, last)
     }
 

@@ -20,16 +20,40 @@ enum ScreenshotSupport {
     private static var isSeeded = false
 
     nonisolated static func seedAnswersIfRequested() {
+        if UserDefaults.standard.bool(forKey: "seedEmpty") {
+            OnboardingStore.save(OnboardingAnswers(values: [
+                "goal": "curious", "habits": "coffee,tea", "whitening": "none", "dentist": "unknown", "birthYear": "1992"
+            ]))
+        }
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         OnboardingStore.save(OnboardingAnswers(values: [
-            "goal": "whitening", "habits": "coffee,tea", "whitening": "dentist_home", "dentist": "recent", "birthYear": "1992"
+            "goal": "whitening", "habits": "coffee,tea", "whitening": "dentist_home", "dentist": "recent", "birthYear": isMinor ? "\(Calendar.current.component(.year, from: .now) - 17)" : "1992"
         ]))
     }
 
-    /// Beispiel-Antwort der KI; `-shotLamp YES` nimmt die bei Lampenlicht.
-    nonisolated static func demoData() -> Data? {
-        let name = UserDefaults.standard.bool(forKey: "shotLamp") ? "DemoSmileLamp" : "DemoSmile"
+    /// `-seedMinor YES`: dieselben Beispiele mit 17 Jahren.
+    nonisolated static var isMinor: Bool { UserDefaults.standard.bool(forKey: "seedMinor") }
+
+    /// Beispiel-Antwort nur für automatische Bildschirmfotos (`-shotScan YES`), nie im verkauften Bau. Sonst `nil`: Ohne Adresse
+    /// des Auswertungs-Dienstes gäbe der Kern sie sonst als Ergebnis des eigenen Fotos aus. `-shotLamp YES` = bei Lampenlicht.
+    nonisolated static func demoData(_ defaults: UserDefaults = .standard) -> Data? {
+        #if DEBUG
+        guard defaults.bool(forKey: "shotScan") else { return nil }
+        let name = defaults.bool(forKey: "shotLamp") ? "DemoSmileLamp" : "DemoSmile"
         return Bundle.main.url(forResource: name, withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        #else
+        return nil
+        #endif
+    }
+
+    /// Startet die App mit Beispielen: keine Frage nach Mitteilungen über dem Bild.
+    nonisolated static var isShot: Bool {
+        UserDefaults.standard.bool(forKey: "seedDemo") || UserDefaults.standard.bool(forKey: "seedEmpty")
+    }
+
+    /// Kamera öffnen: nur wenn der Auswertungs-Dienst eingebaut ist oder ein Bildschirmfoto die Seite verlangt.
+    nonisolated static func canScan(isConfigured: Bool, _ defaults: UserDefaults = .standard) -> Bool {
+        isConfigured || defaults.bool(forKey: "shotScan") || defaults.bool(forKey: "shotCameraPreview")
     }
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
@@ -49,9 +73,10 @@ enum ScreenshotSupport {
 
         WhiteningPlan.method = .dentistHome
         WhiteningPlan.start = daysAgo(28)
-        PhotoRhythm.intervalDays = 7
+        PhotoRhythm.intervalDays = isMinor ? 28 : 7
         DentistPlan.intervalMonths = 6
         DentistPlan.lastVisit = calendar.date(byAdding: DateComponents(month: -5, day: -3), to: .now)
+        DentistPlan.isEstimate = defaults.bool(forKey: "seedEstimate")
 
         let count = defaults.bool(forKey: "seedOne") ? 1 : (defaults.bool(forKey: "seedToday") ? 5 : 4)
         for check in DemoSeries.checks(date: { daysAgo($0) }).prefix(count) { context.insert(check) }
@@ -92,8 +117,8 @@ enum DemoSeries {
         Item(days: 28, nearest: "A3", low: "D4", high: "D3", isLamplit: false, sample: .first),
         Item(days: 21, nearest: "A3", low: "A3", high: "B3", isLamplit: false, sample: .second),
         Item(days: 14, nearest: "B3", low: "A3", high: "B4", isLamplit: true, sample: .lamplit),
-        Item(days: 7, nearest: "C1", low: "A2", high: "C2", isLamplit: false, sample: .fourth),
-        Item(days: 0, nearest: "C1", low: "A2", high: "C2", isLamplit: false, sample: .today)
+        Item(days: 7, nearest: "A2", low: "D2", high: "C1", isLamplit: false, sample: .fourth),
+        Item(days: 0, nearest: "A2", low: "D2", high: "C1", isLamplit: false, sample: .today)
     ]
 
     @MainActor
@@ -106,7 +131,8 @@ enum DemoSeries {
             analysis.shade.lighterBound = item.low
             analysis.shade.darkerBound = item.high
             if item.isLamplit { analysis.photo.lighting = "too_warm" }
-            return SmileCheck(analysis: analysis, photo: item.sample.data, date: date(item.days), whitening: .dentistHome)
+            return SmileCheck(analysis: analysis, photo: item.sample.data, date: date(item.days), whitening: .dentistHome,
+                              light: LightCheck.Result(warmth: item.isLamplit ? 0.3 : 0, cast: item.isLamplit ? .warm : .neutral))
         }
     }
 }
@@ -125,8 +151,11 @@ enum AppReset {
         WhiteningPlan.reset()
         PhotoRhythm.reset()
         WindowReminder.cancel()
+        Restorations.reset()
         Reminders.cancel(BrushLog.reminderIDs)
         UserDefaults.standard.set(false, forKey: BrushLog.remindersKey)
         SmileAlbum.clear()
+        // Auch eine gerade laufende Planung findet danach keinen Bestand mehr.
+        PhotoRhythm.replan(context)
     }
 }

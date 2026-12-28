@@ -25,7 +25,7 @@
 "scan.consentNote" = "Your photo shows your face. It is only assessed for tooth colour, not to identify you. We do not store it or use it for training; the AI service may briefly retain requests for abuse checks.";
 "kt.consent.title" = "Before you smile: where your photo goes";
 "kt.consent.send.title" = "For the estimate your photo goes to %@";
-"kt.consent.send.detail" = "Only to estimate tooth colour, encrypted through our relay service at Cloudflare, without location or camera data. Only language and country are sent along, nothing from your answers. We don't store the photo or use it for training; the AI service may keep requests briefly for abuse checks.";
+"kt.consent.send.detail" = "Only to estimate tooth colour, encrypted through our relay service at Cloudflare, without location or camera data. Sent along are language, country, a random ID against abuse and whatever you enter yourself under “Add details”, nothing from the questionnaire. We don't store the photo or use it for training; the AI service may keep requests briefly for abuse checks.";
 "kt.consent.local.title" = "History, diary and dates stay with you";
 "kt.consent.local.detail" = "History, photos, diary and dates stay on this iPhone only. There is no account.";
 "kt.consent.agree" = "Got it, open camera";
@@ -52,11 +52,11 @@
 "q.dentist.longer" = "More than a year ago";
 "q.dentist.unknown" = "Don't know";
 "q.age.title" = "What year were you born?";
-"q.age.sub" = "Lächelcheck is for ages 16 and up. In the EU, whitening products are only allowed from 18.";
+"q.age.sub" = "Lächelcheck is for ages 16 and up. In the EU, stronger whitening products are only allowed from 18.";
 "plan.diary.detail" = "%@: one tap is enough";
 "plan.diary.none" = "Coffee or red wine? One tap is enough.";
 "plan.dentist.title" = "Dentist check-up";
-"plan.dentist.detail" = "Enter your last visit and we'll remind you.";
+"plan.dentist.detail" = "Next check-up: %@. We'll remind you if you allow notifications.";
 "plan.dentist.soon" = "Best book an appointment soon. The app does not replace a check-up.";
 "plan.honest" = "Estimated from phone photos, not measured.";
 "plan.go" = "Let’s go";
@@ -83,7 +83,7 @@
 "stain.tea.tip" = "Because you drink black tea: a dash of milk binds some of the colour, then rinse with water.";
 "stain.red_wine.tip" = "Because you drink red wine: drink water in between, and rinse first instead of brushing straight away.";
 "stain.cola.tip" = "Because you drink cola: use a straw and rinse with water afterwards. Acid makes enamel sensitive.";
-"stain.smoking.tip" = "Because you smoke: smoking stains the most. A professional cleaning twice a year helps most.";
+"stain.smoking.tip" = "Because you smoke: smoking stains the most. Quitting helps most. A professional cleaning removes the film, but otherwise it comes back.";
 "stain.berries.tip" = "Because berries or curry were involved: rinse with water afterwards, that's usually enough.";
 "whitening.none" = "Not right now";
 "whitening.toothpaste" = "Whitening toothpaste";
@@ -128,7 +128,7 @@
 "result.whitening" = "Your whitening";
 "result.correct" = "Add details and re-estimate";
 "result.disclaimer" = "Lächelcheck only estimates colour from a phone photo and does not replace a dentist. With pain, swelling, bleeding or a broken tooth, please see a dentist.";
-"source.trend" = "We only call it a change from 2 levels of difference. If the light was not equally good, from 3.";
+"source.trend" = "We only call it a change if both photos count, their ranges do not overlap and there are at least %d levels between them, or up to %d if the photos are only fairly comparable. We assume an estimate can be off by a good 1 to 2 levels. This has not been measured yet.";
 "source.load" = "Rough weighting per drink, not a measurement";
 "cond.light.no" = "Light not ideal";
 "cond.lighting.daylight" = "Soft light from the front makes photos comparable.";
@@ -142,17 +142,16 @@
 "cond.cast.neutral" = "Light colour at the paper: neutral";
 "cond.cast.warm" = "Light colour at the paper: yellowish";
 "cond.cast.cool" = "Light colour at the paper: bluish";
-"cond.cast.d" = "The iPhone measured the white of the paper. A colour cast makes the photo less comparable.";
+"cond.cast.d" = "The iPhone measured the white of the paper. With a colour cast or overexposed, a photo does not count.";
 "comparability.good" = "well comparable";
 "comparability.fair" = "fairly comparable";
 "comparability.poor" = "hardly comparable";
 "trend.brighter" = "%d levels lighter";
 "trend.darker" = "%d levels darker";
-"trend.noise" = "Unchanged";
 "trend.notComparable" = "Not comparable";
-"trend.real.detail" = "The change is bigger than the usual swing between two phone photos.";
-"trend.noise.detail" = "A difference of %d levels is still within what light and angle alone can cause.";
-"trend.notComparable.detail" = "One of the photos was taken in poor light or with flash. Take the next one by a window with white paper.";
+"trend.real.detail" = "Bigger than the uncertainty we assume for both photos, and the ranges do not overlap.";
+"trend.noise.detail" = "A difference of %d levels proves nothing yet: the estimate alone can vary that much.";
+"trend.notComparable.detail" = "One of the photos does not count, usually because of the light. Take the next one by a window with white paper.";
 "ladder.light" = "light";
 "ladder.dark" = "dark";
 "ladder.a11y" = "Shade scale: range level %d to %d, 1 is lightest";
@@ -160,10 +159,11 @@
 "seen.red_wine" = "Discolouration like from red wine";
 "seen.smoking" = "Dark film like from smoking";
 "seen.edge_lines" = "Darker lines at the edges or between teeth";
+"seen.white_spots" = "White spots";
 "seen.other" = "Other discolouration";
 "seen.surface" = "on the surface";
 "seen.uneven" = "Not all teeth equally light";
-"seen.footer" = "Surface colour only, nothing about the health of teeth or gums.";
+"seen.footer" = "Visible colour only, nothing about the health of teeth or gums.";
 "next.save.action" = "Save to history";
 "next.saved.title" = "Saved";
 "next.saved.detail" = "Next comparison photo: %@.";
@@ -263,13 +263,9 @@
 "story.with" = "with the photo from %@";
 "story.since" = "since %@";
 "story.shade" = "%@, level %d to %d";
-"trend.unclear" = "No clear difference";
-"trend.noise.detail.one" = "A difference of 1 level is still within what light and angle alone can cause.";
-"since.same" = "Unchanged since %@";
-"since.same.detail" = "Both photos show the same level.";
-"since.atMost.one" = "At most 1 level since %@";
-"since.atMost.many" = "At most %2$d levels since %1$@";
-"since.atMost.detail" = "That little can come from the light alone.";
+"trend.unclear" = "No certain difference";
+"trend.noise.detail.one" = "A difference of 1 level proves nothing yet: the estimate alone can vary that much.";
+"since.same.detail" = "Both photos are estimated at the same level. A phone photo cannot show small changes.";
 "since.brighter" = "%2$d levels lighter since %1$@";
 "since.darker" = "%2$d levels darker since %1$@";
 "reason.too_warm" = "Lamp light";
@@ -386,7 +382,7 @@
 "goal.curious.detail" = "Your tooth colour, estimated from a photo";
 
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
-"trend.real.short" = "More than light alone explains.";
+"trend.real.short" = "Bigger than the assumed uncertainty of both photos.";
 "whitening.method" = "Method";
 "whitening.more" = "More about this";
 
@@ -396,3 +392,28 @@
 
 /* Schmale Leisten unter zwei Fotos */
 "shade.estimated" = "estimated %d to %d";
+
+/* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
+"since.unclear" = "No certain difference since %@";
+"reason.paper.warm" = "Paper yellowish";
+"reason.paper.cool" = "Paper bluish";
+"reason.paper.clipped" = "Paper overexposed";
+"poor.clipped" = "The photo is too bright";
+"poor.paper.clipped" = "The paper is overexposed, so the light colour cannot be checked.";
+"cond.cast.clipped" = "Paper overexposed";
+"cond.cast.none" = "The white of the paper could not be measured, so at most fairly comparable.";
+"scan.off.title" = "Not possible at the moment";
+"scan.off.detail" = "The estimate is not available right now. No photo was taken, nothing was sent and nothing was counted. History, diary and reminders keep working.";
+"reminder.dentist.body.approx" = "Your next check-up is due around now, estimated from your answer. Best book an appointment.";
+"dentist.approx" = "around %@";
+"dentist.approx.detail" = "Estimated from your answer in the questionnaire. Enter your last appointment to make the date exact.";
+"restorations.yours" = "Your note: %@.";
+"restorations.send" = "Re-estimate with this note";
+"restorations.delete" = "Delete note";
+"whitening.minor.title" = "Whitening only from 18";
+"whitening.minor.detail" = "Your year of birth does not make it certain that you are 18 yet, so the app does not accompany whitening. If your tooth colour bothers you, talk to your dental practice.";
+"whitening.care.title" = "Before you whiten";
+"whitening.care" = "Have your teeth checked first. Not during pregnancy or breastfeeding. Never longer or more often than stated. If it hurts, stop and ask your dentist.";
+"whitening.care.source" = "Sources: EU Directive 2011/84/EU, Verbraucherzentrale, Mobil Krankenkasse, MotherToBaby. The advice on pain is general caution.";
+"me.whitening.minor" = "from 18";
+"goal.minor" = "Keep an eye on tooth colour";

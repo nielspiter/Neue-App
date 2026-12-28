@@ -370,9 +370,6 @@ struct SharedLadder: View {
 }
 
 extension SmileCheck {
-    /// Ältere Einträge können vertauschte Grenzen haben.
-    var shadeRange: ClosedRange<Int> { lowStage...max(lowStage, highStage) }
-
     var shadeSide: ShadeSteps.Side {
         ShadeSteps.Side(label: Day.short(date), stage: stage, range: shadeRange)
     }

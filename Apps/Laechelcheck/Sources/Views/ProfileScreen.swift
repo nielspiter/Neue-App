@@ -83,7 +83,7 @@ struct ProfileScreen: View {
 
     @ViewBuilder
     private var planRows: some View {
-        row(T("diary.whitening"), value: (WhiteningMethod(rawValue: methodRaw) ?? WhiteningMethod.none).title) { path.append(.whitening) }
+        row(T("diary.whitening"), value: whiteningText) { path.append(.whitening) }
         Rule()
         row(T("profile.dentist.next"), value: dentistText) { path.append(.dentist) }
         Rule()
@@ -117,7 +117,11 @@ struct ProfileScreen: View {
 
     private var dentistText: String {
         guard let due = DentistPlan.upcoming else { return T("me.dentist.open") }
-        return due <= .now ? T("me.dentist.due") : due.formatted(.dateTime.month(.wide).year())
+        return due <= .now ? T("me.dentist.due") : DentistPlan.monthText(due, isEstimate: DentistPlan.isEstimate)
+    }
+
+    private var whiteningText: String {
+        WhiteningPlan.isAllowed ? (WhiteningMethod(rawValue: methodRaw) ?? WhiteningMethod.none).title : T("me.whitening.minor")
     }
 
     private var brushToggle: some View {
@@ -193,6 +197,7 @@ struct ProfileScreen: View {
 
     static func goalText(_ answers: OnboardingAnswers) -> String {
         let value = answers["goal"] ?? ""
+        if value == "whitening", !Adult.isAdult(answers) { return T("goal.minor") }
         return ["whitening", "stains", "care", "curious"].contains(value) ? T("q.goal.\(value)") : T("profile.unknown")
     }
 

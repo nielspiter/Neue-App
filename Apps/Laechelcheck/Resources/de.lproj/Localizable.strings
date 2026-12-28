@@ -25,7 +25,7 @@
 "scan.consentNote" = "Dein Foto zeigt dein Gesicht. Es wird nur für die Zahnfarbe ausgewertet, nicht zur Erkennung deiner Person. Wir speichern es nicht und nutzen es nicht zum Training; der KI-Dienst kann Anfragen kurz zur Missbrauchsprüfung vorhalten.";
 "kt.consent.title" = "Bevor du lächelst: So geht dein Foto auf die Reise";
 "kt.consent.send.title" = "Zur Auswertung geht das Foto an %@";
-"kt.consent.send.detail" = "Nur zur Einschätzung der Zahnfarbe, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort und Kameradaten. Mitgeschickt werden nur Sprache und Land, keine Angaben aus dem Fragebogen. Wir speichern das Foto nicht und nutzen es nicht zum Training; der KI-Dienst kann Anfragen kurz zur Missbrauchsprüfung vorhalten.";
+"kt.consent.send.detail" = "Nur zur Einschätzung der Zahnfarbe, verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort und Kameradaten. Mitgeschickt werden Sprache, Land, eine zufällige Kennung gegen Missbrauch und was du selbst unter „Ergänzen“ einträgst, keine Angaben aus dem Fragebogen. Wir speichern das Foto nicht und nutzen es nicht zum Training; der KI-Dienst kann Anfragen kurz zur Missbrauchsprüfung vorhalten.";
 "kt.consent.local.title" = "Verlauf, Tagebuch und Termine bleiben bei dir";
 "kt.consent.local.detail" = "Verlauf, Fotos, Tagebuch und Termine liegen nur auf diesem iPhone. Ein Konto gibt es nicht.";
 "kt.consent.agree" = "Verstanden, Kamera öffnen";
@@ -52,11 +52,11 @@
 "q.dentist.longer" = "Vor über einem Jahr";
 "q.dentist.unknown" = "Weiß nicht";
 "q.age.title" = "In welchem Jahr bist du geboren?";
-"q.age.sub" = "Lächelcheck ist ab 16 Jahren. Aufhellungsmittel sind in der EU erst ab 18 erlaubt.";
+"q.age.sub" = "Lächelcheck ist ab 16 Jahren. Stärkere Aufhellungsmittel sind in der EU erst ab 18 erlaubt.";
 "plan.diary.detail" = "%@: ein Tipp genügt";
 "plan.diary.none" = "Kaffee oder Rotwein? Ein Tipp genügt.";
 "plan.dentist.title" = "Kontrolle beim Zahnarzt";
-"plan.dentist.detail" = "Trag deinen letzten Termin ein, dann erinnern wir dich.";
+"plan.dentist.detail" = "Nächste Kontrolle: %@. Wir erinnern dich, wenn du Mitteilungen erlaubst.";
 "plan.dentist.soon" = "Mach am besten bald einen Termin aus. Die App ersetzt keine Kontrolle.";
 "plan.honest" = "Geschätzt aus Handyfotos, nicht gemessen.";
 "plan.go" = "Los geht’s";
@@ -83,7 +83,7 @@
 "stain.tea.tip" = "Weil du schwarzen Tee trinkst: ein Schuss Milch bindet einen Teil der Farbstoffe, danach mit Wasser nachspülen.";
 "stain.red_wine.tip" = "Weil du Rotwein trinkst: zwischendurch Wasser trinken, danach nicht sofort putzen, sondern erst ausspülen.";
 "stain.cola.tip" = "Weil du Cola trinkst: mit Strohhalm trinken und danach mit Wasser spülen. Säure macht den Schmelz empfindlich.";
-"stain.smoking.tip" = "Weil du rauchst: Rauchen verfärbt am stärksten. Eine professionelle Zahnreinigung zweimal im Jahr hilft am meisten.";
+"stain.smoking.tip" = "Weil du rauchst: Rauchen verfärbt am stärksten. Am meisten hilft es, aufzuhören. Eine Zahnreinigung entfernt den Belag, aber er kommt sonst wieder.";
 "stain.berries.tip" = "Weil Beeren oder Curry dabei waren: danach mit Wasser spülen, das reicht meist schon.";
 "whitening.none" = "Gerade nicht";
 "whitening.toothpaste" = "Aufhellende Zahnpasta";
@@ -128,7 +128,7 @@
 "result.whitening" = "Deine Aufhellung";
 "result.correct" = "Ergänzen und neu einschätzen";
 "result.disclaimer" = "Lächelcheck schätzt nur die Farbe aus einem Handyfoto und ersetzt keine Zahnärztin und keinen Zahnarzt. Bei Schmerzen, Schwellung, Blutungen oder einem abgebrochenen Zahn bitte zum Zahnarzt.";
-"source.trend" = "Von einer Veränderung sprechen wir erst ab 2 Stufen Unterschied. War das Licht nicht ganz gleich gut, erst ab 3.";
+"source.trend" = "Von einer Veränderung sprechen wir nur, wenn beide Fotos zählen, ihre Spannen sich nicht überlappen und mindestens %d Stufen dazwischen liegen, bei nur mittel vergleichbaren Fotos bis zu %d. Wir nehmen an, dass eine Schätzung um gut 1 bis 2 Stufen danebenliegen kann. Gemessen ist das noch nicht.";
 "source.load" = "Grobe Gewichtung je Getränk, keine Messung";
 "cond.light.no" = "Licht nicht ideal";
 "cond.lighting.daylight" = "Weiches Licht von vorn, so werden Fotos vergleichbar.";
@@ -142,17 +142,16 @@
 "cond.cast.neutral" = "Lichtfarbe am Blatt: neutral";
 "cond.cast.warm" = "Lichtfarbe am Blatt: gelblich";
 "cond.cast.cool" = "Lichtfarbe am Blatt: bläulich";
-"cond.cast.d" = "Das iPhone hat das Weiß des Blatts nachgemessen. Ein Farbstich macht das Foto weniger vergleichbar.";
+"cond.cast.d" = "Das iPhone hat das Weiß des Blatts nachgemessen. Mit Farbstich oder überbelichtet zählt ein Foto nicht mit.";
 "comparability.good" = "gut vergleichbar";
 "comparability.fair" = "mittel vergleichbar";
 "comparability.poor" = "kaum vergleichbar";
 "trend.brighter" = "%d Stufen heller";
 "trend.darker" = "%d Stufen dunkler";
-"trend.noise" = "Unverändert";
 "trend.notComparable" = "Nicht vergleichbar";
-"trend.real.detail" = "Die Veränderung ist größer als die übliche Schwankung zwischen zwei Handyfotos.";
-"trend.noise.detail" = "%d Stufen Unterschied liegen noch im Bereich, den allein Licht und Winkel ausmachen können.";
-"trend.notComparable.detail" = "Eines der Fotos entstand bei schlechtem Licht oder mit Blitz. Mach das nächste am Fenster mit weißem Blatt.";
+"trend.real.detail" = "Größer als die Unsicherheit, die wir für beide Fotos annehmen, und die Spannen überlappen sich nicht.";
+"trend.noise.detail" = "%d Stufen Unterschied sind noch kein Beweis: So viel kann allein die Schätzung schwanken.";
+"trend.notComparable.detail" = "Eines der Fotos zählt nicht, meist wegen des Lichts. Mach das nächste am Fenster mit weißem Blatt.";
 "ladder.light" = "hell";
 "ladder.dark" = "dunkel";
 "ladder.a11y" = "Farbleiste: Spanne Stufe %d bis %d, 1 ist am hellsten";
@@ -160,10 +159,11 @@
 "seen.red_wine" = "Verfärbung wie von Rotwein";
 "seen.smoking" = "Dunkler Belag wie vom Rauchen";
 "seen.edge_lines" = "Dunklere Linien am Rand oder zwischen den Zähnen";
+"seen.white_spots" = "Weiße Flecken";
 "seen.other" = "Andere Verfärbung";
 "seen.surface" = "an der Oberfläche";
 "seen.uneven" = "Nicht alle Zähne gleich hell";
-"seen.footer" = "Nur Farbe an der Oberfläche, keine Aussage über die Gesundheit von Zähnen oder Zahnfleisch.";
+"seen.footer" = "Nur die sichtbare Farbe, keine Aussage über die Gesundheit von Zähnen oder Zahnfleisch.";
 "next.save.action" = "Im Verlauf sichern";
 "next.saved.title" = "Gesichert";
 "next.saved.detail" = "Nächstes Vergleichsfoto: %@.";
@@ -263,13 +263,9 @@
 "story.with" = "mit dem Foto vom %@";
 "story.since" = "seit %@";
 "story.shade" = "%@, Stufe %d bis %d";
-"trend.unclear" = "Kein klarer Unterschied";
-"trend.noise.detail.one" = "1 Stufe Unterschied liegt noch im Bereich, den allein Licht und Winkel ausmachen können.";
-"since.same" = "Seit %@ unverändert";
-"since.same.detail" = "Beide Fotos zeigen dieselbe Stufe.";
-"since.atMost.one" = "Seit %@ höchstens 1 Stufe";
-"since.atMost.many" = "Seit %1$@ höchstens %2$d Stufen";
-"since.atMost.detail" = "So wenig kann allein am Licht liegen.";
+"trend.unclear" = "Kein sicherer Unterschied";
+"trend.noise.detail.one" = "1 Stufe Unterschied ist noch kein Beweis: So viel kann allein die Schätzung schwanken.";
+"since.same.detail" = "Beide Fotos sind auf dieselbe Stufe geschätzt. Kleine Veränderungen sieht ein Handyfoto nicht.";
 "since.brighter" = "Seit %1$@ %2$d Stufen heller";
 "since.darker" = "Seit %1$@ %2$d Stufen dunkler";
 "reason.too_warm" = "Lampenlicht";
@@ -386,7 +382,7 @@
 "goal.curious.detail" = "Deine Zahnfarbe, aus einem Foto geschätzt";
 
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
-"trend.real.short" = "Mehr, als Licht allein erklärt.";
+"trend.real.short" = "Größer als die angenommene Unsicherheit beider Fotos.";
 "whitening.method" = "Methode";
 "whitening.more" = "Mehr dazu";
 
@@ -396,3 +392,28 @@
 
 /* Schmale Leisten unter zwei Fotos */
 "shade.estimated" = "geschätzt %d bis %d";
+
+/* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
+"since.unclear" = "Seit %@ kein sicherer Unterschied";
+"reason.paper.warm" = "Blatt gelblich";
+"reason.paper.cool" = "Blatt bläulich";
+"reason.paper.clipped" = "Blatt überbelichtet";
+"poor.clipped" = "Das Foto ist zu hell";
+"poor.paper.clipped" = "Das Blatt ist überbelichtet. So lässt sich die Lichtfarbe nicht prüfen.";
+"cond.cast.clipped" = "Blatt überbelichtet";
+"cond.cast.none" = "Das Weiß des Blatts ließ sich nicht messen, darum höchstens mittel vergleichbar.";
+"scan.off.title" = "Zurzeit nicht möglich";
+"scan.off.detail" = "Die Auswertung ist gerade nicht erreichbar. Es wurde kein Foto gemacht, nichts verschickt und nichts gezählt. Verlauf, Tagebuch und Erinnerungen gehen weiter.";
+"reminder.dentist.body.approx" = "Deine nächste Kontrolle ist ungefähr jetzt dran, geschätzt nach deiner Angabe. Am besten einen Termin ausmachen.";
+"dentist.approx" = "ca. %@";
+"dentist.approx.detail" = "Geschätzt aus deiner Antwort im Fragebogen. Trag den letzten Termin ein, dann stimmt das Datum.";
+"restorations.yours" = "Deine Angabe: %@.";
+"restorations.send" = "Mit dieser Angabe neu einschätzen";
+"restorations.delete" = "Angabe löschen";
+"whitening.minor.title" = "Aufhellen erst ab 18";
+"whitening.minor.detail" = "Nach deinem Geburtsjahr ist nicht sicher, dass du schon 18 bist. Darum begleitet die App keine Aufhellung. Wenn dich deine Zahnfarbe stört, sprich mit deiner Zahnarztpraxis.";
+"whitening.care.title" = "Bevor du aufhellst";
+"whitening.care" = "Vorher die Zähne untersuchen lassen. Nicht in Schwangerschaft und Stillzeit. Nie länger oder öfter als angegeben. Bei Schmerzen aufhören und die Praxis fragen.";
+"whitening.care.source" = "Quellen: EU-Richtlinie 2011/84/EU, Verbraucherzentrale, Mobil Krankenkasse, MotherToBaby. Der Rat bei Schmerzen ist allgemeine Vorsicht.";
+"me.whitening.minor" = "ab 18";
+"goal.minor" = "Zahnfarbe im Blick behalten";

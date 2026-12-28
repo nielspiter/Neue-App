@@ -13,8 +13,8 @@ final class LaechelcheckTests: XCTestCase {
     func testDemoDecodes() throws {
         let analysis = try demo()
         XCTAssertTrue(analysis.isUsable)
-        XCTAssertEqual(analysis.stage, 6)
-        XCTAssertEqual(analysis.stageRange, 5...7)
+        XCTAssertEqual(analysis.stage, 5)
+        XCTAssertEqual(analysis.stageRange, 4...6)
         XCTAssertEqual(analysis.conditions.comparability, .good)
         XCTAssertEqual(analysis.trustLevel, .medium, "höchstens mittel, bis Testfotos die Licht-Schwankung messen")
     }
@@ -55,32 +55,73 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertTrue(odd.stageRange.contains(odd.stage))
     }
 
-    /// Veränderung erst oberhalb der üblichen Schwankung melden.
-    func testTrendNeedsMoreThanNoise() {
-        XCTAssertEqual(ShadeTrend.between(previous: 9, previousQuality: .good, current: 8, currentQuality: .good), .withinNoise(-1))
-        XCTAssertEqual(ShadeTrend.between(previous: 9, previousQuality: .good, current: 7, currentQuality: .good), .brighter(2))
-        XCTAssertEqual(ShadeTrend.between(previous: 9, previousQuality: .fair, current: 7, currentQuality: .good), .withinNoise(-2))
-        XCTAssertEqual(ShadeTrend.between(previous: 6, previousQuality: .fair, current: 9, currentQuality: .fair), .darker(3))
-        XCTAssertEqual(ShadeTrend.between(previous: 9, previousQuality: .poor, current: 2, currentQuality: .good), .notComparable)
-        XCTAssertEqual(ShadeTrend.between(previous: 7, previousQuality: .good, current: 7, currentQuality: .good), .withinNoise(0))
+    private func reading(_ stage: Int, _ width: Int, _ quality: Comparability = .good) -> ShadeReading {
+        ShadeReading(stage: stage, range: max(stage - width, 1)...min(stage + width, 16), quality: quality)
     }
+
+    /// Veränderung nur ohne überlappende Spannen und über der angenommenen Unsicherheit melden.
+    func testTrendNeedsMoreThanNoise() {
+        XCTAssertEqual(ShadeUncertainty.threshold(.good, .good), 4)
+        XCTAssertEqual(ShadeUncertainty.threshold(.good, .fair), 6)
+        XCTAssertEqual(ShadeUncertainty.threshold(.fair, .fair), 7)
+        XCTAssertEqual(ShadeTrend.between(reading(9, 1), reading(8, 1)), .withinNoise(-1))
+        XCTAssertEqual(ShadeTrend.between(reading(9, 0), reading(6, 0)), .withinNoise(-3), "3 Stufen sind ohne Überlappung noch zu wenig")
+        XCTAssertEqual(ShadeTrend.between(reading(9, 1), reading(5, 1)), .brighter(4))
+        XCTAssertEqual(ShadeTrend.between(reading(9, 2), reading(5, 2)), .withinNoise(-4), "gemeinsame Stufe 7 heißt überlappt")
+        XCTAssertEqual(ShadeTrend.between(reading(9, 1, .fair), reading(5, 1)), .withinNoise(-4))
+        XCTAssertEqual(ShadeTrend.between(reading(5, 3, .fair), reading(12, 3, .fair)), .darker(7))
+        XCTAssertEqual(ShadeTrend.between(reading(9, 1, .poor), reading(2, 1)), .notComparable)
+        XCTAssertEqual(ShadeTrend.between(reading(7, 1), reading(7, 1)), .withinNoise(0))
+    }
+
+    /// Lächeln als Farbfelder: Blatt links, Haut in der Mitte, dunkler Hintergrund, auf Wunsch ein Fenster hinten rechts.
+    private func grid(paper: ColorGrid.Cell?, light: (Double, Double, Double) = (1, 1, 1), window: ColorGrid.Cell? = nil) -> ColorGrid {
+        let side = 64
+        return ColorGrid(side: side, aspect: 1, cells: (0..<side * side).map { index in
+            let x = index % side, y = index / side
+            if let window, x >= 54, y < 20 { return window }
+            if let paper, x < 16, (20...50).contains(y) { return paper }
+            if (18...52).contains(x) { return ColorGrid.Cell(red: 0.74 * light.0, green: 0.6 * light.1, blue: 0.53 * light.2) }
+            return ColorGrid.Cell(red: 0.3, green: 0.3, blue: 0.3)
+        })
+    }
+
+    private let gridMouth = CGRect(x: 27.0 / 64, y: 38.0 / 64, width: 17.0 / 64, height: 9.0 / 64)
 
     func testLightCheckOnPaper() {
-        let neutral = Array(repeating: (lum: 0.9, r: 0.9, b: 0.9), count: 100)
-        XCTAssertEqual(LightCheck.measure(samples: neutral)?.cast, .neutral)
-        let warm = Array(repeating: (lum: 0.85, r: 0.95, b: 0.75), count: 100)
-        XCTAssertEqual(LightCheck.measure(samples: warm)?.cast, .warm)
-        let cool = Array(repeating: (lum: 0.85, r: 0.75, b: 0.95), count: 100)
-        XCTAssertEqual(LightCheck.measure(samples: cool)?.cast, .cool)
-        let dark = Array(repeating: (lum: 0.2, r: 0.2, b: 0.2), count: 100)
-        XCTAssertNil(LightCheck.measure(samples: dark))
+        func cast(_ red: Double, _ green: Double, _ blue: Double) -> LightCheck.Cast? {
+            LightCheck.measure(grid(paper: ColorGrid.Cell(red: red, green: green, blue: blue)), mouth: gridMouth)?.cast
+        }
+        XCTAssertEqual(cast(0.9, 0.9, 0.9), .neutral)
+        XCTAssertEqual(cast(0.93, 0.9, 0.82), .warm)
+        XCTAssertEqual(cast(0.75, 0.85, 0.95), .cool)
+        XCTAssertEqual(cast(1, 1, 1), .clipped, "ausgebrannt ist nicht neutral")
+        XCTAssertNil(cast(0.2, 0.2, 0.2), "zu dunkel: keine Aussage")
+        XCTAssertNil(LightCheck.measure(grid(paper: nil), mouth: gridMouth), "ohne Blatt keine Aussage")
     }
 
-    func testWarmLightDowngradesGoodPhoto() throws {
+    /// Das Hellste im Bild ist oft ein Fenster. Es darf das gelbe Blatt nicht neutral aussehen lassen.
+    func testWindowIsNeverThePaper() {
+        let window = ColorGrid.Cell(red: 1, green: 1, blue: 1)
+        let warmPaper = grid(paper: ColorGrid.Cell(red: 0.95, green: 0.88, blue: 0.75), window: window)
+        XCTAssertEqual(LightCheck.measure(warmPaper, mouth: gridMouth)?.cast, .warm)
+        XCTAssertNil(LightCheck.measure(grid(paper: nil, window: window), mouth: gridMouth))
+    }
+
+    /// Nur ein neutral gemessenes Blatt macht ein Foto gut vergleichbar; Farbstich und Überbelichtung zählen nie.
+    func testOnlyMeasuredNeutralLightIsGood() throws {
         let analysis = try demo()
-        let warm = LightCheck.Result(warmth: 0.2, cast: .warm)
-        XCTAssertEqual(analysis.conditions.adjustedComparability(light: warm), .fair)
-        XCTAssertEqual(analysis.conditions.adjustedComparability(light: nil), .good)
+        func quality(_ cast: LightCheck.Cast?) -> Comparability {
+            analysis.conditions.adjustedComparability(light: cast.map { LightCheck.Result(warmth: 0, cast: $0) })
+        }
+        XCTAssertEqual(quality(.neutral), .good)
+        XCTAssertEqual(quality(nil), .fair)
+        for cast in [LightCheck.Cast.warm, .cool, .clipped] { XCTAssertEqual(quality(cast), .poor, cast.rawValue) }
+        for lighting in ["too_dark", "mixed", "flash", "too_warm", "too_cool"] {
+            var bad = analysis
+            bad.photo.lighting = lighting
+            XCTAssertEqual(bad.conditions.comparability, .poor, "\(lighting) zählt auch mit Blatt nicht")
+        }
     }
 
     func testStainLoadLevels() {
@@ -113,7 +154,7 @@ final class LaechelcheckTests: XCTestCase {
         var cool = try demo()
         cool.photo.lighting = "too_cool"
         XCTAssertEqual(cool.conditions.comparability, .poor)
-        XCTAssertEqual(ShadeTrend.between(previous: 9, previousQuality: .good, current: 4, currentQuality: .poor), .notComparable)
+        XCTAssertEqual(ShadeTrend.between(reading(9, 1), reading(4, 1, .poor)), .notComparable)
     }
 
     /// Messlatte Nr. 37: Ein kaum vergleichbares Foto zählt in keiner Folgeansicht (Vergleich, Bilanz, Export).
@@ -146,28 +187,32 @@ final class LaechelcheckTests: XCTestCase {
         analysis.shade.darkerBound = nearest
         analysis.photo.lighting = lighting
         analysis.photo.whiteReference = paper ? "paper_visible" : "none"
-        return SmileCheck(analysis: analysis, photo: nil, date: Date(timeIntervalSince1970: 1_765_000_000 - Double(daysAgo) * 86_400))
+        return SmileCheck(analysis: analysis, photo: nil, date: Date(timeIntervalSince1970: 1_765_000_000 - Double(daysAgo) * 86_400),
+                          light: LightCheck.Result(warmth: 0, cast: .neutral))
     }
 
     /// Heute und Verlauf vergleichen das neueste mit dem ersten Foto, nicht mit dem vorigen.
     func testStoryComparesNewestWithFirst() throws {
-        let first = try check("A3", daysAgo: 28), middle = try check("C2", daysAgo: 7), newest = try check("C1")
+        let first = try check("A3", daysAgo: 28), middle = try check("C2", daysAgo: 7), newest = try check("A2")
         let story = try XCTUnwrap(SmileStory.overall([newest, middle, first]))
-        XCTAssertEqual(story.title, T("trend.brighter", 3))
+        XCTAssertEqual(story.title, T("trend.brighter", 4))
         XCTAssertEqual(story.detail, T("story.than", Day.long(first.date)))
         XCTAssertNil(SmileStory.overall([]))
         XCTAssertEqual(SmileStory.overall([first])?.title, T("today.one.title"))
     }
 
-    /// Ein kleiner Unterschied heißt weder „heller“ noch „unverändert“.
+    /// Ein kleiner Unterschied heißt weder „heller“ noch „unverändert“, auch nicht „höchstens so viel“.
     func testSmallDifferenceIsNamedHonestly() throws {
         let before = try check("C2", daysAgo: 7)
-        XCTAssertEqual(SmileStory.against(.withinNoise(0), date: before.date).title, T("trend.noise"))
-        XCTAssertEqual(SmileStory.against(.withinNoise(-1), date: before.date).title, T("trend.unclear"))
-        XCTAssertEqual(SmileStory.sinceLast(.withinNoise(-1), date: before.date)?.title, T("since.atMost.one", Day.long(before.date)))
-        XCTAssertEqual(SmileStory.sinceLast(.withinNoise(2), date: before.date)?.title, T("since.atMost.many", Day.long(before.date), 2))
+        for delta in -3...3 {
+            let trend = ShadeTrend.withinNoise(delta)
+            XCTAssertEqual(SmileStory.against(trend, date: before.date).title, T("trend.unclear"))
+            XCTAssertEqual(SmileStory.sinceLast(trend, date: before.date)?.title, T("since.unclear", Day.long(before.date)))
+            XCTAssertEqual(trend.title, T("trend.unclear"))
+        }
         XCTAssertNil(SmileStory.sinceLast(.notComparable, date: before.date))
         XCTAssertEqual(ShadeTrend.withinNoise(1).detail, T("trend.noise.detail.one"))
+        XCTAssertTrue(ShadeTrend.rule.contains("4") && ShadeTrend.rule.contains("7"), "die Erklärung nennt die echten Schwellen")
     }
 
     /// „Gelb statt weiß“ steht nur da, wenn das iPhone es am Blatt gemessen hat.
@@ -178,8 +223,12 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(SmileStory.misleading(lamp, light: warm).detail, T("poor.paper.warm"))
         XCTAssertEqual(SmileStory.misleading(lamp, light: nil).detail, T("cond.lighting.too_warm"))
         XCTAssertEqual(SmileStory.misleading(noPaper, light: warm).detail, T("cond.lighting.too_warm"))
-        XCTAssertEqual(SmileStory.poorReason(lamp), T("reason.too_warm"))
-        XCTAssertEqual(SmileStory.poorReason(nil), T("reason.unclear"))
+        XCTAssertEqual(SmileStory.poorReason(lamp, light: nil), T("reason.too_warm"))
+        XCTAssertEqual(SmileStory.poorReason(nil, light: nil), T("reason.unclear"))
+        // Die KI hielt das Licht für Tageslicht, das Blatt war gelb: Der Verlauf nennt das Blatt als Grund.
+        let day = try XCTUnwrap(try check("A3").analysis).conditions
+        XCTAssertEqual(SmileStory.poorReason(day, light: warm), T("reason.paper.warm"))
+        XCTAssertNotEqual(SmileStory.conditions(day, light: nil), T("cond.allGood"), "nicht gemessen ist nicht „Blatt weiß“")
     }
 
     /// Jeder zusammengesetzte Textschlüssel hat einen Text (die Prüfung im Skript sieht nur feste Schlüssel).
@@ -189,7 +238,9 @@ final class LaechelcheckTests: XCTestCase {
         for method in WhiteningMethod.allCases { keys += ["whitening.\(method.rawValue)", "whitening.\(method.rawValue).expect"] }
         for value in Comparability.allCases { keys += ["comparability.\(value.rawValue)", "result.comparability.\(value.rawValue)"] }
         for light in ["too_warm", "too_cool", "flash", "too_dark", "mixed"] { keys += ["reason.\(light)", "cond.lighting.\(light)"] }
-        for cast in ["neutral", "warm", "cool"] { keys.append("cond.cast.\(cast)") }
+        for cast in LightCheck.Cast.allCases { keys.append("cond.cast.\(cast.rawValue)") }
+        for cast in ["warm", "cool", "clipped"] { keys.append("reason.paper.\(cast)") }
+        for stain in ["coffee_tea", "red_wine", "smoking", "edge_lines", "white_spots", "other"] { keys.append("seen.\(stain)") }
         keys += (1...4).map { "group.\($0)" } + (0...2).map { "load.\($0)" }
         for goal in GoalView.goals { keys += ["q.goal.\(goal)", "goal.\(goal).sheet", "goal.\(goal).detail"] }
         for key in keys { XCTAssertNotEqual(T(key), key, key) }
@@ -354,16 +405,16 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(lamp.conditions.comparability, .poor)
     }
 
-    /// Die Fotoreihe erzählt, was in den Entwürfen steht: 9, 9, zählt nicht, 6, 6.
+    /// Die Fotoreihe erzählt, was in den Entwürfen steht: 9, 9, zählt nicht, 5, 5.
     @MainActor
     func testDemoSeriesMatchesDesign() {
         let checks = DemoSeries.checks { Date(timeIntervalSince1970: 1_765_000_000 - Double($0) * 86_400) }
         XCTAssertEqual(checks.map(\.stage)[0], 9)
         XCTAssertEqual(checks.map(\.countsInTrend), [true, true, false, true, true])
         let comparable = Array(TrendSet.comparable(checks).reversed())
-        XCTAssertEqual(SmileStory.overall(comparable)?.title, T("trend.brighter", 3))
-        XCTAssertEqual(SmileStory.overall(Array(comparable.dropFirst()))?.title, T("trend.brighter", 3))
-        XCTAssertEqual(ShadeTrend.between(previous: comparable[1].stage, previousQuality: .good, current: comparable[0].stage, currentQuality: .good), .withinNoise(0))
+        XCTAssertEqual(SmileStory.overall(comparable)?.title, T("trend.brighter", 4))
+        XCTAssertEqual(SmileStory.overall(Array(comparable.dropFirst()))?.title, T("trend.brighter", 4))
+        XCTAssertEqual(ShadeTrend.between(comparable[1].reading, comparable[0].reading), .withinNoise(0))
     }
 
     /// Beispielpreise der Bildschirmfotos sind die geplanten Preise.

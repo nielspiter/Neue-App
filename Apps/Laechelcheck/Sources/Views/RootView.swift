@@ -40,7 +40,9 @@ struct RootView: View {
         )
         .badgeCelebration(store: badges)
         .onAppear(perform: prepareShots)
-        .fullScreenCover(isPresented: $showScan) { scanFlow }
+        .fullScreenCover(isPresented: $showScan) {
+            if ScreenshotSupport.canScan(isConfigured: core.analysis.proxy.isConfigured) { scanFlow } else { ScanOffView { showScan = false } }
+        }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -74,6 +76,9 @@ struct RootView: View {
 
     private func prepareShots() {
         ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+        // Neue Termine nachlegen, ohne nach der Erlaubnis zu fragen.
+        PhotoRhythm.replan(context)
+        if UserDefaults.standard.bool(forKey: "shotScanOff") { showScan = true }
         if let start = ScreenshotSupport.startTab { tab = start }
         guard let page = ScreenshotSupport.startPage else { return }
         if let route = ProfileRoute(rawValue: page) { profilePath = [route] }

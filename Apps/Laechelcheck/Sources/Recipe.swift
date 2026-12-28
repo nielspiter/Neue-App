@@ -85,7 +85,7 @@ enum AppRecipe {
         symbol: "camera"
     )
 
-    /// Mitgeschickt wird nur das Foto (und vom Kern Sprache und Land). Gewohnheiten, Aufhellung und frühere Stufen
+    /// Mitgeschickt wird nur das Foto (und vom Kern Sprache, Land und eine zufällige Kennung). Gewohnheiten, Aufhellung und frühere Stufen
     /// bleiben bewusst auf dem iPhone: Sie könnten das Urteil färben (Messlatte 3.0, Datenblatt).
     static func scanConfig(isFollowUp: Bool) -> ScanFlowConfig {
         ScanFlowConfig(
@@ -115,7 +115,7 @@ enum AppRecipe {
         Badge(id: "dentist_set", title: T("badge.dentist_set"), detail: T("badge.dentist_set.d"), systemImage: "calendar.badge.clock")
     ]
 
-    /// Ziel, Gewohnheiten, Aufhellung, Zahnarzt, Geburtsjahr. Jede Antwort ändert Plan oder Tipps.
+    /// Ziel, Gewohnheiten, Geburtsjahr, Aufhellung (ab 18), Zahnarzt. Jede Antwort ändert Plan oder Tipps.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -138,6 +138,8 @@ enum AppRecipe {
                     OnboardingOption("none", title: T("q.habits.none"), systemImage: "checkmark.circle")
                 ])
             ),
+            // Vor der Aufhellung: Unter 18 fragt die App nicht danach.
+            OnboardingQuestion(id: "birthYear", title: T("q.age.title"), subtitle: T("q.age.sub"), kind: .birthYear),
             OnboardingQuestion(
                 id: "whitening", title: T("q.whitening.title"), subtitle: T("q.whitening.sub"),
                 kind: .choice([
@@ -146,7 +148,8 @@ enum AppRecipe {
                     OnboardingOption("home_kit", title: T("whitening.home_kit"), systemImage: WhiteningMethod.homeKit.symbol),
                     OnboardingOption("dentist_home", title: T("whitening.dentist_home"), systemImage: WhiteningMethod.dentistHome.symbol),
                     OnboardingOption("in_office", title: T("whitening.in_office"), systemImage: WhiteningMethod.inOffice.symbol)
-                ])
+                ]),
+                isVisible: { Adult.isAdult($0) }
             ),
             OnboardingQuestion(
                 id: "dentist", title: T("q.dentist.title"), subtitle: T("q.dentist.sub"),
@@ -156,8 +159,7 @@ enum AppRecipe {
                     OnboardingOption("longer", title: T("q.dentist.longer"), systemImage: "hourglass"),
                     OnboardingOption("unknown", title: T("q.dentist.unknown"), systemImage: "questionmark.circle")
                 ])
-            ),
-            OnboardingQuestion(id: "birthYear", title: T("q.age.title"), subtitle: T("q.age.sub"), kind: .birthYear)
+            )
         ]
     }
 }
@@ -178,6 +180,6 @@ enum Achievements {
         badges.evaluate("brush_month", when: best >= 30)
         let diaryDays = Set(diary.map { Calendar.current.startOfDay(for: $0.date) })
         badges.evaluate("diary_week", when: Streaks.compute(dates: Array(diaryDays)).best >= 7)
-        badges.evaluate("dentist_set", when: DentistPlan.lastVisit != nil)
+        badges.evaluate("dentist_set", when: DentistPlan.lastVisit != nil && !DentistPlan.isEstimate)
     }
 }

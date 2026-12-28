@@ -156,44 +156,64 @@ struct PhotoConditions: Equatable, Sendable {
         lighting = photo.lighting
     }
 
-    /// Wie `comparability`, zusätzlich mit der auf dem iPhone gemessenen Lichtfarbe am Blatt:
-    /// Ein deutlicher Farbstich macht aus „gut“ ein „mittel“.
+    /// Was gilt: die Einschätzung der KI und dazu die auf dem iPhone gemessene Lichtfarbe am Blatt.
+    /// Gemessener Farbstich oder ein ausgebranntes Blatt: zählt nicht. Nicht gemessen heißt nicht neutral: höchstens „mittel“.
     func adjustedComparability(light: LightCheck.Result?) -> Comparability {
         let base = comparability
-        if base == .good, paper, let light, light.cast != .neutral { return .fair }
-        return base
+        guard base != .poor, paper else { return base }
+        guard let light else { return .fair }
+        return light.cast == .neutral ? base : .poor
     }
 
-    /// Gut: Tageslicht, weißes Blatt, gerade, alle Frontzähne. Mäßig: Tageslicht oder Blatt. Sonst schwach.
-    /// Farbstich (zu warm, zu kalt) oder Blitz: immer schwach, also nie Teil eines Trends. Der Foto-Test vom 29.11.
-    /// zeigte, dass dasselbe Foto warm und kalt eingefärbt eine andere Stufe ergibt.
+    /// Ohne die Messung am Blatt, nur nach der KI. Gut: Tageslicht, weißes Blatt, gerade, alle Frontzähne. Mittel: Tageslicht
+    /// und alle Frontzähne. Alles andere (Farbstich, Blitz, zu dunkel, gemischtes Licht, Zähne verdeckt) ist schwach und nie Teil
+    /// eines Trends. Der Foto-Test vom 29.11. zeigte, dass dasselbe Foto warm und kalt eingefärbt eine andere Stufe ergibt.
     var comparability: Comparability {
-        if ["too_warm", "too_cool", "flash"].contains(lighting) { return .poor }
-        if daylight && paper && straight && fullView { return .good }
-        if (daylight || paper) && lighting != "flash" && fullView { return .fair }
-        return .poor
+        guard daylight, fullView else { return .poor }
+        return paper && straight ? .good : .fair
     }
 }
 
 // MARK: - Veränderung zwischen zwei Fotos (auf dem Gerät)
 
-/// Meldet eine Veränderung erst, wenn sie größer ist als die übliche Schwankung zwischen Handyfotos.
+/// Was ein Foto für den Vergleich hergibt.
+struct ShadeReading: Equatable, Sendable {
+    var stage: Int
+    var range: ClosedRange<Int>
+    var quality: Comparability
+}
+
+/// Wie weit die geschätzte Stufe eines einzelnen Fotos danebenliegen kann (Standardabweichung in Stufen).
+///
+/// Annahme, nicht gemessen: Eine Studie fand bei Handyfotos rund 58 % genaue Treffer bei der Helligkeit; das entspricht bei
+/// zufälligen Fehlern etwa 0,6 Stufen. Wir nehmen vorsichtig das Doppelte (1,2), weil unsere KI eine andere ist, das Licht zu Hause
+/// schwankt und der eigene Versuch vom 29.11. dasselbe Foto verschieden einstufte. Ohne gemessenes Blatt oder schräg fotografiert
+/// gibt die KI eine etwa doppelt so breite Spanne an, darum 2,0. Mit Fotos bekannter Zahnfarbe zu ersetzen (SOLL.md, Freigabetest).
+enum ShadeUncertainty {
+    static func perPhoto(_ quality: Comparability) -> Double { quality == .good ? 1.2 : 2.0 }
+
+    /// Kleinster Unterschied in ganzen Stufen, den gleich gebliebene Zähne in höchstens 5 von 100 Vergleichen zeigen.
+    /// 1/6 kommt vom Runden beider Fotos auf ganze Stufen, 0,5 von der Grenze zwischen zwei Stufen.
+    static func threshold(_ a: Comparability, _ b: Comparability) -> Int {
+        let first = perPhoto(a), second = perPhoto(b)
+        let spread = (first * first + second * second + 1.0 / 6).squareRoot()
+        return Int((1.96 * spread + 0.5).rounded(.up))
+    }
+}
+
+/// „Heller“ oder „dunkler“ nur, wenn drei Dinge zusammenkommen: Beide Fotos zählen (Licht vergleichbar), die geschätzten Spannen
+/// überlappen sich nicht, und der Unterschied ist größer als die angenommene Unsicherheit. Sonst „kein sicherer Unterschied“.
 enum ShadeTrend: Equatable, Sendable {
     case brighter(Int)
     case darker(Int)
     case withinNoise(Int)
     case notComparable
 
-    /// Schwelle in Stufen: zwei bei zwei gut vergleichbaren Fotos, sonst drei.
-    static func threshold(_ a: Comparability, _ b: Comparability) -> Int {
-        (a == .good && b == .good) ? 2 : 3
-    }
-
-    static func between(previous: Int, previousQuality: Comparability, current: Int, currentQuality: Comparability) -> ShadeTrend {
-        if previousQuality == .poor || currentQuality == .poor { return .notComparable }
-        let delta = current - previous
-        let limit = threshold(previousQuality, currentQuality)
-        if abs(delta) < limit { return .withinNoise(delta) }
+    static func between(_ previous: ShadeReading, _ current: ShadeReading) -> ShadeTrend {
+        if previous.quality == .poor || current.quality == .poor { return .notComparable }
+        let delta = current.stage - previous.stage
+        guard !previous.range.overlaps(current.range),
+              abs(delta) >= ShadeUncertainty.threshold(previous.quality, current.quality) else { return .withinNoise(delta) }
         return delta < 0 ? .brighter(-delta) : .darker(delta)
     }
 }
@@ -212,19 +232,42 @@ final class SmileCheck {
     var comparabilityRaw: String = Comparability.fair.rawValue
     /// Laufende Aufhellung zum Zeitpunkt des Fotos (`WhiteningMethod.rawValue`).
     var whiteningRaw: String = WhiteningMethod.none.rawValue
+    /// Lichtfarbe, die das iPhone am Blatt gemessen hat (`LightCheck.Cast.rawValue`). `nil` = nicht messbar.
+    var castRaw: String?
+    var warmth: Double = 0
+    /// Aufnahme, aus der das Ergebnis stammt: Neu eingeschätzt ersetzt es den Eintrag, statt ein zweites Mal im Verlauf zu liegen.
+    var captureID: UUID?
 
     init(analysis: SmileAnalysis, photo: Data?, date: Date = .now, whitening: WhiteningMethod = .none,
-         comparability: Comparability? = nil) {
+         light: LightCheck.Result? = nil, captureID: UUID? = nil) {
         self.id = UUID()
         self.date = date
         self.photo = photo
-        self.analysisData = (try? JSONEncoder().encode(analysis)) ?? Data()
-        self.stage = analysis.stage
-        self.lowStage = analysis.stageRange.lowerBound
-        self.highStage = analysis.stageRange.upperBound
-        self.comparabilityRaw = (comparability ?? analysis.conditions.comparability).rawValue
         self.whiteningRaw = whitening.rawValue
+        self.captureID = captureID
+        apply(analysis, light: light)
     }
+
+    /// Einschätzung eintragen, beim ersten Sichern und nach „Ergänzen und neu einschätzen“.
+    func apply(_ analysis: SmileAnalysis, light: LightCheck.Result?) {
+        analysisData = (try? JSONEncoder().encode(analysis)) ?? Data()
+        stage = analysis.stage
+        lowStage = analysis.stageRange.lowerBound
+        highStage = analysis.stageRange.upperBound
+        comparabilityRaw = analysis.conditions.adjustedComparability(light: light).rawValue
+        castRaw = light?.cast.rawValue
+        warmth = light?.warmth ?? 0
+    }
+
+    /// Die Messung am Blatt, wie sie beim Sichern galt: Der Verlauf nennt denselben Grund wie das Ergebnis.
+    var light: LightCheck.Result? {
+        castRaw.flatMap(LightCheck.Cast.init(rawValue:)).map { LightCheck.Result(warmth: warmth, cast: $0) }
+    }
+
+    /// Ältere Einträge können vertauschte Grenzen haben.
+    var shadeRange: ClosedRange<Int> { lowStage...max(lowStage, highStage) }
+
+    var reading: ShadeReading { ShadeReading(stage: stage, range: shadeRange, quality: comparability) }
 
     var analysis: SmileAnalysis? { try? JSONDecoder().decode(SmileAnalysis.self, from: analysisData) }
     var comparability: Comparability { Comparability(rawValue: comparabilityRaw) ?? .fair }
