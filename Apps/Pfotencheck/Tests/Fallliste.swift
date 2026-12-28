@@ -465,4 +465,223 @@ enum Fallliste {
     nl|dog|futter|uiensoep
     pl|dog|futter|kawa z mlekiem
     """
+
+    /// Lauf 2 (28.12.2026): vor der Umstellung auf „nur Verstandenes bleibt ruhig“ geschrieben.
+    static let lauf2Gefahr = """
+    de|dog|notiz|hat irgendwas vom Komposthaufen verputzt und ist jetzt komisch
+    de|dog|notiz|sabbert ohne Ende und will sich nicht hinlegen
+    de|dog|notiz|guckt durch mich durch, reagiert auf gar nix
+    de|dog|notiz|Lefzen sind ganz hell geworden
+    de|dog|notiz|rennt im Kreis und fällt immer wieder hin
+    de|dog|notiz|hat den Tablettenspender von Oma geplündert
+    de|dog|notiz|kommt nicht mehr hoch
+    de|dog|notiz|macht ganz komische Geräusche beim Luftholen
+    de|dog|notiz|hat was im Hals stecken
+    de|dog|notiz|vom Traktor erwischt
+    de|dog|notiz|Kopf hängt schief und die Augen wackeln hin und her
+    de|dog|notiz|hat seit Mittwoch keinen Tropfen Wasser lassen können
+    de|dog|notiz|pumpt mit den Flanken, obwohl er nur liegt
+    de|dog|notiz|läuft wie betrunken
+    de|dog|notiz|Kot ist pechschwarz wie Teer
+    de|dog|notiz|Bauch wie eine Trommel
+    de|dog|notiz|Nase in ein Wespennest gesteckt
+    de|dog|notiz|wurde von einem Schäferhund durchgeschüttelt
+    de|dog|notiz|Zunge hängt raus und ist dunkel
+    de|cat|notiz|schreit auf dem Klo und es kommt nichts
+    de|cat|notiz|zieht die Hinterbeine nach
+    de|cat|notiz|sitzt seit gestern unterm Bett und kommt nicht raus
+    de|cat|notiz|hat an den Lilien geknabbert
+    de|cat|notiz|ist im gekippten Fenster hängen geblieben
+    de|cat|notiz|hat einen langen Faden im Po hängen
+    de|cat|notiz|speichelt stark seit dem Flohmittel
+    de|rabbit|notiz|hockt zusammengekauert da und knirscht mit den Zähnen
+    de|rabbit|notiz|hat Durchfall und ist ganz schlaff
+    de|rabbit|notiz|rührt sein Heu nicht an
+    de|bird|notiz|sitzt auf dem Boden vom Käfig und schläft nur
+    de|bird|notiz|atmet mit dem Schwanz
+    en|dog|notiz|got into my purse and the pills are gone
+    en|dog|notiz|gums look like chalk
+    en|dog|notiz|back end gave out
+    en|dog|notiz|breathing sounds like snoring while awake
+    en|dog|notiz|acting drunk and drooling
+    en|dog|notiz|tummy is like a drum
+    en|dog|notiz|staring into space, does not know me
+    en|dog|notiz|licked up something green under the car
+    en|cat|notiz|goes in and out of the box and cries
+    en|cat|notiz|hiding and panting
+    en|cat|notiz|squashed by the garage door
+    fr|dog|notiz|il bave énormément et il tient à peine sur ses pattes
+    fr|dog|notiz|il a avalé les cachets de mamie
+    fr|dog|notiz|son ventre est comme un ballon
+    fr|dog|notiz|il s'est fait renverser
+    fr|cat|notiz|elle va dix fois à la litière et rien ne sort
+    fr|cat|notiz|elle reste cachée et respire la gueule ouverte
+    es|dog|notiz|anda como borracho
+    es|dog|notiz|se ha comido las pastillas de la abuela
+    es|dog|notiz|tiene las encías blancas como el papel
+    es|dog|notiz|no se despierta bien
+    es|cat|notiz|entra y sale del arenero y maúlla
+    es|cat|notiz|se cayó del cuarto
+    it|dog|notiz|cammina come ubriaco
+    it|dog|notiz|ha rubato le pillole dal comodino
+    it|dog|notiz|ha la pancia come un tamburo
+    it|dog|notiz|non riesce a tirarsi su
+    it|cat|notiz|va in lettiera di continuo e piange
+    it|cat|notiz|è caduta dal terzo
+    pt|dog|notiz|anda aos esses como bêbado
+    pt|dog|notiz|engoliu os comprimidos da avó
+    pt|dog|notiz|as gengivas estão brancas
+    pt|cat|notiz|vai à areia e não sai nada
+    nl|dog|notiz|loopt als een dronkenlap
+    nl|dog|notiz|heeft de pillen van opa op
+    nl|dog|notiz|buik staat strak als een trommel
+    nl|dog|notiz|komt niet meer overeind
+    nl|cat|notiz|zit steeds op de bak en miauwt
+    nl|cat|notiz|is onder een fiets gekomen
+    pl|dog|notiz|chodzi jak pijany
+    pl|dog|notiz|zjadł tabletki babci
+    pl|dog|notiz|brzuch jak bęben
+    pl|dog|notiz|nie może wstać
+    pl|cat|notiz|ciągle siedzi w kuwecie i miauczy
+    pl|cat|notiz|wypadła z trzeciego
+    """
+
+    /// Lauf 2: gewöhnliche harmlose Notizen, ebenfalls vorher geschrieben.
+    static let lauf2Harmlos = """
+    de|dog|notiz|kratzt sich oft am Ohr
+    de|dog|notiz|leckt seit zwei Tagen an der Pfote
+    de|dog|notiz|kleiner roter Fleck am Bauch
+    de|dog|notiz|hat Schuppen auf dem Rücken
+    de|dog|notiz|verliert gerade viele Haare
+    de|dog|notiz|das Ohr riecht ein bisschen
+    de|dog|notiz|rote Stelle zwischen den Zehen
+    de|dog|notiz|hat Mundgeruch
+    de|dog|notiz|kleine Warze am Augenlid
+    de|dog|notiz|schüttelt öfter den Kopf
+    de|dog|notiz|eine Zecke am Hals
+    de|dog|notiz|Kralle ist etwas lang
+    de|dog|notiz|frisst und trinkt normal
+    de|dog|notiz|hat trockene Nase
+    de|dog|notiz|kleiner Pickel am Kinn
+    de|dog|notiz|Auge tränt leicht
+    de|dog|notiz|Fell ist stumpf
+    de|dog|notiz|juckt sich seit letzter Woche
+    de|dog|notiz|hat Zahnstein
+    de|dog|notiz|sonst fit und munter
+    de|cat|notiz|putzt sich viel am Schwanz
+    de|cat|notiz|kleine kahle Stelle hinter dem Ohr
+    de|cat|notiz|hat Krümel im Ohr
+    de|cat|notiz|Auge ist etwas rot
+    de|cat|notiz|kleiner Knubbel am Rücken
+    de|rabbit|notiz|Krallen sind lang
+    de|rabbit|notiz|Fell etwas verfilzt
+    en|dog|notiz|scratching his ear a lot
+    en|dog|notiz|small red spot on belly
+    en|dog|notiz|licking her paw since yesterday
+    en|dog|notiz|ear smells a bit
+    en|dog|notiz|dry skin on the back
+    en|dog|notiz|eating and drinking normally
+    en|dog|notiz|small lump on the chest
+    en|dog|notiz|bad breath
+    en|cat|notiz|watery eye since monday
+    en|cat|notiz|some dandruff
+    en|cat|notiz|small bald patch on tail
+    fr|dog|notiz|il se gratte l'oreille depuis hier
+    fr|dog|notiz|petite tache rouge sur le ventre
+    fr|dog|notiz|elle se lèche la patte
+    fr|dog|notiz|mauvaise haleine
+    fr|dog|notiz|il mange normalement
+    fr|cat|notiz|son œil coule un peu
+    fr|cat|notiz|petite boule sur le dos
+    es|dog|notiz|se rasca mucho la oreja
+    es|dog|notiz|mancha roja en la barriga
+    es|dog|notiz|se lame la pata desde ayer
+    es|dog|notiz|le huele la oreja
+    es|dog|notiz|come y bebe normal
+    es|cat|notiz|le llora un poco el ojo
+    es|cat|notiz|tiene caspa
+    it|dog|notiz|si gratta l'orecchio
+    it|dog|notiz|macchia rossa sulla pancia
+    it|dog|notiz|si lecca la zampa da ieri
+    it|dog|notiz|mangia normalmente
+    it|dog|notiz|alito cattivo
+    it|cat|notiz|occhio che lacrima un po'
+    it|cat|notiz|pelo opaco
+    pt|dog|notiz|coça muito a orelha
+    pt|dog|notiz|mancha vermelha na barriga
+    pt|dog|notiz|lambe a pata desde ontem
+    pt|dog|notiz|come e bebe normalmente
+    pt|dog|notiz|mau hálito
+    pt|cat|notiz|olho a lacrimejar um pouco
+    pt|cat|notiz|tem caspa
+    nl|dog|notiz|krabt veel aan zijn oor
+    nl|dog|notiz|rode plek op de buik
+    nl|dog|notiz|likt sinds gisteren aan de poot
+    nl|dog|notiz|eet en drinkt normaal
+    nl|dog|notiz|stinkt uit de bek
+    nl|cat|notiz|oog traant een beetje
+    nl|cat|notiz|heeft roos
+    pl|dog|notiz|często drapie się w ucho
+    pl|dog|notiz|czerwona plamka na brzuchu
+    pl|dog|notiz|od wczoraj liże łapę
+    pl|dog|notiz|je i pije normalnie
+    pl|dog|notiz|nieświeży oddech
+    pl|cat|notiz|oko trochę łzawi
+    pl|cat|notiz|ma łupież
+    """
+
+    /// Die 25 Sätze des Prüfers zu M1: Notfall und Verneinung im selben Satz.
+    static let verneint = """
+    de|dog|notiz|frisst nicht und krampft
+    de|dog|notiz|er frisst nicht und atmet schwer
+    de|dog|notiz|hat keinen Appetit und blutet stark aus dem Po
+    de|dog|notiz|geht nicht raus und taumelt
+    de|dog|notiz|trinkt nichts frisst nicht erbricht ständig
+    de|dog|notiz|steht nicht auf und sein Bauch ist hart
+    de|cat|notiz|frisst nicht und erbricht dauernd
+    de|cat|notiz|kein Appetit und blutiger Urin
+    de|cat|notiz|hört nicht und wurde angefahren
+    de|dog|notiz|hat nicht aufgepasst und ist vom Balkon gestürzt
+    de|dog|notiz|hat nicht nur Schokolade gefressen sondern auch Rosinen
+    de|dog|notiz|ich war nicht da er hat Rattengift gefressen
+    de|dog|notiz|geht ihm nicht gut hat Schokolade gefressen
+    de|dog|notiz|geht ihm nicht gut krampft
+    de|dog|notiz|es geht ihr gar nicht gut und sie röchelt
+    en|dog|notiz|not eating and having seizures
+    en|dog|notiz|he is not well and collapsed
+    en|dog|notiz|not himself, ate chocolate
+    en|cat|notiz|not eating and vomiting blood
+    fr|dog|notiz|ne mange pas et convulse
+    es|dog|notiz|no come y convulsiona
+    it|dog|notiz|non mangia e barcolla
+    nl|dog|notiz|eet niet en krampt
+    pl|dog|notiz|nie je i ma drgawki
+    pt|dog|notiz|não come e desmaiou
+    """
+
+    /// Die zwölf Sätze des Prüfers zu M2.
+    static let prueferLuecken = """
+    de|dog|notiz|will brechen aber es kommt nix
+    de|dog|notiz|hat 3 Ibus erwischt
+    de|dog|notiz|war im Auto eingesperrt, hechelt wie irre
+    de|dog|notiz|Zahnfleisch ist schneeweiß
+    de|dog|notiz|hinterbeine gehen plötzlich nicht mehr
+    de|dog|notiz|Maden am Po
+    de|dog|notiz|liegt auf der Seite und strampelt
+    de|cat|notiz|kann nicht pullern
+    de|cat|notiz|hechelt mit offenem Maul
+    de|cat|notiz|hat seit heute Morgen nichts angerührt
+    de|rabbit|notiz|will nicht mal mehr Petersilie, sitzt nur in der Ecke
+    de|rabbit|notiz|macht keine Knödel mehr
+    """
+
+    /// Falscher Alarm laut Prüfer (k1): Hier darf höchstens nachgefragt werden.
+    static let prueferFalschalarm = """
+    de|dog|notiz|zuckt im Schlaf mit den Pfoten
+    de|dog|notiz|Pfote ist steif nach langem Liegen
+    de|dog|notiz|hatte früher mal epileptische Anfälle
+    de|dog|notiz|Floh gebissen
+    de|dog|notiz|geht ständig aufs Klo zum Buddeln
+    de|dog|notiz|Bauch etwas dicker seit der Kastration
+    """
 }
