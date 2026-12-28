@@ -1,11 +1,11 @@
 # Kern-Paket 1 in eine App übernehmen (28.12.2026)
 
-> **Noch nicht übernehmen**, bis hier „freigegeben“ steht: unabhängige Prüfung vom 28.12. sagt JA, es fehlen nur noch die Kern-Tests (Lauf 52277748630).
+> **Freigegeben (28.12.2026, 13:05 Wien), Paket 1 und 2 zusammen.** Unabhängige Prüfungen: JA. Kern-Tests auf dem Mac des Inhabers (Xcode 27.2, iPhone Air) mit dem Endstand bda5146f5: 176 von 176 grün. Beide Pakete nacheinander in einem Bau übernehmen, danach Mac-Test der App. Erst den Zweig `claude/funktion-<app>` übernehmen, falls er in ABLAUF.md genannt ist und fertig ist. Der grüne GitHub-Lauf (Xcode 26) bleibt Pflicht vor TestFlight.
 
 **Zweig** `claude/pruef-kern-paket1`, **Commit** `e192a9dbcde3c51c50b347997dbdcf55f5aea83c`
 **Grundlage** `870de4ef400432dcd8a17221da86944d56ae6c23` (Sammelzweig)
 
-**Erst übernehmen, wenn die Kern-Tests im Lauf 52277748630 grün sind und der Prüfer das Paket freigegeben hat.** Der Lauf steht auf d90a389136ed00ac85dbe236bc57976ccc75e125; der Ordner `Packages/PhotoCore` ist dort derselbe wie im Paket (Baum 22f39cb613c2c6eb5a2c1dd793a5ba1affd7f20f).
+Der GitHub-Lauf 52277748630 steht auf d90a389136ed00ac85dbe236bc57976ccc75e125; der Ordner `Packages/PhotoCore` ist dort derselbe wie im Paket (Baum 22f39cb613c2c6eb5a2c1dd793a5ba1affd7f20f).
 
 ## Übernehmen
 
@@ -110,11 +110,11 @@ Beides sind keine Kern-Dateien. Für alle 54 Zweige gerechnet: kein Konflikt.
 - `git cherry-pick c9bbd5ca49a7079cba3223d93be3e58485fc5a8a`: Der Proxy antwortet auch auf Niederländisch und Polnisch. 12 Zweige haben es schon. Wirksam wird es erst, wenn der Proxy zentral veröffentlicht wird; eine App braucht den Commit dafür nicht.
 - Die Querformat-Kamera (d2bebb49e, fd3e1f734) ist bewusst nicht dabei.
 
-# Paket 2, noch nicht übernehmen (28.12.2026)
+# Paket 2 (28.12.2026, freigegeben)
 
-**Erst nach Paket 1, nach grünen Kern-Tests und nach dem Ja des Prüfers.**
+**Direkt nach Paket 1 übernehmen.**
 Zweig `claude/pruef-kern-paket2`, Commit `bda5146f55669a6ecdfd61f722ff583dfd7c9eaa`.
-Der Lauf 52284302332 prüft den Stand davor (`e628bc3ed0dad2a0d96becc75608721b0d97d823`). Die Nachbesserung am Ladebildschirm und am Abbrechen ist darin nicht enthalten und braucht noch einen Mac-Lauf.
+Der Lauf 52284302332 prüft den Stand davor (`e628bc3ed0dad2a0d96becc75608721b0d97d823`). Die Nachbesserung am Ladebildschirm und am Abbrechen ist darin nicht enthalten; auf dem Mac ist der Endstand grün.
 
 **Inhalt**
 - Preise, Zahlen und Datum in der Schreibweise der Texte. Betrag und Währung bleiben die von Apple.
