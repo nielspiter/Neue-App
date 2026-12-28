@@ -213,3 +213,19 @@ Ja, der Satz ist dann falsch, aber **klein**. Nachgerechnet: Budget 500 €, Sch
 **Strom:** kein Hinweis weggefallen; Wand- und Deckenlampe behalten ihn auch bei „ohne Bohren“.
 
 **Wartet auf Fotos:** Frage beim Sichern der Farbe, „Preis offen“ in der Liste, „Stimmt so“, Frage zur eigenen Notiz.
+
+
+---
+
+# 28.12., Nachtrag: kleine Punkte und Kern-Pakete
+
+Stand `b5ce5de02` gegen `e2d5dcf09`. **Am Quelltext bestanden: JA.**
+
+- Sicherheitshinweise alt gegen neu, 10.296 eigene Kombinationen: 8.645 gleich, 1.276 mit mehr Hinweisen, 0 mit weniger, 375 mit ersetztem Hinweis.
+- Ersetzt wurde: Strom+Leiter durch Strom+Bohren 214, Leiter durch Kippen+Bohren 140, Bohren+Leiter durch Kippen+Bohren 14, Strom+Bohren durch Strom+Kippen 7.
+- Strom und Kippen gehen nie verloren, die Leiter weicht nur Schwererem.
+- **Kern-Pakete:** vollständig übernommen. Der Satz „bis zu 14 Tage“ ist wahr. Texte zu Datenschutz und Zwischenspeicher stimmen mit dem Verhalten überein, `check_strings.py`: Übersetzungen OK, Importe vollständig.
+
+**Klein:** Hoher TV-Schrank mit Beleuchtung und Bohren (die 7 Fälle): Der Hinweis auf Leitungen in der Wand weicht dem Kippen, obwohl Sichern gegen Kippen meist Bohren heißt. Selten. Lösung: bei Strom, Kippen und Bohren drei Hinweise zeigen oder Kippen und Bohren zusammenfassen.
+
+**Nicht geprüft:** Dieser Stand mit Kern-Paketen wurde hier nicht mit Xcode gebaut, den Mac-Lauf habe ich nicht angesehen; Oberfläche und Gerät nicht geprüft.

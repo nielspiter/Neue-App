@@ -687,3 +687,19 @@ Der allgemeine Satz steht noch bei 4 Leuchten der Tabelle: Anhängerkupplung, We
 
 ## 8. Nicht prüfbar
 Wartet auf Fotos: „Blinkt sie?“ mit zwei Antworten, neue Sätze an der Leuchte. Dazu Gerät und wie zuverlässig die KI Name, Farbe und Kennung liest.
+
+
+---
+
+# 28.12., Nachtrag: K1 bis K6 und Kern-Pakete
+
+Stand `ecc8eca77` gegen `630850c68`. **Am Quelltext bestanden: JA.**
+
+- K1 bis K6 umgesetzt. „Nicht laden“ und „nicht tanken“ gelten nicht mehr als Rat zum Laden oder als harmlos.
+- Alt gegen neu, 7.219 Namen in 5 Farben mit allen Kennungen, 721.900 Fälle: 6.816 milder (115 Namen), 2.462 strenger (83 Namen). Alle 115 milderen Namen gelesen: Tür, Gurt, Tank, Sitzheizung oder leeres E-Auto, kein Gefahren-Name.
+- Linux-Tests: 147 von 147 grün. 36 von 120 Bestandstests brauchen die Oberfläche und liefen dort nicht mit.
+- **Kern-Pakete:** vollständig übernommen, `PaywallView.swift` wie vorgesehen mit eigener Zeile. Texte zu Datenschutz und Zwischenspeicher stimmen mit dem Verhalten überein, `check_strings.py`: Übersetzungen OK, Importe vollständig.
+
+**Klein:** „Calentador de asiento“ (Sitzheizung) und „Brake disc glowing“ in Gelb bekommen den Satz zum Vorglühen. Das Urteil „klären“ bleibt. Lösung: Sitz und Bremse aus der Glüh-Gruppe ausschließen.
+
+**Nicht geprüft:** Dieser Stand mit Kern-Paketen wurde hier nicht mit Xcode gebaut, den Mac-Lauf habe ich nicht angesehen; Oberfläche und Gerät nicht geprüft.

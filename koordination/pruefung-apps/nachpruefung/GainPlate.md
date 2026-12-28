@@ -554,3 +554,21 @@ Geprüft: b62b402d0 gegen a937ffa0b, nur N14 bis N16 und ihre Folgen. **Ergebnis
 | Tests | nicht abgeschwächt | Zufallstest um „Abgleich übernehmen“ erweitert |
 
 **Offen:** App-Bau und Ansichten auf iOS, wartet auf Fotos.
+
+
+---
+
+# 28.12., Nachtrag: Kern-Pakete, WidgetSync, kürzerer Einstieg (FM1)
+
+Stand `19d3ff39d` gegen `ab247667a`. **Am Quelltext bestanden: JA.**
+
+- **Schutz vollständig:** Geburtsjahr mit Altersgrenze 18, Essstörungs-Frage und Gesundheits-Frage stehen weiter bei jedem Ziel im Einstieg. Weg sind nur Sprache, Vorname, Mut-Seite, Grundlagen und Erinnerungen.
+- **Tipper bis Plan-Ende: 15** (Ziel 16), am Quelltext gezählt: Start 1, zwölf Fragen, Tempo 1, Plan 1. Mit „Apple Health verbinden“ kommen mindestens zwei dazu, nur auf eigenen Wunsch.
+- **Zwei ältere Tests:** nicht abgeschwächt im Kern. Sie prüfen die Regel der Mut-Seite jetzt ungekürzt, wie schon bei „Andere Apps“ und „Hindernisse“; dass sie in Stufe 2 fehlt, prüft `Fm1StartTests`. Seiten-Obergrenze von 17 auf 15 gesenkt.
+- `WidgetSync.swift`: `import PhotoCoreShared` ist richtig, das Paket steht in `project.yml`.
+- Neue und geänderte Dateien auf Übersetzungsfehler gelesen: nichts gefunden.
+- **Kern-Pakete:** vollständig; die Hilfe-Nummern aus Paket 1 waren schon da und sind gleich. Antworten werden nicht wiederverwendet, weil Gesundheits-Hinweise an sind. Texte zu Datenschutz und Zwischenspeicher stimmen mit dem Verhalten überein, `check_strings.py`: Übersetzungen OK, Importe vollständig.
+
+**Klein:** Die Frage nach Erinnerungen kommt nur nach einem Foto als erster Mahlzeit (`MealResultView.swift:1900`). Wer zuerst von Hand oder per Strichcode einträgt, wird nie gefragt; im Profil geht es weiter. Lösung: Frage auch auf „Heute“ nach der ersten Mahlzeit anbieten.
+
+**Nicht geprüft:** Bau mit Xcode, App-Tests, Oberfläche.

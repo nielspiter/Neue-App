@@ -520,3 +520,19 @@ Nichts gefunden, was die App nicht halten kann. Deutsche und englische Texte sow
 | Läufe 52277051888 und 52277051247 | App-Bau lief bei beiden noch, kein Ergebnis |
 
 **Nicht prüfbar:** Bedienung, Fotos, echtes PDF, Übersetzung der Ansichten auf dem Mac.
+
+
+---
+
+# 28.12., Nachtrag: k20 bis k22 und Kern-Pakete
+
+Stand `0dbf6c4f7` gegen `830f5c863`. **Am Quelltext bestanden: JA.**
+
+- k20 bis k22 umgesetzt. 14/22, 12/16, 80/92 und 200/208 km werden gemeldet und lassen sich als Messabweichung bestätigen. Das Buch gilt danach nie als lückenlos, die Kilometer bleiben, die Angabe steht im PDF.
+- 12/15 und 200/205 km bleiben still (Grenze 3 km oder 1 km plus 3 %).
+- 50 Zufallsbücher auf dem neuen Stand: kein falsches „lückenlos“, keine verlorenen Kilometer gemeldet.
+- **Kern-Pakete:** vollständig übernommen. Die App nutzt keine KI, die Datenschutzseite bleibt richtig. Texte zu Datenschutz und Zwischenspeicher stimmen mit dem Verhalten überein, `check_strings.py`: Übersetzungen OK, Importe vollständig.
+
+**Klein:** Zwei Fahrten mit gleicher Zeit und gleichem Tachostand können nach Rückgängig oder Sicherung die Plätze tauschen (107 Meldungen in 20 Zufallsbüchern). Folgen für die Summen fand der Test nicht.
+
+**Nicht geprüft:** Dieser Stand mit Kern-Paketen wurde hier nicht mit Xcode gebaut, den Mac-Lauf habe ich nicht angesehen; Oberfläche und Gerät nicht geprüft.

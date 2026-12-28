@@ -298,3 +298,20 @@ Belege: 43 neue Listen, 24 Streich-Abläufe und 245 Einzelabfragen mit und ohne 
 - **r4:** Der Vermerk fehlt, wenn das gestrichene Wort in einer anderen Zeile noch vorkommt: „Lab“ gestrichen, „mikrobielles Lab“ bleibt, aus „passt nicht“ wird für Vegetarier „passt“ ohne Vermerk. Ebenso „Fett“ neben „pflanzliches Fett“ und „anís“ neben „semillas de anís“. Ursache: der Vergleich in `TextEdit.apply`, letzte Zeile. Lösung: nur weglassen, wenn die verbliebene Zeile mindestens so streng beurteilt wird.
 
 Keine Tests abgeschwächt: „peperoni“ ist in `Everyday.json` durch „peperoni rossi“ ersetzt, das ist richtig. Oberfläche unverändert, geändert ist dort nur die Rechenlogik der Text-Berichtigung.
+
+
+---
+
+# 28.12., Nachtrag: Kern-Pakete, FM1 und FM2
+
+Stand `f567fa2c2` gegen `d3c7491dc`. **Am Quelltext bestanden: JA.**
+
+- **FM1:** Nach dem ersten Foto wird gleich ausgewertet, Prüfen und Auslöser sind zwei Tipper.
+- **Nichts passt zu Unrecht:** Die Regeln sind unverändert. „Vollständig“ gilt weiter nur, wenn Anfang und Ende der Liste belegt sind (`fromPhotos`), sonst steht „Rest fotografieren“ am Ergebnis. Ob die KI das Ende richtig erkennt, ist nicht prüfbar.
+- **FM2:** „Erste Zutatenliste prüfen“ öffnet Zustimmung oder Kamera (`RootView` liest den Wunsch schon beim Erscheinen).
+- Neue und geänderte Dateien auf Übersetzungsfehler gelesen: nichts gefunden.
+- **Kern-Pakete:** vollständig übernommen, Antworten werden nie wiederverwendet. Texte zu Datenschutz und Zwischenspeicher stimmen mit dem Verhalten überein, `check_strings.py`: Übersetzungen OK, Importe vollständig.
+
+**Klein:** Rest- und Siegelfoto gehen weiter, aber nur, wenn man **vor** dem Auslösen die Optionen öffnet und „Weitere Fotos“ wählt. Vorher bot die Kamera beides nach dem ersten Foto an. Ein Siegel auf der Vorderseite wird so leichter vergessen; das Ergebnis wird dadurch strenger, nie milder. Lösung: am Ergebnis „Siegel fotografieren“ anbieten.
+
+**Nicht geprüft:** Bau mit Xcode, App-Tests, Oberfläche.

@@ -575,3 +575,27 @@ Richtig am Quelltext: „Fertig“ ist Hauptknopf, „Praxis anrufen“ steht di
 
 ## Nicht geprüft
 Oberfläche (nie übersetzt), Gerät, Güte der KI. App-Tests nicht ausgeführt. Alle Sätze sind erfunden; meine Nicht-Deutsch-Sätze hat kein Muttersprachler gelesen.
+
+
+---
+
+# 28.12., Nachtrag: K1, K2, eingemischter Zweig und Kern-Pakete
+
+Stand `c1ad0588f` gegen `1c542b948`. **Am Quelltext bestanden: NEIN**, wegen P1. Neu ist der Fehler nicht.
+
+## P1 (mittel): Tier fällt nach einer Zecke um, Ergebnis bleibt grün
+- Grün enden: „seit der Zecke fällt er um“, „fällt nach der Zecke um“ (de), „il tombe depuis la tique“ (fr), „se cae desde la garrapata“ (es), „cade dopo la zecca“ (it), „cai desde a carraça“ (pt), „valt om sinds de teek“ (nl). Englisch und Polnisch nicht.
+- Ebenso beim Pflegen: „fällt beim Krallen schneiden um“, „il tombe quand on coupe ses griffes“, „se cae cuando le cepillo el pelo“, „valt bij het nagels knippen“. Auch „il est tombé sur ses dents“.
+- **Ursache:** `CalmNote.falls` ist ruhig, sobald Zecke, Kralle, Zahn oder Fell im selben Satzstück steht (`shed`), auch wenn das Tier fällt.
+- **Einordnung:** Umfallen nach einer Zecke kann ein Notfall sein, und „Kein Notfall darf grün werden“ war die Vorgabe. Gerechnet ohne Hilfe der KI, die die Notiz ein zweites Mal prüft. Der alte Stand war genauso. Wer nur nach Häufigkeit einordnet, kann es klein nennen.
+- **Lösung:** „fällt um“, „fällt hin“ und die Formen mit „se“ (außer „se le cae“) nie als Ausfallen werten. Steht vor Zecke, Fell oder Kralle „seit“, „nach“, „bei“, „wenn“ oder „auf“ (auch in den anderen Sprachen), zählt das Wort nicht. **Test:** alle Sätze oben nicht grün; „Fell fällt aus“, „son poil tombe“, „se le cae el pelo“ bleiben grün.
+
+## Rest in Ordnung
+- **K1 und K2 wie verlangt behoben:** Beide französischen Sätze sind nicht mehr grün, „son poil tombe“ bleibt grün. Streusalz fragt in allen Sprachen, Shampoo und „Farbe im Maul“ auch.
+- Alt gegen neu, 5.749 Notizen (5.618 aus früheren Läufen, 131 neue): 15 nicht mehr grün, 1 neu grün („fur comes out in clumps, is he just shedding?“, harmlos).
+- **Eingemischter Zweig:** Der Fragebogen hat zwei statt vier Fragen. Tierart und Alter bleiben, die letzte Vorsorge steht in der Akte. Nichts Wichtiges verloren.
+- **Kern-Pakete:** vollständig übernommen, Antworten werden nie wiederverwendet. Texte zu Datenschutz und Zwischenspeicher stimmen mit dem Verhalten überein, `check_strings.py`: Übersetzungen OK, Importe vollständig.
+
+**Klein, schon vorher:** Meerwasser getrunken (alle Sprachen), „comió sal“ und „licked de-icer“ fragen nicht nach Gift, sind aber nicht grün.
+
+**Nicht geprüft:** Dieser Stand mit Kern-Paketen wurde hier nicht mit Xcode gebaut, den Mac-Lauf habe ich nicht angesehen; Oberfläche und Gerät nicht geprüft.

@@ -868,3 +868,18 @@ CI 52183503028 (`69be233d6`) selbst gelesen: 219 Tests, 1 Fehler. CI 52200245729
 
 **Wartet auf Fotos (52183665518, noch in der Warteschlange):** Metronom an und aus, Spielzeit, quer neben der Insel, große Schrift, nicht erkannte Zeilen, Bezahlseite. **Auf keinem Foto:** Strich oder Klammer am Zeilenanfang, Zahlen ab 100.
 **Nur am iPhone:** Ton, Mikrofon, Bluetooth, VoiceOver, „Mehr Zeilen“ mit dem Finger, echte Klavierblätter.
+
+
+---
+
+# 28.12., Nachtrag: K1, K2 und Kern-Pakete
+
+Stand `df33a145f` gegen `33fefb761`. **Am Quelltext bestanden: JA.**
+
+- **K1 behoben:** gezeichnete Blätter, dreistellige Zahl ganz links ohne Klammer: vorher 88 von 120 vorn angeschnitten, jetzt 0. Mittig stehende Zahlen unverändert (7 von 240 verlieren vorn etwas, vorher wie nachher).
+- **K2 behoben:** 432 Blätter mit Strich, zum Teil mit Klammer: vorher 40 mit falscher Taktzahl, jetzt 0.
+- Reihen: 80.000 Zufallsläufe ohne Fehler. Beispielblatt unverändert.
+- Gleiche Größe vor und beim Spielen: nur gelesen, kein Mangel.
+- **Kern-Pakete:** Weg B vollständig übernommen. Der Satz „bis zu 14 Tage“ ist wahr; Löschen und Zurücknehmen leeren den Speicher. Texte zu Datenschutz und Zwischenspeicher stimmen mit dem Verhalten überein, `check_strings.py`: Übersetzungen OK, Importe vollständig.
+
+**Nicht geprüft:** Dieser Stand mit Kern-Paketen wurde hier nicht mit Xcode gebaut, den Mac-Lauf habe ich nicht angesehen; Oberfläche und Gerät nicht geprüft.
