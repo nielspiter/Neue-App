@@ -426,11 +426,16 @@ final class WirkungTests: XCTestCase {
         return Flight(number: "OS 111", origin: "VIE", destination: "FRA", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(5100))
     }
 
-    // O1, O3: Kein Baustein für den Sperrbildschirm mehr, also kann dort nie ein altes Gate oder 0:00 stehen.
-    func testNoLockScreenActivityIsShipped() {
-        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "NSSupportsLiveActivities"))
+    // O1, O3: Seit FM3 gibt es den Zähler auf dem Sperrbildschirm. Er sagt dort immer, dass es keine Live-Daten sind, und nach dem Abflug gibt es keinen mehr.
+    func testLockScreenCountdownIsHonest() throws {
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSSupportsLiveActivities") as? Bool, true)
         let plugins = Bundle.main.builtInPlugInsURL.flatMap { try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil) } ?? []
-        XCTAssertFalse(plugins.contains { $0.pathExtension == "appex" })
+        XCTAssertEqual(plugins.filter { $0.pathExtension == "appex" }.count, 1, "nur der Zähler")
+        let f = soon(2)
+        let plan = try XCTUnwrap(LiveCountdown.plan(flights: [f]))
+        XCTAssertEqual(plan.state.note, T("live.note"))
+        XCTAssertEqual(plan.state.gateText, "", "ohne eingetragenes Gate steht keines da")
+        XCTAssertNil(LiveCountdown.plan(flights: [f], now: f.departure.addingTimeInterval(1)), "nach dem Abflug kein 0:00")
     }
 
     // O2: „Annulliert“ so, wie es das Bearbeiten-Blatt speichert (nur `disruptionRaw`), wirkt schon vor dem Abflug überall.
@@ -935,7 +940,7 @@ final class WirkungTests: XCTestCase {
         let f = Flight(number: "OS88", origin: "JFK", destination: "VIE", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(525 * 60))
         let ends = FlightsView.ends(f, now: dep.addingTimeInterval(1800)), tz = f.destinationAirport?.timeZone
         XCTAssertEqual([ends.from.code, ends.from.clock, ends.to.code], ["JFK", "18:40", "VIE"])
-        XCTAssertEqual(ends.to.clock, f.arrival.day(.dateTime.weekday(.abbreviated), in: tz) + "\u{00A0}09:25", "am Folgetag mit Wochentag")
+        XCTAssertEqual(ends.to.clock, f.arrival.weekdayClock(in: tz), "am Folgetag mit Wochentag")
         // Seit Mitternacht in New York ist der Abflug gestern.
         XCTAssertTrue(FlightsView.ends(f, now: dep.addingTimeInterval(6 * 3600)).from.clock.hasSuffix("\u{00A0}18:40"))
         // Gelandet steht der Tag schon unter dem Titel.
@@ -1669,7 +1674,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual([0, 45, 60, 65, 221, 1440].map(Eu261.hm), ["0 min", "45 min", "1 h", "1 h 5 min", "3 h 41 min", "24 h"].map(nb))
         let tz = try XCTUnwrap(TimeZone(identifier: "Europe/Vienna"))
         XCTAssertEqual(wien(24, 22, 25).clock(in: tz, unless: wien(24, 1, 0)), "22:25")
-        XCTAssertEqual(wien(24, 22, 25).clock(in: tz, unless: wien(25, 0, 10)), wien(24, 22, 25).day(.dateTime.weekday(.abbreviated), in: tz) + "\u{00A0}22:25")
+        XCTAssertEqual(wien(24, 22, 25).clock(in: tz, unless: wien(25, 0, 10)), wien(24, 22, 25).weekdayClock(in: tz))
         var akl = Calendar(identifier: .gregorian)
         akl.timeZone = try XCTUnwrap(TimeZone(identifier: "Pacific/Auckland"))
         let ab = try XCTUnwrap(akl.date(from: DateComponents(year: 2026, month: 12, day: 26, hour: 23, minute: 55)))
