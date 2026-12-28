@@ -20,15 +20,29 @@ enum Homonyms {
     private static let bareAnis = regex("anis")
 
     /// Setzt ein Zeichen, wo die Sprache den Ausschlag gibt: „peperoní“ zählt trotz Zusatz als offen (die Liste ist weder deutsch noch
-    /// italienisch), „anis“ auf einer spanischen oder portugiesischen Packung wie „anís“. Nur zum Nachschlagen, nie zur Anzeige.
+    /// italienisch), „anis“ wie „anís“, solange nicht feststeht, dass es das Gewürz ist (Rest r1). Nur zum Nachschlagen, nie zur Anzeige.
     static func localized(_ text: String, language: String) -> String {
         let codes = Set(language.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init))
-        guard !codes.isEmpty else { return text }
         var text = text
+        if codes.isEmpty || !codes.isSubset(of: spiceLanguages) { text = replace(bareAnis, in: text, with: "anís") }
+        guard !codes.isEmpty else { return text }
         if codes.isDisjoint(with: ["de", "it"]) { text = replace(anyPeperoni, in: text, with: "peperoní") }
         if codes == ["it"] { text = replace(singular, in: text, with: "peperone rosso") }
-        if !codes.isDisjoint(with: ["es", "pt"]) { text = replace(bareAnis, in: text, with: "anís") }
         return text
+    }
+
+    /// Sprachen, in denen „Anis“ nur das Gewürz ist.
+    private static let spiceLanguages: Set<String> = ["de", "fr", "nl", "en", "pl"]
+    /// Wörter, die nur auf spanischen und portugiesischen Listen stehen (gefaltet).
+    private static let iberian = Set(["harina", "azúcar", "aceite", "trigo", "leche", "huevo", "huevos", "semillas", "ingredientes", "açúcar", "farinha", "leite", "ovo", "ovos",
+                                      "óleo", "contener", "conter"].map(Lexicon.fold))
+
+    /// Die Sprache der Liste. Steht auf der Packung auch Spanisch oder Portugiesisch, zählt das mit, egal was die Auswertung nennt (Rest r1).
+    static func language(of reading: LabelReading) -> String {
+        let text = ([reading.rawText] + reading.ingredients.map(\.printed)).joined(separator: " ")
+        guard isCandidate(text) else { return reading.product.labelLanguage }
+        let words = Set(Lexicon.fold(text).split(whereSeparator: { !$0.isLetter }).map(String.init))
+        return words.isDisjoint(with: iberian) ? reading.product.labelLanguage : reading.product.labelLanguage + " es"
     }
 
     static func localized(_ item: ReadIngredient, language: String) -> ReadIngredient {

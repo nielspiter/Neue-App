@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Breite Knöpfe. Schwarz = Hauptknopf, Mandarine = nur Fotografieren, sonst graue Pille. 56 pt, wächst mit der Schrift.
+/// Breite Knöpfe. Schwarz = Hauptknopf, Mandarine = nur Fotografieren, sonst graue Pille. 56 pt, wächst mit der Schrift. Gesperrt: helle
+/// Fläche mit lesbarer Schrift (mindestens 4,5:1), nie blass auf grau.
 struct ZKBlockButtonStyle: ButtonStyle {
     enum Kind { case main, camera, soft }
     var kind = Kind.main
@@ -19,11 +20,12 @@ struct ZKBlockButtonStyle: ButtonStyle {
             .padding(.vertical, 8)
             .frame(maxWidth: wide ? .infinity : nil, minHeight: height)
             .background(fill, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
-            .opacity(configuration.isPressed ? 0.8 : (isEnabled ? 1 : 0.6))
+            .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(Rectangle())
     }
 
     private var fill: Color {
+        guard isEnabled else { return ZKStyle.locked }
         switch kind {
         case .main: return ZKStyle.ink
         case .camera: return ZKStyle.accent
@@ -32,6 +34,7 @@ struct ZKBlockButtonStyle: ButtonStyle {
     }
 
     private var text: Color {
+        guard isEnabled else { return ZKStyle.mute }
         switch kind {
         case .main: return ZKStyle.onInk
         case .camera: return ZKStyle.onMark

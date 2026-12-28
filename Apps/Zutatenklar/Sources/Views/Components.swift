@@ -13,7 +13,7 @@ extension Check {
     var shortName: String { productName.isEmpty ? T("product.unknown") : productName }
 }
 
-/// Zeichen der Stufe: Fragezeichen auf Gelb, Kreuz auf Rot, Haken ohne Farbe. Unvollständig: drei Punkte auf Gelb, weil noch offen.
+/// Zeichen der Stufe: Fragezeichen auf Gelb, Kreuz auf Rot, Haken auf Grün. Unvollständig: drei Punkte auf Gelb, weil noch offen.
 struct VerdictGlyph: View {
     let verdict: Verdict
     var size: CGFloat = 18
@@ -25,7 +25,7 @@ struct VerdictGlyph: View {
     var body: some View {
         Image(systemName: symbol ?? verdict.symbol)
             .symbolRenderingMode(.palette)
-            .foregroundStyle(verdict == .fits ? ZKStyle.ink : ZKStyle.onMark, verdict == .fits ? ZKStyle.soft : verdict.stroke)
+            .foregroundStyle(ZKStyle.onMark, verdict.stroke)
             .font(.system(size: (grows ? ZKStyle.scaled(size) : size) * 0.92))
             .accessibilityHidden(true)
     }

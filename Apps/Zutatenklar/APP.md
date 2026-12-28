@@ -15,7 +15,7 @@ Hersteller, wenn die Herkunft unklar ist.
 | Abos | `zutatenklar.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `zutatenklar.premium.monthly` (2,99 €). **Kein Wochenabo.** |
 | Gratis | 10 Prüfungen; Lexikon, Hersteller-Fragen und Verlauf immer frei |
 | Aufbau | Erste Seite `IntroView` mit dem Beispiel im Leuchtstift, dann zwei Fragen (`QuestionsView`, Zeilen mit angestrichener Beispielzutat) → Prüfprofil → App. Menüleiste nur mit den vier Bereichen, der Fotografieren-Knopf steht fest über der Leiste. Eigene Bezahlseite `ListintaPaywall` (Kern-Haken `paywallPage`). Weiße Seiten ohne Kartenstapel, Systemschrift |
-| Farben | Schwarz auf Weiß wie die Zutatenliste, Hauptknöpfe schwarz. Leuchtstift: fraglich `#FFD05A`, passt nicht `#FFA89E` (dunkel `#F2B93B`, `#F28478`). Mandarine `#F2610D` nur zum Fotografieren. Grau nur als Feld für den Grund hinter einer Zutat. Kein Grün: „Nichts Fragliches“ steht ohne Strich. Werte in `ZKStyle` |
+| Farben | Schwarz auf Weiß wie die Zutatenliste, Hauptknöpfe schwarz. Leuchtstift: fraglich `#FFD05A`, passt nicht `#FFA89E` (dunkel `#F2B93B`, `#F28478`). Mandarine `#F2610D` nur zum Fotografieren. Grau nur als Feld für den Grund hinter einer Zutat. Grün (`#BDEBCB`, dunkel `#7FD69A`) nur hinter dem großen „Nichts Fragliches“ und seinem Haken, nie in der Zutatenliste; der Satz, dass das kein Siegel ersetzt, steht direkt darunter. Werte in `ZKStyle` |
 
 ## So funktioniert es
 - Die KI **liest nur**: Text der Zutatenliste, jede Zutat einzeln, E-Nummer, Herkunft (wenn sie draufsteht), Alkohol,

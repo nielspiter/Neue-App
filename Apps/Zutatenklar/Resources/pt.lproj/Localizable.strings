@@ -375,3 +375,5 @@
 "scan.rest.counted" = "Esta embalagem já tem %d fotos do resto. Cada foto a mais conta como nova verificação.";
 "scan.off.title" = "De momento não é possível";
 "scan.off.d" = "O Listinta não consegue analisar fotos neste momento. Nada foi enviado e nenhuma verificação foi contada. O histórico e o léxico continuam a funcionar.";
+"q.pick.some" = "Escolhe pelo menos uma";
+"q.pick.one" = "Escolhe uma opção";

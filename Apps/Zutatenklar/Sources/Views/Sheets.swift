@@ -172,7 +172,7 @@ enum TextEdit {
             if items.count > 1 { known[key] = Array(items.dropFirst()) }
             return first
         }
-        let language = reading.product.labelLanguage
+        let language = Homonyms.language(of: reading)
         // Der gelesene Volltext bleibt: Er ist der Beleg für alles, was die Aufzählung ausgelassen hat (Nachprüfung M1).
         let oldKeys = Set(reading.ingredients.map(Rules.key)), newKeys = Set(copy.ingredients.map(Rules.key))
         var added = copy.ingredients.filter { !oldKeys.contains(Rules.key($0)) }
@@ -190,9 +190,25 @@ enum TextEdit {
                 removed.append(item)
             }
         }
-        // „E471“ allein gestrichen, aber in „Emulgator (E471)“ noch da: nichts zurückgenommen.
-        let listed = copy.ingredients.map { " \(Rules.key($0)) " }
-        return copy.ignoring(removed.filter { item in !listed.contains { $0.contains(" \(Rules.key(item)) ") } })
+        return copy.ignoring(removed.filter { !stillCounts($0, in: copy.ingredients, language: language) })
+    }
+
+    /// „E471“ allein gestrichen, aber in „Emulgator (E471)“ noch da: nichts zurückgenommen. Das gilt nur, wenn die verbliebene Zeile überall
+    /// mindestens so streng beurteilt wird: „mikrobielles Lab“ ersetzt „Lab“ nicht (Rest r4).
+    private static func stillCounts(_ item: ReadIngredient, in lines: [ReadIngredient], language: String) -> Bool {
+        let key = " \(Rules.key(item)) "
+        let old = Homonyms.localized(item, language: language)
+        return lines.contains { line in
+            guard " \(Rules.key(line)) ".contains(key) else { return false }
+            let left = Homonyms.localized(line, language: language)
+            return Diet.allCases.allSatisfy { diet in Strictness.allCases.allSatisfy { isAsStrict(left, as: old, diet: diet, strictness: $0) } }
+        }
+    }
+
+    private static func isAsStrict(_ line: ReadIngredient, as old: ReadIngredient, diet: Diet, strictness: Strictness) -> Bool {
+        let kept = Rules.evaluate(line, override: nil, diet: diet, strictness: strictness).verdict
+        let gone = Rules.evaluate(old, override: nil, diet: diet, strictness: strictness).verdict
+        return kept >= gone
     }
 
     /// War die Zeile irgendwo nicht „passt“ oder nicht schlicht? Dann verschwindet sie nie ohne Vermerk (Nachprüfung k3).
@@ -273,6 +289,7 @@ struct AskMakerSheet: View {
                 actions.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 10).background(ZKStyle.page).fadesAbove()
             }
         }
+        .shotScreen("fragen-" + ShotScreen.product(check.productName), layer: .sheet)
     }
 
     /// Der Brief, wie er kopiert wird; nur hier ist die Zutat in jeder Frage angestrichen.

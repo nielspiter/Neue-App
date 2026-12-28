@@ -58,6 +58,7 @@ struct RootView: View {
                 // Die Karte bringt Rand und Hintergrund selbst mit (Grundstil „Leicht“): genau so, wie sie als Bild verschickt wird.
                 ShareCard(check: check, profile: DietProfile.load(), theme: AppRecipe.theme)
             }
+            .shotScreen("karte-" + ShotScreen.product(check.productName), layer: .cover)
         }
         .fullScreenCover(item: $shotCheck) { check in
             NavigationStack {
@@ -73,7 +74,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             if ScanService.canScan(configured: core.analysis.proxy.isConfigured) {
-                scanFlow
+                scanFlow.shotScreen("foto", layer: .cover)
             } else {
                 ScanUnavailableView { showScan = false }
             }

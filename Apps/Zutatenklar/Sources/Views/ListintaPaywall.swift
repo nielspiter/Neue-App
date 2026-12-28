@@ -89,6 +89,7 @@ struct ListintaPaywall: View {
             }
         }
         .background(ZKStyle.page.ignoresSafeArea())
+        .shotScreen("bezahlseite", layer: .cover)
         .task {
             await core.purchases.loadProducts()
             promise = await Reminders.promise()

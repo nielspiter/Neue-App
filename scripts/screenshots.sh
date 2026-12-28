@@ -63,12 +63,55 @@ ruhig() {
   done
 }
 
+# Kennung des Bildschirms (nur wenn die Zeile der Fotoliste `-shotExpect <Bildschirm>/<Sprache>` enthält): Die App schreibt nach
+# `tmp/shot-screen`, welcher Bildschirm wirklich steht. Ohne `-shotExpect` ändert sich nichts.
+FALSCH=0
+erwartet_aus() {  # gibt den Wert nach -shotExpect aus, sonst nichts
+  while [ $# -gt 0 ]; do
+    if [ "$1" = "-shotExpect" ]; then echo "${2:-}"; return 0; fi
+    shift
+  done
+}
+kennung() {
+  local box; box=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
+  [ -n "$box" ] && cat "$box/tmp/shot-screen" 2>/dev/null || true
+}
+warte_auf_kennung() {  # $1 = erwartete Kennung; höchstens SHOT_SCREEN_SECONDS (40) Sekunden
+  local ende=$((SECONDS + ${SHOT_SCREEN_SECONDS:-40}))
+  while :; do
+    [ "$(kennung)" = "$1" ] && return 0
+    [ "$SECONDS" -ge "$ende" ] && return 1
+    sleep 0.5
+  done
+}
+
+# Nimmt ein Foto auf. Mit erwarteter Kennung zählt es nur, wenn vor und nach der Aufnahme der richtige Bildschirm steht; sonst ein
+# zweiter Versuch mit frischem Start, dann wird das Foto verworfen und der Lauf am Ende rot.
 shot() {
+  local soll; soll=$(erwartet_aus "$@")
+  if [ -z "$soll" ]; then aufnehmen "$@"; return 0; fi
+  local versuch ist=""
+  for versuch in 1 2; do
+    aufnehmen "$@"
+    ist=$(kennung)
+    if [ -z "$KENNUNG_FEHLT" ] && [ "$ist" = "$soll" ]; then echo "Bildschirm $APP-$1: $ist"; return 0; fi
+    echo "::warning::$APP-$1: erwartet $soll, gezeigt ${ist:-nichts} (Versuch $versuch)"
+  done
+  rm -f "$OUT/$APP-$1.png"
+  echo "::error::$APP-$1 verworfen: erwartet $soll, gezeigt ${ist:-nichts}"
+  FALSCH=$((FALSCH + 1))
+}
+
+aufnehmen() {
   local name=$1; shift
+  local soll; soll=$(erwartet_aus "$@")
+  KENNUNG_FEHLT=""
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   local alt; alt=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
-  [ -n "$alt" ] && rm -f "$alt/tmp/shot-result-ready"
+  [ -n "$alt" ] && rm -f "$alt/tmp/shot-result-ready" "$alt/tmp/shot-screen"
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
+  # Erst der richtige Bildschirm, dann die ruhige Ansicht.
+  if [ -n "$soll" ] && ! warte_auf_kennung "$soll"; then KENNUNG_FEHLT=1; fi
   # Warten, bis die Ansicht steht (statt fest 7 s, höchstens 8 s). Analyse-Fotos behalten die feste Zeit (11 s),
   # weil der Analyse-Moment selbst kurz stillstehen kann.
   case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 8 ;; esac
@@ -186,3 +229,7 @@ if ! grep -q "showPaywall.*ContentSizeCategory" "$LIST" && gewaehlt "bezahlseite
     -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 fi
 xcrun simctl ui "$SIM" appearance light
+if [ "$FALSCH" -gt 0 ]; then
+  echo "::error::$FALSCH Fotos zeigten nicht den erwarteten Bildschirm und wurden verworfen."
+  exit 1
+fi

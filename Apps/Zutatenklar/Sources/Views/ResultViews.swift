@@ -182,6 +182,7 @@ struct CheckResultContent: View {
             try? await Task.sleep(nanoseconds: 600_000_000)
             editing = results.first { $0.index == answering }
         }
+        .shotScreen(shotName, layer: .cover)
         .onAppear {
             // Nur für Bildschirmfotos (`-shotExpand YES`): die erste auffällige Zutat aufgeklappt.
             if UserDefaults.standard.bool(forKey: "shotExpand") { selected = results.first { $0.worst != .fits }?.index }
@@ -298,6 +299,11 @@ struct CheckResultContent: View {
                 }
             }
         }
+    }
+
+    private var shotName: String {
+        if isDemo { return "nach-dem-foto" }
+        return (selected == nil ? "ergebnis-" : "aufgeklappt-") + ShotScreen.product(check.productName)
     }
 
     private var showsLost: Binding<Bool> {

@@ -375,3 +375,5 @@
 "scan.rest.counted" = "To opakowanie ma już %d zdjęć reszty. Każde następne liczy się jako nowe sprawdzenie.";
 "scan.off.title" = "Chwilowo niemożliwe";
 "scan.off.d" = "Listinta nie może teraz analizować zdjęć. Nic nie wysłano i nie policzono żadnego sprawdzenia. Historia i leksykon nadal działają.";
+"q.pick.some" = "Wybierz co najmniej jedną";
+"q.pick.one" = "Wybierz jedną opcję";

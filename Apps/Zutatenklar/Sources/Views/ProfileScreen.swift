@@ -50,7 +50,7 @@ struct ProfileScreen: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(topic.title)
-                                    Text(topic.subtitle).font(.caption).foregroundStyle(.secondary)
+                                    Text(topic.subtitle).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
                                 }
                             }
                         }
@@ -95,6 +95,7 @@ struct ProfileScreen: View {
             .onChange(of: profile) { _, new in new.save() }
             .onChange(of: language) { _, new in AppLanguageChoice.save(new) }
         }
+        .shotScreen("profil")
     }
 
     private static let head = EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4)
@@ -186,10 +187,10 @@ struct ZKChoiceRow: View {
             box
                 .frame(width: 26, height: 26)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(ZKStyle.text(17, weight: .semibold)).foregroundStyle(ZKStyle.ink)
                 if !example.isEmpty { MarkedText(words: example, size: 19, line: 32, tint: ZKStyle.mute) }
-                Text(detail).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+                Text(detail).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

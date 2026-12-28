@@ -74,6 +74,7 @@ struct ShelfView: View {
             }
         }
         .measuresShell()
+        .shotScreen(checks.isEmpty ? "verlauf-leer" : "verlauf")
     }
 
     private var confirmsDelete: Binding<Bool> {
@@ -328,6 +329,7 @@ struct ShoppingListView: View {
         .zkPageHead(T("list.title")) { headButtons }
         .background(ZKStyle.page.ignoresSafeArea())
         .tint(ZKStyle.ink)
+        .shotScreen("einkaufsliste", layer: .sheet)
     }
 
     private var headButtons: some View {

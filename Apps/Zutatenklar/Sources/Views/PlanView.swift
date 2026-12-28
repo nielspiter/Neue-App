@@ -42,6 +42,7 @@ struct PlanView: View {
                 .background(ZKStyle.page)
         }
         .background(ZKStyle.page.ignoresSafeArea())
+        .shotScreen("pruefprofil")
     }
 
     private var data: some View { Text(T("plan.data.line")).font(ZKStyle.text(17)).padding(.top, 24) }

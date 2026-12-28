@@ -553,10 +553,42 @@ final class Lexicon {
     /// Fertige Mischungen, deren Rezept offen ist: Currypaste enthält oft Garnelen (k6).
     private static let openDishes = ["curry paste", "currypaste", "curry-paste", "curry pasta", "pasta de curry", "pâte de curry", "pasta di curry", "pasta curry", "kerriepasta"].map(fold)
 
-    /// „Fett“, „Haut“, „Protein“ allein: Woher es kommt, steht nicht da.
+    /// „Speisefett“, „bakvet“: Fett ohne Herkunft, auch zusammengesetzt.
+    private static let vagueEnds = ["speisefett", "backfett", "bratfett", "siedefett", "frittierfett", "kochfett", "streichfett", "bakvet", "frituurvet"]
+    /// Haut und Schale: „Mandeln mit Haut“ sagt nichts Offenes.
+    private static let coats = words("haut skin peau piel pelle pele huid skóra rind")
+    /// Bindewörter, hinter denen eine weitere Zutat steht, und solche, hinter denen auch eine Eigenschaft stehen kann.
+    private static let joiners = words("und and et y e i en ed oder or ou o of lub")
+    private static let withs = words("mit in with con avec com met z w dans em nel")
+
+    /// „Fett“, „Haut“, „Protein“ allein: Woher es kommt, steht nicht da. Mengen zählen nicht mit.
     func isVague(_ text: String) -> Bool {
-        let folded = Self.fold(text), state = isKnown(folded)
-        return state.known && !state.sure && folded.split(whereSeparator: { $0 == " " || $0 == "-" }).contains { Self.vagueAlone.contains(String($0)) }
+        let tokens = Self.fold(text).split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init).filter { $0.contains(where: \.isLetter) }
+        let state = isKnown(tokens.joined(separator: " "))
+        guard state.known else { return false }
+        if tokens.count == 1, Self.vagueEnds.contains(tokens[0]) { return true }
+        return !state.sure && tokens.contains { Self.vagueAlone.contains($0) || Self.vagueEnds.contains($0) }
+    }
+
+    /// Steht das Wort für sich allein da und sagt nicht, woraus es ist („Hack“, „Korn“, „Emulgator“, „Speisefett“)? Für den Abgleich mit dem Volltext (Rest r2).
+    func isOpenAlone(_ text: String) -> Bool { isVague(text) || holdsOpen(text) }
+
+    /// Ein Stück ohne Komma zerfällt an „und“ und „mit“ in weitere Zutaten: „Zucker und Fett“, „Kartoffeln in Fett gebraten“ (Rest r3).
+    /// Sagt das Stück selbst, dass es pflanzlich ist, oder gehört ein Bindestrich dazu („Sonnenblumenöl und -fett“), bleibt es ganz.
+    private func hidesVague(_ section: String) -> Bool {
+        guard !Self.statesPlant(section) else { return false }
+        var parts: [(words: [String], isAdded: Bool)] = [([], false)]
+        for word in section.split(separator: " ").map(String.init) {
+            if Self.joiners.contains(word) { parts.append(([], false)) } else if Self.withs.contains(word) { parts.append(([], true)) } else { parts[parts.count - 1].words.append(word) }
+        }
+        guard parts.count > 1 else { return false }
+        return parts.contains { part in
+            guard let first = part.words.first, !first.hasPrefix("-") else { return false }
+            if part.words.filter({ $0.contains(where: \.isLetter) }) == ["korn"] { return true }
+            // „Kakao mit 10 % Fett“ nennt den Gehalt, „Mandeln mit Haut“ die Schale.
+            if part.isAdded, part.words.contains(where: { $0.contains(where: \.isNumber) || Self.coats.contains($0) }) { return false }
+            return isVague(part.words.joined(separator: " "))
+        }
     }
 
     /// Steht in einem Abschnitt nur ein vages Wort, beweist das Bekannte daneben nichts dafür. `found`: die Abschnitte nach der Suche in der
@@ -573,7 +605,11 @@ final class Lexicon {
             current = ""
         }
         for (index, section) in sections.enumerated() {
-            if let found, found.indices.contains(index), found[index].contains(where: { "#§¿".contains($0) }) { continue }
+            if let found, found.indices.contains(index), found[index].contains(where: { "#§¿".contains($0) }) {
+                // Neben dem Fund kann in demselben Stück noch Vages stehen: „Milch und Fett“.
+                if hidesVague(found[index]) { return true }
+                continue
+            }
             let tokens = section.folded.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init).filter { $0.contains(where: \.isLetter) }
             // „Korn“ allein ist Getreide oder Schnaps.
             if tokens == ["korn"] || tokens.contains(where: Self.alwaysVague.contains) { return true }
@@ -583,7 +619,9 @@ final class Lexicon {
                sure.allSatisfy({ token in Self.tasteStarts.contains { token.hasPrefix($0) } }), sections.count > 1 || !sure.isEmpty {
                 if !isAnnounced(section.end, next: index + 1 < sections.count ? sections[index + 1].folded : nil) { return true }
             }
-            guard isVague(section.folded) || (found == nil && isKnown(section.folded).known && !isKnown(section.folded).sure && tokens.contains(where: Self.emulsifiers.contains)) else { continue }
+            // „Kakaopulver (Fett 10 %)“: der Gehalt, keine weitere Zutat.
+            if index > 0, "([".contains(sections[index - 1].end), section.folded.contains(where: \.isNumber), isKnown(sections[index - 1].folded).sure { continue }
+            guard isVague(section.folded) || hidesVague(section.folded) || (found == nil && isKnown(section.folded).known && !isKnown(section.folded).sure && tokens.contains(where: Self.emulsifiers.contains)) else { continue }
             if !isAnnounced(section.end, next: index + 1 < sections.count ? sections[index + 1].folded : nil) { return true }
         }
         return false

@@ -5,7 +5,6 @@ import UIKit
 /// rot = passt nicht. Hinter dem Strich steht im neutralen Feld, was offen ist („woher?“, „strittig“). Dieselbe Ansicht
 /// in groß (Ergebnis) und klein (Start, Verlauf, Lexikon).
 struct MarkedText<Detail: View>: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let words: [MarkedWord]
     var size: CGFloat = 23
     var line: CGFloat = 39
@@ -20,11 +19,8 @@ struct MarkedText<Detail: View>: View {
     var onTap: ((Int) -> Void)?
     @ViewBuilder let detail: (Int) -> Detail
 
-    @State private var drawn = false
-
     private var em: CGFloat { ZKStyle.scaled(size) }
     private var lineHeight: CGFloat { ZKStyle.scaled(line) }
-    private var visible: Bool { drawn || reduceMotion }
 
     var body: some View {
         if onTap == nil {
@@ -66,14 +62,13 @@ struct MarkedText<Detail: View>: View {
         .backgroundPreferenceValue(StrokeAnchorKey.self) { anchors in
             GeometryReader { geo in strokes(StrokeRow.rows(anchors.map { (run: $0.run, verdict: $0.verdict, rect: geo[$0.bounds]) }, em: em)) }
         }
-        .onAppear { drawn = true }
     }
 
+    /// Die Striche stehen sofort da: Dunkel wäre ein Wort in Strichfarbe ohne Strich nicht zu lesen.
     private func strokes(_ rows: [StrokeRow]) -> some View {
         ZStack(alignment: .topLeading) {
             ForEach(rows) { row in
-                MarkerBand(verdict: row.verdict, progress: visible ? 1 : 0)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.2).delay(0.2 * Double(min(row.id, 10))), value: drawn)
+                MarkerBand(verdict: row.verdict)
                     .frame(width: row.rect.width, height: row.rect.height)
                     .offset(x: row.rect.minX, y: row.rect.minY)
             }
@@ -104,8 +99,6 @@ struct MarkedText<Detail: View>: View {
     private func fieldPiece(_ word: MarkedWord, _ field: String) -> some View {
         tappable(word, hidden: true) {
             MarkerNote(text: field, em: em)
-                .opacity(visible ? 1 : 0)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.15).delay(0.2), value: drawn)
         }
     }
 
@@ -161,7 +154,7 @@ extension Verdict {
     /// Farbe des Leuchtstifts und seines dichteren Endes.
     var stroke: Color {
         switch self {
-        case .fits: return ZKStyle.calm
+        case .fits: return ZKStyle.clear
         case .unclear: return ZKStyle.unclear
         case .conflicts: return ZKStyle.conflicts
         }
@@ -169,7 +162,7 @@ extension Verdict {
 
     var strokeEnd: Color {
         switch self {
-        case .fits: return ZKStyle.calmEnd
+        case .fits: return ZKStyle.clearEnd
         case .unclear: return ZKStyle.unclearEnd
         case .conflicts: return ZKStyle.conflictsEnd
         }
@@ -420,7 +413,15 @@ struct MarkerNote: View {
 
 // MARK: - Großes Wort
 
-/// Eine Zutat riesig, der Strich beginnt am Bildschirmrand, darunter die offene Frage im selben Feld wie in der Liste.
+/// Der Strich zieht nur einmal auf, beim ersten großen Wort nach dem Öffnen der App. Danach steht alles sofort da.
+@MainActor
+enum MarkerMotion {
+    static var done = false
+    static let animation = Animation.easeOut(duration: 0.3)
+}
+
+/// Eine Zutat riesig, der Strich beginnt am Bildschirmrand, darunter die offene Frage im selben Feld wie in der Liste. Wort und Frage stehen
+/// vom ersten Bild an fest und lesbar da; bewegt wird höchstens die Breite des Strichs.
 struct MarkerHero: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let title: String
@@ -436,51 +437,52 @@ struct MarkerHero: View {
         let font = ZKStyle.fitting([title, field ?? ""].joined(separator: " "), size: title.count > 18 ? size * 0.62 : size, largest: largest, width: width)
         let lines = HeroLines.wrap(title, size: font, width: width)
         VStack(alignment: .leading, spacing: font * 0.05) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { number, line in
-                Text(line)
-                    .foregroundStyle(ZKStyle.onMark)
-                    .modifier(HeroStroke(verdict: verdict, font: font, progress: progress, animation: animation(number)))
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                Text(line).modifier(HeroStroke(verdict: verdict, font: font, progress: progress, isShown: verdict != .fits))
             }
             if let field {
-                MarkerNote(text: field, em: font)
-                    .padding(.top, font * 0.1)
-                    .opacity(progress)
-                    .animation(animation(lines.count), value: progress)
+                MarkerNote(text: field, em: font).padding(.top, font * 0.1)
             }
         }
         .font(.system(size: font, weight: .semibold))
         .tracking(-font * 0.035)
         .lineLimit(1)
-        .onAppear { drawn = true }
+        .onAppear {
+            let first = !MarkerMotion.done
+            MarkerMotion.done = true
+            if first, !reduceMotion { withAnimation(MarkerMotion.animation) { drawn = true } } else { drawn = true }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([title, verdict.word, field ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     private var progress: CGFloat { drawn || reduceMotion ? 1 : 0 }
-    private func animation(_ number: Int) -> Animation? {
-        reduceMotion ? nil : .easeOut(duration: 0.2).delay(0.2 * Double(number))
-    }
 }
 
+/// Ein großes Wort in Seitenfarbe, darüber der Strich mit demselben Wort in Strichfarbe: lesbar, egal wie weit der Strich ist.
 private struct HeroStroke: ViewModifier {
     let verdict: Verdict
     let font: CGFloat
-    let progress: CGFloat
-    let animation: Animation?
+    var progress: CGFloat = 1
+    var isShown = true
 
     func body(content: Content) -> some View {
-        content
-            .padding(.trailing, font * 0.2)
-            .frame(height: font * 1.28)
-            .background {
-                // Ohne Fragliches kein Strich: Grau gehört nur dem Grund hinter einer Zutat.
-                if verdict != .fits {
-                    MarkerBand(verdict: verdict, progress: progress)
-                        .padding(.leading, -(ZKStyle.margin + 12))
-                        .animation(animation, value: progress)
+        let word = content.padding(.trailing, font * 0.2).frame(height: font * 1.28)
+        word
+            .foregroundStyle(ZKStyle.ink)
+            .overlay {
+                if isShown {
+                    ZStack(alignment: .leading) {
+                        MarkerBand(verdict: verdict, progress: progress).padding(.leading, Self.lead)
+                        word.foregroundStyle(ZKStyle.onMark)
+                            .mask { MarkerStroke(progress: progress).padding(.leading, Self.lead) }
+                    }
                 }
             }
     }
+
+    /// Der Strich beginnt links außerhalb des Bildschirms.
+    private static var lead: CGFloat { -(ZKStyle.margin + 12) }
 }
 
 /// Zeilen für große Wörter: so viele Wörter je Zeile, wie hineinpassen.
@@ -502,7 +504,7 @@ enum HeroLines {
     }
 }
 
-/// Das Urteil als großes Wort im Strich mit eigenem Zeichen; ohne Strich, wenn nichts Fragliches gefunden wurde.
+/// Das Urteil als großes Wort im Strich mit eigenem Zeichen: gelb, rot oder, wenn nichts Fragliches gefunden wurde, grün.
 struct VerdictHeadline: View {
     let verdict: Verdict
     let text: String
@@ -516,19 +518,18 @@ struct VerdictHeadline: View {
         let long = text.count > 22
         let full = ZKStyle.fitting(text, size: long ? 34 : 46, largest: long ? 48 : 64, width: width * 0.8)
         let size = full * scale
-        let ink = verdict == .fits ? ZKStyle.ink : ZKStyle.onMark
         let lines = HeroLines.wrap(text, size: size, width: width * 0.8)
         let symbol = Image(systemName: verdict.symbol)
             .symbolRenderingMode(.palette)
-            .foregroundStyle(verdict == .fits ? ZKStyle.page : verdict.stroke, verdict == .fits ? ZKStyle.ink : ZKStyle.onMark)
+            .foregroundStyle(verdict.stroke, ZKStyle.onMark)
             .font(.system(size: size * 0.8))
         VStack(alignment: .leading, spacing: 2) {
             ForEach(Array(lines.enumerated()), id: \.offset) { number, line in
                 HStack(spacing: size * 0.22) {
                     if number == 0, showsSymbol { symbol }
-                    Text(line).foregroundStyle(ink)
+                    Text(line)
                 }
-                .modifier(HeroStroke(verdict: verdict, font: size, progress: 1, animation: nil))
+                .modifier(HeroStroke(verdict: verdict, font: size))
             }
         }
         .lineLimit(1)

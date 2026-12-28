@@ -56,17 +56,16 @@ struct HomeView: View {
         let profile = self.profile
         let spot = HomeSpot.pick(checks, profile: profile)
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header(profile)
-                    top(spot, profile).padding(.top, big ? 16 : 14)
-                    if checks.isEmpty { howItWorks.padding(.top, 32) }
-                    recent(spot, profile)
-                }
-                .padding(.horizontal, ZKStyle.margin)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
+            // Nur ganze Zeilen: So viele der letzten Prüfungen, wie über den Knopf passen. Erst wenn nicht einmal der Kopf passt (größte Schrift,
+            // kleines iPhone), rollt die Seite.
+            ViewThatFits(in: .vertical) {
+                page(spot, profile, rows: 3)
+                page(spot, profile, rows: 2)
+                page(spot, profile, rows: 1)
+                page(spot, profile, rows: 0)
+                ScrollView { page(spot, profile, rows: 3) }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(ZKStyle.page.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) { scanButton }
             .clearsShell()
@@ -80,6 +79,21 @@ struct HomeView: View {
             }
         }
         .measuresShell()
+        .shotScreen(checks.isEmpty ? "start-leer" : "start")
+    }
+
+    /// `rows`: höchstens so viele der letzten Prüfungen.
+    private func page(_ spot: HomeSpot, _ profile: DietProfile, rows: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header(profile)
+            top(spot, profile).padding(.top, big ? 16 : 14)
+            if checks.isEmpty { howItWorks.padding(.top, 32) }
+            recent(spot, profile, rows: rows)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, ZKStyle.margin)
+        .padding(.top, 8)
+        .padding(.bottom, 16)
     }
 
     // MARK: Kopf
@@ -130,19 +144,9 @@ struct HomeView: View {
         .buttonStyle(ZKBlockButtonStyle(kind: .camera))
         .accessibilityIdentifier("home.scan")
         .padding(.horizontal, ZKStyle.margin)
-        .padding(.top, 8)
         .padding(.bottom, 14)
-        .background {
-            // Weicher Übergang statt harter Kante: Der Text läuft hinter dem Knopf aus.
-            VStack(spacing: 0) {
-                LinearGradient(colors: [ZKStyle.page.opacity(0), ZKStyle.page], startPoint: .top, endPoint: .bottom).frame(height: 24)
-                ZKStyle.page
-            }
-            .padding(.top, -20)
-            // Auch der schmale Streifen bis zur Leiste bleibt frei von Schrift.
-            .padding(.bottom, -40)
-            .allowsHitTesting(false)
-        }
+        // Deckend vom Knopf bis unter die Menüleiste: Darunter ist nie ein Rest der Liste zu sehen.
+        .background { ZKStyle.page.padding(.bottom, -200).allowsHitTesting(false) }
     }
 
     // MARK: Große Stelle
@@ -252,7 +256,7 @@ struct HomeView: View {
 
     // MARK: Zuletzt
 
-    @ViewBuilder private func recent(_ spot: HomeSpot, _ profile: DietProfile) -> some View {
+    @ViewBuilder private func recent(_ spot: HomeSpot, _ profile: DietProfile, rows: Int) -> some View {
         let rest = checks.filter { check in
             switch spot {
             case .question(let shown, _), .latest(let shown): return shown !== check
@@ -261,15 +265,15 @@ struct HomeView: View {
         }
         if !rest.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                SectionTitle(T("home.recent"))
-                ForEach(Array(rest.prefix(3).enumerated()), id: \.element.id) { index, check in
+                if rows > 0 { SectionTitle(T("home.recent")) }
+                ForEach(Array(rest.prefix(rows).enumerated()), id: \.element.id) { index, check in
                     if index > 0 { ZKRule() }
                     Button { opened = OpenedCheck(check: check) } label: { CheckLine(check: check, profile: profile) }
                         .buttonStyle(.plain)
                 }
-                if rest.count > 3 { Button(T("home.all"), action: onShowShelf).buttonStyle(ZKLinkButtonStyle()) }
+                if rest.count > rows { Button(T("home.all"), action: onShowShelf).buttonStyle(ZKLinkButtonStyle()) }
             }
-            .padding(.top, 28)
+            .padding(.top, rows > 0 ? 28 : 12)
         }
     }
 }

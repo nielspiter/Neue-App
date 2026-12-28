@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 /// Gestaltung „Leuchtstift“ (Meisterentwurf 12/2026): Schwarz auf Weiß wie die Zutatenliste. Farbe trägt nur der Strich über
-/// Auffälligem und der Fotografieren-Knopf (Mandarine). Es gibt nie Grün: „Nichts Fragliches“ steht groß ohne Strich, in der
-/// Liste bleibt Unauffälliges ohne Strich.
+/// Auffälligem und der Fotografieren-Knopf (Mandarine). Grün trägt nur das große Wort „Nichts Fragliches“ und sein Haken (Design-Runde
+/// 28.12.); in der Zutatenliste bleibt Unauffälliges ohne Strich, denn Grün hieße dort „geprüft und gut“.
 enum ZKStyle {
     // MARK: Farben (hell / dunkel)
     static let ink = dyn(0x111318, 0xF2F3F5)          // Schrift, Hauptknopf, Auswahl
@@ -14,7 +14,7 @@ enum ZKStyle {
     static let paper = dyn(0xF3F4F7, 0x0B0B0F)        // Grund der Blätter mit Formular
     static let card = dyn(0xFFFFFF, 0x1A1B21)         // Bildkarte zum Teilen
     static let line = dyn(0xE9EBEF, 0x25272E)         // feine Linien
-    static let mute = dyn(0x646B78, 0xA0A6B2)         // Nebentext
+    static let mute = dyn(0x5B6472, 0xA9AFBC)         // Nebentext
     static let quiet = dyn(0xB4B9C4, 0x575C68)        // leere Auswahl, abgeschnittener Text
     static let accent = dyn(0xF2610D, 0xF2610D)       // Mandarine: nur Fotografieren
     static let onMark = dyn(0x111318, 0x111318)       // Schrift auf Strich und Mandarine
@@ -27,6 +27,9 @@ enum ZKStyle {
     static let calmEnd = dyn(0xD5D9E2, 0x3A3E49)
     static let conflicts = dyn(0xFFA89E, 0xF28478)    // passt nicht
     static let conflictsEnd = dyn(0xFF9488, 0xE57165)
+    static let clear = dyn(0xBDEBCB, 0x7FD69A)        // nichts Fragliches gefunden
+    static let clearEnd = dyn(0xA5DFB8, 0x6AC788)
+    static let locked = dyn(0xE6E9EF, 0x2A2D36)       // gesperrter Knopf, Schrift darauf: `mute`
 
     /// Seitenrand.
     static let margin: CGFloat = 20
@@ -133,25 +136,33 @@ extension View {
     }
 }
 
-private struct MeasuresShell: ViewModifier {
-    @State private var bottom: CGFloat = 0
+/// Reine Rechnung, getestet: So viel fehlt einer Seite unten noch bis über die Menüleiste.
+enum ShellSpace {
+    static func missing(wanted: CGFloat, given: CGFloat) -> CGFloat { max(0, wanted - given) }
+}
 
+/// Beide Maße kommen aus demselben Durchgang, in dem die Seite gezeichnet wird. Vorher wurden sie danach gemeldet: Ein Bild lang stand
+/// der Kamera-Knopf rund 50 pt zu hoch, auf langsamen Geräten sichtbar (Design-Runde E1).
+private struct MeasuresShell: ViewModifier {
     func body(content: Content) -> some View {
-        content
-            .environment(\.shellBottom, bottom)
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottom = $0 }
+        GeometryReader { proxy in
+            content.environment(\.shellBottom, proxy.safeAreaInsets.bottom)
+        }
     }
 }
 
 private struct ClearsShell: ViewModifier {
     @Environment(\.shellBottom) private var wanted
-    @State private var given: CGFloat?
 
     func body(content: Content) -> some View {
-        content
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                Color.clear.frame(height: max(0, wanted - (given ?? wanted))).allowsHitTesting(false)
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { given = $0 }
+        GeometryReader { proxy in
+            content
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Color.clear.frame(height: ShellSpace.missing(wanted: wanted, given: proxy.safeAreaInsets.bottom)).allowsHitTesting(false)
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                // Der Platz steht fest, nichts davon bewegt sich.
+                .animation(nil, value: wanted)
+        }
     }
 }

@@ -16,12 +16,11 @@ Nie verschickt: Profil (Ernährungsweise), Verlauf, Lexikon-Suchen, Einkaufslist
 2. Datentypen:
    - **Fotos oder Videos** – Zweck: App-Funktionalität · mit Identität verknüpft: **Nein** · Tracking: **Nein**.
    - **Andere Nutzerinhalte** (Rückfrage-Text) – Zweck: App-Funktionalität · verknüpft: **Nein** · Tracking: **Nein**.
-   - **Geräte-ID**: nicht angeben – zufällige Kennung, nur zur Begrenzung von Anfragen in Echtzeit, wird nicht gespeichert
-     (Apple: Daten, die nur kurzfristig zur Bearbeitung der Anfrage genutzt und nicht gespeichert werden, gelten nicht als „erfasst“).
-     **Annahme**, vor dem Einreichen vom Kern-Strang bestätigen lassen (gleiche Frage bei allen Apps der Familie).
+   - **Geräte-ID** (geändert 28.12.2026): angeben – zufällige Kennung, begrenzt die Zahl der Anfragen · Zweck: App-Funktionalität · verknüpft:
+     **Nein** · Tracking: **Nein**. So steht es auch in `PrivacyInfo.xcprivacy`.
 3. Sprache/Region: nicht angeben (Teil der Anfrage, nicht gespeichert, nicht personenbezogen).
 4. Tracking insgesamt: **Nein** (keine Werbung, kein Analyse-SDK, `NSPrivacyTracking = false`).
 
 ## Abgleich mit dem Code
-- `PrivacyInfo.xcprivacy`: Fotos (bisher) + **Andere Nutzerinhalte (neu 17.12.2026)** für die Rückfrage, beide nicht verknüpft, kein Tracking.
+- `PrivacyInfo.xcprivacy`: Fotos (bisher) + **Andere Nutzerinhalte (neu 17.12.2026)** für die Rückfrage + **Geräte-ID (neu 28.12.2026)**, alle nicht verknüpft, kein Tracking.
 - Datenschutzerklärung und Nutzungsbedingungen: Kern-Links (`AppRecipe.config.legal`); Inhalt der Erklärung vor dem Einreichen mit diesem Blatt abgleichen.

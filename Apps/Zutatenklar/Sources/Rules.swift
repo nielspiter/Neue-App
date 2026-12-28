@@ -333,9 +333,10 @@ enum Rules {
 
     static func results(for reading: LabelReading, overrides: [String: Override], profile: DietProfile,
                         lexicon: Lexicon = .shared) -> [IngredientResult] {
-        reading.ingredients.enumerated().map { index, ingredient in
+        let language = Homonyms.language(of: reading)
+        return reading.ingredients.enumerated().map { index, ingredient in
             // Zum Nachschlagen zählt die Sprache der Liste, angezeigt wird immer, was gedruckt ist.
-            let looked = Homonyms.localized(ingredient, language: reading.product.labelLanguage)
+            let looked = Homonyms.localized(ingredient, language: language)
             let override = overrides[key(ingredient)]
             var perDiet: [Diet: DietVerdict] = [:]
             for diet in profile.diets {

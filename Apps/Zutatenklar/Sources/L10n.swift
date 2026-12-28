@@ -69,7 +69,10 @@ enum AppLanguageChoice: String, CaseIterable, Identifiable {
         return .main
     }
 
-    static var locale: Locale { Locale(identifier: current) }
+    /// Datum und Zahlen in der Sprache der Texte, auch wenn die App die Sprache des iPhones nicht kennt; die Region des iPhones bleibt.
+    static var locale: Locale { locale(code: current, region: Locale.current.region?.identifier) }
+
+    static func locale(code: String, region: String?) -> Locale { Locale(identifier: region.map { "\(code)_\($0)" } ?? code) }
 }
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.

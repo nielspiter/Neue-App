@@ -345,8 +345,9 @@ enum LabelText {
     private static func find(_ reading: LabelReading, lexicon: Lexicon) -> [ReadIngredient] {
         let listed = reading.ingredients.map { Lexicon.fold($0.printed) } + reading.ingredients.map { Lexicon.fold($0.name) }
         var covered = Set<String>()
+        let language = Homonyms.language(of: reading)
         for item in reading.ingredients {
-            let looked = Homonyms.localized(item, language: reading.product.labelLanguage)
+            let looked = Homonyms.localized(item, language: language)
             covered.formUnion(lexicon.matches(looked).map(\.id))
             covered.formUnion(lexicon.entries(inText: looked.name).map(\.id))
         }
@@ -365,11 +366,13 @@ enum LabelText {
         func gap(_ text: String, known: Bool = false, except: Set<String> = []) -> ReadIngredient? {
             let fold = Lexicon.fold(text)
             guard !fold.isEmpty, seen.insert(fold).inserted, !listed.contains(where: { " \($0) ".contains(" \(fold) ") }) else { return nil }
-            let localized = Homonyms.localized(text, language: reading.product.labelLanguage)
+            let localized = Homonyms.localized(text, language: language)
             let entries = lexicon.entries(inText: LabelNotes.neutral(localized))
             if entries.isEmpty {
-                let own = Self.ownWords(fold).filter { $0.count > 3 }
-                guard !known, !own.isEmpty, !isHeading(text, in: reading.rawText, lexicon: lexicon), !lexicon.isPlain(localized), !lexicon.isLabel(text) || lexicon.isVague(text),
+                // „Hack“, „Korn“, „vet“: Was als einzelne Zutat offen wäre, zählt auch, wenn die Wörter an sich bekannt sind (Rest r2).
+                let open = lexicon.isOpenAlone(text)
+                let own = Self.ownWords(fold).filter { $0.count > (open ? 2 : 3) }
+                guard !known, !own.isEmpty, !isHeading(text, in: reading.rawText, lexicon: lexicon), !lexicon.isPlain(localized), !lexicon.isLabel(text) || open,
                       !own.contains(where: isListed), !LabelNotes.isNote(text, lexicon: lexicon) else { return nil }
             } else if entries.allSatisfy({ covered.contains($0.id) || except.contains($0.id) }) {
                 return nil

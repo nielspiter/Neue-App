@@ -87,6 +87,7 @@ struct LexiconView: View {
             .navigationDestination(item: $opened) { LexiconDetailView(entry: $0).clearsShell() }
         }
         .measuresShell()
+        .shotScreen("lexikon")
     }
 }
 

@@ -375,3 +375,5 @@
 "scan.rest.counted" = "Il y a déjà %d photos de la suite pour cet emballage. Chaque photo de plus compte comme une nouvelle vérification.";
 "scan.off.title" = "Impossible pour le moment";
 "scan.off.d" = "Listinta ne peut pas analyser de photos en ce moment. Rien n’a été envoyé et aucune vérification n’a été comptée. L’historique et le lexique restent disponibles.";
+"q.pick.some" = "Choisis-en au moins un";
+"q.pick.one" = "Choisis une option";

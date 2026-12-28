@@ -25,8 +25,8 @@ struct IntroView: View {
                 Text(T("intro.text")).font(ZKStyle.text(19)).foregroundStyle(ZKStyle.ink).lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
                 example.padding(.top, 24)
-                // Größte Schrift: Preis und Knopf laufen mit, statt den halben Bildschirm zu verdecken.
-                if big { footer.padding(.top, 24) }
+                // Größte Schrift: Der Preis läuft mit, der Knopf bleibt unten stehen.
+                if big { price.padding(.top, 24) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -36,21 +36,23 @@ struct IntroView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !big {
-                footer.padding(.horizontal, ZKStyle.margin).padding(.top, 8).padding(.bottom, 8).background(ZKStyle.page).fadesAbove()
-            }
+            footer.padding(.horizontal, ZKStyle.margin).padding(.top, 8).padding(.bottom, 8).background(ZKStyle.page)
         }
         .background(ZKStyle.page.ignoresSafeArea())
     }
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(T("plan.price.line", AppRecipe.freeScans)).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            if !big { price }
             Button(T("common.next"), action: onNext)
                 .buttonStyle(ZKBlockButtonStyle())
                 .accessibilityIdentifier("intro.next")
         }
+    }
+
+    private var price: some View {
+        Text(T("plan.price.line", AppRecipe.freeScans)).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var example: some View {

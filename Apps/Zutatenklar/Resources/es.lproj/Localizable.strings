@@ -375,3 +375,5 @@
 "scan.rest.counted" = "Este envase ya tiene %d fotos del resto. Cada una más cuenta como una nueva revisión.";
 "scan.off.title" = "No es posible por ahora";
 "scan.off.d" = "Listinta no puede analizar fotos en este momento. No se ha enviado nada ni se ha contado ninguna revisión. El historial y el léxico siguen funcionando.";
+"q.pick.some" = "Elige al menos una";
+"q.pick.one" = "Elige una opción";

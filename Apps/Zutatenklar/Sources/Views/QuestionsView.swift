@@ -49,7 +49,8 @@ struct QuestionsView: View {
                     Text(subtitle).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.mute).padding(.top, 8)
                 }
                 rows.padding(.top, 14)
-                if big { footer.padding(.top, 20) }
+                // Größte Schrift: Der Preis läuft mit, der Knopf bleibt unten stehen.
+                if big { price.padding(.top, 20) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,11 +61,10 @@ struct QuestionsView: View {
         .id(page)
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !big {
-                footer.padding(.horizontal, ZKStyle.margin).padding(.top, 8).padding(.bottom, 8).background(ZKStyle.page).fadesAbove()
-            }
+            footer.padding(.horizontal, ZKStyle.margin).padding(.top, 8).padding(.bottom, 8).background(ZKStyle.page)
         }
         .background(ZKStyle.page.ignoresSafeArea())
+        .shotScreen("frage-\(page)")
         .task { if core.purchases.products.isEmpty, !core.purchases.isLoading { await core.purchases.loadProducts() } }
     }
 
@@ -126,21 +126,33 @@ struct QuestionsView: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Der Preis steht schon hier (Messlatte A2).
-            if isLast, !core.purchases.hasAccess {
-                Text(PlanView.priceText(core)).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if !big { price }
             HStack(spacing: 10) {
                 if isLast {
                     Button { show(0) } label: { ZKRoundLabel(symbol: "chevron.left", size: 56) }
                         .buttonStyle(.plain)
                         .accessibilityLabel(coreText("common.back"))
                 }
-                Button(isLast ? T("q.finish") : T("common.next"), action: next)
+                // Solange nichts gewählt ist, sagt der Knopf selbst, was fehlt.
+                Button(Self.buttonTitle(last: isLast, answered: isAnswered), action: next)
                     .buttonStyle(ZKBlockButtonStyle())
-                    .disabled(answers[isLast ? "strictness" : "diets"] == nil)
+                    .disabled(!isAnswered)
             }
+        }
+    }
+
+    private var isAnswered: Bool { answers[isLast ? "strictness" : "diets"] != nil }
+
+    static func buttonTitle(last: Bool, answered: Bool) -> String {
+        if last { return answered ? T("q.finish") : T("q.pick.one") }
+        return answered ? T("common.next") : T("q.pick.some")
+    }
+
+    /// Der Preis steht schon hier (Messlatte A2).
+    @ViewBuilder private var price: some View {
+        if isLast, !core.purchases.hasAccess {
+            Text(PlanView.priceText(core)).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

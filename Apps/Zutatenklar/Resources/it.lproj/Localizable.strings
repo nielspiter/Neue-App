@@ -375,3 +375,5 @@
 "scan.rest.counted" = "Per questa confezione ci sono già %d foto del resto. Ogni altra conta come un nuovo controllo.";
 "scan.off.title" = "Al momento non è possibile";
 "scan.off.d" = "Listinta al momento non può analizzare foto. Non è stato inviato nulla e non è stato contato alcun controllo. Cronologia e lessico continuano a funzionare.";
+"q.pick.some" = "Scegline almeno una";
+"q.pick.one" = "Scegli un’opzione";

@@ -375,3 +375,5 @@
 "scan.rest.counted" = "This pack already has %d photos of the rest. Each further one counts as a new check.";
 "scan.off.title" = "Not possible at the moment";
 "scan.off.d" = "Listinta cannot analyse photos right now. Nothing was sent and no check was counted. History and the lexicon still work.";
+"q.pick.some" = "Choose at least one";
+"q.pick.one" = "Choose an option";

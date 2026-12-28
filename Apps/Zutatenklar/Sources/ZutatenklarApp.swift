@@ -33,6 +33,7 @@ struct ZutatenklarApp: App {
             Group {
                 if IntroView.isDue(stage: stage, seen: introSeen) {
                     IntroView { withAnimation(.easeInOut(duration: 0.25)) { introSeen = true } }
+                        .shotScreen("einstieg")
                 } else if stage == 0 {
                     // Eigene Fragenseiten statt der Kacheln des Kerns; danach übernimmt der Kern (1 = Prüfprofil).
                     QuestionsView { answers in
