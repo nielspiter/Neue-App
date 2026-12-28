@@ -1367,3 +1367,48 @@ Stand `095fd29aa` gegen `6f7595e9c`. Umfang: nur Y1 bis Y5 und neue Fehler darin
 - `check_strings.py`: Übersetzungen OK, keine neuen Texte. Kern unverändert.
 - **CI 52202255281 (`d232c899d`, App-Ordner und Kern gleich `095fd29aa`): noch kein Ergebnis.** Übersetzungen und Proxy grün, „App bauen (Startbahn)“ wartet auf einen Mac. Bis dahin ist die Übersetzung für das iPhone nicht belegt; an der einen geänderten Zeile in V`AddFlightView.swift` ist kein Fehler zu sehen.
 - **Nicht prüfbar:** Bedienung am iPhone, auch das Blatt aus N1 (nur aus dem Quelltext abgeleitet). **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen.
+
+# Startbahn – 28.12., Nachprüfung Lauf 19
+Stand `a14a8a6c5e4cc99a8e49875ce407de8295ad87b9` gegen `095fd29aa`. Umfang: N1 bis N4, die geänderte Erwartung zu Y4, die Logik von E5 und E6. Gerechnet unter Linux mit den echten Quelldateien; Ansichten nur gelesen, Aussehen nicht bewertet.
+
+**Urteil: BESTANDEN bei der Funktion, kein Mangel ab mittel.** N1, N3 und N4 sind behoben, N2 zum Teil. Der App-Bau in der CI hat noch kein Ergebnis.
+
+## N1 bis N4
+| Punkt | Ergebnis | Beleg (eigene Reisen) |
+|---|---|---|
+| N1 Ankunft beim Flug von morgen | behoben | Hin- und Rückflug heute aus, morgen dieselbe Reise, „Ja“: Das Blatt gilt jetzt dem ausgefallenen Flug von heute. Ersatz +1 Stunde: kein Betrag, +5 Stunden: 250 €. Der Flug von morgen bleibt ohne Betrag, und der Start zeigt ihn weiter. Umweg über Amsterdam (Nr. 19154) stimmt |
+| N2 Flug von gestern, zurück mit dem Zug | zum Teil | 9, 13 und 14 Stunden vorher ohne Antwort: jetzt die Frage statt 125 €. Nach „Ja“ weiter 125 € mit dem Flug von gestern, ohne Frage nach der Ankunft. Der Bauer nennt das selbst |
+| N3 widersprüchlicher Text | behoben | eigener Satz bei mehreren Flügen, in 8 Sprachen vorhanden |
+| N4 Rückflug zwei Tage später | behoben | gelesen und durch den neuen Test belegt; in der Pendlerprobe nicht mehr aufgetreten |
+
+## Die Fragen des Koordinators
+- **`testWholeDayTripMovedToTomorrow`: berechtigt geändert, nicht abgeschwächt.** Der alte Test verlangte 250 € bei genau den Einträgen, die auch N1 hat. Ob morgen der Ersatz oder die nächste Reise ist, steht nirgends. Der neue prüft mehr: erst 0 € und keine Ankunft, dann mit eingetragener Ankunft derselbe Fall und dieselben 250 €. Preis: eine Antwort mehr, wenn wirklich verschoben wurde.
+- **Verlorene Fragen: keine gefunden. Zu viele: nein.** In der Pendlerprobe sinkt „prüfen lassen“ von 125 auf 60, „Gab es einen Ersatzflug?“ bleibt bei 70 → 67. Ein echter Ersatz am nächsten Tag ohne eingetragenen Rückflug wird weiter ohne Zusatzfrage erkannt.
+- **E5, Rat nach der Landung: richtig.** Frankfurt, Tokio–Los Angeles, Istanbul über Mitternacht: erscheint erst nach der Landung, nennt die richtigen Minuten und endet mit dem Abflug. Neuer Abflug des Anschlusses zählt in beide Richtungen: später (Zeit reicht) nichts, 12 Minuten früher entsprechend weniger. Die eingetragene wirkliche Landung zählt. Nichts bei „Mitgeflogen: Ja“, bei ausgefallenem Anschluss und bei einem Umstieg, der schon im Plan so kurz war.
+- **E6, nie eine vergangene Losfahrzeit: richtig.** 30 Minuten vorverlegt, um 4:00: kein „Losfahren rückt auf 03:48“ mehr, um 3:00 steht es da. Ebenso Boarding. Verspätung unterwegs, über Mitternacht später und auf den Vortag vorverlegt stimmen; New York rechnet in Ortszeit. Das Blatt bekommt die Uhr der Seite, die jede Minute nachrückt.
+
+## Klein
+| ID | Ablauf und Beleg | Häufigkeit | Lösung | Test |
+|---|---|---|---|---|
+| N2 (Rest) | gestern 17 Uhr hin, mit dem Zug zurück, heute 7 Uhr aus, „Ja“: 125 €, 250 € können zustehen | sehr selten | bei einem Flug vom Vortag nach „Ja“ die Ankunft erfragen | `rerouted = true`, Flug 14 Stunden vorher: Ankunft offen |
+| N5 (alt, seit Lauf 18) | Rückweg mit Umstieg an zwei Tagen hintereinander gestört, der Ersatz fliegt direkt nach Hause: Der gestrichene Anschluss von morgen gerät in den Fall von heute. Je nach Antworten 250 oder 400 € zu viel oder „kein Anspruch“ zu Unrecht (Pendlerprobe Startzahl 99: Nr. 586, 769, 19474). Einfacher Nachbau mit zwei Störungen rechnet richtig | 12 falsche Beträge und 11 fehlende in zwei Pendlerproben mit je 60.000 Versuchen, bei 10 % gestörten Wegen | in `Plan.detour` nur die Anschlüsse derselben Reise als „übersprungen“ zählen | Nr. 586: Fall ohne den Flug von morgen |
+
+## Zahlen
+| | Lauf 18 | Lauf 19 |
+|---|---|---|
+| Startzahl 7: zu hoch / fehlt still | 248 / 135 | gleich, Reise für Reise |
+| Startzahl 101: zu hoch / fehlt still / fremder Flug bei richtigem Betrag | 283 / 154 / 2 | 283 / 153 / 0 |
+| Startzahl 2027: zu hoch / fehlt still | 280 / 166 | gleich, Reise für Reise |
+| Pendlerprobe Startzahl 99: falsche und still fehlende Beträge | 449 | 267 |
+| Pendlerprobe Startzahl 5151, neu | 476 | 277 |
+
+- Rest der Pendlerprobe: 521 von 533 zu hohen Beträgen sind Reisen, bei denen am ersten Tag **kein Rückflug eingetragen** ist (zurück mit dem Zug). Dann sieht der Flug vom nächsten Tag aus wie der Ersatz, und meist ist er es. Das kann die App nicht wissen; kein Mangel. Die übrigen 12 sind Ketten mit Störungen an zwei Tagen hintereinander, meist nach dem Muster N5.
+- Neu zu hoch gegenüber Lauf 18 ist in den fünf Proben genau eine Reise (Startzahl 99, Nr. 3190: Flüge von zwei Tagen in einem Fall, 250 € auch beim zweiten Tag, sechs Ausfälle in drei Tagen). Eine weitere fragt jetzt, statt den Betrag zu nennen (Startzahl 5151, Nr. 36914). Beides kein Alltag, mit N5 mitprüfen.
+- Die Pendlerprobe des Bauers (0 zu hoch) ist eine andere und enthält diese Zugfahrten offenbar nicht; seine Zahlen zu Startzahl 101 und 2027 stammen aus kleineren Läufen. Kein Widerspruch.
+
+## Tests, Ansichten, Lauf
+- 239 → 249 Tests, 10 neu, keiner entfernt. 94 Tests der Runden 13 bis 19 und des Modells unter Linux grün; am alten Stand sind 7 der neuen rot, der achte (`testShiftNeverRecommendsThePast`) lief dort mit der neuen Funktion und zählt nicht. Der Bordkarten-Test braucht das iPhone. Die Anpassungen in `WirkungTests` (Knopftexte, Uhr) sind berechtigt.
+- Ansichten gelesen: kein Typfehler zu sehen, Schreibweise der geänderten Dateien maschinell geprüft. Keine entfernten Texte mehr in Gebrauch. `check_strings.py`: Übersetzungen OK. Kern unverändert.
+- Schreiben mit Lücken: „Als gefordert markieren“ gibt es dort erst nach dem Kopieren des vollständigen Textes, wie berichtet; auf der Fallseite bleibt der Knopf.
+- **CI 52208071722 (`d977efac6`, App-Ordner und Kern gleich `a14a8a6c5`): noch kein Ergebnis.** Übersetzungen und Proxy grün, „App bauen (Startbahn)“ wartet auf einen Mac. Bis dahin ist die Übersetzung für das iPhone nicht belegt.
+- **Nicht prüfbar:** Bedienung am iPhone. **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen, auch den neuen Satz zu N3.

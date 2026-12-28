@@ -192,3 +192,86 @@ Pfade ohne Ordner liegen unter `Apps/Zeilenweise/Sources/` oder `Sources/Views/`
 **Wichtigste fehlende Tests:** (1) Kopie und PDF zeigen offene Wörter, (2) unsicheres Datum trägt „?“, (3) nur Lücken kostet nichts, (4) zwei Spalten, (5) liegendes Foto, (6) ohne KI-Adresse kein Beispiel, (7) Zeile „unsicher“ ohne Wort, (8) PDF mit zwei Seiten, (9) Entwurf übersteht das Beenden.
 
 **Nicht prüfbar:** Lesegüte und Zeilenlage an echten Seiten (P1), Kamera quer am Gerät, Vorlesen, Verhalten bei wenig Speicher, Bezahlen. Tests des Vermittlers liefen hier nicht (Pakete fehlen im Arbeitsbaum). **Wartet auf Fotos:** Leseseite, Wort-Detail, „Zeile ändern“, „Namen und Daten“, Mappe, größte Schrift, dunkel.
+
+---
+
+# 28.12., Funktion nach Lauf 1
+
+**Stand:** `5aff1c7a9c9057156aad761c9c342cf6050ccccf` gegen `b3d287f64fcf6d6b25b9b5e122901c2596be721a`. Geprüft: ganzer Unterschied an App, Kern, Rezept und Tests gelesen, Rechenteil unter Linux nachgerechnet, Übersetzungen (8 Sprachen: OK). Der Bericht des Bauers galt als Behauptung.
+
+**Urteil: NICHT bestanden, knapp.** Q1–Q4 und Q7–Q9 sind behoben. Q5 ist behoben, bringt aber einen neuen Fehler mit (N1, mittel). Q6 ist für die Rückkamera richtig gedacht, aber so nicht reif für alle Apps (N2, mittel, betrifft Selfie-Apps). Keine Funktion verloren, kein Test abgeschwächt.
+
+## 1. Die alten Punkte
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| Q1 | **behoben** | Kopie, Teilen und PDF benutzen dieselbe Funktion (`Doubt.swift` `written`, `writtenTranslation`; PageLogic `plainText`; ReadingView `PDFExport`). Nachgerechnet: „den 14 [?]. März 1843 Johann Hansen [?]“ in allen drei Fassungen, Titel, Liste, dazu die Erklärung. In der App: Wort gepunktet, in der Übersetzung unter dem Satz |
+| Q1 nach Handänderung | **behoben** | Nachgerechnet: „, Bauer“ ergänzt: 14 und Hansen behalten ihr Zeichen. Hansen durch Jansen ersetzt: Zeichen weg, die 14 behält es. Nur Übersetzung geändert: Hinweis der Zeile bleibt |
+| Q2 | **behoben** | Zeile „unsicher“ ohne Wort: Hinweis in der Zeile, zählt unten, steht in jeder Ausfuhr; nach eigener Berichtigung des Textes weg |
+| Q3, K5 | **behoben** | „14. März 1843 [?]“, bis Tag, Monat, Jahr und Name entschieden sind. Rest siehe R1 |
+| Q4 | **behoben** | Nur Lücken: nicht brauchbar, eigener Hinweis, zählt nicht (Models `isUsable`, Recipe `counts`, `rejection`) |
+| Q5 | **behoben, mit neuem Fehler N1** | Rezept liefert linken und rechten Rand; Nachbarspalte wird ausgeblendet; passt die Aufteilung nicht, wird nichts markiert |
+| Q6 | **Rückkamera behoben (nur gelesen)** | siehe N2 und Abschnitt 3 |
+| Q7 | **behoben** | Beispiel nur in Fotoläufen (ZeilenweiseApp `demoResult`), sonst „Zurzeit nicht möglich. Es wurde nichts verschickt.“ |
+| Q8 | **behoben** | C617.1 eingetragen, Test vergleicht beide Gründe genau |
+| Q9 | **behoben** | siehe Abschnitt 4 |
+| K1 | behoben | „Übersetzung passt“ gilt mit „Sichern“; eine neue Änderung fragt neu |
+| K2 | behoben | „2/1“ in Kopie und PDF aus derselben Funktion |
+| K3 | behoben | „März 1843“, „29. Februar 1700“; der 30.2. und der 29.2.1843 bleiben roh. Rezept regelt 7ber, Festtage, alten Kalender |
+| K4 | behoben | Antwort der Seite und abgelaufene Einträge werden mitgelöscht |
+| K6 | behoben | Hinweis, kein halber Eintrag, Entwurf bleibt |
+| K7 | behoben | Menüpunkt stimmt, Entwurf ist genannt |
+
+## 2. Neue Fehler
+
+### N1, mittel: Der Streifen kann die letzten Buchstaben einer Zeile abschneiden
+- **Ablauf:** Die App glaubt dem linken und rechten Rand der KI mit nur 1 % Spielraum (Models `span`) und wendet ihn auf **jede** Zeile an, auch im gewöhnlichen Brief ohne Spalten. Alles außerhalb wird aus der Zeile gelöscht (LineCut `limit`), und der gezeigte Teil des Streifens endet dort (`row`, `inkEnd`).
+- **Nachgerechnet:** Rand 4 % zu knapp: vom letzten Wort bleiben 49 von 91 Bildpunkten Breite. 12 % zu knapp: gar kein Wort mehr gefunden. Vorher stand die Zeile immer ganz da.
+- **Häufigkeit:** Ortsangaben der KI sind Schätzungen; Abweichungen von mehr als 1 % sind zu erwarten. An echten Seiten nicht gemessen (P1).
+- **Schaden:** Der Beleg aus dem Original ist unvollständig, das letzte oder erste Wort lässt sich nicht nachprüfen. Das ist der Kern der App.
+- **Lösung:** Rand nur anwenden, wenn auf gleicher Höhe eine andere Zeile derselben Seite daneben steht. Dann an der Lücke zwischen den Spalten trennen, nicht am genannten Wert. Sonst ganze Breite.
+- **Test:** Einspaltige Zeile mit Rand 4 % zu knapp: ganze Tinte und alle Wörter bleiben. Die Beispiele tragen alle 0 bis 1 oder genaue Werte und decken das nicht auf.
+
+### N2, mittel, nur Selfie-Apps: Hochkant-Selfie kann auf iPhone 17 liegend ankommen
+- **Ablauf:** `CaptureRotation.angle` nimmt fest an: 0 und 180 Grad heißt quer. Laut Entwicklerforum meldet die Frontkamera des iPhone 17 Pro schon im Hochformat 0 Grad. Der Kern hält das für quer und stellt von „wie bisher“ auf 0 um. Apple dreht die Fotos dieser Kamera ab Werk schon auf die alte Lage; dann ist 0 falsch. Ein fremdes Projekt hat genau deshalb den Winkel dieses Bausteins wieder ausgebaut.
+- **Quellen:** [Apple-Forum 813548](https://developer.apple.com/forums/thread/813548), [verified, Änderung 15](https://github.com/mattrickslauer/verified/pull/15), [Apple zum Ausgleich](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/iscamerasensororientationcompensationenabled). Forum nur als Suchauszug gelesen. Ob es bei uns eintritt, zeigt nur ein Gerät.
+- **Zeilenweise selbst** startet mit der Rückkamera und ist kaum betroffen; Apps mit Selfie im Hochformat wären es bei jedem Foto.
+- **Lösung:** Frontkamera auf dem iPhone ausnehmen (Winkel wie bisher). Test: Frontkamera, Winkel 0, bleibt beim üblichen Winkel.
+
+### Klein
+- **R1 (Rest zu Q3), klein bestätigt:** Von Hand geänderter Name behält das „?“ in „Namen und Daten“ (nachgerechnet: „Johann Jansen [?]“). Zu vorsichtig, keine falsche Aussage. Lösung: Handänderung am Namen wie eine Wahl werten.
+- **R2:** Startseite und Vorschau der Mappe zeigen offene Wörter ohne Zeichen. Keine Ausfuhr, ein Tipp führt zur gekennzeichneten Seite.
+- **R3:** Reicht der Speicher schon für den Entwurf nicht, geschieht das still. Fehlt nur ein Foto, kommt die Seite aus dem Entwurf ohne dieses Foto in die Mappe, ohne Hinweis.
+- **R4:** Wird das nachträgliche Übersetzen je eingeschaltet, löscht K4 diese Antworten nicht mit. Heute aus.
+
+## 3. Kern-Änderung `d2bebb49e`: für alle Apps?
+
+| Fall | Ergebnis (gelesen, nicht am Gerät) |
+|---|---|
+| Vorschau | unverändert; auf dem iPhone wird sie nicht gedreht |
+| Hochformat, Rückkamera | unverändert, Winkel wie bisher, auch nach einem Querfoto |
+| iPad | Winkel wie vorher |
+| Entfernungsmessung | bleibt im Hochformat, also bei Querhaltung weiter liegend |
+| Rahmen und Zuschnitt | der Kern schneidet nach der Aufnahme nichts am Rahmen zu; ein Querfoto bricht dort nichts. Einen eigenen Dokumentenscan hat der Kern nicht |
+| Frontkamera | **Risiko, N2** |
+| Gerät flach über dem Tisch | **Risiko:** Flach ist die Lage nicht messbar, es gilt die zuletzt erkannte. War das iPhone kurz vorher quer, wird ein hochkant gemeintes Foto gedreht. Bisher war es dort immer hochkant. Betrifft alle Apps, die Papier von oben fotografieren |
+
+**Empfehlung: noch nicht in alle Apps übernehmen.** Erst Frontkamera ausnehmen, dann Gerätetest, dann ja. Die Alternative ist ein Knopf „Drehen“ nach der Aufnahme: Er hilft auch im flachen Fall und bei falsch gedrehten Bildern aus der Fotos-App.
+**Gerätetest:** (1) hochkant, links quer, rechts quer; (2) flach über dem Tisch, direkt nach dem Öffnen und nach vorherigem Querhalten; (3) Selfie hochkant auf iPhone 16 und 17; (4) iPad quer.
+
+## 4. Entwurf (Q9)
+
+- **Zwei Entwürfe:** gibt es nicht. Eine neue Lesung ersetzt den alten. Beim Start muss man aber erst „Weiterlesen“ oder „Verwerfen“ wählen, er geht also nicht unbemerkt verloren.
+- **Alle Daten löschen:** löscht Entwurf samt Fotos (MeView `deleteAll`, Test vorhanden).
+- **Voller Speicher:** Ablegen in der Mappe meldet den Fehler, die Lesung bleibt offen. Der Entwurf selbst scheitert still (R3).
+- Beendet iOS die App, während noch Fotos geschrieben werden, fehlen einzelne Fotos; Text und Änderungen stehen sofort. Zählt beim Weiterlesen nicht erneut.
+
+## 5. Tests und Lauf
+
+- **Geänderte alte Tests:** „unlesbar“ heißt jetzt „unleserlich“ (Wortwahl, richtig), zwei Tests wurden strenger. Nichts abgeschwächt oder entfernt.
+- **Ansichten gelesen:** keine Typ- oder Übersetzungsfehler gefunden; das ersetzt keinen Bau.
+- **Lauf 52209031230** (`a15d24488`, App-Code gleich `5aff1c7a9`): Übersetzungen und Vermittler grün. Kern-Tests und App-Bau standen bei Abgabe noch in der Warteschlange, also **nicht belegt**.
+- **Fehlende Tests:** N1, N2, Entwurf ohne Foto.
+- **Vor dem Hochladen:** Rezept Fassung 3 übernehmen und veröffentlichen, `zeilenweise_uebersetzen` nicht.
+
+**Nicht prüfbar:** Güte der KI-Ränder und Lesung an echten Seiten, Kamera am Gerät, Entwurf nach echtem Beenden, fertiges PDF. **Wartet auf Fotos:** Leseseite mit Zeilenhinweis, „Zeile ändern“ mit „Übersetzung passt“, Entwurf-Hinweis, untere Leiste mit drei Hinweisen in größter Schrift.
