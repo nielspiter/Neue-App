@@ -377,3 +377,5 @@
 "scan.off.d" = "Listinta kann gerade keine Fotos auswerten. Es wurde nichts verschickt und keine Prüfung gezählt. Verlauf und Lexikon funktionieren weiter.";
 "q.pick.some" = "Wähle mindestens eine";
 "q.pick.one" = "Wähle eine Möglichkeit";
+"result.seal.button" = "Siegel fotografieren";
+"scan.seal.tip" = "Erst die Zutatenliste, dann das Siegel.";

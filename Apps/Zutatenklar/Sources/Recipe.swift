@@ -88,22 +88,25 @@ enum AppRecipe {
 
     /// `rest`: Rest einer angefangenen Prüfung (`of`: was davon schon gelesen ist). Er gehört zur selben Packung und kostet deshalb keine weitere
     /// Gratis-Prüfung, höchstens aber `RestPhoto.freePerCheck` Mal.
-    static func scanConfig(rest: Bool = false, of started: LabelReading? = nil) -> ScanFlowConfig {
+    static func scanConfig(rest: Bool = false, of started: LabelReading? = nil, seal: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
-            tips: [rest ? RestPhoto.hint(started) : T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: [seal ? T("scan.seal.tip") : (rest ? RestPhoto.hint(started) : T("scan.tip.1")),
+                   seal ? RestPhoto.hint(started) : T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: nil,
-            extraShots: [
-                ExtraShot(title: T("scan.extra.rest"), hint: T("scan.extra.rest.hint")),
-                ExtraShot(title: T("scan.extra.seal"), hint: T("scan.extra.seal.hint"))
-            ],
+            // „Siegel fotografieren“: erst die Liste (die Auswertung braucht sie), dann gleich das Siegel.
+            extraShots: (seal ? [] : [ExtraShot(title: T("scan.extra.rest"), hint: T("scan.extra.rest.hint"))])
+                + [ExtraShot(title: T("scan.extra.seal"), hint: T("scan.extra.seal.hint"))],
             consentNote: T("scan.consent.note"),
             isFreeOfCharge: rest && RestPhoto.isFree(started),
             // Zutatenlisten sind oft unter 2 mm klein gedruckt.
             sendsFineDetail: true,
             // Nur das Land geht mit (kommt vom Kern). Das Profil verrät die Religion und bleibt auf dem iPhone.
-            context: { [:] }
+            context: { [:] },
+            // Funktionsmessung 28.12. (FM1): nach der Zutatenliste gleich auswerten. Rest- und Siegelfoto bleiben
+            // freiwillig über „Weitere Fotos“.
+            autoAnalyzeAfterFirstShot: !seal
         )
     }
 

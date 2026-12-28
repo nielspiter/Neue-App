@@ -129,6 +129,7 @@ struct CheckResultContent: View {
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.photographSeal) private var photographSeal
     @Bindable var check: Check
     let isDemo: Bool
     /// Nächstes Produkt fotografieren.
@@ -246,10 +247,17 @@ struct CheckResultContent: View {
         }
     }
 
+    /// Nur, wo auch „Rest fotografieren“ geht (nicht am Beispiel).
+    private func sealAction(_ reading: LabelReading) -> (() -> Void)? {
+        guard onRest != nil, !isDemo, RestPhoto.offersSeal(reading), let photographSeal else { return nil }
+        return { photographSeal(check) }
+    }
+
     /// Die Seite ohne Blätter und Hinweisfenster. Getrennt vom Rest, damit der Übersetzer keine überlange Kette prüfen muss.
     private func page(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult], status: CheckStatus) -> some View {
         let bar = ResultBar(status: status, canAsk: !isDemo && !MakerQuestion.uniqueQuestions(results).isEmpty,
-                            onAsk: { asking = true }, onNext: onNext, onRest: reading.readable == .full ? nil : onRest)
+                            onAsk: { asking = true }, onNext: onNext, onRest: reading.readable == .full ? nil : onRest,
+                            onSeal: sealAction(reading))
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if isDemo { demoNote.padding(.bottom, 16) }
@@ -484,10 +492,18 @@ struct ResultBar: View {
     let onAsk: () -> Void
     let onNext: (() -> Void)?
     let onRest: (() -> Void)?
+    var onSeal: (() -> Void)? = nil
 
     var body: some View {
         if status == .incomplete, let onRest {
-            wide(photo(T("result.missing.button"), onRest))
+            VStack(spacing: 4) {
+                wide(photo(T("result.missing.button"), onRest))
+                if let onSeal {
+                    Button(T("result.seal.button"), action: onSeal)
+                        .buttonStyle(ZKLinkButtonStyle())
+                        .frame(minHeight: 44)
+                }
+            }
         } else if status == .unclear, canAsk {
             if let onNext, typeSize.isAccessibilitySize {
                 // Größte Schrift: untereinander, damit die Kamera ihr Wort behält.

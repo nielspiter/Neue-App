@@ -46,7 +46,7 @@ struct ZutatenklarApp: App {
                         finishTitle: T("q.finish"),
                         onAnswers: { answers in DietProfile(answers: answers).save() },
                         plan: { answers, next in
-                            PlanView(profile: DietProfile(answers: answers), onContinue: next)
+                            PlanView(profile: DietProfile(answers: answers), onContinue: { PlanView.startFirstCheck(core, then: next) })
                         },
                         main: { RootView() }
                     )

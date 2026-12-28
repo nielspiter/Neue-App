@@ -377,3 +377,5 @@
 "scan.off.d" = "Listinta al momento non può analizzare foto. Non è stato inviato nulla e non è stato contato alcun controllo. Cronologia e lessico continuano a funzionare.";
 "q.pick.some" = "Scegline almeno una";
 "q.pick.one" = "Scegli un’opzione";
+"result.seal.button" = "Fotografa il marchio";
+"scan.seal.tip" = "Prima la lista degli ingredienti, poi il marchio.";

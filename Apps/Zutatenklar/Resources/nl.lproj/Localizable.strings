@@ -377,3 +377,5 @@
 "scan.off.d" = "Listinta kan nu geen foto’s analyseren. Er is niets verstuurd en geen controle geteld. Geschiedenis en lexicon blijven werken.";
 "q.pick.some" = "Kies er minstens één";
 "q.pick.one" = "Kies een optie";
+"result.seal.button" = "Keurmerk fotograferen";
+"scan.seal.tip" = "Eerst de ingrediëntenlijst, dan het keurmerk.";
