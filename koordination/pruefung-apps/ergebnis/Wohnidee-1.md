@@ -105,3 +105,47 @@ Tests in `Tests/WohnideeFarblisteTests.swift`.
 - Liegt der Raum schon über dem Budget und fehlt noch der Farbpreis, kann „bis zu … darüber“ zu niedrig sein. Die Zeile „ohne Preis“ steht nur in der Einkaufsliste.
 - Die Erkennung arbeitet mit Wortstämmen; ungewöhnliche Namen eigener Schritte können durchrutschen. Dann fragt die App, statt still nichts zu tun.
 - Die neuen Übersetzungen hat kein Muttersprachler gelesen. „Vor dem Hochladen“ oben gilt unverändert.
+
+# Nachbesserung vom 28.12. (R1, R2, R4, E2, E3, E5)
+
+**Gilt vor allem oben.** Stand: `claude/einrichten-leitbild`, Commit `03997e1bf9492ed2db441d52ebb774f8240cc9d2` (Basis e2d5dcf09), [skip ci]. E1 und E4 sind auf Anweisung angehalten und zurückgenommen (neuer Design-Maßstab, WUENSCHE_INHABER.md).
+
+## Prüfstand
+- **Dieser Stand ist noch nie mit Xcode gebaut worden.** Es gibt auf Anweisung keinen neuen Prüflauf und keinen Fotosatz. 52197125068 bleibt stehen, prüft aber nur den Stand davor (e2d5dcf09).
+- Der Fotolauf 52197124335 hat e2d5dcf09 mit Xcode gebaut. Alles, was seither an der Oberfläche neu ist (Regler, Nachfrageblatt, Fotosteuerung), ist nur auf Schreibfehler gelesen, nicht auf Typfehler geprüft und nicht angesehen.
+- Unter Linux gelaufen: 8 neue Tests, dazu 16, 23 und 17 vorhandene, kein Fehler. Gegenprobe: 11 Änderungen einzeln zurückgenommen, jedes Mal scheiterte ein neuer Test.
+- `check_strings.py`: Übersetzungen OK. Vorhandene Tests, Kern, Proxy und gemeinsame Skripte unverändert.
+
+## Je Punkt
+Tests in `Tests/WohnideeGestaltungTests.swift`.
+
+| Nr. | Änderung | Test |
+|---|---|---|
+| R1 | Hängende Möbel behalten den Bohrhinweis, auch flache. Zählt in Name und Beschreibung, in 8 Sprachen („schwebend“, „suspendu“, „wall-mounted“, „an der Wand montieren“). „Ohne Bohren“ nimmt ihn einem hängenden Möbel nicht weg | testHangingFlatFurnitureKeepsTheDrillHint, testTheDescriptionCountsToo, testStandingFurnitureStaysQuiet |
+| R2 | Flache Möbel nur als ganzes Wort: „Yellow cabinet“ und „Tv-kast hoog“ haben wieder Kipp- und Bohrhinweis. Gleicher Fehler mitbehoben: „Portable closet“ und „Tablette murale“ galten als Tisch | testOnlyWholeWordsMakeFurnitureFlat |
+| R4 | Gekauft bleibt gekauft, wenn die Farbprobe weg ist und der Preis erst danach kommt | testBoughtPaintStaysBoughtWithoutPreview |
+| E2 | Eigener Regler „Wie weit die Farbe reicht“, weniger/mehr. Griff und Zahl kommen aus demselben Wert. Ohne angetippte Wand und beim Laden kein Regler und keine Zahl; der gesperrte Knopf sagt „Wand wird erkannt“. In größter Schrift steht der Wert über dem Regler, das Foto ist dort niedriger | testKnobSitsExactlyOnTheNumber, testNoNumberWithoutAColouredWall |
+| E3 | 43: deckendes Blatt, „Farbe auf die Einkaufsliste?“, ein Satz, ein Hauptknopf „Auf die Liste setzen“, darunter „Nur hier merken“. 42: „Stimmt so“ als fester Hauptknopf unten, sonst „Fertig“ | testQuestionNamesColourAndAmountInEveryLanguage (nur Texte) |
+| E5 | Ursache siehe unten | kein Test, nur am Foto zu sehen |
+
+**Ursache E2:** Der Regler stellte die Empfindlichkeit ein (Stufe 30 von 12 bis 70, also ein Drittel), daneben stand der gefärbte Anteil des Fotos (25 %). Jetzt bedeutet die Zahl die Reglerstellung: 0 % engste, 100 % weiteste Stufe. Der gefärbte Anteil wird nicht mehr gezeigt.
+
+**Ursache E5:** Nach dem Bild ein Übergang bei der Aufnahme, kein Fehler der App und nicht Fund 37. Unten schiebt sich gerade der Beispiel-Vorschlag hoch (weißes Kreuz, Nummern) und verdeckt die Leiste. Bild 28 zeigt aus vermutlich demselben Grund den Raum statt der Farbprobe, Bild 45 lud noch. Neu: Blätter öffnen sich für Fotos ohne Bewegung, bis dahin bleibt der Bildschirm leer, und 43/45 warten auf die gefärbte Wand. **Die Motive sind noch nicht neu aufgenommen**, die Behebung ist also nicht bestätigt.
+
+## Alte gegen neue Hinweisregeln (Fund 40)
+12.979 zufällige Kombinationen aus Möbel, Zusatz, Beschreibung und Art: 9.406 gleich, 3.468 mit mehr Hinweisen, 105 mit einem ersetzten Hinweis. In diesen 105 verdrängt der neue Kipp- oder Bohrhinweis einen anderen, weil höchstens zwei angezeigt werden, zum Beispiel beim Streichen eines hohen TV-Schranks den Leiterhinweis. Ersatzlos fiel keiner weg. Diese Rangfolge gab es schon.
+
+## Angehalten: E1 und E4
+Im App-Zweig ist davon nichts. Der Entwurf liegt als Patch in `/tmp/claude-0/s/784755418874/scratchpad/design/Wohnidee1/e1-e4-angehalten.patch` (enthält auch die übrigen Punkte; nicht dauerhaft gespeichert).
+- **E1, Vorschlag:** Titel zuerst, darunter eine Zeile „370–710 € von 800 €, passt ins Budget“, dann alle Schritte zugeklappt. „Je breiter das Feld …“ und das kleine Zielbild entfallen, „Vorschlag der KI“ steht am Ende der Liste. Am zugeklappten Schritt steht jeder Sicherheitshinweis in Kurzform („Vor dem Bohren Leitungen suchen“), der ganze Satz nach dem Antippen. Hervorheben im Foto und Aufklappen sind getrennt.
+- **E4, Raum:** Nummer im Abhakkreis neben der ersten Titelzeile, Preis rechts, Beschreibung nur beim aktuellen Schritt. In größter Schrift rückt der Kreis über den Titel, wenn ein Wort länger als 14 Buchstaben ist, und der kleine Bildausschnitt im Fahrplan entfällt.
+
+## Entscheidungen
+- Im Zweifel ein Bohrhinweis zu viel: „Lowboard an der Wand“ bekommt ihn auch, wenn es nur dort steht. Sofa, Bett und Tisch bekommen ihn nur, wenn vom Hängen oder Festmachen die Rede ist.
+- „Stimmt so“ schließt die Seite Farbbedarf jetzt auch.
+
+## Offen
+- Bau und Tests mit Xcode, danach Fotos 08, 22, 28, 36, 37, 42, 43 und 45 ansehen.
+- R3 war nicht beauftragt und ist unverändert.
+- Fund 41: Datum und Zahlen folgen schon der Sprache der Texte; die Region des iPhones wird nicht berücksichtigt. Nicht geändert.
+- Neue Übersetzungen hat kein Muttersprachler gelesen.
