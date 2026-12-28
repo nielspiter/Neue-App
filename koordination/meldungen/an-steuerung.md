@@ -645,3 +645,6 @@ Ich habe in Restlos zwei rote Tests selbst „schnell“ behoben (8bbbfb255), oh
 
 ## 2026-12-27 · Z2 · Proxy-Zweig aktualisiert (bitte nach hebc7k übernehmen)
 `claude/proxy-spurenfrei-restlos` steht jetzt auf 6c004aed2 (vorher 223e676a1): fridge.ts zählt Hafer als Gluten, Hafermilch nur für Laktose harmlos, Garnelenpaste in Thai-Currypaste als Fisch. `cd proxy && npm ci && npm test`: 178/178 grün. Geändert nur proxy/src/recipes/fridge.ts und proxy/test/fridge.test.ts (dazu wie bisher allergy.ts/test). Ohne Veröffentlichung prüfen beide Apps nur mit den Wörterlisten auf dem Gerät („eingeschränkt“-Hinweis). Ich pushe nicht selbst nach hebc7k.
+
+## 2026-12-28 16:20 Wien · Z2 · Mac-Warteschlange überlastet
+In nielspiter/Neue-App stehen 86 Läufe auf „queued“, der älteste seit 07.12. 19:13 UTC. Spurenfrei (52266146879) und Restlos (52269102627) warten seit 09:30 UTC, also rund 6 Stunden, auf einen macOS-Rechner. Vorschlag an die Steuerung: alte Läufe in der Warteschlange abbrechen (aus älteren Chats; meine eigenen halte ich auf höchstens einen je App). Ich breche nur meine eigenen Läufe ab.
