@@ -48,6 +48,15 @@
 "help.beat.detail" = "Brytyjska infolinia w sprawie zaburzeń odżywiania.";
 "help.anadus.detail" = "Bezpłatna pomoc przy zaburzeniach odżywiania w USA.";
 "help.988.detail" = "Telefon kryzysowy w USA, całą dobę.";
+"help.at.detail" = "Bezpłatne, anonimowe porady dotyczące zaburzeń odżywiania w Austrii.";
+"help.aes.detail" = "Organizacja zajmująca się zaburzeniami odżywiania w Szwajcarii, także dla bliskich.";
+"help.143.detail" = "Dostępne całą dobę, anonimowo i poufnie.";
+"help.fr.detail" = "Porady telefoniczne dotyczące zaburzeń odżywiania we Francji, po francusku.";
+"help.it.detail" = "Bezpłatne, anonimowe porady dotyczące zaburzeń odżywiania we Włoszech, po włosku.";
+"help.pl.detail" = "Bezpłatna, anonimowa pomoc dla dorosłych w kryzysie emocjonalnym.";
+"help.pt.detail" = "Pomoc psychologiczna w Portugalii, po portugalsku. Po komunikacie wybierz 4.";
+"help.ie.detail" = "Telefon pomocy przy zaburzeniach odżywiania w Irlandii, także dla bliskich.";
+"help.directory.detail" = "Spis bezpłatnych telefonów zaufania według krajów.";
 "help.website" = "Strona internetowa";
 "help.emergency" = "W nagłym wypadku od razu zadzwoń pod numer 112.";
 "disclaimer.medical" = "Wszystkie wartości są szacunkowe i nie stanowią porady medycznej. W sprawach zdrowia skontaktuj się z lekarzem.";
