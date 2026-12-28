@@ -7,7 +7,7 @@
 
 ## Prüflauf
 - GitHub, Bau und Tests: Lauf **52204353583**. Voller Fotosatz: Lauf **52204382624**. Bei der Übergabe ohne Ergebnis.
-- Linux: 60 Tests ohne iPhone-Teile, 0 Fehler (21 neue, 39 vorhandene). Übersetzungen OK, Syntaxprüfung aller geänderten Swift-Dateien ohne Fehler.
+- Linux: 60 Tests ohne iPhone-Teile, 0 Fehler (21 neue, 39 vorhandene; zwei weitere neue Tests laufen nur auf dem iPhone). Übersetzungen OK, Syntaxprüfung aller geänderten Swift-Dateien ohne Fehler.
 - **Nicht belegt:** Die geänderte Oberfläche wurde noch nie übersetzt oder angesehen. Die Video-Auswertung lief nur mit gerechneten Körperpunkten, nie mit einem echten Video.
 
 ## Je Punkt
@@ -51,3 +51,46 @@ Neue Tests stehen in `Tests/NachpruefungTests.swift`. „Gegenprobe rot“: Ich 
 - Der Fotosatz hat keine eigenen Bilder für „Nicht sicher zu beurteilen“, die Frage nach dem Gewicht und die Hinweise nach Pause, RPE oder Schmerz.
 - Technik-Check mit echten Videos auf einem iPhone, besonders Kniebeuge mit Weg zum iPhone und Liegestütz mit Aufstehen.
 - Die neuen Texte in sieben Fremdsprachen hat niemand mit dieser Muttersprache gelesen.
+
+# Nachtrag Lauf 2: N6, N7 und K10 bis K15
+
+## Stand
+- App-Zweig `claude/training-leitbild`: `d16f9318241fd2ea024294a9f17b7121e29254fb` (vorher `d92ca6825`).
+- Prüfzweig `claude/pruef-haltungscheck2`: `d5826c000a5f34edc0738c49e851cebd71aa0902` (gleicher Stand, Intel-Mac, nur Haltungscheck).
+- Kern, Vermittler und gemeinsame Skripte sind unverändert.
+
+## Prüflauf
+- Bau und Tests auf GitHub: Lauf **52207481544**, bei der Übergabe in der Warteschlange.
+- 52204353583 ist abgebrochen, der App-Bau hatte noch nicht begonnen.
+- Fotosatz **52204382624** wartet weiter. Er zeigt den Stand von Lauf 1; am Aussehen der fotografierten Seiten habe ich nichts geändert.
+- Linux: 68 Tests ohne iPhone-Teile, 0 Fehler (8 neue). Übersetzungen OK, Syntaxprüfung ohne Fehler.
+- **Nicht belegt:** Die Oberfläche beider Läufe wurde noch nie übersetzt. Alle Videos sind gerechnet, keines ist echt.
+
+## Je Punkt
+| Nr. | Änderung | Test | Gegenprobe |
+|---|---|---|---|
+| N6 | Kreuzheben zählt nur mit einer Hüfte bis 130 Grad | `testStepsToTheBarAreNoDeadlift` und die Übungsreihe unten | rot |
+| N7 | Ausfallschritt: Hüfte bis 145 oder Knie bis 110 Grad | `testLungeWithTheBackLegInFrontIsJudged` und die Übungsreihe | rot |
+| Übungsreihe | Alle sechs Übungen, beide Seiten, Ausfallschritt auch mit dem hinteren Bein; Gehen 0, 2 und 4,5 Sekunden vorher und 3 Sekunden nachher; 1 oder 2 schwere, 8 normale, 2 sehr langsame Wiederholungen (6,5 Sekunden). 3.360 gerechnete Videos mit Zittern, fehlenden und falschen Punkten; je Fall höchstens 1 von 20 falsch und 2 von 20 nicht beurteilt | `testEveryExerciseSurvivesWalkingAndEveryView`, `testWalkingAloneIsNeverJudged` | rot |
+| Dabei gefunden | Bei genau zwei Wiederholungen blieben je nach Übung bis zu 6 von 20 Videos unbeurteilt, weil ein einzelnes falsches Bild mitten in der Bewegung eine Wiederholung zerriss. Solche Bilder fallen jetzt weg, und die Haltung wird über drei Bilder geglättet | Übungsreihe | rot |
+| K10 | War eine Übung mit Kurzhantel, Kettlebell oder sonstigem Gerät letztes Mal ganz ohne Gewicht, fragt die App nicht wieder. Bei Langhantel, Maschine und Kabelzug fragt sie weiter | `testWithoutWeightIsRemembered` | rot |
+| K11 | Nach 14 Tagen fragt die App vor dem Training wieder nach Schmerzen. „Nein“ gibt die Vorschläge frei | `testPainIsAskedAgain` (nur die Regel, nicht das Fenster) | rot |
+| K12 | Bei Liegestützen steht dabei: nur mit gestreckten Beinen und den Händen am Boden | `testTooFewClearRepsAreNotJudged` | rot |
+| K13 | Vor der Aufnahme steht: mindestens zwei ganze Wiederholungen, die ersten 20 Sekunden zählen. Vorher stand dort „ein bis zwei“ | `testFilmingHintNamesTheRules` (nur auf dem iPhone) | keine |
+| K14 | Bei wenig gebeugtem Knie muss sich die Hüfte etwa gleich weit beugen (höchstens 15 Grad Unterschied) | `testStepsBendTheKneeMoreThanTheHip` | rot |
+| K15 | „1.050“ auf Deutsch und „1,050“ auf Englisch gelten als 1050 | `testTypedThousandsAreUnderstood` | rot |
+
+Mit dem Rechenprogramm des Prüfers nachgerechnet: Kreuzheben mit und ohne Gang überall 63 bis 69 Grad und höchstens 1 % nicht sicher, Ausfallschritt mit hinterem Bein 0 % nicht sicher. Nur Gehen: Kniebeuge nie beurteilt, Ausfallschritt in weniger als 1 von 100 Fällen.
+
+## Entscheidungen
+- **Geräte-Kennung nicht eingetragen:** Version 1.0 sendet nichts an die KI, die Foto-Prüfung ist aus. Bei `Features.swift` steht jetzt, dass sie mit 1.1 in die Datenschutz-Datei gehört.
+- **Schmerzen:** Auch nach „Ja“ wird wieder gefragt, denn ältere Pläne unterscheiden „Ja“ und „Manchmal ein Ziehen“ nicht. Bis zur neuen Antwort bleiben die Vorschläge aus. 14 Tage sind vorsichtig gewählt, ohne Quelle. „Abbrechen“ startet kein Training.
+- **Merken ohne eigene Liste:** „Ohne Gewicht“ liest die App aus dem letzten Training.
+- **Eine einzige Wiederholung** bekommt weiter kein Urteil, außer beim Kreuzheben vom Boden: Dort zählen Bücken und Ablegen als zwei tiefe Punkte.
+
+## Offen
+- Ergebnis beider Läufe.
+- Beim Kreuzheben vom Boden nennt der Bericht eine Wiederholung zu viel, weil das erste Bücken mitzählt. Das Urteil stimmt. Nicht geändert, weil es nicht zum Auftrag gehört.
+- Zwei Personen im Bild, von denen sich beide bewegen: nicht verbessert.
+- Technik-Check mit echten Videos auf einem iPhone. Kein Foto zeigt die neue Schmerz-Frage und die Gewichts-Frage.
+- Neue Texte in sieben Fremdsprachen hat niemand mit dieser Muttersprache gelesen.
