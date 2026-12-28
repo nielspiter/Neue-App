@@ -171,7 +171,9 @@
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
 "home.rescued.one" = "One conversation recovered";
 "home.rescued" = "%d conversations recovered";
-"home.rescued.body" = "The recording didn’t end normally. Up to 10 seconds may be missing at the end.";
+"home.rescued.body" = "It didn’t end normally. Up to 10 seconds may be missing at the end.";
+"home.waiting.title" = "Audio not playable yet";
+"home.waiting.body" = "It is safe. Free up some space and try again.";
 "alerts.ask.title" = "Tell you if a recording stops?";
 "alerts.ask.body" = "A phone call pauses the recording. It usually continues by itself afterwards. If not, Fonotinta sends you a notification.";
 "alerts.ask.go" = "Allow notification";
@@ -211,7 +213,7 @@
 "rescue.waiting.title" = "Audio is safe, but not playable yet";
 "rescue.waiting.body" = "The recording is stored on the iPhone in short pieces that couldn’t be joined yet, usually because storage is full. Please free up space and try again. Nothing is deleted.";
 "rescue.lost.title" = "A very short recording is missing";
-"rescue.lost.body" = "Fonotinta was closed shortly after recording began. Nothing readable had been saved yet.";
+"rescue.lost.body" = "It ended right after the start, before anything was saved.";
 "player.waiting" = "The audio is safe but hasn’t been joined yet.";
 "gap.title.audio" = "%@ not recorded";
 "gap.title.text" = "%@ of text missing here";
@@ -280,6 +282,8 @@
 "pack.title" = "More accurate text for long conversations";
 "pack.body" = "Apple offers a language pack for this language, made for long conversations. Only the pack is downloaded. Your audio stays on your iPhone.";
 "pack.done" = "The language pack is ready. It is used from your next recording.";
+"home.pack.title" = "More accurate transcript";
+"home.pack.body" = "Download the language pack once. Your audio stays on your iPhone.";
 "summary.outdated" = "The text has been changed since. This summary is based on the earlier version.";
 "transcript.paragraph.delete" = "Delete paragraph";
 "transcript.paragraph.title" = "Delete this paragraph?";
@@ -297,9 +301,11 @@
 "q.ask.two" = "Your iPhone will ask you twice";
 "q.ask.one" = "Your iPhone will ask you";
 "q.ask.mic" = "Microphone";
-"q.ask.mic.body" = "Records the conversation. The audio stays on this iPhone.";
+"q.ask.mic.body" = "Records the conversation.";
 "q.ask.speech" = "Speech recognition";
-"q.ask.speech.body" = "Turns audio into text. Apple’s question says that speech data may be sent to Apple. Fonotinta only uses recognition on the device and sends nothing.";
+"q.ask.speech.body" = "Turns it into text, only on this iPhone.";
+"q.ask.nothing" = "Fonotinta sends nothing";
+"q.ask.nothing.body" = "Apple’s question mentions sending because it reads the same in every app.";
 "rec.halt.mic.title" = "The microphone is in use";
 "rec.halt.mic.body" = "For example by a call. Recording then continues by itself.";
 "rec.halt.mic.retry" = "Tap to keep recording.";

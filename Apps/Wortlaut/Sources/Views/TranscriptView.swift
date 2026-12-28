@@ -107,6 +107,10 @@ struct TranscriptView: View {
                 let shot = UserDefaults.standard.double(forKey: "shotTime")
                 if let target = startAt ?? (shot > 0 ? shot : nil) {
                     player.seek(to: target)
+                    // Sofort der richtige Absatz groß: Bis der Text hingerollt ist, stünde sonst der erste Satz neben einer ganz
+                    // anderen Zeit. Gerollt wird gleich und, wenn die Maße feststehen, noch einmal genau.
+                    focusID = Self.paragraph(at: target, in: segments)?.id
+                    DispatchQueue.main.async { jump(to: target, proxy) }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { jump(to: target, proxy) }
                 }
             }

@@ -346,7 +346,6 @@ struct PlusView: View {
                     checks(.body, spacing: spacing, isShort: hasSample)
                     checks(.callout, spacing: spacing, isShort: hasSample)
                     checks(.subheadline, spacing: spacing, isShort: hasSample)
-                    checks(.footnote, spacing: spacing, isShort: hasSample)
                 }
                 // Ohne feste Höhe schrumpft nur die zweizeilige erste Zeile.
                 .fixedSize(horizontal: false, vertical: true)
@@ -372,8 +371,9 @@ struct PlusView: View {
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).frame(width: 18).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text(lines[0]).font(font).foregroundStyle(P.ink).lineLimit(1).minimumScaleFactor(0.8)
-                if lines.count > 1, !isShort { Text(lines[1]).font(.footnote).foregroundStyle(P.muted).lineLimit(1).minimumScaleFactor(0.8) }
+                // Nie unter 13 Punkt: Passt es auch in der kleinsten Stufe nicht in eine Zeile, werden es zwei.
+                Text(lines[0]).font(font).foregroundStyle(P.ink).lineLimit(2)
+                if lines.count > 1, !isShort { Text(lines[1]).font(.footnote).foregroundStyle(P.muted).lineLimit(2) }
             }
         }
         .foregroundStyle(P.ink)
@@ -518,8 +518,8 @@ struct PlusView: View {
     private var buyBar: some View {
         VStack(spacing: 0) {
             if !scrollsAll {
-                chargeLine.padding(.bottom, 12)
-                planList.padding(.bottom, 12)
+                chargeLine.padding(.bottom, 20)
+                planList.padding(.bottom, 20)
             }
             Button { Task { await buy() } } label: {
                 if isBuying {
@@ -534,9 +534,9 @@ struct PlusView: View {
             if scrollsAll {
                 dueLine.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 10)
             } else {
-                dueLine.padding(.top, 7)
-                finePrint.padding(.top, 1)
-                links
+                dueLine.padding(.top, 12)
+                finePrint.padding(.top, 2)
+                links.padding(.top, 2)
             }
         }
         .padding(.horizontal, AppRecipe.margin)
@@ -554,7 +554,7 @@ struct PlusView: View {
         if let selected {
             let text = scrollsAll ? PlusPlan.dueShort(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
                 : PlusPlan.dueBelowLine(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
-            Text(text).font(scrollsAll ? .subheadline.weight(.medium) : .body.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
+            Text(text).font(.subheadline.weight(scrollsAll ? .medium : .semibold)).monospacedDigit().foregroundStyle(P.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
@@ -571,7 +571,7 @@ struct PlusView: View {
             if typeSize.isAccessibilitySize {
                 FitText(text: text, style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
             } else {
-                Text(text).font(.callout).foregroundStyle(P.muted)
+                Text(text).font(scrollsAll ? .callout : .footnote).foregroundStyle(P.muted)
                     .multilineTextAlignment(scrollsAll ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: scrollsAll ? .leading : .center)
@@ -595,7 +595,14 @@ struct PlusView: View {
             // Volle Tippfläche oberhalb des Home-Strichs: Die Leiste endet am sicheren Bereich.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) { linkButtons }
-                HStack(spacing: 8) { linkButtons }.minimumScaleFactor(0.75)
+                // Zu lang für eine Zeile: zwei Zeilen statt kleinerer Schrift.
+                VStack(spacing: 0) {
+                    link(T("plus.restore")) { Task { await restore() } }
+                    HStack(spacing: 24) {
+                        link(T("plus.terms")) { openURL(core.config.legal.terms) }
+                        link(T("plus.privacy")) { openURL(core.config.legal.privacy) }
+                    }
+                }
             }
             .font(.footnote.weight(.medium))
             .foregroundStyle(P.muted)

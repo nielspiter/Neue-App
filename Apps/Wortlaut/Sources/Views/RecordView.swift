@@ -87,8 +87,10 @@ struct RecordView: View {
                 HeadIcon(symbol: "ellipsis")
             }
             .accessibilityLabel(T("common.more"))
-            .opacity(isEnding ? 0.4 : 1)
-            .disabled(isEnding)
+            // Ohne Aufnahme gibt es nichts zu verwerfen.
+            .opacity(isFailed ? 0 : isEnding ? 0.4 : 1)
+            .disabled(isEnding || isFailed)
+            .accessibilityHidden(isFailed)
         }
         .frame(minHeight: 44)
     }
@@ -256,10 +258,8 @@ struct RecordView: View {
         if let notice {
             VStack(alignment: .leading, spacing: 14) {
                 Text(notice).noticeStyle(P.ink)
-                if recorder.phase == .failed(.microphone) || recorder.transcription == .notAllowed {
-                    Button(T("rec.openSettings")) {
-                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                    }
+                if !isFailed, recorder.transcription == .notAllowed {
+                    Button(T("rec.openSettings"), action: openSettings)
                     .buttonStyle(.plain)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(P.ink).underline()
@@ -268,6 +268,10 @@ struct RecordView: View {
                 }
             }
         }
+    }
+
+    private func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
     }
 
     // MARK: Unterbrochen und nicht möglich
@@ -313,17 +317,40 @@ struct RecordView: View {
         }
         .disabled(isEnding)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.top, typeSize.isAccessibilitySize ? 16 : 0)
         .padding(.bottom, ScreenEdge.gap(46))
+        // Bei großer Schrift blättert der Text darunter weg; die Linie trennt ihn vom Knopf.
+        .background { P.paper.padding(.horizontal, -AppRecipe.margin) }
+        .overlay(alignment: .top) {
+            if typeSize.isAccessibilitySize { Rectangle().fill(P.line).frame(height: 1).padding(.horizontal, -AppRecipe.margin) }
+        }
     }
 
-    /// Es wird gar nicht aufgenommen: der Grund und ein Knopf zum Schließen.
+    /// Es wird gar nicht aufgenommen: der Grund, und als großer Knopf das, was hilft. Fehlt das Mikrofon, führt er in die Einstellungen.
     @ViewBuilder private var failure: some View {
         ScrollView { noticeText.padding(.top, 34) }.scrollBounceBehavior(.basedOnSize)
-        Button(T("rec.close")) { onFinish(nil) }
-            .buttonStyle(PillButtonStyle(isOutline: true))
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.top, 8)
-            .padding(.bottom, ScreenEdge.gap(46))
+        VStack(spacing: 6) {
+            if recorder.phase == .failed(.microphone) {
+                Button(T("rec.openSettings"), action: openSettings)
+                    .buttonStyle(PillButtonStyle())
+                    .accessibilityIdentifier("rec.openSettings")
+                Button { onFinish(nil) } label: {
+                    Text(T("rec.close"))
+                        .typo(17, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("rec.close")
+            } else {
+                Button(T("rec.close")) { onFinish(nil) }
+                    .buttonStyle(PillButtonStyle(isOutline: true))
+                    .accessibilityIdentifier("rec.close")
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.top, 8)
+        .padding(.bottom, ScreenEdge.gap(recorder.phase == .failed(.microphone) ? 38 : 46))
     }
 
     /// Warum es gerade nicht wie erwartet läuft; hat Vorrang vor dem Mitlauftext.

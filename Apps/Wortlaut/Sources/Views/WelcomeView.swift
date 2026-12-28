@@ -126,7 +126,7 @@ struct WelcomeView: View {
     private var questions: some View {
         VStack(alignment: .leading, spacing: 34) {
             PageTitle(text: T("q.ask.two")).padding(.top, 8)
-            QuestionsOnThread(questions: .both)
+            QuestionsList(questions: .both)
         }
     }
 

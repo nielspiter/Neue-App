@@ -171,7 +171,9 @@
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
 "home.rescued.one" = "Eén gesprek gered";
 "home.rescued" = "%d gesprekken gered";
-"home.rescued.body" = "De opname is niet normaal beëindigd. Aan het eind kunnen tot 10 seconden ontbreken.";
+"home.rescued.body" = "Niet normaal beëindigd. Aan het eind kunnen tot 10 seconden ontbreken.";
+"home.waiting.title" = "Geluid nog niet afspeelbaar";
+"home.waiting.body" = "Het is bewaard. Maak ruimte vrij en probeer het opnieuw.";
 "alerts.ask.title" = "Laten weten als de opname stopt?";
 "alerts.ask.body" = "Een telefoongesprek onderbreekt de opname. Meestal gaat die daarna vanzelf verder. Zo niet, dan stuurt Fonotinta u een melding.";
 "alerts.ask.go" = "Melding toestaan";
@@ -211,7 +213,7 @@
 "rescue.waiting.title" = "Het geluid is bewaard, maar nog niet afspeelbaar";
 "rescue.waiting.body" = "De opname staat in korte stukken op de iPhone die nog niet konden worden samengevoegd, meestal omdat de opslag vol is. Maak ruimte vrij en probeer het opnieuw. Er wordt niets verwijderd.";
 "rescue.lost.title" = "Een heel korte opname ontbreekt";
-"rescue.lost.body" = "Fonotinta werd kort na het begin van de opname gesloten. Er was nog niets leesbaars bewaard.";
+"rescue.lost.body" = "Hij stopte vlak na de start, er was nog niets bewaard.";
 "player.waiting" = "Het geluid is bewaard, maar nog niet samengevoegd.";
 "gap.title.audio" = "%@ niet opgenomen";
 "gap.title.text" = "Hier ontbreekt %@ tekst";
@@ -280,6 +282,8 @@
 "pack.title" = "Lange gesprekken nauwkeuriger uitschrijven";
 "pack.body" = "Voor deze taal heeft Apple een taalpakket dat voor lange gesprekken is gemaakt. Alleen het pakket wordt geladen. Uw geluid blijft op de iPhone.";
 "pack.done" = "Het taalpakket is geladen. Het geldt vanaf de volgende opname.";
+"home.pack.title" = "Nauwkeurigere tekst";
+"home.pack.body" = "Laad het taalpakket één keer. Uw geluid blijft op de iPhone.";
 "summary.outdated" = "De tekst is daarna gewijzigd. Deze samenvatting hoort bij de oude versie.";
 "transcript.paragraph.delete" = "Alinea verwijderen";
 "transcript.paragraph.title" = "Deze alinea verwijderen?";
@@ -297,9 +301,11 @@
 "q.ask.two" = "Uw iPhone vraagt zo twee keer iets";
 "q.ask.one" = "Uw iPhone vraagt zo iets";
 "q.ask.mic" = "Microfoon";
-"q.ask.mic.body" = "Neemt het gesprek op. Het geluid blijft op deze iPhone.";
+"q.ask.mic.body" = "Neemt het gesprek op.";
 "q.ask.speech" = "Spraakherkenning";
-"q.ask.speech.body" = "Maakt van geluid tekst. In de vraag van Apple staat dat spraakgegevens naar Apple kunnen gaan. Fonotinta gebruikt alleen de herkenning op het apparaat en verstuurt niets.";
+"q.ask.speech.body" = "Maakt er tekst van, alleen op deze iPhone.";
+"q.ask.nothing" = "Fonotinta verstuurt niets";
+"q.ask.nothing.body" = "Apples vraag noemt versturen, omdat die in alle apps gelijk is.";
 "rec.halt.mic.title" = "De microfoon is bezet";
 "rec.halt.mic.body" = "Bijvoorbeeld door een telefoongesprek. Daarna gaat de opname vanzelf verder.";
 "rec.halt.mic.retry" = "Tik om verder op te nemen.";

@@ -171,7 +171,9 @@
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
 "home.rescued.one" = "Una conversación recuperada";
 "home.rescued" = "%d conversaciones recuperadas";
-"home.rescued.body" = "La grabación no terminó con normalidad. Pueden faltar hasta 10 segundos al final.";
+"home.rescued.body" = "No terminó con normalidad. Pueden faltar hasta 10 segundos al final.";
+"home.waiting.title" = "Audio aún no disponible";
+"home.waiting.body" = "Está a salvo. Libere espacio e inténtelo de nuevo.";
 "alerts.ask.title" = "¿Avisarle si la grabación se detiene?";
 "alerts.ask.body" = "Una llamada pausa la grabación. Normalmente continúa sola después. Si no, Fonotinta le envía una notificación.";
 "alerts.ask.go" = "Permitir notificación";
@@ -211,7 +213,7 @@
 "rescue.waiting.title" = "El audio está a salvo, pero aún no se puede reproducir";
 "rescue.waiting.body" = "La grabación está en el iPhone en fragmentos cortos que aún no se han podido unir, casi siempre porque la memoria está llena. Libere espacio e inténtelo de nuevo. No se borra nada.";
 "rescue.lost.title" = "Falta una grabación muy corta";
-"rescue.lost.body" = "Fonotinta se cerró poco después de empezar a grabar. Todavía no se había guardado nada legible.";
+"rescue.lost.body" = "Terminó justo después de empezar, aún no había nada guardado.";
 "player.waiting" = "El audio está a salvo, pero aún sin unir.";
 "gap.title.audio" = "%@ sin grabar";
 "gap.title.text" = "Aquí faltan %@ de texto";
@@ -280,6 +282,8 @@
 "pack.title" = "Transcribir mejor las conversaciones largas";
 "pack.body" = "Apple ofrece para este idioma un paquete pensado para conversaciones largas. Solo se descarga el paquete. Su audio se queda en el iPhone.";
 "pack.done" = "El paquete está listo. Se usará desde la próxima grabación.";
+"home.pack.title" = "Transcripción más precisa";
+"home.pack.body" = "Descargue el paquete una vez. Su audio se queda en el iPhone.";
 "summary.outdated" = "El texto ha cambiado después. Este resumen corresponde a la versión anterior.";
 "transcript.paragraph.delete" = "Eliminar párrafo";
 "transcript.paragraph.title" = "¿Eliminar este párrafo?";
@@ -297,9 +301,11 @@
 "q.ask.two" = "Su iPhone le preguntará dos veces";
 "q.ask.one" = "Su iPhone le preguntará";
 "q.ask.mic" = "Micrófono";
-"q.ask.mic.body" = "Graba la conversación. El audio permanece en este iPhone.";
+"q.ask.mic.body" = "Graba la conversación.";
 "q.ask.speech" = "Reconocimiento de voz";
-"q.ask.speech.body" = "Convierte el audio en texto. La pregunta de Apple dice que se pueden enviar datos de voz a Apple. Fonotinta solo usa el reconocimiento en el dispositivo y no envía nada.";
+"q.ask.speech.body" = "La convierte en texto, solo en este iPhone.";
+"q.ask.nothing" = "Fonotinta no envía nada";
+"q.ask.nothing.body" = "La pregunta de Apple habla de enviar porque es igual en todas las apps.";
 "rec.halt.mic.title" = "El micrófono está ocupado";
 "rec.halt.mic.body" = "Por ejemplo, por una llamada. Después la grabación continúa sola.";
 "rec.halt.mic.retry" = "Toque para seguir grabando.";

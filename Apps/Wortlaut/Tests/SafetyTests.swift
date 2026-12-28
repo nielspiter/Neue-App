@@ -494,6 +494,33 @@ final class LanguageAndPlusTests: XCTestCase {
         }
     }
 
+    /// Hinweise über der Liste: eine Zeile Titel, höchstens zwei Zeilen Text (bei normaler Schrift passen gut 45 Zeichen in eine Zeile).
+    func testNotesAboveTheListStayShort() {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            for title in [T("home.waiting.title"), T("home.pack.title"), T("home.rescued.one")] {
+                XCTAssertLessThanOrEqual(title.count, 32, "\(code): \(title)")
+                XCTAssertFalse(title.contains("home."), "\(code): \(title)")
+            }
+            for body in [T("home.waiting.body"), T("home.pack.body"), T("home.rescued.body"), T("rescue.lost.body")] {
+                XCTAssertLessThanOrEqual(body.count, 84, "\(code): \(body)")
+                XCTAssertFalse(body.contains("home.") || body.contains("rescue."), "\(code): \(body)")
+            }
+        }
+    }
+
+    /// Vor Apples Fragen: je ein kurzer Satz, und dass nichts gesendet wird, steht als eigene Aussage da.
+    func testQuestionsAreShortAndSayNothingIsSent() {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            XCTAssertTrue(T("q.ask.nothing").contains("Fonotinta"), code)
+            for text in [T("q.ask.mic.body"), T("q.ask.speech.body"), T("q.ask.nothing.body")] {
+                XCTAssertLessThanOrEqual(text.count, 84, "\(code): \(text)")
+                XCTAssertFalse(text.contains("q.ask"), "\(code): \(text)")
+            }
+        }
+    }
+
     /// Die nächste Abbuchung ist ein Monat oder ein Jahr nach heute.
     func testNextChargeDay() throws {
         var calendar = Calendar(identifier: .gregorian)

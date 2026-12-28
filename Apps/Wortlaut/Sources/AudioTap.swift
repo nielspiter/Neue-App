@@ -248,7 +248,12 @@ final class MicrophoneInput: AudioInput {
         return engine.inputNode.outputFormat(forBus: 0) == format
     }
 
-    func requestPermission() async -> Bool { await AVAudioApplication.requestRecordPermission() }
+    func requestPermission() async -> Bool {
+        #if DEBUG
+        if PhotoMode.isOn { return false }
+        #endif
+        return await AVAudioApplication.requestRecordPermission()
+    }
 
     func activate() throws {
         let session = AVAudioSession.sharedInstance()

@@ -122,13 +122,14 @@ struct ConversationsView: View {
     }
 
     private var rescuedNote: some View {
-        HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 if rescued.rescued > 0 {
                     note(rescued.rescued == 1 ? T("home.rescued.one") : T("home.rescued", rescued.rescued), T("home.rescued.body"))
                 }
                 if rescued.waiting > 0 {
-                    note(T("rescue.waiting.title"), T("rescue.waiting.body"))
+                    // Ausführlich steht es im Gespräch selbst.
+                    note(T("home.waiting.title"), T("home.waiting.body"))
                     Button(T("common.retry"), action: onRetryRescue)
                         .buttonStyle(.plain)
                         .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink).underline()
@@ -137,9 +138,9 @@ struct ConversationsView: View {
                 if rescued.lost > 0 { note(T("rescue.lost.title"), T("rescue.lost.body")) }
             }
             .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            closeButton(onDismissRescued)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) { closeButton(onDismissRescued) }
         .paperCard()
     }
 
@@ -163,19 +164,17 @@ struct ConversationsView: View {
     }
 
     private var packNote: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                if pack.state == .ready {
-                    Text(T("pack.done")).font(.body).foregroundStyle(P.ink)
-                } else {
-                    note(T("pack.title"), T("pack.body"))
-                    SpeechPackButton(pack: pack)
-                }
+        VStack(alignment: .leading, spacing: 2) {
+            if pack.state == .ready {
+                Text(T("pack.done")).font(.body).foregroundStyle(P.ink).padding(.trailing, Self.closeRoom)
+            } else {
+                note(T("home.pack.title"), T("home.pack.body"))
+                SpeechPackButton(pack: pack)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            closeButton { isPackOfferClosed = true }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) { closeButton { isPackOfferClosed = true } }
         .paperCard()
     }
 
@@ -190,9 +189,12 @@ struct ConversationsView: View {
         await pack.check(recognitionLanguage)
     }
 
+    /// So viel Platz lässt die Titelzeile dem Kreuz; der Text darunter nutzt die ganze Breite.
+    private static let closeRoom: CGFloat = 32
+
     private func note(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.headline).foregroundStyle(P.ink)
+            Text(title).font(.headline).foregroundStyle(P.ink).padding(.trailing, Self.closeRoom)
             Text(detail).font(.subheadline).foregroundStyle(P.muted)
         }
     }

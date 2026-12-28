@@ -171,7 +171,9 @@
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
 "home.rescued.one" = "Odzyskano rozmowę";
 "home.rescued" = "Odzyskane rozmowy: %d";
-"home.rescued.body" = "Nagranie nie zakończyło się prawidłowo. Na końcu może brakować do 10 sekund.";
+"home.rescued.body" = "Nie zakończyło się prawidłowo. Na końcu może brakować do 10 sekund.";
+"home.waiting.title" = "Dźwięk jeszcze niedostępny";
+"home.waiting.body" = "Jest bezpieczny. Zwolnij miejsce i spróbuj ponownie.";
 "alerts.ask.title" = "Powiadomić, gdy nagrywanie się zatrzyma?";
 "alerts.ask.body" = "Połączenie telefoniczne wstrzymuje nagrywanie. Zwykle potem samo się wznawia. Jeśli nie, Fonotinta wyśle powiadomienie.";
 "alerts.ask.go" = "Zezwól na powiadomienie";
@@ -211,7 +213,7 @@
 "rescue.waiting.title" = "Dźwięk jest bezpieczny, ale nie można go jeszcze odtworzyć";
 "rescue.waiting.body" = "Nagranie jest na iPhonie w krótkich częściach, których nie udało się jeszcze połączyć, zwykle dlatego, że pamięć jest pełna. Zwolnij miejsce i spróbuj ponownie. Nic nie zostanie usunięte.";
 "rescue.lost.title" = "Brakuje bardzo krótkiego nagrania";
-"rescue.lost.body" = "Aplikacja zamknęła się tuż po rozpoczęciu nagrywania. Nic czytelnego nie było jeszcze zapisane.";
+"rescue.lost.body" = "Skończyło się tuż po starcie, nic nie było jeszcze zapisane.";
 "player.waiting" = "Dźwięk jest bezpieczny, ale jeszcze niepołączony.";
 "gap.title.audio" = "Nienagrane: %@";
 "gap.title.text" = "Tu brakuje tekstu: %@";
@@ -280,6 +282,8 @@
 "pack.title" = "Dokładniejszy zapis długich rozmów";
 "pack.body" = "Dla tego języka Apple ma pakiet przygotowany do długich rozmów. Pobierany jest tylko pakiet. Dźwięk zostaje na iPhonie.";
 "pack.done" = "Pakiet jest gotowy. Zadziała od następnego nagrania.";
+"home.pack.title" = "Dokładniejszy zapis";
+"home.pack.body" = "Pobierz pakiet raz. Dźwięk zostaje na iPhonie.";
 "summary.outdated" = "Tekst został później zmieniony. To podsumowanie dotyczy wcześniejszej wersji.";
 "transcript.paragraph.delete" = "Usuń akapit";
 "transcript.paragraph.title" = "Usunąć ten akapit?";
@@ -297,9 +301,11 @@
 "q.ask.two" = "iPhone zapyta zaraz dwa razy";
 "q.ask.one" = "iPhone zaraz zapyta";
 "q.ask.mic" = "Mikrofon";
-"q.ask.mic.body" = "Nagrywa rozmowę. Dźwięk zostaje na tym iPhonie.";
+"q.ask.mic.body" = "Nagrywa rozmowę.";
 "q.ask.speech" = "Rozpoznawanie mowy";
-"q.ask.speech.body" = "Zamienia dźwięk w tekst. W pytaniu Apple jest mowa o tym, że dane głosowe mogą trafić do Apple. Fonotinta korzysta tylko z rozpoznawania na urządzeniu i niczego nie wysyła.";
+"q.ask.speech.body" = "Zamienia ją w tekst, tylko na tym iPhonie.";
+"q.ask.nothing" = "Fonotinta niczego nie wysyła";
+"q.ask.nothing.body" = "Pytanie Apple mówi o wysyłaniu, bo jest takie samo w każdej aplikacji.";
 "rec.halt.mic.title" = "Mikrofon jest zajęty";
 "rec.halt.mic.body" = "Na przykład przez połączenie. Potem nagrywanie ruszy samo.";
 "rec.halt.mic.retry" = "Stuknij, aby nagrywać dalej.";

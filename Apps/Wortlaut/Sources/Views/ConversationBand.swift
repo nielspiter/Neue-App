@@ -590,15 +590,14 @@ struct ConversationRow: View {
             if typeSize.isAccessibilitySize {
                 ConversationHeading(conversation: conversation, now: now).padding(.top, 20).padding(.bottom, 26)
             } else {
-                ConversationHeading(conversation: conversation, now: now).clearOfBar().padding(.top, 11)
-                SentenceLine(conversation: conversation, showsVoice: false).clearOfBar().padding(.top, 3)
+                ConversationHeading(conversation: conversation, now: now).padding(.top, 11)
+                SentenceLine(conversation: conversation, showsVoice: false).padding(.top, 3)
                 HStack(spacing: 20) {
                     // Ohne Legende nur zwei Farben: alle anderen und „Ich“.
                     ConversationBand(band: BandCache.band(for: conversation).meAndOthers, lane: ConversationBand.smallLane, showsFlags: false)
                     Text(DurationText.full(conversation.duration)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
                         .lineLimit(1).fixedSize()
                 }
-                .clearOfBar()
                 .padding(.top, 7).padding(.bottom, 13)
             }
         }

@@ -29,30 +29,27 @@ struct OpenQuestions: Equatable {
     }
 }
 
-/// Was die beiden Fragen bedeuten, am Faden der Aufnahme aufgereiht (Einstieg, Schritt 3, und wenn später eine Erlaubnis fehlt).
-/// Der Punkt ist noch grau: Aufgenommen wird erst nach dem Einverständnis.
-struct QuestionsOnThread: View {
+/// Was die beiden Fragen bedeuten (Einstieg, Schritt 3, und wenn später eine Erlaubnis fehlt): je ein Satz, darunter das Wichtigste, dass
+/// nichts gesendet wird. Apples Frage zur Spracherkennung klingt anders; deshalb steht der Grund gleich dabei.
+struct QuestionsList: View {
     let questions: OpenQuestions
     private typealias P = AppRecipe.Palette
 
-    private static let band = Band(spans: [Band.Span(start: 0, end: 5, voice: .unknown), Band.Span(start: 5, end: 13, voice: .unknown),
-                                           Band.Span(start: 14, end: 23, voice: .unknown)], marks: [], duration: 23)
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 26) {
+        VStack(alignment: .leading, spacing: 24) {
             if questions.microphone { question(T("q.ask.mic"), T("q.ask.mic.body")) }
             if questions.speech { question(T("q.ask.speech"), T("q.ask.speech.body")) }
+            Rectangle().fill(P.line).frame(height: 1)
+            question(T("q.ask.nothing"), questions.speech ? T("q.ask.nothing.body") : nil)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, RecordingTrack.height + 10)
-        .padding(.leading, ThreadPath.indent)
-        .background { RecordingTrack(band: Self.band, elapsed: 23, window: 23) }
+        .padding(.top, 6)
     }
 
-    private func question(_ title: String, _ text: String) -> some View {
+    private func question(_ title: String, _ text: String?) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).paperHeading()
-            Text(text).font(.body).foregroundStyle(P.muted)
+            if let text { Text(text).font(.body).foregroundStyle(P.ink) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
@@ -78,7 +75,7 @@ struct QuestionsPage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 34) {
                     PageTitle(text: questions == .both ? T("q.ask.two") : T("q.ask.one"))
-                    QuestionsOnThread(questions: questions)
+                    QuestionsList(questions: questions)
                 }
                 .padding(.horizontal, AppRecipe.margin)
                 .padding(.top, 8).padding(.bottom, 24)

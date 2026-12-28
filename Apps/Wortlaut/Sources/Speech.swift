@@ -50,7 +50,12 @@ final class SystemSpeech: SpeechEngine {
     private var analyzerLocale: Locale?
     private var analyzerFormat: AVAudioFormat?
 
-    func authorize() async -> Bool { await Self.requestAuthorization() == .authorized }
+    func authorize() async -> Bool {
+        #if DEBUG
+        if PhotoMode.isOn { return false }
+        #endif
+        return await Self.requestAuthorization() == .authorized
+    }
 
     nonisolated private static func requestAuthorization() async -> SFSpeechRecognizerAuthorizationStatus {
         await withCheckedContinuation { continuation in

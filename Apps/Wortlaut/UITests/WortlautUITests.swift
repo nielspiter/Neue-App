@@ -46,6 +46,12 @@ final class WortlautUITests: XCTestCase {
         XCTAssertTrue(text(containing: "Ohne Zugriff auf das Mikrofon").waitForExistence(timeout: 20))
         let button = app.buttons["rec.openSettings"]
         XCTAssertTrue(button.waitForExistence(timeout: 5))
+        // Was hilft, ist der große Knopf; „Schließen“ steht darunter, und ein Menü ohne Inhalt gibt es nicht.
+        let close = app.buttons["rec.close"]
+        XCTAssertTrue(close.exists)
+        XCTAssertGreaterThanOrEqual(button.frame.height, 55)
+        XCTAssertLessThan(button.frame.maxY, close.frame.minY + 1)
+        XCTAssertFalse(app.buttons["Mehr"].exists)
         button.tap()
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 20), "Die Einstellungen öffnen sich")
@@ -58,6 +64,60 @@ final class WortlautUITests: XCTestCase {
         XCTAssertTrue(text(containing: "Die Spracherkennung ist nicht erlaubt").waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["rec.openSettings"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["Nimmt auf"].firstMatch.exists, "Die Aufnahme läuft")
+    }
+
+    /// Der Text folgt dem Ton: Beim Öffnen an einer Stelle und nach jedem Sprung steht der gerade gesprochene Absatz oben, der Anfang nicht.
+    func testTranscriptFollowsTheSound() {
+        launch(["-seedDemo", "YES", "-openFirst", "YES", "-shotTime", "345"])
+        let first = text(containing: "Guten Morgen"), now = text(containing: "rufen Sie mich bitte gleich an")
+        XCTAssertTrue(now.waitForExistence(timeout: 20), "05:38 ist zu sehen")
+        XCTAssertTrue(waitUntil { self.isBelowTheHead(now) }, "05:38 steht oben: \(now.frame)")
+        XCTAssertFalse(first.exists && first.isHittable, "Der Anfang ist weggerollt")
+        // Zweimal 15 Sekunden weiter: 06:15 liegt im Absatz von 06:06.
+        let forward = app.buttons["15 Sekunden vor"]
+        forward.tap()
+        forward.tap()
+        let next = text(containing: "Machen Sie vorn bitte einen Termin")
+        XCTAssertTrue(waitUntil { next.exists && self.isBelowTheHead(next) }, "06:06 rückt nach: \(next.frame)")
+    }
+
+    private func isBelowTheHead(_ element: XCUIElement) -> Bool {
+        let height = app.windows.firstMatch.frame.height
+        return element.frame.minY > height * 0.15 && element.frame.minY < height * 0.45
+    }
+
+    private func waitUntil(seconds: TimeInterval = 15, _ condition: @escaping () -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end {
+            if condition() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        }
+        return condition()
+    }
+
+    /// Bildschirmfotos und nachgebautes Mikrofon stellen keine Frage des Systems; eine offene läge über allen weiteren Bildern.
+    func testPhotosNeverAskTheSystem() {
+        app.resetAuthorizationStatus(for: .microphone)
+        launch(["-seedDemo", "YES", "-shotDay", "2026-12-17", "-qaRecord", "YES", "-qaMic", "tone", "-qaStorage", "full"])
+        XCTAssertTrue(text(containing: "zu wenig Speicher frei").waitForExistence(timeout: 25), "Ohne Antwort auf eine Frage geht es weiter")
+        XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
+    }
+
+    /// Vor „Erste Aufnahme starten“ fragt die App nichts, erst danach.
+    func testFirstStartAsksOnlyAfterTheButton() {
+        app.resetAuthorizationStatus(for: .microphone)
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-shotStage", "0", "-shotQuestion", "2"]
+        app.launch()
+        let start = app.buttons["welcome.next"]
+        XCTAssertTrue(start.waitForExistence(timeout: 20))
+        XCTAssertTrue(text(containing: "Fonotinta sendet nichts").exists)
+        let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        XCTAssertFalse(alert.waitForExistence(timeout: 3), "Zu früh gefragt")
+        start.tap()
+        XCTAssertTrue(answerSystemAlert(allow: false), "Jetzt kommt die Frage nach dem Mikrofon")
+        // Die zweite Frage (Spracherkennung) kommt nur, wenn sie auf diesem Simulator noch offen ist. Erlaubt, damit
+        // `ZSpeechFileUITests` danach wirklich prüfen kann.
+        _ = answerSystemAlert(allow: true, timeout: 5)
     }
 
     func testRedoMenuOffersTheLanguage() {

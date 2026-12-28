@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Für die Modultests startet eine leere App. Die echte fragt sofort nach dem Start Apples Laden (`Purchases` im Kern), also bevor die
-/// Kauf-Prüfung ihren Test-Laden eingerichtet hat; danach lieferte der Test-Laden in demselben Programm mal Abos und mal keine.
+/// Für die Modultests startet eine leere App. Die echte fragt sofort nach dem Start Apples Laden (`Purchases` im Kern) und könnte den Tests
+/// dazwischenkommen. (Dass die Kauf-Prüfung zeitweise keine Abos bekam, lag nicht daran: Das kam auch mit der leeren App vor.)
 /// Bedientests und Nutzer bekommen immer die echte App.
 @main
 enum Launch {
@@ -85,6 +85,9 @@ struct WortlautApp: App {
                     )
                 }
             }
+            #if DEBUG
+            .onAppear { PhotoCurtain.shared.cover() }
+            #endif
             .tint(AppRecipe.Palette.ink)
             .environment(core)
             .environment(\.theme, AppRecipe.theme)

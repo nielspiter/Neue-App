@@ -171,7 +171,9 @@
 /* Verlässliche Aufnahme und Gesprächsband (22.12.2026) */
 "home.rescued.one" = "Ein Gespräch gerettet";
 "home.rescued" = "%d Gespräche gerettet";
-"home.rescued.body" = "Die Aufnahme wurde nicht normal beendet. Es können bis zu 10 Sekunden am Ende fehlen.";
+"home.rescued.body" = "Nicht normal beendet. Am Ende können bis zu 10 Sekunden fehlen.";
+"home.waiting.title" = "Ton noch nicht abspielbar";
+"home.waiting.body" = "Er ist gesichert. Schaffen Sie Platz und versuchen Sie es erneut.";
 "alerts.ask.title" = "Bescheid sagen, wenn die Aufnahme anhält?";
 "alerts.ask.body" = "Ein Anruf hält die Aufnahme an. Meist geht es danach von selbst weiter. Falls nicht, schickt Fonotinta Ihnen eine Mitteilung.";
 "alerts.ask.go" = "Mitteilung erlauben";
@@ -211,7 +213,7 @@
 "rescue.waiting.title" = "Ton ist gesichert, aber noch nicht abspielbar";
 "rescue.waiting.body" = "Die Aufnahme liegt in kurzen Stücken auf dem iPhone und ließ sich noch nicht zusammensetzen, meist weil der Speicher voll ist. Bitte schaffen Sie Platz und versuchen Sie es erneut. Gelöscht wird nichts.";
 "rescue.lost.title" = "Eine sehr kurze Aufnahme fehlt";
-"rescue.lost.body" = "Fonotinta wurde kurz nach dem Start der Aufnahme beendet. Es war noch nichts Lesbares gesichert.";
+"rescue.lost.body" = "Sie endete kurz nach dem Start, es war noch nichts gesichert.";
 "player.waiting" = "Der Ton ist gesichert, aber noch nicht zusammengesetzt.";
 "gap.title.audio" = "%@ nicht aufgenommen";
 "gap.title.text" = "Hier fehlen %@ Text";
@@ -280,6 +282,8 @@
 "pack.title" = "Lange Gespräche genauer abschreiben";
 "pack.body" = "Für diese Sprache bietet Apple ein Sprachpaket an, das für lange Gespräche gemacht ist. Geladen wird nur das Paket. Ihr Ton bleibt auf dem iPhone.";
 "pack.done" = "Das Sprachpaket ist geladen. Es gilt ab der nächsten Aufnahme.";
+"home.pack.title" = "Genauere Abschrift";
+"home.pack.body" = "Einmal das Sprachpaket laden. Ihr Ton bleibt auf dem iPhone.";
 "summary.outdated" = "Der Text wurde danach geändert. Die Zusammenfassung ist noch vom alten Stand.";
 "transcript.paragraph.delete" = "Absatz löschen";
 "transcript.paragraph.title" = "Diesen Absatz löschen?";
@@ -297,9 +301,11 @@
 "q.ask.two" = "Ihr iPhone fragt gleich zweimal";
 "q.ask.one" = "Ihr iPhone fragt gleich";
 "q.ask.mic" = "Mikrofon";
-"q.ask.mic.body" = "Nimmt das Gespräch auf. Der Ton bleibt auf diesem iPhone.";
+"q.ask.mic.body" = "Nimmt das Gespräch auf.";
 "q.ask.speech" = "Spracherkennung";
-"q.ask.speech.body" = "Macht aus Ton Text. In Apples Frage steht, dass Sprachdaten an Apple gehen können. Fonotinta nutzt nur die Erkennung auf dem Gerät und sendet nichts.";
+"q.ask.speech.body" = "Macht daraus Text, nur auf diesem iPhone.";
+"q.ask.nothing" = "Fonotinta sendet nichts";
+"q.ask.nothing.body" = "Apples Frage spricht vom Senden, weil sie in allen Apps gleich lautet.";
 "rec.halt.mic.title" = "Das Mikrofon ist belegt";
 "rec.halt.mic.body" = "Zum Beispiel durch einen Anruf. Danach geht es von selbst weiter.";
 "rec.halt.mic.retry" = "Tippen Sie, um weiter aufzunehmen.";
