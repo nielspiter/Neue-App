@@ -601,3 +601,89 @@ Geprüft: Commit `8c595814c8618fd600d3b285dd12e27d77b0dc36` gegen `0a2b514843890
 
 ## 6. Nicht prüfbar
 Wartet auf Fotos: Handbuch-Frage, Gurt-Hinweis, Checkliste zur Probefahrt. Dazu Gerät und wie zuverlässig die KI Name, Farbe und Kennung liest.
+
+---
+
+# 28.12., Funktion nach Lauf 7
+
+Geprüft: Commit `630850c68582e1b9ca86035d2752d2c70a4fdb99` gegen `8c595814c8618fd600d3b285dd12e27d77b0dc36`. Quelltext gelesen, Logik beider Stände unter Linux übersetzt und verglichen. Oberfläche nur gelesen. Kein echter KI-Aufruf.
+
+**Urteil: am Quelltext BESTANDEN.** J1 bis J3 (mittel) sind behoben, J4 und J7 auch, J5 und J6 weitgehend. Kein schwerer und kein mittlerer Mangel offen, sechs kleine (K1 bis K6). **K1 und K2 vor dem Einreichen mitnehmen.** Offen bleibt der Bau: Die Oberfläche ist noch nirgends übersetzt.
+
+## 1. J1, J4: eigene neue Namen
+Geschrieben, bevor ich die Wortlisten des Bauers gelesen habe. Acht Sprachen.
+
+**Ernstes entwarnt: 0 von 15.300.** 153 Namen (Airbag an Tür und Gurt, Rauch und Feuer, Kraftstoffleck, Bremse, Öl, Kühlmittel, Lenkung, Hochvolt, blinkender Motor) mal 20 Kennungen mal 5 Farben: nie „kein Mangel“. In Rot ohne Kennung immer Stopp oder Frage, nur Airbag „klären“ (richtig).
+
+**Harmloses zu streng, in Rot:**
+| Gruppe | Namen | Handbuch-Frage | Sofort-Stopp |
+|---|---|---|---|
+| Tür, Haube, Klappe | 49 | 5 | 0 |
+| Gurt | 25 | 2 | 0 |
+| Tank, Wischwasser | 39 | 6 | 0 |
+| **zusammen** | **113** | **13 (12 %)** | **0** |
+
+In Lauf 6 waren es 26 von 69 (38 %), damals mit anderen Namen. In Gelb bei diesen Gruppen kein Stopp und keine Frage. Anzeigen wie Blinker oder Tempomat: 13 von 40 in Rot eine Frage; sie leuchten praktisch nie rot.
+
+## 2. J2: „Blinkt sie?“
+| Fall | Ergebnis |
+|---|---|
+| Nichts angetippt | Der Satz „Blinkt sie: nicht weiterfahren“ steht **über** der Frage und im PDF. Der nötige Rat ist da. |
+| Ja | „Nicht fahren, erst in die Werkstatt“, eigener Text, bleibt nach vier weiteren Fotos (anderer Name, andere Leuchte, rot, leer) |
+| Nein | Frage weg, Urteil bleibt „Erst klären“, Satz bleibt |
+| Nein, dann neues Foto | Frage kommt wieder (richtig) |
+| Neustart | Ja und Nein bleiben gespeichert, von der Platte neu geladen |
+| Zurücknehmen | „Blinkt doch nicht“ stellt den Zustand wieder her; danach „ging aus“ möglich |
+| Rot | Handbuch-Frage; nach „weiterfahren erlaubt“ steht der Satz mit dem Blinken da |
+
+Name mit „blinkt“ oder Zündaussetzer: 16 von 18 neuen Namen Stopp. Die anderen zwei („Aussetzer Zylinder 3“, „Ontsteking hapert“) ergeben in Gelb „klären“.
+
+## 3. J3: Sätze und Knöpfe
+Belege nur als Suchauszug gelesen, nicht die ganze Seite. Keine fachliche Prüfung.
+
+| Satz | Urteil |
+|---|---|
+| Motor, Airbag, ABS/ESP, ESP aus, Bremsbelag | richtig, Knöpfe passen |
+| Reifendruck | richtig, aber unvollständig: K3 |
+| Partikelfilter, Abgas | richtig |
+| **Vorglühen** | Satz vertretbar, aber dünn: K4. Quelle gefunden: [ADAC](https://www.adac.de/verkehr/tanken-kraftstoff-antrieb/benzin-und-diesel/diesel-vorgluehen) |
+| **Fahrwerk, Luftfederung** | richtig, eher vorsichtig. Gelb heißt allgemein: bald in die Werkstatt ([mobile.de](https://www.mobile.de/magazin/artikel/warnleuchten-im-auto-bedeutung-uebersicht-38404)). Eine allgemeingültige Quelle nur für Luftfederung fand ich nicht; für Mercedes nennt [carwiki](https://carwiki.de/mercedes-airmatic-defekt/) höchstens 80 km/h. |
+| **Hochvolt** | richtig, eher vorsichtig. Gelb: Werkstatt, kein Fahrverbot; Rot: nicht weiterfahren (carwiki zu [VW](https://carwiki.de/vw-hybridsystem-gestoert/) und [Mercedes](https://carwiki.de/mercedes-hochvoltsystem-pruefen-lassen/), kein Hersteller) |
+| Licht | richtig bei Birne und Scheinwerfer, falsch bei Assistent und Leuchtweite: K2 |
+| Laden | richtig, wenn die Batterie leer ist: K1 |
+
+Der allgemeine Satz steht noch bei 4 Leuchten der Tabelle: Anhängerkupplung, Wegfahrsperre, Abstandswarnung, Notbremsassistent. Das ist in Ordnung.
+
+## 4. J5, J6, J7
+- **J5 weitgehend:** 12 von 16 neuen Lade-Namen in Gelb ohne Stopp, 9 davon mit dem Satz zum Laden. Rest: K5.
+- **J6 reicht:** Der Mac-Test prüft alle Gefahren-Namen und Kennungen in Rot und ohne Farbe. `testExaminersDangersAreNeverHarmless` prüft 100 Namen in allen fünf Farben, aber ohne Kennung. Nicht auf dem Mac: Gelb mal Kennung. Heute mildert dort nichts (unter Linux gerechnet), deshalb kein Mangel. **Der volle Linux-Test läuft in keinem GitHub-Lauf**, nur wenn ihn jemand von Hand startet.
+- **J7 behoben**, auch mit neuen Namen. Einzahl „Sedile riscaldato“ und „Podgrzewanie fotela“ fehlen (K6).
+
+## 5. Alt gegen neu (Fund 40)
+792 Namen mal 20 Kennungen mal 5 Farben = 79.200 Fälle in beiden Ständen gerechnet.
+- **Milder: 5.044 Fälle, 72 Namen.** Alle gehören zu Tür, Gurt, Tank und Wischwasser (J1), Komfort und Schlüsselbatterie (J7, J5) oder leeres E-Auto in Gelb (J5). Jede Stelle ist begründet, kein Gefahren-Name dabei.
+- **Strenger: 4.305 Fälle, 62 Namen:** blinkende Motorleuchte, Airbag, Rauch und Hochvolt neben Tür. Richtig. Fünf harmlose Namen wurden dabei strenger („Auto mit offenen Türen“, „Gurtwarner Beifahrer“ …), siehe K6.
+- Eine gezielte Probe außerhalb der Liste fand eine unbegründete Milderung: K1.
+- **Tabelle:** 238 gleich, 31 strenger, 0 milder. Unverändert.
+
+**Nutzen (Fund 27), 20 normale Leuchten in Gelb:** Motor, Airbag, ABS, ESP aus, Reifendruck, Bremsbelag, Partikelfilter, Vorglühen, Lenkung, Getriebe, AdBlue, Service, Ölstand, Tank, Wischwasser, Gurt, Tür, Abblendlicht defekt, Schlüsselbatterie, Wegfahrsperre. **19 bekommen einen eigenen Satz mit nächstem Schritt**, nur Wegfahrsperre den allgemeinen. Fund 27 ist hier erledigt.
+
+## 6. Kleine Mängel
+- **K1: „Nicht laden“ wird zu „laden“.** „Hochvoltbatterie nicht laden“, „Akku nicht laden“, „Do not recharge battery“, gelb: „Elektroauto: laden, dann muss sie ausgehen.“ Das Gegenteil der Meldung. Ursache: „nicht“ und „not“ sind Füllwörter. Selten, deshalb klein. Lösung: Verneinung schließt `isCharge` aus. Test: diese drei Namen, gelb, nicht `lamp.charge.hint`.
+- **K2: Falscher Satz zum Licht.** „Fernlichtassistent Störung“, „Scheinwerfer Leuchtweite“, „Kurvenlicht defekt“ und „Vorglühlampe“ bekommen „Lampe ersetzen lassen. Eine Birne kostet wenig“. Es sind Kamera, Verstellung und Vorglühen. Lösung: Assistent, Leuchtweite, Kurvenlicht und Vorglühen aus der Lichtgruppe nehmen. Test: vier Namen, nicht `lamp.bulb.hint`.
+- **K3: Reifen platt.** „Reifenpanne“ und „Flat tyre“ in Gelb: „Reifendruck prüfen und Anzeige zurücksetzen“. Laut [ADAC](https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/reifen/sicherheit/reifendruck-kontrollsystem/) zuerst den Reifen ansehen, platt nicht weiterfahren. Lösung: „Ist ein Reifen platt: nicht fahren.“ voranstellen. Test: Satz enthält es in acht Sprachen.
+- **K4: Vorglühen blinkt.** Laut ADAC heißt Blinken: Defekt. Andere Ratgeber nennen meist die Motorsteuerung und raten, den Fehlerspeicher auszulesen. Die App sagt nur „kann teuer werden“. Lösung: eigener Satz „Geht sie nicht aus oder blinkt sie: Fehlerspeicher auslesen lassen.“
+- **K5: Leeres E-Auto bleibt teils Stopp.** „HV battery low“, „Charge battery soon“, „Batteria di trazione scarica“, „Niski poziom baterii trakcyjnej“, gelb: „Rote Warnleuchte … nicht weiterfahren“. Zu streng, nicht gefährlich. Lösung: `hv`, „high voltage“, „scarica“, „baterii“, „Ladezustand“ ergänzen. Nebenbei: Der Stopp-Text sagt „Rote Warnleuchte“ auch bei Gelb; das war schon vorher so.
+- **K6: Fehlende Wörter** aus der Messung: „Auto mit offenen Türen“, „Türwarnleuchte“, „Frunk“, „Porta-malas“, „Gurtwarner“, „Rücksitzgurt“, „Restreichweite“, „Diesel“, „Gas low“, „Faire le plein“, „Fare rifornimento“. In Rot Handbuch-Frage. „Rauch“ und Ähnliches bleiben ausgeschlossen.
+
+## 7. Tests, Funktionen, Typfehler, Prüfläufe
+- **Tests:** 107 alte und 69 aus den Prüfläufen (vorher 60). Kein Test entfernt; `testKindNeverSoftens…` geteilt (siehe J6). „Schildkröte“ erwartet jetzt den Satz zum Laden: vertretbar, meist ist die Batterie leer.
+- **Verlorene Funktionen:** keine gefunden.
+- **Proxy:** 17 von 17 App-Tests selbst ausgeführt, Fassung 9. `check_strings.py`: Übersetzungen OK.
+- **Typfehler:** Alle geänderten Zeilen der drei Ansichten gelesen: nichts gefunden. `LampAnswer` übernimmt den alten Knopf unverändert. Muster `a < b, c > (…)` nicht vorhanden. Neue Tests mit `GarageStore` tragen `@MainActor`. `nonisolated(unsafe)` am Zwischenspeicher ist zulässig, `NSCache` darf von mehreren Stellen benutzt werden. Die Modell-Dateien übersetzen unter Linux. Das ersetzt keinen Bau.
+- App-Stand im Prüfzweig (`008eaaf1fd8266ac1e8c427848e9b6cc5ff6f93b`) gleich dem geprüften.
+- **Offen, 28.12. 11:12 UTC:** Lauf 52280686383: „Übersetzungen und Proxy“ grün, „App bauen (Autolupe)“ eingereiht. Lauf 52268690462 (Stand Lauf 6) ebenso. Die App-Tests sind unbelegt.
+- **Vor dem Hochladen Pflicht:** Fassung 9 auf den Sammelzweig bringen und veröffentlichen.
+
+## 8. Nicht prüfbar
+Wartet auf Fotos: „Blinkt sie?“ mit zwei Antworten, neue Sätze an der Leuchte. Dazu Gerät und wie zuverlässig die KI Name, Farbe und Kennung liest.
