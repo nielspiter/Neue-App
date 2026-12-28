@@ -6079,3 +6079,9 @@
 "gp412.own.keep" = "Keep my target";
 "gp412.own.take" = "Use the suggestion";
 "gp412.unchanged" = "Your details are unchanged. Your plan stays as it is.";
+
+/* N12, 28.12.: verschobene selbst gesetzte Kohlenhydrate */
+"gp413.carbs.change" = "This changes your carbs from %1$@ to %2$@.";
+"gp413.carbs.change.calm" = "This changes the carbs you set yourself.";
+"gp413.carbs.moved" = "To keep the numbers adding up, the carbs you set yourself are now %2$@ instead of %1$@.";
+"gp413.carbs.moved.calm" = "To keep the numbers adding up, the carbs you set yourself have changed.";

@@ -6080,3 +6080,9 @@
 "gp412.own.keep" = "Mijn doel houden";
 "gp412.own.take" = "Voorstel overnemen";
 "gp412.unchanged" = "Je gegevens zijn niet veranderd. Je plan blijft zoals het is.";
+
+/* N12, 28.12.: verschobene selbst gesetzte Kohlenhydrate */
+"gp413.carbs.change" = "Je koolhydraten veranderen daarbij van %1$@ naar %2$@.";
+"gp413.carbs.change.calm" = "Je zelf ingestelde koolhydraten veranderen daarbij.";
+"gp413.carbs.moved" = "Om de berekening te laten kloppen, staan je zelf ingestelde koolhydraten nu op %2$@ in plaats van %1$@.";
+"gp413.carbs.moved.calm" = "Om de berekening te laten kloppen, zijn je zelf ingestelde koolhydraten veranderd.";

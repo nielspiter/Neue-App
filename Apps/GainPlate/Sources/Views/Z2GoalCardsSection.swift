@@ -8,6 +8,8 @@ struct Z2GoalCardsSection: View {
     @Environment(PlanStore.self) private var planStore
     let plan: GainPlan
     @State private var draft: NutritionGoalEdit.Values?
+    /// Kohlenhydrate selbst geändert: Das ist die Wahl und braucht keine Ansage (N12).
+    @State private var carbsTyped = false
     @State private var texts: [NutritionGoalField: String] = [:]
     @FocusState private var focus: NutritionGoalField?
 
@@ -27,6 +29,9 @@ struct Z2GoalCardsSection: View {
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 ForEach(Z2GoalCards.footerKeys, id: \.self) { Text(T($0)) }
                 if Protection.showsSafetyNote(plan: plan) { Text(T("protect.profile.footer")) }
+                if let draft, !carbsTyped {
+                    OwnCarbsLine(move: TargetPriority.carbsMove(from: plan, to: NutritionGoalEdit.apply(draft, to: plan)), plan: plan)
+                }
             }
         }
         Section {
@@ -44,6 +49,7 @@ struct Z2GoalCardsSection: View {
         // Eine geänderte Gesundheits-Angabe setzt das Eiweißziel: Ein offener Entwurf darf den alten Wert nicht zurückschreiben.
         .onChange(of: plan.proteinTarget) { _, _ in
             draft = nil
+            carbsTyped = false
             texts = [:]
         }
     }
@@ -112,14 +118,17 @@ struct Z2GoalCardsSection: View {
 
     private func change(_ field: NutritionGoalField, _ raw: Double) {
         draft = Z2GoalCards.edit(field, raw, in: shown)
+        // Kalorien oder Eiweiß danach geändert: Die Kohlenhydrate sind wieder nur Ausgleich.
+        if field != .fat { carbsTyped = field == .carbs }
     }
 
     private func save() {
         if let field = focus { commit(field) }
         focus = nil
         guard let draft, let current = planStore.plan else { return }
-        Z2GoalCards.save(draft, old: current, apply: { [planStore] in planStore.plan = $0 })
+        Z2GoalCards.save(draft, old: current, carbsTyped: carbsTyped, apply: { [planStore] in planStore.plan = $0 })
         self.draft = nil
+        carbsTyped = false
         texts = [:]
     }
 }

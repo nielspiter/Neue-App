@@ -931,6 +931,10 @@ struct WeeklyCheckCard: View {
                     .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let plan = planStore.plan {
+                OwnCarbsLine(move: TargetPriority.carbsMove(from: plan, to: check.applied(to: plan)), plan: plan)
+                    .font(GPText.caption.font)
+            }
             weeklyBasis(check)
             HStack {
                 Button(T("weekly.apply")) {

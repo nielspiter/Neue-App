@@ -6080,3 +6080,9 @@
 "gp412.own.keep" = "Manter o meu objetivo";
 "gp412.own.take" = "Usar a sugestão";
 "gp412.unchanged" = "Os teus dados não mudaram. O teu plano fica como está.";
+
+/* N12, 28.12.: verschobene selbst gesetzte Kohlenhydrate */
+"gp413.carbs.change" = "Os teus hidratos de carbono passam assim de %1$@ para %2$@.";
+"gp413.carbs.change.calm" = "Isto altera os hidratos de carbono que definiste.";
+"gp413.carbs.moved" = "Para as contas baterem certo, os hidratos de carbono que definiste são agora %2$@ em vez de %1$@.";
+"gp413.carbs.moved.calm" = "Para as contas baterem certo, os hidratos de carbono que definiste mudaram.";

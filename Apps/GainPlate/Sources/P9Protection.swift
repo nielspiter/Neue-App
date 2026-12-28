@@ -126,7 +126,7 @@ enum EffectProtection {
         var p: GainPlan = plan
         p.kcalTarget = min(plan.kcalTarget + check.safetyRaiseKcal, ProgramRules.kcalRange.upperBound)
         guard p.kcalTarget > plan.kcalTarget else { return nil }
-        p.carbsTarget = GoalModes.carbs(kcal: p.kcalTarget, plan: plan)
+        p = TargetPriority.balanced(p, from: plan)
         let added: Double = p.kcalTarget - plan.kcalTarget
         // Manuelles Programm: die kcal stehen je Wochentag, dort kommt dieselbe Anhebung dazu.
         if plan.style == .manual, let days = plan.dayTargets {
@@ -160,9 +160,15 @@ enum EffectProtection {
         }
     }
 
+    /// Geführtes Programm mit selbst gesetzten Kalorien (`OwnTargets`): dieselbe Untergrenze und Bremse wie von Hand (N10).
+    static func ownKcalInGuided(_ plan: GainPlan) -> Bool {
+        guard plan.currentPhase == .gain || plan.currentPhase == .maintain else { return false }
+        return plan.style == .guided && plan.own.contains(.kcal)
+    }
+
     /// Von Hand gesetzte Tagesziele in kcal (manuell: je Wochentag); leer, wenn GainPlate das Ziel setzt.
     static func handKcal(_ plan: GainPlan) -> [Double] {
-        guard setsKcalByHand(plan) else { return [] }
+        guard setsKcalByHand(plan) || ownKcalInGuided(plan) else { return [] }
         if plan.style == .manual { return (1...7).map { plan.dayTarget(weekday: $0).kcal } }
         return [plan.kcalTarget]
     }
@@ -221,7 +227,7 @@ enum EffectProtection {
     static func handAdjusted(_ plan: GainPlan, currentKg: Double,
                              healthAnswer: String? = LoseHealthCheck.answer(),
                              released: Bool = handLossReleased) -> (plan: GainPlan, reason: SafetyNotice.Reason)? {
-        guard setsKcalByHand(plan), currentKg > 0 else { return nil }
+        guard setsKcalByHand(plan) || ownKcalInGuided(plan), currentKg > 0 else { return nil }
         let erhalt: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg)
         let raw: Double = lowestHandKcal(plan: plan, currentKg: currentKg, maintenanceKcal: erhalt,
                                          healthAnswer: healthAnswer, released: released)
@@ -238,7 +244,7 @@ enum EffectProtection {
         } else {
             guard plan.kcalTarget < low - 0.5 else { return nil }
             p.kcalTarget = low
-            p.carbsTarget = GoalModes.carbs(kcal: low, plan: plan)
+            p = TargetPriority.balanced(p, from: plan)
         }
         let bmi: Double = GainPlan.bmi(weight: currentKg, heightCm: plan.heightCm)
         let reason: SafetyNotice.Reason

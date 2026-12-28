@@ -53,7 +53,9 @@ enum HealthProtein {
         // Aus dem Fragebogen verschiebt die Vorliebe beide Stufen; später in der App begonnen gilt der feste Wert.
         let asked: Double = level(max(plain, (kg * RecompGoal.proteinPerKg).rounded()))
         let started: Double = RecompGoal.protein(current: formula, weightKg: plan.referenceWeightKg)
-        let raised: Double = (plan.goal == .maintain) && abs(plan.proteinTarget - started) >= tolerance ? asked
+        // Fällt der feste Wert mit dem vorsichtigen zusammen, sagt das Ziel nichts aus: dann gilt die Stufe aus dem Fragebogen.
+        let fromStart: Bool = abs(plan.proteinTarget - started) < tolerance && started > formula + tolerance
+        let raised: Double = (plan.goal == .maintain) && !fromStart ? asked
             : (abs(plan.proteinTarget - asked) < tolerance ? asked : started)
         if raised > formula {
             p.proteinBeforeRaise = formula
@@ -78,6 +80,12 @@ enum HealthProtein {
         return (1...7).contains { plan.dayTarget(weekday: $0).proteinPerKg > perKg + 0.001 }
     }
 
+    /// Höchstes geltendes Eiweißziel in g (Grundziel oder Tage im eigenen Programm).
+    static func highest(_ plan: GainPlan) -> Double {
+        guard plan.style != .guided else { return plan.proteinTarget }
+        return ((1...7).map { plan.dayTarget(weekday: $0).proteinPerKg }.max() ?? 0) * plan.referenceWeightKg
+    }
+
     /// Vorsichtiger Wert je kg im Raster der Regler, gerundet wie der Startwert eines Programms.
     private static func cautiousPerKg(_ plan: GainPlan) -> Double {
         let raw: Double = ProgramRules.clampProtein(cautious(plan) / max(plan.referenceWeightKg, 1))
@@ -90,6 +98,9 @@ enum HealthProtein {
         // Ausdrücklich übernommen: Der Wert gehört wieder der Rechnung.
         p.own.remove(.protein)
         p.dropSuggestion(.protein)
+        p.proteinHealthKept = nil
+        // Vor der Wahl schon mit beiden Zahlen angesagt.
+        p.movedCarbs = plan.movedCarbs
         if plan.style != .guided {
             let perKg: Double = cautiousPerKg(plan)
             p.dayTargets = (1...7).map { weekday in
@@ -117,11 +128,18 @@ enum HealthProtein {
         p.proteinRaised = raised
         p.own.remove(.protein)
         p.dropSuggestion(.protein)
-        return settingProtein(raised, in: p)
+        p = settingProtein(raised, in: p)
+        p.movedCarbs = plan.movedCarbs
+        return p
     }
 
     /// „Mein Ziel behalten“ und „Nein, so lassen“ gelten auch bei jeder späteren Rechnung.
-    static func keeping(_ plan: GainPlan) -> GainPlan { OwnTargets.keeping(.protein, in: plan) }
+    /// Bei „trifft zu“ ist das eine bewusste Antwort auf die Gesundheitsfrage; ein noch höheres Ziel fragt wieder.
+    static func keeping(_ plan: GainPlan, answer: String? = LoseHealthCheck.answer()) -> GainPlan {
+        var p: GainPlan = OwnTargets.keeping(.protein, in: plan)
+        if answer == LoseHealthCheck.applies { p.proteinHealthKept = highest(plan) }
+        return p
+    }
 
     /// Neue Angabe auf den Plan anwenden.
     static func change(_ plan: GainPlan, to answer: String) -> Change {
@@ -131,18 +149,22 @@ enum HealthProtein {
             if let open = next.suggestedTargets?.protein, open > cautious(plan) + tolerance {
                 next.suggestedTargets?.set(cautious(plan), .protein)
             }
-            if ownIsHigher(next) { return Change(plan: next, pending: .ask) }
+            if TargetPriority.asksHealth(next, answer: answer) { return Change(plan: next, pending: .ask) }
             return Change(plan: next, pending: next.proteinTarget == plan.proteinTarget ? nil : .lowered)
         }
-        return Change(plan: plan, pending: offeredRaise(plan) == nil ? nil : .offer)
+        var next = plan
+        next.proteinHealthKept = nil
+        return Change(plan: next, pending: offeredRaise(plan) == nil ? nil : .offer)
     }
 
-    /// Gilt die gemerkte Frage noch? Plan oder Angabe können sich inzwischen geändert haben.
+    /// Gilt die gemerkte Frage noch? Plan oder Angabe können sich inzwischen geändert haben. Die Gesundheitsfrage hängt nur an Plan und
+    /// Angabe, damit sie auf jedem Weg kommt (Fragebogen, alter Plan, Sicherung, eigene Eingabe; N11).
     static func open(_ raw: String, plan: GainPlan, answer: String?) -> Pending? {
+        if TargetPriority.asksHealth(plan, answer: answer) { return .ask }
         guard let pending = Pending(rawValue: raw) else { return nil }
         switch pending {
         case .lowered: return answer == LoseHealthCheck.applies ? pending : nil
-        case .ask: return (answer == LoseHealthCheck.applies) && ownIsHigher(plan) ? pending : nil
+        case .ask: return nil
         case .offer: return (answer == LoseHealthCheck.none) && (offeredRaise(plan) != nil) ? pending : nil
         }
     }
@@ -154,18 +176,12 @@ enum HealthProtein {
         plan.proteinRaised = made.proteinRaised
     }
 
-    /// Kalorien und Fett bleiben, die Kohlenhydrate gleichen aus. Sind sie selbst gesetzt, gleicht das Fett aus.
+    /// Kalorien bleiben, Ausgleich wie überall (`TargetPriority.balanced`).
     private static func settingProtein(_ value: Double, in plan: GainPlan) -> GainPlan {
         guard value != plan.proteinTarget else { return plan }
         var p = plan
         p.proteinTarget = value
-        let fat: Double = ((p.kcalTarget - value * 4 - p.carbsTarget * 4) / 9).rounded()
-        if p.own.contains(.carbs), !p.own.contains(.fat), NutritionGoalField.fat.range.contains(fat) {
-            p.fatTarget = fat
-            return p
-        }
-        p.carbsTarget = GoalModes.carbs(kcal: p.kcalTarget, plan: p)
-        return p
+        return TargetPriority.balanced(p, from: plan)
     }
 
     // MARK: Antwort speichern

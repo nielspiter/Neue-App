@@ -41,7 +41,9 @@ struct Z2RecalculateView: View {
                                      custom: ownOffsets ? offsets : Z2TargetRange.customOffsets(for: input.goal), adopt: adopted)
     }
     /// Gibt es etwas zu speichern? Bei unveränderten Angaben nur mit gewähltem Vorschlag oder eigenem Bereich.
-    private func hasNews(_ preview: Z2Recalculate.Preview) -> Bool { !preview.unchanged || !adopted.isEmpty || ownOffsets }
+    private func hasNews(_ preview: Z2Recalculate.Preview) -> Bool {
+        !preview.unchanged || !adopted.isEmpty || ownOffsets || preview.plan?.kcalTarget != planStore.plan?.kcalTarget
+    }
     private func hardLower(_ preview: Z2Recalculate.Preview) -> Double {
         guard let plan = preview.plan, let range = preview.range, let input else { return -Z2TargetRange.maxOffset }
         return Z2TargetRange.hardLowerOffset(goal: range.goal, needKcal: range.need,
@@ -56,6 +58,7 @@ struct Z2RecalculateView: View {
                     if showsResult, let preview {
                         stepLine(T("gp315.step2"))
                         resultCard(preview)
+                        TargetNoticeCard()
                         Button(T("gp302.save")) { save() }
                             .buttonStyle(SurfacePrimaryButtonStyle())
                             .disabled(preview.plan == nil || preview.loseBlocked || saved || !hasNews(preview))
@@ -234,6 +237,10 @@ struct Z2RecalculateView: View {
                         if takes { adopted.insert(question.field) } else { adopted.remove(question.field) }
                     }
                     .disabled(saved)
+                }
+                if !saved, let old = planStore.plan {
+                    OwnCarbsLine(move: TargetPriority.carbsMove(from: old, to: plan), plan: old)
+                        .font(.footnote)
                 }
                 DisclosureGroup(T("gp302.how")) {
                     Text(Z2Units.relabel(howText(preview, plan: plan)))

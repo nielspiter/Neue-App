@@ -46,10 +46,10 @@ enum Z2GoalCards {
     /// Rückgängig stellt den Plan von vorher wieder her. Ohne Stufe 2 passiert nichts an der Leiste (Plan wird trotzdem
     /// geschrieben). Gibt den neuen Plan zurück.
     @discardableResult
-    static func save(_ draft: NutritionGoalEdit.Values, old: GainPlan, apply: @escaping (GainPlan) -> Void,
+    static func save(_ draft: NutritionGoalEdit.Values, old: GainPlan, carbsTyped: Bool = false, apply: @escaping (GainPlan) -> Void,
                      defaults: UserDefaults = .standard, bar: UndoBar = .shared, now: Date = Date(),
                      fallback: Bool = SurfaceStyle.stage2Default) -> GainPlan {
-        let next: GainPlan = NutritionGoalEdit.apply(draft, to: old)
+        let next: GainPlan = NutritionGoalEdit.apply(draft, to: old, carbsTyped: carbsTyped)
         apply(next)
         if isOn(defaults: defaults, fallback: fallback) {
             bar.show(.changed, text: T("z2.goals.saved"), now: now, undo: { _ in apply(old) })

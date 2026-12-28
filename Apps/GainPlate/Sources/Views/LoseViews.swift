@@ -77,7 +77,7 @@ extension LoseRules {
         var p: GainPlan = plan
         p.kcalTarget = min(plan.kcalTarget + check.safetyRaiseKcal, ProgramRules.kcalRange.upperBound)
         guard p.kcalTarget > plan.kcalTarget else { return nil }
-        p.carbsTarget = GoalModes.carbs(kcal: p.kcalTarget, plan: plan)
+        p = TargetPriority.balanced(p, from: plan)
         return p
     }
 }

@@ -150,7 +150,7 @@ enum Z2PlanEdit {
     /// Ein Wert geändert, die anderen passen sich an (gleiche Rechnung wie Profil › Tagesziele).
     static func applying(_ field: NutritionGoalField, _ value: Double, to plan: GainPlan) -> GainPlan {
         let next: NutritionGoalEdit.Values = NutritionGoalEdit.applying(field, value, to: NutritionGoalEdit.values(plan))
-        return NutritionGoalEdit.apply(next, to: plan)
+        return NutritionGoalEdit.apply(next, to: plan, carbsTyped: field == .carbs)
     }
 }
 

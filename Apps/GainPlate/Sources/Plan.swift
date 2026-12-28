@@ -93,6 +93,10 @@ struct GainPlan: Codable, Equatable {
     var ownTargets: [String]? = nil
     /// Offene Vorschläge zu selbst gesetzten Zielen, bis jemand wählt.
     var suggestedTargets: OwnTargets.Suggestion? = nil
+    /// Eiweiß in g, das jemand trotz „trifft zu“ bewusst behalten hat (`TargetPriority.asksHealth`).
+    var proteinHealthKept: Double? = nil
+    /// Selbst gesetzte Kohlenhydrate, die eine Schutzregel verschoben hat, bis es gelesen ist.
+    var movedCarbs: TargetPriority.CarbsMove? = nil
 
     /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {

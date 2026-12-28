@@ -41,6 +41,8 @@ enum OwnTargets {
         let field: Field
         let own: Double
         let suggested: Double
+        /// Übernehmen verschiebt selbst gesetzte Kohlenhydrate (N12).
+        var carbs: TargetPriority.CarbsMove? = nil
         var id: String { field.rawValue }
     }
 
@@ -48,24 +50,29 @@ enum OwnTargets {
     /// Reihenfolge der Fragen. Kohlenhydrate folgen aus den anderen Werten und bekommen keine eigene Frage.
     static let asked: [Field] = [.kcal, .protein, .fat]
 
-    static func questions(_ plan: GainPlan) -> [Question] {
+    /// Beim Eiweiß geht die Gesundheitsfrage vor: nie beide auf einer Seite (N11, N13).
+    static func questions(_ plan: GainPlan, healthAnswer: String? = LoseHealthCheck.answer()) -> [Question] {
         guard let open = plan.suggestedTargets, open.phase == plan.currentPhase.rawValue else { return [] }
         let values = NutritionGoalEdit.values(plan)
+        let healthFirst: Bool = TargetPriority.healthDecidesProtein(plan, answer: healthAnswer)
         return asked.compactMap { field in
+            if field == .protein && healthFirst { return nil }
             guard let suggested = open.value(field), abs(suggested - values.value(field)) >= tolerance else { return nil }
-            return Question(field: field, own: values.value(field), suggested: suggested)
+            return Question(field: field, own: values.value(field), suggested: suggested,
+                            carbs: TargetPriority.carbsMove(from: plan, to: setting(field, to: suggested, in: plan)))
         }
     }
 
     // MARK: Merken
 
-    /// Welche Werte wurden bearbeitet? Kalorien und Kohlenhydrate zusammen geändert heißt: beide so gewollt.
-    static func edited(from old: NutritionGoalEdit.Values, to new: NutritionGoalEdit.Values) -> Set<Field> {
+    /// Welche Werte wurden bearbeitet? Kohlenhydrate wandern auch als Ausgleich mit; selbst gesetzt sind sie nur, wenn sie jemand selbst
+    /// eingetragen hat (`carbsTyped`).
+    static func edited(from old: NutritionGoalEdit.Values, to new: NutritionGoalEdit.Values, carbsTyped: Bool = false) -> Set<Field> {
         var fields: Set<Field> = []
         if new.kcal != old.kcal { fields.insert(.kcal) }
         if new.protein != old.protein { fields.insert(.protein) }
         if new.fat != old.fat { fields.insert(.fat) }
-        if (new.carbs != old.carbs) && fields.contains(.kcal) { fields.insert(.carbs) }
+        if carbsTyped && new.carbs != old.carbs { fields.insert(.carbs) }
         return fields
     }
 
@@ -85,6 +92,10 @@ enum OwnTargets {
     /// „Vorschlag übernehmen“: Der Wert gehört wieder der Rechnung.
     static func accepting(_ field: Field, in plan: GainPlan) -> GainPlan {
         guard let value = questions(plan).first(where: { $0.field == field })?.suggested else { return plan }
+        return setting(field, to: value, in: plan)
+    }
+
+    private static func setting(_ field: Field, to value: Double, in plan: GainPlan) -> GainPlan {
         var p = plan
         var v = NutritionGoalEdit.values(plan)
         switch field {
@@ -144,9 +155,10 @@ enum OwnTargets {
     }
 
     /// Neuer Plan aus dem Fragebogen: eigene Tagesziele und ein eigenes Programm je Wochentag bleiben.
-    static func afterQuestionnaire(_ made: GainPlan, old: GainPlan?) -> GainPlan {
+    static func afterQuestionnaire(_ made: GainPlan, old: GainPlan?, healthAnswer: String? = LoseHealthCheck.answer()) -> GainPlan {
         guard let old else { return made }
         var p = merged(made, old: old)
+        p.proteinHealthKept = healthAnswer == LoseHealthCheck.applies ? old.proteinHealthKept : nil
         if old.style != .guided {
             p.programStyle = old.programStyle
             p.dayTargets = old.dayTargets
@@ -164,16 +176,28 @@ enum OwnTargets {
     // MARK: Ältere Pläne
 
     /// Pläne ohne Merker: Was von der eigenen Rechnung abweicht, gilt als selbst gesetzt. Im Zweifel fragt die App also einmal zu viel.
-    static func migrated(_ plan: GainPlan, answers: OnboardingAnswers, now: Date = .now) -> GainPlan {
+    /// Gerechnet wurde mit dem Gewicht der letzten Neu-Berechnung (`calculatedKg`, Antworten) oder mit dem Startgewicht (N11).
+    static func migrated(_ plan: GainPlan, answers: OnboardingAnswers, calculatedKg: Double? = nil, now: Date = .now) -> GainPlan {
         guard plan.ownTargets == nil else { return plan }
         let preference = P8Questionnaire.ProteinPreference(rawValue: answers[P8Questionnaire.proteinPreferenceID] ?? "") ?? .standard
-        var p: GainPlan = HealthProtein.withMarks(plan, preference: preference)
-        let made: GainPlan = PersonalDataUpdate.rebuilt(plan: plan, answers: answers, now: now)
-        var own: Set<Field> = []
-        if abs(made.kcalTarget - plan.kcalTarget) >= tolerance { own.insert(.kcal) }
-        if abs(made.fatTarget - plan.fatTarget) >= tolerance { own.insert(.fat) }
-        let levels: [Double] = [p.proteinFormula, p.proteinBeforeRaise, p.proteinRaised].compactMap { $0 }
-        if !levels.contains(where: { abs($0 - plan.proteinTarget) < tolerance }) { own.insert(.protein) }
+        let weights: [Double] = [calculatedKg, answers.double("weight"), plan.startWeight].compactMap { $0 }.filter { $0 > 0 }
+        var own: Set<Field> = [.kcal, .protein, .fat]
+        var marked: GainPlan?
+        for kg in weights {
+            var basis = plan
+            basis.startWeight = kg
+            let made: GainPlan = PersonalDataUpdate.rebuilt(plan: basis, answers: answers, now: now)
+            if abs(made.kcalTarget - plan.kcalTarget) < tolerance { own.remove(.kcal) }
+            if abs(made.fatTarget - plan.fatTarget) < tolerance { own.remove(.fat) }
+            let marks: GainPlan = HealthProtein.withMarks(basis, preference: preference)
+            let levels: [Double] = [marks.proteinFormula, marks.proteinBeforeRaise, marks.proteinRaised].compactMap { $0 }
+            let fits: Bool = levels.contains { abs($0 - plan.proteinTarget) < tolerance }
+            // Passt keines der Gewichte, gelten die Stufen zum neuesten.
+            if (marked == nil) || (fits && own.contains(.protein)) { marked = marks }
+            if fits { own.remove(.protein) }
+        }
+        var p = plan
+        if let marked { HealthProtein.copyMarks(from: marked, to: &p) }
         p.own = own
         return p
     }
@@ -181,7 +205,7 @@ enum OwnTargets {
     @MainActor
     static func migrate(planStore: PlanStore) {
         guard let plan = planStore.plan, plan.ownTargets == nil else { return }
-        planStore.plan = migrated(plan, answers: HealthAnswer.answers())
+        planStore.plan = migrated(plan, answers: HealthAnswer.answers(), calculatedKg: Z2TargetRange.reference(for: plan)?.kg)
     }
 }
 

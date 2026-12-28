@@ -674,7 +674,11 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   sie sich (alter Stand, Sicherung), gilt „trifft zu“.
 - **Selbst gesetzte Tagesziele (N8):** `OwnTargets` merkt sich im Plan, welche Werte jemand selbst eingestellt, behalten oder aus dem
   Wochen-Abgleich übernommen hat. Keine neue Rechnung ändert sie; weicht ihr Vorschlag ab, fragt `OwnTargetQuestions` mit beiden Zahlen.
-  Ohne geänderte Angaben wird nicht neu gerechnet. Ausnahme sind die Schutzregeln für ein zu niedriges Kalorienziel (mit Meldung).
+  Ohne geänderte Angaben wird nicht neu gerechnet.
+- **Rangfolge der Tagesziele (N10 bis N13):** `TargetPriority` legt sie für alle Wege fest: 1. Gesundheitsschutz, 2. eigenes Ziel,
+  3. Vorschlag. Eigene Kalorien unter der Grenze (`EffectProtection.lowestHandKcal`) hebt die App auch im geführten Programm mit Meldung an.
+  Bei „trifft zu“ und mehr Eiweiß als dem vorsichtigen Wert kommt auf jedem Weg die Gesundheitsfrage statt der allgemeinen; eine bewusste
+  Antwort gilt bis zu diesem Wert (`proteinHealthKept`). Selbst gesetzte Kohlenhydrate wandern nur mit Ansage beider Zahlen.
 - **Ältere Pläne (N8, N9):** Beim ersten Start werden eigene Werte an der Abweichung von der Rechnung erkannt; die gespeicherte
   Eiweiß-Vorliebe zählt dabei mit.
 - **Tages-Widget:** `DeviceSync` schreibt Tageswerte und Ziele; vorher tat das nur die alte „Heute“-Seite.

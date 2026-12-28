@@ -261,7 +261,7 @@ struct PlanRevealView: View {
         // GP-0133: eigenes Blatt an der Plan-Ansicht (zwei Blätter am selben Knoten stören sich).
         .sheet(item: $editingField) { field in
             if let plan = planStore.plan {
-                NewGoalValueSheet(field: field, current: NutritionGoalEdit.values(plan).value(field)) { newValue in
+                NewGoalValueSheet(field: field, current: NutritionGoalEdit.values(plan).value(field), plan: plan) { newValue in
                     guard let current = planStore.plan else { return }
                     planStore.plan = Z2PlanEdit.applying(field, newValue, to: current)
                 }

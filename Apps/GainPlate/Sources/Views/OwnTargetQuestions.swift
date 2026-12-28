@@ -41,6 +41,8 @@ struct OwnTargetChoice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(text).fixedSize(horizontal: false, vertical: true)
+            // Beim Neuberechnen steht die Ansage zum ganzen Ergebnis darunter.
+            if taken == nil { OwnCarbsLine(move: question.carbs, plan: plan) }
             button("gp412.own.keep", takes: false)
             button("gp412.own.take", takes: true)
         }
@@ -69,5 +71,51 @@ struct OwnTargetChoice: View {
         .buttonStyle(.borderless)
         .frame(minHeight: 44)
         .accessibilityAddTraits(taken == takes ? .isSelected : [])
+    }
+}
+
+/// N12: Eine Wahl verschiebt selbst gesetzte Kohlenhydrate. Steht vor dem Tipp mit beiden Zahlen da; zahlenarm und im Schutzfall ohne.
+struct OwnCarbsLine: View {
+    let move: TargetPriority.CarbsMove?
+    let plan: GainPlan
+    /// Schon geschehen (Schutzregel) statt angekündigt.
+    var done = false
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+
+    var body: some View {
+        if let move { Text(text(move)).fixedSize(horizontal: false, vertical: true) }
+    }
+
+    private func text(_ move: TargetPriority.CarbsMove) -> String {
+        let gate = GateState(status: CareStatus.current(plan: plan), fewNumbersChosen: fewNumbers, planLocked: plan.isGoalLocked)
+        guard ProtectionGate.showsNumbers(.planHeader, gate) else { return T(done ? "gp413.carbs.moved.calm" : "gp413.carbs.change.calm") }
+        return T(done ? "gp413.carbs.moved" : "gp413.carbs.change", newGoalText(.carbs, move.from), newGoalText(.carbs, move.to))
+    }
+}
+
+/// „Heute“ und Seiten ohne `HealthNote`: offene Gesundheitsfrage zum Eiweiß (N11) und verschobene eigene Kohlenhydrate (N12).
+struct TargetNoticeCard: View {
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(LoseHealthCheck.storageKey) private var answer = ""
+
+    var body: some View {
+        if let plan = planStore.plan {
+            let asks: Bool = TargetPriority.asksHealth(plan, answer: answer)
+            if asks || plan.movedCarbs != nil {
+                SurfaceOrCard(padding: GPSpace.outer) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if asks { HealthProteinNotice() }
+                        if let move = plan.movedCarbs {
+                            OwnCarbsLine(move: move, plan: plan, done: true)
+                            Button(T("all1.ended.ok")) { planStore.plan?.movedCarbs = nil }
+                                .buttonStyle(.borderless)
+                                .frame(minHeight: 44)
+                        }
+                    }
+                    .font(.system(.subheadline))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
     }
 }

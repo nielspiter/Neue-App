@@ -48,6 +48,7 @@ struct NewPersonalDataView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .surfaceCard()
                 }
+                TargetNoticeCard()
                 OwnTargetQuestions()
                 eatingCard
                 Button(T("pd1.save")) { save() }

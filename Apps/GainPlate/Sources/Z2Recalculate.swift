@@ -123,20 +123,25 @@ enum Z2Recalculate {
         // N8: Selbst gesetzte Ziele bleiben, bis jemand den Vorschlag wählt.
         let own: GainPlan = OwnTargets.merged(fresh, old: old, keepsAll: unchanged)
         let chosen: GainPlan = adopt.isEmpty ? own : OwnTargets.merged(fresh, old: old, adopt: adopt, keepsAll: unchanged)
+        // Gefragt wird zu dem Wert, der nach dem Schutz gilt.
+        let asked: GainPlan = TargetPriority.protected(own, currentKg: input.weightKg)?.plan ?? own
         // GP-0342: auch eine laufende Abnehm-Phase aus einem älteren Plan bleibt ohne Freigabe nicht stehen.
         let plan: GainPlan = GoalModes.leavingLoseIfNotReleased(chosen,
                                                                 released: loseOffered) ?? made
         let guarded: (plan: GainPlan, reason: SafetyNotice.Reason?) =
             TargetWeightGuard.changingHeight(plan, to: plan.heightCm, currentKg: input.weightKg)
-        let next: GainPlan = guarded.plan
+        // N10: Der Schutz geht vor dem eigenen Ziel, mit Meldung.
+        let raised = TargetPriority.protected(guarded.plan, currentKg: input.weightKg)
+        let next: GainPlan = raised?.plan ?? guarded.plan
         let protects: Bool = protection || next.lowBMI || next.edCaution
         let need: Double = GoalModes.maintenanceKcal(plan: next, currentKg: input.weightKg, expenditureMid: nil)
         let range: Z2TargetRange.Range? = Z2TargetRange.range(plan: next, currentKg: input.weightKg, custom: custom,
                                                               protection: protects, loseOffered: loseOffered)
-        let notice: SafetyNotice.Reason? = EffectProtection.adjustNotice(old: old, new: next) ?? guarded.reason
+        let notice: SafetyNotice.Reason? = raised?.reason ?? EffectProtection.adjustNotice(old: old, new: next)
+            ?? guarded.reason
         let bmr: Double = GainPlan.bmr(sex: next.sex, weight: input.weightKg, heightCm: next.heightCm, age: next.age)
         return Preview(plan: next, answers: forPlan, needKcal: need, bmrKcal: bmr, range: range, notice: notice, rejection: nil,
-                       loseBlocked: input.goal == .lose && range?.goal != .lose, unchanged: unchanged, questions: OwnTargets.questions(own))
+                       loseBlocked: input.goal == .lose && range?.goal != .lose, unchanged: unchanged, questions: OwnTargets.questions(asked))
     }
 
     /// Neuer Plan auf dem alten: Starttag, Startgewicht, Trainingstage, Wochenbudget und Programm bleiben. Bei eigenem

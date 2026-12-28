@@ -19,11 +19,13 @@ struct HealthProteinNotice: View {
                 case .ask:
                     Text(T("gp411.protein.ask"))
                     amount(HealthProtein.cautious(plan), plan: plan)
+                    carbs(plan, after: HealthProtein.acceptingCautious(plan))
                     button("gp411.protein.ask.yes") { planStore.plan = HealthProtein.acceptingCautious(plan) }
                     button("gp411.protein.ask.no") { planStore.plan = HealthProtein.keeping(plan) }
                 case .offer:
                     Text(T("gp411.protein.offer"))
                     amount(HealthProtein.offeredRaise(plan) ?? plan.proteinTarget, plan: plan)
+                    carbs(plan, after: HealthProtein.acceptingRaise(plan))
                     button("gp411.protein.offer.yes") { planStore.plan = HealthProtein.acceptingRaise(plan) }
                     button("gp411.protein.offer.no") { planStore.plan = HealthProtein.keeping(plan) }
                 }
@@ -42,6 +44,10 @@ struct HealthProteinNotice: View {
         if ProtectionGate.showsNumbers(.planHeader, gate) {
             Text(T("macro.protein") + ": " + grams.whole + " g").fontWeight(.semibold)
         }
+    }
+
+    private func carbs(_ plan: GainPlan, after next: GainPlan) -> some View {
+        OwnCarbsLine(move: TargetPriority.carbsMove(from: plan, to: next), plan: plan)
     }
 
     private func button(_ key: String, action: @escaping () -> Void) -> some View {
