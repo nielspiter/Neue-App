@@ -23,12 +23,17 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
   „Satz zum Bestellen zeigen“. Begründung, Bestell-Tipps und Kalorien als Spanne („Mehr dazu“), „Lieber nicht“ mit Grund, Foto und alle gelesenen Gerichte liegen unter „Alle Gerichte ansehen“.
 - „Mag ich nicht“ und Allergien prüft das iPhone nach (`MenuAnalysis.respecting`): erkannte Bestandteile (`contains`), vom Dienst
   gemeldete Hauptzutaten (`main_dislikes`) und der Name des Gerichts.
+- Eigene Allergieprüfung (`Allergenpruefung`, `Allergenwoerter`, seit 28.12.2026): Wortliste in acht Sprachen über Name, gedruckten Namen, Beschreibung und
+  „oft drin“, dazu Kürzel, aber nur über die Legende auf dem Foto. Sie ergänzt den KI-Dienst und hebt seine Warnung nie auf. Treffer: raus aus den
+  Vorschlägen, in „Alle Gerichte“ unter „Passt nicht zu deinen Angaben“. Kein Treffer heißt nie „ohne“; die Nachfrage beim Personal bleibt überall.
+- Andere Allergie als freier Text (Kiwi, Mais, Knoblauch): steht immer auf der Bestellkarte, unübersetzt. Vegetarisch und vegan: Hinweis und Nachfrage zu Brühe, Gelatine, Schmalz.
+- Sprache in der App wählbar (Ich → Sprache): wie das iPhone oder eine von acht.
 - Bestellkarte zum Hinlegen: oben, zur Bedienung gedreht, der Satz in der Sprache der Karte mit der Allergie-Nachfrage, unten die
   Übersetzung. Vorlesen läuft auf dem iPhone. Ergebnis und Verlauf bauen sie auf demselben Weg (`OrderCard`); Allergien, die der
   gespeicherte Satz nicht nennt, stehen zusätzlich in der eigenen Sprache darauf.
 - Restaurants: letzter Besuch als gedeckter Platz, übrige als Zeilen mit Teller; Name änderbar, nachträglich wählen, „Hat es geschmeckt?“.
 - Bilanz: letzte fünf Gerichte als Teller (Tipp öffnet den Besuch), Haken ab Passung 70; „Dein Weg“ und Abzeichen auf Unterseiten.
-- Ich: Ziel, Allergien und Ernährung, „Mag ich nicht“; Premium, Datenschutz und Hilfe aus dem Kern.
+- Ich: Ziel, Allergien und Ernährung, „Mag ich nicht“, Sprache; Premium, Datenschutz und Hilfe aus dem Kern.
 
 ## Besonderheiten
 - Ziel „Leichter essen“: im Profil Hilfe-Adressen bei Essstörungen und Hinweis „keine Ernährungsberatung“.
@@ -38,6 +43,9 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
   im Restaurant.
 
 ## Offene Punkte
+- Rezept `menu` Fassung 2 (`proxy/src/recipes/menu.ts`) muss vor dem Hochladen der App auf den Sammelzweig und veröffentlicht sein; vorher kommen keine Legenden,
+  Kürzel und geprüften Nachfragen, die Wortliste am Gerät arbeitet trotzdem.
+- Texte in FR, ES, IT, PT, NL, PL und die Store-Texte (`STORE.md`) sind nicht von Muttersprachlern gegengelesen.
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/menuewahl/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 
@@ -54,21 +62,22 @@ Es fehlen noch Bilder für häufige Gerichte: gegrillter Fisch, Gemüsesuppe, Pi
 ## Wünsche an den Kern
 - Keine. Benutzt den Haken `paywallPage` (wie Autolupe) für die eigene Bezahlseite.
 
-## Datenblatt (Messlatte 3.0, Stand 2026-11-28, Code-Stand Zweig claude/project-thread-op1qxc)
+## Datenblatt (Stand 2026-12-28, Zweig claude/menuewahl-leitbild)
 
 Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angaben übertragen:
 
 | Wann | Feld | An wen | Wozu |
 | --- | --- | --- | --- |
-| Je Auswertung | 1 bis 3 Fotos der Speisekarte | Proxy → KI-Dienst (OpenAI) | Gerichte lesen |
-| Je Auswertung | Ziel (`goal`), Einschränkungen (`restrictions`), davon Allergien (`allergies`) | Proxy → KI-Dienst | Vorschläge sortieren, Allergie-Nachfrage formulieren |
+| Je Auswertung | 1 bis 3 Fotos der Speisekarte, lange Seite höchstens 2048 Punkte (feine Schrift, Kürzel) | Proxy → KI-Dienst (OpenAI) | Gerichte, Kürzel und Legende lesen |
+| Je Auswertung | Ziel (`goal`), Einschränkungen (`restrictions`), davon Allergien (`allergies`), auch selbst eingetippte | Proxy → KI-Dienst | Vorschläge sortieren, Allergie-Nachfrage formulieren |
 | Je Auswertung, wenn eingetragen | „Mag ich nicht“ (`dislikes`, freier Text, höchstens 10 Einträge) | Proxy → KI-Dienst | Gerichte mit dieser Hauptzutat nicht vorschlagen |
 | Je Auswertung, wenn nicht „normal“ | Hunger (`hunger`) | Proxy → KI-Dienst | Portionsgröße |
-| Je Auswertung, wenn eingetragen | Freie Beschreibung vor dem Foto (`description`) | Proxy → KI-Dienst | Zusatzinfo |
+| Je Auswertung, wenn eingetragen | Notiz vor dem Foto (`description`) | Proxy → KI-Dienst | Wunsch oder Unverträglichkeit beachten |
 | Je Auswertung, wenn bewertet | Namen der zuletzt gewählten Gerichte, die geschmeckt oder nicht geschmeckt haben (`liked_before`, `not_liked_before`, je höchstens 6) | Proxy → KI-Dienst | Ähnliches vorschlagen oder meiden |
-| Immer (Kern) | App-Kennung, Sprache des iPhones, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
+| Immer (Kern) | App-Kennung, Sprache der App, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
 | Immer (Kern) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch (Anfragen je Gerät begrenzt) |
 
-Wann: nur nach der Zustimmung (Kern-Runde 1, A21), je Auswertung einmal. Nicht übertragen: Name, Standort, Kontakte,
-gespeicherte Verläufe. Ortsangaben im Foto: der Kern verkleinert das Bild vor dem Senden (`ImagePrep`); ob dabei alle
-Metadaten wegfallen, ist **am gebauten Stand noch nicht geprüft** (bis dahin A17 höchstens „teilweise“).
+Wann: nur nach der Zustimmung, je Auswertung einmal. Die Zustimmung nennt Ziel, Allergien, Ernährung, „Mag ich nicht“, Hunger, Notiz und bewertete Gerichte
+ausdrücklich (`scan.consent.note`); wer vorher zugestimmt hatte, wird einmal neu gefragt (`Einwilligung`). Ohne Dienst-Adresse wird nichts verschickt und nichts gezählt. Nicht übertragen: Name, Standort, Kontakte,
+gespeicherte Verläufe. Ortsangaben im Foto: der Kern zeichnet das Bild vor dem Senden neu (`ImagePrep`); ob dabei alle
+Metadaten wegfallen, prüft ein eigener Test am gebauten Stand (`DatenblattTests`).
