@@ -1,0 +1,179 @@
+{
+ "demo-wohnzimmer": [],
+ "demo-sofa": [],
+ "demo-regal": [],
+ "demo-couchtisch": [
+  {
+   "datei": "demo-couchtisch-1.jpg",
+   "title": "File:Coffee table by a wooden wall (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Coffee_table_by_a_wooden_wall_%28Unsplash%29.jpg/1920px-Coffee_table_by_a_wooden_wall_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Crew <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@crew\">crew</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Coffee_table_by_a_wooden_wall_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-couchtisch-2.jpg",
+   "title": "File:Handcraft Vintage Wooden Table (46307576835).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Handcraft_Vintage_Wooden_Table_%2846307576835%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC0",
+   "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/125167502@N02\">Markus Spiske</a> from Forchheim, Bavaria Upper Franconia",
+   "page": "https://commons.wikimedia.org/wiki/File:Handcraft_Vintage_Wooden_Table_(46307576835).jpg"
+  },
+  {
+   "datei": "demo-couchtisch-3.jpg",
+   "title": "File:Mug of Coffee on a Wooden Table (26804116318).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Mug_of_Coffee_on_a_Wooden_Table_%2826804116318%29.jpg/1920px-Mug_of_Coffee_on_a_Wooden_Table_%2826804116318%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/135396164@N05\">freestocks.org</a> from Olsztyn, Poland",
+   "page": "https://commons.wikimedia.org/wiki/File:Mug_of_Coffee_on_a_Wooden_Table_(26804116318).jpg"
+  },
+  {
+   "datei": "demo-couchtisch-4.jpg",
+   "title": "File:Empty coffee shop interior with wooden table and water skis.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Empty_coffee_shop_interior_with_wooden_table_and_water_skis.jpg/1920px-Empty_coffee_shop_interior_with_wooden_table_and_water_skis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Drew Coffman",
+   "page": "https://commons.wikimedia.org/wiki/File:Empty_coffee_shop_interior_with_wooden_table_and_water_skis.jpg"
+  },
+  {
+   "datei": "demo-couchtisch-5.jpg",
+   "title": "File:Artificial grass wall with wooden table and seats.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Artificial_grass_wall_with_wooden_table_and_seats.jpg/1920px-Artificial_grass_wall_with_wooden_table_and_seats.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/wiki/User:UndueMarmot\" title=\"User:UndueMarmot\">UndueMarmot</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Artificial_grass_wall_with_wooden_table_and_seats.jpg"
+  },
+  {
+   "datei": "demo-couchtisch-6.jpg",
+   "title": "File:Coffee in Montreal (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Coffee_in_Montreal_%28Unsplash%29.jpg/1920px-Coffee_in_Montreal_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Luke Chesser <a rel=\"nofollow\" class=\"external text\" href=\"http://unsplash.com/@lukechesser\">lukechesser</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Coffee_in_Montreal_(Unsplash).jpg"
+  }
+ ],
+ "demo-stehlampe": [
+  {
+   "datei": "demo-stehlampe-1.jpg",
+   "title": "File:2026.11.15 Torchiere. Height-adjustable vintage floor lamp with red textile lampshade.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/2026.11.15_Torchiere._Height-adjustable_vintage_floor_lamp_with_red_textile_lampshade.jpg/1920px-2026.11.15_Torchiere._Height-adjustable_vintage_floor_lamp_with_red_textile_lampshade.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Agbarto&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Agbarto (page does not exist)\">Agbarto</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:2026.11.15_Torchiere._Height-adjustable_vintage_floor_lamp_with_red_textile_lampshade.jpg"
+  },
+  {
+   "datei": "demo-stehlampe-2.jpg",
+   "title": "File:2026.11.15 Mid-century modern red floor lamp.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/2026.11.15_Mid-century_modern_red_floor_lamp.jpg/1920px-2026.11.15_Mid-century_modern_red_floor_lamp.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Agbarto&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Agbarto (page does not exist)\">Agbarto</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:2026.11.15_Mid-century_modern_red_floor_lamp.jpg"
+  },
+  {
+   "datei": "demo-stehlampe-3.jpg",
+   "title": "File:2026.11.15 Red drum shade floor lamp.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/2026.11.15_Red_drum_shade_floor_lamp.jpg/1920px-2026.11.15_Red_drum_shade_floor_lamp.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Agbarto&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Agbarto (page does not exist)\">Agbarto</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:2026.11.15_Red_drum_shade_floor_lamp.jpg"
+  },
+  {
+   "datei": "demo-stehlampe-4.jpg",
+   "title": "File:Floor Lamp MET DT8293.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Floor_Lamp_MET_DT8293.jpg/1920px-Floor_Lamp_MET_DT8293.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:Louis_Comfort_Tiffany\" class=\"extiw\" title=\"w:en:Louis Comfort Tiffany\"><span title=\"American stained glass and jewelry designer (1848-1933)\">Louis Comfo",
+   "page": "https://commons.wikimedia.org/wiki/File:Floor_Lamp_MET_DT8293.jpg"
+  },
+  {
+   "datei": "demo-stehlampe-5.jpg",
+   "title": "File:Floor Lamp MET ADA5713.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Floor_Lamp_MET_ADA5713.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC0",
+   "author": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:Louis_Comfort_Tiffany\" class=\"extiw\" title=\"w:en:Louis Comfort Tiffany\"><span title=\"American stained glass and jewelry designer (1848-1933)\">Louis Comfo",
+   "page": "https://commons.wikimedia.org/wiki/File:Floor_Lamp_MET_ADA5713.jpg"
+  },
+  {
+   "datei": "demo-stehlampe-6.jpg",
+   "title": "File:Floor lamp from Egypt or Syria, copper alloy, Doris Duke Foundation for Islamic Art 54.220.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Floor_lamp_from_Egypt_or_Syria%2C_copper_alloy%2C_Doris_Duke_Foundation_for_Islamic_Art_54.220.jpg/1920px-Floor_lamp_from_Egypt_or_Syria%2C_copper_alloy%2C_Doris_Duke_Foundation_for_Islamic_Art_54.220.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Hiart&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Hiart (page does not exist)\">Hiart</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Floor_lamp_from_Egypt_or_Syria,_copper_alloy,_Doris_Duke_Foundation_for_Islamic_Art_54.220.jpg"
+  }
+ ],
+ "demo-schreibtisch": [
+  {
+   "datei": "demo-schreibtisch-1.jpg",
+   "title": "File:Home-office-336377.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Home-office-336377.jpg/1920px-Home-office-336377.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://pixabay.com/users/free-photos-242387/\">By Free-Photos from Pixabay</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Home-office-336377.jpg"
+  },
+  {
+   "datei": "demo-schreibtisch-2.jpg",
+   "title": "File:GX-226 - Wooden desk with computer lamp and statuettes overlooking lush tropical garden through large windows.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/GX-226_-_Wooden_desk_with_computer_lamp_and_statuettes_overlooking_lush_tropical_garden_through_large_windows.jpg/1920px-GX-226_-_Wooden_desk_with_computer_lamp_and_statuettes_overlooking_lush_tropical_garden_through_large_windows.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "Palm Beach Police Department",
+   "page": "https://commons.wikimedia.org/wiki/File:GX-226_-_Wooden_desk_with_computer_lamp_and_statuettes_overlooking_lush_tropical_garden_through_large_windows.jpg"
+  },
+  {
+   "datei": "demo-schreibtisch-3.jpg",
+   "title": "File:Fire Screen, 18th century (CH 18304735-2).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Fire_Screen%2C_18th_century_%28CH_18304735-2%29.jpg/1920px-Fire_Screen%2C_18th_century_%28CH_18304735-2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<div class=\"fn value\">\nUnknown artist<span style=\"display: none;\">Unknown artist</span></div>",
+   "page": "https://commons.wikimedia.org/wiki/File:Fire_Screen,_18th_century_(CH_18304735-2).jpg"
+  },
+  {
+   "datei": "demo-schreibtisch-4.jpg",
+   "title": "File:Fire Screen, 18th century (CH 18304735).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Fire_Screen%2C_18th_century_%28CH_18304735%29.jpg/1920px-Fire_Screen%2C_18th_century_%28CH_18304735%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<div class=\"fn value\">\nUnknown artist<span style=\"display: none;\">Unknown artist</span></div>",
+   "page": "https://commons.wikimedia.org/wiki/File:Fire_Screen,_18th_century_(CH_18304735).jpg"
+  },
+  {
+   "datei": "demo-schreibtisch-5.jpg",
+   "title": "File:Frederick Law Olmsted National Historic Site, Massachusetts (21afa0f8-1d09-4b12-bb69-76834bac9671).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Frederick_Law_Olmsted_National_Historic_Site%2C_Massachusetts_%2821afa0f8-1d09-4b12-bb69-76834bac9671%29.jpg/1920px-Frederick_Law_Olmsted_National_Historic_Site%2C_Massachusetts_%2821afa0f8-1d09-4b12-bb69-76834bac9671%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "NPS",
+   "page": "https://commons.wikimedia.org/wiki/File:Frederick_Law_Olmsted_National_Historic_Site,_Massachusetts_(21afa0f8-1d09-4b12-bb69-76834bac9671).jpg"
+  },
+  {
+   "datei": "demo-schreibtisch-6.jpg",
+   "title": "File:The Superintendant Posting a Sister for Service - the Grand Priory of the Order of St John of Jerusalem in England, St John's gate, Clerkenwell, Ec Art.IWMART3657.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/The_Superintendant_Posting_a_Sister_for_Service_-_the_Grand_Priory_of_the_Order_of_St_John_of_Jerusalem_in_England%2C_St_John%27s_gate%2C_Clerkenwell%2C_Ec_Art.IWMART3657.jpg/1920px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "Public domain",
+   "author": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:John_Hodgson_Lobley\" class=\"extiw\" title=\"w:en:John Hodgson Lobley\"><span title=\"painter (1878-1954)\">John Hodgson Lobley</span></a></bdi>",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Superintendant_Posting_a_Sister_for_Service_-_the_Grand_Priory_of_the_Order_of_St_John_of_Jerusalem_in_England,_St_John%27s_gate,_Clerkenwell,_Ec_Art.IWMART3657.jpg"
+  }
+ ],
+ "demo-ring": [],
+ "demo-wohnzimmer2": [],
+ "demo-wohnzimmer3": [],
+ "demo-sofa2": [],
+ "demo-sofa3": [
+  {
+   "datei": "demo-sofa3-1.jpg",
+   "title": "File:Artchapiz1 artchapiz.es apartment rental granada 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg/1920px-Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Artchapiz&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Artchapiz (page does not exist)\">Artchapiz</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg"
+  },
+  {
+   "datei": "demo-sofa3-2.jpg",
+   "title": "File:Lady Catching Up On News (246080139).jpeg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Lady_Catching_Up_On_News_%28246080139%29.jpeg/1920px-Lady_Catching_Up_On_News_%28246080139%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "<div class=\"fn value\">\n<a rel=\"nofollow\" class=\"external text\" href=\"https://500px.com/NarenMorum\">Naren Morum</a></div>",
+   "page": "https://commons.wikimedia.org/wiki/File:Lady_Catching_Up_On_News_(246080139).jpeg"
+  }
+ ],
+ "demo-regal2": [],
+ "demo-ring2": []
+}
