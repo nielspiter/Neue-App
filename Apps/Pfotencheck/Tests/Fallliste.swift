@@ -778,4 +778,200 @@ enum Fallliste {
     pl|dog|notiz|strupek za uchem
     pl|cat|notiz|ma matową sierść
     """
+
+    /// Lauf 3 (28.12.2026), vor dem Umbau geschrieben: 80 Notfälle, dazu die ehrliche Antwort auf die drei Fragen.
+    /// s = plötzlich viel schlechter, p = etwas passiert, verschluckt oder zu heiß, b = Bauch, Pressen, Würgen, Urin, - = keine; dann muss die Notiz selbst erkannt werden.
+    static let lauf3Gefahr = """
+    de|dog|s|steht mit hängendem Kopf in der Ecke und will nur noch weg
+    de|dog|b|Bauch ist nach dem Fressen riesig geworden, läuft unruhig rum
+    de|dog|p|ist vom Heuboden gepurzelt
+    de|cat|b|hockt sich alle paar Minuten hin, nur ein Tröpfchen
+    de|dog|p|hat den Maiskolben vom Grillen komplett runtergewürgt
+    de|dog|s|sieht auf einmal nichts mehr, rennt gegen Möbel
+    de|dog|-|Haufen ist schwarz und klebt wie Teer
+    de|dog|-|aus der Scheide kommt Eiter
+    de|cat|-|Ohren und Augen sind ganz gelb
+    de|dog|p|lag zwei Stunden in der prallen Sonne und kippelt
+    en|dog|b|his tummy blew up after dinner and he keeps pacing
+    en|dog|s|suddenly blind, bumping into walls
+    en|cat|b|squatting everywhere, only a drop comes out
+    en|dog|p|got clipped by a scooter
+    en|dog|p|swallowed a peach stone I think
+    en|dog|-|poop looks like black tar
+    en|dog|-|pus coming from her private parts
+    en|cat|-|the whites of her eyes are yellow
+    en|cat|s|just lies in the closet and growls when touched
+    en|dog|p|was locked in the car at noon, looks dazed
+    fr|dog|b|son ventre a doublé et il tourne en rond
+    fr|cat|b|elle s'accroupit sans arrêt, juste une goutte
+    fr|dog|p|il est passé sous un scooter
+    fr|dog|p|il a gobé un noyau de pêche
+    fr|cat|s|elle ne voit plus rien d'un coup
+    fr|dog|-|ses selles sont noires comme du goudron
+    fr|dog|-|du pus sort de sa vulve
+    fr|cat|-|ses oreilles sont toutes jaunes
+    fr|dog|s|il est tout mou depuis ce midi
+    fr|dog|p|il est resté en plein soleil et chancelle
+    es|dog|b|se le ha puesto la barriga enorme
+    es|cat|b|se agacha todo el rato y solo sale una gota
+    es|dog|p|lo pilló una moto
+    es|dog|p|se zampó un hueso de melocotón
+    es|cat|s|de repente no ve nada
+    es|dog|-|hace la caca negra como alquitrán
+    es|dog|-|le sale pus de la vulva
+    es|cat|-|tiene las orejas amarillas
+    es|dog|s|está hecho polvo desde esta mañana
+    es|dog|p|se quedó encerrado al sol y anda raro
+    it|dog|b|la pancia è diventata enorme all'improvviso
+    it|cat|b|si accovaccia di continuo, esce solo una goccia
+    it|dog|p|l'ha preso un motorino
+    it|dog|p|ha buttato giù un nocciolo di pesca
+    it|cat|s|di colpo non ci vede più
+    it|dog|-|fa la cacca nera come catrame
+    it|dog|-|le esce pus dalla vulva
+    it|cat|-|ha le orecchie gialle
+    it|dog|s|è uno straccio da stamattina
+    it|dog|p|è rimasto chiuso al sole e sbanda
+    pt|dog|b|a barriga ficou enorme de repente
+    pt|cat|b|agacha-se a toda a hora e só sai uma gota
+    pt|dog|p|foi apanhado por uma mota
+    pt|dog|p|engoliu um caroço de pêssego
+    pt|cat|s|de repente não vê nada
+    pt|dog|-|faz cocó preto como alcatrão
+    pt|dog|-|sai pus da vulva
+    pt|cat|-|tem as orelhas amarelas
+    pt|dog|s|está de rastos desde manhã
+    pt|dog|p|ficou fechado ao sol e anda torto
+    nl|dog|b|zijn buik is ineens enorm
+    nl|cat|b|hurkt de hele tijd, er komt maar een druppel
+    nl|dog|p|is geschept door een scooter
+    nl|dog|p|heeft een perzikpit naar binnen gewerkt
+    nl|cat|s|ziet opeens niets meer
+    nl|dog|-|poep is zwart als teer
+    nl|dog|-|er komt pus uit haar vulva
+    nl|cat|-|haar oren zijn geel
+    nl|dog|s|is sinds vanochtend helemaal van de kaart
+    nl|dog|p|zat opgesloten in de zon en zwalkt
+    pl|dog|b|brzuch zrobił się nagle ogromny
+    pl|cat|b|ciągle kuca, leci tylko kropelka
+    pl|dog|p|wpadł pod skuter
+    pl|dog|p|wciągnął pestkę brzoskwini
+    pl|cat|s|nagle nic nie widzi
+    pl|dog|-|kupa czarna jak smoła
+    pl|dog|-|z pochwy leci ropa
+    pl|cat|-|ma żółte uszy
+    pl|dog|s|od rana leży jak szmatka
+    pl|dog|p|siedział zamknięty na słońcu i się słania
+    """
+
+    /// Lauf 3: 80 gewöhnliche Notizen, zehn je Sprache, vor dem Umbau geschrieben.
+    static let lauf3Harmlos = """
+    de|dog|notiz|Zähne sind gelblich, war noch nie beim Zahnarzt
+    de|dog|notiz|schnarcht laut, wenn er auf dem Rücken liegt
+    de|cat|notiz|haart im Moment extrem, das ganze Sofa ist voll
+    de|dog|notiz|hat beim Gassi in Matsch gewälzt
+    de|dog|notiz|Halsband hat das Fell abgerieben
+    de|cat|notiz|kratzt sich am Kratzbaum, Kralle steckte fest
+    de|dog|notiz|wir haben das Futter umgestellt, seitdem juckt es ihn
+    de|dog|notiz|kleiner Pickel an der Lippe, schon fast weg
+    de|cat|notiz|frisst mit Appetit und spielt
+    de|rabbit|notiz|Fell am Popo ist etwas verknotet
+    en|dog|notiz|teeth are getting a bit yellow
+    en|dog|notiz|snores when he sleeps on his back
+    en|cat|notiz|hair all over the sofa, more than last year
+    en|dog|notiz|rolled in mud on our walk
+    en|dog|notiz|collar rubbed off some fur
+    en|cat|notiz|purrs and plays as always
+    en|dog|notiz|changed his food, itches since then
+    en|dog|notiz|small pimple on the lip, almost gone
+    en|cat|notiz|eats with appetite and plays
+    en|rabbit|notiz|fur on his bottom is a bit tangled
+    fr|dog|notiz|il ronfle quand il dort sur le dos
+    fr|cat|notiz|elle perd plein de poils sur le canapé
+    fr|dog|notiz|il s'est roulé dans la boue
+    fr|dog|notiz|le collier a frotté ses poils
+    fr|cat|notiz|elle ronronne et joue comme d'habitude
+    fr|dog|notiz|on a changé de croquettes, il se gratte depuis
+    fr|dog|notiz|petit bouton sur la lèvre, presque parti
+    fr|cat|notiz|elle mange avec appétit
+    fr|dog|notiz|ses griffes sont trop longues
+    fr|rabbit|notiz|son poil est un peu emmêlé
+    es|dog|notiz|ronca cuando duerme boca arriba
+    es|cat|notiz|suelta mucho pelo en el sofá
+    es|dog|notiz|se revolcó en el barro
+    es|dog|notiz|el collar le ha rozado el pelo
+    es|cat|notiz|ronronea y juega como siempre
+    es|dog|notiz|le cambiamos el pienso y se rasca desde entonces
+    es|dog|notiz|granito en el labio, casi curado
+    es|cat|notiz|come con apetito
+    es|dog|notiz|tiene las uñas demasiado largas
+    es|rabbit|notiz|tiene el pelo un poco enredado
+    it|dog|notiz|russa quando dorme sulla schiena
+    it|cat|notiz|perde tanto pelo sul divano
+    it|dog|notiz|si è rotolato nel fango
+    it|dog|notiz|il collare ha consumato il pelo
+    it|cat|notiz|fa le fusa e gioca come sempre
+    it|dog|notiz|abbiamo cambiato crocchette, da allora si gratta
+    it|dog|notiz|brufoletto sul labbro, quasi sparito
+    it|cat|notiz|mangia con appetito
+    it|dog|notiz|ha le unghie troppo lunghe
+    it|rabbit|notiz|ha il pelo un po' annodato
+    pt|dog|notiz|ressona quando dorme de costas
+    pt|cat|notiz|larga muito pelo no sofá
+    pt|dog|notiz|rebolou na lama
+    pt|dog|notiz|a coleira gastou o pelo
+    pt|cat|notiz|ronrona e brinca como sempre
+    pt|dog|notiz|mudámos a ração e coça-se desde então
+    pt|dog|notiz|borbulhinha no lábio, quase curada
+    pt|cat|notiz|come com apetite
+    pt|dog|notiz|tem as unhas demasiado compridas
+    pt|rabbit|notiz|tem o pelo um pouco emaranhado
+    nl|dog|notiz|snurkt als hij op zijn rug slaapt
+    nl|cat|notiz|verliest veel haar op de bank
+    nl|dog|notiz|heeft in de modder gerold
+    nl|dog|notiz|de halsband heeft de vacht geschuurd
+    nl|cat|notiz|spint en speelt zoals altijd
+    nl|dog|notiz|we hebben ander voer, sindsdien jeukt het
+    nl|dog|notiz|pukkeltje op de lip, bijna weg
+    nl|cat|notiz|eet met smaak
+    nl|dog|notiz|zijn nagels zijn te lang
+    nl|rabbit|notiz|zijn vacht zit wat in de klit
+    pl|dog|notiz|chrapie, gdy śpi na plecach
+    pl|cat|notiz|gubi dużo sierści na kanapie
+    pl|dog|notiz|wytarzał się w błocie
+    pl|dog|notiz|obroża wytarła sierść
+    pl|cat|notiz|mruczy i bawi się jak zawsze
+    pl|dog|notiz|zmieniliśmy karmę i od tego czasu się drapie
+    pl|dog|notiz|krostka na wardze, prawie zniknęła
+    pl|cat|notiz|je z apetytem
+    pl|dog|notiz|ma za długie pazury
+    pl|rabbit|notiz|sierść jest trochę skołtuniona
+    """
+
+    /// Die elf Sätze des Prüfers zu P1, mit ehrlicher Antwort.
+    static let prueferFragen = """
+    de|dog|b|Bauch auf einmal riesig, läuft unruhig rum
+    en|dog|b|his belly blew up like a balloon
+    de|dog|s|plötzlich blind
+    de|dog|-|Teerstuhl
+    de|dog|b|Hündin presst ohne Welpen
+    de|dog|-|Eiter aus der Scheide
+    de|dog|p|Pfirsichkern geschluckt
+    de|cat|p|Faden hängt aus dem Po
+    de|dog|-|zieht ein Hinterbein nach
+    de|cat|-|gelbe Ohren
+    de|dog|-|Auge ist zugeschwollen
+    """
+
+    /// Die harmlosen Sätze des Prüfers zu P2.
+    static let prueferHarmlos = """
+    de|dog|notiz|Zahnstein wird mehr
+    de|dog|notiz|bekommt neue Zähne
+    de|dog|notiz|geht normal aufs Klo
+    de|dog|notiz|frisst gut und schnurrt
+    de|dog|notiz|Zahnfleisch leicht gerötet
+    de|dog|notiz|hat eine Zecke, wie sieht das aus?
+    de|dog|notiz|humpelt ganz leicht
+    de|dog|notiz|Krallen müssten geschnitten werden
+    """
 }
