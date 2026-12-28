@@ -206,7 +206,7 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Valeur du portefeuille";
-"depot.analysis.link" = "Analyse";
+"depot.analysis.link" = "Frais et répartition";
 "depot.period" = "%@ · d’après vos justificatifs jusqu’au %@";
 "depot.fees.title" = "Frais payés directement";
 "depot.fees.period" = "Frais de courtage des 12 derniers mois, d’après vos avis d’opération";
@@ -451,4 +451,26 @@
 "payouts.figures.differ" = "Le montant net est ce qui est arrivé après impôts et frais.";
 "open.converted" = "Converti : %1$@. Veuillez comparer %2$@ et le taux %3$@ avec le relevé.";
 "capture.foreign.converted" = "Document en %1$@. Converti en %3$@ au taux %2$@ indiqué sur le document.";
-"capture.foreign.wrong" = "%1$@ : %2$@ est le montant en %3$@. Veuillez saisir le montant en %4$@.";
+"open.enter.security" = "Saisir le titre";
+"open.enter.isin" = "Saisir l’ISIN";
+"open.enter.pieces" = "Saisir la quantité";
+"open.enter.price" = "Saisir le cours";
+"open.enter.pershare" = "Saisir le montant par unité";
+"open.enter.gross" = "Saisir le montant brut";
+"open.enter.amount" = "Saisir le montant brut";
+"open.enter.sum" = "Saisir le montant";
+"open.enter.fees" = "Saisir les frais";
+"open.enter.taxes" = "Saisir les impôts";
+"open.enter.withholding" = "Saisir la retenue";
+"open.fix.sum" = "Modifier le montant";
+"open.fix.price" = "Modifier le cours";
+"open.fix.pershare" = "Modifier le montant par unité";
+"open.fix.fees" = "Modifier les frais";
+"open.fix.taxes" = "Modifier les impôts";
+"open.fix.withholding" = "Modifier la retenue";
+"capture.foreign.known" = "Le relevé indique %1$@. Converti : %2$@.";
+"capture.foreign.here" = "%1$@ est le montant en %2$@. Veuillez le saisir en %3$@.";
+"depot.next.short" = "Relevé suivant";
+"depot.costs.year" = "%@ par an";
+"position.sold.received" = "Vente, reçu";
+"position.cost.sum" = "Prix de revient, avec %@ de frais";

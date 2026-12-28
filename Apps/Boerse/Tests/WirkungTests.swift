@@ -1115,9 +1115,10 @@ final class RundeSiebenTests: XCTestCase {
         XCTAssertEqual(weg([kauf(1, 60)]), Depotblatt.Bestandsweg(), "ein Kauf braucht keine Summe")
         XCTAssertEqual(weg(drei, sichtbar: 2), Depotblatt.Bestandsweg(), "gekürzte Liste")
         XCTAssertEqual(weg(drei, stueck: 90), Depotblatt.Bestandsweg(), "ein Beleg fehlt")
-        // Teilverkauf: Die Stückzahlen gehen auf, die Beträge ergeben den Anschaffungswert nicht mehr.
+        // Teilverkauf: Der Anschaffungswert ist anteilig gekürzt und steht seit Runde 17 neben der Summe.
         let verkauf = BuchungsDaten(datum: tag(4, 5), art: .verkauf, isin: isin, stueck: 10, kurs: 120, betrag: 1200)
-        XCTAssertEqual(weg(drei + [verkauf]), Depotblatt.Bestandsweg(summe: true, betrag: nil))
+        XCTAssertTrue(weg(drei + [verkauf]).summe)
+        XCTAssertEqual(weg(drei + [verkauf]).betrag ?? 0, 8503 * 75 / 85, accuracy: 0.01)
         // Mehr verkauft als gekauft: nichts behaupten.
         XCTAssertFalse(weg([kauf(1, 5), BuchungsDaten(datum: tag(2, 5), art: .verkauf, isin: isin, stueck: 10, betrag: 1000), kauf(3, 4)]).summe)
         // Split: Die Änderung steht als eigene Zeile da und zählt mit.

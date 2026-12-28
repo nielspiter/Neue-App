@@ -24,7 +24,7 @@ struct Einstieg: View {
     }
 
     private var begruessung: some View {
-        ScrollView {
+        RollSeite {
             VStack(alignment: .leading, spacing: 0) {
                 AppName().padding(.bottom, Geraet.klein ? 10 : 20)
                 Titel(T("q.welcome.title"), rang: schriftgroesse.isAccessibilitySize ? .seite : .gross)

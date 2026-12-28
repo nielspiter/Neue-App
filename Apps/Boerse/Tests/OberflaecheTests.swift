@@ -89,8 +89,9 @@ final class OberflaecheTests: XCTestCase {
 
     func testMissingTaxCanBeNone() {
         var e = entwurf(Beispielbeleg.zeichne(DemoDaten.steuerOffenText))
-        // Der Beleg nennt keine Summe: Gebühren, Steuern und Quellensteuer sind alle unbelegt und werden einzeln beantwortet.
-        XCTAssertEqual(e.offenePruefung, [.gebuehren, .steuern, .quellensteuer])
+        // Der Beleg nennt keine Summe: Gebühren, Steuern und Quellensteuer sind alle unbelegt und werden einzeln beantwortet. Zuerst die Steuer, weil
+        // „Kapitalertragsteuer“ auf dem Beleg steht (seit Runde 17).
+        XCTAssertEqual(e.offenePruefung, [.steuern, .gebuehren, .quellensteuer])
         for feld in e.offenePruefung {
             XCTAssertTrue(e.kannEntfallen(feld))
             e.keine(feld)

@@ -38,18 +38,7 @@ struct Stil {
     /// Haupttaste: Fläche und Schrift darauf.
     var taste: Color = Stil.farbe(0x00596B, 0x5CC3D6)
     var aufTaste: Color = Stil.farbe(0xFFFFFF, 0x0E1014)
-    /// Farben der Abschnitte im Streuungs-Balken (kühl, gut unterscheidbar, Reihenfolge fest).
-    var streuung: [Color] = [
-        // Nachbarn wechseln zwischen dunkel und hell, damit jede Grenze auf Armlänge zu sehen ist.
-        Stil.farbe(0x00596B, 0x5CC3D6),
-        Stil.farbe(0x7DB0BC, 0x2F6B77),
-        Stil.farbe(0x3F6EA6, 0x8FB4EA),
-        Stil.farbe(0xA9B4C6, 0x55627A),
-        Stil.farbe(0x2E8A9C, 0x3FA3B5),
-        Stil.farbe(0xCDD3DC, 0x454C58)
-    ]
-
-    /// Balken auf dem Depotblatt und der Strich vor jedem Namen: größte Position zuerst, von stark nach zart, auch das zarteste Stück
+    /// Balken auf dem Depotblatt, der Strich vor jedem Namen und die Punkte der Auswertung: größte Position zuerst, von stark nach zart, auch das zarteste Stück
     /// hebt sich vom Grund ab.
     var band: [Color] = [
         Stil.farbe(0x00596B, 0x5CC3D6),
@@ -164,8 +153,7 @@ struct Stil {
         s.akzent = farbe(0x0A6553, 0x5CC7A8); s.akzentHell = farbe(0xE0F0EB, 0x163A31)
         s.pruefen = farbe(0x6236B0, 0xB79BF0); s.zifferFlaeche = farbe(0xECEEF1, 0x22262C)
         s.gedaempft = farbe(0x4A5261, 0xA6AEBB); s.linie = farbe(0xE2E5EA, 0x2A2E35)
-        s.taste = s.akzent; s.streuung = [farbe(0x0A6553, 0x5CC7A8), farbe(0x3F8F7C, 0x3FA88C), farbe(0x8DBFB2, 0x4F8C7E),
-                                          farbe(0x4A5A8C, 0x8B9BD0), farbe(0x9AA3AF, 0x6E7682), farbe(0xD0D5DC, 0x474C55)]
+        s.taste = s.akzent
         s.radiusKarte = 20; s.radiusTaste = 20
         s.systemSchrift()
         return s
@@ -180,8 +168,6 @@ struct Stil {
         s.pruefen = farbe(0x2A55B8, 0x8DABF2); s.zifferFlaeche = farbe(0xECEEF1, 0x24272D)
         s.gedaempft = farbe(0x4B4F57, 0xA9ADB5); s.linie = farbe(0xE1E3E7, 0x2C2F35)
         s.taste = s.akzent; s.aufTaste = farbe(0xFFFFFF, 0x0E0F12)
-        s.streuung = [farbe(0x17191E, 0xE6E8EC), farbe(0x4B4F57, 0xA9ADB5), farbe(0x8A8F98, 0x7A7F88),
-                      farbe(0x2A55B8, 0x8DABF2), farbe(0xB4B8BF, 0x555960), farbe(0xD9DBDF, 0x3A3D43)]
         s.radiusKarte = 14; s.radiusTaste = 14
         s.systemSchrift()
         return s
@@ -350,11 +336,7 @@ struct HauptSeite<Zusatz: View, Inhalt: View>: View {
         VStack(spacing: 0) {
             SeitenKopf(titel, summe: summe) { zusatz }
             ScrollView {
-                inhalt.background {
-                    GeometryReader { geo in
-                        Color.clear.onChange(of: geo.frame(in: .named(Rollraum.name)).minY < -1, initial: true) { _, neu in gerollt = neu }
-                    }
-                }
+                inhalt.merktRollen($gerollt)
             }
             .coordinateSpace(name: Rollraum.name)
             .fotoUnten()
@@ -367,9 +349,59 @@ extension HauptSeite where Zusatz == EmptyView {
     init(_ titel: String, @ViewBuilder inhalt: () -> Inhalt) { self.init(titel, zusatz: { EmptyView() }, inhalt: inhalt) }
 }
 
+/// Eine rollende Seite unter Leiste oder Statuszeile. Sobald sie rollt, liegt oben eine deckende Fläche mit Haarlinie: Kein Text läuft hinter
+/// Uhrzeit, Akku oder dem Schließen-Knopf durch, in keiner Schriftgröße.
+struct RollSeite<Inhalt: View>: View {
+    let inhalt: Inhalt
+    /// So weit reicht die Fläche unter die Statuszeile, wo der Schließen-Knopf auf der Seite selbst liegt.
+    var bis: CGFloat
+    @State private var gerollt = false
+
+    init(bis: CGFloat = 0, @ViewBuilder inhalt: () -> Inhalt) {
+        self.bis = bis
+        self.inhalt = inhalt()
+    }
+
+    var body: some View {
+        ScrollView { inhalt.merktRollen($gerollt) }
+            .coordinateSpace(name: Rollraum.name)
+            .fotoUnten()
+            .deckenderKopf(gerollt, bis: bis)
+    }
+}
+
+extension View {
+    /// Am rollenden Inhalt: Steht seine Oberkante nicht mehr da, wo sie anfing, ist die Seite gerollt.
+    func merktRollen(_ gerollt: Binding<Bool>) -> some View {
+        background {
+            GeometryReader { geo in
+                Color.clear.onChange(of: Rollraum.gerollt(geo.frame(in: .named(Rollraum.name)).minY), initial: true) { _, neu in gerollt.wrappedValue = neu }
+            }
+        }
+    }
+
+    /// Die deckende Fläche von der Oberkante des Bildschirms bis unter den Kopf.
+    func deckenderKopf(_ gerollt: Bool, bis: CGFloat = 0) -> some View {
+        toolbarBackground(stil.grund, for: .navigationBar).overlay(alignment: .top) {
+            if gerollt {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: bis)
+                    Rectangle().fill(stil.linie).frame(height: 0.5)
+                }
+                .frame(maxWidth: .infinity)
+                .background(stil.grund.ignoresSafeArea(edges: .top))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
 /// Der rollende Bereich einer Hauptseite.
 enum Rollraum {
     static let name = "hauptseite"
+
+    static func gerollt(_ oben: CGFloat) -> Bool { oben < -1 }
 
     /// Die große Zahl rollt wie der übrige Inhalt unter den Titel. Erst wenn ihre Unterkante `unten` dort angekommen ist, nennt der Titel sie klein:
     /// Sie steht nie zweimal da, und nie bleibt ein Loch, wo sie war.
@@ -486,11 +518,15 @@ struct SchliessenKnopf: View {
 
 /// Haupttaste im Stil der App (eine je Bildschirm): flache Pille im Akzent.
 struct HauptTaste: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View { Flaeche(label: configuration.label, gedrueckt: configuration.isPressed) }
+    /// Bei größter Schrift 60 statt 84 hoch, für ein kurzes Wort in einer Zeile.
+    var knapp = false
+
+    func makeBody(configuration: Configuration) -> some View { Flaeche(label: configuration.label, gedrueckt: configuration.isPressed, knapp: knapp) }
 
     private struct Flaeche: View {
         let label: ButtonStyleConfiguration.Label
         let gedrueckt: Bool
+        let knapp: Bool
         @Environment(\.isEnabled) private var aktiv
         @Environment(\.dynamicTypeSize) private var schriftgroesse
 
@@ -502,7 +538,7 @@ struct HauptTaste: ButtonStyle {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.vertical, 8)
                 .padding(.horizontal, stil.rand)
-                .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 56)
+                .frame(maxWidth: .infinity, minHeight: !schriftgroesse.isAccessibilitySize ? 56 : knapp ? 60 : 84)
                 .background(aktiv ? stil.taste : stil.linie, in: Capsule())
                 .opacity(gedrueckt ? 0.8 : 1)
         }
@@ -721,6 +757,8 @@ struct BelegListenZeile: View {
     let titel: String
     let zusatz: String
     let betrag: String?
+    /// Geld, das hereinkam, steht im Akzent.
+    var eingang = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -732,7 +770,7 @@ struct BelegListenZeile: View {
                         Text(zusatz).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
                     }
                     FlexLuecke()
-                    if let betrag { Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize() }
+                    if let betrag { Text(betrag).font(stil.reiheStark).foregroundStyle(eingang ? stil.akzent : stil.tinte).fixedSize() }
                 }
                 Pfeil()
             }

@@ -212,17 +212,21 @@ struct PapierZeile: View {
     private var betrag: some View { Text(rechts).font(markiert ? stark : normal).monospacedDigit() }
 }
 
-/// Der Marker einer Zeile, etwas größer als ihr Text, von links nach rechts gezogen. „Bewegung reduzieren“: nur einblenden.
+/// Der Marker einer Zeile, etwas größer als ihr Text, von links nach rechts gezogen. „Bewegung reduzieren“: steht sofort da.
 struct MarkenZug: View {
     @State private var da = false
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
+    /// Bei „Bewegung reduzieren“ und auf Bildschirmfotos steht der Marker vom ersten Bild an fertig da.
+    static func sichtbar(gezogen: Bool, ruhig: Bool, foto: Bool = Foto.an) -> Bool { gezogen || ruhig || foto }
+
     var body: some View {
-        Markerstrich().fill(stil.markeZeile)
+        let da = Self.sichtbar(gezogen: self.da, ruhig: ruhig)
+        return Markerstrich().fill(stil.markeZeile)
             .padding(.horizontal, -Markerlage.zeile.width).padding(.vertical, -Markerlage.zeile.height)
-            .scaleEffect(x: da || ruhig ? 1 : 0.02, anchor: .leading)
+            .scaleEffect(x: da ? 1 : 0.02, anchor: .leading)
             .opacity(da ? 1 : 0)
-            .onAppear { withAnimation(ruhig ? .easeOut(duration: 0.2) : .easeOut(duration: 0.45).delay(0.15)) { da = true } }
+            .onAppear { withAnimation(.easeOut(duration: 0.45).delay(0.15)) { self.da = true } }
             .accessibilityHidden(true)
     }
 }

@@ -19,7 +19,7 @@ struct AuswertungView: View {
     private var land: Steuerland { Steuerland(rawValue: landRaw) ?? .de }
 
     var body: some View {
-        ScrollView {
+        RollSeite {
             VStack(alignment: .leading, spacing: 0) {
                 if Zugang.plus(core, positionen) {
                     hundert
@@ -42,31 +42,30 @@ struct AuswertungView: View {
         }
         .grundFlaeche()
         .unterseite()
-        .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
+        .sheet(item: $herkunft) { BelegBlatt(herkunft: $0).fotoBlatt() }
         .task {
             // Nur für Bildschirmfotos: `-shotOpen kosten` tippt den Betrag je 100 € an.
             if Foto.schalter("shotAnbieter") { merkmal = .anbieter }
-            guard Foto.an, UserDefaults.standard.string(forKey: "shotOpen") == "kosten" else { return }
-            try? await Task.sleep(nanoseconds: 700_000_000)
-            herkunft = rechnung
+            await FotoZiel.shared.oeffneBlatt("kosten") { herkunft = $0 ? rechnung : nil }
         }
     }
 
     // MARK: Ohne Plus
 
     /// So sieht die Auswertung aus, mit festen Zahlen und dem deutlichen Satz, dass es nicht die eigenen sind.
-    static let beispiel: [(schluessel: String, euro: Int)] = [("world", 64), ("stocks", 36)]
+    /// `rang`: Farbe wie im Beispieldepot, dort ist die erste Aktie die dritte Position.
+    static let beispiel: [(schluessel: String, euro: Int, rang: Int)] = [("world", 64, 0), ("stocks", 36, 2)]
 
     private var ohnePlus: some View {
         VStack(alignment: .leading, spacing: 0) {
             Titel(T("analysis.locked.title"))
             Text(T("analysis.locked.text")).font(stil.reihe).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             Text(T("analysis.locked.example")).font(stil.zeileStark).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true).padding(.top, 28)
-            HundertPunkte(gruppen: Self.beispiel.enumerated().map { (farbe: stil.streuung[$0.offset], anzahl: $0.element.euro) }).padding(.top, 12)
+            HundertPunkte(gruppen: Self.beispiel.map { (farbe: DepotView.farbe($0.rang), anzahl: $0.euro) }).padding(.top, 12)
             VStack(spacing: 0) {
                 ForEach(Array(Self.beispiel.enumerated()), id: \.offset) { i, teil in
                     let text = teil.schluessel == "world" ? T("analysis.group.world") : T("analysis.group.stocks", LandName.titel("DE"))
-                    zeile(farbe: stil.streuung[i], text: text, euro: teil.euro, linie: i + 1 < Self.beispiel.count)
+                    zeile(farbe: DepotView.farbe(teil.rang), text: text, euro: teil.euro, linie: i + 1 < Self.beispiel.count)
                         .accessibilityLabel(T("common.example") + ", " + text + ", " + Self.euroText(Double(teil.euro), stellen: 0))
                 }
             }
@@ -87,6 +86,7 @@ struct AuswertungView: View {
         let teile = Rechner.jeHundert(anteile).filter { $0.euro > 0 }
         let bekannt = teile.filter { !$0.name.isEmpty }
         let offen = teile.first { $0.name.isEmpty }?.euro ?? 0
+        let raenge = Depotblatt.raenge(daten, gruppe: gruppe)
         return VStack(alignment: .leading, spacing: 0) {
             Titel(T("analysis.hundred.title", Self.hundertText), rang: .abschnitt)
             reiter.padding(.top, 16)
@@ -97,12 +97,12 @@ struct AuswertungView: View {
                     .padding(.top, 20)
             } else {
                 HundertPunkte(gruppen: (bekannt + teile.filter { $0.name.isEmpty }).map { teil in
-                    (farbe: farbe(fuer: teil.name, in: bekannt), anzahl: teil.euro)
+                    (farbe: farbe(teil.name, raenge), anzahl: teil.euro)
                 })
                 .padding(.top, 20)
                 VStack(spacing: 0) {
                     ForEach(Array(bekannt.enumerated()), id: \.offset) { eintrag in
-                        zeile(farbe: farbe(fuer: eintrag.element.name, in: bekannt),
+                        zeile(farbe: farbe(eintrag.element.name, raenge),
                               text: satz(eintrag.element.name), euro: eintrag.element.euro)
                     }
                     if offen > 0 {
@@ -176,10 +176,17 @@ struct AuswertungView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Farbe einer bekannten Gruppe nach ihrem Rang; „offen“ ist immer hellgrau.
-    private func farbe(fuer name: String, in bekannt: [(name: String, euro: Int)]) -> Color {
-        guard !name.isEmpty, let index = bekannt.firstIndex(where: { $0.name == name }) else { return stil.linie }
-        return stil.streuung[index % stil.streuung.count]
+    /// Zu welcher Gruppe eine Position gerade zählt, mit demselben Namen wie in `anteile`.
+    private func gruppe(_ p: PositionsDaten) -> String {
+        guard merkmal == .land else { return Rechner.gruppe(p, nach: merkmal) }
+        let land = Rechner.Landgruppe.von(p)
+        return land == .offen ? "" : land.titel
+    }
+
+    /// Eine Gruppe trägt die Farbe ihrer größten Position im Depot; „offen“ ist immer hellgrau.
+    private func farbe(_ name: String, _ raenge: [String: Int]) -> Color {
+        guard !name.isEmpty, let rang = raenge[name] else { return stil.linie }
+        return DepotView.farbe(rang)
     }
 
     private func satz(_ name: String) -> String {
@@ -320,7 +327,8 @@ struct AuswertungView: View {
     }
 }
 
-/// 100 Punkte (5 Reihen × 20), je Punkt 1 €; Gruppen in der übergebenen Reihenfolge („offen“ zuletzt, hellgrau).
+/// 100 Punkte (5 Reihen × 20), je Punkt 1 €; Gruppen in der übergebenen Reihenfolge („offen“ zuletzt, hellgrau). Zwischen zwei Gruppen bleibt eine
+/// größere Lücke: Man sieht die Grenze auch in Graustufen.
 struct HundertPunkte: View {
     let gruppen: [(farbe: Color, anzahl: Int)]
 
@@ -334,14 +342,59 @@ struct HundertPunkte: View {
     }
 
     var body: some View {
-        let raster = Array(repeating: GridItem(.flexible(), spacing: 4), count: 20)
-        LazyVGrid(columns: raster, spacing: 4) {
-            ForEach(Array(farben.enumerated()), id: \.offset) { eintrag in
-                Circle()
-                    .fill(eintrag.element)
-                    .aspectRatio(1, contentMode: .fit)
-            }
+        Punktefeld(gruppen: gruppen.map(\.anzahl)) {
+            ForEach(Array(farben.enumerated()), id: \.offset) { Circle().fill($0.element) }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Lage der 100 Punkte. Alle sind gleich groß, jede Reihe reicht von Rand zu Rand; der Platz für die Lücken fehlt nur den Abständen ihrer Reihe.
+struct Punktefeld: Layout {
+    static let spalten = 20, reihen = 5, abstand: CGFloat = 4, luecke: CGFloat = 6
+
+    let gruppen: [Int]
+
+    /// Vor welchen Punkten (0 bis 99) eine neue Gruppe beginnt.
+    static func grenzen(_ gruppen: [Int]) -> Set<Int> {
+        var summe = 0, liste: Set<Int> = []
+        for anzahl in gruppen where anzahl > 0 {
+            if summe > 0, summe < 100 { liste.insert(summe) }
+            summe += anzahl
+        }
+        // Zählen die Gruppen keine 100, folgt noch der helle Rest.
+        if summe > 0, summe < 100 { liste.insert(summe) }
+        return liste
+    }
+
+    static func lagen(_ gruppen: [Int], breite: CGFloat) -> (punkt: CGFloat, x: [CGFloat]) {
+        let grenzen = Self.grenzen(gruppen)
+        // Am Anfang einer Reihe braucht es keine Lücke.
+        let jeReihe = (0..<reihen).map { r in (1..<spalten).filter { grenzen.contains(r * spalten + $0) }.count }
+        let zwischen = CGFloat(spalten - 1)
+        let punkt = max(1, (breite - zwischen * abstand - CGFloat(jeReihe.max() ?? 0) * luecke) / CGFloat(spalten))
+        var x: [CGFloat] = []
+        for r in 0..<reihen {
+            let frei = (breite - CGFloat(spalten) * punkt - CGFloat(jeReihe[r]) * luecke) / zwischen
+            var links: CGFloat = 0
+            for s in 0..<spalten {
+                if s > 0 { links += punkt + frei + (grenzen.contains(r * spalten + s) ? luecke : 0) }
+                x.append(links)
+            }
+        }
+        return (punkt, x)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let breite = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 320, height: 0)).width
+        return CGSize(width: breite, height: Self.lagen(gruppen, breite: breite).punkt * CGFloat(Self.reihen) + Self.abstand * CGFloat(Self.reihen - 1))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let lage = Self.lagen(gruppen, breite: bounds.width), groesse = ProposedViewSize(width: lage.punkt, height: lage.punkt)
+        for (i, punkt) in subviews.enumerated() where i < lage.x.count {
+            let reihe = CGFloat(i / Self.spalten)
+            punkt.place(at: CGPoint(x: bounds.minX + lage.x[i], y: bounds.minY + reihe * (lage.punkt + Self.abstand)), proposal: groesse)
+        }
     }
 }

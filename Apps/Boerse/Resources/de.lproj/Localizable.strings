@@ -206,7 +206,7 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Depotwert";
-"depot.analysis.link" = "Auswertung";
+"depot.analysis.link" = "Kosten und Verteilung";
 "depot.period" = "%@ · laut Ihren Belegen bis %@";
 "depot.fees.title" = "Direkt bezahlte Gebühren";
 "depot.fees.period" = "Ordergebühren und Spesen der letzten 12 Monate, laut Ihren Abrechnungen";
@@ -451,4 +451,26 @@
 "payouts.figures.differ" = "„Netto erhalten“ ist, was nach Abzug von Steuern und Gebühren ankam.";
 "open.converted" = "Umgerechnet: %1$@. Bitte %2$@ und den Kurs %3$@ mit dem Beleg vergleichen.";
 "capture.foreign.converted" = "Beleg in %1$@. Umgerechnet in %3$@ mit dem Kurs %2$@ vom Beleg.";
-"capture.foreign.wrong" = "%1$@: %2$@ ist der Betrag in %3$@. Bitte den Betrag in %4$@ eintragen.";
+"open.enter.security" = "Wertpapier eintragen";
+"open.enter.isin" = "ISIN eintragen";
+"open.enter.pieces" = "Stück eintragen";
+"open.enter.price" = "Kurs eintragen";
+"open.enter.pershare" = "Betrag je Stück eintragen";
+"open.enter.gross" = "Bruttobetrag eintragen";
+"open.enter.amount" = "Kurswert eintragen";
+"open.enter.sum" = "Betrag eintragen";
+"open.enter.fees" = "Gebühren eintragen";
+"open.enter.taxes" = "Steuern eintragen";
+"open.enter.withholding" = "Quellensteuer eintragen";
+"open.fix.sum" = "Betrag ändern";
+"open.fix.price" = "Kurs ändern";
+"open.fix.pershare" = "Betrag je Stück ändern";
+"open.fix.fees" = "Gebühren ändern";
+"open.fix.taxes" = "Steuern ändern";
+"open.fix.withholding" = "Quellensteuer ändern";
+"capture.foreign.known" = "Auf dem Beleg stehen %1$@. Umgerechnet: %2$@.";
+"capture.foreign.here" = "%1$@ ist der Betrag in %2$@. Bitte in %3$@ eintragen.";
+"depot.next.short" = "Nächster Beleg";
+"depot.costs.year" = "%@ im Jahr";
+"position.sold.received" = "Verkauf, erhalten";
+"position.cost.sum" = "Anschaffungswert, mit %@ Gebühren";

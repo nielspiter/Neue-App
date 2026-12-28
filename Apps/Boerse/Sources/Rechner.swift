@@ -311,24 +311,26 @@ enum Rechner {
         var id: String { name }
     }
 
+    /// Zu welcher Gruppe eine Position zählt; leer = unbekannt.
+    static func gruppe(_ position: PositionsDaten, nach merkmal: Merkmal) -> String {
+        let schluessel: String?
+        switch merkmal {
+        case .land: schluessel = position.land
+        case .branche: schluessel = position.branche
+        case .anbieter:
+            // Eine Einzelaktie hat keinen Anbieter: Da steht ihr Name, geschrieben wie im Depot.
+            let name = Kurzname.teile(position.name).name
+            schluessel = position.art == .aktie && !name.isEmpty ? name : position.anbieter
+        }
+        return (schluessel ?? "").trimmingCharacters(in: .whitespaces)
+    }
+
     /// Anteile am Depotwert nach Land, Branche oder Anbieter, größter zuerst.
     static func streuung(_ positionen: [PositionsDaten], nach merkmal: Merkmal) -> [Anteil] {
         let gesamt = depotwert(positionen)
         guard gesamt > 0 else { return [] }
         var summen: [String: Double] = [:]
-        for position in positionen {
-            let schluessel: String?
-            switch merkmal {
-            case .land: schluessel = position.land
-            case .branche: schluessel = position.branche
-            case .anbieter:
-                // Eine Einzelaktie hat keinen Anbieter: Da steht ihr Name, geschrieben wie im Depot.
-                let name = Kurzname.teile(position.name).name
-                schluessel = position.art == .aktie && !name.isEmpty ? name : position.anbieter
-            }
-            let name = (schluessel ?? "").trimmingCharacters(in: .whitespaces)
-            summen[name, default: 0] += position.wert
-        }
+        for position in positionen { summen[gruppe(position, nach: merkmal), default: 0] += position.wert }
         return summen
             .map { Anteil(name: $0.key, wert: $0.value, prozent: $0.value * 100 / gesamt) }
             .sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }

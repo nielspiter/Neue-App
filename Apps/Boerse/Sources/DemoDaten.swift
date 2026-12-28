@@ -45,6 +45,26 @@ final class FotoZiel {
         .contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
     var begonnen = false
     var erreicht = false
+    var blattOffen = false
+
+    /// Ziele, bei denen auf der Unterseite noch ein Blatt aufgeht.
+    nonisolated static let mitBlatt = ["kosten", "positionswert"]
+
+    /// Öffnet das Blatt zu `ziel` und gibt das Bild erst frei, wenn es wirklich da ist. Schiebt sich die Unterseite noch herein, geht der erste
+    /// Versuch verloren: dann noch einmal. Gelingt es nicht, bleibt das Bild leer, und der Lauf meldet es.
+    func oeffneBlatt(_ ziel: String, _ setze: (Bool) -> Void) async {
+        guard Foto.ziel == ziel, !blattOffen else { return }
+        for _ in 0..<8 {
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            guard !Task.isCancelled else { return }
+            setze(true)
+            for _ in 0..<20 where !blattOffen { try? await Task.sleep(nanoseconds: 100_000_000) }
+            if blattOffen { break }
+            guard !Task.isCancelled else { return }
+            setze(false)
+        }
+        if blattOffen { wartet = false }
+    }
 }
 
 /// Der eine Beispielbeleg der App: Begrüßung, „Was passiert“, Erfassen und Bezahlseite zeigen ihn, im Beispieldepot ist er der neueste Kauf.

@@ -42,7 +42,7 @@ struct EntwurfFormular: View {
     /// Von Hand ist das nächste fehlende Pflichtfeld dran, beim Beleg das erste offene.
     private var gewaehlt: PruefFeld {
         if vonHand { return fokus ?? (datumOffen ? PruefFeld.datum : entwurf.fehlend.first ?? zuletzt ?? PruefFeld.isin) }
-        return zuletzt ?? entwurf.offenePruefung.first ?? .betrag
+        return zuletzt ?? entwurf.frage(nil) ?? .betrag
     }
     /// Das Band steht nur, wenn es auf dem Beleg eine eindeutige Stelle zu diesem Feld gibt und die Zeile im Blatt steht.
     private var mitBand: Bool {
@@ -75,17 +75,30 @@ struct EntwurfFormular: View {
     /// Speichern erst, wenn alle Pflichtangaben da sind und jedes unsichere Feld einzeln bestätigt ist.
     private var darfSpeichern: Bool { entwurf.darfSpeichern }
 
+    /// Die Zahl, die in der falschen Währung dasteht.
+    private var falsch: PruefFeld? { entwurf.inFremderWaehrung?.feld }
+
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: gross ? [] : [.sectionHeaders]) {
-                kopf
-                Section { inhalt } header: { ausschnitt }
+        ScrollViewReader { leser in
+            RollSeite {
+                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: gross ? [] : [.sectionHeaders]) {
+                    kopf
+                    Section { inhalt } header: { ausschnitt }
+                }
+                .textGrenze()
+                .padding(.horizontal, stil.rand)
+                .padding(.bottom, 24)
             }
-            .textGrenze()
-            .padding(.horizontal, stil.rand)
-            .padding(.bottom, 24)
+            // Bei größter Schrift passt nicht alles auf den Bildschirm: Das Feld mit der falschen Zahl rückt samt Hinweis und Knopf nach oben.
+            .onChange(of: fokus == nil ? falsch : nil, initial: true) { _, feld in
+                guard gross, let feld else { return }
+                Task { @MainActor in
+                    // Erst muss die Seite stehen.
+                    try? await Task.sleep(for: .milliseconds(150))
+                    withAnimation(ruhig || Foto.an ? nil : .easeInOut(duration: 0.3)) { leser.scrollTo(feld, anchor: .top) }
+                }
+            }
         }
-        .fotoUnten()
         .scrollDismissesKeyboard(.interactively)
         // Bei größter Schrift rollt der Fuß als letztes Stück der Seite mit: Er nähme sonst der Rückfrage den Platz.
         .safeAreaInset(edge: .bottom, spacing: 0) { if fokus == nil, !gross, !(datumOffen && frage == .datum) { fuss.seitenFuss(weich: true) } }
@@ -224,9 +237,12 @@ struct EntwurfFormular: View {
             if feld == .datum, datumOffen { kalender }
             if !entwurf.deutungen(feld).isEmpty { deutung(feld) }
             // Solange hier getippt oder ein Tag gewählt wird, wäre der Vorschlag doppelt.
-            if fokus == feld { beimTippen(feld) } else if dran, !(feld == .datum && datumOffen) { antwort(feld) }
+            if fokus == feld { beimTippen(feld) } else if feld == falsch { fremdeZahl(feld, dran: dran) } else if dran, !(feld == .datum && datumOffen) { antwort(feld) }
         }
         .padding(.vertical, gross ? 12 : 0)
+        // Dorthin rollt die Seite: dann stehen 16 zwischen Kopf und Feld.
+        .padding(.top, gross && feld == falsch ? 4 : 0)
+        .id(feld)
         .padding(.bottom, dran ? 10 : 0)
         .padding(.horizontal, Prueflage.textrand)
     }
@@ -256,6 +272,44 @@ struct EntwurfFormular: View {
         .padding(.top, gross ? Self.unterMarker : 2)
     }
 
+    /// Direkt unter einer Zahl vom Beleg, die in der fremden Währung dasteht: was auf dem Beleg steht und was es umgerechnet ist. Den richtigen Wert
+    /// setzt der Hauptknopf ein, wenn der Beleg ihn hergibt; wer bei seiner Zahl bleibt, sagt das ausdrücklich.
+    private func fremdeZahl(_ feld: PruefFeld, dran: Bool) -> some View {
+        let richtig = entwurf.richtigerWert(feld), da = entwurf.inFremderWaehrung
+        let zahl = da?.wert ?? "", fremd = da?.waehrung ?? ""
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(richtig.map { T("capture.foreign.known", zahl + "\u{00A0}" + fremd, wertText(feld, $0)) } ?? T("capture.foreign.here", zahl, fremd, Steuerland.aktuell.waehrung))
+                .font(stil.zeile).monospacedDigit().foregroundStyle(stil.pruefen).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("fremdeZahl")
+            if dran {
+                if gross { hauptAntwort(feld).padding(.top, 12) }
+                leise(wegeBeiFremder(feld, mitVorschlag: richtig != nil))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, gross ? Self.unterMarker : 4)
+    }
+
+    private func wegeBeiFremder(_ feld: PruefFeld, mitVorschlag: Bool) -> [Nebenweg] {
+        let bleibt = Nebenweg(id: "bleibt-" + feld.rawValue, titel: T("confirm.value", entwurf.wertText(feld) ?? "")) {
+            entwurf.bleibtBei(feld)
+            weiter(nach: feld)
+        }
+        // Ohne Vorschlag öffnet schon der Hauptknopf das Feld.
+        guard mitVorschlag else { return [bleibt] }
+        return [Nebenweg(id: "anders-" + feld.rawValue, titel: T("open.other")) { oeffne(feld) }, bleibt]
+    }
+
+    private func wertText(_ feld: PruefFeld, _ wert: Double) -> String { feld == .kurs ? wert.kursGenau : wert.geldImmer }
+
+    /// Setzt einen Wert ein, den die App aus dem Beleg kennt.
+    private func uebernimm(_ wert: Double, _ feld: PruefFeld) {
+        einmal {
+            entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
+            weiter(nach: feld)
+        }
+    }
+
     /// Steht im Feld oder auf dem Beleg ein Wert, den man bestätigen kann?
     private func istGelesen(_ feld: PruefFeld) -> Bool { !entwurf.istLeer(feld) || entwurf.fraglich(feld) != nil }
 
@@ -263,13 +317,10 @@ struct EntwurfFormular: View {
     /// Bestätigung nennt ihren Wert, damit niemand etwas bestätigt, das er gerade nicht sieht.
     private func hauptAntwort(_ feld: PruefFeld) -> some View {
         Group {
-            if let wert = entwurf.vorschlag(feld)?.wert {
-                Button(T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
-                    einmal {
-                        entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
-                        weiter(nach: feld)
-                    }
-                }
+            if let wert = feld == falsch ? entwurf.richtigerWert(feld) : entwurf.vorschlag(feld)?.wert {
+                Button(T("open.take", wertText(feld, wert))) { uebernimm(wert, feld) }
+            } else if feld == falsch {
+                Button(entwurf.aendern(feld)) { einmal { oeffne(feld) } }
             } else if istGelesen(feld), let wert = entwurf.wertText(feld) {
                 Button(T("confirm.value", wert)) {
                     einmal {
@@ -280,9 +331,7 @@ struct EntwurfFormular: View {
             } else if feld == .art {
                 Menu { artAuswahl } label: { Text(T("open.kind")) }.menuStyle(.button)
             } else {
-                // In einer Zeile steht das Wort klein, auf der Taste groß.
-                let titel = T(feld == .datum ? "open.date" : "open.enter")
-                Button(titel.prefix(1).uppercased() + titel.dropFirst()) { einmal { oeffne(feld) } }
+                Button(entwurf.eintragen(feld)) { einmal { oeffne(feld) } }
             }
         }
         .buttonStyle(HauptTaste())
@@ -299,9 +348,9 @@ struct EntwurfFormular: View {
     /// Ist die Rückfrage beantwortet, öffnet sich die nächste.
     private func weiter(nach feld: PruefFeld) {
         fokus = nil
-        zuletzt = entwurf.offenePruefung.first ?? feld
+        zuletzt = entwurf.frage(nil) ?? feld
         // Der Hauptknopf fragt jetzt etwas anderes: VoiceOver sagt, was.
-        if let neu = entwurf.offenePruefung.first { UIAccessibility.post(notification: .announcement, argument: T("check.named", entwurf.titel(neu))) }
+        if let neu = entwurf.frage(nil) { UIAccessibility.post(notification: .announcement, argument: T("check.named", entwurf.titel(neu))) }
     }
 
     private func warum(_ feld: PruefFeld, gelesen: Bool) -> String {
@@ -485,7 +534,7 @@ struct EntwurfFormular: View {
         }
         .font(feldSchrift(feld))
         .monospacedDigit()
-        .foregroundStyle(entwurf.unlesbar(feld) ? stil.pruefen : offen && !leer ? offenFarbe(feld) : stil.tinte)
+        .foregroundStyle(entwurf.unlesbar(feld) || (feld == falsch && fokus != feld) ? stil.pruefen : offen && !leer ? offenFarbe(feld) : stil.tinte)
         return FlexZeile(ausrichtung: .firstTextBaseline, knapp: true) {
             beschriftung(titel)
             FlexLuecke()
@@ -563,7 +612,7 @@ struct EntwurfFormular: View {
         Picker(T("field.kind"), selection: Binding<BuchungsArt?>(get: { entwurf.istLeer(.art) ? nil : entwurf.art }, set: { neu in
             guard let neu else { return }
             entwurf.waehle(art: neu)
-            zuletzt = entwurf.offenePruefung.first ?? .art
+            zuletzt = entwurf.frage(nil) ?? .art
         })) {
             ForEach(BuchungsArt.allCases) { Text($0.titel).tag(Optional($0)) }
         }
@@ -653,7 +702,7 @@ struct EntwurfFormular: View {
     private func waehle(_ tag: Date) {
         entwurf.waehle(datum: tag)
         datumOffen = false
-        zuletzt = entwurf.offenePruefung.first ?? .datum
+        zuletzt = entwurf.frage(nil) ?? .datum
     }
 
     // MARK: Unter dem Blatt
@@ -682,8 +731,6 @@ struct EntwurfFormular: View {
         }
         if let netto = entwurf.nachSteuern { hinweis(T("check.aftertax", netto.geldImmer)) }
         if entwurf.art == .kapitalmassnahme { hinweis(T("capture.corporate.footer")) }
-        // Sobald sich speichern lässt, steht die Warnung im Fuß.
-        if let falsch = falscheWaehrung, entwurf.wasFehlt != nil { hinweis(falsch, pruefen: true) }
         if let fremd = entwurf.fremdwaehrung {
             if let kurs = entwurf.gedruckterKurs {
                 hinweis(T("capture.foreign.rate", fremd, kurs.text))
@@ -695,11 +742,6 @@ struct EntwurfFormular: View {
                 hinweis(T("capture.foreign.converted", fremd, entwurf.gelesenes?.gerechneterKurs?.zahl.feld(2...8) ?? "", Steuerland.aktuell.waehrung))
             }
         }
-    }
-
-    /// Eine Zahl vom Beleg, aber in der fremden Währung.
-    private var falscheWaehrung: String? {
-        entwurf.inFremderWaehrung.map { T("capture.foreign.wrong", entwurf.titel($0.feld), $0.wert, $0.waehrung, Steuerland.aktuell.waehrung) }
     }
 
     private var betragFehlt: Bool { entwurf.offenePruefung.contains { $0.istGeld && entwurf.istLeer($0) } }
@@ -796,18 +838,14 @@ struct EntwurfFormular: View {
     }
 
     /// Fester Fuß, damit der Hauptknopf ohne Rollen zu sehen ist; nur bei größter Schrift steht er am Ende der Seite. Solange etwas offen ist,
-    /// beantwortet der Knopf die eine Rückfrage, darüber steht, wie viel noch fehlt. „Speichern“ gibt es erst danach, die Warnung vor einer Zahl
-    /// in fremder Währung direkt darüber.
+    /// beantwortet der Knopf die eine Rückfrage, darüber steht, wie viel noch fehlt. „Speichern“ gibt es erst danach, auch nicht neben einer Zahl
+    /// in der falschen Währung.
     private var fuss: some View {
         VStack(spacing: 8) {
-            if let fehlt = entwurf.wasFehlt {
+            if let fehlt = entwurf.wasFehlt ?? falsch.map({ T("confirm.left", entwurf.titel($0)) }) {
                 // VoiceOver nennt alle offenen Angaben beim Namen.
                 Text(entwurf.offeneZahl > 1 ? T("open.count", String(entwurf.offeneZahl)) : fehlt).accessibilityLabel(fehlt).font(stil.notiz).foregroundStyle(stil.gedaempft).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true).nebenbei()
-            } else if let falsch = falscheWaehrung {
-                // Direkt über „Speichern“: Niemand speichert Dollar als Euro, ohne es gelesen zu haben.
-                Text(falsch).font(stil.zeile).foregroundStyle(stil.pruefen).multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             if let frage, !gross {
                 hauptAntwort(frage)

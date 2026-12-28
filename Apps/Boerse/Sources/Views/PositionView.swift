@@ -38,7 +38,7 @@ struct PositionView: View {
 
     var body: some View {
         let g = geschichte
-        return ScrollView {
+        return RollSeite {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf(markiert: g.weg.summe)
@@ -75,13 +75,9 @@ struct PositionView: View {
         }
         .grundFlaeche()
         .unterseite()
-        .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
-        .task {
-            // Nur für Bildschirmfotos: `-shotOpen positionswert` tippt die große Zahl an.
-            guard Foto.an, UserDefaults.standard.string(forKey: "shotOpen") == "positionswert" else { return }
-            try? await Task.sleep(nanoseconds: 700_000_000)
-            herkunft = kursHerkunft
-        }
+        .sheet(item: $herkunft) { BelegBlatt(herkunft: $0).fotoBlatt() }
+        // Nur für Bildschirmfotos: `-shotOpen positionswert` tippt die große Zahl an.
+        .task { await FotoZiel.shared.oeffneBlatt("positionswert") { herkunft = $0 ? kursHerkunft : nil } }
         .confirmationDialog(T("position.delete.confirm"), isPresented: $loeschenFragen, titleVisibility: .visible) {
             Button(T("position.delete"), role: .destructive) {
                 let weg = position
@@ -236,7 +232,7 @@ struct PositionView: View {
                     .anchorPreference(key: Bandanker.self, value: .bounds) { [.summe: $0] }
                     // Direkt unter dem Betrag, was er ist: Oben steht der heutige Wert, hier das Bezahlte.
                     if g.weg.betrag != nil {
-                        Text(Self.bezahlt(g.verlauf.gebuehrenImEinstand))
+                        Text(Self.bezahlt(g.verlauf.gebuehrenImEinstand, nachVerkauf: Self.mitVerkauf(g.schritte)))
                             .font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
                             .frame(maxWidth: .infinity, alignment: schriftgroesse.isAccessibilitySize ? .leading : .trailing)
                     }
@@ -249,11 +245,23 @@ struct PositionView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(["= " + Stueckzahl.text(position.stueck), g.weg.betrag?.geld,
-                             g.weg.betrag == nil ? nil : Self.bezahlt(g.verlauf.gebuehrenImEinstand)].compactMap { $0 }.joined(separator: ", "))
+                             g.weg.betrag == nil ? nil : Self.bezahlt(g.verlauf.gebuehrenImEinstand, nachVerkauf: Self.mitVerkauf(g.schritte))].compactMap { $0 }.joined(separator: ", "))
     }
 
-    /// „bezahlt, mit 11,30 € Gebühren“, ohne Gebühren nur „bezahlt“.
-    static func bezahlt(_ gebuehren: Double) -> String { gebuehren > 0 ? T("position.paid.sum", gebuehren.geld) : T("position.paid.only") }
+    /// „bezahlt, mit 11,30 € Gebühren“, ohne Gebühren nur „bezahlt“. Nach einem Verkauf ist es nur noch der Teil für die Stücke, die noch da sind:
+    /// „Anschaffungswert, mit 9,97 € Gebühren“.
+    static func bezahlt(_ gebuehren: Double, nachVerkauf: Bool = false) -> String {
+        if nachVerkauf { return gebuehren > 0 ? T("position.cost.sum", gebuehren.geld) : T("position.cost") }
+        return gebuehren > 0 ? T("position.paid.sum", gebuehren.geld) : T("position.paid.only")
+    }
+
+    static func mitVerkauf(_ schritte: [Rechner.BestandsSchritt]) -> Bool { schritte.contains { $0.art == .verkauf } }
+
+    /// Betrag eines Schritts: Was ein Verkauf einbrachte, trägt ein Plus.
+    static func schrittBetrag(_ art: BuchungsArt, _ wert: Double) -> String? {
+        guard wert > 0 else { return nil }
+        return art == .verkauf ? VerkaufteView.mitVorzeichen(wert) : wert.geld
+    }
 
     private func schrittZeile(_ schritt: Rechner.BestandsSchritt) -> some View {
         let stueck = Stueckzahl.text(schritt.aenderung, vorzeichen: schritt.aenderung >= 0 ? "+ " : "− ")
@@ -261,8 +269,8 @@ struct PositionView: View {
         let art = Self.art(schritt)
         // Derselbe Betrag wie unter „Belege“: was laut Beleg abging oder gutgeschrieben wurde, beim Verkauf also nach Steuern.
         let wert = buchung(zu: schritt).map(Depotblatt.ausmachend) ?? schritt.betrag
-        let betrag = wert > 0 ? wert.geld : nil
-        return BelegListenZeile(titel: stueck, zusatz: [tag, art].compactMap { $0 }.joined(separator: "\u{00A0}· "), betrag: betrag)
+        let betrag = Self.schrittBetrag(schritt.art, wert)
+        return BelegListenZeile(titel: stueck, zusatz: [tag, art].compactMap { $0 }.joined(separator: "\u{00A0}· "), betrag: betrag, eingang: schritt.art == .verkauf)
             .herkunftAntippbar { zeige(schritt) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([schritt.art.titel, schritt.datum.local(date: .long, time: .omitted), stueck, betrag].compactMap { $0 }.joined(separator: ", "))
@@ -275,7 +283,7 @@ struct PositionView: View {
     static func art(_ schritt: Rechner.BestandsSchritt) -> String? {
         switch schritt.art {
         case .kauf: return nil
-        case .verkauf: return schritt.art.titel
+        case .verkauf: return T("position.sold.received")
         default: return schritt.art.titel + "\u{00A0}· " + T("field.pieces.after") + " " + schritt.bestand.eingabe
         }
     }
@@ -433,6 +441,7 @@ struct PositionAngabenView: View {
     @Query(sort: \Buchung.datum, order: .reverse) private var alleBuchungen: [Buchung]
     @State private var korrektur: Buchung?
     @Environment(\.dynamicTypeSize) private var schriftgroesse
+    @State private var gerollt = false
     @State private var kursText = ""
     /// Wie Kurs und TER beim Öffnen dastanden: Nur wer den Text ändert, ändert den Wert.
     @State private var kursVorher = ""
@@ -452,6 +461,7 @@ struct PositionAngabenView: View {
                         TextField(T("field.name"), text: $nameText, axis: .vertical).autocorrectionDisabled()
                     }
                 }
+                .merktRollen($gerollt)
                 angabe {
                     feldZeile(T("position.price")) {
                         TextField("0", text: $kursText, prompt: blass("0")).keyboardType(.decimalPad).onSubmit(kursUebernehmen)
@@ -527,9 +537,11 @@ struct PositionAngabenView: View {
             }
         }
         .listStyle(.plain)
+        .coordinateSpace(name: Rollraum.name)
         .environment(\.defaultMinListRowHeight, 20)
         .scrollContentBackground(.hidden)
         .textGrenze()
+        .deckenderKopf(gerollt)
         .grundFlaeche()
         .navigationTitle(T("position.more"))
         .navigationBarTitleDisplayMode(.inline)

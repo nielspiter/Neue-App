@@ -22,7 +22,7 @@ struct VerkaufteView: View {
     }
 
     var body: some View {
-        ScrollView {
+        RollSeite {
             VStack(alignment: .leading, spacing: 0) {
                 Titel(T("sold.title"))
                 if verkaeufe.isEmpty {

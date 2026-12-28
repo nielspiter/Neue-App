@@ -104,7 +104,7 @@
 10-pruefen-sicher-groesste-schrift -shotStage 2 -shotOpen pruefen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-pruefen-gebuehr-groesste-schrift -shotStage 2 -shotOpen pruefen-gebuehr-fehlt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-pruefen-nachfrage-groesste-schrift -shotStage 2 -shotOpen pruefen-nachfrage -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-pruefen-dollar-warnung-groesste-schrift -shotStage 2 -shotOpen pruefen-dollar-warnung -shotUnten YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-pruefen-dollar-warnung-groesste-schrift -shotStage 2 -shotOpen pruefen-dollar-warnung -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-erfassen-liest-groesste-schrift -shotStage 2 -shotOpen erfassen-liest -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-depot-nach-speichern-groesste-schrift -shotStage 2 -seedDemo YES -shotAnkunft YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-unlesbar-groesste-schrift -shotStage 2 -shotOpen erfassen-unlesbar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -112,6 +112,9 @@
 10-depotwert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-pl-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-position-gerollt-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen position -shotRollen 0.3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-auswertung-gerollt-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen auswertung -shotRollen 0.3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-pruefen-gerollt-groesste-schrift -shotStage 2 -shotOpen pruefen -shotRollen 0.4 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 1-begruessung-dunkel -shotStage 0
@@ -121,6 +124,9 @@ dark
 3b-belegzeile-dunkel -shotStage 2 -seedDemo YES -shotOpen belegzeile
 3c-depotwert-dunkel -shotStage 2 -seedDemo YES -shotOpen summe
 3d-auswertung-ohne-plus-dunkel -shotStage 2 -seedDemo YES -shotOpen auswertung -shotOhnePlus YES
+3d-auswertung-anbieter-dunkel -shotStage 2 -seedDemo YES -shotOpen auswertung -shotAnbieter YES
+4c-pruefen-dollar-warnung-dunkel -shotStage 2 -shotOpen pruefen-dollar-warnung
+10-position-gerollt-groesste-schrift-dunkel -shotStage 2 -seedDemo YES -shotOpen position -shotRollen 0.3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 3e-position-dunkel -shotStage 2 -seedDemo YES -shotOpen position
 4-erfassen-liest-dunkel -shotStage 2 -shotOpen erfassen-liest
 4b-pruefen-dunkel -shotStage 2 -shotOpen pruefen
@@ -137,6 +143,7 @@ klein
 11-begruessung -shotStage 0
 11-startplan -shotStage 1
 11-depot -shotStage 2 -seedDemo YES
+11-ein-beleg-groesste-schrift -shotStage 2 -seedOne YES -shotAnkunft YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-erfassen -shotStage 2 -shotOpen erfassen
 11-pruefen -shotStage 2 -shotOpen pruefen
 11-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher

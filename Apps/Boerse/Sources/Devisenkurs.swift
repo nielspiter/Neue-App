@@ -52,6 +52,8 @@ extension DokumentLeser {
             let genannt = ["DEVISEN", "DEV.-KURS", "DEV. KURS", "UMRECHNUNGSKURS", "WECHSELKURS", "UMRECHNUNG"].contains { gross.contains($0) }
             guard genannt || knapp.contains(heim + "/" + von) || knapp.contains(von + "/" + heim) else { continue }
             let darunter = zahlen(in: zeile).isEmpty && index + 1 < zeilen.count ? zeilen[index + 1] : nil
+            // „Wechselkurs des Bruttowertes fehlt“, darunter eine Auftragsnummer: Ein Kurs in der nächsten Zeile hat Nachkommastellen.
+            if let darunter, treffer("(?<![\\d.,])\\d{1,4}[.,]\\d{2,8}(?![\\d.,]*\\d)", in: darunter).isEmpty { continue }
             guard let kurs = darunter.map(ersteKurszahl) ?? ersteKurszahl(zeile) else { continue }
             let genannte = Set(alleWaehrungen(in: zeile + " " + (darunter ?? ""))), paare = waehrungspaare(in: zeile + " " + (darunter ?? ""))
             // Mehrere Paare in einer Zeile hat schon `amPaar` zugeordnet: Hier ließe sich nur raten.

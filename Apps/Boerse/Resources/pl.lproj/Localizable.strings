@@ -206,7 +206,7 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Wartość portfela";
-"depot.analysis.link" = "Analiza";
+"depot.analysis.link" = "Koszty i podział";
 "depot.period" = "%@ · według dokumentów do %@";
 "depot.fees.title" = "Opłaty zapłacone bezpośrednio";
 "depot.fees.period" = "Prowizje i opłaty transakcyjne z ostatnich 12 miesięcy, według potwierdzeń transakcji";
@@ -451,4 +451,26 @@
 "payouts.figures.differ" = "Netto to kwota po odjęciu podatków i opłat.";
 "open.converted" = "Przeliczono: %1$@. Proszę porównać %2$@ i kurs %3$@ z dokumentem.";
 "capture.foreign.converted" = "Dokument w %1$@. Przeliczono na %3$@ po kursie %2$@ z dokumentu.";
-"capture.foreign.wrong" = "%1$@: %2$@ to kwota w %3$@. Wpisz kwotę w %4$@.";
+"open.enter.security" = "Wpisz papier";
+"open.enter.isin" = "Wpisz ISIN";
+"open.enter.pieces" = "Wpisz liczbę sztuk";
+"open.enter.price" = "Wpisz kurs";
+"open.enter.pershare" = "Wpisz kwotę na sztukę";
+"open.enter.gross" = "Wpisz kwotę brutto";
+"open.enter.amount" = "Wpisz wartość transakcji";
+"open.enter.sum" = "Wpisz kwotę";
+"open.enter.fees" = "Wpisz opłaty";
+"open.enter.taxes" = "Wpisz podatki";
+"open.enter.withholding" = "Wpisz podatek u źródła";
+"open.fix.sum" = "Zmień kwotę";
+"open.fix.price" = "Zmień kurs";
+"open.fix.pershare" = "Zmień kwotę na sztukę";
+"open.fix.fees" = "Zmień opłaty";
+"open.fix.taxes" = "Zmień podatki";
+"open.fix.withholding" = "Zmień podatek u źródła";
+"capture.foreign.known" = "Na dokumencie widnieje %1$@. Po przeliczeniu: %2$@.";
+"capture.foreign.here" = "%1$@ to kwota w %2$@. Wpisz ją w %3$@.";
+"depot.next.short" = "Kolejny dokument";
+"depot.costs.year" = "%@ rocznie";
+"position.sold.received" = "Sprzedaż, otrzymano";
+"position.cost.sum" = "Koszt nabycia, w tym opłaty: %@";

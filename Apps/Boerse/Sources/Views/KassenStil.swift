@@ -28,6 +28,9 @@ extension View {
         if let b = Foto.breite { frame(width: b).frame(maxWidth: .infinity).background(stil.linie.ignoresSafeArea()) } else { self }
     }
 
+    /// Nur für Bildschirmfotos: meldet, dass das Blatt offen ist.
+    func fotoBlatt() -> some View { onAppear { if Foto.an { FotoZiel.shared.blattOffen = true } } }
+
     /// Nur für Bildschirmfotos: `-shotUnten YES` zeigt das Ende einer langen Seite.
     @ViewBuilder func fotoUnten() -> some View {
         // `-shotRollen 0.1` rollt ein Zehntel des Wegs.

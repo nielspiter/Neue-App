@@ -50,17 +50,42 @@ enum Depotblatt {
     }
 
     /// Regel für den Weg: Er steht nur, wenn mindestens zwei Schritte da sind, alle sichtbar, und ihre Stückzahlen genau den Bestand ergeben.
-    /// Mit Verkäufen stimmt die Stückzahl noch, die Beträge ergeben den Anschaffungswert aber nicht mehr: Dann steht er weiter in seiner
-    /// eigenen Zeile. Ist die Liste gekürzt oder fehlt ein Beleg, gibt es weder Summe noch Weg.
+    /// Der Anschaffungswert steht daneben, wenn die Käufe ihn ergeben, nach Verkäufen anteilig gekürzt wie im Rechenkern. Nach einer
+    /// Kapitalmaßnahme bleibt er in seiner eigenen Zeile. Ist die Liste gekürzt oder fehlt ein Beleg, gibt es weder Summe noch Weg.
     static func bestandsweg(_ schritte: [Rechner.BestandsSchritt], sichtbar: Int, stueck: Double, einstand: Double) -> Bestandsweg {
         guard schritte.count > 1, sichtbar == schritte.count, abs(schritte.reduce(0) { $0 + $1.aenderung } - stueck) < 0.000_1 else { return Bestandsweg() }
-        let bezahlt = schritte.reduce(0) { $0 + $1.betrag }
-        let passt = schritte.allSatisfy { $0.art == .kauf } && abs(bezahlt - einstand) < 0.005 * Double(schritte.count + 1)
+        var bezahlt = 0.0, bestand = 0.0
+        for schritt in schritte.reversed() {
+            if schritt.aenderung < 0, bestand > 0 { bezahlt *= max(0, 1 + schritt.aenderung / bestand) } else { bezahlt += schritt.betrag }
+            bestand = schritt.bestand
+        }
+        let passt = schritte.allSatisfy { $0.art == .kauf || $0.art == .verkauf } && abs(bezahlt - einstand) < 0.005 * Double(schritte.count + 1)
         return Bestandsweg(summe: true, betrag: passt ? einstand : nil)
     }
 
     /// „Nächsten Beleg erfassen“ steht auf dem Depot, bis drei Belege oder Eingaben da sind.
     static func zeigtNaechsten(bewegungen: Int, beispiel: Bool) -> Bool { !beispiel && bewegungen < 3 }
+
+    /// Was unter dem Namen der eben geänderten Position steht. „5 Stück“ entfällt, wenn daneben schon „5 × 126,10 €“ steht.
+    static func bestandsZeile(_ rechnung: String?, stueck: Double, betrag: String) -> String? {
+        rechnung == Stueckzahl.text(stueck) && betrag.hasPrefix(stueck.eingabe + " × ") ? nil : rechnung
+    }
+
+    /// „37 € im Jahr“: die laufenden Kosten des Depots, dieselbe Zahl wie in der Auswertung, auf ganze Euro; unter 10 € mit Cent. `nil`, solange zu
+    /// einem Fonds die Kosten fehlen: Dann wäre die Summe zu klein.
+    static func kostenImJahr(_ positionen: [PositionsDaten], buchungen: [BuchungsDaten], depotgebuehr: Double, stichtag: Date) -> String? {
+        guard !positionen.isEmpty, Rechner.terFehlt(positionen).fehlt == 0 else { return nil }
+        let laufend = Rechner.kostenImJahr(positionen: positionen, buchungen: buchungen, depotgebuehr: depotgebuehr, stichtag: stichtag).laufend
+        return T("depot.costs.year", laufend >= 9.995 || laufend < 0.005 ? laufend.geldGanz : laufend.geld)
+    }
+
+    /// Rang jeder Gruppe der Auswertung nach ihrer größten Position im Depot: Dasselbe Papier hat auf allen Seiten dieselbe Farbe.
+    static func raenge(_ positionen: [PositionsDaten], gruppe: (PositionsDaten) -> String) -> [String: Int] {
+        var raenge: [String: Int] = [:]
+        let sortiert = positionen.sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
+        for (rang, p) in sortiert.enumerated() where raenge[gruppe(p)] == nil { raenge[gruppe(p)] = rang }
+        return raenge
+    }
 
     /// Kurze Namen je ISIN. Zwei Anteilsklassen desselben Fonds behalten ihren Zusatz, sonst stünde derselbe Name zweimal da.
     static func namen(_ positionen: [Position], _ buchungen: [Buchung] = []) -> [String: String] {

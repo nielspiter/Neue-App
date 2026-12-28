@@ -206,7 +206,7 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Valor de la cartera";
-"depot.analysis.link" = "Análisis";
+"depot.analysis.link" = "Costes y reparto";
 "depot.period" = "%@ · según sus justificantes hasta el %@";
 "depot.fees.title" = "Comisiones pagadas directamente";
 "depot.fees.period" = "Comisiones y gastos de los últimos 12 meses, según sus liquidaciones";
@@ -451,4 +451,26 @@
 "payouts.figures.differ" = "El neto es lo que llegó tras impuestos y gastos.";
 "open.converted" = "Convertido: %1$@. Compare %2$@ y el cambio %3$@ con el justificante.";
 "capture.foreign.converted" = "Documento en %1$@. Convertido a %3$@ con el cambio %2$@ del documento.";
-"capture.foreign.wrong" = "%1$@: %2$@ es el importe en %3$@. Introduzca el importe en %4$@.";
+"open.enter.security" = "Introducir valor";
+"open.enter.isin" = "Introducir ISIN";
+"open.enter.pieces" = "Introducir cantidad";
+"open.enter.price" = "Introducir cotización";
+"open.enter.pershare" = "Introducir importe por título";
+"open.enter.gross" = "Introducir importe bruto";
+"open.enter.amount" = "Introducir importe efectivo";
+"open.enter.sum" = "Introducir importe";
+"open.enter.fees" = "Introducir comisiones";
+"open.enter.taxes" = "Introducir impuestos";
+"open.enter.withholding" = "Introducir retención";
+"open.fix.sum" = "Cambiar importe";
+"open.fix.price" = "Cambiar cotización";
+"open.fix.pershare" = "Cambiar importe por título";
+"open.fix.fees" = "Cambiar comisiones";
+"open.fix.taxes" = "Cambiar impuestos";
+"open.fix.withholding" = "Cambiar retención";
+"capture.foreign.known" = "En el documento figuran %1$@. Convertido: %2$@.";
+"capture.foreign.here" = "%1$@ es el importe en %2$@. Introdúzcalo en %3$@.";
+"depot.next.short" = "Siguiente";
+"depot.costs.year" = "%@ al año";
+"position.sold.received" = "Venta, recibido";
+"position.cost.sum" = "Coste de adquisición, con %@ de comisiones";

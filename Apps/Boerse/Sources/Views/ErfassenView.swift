@@ -140,7 +140,7 @@ struct ErfassenView: View {
         case "pruefen-vor-steuern": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.vorSteuernText))
         case "pruefen-dollar-offen": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.dollarOffenText))
         case "pruefen-dollar-warnung":
-            // Der Dollarbetrag ist als Betrag in Euro eingetragen, sonst ist nichts mehr offen: Die Warnung steht über „Speichern“.
+            // Der Dollarbetrag ist als Betrag in Euro eingetragen, sonst ist nichts mehr offen: Die Warnung steht unter dem Betrag.
             var e = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.dollarOffenText))
             e.setze(.betrag, 30.0.feld())
             entwurf = e
@@ -193,7 +193,7 @@ struct ErfassenView: View {
     // MARK: Auswahl
 
     private var auswahl: some View {
-        ScrollView {
+        RollSeite {
             VStack(alignment: .leading, spacing: 0) {
                 if let unlesbares, !liest {
                     unlesbar(unlesbares)
@@ -717,6 +717,10 @@ struct Entwurf {
     private var lage: ErkannteAbrechnung?
     /// Felder, die nur offen sind, weil die Rechnung die Summe des Belegs nicht trifft: Geht sie nach einer Eingabe auf, sind sie erledigt.
     private var vomAbgleich: Set<PruefFeld> = []
+    /// Zahlen in fremder Währung, bei denen der Nutzer trotz der Warnung bleibt.
+    private var trotzWarnung: Set<PruefFeld> = []
+    /// Reihenfolge der Abzüge: zuerst, was auf dem Beleg eine Zeile hat. Sie ändert sich beim Tippen nicht, damit nichts springt.
+    private var abzugFolge: [PruefFeld] = PruefFeld.allCases.filter(\.istAbzug)
     private var vorgaben: [PruefFeld: Vorgabe] = [:]
 
     /// Von der App eingesetzte Zahl. Solange niemand den Text ändert, gilt der Wert selbst und nicht, was sich aus dem Text zurücklesen lässt.
@@ -776,6 +780,17 @@ struct Entwurf {
             let texte = zeilen.map { $0.text.trimmingCharacters(in: .whitespaces) }
             lage = texte == DokumentLeser.rohZeilen(quelltext) ? erkannt : DokumentLeser.parse(text: texte.joined(separator: "\n"))
         }
+        ordneAbzuege()
+    }
+
+    private mutating func ordneAbzuege() {
+        let da = PruefFeld.allCases.filter { $0.istAbzug && (!belegStellen($0).isEmpty || !beschrifteteZeilen($0).isEmpty) }
+        abzugFolge = da + PruefFeld.allCases.filter { $0.istAbzug && !da.contains($0) }
+    }
+
+    /// Bildschirm-Reihenfolge, die Abzüge am Ende nach dem Beleg.
+    private func geordnet(_ felder: Set<PruefFeld>) -> [PruefFeld] {
+        (PruefFeld.allCases.filter { !$0.istAbzug } + abzugFolge).filter { felder.contains($0) }
     }
 
     private mutating func setzeVorgabe(_ feld: PruefFeld, _ wert: Double?, _ schreibe: (Double) -> String) {
@@ -984,7 +999,7 @@ struct Entwurf {
     /// Eine eingetragene Zahl, die der Beleg für dieses Feld in der fremden Währung nennt: 25,50 USD sind nicht 25,50 €.
     var inFremderWaehrung: (feld: PruefFeld, wert: String, waehrung: String)? {
         guard let e = erkannt, let fremd = e.fremdwaehrung else { return nil }
-        for feld in PruefFeld.allCases where feld.istGeld && moeglich.contains(feld) && !wieGelesen(feld) {
+        for feld in PruefFeld.allCases where feld.istGeld && moeglich.contains(feld) && !wieGelesen(feld) && !trotzWarnung.contains(feld) {
             guard let z = zahl(feld), z > 0 else { continue }
             let teile = (e.originale[feld] ?? []).filter { $0.waehrung == fremd }
             // Der Beleg nennt genau diesen Betrag auch in der Währung des Kontos, oder die Umrechnung ergibt ihn.
@@ -1011,6 +1026,27 @@ struct Entwurf {
         }
         return nil
     }
+
+    /// Der richtige Betrag zu einer Zahl in fremder Währung, wenn der Beleg ihn sicher hergibt: Sein Kurs ist gedruckt und eindeutig, und er macht
+    /// aus der eingetragenen Zahl genau den gelesenen Wert. Sonst `nil`, dann wird nichts vorgeschlagen.
+    func richtigerWert(_ feld: PruefFeld) -> Double? {
+        guard inFremderWaehrung?.feld == feld, let e = erkannt, let satz = e.umrechnung, e.gerechneterKurs != nil, !umrechnungUnsicher,
+              !e.ohneKurs.contains(feld), let z = zahl(feld) else { return nil }
+        let gelesen: Double?
+        switch feld {
+        case .betrag: gelesen = e.betrag
+        case .kurs: gelesen = e.kurs
+        case .gebuehren: gelesen = e.gebuehren
+        case .steuern: gelesen = abs(e.steuern)
+        case .quellensteuer: gelesen = e.quellensteuer
+        default: gelesen = nil
+        }
+        guard let gelesen, gelesen > 0, abs(z * satz - gelesen) <= max(feld == .kurs ? 0.0051 : 0.0151, gelesen * 0.0005) else { return nil }
+        return feld == .kurs ? (gelesen * 10_000).rounded() / 10_000 : Rechner.runde(gelesen)
+    }
+
+    /// „30,00 € stimmt“: Der Nutzer bleibt bei seiner Zahl. Ändert er sie danach, wird neu geprüft.
+    mutating func bleibtBei(_ feld: PruefFeld) { trotzWarnung.insert(feld) }
 
     private var eingetrageneSteuer: Double { (zahl(.steuern) ?? 0) * (steuerGutgeschrieben && kannGutschriftSein ? -1 : 1) }
 
@@ -1062,7 +1098,7 @@ struct Entwurf {
 
     /// Noch zu bestätigende Felder in Bildschirm-Reihenfolge.
     var offenePruefung: [PruefFeld] {
-        var offen = PruefFeld.allCases.filter { zuPruefen.contains($0) && !bestaetigt.contains($0) }
+        var offen = geordnet(zuPruefen.subtracting(bestaetigt))
         // Ist die Stückzahl oder der Kurs berichtigt und ergibt jetzt beides den Betrag, ist auch das andere bewiesen.
         if fremdwaehrung == nil, !offen.contains(.betrag), !bestaetigt.isDisjoint(with: [.stueck, .kurs]), kursGehtAuf { offen.removeAll { $0 == .stueck || $0 == .kurs } }
         // Ein Abzug, der auf dem Beleg steht, aber nicht ins Feld kam, zählt nicht als null: Erst die Eingabe entscheidet.
@@ -1070,9 +1106,9 @@ struct Entwurf {
         return offen.filter { !vomAbgleich.contains($0) }
     }
 
-    /// Immer nur eine Rückfrage steht offen: die angetippte, sonst die erste. Fragen allein bestätigt nichts.
+    /// Immer nur eine Rückfrage steht offen: die angetippte, sonst eine Zahl in der falschen Währung, sonst die erste. Fragen allein bestätigt nichts.
     func frage(_ angetippt: PruefFeld?) -> PruefFeld? {
-        let offen = offenePruefung
+        let falsch = inFremderWaehrung?.feld, offen = [falsch].compactMap { $0 } + offenePruefung
         return angetippt.flatMap { offen.contains($0) ? $0 : nil } ?? offen.first
     }
 
@@ -1140,6 +1176,7 @@ struct Entwurf {
     mutating func setze(_ feld: PruefFeld, _ neu: String) {
         guard feld != .art, feld != .datum, neu != text(feld) else { return }
         schreib(feld, neu)
+        trotzWarnung.remove(feld)
         guard unsicher.contains(feld) else { return }
         if neu.trimmingCharacters(in: .whitespaces).isEmpty { bestaetigt.remove(feld) } else { bestaetigt.insert(feld) }
         holeZurueck(nach: feld)
@@ -1194,7 +1231,9 @@ struct Entwurf {
         zurueckgehalten = []
         fraglicheWerte = [:]
         nachgetragen = []
+        trotzWarnung = []
         halteZurueck(e)
+        ordneAbzuege()
     }
 
     /// Trägt die gelesenen Zahlen ein.
@@ -1272,7 +1311,7 @@ struct Entwurf {
     // MARK: Aufteilung der Prüfseite
 
     /// Zuoberst alles, was beim Lesen unsicher war. Die Zeilen bleiben auch nach dem Bestätigen dort, damit nichts springt.
-    var unsichereFelder: [PruefFeld] { PruefFeld.allCases.filter { zuPruefen.contains($0) } }
+    var unsichereFelder: [PruefFeld] { geordnet(zuPruefen) }
 
     /// Was zu dieser Art der Buchung gehört. Nur das wird auch gespeichert: Nichts zählt mit, was nicht zu sehen ist.
     private var moeglich: [PruefFeld] {
@@ -1384,10 +1423,10 @@ struct Entwurf {
     }
 
     /// Wie viele Angaben noch offen sind: zu bestätigen oder einzutragen.
-    var offeneZahl: Int { Set(offenePruefung).union(fehlend).count }
+    var offeneZahl: Int { Set(offenePruefung).union(fehlend).union([inFremderWaehrung?.feld].compactMap { $0 }).count }
 
-    /// Vollständig, und jede Rückfrage ist beantwortet.
-    var darfSpeichern: Bool { kannSpeichern && offenePruefung.isEmpty }
+    /// Vollständig, jede Rückfrage ist beantwortet, und keine Zahl steht in der falschen Währung da.
+    var darfSpeichern: Bool { kannSpeichern && offenePruefung.isEmpty && inFremderWaehrung == nil }
 
     /// Der Wert eines Felds, wie er auf der Taste und beim Lesen dasteht; `nil`, wenn es leer ist und nichts zu bestätigen wäre.
     func wertText(_ feld: PruefFeld) -> String? {
@@ -1429,6 +1468,33 @@ struct Entwurf {
         case .gebuehren: return T("field.fees")
         case .steuern: return T(steuerGutgeschrieben && kannGutschriftSein ? "field.taxes.credit" : "field.taxes")
         case .quellensteuer: return T("field.withholding")
+        }
+    }
+
+    /// Was auf der Taste steht, die das Feld öffnet: immer mit dem Namen der Angabe.
+    func eintragen(_ feld: PruefFeld) -> String {
+        switch feld {
+        case .art: return T("open.kind")
+        case .datum: return T("open.date")
+        case .name: return T("open.enter.security")
+        case .isin: return T("open.enter.isin")
+        case .stueck: return T("open.enter.pieces")
+        case .kurs: return art == .ausschuettung ? T("open.enter.pershare") : T("open.enter.price")
+        case .betrag: return art == .ausschuettung ? T("open.enter.gross") : art == .kauf || art == .verkauf ? T("open.enter.amount") : T("open.enter.sum")
+        case .gebuehren: return T("open.enter.fees")
+        case .steuern: return T("open.enter.taxes")
+        case .quellensteuer: return T("open.enter.withholding")
+        }
+    }
+
+    /// Dasselbe für eine Zahl, die schon dasteht und nicht stimmt; Kurswert und Bruttobetrag heißen hier einfach „Betrag“.
+    func aendern(_ feld: PruefFeld) -> String {
+        switch feld {
+        case .kurs: return art == .ausschuettung ? T("open.fix.pershare") : T("open.fix.price")
+        case .gebuehren: return T("open.fix.fees")
+        case .steuern: return T("open.fix.taxes")
+        case .quellensteuer: return T("open.fix.withholding")
+        case .betrag, .art, .datum, .name, .isin, .stueck: return T("open.fix.sum")
         }
     }
 
@@ -1496,13 +1562,19 @@ struct Entwurf {
     func bandStellen(_ feld: PruefFeld) -> [DokumentLeser.GeleseneZeile] {
         // Gelesen, aber nicht bewiesen: Die Zeile zeigt, wo es steht, auch wenn das Feld leer bleibt.
         let gelesen = wieGelesen(feld) || (istLeer(feld) && zurueckgehalten.contains(feld) && ([.datum, .gebuehren, .steuern, .quellensteuer].contains(feld) || fraglicheWerte[feld] != nil))
-        if gelesen, !belegStellen(feld).isEmpty { return belegStellen(feld) }
+        // Eine Zahl in fremder Währung steht genau so auf dem Beleg.
+        if gelesen || inFremderWaehrung?.feld == feld, !belegStellen(feld).isEmpty { return belegStellen(feld) }
         guard istLeer(feld), offenePruefung.contains(feld) else { return [] }
         return beschrifteteZeile(feld).map { [$0] } ?? []
     }
 
     /// Für die Lage des Ausschnitts und für den Marker eines offenen, leeren Felds: die Zeile, in der ein nicht gelesener Wert stehen müsste, wenn es genau eine gibt.
     func beschrifteteZeile(_ feld: PruefFeld) -> DokumentLeser.GeleseneZeile? {
+        let treffer = beschrifteteZeilen(feld)
+        return treffer.count == 1 ? treffer[0] : nil
+    }
+
+    private func beschrifteteZeilen(_ feld: PruefFeld) -> [DokumentLeser.GeleseneZeile] {
         let wort: String
         switch feld {
         case .datum: wort = "schlu(?:ss|ß)tag|handelstag|handelsdatum|ausführung(?:stag|sdatum)?\\b|zahltag"
@@ -1513,10 +1585,9 @@ struct Entwurf {
         case .steuern: wort = "(?:kapitalertrags?steuer|kest|kapest)\\b"
         case .quellensteuer: wort = "\\w*\\s?quellensteuer|qust"
         case .isin: wort = "isin"
-        default: return nil
+        default: return []
         }
-        let treffer = zeilen.filter { $0.text.trimmingCharacters(in: .whitespaces).lowercased().range(of: "^(?:" + wort + ")", options: .regularExpression) != nil }
-        return treffer.count == 1 ? treffer[0] : nil
+        return zeilen.filter { $0.text.trimmingCharacters(in: .whitespaces).lowercased().range(of: "^(?:" + wort + ")", options: .regularExpression) != nil }
     }
 
     /// Für einen Abzug, der nirgends steht: die Zeile mit der Summe, die nicht aufgeht.

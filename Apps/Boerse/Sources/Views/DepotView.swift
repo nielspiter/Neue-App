@@ -20,6 +20,7 @@ struct DepotView: View {
     @AppStorage(Steuerland.key) private var landRaw = Steuerland.de.rawValue
     @AppStorage(DepotEinstellung.gemeinsamKey) private var gemeinsam = false
     @AppStorage(DepotEinstellung.freistellungKey) private var freistellung = 1000.0
+    @AppStorage(DepotEinstellung.depotgebuehrKey) private var depotgebuehr = 0.0
 
     @State private var herkunft: Herkunft?
     @Namespace private var raum
@@ -95,6 +96,9 @@ struct DepotView: View {
                     }
                 }
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if naechsterFest { naechster.padding(.horizontal, stil.rand).padding(.vertical, 12).background(stil.grund).overlay(alignment: .top) { Linie() } }
+            }
             .simultaneousGesture(TapGesture().onEnded { beendeAnkunft() }, including: streifen == nil ? .subviews : .all)
             .navigationDestination(item: $weg) { ziel in
                 Group {
@@ -151,7 +155,8 @@ struct DepotView: View {
         case "steuer": herkunft = steuer.herkunft
         default: break
         }
-        FotoZiel.shared.wartet = false
+        // Öffnet die Unterseite noch ein Blatt, wartet das Foto darauf.
+        if !FotoZiel.mitBlatt.contains(ziel) { FotoZiel.shared.wartet = false }
     }
 
     /// Auf langsamen Testrechnern geht der erste Versuch manchmal verloren: dann noch einmal.
@@ -449,7 +454,7 @@ struct DepotView: View {
                     PositionView(position: position)
                 } label: {
                     PositionsZeile(name: zeilen[i].name, betrag: zeilen[i].betrag, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0,
-                                   farbe: sortiert.count > 1 ? Self.farbe(eintrag.offset) : nil, betragUnten: unter, bestand: neu ? streifen?.rechnung : nil, geaendert: neu, breite: breite)
+                                   farbe: sortiert.count > 1 ? Self.farbe(eintrag.offset) : nil, betragUnten: unter, bestand: neu ? Depotblatt.bestandsZeile(streifen?.rechnung, stueck: position.stueck, betrag: zeilen[i].betrag) : nil, geaendert: neu, breite: breite)
                 }
                 .buttonStyle(.plain)
             }
@@ -507,17 +512,36 @@ struct DepotView: View {
             .padding(.top, 7)
             // Mit einer einzigen Position gibt es nichts zu verteilen; Gebühren und Steuern aus Plus bleiben erreichbar.
             if positionen.count > 1 || mitPlus {
-                NavigationLink { AuswertungView() } label: { DepotZeile(titel: T("depot.analysis.link")) }.buttonStyle(.plain)
+                NavigationLink { AuswertungView() } label: {
+                    DepotZeile(titel: T("depot.analysis.link"),
+                               wert: mitPlus ? Depotblatt.kostenImJahr(daten, buchungen: buchungsDaten, depotgebuehr: depotgebuehr, stichtag: jetzt) : T("depot.plus"), leise: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("auswertung")
             }
             steuerZeile
             verkauft
-            if Depotblatt.zeigtNaechsten(bewegungen: Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen).count, beispiel: beispiel) {
-                Button(T("depot.next"), action: onErfassen)
-                    .buttonStyle(HauptTaste())
-                    .accessibilityIdentifier("naechsterBeleg")
-                    .padding(.top, 26)
-            }
+            if zeigtNaechsten, !naechsterFest { naechster.padding(.top, 26) }
         }
+    }
+
+    private var zeigtNaechsten: Bool {
+        !positionen.isEmpty && Depotblatt.zeigtNaechsten(bewegungen: Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen).count, beispiel: beispiel)
+    }
+
+    /// Steht der Knopf „Nächsten Beleg erfassen“ fest über der Leiste? Wo die Seite länger als der Bildschirm werden kann (niedriges iPhone, größere Schrift), schnitte die
+    /// Leiste ihn sonst mitten durch.
+    static func knopfFest(klein: Bool, schrift: DynamicTypeSize) -> Bool { klein || schrift > .xLarge }
+
+    private var naechsterFest: Bool { zeigtNaechsten && Self.knopfFest(klein: Geraet.klein, schrift: schriftgroesse) }
+
+    /// Bei größter Schrift ein kurzes Wort in einer Zeile.
+    private var naechster: some View {
+        let gross = schriftgroesse.isAccessibilitySize
+        return Button(action: onErfassen) { Text(T(gross ? "depot.next.short" : "depot.next")).lineLimit(gross ? 1 : nil).minimumScaleFactor(gross ? 0.6 : 1) }
+            .buttonStyle(HauptTaste(knapp: true))
+            .accessibilityLabel(T("depot.next"))
+            .accessibilityIdentifier("naechsterBeleg")
     }
 
     /// Nur für Deutschland; Österreich und die Schweiz finden ihre Steuer in der Auswertung.

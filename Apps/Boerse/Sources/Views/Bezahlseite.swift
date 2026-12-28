@@ -114,7 +114,7 @@ struct Bezahlseite: View {
         let tarife = Tarif.alle(core.purchases)
         let wahl = tarife.first { $0.id == gewaehlt } ?? tarife.first
         GeometryReader { geo in
-            ScrollView {
+            RollSeite(bis: 52) {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf
                     // Auf niedrigen iPhones und bei sehr großer Schrift zuerst die Tarife: So sind beide Preise ohne Rollen zu sehen.

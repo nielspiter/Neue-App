@@ -653,6 +653,13 @@ enum DokumentLeser {
         if !ergebnis.kursBelegt, let st = handel.stueck, let nummer = handel.stueckZeile, istNennwert(st, zeilen[nummer...].prefix(2)) {
             ergebnis.stueckWiderlegt = true
         }
+        // Mehrere Buchungen auf einem Blatt: Welche Stückzahl gemeint ist, sagt es nicht.
+        if !ergebnis.kursBelegt, istAuszug(text) {
+            ergebnis.stueck = nil
+            ergebnis.fundstellen[.stueck] = nil
+            ergebnis.stueckWiderlegt = false
+            ergebnis.stueckFragwuerdig = false
+        }
         ergebnis.fremdwaehrung = (lesart.alle + [handel.kurs, ende].compactMap { $0 }).first(where: umrechnen.istFremd).map(umrechnen.waehrung)
         ergebnis.umrechnung = ergebnis.fremdwaehrung == nil ? nil : kursDevise
         ergebnis.nenntKurs = gedruckt != nil || (ergebnis.fremdwaehrung.map { nenntKursOhnePaar(zeilen, von: $0, nach: heim) } ?? false)
@@ -823,7 +830,9 @@ enum DokumentLeser {
     }
 
     private static let proStueck = ["pro stück", "je stück", "pro stueck", "je stueck", "per stück", "per stueck", "pro st.", "je st."]
-    private static let stueckMuster = ["(?:^|\\s)(?:stück|stueck|stk\\.?|st\\.)(?=\\s|:|$)", "^nominale", "^(?:berechtigte ?)?anzahl\\b", "(?:^|\\bnominal )st(?=\\s+\\d)"]
+    private static let stueckMuster = ["(?:^|\\s)(?:stück|stueck|stk\\.?)(?=\\s|:|$)",
+                                       // „St. Leonhardstrasse 25“ und „ST. A DIST“ nennen keine Stückzahl: Die Zahl muss gleich dahinter stehen.
+                                       "(?:^|\\s)st\\.(?=\\s*:?\\s*(?:\\d|$))", "^nominale", "^(?:berechtigte ?)?anzahl\\b", "(?:^|\\bnominal )st(?=\\s+\\d)"]
     private static let summenMuster = ["ausmachender betrag", "endbetrag", "gutschriftsbetrag", "zu ihren lasten", "zu ihren gunsten", "^gesamt\\b",
                                        "gesamtbetrag", "^total\\b", "^gutschrift\\b", "^belastung\\b", "^wert\\s+(?=\\d{1,2}\\.\\d{1,2}\\.\\d{4})",
                                        "^(?:netto )?zu ?(?:lasten|gunsten) (?:von )?(?:konto|iban)", "^buchung auf konto",
@@ -849,17 +858,41 @@ enum DokumentLeser {
     /// ist Geld. „Summe St. 720“ zählt vor den einzelnen Teilausführungen. Ziffern aus Kennungen sind nie eine Stückzahl.
     private static func stueckangaben(_ zeilen: [String]) -> [Betrag] {
         let ohneKennung = zeilen.map { ersetze("\\bWKN:?\\s*[A-Z0-9]{6}\\b", in: ersetze(isinMuster, in: $0, mit: " "), mit: " ") }
-        let ausgefuehrt = "ausgeführt\\s*:?\\s*(\\d[\\d.]*(?:,\\d+)?)\\s*st\\.(?=\\s|$)"
-        var davor: [Betrag] = [], uebrig = ohneKennung
+        let menge = "(\\d[\\d.]*(?:,\\d+)?)"
+        let ausgefuehrt = "ausgeführt\\s*:?\\s*" + menge + "\\s*st\\.(?=\\s|$)"
+        var davor: [Betrag] = [], uebrig = ohneKennung, teile: [Betrag] = []
         for (nummer, zeile) in ohneKennung.enumerated() {
             let klein = zeile.lowercased()
+            // „1 STK = NOM 100,000“ sagt, wofür ein Stück steht, nicht, wie viele es sind.
+            if istUmrechnungJeStueck(klein) {
+                uebrig[nummer] = ""
+                continue
+            }
+            // „Mischkurs von 19,35 EUR für insgesamt 1.560 Stück“ und darüber „Wir haben für Sie … gekauft“, darunter „500 N-Akt Muster AG“.
+            let insgesamt = "insgesamt\\s+" + menge + "\\s+(?:stücke?|stk|st)\\b", titel = "^" + menge + "\\s+[a-zäöü]"
+            let gehandelt = nummer > 0 && !treffer("wir haben für sie\\b.*(?:ge|ver)kauft", in: ohneKennung[nummer - 1].lowercased()).isEmpty
+            if let t = treffer(insgesamt, in: klein).first ?? (gehandelt ? treffer(titel, in: klein).first : nil),
+               let wert = gruppe(t, 1, in: klein).flatMap(zahl) {
+                davor.append(Betrag(wert: wert, waehrung: nil, zeile: nummer))
+                uebrig[nummer] = ""
+                continue
+            }
+            // „Stück ausgeführt 600“ je Teilausführung: Zusammen sind es die gehandelten Stücke, die Order darüber war vielleicht größer.
+            if let t = treffer("^stück ausgeführt\\s*:?\\s*" + menge + "$", in: klein).first, let wert = gruppe(t, 1, in: klein).flatMap(zahl) {
+                teile.append(Betrag(wert: wert, waehrung: nil, zeile: nummer))
+                uebrig[nummer] = ""
+                continue
+            }
             guard let t = treffer(ausgefuehrt, in: klein).first, let wert = gruppe(t, 1, in: klein).flatMap(zahl) else { continue }
             davor.append(Betrag(wert: wert, waehrung: nil, zeile: nummer))
             uebrig[nummer] = ""
         }
+        if davor.isEmpty, let erste = teile.first { davor = [Betrag(wert: teile.reduce(0) { $0 + $1.wert }, waehrung: nil, zeile: erste.zeile)] }
         let summe = alleBetraege(nach: ["^\\s*summe\\s+st\\."], in: uebrig, letzte: false)
         return (davor + summe + alleBetraege(nach: stueckMuster, in: uebrig, letzte: false, ausser: proStueck)).filter { $0.wert > 0 }
     }
+
+    private static func istUmrechnungJeStueck(_ klein: String) -> Bool { !treffer("\\bstk\\.?\\s*=\\s*nom", in: klein).isEmpty }
 
     private static func istNennwert(_ stueck: Double, _ zeilen: ArraySlice<String>) -> Bool {
         zeilen.contains { zeile in
@@ -878,7 +911,7 @@ enum DokumentLeser {
         for (nummer, zeile) in zeilen.enumerated() {
             // Kleingeschrieben wäre eine Kennung hinter dem Betrag nicht mehr als solche zu erkennen.
             let klein = ersetze(isinMuster, in: zeile, mit: " ").lowercased()
-            if proStueck.contains(where: { klein.contains($0) }) { continue }
+            if proStueck.contains(where: { klein.contains($0) }) || istUmrechnungJeStueck(klein) { continue }
             guard let t = treffer(muster, in: klein).first, let anzahl = gruppe(t, 1, in: klein).flatMap(zahl),
                   let ende = Range(t.range, in: klein)?.upperBound else { continue }
             let rest = String(klein[ende...])

@@ -206,7 +206,7 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Valore del portafoglio";
-"depot.analysis.link" = "Analisi";
+"depot.analysis.link" = "Costi e ripartizione";
 "depot.period" = "%@ · secondo i suoi giustificativi fino al %@";
 "depot.fees.title" = "Commissioni pagate direttamente";
 "depot.fees.period" = "Commissioni e spese degli ultimi 12 mesi, secondo le sue conferme d’operazione";
@@ -451,4 +451,26 @@
 "payouts.figures.differ" = "Il netto è quanto è arrivato dopo imposte e commissioni.";
 "open.converted" = "Convertito: %1$@. Confronti %2$@ e il cambio %3$@ con il documento.";
 "capture.foreign.converted" = "Documento in %1$@. Convertito in %3$@ al cambio %2$@ del documento.";
-"capture.foreign.wrong" = "%1$@: %2$@ è l’importo in %3$@. Inserisca l’importo in %4$@.";
+"open.enter.security" = "Inserire il titolo";
+"open.enter.isin" = "Inserire l’ISIN";
+"open.enter.pieces" = "Inserire la quantità";
+"open.enter.price" = "Inserire il prezzo";
+"open.enter.pershare" = "Inserire l’importo per unità";
+"open.enter.gross" = "Inserire l’importo lordo";
+"open.enter.amount" = "Inserire il controvalore";
+"open.enter.sum" = "Inserire l’importo";
+"open.enter.fees" = "Inserire le commissioni";
+"open.enter.taxes" = "Inserire le imposte";
+"open.enter.withholding" = "Inserire la ritenuta";
+"open.fix.sum" = "Modificare l’importo";
+"open.fix.price" = "Modificare il prezzo";
+"open.fix.pershare" = "Modificare l’importo per unità";
+"open.fix.fees" = "Modificare le commissioni";
+"open.fix.taxes" = "Modificare le imposte";
+"open.fix.withholding" = "Modificare la ritenuta";
+"capture.foreign.known" = "Sul documento figurano %1$@. Convertito: %2$@.";
+"capture.foreign.here" = "%1$@ è l’importo in %2$@. Lo inserisca in %3$@.";
+"depot.next.short" = "Prossimo";
+"depot.costs.year" = "%@ l’anno";
+"position.sold.received" = "Vendita, ricevuto";
+"position.cost.sum" = "Prezzo di carico, con %@ di commissioni";

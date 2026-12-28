@@ -206,7 +206,7 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Portfolio value";
-"depot.analysis.link" = "Analysis";
+"depot.analysis.link" = "Costs and breakdown";
 "depot.period" = "%@ · according to your records up to %@";
 "depot.fees.title" = "Fees paid directly";
 "depot.fees.period" = "Order fees and charges over the last 12 months, according to your trade confirmations";
@@ -451,4 +451,26 @@
 "payouts.figures.differ" = "The net amount is what arrived after taxes and fees.";
 "open.converted" = "Converted: %1$@. Please compare %2$@ and the rate %3$@ with the slip.";
 "capture.foreign.converted" = "Document in %1$@. Converted to %3$@ at the rate %2$@ stated on it.";
-"capture.foreign.wrong" = "%1$@: %2$@ is the amount in %3$@. Please enter the amount in %4$@.";
+"open.enter.security" = "Enter security";
+"open.enter.isin" = "Enter ISIN";
+"open.enter.pieces" = "Enter units";
+"open.enter.price" = "Enter price";
+"open.enter.pershare" = "Enter amount per unit";
+"open.enter.gross" = "Enter gross amount";
+"open.enter.amount" = "Enter trade value";
+"open.enter.sum" = "Enter amount";
+"open.enter.fees" = "Enter fees";
+"open.enter.taxes" = "Enter taxes";
+"open.enter.withholding" = "Enter withholding tax";
+"open.fix.sum" = "Change amount";
+"open.fix.price" = "Change price";
+"open.fix.pershare" = "Change amount per unit";
+"open.fix.fees" = "Change fees";
+"open.fix.taxes" = "Change taxes";
+"open.fix.withholding" = "Change withholding tax";
+"capture.foreign.known" = "The slip says %1$@. Converted: %2$@.";
+"capture.foreign.here" = "%1$@ is the amount in %2$@. Please enter it in %3$@.";
+"depot.next.short" = "Next slip";
+"depot.costs.year" = "%@ a year";
+"position.sold.received" = "Sale, received";
+"position.cost.sum" = "Cost basis, with %@ in fees";

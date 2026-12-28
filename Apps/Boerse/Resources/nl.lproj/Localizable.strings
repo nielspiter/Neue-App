@@ -206,7 +206,7 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Waarde van de portefeuille";
-"depot.analysis.link" = "Analyse";
+"depot.analysis.link" = "Kosten en verdeling";
 "depot.period" = "%@ · volgens uw stukken tot %@";
 "depot.fees.title" = "Direct betaalde kosten";
 "depot.fees.period" = "Transactiekosten en overige kosten van de laatste 12 maanden, volgens uw nota’s";
@@ -451,4 +451,26 @@
 "payouts.figures.differ" = "Netto is wat er na belasting en kosten binnenkwam.";
 "open.converted" = "Omgerekend: %1$@. Vergelijk %2$@ en de koers %3$@ met het afschrift.";
 "capture.foreign.converted" = "Document in %1$@. Omgerekend naar %3$@ met de koers %2$@ van het document.";
-"capture.foreign.wrong" = "%1$@: %2$@ is het bedrag in %3$@. Vul het bedrag in %4$@ in.";
+"open.enter.security" = "Effect invullen";
+"open.enter.isin" = "ISIN invullen";
+"open.enter.pieces" = "Aantal invullen";
+"open.enter.price" = "Koers invullen";
+"open.enter.pershare" = "Bedrag per stuk invullen";
+"open.enter.gross" = "Brutobedrag invullen";
+"open.enter.amount" = "Koerswaarde invullen";
+"open.enter.sum" = "Bedrag invullen";
+"open.enter.fees" = "Kosten invullen";
+"open.enter.taxes" = "Belasting invullen";
+"open.enter.withholding" = "Bronbelasting invullen";
+"open.fix.sum" = "Bedrag wijzigen";
+"open.fix.price" = "Koers wijzigen";
+"open.fix.pershare" = "Bedrag per stuk wijzigen";
+"open.fix.fees" = "Kosten wijzigen";
+"open.fix.taxes" = "Belasting wijzigen";
+"open.fix.withholding" = "Bronbelasting wijzigen";
+"capture.foreign.known" = "Op het afschrift staat %1$@. Omgerekend: %2$@.";
+"capture.foreign.here" = "%1$@ is het bedrag in %2$@. Vul het in %3$@ in.";
+"depot.next.short" = "Volgend afschrift";
+"depot.costs.year" = "%@ per jaar";
+"position.sold.received" = "Verkoop, ontvangen";
+"position.cost.sum" = "Aankoopwaarde, met %@ kosten";

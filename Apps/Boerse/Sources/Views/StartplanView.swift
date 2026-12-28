@@ -7,7 +7,7 @@ struct StartplanView: View {
     let onContinue: () -> Void
 
     var body: some View {
-        ScrollView {
+        RollSeite {
             VStack(alignment: .leading, spacing: 0) {
                 Titel(T("plan.title"))
                 Text(T("plan.line"))

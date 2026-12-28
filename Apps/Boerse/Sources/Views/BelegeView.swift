@@ -13,7 +13,7 @@ struct BelegeView: View {
         let belege = bewegt.filter { $0.quelle == .dokument }
         let eigene = bewegt.filter { $0.quelle != .dokument }
         let namen = Depotblatt.namen(positionen, buchungen)
-        ScrollView {
+        RollSeite {
             VStack(alignment: .leading, spacing: 0) {
                 Titel(belege.isEmpty ? T("depot.from.hand") : Anzahl.text(belege.count, "count.slips"))
                 if let kurse = Self.kurssatz(positionen) {

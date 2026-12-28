@@ -318,6 +318,7 @@ struct GanzerBeleg: View {
     /// Die Zeilen, von denen man kommt: Dort liegt der Marker, und dorthin rollt die Seite beim Öffnen.
     var marken: [DokumentLeser.GeleseneZeile] = []
     @State private var zoom: CGFloat = 1
+    @State private var gerollt = false
     @GestureState private var zug: CGFloat = 1
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var ruhig
@@ -335,7 +336,10 @@ struct GanzerBeleg: View {
                             }
                         }
                         .padding(12)
+                        .merktRollen($gerollt)
                     }
+                    .coordinateSpace(name: Rollraum.name)
+                    .deckenderKopf(gerollt)
                     .onAppear {
                         if !marken.isEmpty { leser.scrollTo(Self.marke, anchor: .center) } else if start > 0 { leser.scrollTo(start, anchor: .top) }
                     }
