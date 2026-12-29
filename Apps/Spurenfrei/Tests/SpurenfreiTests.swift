@@ -5691,7 +5691,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(CheckReport.spotTitle(term: "Haselnüsse", verdict: verdict), short)
         let reason = try XCTUnwrap(CheckReport.spotReason(term: "Haselnüsse", verdict: verdict))
         XCTAssertTrue(reason.contains(short))
-        XCTAssertFalse(reason.contains(Allergen.nuts.title))
+        // Lauf 20: In Sprachen, in denen Kurz- und Langname gleich sind (en „Tree nuts“), entfällt diese Prüfung.
+        if short != Allergen.nuts.title { XCTAssertFalse(reason.contains(Allergen.nuts.title)) }
         XCTAssertNil(CheckReport.spotTitle(term: "Zucker", verdict: verdict))
         XCTAssertEqual(SpotRequest(image: UIImage(), term: "Haselnüsse", title: short).title, short)
         // „möglich“: Fundstelle mit „Herkunft steht nicht da“, ohne langen Gruppennamen.
