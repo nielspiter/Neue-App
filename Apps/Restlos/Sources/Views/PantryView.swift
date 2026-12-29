@@ -52,7 +52,12 @@ enum UseByLabel {
     /// (eine Zeile weniger, vorher rund 100 pt leer unter dem Hinweis). Lauf 14 (N12): 426, unter dem Hinweis vorher nur
     /// rund 17 pt bis zur Kante (34 px im Bild), jetzt rund 33 pt.
     /// Lauf 15 (P16): 434, weil das Mengenfeld jetzt einen Rahmen von 36 pt Höhe hat (Zeile rund 8 pt höher).
-    static let sheetHeight: CGFloat = 434
+    /// Lauf 24 (AI13): 458. Neu ist die Zeile „Verbraucht · Weggeworfen“ (48 pt + 16 Abstand), dafür entfällt der Satz
+    /// unter dem Datum (≈ 40 pt). Im Bild „4-vorrat-bearbeiten“ (Lauf 23) endete der Satz bei y ≈ 845, die sichere Fläche
+    /// bei 866; die Aktionen enden so ebenfalls über der Kante.
+    static let sheetHeight: CGFloat = 458
+    /// Lauf 24 (AI13): Höhe der beiden Aktionen.
+    static let actionHeight: CGFloat = 48
 
     /// Lauf 14 (N12): Datum klein unter „Heute“ („28. Dez.“), ohne Jahr.
     static func shortDate(_ date: Date) -> String {
@@ -134,6 +139,10 @@ struct EditPantryItemSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Bindable var item: PantryItem
+    /// Lauf 24 (AI13): „Verbraucht“ und „Weggeworfen“ unten im Blatt; die Logik liegt beim Start (`HomeView.mark`, wie im
+    /// Menü an jeder Sache), das Blatt schließt danach.
+    var onUsed: (PantryItem) -> Void = { _ in }
+    var onWasted: (PantryItem) -> Void = { _ in }
     /// Lauf 16 (F5): große Schrift → Menge untereinander.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Lauf 10 (K10): Stand beim Öffnen, für „Abbrechen“.
@@ -236,13 +245,28 @@ struct EditPantryItemSheet: View {
                         }
                     }
                 } footer: {
+                    // Lauf 24 (AI13): Der allgemeine Satz „Restlos hat das Datum aus dem Foto geschätzt …“ entfällt (die
+                    // Zeile sagt schon „Verbrauchen bis (geschätzt)“); sein Platz gehört den Aktionen darunter. Die
+                    // Warnung bei Fleisch und Fisch bleibt.
                     if item.category == "meat_fish" {
                         // Lauf 5: Hinweis mit Warnsymbol statt Rot (Rot bleibt „heute“).
                         Label(T("pantry.meatWarn.long"), systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.ink)
-                    } else {
-                        Text(T("pantry.edit.note")).font(.footnote).foregroundStyle(Kitchen.secondary)
                     }
+                }
+                // Lauf 24 (AI13): zwei Aktionen nebeneinander, „Verbraucht“ grün (zählt als gerettet), „Weggeworfen“
+                // neutral. Dieselben Wörter und dieselbe Logik wie im Menü an jeder Sache.
+                SwiftUI.Section {
+                    HStack(spacing: 10) {
+                        actionButton(T("pantry.used"), symbol: "checkmark", tint: Kitchen.savedText, fill: Kitchen.savedFill) {
+                            onUsed(item)
+                        }
+                        actionButton(T("pantry.wasted"), symbol: "trash", tint: Kitchen.ink, fill: Kitchen.neutralFill) {
+                            onWasted(item)
+                        }
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
             }
             // Lauf 8 (G7): 16 pt zwischen den Gruppen, Rand wie überall.
@@ -312,6 +336,25 @@ struct EditPantryItemSheet: View {
             amountButton("minus", label: T("pantry.edit.amount.less"), delta: -1)
             amountButton("plus", label: T("pantry.edit.amount.more"), delta: 1)
         }
+    }
+
+    /// Lauf 24 (AI13): Aktion unten im Blatt (volle halbe Breite, 48 pt hoch); schließt das Blatt nach der Aktion.
+    private func actionButton(_ title: String, symbol: String, tint: Color, fill: Color,
+                              action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            dismiss()
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: UseByLabel.actionHeight)
+                .background(fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
     }
 
     /// Lauf 16 (F4): Abschluss des Blatts, egal wie es zugeht (Fertig, Abbrechen, Wegwischen).
@@ -452,7 +495,8 @@ struct ShoppingScreen: View {
         NavigationStack {
             ShoppingList()
                 .background(Kitchen.background.ignoresSafeArea())
-                .navigationTitle(T("shopping.title"))
+                // Lauf 24 (AI12): Titel = Name des Reiters („Einkauf“), wie „Rezepte“ und „Gerettet“.
+                .navigationTitle(T("tab.shopping"))
                 .toolbar(.hidden, for: .navigationBar)
         }
     }
@@ -575,7 +619,8 @@ struct ShoppingList: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
             // Lauf 20 „Zeitleiste“: gerundete Titelschrift wie Start und Gerettet (Serifen entfallen).
-            Text(T("shopping.title"))
+            // Lauf 24 (AI12): „Einkauf“ wie der Reiter (vorher „Einkaufsliste“ über dem Reiter „Einkauf“).
+            Text(T("tab.shopping"))
                 .font(Kitchen.titleLarge)
                 .foregroundStyle(Kitchen.ink)
                 .lineLimit(1)
@@ -662,9 +707,8 @@ struct ShoppingList: View {
                 .submitLabel(.done)
                 .onSubmit(add)
             Button(action: add) {
-                Image(systemName: "plus.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(empty ? Kitchen.secondary : Kitchen.ink)
+                // Lauf 24 (AI11): derselbe Plus-Knopf wie bei den Vorschlägen (`ShoppingPlus`), statt gefülltem Kreis.
+                ShoppingPlus(active: !empty)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -782,11 +826,8 @@ struct ShoppingList: View {
                 TimelinePicture(name: suggestion.name, category: Pantry.guessCategory(suggestion.name))
                 ShoppingRowText(name: suggestion.name, recipe: suggestion.recipe, done: false)
                 Spacer(minLength: 8)
-                Image(systemName: "plus")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Kitchen.missing)
-                    .frame(width: 32, height: 32)
-                    .background(Kitchen.missingFill, in: Circle())
+                // Lauf 24 (AI11): ein Plus-Stil auf der Seite (vorher hellblau hier, dunkel gefüllt im Feld oben).
+                ShoppingPlus(active: true)
             }
             .padding(.vertical, 10)
             .contentShape(Rectangle())
@@ -826,6 +867,24 @@ struct ShoppingList: View {
         try? context.save()
         newItem = ""
         focused = true
+    }
+}
+
+/// Lauf 24 (AI11): der eine Plus-Knopf der Einkaufsliste (Feld oben und Vorschläge): Plus in Tinte auf neutraler
+/// Kreisfläche 32 pt; ohne Eingabe im Feld Plus in Text 2. Vorher zwei Stile (dunkel gefüllter Kreis im Feld, hellblauer
+/// Kreis bei den Vorschlägen) neben dem Abhak-Kreis: drei Kontrollstile auf einer Seite.
+struct ShoppingPlus: View {
+    static let symbol: String = "plus"
+    static let size: CGFloat = 32
+    let active: Bool
+
+    var body: some View {
+        Image(systemName: Self.symbol)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(active ? Kitchen.ink : Kitchen.secondary)
+            .frame(width: Self.size, height: Self.size)
+            .background(Kitchen.neutralFill, in: Circle())
+            .accessibilityHidden(true)
     }
 }
 

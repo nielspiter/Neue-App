@@ -323,6 +323,8 @@
 "recipe.daysEstimated" = "Dagen geschat.";
 "recipe.rescuesNames" = "Redt %@";
 "recipe.rescuesShort" = "Redt %d";
+"recipe.rescuesSoon" = "Redt %d (bijna over)";
+"progress.week.legend" = "Groen getal: die dag geredde levensmiddelen";
 "recipe.toList" = "Boodschappenlijst";
 "recipe.useToday" = "vandaag opmaken";
 "result.change" = "Wijzigen";
@@ -362,7 +364,7 @@
 "home.useToday" = "Vandaag opmaken";
 "home.preview.title" = "Zo sorteert Restlos";
 "home.preview.badge" = "Voorbeeld";
-"home.preview.items" = "Rijst van gisteren|Spinazie|Yoghurt|Eieren";
+"home.preview.items" = "Rijst (gekookt)|Spinazie|Yoghurt|Eieren";
 "fridge.today.estimated" = "geschat";
 "home.quick.title" = "Snel toevoegen";
 "home.quick.sub" = "Eén tik voegt het toe met geschatte houdbaarheid.";

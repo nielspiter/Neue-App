@@ -323,6 +323,8 @@
 "recipe.daysEstimated" = "Jours estimés.";
 "recipe.rescuesNames" = "Sauve %@";
 "recipe.rescuesShort" = "Sauve %d";
+"recipe.rescuesSoon" = "Sauve %d (à finir bientôt)";
+"progress.week.legend" = "Chiffre vert : aliments sauvés ce jour-là";
 "recipe.toList" = "Liste de courses";
 "recipe.useToday" = "à utiliser aujourd'hui";
 "result.change" = "Modifier";
@@ -362,7 +364,7 @@
 "home.useToday" = "À finir aujourd’hui";
 "home.preview.title" = "Voici comment Restlos range";
 "home.preview.badge" = "Exemple";
-"home.preview.items" = "Riz de la veille|Épinards|Yaourt|Œufs";
+"home.preview.items" = "Riz (cuit)|Épinards|Yaourt|Œufs";
 "fridge.today.estimated" = "estimé";
 "home.quick.title" = "Ajout rapide";
 "home.quick.sub" = "Un toucher l'ajoute avec une durée estimée.";

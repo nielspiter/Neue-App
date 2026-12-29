@@ -149,13 +149,14 @@ struct ProgressScreen: View {
     /// gerettet (die Zahl steht immer im Kreis, nicht nur die Farbe), heute mit Ring in Tinte, sonst der Tag in Text 2.
     /// Ersetzt die Wochenreihe (Lauf 10), die Kennzahlen stehen in der Liste darunter.
     private var calendarCard: some View {
-        let counts: [Int] = RescueGoal.monthCounts(pantry)
-        let blanks: Int = RescueGoal.monthLeadingBlanks()
-        let today: Int = Calendar.current.component(.day, from: .now)
+        let calendar: Calendar = Calendar.current
         let letters: [String] = RescueGoal.weekdayLetters()
         // Lauf 22 (AD4): nur die laufende Woche (eine Reihe) statt des ganzen Monats; die Monatssumme steht im Ring.
-        let cells: [Int?] = RescueGoal.weekRow(blanks: blanks, days: counts.count, today: today)
-        return VStack(spacing: 6) {
+        // Lauf 24 (AI9): immer sieben Tage mit Datum, auch über die Monatsgrenze (vorher Fr/Sa/So leer, wenn der Monat am
+        // Donnerstag endete: „1. bis 3. Jan.“ fehlten, die Leiste wirkte kaputt). Tage aus dem anderen Monat grau.
+        let week: [Date] = RescueGoal.weekDays()
+        let counts: [Int] = RescueGoal.dayCounts(pantry, days: week)
+        return VStack(alignment: .leading, spacing: 8) {
             LazyVGrid(columns: ProgressLayout.calendarColumns, spacing: ProgressLayout.calendarRowSpacing) {
                 ForEach(Array(letters.enumerated()), id: \.offset) { _, letter in
                     Text(letter)
@@ -165,15 +166,26 @@ struct ProgressScreen: View {
                         .minimumScaleFactor(0.7)
                         .accessibilityHidden(true)
                 }
-                ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
-                    if let day {
-                        calendarDay(day, count: counts[day - 1], isToday: day == today)
-                    } else {
-                        Color.clear
-                            .frame(height: ProgressLayout.calendarCircle)
-                            .accessibilityHidden(true)
-                    }
+                ForEach(Array(week.enumerated()), id: \.offset) { index, date in
+                    calendarDay(calendar.component(.day, from: date), count: counts[index],
+                                isToday: calendar.isDateInToday(date),
+                                inMonth: calendar.isDate(date, equalTo: .now, toGranularity: .month))
                 }
+            }
+            // Lauf 24 (AI8): Was die kleine grüne Zahl heißt, steht einmal darunter (vorher mehrdeutig: Lebensmittel
+            // oder Gerichte?). Nur, wenn in der Woche etwas gerettet wurde.
+            if counts.contains(where: { $0 > 0 }) {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(Kitchen.saved)
+                        .frame(width: ProgressLayout.legendDot, height: ProgressLayout.legendDot)
+                        .accessibilityHidden(true)
+                    Text(T("progress.week.legend"))
+                        .font(.caption)
+                        .foregroundStyle(Kitchen.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 8)
             }
         }
         .padding(.horizontal, ProgressLayout.calendarInset)
@@ -185,12 +197,15 @@ struct ProgressScreen: View {
     /// Lauf 21 (AC9): Das Datum bleibt immer stehen. Ein Tag mit Gerettetem hat eine hellgrüne Fläche und oben rechts
     /// eine kleine grüne Zahl (wie viel an dem Tag gerettet); heute mit Ring in Tinte. Vorher ersetzte die Zahl das Datum
     /// („2“ am 28. und 29.), und eine Legende musste es erklären; die entfällt.
-    private func calendarDay(_ day: Int, count: Int, isToday: Bool) -> some View {
+    /// Lauf 24 (AI9): `inMonth: false` (Tag aus dem Vor- oder Folgemonat in derselben Woche) in Text 3. (AI8): Ohne
+    /// Erklärung blieb die kleine Zahl mehrdeutig; eine Zeile Legende steht jetzt einmal unter der Woche.
+    private func calendarDay(_ day: Int, count: Int, isToday: Bool, inMonth: Bool) -> some View {
         let size: CGFloat = ProgressLayout.calendarCircle
+        let plain: Color = inMonth ? Kitchen.secondary : Kitchen.tertiary
         return Text(String(day))
             .font(isToday || count > 0 ? Font.body.weight(.semibold) : Font.body)
             .monospacedDigit()
-            .foregroundStyle(count > 0 ? Kitchen.savedText : (isToday ? Kitchen.ink : Kitchen.secondary))
+            .foregroundStyle(count > 0 ? Kitchen.savedText : (isToday ? Kitchen.ink : plain))
             .lineLimit(1)
             .frame(width: size, height: size)
             .background {
@@ -230,9 +245,11 @@ struct ProgressScreen: View {
         let nextTitle: String? = next.flatMap { step in badges.all.first { $0.id == step.id }?.title }
         let allText: String = T("progress.badges.all", badges.unlocked.count, badges.all.count)
         return VStack(spacing: 0) {
+            // Lauf 24 (AI8): ein Ziel sichtbar (der Ring „Ziel 30“). Die Unterzeile „Diese Woche 2 von 3 Reste-Gerichten“
+            // war ein zweites Ziel mit anderer Einheit direkt unter dem Ring; sie entfällt.
             listRow(symbol: ProgressLayout.streakSymbol,
                     title: "\(streak) " + (streak == 1 ? T("progress.week.metric.streak.one") : T("progress.week.metric.streak")),
-                    sub: T("progress.week.line", Achievements.cookedThisWeek(recipes), Achievements.weeklyGoal))
+                    sub: nil)
             Rectangle().fill(Kitchen.line).frame(height: 1).padding(.leading, 72)
             // Lauf 21 (AC10): Die Zeile „Nächstes Abzeichen“ klappt alle Abzeichen auf (Pfeil rechts); ohne nächstes
             // Abzeichen steht dort „Alle Abzeichen (7 von 7)“. Vorher eine eigene Zeile darunter, die halb unter der Leiste lag.
@@ -439,6 +456,8 @@ enum ProgressLayout {
     /// Lauf 21 (AC9): kleine grüne Zahl oben rechts am Datum (mindestens 16 pt), 4 pt nach außen versetzt.
     static let calendarBadge: CGFloat = 16
     static let calendarBadgeOffset: CGFloat = 4
+    /// Lauf 24 (AI8): grüner Punkt der Legende unter der Woche.
+    static let legendDot: CGFloat = 8
     static var calendarColumns: [GridItem] {
         Array(repeating: GridItem(.flexible(minimum: calendarCircle), spacing: calendarSpacing), count: 7)
     }
@@ -730,13 +749,12 @@ struct KitchenProfileView: View {
                     .accessibilityAddTraits(.isHeader)
                 EmptyFridgeView(message: T("plan.fridge"))
                 // Lauf 10 (K9): Antworten als Kapseln mit Symbol („2 Personen“, „30 Min.“, „alles“) statt loser grauer Zeile.
-                FlowLayout(spacing: 6) {
-                    ForEach(Array(PlanSummary.chips(answers).enumerated()), id: \.offset) { _, chip in
-                        KitchenPill(text: chip.text, systemImage: chip.symbol, kind: .neutral)
-                    }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(summary)
+                // Lauf 24 (AI15): eine ruhige Zeile „2 Personen · 30 Min. · Keine Einschränkung“ statt drei Kapseln mit
+                // Symbol (zweizeilig, eine weitere Rahmenform unter der Karte).
+                Text(summary)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(Kitchen.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 howItWorks
                     .padding(.top, 6)
             }

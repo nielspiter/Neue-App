@@ -328,6 +328,10 @@ struct FridgeResultView: View {
                                            excluded.insert(item.name)
                                        })
                         .disabled(pantryAdded != nil)
+                    // Lauf 24 (AI3): Der Hauptknopf steht als normale Zeile direkt unter der Zeitleiste, die er übernimmt
+                    // (scrollt mit), statt fest unten im Dock. Dort stand in Ruhelage die Überschrift „Daraus kochst du
+                    // heute“ halb hinter dem Knopf (Bild „9-ergebnis“, y 770–790). Weggelassen: Dock und `safeAreaInset`.
+                    mainButton
                     // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
                     let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
                     let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
@@ -392,17 +396,16 @@ struct FridgeResultView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
-            // Lauf 8 (G10): Hauptknopf unten; der Inhalt endet über der Leiste (`safeAreaInset`).
-            // Lauf 20 „Zeitleiste“ (E-2): feste Knopfleiste ohne Verlauf mit „In den Vorrat übernehmen“; danach
-            // „<erstes Rezept> kochen“.
-            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+            // Lauf 8 (G10) bis Lauf 23: Hauptknopf fest unten (`safeAreaInset`, Dock). Lauf 24 (AI3): als Zeile im Inhalt
+            // (`mainButton`), nichts steht mehr halb hinter einem Knopf.
         }
         .onAppear { appeared = true }
     }
 
-    /// Lauf 20: erst übernehmen (der Kern der Zeitleiste), dann kochen.
+    /// Lauf 20: erst übernehmen (der Kern der Zeitleiste), dann kochen. Lauf 24 (AI3): an derselben Stelle im Inhalt,
+    /// direkt unter der Zeitleiste (vorher `bottomBar` fest unten).
     @ViewBuilder
-    private var bottomBar: some View {
+    private var mainButton: some View {
         if pantryAdded == nil && !chosenIngredients.isEmpty {
             Button(action: addToPantry) {
                 Label(T("timeline.result.adopt"), systemImage: "checkmark")
@@ -410,10 +413,6 @@ struct FridgeResultView: View {
                     .minimumScaleFactor(0.75)
             }
             .buttonStyle(KitchenPrimaryButtonStyle())
-            .padding(.horizontal, Kitchen.edge)
-            .padding(.top, KitchenButtonDock.gap)
-            .padding(.bottom, 10)
-            .background { KitchenButtonDock() }
         } else {
             cookButton
         }
@@ -449,11 +448,7 @@ struct FridgeResultView: View {
                     .minimumScaleFactor(0.75)
             }
             .buttonStyle(KitchenPrimaryButtonStyle())
-            .padding(.horizontal, Kitchen.edge)
-            // Lauf 17 (S3): Dock mit Linie statt Verlauf; die zweite Karte stand in Ruhelage halb durchsichtig darunter.
-            .padding(.top, KitchenButtonDock.gap)
-            .padding(.bottom, 10)
-            .background { KitchenButtonDock() }
+            // Lauf 24 (AI3): ohne Dock und eigenen Rand; steht im Inhalt (Rand der Seite).
         }
     }
 

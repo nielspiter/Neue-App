@@ -323,6 +323,8 @@
 "recipe.daysEstimated" = "Giorni stimati.";
 "recipe.rescuesNames" = "Salva %@";
 "recipe.rescuesShort" = "Salva %d";
+"recipe.rescuesSoon" = "Salva %d (in scadenza)";
+"progress.week.legend" = "Numero verde: alimenti salvati quel giorno";
 "recipe.toList" = "Lista della spesa";
 "recipe.useToday" = "da usare oggi";
 "result.change" = "Modifica";
@@ -362,7 +364,7 @@
 "home.useToday" = "Da usare oggi";
 "home.preview.title" = "Così Restlos mette in ordine";
 "home.preview.badge" = "Esempio";
-"home.preview.items" = "Riso avanzato|Spinaci|Yogurt|Uova";
+"home.preview.items" = "Riso (cotto)|Spinaci|Yogurt|Uova";
 "fridge.today.estimated" = "stimato";
 "home.quick.title" = "Aggiunta rapida";
 "home.quick.sub" = "Un tocco lo aggiunge con una durata stimata.";

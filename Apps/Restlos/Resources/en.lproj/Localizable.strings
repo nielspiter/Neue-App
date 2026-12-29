@@ -323,6 +323,8 @@
 "recipe.daysEstimated" = "Days are estimates.";
 "recipe.rescuesNames" = "Saves %@";
 "recipe.rescuesShort" = "Saves %d";
+"recipe.rescuesSoon" = "Saves %d (due soon)";
+"progress.week.legend" = "Green number: food rescued that day";
 "recipe.toList" = "Shopping list";
 "recipe.useToday" = "use today";
 "result.change" = "Edit";
@@ -362,7 +364,7 @@
 "home.useToday" = "Use today";
 "home.preview.title" = "How Restlos sorts it";
 "home.preview.badge" = "Example";
-"home.preview.items" = "Day-old rice|Spinach|Yogurt|Eggs";
+"home.preview.items" = "Rice (cooked)|Spinach|Yogurt|Eggs";
 "fridge.today.estimated" = "estimated";
 "home.quick.title" = "Quick add";
 "home.quick.sub" = "One tap adds it with an estimated shelf life.";

@@ -471,6 +471,8 @@ enum RescueGoal {
     /// Lauf 22 (AD4): nur die Reihe des Monatskalenders mit dem heutigen Tag (7 Felder, `nil` = Tag aus dem Vor- oder
     /// Folgemonat). Vorher der ganze Monat (5–6 Reihen), bei 2 belegten von 31 Tagen ein Drittel leerer Bildschirm; die
     /// Summe des Monats steht im Ring darüber. Getestet.
+    /// Lauf 24 (AI9): „Gerettet“ nutzt `weekDays` (sieben Tage mit Datum auch über die Monatsgrenze); `weekRow` bleibt
+    /// als Rechnung der Monatsreihe.
     static func weekRow(blanks: Int, days: Int, today: Int) -> [Int?] {
         let blankCells: [Int?] = Array(repeating: nil, count: max(blanks, 0))
         let dayCells: [Int?] = (0..<max(days, 0)).map { index in Optional(index + 1) }
@@ -481,6 +483,27 @@ enum RescueGoal {
         var out: [Int?] = start < cells.count ? Array(cells[start..<min(start + 7, cells.count)]) : []
         while out.count < 7 { out.append(nil) }
         return out
+    }
+
+    /// Lauf 24 (AI9): die sieben Tage der laufenden Woche (erster Tag = erster Wochentag des Kalenders, wie
+    /// `weekdayLetters`), auch über die Monatsgrenze („28. 29. 30. 31. 1. 2. 3.“). `weekRow` ließ Tage aus dem anderen
+    /// Monat leer. Getestet.
+    static func weekDays(now: Date = .now, calendar: Calendar = .current) -> [Date] {
+        let today: Date = calendar.startOfDay(for: now)
+        let weekday: Int = calendar.component(.weekday, from: today)
+        let back: Int = (weekday - calendar.firstWeekday + 7) % 7
+        let start: Date = calendar.date(byAdding: .day, value: -back, to: today) ?? today
+        return (0..<7).map { offset in calendar.date(byAdding: .day, value: offset, to: start) ?? start }
+    }
+
+    /// Lauf 24 (AI9): Gerettetes (verbraucht) je Tag in `days`, gleiche Zählung wie `monthCounts`, aber monatsübergreifend.
+    static func dayCounts(_ items: [PantryItem], days: [Date], calendar: Calendar = .current) -> [Int] {
+        days.map { day in
+            items.filter { item in
+                guard let used = item.usedAt else { return false }
+                return calendar.isDate(used, inSameDayAs: day)
+            }.count
+        }
     }
 
     /// Lauf 20: leere Felder vor dem 1. im Kalender (erste Spalte = erster Wochentag des Kalenders, wie `weekdayLetters`).

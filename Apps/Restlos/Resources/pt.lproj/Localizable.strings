@@ -323,6 +323,8 @@
 "recipe.daysEstimated" = "Dias estimados.";
 "recipe.rescuesNames" = "Salva %@";
 "recipe.rescuesShort" = "Salva %d";
+"recipe.rescuesSoon" = "Salva %d (a terminar)";
+"progress.week.legend" = "Número verde: alimentos salvos nesse dia";
 "recipe.toList" = "Lista de compras";
 "recipe.useToday" = "usar hoje";
 "result.change" = "Alterar";
@@ -362,7 +364,7 @@
 "home.useToday" = "Usar hoje";
 "home.preview.title" = "Assim o Restlos organiza";
 "home.preview.badge" = "Exemplo";
-"home.preview.items" = "Arroz de ontem|Espinafres|Iogurte|Ovos";
+"home.preview.items" = "Arroz (cozido)|Espinafres|Iogurte|Ovos";
 "fridge.today.estimated" = "estimado";
 "home.quick.title" = "Adicionar rápido";
 "home.quick.sub" = "Um toque adiciona-o com validade estimada.";

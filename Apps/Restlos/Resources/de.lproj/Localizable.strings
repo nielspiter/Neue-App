@@ -323,6 +323,8 @@
 "recipe.daysEstimated" = "Tage geschätzt.";
 "recipe.rescuesNames" = "Rettet %@";
 "recipe.rescuesShort" = "Rettet %d";
+"recipe.rescuesSoon" = "Rettet %d (bald fällig)";
+"progress.week.legend" = "Grüne Zahl: an dem Tag gerettete Lebensmittel";
 "recipe.toList" = "Einkaufsliste";
 "recipe.useToday" = "heute verbrauchen";
 "result.change" = "Ändern";
@@ -362,7 +364,7 @@
 "home.useToday" = "Heute verbrauchen";
 "home.preview.title" = "So sortiert Restlos ein";
 "home.preview.badge" = "Beispiel";
-"home.preview.items" = "Reis vom Vortag|Spinat|Joghurt|Eier";
+"home.preview.items" = "Reis (gekocht)|Spinat|Joghurt|Eier";
 "fridge.today.estimated" = "geschätzt";
 "home.quick.title" = "Schnell eintragen";
 "home.quick.sub" = "Ein Tipp trägt es mit geschätzter Haltbarkeit ein.";

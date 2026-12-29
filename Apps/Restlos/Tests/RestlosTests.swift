@@ -3980,12 +3980,18 @@ final class RestlosTests: XCTestCase {
         XCTAssertFalse(kitchen.contains("edgeOpacity"))
         // Lauf 17 (S3, S4), fachlich angepasst: Über dem Hauptknopf steht jetzt das deckende Dock mit Linie
         // (`KitchenButtonDock`), nicht mehr der Verlauf; der Verlauf bleibt über der Menüleiste (`KitchenBarEdge`).
-        let buttonPages: [String] = ["Sources/Views/HomeView.swift", "Sources/Views/RecipeDetailView.swift",
-                                     "Sources/Views/FridgeResultView.swift"]
+        // Lauf 24 (AI3), fachlich angepasst: Nur der leere Start hat noch einen festen Knopf mit Dock; auf Rezeptseite
+        // und Ergebnis steht der Hauptknopf als Zeile im Inhalt (ohne Dock, ohne Verlauf).
+        let buttonPages: [String] = ["Sources/Views/HomeView.swift"]
         for file in buttonPages {
             let code: String = try appSource(file)
             XCTAssertTrue(code.contains(".padding(.top, KitchenButtonDock.gap)"), file)
             XCTAssertTrue(code.contains(".background { KitchenButtonDock() }"), file)
+            XCTAssertFalse(code.contains(".background { KitchenBottomFade() }"), file)
+        }
+        for file in ["Sources/Views/RecipeDetailView.swift", "Sources/Views/FridgeResultView.swift"] {
+            let code: String = try appSource(file)
+            XCTAssertFalse(code.contains(".background { KitchenButtonDock() }"), file)
             XCTAssertFalse(code.contains(".background { KitchenBottomFade() }"), file)
         }
         let barPages: [String] = ["Sources/Views/OtherViews.swift", "Sources/Views/RecipeDetailView.swift", "Sources/Views/PantryView.swift"]
@@ -4072,7 +4078,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(AmountStep.canStep(""))
         XCTAssertTrue(AmountStep.canStep("1 kg"))
         // Lauf 15 (P16), fachlich angepasst: 434 statt 426, weil das Mengenfeld jetzt einen sichtbaren Rahmen hat.
-        XCTAssertEqual(UseByLabel.sheetHeight, 434)
+        // Lauf 24 (AI13), fachlich angepasst: 458 mit der Zeile „Verbraucht · Weggeworfen“ (ohne den Satz unter dem Datum).
+        XCTAssertEqual(UseByLabel.sheetHeight, 458)
         XCTAssertLessThan(UseByLabel.sheetHeight, 470)
         let date = Date(timeIntervalSince1970: 1_800_000_000)
         XCTAssertFalse(UseByLabel.shortDate(date).contains("2027"))
@@ -4209,7 +4216,8 @@ final class RestlosTests: XCTestCase {
         let days = TimelineDays.pantry([rice], now: now)
         XCTAssertEqual(days.map(\.id), ["today"])
         // Lauf 23 (AF2), fachlich angepasst: unter „Heute“ „ca. <Datum>“ wie unter allen Tagen (vorher „geschätzt“).
-        XCTAssertEqual(days.first?.sub, TimelineDays.approx(TimelineDays.dateLabel(Calendar.current.startOfDay(for: now))))
+        // Lauf 24 (AI2), fachlich angepasst: unter „Heute“ wieder nur „geschätzt“ (kein „ca. 29.12.“ neben „Heute“).
+        XCTAssertEqual(days.first?.sub, T("timeline.estimated"))
         // Lauf 17 (S8), fachlich angepasst: Rettungsring statt Blatt, weiter gleich wie im Reiter.
         // Lauf 18 (V7), fachlich angepasst: Kreislauf-Zeichen, weiter gleich wie im Reiter.
         // Lauf 20 Zeitleiste, fachlich angepasst: eigenes Zeichen Blatt im Kreislauf, weiter gleich wie im Reiter.
@@ -5016,8 +5024,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(line.text, T("timeline.today") + " · " + T("timeline.estimated"))
         XCTAssertNotEqual(line.text, T("home.useToday"))
         // Lauf 23 (AF2), fachlich angepasst: „ca. <Datum>“ unter „Heute“ (das „ca.“ ist die Schätzung).
-        XCTAssertEqual(TimelineDays.pantry([today], now: now, calendar: calendar).first?.sub,
-                       TimelineDays.approx(TimelineDays.dateLabel(calendar.startOfDay(for: now))))
+        // Lauf 24 (AI2), fachlich angepasst: unter „Heute“ nur „geschätzt“.
+        XCTAssertEqual(TimelineDays.pantry([today], now: now, calendar: calendar).first?.sub, T("timeline.estimated"))
         let old = PantryItem(name: "Sahne", amount: "", category: "dairy",
                              useBy: calendar.date(byAdding: .day, value: -1, to: now) ?? now, estValue: 1)
         XCTAssertEqual(TimelineDays.groupNote(daysLeft: old.daysLeft(now: now, calendar: calendar)).text, T("days.over"))
@@ -5149,7 +5157,10 @@ final class RestlosTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(RecipeTiles.pictureSize, 80, "Gericht bleibt gut sichtbar")
         XCTAssertLessThan(RecipeTiles.pictureSize, 244)
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
-        XCTAssertTrue(detail.contains(".safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(idea) }"))
+        // Lauf 24 (AI3), fachlich angepasst: „Jetzt kochen“ ist die letzte Zeile des Inhalts (scrollt mit), kein fester
+        // Knopf unten mehr; also steht auch nichts halb darunter.
+        XCTAssertFalse(detail.contains(".safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(idea) }"))
+        XCTAssertTrue(detail.contains("stepsPreview(idea)\n"))
         XCTAssertFalse(detail.contains(".frame(width: Self.heroArtWidth)"))
         XCTAssertFalse(detail.contains("RadialGradient("))
     }
@@ -5488,7 +5499,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(count, 3)
         XCTAssertEqual(Set(ordered), Set(rice.uses))
         XCTAssertEqual(ordered.count, rice.uses.count)
-        XCTAssertEqual(Array(ordered.prefix(3)), ["Reis vom Vortag", "Spinat", "Feta"])
+        // Lauf 24 (AI4), fachlich angepasst: Beispiel „Reis (gekocht)“ statt „Reis vom Vortag“.
+        XCTAssertEqual(Array(ordered.prefix(3)), ["Reis (gekocht)", "Spinat", "Feta"])
         XCTAssertEqual(ordered.last, "Eier")
         for use in ordered.prefix(count) {
             XCTAssertTrue(urgent.contains { Pantry.usesItem(use, $0, language: "de") }, use)
@@ -5674,8 +5686,9 @@ final class RestlosTests: XCTestCase {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let data = try lauf20Demo(now: now, calendar: calendar)
         XCTAssertEqual(data.days.map(\.id), ["today", "tomorrow", "inTwo", "later"])
+        // Lauf 24 (AI4), fachlich angepasst: „Reis (gekocht)“ statt „Reis vom Vortag“.
         XCTAssertEqual(data.days.map { $0.items.map(\.name) },
-                       [["Reis vom Vortag", "Spinat"], ["Cherrytomaten", "Feta"], ["Zucchini"], ["Eier"]])
+                       [["Reis (gekocht)", "Spinat"], ["Cherrytomaten", "Feta"], ["Zucchini"], ["Eier"]])
         // Lauf 22 (AD8), fachlich angepasst: „In 2 Tagen“ hat eine eigene Stufe (`inTwo`), nicht mehr dieselbe wie Morgen.
         XCTAssertEqual(data.days.map(\.kind), [.today, .soon, .inTwo, .later])
         // Dieselben Tage für die erkannten Zutaten auf der Ergebnis-Seite.
@@ -5716,7 +5729,8 @@ final class RestlosTests: XCTestCase {
             XCTAssertTrue(row.contains(T("timeline.estimated")) || row.contains(marker), row)
         }
         // Lauf 23 (AF2), fachlich angepasst: auch „Heute“ mit „ca. <Datum>“ (eine Form für alle Tage).
-        XCTAssertEqual(data.days.first?.sub, TimelineDays.approx(TimelineDays.dateLabel(calendar.startOfDay(for: now))))
+        // Lauf 24 (AI2), fachlich angepasst: „Heute“ mit „geschätzt“, ab „Morgen“ „ca. <Datum>“.
+        XCTAssertEqual(data.days.first?.sub, T("timeline.estimated"))
         // Mehrere Tage unter „Später“: „ab ca. …“.
         let eggs = PantryItem(name: "Eier", amount: "", category: "other",
                               useBy: calendar.date(byAdding: .day, value: 13, to: now) ?? now, estValue: 1)
@@ -5755,7 +5769,8 @@ final class RestlosTests: XCTestCase {
         let recipes: [(uses: [String], language: String)] = data.demo.recipes.map { (uses: $0.uses, language: "de") }
         let attached: [TimelineAttachment?] = TimelineRecipes.attach(days: data.days.map { $0.items.map(\.name) }, recipes: recipes)
         XCTAssertEqual(attached.count, data.days.count)
-        XCTAssertEqual(attached[0], TimelineAttachment(recipe: 0, used: ["Reis vom Vortag", "Spinat"]))
+        // Lauf 24 (AI4), fachlich angepasst: „Reis (gekocht)“ statt „Reis vom Vortag“.
+        XCTAssertEqual(attached[0], TimelineAttachment(recipe: 0, used: ["Reis (gekocht)", "Spinat"]))
         XCTAssertNil(attached[1], "kein Rezept verbraucht zwei Sachen von Morgen")
         XCTAssertNil(attached[2])
         XCTAssertNil(attached[3])
@@ -6063,7 +6078,9 @@ final class RestlosTests: XCTestCase {
         let withDays = try XCTUnwrap(TimelineNote.item(item, kind: .later, withDays: true, now: now, calendar: calendar))
         XCTAssertEqual(withDays.text, T("amount.pieces", 4) + " · " + FridgeNote.days(eggs))
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
-        XCTAssertTrue(detail.contains("let amount: String = AmountText.display(item?.amount ?? \"\")"))
+        // Lauf 24 (AI5), fachlich angepasst: Die Kacheln der Rezeptseite zeigen keine Vorratsmenge mehr (das Rezept
+        // liefert keinen Bedarf); die Menge steht weiter auf dem Start (oben geprüft).
+        XCTAssertFalse(detail.contains("let amount: String = AmountText.display(item?.amount ?? \"\")"))
         XCTAssertFalse(detail.contains("Text((day == nil ? \"\" : \" · \") + amount)"))
         XCTAssertEqual(RecipeTiles.tileLine + RecipeTiles.tileLineGap, 20, accuracy: 0.001)
     }
@@ -6143,6 +6160,8 @@ final class RestlosTests: XCTestCase {
         let code: String = try appSource("Sources/Views/OtherViews.swift")
         XCTAssertTrue(matches(#"return Text\(String\(day\)\)[\s\S]*?\.overlay\(alignment: \.topTrailing\) \{\s*if count > 0 \{\s*Text\(String\(count\)\)"#,
                               in: code))
+        // Lauf 24 (AI8), fachlich angepasst: Das Datum bleibt stehen; unter der Woche steht jetzt einmal eine Zeile
+        // Legende (`progress.week.legend`, sagt „Lebensmittel“), weil die kleine Zahl allein mehrdeutig blieb.
         XCTAssertFalse(code.contains("calendarLegend"))
         XCTAssertLessThan(ProgressLayout.calendarBadge, ProgressLayout.calendarCircle / 2)
         XCTAssertGreaterThanOrEqual(ProgressLayout.calendarBadge, 16)
@@ -6196,7 +6215,10 @@ final class RestlosTests: XCTestCase {
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
         XCTAssertTrue(detail.contains(".padding(.bottom, index == idea.steps.count - 1 ? 0 : RecipeTiles.stepGap)"))
         // Lauf 22 (AD10), fachlich angepasst: Kapsel ohne Symbol (las sich bei 11 pt wie „11“).
-        XCTAssertTrue(detail.contains("KitchenPill(text: T(\"recipe.rescuesShort\", rescued.count), kind: .saved)"))
+        // Lauf 24 (AI6), fachlich angepasst: „Rettet 3 (bald fällig)“ (`recipe.rescuesSoon`), weiter ohne Symbol.
+        XCTAssertTrue(detail.contains("KitchenPill(text: T(\"recipe.rescuesSoon\", rescued.count), kind: .saved)"))
+        // Lauf 24 (AI13), fachlich angepasst: Die Fläche `Kitchen.savedFill` mit Radius 14 gehört jetzt zum Knopf
+        // „Verbraucht“ im Blatt (PantryView), nicht zur Rezeptseite; der grüne Kasten bleibt hier weg.
         XCTAssertFalse(detail.contains(".background(Kitchen.savedFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))"))
     }
 
@@ -6315,6 +6337,8 @@ final class RestlosTests: XCTestCase {
     @MainActor
     func testLauf22DesignWeekCounterOnce() throws {
         let week = BadgeProgress.Step(id: "week_goal", have: 2, need: 3)
+        // Lauf 24 (AI8), fachlich angepasst: Die Serien-Zeile zeigt „2 von 3“ nicht mehr (ein Ziel sichtbar: der Ring);
+        // das Wochenziel bleibt ohne zweiten Zähler, der Text `progress.week.line` bleibt in den Übersetzungen.
         XCTAssertNil(MedalNote.listSub(week))
         let line: String = T("progress.week.line", week.have, week.need)
         XCTAssertTrue(line.contains(String(week.have)) && line.contains(String(week.need)), line)
@@ -6346,7 +6370,10 @@ final class RestlosTests: XCTestCase {
         XCTAssertLessThanOrEqual(ProgressLayout.listBottom(rows: ProgressLayout.shownRows) + 100,
                                  ProgressLayout.measuredBarTop - KitchenBarEdge.height)
         let progress: String = try appSource("Sources/Views/OtherViews.swift")
-        XCTAssertTrue(progress.contains("let cells: [Int?] = RescueGoal.weekRow(blanks: blanks, days: counts.count, today: today)"))
+        // Lauf 24 (AI9), fachlich angepasst: weiter eine Reihe, jetzt aus `RescueGoal.weekDays` (sieben Tage mit Datum
+        // auch über die Monatsgrenze) statt `weekRow` (ließ Tage aus dem anderen Monat leer).
+        XCTAssertFalse(progress.contains("let cells: [Int?] = RescueGoal.weekRow(blanks: blanks, days: counts.count, today: today)"))
+        XCTAssertTrue(progress.contains("let week: [Date] = RescueGoal.weekDays()"))
     }
 
     /// AD5: Einkauf ohne Silbentrennung und ohne Tage: Namen ganz (bis zwei Zeilen, nie kleiner), Wörter nur zwischen
@@ -6404,7 +6431,10 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(shopping.components(separatedBy: "ShoppingRowText(name: ").count - 1, 2)
         XCTAssertFalse(shopping.contains("FoodPicture(name: suggestion.name, size: 26)"))
         XCTAssertTrue(shopping.contains("Image(systemName: item.done ? \"checkmark.circle.fill\" : \"circle\")"))
-        XCTAssertTrue(shopping.contains(".foregroundStyle(Kitchen.missing)"))
+        // Lauf 24 (AI11), fachlich angepasst: Vorschläge und Feld nutzen denselben Plus-Knopf (`ShoppingPlus`) statt des
+        // blauen Plus; eine Zeile hat weiter genau ein Aktionssymbol.
+        XCTAssertFalse(shopping.contains(".foregroundStyle(Kitchen.missing)"))
+        XCTAssertEqual(shopping.components(separatedBy: "ShoppingPlus(active: ").count - 1, 2)
         XCTAssertFalse(shopping.contains("deleteButton("))
     }
 
@@ -6542,7 +6572,8 @@ final class RestlosTests: XCTestCase {
         let timeline: String = try appSource("Sources/Views/Timeline.swift")
         XCTAssertFalse(timeline.contains("T(\"recipe.rescuesShort\""))
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
-        XCTAssertTrue(detail.contains("KitchenPill(text: T(\"recipe.rescuesShort\", rescued.count), kind: .saved)"))
+        // Lauf 24 (AI6), fachlich angepasst: Die Rezeptseite behält die Zahl, mit Zusatz „(bald fällig)“.
+        XCTAssertTrue(detail.contains("KitchenPill(text: T(\"recipe.rescuesSoon\", rescued.count), kind: .saved)"))
     }
 
     /// AF2: Eine Unterzeile je Gruppe: Tagname oben, „ca. <Datum>“ darunter (auch unter „Heute“); bei den Eiern keine
@@ -6554,7 +6585,9 @@ final class RestlosTests: XCTestCase {
         let data = try lauf20Demo(now: now, calendar: calendar)
         let start: Date = calendar.startOfDay(for: now)
         XCTAssertEqual(data.days.map(\.kind), [.today, .soon, .inTwo, .later])
-        for (offset, day) in data.days.prefix(3).enumerated() {
+        // Lauf 24 (AI2), fachlich angepasst: „Heute“ nur „geschätzt“, „Morgen“ und „In 2 Tagen“ mit „ca. <Datum>“.
+        XCTAssertEqual(data.days.first?.sub, T("timeline.estimated"))
+        for (offset, day) in data.days.prefix(3).enumerated() where offset > 0 {
             let date: Date = try XCTUnwrap(calendar.date(byAdding: .day, value: offset, to: start))
             XCTAssertEqual(day.sub, TimelineDays.approx(TimelineDays.dateLabel(date)), day.title)
             XCTAssertNotEqual(day.sub, T("timeline.estimated"))
@@ -6745,9 +6778,10 @@ final class RestlosTests: XCTestCase {
     func testLauf23DesignCardKnowsShoppingList() throws {
         let pills = RecipeCard.pills(cooked: false, rescues: 2, missing: ["Nudeln", "Basilikum"], rescued: 0, total: 4,
                                      onList: ["Nudeln"])
-        XCTAssertEqual(pills.map { $0.0 }, [T("recipe.rescuesShort", 2), T("recipe.missingChip", "Basilikum"),
-                                            T("recipe.onListChip", "Nudeln")])
-        XCTAssertEqual(pills.map { $0.1 }, [.saved, .missing, .neutral])
+        // Lauf 24 (AI7), fachlich angepasst: höchstens eine Kapsel zum Fehlenden (Kapseln in einer Zeile). Fehlt noch
+        // etwas außerhalb der Liste, nur „Fehlt: Basilikum“; Nudeln heißen weiter nicht „Fehlt“.
+        XCTAssertEqual(pills.map { $0.0 }, [T("recipe.rescuesShort", 2), T("recipe.missingChip", "Basilikum")])
+        XCTAssertEqual(pills.map { $0.1 }, [.saved, .missing])
         let all = RecipeCard.pills(cooked: false, rescues: 0, missing: ["Nudeln"], rescued: 0, total: 3, onList: ["Nudeln"])
         XCTAssertEqual(all.map { $0.1 }, [.neutral])
         XCTAssertEqual(ShoppingMatch.listed(["Nudeln", "Basilikum"], onList: ["Nudeln", "Milch"]), ["Nudeln"])
@@ -6760,7 +6794,9 @@ final class RestlosTests: XCTestCase {
         let listed: [String] = DemoShopping.entries(demo.recipes, openCount: DemoShopping.openRecipes).map(\.name)
         let needs: RecipeNeeds.Count = RecipeNeeds.count(pasta, staples: [], language: "de")
         let card = RecipeCard.pills(cooked: false, rescues: 0, missing: needs.toBuy, rescued: 0, total: needs.total, onList: listed)
-        XCTAssertTrue(card.contains { $0.1 == .neutral && $0.0 == T("recipe.onListChip", "Nudeln") }, "\(card.map { $0.0 })")
+        // Lauf 24 (AI7), fachlich angepasst: Basilikum fehlt noch, also nur „Fehlt: Basilikum“ (eine Kapsel, eine Zeile).
+        XCTAssertTrue(card.contains { $0.1 == .missing && $0.0 == T("recipe.missingChip", "Basilikum") }, "\(card.map { $0.0 })")
+        XCTAssertFalse(card.contains { $0.0 == T("recipe.onListChip", "Nudeln") }, "\(card.map { $0.0 })")
         XCTAssertFalse(card.contains { $0.0 == T("recipe.missingChip", NameList.joined(["Nudeln", "Basilikum"], limit: 2)) })
         for language in lauf15Languages {
             let text: String = try lauf15Bundle(language).localizedString(forKey: "recipe.onListChip", value: nil, table: nil)
@@ -6802,6 +6838,256 @@ final class RestlosTests: XCTestCase {
         XCTAssertFalse(home.contains("FoodPicture(name: entry.name, size: 22)"))
         XCTAssertTrue(home.contains(".padding(.bottom, EmptyStartLayout.buttonGap)"))
         XCTAssertFalse(home.contains(".padding(.bottom, Kitchen.dockGap)"))
+    }
+
+    // MARK: - Lauf 24 (Design, vereinfachen statt hinzufügen)
+
+    /// AI1: Kamera und Profil nebeneinander in der Datumszeile, in jedem Zustand des Starts (auch leer); der Titel hat
+    /// die volle Breite.
+    @MainActor
+    func testLauf24DesignCameraAndProfileInOneRow() throws {
+        XCTAssertGreaterThanOrEqual(HomeHeadline.cameraSize, 44)
+        XCTAssertLessThanOrEqual(HomeHeadline.headerGap, 12)
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(home.contains("cameraButton\n                    ProfileButton(action: onOpenProfile)"))
+        XCTAssertFalse(home.contains("if !items.isEmpty { cameraButton }"))
+        XCTAssertEqual(home.components(separatedBy: "ProfileButton(action: onOpenProfile)").count - 1, 1)
+        // Die Kamera steht vor dem Titel (in der Zeile darüber), nicht daneben.
+        let camera: Range<String.Index> = try XCTUnwrap(home.range(of: "cameraButton\n                    ProfileButton("))
+        let title: Range<String.Index> = try XCTUnwrap(home.range(of: "Text(title)\n"))
+        XCTAssertLessThan(camera.lowerBound, title.lowerBound)
+    }
+
+    /// AI2: „Heute“ ohne „ca. Datum“ (nur „geschätzt“), ab „Morgen“ mit „ca. Datum“; gilt auch für den leeren Start.
+    @MainActor
+    func testLauf24DesignTodayWithoutApproxDate() throws {
+        let calendar: Calendar = lauf16Calendar
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let data = try lauf20Demo(now: now, calendar: calendar)
+        let marker: String = T("timeline.approx", "").trimmingCharacters(in: .whitespaces)
+        XCTAssertEqual(data.days.first?.id, "today")
+        XCTAssertEqual(data.days.first?.sub, T("timeline.estimated"))
+        XCTAssertFalse(data.days.first?.sub.contains(marker) ?? true)
+        let tomorrow: Date = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)))
+        XCTAssertEqual(data.days[1].sub, TimelineDays.approx(TimelineDays.dateLabel(tomorrow)))
+        let preview = TimelineDays.days(EmptyStartPreview.samples, name: { $0.name }, daysLeft: { $0.days }, now: now,
+                                        calendar: calendar)
+        XCTAssertEqual(preview.first?.sub, T("timeline.estimated"))
+    }
+
+    /// AI3: Ergebnis und Rezept ohne festen Knopf unten: der Hauptknopf ist eine Zeile im Inhalt (Ergebnis direkt unter
+    /// der Zeitleiste, Rezept am Ende), nichts steht halb dahinter.
+    @MainActor
+    func testLauf24DesignNothingHalfBehindButton() throws {
+        let result: String = try appSource("Sources/Views/FridgeResultView.swift")
+        XCTAssertFalse(result.contains(".safeAreaInset(edge: .bottom"))
+        XCTAssertFalse(result.contains("KitchenButtonDock()"))
+        let timeline: Range<String.Index> = try XCTUnwrap(result.range(of: "IngredientTimeline(ingredients: chosenIngredients,"))
+        let button: Range<String.Index> = try XCTUnwrap(result.range(of: "                    mainButton\n"))
+        let cook: Range<String.Index> = try XCTUnwrap(result.range(of: "Text(T(\"result.cook.title\"))"))
+        XCTAssertLessThan(timeline.lowerBound, button.lowerBound)
+        XCTAssertLessThan(button.lowerBound, cook.lowerBound)
+        let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
+        XCTAssertFalse(detail.contains(".safeAreaInset(edge: .bottom"))
+        XCTAssertFalse(detail.contains("KitchenButtonDock()"))
+        XCTAssertTrue(detail.contains("stepsPreview(idea)\n"))
+        let steps: Range<String.Index> = try XCTUnwrap(detail.range(of: "stepsPreview(idea)\n"))
+        let end: Range<String.Index> = try XCTUnwrap(detail.range(of: "cookButton(idea)\n"))
+        XCTAssertLessThan(steps.lowerBound, end.lowerBound)
+        XCTAssertGreaterThanOrEqual(RecipeTiles.endGap, 16)
+        XCTAssertGreaterThan(RecipeTiles.buttonTop, 0)
+    }
+
+    /// AI4: Beispiel-Erkennung glaubwürdig: „Reis (gekocht)“ statt „Reis vom Vortag“ in allen Szenen (eine Quelle
+    /// `DemoFridge.json`, Vorschau des leeren Starts in 8 Sprachen).
+    @MainActor
+    func testLauf24DesignCookedRiceEverywhere() throws {
+        let demo = try XCTUnwrap(DemoData.analysis())
+        XCTAssertTrue(demo.ingredients.contains { $0.name == "Reis (gekocht)" })
+        XCTAssertFalse(demo.ingredients.contains { $0.name.contains("Vortag") })
+        XCTAssertFalse(demo.recipes.contains { idea in idea.uses.contains { $0.contains("Vortag") } })
+        XCTAssertFalse(demo.tip.contains("Vortag"))
+        let rice: RecipeIdea = try XCTUnwrap(demo.recipes.first { $0.title == "Reispfanne mit Spinat" })
+        XCTAssertTrue(rice.uses.contains("Reis (gekocht)"))
+        XCTAssertEqual(FoodArt.match("Reis (gekocht)", language: "de"), .rice)
+        XCTAssertTrue(Pantry.usesItem("Reis (gekocht)", "Reis (gekocht)", language: "de"))
+        let de: Bundle = try lauf15Bundle("de")
+        let preview: [String] = de.localizedString(forKey: "home.preview.items", value: nil, table: nil)
+            .split(separator: "|").map(String.init)
+        XCTAssertEqual(preview.first, "Reis (gekocht)")
+        for language in lauf15Languages {
+            let first: String = try lauf15Bundle(language).localizedString(forKey: "home.preview.items", value: nil, table: nil)
+                .split(separator: "|").map(String.init).first ?? ""
+            XCTAssertTrue(first.contains("("), "\(language): \(first)")
+        }
+    }
+
+    /// AI5: Die Zutaten-Kacheln der Rezeptseite zeigen keine Vorratsmenge („4 Stück“ war Vorrat, nicht Bedarf); das
+    /// Rezept liefert nur Namen.
+    @MainActor
+    func testLauf24DesignRecipeWithoutPantryAmount() throws {
+        let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
+        let start: Range<String.Index> = try XCTUnwrap(detail.range(of: "private func useRow(_ use: String)"))
+        let end: Range<String.Index> = try XCTUnwrap(detail.range(of: "private func missingRow("))
+        let row: String = String(detail[start.lowerBound..<end.lowerBound])
+        XCTAssertFalse(row.contains("amount"), row)
+        XCTAssertTrue(row.contains("Text(day.text)"))
+        let demo = try XCTUnwrap(DemoData.analysis())
+        for idea in demo.recipes {
+            for use in idea.uses {
+                XCTAssertFalse(use.first?.isNumber ?? false, "\(idea.title): \(use) ohne Menge")
+            }
+        }
+    }
+
+    /// AI6: „Rettet 3 (bald fällig)“ auf der Rezeptseite: dieselbe Zahl, mit der Regel dazu; Eier („Später“) zählen nicht.
+    @MainActor
+    func testLauf24DesignRescueRuleVisible() throws {
+        for language in lauf15Languages {
+            let bundle: Bundle = try lauf15Bundle(language)
+            let short: String = bundle.localizedString(forKey: "recipe.rescuesShort", value: nil, table: nil)
+            let soon: String = bundle.localizedString(forKey: "recipe.rescuesSoon", value: nil, table: nil)
+            XCTAssertNotEqual(soon, "recipe.rescuesSoon", language)
+            XCTAssertTrue(soon.hasPrefix(short), "\(language): \(soon)")
+            XCTAssertGreaterThan(soon.count, short.count, language)
+        }
+        XCTAssertTrue(T("recipe.rescuesSoon", 3).contains("3"))
+        let demo = try XCTUnwrap(DemoData.analysis())
+        let urgent: [String] = demo.ingredients.filter { $0.useWithinDays <= 2 }.map(\.name)
+        XCTAssertFalse(urgent.contains("Eier"))
+        let rice: RecipeIdea = try XCTUnwrap(demo.recipes.first { $0.title == "Reispfanne mit Spinat" })
+        XCTAssertEqual(Pantry.rescueCount(rice, urgent: urgent, language: "de"), 3)
+        let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
+        XCTAssertTrue(detail.contains("KitchenPill(text: T(\"recipe.rescuesSoon\", rescued.count), kind: .saved)"))
+    }
+
+    /// AI7: Beispieldaten ohne Widerspruch (zwei offene Rezepte mit Zucchini → 2 Stück im Kühlschrank) und Kapseln der
+    /// Rezeptkarte in einer Zeile (höchstens eine Kapsel zum Fehlenden).
+    @MainActor
+    func testLauf24DesignDemoConsistentAndChipsOneLine() throws {
+        let demo = try XCTUnwrap(DemoData.analysis())
+        let zucchini: Ingredient = try XCTUnwrap(demo.ingredients.first { $0.name == "Zucchini" })
+        let pieces: Int = Int(String(zucchini.amount.prefix { $0.isNumber })) ?? 0
+        let recipes: Int = demo.recipes.prefix(DemoShopping.openRecipes).filter { idea in
+            idea.uses.contains { Pantry.usesItem($0, "Zucchini", language: "de") }
+        }.count
+        XCTAssertGreaterThanOrEqual(pieces, recipes, zucchini.amount)
+        let pasta: RecipeIdea = try XCTUnwrap(demo.recipes.first { $0.title == "Gemüse-Pasta" })
+        let listed: [String] = DemoShopping.entries(demo.recipes, openCount: DemoShopping.openRecipes).map(\.name)
+        let needs: RecipeNeeds.Count = RecipeNeeds.count(pasta, staples: [], language: "de")
+        let card = RecipeCard.pills(cooked: false, rescues: 2, missing: needs.toBuy, rescued: 0, total: needs.total, onList: listed)
+        XCTAssertEqual(card.count, 2, "\(card.map { $0.0 })")
+        XCTAssertEqual(card.filter { $0.1 != .saved }.count, 1)
+        let listedOnly = RecipeCard.pills(cooked: false, rescues: 1, missing: ["Nudeln"], rescued: 0, total: 3, onList: ["Nudeln"])
+        XCTAssertEqual(listedOnly.map { $0.0 }, [T("recipe.rescuesShort", 1), T("recipe.onListChip", "Nudeln")])
+    }
+
+    /// AI8: Ein Ziel auf „Gerettet“ (Ring), keine zweite Zielzeile „2 von 3 Reste-Gerichten“; die Zahl an den Tagen wird
+    /// einmal erklärt (Legende, 8 Sprachen).
+    @MainActor
+    func testLauf24DesignProgressOneGoal() throws {
+        let progress: String = try appSource("Sources/Views/OtherViews.swift")
+        XCTAssertTrue(progress.contains("Text(T(\"progress.ring.of\", goal))"))
+        XCTAssertFalse(progress.contains("sub: T(\"progress.week.line\""))
+        XCTAssertEqual(progress.components(separatedBy: "Text(T(\"progress.week.legend\"))").count - 1, 1)
+        XCTAssertGreaterThan(ProgressLayout.legendDot, 0)
+        for language in lauf15Languages {
+            let legend: String = try lauf15Bundle(language).localizedString(forKey: "progress.week.legend", value: nil, table: nil)
+            XCTAssertNotEqual(legend, "progress.week.legend", language)
+            XCTAssertLessThanOrEqual(legend.count, 50, "\(language): \(legend)")
+        }
+    }
+
+    /// AI9: Die Wochenleiste zeigt immer sieben Tage mit Datum, auch über die Monatsgrenze (29.12.2026: 28.–3.).
+    @MainActor
+    func testLauf24DesignWeekAcrossMonths() throws {
+        let calendar: Calendar = lauf17Calendar
+        let now: Date = lauf17Date(2026, 12, 29)
+        let week: [Date] = RescueGoal.weekDays(now: now, calendar: calendar)
+        XCTAssertEqual(week.count, 7)
+        XCTAssertEqual(week.map { calendar.component(.day, from: $0) }, [28, 29, 30, 31, 1, 2, 3])
+        XCTAssertEqual(calendar.component(.weekday, from: week[0]), calendar.firstWeekday)
+        let used = PantryItem(name: "Milch", amount: "", category: "dairy", useBy: now, estValue: 1)
+        used.usedAt = lauf17Date(2027, 1, 1)
+        let other = PantryItem(name: "Brot", amount: "", category: "grains", useBy: now, estValue: 1)
+        other.usedAt = lauf17Date(2026, 12, 28)
+        let open = PantryItem(name: "Käse", amount: "", category: "dairy", useBy: now, estValue: 1)
+        XCTAssertEqual(RescueGoal.dayCounts([used, other, open], days: week, calendar: calendar), [1, 0, 0, 0, 1, 0, 0])
+        // Jeder Tag eines Jahres: sieben aufeinanderfolgende Tage, heute dabei.
+        for offset in 0..<366 {
+            let day: Date = try XCTUnwrap(calendar.date(byAdding: .day, value: offset, to: now))
+            let row: [Date] = RescueGoal.weekDays(now: day, calendar: calendar)
+            XCTAssertEqual(row.count, 7)
+            XCTAssertTrue(row.contains { calendar.isDate($0, inSameDayAs: day) }, "\(offset)")
+        }
+    }
+
+    /// AI11: Ein Plus-Stil auf der Einkaufsliste (Feld und Vorschläge), kein gefüllter Kreis, kein blaues Plus.
+    @MainActor
+    func testLauf24DesignShoppingOnePlusStyle() throws {
+        XCTAssertNotNil(UIImage(systemName: ShoppingPlus.symbol))
+        XCTAssertEqual(ShoppingPlus.size, 32, accuracy: 0.001)
+        let shopping: String = try appSource("Sources/Views/PantryView.swift")
+        XCTAssertTrue(shopping.contains("ShoppingPlus(active: !empty)"))
+        XCTAssertTrue(shopping.contains("ShoppingPlus(active: true)"))
+        XCTAssertFalse(shopping.contains("Image(systemName: \"plus.circle.fill\")"))
+        XCTAssertFalse(shopping.contains(".background(Kitchen.missingFill, in: Circle())"))
+    }
+
+    /// AI12: Titel der Einkaufsliste = Name des Reiters („Einkauf“).
+    @MainActor
+    func testLauf24DesignShoppingTitleIsTab() throws {
+        let shopping: String = try appSource("Sources/Views/PantryView.swift")
+        XCTAssertTrue(shopping.contains("Text(T(\"tab.shopping\"))"))
+        XCTAssertTrue(shopping.contains(".navigationTitle(T(\"tab.shopping\"))"))
+        // „Einkaufsliste“ bleibt nur als Betreff beim Teilen (`ShareLink`, dort sagt der Name, was geteilt wird).
+        XCTAssertEqual(shopping.components(separatedBy: "Text(T(\"shopping.title\"))").count - 1, 1)
+        XCTAssertTrue(shopping.contains("subject: Text(T(\"shopping.title\"))"))
+        XCTAssertFalse(shopping.contains(".navigationTitle(T(\"shopping.title\"))"))
+        let root: String = try appSource("Sources/Views/RootView.swift")
+        XCTAssertTrue(root.contains("tabLabel(T(\"tab.shopping\")"))
+    }
+
+    /// AI13: „Verbraucht“ und „Weggeworfen“ als Aktionen im Blatt „Bearbeiten“, mit der Logik des Menüs (`mark`).
+    @MainActor
+    func testLauf24DesignEditSheetActions() throws {
+        XCTAssertGreaterThanOrEqual(UseByLabel.actionHeight, 44)
+        XCTAssertLessThan(UseByLabel.sheetHeight, 470)
+        let pantry: String = try appSource("Sources/Views/PantryView.swift")
+        XCTAssertTrue(pantry.contains("actionButton(T(\"pantry.used\")"))
+        XCTAssertTrue(pantry.contains("actionButton(T(\"pantry.wasted\")"))
+        XCTAssertTrue(pantry.contains("onUsed(item)"))
+        XCTAssertTrue(pantry.contains("onWasted(item)"))
+        XCTAssertFalse(pantry.contains("Text(T(\"pantry.edit.note\"))"))
+        XCTAssertTrue(pantry.contains("Label(T(\"pantry.meatWarn.long\")"))
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(home.contains("onUsed: { mark($0, used: true) },"))
+        XCTAssertTrue(home.contains("onWasted: { mark($0, used: false) })"))
+    }
+
+    /// AI14: Leerer Start entschlackt: vier Kapseln plus „Etwas hinzufügen“, ohne Unterzeile.
+    @MainActor
+    func testLauf24DesignEmptyStartLean() throws {
+        XCTAssertEqual(QuickAdd.shown, 4)
+        XCTAssertLessThan(QuickAdd.shown, QuickAdd.entries().count)
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(home.contains("QuickAdd.entries().prefix(QuickAdd.shown)"))
+        XCTAssertFalse(home.contains("Text(T(\"home.quick.sub\"))"))
+        XCTAssertTrue(home.contains("EmptyQuickAdd(onAdd: quickAdd, onOther: { showAdd = true })"))
+    }
+
+    /// AI15: Plan-Seite ohne doppelten Rahmen (Bild randlos in der Karte) und mit den Antworten als eine Zeile.
+    @MainActor
+    func testLauf24DesignPlanWithoutDoubleFrame() throws {
+        let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
+        let start: Range<String.Index> = try XCTUnwrap(kitchen.range(of: "struct EmptyFridgeView: View {"))
+        let end: Range<String.Index> = try XCTUnwrap(kitchen.range(of: "static let innerPadding: CGFloat = 16"))
+        let fridge: String = String(kitchen[start.lowerBound..<end.lowerBound])
+        XCTAssertFalse(fridge.contains(".background(Kitchen.pictureGround"), fridge)
+        XCTAssertTrue(fridge.contains(".kitchenCard()"))
+        let plan: String = try appSource("Sources/Views/OtherViews.swift")
+        XCTAssertFalse(plan.contains("KitchenPill(text: chip.text, systemImage: chip.symbol, kind: .neutral)"))
+        XCTAssertTrue(plan.contains("Text(summary)"))
     }
 }
 

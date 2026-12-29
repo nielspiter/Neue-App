@@ -395,7 +395,7 @@ struct EmptyFridgeView: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(height: Self.sceneHeight)
                 .frame(maxWidth: .infinity)
-                .background(Kitchen.pictureGround, in: RoundedRectangle(cornerRadius: Kitchen.pictureRadius, style: .continuous))
+                // Lauf 24 (AI15): randlos in der weißen Karte, ohne eigene graue Bildfläche (vorher doppelt umrahmt).
                 // Lauf 10 (K8): kein Kamera-Symbol mehr auf dem Regal; es wiederholte nur den Kamera-Knopf darunter.
                 .accessibilityHidden(true)
             Text(message)

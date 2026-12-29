@@ -42,15 +42,18 @@ struct RecipeDetailView: View {
                         } else {
                             ingredients(idea)
                             stepsPreview(idea)
+                            // Lauf 24 (AI3): „Jetzt kochen“ als normale Zeile am Ende des Inhalts (scrollt mit) statt
+                            // fest unten: Die Minuten-Leiste lief in Ruhelage unter Knopf und Dock (Bild „4-rezept“,
+                            // y ≈ 780), ein halber Schritt stand über dem Knopf. Weggelassen: Dock und `safeAreaInset`.
+                            cookButton(idea)
                         }
                     }
                     .padding(.horizontal, Kitchen.edge)
                     .padding(.top, 8)
-                    // Lauf 12 (M5): Knopf rückt das Scroll-Ende per `safeAreaInset` hoch; hier nur die Luft.
-                    .padding(.bottom, Kitchen.endPadding)
+                    // Lauf 24 (AI3): ohne festen Knopf unten 24 pt Luft unter der letzten Zeile.
+                    .padding(.bottom, RecipeTiles.endGap)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(idea) }
             }
             if celebrate { ConfettiView() }
         }
@@ -169,7 +172,9 @@ struct RecipeDetailView: View {
             let rescued: [String] = rescuedNames(idea)
             if !rescued.isEmpty && saved.cookedAt == nil {
                 // Lauf 22 (AD10): ohne Symbol (las sich bei 11 pt wie „11“), wie die Kapseln der Rezeptliste.
-                KitchenPill(text: T("recipe.rescuesShort", rescued.count), kind: .saved)
+                // Lauf 24 (AI6): „Rettet 3 (bald fällig)“: sagt, welche Zutaten zählen (die mit Tag Heute, Morgen oder In 2
+                // Tagen darunter; Eier „Später“ nicht). Die Zahl bleibt dieselbe wie auf der Karte („Rettet 3“).
+                KitchenPill(text: T("recipe.rescuesSoon", rescued.count), kind: .saved)
                     .accessibilityLabel(T("recipe.rescuesNames", NameList.joined(rescued)))
             }
         }
@@ -305,23 +310,17 @@ struct RecipeDetailView: View {
     /// Lauf 16 (F1): Abgelaufenes rot „drüber“ wie im Kühlschrank, nie „heute verbrauchen“ (`RecipeTiles.day`).
     /// Lauf 21 (AC4, AC14): zwei Zeilen statt einer verkleinerten („morgen · 1/2 Pa…“): oben die Gruppe der Zeitleiste
     /// mit Schätzung („Heute · geschätzt“), darunter die Menge, wie man sie liest („½ Packung“, „4 Stück“).
+    /// Lauf 24 (AI5): ohne Vorratsmenge. „4 Stück“ bei den Eiern war der Vorrat, nicht der Bedarf für 2 Portionen; das
+    /// Rezept liefert keine Mengen (`RecipeIdea.uses` sind Namen). Die Kachel nennt den Namen und den Tag, sonst nichts.
     private func useRow(_ use: String) -> some View {
         let item: PantryItem? = pantryItem(for: use)
         let days: Int? = item.map { $0.daysLeft() }
         let day: (text: String, kind: TimelineKind)? = RecipeTiles.day(daysLeft: days)
-        let amount: String = AmountText.display(item?.amount ?? "")
         return tile(use, nameColor: Kitchen.ink, ground: Kitchen.pictureGround) {
             if let day {
                 Text(day.text)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(day.kind.color)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !amount.isEmpty {
-                Text(amount)
-                    .font(.footnote)
-                    .foregroundStyle(Kitchen.secondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -426,30 +425,21 @@ struct RecipeDetailView: View {
         }
     }
 
-    @ViewBuilder
-    private func bottomBar(_ idea: RecipeIdea) -> some View {
-        if !cooking && saved.cookedAt == nil {
-            VStack(spacing: 8) {
-                // Lauf 10 (K4) → Lauf 12 (M5): Die Zeile „5 Schritte · 15 Min.“ über dem Knopf ist weg (die Minuten stehen
-                // schon unter dem Titel, die Schritte doppelt mit der Karte „5 Schritte“); die Zahl steht nur noch in der
-                // Taste: „Jetzt kochen · 5 Schritte“.
-                Button {
-                    Haptics.tap()
-                    withAnimation(.spring) { cooking = true }
-                } label: {
-                    Text(RecipeSteps.buttonTitle(idea))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                .buttonStyle(KitchenPrimaryButtonStyle())
-            }
-            .padding(.horizontal, Kitchen.edge)
-            // Lauf 8 (G8): darunter deckend. Lauf 17 (S4): Dock mit Linie statt Verlauf (`KitchenButtonDock`); Schritt 1
-            // stand in Ruhelage halb durchsichtig unter dem Knopf.
-            .padding(.top, KitchenButtonDock.gap)
-            .padding(.bottom, 10)
-            .background { KitchenButtonDock() }
+    /// Lauf 24 (AI3): „Jetzt kochen“ als letzte Zeile des Inhalts (vorher `bottomBar` fest unten im Dock). Nur vor dem
+    /// Kochen; danach führt der Fahrplan.
+    private func cookButton(_ idea: RecipeIdea) -> some View {
+        // Lauf 10 (K4) → Lauf 12 (M5): Die Zeile „5 Schritte · 15 Min.“ über dem Knopf ist weg; Lauf 17 (S4): nur
+        // „Jetzt kochen“.
+        Button {
+            Haptics.tap()
+            withAnimation(.spring) { cooking = true }
+        } label: {
+            Text(RecipeSteps.buttonTitle(idea))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
+        .buttonStyle(KitchenPrimaryButtonStyle())
+        .padding(.top, RecipeTiles.buttonTop)
     }
 
     @ViewBuilder
@@ -697,6 +687,10 @@ enum RecipeTiles {
 
     /// Lauf 21 (AC10): 24 statt 18 pt zwischen den Schritten.
     static let stepGap: CGFloat = 24
+    /// Lauf 24 (AI3): „Jetzt kochen“ steht als letzte Zeile im Inhalt: 8 pt mehr Luft über dem Knopf (zum Abstand der
+    /// Seite von 20 pt), 24 pt darunter bis zum Ende. Es gibt keinen festen Knopf mehr, unter dem etwas halb stehen kann.
+    static let buttonTop: CGFloat = 8
+    static let endGap: CGFloat = 24
     /// Eine Fußnotenzeile in einer Kachel (Tag oder Menge) mit Abstand.
     static let tileLine: CGFloat = 18
     static let tileLineGap: CGFloat = 2

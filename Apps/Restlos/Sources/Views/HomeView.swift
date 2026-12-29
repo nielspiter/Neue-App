@@ -39,7 +39,10 @@ enum HomeHeadline {
     static let savedSymbol: String = KitchenSymbols.saved
     /// Lauf 20 „Zeitleiste“: runder Kamera-Knopf oben rechts auf dem Start (46 pt, E.md), statt Knopf unten.
     static let cameraSymbol: String = "camera"
-    static let cameraSize: CGFloat = 46
+    /// Lauf 24 (AI1): 44 statt 46 pt, so hoch wie die Tippfläche des Profils daneben in derselben Zeile.
+    static let cameraSize: CGFloat = 44
+    /// Lauf 24 (AI1): Abstand zwischen Datum, Kamera und Profil in der Kopfzeile.
+    static let headerGap: CGFloat = 8
     /// Höchstens so viele Namen in der kurzen Überschrift.
     static let nameLimit: Int = 2
 
@@ -209,6 +212,9 @@ struct EmptyStartPreview: View {
 enum QuickAdd {
     /// Milch, Käse, Brot, Tomaten, Äpfel, Zwiebeln.
     static let days: [Int] = [5, 10, 4, 5, 14, 21]
+    /// Lauf 24 (AI14): auf dem leeren Start nur die ersten vier Kapseln, dazu „Etwas hinzufügen“ (vorher sechs in drei
+    /// Reihen). Der Rest bleibt über „Etwas hinzufügen“ erreichbar.
+    static let shown: Int = 4
 
     static var names: [String] {
         T("home.quick.items").split(separator: "|").map { String($0) }
@@ -240,18 +246,14 @@ struct EmptyQuickAdd: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("home.quick.title"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Kitchen.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("home.quick.sub"))
-                    .font(.footnote)
-                    .foregroundStyle(Kitchen.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            // Lauf 24 (AI14): ohne Unterzeile „Ein Tipp trägt es mit geschätzter Haltbarkeit ein.“ (die Zeitleiste sagt
+            // nach dem Eintragen „geschätzt“) und mit vier statt sechs Kapseln (`QuickAdd.shown`).
+            Text(T("home.quick.title"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Kitchen.ink)
+                .accessibilityAddTraits(.isHeader)
             FlowLayout(spacing: 8) {
-                ForEach(Array(QuickAdd.entries().enumerated()), id: \.offset) { _, entry in
+                ForEach(Array(QuickAdd.entries().prefix(QuickAdd.shown).enumerated()), id: \.offset) { _, entry in
                     Button {
                         onAdd(entry.name, entry.days)
                     } label: {
@@ -414,7 +416,12 @@ struct HomeView: View {
             // Lauf 20 (Bau-Hinweis 4): Die Auswahl „verbraucht, weggeworfen, …“ ist jetzt das Menü an jeder Sache
             // (`PantryTimeline`), mit „Tag ändern“; der Dialog von unten entfällt.
             .sheet(isPresented: $showAdd) { AddPantryItemSheet() }
-            .sheet(item: $editing) { item in EditPantryItemSheet(item: item) }
+            // Lauf 24 (AI13): „Verbraucht“ und „Weggeworfen“ auch im Blatt, mit derselben Logik wie im Menü (`mark`).
+            .sheet(item: $editing) { item in
+                EditPantryItemSheet(item: item,
+                                    onUsed: { mark($0, used: true) },
+                                    onWasted: { mark($0, used: false) })
+            }
             // Nur für das Bildschirmfoto „4-vorrat-bearbeiten“ (`-shotEdit YES`): Blatt zum Ändern öffnen, sobald Daten da sind.
             .onChange(of: items.count, initial: true) { _, count in
                 guard UserDefaults.standard.bool(forKey: "shotEdit"), !didShotEdit, count > 0 else { return }
@@ -432,26 +439,26 @@ struct HomeView: View {
     /// mit dem Satz darunter (Lauf 19).
     /// Lauf 23 (AF8): rechts in der Datumszeile das Profil-Symbol (dieselbe Stelle wie auf „Gerettet“, `ProfileButton`);
     /// die Kamera steht weiter rechts neben dem Titel.
+    /// Lauf 24 (AI1): Kamera und Profil nebeneinander in der Datumszeile, in jedem Zustand des Starts gleich (auch leer).
+    /// Vorher Profil oben, Kamera eine Zeile tiefer neben dem Titel (wirkte gestapelt), leer ohne Kamera. Der Titel hat
+    /// jetzt die volle Breite.
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .center, spacing: 10) {
+                HStack(alignment: .center, spacing: HomeHeadline.headerGap) {
                     Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Kitchen.secondary)
                     Spacer(minLength: 8)
+                    cameraButton
                     ProfileButton(action: onOpenProfile)
                 }
-                HStack(alignment: .center, spacing: 12) {
-                    Text(title)
-                        .font(Kitchen.titleLarge)
-                        .foregroundStyle(Kitchen.ink)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    if !items.isEmpty { cameraButton }
-                }
+                Text(title)
+                    .font(Kitchen.titleLarge)
+                    .foregroundStyle(Kitchen.ink)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
             if items.isEmpty {
                 Text(subtitle)
@@ -724,10 +731,12 @@ struct RecipeCard: View {
         } else {
             let listed: [String] = ShoppingMatch.listed(missing, onList: onList)
             let open: [String] = missing.filter { !listed.contains($0) }
+            // Lauf 24 (AI7): höchstens eine Kapsel zum Fehlenden, damit die Kapseln in einer Zeile bleiben (vorher brach
+            // „Rettet 2 · Fehlt: Basilikum · Auf der Liste: Nudeln“ in zwei Zeilen, Karten ungleich hoch). Fehlt noch
+            // etwas, das nicht auf der Liste steht, nur „Fehlt: …“; steht alles auf der Liste, nur „Auf der Liste: …“.
             if !open.isEmpty {
                 out.append((T("recipe.missingChip", NameList.joined(open, limit: 2)), .missing))
-            }
-            if !listed.isEmpty {
+            } else if !listed.isEmpty {
                 out.append((T("recipe.onListChip", NameList.joined(listed, limit: 2)), .neutral))
             }
         }

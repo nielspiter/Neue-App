@@ -46,7 +46,7 @@ struct TimelineDay<Item>: Identifiable {
     let title: String
     /// Schätz-Hinweis unter dem Tag: „ca. 29.12.“, „ca. 30.12.“, „ca. 31.12.“, „ca. 11.1.“ (Lauf 21: Datum ohne Wochentag,
     /// „ca. Mi. 30.“ las sich, als sei der Wochentag unsicher). Lauf 23 (AF2): auch unter „Heute“ das Datum mit „ca.“
-    /// (vorher „geschätzt“): eine Form für alle Gruppen.
+    /// (vorher „geschätzt“): eine Form für alle Gruppen. Lauf 24 (AI2): unter „Heute“ wieder nur „geschätzt“.
     let sub: String
     let items: [Item]
     /// Lauf 23 (AF2): Tage je Sache nur, wenn die Gruppe kein gemeinsames Datum hat („Später“ mit „ab ca. 11.1.“). Sonst
@@ -128,7 +128,9 @@ enum TimelineDays {
             switch slot {
             case 0:
                 // Lauf 23 (AF2): „ca. 29.12.“ wie die anderen Tage (vorher „geschätzt“).
-                out.append(TimelineDay(id: ids[0], kind: .today, title: titles[0], sub: approx(dateLabel(day(0))),
+                // Lauf 24 (AI2): wieder nur „geschätzt“. „Heute · ca. 29.12.“ widersprach sich (heute ist sicher, nur der
+                // Tag des Verbrauchens geschätzt); das Datum mit „ca.“ steht ab „Morgen“.
+                out.append(TimelineDay(id: ids[0], kind: .today, title: titles[0], sub: T("timeline.estimated"),
                                        items: sorted))
             case 1:
                 out.append(TimelineDay(id: ids[1], kind: .soon, title: titles[1], sub: approx(dateLabel(day(1))),

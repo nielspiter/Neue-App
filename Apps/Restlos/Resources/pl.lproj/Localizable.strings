@@ -323,6 +323,8 @@
 "recipe.daysEstimated" = "Dni szacunkowe.";
 "recipe.rescuesNames" = "Ratuje: %@";
 "recipe.rescuesShort" = "Ratuje: %d";
+"recipe.rescuesSoon" = "Ratuje: %d (wkrótce termin)";
+"progress.week.legend" = "Zielona liczba: produkty uratowane tego dnia";
 "recipe.toList" = "Lista zakupów";
 "recipe.useToday" = "zużyć dziś";
 "result.change" = "Zmień";
@@ -362,7 +364,7 @@
 "home.useToday" = "Zużyj dziś";
 "home.preview.title" = "Tak Restlos to układa";
 "home.preview.badge" = "Przykład";
-"home.preview.items" = "Ryż z wczoraj|Szpinak|Jogurt|Jajka";
+"home.preview.items" = "Ryż (gotowany)|Szpinak|Jogurt|Jajka";
 "fridge.today.estimated" = "szacunkowo";
 "home.quick.title" = "Szybko dodaj";
 "home.quick.sub" = "Jedno dotknięcie dodaje z szacowaną trwałością.";
