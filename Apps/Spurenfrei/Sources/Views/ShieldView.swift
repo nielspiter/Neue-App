@@ -214,11 +214,15 @@ struct ShieldView: View {
                 .accessibilityAddTraits(.isHeader)
             // Lauf 19 (T11): „+“ fest rechts (nie angeschnitten). Passen nicht alle Personen daneben, scrollt die Reihe
             // davor und blendet rechts sichtbar aus (vorher war ein dritter Knopf am Rand halb abgeschnitten).
+            // Lauf 20 (U7): passt die Reihe nicht ganz, zuerst kompakte Kapseln (Gesicht, Name, roter Punkt bei schwerer
+            // Allergie – ohne Unterzeile), damit zwei Personen ganz dastehen (vorher „Mi…“ am Rand angeschnitten).
+            // Erst wenn auch das nicht passt, scrollt die kompakte Reihe.
             HStack(spacing: 10) {
                 ViewThatFits(in: .horizontal) {
-                    capsuleRow
+                    capsuleRow(compact: false)
+                    capsuleRow(compact: true)
                     ScrollView(.horizontal, showsIndicators: false) {
-                        capsuleRow.padding(.trailing, ShieldView.personFade)
+                        capsuleRow(compact: true).padding(.trailing, ShieldView.personFade)
                     }
                     .mask(
                         HStack(spacing: 0) {
@@ -243,44 +247,67 @@ struct ShieldView: View {
         }
     }
 
-    private var capsuleRow: some View {
-        HStack(spacing: 10) {
-            ForEach(people) { candidate in personCapsule(candidate) }
+    private func capsuleRow(compact: Bool) -> some View {
+        HStack(spacing: compact ? ShieldView.compactSpacing : 10) {
+            ForEach(people) { candidate in personCapsule(candidate, compact: compact) }
         }
         .padding(2)
     }
+
+    /// Lauf 20 (U7): Reihenfolge der Versuche: volle Kapseln, kompakte Kapseln, kompakt scrollend.
+    enum CapsuleFit: String, CaseIterable { case full, compact, scrolling }
+    static let capsuleFitOrder: [CapsuleFit] = [.full, .compact, .scrolling]
+    static let compactFace: CGFloat = 32
+    static let compactHeight: CGFloat = 48
+    static let compactSpacing: CGFloat = 8
+    /// Lauf 20 (U7): Der Name in der Kapsel wird nie mit „…“ gekürzt (er bestimmt die Breite der Kapsel).
+    static let nameTruncates = false
 
     /// Lauf 19 (T11): „+“ steht außerhalb der scrollenden Reihe; Ausblendung rechts, wenn die Reihe scrollt.
     static let addButtonPinned = true
     static let personFade: CGFloat = 36
 
-    private func personCapsule(_ candidate: Person) -> some View {
+    private func personCapsule(_ candidate: Person, compact: Bool) -> some View {
         let selected = candidate.id == person.id
         return Button {
             Haptics.tick()
             activeID = candidate.id
         } label: {
-            HStack(spacing: 10) {
-                FaceView(isMe: candidate.isMe, size: ShieldView.personFace)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(candidate.name)
-                        .font(theme.font(.body, weight: .bold))
-                        .foregroundStyle(Palette.ink)
-                    HStack(spacing: 4) {
-                        // Verbesserung 6: roter 6-pt-Punkt bei schwerer Allergie (Farbe = Stärke).
+            HStack(spacing: compact ? 8 : 10) {
+                FaceView(isMe: candidate.isMe, size: compact ? ShieldView.compactFace : ShieldView.personFace)
+                if compact {
+                    HStack(spacing: 5) {
+                        Text(candidate.name)
+                            .font(theme.font(.body, weight: .bold))
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize()
                         if candidate.profile.severity.tracesMatter {
                             Circle().fill(Palette.hitLine).frame(width: 6, height: 6).accessibilityHidden(true)
                         }
-                        Text(ShieldView.personLine(candidate))
-                            .font(theme.font(.footnote, weight: .medium))
-                            .foregroundStyle(Palette.secondaryInk)
                     }
+                } else {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(candidate.name)
+                            .font(theme.font(.body, weight: .bold))
+                            .foregroundStyle(Palette.ink)
+                        HStack(spacing: 4) {
+                            // Verbesserung 6: roter 6-pt-Punkt bei schwerer Allergie (Farbe = Stärke).
+                            if candidate.profile.severity.tracesMatter {
+                                Circle().fill(Palette.hitLine).frame(width: 6, height: 6).accessibilityHidden(true)
+                            }
+                            Text(ShieldView.personLine(candidate))
+                                .font(theme.font(.footnote, weight: .medium))
+                                .foregroundStyle(Palette.secondaryInk)
+                        }
+                    }
+                    // Lauf 20 (U7): ganze Breite statt „…“ – passt die volle Kapsel nicht, wählt ViewThatFits die
+                    // kompakte.
+                    .fixedSize()
                 }
-                .lineLimit(1)
             }
-            .padding(.leading, 8)
-            .padding(.trailing, 16)
-            .frame(height: ShieldView.personHeight)
+            .padding(.leading, compact ? 6 : 8)
+            .padding(.trailing, compact ? 14 : 16)
+            .frame(height: compact ? ShieldView.compactHeight : ShieldView.personHeight)
             .background(Capsule().fill(Palette.paper))
             .overlay(Capsule().strokeBorder(selected ? Palette.ink : Palette.dots, lineWidth: selected ? 2 : 1))
             .contentShape(Capsule())
@@ -680,24 +707,25 @@ struct CheckRow: View {
                         .lineLimit(1)
                 }
                 if let verdict, !CheckRow.hidesVerdict(verdict, recheckedLater: recheckedLater) {
-                    let line = CheckRow.line(verdict, theme: theme)
                     // Lauf 7 (D52): Symbol vor der Zeile, damit enthalten, Spuren und möglich auch bei gleichem Rot
-                    // unterscheidbar sind (Kreuz, Dreieck, Fragezeichen).
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        if let symbol = CheckRow.lineSymbol(verdict) {
-                            Image(systemName: symbol)
-                                .font(.system(size: 12, weight: .semibold))
-                                .accessibilityHidden(true)
+                    // unterscheidbar sind.
+                    // Lauf 20 (U2, Sicherheit): je Stufe eine eigene Zeile mit eigenem Zeichen und der Farbe ihrer
+                    // Schwere (vorher eine Zeile in der Farbe des stärksten Treffers mit nur einem Zeichen davor).
+                    // Lauf 11 (H4): „enthalten“ fett, Spur/möglich mittel. Lauf 16 (Q2): nie abgeschnitten.
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(Array(CheckRow.stageLines(verdict, theme: theme).enumerated()), id: \.offset) { _, stage in
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                Image(systemName: stage.symbol)
+                                    .font(.system(size: CheckRow.stageSymbolSize, weight: .semibold))
+                                    .accessibilityHidden(true)
+                                Text(stage.text)
+                                    .font(theme.font(.subheadline, weight: stage.weight))
+                                    .lineLimit(CheckRow.verdictLineLimit)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .foregroundStyle(stage.color)
                         }
-                        // Lauf 11 (H4): „enthalten“ fett, Spur/möglich mittel – auch bei gleichem Rot ist
-                        // „enthalten“ lauter.
-                        // Lauf 16 (Q2): bis zwei Zeilen, damit „– keine Garantie“ nie abgeschnitten wird.
-                        Text(line.text)
-                            .font(theme.font(.subheadline, weight: CheckRow.lineWeight(verdict)))
-                            .lineLimit(CheckRow.verdictLineLimit)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .foregroundStyle(line.color)
                 }
                 if CheckRow.warnsSaved(verdict, saved: isSaved) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -893,8 +921,42 @@ struct CheckRow: View {
         // Lauf 16 (Q2): „Kein Treffer“ mit Info-Zeichen vor dem Wort wie im Bericht (vorher ohne Zeichen).
         if verdict.level == .nothingFound { return NoHitMark.symbol }
         if !verdict.possible.isEmpty { return FindingStatus.possible.symbol }
+        // Lauf 20 (U2): „unklar“ ohne Treffer (z. B. Liste nicht lesbar) mit dem Zeichen für möglich/unklar.
+        if verdict.level == .unclear { return FindingStatus.possible.symbol }
         return nil
     }
+
+    /// Lauf 20 (U2, Sicherheit): eine Zeile der Produktliste je Stufe.
+    struct StageLine: Equatable {
+        let symbol: String
+        let text: String
+        let color: Color
+        let weight: Font.Weight
+    }
+
+    /// Lauf 20 (U2, Sicherheit): Stufen der Zeile in der Reihenfolge des Berichts – enthalten (Achteck, Rot), Spuren
+    /// (gestrichelter Kreis), möglich (Raute); Spur und möglich rot bei schwerer Allergie, sonst ocker (Farbe nur nach
+    /// Schwere). Ohne Treffer eine Zeile: „Kein Treffer – keine Garantie“ (Info-Zeichen, Schiefer, nie grün) bzw. das
+    /// Urteil „unklar“. Die Texte zusammen sind genau `HitList.text` (Trefferzahl Liste = Bericht).
+    static func stageLines(_ verdict: Verdict, theme: Theme) -> [StageLine] {
+        let soft = verdict.tracesMatter ? Palette.redInk : Palette.amberInk
+        let lines: [StageLine] = HitList.groups(verdict).map { group in
+            let status = group.hits.first?.status ?? .possible
+            return StageLine(symbol: status.symbol, text: T(group.key, HitList.names(group.hits)),
+                             color: status == .contains ? Palette.redInk : soft,
+                             weight: status == .contains ? .bold : .medium)
+        }
+        if !lines.isEmpty { return lines }
+        if verdict.level == .nothingFound {
+            return [StageLine(symbol: NoHitMark.symbol, text: T("shelf.row.none"), color: Palette.blueGrey, weight: .regular)]
+        }
+        let style = VerdictStyle(verdict, theme: theme)
+        return [StageLine(symbol: lineSymbol(verdict) ?? FindingStatus.possible.symbol, text: style.title,
+                          color: style.color, weight: .regular)]
+    }
+
+    /// Lauf 20 (U2): Zeichen vor jeder Stufe (vorher 12 pt).
+    static let stageSymbolSize: CGFloat = 13
 
     /// Lauf 7 (D52): Urteils-Abzeichen am Vorschaubild. Treffer wie die Zeile; "Kein Treffer" neutral mit Lupe in
     /// Blaugrau (kein Häkchen, nie Grün).
@@ -973,6 +1035,50 @@ struct ListGuaranteeNote: View {
         }
         .font(theme.font(.caption, weight: .medium))
         .foregroundStyle(Palette.secondaryInk)
+    }
+}
+
+/// Lauf 20 (U2, Sicherheit): kurze Legende über Produktlisten: welches Zeichen welche Stufe heißt (enthalten, Spur,
+/// möglich/unklar, kein Treffer) und was die Farben heißen (Rot = meiden, Ocker = Vorsicht). Zeichen in Tinte, weil
+/// die Farbe in der Zeile von der Person abhängt.
+struct StageLegend: View {
+    @Environment(\.theme) private var theme
+
+    /// Zeichen und Text je Stufe, in der Reihenfolge der Zeilen.
+    static var items: [(symbol: String, key: String)] {
+        [(FindingStatus.contains.symbol, "list.legend.contains"),
+         (FindingStatus.traces.symbol, "list.legend.traces"),
+         (FindingStatus.possible.symbol, "list.legend.unclear"),
+         (NoHitMark.symbol, "list.legend.none")]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            FlowLayout(spacing: 10) {
+                ForEach(Array(StageLegend.items.enumerated()), id: \.offset) { _, item in
+                    HStack(spacing: 4) {
+                        Image(systemName: item.symbol)
+                            .font(.system(size: CheckRow.stageSymbolSize - 1, weight: .semibold))
+                            .accessibilityHidden(true)
+                        Text(T(item.key)).lineLimit(1)
+                    }
+                }
+            }
+            FlowLayout(spacing: 10) {
+                Text(T("bon.legend.color")).lineLimit(1)
+                ForEach(Array(ReceiptLegend.dotColors.enumerated()), id: \.offset) { index, color in
+                    HStack(spacing: 4) {
+                        Circle().fill(color)
+                            .frame(width: ReceiptLegend.dotSize, height: ReceiptLegend.dotSize)
+                            .accessibilityHidden(true)
+                        Text(T(index == 0 ? "bon.legend.avoid" : "bon.legend.caution")).lineLimit(1)
+                    }
+                }
+            }
+        }
+        .font(theme.font(.caption, weight: .medium))
+        .foregroundStyle(Palette.secondaryInk)
+        .accessibilityElement(children: .combine)
     }
 }
 

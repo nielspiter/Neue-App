@@ -452,3 +452,14 @@
 "plan.counter" = "%1$d von %2$d";
 "favorite.short.add" = "Merken";
 "favorite.short.on" = "Gemerkt";
+/* Lauf 20 (Design) */
+"bon.found" = "Fundstelle: „%@“";
+"bon.found.possible" = "Fundstelle: „%@“ – Herkunft steht nicht da";
+"bon.others.head" = "Für andere Personen";
+"card.name.me" = "Meine Allergien";
+"list.legend.contains" = "enthalten";
+"list.legend.traces" = "Spur";
+"list.legend.unclear" = "möglich/unklar";
+"list.legend.none" = "kein Treffer";
+"spot.whole" = "Ganzes Foto zeigen";
+"spot.crop" = "Nur die Stelle zeigen";

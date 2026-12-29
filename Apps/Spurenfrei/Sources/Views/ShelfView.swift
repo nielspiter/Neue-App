@@ -169,6 +169,9 @@ struct ShelfView: View {
     /// Lauf 7 (D33-Rest): Die Suche steht im Inhalt unter dem Titel, nicht als Systemsuche in der Leiste darüber.
     static let searchInContent = true
 
+    /// Lauf 20 (U2): Legende der Stufen-Zeichen über der Liste.
+    static let showsStageLegend = true
+
     private var pageTitle: some View {
         HStack(alignment: .center, spacing: 8) {
             Text(T("tab.shelf"))
@@ -216,6 +219,11 @@ struct ShelfView: View {
                 // im Bericht).
                 ListGuaranteeNote()
                     .padding(.bottom, 2)
+                // Lauf 20 (U2, Sicherheit): kurze Legende der Zeichen und Farben über den Zeilen.
+                if ShelfView.showsStageLegend && !visible.isEmpty {
+                    StageLegend()
+                        .padding(.bottom, 4)
+                }
                 if visible.isEmpty {
                     Text(savedOnly ? T("shelf.noSaved") : T("shelf.noMatch"))
                         .font(theme.font(.subheadline))

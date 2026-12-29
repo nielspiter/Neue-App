@@ -208,6 +208,8 @@ struct PhotoSpotView: View {
     let term: String
     /// Lauf 17 (R7): Begründung unter dem Foto („Treffer für Nüsse: enthalten“); nil = keine Zeile.
     var reason: String? = nil
+    /// Lauf 20 (U3): Titel oben („Nüsse“, Oberbegriff wie im Abzeichen); nil = das gesuchte Wort.
+    var title: String? = nil
 
     @State private var match: PhotoSpot.Match?
     @State private var searching = true
@@ -223,8 +225,9 @@ struct PhotoSpotView: View {
     /// Lauf 17 (R7): ohne den vergrößerten Streifen (`zoom` wird nicht mehr gezeigt) – die Fundstelle stand dreifach
     /// da (Streifen, Text, Rahmen im Foto), und der Streifen-Rahmen war links angeschnitten. Jetzt: Hinweis beim Suchen,
     /// das Foto zuerst und groß, darunter die gelesene Zeile und die Begründung (kein leerer Unterteil mehr).
+    /// Lauf 20 (U4): die Begründung direkt unter dem Foto und größer, darunter die gelesene Zeile.
     enum Part: String, CaseIterable { case zoom, readLine, status, photo, reason }
-    static let order: [Part] = [.status, .photo, .readLine, .reason]
+    static let order: [Part] = [.status, .photo, .reason, .readLine]
     /// Lauf 17 (R7): Innenabstand der Seite (vorher 20), damit das Foto breiter und damit größer ist.
     static let pagePadding: CGFloat = 16
 
@@ -245,7 +248,7 @@ struct PhotoSpotView: View {
                 .padding(PhotoSpotView.pagePadding)
             }
             .linenBackground()
-            .navigationTitle(term)
+            .navigationTitle(title ?? term)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -266,7 +269,10 @@ struct PhotoSpotView: View {
             async let search = PhotoSpot.find(wanted, in: original)
             let ready = await PhotoSpot.preparedInBackground(original)
             upright = ready
-            match = await search
+            let found = await search
+            // Lauf 20 (U4): Ausschnitt um die Fundstelle einmal berechnen.
+            if let found { cropped = PhotoSpotView.crop(ready, to: PhotoSpotView.contentRegion(found)) }
+            match = found
             searching = false
         }
     }
@@ -288,10 +294,31 @@ struct PhotoSpotView: View {
         }
     }
 
+    /// Lauf 20 (U4): Ausschnitt um die Fundstelle (wenn gefunden und nicht „ganzes Foto“ gewählt) – weniger leere
+    /// Fläche. Der Ausschnitt ist gekennzeichnet: darunter steht ein Knopf „Ganzes Foto zeigen“ (nichts still gekürzt).
+    @State private var showsWhole = false
+    @State private var cropped: UIImage?
+
     @ViewBuilder
     private var photoPart: some View {
         if let upright {
-            photo(upright)
+            VStack(alignment: .leading, spacing: 8) {
+                if let match, let cropped, !showsWhole {
+                    photo(cropped, region: PhotoSpotView.contentRegion(match))
+                } else {
+                    photo(upright, region: PhotoSpotView.wholeRegion)
+                }
+                if match != nil && cropped != nil {
+                    Button {
+                        showsWhole.toggle()
+                    } label: {
+                        Label(showsWhole ? T("spot.crop") : T("spot.whole"),
+                              systemImage: showsWhole ? "viewfinder" : "photo")
+                    }
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .tint(theme.accent)
+                }
+            }
         } else {
             ProgressView()
                 .frame(maxWidth: .infinity, minHeight: 120)
@@ -305,7 +332,9 @@ struct PhotoSpotView: View {
                 Text(T("spot.read"))
                     .font(theme.font(.caption, weight: .semibold))
                     .foregroundStyle(Palette.secondaryInk)
-                Text(text)
+                // Lauf 20 (U4): das gefundene Wort im gelesenen Text fett auf rosa Fläche (wie im Bericht) – auch,
+                // wenn das Foto nur die Zeile umrahmen kann.
+                Text(PhotoSpotView.highlighted(text, term: term))
                     .font(theme.font(.body))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -315,14 +344,74 @@ struct PhotoSpotView: View {
     }
 
     /// Lauf 17 (R7): Begründung unter dem Foto (Tinte, kein Rot – Farbe steht nur für das Urteil im Bericht).
+    /// Lauf 20 (U4): eine Stufe größer (Text statt Unterzeile) und direkt unter dem Foto.
     @ViewBuilder
     private var reasonPart: some View {
         if let reason, !reason.isEmpty {
             Label(reason, systemImage: "info.circle")
-                .font(theme.font(.subheadline, weight: .semibold))
+                .font(theme.font(PhotoSpotView.reasonStyle, weight: .semibold))
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Lauf 20 (U4): Schriftstufe der Begründung (vorher `.subheadline`).
+    static let reasonStyle: Font.TextStyle = .body
+
+    /// Lauf 20 (U4): ganzes Bild als Anteil (0 bis 1).
+    static let wholeRegion = CGRect(x: 0, y: 0, width: 1, height: 1)
+    /// Lauf 20 (U4): Höhe des Ausschnitts als Vielfaches der gefundenen Zeile, mindestens dieser Anteil des Bildes.
+    static let contextLines: CGFloat = 9
+    static let minRegionShare: CGFloat = 0.35
+    /// Lauf 20 (U4): Ist die gelesene Wortlage fast so breit wie die Zeile, gilt sie nicht als Wortlage (die
+    /// Texterkennung gibt dann oft die ganze Zeile zurück); dann bleibt der Rahmen um die Zeile.
+    static let wordShareLimit: CGFloat = 0.9
+
+    /// Lauf 20 (U4): Wortlage, wenn sie wirklich nur das Wort ist (schmaler als die Zeile, nicht leer).
+    static func usableWord(_ match: PhotoSpot.Match) -> CGRect? {
+        guard let word = match.word, word.width > 0, word.height > 0,
+              word.width < match.rect.width * wordShareLimit else { return nil }
+        return word
+    }
+
+    /// Lauf 20 (U4): Was der rote Rahmen umschließt: das Wort, sonst die Zeile.
+    static func highlightRect(_ match: PhotoSpot.Match) -> CGRect {
+        usableWord(match) ?? match.rect
+    }
+
+    /// Lauf 20 (U4): Ausschnitt des Fotos um die Fundstelle: volle Breite, Höhe `contextLines` Zeilen (mindestens
+    /// `minRegionShare` des Bildes), mittig auf der Zeile und innerhalb des Bildes.
+    static func contentRegion(_ match: PhotoSpot.Match) -> CGRect {
+        let height = min(1, max(match.rect.height * contextLines, minRegionShare))
+        let top = min(max(0, match.rect.midY - height / 2), 1 - height)
+        return CGRect(x: 0, y: top, width: 1, height: height)
+    }
+
+    /// Lauf 20 (U4): Rechteck (Anteil des ganzen Bildes) als Anteil des Ausschnitts.
+    static func relative(_ rect: CGRect, in region: CGRect) -> CGRect {
+        guard region.width > 0, region.height > 0 else { return rect }
+        return CGRect(x: (rect.minX - region.minX) / region.width, y: (rect.minY - region.minY) / region.height,
+                      width: rect.width / region.width, height: rect.height / region.height)
+    }
+
+    /// Lauf 20 (U4): Stelle des gesuchten Worts im gelesenen Text (ohne Groß-/Kleinschreibung und Akzente).
+    static func highlightRange(in text: String, term: String) -> Range<String.Index>? {
+        let wanted = term.trimmingCharacters(in: .whitespaces)
+        guard !wanted.isEmpty else { return nil }
+        return text.range(of: wanted, options: [.caseInsensitive, .diacriticInsensitive])
+    }
+
+    /// Lauf 20 (U4): gelesener Text mit hervorgehobenem Wort.
+    static func highlighted(_ text: String, term: String) -> AttributedString {
+        var attributed = AttributedString(text)
+        let wanted = term.trimmingCharacters(in: .whitespaces)
+        guard highlightRange(in: text, term: wanted) != nil,
+              let range = attributed.range(of: wanted, options: [.caseInsensitive, .diacriticInsensitive]) else {
+            return attributed
+        }
+        attributed[range].font = Font.body.weight(.bold)
+        attributed[range].backgroundColor = Palette.hitFill
+        return attributed
     }
 
     /// Lauf 16 (Q6): Ausschnitt oben immer die ganze gelesene Zeile (vorher mittig auf dem Wort, rechts abgeschnitten:
@@ -337,17 +426,23 @@ struct PhotoSpotView: View {
     /// Lauf 16 (Q6): Foto ohne Farbe (Graustufen) – die rote/bordeaux Packung wirkte als große Warnfläche; rot ist
     /// nur noch der Rahmen um die Fundstelle. Der Rahmen hat oben/unten höchstens 15 % der Zeilenhöhe Luft und eine
     /// 2-pt-Linie (vorher 4 pt Luft und 3 pt Linie), damit er die nächste Zeile nicht überdeckt.
-    private func photo(_ upright: UIImage) -> some View {
-                    Image(uiImage: upright)
+    /// Lauf 20 (U4): `region` ist der gezeigte Teil des Fotos (Anteil des ganzen Bildes); Zeile und Wort werden
+    /// darauf umgerechnet. Abgedunkelt wird außerhalb der Zeile, der rote Rahmen umschließt das Wort (falls die
+    /// Wortlage bekannt ist), sonst die Zeile.
+    private func photo(_ shown: UIImage, region: CGRect) -> some View {
+        let line = match.map { PhotoSpotView.relative($0.rect, in: region) }
+        let target = match.map { PhotoSpotView.relative(PhotoSpotView.highlightRect($0), in: region) }
+        return Image(uiImage: shown)
                         .resizable()
                         .scaledToFit()
                         .saturation(PhotoSpotView.photoSaturation)
                         .overlay {
                             GeometryReader { proxy in
-                                if let spot {
-                                    // Lauf 9 (Mangel F13): Rahmen eng um die Zeile, der Rest des Fotos abgedunkelt.
-                                    let box = PhotoSpotView.frameRect(spot, in: proxy.size)
-                                    PhotoSpotView.shade(around: box, in: proxy.size)
+                                if let line, let target {
+                                    // Lauf 9 (Mangel F13): der Rest des Fotos abgedunkelt; Lauf 20: Rahmen ums Wort.
+                                    let lineBox = PhotoSpotView.frameRect(line, in: proxy.size)
+                                    let box = PhotoSpotView.frameRect(target, in: proxy.size)
+                                    PhotoSpotView.shade(around: lineBox, in: proxy.size)
                                         .fill(Color.black.opacity(PhotoSpotView.shadeOpacity), style: FillStyle(eoFill: true))
                                     RoundedRectangle(cornerRadius: 3, style: .continuous)
                                         .stroke(Palette.red, lineWidth: PhotoSpotView.frameLine)
@@ -358,7 +453,7 @@ struct PhotoSpotView: View {
                         }
                         // Lauf 12 (L10): mit zwei Fingern vergrößern (zur Fundstelle hin).
                         .scaleEffect(PhotoSpotView.clampedZoom(zoom * pinch),
-                                     anchor: spot.map { UnitPoint(x: $0.midX, y: $0.midY) } ?? .center)
+                                     anchor: target.map { UnitPoint(x: $0.midX, y: $0.midY) } ?? .center)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .gesture(
                             MagnifyGesture()

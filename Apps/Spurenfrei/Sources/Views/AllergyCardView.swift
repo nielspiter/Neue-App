@@ -206,6 +206,13 @@ struct AllergyCardScreen: View {
     /// Untertitel unter "Karte": "Zum Vorzeigen · 12 Sprachen".
     static var subtitle: String { T("card.sub", CardLanguage.all.count) }
 
+    /// Lauf 20 (U5): Name auf der Karte. Für „Ich“ gibt es keinen gespeicherten Vornamen; „Ich“ ist für das Personal
+    /// sinnlos, darum neutral „Meine Allergien“. Andere Personen mit ihrem Namen.
+    static func cardName(_ person: Person) -> String {
+        let name = person.name.trimmingCharacters(in: .whitespaces)
+        return person.isMe || name.isEmpty ? T("card.name.me") : name
+    }
+
     /// D28 (Lauf 4): Abstand unter dem letzten Inhalt. Lauf 6 (D34): 24 pt über der Leiste.
     static let bottomPadding: CGFloat = 24
 
@@ -245,7 +252,7 @@ struct AllergyCardScreen: View {
                         .font(.system(size: previewLabelSize, weight: .semibold, design: .monospaced))
                         .tracking(ReceiptFont.monoTracking)
                         .foregroundStyle(PreviewStyle.label)
-                    Text(person.isMe ? T("person.me") : person.name)
+                    Text(AllergyCardScreen.cardName(person))
                         .font(.system(.headline, weight: .bold))
                         .foregroundStyle(PreviewStyle.ink)
                 }
@@ -345,10 +352,13 @@ struct CardLanguagePicker: View {
         // Lauf 15 (O2): „Alle 10“ steht fest links, die Reihe läuft rechts bis an den Bildschirmrand und blendet dort weich
         // aus (vorher überdeckte „Alle 10“ rechts hart die letzte sichtbare Sprache, z. B. „Français“). Links blendet die
         // Reihe beim Scrollen ebenfalls kurz aus, damit nichts hart an „Alle 10“ abbricht.
+        // Lauf 20 (U8): rechts endet die Reihe an der Seitenkante (`inset`), und es stehen nur ganze Sprachen da –
+        // was nicht ganz passt, steht nicht halb da („Françai“), sondern unter „Alle 10“.
         HStack(spacing: 6) {
             allMenu
                 .padding(.leading, inset)
             chips
+                .padding(.trailing, inset)
         }
     }
 
@@ -392,9 +402,11 @@ struct CardLanguagePicker: View {
     /// Lauf 12 (L6): „Alle 10“.
     static var allTitle: String { T("card.lang.all", CardLanguage.all.count) }
 
+    /// Lauf 20 (U8): statt einer scrollenden Reihe mit Ausblendung (dort stand „Françai“ hart abgeschnitten) eine
+    /// Reihe nur ganzer Sprachen (`WholeChipsRow`); die gewählte steht immer da und wird bei sehr großer Schrift
+    /// notfalls verkleinert. Alle Sprachen bleiben über „Alle 10“ erreichbar.
     private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        WholeChipsRow(spacing: CardLanguagePicker.chipSpacing) {
                 ForEach(CardLanguage.all) { lang in
                     let selected = lang.code == (CardLanguage.find(code) ?? .english).code
                     Button {
@@ -403,6 +415,8 @@ struct CardLanguagePicker: View {
                     } label: {
                         Text(lang.name)
                             .font(theme.font(.subheadline, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(CardLanguagePicker.minimumScale)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
                             // Lauf 9 (Küchenbeleg, Bild D-4): gewählt dunkel gefüllt (Tinte), sonst Papier mit Linie.
@@ -414,24 +428,21 @@ struct CardLanguagePicker: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
+                    .layoutValue(key: PinnedChip.self, value: selected)
                 }
-            }
-            .padding(.leading, CardLanguagePicker.leadingFadeWidth)
-            .padding(.trailing, CardLanguagePicker.fadeWidth)
         }
-        // Lauf 9 (Mangel F7): rechts eine Ausblendkante, damit sichtbar ist, dass weitere Sprachen folgen.
-        .mask(
-            HStack(spacing: 0) {
-                LinearGradient(colors: [Color.black.opacity(0), Color.black], startPoint: .leading, endPoint: .trailing)
-                    .frame(width: CardLanguagePicker.leadingFadeWidth)
-                Color.black
-                LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .leading, endPoint: .trailing)
-                    .frame(width: CardLanguagePicker.fadeWidth)
-            }
-        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .clipped()
     }
 
+    /// Lauf 20 (U8): Abstand zwischen den Sprachen und kleinste Verkleinerung der gewählten Sprache.
+    static let chipSpacing: CGFloat = 8
+    static let minimumScale: CGFloat = 0.7
+    /// Lauf 20 (U8): keine Ausblendung mehr nötig (nur ganze Sprachen); die Werte bleiben für ältere Tests.
+    static let usesFade = false
+
     /// Lauf 11 (H14): 44 pt Ausblendung am Bildschirmrand (vorher 24 pt an der Seitenkante, kaum zu sehen).
+    /// Lauf 20 (U8): ohne Wirkung (`usesFade`).
     static let fadeWidth: CGFloat = 44
     /// Lauf 12 (L6): Knopf mit allen Sprachen rechts neben der Reihe.
     static let showsAllMenu = true
@@ -439,6 +450,66 @@ struct CardLanguagePicker: View {
     /// Gewählte Sprache: auf der Seite Tinte mit Papier-Schrift, auf dem (immer hellen) Vollbild Schwarz mit Weiß.
     static func selectedFill(dark: Bool) -> Color { dark ? Color.black : Palette.ink }
     static func selectedText(dark: Bool) -> Color { dark ? Color.white : Palette.paper }
+}
+
+/// Lauf 20 (U8): markiert ein Element von `WholeChipsRow`, das immer sichtbar bleibt (die gewählte Sprache).
+struct PinnedChip: LayoutValueKey {
+    static let defaultValue = false
+}
+
+/// Lauf 20 (U8): Reihe, die nur ganze Elemente zeigt. Die markierten (`PinnedChip`) stehen immer da (notfalls auf die
+/// verfügbare Breite verkleinert), die übrigen in ihrer Reihenfolge, solange sie ganz passen. Was nicht passt, liegt
+/// außerhalb der (abgeschnittenen) Fläche – nie ein halbes Wort am Rand.
+struct WholeChipsRow: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let height = sizes.map(\.height).max() ?? 0
+        let total = sizes.map(\.width).reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1))
+        return CGSize(width: proposal.width ?? total, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let shown = WholeChipsRow.shown(widths: sizes.map(\.width), pinned: subviews.map { $0[PinnedChip.self] },
+                                        available: bounds.width, spacing: spacing)
+        var x = bounds.minX
+        for index in subviews.indices {
+            let size = sizes[index]
+            if shown.contains(index) {
+                let width = min(size.width, max(0, bounds.maxX - x))
+                subviews[index].place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading,
+                                      proposal: ProposedViewSize(width: width, height: size.height))
+                x += width + spacing
+            } else {
+                subviews[index].place(at: CGPoint(x: bounds.maxX + WholeChipsRow.offscreen, y: bounds.midY), anchor: .leading,
+                                      proposal: ProposedViewSize(size))
+            }
+        }
+    }
+
+    /// Abstand der nicht gezeigten Elemente rechts außerhalb der Fläche.
+    static let offscreen: CGFloat = 10_000
+
+    /// Welche Elemente ganz in `available` passen (getestet): zuerst Platz für die markierten, dann die übrigen in
+    /// ihrer Reihenfolge, solange sie ganz passen. Die markierten stehen immer da.
+    static func shown(widths: [CGFloat], pinned: [Bool], available: CGFloat, spacing: CGFloat) -> Set<Int> {
+        var result = Set<Int>()
+        var used: CGFloat = 0
+        for index in widths.indices where index < pinned.count && pinned[index] {
+            used += (result.isEmpty ? 0 : spacing) + widths[index]
+            result.insert(index)
+        }
+        for index in widths.indices where !result.contains(index) {
+            let needed = (result.isEmpty ? 0 : spacing) + widths[index]
+            // Die Reihenfolge bleibt lückenlos: am ersten Element, das nicht passt, endet die Reihe.
+            guard used + needed <= available + 0.5 else { break }
+            used += needed
+            result.insert(index)
+        }
+        return result
+    }
 }
 
 /// Zeilen der Karte in einer Sprache (getestet): nur die Zielsprache, kein Mischtext.

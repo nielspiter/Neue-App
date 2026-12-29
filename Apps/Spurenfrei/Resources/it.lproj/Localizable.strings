@@ -452,3 +452,14 @@
 "plan.counter" = "%1$d di %2$d";
 "favorite.short.add" = "Salva";
 "favorite.short.on" = "Salvato";
+/* Lauf 20 (Design) */
+"bon.found" = "Trovato in: “%@”";
+"bon.found.possible" = "Trovato in: “%@” – origine non indicata";
+"bon.others.head" = "Per altre persone";
+"card.name.me" = "Le mie allergie";
+"list.legend.contains" = "contiene";
+"list.legend.traces" = "tracce";
+"list.legend.unclear" = "possibile/incerto";
+"list.legend.none" = "nessun riscontro";
+"spot.whole" = "Mostra tutta la foto";
+"spot.crop" = "Mostra solo il punto";

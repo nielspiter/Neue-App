@@ -4004,10 +4004,12 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertNil(VerdictHeader.guaranteeLine(for: none))
         XCTAssertNil(VerdictHeader.guaranteeLine(for: hit))
         XCTAssertEqual(VerdictTone.of(none).headline, Palette.ink, "Kein Treffer nie grün, nie rot")
-        // Querverweis direkt nach der Überschrift, vor Vermerk, Begründung und Garantie-Kasten.
+        // Lauf 20 (U1, gewollt): der Querverweis steht nicht mehr in der Kopfkarte, sondern als eigener Block direkt
+        // unter ihr (vor Zutatenliste und Begründungen) – weiter ohne Scrollen sichtbar.
         let order = CheckReport.noHitTopOrder
-        XCTAssertEqual(order.firstIndex(of: .crossCheck), (order.firstIndex(of: .verdict) ?? -9) + 1)
-        XCTAssertLessThan(order.firstIndex(of: .crossCheck) ?? 99, order.firstIndex(of: .guarantee) ?? 0)
+        XCTAssertFalse(order.contains(.crossCheck))
+        XCTAssertEqual(CheckReport.receiptOrder.firstIndex(of: .others), (CheckReport.receiptOrder.firstIndex(of: .head) ?? -9) + 1)
+        XCTAssertLessThan(CheckReport.receiptOrder.firstIndex(of: .others) ?? 99, CheckReport.receiptOrder.firstIndex(of: .list) ?? 0)
         let me = Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.nuts], severity: .severe))
         let other = CrossCheck.make(person: me, analysis: analysis, theme: AppRecipe.theme)
         XCTAssertEqual(other.tone, .avoid)
@@ -5114,8 +5116,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertLessThan(PhotoSpotView.pagePadding, 20)
         let verdict = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.nuts], severity: .severe))
         let nuts = try XCTUnwrap(verdict.hits.first { $0.allergen == .nuts })
+        // Lauf 20 (U3, gewollt): kurzer Name wie im Abzeichen („Nüsse“) statt „Schalenfrüchte (Nüsse)“.
         XCTAssertEqual(CheckReport.spotReason(term: "Haselnüsse", verdict: verdict),
-                       T("spot.reason", nuts.title, CheckReport.statusWord(nuts.status, tracesMatter: verdict.tracesMatter)))
+                       T("spot.reason", HitList.shortName(nuts), CheckReport.statusWord(nuts.status, tracesMatter: verdict.tracesMatter)))
         XCTAssertNil(CheckReport.spotReason(term: "", verdict: verdict))
         XCTAssertNil(CheckReport.spotReason(term: "Zucker", verdict: verdict))
         XCTAssertNil(SpotRequest(image: UIImage(), term: "x").reason)
@@ -5223,8 +5226,9 @@ final class SpurenfreiTests: XCTestCase {
         let verdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.milk, .nuts]))
         let milk = try XCTUnwrap(verdict.hits.first { $0.allergen == .milk })
         let nuts = try XCTUnwrap(verdict.hits.first { $0.allergen == .nuts })
+        // Lauf 20 (U3, gewollt): kurzer Name wie im Abzeichen.
         func reason(_ hit: Hit) -> String {
-            T("spot.reason", hit.title, CheckReport.statusWord(hit.status, tracesMatter: verdict.tracesMatter))
+            T("spot.reason", HitList.shortName(hit), CheckReport.statusWord(hit.status, tracesMatter: verdict.tracesMatter))
         }
         XCTAssertEqual(CheckReport.spotReason(term: "Haselnüsse", verdict: verdict), reason(nuts))
         XCTAssertEqual(CheckReport.spotReason(term: "Vollmilchschokolade", verdict: verdict), reason(milk))
@@ -5577,5 +5581,239 @@ final class SpurenfreiTests: XCTestCase {
             XCTAssertTrue(text.contains("%1$d") && text.contains("%2$d"), language)
         }
         XCTAssertEqual(try lauf10Table("de")["plan.counter"], "%1$d von %2$d")
+    }
+
+    // MARK: Lauf 20 (Design)
+
+    /// Beispiel „Hafer-Kekse“ des Bildes 3-ergebnis-mia-kein-treffer (`DemoProducts`, `-shotNoHit`).
+    private func lauf20OatCookies() -> AllergenAnalysis {
+        label("de", DemoProducts.oatCookiesIngredients.map { Ingredient(text: $0, translation: "") },
+              traces: DemoProducts.oatCookiesTraces)
+    }
+
+    /// Lauf 20, U1 (Sicherheit): Der Hinweis „Ich: nicht geeignet“ steht als eigener Block unter Mias Kopfkarte, nicht
+    /// in ihr. Hafer-Kekse: für Mia (Milch, Eier, Erdnüsse) kein Treffer, für „Ich“ Haselnüsse (enthalten) und Sesam
+    /// (Spur) – zwei Treffer.
+    @MainActor
+    func testLauf20U1CrossCheckOwnBlock() throws {
+        XCTAssertFalse(CheckReport.crossCheckInHead)
+        XCTAssertFalse(CheckReport.noHitTopOrder.contains(.crossCheck))
+        XCTAssertEqual(CheckReport.receiptOrder, [.head, .others, .list])
+        XCTAssertGreaterThan(CheckReport.crossBlockTop, 0)
+        let analysis = lauf20OatCookies()
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let miaVerdict = AllergenCheck.verdict(for: analysis, profile: mia)
+        XCTAssertEqual(miaVerdict.level, .nothingFound)
+        let me = Person(id: Person.meID, name: T("person.me"),
+                        profile: AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe))
+        let other = CrossCheck.make(person: me, analysis: analysis, theme: AppRecipe.theme)
+        XCTAssertEqual(other.hitCount, 2)
+        XCTAssertEqual(other.tone, .avoid)
+        XCTAssertEqual(other.hitNames, T("shelf.row.contains", Allergen.nuts.shortTitle) + " · "
+                       + T("summary.traces", Allergen.sesame.shortTitle))
+        XCTAssertEqual(CrossCheck.flagged([other], below: miaVerdict.level).count, 1)
+        // Mias Urteil bleibt neutral (nie rot, nie grün), der Block ist rot.
+        XCTAssertEqual(VerdictTone.of(miaVerdict).headline, Palette.ink)
+        XCTAssertNotEqual(VerdictTone.of(miaVerdict).headline, other.color)
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["bon.others.head"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Lauf 20, U2 (Sicherheit): In der Produktliste je Stufe eine Zeile mit eigenem Zeichen und der Farbe ihrer
+    /// Schwere; die Texte zusammen sind der Text des Berichts (Trefferzahl gleich). Legende mit vier Zeichen.
+    @MainActor
+    func testLauf20U2StageLinesAndLegend() throws {
+        let analysis = try demo()
+        let severe = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
+        let verdict = AllergenCheck.verdict(for: analysis, profile: severe)
+        let lines = CheckRow.stageLines(verdict, theme: AppRecipe.theme)
+        // Knusper-Müsli Beere: enthalten Kiwi, Nüsse; Spuren Erdnüsse, Sesam.
+        XCTAssertEqual(lines.map(\.text), [T("shelf.row.contains", "Kiwi, " + Allergen.nuts.shortTitle),
+                                           T("summary.traces", Allergen.peanuts.shortTitle + ", " + Allergen.sesame.shortTitle)])
+        XCTAssertEqual(lines.map(\.text).joined(separator: " · "), HitList.text(verdict))
+        XCTAssertEqual(HitList.listedCount(verdict), 4)
+        XCTAssertEqual(lines.map(\.symbol), [FindingStatus.contains.symbol, FindingStatus.traces.symbol])
+        XCTAssertEqual(lines.map(\.color), [Palette.redInk, Palette.redInk], "Spur bei schwerer Allergie rot")
+        XCTAssertEqual(lines.first?.weight, .bold)
+        // Ohne schwere Allergie: Spur ocker.
+        let mild = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let mildLines = CheckRow.stageLines(AllergenCheck.verdict(for: analysis, profile: mild), theme: AppRecipe.theme)
+        XCTAssertEqual(mildLines.map(\.color), [Palette.redInk, Palette.amberInk])
+        // Nur „möglich“ (Lecithine bei Soja): Raute, ocker bzw. rot bei schwerer Allergie.
+        let soy = CheckRow.stageLines(AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.soy])),
+                                      theme: AppRecipe.theme)
+        XCTAssertEqual(soy.map(\.symbol), [FindingStatus.possible.symbol])
+        XCTAssertEqual(soy.first?.color, Palette.amberInk)
+        let soySevere = CheckRow.stageLines(AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.soy], severity: .severe)),
+                                            theme: AppRecipe.theme)
+        XCTAssertEqual(soySevere.first?.color, Palette.redInk)
+        // Kein Treffer: eine Zeile, Info-Zeichen, Schiefer, „keine Garantie“.
+        let none = CheckRow.stageLines(AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.fish])),
+                                       theme: AppRecipe.theme)
+        XCTAssertEqual(none, [CheckRow.StageLine(symbol: NoHitMark.symbol, text: T("shelf.row.none"), color: Palette.blueGrey,
+                                                 weight: .regular)])
+        // Zeichen eindeutig und vorhanden; keine Dreiecke oder runden Fragezeichen mehr.
+        let symbols: [String] = StageLegend.items.map { $0.symbol }
+        XCTAssertEqual(symbols.count, 4)
+        XCTAssertEqual(Set(symbols).count, 4)
+        for symbol in symbols {
+            XCTAssertNotNil(UIImage(systemName: symbol), symbol)
+            XCTAssertFalse(symbol.contains("triangle"), symbol)
+            XCTAssertNotEqual(symbol, "questionmark.circle.fill")
+        }
+        XCTAssertTrue(ShelfView.showsStageLegend)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for item in StageLegend.items { XCTAssertFalse((table[item.key] ?? "").isEmpty, "\(language) \(item.key)") }
+        }
+    }
+
+    /// Lauf 20, U3: Ein Treffer heißt überall „Nüsse“ (Abzeichen, Begründung, Stelle im Foto); das gefundene Wort
+    /// „Haselnüsse“ (aus „Haselnüsse (8 %)“) steht im Bericht getrennt als Fundstelle.
+    @MainActor
+    func testLauf20U3OneNamePerHit() throws {
+        let analysis = try demo()
+        let severe = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
+        let verdict = AllergenCheck.verdict(for: analysis, profile: severe)
+        let nuts = try XCTUnwrap(verdict.hits.first { $0.allergen == .nuts })
+        let short = Allergen.nuts.shortTitle
+        XCTAssertEqual(HitChip.title(nuts), short)
+        let rows = CheckReport.reasonRows(verdict: verdict, analysis: analysis, profile: severe)
+        XCTAssertEqual(rows.count, verdict.hits.count)
+        XCTAssertEqual(rows.map(\.label), verdict.hits.map { HitChip.title($0) })
+        let nutsRow = try XCTUnwrap(rows.first { $0.id == Allergen.nuts.rawValue })
+        XCTAssertEqual(nutsRow.label, short)
+        XCTAssertEqual(nutsRow.detail, T("bon.found", "Haselnüsse"))
+        XCTAssertFalse((nutsRow.detail ?? "").contains(Allergen.nuts.title))
+        XCTAssertNotEqual(nutsRow.label, nutsRow.detail)
+        // Stelle im Foto: Titel und Begründung mit „Nüsse“.
+        XCTAssertEqual(CheckReport.spotTitle(term: "Haselnüsse", verdict: verdict), short)
+        let reason = try XCTUnwrap(CheckReport.spotReason(term: "Haselnüsse", verdict: verdict))
+        XCTAssertTrue(reason.contains(short))
+        XCTAssertFalse(reason.contains(Allergen.nuts.title))
+        XCTAssertNil(CheckReport.spotTitle(term: "Zucker", verdict: verdict))
+        XCTAssertEqual(SpotRequest(image: UIImage(), term: "Haselnüsse", title: short).title, short)
+        // „möglich“: Fundstelle mit „Herkunft steht nicht da“, ohne langen Gruppennamen.
+        let soyVerdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.soy]))
+        let soy = try XCTUnwrap(soyVerdict.hits.first)
+        XCTAssertEqual(CheckReport.detail(for: soy), T("bon.found.possible", AllergenCheck.shownName(soy.source)))
+        // Andere Begründungen bleiben ganz (KI-Vermutung).
+        let guess = Hit(key: "soy", title: "Soja", status: .possible, reason: "Lecithin", allergen: .soy, fromText: false)
+        XCTAssertEqual(CheckReport.detail(for: guess), "Lecithin · " + T("report.fromAI"))
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertTrue((table["bon.found"] ?? "").contains("%@"), language)
+            XCTAssertTrue((table["bon.found.possible"] ?? "").contains("%@"), language)
+        }
+    }
+
+    /// Lauf 20, U4: Rahmen um das Wort (wenn die Wortlage nur das Wort ist), sonst um die Zeile; Ausschnitt um die
+    /// Fundstelle mit Knopf „Ganzes Foto zeigen“; Wort im gelesenen Text hervorgehoben; Begründung größer, oben.
+    @MainActor
+    func testLauf20U4FrameWordAndCrop() throws {
+        let line = CGRect(x: 0.1, y: 0.30, width: 0.8, height: 0.02)
+        let word = CGRect(x: 0.1, y: 0.30, width: 0.2, height: 0.02)
+        let withWord = PhotoSpot.Match(rect: line, text: "Haselnüsse (8 %), Fruchtmischung (Erdbeere,", word: word)
+        XCTAssertEqual(PhotoSpotView.highlightRect(withWord), word)
+        XCTAssertEqual(PhotoSpotView.highlightRect(PhotoSpot.Match(rect: line, text: "x", word: nil)), line)
+        // Wortlage fast so breit wie die Zeile (0,76 von 0,8 = 95 %) gilt nicht als Wort.
+        let wide = PhotoSpot.Match(rect: line, text: "x", word: CGRect(x: 0.1, y: 0.3, width: 0.76, height: 0.02))
+        XCTAssertNil(PhotoSpotView.usableWord(wide))
+        XCTAssertEqual(PhotoSpotView.highlightRect(wide), line)
+        // Ausschnitt: Höhe max(9 × 0,02; 0,35) = 0,35, mittig auf der Zeile (0,31 − 0,175 = 0,135).
+        let region = PhotoSpotView.contentRegion(withWord)
+        XCTAssertEqual(region.minX, 0, accuracy: 0.0001)
+        XCTAssertEqual(region.width, 1, accuracy: 0.0001)
+        XCTAssertEqual(region.height, 0.35, accuracy: 0.0001)
+        XCTAssertEqual(region.minY, 0.135, accuracy: 0.0001)
+        let inside = PhotoSpotView.relative(line, in: region)
+        XCTAssertEqual(inside.minY, (0.30 - 0.135) / 0.35, accuracy: 0.0001)
+        XCTAssertEqual(inside.height, 0.02 / 0.35, accuracy: 0.0001)
+        // Am Rand bleibt der Ausschnitt im Bild.
+        let bottom = PhotoSpotView.contentRegion(PhotoSpot.Match(rect: CGRect(x: 0, y: 0.95, width: 0.5, height: 0.02), text: "x"))
+        XCTAssertEqual(bottom.maxY, 1, accuracy: 0.0001)
+        let top = PhotoSpotView.contentRegion(PhotoSpot.Match(rect: CGRect(x: 0, y: 0.01, width: 0.5, height: 0.02), text: "x"))
+        XCTAssertEqual(top.minY, 0, accuracy: 0.0001)
+        XCTAssertEqual(PhotoSpotView.relative(line, in: PhotoSpotView.wholeRegion), line)
+        // Wort im Text hervorgehoben, Text unverändert.
+        let text = "… Haselnüsse (8 %), Fruchtmischung (Erdbeere, Kiwi, Himbeere), …"
+        XCTAssertNotNil(PhotoSpotView.highlightRange(in: text, term: "haselnüsse"))
+        XCTAssertNil(PhotoSpotView.highlightRange(in: text, term: ""))
+        XCTAssertEqual(String(PhotoSpotView.highlighted(text, term: "Haselnüsse").characters), text)
+        // Begründung direkt unter dem Foto, vor der gelesenen Zeile, eine Stufe größer.
+        let order = PhotoSpotView.order
+        XCTAssertEqual(order.firstIndex(of: .reason), (order.firstIndex(of: .photo) ?? -9) + 1)
+        XCTAssertLessThan(order.firstIndex(of: .reason) ?? 99, order.firstIndex(of: .readLine) ?? 0)
+        XCTAssertEqual(PhotoSpotView.reasonStyle, .body)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertFalse((table["spot.whole"] ?? "").isEmpty, language)
+            XCTAssertFalse((table["spot.crop"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Lauf 20, U5: Die Restaurantkarte zeigt für „Ich“ nicht „Ich“, sondern neutral „Meine Allergien“.
+    @MainActor
+    func testLauf20U5CardNameNotMe() throws {
+        let me = Person(id: Person.meID, name: T("person.me"), profile: AllergyProfile(allergens: [.nuts]))
+        XCTAssertEqual(AllergyCardScreen.cardName(me), T("card.name.me"))
+        XCTAssertNotEqual(AllergyCardScreen.cardName(me), T("person.me"))
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
+        XCTAssertEqual(AllergyCardScreen.cardName(mia), "Mia")
+        XCTAssertEqual(AllergyCardScreen.cardName(Person(id: "x", name: "  ", profile: AllergyProfile(allergens: []))), T("card.name.me"))
+        XCTAssertEqual(try lauf10Table("de")["card.name.me"], "Meine Allergien")
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertFalse((table["card.name.me"] ?? "").isEmpty, language)
+            XCTAssertNotEqual(table["card.name.me"], table["person.me"], language)
+        }
+    }
+
+    /// Lauf 20, U7: Personen-Kapseln: erst voll, dann kompakt (ganzer Name), erst dann scrollend – nie „Mi…“.
+    @MainActor
+    func testLauf20U7PersonCapsulesWhole() {
+        XCTAssertEqual(ShieldView.capsuleFitOrder, [.full, .compact, .scrolling])
+        XCTAssertLessThan(ShieldView.compactFace, ShieldView.personFace)
+        XCTAssertLessThan(ShieldView.compactHeight, ShieldView.personHeight)
+        XCTAssertGreaterThanOrEqual(ShieldView.compactHeight, 44, "Tippfläche")
+        XCTAssertFalse(ShieldView.nameTruncates)
+        XCTAssertTrue(ShieldView.addButtonPinned)
+    }
+
+    /// Lauf 20, U8: Sprachreihe nur mit ganzen Sprachen („Françai“ nie halb); die gewählte steht immer da.
+    @MainActor
+    func testLauf20U8WholeLanguageChips() {
+        // 90 + 8 + 80 = 178 ≤ 200; + 8 + 85 = 271 > 200 → die ersten beiden.
+        XCTAssertEqual(WholeChipsRow.shown(widths: [90, 80, 85, 80], pinned: [false, false, false, false],
+                                           available: 200, spacing: 8), [0, 1])
+        // Gewählt ist die dritte (85): 85 + 8 + 90 = 183 ≤ 200; + 8 + 80 = 271 > 200 → erste und dritte.
+        XCTAssertEqual(WholeChipsRow.shown(widths: [90, 80, 85, 80], pinned: [false, false, true, false],
+                                           available: 200, spacing: 8), [0, 2])
+        // Zu schmal: die gewählte bleibt trotzdem (wird verkleinert).
+        XCTAssertEqual(WholeChipsRow.shown(widths: [90, 80, 85, 80], pinned: [false, false, false, true],
+                                           available: 50, spacing: 8), [3])
+        // Alles passt: alle.
+        XCTAssertEqual(WholeChipsRow.shown(widths: [40, 40, 40], pinned: [true, false, false], available: 400, spacing: 8),
+                       [0, 1, 2])
+        XCTAssertFalse(CardLanguagePicker.usesFade)
+        XCTAssertLessThan(CardLanguagePicker.minimumScale, 1)
+        XCTAssertGreaterThanOrEqual(CardLanguagePicker.minimumScale, 0.6)
+        XCTAssertTrue(CardLanguagePicker.showsAllMenu)
+    }
+
+    /// Lauf 20, U14: Begründungs-Bezeichner halbfett in Tinte (≥ 4,5:1 hell und dunkel), keine farbige Leiste an der
+    /// Zutatenliste bei „Kein Treffer“.
+    @MainActor
+    func testLauf20U14DarkLabelsAndNoBar() {
+        XCTAssertEqual(ReceiptLine.labelWeight, .semibold)
+        XCTAssertEqual(ReceiptLine.labelColor, Palette.ink)
+        for dark in [false, true] {
+            XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.ink, dark: dark), rgb(PaletteValues.paper, dark: dark)), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.secondaryInk, dark: dark), rgb(PaletteValues.paper, dark: dark)), 4.5)
+        }
+        // Dunkel: #F3EBE0 auf #312B25 ≈ 11,8:1.
+        XCTAssertGreaterThan(contrast(0xF3EBE0, 0x312B25), 11)
+        XCTAssertFalse(CheckReport.noHitListBar)
     }
 }

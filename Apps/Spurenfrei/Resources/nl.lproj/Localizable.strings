@@ -452,3 +452,14 @@
 "plan.counter" = "%1$d van %2$d";
 "favorite.short.add" = "Bewaren";
 "favorite.short.on" = "Bewaard";
+/* Lauf 20 (Design) */
+"bon.found" = "Gevonden in: ‘%@’";
+"bon.found.possible" = "Gevonden in: ‘%@’ – herkomst niet vermeld";
+"bon.others.head" = "Voor andere personen";
+"card.name.me" = "Mijn allergieën";
+"list.legend.contains" = "bevat";
+"list.legend.traces" = "sporen";
+"list.legend.unclear" = "mogelijk/onduidelijk";
+"list.legend.none" = "geen treffer";
+"spot.whole" = "Hele foto tonen";
+"spot.crop" = "Alleen de plek tonen";

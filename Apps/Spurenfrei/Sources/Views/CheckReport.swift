@@ -68,15 +68,16 @@ struct CheckReport: View {
             notes
         }
         .sheet(item: $spot) { request in
-            PhotoSpotView(image: request.image, term: request.term, reason: request.reason)
+            PhotoSpotView(image: request.image, term: request.term, reason: request.reason, title: request.title)
         }
         .onAppear {
             // Nur für Bildschirmfotos: `-shotSpot YES` öffnet die Stelle des ersten Treffers im Foto.
             if UserDefaults.standard.bool(forKey: "shotSpot"), spot == nil, let photo = photos.first,
                let first = LabelMarking.make(analysis, profile: profile, translated: false).ingredients.first(where: { $0.status != nil }) {
                 let reason = CheckReport.spotReason(term: first.term, verdict: verdict)
+                let title = CheckReport.spotTitle(term: first.term, verdict: verdict)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    spot = SpotRequest(image: photo, term: first.term, reason: reason)
+                    spot = SpotRequest(image: photo, term: first.term, reason: reason, title: title)
                 }
             }
         }
@@ -118,6 +119,7 @@ struct CheckReport: View {
     /// (Verbesserung 8) statt des Innenschattens (`printSlot` bleibt nur als Parameter).
     private var receipt: some View {
         let tone = VerdictTone.of(verdict)
+        let flagged = CrossCheck.flagged(others, below: verdict.level)
         return VStack(alignment: .leading, spacing: 0) {
             topPart
                 .padding(.horizontal, CheckReport.paperPadding)
@@ -125,6 +127,17 @@ struct CheckReport: View {
                 .padding(.bottom, 18)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .receiptPaper(fill: tone.tint, top: true, bottom: false)
+            // Lauf 20 (U1, Sicherheit): der Hinweis auf andere Personen („Ich: nicht geeignet“) steht nicht mehr in
+            // der getönten Kopfkarte der gewählten Person, sondern als eigener Block mit Überschrift direkt darunter
+            // auf Papier. Das Urteil der gewählten Person bleibt die Hauptaussage; der Block ist ohne Scrollen sichtbar.
+            if !flagged.isEmpty {
+                crossCheckBlock(flagged)
+                    .padding(.horizontal, CheckReport.paperPadding)
+                    .padding(.top, CheckReport.crossBlockTop)
+                    .padding(.bottom, CheckReport.crossBlockBottom)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .receiptPaper(fill: Palette.paper, top: false, bottom: false)
+            }
             bottomPart
                 .padding(.horizontal, CheckReport.paperPadding)
                 .padding(.bottom, CheckReport.paperPadding)
@@ -140,7 +153,7 @@ struct CheckReport: View {
             // für eine andere Person direkt unter der Überschrift sichtbar ist (vorher ganz unten am Verlauf).
             VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
                           includesReadNote: false)
-            crossCheckAlerts
+            // Lauf 20 (U1): der Querverweis auf andere Personen steht jetzt unter der Kopfkarte (`crossCheckBlock`).
             // Lauf 17 (R5): der Vermerk nur, wenn er etwas Neues sagt (für eine andere Person gelesen); „Gelesen für
             // Mia“ unter „Kein Treffer für Mia“ wiederholte nur die Überschrift.
             if CheckReport.showsReadNote(verdict, readFor: readFor) {
@@ -188,16 +201,9 @@ struct CheckReport: View {
                     if CheckReport.showsLegend(analysis) && verdict.level != .nothingFound {
                         ReceiptLegend(tracesMatter: profile.severity.tracesMatter)
                     }
-                    if verdict.level == .nothingFound {
-                        // Entwurf D: ohne Markierung, links eine 3-pt-Leiste in Schiefer.
-                        labelSection
-                            .padding(.leading, 12)
-                            .overlay(alignment: .leading) {
-                                Rectangle().fill(Palette.tintClear).frame(width: 3).accessibilityHidden(true)
-                            }
-                    } else {
-                        labelSection
-                    }
+                    // Entwurf D: bei „Kein Treffer“ ohne Markierung. Lauf 20 (U14): ohne die 3-pt-Leiste links (Schiefer,
+                    // im Dunkeln violett) – sie hatte keine Bedeutung.
+                    labelSection
                 }
                 .id(CheckReport.ingredientsID)
             }
@@ -490,9 +496,21 @@ struct CheckReport: View {
     /// Lauf 12 (L2): steht direkt unter der Überschrift als getöntes Feld in der Farbe ihrer Stärke (Rot = meiden,
     /// Bernstein = Vorsicht) mit Rand und Zeichen – vorher eine Zeile ganz unten im Beleg, verdeckt vom Verlauf über
     /// „Fertig“.
+    /// Lauf 20 (U1, Sicherheit): eigener Block unter der Kopfkarte mit Mono-Überschrift „Für andere Personen“, darunter
+    /// je Person das getönte Feld (vorher steckte es in der Kopfkarte und war lauter als deren Überschrift).
+    private func crossCheckBlock(_ flagged: [CrossCheck]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("bon.others.head").uppercased())
+                .font(.system(size: monoSize, weight: .medium, design: .monospaced))
+                .tracking(ReceiptFont.monoTracking)
+                .foregroundStyle(Palette.mono)
+                .accessibilityAddTraits(.isHeader)
+            crossCheckAlerts(flagged)
+        }
+    }
+
     @ViewBuilder
-    private var crossCheckAlerts: some View {
-        let flagged = CrossCheck.flagged(others, below: verdict.level)
+    private func crossCheckAlerts(_ flagged: [CrossCheck]) -> some View {
         if !flagged.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(flagged) { other in
@@ -563,7 +581,18 @@ struct CheckReport: View {
 
     /// Lauf 12 (L2): Teile oben im Beleg bei „Kein Treffer“, von oben nach unten (getestet).
     enum TopPart: String, CaseIterable { case head, verdict, crossCheck, readNote, changeNotice, reason, guarantee, searched }
-    static let noHitTopOrder: [TopPart] = [.head, .verdict, .crossCheck, .readNote, .changeNotice, .reason, .guarantee, .searched]
+    /// Lauf 20 (U1): ohne `.crossCheck` – der Querverweis steht nicht mehr in der Kopfkarte.
+    static let noHitTopOrder: [TopPart] = [.head, .verdict, .readNote, .changeNotice, .reason, .guarantee, .searched]
+    /// Lauf 20 (U1, Sicherheit): Teile des Belegs von oben: getönte Kopfkarte der gewählten Person, eigener Block für
+    /// andere Personen (nur wenn es einen gibt), dann Zutatenliste und Begründungen.
+    enum ReceiptPart: String, CaseIterable { case head, others, list }
+    static let receiptOrder: [ReceiptPart] = [.head, .others, .list]
+    /// Lauf 20 (U1): Steht der Querverweis in der Kopfkarte? Nein.
+    static let crossCheckInHead = false
+    static let crossBlockTop: CGFloat = 14
+    static let crossBlockBottom: CGFloat = 4
+    /// Lauf 20 (U14): keine farbige Leiste links an der Zutatenliste bei „Kein Treffer“.
+    static let noHitListBar = false
     /// Lauf 16 (Q3): Der Vermerk „Gelesen für Mia“ im Bericht ohne Datum/Uhrzeit (steht im Kopf).
     static let readNoteShowsTime = false
     static let alertCorner: CGFloat = 10
@@ -685,7 +714,8 @@ struct CheckReport: View {
                 Button {
                     if let photo = photos.first {
                         spot = SpotRequest(image: photo, term: word.term,
-                                           reason: CheckReport.spotReason(term: word.term, verdict: verdict))
+                                           reason: CheckReport.spotReason(term: word.term, verdict: verdict),
+                                           title: CheckReport.spotTitle(term: word.term, verdict: verdict))
                     }
                 } label: {
                     Text(word.text)
@@ -756,7 +786,8 @@ struct CheckReport: View {
             out.append(Row(id: "read", label: T("bon.read"), value: readValue(analysis), color: Palette.ink, detail: nil))
         }
         for hit in verdict.hits {
-            out.append(Row(id: hit.id, label: hit.title, value: statusWord(hit.status, tracesMatter: verdict.tracesMatter),
+            // Lauf 20 (U3): derselbe kurze Name wie im Abzeichen („Nüsse“, nicht „Schalenfrüchte (Nüsse)“).
+            out.append(Row(id: hit.id, label: HitList.shortName(hit), value: statusWord(hit.status, tracesMatter: verdict.tracesMatter),
                            color: hit.status.ink(tracesMatter: verdict.tracesMatter), detail: detail(for: hit)))
         }
         if verdict.level == .nothingFound {
@@ -786,9 +817,27 @@ struct CheckReport: View {
     /// angetippten Wort): In „Vollmilchschokolade (Zucker, Haselnüsse)“ gehört „Haselnüsse“ zu Nüsse, nicht zu Milch.
     /// Passen mehrere Treffer (ganze Zutat in der Übersetzungsansicht), stehen alle da, je eine Zeile. Erst wenn kein
     /// Treffer zum Wort passt, zählt die Zutat (Rückfall wie bisher).
+    /// Lauf 20 (U3): mit dem kurzen Namen wie im Abzeichen („Treffer für Nüsse: enthalten“).
     static func spotReason(term: String, verdict: Verdict) -> String? {
+        let fitting = spotHits(term: term, verdict: verdict)
+        guard !fitting.isEmpty else { return nil }
+        return fitting.map { hit -> String in
+            T("spot.reason", HitList.shortName(hit), statusWord(hit.status, tracesMatter: verdict.tracesMatter))
+        }
+        .joined(separator: "\n")
+    }
+
+    /// Lauf 20 (U3): Titel des Blatts „Stelle im Foto“: der Oberbegriff des Treffers („Nüsse“), nicht das gefundene
+    /// Wort („Haselnüsse“ steht im Foto umrandet und im gelesenen Text hervorgehoben). Ohne passenden Treffer nil.
+    static func spotTitle(term: String, verdict: Verdict) -> String? {
+        let names = spotHits(term: term, verdict: verdict).map { HitList.shortName($0) }
+        return names.isEmpty ? nil : names.joined(separator: ", ")
+    }
+
+    /// Lauf 18 (G5) / Lauf 20: Treffer, zu denen das angetippte Wort gehört (Logik unverändert aus `spotReason`).
+    static func spotHits(term: String, verdict: Verdict) -> [Hit] {
         let key = Matching.key(term)
-        guard !key.isEmpty else { return nil }
+        guard !key.isEmpty else { return [] }
         var fitting: [Hit] = verdict.hits.filter { (hit: Hit) -> Bool in
             let hitKey = Matching.key(hit.term)
             if !hitKey.isEmpty && (key.contains(hitKey) || hitKey.contains(key)) { return true }
@@ -801,11 +850,7 @@ struct CheckReport: View {
         }) {
             fitting = [hit]
         }
-        guard !fitting.isEmpty else { return nil }
-        return fitting.map { hit -> String in
-            T("spot.reason", hit.title, statusWord(hit.status, tracesMatter: verdict.tracesMatter))
-        }
-        .joined(separator: "\n")
+        return fitting
     }
 
     /// Lauf 16 (Q1): kurze Begründung, wo `detail(for:)` keine gibt (Spur, Zutat = Allergen).
@@ -838,11 +883,32 @@ struct CheckReport: View {
     /// die gestrichelte bzw. gelbe Markierung im Text zeigt sie schon.
     /// Lauf 6 (D25-Rest): auch keine Begründung, wenn die Zutat das Allergen selbst ist ("Sesam (12 %)" bei Sesam,
     /// "Kiwi" bei Kiwi); "Haselnussmark" bei Schalenfrüchten behält sie.
+    /// Lauf 20 (U3): Bei Hauptallergenen statt „Haselnüsse: Teil der Gruppe Schalenfrüchte (Nüsse)“ (dritter Name
+    /// für denselben Treffer) die Fundstelle „Fundstelle: „Haselnüsse““ – der Oberbegriff „Nüsse“ steht links in der
+    /// Zeile. Nur für die beiden Standard-Begründungen (`reason.contains`, `reason.unsure`); andere Begründungen
+    /// (z. B. KI hat eine Spur als Zutat gelesen) bleiben ganz stehen.
     static func detail(for hit: Hit) -> String? {
         if !hit.fromText { return hit.reason + " · " + T("report.fromAI") }
         if hit.status == .traces { return nil }
         if isSelfEvident(hit) { return nil }
+        if let found = foundDetail(for: hit) { return found }
         return hit.reason
+    }
+
+    /// Lauf 20 (U3): „Fundstelle: „Haselnüsse““ bzw. bei „möglich“ „Fundstelle: „Lecithine“ – Herkunft steht nicht
+    /// da“; nil, wenn die Begründung keine der beiden Standard-Begründungen ist.
+    static func foundDetail(for hit: Hit) -> String? {
+        guard hit.fromText, let allergen = hit.allergen, !hit.source.isEmpty else { return nil }
+        let found = AllergenCheck.shownName(hit.source)
+        guard !found.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        switch hit.status {
+        case .contains:
+            return hit.reason == T("reason.contains", found, allergen.title) ? T("bon.found", found) : nil
+        case .possible:
+            return hit.reason == T("reason.unsure", found, allergen.title) ? T("bon.found.possible", found) : nil
+        case .traces:
+            return nil
+        }
     }
 
     /// Ist die Zutat nur der Name des Allergens oder das gefundene Suchwort (ohne Prozentangabe)?
@@ -1222,6 +1288,8 @@ struct SpotRequest: Identifiable {
     let term: String
     /// Lauf 17 (R7): Begründung unter dem Foto („Treffer für Nüsse: enthalten“); nil = keine.
     var reason: String? = nil
+    /// Lauf 20 (U3): Titel des Blatts („Nüsse“); nil = das gefundene Wort.
+    var title: String? = nil
 }
 
 /// Lauf 17 (R2, Sicherheit): alle Suchwörter des Abgleichs je Eintrag des Profils – öffnet sich aus der Zeile

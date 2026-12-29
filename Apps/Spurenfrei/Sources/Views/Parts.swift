@@ -615,7 +615,8 @@ struct HitChip: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(hit.title + ", " + CheckReport.statusWord(hit.status, tracesMatter: tracesMatter))
+        // Lauf 20 (U3): VoiceOver nennt denselben kurzen Namen wie der Chip.
+        .accessibilityLabel(HitChip.title(hit) + ", " + CheckReport.statusWord(hit.status, tracesMatter: tracesMatter))
     }
 
     /// Lauf 12 (L9): Unterstreichung nur noch im Fließtext, nicht am Chip.
@@ -770,11 +771,14 @@ extension FindingStatus {
     func onColor(tracesMatter: Bool) -> Color { tone(tracesMatter: tracesMatter).onFill }
     /// Schrift oder Symbol auf Weiß.
     func ink(tracesMatter: Bool) -> Color { tone(tracesMatter: tracesMatter).ink }
+    /// Lauf 20 (U2, Sicherheit): eindeutige Zeichen je Stufe, wie im Bericht: enthalten = Stopp-Achteck (wie am Chip),
+    /// Spur = gestrichelter Kreis (wie die gestrichelte Markierung im Text), möglich/unklar = Raute mit Fragezeichen
+    /// (wie das Zeichen „unklar“ im Bericht). Vorher Kreuz/Dreieck/Fragezeichen – Dreieck und „?“ waren mehrdeutig.
     var symbol: String {
         switch self {
-        case .contains: return "xmark.circle.fill"
-        case .traces: return "exclamationmark.triangle.fill"
-        case .possible: return "questionmark.circle.fill"
+        case .contains: return "xmark.octagon.fill"
+        case .traces: return "circle.dashed.inset.filled"
+        case .possible: return "questionmark.diamond.fill"
         }
     }
 }
@@ -937,9 +941,10 @@ struct ReceiptLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .lastTextBaseline, spacing: 6) {
+                // Lauf 20 (U14): Bezeichner halbfett in voller Tinte (im Dunkeln wirkte die dünne Monoschrift grau).
                 Text(label)
-                    .font(.system(size: monoSize, design: .monospaced))
-                    .foregroundStyle(Palette.ink)
+                    .font(.system(size: monoSize, weight: ReceiptLine.labelWeight, design: .monospaced))
+                    .foregroundStyle(ReceiptLine.labelColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .layoutPriority(1)
                 DottedRule()
@@ -959,6 +964,11 @@ struct ReceiptLine: View {
         }
         .accessibilityElement(children: .combine)
     }
+
+    /// Lauf 20 (U14): Bezeichner links („Kiwi“) halbfett in Tinte (hell #2B2420 auf #FFFCF6, dunkel #F3EBE0 auf
+    /// #312B25 – beide weit über 4,5:1).
+    static let labelWeight: Font.Weight = .semibold
+    static let labelColor: Color = Palette.ink
 }
 
 /// Lauf 7 (D43): eine Legende für alle Personen, direkt unter der Zutatenliste. Zwei Codes: Fläche = steht drin,
