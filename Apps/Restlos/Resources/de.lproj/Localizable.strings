@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Fotografiere deinen Kühlschrank, Restlos schlägt dir passende Rezepte vor.";
 "q.welcome.b1" = "Ein Foto statt Rezepte suchen";
 "q.welcome.b2" = "Weniger wegwerfen, weniger einkaufen";
-"q.welcome.b3" = "Bleibt lokal · gesendet: Fotos + Angaben";
+"q.welcome.b3" = "Vorrat bleibt auf dem iPhone · gesendet: Fotos + Angaben";
 "result.source" = "KI-Schätzung";
 "pantry.edit.amount.label" = "Menge";
 "pantry.edit.amount.less" = "Weniger";
@@ -107,7 +107,7 @@
 "badge.rescue_25.d" = "25 Lebensmittel gerettet";
 "badge.week_goal" = "Wochenziel";
 "badge.week_goal.d" = "Wochenziel erreicht";
-"badge.streak_3" = "3 Tage in Folge";
+"badge.streak_3" = "3-Tage-Serie";
 "badge.streak_3.d" = "3 Tage am Stück Reste verkocht";
 "result.none.retake" = "Neues Foto machen";
 
@@ -219,7 +219,7 @@
 "result.hidden.one" = "1 Rezept passte nicht zu deiner Ernährung oder Allergie und wird nicht gezeigt.";
 "result.hidden" = "%d Rezepte passten nicht zu deiner Ernährung oder Allergie und werden nicht gezeigt.";
 "staples.title" = "Das habe ich immer da";
-"staples.placeholder" = "z. B. Salz, Öl, Nudeln, Reis, Zwiebeln";
+"staples.placeholder" = "z. B. Salz, Pfeffer, Öl";
 "staples.suggest" = "Übliche Grundzutaten eintragen";
 "staples.footer" = "Diese Zutaten müssen nicht im Foto sein und kommen nie auf die Einkaufsliste. Mit Komma trennen.";
 "staples.defaults" = "Salz, Pfeffer, Öl, Zucker, Mehl, Zwiebeln";
@@ -241,14 +241,14 @@
 "home.title.expired" = "Abgelaufen: %@";
 "home.title.todayExpired" = "Heute: %@ · abgelaufen: %@";
 "home.headline.empty" = "Los geht’s";
-"home.headline.today.one" = "Heute weg: 1 Sache";
-"home.headline.today.n" = "Heute weg: %d Sachen";
+"home.headline.today.one" = "Heute essen: 1 Sache";
+"home.headline.today.n" = "Heute essen: %d Sachen";
 "home.headline.expired.one" = "Abgelaufen: 1 Sache";
 "home.headline.expired.n" = "Abgelaufen: %d Sachen";
-"home.headline.soon.one" = "Bald weg: 1 Sache";
-"home.headline.soon.n" = "Bald weg: %d Sachen";
+"home.headline.soon.one" = "Bald essen: 1 Sache";
+"home.headline.soon.n" = "Bald essen: %d Sachen";
 "home.sub.empty" = "Ein Foto genügt: Restlos erkennt, was da ist, und schlägt drei Rezepte vor.";
-"home.sub.cook" = "Ein Foto, drei Rezepte, die das zuerst nutzen.";
+"home.sub.cook" = "Ein Foto, drei Rezepte für genau diese Sachen.";
 "home.sub.fine" = "Nichts muss heute weg. Ein Foto bringt trotzdem drei Ideen.";
 "home.sub.expired" = "Erst ansehen und riechen, ob es noch gut ist. Ein Foto bringt drei Ideen mit dem Rest.";
 "result.allergy.limited" = "Allergie-Prüfung nur eingeschränkt: Für deine Sprache gibt es keine Suchwörter, und die KI hat keine Allergene genannt. Bitte jede Zutat selbst prüfen.";
@@ -334,7 +334,7 @@
 "recipe.rescuedDone" = "%d gerettet";
 "plan.how.title" = "So geht es weiter";
 "plan.how.1" = "Ein Foto vom Kühlschrank: Restlos erkennt, was drin ist.";
-"plan.how.2" = "Alles kommt in drei Fächer: heute, morgen und übermorgen, hat Zeit.";
+"plan.how.2" = "Alles kommt in drei Fächer: Heute · Morgen und übermorgen · Hat Zeit.";
 "plan.how.3" = "Dazu drei Rezepte, die zuerst verbrauchen, was weg muss.";
 "pantry.edit.today" = "Heute (%@)";
 "pantry.edit.tomorrow" = "Morgen (%@)";
@@ -371,10 +371,13 @@
 "result.cook.sub.one" = "1 Rezept · zuerst, was heute weg muss.";
 "result.found.check" = "bitte prüfen";
 "fridge.today.estimatedDay" = "bis heute · geschätzt";
-"pantry.edit.title" = "%@ bearbeiten";
+"pantry.edit.title" = "Bearbeiten";
 "pantry.edit.minus.one" = "−1 Tag";
 "progress.badge.week" = "diese Woche";
 "saved.cooked.show" = "Gekochte Rezepte zeigen";
 "saved.cooked.hide" = "Gekochte Rezepte ausblenden";
 "shopping.have.title" = "Schon im Kühlschrank";
 "shopping.have.sub" = "Für deine Rezepte da – musst du nicht kaufen.";
+"saved.cooked.titleCount" = "Schon gekocht (%d)";
+"recipe.useSoon" = "bald verbrauchen";
+"kern.settings.freeLeft" = "Gratis-Fotos übrig";

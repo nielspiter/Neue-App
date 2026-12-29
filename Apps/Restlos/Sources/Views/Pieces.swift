@@ -91,8 +91,29 @@ struct FoodPicture: View {
 /// D18: ein gezeichnetes Gericht je Rezept, gewählt nach Wörtern im Titel (alle 8 Sprachen, getestet).
 enum DishArt: String, CaseIterable {
     case pan, bowl, bake, pasta, salad
+    /// Lauf 19 (X8): Reis in der Pfanne („Reispfanne mit Spinat“) bekam die Suppenschale (`bowl`, wegen „reis“). Jetzt eine
+    /// eigene Pfanne mit Reis, Spinat und Feta (`dish_ricepan`, `warm_art.py`).
+    case ricePan = "ricepan"
 
     var assetName: String { "dish_\(rawValue)" }
+
+    /// Lauf 19 (X8): Wörter für „Pfanne“ (Titel mit Reis-Wort und Pfannen-Wort → `ricePan`).
+    static let panKeys: [String] = ["pfanne", "pan", "skillet", "wok", "padella", "sarten", "poele", "frigideira", "patelni",
+                                    "koekenpan", "stirfry"]
+    /// Lauf 19 (X8): Reis-Wörter aus `bowl`.
+    static let riceKeys: [String] = ["reis", "rice", "arroz", "riz", "rijst", "ryz", "ryzu", "riso", "pilaf"]
+
+    /// Wortanfang oder Wortende; unter 4 Buchstaben nur ganzes Wort (wie `match`).
+    static func hits(_ keys: [String], in words: [String]) -> Bool {
+        for key in keys {
+            let whole = key.count < 4
+            for word in words {
+                if word == key { return true }
+                if !whole && (word.hasPrefix(key) || word.hasSuffix(key)) { return true }
+            }
+        }
+        return false
+    }
 
     /// Reihenfolge der Prüfung: Nudeln vor Ofen vor Salat vor Schale; sonst die Pfanne.
     static let order: [DishArt] = [.pasta, .bake, .salad, .bowl]
@@ -112,13 +133,15 @@ enum DishArt: String, CaseIterable {
             return ["reis", "rice", "risotto", "suppe", "soup", "soupe", "sopa", "zuppa", "minestrone", "soep", "zupa",
                     "curry", "eintopf", "porridge", "brei", "chili", "arroz", "riz", "rijst", "ryz", "ryzu", "riso", "dal",
                     "stew", "ragout", "ragu", "eintopf", "congee", "pilaf"]
-        case .pan:
+        case .pan, .ricePan:
             return []
         }
     }
 
     static func match(_ title: String) -> DishArt {
         let words: [String] = FoodArt.normalized(title).split(separator: " ").map { String($0) }
+        // Lauf 19 (X8): Reis und Pfanne im Titel → Reispfanne (vor der Schale, die „reis“ sonst fängt).
+        if hits(riceKeys, in: words) && hits(panKeys, in: words) { return .ricePan }
         for art in order {
             for key in art.keys {
                 let whole = key.count < 4

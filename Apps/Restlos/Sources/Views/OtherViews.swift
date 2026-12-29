@@ -65,7 +65,6 @@ struct ProgressScreen: View {
         let count = monthItems.count
         let value = Pantry.balance(monthItems).usedValue
         let fraction = RescueGoal.fraction(count: count, goal: goal)
-        let names: [String] = monthItems.sorted { ($0.usedAt ?? .distantPast) > ($1.usedAt ?? .distantPast) }.map(\.name)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -90,9 +89,11 @@ struct ProgressScreen: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                RescueGlass(fraction: fraction, names: names, goal: goal)
-                    .frame(width: ProgressLayout.glass.width, height: ProgressLayout.glass.height)
+                // Lauf 19 (X12): Das Glas ist weg. Bei 4 von 30 lagen vier winzige Punkte am Boden eines fast leeren Glases
+                // (wirkte leer statt belohnend), und der Balken darunter zeigt denselben Stand ohnehin. Die Höhe bleibt
+                // (`ProgressLayout.glass.height` als Mindesthöhe), damit Abzeichen und Woche nicht in den Verlauf rücken.
             }
+            .frame(minHeight: ProgressLayout.glass.height, alignment: .top)
             HStack(spacing: 10) {
                 ProgressLine(fraction: fraction, height: 6, tint: Kitchen.saved, track: Kitchen.saved.opacity(0.15))
                 Text(T("progress.of", count, goal))
@@ -136,7 +137,7 @@ struct ProgressScreen: View {
                     weekMetric(value: T("progress.of", Achievements.cookedThisWeek(recipes), Achievements.weeklyGoal),
                                caption: T("progress.week.metric.cooked"), systemImage: "fork.knife")
                     weekMetric(value: "\(streak)", caption: streak == 1 ? T("progress.week.metric.streak.one")
-                                   : T("progress.week.metric.streak"), systemImage: "flame")
+                                   : T("progress.week.metric.streak"), systemImage: ProgressLayout.streakSymbol)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(weekLine)
@@ -347,6 +348,10 @@ struct ProgressScreen: View {
 /// (iPhone 6,9″, 956 pt hoch: vorher Unterkante der Reihe ≈ 859 pt, Verlauf ab ≈ 838 pt). Gespart rund 37 pt:
 /// Abstände 14 → 12 (8 pt), Abschnittsluft 8 → 4 (8 pt), Zahl 72 → 64 pt und Glas 130 × 162 → 116 × 140 (≈ 21 pt).
 enum ProgressLayout {
+    /// Lauf 19 (X11): Serie („Tage in Folge“) mit Kalender statt Flamme; die Flamme bleibt allein für kcal auf der
+    /// Rezeptseite (vorher dasselbe Zeichen für beides).
+    static let streakSymbol: String = "calendar"
+    static let kcalSymbol: String = "flame"
     static let spacing: CGFloat = 12
     static let sectionGap: CGFloat = 4
     static let numberSize: CGFloat = 64

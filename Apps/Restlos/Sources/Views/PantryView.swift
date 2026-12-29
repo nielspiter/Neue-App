@@ -111,8 +111,10 @@ enum UseByLabel {
     static let titleInset: CGFloat = 92
 
     /// Lauf 18 (V13): Titel des Blatts mit dem Namen („Spinat bearbeiten“); leerer Name → der beim Öffnen.
+    /// Lauf 19 (X9): nur noch „Bearbeiten“ ohne Namen. „Reis vom Vortag bearbeit…“ war abgeschnitten, und der Name steht
+    /// direkt darunter in der ersten Zeile des Blatts ohnehin. Die Parameter bleiben, damit der Aufruf gleich bleibt.
     static func title(for name: String, original: String) -> String {
-        T("pantry.edit.title", finalName(name, original: original))
+        T("pantry.edit.title")
     }
 
     /// Lauf 18 (V13): Tage zurück, vom eingestellten Datum aus, auch in die Vergangenheit (dann „seit … drüber“).
@@ -462,6 +464,9 @@ enum ShoppingLayout {
     /// Lauf 9 (Einkaufsliste): sichtbares × je Zeile, Tippfläche 44 pt (Löschen wieder mit einem Tipp, ohne Wischen).
     static let deleteSize: CGFloat = 44
     static let deleteSymbol: String = "xmark"
+    /// Lauf 19 (X20): warme Bildfläche unter „Schon im Kühlschrank“ (wie der Hinweis bei leerer Liste), damit die weißen
+    /// Kühlschrank-Kapseln sich abheben.
+    static let haveGroundOpacity: Double = 0.6
 }
 
 /// Lauf 7 (E6): Vorschläge unter der Einkaufsliste: was gemerkten, noch nicht gekochten Rezepten fehlt, ohne den
@@ -510,15 +515,20 @@ enum ShoppingHave {
     static let limit: Int = 8
 
     static func names(_ recipes: [SavedRecipe], pantry: [PantryItem]) -> [String] {
+        items(recipes, pantry: pantry).map(\.name)
+    }
+
+    /// Lauf 19 (X20): dieselbe Auswahl als Vorrat (für die Kapseln mit Tagen wie im Kühlschrank), je Name einmal.
+    static func items(_ recipes: [SavedRecipe], pantry: [PantryItem]) -> [PantryItem] {
         var uses: [(use: String, language: String)] = []
         for recipe: SavedRecipe in recipes where recipe.cookedAt == nil && recipe.openedAt != nil {
             guard let idea = recipe.idea else { continue }
             for use in idea.uses { uses.append((use: use, language: recipe.recipeLanguage)) }
         }
-        var out: [String] = []
+        var out: [PantryItem] = []
         for item: PantryItem in pantry where item.isOpen {
             guard uses.contains(where: { Pantry.usesItem($0.use, item.name, language: $0.language) }) else { continue }
-            if !out.contains(item.name) { out.append(item.name) }
+            if !out.contains(where: { $0.name == item.name }) { out.append(item) }
             if out.count >= limit { break }
         }
         return out
@@ -624,7 +634,7 @@ struct ShoppingList: View {
                 // liegt (nicht kaufen), aus denselben Daten wie Kühlschrank und Rezepte (`ShoppingHave`).
                 let have = ShoppingHave.names(recipes, pantry: pantry)
                 if !have.isEmpty {
-                    haveCard(have)
+                    haveCard(ShoppingHave.items(recipes, pantry: pantry))
                         .padding(.top, 6)
                 }
             }
@@ -691,7 +701,10 @@ struct ShoppingList: View {
     }
 
     /// Lauf 18 (V10): Karte „Schon im Kühlschrank“: Zutaten der gemerkten Rezepte, die da sind, als kleine Kapseln.
-    private func haveCard(_ names: [String]) -> some View {
+    /// Lauf 19 (X20): statt kleiner grauer Kapseln dieselben Kapseln wie im Kühlschrank („Hat Zeit“: Bild, Name, Tage) in
+    /// zwei Spalten, auf warmer Bildfläche. Kein neues Element: Die Liste zeigt jetzt, was zuerst verbraucht werden
+    /// sollte, und füllt die Seite statt der großen Leerfläche (vorher endete der Inhalt bei y ≈ 650 von 815).
+    private func haveCard(_ items: [PantryItem]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("shopping.have.title"))
@@ -703,25 +716,23 @@ struct ShoppingList: View {
                     .foregroundStyle(Kitchen.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            FlowLayout(spacing: 8) {
-                ForEach(names, id: \.self) { name in
-                    HStack(spacing: 6) {
-                        FoodPicture(name: name, size: 20)
-                        Text(name)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Kitchen.ink)
-                            .lineLimit(1)
+            Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                ForEach(Array(FridgeShelf.rows(items, columns: LaterCapsule.columns).enumerated()), id: \.offset) { _, row in
+                    GridRow {
+                        ForEach(row) { item in
+                            LaterCapsule(item: item, fills: true)
+                        }
+                        ForEach(row.count..<LaterCapsule.columns, id: \.self) { _ in
+                            Color.clear.gridCellUnsizedAxes(.vertical)
+                        }
                     }
-                    .padding(.leading, 6)
-                    .padding(.trailing, 10)
-                    .frame(minHeight: 32)
-                    .background(Kitchen.neutralFill, in: Capsule())
                 }
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .kitchenCard()
+        .background(Kitchen.pictureGround.opacity(ShoppingLayout.haveGroundOpacity),
+                    in: RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 

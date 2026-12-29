@@ -391,8 +391,9 @@ struct FridgeResultView: View {
     private func ideaCards(_ ideas: [RecipeIdea], offset: Int) -> some View {
         ForEach(Array(ideas.enumerated()), id: \.offset) { index, idea in
             NavigationLink(value: ResultLink(position: index + offset, idea: idea)) {
-                IdeaCard(idea: idea, isSaved: saved[idea] != nil,
+                IdeaCard(idea: idea,
                          rescuesUrgent: rescueCount(idea),
+                         urgent: urgentNames,
                          allergyHits: AllergyCheck.hits(in: idea, allergies: allergies),
                          dietConflicts: DietCheck.conflicts(in: idea, diet: diet),
                          usesRemoved: idea.uses.filter { use in excluded.contains { Pantry.matches(use, Pantry.normalized($0)) } })
@@ -631,10 +632,10 @@ struct FridgeResultView: View {
 }
 
 struct IdeaCard: View {
-    @Environment(\.theme) private var theme
     let idea: RecipeIdea
-    let isSaved: Bool
     var rescuesUrgent: Int = 0
+    /// Lauf 19 (X6): was bald weg muss (Foto + Kühlschrank), damit die geretteten Zutaten zuerst genannt werden.
+    var urgent: [String] = []
     var allergyHits: [String] = []
     /// Zutaten, die nicht zur Ernährungsweise passen (vegan, vegetarisch).
     var dietConflicts: [String] = []
@@ -644,9 +645,9 @@ struct IdeaCard: View {
     /// Lauf 5 „Küchentisch“: weiße Karte Radius 20 mit weichem Schatten, links das gezeichnete Gericht 84 pt auf Creme.
     static let cornerRadius: CGFloat = Kitchen.cardRadius
     /// Lauf 7 (E8): Bild 72 statt 84 pt und Titel eine Stufe kleiner (`Kitchen.serifCard`), damit „Zucchini-Feta-Omelett“
-    /// und „Ofentomaten mit Feta“ in eine Zeile passen statt hässlich zu brechen.
-    static let thumbnailSize: CGFloat = 72
-    static let thumbnailRadius: CGFloat = 16
+    /// und „Ofentomaten mit Feta“ in eine Zeile passen statt hässlich zu brechen. Lauf 19 (X19): aus der gemeinsamen Karte.
+    static let thumbnailSize: CGFloat = RecipeCardLayout.thumbnailSize
+    static let thumbnailRadius: CGFloat = RecipeCardLayout.thumbnailRadius
 
     /// Kapseln: grün „Rettet 3“, dann neutral „Alles da“, „3 von 4 Zutaten da“ (abgewählt) oder blau „Fehlt: Sojasauce“.
     static func pills(rescues: Int, missing: [String], have: Int, total: Int) -> [(String, KitchenPill.Kind)] {
@@ -664,6 +665,7 @@ struct IdeaCard: View {
     }
 
     /// „15 Min. · Einfach · ca. 300–460 kcal“ in einer Zeile statt drei Kapseln.
+    /// Lauf 19 (X19): nicht mehr auf der Karte (die zeigt wie die Rezeptliste „15 Min. · verbraucht …“); bleibt als Kurzform.
     static func metaLine(_ idea: RecipeIdea) -> String {
         [T("recipe.minutes", idea.minutes), difficultyText(idea.difficulty), idea.kcalText].joined(separator: " · ")
     }
@@ -676,58 +678,31 @@ struct IdeaCard: View {
         }
     }
 
+    /// Lauf 19 (X19): dieselbe Karte wie in der Rezeptliste (`RecipeCardLayout`). Hinweise bleiben eigene Zeilen
+    /// (abgewählte Zutat, Ernährung, Allergie), ohne Rot.
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-        HStack(alignment: .top, spacing: 14) {
-            DishThumbnail(title: idea.title, size: Self.thumbnailSize)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .top, spacing: 8) {
-                    Text(idea.title)
-                        .font(Kitchen.serifCard)
-                        .foregroundStyle(Kitchen.ink)
-                        .multilineTextAlignment(.leading)
-                        .minimumScaleFactor(0.9)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Image(systemName: isSaved ? "bookmark.fill" : "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(isSaved ? Kitchen.ink : Kitchen.secondary)
-                        .padding(.top, 3)
-                }
-                Text(Self.metaLine(idea))
-                    .font(.footnote)
-                    .foregroundStyle(Kitchen.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.9)
-                FlowLayout(spacing: 6) {
-                    ForEach(Array(Self.pills(rescues: rescuesUrgent, missing: needs.toBuy, have: needs.have,
-                                             total: needs.total).enumerated()), id: \.offset) { _, pill in
-                        KitchenPill(text: pill.0, systemImage: pill.1 == .saved ? KitchenSymbols.saved : (pill.1 == .neutral ? "checkmark" : nil),
-                                    kind: pill.1)
-                    }
-                }
-                .padding(.top, 2)
-                // Hinweise bleiben eigene Zeilen (Allergie, Ernährung, abgewählte Zutat), ohne Rot.
-                if !usesRemoved.isEmpty {
-                    KitchenNotice(text: T("recipe.usesRemoved", usesRemoved.joined(separator: ", ")), systemImage: "minus.circle")
-                }
-                if !dietConflicts.isEmpty {
-                    KitchenNotice(text: T("recipe.dietWarn", dietConflicts.joined(separator: ", ")))
-                }
-                if !allergyHits.isEmpty {
-                    KitchenNotice(text: T("recipe.allergyWarn", allergyHits.map { T("q.allergies.\($0)") }.joined(separator: ", ")))
-                }
-                // Lauf 8 (G10): Wörter nur ganz umbrechen („Cherrytomaten“, nicht „Cherry-/tomaten“).
-                UnbrokenText(text: T("recipe.uses", idea.uses.joined(separator: ", ")))
-                    .font(.footnote)
-                    .foregroundStyle(Kitchen.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        RecipeCardLayout(
+            title: idea.title,
+            meta: RecipeCardLayout.meta(minutes: idea.minutes,
+                                        uses: RescueOrder.uses(idea.uses, urgent: urgent, language: AppLanguage.current)),
+            pills: Self.pills(rescues: rescuesUrgent, missing: needs.toBuy, have: needs.have, total: needs.total),
+            notices: notices
+        )
+    }
+
+    private var notices: [(text: String, symbol: String)] {
+        var out: [(text: String, symbol: String)] = []
+        if !usesRemoved.isEmpty {
+            out.append((text: T("recipe.usesRemoved", usesRemoved.joined(separator: ", ")), symbol: "minus.circle"))
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .kitchenCard(radius: Self.cornerRadius)
-        .contentShape(shape)
+        if !dietConflicts.isEmpty {
+            out.append((text: T("recipe.dietWarn", dietConflicts.joined(separator: ", ")), symbol: RecipeCardLayout.warningSymbol))
+        }
+        if !allergyHits.isEmpty {
+            let names: String = allergyHits.map { T("q.allergies.\($0)") }.joined(separator: ", ")
+            out.append((text: T("recipe.allergyWarn", names), symbol: RecipeCardLayout.warningSymbol))
+        }
+        return out
     }
 
     /// Zutaten, die da sind (genutzt und nicht abgewählt), und alle, die das Rezept braucht. Lauf 16 (F7): dieselbe

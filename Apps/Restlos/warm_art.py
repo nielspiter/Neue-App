@@ -3,7 +3,7 @@
 
 Stil wie im Sieger-Entwurf A: flache Flächen ohne Kontur, je ein Glanzlicht und eine dunklere Seite, warme Farben.
 - 24 Lebensmittel (100 x 100, Name `warm_<FoodArt>`, dieselben Namen wie `FoodArt` in Sources/FoodArt.swift)
-- 5 Gerichte von oben (200 x 150, `dish_pan`, `dish_bowl`, `dish_bake`, `dish_pasta`, `dish_salad`)
+- 6 Gerichte von oben (200 x 150, `dish_pan`, `dish_ricepan` (Lauf 19), `dish_bowl`, `dish_bake`, `dish_pasta`, `dish_salad`)
 - Kühlschrank-Szene für das Ergebnis und den leeren Kühlschrank (350 x 176, `scene_fridge`, hell und dunkel)
 - Glas für „Gerettet“ (120 x 150, `art_glass`, hell und dunkel); der Füllstand kommt als Form aus SwiftUI.
 - Offener, leerer Kühlschrank für den leeren Start (240 x 120, `scene_fridge_open`, hell und dunkel, Lauf 12 M6)
@@ -390,16 +390,27 @@ def zucchini(cv):
     cv.pop()
 
 
-def egg_one(cv, x, y, s, color, r):
+EGG_PATH = "M0-36c14 0 26 26 26 42 0 16-11 26-26 26S-26 22-26 6c0-16 12-42 26-42z"
+
+
+def egg_one(cv, x, y, s, color, r, shade=None):
     cv.push(chain(tr(x, y), rot(r), sc(s)))
-    cv.fill(P("M0-36c14 0 26 26 26 42 0 16-11 26-26 26S-26 22-26 6c0-16 12-42 26-42z"), color)
+    # Lauf 19 (X4): dunklere Seite unten rechts (Stil „eine dunklere Seite“), damit das helle Ei auf hellem Kreis nicht
+    # verschwindet und das braune Ei daneben nicht wie am Kreis abgeschnitten wirkt.
+    if shade:
+        cv.fill(P(EGG_PATH), shade)
+        cv.push(chain(tr(-2.2, -2.4), sc(0.95)))
+        cv.fill(P(EGG_PATH), color)
+        cv.pop()
+    else:
+        cv.fill(P(EGG_PATH), color)
     hi(cv, -9, -14, 5, 9, 0.7, 20)
     cv.pop()
 
 
 def egg(cv):
-    egg_one(cv, 38, 54, 0.95, "#EFCFA2", -10)
-    egg_one(cv, 64, 58, 0.9, "#FFF6E4", 12)
+    egg_one(cv, 38, 54, 0.95, "#EFCFA2", -10, "#D9AE74")
+    egg_one(cv, 64, 58, 0.9, "#FFF6E4", 12, "#E3CDA6")
 
 
 def yogurt(cv):
@@ -621,6 +632,29 @@ def dish_pan(cv):
         cv.fill(circle(x, y, 1.3), "#2A2522")
 
 
+def dish_ricepan(cv):
+    """Lauf 19 (X8): Reispfanne von oben (Stil wie die Omelett-Pfanne): gebratener Reis, Spinatblätter, Feta-Würfel."""
+    drop(cv, circle(96, 75, 64))
+    cv.fill(rect(150, 66, 52, 16, 8), "#3B3633")
+    cv.fill(circle(96, 75, 64), "#2C2927")
+    cv.fill(circle(96, 75, 56), "#3A3532")
+    cv.fill(circle(96, 75, 48), "#E3C27E")
+    cv.fill(P("M60 50a48 48 0 0 1 72 4c-20 6-46 4-72-4z"), "#F0D89E", 0.7)
+    for i in range(90):
+        a = i * 2.4
+        r = 4 + (i * 7.3) % 42
+        x, y = 96 + r * math.cos(a), 75 + r * math.sin(a)
+        cv.fill(ellipse(x, y, 3, 1.4), "#FFF6E0" if i % 3 else "#F2DDA8", 1, rot(i * 41, x, y))
+    for i, (x, y) in enumerate([(70, 70), (104, 56), (122, 82), (86, 100), (100, 80), (66, 92), (114, 104)]):
+        cv.fill(ellipse(x, y, 13, 7.5), "#2F7A3A" if i % 2 else "#3F9A46", 1, rot(i * 47 - 20, x, y))
+        cv.stroke(P(f"M{x - 10} {y}h20"), "#8ACB7E", 1.4, 0.8, rot(i * 47 - 20, x, y))
+    for x, y, s in [(84, 58, 9), (112, 70, 8), (78, 84, 8), (104, 96, 9), (124, 96, 7), (92, 72, 7)]:
+        cv.fill(rect(x, y, s, s * 0.85, 2), "#FFFDF4")
+        cv.fill(rect(x, y + s * 0.55, s, s * 0.3, 1.5), "#E8E0CC", 0.8)
+    for x, y in [(96, 62), (118, 90), (74, 102), (108, 48), (88, 88)]:
+        cv.fill(circle(x, y, 1.3), "#2A2522")
+
+
 def dish_bowl(cv):
     drop(cv, circle(100, 75, 64))
     cv.fill(rect(36, 2, 9, 120, 4.5), "#C99B68", 1, rot(-62, 100, 75))
@@ -689,7 +723,7 @@ def dish_salad(cv):
         cv.fill(rect(x, y, s, s * 0.8, 2), "#FFFDF4")
 
 
-DISHES = {"dish_pan": dish_pan, "dish_bowl": dish_bowl, "dish_bake": dish_bake, "dish_pasta": dish_pasta, "dish_salad": dish_salad}
+DISHES = {"dish_pan": dish_pan, "dish_ricepan": dish_ricepan, "dish_bowl": dish_bowl, "dish_bake": dish_bake, "dish_pasta": dish_pasta, "dish_salad": dish_salad}
 
 
 # ---------- Kühlschrank-Szene 350 x 176 (Regal + Bodenleiste) und Glas 120 x 150

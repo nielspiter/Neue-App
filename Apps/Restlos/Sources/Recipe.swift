@@ -68,6 +68,8 @@ enum AppRecipe {
             "consent.control.detail": T("kern.consent.control.detail"),
             "consent.agree": T("kern.consent.agree"),
             "capture.private": T("kern.capture.private"),
+            // Lauf 19 (X15): im Profil dasselbe Wort wie sonst in der App („Gratis-Fotos“ statt „Gratis-Analysen“).
+            "settings.freeLeft": T("kern.settings.freeLeft"),
             // Lauf 8 (G4): „Beispielpreise, nur für Bildschirmfotos.“ erscheint nur auf der Bezahlseite der Bildschirmfotos
             // (`-showPaywall YES`, nie im App Store) und stand dort mitten im Kleingedruckten. Leer kann der Kern-Text nicht
             // gesetzt werden (leer = Standard), darum ein unsichtbarer Wortverbinder, wie in Spurenfrei.

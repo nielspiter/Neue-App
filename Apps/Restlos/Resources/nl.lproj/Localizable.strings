@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Maak een foto van je koelkast, Restlos stelt passende recepten voor.";
 "q.welcome.b1" = "Eén foto in plaats van recepten zoeken";
 "q.welcome.b2" = "Minder weggooien, minder kopen";
-"q.welcome.b3" = "Blijft lokaal · verstuurd: foto’s + info";
+"q.welcome.b3" = "Voorraad blijft op je iPhone · verstuurd: foto’s + info";
 "result.source" = "AI-schatting";
 "pantry.edit.amount.label" = "Hoeveelheid";
 "pantry.edit.amount.less" = "Minder";
@@ -107,7 +107,7 @@
 "badge.rescue_25.d" = "25 levensmiddelen gered";
 "badge.week_goal" = "Weekdoel";
 "badge.week_goal.d" = "Weekdoel gehaald";
-"badge.streak_3" = "3 dagen op rij";
+"badge.streak_3" = "3-daagse reeks";
 "badge.streak_3.d" = "3 dagen achter elkaar restjes gekookt";
 "result.none.retake" = "Nieuwe foto maken";
 
@@ -219,7 +219,7 @@
 "result.hidden.one" = "1 recept paste niet bij je eetwijze of allergie en wordt niet getoond.";
 "result.hidden" = "%d recepten pasten niet bij je eetwijze of allergie en worden niet getoond.";
 "staples.title" = "Heb ik altijd in huis";
-"staples.placeholder" = "bijv. zout, olie, pasta, rijst, uien";
+"staples.placeholder" = "bijv. zout, peper, olie";
 "staples.suggest" = "Gangbare basis invullen";
 "staples.footer" = "Deze ingrediënten hoeven niet op de foto te staan en komen nooit op de boodschappenlijst. Scheiden met komma's.";
 "staples.defaults" = "Zout, peper, olie, suiker, bloem, uien";
@@ -334,7 +334,7 @@
 "recipe.rescuedDone" = "%d gered";
 "plan.how.title" = "Zo gaat het verder";
 "plan.how.1" = "Eén foto van de koelkast: Restlos herkent wat erin zit.";
-"plan.how.2" = "Alles komt in drie vakken: vandaag, morgen en overmorgen, kan nog even.";
+"plan.how.2" = "Alles komt in drie vakken: Vandaag · Morgen en overmorgen · Kan nog even.";
 "plan.how.3" = "Plus drie recepten die eerst opmaken wat weg moet.";
 "pantry.edit.today" = "Vandaag (%@)";
 "pantry.edit.tomorrow" = "Morgen (%@)";
@@ -371,10 +371,13 @@
 "result.cook.sub.one" = "1 recept · eerst wat vandaag op moet.";
 "result.found.check" = "even controleren";
 "fridge.today.estimatedDay" = "vandaag · geschat";
-"pantry.edit.title" = "%@ bewerken";
+"pantry.edit.title" = "Bewerken";
 "pantry.edit.minus.one" = "−1 dag";
 "progress.badge.week" = "deze week";
 "saved.cooked.show" = "Gekookte recepten tonen";
 "saved.cooked.hide" = "Gekookte recepten verbergen";
 "shopping.have.title" = "Al in de koelkast";
 "shopping.have.sub" = "Voor je recepten – hoef je niet te kopen.";
+"saved.cooked.titleCount" = "Al gekookt (%d)";
+"recipe.useSoon" = "snel opmaken";
+"kern.settings.freeLeft" = "Gratis foto’s over";

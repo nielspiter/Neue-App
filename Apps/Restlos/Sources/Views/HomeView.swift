@@ -85,13 +85,11 @@ enum HomeFree {
         !hasAccess && offered > 0
     }
 
-    static func showsUnderButton(isEmpty: Bool, hasAccess: Bool, offered: Int) -> Bool {
-        isEmpty && shows(hasAccess: hasAccess, offered: offered)
-    }
-
-    static func showsInFooter(isEmpty: Bool, hasAccess: Bool, offered: Int) -> Bool {
-        !isEmpty && shows(hasAccess: hasAccess, offered: offered)
-    }
+    /// Lauf 19 (X15): Der Start zeigt keinen Zähler mehr. Vorher stand er leer unter dem Foto-Knopf, gefüllt nur unten
+    /// in der Fußzeile (in Ruhelage unsichtbar): zweimal anders. Jetzt einheitlich dort, wo das Foto entsteht (Kamera des
+    /// Kerns, „Noch 3 gratis“) und im Profil („Gratis-Fotos übrig“, eigener Wortlaut `kern.settings.freeLeft`).
+    /// Weggelassen: Zähler unter dem Knopf und in der Fußzeile.
+    static let showsOnStart: Bool = false
 }
 
 /// Lauf 18 (V1): Ränder des Starts nachgemessen statt geschätzt. Bild „3-start“ aus Lauf 17 (414 × 900 px für
@@ -126,8 +124,19 @@ enum HomeLayout {
     /// bei 703. Lauf 18: Abstände −4 −4, Vorschau-Kacheln höchstens +17 („Reis vom Vortag“ zwei Zeilen; die Eier-Kachel
     /// wird mit einzeiligen Tagen 10 pt flacher, hier nicht abgezogen), Untertitel „Schnell eintragen“ eine Zeile −18.
     /// „Etwas hinzufügen“ steht mit `emptyFooterGap` ganz unter dem Dock.
-    static let emptyFooterGap: CGFloat = 44
+    /// Lauf 19 (X15): 16 statt 44 pt. Der Gratis-Zähler unter dem Foto-Knopf ist weg (22 pt, gemessen in „3c-start-leer“
+    /// von Lauf 18: Knopf 737–788, Zähler 795–807; im gefüllten Start beginnt der Knopf bei 759), die Dock-Linie rückt von
+    /// 721 auf 743. „Etwas hinzufügen“ steht jetzt ganz über der Linie statt darunter (`emptyFooterBottomMax`).
+    static let emptyFooterGap: CGFloat = 16
     static let measuredEmptyDockLine: CGFloat = 721
+    /// Lauf 19 (X15): Messwerte aus „3c-start-leer“ von Lauf 18 (414 × 900 px ≈ pt): letzte Reihe „Schnell eintragen“
+    /// endet bei 677, Zählerzeile 22 pt; „Etwas hinzufügen“ ist eine Zeile (≈ 20 pt).
+    static let measuredL18EmptyQuickBottom: CGFloat = 677
+    static let freeLineSaved: CGFloat = 22
+    static let footerLine: CGFloat = 20
+    static var emptyDockLine: CGFloat { measuredEmptyDockLine + freeLineSaved }
+    /// Ungünstigster Fall: Vorschau so hoch wie in Lauf 18 (einzeilige Namen sparen eher noch etwas).
+    static var emptyFooterBottomMax: CGFloat { measuredL18EmptyQuickBottom + spacing + emptyFooterGap + footerLine }
     static let measuredEmptyQuickBottom: CGFloat = 703
     static let previewGrowthMax: CGFloat = 17
     static let quickSubLineSaved: CGFloat = 18
@@ -156,13 +165,22 @@ struct EmptyStartPreview: View {
     /// Joghurt 6 Tage; Eier wie im Beispiel-Vorrat (`DemoData`, 13).
     static let laterDays: [Int] = [6, DemoData.analysis().flatMap { DemoData.daysLeft("Eier", in: $0) } ?? 13]
     /// Lauf 16 (F6): Name je Kachel bis zwei Zeilen (vorher eine, abgeschnitten).
+    /// Lauf 19 (X14): zwei Zeilen nur noch, wenn die Kacheln untereinander stehen (`oneColumn`); nebeneinander eine Zeile,
+    /// eher etwas kleiner („Reis vom / Vortag“ brach um, die Kachel wirkte wie ein echter Vorrat).
     static let textLines: Int = 2
+    static let rowTextLines: Int = 1
+    static let nameMinScale: CGFloat = 0.7
     /// Lauf 18 (V5): Hinweis („geschätzt“, „noch ca. 13 Tage“) in einer Zeile; vorher brach „noch ca. 13 / Tage“ um.
     static let noteLines: Int = 1
     static let noteMinScale: CGFloat = 0.75
+    /// Lauf 19 (X14): gestrichelter Rand statt weißer Karte mit Schatten: klar ein Beispiel, kein echter Vorrat.
+    static let dash: [CGFloat] = [6, 5]
 
-    /// Lauf 16 (F6): Bei sehr großer Schrift eine Kachel je Reihe statt zwei nebeneinander.
-    static func oneColumn(_ size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
+    /// Lauf 16 (F6): Bei sehr großer Schrift eine Kachel je Reihe statt zwei nebeneinander. Lauf 19 (X14): schon ab der
+    /// ersten Stufe über der Standardgröße, weil die Namen nebeneinander nur eine Zeile haben.
+    static func oneColumn(_ size: DynamicTypeSize) -> Bool { size > .large }
+
+    static func nameLines(_ size: DynamicTypeSize) -> Int { oneColumn(size) ? textLines : rowTextLines }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -215,7 +233,11 @@ struct EmptyStartPreview: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .kitchenCard()
+        // Lauf 19 (X14): gestrichelt statt Karte (wie „Neue Rezepte“): ein Beispiel, kein echter Inhalt.
+        .background {
+            RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous)
+                .strokeBorder(Kitchen.secondary.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: Self.dash))
+        }
         .accessibilityElement(children: .combine)
     }
 
@@ -242,11 +264,12 @@ struct EmptyStartPreview: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 // Lauf 16 (F6): bis zwei Zeilen statt „À finir aujou…“ (fr, pl, nl bei großer Schrift).
+                // Lauf 19 (X14): nebeneinander eine Zeile (eher kleiner), untereinander bis zwei.
                 Text(name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Kitchen.ink)
-                    .lineLimit(Self.textLines)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(Self.nameLines(dynamicTypeSize))
+                    .minimumScaleFactor(Self.nameMinScale)
                     .fixedSize(horizontal: false, vertical: true)
                 // Lauf 17 (S9): wie im Kühlschrank grau („geschätzt“, „noch ca. 6 Tage“); Rot trägt die Marke „● Heute“.
                 // Lauf 18 (V5): eine Zeile („noch ca. 13 Tage“), eher kleiner als umbrochen.
@@ -260,8 +283,9 @@ struct EmptyStartPreview: View {
         }
         .padding(6)
         // Lauf 18 (V5): Kacheln einer Reihe gleich hoch (die Reihe misst sich an der höchsten, `fixedSize` oben).
+        // Lauf 19 (X14): Kacheln weiß auf dem Creme-Grund (die gestrichelte Hülle hat keine eigene Fläche mehr).
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Kitchen.background, in: RoundedRectangle(cornerRadius: isToday ? 14 : 26, style: .continuous))
+        .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: isToday ? 14 : 26, style: .continuous))
     }
 }
 
@@ -511,15 +535,7 @@ struct HomeView: View {
             // Lauf 12 (M3): eine Stufe flacher (50 pt) und im Creme-Dock über der Leiste statt zweiter schwerer Balken.
             .buttonStyle(KitchenPrimaryButtonStyle(compact: true))
             .accessibilityHint(T("home.cook.hint"))
-            // Lauf 15 (P10): Auf dem leeren Start steht „Noch 3 Fotos gratis“ direkt unter dem Foto-Knopf (vorher „3 gratis“
-            // rechts neben „Etwas hinzufügen“, als gehöre es dazu). Ehrlich: Es zählt die Fotos bis zur Bezahlseite.
-            if HomeFree.showsUnderButton(isEmpty: items.isEmpty, hasAccess: core.purchases.hasAccess, offered: core.gate.freeScans) {
-                Text(HomeFree.text(core.gate.freeScansLeft))
-                    .font(.footnote)
-                    .foregroundStyle(Kitchen.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            // Lauf 19 (X15): kein Gratis-Zähler mehr unter dem Knopf (`HomeFree.showsOnStart`).
         }
         .padding(.horizontal, Kitchen.edge)
         // Lauf 8 (G6): Grund deckend hinter dem Knopf und hinter der Menüleiste. Lauf 17 (S3, S4): Dock mit feiner Linie
@@ -544,13 +560,7 @@ struct HomeView: View {
             Button { showAdd = true } label: { Label(T("pantry.add"), systemImage: "plus") }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Kitchen.ink)
-            // Lauf 15 (P10): Mit vollem Kühlschrank in eigener Zeile mit Kamera und ganzem Satz („Noch 3 Fotos gratis“),
-            // nicht mehr als „3 gratis“ neben „Etwas hinzufügen“. Leer steht es unter dem Foto-Knopf (`scanButton`).
-            if HomeFree.showsInFooter(isEmpty: items.isEmpty, hasAccess: core.purchases.hasAccess, offered: core.gate.freeScans) {
-                Label(HomeFree.text(core.gate.freeScansLeft), systemImage: "camera")
-                    .font(.footnote)
-                    .foregroundStyle(Kitchen.secondary)
-            }
+            // Lauf 19 (X15): kein Gratis-Zähler mehr in der Fußzeile (`HomeFree.showsOnStart`).
             // Lauf 7 (E4): Hinweis zu den Tagen und „Mindestens haltbar“ steht hinter dem ⓘ am Fach „Hat Zeit“
             // (`HomeInfo`), nicht mehr als Text, der unter der Menüleiste verschwand. Lauf 10 (K11): „Beispieldaten“
             // steht oben unter dem Titel.
@@ -612,8 +622,108 @@ struct HomeView: View {
     }
 }
 
-/// Rezept als Karte (Lauf 5, D18): links ein gezeichnetes Gericht (oder das echte Foto) 84 pt auf Creme, rechts Titel
-/// New York 20, „15 Min. · verbraucht Reis, Spinat“ und Kapseln mit je einer Bedeutung (grün rettet, blau fehlt).
+/// Lauf 19 (X6): Zutaten eines Rezepts in der Reihenfolge „gerettet zuerst“: was bald weg muss (wie `Pantry.rescueCount`),
+/// danach der Rest in der Reihenfolge des Rezepts. So nennen Karte, Ergebnis und Rezeptseite zuerst genau die Zutaten,
+/// die „Rettet 3“ zählt (vorher „Reis vom Vortag, Spinat, Eier +1“: Feta zählte, stand aber versteckt). Getestet.
+enum RescueOrder {
+    static func uses(_ uses: [String], urgent: [String], language: String) -> [String] {
+        let saved: [String] = uses.filter { use in urgent.contains { Pantry.usesItem(use, $0, language: language) } }
+        return saved + uses.filter { !saved.contains($0) }
+    }
+}
+
+/// Lauf 19 (X19): eine Rezeptkarte für Ergebnis-Seite und Rezeptliste. Vorher zwei Fassungen: Das Ergebnis zeigte
+/// „15 Min. · Einfach · ca. 340–520 kcal“, eigene Zeile „Verwendet: …“ und einen Pfeil, die Liste „15 Min. · verbraucht …“
+/// mit anderem Bild. Jetzt überall: Gericht 96 pt, Titel New York 17 (bis zwei Zeilen), „15 Min. · verbraucht …“ mit den
+/// geretteten Zutaten zuerst (`RescueOrder`), Kapseln, Hinweise. Weggelassen: Schwierigkeit, kcal (stehen auf der
+/// Rezeptseite), „Verwendet:“-Zeile, Pfeil/Lesezeichen.
+struct RecipeCardLayout: View {
+    let title: String
+    var photo: Data? = nil
+    let meta: String
+    let pills: [(String, KitchenPill.Kind)]
+    /// Hinweise als eigene Zeilen (Allergie, Ernährung, abgewählte Zutat): Text und Symbol.
+    var notices: [(text: String, symbol: String)] = []
+    /// Gekocht: Bild gedämpft mit Häkchen (Lauf 8, G11), Text voll lesbar.
+    var cooked: Bool = false
+
+    /// Bild 96 pt, Innenrand 12 pt seitlich und 24 pt oben/unten: Die Karte ist mindestens 144 pt hoch, so hoch wie die
+    /// in Lauf 18 nachgemessene Ergebnis-Karte (`ResultLayout.measuredCardHeight`, mit der alten „Verwendet:“-Zeile).
+    /// So bleibt die Ruhelage der Ergebnis-Seite gleich: zweite Karte ganz über dem Dock, „Es fehlt noch etwas“ darunter.
+    /// Auf dem kleinsten iPhone (375 pt) bleiben 375 − 40 − 24 − 96 − 14 = 201 pt für den Text.
+    static let thumbnailSize: CGFloat = 96
+    static let thumbnailRadius: CGFloat = 16
+    static let horizontalPadding: CGFloat = 12
+    static let verticalPadding: CGFloat = 24
+    static var minHeight: CGFloat { thumbnailSize + 2 * verticalPadding }
+    static let titleLines: Int = 2
+    static let metaLines: Int = 2
+    static let warningSymbol: String = "exclamationmark.triangle.fill"
+
+    /// „15 Min. · verbraucht Reis vom Vortag, Spinat, Feta +1“ (höchstens drei Namen).
+    static func meta(minutes: Int, uses: [String]) -> String {
+        T("recipe.meta.uses", minutes, NameList.joined(uses, limit: 3))
+    }
+
+    static func pillSymbol(_ kind: KitchenPill.Kind) -> String? {
+        switch kind {
+        case .saved: return KitchenSymbols.saved
+        case .missing: return nil
+        case .neutral: return "checkmark"
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            DishThumbnail(title: title, photo: photo, size: Self.thumbnailSize)
+                .opacity(cooked ? SavedRecipeSections.cookedOpacity : 1)
+                .overlay(alignment: .bottomTrailing) {
+                    if cooked {
+                        Image(systemName: "checkmark")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Kitchen.buttonText)
+                            .frame(width: 24, height: 24)
+                            .background(Kitchen.buttonFill, in: Circle())
+                            .overlay { Circle().strokeBorder(Kitchen.surface, lineWidth: 2) }
+                            .offset(x: 4, y: 4)
+                            .accessibilityHidden(true)
+                    }
+                }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(Kitchen.serifCard)
+                    .foregroundStyle(Kitchen.ink)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(Self.titleLines)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(meta)
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.secondary)
+                    .lineLimit(Self.metaLines)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !pills.isEmpty {
+                    FlowLayout(spacing: 6) {
+                        ForEach(Array(pills.enumerated()), id: \.offset) { _, pill in
+                            KitchenPill(text: pill.0, systemImage: Self.pillSymbol(pill.1), kind: pill.1)
+                        }
+                    }
+                    .padding(.top, 2)
+                }
+                ForEach(Array(notices.enumerated()), id: \.offset) { _, notice in
+                    KitchenNotice(text: notice.text, systemImage: notice.symbol)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, Self.horizontalPadding)
+        .padding(.vertical, Self.verticalPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .kitchenCard()
+        .contentShape(RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct RecipeCard: View {
     let recipe: SavedRecipe
     var rescues: Int = 0
@@ -621,14 +731,17 @@ struct RecipeCard: View {
     var warning: String? = nil
     /// Lauf 7 (E12): Wie viel ein gekochtes Rezept gerettet hat (seine Zutaten aus dem Vorrat), sonst 0.
     var rescued: Int = 0
+    /// Lauf 19 (X6): bald Fälliges aus dem Kühlschrank, damit die geretteten Zutaten zuerst genannt werden.
+    var urgent: [String] = []
 
-    static let thumbnailSize: CGFloat = 84
-    static let thumbnailRadius: CGFloat = 16
+    /// Lauf 19 (X19): Maße aus der gemeinsamen Karte (`RecipeCardLayout`, 96 pt), vorher 84 pt.
+    static let thumbnailSize: CGFloat = RecipeCardLayout.thumbnailSize
+    static let thumbnailRadius: CGFloat = RecipeCardLayout.thumbnailRadius
     /// Lauf 11 (K14-Rest): höchstens zwei Zeilen Titel. Lauf 12 (M4): Die Zeile „15 Min. · verbraucht …“ darf zwei Zeilen
     /// haben (vorher eine mit „…“: „verbraucht Zucchini, Eier un…“); der Titel reserviert keinen Platz mehr für eine
     /// zweite Zeile (das gab 30 pt Lücke bei einzeiligen Titeln). Die Karte ist so hoch wie ihr Inhalt.
-    static let titleLines: Int = 2
-    static let metaLines: Int = 2
+    static let titleLines: Int = RecipeCardLayout.titleLines
+    static let metaLines: Int = RecipeCardLayout.metaLines
     static let reservesTitleSpace: Bool = false
 
     /// Kapseln einer Karte: gekocht (neutral), rettet (grün), fehlt (blau) oder alles da (neutral). Getestet.
@@ -659,66 +772,24 @@ struct RecipeCard: View {
         return out
     }
 
+    /// Lauf 19 (X19): dieselbe Karte wie auf der Ergebnis-Seite (`RecipeCardLayout`).
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            // Lauf 8 (G11): Gekocht: nur das Bild gedämpft, mit Häkchen; Titel und Kapseln bleiben voll lesbar.
-            DishThumbnail(title: recipe.title, photo: recipe.photo, size: Self.thumbnailSize)
-                .opacity(recipe.cookedAt != nil ? SavedRecipeSections.cookedOpacity : 1)
-                .overlay(alignment: .bottomTrailing) {
-                    if recipe.cookedAt != nil {
-                        Image(systemName: "checkmark")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Kitchen.buttonText)
-                            .frame(width: 24, height: 24)
-                            .background(Kitchen.buttonFill, in: Circle())
-                            .overlay { Circle().strokeBorder(Kitchen.surface, lineWidth: 2) }
-                            .offset(x: 4, y: 4)
-                            .accessibilityHidden(true)
-                    }
-                }
-            VStack(alignment: .leading, spacing: 6) {
-                // Lauf 12 (M4): Höhe am Inhalt (kein reservierter Platz), Meta bis zwei Zeilen statt „…“.
-                Text(recipe.title)
-                    .font(Kitchen.serifRecipe)
-                    .foregroundStyle(Kitchen.ink)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(Self.titleLines, reservesSpace: Self.reservesTitleSpace)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let idea = recipe.idea {
-                    Text(T("recipe.meta.uses", idea.minutes, NameList.joined(idea.uses, limit: 3)))
-                        .font(.footnote).foregroundStyle(Kitchen.secondary)
-                        .lineLimit(Self.metaLines)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                FlowLayout(spacing: 6) {
-                    ForEach(Array(Self.pills(cooked: recipe.cookedAt != nil, rescues: rescues, missing: needs?.toBuy ?? [],
-                                             rescued: rescued, total: needs?.total ?? 0).enumerated()), id: \.offset) { _, pill in
-                        KitchenPill(text: pill.0, systemImage: pillSymbol(pill.1), kind: pill.1)
-                    }
-                }
-                .padding(.top, 2)
-                if let warning {
-                    KitchenNotice(text: warning)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(12)
-        .kitchenCard()
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        let cooked: Bool = recipe.cookedAt != nil
+        let uses: [String] = RescueOrder.uses(recipe.idea?.uses ?? [], urgent: urgent, language: recipe.recipeLanguage)
+        let notices: [(text: String, symbol: String)] = warning.map { [(text: $0, symbol: RecipeCardLayout.warningSymbol)] } ?? []
+        return RecipeCardLayout(
+            title: recipe.title,
+            photo: recipe.photo,
+            meta: recipe.idea.map { RecipeCardLayout.meta(minutes: $0.minutes, uses: uses) } ?? "",
+            pills: Self.pills(cooked: cooked, rescues: rescues, missing: needs?.toBuy ?? [], rescued: rescued,
+                              total: needs?.total ?? 0),
+            notices: notices,
+            cooked: cooked
+        )
     }
 
     /// Lauf 16 (F7): dieselbe Rechnung wie die Rezeptseite (Grundvorrat abgezogen, Sprache des Rezepts).
     private var needs: RecipeNeeds.Count? {
         recipe.idea.map { RecipeNeeds.count($0, staples: Staples.load(), language: recipe.recipeLanguage) }
-    }
-
-    private func pillSymbol(_ kind: KitchenPill.Kind) -> String? {
-        switch kind {
-        case .saved: return KitchenSymbols.saved
-        case .missing: return nil
-        case .neutral: return "checkmark"
-        }
     }
 }

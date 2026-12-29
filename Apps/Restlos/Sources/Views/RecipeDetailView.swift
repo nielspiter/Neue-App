@@ -117,7 +117,7 @@ struct RecipeDetailView: View {
             HStack(spacing: 16) {
                 Label(T("recipe.minutes", idea.minutes), systemImage: "clock")
                 Label(T("recipe.servings", idea.servings), systemImage: "person.2")
-                Label(idea.kcalText, systemImage: "flame")
+                Label(idea.kcalText, systemImage: ProgressLayout.kcalSymbol)
             }
             .font(.footnote)
             .foregroundStyle(Kitchen.secondary)
@@ -217,7 +217,9 @@ struct RecipeDetailView: View {
                 }
             }
             .padding(.bottom, 4)
-            ForEach(Array(idea.uses.enumerated()), id: \.offset) { index, use in
+            // Lauf 19 (X6): gerettete Zutaten zuerst, in derselben Reihenfolge wie auf den Karten (`RescueOrder`).
+            let uses: [String] = RescueOrder.uses(idea.uses, urgent: Pantry.urgentNames(pantry), language: saved.recipeLanguage)
+            ForEach(Array(uses.enumerated()), id: \.offset) { index, use in
                 if index > 0 { separator }
                 useRow(use)
             }
@@ -540,13 +542,17 @@ enum RecipeUseNote {
         switch kind(daysLeft: daysLeft) {
         case .over: return T("days.over")
         case .today: return T("recipe.useToday")
-        case .soon, .later: return FridgeNote.days(daysLeft)
+        // Lauf 19 (X7): 1–2 Tage „bald verbrauchen“ statt grau „noch ca. 1 Tag“: Feta zählt für „Rettet …“ und ist jetzt
+        // wie Reis und Spinat markiert.
+        case .soon: return T("recipe.useSoon")
+        case .later: return FridgeNote.days(daysLeft)
         case .none: return nil
         }
     }
 
-    /// Grau (nicht rot): bald und später.
-    static func isCalm(_ kind: Kind) -> Bool { kind == .soon || kind == .later }
+    /// Grau (nicht hervorgehoben): nur, was Zeit hat. Lauf 19 (X7): „bald“ ist hervorgehoben wie „heute“ (vorher grau),
+    /// einheitlich für alles, was bald fällig ist und für „Rettet …“ zählt.
+    static func isCalm(_ kind: Kind) -> Bool { kind == .later }
 
     /// Vorrat zu einer Rezept-Zutat: das früheste noch nicht abgelaufene passende Ding, sonst das früheste abgelaufene.
     /// `pantry` ist nach Datum sortiert (wie die Abfrage der Rezeptseite).
@@ -585,6 +591,11 @@ enum TimerLook {
 /// nur noch das Bild der gekochten Karte, nicht die Schrift.
 enum SavedRecipeSections {
     static let cookedOpacity: Double = 0.72
+
+    /// Lauf 19 (X13): Kopf des zugeklappten Abschnitts mit der Zahl („Schon gekocht (2)“) statt einer Namenszeile.
+    static func cookedTitle(_ count: Int) -> String {
+        T("saved.cooked.titleCount", count)
+    }
 
     static func split(_ recipes: [SavedRecipe]) -> (open: [SavedRecipe], cooked: [SavedRecipe]) {
         (recipes.filter { $0.cookedAt == nil }, recipes.filter { $0.cookedAt != nil })
@@ -732,6 +743,8 @@ struct SavedRecipesView: View {
     }
 
     /// Lauf 18 (V4): Zeile „Schon gekocht“ mit den Namen, grün „4 gerettet“ und Pfeil; Tippen klappt die Karten auf.
+    /// Lauf 19 (X13): statt der abgeschnittenen Namen („Paprika-Kartoffeln und Gem…“) die Zahl im Titel:
+    /// „Schon gekocht (2)“. Die Namen stehen nach dem Aufklappen auf den Karten. Weggelassen: Namenszeile.
     private func cookedToggle(_ cooked: [SavedRecipe]) -> some View {
         let rescued: Int = cooked.reduce(0) { $0 + $1.rescuedItems }
         return Button {
@@ -739,15 +752,11 @@ struct SavedRecipesView: View {
             withAnimation(.easeInOut(duration: 0.25)) { showCooked.toggle() }
         } label: {
             HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("saved.cooked.title"))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Kitchen.ink)
-                    Text(NameList.joined(cooked.map(\.title), limit: 2))
-                        .font(.footnote)
-                        .foregroundStyle(Kitchen.secondary)
-                        .lineLimit(1)
-                }
+                Text(SavedRecipeSections.cookedTitle(cooked.count))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Spacer(minLength: 6)
                 if rescued > 0 {
                     KitchenPill(text: T("recipe.rescuedDone", rescued), systemImage: KitchenSymbols.saved, kind: .saved)
@@ -805,7 +814,8 @@ struct SavedRecipesView: View {
         NavigationLink { RecipeDetailView(saved: recipe) } label: {
             RecipeCard(recipe: recipe, rescues: rescues(recipe),
                        warning: warning(recipe, diet: diet, allergies: allergies),
-                       rescued: recipe.rescuedItems)
+                       rescued: recipe.rescuedItems,
+                       urgent: urgent)
         }
         .buttonStyle(.plain)
         .contextMenu {

@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Zrób zdjęcie lodówki, a Restlos zaproponuje pasujące przepisy.";
 "q.welcome.b1" = "Jedno zdjęcie zamiast szukania przepisów";
 "q.welcome.b2" = "Mniej wyrzucać, mniej kupować";
-"q.welcome.b3" = "Lokalnie · wysyłane: zdjęcia + dane";
+"q.welcome.b3" = "Zapasy zostają w iPhonie · wysyłane: zdjęcia + dane";
 "result.source" = "Szacunek AI";
 "pantry.edit.amount.label" = "Ilość";
 "pantry.edit.amount.less" = "Mniej";
@@ -107,7 +107,7 @@
 "badge.rescue_25.d" = "25 uratowanych produktów";
 "badge.week_goal" = "Cel tygodnia";
 "badge.week_goal.d" = "Cel tygodnia osiągnięty";
-"badge.streak_3" = "3 dni z rzędu";
+"badge.streak_3" = "Seria 3 dni";
 "badge.streak_3.d" = "Resztki gotowane 3 dni z rzędu";
 "result.none.retake" = "Zrób nowe zdjęcie";
 
@@ -219,7 +219,7 @@
 "result.hidden.one" = "1 przepis nie pasował do Twojej diety lub alergii i nie jest pokazany.";
 "result.hidden" = "Przepisy niepasujące do Twojej diety lub alergii nie są pokazane: %d.";
 "staples.title" = "Zawsze mam w domu";
-"staples.placeholder" = "np. sól, olej, makaron, ryż, cebula";
+"staples.placeholder" = "np. sól, pieprz, olej";
 "staples.suggest" = "Wpisz typowe podstawy";
 "staples.footer" = "Tych składników nie musi być na zdjęciu i nigdy nie trafią na listę zakupów. Oddziel przecinkami.";
 "staples.defaults" = "Sól, pieprz, olej, cukier, mąka, cebula";
@@ -334,7 +334,7 @@
 "recipe.rescuedDone" = "Uratowane: %d";
 "plan.how.title" = "Co dalej";
 "plan.how.1" = "Jedno zdjęcie lodówki: Restlos rozpozna, co w niej jest.";
-"plan.how.2" = "Wszystko trafia na trzy półki: dziś, jutro i pojutrze, poczeka.";
+"plan.how.2" = "Wszystko trafia na trzy półki: Dziś · Jutro i pojutrze · Poczeka.";
 "plan.how.3" = "Do tego trzy przepisy, które najpierw zużyją to, co musi zniknąć.";
 "pantry.edit.today" = "Dziś (%@)";
 "pantry.edit.tomorrow" = "Jutro (%@)";
@@ -371,10 +371,13 @@
 "result.cook.sub.one" = "1 przepis · najpierw to, co trzeba zużyć dziś.";
 "result.found.check" = "sprawdź";
 "fridge.today.estimatedDay" = "dziś · szacunkowo";
-"pantry.edit.title" = "Edytuj: %@";
+"pantry.edit.title" = "Edytuj";
 "pantry.edit.minus.one" = "−1 dzień";
 "progress.badge.week" = "w tym tygodniu";
 "saved.cooked.show" = "Pokaż ugotowane przepisy";
 "saved.cooked.hide" = "Ukryj ugotowane przepisy";
 "shopping.have.title" = "Już w lodówce";
 "shopping.have.sub" = "Do twoich przepisów – nie musisz kupować.";
+"saved.cooked.titleCount" = "Już ugotowane (%d)";
+"recipe.useSoon" = "zużyć wkrótce";
+"kern.settings.freeLeft" = "Pozostałe darmowe zdjęcia";

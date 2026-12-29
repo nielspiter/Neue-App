@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Fotografa il frigo, Restlos ti propone ricette adatte.";
 "q.welcome.b1" = "Una foto invece di cercare ricette";
 "q.welcome.b2" = "Buttare meno, comprare meno";
-"q.welcome.b3" = "Resta qui · inviati: foto + dati cucina";
+"q.welcome.b3" = "La dispensa resta sull’iPhone · inviati: foto + dati";
 "result.source" = "Stima IA";
 "pantry.edit.amount.label" = "Quantità";
 "pantry.edit.amount.less" = "Meno";
@@ -107,7 +107,7 @@
 "badge.rescue_25.d" = "25 alimenti salvati";
 "badge.week_goal" = "Obiettivo settimanale";
 "badge.week_goal.d" = "Obiettivo settimanale raggiunto";
-"badge.streak_3" = "3 giorni di fila";
+"badge.streak_3" = "Serie di 3 giorni";
 "badge.streak_3.d" = "Avanzi cucinati 3 giorni di fila";
 "result.none.retake" = "Scatta una nuova foto";
 
@@ -219,7 +219,7 @@
 "result.hidden.one" = "1 ricetta non era adatta alla tua dieta o allergia e non viene mostrata.";
 "result.hidden" = "%d ricette non erano adatte alla tua dieta o allergia e non vengono mostrate.";
 "staples.title" = "Ce l'ho sempre in casa";
-"staples.placeholder" = "ad es. sale, olio, pasta, riso, cipolle";
+"staples.placeholder" = "ad es. sale, pepe, olio";
 "staples.suggest" = "Aggiungi le basi comuni";
 "staples.footer" = "Questi ingredienti non devono essere nella foto e non finiscono mai nella lista della spesa. Separali con virgole.";
 "staples.defaults" = "Sale, pepe, olio, zucchero, farina, cipolle";
@@ -334,7 +334,7 @@
 "recipe.rescuedDone" = "%d salvati";
 "plan.how.title" = "Cosa succede ora";
 "plan.how.1" = "Una foto del frigo: Restlos riconosce cosa c'è dentro.";
-"plan.how.2" = "Tutto va su tre ripiani: oggi, domani e dopodomani, si conserva.";
+"plan.how.2" = "Tutto va su tre ripiani: Oggi · Domani e dopodomani · Si conserva.";
 "plan.how.3" = "E tre ricette che usano prima ciò che deve andare.";
 "pantry.edit.today" = "Oggi (%@)";
 "pantry.edit.tomorrow" = "Domani (%@)";
@@ -371,10 +371,13 @@
 "result.cook.sub.one" = "1 ricetta · prima ciò che va consumato oggi.";
 "result.found.check" = "da controllare";
 "fridge.today.estimatedDay" = "oggi · stimato";
-"pantry.edit.title" = "Modifica %@";
+"pantry.edit.title" = "Modifica";
 "pantry.edit.minus.one" = "−1 giorno";
 "progress.badge.week" = "questa settimana";
 "saved.cooked.show" = "Mostra ricette cucinate";
 "saved.cooked.hide" = "Nascondi ricette cucinate";
 "shopping.have.title" = "Già in frigo";
 "shopping.have.sub" = "Per le tue ricette – non serve comprarlo.";
+"saved.cooked.titleCount" = "Già cucinato (%d)";
+"recipe.useSoon" = "da usare presto";
+"kern.settings.freeLeft" = "Foto gratis rimaste";

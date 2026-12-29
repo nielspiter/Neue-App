@@ -602,8 +602,11 @@ struct LaterCapsule: View {
     /// Lauf 10 (K2): „Hat Zeit“ in zwei Spalten.
     static let columns: Int = 2
     /// Lauf 12 (M12): Zeichnung mindestens 24 pt (jetzt 30) auf einem 36-pt-Kreis.
-    static let pictureSize: CGFloat = 30
+    /// Lauf 19 (X4): 28 pt, also 4 pt Innenabstand im Kreis (die Eier liefen über die Kreiskante; dazu im Bild eine
+    /// dunklere Seite je Ei, `warm_art.py`).
+    static let pictureSize: CGFloat = 28
     static let pictureGround: CGFloat = 36
+    static var pictureInset: CGFloat { (pictureGround - pictureSize) / 2 }
 
     var body: some View {
         HStack(spacing: 8) {

@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Snap your fridge, Restlos suggests recipes that fit.";
 "q.welcome.b1" = "One photo instead of searching for recipes";
 "q.welcome.b2" = "Waste less, shop less";
-"q.welcome.b3" = "Stays on iPhone · sent: photos + details";
+"q.welcome.b3" = "Pantry stays on your iPhone · sent: photos + details";
 "result.source" = "AI estimate";
 "pantry.edit.amount.label" = "Amount";
 "pantry.edit.amount.less" = "Less";
@@ -107,7 +107,7 @@
 "badge.rescue_25.d" = "Saved 25 food items";
 "badge.week_goal" = "Weekly goal";
 "badge.week_goal.d" = "Reached your weekly goal";
-"badge.streak_3" = "3 days in a row";
+"badge.streak_3" = "3-day streak";
 "badge.streak_3.d" = "Cooked leftovers 3 days in a row";
 "result.none.retake" = "Take a new photo";
 
@@ -219,7 +219,7 @@
 "result.hidden.one" = "1 recipe did not fit your diet or allergy and is hidden.";
 "result.hidden" = "%d recipes did not fit your diet or allergy and are hidden.";
 "staples.title" = "Always in my kitchen";
-"staples.placeholder" = "e.g. salt, oil, pasta, rice, onions";
+"staples.placeholder" = "e.g. salt, pepper, oil";
 "staples.suggest" = "Add common basics";
 "staples.footer" = "These don't need to be in the photo and never go on the shopping list. Separate with commas.";
 "staples.defaults" = "Salt, pepper, oil, sugar, flour, onions";
@@ -334,7 +334,7 @@
 "recipe.rescuedDone" = "%d saved";
 "plan.how.title" = "What happens next";
 "plan.how.1" = "One photo of your fridge: Restlos sees what is inside.";
-"plan.how.2" = "Everything goes on three shelves: today, next two days, keeps a while.";
+"plan.how.2" = "Everything goes on three shelves: Today · Next two days · Keeps a while.";
 "plan.how.3" = "Plus three recipes that use up first what has to go.";
 "pantry.edit.today" = "Today (%@)";
 "pantry.edit.tomorrow" = "Tomorrow (%@)";
@@ -371,10 +371,13 @@
 "result.cook.sub.one" = "1 recipe · first, what needs using today.";
 "result.found.check" = "please check";
 "fridge.today.estimatedDay" = "use today · estimated";
-"pantry.edit.title" = "Edit %@";
+"pantry.edit.title" = "Edit";
 "pantry.edit.minus.one" = "−1 day";
 "progress.badge.week" = "this week";
 "saved.cooked.show" = "Show cooked recipes";
 "saved.cooked.hide" = "Hide cooked recipes";
 "shopping.have.title" = "Already in your fridge";
 "shopping.have.sub" = "There for your recipes – no need to buy.";
+"saved.cooked.titleCount" = "Already cooked (%d)";
+"recipe.useSoon" = "use soon";
+"kern.settings.freeLeft" = "Free photos left";
