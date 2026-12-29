@@ -483,3 +483,26 @@ AD17 bezahlseite-groesste-schrift y≈75–115 (Kern): Schließen-X sprengt sein
 AD18 6-profil y≈258/365 vs 311/418 (Kern): Zeilen mit und ohne Symbol → Textkanten springen (33 px vs 75 px); allen Zeilen Symbol geben oder keiner.
 AD19 4-vorrat-bearbeiten y≈622: Menge als umrandetes Eingabefeld mit Grau, sonst überall randlose Karten; Stil angleichen. Positiv: „(geschätzt)“ + Hinweis y≈820 – kein Garantie-Eindruck.
 Fehlt für 9+: AD1 (Zahlen einheitlich), Kern-Bildschirme im App-Look (AD14/16), Fortschritt entschlacken (AD2–4), Einkaufsliste einspaltig/ruhig (AD5–7), unterscheidbare Dringlichkeitsfarben (AD8/9), echtes Foto im Ergebnis (AD12).
+
+## Lauf 22 Design (31.12., frischer Prüfer, Bilder d4985d3ea aus Stand 3ccbbc687, Mac grün 305 Tests)
+Gesamt (alle 16 Bilder): 1 Klarheit 8,5 · 2 Ästhetik 8,0 · 3 Handwerk 7,5 · 4 Eigenständigkeit 7,5 · 5 Durchgängigkeit 7,5 → Ø 7,8
+Nur App-eigene Bildschirme (2-plan, 3-start, 3c, 4-*, 5, 8, 9): 8,5 · 8,5 · 8,0 · 8,0 · 8,0 → Ø 8,2
+AF1 3-start/8-dunkel y≈320: „Rettet 3“ im Heute-Block, der nur 2 Lebensmittel hat (dritte = Feta, Morgen) → wirkt wie Rechenfehler. Vorschlag: „Rettet Reis, Spinat + Feta“ oder Zahl erst im Rezept zeigen.
+AF2 3-start/8 y≈185–580: Unterzeilen uneinheitlich („geschätzt“ bei Heute, „ca. 30.12.“ sonst), Eier doppelt „ca. 11.1.“ + „noch ca. 13 Tage“. Vorschlag: überall „ca. <Datum>“, Resttage nur einmal.
+AF3 3-start y≈495: Olivgrün „In 2 Tagen“ auf Hellblau zu schwach (Kontrast ca. 3:1). Vorschlag: dunkleres Ocker/Gelbbraun ≥4,5:1.
+AF4 4-rezept y≈380–395/520/540: „Heute ·“ / „geschätzt“ bricht mit Punkt am Zeilenende um; Kacheln ungleich hoch (Reis 115 px, Spinat 95 px). Vorschlag: nur „Heute“ farbig, „geschätzt“ einmal als Fußnote; Kacheln gleich hoch.
+AF5 4-rezept y≈140–250: Titel und kcal-Zeile brechen je zweizeilig um, Kopf überladen. Vorschlag: Bild kleiner oder Titel volle Breite unter Bild, kcal kürzen („340–520 kcal/Portion, geschätzt“).
+AF6 5-fortschritt y≈245: Ring „4 von 30“ ohne Einheit/Ziel (30 Tage? Ziel?). Vorschlag: „4 von 30 im Dezember (Ziel)“ oder Ring auf Wochenziel 2/3 beziehen.
+AF7 5-fortschritt y≈640–695: Fußzeilen wiederholen Karte („4 gerettet“, „6 €“ doppelt); Lücke y≈580–630. Vorschlag: nur „1 weggeworfen“ behalten, in die Karte holen.
+AF8 5-fortschritt y≈85: Profil nur hier als Symbol oben rechts erreichbar, auf anderen Reitern nicht. Vorschlag: einheitlich auf allen Reitern oder klar im Gerettet-Reiter benennen.
+AF9 9-ergebnis y≈250–290: Etikett „Reis vom Vortag“ zweizeilig, größer als die anderen, deckt Bild; Leerband y≈115–175. Vorschlag: „Reis“ als Etikett, Bild hochziehen.
+AF10 9-ergebnis y≈720–780: 6. Zutat (Eier) und Hinweis „antippen zum Ändern“ unter Knopf verborgen; Prüfaufforderung „bitte prüfen“ ohne sichtbaren Bearbeiten-Weg. Vorschlag: Stift-Symbol je Zeile oder Hinweis über dem Knopf.
+AF11 4-einkaufsliste y≈560–810 + 4-rezepte y≈650: Nudeln stehen schon auf der Liste, Rezeptkarte sagt weiter „Fehlt: Nudeln und Basilikum“. Vorschlag: „Fehlt: Basilikum · Nudeln auf der Liste“; große Leerfläche unten mit Tipp füllen.
+AF12 2-plan y≈362: Chip „alles“ klein und mehrdeutig. Vorschlag: „isst alles“ / „vegetarisch“. Leerraum y≈640–770.
+AF13 3c-leer y≈555–660: Chip-Bildchen (Käse, Milch) uneinheitlich groß/unscharf; Knopf und Menüleiste kleben (y≈760–880). Vorschlag: einheitliche Bildgröße 20 px, 12 px Luft über der Menüleiste.
+AF14 1-fragebogen/1-auswahl (Kern): reinweißer Grund, App sonst hellblau → Stilbruch beim Übergang zu 2-plan; Auswahl-Raster halb leer (y≈470–900). Vorschlag: Kern-Hintergrund aus Theme der App.
+AF15 7-bezahlseite (Kern) y≈353: „Günstiger pro Monat“ ohne Zahl. Vorschlag: „1,25 €/Monat · spart 58 %“. Weißer Grund wie AF14.
+AF16 bezahlseite-groesste-schrift (Kern) y≈70–118: X-Zeichen wächst über seinen runden Grund hinaus; Preis erst nach Scrollen sichtbar. Vorschlag: X-Größe deckeln, Preis über Etikett ziehen.
+AF17 6-profil (Kern) y≈258–420: Zeilen mit und ohne Symbol gemischt → Text startet bei x≈33 bzw. x≈75. Vorschlag: allen Zeilen Symbol geben oder keinem.
+Stärken: Zeitleiste Heute→Später eigenständig, Hell/Dunkel sauber, „geschätzt/ca./KI-Schätzung/Symbolbild“ konsequent – nichts wirkt wie Garantie; Zahlen 4 gerettet / 2 gekocht / Woche 2+2 stimmig.
+Für 9+ fehlt: AF1/AF2/AF6 (Zahlen eindeutig), AF4/AF5 (Rezeptkopf ruhig), AF10 (Bearbeiten im Ergebnis sichtbar), Kern-Hintergrund + Profil-Ausrichtung (AF14/AF17).
