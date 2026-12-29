@@ -155,7 +155,7 @@ struct ProgressScreen: View {
         // Lauf 24 (AI9): immer sieben Tage mit Datum, auch über die Monatsgrenze (vorher Fr/Sa/So leer, wenn der Monat am
         // Donnerstag endete: „1. bis 3. Jan.“ fehlten, die Leiste wirkte kaputt). Tage aus dem anderen Monat grau.
         // Lauf 25 (AJ1): Wochentage und Tage in EINER Liste mit eindeutigen Kennungen (`RescueGoal.calendarCells`).
-        // Vorher zwei `ForEach` mit `id: \.offset` im selben Lazy-Raster (Kennungen 0…6 doppelt): Die Tage wurden
+        // Vorher zwei `ForEach` mit Positions-Kennung im selben Lazy-Raster (Kennungen 0…6 doppelt): Die Tage wurden
         // nicht gezeichnet, nur Wochentage und Legende standen da.
         let cells: [CalendarCell] = RescueGoal.calendarCells(pantry)
         return VStack(alignment: .leading, spacing: 8) {

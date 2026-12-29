@@ -5514,7 +5514,11 @@ final class RestlosTests: XCTestCase {
         }
         let meta: String = RecipeCardLayout.meta(minutes: rice.minutes, uses: ordered)
         XCTAssertTrue(meta.contains("Feta"), meta)
-        XCTAssertFalse(meta.contains("Eier"), meta)
+        // Lauf 25 (AJ4), fachlich angepasst: bis zu vier Zutaten stehen ausgeschrieben, Eier also mit; die geretteten
+        // stehen weiter vorn.
+        let feta: Range<String.Index> = try XCTUnwrap(meta.range(of: "Feta"), meta)
+        let eggs: Range<String.Index> = try XCTUnwrap(meta.range(of: "Eier"), meta)
+        XCTAssertLessThan(feta.lowerBound, eggs.lowerBound, meta)
         XCTAssertFalse(RecipeUseNote.isCalm(.today))
         XCTAssertFalse(RecipeUseNote.isCalm(.soon))
         XCTAssertTrue(RecipeUseNote.isCalm(.later))
