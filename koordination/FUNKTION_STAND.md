@@ -1,6 +1,6 @@
 # Funktionsumbau: Stand je App (zuerst lesen, wenn es um F1–F4 geht)
 Erzeugt mit `werkzeuge/funktion/stand.py`, nicht von Hand ändern. Kriterien: `FUNKTION_MESSWERTE.md`. Entscheidungen des Inhabers: `FUNKTION_ENTSCHEIDUNGEN.md`.
-Umgebaut: 47 · davon unabhängig geprüft und bestanden: 42 · davon Mac-Test grün auf dem letzten Stand: 46.
+Umgebaut: 47 · davon unabhängig geprüft und bestanden: 42 · davon Mac-Test grün auf dem letzten Stand: 47.
 Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweigs plus die Funktionspunkte und ist **noch nicht** in die App-Zweige übernommen.
 
 ## So geht es weiter (jeder Zugang)
@@ -69,7 +69,7 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 | Wiederwert (Etikami) | `6fd52bf91` | bestanden | grün (letzter Stand) |  · Ja des Inhabers: FM4 |
 | Wohnidee (Etapio) | kein Umbau | – | – |  · Ja des Inhabers: FM1 |
 | Wortfang (Pictolex) | `376a37d53` | – | grün (letzter Stand) | Etappe 1 gebaut (20 Szenen, 160 Wörter); Nachprüfung offen; 20 Szenen fehlen bis zum Ziel, Anleitung in Apps/Wortfang/UEBERGABE.md; Wörter muttersprachlich gegenlesen |
-| Wortlaut (Fonotinta) | `98cab536f` | bestanden | – | Mac-Test braucht qa/StoreTests (im Skript enthalten); Apple: Widget-Kennung |
+| Wortlaut (Fonotinta) | `9a0e38dc7` | bestanden | grün (letzter Stand) | Kaufprüfung auf iOS 26.2 vollständig grün (Lauf 52431418761); Apple: Widget-Kennung |
 | Zeilenweise (ManuLinea) | `fe45ef3dd` | bestanden | grün (letzter Stand) |  |
 | Zutatenklar (Listinta) | kein Umbau | – | – | FM1, FM2 gebaut und geprüft, GitHub grün auf dem App-Zweig (20a8d8a73) |
 | Zyklus (Calendula) | `4ef18978e` | bestanden | grün (letzter Stand) | Apple: HealthKit an der App-Kennung |
