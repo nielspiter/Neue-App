@@ -434,3 +434,28 @@ AA17 8-start-dunkel y≈295–385: Bildfelder dunkelrotbraun, Reis-Schale darauf
 Positiv: 2-plan (Kühlschrank-Bild mit Sucherecken), 4-vorrat-bearbeiten (Schätzhinweis + ±Tag), 5-fortschritt „≈ 6 € · Schätzung“, Ergebnis „Symbolbild“ – nichts wirkt wie Garantie.
 Für 9+: Kern-Bildschirme (Fragebogen, Zustimmung, Bezahlseite) in Restlos-Optik, eigenes „Gerettet“-Zeichen statt Recycling, nichts unter dem Knopf angeschnitten, ein durchgängiger Beispielvorrat ohne Doppelzählung, feste Schriftgrößen in Kacheln.
 Stillstand (Bauer): App-Noten L13–L19 bei Ø 7,9–8,2 (6 Läufe), Rand-Befund über dem Knopf kehrt zurück. Nach Inhaber-Regel jetzt zweite Entwurfsrunde: drei neue Entwürfe als Bilder, blind gewählt (entwuerfe/Restlos/runde2).
+
+## Lauf 20 Design – Richtung Zeitleiste (30.12., frischer Prüfer, Bilder 6e91f836c aus Stand e219e8984, Mac grün 276 Tests)
+Gesamt (16 Bilder): 1 Klarheit 8,5 · 2 Ästhetik 8 · 3 Handwerk 7,5 · 4 Eigenständigkeit 7,5 · 5 Kern/Durchgängigkeit 7 → Ø 7,7
+Nur App-eigene (Plan, Start hell/dunkel/leer, Ergebnis, Vorrat-Sheet, Rezepte, Rezept, Einkauf, Gerettet): 8,5 · 8,5 · 7,5 · 8 · 7,5 → Ø 8,0
+AC1 Plan + Start + Leer + Ergebnis, Fächer-Namen: Plan y≈530 verspricht „drei Fächer: Heute · Morgen und übermorgen · Hat Zeit“, Start/Ergebnis zeigen vier (Heute/Morgen/ca. Do. 31./Später), Leer-Beispiel y≈285/380 „Heute/Hat Zeit“. → Ein Schema überall (z. B. Heute · Morgen · Bald · Hat Zeit), Plantext anpassen.
+AC2 Start hell/dunkel + Ergebnis, Zeitleiste y≈390/510: „Morgen / ca. Mi. 30.“ wirkt, als sei der Wochentag unsicher; „ca. Do. 31. / in 2 Tagen“ dreht Reihenfolge (absolut oben, relativ unten), sonst relativ oben. → Kopf immer relativ („Morgen“, „In 2 Tagen“, „Später“), Zeile 2 „Mi. 30. · geschätzt“.
+AC3 Start y≈305–350 Rezeptkarte: „Reis vom Vortag und…“ abgeschnitten und doppelt zu den zwei Zeilen darüber. → „15 Min. · rettet 3 · alles da“ (gleiche Pillen wie Rezepte-Liste).
+AC4 Rezept y≈494: „morgen · 1/2 Pa…“ abgeschnitten; „Eier später · 4“ ohne Einheit, Start nennt bei Eiern keine Menge. → „½ Pck.“, „4 Stück“, Menge auch in Start-Karte Eier.
+AC5 Einkauf y≈534/588 + Leer y≈326: „Reis vom Vortag“, „Cherrytomaten“ automatisch kleiner als Nachbarn (Schrift springt 13↔16 pt). → Zweizeilig umbrechen oder Kurzname („Reis (Vortag)“, „Tomaten“), keine Schrumpfung.
+AC6 Einkauf y≈455–685: Karte „Schon im Kühlschrank“ hebt sich kaum vom Grund ab (fast gleicher Grauton), wirkt wie lose Pillen. → Weiß wie andere Karten oder Abschnitt einklappbar.
+AC7 Plan y≈450–610: Symbole passen nicht zum Text (Tomaten = „Foto“, Spinat = „drei Fächer“). → Kamera-/Fächer-/Pfannen-Bild; nur das Rezept-Bild passt.
+AC8 Menüleiste „Gerettet“ y≈838 + Pillen „Rettet“: Pfeil-im-Kreis liest sich als „Aktualisieren/Wiederholen“. → Eindeutiges Symbol (Blatt mit Haken, Teller-Häkchen), Kern-Menüleiste unberührt, nur App-Symbol.
+AC9 Gerettet y≈630: Am 28./29. ersetzt die Zahl „2“ das Datum, Kalender verliert Tagesangabe; Legende nötig, um es zu verstehen. → Datum klein oben, Punkt/Zahl darunter.
+AC10 Gerettet y≈790–810 + Ergebnis y≈780 + Rezept y≈785: angeschnittene Zeile unter Verlauf/Button sichtbar („Nächstes Abzeichen: Wochen-“, „Später“). Scrollbar, aber wirkt abgeschnitten. → Unterer Innenabstand so, dass kein halber Text unter der Leiste steht.
+AC11 Rezepte y≈260/420: Reispfanne und Zucchini-Omelett zeigen fast dieselbe Pfanne; Omelett-Bild passt gerade noch. → Unterscheidbare Bilder (Omelett gefaltet, Pfanne mit Reis sichtbar).
+AC12 Ergebnis y≈480–760: Pillen unterschiedlich breit, ohne Menge, Stil anders als Start-Karten (volle Breite mit Menge). Keine Sicherheitsstufe je Zutat trotz „bitte prüfen“. → Gleiche Karte wie Start inkl. Menge und Stift-Hinweis.
+AC13 Vorrat-Sheet y≈707: „Verbrauchen bis Heute“ klingt fest; Schätzhinweis erst y≈820. → Label „Geschätzt bis“, nach Packungsdatum-Eingabe „Laut Packung“.
+AC14 Einkauf y≈550 / Rezept y≈403: „heute“ ohne „geschätzt“, Start sagt „Heute · geschätzt“. → Einheitlich „heute (ca.)“ oder Info-Hinweis je Liste.
+AC15 (Kern) Fragebogen, Zustimmung, Bezahlseite: reines Weiß, App sonst Blaugrau #EEF1F6 → Stilbruch beim Wechsel. → Theme-Hintergrund durchreichen.
+AC16 (Kern) Fragebogen y≈97: Fortschrittsbalken beginnt x≈76 ohne Zurück-Pfeil, Titel x≈25 → schief; Auswahl y≈470–900 große Leerfläche, dritte Karte allein. → Platzhalter-Zurück oder Balken ab x=25; drei Karten untereinander.
+AC17 (Kern) Fragebogen y≈323: Strich-Kühlschrank vs. 3D-Lebensmittelbilder der App → drei Bildstile (Strich, flache Illustration Plan, 3D-Icons). → Einen Stil festlegen.
+AC18 (Kern) Bezahlseite y≈353: „Günstiger pro Monat“ ohne Zahl. → „1,25 €/Monat · 58 % günstiger“. Größte Schrift y≈75–115: Schließen-X größer als sein grauer Hintergrund, Preise erst nach Scrollen. → X fest begrenzen, Preiszeile vor Abzeichen.
+AC19 (Kern) Profil y≈258–420: Zeilen mit/ohne Symbol, Textanfang springt x≈33↔75; „Premium freischalten“ ohne Pfeil. → Alle Zeilen mit Symbol oder keine, Pfeil bei Navigation.
+Für 9+: ein durchgängiges Fächer-Schema (AC1/2), keine abgeschnittenen/geschrumpften Texte (AC3–5, AC10), eindeutiges Gerettet-Symbol und Kalender (AC8/9), Ergebnis-Bildschirm auf Start-Niveau mit Mengen und Sicherheit (AC12), Kern-Hintergrund und Bildstil vereinheitlicht (AC15/17).
+Hinweis (Bauer): Erste Umsetzung der neuen Richtung bringt App-Noten Ø 8,0 (vorher 8,0–8,2). Befunde sind fast nur Umsetzungs-Lücken (alte Texte/Fächer, Schrumpfen, Abschneiden); Lauf 21 darauf.
