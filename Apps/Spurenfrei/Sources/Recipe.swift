@@ -90,6 +90,10 @@ enum AppRecipe {
     /// Unsichtbarer, nicht leerer Text (U+2060 WORD JOINER) für den Beispielpreis-Hinweis.
     static let hiddenSampleNote = "\u{2060}"
 
+    /// Lauf 22 (Y2, Sicherheit): Zeichen oben auf der Bezahlseite – Zutatenliste im Sucher wie der Reiter „Prüfen“
+    /// (vorher Schild mit Häkchen, las sich als Freigabe).
+    static let paywallSymbol = "text.viewfinder"
+
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
@@ -99,7 +103,8 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.recheck"), freeValue: "✓", premiumValue: "✓"),
             PaywallBenefit(systemImage: "plus.circle.fill", text: T("paywall.b.custom"), freeValue: "✓", premiumValue: "✓")
         ],
-        symbol: "checkmark.shield.fill",
+        // Lauf 22 (Y2, Sicherheit): Zeichen der Bezahlseite wie der Reiter „Prüfen“, kein Schild mit Häkchen.
+        symbol: AppRecipe.paywallSymbol,
         // Ruhige Bezahlseite (D9): „was gratis bleibt“ als eigener Satz über den Abos, der Untertitel bleibt kurz.
         freeNote: T("paywall.free", config.freeScans)
     )

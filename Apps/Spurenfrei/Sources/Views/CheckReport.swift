@@ -422,9 +422,10 @@ struct CheckReport: View {
             Button {
                 showsAllSearched = true
             } label: {
-                (Text(parts.main).foregroundColor(Palette.mono)
+                // Lauf 22 (Y6): Beispiele in Tinte statt Mono-Farbe, Verweis in Petrol halbfett (beide ≥ 4,5:1).
+                (Text(parts.main).foregroundColor(Color(uiColor: ReceiptFont.searchedColorUI))
                     + Text(parts.main.isEmpty || parts.more.isEmpty ? "" : " ")
-                    + Text(parts.more).foregroundColor(theme.accent).fontWeight(.semibold))
+                    + Text(parts.more).foregroundColor(Color(uiColor: ReceiptFont.searchedMoreColorUI)).fontWeight(.semibold))
                     .font(.system(size: searchedSize))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -522,10 +523,15 @@ struct CheckReport: View {
                     } label: {
                         HStack(spacing: 10) {
                             FaceView(isMe: other.isMe, mood: other.mood, size: 26)
-                            Image(systemName: other.symbol)
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(other.color)
-                                .accessibilityHidden(true)
+                            // Lauf 22 (Y5): kein Urteils-Zeichen mehr zwischen Gesicht und Text – jede Treffer-Zeile
+                            // darunter trägt ihr eigenes Zeichen (so passt „Ich: nicht geeignet · 2 Treffer“ in eine Zeile).
+                            // Nur „unklar“ ohne Treffer behält es (dort gibt es keine Treffer-Zeile).
+                            if other.showsHeadSymbol {
+                                Image(systemName: other.symbol)
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(other.color)
+                                    .accessibilityHidden(true)
+                            }
                             // Lauf 16 (Q3): eine Zeile „Ich: nicht geeignet · 2 Treffer“; passt sie nicht, steht die
                             // Trefferzahl ganz in einer zweiten Zeile (vorher brach „(2 / Treffer)“ mitten um).
                             VStack(alignment: .leading, spacing: 2) {
@@ -544,11 +550,19 @@ struct CheckReport: View {
                                     }
                                 }
                                 // Lauf 19 (T3, Sicherheit): welche Treffer – „enthalten: Nüsse · Spuren: Sesam“.
-                                if !other.hitNames.isEmpty {
-                                    Text(other.hitNames)
-                                        .font(theme.font(.footnote, weight: .semibold))
-                                        .foregroundStyle(Palette.ink)
-                                        .fixedSize(horizontal: false, vertical: true)
+                                // Lauf 22 (Y5): je Stufe eine eigene Zeile mit Zeichen wie in „Produkte“ (vorher eine
+                                // Zeile, die „Spuren:“ und „Sesam“ auseinanderbrach).
+                                ForEach(Array(other.stages.enumerated()), id: \.offset) { _, stage in
+                                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                        Image(systemName: stage.symbol)
+                                            .font(.system(size: CheckRow.stageSymbolSize - 1, weight: .semibold))
+                                            .foregroundStyle(stage.color)
+                                            .accessibilityHidden(true)
+                                        Text(stage.text)
+                                            .font(theme.font(.footnote, weight: .semibold))
+                                            .foregroundStyle(Palette.ink)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                             }
                             Spacer(minLength: 4)
@@ -1215,6 +1229,11 @@ struct CrossCheck: Identifiable {
     /// Lauf 19 (T3, Sicherheit): die Treffer dieser Person mit Namen („enthalten: Nüsse · Spuren: Sesam“); ohne
     /// Treffer leer. Vorher stand nur „2 Treffer“ da.
     var hitNames: String = ""
+    /// Lauf 22 (Y5): dieselben Treffer je Stufe als eigene Zeile mit Zeichen („✕ enthalten: Nüsse“, „◌ Spuren: Sesam“).
+    var stages: [HitList.Stage] = []
+
+    /// Lauf 22 (Y5): Zeichen vor dem Urteil nur ohne Treffer-Zeilen (sonst stünde es doppelt).
+    var showsHeadSymbol: Bool { stages.isEmpty }
 
     static func make(person: Person, analysis: AllergenAnalysis, theme: Theme) -> CrossCheck {
         let verdict = AllergenCheck.verdict(for: analysis, profile: person.profile)
@@ -1229,7 +1248,8 @@ struct CrossCheck: Identifiable {
                           level: verdict.level,
                           tone: tone,
                           symbol: symbol(for: verdict),
-                          hitNames: HitList.text(verdict))
+                          hitNames: HitList.text(verdict),
+                          stages: HitList.stages(verdict))
     }
 
     /// Lauf 12 (L2): wie `VerdictHeader.symbol(for:)`, hier ohne View-Aufruf (CrossCheck ist kein MainActor-Typ).
@@ -1237,7 +1257,8 @@ struct CrossCheck: Identifiable {
         switch verdict.level {
         case .contains: return "xmark.octagon.fill"
         case .traces: return verdict.tracesMatter ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
-        case .unclear: return "questionmark.diamond.fill"
+        // Lauf 22 (Y1, Sicherheit): wie überall das Zeichen für „möglich/unklar“, keine Raute.
+        case .unclear: return FindingStatus.possible.symbol
         case .nothingFound: return NoHitMark.symbol
         }
     }

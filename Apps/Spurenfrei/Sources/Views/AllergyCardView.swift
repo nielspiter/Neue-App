@@ -94,19 +94,24 @@ struct AllergyCardScreen: View {
                 .buttonStyle(.primary)
             ShareLink(item: AllergyCardScreen.shareText(profile: profile, language: language,
                                                          name: person.isMe ? nil : person.name)) {
+                // Lauf 22 (Y16): so hoch wie „Vorzeigen“ (56 statt 52 pt, gemessen ≈ 4 pt Versatz) und dieselbe
+                // Ecke wie der Haupt-Knopf statt einer Kapsel; streckt sich mit, wenn „Vorzeigen“ bei großer Schrift
+                // höher wird.
+                let shape = RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
                 Label(T("card.share"), systemImage: "square.and.arrow.up")
                     .font(theme.font(.body, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
                     .padding(.horizontal, 18)
-                    .frame(minHeight: AllergyCardScreen.shareHeight)
-                    .background(Capsule().fill(Palette.paper))
-                    .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
-                    .contentShape(Capsule())
+                    .frame(minHeight: AllergyCardScreen.shareHeight, maxHeight: .infinity)
+                    .background(shape.fill(Palette.paper))
+                    .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
+                    .contentShape(shape)
             }
             .buttonStyle(.plain)
-            .fixedSize()
+            .fixedSize(horizontal: true, vertical: false)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Lauf 17 (R8): Knöpfe in fester Leiste (getestet), Abstand oben/unten und Verlauf darüber.
@@ -183,7 +188,10 @@ struct AllergyCardScreen: View {
     static let previewGroupsCustom = true
 
     /// Übernahme (3): Höhe des Teilen-Knopfs.
-    static let shareHeight: CGFloat = 52
+    /// Lauf 22 (Y16): 56 – so hoch wie der Haupt-Knopf „Vorzeigen“ (`showHeight`), vorher 52 (stand ≈ 4 pt niedriger).
+    static let shareHeight: CGFloat = showHeight
+    /// Lauf 22 (Y16): Mindesthöhe des Haupt-Knopfs im Kern (Grundstil, `PrimaryButtonStyle`).
+    static let showHeight: CGFloat = 56
     /// Lauf 11 (H14): „Teilen“ steht neben „Vorzeigen“ (vorher darunter, halb von der Menüleiste verdeckt).
     static let shareBesideShow = true
     /// Lauf 11 (H15): keine Ordnungszahlen 01–04 mehr, weder in der Vorschau noch auf der Vollbild-Karte.

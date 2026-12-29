@@ -464,3 +464,4 @@
 "spot.whole" = "Hele foto tonen";
 "spot.crop" = "Alleen de plek tonen";
 "bon.severe.note" = "Bij een ernstige allergie tellen sporen ook mee.";
+"shelf.row.date" = "Gecontroleerd op %@";

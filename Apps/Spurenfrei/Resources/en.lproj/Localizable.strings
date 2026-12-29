@@ -464,3 +464,4 @@
 "spot.whole" = "Show whole photo";
 "spot.crop" = "Show the spot only";
 "bon.severe.note" = "With a severe allergy, traces count too.";
+"shelf.row.date" = "Checked %@";

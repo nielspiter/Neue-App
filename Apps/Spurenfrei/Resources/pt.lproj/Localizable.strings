@@ -464,3 +464,4 @@
 "spot.whole" = "Mostrar foto inteira";
 "spot.crop" = "Mostrar só o local";
 "bon.severe.note" = "Com alergia grave, os vestígios também contam.";
+"shelf.row.date" = "Verificado em %@";

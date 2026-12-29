@@ -2612,7 +2612,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertGreaterThan(alpha(false), 0)
         // Lauf 15 (O8, gewollt): Verlauf 32 statt 24 pt.
         // Lauf 19 (T8, gewollt): kein Verlauf mehr (Zeilen darin halb verblasst), dafür eine Linie über der Leiste.
-        XCTAssertEqual(CheckResultView.fadeHeight, 0)
+        // Lauf 22 (Y4, gewollt): kurzer Verlauf (kürzer als eine Zeile) über der Linie, damit kein Zeilenrest hart
+        // abgeschnitten wird; die Linie bleibt.
+        XCTAssertLessThan(CheckResultView.fadeHeight, CheckResultView.bodyLineHeight)
         XCTAssertGreaterThan(CheckResultView.barLine, 0)
     }
 
@@ -2679,8 +2681,11 @@ final class SpurenfreiTests: XCTestCase {
         // D52: Titel → Suche → Chips, Vorschaubild 56 pt, Symbol für enthalten/Spur/möglich verschieden.
         XCTAssertEqual(ShelfView.headerOrder, [.title, .search, .people])
         XCTAssertEqual(ShelfView.thumbSize, 56)
+        // Lauf 22 (Y1, gewollt): Spur und möglich teilen den gestrichelten Kreis (wie im Bericht), das Wort daneben
+        // unterscheidet; „enthalten“ bleibt anders.
         let statusSymbols = [FindingStatus.contains.symbol, FindingStatus.traces.symbol, FindingStatus.possible.symbol]
-        XCTAssertEqual(Set(statusSymbols).count, 3)
+        XCTAssertEqual(Set(statusSymbols).count, 2)
+        XCTAssertNotEqual(FindingStatus.contains.symbol, FindingStatus.possible.symbol)
         // D53: zwei Zeilen im Titel der Begrüßung.
         let welcome = T("q.welcome.title").components(separatedBy: "\n")
         XCTAssertEqual(welcome.count, 2)
@@ -4107,7 +4112,9 @@ final class SpurenfreiTests: XCTestCase {
     /// kleines Abzeichen mit hellem Ring.
     @MainActor
     func testLauf12DesignShelfHeaderAndThumbnails() {
-        XCTAssertEqual(ShelfView.toolOrder, [.scan, .menu])
+        // Lauf 22 (Y8, gewollt): neben dem Titel nur „Neu prüfen“; das Menü steht neben der Suche.
+        XCTAssertEqual(ShelfView.toolOrder, [.scan])
+        XCTAssertTrue(ShelfView.filterBesideSearch)
         XCTAssertEqual(ShelfView.menuParts, [.filter, .saved, .export])
         XCTAssertEqual(ShelfView.menuSymbol(filter: .all, savedOnly: false), ShelfView.filterSymbol(.all))
         XCTAssertNotEqual(ShelfView.menuSymbol(filter: .all, savedOnly: true), ShelfView.filterSymbol(.all))
@@ -5528,7 +5535,8 @@ final class SpurenfreiTests: XCTestCase {
     /// Lauf 19, T8: Kein Verlauf über „Fertig“ (Begründung nie halb verblasst), Endabstand bleibt.
     @MainActor
     func testLauf19T8NoFadeOverDone() {
-        XCTAssertEqual(CheckResultView.fadeHeight, 0)
+        // Lauf 22 (Y4, gewollt): ein Verlauf kürzer als eine Zeile – nie eine ganze Begründungszeile halb verblasst.
+        XCTAssertLessThan(CheckResultView.fadeHeight, CheckResultView.bodyLineHeight)
         XCTAssertGreaterThan(CheckResultView.barLine, 0)
         XCTAssertGreaterThanOrEqual(CheckResultView.bottomPadding, 56)
         XCTAssertLessThan(CheckResultView.barShadowOpacity, 0.2)
@@ -5565,7 +5573,9 @@ final class SpurenfreiTests: XCTestCase {
     /// Lauf 19, T12: Filter mit Filter-Symbol im Kreis und dem Wort „Filter“.
     @MainActor
     func testLauf19T12FilterSymbolClear() throws {
-        XCTAssertTrue(ShelfView.filterShowsTitle)
+        // Lauf 22 (Y8, gewollt): nur das Symbol neben der Suche; das Wort bleibt als VoiceOver-Name (Text vorhanden).
+        XCTAssertFalse(ShelfView.filterShowsTitle)
+        XCTAssertTrue(ShelfView.filterBesideSearch)
         for filter in ShelfFilter.allCases {
             let symbol = ShelfView.filterSymbol(filter)
             XCTAssertTrue(symbol.hasPrefix("line.3.horizontal.decrease.circle"), symbol)
@@ -5645,7 +5655,8 @@ final class SpurenfreiTests: XCTestCase {
         let mild = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
         let mildLines = CheckRow.stageLines(AllergenCheck.verdict(for: analysis, profile: mild), theme: AppRecipe.theme)
         XCTAssertEqual(mildLines.map(\.color), [Palette.redInk, Palette.amberInk])
-        // Nur „möglich“ (Lecithine bei Soja): Raute, ocker bzw. rot bei schwerer Allergie.
+        // Nur „möglich“ (Lecithine bei Soja): ocker bzw. rot bei schwerer Allergie. Lauf 22 (Y1): gestrichelter Kreis
+        // statt Raute.
         let soy = CheckRow.stageLines(AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.soy])),
                                       theme: AppRecipe.theme)
         XCTAssertEqual(soy.map(\.symbol), [FindingStatus.possible.symbol])
@@ -5661,7 +5672,8 @@ final class SpurenfreiTests: XCTestCase {
         // Zeichen eindeutig und vorhanden; keine Dreiecke oder runden Fragezeichen mehr.
         let symbols: [String] = StageLegend.items.map { $0.symbol }
         XCTAssertEqual(symbols.count, 4)
-        XCTAssertEqual(Set(symbols).count, 4)
+        // Lauf 22 (Y1, gewollt): Spur und möglich/unklar teilen den gestrichelten Kreis (Wort daneben unterscheidet).
+        XCTAssertEqual(Set(symbols).count, 3)
         for symbol in symbols {
             XCTAssertNotNil(UIImage(systemName: symbol), symbol)
             XCTAssertFalse(symbol.contains("triangle"), symbol)
@@ -5924,7 +5936,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(symbol, "circle.dashed")
         XCTAssertNotNil(UIImage(systemName: symbol))
         for forbidden in ["inset", "sun", "gear", "triangle"] { XCTAssertFalse(symbol.contains(forbidden), forbidden) }
-        XCTAssertEqual(Set([FindingStatus.contains.symbol, symbol, FindingStatus.possible.symbol, NoHitMark.symbol]).count, 4)
+        // Lauf 22 (Y1, gewollt): möglich trägt dasselbe gestrichelte Zeichen wie die Spur.
+        XCTAssertEqual(Set([FindingStatus.contains.symbol, symbol, FindingStatus.possible.symbol, NoHitMark.symbol]).count, 3)
+        XCTAssertEqual(FindingStatus.possible.symbol, symbol)
     }
 
     /// Lauf 21, W6: keine gleichförmigen Vorschau-Kacheln mehr; Trennlinie bündig mit dem Namen.
@@ -5978,5 +5992,169 @@ final class SpurenfreiTests: XCTestCase {
         // Rand sichtbar am hellen Papier (≈ 3:1), aber weicher als Tinte.
         XCTAssertGreaterThan(contrast(0x9C8F7E, 0xFFFCF6), 2.5)
         XCTAssertLessThan(contrast(0x9C8F7E, 0xFFFCF6), contrast(0x2B2420, 0xFFFCF6))
+    }
+
+    // MARK: Lauf 22 (Design)
+
+    /// Lauf 22, Y1 (Sicherheit): „möglich“ hat überall dasselbe Zeichen (gestrichelter Kreis wie die Spur), keine
+    /// Raute mit Fragezeichen mehr; das Wort „möglich“ steht direkt daneben; Farbe nur nach Schwere.
+    @MainActor
+    func testLauf22Y1PossibleSymbolUniform() throws {
+        let analysis = try demo()
+        XCTAssertEqual(FindingStatus.possible.symbol, FindingStatus.traces.symbol)
+        XCTAssertEqual(FindingStatus.possible.symbol, FindingStatus.dashedSymbol)
+        XCTAssertNotEqual(FindingStatus.possible.symbol, FindingStatus.contains.symbol)
+        XCTAssertNotNil(UIImage(systemName: FindingStatus.possible.symbol))
+        let profiles: [AllergyProfile] = [AllergyProfile(allergens: [.soy]),
+                                          AllergyProfile(allergens: [.soy], severity: .severe),
+                                          AllergyProfile(allergens: [.peanuts]),
+                                          AllergyProfile(allergens: [.nuts]),
+                                          AllergyProfile(allergens: [.fish])]
+        for profile in profiles {
+            let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
+            var symbols: [String] = [VerdictStyle(verdict, theme: AppRecipe.theme).symbol, CrossCheck.symbol(for: verdict),
+                                     CheckRow.badge(verdict, theme: AppRecipe.theme).symbol]
+            symbols += [VerdictHeader.symbol(for: verdict), CheckRow.lineSymbol(verdict)].compactMap { $0 }
+            symbols += CheckRow.stageLines(verdict, theme: AppRecipe.theme).map(\.symbol)
+            for symbol in symbols {
+                XCTAssertFalse(FindingStatus.retiredPossibleSymbols.contains(symbol), symbol)
+                XCTAssertFalse(symbol.contains("diamond"), symbol)
+            }
+            if verdict.level == .unclear {
+                XCTAssertEqual(VerdictHeader.symbol(for: verdict), FindingStatus.possible.symbol)
+                XCTAssertEqual(CrossCheck.symbol(for: verdict), FindingStatus.possible.symbol)
+            }
+        }
+        // Soja (Lecithine): nur „möglich“ – Zeile mit dem Wort „möglich“ neben dem Zeichen, ocker bzw. rot bei schwerer
+        // Allergie.
+        let soy = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.soy]))
+        let lines = CheckRow.stageLines(soy, theme: AppRecipe.theme)
+        XCTAssertFalse(soy.possible.isEmpty)
+        XCTAssertEqual(lines.map(\.text), [T("summary.possible", HitList.names(soy.possible))])
+        XCTAssertEqual(lines.map(\.symbol), [FindingStatus.possible.symbol])
+        XCTAssertEqual(lines.first?.color, Palette.amberInk)
+        let severe = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.soy], severity: .severe))
+        XCTAssertEqual(CheckRow.stageLines(severe, theme: AppRecipe.theme).first?.color, Palette.redInk)
+        // Chip: Wort „möglich“ im Chip, kein eigenes Zeichen, gestrichelter Rand.
+        XCTAssertFalse(HitChip.statusWord(.possible).isEmpty)
+        XCTAssertNotEqual(HitChip.statusWord(.possible), HitChip.statusWord(.traces))
+        XCTAssertTrue(HitChip.style(.possible, tracesMatter: false).dashed)
+        // Bericht: gestrichelte Markierung für Spur und möglich (wie das Zeichen).
+        XCTAssertTrue(FindingStatus.possible.tone(tracesMatter: false).dashed)
+        XCTAssertTrue(FindingStatus.traces.tone(tracesMatter: false).dashed)
+    }
+
+    /// Lauf 22, Y2 (Sicherheit): Reiter „Prüfen“ und Bezahlseite ohne Schild mit Häkchen.
+    @MainActor
+    func testLauf22Y2CheckTabSymbolNoApproval() {
+        XCTAssertEqual(RootView.tabSymbols.first, RootView.checkSymbol)
+        XCTAssertEqual(AppRecipe.paywall.symbol, AppRecipe.paywallSymbol)
+        for symbol in [RootView.checkSymbol, AppRecipe.paywallSymbol] {
+            XCTAssertNotNil(UIImage(systemName: symbol), symbol)
+            for forbidden in RootView.approvalSymbols { XCTAssertFalse(symbol.contains(forbidden), symbol) }
+        }
+        XCTAssertEqual(Set(RootView.tabSymbols).count, RootView.tabSymbols.count)
+    }
+
+    /// Lauf 22, Y3 (Sicherheit): Blatt „Stelle im Foto“ endet mit „Keine Garantie – Rezepturen ändern sich.“.
+    @MainActor
+    func testLauf22Y3SpotSheetShowsNoGuarantee() throws {
+        let order = PhotoSpotView.order
+        XCTAssertEqual(order.last, .guarantee)
+        XCTAssertEqual(order.filter { $0 == .guarantee }.count, 1)
+        XCTAssertGreaterThan(order.firstIndex(of: .guarantee) ?? -1, order.firstIndex(of: .readLine) ?? 99)
+        XCTAssertEqual(ListGuaranteeNote.text, T("bon.noguarantee"))
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["bon.noguarantee"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Lauf 22, Y4: kein Zeilenrest hart unter der Fertig-Leiste – kurzer Verlauf (kürzer als eine Zeile) statt
+    /// Schatten, Linie bleibt, Endabstand bleibt.
+    @MainActor
+    func testLauf22Y4SoftEdgeOverDone() {
+        XCTAssertGreaterThan(CheckResultView.fadeHeight, 0)
+        XCTAssertLessThan(CheckResultView.fadeHeight, CheckResultView.bodyLineHeight)
+        XCTAssertEqual(CheckResultView.barShadowOpacity, 0)
+        XCTAssertGreaterThan(CheckResultView.barLine, 0)
+        XCTAssertGreaterThanOrEqual(CheckResultView.bottomPadding, 56)
+    }
+
+    /// Lauf 22, Y5: Personen-Karte nennt die Treffer je Stufe in eigener Zeile mit Zeichen und Schwere-Farbe; die
+    /// Zeilen zusammen sind genau der bisherige Text (Trefferzahl gleich).
+    @MainActor
+    func testLauf22Y5CrossCheckStageLines() throws {
+        let analysis = lauf20OatCookies()
+        let me = Person(id: Person.meID, name: T("person.me"),
+                        profile: AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe))
+        let other = CrossCheck.make(person: me, analysis: analysis, theme: AppRecipe.theme)
+        XCTAssertEqual(other.stages.map(\.text), [T("shelf.row.contains", Allergen.nuts.shortTitle),
+                                                  T("summary.traces", Allergen.sesame.shortTitle)])
+        XCTAssertEqual(other.stages.map(\.symbol), [FindingStatus.contains.symbol, FindingStatus.traces.symbol])
+        XCTAssertEqual(other.stages.map(\.color), [Palette.redInk, Palette.redInk], "Spur bei schwerer Allergie rot")
+        XCTAssertEqual(other.stages.map(\.text).joined(separator: " · "), other.hitNames)
+        XCTAssertFalse(other.showsHeadSymbol)
+        // Leichte Allergie: Spur ocker.
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.nuts, .sesame], severity: .allergy))
+        let mild = CrossCheck.make(person: mia, analysis: analysis, theme: AppRecipe.theme)
+        XCTAssertEqual(mild.stages.last?.color, Palette.amberInk)
+        // Ohne Treffer keine Stufen-Zeile, dann bleibt das Zeichen vor dem Urteil.
+        let leo = Person(id: "leo", name: "Leo", profile: AllergyProfile(allergens: [.fish]))
+        let none = CrossCheck.make(person: leo, analysis: analysis, theme: AppRecipe.theme)
+        XCTAssertTrue(none.stages.isEmpty)
+        XCTAssertTrue(none.showsHeadSymbol)
+    }
+
+    /// Lauf 22, Y6: Suchwort-Beispiele und „… und N weitere“ auf der Schiefer-Tönung in beiden Modi ≥ 4,5:1, 14 pt.
+    @MainActor
+    func testLauf22Y6SearchedMoreContrast() {
+        XCTAssertGreaterThanOrEqual(ReceiptFont.searchedSize, 14)
+        for dark in [false, true] {
+            let tint = rgb(PaletteValues.tintClear, dark: dark)
+            XCTAssertGreaterThanOrEqual(contrast(rgb(ReceiptFont.searchedMoreColorUI, dark: dark), tint), 4.5, "dark \(dark)")
+            XCTAssertGreaterThanOrEqual(contrast(rgb(ReceiptFont.searchedColorUI, dark: dark), tint), 4.5, "dark \(dark)")
+            // Eine Stufe dunkler als vorher (Mono-Farbe).
+            XCTAssertGreaterThan(contrast(rgb(ReceiptFont.searchedColorUI, dark: dark), tint),
+                                 contrast(rgb(PaletteValues.mono, dark: dark), tint))
+        }
+    }
+
+    /// Lauf 22, Y7: jede Zeile der Produktliste mit derselben Zusatzzeile (Datum der letzten Prüfung).
+    @MainActor
+    func testLauf22Y7UniformMetaLine() throws {
+        XCTAssertTrue(ShelfView.rowsShowDate)
+        let date = Date(timeIntervalSince1970: 1_798_000_000)
+        let day = date.formatted(date: .abbreviated, time: .omitted)
+        XCTAssertEqual(CheckRow.metaLine(count: 1, latest: date), T("shelf.row.date", day))
+        XCTAssertEqual(CheckRow.metaLine(count: 7, latest: date), CheckRow.countLine(7, latest: date))
+        XCTAssertTrue(CheckRow.metaLine(count: 1, latest: date).contains(day))
+        XCTAssertTrue(CheckRow.metaLine(count: 7, latest: date).contains(day))
+        // Fällige Zeile: gleiche Zeile, VoiceOver nennt dazu das Alter.
+        XCTAssertEqual(CheckRow.metaAccessibility(count: 1, latest: date, due: false), CheckRow.metaLine(count: 1, latest: date))
+        XCTAssertTrue(CheckRow.metaAccessibility(count: 1, latest: date, due: true).hasSuffix(T("shelf.row.recheck")))
+        for language in SpurenfreiTests.lauf10Languages {
+            let text = try XCTUnwrap(try lauf10Table(language)["shelf.row.date"], language)
+            XCTAssertTrue(text.contains("%@"), language)
+        }
+    }
+
+    /// Lauf 22, Y8: Kopfzeile der Produktliste mit Titel und nur einem Knopf; Filter als Symbol neben der Suche.
+    @MainActor
+    func testLauf22Y8LighterShelfHeader() {
+        XCTAssertEqual(ShelfView.toolOrder, [.scan])
+        XCTAssertFalse(ShelfView.toolOrder.contains(.menu))
+        XCTAssertTrue(ShelfView.filterBesideSearch)
+        XCTAssertFalse(ShelfView.filterShowsTitle)
+        XCTAssertGreaterThanOrEqual(ShelfView.filterButtonSize, 44, "Tippfläche")
+        XCTAssertEqual(ShelfView.menuParts, [.filter, .saved, .export])
+        XCTAssertEqual(ShelfView.headerOrder, [.title, .search, .people])
+    }
+
+    /// Lauf 22, Y16: „Teilen“ so hoch wie „Vorzeigen“.
+    @MainActor
+    func testLauf22Y16CardButtonsSameHeight() {
+        XCTAssertEqual(AllergyCardScreen.shareHeight, AllergyCardScreen.showHeight)
+        XCTAssertEqual(AllergyCardScreen.showHeight, 56)
+        XCTAssertTrue(AllergyCardScreen.shareBesideShow)
     }
 }

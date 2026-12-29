@@ -251,8 +251,10 @@ struct PhotoSpotView: View {
     /// da (Streifen, Text, Rahmen im Foto), und der Streifen-Rahmen war links angeschnitten. Jetzt: Hinweis beim Suchen,
     /// das Foto zuerst und groß, darunter die gelesene Zeile und die Begründung (kein leerer Unterteil mehr).
     /// Lauf 20 (U4): die Begründung direkt unter dem Foto und größer, darunter die gelesene Zeile.
-    enum Part: String, CaseIterable { case zoom, readLine, status, photo, reason }
-    static let order: [Part] = [.status, .photo, .reason, .readLine]
+    /// Lauf 22 (Y3, Sicherheit): unten „Keine Garantie – Rezepturen ändern sich.“ (dieselbe Zeile wie über den
+    /// Produktlisten, `ListGuaranteeNote`) in den vorher leeren Platz unter dem Auszug.
+    enum Part: String, CaseIterable { case zoom, readLine, status, photo, reason, guarantee }
+    static let order: [Part] = [.status, .photo, .reason, .readLine, .guarantee]
     /// Lauf 17 (R7): Innenabstand der Seite (vorher 20), damit das Foto breiter und damit größer ist.
     static let pagePadding: CGFloat = 16
 
@@ -266,6 +268,7 @@ struct PhotoSpotView: View {
                         case .photo: photoPart
                         case .readLine: readLinePart
                         case .reason: reasonPart
+                        case .guarantee: ListGuaranteeNote()
                         case .zoom: EmptyView()
                         }
                     }

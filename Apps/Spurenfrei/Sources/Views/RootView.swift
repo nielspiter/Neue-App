@@ -17,7 +17,7 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "check", title: T("tab.check"), systemImage: "checkmark.shield") {
+                ShellTab(id: "check", title: T("tab.check"), systemImage: RootView.checkSymbol) {
                     // Lauf 12 (Aufräumen): `onShowShelf` entfällt (war ungenutzt); den Weg zu „Produkte“ öffnet jetzt
                     // das Antippen der Erinnerung (`ReminderTapRouter`).
                     ShieldView(onScan: { scan($0) }, onShowProfile: { tab = "profile" }, onShowCard: { tab = "card" })
@@ -102,7 +102,12 @@ struct RootView: View {
     /// „square.stack.3d.up“, das tiefer und größer wirkte als Schild, Karte und Profil).
     static let shelfSymbol = "rectangle.stack"
     /// Alle Symbole der Menüleiste in Reihenfolge (getestet).
-    static let tabSymbols: [String] = ["checkmark.shield", shelfSymbol, "person.text.rectangle", "person.crop.circle"]
+    static let tabSymbols: [String] = [checkSymbol, shelfSymbol, "person.text.rectangle", "person.crop.circle"]
+    /// Lauf 22 (Y2, Sicherheit): Reiter „Prüfen“ mit Zutatenliste im Sucher statt Schild mit Häkchen (das Häkchen las
+    /// sich als Freigabe). Gleiches Zeichen wie der Sucher (`AppRecipe.theme.scanSymbol`).
+    static let checkSymbol = "text.viewfinder"
+    /// Lauf 22 (Y2): Zeichen, die nicht als „Prüfen“-Zeichen stehen dürfen (wirken wie „freigegeben“).
+    static let approvalSymbols: [String] = ["checkmark", "shield"]
 }
 
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab shelf`).

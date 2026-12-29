@@ -464,3 +464,4 @@
 "spot.whole" = "Pokaż całe zdjęcie";
 "spot.crop" = "Pokaż tylko miejsce";
 "bon.severe.note" = "Przy ciężkiej alergii liczą się też ślady.";
+"shelf.row.date" = "Sprawdzono %@";

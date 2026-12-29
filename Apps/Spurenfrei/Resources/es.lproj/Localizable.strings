@@ -464,3 +464,4 @@
 "spot.whole" = "Ver foto completa";
 "spot.crop" = "Ver solo el lugar";
 "bon.severe.note" = "Con una alergia grave, las trazas también cuentan.";
+"shelf.row.date" = "Revisado el %@";

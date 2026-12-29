@@ -464,3 +464,4 @@
 "spot.whole" = "Ganzes Foto zeigen";
 "spot.crop" = "Nur die Stelle zeigen";
 "bon.severe.note" = "Bei schwerer Allergie zählen auch Spuren.";
+"shelf.row.date" = "Geprüft am %@";

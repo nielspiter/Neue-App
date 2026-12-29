@@ -135,7 +135,12 @@ enum ReceiptFont {
     /// Lauf 9 (Übernahme 2): „4 Treffer“ 15 pt halbfett über den Chips.
     static let summarySize: CGFloat = 15
     /// Lauf 9 (Verbesserung 5): „Gesucht: …“ 13 pt in Mono-Farbe.
-    static let searchedSize: CGFloat = 13
+    /// Lauf 22 (Y6): 14 pt (vorher 13) und Tinte statt Mono-Farbe – „… und 280 weitere“ stand klein und blass auf der
+    /// Schiefer-Tönung. Tinte #2B2420 auf #E6ECF2 12,8:1, Verweis Petrol 6,5:1 (dunkel Sand auf #262D35 9,2:1).
+    static let searchedSize: CGFloat = 14
+    /// Lauf 22 (Y6): Schrift der Suchwort-Beispiele und des Verweises (getestet: ≥ 4,5:1 auf der Tönung).
+    static let searchedColorUI: UIColor = PaletteValues.ink
+    static let searchedMoreColorUI: UIColor = AppRecipe.petrolUI
     /// Lauf 7 (D44): Begründung unter einer Abgleich-Zeile und Legende in SF Pro 14 pt (vorher SF Mono 12 pt grau,
     /// rund 3,3:1). Monoschrift nur noch für Kopf und Leitlinien („Kiwi ······ enthalten“).
     static let detailSize: CGFloat = 14
@@ -175,7 +180,8 @@ struct VerdictStyle {
         case .unclear:
             // Bei schwerer Allergie ist ein möglicher Treffer rot, nie bernstein (D6: Farbe darf nie beruhigen).
             color = verdict.tracesMatter && !verdict.hits.isEmpty ? Palette.redInk : Palette.amberInk
-            symbol = "questionmark.diamond.fill"
+            // Lauf 22 (Y1, Sicherheit): dasselbe Zeichen wie „möglich“ überall (gestrichelter Kreis), keine Raute.
+            symbol = FindingStatus.possible.symbol
             if verdict.hits.isEmpty && verdict.profileEmpty {
                 title = T("verdict.noProfile")
             } else {
@@ -396,7 +402,8 @@ struct VerdictHeader: View {
         case .nothingFound: return noHitSymbol
         case .contains: return "xmark.octagon.fill"
         case .traces: return verdict.tracesMatter ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
-        case .unclear: return "questionmark.diamond.fill"
+        // Lauf 22 (Y1, Sicherheit): Zeichen für „möglich/unklar“ wie in Liste und Zutatenliste (vorher rote Raute).
+        case .unclear: return FindingStatus.possible.symbol
         }
     }
 
@@ -776,13 +783,20 @@ extension FindingStatus {
     /// (wie das Zeichen „unklar“ im Bericht). Vorher Kreuz/Dreieck/Fragezeichen – Dreieck und „?“ waren mehrdeutig.
     /// Lauf 21 (W5): Spur = leerer gestrichelter Kreis („circle.dashed“) wie die gestrichelte Unterstreichung; der
     /// gefüllte Kern („circle.dashed.inset.filled“) wirkte klein wie eine Sonne oder ein Zahnrad.
+    /// Lauf 22 (Y1, Sicherheit): „möglich“ trägt dasselbe gestrichelte Zeichen wie „Spuren“ – wie im Bericht
+    /// („gestrichelt = Spur oder möglich“). Die rote Raute mit Fragezeichen stand in keiner Legende mehr; unterschieden
+    /// wird über das Wort direkt daneben („möglich: Erdnüsse“, „Spuren: Sesam“), Farbe nur nach Schwere.
     var symbol: String {
         switch self {
         case .contains: return "xmark.octagon.fill"
-        case .traces: return "circle.dashed"
-        case .possible: return "questionmark.diamond.fill"
+        case .traces, .possible: return FindingStatus.dashedSymbol
         }
     }
+
+    /// Lauf 22 (Y1): gestrichelter Kreis für Spur und möglich.
+    static let dashedSymbol = "circle.dashed"
+    /// Lauf 22 (Y1): Zeichen, die für „möglich“ nirgends mehr stehen.
+    static let retiredPossibleSymbols: [String] = ["questionmark.diamond.fill", "questionmark.diamond"]
 }
 
 /// Markierung eines Worts (Lauf 5, Wahl Punkt 3): Fläche (Ecke 3 pt) und darunter ein 2-pt-Unterstrich,

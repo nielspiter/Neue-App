@@ -195,8 +195,17 @@ struct CheckResultView: View {
                 .frame(height: CheckResultView.barLine)
                 .accessibilityHidden(true)
         }
-        .compositingGroup()
-        .shadow(color: Color.black.opacity(CheckResultView.barShadowOpacity), radius: 6, x: 0, y: -2)
+        // Lauf 22 (Y4): kurzer Verlauf (12 pt, kürzer als eine Textzeile) über der Linie statt des Schattens. Beim
+        // Öffnen stand dort die Begründung „Erdnüsse … Spur“ mit 4 pt Oberlänge hart abgeschnitten (Bild
+        // 3-ergebnis-mia, y 783–787). Der Verlauf nimmt nur diesen Rest weg; ganze Zeilen darüber bleiben voll lesbar.
+        .overlay(alignment: .top) {
+            LinearGradient(colors: [CheckResultView.barBackground.opacity(0), CheckResultView.barBackground],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: CheckResultView.fadeHeight)
+                .offset(y: -CheckResultView.fadeHeight)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 
     /// Lauf 19 (T7): „Schließen“ oben nur ohne Bericht (dort fehlt „Fertig“); immer rechts wie auf allen Blättern.
@@ -205,14 +214,19 @@ struct CheckResultView: View {
     static let closeOnTrailingSide = true
     /// Lauf 19 (T8): Linie und Schatten statt Verlauf über der Knopfleiste.
     static let barLine: CGFloat = 1
-    static let barShadowOpacity: Double = 0.06
+    /// Lauf 22 (Y4): kein Schatten mehr (der kurze Verlauf übernimmt den Übergang).
+    static let barShadowOpacity: Double = 0
 
     /// Grund der Kopf- und der Knopfleiste: derselbe wie die Seite (Lauf 9: Leinen, dunkel #1E1A17). Deckend, damit
     /// zwischen Beleg und Fertig-Knopf kein Text durchscheint (Mangel F3).
     static let barBackground: Color = Palette.linen
     /// Lauf 7 (D46): Höhe des Verlaufs über dem Knopf. Lauf 15 (O8): 32 statt 24.
     /// Lauf 19 (T8): 0 – kein Verlauf mehr (Zeilen darin waren halb verblasst), stattdessen `barLine`.
-    static let fadeHeight: CGFloat = 0
+    /// Lauf 22 (Y4): 12 – kürzer als eine Zeile Fließtext (≈ 20 pt), damit nie eine ganze Zeile halb verblasst; nur der
+    /// angeschnittene Rest einer Zeile direkt über der Leiste geht weich aus.
+    static let fadeHeight: CGFloat = 12
+    /// Lauf 22 (Y4): Zeilenhöhe der Begründung (Fließtext), gegen die der Verlauf gemessen wird (getestet).
+    static let bodyLineHeight: CGFloat = 20
     /// D24: Abstand unter dem letzten Inhalt (vorher 24). Lauf 15 (O8): 64 statt 40 – die letzte Zeile wurde vom
     /// Fertig-Knopf abgeschnitten; jetzt liegt sie auch am Ende über dem Verlauf frei.
     static let bottomPadding: CGFloat = 64

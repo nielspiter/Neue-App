@@ -464,3 +464,4 @@
 "spot.whole" = "Voir toute la photo";
 "spot.crop" = "Voir seulement l’endroit";
 "bon.severe.note" = "En cas d’allergie sévère, les traces comptent aussi.";
+"shelf.row.date" = "Vérifié le %@";

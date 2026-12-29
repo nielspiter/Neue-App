@@ -69,16 +69,21 @@ struct ShelfView: View {
     /// D21 (Lauf 4): Filter als Menü statt als eigene Zeile über der Liste.
     /// Lauf 12 (L14): statt drei Symbolen (Filter, Stern, Teilen) ein Menü mit Filter, Merkliste und Export.
     /// Lauf 12 (Y1): daneben die Kamera („Neu prüfen“) – die volle Liste hatte keinen Weg zur Kamera.
+    /// Lauf 22 (Y8): neben dem Titel nur noch „Neu prüfen“; das Filter-Menü steht als Symbol rechts neben der Suche
+    /// (vorher Titel und zwei Pillen in einer Zeile, Titel und Knöpfe stießen fast an).
     enum Tool: String, CaseIterable { case scan, menu }
-    static let toolOrder: [Tool] = [.scan, .menu]
+    static let toolOrder: [Tool] = [.scan]
+    /// Lauf 22 (Y8): Filter-Menü neben dem Suchfeld (getestet).
+    static let filterBesideSearch = true
     /// Was im Menü steht (getestet).
     enum MenuPart: String, CaseIterable { case filter, saved, export }
     static let menuParts: [MenuPart] = [.filter, .saved, .export]
+    /// Lauf 22 (Y8): Kantenlänge des Filter-Knopfs neben der Suche (Tippfläche ≥ 44 pt, so hoch wie das Suchfeld).
+    static let filterButtonSize: CGFloat = 44
 
     @ViewBuilder
     private var tools: some View {
-        HStack(spacing: 6) {
-            Button {
+        Button {
                 Haptics.tap()
                 onScan()
             } label: {
@@ -94,35 +99,34 @@ struct ShelfView: View {
             }
             .buttonStyle(.plain)
             .fixedSize()
-            Menu {
-                Picker(T("shelf.filter"), selection: $filter) {
-                    ForEach(ShelfFilter.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.inline)
-                Toggle(isOn: $savedOnly) {
-                    Label(T("shelf.filter.saved"), systemImage: "star")
-                }
-                ShareLink(item: exportText) {
-                    Label(T("shelf.export"), systemImage: "square.and.arrow.up")
-                }
-            } label: {
-                // Lauf 19 (T12): Symbol mit Wort „Filter“ (das Symbol allein sah wie ein Menü aus).
-                Label(T("shelf.filter"), systemImage: ShelfView.menuSymbol(filter: filter, savedOnly: savedOnly))
-                    .labelStyle(.titleAndIcon)
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accent)
-                    .lineLimit(1)
-                    .padding(.horizontal, 10)
-                    .frame(minHeight: 36)
-                    .overlay(Capsule().strokeBorder(theme.accent, lineWidth: 1))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                    .fixedSize()
+    }
+
+    /// Lauf 22 (Y8): Filter, Merkliste und Export als Symbol-Knopf neben der Suche (Papier wie das Suchfeld, gleich
+    /// hoch). Lauf 19 (T12) hatte das Wort „Filter“ dazugesetzt, weil das Symbol allein oben neben dem Titel wie ein
+    /// Menü wirkte; neben dem Suchfeld ist es der übliche Platz, VoiceOver sagt weiter „Filter“.
+    private var filterMenu: some View {
+        Menu {
+            Picker(T("shelf.filter"), selection: $filter) {
+                ForEach(ShelfFilter.allCases) { Text($0.title).tag($0) }
             }
-            .accessibilityLabel(T("shelf.filter"))
-            .accessibilityValue(savedOnly ? filter.title + ", " + T("shelf.filter.saved") : filter.title)
+            .pickerStyle(.inline)
+            Toggle(isOn: $savedOnly) {
+                Label(T("shelf.filter.saved"), systemImage: "star")
+            }
+            ShareLink(item: exportText) {
+                Label(T("shelf.export"), systemImage: "square.and.arrow.up")
+            }
+        } label: {
+            Image(systemName: ShelfView.menuSymbol(filter: filter, savedOnly: savedOnly))
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(theme.accent)
+                .frame(width: ShelfView.filterButtonSize, height: ShelfView.filterButtonSize)
+                .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .contentShape(Rectangle())
         }
         .tint(theme.accent)
+        .accessibilityLabel(T("shelf.filter"))
+        .accessibilityValue(savedOnly ? filter.title + ", " + T("shelf.filter.saved") : filter.title)
     }
 
     /// Lauf 12 (Y1): Zeichen des Kamera-Knopfs in der Kopfzeile.
@@ -175,6 +179,9 @@ struct ShelfView: View {
     /// eigene Zeile über der Liste (`ListGuaranteeNote`).
     static let showsStageLegend = false
 
+    /// Lauf 22 (Y7): Jede Zeile trägt dieselbe Zusatzzeile mit dem Datum der letzten Prüfung (`CheckRow.metaLine`).
+    static let rowsShowDate = true
+
     private var pageTitle: some View {
         HStack(alignment: .center, spacing: 8) {
             Text(T("tab.shelf"))
@@ -202,8 +209,12 @@ struct ShelfView: View {
                 pageTitle
                 // Lauf 7 (D33-Rest): Suche als eigenes Feld unter dem Titel. `.searchable` stellte das Feld in der
                 // Leiste über den eigenen großen Titel.
-                ShelfSearchField(text: $search)
-                    .padding(.bottom, ShelfView.chipSpacing)
+                // Lauf 22 (Y8): Filter-Symbol rechts neben der Suche.
+                HStack(spacing: 8) {
+                    ShelfSearchField(text: $search)
+                    filterMenu
+                }
+                .padding(.bottom, ShelfView.chipSpacing)
                 if people.count > 1 {
                     PersonPicker(people: people, activeID: $activeID)
                         .padding(.bottom, ShelfView.chipSpacing)
@@ -244,7 +255,8 @@ struct ShelfView: View {
                                  variantNote: ShelfGroup.variantNote(group, among: allGroups), showsBadge: true,
                                  due: dueIDs.contains(ObjectIdentifier(group.latest)),
                                  recheckedLater: ShelfGroup.recheckedLater(group, among: allGroups),
-                                 isSaved: group.checks.contains { $0.isFavorite(for: person.id) })
+                                 isSaved: group.checks.contains { $0.isFavorite(for: person.id) },
+                                 showsDate: ShelfView.rowsShowDate)
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
@@ -344,7 +356,8 @@ struct ShelfView: View {
     }
 
     /// Lauf 19 (T12): Das Filter-Menü trägt sichtbar das Wort „Filter“ (getestet).
-    static let filterShowsTitle = true
+    /// Lauf 22 (Y8): nur noch das Symbol, neben der Suche (VoiceOver-Name „Filter“ bleibt).
+    static let filterShowsTitle = false
 
     /// Löscht alle Prüfungen dieses Produkts (die Zeile steht für alle).
     private func delete(_ group: ShelfGroup) {
@@ -661,6 +674,8 @@ struct ShelfSearchField: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
+        // Lauf 22 (Y8): mindestens so hoch wie der Filter-Knopf daneben.
+        .frame(minHeight: ShelfView.filterButtonSize)
         // Lauf 7 (D52): Papier auf dem kühlgrauen Grund (das helle Grau #EEF1F4 hob sich kaum ab).
         .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }

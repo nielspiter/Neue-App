@@ -572,6 +572,21 @@ struct CheckRow: View {
     var recheckedLater: Date? = nil
     /// Lauf 18 (G8): Steht das Produkt auf der Merkliste der gewählten Person (Produktliste)?
     var isSaved = false
+    /// Lauf 22 (Y7): Zusatzzeile mit dem Datum der letzten Prüfung in jeder Zeile (Produktliste).
+    var showsDate = false
+
+    /// Lauf 22 (Y7): „Geprüft am 29. Dez. 2026“ bzw. „7× geprüft · zuletzt 29. Dez. 2026“.
+    static func metaLine(count: Int, latest: Date) -> String {
+        count > 1 ? countLine(count, latest: latest)
+            : T("shelf.row.date", latest.formatted(date: .abbreviated, time: .omitted))
+    }
+
+    /// Lauf 22 (Y7): VoiceOver liest bei fälligen Zeilen dazu „Geprüft vor über drei Monaten“ (der Kreispfeil ist
+    /// ausgeblendet).
+    static func metaAccessibility(count: Int, latest: Date, due: Bool) -> String {
+        let line = metaLine(count: count, latest: latest)
+        return due ? line + ", " + T("shelf.row.recheck") : line
+    }
 
     /// Lauf 18 (G8): Steht das Produkt auf der Merkliste („passt für mich“), hat aber mit dem aktuellen Profil einen
     /// Treffer, warnt die Zeile deutlich (der Stern allein wirkte wie „passt“).
@@ -664,7 +679,23 @@ struct CheckRow: View {
                         .foregroundStyle(Color.readableSecondary)
                         .lineLimit(1)
                 }
-                if timesChecked > 1 {
+                if showsDate {
+                    // Lauf 22 (Y7): jede Zeile der Produktliste mit derselben Zusatzzeile unter dem Namen („Geprüft am
+                    // 29. Dez. 2026“ bzw. „7× geprüft · zuletzt …“). Fällige Zeilen zeigen dasselbe Datum mit dem
+                    // Kreispfeil des Hinweisfelds davor (vorher eigene Zeile „Geprüft vor über drei Monaten“ ganz unten).
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        if isDue {
+                            Image(systemName: ShieldView.recheckSymbol)
+                                .font(.system(size: ShieldView.recheckSymbolSize, weight: .semibold))
+                                .accessibilityHidden(true)
+                        }
+                        Text(CheckRow.metaLine(count: timesChecked, latest: check.date))
+                            .font(theme.font(.caption))
+                            .lineLimit(1)
+                            .accessibilityLabel(CheckRow.metaAccessibility(count: timesChecked, latest: check.date, due: isDue))
+                    }
+                    .foregroundStyle(Color.readableSecondary)
+                } else if timesChecked > 1 {
                     Text(CheckRow.countLine(timesChecked, latest: check.date))
                         .font(theme.font(.caption))
                         .foregroundStyle(Color.readableSecondary)
@@ -703,7 +734,7 @@ struct CheckRow: View {
                     }
                     .foregroundStyle(Palette.hitLine)
                 }
-                if isDue {
+                if isDue && !showsDate {
                     HStack(spacing: 4) {
                         Image(systemName: ShieldView.recheckSymbol)
                             .font(.system(size: ShieldView.recheckSymbolSize, weight: .semibold))
@@ -893,7 +924,8 @@ struct CheckRow: View {
     }
 
     /// Lauf 20 (U2, Sicherheit): Stufen der Zeile in der Reihenfolge des Berichts – enthalten (Achteck, Rot), Spuren
-    /// (gestrichelter Kreis), möglich (Raute); Spur und möglich rot bei schwerer Allergie, sonst ocker (Farbe nur nach
+    /// (gestrichelter Kreis), möglich (Lauf 22, Y1: ebenfalls gestrichelter Kreis, das Wort „möglich“ steht direkt
+    /// daneben); Spur und möglich rot bei schwerer Allergie, sonst ocker (Farbe nur nach
     /// Schwere). Ohne Treffer eine Zeile: „Kein Treffer – keine Garantie“ (Info-Zeichen, Schiefer, nie grün) bzw. das
     /// Urteil „unklar“. Die Texte zusammen sind genau `HitList.text` (Trefferzahl Liste = Bericht).
     static func stageLines(_ verdict: Verdict, theme: Theme) -> [StageLine] {
@@ -967,7 +999,25 @@ enum HitList {
 
     /// „enthalten: Kiwi, Nüsse · Spuren: Erdnüsse, Sesam“; ohne Treffer leer.
     static func text(_ verdict: Verdict) -> String {
-        groups(verdict).map { T($0.key, names($0.hits)) }.joined(separator: " · ")
+        stages(verdict).map(\.text).joined(separator: " · ")
+    }
+
+    /// Lauf 22 (Y5): eine Stufe als eigene Zeile („enthalten: Nüsse“, „Spuren: Sesam“) mit dem Zeichen der Stufe und
+    /// der Farbe ihrer Schwere – wie in der Produktliste.
+    struct Stage: Equatable {
+        let status: FindingStatus
+        let symbol: String
+        let text: String
+        let color: Color
+    }
+
+    /// Lauf 22 (Y5): Stufen mit Treffern in der Reihenfolge des Berichts. Zusammen genau `text` (Trefferzahl gleich).
+    static func stages(_ verdict: Verdict) -> [Stage] {
+        groups(verdict).map { group in
+            let status = group.hits.first?.status ?? .possible
+            return Stage(status: status, symbol: status.symbol, text: T(group.key, names(group.hits)),
+                         color: status.ink(tracesMatter: verdict.tracesMatter))
+        }
     }
 
     /// Zahl der Treffer, die der Text nennt (ausgeschriebene Namen plus „+n“). Gleich `verdict.hits.count` (getestet).
