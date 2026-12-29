@@ -4792,7 +4792,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(mildRows.first?.color, Palette.amberInk)
         XCTAssertEqual(mildRows.first?.detail, T("bon.reason.trace"))
 
-        // Zutat = Allergen („Sesam (12 %)“): Zeile bleibt, kurze Begründung „Steht als Zutat in der Liste“.
+        // Zutat = Allergen („Sesam (12 %)“): Zeile bleibt, kurze Begründung `bon.reason.listed` (Lauf 25, AE5:
+        // Wortlaut „gefunden in der Zutatenliste“ wie „gefunden als …“).
         let plain = label("de", [Ingredient(text: "Sesam (12 %)", translation: "")])
         let sesameProfile = AllergyProfile(allergens: [.sesame])
         let plainVerdict = AllergenCheck.verdict(for: plain, profile: sesameProfile)
@@ -6413,15 +6414,15 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [], visibleBottom: 786, fade: 24), 0)
         // Eine Zeile, die in den Verlauf reicht, gilt als nicht sichtbar.
         XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [770], visibleBottom: 786, fade: 24), 1)
-        XCTAssertEqual(ReasonEdgeHint.text(1), T("bon.reasons.more.one"))
-        XCTAssertTrue(ReasonEdgeHint.text(3).contains("3"))
+        // Lauf 25 (AE2): der Hinweis nennt keine Zahl mehr (halb sichtbare Zeilen zählen mit, die Zahl wirkte falsch);
+        // ein Text für jede Anzahl, mit Pfeil.
+        XCTAssertEqual(ReasonEdgeHint.text, T("bon.reasons.more"))
+        XCTAssertFalse(ReasonEdgeHint.text.contains("3"))
         XCTAssertNotEqual(CheckReport.reasonsID, CheckReport.ingredientsID)
         for language in SpurenfreiTests.lauf10Languages {
             let table = try lauf10Table(language)
-            for key in ["bon.reasons.more.one", "bon.reasons.more.many"] {
-                XCTAssertTrue((table[key] ?? "").contains("↓"), "\(language): \(key)")
-            }
-            XCTAssertTrue((table["bon.reasons.more.many"] ?? "").contains("%d"), language)
+            XCTAssertTrue((table["bon.reasons.more"] ?? "").contains("↓"), "\(language): bon.reasons.more")
+            XCTAssertFalse((table["bon.reasons.more"] ?? "").contains("%d"), language)
             XCTAssertFalse((table["bon.reasons.more.hint"] ?? "").isEmpty, language)
         }
     }
@@ -6479,5 +6480,137 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(AllergyCardScreen.edgeFade, CheckResultView.fadeHeight)
         XCTAssertLessThanOrEqual(810 - AllergyCardScreen.edgeFade, 803, "Zeile beginnt im Verlauf")
         XCTAssertGreaterThanOrEqual(AllergyCardScreen.endGapAboveFade, 20)
+    }
+
+    // MARK: Lauf 25 (Design)
+
+    /// Lauf 25, AE1 (Sicherheit): der Hinweis auf weitere Begründungen steht in der Leiste unter dem Inhalt (eigener
+    /// Knopf `ReasonMoreButton`), nicht mehr schwebend über dem Text. Der Modifier meldet nur „es gibt mehr“.
+    @MainActor
+    func testLauf25AE1HintLivesInBar() {
+        let fade = CheckResultView.fadeHeight
+        let edge: CGFloat = 786
+        // Gleiche Regel wie `hiddenCount`: mehr, sobald eine Unterkante unter der lesbaren Kante (edge − fade) liegt.
+        let cases: [[CGFloat]] = [[edge - fade - 1], [edge - fade + 1], [], [edge + 30, edge - 200]]
+        for bottoms in cases {
+            XCTAssertEqual(ReasonEdgeHint.hasMore(bottoms: bottoms, visibleBottom: edge, fade: fade),
+                           ReasonEdgeHint.hiddenCount(bottoms: bottoms, visibleBottom: edge, fade: fade) > 0, "\(bottoms)")
+        }
+        XCTAssertFalse(ReasonEdgeHint.hasMore(bottoms: [edge - fade - 1], visibleBottom: edge, fade: fade))
+        XCTAssertTrue(ReasonEdgeHint.hasMore(bottoms: [edge - fade + 1], visibleBottom: edge, fade: fade))
+        // Knopf in der Leiste: gut antippbar, aber flacher als der Fertig-Knopf darunter.
+        XCTAssertGreaterThanOrEqual(ReasonEdgeHint.buttonHeight, 28)
+        XCTAssertLessThan(ReasonEdgeHint.buttonHeight, 44)
+    }
+
+    /// Lauf 25, AE2 (Sicherheit): keine Zahl im Hinweis. Bild 3-ergebnis-mia: eine Begründung halb sichtbar (Unterkante
+    /// unter der lesbaren Kante), eine ganz darunter – der Hinweis steht, sagt aber nicht „2 weitere“.
+    @MainActor
+    func testLauf25AE2NeutralHintWithoutNumber() throws {
+        let fade = CheckResultView.fadeHeight
+        let edge: CGFloat = 786
+        let halfVisible = edge - fade / 2
+        let hidden = edge + 30
+        XCTAssertTrue(ReasonEdgeHint.hasMore(bottoms: [halfVisible, hidden], visibleBottom: edge, fade: fade))
+        XCTAssertEqual(ReasonEdgeHint.text, T("bon.reasons.more"))
+        XCTAssertFalse(ReasonEdgeHint.text.contains { $0.isNumber }, ReasonEdgeHint.text)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            let text = try XCTUnwrap(table["bon.reasons.more"], language)
+            XCTAssertTrue(text.contains("↓"), language)
+            XCTAssertFalse(text.contains { $0.isNumber }, "\(language): \(text)")
+            XCTAssertFalse(text.contains("%"), language)
+            // Die alten Texte mit Zahl sind entfernt.
+            XCTAssertNil(table["bon.reasons.more.one"], language)
+            XCTAssertNil(table["bon.reasons.more.many"], language)
+        }
+    }
+
+    /// Lauf 25, AE3: Produktname im Belegkopf nie gekürzt; eine Uhrzeit je Prüfung (Bericht vor dem Sichern =
+    /// gespeicherte Prüfung); Bildschirmfotos fest 9:41, Beispielprüfungen davor.
+    @MainActor
+    func testLauf25AE3FullNameAndOneTime() throws {
+        XCTAssertNil(CheckReport.headTitleLineLimit)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        let opened = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 10, minute: 39, second: 12)))
+        XCTAssertEqual(CheckResultView.checkTime(openedAt: opened, screenshots: false, calendar: calendar), opened)
+        let shot = CheckResultView.checkTime(openedAt: opened, screenshots: true, calendar: calendar)
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: shot)
+        XCTAssertEqual(parts.hour, CheckResultView.screenshotHour)
+        XCTAssertEqual(parts.minute, CheckResultView.screenshotMinute)
+        XCTAssertTrue(calendar.isDate(shot, inSameDayAs: opened))
+        // Beispielprüfungen liegen vor der Prüfung im Bericht (Reihenfolge für `ShelfInsights.previous`).
+        XCTAssertLessThan(CheckResultView.seedTime(now: opened, calendar: calendar), shot)
+        XCTAssertTrue(calendar.isDate(CheckResultView.seedTime(now: opened, calendar: calendar), inSameDayAs: opened))
+        // Gespeichert wird genau die Zeit, die der Bericht schon zeigt.
+        let me = Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.nuts]))
+        let saved = try XCTUnwrap(CheckResultView.checkToSave(existing: nil, analysis: try demo(), photo: nil,
+                                                              readFor: me, date: shot))
+        XCTAssertEqual(saved.date, shot)
+        XCTAssertEqual(CheckReport.headTime(saved.date), CheckReport.headTime(shot))
+    }
+
+    /// Lauf 25, AE4: Titel des Blatts „Stelle im Foto“ links bündig mit dem Inhalt.
+    @MainActor
+    func testLauf25AE4SpotTitleLeading() {
+        XCTAssertEqual(PhotoSpotView.titleAlignment, HorizontalAlignment.leading)
+    }
+
+    /// Lauf 25, AE5: ein Wort für Spuren (wie im Abzeichen, `bon.traces`) in Status, Listen und Querverweis; eine
+    /// Formel für Begründungen (alle beginnen mit dem ersten Wort von „gefunden als …“), auch für eigene Einträge.
+    @MainActor
+    func testLauf25AE5OneWordOneFormula() throws {
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            let trace = try XCTUnwrap(table["bon.traces"], language).lowercased()
+            XCTAssertEqual(table["status.traces"]?.lowercased(), trace, language)
+            XCTAssertTrue((table["summary.traces"] ?? "").lowercased().hasPrefix(trace), language)
+            XCTAssertTrue((table["cross.status.traces"] ?? "").lowercased().contains(trace), language)
+            let lead = try XCTUnwrap(table["bon.found"]?.split(separator: " ").first.map(String.init), language)
+            for key in ["bon.found.possible", "bon.found.part", "bon.reason.trace", "bon.reason.listed"] {
+                XCTAssertTrue((table[key] ?? "").hasPrefix(lead), "\(language): \(key)")
+            }
+        }
+        let german = try lauf10Table("de")
+        for key in ["status.traces", "summary.traces", "cross.status.traces"] {
+            XCTAssertFalse((german[key] ?? "").contains("Spuren"), key)
+        }
+        // Eigene Einträge: Anzeige „gefunden als …“, die Begründung des Abgleichs bleibt unverändert.
+        let ingredient = "Fruchtmischung (Erdbeere, Kiwi, Himbeere)"
+        let custom = Hit(key: "custom:kiwi", title: "Kiwi", status: .contains, reason: T("reason.custom", ingredient),
+                         allergen: nil, fromText: true, source: ingredient, term: "Kiwi")
+        XCTAssertEqual(CheckReport.detail(for: custom), T("bon.found", AllergenCheck.shownName(ingredient)))
+        let part = "Bierhefeextrakt"
+        let unsure = Hit(key: "custom:hefe", title: "Hefe", status: .possible, reason: T("reason.custom.possible", part),
+                         allergen: nil, fromText: true, source: part, term: "Hefe")
+        XCTAssertEqual(CheckReport.detail(for: unsure), T("bon.found.part", part))
+        // Fremde Begründung (nicht die Standard-Begründung) bleibt ganz stehen.
+        let other = Hit(key: "custom:x", title: "X", status: .contains, reason: "–", allergen: nil, fromText: true,
+                        source: ingredient, term: "X")
+        XCTAssertEqual(CheckReport.detail(for: other), "–")
+    }
+
+    /// Lauf 25, AE10: keine Trennlinien zwischen den Schritten des Schutzplans (berührten die Zahlenkreise).
+    @MainActor
+    func testLauf25AE10NoStepDividers() {
+        XCTAssertFalse(ShieldPlanView.showsStepDividers)
+        XCTAssertEqual(ShieldPlanView.steps.count, ShieldPlanView.stepSymbols.count)
+    }
+
+    /// Lauf 25, AE11: Allergie-Karte bleibt im Dunkelmodus bewusst hell (zum Vorzeigen); VoiceOver sagt es, hell sagt
+    /// es nichts zusätzlich.
+    @MainActor
+    func testLauf25AE11CardLightOnPurpose() throws {
+        XCTAssertTrue(AllergyCardScreen.PreviewStyle.staysLightInDark)
+        let hex = AllergyCardScreen.PreviewStyle.backgroundDarkHex
+        for shift in [UInt32(16), 8, 0] {
+            XCTAssertGreaterThanOrEqual((hex >> shift) & 0xFF, 0xC0, "Papier im Dunkeln bleibt hell")
+        }
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.accessibilityHint(dark: true), T("card.preview.light.hint"))
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.accessibilityHint(dark: false), "")
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["card.preview.light.hint"] ?? "").isEmpty, language)
+        }
     }
 }

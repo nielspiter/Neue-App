@@ -211,8 +211,8 @@
 "verdict.none.headline.for" = "Sin coincidencias para %@ – sin garantía";
 "verdict.none.hint" = "Con una alergia grave, lee siempre tú mismo la etiqueta. Las recetas cambian.";
 "shelf.row.none" = "Sin coincidencias – sin garantía";
-"bon.reason.trace" = "Mencionado en el aviso de trazas del fabricante";
-"bon.reason.listed" = "Figura como ingrediente en la lista";
+"bon.reason.trace" = "encontrado en el aviso de trazas del fabricante";
+"bon.reason.listed" = "encontrado en la lista de ingredientes";
 "bon.reason.possible" = "Puede contenerlo – revisa tú mismo la etiqueta";
 "bon.legend.color" = "Color:";
 "plan.watch.nuts" = "Frutos de cáscara, es decir: %@";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingredientes leídos";
 "bon.list.head" = "Ingredientes";
 "bon.list.searched" = "Ingredientes · Buscado: %@";
-"bon.reasons.more.one" = "1 motivo más ↓";
-"bon.reasons.more.many" = "%d motivos más ↓";
+"bon.reasons.more" = "Más motivos ↓";
+"bon.found.part" = "encontrado como “%@” – solo dentro de una palabra";
+"card.preview.light.hint" = "Se mantiene clara en modo oscuro para mostrarla bien.";
 "bon.reasons.more.hint" = "Salta a los motivos.";
 "bon.legend.avoid" = "evitar";
 "bon.legend.caution" = "precaución";

@@ -211,8 +211,8 @@
 "verdict.none.headline.for" = "Nenhuma correspondência para %@ – sem garantia";
 "verdict.none.hint" = "Com uma alergia grave, lê sempre o rótulo tu mesmo. As receitas mudam.";
 "shelf.row.none" = "Nenhuma correspondência – sem garantia";
-"bon.reason.trace" = "Referido no aviso de vestígios do fabricante";
-"bon.reason.listed" = "Consta como ingrediente na lista";
+"bon.reason.trace" = "encontrado no aviso de vestígios do fabricante";
+"bon.reason.listed" = "encontrado na lista de ingredientes";
 "bon.reason.possible" = "Pode conter – verifica tu mesmo o rótulo";
 "bon.legend.color" = "Cor:";
 "plan.watch.nuts" = "Frutos de casca rija, ou seja: %@";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingredientes lidos";
 "bon.list.head" = "Ingredientes";
 "bon.list.searched" = "Ingredientes · Procurado: %@";
-"bon.reasons.more.one" = "Mais 1 motivo ↓";
-"bon.reasons.more.many" = "Mais %d motivos ↓";
+"bon.reasons.more" = "Mais motivos ↓";
+"bon.found.part" = "encontrado como “%@” – só dentro de uma palavra";
+"card.preview.light.hint" = "Fica clara no modo escuro para mostrar bem o cartão.";
 "bon.reasons.more.hint" = "Salta para os motivos.";
 "bon.legend.avoid" = "evitar";
 "bon.legend.caution" = "cuidado";

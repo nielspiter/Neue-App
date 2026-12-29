@@ -40,7 +40,7 @@ struct CheckReport: View {
     private var verdict: Verdict { AllergenCheck.verdict(for: analysis, profile: profile) }
 
     static let ingredientsID = "ingredients"
-    /// Lauf 24 (AB2): Ziel des Hinweises „n weitere Begründungen ↓“ und Name des sichtbaren Bereichs (ScrollView).
+    /// Lauf 24 (AB2): Ziel des Hinweises „Weitere Begründungen ↓“ und Name des sichtbaren Bereichs (ScrollView).
     static let reasonsID = "reasons"
     static let scrollSpace = "reportScroll"
     /// D18 (Lauf 4): gedrängter Prüfbericht. Zeilenabstand im Fließtext 2 pt, Wörter oben/unten 1 pt
@@ -218,7 +218,8 @@ struct CheckReport: View {
                         ReceiptLine(label: row.label, value: row.value, valueColor: row.color, detail: row.detail,
                                     nameWeight: ReceiptLine.nameWeight(for: status, tracesMatter: verdict.tracesMatter))
                             // Lauf 24 (AB2, Sicherheit): Unterkante jeder Begründung melden – liegt sie unter der
-                            // sichtbaren Kante, zeigt der Bericht dort „n weitere Begründungen ↓“ (`ReasonEdgeHint`).
+                            // sichtbaren Kante, zeigt die Leiste darunter „Weitere Begründungen ↓“ (`ReasonEdgeHint`,
+                            // Lauf 25: in der Leiste statt über dem Inhalt, ohne Zahl).
                             .background(
                                 GeometryReader { geo in
                                     Color.clear.preference(
@@ -652,8 +653,10 @@ struct CheckReport: View {
     /// Prüfzeit (heute nur Uhrzeit, sonst Datum und Uhrzeit). Ohne Produktnamen "Spurenfrei · Prüfbeleg".
     private var receiptHead: some View {
         HStack(alignment: .firstTextBaseline) {
+            // Lauf 25 (AE3): der Produktname wird nie gekürzt („Knusper-Müsli Bee…“), er bricht in eine zweite Zeile um.
             Text(CheckReport.headTitle(productName: productName, brand: brand))
-                .lineLimit(1)
+                .lineLimit(CheckReport.headTitleLineLimit)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Text(CheckReport.headTime(date ?? Date()))
                 .lineLimit(1)
@@ -664,6 +667,9 @@ struct CheckReport: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(CheckReport.headLine(date: date ?? Date(), personName: personName))
     }
+
+    /// Lauf 25 (AE3): keine Zeilengrenze für Marke und Produktname im Belegkopf (nil = so viele Zeilen wie nötig).
+    static let headTitleLineLimit: Int? = nil
 
     static func headTitle(productName: String, brand: String) -> String {
         let parts = [brand, productName].filter { !$0.isEmpty }
@@ -883,6 +889,7 @@ struct CheckReport: View {
     }
 
     /// Lauf 16 (Q1): kurze Begründung, wo `detail(for:)` keine gibt (Spur, Zutat = Allergen).
+    /// Lauf 25 (AE5): Wortlaut wie „gefunden als …“ („gefunden im Spurenhinweis …“, „gefunden in der Zutatenliste“).
     static func fallbackDetail(for hit: Hit) -> String {
         switch hit.status {
         case .traces: return T("bon.reason.trace")
@@ -938,10 +945,22 @@ struct CheckReport: View {
     /// da“; nil, wenn die Begründung keine der beiden Standard-Begründungen ist.
     /// Lauf 21 (W1): Wortlaut „gefunden als „Haselnüsse““ – verbindet den Namen links („Nüsse“) mit dem markierten
     /// Wort in der Zutatenliste, einmal je Treffer.
+    /// Lauf 25 (AE5): auch eigene Einträge (Kiwi) mit derselben Formel – vorher „Steht in der Zutat: …“ neben
+    /// „gefunden als …“. Nur die Anzeige ändert sich; die Begründung des Abgleichs (`hit.reason`) bleibt.
     static func foundDetail(for hit: Hit) -> String? {
-        guard hit.fromText, let allergen = hit.allergen, !hit.source.isEmpty else { return nil }
+        guard hit.fromText, !hit.source.isEmpty else { return nil }
         let found = AllergenCheck.shownName(hit.source)
         guard !found.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        guard let allergen = hit.allergen else {
+            switch hit.status {
+            case .contains:
+                return hit.reason == T("reason.custom", found) ? T("bon.found", found) : nil
+            case .possible:
+                return hit.reason == T("reason.custom.possible", found) ? T("bon.found.part", found) : nil
+            case .traces:
+                return nil
+            }
+        }
         switch hit.status {
         case .contains:
             return hit.reason == T("reason.contains", found, allergen.title) ? T("bon.found", found) : nil
@@ -1342,8 +1361,16 @@ struct ReasonBottomsKey: PreferenceKey {
 /// „2 weitere Begründungen ↓“; Tippen scrollt zu den Begründungen. Gemessen (Bilder Lauf 23, 1 pt ≈ 1 px): bei Mia
 /// endet die zweite Begründung bei y ≈ 815, die Kante (Verlauf über „Fertig“) liegt bei y ≈ 762 – ein kompakterer
 /// Kopf bringt höchstens ≈ 10 pt (bei „Ich“ fehlen ≈ 190 pt), darum der Hinweis statt weiterer Verdichtung.
+/// Lauf 25 (AE1, Sicherheit): der Hinweis schwebt nicht mehr über dem Inhalt (er lag auf „Kann Spuren von Erdnüssen“
+/// und verdeckte genau das Spur-Wort, Bild 3-ergebnis y ≈ 732). Dieser Modifier misst nur noch und meldet über
+/// `hasMore`, ob eine Begründung nicht ganz lesbar ist; den Knopf zeigt die Leiste selbst (`ReasonMoreButton`: in
+/// der Fertig-Leiste über dem Knopf, im Verlauf als eigene Leiste unten) – außerhalb des Inhalts.
+/// Lauf 25 (AE2, Sicherheit): ohne Zahl. „2 weitere Begründungen“ stand da, obwohl eine davon schon halb sichtbar war
+/// (Bild 3-ergebnis-mia y ≈ 746); wo die Grenze liegt, ist bei halb sichtbaren Zeilen unsicher. Jetzt neutral
+/// „Weitere Begründungen ↓“, solange mindestens eine Begründung nicht ganz lesbar ist.
 struct ReasonEdgeHint: ViewModifier {
-    let proxy: ScrollViewProxy
+    /// Lauf 25 (AE1): gemeldet an die Leiste, die den Knopf zeigt.
+    @Binding var hasMore: Bool
     /// Unten nicht ganz lesbarer Streifen (Verlauf über der Knopfleiste).
     var fade: CGFloat = 0
 
@@ -1351,7 +1378,8 @@ struct ReasonEdgeHint: ViewModifier {
     @State private var visibleBottom: CGFloat = .greatestFiniteMagnitude
 
     func body(content: Content) -> some View {
-        content
+        let more = ReasonEdgeHint.hasMore(bottoms: Array(bottoms.values), visibleBottom: visibleBottom, fade: fade)
+        return content
             .coordinateSpace(name: CheckReport.scrollSpace)
             .onPreferenceChange(ReasonBottomsKey.self) { value in bottoms = value }
             .background(
@@ -1362,41 +1390,45 @@ struct ReasonEdgeHint: ViewModifier {
                         .onChange(of: bottom) { _, new in visibleBottom = new }
                 }
             )
-            .overlay(alignment: .bottom) {
-                let hidden = ReasonEdgeHint.hiddenCount(bottoms: Array(bottoms.values), visibleBottom: visibleBottom,
-                                                        fade: fade)
-                if hidden > 0 {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(CheckReport.reasonsID, anchor: .center) }
-                    } label: {
-                        Text(ReasonEdgeHint.text(hidden))
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Capsule().fill(Palette.paper))
-                            .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                    // Über dem Verlauf, damit der Hinweis selbst nie verblasst.
-                    .padding(.bottom, fade + ReasonEdgeHint.bottomGap)
-                    .accessibilityHint(T("bon.reasons.more.hint"))
-                }
-            }
+            .onChange(of: more, initial: true) { _, new in hasMore = new }
     }
 
-    /// Abstand des Hinweises über der Kante (über dem Verlauf).
-    static let bottomGap: CGFloat = 6
-
     /// Zahl der Begründungen, deren Unterkante unter der lesbaren Kante liegt (sichtbare Unterkante minus Verlauf).
+    /// Halb sichtbare Zeilen zählen mit (nicht ganz lesbar); darum zeigt der Hinweis seit Lauf 25 keine Zahl.
     static func hiddenCount(bottoms: [CGFloat], visibleBottom: CGFloat, fade: CGFloat) -> Int {
         let limit = visibleBottom - fade
         return bottoms.filter { $0 > limit }.count
     }
 
-    /// „1 weitere Begründung ↓“ / „3 weitere Begründungen ↓“.
-    static func text(_ count: Int) -> String {
-        count == 1 ? T("bon.reasons.more.one") : T("bon.reasons.more.many", count)
+    /// Lauf 25 (AE2): Ist mindestens eine Begründung nicht ganz lesbar? Dann steht der Hinweis da.
+    static func hasMore(bottoms: [CGFloat], visibleBottom: CGFloat, fade: CGFloat) -> Bool {
+        hiddenCount(bottoms: bottoms, visibleBottom: visibleBottom, fade: fade) > 0
+    }
+
+    /// Lauf 25 (AE2): „Weitere Begründungen ↓“ – ohne Zahl (vorher „1 weitere Begründung ↓“ / „n weitere …“).
+    static var text: String { T("bon.reasons.more") }
+
+    /// Lauf 25 (AE1): Mindesthöhe des Knopfs in der Leiste.
+    static let buttonHeight: CGFloat = 32
+}
+
+/// Lauf 25 (AE1, Sicherheit): Knopf „Weitere Begründungen ↓“ in der Leiste unter dem Inhalt (nie über dem Text);
+/// Tippen scrollt zu den Begründungen.
+struct ReasonMoreButton: View {
+    let proxy: ScrollViewProxy
+
+    var body: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(CheckReport.reasonsID, anchor: .center) }
+        } label: {
+            Text(ReasonEdgeHint.text)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: ReasonEdgeHint.buttonHeight)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("bon.reasons.more.hint"))
     }
 }
 

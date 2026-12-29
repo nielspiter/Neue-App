@@ -41,7 +41,9 @@ struct ShieldPlanView: View {
     private var stepRows: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(ShieldPlanView.steps.enumerated()), id: \.offset) { index, step in
-                if index > 0 { Divider().padding(.leading, ShieldPlanView.numberSize + 14) }
+                // Lauf 25 (AE10): keine Trennlinien mehr zwischen den Schritten. Sie begannen bei x ≈ 70 direkt über
+                // den Zahlenkreisen (Bild 1-schutzplan y ≈ 615 und 690) und berührten sie; die nummerierten Kreise
+                // trennen die Schritte schon (`showsStepDividers`).
                 HStack(alignment: .top, spacing: 14) {
                     Text(ShieldPlanView.stepNumber(index))
                         .font(.system(size: 15, weight: .bold))
@@ -75,6 +77,8 @@ struct ShieldPlanView: View {
     /// Lauf 12 (L15): Nummer im Kreis.
     static func stepNumber(_ index: Int) -> String { String(index + 1) }
     static let numberSize: CGFloat = 28
+    /// Lauf 25 (AE10): Trennlinien zwischen den Schritten entfernt (berührten die Zahlenkreise).
+    static let showsStepDividers = false
     /// Lauf 12 (L15): Unterzeile höchstens drei Zeilen.
     static let detailLines = 3
 

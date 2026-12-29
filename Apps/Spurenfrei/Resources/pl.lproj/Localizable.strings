@@ -211,8 +211,8 @@
 "verdict.none.headline.for" = "Brak trafień dla %@ – bez gwarancji";
 "verdict.none.hint" = "Przy ciężkiej alergii zawsze czytaj etykietę samodzielnie. Receptury się zmieniają.";
 "shelf.row.none" = "Brak trafień – bez gwarancji";
-"bon.reason.trace" = "Wymienione w ostrzeżeniu producenta o śladach";
-"bon.reason.listed" = "Występuje jako składnik na liście";
+"bon.reason.trace" = "znaleziono w ostrzeżeniu producenta o śladach";
+"bon.reason.listed" = "znaleziono na liście składników";
 "bon.reason.possible" = "Może zawierać – sprawdź etykietę samodzielnie";
 "bon.legend.color" = "Kolor:";
 "plan.watch.nuts" = "Orzechy, czyli: %@";
@@ -408,8 +408,9 @@
 "bon.read.done" = "Odczytane składniki: %d";
 "bon.list.head" = "Składniki";
 "bon.list.searched" = "Składniki · Szukano: %@";
-"bon.reasons.more.one" = "Jeszcze 1 uzasadnienie ↓";
-"bon.reasons.more.many" = "Więcej uzasadnień: %d ↓";
+"bon.reasons.more" = "Więcej uzasadnień ↓";
+"bon.found.part" = "znaleziono jako „%@” – tylko jako część słowa";
+"card.preview.light.hint" = "Pozostaje jasna w trybie ciemnym, aby łatwo ją pokazać.";
 "bon.reasons.more.hint" = "Przechodzi do uzasadnień.";
 "bon.legend.avoid" = "unikać";
 "bon.legend.caution" = "ostrożnie";

@@ -166,6 +166,13 @@ struct AllergyCardScreen: View {
         static let shadowY: CGFloat = 8
 
         static func paper(dark: Bool) -> Color { dark ? backgroundDark : background }
+
+        /// Lauf 25 (AE11): Entscheidung – die Karte bleibt im Dunkelmodus hell (zum Vorzeigen besser lesbar als dunkel
+        /// gedämpft); nur der Rand wird dunkler. Kein sichtbarer Zusatztext, der Hinweis nur für VoiceOver.
+        static let staysLightInDark = true
+        static func accessibilityHint(dark: Bool) -> String {
+            dark && staysLightInDark ? T("card.preview.light.hint") : ""
+        }
     }
 
     /// Lauf 7 (D50): derselbe Begriff wie auf der Vollbild-Karte, in der Sprache der App ("Nüsse", nicht einmal
@@ -370,6 +377,10 @@ struct AllergyCardScreen: View {
         .padding(.vertical, 6)
         .environment(\.colorScheme, .light)
         .accessibilityElement(children: .combine)
+        // Lauf 25 (AE11): im Dunkelmodus bleibt die Karte bewusst hell – dunkle Schrift auf hellem Papier liest das
+        // Gegenüber im Restaurant am besten, und sie gleicht der Vollbild-Karte, die man zeigt. Sichtbar ist die Absicht
+        // am dunklen Rand (`borderDark`); VoiceOver sagt es dazu.
+        .accessibilityHint(Text(verbatim: PreviewStyle.accessibilityHint(dark: colorScheme == .dark)))
     }
 
     private func show() {

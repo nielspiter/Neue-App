@@ -1163,3 +1163,26 @@ Grundlage: Design-Nachprüfung Lauf 23 (AB1–AB16; AB8–AB14 Kern, nicht bearb
 - `ReasonEdgeHint` (ViewModifier mit `ScrollViewProxy`, `GeometryReader` mit `let` im Builder, `onPreferenceChange` mit Dictionary).
 - `ToolbarItem(placement: .principal)` in `if let` im Toolbar-Builder (`PhotoSpotView`).
 - Lage des Hinweises/der Verläufe am Gerät ungeprüft (Annahme: Overlay achtet den unteren Sicherheitsbereich der Knopf-/Menüleiste).
+
+## Prüfrunde 29.12., Lauf 25 Design
+Grundlage: Design-Nachprüfung Lauf 24 (AE1–AE15; AE6 Legende bewusst nicht, AE7–AE9/AE12–AE15 Kern, nicht bearbeitet).
+Leitlinie vereinfachen. Erkennung unverändert.
+- **AE1 (Sicherheit):** Hinweis schwebt nicht mehr über dem Inhalt (lag auf „Kann Spuren von Erdnüssen“). `ReasonEdgeHint`
+  misst nur noch (`hasMore`), `ReasonMoreButton` steht in der Fertig-Leiste über dem Knopf bzw. in der gespeicherten
+  Prüfung als eigene Leiste (`safeAreaInset`) unten. Entfernt: Kapsel-Overlay, `ReasonEdgeHint.bottomGap`.
+- **AE2 (Sicherheit):** ohne Zahl: „Weitere Begründungen ↓“ (`bon.reasons.more`), solange eine Begründung nicht ganz lesbar
+  ist. Entfernt: `bon.reasons.more.one`, `bon.reasons.more.many`.
+- **AE3:** Belegkopf ohne Zeilengrenze (`headTitleLineLimit = nil`). Eine Uhrzeit je Prüfung: `CheckResultView.checkTime`
+  vor und nach dem Sichern, gespeichert über `checkToSave(…, date:)`; Bildschirmfotos fest 9:41, Beispielprüfungen 9:40 (`seedTime`).
+- **AE4:** Titel „Stelle im Foto“ immer als linksbündiges `principal`-Element (`titleAlignment = .leading`).
+- **AE5:** „Spur“ (de) / „trace“ (en) in `status.traces`, `summary.traces`, `cross.status.traces`; Begründungen alle
+  „gefunden …“: `bon.reason.trace`, `bon.reason.listed` umformuliert, eigene Einträge `bon.found` / neu `bon.found.part`
+  statt „Steht in der Zutat: …“ (nur Anzeige; `hit.reason` unverändert).
+- **AE10:** Trennlinien zwischen den Schutzplan-Schritten entfernt (`showsStepDividers = false`).
+- **AE11:** Karte bleibt im Dunkelmodus hell (zum Vorzeigen besser lesbar), dunkler Rand bleibt; VoiceOver-Hinweis
+  `card.preview.light.hint` nur im Dunkelmodus.
+- **Tests:** neu 7 `testLauf25…`; gewollt geändert (Kommentar „Lauf 25“): `testLauf24AB2HiddenReasonsHint`, Kommentar Lauf 16 Q1.
+
+### Kompilier-Risiken (Lauf 25, nur in der CI prüfbar)
+- `onChange(of:initial:)` im ViewModifier; `safeAreaInset` innerhalb `ScrollViewReader` (Fertig-Leiste braucht den Proxy).
+- `principal` mit `frame(maxWidth: .infinity, alignment: .leading)` – Lage am Gerät ungeprüft.

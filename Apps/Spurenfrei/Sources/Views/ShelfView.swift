@@ -537,6 +537,8 @@ struct CheckDetailView: View {
 
     @State private var confirmDelete = false
     @State private var correcting = false
+    /// Lauf 25 (AE1): Begründungen liegen unter der Kante (gemeldet von `ReasonEdgeHint`).
+    @State private var moreReasons = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -591,8 +593,23 @@ struct CheckDetailView: View {
                 .padding(.bottom, 24)
             }
         }
-        // Lauf 24 (AB2, Sicherheit): wie nach dem Foto „n weitere Begründungen ↓“ an der Kante über der Menüleiste.
-        .modifier(ReasonEdgeHint(proxy: proxy))
+        // Lauf 24 (AB2, Sicherheit): wie nach dem Foto der Hinweis auf weitere Begründungen über der Menüleiste.
+        // Lauf 25 (AE1): als eigene Leiste unter dem Inhalt (nie über dem Text), nur solange Begründungen darunter liegen.
+        .modifier(ReasonEdgeHint(hasMore: $moreReasons))
+        .safeAreaInset(edge: .bottom) {
+            if moreReasons {
+                ReasonMoreButton(proxy: proxy)
+                    .padding(.horizontal, AppLayout.edge)
+                    .padding(.vertical, 4)
+                    .background(CheckResultView.barBackground)
+                    .overlay(alignment: .top) {
+                        Rectangle()
+                            .fill(Palette.dots)
+                            .frame(height: CheckResultView.barLine)
+                            .accessibilityHidden(true)
+                    }
+            }
+        }
         }
         .linenBackground()
         .navigationTitle(check.displayName)

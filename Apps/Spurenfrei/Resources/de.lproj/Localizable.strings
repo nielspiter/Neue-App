@@ -211,13 +211,13 @@
 "verdict.none.headline.for" = "Kein Treffer für %@ – keine Garantie";
 "verdict.none.hint" = "Bei schwerer Allergie das Etikett immer selbst lesen. Rezepturen ändern sich.";
 "shelf.row.none" = "Kein Treffer – keine Garantie";
-"bon.reason.trace" = "Im Spurenhinweis des Herstellers genannt";
-"bon.reason.listed" = "Steht als Zutat in der Liste";
+"bon.reason.trace" = "gefunden im Spurenhinweis des Herstellers";
+"bon.reason.listed" = "gefunden in der Zutatenliste";
 "bon.reason.possible" = "Vielleicht enthalten – Etikett selbst prüfen";
 "bon.legend.color" = "Farbe:";
 "plan.watch.nuts" = "Nüsse heißt alle Schalenfrüchte: %@";
 "cross.status.avoid" = "nicht geeignet";
-"cross.status.traces" = "Vorsicht, Spuren";
+"cross.status.traces" = "Vorsicht, Spur";
 "cross.status.unclear" = "unklar";
 "plan.watch.custom" = "Eigene Zutaten wie Kiwi fügst du im Profil hinzu.";
 "home.recent" = "Zuletzt geprüft";
@@ -331,10 +331,10 @@
 "status.contains" = "enthält";
 "status.none" = "nicht gefunden";
 "status.possible" = "möglich";
-"status.traces" = "Spuren";
+"status.traces" = "Spur";
 
 "summary.possible" = "möglich: %@";
-"summary.traces" = "Spuren: %@";
+"summary.traces" = "Spur: %@";
 
 "tab.card" = "Allergie-Karte";
 "tab.check" = "Prüfen";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d Zutaten gelesen";
 "bon.list.head" = "Zutatenliste";
 "bon.list.searched" = "Zutatenliste · Gesucht: %@";
-"bon.reasons.more.one" = "1 weitere Begründung ↓";
-"bon.reasons.more.many" = "%d weitere Begründungen ↓";
+"bon.reasons.more" = "Weitere Begründungen ↓";
+"bon.found.part" = "gefunden als „%@“ – nur als Wortteil";
+"card.preview.light.hint" = "Bleibt auch im Dunkelmodus hell, damit man die Karte gut vorzeigen kann.";
 "bon.reasons.more.hint" = "Springt zu den Begründungen.";
 "bon.legend.avoid" = "meiden";
 "bon.legend.caution" = "Vorsicht";

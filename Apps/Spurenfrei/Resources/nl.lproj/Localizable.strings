@@ -211,8 +211,8 @@
 "verdict.none.headline.for" = "Geen treffer voor %@ – geen garantie";
 "verdict.none.hint" = "Lees bij een ernstige allergie het etiket altijd zelf. Recepten veranderen.";
 "shelf.row.none" = "Geen treffer – geen garantie";
-"bon.reason.trace" = "Genoemd in de sporenwaarschuwing van de fabrikant";
-"bon.reason.listed" = "Staat als ingrediënt in de lijst";
+"bon.reason.trace" = "gevonden in de sporenwaarschuwing van de fabrikant";
+"bon.reason.listed" = "gevonden in de ingrediëntenlijst";
 "bon.reason.possible" = "Mogelijk aanwezig – controleer het etiket zelf";
 "bon.legend.color" = "Kleur:";
 "plan.watch.nuts" = "Noten, dat zijn: %@";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingrediënten gelezen";
 "bon.list.head" = "Ingrediënten";
 "bon.list.searched" = "Ingrediënten · Gezocht: %@";
-"bon.reasons.more.one" = "Nog 1 reden ↓";
-"bon.reasons.more.many" = "Nog %d redenen ↓";
+"bon.reasons.more" = "Meer redenen ↓";
+"bon.found.part" = "gevonden als ‘%@’ – alleen als deel van een woord";
+"card.preview.light.hint" = "Blijft licht in donkere modus, zodat je de kaart goed kunt laten zien.";
 "bon.reasons.more.hint" = "Springt naar de redenen.";
 "bon.legend.avoid" = "vermijden";
 "bon.legend.caution" = "voorzichtig";

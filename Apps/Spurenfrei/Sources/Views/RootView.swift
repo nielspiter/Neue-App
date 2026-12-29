@@ -152,7 +152,8 @@ enum ScreenshotSupport {
             // Lauf 12 (Y8): Beispielprüfungen gelten als für „Ich“ gelesen.
             check.readForID = Person.meID
             check.packColorRGB = PackColor.rgb(photoData: check.photo)
-            check.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
+            // Lauf 25 (AE3): Uhrzeit fest vor der Prüfzeit der Bildschirmfotos (9:41), Tage wie bisher.
+            check.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: CheckResultView.seedTime(now: .now)) ?? .now
             context.insert(check)
         }
         try? context.save()

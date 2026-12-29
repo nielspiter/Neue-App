@@ -247,6 +247,8 @@ struct PhotoSpotView: View {
         guard let title, !word.isEmpty, Matching.key(title) != Matching.key(word) else { return nil }
         return T("bon.found", word)
     }
+    /// Lauf 25 (AE4): Titel des Blatts links bündig mit dem Inhalt (gleiche Kante wie Foto und Text).
+    static let titleAlignment: HorizontalAlignment = .leading
     /// Lauf 21 (W3): niedrigste Blatthöhe (auch beim Suchen, bevor der Inhalt gemessen ist).
     static let minSheetHeight: CGFloat = 320
 
@@ -305,21 +307,25 @@ struct PhotoSpotView: View {
             .toolbar {
                 // Lauf 24 (AB3, Sicherheit): unter dem Titel „Nüsse“ die Zeile „gefunden als „Haselnüsse““ – wie in
                 // der Begründungsliste des Berichts (`bon.found`). Vorher stand nur „Nüsse“ über dem markierten Wort.
-                if let found = PhotoSpotView.foundLine(title: title, term: term) {
-                    ToolbarItem(placement: .principal) {
-                        VStack(spacing: 0) {
-                            Text(title ?? term)
-                                .font(.headline)
-                                .foregroundStyle(Palette.ink)
+                // Lauf 25 (AE4): Titel und Zeile links bündig mit dem Inhalt (vorher mittig untereinander: „Nüsse“
+                // bei x ≈ 75 über „gefunden als …“ bei x ≈ 25, Bild 3-ergebnis-stelle-im-foto y ≈ 470–495). Immer
+                // links, auch ohne „gefunden als“-Zeile, damit das Blatt gleich aussieht.
+                ToolbarItem(placement: .principal) {
+                    VStack(alignment: PhotoSpotView.titleAlignment, spacing: 0) {
+                        Text(title ?? term)
+                            .font(.headline)
+                            .foregroundStyle(Palette.ink)
+                        if let found = PhotoSpotView.foundLine(title: title, term: term) {
                             Text(found)
                                 .font(.caption)
                                 .foregroundStyle(ReceiptFont.detailColor)
                         }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isHeader)
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.close")) { dismiss() }

@@ -211,8 +211,8 @@
 "verdict.none.headline.for" = "Nessun riscontro per %@ – nessuna garanzia";
 "verdict.none.hint" = "Con un’allergia grave leggi sempre tu l’etichetta. Le ricette cambiano.";
 "shelf.row.none" = "Nessun riscontro – nessuna garanzia";
-"bon.reason.trace" = "Citato nell’avviso sulle tracce del produttore";
-"bon.reason.listed" = "Compare come ingrediente nell’elenco";
+"bon.reason.trace" = "trovato nell’avviso sulle tracce del produttore";
+"bon.reason.listed" = "trovato nell’elenco degli ingredienti";
 "bon.reason.possible" = "Potrebbe contenerlo – controlla tu l’etichetta";
 "bon.legend.color" = "Colore:";
 "plan.watch.nuts" = "Frutta a guscio, cioè: %@";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingredienti letti";
 "bon.list.head" = "Ingredienti";
 "bon.list.searched" = "Ingredienti · Cercato: %@";
-"bon.reasons.more.one" = "1 altro motivo ↓";
-"bon.reasons.more.many" = "%d altri motivi ↓";
+"bon.reasons.more" = "Altri motivi ↓";
+"bon.found.part" = "trovato come “%@” – solo dentro una parola";
+"card.preview.light.hint" = "Resta chiara in modalità scura per mostrarla bene.";
 "bon.reasons.more.hint" = "Va ai motivi.";
 "bon.legend.avoid" = "evitare";
 "bon.legend.caution" = "attenzione";

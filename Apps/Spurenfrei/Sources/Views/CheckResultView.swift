@@ -141,7 +141,9 @@ struct CheckResultView: View {
                     personName: person.isMe ? nil : person.name,
                     onCorrect: current.kind == .label ? { correcting = true } : nil,
                     // Verbesserung 8: Uhrzeit im Kopf und Datum im Stempel = echte Prüfzeit.
-                    date: check?.date ?? openedAt,
+                    // Lauf 25 (AE3): eine Uhrzeit je Prüfung – vor und nach dem Sichern dieselbe Quelle (`checkTime`).
+                    date: check?.date ?? CheckResultView.checkTime(openedAt: openedAt,
+                                                                   screenshots: ScreenshotSupport.isActive),
                     printSlot: true,
                     others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: current, theme: theme) },
                     onSwitchPerson: { id in activeID = id }
@@ -159,14 +161,20 @@ struct CheckResultView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(CheckReport.ingredientsID, anchor: .top) }
             }
         }
-        // Lauf 24 (AB2, Sicherheit): „n weitere Begründungen ↓“ an der Kante, solange Begründungen darunter liegen.
-        .modifier(ReasonEdgeHint(proxy: proxy, fade: CheckResultView.fadeHeight))
+        // Lauf 24 (AB2, Sicherheit): Hinweis, solange Begründungen unter der Kante liegen.
+        // Lauf 25 (AE1): der Hinweis steht in der Fertig-Leiste über dem Knopf, nicht mehr schwebend über dem Text.
+        .modifier(ReasonEdgeHint(hasMore: $moreReasons, fade: CheckResultView.fadeHeight))
+        .safeAreaInset(edge: .bottom) { actions(proxy: proxy) }
         }
-        .safeAreaInset(edge: .bottom) { actions }
     }
 
-    private var actions: some View {
+    /// Lauf 25 (AE1): Begründungen liegen unter der Kante (gemeldet von `ReasonEdgeHint`).
+    @State private var moreReasons = false
+
+    private func actions(proxy: ScrollViewProxy) -> some View {
         VStack(spacing: 10) {
+            // Lauf 25 (AE1, Sicherheit): „Weitere Begründungen ↓“ in der Leiste selbst, über dem Fertig-Knopf.
+            if moreReasons { ReasonMoreButton(proxy: proxy) }
             switch current.kind {
             case .dish, .menu:
                 Button(action: onShowCard) { Label(T("result.card"), systemImage: "person.text.rectangle.fill") }
@@ -255,7 +263,10 @@ struct CheckResultView: View {
         guard check == nil, analysis.isUsable, CheckResultView.savesResult(isDemo: isDemo) else { return }
         guard let new = CheckResultView.checkToSave(existing: check, analysis: analysis,
                                                     photo: images.first.flatMap { CheckPhoto.storedJPEG($0) },
-                                                    readFor: person) else { return }
+                                                    readFor: person,
+                                                    date: CheckResultView.checkTime(openedAt: openedAt,
+                                                                                    screenshots: ScreenshotSupport.isActive))
+        else { return }
         // Lauf 13 (Z3): Packungsfarbe der Vorschau einmal beim Sichern (aus dem gespeicherten 1600-px-Foto).
         new.packColorRGB = PackColor.rgb(photoData: new.photo)
         context.insert(new)
@@ -270,11 +281,30 @@ struct CheckResultView: View {
     /// Lauf 13 (Z6): Der Vermerk „für wen gelesen“ wird nur beim Sichern gesetzt, ein Personenwechsel danach ändert
     /// ihn nicht mehr. Lauf 14: als eigene Funktion (vorher nur eine Konstante, deren Test nichts prüfte). Gibt es
     /// schon eine gesicherte Prüfung, entsteht keine neue und der Vermerk der gesicherten bleibt.
-    static func checkToSave(existing: Check?, analysis: AllergenAnalysis, photo: Data?, readFor person: Person) -> Check? {
+    /// Lauf 25 (AE3): `date` = Zeit der Prüfung, wie sie der Bericht schon vor dem Sichern zeigt (nil = jetzt).
+    static func checkToSave(existing: Check?, analysis: AllergenAnalysis, photo: Data?, readFor person: Person,
+                            date: Date? = nil) -> Check? {
         guard existing == nil else { return nil }
         let new = Check(analysis: analysis, photo: photo)
+        if let date { new.date = date }
         new.noteReadFor(person)
         return new
+    }
+
+    /// Lauf 25 (AE3): eine Uhrzeit je Prüfung. Der Bericht zeigt vor dem Sichern und danach dieselbe Zeit (Erscheinen
+    /// des Ergebnisses), gespeichert wird genau sie. Für die Bildschirmfotos fest 9:41 (wie die Uhr in der Statusleiste),
+    /// damit alle Bilder derselben Beispielprüfung dieselbe Uhrzeit zeigen (vorher 10:39, 10:40, 10:42).
+    static func checkTime(openedAt: Date, screenshots: Bool, calendar: Calendar = .current) -> Date {
+        guard screenshots else { return openedAt }
+        return calendar.date(bySettingHour: screenshotHour, minute: screenshotMinute, second: 0, of: openedAt) ?? openedAt
+    }
+    static let screenshotHour = 9
+    static let screenshotMinute = 41
+
+    /// Lauf 25 (AE3): Uhrzeit der Beispielprüfungen (nur Bildschirmfotos) eine Minute vor der festen Prüfzeit, damit die
+    /// Reihenfolge bleibt (die Prüfung im Bericht ist die neueste, `ShelfInsights.previous` findet die frühere).
+    static func seedTime(now: Date, calendar: Calendar = .current) -> Date {
+        checkTime(openedAt: now, screenshots: true, calendar: calendar).addingTimeInterval(-60)
     }
 
     /// Wird das Ergebnis gespeichert? Echte Auswertungen immer, das Beispiel nur für die Bildschirmfotos.

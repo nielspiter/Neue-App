@@ -211,8 +211,8 @@
 "verdict.none.headline.for" = "Aucune correspondance pour %@ – sans garantie";
 "verdict.none.hint" = "En cas d’allergie sévère, lis toujours l’étiquette toi-même. Les recettes changent.";
 "shelf.row.none" = "Aucune correspondance – sans garantie";
-"bon.reason.trace" = "Cité dans la mention de traces du fabricant";
-"bon.reason.listed" = "Figure comme ingrédient dans la liste";
+"bon.reason.trace" = "trouvé dans la mention de traces du fabricant";
+"bon.reason.listed" = "trouvé dans la liste des ingrédients";
 "bon.reason.possible" = "Peut-être contenu – vérifie l’étiquette toi-même";
 "bon.legend.color" = "Couleur :";
 "plan.watch.nuts" = "Fruits à coque, c’est-à-dire : %@";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingrédients lus";
 "bon.list.head" = "Ingrédients";
 "bon.list.searched" = "Ingrédients · Recherché : %@";
-"bon.reasons.more.one" = "1 autre raison ↓";
-"bon.reasons.more.many" = "%d autres raisons ↓";
+"bon.reasons.more" = "Autres raisons ↓";
+"bon.found.part" = "trouvé sous « %@ » – seulement dans un mot";
+"card.preview.light.hint" = "Reste claire en mode sombre pour bien la montrer.";
 "bon.reasons.more.hint" = "Va aux raisons.";
 "bon.legend.avoid" = "éviter";
 "bon.legend.caution" = "prudence";
