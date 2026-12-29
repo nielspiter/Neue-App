@@ -94,19 +94,72 @@ enum HomeFree {
     }
 }
 
+/// Lauf 18 (V1): Ränder des Starts nachgemessen statt geschätzt. Bild „3-start“ aus Lauf 17 (414 × 900 px für
+/// 414 × 896 pt, also ≈ 1 px je pt): Dock-Linie bei y = 743 (Knopf ab 759, Linie 16 pt darüber), Unterkante der Kapsel
+/// „Hat Zeit“ 693, Karte „Gemerkt“ ab 712 (84 pt hoch, endete bei ≈ 796: halb unter dem Dock). Der Knopf steht per
+/// `safeAreaInset`, der Inhalt endet beim Scrollen von selbst darüber; in Ruhelage muss das letzte sichtbare Element
+/// vollständig über der Linie enden und das nächste ganz darunter beginnen. Gespart: Untertitel eine statt zwei Zeilen
+/// (22 pt, `home.sub.cook` kurz, getestet), Abstände 18 → 14 (Kopf → Kühlschrank 4 pt, zwei Fächer-Lücken 8 pt), Karte
+/// „Gemerkt“ als Zeile 56 statt 84 pt. Ergebnis: Kapsel 659, Zeile 673–729 (14 pt über der Linie), „Etwas hinzufügen“
+/// ab 753 (ganz unter dem Dock). Getestet (`testLauf18DesignStartEndsWithWholeElement`).
+enum HomeLayout {
+    static let spacing: CGFloat = 14
+    /// Abstand der Fächer im Kühlschrank (`FridgeView.shelfSpacing`).
+    static let shelfSpacing: CGFloat = 14
+    static let savedThumbnail: CGFloat = 40
+    static let savedRowPadding: CGFloat = 8
+    static var savedRowHeight: CGFloat { savedThumbnail + 2 * savedRowPadding }
+    static let footerGap: CGFloat = 10
+    /// Messwerte aus dem Bild von Lauf 17 (pt).
+    static let measuredDockLine: CGFloat = 743
+    static let measuredLaterBottom: CGFloat = 693
+    static let measuredSpacing: CGFloat = 18
+    static let subtitleLineSaved: CGFloat = 22
+    /// Unterkante „Hat Zeit“ nach Lauf 18.
+    static var laterBottom: CGFloat {
+        measuredLaterBottom - subtitleLineSaved - (measuredSpacing - spacing) - 2 * (measuredSpacing - shelfSpacing)
+    }
+    static var savedRowBottom: CGFloat { laterBottom + spacing + savedRowHeight }
+    static var footerTop: CGFloat { savedRowBottom + spacing + footerGap }
+
+    /// Leerer Start („3c-start-leer“, Lauf 17): Dock-Linie 721 (Knopf ab 737), letzte Reihe „Schnell eintragen“ endet
+    /// bei 703. Lauf 18: Abstände −4 −4, Vorschau-Kacheln höchstens +17 („Reis vom Vortag“ zwei Zeilen; die Eier-Kachel
+    /// wird mit einzeiligen Tagen 10 pt flacher, hier nicht abgezogen), Untertitel „Schnell eintragen“ eine Zeile −18.
+    /// „Etwas hinzufügen“ steht mit `emptyFooterGap` ganz unter dem Dock.
+    static let emptyFooterGap: CGFloat = 44
+    static let measuredEmptyDockLine: CGFloat = 721
+    static let measuredEmptyQuickBottom: CGFloat = 703
+    static let previewGrowthMax: CGFloat = 17
+    static let quickSubLineSaved: CGFloat = 18
+    /// Unterkante „Schnell eintragen“ im ungünstigsten Fall (größtes Wachstum) und im günstigsten (kein Wachstum, Eier flacher).
+    static var emptyQuickBottomMax: CGFloat {
+        measuredEmptyQuickBottom - 2 * (measuredSpacing - spacing) + previewGrowthMax - quickSubLineSaved
+    }
+    static var emptyQuickBottomMin: CGFloat {
+        measuredEmptyQuickBottom - 2 * (measuredSpacing - spacing) - 10 - quickSubLineSaved
+    }
+    static var emptyFooterTopMin: CGFloat { emptyQuickBottomMin + spacing + emptyFooterGap }
+}
+
 /// Lauf 15 (P11): Leerer Start mit eigener Vorschau statt derselben Zeichnung und Karte wie auf der Plan-Seite: zwei
 /// Fächer im Kleinen („Heute“ mit zwei roten Karten, „Hat Zeit“ mit zwei Kapseln), oben rechts klar „Beispiel“, darunter
 /// „Mach ein Foto, wir sortieren ein.“. Zeigt, was nach dem Foto passiert, ohne etwas zu behaupten.
 /// Lauf 17 (S5, S11): Eier mit denselben Tagen wie auf allen anderen Beispiel-Bildern (aus `DemoData`, vorher fest 12
 /// neben 13); Heute-Kacheln „geschätzt“ wie im Kühlschrank; der Satz „Mach ein Foto, wir sortieren ein.“ ist weg (er
 /// wiederholte Überschrift und Plan-Seite).
+/// Lauf 18 (V5): Namen wie im Beispiel-Kühlschrank („Reis vom Vortag“, nicht „Reis“) und in derselben Reihenfolge wie
+/// dort (Reis vom Vortag, Spinat); die Tage („noch ca. 13 Tage“) in einer Zeile, eher etwas kleiner als umbrochen;
+/// Kacheln einer Reihe gleich hoch. Getestet gegen `DemoData` (`testLauf18DesignOneSourceForAllScenes`).
 struct EmptyStartPreview: View {
-    static let todaySamples: [FoodArt] = [.greens, .rice]
+    static let todaySamples: [FoodArt] = [.rice, .greens]
     static let laterSamples: [FoodArt] = [.yogurt, .egg]
     /// Joghurt 6 Tage; Eier wie im Beispiel-Vorrat (`DemoData`, 13).
     static let laterDays: [Int] = [6, DemoData.analysis().flatMap { DemoData.daysLeft("Eier", in: $0) } ?? 13]
-    /// Lauf 16 (F6): Name und Hinweis je Kachel bis zwei Zeilen (vorher eine, abgeschnitten).
+    /// Lauf 16 (F6): Name je Kachel bis zwei Zeilen (vorher eine, abgeschnitten).
     static let textLines: Int = 2
+    /// Lauf 18 (V5): Hinweis („geschätzt“, „noch ca. 13 Tage“) in einer Zeile; vorher brach „noch ca. 13 / Tage“ um.
+    static let noteLines: Int = 1
+    static let noteMinScale: CGFloat = 0.75
 
     /// Lauf 16 (F6): Bei sehr großer Schrift eine Kachel je Reihe statt zwei nebeneinander.
     static func oneColumn(_ size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
@@ -143,11 +196,13 @@ struct EmptyStartPreview: View {
                     .background(Kitchen.neutralFill, in: Capsule())
             }
             shelfTitle(T("fridge.shelf.today"), isToday: true)
+            // Lauf 18 (V6): wie die Heute-Karte im Kühlschrank „bis heute · geschätzt“ (nicht „geschätzt“ allein).
             row {
                 ForEach(0..<Self.todaySamples.count, id: \.self) { index in
-                    tile(Self.todaySamples[index], name: Self.name(index), note: T("fridge.today.estimated"), isToday: true)
+                    tile(Self.todaySamples[index], name: Self.name(index), note: T("fridge.today.estimatedDay"), isToday: true)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             shelfTitle(T("fridge.shelf.later"), isToday: false)
                 .padding(.top, 2)
             row {
@@ -156,6 +211,7 @@ struct EmptyStartPreview: View {
                          note: T("days.n", Self.laterDays[index]), isToday: false)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -193,17 +249,18 @@ struct EmptyStartPreview: View {
                     .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
                 // Lauf 17 (S9): wie im Kühlschrank grau („geschätzt“, „noch ca. 6 Tage“); Rot trägt die Marke „● Heute“.
+                // Lauf 18 (V5): eine Zeile („noch ca. 13 Tage“), eher kleiner als umbrochen.
                 Text(note)
                     .font(.caption)
                     .foregroundStyle(Kitchen.secondary)
-                    .lineLimit(Self.textLines)
-                    .minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(Self.noteLines)
+                    .minimumScaleFactor(Self.noteMinScale)
             }
             Spacer(minLength: 0)
         }
         .padding(6)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Lauf 18 (V5): Kacheln einer Reihe gleich hoch (die Reihe misst sich an der höchsten, `fixedSize` oben).
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Kitchen.background, in: RoundedRectangle(cornerRadius: isToday ? 14 : 26, style: .continuous))
     }
 }
@@ -323,7 +380,8 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 // Lauf 10 (K2): 18 statt 22 pt zwischen den Fächern, damit mehr vom Kühlschrank über dem Knopf steht.
-                VStack(alignment: .leading, spacing: 18) {
+                // Lauf 18 (V1): 14 pt (`HomeLayout.spacing`), nachgerechnet im Bild: siehe `HomeLayout`.
+                VStack(alignment: .leading, spacing: HomeLayout.spacing) {
                     header
                     if items.isEmpty {
                         // Lauf 15 (P11): eigenständiger leerer Start. Vorher dieselbe Kühlschrank-Zeichnung und dieselbe
@@ -332,7 +390,8 @@ struct HomeView: View {
                         EmptyStartPreview()
                         // Lauf 17 (S11): die Fläche darunter für „Schnell eintragen“ statt Leere.
                         EmptyQuickAdd(onAdd: quickAdd)
-                        footer
+                        // Lauf 18 (V1): „Etwas hinzufügen“ in Ruhelage ganz unter dem Dock (nicht halb an der Linie).
+                        footer.padding(.top, HomeLayout.emptyFooterGap)
                     } else {
                         FridgeView(items: items,
                                    onSelect: { selected = $0 },
@@ -345,7 +404,9 @@ struct HomeView: View {
                         NavigationLink { RecipeDetailView(saved: openRecipe) } label: { savedRow(openRecipe) }
                             .buttonStyle(.plain)
                     }
-                    if !items.isEmpty { footer }
+                    // Lauf 18 (V1): „Etwas hinzufügen“ mit Luft darüber, damit es in Ruhelage ganz unter dem Dock liegt
+                    // (nicht halb an der Linie); die Karte „Gemerkt“ endet darüber vollständig.
+                    if !items.isEmpty { footer.padding(.top, HomeLayout.footerGap) }
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
@@ -496,26 +557,31 @@ struct HomeView: View {
         }
     }
 
+    /// Lauf 18 (V1): kompakte Zeile (Bild 40, Oberzeile „GEMERKT“, Titel einzeilig, Minuten rechts) statt der 84 pt hohen
+    /// Karte, die in Ruhelage halb unter dem Dock stand. Höhe `HomeLayout.savedRowHeight`; die Zutaten stehen auf der
+    /// Rezeptseite.
     private func savedRow(_ recipe: SavedRecipe) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            DishThumbnail(title: recipe.title, photo: recipe.photo, size: 60)
-            VStack(alignment: .leading, spacing: 3) {
+            DishThumbnail(title: recipe.title, photo: recipe.photo, size: HomeLayout.savedThumbnail)
+            VStack(alignment: .leading, spacing: 1) {
                 Text(T("home.saved").uppercased())
-                    .font(.caption.weight(.semibold)).tracking(0.9).foregroundStyle(Kitchen.secondary)
-                Text(recipe.title).font(.headline).foregroundStyle(Kitchen.ink).lineLimit(2)
-                if let idea = recipe.idea {
-                    Text(T("recipe.meta.uses", idea.minutes, NameList.joined(idea.uses, limit: 2)))
-                        .font(.footnote).foregroundStyle(Kitchen.secondary).lineLimit(1)
-                }
+                    .font(.caption2.weight(.semibold)).tracking(0.9).foregroundStyle(Kitchen.secondary)
+                Text(recipe.title).font(.headline).foregroundStyle(Kitchen.ink).lineLimit(1).minimumScaleFactor(0.85)
                 let profile = RecipeSafety.profile()
                 if let note = HomeRecommendation.note(recipe, diet: profile.diet, allergies: profile.allergies) {
                     KitchenNotice(text: note).padding(.top, 4)
                 }
             }
             Spacer(minLength: 0)
+            if let idea = recipe.idea {
+                Text(T("recipe.minutes", idea.minutes))
+                    .font(.footnote).foregroundStyle(Kitchen.secondary).lineLimit(1)
+                    .fixedSize()
+            }
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.secondary)
         }
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, HomeLayout.savedRowPadding)
         .kitchenCard()
         .accessibilityElement(children: .combine)
     }

@@ -41,8 +41,10 @@ enum DemoTimeline {
 /// gibt es keines (das offene Omelett hat alles), steht er ohne „für …“ da wie eine eigene Notiz. Getestet.
 /// Lauf 17 (S12): zwei offene Rezepte aus dem Foto (Reispfanne: alles da; Gemüse-Pasta: Nudeln und Basilikum fehlen).
 /// Die gekochten stehen eigens in `DemoFridge.json` unter „demo“ (`DemoData`).
+/// Lauf 18 (V3, V4): alle drei Rezepte des Beispiel-Fotos sind offen (vorher zwei): „Ein Foto, drei Rezepte“ stimmt
+/// auf Start, Plan, Ergebnis und „Rezepte“, und das zweite Rezept ist überall dasselbe (Zucchini-Omelett).
 enum DemoShopping {
-    static let openRecipes: Int = 2
+    static let openRecipes: Int = 3
 
     static func source(_ recipes: [RecipeIdea], openCount: Int) -> String? {
         recipes.prefix(max(openCount, 0)).first { !$0.missing.isEmpty }?.title
@@ -104,6 +106,11 @@ enum DemoData {
     /// Vorrat aus dem Beispiel-Foto, Bezugsdatum `now`: genau die erkannten Zutaten.
     static func pantry(_ analysis: FridgeAnalysis, now: Date = .now, calendar: Calendar = .current) -> [PantryItem] {
         Pantry.merge(analysis.ingredients, into: [], now: now, calendar: calendar).new
+    }
+
+    /// Lauf 18 (V3): Merkzeit des `index`-ten offenen Beispiel-Rezepts: je eine Minute älter als das davor.
+    static func openSavedAt(_ index: Int, now: Date = .now) -> Date {
+        now.addingTimeInterval(-60 * Double(max(index, 0)))
     }
 
     /// Kochtag des `index`-ten gekochten Beispiel-Rezepts (neuestes zuerst, `DemoTimeline`).
@@ -250,7 +257,9 @@ struct RootView: View {
         seedPantry(demo, extras: extras)
         for idea in demo.recipes.prefix(DemoShopping.openRecipes) {
             let recipe = SavedRecipe(idea: idea, photo: nil)
-            recipe.savedAt = .now
+            // Lauf 18 (V3): in der Reihenfolge der Datei gemerkt (das erste ist das neueste), damit „Rezepte“ bei gleicher
+            // Rettung dieselbe Reihenfolge zeigt wie die Ergebnis-Seite.
+            recipe.savedAt = DemoData.openSavedAt(demo.recipes.firstIndex(of: idea) ?? 0)
             recipe.openedAt = recipe.savedAt
             context.insert(recipe)
         }

@@ -440,11 +440,27 @@ enum RescueGoal {
         return counts
     }
 
-    /// Kurze Namen der Wochentage in derselben Reihenfolge („M“, „D“, …).
+    /// Kurze Namen der Wochentage in derselben Reihenfolge. Lauf 18 (V9): zwei Buchstaben („Mo Di Mi Do Fr Sa So“)
+    /// statt einem („M D M D …“ war doppeldeutig); reichen zwei in einer Sprache nicht zum Unterscheiden (pt „qua“/„qui“),
+    /// so viele wie nötig. Aus den Kurznamen des Kalenders, also in jeder Sprache lokalisiert. Getestet.
     static func weekdayLetters(calendar: Calendar = .current) -> [String] {
-        let symbols: [String] = calendar.veryShortStandaloneWeekdaySymbols
         let start = calendar.firstWeekday - 1
-        return (0..<7).map { symbols[(start + $0) % 7] }
+        let ordered: [String] = (0..<7).map { calendar.shortStandaloneWeekdaySymbols[(start + $0) % 7] }
+        return uniqueShortNames(ordered, locale: calendar.locale ?? .current)
+    }
+
+    /// Lauf 18 (V9): kürzeste eindeutige Fassung ab zwei Buchstaben, ohne Punkt, erster Buchstabe groß.
+    static func uniqueShortNames(_ names: [String], locale: Locale = .current) -> [String] {
+        let cleaned: [String] = names.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ". ")) }
+        let longest: Int = cleaned.map(\.count).max() ?? 2
+        for length in 2...max(longest, 2) {
+            let short: [String] = cleaned.map { name in
+                let part: String = String(name.prefix(length))
+                return part.prefix(1).uppercased(with: locale) + part.dropFirst()
+            }
+            if Set(short).count == short.count { return short }
+        }
+        return cleaned
     }
 
     /// Stelle des heutigen Tages in `weekCounts`.

@@ -42,6 +42,37 @@ enum ResultCTA {
     }
 }
 
+/// Lauf 18 (V2, V4, V11): Ergebnis-Seite in Ruhelage nachgerechnet (Bild „9-ergebnis“ von Lauf 17, ≈ 1 px je pt):
+/// Dock-Linie y = 780, zweite Karte ab 673, Karte ≈ 144 hoch (endete bei ≈ 817, „Verwendet: Eier, Zucchini.“ halb hinter
+/// dem Knopf). Gespart: Luft über „Daraus kochst du heute“ 14 → 4 (10), keine Zeile „Alles da“ über den ersten Karten
+/// (Zeile 18 + Abstand 16), Karten 12 statt 16 pt auseinander (4). Zweite Karte endet bei ≈ 769 (11 pt über der Linie),
+/// „Es fehlt noch etwas“ beginnt bei ≈ 791 unter dem Dock. Getestet (`testLauf18DesignResultEndsWithWholeCard`).
+enum ResultLayout {
+    static let headerTop: CGFloat = 4
+    static let cardSpacing: CGFloat = 12
+    static let measuredDockLine: CGFloat = 780
+    static let measuredSecondCardTop: CGFloat = 673
+    static let measuredCardHeight: CGFloat = 144
+    static let measuredHeaderTop: CGFloat = 14
+    static let measuredGroupTitle: CGFloat = 18
+    static let measuredSpacing: CGFloat = 16
+    static let shoppingTitleTop: CGFloat = 6
+
+    static var secondCardBottom: CGFloat {
+        measuredSecondCardTop + measuredCardHeight - (measuredHeaderTop - headerTop) - (measuredGroupTitle + measuredSpacing)
+            - (measuredSpacing - cardSpacing)
+    }
+    static var nextTop: CGFloat { secondCardBottom + measuredSpacing + shoppingTitleTop }
+
+    /// „ · bitte prüfen“ hinter „6 Zutaten erkannt“.
+    static var checkSuffix: String { " · " + T("result.found.check") }
+
+    /// „3 Rezepte · zuerst, was heute weg muss.“
+    static func subtitle(count: Int) -> String {
+        count == 1 ? T("result.cook.sub.one") : T("result.cook.sub.count", count)
+    }
+}
+
 /// Lauf 12 (M11): Das × der Ergebnis-Seite steht links wie auf den Kern-Seiten des Ablaufs (getestet).
 enum ResultClose {
     static var placement: ToolbarItemPlacement { .topBarLeading }
@@ -194,9 +225,19 @@ struct FridgeResultView: View {
                     DetectedScene(ingredients: sortedIngredients, excluded: excluded, photo: isDemo ? nil : image)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline) {
-                            Text(foundText)
-                                .font(.headline)
-                                .foregroundStyle(Kitchen.ink)
+                            // Lauf 18 (V11): als Schätzung gekennzeichnet („6 Zutaten erkannt · bitte prüfen“), ohne
+                            // Haken-Siegel an den Zutaten im Regal.
+                            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                                Text(foundText)
+                                    .font(.headline)
+                                    .foregroundStyle(Kitchen.ink)
+                                    .layoutPriority(1)
+                                Text(ResultLayout.checkSuffix)
+                                    .font(.subheadline)
+                                    .foregroundStyle(Kitchen.secondary)
+                            }
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                             Spacer(minLength: 8)
                             // Lauf 15 (P13): „Ändern“ mit Stift wie „Neues Foto machen“ mit Kamera darunter: beide rechts
                             // gleich gestaltet (Fußnote halbfett, Symbol davor; `ResultLinks`).
@@ -237,22 +278,25 @@ struct FridgeResultView: View {
                             .foregroundStyle(Kitchen.ink)
                         }
                     }
+                    // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
+                    let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
+                    let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
                     VStack(alignment: .leading, spacing: 3) {
                         Text(T("result.cook.title"))
                             .font(Kitchen.serifTitle)
                             .foregroundStyle(Kitchen.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
-                        Text(T("result.cook.sub"))
+                        // Lauf 18 (V4): die Zahl der Rezepte steht da („3 Rezepte · zuerst, was heute weg muss.“), auch
+                        // wenn in Ruhelage nur zwei Karten über dem Knopf stehen.
+                        Text(ResultLayout.subtitle(count: plan.shown.count))
                             .font(.subheadline)
                             .foregroundStyle(Kitchen.secondary)
                     }
                     // Lauf 10 (K15): mehr Luft zwischen „5 Zutaten erkannt“ und der Hauptzeile (vorher zwei dichte Überschriften).
-                    .padding(.top, 14)
-
-                    // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
-                    let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
-                    let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
+                    // Lauf 18 (V2): 4 statt 14 pt (`ResultLayout.headerTop`), damit die zweite Karte in Ruhelage ganz über dem
+                    // Dock endet.
+                    .padding(.top, ResultLayout.headerTop)
                     if plan.hidden > 0 {
                         hiddenCard(hidden: plan.hidden, allHidden: plan.allHidden)
                     }
@@ -265,11 +309,20 @@ struct FridgeResultView: View {
                         KitchenNotice(text: note, systemImage: "exclamationmark.triangle")
                     }
                     // Lauf 7 (S8): kleine Zwischenzeilen „Alles da“ / „Es fehlt noch etwas“ (`ResultGroups`, getestet).
+                    // Lauf 18 (V2): „Alles da“ steht nicht mehr als eigene Zeile über den ersten Karten (jede Karte trägt die
+                    // Kapsel „Alles da“, 34 pt gespart); „Es fehlt noch etwas“ trennt weiter die zweite Gruppe.
                     let titles = ResultGroups.titles(complete: groups.complete.count, shopping: groups.needsShopping.count)
-                    if let title = titles.complete { groupTitle(title) }
-                    ideaCards(groups.complete, offset: 0)
+                    if !groups.complete.isEmpty {
+                        VStack(alignment: .leading, spacing: ResultLayout.cardSpacing) {
+                            ideaCards(groups.complete, offset: 0)
+                        }
+                    }
                     if let title = titles.shopping { groupTitle(title).padding(.top, groups.complete.isEmpty ? 0 : 6) }
-                    ideaCards(groups.needsShopping, offset: groups.complete.count)
+                    if !groups.needsShopping.isEmpty {
+                        VStack(alignment: .leading, spacing: ResultLayout.cardSpacing) {
+                            ideaCards(groups.needsShopping, offset: groups.complete.count)
+                        }
+                    }
 
                     ingredientChecklist
                         .id("check")
@@ -744,7 +797,9 @@ struct DetectedScene: View {
     /// Lauf 15 (P12): Höhe der Schilder oben rechts („Symbolbild“, „+2“).
     static let tagHeight: CGFloat = 20
     /// Lauf 8 (G10): Häkchen im Namensschild, gleich groß und gleich hoch für alle.
+    /// Lauf 18 (V11): Das Häkchen-Siegel steht nicht mehr im Regal (`showsCheckSeal`); das Maß bleibt für die Prüfliste.
     static let checkSize: CGFloat = 16
+    static let showsCheckSeal: Bool = false
     static let aspect: CGFloat = 350.0 / 176.0
     /// Glasboden und Bodenleiste als Anteil der Höhe (wie in `warm_art.py`: 84 und 160 von 176).
     static let shelfLines: [CGFloat] = [86.0 / 176.0, 162.0 / 176.0]
@@ -779,16 +834,10 @@ struct DetectedScene: View {
                     FoodPicture(name: item.name, category: item.category, size: size)
                         .opacity(isOff ? 0.35 : 1)
                         .position(x: x, y: base - size / 2 - 4)
-                    // Lauf 8 (G10): Häkchen im Namensschild, für alle Zutaten auf derselben Höhe (vorher über dem Bild,
-                    // je nach Zeichnung verschieden hoch).
+                    // Lauf 8 (G10): Namensschild für alle Zutaten auf derselben Höhe.
+                    // Lauf 18 (V11): ohne Haken-Siegel (wirkte wie sicher erkannt); die Schätzung sagt die Zeile darunter
+                    // („6 Zutaten erkannt · bitte prüfen“), abwählen geht in der Prüfliste.
                     HStack(spacing: 4) {
-                        if !isOff {
-                            ZStack {
-                                Circle().fill(Kitchen.ink)
-                                Image(systemName: "checkmark").font(.system(size: 7, weight: .heavy)).foregroundStyle(Kitchen.surface)
-                            }
-                            .frame(width: Self.checkSize, height: Self.checkSize)
-                        }
                         Text(item.name)
                             .font(.footnote.weight(.semibold))
                             .strikethrough(isOff)
@@ -796,8 +845,7 @@ struct DetectedScene: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
-                        .padding(.leading, isOff ? 8 : 4)
-                        .padding(.trailing, 8)
+                        .padding(.horizontal, 8)
                         .frame(height: 24)
                         .background {
                             Capsule().fill(Kitchen.surface).shadow(color: .black.opacity(0.08), radius: 3, x: 0, y: 1)

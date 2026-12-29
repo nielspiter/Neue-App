@@ -40,8 +40,10 @@ struct ProgressScreen: View {
                         .padding(.top, ProgressLayout.sectionGap)
                     weekCard
                         .padding(.top, ProgressLayout.sectionGap)
+                    // Lauf 18 (V9): mit Luft darüber (`ProgressLayout.smallPrintGap`), damit das Kleingedruckte in Ruhelage
+                    // ganz unter Verlauf und Leiste liegt statt halb sichtbar darin.
                     smallPrint
-                        .padding(.top, ProgressLayout.sectionGap)
+                        .padding(.top, ProgressLayout.smallPrintGap)
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
@@ -201,10 +203,14 @@ struct ProgressScreen: View {
                 }
             }
             .frame(width: size, height: size)
+            // Lauf 18 (V9): zwei Buchstaben („Mo Di Mi …“, lokalisiert, `RescueGoal.weekdayLetters`), Kapsel nach Breite.
             Text(letter)
                 .font(.caption2.weight(isToday ? .bold : .regular))
                 .foregroundStyle(isToday ? Kitchen.buttonText : Kitchen.secondary)
-                .frame(width: 22, height: 18)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 6)
+                .frame(minWidth: 26, minHeight: 18)
                 .background(isToday ? Kitchen.buttonFill : Color.clear, in: Capsule())
         }
         .frame(maxWidth: .infinity)
@@ -224,11 +230,13 @@ struct ProgressScreen: View {
     private var badgeSection: some View {
         let order: [Badge] = BadgeArt.ordered(badges.all, unlocked: Set(badges.unlocked.keys), counts: badgeCounts)
         return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
+            // Lauf 18 (V8): Zähler „2 von 7“ direkt neben der Überschrift statt am rechten Rand (wirkte dort bündig mit der
+            // Bildschirmkante, über der angeschnittenen Medaillenreihe).
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T("progress.badges")).font(.subheadline.weight(.semibold)).foregroundStyle(Kitchen.ink)
                     .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
                 Text(T("progress.of", badges.unlocked.count, badges.all.count)).font(.footnote).foregroundStyle(Kitchen.secondary)
+                Spacer(minLength: 0)
             }
             // Lauf 12 (M1): bewusster Anschnitt: auf dem iPhone 3½ Medaillen breit (`MedalLayout`), die halbe vierte zeigt,
             // dass es zur Seite weitergeht (vorher 4 Medaillen mit zufällig angeschnittenem Namen „5 Gerichte“).
@@ -300,7 +308,7 @@ struct ProgressScreen: View {
             return date.formatted(.dateTime.day().month(.abbreviated))
         }
         guard let step = BadgeProgress.step(badge.id, counts: badgeCounts) else { return "" }
-        return T("progress.of", step.have, step.need)
+        return MedalNote.locked(badge.id, step: step)
     }
 
     /// Dieselben Zahlen wie `Achievements.evaluate` (Lauf 16, F3: dieselbe Funktion `Achievements.counts`).
@@ -343,6 +351,16 @@ enum ProgressLayout {
     static let sectionGap: CGFloat = 4
     static let numberSize: CGFloat = 64
     static let glass: (width: CGFloat, height: CGFloat) = (116, 140)
+    /// Lauf 18 (V9): Nachgemessen im Bild „5-fortschritt“ (Lauf 17, ≈ 1 px je pt): Karte „Diese Woche“ 602–790, Leiste ab
+    /// 814, Verlauf 28 pt darüber (ab 786): Die Karte endete im Verlauf, „Insgesamt 4 gerettet“ schien bei ≈ 805 durch.
+    /// Jetzt: Serien-Beschriftung einzeilig („Tage in Folge“, 18 pt gespart) → Karte endet bei 772; Kleingedrucktes
+    /// 12 + 32 pt darunter ab 816, also ganz unter Verlauf und Leiste. Getestet.
+    static let smallPrintGap: CGFloat = 32
+    static let measuredWeekBottom: CGFloat = 790
+    static let measuredBarTop: CGFloat = 814
+    static let streakLineSaved: CGFloat = 18
+    static var weekBottom: CGFloat { measuredWeekBottom - streakLineSaved }
+    static var smallPrintTop: CGFloat { weekBottom + spacing + smallPrintGap }
     /// Ersparnis gegenüber Lauf 16 (Abstände vor der Woche: vier Lücken, zwei Abschnitte; Gerettet-Block).
     static var savedHeight: CGFloat {
         4 * (14 - spacing) + 2 * (8 - sectionGap) + (162 - glass.height)
@@ -352,28 +370,45 @@ enum ProgressLayout {
 /// Lauf 12 (M1): Maße der Abzeichen-Reihe auf „Gerettet“ (getestet). 3½ Medaillen auf 393–402 pt Breite:
 /// 20 Rand + 3 × (100 + 10) + 50 = 400.
 /// Lauf 15 (P7): Breite je Medaille aus der Bildschirmbreite (3½ sichtbar), Kreis 64 statt 70 pt (die Woche rückt höher).
+/// Lauf 18 (V8): Die halbe vierte Medaille zeigte einen abgeschnittenen Namen („3 Ta…“). Jetzt vier ganze Medaillen
+/// zwischen den Rändern (20 pt links und rechts); was danach kommt, beginnt erst im rechten Rand (Hinweis zum Wischen,
+/// ohne angeschnittenen Text). Der Zähler „2 von 7“ steht neben der Überschrift.
 enum MedalLayout {
     /// Breite auf 393 pt (Richtwert; tatsächlich `width(for:)`).
-    static let width: CGFloat = 98
+    static let width: CGFloat = 80
     static let spacing: CGFloat = 10
     static let titleLines: Int = 1
-    /// Lauf 15 (P7): sichtbare Medaillen ab dem linken Rand (die vierte zur Hälfte).
-    static let shown: CGFloat = 3.5
-    static let minWidth: CGFloat = 84
+    /// Lauf 15 (P7): sichtbare Medaillen ab dem linken Rand. Lauf 18 (V8): vier ganze statt 3½.
+    static let shown: CGFloat = 4
+    static let minWidth: CGFloat = 80
     static let maxWidth: CGFloat = 116
     static let circle: CGFloat = 64
     static let art: CGFloat = 38
-    static let fadeWidth: CGFloat = 24
+    /// Lauf 18 (V8): Auslauf nur über dem rechten Rand (16 statt 24 pt), nicht über der vierten Medaille.
+    static let fadeWidth: CGFloat = 16
 
-    /// Breite einer Medaille: 20 Rand + 3 × (Breite + Abstand) + halbe Breite = Bildschirmbreite.
+    /// Lauf 18 (V8): Breite einer Medaille: 20 Rand + 4 × Breite + 3 × Abstand + 20 Rand = Bildschirmbreite.
     static func width(for screenWidth: CGFloat, edge: CGFloat = 20) -> CGFloat {
-        let raw: CGFloat = (screenWidth - edge - 3 * spacing) / shown
+        let raw: CGFloat = (screenWidth - 2 * edge - (shown - 1) * spacing) / shown
         return min(max(raw, minWidth), maxWidth)
+    }
+
+    /// Lauf 18 (V8): rechte Kante der vierten Medaille (muss vor dem rechten Rand enden).
+    static func lastShownEdge(screenWidth: CGFloat, edge: CGFloat = 20) -> CGFloat {
+        edge + shown * width(for: screenWidth, edge: edge) + (shown - 1) * spacing
     }
 
     /// Wie viele Medaillen ab dem linken Rand auf eine Breite passen (Bruchteil = Anschnitt).
     static func visible(screenWidth: CGFloat, edge: CGFloat = 20) -> CGFloat {
         (screenWidth - edge + spacing) / (width(for: screenWidth, edge: edge) + spacing)
+    }
+}
+
+/// Lauf 18 (V8): Unterzeile einer gesperrten Medaille. „Wochenziel 2 von 3“ stand doppelt mit „2 von 3 Reste-Gerichte“
+/// in der Karte „Diese Woche“ darunter; das Wochenziel sagt jetzt nur „diese Woche“, die Zahl steht einmal (in der Karte).
+enum MedalNote {
+    static func locked(_ id: String, step: BadgeProgress.Step) -> String {
+        id == "week_goal" ? T("progress.badge.week") : T("progress.of", step.have, step.need)
     }
 }
 

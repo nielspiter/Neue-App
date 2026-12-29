@@ -105,6 +105,21 @@ enum UseByLabel {
         return trimmed.isEmpty ? original : trimmed
     }
 
+    /// Lauf 18 (V13): Knopf „−1 Tag“ neben +1 / +3.
+    static let backDays: Int = 1
+    /// Lauf 18 (V13): Platz links und rechts des Titels für „Abbrechen“ und „Fertig“.
+    static let titleInset: CGFloat = 92
+
+    /// Lauf 18 (V13): Titel des Blatts mit dem Namen („Spinat bearbeiten“); leerer Name → der beim Öffnen.
+    static func title(for name: String, original: String) -> String {
+        T("pantry.edit.title", finalName(name, original: original))
+    }
+
+    /// Lauf 18 (V13): Tage zurück, vom eingestellten Datum aus, auch in die Vergangenheit (dann „seit … drüber“).
+    static func earlier(_ days: Int, from date: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: -abs(days), to: calendar.startOfDay(for: date)) ?? date
+    }
+
     /// Tage dazu, vom späteren der beiden Daten aus (Abgelaufenes: ab heute).
     static func adding(_ days: Int, to date: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
         let base: Date = max(calendar.startOfDay(for: date), calendar.startOfDay(for: now))
@@ -190,9 +205,20 @@ struct EditPantryItemSheet: View {
                             .labelsHidden()
                             .tint(Kitchen.ink)
                     }
-                    // Lauf 7 (E14): schnelle Knöpfe +1 / +3 Tage.
+                    // Lauf 7 (E14): schnelle Knöpfe +1 / +3 Tage. Lauf 18 (V13): davor „−1 Tag“: Das Datum lässt sich auch
+                    // zurück verschieben, bis in die Vergangenheit („seit 1 Tag drüber“); der Kalender erlaubt das ebenso.
                     HStack(spacing: 8) {
                         Spacer(minLength: 4)
+                        Button(T("pantry.edit.minus.one")) {
+                            item.useBy = UseByLabel.earlier(UseByLabel.backDays, from: item.useBy)
+                            Haptics.tick()
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Kitchen.ink)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 32)
+                        .background(Kitchen.neutralFill, in: Capsule())
+                        .buttonStyle(.borderless)
                         ForEach(UseByLabel.quickDays, id: \.self) { days in
                             Button(days == 1 ? T("pantry.edit.plus.one") : T("pantry.edit.plus", days)) {
                                 item.useBy = UseByLabel.adding(days, to: item.useBy)
@@ -295,9 +321,14 @@ struct EditPantryItemSheet: View {
 
     private var sheetHeader: some View {
         ZStack {
-            Text(T("pantry.edit"))
+            // Lauf 18 (V13): Titel mit dem Namen („Spinat bearbeiten“) statt allgemein „Bearbeiten“; Platz links und
+            // rechts für „Abbrechen“ und „Fertig“.
+            Text(UseByLabel.title(for: item.name, original: original?.name ?? item.name))
                 .font(.headline)
                 .foregroundStyle(Kitchen.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, UseByLabel.titleInset)
                 .accessibilityAddTraits(.isHeader)
             HStack {
                 // Lauf 10 (K10): links „Abbrechen“ als Gegenstück zu „Fertig“: setzt Name, Menge und Datum zurück.
@@ -473,6 +504,27 @@ enum ShoppingSuggestions {
     }
 }
 
+/// Lauf 18 (V10): Was die gemerkten, noch nicht gekochten Rezepte aus dem Kühlschrank nutzen (offener Vorrat, nach Datum),
+/// höchstens `limit` Namen. Füllt die Einkaufsliste sinnvoll: „Schon im Kühlschrank – musst du nicht kaufen“. Getestet.
+enum ShoppingHave {
+    static let limit: Int = 8
+
+    static func names(_ recipes: [SavedRecipe], pantry: [PantryItem]) -> [String] {
+        var uses: [(use: String, language: String)] = []
+        for recipe: SavedRecipe in recipes where recipe.cookedAt == nil && recipe.openedAt != nil {
+            guard let idea = recipe.idea else { continue }
+            for use in idea.uses { uses.append((use: use, language: recipe.recipeLanguage)) }
+        }
+        var out: [String] = []
+        for item: PantryItem in pantry where item.isOpen {
+            guard uses.contains(where: { Pantry.usesItem($0.use, item.name, language: $0.language) }) else { continue }
+            if !out.contains(item.name) { out.append(item.name) }
+            if out.count >= limit { break }
+        }
+        return out
+    }
+}
+
 extension View {
     /// D26: Blatt so hoch wie sein Inhalt (größer ziehbar), fester Creme-Grund statt durchscheinendem Glas.
     func kitchenSheet(height: CGFloat) -> some View {
@@ -490,6 +542,9 @@ struct ShoppingList: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ShoppingItem.addedAt) private var items: [ShoppingItem]
     @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
+    /// Lauf 18 (V10): offener Vorrat für „Schon im Kühlschrank“.
+    @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
+    private var pantry: [PantryItem]
     @State private var newItem = ""
     @FocusState private var focused: Bool
 
@@ -565,6 +620,13 @@ struct ShoppingList: View {
                 } else {
                     emptyHint
                 }
+                // Lauf 18 (V10): Statt eines halben leeren Bildschirms: was für die gemerkten Rezepte schon im Kühlschrank
+                // liegt (nicht kaufen), aus denselben Daten wie Kühlschrank und Rezepte (`ShoppingHave`).
+                let have = ShoppingHave.names(recipes, pantry: pantry)
+                if !have.isEmpty {
+                    haveCard(have)
+                        .padding(.top, 6)
+                }
             }
             .padding(.horizontal, Kitchen.edge)
             .padding(.top, 8)
@@ -626,6 +688,41 @@ struct ShoppingList: View {
             .foregroundStyle(Kitchen.secondary)
             .accessibilityAddTraits(.isHeader)
             .padding(.top, 6)
+    }
+
+    /// Lauf 18 (V10): Karte „Schon im Kühlschrank“: Zutaten der gemerkten Rezepte, die da sind, als kleine Kapseln.
+    private func haveCard(_ names: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("shopping.have.title"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("shopping.have.sub"))
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            FlowLayout(spacing: 8) {
+                ForEach(names, id: \.self) { name in
+                    HStack(spacing: 6) {
+                        FoodPicture(name: name, size: 20)
+                        Text(name)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Kitchen.ink)
+                            .lineLimit(1)
+                    }
+                    .padding(.leading, 6)
+                    .padding(.trailing, 10)
+                    .frame(minHeight: 32)
+                    .background(Kitchen.neutralFill, in: Capsule())
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .kitchenCard()
+        .accessibilityElement(children: .combine)
     }
 
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {

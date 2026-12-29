@@ -24,7 +24,13 @@ struct RecipeDetailView: View {
     /// Timer ohne Mitteilungs-Erlaubnis: Hinweis statt stiller Erwartung.
     @State private var timerNote: String?
 
-    static let heroHeight: CGFloat = 300
+    /// Lauf 18 (V2): 244 statt 300 pt, nachgemessen im Bild „4-rezept“ (Lauf 17, ≈ 1 px je pt): Dock-Linie y = 781,
+    /// Schritt-Karte ab ≈ 719, Schritt 1 (zwei Zeilen) endete bei ≈ 817 und stand halb hinter dem Knopf. Mit 56 pt
+    /// weniger Bild beginnt die Karte bei ≈ 663: „5 Schritte“ und Schritt 1 enden bei ≈ 761 (20 pt über der Linie),
+    /// Schritt 2 beginnt bei ≈ 786 ganz unter dem Dock. Getestet (`testLauf18DesignRecipeStepsEndWhole`).
+    static let heroHeight: CGFloat = RecipeFold.heroHeight
+    /// Lauf 18 (V2): Gericht 220 statt 236 pt breit, damit es im flacheren Bild ganz über dem Blatt steht.
+    static let heroArtWidth: CGFloat = 220
     static let sheetRadius: CGFloat = 28
 
     var body: some View {
@@ -92,7 +98,7 @@ struct RecipeDetailView: View {
             Image(DishArt.match(idea.title).assetName)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 236)
+                .frame(width: Self.heroArtWidth)
                 .padding(.top, 50)
                 .accessibilityHidden(true)
         }
@@ -592,6 +598,39 @@ enum SavedRecipesLayout {
     static func showsNewCard(count: Int) -> Bool { count <= newCardMaxRecipes }
 }
 
+/// Lauf 18 (V3): Reihenfolge unter „Rezepte“ an einer Stelle (getestet gegen die Ergebnis-Seite): offene nach Rettung,
+/// bei Gleichstand das neuere zuerst; danach die gekochten. Gekochtes ist zu Beginn zugeklappt.
+enum SavedRecipeOrder {
+    static let cookedOpenByDefault: Bool = false
+
+    static func ordered(_ recipes: [SavedRecipe], rescues: (SavedRecipe) -> Int) -> [SavedRecipe] {
+        let open: [SavedRecipe] = recipes.filter { $0.cookedAt == nil }.sorted { a, b in
+            let ra: Int = rescues(a)
+            let rb: Int = rescues(b)
+            return ra != rb ? ra > rb : a.savedAt > b.savedAt
+        }
+        return open + recipes.filter { $0.cookedAt != nil }
+    }
+}
+
+/// Lauf 18 (V2): Nachrechnung der Rezeptseite in Ruhelage (Messwerte aus dem Bild „4-rezept“ von Lauf 17, pt). Karte
+/// „5 Schritte“: 16 Rand + Überschrift 22 + 12 Abstand bis Schritt 1; Schritt mit zwei Zeilen ≈ 48; zwischen zwei Schritten
+/// 12 + Linie 1 + 12. Schritt 1 muss ganz über der Dock-Linie enden, Schritt 2 ganz darunter beginnen.
+enum RecipeFold {
+    static let measuredDockLine: CGFloat = 781
+    static let measuredStepsTop: CGFloat = 719
+    static let measuredHero: CGFloat = 300
+    static let stepRowTop: CGFloat = 50
+    static let stepTwoLines: CGFloat = 48
+    static let stepGap: CGFloat = 25
+    /// Höhe des Bildes oben (`RecipeDetailView.heroHeight`).
+    static let heroHeight: CGFloat = 244
+
+    static var stepsTop: CGFloat { measuredStepsTop - (measuredHero - heroHeight) }
+    static var firstStepBottom: CGFloat { stepsTop + stepRowTop + stepTwoLines }
+    static var secondStepTop: CGFloat { firstStepBottom + stepGap }
+}
+
 /// Alle gespeicherten Rezepte (Design D3, Lauf 5): Überschrift in New York, Karten mit gezeichnetem Gericht, oben das
 /// Rezept, das am meisten bald Fälliges verbraucht.
 struct SavedRecipesView: View {
@@ -610,13 +649,13 @@ struct SavedRecipesView: View {
         recipe.idea.map { Pantry.rescueCount($0, urgent: urgent, language: recipe.recipeLanguage) } ?? 0
     }
 
+    /// Lauf 18 (V4): Gekochtes standardmäßig zugeklappt (eine Zeile „Schon gekocht“ mit Namen und „4 gerettet“), damit
+    /// die drei offenen Rezepte aus dem Foto und der ganze Abschnitt in Ruhelage über der Leiste stehen.
+    @State private var showCooked = SavedRecipeOrder.cookedOpenByDefault
+
     /// Offene zuerst (meiste Rettung oben, dann neueste), danach die gekochten.
     private var ordered: [SavedRecipe] {
-        let open = recipes.filter { $0.cookedAt == nil }.sorted { a, b in
-            let ra = rescues(a), rb = rescues(b)
-            return ra != rb ? ra > rb : a.savedAt > b.savedAt
-        }
-        return open + recipes.filter { $0.cookedAt != nil }
+        SavedRecipeOrder.ordered(recipes, rescues: rescues)
     }
 
     var body: some View {
@@ -645,11 +684,15 @@ struct SavedRecipesView: View {
                             }
                             // Lauf 7 (E12): Gekochtes in einem eigenen, gedimmten Abschnitt „Schon gekocht“.
                             if !parts.cooked.isEmpty {
-                                sectionTitle(T("saved.cooked.title"))
+                                // Lauf 18 (V4): eine Zeile zum Aufklappen statt zweier großer Karten, die in Ruhelage halb
+                                // unter der Leiste lagen.
+                                cookedToggle(parts.cooked)
                                     .padding(.top, parts.open.isEmpty ? 6 : 12)
-                                // Lauf 8 (G11): Text voll lesbar; nur das Bild ist gedämpft und trägt ein Häkchen (`RecipeCard`).
-                                ForEach(parts.cooked) { recipe in
-                                    card(recipe, diet: profile.diet, allergies: profile.allergies)
+                                if showCooked {
+                                    // Lauf 8 (G11): Text voll lesbar; nur das Bild ist gedämpft und trägt ein Häkchen (`RecipeCard`).
+                                    ForEach(parts.cooked) { recipe in
+                                        card(recipe, diet: profile.diet, allergies: profile.allergies)
+                                    }
                                 }
                             }
                             // Lauf 8 (G11): Feld „Neue Rezepte“ statt leerer Fläche unter wenigen Karten. Lauf 17 (S19):
@@ -686,6 +729,43 @@ struct SavedRecipesView: View {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Kitchen.secondary)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Lauf 18 (V4): Zeile „Schon gekocht“ mit den Namen, grün „4 gerettet“ und Pfeil; Tippen klappt die Karten auf.
+    private func cookedToggle(_ cooked: [SavedRecipe]) -> some View {
+        let rescued: Int = cooked.reduce(0) { $0 + $1.rescuedItems }
+        return Button {
+            Haptics.tap()
+            withAnimation(.easeInOut(duration: 0.25)) { showCooked.toggle() }
+        } label: {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("saved.cooked.title"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Kitchen.ink)
+                    Text(NameList.joined(cooked.map(\.title), limit: 2))
+                        .font(.footnote)
+                        .foregroundStyle(Kitchen.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 6)
+                if rescued > 0 {
+                    KitchenPill(text: T("recipe.rescuedDone", rescued), systemImage: KitchenSymbols.saved, kind: .saved)
+                        .fixedSize()
+                }
+                Image(systemName: showCooked ? "chevron.up" : "chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Kitchen.secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .kitchenCard()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHint(showCooked ? T("saved.cooked.hide") : T("saved.cooked.show"))
     }
 
     /// Lauf 8 (G11): gestricheltes Feld mit Kamera: ein neues Foto bringt neue Rezepte.

@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Farben und Maße der App, Lauf 5 „Küchentisch“ (Sieger der Entwurfswahl 27.12.): cremiges Papier, weiße Karten mit
 /// weichem Schatten, Espresso für Schrift und Knopf. Eine Farbe je Bedeutung: Grün nur „gerettet“, Rot nur „heute“,
-/// Blau nur „fehlt“. Dunkel: warme Brauntöne, Knopf hell und voll deckend.
+/// Blau nur „fehlt“ (Lauf 18: Senfbraun statt Blau, `missingHex`). Dunkel: warme Brauntöne, Knopf hell und voll deckend.
 enum Kitchen {
     /// Farbe, die sich hell und dunkel anpasst.
     static func uiDynamic(_ light: UInt32, _ dark: UInt32) -> UIColor {
@@ -40,7 +40,11 @@ enum Kitchen {
     /// Lauf 14 (Dunkel): dunkel #CFC3B2 statt #C2B5A3 („noch 1 Tag“ auf den dunkelbraunen Karten wirkte grenzwertig):
     /// 9,5:1 auf der Karte #241E18, 8,2:1 auf der Bildfläche #33291F (vorher 8,2 bzw. 7,1; `darkSecondaryHex`, getestet).
     static let darkSecondaryHex: UInt32 = 0xCFC3B2
-    static let uiSecondary = uiDynamic(0x6E645A, darkSecondaryHex)
+    /// Lauf 18 (V12): Nebentext hell eine Stufe dunkler, zentral für alle grauen Nebentexte („geschätzt“, „noch ca. 1 Tag“,
+    /// Fußnoten): #5F564D statt #6E645A, auf Creme #FAF6F0 6,7:1 (vorher 5,4:1, im Bild ≈ 3,5–4:1 wirkend), auf
+    /// Karte, Bildfläche, neutraler Kapsel und Grün-Fläche über 5,5:1. Werte getestet (`testLauf18DesignGreyContrast`).
+    static let secondaryHex: (light: UInt32, dark: UInt32) = (0x5F564D, darkSecondaryHex)
+    static let uiSecondary = uiDynamic(secondaryHex.light, secondaryHex.dark)
     /// Nebentext warmgrau, mindestens 4,5:1 auf Grund, Karte und Bildfläche (Verbesserung 4, getestet).
     static let secondary = Color(uiColor: uiSecondary)
     /// Lauf 17 (S10): Kennzeichnung „Beispieldaten“ eine Stufe kräftiger als Nebentext: hell #5C5249 auf Creme (7,1:1),
@@ -61,9 +65,14 @@ enum Kitchen {
     /// Nur „fehlt“ (Einkauf). Lauf 8 (G10): Blau bleibt die eine Farbe für „fehlt“, aber gedämpft und wärmer (Schieferblau
     /// #3B5878 auf #E4E7EC, 5,9:1; dunkel #B4C6DB auf #29323D, 7,4:1) statt des kräftigen #1F4F9A, das neben Creme und
     /// Espresso fremd wirkte. Farbton 212°, weiter über 60° von Rot und Grün entfernt.
-    static let missing = dynamic(0x3B5878, 0xB4C6DB)
-    /// Blau-Fläche der Kapseln und Knöpfe „fehlt“.
-    static let missingFill = dynamic(0xE4E7EC, 0x29323D)
+    /// Lauf 18 (V10): „fehlt“ aus der warmen Palette statt Schieferblau (das Hellblau-Grau wirkte neben Creme, Espresso,
+    /// Terrakotta und Grün fremd): Senfbraun #6B4F22 auf Sandgold #F6E3BB (6,0:1; auf Karte 7,6:1, auf Creme 7,1:1),
+    /// dunkel #E8C98A auf #3D3019 (8,0:1). Farbton ≈ 37°, von Rot (≈ 8°) durch Ton und Helligkeit getrennt, von Grün weit
+    /// entfernt. `missingHex`, getestet.
+    static let missingHex: (light: UInt32, dark: UInt32, fillLight: UInt32, fillDark: UInt32) = (0x6B4F22, 0xE8C98A, 0xF6E3BB, 0x3D3019)
+    static let missing = dynamic(missingHex.light, missingHex.dark)
+    /// Fläche der Kapseln und Knöpfe „fehlt“ (Lauf 18: Sandgold statt Blau-Grau).
+    static let missingFill = dynamic(missingHex.fillLight, missingHex.fillDark)
     /// Nur „gerettet“: Grün #2E7D4F (dunkel #5CC98A), für große Zahl, Balken, Symbole.
     static let saved = dynamic(0x2E7D4F, 0x5CC98A)
     /// Kleine grüne Schrift auf grüner Fläche (dasselbe Grün, dunkler, damit es 4,5:1 erreicht).
@@ -232,8 +241,10 @@ enum FridgeNote {
     /// Lauf 17 (S9): Sichtbare Unterzeile der Heute-Karte. „Heute verbrauchen“ wiederholte nur die rote Marke „● Heute“
     /// des Fachs; jetzt steht dort, woher das Datum kommt: „geschätzt“ (grau, `isEstimate`). Abgelaufenes bleibt rot
     /// „drüber“. „Heute verbrauchen“ (`urgency`) bleibt für VoiceOver. Die anderen Fächer sagen „noch ca. 2 Tage“.
+    /// Lauf 18 (V6): „geschätzt“ allein war mehrdeutig (was ist geschätzt?); jetzt an die Tagesangabe gebunden:
+    /// „bis heute · geschätzt“ (`fridge.today.estimatedDay`, 8 Sprachen, kurz genug für die Kachel).
     static func todayLine(_ item: PantryItem, now: Date = .now, calendar: Calendar = .current) -> (text: String, isEstimate: Bool) {
-        item.daysLeft(now: now, calendar: calendar) < 0 ? (T("days.over"), false) : (T("fridge.today.estimated"), true)
+        item.daysLeft(now: now, calendar: calendar) < 0 ? (T("days.over"), false) : (T("fridge.today.estimatedDay"), true)
     }
 
     /// „noch 1 Tag“, „noch 6 Tage“, „heute“, „drüber“.
@@ -394,7 +405,9 @@ struct FridgeView: View {
 
     /// Lauf 15 (P9): 18 statt 22 pt zwischen den Fächern; gleicht die größere Bildfläche der Heute-Karten aus, damit der
     /// Kühlschrank in Ruhelage nicht tiefer in den Verlauf über dem Knopf rutscht.
-    static let shelfSpacing: CGFloat = 18
+    /// Lauf 18 (V1): 14 statt 18 pt (zwei Lücken, 8 pt), damit die Karte „Gemerkt“ in Ruhelage ganz über dem Dock steht
+    /// (`HomeLayout`, nachgerechnet).
+    static let shelfSpacing: CGFloat = HomeLayout.shelfSpacing
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.shelfSpacing) {
@@ -688,9 +701,12 @@ enum NameList {
 
 /// Lauf 17 (S8): eigenes Symbol für „gerettet“ (Reiter, Kapsel oben auf dem Start, „Rettet 3“, „2 gerettet“, Tageskreise):
 /// der Rettungsring. Vorher dasselbe Blatt, das im Fragebogen „vegan“ heißt. Getestet (Symbol vorhanden).
+/// Lauf 18 (V7): Der Rettungsring las sich als „Hilfe/Support“. Jetzt das Kreislauf-Zeichen `arrow.3.trianglepath`
+/// (SF Symbols ab iOS 13): „wieder verwertet statt weggeworfen“, passend zu „Reste“. Es hat keine gefüllte Fassung,
+/// darum steht auf den grünen Tageskreisen und Abzeichen dasselbe Zeichen. Getestet (Symbol vorhanden, nicht Ring/Blatt).
 enum KitchenSymbols {
-    static let saved: String = "lifepreserver"
-    static let savedFill: String = "lifepreserver.fill"
+    static let saved: String = "arrow.3.trianglepath"
+    static let savedFill: String = "arrow.3.trianglepath"
 }
 
 /// Kennzeichnung „Beispieldaten“ für die automatischen Bildschirmfotos (einmal je Seite, nicht in jedem Titel).
