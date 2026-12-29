@@ -293,11 +293,10 @@ struct ShieldView: View {
     /// Packung mit Sucher-Ecken, zwei Sätze, der einzige Hauptknopf. Das Guthaben steht darunter auf dem Leinen.
     private var scanCard: some View {
         VStack(spacing: ShieldView.scanCardSpacing) {
+            // Lauf 23 (Z7): ohne „FÜR: ICH“ rechts – die Personenwahl direkt darüber sagt es schon.
             HStack {
                 Text(T("home.new").uppercased())
                 Spacer(minLength: 8)
-                Text(T("home.for", person.isMe ? T("person.me") : person.name).uppercased())
-                    .lineLimit(1)
             }
             .font(.system(size: monoSize, weight: .medium, design: .monospaced))
             .tracking(ReceiptFont.monoTracking)
@@ -500,7 +499,9 @@ struct ShieldView: View {
                 NavigationLink {
                     CheckDetailView(check: check, onScan: { onScan(.label) })
                 } label: {
-                    CheckRow(check: check, profile: profile, thumbSize: ShelfView.thumbSize, showsBadge: true)
+                    // Lauf 23 (Z7): mit Datum wie in „Produkte“ („Geprüft am …“).
+                    CheckRow(check: check, profile: profile, thumbSize: ShelfView.thumbSize, showsBadge: true,
+                             showsDate: ShieldView.recentShowsDate)
                 }
                 .buttonStyle(.plain)
             }
@@ -520,6 +521,9 @@ struct ShieldView: View {
 
     /// Lauf 19 (T4): Wo „Keine Garantie“ auf dem Start steht (getestet).
     static let recentShowsGuarantee = true
+    /// Lauf 23 (Z7): „Zuletzt geprüft“ mit Datum; der Bon „Neuer Beleg“ ohne „Für: …“.
+    static let recentShowsDate = true
+    static let scanCardShowsPerson = false
 
     private func open(_ row: StartRow) {
         Haptics.tap()
@@ -576,15 +580,28 @@ struct CheckRow: View {
     var showsDate = false
 
     /// Lauf 22 (Y7): „Geprüft am 29. Dez. 2026“ bzw. „7× geprüft · zuletzt 29. Dez. 2026“.
-    static func metaLine(count: Int, latest: Date) -> String {
-        count > 1 ? countLine(count, latest: latest)
+    /// Lauf 23 (Z2, Sicherheit): Gerichte und Speisekarten nennen ihre Art vorn („Gericht · Geprüft am …“) – sonst
+    /// stand „Pad Thai“ wie eine Packung in der Liste.
+    static func metaLine(count: Int, latest: Date, kind: CheckKind = .label) -> String {
+        let date = count > 1 ? countLine(count, latest: latest)
             : T("shelf.row.date", latest.formatted(date: .abbreviated, time: .omitted))
+        guard let name = kindName(kind) else { return date }
+        return name + " · " + date
+    }
+
+    /// Lauf 23 (Z2): Name der Art für Gerichte und Speisekarten; Packungen ohne (nil).
+    static func kindName(_ kind: CheckKind) -> String? {
+        switch kind {
+        case .dish: return T("check.unnamed.dish")
+        case .menu: return T("check.unnamed.menu")
+        case .label, .other: return nil
+        }
     }
 
     /// Lauf 22 (Y7): VoiceOver liest bei fälligen Zeilen dazu „Geprüft vor über drei Monaten“ (der Kreispfeil ist
     /// ausgeblendet).
-    static func metaAccessibility(count: Int, latest: Date, due: Bool) -> String {
-        let line = metaLine(count: count, latest: latest)
+    static func metaAccessibility(count: Int, latest: Date, due: Bool, kind: CheckKind = .label) -> String {
+        let line = metaLine(count: count, latest: latest, kind: kind)
         return due ? line + ", " + T("shelf.row.recheck") : line
     }
 
@@ -689,10 +706,11 @@ struct CheckRow: View {
                                 .font(.system(size: ShieldView.recheckSymbolSize, weight: .semibold))
                                 .accessibilityHidden(true)
                         }
-                        Text(CheckRow.metaLine(count: timesChecked, latest: check.date))
+                        Text(CheckRow.metaLine(count: timesChecked, latest: check.date, kind: check.kind))
                             .font(theme.font(.caption))
                             .lineLimit(1)
-                            .accessibilityLabel(CheckRow.metaAccessibility(count: timesChecked, latest: check.date, due: isDue))
+                            .accessibilityLabel(CheckRow.metaAccessibility(count: timesChecked, latest: check.date, due: isDue,
+                                                                           kind: check.kind))
                     }
                     .foregroundStyle(Color.readableSecondary)
                 } else if timesChecked > 1 {
@@ -1032,15 +1050,12 @@ struct ListGuaranteeNote: View {
     @Environment(\.theme) private var theme
 
     static var text: String { T("bon.noguarantee") }
-    static let symbol = NoHitMark.symbol
+    /// Lauf 23 (Z1, Sicherheit): kein Zeichen mehr (vorher dasselbe „i“ wie der Status „Kein Treffer“ darunter).
+    static let symbol: String? = nil
 
     var body: some View {
-        Label {
-            Text(ListGuaranteeNote.text)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: ListGuaranteeNote.symbol).accessibilityHidden(true)
-        }
+        Text(ListGuaranteeNote.text)
+            .fixedSize(horizontal: false, vertical: true)
         .font(theme.font(.caption, weight: .medium))
         .foregroundStyle(Palette.secondaryInk)
     }

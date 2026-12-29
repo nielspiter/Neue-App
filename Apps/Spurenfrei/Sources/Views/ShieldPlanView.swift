@@ -92,6 +92,8 @@ struct ShieldPlanView: View {
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(Palette.ink)
         }
+        // Lauf 23 (Z12): mittig und auf der Höhe des Zählers im Fragebogen davor (Kern: 12 pt oben, 40 pt hohe Zeile).
+        .frame(maxWidth: .infinity, minHeight: ShieldPlanView.progressRowHeight, alignment: .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ShieldPlanView.counterText + ", " + T("plan.progress"))
     }
@@ -249,9 +251,15 @@ struct ShieldPlanView: View {
     /// iPhone 15/16 ganz über dem Knopf steht. Höchstzahl Zeichen je Unterzeile in jeder Sprache (getestet).
     static let stepDetailMaxLength = 85
     /// Lauf 16 (Q9): engere Seite (vorher 20 / 16 / 12).
-    static let sectionSpacing: CGFloat = 14
-    static let topPadding: CGFloat = 8
-    static let stepPadding: CGFloat = 8
+    /// Lauf 23 (Z12): Abstände 12 statt 14 und Schritte 6 statt 8 pt – gleicht die 24 pt aus, die die mittige
+    /// Schrittanzeige auf Fragebogen-Höhe mehr braucht (12 + 40 statt 8 + 20), Schritt 3 bleibt über dem Knopf.
+    static let sectionSpacing: CGFloat = 12
+    static let topPadding: CGFloat = 12
+    static let stepPadding: CGFloat = 6
+    /// Lauf 23 (Z12): Höhe der Zeile mit „3 von 3“ wie die Kopfzeile des Fragebogens (Zurück-Knopf 40 pt).
+    static let progressRowHeight: CGFloat = 40
+    /// Lauf 23 (Z12): „3 von 3“ steht mittig wie der Zähler im Fragebogen.
+    static let progressCentered = true
     /// Lauf 16 (Q9): Rollbalken beim Öffnen einblenden (getestet).
     static let flashesScrollIndicator = true
 

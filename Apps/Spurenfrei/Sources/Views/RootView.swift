@@ -120,7 +120,7 @@ enum ScreenshotSupport {
 
     /// Selbst erzeugte Beispielfotos (Etikett bzw. Teller), damit Verlauf und Bericht echt aussehen.
     static func samplePhoto(_ name: String) -> Data? {
-        let files = ["Knusper-Müsli Beere": "sample-muesli", "Hafer-Kekse": "sample-kekse", "Pad Thai": "sample-padthai",
+        let files = ["Knusper-Müsli Beere": "sample-muesli", "Hafer-Kekse": "sample-kekse", DemoProducts.padThaiName: "sample-padthai",
                      "Pesto alla Genovese": "sample-pesto", "Sesam-Cracker": "sample-cracker"]
         guard let file = files[name], let url = Bundle.main.url(forResource: file, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
@@ -169,7 +169,11 @@ enum ScreenshotSupport {
             ("Knusper-Müsli Beere", "Hofgold", 0, [], "", .label, "de"),
             (DemoProducts.oatCookiesName, DemoProducts.oatCookiesBrand, 2, DemoProducts.oatCookiesIngredients,
              DemoProducts.oatCookiesTraces, .label, "de"),
-            ("Pad Thai", "", 5, [], "", .dish, ""),
+            // Lauf 23 (Z3): Produkt ohne Treffer (Zeile „Kein Treffer – keine Garantie“ in der Liste).
+            (DemoProducts.noHitName, DemoProducts.noHitBrand, DemoProducts.noHitDaysAgo, DemoProducts.noHitIngredients,
+             "", .label, "de"),
+            // Lauf 23 (Z2): Gericht aus `DemoProducts`, in der Liste als „Gericht“ gekennzeichnet.
+            (DemoProducts.padThaiName, "", 5, [], "", DemoProducts.padThaiKind, ""),
             ("Pesto alla Genovese", "Sole Verde", 12, ["Basilico (45 %)", "Olio di girasole", "Formaggio Grana Padano", "Pinoli", "Sale"],
              "Può contenere tracce di frutta a guscio.", .label, "it"),
             // D27 (Lauf 4): ältere Fassung derselben Sorte (mehr als die Hälfte der Zutaten gleich), damit sie mit der
@@ -216,4 +220,17 @@ enum DemoProducts {
     static let oatCookiesIngredients: [String] = ["Haferflocken (48 %)", "Weizenmehl", "Zucker", "Haselnüsse (6 %)", "Kokosfett",
                                                   "Backtriebmittel: Natron", "Salz"]
     static let oatCookiesTraces = "Kann Spuren von Sesam enthalten."
+
+    /// Lauf 23 (Z2, Sicherheit): „Pad Thai“ ist ein Gericht (Art `.dish`), keine Packung. Die Produktliste nennt die Art
+    /// in der Zusatzzeile („Gericht · Geprüft am …“, `CheckRow.metaLine`).
+    static let padThaiName = "Pad Thai"
+    static let padThaiKind: CheckKind = .dish
+
+    /// Lauf 23 (Z3, Sicherheit): ein Beispielprodukt ohne Treffer für beide Personen („Ich“: Nüsse, Erdnüsse, Sesam,
+    /// Kiwi; Mia: Milch, Eier, Erdnüsse), damit die Liste die Zeile „Kein Treffer – keine Garantie“ zeigt. Drei Tage alt,
+    /// steht also unter „Hafer-Kekse“ im ersten Bildschirm.
+    static let noHitName = "Maiswaffeln Natur"
+    static let noHitBrand = "Feldkorn"
+    static let noHitIngredients: [String] = ["Mais (99 %)", "Meersalz"]
+    static let noHitDaysAgo = 3
 }

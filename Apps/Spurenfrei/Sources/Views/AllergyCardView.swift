@@ -74,7 +74,9 @@ struct AllergyCardScreen: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .fullScreenCover(isPresented: $fullScreen) {
-            FullCardView(profile: profile, name: person.isMe ? nil : person.name, languageCode: $languageCode) { fullScreen = false }
+            // Lauf 23 (Z16): Name wie auf der Vorschau (`cardName`), Gesicht der Person oben links.
+            FullCardView(profile: profile, name: FullCardView.shownName(for: person),
+                         languageCode: $languageCode) { fullScreen = false }
         }
         .onAppear {
             // Nur für Bildschirmfotos: `-shotCardFull YES` öffnet gleich das Vollbild.
@@ -127,7 +129,10 @@ struct AllergyCardScreen: View {
         /// Lauf 9 (Küchenbeleg): Papier #FFFCF6 mit Zackenrand oben und unten wie der Prüfbericht.
         static let background = Color(hex: 0xFFFCF6)
         /// Lauf 9 (Mangel F6): auch dunkel helles Papier mit 1-pt-Rand, ohne Leuchtschatten (vorher #EDEDED).
-        static let backgroundDark = Color(hex: 0xFFFCF6)
+        /// Lauf 23 (Z16): im Dunkelmodus gedämpftes Creme #ECE4D6 statt #FFFCF6 – blendet auf Schwarz nicht mehr.
+        /// Tinte darauf 12,1:1, Grau #5E584F 5,6:1, Rot #8E1823 7,2:1 (getestet ≥ 4,5:1).
+        static let backgroundDarkHex: UInt32 = 0xECE4D6
+        static let backgroundDark = Color(hex: backgroundDarkHex)
         static let border = Color(hex: 0xE3D8C8)
         /// Lauf 21 (W15): Rand im Dunkeln – warmes Mittelgrau zwischen Papier #FFFCF6 und dunklem Grund, 1,5 pt.
         static let borderDark = Color(hex: 0x9C8F7E)
@@ -186,6 +191,11 @@ struct AllergyCardScreen: View {
 
     /// Lauf 19 (T10): Vorschau und Vollbild bauen gleich auf – Hauptallergene, dann „Außerdem:“ mit eigenen Einträgen.
     static let previewGroupsCustom = true
+
+    /// Lauf 23 (Z17): Teile der Vorschau von oben – das Warnfeld steht direkt unter dem Namen, wie das rote Band im
+    /// Vollbild (getestet).
+    enum PreviewPart: String { case name, warning, allergens, custom, emergency }
+    static let previewOrder: [PreviewPart] = [.name, .warning, .allergens, .custom, .emergency]
 
     /// Übernahme (3): Höhe des Teilen-Knopfs.
     /// Lauf 22 (Y16): 56 – so hoch wie der Haupt-Knopf „Vorzeigen“ (`showHeight`), vorher 52 (stand ≈ 4 pt niedriger).
@@ -270,6 +280,23 @@ struct AllergyCardScreen: View {
                 }
             }
             .padding(.bottom, 4)
+            // Lauf 23 (Z17): Warnfeld (schwere Allergie) oben unter dem Namen wie im Vollbild – vorher am Ende der Karte,
+            // dort stand es auf dem Bildschirm nur als rosa Streifen unter der Menüleiste (Bild 5-karte, y ≈ 805).
+            if profile.severity.tracesMatter {
+                // Lauf 7 (D50): Warnfeld mit Symbol statt angehängtem roten Satz ("Dazu: …").
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: PreviewStyle.warningSymbol)
+                        .accessibilityHidden(true)
+                    Text(T("card.preview.severe"))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.system(size: previewSevereSize, weight: .semibold))
+                .foregroundStyle(PreviewStyle.red)
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(PreviewStyle.warningFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .padding(.bottom, 4)
+            }
             // Lauf 11 (H15): ohne Ordnungszahlen (sie lasen sich wie eine Rangfolge).
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 VStack(alignment: .leading, spacing: 2) {
@@ -304,21 +331,6 @@ struct AllergyCardScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if index < customLines.count - 1 { DottedRule() }
                 }
-            }
-            if profile.severity.tracesMatter {
-                // Lauf 7 (D50): Warnfeld mit Symbol statt angehängtem roten Satz ("Dazu: …").
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: PreviewStyle.warningSymbol)
-                        .accessibilityHidden(true)
-                    Text(T("card.preview.severe"))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .font(.system(size: previewSevereSize, weight: .semibold))
-                .foregroundStyle(PreviewStyle.red)
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(PreviewStyle.warningFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .padding(.top, 4)
             }
             // Lauf 10 (Notfall): „Notfall in der EU: 112“ für alle, auch ohne schwere Allergie (die Startseite zeigt die
             // 112 nur bei schwerer Allergie).
@@ -566,10 +578,14 @@ struct FullCardView: View {
     var body: some View {
         let content = CardContent(profile: profile, language: language)
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 10) {
+                // Lauf 23 (Z16): wessen Karte – Gesicht der Person vor dem Titel (eigene Person ohne Namen, damit die
+                // Karte nur in der Kartensprache bleibt; andere Personen stehen zusätzlich groß mit Namen darunter).
+                FaceView(isMe: name == nil, size: FullCardView.ownerFaceSize)
                 Text(content.title)
                     .font(.system(.headline, weight: .semibold))
                     .foregroundStyle(Color.black.opacity(0.55))
+                    .lineLimit(1)
                 Spacer()
                 Button(action: onClose) {
                     Image(systemName: "xmark")
@@ -649,6 +665,14 @@ struct FullCardView: View {
     static let disclaimerPinned = true
     /// Lauf 10 (Notfall): Zeichen vor der Notruf-Zeile.
     static let emergencySymbol = "phone.fill"
+    /// Lauf 23 (Z16): Gesicht der Person in der Kopfzeile des Vollbilds.
+    static let ownerFaceSize: CGFloat = 32
+    static let showsOwnerFace = true
+    /// Lauf 23 (Z16): Name auf dem Vollbild – wie auf der Vorschau (`AllergyCardScreen.cardName`), für die eigene
+    /// Person keiner (dort zeigt das Gesicht, wessen Karte es ist; „Meine Allergien“ stünde in der App-Sprache).
+    static func shownName(for person: Person) -> String? {
+        person.isMe ? nil : AllergyCardScreen.cardName(person)
+    }
     /// Lauf 7 (D51): Oberbegriff 36 pt heavy, Beispiele darunter 20 pt.
     static let headSize: CGFloat = 36
     static let examplesSize: CGFloat = 20

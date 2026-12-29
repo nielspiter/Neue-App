@@ -391,7 +391,8 @@ struct PhotoSpotView: View {
     @ViewBuilder
     private var reasonPart: some View {
         if let reason, !reason.isEmpty {
-            Label(reason, systemImage: "info.circle")
+            // Lauf 23 (Z1, Sicherheit): ohne „i“ (steht nur für den Status „Kein Treffer“).
+            Text(reason)
                 .font(theme.font(PhotoSpotView.reasonStyle, weight: .semibold))
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)

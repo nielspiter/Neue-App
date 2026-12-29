@@ -210,7 +210,10 @@ struct CheckReport: View {
             if !reasons.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(reasons) { row in
-                        ReceiptLine(label: row.label, value: row.value, valueColor: row.color, detail: row.detail)
+                        // Lauf 23 (Z4): Name in derselben Schrift und Stärke wie im Kärtchen oben.
+                        let status = verdict.hits.first(where: { $0.id == row.id })?.status ?? .contains
+                        ReceiptLine(label: row.label, value: row.value, valueColor: row.color, detail: row.detail,
+                                    nameWeight: ReceiptLine.nameWeight(for: status, tracesMatter: verdict.tracesMatter))
                     }
                 }
             }
@@ -238,8 +241,9 @@ struct CheckReport: View {
     /// Urteil außer „Kein Treffer“ (dort steht „keine Garantie“ schon in der Überschrift).
     static func showsHitGuarantee(_ verdict: Verdict) -> Bool { verdict.level != .nothingFound }
 
+    /// Lauf 23 (Z1, Sicherheit): ohne „i“ – das Zeichen steht nur noch für den Status „Kein Treffer“.
     private var hitGuaranteeLine: some View {
-        Label(T("bon.noguarantee"), systemImage: "info.circle")
+        Text(T("bon.noguarantee"))
             .font(theme.font(.footnote, weight: .semibold))
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -443,19 +447,14 @@ struct CheckReport: View {
     /// Hinweis bei „Kein Treffer“. Lauf 15 (O4): nur noch ein kurzer Hinweis direkt auf der Schiefer-Tönung, ohne
     /// eigenen Papier-Kasten (vorher drei Flächenfarben übereinander) und ohne erneutes „keine Garantie“ – das steht
     /// schon in der Überschrift. Steht ohne Scrollen sichtbar direkt unter der Begründung.
+    /// Lauf 23 (Z1, Sicherheit): ohne „i“ davor – es stand gleich neben dem „i“ des Status „Kein Treffer“.
     private var guaranteeBox: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "info.circle")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Palette.ink)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(CheckReport.promiseLines.enumerated()), id: \.offset) { _, line in
-                    Text(line)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(CheckReport.promiseLines.enumerated()), id: \.offset) { _, line in
+                Text(line)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -416,9 +416,13 @@ struct VerdictHeader: View {
 /// View-Typ, damit auch `CrossCheck` (kein MainActor-Typ) es lesen kann.
 /// Lauf 16 (Q2, Sicherheit): Info-Kreis in Schiefer statt Minus-Kreis – der graue Minus-Kreis las sich in der
 /// Produktliste wie „neutral/ok“. Das „i“ heißt: lies den Hinweis („keine Garantie“), kein Häkchen, nie Grün.
+/// Lauf 23 (Z1, Sicherheit): Das „i“ steht nur noch für den Status „Kein Treffer“. Hinweiszeilen („Keine Garantie –
+/// Rezepturen ändern sich.“, „Bei schwerer Allergie …“, Begründung in „Stelle im Foto“) tragen kein Zeichen mehr.
 enum NoHitMark {
     static let symbol = "info.circle"
     static let filledSymbol = "info.circle.fill"
+    /// Lauf 23 (Z1): Hinweiszeilen ohne Zeichen (getestet).
+    static let hintLinesHaveSymbol = false
     /// Lauf 16 (Q2): Zeichen, die „Kein Treffer“ nie tragen darf (wirken wie ok/neutral/freigegeben).
     static let forbidden: [String] = ["checkmark", "minus", "magnifyingglass"]
 }
@@ -545,9 +549,12 @@ struct ReadNote: View {
 /// Spur/möglich: ohne Fläche, 1,5 pt gestrichelter Rand (4/3) in der Farbe der Stärke. „Enthalten“ ist so immer
 /// lauter als „Spur“.
 struct HitChip: View {
-    @ScaledMetric(relativeTo: .subheadline) private var textSize: CGFloat = 14
+    @ScaledMetric(relativeTo: .subheadline) private var textSize: CGFloat = HitChip.nameSize
     let hit: Hit
     let tracesMatter: Bool
+
+    /// Lauf 23 (Z4): Schriftgröße der Treffer-Namen – im Kärtchen und in der Begründungsliste dieselbe (SF Pro 14 pt).
+    static let nameSize: CGFloat = 14
 
     static let height: CGFloat = 32
     static let corner: CGFloat = 9
@@ -786,15 +793,20 @@ extension FindingStatus {
     /// Lauf 22 (Y1, Sicherheit): „möglich“ trägt dasselbe gestrichelte Zeichen wie „Spuren“ – wie im Bericht
     /// („gestrichelt = Spur oder möglich“). Die rote Raute mit Fragezeichen stand in keiner Legende mehr; unterschieden
     /// wird über das Wort direkt daneben („möglich: Erdnüsse“, „Spuren: Sesam“), Farbe nur nach Schwere.
+    /// Lauf 23 (Z2, Sicherheit): drei Stufen, drei Zeichen – enthalten = Stopp-Achteck, Spur = gestrichelter Kreis,
+    /// möglich/unklar = Kreis mit Fragezeichen. Das Wort daneben bleibt. Vorher trugen Spur und möglich dasselbe Zeichen.
     var symbol: String {
         switch self {
         case .contains: return "xmark.octagon.fill"
-        case .traces, .possible: return FindingStatus.dashedSymbol
+        case .traces: return FindingStatus.dashedSymbol
+        case .possible: return FindingStatus.possibleSymbol
         }
     }
 
-    /// Lauf 22 (Y1): gestrichelter Kreis für Spur und möglich.
+    /// Lauf 22 (Y1): gestrichelter Kreis für Spur. Lauf 23 (Z2): nur noch für Spur.
     static let dashedSymbol = "circle.dashed"
+    /// Lauf 23 (Z2): eigenes Zeichen für „möglich“ (SF Symbols 1, ab iOS 13).
+    static let possibleSymbol = "questionmark.circle"
     /// Lauf 22 (Y1): Zeichen, die für „möglich“ nirgends mehr stehen.
     static let retiredPossibleSymbols: [String] = ["questionmark.diamond.fill", "questionmark.diamond"]
 }
@@ -944,22 +956,26 @@ extension View {
     }
 }
 
-/// Abgleich-Zeile des Belegs: links was (SF Mono 12), Punktlinie, rechts das Ergebnis (≥ 13 pt halbfett, Punkt 3).
+/// Abgleich-Zeile des Belegs: links der Treffer-Name (Lauf 23: SF Pro 14 wie im Kärtchen, vorher SF Mono 12),
+/// Punktlinie, rechts das Ergebnis (≥ 13 pt halbfett, Punkt 3).
 struct ReceiptLine: View {
-    @ScaledMetric(relativeTo: .caption) private var monoSize: CGFloat = ReceiptFont.monoSize
+    // Lauf 23 (Z4): Treffer-Name in derselben Schrift wie im Kärtchen (vorher SF Mono 12 pt).
+    @ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = ReceiptLine.labelFontSize
     @ScaledMetric(relativeTo: .footnote) private var resultSize: CGFloat = ReceiptFont.resultSize
     @ScaledMetric(relativeTo: .footnote) private var detailSize: CGFloat = ReceiptFont.detailSize
     let label: String
     let value: String
     var valueColor: Color = Palette.ink
     var detail: String? = nil
+    /// Lauf 23 (Z4): Schriftstärke des Namens wie im Kärtchen (enthalten fett, Spur/möglich halbfett).
+    var nameWeight: Font.Weight = ReceiptLine.labelWeight
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .lastTextBaseline, spacing: 6) {
                 // Lauf 20 (U14): Bezeichner halbfett in voller Tinte (im Dunkeln wirkte die dünne Monoschrift grau).
                 Text(label)
-                    .font(.system(size: monoSize, weight: ReceiptLine.labelWeight, design: .monospaced))
+                    .font(.system(size: labelSize, weight: nameWeight, design: ReceiptLine.labelDesign))
                     .foregroundStyle(ReceiptLine.labelColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .layoutPriority(1)
@@ -985,6 +1001,14 @@ struct ReceiptLine: View {
     /// #312B25 – beide weit über 4,5:1).
     static let labelWeight: Font.Weight = .semibold
     static let labelColor: Color = Palette.ink
+    /// Lauf 23 (Z4): ein Schriftbild für Treffer-Namen – SF Pro (nicht Mono) in der Größe des Kärtchens.
+    static let labelDesign: Font.Design = .default
+    static let labelFontSize: CGFloat = HitChip.nameSize
+
+    /// Lauf 23 (Z4): Stärke des Namens je Befund, genau wie im Kärtchen (`HitChip.style`).
+    static func nameWeight(for status: FindingStatus, tracesMatter: Bool) -> Font.Weight {
+        HitChip.style(status, tracesMatter: tracesMatter).weight
+    }
 }
 
 /// Lauf 7 (D43): eine Legende für alle Personen, direkt unter der Zutatenliste. Zwei Codes: Fläche = steht drin,
@@ -1138,7 +1162,11 @@ struct FavoriteButton: View {
             Label(FavoriteButton.title(on: on), systemImage: FavoriteButton.symbol(on: on))
                 .labelStyle(.titleAndIcon)
                 .font(.subheadline.weight(.semibold))
+                .frame(minHeight: FavoriteButton.tapHeight)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .foregroundStyle(Palette.petrol)
         .accessibilityLabel(on ? T("favorite.remove") : T("favorite.add"))
         .accessibilityValue(FavoriteButton.title(on: on))
     }
@@ -1146,6 +1174,28 @@ struct FavoriteButton: View {
     /// Lauf 19 (T6): sichtbarer Zustand.
     static func title(on: Bool) -> String { on ? T("favorite.short.on") : T("favorite.short.add") }
     static func symbol(on: Bool) -> String { on ? "star.fill" : "star" }
+    /// Lauf 23 (Z5): überall gleich – Stern mit Wort rechts neben der Personenwahl, ohne runden Grund, nie in der
+    /// Titelleiste (dort ragte der runde Grund über die Leiste, und im Blatt „Stelle im Foto“ fehlte er).
+    static let inPersonRow = true
+    static let inToolbar = false
+    /// Lauf 23 (Z5): Tippfläche ≥ 44 pt.
+    static let tapHeight: CGFloat = 44
+}
+
+/// Lauf 23 (Z5): Personenwahl links, „Merken“-Stern rechts (Bericht direkt nach dem Foto und gespeicherte Prüfung).
+/// Ohne gesicherte Prüfung (noch nicht gespeichert) nur die Personenwahl.
+struct PersonRow: View {
+    let people: [Person]
+    @Binding var activeID: String
+    let check: Check?
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 8) {
+            PersonPicker(people: people, activeID: $activeID)
+            Spacer(minLength: 0)
+            if let check { FavoriteButton(check: check) }
+        }
+    }
 }
 
 /// Vier Ecken eines Suchers (Start "Prüfen").

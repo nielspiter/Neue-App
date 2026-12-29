@@ -543,7 +543,8 @@ struct CheckDetailView: View {
             if let analysis = check.analysis {
                 let previous = ShelfInsights.previous(of: check, in: all)
                 VStack(alignment: .leading, spacing: 18) {
-                    PersonPicker(people: people, activeID: $activeID)
+                    // Lauf 23 (Z5): „Merken“ rechts neben der Personenwahl wie im Bericht nach dem Foto.
+                    PersonRow(people: people, activeID: $activeID, check: check)
                     // Lauf 13 (Z1): dieselbe Ware wurde später mit anderen Zutaten geprüft: Hinweis vor dem Urteil.
                     if let later = ShelfInsights.recheckedLater(check, in: all) {
                         Label(CheckDetailView.olderRecipeText(later), systemImage: CheckRow.olderSymbol)
@@ -593,9 +594,6 @@ struct CheckDetailView: View {
         .navigationTitle(check.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                FavoriteButton(check: check)
-            }
             ToolbarItem(placement: .primaryAction) {
                 Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash") }
                     .accessibilityLabel(T("common.delete"))

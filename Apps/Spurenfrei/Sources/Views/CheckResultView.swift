@@ -106,9 +106,8 @@ struct CheckResultView: View {
                         Button(T("common.close"), action: onDone)
                     }
                 }
-                if let check {
-                    ToolbarItem(placement: .primaryAction) { FavoriteButton(check: check) }
-                }
+                // Lauf 23 (Z5): der Stern steht nicht mehr in der Titelleiste (dort bekam er je nach Lage einen runden
+                // Grund, der über die Leiste ragte), sondern rechts neben der Personenwahl (`FavoriteButton.inPersonRow`).
             }
         }
         .onAppear(perform: save)
@@ -127,7 +126,7 @@ struct CheckResultView: View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                PersonPicker(people: people, activeID: $activeID)
+                PersonRow(people: people, activeID: $activeID, check: check)
                 // Lauf 7 (D45): Der Beleg kommt frisch aus dem Drucker; statt des schwarzen, zu breiten Schlitzes
                 // ein Innenschatten oben im Papier (`PrintSlotShade`, genau papierbreit).
                 CheckReport(
@@ -198,6 +197,7 @@ struct CheckResultView: View {
         // Lauf 22 (Y4): kurzer Verlauf (12 pt, kürzer als eine Textzeile) über der Linie statt des Schattens. Beim
         // Öffnen stand dort die Begründung „Erdnüsse … Spur“ mit 4 pt Oberlänge hart abgeschnitten (Bild
         // 3-ergebnis-mia, y 783–787). Der Verlauf nimmt nur diesen Rest weg; ganze Zeilen darüber bleiben voll lesbar.
+        // Lauf 23 (Z6): eine Zeile hoch (24 pt, `fadeHeight`), damit keine Zeile halb hart unter der Leiste steht.
         .overlay(alignment: .top) {
             LinearGradient(colors: [CheckResultView.barBackground.opacity(0), CheckResultView.barBackground],
                            startPoint: .top, endPoint: .bottom)
@@ -224,12 +224,19 @@ struct CheckResultView: View {
     /// Lauf 19 (T8): 0 – kein Verlauf mehr (Zeilen darin waren halb verblasst), stattdessen `barLine`.
     /// Lauf 22 (Y4): 12 – kürzer als eine Zeile Fließtext (≈ 20 pt), damit nie eine ganze Zeile halb verblasst; nur der
     /// angeschnittene Rest einer Zeile direkt über der Leiste geht weich aus.
-    static let fadeHeight: CGFloat = 12
+    /// Lauf 23 (Z6): 24 – mindestens eine ganze Zeile (≈ 20 pt). Gemessen (Bilder Lauf 22, 1 pt ≈ 1 px): Linie der
+    /// Leiste bei y 786, der 12-pt-Verlauf ab y 774; „Erdnüsse … Spur“ (y 776–790, 3-ergebnis-mia) und „Weitere
+    /// Allergene im Produkt (3)“ (y 771–785, 3-ergebnis-zutaten) standen halb darin, halb unter der Leiste und wirkten
+    /// hart abgeschnitten. Jetzt läuft jede Zeile, die die Leiste erreicht, ganz im Verlauf aus.
+    static let fadeHeight: CGFloat = 24
     /// Lauf 22 (Y4): Zeilenhöhe der Begründung (Fließtext), gegen die der Verlauf gemessen wird (getestet).
     static let bodyLineHeight: CGFloat = 20
     /// D24: Abstand unter dem letzten Inhalt (vorher 24). Lauf 15 (O8): 64 statt 40 – die letzte Zeile wurde vom
     /// Fertig-Knopf abgeschnitten; jetzt liegt sie auch am Ende über dem Verlauf frei.
     static let bottomPadding: CGFloat = 64
+    /// Lauf 23 (Z6): Am Listenende liegt zwischen letzter Zeile und Verlauf mindestens eine ganze Zeile frei
+    /// (64 − 24 = 40 pt ≥ 20 pt): die letzte Zeile ist nie halb abgeschnitten (getestet).
+    static var endGapAboveFade: CGFloat { bottomPadding - fadeHeight }
     /// Lauf 15 (O8): Kopfleiste beim Scrollen mit Material (vorher deckendes Leinen, der Kopf wirkte wie
     /// abgeschnitten). Sehr dicht, damit das große Urteil nicht unscharf durchschimmert (D46).
     static let headerMaterial: Material = .ultraThickMaterial
