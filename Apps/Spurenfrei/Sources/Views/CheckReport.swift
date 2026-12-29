@@ -508,18 +508,27 @@ struct CheckReport: View {
                                 .accessibilityHidden(true)
                             // Lauf 16 (Q3): eine Zeile „Ich: nicht geeignet · 2 Treffer“; passt sie nicht, steht die
                             // Trefferzahl ganz in einer zweiten Zeile (vorher brach „(2 / Treffer)“ mitten um).
-                            ViewThatFits(in: .horizontal) {
-                                crossLine(other, includesCount: true)
-                                    .fixedSize()
-                                VStack(alignment: .leading, spacing: 1) {
-                                    crossLine(other, includesCount: false)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                    if other.hitCount > 0 {
-                                        Text(other.countText)
-                                            .font(theme.font(.subheadline, weight: .bold))
-                                            .foregroundStyle(Palette.ink)
+                            VStack(alignment: .leading, spacing: 2) {
+                                ViewThatFits(in: .horizontal) {
+                                    crossLine(other, includesCount: true)
+                                        .fixedSize()
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        crossLine(other, includesCount: false)
                                             .fixedSize(horizontal: false, vertical: true)
+                                        if other.hitCount > 0 {
+                                            Text(other.countText)
+                                                .font(theme.font(.subheadline, weight: .bold))
+                                                .foregroundStyle(Palette.ink)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
                                     }
+                                }
+                                // Lauf 19 (T3, Sicherheit): welche Treffer – „enthalten: Nüsse · Spuren: Sesam“.
+                                if !other.hitNames.isEmpty {
+                                    Text(other.hitNames)
+                                        .font(theme.font(.footnote, weight: .semibold))
+                                        .foregroundStyle(Palette.ink)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             Spacer(minLength: 4)
@@ -604,10 +613,10 @@ struct CheckReport: View {
         return parts.isEmpty ? T("bon.head") : parts.joined(separator: " · ")
     }
 
+    /// Lauf 19 (T6): immer Datum und Uhrzeit („29.12. · 09:41“). Vorher heute nur „0:57“ – las sich wie eine Dauer.
     static func headTime(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
-        calendar.isDate(date, inSameDayAs: now)
-            ? date.formatted(date: .omitted, time: .shortened)
-            : date.formatted(date: .numeric, time: .shortened)
+        let day = date.formatted(.dateTime.day().month(.twoDigits))
+        return day + " · " + date.formatted(date: .omitted, time: .shortened)
     }
 
     /// "27.12.26, 09:41 · für mich" bzw. "… · für Mia".
@@ -1122,6 +1131,9 @@ struct CrossCheck: Identifiable {
     let tone: VerdictTone
     /// Lauf 12 (L2): Zeichen wie vor dem Urteil dieser Person (Achteck, Dreieck, Raute).
     let symbol: String
+    /// Lauf 19 (T3, Sicherheit): die Treffer dieser Person mit Namen („enthalten: Nüsse · Spuren: Sesam“); ohne
+    /// Treffer leer. Vorher stand nur „2 Treffer“ da.
+    var hitNames: String = ""
 
     static func make(person: Person, analysis: AllergenAnalysis, theme: Theme) -> CrossCheck {
         let verdict = AllergenCheck.verdict(for: analysis, profile: person.profile)
@@ -1135,7 +1147,8 @@ struct CrossCheck: Identifiable {
                           color: tone.headline,
                           level: verdict.level,
                           tone: tone,
-                          symbol: symbol(for: verdict))
+                          symbol: symbol(for: verdict),
+                          hitNames: HitList.text(verdict))
     }
 
     /// Lauf 12 (L2): wie `VerdictHeader.symbol(for:)`, hier ohne View-Aufruf (CrossCheck ist kein MainActor-Typ).

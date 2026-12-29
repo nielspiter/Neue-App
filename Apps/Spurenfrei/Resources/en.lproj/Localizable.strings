@@ -449,3 +449,6 @@
 "home.person.severe.one" = "Severe · 1 allergen";
 "home.person.severe.many" = "Severe · %d allergens";
 "spot.reason" = "Match for %1$@: %2$@";
+"plan.counter" = "%1$d of %2$d";
+"favorite.short.add" = "Save";
+"favorite.short.on" = "Saved";

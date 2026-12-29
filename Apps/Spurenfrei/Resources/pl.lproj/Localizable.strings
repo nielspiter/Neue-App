@@ -449,3 +449,6 @@
 "home.person.severe.one" = "Ciężka · 1 alergen";
 "home.person.severe.many" = "Ciężka · alergeny: %d";
 "spot.reason" = "Trafienie – %1$@: %2$@";
+"plan.counter" = "%1$d z %2$d";
+"favorite.short.add" = "Zapisz";
+"favorite.short.on" = "Zapisane";

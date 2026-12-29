@@ -449,3 +449,6 @@
 "home.person.severe.one" = "Ernstig · 1 allergeen";
 "home.person.severe.many" = "Ernstig · %d allergenen";
 "spot.reason" = "Treffer voor %1$@: %2$@";
+"plan.counter" = "%1$d van %2$d";
+"favorite.short.add" = "Bewaren";
+"favorite.short.on" = "Bewaard";

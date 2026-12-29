@@ -99,8 +99,12 @@ struct CheckResultView: View {
             .toolbarBackground(CheckResultView.headerMaterial, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close"), action: onDone)
+                // Lauf 19 (T7): Im Bericht schließt nur „Fertig“ unten (vorher dazu „Schließen“ oben links – doppelt).
+                // Ohne Bericht (nichts gelesen) „Schließen“ rechts wie auf allen anderen Blättern.
+                if CheckResultView.showsTopClose(usable: current.isUsable) {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(T("common.close"), action: onDone)
+                    }
                 }
                 if let check {
                     ToolbarItem(placement: .primaryAction) { FavoriteButton(check: check) }
@@ -181,22 +185,34 @@ struct CheckResultView: View {
         // D24 (Lauf 4): kein grauer Streifen (.bar), sondern derselbe Grund wie die Seite.
         // Lauf 7 (D46): statt der feinen Linie ein 24-pt-Verlauf über dem Knopf, damit der letzte Text nicht hart
         // vom Fertig-Knopf abgeschnitten wirkt.
+        // Lauf 19 (T8): kein Verlauf mehr über dem Knopf – darin standen Zeilen der Begründung halb verblasst. Jetzt
+        // eine klare Kante (Linie) und ein kleiner Schatten: Was darüber steht, ist ganz lesbar, der Rest liegt sichtbar
+        // unter der Leiste und kommt beim Scrollen.
         .background(CheckResultView.barBackground)
-        .background(alignment: .top) {
-            LinearGradient(colors: [CheckResultView.barBackground.opacity(0), CheckResultView.barBackground],
-                           startPoint: .top, endPoint: .bottom)
-                .frame(height: CheckResultView.fadeHeight)
-                .offset(y: -CheckResultView.fadeHeight)
-                .allowsHitTesting(false)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Palette.dots)
+                .frame(height: CheckResultView.barLine)
                 .accessibilityHidden(true)
         }
+        .compositingGroup()
+        .shadow(color: Color.black.opacity(CheckResultView.barShadowOpacity), radius: 6, x: 0, y: -2)
     }
+
+    /// Lauf 19 (T7): „Schließen“ oben nur ohne Bericht (dort fehlt „Fertig“); immer rechts wie auf allen Blättern.
+    static func showsTopClose(usable: Bool) -> Bool { !usable }
+    /// Lauf 19 (T7): Alle „Schließen“-Knöpfe der App stehen rechts (Bericht ohne Inhalt, Stelle im Foto, Suchwörter).
+    static let closeOnTrailingSide = true
+    /// Lauf 19 (T8): Linie und Schatten statt Verlauf über der Knopfleiste.
+    static let barLine: CGFloat = 1
+    static let barShadowOpacity: Double = 0.06
 
     /// Grund der Kopf- und der Knopfleiste: derselbe wie die Seite (Lauf 9: Leinen, dunkel #1E1A17). Deckend, damit
     /// zwischen Beleg und Fertig-Knopf kein Text durchscheint (Mangel F3).
     static let barBackground: Color = Palette.linen
     /// Lauf 7 (D46): Höhe des Verlaufs über dem Knopf. Lauf 15 (O8): 32 statt 24.
-    static let fadeHeight: CGFloat = 32
+    /// Lauf 19 (T8): 0 – kein Verlauf mehr (Zeilen darin waren halb verblasst), stattdessen `barLine`.
+    static let fadeHeight: CGFloat = 0
     /// D24: Abstand unter dem letzten Inhalt (vorher 24). Lauf 15 (O8): 64 statt 40 – die letzte Zeile wurde vom
     /// Fertig-Knopf abgeschnitten; jetzt liegt sie auch am Ende über dem Verlauf frei.
     static let bottomPadding: CGFloat = 64

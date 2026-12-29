@@ -212,24 +212,47 @@ struct ShieldView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
                 .accessibilityAddTraits(.isHeader)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(people) { candidate in personCapsule(candidate) }
-                    Button(action: onShowProfile) {
-                        Image(systemName: "plus")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(Palette.secondaryInk)
-                            .frame(width: 48, height: 48)
-                            .overlay(Circle().strokeBorder(Palette.secondaryInk,
-                                                           style: StrokeStyle(lineWidth: 2, dash: [4, 3])))
+            // Lauf 19 (T11): „+“ fest rechts (nie angeschnitten). Passen nicht alle Personen daneben, scrollt die Reihe
+            // davor und blendet rechts sichtbar aus (vorher war ein dritter Knopf am Rand halb abgeschnitten).
+            HStack(spacing: 10) {
+                ViewThatFits(in: .horizontal) {
+                    capsuleRow
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        capsuleRow.padding(.trailing, ShieldView.personFade)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("home.person.add"))
+                    .mask(
+                        HStack(spacing: 0) {
+                            Color.black
+                            LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                                .frame(width: ShieldView.personFade)
+                        }
+                    )
                 }
-                .padding(2)
+                Button(action: onShowProfile) {
+                    Image(systemName: "plus")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Palette.secondaryInk)
+                        .frame(width: 48, height: 48)
+                        .overlay(Circle().strokeBorder(Palette.secondaryInk,
+                                                       style: StrokeStyle(lineWidth: 2, dash: [4, 3])))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("home.person.add"))
+                .fixedSize()
             }
         }
     }
+
+    private var capsuleRow: some View {
+        HStack(spacing: 10) {
+            ForEach(people) { candidate in personCapsule(candidate) }
+        }
+        .padding(2)
+    }
+
+    /// Lauf 19 (T11): „+“ steht außerhalb der scrollenden Reihe; Ausblendung rechts, wenn die Reihe scrollt.
+    static let addButtonPinned = true
+    static let personFade: CGFloat = 36
 
     private func personCapsule(_ candidate: Person) -> some View {
         let selected = candidate.id == person.id
@@ -491,11 +514,20 @@ struct ShieldView: View {
     /// Lauf 15 (O10): „ZULETZT GEPRÜFT“ in Mono, darunter die Zeilen wie in „Produkte“ (antippbar zum Bericht).
     private func recentSection(_ recent: [Check]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("home.recent").uppercased())
-                .font(.system(size: monoSize, weight: .medium, design: .monospaced))
-                .tracking(ReceiptFont.monoTracking)
-                .foregroundStyle(Palette.mono)
-                .padding(.bottom, 2)
+            // Lauf 19 (T4, Sicherheit): „Keine Garantie“ fest bei der Liste – neben der Überschrift, wenn es passt,
+            // sonst darunter.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    recentHeading
+                    Spacer(minLength: 8)
+                    ListGuaranteeNote().fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    recentHeading
+                    ListGuaranteeNote()
+                }
+            }
+            .padding(.bottom, 2)
             ForEach(Array(recent.enumerated()), id: \.offset) { index, check in
                 if index > 0 { Divider().padding(.leading, ShelfView.thumbSize + 14) }
                 NavigationLink {
@@ -509,6 +541,18 @@ struct ShieldView: View {
         .padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
         .padding(.top, 8)
     }
+
+    private var recentHeading: some View {
+        Text(T("home.recent").uppercased())
+            .font(.system(size: monoSize, weight: .medium, design: .monospaced))
+            .tracking(ReceiptFont.monoTracking)
+            .foregroundStyle(Palette.mono)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    /// Lauf 19 (T4): Wo „Keine Garantie“ auf dem Start steht (getestet).
+    static let recentShowsGuarantee = true
 
     private func open(_ row: StartRow) {
         Haptics.tap()
@@ -758,7 +802,8 @@ struct CheckRow: View {
     /// Lauf 16 (Q8): Die Kachel zeigt keinen Buchstaben und keine Packungsfarbe mehr (getestet).
     static let tileShowsLetter = false
     /// Lauf 16 (Q2): Urteilszeile bis zwei Zeilen („Kein Treffer – keine Garantie“ nie abgeschnitten).
-    static let verdictLineLimit = 2
+    /// Lauf 19 (T1): bis vier Zeilen – die Zeile nennt jetzt enthalten, Spuren und möglich zusammen.
+    static let verdictLineLimit = 4
 
     /// Lauf 12 (L14): Buchstabe groß im Vorschaubild (Anteil der Kantenlänge).
     static let letterScale: CGFloat = 0.5
@@ -803,31 +848,33 @@ struct CheckRow: View {
     /// Spur und möglich bei schwerer Allergie rot – Farbe darf nie beruhigen). „enthalten: …“ steht jetzt davor wie
     /// „Spuren: …“ und „möglich: …“, und die Namen sind dieselben kurzen wie auf Karte und Start („Nüsse“ statt
     /// „Schalenfrüchte (Nüsse)“).
+    /// Lauf 19 (T1, Sicherheit): Die Zeile nennt alle Treffer wie der Bericht – „enthalten: Kiwi, Nüsse · Spuren:
+    /// Erdnüsse, Sesam“. Vorher stand bei „enthalten“ nichts von den Spuren (Liste 2 Treffer, Bericht 4). Farbe nach
+    /// dem stärksten Treffer.
     static func line(_ verdict: Verdict, theme: Theme) -> (text: String, color: Color, marked: Bool) {
+        let style = VerdictStyle(verdict, theme: theme)
         if !verdict.contains.isEmpty {
-            return (T("shelf.row.contains", names(verdict.contains)), Palette.redInk, true)
+            return (HitList.text(verdict), Palette.redInk, true)
         }
         if !verdict.traces.isEmpty {
-            return (T("summary.traces", names(verdict.traces)), verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
+            return (HitList.text(verdict), verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
         }
-        let style = VerdictStyle(verdict, theme: theme)
         // Lauf 16 (Q2, Sicherheit): „Kein Treffer – keine Garantie“ auch in der Liste (vorher nur „Kein Treffer“).
         if verdict.level == .nothingFound { return (T("shelf.row.none"), Palette.blueGrey, false) }
         if !verdict.possible.isEmpty {
-            return (T("summary.possible", names(verdict.possible)),
-                    verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
+            return (HitList.text(verdict), verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
         }
         return (style.title, style.color, false)
     }
 
     /// Lauf 11 (H14): kurzer Name eines Treffers („Nüsse“), eigene Einträge wie eingetragen.
     static func shortName(_ hit: Hit) -> String {
-        hit.allergen?.shortTitle ?? hit.title
+        HitList.shortName(hit)
     }
 
-    /// Höchstens drei kurze Namen, durch Komma getrennt.
+    /// Höchstens drei kurze Namen, durch Komma getrennt. Lauf 19 (T1): weitere als sichtbares „+n“.
     static func names(_ hits: [Hit]) -> String {
-        hits.prefix(3).map { shortName($0) }.joined(separator: ", ")
+        HitList.names(hits)
     }
 
     /// Lauf 11 (H4): Schriftstärke der Urteilszeile: enthalten fett, Spur/möglich mittel, sonst normal.
@@ -865,6 +912,68 @@ struct CheckRow: View {
     static let badgeSize: CGFloat = 28
     static let badgeSymbolSize: CGFloat = 20
     static let badgeRing: CGFloat = 2
+}
+
+/// Lauf 19 (T1, T3, Sicherheit): Treffer einer Prüfung als kurzer Text für Listen und den Querverweis, ohne
+/// View-Aufruf (auch für `CrossCheck`). Je Stufe höchstens `maxNames` kurze Namen, weitere als sichtbares „+n“ – nie
+/// still gekürzt. Reihenfolge wie im Bericht: enthalten, Spuren, möglich.
+enum HitList {
+    static let maxNames = 3
+
+    /// Kurzer Name eines Treffers („Nüsse“), eigene Einträge wie eingetragen.
+    static func shortName(_ hit: Hit) -> String {
+        hit.allergen?.shortTitle ?? hit.title
+    }
+
+    /// Wie viele Namen einer Stufe nicht ausgeschrieben sind (stehen als „+n“ da).
+    static func hiddenCount(_ hits: [Hit]) -> Int {
+        max(0, hits.count - maxNames)
+    }
+
+    /// „Kiwi, Nüsse“ bzw. „A, B, C +2“.
+    static func names(_ hits: [Hit]) -> String {
+        let shown = hits.prefix(maxNames).map { shortName($0) }.joined(separator: ", ")
+        let hidden = hiddenCount(hits)
+        return hidden > 0 ? shown + " +" + String(hidden) : shown
+    }
+
+    /// Stufen mit Treffern, jeweils mit dem Textschlüssel („enthalten: %@“, „Spuren: %@“, „möglich: %@“).
+    static func groups(_ verdict: Verdict) -> [(key: String, hits: [Hit])] {
+        let all: [(key: String, hits: [Hit])] = [("shelf.row.contains", verdict.contains),
+                                                 ("summary.traces", verdict.traces),
+                                                 ("summary.possible", verdict.possible)]
+        return all.filter { !$0.hits.isEmpty }
+    }
+
+    /// „enthalten: Kiwi, Nüsse · Spuren: Erdnüsse, Sesam“; ohne Treffer leer.
+    static func text(_ verdict: Verdict) -> String {
+        groups(verdict).map { T($0.key, names($0.hits)) }.joined(separator: " · ")
+    }
+
+    /// Zahl der Treffer, die der Text nennt (ausgeschriebene Namen plus „+n“). Gleich `verdict.hits.count` (getestet).
+    static func listedCount(_ verdict: Verdict) -> Int {
+        groups(verdict).reduce(0) { $0 + min($1.hits.count, maxNames) + hiddenCount($1.hits) }
+    }
+}
+
+/// Lauf 19 (T4, Sicherheit): kleine, feste Zeile „Keine Garantie – Rezepturen ändern sich.“ über Produktlisten (Start
+/// „Zuletzt geprüft“ und „Produkte“); die Zeilen „Kein Treffer – keine Garantie“ bleiben zusätzlich.
+struct ListGuaranteeNote: View {
+    @Environment(\.theme) private var theme
+
+    static var text: String { T("bon.noguarantee") }
+    static let symbol = NoHitMark.symbol
+
+    var body: some View {
+        Label {
+            Text(ListGuaranteeNote.text)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: ListGuaranteeNote.symbol).accessibilityHidden(true)
+        }
+        .font(theme.font(.caption, weight: .medium))
+        .foregroundStyle(Palette.secondaryInk)
+    }
 }
 
 /// Lauf 13 (Z3): Packungsfarbe der Vorschau, außerhalb der Ansicht (läuft auch abseits des Hauptthreads).

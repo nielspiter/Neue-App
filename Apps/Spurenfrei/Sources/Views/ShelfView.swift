@@ -106,7 +106,18 @@ struct ShelfView: View {
                     Label(T("shelf.export"), systemImage: "square.and.arrow.up")
                 }
             } label: {
-                toolIcon(ShelfView.menuSymbol(filter: filter, savedOnly: savedOnly))
+                // Lauf 19 (T12): Symbol mit Wort „Filter“ (das Symbol allein sah wie ein Menü aus).
+                Label(T("shelf.filter"), systemImage: ShelfView.menuSymbol(filter: filter, savedOnly: savedOnly))
+                    .labelStyle(.titleAndIcon)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    .lineLimit(1)
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 36)
+                    .overlay(Capsule().strokeBorder(theme.accent, lineWidth: 1))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                    .fixedSize()
             }
             .accessibilityLabel(T("shelf.filter"))
             .accessibilityValue(savedOnly ? filter.title + ", " + T("shelf.filter.saved") : filter.title)
@@ -201,6 +212,10 @@ struct ShelfView: View {
                                                    dueShown: visible.filter { dueIDs.contains(ObjectIdentifier($0.latest)) }.count,
                                                    filtered: isFiltered)
                 if let banner { recheckBanner(banner) }
+                // Lauf 19 (T4, Sicherheit): „Keine Garantie – Rezepturen ändern sich.“ fest über den Zeilen (vorher nur
+                // im Bericht).
+                ListGuaranteeNote()
+                    .padding(.bottom, 2)
                 if visible.isEmpty {
                     Text(savedOnly ? T("shelf.noSaved") : T("shelf.noMatch"))
                         .font(theme.font(.subheadline))
@@ -312,9 +327,13 @@ struct ShelfView: View {
     static let thumbSize: CGFloat = 56
 
     /// Symbol des Filter-Menüs: gefüllt, solange ein anderer Filter als "Alle" gilt (D21).
+    /// Lauf 19 (T12): auch ohne Filter das Filter-Symbol im Kreis (vorher ≡, wirkte wie ein Menü), dazu das Wort.
     static func filterSymbol(_ filter: ShelfFilter) -> String {
-        filter == .all ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill"
+        filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
     }
+
+    /// Lauf 19 (T12): Das Filter-Menü trägt sichtbar das Wort „Filter“ (getestet).
+    static let filterShowsTitle = true
 
     /// Löscht alle Prüfungen dieses Produkts (die Zeile steht für alle).
     private func delete(_ group: ShelfGroup) {

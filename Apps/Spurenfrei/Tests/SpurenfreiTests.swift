@@ -1656,7 +1656,8 @@ final class SpurenfreiTests: XCTestCase {
     /// Lauf 4, D21: Filter als Menü in der Leiste; Symbol gefüllt, sobald ein Filter gilt.
     @MainActor
     func testShelfFilterMenuSymbol() {
-        XCTAssertEqual(ShelfView.filterSymbol(.all), "line.3.horizontal.decrease")
+        // Lauf 19 (T12, gewollt): auch ohne Filter das Filter-Symbol im Kreis (≡ wirkte wie ein Menü).
+        XCTAssertEqual(ShelfView.filterSymbol(.all), "line.3.horizontal.decrease.circle")
         for filter in ShelfFilter.allCases where filter != .all {
             XCTAssertEqual(ShelfView.filterSymbol(filter), "line.3.horizontal.decrease.circle.fill")
         }
@@ -2609,7 +2610,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertGreaterThan(alpha(true), alpha(false))
         XCTAssertGreaterThan(alpha(false), 0)
         // Lauf 15 (O8, gewollt): Verlauf 32 statt 24 pt.
-        XCTAssertEqual(CheckResultView.fadeHeight, 32)
+        // Lauf 19 (T8, gewollt): kein Verlauf mehr (Zeilen darin halb verblasst), dafür eine Linie über der Leiste.
+        XCTAssertEqual(CheckResultView.fadeHeight, 0)
+        XCTAssertGreaterThan(CheckResultView.barLine, 0)
     }
 
     /// D42: Titel "Für mich" + Allergen-Chips statt des langen Satzes; Sucher 130 pt; Unterzeilen zwei Zeilen.
@@ -3100,7 +3103,9 @@ final class SpurenfreiTests: XCTestCase {
             XCTAssertNotNil(contains.symbol)
             for status in [FindingStatus.traces, .possible] {
                 let trace = HitChip.style(status, tracesMatter: severe)
-                XCTAssertEqual(trace.fill, Color.clear, "Spur ohne Fläche")
+                // Lauf 19 (T5, gewollt): Spur auf Papier statt durchsichtig (Kontrast auf dem rosa Kopf), keine Rot-Fläche.
+                XCTAssertEqual(trace.fill, HitChip.traceFill, "Spur auf Papier")
+                XCTAssertNotEqual(trace.fill, Palette.hitFill)
                 XCTAssertTrue(trace.dashed)
                 XCTAssertEqual(trace.weight, .semibold)
                 XCTAssertNil(trace.symbol)
@@ -3270,7 +3275,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(CheckReport.headTitle(productName: "Knusper-Müsli", brand: "Hofgold"), "Hofgold · Knusper-Müsli")
         XCTAssertEqual(CheckReport.headTitle(productName: "", brand: ""), T("bon.head"))
         let now = Date()
-        XCTAssertEqual(CheckReport.headTime(now, now: now), now.formatted(date: .omitted, time: .shortened))
+        // Lauf 19 (T6, gewollt): auch heute mit Datum vor der Uhrzeit („29.12. · 09:41“).
+        XCTAssertTrue(CheckReport.headTime(now, now: now).hasSuffix(" · " + now.formatted(date: .omitted, time: .shortened)))
         // Querverweis: dieselbe Liste für eine andere Person.
         let other = CrossCheck.make(person: Person(id: Person.meID, name: "Ich", profile: severe), analysis: analysis,
                                     theme: AppRecipe.theme)
@@ -3616,7 +3622,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(CheckRow.lineWeight(verdict), .bold)
         let line = CheckRow.line(verdict, theme: AppRecipe.theme)
         XCTAssertEqual(line.color, Palette.redInk)
-        XCTAssertEqual(line.text, T("shelf.row.contains", CheckRow.names(verdict.contains)))
+        // Lauf 19 (T1, gewollt): Die Zeile nennt nach „enthalten: …“ auch die Spuren (wie der Bericht).
+        XCTAssertTrue(line.text.hasPrefix(T("shelf.row.contains", CheckRow.names(verdict.contains))), line.text)
+        XCTAssertEqual(line.text, HitList.text(verdict))
         let traceOnly = label("de", [Ingredient(text: "Zucker", translation: "")], traces: "Kann Spuren von Erdnüssen enthalten.")
         let mild = AllergenCheck.verdict(for: traceOnly, profile: AllergyProfile(allergens: [.peanuts], severity: .allergy))
         XCTAssertEqual(CheckRow.lineWeight(mild), .medium)
@@ -5116,7 +5124,9 @@ final class SpurenfreiTests: XCTestCase {
     /// Lauf 17, R8: „Vorzeigen“/„Teilen“ der Allergie-Karte stehen fest über der Menüleiste.
     @MainActor
     func testLauf17R8CardActionsPinned() {
-        XCTAssertTrue(AllergyCardScreen.actionsPinned)
+        // Lauf 19 (T9, gewollt): keine feste Leiste mehr (dort noch angeschnitten), die Knöpfe stehen über der Karte.
+        XCTAssertFalse(AllergyCardScreen.actionsPinned)
+        XCTAssertTrue(AllergyCardScreen.actionsAbovePreview)
         XCTAssertGreaterThan(AllergyCardScreen.actionBarVertical, 0)
         XCTAssertGreaterThan(AllergyCardScreen.actionBarFade, 0)
         XCTAssertTrue(AllergyCardScreen.shareBesideShow)
@@ -5339,5 +5349,233 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertTrue(Household.extras(from: Data()).isEmpty)
         let people = Household.people(answersData: Data(), extrasData: data)
         XCTAssertEqual(people.map(\.id), [Person.meID, "a", "b"])
+    }
+
+    // MARK: Prüfrunde 29.12., Lauf 19 (Design)
+
+    /// Lauf 19, T1 (Sicherheit): Die Listenzeile nennt so viele Treffer wie der Bericht – für jedes Beispielprodukt
+    /// und beide Personen; weitere Namen nur als sichtbares „+n“.
+    @MainActor
+    func testLauf19T1ListCountEqualsReport() throws {
+        let base = try demo()
+        let me = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        var analyses = ScreenshotSupport.samples.map { ScreenshotSupport.seededAnalysis(base: base, sample: $0) }
+        analyses.append(base)
+        analyses.append(CheckResultView.noHitSample(from: base))
+        var withHits = 0
+        for analysis in analyses {
+            for profile in [me, mia] {
+                let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
+                let line = CheckRow.line(verdict, theme: AppRecipe.theme)
+                var listed = 0
+                for group in HitList.groups(verdict) {
+                    for hit in group.hits.prefix(HitList.maxNames) {
+                        XCTAssertTrue(line.text.contains(HitList.shortName(hit)), "\(line.text) – \(hit.title)")
+                        listed += 1
+                    }
+                    let hidden = HitList.hiddenCount(group.hits)
+                    if hidden > 0 {
+                        XCTAssertTrue(line.text.contains("+" + String(hidden)), line.text)
+                        listed += hidden
+                    }
+                }
+                // Zahl in der Liste = Zahl im Bericht (`HitSummary.countLine(verdict.hits.count)`).
+                XCTAssertEqual(listed, verdict.hits.count, "\(analysis.product.name): \(line.text)")
+                XCTAssertEqual(HitList.listedCount(verdict), verdict.hits.count, analysis.product.name)
+                if !verdict.hits.isEmpty { withHits += 1 }
+            }
+        }
+        XCTAssertGreaterThanOrEqual(withHits, 3)
+        // Knusper-Müsli für „Ich“: 4 Treffer, die Zeile nennt auch die Spuren (vorher nur „enthalten: Kiwi, Nüsse“).
+        let muesli = AllergenCheck.verdict(for: base, profile: me)
+        XCTAssertEqual(muesli.hits.count, 4)
+        let muesliLine = CheckRow.line(muesli, theme: AppRecipe.theme).text
+        XCTAssertTrue(muesliLine.contains(T("summary.traces", HitList.names(muesli.traces))), muesliLine)
+        // Hafer-Kekse für „Ich“: Nüsse enthalten und Sesam als Spur.
+        let cookies = AllergenCheck.verdict(for: CheckResultView.noHitSample(from: base), profile: me)
+        XCTAssertFalse(cookies.traces.isEmpty)
+        XCTAssertTrue(CheckRow.line(cookies, theme: AppRecipe.theme).text.contains(Allergen.sesame.shortTitle))
+        // Mehr als drei Namen je Stufe: „+n“ statt still gekürzt.
+        let five: [Hit] = [Allergen.nuts, .peanuts, .sesame, .milk, .eggs].map {
+            Hit(key: $0.rawValue, title: $0.title, status: .contains, reason: "", allergen: $0, fromText: true)
+        }
+        XCTAssertEqual(HitList.hiddenCount(five), 2)
+        XCTAssertTrue(HitList.names(five).hasSuffix(" +2"), HitList.names(five))
+        XCTAssertEqual(CheckRow.names(five), HitList.names(five))
+        XCTAssertGreaterThanOrEqual(CheckRow.verdictLineLimit, 3)
+    }
+
+    /// Lauf 19, T2 (Sicherheit): Die gelesene Zeile unter dem Foto bricht nie ohne „…“ ab; eine offene Klammer wird
+    /// mit der nächsten Zeile geschlossen.
+    func testLauf19T2ReadLineMarksCuts() {
+        let lines = ["Zutaten: Haferflocken, Zucker,", "Haselnüsse (8 %), Fruchtmischung (Erdbeere,",
+                     "Himbeere), Sonnenblumenöl.", "Kann Spuren von Erdnüssen enthalten."]
+        let text = PhotoSpot.readText(lines: lines, range: 1...1)
+        XCTAssertTrue(text.contains("Fruchtmischung (Erdbeere, Himbeere)"), text)
+        XCTAssertTrue(text.hasPrefix(PhotoSpot.ellipsis), text)
+        XCTAssertFalse(text.hasSuffix(PhotoSpot.ellipsis), text)
+        let open = PhotoSpot.readText(lines: ["Haselnüsse, Fruchtmischung (Erdbeere,"], range: 0...0)
+        XCTAssertTrue(open.hasSuffix(PhotoSpot.ellipsis), open)
+        let middle = PhotoSpot.readText(lines: ["Zutaten.", "Zucker Haselnüsse", "Salz."], range: 1...1)
+        XCTAssertFalse(middle.hasPrefix(PhotoSpot.ellipsis), middle)
+        XCTAssertTrue(middle.hasSuffix(PhotoSpot.ellipsis), middle)
+        XCTAssertEqual(PhotoSpot.readText(lines: ["Haselnüsse."], range: 0...0), "Haselnüsse.")
+        XCTAssertEqual(PhotoSpot.readText(lines: [], range: 0...0), "")
+        XCTAssertTrue(PhotoSpot.continues("Erdbeere,"))
+        XCTAssertTrue(PhotoSpot.continues("Fruchtmischung (Erdbeere"))
+        XCTAssertFalse(PhotoSpot.continues("Himbeere)."))
+        // Kein Ergebnis endet auf Komma oder offener Klammer ohne „…“.
+        for index in lines.indices {
+            let shown = PhotoSpot.readText(lines: lines, range: index...index)
+            if PhotoSpot.continues(shown.replacingOccurrences(of: PhotoSpot.ellipsis, with: "")) {
+                XCTAssertTrue(shown.hasSuffix(PhotoSpot.ellipsis), shown)
+            }
+        }
+    }
+
+    /// Lauf 19, T3 (Sicherheit): Der Kasten „Ich: nicht geeignet · 2 Treffer“ nennt die Treffer mit Namen.
+    @MainActor
+    func testLauf19T3CrossCheckNamesHits() throws {
+        let sample = CheckResultView.noHitSample(from: try demo())
+        let me = Person(id: Person.meID, name: "Ich",
+                        profile: AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe))
+        let cross = CrossCheck.make(person: me, analysis: sample, theme: AppRecipe.theme)
+        let verdict = AllergenCheck.verdict(for: sample, profile: me.profile)
+        XCTAssertGreaterThan(cross.hitCount, 0)
+        XCTAssertEqual(cross.hitCount, verdict.hits.count)
+        XCTAssertEqual(cross.hitNames, HitList.text(verdict))
+        for hit in verdict.hits {
+            XCTAssertTrue(cross.hitNames.contains(HitList.shortName(hit)), cross.hitNames)
+        }
+        XCTAssertEqual(HitList.listedCount(verdict), cross.hitCount)
+        let leo = Person(id: "leo", name: "Leo", profile: AllergyProfile(allergens: [.fish]))
+        XCTAssertTrue(CrossCheck.make(person: leo, analysis: sample, theme: AppRecipe.theme).hitNames.isEmpty)
+    }
+
+    /// Lauf 19, T4 (Sicherheit): Listen tragen fest „Keine Garantie“; Kein-Treffer-Zeilen weiterhin dazu.
+    @MainActor
+    func testLauf19T4ListsShowNoGuarantee() throws {
+        XCTAssertTrue(ShieldView.recentShowsGuarantee)
+        XCTAssertEqual(ListGuaranteeNote.text, T("bon.noguarantee"))
+        XCTAssertNotNil(UIImage(systemName: ListGuaranteeNote.symbol))
+        for forbidden in NoHitMark.forbidden { XCTAssertFalse(ListGuaranteeNote.symbol.contains(forbidden)) }
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["bon.noguarantee"] ?? "").isEmpty, language)
+        }
+        XCTAssertTrue((try lauf10Table("de")["bon.noguarantee"] ?? "").contains("Garantie"))
+        let clean = label("de", [Ingredient(text: "Zucker", translation: "")])
+        let none = AllergenCheck.verdict(for: clean, profile: AllergyProfile(allergens: [.peanuts]))
+        XCTAssertEqual(CheckRow.line(none, theme: AppRecipe.theme).text, T("shelf.row.none"))
+        XCTAssertTrue((try lauf10Table("de")["shelf.row.none"] ?? "").contains("Garantie"))
+    }
+
+    /// Lauf 19, T5: Spur-Chip in Bernstein ≥ 4,5:1 auch im rosa Kopf (Chip auf Papier), hell und dunkel.
+    @MainActor
+    func testLauf19T5TraceChipContrast() {
+        let style = HitChip.style(.traces, tracesMatter: false)
+        XCTAssertEqual(style.fill, Palette.paper)
+        XCTAssertEqual(style.text, Palette.amberInk)
+        for dark in [false, true] {
+            let ink = rgb(PaletteValues.amberInk, dark: dark)
+            let paper = rgb(PaletteValues.paper, dark: dark)
+            XCTAssertGreaterThanOrEqual(contrast(ink, paper), 4.5, "dunkel: \(dark)")
+        }
+        // Vorher: Bernstein direkt auf Rosa unter 4,5:1.
+        XCTAssertLessThan(contrast(rgb(PaletteValues.amberInk, dark: false), rgb(PaletteValues.tintAvoid, dark: false)), 4.5)
+        // Bei schwerer Allergie Rot auf Papier.
+        let severe = HitChip.style(.traces, tracesMatter: true)
+        XCTAssertEqual(severe.text, Palette.redInk)
+        XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.redInk, dark: false), rgb(PaletteValues.paper, dark: false)), 4.5)
+    }
+
+    /// Lauf 19, T6: Belegkopf mit Datum und Uhrzeit; Merken-Knopf mit Wort und sichtbarem Zustand.
+    @MainActor
+    func testLauf19T6HeadDateAndSaveLabel() {
+        let date = Date()
+        let head = CheckReport.headTime(date, now: date)
+        XCTAssertTrue(head.hasPrefix(date.formatted(.dateTime.day().month(.twoDigits))), head)
+        XCTAssertTrue(head.hasSuffix(date.formatted(date: .omitted, time: .shortened)), head)
+        XCTAssertNotEqual(head, date.formatted(date: .omitted, time: .shortened))
+        XCTAssertNotEqual(FavoriteButton.title(on: true), FavoriteButton.title(on: false))
+        XCTAssertEqual(FavoriteButton.symbol(on: true), "star.fill")
+        XCTAssertEqual(FavoriteButton.symbol(on: false), "star")
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = (try? lauf10Table(language)) ?? [:]
+            XCTAssertFalse((table["favorite.short.add"] ?? "").isEmpty, language)
+            XCTAssertFalse((table["favorite.short.on"] ?? "").isEmpty, language)
+            XCTAssertNotEqual(table["favorite.short.add"], table["favorite.short.on"], language)
+        }
+    }
+
+    /// Lauf 19, T7: Im Bericht nur „Fertig“ unten; „Schließen“ nur ohne Bericht und dann rechts wie überall.
+    @MainActor
+    func testLauf19T7OneCloseOneSide() {
+        XCTAssertFalse(CheckResultView.showsTopClose(usable: true))
+        XCTAssertTrue(CheckResultView.showsTopClose(usable: false))
+        XCTAssertTrue(CheckResultView.closeOnTrailingSide)
+    }
+
+    /// Lauf 19, T8: Kein Verlauf über „Fertig“ (Begründung nie halb verblasst), Endabstand bleibt.
+    @MainActor
+    func testLauf19T8NoFadeOverDone() {
+        XCTAssertEqual(CheckResultView.fadeHeight, 0)
+        XCTAssertGreaterThan(CheckResultView.barLine, 0)
+        XCTAssertGreaterThanOrEqual(CheckResultView.bottomPadding, 56)
+        XCTAssertLessThan(CheckResultView.barShadowOpacity, 0.2)
+    }
+
+    /// Lauf 19, T9: Knöpfe der Karte über der Vorschau, nicht mehr unten an der Menüleiste.
+    @MainActor
+    func testLauf19T9CardButtonsAbovePreview() {
+        XCTAssertTrue(AllergyCardScreen.actionsAbovePreview)
+        XCTAssertFalse(AllergyCardScreen.actionsPinned)
+        XCTAssertTrue(AllergyCardScreen.shareBesideShow)
+    }
+
+    /// Lauf 19, T10: eigene Einträge (Kiwi) in der Vorschau unter derselben Überschrift wie im Vollbild.
+    @MainActor
+    func testLauf19T10PreviewGroupsCustomLikeFull() throws {
+        XCTAssertTrue(AllergyCardScreen.previewGroupsCustom)
+        let profile = AllergyProfile(allergens: [.nuts], custom: ["Kiwi"], severity: .severe)
+        for language in CardLanguage.all {
+            let content = CardContent(profile: profile, language: language)
+            XCTAssertEqual(AllergyCardScreen.previewCustomTitle(appLanguage: language.code), content.customTitle, language.code)
+        }
+        XCTAssertEqual(AllergyCardScreen.previewCustomTitle(appLanguage: "xx"), CardLanguage.english.custom)
+        XCTAssertEqual(AllergyCardScreen.previewCustomTitle(appLanguage: "de"), "Außerdem:")
+    }
+
+    /// Lauf 19, T11: „+“ fest neben den Personen, die Reihe davor blendet beim Scrollen sichtbar aus.
+    @MainActor
+    func testLauf19T11PersonRowNotCut() {
+        XCTAssertTrue(ShieldView.addButtonPinned)
+        XCTAssertGreaterThanOrEqual(ShieldView.personFade, 24)
+    }
+
+    /// Lauf 19, T12: Filter mit Filter-Symbol im Kreis und dem Wort „Filter“.
+    @MainActor
+    func testLauf19T12FilterSymbolClear() throws {
+        XCTAssertTrue(ShelfView.filterShowsTitle)
+        for filter in ShelfFilter.allCases {
+            let symbol = ShelfView.filterSymbol(filter)
+            XCTAssertTrue(symbol.hasPrefix("line.3.horizontal.decrease.circle"), symbol)
+            XCTAssertNotNil(UIImage(systemName: symbol), symbol)
+        }
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["shelf.filter"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Lauf 19, T19: Schutzplan zählt wie der Fragebogen („3 von 3“), keine Striche daneben.
+    @MainActor
+    func testLauf19T19PlanCountsLikeQuestionnaire() throws {
+        XCTAssertFalse(ShieldPlanView.showsSegments)
+        XCTAssertEqual(ShieldPlanView.counterText, T("plan.counter", ShieldPlanView.progressSegments, ShieldPlanView.progressSegments))
+        for language in SpurenfreiTests.lauf10Languages {
+            let text = try XCTUnwrap(try lauf10Table(language)["plan.counter"], language)
+            XCTAssertTrue(text.contains("%1$d") && text.contains("%2$d"), language)
+        }
+        XCTAssertEqual(try lauf10Table("de")["plan.counter"], "%1$d von %2$d")
     }
 }

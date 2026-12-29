@@ -449,3 +449,6 @@
 "home.person.severe.one" = "Grave · 1 allergene";
 "home.person.severe.many" = "Grave · %d allergeni";
 "spot.reason" = "Corrispondenza per %1$@: %2$@";
+"plan.counter" = "%1$d di %2$d";
+"favorite.short.add" = "Salva";
+"favorite.short.on" = "Salvato";

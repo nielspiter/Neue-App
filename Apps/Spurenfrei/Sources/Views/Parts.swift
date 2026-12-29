@@ -569,9 +569,14 @@ struct HitChip: View {
             return Style(fill: Palette.hitFill, line: Palette.hitLine, text: Palette.redInk, dashed: false,
                          weight: .bold, symbol: "xmark.octagon.fill")
         }
-        return Style(fill: Color.clear, line: tone.underline ?? Palette.traceLine, text: tone.ink, dashed: true,
+        // Lauf 19 (T5): Spur-Chip auf Papier statt durchsichtig – auf dem rosa Kopf (#FCE8E8) hatte Bernstein #9A6200 nur
+        // 4,3:1, auf Papier #FFFCF6 5,0:1 (dunkel #F2B84B auf #312B25 7,8:1). Weiter ohne Rot-Fläche, gestrichelt.
+        return Style(fill: HitChip.traceFill, line: tone.underline ?? Palette.traceLine, text: tone.ink, dashed: true,
                      weight: .semibold, symbol: nil)
     }
+
+    /// Lauf 19 (T5): Grund des Spur-/möglich-Chips.
+    static let traceFill: Color = Palette.paper
 
     var body: some View {
         let style = HitChip.style(hit.status, tracesMatter: tracesMatter)
@@ -1096,10 +1101,18 @@ struct FavoriteButton: View {
             check.toggleFavorite(for: activeID)
             try? context.save()
         } label: {
-            Image(systemName: on ? "star.fill" : "star")
+            // Lauf 19 (T6): Stern mit Wort „Merken“ / „Gemerkt“ (der Stern allein las sich wie „bewerten“).
+            Label(FavoriteButton.title(on: on), systemImage: FavoriteButton.symbol(on: on))
+                .labelStyle(.titleAndIcon)
+                .font(.subheadline.weight(.semibold))
         }
         .accessibilityLabel(on ? T("favorite.remove") : T("favorite.add"))
+        .accessibilityValue(FavoriteButton.title(on: on))
     }
+
+    /// Lauf 19 (T6): sichtbarer Zustand.
+    static func title(on: Bool) -> String { on ? T("favorite.short.on") : T("favorite.short.add") }
+    static func symbol(on: Bool) -> String { on ? "star.fill" : "star" }
 }
 
 /// Vier Ecken eines Suchers (Start "Prüfen").

@@ -53,8 +53,47 @@ enum PhotoSpot {
                     word = PhotoSpot.flipped(box.boundingBox)
                 }
             }
-            return Match(rect: rect, text: range.map { lines[$0] }.joined(separator: " "), word: word)
+            return Match(rect: rect, text: PhotoSpot.readText(lines: lines, range: range), word: word)
         }.value
+    }
+
+    /// Lauf 19 (T2, Sicherheit): Text unter dem Foto. Endet die gefundene Zeile mitten in einer Klammer oder Aufzählung
+    /// („Fruchtmischung (Erdbeere,“), kommt die nächste gelesene Zeile dazu. Geht der Satz davor oder danach weiter,
+    /// steht „…“ – nie ein stiller Abbruch.
+    static func readText(lines: [String], range: ClosedRange<Int>) -> String {
+        guard !lines.isEmpty, range.lowerBound >= 0, range.upperBound < lines.count else { return "" }
+        var end = range.upperBound
+        var text = (range.lowerBound...end).map { lines[$0] }.joined(separator: " ")
+        while end + 1 < lines.count, end - range.upperBound < maxExtraLines, continues(text) {
+            end += 1
+            text += " " + lines[end]
+        }
+        text = text.trimmingCharacters(in: .whitespaces)
+        let before = range.lowerBound > 0 && !endsSentence(lines[range.lowerBound - 1])
+        let after = !endsSentence(text) && (end + 1 < lines.count || continues(text))
+        return (before ? ellipsis + " " : "") + text + (after ? " " + ellipsis : "")
+    }
+
+    /// Lauf 19 (T2): höchstens so viele Zeilen kommen hinzu, um eine offene Klammer oder Aufzählung zu schließen.
+    static let maxExtraLines = 2
+    static let ellipsis = "…"
+
+    /// Lauf 19 (T2): Endet der Text mitten in etwas (offene Klammer, Komma, Doppelpunkt, Bindestrich)?
+    static func continues(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        let open = trimmed.filter { $0 == "(" || $0 == "[" }.count
+        let close = trimmed.filter { $0 == ")" || $0 == "]" }.count
+        if open > close { return true }
+        guard let last = trimmed.last else { return false }
+        let marks: [Character] = [",", ";", ":", "-", "‐", "–"]
+        return marks.contains(last)
+    }
+
+    /// Lauf 19 (T2): Endet der Text mit einem Satzende?
+    static func endsSentence(_ text: String) -> Bool {
+        guard let last = text.trimmingCharacters(in: .whitespaces).last else { return true }
+        let marks: [Character] = [".", "!", "?"]
+        return marks.contains(last)
     }
 
     /// Lauf 14 (AB2): Bild für die Texterkennung: das Foto aufrecht in voller Auflösung (nie das verkleinerte

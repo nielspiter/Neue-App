@@ -80,20 +80,26 @@ struct ShieldPlanView: View {
 
     /// Lauf 7 (D49): Schrittanzeige wie im Fragebogen, alle drei Abschnitte voll: „Fertig eingerichtet“.
     /// Lauf 12 (L15): kräftiger (6 pt hoch, 30 pt breit, Schrift in Tinte), vorher blass.
+    /// Lauf 19 (T19): dieselbe Zählweise wie der Fragebogen davor („1 von 3“, „2 von 3“ …): hier „3 von 3 · Fragebogen
+    /// fertig“. Vorher drei Striche – zwei Zählweisen hintereinander.
     private var progress: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 4) {
-                ForEach(0..<ShieldPlanView.progressSegments, id: \.self) { _ in
-                    Capsule().fill(theme.accent).frame(width: ShieldPlanView.progressWidth, height: ShieldPlanView.progressHeight)
-                }
-            }
+        HStack(spacing: 8) {
+            Text(ShieldPlanView.counterText)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(Color.readableSecondary)
+                .monospacedDigit()
             Label(T("plan.progress"), systemImage: "checkmark")
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("plan.progress"))
+        .accessibilityLabel(ShieldPlanView.counterText + ", " + T("plan.progress"))
     }
+
+    /// Lauf 19 (T19): „3 von 3“ wie der Zähler im Fragebogen.
+    static var counterText: String { T("plan.counter", progressSegments, progressSegments) }
+    /// Lauf 19 (T19): keine Striche mehr (getestet).
+    static let showsSegments = false
 
     static let progressWidth: CGFloat = 30
     static let progressHeight: CGFloat = 6

@@ -449,3 +449,6 @@
 "home.person.severe.one" = "Schwer · 1 Allergen";
 "home.person.severe.many" = "Schwer · %d Allergene";
 "spot.reason" = "Treffer für %1$@: %2$@";
+"plan.counter" = "%1$d von %2$d";
+"favorite.short.add" = "Merken";
+"favorite.short.on" = "Gemerkt";
