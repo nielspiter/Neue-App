@@ -336,3 +336,27 @@ F9 Ehrlichkeit Gratis-Anzeige – „Noch 3 Fotos gratis“ (HomeView.swift scan
 F10 Resources/*/Localizable.strings:188 kern.consent.send.detail – Die Zustimmung nennt nicht alles, was laut Datenblatt (APP.md) gesendet wird: Personen, Kochzeit, Können sowie abgewählte und ergänzte Zutaten fehlen. Schwere niedrig. Vorschlag: „Küchen-Angaben (… Personen, Kochzeit, Können …)“ ergänzen.
 F11 Sources/Export.swift:13 – CSV ohne Schutz gegen Formeln und ohne Anführungszeichen. KI-Namen mit „=“, „+“, „-“, „@“ am Anfang werden in Excel/Numbers als Formel gelesen, „"“ zerlegt Felder. Schwere niedrig. Vorschlag: Felder in Anführungszeichen setzen, vorne `'` vor `= + - @`.
 F12 APP.md Datenblatt – „KI-Dienst (OpenAI)“ fest eingetragen, der Proxy kann per `PROVIDER` auf anthropic umgestellt werden. PrivacyInfo meldet Allergien nicht als Gesundheitsangabe (nur OtherUserContent). Schwere niedrig. (Steuerung/Inhaber: Datenblatt und App-Datenschutzangaben beim Wechsel mitziehen, Einordnung der Allergien entscheiden)
+
+## Lauf 16 Design (29.12., frischer Prüfer, Bilder 58145613b aus Stand 6018f8573, Mac grün 231 Tests)
+Gesamt (16 Bilder): 1 Klarheit 8 · 2 Ästhetik 8 · 3 Handwerk 7 · 4 Eigenständigkeit 7,5 · 5 Durchgängigkeit 7 = Ø 7,5
+Nur App-eigene (2-plan, 3-start, 3c-leer, 4-*, 5, 8, 9): 1 8,5 · 2 8,5 · 3 7,5 · 4 8,5 · 5 8 = Ø 8,2
+S1 9-ergebnis y≈425–640: Unterzeile „Zuerst, was heute weg muss“, aber Top-Rezept nutzt weder Reis vom Vortag noch Spinat (beide „Heute“ in 3-start), nur Zucchini (2 Tage)/Feta/Tomaten. Widerspricht dem Kernversprechen. Vorschlag: Beispiel-Top-Rezept mit Reis+Spinat (z. B. Reispfanne mit Spinat) oder Unterzeile ändern.
+S2 9-ergebnis y≈310: „5 Zutaten erkannt“, Vorrat in 3-start hat 8 (Spinat, Naturjoghurt, Haferflocken fehlen), Spinat ist „heute weg“. Vorschlag: Erkennungs-Beispiel = gleicher Vorrat oder „5 von 8 im Foto erkannt, Rest aus Vorrat“.
+S3 9-ergebnis y≈780: zweite Karte („20 Min. · Einfach · ca. 360–540 kcal“) läuft halbtransparent unter den Knopf, wirkt ausgewaschen. Vorschlag: unterer Verlauf deckend oder Abstand bis Knopfoberkante + 16 pt.
+S4 4-rezept y≈745–795: Karte „5 Schritte“ wird vom Knopf abgeschnitten, Schritt 1 („Zucchini in dünne Scheiben“) ausgewaschen; Knopf wiederholt „5 Schritte“. Vorschlag: Knopf nur „Jetzt kochen“, Verlauf hinter Knopf deckend.
+S5 4-rezept y≈546: „Eier“ ohne Haltbarkeitszeile, in 3-start „noch 13 Tage“; in 3c-leer y≈433 „noch 12 Tage“. Vorschlag: einheitliche Beispielwerte, jede Zutat mit „noch X Tage“.
+S6 5-fortschritt y≈583 vs y≈772: Abzeichen „Erstes Gericht 29. Dez.“, Wochenleiste zeigt aber schon Montag (28.) 2 gerettet. Vorschlag: Datum 28. Dez.
+S7 4-rezepte y≈470/495: „Gebratener Reis … verbraucht Reis vom Vortag, Eier und Zucchini“ = 3, Abzeichen „2 gerettet“; Reis vom Vortag steht trotzdem noch in „Heute“ (3-start). Zudem y≈246 „Eier und Feta und 1 weitere“ (doppeltes „und“). Vorschlag: Zahlen/Vorrat abgleichen, „Zucchini, Eier, Feta + 1“.
+S8 3-start/8-dunkel y≈84 + Tab „Gerettet“ y≈840 vs 1-fragebogen-auswahl y≈380: dasselbe Blatt-Symbol bedeutet „gerettet“ und „vegan“. Vorschlag: für Gerettet eigenes Symbol (Glas wie in 5-fortschritt, oder Pfeil-Kreis).
+S9 3-start y≈408/577: „Heute verbrauchen“ unter jeder Heute-Karte doppelt zur Abschnittsmarke „● Heute“; Haltbarkeit klingt absolut. Vorschlag: Zeile durch Herkunft ersetzen („geschätzt“/„Packung“) – Hinweis „geschätzt“ gibt es nur im Bearbeiten-Blatt (4-vorrat y≈825).
+S10 3-start y≈626 / 3c-leer y≈238: „ⓘ“ neben „3 Sachen“ und „Beispiel“-Etikett unklar; „Beispieldaten“ 11 pt grau, Kontrast ≈3:1. Vorschlag: 13 pt, dunkler (#6B5E55 auf Creme ≈5:1).
+S11 3c-leer y≈540–730: großer Leerraum; Satz „Mach ein Foto, wir sortieren ein.“ wiederholt Überschrift + 2-plan y≈354. Vorschlag: Leerraum für 3-Schritt-Hinweis oder Vorrat-Schnelleingabe nutzen, Satz streichen.
+S12 4-einkaufsliste y≈460–800: Liste mit 2 Einträgen, Rest leer; Basilikum passt zu keinem Beispielrezept. Vorschlag: Einträge mit Rezept-Herkunft („für Gebratener Reis“) zeigen.
+S13 8-dunkel y≈408: Rot „Heute verbrauchen“ auf Dunkelbraun ≈4:1, knapp. Vorschlag: helleres Korallrot (≥4,5:1). Sonst dunkel sauber.
+S14 1-fragebogen/1-auswahl (Kern): weißer Grund + Systemschrift, App danach Creme + Serife – Bruch im Markengefühl. y≈546 „Bleibt lokal · gesendet: Fotos + Angaben“ wirkt widersprüchlich. Vorschlag: Theme-Hintergrund/Serifen-Titel im Fragebogen; „Ergebnisse bleiben auf dem iPhone“.
+S15 1-auswahl (Kern) y≈470–900: kein Weiter-Knopf, 50 % leer; Auswahl-Rückmeldung fehlt im Bild. Vorschlag: Karten vertikal größer oder Knopf unten zeigen.
+S16 7-bezahlseite (Kern) y≈353: „Günstiger pro Monat“ ohne Zahl. Vorschlag: „1,25 € pro Monat · 58 % günstiger“. Weiß statt Creme wie S14.
+S17 bezahlseite-groesste-schrift (Kern) y≈580–780: Preis Jährlich und Option Monatlich nicht sichtbar, nur Knopf; Schließen-X y≈95 ohne Kreisfläche. Vorschlag: Plan-Zeile bei großer Schrift kompakt (Preis unter Titel), X mit Fläche.
+S18 6-profil (Kern) y≈258: „Gratis-Analysen übrig 3“ vs 3c-leer y≈802 „Noch 3 Fotos gratis“ – zwei Begriffe für dasselbe. Vorschlag: überall „Fotos“.
+S19 5-fortschritt y≈790: Wochenleiste (M D M …) läuft verblassend unter Menüleiste. Vorschlag: Inhaltsabstand unten = Leistenhöhe + 16 pt.
+Für 9+ fehlt: stimmige Beispieldaten über alle Bilder (S1, S2, S5–S7), nichts unter Knopf/Leiste (S3, S4, S19), eindeutiges Gerettet-Symbol (S8), „geschätzt“ direkt an Haltbarkeit (S9), Fragebogen/Bezahlseite im Küchen-Look (S14, S16, Kern).
