@@ -410,3 +410,27 @@ X19 9-ergebnis y 520 vs 4-rezepte y 249: Ergebnis zeigt „Einfach · kcal“, R
 X20 4-einkaufsliste y 660–810: großer Leerraum, keine Sammelaktion. Vorschlag: „Alles fürs Rezept hinzufügen“-Knopf unter „Fehlt“ oder Liste nach oben verdichten.
 Für 9+ fehlt: Kern-Bildschirme im Restlos-Stil (X1, X17, X18), eine einzige stimmige Datenlogik über alle Bilder (X6, X7, X13, X15, X16), saubere Kanten ohne Abschneiden (X4, X9, X10) und ein echtes Pfannen-Bild für das Hauptrezept (X8).
 Hinweis (Bauer): Ränder über Knopf/Leiste diesmal ohne Befund (nachgemessen gebaut). Neue Befunde sind Daten-/Bild-Stimmigkeit und Kern; Lauf 19 auf X2–X16, X19, X20.
+
+## Lauf 19 Design (30.12., frischer Prüfer, Bilder a5aa4e634 aus Stand 9013316f0, Mac grün 269 Tests)
+Gesamt: 1 Klarheit 8 · 2 Ästhetik 7,5 · 3 Handwerk 7 · 4 Eigenständigkeit 7 · 5 Durchgängigkeit 7 → Ø 7,3
+Nur App-eigene Bildschirme: 1 Klarheit 8,5 · 2 Ästhetik 8 · 3 Handwerk 7,5 · 4 Eigenständigkeit 8 · 5 Durchgängigkeit 8 → Ø 8,0
+AA1 3-start + 8-start-dunkel, y≈720–745: Zeile „GEMERKT … 15 Min.“ steckt halb unter Verlauf/Knopf, nur Oberkante lesbar. Zeile über den Knopf ziehen oder unteren Innenabstand der Liste um Knopfhöhe (~90 pt) vergrößern.
+AA2 3-start/8, y≈95–185: „Heute essen: 2 / Sachen“ bricht Zahl vom Wort; klingt außerdem nach Diätvorgabe. Text „2 Sachen müssen heute weg“ mit geschütztem Leerzeichen zwischen Zahl und Wort.
+AA3 3-start, 4-rezepte, 4-rezept y≈345, 5-fortschritt, Menüleiste y≈840: Recycling-Pfeile für „gerettet“ sind mehrdeutig (= Müll/Wertstoff, Gegenteil von Essen). Eigenes Zeichen (Teller mit Herz/Blatt, Glas mit Haken) für Abzeichen, Tab und „Rettet n“.
+AA4 3c-start-leer y≈307/403, 4-einkaufsliste y≈533/587: „Reis vom Vortag“/„Cherrytomaten“ automatisch kleiner als „Spinat“/„Feta“ daneben – unruhige Schriftgrößen. Zweizeilig umbrechen statt schrumpfen.
+AA5 5-fortschritt, y≈480–580: Abzeichen-Reihe rechts abgeschnitten („3-Tage-Seri…“), „2 von 7“ aber nur 4 sichtbar. Halbe Karte bewusst zeigen (Abstand so, dass ein ganzer Name + Anschnitt der nächsten Karte) oder 2×4-Raster.
+AA6 3-start y≈660–700: „Eier“-Pille in „Hat Zeit“ wirkt verloren neben breiten Karten darüber (andere Form, linksbündig, halbe Breite). Gleiche Kachelform wie „Morgen und übermorgen“ oder volle Breite.
+AA7 4-rezept y≈740–780 und 9-ergebnis y≈760–780: Schritt-/Rezeptkarte läuft hart unter Knopf-Verlauf; Trennlinie bei y≈772 schneidet Inhalt. Weicheren, höheren Verlauf oder Karte vor dem Knopf enden lassen.
+AA8 1-fragebogen + 1-fragebogen-auswahl (Kern): reinweiß, System-Schrift, Strichsymbole – bricht mit warmer Creme/Serif-Optik ab Bild 2. Kern-Theme Hintergrund/Titelschrift der App übernehmen lassen.
+AA9 1-fragebogen y≈545–570: „Vorrat bleibt auf dem iPhone · gesendet: Fotos + Angaben“ wirkt wie Technikzettel. „Dein Vorrat bleibt auf deinem iPhone. Nur das Foto wird ausgewertet.“
+AA10 1-fragebogen-auswahl y≈340–470 (Kern): drei Karten, rechts unten Leerfläche, Bildschirm darunter zu 50 % leer. Drei Karten untereinander in voller Breite oder 3er-Reihe.
+AA11 3b-zustimmung + 7-bezahlseite (Kern): weißer Grund, abgesetzte Systemoptik zwischen cremefarbenen App-Bildern; Zustimmung inhaltlich gut (Empfänger, Speicherung klar).
+AA12 7-bezahlseite y≈353 (Kern): „Günstiger pro Monat“ ohne Zahl. „1,25 € pro Monat · 58 % günstiger“ zeigen.
+AA13 bezahlseite-groesste-schrift y≈75–115 (Kern): X-Zeichen größer als sein runder Grund, ragt heraus; Preise erst nach Scrollen, kein Hinweis darauf. Knopfgrund mitskalieren, Preis-Zeile vor Plakette setzen.
+AA14 3c-start-leer y≈380–430: Beispiel enthält „Joghurt“, das in keinem anderen Bild vorkommt (alle sonst: Reis, Spinat, Tomaten, Feta, Zucchini, Eier). Auf Zucchini/Feta umstellen – ein Beispielvorrat überall.
+AA15 4-rezepte y≈395–600: Zucchini-Omelett und Gemüse-Pasta verbrauchen beide Zucchini + Cherrytomaten, zusammen „Rettet 4“ aus 2 Lebensmitteln – wirkt doppelt gezählt. Pasta auf Feta/Tomaten oder Hinweis „oder“.
+AA16 9-ergebnis y≈335–365: zwei Aktionsreihen (Ändern / Neues Foto) + zwei Kennzeichen (bitte prüfen / KI-Schätzung) – doppelte Vorsichtsangabe. Eins davon streichen, z. B. „KI-Schätzung · bitte prüfen“ in einer Zeile.
+AA17 8-start-dunkel y≈295–385: Bildfelder dunkelrotbraun, Reis-Schale darauf kontrastarm. Etwas helleren warmen Ton (#3A2A22) für Bildgrund.
+Positiv: 2-plan (Kühlschrank-Bild mit Sucherecken), 4-vorrat-bearbeiten (Schätzhinweis + ±Tag), 5-fortschritt „≈ 6 € · Schätzung“, Ergebnis „Symbolbild“ – nichts wirkt wie Garantie.
+Für 9+: Kern-Bildschirme (Fragebogen, Zustimmung, Bezahlseite) in Restlos-Optik, eigenes „Gerettet“-Zeichen statt Recycling, nichts unter dem Knopf angeschnitten, ein durchgängiger Beispielvorrat ohne Doppelzählung, feste Schriftgrößen in Kacheln.
+Stillstand (Bauer): App-Noten L13–L19 bei Ø 7,9–8,2 (6 Läufe), Rand-Befund über dem Knopf kehrt zurück. Nach Inhaber-Regel jetzt zweite Entwurfsrunde: drei neue Entwürfe als Bilder, blind gewählt (entwuerfe/Restlos/runde2).
