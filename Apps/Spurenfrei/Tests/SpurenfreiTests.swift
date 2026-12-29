@@ -3215,8 +3215,12 @@ final class SpurenfreiTests: XCTestCase {
         }
         XCTAssertEqual(Set(words.map { $0.lowercased() }).count, words.count, "keine doppelten Wörter")
         let text = CheckReport.searchedText(profile: mia, german: true)
-        XCTAssertTrue(text.hasPrefix(Allergen.milk.shortTitle))
-        if words.count > CheckReport.searchedLimit { XCTAssertTrue(text.hasSuffix("…")) }
+        // Lauf 17 (R2, gewollt): „Beispiele für Suchwörter: Milch (…) · …“ und die Kürzung immer sichtbar
+        // („… und N weitere“) statt eines „…“ nur ab 9 Wörtern.
+        XCTAssertTrue(text.contains(Allergen.milk.shortTitle))
+        let hidden = CheckReport.searchedGroups(profile: mia, german: true).reduce(0) { $0 + $1.hidden }
+        XCTAssertGreaterThan(hidden, 0)
+        XCTAssertTrue(text.hasSuffix(T("bon.searched.more", hidden)), text)
         XCTAssertTrue(CheckReport.searchedWords(profile: AllergyProfile(allergens: [], custom: ["Kiwi"]), german: true)
             .contains("Kiwi"))
     }
@@ -3397,7 +3401,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(names.count, 10)
         let text = CheckReport.searchedText(profile: many, german: true)
         for name in names { XCTAssertTrue(text.contains(name), name) }
-        XCTAssertTrue(text.hasSuffix("…"))
+        // Lauf 17 (R2, gewollt): gekürzt wird sichtbar mit „… und N weitere“ (vorher nur „…“).
+        let hiddenMany = CheckReport.searchedGroups(profile: many, german: true).reduce(0) { $0 + $1.hidden }
+        XCTAssertTrue(text.hasSuffix(T("bon.searched.more", hiddenMany)), text)
         let words = CheckReport.searchedWords(profile: many, german: true)
         XCTAssertEqual(words.prefix(names.count).map { $0.lowercased() }, names.map { $0.lowercased() })
         XCTAssertGreaterThan(words.count, names.count)
@@ -3882,7 +3888,9 @@ final class SpurenfreiTests: XCTestCase {
         let none = AllergenCheck.verdict(for: clean, profile: mia)
         XCTAssertEqual(none.level, .nothingFound)
         let names = CheckReport.searchedNames(profile: mia)
-        XCTAssertEqual(CheckReport.listTitle(verdict: none, profile: mia), T("bon.list.searched", names.joined(separator: ", ")))
+        // Lauf 17 (R5, gewollt): Listenkopf immer nur „Zutatenliste“ – „Gesucht: …“ steht schon in der Begründung.
+        XCTAssertFalse(names.isEmpty)
+        XCTAssertEqual(CheckReport.listTitle(verdict: none, profile: mia), T("bon.list.head"))
         let hit = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Milch", translation: "")]), profile: mia)
         XCTAssertEqual(CheckReport.listTitle(verdict: hit, profile: mia), T("bon.list.head"))
         for language in SpurenfreiTests.lauf10Languages {
@@ -4061,8 +4069,10 @@ final class SpurenfreiTests: XCTestCase {
     /// L10: Fundstelle 2- bis 3-fach vergrößert, Ausschnitt ohne halbe Nachbarzeilen, Pinch-Zoom begrenzt.
     @MainActor
     func testLauf12DesignSpotZoom() {
-        XCTAssertEqual(PhotoSpotView.order.first, .zoom)
-        XCTAssertEqual(PhotoSpotView.order[1], .readLine)
+        // Lauf 17 (R7, gewollt): kein vergrößerter Streifen mehr (Fundstelle stand dreifach da); das Foto mit Rahmen
+        // steht vor der gelesenen Zeile.
+        XCTAssertFalse(PhotoSpotView.order.contains(.zoom))
+        XCTAssertLessThan(PhotoSpotView.order.firstIndex(of: .photo) ?? 99, PhotoSpotView.order.firstIndex(of: .readLine) ?? 0)
         let line = CGRect(x: 0.1, y: 0.5, width: 0.7, height: 0.04)
         let word = CGRect(x: 0.4, y: 0.5, width: 0.1, height: 0.04)
         let zoom = PhotoSpot.zoomRect(line: line, word: word)
@@ -4963,5 +4973,174 @@ final class SpurenfreiTests: XCTestCase {
         let unknown = AllergyCardScreen.previewLine(.nuts, appLanguage: "xx")
         XCTAssertEqual(unknown.head, Allergen.nuts.shortTitle)
         XCTAssertNil(unknown.examples)
+    }
+
+    // MARK: Prüfrunde 29.12., Lauf 17
+
+    /// Lauf 17, R1 (Sicherheit): „Hafer-Kekse“ gibt es nur einmal – Produktliste und Bericht zeigen für dasselbe
+    /// Produkt dieselbe Zutatenliste und damit dasselbe Urteil je Person.
+    @MainActor
+    func testLauf17R1OneOatCookieSample() throws {
+        let base = try demo()
+        let named = ScreenshotSupport.samples.filter { $0.0 == DemoProducts.oatCookiesName }
+        XCTAssertEqual(named.count, 1)
+        let sample = try XCTUnwrap(named.first)
+        let seeded = ScreenshotSupport.seededAnalysis(base: base, sample: sample)
+        let report = CheckResultView.noHitSample(from: base)
+        XCTAssertEqual(seeded.product.name, report.product.name)
+        XCTAssertEqual(seeded.product.brand, report.product.brand)
+        XCTAssertEqual(seeded.ingredients.map(\.text), report.ingredients.map(\.text))
+        XCTAssertEqual(seeded.ingredients.map(\.text), DemoProducts.oatCookiesIngredients)
+        XCTAssertEqual(seeded.tracesStatement, report.tracesStatement)
+        let me = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        for profile in [me, mia] {
+            let inList = AllergenCheck.verdict(for: seeded, profile: profile)
+            let inReport = AllergenCheck.verdict(for: report, profile: profile)
+            XCTAssertEqual(inList.level, inReport.level)
+            XCTAssertEqual(inList.hits.map(\.id), inReport.hits.map(\.id))
+        }
+        XCTAssertEqual(AllergenCheck.verdict(for: seeded, profile: mia).level, .nothingFound)
+        XCTAssertEqual(VerdictTone.of(AllergenCheck.verdict(for: seeded, profile: me)), .avoid)
+    }
+
+    /// Lauf 17, R2 (Sicherheit): Suchwörter nach Allergen gruppiert, jedes gewählte Allergen vertreten, die Kürzung
+    /// sichtbar („… und N weitere“), die ganze Liste antippbar.
+    @MainActor
+    func testLauf17R2SearchedWordsGroupedAndShortenedVisibly() throws {
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let groups = CheckReport.searchedGroups(profile: mia, german: true)
+        XCTAssertEqual(groups.map(\.name), mia.allergens.map(\.shortTitle))
+        let parts = CheckReport.searchedParts(profile: mia, german: true)
+        for group in groups {
+            XCTAssertFalse(group.examples.isEmpty, group.name)
+            XCTAssertLessThanOrEqual(group.examples.count, 3)
+            XCTAssertTrue(parts.main.contains(group.name + " ("), parts.main)
+            // Gezeigt + weitere = alle Wörter des Eintrags.
+            let shownKeys = Set(group.examples.map { Matching.key($0) } + [Matching.key(group.name)])
+            XCTAssertEqual(group.all.filter { shownKeys.contains(Matching.key($0)) }.count + group.hidden, group.all.count)
+        }
+        let hidden = groups.reduce(0) { $0 + $1.hidden }
+        XCTAssertGreaterThan(hidden, 0)
+        XCTAssertEqual(parts.more, T("bon.searched.more", hidden))
+        XCTAssertTrue(try XCTUnwrap(groups.first).all.contains("Molke"), "Molke steht in der ganzen Liste")
+        // Viele Allergene: jedes mit mindestens einem Beispiel, sobald die Tabelle eines hat.
+        XCTAssertEqual(CheckReport.examplesPerAllergen(count: 3), 3)
+        XCTAssertEqual(CheckReport.examplesPerAllergen(count: 10), 1)
+        XCTAssertEqual(CheckReport.examplesPerAllergen(count: 0), 0)
+        let many = AllergyProfile(allergens: [.milk, .eggs, .peanuts, .nuts, .sesame, .soy, .gluten, .fish, .celery, .mustard],
+                                  severity: .allergy)
+        for group in CheckReport.searchedGroups(profile: many, german: true)
+        where group.all.contains(where: { Matching.key($0) != Matching.key(group.name) }) {
+            XCTAssertFalse(group.examples.isEmpty, group.name)
+        }
+        // Andere App-Sprache: nur „Alle N Suchwörter ansehen“ (keine Beispiele, aber nichts verschwiegen).
+        let foreign = CheckReport.searchedParts(profile: mia, german: false)
+        XCTAssertEqual(foreign.main, "")
+        let foreignHidden = CheckReport.searchedGroups(profile: mia, german: false).reduce(0) { $0 + $1.hidden }
+        XCTAssertEqual(foreign.more, T("bon.searched.all", foreignHidden))
+        _ = SearchedWordsView(groups: groups)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertTrue((table["bon.searched.more"] ?? "").contains("%d"), language)
+            XCTAssertTrue((table["bon.searched.more"] ?? "").hasPrefix("…"), language)
+            XCTAssertTrue((table["bon.searched.examples"] ?? "").contains("%@"), language)
+        }
+    }
+
+    /// Lauf 17, R3 (Sicherheit): Die Stärke gilt für die Person – „Schwer · 4 Allergene“, nicht „Erdnüsse (schwer) +3“.
+    @MainActor
+    func testLauf17R3SeverityShownForPerson() {
+        let me = Person(id: Person.meID, name: "Ich",
+                        profile: AllergyProfile(allergens: [.peanuts, .nuts, .sesame], custom: ["Kiwi"], severity: .severe))
+        let line = ShieldView.personLine(me)
+        XCTAssertEqual(line, T("home.person.severe.many", 4))
+        XCTAssertFalse(line.contains(Allergen.peanuts.shortTitle), line)
+        let single = Person(id: "leo", name: "Leo", profile: AllergyProfile(allergens: [.sesame], severity: .severe))
+        XCTAssertEqual(ShieldView.personLine(single), T("home.person.severe.one"))
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy))
+        XCTAssertEqual(ShieldView.personLine(mia), Allergen.milk.shortTitle + " +2")
+    }
+
+    /// Lauf 17, R4 (Sicherheit): „keine Garantie“ auch bei Treffern im oberen Bon-Teil, bei „Kein Treffer“ nicht doppelt.
+    @MainActor
+    func testLauf17R4GuaranteeOnHitReports() throws {
+        let me = AllergyProfile(allergens: [.nuts, .sesame], severity: .severe)
+        let hit = AllergenCheck.verdict(for: try demo(), profile: me)
+        XCTAssertNotEqual(hit.level, .nothingFound)
+        XCTAssertTrue(CheckReport.showsHitGuarantee(hit))
+        let none = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Zucker", translation: "")]),
+                                         profile: AllergyProfile(allergens: [.milk]))
+        XCTAssertEqual(none.level, .nothingFound)
+        XCTAssertFalse(CheckReport.showsHitGuarantee(none))
+        for language in SpurenfreiTests.lauf10Languages {
+            let text = try lauf10Table(language)["bon.noguarantee"] ?? ""
+            XCTAssertFalse(text.isEmpty, language)
+            XCTAssertLessThanOrEqual(text.count, 45, language)
+        }
+    }
+
+    /// Lauf 17, R5: keine Doppelungen bei „Kein Treffer“ – kein „Gelesen für Mia“ unter „Kein Treffer für Mia“, der
+    /// Listenkopf nur „Zutatenliste“; der Vermerk bleibt, wenn für eine andere Person gelesen wurde.
+    @MainActor
+    func testLauf17R5NoRepeatedHeaders() {
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let none = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Haferflocken", translation: "")]), profile: mia)
+        XCTAssertEqual(none.level, .nothingFound)
+        XCTAssertEqual(CheckReport.listTitle(verdict: none, profile: mia), T("bon.list.head"))
+        XCTAssertFalse(CheckReport.showsReadNote(none, readFor: nil))
+        XCTAssertFalse(CheckReport.showsReadNote(none, readFor: ReadFor(label: T("readnote.for", "Mia"), isMe: false, nowFor: nil)))
+        XCTAssertTrue(CheckReport.showsReadNote(none, readFor: ReadFor(label: T("readnote.for", "Mia"), isMe: false,
+                                                                       nowFor: T("person.you"))))
+        let hit = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Milch", translation: "")]), profile: mia)
+        XCTAssertFalse(CheckReport.showsReadNote(hit, readFor: ReadFor(label: "x", isMe: false, nowFor: "y")))
+    }
+
+    /// Lauf 17, R7: Fundstelle nicht dreifach (kein Streifen), Foto zuerst, darunter Zeile und Begründung.
+    @MainActor
+    func testLauf17R7SpotOnceWithReason() throws {
+        XCTAssertFalse(PhotoSpotView.order.contains(.zoom))
+        XCTAssertEqual(PhotoSpotView.order.filter { $0 == .photo }.count, 1)
+        XCTAssertLessThan(PhotoSpotView.order.firstIndex(of: .photo) ?? 99, PhotoSpotView.order.firstIndex(of: .reason) ?? 0)
+        XCTAssertLessThan(PhotoSpotView.pagePadding, 20)
+        let verdict = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.nuts], severity: .severe))
+        let nuts = try XCTUnwrap(verdict.hits.first { $0.allergen == .nuts })
+        XCTAssertEqual(CheckReport.spotReason(term: "Haselnüsse", verdict: verdict),
+                       T("spot.reason", nuts.title, CheckReport.statusWord(nuts.status, tracesMatter: verdict.tracesMatter)))
+        XCTAssertNil(CheckReport.spotReason(term: "", verdict: verdict))
+        XCTAssertNil(CheckReport.spotReason(term: "Zucker", verdict: verdict))
+        XCTAssertNil(SpotRequest(image: UIImage(), term: "x").reason)
+    }
+
+    /// Lauf 17, R8: „Vorzeigen“/„Teilen“ der Allergie-Karte stehen fest über der Menüleiste.
+    @MainActor
+    func testLauf17R8CardActionsPinned() {
+        XCTAssertTrue(AllergyCardScreen.actionsPinned)
+        XCTAssertGreaterThan(AllergyCardScreen.actionBarVertical, 0)
+        XCTAssertGreaterThan(AllergyCardScreen.actionBarFade, 0)
+        XCTAssertTrue(AllergyCardScreen.shareBesideShow)
+    }
+
+    /// Lauf 17, R16: Schritt 3 im Schutzplan nicht vom Knopf verdeckt – kürzere Unterzeilen, kleinerer Verlauf.
+    @MainActor
+    func testLauf17R16PlanStepsFitAboveButton() throws {
+        XCTAssertLessThan(ShieldPlanView.fadeHeight, 24)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for key in ["plan.step1.d", "plan.step2.d", "plan.step3.d"] {
+                let text = try XCTUnwrap(table[key], "\(language): \(key)")
+                XCTAssertLessThanOrEqual(text.count, ShieldPlanView.stepDetailMaxLength, "\(language): \(key)")
+            }
+        }
+    }
+
+    /// Lauf 17, R18: „Erneut prüfen“ nur einmal (Banner); die Zeile nennt nur das Alter der Prüfung.
+    @MainActor
+    func testLauf17R18RecheckSaidOnce() throws {
+        XCTAssertFalse((try lauf10Table("de")["shelf.row.recheck"] ?? "").lowercased().contains("erneut"))
+        XCTAssertFalse((try lauf10Table("en")["shelf.row.recheck"] ?? "").lowercased().contains("again"))
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["shelf.row.recheck"] ?? "").isEmpty, language)
+        }
     }
 }

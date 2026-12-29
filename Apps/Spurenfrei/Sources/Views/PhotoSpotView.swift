@@ -167,12 +167,13 @@ struct PhotoSpotView: View {
     @Environment(\.dismiss) private var dismiss
     let image: UIImage
     let term: String
+    /// Lauf 17 (R7): Begründung unter dem Foto („Treffer für Nüsse: enthalten“); nil = keine Zeile.
+    var reason: String? = nil
 
     @State private var match: PhotoSpot.Match?
     @State private var searching = true
     /// Lauf 13 (Z2): einmal in `.task` berechnet (aufrecht, höchstens 2048 px), nicht bei jedem Neuzeichnen.
     @State private var upright: UIImage?
-    @State private var zoomed: UIImage?
     /// Lauf 12 (L10): Pinch-Zoom auf dem ganzen Foto (1- bis 4-fach).
     @State private var zoom: CGFloat = 1
     @GestureState private var pinch: CGFloat = 1
@@ -180,59 +181,29 @@ struct PhotoSpotView: View {
     private var spot: CGRect? { match?.rect }
 
     /// Lauf 12 (L10): Reihenfolge von oben: vergrößerte Fundstelle, gelesene Zeile als Text, Hinweis, ganzes Foto.
-    enum Part: String, CaseIterable { case zoom, readLine, status, photo }
-    static let order: [Part] = [.zoom, .readLine, .status, .photo]
+    /// Lauf 17 (R7): ohne den vergrößerten Streifen (`zoom` wird nicht mehr gezeigt) – die Fundstelle stand dreifach
+    /// da (Streifen, Text, Rahmen im Foto), und der Streifen-Rahmen war links angeschnitten. Jetzt: Hinweis beim Suchen,
+    /// das Foto zuerst und groß, darunter die gelesene Zeile und die Begründung (kein leerer Unterteil mehr).
+    enum Part: String, CaseIterable { case zoom, readLine, status, photo, reason }
+    static let order: [Part] = [.status, .photo, .readLine, .reason]
+    /// Lauf 17 (R7): Innenabstand der Seite (vorher 20), damit das Foto breiter und damit größer ist.
+    static let pagePadding: CGFloat = 16
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    // Lauf 12 (L10): die Fundstelle zuerst und 2- bis 3-fach vergrößert, randlos mit sauberem Rahmen
-                    // (vorher klein unter dem Foto, mit 8 pt grauer Fläche und halben Nachbarzeilen).
-                    if let zoomed {
-                        Image(uiImage: zoomed)
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .strokeBorder(Palette.red, lineWidth: PhotoSpotView.zoomBorder))
-                            .accessibilityHidden(true)
-                    }
-                    if let text = match?.text, !text.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(T("spot.read"))
-                                .font(theme.font(.caption, weight: .semibold))
-                                .foregroundStyle(Palette.secondaryInk)
-                            Text(text)
-                                .font(theme.font(.body))
-                                .foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .textSelection(.enabled)
+                    ForEach(PhotoSpotView.order, id: \.self) { part in
+                        switch part {
+                        case .status: statusLine
+                        case .photo: photoPart
+                        case .readLine: readLinePart
+                        case .reason: reasonPart
+                        case .zoom: EmptyView()
                         }
-                    }
-                    // Lauf 15 (O9): keine Bildunterschrift „… ist rot umrandet“ mehr, wenn die Stelle gefunden ist
-                    // (der Rahmen zeigt es). Nur beim Suchen und wenn nichts gefunden wurde, steht eine Zeile da.
-                    if PhotoSpotView.showsStatus(searching: searching, found: spot != nil) {
-                        Group {
-                            if searching {
-                                Label(T("spot.searching"), systemImage: "text.magnifyingglass")
-                            } else {
-                                Label(T("spot.notfound", term), systemImage: "eye")
-                            }
-                        }
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(Color.readableSecondary)
-                    }
-                    if let upright {
-                        photo(upright)
-                    } else {
-                        ProgressView()
-                            .frame(maxWidth: .infinity, minHeight: 120)
                     }
                 }
-                .padding(20)
+                .padding(PhotoSpotView.pagePadding)
             }
             .linenBackground()
             .navigationTitle(term)
@@ -256,12 +227,62 @@ struct PhotoSpotView: View {
             async let search = PhotoSpot.find(wanted, in: original)
             let ready = await PhotoSpot.preparedInBackground(original)
             upright = ready
-            let found = await search
-            match = found
-            if let found {
-                zoomed = PhotoSpotView.crop(ready, to: PhotoSpotView.zoomRegion(found))
-            }
+            match = await search
             searching = false
+        }
+    }
+
+    // Lauf 15 (O9): keine Bildunterschrift „… ist rot umrandet“ mehr, wenn die Stelle gefunden ist (der Rahmen zeigt
+    // es). Nur beim Suchen und wenn nichts gefunden wurde, steht eine Zeile da.
+    @ViewBuilder
+    private var statusLine: some View {
+        if PhotoSpotView.showsStatus(searching: searching, found: spot != nil) {
+            Group {
+                if searching {
+                    Label(T("spot.searching"), systemImage: "text.magnifyingglass")
+                } else {
+                    Label(T("spot.notfound", term), systemImage: "eye")
+                }
+            }
+            .font(theme.font(.subheadline))
+            .foregroundStyle(Color.readableSecondary)
+        }
+    }
+
+    @ViewBuilder
+    private var photoPart: some View {
+        if let upright {
+            photo(upright)
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, minHeight: 120)
+        }
+    }
+
+    @ViewBuilder
+    private var readLinePart: some View {
+        if let text = match?.text, !text.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("spot.read"))
+                    .font(theme.font(.caption, weight: .semibold))
+                    .foregroundStyle(Palette.secondaryInk)
+                Text(text)
+                    .font(theme.font(.body))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+        }
+    }
+
+    /// Lauf 17 (R7): Begründung unter dem Foto (Tinte, kein Rot – Farbe steht nur für das Urteil im Bericht).
+    @ViewBuilder
+    private var reasonPart: some View {
+        if let reason, !reason.isEmpty {
+            Label(reason, systemImage: "info.circle")
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

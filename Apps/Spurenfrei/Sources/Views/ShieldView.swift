@@ -189,11 +189,16 @@ struct ShieldView: View {
     static let personFace: CGFloat = 44
 
     /// Verbesserung 6: Unterzeile der Person mit Stärke, z. B. "Erdnüsse (schwer) +3" oder "Milch".
+    /// Lauf 17 (R3, Sicherheit): bei schwerer Allergie „Schwer · 4 Allergene“ – die Stärke gilt für die Person und
+    /// alle ihre Allergene. Vorher „Erdnüsse (schwer) +3“: das las sich, als sei nur Erdnuss schwer (der Bericht wertet
+    /// Sesam ebenso „Spur · schwer“).
     static func personLine(_ person: Person) -> String {
         let names = chips(for: person)
         guard let first = names.first else { return T("home.sentence.choose") }
-        let head = person.profile.severity.tracesMatter ? T("home.person.severe", first) : first
-        return names.count > 1 ? head + " +\(names.count - 1)" : head
+        if person.profile.severity.tracesMatter {
+            return names.count == 1 ? T("home.person.severe.one") : T("home.person.severe.many", names.count)
+        }
+        return names.count > 1 ? first + " +\(names.count - 1)" : first
     }
 
     /// Lauf 9 (Entwurf D, Bild 1): "Für wen prüfen wir?" und je Person eine Kapsel mit Gesicht, Name und Allergenen;

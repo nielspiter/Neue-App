@@ -161,9 +161,9 @@
 "plan.footer" = "3 gratis controles. Je allergieprofiel blijft op je iPhone en wordt nooit verstuurd.";
 "plan.how" = "Zo controleer je goed";
 "plan.step1" = "Fotografeer de achterkant";
-"plan.step1.d" = "De hele ingrediëntenlijst moet op de foto staan. De voorkant is niet genoeg en telt niet als controle.";
+"plan.step1.d" = "De hele ingrediëntenlijst moet op de foto – de voorkant telt niet.";
 "plan.step2" = "Vergelijk de gelezen tekst";
-"plan.step2.d" = "Spurenfrei laat zien wat het heeft gelezen en waarom een treffer telt. Klopt er iets niet, dan verbeter je het.";
+"plan.step2.d" = "Je ziet wat er gelezen is en waarom het telt. Fouten verbeter je zelf.";
 "plan.step3" = "Kaart voor restaurants";
 "plan.step3.d" = "Je allergiekaart in tien talen staat klaar, offline en zonder abonnement.";
 "plan.sub" = "Zo controleert Spurenfrei voor jou. Je kunt alles later in je profiel wijzigen.";
@@ -319,7 +319,7 @@
 "shelf.filter.saved" = "Bewaard";
 "shelf.noMatch" = "Geen passende controles.";
 "shelf.noSaved" = "Nog niets bewaard. Tik in een controle op de ster.";
-"shelf.row.recheck" = "Opnieuw controleren, ouder dan drie maanden";
+"shelf.row.recheck" = "Meer dan drie maanden geleden gecontroleerd";
 "shelf.search" = "Zoek product of merk";
 
 "spot.found" = "‘%@’ is rood omlijnd.";
@@ -438,3 +438,13 @@
 "plan.preview.after" = ", zout";
 "shelf.row.older" = "Zelfde naam, andere ingrediënten – laatst gecontroleerd op %@";
 "detail.older" = "Zelfde naam, andere ingrediënten: op %@ is hetzelfde merk met dezelfde naam en andere ingrediënten gecontroleerd – een andere soort of een nieuwe receptuur. Dit resultaat geldt alleen voor de verpakking van toen. Vergelijk de ingrediëntenlijst op je verpakking.";
+"bon.noguarantee" = "Geen garantie – recepturen veranderen.";
+"bon.searched.examples" = "Voorbeelden van zoekwoorden: %@";
+"bon.searched.more" = "… en %d meer";
+"bon.searched.all" = "Alle %d zoekwoorden bekijken";
+"bon.searched.hint" = "Toont alle zoekwoorden per allergeen.";
+"searched.title" = "Zoekwoorden";
+"searched.intro" = "Spurenfrei zoekt naar deze woorden in de gelezen ingrediëntenlijst (stand %@). Een allergeen kan ook anders heten – geen garantie.";
+"home.person.severe.one" = "Ernstig · 1 allergeen";
+"home.person.severe.many" = "Ernstig · %d allergenen";
+"spot.reason" = "Treffer voor %1$@: %2$@";

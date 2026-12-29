@@ -161,9 +161,9 @@
 "plan.footer" = "3 bezpłatne sprawdzenia. Twój profil alergii zostaje na iPhonie i nigdy nie jest wysyłany.";
 "plan.how" = "Jak dobrze sprawdzać";
 "plan.step1" = "Sfotografuj tył";
-"plan.step1.d" = "Cały skład musi być na zdjęciu. Przód nie wystarczy i nie liczy się jako sprawdzenie.";
+"plan.step1.d" = "Cały skład musi być na zdjęciu – przód się nie liczy.";
 "plan.step2" = "Porównaj odczytany tekst";
-"plan.step2.d" = "Spurenfrei pokazuje, co odczytał i dlaczego trafienie się liczy. Jeśli coś jest źle, poprawiasz to.";
+"plan.step2.d" = "Widzisz, co odczytano i dlaczego to się liczy. Błędy możesz poprawić.";
 "plan.step3" = "Karta do restauracji";
 "plan.step3.d" = "Twoja karta alergii w dziesięciu językach jest gotowa, offline i bez subskrypcji.";
 "plan.sub" = "Tak Spurenfrei sprawdza dla ciebie. Wszystko możesz później zmienić w profilu.";
@@ -319,7 +319,7 @@
 "shelf.filter.saved" = "Zapisane";
 "shelf.noMatch" = "Brak pasujących sprawdzeń.";
 "shelf.noSaved" = "Nic jeszcze nie zapisano. Dotknij gwiazdki w sprawdzeniu.";
-"shelf.row.recheck" = "Sprawdź ponownie, ponad trzy miesiące";
+"shelf.row.recheck" = "Sprawdzono ponad trzy miesiące temu";
 "shelf.search" = "Szukaj produktu lub marki";
 
 "spot.found" = "„%@” jest obwiedzione na czerwono.";
@@ -438,3 +438,13 @@
 "plan.preview.after" = ", sól";
 "shelf.row.older" = "Ta sama nazwa, inne składniki – ostatnio sprawdzono %@";
 "detail.older" = "Ta sama nazwa, inne składniki: %@ sprawdzono tę samą markę o tej samej nazwie z innymi składnikami – inny wariant lub nowa receptura. Ten wynik dotyczy tylko ówczesnego opakowania. Porównaj listę składników na swoim opakowaniu.";
+"bon.noguarantee" = "Bez gwarancji – receptury się zmieniają.";
+"bon.searched.examples" = "Przykładowe szukane słowa: %@";
+"bon.searched.more" = "… i %d innych";
+"bon.searched.all" = "Zobacz wszystkie szukane słowa (%d)";
+"bon.searched.hint" = "Pokazuje wszystkie szukane słowa dla każdego alergenu.";
+"searched.title" = "Szukane słowa";
+"searched.intro" = "Spurenfrei szuka tych słów w odczytanym składzie (stan na %@). Alergen może też mieć inną nazwę – bez gwarancji.";
+"home.person.severe.one" = "Ciężka · 1 alergen";
+"home.person.severe.many" = "Ciężka · alergeny: %d";
+"spot.reason" = "Trafienie – %1$@: %2$@";

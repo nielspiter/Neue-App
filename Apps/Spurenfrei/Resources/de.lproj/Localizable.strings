@@ -161,9 +161,9 @@
 "plan.footer" = "3 Prüfungen gratis. Dein Allergenprofil bleibt auf dem iPhone und wird nie verschickt.";
 "plan.how" = "So prüfst du richtig";
 "plan.step1" = "Rückseite fotografieren";
-"plan.step1.d" = "Die ganze Zutatenliste muss drauf sein. Die Vorderseite reicht nicht und zählt nicht als Prüfung.";
+"plan.step1.d" = "Die ganze Zutatenliste muss drauf sein – die Vorderseite zählt nicht.";
 "plan.step2" = "Gelesenen Text vergleichen";
-"plan.step2.d" = "Spurenfrei zeigt, was gelesen wurde und warum ein Treffer zählt. Stimmt etwas nicht, berichtigst du es.";
+"plan.step2.d" = "Du siehst, was gelesen wurde und warum es zählt. Fehler berichtigst du.";
 "plan.step3" = "Karte fürs Restaurant";
 "plan.step3.d" = "Deine Allergie-Karte in zehn Sprachen ist schon fertig, ohne Internet und ohne Abo.";
 "plan.sub" = "So prüft Spurenfrei für dich. Du kannst alles später im Profil ändern.";
@@ -319,7 +319,7 @@
 "shelf.filter.saved" = "Merkliste";
 "shelf.noMatch" = "Keine passenden Prüfungen.";
 "shelf.noSaved" = "Noch nichts auf der Merkliste. Tippe in einer Prüfung auf den Stern.";
-"shelf.row.recheck" = "Erneut prüfen, älter als drei Monate";
+"shelf.row.recheck" = "Geprüft vor über drei Monaten";
 "shelf.search" = "Produkt oder Marke suchen";
 
 "spot.found" = "„%@“ ist rot umrandet.";
@@ -438,3 +438,13 @@
 "plan.preview.after" = ", Salz";
 "shelf.row.older" = "Gleicher Name, andere Zutaten – zuletzt am %@ geprüft";
 "detail.older" = "Gleicher Name, andere Zutaten: Am %@ wurde dieselbe Marke mit gleichem Namen und anderen Zutaten geprüft – eine andere Sorte oder eine neue Rezeptur. Dieses Ergebnis gilt nur für die Packung von damals. Vergleiche die Zutatenliste auf deiner Packung.";
+"bon.noguarantee" = "Keine Garantie – Rezepturen ändern sich.";
+"bon.searched.examples" = "Beispiele für Suchwörter: %@";
+"bon.searched.more" = "… und %d weitere";
+"bon.searched.all" = "Alle %d Suchwörter ansehen";
+"bon.searched.hint" = "Zeigt alle Suchwörter je Allergen.";
+"searched.title" = "Suchwörter";
+"searched.intro" = "Nach diesen Wörtern sucht Spurenfrei in der gelesenen Zutatenliste (Stand %@). Ein Allergen kann auch anders genannt sein – keine Garantie.";
+"home.person.severe.one" = "Schwer · 1 Allergen";
+"home.person.severe.many" = "Schwer · %d Allergene";
+"spot.reason" = "Treffer für %1$@: %2$@";

@@ -161,9 +161,9 @@
 "plan.footer" = "3 free checks. Your allergy profile stays on your iPhone and is never sent.";
 "plan.how" = "How to check properly";
 "plan.step1" = "Photograph the back";
-"plan.step1.d" = "The whole ingredient list must be in the photo. The front isn’t enough and doesn’t count as a check.";
+"plan.step1.d" = "The whole ingredient list must be in the photo – the front doesn’t count.";
 "plan.step2" = "Compare the read text";
-"plan.step2.d" = "Spurenfrei shows what it read and why a match counts. If something is wrong, you correct it.";
+"plan.step2.d" = "You see what was read and why it counts. You correct any mistakes.";
 "plan.step3" = "Card for restaurants";
 "plan.step3.d" = "Your allergy card in ten languages is ready, offline and without a subscription.";
 "plan.sub" = "This is how Spurenfrei checks for you. You can change everything later in your profile.";
@@ -319,7 +319,7 @@
 "shelf.filter.saved" = "Saved";
 "shelf.noMatch" = "No matching checks.";
 "shelf.noSaved" = "Nothing saved yet. Tap the star in a check.";
-"shelf.row.recheck" = "Check again, older than three months";
+"shelf.row.recheck" = "Checked over three months ago";
 "shelf.search" = "Search product or brand";
 
 "spot.found" = "“%@” is outlined in red.";
@@ -438,3 +438,13 @@
 "plan.preview.after" = ", salt";
 "shelf.row.older" = "Same name, different ingredients – last checked on %@";
 "detail.older" = "Same name, different ingredients: on %@ the same brand and name was checked with different ingredients – another variety or a new recipe. This result only applies to the pack from back then. Compare the ingredient list on your pack.";
+"bon.noguarantee" = "No guarantee – recipes change.";
+"bon.searched.examples" = "Example search words: %@";
+"bon.searched.more" = "… and %d more";
+"bon.searched.all" = "See all %d search words";
+"bon.searched.hint" = "Shows all search words per allergen.";
+"searched.title" = "Search words";
+"searched.intro" = "Spurenfrei looks for these words in the ingredient list it read (as of %@). An allergen can also be named differently – no guarantee.";
+"home.person.severe.one" = "Severe · 1 allergen";
+"home.person.severe.many" = "Severe · %d allergens";
+"spot.reason" = "Match for %1$@: %2$@";

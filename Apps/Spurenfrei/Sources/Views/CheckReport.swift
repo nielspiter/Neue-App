@@ -68,13 +68,16 @@ struct CheckReport: View {
             notes
         }
         .sheet(item: $spot) { request in
-            PhotoSpotView(image: request.image, term: request.term)
+            PhotoSpotView(image: request.image, term: request.term, reason: request.reason)
         }
         .onAppear {
             // Nur für Bildschirmfotos: `-shotSpot YES` öffnet die Stelle des ersten Treffers im Foto.
             if UserDefaults.standard.bool(forKey: "shotSpot"), spot == nil, let photo = photos.first,
                let first = LabelMarking.make(analysis, profile: profile, translated: false).ingredients.first(where: { $0.status != nil }) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { spot = SpotRequest(image: photo, term: first.term) }
+                let reason = CheckReport.spotReason(term: first.term, verdict: verdict)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    spot = SpotRequest(image: photo, term: first.term, reason: reason)
+                }
             }
         }
     }
@@ -138,7 +141,9 @@ struct CheckReport: View {
             VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
                           includesReadNote: false)
             crossCheckAlerts
-            if VerdictHeader.showsReadNote(verdict) {
+            // Lauf 17 (R5): der Vermerk nur, wenn er etwas Neues sagt (für eine andere Person gelesen); „Gelesen für
+            // Mia“ unter „Kein Treffer für Mia“ wiederholte nur die Überschrift.
+            if CheckReport.showsReadNote(verdict, readFor: readFor) {
                 // Lauf 16 (Q3): ohne zweite Uhrzeit – sie steht schon rechts im Kopf.
                 ReadNote(personName: personName, date: date ?? Date(), readFor: readFor,
                          showsTime: CheckReport.readNoteShowsTime)
@@ -154,6 +159,9 @@ struct CheckReport: View {
             if CheckReport.showsSummary(verdict) {
                 HitSummary(verdict: verdict, readLine: CheckReport.readDone(analysis))
             }
+            // Lauf 17 (R4, Sicherheit): auch bei Treffern „keine Garantie“ im ersten Bildschirm (bei „Kein Treffer“
+            // steht es in der Überschrift).
+            if CheckReport.showsHitGuarantee(verdict) { hitGuaranteeLine }
             if verdict.level == .nothingFound {
                 ForEach(CheckReport.noHitParts, id: \.self) { part in
                     switch part {
@@ -214,6 +222,23 @@ struct CheckReport: View {
     /// Lauf 9: Treffer-Zusammenfassung, sobald es Treffer gibt (vorher nur ohne Zutatenliste).
     static func showsSummary(_ verdict: Verdict) -> Bool { !verdict.hits.isEmpty }
 
+    /// Lauf 17 (R5): Vermerk „Gelesen für …“ im Bericht nur bei „Kein Treffer“ und nur, wenn die gespeicherte
+    /// Prüfung für eine andere Person gelesen wurde als die jetzt gewählte („· jetzt für dich bewertet“).
+    static func showsReadNote(_ verdict: Verdict, readFor: ReadFor?) -> Bool {
+        VerdictHeader.showsReadNote(verdict) && readFor?.nowFor != nil
+    }
+
+    /// Lauf 17 (R4, Sicherheit): kurze Zeile „Keine Garantie: Rezepturen ändern sich.“ im oberen Bon-Teil bei jedem
+    /// Urteil außer „Kein Treffer“ (dort steht „keine Garantie“ schon in der Überschrift).
+    static func showsHitGuarantee(_ verdict: Verdict) -> Bool { verdict.level != .nothingFound }
+
+    private var hitGuaranteeLine: some View {
+        Label(T("bon.noguarantee"), systemImage: "info.circle")
+            .font(theme.font(.footnote, weight: .semibold))
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     /// Lauf 9: Satz unter dem Urteil. Mit Treffern die Unterzeile mit Namen ("Laut Zutatenliste nicht für Mia
     /// geeignet."). Lauf 11 (H3): bei „Kein Treffer“ "Gesucht und nicht gefunden: Milch, Eier, Erdnüsse" – eine
     /// Aufzählung nach dem Doppelpunkt, in keiner Sprache gebeugt (vorher "Nichts von Milch, Eier und Erdnüsse …").
@@ -271,22 +296,110 @@ struct CheckReport: View {
     /// wenn es mehr als 9 sind; gekürzt werden nur Beispiele.
     static let searchedLimit = 9
 
-    /// "Milch, Eier, Erdnüsse, Butter, Eigelb, Erdnussöl …".
+    /// Lauf 17 (R2, Sicherheit): Suchwörter je Eintrag des Profils – Name, Beispiele in der Zeile, Zahl der übrigen
+    /// Wörter und alle Wörter (für die ganze Liste zum Antippen).
+    struct SearchedGroup: Equatable {
+        let name: String
+        let examples: [String]
+        /// Wörter dieses Eintrags, die nicht in der Zeile stehen (weder als Name noch als Beispiel).
+        let hidden: Int
+        /// Alle Suchwörter dieses Eintrags (wie „Nachschlagen“ im Profil).
+        let all: [String]
+    }
+
+    /// Lauf 17 (R2): Beispiele je Allergen, damit jedes gewählte Allergen in der Zeile vertreten ist: 9 Wörter
+    /// verteilt (höchstens 3, mindestens 1 je Allergen).
+    static func examplesPerAllergen(count: Int) -> Int {
+        guard count > 0 else { return 0 }
+        return min(3, max(1, searchedLimit / count))
+    }
+
+    /// Lauf 17 (R2, Sicherheit): Suchwörter nach Allergen gruppiert. Deutsch: je Allergen Beispiele aus der Tabelle
+    /// (ohne den Namen selbst); sonst nur die Namen (die Tabellenwörter sind deutsch/englisch). Eigene Einträge mit
+    /// ihren Wörtern (fertige Gruppe wie Laktose) bzw. dem Eintrag selbst.
+    static func searchedGroups(profile: AllergyProfile, german: Bool) -> [SearchedGroup] {
+        let perAllergen = examplesPerAllergen(count: profile.allergens.count)
+        var out: [SearchedGroup] = []
+        for allergen in profile.allergens {
+            let entry = AllergenTable.entries[allergen] ?? AllergenTable.Entry()
+            let all = AliasLookupView.pretty(entry.anywhere + entry.wordStart + entry.exact)
+            let nameKey = Matching.key(allergen.shortTitle)
+            var examples: [String] = []
+            var exampleKeys: [String] = []
+            if german {
+                // Zuerst deutsche Wörter (irgendwo im Wort, ganzes Wort), dann englische am Wortanfang – so hat auch
+                // Sellerie („celery“) ein Beispiel.
+                for word in entry.anywhere + entry.exact + entry.wordStart {
+                    if examples.count >= perAllergen { break }
+                    let key = Matching.key(word)
+                    if key.isEmpty || key == nameKey || exampleKeys.contains(key) { continue }
+                    exampleKeys.append(key)
+                    examples.append(String(word.prefix(1)).uppercased() + String(word.dropFirst()))
+                }
+            }
+            let shown = Set(exampleKeys + [nameKey])
+            let hidden = all.filter { !shown.contains(Matching.key($0)) }.count
+            out.append(SearchedGroup(name: allergen.shortTitle, examples: examples, hidden: hidden, all: all))
+        }
+        for raw in profile.custom {
+            let title = AllergyProfile.displayName(raw)
+            let terms = IntoleranceGroup.group(for: raw).map { AliasLookupView.pretty($0.terms) } ?? []
+            let all = terms.isEmpty ? [title] : terms
+            let hidden = all.filter { Matching.key($0) != Matching.key(title) }.count
+            out.append(SearchedGroup(name: title, examples: [], hidden: hidden, all: all))
+        }
+        return out
+    }
+
+    /// Lauf 17 (R2, Sicherheit): Zeile unter „Kein Treffer“ in zwei Teilen: „Beispiele für Suchwörter: Milch (Butter,
+    /// Sahne, Rahm) · Eier (…) · Erdnüsse (…)“ und, antippbar, „… und 160 weitere“. Ohne Beispiele (App nicht deutsch)
+    /// nur „Alle 160 Suchwörter ansehen“. Vorher „Suchwörter: Milch, Eier, …, Arachis“ ohne Zeichen der Kürzung – das
+    /// wirkte wie die ganze Liste (Molke, Laktose, Kasein fehlten).
+    static func searchedParts(profile: AllergyProfile, german: Bool) -> (main: String, more: String) {
+        let groups = searchedGroups(profile: profile, german: german)
+        let hidden = groups.reduce(0) { $0 + $1.hidden }
+        guard groups.contains(where: { !$0.examples.isEmpty }) else {
+            return ("", hidden > 0 ? T("bon.searched.all", hidden) : "")
+        }
+        let body = groups.map { group -> String in
+            group.examples.isEmpty ? group.name : group.name + " (" + group.examples.joined(separator: ", ") + ")"
+        }
+        .joined(separator: " · ")
+        return (T("bon.searched.examples", body), hidden > 0 ? T("bon.searched.more", hidden) : "")
+    }
+
+    /// Ganze Zeile als Text (getestet).
     static func searchedText(profile: AllergyProfile, german: Bool) -> String {
-        let words = searchedWords(profile: profile, german: german)
-        let count = max(searchedLimit, searchedNames(profile: profile).count)
-        let shown = words.prefix(count).joined(separator: ", ")
-        return words.count > count ? shown + " …" : shown
+        let parts = searchedParts(profile: profile, german: german)
+        return [parts.main, parts.more].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     @ScaledMetric(relativeTo: .footnote) private var searchedSize: CGFloat = ReceiptFont.searchedSize
+    @State private var showsAllSearched = false
 
+    @ViewBuilder
     private var searchedLine: some View {
         let german = AllergenAnalysis.appLanguage.lowercased().hasPrefix("de")
-        return Text(T("bon.searched", CheckReport.searchedText(profile: profile, german: german)))
-            .font(.system(size: searchedSize))
-            .foregroundStyle(Palette.mono)
-            .fixedSize(horizontal: false, vertical: true)
+        let parts = CheckReport.searchedParts(profile: profile, german: german)
+        if !parts.main.isEmpty || !parts.more.isEmpty {
+            Button {
+                showsAllSearched = true
+            } label: {
+                (Text(parts.main).foregroundColor(Palette.mono)
+                    + Text(parts.main.isEmpty || parts.more.isEmpty ? "" : " ")
+                    + Text(parts.more).foregroundColor(theme.accent).fontWeight(.semibold))
+                    .font(.system(size: searchedSize))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("bon.searched.hint"))
+            .sheet(isPresented: $showsAllSearched) {
+                SearchedWordsView(groups: CheckReport.searchedGroups(profile: profile, german: german))
+            }
+        }
     }
 
     /// Hinweis bei „Kein Treffer“. Lauf 15 (O4): nur noch ein kurzer Hinweis direkt auf der Schiefer-Tönung, ohne
@@ -317,10 +430,10 @@ struct CheckReport: View {
     /// Mono-Kopf über der Liste: "ZUTATENLISTE" bzw. "ZUTATENLISTE · NACH MILCH DURCHSUCHT"; rechts der Sprachwechsel.
     /// Lauf 12 (Y3): „Zutatenliste · Gesucht: Milch, Eier, Erdnüsse“ – Aufzählung nach dem Doppelpunkt, in keiner
     /// Sprache gebeugt (vorher „nach Milch, Eier und Erdnüsse durchsucht“).
+    /// Lauf 17 (R5): immer nur „ZUTATENLISTE“ – „Gesucht: Milch, Eier, Erdnüsse“ steht schon oben in der Begründung
+    /// („Gesucht und nicht gefunden: …“) und stand hier ein drittes Mal.
     static func listTitle(verdict: Verdict, profile: AllergyProfile) -> String {
-        let names = searchedNames(profile: profile)
-        guard verdict.level == .nothingFound, !names.isEmpty else { return T("bon.list.head") }
-        return T("bon.list.searched", names.joined(separator: ", "))
+        T("bon.list.head")
     }
 
     private var listHead: some View {
@@ -532,7 +645,10 @@ struct CheckReport: View {
             HStack(spacing: 0) {
                 if !word.lead.isEmpty { plainText(word.lead) }
                 Button {
-                    if let photo = photos.first { spot = SpotRequest(image: photo, term: word.term) }
+                    if let photo = photos.first {
+                        spot = SpotRequest(image: photo, term: word.term,
+                                           reason: CheckReport.spotReason(term: word.term, verdict: verdict))
+                    }
                 } label: {
                     Text(word.text)
                         .font(.body.weight(tone.weight))
@@ -624,6 +740,21 @@ struct CheckReport: View {
             guard row.detail == nil, let hit = verdict.hits.first(where: { $0.id == row.id }) else { return row }
             return Row(id: row.id, label: row.label, value: row.value, color: row.color, detail: fallbackDetail(for: hit))
         }
+    }
+
+    /// Lauf 17 (R7): Begründung für „Stelle im Foto“: der Treffer, zu dem das angetippte Wort gehört („Treffer für
+    /// Nüsse: enthalten“). Passt kein Treffer sicher, keine Zeile (nil).
+    static func spotReason(term: String, verdict: Verdict) -> String? {
+        let key = Matching.key(term)
+        guard !key.isEmpty else { return nil }
+        let hit = verdict.hits.first { (hit: Hit) -> Bool in
+            let hitKey = Matching.key(hit.term)
+            if !hitKey.isEmpty && (key.contains(hitKey) || hitKey.contains(key)) { return true }
+            let sourceKey = Matching.key(hit.source)
+            return !sourceKey.isEmpty && sourceKey.contains(key)
+        }
+        guard let hit else { return nil }
+        return T("spot.reason", hit.title, statusWord(hit.status, tracesMatter: verdict.tracesMatter))
     }
 
     /// Lauf 16 (Q1): kurze Begründung, wo `detail(for:)` keine gibt (Spur, Zutat = Allergen).
@@ -1028,4 +1159,42 @@ struct SpotRequest: Identifiable {
     let id = UUID()
     let image: UIImage
     let term: String
+    /// Lauf 17 (R7): Begründung unter dem Foto („Treffer für Nüsse: enthalten“); nil = keine.
+    var reason: String? = nil
+}
+
+/// Lauf 17 (R2, Sicherheit): alle Suchwörter des Abgleichs je Eintrag des Profils – öffnet sich aus der Zeile
+/// „… und N weitere“ unter „Kein Treffer“. Nichts gekürzt.
+struct SearchedWordsView: View {
+    @Environment(\.dismiss) private var dismiss
+    let groups: [CheckReport.SearchedGroup]
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(T("searched.intro", AllergenTable.stand))
+                        .font(.footnote)
+                        .foregroundStyle(Color.readableSecondary)
+                }
+                ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                    Section {
+                        Text(group.all.joined(separator: " · "))
+                            .font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled)
+                    } header: {
+                        Text(group.name + " · " + String(group.all.count))
+                    }
+                }
+            }
+            .navigationTitle(T("searched.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.close")) { dismiss() }
+                }
+            }
+        }
+    }
 }

@@ -161,9 +161,9 @@
 "plan.footer" = "3 vérifications gratuites. Ton profil d’allergies reste sur ton iPhone et n’est jamais envoyé.";
 "plan.how" = "Bien vérifier";
 "plan.step1" = "Photographier le dos";
-"plan.step1.d" = "Toute la liste d’ingrédients doit être sur la photo. Le devant ne suffit pas et ne compte pas comme vérification.";
+"plan.step1.d" = "Toute la liste d’ingrédients doit être sur la photo – le devant ne compte pas.";
 "plan.step2" = "Comparer le texte lu";
-"plan.step2.d" = "Spurenfrei montre ce qu’il a lu et pourquoi une correspondance compte. Si quelque chose est faux, tu corriges.";
+"plan.step2.d" = "Tu vois ce qui a été lu et pourquoi ça compte. Tu corriges les erreurs.";
 "plan.step3" = "Carte pour le restaurant";
 "plan.step3.d" = "Ta carte d’allergie en dix langues est prête, hors ligne et sans abonnement.";
 "plan.sub" = "Voici comment Spurenfrei vérifie pour toi. Tu peux tout modifier plus tard dans ton profil.";
@@ -319,7 +319,7 @@
 "shelf.filter.saved" = "Favoris";
 "shelf.noMatch" = "Aucune vérification correspondante.";
 "shelf.noSaved" = "Rien dans les favoris. Touche l’étoile dans une vérification.";
-"shelf.row.recheck" = "À revérifier, plus de trois mois";
+"shelf.row.recheck" = "Vérifié il y a plus de trois mois";
 "shelf.search" = "Chercher un produit ou une marque";
 
 "spot.found" = "« %@ » est entouré en rouge.";
@@ -438,3 +438,13 @@
 "plan.preview.after" = ", sel";
 "shelf.row.older" = "Même nom, autres ingrédients – vérifié en dernier le %@";
 "detail.older" = "Même nom, autres ingrédients : le %@, la même marque avec le même nom a été vérifiée avec d’autres ingrédients – une autre variété ou une nouvelle recette. Ce résultat ne vaut que pour l’emballage d’alors. Compare la liste d’ingrédients de ton emballage.";
+"bon.noguarantee" = "Aucune garantie – les recettes changent.";
+"bon.searched.examples" = "Exemples de mots recherchés : %@";
+"bon.searched.more" = "… et %d autres";
+"bon.searched.all" = "Voir les %d mots recherchés";
+"bon.searched.hint" = "Affiche tous les mots recherchés par allergène.";
+"searched.title" = "Mots recherchés";
+"searched.intro" = "Spurenfrei cherche ces mots dans la liste d’ingrédients lue (état au %@). Un allergène peut aussi porter un autre nom – aucune garantie.";
+"home.person.severe.one" = "Sévère · 1 allergène";
+"home.person.severe.many" = "Sévère · %d allergènes";
+"spot.reason" = "Correspondance pour %1$@ : %2$@";

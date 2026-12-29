@@ -161,9 +161,9 @@
 "plan.footer" = "3 revisiones gratis. Tu perfil de alergias se queda en tu iPhone y nunca se envía.";
 "plan.how" = "Cómo revisar bien";
 "plan.step1" = "Fotografía el reverso";
-"plan.step1.d" = "Toda la lista de ingredientes debe salir en la foto. La parte delantera no basta y no cuenta como revisión.";
+"plan.step1.d" = "Toda la lista de ingredientes debe salir en la foto; el frente no cuenta.";
 "plan.step2" = "Compara el texto leído";
-"plan.step2.d" = "Spurenfrei muestra lo que leyó y por qué cuenta una coincidencia. Si algo está mal, lo corriges.";
+"plan.step2.d" = "Ves lo que se leyó y por qué cuenta. Los errores los corriges tú.";
 "plan.step3" = "Tarjeta para restaurantes";
 "plan.step3.d" = "Tu tarjeta de alergias en diez idiomas está lista, sin conexión y sin suscripción.";
 "plan.sub" = "Así revisa Spurenfrei por ti. Puedes cambiarlo todo más tarde en tu perfil.";
@@ -319,7 +319,7 @@
 "shelf.filter.saved" = "Guardados";
 "shelf.noMatch" = "No hay revisiones que coincidan.";
 "shelf.noSaved" = "Aún no hay nada guardado. Toca la estrella en una revisión.";
-"shelf.row.recheck" = "Revisar de nuevo, más de tres meses";
+"shelf.row.recheck" = "Revisado hace más de tres meses";
 "shelf.search" = "Buscar producto o marca";
 
 "spot.found" = "“%@” está marcado en rojo.";
@@ -438,3 +438,13 @@
 "plan.preview.after" = ", sal";
 "shelf.row.older" = "Mismo nombre, otros ingredientes – revisado por última vez el %@";
 "detail.older" = "Mismo nombre, otros ingredientes: el %@ se revisó la misma marca con el mismo nombre y otros ingredientes – otra variedad o una receta nueva. Este resultado solo vale para el envase de entonces. Compara la lista de ingredientes de tu envase.";
+"bon.noguarantee" = "Sin garantía: las recetas cambian.";
+"bon.searched.examples" = "Ejemplos de palabras buscadas: %@";
+"bon.searched.more" = "… y %d más";
+"bon.searched.all" = "Ver las %d palabras buscadas";
+"bon.searched.hint" = "Muestra todas las palabras buscadas por alérgeno.";
+"searched.title" = "Palabras buscadas";
+"searched.intro" = "Spurenfrei busca estas palabras en la lista de ingredientes leída (a %@). Un alérgeno también puede tener otro nombre: sin garantía.";
+"home.person.severe.one" = "Grave · 1 alérgeno";
+"home.person.severe.many" = "Grave · %d alérgenos";
+"spot.reason" = "Coincidencia para %1$@: %2$@";

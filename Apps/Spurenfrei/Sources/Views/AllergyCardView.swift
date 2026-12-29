@@ -46,26 +46,8 @@ struct AllergyCardScreen: View {
                                 .padding(.horizontal, -AppLayout.edge)
                         }
                         preview
-                        // Lauf 11 (H14): „Vorzeigen“ und „Teilen“ nebeneinander, damit „Teilen“ nicht halb unter der
-                        // Menüleiste liegt. Geteilt wird der Kartentext in der gewählten Sprache (nur auf Wunsch).
-                        HStack(spacing: 10) {
-                            Button(action: show) { Label(T("card.show"), systemImage: "arrow.up.left.and.arrow.down.right") }
-                                .buttonStyle(.primary)
-                            ShareLink(item: AllergyCardScreen.shareText(profile: profile, language: language,
-                                                                         name: person.isMe ? nil : person.name)) {
-                                Label(T("card.share"), systemImage: "square.and.arrow.up")
-                                    .font(theme.font(.body, weight: .semibold))
-                                    .foregroundStyle(Palette.ink)
-                                    .lineLimit(1)
-                                    .padding(.horizontal, 18)
-                                    .frame(minHeight: AllergyCardScreen.shareHeight)
-                                    .background(Capsule().fill(Palette.paper))
-                                    .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
-                                    .contentShape(Capsule())
-                            }
-                            .buttonStyle(.plain)
-                            .fixedSize()
-                        }
+                        // Lauf 17 (R8): „Vorzeigen“ und „Teilen“ stehen jetzt in einer festen Leiste über der
+                        // Menüleiste (`actionBar`), nicht mehr im Inhalt – dort lagen sie halb unter der Menüleiste.
                         // Lauf 6 (D34): nur bei eigenen Einträgen, die auf der Karte unübersetzt bleiben, eine Zeile.
                         // Der Hinweis zur Haftung steht jetzt auf der Vollbild-Karte.
                         if AllergyCardScreen.showsCustomHint(profile: profile, languageCode: language.code,
@@ -82,6 +64,8 @@ struct AllergyCardScreen: View {
                 // D28 (Lauf 4): Luft über der Menüleiste (vorher 24).
                 .padding(.bottom, AllergyCardScreen.bottomPadding)
             }
+            // Lauf 17 (R8): Knöpfe fest über der Menüleiste (TabShell hält den Platz der Leiste frei).
+            .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
             .linenBackground()
             .navigationTitle(T("tab.card"))
             .toolbar(.hidden, for: .navigationBar)
@@ -96,6 +80,49 @@ struct AllergyCardScreen: View {
             }
         }
     }
+
+    /// Lauf 17 (R8): „Vorzeigen“ und „Teilen“ als feste Leiste über der Menüleiste, mit Leinen-Grund und weichem
+    /// Übergang nach oben (wie der Fertig-Knopf im Bericht). Lauf 11 (H14): nebeneinander. Geteilt wird der Kartentext
+    /// in der gewählten Sprache (nur auf Wunsch).
+    @ViewBuilder
+    private var actionBar: some View {
+        if !profile.isEmpty {
+            HStack(spacing: 10) {
+                Button(action: show) { Label(T("card.show"), systemImage: "arrow.up.left.and.arrow.down.right") }
+                    .buttonStyle(.primary)
+                ShareLink(item: AllergyCardScreen.shareText(profile: profile, language: language,
+                                                             name: person.isMe ? nil : person.name)) {
+                    Label(T("card.share"), systemImage: "square.and.arrow.up")
+                        .font(theme.font(.body, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: AllergyCardScreen.shareHeight)
+                        .background(Capsule().fill(Palette.paper))
+                        .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .fixedSize()
+            }
+            .padding(.horizontal, AppLayout.edge)
+            .padding(.top, AllergyCardScreen.actionBarVertical)
+            .padding(.bottom, AllergyCardScreen.actionBarVertical)
+            .background(Palette.linen)
+            .background(alignment: .top) {
+                LinearGradient(colors: [Palette.linen.opacity(0), Palette.linen], startPoint: .top, endPoint: .bottom)
+                    .frame(height: AllergyCardScreen.actionBarFade)
+                    .offset(y: -AllergyCardScreen.actionBarFade)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// Lauf 17 (R8): Knöpfe in fester Leiste (getestet), Abstand oben/unten und Verlauf darüber.
+    static let actionsPinned = true
+    static let actionBarVertical: CGFloat = 10
+    static let actionBarFade: CGFloat = 20
 
     /// D20 (Lauf 4): Die Vorschau ist ein echtes Kärtchen, immer weiß (auch dunkel), leicht schräg mit Schatten.
     /// Inhalt in der Sprache der App (damit man weiß, was man zeigt), oben "Allergie-Karte · Deutsch".

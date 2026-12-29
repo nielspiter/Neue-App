@@ -237,8 +237,11 @@ struct ShieldPlanView: View {
     /// Lauf 15 (O11): Abstand unter dem letzten Inhalt (vorher 24) und über dem Knopf (vorher 10): zusammen ≥ 32 pt.
     static let contentBottom: CGFloat = 32
     static let buttonTop: CGFloat = 12
-    /// Lauf 15 (O11): Verlauf über dem Knopf.
-    static let fadeHeight: CGFloat = 24
+    /// Lauf 15 (O11): Verlauf über dem Knopf. Lauf 17 (R16): 16 statt 24 pt – der Verlauf lag über Schritt 3.
+    static let fadeHeight: CGFloat = 16
+    /// Lauf 17 (R16): Unterzeilen der Schritte 1 und 2 sind kürzer (je eine Zeile weniger), damit Schritt 3 auf dem
+    /// iPhone 15/16 ganz über dem Knopf steht. Höchstzahl Zeichen je Unterzeile in jeder Sprache (getestet).
+    static let stepDetailMaxLength = 85
     /// Lauf 16 (Q9): engere Seite (vorher 20 / 16 / 12).
     static let sectionSpacing: CGFloat = 14
     static let topPadding: CGFloat = 8

@@ -41,14 +41,13 @@ struct CheckResultView: View {
 
     static func noHitSample(from base: AllergenAnalysis) -> AllergenAnalysis {
         var sample = base
-        sample.product = ProductInfo(name: "Hafer-Kekse", brand: "Backstube Nord")
+        sample.product = ProductInfo(name: DemoProducts.oatCookiesName, brand: DemoProducts.oatCookiesBrand)
         // Für Mia (Milch, Ei, Erdnüsse) kein Treffer; für „Ich“ (Nüsse, Sesam) schon – so zeigt das Bild auch den
         // Querverweis „Für dich: Nicht für dich“.
-        let lines: [String] = ["Haferflocken (48 %)", "Weizenmehl", "Zucker", "Haselnüsse (6 %)", "Kokosfett",
-                               "Backtriebmittel: Natron", "Salz"]
-        sample.ingredients = lines.map { Ingredient(text: $0, translation: "") }
-        sample.tracesStatement = "Kann Spuren von Sesam enthalten."
-        sample.tracesOriginal = "Kann Spuren von Sesam enthalten."
+        // Lauf 17 (R1, Sicherheit): dieselbe Liste wie das Beispielprodukt in „Produkte“ (`DemoProducts`).
+        sample.ingredients = DemoProducts.oatCookiesIngredients.map { Ingredient(text: $0, translation: "") }
+        sample.tracesStatement = DemoProducts.oatCookiesTraces
+        sample.tracesOriginal = DemoProducts.oatCookiesTraces
         sample.tracesEN = nil
         sample.findings = []
         sample.listReadable = .full

@@ -138,41 +138,10 @@ enum ScreenshotSupport {
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(AllergenAnalysis.self, from: data).cleaned else { return }
 
-        // Erfundene Beispielprodukte: Name, Marke, Tage zurück, Zutaten, Spuren-Satz, Art, Sprache.
-        let samples: [(String, String, Int, [String], String, CheckKind, String)] = [
-            ("Knusper-Müsli Beere", "Hofgold", 0, [], "", .label, "de"),
-            ("Hafer-Kekse", "Backstube Nord", 2, ["Haferflocken", "Zucker", "Kokosfett", "Kokosraspeln", "Backtriebmittel: Natron"], "", .label, "de"),
-            ("Pad Thai", "", 5, [], "", .dish, ""),
-            ("Pesto alla Genovese", "Sole Verde", 12, ["Basilico (45 %)", "Olio di girasole", "Formaggio Grana Padano", "Pinoli", "Sale"],
-             "Può contenere tracce di frutta a guscio.", .label, "it"),
-            // D27 (Lauf 4): ältere Fassung derselben Sorte (mehr als die Hälfte der Zutaten gleich), damit sie mit der
-            // neuen in einer Zeile steht und "Rezeptur geändert" zeigt; vorher fielen beide als zwei Sorten auseinander.
-            ("Knusper-Müsli Beere", "Hofgold", 120, ["Haferflocken", "Dinkelflakes", "Zucker", "Haselnüsse", "Fruchtmischung (Erdbeere, Himbeere)",
-                                                     "Sonnenblumenöl", "Honig", "Speisesalz"],
-             "Kann Spuren von Erdnüssen enthalten.", .label, "de"),
-            ("Sesam-Cracker", "Kornkraft", 130, ["Weizenmehl", "Sesam (12 %)", "Rapsöl", "Salz"], "", .label, "de")
-        ]
-        let translations = ["Basilico (45 %)": "Basilikum (45 %)", "Olio di girasole": "Sonnenblumenöl",
-                            "Formaggio Grana Padano": "Käse Grana Padano", "Pinoli": "Pinienkerne", "Sale": "Salz"]
-        // Englische Fassung fürs Abgleichen, wie sie der Dienst für fremdsprachige Etiketten liefert.
-        let english = ["Basilico (45 %)": "basil (45 %)", "Olio di girasole": "sunflower oil",
-                       "Formaggio Grana Padano": "Grana Padano cheese", "Pinoli": "pine nuts", "Sale": "salt"]
         for sample in samples {
-            var analysis = demo
-            analysis.product = ProductInfo(name: sample.0, brand: sample.1)
-            analysis.kind = sample.5
-            analysis.labelLanguage = sample.6
-            if sample.2 != 0 {
-                analysis.ingredients = sample.3.map { Ingredient(text: $0, translation: translations[$0] ?? "", matchEN: english[$0]) }
-                analysis.tracesEN = sample.6 == "it" ? "May contain traces of tree nuts." : nil
-                analysis.tracesOriginal = sample.4
-                analysis.tracesStatement = sample.4.isEmpty ? "" : (sample.6 == "it" ? "Kann Spuren von Schalenfrüchten enthalten." : sample.4)
-                analysis.listReadable = sample.5 == .dish ? .partial : .full
-                analysis.findings = sample.5 == .dish ? [Finding(allergen: .peanuts, status: .contains, evidence: "Erdnüsse auf dem Teller sichtbar")] : []
-                analysis.note = ""
-            }
+            let analysis = seededAnalysis(base: demo, sample: sample)
             let check = Check(analysis: analysis, photo: samplePhoto(sample.0))
-            check.isFavorite = sample.0 == "Hafer-Kekse"
+            check.isFavorite = sample.0 == DemoProducts.oatCookiesName
             // Lauf 12 (Y8): Beispielprüfungen gelten als für „Ich“ gelesen.
             check.readForID = Person.meID
             check.packColorRGB = PackColor.rgb(photoData: check.photo)
@@ -184,4 +153,58 @@ enum ScreenshotSupport {
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
     }
+
+    /// Erfundene Beispielprodukte: Name, Marke, Tage zurück, Zutaten, Spuren-Satz, Art, Sprache.
+    /// Lauf 17 (R1, Sicherheit): „Hafer-Kekse“ kommt aus `DemoProducts` – derselbe Datensatz wie im Bericht
+    /// (`CheckResultView.noHitSample`). Vorher stand das Produkt in „Produkte“ ohne Nüsse („Kein Treffer“), im Bericht
+    /// mit Haselnüssen („Ich: nicht geeignet“).
+    static let samples: [(String, String, Int, [String], String, CheckKind, String)] = [
+            ("Knusper-Müsli Beere", "Hofgold", 0, [], "", .label, "de"),
+            (DemoProducts.oatCookiesName, DemoProducts.oatCookiesBrand, 2, DemoProducts.oatCookiesIngredients,
+             DemoProducts.oatCookiesTraces, .label, "de"),
+            ("Pad Thai", "", 5, [], "", .dish, ""),
+            ("Pesto alla Genovese", "Sole Verde", 12, ["Basilico (45 %)", "Olio di girasole", "Formaggio Grana Padano", "Pinoli", "Sale"],
+             "Può contenere tracce di frutta a guscio.", .label, "it"),
+            // D27 (Lauf 4): ältere Fassung derselben Sorte (mehr als die Hälfte der Zutaten gleich), damit sie mit der
+            // neuen in einer Zeile steht und "Rezeptur geändert" zeigt; vorher fielen beide als zwei Sorten auseinander.
+            ("Knusper-Müsli Beere", "Hofgold", 120, ["Haferflocken", "Dinkelflakes", "Zucker", "Haselnüsse", "Fruchtmischung (Erdbeere, Himbeere)",
+                                                     "Sonnenblumenöl", "Honig", "Speisesalz"],
+             "Kann Spuren von Erdnüssen enthalten.", .label, "de"),
+            ("Sesam-Cracker", "Kornkraft", 130, ["Weizenmehl", "Sesam (12 %)", "Rapsöl", "Salz"], "", .label, "de")
+        ]
+
+    /// Lauf 17 (R1): Gelesener Stand eines Beispielprodukts (vorher direkt in `seedIfRequested`; jetzt prüfbar).
+    static func seededAnalysis(base demo: AllergenAnalysis,
+                               sample: (String, String, Int, [String], String, CheckKind, String)) -> AllergenAnalysis {
+        let translations = ["Basilico (45 %)": "Basilikum (45 %)", "Olio di girasole": "Sonnenblumenöl",
+                            "Formaggio Grana Padano": "Käse Grana Padano", "Pinoli": "Pinienkerne", "Sale": "Salz"]
+        // Englische Fassung fürs Abgleichen, wie sie der Dienst für fremdsprachige Etiketten liefert.
+        let english = ["Basilico (45 %)": "basil (45 %)", "Olio di girasole": "sunflower oil",
+                       "Formaggio Grana Padano": "Grana Padano cheese", "Pinoli": "pine nuts", "Sale": "salt"]
+        var analysis = demo
+        analysis.product = ProductInfo(name: sample.0, brand: sample.1)
+        analysis.kind = sample.5
+        analysis.labelLanguage = sample.6
+        if sample.2 != 0 {
+            analysis.ingredients = sample.3.map { Ingredient(text: $0, translation: translations[$0] ?? "", matchEN: english[$0]) }
+            analysis.tracesEN = sample.6 == "it" ? "May contain traces of tree nuts." : nil
+            analysis.tracesOriginal = sample.4
+            analysis.tracesStatement = sample.4.isEmpty ? "" : (sample.6 == "it" ? "Kann Spuren von Schalenfrüchten enthalten." : sample.4)
+            analysis.listReadable = sample.5 == .dish ? .partial : .full
+            analysis.findings = sample.5 == .dish ? [Finding(allergen: .peanuts, status: .contains, evidence: "Erdnüsse auf dem Teller sichtbar")] : []
+            analysis.note = ""
+        }
+        return analysis
+    }
+}
+
+/// Lauf 17 (R1, Sicherheit): einzige Quelle des Beispielprodukts „Hafer-Kekse“ für „Produkte“ (`ScreenshotSupport`)
+/// und den Bericht „Kein Treffer für Mia“ (`CheckResultView.noHitSample`). Das Beispielfoto `sample-kekse.jpg` zeigt
+/// dieselbe Liste. Für Mia (Milch, Eier, Erdnüsse) kein Treffer, für „Ich“ (Nüsse, Sesam) schon.
+enum DemoProducts {
+    static let oatCookiesName = "Hafer-Kekse"
+    static let oatCookiesBrand = "Backstube Nord"
+    static let oatCookiesIngredients: [String] = ["Haferflocken (48 %)", "Weizenmehl", "Zucker", "Haselnüsse (6 %)", "Kokosfett",
+                                                  "Backtriebmittel: Natron", "Salz"]
+    static let oatCookiesTraces = "Kann Spuren von Sesam enthalten."
 }

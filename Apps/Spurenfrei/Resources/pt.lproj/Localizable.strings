@@ -161,9 +161,9 @@
 "plan.footer" = "3 verificações grátis. O teu perfil de alergias fica no teu iPhone e nunca é enviado.";
 "plan.how" = "Como verificar bem";
 "plan.step1" = "Fotografa o verso";
-"plan.step1.d" = "A lista de ingredientes inteira tem de aparecer na foto. A frente não chega e não conta como verificação.";
+"plan.step1.d" = "A lista de ingredientes inteira tem de aparecer na foto – a frente não conta.";
 "plan.step2" = "Compara o texto lido";
-"plan.step2.d" = "O Spurenfrei mostra o que leu e porque conta uma correspondência. Se algo estiver errado, corriges.";
+"plan.step2.d" = "Vês o que foi lido e porque conta. Os erros corriges tu.";
 "plan.step3" = "Cartão para restaurantes";
 "plan.step3.d" = "O teu cartão de alergias em dez línguas está pronto, offline e sem subscrição.";
 "plan.sub" = "É assim que o Spurenfrei verifica por ti. Podes mudar tudo mais tarde no perfil.";
@@ -319,7 +319,7 @@
 "shelf.filter.saved" = "Guardados";
 "shelf.noMatch" = "Nenhuma verificação corresponde.";
 "shelf.noSaved" = "Ainda nada guardado. Toca na estrela numa verificação.";
-"shelf.row.recheck" = "Verificar de novo, mais de três meses";
+"shelf.row.recheck" = "Verificado há mais de três meses";
 "shelf.search" = "Procurar produto ou marca";
 
 "spot.found" = "“%@” está assinalado a vermelho.";
@@ -438,3 +438,13 @@
 "plan.preview.after" = ", sal";
 "shelf.row.older" = "Mesmo nome, outros ingredientes – verificado pela última vez em %@";
 "detail.older" = "Mesmo nome, outros ingredientes: em %@ a mesma marca com o mesmo nome foi verificada com outros ingredientes – outra variedade ou uma receita nova. Este resultado só vale para a embalagem de então. Compara a lista de ingredientes da tua embalagem.";
+"bon.noguarantee" = "Sem garantia – as receitas mudam.";
+"bon.searched.examples" = "Exemplos de palavras procuradas: %@";
+"bon.searched.more" = "… e mais %d";
+"bon.searched.all" = "Ver as %d palavras procuradas";
+"bon.searched.hint" = "Mostra todas as palavras procuradas por alergénio.";
+"searched.title" = "Palavras procuradas";
+"searched.intro" = "O Spurenfrei procura estas palavras na lista de ingredientes lida (atualizado a %@). Um alergénio também pode ter outro nome – sem garantia.";
+"home.person.severe.one" = "Grave · 1 alergénio";
+"home.person.severe.many" = "Grave · %d alergénios";
+"spot.reason" = "Correspondência para %1$@: %2$@";
