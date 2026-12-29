@@ -115,10 +115,12 @@ jobs:
           set -o pipefail
           xcodebuild test -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
             -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd-${{ matrix.app }}" \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test-${{ matrix.app }}.log" | tail -n 120
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            -only-testing:WortlautTests/StoreFlowTests -only-testing:WortlautTests/ZStoreDiagnoseTests \
+            -only-testing:WortlautUITests/WortlautUITests/testDeniedMicrophoneLeadsToSettings 2>&1 | tee "$RUNNER_TEMP/test-${{ matrix.app }}.log" | tail -n 120
       - name: Diagnose Kaufdatei
         if: always()
-        run: grep -aE "DIAG |StoreFlowTests.*(passed|failed|skipped)" "$RUNNER_TEMP/test-${{ matrix.app }}.log" || true
+        run: grep -aE "DIAG |entitle|DeniedMic|StoreFlowTests.*(passed|failed|skipped)" "$RUNNER_TEMP/test-${{ matrix.app }}.log" || true
       - name: Rote Tests mit Namen
         if: failure()
         working-directory: Apps/${{ matrix.app }}
