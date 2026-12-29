@@ -313,9 +313,10 @@ struct FridgeResultView: View {
             }
             .buttonStyle(KitchenPrimaryButtonStyle())
             .padding(.horizontal, Kitchen.edge)
-            .padding(.top, KitchenBottomFade.fade)
+            // Lauf 17 (S3): Dock mit Linie statt Verlauf; die zweite Karte stand in Ruhelage halb durchsichtig darunter.
+            .padding(.top, KitchenButtonDock.gap)
             .padding(.bottom, 10)
-            .background { KitchenBottomFade() }
+            .background { KitchenButtonDock() }
         }
     }
 
@@ -648,7 +649,7 @@ struct IdeaCard: View {
                 FlowLayout(spacing: 6) {
                     ForEach(Array(Self.pills(rescues: rescuesUrgent, missing: needs.toBuy, have: needs.have,
                                              total: needs.total).enumerated()), id: \.offset) { _, pill in
-                        KitchenPill(text: pill.0, systemImage: pill.1 == .saved ? "leaf" : (pill.1 == .neutral ? "checkmark" : nil),
+                        KitchenPill(text: pill.0, systemImage: pill.1 == .saved ? KitchenSymbols.saved : (pill.1 == .neutral ? "checkmark" : nil),
                                     kind: pill.1)
                     }
                 }

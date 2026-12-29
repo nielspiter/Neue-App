@@ -34,8 +34,9 @@ enum HomeRecommendation {
 enum HomeHeadline {
     /// Symbol im Knopf „Daraus etwas kochen“: Pfanne statt Kamera (die Kamera blieb mehrdeutig: Foto oder Kochen?).
     static let cookSymbol: String = "frying.pan"
-    /// Lauf 15 (P8): Symbol der Kapsel „4 gerettet“ oben rechts, dasselbe Blatt wie im Reiter „Gerettet“.
-    static let savedSymbol: String = "leaf"
+    /// Lauf 15 (P8): Symbol der Kapsel „4 gerettet“ oben rechts, dasselbe wie im Reiter „Gerettet“.
+    /// Lauf 17 (S8): der Rettungsring (`KitchenSymbols.saved`) statt des Blatts („vegan“ im Fragebogen).
+    static let savedSymbol: String = KitchenSymbols.saved
     /// Höchstens so viele Namen in der kurzen Überschrift.
     static let nameLimit: Int = 2
 
@@ -96,10 +97,14 @@ enum HomeFree {
 /// Lauf 15 (P11): Leerer Start mit eigener Vorschau statt derselben Zeichnung und Karte wie auf der Plan-Seite: zwei
 /// Fächer im Kleinen („Heute“ mit zwei roten Karten, „Hat Zeit“ mit zwei Kapseln), oben rechts klar „Beispiel“, darunter
 /// „Mach ein Foto, wir sortieren ein.“. Zeigt, was nach dem Foto passiert, ohne etwas zu behaupten.
+/// Lauf 17 (S5, S11): Eier mit denselben Tagen wie auf allen anderen Beispiel-Bildern (aus `DemoData`, vorher fest 12
+/// neben 13); Heute-Kacheln „geschätzt“ wie im Kühlschrank; der Satz „Mach ein Foto, wir sortieren ein.“ ist weg (er
+/// wiederholte Überschrift und Plan-Seite).
 struct EmptyStartPreview: View {
     static let todaySamples: [FoodArt] = [.greens, .rice]
     static let laterSamples: [FoodArt] = [.yogurt, .egg]
-    static let laterDays: [Int] = [6, 12]
+    /// Joghurt 6 Tage; Eier wie im Beispiel-Vorrat (`DemoData`, 13).
+    static let laterDays: [Int] = [6, DemoData.analysis().flatMap { DemoData.daysLeft("Eier", in: $0) } ?? 13]
     /// Lauf 16 (F6): Name und Hinweis je Kachel bis zwei Zeilen (vorher eine, abgeschnitten).
     static let textLines: Int = 2
 
@@ -140,7 +145,7 @@ struct EmptyStartPreview: View {
             shelfTitle(T("fridge.shelf.today"), isToday: true)
             row {
                 ForEach(0..<Self.todaySamples.count, id: \.self) { index in
-                    tile(Self.todaySamples[index], name: Self.name(index), note: T("home.useToday"), isToday: true)
+                    tile(Self.todaySamples[index], name: Self.name(index), note: T("fridge.today.estimated"), isToday: true)
                 }
             }
             shelfTitle(T("fridge.shelf.later"), isToday: false)
@@ -151,11 +156,6 @@ struct EmptyStartPreview: View {
                          note: T("days.n", Self.laterDays[index]), isToday: false)
                 }
             }
-            Text(T("fridge.empty"))
-                .font(.footnote)
-                .foregroundStyle(Kitchen.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -192,9 +192,10 @@ struct EmptyStartPreview: View {
                     .lineLimit(Self.textLines)
                     .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
+                // Lauf 17 (S9): wie im Kühlschrank grau („geschätzt“, „noch ca. 6 Tage“); Rot trägt die Marke „● Heute“.
                 Text(note)
-                    .font(.caption.weight(isToday ? Font.Weight.semibold : Font.Weight.regular))
-                    .foregroundStyle(isToday ? Kitchen.today : Kitchen.secondary)
+                    .font(.caption)
+                    .foregroundStyle(Kitchen.secondary)
                     .lineLimit(Self.textLines)
                     .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
@@ -204,6 +205,75 @@ struct EmptyStartPreview: View {
         .padding(6)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Kitchen.background, in: RoundedRectangle(cornerRadius: isToday ? 14 : 26, style: .continuous))
+    }
+}
+
+/// Lauf 17 (S11): Schnell eintragen auf dem leeren Start. Vorher lag unter der Vorschau eine große leere Fläche; jetzt
+/// sechs häufige Dinge zum Antippen: Ein Tipp legt es mit geschätzter Haltbarkeit in den Kühlschrank (danach änderbar).
+/// Namen in 8 Sprachen (`home.quick.items`), Tage hier in derselben Reihenfolge. Getestet.
+enum QuickAdd {
+    /// Milch, Käse, Brot, Tomaten, Äpfel, Zwiebeln.
+    static let days: [Int] = [5, 10, 4, 5, 14, 21]
+
+    static var names: [String] {
+        T("home.quick.items").split(separator: "|").map { String($0) }
+    }
+
+    static func entries() -> [(name: String, days: Int)] {
+        zip(names, days).map { (name: $0.0, days: $0.1) }
+    }
+
+    /// Neues Ding im Vorrat: Gruppe geraten, Haltbarkeit ab heute.
+    static func item(name: String, days: Int, now: Date = .now, calendar: Calendar = .current) -> PantryItem {
+        let useBy: Date = calendar.date(byAdding: .day, value: days, to: now) ?? now
+        return PantryItem(name: name, amount: "", category: Pantry.guessCategory(name), useBy: useBy, estValue: 0, addedAt: now)
+    }
+}
+
+struct EmptyQuickAdd: View {
+    let onAdd: (String, Int) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("home.quick.title"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("home.quick.sub"))
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            FlowLayout(spacing: 8) {
+                ForEach(Array(QuickAdd.entries().enumerated()), id: \.offset) { _, entry in
+                    Button {
+                        onAdd(entry.name, entry.days)
+                    } label: {
+                        HStack(spacing: 6) {
+                            FoodPicture(name: entry.name, size: 22)
+                            Text(entry.name)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Kitchen.ink)
+                                .lineLimit(1)
+                            Image(systemName: "plus")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Kitchen.secondary)
+                        }
+                        .padding(.leading, 8)
+                        .padding(.trailing, 12)
+                        .frame(minHeight: 44)
+                        .background {
+                            Capsule().fill(Kitchen.surface).shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+                        }
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("home.quick.add", entry.name))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -260,6 +330,8 @@ struct HomeView: View {
                         // Karte „So geht es weiter“ wie direkt davor auf der Plan-Seite. Jetzt eine kleine Vorschau, wie die
                         // Fächer nach dem Foto aussehen (deutlich als „Beispiel“ gekennzeichnet), darunter „Etwas hinzufügen“.
                         EmptyStartPreview()
+                        // Lauf 17 (S11): die Fläche darunter für „Schnell eintragen“ statt Leere.
+                        EmptyQuickAdd(onAdd: quickAdd)
                         footer
                     } else {
                         FridgeView(items: items,
@@ -389,12 +461,12 @@ struct HomeView: View {
             }
         }
         .padding(.horizontal, Kitchen.edge)
-        // Lauf 8 (G6): Verlauf über dem Knopf, deckend dahinter und hinter der Menüleiste (`KitchenBottomFade`, Lauf 10: 40 pt,
-        // Lauf 14: 44 pt sanft ohne Kante).
-        .padding(.top, KitchenBottomFade.fade)
+        // Lauf 8 (G6): Grund deckend hinter dem Knopf und hinter der Menüleiste. Lauf 17 (S3, S4): Dock mit feiner Linie
+        // 16 pt über dem Knopf statt Verlauf (`KitchenButtonDock`): nichts steht halb durchsichtig darunter.
+        .padding(.top, KitchenButtonDock.gap)
         // Lauf 10 (K2): an die Menüleiste angedockt (4 pt) statt als zweite schwebende Ebene 12 pt darüber.
         .padding(.bottom, Kitchen.dockGap)
-        .background { KitchenBottomFade() }
+        .background { KitchenButtonDock() }
     }
 
     /// „Heute: Spinat“, „Abgelaufen: Reis“ oder beides. Lauf 14 (N7): kurz in einer Zeile (`HomeHeadline`, getestet);
@@ -454,6 +526,16 @@ struct HomeView: View {
             try? context.save()
         }
         if used { Achievements.evaluate(context: context, badges: badges) }
+        Task { await PantryReminder.refresh(context: context) }
+    }
+
+    /// Lauf 17 (S11): „Schnell eintragen“ auf dem leeren Start.
+    private func quickAdd(_ name: String, _ days: Int) {
+        withAnimation(.easeInOut(duration: 0.25)) {
+            context.insert(QuickAdd.item(name: name, days: days))
+            try? context.save()
+        }
+        Haptics.success()
         Task { await PantryReminder.refresh(context: context) }
     }
 
@@ -568,7 +650,7 @@ struct RecipeCard: View {
 
     private func pillSymbol(_ kind: KitchenPill.Kind) -> String? {
         switch kind {
-        case .saved: return "leaf"
+        case .saved: return KitchenSymbols.saved
         case .missing: return nil
         case .neutral: return "checkmark"
         }

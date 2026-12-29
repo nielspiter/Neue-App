@@ -119,8 +119,8 @@
 "pantry.extend" = "2 días más";
 "days.over" = "pasado";
 "days.today" = "hoy";
-"days.one" = "queda 1 día";
-"days.n" = "quedan %d días";
+"days.one" = "queda aprox. 1 día";
+"days.n" = "quedan aprox. %d días";
 "pantry.add.name" = "¿Qué? (p. ej. yogur)";
 "pantry.add.amount" = "Cantidad (opcional)";
 "pantry.add.days.one" = "Aguanta 1 día más";
@@ -159,10 +159,6 @@
 "recipe.timer.notify" = "Han pasado los %d minutos.";
 "recipe.timer.noPermission" = "Las notificaciones están desactivadas: el temporizador solo suena con Restlos abierto.";
 "paywall.b.pantry" = "Despensa con caducidad y recordatorios";
-"demo.pantry" = "Espinacas|Yogur natural|Copos de avena";
-"demo.used" = "Pimiento|Patatas|Zanahorias|Brócoli";
-"demo.wasted" = "Nata";
-"demo.shopping" = "Pasta|Albahaca";
 "result.group.complete" = "Lo tienes todo";
 "result.group.shopping" = "Falta algo";
 "result.check.title" = "¿Es correcto?";
@@ -265,7 +261,7 @@
 "saved.delete" = "Eliminar receta";
 "home.cook.hint" = "Abre la cámara; lo que caduca pronto se envía como pista.";
 "home.saved" = "Guardada";
-"names.more" = "%1$@ y %2$d más";
+"names.more" = "%1$@ +%2$d";
 "recipe.meta.uses" = "%1$d min · usa %2$@";
 "recipe.staple" = "%@ (siempre en casa)";
 "recipe.usedNow" = "Gastado de la despensa: %@";
@@ -365,4 +361,9 @@
 "home.preview.title" = "Así lo ordena Restlos";
 "home.preview.badge" = "Ejemplo";
 "home.preview.items" = "Espinacas|Arroz|Yogur|Huevos";
+"fridge.today.estimated" = "estimado";
+"home.quick.title" = "Añadir rápido";
+"home.quick.sub" = "Un toque lo guarda en la nevera con una duración estimada.";
+"home.quick.items" = "Leche|Queso|Pan|Tomates|Manzanas|Cebollas";
+"home.quick.add" = "Guardar %@ en la nevera";
 "result.scene.symbolic" = "Ilustración";

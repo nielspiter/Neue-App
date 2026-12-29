@@ -22,7 +22,9 @@ struct ProgressScreen: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                // Lauf 17 (S19): dichter (`ProgressLayout`), damit die Tagesreihe der Woche in Ruhelage ganz über Verlauf und
+                // Menüleiste steht (vorher y ≈ 790, verblassend darunter).
+                VStack(alignment: .leading, spacing: ProgressLayout.spacing) {
                     KitchenHeader(overline: Date.now.formatted(.dateTime.month(.wide)), title: T("tab.progress"))
                         .padding(.bottom, 4)
                     // Lauf 10 (K11): „Beispieldaten“ dezent oben statt unter der Menüleiste.
@@ -33,13 +35,13 @@ struct ProgressScreen: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     // Lauf 14 (N2): Abzeichen vor der Woche: In Ruhelage stehen Medaillen und Namen ganz über der Leiste
-                    // (vorher Namen bei y ≈ 800 unter der Leiste); die Woche darunter blendet weich aus.
+                    // (vorher Namen bei y ≈ 800 unter der Leiste).
                     badgeSection
-                        .padding(.top, 8)
+                        .padding(.top, ProgressLayout.sectionGap)
                     weekCard
-                        .padding(.top, 8)
+                        .padding(.top, ProgressLayout.sectionGap)
                     smallPrint
-                        .padding(.top, 8)
+                        .padding(.top, ProgressLayout.sectionGap)
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
@@ -66,7 +68,7 @@ struct ProgressScreen: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(count)")
-                        .font(.system(size: 72, weight: .bold, design: .serif))
+                        .font(.system(size: ProgressLayout.numberSize, weight: .bold, design: .serif))
                         .tracking(-2)
                         .monospacedDigit()
                         .foregroundStyle(Kitchen.saved)
@@ -87,7 +89,7 @@ struct ProgressScreen: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 RescueGlass(fraction: fraction, names: names, goal: goal)
-                    .frame(width: 130, height: 162)
+                    .frame(width: ProgressLayout.glass.width, height: ProgressLayout.glass.height)
             }
             HStack(spacing: 10) {
                 ProgressLine(fraction: fraction, height: 6, tint: Kitchen.saved, track: Kitchen.saved.opacity(0.15))
@@ -187,7 +189,7 @@ struct ProgressScreen: View {
                 if count > 0 {
                     Circle().fill(Kitchen.saved)
                     VStack(spacing: 0) {
-                        Image(systemName: "leaf.fill")
+                        Image(systemName: KitchenSymbols.savedFill)
                             .font(.system(size: 9, weight: .bold))
                         Text(String(count))
                             .font(.caption2.weight(.bold))
@@ -313,7 +315,7 @@ struct ProgressScreen: View {
         VStack(alignment: .leading, spacing: 6) {
             // Lauf 16 (F3): dieselbe Zählweise wie große Zahl und Abzeichen (`Pantry.rescuedTotal`).
             if Pantry.rescuedTotal(pantry) > 0 {
-                line(T("progress.total", Pantry.rescuedTotal(pantry)), "leaf")
+                line(T("progress.total", Pantry.rescuedTotal(pantry)), KitchenSymbols.saved)
             }
             if balance.usedValue > 0 {
                 line(T("progress.value", LocalMoney.local(balance.usedValue)), "eurosign")
@@ -330,6 +332,20 @@ struct ProgressScreen: View {
         } icon: {
             Image(systemName: symbol).font(.footnote).foregroundStyle(Kitchen.secondary)
         }
+    }
+}
+
+/// Lauf 17 (S19): Maße auf „Gerettet“, damit die Tagesreihe der Woche in Ruhelage über Verlauf und Menüleiste endet
+/// (iPhone 6,9″, 956 pt hoch: vorher Unterkante der Reihe ≈ 859 pt, Verlauf ab ≈ 838 pt). Gespart rund 37 pt:
+/// Abstände 14 → 12 (8 pt), Abschnittsluft 8 → 4 (8 pt), Zahl 72 → 64 pt und Glas 130 × 162 → 116 × 140 (≈ 21 pt).
+enum ProgressLayout {
+    static let spacing: CGFloat = 12
+    static let sectionGap: CGFloat = 4
+    static let numberSize: CGFloat = 64
+    static let glass: (width: CGFloat, height: CGFloat) = (116, 140)
+    /// Ersparnis gegenüber Lauf 16 (Abstände vor der Woche: vier Lücken, zwei Abschnitte; Gerettet-Block).
+    static var savedHeight: CGFloat {
+        4 * (14 - spacing) + 2 * (8 - sectionGap) + (162 - glass.height)
     }
 }
 

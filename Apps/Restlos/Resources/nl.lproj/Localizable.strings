@@ -119,8 +119,8 @@
 "pantry.extend" = "2 dagen langer";
 "days.over" = "over datum";
 "days.today" = "vandaag";
-"days.one" = "nog 1 dag";
-"days.n" = "nog %d dagen";
+"days.one" = "nog ca. 1 dag";
+"days.n" = "nog ca. %d dagen";
 "pantry.add.name" = "Wat? (bijv. yoghurt)";
 "pantry.add.amount" = "Hoeveelheid (optioneel)";
 "pantry.add.days.one" = "Nog 1 dag houdbaar";
@@ -159,10 +159,6 @@
 "recipe.timer.notify" = "De %d minuten zijn om.";
 "recipe.timer.noPermission" = "Meldingen staan uit: de timer gaat alleen af zolang Restlos open is.";
 "paywall.b.pantry" = "Voorraad met houdbaarheid en herinnering";
-"demo.pantry" = "Spinazie|Yoghurt naturel|Havervlokken";
-"demo.used" = "Paprika|Aardappelen|Wortels|Broccoli";
-"demo.wasted" = "Room";
-"demo.shopping" = "Pasta|Basilicum";
 "result.group.complete" = "Alles is er";
 "result.group.shopping" = "Er ontbreekt nog iets";
 "result.check.title" = "Klopt dit?";
@@ -265,7 +261,7 @@
 "saved.delete" = "Recept verwijderen";
 "home.cook.hint" = "Opent de camera; wat snel op moet, gaat als hint mee.";
 "home.saved" = "Bewaard";
-"names.more" = "%1$@ en nog %2$d";
+"names.more" = "%1$@ +%2$d";
 "recipe.meta.uses" = "%1$d min. · gebruikt %2$@";
 "recipe.staple" = "%@ (altijd in huis)";
 "recipe.usedNow" = "Uit de voorraad gebruikt: %@";
@@ -365,4 +361,9 @@
 "home.preview.title" = "Zo sorteert Restlos";
 "home.preview.badge" = "Voorbeeld";
 "home.preview.items" = "Spinazie|Rijst|Yoghurt|Eieren";
+"fridge.today.estimated" = "geschat";
+"home.quick.title" = "Snel toevoegen";
+"home.quick.sub" = "Eén tik zet het in de koelkast met een geschatte houdbaarheid.";
+"home.quick.items" = "Melk|Kaas|Brood|Tomaten|Appels|Uien";
+"home.quick.add" = "%@ in de koelkast zetten";
 "result.scene.symbolic" = "Illustratie";

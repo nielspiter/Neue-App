@@ -85,7 +85,8 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "refrigerator.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "list.bullet.clipboard.fill", text: T("paywall.b.steps"), freeValue: "✓"),
             PaywallBenefit(systemImage: "calendar.badge.clock", text: T("paywall.b.pantry"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "leaf.fill", text: T("paywall.b.rescue"), freeValue: "✓"),
+            // Lauf 17 (S8): „gerettet“ mit dem eigenen Symbol (Rettungsring), nicht dem Blatt für „vegan“.
+            PaywallBenefit(systemImage: KitchenSymbols.savedFill, text: T("paywall.b.rescue"), freeValue: "✓"),
             PaywallBenefit(systemImage: "bookmark.fill", text: T("paywall.b.save"), freeValue: "✓")
         ],
         // D11: Linien-Symbol wie die übrigen Zeichnungen der App, keine gefüllte Fläche.
@@ -128,7 +129,7 @@ enum AppRecipe {
         Badge(id: "first_cook", title: T("badge.first_cook"), detail: T("badge.first_cook.d"), systemImage: "frying.pan.fill"),
         Badge(id: "cook_5", title: T("badge.cook_5"), detail: T("badge.cook_5.d"), systemImage: "star.fill"),
         Badge(id: "cook_20", title: T("badge.cook_20"), detail: T("badge.cook_20.d"), systemImage: "trophy.fill"),
-        Badge(id: "rescue_25", title: T("badge.rescue_25"), detail: T("badge.rescue_25.d"), systemImage: "leaf.fill"),
+        Badge(id: "rescue_25", title: T("badge.rescue_25"), detail: T("badge.rescue_25.d"), systemImage: KitchenSymbols.savedFill),
         Badge(id: "week_goal", title: T("badge.week_goal"), detail: T("badge.week_goal.d"), systemImage: "calendar.badge.checkmark"),
         Badge(id: "streak_3", title: T("badge.streak_3"), detail: T("badge.streak_3.d"), systemImage: "flame.fill")
     ]

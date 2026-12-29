@@ -119,8 +119,8 @@
 "pantry.extend" = "2 jours de plus";
 "days.over" = "dépassé";
 "days.today" = "aujourd'hui";
-"days.one" = "encore 1 jour";
-"days.n" = "encore %d jours";
+"days.one" = "encore env. 1 jour";
+"days.n" = "encore env. %d jours";
 "pantry.add.name" = "Quoi ? (p. ex. yaourt)";
 "pantry.add.amount" = "Quantité (facultatif)";
 "pantry.add.days.one" = "Se garde encore 1 jour";
@@ -159,10 +159,6 @@
 "recipe.timer.notify" = "Les %d minutes sont écoulées.";
 "recipe.timer.noPermission" = "Notifications désactivées : le minuteur ne sonne que si Restlos est ouvert.";
 "paywall.b.pantry" = "Réserves avec durée de conservation et rappels";
-"demo.pantry" = "Épinards|Yaourt nature|Flocons d'avoine";
-"demo.used" = "Poivron|Pommes de terre|Carottes|Brocoli";
-"demo.wasted" = "Crème";
-"demo.shopping" = "Pâtes|Basilic";
 "result.group.complete" = "Tout est là";
 "result.group.shopping" = "Il manque quelque chose";
 "result.check.title" = "C'est juste ?";
@@ -265,7 +261,7 @@
 "saved.delete" = "Supprimer la recette";
 "home.cook.hint" = "Ouvre l'appareil photo ; ce qui doit partir vite est transmis comme indice.";
 "home.saved" = "Gardée";
-"names.more" = "%1$@ et %2$d autres";
+"names.more" = "%1$@ +%2$d";
 "recipe.meta.uses" = "%1$d min · utilise %2$@";
 "recipe.staple" = "%@ (toujours à la maison)";
 "recipe.usedNow" = "Retiré des réserves : %@";
@@ -365,4 +361,9 @@
 "home.preview.title" = "Voici comment Restlos range";
 "home.preview.badge" = "Exemple";
 "home.preview.items" = "Épinards|Riz|Yaourt|Œufs";
+"fridge.today.estimated" = "estimé";
+"home.quick.title" = "Ajout rapide";
+"home.quick.sub" = "Un toucher le range au frigo avec une durée de conservation estimée.";
+"home.quick.items" = "Lait|Fromage|Pain|Tomates|Pommes|Oignons";
+"home.quick.add" = "Ranger %@ au frigo";
 "result.scene.symbolic" = "Illustration";

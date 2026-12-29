@@ -119,8 +119,8 @@
 "pantry.extend" = "2 Tage länger";
 "days.over" = "drüber";
 "days.today" = "heute";
-"days.one" = "noch 1 Tag";
-"days.n" = "noch %d Tage";
+"days.one" = "noch ca. 1 Tag";
+"days.n" = "noch ca. %d Tage";
 "pantry.add.name" = "Was? (z. B. Joghurt)";
 "pantry.add.amount" = "Menge (freiwillig)";
 "pantry.add.days.one" = "Hält noch 1 Tag";
@@ -159,10 +159,6 @@
 "recipe.timer.notify" = "Die %d Minuten sind um.";
 "recipe.timer.noPermission" = "Mitteilungen sind aus: Der Timer klingelt nur, solange Restlos offen ist.";
 "paywall.b.pantry" = "Vorrat mit Haltbarkeit und Erinnerung";
-"demo.pantry" = "Spinat|Naturjoghurt|Haferflocken";
-"demo.used" = "Paprika|Kartoffeln|Möhren|Brokkoli";
-"demo.wasted" = "Sahne";
-"demo.shopping" = "Nudeln|Basilikum";
 "result.group.complete" = "Alles da";
 "result.group.shopping" = "Es fehlt noch etwas";
 "result.check.title" = "Stimmt das?";
@@ -265,7 +261,7 @@
 "saved.delete" = "Rezept löschen";
 "home.cook.hint" = "Öffnet die Kamera; was bald weg muss, geht als Hinweis mit.";
 "home.saved" = "Gemerkt";
-"names.more" = "%1$@ und %2$d weitere";
+"names.more" = "%1$@ +%2$d";
 "recipe.meta.uses" = "%1$d Min. · verbraucht %2$@";
 "recipe.staple" = "%@ (hast du immer da)";
 "recipe.usedNow" = "Aus dem Vorrat verbraucht: %@";
@@ -365,4 +361,9 @@
 "home.preview.title" = "So sortiert Restlos ein";
 "home.preview.badge" = "Beispiel";
 "home.preview.items" = "Spinat|Reis|Joghurt|Eier";
+"fridge.today.estimated" = "geschätzt";
+"home.quick.title" = "Schnell eintragen";
+"home.quick.sub" = "Ein Tipp legt es mit geschätzter Haltbarkeit in den Kühlschrank.";
+"home.quick.items" = "Milch|Käse|Brot|Tomaten|Äpfel|Zwiebeln";
+"home.quick.add" = "%@ in den Kühlschrank";
 "result.scene.symbolic" = "Symbolbild";

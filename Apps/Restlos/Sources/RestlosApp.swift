@@ -5,13 +5,18 @@ import PhotoCore
 @main
 struct RestlosApp: App {
     @State private var core: CoreServices
-    @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var badges: BadgeStore
     /// Lauf 13: einmal beim Start angelegt (`RestlosStore.makeContainer`). Lauf 16 (F8): mit der Angabe, ob der Speicher
     /// nur im Arbeitsspeicher liegt (`RestlosStore.open`), dann Hinweis oben (`StoreWarning`).
     private let store: RestlosStore.Opening = RestlosStore.open()
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoFridge", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // Lauf 17 (S6): Nur für Bildschirmfotos (`-seedDemo YES`): Abzeichen-Daten der Beispiel-Geschichte (erster Kochtag)
+        // hinterlegen, bevor der `BadgeStore` sie liest. Sonst stand „Erstes Gericht 29. Dez.“ neben Montag „2 gerettet“.
+        if UserDefaults.standard.bool(forKey: "seedDemo") { DemoData.prefillBadges() }
+        _badges = State(initialValue: BadgeStore(badges: AppRecipe.badges))
+        // Lauf 17: dieselbe Datei wie alle anderen Beispiel-Bilder (`DemoData`).
+        let demo: Data? = DemoData.data()
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
         KitchenTabBar.apply()
         KitchenNavBar.apply()

@@ -43,12 +43,19 @@ enum Kitchen {
     static let uiSecondary = uiDynamic(0x6E645A, darkSecondaryHex)
     /// Nebentext warmgrau, mindestens 4,5:1 auf Grund, Karte und Bildfläche (Verbesserung 4, getestet).
     static let secondary = Color(uiColor: uiSecondary)
+    /// Lauf 17 (S10): Kennzeichnung „Beispieldaten“ eine Stufe kräftiger als Nebentext: hell #5C5249 auf Creme (7,1:1),
+    /// dunkel #DDD2C2 auf Braun (12:1); vorher 11 pt Warmgrau, im Bild ≈ 3:1. Werte getestet.
+    static let sampleNoteHex: (light: UInt32, dark: UInt32) = (0x5C5249, 0xDDD2C2)
+    static let sampleNote = dynamic(sampleNoteHex.light, sampleNoteHex.dark)
     /// Platzhalter in Feldern, dunkler als iOS-Standard (D27: mindestens so kräftig wie #8E8E93).
     static let placeholder = dynamic(0x857A6E, 0x8C7F6E)
 
     // Bedeutungen
     /// Nur „heute“: Rot #C8412B (dunkel #FF7A5F).
-    static let today = dynamic(0xC8412B, 0xFF7A5F)
+    /// Lauf 17 (S13): dunkel helleres Korallrot #FF9078 (7,5:1 auf der Karte #241E18, 6,6:1 auf der Heute-Fläche #3D211A;
+    /// vorher #FF7A5F, im Bild knapp wirkend). `darkTodayHex`, getestet.
+    static let darkTodayHex: UInt32 = 0xFF9078
+    static let today = dynamic(0xC8412B, darkTodayHex)
     /// Bildfläche der Heute-Karten: Rot 8 % auf Weiß.
     static let todayGround = dynamic(0xFBF0EE, 0x3D211A)
     /// Nur „fehlt“ (Einkauf). Lauf 8 (G10): Blau bleibt die eine Farbe für „fehlt“, aber gedämpft und wärmer (Schieferblau
@@ -222,6 +229,13 @@ enum FridgeNote {
         item.daysLeft(now: now, calendar: calendar) < 0 ? T("days.over") : T("home.useToday")
     }
 
+    /// Lauf 17 (S9): Sichtbare Unterzeile der Heute-Karte. „Heute verbrauchen“ wiederholte nur die rote Marke „● Heute“
+    /// des Fachs; jetzt steht dort, woher das Datum kommt: „geschätzt“ (grau, `isEstimate`). Abgelaufenes bleibt rot
+    /// „drüber“. „Heute verbrauchen“ (`urgency`) bleibt für VoiceOver. Die anderen Fächer sagen „noch ca. 2 Tage“.
+    static func todayLine(_ item: PantryItem, now: Date = .now, calendar: Calendar = .current) -> (text: String, isEstimate: Bool) {
+        item.daysLeft(now: now, calendar: calendar) < 0 ? (T("days.over"), false) : (T("fridge.today.estimated"), true)
+    }
+
     /// „noch 1 Tag“, „noch 6 Tage“, „heute“, „drüber“.
     static func days(_ days: Int) -> String {
         switch Pantry.urgency(daysLeft: days) {
@@ -258,6 +272,7 @@ enum FridgeNote {
 /// auf dem Start grob 2,5:1, Kennzahlen auf „Gerettet“ unlesbar). Jetzt 28 pt, oben fast durchsichtig (im oberen Fünftel
 /// höchstens 8 %, dort bleibt Nebentext auf weißer Karte über 4,5:1) und erst im unteren Teil deckend: Was knapp über
 /// Knopf oder Leiste endet, steht voll lesbar da; nur das letzte Stück blendet weich aus. Hell und dunkel dieselbe Kurve.
+/// Lauf 17 (S3, S4): nur noch über der Menüleiste (`KitchenBarEdge`); über dem Hauptknopf steht `KitchenButtonDock`.
 struct KitchenBottomFade: View {
     /// Höhe des Verlaufs über Knopf bzw. Leiste.
     static let fade: CGFloat = 28
@@ -299,6 +314,32 @@ struct KitchenBottomFade: View {
         }
         .ignoresSafeArea(edges: .bottom)
         .allowsHitTesting(false)
+    }
+}
+
+/// Lauf 17 (S3, S4): Grund hinter einem Hauptknopf (Start, Ergebnis, Rezept) als „Dock“: deckend ab 16 pt über der
+/// Knopfoberkante, oben eine feine Linie. Der sanfte 28-pt-Verlauf (`KitchenBottomFade`) ließ in Ruhelage die nächste
+/// Karte halb durchsichtig unter dem Knopf stehen („20 Min. · Einfach …“, Schritt 1 „Zucchini in dünne Scheiben“): Das
+/// las sich wie ausgewaschen. Jetzt ist alles über der Linie voll lesbar, darunter nichts; die Linie macht die Kante zur
+/// gewollten Leiste (wie eine Werkzeugleiste von iOS) statt zu einem Darstellungsfehler (Lauf 14). Ganz unten beim
+/// Scrollen endet der letzte Inhalt über der Linie (`safeAreaInset` + `Kitchen.endPadding`). Die Seiten nur mit
+/// Menüleiste behalten den sanften Verlauf (`KitchenBarEdge`): Dort liegt in Ruhelage nichts mehr darunter.
+struct KitchenButtonDock: View {
+    /// Abstand von der Linie bis zur Oberkante des Knopfs.
+    static let gap: CGFloat = 16
+    /// Stärke der Linie.
+    static let lineHeight: CGFloat = 1
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(Kitchen.line)
+                .frame(height: Self.lineHeight)
+            Kitchen.background
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -490,9 +531,11 @@ struct TodayCard: View {
             BalancedName(name: item.name, font: .callout.weight(.semibold))
                 .foregroundStyle(Kitchen.ink)
                 .padding(.top, 11)
-            Text(FridgeNote.urgency(item))
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Kitchen.today)
+            // Lauf 17 (S9): „geschätzt“ grau statt „Heute verbrauchen“ (doppelt zur Marke „● Heute“); drüber bleibt rot.
+            let line: (text: String, isEstimate: Bool) = FridgeNote.todayLine(item)
+            Text(line.text)
+                .font(line.isEstimate ? Font.footnote : Font.footnote.weight(.semibold))
+                .foregroundStyle(line.isEstimate ? Kitchen.secondary : Kitchen.today)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .padding(.top, 3)
@@ -633,12 +676,21 @@ struct EmptyFridgeView: View {
 }
 
 /// Namen als Satz in der Sprache des iPhones („Reis und Spinat“), höchstens drei.
+/// Lauf 17 (S7): Mit Rest mit Kommas und „+1“ („Zucchini, Eier, Feta +1“) statt „Eier und Feta und 1 weitere“ (das
+/// „und“ des Satzes und das „und“ des Rests standen doppelt).
 enum NameList {
     static func joined(_ names: [String], limit: Int = 3) -> String {
         let shown = Array(names.prefix(limit))
-        let text = ListFormatter.localizedString(byJoining: shown)
-        return names.count > limit ? T("names.more", text, names.count - limit) : text
+        guard names.count > limit else { return ListFormatter.localizedString(byJoining: shown) }
+        return T("names.more", shown.joined(separator: ", "), names.count - limit)
     }
+}
+
+/// Lauf 17 (S8): eigenes Symbol für „gerettet“ (Reiter, Kapsel oben auf dem Start, „Rettet 3“, „2 gerettet“, Tageskreise):
+/// der Rettungsring. Vorher dasselbe Blatt, das im Fragebogen „vegan“ heißt. Getestet (Symbol vorhanden).
+enum KitchenSymbols {
+    static let saved: String = "lifepreserver"
+    static let savedFill: String = "lifepreserver.fill"
 }
 
 /// Kennzeichnung „Beispieldaten“ für die automatischen Bildschirmfotos (einmal je Seite, nicht in jedem Titel).
@@ -647,11 +699,14 @@ enum NameList {
 struct SampleDataNote: View {
     static var isShown: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
 
+    /// Lauf 17 (S10): 13 pt (vorher 11) in `Kitchen.sampleNote` (über 7:1).
+    static let font: Font = .footnote
+
     var body: some View {
         if Self.isShown {
             Label(T("demo.note"), systemImage: "info.circle")
-                .font(.caption2)
-                .foregroundStyle(Kitchen.secondary)
+                .font(Self.font)
+                .foregroundStyle(Kitchen.sampleNote)
         }
     }
 }

@@ -119,8 +119,8 @@
 "pantry.extend" = "2 giorni in più";
 "days.over" = "scaduto";
 "days.today" = "oggi";
-"days.one" = "ancora 1 giorno";
-"days.n" = "ancora %d giorni";
+"days.one" = "ancora circa 1 giorno";
+"days.n" = "ancora circa %d giorni";
 "pantry.add.name" = "Cosa? (ad es. yogurt)";
 "pantry.add.amount" = "Quantità (facoltativa)";
 "pantry.add.days.one" = "Si conserva ancora 1 giorno";
@@ -159,10 +159,6 @@
 "recipe.timer.notify" = "I %d minuti sono passati.";
 "recipe.timer.noPermission" = "Notifiche disattivate: il timer suona solo con Restlos aperto.";
 "paywall.b.pantry" = "Dispensa con scadenze e promemoria";
-"demo.pantry" = "Spinaci|Yogurt bianco|Fiocchi d'avena";
-"demo.used" = "Peperone|Patate|Carote|Broccoli";
-"demo.wasted" = "Panna";
-"demo.shopping" = "Pasta|Basilico";
 "result.group.complete" = "C'è tutto";
 "result.group.shopping" = "Manca qualcosa";
 "result.check.title" = "È giusto?";
@@ -265,7 +261,7 @@
 "saved.delete" = "Elimina ricetta";
 "home.cook.hint" = "Apre la fotocamera; ciò che scade presto viene inviato come indizio.";
 "home.saved" = "Salvata";
-"names.more" = "%1$@ e altri %2$d";
+"names.more" = "%1$@ +%2$d";
 "recipe.meta.uses" = "%1$d min · usa %2$@";
 "recipe.staple" = "%@ (sempre in casa)";
 "recipe.usedNow" = "Tolto dalla dispensa: %@";
@@ -365,4 +361,9 @@
 "home.preview.title" = "Così Restlos mette in ordine";
 "home.preview.badge" = "Esempio";
 "home.preview.items" = "Spinaci|Riso|Yogurt|Uova";
+"fridge.today.estimated" = "stimato";
+"home.quick.title" = "Aggiunta rapida";
+"home.quick.sub" = "Un tocco lo mette in frigo con una durata stimata.";
+"home.quick.items" = "Latte|Formaggio|Pane|Pomodori|Mele|Cipolle";
+"home.quick.add" = "Metti %@ in frigo";
 "result.scene.symbolic" = "Illustrazione";

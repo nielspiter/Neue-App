@@ -119,8 +119,8 @@
 "pantry.extend" = "2 more days";
 "days.over" = "overdue";
 "days.today" = "today";
-"days.one" = "1 day left";
-"days.n" = "%d days left";
+"days.one" = "about 1 day left";
+"days.n" = "about %d days left";
 "pantry.add.name" = "What? (e.g. yogurt)";
 "pantry.add.amount" = "Amount (optional)";
 "pantry.add.days.one" = "Keeps 1 more day";
@@ -159,10 +159,6 @@
 "recipe.timer.notify" = "Your %d minutes are up.";
 "recipe.timer.noPermission" = "Notifications are off: the timer only rings while Restlos is open.";
 "paywall.b.pantry" = "Pantry with shelf life and reminders";
-"demo.pantry" = "Spinach|Plain yogurt|Oats";
-"demo.used" = "Peppers|Potatoes|Carrots|Broccoli";
-"demo.wasted" = "Cream";
-"demo.shopping" = "Pasta|Basil";
 "result.group.complete" = "You have everything";
 "result.group.shopping" = "Missing a few things";
 "result.check.title" = "Is this right?";
@@ -265,7 +261,7 @@
 "saved.delete" = "Delete recipe";
 "home.cook.hint" = "Opens the camera; what needs using soon is sent along as a hint.";
 "home.saved" = "Saved";
-"names.more" = "%1$@ and %2$d more";
+"names.more" = "%1$@ +%2$d";
 "recipe.meta.uses" = "%1$d min · uses %2$@";
 "recipe.staple" = "%@ (always at home)";
 "recipe.usedNow" = "Used from your fridge: %@";
@@ -365,4 +361,9 @@
 "home.preview.title" = "How Restlos sorts it";
 "home.preview.badge" = "Example";
 "home.preview.items" = "Spinach|Rice|Yogurt|Eggs";
+"fridge.today.estimated" = "estimated";
+"home.quick.title" = "Quick add";
+"home.quick.sub" = "One tap puts it in the fridge with an estimated shelf life.";
+"home.quick.items" = "Milk|Cheese|Bread|Tomatoes|Apples|Onions";
+"home.quick.add" = "Put %@ in the fridge";
 "result.scene.symbolic" = "Illustration";

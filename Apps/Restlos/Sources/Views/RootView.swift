@@ -28,7 +28,8 @@ enum DemoTimeline {
         return [now, yesterday]
     }
 
-    /// Wann der `index`-te verbrauchte Vorrat (aus „demo.used“) verbraucht wurde: je zwei an einem Kochtag.
+    /// Wann der `index`-te verbrauchte Vorrat verbraucht wurde: je zwei an einem Kochtag. Lauf 17: Die verbrauchten Vorräte
+    /// sind die Zutaten der gekochten Beispiel-Rezepte (`DemoData.used`, je Rezept an seinem Kochtag, gleiche Zählung).
     static func usedAt(index: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
         let days: [Date] = cookDays(now: now, calendar: calendar)
         return days[min(index / usedPerCookDay, days.count - 1)]
@@ -38,18 +39,109 @@ enum DemoTimeline {
 /// Lauf 15 (P14): Stimmige Beispieldaten auf „Einkauf“. Offen sind die ersten `openRecipes` Beispiel-Rezepte (die
 /// übrigen gelten als gekocht, siehe `seedForScreenshots`). Ein Eintrag nennt nur ein offenes Rezept, dem etwas fehlt;
 /// gibt es keines (das offene Omelett hat alles), steht er ohne „für …“ da wie eine eigene Notiz. Getestet.
+/// Lauf 17 (S12): zwei offene Rezepte aus dem Foto (Reispfanne: alles da; Gemüse-Pasta: Nudeln und Basilikum fehlen).
+/// Die gekochten stehen eigens in `DemoFridge.json` unter „demo“ (`DemoData`).
 enum DemoShopping {
-    static let openRecipes: Int = 1
+    static let openRecipes: Int = 2
 
     static func source(_ recipes: [RecipeIdea], openCount: Int) -> String? {
         recipes.prefix(max(openCount, 0)).first { !$0.missing.isEmpty }?.title
+    }
+
+    /// Lauf 17 (S12): Je offenes Rezept, dem etwas fehlt, steht das erste Fehlende mit „für <Rezept>“ auf der Liste; der
+    /// Rest erscheint darunter als Vorschlag („Fehlt in deinen Rezepten“, `ShoppingSuggestions`). So hat jeder Eintrag
+    /// eine Herkunft, die unter „Rezepte“ offen zu sehen ist.
+    static func entries(_ recipes: [RecipeIdea], openCount: Int) -> [(name: String, recipe: String)] {
+        var out: [(name: String, recipe: String)] = []
+        for idea in recipes.prefix(max(openCount, 0)) {
+            guard let first = idea.missing.first else { continue }
+            out.append((name: first, recipe: idea.title))
+        }
+        return out
+    }
+}
+
+/// Lauf 17 (S1, S2, S5–S7): Teil „demo“ in `DemoFridge.json`: gekochte Rezepte und das eine Weggeworfene. Der Kern liest
+/// dieselbe Datei als Beispiel-Auswertung (`FridgeAnalysis`) und überspringt diesen Teil.
+struct DemoExtras: Decodable {
+    var cooked: [RecipeIdea]
+    var wasted: Ingredient
+}
+
+/// Lauf 17: EINE Quelle für alle Beispiel-Bilder (Foto-Ergebnis, Kühlschrank, Rezepte, Rezept, Einkauf, Gerettet, leerer
+/// Start, Abzeichen). Vorher kamen Vorrat, Verbrauchtes und Einkauf aus Texten der Übersetzungen, die Rezepte aus der
+/// Datei: „5 Zutaten erkannt“ neben 8 im Kühlschrank, Eier „noch 13 Tage“ und „noch 12 Tage“, „verbraucht Reis vom
+/// Vortag, Eier und Zucchini“ neben „2 gerettet“, Reis gekocht und trotzdem unter „Heute“.
+/// Jetzt: Vorrat = erkannte Zutaten (Bezugsdatum heute, gleiche Tage auf jedem Bild), Verbrauchtes = Zutaten der gekochten
+/// Rezepte (je Rezept an seinem Kochtag, „verbraucht“ = „gerettet“), Einkauf aus den offenen Rezepten, Abzeichen am
+/// ersten Kochtag. Getestet (`testLauf17Design…`).
+enum DemoData {
+    static let resource: String = "DemoFridge"
+    /// Geschätzter Wert je verbrauchtem Beispiel-Vorrat („≈ 6 € nicht weggeworfen“ bei vier Dingen).
+    static let usedValue: Double = 1.5
+
+    private struct File: Decodable {
+        var demo: DemoExtras
+    }
+
+    static func data(bundle: Bundle = .main) -> Data? {
+        bundle.url(forResource: resource, withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+    }
+
+    static func analysis(bundle: Bundle = .main) -> FridgeAnalysis? {
+        data(bundle: bundle).flatMap { try? JSONDecoder().decode(FridgeAnalysis.self, from: $0) }
+    }
+
+    static func extras(bundle: Bundle = .main) -> DemoExtras? {
+        data(bundle: bundle).flatMap { try? JSONDecoder().decode(File.self, from: $0).demo }
+    }
+
+    /// Restliche Tage einer Beispiel-Zutat (gleich auf Foto-Ergebnis, Kühlschrank, Rezept und leerem Start).
+    static func daysLeft(_ name: String, in analysis: FridgeAnalysis) -> Int? {
+        analysis.ingredients.first { Pantry.normalized($0.name) == Pantry.normalized(name) }?.useWithinDays
+    }
+
+    /// Vorrat aus dem Beispiel-Foto, Bezugsdatum `now`: genau die erkannten Zutaten.
+    static func pantry(_ analysis: FridgeAnalysis, now: Date = .now, calendar: Calendar = .current) -> [PantryItem] {
+        Pantry.merge(analysis.ingredients, into: [], now: now, calendar: calendar).new
+    }
+
+    /// Kochtag des `index`-ten gekochten Beispiel-Rezepts (neuestes zuerst, `DemoTimeline`).
+    static func cookDay(_ index: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+        let days: [Date] = DemoTimeline.cookDays(now: now, calendar: calendar)
+        return days[min(max(index, 0), days.count - 1)]
+    }
+
+    /// Verbrauchte Vorräte: die Zutaten der gekochten Rezepte, verbraucht an deren Kochtag.
+    static func used(_ extras: DemoExtras, now: Date = .now, calendar: Calendar = .current) -> [(name: String, usedAt: Date)] {
+        var out: [(name: String, usedAt: Date)] = []
+        for (index, idea) in extras.cooked.enumerated() {
+            let day: Date = cookDay(index, now: now, calendar: calendar)
+            for name in idea.uses { out.append((name: name, usedAt: day)) }
+        }
+        return out
+    }
+
+    /// Lauf 17 (S6): Abzeichen „Erster Blick“ und „Erstes Gericht“ am ersten Kochtag (dem ältesten), passend zur
+    /// Wochenleiste; vorher stand dort das Datum des Bildschirmfotos.
+    static func badgeDates(now: Date = .now, calendar: Calendar = .current) -> [String: Date] {
+        let first: Date = DemoTimeline.cookDays(now: now, calendar: calendar).last ?? now
+        return ["first_scan": first, "first_cook": first]
+    }
+
+    /// Nur für Bildschirmfotos: die Abzeichen-Daten vor dem Anlegen des `BadgeStore` hinterlegen (er liest sie beim Start).
+    static func prefillBadges(_ defaults: UserDefaults = .standard, key: String = "core.badges", now: Date = .now) {
+        let dates: [String: Double] = badgeDates(now: now).mapValues { $0.timeIntervalSince1970 }
+        defaults.set(dates, forKey: key)
     }
 }
 
 /// Lauf 10 (K12, soweit App-Mittel): leichte Umriss-Symbole in der Menüleiste statt gefüllter schwarzer. Grund, Größe und
 /// die graue Auswahl-Kapsel gehören zur Leiste von iOS.
+/// Lauf 17 (S8): Reiter „Gerettet“ mit dem eigenen Symbol `KitchenSymbols.saved` (Rettungsring) statt des Blatts, das im
+/// Fragebogen „vegan“ heißt.
 enum KitchenTabs {
-    static let symbols: [String] = ["refrigerator", "book", "cart", "leaf"]
+    static let symbols: [String] = ["refrigerator", "book", "cart", KitchenSymbols.saved]
     static let variant: SymbolVariants = .none
 }
 
@@ -150,54 +242,57 @@ struct RootView: View {
         }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed,
               ((try? context.fetchCount(FetchDescriptor<SavedRecipe>())) ?? 0) == 0,
-              let url = Bundle.main.url(forResource: "DemoFridge", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let demo = try? JSONDecoder().decode(FridgeAnalysis.self, from: data) else { return }
+              let demo = DemoData.analysis(),
+              let extras = DemoData.extras() else { return }
         Self.didSeed = true
-        seedPantry(demo)
-        let cookDays: [Date] = DemoTimeline.cookDays()
-        for (index, idea) in demo.recipes.enumerated() {
+        // Lauf 17: alles aus `DemoData` (eine Datei, ein Bezugsdatum). Offen: die ersten Rezepte des Beispiel-Fotos (heute
+        // gezeigt); gekocht: die Rezepte aus „demo“, an den Kochtagen aus `DemoTimeline` (heute, gestern).
+        seedPantry(demo, extras: extras)
+        for idea in demo.recipes.prefix(DemoShopping.openRecipes) {
             let recipe = SavedRecipe(idea: idea, photo: nil)
-            recipe.savedAt = Calendar.current.date(byAdding: .day, value: -index, to: .now) ?? .now
+            recipe.savedAt = .now
             recipe.openedAt = recipe.savedAt
-            if index >= DemoShopping.openRecipes {
-                // Lauf 12 (M2): gekocht an den Kochtagen aus `DemoTimeline` (heute, gestern), passend zu den Vorräten.
-                recipe.cookedAt = cookDays[min(index - 1, cookDays.count - 1)]
-                // Lauf 8 (E12-Rest): je zwei abgebuchte Vorräte, zusammen die vier aus „demo.used“ („Insgesamt 4 gerettet“).
-                recipe.rescuedCount = DemoTimeline.usedPerCookDay
-            }
+            context.insert(recipe)
+        }
+        for (index, idea) in extras.cooked.enumerated() {
+            let recipe = SavedRecipe(idea: idea, photo: nil)
+            let day: Date = DemoData.cookDay(index)
+            recipe.savedAt = day
+            recipe.openedAt = day
+            recipe.cookedAt = day
+            // Lauf 17 (S7): „verbraucht Kartoffeln und Paprika“ und „2 gerettet“ zählen dasselbe: die Zutaten des Rezepts,
+            // die als verbrauchte Vorräte angelegt sind (`DemoData.used`).
+            recipe.rescuedCount = idea.uses.count
             context.insert(recipe)
         }
         try? context.save()
+        // Die Abzeichen-Daten hat `RestlosApp` schon vor dem Start hinterlegt (`DemoData.prefillBadges`); hier kommt nur
+        // dazu, was sonst noch erfüllt ist.
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
     }
 
-    private func seedPantry(_ demo: FridgeAnalysis) {
+    private func seedPantry(_ demo: FridgeAnalysis, extras: DemoExtras) {
         let calendar = Calendar.current
         func day(_ n: Int) -> Date { calendar.date(byAdding: .day, value: n, to: .now) ?? .now }
-        for item in Pantry.merge(demo.ingredients, into: [], now: day(-1)).new { context.insert(item) }
-        let extra: [(String, String, String, Int, Double)] = T("demo.pantry").split(separator: "|").enumerated().map { index, name in
-            let days = [0, 6, 21][index % 3]
-            let category = ["produce", "dairy", "grains"][index % 3]
-            return (String(name), "", category, days, [1.2, 1.9, 0.9][index % 3])
-        }
-        for (name, amount, category, days, value) in extra {
-            context.insert(PantryItem(name: name, amount: amount, category: category, useBy: day(days), estValue: value, addedAt: day(-2)))
-        }
-        for (index, name) in T("demo.used").split(separator: "|").enumerated() {
+        // Lauf 17 (S2, S5): Vorrat = genau die Zutaten des Beispiel-Fotos, Bezugsdatum heute (vorher gestern plus drei
+        // Dinge aus den Übersetzungen, die im Foto fehlten).
+        for item in DemoData.pantry(demo) { context.insert(item) }
+        for entry in DemoData.used(extras) {
             // Lauf 12 (M2): verbraucht an den Kochtagen (je zwei), damit Woche, Tageskreise und Monat zusammenpassen.
-            let used: Date = DemoTimeline.usedAt(index: index)
-            let item = PantryItem(name: String(name), amount: "", category: "produce", useBy: used, estValue: 1.5, addedAt: day(-6))
-            item.usedAt = used
+            let item = PantryItem(name: entry.name, amount: "", category: "produce",
+                                  useBy: entry.usedAt, estValue: DemoData.usedValue, addedAt: day(-6))
+            item.usedAt = entry.usedAt
             context.insert(item)
         }
-        let wasted = PantryItem(name: T("demo.wasted"), amount: "", category: "dairy", useBy: day(-3), estValue: 0.8, addedAt: day(-9))
+        let wasted = PantryItem(name: extras.wasted.name, amount: extras.wasted.amount, category: extras.wasted.category,
+                                useBy: day(-3), estValue: extras.wasted.estValue, addedAt: day(-9))
         wasted.discardedAt = day(-2)
         context.insert(wasted)
-        // Lauf 15 (P14): Die Einkaufsliste nennt nur ein Rezept, das noch offen ist und dem wirklich etwas fehlt
-        // (`DemoShopping.source`). Vorher hieß es „für Ofentomaten mit Feta“, das unter „Rezepte“ schon „Gekocht“ war.
-        let source: String? = DemoShopping.source(demo.recipes, openCount: DemoShopping.openRecipes)
-        for name in T("demo.shopping").split(separator: "|") { context.insert(ShoppingItem(name: String(name), fromRecipe: source)) }
+        // Lauf 15 (P14), Lauf 17 (S12): Die Einkaufsliste nennt nur offene Rezepte, denen wirklich etwas fehlt
+        // (`DemoShopping.entries`), jeder Eintrag mit „für <Rezept>“.
+        for entry in DemoShopping.entries(demo.recipes, openCount: DemoShopping.openRecipes) {
+            context.insert(ShoppingItem(name: entry.name, fromRecipe: entry.recipe))
+        }
     }
 }

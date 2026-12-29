@@ -119,8 +119,8 @@
 "pantry.extend" = "Mais 2 dias";
 "days.over" = "passou";
 "days.today" = "hoje";
-"days.one" = "falta 1 dia";
-"days.n" = "faltam %d dias";
+"days.one" = "falta cerca de 1 dia";
+"days.n" = "faltam cerca de %d dias";
 "pantry.add.name" = "O quê? (p. ex. iogurte)";
 "pantry.add.amount" = "Quantidade (opcional)";
 "pantry.add.days.one" = "Dura mais 1 dia";
@@ -159,10 +159,6 @@
 "recipe.timer.notify" = "Os %d minutos terminaram.";
 "recipe.timer.noPermission" = "As notificações estão desligadas: o temporizador só toca com o Restlos aberto.";
 "paywall.b.pantry" = "Despensa com validade e lembretes";
-"demo.pantry" = "Espinafres|Iogurte natural|Flocos de aveia";
-"demo.used" = "Pimento|Batatas|Cenouras|Brócolos";
-"demo.wasted" = "Natas";
-"demo.shopping" = "Massa|Manjericão";
 "result.group.complete" = "Tem tudo";
 "result.group.shopping" = "Falta alguma coisa";
 "result.check.title" = "Está certo?";
@@ -265,7 +261,7 @@
 "saved.delete" = "Apagar receita";
 "home.cook.hint" = "Abre a câmara; o que expira em breve segue como pista.";
 "home.saved" = "Guardada";
-"names.more" = "%1$@ e mais %2$d";
+"names.more" = "%1$@ +%2$d";
 "recipe.meta.uses" = "%1$d min · usa %2$@";
 "recipe.staple" = "%@ (sempre em casa)";
 "recipe.usedNow" = "Gasto da despensa: %@";
@@ -365,4 +361,9 @@
 "home.preview.title" = "Assim o Restlos organiza";
 "home.preview.badge" = "Exemplo";
 "home.preview.items" = "Espinafres|Arroz|Iogurte|Ovos";
+"fridge.today.estimated" = "estimado";
+"home.quick.title" = "Adicionar rápido";
+"home.quick.sub" = "Um toque guarda-o no frigorífico com uma validade estimada.";
+"home.quick.items" = "Leite|Queijo|Pão|Tomates|Maçãs|Cebolas";
+"home.quick.add" = "Guardar %@ no frigorífico";
 "result.scene.symbolic" = "Ilustração";

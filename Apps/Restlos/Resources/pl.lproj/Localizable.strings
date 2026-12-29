@@ -119,8 +119,8 @@
 "pantry.extend" = "2 dni dłużej";
 "days.over" = "po terminie";
 "days.today" = "dziś";
-"days.one" = "jeszcze 1 dzień";
-"days.n" = "dni: %d";
+"days.one" = "jeszcze ok. 1 dzień";
+"days.n" = "dni: ok. %d";
 "pantry.add.name" = "Co? (np. jogurt)";
 "pantry.add.amount" = "Ilość (opcjonalnie)";
 "pantry.add.days.one" = "Wytrzyma jeszcze 1 dzień";
@@ -159,10 +159,6 @@
 "recipe.timer.notify" = "Minęło %d min.";
 "recipe.timer.noPermission" = "Powiadomienia są wyłączone: minutnik zadzwoni tylko, gdy Restlos jest otwarty.";
 "paywall.b.pantry" = "Zapasy z terminem i przypomnieniem";
-"demo.pantry" = "Szpinak|Jogurt naturalny|Płatki owsiane";
-"demo.used" = "Papryka|Ziemniaki|Marchew|Brokuł";
-"demo.wasted" = "Śmietana";
-"demo.shopping" = "Makaron|Bazylia";
 "result.group.complete" = "Wszystko jest";
 "result.group.shopping" = "Czegoś brakuje";
 "result.check.title" = "Czy to się zgadza?";
@@ -265,7 +261,7 @@
 "saved.delete" = "Usuń przepis";
 "home.cook.hint" = "Otwiera aparat; to, co trzeba szybko zużyć, idzie jako wskazówka.";
 "home.saved" = "Zapisany";
-"names.more" = "%1$@ i jeszcze %2$d";
+"names.more" = "%1$@ +%2$d";
 "recipe.meta.uses" = "%1$d min · wykorzystuje: %2$@";
 "recipe.staple" = "%@ (zawsze w domu)";
 "recipe.usedNow" = "Zużyte z zapasów: %@";
@@ -365,4 +361,9 @@
 "home.preview.title" = "Tak Restlos to układa";
 "home.preview.badge" = "Przykład";
 "home.preview.items" = "Szpinak|Ryż|Jogurt|Jajka";
+"fridge.today.estimated" = "szacunkowo";
+"home.quick.title" = "Szybko dodaj";
+"home.quick.sub" = "Jedno dotknięcie wkłada to do lodówki z szacowaną trwałością.";
+"home.quick.items" = "Mleko|Ser|Chleb|Pomidory|Jabłka|Cebula";
+"home.quick.add" = "Włóż %@ do lodówki";
 "result.scene.symbolic" = "Ilustracja";

@@ -126,7 +126,7 @@ struct RecipeDetailView: View {
             }
             let rescued: [String] = rescuedNames(idea)
             if !rescued.isEmpty && saved.cookedAt == nil {
-                Label(T("recipe.rescuesNames", NameList.joined(rescued)), systemImage: "leaf")
+                Label(T("recipe.rescuesNames", NameList.joined(rescued)), systemImage: KitchenSymbols.saved)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Kitchen.savedText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -257,7 +257,7 @@ struct RecipeDetailView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(use).font(.callout.weight(.semibold)).foregroundStyle(Kitchen.ink)
                 if let note = RecipeUseNote.text(daysLeft: days) {
-                    if kind == .soon {
+                    if RecipeUseNote.isCalm(kind) {
                         Text(note).font(.footnote).foregroundStyle(Kitchen.secondary)
                     } else {
                         Text(note).font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.today)
@@ -375,10 +375,11 @@ struct RecipeDetailView: View {
                 .buttonStyle(KitchenPrimaryButtonStyle())
             }
             .padding(.horizontal, Kitchen.edge)
-            // Lauf 8 (G8): 24 pt Verlauf, darunter deckend; „5 Schritte“ scheint nicht mehr halb durch.
-            .padding(.top, KitchenBottomFade.fade)
+            // Lauf 8 (G8): darunter deckend. Lauf 17 (S4): Dock mit Linie statt Verlauf (`KitchenButtonDock`); Schritt 1
+            // stand in Ruhelage halb durchsichtig unter dem Knopf.
+            .padding(.top, KitchenButtonDock.gap)
             .padding(.bottom, 10)
-            .background { KitchenBottomFade() }
+            .background { KitchenButtonDock() }
         }
     }
 
@@ -514,7 +515,9 @@ enum RecipeNeeds {
 /// drüber → „drüber“ (erst ansehen), heute → „heute verbrauchen“, 1–2 Tage → „noch 1 Tag“, sonst nichts. Vorher stand
 /// bei Abgelaufenem „heute verbrauchen“ (`days <= 0`), anders als im Kühlschrank und bei `Pantry.urgentNames`. Getestet.
 enum RecipeUseNote {
-    enum Kind: Equatable { case none, over, today, soon }
+    /// Lauf 17 (S5): `later` für alles mit Zeit („noch ca. 13 Tage“). Vorher stand bei Eiern gar nichts, im Kühlschrank
+    /// aber „noch 13 Tage“: Jede Zutat aus dem Vorrat trägt jetzt ihre Tage.
+    enum Kind: Equatable { case none, over, today, soon, later }
 
     static func kind(daysLeft: Int?) -> Kind {
         guard let daysLeft else { return .none }
@@ -522,7 +525,7 @@ enum RecipeUseNote {
         case .expired: return .over
         case .today: return .today
         case .soon: return .soon
-        case .fine: return .none
+        case .fine: return .later
         }
     }
 
@@ -531,10 +534,13 @@ enum RecipeUseNote {
         switch kind(daysLeft: daysLeft) {
         case .over: return T("days.over")
         case .today: return T("recipe.useToday")
-        case .soon: return FridgeNote.days(daysLeft)
+        case .soon, .later: return FridgeNote.days(daysLeft)
         case .none: return nil
         }
     }
+
+    /// Grau (nicht rot): bald und später.
+    static func isCalm(_ kind: Kind) -> Bool { kind == .soon || kind == .later }
 
     /// Vorrat zu einer Rezept-Zutat: das früheste noch nicht abgelaufene passende Ding, sonst das früheste abgelaufene.
     /// `pantry` ist nach Datum sortiert (wie die Abfrage der Rezeptseite).
@@ -556,8 +562,9 @@ enum RecipeSteps {
     }
 
     /// Lauf 12 (M5): Beschriftung der Taste: „Jetzt kochen · 5 Schritte“ (bei einem Schritt nur „Jetzt kochen“).
+    /// Lauf 17 (S4): nur noch „Jetzt kochen“; „5 Schritte“ steht schon als Überschrift der Schritt-Karte darüber.
     static func buttonTitle(_ idea: RecipeIdea) -> String {
-        idea.steps.count > 1 ? T("recipe.start") + " · " + T("recipe.steps", idea.steps.count) : T("recipe.start")
+        T("recipe.start")
     }
 }
 
@@ -576,6 +583,13 @@ enum SavedRecipeSections {
     static func split(_ recipes: [SavedRecipe]) -> (open: [SavedRecipe], cooked: [SavedRecipe]) {
         (recipes.filter { $0.cookedAt == nil }, recipes.filter { $0.cookedAt != nil })
     }
+}
+
+/// Lauf 17 (S19): Das gestrichelte Feld „Neue Rezepte“ füllt Leere unter wenigen Karten (Lauf 8, G11), höchstens drei.
+enum SavedRecipesLayout {
+    static let newCardMaxRecipes: Int = 3
+
+    static func showsNewCard(count: Int) -> Bool { count <= newCardMaxRecipes }
 }
 
 /// Alle gespeicherten Rezepte (Design D3, Lauf 5): Überschrift in New York, Karten mit gezeichnetem Gericht, oben das
@@ -638,9 +652,13 @@ struct SavedRecipesView: View {
                                     card(recipe, diet: profile.diet, allergies: profile.allergies)
                                 }
                             }
-                            // Lauf 8 (G11): Feld „Neue Rezepte“ statt leerer Fläche unter wenigen Karten.
-                            newRecipesCard
-                                .padding(.top, 4)
+                            // Lauf 8 (G11): Feld „Neue Rezepte“ statt leerer Fläche unter wenigen Karten. Lauf 17 (S19):
+                            // nur bei wenigen Karten (`SavedRecipesLayout`); bei vier und mehr lief es in Ruhelage halb
+                            // unter die Menüleiste, und Platz zu füllen gibt es dann nicht.
+                            if SavedRecipesLayout.showsNewCard(count: recipes.count) {
+                                newRecipesCard
+                                    .padding(.top, 4)
+                            }
                         }
                         .padding(.horizontal, Kitchen.edge)
                         .padding(.top, 8)
