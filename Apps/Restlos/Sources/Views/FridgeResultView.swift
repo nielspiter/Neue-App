@@ -821,11 +821,11 @@ enum ResultLinks {
 struct DetectedScene: View {
     let ingredients: [Ingredient]
     let excluded: Set<String>
+    /// Lauf 22 (AD12): eigenes Foto (nicht bei Beispieldaten) füllt die Fläche; ohne Foto die Zeichnung mit „Symbolbild“.
     var photo: UIImage?
 
     static let slots = 8
-    /// Vorschaubild des eigenen Fotos oben links.
-    static let photoSize: CGFloat = 44
+    // Lauf 22 (AD12): `photoSize` (Vorschaubild 44 pt oben links) entfällt; das Foto füllt die ganze Fläche.
     /// Lauf 15 (P12): Höhe der Schilder oben rechts („Symbolbild“, „+2“).
     static let tagHeight: CGFloat = 20
     /// Lauf 8 (G10): Häkchen im Namensschild, gleich groß und gleich hoch für alle.
@@ -887,16 +887,8 @@ struct DetectedScene: View {
                         .frame(maxWidth: tagWidth)
                         .position(x: x, y: base + 2)
                 }
-                // Oben links das eigene Foto, wenn vorhanden (nicht bei Beispieldaten).
-                if let photo {
-                    Image(uiImage: photo)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: Self.photoSize, height: Self.photoSize)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Kitchen.surface, lineWidth: 2) }
-                        .padding(10)
-                }
+                // Lauf 22 (AD12): Das kleine Vorschaubild oben links (44 pt) entfällt; ein eigenes Foto füllt jetzt die
+                // ganze Fläche (`overlay` unten).
                 // Lauf 15 (P12): oben rechts immer das Schild „Symbolbild“ (über den Zeichnungen der oberen Reihe): Das
                 // Regal ist eine Zeichnung, nicht das, was die Kamera gesehen hat; so wirkt die KI-Schätzung nicht wie
                 // fest erkannte Wahrheit. Bei mehr als acht Zutaten steht „+2“ daneben.
@@ -922,6 +914,16 @@ struct DetectedScene: View {
             }
         }
         .aspectRatio(Self.aspect, contentMode: .fit)
+        // Lauf 22 (AD12): Gibt es ein eigenes Foto, zeigt das Ergebnis es groß über der ganzen Fläche (der „Das ist mein
+        // Kühlschrank“-Moment). Die Zeichnung mit „Symbolbild“ bleibt nur ohne Foto (Beispieldaten, Bildschirmfotos).
+        .overlay {
+            if let photo {
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFill()
+                    .accessibilityHidden(true)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ingredients.filter { !excluded.contains($0.name) }.map(\.name).joined(separator: ", "))

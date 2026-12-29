@@ -22,6 +22,25 @@ Stand Lauf 13 (Funktion). App-seitig ist nichts Bekanntes offen; offen ist nur, 
   nannte es frei) und „panieren“ im Schritt zählt nicht mehr (AC4); beides zur sicheren bzw. vom Prüfer verlangten Seite,
   bei Bedarf umkehren.
 
+## Lauf 22: Design (vereinfachen statt hinzufügen)
+
+Grundlage: `lauf21-design.md` AD1–AD13, AD15 (AD14, AD16–AD18 Kern, nicht bearbeitet). Kern, FoodWords und SwiftData
+unverändert, kein CI-Lauf.
+- **AD1** „Rettet n“ aus einer Funktion (`Pantry.rescueCount(recipe, pantry:)`, `Pantry.rescuedUses`): Start-Streifen,
+  Rezeptliste, Rezeptseite, Sortierung. Reispfanne überall „Rettet 3“ (Streifen vorher „Rettet 2“ = nur Sachen des Tages).
+- **AD2–AD4** Gerettet: Zeile „Noch 26 bis zu deinem Monatsziel“ entfernt; „Nächstes Abzeichen: Wochenziel“ ohne zweites
+  „2 von 3“ (`MedalNote.listSub`); Kalender nur noch laufende Woche (`RescueGoal.weekRow`, 88 statt ≈ 298 pt).
+- **AD5–AD7** Einkauf: „Schon im Kühlschrank“ nur Zutaten von Rezepten mit Fehlendem, eine Zeile Namen (`UnbrokenText`),
+  entfernt: Bildfelder, Tage, Zweispalten-Raster (`haveCell`, `ShoppingLayout.rows/haveColumns/haveSpacing`). Alle Zeilen
+  Kachel + `ShoppingRowText` + ein Aktionssymbol; sichtbares × je Zeile entfernt (Löschen: langes Drücken, VoiceOver).
+- **AD8/AD9** Morgen #A35000/#FF9F45, In 2 Tagen eigene Stufe `TimelineKind.inTwo` #766800/#E8D45A (Fläche
+  #F6F1D6/#2F2C17); Später dunkel #C4CDDA (11,7:1). Kontraste und Farbton-Abstand im Test gerechnet.
+- **AD10** „Rettet n“ ohne Symbol; **AD11** „ca. 340–520 kcal pro Portion“ (8 Sprachen); **AD12** eigenes Foto füllt die
+  Ergebnis-Fläche (Vorschaubild 44 pt entfernt), ohne Foto Zeichnung mit „Symbolbild“; **AD13** leerer Start: „Etwas
+  hinzufügen“ als Kapsel in „Schnell eintragen“ (eigene Zeile entfernt); **AD15** `q.welcome.b3` zwei ganze Sätze.
+- Bild nötig: Einkauf (Zeilen mit Kachel), Gerettet (Wochenreihe, Kleingedrucktes jetzt über der Leiste), Farben Morgen/
+  In 2 Tagen hell und dunkel, Willkommens-Satz (zwei Zeilen?).
+
 ## Lauf 20: Richtung Zeitleiste
 
 Grundlage: Blindwahl 3 (Sieger Z = Entwurf E „Zeitleiste“, 41/50), Bau-Hinweise 1–5 und die drei Schwächen von Z,

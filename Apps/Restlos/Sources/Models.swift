@@ -975,8 +975,23 @@ enum Pantry {
     }
 
     /// Wie viele der bald fälligen Dinge ein Rezept verbraucht (für „rettet am meisten“).
+    /// Lauf 22 (AD1): eine Zählweise für „Rettet n“ überall (Start-Streifen, Rezeptliste, Rezeptseite, Ergebnis):
+    /// Zutaten des Rezepts, die etwas verbrauchen, das in den nächsten zwei Tagen weg muss (`urgentNames`). Vorher zählte
+    /// der Streifen auf dem Start nur die Sachen seines Tages („Rettet 2“), die Rezeptliste alles Dringende („Rettet 3“).
     static func rescueCount(_ idea: RecipeIdea, urgent: [String], language: String = AppLanguage.current) -> Int {
-        idea.uses.filter { use in urgent.contains { usesItem(use, $0, language: language) } }.count
+        rescuedUses(idea, urgent: urgent, language: language).count
+    }
+
+    /// Lauf 22 (AD1): „Rettet n“ eines gemerkten Rezepts gegen den offenen Vorrat, in der Sprache des Rezepts. Eine
+    /// Funktion für Start-Streifen, Rezeptliste und Rezeptseite.
+    static func rescueCount(_ recipe: SavedRecipe, pantry: [PantryItem]) -> Int {
+        guard let idea = recipe.idea else { return 0 }
+        return rescueCount(idea, urgent: urgentNames(pantry), language: recipe.recipeLanguage)
+    }
+
+    /// Die Zutaten hinter `rescueCount` (für VoiceOver „Rettet Reis vom Vortag, Spinat und Feta“).
+    static func rescuedUses(_ idea: RecipeIdea, urgent: [String], language: String = AppLanguage.current) -> [String] {
+        idea.uses.filter { use in urgent.contains { usesItem(use, $0, language: language) } }
     }
 
     /// Was genau heute fällig ist („Heute: Spinat“). Abgelaufenes zählt nicht dazu, es steht eigens da (`expiredNames`).

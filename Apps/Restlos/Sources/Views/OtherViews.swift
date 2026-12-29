@@ -132,10 +132,7 @@ struct ProgressScreen: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(RescueGoal.remainingText(count: count, goal: goal))
-                    .font(.subheadline)
-                    .foregroundStyle(Kitchen.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Lauf 22 (AD2): Die Zeile „Noch 26 bis zu deinem Monatsziel“ entfällt: Der Ring „4 von 30“ sagt dasselbe.
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -156,9 +153,8 @@ struct ProgressScreen: View {
         let blanks: Int = RescueGoal.monthLeadingBlanks()
         let today: Int = Calendar.current.component(.day, from: .now)
         let letters: [String] = RescueGoal.weekdayLetters()
-        let blankCells: [Int?] = Array(repeating: nil, count: blanks)
-        let dayCells: [Int?] = counts.indices.map { index in Optional(index + 1) }
-        let cells: [Int?] = blankCells + dayCells
+        // Lauf 22 (AD4): nur die laufende Woche (eine Reihe) statt des ganzen Monats; die Monatssumme steht im Ring.
+        let cells: [Int?] = RescueGoal.weekRow(blanks: blanks, days: counts.count, today: today)
         return VStack(spacing: 6) {
             LazyVGrid(columns: ProgressLayout.calendarColumns, spacing: ProgressLayout.calendarRowSpacing) {
                 ForEach(Array(letters.enumerated()), id: \.offset) { _, letter in
@@ -246,7 +242,7 @@ struct ProgressScreen: View {
             } label: {
                 listRow(symbol: "lock",
                         title: nextTitle.map { T("progress.badges.nextTitle", $0) } ?? allText,
-                        sub: next.map { T("progress.of", $0.have, $0.need) },
+                        sub: next.flatMap { MedalNote.listSub($0) },
                         chevron: showBadges ? "chevron.up" : "chevron.down")
             }
             .buttonStyle(.plain)
@@ -473,6 +469,11 @@ enum ProgressLayout {
     }
 
     static var smallPrintTop: CGFloat { listBottom(rows: 5) + spacing + smallPrintGap }
+
+    /// Lauf 22 (AD4): Der Kalender zeigt nur noch die laufende Woche (`RescueGoal.weekRow`): eine Reihe statt fünf oder
+    /// sechs. Die Karte ist 2 × 14 + 18 + 42 = 88 statt 298 pt hoch; die Liste endet bei 349 + 12 + 88 + 12 + 121 = 582
+    /// (Bild „5-fortschritt“, Lauf 21: vorher bei 776).
+    static let shownRows: Int = 1
 }
 
 /// Lauf 12 (M1): Maße der Abzeichen-Reihe auf „Gerettet“ (getestet). 3½ Medaillen auf 393–402 pt Breite:
@@ -517,6 +518,12 @@ enum MedalLayout {
 enum MedalNote {
     static func locked(_ id: String, step: BadgeProgress.Step) -> String {
         id == "week_goal" ? T("progress.badge.week") : T("progress.of", step.have, step.need)
+    }
+
+    /// Lauf 22 (AD3): Unterzeile der Listenzeile „Nächstes Abzeichen“. Beim Wochenziel keine: „2 von 3“ steht schon
+    /// einzeilig in der Serien-Zeile darüber („Diese Woche 2 von 3 Reste-Gerichten“); sonst der Stand („2 von 5“).
+    static func listSub(_ step: BadgeProgress.Step) -> String? {
+        step.id == "week_goal" ? nil : T("progress.of", step.have, step.need)
     }
 }
 

@@ -226,6 +226,8 @@ enum QuickAdd {
 
 struct EmptyQuickAdd: View {
     let onAdd: (String, Int) -> Void
+    /// Lauf 22 (AD13): letzte Kapsel „Etwas hinzufügen“ (öffnet das Blatt zum Eintragen).
+    var onOther: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -265,6 +267,25 @@ struct EmptyQuickAdd: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("home.quick.add", entry.name))
                 }
+                // Lauf 22 (AD13): Nebenaktion als Kapsel in derselben Reihe (vorher eigene Zeile über dem Foto-Knopf).
+                Button(action: onOther) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Kitchen.ink)
+                        Text(T("pantry.add"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Kitchen.ink)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .background {
+                        Capsule().strokeBorder(Kitchen.timeline, lineWidth: 1)
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -301,15 +322,14 @@ struct HomeView: View {
     @State private var day = Calendar.current.startOfDay(for: .now)
     @Environment(\.scenePhase) private var scenePhase
 
-    private var soonNames: [String] { Pantry.urgentNames(items) }
-
     /// Lauf 20: Rezepte für die Streifen der Zeitleiste: offen, passend zu Ernährung und Allergien (mit den heutigen
     /// Angaben, in der Sprache des Rezepts), meiste Rettung zuerst (`SavedRecipeOrder`, wie unter „Rezepte“).
     private var timelineRecipes: [SavedRecipe] {
         let profile = RecipeSafety.profile()
-        let urgent: [String] = soonNames
+        // Lauf 22 (AD1): dieselbe Zählung wie Streifen, Rezeptliste und Rezeptseite.
+        let open: [PantryItem] = items
         let ordered: [SavedRecipe] = SavedRecipeOrder.ordered(recipes) { recipe in
-            recipe.idea.map { Pantry.rescueCount($0, urgent: urgent, language: recipe.recipeLanguage) } ?? 0
+            Pantry.rescueCount(recipe, pantry: open)
         }
         return ordered.filter { recipe in
             guard recipe.cookedAt == nil, let idea = recipe.idea else { return false }
@@ -329,9 +349,9 @@ struct HomeView: View {
                         // Fächer nach dem Foto aussehen (deutlich als „Beispiel“ gekennzeichnet), darunter „Etwas hinzufügen“.
                         EmptyStartPreview()
                         // Lauf 17 (S11): die Fläche darunter für „Schnell eintragen“ statt Leere.
-                        EmptyQuickAdd(onAdd: quickAdd)
-                        // Lauf 18 (V1): „Etwas hinzufügen“ in Ruhelage ganz unter dem Dock (nicht halb an der Linie).
-                        footer.padding(.top, 16)
+                        // Lauf 22 (AD13): „Etwas hinzufügen“ ist die letzte Kapsel von „Schnell eintragen“ (`onOther`)
+                        // statt eigener Zeile über dem Knopf: zwei Ebenen (Kapseln, Foto-Knopf) statt drei.
+                        EmptyQuickAdd(onAdd: quickAdd, onOther: { showAdd = true })
                     } else {
                         // Lauf 20 (Bau-Hinweise 1–4): Zeitleiste statt drei Fächer; Tippen öffnet das Menü mit
                         // Heute/Morgen/+2 Tage/Später, verbraucht, bearbeiten, weggeworfen.
@@ -551,9 +571,11 @@ struct RecipeCardLayout: View {
         T("recipe.meta.uses", minutes, NameList.joined(uses, limit: 3))
     }
 
+    /// Lauf 22 (AD10): „Rettet 3“ ohne Symbol. Bei 11 pt las sich das Teller-Zeichen wie „11“ oder eine Münze; der Text
+    /// sagt es allein (grüne Kapsel = gerettet).
     static func pillSymbol(_ kind: KitchenPill.Kind) -> String? {
         switch kind {
-        case .saved: return KitchenSymbols.saved
+        case .saved: return nil
         case .missing: return nil
         case .neutral: return "checkmark"
         }

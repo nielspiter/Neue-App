@@ -14,13 +14,15 @@ import PhotoCore
 // (`TimelineItemRow`: Start, Ergebnis, Beispiel, Einkauf); keine schrumpfenden Namen. Getestet (`testLauf21Design…`).
 
 /// Art eines Tages: bestimmt Farbe von Punkt und Tagname und die Fläche des Rezept-Streifens.
+/// Lauf 22 (AD8): „Morgen“ (`soon`) und „In 2 Tagen“ (`inTwo`) sind zwei Stufen mit eigener Farbe (vorher beide `soon`).
 enum TimelineKind: Equatable {
-    case today, soon, later
+    case today, soon, inTwo, later
 
     var color: Color {
         switch self {
         case .today: return Kitchen.today
         case .soon: return Kitchen.soon
+        case .inTwo: return Kitchen.inTwo
         case .later: return Kitchen.later
         }
     }
@@ -29,6 +31,7 @@ enum TimelineKind: Equatable {
         switch self {
         case .today: return Kitchen.todayGround
         case .soon: return Kitchen.soonGround
+        case .inTwo: return Kitchen.inTwoGround
         case .later: return Kitchen.neutralFill
         }
     }
@@ -87,7 +90,9 @@ enum TimelineDays {
         let slot: Int = index(daysLeft: daysLeft)
         switch slot {
         case 0: return (text: titles[0] + " · " + T("timeline.estimated"), kind: .today)
-        case 1, 2: return (text: titles[slot] + " · " + T("timeline.estimated"), kind: .soon)
+        // Lauf 22 (AD8): Morgen und In 2 Tagen mit eigener Stufe.
+        case 1: return (text: titles[1] + " · " + T("timeline.estimated"), kind: .soon)
+        case 2: return (text: titles[2] + " · " + T("timeline.estimated"), kind: .inTwo)
         default:
             let tail: String = withDays ? FridgeNote.days(daysLeft) : T("timeline.estimated")
             return (text: titles[3] + " · " + tail, kind: .later)
@@ -124,7 +129,7 @@ enum TimelineDays {
                 out.append(TimelineDay(id: ids[1], kind: .soon, title: titles[1], sub: approx(dateLabel(day(1))),
                                        items: sorted))
             case 2:
-                out.append(TimelineDay(id: ids[2], kind: .soon, title: titles[2], sub: approx(dateLabel(day(2))),
+                out.append(TimelineDay(id: ids[2], kind: .inTwo, title: titles[2], sub: approx(dateLabel(day(2))),
                                        items: sorted))
             default:
                 let earliest: Int = daysLeft(first)
@@ -179,8 +184,10 @@ enum TimelineRecipes {
 
     /// Lauf 21 (AC3): „15 Min. · Rettet 2“ (Zahl aus den Daten, Wort wie die Kapsel der Rezeptliste). Vorher
     /// „15 Min. · verbraucht Reis vom Vortag und…“: abgeschnitten und doppelt zu den Zeilen direkt darüber.
-    static func meta(minutes: Int, used: [String]) -> String {
-        T("recipe.minutes", minutes) + " · " + T("recipe.rescuesShort", used.count)
+    /// Lauf 22 (AD1): die Zahl ist `Pantry.rescueCount` des Rezepts (wie Rezeptliste und Rezeptseite), nicht mehr nur die
+    /// Sachen dieses Tages („Rettet 2“ auf dem Start, „Rettet 3“ in der Liste für dieselbe Reispfanne).
+    static func meta(minutes: Int, rescues: Int) -> String {
+        T("recipe.minutes", minutes) + " · " + T("recipe.rescuesShort", rescues)
     }
 }
 
@@ -558,7 +565,8 @@ struct PantryTimeline: View {
                     RecipeDetailView(saved: recipe)
                 } label: {
                     TimelineRecipeStripe(title: recipe.title,
-                                         meta: TimelineRecipes.meta(minutes: recipe.idea?.minutes ?? 0, used: attachment.used),
+                                         meta: TimelineRecipes.meta(minutes: recipe.idea?.minutes ?? 0,
+                                                                    rescues: Pantry.rescueCount(recipe, pantry: items)),
                                          kind: day.kind)
                 }
                 .buttonStyle(.plain)

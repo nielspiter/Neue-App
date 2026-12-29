@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Fotografe o frigorífico e o Restlos sugere receitas à medida.";
 "q.welcome.b1" = "Uma foto em vez de procurar receitas";
 "q.welcome.b2" = "Deitar menos fora, comprar menos";
-"q.welcome.b3" = "A despensa fica no iPhone · enviado: fotos + dados";
+"q.welcome.b3" = "A tua despensa fica no iPhone. Para a análise enviamos fotos e os teus dados.";
 "result.source" = "Estimativa de IA";
 "pantry.edit.amount.label" = "Quantidade";
 "pantry.edit.amount.less" = "Menos";
@@ -183,7 +183,7 @@
 "result.refresh.alsoThere" = "Também há";
 "recipe.usesRemoved" = "Usa algo que retirou: %@";
 "recipe.basics" = "Pressupõe-se: sal, pimenta, azeite e água.";
-"recipe.kcal.range" = "aprox. %1$d–%2$d kcal";
+"recipe.kcal.range" = "aprox. %1$d–%2$d kcal por dose";
 "recipe.kcal.unknown" = "kcal desconhecidas";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */

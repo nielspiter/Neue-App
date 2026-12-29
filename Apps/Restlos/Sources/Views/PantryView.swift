@@ -461,21 +461,14 @@ struct ShoppingScreen: View {
 /// Lauf 8 (G9): Abstände der Einkaufsliste (Rand überall `Kitchen.edge`, 20 pt).
 enum ShoppingLayout {
     static let spacing: CGFloat = 12
-    /// Lauf 9 (Einkaufsliste): sichtbares × je Zeile, Tippfläche 44 pt (Löschen wieder mit einem Tipp, ohne Wischen).
-    static let deleteSize: CGFloat = 44
-    static let deleteSymbol: String = "xmark"
+    // Lauf 22 (AD7): `deleteSize` und `deleteSymbol` (sichtbares × je Zeile, Lauf 9) entfallen; eine Zeile hat ein
+    // Aktionssymbol, Löschen geht über langes Drücken und VoiceOver.
     /// Lauf 21 (AC6): „Schon im Kühlschrank“ als weiße Karte (`kitchenCard`) wie auf dem Start; vorher Bildfläche zu
-    /// 60 % auf dem Grund (fast derselbe Grauton). Zwei Spalten, 12 pt Innenrand, 10 pt zwischen den Sachen.
-    static let haveColumns: Int = 2
-    static let havePadding: CGFloat = 12
-    static let haveSpacing: CGFloat = 10
-
-    /// Sachen zu zweit je Reihe (die letzte Reihe kann eine haben).
-    static func rows<Element>(_ items: [Element]) -> [[Element]] {
-        stride(from: 0, to: items.count, by: haveColumns).map { start in
-            Array(items[start..<min(start + haveColumns, items.count)])
-        }
-    }
+    /// 60 % auf dem Grund (fast derselbe Grauton).
+    /// Lauf 22 (AD5, AD6): nur noch Überschrift und eine Zeile Namen (ohne Bild, ohne Tage, ohne Zweispalten-Raster:
+    /// `haveColumns`, `haveSpacing`, `rows` entfallen). Das Raster trennte „Cherryto-maten“ und brach „Später · noch
+    /// ca. 13 Tage“ dreizeilig.
+    static let havePadding: CGFloat = 14
 }
 
 /// Lauf 7 (E6): Vorschläge unter der Einkaufsliste: was gemerkten, noch nicht gekochten Rezepten fehlt, ohne den
@@ -528,10 +521,12 @@ enum ShoppingHave {
     }
 
     /// Lauf 19 (X20): dieselbe Auswahl als Vorrat (für die Kapseln mit Tagen wie im Kühlschrank), je Name einmal.
+    /// Lauf 22 (AD6): nur Rezepte, für die noch etwas fehlt (die also einen Einkauf brauchen). Rezepte mit „Alles da“
+    /// haben mit der Einkaufsliste nichts zu tun; vorher stand so der ganze Vorrat noch einmal auf der Liste.
     static func items(_ recipes: [SavedRecipe], pantry: [PantryItem]) -> [PantryItem] {
         var uses: [(use: String, language: String)] = []
         for recipe: SavedRecipe in recipes where recipe.cookedAt == nil && recipe.openedAt != nil {
-            guard let idea = recipe.idea else { continue }
+            guard let idea = recipe.idea, !idea.missing.isEmpty else { continue }
             for use in idea.uses { uses.append((use: use, language: recipe.recipeLanguage)) }
         }
         var out: [PantryItem] = []
@@ -718,58 +713,29 @@ struct ShoppingList: View {
     /// Name (bis zwei Zeilen, nie kleiner) und die Gruppe der Zeitleiste mit Schätzung („Heute · geschätzt“,
     /// „Morgen · geschätzt“, „Später · noch ca. 13 Tage“) statt „heute“ und „noch ca. 1 Tag“. Zwei Spalten, damit die
     /// Karte in Ruhelage über der Menüleiste endet.
+    /// Lauf 22 (AD5, AD6): nur noch Überschrift, kurzer Satz und die Namen als eine Zeile („Cherrytomaten, Zucchini“),
+    /// nur aus Rezepten, für die noch etwas fehlt (`ShoppingHave`). Entfernt: Bildfelder, Tage („Später · noch ca. 13
+    /// Tage“) und das Zweispalten-Raster (`haveCell`). `UnbrokenText` bricht nur zwischen ganzen Wörtern.
     private func haveCard(_ items: [PantryItem]) -> some View {
-        let rows: [[PantryItem]] = ShoppingLayout.rows(items)
-        return VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("shopping.have.title"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Kitchen.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("shopping.have.sub"))
-                    .font(.footnote)
-                    .foregroundStyle(Kitchen.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Grid(alignment: .topLeading, horizontalSpacing: ShoppingLayout.haveSpacing, verticalSpacing: ShoppingLayout.haveSpacing) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    GridRow {
-                        ForEach(row) { item in
-                            haveCell(item)
-                        }
-                        if row.count < ShoppingLayout.haveColumns {
-                            Color.clear.gridCellUnsizedAxes(.vertical)
-                        }
-                    }
-                }
-            }
+        let names: [String] = items.map(\.name)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("shopping.have.title"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Kitchen.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("shopping.have.sub"))
+                .font(.footnote)
+                .foregroundStyle(Kitchen.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            UnbrokenText(text: names.joined(separator: ", "))
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(Kitchen.ink)
+                .padding(.top, 4)
         }
         .padding(ShoppingLayout.havePadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .kitchenCard()
         .accessibilityElement(children: .combine)
-    }
-
-    private func haveCell(_ item: PantryItem) -> some View {
-        let days: Int = item.daysLeft()
-        let note: (text: String, kind: TimelineKind) = TimelineDays.groupNote(daysLeft: days)
-        return HStack(alignment: .center, spacing: 8) {
-            TimelinePicture(name: item.name, category: item.category)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.name)
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(Kitchen.ink)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(note.text)
-                    .font(days < 0 ? Font.footnote.weight(.semibold) : Font.footnote)
-                    .foregroundStyle(days < 0 ? Kitchen.today : Kitchen.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
@@ -783,36 +749,19 @@ struct ShoppingList: View {
         Rectangle().fill(Kitchen.line).frame(height: 1)
     }
 
-    /// Zeile mit Trennlinie davor (außer der ersten). Lauf 9: Löschen mit dem sichtbaren × rechts (ein Tipp), weiter auch
-    /// über langes Drücken und VoiceOver.
+    /// Zeile mit Trennlinie davor (außer der ersten). Löschen über langes Drücken und VoiceOver.
+    /// Lauf 22 (AD7): Das sichtbare × rechts (Lauf 9) entfällt: Eine Zeile trägt genau ein Aktionssymbol (hier der
+    /// Abhak-Kreis, bei Vorschlägen das blaue „+“). Abgehaktes räumt „Erledigte löschen“ weg.
     private func listRow(_ item: ShoppingItem, first: Bool) -> some View {
         VStack(spacing: 0) {
             if !first { divider }
-            HStack(spacing: 4) {
-                row(item)
-                    .padding(.vertical, 12)
-                    .contextMenu {
-                        Button(role: .destructive) { delete(item) } label: { Label(T("shopping.delete"), systemImage: "trash") }
-                    }
-                    .accessibilityAction(named: T("shopping.delete")) { delete(item) }
-                deleteButton(item)
-            }
+            row(item)
+                .padding(.vertical, 10)
+                .contextMenu {
+                    Button(role: .destructive) { delete(item) } label: { Label(T("shopping.delete"), systemImage: "trash") }
+                }
+                .accessibilityAction(named: T("shopping.delete")) { delete(item) }
         }
-    }
-
-    /// Lauf 9: kleines × in Warmgrau, Tippfläche 44 pt, rechts bündig mit dem Kartenrand.
-    private func deleteButton(_ item: ShoppingItem) -> some View {
-        Button { delete(item) } label: {
-            Image(systemName: ShoppingLayout.deleteSymbol)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Kitchen.secondary)
-                .frame(width: ShoppingLayout.deleteSize, height: ShoppingLayout.deleteSize)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.trailing, -12)
-        .accessibilityLabel(T("shopping.delete"))
-        .accessibilityValue(item.name)
     }
 
     private func delete(_ item: ShoppingItem) {
@@ -828,11 +777,10 @@ struct ShoppingList: View {
             Haptics.tap()
         } label: {
             HStack(spacing: 12) {
-                FoodPicture(name: suggestion.name, size: 26)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(suggestion.name).foregroundStyle(Kitchen.ink)
-                    Text(T("shopping.for", suggestion.recipe)).font(.caption).foregroundStyle(Kitchen.secondary)
-                }
+                // Lauf 22 (AD7): dieselbe Zeile wie „Noch kaufen“ (`ShoppingRowText`, Lebensmittel-Kachel); nur das
+                // Aktionssymbol unterscheidet sich (blaues „+“ statt Abhak-Kreis).
+                TimelinePicture(name: suggestion.name, category: Pantry.guessCategory(suggestion.name))
+                ShoppingRowText(name: suggestion.name, recipe: suggestion.recipe, done: false)
                 Spacer(minLength: 8)
                 Image(systemName: "plus")
                     .font(.subheadline.weight(.semibold))
@@ -853,18 +801,17 @@ struct ShoppingList: View {
             try? context.save()
             Haptics.tap()
         } label: {
+            // Lauf 22 (AD7): Lebensmittel-Kachel links wie bei den Vorschlägen, Abhak-Kreis rechts als einziges Symbol.
             HStack(spacing: 12) {
+                TimelinePicture(name: item.name, category: Pantry.guessCategory(item.name))
+                    .opacity(item.done ? 0.5 : 1)
+                ShoppingRowText(name: item.name, recipe: item.fromRecipe, done: item.done)
+                Spacer(minLength: 8)
                 // Lauf 7 (E6): Abhak-Kreise in Espresso statt Blau (wirkte wie System-Blau, Blau bleibt „fehlt“).
                 Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
                     .foregroundStyle(item.done ? Kitchen.secondary : Kitchen.ink)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name).strikethrough(item.done).foregroundStyle(item.done ? Kitchen.secondary : Kitchen.ink)
-                    if let recipe = item.fromRecipe {
-                        Text(T("shopping.for", recipe)).font(.caption).foregroundStyle(Kitchen.secondary)
-                    }
-                }
-                Spacer(minLength: 0)
+                    .frame(width: 32, height: 32)
             }
             .contentShape(Rectangle())
         }
@@ -879,6 +826,33 @@ struct ShoppingList: View {
         try? context.save()
         newItem = ""
         focused = true
+    }
+}
+
+/// Lauf 22 (AD5, AD7): Name und „für <Rezept>“ einer Einkaufszeile, gleich für „Noch kaufen“, „Erledigt“ und
+/// Vorschläge. Name wie in den Zeilen der Zeitleiste (16 halbfett), bis zwei Zeilen, nie verkleinert; einspaltig über
+/// die ganze Breite, so bleibt „Cherrytomaten“ ganz.
+struct ShoppingRowText: View {
+    let name: String
+    let recipe: String?
+    let done: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(name)
+                .font(.callout.weight(.semibold))
+                .strikethrough(done)
+                .foregroundStyle(done ? Kitchen.secondary : Kitchen.ink)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            if let recipe {
+                Text(T("shopping.for", recipe))
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 

@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Haz una foto de tu nevera y Restlos te propone recetas a medida.";
 "q.welcome.b1" = "Una foto en vez de buscar recetas";
 "q.welcome.b2" = "Tirar menos, comprar menos";
-"q.welcome.b3" = "La despensa queda en el iPhone · se envía: fotos + datos";
+"q.welcome.b3" = "Tu despensa se queda en el iPhone. Para analizar se envían fotos y tus datos.";
 "result.source" = "Estimación de IA";
 "pantry.edit.amount.label" = "Cantidad";
 "pantry.edit.amount.less" = "Menos";
@@ -183,7 +183,7 @@
 "result.refresh.alsoThere" = "También hay";
 "recipe.usesRemoved" = "Necesita algo que quitaste: %@";
 "recipe.basics" = "Se supone que hay: sal, pimienta, aceite y agua.";
-"recipe.kcal.range" = "aprox. %1$d–%2$d kcal";
+"recipe.kcal.range" = "aprox. %1$d–%2$d kcal por ración";
 "recipe.kcal.unknown" = "kcal desconocidas";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */

@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Prends ton frigo en photo, Restlos te propose des recettes adaptées.";
 "q.welcome.b1" = "Une photo au lieu de chercher des recettes";
 "q.welcome.b2" = "Moins jeter, moins acheter";
-"q.welcome.b3" = "Le stock reste sur l’iPhone · envoi : photos + infos";
+"q.welcome.b3" = "Ton stock reste sur l’iPhone. Pour l’analyse, on envoie tes photos et tes infos.";
 "result.source" = "Estimation IA";
 "pantry.edit.amount.label" = "Quantité";
 "pantry.edit.amount.less" = "Moins";
@@ -183,7 +183,7 @@
 "result.refresh.alsoThere" = "Aussi disponible";
 "recipe.usesRemoved" = "Utilise un ingrédient retiré : %@";
 "recipe.basics" = "Supposés présents : sel, poivre, huile et eau.";
-"recipe.kcal.range" = "env. %1$d–%2$d kcal";
+"recipe.kcal.range" = "env. %1$d–%2$d kcal par portion";
 "recipe.kcal.unknown" = "kcal inconnues";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */

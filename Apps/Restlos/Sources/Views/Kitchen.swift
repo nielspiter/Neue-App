@@ -68,12 +68,23 @@ enum Kitchen {
     /// Fläche des Rezept-Streifens unter „Heute“ (und Bildfläche der Heute-Kacheln im Beispiel).
     static let todayGround = dynamic(0xFCE9E4, 0x3A1F1C)
     /// Lauf 20: „bald“ (Morgen, in 2 Tagen): Braun #9A5800 (4,9:1 auf dem Grund), dunkel Bernstein #F2B24E.
-    static let soonHex: (light: UInt32, dark: UInt32) = (0x9A5800, 0xF2B24E)
+    /// Lauf 22 (AD8): nur noch „Morgen“, kräftiger und oranger: #A35000 (Farbton ≈ 29°, 5,0:1 auf dem Grund), dunkel
+    /// #FF9F45 (9,2:1). „In 2 Tagen“ hat eine eigene Stufe (`inTwoHex`); vorher trugen beide Tage dasselbe Ocker.
+    static let soonHex: (light: UInt32, dark: UInt32) = (0xA35000, 0xFF9F45)
     static let soon = dynamic(soonHex.light, soonHex.dark)
-    /// Fläche des Rezept-Streifens unter einem „bald“-Tag.
+    /// Fläche des Rezept-Streifens unter „Morgen“.
     static let soonGround = dynamic(0xFCF0DC, 0x33281A)
+    /// Lauf 22 (AD8): „In 2 Tagen“ eine Stufe ruhiger als „Morgen“: Senfgelb #766800 (Farbton ≈ 53°, 4,9:1 auf dem Grund),
+    /// dunkel Gelb #E8D45A (12,5:1). Reihe Rot → Orange → Gelb → Grau, je Stufe mindestens 18° Farbton Abstand (getestet).
+    static let inTwoHex: (light: UInt32, dark: UInt32) = (0x766800, 0xE8D45A)
+    static let inTwo = dynamic(inTwoHex.light, inTwoHex.dark)
+    /// Fläche des Rezept-Streifens unter „In 2 Tagen“.
+    static let inTwoGround = dynamic(0xF6F1D6, 0x2F2C17)
     /// Lauf 20: „später“ in Text 3 (Punkt und Tagname grau, nichts drängt).
-    static let later = tertiary
+    /// Lauf 22 (AD9): dunkel heller (#C4CDDA, 11,7:1 auf dem Nachtblau statt 7,7:1 mit Text 3), damit „Später“ im
+    /// Bildschirmfoto nicht im Grund versinkt; hell weiter Text 3.
+    static let laterHex: (light: UInt32, dark: UInt32) = (tertiaryHex.light, 0xC4CDDA)
+    static let later = dynamic(laterHex.light, laterHex.dark)
     /// Nur „fehlt“ (Einkauf). Lauf 20: zur kühlen Palette ein gedämpftes Blau #2A5583 auf #CFE0F7 (5,7:1; auf der Karte
     /// 7,7:1), dunkel #9FC3EE auf #1E2F48 (7,4:1). Farbton ≈ 211°: von Rot (≈ 10°), Braun (≈ 34°) und Grün (≈ 148°)
     /// deutlich getrennt; „bald“ (Braun) und „fehlt“ verwechseln sich so nicht mehr.

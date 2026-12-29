@@ -166,7 +166,8 @@ struct RecipeDetailView: View {
             .fixedSize(horizontal: false, vertical: true)
             let rescued: [String] = rescuedNames(idea)
             if !rescued.isEmpty && saved.cookedAt == nil {
-                KitchenPill(text: T("recipe.rescuesShort", rescued.count), systemImage: KitchenSymbols.saved, kind: .saved)
+                // Lauf 22 (AD10): ohne Symbol (las sich bei 11 pt wie „11“), wie die Kapseln der Rezeptliste.
+                KitchenPill(text: T("recipe.rescuesShort", rescued.count), kind: .saved)
                     .accessibilityLabel(T("recipe.rescuesNames", NameList.joined(rescued)))
             }
         }
@@ -179,10 +180,10 @@ struct RecipeDetailView: View {
         return RecipeSafety.warnings(for: idea, diet: profile.diet, allergies: profile.allergies, language: saved.recipeLanguage)
     }
 
-    /// Was dieses Rezept von dem verbraucht, was im Kühlschrank bald weg muss (wie `Pantry.rescueCount`).
+    /// Was dieses Rezept von dem verbraucht, was im Kühlschrank bald weg muss. Lauf 22 (AD1): dieselbe Funktion wie
+    /// `Pantry.rescueCount` (eine Zählweise für Start, Rezeptliste und Rezeptseite).
     private func rescuedNames(_ idea: RecipeIdea) -> [String] {
-        let urgent: [String] = Pantry.urgentNames(pantry)
-        return idea.uses.filter { use in urgent.contains { Pantry.usesItem(use, $0, language: saved.recipeLanguage) } }
+        Pantry.rescuedUses(idea, urgent: Pantry.urgentNames(pantry), language: saved.recipeLanguage)
     }
 
     /// Lauf 6 (Q8): Abgleich in der Sprache des Rezepts, wie die Warnungen. Lauf 16 (F1): zuerst das früheste noch nicht
@@ -784,8 +785,9 @@ struct SavedRecipesView: View {
 
     private var urgent: [String] { Pantry.urgentNames(pantry) }
 
+    /// Lauf 22 (AD1): dieselbe Funktion wie Start-Streifen und Rezeptseite.
     private func rescues(_ recipe: SavedRecipe) -> Int {
-        recipe.idea.map { Pantry.rescueCount($0, urgent: urgent, language: recipe.recipeLanguage) } ?? 0
+        Pantry.rescueCount(recipe, pantry: pantry)
     }
 
     /// Lauf 18 (V4): Gekochtes standardmäßig zugeklappt (eine Zeile „Schon gekocht“ mit Namen und „4 gerettet“), damit
@@ -887,7 +889,8 @@ struct SavedRecipesView: View {
                     .minimumScaleFactor(0.85)
                 Spacer(minLength: 6)
                 if rescued > 0 {
-                    KitchenPill(text: T("recipe.rescuedDone", rescued), systemImage: KitchenSymbols.saved, kind: .saved)
+                    // Lauf 22 (AD10): grüne Kapsel ohne Symbol, der Text reicht.
+                    KitchenPill(text: T("recipe.rescuedDone", rescued), kind: .saved)
                         .fixedSize()
                 }
                 Image(systemName: showCooked ? "chevron.up" : "chevron.down")

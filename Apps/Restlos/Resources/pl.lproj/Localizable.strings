@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Zrób zdjęcie lodówki, a Restlos zaproponuje pasujące przepisy.";
 "q.welcome.b1" = "Jedno zdjęcie zamiast szukania przepisów";
 "q.welcome.b2" = "Mniej wyrzucać, mniej kupować";
-"q.welcome.b3" = "Zapasy zostają w iPhonie · wysyłane: zdjęcia + dane";
+"q.welcome.b3" = "Twoje zapasy zostają w iPhonie. Do analizy wysyłamy zdjęcia i twoje dane.";
 "result.source" = "Szacunek AI";
 "pantry.edit.amount.label" = "Ilość";
 "pantry.edit.amount.less" = "Mniej";
@@ -183,7 +183,7 @@
 "result.refresh.alsoThere" = "Jest też";
 "recipe.usesRemoved" = "Wymaga usuniętego składnika: %@";
 "recipe.basics" = "Zakładamy: sól, pieprz, olej i wodę.";
-"recipe.kcal.range" = "ok. %1$d–%2$d kcal";
+"recipe.kcal.range" = "ok. %1$d–%2$d kcal na porcję";
 "recipe.kcal.unknown" = "kcal nieznane";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */

@@ -468,6 +468,21 @@ enum RescueGoal {
         return counts
     }
 
+    /// Lauf 22 (AD4): nur die Reihe des Monatskalenders mit dem heutigen Tag (7 Felder, `nil` = Tag aus dem Vor- oder
+    /// Folgemonat). Vorher der ganze Monat (5–6 Reihen), bei 2 belegten von 31 Tagen ein Drittel leerer Bildschirm; die
+    /// Summe des Monats steht im Ring darüber. Getestet.
+    static func weekRow(blanks: Int, days: Int, today: Int) -> [Int?] {
+        let blankCells: [Int?] = Array(repeating: nil, count: max(blanks, 0))
+        let dayCells: [Int?] = (0..<max(days, 0)).map { index in Optional(index + 1) }
+        let cells: [Int?] = blankCells + dayCells
+        let day: Int = min(max(today, 1), max(days, 1))
+        let row: Int = max(max(blanks, 0) + day - 1, 0) / 7
+        let start: Int = row * 7
+        var out: [Int?] = start < cells.count ? Array(cells[start..<min(start + 7, cells.count)]) : []
+        while out.count < 7 { out.append(nil) }
+        return out
+    }
+
     /// Lauf 20: leere Felder vor dem 1. im Kalender (erste Spalte = erster Wochentag des Kalenders, wie `weekdayLetters`).
     static func monthLeadingBlanks(now: Date = .now, calendar: Calendar = .current) -> Int {
         guard let start = calendar.dateInterval(of: .month, for: now)?.start else { return 0 }

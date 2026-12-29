@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Maak een foto van je koelkast, Restlos stelt passende recepten voor.";
 "q.welcome.b1" = "Eén foto in plaats van recepten zoeken";
 "q.welcome.b2" = "Minder weggooien, minder kopen";
-"q.welcome.b3" = "Voorraad blijft op je iPhone · verstuurd: foto’s + info";
+"q.welcome.b3" = "Je voorraad blijft op je iPhone. Voor de analyse sturen we foto’s en je gegevens.";
 "result.source" = "AI-schatting";
 "pantry.edit.amount.label" = "Hoeveelheid";
 "pantry.edit.amount.less" = "Minder";
@@ -183,7 +183,7 @@
 "result.refresh.alsoThere" = "Ook aanwezig";
 "recipe.usesRemoved" = "Gebruikt iets wat je hebt weggehaald: %@";
 "recipe.basics" = "Verondersteld: zout, peper, olie en water.";
-"recipe.kcal.range" = "ca. %1$d–%2$d kcal";
+"recipe.kcal.range" = "ca. %1$d–%2$d kcal per portie";
 "recipe.kcal.unknown" = "kcal onbekend";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */

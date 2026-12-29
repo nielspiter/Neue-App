@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Snap your fridge, Restlos suggests recipes that fit.";
 "q.welcome.b1" = "One photo instead of searching for recipes";
 "q.welcome.b2" = "Waste less, shop less";
-"q.welcome.b3" = "Pantry stays on your iPhone · sent: photos + details";
+"q.welcome.b3" = "Your pantry stays on your iPhone. Photos and your details are sent for analysis.";
 "result.source" = "AI estimate";
 "pantry.edit.amount.label" = "Amount";
 "pantry.edit.amount.less" = "Less";
@@ -183,7 +183,7 @@
 "result.refresh.alsoThere" = "Also there";
 "recipe.usesRemoved" = "Needs removed item: %@";
 "recipe.basics" = "Assumed: salt, pepper, oil and water.";
-"recipe.kcal.range" = "approx. %1$d–%2$d kcal";
+"recipe.kcal.range" = "approx. %1$d–%2$d kcal per serving";
 "recipe.kcal.unknown" = "kcal unknown";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */

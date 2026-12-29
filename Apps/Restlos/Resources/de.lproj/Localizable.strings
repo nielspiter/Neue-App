@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Fotografiere deinen Kühlschrank, Restlos schlägt dir passende Rezepte vor.";
 "q.welcome.b1" = "Ein Foto statt Rezepte suchen";
 "q.welcome.b2" = "Weniger wegwerfen, weniger einkaufen";
-"q.welcome.b3" = "Vorrat bleibt auf dem iPhone · gesendet: Fotos + Angaben";
+"q.welcome.b3" = "Dein Vorrat bleibt auf dem iPhone. Zur Auswertung gehen Fotos und deine Angaben.";
 "result.source" = "KI-Schätzung";
 "pantry.edit.amount.label" = "Menge";
 "pantry.edit.amount.less" = "Weniger";
@@ -183,7 +183,7 @@
 "result.refresh.alsoThere" = "Zusätzlich vorhanden";
 "recipe.usesRemoved" = "Braucht abgewählt: %@";
 "recipe.basics" = "Vorausgesetzt: Salz, Pfeffer, Öl und Wasser.";
-"recipe.kcal.range" = "ca. %1$d–%2$d kcal";
+"recipe.kcal.range" = "ca. %1$d–%2$d kcal pro Portion";
 "recipe.kcal.unknown" = "kcal unbekannt";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
