@@ -22,6 +22,24 @@ enum AppRecipe {
     static let onPetrolUI = PaletteValues.dynamic(0xFFFFFF, 0x1B1714)
     static let onPetrol = Color(uiColor: onPetrolUI)
 
+    /// Lauf 28 (AK14): Hauptknopf im Dunkeln kräftig gefüllt wie im Hellen – Petrol #237A89 mit weißer Schrift
+    /// (5,0:1; Knopffläche zum dunklen Leinen #1E1A17 3,5:1). Das helle #78AEB8 mit dunkler Schrift wirkte wie
+    /// deaktiviert (Bilder 8-ergebnis-dunkel y 828, 8-karte-dunkel y 265). Verweise und Symbole bleiben im hellen
+    /// Petrol (`petrolUI`), das auf dunklem Grund lesbar ist; nur die großen Knöpfe tragen dieses Petrol.
+    static let buttonPetrolUI = PaletteValues.dynamic(0x1F5A66, darkButtonPetrol)
+    static let darkButtonPetrol: UInt32 = 0x237A89
+    /// Lauf 28 (AK14): Schrift auf dem Hauptknopf – hell und dunkel Weiß.
+    static let onButtonUI = PaletteValues.dynamic(0xFFFFFF, 0xFFFFFF)
+
+    /// Lauf 28 (AK14): Gestaltung nur für die großen Knöpfe der App (`mainButtonStyle()`).
+    static var buttonTheme: Theme {
+        var copy = theme
+        copy.accent = Color(uiColor: buttonPetrolUI)
+        copy.accentSecondary = Color(uiColor: buttonPetrolUI)
+        copy.onAccent = Color(uiColor: onButtonUI)
+        return copy
+    }
+
     static let theme = Theme(
         accent: petrol,
         accentSecondary: petrol,
@@ -195,5 +213,13 @@ enum AppRecipe {
                 })
             )
         ]
+    }
+}
+
+extension View {
+    /// Lauf 28 (AK14): großer Hauptknopf der App – Stil des Kerns (`.primary`) mit dem Knopf-Petrol
+    /// (`AppRecipe.buttonTheme`), im Dunkeln kräftig gefüllt mit weißer Schrift.
+    func mainButtonStyle() -> some View {
+        buttonStyle(.primary).environment(\.theme, AppRecipe.buttonTheme)
     }
 }

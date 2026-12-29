@@ -230,6 +230,18 @@ struct PhotoSpotView: View {
     /// Lauf 26 (AG4): Stufe im Titel („Nüsse · enthalten“). Steht sie da, entfällt die Zeile „Treffer für Nüsse:
     /// enthalten“ unter dem Foto (sie wiederholte den Kopf). nil = Begründungszeile wie bisher.
     var status: String? = nil
+    /// Lauf 28 (AK2, Sicherheit): Stufe des Titels – davor ihr Zeichen (⊗ / ◌ / ?), Titel in ihrer Farbe wie Chip und
+    /// Liste. nil = Titel in Tinte ohne Zeichen.
+    var stage: FindingStatus? = nil
+    var tracesMatter = false
+
+    /// Lauf 28 (AK2): Farbe des Titels – Stufenfarbe (Rot bzw. nach Schwere Ocker/Rot), ohne Stufe Tinte.
+    static func titleColor(stage: FindingStatus?, tracesMatter: Bool) -> Color {
+        stage?.ink(tracesMatter: tracesMatter) ?? Palette.ink
+    }
+
+    /// Lauf 28 (AK2): Zeichen vor dem Titel – genau `FindingStatus.symbol`; ohne Stufe keines.
+    static func titleSymbol(stage: FindingStatus?) -> String? { stage?.symbol }
 
     /// Lauf 26 (AG4): „Nüsse · enthalten“; ohne Stufe nur der Name.
     static func heading(title: String?, term: String, status: String?) -> String {
@@ -340,9 +352,17 @@ struct PhotoSpotView: View {
                 // links, auch ohne „gefunden als“-Zeile, damit das Blatt gleich aussieht.
                 ToolbarItem(placement: .principal) {
                     VStack(alignment: PhotoSpotView.titleAlignment, spacing: 0) {
-                        Text(PhotoSpotView.heading(title: title, term: term, status: status))
-                            .font(.headline)
-                            .foregroundStyle(Palette.ink)
+                        // Lauf 28 (AK2, Sicherheit): Stufenzeichen und Stufenfarbe wie Chip und Liste.
+                        HStack(alignment: .firstTextBaseline, spacing: 5) {
+                            if let symbol = PhotoSpotView.titleSymbol(stage: stage) {
+                                Image(systemName: symbol)
+                                    .font(.subheadline.weight(.bold))
+                                    .accessibilityHidden(true)
+                            }
+                            Text(PhotoSpotView.heading(title: title, term: term, status: status))
+                                .font(.headline)
+                        }
+                        .foregroundStyle(PhotoSpotView.titleColor(stage: stage, tracesMatter: tracesMatter))
                         if let found = PhotoSpotView.foundLine(title: title, term: term) {
                             Text(found)
                                 .font(.caption)
@@ -555,8 +575,9 @@ struct PhotoSpotView: View {
                                 if let target {
                                     // Lauf 20: Rahmen ums Wort. Lauf 21 (W2): kein Abdunkeln mehr (`shadesPhoto`).
                                     let box = PhotoSpotView.frameRect(target, in: proxy.size)
+                                    // Lauf 28 (AK5): Linie ganz außen (strokeBorder), innen 2 pt frei um das Wort.
                                     RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                        .stroke(Palette.red, lineWidth: PhotoSpotView.frameLine)
+                                        .strokeBorder(Palette.red, lineWidth: PhotoSpotView.frameLine)
                                         .frame(width: box.width, height: box.height)
                                         .position(x: box.midX, y: box.midY)
                                 }
@@ -587,14 +608,19 @@ struct PhotoSpotView: View {
 
     /// Lauf 9 (F13): 4 pt Innenabstand um die gefundene Zeile. Lauf 16 (Q6): gilt links/rechts; oben/unten höchstens
     /// `verticalPaddingShare` der Zeilenhöhe (bei 12-pt-Zeilen 1,8 pt), damit der Rahmen die Nachbarzeile frei lässt.
-    static let framePadding: CGFloat = 4
-    static let verticalPaddingShare: CGFloat = 0.15
+    /// Lauf 28 (AK5): 2 pt freier Abstand zwischen Wort und Innenkante der Linie, auf allen Seiten gleich. Vorher lag
+    /// die 2-pt-Linie mittig auf der Kante 4 pt seitlich vom Wort und reichte bis 5 pt hinaus – sie überdeckte
+    /// „(8 %)“ neben „Haselnüsse“ (Bild 3-ergebnis-stelle-im-foto, y ≈ 610); oben/unten lag sie mit 0,8 pt fast
+    /// auf den Buchstaben.
+    static let framePadding: CGFloat = 2
     /// Lauf 16 (Q6): Linie des Rahmens 2 pt mittig auf der Kante (vorher 3 pt bei 4 pt Luft: 5,5 pt über der Zeile).
-    static let frameLine: CGFloat = 2
+    /// Lauf 28 (AK5): 1,5 pt, ganz außerhalb des freien Abstands (`strokeBorder`) – reicht 3,5 pt über das Wort.
+    static let frameLine: CGFloat = 1.5
 
     /// Lauf 16 (Q6): Wie weit der Rahmen samt Linie über/unter die gelesene Zeile reicht (Punkte).
+    /// Lauf 28 (AK5): Abstand plus ganze Linie (die Linie liegt außen).
     static func frameReach(lineHeight: CGFloat) -> CGFloat {
-        verticalPadding(lineHeight: lineHeight) + frameLine / 2
+        verticalPadding(lineHeight: lineHeight) + frameLine
     }
     static let shadeOpacity: Double = 0.45
     /// Lauf 21 (W2, Sicherheit): Das Foto wird nicht mehr abgedunkelt (kein heller Kasten um die Zeile, nichts
@@ -603,16 +629,18 @@ struct PhotoSpotView: View {
     /// Lauf 16 (Q6): Sättigung des ganzen Fotos (0 = Graustufen, neutral statt bordeaux).
     static let photoSaturation: Double = 0
 
-    /// Rahmen um die Zeile in Punkten der Anzeige (Innenkante; die Linie liegt außen darum).
+    /// Rahmen um die Zeile in Punkten der Anzeige.
+    /// Lauf 28 (AK5): Außenkante des Rahmens – Wort plus `framePadding` plus Linie (gezeichnet mit `strokeBorder`).
     static func frameRect(_ spot: CGRect, in size: CGSize) -> CGRect {
         let rect = CGRect(x: spot.minX * size.width, y: spot.minY * size.height,
                           width: spot.width * size.width, height: spot.height * size.height)
-        return rect.insetBy(dx: -framePadding, dy: -verticalPadding(lineHeight: rect.height))
+        return rect.insetBy(dx: -(framePadding + frameLine), dy: -(verticalPadding(lineHeight: rect.height) + frameLine))
     }
 
     /// Lauf 16 (Q6): Luft über/unter der Zeile in Punkten.
+    /// Lauf 28 (AK5): wie seitlich `framePadding` (vorher 15 % der Zeilenhöhe, bei 12-pt-Zeilen nur 1,8 pt).
     static func verticalPadding(lineHeight: CGFloat) -> CGFloat {
-        min(framePadding, max(0, lineHeight) * verticalPaddingShare)
+        framePadding
     }
 
     /// Fläche außerhalb des Rahmens (mit gerader/ungerader Füllregel füllen).

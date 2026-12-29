@@ -99,7 +99,7 @@ struct AllergyCardScreen: View {
     private var actionRow: some View {
         HStack(spacing: 10) {
             Button(action: show) { Label(T("card.show"), systemImage: "arrow.up.left.and.arrow.down.right") }
-                .buttonStyle(.primary)
+                .mainButtonStyle()
             ShareLink(item: AllergyCardScreen.shareText(profile: profile, language: language,
                                                          name: person.isMe ? nil : person.name)) {
                 // Lauf 22 (Y16): so hoch wie „Vorzeigen“ (56 statt 52 pt, gemessen ≈ 4 pt Versatz) und dieselbe

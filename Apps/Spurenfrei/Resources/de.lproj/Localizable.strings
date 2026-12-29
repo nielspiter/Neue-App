@@ -412,6 +412,9 @@
 "bon.found.part" = "gefunden als „%@“ – nur als Wortteil";
 "card.preview.light.hint" = "Bleibt auch im Dunkelmodus hell, damit man die Karte gut vorzeigen kann.";
 "bon.reasons.more.hint" = "Springt zu den Begründungen.";
+"bon.content.more" = "Weiterer Inhalt ↓";
+"bon.content.more.hint" = "Springt ans Ende des Berichts.";
+"shelf.recheck.jump.hint" = "Springt zum Produkt in der Liste.";
 "bon.legend.avoid" = "meiden";
 "bon.legend.caution" = "Vorsicht";
 "readnote.me" = "Gelesen für dich";

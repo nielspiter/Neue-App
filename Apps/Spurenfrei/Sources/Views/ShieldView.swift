@@ -315,7 +315,7 @@ struct ShieldView: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             Button(action: scanLabel) { Label(T("home.scan.label"), systemImage: "camera") }
-                .buttonStyle(.primary)
+                .mainButtonStyle()
         }
         .padding(.horizontal, AppLayout.edge)
         .padding(.top, ShieldView.scanCardTop)
@@ -494,6 +494,12 @@ struct ShieldView: View {
                 }
             }
             .padding(.bottom, 2)
+            // Lauf 28 (AK1, Sicherheit): eine Zeile Legende unter „Keine Garantie“, nur mit den Zeichen dieser Zeilen.
+            let legend = recentLegend(recent)
+            if !legend.isEmpty {
+                ReceiptLegend(tracesMatter: profile.severity.tracesMatter, shown: legend, marksWords: false)
+                    .padding(.bottom, 2)
+            }
             ForEach(Array(recent.enumerated()), id: \.offset) { index, check in
                 if index > 0 { Divider().padding(.leading, CheckRow.dividerInset(thumbSize: ShelfView.thumbSize)) }
                 NavigationLink {
@@ -508,6 +514,15 @@ struct ShieldView: View {
         }
         .padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
         .padding(.top, 8)
+    }
+
+    /// Lauf 28 (AK1): Stufen der Legende über „Zuletzt geprüft“ (aus denselben Urteilen wie die Zeilen).
+    private func recentLegend(_ recent: [Check]) -> [FindingStatus] {
+        let profile = profile
+        let verdicts: [Verdict] = recent.compactMap { check in
+            check.analysis.map { AllergenCheck.verdict(for: $0, profile: profile) }
+        }
+        return CheckRow.legendStages(verdicts: verdicts, theme: theme)
     }
 
     private var recentHeading: some View {
@@ -967,6 +982,13 @@ struct CheckRow: View {
     /// Lauf 20 (U2): Zeichen vor jeder Stufe (vorher 12 pt).
     static let stageSymbolSize: CGFloat = 13
 
+    /// Lauf 28 (AK1, Sicherheit): Stufen der Legende über einer Liste – genau die Stufenzeichen, die in den gezeigten
+    /// Zeilen stehen (`stageLines`). „Kein Treffer – keine Garantie“ sagt sein Zeichen selbst in Worten.
+    static func legendStages(verdicts: [Verdict], theme: Theme) -> [FindingStatus] {
+        let symbols: [String] = verdicts.flatMap { verdict in stageLines(verdict, theme: theme).map(\.symbol) }
+        return ReceiptLegend.shownStages(symbols: symbols)
+    }
+
     /// Lauf 7 (D52): Urteils-Abzeichen am Vorschaubild. Treffer wie die Zeile; "Kein Treffer" neutral mit Lupe in
     /// Blaugrau (kein Häkchen, nie Grün).
     static func badge(_ verdict: Verdict, theme: Theme) -> (symbol: String, color: Color) {
@@ -1062,49 +1084,8 @@ struct ListGuaranteeNote: View {
     }
 }
 
-/// Lauf 20 (U2, Sicherheit): kurze Legende über Produktlisten: welches Zeichen welche Stufe heißt (enthalten, Spur,
-/// möglich/unklar, kein Treffer) und was die Farben heißen (Rot = meiden, Ocker = Vorsicht). Zeichen in Tinte, weil
-/// die Farbe in der Zeile von der Person abhängt.
-struct StageLegend: View {
-    @Environment(\.theme) private var theme
-
-    /// Zeichen und Text je Stufe, in der Reihenfolge der Zeilen.
-    static var items: [(symbol: String, key: String)] {
-        [(FindingStatus.contains.symbol, "list.legend.contains"),
-         (FindingStatus.traces.symbol, "list.legend.traces"),
-         (FindingStatus.possible.symbol, "list.legend.unclear"),
-         (NoHitMark.symbol, "list.legend.none")]
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            FlowLayout(spacing: 10) {
-                ForEach(Array(StageLegend.items.enumerated()), id: \.offset) { _, item in
-                    HStack(spacing: 4) {
-                        Image(systemName: item.symbol)
-                            .font(.system(size: CheckRow.stageSymbolSize - 1, weight: .semibold))
-                            .accessibilityHidden(true)
-                        Text(T(item.key)).lineLimit(1)
-                    }
-                }
-            }
-            FlowLayout(spacing: 10) {
-                Text(T("bon.legend.color")).lineLimit(1)
-                ForEach(Array(ReceiptLegend.dotColors.enumerated()), id: \.offset) { index, color in
-                    HStack(spacing: 4) {
-                        Circle().fill(color)
-                            .frame(width: ReceiptLegend.dotSize, height: ReceiptLegend.dotSize)
-                            .accessibilityHidden(true)
-                        Text(T(index == 0 ? "bon.legend.avoid" : "bon.legend.caution")).lineLimit(1)
-                    }
-                }
-            }
-        }
-        .font(theme.font(.caption, weight: .medium))
-        .foregroundStyle(Palette.secondaryInk)
-        .accessibilityElement(children: .combine)
-    }
-}
+// Lauf 28 (AK1): `StageLegend` (zwei Zeilen mit Farberklärung, seit Lauf 21 nicht mehr gezeigt) entfernt. Listen
+// zeigen jetzt dieselbe einzeilige Legende wie der Bericht (`ReceiptLegend`, ohne Markierung am Wort).
 
 /// Lauf 13 (Z3): Packungsfarbe der Vorschau, außerhalb der Ansicht (läuft auch abseits des Hauptthreads).
 /// Gespeichert als 0xRRGGBB in `Check.packColorRGB`; `missing` = kein Foto oder nicht lesbar.

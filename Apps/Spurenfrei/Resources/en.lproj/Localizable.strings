@@ -412,6 +412,9 @@
 "bon.found.part" = "found as “%@” – only as part of a word";
 "card.preview.light.hint" = "Stays light in dark mode so the card is easy to show.";
 "bon.reasons.more.hint" = "Jumps to the reasons.";
+"bon.content.more" = "More below ↓";
+"bon.content.more.hint" = "Jumps to the end of the report.";
+"shelf.recheck.jump.hint" = "Jumps to the product in the list.";
 "bon.legend.avoid" = "avoid";
 "bon.legend.caution" = "caution";
 "readnote.me" = "Read for you";

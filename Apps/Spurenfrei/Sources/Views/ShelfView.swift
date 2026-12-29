@@ -117,12 +117,21 @@ struct ShelfView: View {
                 Label(T("shelf.export"), systemImage: "square.and.arrow.up")
             }
         } label: {
-            Image(systemName: ShelfView.menuSymbol(filter: filter, savedOnly: savedOnly))
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(theme.accent)
-                .frame(width: ShelfView.filterButtonSize, height: ShelfView.filterButtonSize)
-                .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .contentShape(Rectangle())
+            // Lauf 28 (AK13): unter dem Symbol klein das Wort „Filter“ (das Symbol allein war mehrdeutig, Bild
+            // 4-produkte y 160); gleiche Höhe wie das Suchfeld, nur so breit wie nötig.
+            VStack(spacing: 1) {
+                Image(systemName: ShelfView.menuSymbol(filter: filter, savedOnly: savedOnly))
+                    .font(.system(size: ShelfView.filterSymbolSize, weight: .medium))
+                Text(T("shelf.filter"))
+                    .font(.system(size: ShelfView.filterWordSize, weight: .semibold))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .foregroundStyle(theme.accent)
+            .padding(.horizontal, 6)
+            .frame(minWidth: ShelfView.filterButtonSize, minHeight: ShelfView.filterButtonSize)
+            .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
         }
         .tint(theme.accent)
         .accessibilityLabel(T("shelf.filter"))
@@ -177,7 +186,21 @@ struct ShelfView: View {
     /// Lauf 21 (W4): entfernt – die Zeilen sagen es selbst in Worten („enthalten: …“, „Spuren: …“, „möglich: …“,
     /// „Kein Treffer – keine Garantie“), die dreizeilige Legende war nur Überladung. „Keine Garantie“ bleibt als
     /// eigene Zeile über der Liste (`ListGuaranteeNote`).
-    static let showsStageLegend = false
+    /// Lauf 28 (AK1, Sicherheit): wieder eine Legende, aber nur eine kurze Zeile unter „Keine Garantie“ mit den
+    /// Zeichen, die in der gezeigten Liste vorkommen (Bild 4-produkte: „?“ bei Pad Thai stand unerklärt da).
+    static let showsStageLegend = true
+
+    /// Lauf 28 (AK1): Stufen der Legende aus den gezeigten Zeilen (ohne Zeilen, die ihr Urteil ausblenden).
+    private func legendStages(_ visible: [ShelfGroup], allGroups: [ShelfGroup]) -> [FindingStatus] {
+        let profile = profile
+        let verdicts: [Verdict] = visible.compactMap { group in
+            guard let analysis = group.latest.analysis else { return nil }
+            let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
+            let later = ShelfGroup.recheckedLater(group, among: allGroups)
+            return CheckRow.hidesVerdict(verdict, recheckedLater: later) ? nil : verdict
+        }
+        return CheckRow.legendStages(verdicts: verdicts, theme: theme)
+    }
 
     /// Lauf 22 (Y7): Jede Zeile trägt dieselbe Zusatzzeile mit dem Datum der letzten Prüfung (`CheckRow.metaLine`).
     static let rowsShowDate = true
@@ -205,6 +228,7 @@ struct ShelfView: View {
     }
 
     private var list: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 pageTitle
@@ -232,17 +256,24 @@ struct ShelfView: View {
                 // Lauf 27 (AH5): bei einem Produkt steht sein Name im Hinweis (aus der Ansicht, sonst aus allen fälligen).
                 if let banner {
                     let dueVisible = visible.map(\.latest).filter { dueIDs.contains(ObjectIdentifier($0)) }
+                    // Lauf 28 (AK13): Ziel des Titels – die erste fällige Zeile der gezeigten Liste.
+                    let dueKeys = Set(visible.filter { dueIDs.contains(ObjectIdentifier($0.latest)) }.map(\.id))
                     recheckBanner(banner, names: ShelfView.recheckNames(due: due.map(\.displayName),
                                                                         dueShown: dueVisible.map(\.displayName),
-                                                                        filtered: isFiltered))
+                                                                        filtered: isFiltered),
+                                  target: ShelfView.recheckTarget(visible: visible.map(\.id), due: dueKeys),
+                                  proxy: proxy)
                 }
                 // Lauf 19 (T4, Sicherheit): „Keine Garantie – Rezepturen ändern sich.“ fest über den Zeilen (vorher nur
                 // im Bericht).
                 ListGuaranteeNote()
                     .padding(.bottom, 2)
-                // Lauf 20 (U2, Sicherheit): kurze Legende der Zeichen und Farben über den Zeilen.
-                if ShelfView.showsStageLegend && !visible.isEmpty {
-                    StageLegend()
+                let allGroups = ShelfGroup.make(checks)
+                // Lauf 20 (U2, Sicherheit): kurze Legende der Zeichen über den Zeilen.
+                // Lauf 28 (AK1, Sicherheit): eine Zeile, nur die Zeichen der gezeigten Zeilen, dieselbe wie im Bericht.
+                let legend = ShelfView.showsStageLegend ? legendStages(visible, allGroups: allGroups) : []
+                if !legend.isEmpty {
+                    ReceiptLegend(tracesMatter: profile.severity.tracesMatter, shown: legend, marksWords: false)
                         .padding(.bottom, 4)
                 }
                 if visible.isEmpty {
@@ -251,7 +282,6 @@ struct ShelfView: View {
                         .foregroundStyle(Color.readableSecondary)
                         .padding(.vertical, 20)
                 }
-                let allGroups = ShelfGroup.make(checks)
                 ForEach(visible) { group in
                     NavigationLink { CheckDetailView(check: group.latest, onScan: onScan) } label: {
                         // Lauf 7 (D52): Vorschaubild 56 statt 44 pt (war unscharf) mit Urteils-Abzeichen.
@@ -274,6 +304,7 @@ struct ShelfView: View {
                 }
             }
             .padding(.horizontal, AppLayout.edge)
+        }
         }
         .scrollDismissesKeyboard(.immediately)
         .confirmationDialog(T("shelf.delete.title"),
@@ -303,42 +334,78 @@ struct ShelfView: View {
     /// Rot heißt in der Liste nur „Produkt mit Treffer“ (D32).
     /// Lauf 12 (Y1): Das ganze Feld ist ein Knopf und trägt sichtbar „Jetzt neu fotografieren“ (öffnet die Kamera für
     /// eine Zutatenliste); vorher war es nicht antippbar.
-    private func recheckBanner(_ banner: (count: Int, overall: Bool), names: [String]) -> some View {
+    /// Lauf 28 (AK13): Der Titel („Sesam-Cracker erneut prüfen ↓“) springt beim Tippen zur Zeile des Produkts in der
+    /// Liste (sie lag unter der Menüleiste, Bild 4-produkte y 263); „Jetzt neu fotografieren“ öffnet weiter die Kamera.
+    private func recheckBanner(_ banner: (count: Int, overall: Bool), names: [String], target: ShelfGroup.Key?,
+                               proxy: ScrollViewProxy) -> some View {
         let shape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
-        return Button {
-            Haptics.tap()
-            onScan()
-        } label: {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: ShieldView.recheckSymbol)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(ShieldView.recheckSymbolColor)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(ShelfView.recheckTitle(count: banner.count, overall: banner.overall, names: names))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                    Text(ShieldView.recheckDetail(count: banner.count))
-                        .font(theme.font(.footnote))
-                        .foregroundStyle(Palette.secondaryInk)
-                        .fixedSize(horizontal: false, vertical: true)
+        return HStack(alignment: .top, spacing: 10) {
+            Image(systemName: ShieldView.recheckSymbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(ShieldView.recheckSymbolColor)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                if let target {
+                    Button {
+                        Haptics.tap()
+                        withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(target, anchor: .center) }
+                    } label: {
+                        recheckTitleRow(banner, names: names, jumps: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("shelf.recheck.jump.hint"))
+                } else {
+                    recheckTitleRow(banner, names: names, jumps: false)
+                }
+                Text(ShieldView.recheckDetail(count: banner.count))
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(Palette.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    Haptics.tap()
+                    onScan()
+                } label: {
                     Label(T("shelf.recheck.scan"), systemImage: ShelfView.scanSymbol)
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(theme.accent)
-                        .padding(.top, 6)
+                        .frame(minHeight: 32)
+                        .contentShape(Rectangle())
                 }
-                Spacer(minLength: 0)
+                .buttonStyle(.plain)
+                .padding(.top, 2)
             }
-            .padding(12)
-            .background(Palette.paper, in: shape)
-            .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
-            .contentShape(shape)
+            Spacer(minLength: 0)
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        .padding(12)
+        .background(Palette.paper, in: shape)
+        .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
         .padding(.bottom, ShelfView.chipSpacing)
+    }
+
+    /// Lauf 28 (AK13): Titel des Hinweises; mit Pfeil nach unten, wenn er zur Zeile springt.
+    private func recheckTitleRow(_ banner: (count: Int, overall: Bool), names: [String], jumps: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(ShelfView.recheckTitle(count: banner.count, overall: banner.overall, names: names))
+                .fixedSize(horizontal: false, vertical: true)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+            if jumps {
+                Image(systemName: ShelfView.jumpSymbol)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+                    .accessibilityHidden(true)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+
+    /// Lauf 28 (AK13): Zeichen „springt zur Zeile“ hinter dem Titel des Hinweises.
+    static let jumpSymbol = "arrow.down"
+
+    /// Lauf 28 (AK13): Zeile, zu der der Hinweis springt – die erste fällige Zeile der gezeigten Liste; nil, wenn
+    /// keine fällige Zeile gezeigt wird (dann ist der Titel kein Knopf).
+    static func recheckTarget(visible: [ShelfGroup.Key], due: Set<ShelfGroup.Key>) -> ShelfGroup.Key? {
+        visible.first { due.contains($0) }
     }
 
     /// „1 Produkt erneut prüfen“ / „3 Produkte erneut prüfen“.
@@ -381,7 +448,11 @@ struct ShelfView: View {
 
     /// Lauf 19 (T12): Das Filter-Menü trägt sichtbar das Wort „Filter“ (getestet).
     /// Lauf 22 (Y8): nur noch das Symbol, neben der Suche (VoiceOver-Name „Filter“ bleibt).
-    static let filterShowsTitle = false
+    /// Lauf 28 (AK13): Symbol mit dem Wort klein darunter – im 44-pt-Feld neben der Suche, keine zusätzliche Zeile.
+    static let filterShowsTitle = true
+    /// Lauf 28 (AK13): Symbol 17 pt, Wort 10 pt (zusammen ≈ 32 pt, passt in die 44 pt hohe Tippfläche).
+    static let filterSymbolSize: CGFloat = 17
+    static let filterWordSize: CGFloat = 10
 
     /// Löscht alle Prüfungen dieses Produkts (die Zeile steht für alle).
     private func delete(_ group: ShelfGroup) {
@@ -562,7 +633,7 @@ struct CheckDetailView: View {
     @State private var confirmDelete = false
     @State private var correcting = false
     /// Lauf 25 (AE1): Begründungen liegen unter der Kante (gemeldet von `ReasonEdgeHint`).
-    @State private var moreReasons = false
+    @State private var moreReasons: ReasonEdgeHint.More = .nothing
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -608,21 +679,24 @@ struct CheckDetailView: View {
                                 Button(action: onScan) {
                                     Label(T("shelf.recheck.scan"), systemImage: ShelfView.scanSymbol)
                                 }
-                                .buttonStyle(.primary)
+                                .mainButtonStyle()
                             }
                         }
                     }
                 }
+                // Lauf 28 (AK3/AK4): Unterkante des Inhalts für „Weiterer Inhalt ↓“.
+                .reportsContentEnd()
                 .padding(.horizontal, AppLayout.edge)
                 .padding(.bottom, 24)
             }
         }
         // Lauf 24 (AB2, Sicherheit): wie nach dem Foto der Hinweis auf weitere Begründungen über der Menüleiste.
         // Lauf 25 (AE1): als eigene Leiste unter dem Inhalt (nie über dem Text), nur solange Begründungen darunter liegen.
-        .modifier(ReasonEdgeHint(hasMore: $moreReasons))
+        // Lauf 28 (AK3/AK4): auch, solange anderer Inhalt darunter liegt („Weiterer Inhalt ↓“).
+        .modifier(ReasonEdgeHint(more: $moreReasons))
         .safeAreaInset(edge: .bottom) {
-            if moreReasons {
-                ReasonMoreButton(proxy: proxy)
+            if moreReasons != .nothing {
+                ReasonMoreButton(proxy: proxy, more: moreReasons)
                     .padding(.horizontal, AppLayout.edge)
                     .padding(.vertical, 4)
                     .background(CheckResultView.barBackground)

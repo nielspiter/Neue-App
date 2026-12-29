@@ -43,6 +43,8 @@ struct CheckReport: View {
     /// Lauf 24 (AB2): Ziel des Hinweises „Weitere Begründungen ↓“ und Name des sichtbaren Bereichs (ScrollView).
     static let reasonsID = "reasons"
     static let scrollSpace = "reportScroll"
+    /// Lauf 28 (AK3/AK4): Ziel von „Weiterer Inhalt ↓“ (Ende des Inhalts).
+    static let contentEndID = "contentEnd"
     /// D18 (Lauf 4): gedrängter Prüfbericht. Zeilenabstand im Fließtext 2 pt, Wörter oben/unten 1 pt
     /// (mit 17-pt-Schrift ergibt das rund 24 pt Zeilenhöhe, Wahl Punkt 2).
     static let lineSpacing: CGFloat = 2
@@ -72,7 +74,7 @@ struct CheckReport: View {
         }
         .sheet(item: $spot) { request in
             PhotoSpotView(image: request.image, term: request.term, reason: request.reason, title: request.title,
-                          status: request.status)
+                          status: request.status, stage: request.stage, tracesMatter: request.tracesMatter)
         }
         .onAppear {
             // Nur für Bildschirmfotos: `-shotSpot YES` öffnet die Stelle des ersten Treffers im Foto.
@@ -81,8 +83,11 @@ struct CheckReport: View {
                 let reason = CheckReport.spotReason(term: first.term, verdict: verdict)
                 let title = CheckReport.spotTitle(term: first.term, verdict: verdict)
                 let status = CheckReport.spotStatus(term: first.term, verdict: verdict)
+                let stage = CheckReport.spotStage(term: first.term, verdict: verdict)
+                let tracesMatter = verdict.tracesMatter
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    spot = SpotRequest(image: photo, term: first.term, reason: reason, title: title, status: status)
+                    spot = SpotRequest(image: photo, term: first.term, reason: reason, title: title, status: status,
+                                       stage: stage, tracesMatter: tracesMatter)
                 }
             }
         }
@@ -819,7 +824,9 @@ struct CheckReport: View {
                         spot = SpotRequest(image: photo, term: word.term,
                                            reason: CheckReport.spotReason(term: word.term, verdict: verdict),
                                            title: CheckReport.spotTitle(term: word.term, verdict: verdict),
-                                           status: CheckReport.spotStatus(term: word.term, verdict: verdict))
+                                           status: CheckReport.spotStatus(term: word.term, verdict: verdict),
+                                           stage: CheckReport.spotStage(term: word.term, verdict: verdict),
+                                           tracesMatter: verdict.tracesMatter)
                     }
                 } label: {
                     Text(word.text)
@@ -945,6 +952,14 @@ struct CheckReport: View {
     static func spotStatus(term: String, verdict: Verdict) -> String? {
         let words = spotHits(term: term, verdict: verdict).map { statusWord($0.status, tracesMatter: verdict.tracesMatter) }
         guard let first = words.first, words.allSatisfy({ $0 == first }) else { return nil }
+        return first
+    }
+
+    /// Lauf 28 (AK2, Sicherheit): Stufe für Zeichen und Farbe im Titel des Blatts – nur wenn alle passenden Treffer
+    /// dieselbe Stufe haben (wie `spotStatus`); sonst nil.
+    static func spotStage(term: String, verdict: Verdict) -> FindingStatus? {
+        let stages = spotHits(term: term, verdict: verdict).map(\.status)
+        guard let first = stages.first, stages.allSatisfy({ $0 == first }) else { return nil }
         return first
     }
 
@@ -1457,20 +1472,30 @@ struct ReasonBottomsKey: PreferenceKey {
 /// Lauf 25 (AE2, Sicherheit): ohne Zahl. „2 weitere Begründungen“ stand da, obwohl eine davon schon halb sichtbar war
 /// (Bild 3-ergebnis-mia y ≈ 746); wo die Grenze liegt, ist bei halb sichtbaren Zeilen unsicher. Jetzt neutral
 /// „Weitere Begründungen ↓“, solange mindestens eine Begründung nicht ganz lesbar ist.
+/// Lauf 28 (AK3/AK4, Sicherheit): Der Hinweis gilt für jeden Inhalt unter der Leiste, nicht nur für Begründungen.
+/// Gemessen (Bilder Lauf 27): Kein-Treffer-Bericht für Mia, Fußtext „…29.12.2026). Dein Profil wird nicht
+/// verschickt.“ bei y ≈ 775–792 unter der Linie (y ≈ 790) ohne Hinweis; 3-ergebnis-zutaten „Weitere Allergene (3)“
+/// halb unter der Leiste (y ≈ 740). Jetzt zeigt die Leiste „Weiterer Inhalt ↓“, sobald der Inhalt unter ihr weitergeht.
 struct ReasonEdgeHint: ViewModifier {
-    /// Lauf 25 (AE1): gemeldet an die Leiste, die den Knopf zeigt.
-    @Binding var hasMore: Bool
+    /// Lauf 28 (AK3/AK4): Was unter der Kante liegt – Begründungen (Vorrang), sonst anderer Inhalt, sonst nichts.
+    enum More: Equatable { case nothing, reasons, content }
+
+    /// Lauf 25 (AE1): gemeldet an die Leiste, die den Knopf zeigt. Lauf 28: welche Art (statt nur ja/nein).
+    @Binding var more: More
     /// Unten nicht ganz lesbarer Streifen (Verlauf über der Knopfleiste).
     var fade: CGFloat = 0
 
     @State private var bottoms: [String: CGFloat] = [:]
+    @State private var contentEnd: CGFloat = 0
     @State private var visibleBottom: CGFloat = .greatestFiniteMagnitude
 
     func body(content: Content) -> some View {
-        let more = ReasonEdgeHint.hasMore(bottoms: Array(bottoms.values), visibleBottom: visibleBottom, fade: fade)
+        let state = ReasonEdgeHint.state(bottoms: Array(bottoms.values), contentEnd: contentEnd,
+                                         visibleBottom: visibleBottom, fade: fade)
         return content
             .coordinateSpace(name: CheckReport.scrollSpace)
             .onPreferenceChange(ReasonBottomsKey.self) { value in bottoms = value }
+            .onPreferenceChange(ContentEndKey.self) { value in contentEnd = value }
             .background(
                 GeometryReader { geo in
                     let bottom = geo.size.height - geo.safeAreaInsets.bottom
@@ -1479,7 +1504,22 @@ struct ReasonEdgeHint: ViewModifier {
                         .onChange(of: bottom) { _, new in visibleBottom = new }
                 }
             )
-            .onChange(of: more, initial: true) { _, new in hasMore = new }
+            .onChange(of: state, initial: true) { _, new in more = new }
+    }
+
+    /// Lauf 28 (AK3/AK4): Begründungen nicht ganz lesbar → `.reasons`; sonst endet der Inhalt unter der Linie der
+    /// Leiste → `.content`; sonst `.nothing`.
+    static func state(bottoms: [CGFloat], contentEnd: CGFloat, visibleBottom: CGFloat, fade: CGFloat) -> More {
+        if hasMore(bottoms: bottoms, visibleBottom: visibleBottom, fade: fade) { return .reasons }
+        return contentEnd > visibleBottom + contentTolerance ? .content : .nothing
+    }
+
+    /// Lauf 28 (AK3/AK4): Rundung beim Messen (1 pt); alles, was mehr als das unter der Linie liegt, zählt.
+    static let contentTolerance: CGFloat = 1
+
+    /// Lauf 28 (AK3/AK4): Text je Art – „Weitere Begründungen ↓“ bzw. „Weiterer Inhalt ↓“.
+    static func hintText(for more: More) -> String {
+        more == .content ? T("bon.content.more") : T("bon.reasons.more")
     }
 
     /// Zahl der Begründungen, deren Unterkante unter der lesbaren Kante liegt (sichtbare Unterkante minus Verlauf).
@@ -1503,21 +1543,48 @@ struct ReasonEdgeHint: ViewModifier {
 
 /// Lauf 25 (AE1, Sicherheit): Knopf „Weitere Begründungen ↓“ in der Leiste unter dem Inhalt (nie über dem Text);
 /// Tippen scrollt zu den Begründungen.
+/// Lauf 28 (AK3/AK4): auch für anderen Inhalt („Weiterer Inhalt ↓“ scrollt ans Ende des Inhalts).
 struct ReasonMoreButton: View {
     let proxy: ScrollViewProxy
+    var more: ReasonEdgeHint.More = .reasons
 
     var body: some View {
         Button {
-            withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(CheckReport.reasonsID, anchor: .center) }
+            withAnimation(.easeInOut(duration: 0.3)) {
+                if more == .content {
+                    proxy.scrollTo(CheckReport.contentEndID, anchor: .bottom)
+                } else {
+                    proxy.scrollTo(CheckReport.reasonsID, anchor: .center)
+                }
+            }
         } label: {
-            Text(ReasonEdgeHint.text)
+            Text(ReasonEdgeHint.hintText(for: more))
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: ReasonEdgeHint.buttonHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint(T("bon.reasons.more.hint"))
+        .accessibilityHint(T(more == .content ? "bon.content.more.hint" : "bon.reasons.more.hint"))
+    }
+}
+
+/// Lauf 28 (AK3/AK4): Unterkante des ganzen Inhalts (y im sichtbaren Bereich `CheckReport.scrollSpace`).
+struct ContentEndKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+extension View {
+    /// Lauf 28 (AK3/AK4): meldet die Unterkante dieses Inhalts an `ReasonEdgeHint` und ist das Ziel von
+    /// „Weiterer Inhalt ↓“.
+    func reportsContentEnd() -> some View {
+        background(
+            GeometryReader { geo in
+                Color.clear.preference(key: ContentEndKey.self, value: geo.frame(in: .named(CheckReport.scrollSpace)).maxY)
+            }
+        )
+        .id(CheckReport.contentEndID)
     }
 }
 
@@ -1532,6 +1599,10 @@ struct SpotRequest: Identifiable {
     var title: String? = nil
     /// Lauf 26 (AG4): Stufe im Titel („Nüsse · enthalten“); nil = keine eindeutige Stufe (dann die Begründungszeile).
     var status: String? = nil
+    /// Lauf 28 (AK2, Sicherheit): Stufe für Zeichen und Farbe im Titel des Blatts; nil = keine eindeutige Stufe.
+    var stage: FindingStatus? = nil
+    /// Lauf 28 (AK2): Stärke der Person (Farbe von Spur/möglich wie im Chip).
+    var tracesMatter = false
 }
 
 /// Lauf 17 (R2, Sicherheit): alle Suchwörter des Abgleichs je Eintrag des Profils – öffnet sich aus der Zeile

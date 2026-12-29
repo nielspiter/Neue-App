@@ -228,7 +228,7 @@ struct ShieldPlanView: View {
             Button(action: onContinue) {
                 Text(T("plan.continue")).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.primary)
+            .mainButtonStyle()
             .padding(.horizontal, ShieldPlanView.edge)
             .padding(.top, ShieldPlanView.buttonTop)
             .padding(.bottom, ShieldPlanView.buttonBottomInset)

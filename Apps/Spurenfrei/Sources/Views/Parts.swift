@@ -1127,6 +1127,10 @@ struct ReceiptLegend: View {
     static func shownStages(_ statuses: [FindingStatus]) -> [FindingStatus] {
         stages.filter { statuses.contains($0) }
     }
+    /// Lauf 28 (AK1, Sicherheit): Stufen zu den Zeichen, die in einer Liste stehen (Reihenfolge wie `stages`).
+    static func shownStages(symbols: [String]) -> [FindingStatus] {
+        stages.filter { symbols.contains($0.symbol) }
+    }
     /// Lauf 16 (Q5): Vorspann der Farb-Zeile. Lauf 26 (AG1): im Bericht nicht mehr gezeigt (nur noch `StageLegend`).
     static let colorLeadKey = "bon.legend.color"
     /// Texte der Legende, für jede Person dieselben.
@@ -1140,6 +1144,9 @@ struct ReceiptLegend: View {
 
     /// Lauf 26 (AG1): gezeigte Stufen (nur die im Bericht vorkommenden; Standard alle).
     var shown: [FindingStatus] = ReceiptLegend.stages
+    /// Lauf 28 (AK1, Sicherheit): Im Bericht trägt das Wort die Markierung wie im Text; in Listen (Produkte, Prüfen)
+    /// stehen nur Zeichen und Wort in der Stufenfarbe wie in den Zeilen – dieselbe Legende, eine Zeile.
+    var marksWords = true
 
     var body: some View {
         // Lauf 15 (O7): eine Zeile, zwei Zeichen. Lauf 16 (Q5): darunter fest „Farbe: ● meiden ● Vorsicht“.
@@ -1164,13 +1171,19 @@ struct ReceiptLegend: View {
                 .font(.system(size: size - 1, weight: .bold))
                 .foregroundStyle(tone.ink)
                 .accessibilityHidden(true)
-            Text(CheckReport.statusWord(status, tracesMatter: tracesMatter))
-                .fontWeight(tone.weight)
-                .foregroundStyle(tone.onFill)
-                .lineLimit(1)
-                .padding(.horizontal, 2)
-                .padding(.bottom, 1)
-                .background(MarkFill(tone: tone, wavy: status.markShape == .wavy))
+            if marksWords {
+                Text(CheckReport.statusWord(status, tracesMatter: tracesMatter))
+                    .fontWeight(tone.weight)
+                    .foregroundStyle(tone.onFill)
+                    .lineLimit(1)
+                    .padding(.horizontal, 2)
+                    .padding(.bottom, 1)
+                    .background(MarkFill(tone: tone, wavy: status.markShape == .wavy))
+            } else {
+                Text(CheckReport.statusWord(status, tracesMatter: tracesMatter))
+                    .foregroundStyle(tone.ink)
+                    .lineLimit(1)
+            }
         }
     }
 }

@@ -4941,14 +4941,15 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(region.minX, whole.minX, accuracy: 0.0001)
         XCTAssertEqual(region.width, whole.width, accuracy: 0.0001)
 
-        XCTAssertLessThanOrEqual(PhotoSpotView.frameReach(lineHeight: 12), 3.0 + 0.0001)
+        // Lauf 28 (AK5, gewollt): 2 pt frei um das Wort auf allen Seiten, 1,5-pt-Linie ganz außen → 3,5 pt Reichweite.
+        XCTAssertLessThanOrEqual(PhotoSpotView.frameReach(lineHeight: 12), 3.5 + 0.0001)
         XCTAssertLessThanOrEqual(PhotoSpotView.frameLine, 2)
-        XCTAssertEqual(PhotoSpotView.verticalPadding(lineHeight: 12), 1.8, accuracy: 0.0001)
+        XCTAssertEqual(PhotoSpotView.verticalPadding(lineHeight: 12), 2, accuracy: 0.0001)
         XCTAssertEqual(PhotoSpotView.verticalPadding(lineHeight: 100), PhotoSpotView.framePadding, accuracy: 0.0001)
         let box = PhotoSpotView.frameRect(CGRect(x: 0.1, y: 0.5, width: 0.8, height: 0.02), in: CGSize(width: 300, height: 600))
-        XCTAssertEqual(box.minY, 300 - 1.8, accuracy: 0.001)
-        XCTAssertEqual(box.height, 12 + 3.6, accuracy: 0.001)
-        XCTAssertEqual(box.minX, 30 - PhotoSpotView.framePadding, accuracy: 0.001)
+        XCTAssertEqual(box.minY, 300 - 3.5, accuracy: 0.001)
+        XCTAssertEqual(box.height, 12 + 7, accuracy: 0.001)
+        XCTAssertEqual(box.minX, 30 - PhotoSpotView.framePadding - PhotoSpotView.frameLine, accuracy: 0.001)
         XCTAssertEqual(PhotoSpotView.photoSaturation, 0, accuracy: 0.0001)
     }
 
@@ -5619,7 +5620,8 @@ final class SpurenfreiTests: XCTestCase {
     @MainActor
     func testLauf19T12FilterSymbolClear() throws {
         // Lauf 22 (Y8, gewollt): nur das Symbol neben der Suche; das Wort bleibt als VoiceOver-Name (Text vorhanden).
-        XCTAssertFalse(ShelfView.filterShowsTitle)
+        // Lauf 28 (AK13, gewollt): das Wort steht wieder sichtbar, klein unter dem Symbol.
+        XCTAssertTrue(ShelfView.filterShowsTitle)
         XCTAssertTrue(ShelfView.filterBesideSearch)
         for filter in ShelfFilter.allCases {
             let symbol = ShelfView.filterSymbol(filter)
@@ -5715,7 +5717,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(none, [CheckRow.StageLine(symbol: NoHitMark.symbol, text: T("shelf.row.none"), color: Palette.blueGrey,
                                                  weight: .regular)])
         // Zeichen eindeutig und vorhanden; keine Dreiecke oder runden Fragezeichen mehr.
-        let symbols: [String] = StageLegend.items.map { $0.symbol }
+        // Lauf 28 (AK1): `StageLegend` entfernt; die drei Stufen der gemeinsamen Legende plus „Kein Treffer“.
+        let symbols: [String] = ReceiptLegend.stages.map { ReceiptLegend.symbol(for: $0) } + [NoHitMark.symbol]
         XCTAssertEqual(symbols.count, 4)
         // Lauf 22 (Y1, gewollt): Spur und möglich/unklar teilen den gestrichelten Kreis (Wort daneben unterscheidet).
         // Lauf 23 (Z2, gewollt): jede Stufe ihr eigenes Zeichen (möglich = Kreis mit Fragezeichen, nicht gefüllt).
@@ -5726,10 +5729,11 @@ final class SpurenfreiTests: XCTestCase {
             XCTAssertNotEqual(symbol, "questionmark.circle.fill")
         }
         // Lauf 21 (W4, gewollt): Legende über der Liste entfernt – die Zeilen sagen es in Worten.
-        XCTAssertFalse(ShelfView.showsStageLegend)
+        // Lauf 28 (AK1, gewollt): wieder eine Zeile Legende, nur mit den vorkommenden Zeichen (`ReceiptLegend`).
+        XCTAssertTrue(ShelfView.showsStageLegend)
         for language in SpurenfreiTests.lauf10Languages {
             let table = try lauf10Table(language)
-            for item in StageLegend.items { XCTAssertFalse((table[item.key] ?? "").isEmpty, "\(language) \(item.key)") }
+            for key in ReceiptLegend.keys { XCTAssertFalse((table[key] ?? "").isEmpty, "\(language) \(key)") }
         }
     }
 
@@ -5958,7 +5962,8 @@ final class SpurenfreiTests: XCTestCase {
     /// Lauf 21, W4: keine Legende über der Produktliste; „Keine Garantie“ bleibt; die Zeilen tragen die Wörter.
     @MainActor
     func testLauf21W4NoListLegend() throws {
-        XCTAssertFalse(ShelfView.showsStageLegend)
+        // Lauf 28 (AK1, gewollt): wieder eine kurze Legende (eine Zeile, nur vorkommende Zeichen); die Wörter bleiben.
+        XCTAssertTrue(ShelfView.showsStageLegend)
         XCTAssertFalse(ListGuaranteeNote.text.isEmpty)
         let analysis = try demo()
         let severe = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
@@ -6196,7 +6201,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(ShelfView.toolOrder, [.scan])
         XCTAssertFalse(ShelfView.toolOrder.contains(.menu))
         XCTAssertTrue(ShelfView.filterBesideSearch)
-        XCTAssertFalse(ShelfView.filterShowsTitle)
+        // Lauf 28 (AK13, gewollt): Wort klein unter dem Symbol, im selben 44-pt-Feld.
+        XCTAssertTrue(ShelfView.filterShowsTitle)
         XCTAssertGreaterThanOrEqual(ShelfView.filterButtonSize, 44, "Tippfläche")
         XCTAssertEqual(ShelfView.menuParts, [.filter, .saved, .export])
         XCTAssertEqual(ShelfView.headerOrder, [.title, .search, .people])
@@ -6251,7 +6257,8 @@ final class SpurenfreiTests: XCTestCase {
             XCTAssertFalse(FindingStatus.retiredPossibleSymbols.contains(symbol), symbol)
         }
         XCTAssertEqual(FindingStatus.possible.symbol, FindingStatus.possibleSymbol)
-        XCTAssertEqual(Set(StageLegend.items.map { $0.symbol }).count, StageLegend.items.count)
+        // Lauf 28 (AK1): Legende ist `ReceiptLegend` (StageLegend entfernt).
+        XCTAssertEqual(Set(ReceiptLegend.stages.map { ReceiptLegend.symbol(for: $0) }).count, ReceiptLegend.stages.count)
         // Das Wort bleibt neben dem Zeichen.
         XCTAssertNotEqual(HitChip.statusWord(.possible), HitChip.statusWord(.traces))
         // Pad Thai aus `DemoProducts`: Gericht, in der Zusatzzeile als solches benannt.
@@ -6999,5 +7006,173 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(AllergyCardScreen.sectionSpacing, 8)
         XCTAssertGreaterThanOrEqual(AllergyCardScreen.previewVertical, 12)
         XCTAssertGreaterThanOrEqual(AllergyCardScreen.endGapAboveFade, 20)
+    }
+
+    // MARK: Lauf 28 (Design)
+
+    /// Lauf 28, AK1 (Sicherheit): Listen zeigen eine Zeile Legende mit genau den Stufenzeichen der gezeigten Zeilen –
+    /// dieselbe Legende wie im Bericht (`ReceiptLegend`), Reihenfolge enthalten, Spur, möglich.
+    @MainActor
+    func testLauf28AK1ListLegendOnlyShownSigns() throws {
+        XCTAssertTrue(ShelfView.showsStageLegend)
+        let analysis = try demo()
+        let severe = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
+        let severeVerdict = AllergenCheck.verdict(for: analysis, profile: severe)
+        let soyVerdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.soy]))
+        let noneVerdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.fish]))
+        let theme = AppRecipe.theme
+        XCTAssertEqual(CheckRow.legendStages(verdicts: [severeVerdict], theme: theme), [.contains, .traces])
+        XCTAssertEqual(CheckRow.legendStages(verdicts: [soyVerdict], theme: theme), [.possible])
+        // Nur „Kein Treffer“: keine Legende (die Zeile sagt es in Worten).
+        XCTAssertEqual(CheckRow.legendStages(verdicts: [noneVerdict], theme: theme), [])
+        XCTAssertEqual(CheckRow.legendStages(verdicts: [], theme: theme), [])
+        // Reihenfolge fest, unabhängig von der Reihenfolge der Zeilen.
+        XCTAssertEqual(CheckRow.legendStages(verdicts: [soyVerdict, noneVerdict, severeVerdict], theme: theme),
+                       [.contains, .traces, .possible])
+        // Jedes Zeichen in den Zeilen hat genau einen Eintrag in der Legende (außer „Kein Treffer“).
+        for verdict in [severeVerdict, soyVerdict] {
+            let rowSymbols = Set(CheckRow.stageLines(verdict, theme: theme).map(\.symbol))
+            let legendSymbols = Set(CheckRow.legendStages(verdicts: [verdict], theme: theme).map { ReceiptLegend.symbol(for: $0) })
+            XCTAssertEqual(rowSymbols.subtracting([NoHitMark.symbol]), legendSymbols)
+        }
+        XCTAssertEqual(ReceiptLegend.shownStages(symbols: [NoHitMark.symbol]), [])
+        XCTAssertEqual(ReceiptLegend.shownStages(symbols: [FindingStatus.possible.symbol, FindingStatus.contains.symbol]),
+                       [.contains, .possible])
+        // Gleiche Wörter wie im Bericht, eine Zeile (keine Farb-Zeile).
+        XCTAssertEqual(ReceiptLegend.rows.count, 1)
+    }
+
+    /// Lauf 28, AK2 (Sicherheit): Titel des Fundstellen-Blatts mit Stufenzeichen und Stufenfarbe wie Chip und Liste.
+    @MainActor
+    func testLauf28AK2SpotTitleStageSignAndColor() throws {
+        let verdict = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.nuts]))
+        let nuts = try XCTUnwrap(verdict.hits.first { $0.allergen == .nuts })
+        let stage = try XCTUnwrap(CheckReport.spotStage(term: nuts.term, verdict: verdict))
+        XCTAssertEqual(stage, nuts.status)
+        // Stufe und Wort im Titel passen zusammen.
+        XCTAssertEqual(CheckReport.spotStatus(term: nuts.term, verdict: verdict),
+                       CheckReport.statusWord(stage, tracesMatter: verdict.tracesMatter))
+        XCTAssertNil(CheckReport.spotStage(term: "", verdict: verdict))
+        XCTAssertEqual(PhotoSpotView.titleSymbol(stage: .contains), FindingStatus.contains.symbol)
+        XCTAssertEqual(PhotoSpotView.titleSymbol(stage: .traces), FindingStatus.traces.symbol)
+        XCTAssertEqual(PhotoSpotView.titleSymbol(stage: .possible), FindingStatus.possible.symbol)
+        XCTAssertNil(PhotoSpotView.titleSymbol(stage: nil))
+        // Farbe nach Stufe und Schwere: enthalten rot, Spur ocker (schwer: rot), ohne Stufe Tinte.
+        XCTAssertEqual(PhotoSpotView.titleColor(stage: .contains, tracesMatter: false), Palette.redInk)
+        XCTAssertEqual(PhotoSpotView.titleColor(stage: .traces, tracesMatter: false), Palette.amberInk)
+        XCTAssertEqual(PhotoSpotView.titleColor(stage: .traces, tracesMatter: true), Palette.redInk)
+        XCTAssertEqual(PhotoSpotView.titleColor(stage: nil, tracesMatter: true), Palette.ink)
+        let request = SpotRequest(image: UIImage(), term: nuts.term, stage: stage, tracesMatter: verdict.tracesMatter)
+        XCTAssertEqual(request.stage, stage)
+    }
+
+    /// Lauf 28, AK3/AK4 (Sicherheit): Geht irgendein Inhalt unter der Leiste weiter, zeigt sie einen Hinweis –
+    /// Begründungen haben Vorrang, sonst „Weiterer Inhalt ↓“. Gemessen (Bild 3-ergebnis-mia-kein-treffer, Lauf 27):
+    /// Linie der Leiste y ≈ 790, Fußtext endet y ≈ 792 – vorher ohne Hinweis.
+    @MainActor
+    func testLauf28AK3AK4MoreHintForAnyContent() throws {
+        let edge: CGFloat = 790
+        let fade = CheckResultView.fadeHeight
+        XCTAssertEqual(ReasonEdgeHint.state(bottoms: [], contentEnd: 792, visibleBottom: edge, fade: fade), .content)
+        XCTAssertEqual(ReasonEdgeHint.state(bottoms: [500], contentEnd: 900, visibleBottom: edge, fade: fade), .content)
+        XCTAssertEqual(ReasonEdgeHint.state(bottoms: [edge + 10], contentEnd: 900, visibleBottom: edge, fade: fade), .reasons)
+        XCTAssertEqual(ReasonEdgeHint.state(bottoms: [500], contentEnd: edge - 40, visibleBottom: edge, fade: fade), .nothing)
+        XCTAssertEqual(ReasonEdgeHint.state(bottoms: [], contentEnd: edge + ReasonEdgeHint.contentTolerance,
+                                            visibleBottom: edge, fade: fade), .nothing)
+        XCTAssertLessThanOrEqual(ReasonEdgeHint.contentTolerance, 1)
+        XCTAssertEqual(ReasonEdgeHint.hintText(for: .reasons), ReasonEdgeHint.text)
+        XCTAssertEqual(ReasonEdgeHint.hintText(for: .content), T("bon.content.more"))
+        XCTAssertNotEqual(ReasonEdgeHint.hintText(for: .content), ReasonEdgeHint.hintText(for: .reasons))
+        XCTAssertNotEqual(CheckReport.contentEndID, CheckReport.reasonsID)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertTrue((table["bon.content.more"] ?? "").hasSuffix("↓"), "\(language): bon.content.more")
+            XCTAssertFalse((table["bon.content.more.hint"] ?? "").isEmpty, language)
+        }
+        // Leiste deckend im Grund der Seite mit feiner Linie (Scrollkante).
+        XCTAssertEqual(CheckResultView.barBackground, Palette.linen)
+        XCTAssertGreaterThan(CheckResultView.barLine, 0)
+        XCTAssertLessThanOrEqual(CheckResultView.barLine, 1)
+    }
+
+    /// Lauf 28, AK5: Ausschnitt in voller Breite (seitlich nichts abgeschnitten); Rahmen außen um das Wort mit 2 pt
+    /// freiem Abstand, Linie ganz außerhalb.
+    @MainActor
+    func testLauf28AK5FrameOutsideWord() {
+        let line = CGRect(x: 0.15, y: 0.4, width: 0.7, height: 0.03)
+        let word = CGRect(x: 0.15, y: 0.4, width: 0.2, height: 0.03)
+        let region = PhotoSpotView.contentRegion(PhotoSpot.Match(rect: line, text: "Haselnüsse (8 %)", word: word))
+        XCTAssertEqual(region.minX, 0, accuracy: 0.0001)
+        XCTAssertEqual(region.width, 1, accuracy: 0.0001)
+        XCTAssertGreaterThanOrEqual(PhotoSpotView.framePadding, 2)
+        let size = CGSize(width: 360, height: 120)
+        let wordBox = CGRect(x: 0.2 * size.width, y: 0.4 * size.height, width: 0.25 * size.width, height: 0.1 * size.height)
+        let outer = PhotoSpotView.frameRect(CGRect(x: 0.2, y: 0.4, width: 0.25, height: 0.1), in: size)
+        // Innenkante der Linie (Außenkante minus Linie) liegt auf allen Seiten ≥ 2 pt vom Wort entfernt.
+        let inner = outer.insetBy(dx: PhotoSpotView.frameLine, dy: PhotoSpotView.frameLine)
+        XCTAssertGreaterThanOrEqual(wordBox.minX - inner.minX, 2 - 0.0001)
+        XCTAssertGreaterThanOrEqual(inner.maxX - wordBox.maxX, 2 - 0.0001)
+        XCTAssertGreaterThanOrEqual(wordBox.minY - inner.minY, 2 - 0.0001)
+        XCTAssertGreaterThanOrEqual(inner.maxY - wordBox.maxY, 2 - 0.0001)
+        // Seitlich reicht der Rahmen höchstens 4 pt über das Wort (vorher 5 pt: überdeckte „(8 %)“).
+        XCTAssertLessThanOrEqual(wordBox.minX - outer.minX, 4)
+    }
+
+    /// Lauf 28, AK13: Filter mit Symbol und kleinem Wort im 44-pt-Feld; der Erinnerungstitel springt zur Zeile.
+    @MainActor
+    func testLauf28AK13FilterWordAndRecheckJump() throws {
+        XCTAssertTrue(ShelfView.filterShowsTitle)
+        XCTAssertLessThanOrEqual(ShelfView.filterSymbolSize + ShelfView.filterWordSize * 1.3 + 1, ShelfView.filterButtonSize)
+        XCTAssertGreaterThanOrEqual(ShelfView.filterWordSize, 10)
+        let a = ShelfGroup.Key.product("a"), b = ShelfGroup.Key.product("b"), c = ShelfGroup.Key.product("c")
+        XCTAssertEqual(ShelfView.recheckTarget(visible: [a, b, c], due: [c, b]), b)
+        XCTAssertNil(ShelfView.recheckTarget(visible: [a], due: [c]))
+        XCTAssertNil(ShelfView.recheckTarget(visible: [], due: [c]))
+        XCTAssertNotNil(UIImage(systemName: ShelfView.jumpSymbol))
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            let word = table["shelf.filter"] ?? ""
+            XCTAssertFalse(word.isEmpty, language)
+            XCTAssertLessThanOrEqual(word.count, 8, "\(language): Wort passt klein unter das Symbol")
+            XCTAssertFalse((table["shelf.recheck.jump.hint"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Lauf 28, AK14: Hauptknopf im Dunkeln kräftig gefüllt (Petrol #237A89, weiße Schrift ≥ 4,5:1), hell unverändert.
+    @MainActor
+    func testLauf28AK14DarkMainButtonStrong() {
+        let dark = rgb(AppRecipe.buttonPetrolUI, dark: true)
+        XCTAssertEqual(dark, AppRecipe.darkButtonPetrol)
+        XCTAssertEqual(rgb(AppRecipe.onButtonUI, dark: true), 0xFFFFFF)
+        XCTAssertGreaterThanOrEqual(contrast(dark, rgb(AppRecipe.onButtonUI, dark: true)), 4.5)
+        // Knopffläche hebt sich vom dunklen Leinen ab (≥ 3:1 für Bedienelemente).
+        XCTAssertGreaterThanOrEqual(contrast(dark, rgb(PaletteValues.linen, dark: true)), 3)
+        // Hell wie bisher: Petrol mit weißer Schrift.
+        XCTAssertEqual(rgb(AppRecipe.buttonPetrolUI, dark: false), rgb(AppRecipe.petrolUI, dark: false))
+        XCTAssertEqual(rgb(AppRecipe.onButtonUI, dark: false), rgb(AppRecipe.onPetrolUI, dark: false))
+        // Kräftiger als das bisherige helle Petrol: dunklere Fläche, stärker gesättigt.
+        func saturation(_ hex: UInt32) -> Double {
+            let r = Double((hex >> 16) & 0xFF), g = Double((hex >> 8) & 0xFF), b = Double(hex & 0xFF)
+            let high = max(r, g, b), low = min(r, g, b)
+            return high == 0 ? 0 : (high - low) / high
+        }
+        XCTAssertGreaterThan(saturation(dark), saturation(AppRecipe.darkPetrol))
+        XCTAssertLessThan(luminance(dark), luminance(AppRecipe.darkPetrol))
+        // Petrol-Ton (Blau und Grün über Rot).
+        XCTAssertGreaterThan(dark & 0xFF, (dark >> 16) & 0xFF)
+        XCTAssertGreaterThan((dark >> 8) & 0xFF, (dark >> 16) & 0xFF)
+    }
+
+    /// Lauf 28, AK15: Die Begrüßung trägt nur Bild, zwei Zeilen und den Fußsatz der App; der Leerraum darunter
+    /// (Bild 1-begruessung y 650–760) entsteht im Fragebogen des Kerns (Fußsatz und Knopf fest unten) und wird dort
+    /// gemeldet – die App fügt nichts hinzu.
+    @MainActor
+    func testLauf28AK15WelcomeAppContentUnchanged() throws {
+        let welcome = try XCTUnwrap(AppRecipe.questions.first { $0.id == "welcome" })
+        guard case .showcase(_, let lines, let footnote) = welcome.kind else {
+            return XCTFail("Begrüßung ist kein Schaufenster")
+        }
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertFalse((footnote ?? "").isEmpty)
     }
 }

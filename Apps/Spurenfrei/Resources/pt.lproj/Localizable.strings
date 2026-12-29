@@ -412,6 +412,9 @@
 "bon.found.part" = "encontrado como “%@” – só dentro de uma palavra";
 "card.preview.light.hint" = "Fica clara no modo escuro para mostrar bem o cartão.";
 "bon.reasons.more.hint" = "Salta para os motivos.";
+"bon.content.more" = "Mais conteúdo ↓";
+"bon.content.more.hint" = "Salta para o fim do relatório.";
+"shelf.recheck.jump.hint" = "Salta para o produto na lista.";
 "bon.legend.avoid" = "evitar";
 "bon.legend.caution" = "cuidado";
 "readnote.me" = "Lido para ti";

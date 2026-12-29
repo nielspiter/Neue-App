@@ -152,6 +152,8 @@ struct CheckResultView: View {
                 )
                 if isDemo { DemoPill() }
             }
+            // Lauf 28 (AK3/AK4): Unterkante des Inhalts für „Weiterer Inhalt ↓“ in der Leiste.
+            .reportsContentEnd()
             .padding(.horizontal, AppLayout.edge)
             .padding(.top, CheckResultView.pageTop)
             // D24: genug Luft über der Knopfleiste, keine angeschnittene Zeile.
@@ -165,7 +167,8 @@ struct CheckResultView: View {
         }
         // Lauf 24 (AB2, Sicherheit): Hinweis, solange Begründungen unter der Kante liegen.
         // Lauf 25 (AE1): der Hinweis steht in der Fertig-Leiste über dem Knopf, nicht mehr schwebend über dem Text.
-        .modifier(ReasonEdgeHint(hasMore: $moreReasons, fade: CheckResultView.fadeHeight))
+        // Lauf 28 (AK3/AK4): auch für anderen Inhalt unter der Leiste (Fußtext, weitere Karten).
+        .modifier(ReasonEdgeHint(more: $moreReasons, fade: CheckResultView.fadeHeight))
         // Lauf 26 (AG3): feine Trennlinie unter der Kopfzeile „Prüfbericht“ – gescrollter Inhalt („ZUTATENLISTE“) klebte
         // ohne Kante am Titel (Bild 3-ergebnis-zutaten y ≈ 118–130). Gleiche Linie wie über der Knopfleiste.
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -179,24 +182,27 @@ struct CheckResultView: View {
     }
 
     /// Lauf 25 (AE1): Begründungen liegen unter der Kante (gemeldet von `ReasonEdgeHint`).
-    @State private var moreReasons = false
+    /// Lauf 28 (AK3/AK4): oder anderer Inhalt.
+    @State private var moreReasons: ReasonEdgeHint.More = .nothing
 
     private func actions(proxy: ScrollViewProxy) -> some View {
         VStack(spacing: CheckResultView.barSpacing) {
             // Lauf 25 (AE1, Sicherheit): „Weitere Begründungen ↓“ in der Leiste selbst, über dem Fertig-Knopf.
-            if moreReasons { ReasonMoreButton(proxy: proxy) }
+            // Lauf 28 (AK3/AK4): „Weiterer Inhalt ↓“, wenn sonst etwas unter der Leiste weitergeht.
+            if moreReasons != .nothing { ReasonMoreButton(proxy: proxy, more: moreReasons) }
             switch current.kind {
             case .dish, .menu:
                 Button(action: onShowCard) { Label(T("result.card"), systemImage: "person.text.rectangle.fill") }
-                    .buttonStyle(.primary)
+                    .mainButtonStyle()
                 Button(T("result.done"), action: onDone).buttonStyle(.secondary)
             default:
                 if current.listReadable != .full {
                     Button(action: onRetake) { Label(T("result.retakeBetter"), systemImage: "camera.fill") }
-                        .buttonStyle(.primary)
+                        .mainButtonStyle()
                     Button(T("result.done"), action: onDone).buttonStyle(.secondary)
                 } else {
-                    Button(T("result.done"), action: onDone).buttonStyle(.primary)
+                    // Lauf 28 (AK14): im Dunkeln kräftiges Petrol mit weißer Schrift (`mainButtonStyle`).
+                    Button(T("result.done"), action: onDone).mainButtonStyle()
                 }
             }
         }

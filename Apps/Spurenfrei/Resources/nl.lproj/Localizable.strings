@@ -412,6 +412,9 @@
 "bon.found.part" = "gevonden als ‘%@’ – alleen als deel van een woord";
 "card.preview.light.hint" = "Blijft licht in donkere modus, zodat je de kaart goed kunt laten zien.";
 "bon.reasons.more.hint" = "Springt naar de redenen.";
+"bon.content.more" = "Meer inhoud ↓";
+"bon.content.more.hint" = "Springt naar het einde van het rapport.";
+"shelf.recheck.jump.hint" = "Springt naar het product in de lijst.";
 "bon.legend.avoid" = "vermijden";
 "bon.legend.caution" = "voorzichtig";
 "readnote.me" = "Gelezen voor jou";
