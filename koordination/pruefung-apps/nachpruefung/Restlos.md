@@ -360,3 +360,27 @@ S17 bezahlseite-groesste-schrift (Kern) y≈580–780: Preis Jährlich und Optio
 S18 6-profil (Kern) y≈258: „Gratis-Analysen übrig 3“ vs 3c-leer y≈802 „Noch 3 Fotos gratis“ – zwei Begriffe für dasselbe. Vorschlag: überall „Fotos“.
 S19 5-fortschritt y≈790: Wochenleiste (M D M …) läuft verblassend unter Menüleiste. Vorschlag: Inhaltsabstand unten = Leistenhöhe + 16 pt.
 Für 9+ fehlt: stimmige Beispieldaten über alle Bilder (S1, S2, S5–S7), nichts unter Knopf/Leiste (S3, S4, S19), eindeutiges Gerettet-Symbol (S8), „geschätzt“ direkt an Haltbarkeit (S9), Fragebogen/Bezahlseite im Küchen-Look (S14, S16, Kern).
+
+## Lauf 17 Design (29.12., frischer Prüfer, Bilder f87feb648 aus Stand f5e101c28, Mac grün 244 Tests)
+Gesamt: 1 Eindruck 8 · 2 Ästhetik 7,5 · 3 Handwerk 7 · 4 Eigenständigkeit 7 · 5 Kern/Durchgängigkeit 7 → Ø 7,3
+Nur App-eigen: 1 8,5 · 2 8,5 · 3 7,5 · 4 8,5 · 5 8 → Ø 8,2
+V1 3-start + 8-start-dunkel, y≈712–745: Karte „GEMERKT“ ragt halb unter den Verlauf über „Daraus etwas kochen“, nur Kopf + angeschnittenes Bild sichtbar. Unteren Inhaltsabstand = Knopf+Leiste+16 pt, oder Karte über „Hat Zeit“ ziehen.
+V2 4-rezept y≈770–790 und 9-ergebnis y≈770–785: erster Schritt „1 Reis in einer Pfanne…“ bzw. „Verwendet: Eier, Zucchini.“ halb ausgewaschen hinter dem Knopf. Verlauf kürzer/kräftiger oder Inhalt mit Abstand enden lassen, sodass nie eine halbe Textzeile durchscheint.
+V3 9-ergebnis vs 4-rezepte: zweites Rezept „Zucchini-Omelett“ (Rettet 2) gegen „Gemüse-Pasta“ (Rettet 2, Fehlt Nudeln/Basilikum) und 4-einkaufsliste „für Gemüse-Pasta“. Beispieldaten auf ein Rezept-Set angleichen.
+V4 3-start y≈160 „Ein Foto, dann drei Rezepte“, 2-plan y≈635 „drei Rezepte“ – 4-rezepte zeigt 2 offene, 9-ergebnis 2 sichtbare. Entweder drittes offenes Rezept in Beispieldaten oder „bis zu drei“.
+V5 3c-start-leer y≈310 „Reis“ vs überall „Reis vom Vortag“; y≈400–437 „noch ca. 13 / Tage“ bricht hässlich um (anderswo einzeilig). Gleichen Namen nutzen, Zeile nicht umbrechen (minimumScaleFactor oder Kachel breiter).
+V6 3-start/8-dunkel y≈410: „geschätzt“ allein unter „Heute“ ist mehrdeutig (was geschätzt?). „heute verbrauchen · geschätzt“ wie in 4-rezept y≈503.
+V7 Menüleiste + Chips „Rettet 3/4 gerettet“: Rettungsring liest sich als „Hilfe/Support“, nicht „gerettetes Essen“. Eigenes Symbol (Glas/Blatt mit Haken, passend zum Glas in 5-fortschritt) (Symbol App, Leiste Kern).
+V8 5-fortschritt y≈448 „2 von 7“ klebt am rechten Rand (≈20 pt statt 21 links, wirkt bündig mit Kante), y≈552 „3 Ta…“ abgeschnitten. Fades/Rand-Inset; „Wochenziel 2 von 3“ (y≈575) doppelt mit „2 von 3 Reste-Gerichte“ (y≈660) – eins streichen.
+V9 5-fortschritt y≈765: Wochentage „M D M D F S S“ doppeldeutig (Mo/Mi, Di/Do); „Mo Di Mi Do Fr Sa So“. Unten Inhalt unter Leiste y≈805 angeschnitten.
+V10 4-einkaufsliste y≈440–800: Leerfläche halber Bildschirm; „Fehlt“-Plusknopf hellblau-grau fremd zur warmen Palette (auch Chip „Fehlt“ in 4-rezepte y≈462). Warmton (Senf/Terrakotta) nutzen, Leerraum mit „Aus dem Kühlschrank fehlt nichts“-Hinweis oder Vorschlägen füllen.
+V11 9-ergebnis y≈215–298: Haken an jeder Zutat + „6 Zutaten erkannt“ wirkt wie sichere Erkennung; „KI-Schätzung“ steht klein darunter. „6 Zutaten vermutlich erkannt – bitte prüfen“ bzw. Haken als antippbare Bestätigung kennzeichnen.
+V12 Kontrast: Grau „geschätzt“/„noch ca. 1 Tag“/„Beispieldaten“ auf Weiß/Creme geschätzt ≈3,5–4:1, unter 4,5:1. Ein Ton dunkler. Dunkel (8) ok (~5:1), Kachel-Hintergrund Rotbraun bei „Heute“ wirkt schmutzig – wärmeres Terrakotta mit mehr Abstand zum Kartenton.
+V13 4-vorrat-bearbeiten y≈465: Titel „Bearbeiten“ generisch; nur „+1 Tag/+3 Tage“, kein Zurück/Datum wählen. „Spinat bearbeiten“, Datumswähler oder „−1 Tag“ ergänzen.
+V14 1-fragebogen, 1-auswahl, 3b-zustimmung, 7-bezahlseite (Kern): reines Weiß + Systemschrift, keine Creme/Serifen – Bruch zur Küchentisch-Optik der App. Theme-Hintergrund und Titelschrift der App durchreichen.
+V15 1-auswahl (Kern) y≈470–900: zwei Drittel leer, Kacheln klein. Kacheln größer/einspaltig mit Bild, oder Hinweistext unten.
+V16 1-fragebogen (Kern) y≈546 „Bleibt lokal · gesendet: Fotos + Angaben“ technisch/holprig. „Bleibt auf deinem iPhone. Nur das Foto geht zur Auswertung.“
+V17 7-bezahlseite (Kern) y≈353: „Günstiger pro Monat“ ohne Zahl; „nur 1,25 € im Monat“ zeigen. Weiß statt Creme (s. V14).
+V18 bezahlseite-groesste-schrift (Kern): Preis und Monatsplan unter der Falz, nur „Jährlich“ sichtbar; Plankarte bei XXL zweizeilig kompakt (Preis unter Titel), Abzeichen kleiner.
+Für 9+: Bildschirmrand-Handwerk (V1, V2, V8) sauber, ein einziges stimmiges Beispieldaten-Set (V3–V5), eigenes Retten-Symbol (V7), Kern-Bildschirme in App-Theme (V14) und Grau-Kontrast ≥4,5:1 (V12).
+Stillstand-Hinweis (Bauer): App-Noten L14 8,1 · L16 8,2 · L17 8,2. Die Abzüge sind Handwerk (Ränder über Knopf/Leiste, Beispieldaten) und Kern-Bildschirme, kein Konzept-Problem (Entwurfswahl Küchentisch L4 bleibt). Darum keine neue Entwurfsrunde, sondern Lauf 18 gezielt auf V1–V13; Kern-Punkte an Steuerung gemeldet (an-steuerung.md 29.12.).
