@@ -3941,7 +3941,8 @@ final class RestlosTests: XCTestCase {
     /// N2: Auf „Gerettet“ stehen die Abzeichen vor der Woche (in Ruhelage ganz sichtbar).
     func testLauf14DesignBadgesBeforeWeek() throws {
         let code: String = try appSource("Sources/Views/OtherViews.swift")
-        XCTAssertTrue(matches(#"badgeSection\s*\.padding\(\.top, 8\)\s*weekCard"#, in: code))
+        // Lauf 17 (S19): Abstand jetzt über `ProgressLayout.sectionGap` statt fest 8; Reihenfolge bleibt.
+        XCTAssertTrue(matches(#"badgeSection\s*\.padding\(\.top, ProgressLayout\.sectionGap\)\s*weekCard"#, in: code))
         XCTAssertFalse(matches(#"weekCard\s*badgeSection"#, in: code))
     }
 
