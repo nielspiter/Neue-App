@@ -170,7 +170,7 @@
 "pantry.dates.body" = "„Ten minste houdbaar tot” (yoghurt, pasta, blik): tot dan garandeert de fabrikant de kwaliteit, vaak is het daarna nog goed. „Te gebruiken tot” (gehakt, verse vis, gevogelte) is een grens: daarna niet meer eten. De dagen in Restlos zijn schattingen op basis van de foto; de datum op de verpakking geldt.";
 "pantry.meatWarn.long" = "Vlees, vis en rauwe eieren: de datum op de verpakking geldt. Na „te gebruiken tot” niet meer eten, ook als het er nog goed uitziet.";
 "pantry.edit" = "Bewerken";
-"pantry.edit.date" = "Te gebruiken tot";
+"pantry.edit.date" = "Te gebruiken tot (geschat)";
 "pantry.edit.date.hint" = "Opent de kalender om de datum te wijzigen.";
 "pantry.edit.note" = "Restlos heeft de datum geschat op basis van de foto. Vul gerust de datum van de verpakking in.";
 "common.done" = "Gereed";
@@ -413,3 +413,6 @@
 "progress.calendar.today" = "vandaag";
 "progress.badges.nextTitle" = "Volgende badge: %@";
 "progress.badges.all" = "Alle badges (%1$d van %2$d)";
+"timeline.inTwo" = "Over 2 dagen";
+"plan.how.timeline" = "Alles komt op een tijdlijn: %@.";
+"amount.pieces" = "%d stuks";

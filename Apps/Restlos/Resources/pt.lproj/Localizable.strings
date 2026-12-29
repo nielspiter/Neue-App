@@ -170,7 +170,7 @@
 "pantry.dates.body" = "«Consumir de preferência antes de» (iogurte, massa, conservas): até lá o fabricante garante a qualidade, muitas vezes ainda está bom depois. «Consumir até» (carne picada, peixe fresco, aves) é um limite: depois não comer. Os dias no Restlos são estimativas a partir da foto; vale a data da embalagem.";
 "pantry.meatWarn.long" = "Carne, peixe e ovos crus: vale a data da embalagem. Depois da data «consumir até» não comer, mesmo que ainda pareça bom.";
 "pantry.edit" = "Editar";
-"pantry.edit.date" = "Consumir até";
+"pantry.edit.date" = "Consumir até (estimado)";
 "pantry.edit.date.hint" = "Abre o calendário para alterar a data.";
 "pantry.edit.note" = "O Restlos estimou a data a partir da foto. Pode introduzir a data da embalagem.";
 "common.done" = "Concluído";
@@ -413,3 +413,6 @@
 "progress.calendar.today" = "hoje";
 "progress.badges.nextTitle" = "Próximo emblema: %@";
 "progress.badges.all" = "Todos os emblemas (%1$d de %2$d)";
+"timeline.inTwo" = "Em 2 dias";
+"plan.how.timeline" = "Tudo vai para uma linha do tempo: %@.";
+"amount.pieces" = "%d un.";

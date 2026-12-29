@@ -3,7 +3,7 @@ import SwiftData
 import UserNotifications
 import PhotoCore
 
-// Der Vorrat selbst ist der Kühlschrank auf dem Start (HomeView, FridgeView). Hier: Blätter zum Ergänzen und Ändern,
+// Der Vorrat selbst ist die Zeitleiste auf dem Start (HomeView, PantryTimeline). Hier: Blätter zum Ergänzen und Ändern,
 // die Einkaufsliste und die Erinnerungen.
 
 struct AddPantryItemSheet: View {
@@ -464,9 +464,18 @@ enum ShoppingLayout {
     /// Lauf 9 (Einkaufsliste): sichtbares × je Zeile, Tippfläche 44 pt (Löschen wieder mit einem Tipp, ohne Wischen).
     static let deleteSize: CGFloat = 44
     static let deleteSymbol: String = "xmark"
-    /// Lauf 19 (X20): warme Bildfläche unter „Schon im Kühlschrank“ (wie der Hinweis bei leerer Liste), damit die weißen
-    /// Kühlschrank-Kapseln sich abheben.
-    static let haveGroundOpacity: Double = 0.6
+    /// Lauf 21 (AC6): „Schon im Kühlschrank“ als weiße Karte (`kitchenCard`) wie auf dem Start; vorher Bildfläche zu
+    /// 60 % auf dem Grund (fast derselbe Grauton). Zwei Spalten, 12 pt Innenrand, 10 pt zwischen den Sachen.
+    static let haveColumns: Int = 2
+    static let havePadding: CGFloat = 12
+    static let haveSpacing: CGFloat = 10
+
+    /// Sachen zu zweit je Reihe (die letzte Reihe kann eine haben).
+    static func rows<Element>(_ items: [Element]) -> [[Element]] {
+        stride(from: 0, to: items.count, by: haveColumns).map { start in
+            Array(items[start..<min(start + haveColumns, items.count)])
+        }
+    }
 }
 
 /// Lauf 7 (E6): Vorschläge unter der Einkaufsliste: was gemerkten, noch nicht gekochten Rezepten fehlt, ohne den
@@ -705,8 +714,13 @@ struct ShoppingList: View {
     /// Lauf 19 (X20): statt kleiner grauer Kapseln dieselben Kapseln wie im Kühlschrank („Hat Zeit“: Bild, Name, Tage) in
     /// zwei Spalten, auf warmer Bildfläche. Kein neues Element: Die Liste zeigt jetzt, was zuerst verbraucht werden
     /// sollte, und füllt die Seite statt der großen Leerfläche (vorher endete der Inhalt bei y ≈ 650 von 815).
+    /// Lauf 21 (AC1, AC5, AC6, AC14): weiße Karte wie auf dem Start (vorher fast grau auf grauem Grund), je Sache Bild,
+    /// Name (bis zwei Zeilen, nie kleiner) und die Gruppe der Zeitleiste mit Schätzung („Heute · geschätzt“,
+    /// „Morgen · geschätzt“, „Später · noch ca. 13 Tage“) statt „heute“ und „noch ca. 1 Tag“. Zwei Spalten, damit die
+    /// Karte in Ruhelage über der Menüleiste endet.
     private func haveCard(_ items: [PantryItem]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let rows: [[PantryItem]] = ShoppingLayout.rows(items)
+        return VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("shopping.have.title"))
                     .font(.subheadline.weight(.semibold))
@@ -717,24 +731,45 @@ struct ShoppingList: View {
                     .foregroundStyle(Kitchen.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                ForEach(Array(FridgeShelf.rows(items, columns: LaterCapsule.columns).enumerated()), id: \.offset) { _, row in
+            Grid(alignment: .topLeading, horizontalSpacing: ShoppingLayout.haveSpacing, verticalSpacing: ShoppingLayout.haveSpacing) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     GridRow {
                         ForEach(row) { item in
-                            LaterCapsule(item: item, fills: true)
+                            haveCell(item)
                         }
-                        ForEach(row.count..<LaterCapsule.columns, id: \.self) { _ in
+                        if row.count < ShoppingLayout.haveColumns {
                             Color.clear.gridCellUnsizedAxes(.vertical)
                         }
                     }
                 }
             }
         }
-        .padding(16)
+        .padding(ShoppingLayout.havePadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Kitchen.pictureGround.opacity(ShoppingLayout.haveGroundOpacity),
-                    in: RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous))
+        .kitchenCard()
         .accessibilityElement(children: .combine)
+    }
+
+    private func haveCell(_ item: PantryItem) -> some View {
+        let days: Int = item.daysLeft()
+        let note: (text: String, kind: TimelineKind) = TimelineDays.groupNote(daysLeft: days)
+        return HStack(alignment: .center, spacing: 8) {
+            TimelinePicture(name: item.name, category: item.category)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.name)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(note.text)
+                    .font(days < 0 ? Font.footnote.weight(.semibold) : Font.footnote)
+                    .foregroundStyle(days < 0 ? Kitchen.today : Kitchen.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {

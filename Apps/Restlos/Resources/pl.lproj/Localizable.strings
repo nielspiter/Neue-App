@@ -170,7 +170,7 @@
 "pantry.dates.body" = "„Najlepiej spożyć przed” (jogurt, makaron, konserwy): do tego dnia producent gwarantuje jakość, często potem nadal jest dobre. „Należy spożyć do” (mięso mielone, świeża ryba, drób) to granica: potem już nie jeść. Dni w Restlos to szacunki ze zdjęcia; liczy się data na opakowaniu.";
 "pantry.meatWarn.long" = "Mięso, ryby i surowe jajka: liczy się data na opakowaniu. Po dacie „należy spożyć do” już nie jeść, nawet jeśli wygląda dobrze.";
 "pantry.edit" = "Edytuj";
-"pantry.edit.date" = "Zużyć do";
+"pantry.edit.date" = "Zużyć do (szacunkowo)";
 "pantry.edit.date.hint" = "Otwiera kalendarz, aby zmienić datę.";
 "pantry.edit.note" = "Restlos oszacował datę ze zdjęcia. Możesz wpisać datę z opakowania.";
 "common.done" = "Gotowe";
@@ -413,3 +413,6 @@
 "progress.calendar.today" = "dziś";
 "progress.badges.nextTitle" = "Następna odznaka: %@";
 "progress.badges.all" = "Wszystkie odznaki (%1$d z %2$d)";
+"timeline.inTwo" = "Za 2 dni";
+"plan.how.timeline" = "Wszystko trafia na oś czasu: %@.";
+"amount.pieces" = "%d szt.";

@@ -110,17 +110,9 @@ struct RecipeDetailView: View {
             ForEach(warnings(idea), id: \.self) { warning in
                 KitchenNotice(text: warning)
             }
-            let rescued: [String] = rescuedNames(idea)
-            if !rescued.isEmpty && saved.cookedAt == nil {
-                Label(T("recipe.rescuesNames", NameList.joined(rescued)), systemImage: KitchenSymbols.saved)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Kitchen.savedText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 11)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Kitchen.savedFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            }
+            // Lauf 21 (AC10): Der grüne Kasten „Rettet Reis vom Vortag, Spinat und Feta“ entfällt: Er wiederholte die
+            // Namen, die direkt darunter in den Kacheln mit ihrem Tag stehen. Die Zahl steht als Kapsel „Rettet 3“ neben
+            // dem Bild (`titleBlock`), wie auf den Karten der Rezeptliste.
             if !usedNow.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(T("recipe.usedNow", NameList.joined(usedNow.map(\.name), limit: 4)), systemImage: "checkmark.circle")
@@ -171,7 +163,12 @@ struct RecipeDetailView: View {
             .font(.subheadline)
             .foregroundStyle(Kitchen.secondary)
             .lineLimit(2)
-            .minimumScaleFactor(0.85)
+            .fixedSize(horizontal: false, vertical: true)
+            let rescued: [String] = rescuedNames(idea)
+            if !rescued.isEmpty && saved.cookedAt == nil {
+                KitchenPill(text: T("recipe.rescuesShort", rescued.count), systemImage: KitchenSymbols.saved, kind: .saved)
+                    .accessibilityLabel(T("recipe.rescuesNames", NameList.joined(rescued)))
+            }
         }
     }
 
@@ -270,27 +267,27 @@ struct RecipeDetailView: View {
 
     /// Zutat, die da ist: „heute · 1 Schale“, „morgen · ½ Packung“, „später · 4“; der Tag in seiner Farbe der Zeitleiste.
     /// Lauf 16 (F1): Abgelaufenes rot „drüber“ wie im Kühlschrank, nie „heute verbrauchen“ (`RecipeTiles.day`).
+    /// Lauf 21 (AC4, AC14): zwei Zeilen statt einer verkleinerten („morgen · 1/2 Pa…“): oben die Gruppe der Zeitleiste
+    /// mit Schätzung („Heute · geschätzt“), darunter die Menge, wie man sie liest („½ Packung“, „4 Stück“).
     private func useRow(_ use: String) -> some View {
         let item: PantryItem? = pantryItem(for: use)
         let days: Int? = item.map { $0.daysLeft() }
         let day: (text: String, kind: TimelineKind)? = RecipeTiles.day(daysLeft: days)
-        let amount: String = item?.amount ?? ""
+        let amount: String = AmountText.display(item?.amount ?? "")
         return tile(use, nameColor: Kitchen.ink, ground: Kitchen.pictureGround) {
-            if day != nil || !amount.isEmpty {
-                HStack(spacing: 0) {
-                    if let day {
-                        Text(day.text)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(day.kind.color)
-                    }
-                    if !amount.isEmpty {
-                        Text((day == nil ? "" : " · ") + amount)
-                            .font(.footnote)
-                            .foregroundStyle(Kitchen.secondary)
-                    }
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            if let day {
+                Text(day.text)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(day.kind.color)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !amount.isEmpty {
+                Text(amount)
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
@@ -302,18 +299,19 @@ struct RecipeDetailView: View {
             if !isOnList(name) { addMissing([name], recipe: recipe) }
         } label: {
             tile(name, nameColor: Kitchen.missing, ground: Kitchen.missingFill) {
+                // Lauf 21 (AC5): bis zwei Zeilen statt verkleinert.
                 if isOnList(name) {
                     Label(T("recipe.onListShort"), systemImage: "checkmark")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Kitchen.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Label(T("recipe.toList"), systemImage: "plus")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Kitchen.missing)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -360,7 +358,7 @@ struct RecipeDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.bottom, index == idea.steps.count - 1 ? 0 : 18)
+                .padding(.bottom, index == idea.steps.count - 1 ? 0 : RecipeTiles.stepGap)
                 .overlay(alignment: .topLeading) {
                     StepLane(isFirst: index == 0, isLast: index == idea.steps.count - 1)
                         .frame(width: RecipeMinutes.lane)
@@ -632,16 +630,39 @@ enum RecipeTiles {
 
     /// Tag einer Zutat aus dem Vorrat in der Sprache der Zeitleiste: drüber, heute, morgen, in 2 Tagen, später.
     /// Ohne passenden Vorrat `nil`. Dieselben Grenzen wie `TimelineDays.index` und `Pantry.urgency`.
+    /// Lauf 21 (AC1, AC14): dieselben Wörter wie die Zeitleiste und mit Schätzung („Heute · geschätzt“,
+    /// `TimelineDays.groupNote`), vorher „heute“ ohne Hinweis.
     static func day(daysLeft: Int?) -> (text: String, kind: TimelineKind)? {
         guard let daysLeft else { return nil }
-        if daysLeft < 0 { return (text: T("days.over"), kind: .today) }
-        switch TimelineDays.index(daysLeft: daysLeft) {
-        case 0: return (text: T("days.today"), kind: .today)
-        case 1: return (text: T("timeline.word.tomorrow"), kind: .soon)
-        case 2: return (text: T("timeline.inDays", 2), kind: .soon)
-        default: return (text: T("timeline.word.later"), kind: .later)
-        }
+        return TimelineDays.groupNote(daysLeft: daysLeft, withDays: false)
     }
+
+    /// Lauf 21 (AC10): 24 statt 18 pt zwischen den Schritten.
+    static let stepGap: CGFloat = 24
+
+    /// Lauf 21 (AC10): Nachrechnung der Rezeptseite in Ruhelage. Bild „4-rezept“ von Lauf 20 (414 × 900 px für
+    /// 414 × 896 pt, ≈ 1 px je pt): Dock-Linie 781, Schritt 3 („6 Min.“) endet bei 752, Schritt 4 beginnt bei 776 und
+    /// lag halb unter der Linie. Kacheln damals 78 und 60 pt hoch (Zeile Tag · Menge einzeilig, verkleinert).
+    /// Jetzt: Kacheln mit Tag und Menge in zwei Zeilen (+ 18 + 2 je Reihe, `tileLine`, `tileLineGap`), grüner Kasten
+    /// weg (41 + 12 Abstand), dafür Kapsel „Rettet 3“ im Titelblock (8 + 24; der Block wird 140 statt 108 pt hoch, die
+    /// Bildkachel ist 128: + 12), Schritte 24 statt 18 pt auseinander. Getestet (`testLauf21DesignRecipeStepsEndWhole`).
+    static let measuredDockLine: CGFloat = 781
+    static let measuredThirdStepBottom: CGFloat = 752
+    static let measuredFourthStepTop: CGFloat = 776
+    static let measuredStepGap: CGFloat = 18
+    static let rescueBox: CGFloat = 41 + 12
+    static let titleBlock: CGFloat = 108
+    static let pillLine: CGFloat = 8 + 24
+    static let tileLine: CGFloat = 18
+    static let tileLineGap: CGFloat = 2
+    /// Höhe der beiden Kachelreihen damals und jetzt (Reihe 1 mit zweizeiligem Namen „Reis vom Vortag“).
+    static let measuredTileRows: CGFloat = 78 + 60
+    static var tileRows: CGFloat { (78 + tileLine + tileLineGap) + (60 + tileLine + tileLineGap) }
+    static var shift: CGFloat {
+        (tileRows - measuredTileRows) - rescueBox + max(0, titleBlock + pillLine - pictureSize)
+    }
+    static var thirdStepBottom: CGFloat { measuredThirdStepBottom + shift + 2 * (stepGap - measuredStepGap) }
+    static var fourthStepTop: CGFloat { measuredFourthStepTop + shift + 3 * (stepGap - measuredStepGap) }
 }
 
 /// Lauf 20 „Zeitleiste“ (E-3): Minuten-Leiste der Schritte. Start jedes Schritts = Summe der Zeiten davor (aus dem
@@ -746,23 +767,8 @@ enum SavedRecipeOrder {
     }
 }
 
-/// Lauf 18 (V2): Nachrechnung der Rezeptseite in Ruhelage (Messwerte aus dem Bild „4-rezept“ von Lauf 17, pt). Karte
-/// „5 Schritte“: 16 Rand + Überschrift 22 + 12 Abstand bis Schritt 1; Schritt mit zwei Zeilen ≈ 48; zwischen zwei Schritten
-/// 12 + Linie 1 + 12. Schritt 1 muss ganz über der Dock-Linie enden, Schritt 2 ganz darunter beginnen.
-enum RecipeFold {
-    static let measuredDockLine: CGFloat = 781
-    static let measuredStepsTop: CGFloat = 719
-    static let measuredHero: CGFloat = 300
-    static let stepRowTop: CGFloat = 50
-    static let stepTwoLines: CGFloat = 48
-    static let stepGap: CGFloat = 25
-    /// Höhe des Bildes oben (`RecipeDetailView.heroHeight`).
-    static let heroHeight: CGFloat = 244
-
-    static var stepsTop: CGFloat { measuredStepsTop - (measuredHero - heroHeight) }
-    static var firstStepBottom: CGFloat { stepsTop + stepRowTop + stepTwoLines }
-    static var secondStepTop: CGFloat { firstStepBottom + stepGap }
-}
+// Lauf 21 (Aufräumen): `RecipeFold` (Nachrechnung mit dem großen Bild oben, Lauf 18) entfällt; die Nachrechnung der
+// heutigen Seite steht in `RecipeTiles` (Messwerte aus Lauf 20).
 
 /// Alle gespeicherten Rezepte (Design D3, Lauf 5): Überschrift in New York, Karten mit gezeichnetem Gericht, oben das
 /// Rezept, das am meisten bald Fälliges verbraucht.

@@ -170,7 +170,7 @@
 "pantry.dates.body" = "„Mindestens haltbar bis“ (Joghurt, Nudeln, Konserven) heißt: Bis dahin garantiert der Hersteller die Qualität, oft ist es danach noch gut. „Zu verbrauchen bis“ (Hackfleisch, frischer Fisch, Geflügel) ist eine Grenze: danach nicht mehr essen. Die Tage in Restlos sind Schätzungen aus dem Foto, das Datum auf der Packung gilt.";
 "pantry.meatWarn.long" = "Fleisch, Fisch und rohe Eier: Das Datum auf der Packung gilt. Nach „zu verbrauchen bis“ nicht mehr essen, auch wenn es noch gut aussieht.";
 "pantry.edit" = "Bearbeiten";
-"pantry.edit.date" = "Verbrauchen bis";
+"pantry.edit.date" = "Verbrauchen bis (geschätzt)";
 "pantry.edit.date.hint" = "Öffnet den Kalender zum Ändern des Datums.";
 "pantry.edit.note" = "Restlos hat das Datum aus dem Foto geschätzt. Trag gern das Datum von der Packung ein.";
 "common.done" = "Fertig";
@@ -413,3 +413,6 @@
 "progress.calendar.today" = "heute";
 "progress.badges.nextTitle" = "Nächstes Abzeichen: %@";
 "progress.badges.all" = "Alle Abzeichen (%1$d von %2$d)";
+"timeline.inTwo" = "In 2 Tagen";
+"plan.how.timeline" = "Alles kommt auf eine Zeitleiste: %@.";
+"amount.pieces" = "%d Stück";

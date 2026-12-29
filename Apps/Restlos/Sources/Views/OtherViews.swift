@@ -46,12 +46,11 @@ struct ProgressScreen: View {
                         Text(T("progress.rescued.empty")).font(.subheadline).foregroundStyle(Kitchen.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    // Lauf 21 (AC9, AC10): Kalender mit Datum und kleiner Zahl daneben (ohne Legende), darunter die Liste
+                    // mit Serie und nächstem Abzeichen; die zweite Zeile klappt alle Abzeichen auf (vorher eigene Zeile
+                    // „Alle Abzeichen“). Alles endet in Ruhelage über Verlauf und Menüleiste (`ProgressLayout`).
                     calendarCard
-                        .padding(.top, ProgressLayout.sectionGap)
-                    calendarLegend
                     listCard
-                        .padding(.top, ProgressLayout.sectionGap)
-                    badgeToggle
                     if showBadges {
                         badgeSection
                     }
@@ -182,58 +181,44 @@ struct ProgressScreen: View {
             }
         }
         .padding(.horizontal, ProgressLayout.calendarInset)
-        .padding(.vertical, 14)
+        .padding(.vertical, ProgressLayout.calendarPadding)
         .frame(maxWidth: .infinity)
         .kitchenCard()
     }
 
+    /// Lauf 21 (AC9): Das Datum bleibt immer stehen. Ein Tag mit Gerettetem hat eine hellgrüne Fläche und oben rechts
+    /// eine kleine grüne Zahl (wie viel an dem Tag gerettet); heute mit Ring in Tinte. Vorher ersetzte die Zahl das Datum
+    /// („2“ am 28. und 29.), und eine Legende musste es erklären; die entfällt.
     private func calendarDay(_ day: Int, count: Int, isToday: Bool) -> some View {
         let size: CGFloat = ProgressLayout.calendarCircle
-        return ZStack {
-            if count > 0 {
-                Circle()
-                    .fill(Kitchen.saved)
-                    .padding(isToday ? 4 : 0)
-                Text(String(count))
-                    .font(.headline)
-                    .monospacedDigit()
-                    .foregroundStyle(Kitchen.onSaved)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            } else {
-                Text(String(day))
-                    .font(isToday ? Font.headline : Font.body)
-                    .monospacedDigit()
-                    .foregroundStyle(isToday ? Kitchen.ink : Kitchen.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+        return Text(String(day))
+            .font(isToday || count > 0 ? Font.body.weight(.semibold) : Font.body)
+            .monospacedDigit()
+            .foregroundStyle(count > 0 ? Kitchen.savedText : (isToday ? Kitchen.ink : Kitchen.secondary))
+            .lineLimit(1)
+            .frame(width: size, height: size)
+            .background {
+                if count > 0 { Circle().fill(Kitchen.savedFill) }
             }
-            if isToday {
-                Circle().strokeBorder(Kitchen.ink, lineWidth: 2)
+            .overlay {
+                if isToday { Circle().strokeBorder(Kitchen.ink, lineWidth: 2) }
             }
-        }
-        .frame(width: size, height: size)
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(count > 0 ? T("progress.calendar.cell", day, count) : String(day))
-        .accessibilityAddTraits(isToday ? .isSelected : [])
-    }
-
-    /// Legende unter dem Kalender: „● Zahl = gerettet an dem Tag   ○ heute“.
-    private var calendarLegend: some View {
-        HStack(spacing: 18) {
-            HStack(spacing: 8) {
-                Circle().fill(Kitchen.saved).frame(width: 14, height: 14)
-                Text(T("progress.calendar.legend")).font(.subheadline).foregroundStyle(Kitchen.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            .overlay(alignment: .topTrailing) {
+                if count > 0 {
+                    Text(String(count))
+                        .font(.caption2.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(Kitchen.onSaved)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: ProgressLayout.calendarBadge, minHeight: ProgressLayout.calendarBadge)
+                        .background(Kitchen.saved, in: Capsule())
+                        .offset(x: ProgressLayout.calendarBadgeOffset, y: -ProgressLayout.calendarBadgeOffset)
+                }
             }
-            HStack(spacing: 8) {
-                Circle().strokeBorder(Kitchen.ink, lineWidth: 2).frame(width: 14, height: 14)
-                Text(T("progress.calendar.today")).font(.subheadline).foregroundStyle(Kitchen.secondary)
-            }
-        }
-        .padding(.horizontal, 4)
-        .accessibilityElement(children: .combine)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(count > 0 ? T("progress.calendar.cell", day, count) : String(day))
+            .accessibilityAddTraits(isToday ? .isSelected : [])
     }
 
     // MARK: Serie und nächstes Abzeichen (Lauf 20)
@@ -247,25 +232,37 @@ struct ProgressScreen: View {
         let next: BadgeProgress.Step? = BadgeProgress.next(order: badges.all.map(\.id), unlocked: Set(badges.unlocked.keys),
                                                            counts: badgeCounts)
         let nextTitle: String? = next.flatMap { step in badges.all.first { $0.id == step.id }?.title }
+        let allText: String = T("progress.badges.all", badges.unlocked.count, badges.all.count)
         return VStack(spacing: 0) {
             listRow(symbol: ProgressLayout.streakSymbol,
                     title: "\(streak) " + (streak == 1 ? T("progress.week.metric.streak.one") : T("progress.week.metric.streak")),
                     sub: T("progress.week.line", Achievements.cookedThisWeek(recipes), Achievements.weeklyGoal))
-            if let next, let nextTitle {
-                Rectangle().fill(Kitchen.line).frame(height: 1).padding(.leading, 72)
-                listRow(symbol: "lock", title: T("progress.badges.nextTitle", nextTitle),
-                        sub: T("progress.of", next.have, next.need))
+            Rectangle().fill(Kitchen.line).frame(height: 1).padding(.leading, 72)
+            // Lauf 21 (AC10): Die Zeile „Nächstes Abzeichen“ klappt alle Abzeichen auf (Pfeil rechts); ohne nächstes
+            // Abzeichen steht dort „Alle Abzeichen (7 von 7)“. Vorher eine eigene Zeile darunter, die halb unter der Leiste lag.
+            Button {
+                Haptics.tap()
+                withAnimation(.easeInOut(duration: 0.25)) { showBadges.toggle() }
+            } label: {
+                listRow(symbol: "lock",
+                        title: nextTitle.map { T("progress.badges.nextTitle", $0) } ?? allText,
+                        sub: next.map { T("progress.of", $0.have, $0.need) },
+                        chevron: showBadges ? "chevron.up" : "chevron.down")
             }
+            .buttonStyle(.plain)
+            .accessibilityHint(allText)
+            .accessibilityAddTraits(showBadges ? .isSelected : [])
         }
         .kitchenCard()
     }
 
-    private func listRow(symbol: String, title: String, sub: String) -> some View {
+    /// Lauf 21 (AC10): Innenabstand 8 statt 12 pt (Zeile 60 statt 68 pt, `ProgressLayout.listRowHeight`).
+    private func listRow(symbol: String, title: String, sub: String?, chevron: String? = nil) -> some View {
         HStack(spacing: 14) {
             Image(systemName: symbol)
                 .font(.system(size: 20, weight: .regular))
                 .foregroundStyle(symbol == ProgressLayout.streakSymbol ? Kitchen.saved : Kitchen.ink)
-                .frame(width: 44, height: 44)
+                .frame(width: ProgressLayout.listIcon, height: ProgressLayout.listIcon)
                 .background(Kitchen.pictureGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
@@ -273,47 +270,28 @@ struct ProgressScreen: View {
                     .font(.headline)
                     .foregroundStyle(Kitchen.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(sub)
-                    .font(.subheadline)
-                    .foregroundStyle(Kitchen.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let sub {
+                    Text(sub)
+                        .font(.subheadline)
+                        .foregroundStyle(Kitchen.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
+            if let chevron {
+                Image(systemName: chevron)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Kitchen.secondary)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.vertical, ProgressLayout.listRowPadding)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// „Alle Abzeichen (2 von 7)“ mit Pfeil; klappt die Medaillen-Reihe auf.
-    private var badgeToggle: some View {
-        Button {
-            Haptics.tap()
-            withAnimation(.easeInOut(duration: 0.25)) { showBadges.toggle() }
-        } label: {
-            HStack {
-                Text(T("progress.badges.all", badges.unlocked.count, badges.all.count))
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(Kitchen.ink)
-                Spacer(minLength: 8)
-                Image(systemName: showBadges ? "chevron.up" : "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Kitchen.secondary)
-            }
-            .padding(.horizontal, 4)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(showBadges ? .isSelected : [])
-    }
-
-    /// „Diese Woche 2 von 3 Reste-Gerichten · 2 Tage in Folge“ (laufende Serie, nicht die beste).
-    private var weekLine: String {
-        let week = T("progress.week.line", Achievements.cookedThisWeek(recipes), Achievements.weeklyGoal)
-        let streak = Streaks.compute(dates: cooked.compactMap(\.cookedAt)).current
-        return streak >= 2 ? week + " · " + T("progress.streak.line", streak) : week
-    }
+    // Lauf 21 (Aufräumen): `weekLine` (Satz der alten Wochenkarte) und `badgeToggle` (eigene Zeile) entfallen.
 
     // MARK: Abzeichen
 
@@ -446,35 +424,55 @@ enum ProgressLayout {
     /// Lauf 20 „Zeitleiste“ (E-4): Ring 104 pt, Strich 10 pt.
     static let ring: CGFloat = 104
     static let ringWidth: CGFloat = 10
-    /// Lauf 20 (Bau-Hinweis 5): Kalenderkreise mindestens 44 pt (Tippfläche), 7 Spalten. Auf dem kleinsten iPhone
-    /// (375 pt): 375 − 2 × 20 Rand = 335 ≥ 7 × 44 + 6 × 2 + 2 × 6 Innenrand = 332.
-    static let calendarCircle: CGFloat = 44
+    /// Lauf 20 (Bau-Hinweis 5): Kalenderkreise mindestens 44 pt (Tippfläche), 7 Spalten.
+    /// Lauf 21 (AC10): 40 pt und 2 pt zwischen den Reihen (vorher 44 und 6): Die Tage sind nicht antippbar (nur
+    /// VoiceOver liest sie), eine Tippfläche braucht es nicht; so steht die Liste darunter in Ruhelage ganz über der
+    /// Menüleiste. Auf dem kleinsten iPhone (375 pt): 375 − 2 × 20 Rand = 335 ≥ 7 × 40 + 6 × 2 + 2 × 6 Innenrand = 304.
+    static let calendarCircle: CGFloat = 40
     static let calendarSpacing: CGFloat = 2
-    static let calendarRowSpacing: CGFloat = 6
+    static let calendarRowSpacing: CGFloat = 2
     static let calendarInset: CGFloat = 6
+    /// Lauf 21 (AC9): kleine grüne Zahl oben rechts am Datum (mindestens 16 pt), 4 pt nach außen versetzt.
+    static let calendarBadge: CGFloat = 16
+    static let calendarBadgeOffset: CGFloat = 4
     static var calendarColumns: [GridItem] {
         Array(repeating: GridItem(.flexible(minimum: calendarCircle), spacing: calendarSpacing), count: 7)
     }
     /// Breite, die der Kalender mindestens braucht (Test gegen 375 pt).
     static var calendarMinWidth: CGFloat { 7 * calendarCircle + 6 * calendarSpacing + 2 * calendarInset }
     static let spacing: CGFloat = 12
-    static let sectionGap: CGFloat = 4
     static let numberSize: CGFloat = 64
-    static let glass: (width: CGFloat, height: CGFloat) = (116, 140)
-    /// Lauf 18 (V9): Nachgemessen im Bild „5-fortschritt“ (Lauf 17, ≈ 1 px je pt): Karte „Diese Woche“ 602–790, Leiste ab
-    /// 814, Verlauf 28 pt darüber (ab 786): Die Karte endete im Verlauf, „Insgesamt 4 gerettet“ schien bei ≈ 805 durch.
-    /// Jetzt: Serien-Beschriftung einzeilig („Tage in Folge“, 18 pt gespart) → Karte endet bei 772; Kleingedrucktes
-    /// 12 + 32 pt darunter ab 816, also ganz unter Verlauf und Leiste. Getestet.
-    static let smallPrintGap: CGFloat = 32
-    static let measuredWeekBottom: CGFloat = 790
-    static let measuredBarTop: CGFloat = 814
-    static let streakLineSaved: CGFloat = 18
-    static var weekBottom: CGFloat { measuredWeekBottom - streakLineSaved }
-    static var smallPrintTop: CGFloat { weekBottom + spacing + smallPrintGap }
-    /// Ersparnis gegenüber Lauf 16 (Abstände vor der Woche: vier Lücken, zwei Abschnitte; Gerettet-Block).
-    static var savedHeight: CGFloat {
-        4 * (14 - spacing) + 2 * (8 - sectionGap) + (162 - glass.height)
+    /// Lauf 21 (AC10): Zeilen der Liste (Serie, nächstes Abzeichen): Symbol 44, Innenabstand 8 oben und unten.
+    static let listIcon: CGFloat = 44
+    static let listRowPadding: CGFloat = 8
+    static var listRowHeight: CGFloat { listIcon + 2 * listRowPadding }
+
+    /// Lauf 21 (AC10): Nachgemessen im Bild „5-fortschritt“ (Lauf 20, 414 × 900 px für 414 × 896 pt, ≈ 1 px je pt):
+    /// Ring-Karte endet bei 349, Kalender 366–665 (5 Reihen), Legende bis 700, Liste ab 714 mit Zeilen von 69 pt,
+    /// Menüleiste ab 815, Verlauf 28 pt darüber (ab 787): Die zweite Zeile „Nächstes Abzeichen: Wochen-“ lag halb im
+    /// Verlauf, die Zeile „Alle Abzeichen“ darunter unter der Leiste. Jetzt: ohne Legende und ohne die Abstände
+    /// `sectionGap` (zweimal 4), Kalender 40 statt 44 pt, Listenzeilen 60 statt 69 pt, „Alle Abzeichen“ in der Liste.
+    /// Die Liste endet bei 750 (Monat mit 5 Reihen, wie im Bild) bzw. 792 (6 Reihen, noch über der Leiste); das
+    /// Kleingedruckte beginnt ganz unter der Leiste. Getestet (`testLauf21DesignProgressEndsAboveBar`).
+    static let measuredRingBottom: CGFloat = 349
+    static let measuredBarTop: CGFloat = 815
+    /// Kalender-Karte: Innenrand oben und unten 14, Zeile der Wochentage 18 pt.
+    static let calendarPadding: CGFloat = 14
+    static let weekdayRow: CGFloat = 18
+    static let smallPrintGap: CGFloat = 60
+
+    /// Höhe der Kalender-Karte: Innenrand, Wochentage, je Reihe ein Kreis und ein Abstand davor.
+    static func calendarHeight(rows: Int) -> CGFloat {
+        let count: CGFloat = CGFloat(rows)
+        return 2 * calendarPadding + weekdayRow + count * (calendarCircle + calendarRowSpacing)
     }
+
+    /// Unterkante der Liste (zwei Zeilen und eine Trennlinie) bei einem Monat mit `rows` Reihen.
+    static func listBottom(rows: Int) -> CGFloat {
+        measuredRingBottom + spacing + calendarHeight(rows: rows) + spacing + 2 * listRowHeight + 1
+    }
+
+    static var smallPrintTop: CGFloat { listBottom(rows: 5) + spacing + smallPrintGap }
 }
 
 /// Lauf 12 (M1): Maße der Abzeichen-Reihe auf „Gerettet“ (getestet). 3½ Medaillen auf 393–402 pt Breite:
@@ -680,17 +678,22 @@ struct ProfileScreen: View {
 }
 
 /// Lauf 7 (E9): Drei Schritte auf der Seite nach dem Fragebogen, je mit warmer Zeichnung aus dem Katalog (getestet).
+/// Lauf 21 (AC7): Symbole passend zum Text statt Tomate und Spinat: Kamera (Foto), Zeitleiste (einsortieren), Pfanne
+/// (Rezepte, dasselbe Zeichen wie „Daraus etwas kochen“). AC1: Der zweite Schritt nennt dieselben vier Gruppen wie die
+/// Zeitleiste (`TimelineDays.groupTitles`), nicht mehr „drei Fächer: Heute · Morgen und übermorgen · Hat Zeit“.
 enum PlanSteps {
     struct Step {
-        let picture: String
+        let symbol: String
         let text: String
     }
 
+    static let symbols: [String] = ["camera", "calendar.day.timeline.left", HomeHeadline.cookSymbol]
+
     static var all: [Step] {
         [
-            Step(picture: "warm_tomato", text: T("plan.how.1")),
-            Step(picture: "warm_greens", text: T("plan.how.2")),
-            Step(picture: "dish_pan", text: T("plan.how.3"))
+            Step(symbol: symbols[0], text: T("plan.how.1")),
+            Step(symbol: symbols[1], text: T("plan.how.timeline", TimelineDays.groupTitles.joined(separator: " · "))),
+            Step(symbol: symbols[2], text: T("plan.how.3"))
         ]
     }
 }
@@ -770,10 +773,9 @@ struct PlanHowCard: View {
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(PlanSteps.all.enumerated()), id: \.offset) { _, step in
                 HStack(spacing: 12) {
-                    Image(step.picture)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(6)
+                    Image(systemName: step.symbol)
+                        .font(.system(size: 21, weight: .regular))
+                        .foregroundStyle(Kitchen.ink)
                         .frame(width: 48, height: 48)
                         .background(Kitchen.pictureGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .accessibilityHidden(true)

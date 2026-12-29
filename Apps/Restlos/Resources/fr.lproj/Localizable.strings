@@ -170,7 +170,7 @@
 "pantry.dates.body" = "« À consommer de préférence avant » (yaourt, pâtes, conserves) : jusque-là le fabricant garantit la qualité, souvent c'est encore bon après. « À consommer jusqu'au » (viande hachée, poisson frais, volaille) est une limite : ne plus manger après. Les jours dans Restlos sont des estimations d'après la photo, la date sur l'emballage fait foi.";
 "pantry.meatWarn.long" = "Viande, poisson et œufs crus : la date sur l'emballage fait foi. Après la date limite, ne plus manger, même si ça a l'air bon.";
 "pantry.edit" = "Modifier";
-"pantry.edit.date" = "À consommer avant";
+"pantry.edit.date" = "À consommer avant (estimé)";
 "pantry.edit.date.hint" = "Ouvre le calendrier pour changer la date.";
 "pantry.edit.note" = "Restlos a estimé la date d'après la photo. Tu peux saisir celle de l'emballage.";
 "common.done" = "Terminé";
@@ -413,3 +413,6 @@
 "progress.calendar.today" = "aujourd’hui";
 "progress.badges.nextTitle" = "Prochain badge : %@";
 "progress.badges.all" = "Tous les badges (%1$d sur %2$d)";
+"timeline.inTwo" = "Dans 2 jours";
+"plan.how.timeline" = "Tout va sur une frise : %@.";
+"amount.pieces" = "%d pièce(s)";

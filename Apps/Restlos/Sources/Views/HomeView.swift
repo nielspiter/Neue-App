@@ -95,63 +95,8 @@ enum HomeFree {
     static let showsOnStart: Bool = false
 }
 
-/// Lauf 18 (V1): Ränder des Starts nachgemessen statt geschätzt. Bild „3-start“ aus Lauf 17 (414 × 900 px für
-/// 414 × 896 pt, also ≈ 1 px je pt): Dock-Linie bei y = 743 (Knopf ab 759, Linie 16 pt darüber), Unterkante der Kapsel
-/// „Hat Zeit“ 693, Karte „Gemerkt“ ab 712 (84 pt hoch, endete bei ≈ 796: halb unter dem Dock). Der Knopf steht per
-/// `safeAreaInset`, der Inhalt endet beim Scrollen von selbst darüber; in Ruhelage muss das letzte sichtbare Element
-/// vollständig über der Linie enden und das nächste ganz darunter beginnen. Gespart: Untertitel eine statt zwei Zeilen
-/// (22 pt, `home.sub.cook` kurz, getestet), Abstände 18 → 14 (Kopf → Kühlschrank 4 pt, zwei Fächer-Lücken 8 pt), Karte
-/// „Gemerkt“ als Zeile 56 statt 84 pt. Ergebnis: Kapsel 659, Zeile 673–729 (14 pt über der Linie), „Etwas hinzufügen“
-/// ab 753 (ganz unter dem Dock). Getestet (`testLauf18DesignStartEndsWithWholeElement`).
-enum HomeLayout {
-    static let spacing: CGFloat = 14
-    /// Abstand der Fächer im Kühlschrank (`FridgeView.shelfSpacing`).
-    static let shelfSpacing: CGFloat = 14
-    static let savedThumbnail: CGFloat = 40
-    static let savedRowPadding: CGFloat = 8
-    static var savedRowHeight: CGFloat { savedThumbnail + 2 * savedRowPadding }
-    static let footerGap: CGFloat = 10
-    /// Messwerte aus dem Bild von Lauf 17 (pt).
-    static let measuredDockLine: CGFloat = 743
-    static let measuredLaterBottom: CGFloat = 693
-    static let measuredSpacing: CGFloat = 18
-    static let subtitleLineSaved: CGFloat = 22
-    /// Unterkante „Hat Zeit“ nach Lauf 18.
-    static var laterBottom: CGFloat {
-        measuredLaterBottom - subtitleLineSaved - (measuredSpacing - spacing) - 2 * (measuredSpacing - shelfSpacing)
-    }
-    static var savedRowBottom: CGFloat { laterBottom + spacing + savedRowHeight }
-    static var footerTop: CGFloat { savedRowBottom + spacing + footerGap }
-
-    /// Leerer Start („3c-start-leer“, Lauf 17): Dock-Linie 721 (Knopf ab 737), letzte Reihe „Schnell eintragen“ endet
-    /// bei 703. Lauf 18: Abstände −4 −4, Vorschau-Kacheln höchstens +17 („Reis vom Vortag“ zwei Zeilen; die Eier-Kachel
-    /// wird mit einzeiligen Tagen 10 pt flacher, hier nicht abgezogen), Untertitel „Schnell eintragen“ eine Zeile −18.
-    /// „Etwas hinzufügen“ steht mit `emptyFooterGap` ganz unter dem Dock.
-    /// Lauf 19 (X15): 16 statt 44 pt. Der Gratis-Zähler unter dem Foto-Knopf ist weg (22 pt, gemessen in „3c-start-leer“
-    /// von Lauf 18: Knopf 737–788, Zähler 795–807; im gefüllten Start beginnt der Knopf bei 759), die Dock-Linie rückt von
-    /// 721 auf 743. „Etwas hinzufügen“ steht jetzt ganz über der Linie statt darunter (`emptyFooterBottomMax`).
-    static let emptyFooterGap: CGFloat = 16
-    static let measuredEmptyDockLine: CGFloat = 721
-    /// Lauf 19 (X15): Messwerte aus „3c-start-leer“ von Lauf 18 (414 × 900 px ≈ pt): letzte Reihe „Schnell eintragen“
-    /// endet bei 677, Zählerzeile 22 pt; „Etwas hinzufügen“ ist eine Zeile (≈ 20 pt).
-    static let measuredL18EmptyQuickBottom: CGFloat = 677
-    static let freeLineSaved: CGFloat = 22
-    static let footerLine: CGFloat = 20
-    static var emptyDockLine: CGFloat { measuredEmptyDockLine + freeLineSaved }
-    /// Ungünstigster Fall: Vorschau so hoch wie in Lauf 18 (einzeilige Namen sparen eher noch etwas).
-    static var emptyFooterBottomMax: CGFloat { measuredL18EmptyQuickBottom + spacing + emptyFooterGap + footerLine }
-    static let measuredEmptyQuickBottom: CGFloat = 703
-    static let previewGrowthMax: CGFloat = 17
-    static let quickSubLineSaved: CGFloat = 18
-    /// Unterkante „Schnell eintragen“ im ungünstigsten Fall (größtes Wachstum) und im günstigsten (kein Wachstum, Eier flacher).
-    static var emptyQuickBottomMax: CGFloat {
-        measuredEmptyQuickBottom - 2 * (measuredSpacing - spacing) + previewGrowthMax - quickSubLineSaved
-    }
-    static var emptyQuickBottomMin: CGFloat {
-        measuredEmptyQuickBottom - 2 * (measuredSpacing - spacing) - 10 - quickSubLineSaved
-    }
-    static var emptyFooterTopMin: CGFloat { emptyQuickBottomMin + spacing + emptyFooterGap }
-}
+/// Lauf 21 (Aufräumen): `HomeLayout` (Nachrechnung des alten Kühlschranks mit Fächern und der Zeile „Gemerkt“, Lauf 18/19)
+/// ist weg; der Start hat seit Lauf 20 weder Fächer noch Knopf unten. Die drei Abstände stehen direkt in `HomeView`.
 
 /// Lauf 15 (P11): Leerer Start mit eigener Vorschau statt derselben Zeichnung und Karte wie auf der Plan-Seite: zwei
 /// Fächer im Kleinen („Heute“ mit zwei roten Karten, „Hat Zeit“ mit zwei Kapseln), oben rechts klar „Beispiel“, darunter
@@ -162,46 +107,46 @@ enum HomeLayout {
 /// Lauf 18 (V5): Namen wie im Beispiel-Kühlschrank („Reis vom Vortag“, nicht „Reis“) und in derselben Reihenfolge wie
 /// dort (Reis vom Vortag, Spinat); die Tage („noch ca. 13 Tage“) in einer Zeile, eher etwas kleiner als umbrochen;
 /// Kacheln einer Reihe gleich hoch. Getestet gegen `DemoData` (`testLauf18DesignOneSourceForAllScenes`).
+/// Lauf 21 (AC1, AC5): Die Vorschau ist eine kleine Zeitleiste mit denselben Bausteinen wie der Start (`TimelineRow`,
+/// `TimelineDayLabel`, `TimelineItemRow`): „Heute · geschätzt“ und „Später · ca. 11.1.“ statt „Heute“/„Hat Zeit“, Namen
+/// zweizeilig statt verkleinert. Weggelassen: Joghurt (die Vorschau bleibt so hoch wie in Lauf 20), eigene Kacheln,
+/// Spalten-Umschaltung und Schriftverkleinerung.
 struct EmptyStartPreview: View {
+    struct Sample {
+        let art: FoodArt
+        let name: String
+        let days: Int
+    }
+
     static let todaySamples: [FoodArt] = [.rice, .greens]
-    static let laterSamples: [FoodArt] = [.yogurt, .egg]
-    /// Joghurt 6 Tage; Eier wie im Beispiel-Vorrat (`DemoData`, 13).
-    static let laterDays: [Int] = [6, DemoData.analysis().flatMap { DemoData.daysLeft("Eier", in: $0) } ?? 13]
-    /// Lauf 16 (F6): Name je Kachel bis zwei Zeilen (vorher eine, abgeschnitten).
-    /// Lauf 19 (X14): zwei Zeilen nur noch, wenn die Kacheln untereinander stehen (`oneColumn`); nebeneinander eine Zeile,
-    /// eher etwas kleiner („Reis vom / Vortag“ brach um, die Kachel wirkte wie ein echter Vorrat).
-    static let textLines: Int = 2
-    static let rowTextLines: Int = 1
-    static let nameMinScale: CGFloat = 0.7
-    /// Lauf 18 (V5): Hinweis („geschätzt“, „noch ca. 13 Tage“) in einer Zeile; vorher brach „noch ca. 13 / Tage“ um.
-    static let noteLines: Int = 1
-    static let noteMinScale: CGFloat = 0.75
+    static let laterSamples: [FoodArt] = [.egg]
+    /// Eier wie im Beispiel-Vorrat (`DemoData`, 13).
+    static let laterDays: [Int] = [DemoData.analysis().flatMap { DemoData.daysLeft("Eier", in: $0) } ?? 13]
     /// Lauf 19 (X14): gestrichelter Rand statt weißer Karte mit Schatten: klar ein Beispiel, kein echter Vorrat.
     static let dash: [CGFloat] = [6, 5]
 
-    /// Lauf 16 (F6): Bei sehr großer Schrift eine Kachel je Reihe statt zwei nebeneinander. Lauf 19 (X14): schon ab der
-    /// ersten Stufe über der Standardgröße, weil die Namen nebeneinander nur eine Zeile haben.
-    static func oneColumn(_ size: DynamicTypeSize) -> Bool { size > .large }
-
-    static func nameLines(_ size: DynamicTypeSize) -> Int { oneColumn(size) ? textLines : rowTextLines }
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    private var row: AnyLayout {
-        Self.oneColumn(dynamicTypeSize) ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-    }
-
-    /// Namen der Beispiele in der Sprache des iPhones, in der Reihenfolge heute, heute, später, später.
+    /// Namen der Beispiele in der Sprache des iPhones (`home.preview.items`): die ersten für heute, der letzte für später.
     static var names: [String] {
         T("home.preview.items").split(separator: "|").map { String($0) }
     }
 
-    static func name(_ index: Int) -> String {
+    /// Lauf 21: Beispiele mit Tagen, in derselben Reihenfolge wie im Beispiel-Vorrat (Reis vom Vortag, Spinat, Eier).
+    static var samples: [Sample] {
         let all: [String] = names
-        return index < all.count ? all[index] : ""
+        var out: [Sample] = []
+        for (index, art) in todaySamples.enumerated() where index < all.count {
+            out.append(Sample(art: art, name: all[index], days: 0))
+        }
+        for (index, art) in laterSamples.enumerated() {
+            let position: Int = all.count - laterSamples.count + index
+            guard position >= todaySamples.count, position < all.count, index < laterDays.count else { continue }
+            out.append(Sample(art: art, name: all[position], days: laterDays[index]))
+        }
+        return out
     }
 
     var body: some View {
+        let days: [TimelineDay<Sample>] = TimelineDays.days(Self.samples, name: { $0.name }, daysLeft: { $0.days })
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T("home.preview.title"))
@@ -216,23 +161,23 @@ struct EmptyStartPreview: View {
                     .frame(minHeight: 22)
                     .background(Kitchen.neutralFill, in: Capsule())
             }
-            shelfTitle(T("fridge.shelf.today"), isToday: true)
-            // Lauf 18 (V6): wie die Heute-Karte im Kühlschrank „bis heute · geschätzt“ (nicht „geschätzt“ allein).
-            row {
-                ForEach(0..<Self.todaySamples.count, id: \.self) { index in
-                    tile(Self.todaySamples[index], name: Self.name(index), note: T("fridge.today.estimatedDay"), isToday: true)
+            // Lauf 21 (AC1): dieselbe Zeitleiste wie auf dem Start, nur zwei Tage.
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
+                    TimelineRow(kind: day.kind, isFirst: index == 0, isLast: index == days.count - 1) {
+                        TimelineDayLabel(title: day.title, sub: day.sub, kind: day.kind)
+                    } content: {
+                        TimelineCard {
+                            ForEach(Array(day.items.enumerated()), id: \.offset) { position, sample in
+                                if position > 0 { TimelineSeparator() }
+                                TimelineItemRow(name: sample.name, note: day.kind == .later ? FridgeNote.days(sample.days) : nil) {
+                                    picture(sample.art)
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            shelfTitle(T("fridge.shelf.later"), isToday: false)
-                .padding(.top, 2)
-            row {
-                ForEach(0..<Self.laterSamples.count, id: \.self) { index in
-                    tile(Self.laterSamples[index], name: Self.name(index + Self.todaySamples.count),
-                         note: T("days.n", Self.laterDays[index]), isToday: false)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -244,51 +189,16 @@ struct EmptyStartPreview: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func shelfTitle(_ title: String, isToday: Bool) -> some View {
-        HStack(spacing: 6) {
-            if isToday {
-                Circle().fill(Kitchen.today).frame(width: 7, height: 7)
-            }
-            Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(isToday ? Kitchen.today : Kitchen.secondary)
-        }
-    }
-
-    private func tile(_ art: FoodArt, name: String, note: String, isToday: Bool) -> some View {
-        HStack(spacing: 8) {
-            Image(art.warmAssetName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 30, height: 30)
-                .frame(width: 40, height: 40)
-                .background(isToday ? Kitchen.todayGround : Kitchen.pictureGround,
-                            in: RoundedRectangle(cornerRadius: isToday ? 12 : 20, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                // Lauf 16 (F6): bis zwei Zeilen statt „À finir aujou…“ (fr, pl, nl bei großer Schrift).
-                // Lauf 19 (X14): nebeneinander eine Zeile (eher kleiner), untereinander bis zwei.
-                Text(name)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Kitchen.ink)
-                    .lineLimit(Self.nameLines(dynamicTypeSize))
-                    .minimumScaleFactor(Self.nameMinScale)
-                    .fixedSize(horizontal: false, vertical: true)
-                // Lauf 17 (S9): wie im Kühlschrank grau („geschätzt“, „noch ca. 6 Tage“); Rot trägt die Marke „● Heute“.
-                // Lauf 18 (V5): eine Zeile („noch ca. 13 Tage“), eher kleiner als umbrochen.
-                Text(note)
-                    .font(.caption)
-                    .foregroundStyle(Kitchen.secondary)
-                    .lineLimit(Self.noteLines)
-                    .minimumScaleFactor(Self.noteMinScale)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(6)
-        // Lauf 18 (V5): Kacheln einer Reihe gleich hoch (die Reihe misst sich an der höchsten, `fixedSize` oben).
-        // Lauf 19 (X14): Kacheln weiß auf dem Creme-Grund (die gestrichelte Hülle hat keine eigene Fläche mehr).
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: isToday ? 14 : 26, style: .continuous))
+    /// Warmes Bild aus dem Katalog im Bildfeld der Zeitleiste (36 pt, Radius 11), in jeder Sprache dasselbe.
+    private func picture(_ art: FoodArt) -> some View {
+        Image(art.warmAssetName)
+            .resizable()
+            .scaledToFit()
+            .frame(width: TimelineLayout.pictureArt, height: TimelineLayout.pictureArt)
+            .frame(width: TimelineLayout.picture, height: TimelineLayout.picture)
+            .background(Kitchen.pictureGround,
+                        in: RoundedRectangle(cornerRadius: TimelineLayout.pictureRadius, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
@@ -410,8 +320,8 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                // Lauf 18 (V1): 14 pt (`HomeLayout.spacing`).
-                VStack(alignment: .leading, spacing: HomeLayout.spacing) {
+                // Lauf 18 (V1): 14 pt. Lauf 21: Zahl direkt hier (`HomeLayout` entfällt).
+                VStack(alignment: .leading, spacing: 14) {
                     header
                     if items.isEmpty {
                         // Lauf 15 (P11): eigenständiger leerer Start. Vorher dieselbe Kühlschrank-Zeichnung und dieselbe
@@ -421,7 +331,7 @@ struct HomeView: View {
                         // Lauf 17 (S11): die Fläche darunter für „Schnell eintragen“ statt Leere.
                         EmptyQuickAdd(onAdd: quickAdd)
                         // Lauf 18 (V1): „Etwas hinzufügen“ in Ruhelage ganz unter dem Dock (nicht halb an der Linie).
-                        footer.padding(.top, HomeLayout.emptyFooterGap)
+                        footer.padding(.top, 16)
                     } else {
                         // Lauf 20 (Bau-Hinweise 1–4): Zeitleiste statt drei Fächer; Tippen öffnet das Menü mit
                         // Heute/Morgen/+2 Tage/Später, verbraucht, bearbeiten, weggeworfen.
@@ -433,7 +343,7 @@ struct HomeView: View {
                                        onEdit: { editing = $0 })
                             .padding(.top, 8)
                         TimelineFootnote(text: T("timeline.hint"), info: HomeInfo.text)
-                        footer.padding(.top, HomeLayout.footerGap)
+                        footer.padding(.top, 10)
                     }
                 }
                 .padding(.horizontal, Kitchen.edge)
@@ -490,7 +400,6 @@ struct HomeView: View {
                         .font(Kitchen.titleLarge)
                         .foregroundStyle(Kitchen.ink)
                         .lineLimit(2)
-                        .minimumScaleFactor(0.85)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -595,12 +504,6 @@ struct HomeView: View {
             try? context.save()
         }
         Haptics.success()
-        Task { await PantryReminder.refresh(context: context) }
-    }
-
-    private func extend(_ item: PantryItem) {
-        item.useBy = Calendar.current.date(byAdding: .day, value: 2, to: max(item.useBy, .now)) ?? item.useBy
-        try? context.save()
         Task { await PantryReminder.refresh(context: context) }
     }
 }

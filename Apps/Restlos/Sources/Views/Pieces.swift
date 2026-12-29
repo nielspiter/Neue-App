@@ -429,40 +429,9 @@ enum RescueGoal {
         return (perRow, rows)
     }
 
-    /// Lauf 7 (E13): Höhe eines Wochenbalkens. Leer ein flacher Strich (4), sonst im Verhältnis zu einer Skala von
-    /// mindestens 3 (eine Sache ist ein Drittel, nicht der ganze Balken), mindestens 10 pt.
-    /// Lauf 8 (G15): Durchmesser des Punkts für einen leeren Tag (statt eines 4-pt-Strichs).
-    static let emptyDot: CGFloat = 6
-    /// Lauf 10 (K13): Kreis je Tag in der Wochenreihe (statt Balken) und Höhe der ganzen Reihe mit Buchstabe.
-    static let dayDot: CGFloat = 30
-    static let dayRowHeight: CGFloat = dayDot + 4 + 18
-
-    static func barHeight(count: Int, top: Int, full: CGFloat) -> CGFloat {
-        guard count > 0 else { return 4 }
-        let scale: CGFloat = CGFloat(max(top, 3))
-        return max(10, full * CGFloat(count) / scale)
-    }
-
-    /// Für VoiceOver: „M 0, D 1, M 1 …“.
-    static func weekSpoken(_ counts: [Int], letters: [String]) -> String {
-        var parts: [String] = []
-        for index in 0..<min(counts.count, letters.count) {
-            parts.append(letters[index] + " " + String(counts[index]))
-        }
-        return parts.joined(separator: ", ")
-    }
-
-    /// Gerettetes je Tag der laufenden Woche, beginnend mit dem ersten Wochentag des Kalenders.
-    static func weekCounts(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [Int] {
-        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return Array(repeating: 0, count: 7) }
-        var counts: [Int] = Array(repeating: 0, count: 7)
-        for item in items {
-            guard let used = item.usedAt, week.contains(used) else { continue }
-            let day = calendar.dateComponents([.day], from: week.start, to: calendar.startOfDay(for: used)).day ?? 0
-            if (0..<7).contains(day) { counts[day] += 1 }
-        }
-        return counts
-    }
+    // Lauf 21 (Aufräumen): Die Wochenfunktionen der alten Wochenreihe (`barHeight`, `emptyDot`, `dayDot`,
+    // `dayRowHeight`, `weekSpoken`, `weekCounts`, `todayIndex`) entfallen; seit Lauf 20 zeigt der Monatskalender die Tage
+    // (`monthCounts`, `monthLeadingBlanks`).
 
     /// Kurze Namen der Wochentage in derselben Reihenfolge. Lauf 18 (V9): zwei Buchstaben („Mo Di Mi Do Fr Sa So“)
     /// statt einem („M D M D …“ war doppeldeutig); reichen zwei in einer Sprache nicht zum Unterscheiden (pt „qua“/„qui“),
@@ -504,13 +473,6 @@ enum RescueGoal {
         guard let start = calendar.dateInterval(of: .month, for: now)?.start else { return 0 }
         let weekday: Int = calendar.component(.weekday, from: start)
         return (weekday - calendar.firstWeekday + 7) % 7
-    }
-
-    /// Stelle des heutigen Tages in `weekCounts`.
-    static func todayIndex(now: Date = .now, calendar: Calendar = .current) -> Int {
-        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
-        let day = calendar.dateComponents([.day], from: week.start, to: calendar.startOfDay(for: now)).day ?? 0
-        return min(max(day, 0), 6)
     }
 }
 
@@ -590,7 +552,8 @@ struct RescueGlass: View {
     /// Bis zu vier Bildchen, unten zwei, darüber zwei, nur so weit die Füllung reicht.
     private func pictures(_ shown: [String], width: CGFloat, level: CGFloat) -> some View {
         let size = width * 0.44
-        let rows: [[String]] = FridgeShelf.rows(shown, columns: 2)
+        // Lauf 21: zu zweit je Reihe (vorher über `FridgeShelf.rows`, das mit dem alten Kühlschrank entfällt).
+        let rows: [[String]] = stride(from: 0, to: shown.count, by: 2).map { Array(shown[$0..<min($0 + 2, shown.count)]) }
         return VStack(spacing: -size * 0.2) {
             ForEach(Array(rows.reversed().enumerated()), id: \.offset) { _, row in
                 HStack(spacing: -size * 0.1) {

@@ -170,7 +170,7 @@
 "pantry.dates.body" = "\"Best before\" (yogurt, pasta, cans) means the maker guarantees quality until then; it's often fine afterwards. \"Use by\" (minced meat, fresh fish, poultry) is a limit: don't eat it after that date. The days in Restlos are estimates from the photo; the date on the pack is what counts.";
 "pantry.meatWarn.long" = "Meat, fish and raw eggs: the date on the pack counts. Don't eat them after the use-by date, even if they still look fine.";
 "pantry.edit" = "Edit";
-"pantry.edit.date" = "Use by";
+"pantry.edit.date" = "Use by (estimated)";
 "pantry.edit.date.hint" = "Opens the calendar to change the date.";
 "pantry.edit.note" = "Restlos estimated the date from the photo. Feel free to enter the date from the pack.";
 "common.done" = "Done";
@@ -413,3 +413,6 @@
 "progress.calendar.today" = "today";
 "progress.badges.nextTitle" = "Next badge: %@";
 "progress.badges.all" = "All badges (%1$d of %2$d)";
+"timeline.inTwo" = "In 2 days";
+"plan.how.timeline" = "Everything goes on a timeline: %@.";
+"amount.pieces" = "%d pcs";

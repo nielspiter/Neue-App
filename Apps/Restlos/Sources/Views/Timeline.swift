@@ -9,6 +9,9 @@ import PhotoCore
 // über der Karte; 2 Schätzung in jeder Tageszeile; 3 Rezept nur bei ≥ 2 Sachen des Tages, Text aus den Daten;
 // 4 Tippen öffnet ein Menü (Heute/Morgen/+2 Tage/Später), gleiche Aktionen für VoiceOver, kein Ziehen;
 // 5 eigenes „Gerettet“-Zeichen, Monatskalender als LazyVGrid (`ProgressScreen`). Getestet (`testLauf20Zeitleiste…`).
+// Lauf 21 (Feinschliff, vereinfachen statt hinzufügen): ein Schema überall (Heute · Morgen · In 2 Tagen · Später,
+// `TimelineDays.groupTitles`), Tagname immer relativ, darunter „ca. 30.12.“; eine Zeile für alle Lebensmittel-Listen
+// (`TimelineItemRow`: Start, Ergebnis, Beispiel, Einkauf); keine schrumpfenden Namen. Getestet (`testLauf21Design…`).
 
 /// Art eines Tages: bestimmt Farbe von Punkt und Tagname und die Fläche des Rezept-Streifens.
 enum TimelineKind: Equatable {
@@ -36,13 +39,14 @@ struct TimelineDay<Item>: Identifiable {
     /// „today“, „tomorrow“, „inTwo“, „later“.
     let id: String
     let kind: TimelineKind
-    /// „Heute“, „Morgen“, „ca. Do 31.“, „Später“.
+    /// Lauf 21 (AC2): immer relativ: „Heute“, „Morgen“, „In 2 Tagen“, „Später“.
     let title: String
-    /// Schätz-Hinweis unter dem Tag: „geschätzt“, „ca. Mi 30.“, „in 2 Tagen“, „ca. 11. Jan.“.
+    /// Schätz-Hinweis unter dem Tag: „geschätzt“, „ca. 30.12.“, „ca. 31.12.“, „ca. 11.1.“ (Lauf 21: Datum ohne Wochentag,
+    /// „ca. Mi. 30.“ las sich, als sei der Wochentag unsicher).
     let sub: String
     let items: [Item]
 
-    /// Für VoiceOver: „Morgen, ca. Mi 30.“.
+    /// Für VoiceOver: „Morgen, ca. 30.12.“.
     var spoken: String { title + ", " + sub }
 }
 
@@ -56,19 +60,38 @@ enum TimelineDays {
         min(max(daysLeft, 0), 3)
     }
 
-    /// „Mi 30.“ (Wochentag kurz und Tag, in der Sprache des iPhones).
-    static func dayLabel(_ date: Date) -> String {
-        date.formatted(.dateTime.weekday(.abbreviated).day())
-    }
-
-    /// „11. Jan.“.
+    /// Lauf 21 (AC2): „30.12.“ (Tag und Monat als Zahl, in der Schreibweise des iPhones, ohne Wochentag). Vorher
+    /// „Mi 30.“ unter „Morgen“ und „11. Jan.“ unter „Später“: zwei Schreibweisen.
     static func dateLabel(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.abbreviated))
+        date.formatted(.dateTime.day().month(.defaultDigits))
     }
 
-    /// „ca. Mi 30.“: ein Datum steht nie ohne Schätz-Hinweis da (Bau-Hinweis 2).
+    /// „ca. 30.12.“: ein Datum steht nie ohne Schätz-Hinweis da (Bau-Hinweis 2).
     static func approx(_ text: String) -> String {
         T("timeline.approx", text)
+    }
+
+    /// Lauf 21 (AC1): die vier Gruppen in einer Reihenfolge, für alle Bildschirme (Plan-Text, Start, Ergebnis, Beispiel,
+    /// Einkauf, Rezept). Dieselben Wörter wie die Tagnamen der Zeitleiste.
+    static var groupTitles: [String] {
+        [T("timeline.today"), T("timeline.tomorrow"), T("timeline.inTwo"), T("timeline.later")]
+    }
+
+    /// Lauf 21 (AC1, AC13, AC14): Gruppe einer Sache in Listen außerhalb der Zeitleiste (Einkauf, Rezept) mit der
+    /// Schätzung wie in der Zeitleiste: „Heute · geschätzt“, „Morgen · geschätzt“, „In 2 Tagen · geschätzt“,
+    /// „Später · noch ca. 13 Tage“; Abgelaufenes rot „drüber“. Farbe wie der Tag der Zeitleiste.
+    /// `withDays: false` (enge Kacheln der Rezeptseite): auch später nur „Später · geschätzt“.
+    static func groupNote(daysLeft: Int, withDays: Bool = true) -> (text: String, kind: TimelineKind) {
+        if daysLeft < 0 { return (text: T("days.over"), kind: .today) }
+        let titles: [String] = groupTitles
+        let slot: Int = index(daysLeft: daysLeft)
+        switch slot {
+        case 0: return (text: titles[0] + " · " + T("timeline.estimated"), kind: .today)
+        case 1, 2: return (text: titles[slot] + " · " + T("timeline.estimated"), kind: .soon)
+        default:
+            let tail: String = withDays ? FridgeNote.days(daysLeft) : T("timeline.estimated")
+            return (text: titles[3] + " · " + tail, kind: .later)
+        }
     }
 
     /// Sachen nach Tagen, in der Reihenfolge Heute, Morgen, in 2 Tagen, Später; je Tag erst der frühere Tag, dann der Name.
@@ -90,21 +113,24 @@ enum TimelineDays {
                 return name(a).localizedStandardCompare(name(b)) == .orderedAscending
             }
             guard let first = sorted.first else { continue }
+            // Lauf 21 (AC2): oben immer der relative Name, darunter klein das Datum mit „ca.“ (vorher stand bei „in 2
+            // Tagen“ das Datum oben und der Name unten).
+            let titles: [String] = groupTitles
             switch slot {
             case 0:
-                out.append(TimelineDay(id: ids[0], kind: .today, title: T("timeline.today"), sub: T("timeline.estimated"),
+                out.append(TimelineDay(id: ids[0], kind: .today, title: titles[0], sub: T("timeline.estimated"),
                                        items: sorted))
             case 1:
-                out.append(TimelineDay(id: ids[1], kind: .soon, title: T("timeline.tomorrow"), sub: approx(dayLabel(day(1))),
+                out.append(TimelineDay(id: ids[1], kind: .soon, title: titles[1], sub: approx(dateLabel(day(1))),
                                        items: sorted))
             case 2:
-                out.append(TimelineDay(id: ids[2], kind: .soon, title: approx(dayLabel(day(2))), sub: T("timeline.inDays", 2),
+                out.append(TimelineDay(id: ids[2], kind: .soon, title: titles[2], sub: approx(dateLabel(day(2))),
                                        items: sorted))
             default:
                 let earliest: Int = daysLeft(first)
                 let sameDay: Bool = sorted.allSatisfy { daysLeft($0) == earliest }
                 let date: String = dateLabel(day(earliest))
-                out.append(TimelineDay(id: ids[3], kind: .later, title: T("timeline.later"),
+                out.append(TimelineDay(id: ids[3], kind: .later, title: titles[3],
                                        sub: sameDay ? approx(date) : T("timeline.from", date), items: sorted))
             }
         }
@@ -151,9 +177,10 @@ enum TimelineRecipes {
         return out
     }
 
-    /// „15 Min. · verbraucht Reis vom Vortag und Spinat“ (aus den Daten, `RecipeCardLayout.meta`).
+    /// Lauf 21 (AC3): „15 Min. · Rettet 2“ (Zahl aus den Daten, Wort wie die Kapsel der Rezeptliste). Vorher
+    /// „15 Min. · verbraucht Reis vom Vortag und…“: abgeschnitten und doppelt zu den Zeilen direkt darüber.
     static func meta(minutes: Int, used: [String]) -> String {
-        RecipeCardLayout.meta(minutes: minutes, uses: used)
+        T("recipe.minutes", minutes) + " · " + T("recipe.rescuesShort", used.count)
     }
 }
 
@@ -198,7 +225,10 @@ enum TimelineLayout {
     static let dotBorder: CGFloat = 2.5
     /// Abstand von der Oberkante bis zum Punkt (Mitte des Punkts auf Höhe der ersten Zeile des Tagnamens).
     static let dotTop: CGFloat = 2
-    static let dayGap: CGFloat = 12
+    /// Lauf 21 (AC10): 14 statt 12. Nachgemessen im Bild „9-ergebnis“ (Lauf 20, 414 × 900 px für 414 × 896 pt, also
+    /// ≈ 1 px je pt): Dock-Linie bei y = 783, erster Tag ab 479. Mit gleichen Zeilen wie auf dem Start (≈ 54 pt je
+    /// Sache) endet „In 2 Tagen“ bei 777 (über der Linie), „Später“ beginnt bei 791 (ganz darunter). `ResultFold`.
+    static let dayGap: CGFloat = 14
     static let picture: CGFloat = 36
     static let pictureArt: CGFloat = 28
     static let pictureRadius: CGFloat = 11
@@ -305,18 +335,17 @@ struct TimelineDayLabel: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             } else {
+                // Lauf 21 (AC5): ohne Verkleinern; lange Wörter brechen in die zweite Zeile.
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(Kitchen.dayName)
                         .foregroundStyle(kind.color)
                         .lineLimit(2)
-                        .minimumScaleFactor(0.8)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(sub)
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(Kitchen.tertiary)
                         .lineLimit(2)
-                        .minimumScaleFactor(0.85)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -327,15 +356,115 @@ struct TimelineDayLabel: View {
     }
 }
 
-/// Unterzeile einer Sache auf dem Start: drüber rot, später „noch ca. 13 Tage“, sonst die Menge („1 Schale“).
+/// Unterzeile einer Sache auf dem Start: drüber rot, sonst die Menge („1 Schale“); später dazu die Tage.
+/// Lauf 21 (AC4, AC12): dieselbe Unterzeile für die erkannten Zutaten auf der Ergebnis-Seite; später mit Menge
+/// („4 Stück · noch ca. 13 Tage“, vorher fehlte bei den Eiern die Menge).
 enum TimelineNote {
     static func item(_ item: PantryItem, kind: TimelineKind, now: Date = .now,
                      calendar: Calendar = .current) -> (text: String, isAlert: Bool)? {
-        let days: Int = item.daysLeft(now: now, calendar: calendar)
-        if days < 0 { return (text: T("days.over"), isAlert: true) }
-        if kind == .later { return (text: FridgeNote.days(days), isAlert: false) }
-        if item.amount.isEmpty { return nil }
-        return (text: item.amount, isAlert: false)
+        note(daysLeft: item.daysLeft(now: now, calendar: calendar), amount: item.amount, kind: kind)
+    }
+
+    static func note(daysLeft: Int, amount: String, kind: TimelineKind) -> (text: String, isAlert: Bool)? {
+        if daysLeft < 0 { return (text: T("days.over"), isAlert: true) }
+        let shown: String = AmountText.display(amount)
+        if kind == .later {
+            let days: String = FridgeNote.days(daysLeft)
+            return (text: shown.isEmpty ? days : shown + " · " + days, isAlert: false)
+        }
+        if shown.isEmpty { return nil }
+        return (text: shown, isAlert: false)
+    }
+}
+
+/// Lauf 21 (AC4): Menge so, wie man sie liest: eine bloße Zahl mit Einheit („4“ → „4 Stück“), Bruch als Zeichen
+/// („1/2 Packung“ → „½ Packung“). Sonst unverändert (Freitext der KI oder des Nutzers). Getestet.
+enum AmountText {
+    static let fractions: [(String, String)] = [("1/2", "½"), ("1/4", "¼"), ("3/4", "¾")]
+
+    static func display(_ amount: String) -> String {
+        let trimmed: String = amount.trimmingCharacters(in: .whitespaces)
+        if !trimmed.isEmpty, trimmed.allSatisfy({ $0.isASCII && $0.isNumber }), let count = Int(trimmed) {
+            return T("amount.pieces", count)
+        }
+        for (plain, sign) in fractions where trimmed.hasPrefix(plain + " ") || trimmed == plain {
+            return sign + String(trimmed.dropFirst(plain.count))
+        }
+        return trimmed
+    }
+}
+
+/// Lauf 21 (AC1, AC6, AC12): eine Zeile für alle Lebensmittel-Listen (Start, Ergebnis, Beispiel, Einkauf): Bildfeld 36,
+/// Name 16 halbfett (bis zwei Zeilen, nie kleiner), darunter die Unterzeile (Menge, Tage oder „drüber“ in Rot).
+struct TimelineItemRow<Picture: View>: View {
+    let name: String
+    let note: String?
+    let isAlert: Bool
+    let picture: Picture
+
+    init(name: String, note: String?, isAlert: Bool = false, @ViewBuilder picture: () -> Picture) {
+        self.name = name
+        self.note = note
+        self.isAlert = isAlert
+        self.picture = picture()
+    }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            picture
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let note, !note.isEmpty {
+                    Text(note)
+                        .font(isAlert ? Font.footnote.weight(.semibold) : Font.footnote.weight(.medium))
+                        .foregroundStyle(isAlert ? Kitchen.today : Kitchen.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: TimelineLayout.rowMinHeight, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}
+
+extension TimelineItemRow where Picture == TimelinePicture {
+    init(name: String, category: String, note: String?, isAlert: Bool = false) {
+        self.init(name: name, note: note, isAlert: isAlert) {
+            TimelinePicture(name: name, category: category)
+        }
+    }
+}
+
+/// Lauf 21 (AC6): weiße Karte der Zeitleiste (Radius 18, Schatten wie die Start-Karten), Inhalt untereinander.
+struct TimelineCard<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(spacing: 0) { content }
+            .clipShape(RoundedRectangle(cornerRadius: TimelineLayout.cardRadius, style: .continuous))
+            .kitchenCard(radius: TimelineLayout.cardRadius)
+    }
+}
+
+/// Trennlinie zwischen zwei Zeilen einer Karte, eingerückt bis zum Namen.
+struct TimelineSeparator: View {
+    var body: some View {
+        Rectangle()
+            .fill(Kitchen.line)
+            .frame(height: 1)
+            .padding(.leading, TimelineLayout.separatorInset)
     }
 }
 
@@ -418,14 +547,9 @@ struct PantryTimeline: View {
     }
 
     private func card(_ day: TimelineDay<PantryItem>, attachment: TimelineAttachment?) -> some View {
-        VStack(spacing: 0) {
+        TimelineCard {
             ForEach(Array(day.items.enumerated()), id: \.element.id) { index, item in
-                if index > 0 {
-                    Rectangle()
-                        .fill(Kitchen.line)
-                        .frame(height: 1)
-                        .padding(.leading, TimelineLayout.separatorInset)
-                }
+                if index > 0 { TimelineSeparator() }
                 itemMenu(item, kind: day.kind)
             }
             if let attachment, attachment.recipe < recipes.count {
@@ -440,8 +564,6 @@ struct PantryTimeline: View {
                 .buttonStyle(.plain)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: TimelineLayout.cardRadius, style: .continuous))
-        .kitchenCard(radius: TimelineLayout.cardRadius)
     }
 
     private func itemMenu(_ item: PantryItem, kind: TimelineKind) -> some View {
@@ -473,33 +595,16 @@ struct PantryTimeline: View {
     }
 
     private func itemRow(_ item: PantryItem, kind: TimelineKind) -> some View {
-        HStack(spacing: 14) {
-            TimelinePicture(name: item.name, category: item.category)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.name)
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(Kitchen.ink)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let note = TimelineNote.item(item, kind: kind) {
-                    Text(note.text)
-                        .font(note.isAlert ? Font.footnote.weight(.semibold) : Font.footnote.weight(.medium))
-                        .foregroundStyle(note.isAlert ? Kitchen.today : Kitchen.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: TimelineLayout.rowMinHeight, alignment: .leading)
-        .contentShape(Rectangle())
+        let note: (text: String, isAlert: Bool)? = TimelineNote.item(item, kind: kind)
+        return TimelineItemRow(name: item.name, category: item.category, note: note?.text, isAlert: note?.isAlert ?? false)
     }
 }
 
-/// Lauf 20: Ergebnis nach dem Foto (E-2): die erkannten Zutaten sofort auf der Zeitleiste, je Tag als Kapseln (Bildfeld
-/// und Name). Tippen öffnet dasselbe Menü wie auf dem Start (Tag ändern) und „Nicht da“; VoiceOver hat dieselben Aktionen.
+/// Lauf 20: Ergebnis nach dem Foto (E-2): die erkannten Zutaten sofort auf der Zeitleiste. Tippen öffnet dasselbe Menü
+/// wie auf dem Start (Tag ändern) und „Nicht da“; VoiceOver hat dieselben Aktionen.
+/// Lauf 21 (AC12): je Tag dieselbe Karte mit denselben Zeilen wie auf dem Start (mit Menge), statt unterschiedlich
+/// breiter Kapseln ohne Menge. Eine Sicherheitsstufe steht nur, wo die KI eine meldet („unsicher“); sonst genügt die
+/// Zeile „KI-Schätzung · bitte prüfen“ oben.
 struct IngredientTimeline: View {
     let ingredients: [Ingredient]
     var onMove: (Ingredient, TimelineMove) -> Void = { _, _ in }
@@ -512,9 +617,10 @@ struct IngredientTimeline: View {
                 TimelineRow(kind: day.kind, isFirst: index == 0, isLast: index == days.count - 1) {
                     TimelineDayLabel(title: day.title, sub: day.sub, kind: day.kind)
                 } content: {
-                    FlowLayout(spacing: 8) {
-                        ForEach(day.items, id: \.self) { item in
-                            chip(item)
+                    TimelineCard {
+                        ForEach(Array(day.items.enumerated()), id: \.element) { position, item in
+                            if position > 0 { TimelineSeparator() }
+                            chip(item, kind: day.kind)
                         }
                     }
                 }
@@ -522,7 +628,15 @@ struct IngredientTimeline: View {
         }
     }
 
-    private func chip(_ item: Ingredient) -> some View {
+    /// Unterzeile wie auf dem Start; „unsicher“ nur, wenn die KI es meldet (`Ingredient.isUnsure`).
+    static func note(_ item: Ingredient, kind: TimelineKind) -> (text: String, isAlert: Bool)? {
+        let base: (text: String, isAlert: Bool)? = TimelineNote.note(daysLeft: item.useWithinDays, amount: item.amount, kind: kind)
+        guard item.isUnsure else { return base }
+        guard let base else { return (text: T("result.unsure"), isAlert: false) }
+        return (text: base.text + " · " + T("result.unsure"), isAlert: base.isAlert)
+    }
+
+    private func chip(_ item: Ingredient, kind: TimelineKind) -> some View {
         Menu {
             Section(T("timeline.move.title")) {
                 ForEach(TimelineMove.allCases, id: \.self) { move in
@@ -533,25 +647,13 @@ struct IngredientTimeline: View {
                 SwiftUI.Label(T("timeline.result.notThere"), systemImage: "minus.circle")
             }
         } label: {
-            HStack(spacing: 10) {
-                TimelinePicture(name: item.name, category: item.category)
-                Text(item.name)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Kitchen.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .padding(.leading, 6)
-            .padding(.trailing, 14)
-            .padding(.vertical, 6)
-            .frame(minHeight: 48)
-            .kitchenCard(radius: TimelineLayout.cardRadius)
-            .contentShape(RoundedRectangle(cornerRadius: TimelineLayout.cardRadius, style: .continuous))
+            let note: (text: String, isAlert: Bool)? = Self.note(item, kind: kind)
+            TimelineItemRow(name: item.name, category: item.category, note: note?.text, isAlert: note?.isAlert ?? false)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.name)
+        .accessibilityLabel([item.name, Self.note(item, kind: kind)?.text ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityHint(T("timeline.item.hint"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: TimelineMove.today.title) { onMove(item, .today) }

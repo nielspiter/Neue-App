@@ -170,7 +170,7 @@
 "pantry.dates.body" = "«Da consumarsi preferibilmente entro» (yogurt, pasta, scatolame): fino ad allora il produttore garantisce la qualità, spesso è buono anche dopo. «Da consumarsi entro» (carne macinata, pesce fresco, pollame) è un limite: dopo non mangiarlo. I giorni in Restlos sono stime dalla foto; vale la data sulla confezione.";
 "pantry.meatWarn.long" = "Carne, pesce e uova crude: vale la data sulla confezione. Dopo la data «da consumarsi entro» non mangiarli, anche se sembrano buoni.";
 "pantry.edit" = "Modifica";
-"pantry.edit.date" = "Da consumare entro";
+"pantry.edit.date" = "Da consumare entro (stimato)";
 "pantry.edit.date.hint" = "Apre il calendario per cambiare la data.";
 "pantry.edit.note" = "Restlos ha stimato la data dalla foto. Puoi inserire quella della confezione.";
 "common.done" = "Fine";
@@ -413,3 +413,6 @@
 "progress.calendar.today" = "oggi";
 "progress.badges.nextTitle" = "Prossimo badge: %@";
 "progress.badges.all" = "Tutti i badge (%1$d su %2$d)";
+"timeline.inTwo" = "Tra 2 giorni";
+"plan.how.timeline" = "Tutto va su una linea del tempo: %@.";
+"amount.pieces" = "%d pz.";

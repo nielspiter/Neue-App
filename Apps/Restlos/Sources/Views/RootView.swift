@@ -148,6 +148,7 @@ enum DemoData {
 /// Lauf 17 (S8): Reiter „Gerettet“ mit dem eigenen Symbol `KitchenSymbols.saved` (Rettungsring) statt des Blatts, das im
 /// Fragebogen „vegan“ heißt.
 /// Lauf 20 „Zeitleiste“: dasselbe eigene Zeichen, jetzt `leaf.arrow.triangle.circlepath` (Bau-Hinweis 5).
+/// Lauf 21 (AC8): `fork.knife.circle` (las sich nicht mehr als „Aktualisieren“, `KitchenSymbols`).
 enum KitchenTabs {
     static let symbols: [String] = ["refrigerator", "book", "cart", KitchenSymbols.saved]
     static let variant: SymbolVariants = .none

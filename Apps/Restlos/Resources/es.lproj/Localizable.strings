@@ -170,7 +170,7 @@
 "pantry.dates.body" = "«Consumir preferentemente antes de» (yogur, pasta, conservas): hasta entonces el fabricante garantiza la calidad, a menudo sigue bien después. «Fecha de caducidad» (carne picada, pescado fresco, aves) es un límite: después no comerlo. Los días en Restlos son estimaciones a partir de la foto; vale la fecha del envase.";
 "pantry.meatWarn.long" = "Carne, pescado y huevos crudos: vale la fecha del envase. Después de la fecha de caducidad no comerlos, aunque parezcan buenos.";
 "pantry.edit" = "Editar";
-"pantry.edit.date" = "Consumir antes de";
+"pantry.edit.date" = "Consumir antes de (estimado)";
 "pantry.edit.date.hint" = "Abre el calendario para cambiar la fecha.";
 "pantry.edit.note" = "Restlos estimó la fecha a partir de la foto. Puedes poner la fecha del envase.";
 "common.done" = "Listo";
@@ -413,3 +413,6 @@
 "progress.calendar.today" = "hoy";
 "progress.badges.nextTitle" = "Próxima insignia: %@";
 "progress.badges.all" = "Todas las insignias (%1$d de %2$d)";
+"timeline.inTwo" = "En 2 días";
+"plan.how.timeline" = "Todo va a una línea de tiempo: %@.";
+"amount.pieces" = "%d ud.";

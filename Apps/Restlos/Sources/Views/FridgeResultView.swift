@@ -73,6 +73,30 @@ enum ResultLayout {
     }
 }
 
+/// Lauf 21 (AC10): Ergebnis-Seite in Ruhelage nachgerechnet. Bild „9-ergebnis“ von Lauf 20 (414 × 900 px für
+/// 414 × 896 pt, ≈ 1 px je pt): Dock-Linie y = 783, erster Tag der Zeitleiste ab 479; der Tag „Später“ stand halb unter
+/// der Linie. Jetzt je Tag eine Karte mit Zeilen wie auf dem Start (≈ 54 pt je Sache, gemessen im Bild „3-start“: zwei
+/// Zeilen mit Trennlinie 108 pt) und 14 pt zwischen den Tagen (`TimelineLayout.dayGap`). Beispiel: Heute 2, Morgen 2,
+/// In 2 Tagen 1 Sache. Getestet (`testLauf21DesignResultEndsWithWholeDay`).
+enum ResultFold {
+    static let measuredDockLine: CGFloat = 783
+    static let measuredTimelineTop: CGFloat = 479
+    static let measuredRow: CGFloat = 54
+    static let demoItemsBeforeLater: [Int] = [2, 2, 1]
+
+    /// Höhe einer Tageskarte mit `items` Zeilen (Trennlinien 1 pt).
+    static func cardHeight(_ items: Int) -> CGFloat {
+        CGFloat(items) * measuredRow + CGFloat(max(items - 1, 0))
+    }
+
+    /// Unterkante „In 2 Tagen“ und Oberkante „Später“.
+    static var lastWholeBottom: CGFloat {
+        let cards: CGFloat = demoItemsBeforeLater.map { cardHeight($0) }.reduce(0, +)
+        return measuredTimelineTop + cards + CGFloat(demoItemsBeforeLater.count - 1) * TimelineLayout.dayGap
+    }
+    static var laterTop: CGFloat { lastWholeBottom + TimelineLayout.dayGap }
+}
+
 /// Lauf 12 (M11): Das × der Ergebnis-Seite steht links wie auf den Kern-Seiten des Ablaufs (getestet).
 enum ResultClose {
     static var placement: ToolbarItemPlacement { .topBarLeading }
@@ -845,18 +869,20 @@ struct DetectedScene: View {
                     // Lauf 8 (G10): Namensschild für alle Zutaten auf derselben Höhe.
                     // Lauf 18 (V11): ohne Haken-Siegel (wirkte wie sicher erkannt); die Schätzung sagt die Zeile darunter
                     // („6 Zutaten erkannt · bitte prüfen“), abwählen geht in der Prüfliste.
-                    HStack(spacing: 4) {
-                        Text(item.name)
-                            .font(.footnote.weight(.semibold))
-                            .strikethrough(isOff)
-                            .foregroundStyle(isOff ? Kitchen.secondary : Kitchen.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
+                    // Lauf 21 (AC5): Name nie verkleinert; passt er nicht, bricht er in eine zweite Zeile.
+                    Text(item.name)
+                        .font(.footnote.weight(.semibold))
+                        .strikethrough(isOff)
+                        .foregroundStyle(isOff ? Kitchen.secondary : Kitchen.ink)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 8)
-                        .frame(height: 24)
+                        .padding(.vertical, 3)
+                        .frame(minHeight: 24)
                         .background {
-                            Capsule().fill(Kitchen.surface).shadow(color: .black.opacity(0.08), radius: 3, x: 0, y: 1)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Kitchen.surface).shadow(color: .black.opacity(0.08), radius: 3, x: 0, y: 1)
                         }
                         .frame(maxWidth: tagWidth)
                         .position(x: x, y: base + 2)
