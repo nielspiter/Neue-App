@@ -2044,7 +2044,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(AllergyCardScreen.number(0), "01")
         XCTAssertEqual(AllergyCardScreen.number(9), "10")
         // Lauf 6 (D34): 24 pt über der Leiste (vorher 40).
-        XCTAssertEqual(AllergyCardScreen.bottomPadding, 24)
+        // Lauf 24 (AB16, gewollt): 48 – 24 pt Verlauf über der Menüleiste plus 24 pt frei.
+        XCTAssertEqual(AllergyCardScreen.bottomPadding, 48)
     }
 
     // Lauf 12 (Aufräumen L11, gewollt): `testLastReceiptStubWords` entfernt – den Bon-Abriss „Letzter Beleg“ gibt es
@@ -2566,7 +2567,8 @@ final class SpurenfreiTests: XCTestCase {
         // Lauf 9 (Mangel F1, gewollte Änderung): eine Zeile mit vier Einträgen (Form neutral, Farbe als Punkte).
         // Lauf 15 (O7, gewollt): nur noch zwei Zeichen (Fläche, gestrichelt), keine Farbpunkte.
         // Lauf 16 (Q5, gewollt): wieder eine feste Farb-Zeile „Farbe: ● meiden ● Vorsicht“ – vier Texte.
-        XCTAssertEqual(ReceiptLegend.keys.count, 4)
+        // Lauf 24 (AB1, gewollt): drei getrennte Stufen statt „steht drin / Spur oder möglich“ – fünf Texte.
+        XCTAssertEqual(ReceiptLegend.keys.count, 5)
         for key in ReceiptLegend.keys { XCTAssertNotEqual(T(key), key) }
         XCTAssertTrue(CheckReport.showsLegend(try demo()))
         XCTAssertFalse(CheckReport.showsLegend(label("de", [])))
@@ -3117,7 +3119,8 @@ final class SpurenfreiTests: XCTestCase {
                 XCTAssertNotEqual(trace.fill, Palette.hitFill)
                 XCTAssertTrue(trace.dashed)
                 XCTAssertEqual(trace.weight, .semibold)
-                XCTAssertNil(trace.symbol)
+                // Lauf 24 (AB1, gewollt): auch Spur- und möglich-Chips tragen ihr Stufenzeichen (vorher keins).
+                XCTAssertEqual(trace.symbol, status.symbol)
                 XCTAssertEqual(trace.line, severe ? Palette.hitLine : Palette.traceLine)
                 XCTAssertEqual(trace.text, severe ? Palette.redInk : Palette.amberInk)
             }
@@ -3367,9 +3370,14 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(FindingStatus.possible.tone(tracesMatter: false).dash, FindingStatus.traces.tone(tracesMatter: false).dash)
         let marks: [String: String] = ["de": "möglich", "en": "possible", "fr": "possible", "es": "posible",
                                        "it": "possibile", "pt": "possível", "nl": "mogelijk", "pl": "możliwe"]
+        // Lauf 24 (AB1, gewollt): „möglich“ ist ein eigener Legenden-Eintrag (`bon.possible`), nicht mehr im
+        // Sammeleintrag „Spur oder möglich“ (`bon.legend.dashed` gibt es nicht mehr).
+        XCTAssertTrue(ReceiptLegend.rows[0].contains("bon.possible"))
+        XCTAssertTrue(ReceiptLegend.rows[0].contains("bon.traces"))
         for (language, mark) in marks {
-            let text = try XCTUnwrap(try lauf10Table(language)["bon.legend.dashed"])
+            let text = try XCTUnwrap(try lauf10Table(language)["bon.possible"])
             XCTAssertTrue(text.contains(mark), "\(language): \(text)")
+            XCTAssertNil(try lauf10Table(language)["bon.legend.dashed"], language)
         }
     }
 
@@ -3379,9 +3387,10 @@ final class SpurenfreiTests: XCTestCase {
         // Lauf 15 (O7, gewollt): nur noch die Form-Zeile (zwei Zeichen), die Farbpunkte-Zeile ist weg.
         // Lauf 16 (Q5, gewollt): die Farb-Zeile ist zurück, fest für jede Person (rot = meiden, ocker = Vorsicht).
         XCTAssertEqual(ReceiptLegend.rows.count, 2)
-        for row in ReceiptLegend.rows { XCTAssertEqual(row.count, 2) }
+        // Lauf 24 (AB1, gewollt): erste Zeile drei Stufen, zweite Zeile zwei Farben.
+        XCTAssertEqual(ReceiptLegend.rows.map(\.count), [3, 2])
         XCTAssertEqual(ReceiptLegend.keys, ReceiptLegend.rows.flatMap { $0 })
-        XCTAssertEqual(ReceiptLegend.keys.count, 4)
+        XCTAssertEqual(ReceiptLegend.keys.count, 5)
         for language in SpurenfreiTests.lauf10Languages {
             let table = try lauf10Table(language)
             for row in ReceiptLegend.rows {
@@ -3676,7 +3685,9 @@ final class SpurenfreiTests: XCTestCase {
     func testLauf11DesignLegendMatchesMarks() {
         for severe in [false, true] {
             let tones = ReceiptLegend.sampleTones(tracesMatter: severe)
-            XCTAssertEqual(tones.count, 2)
+            // Lauf 24 (AB1, gewollt): drei Muster (enthalten, Spur, möglich).
+            XCTAssertEqual(tones.count, 3)
+            XCTAssertEqual(tones[2], FindingStatus.possible.tone(tracesMatter: severe))
             XCTAssertEqual(tones[0], FindingStatus.contains.tone(tracesMatter: severe))
             XCTAssertEqual(tones[0].fill, Palette.hitFill)
             XCTAssertEqual(tones[0].underline, Optional(Palette.hitLine))
@@ -4685,7 +4696,8 @@ final class SpurenfreiTests: XCTestCase {
             XCTAssertNotNil(UIImage(systemName: severity.levelSymbol), severity.levelSymbol)
         }
         // Lauf 16 (Q5, gewollt): dazu die feste Farb-Zeile.
-        XCTAssertEqual(ReceiptLegend.keys, ["bon.legend.filled", "bon.legend.dashed", "bon.legend.avoid", "bon.legend.caution"])
+        // Lauf 24 (AB1, gewollt): drei getrennte Stufen mit den Wörtern der Chips.
+        XCTAssertEqual(ReceiptLegend.keys, ["bon.contains", "bon.traces", "bon.possible", "bon.legend.avoid", "bon.legend.caution"])
         let fill = rgb(PaletteValues.hitFill, dark: true)
         XCTAssertGreaterThanOrEqual(contrast(fill, rgb(PaletteValues.paper, dark: true)), 1.25, "Fläche dunkel sichtbar")
         XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.ink, dark: true), fill), 7)
@@ -6045,7 +6057,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(lines.first?.color, Palette.amberInk)
         let severe = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.soy], severity: .severe))
         XCTAssertEqual(CheckRow.stageLines(severe, theme: AppRecipe.theme).first?.color, Palette.redInk)
-        // Chip: Wort „möglich“ im Chip, kein eigenes Zeichen, gestrichelter Rand.
+        // Chip: Wort „möglich“ im Chip, gestrichelter Rand. Lauf 24 (AB1, gewollt): mit eigenem Stufenzeichen.
+        XCTAssertEqual(HitChip.style(.possible, tracesMatter: false).symbol, FindingStatus.possible.symbol)
         XCTAssertFalse(HitChip.statusWord(.possible).isEmpty)
         XCTAssertNotEqual(HitChip.statusWord(.possible), HitChip.statusWord(.traces))
         XCTAssertTrue(HitChip.style(.possible, tracesMatter: false).dashed)
@@ -6345,5 +6358,122 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(order.firstIndex(of: .warning), 1)
         XCTAssertLessThan(order.firstIndex(of: .warning) ?? 99, order.firstIndex(of: .allergens) ?? -1)
         XCTAssertEqual(Set(order.map(\.rawValue)).count, order.count)
+    }
+
+    // MARK: Lauf 24 (Design)
+
+    /// Lauf 24, AB1 (Sicherheit): ein Zeichensatz je Stufe – Chip, Legende, Liste und Querverweis nutzen
+    /// `FindingStatus.symbol`; die Legende hat drei getrennte Einträge statt „Spur oder möglich“.
+    @MainActor
+    func testLauf24AB1OneSymbolSetPerStage() throws {
+        XCTAssertEqual(ReceiptLegend.stages, [.contains, .traces, .possible])
+        XCTAssertEqual(Set(ReceiptLegend.stages.map(\.symbol)).count, 3, "drei Stufen, drei Zeichen")
+        for status in FindingStatus.allCases {
+            XCTAssertEqual(ReceiptLegend.symbol(for: status), status.symbol)
+            XCTAssertNotNil(UIImage(systemName: status.symbol), status.symbol)
+            for severe in [false, true] {
+                XCTAssertEqual(HitChip.style(status, tracesMatter: severe).symbol, status.symbol)
+            }
+        }
+        // Legende: dieselben Wörter wie die Chips, je Stufe ein Eintrag.
+        XCTAssertEqual(ReceiptLegend.rows[0].count, ReceiptLegend.stages.count)
+        for (index, status) in ReceiptLegend.stages.enumerated() {
+            XCTAssertEqual(T(ReceiptLegend.rows[0][index]), HitChip.statusWord(status))
+            XCTAssertEqual(T(ReceiptLegend.rows[0][index]), CheckReport.statusWord(status, tracesMatter: false))
+        }
+        XCTAssertFalse(ReceiptLegend.keys.contains("bon.legend.dashed"))
+        XCTAssertNotEqual(ReceiptLegend.sampleTones(tracesMatter: false)[1], ReceiptLegend.sampleTones(tracesMatter: false)[0])
+        // Kopf und Querverweis: eine Funktion; Liste: Zeichen der Stufe.
+        let analysis = try demo()
+        let clean = label("de", [Ingredient(text: "Zucker", translation: ""), Ingredient(text: "Salz", translation: "")])
+        let verdicts = [
+            AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)),
+            AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.peanuts], severity: .allergy)),
+            AllergenCheck.verdict(for: clean, profile: AllergyProfile(allergens: [.peanuts]))
+        ]
+        for verdict in verdicts {
+            XCTAssertEqual(VerdictHeader.symbol(for: verdict), CrossCheck.symbol(for: verdict))
+            for stage in HitList.stages(verdict) {
+                XCTAssertEqual(stage.symbol, stage.status.symbol)
+            }
+        }
+    }
+
+    /// Lauf 24, AB2 (Sicherheit): liegen Begründungen unter der Kante, zeigt der Bericht „n weitere Begründungen ↓“.
+    /// Gemessen (Bild 3-ergebnis-mia, Lauf 23): zweite Begründung endet y ≈ 815, Leiste bei y 786, Verlauf 24 pt.
+    @MainActor
+    func testLauf24AB2HiddenReasonsHint() throws {
+        XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [767, 815], visibleBottom: 786, fade: CheckResultView.fadeHeight), 1)
+        XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [700, 790, 820], visibleBottom: 786, fade: 24), 2)
+        XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [500, 600], visibleBottom: 786, fade: 24), 0)
+        XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [], visibleBottom: 786, fade: 24), 0)
+        // Eine Zeile, die in den Verlauf reicht, gilt als nicht sichtbar.
+        XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [770], visibleBottom: 786, fade: 24), 1)
+        XCTAssertEqual(ReasonEdgeHint.text(1), T("bon.reasons.more.one"))
+        XCTAssertTrue(ReasonEdgeHint.text(3).contains("3"))
+        XCTAssertNotEqual(CheckReport.reasonsID, CheckReport.ingredientsID)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for key in ["bon.reasons.more.one", "bon.reasons.more.many"] {
+                XCTAssertTrue((table[key] ?? "").contains("↓"), "\(language): \(key)")
+            }
+            XCTAssertTrue((table["bon.reasons.more.many"] ?? "").contains("%d"), language)
+            XCTAssertFalse((table["bon.reasons.more.hint"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Lauf 24, AB3 (Sicherheit): im Blatt „Stelle im Foto“ steht unter dem Titel „gefunden als „Haselnüsse““.
+    @MainActor
+    func testLauf24AB3FoundLineInSpotSheet() {
+        let line = PhotoSpotView.foundLine(title: Allergen.nuts.shortTitle, term: "Haselnüsse")
+        XCTAssertEqual(line, T("bon.found", "Haselnüsse"))
+        XCTAssertTrue(line?.contains("Haselnüsse") ?? false)
+        XCTAssertNil(PhotoSpotView.foundLine(title: nil, term: "Haselnüsse"), "ohne Oberbegriff steht das Wort schon im Titel")
+        XCTAssertNil(PhotoSpotView.foundLine(title: "Kiwi", term: "kiwi"), "nicht dasselbe Wort zweimal")
+        XCTAssertNil(PhotoSpotView.foundLine(title: "Kiwi", term: "  "))
+    }
+
+    /// Lauf 24, AB4: ein Name für die Karte – überall „Allergie-Karte“ (in jeder Sprache derselbe Name in Menü,
+    /// Start, Schutzplan, Vorschau und leerer Karte); kein „Notfall-Karte“ mehr.
+    @MainActor
+    func testLauf24AB4OneCardName() throws {
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            let name = try XCTUnwrap(table["tab.card"]).lowercased()
+            XCTAssertTrue((table["card.preview"] ?? "").lowercased().hasPrefix(name), language)
+            XCTAssertTrue((table["plan.step3"] ?? "").lowercased().contains(name), language)
+            XCTAssertTrue((table["card.empty.body"] ?? "").lowercased().contains(name), language)
+            XCTAssertEqual(table["home.row.card"], table["result.card"], language)
+        }
+        XCTAssertFalse(try lauf10Table("de").values.contains { $0.contains("Notfall-Karte") })
+        XCTAssertFalse(try lauf10Table("en").values.contains { $0.lowercased().contains("emergency card") })
+    }
+
+    /// Lauf 24, AB5: Kopfleiste des Berichts im Papierton der Seite, in Ruhe ohne Fläche und Kante.
+    @MainActor
+    func testLauf24AB5HeaderInPaperTone() {
+        XCTAssertEqual(CheckResultView.headerBackground, Palette.linen)
+        XCTAssertEqual(CheckResultView.headerBackground, CheckResultView.barBackground)
+        XCTAssertEqual(CheckResultView.headerVisibility, .automatic)
+    }
+
+    /// Lauf 24, AB6: Blatt „Stelle im Foto“ ohne leeren Fuß. Gemessen (Lauf 23): 69 pt über dem Inhalt, 64 pt leer
+    /// unter dem Inhalt bei 100 pt Zuschlag.
+    @MainActor
+    func testLauf24AB6SheetWithoutEmptyFoot() {
+        XCTAssertEqual(PhotoSpotView.sheetChrome, 72)
+        XCTAssertGreaterThanOrEqual(PhotoSpotView.sheetChrome, PhotoSpotView.measuredTopChrome, "Inhalt passt ganz")
+        let emptyFoot = 64 - (100 - PhotoSpotView.sheetChrome)
+        XCTAssertLessThanOrEqual(emptyFoot, 40)
+        XCTAssertEqual(PhotoSpotView.sheetHeight(contentHeight: 400), 472)
+    }
+
+    /// Lauf 24, AB16: „Außerdem:“ (y 803–815, Menüleiste ab y 810) läuft im Verlauf aus statt angeschnitten; am Ende
+    /// bleibt über dem Verlauf eine Zeile frei.
+    @MainActor
+    func testLauf24AB16CardEdgeFade() {
+        XCTAssertEqual(AllergyCardScreen.edgeFade, CheckResultView.fadeHeight)
+        XCTAssertLessThanOrEqual(810 - AllergyCardScreen.edgeFade, 803, "Zeile beginnt im Verlauf")
+        XCTAssertGreaterThanOrEqual(AllergyCardScreen.endGapAboveFade, 20)
     }
 }

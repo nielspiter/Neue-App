@@ -96,8 +96,10 @@ struct CheckResultView: View {
             // Leiste mit Hintergrund, damit gescrollter Text nicht unter der Uhr durchscheint (Design-Prüfung Lauf 2).
             // Lauf 7 (D46): deckend im Seitengrund statt durchscheinend, sonst schimmert das große Urteil beim
             // Scrollen unscharf hinter "Schließen" und "Prüfbericht" durch.
-            .toolbarBackground(CheckResultView.headerMaterial, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            // Lauf 24 (AB5): Leiste im Papierton der Seite statt grauem Material; in Ruhe ohne eigene Fläche und ohne
+            // Kante (Bild 3-ergebnis: graue Leiste bis y 118 mit sichtbarer Kante), erst beim Scrollen deckend mit Linie.
+            .toolbarBackground(CheckResultView.headerBackground, for: .navigationBar)
+            .toolbarBackground(CheckResultView.headerVisibility, for: .navigationBar)
             .toolbar {
                 // Lauf 19 (T7): Im Bericht schließt nur „Fertig“ unten (vorher dazu „Schließen“ oben links – doppelt).
                 // Ohne Bericht (nichts gelesen) „Schließen“ rechts wie auf allen anderen Blättern.
@@ -157,6 +159,8 @@ struct CheckResultView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(CheckReport.ingredientsID, anchor: .top) }
             }
         }
+        // Lauf 24 (AB2, Sicherheit): „n weitere Begründungen ↓“ an der Kante, solange Begründungen darunter liegen.
+        .modifier(ReasonEdgeHint(proxy: proxy, fade: CheckResultView.fadeHeight))
         }
         .safeAreaInset(edge: .bottom) { actions }
     }
@@ -239,7 +243,12 @@ struct CheckResultView: View {
     static var endGapAboveFade: CGFloat { bottomPadding - fadeHeight }
     /// Lauf 15 (O8): Kopfleiste beim Scrollen mit Material (vorher deckendes Leinen, der Kopf wirkte wie
     /// abgeschnitten). Sehr dicht, damit das große Urteil nicht unscharf durchschimmert (D46).
+    /// Lauf 24 (AB5): ersetzt durch `headerBackground` (Papierton); bleibt nur als Wert.
     static let headerMaterial: Material = .ultraThickMaterial
+    /// Lauf 24 (AB5): Grund der Kopfleiste = Grund der Seite (Leinen/Papierton, dunkel #1E1A17), deckend beim Scrollen.
+    static let headerBackground: Color = Palette.linen
+    /// Lauf 24 (AB5): automatisch – in Ruhe keine Fläche und keine Kante, beim Scrollen Papierton mit Trennlinie.
+    static let headerVisibility: Visibility = .automatic
 
     private func save() {
         // Das Beispiel-Ergebnis wird nie als echte Prüfung gespeichert, außer für die Bildschirmfotos (Lauf 4, N9).

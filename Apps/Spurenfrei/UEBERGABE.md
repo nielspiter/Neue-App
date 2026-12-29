@@ -1141,3 +1141,25 @@ Grundlage: Funktions-Nachprüfung Lauf 17 (Stand d17328364, G1–G11). Kern und 
 - ICU-Muster mit `(?<!\bnon)` und `\p{L}` (`Detector.wordHyphen`); scheitert es, ist G1 still aus (Tests schlagen an).
 - Tupel-Typalias mit Closure (`LabelMarking.TaggedCheck`); `LenientExtra` mit `try? ExtraPerson(from:)`.
 - Memberwise-Init `IntoleranceGroup(…, excluded:, unsure:)` und `SearchedGroup(…, possible:)`.
+
+## Prüfrunde 29.12., Lauf 24 Design
+Grundlage: Design-Nachprüfung Lauf 23 (AB1–AB16; AB8–AB14 Kern, nicht bearbeitet). Leitlinie vereinfachen. Erkennung unverändert.
+- **AB1 (Sicherheit):** `HitChip.style` – jeder Chip trägt `status.symbol` (vorher Spur/möglich ohne Zeichen).
+  `ReceiptLegend`: drei Einträge „enthalten / Spur / möglich“ (Wörter der Chips, Wort selbst wie im Text markiert, davor
+  `FindingStatus.symbol`); Sammeleintrag „Spur oder möglich“ entfernt (`bon.legend.filled`, `bon.legend.dashed` gelöscht).
+  `VerdictHeader.symbol` ruft `CrossCheck.symbol` (vorher zwei gleiche Tabellen); Achteck-Literale → `FindingStatus.contains.symbol`.
+- **AB2 (Sicherheit):** gemessen: Mia-Begründung 2 endet y ≈ 815, Kante y ≈ 762; Verdichten brächte ≈ 10 pt (Ich fehlen
+  ≈ 190 pt). Darum `ReasonEdgeHint`: „n weitere Begründungen ↓“ über dem Verlauf, solange Begründungen darunter liegen,
+  Tippen scrollt hin (Bericht nach dem Foto und gespeicherte Prüfung).
+- **AB3:** Blatt „Stelle im Foto“ zeigt unter dem Titel „gefunden als „Haselnüsse““ (`PhotoSpotView.foundLine`, `bon.found`).
+- **AB4:** überall „Allergie-Karte“ (Menü, Start-Zeile statt „Notfall-Karte“, Schutzplan, leere Karte), 8 Sprachen; fr einheitlich „carte d’allergie“.
+- **AB5:** Kopfleiste `toolbarBackground(Palette.linen)`, Sichtbarkeit automatisch (in Ruhe keine Fläche/Kante).
+- **AB6:** `PhotoSpotView.sheetChrome` 100 → 72 (gemessen 69 pt über dem Inhalt, 64 pt leerer Fuß).
+- **AB16:** Karte: 24-pt-Verlauf über der Menüleiste, `bottomPadding` 24 → 48.
+- **Tests:** neu 7 `testLauf24…`; gewollt geändert (Kommentar „Lauf 24“): Legenden-Tests (Lauf 9/10/11/16), Chip-Zeichen
+  (Lauf 9, Lauf 22-Kommentar), `bottomPadding` der Karte.
+
+### Kompilier-Risiken (Lauf 24, nur in der CI prüfbar)
+- `ReasonEdgeHint` (ViewModifier mit `ScrollViewProxy`, `GeometryReader` mit `let` im Builder, `onPreferenceChange` mit Dictionary).
+- `ToolbarItem(placement: .principal)` in `if let` im Toolbar-Builder (`PhotoSpotView`).
+- Lage des Hinweises/der Verläufe am Gerät ungeprüft (Annahme: Overlay achtet den unteren Sicherheitsbereich der Knopf-/Menüleiste).

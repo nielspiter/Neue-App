@@ -40,6 +40,9 @@ struct CheckReport: View {
     private var verdict: Verdict { AllergenCheck.verdict(for: analysis, profile: profile) }
 
     static let ingredientsID = "ingredients"
+    /// Lauf 24 (AB2): Ziel des Hinweises „n weitere Begründungen ↓“ und Name des sichtbaren Bereichs (ScrollView).
+    static let reasonsID = "reasons"
+    static let scrollSpace = "reportScroll"
     /// D18 (Lauf 4): gedrängter Prüfbericht. Zeilenabstand im Fließtext 2 pt, Wörter oben/unten 1 pt
     /// (mit 17-pt-Schrift ergibt das rund 24 pt Zeilenhöhe, Wahl Punkt 2).
     static let lineSpacing: CGFloat = 2
@@ -214,8 +217,18 @@ struct CheckReport: View {
                         let status = verdict.hits.first(where: { $0.id == row.id })?.status ?? .contains
                         ReceiptLine(label: row.label, value: row.value, valueColor: row.color, detail: row.detail,
                                     nameWeight: ReceiptLine.nameWeight(for: status, tracesMatter: verdict.tracesMatter))
+                            // Lauf 24 (AB2, Sicherheit): Unterkante jeder Begründung melden – liegt sie unter der
+                            // sichtbaren Kante, zeigt der Bericht dort „n weitere Begründungen ↓“ (`ReasonEdgeHint`).
+                            .background(
+                                GeometryReader { geo in
+                                    Color.clear.preference(
+                                        key: ReasonBottomsKey.self,
+                                        value: [row.id: geo.frame(in: .named(CheckReport.scrollSpace)).maxY])
+                                }
+                            )
                     }
                 }
+                .id(CheckReport.reasonsID)
             }
             // Lauf 12 (L2): der Querverweis steht jetzt oben unter der Überschrift (`crossCheckAlerts`).
             DashedRule()
@@ -1253,9 +1266,10 @@ struct CrossCheck: Identifiable {
 
     /// Lauf 12 (L2): wie `VerdictHeader.symbol(for:)`, hier ohne View-Aufruf (CrossCheck ist kein MainActor-Typ).
     static func symbol(for verdict: Verdict) -> String {
+        // Lauf 24 (AB1): Achteck aus `FindingStatus.symbol` (eine Quelle für das Zeichen „enthalten“).
         switch verdict.level {
-        case .contains: return "xmark.octagon.fill"
-        case .traces: return verdict.tracesMatter ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
+        case .contains: return FindingStatus.contains.symbol
+        case .traces: return verdict.tracesMatter ? FindingStatus.contains.symbol : "exclamationmark.triangle.fill"
         // Lauf 22 (Y1, Sicherheit): wie überall das Zeichen für „möglich/unklar“, keine Raute.
         case .unclear: return FindingStatus.possible.symbol
         case .nothingFound: return NoHitMark.symbol
@@ -1313,6 +1327,76 @@ struct DashedRule: View {
             .stroke(Palette.dots, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
             .frame(height: 1.5)
             .accessibilityHidden(true)
+    }
+}
+
+/// Lauf 24 (AB2, Sicherheit): Unterkante (y im sichtbaren Bereich `CheckReport.scrollSpace`) je Begründungszeile.
+struct ReasonBottomsKey: PreferenceKey {
+    static let defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+/// Lauf 24 (AB2, Sicherheit): Liegen Begründungen des Berichts unter der sichtbaren Kante, steht an der Kante
+/// „2 weitere Begründungen ↓“; Tippen scrollt zu den Begründungen. Gemessen (Bilder Lauf 23, 1 pt ≈ 1 px): bei Mia
+/// endet die zweite Begründung bei y ≈ 815, die Kante (Verlauf über „Fertig“) liegt bei y ≈ 762 – ein kompakterer
+/// Kopf bringt höchstens ≈ 10 pt (bei „Ich“ fehlen ≈ 190 pt), darum der Hinweis statt weiterer Verdichtung.
+struct ReasonEdgeHint: ViewModifier {
+    let proxy: ScrollViewProxy
+    /// Unten nicht ganz lesbarer Streifen (Verlauf über der Knopfleiste).
+    var fade: CGFloat = 0
+
+    @State private var bottoms: [String: CGFloat] = [:]
+    @State private var visibleBottom: CGFloat = .greatestFiniteMagnitude
+
+    func body(content: Content) -> some View {
+        content
+            .coordinateSpace(name: CheckReport.scrollSpace)
+            .onPreferenceChange(ReasonBottomsKey.self) { value in bottoms = value }
+            .background(
+                GeometryReader { geo in
+                    let bottom = geo.size.height - geo.safeAreaInsets.bottom
+                    Color.clear
+                        .onAppear { visibleBottom = bottom }
+                        .onChange(of: bottom) { _, new in visibleBottom = new }
+                }
+            )
+            .overlay(alignment: .bottom) {
+                let hidden = ReasonEdgeHint.hiddenCount(bottoms: Array(bottoms.values), visibleBottom: visibleBottom,
+                                                        fade: fade)
+                if hidden > 0 {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(CheckReport.reasonsID, anchor: .center) }
+                    } label: {
+                        Text(ReasonEdgeHint.text(hidden))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(Palette.paper))
+                            .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    // Über dem Verlauf, damit der Hinweis selbst nie verblasst.
+                    .padding(.bottom, fade + ReasonEdgeHint.bottomGap)
+                    .accessibilityHint(T("bon.reasons.more.hint"))
+                }
+            }
+    }
+
+    /// Abstand des Hinweises über der Kante (über dem Verlauf).
+    static let bottomGap: CGFloat = 6
+
+    /// Zahl der Begründungen, deren Unterkante unter der lesbaren Kante liegt (sichtbare Unterkante minus Verlauf).
+    static func hiddenCount(bottoms: [CGFloat], visibleBottom: CGFloat, fade: CGFloat) -> Int {
+        let limit = visibleBottom - fade
+        return bottoms.filter { $0 > limit }.count
+    }
+
+    /// „1 weitere Begründung ↓“ / „3 weitere Begründungen ↓“.
+    static func text(_ count: Int) -> String {
+        count == 1 ? T("bon.reasons.more.one") : T("bon.reasons.more.many", count)
     }
 }
 

@@ -44,7 +44,7 @@
 
 "card.custom.hint" = "Własne wpisy nie są tłumaczone.";
 "card.disclaimer" = "Karta nie zastąpi rozmowy. Przy ciężkiej alergii zawsze pytaj, jak przygotowano jedzenie.";
-"card.empty.body" = "Wybierz alergeny w profilu, a tu pojawi się twoja karta.";
+"card.empty.body" = "Wybierz alergeny w profilu, a tu pojawi się twoja karta alergii.";
 "card.empty.title" = "Brak alergenów";
 "card.intro" = "Pokaż kartę w restauracji lub przy ladzie. Działa też bez internetu.";
 "card.language" = "Język karty";
@@ -165,7 +165,7 @@
 "plan.step1.d" = "Cały skład musi być na zdjęciu – przód się nie liczy.";
 "plan.step2" = "Porównaj odczytany tekst";
 "plan.step2.d" = "Widzisz, co odczytano i dlaczego to się liczy. Błędy możesz poprawić.";
-"plan.step3" = "Karta do restauracji";
+"plan.step3" = "Karta alergii do restauracji";
 "plan.step3.d" = "Twoja karta alergii w dziesięciu językach jest gotowa, offline i bez subskrypcji.";
 "plan.sub" = "Tak Spurenfrei sprawdza dla ciebie. Wszystko możesz później zmienić w profilu.";
 "plan.title" = "Twój plan ochrony";
@@ -336,7 +336,7 @@
 "summary.possible" = "możliwe: %@";
 "summary.traces" = "Ślady: %@";
 
-"tab.card" = "Karta";
+"tab.card" = "Karta alergii";
 "tab.check" = "Sprawdź";
 "tab.profile" = "Profil";
 "tab.shelf" = "Produkty";
@@ -385,7 +385,7 @@
 "core.price" = "Bezpłatne sprawdzenia na start: %1$d. Potem Premium za %2$@ za %3$@, w każdej chwili możesz zrezygnować. Wcześniej nic nie jest pobierane.";
 "core.price.trial" = "Bezpłatne sprawdzenia na start: %1$d. Premium: bezpłatny okres próbny %4$d dni, potem %2$@ za %3$@, w każdej chwili możesz zrezygnować. Wcześniej nic nie jest pobierane.";
 "core.price.free" = "Bezpłatne sprawdzenia na start: %d. Cenę Premium zobaczysz, zanim cokolwiek zostanie pobrane.";
-"home.row.card" = "Pokaż kartę alarmową";
+"home.row.card" = "Pokaż kartę alergii";
 "home.row.card.sub" = "Do pokazania w restauracji, także offline";
 "home.row.menu.sub" = "Znajdź dania z twoimi alergenami";
 "home.row.dish.sub" = "Zdjęcie talerza, pytania do obsługi";
@@ -408,8 +408,9 @@
 "bon.read.done" = "Odczytane składniki: %d";
 "bon.list.head" = "Składniki";
 "bon.list.searched" = "Składniki · Szukano: %@";
-"bon.legend.filled" = "zawiera";
-"bon.legend.dashed" = "ślad lub możliwe";
+"bon.reasons.more.one" = "Jeszcze 1 uzasadnienie ↓";
+"bon.reasons.more.many" = "Więcej uzasadnień: %d ↓";
+"bon.reasons.more.hint" = "Przechodzi do uzasadnień.";
 "bon.legend.avoid" = "unikać";
 "bon.legend.caution" = "ostrożnie";
 "readnote.me" = "Przeczytane dla ciebie";

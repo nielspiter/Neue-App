@@ -44,7 +44,7 @@
 
 "card.custom.hint" = "Your own entries stay untranslated.";
 "card.disclaimer" = "The card doesn’t replace a conversation. With a severe allergy always ask how the food is prepared.";
-"card.empty.body" = "Choose your allergens in your profile and your card appears here.";
+"card.empty.body" = "Choose your allergens in your profile and your allergy card appears here.";
 "card.empty.title" = "No allergens yet";
 "card.intro" = "Show the card at a restaurant or counter. It works offline too.";
 "card.language" = "Card language";
@@ -165,7 +165,7 @@
 "plan.step1.d" = "The whole ingredient list must be in the photo – the front doesn’t count.";
 "plan.step2" = "Compare the read text";
 "plan.step2.d" = "You see what was read and why it counts. You correct any mistakes.";
-"plan.step3" = "Card for restaurants";
+"plan.step3" = "Allergy card for restaurants";
 "plan.step3.d" = "Your allergy card in ten languages is ready, offline and without a subscription.";
 "plan.sub" = "This is how Spurenfrei checks for you. You can change everything later in your profile.";
 "plan.title" = "Your protection plan";
@@ -336,7 +336,7 @@
 "summary.possible" = "possible: %@";
 "summary.traces" = "Traces: %@";
 
-"tab.card" = "Card";
+"tab.card" = "Allergy card";
 "tab.check" = "Check";
 "tab.profile" = "Profile";
 "tab.shelf" = "Products";
@@ -385,7 +385,7 @@
 "core.price" = "Free checks to start: %1$d. Premium afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "core.price.trial" = "Free checks to start: %1$d. Premium: %4$d days free, then %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "core.price.free" = "Free checks to start: %d. You will see the Premium price before anything is charged.";
-"home.row.card" = "Show emergency card";
+"home.row.card" = "Show allergy card";
 "home.row.card.sub" = "To show at a restaurant, works offline";
 "home.row.menu.sub" = "Find dishes with your allergens";
 "home.row.dish.sub" = "Photo of the plate, questions for staff";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingredients read";
 "bon.list.head" = "Ingredients";
 "bon.list.searched" = "Ingredients · Searched: %@";
-"bon.legend.filled" = "listed";
-"bon.legend.dashed" = "trace or possible";
+"bon.reasons.more.one" = "1 more reason ↓";
+"bon.reasons.more.many" = "%d more reasons ↓";
+"bon.reasons.more.hint" = "Jumps to the reasons.";
 "bon.legend.avoid" = "avoid";
 "bon.legend.caution" = "caution";
 "readnote.me" = "Read for you";

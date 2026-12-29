@@ -169,7 +169,8 @@ struct VerdictStyle {
         switch verdict.level {
         case .contains:
             color = Palette.redInk
-            symbol = "xmark.octagon.fill"
+            // Lauf 24 (AB1): aus `FindingStatus.symbol` (eine Quelle für „enthalten“).
+            symbol = FindingStatus.contains.symbol
             title = T("verdict.contains")
             subtitle = T("verdict.contains.sub")
         case .traces:
@@ -397,14 +398,10 @@ struct VerdictHeader: View {
 
     /// Zeichen vor dem Urteil. Lauf 12 (L3): "Kein Treffer" mit Lupe in Schiefer (gesucht, nicht freigegeben; kein
     /// Häkchen), vorher ohne Zeichen.
+    /// Lauf 22 (Y1, Sicherheit): Zeichen für „möglich/unklar“ wie in Liste und Zutatenliste (vorher rote Raute).
+    /// Lauf 24 (AB1): eine Funktion für Kopf und Querverweis (`CrossCheck.symbol`), vorher zwei gleiche Tabellen.
     static func symbol(for verdict: Verdict) -> String? {
-        switch verdict.level {
-        case .nothingFound: return noHitSymbol
-        case .contains: return "xmark.octagon.fill"
-        case .traces: return verdict.tracesMatter ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
-        // Lauf 22 (Y1, Sicherheit): Zeichen für „möglich/unklar“ wie in Liste und Zutatenliste (vorher rote Raute).
-        case .unclear: return FindingStatus.possible.symbol
-        }
+        CrossCheck.symbol(for: verdict)
     }
 
     /// Lauf 12 (L3): Lupe vor „Kein Treffer“. Lauf 15 (O4): neutraler Kreis mit Strich statt Lupe (die Lupe wirkte
@@ -579,14 +576,16 @@ struct HitChip: View {
 
     static func style(_ status: FindingStatus, tracesMatter: Bool) -> Style {
         let tone = status.tone(tracesMatter: tracesMatter)
+        // Lauf 24 (AB1, Sicherheit): jeder Chip trägt das Zeichen seiner Stufe aus `FindingStatus.symbol` – dieselbe
+        // Funktion wie in „Produkte“, Querverweis und Legende (vorher hatten Spur- und möglich-Chips kein Zeichen).
         if status == .contains {
             return Style(fill: Palette.hitFill, line: Palette.hitLine, text: Palette.redInk, dashed: false,
-                         weight: .bold, symbol: "xmark.octagon.fill")
+                         weight: .bold, symbol: status.symbol)
         }
         // Lauf 19 (T5): Spur-Chip auf Papier statt durchsichtig – auf dem rosa Kopf (#FCE8E8) hatte Bernstein #9A6200 nur
         // 4,3:1, auf Papier #FFFCF6 5,0:1 (dunkel #F2B84B auf #312B25 7,8:1). Weiter ohne Rot-Fläche, gestrichelt.
         return Style(fill: HitChip.traceFill, line: tone.underline ?? Palette.traceLine, text: tone.ink, dashed: true,
-                     weight: .semibold, symbol: nil)
+                     weight: .semibold, symbol: status.symbol)
     }
 
     /// Lauf 19 (T5): Grund des Spur-/möglich-Chips.
@@ -1026,8 +1025,9 @@ struct ReceiptLegend: View {
     var tracesMatter = false
 
     /// Lauf 11 (H8): Muster wie im Text – Fläche = `MarkTone.red`, gestrichelt = Ton der Spur dieser Person.
+    /// Lauf 24 (AB1): drei Muster (enthalten, Spur, möglich) – je Stufe ein eigener Eintrag.
     static func sampleTones(tracesMatter: Bool) -> [MarkTone] {
-        [FindingStatus.contains.tone(tracesMatter: tracesMatter), FindingStatus.traces.tone(tracesMatter: tracesMatter)]
+        stages.map { $0.tone(tracesMatter: tracesMatter) }
     }
 
     /// Lauf 10 (V2, F1-Rest): zwei saubere Zeilen statt einer, die in fr/pl bei ≈311/313 pt mitten umbrach. Zeile 1
@@ -1040,24 +1040,30 @@ struct ReceiptLegend: View {
     /// gleich. Die Muster der ersten Zeile tragen die Farbe nach der Stärke der gewählten Person (rot bei schwerer
     /// Allergie, sonst ocker); die zweite Zeile erklärt, was die Farben heißen (vorher sah die Legende je Person
     /// anders aus, ohne Erklärung).
-    static let rows: [[String]] = [["bon.legend.filled", "bon.legend.dashed"], ["bon.legend.avoid", "bon.legend.caution"]]
+    /// Lauf 24 (AB1, Sicherheit): erste Zeile = die drei Stufen getrennt („enthalten“, „Spur“, „möglich“) mit
+    /// denselben Wörtern wie die Chips; der Sammeleintrag „Spur oder möglich“ ist weg.
+    static let rows: [[String]] = [["bon.contains", "bon.traces", "bon.possible"], ["bon.legend.avoid", "bon.legend.caution"]]
+    /// Lauf 24 (AB1): Stufen der ersten Zeile, in dieser Reihenfolge (Schlüssel wie `CheckReport.statusWord`).
+    static let stages: [FindingStatus] = [.contains, .traces, .possible]
     /// Lauf 16 (Q5): Vorspann der Farb-Zeile.
     static let colorLeadKey = "bon.legend.color"
     /// Texte der Legende, für jede Person dieselben.
     static let keys: [String] = rows.flatMap { $0 }
-    static let sampleWidth: CGFloat = 20
-    static let sampleHeight: CGFloat = 12
     static let dotSize: CGFloat = 9
     /// Farbpunkte: Rot = meiden, Bernstein = Vorsicht.
     static let dotColors: [Color] = [Palette.hitLine, Palette.traceLine]
 
+    /// Lauf 24 (AB1): Zeichen eines Legenden-Eintrags – genau `FindingStatus.symbol` (wie Chip und Liste).
+    static func symbol(for status: FindingStatus) -> String { status.symbol }
+
     var body: some View {
-        let tones = ReceiptLegend.sampleTones(tracesMatter: tracesMatter)
         // Lauf 15 (O7): eine Zeile, zwei Zeichen. Lauf 16 (Q5): darunter fest „Farbe: ● meiden ● Vorsicht“.
+        // Lauf 24 (AB1): drei Einträge – Stufenzeichen plus das Wort, markiert wie im Text (Fläche bzw. gestrichelt).
         VStack(alignment: .leading, spacing: 4) {
             FlowLayout(spacing: 12) {
-                item(sample(tones[0]), text: T("bon.legend.filled"))
-                item(sample(tones[1]), text: T("bon.legend.dashed"))
+                ForEach(ReceiptLegend.stages, id: \.self) { status in
+                    stageItem(status)
+                }
             }
             FlowLayout(spacing: 10) {
                 Text(T("bon.legend.color")).lineLimit(1)
@@ -1083,11 +1089,23 @@ struct ReceiptLegend: View {
             .accessibilityHidden(true)
     }
 
-    /// Lauf 11 (H8): dasselbe Feld wie die Markierung im Text.
-    private func sample(_ tone: MarkTone) -> some View {
-        MarkFill(tone: tone)
-            .frame(width: ReceiptLegend.sampleWidth, height: ReceiptLegend.sampleHeight)
-            .accessibilityHidden(true)
+    /// Lauf 11 (H8): dasselbe Feld wie die Markierung im Text. Lauf 24 (AB1): das Wort selbst trägt die Markierung
+    /// (`MarkFill`), davor das Stufenzeichen in der Farbe dieser Person.
+    private func stageItem(_ status: FindingStatus) -> some View {
+        let tone = status.tone(tracesMatter: tracesMatter)
+        return HStack(spacing: 4) {
+            Image(systemName: ReceiptLegend.symbol(for: status))
+                .font(.system(size: size - 1, weight: .bold))
+                .foregroundStyle(tone.ink)
+                .accessibilityHidden(true)
+            Text(CheckReport.statusWord(status, tracesMatter: tracesMatter))
+                .fontWeight(tone.weight)
+                .foregroundStyle(tone.onFill)
+                .lineLimit(1)
+                .padding(.horizontal, 2)
+                .padding(.bottom, 1)
+                .background(MarkFill(tone: tone))
+        }
     }
 }
 

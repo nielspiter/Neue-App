@@ -44,7 +44,7 @@
 
 "card.custom.hint" = "Tus entradas propias no se traducen.";
 "card.disclaimer" = "La tarjeta no sustituye una conversación. Con una alergia grave, pregunta siempre cómo se prepara la comida.";
-"card.empty.body" = "Elige tus alérgenos en tu perfil y aquí aparecerá tu tarjeta.";
+"card.empty.body" = "Elige tus alérgenos en tu perfil y aquí aparecerá tu tarjeta de alergias.";
 "card.empty.title" = "Aún no hay alérgenos";
 "card.intro" = "Muestra la tarjeta en el restaurante o en el mostrador. También funciona sin internet.";
 "card.language" = "Idioma de la tarjeta";
@@ -165,7 +165,7 @@
 "plan.step1.d" = "Toda la lista de ingredientes debe salir en la foto; el frente no cuenta.";
 "plan.step2" = "Compara el texto leído";
 "plan.step2.d" = "Ves lo que se leyó y por qué cuenta. Los errores los corriges tú.";
-"plan.step3" = "Tarjeta para restaurantes";
+"plan.step3" = "Tarjeta de alergias para restaurantes";
 "plan.step3.d" = "Tu tarjeta de alergias en diez idiomas está lista, sin conexión y sin suscripción.";
 "plan.sub" = "Así revisa Spurenfrei por ti. Puedes cambiarlo todo más tarde en tu perfil.";
 "plan.title" = "Tu plan de protección";
@@ -336,7 +336,7 @@
 "summary.possible" = "posible: %@";
 "summary.traces" = "Trazas: %@";
 
-"tab.card" = "Tarjeta";
+"tab.card" = "Tarjeta de alergias";
 "tab.check" = "Revisar";
 "tab.profile" = "Perfil";
 "tab.shelf" = "Productos";
@@ -385,7 +385,7 @@
 "core.price" = "Revisiones gratis al empezar: %1$d. Después, Premium a %2$@ al %3$@, cancelable en cualquier momento. Antes no se cobra nada.";
 "core.price.trial" = "Revisiones gratis al empezar: %1$d. Premium: %4$d días de prueba gratuita y después %2$@ al %3$@, cancelable en cualquier momento. Antes no se cobra nada.";
 "core.price.free" = "Revisiones gratis al empezar: %d. Verás el precio de Premium antes de que se cobre nada.";
-"home.row.card" = "Mostrar tarjeta de emergencia";
+"home.row.card" = "Mostrar tarjeta de alergias";
 "home.row.card.sub" = "Para enseñar en el restaurante, también sin internet";
 "home.row.menu.sub" = "Encuentra platos con tus alérgenos";
 "home.row.dish.sub" = "Foto del plato, preguntas para el personal";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingredientes leídos";
 "bon.list.head" = "Ingredientes";
 "bon.list.searched" = "Ingredientes · Buscado: %@";
-"bon.legend.filled" = "contiene";
-"bon.legend.dashed" = "traza o posible";
+"bon.reasons.more.one" = "1 motivo más ↓";
+"bon.reasons.more.many" = "%d motivos más ↓";
+"bon.reasons.more.hint" = "Salta a los motivos.";
 "bon.legend.avoid" = "evitar";
 "bon.legend.caution" = "precaución";
 "readnote.me" = "Leído para ti";

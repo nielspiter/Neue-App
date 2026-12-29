@@ -44,11 +44,11 @@
 
 "card.custom.hint" = "Tes propres entrées ne sont pas traduites.";
 "card.disclaimer" = "La carte ne remplace pas une conversation. En cas d’allergie sévère, demande toujours comment le plat est préparé.";
-"card.empty.body" = "Choisis tes allergènes dans ton profil et ta carte apparaîtra ici.";
+"card.empty.body" = "Choisis tes allergènes dans ton profil et ta carte d’allergie apparaîtra ici.";
 "card.empty.title" = "Pas encore d’allergènes";
 "card.intro" = "Montre la carte au restaurant ou au comptoir. Elle fonctionne aussi sans Internet.";
 "card.language" = "Langue de la carte";
-"card.preview" = "Carte d’allergies · %@";
+"card.preview" = "Carte d’allergie · %@";
 "card.preview.severe" = "Même des traces sont dangereuses. Merci d’utiliser des ustensiles propres.";
 "card.show" = "Montrer au personnel";
 
@@ -165,7 +165,7 @@
 "plan.step1.d" = "Toute la liste d’ingrédients doit être sur la photo – le devant ne compte pas.";
 "plan.step2" = "Comparer le texte lu";
 "plan.step2.d" = "Tu vois ce qui a été lu et pourquoi ça compte. Tu corriges les erreurs.";
-"plan.step3" = "Carte pour le restaurant";
+"plan.step3" = "Carte d’allergie pour le restaurant";
 "plan.step3.d" = "Ta carte d’allergie en dix langues est prête, hors ligne et sans abonnement.";
 "plan.sub" = "Voici comment Spurenfrei vérifie pour toi. Tu peux tout modifier plus tard dans ton profil.";
 "plan.title" = "Ton plan de protection";
@@ -336,7 +336,7 @@
 "summary.possible" = "possible : %@";
 "summary.traces" = "Traces : %@";
 
-"tab.card" = "Carte";
+"tab.card" = "Carte d’allergie";
 "tab.check" = "Vérifier";
 "tab.profile" = "Profil";
 "tab.shelf" = "Produits";
@@ -385,7 +385,7 @@
 "core.price" = "Vérifications gratuites au départ : %1$d. Ensuite Premium à %2$@ par %3$@, résiliable à tout moment. Rien n'est prélevé avant.";
 "core.price.trial" = "Vérifications gratuites au départ : %1$d. Premium : %4$d jours d'essai gratuit, puis %2$@ par %3$@, résiliable à tout moment. Rien n'est prélevé avant.";
 "core.price.free" = "Vérifications gratuites au départ : %d. Tu verras le prix de Premium avant tout prélèvement.";
-"home.row.card" = "Montrer la carte d’urgence";
+"home.row.card" = "Montrer la carte d’allergie";
 "home.row.card.sub" = "À montrer au restaurant, même hors ligne";
 "home.row.menu.sub" = "Trouver les plats avec tes allergènes";
 "home.row.dish.sub" = "Photo de l’assiette, questions pour le personnel";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingrédients lus";
 "bon.list.head" = "Ingrédients";
 "bon.list.searched" = "Ingrédients · Recherché : %@";
-"bon.legend.filled" = "contenu";
-"bon.legend.dashed" = "trace ou possible";
+"bon.reasons.more.one" = "1 autre raison ↓";
+"bon.reasons.more.many" = "%d autres raisons ↓";
+"bon.reasons.more.hint" = "Va aux raisons.";
 "bon.legend.avoid" = "éviter";
 "bon.legend.caution" = "prudence";
 "readnote.me" = "Lu pour toi";

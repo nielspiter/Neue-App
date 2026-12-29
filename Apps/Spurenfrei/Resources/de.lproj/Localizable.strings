@@ -44,7 +44,7 @@
 
 "card.custom.hint" = "Eigene Einträge bleiben unübersetzt.";
 "card.disclaimer" = "Die Karte ersetzt kein Gespräch. Bei schwerer Allergie frage immer nach, wie das Essen zubereitet wird.";
-"card.empty.body" = "Wähle im Profil deine Allergene, dann entsteht hier deine Karte.";
+"card.empty.body" = "Wähle im Profil deine Allergene, dann entsteht hier deine Allergie-Karte.";
 "card.empty.title" = "Noch keine Allergene";
 "card.intro" = "Zeige die Karte im Restaurant oder an der Theke. Sie funktioniert auch ohne Internet.";
 "card.language" = "Sprache der Karte";
@@ -165,7 +165,7 @@
 "plan.step1.d" = "Die ganze Zutatenliste muss drauf sein – die Vorderseite zählt nicht.";
 "plan.step2" = "Gelesenen Text vergleichen";
 "plan.step2.d" = "Du siehst, was gelesen wurde und warum es zählt. Fehler berichtigst du.";
-"plan.step3" = "Karte fürs Restaurant";
+"plan.step3" = "Allergie-Karte fürs Restaurant";
 "plan.step3.d" = "Deine Allergie-Karte in zehn Sprachen ist schon fertig, ohne Internet und ohne Abo.";
 "plan.sub" = "So prüft Spurenfrei für dich. Du kannst alles später im Profil ändern.";
 "plan.title" = "Dein Schutzplan";
@@ -336,7 +336,7 @@
 "summary.possible" = "möglich: %@";
 "summary.traces" = "Spuren: %@";
 
-"tab.card" = "Karte";
+"tab.card" = "Allergie-Karte";
 "tab.check" = "Prüfen";
 "tab.profile" = "Profil";
 "tab.shelf" = "Produkte";
@@ -385,7 +385,7 @@
 "core.price" = "Gratis-Prüfungen zum Start: %1$d. Premium danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "core.price.trial" = "Gratis-Prüfungen zum Start: %1$d. Premium: %4$d Tage gratis testen, danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "core.price.free" = "Gratis-Prüfungen zum Start: %d. Den Preis für Premium siehst du, bevor irgendetwas abgebucht wird.";
-"home.row.card" = "Notfall-Karte zeigen";
+"home.row.card" = "Allergie-Karte zeigen";
 "home.row.card.sub" = "Zum Vorzeigen im Restaurant, auch ohne Internet";
 "home.row.menu.sub" = "Gerichte mit deinen Allergenen finden";
 "home.row.dish.sub" = "Foto vom Teller, Fragen fürs Personal";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d Zutaten gelesen";
 "bon.list.head" = "Zutatenliste";
 "bon.list.searched" = "Zutatenliste · Gesucht: %@";
-"bon.legend.filled" = "steht drin";
-"bon.legend.dashed" = "Spur oder möglich";
+"bon.reasons.more.one" = "1 weitere Begründung ↓";
+"bon.reasons.more.many" = "%d weitere Begründungen ↓";
+"bon.reasons.more.hint" = "Springt zu den Begründungen.";
 "bon.legend.avoid" = "meiden";
 "bon.legend.caution" = "Vorsicht";
 "readnote.me" = "Gelesen für dich";

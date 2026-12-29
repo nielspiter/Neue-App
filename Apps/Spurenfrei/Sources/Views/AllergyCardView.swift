@@ -69,6 +69,14 @@ struct AllergyCardScreen: View {
             }
             // Lauf 17 (R8): Knöpfe fest über der Menüleiste (TabShell hält den Platz der Leiste frei).
             // Lauf 19 (T9): keine feste Leiste unten mehr; die Knöpfe stehen über der Karte (`actionRow`).
+            // Lauf 24 (AB16): weicher Übergang über der Menüleiste wie über „Fertig“ im Bericht – eine Zeile, die die
+            // Leiste erreicht („Außerdem:“ bei y 803–815, Leiste ab y 810), läuft aus statt hart angeschnitten zu sein.
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [Palette.linen.opacity(0), Palette.linen], startPoint: .top, endPoint: .bottom)
+                    .frame(height: AllergyCardScreen.edgeFade)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             .linenBackground()
             .navigationTitle(T("tab.card"))
             .toolbar(.hidden, for: .navigationBar)
@@ -236,7 +244,13 @@ struct AllergyCardScreen: View {
     }
 
     /// D28 (Lauf 4): Abstand unter dem letzten Inhalt. Lauf 6 (D34): 24 pt über der Leiste.
-    static let bottomPadding: CGFloat = 24
+    /// Lauf 24 (AB16): 48 – am Ende liegt zwischen letzter Zeile und Verlauf (`edgeFade`) noch 24 pt frei, nichts
+    /// steht am Ende halb im Verlauf oder unter der Leiste.
+    static let bottomPadding: CGFloat = 48
+    /// Lauf 24 (AB16): Höhe des Verlaufs über der Menüleiste (wie `CheckResultView.fadeHeight`).
+    static let edgeFade: CGFloat = 24
+    /// Lauf 24 (AB16): freier Abstand am Ende über dem Verlauf (getestet ≥ eine Zeile Fußnote).
+    static var endGapAboveFade: CGFloat { bottomPadding - edgeFade }
 
     /// Lauf 6 (D34): Hinweis nur, wenn ein eigener Eintrag auf der Karte so bleibt, wie er eingetippt wurde (keine
     /// fertige Gruppe wie Laktose) und die Karte in einer anderen Sprache als die App steht.

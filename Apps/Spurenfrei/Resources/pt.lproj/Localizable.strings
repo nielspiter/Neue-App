@@ -44,7 +44,7 @@
 
 "card.custom.hint" = "As tuas entradas não são traduzidas.";
 "card.disclaimer" = "O cartão não substitui uma conversa. Com uma alergia grave, pergunta sempre como a comida é preparada.";
-"card.empty.body" = "Escolhe os teus alergénios no perfil e o teu cartão aparece aqui.";
+"card.empty.body" = "Escolhe os teus alergénios no perfil e o teu cartão de alergias aparece aqui.";
 "card.empty.title" = "Ainda sem alergénios";
 "card.intro" = "Mostra o cartão no restaurante ou ao balcão. Também funciona sem internet.";
 "card.language" = "Língua do cartão";
@@ -165,7 +165,7 @@
 "plan.step1.d" = "A lista de ingredientes inteira tem de aparecer na foto – a frente não conta.";
 "plan.step2" = "Compara o texto lido";
 "plan.step2.d" = "Vês o que foi lido e porque conta. Os erros corriges tu.";
-"plan.step3" = "Cartão para restaurantes";
+"plan.step3" = "Cartão de alergias para restaurantes";
 "plan.step3.d" = "O teu cartão de alergias em dez línguas está pronto, offline e sem subscrição.";
 "plan.sub" = "É assim que o Spurenfrei verifica por ti. Podes mudar tudo mais tarde no perfil.";
 "plan.title" = "O teu plano de proteção";
@@ -336,7 +336,7 @@
 "summary.possible" = "possível: %@";
 "summary.traces" = "Vestígios: %@";
 
-"tab.card" = "Cartão";
+"tab.card" = "Cartão de alergias";
 "tab.check" = "Verificar";
 "tab.profile" = "Perfil";
 "tab.shelf" = "Produtos";
@@ -385,7 +385,7 @@
 "core.price" = "Verificações grátis para começar: %1$d. Depois, Premium por %2$@ por %3$@, cancelável a qualquer momento. Até lá, nada é cobrado.";
 "core.price.trial" = "Verificações grátis para começar: %1$d. Premium: %4$d dias de teste grátis e depois %2$@ por %3$@, cancelável a qualquer momento. Até lá, nada é cobrado.";
 "core.price.free" = "Verificações grátis para começar: %d. Vês o preço do Premium antes de qualquer cobrança.";
-"home.row.card" = "Mostrar cartão de emergência";
+"home.row.card" = "Mostrar cartão de alergias";
 "home.row.card.sub" = "Para mostrar no restaurante, também offline";
 "home.row.menu.sub" = "Encontra pratos com os teus alergénios";
 "home.row.dish.sub" = "Foto do prato, perguntas para o pessoal";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingredientes lidos";
 "bon.list.head" = "Ingredientes";
 "bon.list.searched" = "Ingredientes · Procurado: %@";
-"bon.legend.filled" = "contém";
-"bon.legend.dashed" = "vestígio ou possível";
+"bon.reasons.more.one" = "Mais 1 motivo ↓";
+"bon.reasons.more.many" = "Mais %d motivos ↓";
+"bon.reasons.more.hint" = "Salta para os motivos.";
 "bon.legend.avoid" = "evitar";
 "bon.legend.caution" = "cuidado";
 "readnote.me" = "Lido para ti";

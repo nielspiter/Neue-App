@@ -539,6 +539,7 @@ struct CheckDetailView: View {
     @State private var correcting = false
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             if let analysis = check.analysis {
                 let previous = ShelfInsights.previous(of: check, in: all)
@@ -590,9 +591,14 @@ struct CheckDetailView: View {
                 .padding(.bottom, 24)
             }
         }
+        // Lauf 24 (AB2, Sicherheit): wie nach dem Foto „n weitere Begründungen ↓“ an der Kante über der Menüleiste.
+        .modifier(ReasonEdgeHint(proxy: proxy))
+        }
         .linenBackground()
         .navigationTitle(check.displayName)
         .navigationBarTitleDisplayMode(.inline)
+        // Lauf 24 (AB5): Kopfleiste im Papierton wie der Bericht nach dem Foto.
+        .toolbarBackground(CheckResultView.headerBackground, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash") }

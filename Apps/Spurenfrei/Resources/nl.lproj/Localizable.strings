@@ -44,7 +44,7 @@
 
 "card.custom.hint" = "Je eigen items worden niet vertaald.";
 "card.disclaimer" = "De kaart vervangt geen gesprek. Vraag bij een ernstige allergie altijd hoe het eten wordt bereid.";
-"card.empty.body" = "Kies je allergenen in je profiel, dan verschijnt hier je kaart.";
+"card.empty.body" = "Kies je allergenen in je profiel, dan verschijnt hier je allergiekaart.";
 "card.empty.title" = "Nog geen allergenen";
 "card.intro" = "Laat de kaart zien in een restaurant of aan de balie. Hij werkt ook zonder internet.";
 "card.language" = "Taal van de kaart";
@@ -165,7 +165,7 @@
 "plan.step1.d" = "De hele ingrediëntenlijst moet op de foto – de voorkant telt niet.";
 "plan.step2" = "Vergelijk de gelezen tekst";
 "plan.step2.d" = "Je ziet wat er gelezen is en waarom het telt. Fouten verbeter je zelf.";
-"plan.step3" = "Kaart voor restaurants";
+"plan.step3" = "Allergiekaart voor restaurants";
 "plan.step3.d" = "Je allergiekaart in tien talen staat klaar, offline en zonder abonnement.";
 "plan.sub" = "Zo controleert Spurenfrei voor jou. Je kunt alles later in je profiel wijzigen.";
 "plan.title" = "Jouw beschermingsplan";
@@ -336,7 +336,7 @@
 "summary.possible" = "mogelijk: %@";
 "summary.traces" = "Sporen: %@";
 
-"tab.card" = "Kaart";
+"tab.card" = "Allergiekaart";
 "tab.check" = "Controleren";
 "tab.profile" = "Profiel";
 "tab.shelf" = "Producten";
@@ -385,7 +385,7 @@
 "core.price" = "Gratis controles om mee te beginnen: %1$d. Daarna Premium voor %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
 "core.price.trial" = "Gratis controles om mee te beginnen: %1$d. Premium: %4$d dagen gratis proberen, daarna %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
 "core.price.free" = "Gratis controles om mee te beginnen: %d. De prijs van Premium zie je voordat er iets wordt afgeschreven.";
-"home.row.card" = "Noodkaart tonen";
+"home.row.card" = "Allergiekaart tonen";
 "home.row.card.sub" = "Om te tonen in het restaurant, ook offline";
 "home.row.menu.sub" = "Gerechten met jouw allergenen vinden";
 "home.row.dish.sub" = "Foto van het bord, vragen voor het personeel";
@@ -408,8 +408,9 @@
 "bon.read.done" = "%d ingrediënten gelezen";
 "bon.list.head" = "Ingrediënten";
 "bon.list.searched" = "Ingrediënten · Gezocht: %@";
-"bon.legend.filled" = "staat erin";
-"bon.legend.dashed" = "spoor of mogelijk";
+"bon.reasons.more.one" = "Nog 1 reden ↓";
+"bon.reasons.more.many" = "Nog %d redenen ↓";
+"bon.reasons.more.hint" = "Springt naar de redenen.";
 "bon.legend.avoid" = "vermijden";
 "bon.legend.caution" = "voorzichtig";
 "readnote.me" = "Gelezen voor jou";

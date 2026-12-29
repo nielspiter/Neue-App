@@ -118,7 +118,8 @@ struct ShieldPlanView: View {
                     .tracking(ReceiptFont.monoTracking)
                     .foregroundStyle(Palette.mono)
                 HStack(spacing: 8) {
-                    Image(systemName: "xmark.octagon.fill")
+                    // Lauf 24 (AB1): Zeichen „enthalten“ aus `FindingStatus.symbol` wie überall.
+                    Image(systemName: FindingStatus.contains.symbol)
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(Palette.hitLine)
                         .accessibilityHidden(true)

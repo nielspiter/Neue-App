@@ -232,7 +232,21 @@ struct PhotoSpotView: View {
     @State private var detent: PresentationDetent = PhotoSpotView.fittedDetent(contentHeight: 0)
 
     /// Lauf 21 (W3): Platz für Titelleiste und unteren Rand des Blatts (Punkte), zur Inhaltshöhe dazu.
-    static let sheetChrome: CGFloat = 100
+    /// Lauf 24 (AB6): 72 statt 100. Gemessen (Bild 3-ergebnis-stelle-im-foto, Lauf 23, 1 pt ≈ 1 px): Blattkante oben
+    /// y 415, Inhalt (mit 16 pt Rand) ab y 484 → 69 pt über dem Inhalt; Inhalt endet y 826, Blatt bei y 890 – 64 pt
+    /// leerer Fuß (≈ 80 pt unter der letzten Zeile). 28 pt weniger lassen nur den Rand des Blatts frei.
+    static let sheetChrome: CGFloat = 72
+    /// Lauf 24 (AB6): gemessener Platz über dem Inhalt (Titelleiste); `sheetChrome` darf nie darunter liegen, sonst
+    /// scrollt der Inhalt und „Keine Garantie“ läge unter der Kante.
+    static let measuredTopChrome: CGFloat = 69
+
+    /// Lauf 24 (AB3, Sicherheit): Zeile unter dem Titel „gefunden als „Haselnüsse““ – nur wenn der Titel ein
+    /// Oberbegriff ist, der sich vom gefundenen Wort unterscheidet (sonst stünde dasselbe Wort zweimal).
+    static func foundLine(title: String?, term: String) -> String? {
+        let word = term.trimmingCharacters(in: .whitespaces)
+        guard let title, !word.isEmpty, Matching.key(title) != Matching.key(word) else { return nil }
+        return T("bon.found", word)
+    }
     /// Lauf 21 (W3): niedrigste Blatthöhe (auch beim Suchen, bevor der Inhalt gemessen ist).
     static let minSheetHeight: CGFloat = 320
 
@@ -289,6 +303,24 @@ struct PhotoSpotView: View {
             .navigationTitle(title ?? term)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // Lauf 24 (AB3, Sicherheit): unter dem Titel „Nüsse“ die Zeile „gefunden als „Haselnüsse““ – wie in
+                // der Begründungsliste des Berichts (`bon.found`). Vorher stand nur „Nüsse“ über dem markierten Wort.
+                if let found = PhotoSpotView.foundLine(title: title, term: term) {
+                    ToolbarItem(placement: .principal) {
+                        VStack(spacing: 0) {
+                            Text(title ?? term)
+                                .font(.headline)
+                                .foregroundStyle(Palette.ink)
+                            Text(found)
+                                .font(.caption)
+                                .foregroundStyle(ReceiptFont.detailColor)
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isHeader)
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.close")) { dismiss() }
                 }
