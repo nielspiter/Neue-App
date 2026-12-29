@@ -1366,7 +1366,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(IdeaCard.difficultyText("hard"), T("recipe.hard"))
         XCTAssertEqual(IdeaCard.difficultyText("anything"), T("recipe.medium"))
         // Lauf 5 „Küchentisch“ verlangt es: Karte Radius 20 mit Schatten, Gericht 84 pt mit Radius 16 (vorher 24/64/14).
-        XCTAssertEqual(IdeaCard.cornerRadius, 20)
+        // Lauf 20 Zeitleiste: Karten überall Radius `Kitchen.cardRadius` (18) wie im Entwurf E.
+        XCTAssertEqual(IdeaCard.cornerRadius, Kitchen.cardRadius)
         // Lauf 7 (E8) verlangt es: Bild der Ergebnis-Karten schmaler (72 statt 84 pt), damit Titel nicht hässlich brechen.
         // Lauf 19 (X19), fachlich angepasst: eine Karte für Ergebnis und Liste, Bild 96 pt; ohne Pfeil daneben bleiben auf
         // 393 pt Breite 393 − 40 − 24 − 96 − 14 = 219 pt, genug für „Zucchini-Feta-Omelett“ (New York 17) in einer Zeile.
