@@ -172,7 +172,8 @@ struct RootView: View {
         TabView(selection: $tab) {
             // Lauf 20 „Zeitleiste“: Start ohne Profil-Knopf und ohne „gerettet“-Kapsel (Kamera oben rechts); das Profil
             // steht oben rechts auf „Gerettet“ wie im Entwurf E-4.
-            HomeView(onScan: { showScan = true })
+            // Lauf 23 (AF8): dasselbe Profil-Symbol auch rechts in der Datumszeile des Starts.
+            HomeView(onScan: { showScan = true }, onOpenProfile: { showProfile = true })
                 .tabItem { tabLabel(T("tab.fridge"), KitchenTabs.symbols[0]) }
                 .tag("home")
             SavedRecipesView(onScan: { showScan = true })

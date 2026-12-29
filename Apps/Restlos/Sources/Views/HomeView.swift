@@ -170,7 +170,8 @@ struct EmptyStartPreview: View {
                         TimelineCard {
                             ForEach(Array(day.items.enumerated()), id: \.offset) { position, sample in
                                 if position > 0 { TimelineSeparator() }
-                                TimelineItemRow(name: sample.name, note: day.kind == .later ? FridgeNote.days(sample.days) : nil) {
+                                // Lauf 23 (AF2): ohne „noch ca. 13 Tage“; das Datum steht schon unter „Später“.
+                                TimelineItemRow(name: sample.name, note: nil) {
                                     picture(sample.art)
                                 }
                             }
@@ -224,6 +225,14 @@ enum QuickAdd {
     }
 }
 
+/// Lauf 23 (AF13): Maße des leeren Starts. Bildchen der Kapseln 20 pt in einem runden Feld 28 pt (alle gleich), Foto-Knopf
+/// 12 pt über der Menüleiste (vorher 4, `Kitchen.dockGap`: Knopf und Leiste klebten aneinander).
+enum EmptyStartLayout {
+    static let chipArt: CGFloat = 20
+    static let chipPicture: CGFloat = 28
+    static let buttonGap: CGFloat = 12
+}
+
 struct EmptyQuickAdd: View {
     let onAdd: (String, Int) -> Void
     /// Lauf 22 (AD13): letzte Kapsel „Etwas hinzufügen“ (öffnet das Blatt zum Eintragen).
@@ -247,7 +256,11 @@ struct EmptyQuickAdd: View {
                         onAdd(entry.name, entry.days)
                     } label: {
                         HStack(spacing: 6) {
-                            FoodPicture(name: entry.name, size: 22)
+                            // Lauf 23 (AF13): jedes Bildchen gleich groß in einem runden Feld (Flasche und Käse wirkten
+                            // vorher verschieden groß, weil jede Zeichnung ihr eigenes Seitenverhältnis hat).
+                            FoodPicture(name: entry.name, size: EmptyStartLayout.chipArt)
+                                .frame(width: EmptyStartLayout.chipPicture, height: EmptyStartLayout.chipPicture)
+                                .background(Kitchen.pictureGround, in: Circle())
                             Text(entry.name)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Kitchen.ink)
@@ -304,6 +317,7 @@ enum HomeInfo {
 /// das passende Rezept als Streifen am Tag. Kein schwebender Knopf über dem Inhalt, kein „gerettet“-Zähler, keine
 /// „Gemerkt“-Zeile (das Rezept hängt am Tag). Das Profil steht oben rechts auf „Gerettet“. Der leere Start bleibt wie in
 /// Lauf 19 (Vorschau, Schnell eintragen, Foto-Knopf unten), nur in den neuen Farben.
+/// Lauf 23 (AF8): Das Profil ist auch hier erreichbar (kleines Symbol rechts in der Datumszeile, wie auf „Gerettet“).
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
@@ -314,6 +328,13 @@ struct HomeView: View {
     private var items: [PantryItem]
     @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
     let onScan: () -> Void
+    /// Lauf 23 (AF8): Profil auch vom Start (kleines Symbol rechts in der Datumszeile, wie auf „Gerettet“).
+    var onOpenProfile: () -> Void = {}
+
+    init(onScan: @escaping () -> Void, onOpenProfile: @escaping () -> Void = {}) {
+        self.onScan = onScan
+        self.onOpenProfile = onOpenProfile
+    }
 
     @State private var editing: PantryItem?
     @State private var showAdd = false
@@ -409,22 +430,28 @@ struct HomeView: View {
     /// Lauf 20 „Zeitleiste“: Oberzeile „Dienstag, 29. Dezember“ (15 mittel, Text 2), Titel „Was wann weg muss“ (28 fett
     /// gerundet, ohne Zahl), rechts der runde Kamera-Knopf 46 pt. Leer bleibt der Titel „Zeig uns deinen Kühlschrank“
     /// mit dem Satz darunter (Lauf 19).
+    /// Lauf 23 (AF8): rechts in der Datumszeile das Profil-Symbol (dieselbe Stelle wie auf „Gerettet“, `ProfileButton`);
+    /// die Kamera steht weiter rechts neben dem Titel.
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .center, spacing: 10) {
                     Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Kitchen.secondary)
+                    Spacer(minLength: 8)
+                    ProfileButton(action: onOpenProfile)
+                }
+                HStack(alignment: .center, spacing: 12) {
                     Text(title)
                         .font(Kitchen.titleLarge)
                         .foregroundStyle(Kitchen.ink)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    if !items.isEmpty { cameraButton }
                 }
-                Spacer(minLength: 8)
-                if !items.isEmpty { cameraButton }
             }
             if items.isEmpty {
                 Text(subtitle)
@@ -469,7 +496,9 @@ struct HomeView: View {
         // 16 pt über dem Knopf statt Verlauf (`KitchenButtonDock`): nichts steht halb durchsichtig darunter.
         .padding(.top, KitchenButtonDock.gap)
         // Lauf 10 (K2): an die Menüleiste angedockt (4 pt) statt als zweite schwebende Ebene 12 pt darüber.
-        .padding(.bottom, Kitchen.dockGap)
+        // Lauf 23 (AF13): 12 pt Luft (`EmptyStartLayout.buttonGap`); mit 4 pt klebten Knopf und schwebende Leiste
+        // im Bild „3c-start-leer“ aneinander (Knopf 759–810, Leiste ab ≈ 815).
+        .padding(.bottom, EmptyStartLayout.buttonGap)
         .background { KitchenButtonDock() }
     }
 
@@ -632,6 +661,15 @@ struct RecipeCardLayout: View {
     }
 }
 
+/// Lauf 23 (AF11): Welche fehlenden Zutaten schon auf der Einkaufsliste stehen; derselbe Vergleich wie auf der
+/// Rezeptseite (`Pantry.normalized`). Getestet.
+enum ShoppingMatch {
+    static func listed(_ missing: [String], onList: [String]) -> [String] {
+        let keys: Set<String> = Set(onList.map { Pantry.normalized($0) })
+        return missing.filter { keys.contains(Pantry.normalized($0)) }
+    }
+}
+
 struct RecipeCard: View {
     let recipe: SavedRecipe
     var rescues: Int = 0
@@ -641,6 +679,8 @@ struct RecipeCard: View {
     var rescued: Int = 0
     /// Lauf 19 (X6): bald Fälliges aus dem Kühlschrank, damit die geretteten Zutaten zuerst genannt werden.
     var urgent: [String] = []
+    /// Lauf 23 (AF11): Namen, die schon (nicht abgehakt) auf der Einkaufsliste stehen.
+    var onList: [String] = []
 
     /// Lauf 19 (X19): Maße aus der gemeinsamen Karte (`RecipeCardLayout`, 96 pt), vorher 84 pt.
     static let thumbnailSize: CGFloat = RecipeCardLayout.thumbnailSize
@@ -665,6 +705,13 @@ struct RecipeCard: View {
     /// Lauf 16 (F7): `missing` ist hier schon ohne Grundvorrat (`RecipeNeeds.count(...).toBuy`, wie auf der Rezeptseite);
     /// `total` = Zutaten des Rezepts. Ohne Zutaten (`total == 0`) kein „Alles da“.
     static func pills(cooked: Bool, rescues: Int, missing: [String], rescued: Int, total: Int) -> [(String, KitchenPill.Kind)] {
+        pills(cooked: cooked, rescues: rescues, missing: missing, rescued: rescued, total: total, onList: [])
+    }
+
+    /// Lauf 23 (AF11): Was schon auf der Einkaufsliste steht, heißt nicht mehr „Fehlt“: blau „Fehlt: Basilikum“ nur für
+    /// den Rest, dazu neutral „Auf der Liste: Nudeln“ (mit Haken). Steht alles auf der Liste, bleibt nur die neutrale Kapsel.
+    static func pills(cooked: Bool, rescues: Int, missing: [String], rescued: Int, total: Int,
+                      onList: [String]) -> [(String, KitchenPill.Kind)] {
         var out: [(String, KitchenPill.Kind)] = []
         if cooked {
             out.append((T("recipe.cooked"), .neutral))
@@ -675,7 +722,14 @@ struct RecipeCard: View {
         if missing.isEmpty {
             if total > 0 { out.append((T("recipe.allThere"), .neutral)) }
         } else {
-            out.append((T("recipe.missingChip", NameList.joined(missing, limit: 2)), .missing))
+            let listed: [String] = ShoppingMatch.listed(missing, onList: onList)
+            let open: [String] = missing.filter { !listed.contains($0) }
+            if !open.isEmpty {
+                out.append((T("recipe.missingChip", NameList.joined(open, limit: 2)), .missing))
+            }
+            if !listed.isEmpty {
+                out.append((T("recipe.onListChip", NameList.joined(listed, limit: 2)), .neutral))
+            }
         }
         return out
     }
@@ -690,7 +744,7 @@ struct RecipeCard: View {
             photo: recipe.photo,
             meta: recipe.idea.map { RecipeCardLayout.meta(minutes: $0.minutes, uses: uses) } ?? "",
             pills: Self.pills(cooked: cooked, rescues: rescues, missing: needs?.toBuy ?? [], rescued: rescued,
-                              total: needs?.total ?? 0),
+                              total: needs?.total ?? 0, onList: onList),
             notices: notices,
             cooked: cooked
         )

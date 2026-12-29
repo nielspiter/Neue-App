@@ -44,10 +44,14 @@ struct TimelineDay<Item>: Identifiable {
     let kind: TimelineKind
     /// Lauf 21 (AC2): immer relativ: „Heute“, „Morgen“, „In 2 Tagen“, „Später“.
     let title: String
-    /// Schätz-Hinweis unter dem Tag: „geschätzt“, „ca. 30.12.“, „ca. 31.12.“, „ca. 11.1.“ (Lauf 21: Datum ohne Wochentag,
-    /// „ca. Mi. 30.“ las sich, als sei der Wochentag unsicher).
+    /// Schätz-Hinweis unter dem Tag: „ca. 29.12.“, „ca. 30.12.“, „ca. 31.12.“, „ca. 11.1.“ (Lauf 21: Datum ohne Wochentag,
+    /// „ca. Mi. 30.“ las sich, als sei der Wochentag unsicher). Lauf 23 (AF2): auch unter „Heute“ das Datum mit „ca.“
+    /// (vorher „geschätzt“): eine Form für alle Gruppen.
     let sub: String
     let items: [Item]
+    /// Lauf 23 (AF2): Tage je Sache nur, wenn die Gruppe kein gemeinsames Datum hat („Später“ mit „ab ca. 11.1.“). Sonst
+    /// stünde die Zeit doppelt da („ca. 11.1.“ am Tag und „noch ca. 13 Tage“ bei den Eiern).
+    var showsItemDays: Bool = false
 
     /// Für VoiceOver: „Morgen, ca. 30.12.“.
     var spoken: String { title + ", " + sub }
@@ -123,7 +127,8 @@ enum TimelineDays {
             let titles: [String] = groupTitles
             switch slot {
             case 0:
-                out.append(TimelineDay(id: ids[0], kind: .today, title: titles[0], sub: T("timeline.estimated"),
+                // Lauf 23 (AF2): „ca. 29.12.“ wie die anderen Tage (vorher „geschätzt“).
+                out.append(TimelineDay(id: ids[0], kind: .today, title: titles[0], sub: approx(dateLabel(day(0))),
                                        items: sorted))
             case 1:
                 out.append(TimelineDay(id: ids[1], kind: .soon, title: titles[1], sub: approx(dateLabel(day(1))),
@@ -136,7 +141,8 @@ enum TimelineDays {
                 let sameDay: Bool = sorted.allSatisfy { daysLeft($0) == earliest }
                 let date: String = dateLabel(day(earliest))
                 out.append(TimelineDay(id: ids[3], kind: .later, title: titles[3],
-                                       sub: sameDay ? approx(date) : T("timeline.from", date), items: sorted))
+                                       sub: sameDay ? approx(date) : T("timeline.from", date), items: sorted,
+                                       showsItemDays: !sameDay))
             }
         }
         return out
@@ -186,8 +192,11 @@ enum TimelineRecipes {
     /// „15 Min. · verbraucht Reis vom Vortag und…“: abgeschnitten und doppelt zu den Zeilen direkt darüber.
     /// Lauf 22 (AD1): die Zahl ist `Pantry.rescueCount` des Rezepts (wie Rezeptliste und Rezeptseite), nicht mehr nur die
     /// Sachen dieses Tages („Rettet 2“ auf dem Start, „Rettet 3“ in der Liste für dieselbe Reispfanne).
-    static func meta(minutes: Int, rescues: Int) -> String {
-        T("recipe.minutes", minutes) + " · " + T("recipe.rescuesShort", rescues)
+    /// Lauf 23 (AF1): nur noch „15 Min.“. „Rettet 3“ unter dem Heute-Block mit zwei Sachen las sich wie ein Rechenfehler
+    /// (die dritte, Feta, liegt unter „Morgen“). Die Zahl steht jetzt nur dort, wo alle Zutaten zu sehen sind: Rezeptkarte
+    /// und Rezeptseite. Welche Sachen der Streifen verbraucht, zeigt die Karte direkt darüber.
+    static func meta(minutes: Int) -> String {
+        T("recipe.minutes", minutes)
     }
 }
 
@@ -366,16 +375,18 @@ struct TimelineDayLabel: View {
 /// Unterzeile einer Sache auf dem Start: drüber rot, sonst die Menge („1 Schale“); später dazu die Tage.
 /// Lauf 21 (AC4, AC12): dieselbe Unterzeile für die erkannten Zutaten auf der Ergebnis-Seite; später mit Menge
 /// („4 Stück · noch ca. 13 Tage“, vorher fehlte bei den Eiern die Menge).
+/// Lauf 23 (AF2): Tage nur mit `withDays` (Gruppe ohne gemeinsames Datum, `TimelineDay.showsItemDays`); sonst steht das
+/// Datum schon unter dem Tag („ca. 11.1.“) und die Zeile nennt nur die Menge („4 Stück“).
 enum TimelineNote {
-    static func item(_ item: PantryItem, kind: TimelineKind, now: Date = .now,
+    static func item(_ item: PantryItem, kind: TimelineKind, withDays: Bool = false, now: Date = .now,
                      calendar: Calendar = .current) -> (text: String, isAlert: Bool)? {
-        note(daysLeft: item.daysLeft(now: now, calendar: calendar), amount: item.amount, kind: kind)
+        note(daysLeft: item.daysLeft(now: now, calendar: calendar), amount: item.amount, kind: kind, withDays: withDays)
     }
 
-    static func note(daysLeft: Int, amount: String, kind: TimelineKind) -> (text: String, isAlert: Bool)? {
+    static func note(daysLeft: Int, amount: String, kind: TimelineKind, withDays: Bool = false) -> (text: String, isAlert: Bool)? {
         if daysLeft < 0 { return (text: T("days.over"), isAlert: true) }
         let shown: String = AmountText.display(amount)
-        if kind == .later {
+        if kind == .later && withDays {
             let days: String = FridgeNote.days(daysLeft)
             return (text: shown.isEmpty ? days : shown + " · " + days, isAlert: false)
         }
@@ -557,16 +568,16 @@ struct PantryTimeline: View {
         TimelineCard {
             ForEach(Array(day.items.enumerated()), id: \.element.id) { index, item in
                 if index > 0 { TimelineSeparator() }
-                itemMenu(item, kind: day.kind)
+                itemMenu(item, kind: day.kind, withDays: day.showsItemDays)
             }
             if let attachment, attachment.recipe < recipes.count {
                 let recipe: SavedRecipe = recipes[attachment.recipe]
                 NavigationLink {
                     RecipeDetailView(saved: recipe)
                 } label: {
+                    // Lauf 23 (AF1): ohne „Rettet n“ (Zahl nur auf Rezeptkarte und Rezeptseite).
                     TimelineRecipeStripe(title: recipe.title,
-                                         meta: TimelineRecipes.meta(minutes: recipe.idea?.minutes ?? 0,
-                                                                    rescues: Pantry.rescueCount(recipe, pantry: items)),
+                                         meta: TimelineRecipes.meta(minutes: recipe.idea?.minutes ?? 0),
                                          kind: day.kind)
                 }
                 .buttonStyle(.plain)
@@ -574,7 +585,7 @@ struct PantryTimeline: View {
         }
     }
 
-    private func itemMenu(_ item: PantryItem, kind: TimelineKind) -> some View {
+    private func itemMenu(_ item: PantryItem, kind: TimelineKind, withDays: Bool) -> some View {
         Menu {
             Section(T("timeline.move.title")) {
                 ForEach(TimelineMove.allCases, id: \.self) { move in
@@ -585,7 +596,7 @@ struct PantryTimeline: View {
             Button { onEdit(item) } label: { SwiftUI.Label(T("pantry.edit"), systemImage: "pencil") }
             Button(role: .destructive) { onWasted(item) } label: { SwiftUI.Label(T("pantry.wasted"), systemImage: "trash") }
         } label: {
-            itemRow(item, kind: kind)
+            itemRow(item, kind: kind, withDays: withDays)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -602,8 +613,8 @@ struct PantryTimeline: View {
         .accessibilityAction(named: T("pantry.wasted")) { onWasted(item) }
     }
 
-    private func itemRow(_ item: PantryItem, kind: TimelineKind) -> some View {
-        let note: (text: String, isAlert: Bool)? = TimelineNote.item(item, kind: kind)
+    private func itemRow(_ item: PantryItem, kind: TimelineKind, withDays: Bool) -> some View {
+        let note: (text: String, isAlert: Bool)? = TimelineNote.item(item, kind: kind, withDays: withDays)
         return TimelineItemRow(name: item.name, category: item.category, note: note?.text, isAlert: note?.isAlert ?? false)
     }
 }
@@ -628,7 +639,7 @@ struct IngredientTimeline: View {
                     TimelineCard {
                         ForEach(Array(day.items.enumerated()), id: \.element) { position, item in
                             if position > 0 { TimelineSeparator() }
-                            chip(item, kind: day.kind)
+                            chip(item, kind: day.kind, withDays: day.showsItemDays)
                         }
                     }
                 }
@@ -637,14 +648,15 @@ struct IngredientTimeline: View {
     }
 
     /// Unterzeile wie auf dem Start; „unsicher“ nur, wenn die KI es meldet (`Ingredient.isUnsure`).
-    static func note(_ item: Ingredient, kind: TimelineKind) -> (text: String, isAlert: Bool)? {
-        let base: (text: String, isAlert: Bool)? = TimelineNote.note(daysLeft: item.useWithinDays, amount: item.amount, kind: kind)
+    static func note(_ item: Ingredient, kind: TimelineKind, withDays: Bool = false) -> (text: String, isAlert: Bool)? {
+        let base: (text: String, isAlert: Bool)? = TimelineNote.note(daysLeft: item.useWithinDays, amount: item.amount, kind: kind,
+                                                                     withDays: withDays)
         guard item.isUnsure else { return base }
         guard let base else { return (text: T("result.unsure"), isAlert: false) }
         return (text: base.text + " · " + T("result.unsure"), isAlert: base.isAlert)
     }
 
-    private func chip(_ item: Ingredient, kind: TimelineKind) -> some View {
+    private func chip(_ item: Ingredient, kind: TimelineKind, withDays: Bool) -> some View {
         Menu {
             Section(T("timeline.move.title")) {
                 ForEach(TimelineMove.allCases, id: \.self) { move in
@@ -655,13 +667,13 @@ struct IngredientTimeline: View {
                 SwiftUI.Label(T("timeline.result.notThere"), systemImage: "minus.circle")
             }
         } label: {
-            let note: (text: String, isAlert: Bool)? = Self.note(item, kind: kind)
+            let note: (text: String, isAlert: Bool)? = Self.note(item, kind: kind, withDays: withDays)
             TimelineItemRow(name: item.name, category: item.category, note: note?.text, isAlert: note?.isAlert ?? false)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([item.name, Self.note(item, kind: kind)?.text ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([item.name, Self.note(item, kind: kind, withDays: withDays)?.text ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityHint(T("timeline.item.hint"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: TimelineMove.today.title) { onMove(item, .today) }

@@ -54,9 +54,8 @@ struct ProgressScreen: View {
                     if showBadges {
                         badgeSection
                     }
-                    // Lauf 18 (V9): Kleingedrucktes mit Luft darüber (`ProgressLayout.smallPrintGap`).
-                    smallPrint
-                        .padding(.top, ProgressLayout.smallPrintGap)
+                    // Lauf 23 (AF7): Das Kleingedruckte unten entfällt („Insgesamt 4 gerettet“ und „Etwa 6 € geschätzt“
+                    // wiederholten die Ring-Karte, davor 60 pt Lücke). Was neu ist, steht in der Karte (`ringNotes`).
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
@@ -74,18 +73,9 @@ struct ProgressScreen: View {
 
     // MARK: Gerettet-Block
 
-    /// Lauf 20 (E-4): Profil oben rechts (vorher auf dem Start).
+    /// Lauf 20 (E-4): Profil oben rechts (vorher auf dem Start). Lauf 23 (AF8): derselbe Knopf auch auf dem Start.
     private var profileButton: some View {
-        Button(action: onOpenProfile) {
-            Image(systemName: "person.crop.circle")
-                .font(.system(size: 24, weight: .regular))
-                .foregroundStyle(Kitchen.ink)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("tab.profile"))
-        .padding(.vertical, -10)
+        ProfileButton(action: onOpenProfile)
     }
 
     /// Lauf 20 (E-4): Ring „23 von 30“ (Grün auf hellem Grün, Zahl gerundet fett) und rechts „23 Lebensmittel rechtzeitig
@@ -109,6 +99,8 @@ struct ProgressScreen: View {
                         .foregroundStyle(Kitchen.saved)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
+                    // Lauf 23 (AF6): „Ziel 30“ statt „von 30“ (ohne Bezug); die Einheit nennt der Satz daneben
+                    // („4 Lebensmittel rechtzeitig verbraucht“), den Monat die Oberzeile.
                     Text(T("progress.ring.of", goal))
                         .font(.caption)
                         .foregroundStyle(Kitchen.secondary)
@@ -133,6 +125,14 @@ struct ProgressScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Lauf 22 (AD2): Die Zeile „Noch 26 bis zu deinem Monatsziel“ entfällt: Der Ring „4 von 30“ sagt dasselbe.
+                // Lauf 23 (AF7): Weggeworfenes (und eine abweichende Gesamtzahl) klein in der Karte statt unten allein.
+                ForEach(ProgressNotes.lines(month: count, total: Pantry.rescuedTotal(pantry),
+                                            wasted: balance.wastedCount), id: \.self) { line in
+                    Text(line)
+                        .font(.footnote)
+                        .foregroundStyle(Kitchen.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -382,30 +382,38 @@ struct ProgressScreen: View {
         Achievements.counts(recipes: recipes, pantry: pantry, goal: Achievements.weeklyGoal)
     }
 
-    // MARK: Kleingedrucktes
+    // Lauf 23 (AF7): `smallPrint` (Kleingedrucktes unten: Gesamtzahl, Wert, Weggeworfenes) entfällt; siehe `ProgressNotes`.
+}
 
-    /// D29: Gesamtzahl, Wert und Weggeworfenes klein unten, nicht gleichrangig mit dem Geretteten.
-    private var smallPrint: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // Lauf 16 (F3): dieselbe Zählweise wie große Zahl und Abzeichen (`Pantry.rescuedTotal`).
-            if Pantry.rescuedTotal(pantry) > 0 {
-                line(T("progress.total", Pantry.rescuedTotal(pantry)), KitchenSymbols.saved)
-            }
-            if balance.usedValue > 0 {
-                line(T("progress.value", LocalMoney.local(balance.usedValue)), "eurosign")
-            }
-            if balance.wastedCount > 0 {
-                line(balance.wastedCount == 1 ? T("progress.wasted.one") : T("progress.wasted", balance.wastedCount), "trash")
-            }
-        }
+/// Lauf 23 (AF7): Kleine Zeilen in der Ring-Karte. Die Gesamtzahl nur, wenn sie von der Monatszahl abweicht (sonst stand
+/// „Insgesamt 4 gerettet“ unter „4 Lebensmittel rechtzeitig verbraucht“); der Gesamtwert nie (die Karte nennt den Wert des
+/// Monats); Weggeworfenes immer, wenn es etwas gibt. Gleiche Zählweise wie Ring und Abzeichen (`Pantry.rescuedTotal`).
+enum ProgressNotes {
+    static func lines(month: Int, total: Int, wasted: Int) -> [String] {
+        var out: [String] = []
+        if total > 0 && total != month { out.append(T("progress.total", total)) }
+        if wasted > 0 { out.append(wasted == 1 ? T("progress.wasted.one") : T("progress.wasted", wasted)) }
+        return out
     }
+}
 
-    private func line(_ text: String, _ symbol: String) -> some View {
-        Label {
-            Text(text).font(.footnote).foregroundStyle(Kitchen.secondary)
-        } icon: {
-            Image(systemName: symbol).font(.footnote).foregroundStyle(Kitchen.secondary)
+/// Lauf 23 (AF8): Profil-Symbol rechts in der Oberzeile, gleich auf Start und „Gerettet“ (vorher nur auf „Gerettet“).
+/// 24 pt Zeichen, 44 pt Tippfläche, die Zeile wird nicht höher (−10 pt oben und unten).
+struct ProfileButton: View {
+    static let symbol: String = "person.crop.circle"
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: Self.symbol)
+                .font(.system(size: 24, weight: .regular))
+                .foregroundStyle(Kitchen.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("tab.profile"))
+        .padding(.vertical, -10)
     }
 }
 
@@ -455,7 +463,7 @@ enum ProgressLayout {
     /// Kalender-Karte: Innenrand oben und unten 14, Zeile der Wochentage 18 pt.
     static let calendarPadding: CGFloat = 14
     static let weekdayRow: CGFloat = 18
-    static let smallPrintGap: CGFloat = 60
+    // Lauf 23 (AF7): `smallPrintGap` und `smallPrintTop` entfallen mit dem Kleingedruckten.
 
     /// Höhe der Kalender-Karte: Innenrand, Wochentage, je Reihe ein Kreis und ein Abstand davor.
     static func calendarHeight(rows: Int) -> CGFloat {
@@ -467,8 +475,6 @@ enum ProgressLayout {
     static func listBottom(rows: Int) -> CGFloat {
         measuredRingBottom + spacing + calendarHeight(rows: rows) + spacing + 2 * listRowHeight + 1
     }
-
-    static var smallPrintTop: CGFloat { listBottom(rows: 5) + spacing + smallPrintGap }
 
     /// Lauf 22 (AD4): Der Kalender zeigt nur noch die laufende Woche (`RescueGoal.weekRow`): eine Reihe statt fünf oder
     /// sechs. Die Karte ist 2 × 14 + 18 + 42 = 88 statt 298 pt hoch; die Liste endet bei 349 + 12 + 88 + 12 + 121 = 582

@@ -282,7 +282,7 @@
 "plan.people.one" = "1 pessoa";
 "plan.later" = "Primeiro dar uma vista de olhos";
 "plan.without" = "sem %@";
-"plan.diet.all" = "de tudo";
+"plan.diet.all" = "Sem restrições";
 "profile.reminder.footer" = "Na véspera e no próprio dia às 17h, e às 17h30 a pergunta do jantar.";
 "profile.reminder.denied" = "As notificações estão desligadas nas definições do iPhone. Permita-as aí para o Restlos e depois ative aqui.";
 "progress.rescued.count" = "alimentos salvos";
@@ -319,6 +319,8 @@
 "recipe.missingChip" = "Falta: %@";
 "recipe.missingNow" = "ainda falta";
 "recipe.onListShort" = "Na lista";
+"recipe.onListChip" = "Na lista: %@";
+"recipe.daysEstimated" = "Dias estimados.";
 "recipe.rescuesNames" = "Salva %@";
 "recipe.rescuesShort" = "Salva %d";
 "recipe.toList" = "Lista de compras";
@@ -399,13 +401,13 @@
 "timeline.result.title" = "Resultado";
 "timeline.result.new" = "Nova";
 "timeline.result.heading" = "Assim se organiza a tua despensa";
-"timeline.result.hint" = "Toque para mudar o dia";
+"timeline.result.hint" = "toque para alterar";
 "timeline.result.adopt" = "Adicionar à despensa";
 "timeline.result.notThere" = "Não está";
 "timeline.word.tomorrow" = "amanhã";
 "timeline.word.later" = "mais tarde";
 "recipe.flow" = "Passos";
-"progress.ring.of" = "de %d";
+"progress.ring.of" = "Meta %d";
 "progress.ring.title" = "%d alimentos usados a tempo";
 "progress.ring.title.one" = "1 alimento usado a tempo";
 "progress.calendar.cell" = "%1$d: %2$d salvos";

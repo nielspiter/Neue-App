@@ -76,7 +76,10 @@ enum Kitchen {
     static let soonGround = dynamic(0xFCF0DC, 0x33281A)
     /// Lauf 22 (AD8): „In 2 Tagen“ eine Stufe ruhiger als „Morgen“: Senfgelb #766800 (Farbton ≈ 53°, 4,9:1 auf dem Grund),
     /// dunkel Gelb #E8D45A (12,5:1). Reihe Rot → Orange → Gelb → Grau, je Stufe mindestens 18° Farbton Abstand (getestet).
-    static let inTwoHex: (light: UInt32, dark: UInt32) = (0x766800, 0xE8D45A)
+    /// Lauf 23 (AF3): hell dunkler und weniger oliv: Gelbbraun #6E5B00 (Farbton ≈ 50°, 5,9:1 auf dem Grund #EEF1F5,
+    /// 6,6:1 auf der Karte, 5,8:1 auf der Streifen-Fläche; vorher 4,9:1, im Bildschirmfoto mit dünnem Strich ≈ 3:1
+    /// gelesen). Dunkel unverändert. Getestet (`testLauf23DesignInTwoContrast`).
+    static let inTwoHex: (light: UInt32, dark: UInt32) = (0x6E5B00, 0xE8D45A)
     static let inTwo = dynamic(inTwoHex.light, inTwoHex.dark)
     /// Fläche des Rezept-Streifens unter „In 2 Tagen“.
     static let inTwoGround = dynamic(0xF6F1D6, 0x2F2C17)

@@ -22,6 +22,27 @@ Stand Lauf 13 (Funktion). App-seitig ist nichts Bekanntes offen; offen ist nur, 
   nannte es frei) und „panieren“ im Schritt zählt nicht mehr (AC4); beides zur sicheren bzw. vom Prüfer verlangten Seite,
   bei Bedarf umkehren.
 
+## Lauf 23: Design (vereinfachen statt hinzufügen)
+
+Grundlage: `lauf22-design.md` AF1–AF13 (AF14–AF17 Kern, nicht bearbeitet). Kern, FoodWords und SwiftData unverändert,
+kein CI-Lauf. Ränder aus den Bildern von Lauf 22 nachgemessen (414 × 900 px ≈ 1 pt/px).
+- **AF1** Start-Streifen nur „15 Min.“ (`TimelineRecipes.meta(minutes:)`); „Rettet 3“ nur auf Rezeptkarte/-seite.
+- **AF2** unter jedem Tag „ca. <Datum>“ (auch Heute, vorher „geschätzt“); Tage je Sache nur bei verschiedenen Tagen in
+  „Später“ (`TimelineDay.showsItemDays`); Eier „4 Stück“ statt „4 Stück · noch ca. 13 Tage“, leere Vorschau ohne Tage.
+- **AF3** In 2 Tagen hell #6E5B00 (5,9:1 Grund, 6,6:1 Karte, 5,8:1 Streifen; vorher #766800 4,9:1).
+- **AF4/AF5** Rezeptseite: Kachel nur „Heute“ (farbig), Fußnote „Tage geschätzt.“; Kacheln je Reihe gleich hoch (Reihen
+  statt `LazyVGrid`, `RecipeTiles.rows`); Titel volle Breite, Bildkachel 88 statt 128, „15 Min. · 2 Portionen“ eine Zeile
+  (Portionen-Symbol entfernt). Nachrechnung neu aus Bild L22 (Schritt 3 lag dort schon unter der Dock-Linie).
+- **AF6/AF7** Ring „Ziel 30“; Kleingedrucktes unten entfernt (Gesamtzahl, Wert), Weggeworfenes in der Ring-Karte
+  (`ProgressNotes`).
+- **AF8** Profil-Symbol auch rechts in der Datumszeile des Starts (`ProfileButton`, gleiche Stelle wie Gerettet).
+- **AF9/AF10** Ergebnis: kleine Leiste (Leerband ≈ 52 pt weg), Namensschilder einzeilig 12 pt, Überschrift „So sortiert
+  sich dein Vorrat“ und Fußzeile entfernt, „antippen zum Ändern“ in der Zeile mit der Zahl; alle vier Tage über dem Knopf.
+- **AF11** Rezeptkarte: „Fehlt: Basilikum“ + „Auf der Liste: Nudeln“ (`ShoppingMatch`); **AF12** „Keine Einschränkung“;
+  **AF13** Kapsel-Bildchen 20 pt im runden 28-pt-Feld, Foto-Knopf 12 pt über der Menüleiste.
+- Bild nötig: Ergebnis (Leerband weg? Eier sichtbar?), Rezeptseite (Schritt 3 über der Linie, Kacheln gleich hoch),
+  Start (Profil-Symbol und Kamera), Gerettet.
+
 ## Lauf 22: Design (vereinfachen statt hinzufügen)
 
 Grundlage: `lauf21-design.md` AD1–AD13, AD15 (AD14, AD16–AD18 Kern, nicht bearbeitet). Kern, FoodWords und SwiftData

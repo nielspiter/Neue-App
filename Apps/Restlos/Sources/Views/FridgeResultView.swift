@@ -64,8 +64,11 @@ enum ResultLayout {
     }
     static var nextTop: CGFloat { secondCardBottom + measuredSpacing + shoppingTitleTop }
 
-    /// „ · bitte prüfen“ hinter „6 Zutaten erkannt“.
+    /// „ · bitte prüfen“ hinter „KI-Schätzung“ (Lauf 23, AF10: vorher hinter „6 Zutaten erkannt“).
     static var checkSuffix: String { " · " + T("result.found.check") }
+    /// Lauf 23 (AF10): „ · antippen zum Ändern“ hinter „6 Zutaten erkannt“ (vorher Fußzeile unter der Zeitleiste, in
+    /// Ruhelage unter dem Knopf verborgen).
+    static var editSuffix: String { " · " + T("timeline.result.hint") }
 
     /// „3 Rezepte · zuerst, was heute weg muss.“
     static func subtitle(count: Int) -> String {
@@ -78,23 +81,39 @@ enum ResultLayout {
 /// der Linie. Jetzt je Tag eine Karte mit Zeilen wie auf dem Start (≈ 54 pt je Sache, gemessen im Bild „3-start“: zwei
 /// Zeilen mit Trennlinie 108 pt) und 14 pt zwischen den Tagen (`TimelineLayout.dayGap`). Beispiel: Heute 2, Morgen 2,
 /// In 2 Tagen 1 Sache. Getestet (`testLauf21DesignResultEndsWithWholeDay`).
+/// Lauf 23 (AF9, AF10): neu nachgemessen im Bild „9-ergebnis“ von Lauf 22: Bild ab 178 (darüber Leerband ab ≈ 115, Platz
+/// für einen leeren großen Titel, 52 pt), erste Tageskarte ab 478, Dock-Linie 783. „Später“ (Eier) und der Hinweis zum
+/// Ändern lagen unter dem Knopf. Jetzt: kleine Leiste (− 52), ohne Überschrift „So sortiert sich dein Vorrat“
+/// (28 + 6), ohne Extra-Abstand über der Zeitleiste (6), Hinweis oben in der Zeile mit der Zahl (keine Fußzeile).
+/// Alle vier Tage (Beispiel 2, 2, 1, 1 Sachen) enden über der Linie. Getestet (`testLauf23DesignResultAllVisible`).
 enum ResultFold {
     static let measuredDockLine: CGFloat = 783
-    static let measuredTimelineTop: CGFloat = 479
+    static let measuredTimelineTop: CGFloat = 478
     static let measuredRow: CGFloat = 54
     static let demoItemsBeforeLater: [Int] = [2, 2, 1]
+    /// Lauf 23: alle Tage des Beispiels (Heute, Morgen, In 2 Tagen, Später).
+    static let demoItems: [Int] = [2, 2, 1, 1]
+    static let largeTitleBand: CGFloat = 52
+    static let removedHeading: CGFloat = 28 + 6
+    static let removedTimelinePadding: CGFloat = 6
+    static var timelineTop: CGFloat { measuredTimelineTop - largeTitleBand - removedHeading - removedTimelinePadding }
 
     /// Höhe einer Tageskarte mit `items` Zeilen (Trennlinien 1 pt).
     static func cardHeight(_ items: Int) -> CGFloat {
         CGFloat(items) * measuredRow + CGFloat(max(items - 1, 0))
     }
 
-    /// Unterkante „In 2 Tagen“ und Oberkante „Später“.
+    /// Unterkante „In 2 Tagen“ und Oberkante „Später“ (Lauf 23: mit der neuen Oberkante der Zeitleiste).
     static var lastWholeBottom: CGFloat {
         let cards: CGFloat = demoItemsBeforeLater.map { cardHeight($0) }.reduce(0, +)
-        return measuredTimelineTop + cards + CGFloat(demoItemsBeforeLater.count - 1) * TimelineLayout.dayGap
+        return timelineTop + cards + CGFloat(demoItemsBeforeLater.count - 1) * TimelineLayout.dayGap
     }
     static var laterTop: CGFloat { lastWholeBottom + TimelineLayout.dayGap }
+    /// Lauf 23: Unterkante des letzten Tags („Später“).
+    static var allDaysBottom: CGFloat {
+        let cards: CGFloat = demoItems.map { cardHeight($0) }.reduce(0, +)
+        return timelineTop + cards + CGFloat(demoItems.count - 1) * TimelineLayout.dayGap
+    }
 }
 
 /// Lauf 12 (M11): Das × der Ergebnis-Seite steht links wie auf den Kern-Seiten des Ablaufs (getestet).
@@ -210,6 +229,9 @@ struct FridgeResultView: View {
             .navigationDestination(for: ResultLink.self) { link in
                 OpenedRecipeView(idea: link.idea, open: { open($0) })
             }
+            // Lauf 23 (AF9): kleine Leiste. Ohne Angabe reservierte iOS Platz für einen großen (leeren) Titel: Leerband
+            // y ≈ 115–175 im Bild „9-ergebnis“ (Lauf 22) zwischen Leiste und Bild.
+            .navigationBarTitleDisplayMode(.inline)
             .background(Kitchen.background.ignoresSafeArea())
             .task { remindersOn = await PantryReminder.isActive() }
             // Auch beim Wegwischen: gezeigte Rezepte bleiben erhalten.
@@ -271,32 +293,34 @@ struct FridgeResultView: View {
                     // Lauf 20 „Zeitleiste“ (E-2): „So sortiert sich dein Vorrat“, darunter eine Zeile „✦ KI-Schätzung:
                     // 6 Zutaten erkannt · bitte prüfen“ (eine Vorsichtsangabe statt Kapsel plus Zeile, AA16), dann die
                     // Funde sofort auf der Zeitleiste. Tippen auf eine Zutat ändert den Tag oder nimmt sie heraus.
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(T("timeline.result.heading"))
-                            .font(Kitchen.titleMedium)
-                            .foregroundStyle(Kitchen.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        // Lauf 18 (V11): als Schätzung gekennzeichnet („6 Zutaten erkannt · bitte prüfen“).
-                        // Lauf 20: „✦ KI-Schätzung“ als Text in Tinte (keine Kapsel mehr), darunter die Zahl mit „bitte prüfen“.
-                        VStack(alignment: .leading, spacing: 2) {
+                    // Lauf 23 (AF10): alle erkannten Zutaten und der Weg zum Ändern stehen in Ruhelage über dem Knopf.
+                    // Weggelassen: die Überschrift „So sortiert sich dein Vorrat“ (die Leiste sagt „Ergebnis“) und die
+                    // Fußzeile unter der Zeitleiste; „antippen zum Ändern“ steht jetzt oben in der Zeile mit der Zahl.
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 0) {
                             Label(T("result.source"), systemImage: "sparkles")
-                                .lineLimit(1)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Kitchen.ink)
-                            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                                Text(foundText)
-                                    .foregroundStyle(Kitchen.ink)
-                                    .layoutPriority(1)
-                                Text(ResultLayout.checkSuffix)
-                                    .foregroundStyle(Kitchen.secondary)
-                            }
-                            .font(.subheadline)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
+                                .layoutPriority(1)
+                            Text(ResultLayout.checkSuffix)
+                                .font(.subheadline)
+                                .foregroundStyle(Kitchen.secondary)
                         }
-                        .accessibilityElement(children: .combine)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        HStack(alignment: .firstTextBaseline, spacing: 0) {
+                            Text(foundText)
+                                .foregroundStyle(Kitchen.ink)
+                                .layoutPriority(1)
+                            Text(ResultLayout.editSuffix)
+                                .foregroundStyle(Kitchen.secondary)
+                        }
+                        .font(.subheadline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
                     IngredientTimeline(ingredients: chosenIngredients,
                                        onMove: { item, target in setDay(item, target) },
                                        onRemove: { item in
@@ -304,8 +328,6 @@ struct FridgeResultView: View {
                                            excluded.insert(item.name)
                                        })
                         .disabled(pantryAdded != nil)
-                        .padding(.top, 6)
-                    TimelineFootnote(text: T("timeline.result.hint"))
                     // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
                     let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
                     let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
@@ -828,6 +850,9 @@ struct DetectedScene: View {
     // Lauf 22 (AD12): `photoSize` (Vorschaubild 44 pt oben links) entfällt; das Foto füllt die ganze Fläche.
     /// Lauf 15 (P12): Höhe der Schilder oben rechts („Symbolbild“, „+2“).
     static let tagHeight: CGFloat = 20
+    /// Lauf 23 (AF9): Namensschilder einzeilig, alle gleich hoch (22 pt), Innenrand 6 pt.
+    static let nameTagHeight: CGFloat = 22
+    static let tagPadding: CGFloat = 6
     /// Lauf 8 (G10): Häkchen im Namensschild, gleich groß und gleich hoch für alle.
     /// Lauf 18 (V11): Das Häkchen-Siegel steht nicht mehr im Regal (`showsCheckSeal`); das Maß bleibt für die Prüfliste.
     static let checkSize: CGFloat = 16
@@ -870,16 +895,17 @@ struct DetectedScene: View {
                     // Lauf 18 (V11): ohne Haken-Siegel (wirkte wie sicher erkannt); die Schätzung sagt die Zeile darunter
                     // („6 Zutaten erkannt · bitte prüfen“), abwählen geht in der Prüfliste.
                     // Lauf 21 (AC5): Name nie verkleinert; passt er nicht, bricht er in eine zweite Zeile.
+                    // Lauf 23 (AF9): ein kleines Schild in einer Zeile (12 pt statt 13, Innenrand 6): „Reis vom Vortag“
+                    // brach zweizeilig um, war größer als die anderen und deckte das Bild. Passt ein sehr langer Name
+                    // nicht, endet er mit „…“ (der volle Name steht in der Zeitleiste darunter).
                     Text(item.name)
-                        .font(.footnote.weight(.semibold))
+                        .font(.caption.weight(.semibold))
                         .strikethrough(isOff)
                         .foregroundStyle(isOff ? Kitchen.secondary : Kitchen.ink)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .frame(minHeight: 24)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .padding(.horizontal, DetectedScene.tagPadding)
+                        .frame(height: DetectedScene.nameTagHeight)
                         .background {
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(Kitchen.surface).shadow(color: .black.opacity(0.08), radius: 3, x: 0, y: 1)

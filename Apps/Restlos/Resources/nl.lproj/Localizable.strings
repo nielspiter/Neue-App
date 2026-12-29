@@ -282,7 +282,7 @@
 "plan.people.one" = "1 persoon";
 "plan.later" = "Eerst rondkijken";
 "plan.without" = "zonder %@";
-"plan.diet.all" = "alles";
+"plan.diet.all" = "Geen beperkingen";
 "profile.reminder.footer" = "De dag ervoor en op de dag zelf om 17.00 uur, plus om 17.30 uur de vraag over het avondeten.";
 "profile.reminder.denied" = "Meldingen staan uit in de iPhone-instellingen. Sta ze daar toe voor Restlos en zet ze dan hier aan.";
 "progress.rescued.count" = "levensmiddelen gered";
@@ -319,6 +319,8 @@
 "recipe.missingChip" = "Ontbreekt: %@";
 "recipe.missingNow" = "ontbreekt nog";
 "recipe.onListShort" = "Op de lijst";
+"recipe.onListChip" = "Op de lijst: %@";
+"recipe.daysEstimated" = "Dagen geschat.";
 "recipe.rescuesNames" = "Redt %@";
 "recipe.rescuesShort" = "Redt %d";
 "recipe.toList" = "Boodschappenlijst";
@@ -399,13 +401,13 @@
 "timeline.result.title" = "Resultaat";
 "timeline.result.new" = "Nieuw";
 "timeline.result.heading" = "Zo sorteert je voorraad zich";
-"timeline.result.hint" = "Tik om de dag te wijzigen";
+"timeline.result.hint" = "tik om te wijzigen";
 "timeline.result.adopt" = "In de voorraad zetten";
 "timeline.result.notThere" = "Niet aanwezig";
 "timeline.word.tomorrow" = "morgen";
 "timeline.word.later" = "later";
 "recipe.flow" = "Stappen";
-"progress.ring.of" = "van %d";
+"progress.ring.of" = "Doel %d";
 "progress.ring.title" = "%d etenswaren op tijd gebruikt";
 "progress.ring.title.one" = "1 etenswaar op tijd gebruikt";
 "progress.calendar.cell" = "%1$d: %2$d gered";

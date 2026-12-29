@@ -282,7 +282,7 @@
 "plan.people.one" = "1 person";
 "plan.later" = "Look around first";
 "plan.without" = "without %@";
-"plan.diet.all" = "everything";
+"plan.diet.all" = "No restrictions";
 "profile.reminder.footer" = "The day before and on the day at 5 pm, plus a dinner question at 5:30 pm.";
 "profile.reminder.denied" = "Notifications are off in iPhone Settings. Allow them for Restlos there, then turn this on.";
 "progress.rescued.count" = "food items saved";
@@ -319,6 +319,8 @@
 "recipe.missingChip" = "Missing: %@";
 "recipe.missingNow" = "still missing";
 "recipe.onListShort" = "On the list";
+"recipe.onListChip" = "On the list: %@";
+"recipe.daysEstimated" = "Days are estimates.";
 "recipe.rescuesNames" = "Saves %@";
 "recipe.rescuesShort" = "Saves %d";
 "recipe.toList" = "Shopping list";
@@ -399,13 +401,13 @@
 "timeline.result.title" = "Result";
 "timeline.result.new" = "New";
 "timeline.result.heading" = "How your food sorts itself";
-"timeline.result.hint" = "Tap to change the day";
+"timeline.result.hint" = "tap to change";
 "timeline.result.adopt" = "Add to my food";
 "timeline.result.notThere" = "Not there";
 "timeline.word.tomorrow" = "tomorrow";
 "timeline.word.later" = "later";
 "recipe.flow" = "Steps";
-"progress.ring.of" = "of %d";
+"progress.ring.of" = "Goal %d";
 "progress.ring.title" = "%d foods used in time";
 "progress.ring.title.one" = "1 food used in time";
 "progress.calendar.cell" = "%1$d: %2$d saved";

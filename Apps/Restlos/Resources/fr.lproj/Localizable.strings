@@ -282,7 +282,7 @@
 "plan.people.one" = "1 personne";
 "plan.later" = "D'abord jeter un œil";
 "plan.without" = "sans %@";
-"plan.diet.all" = "de tout";
+"plan.diet.all" = "Sans restriction";
 "profile.reminder.footer" = "La veille et le jour même à 17 h, plus une question pour le dîner à 17 h 30.";
 "profile.reminder.denied" = "Les notifications sont désactivées dans les réglages de l'iPhone. Autorise-les pour Restlos, puis active ici.";
 "progress.rescued.count" = "aliments sauvés";
@@ -319,6 +319,8 @@
 "recipe.missingChip" = "Manque : %@";
 "recipe.missingNow" = "manque encore";
 "recipe.onListShort" = "Sur la liste";
+"recipe.onListChip" = "Sur la liste : %@";
+"recipe.daysEstimated" = "Jours estimés.";
 "recipe.rescuesNames" = "Sauve %@";
 "recipe.rescuesShort" = "Sauve %d";
 "recipe.toList" = "Liste de courses";
@@ -399,13 +401,13 @@
 "timeline.result.title" = "Résultat";
 "timeline.result.new" = "Nouveau";
 "timeline.result.heading" = "Voici comment se range ton stock";
-"timeline.result.hint" = "Toucher pour changer le jour";
+"timeline.result.hint" = "toucher pour modifier";
 "timeline.result.adopt" = "Ajouter au stock";
 "timeline.result.notThere" = "Pas là";
 "timeline.word.tomorrow" = "demain";
 "timeline.word.later" = "plus tard";
 "recipe.flow" = "Déroulé";
-"progress.ring.of" = "sur %d";
+"progress.ring.of" = "Objectif %d";
 "progress.ring.title" = "%d aliments finis à temps";
 "progress.ring.title.one" = "1 aliment fini à temps";
 "progress.calendar.cell" = "%1$d : %2$d sauvés";

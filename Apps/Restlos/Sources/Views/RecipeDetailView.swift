@@ -28,6 +28,7 @@ struct RecipeDetailView: View {
     /// Lauf 20 „Zeitleiste“ (E-3): statt des großen Bildes mit Blatt (Lauf 18: 244 pt) oben links das Gericht als weiße
     /// Kachel 128 pt, rechts Titel, Zeit, Portionen und kcal. Darunter „Zutaten · Alles da“ als 2er-Kacheln mit dem Tag
     /// („heute · 1 Schale“), dann der Ablauf als Minuten-Leiste, unten die feste Knopfleiste „Jetzt kochen“.
+    /// Lauf 23 (AF4, AF5): Titel über der Bildkachel (88 pt), Kacheln einer Reihe gleich hoch, nur der Tag farbig.
     static let pictureSize: CGFloat = RecipeTiles.pictureSize
 
     var body: some View {
@@ -89,17 +90,25 @@ struct RecipeDetailView: View {
             .accessibilityHidden(true)
     }
 
+    /// Lauf 23 (AF5): Kopf entlastet. Der Titel steht über die volle Breite (vorher zweizeilig neben der Bildkachel), die
+    /// Kachel ist 88 statt 128 pt; daneben nur zwei Zeilen („15 Min. · 2 Portionen“ zusammengelegt, kcal) und die Kapsel.
+    /// Weggelassen: das eigene Portionen-Symbol (eine Zeile mit der Zeit).
     private func header(_ idea: RecipeIdea) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: RecipeTiles.headerGap) {
+            Text(idea.title)
+                .font(Kitchen.titleMedium)
+                .foregroundStyle(Kitchen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 14) {
                     dishTile(idea)
-                    titleBlock(idea)
+                    factsBlock(idea)
                 }
             } else {
                 HStack(alignment: .center, spacing: 16) {
                     dishTile(idea)
-                    titleBlock(idea)
+                    factsBlock(idea)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -145,19 +154,12 @@ struct RecipeDetailView: View {
         }
     }
 
-    /// Titel 22 fett gerundet, darunter Zeit, Portionen und kcal untereinander (Text 2).
-    private func titleBlock(_ idea: RecipeIdea) -> some View {
+    /// Neben der Bildkachel: „15 Min. · 2 Portionen“ und kcal (Text 2), darunter „Rettet 3“.
+    /// Lauf 23 (AF5): Der Titel steht darüber (`header`); Zeit und Portionen in einer Zeile mit einem Symbol.
+    private func factsBlock(_ idea: RecipeIdea) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(idea.title)
-                .font(Kitchen.titleMedium)
-                .foregroundStyle(Kitchen.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 12) {
-                    Label(T("recipe.minutes", idea.minutes), systemImage: "clock")
-                    Label(T("recipe.servings", idea.servings), systemImage: "person.2")
-                }
+                Label(RecipeTiles.facts(minutes: idea.minutes, servings: idea.servings), systemImage: "clock")
                 Label(idea.kcalText, systemImage: ProgressLayout.kcalSymbol)
             }
             .font(.subheadline)
@@ -216,16 +218,27 @@ struct RecipeDetailView: View {
             // Lauf 19 (X6): gerettete Zutaten zuerst, in derselben Reihenfolge wie auf den Karten (`RescueOrder`).
             // Lauf 20: als Kacheln zu zweit (`LazyVGrid`), bei großer Schrift eine je Reihe.
             let uses: [String] = RescueOrder.uses(idea.uses, urgent: Pantry.urgentNames(pantry), language: saved.recipeLanguage)
-            LazyVGrid(columns: RecipeTiles.columns(dynamicTypeSize), alignment: .leading, spacing: RecipeTiles.spacing) {
-                ForEach(Array(uses.enumerated()), id: \.offset) { _, use in
-                    useRow(use)
-                }
-                ForEach(Array(idea.missing.enumerated()), id: \.offset) { _, name in
-                    if toBuy.contains(name) {
-                        missingRow(name, recipe: idea.title)
-                    } else {
-                        stapleRow(name)
+            // Lauf 23 (AF4): Reihen statt `LazyVGrid`, damit beide Kacheln einer Reihe gleich hoch sind (vorher Reis 115,
+            // Spinat 95 pt): jede Reihe nimmt die Höhe ihrer höchsten Kachel (`fixedSize` + `maxHeight: .infinity`).
+            let useCells: [RecipeTiles.Cell] = uses.map { name in RecipeTiles.Cell.use(name) }
+            let otherCells: [RecipeTiles.Cell] = idea.missing.map { name in
+                toBuy.contains(name) ? RecipeTiles.Cell.missing(name) : RecipeTiles.Cell.staple(name)
+            }
+            let cells: [RecipeTiles.Cell] = useCells + otherCells
+            let columns: Int = RecipeTiles.columnCount(dynamicTypeSize)
+            VStack(alignment: .leading, spacing: RecipeTiles.spacing) {
+                ForEach(Array(RecipeTiles.rows(cells, columns: columns).enumerated()), id: \.offset) { _, row in
+                    HStack(alignment: .top, spacing: RecipeTiles.spacing) {
+                        ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
+                            tileCell(cell, recipe: idea.title)
+                        }
+                        if row.count < columns {
+                            Color.clear
+                                .frame(maxWidth: .infinity, maxHeight: 0)
+                                .accessibilityHidden(true)
+                        }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if toBuy.count > 1 && !toBuy.allSatisfy({ isOnList($0) }) {
@@ -237,7 +250,28 @@ struct RecipeDetailView: View {
                 .padding(.top, 10)
             }
             // Nichts stillschweigend voraussetzen (Soll F2).
-            Text(T("recipe.basics")).font(.caption).foregroundStyle(Kitchen.secondary).padding(.top, 10)
+            // Lauf 23 (AF4): „geschätzt“ einmal als Fußnote („Tage geschätzt“) statt in jeder Kachel („Heute ·“ / „geschätzt“
+            // brach mit dem Punkt am Zeilenende um); nur, wenn mindestens eine Kachel einen Tag zeigt.
+            VStack(alignment: .leading, spacing: 2) {
+                if uses.contains(where: { pantryItem(for: $0) != nil }) {
+                    Text(T("recipe.daysEstimated"))
+                }
+                Text(T("recipe.basics"))
+            }
+            .font(.caption)
+            .foregroundStyle(Kitchen.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 10)
+        }
+    }
+
+    /// Lauf 23 (AF4): eine Kachel des Rasters (Zutat da, fehlt oder Grundvorrat).
+    @ViewBuilder
+    private func tileCell(_ cell: RecipeTiles.Cell, recipe: String) -> some View {
+        switch cell {
+        case .use(let name): useRow(name)
+        case .missing(let name): missingRow(name, recipe: recipe)
+        case .staple(let name): stapleRow(name)
         }
     }
 
@@ -262,7 +296,8 @@ struct RecipeDetailView: View {
             Spacer(minLength: 0)
         }
         .padding(10)
-        .frame(maxWidth: .infinity, minHeight: RecipeTiles.minHeight, alignment: .leading)
+        // Lauf 23 (AF4): `maxHeight: .infinity` füllt die Reihe (gleich hoch wie die Nachbar-Kachel).
+        .frame(maxWidth: .infinity, minHeight: RecipeTiles.minHeight, maxHeight: .infinity, alignment: .leading)
         .kitchenCard()
     }
 
@@ -608,8 +643,10 @@ enum RecipeSteps {
 
 /// Lauf 20 „Zeitleiste“ (E-3): Maße und Texte der Zutaten-Kacheln auf der Rezeptseite (getestet).
 enum RecipeTiles {
-    /// Gericht oben links (weiße Kachel).
-    static let pictureSize: CGFloat = 128
+    /// Gericht oben links (weiße Kachel). Lauf 23 (AF5): 88 statt 128 pt; der Titel steht darüber in voller Breite.
+    static let pictureSize: CGFloat = 88
+    /// Lauf 23 (AF5): Abstand zwischen Titel und Bildzeile (und den Zeilen darunter im Kopf).
+    static let headerGap: CGFloat = 12
     /// Bildfeld in einer Zutaten-Kachel.
     static let tilePicture: CGFloat = 38
     static let minHeight: CGFloat = 60
@@ -618,8 +655,24 @@ enum RecipeTiles {
     /// Zwei Kacheln je Reihe, ab den Accessibility-Größen eine.
     static func columnCount(_ size: DynamicTypeSize) -> Int { size.isAccessibilitySize ? 1 : 2 }
 
-    static func columns(_ size: DynamicTypeSize) -> [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: spacing, alignment: .top), count: columnCount(size))
+    /// Lauf 23 (AF4): Inhalt einer Kachel: Zutat da, fehlt (kann auf die Liste) oder Grundvorrat.
+    enum Cell: Equatable {
+        case use(String)
+        case missing(String)
+        case staple(String)
+    }
+
+    /// Lauf 23 (AF4): Kacheln in Reihen zu `columns` (die letzte Reihe darf kürzer sein).
+    static func rows<Item>(_ items: [Item], columns: Int) -> [[Item]] {
+        let size: Int = max(columns, 1)
+        return stride(from: 0, to: items.count, by: size).map { start in
+            Array(items[start..<min(start + size, items.count)])
+        }
+    }
+
+    /// Lauf 23 (AF5): „15 Min. · 2 Portionen“ (eine Zeile mit einem Symbol statt zweier Angaben mit eigenem Symbol).
+    static func facts(minutes: Int, servings: Int) -> String {
+        T("recipe.minutes", minutes) + " · " + T("recipe.servings", servings)
     }
 
     /// „ZUTATEN · ALLES DA“ (ohne Zusatz nur „ZUTATEN“).
@@ -633,37 +686,42 @@ enum RecipeTiles {
     /// Ohne passenden Vorrat `nil`. Dieselben Grenzen wie `TimelineDays.index` und `Pantry.urgency`.
     /// Lauf 21 (AC1, AC14): dieselben Wörter wie die Zeitleiste und mit Schätzung („Heute · geschätzt“,
     /// `TimelineDays.groupNote`), vorher „heute“ ohne Hinweis.
+    /// Lauf 23 (AF4): nur der Tag („Heute“, „Morgen“, „In 2 Tagen“, „Später“), farbig wie in der Zeitleiste; „geschätzt“
+    /// steht einmal als Fußnote unter den Kacheln (`recipe.daysEstimated`). Abgelaufenes bleibt rot „drüber“.
     static func day(daysLeft: Int?) -> (text: String, kind: TimelineKind)? {
         guard let daysLeft else { return nil }
-        return TimelineDays.groupNote(daysLeft: daysLeft, withDays: false)
+        let group: (text: String, kind: TimelineKind) = TimelineDays.groupNote(daysLeft: daysLeft, withDays: false)
+        if daysLeft < 0 { return group }
+        return (text: TimelineDays.groupTitles[TimelineDays.index(daysLeft: daysLeft)], kind: group.kind)
     }
 
     /// Lauf 21 (AC10): 24 statt 18 pt zwischen den Schritten.
     static let stepGap: CGFloat = 24
-
-    /// Lauf 21 (AC10): Nachrechnung der Rezeptseite in Ruhelage. Bild „4-rezept“ von Lauf 20 (414 × 900 px für
-    /// 414 × 896 pt, ≈ 1 px je pt): Dock-Linie 781, Schritt 3 („6 Min.“) endet bei 752, Schritt 4 beginnt bei 776 und
-    /// lag halb unter der Linie. Kacheln damals 78 und 60 pt hoch (Zeile Tag · Menge einzeilig, verkleinert).
-    /// Jetzt: Kacheln mit Tag und Menge in zwei Zeilen (+ 18 + 2 je Reihe, `tileLine`, `tileLineGap`), grüner Kasten
-    /// weg (41 + 12 Abstand), dafür Kapsel „Rettet 3“ im Titelblock (8 + 24; der Block wird 140 statt 108 pt hoch, die
-    /// Bildkachel ist 128: + 12), Schritte 24 statt 18 pt auseinander. Getestet (`testLauf21DesignRecipeStepsEndWhole`).
-    static let measuredDockLine: CGFloat = 781
-    static let measuredThirdStepBottom: CGFloat = 752
-    static let measuredFourthStepTop: CGFloat = 776
-    static let measuredStepGap: CGFloat = 18
-    static let rescueBox: CGFloat = 41 + 12
-    static let titleBlock: CGFloat = 108
-    static let pillLine: CGFloat = 8 + 24
+    /// Eine Fußnotenzeile in einer Kachel (Tag oder Menge) mit Abstand.
     static let tileLine: CGFloat = 18
     static let tileLineGap: CGFloat = 2
-    /// Höhe der beiden Kachelreihen damals und jetzt (Reihe 1 mit zweizeiligem Namen „Reis vom Vortag“).
-    static let measuredTileRows: CGFloat = 78 + 60
-    static var tileRows: CGFloat { (78 + tileLine + tileLineGap) + (60 + tileLine + tileLineGap) }
-    static var shift: CGFloat {
-        (tileRows - measuredTileRows) - rescueBox + max(0, titleBlock + pillLine - pictureSize)
-    }
-    static var thirdStepBottom: CGFloat { measuredThirdStepBottom + shift + 2 * (stepGap - measuredStepGap) }
-    static var fourthStepTop: CGFloat { measuredFourthStepTop + shift + 3 * (stepGap - measuredStepGap) }
+
+    /// Lauf 23 (AF4, AF5): Nachrechnung neu, gemessen im Bild „4-rezept“ von Lauf 22 (414 × 900 px für 414 × 896 pt,
+    /// ≈ 1 px je pt): Knopf ab 799, Dock-Linie 782; Schritt 3 („6 Min.“) begann schon bei 771 und lag unter der Linie
+    /// (die Rechnung von Lauf 21 kannte den zweizeiligen Titel und die zweizeilige kcal-Zeile nicht). Kopf damals 158 pt
+    /// (Titelblock neben der Bildkachel: Titel zwei Zeilen, Zeit/Portionen und kcal drei Zeilen, Kapsel), Kacheln 115
+    /// (Reis: Name zwei Zeilen, „Heute ·“/„geschätzt“, Menge) und 95 pt (Feta, Eier). Ein Schritt mit zwei Zeilen 44 pt.
+    /// Jetzt: Kopf = Titel eine Zeile + 12 + Bildkachel 88 (der Text daneben ist mit 72 pt niedriger), je Kachel eine
+    /// Tageszeile weniger, dafür die Fußnote „Tage geschätzt“. Getestet (`testLauf21DesignRecipeStepsEndWhole`,
+    /// `testLauf23DesignRecipeHeaderCalm`).
+    static let measuredDockLine: CGFloat = 782
+    static let measuredThirdStepTop: CGFloat = 771
+    static let measuredHeader: CGFloat = 158
+    static let measuredTileRows: CGFloat = 115 + 95
+    static let stepTwoLines: CGFloat = 44
+    static let titleLine: CGFloat = 28
+    static let footnoteLine: CGFloat = 18
+    static var header: CGFloat { titleLine + headerGap + pictureSize }
+    static var tileRows: CGFloat { measuredTileRows - 2 * (tileLine + tileLineGap) }
+    static var shift: CGFloat { (header - measuredHeader) + (tileRows - measuredTileRows) + footnoteLine }
+    static var thirdStepTop: CGFloat { measuredThirdStepTop + shift }
+    static var thirdStepBottom: CGFloat { thirdStepTop + stepTwoLines }
+    static var fourthStepTop: CGFloat { thirdStepBottom + stepGap }
 }
 
 /// Lauf 20 „Zeitleiste“ (E-3): Minuten-Leiste der Schritte. Start jedes Schritts = Summe der Zeiten davor (aus dem
@@ -778,6 +836,8 @@ struct SavedRecipesView: View {
     @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
     @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
     private var pantry: [PantryItem]
+    /// Lauf 23 (AF11): offene Einträge der Einkaufsliste, damit die Karte „Nudeln auf der Liste“ statt „Fehlt“ sagt.
+    @Query(sort: \ShoppingItem.addedAt) private var shopping: [ShoppingItem]
     let onScan: () -> Void
     /// Nur für das Bildschirmfoto „4-rezept“ (`-shotRecipe YES`): das oberste Rezept öffnen, sobald Daten da sind.
     @State private var shotRecipe: SavedRecipe?
@@ -946,7 +1006,8 @@ struct SavedRecipesView: View {
             RecipeCard(recipe: recipe, rescues: rescues(recipe),
                        warning: warning(recipe, diet: diet, allergies: allergies),
                        rescued: recipe.rescuedItems,
-                       urgent: urgent)
+                       urgent: urgent,
+                       onList: shopping.filter { !$0.done }.map(\.name))
         }
         .buttonStyle(.plain)
         .contextMenu {
