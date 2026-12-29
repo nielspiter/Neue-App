@@ -104,7 +104,7 @@
 "badge.cook_20" = "Mistrz resztek";
 "badge.cook_20.d" = "20 ugotowanych przepisów";
 "badge.rescue_25" = "Ratownik";
-"badge.rescue_25.d" = "25 uratowanych składników";
+"badge.rescue_25.d" = "25 uratowanych produktów";
 "badge.week_goal" = "Cel tygodnia";
 "badge.week_goal.d" = "Cel tygodnia osiągnięty";
 "badge.streak_3" = "3 dni z rzędu";
@@ -140,6 +140,14 @@
 "result.pantry.done.sub" = "Są teraz w lodówce na ekranie startowym, w kolejności od tego, co trzeba zużyć najpierw.";
 "result.pantry.title" = "Zapamiętaj, co masz";
 "result.pantry.button" = "Dodaj do zapasów (%d)";
+"result.pantry.new.one" = "1 nowy.";
+"result.pantry.new" = "Nowe: %d.";
+"result.pantry.renewed.one" = "1 był przeterminowany i ma teraz nową datę.";
+"result.pantry.renewed" = "Przeterminowane, teraz z nową datą: %d.";
+"result.pantry.kept.one" = "1 już był, zostaje wcześniejsza data.";
+"result.pantry.kept" = "Już były: %d, zostaje wcześniejsza data.";
+"store.temporary.title" = "Zapisywanie teraz nie działa";
+"store.temporary.body" = "Restlos nie może otworzyć swojej pamięci. To, co teraz dodasz, zniknie po zamknięciu aplikacji. Aby to zachować: Profil, „Eksportuj zapasy i przepisy”. Uruchom ponownie iPhone'a i otwórz Restlos jeszcze raz.";
 "recipe.rescues.one" = "Ratuje 1 składnik, który trzeba szybko zużyć";
 "recipe.rescues" = "Ratuje składniki, które trzeba szybko zużyć: %d";
 "recipe.screenOn" = "Ekran pozostaje włączony podczas gotowania.";
@@ -185,7 +193,7 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Zanim zajrzymy do Twojej lodówki";
 "kern.consent.send.title" = "%@ rozpoznaje składniki na Twoim zdjęciu";
-"kern.consent.send.detail" = "Razem ze zdjęciem wysyłane są, zaszyfrowane i tylko w tym celu: język, kraj, losowy identyfikator i Twoje dane kuchenne (dieta, alergie, podstawowe zapasy, to, co trzeba szybko zużyć, opcjonalny tekst). Niczego z tego nie zapisujemy i nic nie służy do trenowania; usługa AI może krótko przechowywać zapytania. Lokalizacja i dane aparatu nie są wysyłane.";
+"kern.consent.send.detail" = "Razem ze zdjęciem wysyłane są, zaszyfrowane i tylko w tym celu: język, kraj, losowy identyfikator i Twoje dane kuchenne (dieta, alergie, liczba osób, czas gotowania, poziom umiejętności, podstawowe zapasy, to, co trzeba szybko zużyć, opcjonalny tekst). Gdy prosisz o nowe przepisy, wysyłane są też odznaczone, dodane lub zakwestionowane składniki. Niczego z tego nie zapisujemy i nic nie służy do trenowania; usługa AI może krótko przechowywać zapytania. Lokalizacja i dane aparatu nie są wysyłane.";
 "kern.consent.local.title" = "Zapasy, przepisy i lista zakupów zostają w Twojej kuchni";
 "kern.consent.local.detail" = "Czyli tylko na tym iPhonie, bez konta (oraz w kopii zapasowej iCloud, jeśli jest włączona).";
 "kern.consent.control.title" = "Ty decydujesz";

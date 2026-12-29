@@ -6,8 +6,9 @@ import PhotoCore
 struct RestlosApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
-    /// Lauf 13: einmal beim Start angelegt (`RestlosStore.makeContainer`).
-    private let container: ModelContainer = RestlosStore.makeContainer()
+    /// Lauf 13: einmal beim Start angelegt (`RestlosStore.makeContainer`). Lauf 16 (F8): mit der Angabe, ob der Speicher
+    /// nur im Arbeitsspeicher liegt (`RestlosStore.open`), dann Hinweis oben (`StoreWarning`).
+    private let store: RestlosStore.Opening = RestlosStore.open()
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoFridge", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -29,10 +30,35 @@ struct RestlosApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if store.temporary { StoreWarning() }
+            }
         }
         // Dieselben Modelle wie im Test `testPantrySurvivesRestart` (RestlosStore). Lauf 13: mit Fassung 1 und Umzugsplan
         // (`RestlosStore.makeContainer`, Test `testLauf13SchemaVersionOne`).
-        .modelContainer(container)
+        .modelContainer(store.container)
+    }
+}
+
+/// Lauf 16 (F8): Hinweis, wenn sich der Speicher nicht öffnen ließ: Die App läuft, speichert aber nichts. Bleibt sichtbar,
+/// bis die App neu startet; der Export im Profil („Vorrat und Rezepte exportieren“) sichert, was in dieser Sitzung dazukam.
+struct StoreWarning: View {
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("store.temporary.title")).font(.footnote.weight(.semibold))
+                Text(T("store.temporary.body")).font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+        }
+        .foregroundStyle(Kitchen.ink)
+        .padding(.horizontal, Kitchen.edge)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Kitchen.neutralFill)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -102,17 +128,31 @@ enum Achievements {
         }.count
     }
 
+    /// Lauf 16 (F3): die Zahlen der Abzeichen an einer Stelle, für `evaluate` und die Medaillen auf „Gerettet“.
+    /// „gerettet“ wie die große Zahl und „Insgesamt“: jedes verbrauchte Vorrats-Ding (`Pantry.rescuedTotal`), nicht mehr
+    /// nur, was beim Kochen abgebucht wurde (`SavedRecipe.rescuedTotal`, das bleibt die Zahl je Rezeptkarte).
+    static func counts(recipes: [SavedRecipe], pantry: [PantryItem], goal: Int) -> BadgeProgress.Counts {
+        let cooked: [SavedRecipe] = recipes.filter { $0.cookedAt != nil }
+        return BadgeProgress.Counts(
+            saved: recipes.count,
+            cooked: cooked.count,
+            rescued: Pantry.rescuedTotal(pantry),
+            week: cookedThisWeek(recipes),
+            goal: goal,
+            streak: Streaks.compute(dates: cooked.compactMap(\.cookedAt)).current
+        )
+    }
+
     static func evaluate(context: ModelContext, badges: BadgeStore) {
         let all = (try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? []
-        let cooked = all.filter { $0.cookedAt != nil }
-        // Lauf 8 (E12-Rest): abgebuchte Vorräte, wie auf den Karten.
-        let rescued: Int = SavedRecipe.rescuedTotal(cooked)
-        badges.evaluate("first_scan", when: !all.isEmpty)
-        badges.evaluate("first_cook", when: !cooked.isEmpty)
-        badges.evaluate("cook_5", when: cooked.count >= 5)
-        badges.evaluate("cook_20", when: cooked.count >= 20)
-        badges.evaluate("rescue_25", when: rescued >= 25)
-        badges.evaluate("week_goal", when: cookedThisWeek(all) >= weeklyGoal)
-        badges.evaluate("streak_3", when: Streaks.compute(dates: cooked.compactMap(\.cookedAt)).current >= 3)
+        let pantry = (try? context.fetch(FetchDescriptor<PantryItem>())) ?? []
+        let counts: BadgeProgress.Counts = self.counts(recipes: all, pantry: pantry, goal: weeklyGoal)
+        badges.evaluate("first_scan", when: counts.saved > 0)
+        badges.evaluate("first_cook", when: counts.cooked > 0)
+        badges.evaluate("cook_5", when: counts.cooked >= 5)
+        badges.evaluate("cook_20", when: counts.cooked >= 20)
+        badges.evaluate("rescue_25", when: counts.rescued >= 25)
+        badges.evaluate("week_goal", when: counts.week >= counts.goal)
+        badges.evaluate("streak_3", when: counts.streak >= 3)
     }
 }

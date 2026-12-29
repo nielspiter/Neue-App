@@ -104,7 +104,7 @@
 "badge.cook_20" = "Resteprofi";
 "badge.cook_20.d" = "20 Rezepte gekocht";
 "badge.rescue_25" = "Retter";
-"badge.rescue_25.d" = "25 Zutaten gerettet";
+"badge.rescue_25.d" = "25 Lebensmittel gerettet";
 "badge.week_goal" = "Wochenziel";
 "badge.week_goal.d" = "Wochenziel erreicht";
 "badge.streak_3" = "3 Tage in Folge";
@@ -140,6 +140,14 @@
 "result.pantry.done.sub" = "Sie stehen jetzt im Kühlschrank auf dem Start, sortiert nach dem, was zuerst weg muss.";
 "result.pantry.title" = "Merken, was da ist";
 "result.pantry.button" = "%d Zutaten in den Vorrat";
+"result.pantry.new.one" = "1 neu.";
+"result.pantry.new" = "%d neu.";
+"result.pantry.renewed.one" = "1 war abgelaufen und hat jetzt das neue Datum.";
+"result.pantry.renewed" = "%d waren abgelaufen und haben jetzt das neue Datum.";
+"result.pantry.kept.one" = "1 war schon da, das frühere Datum bleibt.";
+"result.pantry.kept" = "%d waren schon da, das frühere Datum bleibt.";
+"store.temporary.title" = "Speichern geht gerade nicht";
+"store.temporary.body" = "Restlos konnte seinen Speicher nicht öffnen. Was du jetzt einträgst, ist nach dem Schließen weg. Sichern: Profil, „Vorrat und Rezepte exportieren“. Starte das iPhone neu und öffne Restlos noch einmal.";
 "recipe.rescues.one" = "Rettet 1 Zutat, die bald weg muss";
 "recipe.rescues" = "Rettet %d Zutaten, die bald weg müssen";
 "recipe.screenOn" = "Der Bildschirm bleibt beim Kochen an.";
@@ -185,7 +193,7 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Kurz bevor wir in deinen Kühlschrank schauen";
 "kern.consent.send.title" = "%@ erkennt die Zutaten auf deinem Foto";
-"kern.consent.send.detail" = "Mit dem Foto gehen Sprache, Land, eine zufällige Kennung und deine Küchen-Angaben (Ernährung, Allergien, Grundvorrat, bald Fälliges, freiwilliger Text) verschlüsselt hinaus, nur dafür. Wir speichern nichts davon, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
+"kern.consent.send.detail" = "Mit dem Foto gehen Sprache, Land, eine zufällige Kennung und deine Küchen-Angaben (Ernährung, Allergien, Personen, Kochzeit, Können, Grundvorrat, bald Fälliges, freiwilliger Text) verschlüsselt hinaus, nur dafür. Bittest du um neue Rezepte, gehen auch abgewählte, ergänzte oder beanstandete Zutaten mit. Wir speichern nichts davon, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
 "kern.consent.local.title" = "Vorrat, Rezepte und Einkaufsliste bleiben in deiner Küche";
 "kern.consent.local.detail" = "Also nur auf diesem iPhone, ohne Konto (und in deiner iCloud-Sicherung, wenn sie an ist).";
 "kern.consent.control.title" = "Du hast es in der Hand";

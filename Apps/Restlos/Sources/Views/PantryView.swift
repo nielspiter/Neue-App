@@ -94,6 +94,17 @@ enum UseByLabel {
         }
     }
 
+    /// Lauf 16 (F4): „Fertig“ nur mit Namen (Leerzeichen zählen nicht).
+    static func canFinish(_ name: String) -> Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Lauf 16 (F4): Name beim Schließen: getrimmt; leer → der Name beim Öffnen.
+    static func finalName(_ edited: String, original: String) -> String {
+        let trimmed: String = edited.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? original : trimmed
+    }
+
     /// Tage dazu, vom späteren der beiden Daten aus (Abgelaufenes: ab heute).
     static func adding(_ days: Int, to date: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
         let base: Date = max(calendar.startOfDay(for: date), calendar.startOfDay(for: now))
@@ -106,6 +117,8 @@ struct EditPantryItemSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Bindable var item: PantryItem
+    /// Lauf 16 (F5): große Schrift → Menge untereinander.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Lauf 10 (K10): Stand beim Öffnen, für „Abbrechen“.
     @State private var original: UseByLabel.Snapshot?
     /// Lauf 14 (N12): Kalender unter „Verbrauchen bis“ aufgeklappt.
@@ -128,27 +141,15 @@ struct EditPantryItemSheet: View {
                     }
                     // Lauf 12 (M12): Menge mit Beschriftung links und − / + rechts (vorher nur „1 Schale“ ohne Hinweis,
                     // was das Feld ist). Die Knöpfe ändern die Zahl vorne („1 Schale“ → „2 Schalen“ bleibt Freitext).
-                    HStack(spacing: 10) {
-                        Text(T("pantry.edit.amount.label"))
-                            .foregroundStyle(Kitchen.ink)
-                        Spacer(minLength: 8)
-                        // Lauf 15 (P16): Menge als sichtbares Feld mit Rahmen (vorher „1 Schale“ als bloßer Text, nicht als
-                        // änderbar erkennbar). Rahmen in Platzhalter-Grau (über 3:1 zur weißen Zeile), Fläche neutral.
-                        TextField(T("pantry.add.amount"), text: $item.amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
-                            .multilineTextAlignment(.trailing)
-                            .padding(.horizontal, 10)
-                            .frame(minWidth: AmountField.minWidth, maxWidth: AmountField.maxWidth, minHeight: AmountField.height)
-                            .fixedSize(horizontal: true, vertical: false)
-                            .background(Kitchen.neutralFill, in: RoundedRectangle(cornerRadius: AmountField.radius, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: AmountField.radius, style: .continuous)
-                                    .strokeBorder(Kitchen.placeholder, lineWidth: AmountField.border)
-                            }
-                        // Lauf 14 (N12): − / + nur, wenn sich die Menge überhaupt zählen lässt (`AmountStep.canStep`);
-                        // „1 Schale“ zeigte zwei gleich blasse Tasten (≈ 1,5:1), die beide nichts taten.
-                        if AmountStep.canStep(item.amount) {
-                            amountButton("minus", label: T("pantry.edit.amount.less"), delta: -1)
-                            amountButton("plus", label: T("pantry.edit.amount.more"), delta: 1)
+                    // Lauf 16 (F5): Bei großer Schrift (ab `AmountField.stackFrom`) Beschriftung über Feld und − / +, das Feld
+                    // füllt dann die Breite; sonst eine Zeile, und passt die nicht (lange Beschriftung, z. B. nl
+                    // „Hoeveelheid“), ebenfalls untereinander (`ViewThatFits`). Vorher lief die Zeile über (Feld fest 110 pt).
+                    if AmountField.stacked(dynamicTypeSize) {
+                        amountStacked
+                    } else {
+                        ViewThatFits(in: .horizontal) {
+                            amountRow
+                            amountStacked
                         }
                     }
                 }
@@ -229,6 +230,67 @@ struct EditPantryItemSheet: View {
                 if original == nil { original = UseByLabel.Snapshot(name: item.name, amount: item.amount, useBy: item.useBy) }
             }
         }
+        // Lauf 16 (F4): auch beim Wegwischen speichern und die Erinnerungen neu planen (vorher nur bei „Fertig“; die
+        // Erinnerung nannte bis zum nächsten Start das alte Datum). Ein leerer Name bleibt nie stehen: der alte kommt zurück.
+        .onDisappear { finish() }
+    }
+
+    /// Menge in einer Zeile: Beschriftung links, Feld und − / + rechts.
+    private var amountRow: some View {
+        HStack(spacing: 10) {
+            Text(T("pantry.edit.amount.label"))
+                .foregroundStyle(Kitchen.ink)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+            Spacer(minLength: 8)
+            amountField(minWidth: AmountField.minWidth, maxWidth: AmountField.maxWidth, fixed: true)
+            amountButtons
+        }
+    }
+
+    /// Lauf 16 (F5): Menge untereinander: Beschriftung oben, darunter Feld (volle Breite, Mindestbreite `stackedMinWidth`)
+    /// und − / +.
+    private var amountStacked: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("pantry.edit.amount.label"))
+                .foregroundStyle(Kitchen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                amountField(minWidth: AmountField.stackedMinWidth, maxWidth: .infinity, fixed: false)
+                amountButtons
+            }
+        }
+    }
+
+    /// Lauf 15 (P16): Menge als sichtbares Feld mit Rahmen (vorher „1 Schale“ als bloßer Text, nicht als änderbar
+    /// erkennbar). Rahmen in Platzhalter-Grau (über 3:1 zur weißen Zeile), Fläche neutral.
+    private func amountField(minWidth: CGFloat, maxWidth: CGFloat, fixed: Bool) -> some View {
+        TextField(T("pantry.add.amount"), text: $item.amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
+            .multilineTextAlignment(.trailing)
+            .padding(.horizontal, 10)
+            .frame(minWidth: minWidth, maxWidth: maxWidth, minHeight: AmountField.height)
+            .fixedSize(horizontal: fixed, vertical: false)
+            .background(Kitchen.neutralFill, in: RoundedRectangle(cornerRadius: AmountField.radius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: AmountField.radius, style: .continuous)
+                    .strokeBorder(Kitchen.placeholder, lineWidth: AmountField.border)
+            }
+    }
+
+    /// Lauf 14 (N12): − / + nur, wenn sich die Menge überhaupt zählen lässt (`AmountStep.canStep`); „1 Schale“ zeigte zwei
+    /// gleich blasse Tasten (≈ 1,5:1), die beide nichts taten.
+    @ViewBuilder private var amountButtons: some View {
+        if AmountStep.canStep(item.amount) {
+            amountButton("minus", label: T("pantry.edit.amount.less"), delta: -1)
+            amountButton("plus", label: T("pantry.edit.amount.more"), delta: 1)
+        }
+    }
+
+    /// Lauf 16 (F4): Abschluss des Blatts, egal wie es zugeht (Fertig, Abbrechen, Wegwischen).
+    private func finish() {
+        item.name = UseByLabel.finalName(item.name, original: original?.name ?? "")
+        try? context.save()
+        Task { await PantryReminder.refresh(context: context) }
     }
 
     private var sheetHeader: some View {
@@ -252,13 +314,14 @@ struct EditPantryItemSheet: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .buttonStyle(.plain)
                 Spacer(minLength: 0)
+                // Lauf 16 (F4): bei leerem Namen gesperrt (sonst Karte ohne Namen); Speichern und Neuplanen in `finish`.
                 Button(T("common.done")) {
-                    try? context.save()
-                    Task { await PantryReminder.refresh(context: context) }
+                    finish()
                     dismiss()
                 }
+                .disabled(!UseByLabel.canFinish(item.name))
                 .font(.body.weight(.semibold))
-                .foregroundStyle(Kitchen.ink)
+                .foregroundStyle(UseByLabel.canFinish(item.name) ? Kitchen.ink : Kitchen.placeholder)
                 .frame(minWidth: 44, minHeight: 44)
                 .buttonStyle(.plain)
             }
@@ -303,6 +366,12 @@ enum AmountField {
     static let height: CGFloat = 36
     static let radius: CGFloat = 10
     static let border: CGFloat = 1
+    /// Lauf 16 (F5): untereinander, Feld mindestens so breit (kleiner als `minWidth`, es füllt sonst die Zeile).
+    static let stackedMinWidth: CGFloat = 60
+    /// Lauf 16 (F5): ab dieser Schriftgröße immer untereinander.
+    static let stackFrom: DynamicTypeSize = .accessibility1
+
+    static func stacked(_ size: DynamicTypeSize) -> Bool { size >= stackFrom }
 }
 
 /// Lauf 12 (M12): Plus/Minus für die Menge im Freitext: ändert nur eine ganze Zahl ganz vorn („2 Schalen“ → „3 Schalen“,

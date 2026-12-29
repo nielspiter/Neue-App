@@ -104,7 +104,7 @@
 "badge.cook_20" = "Leftover pro";
 "badge.cook_20.d" = "Cooked 20 recipes";
 "badge.rescue_25" = "Rescuer";
-"badge.rescue_25.d" = "Rescued 25 ingredients";
+"badge.rescue_25.d" = "Saved 25 food items";
 "badge.week_goal" = "Weekly goal";
 "badge.week_goal.d" = "Reached your weekly goal";
 "badge.streak_3" = "3 days in a row";
@@ -140,6 +140,14 @@
 "result.pantry.done.sub" = "They are now in the fridge on the start screen, sorted by what needs eating first.";
 "result.pantry.title" = "Remember what you have";
 "result.pantry.button" = "Add %d ingredients to pantry";
+"result.pantry.new.one" = "1 new.";
+"result.pantry.new" = "%d new.";
+"result.pantry.renewed.one" = "1 had expired and now has the new date.";
+"result.pantry.renewed" = "%d had expired and now have the new date.";
+"result.pantry.kept.one" = "1 was already there; the earlier date remains.";
+"result.pantry.kept" = "%d were already there; the earlier date remains.";
+"store.temporary.title" = "Saving isn't working right now";
+"store.temporary.body" = "Restlos could not open its storage. Anything you add now will be gone once you close the app. To keep it: Profile, “Export pantry and recipes”. Restart your iPhone and open Restlos again.";
 "recipe.rescues.one" = "Rescues 1 ingredient that's due soon";
 "recipe.rescues" = "Rescues %d ingredients that are due soon";
 "recipe.screenOn" = "Your screen stays on while you cook.";
@@ -185,7 +193,7 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Quick note before we peek into your fridge";
 "kern.consent.send.title" = "%@ spots the ingredients in your photo";
-"kern.consent.send.detail" = "Together with the photo, your language, country, a random ID and your kitchen details (diet, allergies, staples, items due soon, optional text) are sent encrypted for this purpose only. We store none of it and it is not used for training; the AI service may keep requests briefly. Location and camera data stay out.";
+"kern.consent.send.detail" = "Together with the photo, your language, country, a random ID and your kitchen details (diet, allergies, servings, cooking time, skill, staples, items due soon, optional text) are sent encrypted for this purpose only. If you ask for new recipes, ingredients you unticked, added or flagged are sent too. We store none of it and it is not used for training; the AI service may keep requests briefly. Location and camera data stay out.";
 "kern.consent.local.title" = "Pantry, recipes and shopping list stay in your kitchen";
 "kern.consent.local.detail" = "That means only on this iPhone, no account (and in your iCloud backup if it is on).";
 "kern.consent.control.title" = "You are in control";

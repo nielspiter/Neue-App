@@ -28,7 +28,7 @@ struct ProgressScreen: View {
                     // Lauf 10 (K11): „Beispieldaten“ dezent oben statt unter der Menüleiste.
                     SampleDataNote()
                     savedBlock
-                    if pantry.allSatisfy({ $0.usedAt == nil }) {
+                    if Pantry.rescuedTotal(pantry) == 0 {
                         Text(T("progress.rescued.empty")).font(.subheadline).foregroundStyle(Kitchen.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -301,16 +301,9 @@ struct ProgressScreen: View {
         return T("progress.of", step.have, step.need)
     }
 
-    /// Dieselben Zahlen wie `Achievements.evaluate`.
+    /// Dieselben Zahlen wie `Achievements.evaluate` (Lauf 16, F3: dieselbe Funktion `Achievements.counts`).
     private var badgeCounts: BadgeProgress.Counts {
-        BadgeProgress.Counts(
-            saved: recipes.count,
-            cooked: cooked.count,
-            rescued: SavedRecipe.rescuedTotal(cooked),
-            week: Achievements.cookedThisWeek(recipes),
-            goal: Achievements.weeklyGoal,
-            streak: Streaks.compute(dates: cooked.compactMap(\.cookedAt)).current
-        )
+        Achievements.counts(recipes: recipes, pantry: pantry, goal: Achievements.weeklyGoal)
     }
 
     // MARK: Kleingedrucktes
@@ -318,8 +311,9 @@ struct ProgressScreen: View {
     /// D29: Gesamtzahl, Wert und Weggeworfenes klein unten, nicht gleichrangig mit dem Geretteten.
     private var smallPrint: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if balance.usedCount > 0 {
-                line(T("progress.total", balance.usedCount), "leaf")
+            // Lauf 16 (F3): dieselbe Zählweise wie große Zahl und Abzeichen (`Pantry.rescuedTotal`).
+            if Pantry.rescuedTotal(pantry) > 0 {
+                line(T("progress.total", Pantry.rescuedTotal(pantry)), "leaf")
             }
             if balance.usedValue > 0 {
                 line(T("progress.value", LocalMoney.local(balance.usedValue)), "eurosign")

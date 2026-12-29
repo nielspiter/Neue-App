@@ -180,9 +180,10 @@ struct RecipeDetailView: View {
         return idea.uses.filter { use in urgent.contains { Pantry.usesItem(use, $0, language: saved.recipeLanguage) } }
     }
 
-    /// Lauf 6 (Q8): Abgleich in der Sprache des Rezepts, wie die Warnungen.
+    /// Lauf 6 (Q8): Abgleich in der Sprache des Rezepts, wie die Warnungen. Lauf 16 (F1): zuerst das früheste noch nicht
+    /// abgelaufene Ding (`RecipeUseNote.item`), Abgelaufenes nur, wenn es nichts anderes gibt.
     private func pantryItem(for use: String) -> PantryItem? {
-        pantry.first { Pantry.usesItem(use, $0.name, language: saved.recipeLanguage) }
+        RecipeUseNote.item(for: use, in: pantry, language: saved.recipeLanguage)
     }
 
     private func isOnList(_ name: String) -> Bool {
@@ -191,9 +192,11 @@ struct RecipeDetailView: View {
     }
 
     private func ingredients(_ idea: RecipeIdea) -> some View {
-        let toBuy: [String] = saved.toBuy(idea.missing, staples: Staples.load())
-        let have = idea.uses.count + idea.missing.count - toBuy.count
-        let total = idea.uses.count + idea.missing.count
+        // Lauf 16 (F7): dieselbe Rechnung wie auf der Karte (`RecipeNeeds`, Grundvorrat abgezogen).
+        let needs: RecipeNeeds.Count = RecipeNeeds.count(idea, staples: Staples.load(), language: saved.recipeLanguage)
+        let toBuy: [String] = needs.toBuy
+        let have: Int = needs.have
+        let total: Int = needs.total
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text(T("recipe.ingredients"))
@@ -202,7 +205,10 @@ struct RecipeDetailView: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
                 // Lauf 15 (P15): eine Angabe, wie auf der Karte: „Alles da“ statt „4 von 4 Zutaten da“ (`RecipeHave`).
-                Text(RecipeHave.text(have: have, total: total)).font(.footnote).foregroundStyle(Kitchen.secondary)
+                // Lauf 16 (F7): ohne Zutaten kein „Alles da“ über einer leeren Liste.
+                if total > 0 {
+                    Text(RecipeHave.text(have: have, total: total)).font(.footnote).foregroundStyle(Kitchen.secondary)
+                }
             }
             .padding(.bottom, 4)
             ForEach(Array(idea.uses.enumerated()), id: \.offset) { index, use in
@@ -241,17 +247,21 @@ struct RecipeDetailView: View {
     }
 
     /// Zutat, die da ist: rot „heute verbrauchen“ nur bei Fälligem von heute, sonst grau „noch 2 Tage“; Menge rechts.
+    /// Lauf 16 (F1): Abgelaufenes rot „drüber“ wie im Kühlschrank, nie „heute verbrauchen“ (`RecipeUseNote`).
     private func useRow(_ use: String) -> some View {
         let item: PantryItem? = pantryItem(for: use)
         let days: Int? = item.map { $0.daysLeft() }
+        let kind: RecipeUseNote.Kind = RecipeUseNote.kind(daysLeft: days)
         return HStack(spacing: 12) {
             picture(use, ground: Kitchen.pictureGround)
             VStack(alignment: .leading, spacing: 1) {
                 Text(use).font(.callout.weight(.semibold)).foregroundStyle(Kitchen.ink)
-                if let days, days <= 0 {
-                    Text(T("recipe.useToday")).font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.today)
-                } else if let days, days <= 2 {
-                    Text(FridgeNote.days(days)).font(.footnote).foregroundStyle(Kitchen.secondary)
+                if let note = RecipeUseNote.text(daysLeft: days) {
+                    if kind == .soon {
+                        Text(note).font(.footnote).foregroundStyle(Kitchen.secondary)
+                    } else {
+                        Text(note).font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.today)
+                    }
                 }
             }
             Spacer(minLength: 8)
@@ -474,6 +484,64 @@ struct RecipeDetailView: View {
 enum RecipeHave {
     static func text(have: Int, total: Int) -> String {
         have >= total ? T("recipe.allThere") : T("recipe.have", have, total)
+    }
+}
+
+/// Lauf 16 (F7): eine Rechnung für Rezeptkarte, Vorschlagskarte und Rezeptseite: was wirklich fehlt (ohne Grundvorrat,
+/// `Staples.toBuy`), wie viele Zutaten da sind und wie viele das Rezept hat. Vorher nahm die Karte das rohe `missing`
+/// („Fehlt: Reis“), die Seite zog den Grundvorrat ab („Alles da“). Getestet.
+enum RecipeNeeds {
+    struct Count: Equatable {
+        let toBuy: [String]
+        let have: Int
+        let total: Int
+    }
+
+    /// `removed`: Zutaten, die das Rezept nutzt, der Nutzer aber abgewählt hat (Vorschlagskarte).
+    static func count(uses: [String], missing: [String], removed: Int = 0, staples: [String], language: String) -> Count {
+        let toBuy: [String] = Staples.toBuy(missing, staples: staples, language: language)
+        let total: Int = uses.count + missing.count
+        let have: Int = max(uses.count - removed, 0) + (missing.count - toBuy.count)
+        return Count(toBuy: toBuy, have: have, total: total)
+    }
+
+    static func count(_ idea: RecipeIdea, removed: Int = 0, staples: [String], language: String) -> Count {
+        count(uses: idea.uses, missing: idea.missing, removed: removed, staples: staples, language: language)
+    }
+}
+
+/// Lauf 16 (F1): Hinweis unter einer Zutat, die da ist, mit denselben Stufen wie der Kühlschrank (`Pantry.urgency`):
+/// drüber → „drüber“ (erst ansehen), heute → „heute verbrauchen“, 1–2 Tage → „noch 1 Tag“, sonst nichts. Vorher stand
+/// bei Abgelaufenem „heute verbrauchen“ (`days <= 0`), anders als im Kühlschrank und bei `Pantry.urgentNames`. Getestet.
+enum RecipeUseNote {
+    enum Kind: Equatable { case none, over, today, soon }
+
+    static func kind(daysLeft: Int?) -> Kind {
+        guard let daysLeft else { return .none }
+        switch Pantry.urgency(daysLeft: daysLeft) {
+        case .expired: return .over
+        case .today: return .today
+        case .soon: return .soon
+        case .fine: return .none
+        }
+    }
+
+    static func text(daysLeft: Int?) -> String? {
+        guard let daysLeft else { return nil }
+        switch kind(daysLeft: daysLeft) {
+        case .over: return T("days.over")
+        case .today: return T("recipe.useToday")
+        case .soon: return FridgeNote.days(daysLeft)
+        case .none: return nil
+        }
+    }
+
+    /// Vorrat zu einer Rezept-Zutat: das früheste noch nicht abgelaufene passende Ding, sonst das früheste abgelaufene.
+    /// `pantry` ist nach Datum sortiert (wie die Abfrage der Rezeptseite).
+    static func item(for use: String, in pantry: [PantryItem], language: String, now: Date = .now,
+                     calendar: Calendar = .current) -> PantryItem? {
+        let matching: [PantryItem] = pantry.filter { $0.isOpen && Pantry.usesItem(use, $0.name, language: language) }
+        return matching.first { $0.daysLeft(now: now, calendar: calendar) >= 0 } ?? matching.first
     }
 }
 

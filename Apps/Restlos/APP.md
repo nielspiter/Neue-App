@@ -40,7 +40,9 @@ Kühlschrank fotografieren → drei Rezepte aus dem, was da ist, plus ein Vorrat
 
 ## Datenblatt (Messlatte 3.0): was das iPhone verlässt
 
-Stand 2026-12-26 (Prüfrunde Lauf 1: Freitext ergänzt).
+Stand 2026-12-29 (Prüfrunde Lauf 1: Freitext ergänzt. Lauf 16, F10: im Code geprüft, `Recipe.swift` `context` und
+`FridgeResultView.refreshChanges`; die Zustimmung `kern.consent.send.detail` nennt jetzt auch Personen, Kochzeit, Können
+sowie abgewählte, ergänzte und beanstandete Zutaten, in 8 Sprachen).
 
 | Feld | Warum | Wann | An wen |
 | --- | --- | --- | --- |
@@ -48,8 +50,8 @@ Stand 2026-12-26 (Prüfrunde Lauf 1: Freitext ergänzt).
 | App-Kennung, Sprache, Region (z. B. „de“, „DE“) | für Sprache und Währung der Antwort | bei jeder Auswertung | wie oben |
 | Geräte-Kennung (X-Device-Id) | zufällige Kennung aus dem Schlüsselbund ohne Personenbezug, nur für die Begrenzung auf 30 Anfragen pro Minute; der Vermittler speichert und protokolliert sie nicht, Cloudflare hält nur etwa eine Minute einen Zähler | bei jeder Auswertung | nur Vermittler |
 | Ernährungsweise, Allergien | damit kein Rezept dagegen verstößt | bei jeder Auswertung | wie oben |
-| Personen, Kochzeit, Können | für passende Rezepte | bei jeder Auswertung | wie oben |
-| Grundvorrat „Das habe ich immer da“ (selbst eingetragen) | damit er nicht auf die Einkaufsliste kommt | wenn eingetragen | wie oben |
+| Personen, Kochzeit, Können | für passende Rezepte | bei jeder Auswertung, sofern im Fragebogen beantwortet | wie oben |
+| Grundvorrat „Das habe ich immer da“ (selbst eingetragen, höchstens 250 Zeichen) | damit er nicht auf die Einkaufsliste kommt | wenn eingetragen | wie oben |
 | Namen bald ablaufender Vorräte | „zuerst aufbrauchen“ | wenn welche fällig sind | wie oben |
 | Abgewählte und ergänzte Zutaten | für „Neue Rezepte“ nach dem Abhaken | nur auf Tippen | wie oben |
 | Freitext „Noch etwas da, das man nicht sieht?“ (optional, selbst geschrieben) | damit Rezepte auch Dinge nutzen, die nicht im Foto sind | nur wenn ausgefüllt | wie oben |

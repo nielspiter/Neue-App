@@ -213,7 +213,8 @@ final class SavedRecipe {
         return rescuedCount ?? (idea?.uses.count ?? 0)
     }
 
-    /// Summe für Abzeichen und Fortschritt (dieselbe Zahl wie auf den Karten).
+    /// Summe der Zahlen auf den Rezeptkarten. Lauf 16 (F3): nicht mehr fürs Abzeichen; „gerettet“ auf „Gerettet“ und
+    /// im Abzeichen zählt `Pantry.rescuedTotal` (auch von Hand als gegessen Abgehaktes).
     static func rescuedTotal(_ recipes: [SavedRecipe]) -> Int {
         recipes.reduce(0) { $0 + $1.rescuedItems }
     }
@@ -874,15 +875,24 @@ enum Pantry {
     }
 
     /// Vorrat aus einem Foto übernehmen. Gleiche, noch offene Dinge werden nicht doppelt angelegt, sondern aufgefrischt.
+    /// Lauf 16 (F2): Ist der alte Eintrag schon abgelaufen, gilt das neue Datum (das Foto zeigt frisch Gekauftes; vorher
+    /// blieb der Eintrag mit `min` abgelaufen). Sonst bleibt das frühere, vorsichtigere Datum. `refreshed` zählt alle schon
+    /// vorhandenen Dinge, `renewed` die davon, die ein neues Datum bekommen haben (für den ehrlichen Kartentext).
     static func merge(_ ingredients: [Ingredient], into open: [PantryItem], now: Date = .now, calendar: Calendar = .current)
-        -> (new: [PantryItem], refreshed: Int)
+        -> (new: [PantryItem], refreshed: Int, renewed: Int)
     {
         var created: [PantryItem] = []
         var refreshed = 0
+        var renewed = 0
         for ingredient in ingredients {
             let useBy = calendar.date(byAdding: .day, value: ingredient.useWithinDays, to: now) ?? now
             if let existing = open.first(where: { normalized($0.name) == normalized(ingredient.name) }) {
-                existing.useBy = min(existing.useBy, useBy)
+                if existing.daysLeft(now: now, calendar: calendar) < 0 {
+                    existing.useBy = useBy
+                    renewed += 1
+                } else {
+                    existing.useBy = min(existing.useBy, useBy)
+                }
                 if !ingredient.amount.isEmpty { existing.amount = ingredient.amount }
                 refreshed += 1
             } else {
@@ -890,7 +900,20 @@ enum Pantry {
                                           useBy: useBy, estValue: ingredient.estValue, addedAt: now))
             }
         }
-        return (created, refreshed)
+        return (created, refreshed, renewed)
+    }
+
+    /// Lauf 16 (F2): Zweite Zeile der Karte nach „In den Vorrat“: ehrlich, was mit schon Vorhandenem passiert ist.
+    /// `kept` = schon da, Datum unverändert (das frühere bleibt), `renewed` = war abgelaufen, hat das neue Datum.
+    /// Nur Neues: leer (der Titel „3 Sachen im Vorrat“ sagt schon alles).
+    static func mergeNote(new: Int, refreshed: Int, renewed: Int) -> String {
+        guard refreshed > 0 else { return "" }
+        let kept: Int = max(refreshed - renewed, 0)
+        var parts: [String] = []
+        if new > 0 { parts.append(new == 1 ? T("result.pantry.new.one") : T("result.pantry.new", new)) }
+        if renewed > 0 { parts.append(renewed == 1 ? T("result.pantry.renewed.one") : T("result.pantry.renewed", renewed)) }
+        if kept > 0 { parts.append(kept == 1 ? T("result.pantry.kept.one") : T("result.pantry.kept", kept)) }
+        return parts.joined(separator: " ")
     }
 
     /// Bilanz: gerettet (verbraucht) und weggeworfen, jeweils Anzahl und geschätzter Wert.
@@ -903,10 +926,20 @@ enum Pantry {
         }
     }
 
+    /// Lauf 16 (F3): die eine Zählweise für „gerettet“: jedes verbrauchte Vorrats-Ding, ob beim Kochen abgebucht oder im
+    /// Kühlschrank als gegessen abgehakt (passt zu „Lebensmittel gerettet“ und zum leeren Hinweis „Tippe … auf etwas, das
+    /// du gegessen hast“). Große Zahl und Kapsel zählen davon den Monat (`RescueGoal.monthItems`), „Insgesamt“ und das
+    /// Abzeichen „25 Lebensmittel gerettet“ alles (`Achievements.counts`). Getestet.
+    static func isRescued(_ item: PantryItem) -> Bool { item.usedAt != nil }
+
+    static func rescuedTotal(_ items: [PantryItem]) -> Int {
+        items.filter(isRescued).count
+    }
+
     static func balance(_ items: [PantryItem]) -> Balance {
         var b = Balance()
         for item in items {
-            if item.usedAt != nil { b.usedCount += 1; b.usedValue += item.estValue }
+            if isRescued(item) { b.usedCount += 1; b.usedValue += item.estValue }
             else if item.discardedAt != nil { b.wastedCount += 1; b.wastedValue += item.estValue }
         }
         return b
@@ -1124,17 +1157,33 @@ enum RestlosStore {
     /// keiner Fassung im Plan: Dann öffnet er wie bisher ohne Plan (leichter Umzug durch SwiftData), und nur wenn auch das
     /// scheitert, startet die App mit einem leeren Speicher im Arbeitsspeicher (die Datei bleibt unberührt liegen).
     static func makeContainer() -> ModelContainer {
+        open().container
+    }
+
+    /// Lauf 16 (F8): Speicher und ob er nur im Arbeitsspeicher liegt. Dann zeigt die App oben einen Hinweis
+    /// (`StoreWarning`): Neues wird nicht gespeichert und ist nach dem Schließen weg. Vorher lief sie still weiter.
+    struct Opening {
+        let container: ModelContainer
+        let temporary: Bool
+    }
+
+    static func open() -> Opening {
         let current: Schema = RestlosStore.schema
-        if let container = try? ModelContainer(for: current, migrationPlan: RestlosMigrationPlan.self,
-                                               configurations: ModelConfiguration(schema: current)) {
-            return container
+        return open(attempts: [
+            { try ModelContainer(for: current, migrationPlan: RestlosMigrationPlan.self, configurations: ModelConfiguration(schema: current)) },
+            { try ModelContainer(for: current, configurations: ModelConfiguration(schema: current)) }
+        ], fallback: {
+            try ModelContainer(for: current, configurations: ModelConfiguration(schema: current, isStoredInMemoryOnly: true))
+        })
+    }
+
+    /// Der erste Versuch, der klappt; klappt keiner, der Ersatz im Arbeitsspeicher mit `temporary == true`. Getestet.
+    static func open(attempts: [() throws -> ModelContainer], fallback: () throws -> ModelContainer) -> Opening {
+        for attempt in attempts {
+            if let container = try? attempt() { return Opening(container: container, temporary: false) }
         }
-        if let container = try? ModelContainer(for: current, configurations: ModelConfiguration(schema: current)) {
-            return container
-        }
-        let memory = ModelConfiguration(schema: current, isStoredInMemoryOnly: true)
         do {
-            return try ModelContainer(for: current, configurations: memory)
+            return Opening(container: try fallback(), temporary: true)
         } catch {
             fatalError("Speicher nicht verfügbar: \(error)")
         }

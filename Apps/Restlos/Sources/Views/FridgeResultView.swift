@@ -120,6 +120,8 @@ struct FridgeResultView: View {
     @State private var saved: [RecipeIdea: SavedRecipe] = [:]
     @State private var appeared = false
     @State private var pantryAdded: Int?
+    /// Lauf 16 (F2): was mit schon Vorhandenem passiert ist („2 neu. 1 war abgelaufen, hat jetzt das neue Datum.“).
+    @State private var pantryNote: String = ""
     /// Vom Nutzer abgewählte Zutaten (falsch erkannt) und selbst ergänzte.
     @State private var excluded: Set<String> = []
     @State private var extra: [Ingredient] = []
@@ -485,6 +487,10 @@ struct FridgeResultView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let pantryAdded {
                         Text(T("result.pantry.done", pantryAdded)).font(theme.font(.headline, weight: .bold))
+                        if !pantryNote.isEmpty {
+                            Text(pantryNote).font(theme.font(.footnote)).foregroundStyle(Kitchen.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         Text(T("result.pantry.done.sub")).font(theme.font(.footnote)).foregroundStyle(Kitchen.secondary)
                     } else {
                         Text(T("result.pantry.title")).font(theme.font(.headline, weight: .bold))
@@ -539,6 +545,7 @@ struct FridgeResultView: View {
         result.new.forEach { context.insert($0) }
         try? context.save()
         Haptics.success()
+        pantryNote = Pantry.mergeNote(new: result.new.count, refreshed: result.refreshed, renewed: result.renewed)
         withAnimation(.spring) { pantryAdded = result.new.count + result.refreshed }
         Task { await PantryReminder.refresh(context: context) }
     }
@@ -595,7 +602,8 @@ struct IdeaCard: View {
             out.append((T("recipe.missingChip", NameList.joined(missing, limit: 2)), .missing))
         } else if have < total {
             out.append((T("recipe.have", have, total), .neutral))
-        } else {
+        } else if total > 0 {
+            // Lauf 16 (F7): ohne Zutaten kein „Alles da“.
             out.append((T("recipe.allThere"), .neutral))
         }
         return out
@@ -638,8 +646,8 @@ struct IdeaCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.9)
                 FlowLayout(spacing: 6) {
-                    ForEach(Array(Self.pills(rescues: rescuesUrgent, missing: idea.missing, have: haveCount,
-                                             total: haveTotal).enumerated()), id: \.offset) { _, pill in
+                    ForEach(Array(Self.pills(rescues: rescuesUrgent, missing: needs.toBuy, have: needs.have,
+                                             total: needs.total).enumerated()), id: \.offset) { _, pill in
                         KitchenPill(text: pill.0, systemImage: pill.1 == .saved ? "leaf" : (pill.1 == .neutral ? "checkmark" : nil),
                                     kind: pill.1)
                     }
@@ -668,9 +676,11 @@ struct IdeaCard: View {
         .contentShape(shape)
     }
 
-    /// Zutaten, die da sind (genutzt und nicht abgewählt), und alle, die das Rezept braucht.
-    private var haveCount: Int { max(idea.uses.count - usesRemoved.count, 0) }
-    private var haveTotal: Int { idea.uses.count + idea.missing.count }
+    /// Zutaten, die da sind (genutzt und nicht abgewählt), und alle, die das Rezept braucht. Lauf 16 (F7): dieselbe
+    /// Rechnung wie Rezeptkarte und Rezeptseite (`RecipeNeeds`): Grundvorrat zählt als da, steht nicht unter „Fehlt“.
+    private var needs: RecipeNeeds.Count {
+        RecipeNeeds.count(idea, removed: usesRemoved.count, staples: Staples.load(), language: AppLanguage.current)
+    }
 }
 
 /// Zutat mit Haltbarkeit (D9): weiße Kapsel mit feiner Glaslinie; Orange nur im Tage-Text bei bald Fälligem.

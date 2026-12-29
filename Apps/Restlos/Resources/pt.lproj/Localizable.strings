@@ -104,7 +104,7 @@
 "badge.cook_20" = "Mestre das sobras";
 "badge.cook_20.d" = "20 receitas cozinhadas";
 "badge.rescue_25" = "Salvador";
-"badge.rescue_25.d" = "25 ingredientes salvos";
+"badge.rescue_25.d" = "25 alimentos salvos";
 "badge.week_goal" = "Objetivo semanal";
 "badge.week_goal.d" = "Objetivo semanal cumprido";
 "badge.streak_3" = "3 dias seguidos";
@@ -140,6 +140,14 @@
 "result.pantry.done.sub" = "Estão agora no frigorífico do ecrã inicial, por ordem do que tem de ser gasto primeiro.";
 "result.pantry.title" = "Lembrar o que tem";
 "result.pantry.button" = "%d ingredientes para a despensa";
+"result.pantry.new.one" = "1 novo.";
+"result.pantry.new" = "%d novos.";
+"result.pantry.renewed.one" = "1 tinha expirado e tem agora a data nova.";
+"result.pantry.renewed" = "%d tinham expirado e têm agora a data nova.";
+"result.pantry.kept.one" = "1 já lá estava; fica a data anterior.";
+"result.pantry.kept" = "%d já lá estavam; fica a data anterior.";
+"store.temporary.title" = "De momento não é possível guardar";
+"store.temporary.body" = "O Restlos não conseguiu abrir o seu armazenamento. O que adicionar agora perde-se ao fechar a app. Para o guardar: Perfil, «Exportar despensa e receitas». Reinicie o iPhone e abra o Restlos de novo.";
 "recipe.rescues.one" = "Salva 1 ingrediente que expira em breve";
 "recipe.rescues" = "Salva %d ingredientes que expiram em breve";
 "recipe.screenOn" = "O ecrã fica ligado enquanto cozinha.";
@@ -185,7 +193,7 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Mesmo antes de espreitarmos o seu frigorífico";
 "kern.consent.send.title" = "%@ reconhece os ingredientes na sua foto";
-"kern.consent.send.detail" = "Com a foto seguem, cifrados e só para isto, o idioma, o país, um identificador aleatório e os seus dados de cozinha (dieta, alergias, básicos, o que expira em breve, texto opcional). Não guardamos nada disso nem é usado para treino; o serviço de IA pode guardar os pedidos por pouco tempo. Localização e dados da câmara ficam de fora.";
+"kern.consent.send.detail" = "Com a foto seguem, cifrados e só para isto, o idioma, o país, um identificador aleatório e os seus dados de cozinha (dieta, alergias, pessoas, tempo de cozinha, nível, básicos, o que expira em breve, texto opcional). Se pedir receitas novas, seguem também os ingredientes desmarcados, adicionados ou assinalados. Não guardamos nada disso nem é usado para treino; o serviço de IA pode guardar os pedidos por pouco tempo. Localização e dados da câmara ficam de fora.";
 "kern.consent.local.title" = "Despensa, receitas e lista de compras ficam na sua cozinha";
 "kern.consent.local.detail" = "Ou seja, só neste iPhone, sem conta (e na sua cópia de segurança iCloud, se estiver ativa).";
 "kern.consent.control.title" = "A decisão é sua";

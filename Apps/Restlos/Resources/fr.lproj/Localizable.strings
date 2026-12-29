@@ -104,7 +104,7 @@
 "badge.cook_20" = "Pro des restes";
 "badge.cook_20.d" = "20 recettes cuisinées";
 "badge.rescue_25" = "Sauveteur";
-"badge.rescue_25.d" = "25 ingrédients sauvés";
+"badge.rescue_25.d" = "25 aliments sauvés";
 "badge.week_goal" = "Objectif de la semaine";
 "badge.week_goal.d" = "Objectif de la semaine atteint";
 "badge.streak_3" = "3 jours d'affilée";
@@ -140,6 +140,14 @@
 "result.pantry.done.sub" = "Ils sont maintenant dans le frigo sur l'écran d'accueil, triés selon ce qui doit partir en premier.";
 "result.pantry.title" = "Garder en tête ce que tu as";
 "result.pantry.button" = "Mettre %d ingrédients dans les réserves";
+"result.pantry.new.one" = "1 nouveau.";
+"result.pantry.new" = "%d nouveaux.";
+"result.pantry.renewed.one" = "1 était périmé et a maintenant la nouvelle date.";
+"result.pantry.renewed" = "%d étaient périmés et ont maintenant la nouvelle date.";
+"result.pantry.kept.one" = "1 était déjà là, la date antérieure est conservée.";
+"result.pantry.kept" = "%d étaient déjà là, la date antérieure est conservée.";
+"store.temporary.title" = "Impossible d'enregistrer pour l'instant";
+"store.temporary.body" = "Restlos n'a pas pu ouvrir son stockage. Ce que tu ajoutes maintenant disparaîtra à la fermeture de l'app. Pour le garder : Profil, « Exporter réserves et recettes ». Redémarre l'iPhone et rouvre Restlos.";
 "recipe.rescues.one" = "Sauve 1 ingrédient à consommer bientôt";
 "recipe.rescues" = "Sauve %d ingrédients à consommer bientôt";
 "recipe.screenOn" = "L'écran reste allumé pendant la cuisine.";
@@ -185,7 +193,7 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Juste avant de regarder dans ton frigo";
 "kern.consent.send.title" = "%@ reconnaît les ingrédients sur ta photo";
-"kern.consent.send.detail" = "Avec la photo partent, chiffrés et uniquement pour cela, ta langue, ton pays, un identifiant aléatoire et tes infos cuisine (régime, allergies, réserves de base, ce qui doit partir vite, texte facultatif). Nous n'en gardons rien, rien ne sert à l'entraînement ; le service d'IA peut conserver brièvement les requêtes. Lieu et données de l'appareil photo restent exclus.";
+"kern.consent.send.detail" = "Avec la photo partent, chiffrés et uniquement pour cela, ta langue, ton pays, un identifiant aléatoire et tes infos cuisine (régime, allergies, nombre de personnes, temps de cuisine, niveau, réserves de base, ce qui doit partir vite, texte facultatif). Si tu demandes de nouvelles recettes, les ingrédients décochés, ajoutés ou signalés partent aussi. Nous n'en gardons rien, rien ne sert à l'entraînement ; le service d'IA peut conserver brièvement les requêtes. Lieu et données de l'appareil photo restent exclus.";
 "kern.consent.local.title" = "Réserves, recettes et liste de courses restent dans ta cuisine";
 "kern.consent.local.detail" = "Donc seulement sur cet iPhone, sans compte (et dans ta sauvegarde iCloud si elle est activée).";
 "kern.consent.control.title" = "C'est toi qui décides";

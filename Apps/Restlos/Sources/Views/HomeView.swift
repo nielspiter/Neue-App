@@ -100,6 +100,17 @@ struct EmptyStartPreview: View {
     static let todaySamples: [FoodArt] = [.greens, .rice]
     static let laterSamples: [FoodArt] = [.yogurt, .egg]
     static let laterDays: [Int] = [6, 12]
+    /// Lauf 16 (F6): Name und Hinweis je Kachel bis zwei Zeilen (vorher eine, abgeschnitten).
+    static let textLines: Int = 2
+
+    /// Lauf 16 (F6): Bei sehr großer Schrift eine Kachel je Reihe statt zwei nebeneinander.
+    static func oneColumn(_ size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var row: AnyLayout {
+        Self.oneColumn(dynamicTypeSize) ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+    }
 
     /// Namen der Beispiele in der Sprache des iPhones, in der Reihenfolge heute, heute, später, später.
     static var names: [String] {
@@ -127,14 +138,14 @@ struct EmptyStartPreview: View {
                     .background(Kitchen.neutralFill, in: Capsule())
             }
             shelfTitle(T("fridge.shelf.today"), isToday: true)
-            HStack(spacing: 8) {
+            row {
                 ForEach(0..<Self.todaySamples.count, id: \.self) { index in
                     tile(Self.todaySamples[index], name: Self.name(index), note: T("home.useToday"), isToday: true)
                 }
             }
             shelfTitle(T("fridge.shelf.later"), isToday: false)
                 .padding(.top, 2)
-            HStack(spacing: 8) {
+            row {
                 ForEach(0..<Self.laterSamples.count, id: \.self) { index in
                     tile(Self.laterSamples[index], name: Self.name(index + Self.todaySamples.count),
                          note: T("days.n", Self.laterDays[index]), isToday: false)
@@ -174,16 +185,19 @@ struct EmptyStartPreview: View {
                             in: RoundedRectangle(cornerRadius: isToday ? 12 : 20, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
+                // Lauf 16 (F6): bis zwei Zeilen statt „À finir aujou…“ (fr, pl, nl bei großer Schrift).
                 Text(name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Kitchen.ink)
-                    .lineLimit(1)
+                    .lineLimit(Self.textLines)
                     .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(note)
                     .font(.caption.weight(isToday ? Font.Weight.semibold : Font.Weight.regular))
                     .foregroundStyle(isToday ? Kitchen.today : Kitchen.secondary)
-                    .lineLimit(1)
+                    .lineLimit(Self.textLines)
                     .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
@@ -207,6 +221,8 @@ struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
+    /// Lauf 16 (F3): Abgehaktes zählt fürs Abzeichen „25 Lebensmittel gerettet“, also gleich neu prüfen.
+    @Environment(BadgeStore.self) private var badges
     @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
     private var items: [PantryItem]
     /// Alles im Vorrat, auch Verbrauchtes: für „23 gerettet“ in diesem Monat (wie auf „Gerettet“).
@@ -437,6 +453,7 @@ struct HomeView: View {
             if used { item.usedAt = .now; Haptics.success() } else { item.discardedAt = .now; Haptics.tap() }
             try? context.save()
         }
+        if used { Achievements.evaluate(context: context, badges: badges) }
         Task { await PantryReminder.refresh(context: context) }
     }
 
@@ -473,6 +490,12 @@ struct RecipeCard: View {
 
     /// Lauf 7 (E12): Auf jeder Karte die grüne Kapsel: offen „Rettet 3“, gekocht „3 gerettet“.
     static func pills(cooked: Bool, rescues: Int, missing: [String], rescued: Int) -> [(String, KitchenPill.Kind)] {
+        pills(cooked: cooked, rescues: rescues, missing: missing, rescued: rescued, total: max(missing.count, 1))
+    }
+
+    /// Lauf 16 (F7): `missing` ist hier schon ohne Grundvorrat (`RecipeNeeds.count(...).toBuy`, wie auf der Rezeptseite);
+    /// `total` = Zutaten des Rezepts. Ohne Zutaten (`total == 0`) kein „Alles da“.
+    static func pills(cooked: Bool, rescues: Int, missing: [String], rescued: Int, total: Int) -> [(String, KitchenPill.Kind)] {
         var out: [(String, KitchenPill.Kind)] = []
         if cooked {
             out.append((T("recipe.cooked"), .neutral))
@@ -481,7 +504,7 @@ struct RecipeCard: View {
         }
         if rescues > 0 { out.append((T("recipe.rescuesShort", rescues), .saved)) }
         if missing.isEmpty {
-            out.append((T("recipe.allThere"), .neutral))
+            if total > 0 { out.append((T("recipe.allThere"), .neutral)) }
         } else {
             out.append((T("recipe.missingChip", NameList.joined(missing, limit: 2)), .missing))
         }
@@ -520,8 +543,8 @@ struct RecipeCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 FlowLayout(spacing: 6) {
-                    ForEach(Array(Self.pills(cooked: recipe.cookedAt != nil, rescues: rescues,
-                                             missing: recipe.idea?.missing ?? [], rescued: rescued).enumerated()), id: \.offset) { _, pill in
+                    ForEach(Array(Self.pills(cooked: recipe.cookedAt != nil, rescues: rescues, missing: needs?.toBuy ?? [],
+                                             rescued: rescued, total: needs?.total ?? 0).enumerated()), id: \.offset) { _, pill in
                         KitchenPill(text: pill.0, systemImage: pillSymbol(pill.1), kind: pill.1)
                     }
                 }
@@ -536,6 +559,11 @@ struct RecipeCard: View {
         .kitchenCard()
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// Lauf 16 (F7): dieselbe Rechnung wie die Rezeptseite (Grundvorrat abgezogen, Sprache des Rezepts).
+    private var needs: RecipeNeeds.Count? {
+        recipe.idea.map { RecipeNeeds.count($0, staples: Staples.load(), language: recipe.recipeLanguage) }
     }
 
     private func pillSymbol(_ kind: KitchenPill.Kind) -> String? {

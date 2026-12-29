@@ -104,7 +104,7 @@
 "badge.cook_20" = "Restjesprof";
 "badge.cook_20.d" = "20 recepten gekookt";
 "badge.rescue_25" = "Redder";
-"badge.rescue_25.d" = "25 ingrediënten gered";
+"badge.rescue_25.d" = "25 levensmiddelen gered";
 "badge.week_goal" = "Weekdoel";
 "badge.week_goal.d" = "Weekdoel gehaald";
 "badge.streak_3" = "3 dagen op rij";
@@ -140,6 +140,14 @@
 "result.pantry.done.sub" = "Ze staan nu in de koelkast op het startscherm, gesorteerd op wat het eerst op moet.";
 "result.pantry.title" = "Onthouden wat er is";
 "result.pantry.button" = "%d ingrediënten in de voorraad";
+"result.pantry.new.one" = "1 nieuw.";
+"result.pantry.new" = "%d nieuw.";
+"result.pantry.renewed.one" = "1 was over de datum en heeft nu de nieuwe datum.";
+"result.pantry.renewed" = "%d waren over de datum en hebben nu de nieuwe datum.";
+"result.pantry.kept.one" = "1 was er al, de eerdere datum blijft.";
+"result.pantry.kept" = "%d waren er al, de eerdere datum blijft.";
+"store.temporary.title" = "Opslaan lukt nu niet";
+"store.temporary.body" = "Restlos kon zijn opslag niet openen. Wat je nu toevoegt, is weg zodra je de app sluit. Bewaren: Profiel, ‘Voorraad en recepten exporteren’. Start je iPhone opnieuw op en open Restlos nog een keer.";
 "recipe.rescues.one" = "Redt 1 ingrediënt dat snel op moet";
 "recipe.rescues" = "Redt %d ingrediënten die snel op moeten";
 "recipe.screenOn" = "Het scherm blijft aan tijdens het koken.";
@@ -185,7 +193,7 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Even voordat we in je koelkast kijken";
 "kern.consent.send.title" = "%@ herkent de ingrediënten op je foto";
-"kern.consent.send.detail" = "Met de foto gaan versleuteld en alleen hiervoor je taal, land, een willekeurige code en je keukengegevens mee (eetwijze, allergieën, basisvoorraad, wat snel op moet, optionele tekst). Wij bewaren daar niets van en het wordt niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Locatie en cameragegevens blijven weg.";
+"kern.consent.send.detail" = "Met de foto gaan versleuteld en alleen hiervoor je taal, land, een willekeurige code en je keukengegevens mee (eetwijze, allergieën, personen, kooktijd, kookniveau, basisvoorraad, wat snel op moet, optionele tekst). Vraag je om nieuwe recepten, dan gaan ook weggevinkte, toegevoegde of afgekeurde ingrediënten mee. Wij bewaren daar niets van en het wordt niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Locatie en cameragegevens blijven weg.";
 "kern.consent.local.title" = "Voorraad, recepten en boodschappenlijst blijven in je keuken";
 "kern.consent.local.detail" = "Dus alleen op deze iPhone, zonder account (en in je iCloud-reservekopie als die aan staat).";
 "kern.consent.control.title" = "Jij hebt het in de hand";
