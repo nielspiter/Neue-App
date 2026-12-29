@@ -14,8 +14,9 @@ Kühlschrank fotografieren → drei Rezepte aus dem, was da ist, plus ein Vorrat
 - Rezepte gegen Ernährung oder Allergie werden ausgeblendet (Prüfung auf dem iPhone nach ganzen Wörtern in 8 Sprachen,
   dazu die Liste `animal_products` der KI). Sind alle ausgeblendet, schlägt „Andere Rezepte vorschlagen“ mit demselben
   Foto neue vor; das Foto zählt dann nicht als Gratis-Auswertung.
-- **Kühlschrank (Start und Vorrat in einem):** Titel nennt, was heute weg muss; die Lebensmittel stehen auf drei Böden
-  „Heute“, „Morgen und übermorgen“, „Hat Zeit“. Antippen: verbraucht, weggeworfen, 2 Tage länger, bearbeiten. Von Hand
+- **Kühlschrank (Start und Vorrat in einem):** Seit Lauf 20 eine Zeitleiste „Was wann weg muss“: Heute, Morgen, in
+  2 Tagen, Später, je Tag eine Karte mit geschätztem Datum, darunter das Rezept, das mindestens zwei Sachen dieses Tages
+  verbraucht. Antippen: Tag ändern (Heute/Morgen/In 2 Tagen/Später), verbraucht, bearbeiten, weggeworfen. Von Hand
   ergänzen (Gruppe aus dem Namen, Hähnchen bekommt die Warnung „zu verbrauchen bis“). Beim nächsten Foto bekommt die KI
   die fälligen Sachen als Hinweis.
 - **Einkaufsliste (eigener Reiter):** fehlende Zutaten aus Rezepten mit einem Tipp, ohne den Grundvorrat
@@ -23,12 +24,19 @@ Kühlschrank fotografieren → drei Rezepte aus dem, was da ist, plus ein Vorrat
 - **Kochmodus:** Schritt für Schritt, Bildschirm bleibt an, Timer aus dem Schritt („8 Minuten“) mit Mitteilung.
   Nach dem Kochen werden passende Vorrats-Dinge als verbraucht gebucht (nur ganze Wörter: „Ei“ trifft nicht „Reis“),
   sichtbar mit Namen und „Rückgängig“.
-- **Gerettet:** Zahl der geretteten Lebensmittel, geretteter Wert (Schätzung), Weggeworfenes, Woche und laufende Serie,
-  Abzeichen.
+- **Gerettet:** Zahl der geretteten Lebensmittel im Ring zum Monatsziel, geretteter Wert (Schätzung), Monatskalender
+  (je Tag die Zahl des Geretteten), laufende Serie, nächstes Abzeichen und alle Abzeichen, Weggeworfenes.
 - Erinnerungen (abschaltbar, fragt nach der Erlaubnis): je Lebensmittel am Vortag und am Tag selbst um 17 Uhr, dazu
   täglich 17:30 die Frage nach dem Abendessen. Wird bei jedem Start neu geplant; ist die Erlaubnis in iOS entzogen,
   geht der Schalter aus.
 - Export als CSV (Vorrat, Rezepte, Einkaufsliste), immer frei. Sprachen: de, en, fr, es, it, pt, nl, pl.
+
+## Lauf 20: Richtung Zeitleiste
+Blind gewählte Richtung E „Zeitleiste“: kühles Grau-Blau (dunkel Nachtblau), gerundete Titel statt Serifen. Start =
+Zeitleiste „Was wann weg muss“ mit Kamera oben rechts; Ergebnis nach dem Foto sortiert die Funde auf dieselbe Zeitleiste
+(„In den Vorrat übernehmen“ in fester Leiste); Rezept mit Zutaten-Kacheln und Minuten-Leiste; Gerettet mit Ring und
+Monatskalender. Tag ändern per Tippen-Menü statt Ziehen, Rezept nur am Tag, von dem es zwei Sachen verbraucht, eigenes
+Zeichen „gerettet“ (Blatt im Kreislauf). Einzelheiten: `UEBERGABE.md`, Abschnitt „Lauf 20“.
 
 ## Hinweise
 - Haltbarkeit und Wert sind KI-Schätzungen aus dem Foto und so beschriftet.

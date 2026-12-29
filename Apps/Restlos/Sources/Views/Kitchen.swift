@@ -19,82 +19,95 @@ enum Kitchen {
         Color(uiColor: uiDynamic(light, dark))
     }
 
+    // Lauf 20 „Zeitleiste“ (Richtung E, blind gewählt): kühles Grau-Blau statt Creme, Nachtblau dunkel. Alle Werte aus
+    // dem Entwurf (`E.md`), Kontraste im Test berechnet (`testLauf20ZeitleisteContrast`): kein Text unter 4,5:1.
+
     // Grundflächen
-    static let uiBackground = uiDynamic(0xFAF6F0, 0x17130F)
-    /// Ein Grund überall: Creme (dunkel fast schwarzes Braun). Menüleiste im selben Ton (`KitchenTabBar`).
+    static let uiBackground = uiDynamic(0xEEF1F5, 0x0B1220)
+    /// Ein Grund überall: kühles Grau-Blau (dunkel Nachtblau). Menüleiste im selben Ton (`KitchenTabBar`).
     static let background = Color(uiColor: uiBackground)
-    static let surface = dynamic(0xFFFFFF, 0x241E18)
-    /// Bildfläche hinter großen Zeichnungen (Gerichte, Zutaten in Zeilen).
-    static let pictureGround = dynamic(0xF7ECDD, 0x33291F)
-    static let uiLine = uiDynamic(0xEFE6D7, 0x3A3128)
+    static let surface = dynamic(0xFFFFFF, 0x172133)
+    /// Bildfeld hinter Lebensmitteln und Gerichten.
+    static let pictureGround = dynamic(0xF1F4F8, 0x202B40)
+    /// Trennlinie in Karten und über festen Knopfleisten.
+    static let uiLine = uiDynamic(0xDEE4EC, 0x26324A)
     static let line = Color(uiColor: uiLine)
     /// Ältere Bezeichnung der feinen Linie (Lauf 1–4: „Glaslinie“).
     static let glass = line
+    /// Lauf 20: senkrechte Linie der Zeitleiste (kräftiger als die Trennlinie).
+    static let timeline = dynamic(0xC3CCD8, 0x33415C)
     /// Fläche neutraler Kapseln („Alles da“, „Gekocht“).
-    static let neutralFill = dynamic(0xF3EEE6, 0x2E2720)
+    static let neutralFill = dynamic(0xE7EBF1, 0x223049)
 
     // Schrift
-    static let uiInk = uiDynamic(0x2B2118, 0xF6EFE4)
-    /// Text 1 und Symbole: Espresso (dunkel helles Creme).
+    static let uiInk = uiDynamic(0x142033, 0xEEF2F8)
+    /// Text 1 und Symbole: Tinte (dunkel fast Weiß).
     static let ink = Color(uiColor: uiInk)
-    /// Lauf 14 (Dunkel): dunkel #CFC3B2 statt #C2B5A3 („noch 1 Tag“ auf den dunkelbraunen Karten wirkte grenzwertig):
-    /// 9,5:1 auf der Karte #241E18, 8,2:1 auf der Bildfläche #33291F (vorher 8,2 bzw. 7,1; `darkSecondaryHex`, getestet).
-    static let darkSecondaryHex: UInt32 = 0xCFC3B2
-    /// Lauf 18 (V12): Nebentext hell eine Stufe dunkler, zentral für alle grauen Nebentexte („geschätzt“, „noch ca. 1 Tag“,
-    /// Fußnoten): #5F564D statt #6E645A, auf Creme #FAF6F0 6,7:1 (vorher 5,4:1, im Bild ≈ 3,5–4:1 wirkend), auf
-    /// Karte, Bildfläche, neutraler Kapsel und Grün-Fläche über 5,5:1. Werte getestet (`testLauf18DesignGreyContrast`).
-    static let secondaryHex: (light: UInt32, dark: UInt32) = (0x5F564D, darkSecondaryHex)
+    /// Lauf 20: Text 2 dunkel #B7C2D2 (10,4:1 auf dem Grund, 9:1 auf der Karte). `darkSecondaryHex`, getestet.
+    static let darkSecondaryHex: UInt32 = 0xB7C2D2
+    /// Lauf 20: Text 2 hell #45526A (7:1 auf dem Grund, 7,9:1 auf der Karte), zentral für alle Nebentexte.
+    static let secondaryHex: (light: UInt32, dark: UInt32) = (0x45526A, darkSecondaryHex)
     static let uiSecondary = uiDynamic(secondaryHex.light, secondaryHex.dark)
-    /// Nebentext warmgrau, mindestens 4,5:1 auf Grund, Karte und Bildfläche (Verbesserung 4, getestet).
+    /// Nebentext, mindestens 4,5:1 auf Grund, Karte und Bildfläche (getestet).
     static let secondary = Color(uiColor: uiSecondary)
-    /// Lauf 17 (S10): Kennzeichnung „Beispieldaten“ eine Stufe kräftiger als Nebentext: hell #5C5249 auf Creme (7,1:1),
-    /// dunkel #DDD2C2 auf Braun (12:1); vorher 11 pt Warmgrau, im Bild ≈ 3:1. Werte getestet.
-    static let sampleNoteHex: (light: UInt32, dark: UInt32) = (0x5C5249, 0xDDD2C2)
+    /// Lauf 20: Text 3 (Datum unter dem Tag, „Später“, Hinweise): hell #566277 (5,4:1), dunkel #9BA7B9 (6,6:1 auf der Karte).
+    static let tertiaryHex: (light: UInt32, dark: UInt32) = (0x566277, 0x9BA7B9)
+    static let tertiary = dynamic(tertiaryHex.light, tertiaryHex.dark)
+    /// Kennzeichnung „Beispieldaten“ eine Stufe kräftiger als Nebentext (Lauf 17, S10; Werte Lauf 20).
+    static let sampleNoteHex: (light: UInt32, dark: UInt32) = (0x3A475E, 0xCBD4E1)
     static let sampleNote = dynamic(sampleNoteHex.light, sampleNoteHex.dark)
     /// Platzhalter in Feldern, dunkler als iOS-Standard (D27: mindestens so kräftig wie #8E8E93).
-    static let placeholder = dynamic(0x857A6E, 0x8C7F6E)
+    static let placeholderHex: (light: UInt32, dark: UInt32) = (0x6B778A, 0x8D99AC)
+    static let placeholder = dynamic(placeholderHex.light, placeholderHex.dark)
 
-    // Bedeutungen
-    /// Nur „heute“: Rot #C8412B (dunkel #FF7A5F).
-    /// Lauf 17 (S13): dunkel helleres Korallrot #FF9078 (7,5:1 auf der Karte #241E18, 6,6:1 auf der Heute-Fläche #3D211A;
-    /// vorher #FF7A5F, im Bild knapp wirkend). `darkTodayHex`, getestet.
-    static let darkTodayHex: UInt32 = 0xFF9078
-    static let today = dynamic(0xC8412B, darkTodayHex)
-    /// Bildfläche der Heute-Karten: Rot 8 % auf Weiß.
-    static let todayGround = dynamic(0xFBF0EE, 0x3D211A)
-    /// Nur „fehlt“ (Einkauf). Lauf 8 (G10): Blau bleibt die eine Farbe für „fehlt“, aber gedämpft und wärmer (Schieferblau
-    /// #3B5878 auf #E4E7EC, 5,9:1; dunkel #B4C6DB auf #29323D, 7,4:1) statt des kräftigen #1F4F9A, das neben Creme und
-    /// Espresso fremd wirkte. Farbton 212°, weiter über 60° von Rot und Grün entfernt.
-    /// Lauf 18 (V10): „fehlt“ aus der warmen Palette statt Schieferblau (das Hellblau-Grau wirkte neben Creme, Espresso,
-    /// Terrakotta und Grün fremd): Senfbraun #6B4F22 auf Sandgold #F6E3BB (6,0:1; auf Karte 7,6:1, auf Creme 7,1:1),
-    /// dunkel #E8C98A auf #3D3019 (8,0:1). Farbton ≈ 37°, von Rot (≈ 8°) durch Ton und Helligkeit getrennt, von Grün weit
-    /// entfernt. `missingHex`, getestet.
-    static let missingHex: (light: UInt32, dark: UInt32, fillLight: UInt32, fillDark: UInt32) = (0x6B4F22, 0xE8C98A, 0xF6E3BB, 0x3D3019)
+    // Bedeutungen (Lauf 20: Farbe je Tag der Zeitleiste)
+    /// Nur „heute“: Rot #B8361E (dunkel Koralle #FF7C5E). `darkTodayHex`, getestet.
+    static let todayHex: UInt32 = 0xB8361E
+    static let darkTodayHex: UInt32 = 0xFF7C5E
+    static let today = dynamic(todayHex, darkTodayHex)
+    /// Fläche des Rezept-Streifens unter „Heute“ (und Bildfläche der Heute-Kacheln im Beispiel).
+    static let todayGround = dynamic(0xFCE9E4, 0x3A1F1C)
+    /// Lauf 20: „bald“ (Morgen, in 2 Tagen): Braun #9A5800 (4,9:1 auf dem Grund), dunkel Bernstein #F2B24E.
+    static let soonHex: (light: UInt32, dark: UInt32) = (0x9A5800, 0xF2B24E)
+    static let soon = dynamic(soonHex.light, soonHex.dark)
+    /// Fläche des Rezept-Streifens unter einem „bald“-Tag.
+    static let soonGround = dynamic(0xFCF0DC, 0x33281A)
+    /// Lauf 20: „später“ in Text 3 (Punkt und Tagname grau, nichts drängt).
+    static let later = tertiary
+    /// Nur „fehlt“ (Einkauf). Lauf 20: zur kühlen Palette ein gedämpftes Blau #2A5583 auf #CFE0F7 (5,7:1; auf der Karte
+    /// 7,7:1), dunkel #9FC3EE auf #1E2F48 (7,4:1). Farbton ≈ 211°: von Rot (≈ 10°), Braun (≈ 34°) und Grün (≈ 148°)
+    /// deutlich getrennt; „bald“ (Braun) und „fehlt“ verwechseln sich so nicht mehr.
+    static let missingHex: (light: UInt32, dark: UInt32, fillLight: UInt32, fillDark: UInt32) = (0x2A5583, 0x9FC3EE, 0xCFE0F7, 0x1E2F48)
     static let missing = dynamic(missingHex.light, missingHex.dark)
-    /// Fläche der Kapseln und Knöpfe „fehlt“ (Lauf 18: Sandgold statt Blau-Grau).
+    /// Fläche der Kapseln und Knöpfe „fehlt“.
     static let missingFill = dynamic(missingHex.fillLight, missingHex.fillDark)
-    /// Nur „gerettet“: Grün #2E7D4F (dunkel #5CC98A), für große Zahl, Balken, Symbole.
-    static let saved = dynamic(0x2E7D4F, 0x5CC98A)
+    /// Nur „gerettet“: Grün #1D7546 (Weiß darauf 5,7:1), dunkel #55CD8E; Kalenderkreise, Ring, Symbole.
+    static let savedHex: (light: UInt32, dark: UInt32) = (0x1D7546, 0x55CD8E)
+    static let saved = dynamic(savedHex.light, savedHex.dark)
     /// Kleine grüne Schrift auf grüner Fläche (dasselbe Grün, dunkler, damit es 4,5:1 erreicht).
-    static let savedText = dynamic(0x246640, 0x5CC98A)
-    /// Grün 15 % auf Weiß (Kapseln, Spur des Balkens).
-    static let savedFill = dynamic(0xE0ECE5, 0x17301F)
-    /// Gerettet-Block: Verlauf von oben links nach unten rechts, Schrift darauf.
-    static let savedBlockTop = dynamic(0xE7F2E9, 0x1B3324)
-    static let savedBlockBottom = dynamic(0xD4E9DA, 0x17301F)
-    static let savedInk = dynamic(0x1F4D33, 0xCDEBD8)
+    static let savedText = dynamic(0x1A6A3F, 0x55CD8E)
+    /// Ring-Grund und Kapseln „gerettet“.
+    static let savedFill = dynamic(0xE1F1E8, 0x14301F)
+    /// Gerettet-Block (ältere Fläche, Lauf 5): Verlauf von oben links nach unten rechts, Schrift darauf.
+    static let savedBlockTop = dynamic(0xE8F4ED, 0x173622)
+    static let savedBlockBottom = dynamic(0xE1F1E8, 0x14301F)
+    static let savedInk = dynamic(0x145233, 0xC9EED9)
+    /// Lauf 20: Schrift auf vollem Grün (Zahl im Kalenderkreis): hell Weiß, dunkel Nachtblau.
+    static let onSaved = dynamic(0xFFFFFF, 0x0B1220)
 
     // Knopf
-    /// Hauptknopf voll deckend: hell Espresso mit Creme-Schrift, dunkel Creme mit Espresso-Schrift (nie blass).
-    static let buttonFill = dynamic(0x2B2118, 0xF6EFE4)
-    static let buttonText = dynamic(0xFFF8EE, 0x2A2119)
+    /// Hauptknopf voll deckend: hell Tinte mit weißer Schrift, dunkel fast Weiß mit Tinte (nie blass).
+    static let buttonFill = dynamic(0x142033, 0xEEF2F8)
+    static let buttonText = dynamic(0xFFFFFF, 0x142033)
 
     // Maße
-    static let cardRadius: CGFloat = 20
-    static let fridgeRadius: CGFloat = 20
-    static let pictureRadius: CGFloat = 14
+    /// Lauf 20: Karten Radius 18, Bildfelder 11 (E.md).
+    static let cardRadius: CGFloat = 18
+    static let fridgeRadius: CGFloat = 18
+    static let pictureRadius: CGFloat = 11
     static let edge: CGFloat = 20
-    static let buttonHeight: CGFloat = 56
+    /// Lauf 20: Hauptknopf 54 pt, voll rund (feste Knopfleiste auf Ergebnis und Rezept).
+    static let buttonHeight: CGFloat = 54
     /// Lauf 8 (G5, G9, G11): Abstand unter dem letzten Inhalt einer Seite mit Menüleiste: Leiste (rund 64 pt) + 16 + Luft,
     /// damit nichts halb unter der schwebenden Leiste liegt („Insgesamt 4 gerettet“, Abzeichen-Namen).
     /// Lauf 14: 124 = Leiste 64 + Verlauf 44 (`KitchenBarEdge.height`, vorher Streifen 16) + `endPadding` 16.
@@ -125,12 +138,18 @@ enum Kitchen {
     /// schwere Balken übereinander liegen.
     static let homeButtonHeight: CGFloat = 50
 
-    // Schrift: Serifen (New York) nur für die Hauptzeile und Rezepttitel, sonst SF.
-    static let serifLarge = Font.system(.largeTitle, design: .serif, weight: .bold)
-    static let serifTitle = Font.system(.title, design: .serif, weight: .bold)
-    static let serifRecipe = Font.system(.title3, design: .serif, weight: .bold)
-    /// Lauf 7 (E8): Rezepttitel auf den Karten der Ergebnis-Seite, eine Stufe kleiner (17 statt 20 pt).
-    static let serifCard = Font.system(.headline, design: .serif, weight: .bold)
+    // Schrift. Lauf 20 „Zeitleiste“: Serifen entfallen. SF Pro überall, gerundet (`.rounded`) nur für Titel und Tagnamen
+    // der Zeitleiste (E.md); alle Größen aus Textstilen, also mit Dynamic Type.
+    static let titleDesign: Font.Design = .rounded
+    /// Seitentitel („Was wann weg muss“, „Gerettet“, „Rezepte“): 28 fett gerundet.
+    static let titleLarge = Font.system(.title, design: titleDesign, weight: .bold)
+    /// Zwischentitel („So sortiert sich dein Vorrat“, Rezepttitel oben auf der Rezeptseite).
+    static let titleMedium = Font.system(.title2, design: titleDesign, weight: .bold)
+    static let titleSmall = Font.system(.title3, design: titleDesign, weight: .bold)
+    /// Rezepttitel auf Karten (17 fett).
+    static let titleCard = Font.system(.headline, design: .default, weight: .bold)
+    /// Tagname der Zeitleiste („Heute“, „Morgen“): 15 fett gerundet.
+    static let dayName = Font.system(.subheadline, design: titleDesign, weight: .bold)
 }
 
 /// Hauptknopf 56 pt, Radius 28, Espresso, voll deckend; leichter warmer Schatten.
@@ -155,7 +174,7 @@ struct KitchenPrimaryButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: height / 2, style: .continuous)
                     .fill(Kitchen.buttonFill)
                     .opacity(isEnabled ? (configuration.isPressed ? 0.88 : 1) : 0.4)
-                    .shadow(color: Color(hex: 0x2A2119).opacity(isEnabled ? (compact ? 0.12 : 0.22) : 0),
+                    .shadow(color: Color(hex: 0x142033).opacity(isEnabled ? (compact ? 0.12 : 0.18) : 0),
                             radius: compact ? 6 : 10, x: 0, y: compact ? 3 : 6)
             }
             .contentShape(RoundedRectangle(cornerRadius: height / 2, style: .continuous))
@@ -707,9 +726,15 @@ enum NameList {
 /// Lauf 18 (V7): Der Rettungsring las sich als „Hilfe/Support“. Jetzt das Kreislauf-Zeichen `arrow.3.trianglepath`
 /// (SF Symbols ab iOS 13): „wieder verwertet statt weggeworfen“, passend zu „Reste“. Es hat keine gefüllte Fassung,
 /// darum steht auf den grünen Tageskreisen und Abzeichen dasselbe Zeichen. Getestet (Symbol vorhanden, nicht Ring/Blatt).
+/// Lauf 20 „Zeitleiste“ (Bau-Hinweis 5): eigenes Zeichen `leaf.arrow.triangle.circlepath` (SF Symbols 2, ab iOS 14):
+/// ein Blatt im Kreislauf, „wieder in den Kreislauf statt in den Müll“. Nicht der Kalender-Haken des Entwurfs (wirkt wie
+/// ein Termin), nicht die Recycling-Pfeile allein (Müll), nicht der Rettungsring (Hilfe). Getestet mit
+/// `UIImage(systemName:)`.
 enum KitchenSymbols {
-    static let saved: String = "arrow.3.trianglepath"
-    static let savedFill: String = "arrow.3.trianglepath"
+    static let saved: String = "leaf.arrow.triangle.circlepath"
+    static let savedFill: String = "leaf.arrow.triangle.circlepath"
+    /// Lauf 20: die Zeichen, die „gerettet“ nicht sein darf (Test).
+    static let avoided: [String] = ["calendar.badge.checkmark", "arrow.3.trianglepath", "lifepreserver", "leaf"]
 }
 
 /// Kennzeichnung „Beispieldaten“ für die automatischen Bildschirmfotos (einmal je Seite, nicht in jedem Titel).

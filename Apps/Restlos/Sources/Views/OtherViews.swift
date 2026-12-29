@@ -7,12 +7,24 @@ import PhotoCore
 /// Block mit großer Zahl (New York fett, Grün), „≈ 41 € nicht weggeworfen · Schätzung“ in einer Zeile, Balken „23 von 30“
 /// und „Noch 7 bis zu deinem Monatsziel“; rechts das Glas mit Füllstand. Darunter die Abzeichen als Medaillen (Lauf 14,
 /// N2: vor der Woche), dann die Woche mit Serie. Weggeworfenes steht klein ganz unten.
+/// Lauf 20 „Zeitleiste“ (E-4): Monat als Oberzeile, Titel „Gerettet“, rechts das Profil. Darunter ein Ring „23 von 30“
+/// mit „23 Lebensmittel rechtzeitig verbraucht“, der Monatskalender (`LazyVGrid`, 7 Spalten, Kreise 44 pt, die Zahl im
+/// grünen Kreis = an dem Tag gerettet, heute umrandet) mit Legende, dann Serie und nächstes Abzeichen als Liste und
+/// „Alle Abzeichen (2 von 7)“ zum Aufklappen. Glas, Balken und Wochenreihe entfallen (der Kalender zeigt dasselbe).
 struct ProgressScreen: View {
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \SavedRecipe.savedAt) private var recipes: [SavedRecipe]
     @Query private var pantry: [PantryItem]
     let onScan: () -> Void
+    var onOpenProfile: () -> Void = {}
+    /// Lauf 20: Abzeichen-Reihe zugeklappt; „Nächstes Abzeichen“ steht immer sichtbar in der Liste.
+    @State private var showBadges = false
+
+    init(onScan: @escaping () -> Void, onOpenProfile: @escaping () -> Void = {}) {
+        self.onScan = onScan
+        self.onOpenProfile = onOpenProfile
+    }
 
     private var balance: Pantry.Balance { Pantry.balance(pantry) }
     private var cooked: [SavedRecipe] { recipes.filter { $0.cookedAt != nil } }
@@ -22,26 +34,28 @@ struct ProgressScreen: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                // Lauf 17 (S19): dichter (`ProgressLayout`), damit die Tagesreihe der Woche in Ruhelage ganz über Verlauf und
-                // Menüleiste steht (vorher y ≈ 790, verblassend darunter).
                 VStack(alignment: .leading, spacing: ProgressLayout.spacing) {
-                    KitchenHeader(overline: Date.now.formatted(.dateTime.month(.wide)), title: T("tab.progress"))
-                        .padding(.bottom, 4)
+                    KitchenHeader(overline: Date.now.formatted(.dateTime.month(.wide)), title: T("tab.progress")) {
+                        profileButton
+                    }
+                    .padding(.bottom, 4)
                     // Lauf 10 (K11): „Beispieldaten“ dezent oben statt unter der Menüleiste.
                     SampleDataNote()
-                    savedBlock
+                    ringCard
                     if Pantry.rescuedTotal(pantry) == 0 {
                         Text(T("progress.rescued.empty")).font(.subheadline).foregroundStyle(Kitchen.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    // Lauf 14 (N2): Abzeichen vor der Woche: In Ruhelage stehen Medaillen und Namen ganz über der Leiste
-                    // (vorher Namen bei y ≈ 800 unter der Leiste).
-                    badgeSection
+                    calendarCard
                         .padding(.top, ProgressLayout.sectionGap)
-                    weekCard
+                    calendarLegend
+                    listCard
                         .padding(.top, ProgressLayout.sectionGap)
-                    // Lauf 18 (V9): mit Luft darüber (`ProgressLayout.smallPrintGap`), damit das Kleingedruckte in Ruhelage
-                    // ganz unter Verlauf und Leiste liegt statt halb sichtbar darin.
+                    badgeToggle
+                    if showBadges {
+                        badgeSection
+                    }
+                    // Lauf 18 (V9): Kleingedrucktes mit Luft darüber (`ProgressLayout.smallPrintGap`).
                     smallPrint
                         .padding(.top, ProgressLayout.smallPrintGap)
                 }
@@ -61,160 +75,237 @@ struct ProgressScreen: View {
 
     // MARK: Gerettet-Block
 
-    private var savedBlock: some View {
-        let count = monthItems.count
-        let value = Pantry.balance(monthItems).usedValue
-        let fraction = RescueGoal.fraction(count: count, goal: goal)
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 4) {
+    /// Lauf 20 (E-4): Profil oben rechts (vorher auf dem Start).
+    private var profileButton: some View {
+        Button(action: onOpenProfile) {
+            Image(systemName: "person.crop.circle")
+                .font(.system(size: 24, weight: .regular))
+                .foregroundStyle(Kitchen.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("tab.profile"))
+        .padding(.vertical, -10)
+    }
+
+    /// Lauf 20 (E-4): Ring „23 von 30“ (Grün auf hellem Grün, Zahl gerundet fett) und rechts „23 Lebensmittel rechtzeitig
+    /// verbraucht“, der geschätzte Wert und wie viel bis zum Monatsziel fehlt. Ersetzt den grünen Block mit Balken.
+    private var ringCard: some View {
+        let count: Int = monthItems.count
+        let value: Double = Pantry.balance(monthItems).usedValue
+        let fraction: Double = RescueGoal.fraction(count: count, goal: goal)
+        return HStack(alignment: .center, spacing: 18) {
+            ZStack {
+                Circle()
+                    .stroke(Kitchen.savedFill, lineWidth: ProgressLayout.ringWidth)
+                Circle()
+                    .trim(from: 0, to: CGFloat(fraction))
+                    .stroke(Kitchen.saved, style: StrokeStyle(lineWidth: ProgressLayout.ringWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                VStack(spacing: 0) {
                     Text("\(count)")
-                        .font(.system(size: ProgressLayout.numberSize, weight: .bold, design: .serif))
-                        .tracking(-2)
+                        .font(.system(.largeTitle, design: Kitchen.titleDesign, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(Kitchen.saved)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    Text(count == 1 ? T("progress.rescued.one") : T("progress.rescued.count"))
-                        .font(.callout.weight(.semibold))
-                        .foregroundStyle(Kitchen.savedInk)
+                    Text(T("progress.ring.of", goal))
+                        .font(.caption)
+                        .foregroundStyle(Kitchen.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .padding(ProgressLayout.ringWidth + 4)
+            }
+            .frame(width: ProgressLayout.ring, height: ProgressLayout.ring)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(count == 1 ? T("progress.ring.title.one") : T("progress.ring.title", count))
+                    .font(.headline)
+                    .foregroundStyle(Kitchen.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if value > 0 {
+                    // Lauf 7 (E5): bis zu zwei Zeilen statt „· Schätzu…“ abgeschnitten.
+                    Text(T("progress.month.value", LocalMoney.local(value)))
+                        .font(.subheadline)
+                        .foregroundStyle(Kitchen.secondary)
+                        .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                    if value > 0 {
-                        // Lauf 7 (E5): bis zu zwei Zeilen statt „· Schätzu…“ abgeschnitten.
-                        Text(T("progress.month.value", LocalMoney.local(value)))
-                            .font(.footnote)
-                            .foregroundStyle(Kitchen.secondary)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(RescueGoal.remainingText(count: count, goal: goal))
+                    .font(.subheadline)
+                    .foregroundStyle(Kitchen.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .kitchenCard()
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("progress.of", count, goal) + ". " + (count == 1 ? T("progress.ring.title.one") : T("progress.ring.title", count)))
+    }
+
+    // MARK: Monatskalender (Lauf 20)
+
+    /// Lauf 20 (Bau-Hinweis 5): Monat als `LazyVGrid` mit 7 Spalten, Kreise 44 pt. Grün gefüllt mit der Zahl = an dem Tag
+    /// gerettet (die Zahl steht immer im Kreis, nicht nur die Farbe), heute mit Ring in Tinte, sonst der Tag in Text 2.
+    /// Ersetzt die Wochenreihe (Lauf 10), die Kennzahlen stehen in der Liste darunter.
+    private var calendarCard: some View {
+        let counts: [Int] = RescueGoal.monthCounts(pantry)
+        let blanks: Int = RescueGoal.monthLeadingBlanks()
+        let today: Int = Calendar.current.component(.day, from: .now)
+        let letters: [String] = RescueGoal.weekdayLetters()
+        let blankCells: [Int?] = Array(repeating: nil, count: blanks)
+        let dayCells: [Int?] = counts.indices.map { index in Optional(index + 1) }
+        let cells: [Int?] = blankCells + dayCells
+        return VStack(spacing: 6) {
+            LazyVGrid(columns: ProgressLayout.calendarColumns, spacing: ProgressLayout.calendarRowSpacing) {
+                ForEach(Array(letters.enumerated()), id: \.offset) { _, letter in
+                    Text(letter)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(Kitchen.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityHidden(true)
+                }
+                ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
+                    if let day {
+                        calendarDay(day, count: counts[day - 1], isToday: day == today)
+                    } else {
+                        Color.clear
+                            .frame(height: ProgressLayout.calendarCircle)
+                            .accessibilityHidden(true)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // Lauf 19 (X12): Das Glas ist weg. Bei 4 von 30 lagen vier winzige Punkte am Boden eines fast leeren Glases
-                // (wirkte leer statt belohnend), und der Balken darunter zeigt denselben Stand ohnehin. Die Höhe bleibt
-                // (`ProgressLayout.glass.height` als Mindesthöhe), damit Abzeichen und Woche nicht in den Verlauf rücken.
             }
-            .frame(minHeight: ProgressLayout.glass.height, alignment: .top)
-            HStack(spacing: 10) {
-                ProgressLine(fraction: fraction, height: 6, tint: Kitchen.saved, track: Kitchen.saved.opacity(0.15))
-                Text(T("progress.of", count, goal))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Kitchen.savedInk)
-                    .monospacedDigit()
-            }
-            Text(RescueGoal.remainingText(count: count, goal: goal))
-                .font(.footnote)
-                .foregroundStyle(Kitchen.savedInk)
         }
-        .padding(20)
-        .background(
-            LinearGradient(colors: [Kitchen.savedBlockTop, Kitchen.savedBlockBottom], startPoint: .topLeading, endPoint: .bottomTrailing),
-            in: RoundedRectangle(cornerRadius: 24, style: .continuous)
-        )
+        .padding(.horizontal, ProgressLayout.calendarInset)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
+        .kitchenCard()
+    }
+
+    private func calendarDay(_ day: Int, count: Int, isToday: Bool) -> some View {
+        let size: CGFloat = ProgressLayout.calendarCircle
+        return ZStack {
+            if count > 0 {
+                Circle()
+                    .fill(Kitchen.saved)
+                    .padding(isToday ? 4 : 0)
+                Text(String(count))
+                    .font(.headline)
+                    .monospacedDigit()
+                    .foregroundStyle(Kitchen.onSaved)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            } else {
+                Text(String(day))
+                    .font(isToday ? Font.headline : Font.body)
+                    .monospacedDigit()
+                    .foregroundStyle(isToday ? Kitchen.ink : Kitchen.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            if isToday {
+                Circle().strokeBorder(Kitchen.ink, lineWidth: 2)
+            }
+        }
+        .frame(width: size, height: size)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(count > 0 ? T("progress.calendar.cell", day, count) : String(day))
+        .accessibilityAddTraits(isToday ? .isSelected : [])
+    }
+
+    /// Legende unter dem Kalender: „● Zahl = gerettet an dem Tag   ○ heute“.
+    private var calendarLegend: some View {
+        HStack(spacing: 18) {
+            HStack(spacing: 8) {
+                Circle().fill(Kitchen.saved).frame(width: 14, height: 14)
+                Text(T("progress.calendar.legend")).font(.subheadline).foregroundStyle(Kitchen.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 8) {
+                Circle().strokeBorder(Kitchen.ink, lineWidth: 2).frame(width: 14, height: 14)
+                Text(T("progress.calendar.today")).font(.subheadline).foregroundStyle(Kitchen.secondary)
+            }
+        }
+        .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Woche
-
-    /// Lauf 7 (E13): Zahl über jedem Balken, Höhe im Verhältnis (mindestens zu einer Skala bis 3, damit eine Sache nicht
-    /// den ganzen Balken füllt, `RescueGoal.barHeight`), heute als dunkle Kapsel unter dem Balken hervorgehoben.
-    private var weekCard: some View {
-        let counts: [Int] = RescueGoal.weekCounts(pantry)
-        let letters: [String] = RescueGoal.weekdayLetters()
-        let today = RescueGoal.todayIndex()
-        let total = counts.reduce(0, +)
-        return KitchenBox {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T("progress.week.title")).font(.subheadline.weight(.semibold)).foregroundStyle(Kitchen.ink)
-                    Spacer(minLength: 8)
-                    Text(FridgeNote.count(total)).font(.footnote).foregroundStyle(Kitchen.secondary)
-                }
-                // Lauf 8 (G15): zwei Kennzahlen nebeneinander statt eines Satzes, der „2 / Tage in Folge“ umbrach.
-                // Verbesserung 1: Serien-Flamme dunkelbraun, kein zweites Grün.
-                // Lauf 15 (P7): Kennzahlen über der Tagesreihe (vorher darunter bei y ≈ 780–810, halb unter Verlauf und
-                // Leiste); Beschriftung kurz „Reste-Gerichte“ in einer Zeile, „diese Woche“ steht schon im Kartentitel.
-                HStack(alignment: .top, spacing: 12) {
-                    weekMetric(value: T("progress.of", Achievements.cookedThisWeek(recipes), Achievements.weeklyGoal),
-                               caption: T("progress.week.metric.cooked"), systemImage: "fork.knife")
-                    weekMetric(value: "\(streak)", caption: streak == 1 ? T("progress.week.metric.streak.one")
-                                   : T("progress.week.metric.streak"), systemImage: ProgressLayout.streakSymbol)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(weekLine)
-                // Lauf 10 (K13, K1): Woche als Tagesreihe (Kreis mit Zahl und Blatt je Tag) statt vier gleich hoher Balken
-                // mit „1“; 56 statt 100 pt hoch, damit die Abzeichen-Namen über der Menüleiste stehen.
-                // Lauf 15 (P7): ohne Trennlinie davor (spart 13 pt), die Reihe steht in Ruhelage über dem Verlauf.
-                HStack(alignment: .top, spacing: 6) {
-                    ForEach(0..<7, id: \.self) { index in
-                        weekDay(count: counts[index], letter: letters[index], isToday: index == today)
-                    }
-                }
-                .frame(height: RescueGoal.dayRowHeight, alignment: .top)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(RescueGoal.weekSpoken(counts, letters: letters))
-            }
-        }
-    }
+    // MARK: Serie und nächstes Abzeichen (Lauf 20)
 
     /// Laufende Serie in Tagen (nicht die beste).
     private var streak: Int { Streaks.compute(dates: cooked.compactMap(\.cookedAt)).current }
 
-    /// Lauf 8 (G15): Zahl groß, Beschriftung klein darunter, je halbe Breite.
-    private func weekMetric(value: String, caption: String, systemImage: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: systemImage)
-                .font(.subheadline)
-                .foregroundStyle(Kitchen.ink)
-                .frame(width: 20)
-                .padding(.top, 3)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(value)
-                    .font(.system(.title3, design: .serif, weight: .bold))
-                    .monospacedDigit()
-                    .foregroundStyle(Kitchen.ink)
-                    .lineLimit(1)
-                Text(caption)
-                    .font(.footnote)
-                    .foregroundStyle(Kitchen.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+    /// Lauf 20 (E-4): Liste mit zwei Zeilen: Serie („5 Tage in Folge“, darunter „Diese Woche 2 von 3 Reste-Gerichten“)
+    /// und das nächste Abzeichen mit Stand.
+    private var listCard: some View {
+        let next: BadgeProgress.Step? = BadgeProgress.next(order: badges.all.map(\.id), unlocked: Set(badges.unlocked.keys),
+                                                           counts: badgeCounts)
+        let nextTitle: String? = next.flatMap { step in badges.all.first { $0.id == step.id }?.title }
+        return VStack(spacing: 0) {
+            listRow(symbol: ProgressLayout.streakSymbol,
+                    title: "\(streak) " + (streak == 1 ? T("progress.week.metric.streak.one") : T("progress.week.metric.streak")),
+                    sub: T("progress.week.line", Achievements.cookedThisWeek(recipes), Achievements.weeklyGoal))
+            if let next, let nextTitle {
+                Rectangle().fill(Kitchen.line).frame(height: 1).padding(.leading, 72)
+                listRow(symbol: "lock", title: T("progress.badges.nextTitle", nextTitle),
+                        sub: T("progress.of", next.have, next.need))
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .kitchenCard()
     }
 
-    /// Lauf 10 (K13): Ein Tag als Kreis: gerettet voll grün mit Blatt und Zahl (weiß, kräftiger Kontrast), leer ein feiner
-    /// Ring; darunter der Buchstabe, heute in einer dunklen Kapsel.
-    private func weekDay(count: Int, letter: String, isToday: Bool) -> some View {
-        let size: CGFloat = RescueGoal.dayDot
-        return VStack(spacing: 4) {
-            ZStack {
-                if count > 0 {
-                    Circle().fill(Kitchen.saved)
-                    VStack(spacing: 0) {
-                        Image(systemName: KitchenSymbols.savedFill)
-                            .font(.system(size: 9, weight: .bold))
-                        Text(String(count))
-                            .font(.caption2.weight(.bold))
-                            .monospacedDigit()
-                    }
-                    .foregroundStyle(Kitchen.buttonText)
-                } else {
-                    Circle().strokeBorder(Kitchen.saved.opacity(0.35), lineWidth: 1.5)
-                }
+    private func listRow(symbol: String, title: String, sub: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(symbol == ProgressLayout.streakSymbol ? Kitchen.saved : Kitchen.ink)
+                .frame(width: 44, height: 44)
+                .background(Kitchen.pictureGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(Kitchen.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(sub)
+                    .font(.subheadline)
+                    .foregroundStyle(Kitchen.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(width: size, height: size)
-            // Lauf 18 (V9): zwei Buchstaben („Mo Di Mi …“, lokalisiert, `RescueGoal.weekdayLetters`), Kapsel nach Breite.
-            Text(letter)
-                .font(.caption2.weight(isToday ? .bold : .regular))
-                .foregroundStyle(isToday ? Kitchen.buttonText : Kitchen.secondary)
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 6)
-                .frame(minWidth: 26, minHeight: 18)
-                .background(isToday ? Kitchen.buttonFill : Color.clear, in: Capsule())
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// „Alle Abzeichen (2 von 7)“ mit Pfeil; klappt die Medaillen-Reihe auf.
+    private var badgeToggle: some View {
+        Button {
+            Haptics.tap()
+            withAnimation(.easeInOut(duration: 0.25)) { showBadges.toggle() }
+        } label: {
+            HStack {
+                Text(T("progress.badges.all", badges.unlocked.count, badges.all.count))
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(Kitchen.ink)
+                Spacer(minLength: 8)
+                Image(systemName: showBadges ? "chevron.up" : "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Kitchen.secondary)
+            }
+            .padding(.horizontal, 4)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(showBadges ? .isSelected : [])
     }
 
     /// „Diese Woche 2 von 3 Reste-Gerichten · 2 Tage in Folge“ (laufende Serie, nicht die beste).
@@ -352,6 +443,20 @@ enum ProgressLayout {
     /// Rezeptseite (vorher dasselbe Zeichen für beides).
     static let streakSymbol: String = "calendar"
     static let kcalSymbol: String = "flame"
+    /// Lauf 20 „Zeitleiste“ (E-4): Ring 104 pt, Strich 10 pt.
+    static let ring: CGFloat = 104
+    static let ringWidth: CGFloat = 10
+    /// Lauf 20 (Bau-Hinweis 5): Kalenderkreise mindestens 44 pt (Tippfläche), 7 Spalten. Auf dem kleinsten iPhone
+    /// (375 pt): 375 − 2 × 20 Rand = 335 ≥ 7 × 44 + 6 × 2 + 2 × 6 Innenrand = 332.
+    static let calendarCircle: CGFloat = 44
+    static let calendarSpacing: CGFloat = 2
+    static let calendarRowSpacing: CGFloat = 6
+    static let calendarInset: CGFloat = 6
+    static var calendarColumns: [GridItem] {
+        Array(repeating: GridItem(.flexible(minimum: calendarCircle), spacing: calendarSpacing), count: 7)
+    }
+    /// Breite, die der Kalender mindestens braucht (Test gegen 375 pt).
+    static var calendarMinWidth: CGFloat { 7 * calendarCircle + 6 * calendarSpacing + 2 * calendarInset }
     static let spacing: CGFloat = 12
     static let sectionGap: CGFloat = 4
     static let numberSize: CGFloat = 64
@@ -602,7 +707,7 @@ struct KitchenProfileView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text(T("plan.title"))
-                    .font(Kitchen.serifLarge)
+                    .font(Kitchen.titleLarge)
                     .foregroundStyle(Kitchen.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 24)

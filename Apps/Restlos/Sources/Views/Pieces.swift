@@ -295,12 +295,13 @@ extension View {
         }
     }
 
-    /// Weiße Karte, Radius 20 continuous, Schatten schwarz 6 % weich nach unten (Verbesserung 8).
+    /// Weiße Karte, Radius 18 continuous. Lauf 20: zwei leichte Schatten in Tinte #142033 (0/1/2 5 % und 0/4/14 5 %, E.md).
     func kitchenCard(radius: CGFloat = Kitchen.cardRadius) -> some View {
         background {
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(Kitchen.surface)
-                .shadow(color: .black.opacity(0.06), radius: 6, x: 0, y: 4)
+                .shadow(color: Color(hex: 0x142033).opacity(0.05), radius: 1, x: 0, y: 1)
+                .shadow(color: Color(hex: 0x142033).opacity(0.05), radius: 7, x: 0, y: 4)
         }
     }
 }
@@ -322,10 +323,10 @@ struct KitchenHeader<Trailing: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 10) {
+                // Lauf 20 „Zeitleiste“: Oberzeile in normaler Schreibweise, 15 mittel, Text 2 („Dezember“).
                 if let overline {
-                    Text(overline.uppercased())
-                        .font(.caption.weight(.semibold))
-                        .tracking(0.9)
+                    Text(overline)
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(Kitchen.secondary)
                 }
                 Spacer(minLength: 8)
@@ -338,14 +339,14 @@ struct KitchenHeader<Trailing: View>: View {
                     Text(shortTitle).lineLimit(1)
                     Text(shortTitle).fixedSize(horizontal: false, vertical: true)
                 }
-                .font(Kitchen.serifLarge)
+                .font(Kitchen.titleLarge)
                 .foregroundStyle(Kitchen.ink)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(title)
                 .accessibilityAddTraits(.isHeader)
             } else {
                 Text(title)
-                    .font(Kitchen.serifLarge)
+                    .font(Kitchen.titleLarge)
                     .foregroundStyle(Kitchen.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -486,6 +487,25 @@ enum RescueGoal {
         return cleaned
     }
 
+    /// Lauf 20 „Zeitleiste“: Gerettetes je Tag des laufenden Monats (Stelle 0 = der 1.). Summe = `monthItems`. Getestet.
+    static func monthCounts(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [Int] {
+        guard let days = calendar.range(of: .day, in: .month, for: now) else { return [] }
+        var counts: [Int] = Array(repeating: 0, count: days.count)
+        for item in items {
+            guard let used = item.usedAt, calendar.isDate(used, equalTo: now, toGranularity: .month) else { continue }
+            let day: Int = calendar.component(.day, from: used)
+            if (1...days.count).contains(day) { counts[day - 1] += 1 }
+        }
+        return counts
+    }
+
+    /// Lauf 20: leere Felder vor dem 1. im Kalender (erste Spalte = erster Wochentag des Kalenders, wie `weekdayLetters`).
+    static func monthLeadingBlanks(now: Date = .now, calendar: Calendar = .current) -> Int {
+        guard let start = calendar.dateInterval(of: .month, for: now)?.start else { return 0 }
+        let weekday: Int = calendar.component(.weekday, from: start)
+        return (weekday - calendar.firstWeekday + 7) % 7
+    }
+
     /// Stelle des heutigen Tages in `weekCounts`.
     static func todayIndex(now: Date = .now, calendar: Calendar = .current) -> Int {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
@@ -586,22 +606,23 @@ struct RescueGlass: View {
     }
 }
 
-/// Lauf 7 (E10, E2 soweit App-Mittel): Titel der Navigationsleiste in New York (Serifen) und Espresso, auch im Profil
-/// (`CoreSettingsView` des Kerns) und in Blättern. Grund und Glas der Leiste bleiben die von iOS.
+/// Lauf 7 (E10, E2 soweit App-Mittel): Titel der Navigationsleiste in der Titelschrift der App und in Tinte, auch im
+/// Profil (`CoreSettingsView` des Kerns) und in Blättern. Grund und Glas der Leiste bleiben die von iOS.
+/// Lauf 20 „Zeitleiste“: gerundet (`.rounded`) statt Serifen, wie die Titel der Seiten.
 enum KitchenNavBar {
-    /// Serifen-Schrift in der Größe des Textstils (beim Start, mit Dynamic Type skaliert).
+    /// Titelschrift in der Größe des Textstils (beim Start, mit Dynamic Type skaliert).
     @MainActor
-    static func serif(_ style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
+    static func titleFont(_ style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
         let size: CGFloat = UIFont.preferredFont(forTextStyle: style).pointSize
         let system: UIFont = UIFont.systemFont(ofSize: size, weight: weight)
-        guard let descriptor = system.fontDescriptor.withDesign(.serif) else { return system }
+        guard let descriptor = system.fontDescriptor.withDesign(.rounded) else { return system }
         return UIFont(descriptor: descriptor, size: size)
     }
 
     @MainActor
     static func apply() {
-        let large: [NSAttributedString.Key: Any] = [.font: serif(.largeTitle, weight: .bold), .foregroundColor: Kitchen.uiInk]
-        let inline: [NSAttributedString.Key: Any] = [.font: serif(.headline, weight: .semibold), .foregroundColor: Kitchen.uiInk]
+        let large: [NSAttributedString.Key: Any] = [.font: titleFont(.largeTitle, weight: .bold), .foregroundColor: Kitchen.uiInk]
+        let inline: [NSAttributedString.Key: Any] = [.font: titleFont(.headline, weight: .semibold), .foregroundColor: Kitchen.uiInk]
         let standard = UINavigationBarAppearance()
         standard.configureWithDefaultBackground()
         standard.largeTitleTextAttributes = large

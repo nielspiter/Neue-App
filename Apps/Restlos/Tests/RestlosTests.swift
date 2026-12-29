@@ -1056,7 +1056,9 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(AppRecipe.theme.resolvedProfile, .list)
         // Lauf 5 „Küchentisch“ verlangt es: Der eine Grund ist jetzt Creme #FAF6F0 statt Weiß (Entwurfswahl 27.12.,
         // Verbesserung 8). Geprüft wird weiter „ein heller Grund, kaum anders als die weißen Karten“.
-        XCTAssertLessThan(Theme.contrast(Kitchen.background, Color.white, style: .light), 1.1)
+        // Lauf 20 Zeitleiste, fachlich angepasst: Grund kühles Grau-Blau #EEF1F5 (1,13:1 zu Weiß), damit die weißen Karten
+        // der Zeitleiste sich abheben; weiter „ein heller Grund, kaum anders als die Karten“ (unter 1,2:1).
+        XCTAssertLessThan(Theme.contrast(Kitchen.background, Color.white, style: .light), 1.2)
         XCTAssertGreaterThan(Theme.contrast(Kitchen.background, Color.white, style: .light), 1.0)
         XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.buttonFill, Kitchen.buttonText, style: .light), 7)
         XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.buttonFill, Kitchen.buttonText, style: .dark), 7)
@@ -2496,8 +2498,11 @@ final class RestlosTests: XCTestCase {
     /// Lauf 7 (E10, E11): Serifen-Titel in der Navigationsleiste; weicher Auslauf schmal genug.
     @MainActor
     func testLauf7E10E11SerifTitlesAndFade() {
-        let serif = KitchenNavBar.serif(.largeTitle, weight: .bold)
-        XCTAssertNotEqual(serif.familyName, UIFont.systemFont(ofSize: 34, weight: .bold).familyName)
+        // Lauf 20 Zeitleiste, fachlich angepasst: Titel der Navigationsleiste gerundet statt Serifen (eigene Titelschrift
+        // bleibt, nicht die Standardschrift).
+        let title = KitchenNavBar.titleFont(.largeTitle, weight: .bold)
+        XCTAssertNotEqual(title.familyName, UIFont.systemFont(ofSize: 34, weight: .bold).familyName)
+        XCTAssertEqual(Kitchen.titleDesign, .rounded)
         XCTAssertGreaterThanOrEqual(KitchenFade.width, 20)
         XCTAssertLessThanOrEqual(KitchenFade.width, 48)
     }
@@ -2821,8 +2826,10 @@ final class RestlosTests: XCTestCase {
         UIColor(Kitchen.missing).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
             .getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
         XCTAssertLessThan(saturation, 0.75)
-        XCTAssertGreaterThan(hue * 360, 25)
-        XCTAssertLessThan(hue * 360, 50)
+        // Lauf 20 Zeitleiste, fachlich angepasst: wieder gedämpftes Blau (Farbton 190–240°) zur kühlen Palette; Braun
+        // trägt jetzt „bald“ auf der Zeitleiste.
+        XCTAssertGreaterThan(hue * 360, 190)
+        XCTAssertLessThan(hue * 360, 240)
     }
 
     /// G3: Kacheln im Fragebogen mit Rand und kurzer Erklärung je Ernährungsweise.
@@ -3268,7 +3275,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(SampleDataNote.isShown, UserDefaults.standard.bool(forKey: "seedDemo"))
         // Lauf 17 (S8), fachlich angepasst: „Gerettet“ mit dem Rettungsring statt des Blatts („vegan“ im Fragebogen).
         // Lauf 18 (V7), fachlich angepasst: Kreislauf-Zeichen statt Rettungsring (las sich als „Hilfe“).
-        XCTAssertEqual(KitchenTabs.symbols, ["refrigerator", "book", "cart", "arrow.3.trianglepath"])
+        // Lauf 20 Zeitleiste, fachlich angepasst: eigenes Zeichen Blatt im Kreislauf (Bau-Hinweis 5).
+        XCTAssertEqual(KitchenTabs.symbols, ["refrigerator", "book", "cart", "leaf.arrow.triangle.circlepath"])
         XCTAssertFalse(KitchenTabs.symbols.contains { $0.hasSuffix(".fill") })
         XCTAssertNotEqual(T("saved.open.title"), "saved.open.title")
     }
@@ -3559,7 +3567,9 @@ final class RestlosTests: XCTestCase {
     @MainActor
     func testLauf12DesignHomeDockAndEdge() throws {
         let code: String = try appSource("Sources/Views/HomeView.swift")
-        XCTAssertTrue(matches(#"Kitchen\.endPadding\)\s*\.id\(day\)\s*\}\s*\.background\(Kitchen\.background\.ignoresSafeArea\(\)\)\s*\.safeAreaInset\(edge: \.bottom, spacing: 0\) \{ scanButton \}"#,
+        // Lauf 20 Zeitleiste, fachlich angepasst: Der Knopf steht weiter per `safeAreaInset` unten am ScrollView, aber nur
+        // auf dem leeren Start (mit Vorrat steht die Kamera oben rechts, `HomeHeadline.cameraSymbol`).
+        XCTAssertTrue(matches(#"Kitchen\.endPadding\)\s*\.id\(day\)\s*\}\s*\.background\(Kitchen\.background\.ignoresSafeArea\(\)\)\s*(//[^\n]*\n\s*)*\.safeAreaInset\(edge: \.bottom, spacing: 0\) \{\s*if items\.isEmpty \{ scanButton \}"#,
                               in: code))
         XCTAssertTrue(code.contains("KitchenPrimaryButtonStyle(compact: true)"))
         // Lauf 14 (Kern-Befund), fachlich angepasst: Die steile 12-pt-Kante (92 % deckend) sah in Ruhelage wie ein
@@ -3658,7 +3668,9 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(ResultClose.isLeading)
         let code: String = try appSource("Sources/Views/FridgeResultView.swift")
         XCTAssertTrue(code.contains("ToolbarItem(placement: ResultClose.placement)"))
-        XCTAssertFalse(code.contains(".topBarTrailing"))
+        // Lauf 20 Zeitleiste, fachlich angepasst: rechts steht jetzt „Neu“ mit Kamera (E-2), das × bleibt links.
+        XCTAssertTrue(code.contains("ToolbarItem(placement: .topBarTrailing)"))
+        XCTAssertFalse(code.contains("ToolbarItem(placement: .topBarLeading)"))
         let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
         let bundle = try XCTUnwrap(Bundle(path: path))
         XCTAssertEqual(bundle.localizedString(forKey: "result.source", value: nil, table: nil), "KI-Schätzung")
@@ -3957,8 +3969,11 @@ final class RestlosTests: XCTestCase {
     func testLauf14DesignBadgesBeforeWeek() throws {
         let code: String = try appSource("Sources/Views/OtherViews.swift")
         // Lauf 17 (S19): Abstand jetzt über `ProgressLayout.sectionGap` statt fest 8; Reihenfolge bleibt.
-        XCTAssertTrue(matches(#"badgeSection\s*\.padding\(\.top, ProgressLayout\.sectionGap\)\s*weekCard"#, in: code))
-        XCTAssertFalse(matches(#"weekCard\s*badgeSection"#, in: code))
+        // Lauf 20 Zeitleiste, umgeschrieben: Die Wochenreihe entfällt ersatzlos (Monatskalender `calendarCard`); das
+        // nächste Abzeichen steht in Ruhelage in der Liste, die Medaillen-Reihe klappt unter „Alle Abzeichen“ auf.
+        XCTAssertFalse(code.contains("weekCard"))
+        XCTAssertTrue(matches(#"calendarCard\s*\.padding\(\.top, ProgressLayout\.sectionGap\)\s*calendarLegend\s*listCard"#, in: code))
+        XCTAssertTrue(matches(#"badgeToggle\s*if showBadges \{\s*badgeSection\s*\}"#, in: code))
     }
 
     /// N7: Überschrift in einer Zeile: kurz mit höchstens zwei Namen, sonst die Zahl (8 Sprachen höchstens 22 Zeichen);
@@ -3990,7 +4005,10 @@ final class RestlosTests: XCTestCase {
             XCTAssertEqual(found, 7, language)
         }
         let code: String = try appSource("Sources/Views/HomeView.swift")
-        XCTAssertTrue(code.contains(".oneLine(short: headline.short)"))
+        // Lauf 20 Zeitleiste, umgeschrieben: Mit Vorrat heißt der Titel „Was wann weg muss“ (ohne Namen und Zahl, AA2); die
+        // kurze Fassung entfällt. Leer bleibt der Titel aus `HomeHeadline`, bis zwei Zeilen statt Kürzen.
+        XCTAssertFalse(code.contains(".oneLine(short: headline.short)"))
+        XCTAssertTrue(code.contains("items.isEmpty ? headline.named : T(\"timeline.title\")"))
         XCTAssertTrue(code.contains("HomeHeadline.cookSymbol"))
         let pieces: String = try appSource("Sources/Views/Pieces.swift")
         XCTAssertTrue(pieces.contains("ViewThatFits(in: .horizontal)"))
@@ -4046,10 +4064,11 @@ final class RestlosTests: XCTestCase {
             let lb: Double = luminance(b)
             return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
         }
-        XCTAssertEqual(Kitchen.darkSecondaryHex, 0xCFC3B2)
-        XCTAssertGreaterThanOrEqual(ratio(Kitchen.darkSecondaryHex, 0x241E18), 9)
-        XCTAssertGreaterThanOrEqual(ratio(Kitchen.darkSecondaryHex, 0x33291F), 8)
-        XCTAssertGreaterThan(ratio(Kitchen.darkSecondaryHex, 0x241E18), ratio(0xC2B5A3, 0x241E18))
+        // Lauf 20 Zeitleiste, fachlich angepasst: Text 2 dunkel #B7C2D2 auf Karte #172133 (9:1) und Bildfeld #202B40 (7,9:1).
+        XCTAssertEqual(Kitchen.darkSecondaryHex, 0xB7C2D2)
+        XCTAssertGreaterThanOrEqual(ratio(Kitchen.darkSecondaryHex, 0x172133), 8.5)
+        XCTAssertGreaterThanOrEqual(ratio(Kitchen.darkSecondaryHex, 0x202B40), 7.5)
+        XCTAssertGreaterThan(ratio(Kitchen.darkSecondaryHex, 0x172133), ratio(Kitchen.tertiaryHex.dark, 0x172133))
     }
 
     // MARK: Prüfrunde 28.12., Lauf 15 Design
@@ -4096,13 +4115,13 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(KitchenBottomFade.opacity(at: KitchenBottomFade.fade), 1, accuracy: 0.0001)
         let top: Double = KitchenBottomFade.opacity(at: KitchenBottomFade.fade * 0.2)
         XCTAssertLessThanOrEqual(top, 0.08 + 0.0001)
-        // Hell: Nebentext #6E645A auf weißer Karte, darüber Creme #FAF6F0.
-        let lightText: UInt32 = lauf15Blend(0x6E645A, 0xFAF6F0, top)
-        let lightCard: UInt32 = lauf15Blend(0xFFFFFF, 0xFAF6F0, top)
+        // Lauf 20 Zeitleiste, fachlich angepasst: Werte der neuen Palette (Text 3 auf weißer Karte unter Grund #EEF1F5,
+        // dunkel Text 2 auf Karte #172133 unter Grund #0B1220).
+        let lightText: UInt32 = lauf15Blend(Kitchen.tertiaryHex.light, 0xEEF1F5, top)
+        let lightCard: UInt32 = lauf15Blend(0xFFFFFF, 0xEEF1F5, top)
         XCTAssertGreaterThanOrEqual(lauf15Ratio(lightText, lightCard), 4.5)
-        // Dunkel: #CFC3B2 auf Karte #241E18, darüber Grund #17130F (gleiche Kurve).
-        let darkText: UInt32 = lauf15Blend(Kitchen.darkSecondaryHex, 0x17130F, top)
-        let darkCard: UInt32 = lauf15Blend(0x241E18, 0x17130F, top)
+        let darkText: UInt32 = lauf15Blend(Kitchen.darkSecondaryHex, 0x0B1220, top)
+        let darkCard: UInt32 = lauf15Blend(0x172133, 0x0B1220, top)
         XCTAssertGreaterThanOrEqual(lauf15Ratio(darkText, darkCard), 4.5)
         // Monoton, kein Sprung über 30 Prozentpunkte.
         var last: Double = -1
@@ -4119,10 +4138,13 @@ final class RestlosTests: XCTestCase {
     @MainActor
     func testLauf15DesignProgressMetricsAndMedals() throws {
         let code: String = try appSource("Sources/Views/OtherViews.swift")
-        let metric = try XCTUnwrap(code.range(of: "weekMetric(value: T(\"progress.of\""))
-        let days = try XCTUnwrap(code.range(of: "weekDay(count: counts[index]"))
-        XCTAssertLessThan(metric.lowerBound, days.lowerBound)
-        XCTAssertFalse(code.contains("Rectangle().fill(Kitchen.line).frame(height: 1)"))
+        // Lauf 20 Zeitleiste, umgeschrieben: Kennzahlen und Tagesreihe entfallen ersatzlos; Serie und Wochenziel stehen in
+        // der Liste unter dem Kalender (Serie zuerst, dann das nächste Abzeichen, getrennt durch eine Linie).
+        XCTAssertFalse(code.contains("weekMetric("))
+        XCTAssertFalse(code.contains("weekDay(count:"))
+        let streakRow = try XCTUnwrap(code.range(of: "listRow(symbol: ProgressLayout.streakSymbol"))
+        let nextRow = try XCTUnwrap(code.range(of: "listRow(symbol: \"lock\""))
+        XCTAssertLessThan(streakRow.lowerBound, nextRow.lowerBound)
         XCTAssertTrue(code.contains(".containerRelativeFrame(.horizontal) { length, _ in MedalLayout.width(for: length) }"))
         for language in lauf15Languages {
             let caption: String = try lauf15Bundle(language).localizedString(forKey: "progress.week.metric.cooked", value: nil, table: nil)
@@ -4154,11 +4176,14 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(shelves.first { $0.id == "later" }?.showsCount, true)
         // Lauf 17 (S8), fachlich angepasst: Rettungsring statt Blatt, weiter gleich wie im Reiter.
         // Lauf 18 (V7), fachlich angepasst: Kreislauf-Zeichen, weiter gleich wie im Reiter.
-        XCTAssertEqual(HomeHeadline.savedSymbol, "arrow.3.trianglepath")
+        // Lauf 20 Zeitleiste, fachlich angepasst: eigenes Zeichen Blatt im Kreislauf, weiter gleich wie im Reiter.
+        XCTAssertEqual(HomeHeadline.savedSymbol, "leaf.arrow.triangle.circlepath")
         XCTAssertEqual(HomeHeadline.savedSymbol, KitchenTabs.symbols[3])
         let home: String = try appSource("Sources/Views/HomeView.swift")
         XCTAssertFalse(home.contains("JarShape()"))
-        XCTAssertTrue(home.contains("Image(systemName: HomeHeadline.savedSymbol)"))
+        // Lauf 20 Zeitleiste, umgeschrieben: Die Kapsel „4 gerettet“ entfällt ersatzlos (E: kein Zähler auf dem Start).
+        XCTAssertFalse(home.contains("Image(systemName: HomeHeadline.savedSymbol)"))
+        XCTAssertFalse(home.contains("home.saved.chip"))
         let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
         XCTAssertTrue(kitchen.contains("!shelf.items.isEmpty && shelf.showsCount"))
     }
@@ -4177,8 +4202,9 @@ final class RestlosTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(TodayCard.pictureSize, 72)
         XCTAssertGreaterThanOrEqual(TodayCard.pictureSize / TodayCard.pictureHeight, 0.85)
         XCTAssertLessThanOrEqual(TodayCard.pictureSize, TodayCard.pictureHeight)
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(0xC8412B, 0xFFFFFF), 4.5)
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(0xFF7A5F, 0x241E18), 4.5)
+        // Lauf 20 Zeitleiste, fachlich angepasst: Rot der Zeitleiste auf der Karte (hell und dunkel).
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.todayHex, 0xFFFFFF), 4.5)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.darkTodayHex, 0x172133), 4.5)
         // Lauf 18 (V1), fachlich angepasst: 14 statt 18 pt, nachgerechnet in `HomeLayout` (Karte „Gemerkt“ ganz über dem Dock).
         XCTAssertEqual(FridgeView.shelfSpacing, 14, accuracy: 0.001)
         XCTAssertEqual(FridgeView.shelfSpacing, HomeLayout.shelfSpacing, accuracy: 0.001)
@@ -4255,10 +4281,12 @@ final class RestlosTests: XCTestCase {
     @MainActor
     func testLauf15DesignResultEstimateVisible() throws {
         let code: String = try appSource("Sources/Views/FridgeResultView.swift")
-        XCTAssertTrue(matches(#"Label\(T\("result\.source"\), systemImage: "sparkles"\)\s*\.lineLimit\(1\)\s*\.font\(\.footnote\.weight\(\.semibold\)\)\s*\.foregroundStyle\(Kitchen\.ink\)"#,
+        // Lauf 20 Zeitleiste, fachlich angepasst: „✦ KI-Schätzung“ ohne Kapsel als Text in Tinte auf dem Grund, vor
+        // „6 Zutaten erkannt · bitte prüfen“ (eine Zeile, E-2); Tinte auf dem Grund über 10:1.
+        XCTAssertTrue(matches(#"Label\(T\("result\.source"\), systemImage: "sparkles"\)\s*\.lineLimit\(1\)\s*\.font\(\.subheadline\.weight\(\.semibold\)\)\s*\.foregroundStyle\(Kitchen\.ink\)"#,
                               in: code))
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(0x2B2118, 0xF3EEE6), 10)
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(0xF6EFE4, 0x2E2720), 10)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(0x142033, 0xEEF1F5), 10)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(0xEEF2F8, 0x0B1220), 10)
         XCTAssertTrue(code.contains("Text(T(\"result.scene.symbolic\"))"))
         XCTAssertTrue(code.contains("photo: isDemo ? nil : image"))
         XCTAssertGreaterThanOrEqual(DetectedScene.photoSize, 44)
@@ -4276,9 +4304,12 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(ResultLinks.retakeSymbol, "camera")
         let code: String = try appSource("Sources/Views/FridgeResultView.swift")
         XCTAssertFalse(code.contains("Button(T(\"result.change\"))"))
-        XCTAssertTrue(code.contains("Label(T(\"result.change\"), systemImage: ResultLinks.changeSymbol)"))
-        XCTAssertTrue(code.contains("Label(T(\"result.none.retake\"), systemImage: ResultLinks.retakeSymbol)"))
-        XCTAssertEqual(code.components(separatedBy: ".font(ResultLinks.font)").count - 1, 2)
+        // Lauf 20 Zeitleiste, umgeschrieben: „Ändern“ entfällt ersatzlos (Tippen auf eine Zutat der Zeitleiste ändert Tag
+        // oder nimmt sie heraus); „Neues Foto“ steht oben rechts als „Neu“ mit Kamera, in derselben Schrift.
+        XCTAssertFalse(code.contains("Label(T(\"result.change\"), systemImage: ResultLinks.changeSymbol)"))
+        XCTAssertTrue(code.contains("Label(T(\"timeline.result.new\"), systemImage: ResultLinks.retakeSymbol)"))
+        XCTAssertTrue(code.contains(".accessibilityLabel(T(\"result.none.retake\"))"))
+        XCTAssertEqual(code.components(separatedBy: ".font(ResultLinks.font)").count - 1, 1)
     }
 
     /// P14: Beispieldaten stimmig: Die Einkaufsliste nennt kein gekochtes Rezept; nur ein offenes, dem etwas fehlt.
@@ -4316,7 +4347,10 @@ final class RestlosTests: XCTestCase {
         // Lauf 16 (F7): Die Rezeptseite zeigt bei `total == 0` gar keinen Kopf mehr (`if total > 0`); der Text selbst bleibt.
         XCTAssertEqual(RecipeHave.text(have: 0, total: 0), T("recipe.allThere"))
         let code: String = try appSource("Sources/Views/RecipeDetailView.swift")
-        XCTAssertTrue(code.contains("Text(RecipeHave.text(have: have, total: total))"))
+        // Lauf 20 Zeitleiste, fachlich angepasst: Kopf als Versalien-Zeile „ZUTATEN · ALLES DA“ (`RecipeTiles.header`).
+        XCTAssertTrue(code.contains("Text(RecipeTiles.header(total > 0 ? RecipeHave.text(have: have, total: total) : nil))"))
+        XCTAssertEqual(RecipeTiles.header(T("recipe.allThere")), (T("recipe.ingredients") + " · " + T("recipe.allThere")).uppercased())
+        XCTAssertEqual(RecipeTiles.header(nil), T("recipe.ingredients").uppercased())
         XCTAssertFalse(code.contains("Text(T(\"recipe.have\", have, total))"))
     }
 
@@ -4328,8 +4362,10 @@ final class RestlosTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(AmountField.border, 1)
         XCTAssertGreaterThanOrEqual(AmountField.minWidth, 88)
         XCTAssertLessThan(AmountField.minWidth, AmountField.maxWidth)
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(0x857A6E, 0xFFFFFF), 3)
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(0x857A6E, 0xF3EEE6), 3)
+        // Lauf 20 Zeitleiste, fachlich angepasst: Platzhalter der neuen Palette auf Karte und neutraler Fläche.
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.placeholderHex.light, 0xFFFFFF), 3)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.placeholderHex.light, 0xE7EBF1), 3)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.placeholderHex.dark, 0x172133), 3)
         XCTAssertGreaterThanOrEqual(Kitchen.sheetDim, 0.15)
         XCTAssertLessThanOrEqual(Kitchen.sheetDim, 0.35)
         let pantry: String = try appSource("Sources/Views/PantryView.swift")
@@ -4382,7 +4418,16 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(Pantry.urgentNames([old], now: now, calendar: calendar), [], "Abgelaufenes ist kein „bald fällig“")
         let code: String = try appSource("Sources/Views/RecipeDetailView.swift")
         XCTAssertFalse(code.contains("if let days, days <= 0 {"))
-        XCTAssertTrue(code.contains("RecipeUseNote.text(daysLeft: days)"))
+        // Lauf 20 Zeitleiste, fachlich angepasst: Die Kachel nennt den Tag kurz in der Sprache der Zeitleiste
+        // (`RecipeTiles.day`): drüber bleibt „drüber“ in Rot, nie „heute“.
+        XCTAssertTrue(code.contains("RecipeTiles.day(daysLeft: days)"))
+        XCTAssertEqual(RecipeTiles.day(daysLeft: -2)?.text, T("days.over"))
+        XCTAssertEqual(RecipeTiles.day(daysLeft: -2)?.kind, .today)
+        XCTAssertNotEqual(RecipeTiles.day(daysLeft: -1)?.text, T("days.today"))
+        XCTAssertEqual(RecipeTiles.day(daysLeft: 0)?.text, T("days.today"))
+        XCTAssertEqual(RecipeTiles.day(daysLeft: 1)?.kind, .soon)
+        XCTAssertEqual(RecipeTiles.day(daysLeft: 9)?.kind, .later)
+        XCTAssertNil(RecipeTiles.day(daysLeft: nil))
     }
 
     /// F2: Neues Foto, alter Eintrag abgelaufen → das neue Datum gilt; sonst bleibt das frühere. Die Karte sagt es.
@@ -4466,7 +4511,10 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(app.contains("rescued: Pantry.rescuedTotal(pantry)"))
         XCTAssertFalse(app.contains("SavedRecipe.rescuedTotal("))
         let home: String = try appSource("Sources/Views/HomeView.swift")
-        XCTAssertTrue(home.contains("RescueGoal.monthItems(allPantry).count"))
+        // Lauf 20 Zeitleiste, umgeschrieben: Die Kapsel „23 gerettet“ auf dem Start entfällt ersatzlos (E: kein Zähler);
+        // die Monatszahl steht nur noch im Ring auf „Gerettet“ (`RescueGoal.monthItems(pantry)`, oben geprüft).
+        XCTAssertFalse(home.contains("allPantry"))
+        XCTAssertTrue(progress.contains("let count: Int = monthItems.count"))
         XCTAssertTrue(home.contains("if used { Achievements.evaluate(context: context, badges: badges) }"))
         // Abzeichen-Text mit demselben Wort wie „Lebensmittel gerettet“.
         XCTAssertTrue(T("badge.rescue_25.d").contains("25"))
@@ -4561,7 +4609,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertFalse(result.contains("missing: idea.missing, have:"))
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
         XCTAssertTrue(detail.contains("RecipeNeeds.count(idea, staples: Staples.load(), language: saved.recipeLanguage)"))
-        XCTAssertTrue(detail.contains("if total > 0 {"))
+        // Lauf 20 Zeitleiste, fachlich angepasst: ohne Zutaten nur „ZUTATEN“ ohne „Alles da“ (`RecipeTiles.header(nil)`).
+        XCTAssertTrue(detail.contains("total > 0 ? RecipeHave.text(have: have, total: total) : nil"))
     }
 
     /// F8: Lässt sich der Speicher nicht öffnen, läuft die App im Arbeitsspeicher und sagt es sichtbar (8 Sprachen).
@@ -4845,7 +4894,10 @@ final class RestlosTests: XCTestCase {
         let steps: RecipeIdea = idea(uses: ["Reis"], steps: ["a", "b", "c", "d", "e"])
         XCTAssertFalse(RecipeSteps.buttonTitle(steps).contains(T("recipe.steps", 5)))
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
-        XCTAssertTrue(detail.contains("Text(T(\"recipe.steps\", idea.steps.count))"))
+        // Lauf 20 Zeitleiste, fachlich angepasst: Überschrift „ABLAUF“ (Minuten-Leiste); „5 Schritte“ bleibt für VoiceOver
+        // an der Überschrift, nicht im Knopf.
+        XCTAssertTrue(detail.contains("Text(T(\"recipe.flow\").uppercased())"))
+        XCTAssertTrue(detail.contains(".accessibilityLabel(T(\"recipe.steps\", idea.steps.count))"))
         let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
         XCTAssertTrue(matches(#"struct KitchenButtonDock: View \{[\s\S]*?Rectangle\(\)\s*\.fill\(Kitchen\.line\)[\s\S]*?Kitchen\.background"#,
                               in: kitchen))
@@ -4868,7 +4920,11 @@ final class RestlosTests: XCTestCase {
         // Lauf 19 (X12), fachlich angepasst: Das Glas ist weg (wirkte bei 4 von 30 leer); seine Höhe bleibt als Mindesthöhe
         // des Blocks, damit Abzeichen und Woche an derselben Stelle stehen.
         XCTAssertFalse(code.contains("RescueGlass(fraction:"))
-        XCTAssertTrue(code.contains(".frame(minHeight: ProgressLayout.glass.height, alignment: .top)"))
+        // Lauf 20 Zeitleiste, umgeschrieben: Der grüne Block mit Mindesthöhe entfällt ersatzlos; der Ring (104 pt) trägt
+        // die Monatszahl, groß und gerundet.
+        XCTAssertFalse(code.contains(".frame(minHeight: ProgressLayout.glass.height, alignment: .top)"))
+        XCTAssertTrue(code.contains(".frame(width: ProgressLayout.ring, height: ProgressLayout.ring)"))
+        XCTAssertGreaterThanOrEqual(ProgressLayout.ring, 96)
         XCTAssertFalse(code.contains(".frame(width: 130, height: 162)"))
     }
 
@@ -4929,19 +4985,20 @@ final class RestlosTests: XCTestCase {
     /// Heute-Fläche und Grund.
     @MainActor
     func testLauf17DesignContrastNoteAndDarkRed() throws {
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.sampleNoteHex.light, 0xFAF6F0), 4.5)
+        // Lauf 20 Zeitleiste, fachlich angepasst: Grund #EEF1F5 / #0B1220; „Beispieldaten“ kräftiger als Text 2.
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.sampleNoteHex.light, 0xEEF1F5), 4.5)
         XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.sampleNoteHex.light, 0xFFFFFF), 4.5)
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.sampleNoteHex.dark, 0x17130F), 4.5)
-        XCTAssertGreaterThan(lauf15Ratio(Kitchen.sampleNoteHex.light, 0xFAF6F0), lauf15Ratio(0x6E645A, 0xFAF6F0))
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.sampleNoteHex.dark, 0x0B1220), 4.5)
+        XCTAssertGreaterThan(lauf15Ratio(Kitchen.sampleNoteHex.light, 0xEEF1F5), lauf15Ratio(Kitchen.secondaryHex.light, 0xEEF1F5))
         XCTAssertEqual(SampleDataNote.font, Font.footnote)
         let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
         XCTAssertTrue(kitchen.contains(".foregroundStyle(Kitchen.sampleNote)"))
-        XCTAssertEqual(Kitchen.darkTodayHex, 0xFF9078)
-        for ground: UInt32 in [0x241E18, 0x3D211A, 0x17130F] {
+        // Lauf 20 Zeitleiste, fachlich angepasst: Koralle #FF7C5E (E.md) auf Karte, Rezept-Streifen und Grund dunkel.
+        XCTAssertEqual(Kitchen.darkTodayHex, 0xFF7C5E)
+        for ground: UInt32 in [0x172133, 0x3A1F1C, 0x0B1220] {
             XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.darkTodayHex, ground), 4.5, String(ground, radix: 16))
-            XCTAssertGreaterThan(lauf15Ratio(Kitchen.darkTodayHex, ground), lauf15Ratio(0xFF7A5F, ground))
         }
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.darkTodayHex, 0x241E18), 7)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.darkTodayHex, 0x0B1220), 7)
     }
 
     /// S11: Leerer Start ohne große Leerfläche: „Schnell eintragen“ mit sechs häufigen Dingen (8 Sprachen, Tage je Ding),
@@ -5018,22 +5075,30 @@ final class RestlosTests: XCTestCase {
         XCTAssertLessThanOrEqual(quick.count, 54, quick)
         let home: String = try appSource("Sources/Views/HomeView.swift")
         XCTAssertTrue(home.contains("VStack(alignment: .leading, spacing: HomeLayout.spacing) {"))
-        XCTAssertTrue(home.contains("if !items.isEmpty { footer.padding(.top, HomeLayout.footerGap) }"))
+        // Lauf 20 Zeitleiste, umgeschrieben: Mit Vorrat steht kein Knopf mehr unten (Kamera oben rechts) und die Zeile
+        // „Gemerkt“ entfällt ersatzlos (das Rezept hängt als Streifen am Tag); „Etwas hinzufügen“ folgt auf den Hinweis
+        // unter der Zeitleiste. Der leere Start behält Knopf und Abstände von Lauf 19.
+        XCTAssertTrue(matches(#"TimelineFootnote\(text: T\("timeline\.hint"\), info: HomeInfo\.text\)\s*footer\.padding\(\.top, HomeLayout\.footerGap\)"#,
+                              in: home))
         XCTAssertTrue(home.contains("footer.padding(.top, HomeLayout.emptyFooterGap)"))
-        XCTAssertTrue(home.contains("DishThumbnail(title: recipe.title, photo: recipe.photo, size: HomeLayout.savedThumbnail)"))
-        XCTAssertTrue(home.contains(".safeAreaInset(edge: .bottom, spacing: 0) { scanButton }"))
+        XCTAssertFalse(home.contains("DishThumbnail(title: recipe.title, photo: recipe.photo, size: HomeLayout.savedThumbnail)"))
+        XCTAssertTrue(matches(#"\.safeAreaInset\(edge: \.bottom, spacing: 0\) \{\s*if items\.isEmpty \{ scanButton \}\s*\}"#, in: home))
     }
 
     /// V2: Rezeptseite in Ruhelage: Schritt 1 endet ganz über der Dock-Linie, Schritt 2 beginnt ganz darunter.
     @MainActor
     func testLauf18DesignRecipeStepsEndWhole() throws {
-        XCTAssertEqual(RecipeDetailView.heroHeight, RecipeFold.heroHeight, accuracy: 0.001)
+        // Lauf 20 Zeitleiste, umgeschrieben: Das große Bild oben (244 pt, `RecipeFold.heroHeight`) entfällt ersatzlos; das
+        // Gericht steht als weiße Kachel 128 pt neben dem Titel (E-3). Die Rechnung von Lauf 18 bleibt als Zahl stehen.
         XCTAssertLessThanOrEqual(RecipeFold.firstStepBottom, RecipeFold.measuredDockLine - 8)
         XCTAssertGreaterThanOrEqual(RecipeFold.secondStepTop, RecipeFold.measuredDockLine + 4)
-        XCTAssertGreaterThanOrEqual(RecipeFold.heroHeight, 220, "Bild bleibt groß")
+        XCTAssertEqual(RecipeDetailView.pictureSize, RecipeTiles.pictureSize, accuracy: 0.001)
+        XCTAssertGreaterThanOrEqual(RecipeTiles.pictureSize, 120, "Gericht bleibt gut sichtbar")
+        XCTAssertLessThan(RecipeTiles.pictureSize, RecipeFold.heroHeight)
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
         XCTAssertTrue(detail.contains(".safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(idea) }"))
-        XCTAssertTrue(detail.contains(".frame(width: Self.heroArtWidth)"))
+        XCTAssertFalse(detail.contains(".frame(width: Self.heroArtWidth)"))
+        XCTAssertFalse(detail.contains("RadialGradient("))
     }
 
     /// V2, V4: Ergebnis-Seite in Ruhelage: zweite Karte ganz über der Dock-Linie, „Es fehlt noch etwas“ darunter; die Zahl
@@ -5148,7 +5213,8 @@ final class RestlosTests: XCTestCase {
     /// V7: eigenes Symbol für „gerettet“ (kein Rettungsring, kein Blatt), unter iOS vorhanden, überall gleich.
     @MainActor
     func testLauf18DesignSavedSymbol() throws {
-        XCTAssertEqual(KitchenSymbols.saved, "arrow.3.trianglepath")
+        // Lauf 20 Zeitleiste, fachlich angepasst: Blatt im Kreislauf statt Recycling-Pfeile allein.
+        XCTAssertEqual(KitchenSymbols.saved, "leaf.arrow.triangle.circlepath")
         XCTAssertFalse(KitchenSymbols.saved.contains("lifepreserver"))
         XCTAssertNotEqual(KitchenSymbols.saved, "leaf")
         XCTAssertNotNil(UIImage(systemName: KitchenSymbols.saved))
@@ -5199,15 +5265,18 @@ final class RestlosTests: XCTestCase {
     func testLauf18DesignShoppingWarm() throws {
         XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.missingHex.light, Kitchen.missingHex.fillLight), 5.5)
         XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.missingHex.light, 0xFFFFFF), 4.5)
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.missingHex.light, 0xFAF6F0), 4.5)
+        // Lauf 20 Zeitleiste, fachlich angepasst: Grund #EEF1F5 / Karte #172133; „fehlt“ wieder Blau (zur kühlen Palette;
+        // Braun heißt jetzt „bald“ auf der Zeitleiste). Fläche blau statt warm, weiter klar von der neutralen Kapsel getrennt.
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.missingHex.light, 0xEEF1F5), 4.5)
         XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.missingHex.dark, Kitchen.missingHex.fillDark), 5.5)
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.missingHex.dark, 0x241E18), 4.5)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.missingHex.dark, 0x172133), 4.5)
         var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
         UIColor(Kitchen.missingFill).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
             .getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
-        XCTAssertGreaterThan(hue * 360, 25, "Fläche warm")
-        XCTAssertLessThan(hue * 360, 60, "Fläche warm")
+        XCTAssertGreaterThan(hue * 360, 190, "Fläche blau")
+        XCTAssertLessThan(hue * 360, 240, "Fläche blau")
         XCTAssertGreaterThan(saturation, 0.15, "Fläche unterscheidbar von der neutralen Kapsel")
+        XCTAssertGreaterThan(Self.hueDistance(Kitchen.missing, Kitchen.soon, style: .light), 60, "fehlt ≠ bald")
         let now: Date = Date()
         let data = try lauf18Demo(now: now)
         let have: [String] = ShoppingHave.names(data.open + data.cooked, pantry: data.pantry)
@@ -5232,16 +5301,18 @@ final class RestlosTests: XCTestCase {
     /// V12: graue Nebentexte zentral dunkler: über 6,5:1 auf Creme, über 5,5:1 auf Karte, Bildflächen und Grün-Flächen.
     @MainActor
     func testLauf18DesignGreyContrast() throws {
+        // Lauf 20 Zeitleiste, fachlich angepasst: Grundflächen der neuen Palette (Grund, Karte, Bildfeld, neutrale Kapsel,
+        // Rezept-Streifen heute und bald, Grün-Fläche).
         let light: UInt32 = Kitchen.secondaryHex.light
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(light, 0xFAF6F0), 6.5)
-        for ground: UInt32 in [0xFFFFFF, 0xF7ECDD, 0xF3EEE6, 0xFBF0EE, 0xE0ECE5, 0xD4E9DA] {
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(light, 0xEEF1F5), 6.5)
+        for ground: UInt32 in [0xFFFFFF, 0xF1F4F8, 0xE7EBF1, 0xFCE9E4, 0xFCF0DC, 0xE1F1E8] {
             XCTAssertGreaterThanOrEqual(lauf15Ratio(light, ground), 5.5, String(ground, radix: 16))
         }
-        XCTAssertGreaterThan(lauf15Ratio(light, 0xFAF6F0), lauf15Ratio(0x6E645A, 0xFAF6F0))
-        for ground: UInt32 in [0x17130F, 0x241E18, 0x33291F] {
+        XCTAssertGreaterThan(lauf15Ratio(light, 0xEEF1F5), lauf15Ratio(Kitchen.tertiaryHex.light, 0xEEF1F5))
+        for ground: UInt32 in [0x0B1220, 0x172133, 0x202B40, 0x223049] {
             XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.secondaryHex.dark, ground), 4.5, String(ground, radix: 16))
         }
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.sampleNoteHex.light, 0xFAF6F0), lauf15Ratio(light, 0xFAF6F0))
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.sampleNoteHex.light, 0xEEF1F5), lauf15Ratio(light, 0xEEF1F5))
         XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.secondary, Kitchen.background, style: .light), 6.5)
         let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
         XCTAssertTrue(kitchen.contains("static let uiSecondary = uiDynamic(secondaryHex.light, secondaryHex.dark)"))
@@ -5401,7 +5472,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertNotNil(UIImage(systemName: ProgressLayout.streakSymbol))
         XCTAssertNotNil(UIImage(systemName: ProgressLayout.kcalSymbol))
         let progress: String = try appSource("Sources/Views/OtherViews.swift")
-        XCTAssertTrue(progress.contains("systemImage: ProgressLayout.streakSymbol)"))
+        // Lauf 20 Zeitleiste, fachlich angepasst: Die Serie steht als Zeile der Liste unter dem Kalender, weiter mit Kalender.
+        XCTAssertTrue(progress.contains("listRow(symbol: ProgressLayout.streakSymbol,"))
         XCTAssertFalse(progress.contains("systemImage: \"flame\")"))
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
         XCTAssertTrue(detail.contains("Label(idea.kcalText, systemImage: ProgressLayout.kcalSymbol)"))
@@ -5412,7 +5484,9 @@ final class RestlosTests: XCTestCase {
     func testLauf19DesignNoEmptyGlass() throws {
         let progress: String = try appSource("Sources/Views/OtherViews.swift")
         XCTAssertFalse(progress.contains("RescueGlass(fraction:"))
-        XCTAssertTrue(progress.contains("ProgressLine(fraction: fraction, height: 6"))
+        // Lauf 20 Zeitleiste, fachlich angepasst: Ring statt Balken (E-4), gleicher Stand `RescueGoal.fraction`.
+        XCTAssertTrue(progress.contains(".trim(from: 0, to: CGFloat(fraction))"))
+        XCTAssertTrue(progress.contains("let fraction: Double = RescueGoal.fraction(count: count, goal: goal)"))
     }
 
     /// X13: „Schon gekocht (2)“ statt abgeschnittener Namen.
@@ -5495,6 +5569,284 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(code.contains("haveCard(ShoppingHave.items(recipes, pantry: pantry))"))
         XCTAssertTrue(code.contains("LaterCapsule(item: item, fills: true)"))
         XCTAssertFalse(code.contains("FoodPicture(name: name, size: 20)"))
+    }
+
+    // MARK: - Lauf 20 „Zeitleiste“ (Richtung E, blind gewählt; Bau-Hinweise aus `entwurf-wahl3.md`)
+
+    /// Beispiel-Vorrat und -Zutaten auf der Zeitleiste (Bezugsdatum `now`).
+    private func lauf20Demo(now: Date, calendar: Calendar) throws -> (demo: FridgeAnalysis, days: [TimelineDay<PantryItem>]) {
+        let demo = try XCTUnwrap(DemoData.analysis())
+        let pantry: [PantryItem] = DemoData.pantry(demo, now: now, calendar: calendar)
+        return (demo, TimelineDays.pantry(pantry, now: now, calendar: calendar))
+    }
+
+    /// Bau-Hinweis 1: Zeitleiste als `LazyVStack`, ein Abschnitt je Tag, feste linke Spalte (rund 88 pt mit Punkt), Linie
+    /// und Punkt als `overlay`; ab den Accessibility-Größen steht der Tag über der Karte. Beispiel wie im Entwurf: Heute
+    /// (Reis vom Vortag, Spinat), Morgen (Cherrytomaten, Feta), in 2 Tagen (Zucchini), Später (Eier).
+    @MainActor
+    func testLauf20ZeitleisteDaysAndFixedColumn() throws {
+        XCTAssertGreaterThanOrEqual(TimelineLayout.dayColumn, 80)
+        XCTAssertLessThanOrEqual(TimelineLayout.dayColumn, 96)
+        XCTAssertEqual(TimelineLayout.dayColumn + TimelineLayout.dot / 2, 88, accuracy: 4)
+        XCTAssertGreaterThan(TimelineLayout.lane, TimelineLayout.dot + 2 * TimelineLayout.dotBorder)
+        XCTAssertFalse(TimelineLayout.stacksDayAboveCard(.large))
+        XCTAssertFalse(TimelineLayout.stacksDayAboveCard(.xxxLarge))
+        XCTAssertTrue(TimelineLayout.stacksDayAboveCard(.accessibility1))
+        XCTAssertTrue(TimelineLayout.stacksDayAboveCard(.accessibility5))
+        let calendar: Calendar = lauf16Calendar
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let data = try lauf20Demo(now: now, calendar: calendar)
+        XCTAssertEqual(data.days.map(\.id), ["today", "tomorrow", "inTwo", "later"])
+        XCTAssertEqual(data.days.map { $0.items.map(\.name) },
+                       [["Reis vom Vortag", "Spinat"], ["Cherrytomaten", "Feta"], ["Zucchini"], ["Eier"]])
+        XCTAssertEqual(data.days.map(\.kind), [.today, .soon, .soon, .later])
+        // Dieselben Tage für die erkannten Zutaten auf der Ergebnis-Seite.
+        let found = TimelineDays.days(data.demo.ingredients, name: { $0.name }, daysLeft: { $0.useWithinDays }, now: now,
+                                      calendar: calendar)
+        XCTAssertEqual(found.map { $0.items.map(\.name) }, data.days.map { $0.items.map(\.name) })
+        // Grenzen wie `Pantry.urgency`: drüber und heute → Heute, 1–2 Tage → bald, ab 3 → Später.
+        for days in -3...9 {
+            let index: Int = TimelineDays.index(daysLeft: days)
+            switch Pantry.urgency(daysLeft: days) {
+            case .expired, .today: XCTAssertEqual(index, 0, "\(days)")
+            case .soon: XCTAssertTrue(index == 1 || index == 2, "\(days)")
+            case .fine: XCTAssertEqual(index, 3, "\(days)")
+            }
+        }
+        let code: String = try appSource("Sources/Views/Timeline.swift")
+        XCTAssertTrue(code.contains("LazyVStack(alignment: .leading, spacing: 0)"))
+        XCTAssertTrue(code.contains(".overlay(alignment: .topLeading) {"))
+        XCTAssertTrue(code.contains(".frame(width: TimelineLayout.dayColumn, alignment: .topLeading)"))
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(home.contains("PantryTimeline(items: items,"))
+        XCTAssertFalse(home.contains("FridgeView(items: items"))
+        let result: String = try appSource("Sources/Views/FridgeResultView.swift")
+        XCTAssertTrue(result.contains("IngredientTimeline(ingredients: chosenIngredients,"))
+    }
+
+    /// Bau-Hinweis 2: In jeder Tageszeile steht die Schätzung („geschätzt“, „ca. Mi 30.“, „ca. Do 31.“, „ca. 11. Jan.“);
+    /// ein Datum nie ohne „ca.“ – in allen 8 Sprachen mit eigenem Wort.
+    @MainActor
+    func testLauf20ZeitleisteEstimateInEveryRow() throws {
+        let calendar: Calendar = lauf16Calendar
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let data = try lauf20Demo(now: now, calendar: calendar)
+        let marker: String = T("timeline.approx", "").trimmingCharacters(in: .whitespaces)
+        XCTAssertFalse(marker.isEmpty)
+        for day in data.days {
+            let row: String = day.title + " " + day.sub
+            XCTAssertTrue(row.contains(T("timeline.estimated")) || row.contains(marker), row)
+        }
+        XCTAssertEqual(data.days.first?.sub, T("timeline.estimated"))
+        // Mehrere Tage unter „Später“: „ab ca. …“.
+        let eggs = PantryItem(name: "Eier", amount: "", category: "other",
+                              useBy: calendar.date(byAdding: .day, value: 13, to: now) ?? now, estValue: 1)
+        let rice = PantryItem(name: "Reis", amount: "", category: "grains",
+                              useBy: calendar.date(byAdding: .day, value: 20, to: now) ?? now, estValue: 1)
+        let later = TimelineDays.pantry([eggs, rice], now: now, calendar: calendar)
+        XCTAssertEqual(later.count, 1)
+        XCTAssertTrue(later[0].sub.contains(marker), later[0].sub)
+        let words: [String: String] = ["de": "ca.", "en": "approx.", "fr": "env.", "es": "aprox.", "it": "ca.", "pt": "aprox.",
+                                       "nl": "ca.", "pl": "ok."]
+        for language in lauf15Languages {
+            let bundle: Bundle = try lauf15Bundle(language)
+            let word: String = try XCTUnwrap(words[language])
+            for key in ["timeline.approx", "timeline.from"] {
+                let text: String = bundle.localizedString(forKey: key, value: nil, table: nil)
+                XCTAssertTrue(text.contains(word), "\(language) \(key): \(text)")
+                XCTAssertTrue(text.contains("%@"), "\(language) \(key)")
+            }
+            XCTAssertNotEqual(bundle.localizedString(forKey: "timeline.estimated", value: nil, table: nil), "timeline.estimated")
+        }
+        let code: String = try appSource("Sources/Views/Timeline.swift")
+        XCTAssertTrue(code.contains("sub: approx(dayLabel(day(1)))"))
+        XCTAssertTrue(code.contains("title: approx(dayLabel(day(2)))"))
+    }
+
+    /// Bau-Hinweis 3: Ein Rezept hängt nur an einem Tag, von dem es mindestens zwei Sachen verbraucht; „verbraucht …“ aus
+    /// den Daten. Im Beispiel: Reispfanne unter Heute (Reis vom Vortag, Spinat); das Zucchini-Omelett hängt nirgends (unter
+    /// Morgen nutzt es nur die Tomaten, Feta gar nicht, Zucchini liegen erst in 2 Tagen).
+    @MainActor
+    func testLauf20ZeitleisteRecipeOnlyWithTwoOfTheDay() throws {
+        let calendar: Calendar = lauf16Calendar
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let data = try lauf20Demo(now: now, calendar: calendar)
+        let recipes: [(uses: [String], language: String)] = data.demo.recipes.map { (uses: $0.uses, language: "de") }
+        let attached: [TimelineAttachment?] = TimelineRecipes.attach(days: data.days.map { $0.items.map(\.name) }, recipes: recipes)
+        XCTAssertEqual(attached.count, data.days.count)
+        XCTAssertEqual(attached[0], TimelineAttachment(recipe: 0, used: ["Reis vom Vortag", "Spinat"]))
+        XCTAssertNil(attached[1], "kein Rezept verbraucht zwei Sachen von Morgen")
+        XCTAssertNil(attached[2])
+        XCTAssertNil(attached[3])
+        let omelette: Int = try XCTUnwrap(data.demo.recipes.firstIndex { $0.title == "Zucchini-Omelett" })
+        XCTAssertFalse(attached.contains { $0?.recipe == omelette })
+        for attachment in attached.compactMap({ $0 }) {
+            XCTAssertGreaterThanOrEqual(attachment.used.count, TimelineRecipes.minimumUses)
+        }
+        let meta: String = TimelineRecipes.meta(minutes: 15, used: ["Reis vom Vortag", "Spinat"])
+        XCTAssertTrue(meta.contains("Reis vom Vortag"))
+        XCTAssertTrue(meta.contains("Spinat"))
+        XCTAssertFalse(meta.contains("Zucchini"))
+        // Jedes Rezept nur einmal; zwei passende Tage → nur der frühere.
+        let twice = TimelineRecipes.attach(days: [["Zucchini", "Eier"], ["Zucchini", "Eier"]],
+                                           recipes: [(uses: ["Zucchini", "Eier"], language: "de")])
+        XCTAssertEqual(twice[0]?.recipe, 0)
+        XCTAssertNil(twice[1])
+        // Eine Sache allein reicht nicht.
+        XCTAssertNil(TimelineRecipes.attach(days: [["Zucchini"]], recipes: [(uses: ["Zucchini", "Eier"], language: "de")])[0])
+        let code: String = try appSource("Sources/Views/Timeline.swift")
+        XCTAssertTrue(code.contains("TimelineRecipes.meta(minutes: recipe.idea?.minutes ?? 0, used: attachment.used)"))
+        XCTAssertFalse(code.contains("verbraucht beides"))
+    }
+
+    /// Bau-Hinweis 4: kein Ziehen; Tippen öffnet ein Menü mit Heute/Morgen/+2 Tage/Später (dazu verbraucht, bearbeiten,
+    /// weggeworfen), VoiceOver hat dieselben Aktionen. Auch auf der Ergebnis-Seite (Tag vor dem Übernehmen ändern).
+    @MainActor
+    func testLauf20ZeitleisteTapMenuInsteadOfDrag() throws {
+        XCTAssertEqual(TimelineMove.allCases.map(\.offset), [0, 1, 2, 7])
+        let calendar: Calendar = lauf16Calendar
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let ids: [String] = ["today", "tomorrow", "inTwo", "later"]
+        for (index, move) in TimelineMove.allCases.enumerated() {
+            let item = PantryItem(name: "Feta", amount: "", category: "dairy", useBy: now, estValue: 1)
+            item.useBy = move.useBy(now: now, calendar: calendar)
+            XCTAssertEqual(item.daysLeft(now: now, calendar: calendar), move.offset)
+            XCTAssertEqual(TimelineDays.pantry([item], now: now, calendar: calendar).first?.id, ids[index])
+        }
+        for language in lauf15Languages {
+            let bundle: Bundle = try lauf15Bundle(language)
+            let titles: [String] = ["timeline.move.today", "timeline.move.tomorrow", "timeline.move.inTwo", "timeline.move.later"]
+                .map { bundle.localizedString(forKey: $0, value: nil, table: nil) }
+            XCTAssertEqual(Set(titles).count, 4, language)
+            XCTAssertFalse(titles.contains { $0.hasPrefix("timeline.") }, language)
+        }
+        let code: String = try appSource("Sources/Views/Timeline.swift")
+        XCTAssertEqual(code.components(separatedBy: "Menu {").count - 1, 2)
+        for move in ["today", "tomorrow", "inTwo", "later"] {
+            XCTAssertEqual(code.components(separatedBy: "accessibilityAction(named: TimelineMove.\(move).title)").count - 1, 2, move)
+        }
+        XCTAssertTrue(code.contains(".accessibilityAction(named: T(\"pantry.used\")) { onUsed(item) }"))
+        XCTAssertTrue(code.contains(".accessibilityAction(named: T(\"pantry.wasted\")) { onWasted(item) }"))
+        let all: String = try appSource("Sources/Views/Timeline.swift") + appSource("Sources/Views/HomeView.swift")
+            + appSource("Sources/Views/FridgeResultView.swift")
+        for drag in ["onDrag", "draggable(", "DragGesture", "dropDestination"] {
+            XCTAssertFalse(all.contains(drag), drag)
+        }
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(home.contains("item.useBy = target.useBy()"))
+        let result: String = try appSource("Sources/Views/FridgeResultView.swift")
+        XCTAssertTrue(result.contains("dayOverride[item.name] = target.offset"))
+        XCTAssertTrue(result.contains("analysis.ingredients.map(withOverride)"))
+    }
+
+    /// Bau-Hinweis 5: eigenes „Gerettet“-Zeichen (unter iOS vorhanden; kein Kalender-Haken, keine Recycling-Pfeile allein,
+    /// kein Rettungsring, kein „vegan“-Blatt); Monatskalender als `LazyVGrid` mit 7 Spalten, Kreise mindestens 44 pt, die
+    /// Zahl im Kreis; keine Wochenleiste oben auf dem Start.
+    @MainActor
+    func testLauf20ZeitleisteSavedSymbolAndMonthCalendar() throws {
+        XCTAssertNotNil(UIImage(systemName: KitchenSymbols.saved))
+        XCTAssertNotNil(UIImage(systemName: KitchenSymbols.savedFill))
+        XCTAssertFalse(KitchenSymbols.avoided.contains(KitchenSymbols.saved))
+        XCTAssertTrue(KitchenSymbols.avoided.contains("calendar.badge.checkmark"))
+        XCTAssertEqual(KitchenTabs.symbols[3], KitchenSymbols.saved)
+        XCTAssertGreaterThanOrEqual(ProgressLayout.calendarCircle, 44)
+        XCTAssertEqual(ProgressLayout.calendarColumns.count, 7)
+        XCTAssertLessThanOrEqual(ProgressLayout.calendarMinWidth, 375 - 2 * Kitchen.edge, "passt aufs kleinste iPhone")
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        calendar.firstWeekday = 2
+        var parts = DateComponents()
+        parts.year = 2026
+        parts.month = 12
+        parts.day = 29
+        parts.hour = 12
+        let now: Date = try XCTUnwrap(calendar.date(from: parts))
+        // Dezember 2026 beginnt an einem Dienstag: ein leeres Feld unter „Mo“ (wie im Entwurf E-4).
+        XCTAssertEqual(RescueGoal.monthLeadingBlanks(now: now, calendar: calendar), 1)
+        func used(_ day: Int) -> PantryItem {
+            var when = parts
+            when.day = day
+            let date: Date = calendar.date(from: when) ?? now
+            let item = PantryItem(name: "Reis", amount: "", category: "grains", useBy: date, estValue: 1)
+            item.usedAt = date
+            return item
+        }
+        let items: [PantryItem] = [used(3), used(3), used(28), used(29)]
+        let counts: [Int] = RescueGoal.monthCounts(items, now: now, calendar: calendar)
+        XCTAssertEqual(counts.count, 31)
+        XCTAssertEqual(counts[2], 2)
+        XCTAssertEqual(counts[27], 1)
+        XCTAssertEqual(counts[28], 1)
+        XCTAssertEqual(counts.reduce(0, +), RescueGoal.monthItems(items, now: now, calendar: calendar).count)
+        let progress: String = try appSource("Sources/Views/OtherViews.swift")
+        XCTAssertTrue(progress.contains("LazyVGrid(columns: ProgressLayout.calendarColumns"))
+        XCTAssertTrue(progress.contains("Text(String(count))"))
+        XCTAssertTrue(progress.contains(".accessibilityLabel(count > 0 ? T(\"progress.calendar.cell\", day, count) : String(day))"))
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertFalse(home.contains("weekdayLetters"), "keine Wochenleiste oben (wiederholt die Zeitleiste)")
+        XCTAssertTrue(home.contains("Image(systemName: HomeHeadline.cameraSymbol)"))
+        XCTAssertGreaterThanOrEqual(HomeHeadline.cameraSize, 44)
+    }
+
+    /// E-3: Schritte als Minuten-Leiste. Start jedes Schritts aus den Zeiten davor; die Minute steht nur, wenn sie sich
+    /// ändert; ohne Zeitangaben Nummern statt erfundener Minuten. Zutaten als Kacheln zu zweit, groß eine je Reihe.
+    @MainActor
+    func testLauf20ZeitleisteRecipeMinutesAndTiles() throws {
+        let demo = try XCTUnwrap(DemoData.analysis())
+        let pan: RecipeIdea = try XCTUnwrap(demo.recipes.first { $0.title == "Reispfanne mit Spinat" })
+        XCTAssertEqual(RecipeMinutes.starts(pan.steps), [0, 4, 6, 6, 6])
+        XCTAssertEqual(RecipeMinutes.labels(pan.steps),
+                       [T("recipe.minutes", 0), T("recipe.minutes", 4), T("recipe.minutes", 6), nil, nil])
+        XCTAssertEqual(RecipeMinutes.labels(["Schneiden.", "Mischen."]), ["1", "2"])
+        XCTAssertEqual(RecipeTiles.columnCount(.large), 2)
+        XCTAssertEqual(RecipeTiles.columnCount(.accessibility2), 1)
+        XCTAssertGreaterThanOrEqual(RecipeTiles.pictureSize, 120)
+        for language in lauf15Languages {
+            XCTAssertNotEqual(try lauf15Bundle(language).localizedString(forKey: "recipe.flow", value: nil, table: nil), "recipe.flow")
+        }
+        let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
+        XCTAssertTrue(detail.contains("LazyVGrid(columns: RecipeTiles.columns(dynamicTypeSize)"))
+        XCTAssertTrue(detail.contains("let labels: [String?] = RecipeMinutes.labels(idea.steps)"))
+    }
+
+    /// Kontraste der Richtung E, im Test berechnet (WCAG, hell und dunkel): jeder Text mindestens 4,5:1 auf jeder Fläche,
+    /// auf der er steht; Hauptknopf mindestens 7:1. Dazu die Werte aus E.md als Zahlen.
+    @MainActor
+    func testLauf20ZeitleisteContrast() throws {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let grounds: [Color] = [Kitchen.background, Kitchen.surface, Kitchen.pictureGround, Kitchen.neutralFill,
+                                    Kitchen.todayGround, Kitchen.soonGround]
+            for (index, ground) in grounds.enumerated() {
+                for text in [Kitchen.ink, Kitchen.secondary, Kitchen.tertiary] {
+                    XCTAssertGreaterThanOrEqual(Theme.contrast(text, ground, style: style), 4.5, "\(style.rawValue) Fläche \(index)")
+                }
+            }
+            let pairs: [(Color, Color, String)] = [
+                (Kitchen.today, Kitchen.background, "heute Grund"), (Kitchen.today, Kitchen.surface, "heute Karte"),
+                (Kitchen.today, Kitchen.todayGround, "heute Streifen"),
+                (Kitchen.soon, Kitchen.background, "bald Grund"), (Kitchen.soon, Kitchen.surface, "bald Karte"),
+                (Kitchen.soon, Kitchen.soonGround, "bald Streifen"),
+                (Kitchen.later, Kitchen.background, "später Grund"), (Kitchen.later, Kitchen.surface, "später Karte"),
+                (Kitchen.saved, Kitchen.surface, "gerettet Karte"), (Kitchen.saved, Kitchen.background, "gerettet Grund"),
+                (Kitchen.onSaved, Kitchen.saved, "Zahl im Kalenderkreis"), (Kitchen.savedText, Kitchen.savedFill, "gerettet Fläche"),
+                (Kitchen.missing, Kitchen.missingFill, "fehlt Fläche"), (Kitchen.missing, Kitchen.surface, "fehlt Karte"),
+                (Kitchen.sampleNote, Kitchen.background, "Beispieldaten")
+            ]
+            for pair in pairs {
+                XCTAssertGreaterThanOrEqual(Theme.contrast(pair.0, pair.1, style: style), 4.5, "\(style.rawValue) \(pair.2)")
+            }
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.buttonText, Kitchen.buttonFill, style: style), 7)
+        }
+        // Werte aus E.md, gerechnet: Bald-Braun auf Grund 4,9:1, Text 3 auf Grund 5,4:1, Heute-Rot auf Grund 5,2:1, Weiß auf
+        // Grün 5,7:1 (Toleranz 0,1).
+        XCTAssertEqual(lauf15Ratio(Kitchen.soonHex.light, 0xEEF1F5), 4.9, accuracy: 0.1)
+        XCTAssertEqual(lauf15Ratio(Kitchen.tertiaryHex.light, 0xEEF1F5), 5.4, accuracy: 0.1)
+        XCTAssertEqual(lauf15Ratio(Kitchen.todayHex, 0xEEF1F5), 5.2, accuracy: 0.1)
+        XCTAssertEqual(lauf15Ratio(0xFFFFFF, Kitchen.savedHex.light), 5.7, accuracy: 0.1)
+        for hex: UInt32 in [Kitchen.soonHex.dark, Kitchen.tertiaryHex.dark, Kitchen.darkTodayHex, Kitchen.savedHex.dark] {
+            XCTAssertGreaterThanOrEqual(lauf15Ratio(hex, 0x172133), 4.5, String(hex, radix: 16))
+            XCTAssertGreaterThanOrEqual(lauf15Ratio(hex, 0x0B1220), 4.5, String(hex, radix: 16))
+        }
     }
 }
 

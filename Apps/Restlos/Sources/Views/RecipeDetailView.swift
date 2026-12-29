@@ -10,6 +10,7 @@ struct RecipeDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Bindable var saved: SavedRecipe
     @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
     private var pantry: [PantryItem]
@@ -24,44 +25,30 @@ struct RecipeDetailView: View {
     /// Timer ohne Mitteilungs-Erlaubnis: Hinweis statt stiller Erwartung.
     @State private var timerNote: String?
 
-    /// Lauf 18 (V2): 244 statt 300 pt, nachgemessen im Bild „4-rezept“ (Lauf 17, ≈ 1 px je pt): Dock-Linie y = 781,
-    /// Schritt-Karte ab ≈ 719, Schritt 1 (zwei Zeilen) endete bei ≈ 817 und stand halb hinter dem Knopf. Mit 56 pt
-    /// weniger Bild beginnt die Karte bei ≈ 663: „5 Schritte“ und Schritt 1 enden bei ≈ 761 (20 pt über der Linie),
-    /// Schritt 2 beginnt bei ≈ 786 ganz unter dem Dock. Getestet (`testLauf18DesignRecipeStepsEndWhole`).
-    static let heroHeight: CGFloat = RecipeFold.heroHeight
-    /// Lauf 18 (V2): Gericht 220 statt 236 pt breit, damit es im flacheren Bild ganz über dem Blatt steht.
-    static let heroArtWidth: CGFloat = 220
-    static let sheetRadius: CGFloat = 28
+    /// Lauf 20 „Zeitleiste“ (E-3): statt des großen Bildes mit Blatt (Lauf 18: 244 pt) oben links das Gericht als weiße
+    /// Kachel 128 pt, rechts Titel, Zeit, Portionen und kcal. Darunter „Zutaten · Alles da“ als 2er-Kacheln mit dem Tag
+    /// („heute · 1 Schale“), dann der Ablauf als Minuten-Leiste, unten die feste Knopfleiste „Jetzt kochen“.
+    static let pictureSize: CGFloat = RecipeTiles.pictureSize
 
     var body: some View {
         ZStack {
             if let idea = saved.idea {
                 ScrollView {
-                    VStack(spacing: 0) {
-                        hero(idea)
-                        VStack(alignment: .leading, spacing: 16) {
-                            header(idea)
-                            if cooking || saved.cookedAt != nil {
-                                RoadmapView(steps: roadmap(idea))
-                            } else {
-                                ingredients(idea)
-                                stepsPreview(idea)
-                            }
+                    VStack(alignment: .leading, spacing: 20) {
+                        header(idea)
+                        if cooking || saved.cookedAt != nil {
+                            RoadmapView(steps: roadmap(idea))
+                        } else {
+                            ingredients(idea)
+                            stepsPreview(idea)
                         }
-                        .padding(.horizontal, Kitchen.edge)
-                        .padding(.top, 24)
-                        // Lauf 7 (E7), Lauf 8 (G8): Inhalt endet mindestens Knopfhöhe + 24 über „Jetzt kochen“. Lauf 12 (M5):
-                        // Knopf und Verlauf rücken das Scroll-Ende schon per `safeAreaInset` (unten am ScrollView) hoch;
-                        // `buttonClearance` kam doppelt dazu. Jetzt nur die Luft: Kante (40) + `endPadding` über dem Knopf.
-                        .padding(.bottom, Kitchen.endPadding)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Kitchen.background,
-                                    in: UnevenRoundedRectangle(topLeadingRadius: Self.sheetRadius, topTrailingRadius: Self.sheetRadius,
-                                                               style: .continuous))
-                        .padding(.top, -Self.sheetRadius)
                     }
+                    .padding(.horizontal, Kitchen.edge)
+                    .padding(.top, 8)
+                    // Lauf 12 (M5): Knopf rückt das Scroll-Ende per `safeAreaInset` hoch; hier nur die Luft.
+                    .padding(.bottom, Kitchen.endPadding)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .ignoresSafeArea(.container, edges: .top)
                 .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(idea) }
             }
             if celebrate { ConfettiView() }
@@ -79,7 +66,8 @@ struct RecipeDetailView: View {
         }
         .navigationTitle(saved.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        // Lauf 20: Leiste im Grundton (kein Bild mehr darunter).
+        .toolbarBackground(Kitchen.background, for: .navigationBar)
         // Lauf 7 (E7): Auf der Unterseite keine Menüleiste unter „Jetzt kochen“ (vorher drei Ebenen übereinander).
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
@@ -89,40 +77,32 @@ struct RecipeDetailView: View {
         .tint(Kitchen.ink)
     }
 
-    /// Warmer Verlauf (hell Pfirsich, dunkel Braun) mit dem gezeichneten Gericht 236 pt.
-    private func hero(_ idea: RecipeIdea) -> some View {
-        ZStack {
-            RadialGradient(colors: [Kitchen.dynamic(0xFBE3C2, 0x4A3826), Kitchen.dynamic(0xF3D3A8, 0x3A2C1E),
-                                    Kitchen.dynamic(0xECC694, 0x2E2318)],
-                           center: UnitPoint(x: 0.5, y: 0.58), startRadius: 0, endRadius: 280)
-            Image(DishArt.match(idea.title).assetName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: Self.heroArtWidth)
-                .padding(.top, 50)
-                .accessibilityHidden(true)
-        }
-        .frame(height: Self.heroHeight)
-        .frame(maxWidth: .infinity)
-        .clipped()
+    /// Lauf 20 (E-3): Gericht als weiße Kachel (128 pt, Radius 22) neben Titel (gerundet fett), Zeit, Portionen, kcal.
+    /// Bei großer Schrift steht der Text unter dem Bild.
+    private func dishTile(_ idea: RecipeIdea) -> some View {
+        Image(DishArt.match(idea.title).assetName)
+            .resizable()
+            .scaledToFit()
+            .padding(RecipeTiles.pictureSize * 0.08)
+            .frame(width: RecipeTiles.pictureSize, height: RecipeTiles.pictureSize)
+            .kitchenCard(radius: 22)
+            .accessibilityHidden(true)
     }
 
     private func header(_ idea: RecipeIdea) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(idea.title)
-                .font(Kitchen.serifTitle)
-                .foregroundStyle(Kitchen.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            HStack(spacing: 16) {
-                Label(T("recipe.minutes", idea.minutes), systemImage: "clock")
-                Label(T("recipe.servings", idea.servings), systemImage: "person.2")
-                Label(idea.kcalText, systemImage: ProgressLayout.kcalSymbol)
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 14) {
+                    dishTile(idea)
+                    titleBlock(idea)
+                }
+            } else {
+                HStack(alignment: .center, spacing: 16) {
+                    dishTile(idea)
+                    titleBlock(idea)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
-            .font(.footnote)
-            .foregroundStyle(Kitchen.secondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
             if saved.cookedAt != nil {
                 KitchenPill(text: T("recipe.cooked"), systemImage: "checkmark", kind: .neutral)
             }
@@ -173,6 +153,28 @@ struct RecipeDetailView: View {
         }
     }
 
+    /// Titel 22 fett gerundet, darunter Zeit, Portionen und kcal untereinander (Text 2).
+    private func titleBlock(_ idea: RecipeIdea) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(idea.title)
+                .font(Kitchen.titleMedium)
+                .foregroundStyle(Kitchen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 12) {
+                    Label(T("recipe.minutes", idea.minutes), systemImage: "clock")
+                    Label(T("recipe.servings", idea.servings), systemImage: "person.2")
+                }
+                Label(idea.kcalText, systemImage: ProgressLayout.kcalSymbol)
+            }
+            .font(.subheadline)
+            .foregroundStyle(Kitchen.secondary)
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
+        }
+    }
+
     /// Hinweise aus `RecipeSafety.warnings` mit den aktuellen Antworten aus dem Fragebogen, in der Sprache des Rezepts
     /// (Lauf 5, L9: nicht der heutigen iPhone-Sprache).
     private func warnings(_ idea: RecipeIdea) -> [String] {
@@ -204,31 +206,28 @@ struct RecipeDetailView: View {
         let have: Int = needs.have
         let total: Int = needs.total
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("recipe.ingredients"))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Kitchen.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                // Lauf 15 (P15): eine Angabe, wie auf der Karte: „Alles da“ statt „4 von 4 Zutaten da“ (`RecipeHave`).
-                // Lauf 16 (F7): ohne Zutaten kein „Alles da“ über einer leeren Liste.
-                if total > 0 {
-                    Text(RecipeHave.text(have: have, total: total)).font(.footnote).foregroundStyle(Kitchen.secondary)
-                }
-            }
-            .padding(.bottom, 4)
+            // Lauf 20 „Zeitleiste“ (E-3): Kopf als kleine Versalien-Zeile „ZUTATEN · ALLES DA“.
+            // Lauf 15 (P15): eine Angabe, wie auf der Karte: „Alles da“ statt „4 von 4 Zutaten da“ (`RecipeHave`).
+            // Lauf 16 (F7): ohne Zutaten kein „Alles da“ über einer leeren Liste.
+            Text(RecipeTiles.header(total > 0 ? RecipeHave.text(have: have, total: total) : nil))
+                .font(.footnote.weight(.semibold))
+                .tracking(0.8)
+                .foregroundStyle(Kitchen.secondary)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 10)
             // Lauf 19 (X6): gerettete Zutaten zuerst, in derselben Reihenfolge wie auf den Karten (`RescueOrder`).
+            // Lauf 20: als Kacheln zu zweit (`LazyVGrid`), bei großer Schrift eine je Reihe.
             let uses: [String] = RescueOrder.uses(idea.uses, urgent: Pantry.urgentNames(pantry), language: saved.recipeLanguage)
-            ForEach(Array(uses.enumerated()), id: \.offset) { index, use in
-                if index > 0 { separator }
-                useRow(use)
-            }
-            ForEach(Array(idea.missing.enumerated()), id: \.offset) { index, name in
-                if index + idea.uses.count > 0 { separator }
-                if toBuy.contains(name) {
-                    missingRow(name, recipe: idea.title)
-                } else {
-                    stapleRow(name)
+            LazyVGrid(columns: RecipeTiles.columns(dynamicTypeSize), alignment: .leading, spacing: RecipeTiles.spacing) {
+                ForEach(Array(uses.enumerated()), id: \.offset) { _, use in
+                    useRow(use)
+                }
+                ForEach(Array(idea.missing.enumerated()), id: \.offset) { _, name in
+                    if toBuy.contains(name) {
+                        missingRow(name, recipe: idea.title)
+                    } else {
+                        stapleRow(name)
+                    }
                 }
             }
             if toBuy.count > 1 && !toBuy.allSatisfy({ isOnList($0) }) {
@@ -244,104 +243,132 @@ struct RecipeDetailView: View {
         }
     }
 
-    private var separator: some View {
-        Rectangle().fill(Kitchen.line).frame(height: 1)
-    }
-
     private func picture(_ name: String, ground: Color) -> some View {
         FoodPicture(name: name, category: Pantry.guessCategory(name, language: saved.recipeLanguage), size: 30)
-            .frame(width: 38, height: 38)
-            .background(ground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(width: RecipeTiles.tilePicture, height: RecipeTiles.tilePicture)
+            .background(ground, in: RoundedRectangle(cornerRadius: Kitchen.pictureRadius, style: .continuous))
     }
 
-    /// Zutat, die da ist: rot „heute verbrauchen“ nur bei Fälligem von heute, sonst grau „noch 2 Tage“; Menge rechts.
-    /// Lauf 16 (F1): Abgelaufenes rot „drüber“ wie im Kühlschrank, nie „heute verbrauchen“ (`RecipeUseNote`).
+    /// Lauf 20: eine Kachel (weiße Karte, Bildfeld 38, Name 16 halbfett bis zwei Zeilen, Zeile darunter).
+    private func tile<Sub: View>(_ name: String, nameColor: Color, ground: Color, @ViewBuilder sub: () -> Sub) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            picture(name, ground: ground)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(nameColor)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                sub()
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, minHeight: RecipeTiles.minHeight, alignment: .leading)
+        .kitchenCard()
+    }
+
+    /// Zutat, die da ist: „heute · 1 Schale“, „morgen · ½ Packung“, „später · 4“; der Tag in seiner Farbe der Zeitleiste.
+    /// Lauf 16 (F1): Abgelaufenes rot „drüber“ wie im Kühlschrank, nie „heute verbrauchen“ (`RecipeTiles.day`).
     private func useRow(_ use: String) -> some View {
         let item: PantryItem? = pantryItem(for: use)
         let days: Int? = item.map { $0.daysLeft() }
-        let kind: RecipeUseNote.Kind = RecipeUseNote.kind(daysLeft: days)
-        return HStack(spacing: 12) {
-            picture(use, ground: Kitchen.pictureGround)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(use).font(.callout.weight(.semibold)).foregroundStyle(Kitchen.ink)
-                if let note = RecipeUseNote.text(daysLeft: days) {
-                    if RecipeUseNote.isCalm(kind) {
-                        Text(note).font(.footnote).foregroundStyle(Kitchen.secondary)
-                    } else {
-                        Text(note).font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.today)
+        let day: (text: String, kind: TimelineKind)? = RecipeTiles.day(daysLeft: days)
+        let amount: String = item?.amount ?? ""
+        return tile(use, nameColor: Kitchen.ink, ground: Kitchen.pictureGround) {
+            if day != nil || !amount.isEmpty {
+                HStack(spacing: 0) {
+                    if let day {
+                        Text(day.text)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(day.kind.color)
+                    }
+                    if !amount.isEmpty {
+                        Text((day == nil ? "" : " · ") + amount)
+                            .font(.footnote)
+                            .foregroundStyle(Kitchen.secondary)
                     }
                 }
-            }
-            Spacer(minLength: 8)
-            if let amount = item?.amount, !amount.isEmpty {
-                Text(amount).font(.subheadline).foregroundStyle(Kitchen.secondary).lineLimit(1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
         }
-        .frame(minHeight: 50)
         .accessibilityElement(children: .combine)
     }
 
-    /// Zutat, die fehlt: blau, „fehlt noch“ (13 pt), Knopf „+ Einkaufsliste“ als blaue 12-%-Fläche, 32 pt hoch.
+    /// Zutat, die fehlt: Name und „fehlt noch“ in Blau, Kachel antippen setzt sie auf die Einkaufsliste.
     private func missingRow(_ name: String, recipe: String) -> some View {
-        HStack(spacing: 12) {
-            picture(name, ground: Kitchen.missingFill)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name).font(.callout.weight(.semibold)).foregroundStyle(Kitchen.missing)
-                Text(T("recipe.missingNow")).font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.missing)
-            }
-            Spacer(minLength: 8)
-            if isOnList(name) {
-                Label(T("recipe.onListShort"), systemImage: "checkmark")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Kitchen.secondary)
-                    .lineLimit(1)
-            } else {
-                Button { addMissing([name], recipe: recipe) } label: {
+        Button {
+            if !isOnList(name) { addMissing([name], recipe: recipe) }
+        } label: {
+            tile(name, nameColor: Kitchen.missing, ground: Kitchen.missingFill) {
+                if isOnList(name) {
+                    Label(T("recipe.onListShort"), systemImage: "checkmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Kitchen.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                } else {
                     Label(T("recipe.toList"), systemImage: "plus")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(Kitchen.missing)
                         .lineLimit(1)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 32)
-                        .background(Kitchen.missingFill, in: Capsule())
+                        .minimumScaleFactor(0.8)
                 }
-                .buttonStyle(.plain)
             }
         }
-        .frame(minHeight: 50)
+        .buttonStyle(.plain)
+        .disabled(isOnList(name))
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("recipe.missingNow"))
     }
 
     /// Grundvorrat („Das habe ich immer da“): kommt nicht auf die Liste.
     private func stapleRow(_ name: String) -> some View {
-        HStack(spacing: 12) {
-            picture(name, ground: Kitchen.pictureGround)
-            Text(T("recipe.staple", name)).font(.callout).foregroundStyle(Kitchen.secondary)
-            Spacer(minLength: 0)
+        tile(T("recipe.staple", name), nameColor: Kitchen.secondary, ground: Kitchen.pictureGround) {
+            EmptyView()
         }
-        .frame(minHeight: 50)
     }
 
+    /// Lauf 20 „Zeitleiste“ (E-3): „ABLAUF“ als Minuten-Leiste: links die Minute (15 fett, nur wenn sie sich ändert),
+    /// Punkt auf einer Linie, rechts der Schritt. Ohne Zeitangaben in den Schritten stehen Nummern da (`RecipeMinutes`).
     private func stepsPreview(_ idea: RecipeIdea) -> some View {
-        // Lauf 8 (G8): Schritte als Liste mit großen Nummern (New York) und feinen Trennlinien.
-        KitchenBox {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("recipe.steps", idea.steps.count)).font(.headline).foregroundStyle(Kitchen.ink)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(Array(idea.steps.enumerated()), id: \.offset) { index, step in
-                    if index > 0 { Rectangle().fill(Kitchen.line).frame(height: 1) }
-                    HStack(alignment: .firstTextBaseline, spacing: 14) {
-                        Text("\(index + 1)")
-                            .font(.system(.title2, design: .serif, weight: .bold))
-                            .monospacedDigit()
-                            .foregroundStyle(Kitchen.ink)
-                            .frame(width: RecipeSteps.numberWidth, alignment: .leading)
-                        Text(step)
-                            .font(.body)
-                            .foregroundStyle(Kitchen.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
+        let labels: [String?] = RecipeMinutes.labels(idea.steps)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("recipe.flow").uppercased())
+                .font(.footnote.weight(.semibold))
+                .tracking(0.8)
+                .foregroundStyle(Kitchen.secondary)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityLabel(T("recipe.steps", idea.steps.count))
+                .padding(.bottom, 12)
+            ForEach(Array(idea.steps.enumerated()), id: \.offset) { index, step in
+                let minute: String = index < labels.count ? (labels[index] ?? "") : ""
+                let spoken: String = [T("recipe.stepTitle", index + 1), minute, step].filter { !$0.isEmpty }.joined(separator: ", ")
+                HStack(alignment: .top, spacing: 0) {
+                    Text(minute)
+                        .font(.subheadline.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(Kitchen.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(width: RecipeMinutes.column, alignment: .leading)
+                    Color.clear.frame(width: RecipeMinutes.lane, height: 1)
+                    Text(step)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(Kitchen.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .padding(.bottom, index == idea.steps.count - 1 ? 0 : 18)
+                .overlay(alignment: .topLeading) {
+                    StepLane(isFirst: index == 0, isLast: index == idea.steps.count - 1)
+                        .frame(width: RecipeMinutes.lane)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .padding(.leading, RecipeMinutes.column)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken)
             }
         }
     }
@@ -580,6 +607,101 @@ enum RecipeSteps {
     }
 }
 
+/// Lauf 20 „Zeitleiste“ (E-3): Maße und Texte der Zutaten-Kacheln auf der Rezeptseite (getestet).
+enum RecipeTiles {
+    /// Gericht oben links (weiße Kachel).
+    static let pictureSize: CGFloat = 128
+    /// Bildfeld in einer Zutaten-Kachel.
+    static let tilePicture: CGFloat = 38
+    static let minHeight: CGFloat = 60
+    static let spacing: CGFloat = 10
+
+    /// Zwei Kacheln je Reihe, ab den Accessibility-Größen eine.
+    static func columnCount(_ size: DynamicTypeSize) -> Int { size.isAccessibilitySize ? 1 : 2 }
+
+    static func columns(_ size: DynamicTypeSize) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: spacing, alignment: .top), count: columnCount(size))
+    }
+
+    /// „ZUTATEN · ALLES DA“ (ohne Zusatz nur „ZUTATEN“).
+    static func header(_ have: String?) -> String {
+        let base: String = T("recipe.ingredients")
+        guard let have, !have.isEmpty else { return base.uppercased() }
+        return (base + " · " + have).uppercased()
+    }
+
+    /// Tag einer Zutat aus dem Vorrat in der Sprache der Zeitleiste: drüber, heute, morgen, in 2 Tagen, später.
+    /// Ohne passenden Vorrat `nil`. Dieselben Grenzen wie `TimelineDays.index` und `Pantry.urgency`.
+    static func day(daysLeft: Int?) -> (text: String, kind: TimelineKind)? {
+        guard let daysLeft else { return nil }
+        if daysLeft < 0 { return (text: T("days.over"), kind: .today) }
+        switch TimelineDays.index(daysLeft: daysLeft) {
+        case 0: return (text: T("days.today"), kind: .today)
+        case 1: return (text: T("timeline.word.tomorrow"), kind: .soon)
+        case 2: return (text: T("timeline.inDays", 2), kind: .soon)
+        default: return (text: T("timeline.word.later"), kind: .later)
+        }
+    }
+}
+
+/// Lauf 20 „Zeitleiste“ (E-3): Minuten-Leiste der Schritte. Start jedes Schritts = Summe der Zeiten davor (aus dem
+/// Schritt-Text, `Pantry.timerMinutes`). Die Minute steht nur, wenn sie sich ändert („0 Min.“, „4 Min.“, „6 Min.“, –, –).
+/// Nennt kein Schritt eine Zeit, stehen Nummern da („1“, „2“, …), damit nichts erfunden wirkt. Getestet.
+enum RecipeMinutes {
+    static let column: CGFloat = 64
+    static let lane: CGFloat = 24
+    static let dot: CGFloat = 9
+
+    static func starts(_ steps: [String]) -> [Int] {
+        var out: [Int] = []
+        var running: Int = 0
+        for step in steps {
+            out.append(running)
+            running += Pantry.timerMinutes(in: step) ?? 0
+        }
+        return out
+    }
+
+    static func labels(_ steps: [String]) -> [String?] {
+        let begin: [Int] = starts(steps)
+        guard steps.contains(where: { Pantry.timerMinutes(in: $0) != nil }) else {
+            return steps.indices.map { String($0 + 1) }
+        }
+        var out: [String?] = []
+        for index in begin.indices {
+            if index > 0 && begin[index] == begin[index - 1] {
+                out.append(nil)
+            } else {
+                out.append(T("recipe.minutes", begin[index]))
+            }
+        }
+        return out
+    }
+}
+
+/// Linie und Punkt der Minuten-Leiste (Punkt 9 pt in Tinte, Linie in der Farbe der Zeitleiste).
+struct StepLane: View {
+    let isFirst: Bool
+    let isLast: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(isFirst ? Color.clear : Kitchen.timeline)
+                .frame(width: TimelineLayout.lineWidth, height: 6)
+            Circle()
+                .fill(Kitchen.ink)
+                .frame(width: RecipeMinutes.dot, height: RecipeMinutes.dot)
+            Rectangle()
+                .fill(isLast ? Color.clear : Kitchen.timeline)
+                .frame(width: TimelineLayout.lineWidth)
+                .frame(maxHeight: .infinity)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Lauf 7 (Rest): Farbe des Kurzzeitweckers. Auch „fertig“ in Espresso: Rot bleibt „heute verbrauchen“ (getestet).
 enum TimerLook {
     static func tint(secondsLeft: Int) -> Color {
@@ -790,7 +912,7 @@ struct SavedRecipesView: View {
                     .frame(width: 52, height: 52)
                     .background(Kitchen.neutralFill, in: Circle())
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(T("saved.new.title")).font(Kitchen.serifCard).foregroundStyle(Kitchen.ink)
+                    Text(T("saved.new.title")).font(Kitchen.titleCard).foregroundStyle(Kitchen.ink)
                     Text(T("saved.new.sub")).font(.footnote).foregroundStyle(Kitchen.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

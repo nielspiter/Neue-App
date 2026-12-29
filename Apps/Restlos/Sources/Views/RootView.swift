@@ -147,6 +147,7 @@ enum DemoData {
 /// die graue Auswahl-Kapsel gehören zur Leiste von iOS.
 /// Lauf 17 (S8): Reiter „Gerettet“ mit dem eigenen Symbol `KitchenSymbols.saved` (Rettungsring) statt des Blatts, das im
 /// Fragebogen „vegan“ heißt.
+/// Lauf 20 „Zeitleiste“: dasselbe eigene Zeichen, jetzt `leaf.arrow.triangle.circlepath` (Bau-Hinweis 5).
 enum KitchenTabs {
     static let symbols: [String] = ["refrigerator", "book", "cart", KitchenSymbols.saved]
     static let variant: SymbolVariants = .none
@@ -168,7 +169,9 @@ struct RootView: View {
         // Die Leiste `TabShell` des Kerns hat immer einen weißen bzw. schwarzen Grund; die Kamera ist der Knopf
         // „Daraus etwas kochen“ auf dem Start, die Leiste bleibt flach mit vier beschrifteten Plätzen.
         TabView(selection: $tab) {
-            HomeView(onScan: { showScan = true }, onOpenProfile: { showProfile = true }, onOpenProgress: { tab = "progress" })
+            // Lauf 20 „Zeitleiste“: Start ohne Profil-Knopf und ohne „gerettet“-Kapsel (Kamera oben rechts); das Profil
+            // steht oben rechts auf „Gerettet“ wie im Entwurf E-4.
+            HomeView(onScan: { showScan = true })
                 .tabItem { tabLabel(T("tab.fridge"), KitchenTabs.symbols[0]) }
                 .tag("home")
             SavedRecipesView(onScan: { showScan = true })
@@ -177,7 +180,7 @@ struct RootView: View {
             ShoppingScreen()
                 .tabItem { tabLabel(T("tab.shopping"), KitchenTabs.symbols[2]) }
                 .tag("shopping")
-            ProgressScreen(onScan: { showScan = true })
+            ProgressScreen(onScan: { showScan = true }, onOpenProfile: { showProfile = true })
                 .tabItem { tabLabel(T("tab.progress"), KitchenTabs.symbols[3]) }
                 .tag("progress")
         }

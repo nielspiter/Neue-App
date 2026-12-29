@@ -37,6 +37,9 @@ enum HomeHeadline {
     /// Lauf 15 (P8): Symbol der Kapsel „4 gerettet“ oben rechts, dasselbe wie im Reiter „Gerettet“.
     /// Lauf 17 (S8): der Rettungsring (`KitchenSymbols.saved`) statt des Blatts („vegan“ im Fragebogen).
     static let savedSymbol: String = KitchenSymbols.saved
+    /// Lauf 20 „Zeitleiste“: runder Kamera-Knopf oben rechts auf dem Start (46 pt, E.md), statt Knopf unten.
+    static let cameraSymbol: String = "camera"
+    static let cameraSize: CGFloat = 46
     /// Höchstens so viele Namen in der kurzen Überschrift.
     static let nameLimit: Int = 2
 
@@ -365,9 +368,11 @@ enum HomeInfo {
     }
 }
 
-/// Start und Vorrat in einem, Lauf 5 „Küchentisch“: Datum als Oberzeile, rechts der grüne Hinweis „23 gerettet“ mit
-/// Glas und das Profil (D28: in der Titelzeile statt schwebend), Titel in New York („Heute: Spinat und Reis“), darunter
-/// der Kühlschrank in drei Fächern und der Knopf „Daraus etwas kochen“ schwebend über der Menüleiste.
+/// Start und Vorrat in einem. Lauf 20 „Zeitleiste“ (Richtung E): Datum als Oberzeile, Titel „Was wann weg muss“ (ohne
+/// Zahl), rechts der runde Kamera-Knopf 46 pt; darunter der Vorrat als Zeitleiste (`PantryTimeline`): je Tag eine Karte,
+/// das passende Rezept als Streifen am Tag. Kein schwebender Knopf über dem Inhalt, kein „gerettet“-Zähler, keine
+/// „Gemerkt“-Zeile (das Rezept hängt am Tag). Das Profil steht oben rechts auf „Gerettet“. Der leere Start bleibt wie in
+/// Lauf 19 (Vorschau, Schnell eintragen, Foto-Knopf unten), nur in den neuen Farben.
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
@@ -376,35 +381,36 @@ struct HomeView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
     private var items: [PantryItem]
-    /// Alles im Vorrat, auch Verbrauchtes: für „23 gerettet“ in diesem Monat (wie auf „Gerettet“).
-    @Query private var allPantry: [PantryItem]
     @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
     let onScan: () -> Void
-    var onOpenProfile: () -> Void = {}
-    var onOpenProgress: () -> Void = {}
 
-    @State private var selected: PantryItem?
     @State private var editing: PantryItem?
     @State private var showAdd = false
     @State private var didShotEdit = false
-    /// Nach Mitternacht neu zeichnen: „heute“ und die Böden hängen vom Datum ab.
+    /// Nach Mitternacht neu zeichnen: „heute“ und die Tage hängen vom Datum ab.
     @State private var day = Calendar.current.startOfDay(for: .now)
     @Environment(\.scenePhase) private var scenePhase
 
     private var soonNames: [String] { Pantry.urgentNames(items) }
-    /// Gemerktes, noch nicht gekochtes Rezept, das am meisten bald Fälliges nutzt und noch zu den Angaben passt.
-    private var openRecipe: SavedRecipe? {
-        let profile = RecipeSafety.profile()
-        return HomeRecommendation.pick(recipes, urgent: soonNames, diet: profile.diet, allergies: profile.allergies)
-    }
 
-    private var savedThisMonth: Int { RescueGoal.monthItems(allPantry).count }
+    /// Lauf 20: Rezepte für die Streifen der Zeitleiste: offen, passend zu Ernährung und Allergien (mit den heutigen
+    /// Angaben, in der Sprache des Rezepts), meiste Rettung zuerst (`SavedRecipeOrder`, wie unter „Rezepte“).
+    private var timelineRecipes: [SavedRecipe] {
+        let profile = RecipeSafety.profile()
+        let urgent: [String] = soonNames
+        let ordered: [SavedRecipe] = SavedRecipeOrder.ordered(recipes) { recipe in
+            recipe.idea.map { Pantry.rescueCount($0, urgent: urgent, language: recipe.recipeLanguage) } ?? 0
+        }
+        return ordered.filter { recipe in
+            guard recipe.cookedAt == nil, let idea = recipe.idea else { return false }
+            return RecipeSafety.isSafe(idea, diet: profile.diet, allergies: profile.allergies, language: recipe.recipeLanguage)
+        }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                // Lauf 10 (K2): 18 statt 22 pt zwischen den Fächern, damit mehr vom Kühlschrank über dem Knopf steht.
-                // Lauf 18 (V1): 14 pt (`HomeLayout.spacing`), nachgerechnet im Bild: siehe `HomeLayout`.
+                // Lauf 18 (V1): 14 pt (`HomeLayout.spacing`).
                 VStack(alignment: .leading, spacing: HomeLayout.spacing) {
                     header
                     if items.isEmpty {
@@ -417,32 +423,30 @@ struct HomeView: View {
                         // Lauf 18 (V1): „Etwas hinzufügen“ in Ruhelage ganz unter dem Dock (nicht halb an der Linie).
                         footer.padding(.top, HomeLayout.emptyFooterGap)
                     } else {
-                        FridgeView(items: items,
-                                   onSelect: { selected = $0 },
-                                   onUsed: { mark($0, used: true) },
-                                   onWasted: { mark($0, used: false) },
-                                   onExtend: extend,
-                                   info: HomeInfo.text)
+                        // Lauf 20 (Bau-Hinweise 1–4): Zeitleiste statt drei Fächer; Tippen öffnet das Menü mit
+                        // Heute/Morgen/+2 Tage/Später, verbraucht, bearbeiten, weggeworfen.
+                        PantryTimeline(items: items,
+                                       recipes: timelineRecipes,
+                                       onMove: move,
+                                       onUsed: { mark($0, used: true) },
+                                       onWasted: { mark($0, used: false) },
+                                       onEdit: { editing = $0 })
+                            .padding(.top, 8)
+                        TimelineFootnote(text: T("timeline.hint"), info: HomeInfo.text)
+                        footer.padding(.top, HomeLayout.footerGap)
                     }
-                    if let openRecipe {
-                        NavigationLink { RecipeDetailView(saved: openRecipe) } label: { savedRow(openRecipe) }
-                            .buttonStyle(.plain)
-                    }
-                    // Lauf 18 (V1): „Etwas hinzufügen“ mit Luft darüber, damit es in Ruhelage ganz unter dem Dock liegt
-                    // (nicht halb an der Linie); die Karte „Gemerkt“ endet darüber vollständig.
-                    if !items.isEmpty { footer.padding(.top, HomeLayout.footerGap) }
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
-                // Lauf 7 (E4): Inhalt endet mit Abstand über der schwebenden Haupttaste. Lauf 12 (M3): Die Leiste rückt
-                // das Scroll-Ende über die safeArea von iOS hoch, der Knopf mit Verlauf über `safeAreaInset` (unten am
-                // ScrollView); hier nur noch die Luft dazu. Die 80 pt aus Lauf 11 zählten Leiste und Knopf doppelt und
-                // wirkten ohnehin nur ganz unten, nicht im ungescrollten Bild.
+                // Lauf 12 (M3): Die Leiste rückt das Scroll-Ende über die safeArea von iOS hoch; hier nur die Luft dazu.
                 .padding(.bottom, Kitchen.endPadding)
                 .id(day)
             }
             .background(Kitchen.background.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom, spacing: 0) { scanButton }
+            // Lauf 20: Der Foto-Knopf unten bleibt nur auf dem leeren Start; mit Vorrat steht die Kamera oben rechts.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if items.isEmpty { scanButton }
+            }
             // Lauf 15 (P16): Hinter „Bearbeiten“ und „Hinzufügen“ deutlich abgedunkelt (iOS dimmt bei halber Höhe kaum),
             // damit sich das Blatt klar abhebt.
             .overlay {
@@ -456,16 +460,8 @@ struct HomeView: View {
             }
             .animation(.easeInOut(duration: 0.25), value: editing != nil || showAdd)
             .toolbar(.hidden, for: .navigationBar)
-            .confirmationDialog(selected?.name ?? "", isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }),
-                                titleVisibility: .visible, presenting: selected) { item in
-                Button(T("pantry.used")) { mark(item, used: true) }
-                Button(T("pantry.extend")) { extend(item) }
-                Button(T("pantry.edit")) { editing = item }
-                Button(T("pantry.wasted"), role: .destructive) { mark(item, used: false) }
-                Button(T("common.cancel"), role: .cancel) {}
-            } message: { item in
-                Text(T("fridge.item.message", item.amount.isEmpty ? item.name : "\(item.name) · \(item.amount)"))
-            }
+            // Lauf 20 (Bau-Hinweis 4): Die Auswahl „verbraucht, weggeworfen, …“ ist jetzt das Menü an jeder Sache
+            // (`PantryTimeline`), mit „Tag ändern“; der Dialog von unten entfällt.
             .sheet(isPresented: $showAdd) { AddPantryItemSheet() }
             .sheet(item: $editing) { item in EditPantryItemSheet(item: item) }
             // Nur für das Bildschirmfoto „4-vorrat-bearbeiten“ (`-shotEdit YES`): Blatt zum Ändern öffnen, sobald Daten da sind.
@@ -480,56 +476,58 @@ struct HomeView: View {
         }
     }
 
-    /// Oberzeile Datum, rechts „23 gerettet“ (grün, kleines Glas) und Profil; Titel New York; ein Satz darunter.
+    /// Lauf 20 „Zeitleiste“: Oberzeile „Dienstag, 29. Dezember“ (15 mittel, Text 2), Titel „Was wann weg muss“ (28 fett
+    /// gerundet, ohne Zahl), rechts der runde Kamera-Knopf 46 pt. Leer bleibt der Titel „Zeig uns deinen Kühlschrank“
+    /// mit dem Satz darunter (Lauf 19).
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            KitchenHeader(overline: day.formatted(.dateTime.weekday(.wide).day().month(.wide)), title: title) {
-                HStack(spacing: 8) {
-                    if savedThisMonth > 0 {
-                        Button(action: onOpenProgress) {
-                            HStack(spacing: 5) {
-                                // Lauf 15 (P8): Blatt wie im Reiter „Gerettet“ und auf „Rettet 3“ (das Glas las sich wie
-                                // Akku oder Flasche); so ist die Kapsel erkennbar der Weg zu „Gerettet“.
-                                Image(systemName: HomeHeadline.savedSymbol)
-                                    .font(.caption2.weight(.bold))
-                                    .accessibilityHidden(true)
-                                Text(T("home.saved.chip", savedThisMonth))
-                                    .font(.footnote.weight(.semibold))
-                                    .lineLimit(1)
-                            }
-                            .foregroundStyle(Kitchen.savedText)
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: 26)
-                            .background(Kitchen.savedFill, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Button(action: onOpenProfile) {
-                        Image(systemName: "person.crop.circle")
-                            .font(.system(size: 22, weight: .regular))
-                            .foregroundStyle(Kitchen.ink)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("tab.profile"))
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Kitchen.secondary)
+                    Text(title)
+                        .font(Kitchen.titleLarge)
+                        .foregroundStyle(Kitchen.ink)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                 }
-                .padding(.vertical, -10)
+                Spacer(minLength: 8)
+                if !items.isEmpty { cameraButton }
             }
-            .oneLine(short: headline.short)
-            Text(subtitle)
-                .font(.subheadline)
-                .foregroundStyle(Kitchen.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if items.isEmpty {
+                Text(subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(Kitchen.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             SampleDataNote()
         }
     }
 
-    /// Hauptknopf 56 pt, 20 pt Rand, schwebt über der Menüleiste; der Inhalt läuft weich darunter aus.
+    /// Lauf 20: Kamera rund 46 pt oben rechts (Fläche Tinte, Symbol weiß; dunkel umgekehrt), kein schwebender Knopf.
+    private var cameraButton: some View {
+        Button(action: onScan) {
+            Image(systemName: HomeHeadline.cameraSymbol)
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(Kitchen.buttonText)
+                .frame(width: HomeHeadline.cameraSize, height: HomeHeadline.cameraSize)
+                .background(Kitchen.buttonFill, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("scan.title"))
+        .accessibilityHint(T("home.cook.hint"))
+    }
+
+    /// Foto-Knopf unten auf dem leeren Start (Lauf 19), angedockt über der Menüleiste.
     private var scanButton: some View {
         VStack(spacing: 6) {
             Button(action: onScan) {
                 // Lauf 14 (N7): „Daraus etwas kochen“ mit Pfanne (`HomeHeadline.cookSymbol`); leer bleibt die Kamera (Foto).
+                // Lauf 20: Der Knopf steht nur noch leer da (mit Vorrat: Kamera oben rechts).
                 Label(items.isEmpty ? T("scan.title") : T("home.cook"), systemImage: items.isEmpty ? "camera" : HomeHeadline.cookSymbol)
             }
             // Lauf 12 (M3): eine Stufe flacher (50 pt) und im Creme-Dock über der Leiste statt zweiter schwerer Balken.
@@ -549,7 +547,8 @@ struct HomeView: View {
     /// „Heute: Spinat“, „Abgelaufen: Reis“ oder beides. Lauf 14 (N7): kurz in einer Zeile (`HomeHeadline`, getestet);
     /// `Pantry.homeTitle` bleibt für Mitteilungen und Tests der Bedeutung.
     private var headline: (named: String, short: String) { HomeHeadline.options(items) }
-    private var title: String { headline.named }
+    /// Lauf 20: mit Vorrat „Was wann weg muss“ (ohne Zahl, AA2/P8); leer wie bisher (`HomeHeadline`).
+    private var title: String { items.isEmpty ? headline.named : T("timeline.title") }
 
     /// D6: Der Titel nennt die Namen schon; der Untertitel wiederholt sie nicht (`Pantry.homeSubtitle`, getestet).
     private var subtitle: String { Pantry.homeSubtitle(items) }
@@ -567,33 +566,17 @@ struct HomeView: View {
         }
     }
 
-    /// Lauf 18 (V1): kompakte Zeile (Bild 40, Oberzeile „GEMERKT“, Titel einzeilig, Minuten rechts) statt der 84 pt hohen
-    /// Karte, die in Ruhelage halb unter dem Dock stand. Höhe `HomeLayout.savedRowHeight`; die Zutaten stehen auf der
-    /// Rezeptseite.
-    private func savedRow(_ recipe: SavedRecipe) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            DishThumbnail(title: recipe.title, photo: recipe.photo, size: HomeLayout.savedThumbnail)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(T("home.saved").uppercased())
-                    .font(.caption2.weight(.semibold)).tracking(0.9).foregroundStyle(Kitchen.secondary)
-                Text(recipe.title).font(.headline).foregroundStyle(Kitchen.ink).lineLimit(1).minimumScaleFactor(0.85)
-                let profile = RecipeSafety.profile()
-                if let note = HomeRecommendation.note(recipe, diet: profile.diet, allergies: profile.allergies) {
-                    KitchenNotice(text: note).padding(.top, 4)
-                }
-            }
-            Spacer(minLength: 0)
-            if let idea = recipe.idea {
-                Text(T("recipe.minutes", idea.minutes))
-                    .font(.footnote).foregroundStyle(Kitchen.secondary).lineLimit(1)
-                    .fixedSize()
-            }
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.secondary)
+    // Lauf 20: Die Zeile „Gemerkt“ (`savedRow`) ist weg: Das passende Rezept hängt als Streifen am Tag der Zeitleiste
+    // (`TimelineRecipes`), nur wo es mindestens zwei Sachen dieses Tages verbraucht.
+
+    /// Lauf 20 (Bau-Hinweis 4): Tag ändern aus dem Menü (Heute, Morgen, +2 Tage, Später).
+    private func move(_ item: PantryItem, _ target: TimelineMove) {
+        withAnimation(.easeInOut(duration: 0.25)) {
+            item.useBy = target.useBy()
+            try? context.save()
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, HomeLayout.savedRowPadding)
-        .kitchenCard()
-        .accessibilityElement(children: .combine)
+        Haptics.tap()
+        Task { await PantryReminder.refresh(context: context) }
     }
 
     private func mark(_ item: PantryItem, used: Bool) {
@@ -691,7 +674,7 @@ struct RecipeCardLayout: View {
                 }
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
-                    .font(Kitchen.serifCard)
+                    .font(Kitchen.titleCard)
                     .foregroundStyle(Kitchen.ink)
                     .multilineTextAlignment(.leading)
                     .lineLimit(Self.titleLines)

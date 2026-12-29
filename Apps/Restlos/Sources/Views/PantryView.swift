@@ -570,8 +570,9 @@ struct ShoppingList: View {
     /// springt, wenn die Liste leer wird; „Beispieldaten“ steht unten wie auf den anderen Seiten.
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
+            // Lauf 20 „Zeitleiste“: gerundete Titelschrift wie Start und Gerettet (Serifen entfallen).
             Text(T("shopping.title"))
-                .font(Kitchen.serifLarge)
+                .font(Kitchen.titleLarge)
                 .foregroundStyle(Kitchen.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

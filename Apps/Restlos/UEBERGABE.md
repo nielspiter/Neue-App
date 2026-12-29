@@ -22,6 +22,52 @@ Stand Lauf 13 (Funktion). App-seitig ist nichts Bekanntes offen; offen ist nur, 
   nannte es frei) und „panieren“ im Schritt zählt nicht mehr (AC4); beides zur sicheren bzw. vom Prüfer verlangten Seite,
   bei Bedarf umkehren.
 
+## Lauf 20: Richtung Zeitleiste
+
+Grundlage: Blindwahl 3 (Sieger Z = Entwurf E „Zeitleiste“, 41/50), Bau-Hinweise 1–5 und die drei Schwächen von Z,
+Befunde Lauf 19. Kern unverändert, Erkennung (FoodWords) und Datenmodell (SwiftData) unverändert, kein CI-Lauf.
+
+### Geändert
+- **Aussehen überall (Theme-Werte in `Views/Kitchen.swift`):** kühles Grau-Blau #EEF1F5 statt Creme, dunkel Nachtblau
+  #0B1220; Karte #FFFFFF / #172133, Tinte #142033 / #EEF2F8, Text 2/3, Tagesfarben Heute Rot #B8361E / #FF7C5E, bald
+  Braun #9A5800 / #F2B24E, später Grau; „fehlt“ wieder Blau #2A5583 (Braun heißt jetzt „bald“). Serifen entfallen,
+  Titel und Tagnamen gerundet (`Kitchen.titleLarge`, `dayName`). Karten Radius 18 mit zwei leichten Schatten, Knopf 54 pt.
+  Vorrat-Bearbeiten, Einkauf, leerer Start und Kern-Seiten (über `AppRecipe.theme`) übernehmen das ohne Umbau.
+- **Start (neu `Views/Timeline.swift`, `PantryTimeline`):** „Was wann weg muss“ ohne Zahl, Kamera rund 46 pt oben rechts
+  (kein Knopf unten, kein „gerettet“-Zähler, keine „Gemerkt“-Zeile, keine Wochenleiste). Zeitleiste als `LazyVStack`, ein
+  Abschnitt je Tag (Heute, Morgen, in 2 Tagen, Später), feste Tagesspalte 82 pt, Linie und Punkt als `overlay`; ab
+  Accessibility-Größen steht der Tag über der Karte (Hinweis 1). Jede Tageszeile trägt die Schätzung: „geschätzt“,
+  „ca. Mi 30.“, „ca. Do 31. / in 2 Tagen“, „ca. 11. Jan.“ (Hinweis 2, Schwäche 2). Rezept-Streifen nur, wenn das Rezept
+  mindestens zwei Sachen dieses Tages verbraucht, Text „15 Min. · verbraucht …“ aus den Daten (`TimelineRecipes`; Hinweis 3,
+  Schwäche 1: das Zucchini-Omelett hängt nicht mehr unter „Morgen“). Tippen auf eine Sache öffnet ein Menü: Tag ändern
+  (Heute/Morgen/In 2 Tagen/Später = 1 Woche), verbraucht, bearbeiten, weggeworfen; dieselben Aktionen für VoiceOver;
+  kein Ziehen (Hinweis 4). Profil jetzt oben rechts auf „Gerettet“.
+- **Ergebnis nach Foto:** oben × / „Ergebnis“ / „Neu“ mit Kamera; Regal-Zeichnung, „So sortiert sich dein Vorrat“,
+  „✦ KI-Schätzung“ und „6 Zutaten erkannt · bitte prüfen“, dann die Funde auf derselben Zeitleiste (`IngredientTimeline`,
+  Tippen: Tag ändern oder „Nicht da“). Feste Leiste ohne Verlauf mit „In den Vorrat übernehmen“, danach „<Rezept> kochen“.
+  Rezeptkarten, Prüfliste, Tipp und Erinnerung bleiben darunter.
+- **Rezept:** Gericht als weiße Kachel 128 pt neben Titel, Zeit, Portionen, kcal (statt großem Bild); „ZUTATEN · ALLES
+  DA“ als Kacheln zu zweit mit Tag in Tagesfarbe („heute · 1 Schale“, `RecipeTiles`); „ABLAUF“ als Minuten-Leiste
+  („0 Min., 4 Min., 6 Min.“ aus den Zeiten im Schritt, ohne Zeiten Nummern, `RecipeMinutes`). Feste Leiste „Jetzt kochen“.
+- **Gerettet:** Ring „23 von 30“ mit „… Lebensmittel rechtzeitig verbraucht“, Wert und Rest zum Monatsziel; Monatskalender
+  als `LazyVGrid` (7 Spalten, Kreise 44 pt, Zahl im grünen Kreis = an dem Tag gerettet, heute umrandet) mit Legende;
+  Liste Serie + nächstes Abzeichen; „Alle Abzeichen (2 von 7)“ klappt die Medaillen auf (Hinweis 5).
+- **Eigenes Zeichen „gerettet“:** `leaf.arrow.triangle.circlepath` (Blatt im Kreislauf, SF Symbols 2) statt
+  Kalender-Haken des Entwurfs (Schwäche 3) und statt Recycling-Pfeilen; Reiter, Rezeptkarten, „Rettet …“.
+- **Texte:** 32 neue Schlüssel (`timeline.*`, `recipe.flow`, `progress.ring.*`, `progress.calendar.*`,
+  `progress.badges.nextTitle/all`) in 8 Sprachen; `check_strings.py` OK.
+- **Tests:** 7 neue `testLauf20Zeitleiste…` (Tage und feste Spalte, Schätzung je Zeile in 8 Sprachen, Rezept nur bei ≥ 2
+  Sachen, Menü statt Ziehen, Zeichen und Monatskalender, Minuten-Leiste, Kontraste ≥ 4,5:1 hell/dunkel im Test
+  gerechnet). Alte Aussehens-Tests fachlich angepasst bzw. auf die neue Entsprechung umgeschrieben (Kommentar „Lauf 20
+  Zeitleiste“), Logik-Tests unverändert.
+
+### Offen
+- Mac-Bau, Tests und Bildschirmfotos (kein CI-Lauf). Kompilier-Risiken am ehesten in `Timeline.swift` (Generika
+  `TimelineRow`/`TimelineDay`, `Menu` mit `.menuStyle(.button)`), `ProgressScreen` (Kalender) und `RecipeDetailView`.
+- Zeichnungen (`warm_art.py`: Regal, Lebensmittel, Gerichte) sind noch warm/cremig gezeichnet; im kühlen Grund prüfen.
+- Ältere Konstanten (`FridgeView`, `HomeLayout`, `RecipeFold`, Wochen-Funktionen in `RescueGoal`) stehen noch, werden
+  vom Start nicht mehr genutzt; Aufräumen in einem späteren Lauf.
+
 ## Prüfrunde 28.12., Lauf 14 Design
 
 Grundlage: Design-Nachprüfung Lauf 13 (Bilder 5d3517ac3 aus 09ea5b2ec, Noten 8 · 8 · 7,5 · 8,5 · 6,5), Kern-Befund,

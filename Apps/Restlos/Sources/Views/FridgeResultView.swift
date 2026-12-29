@@ -157,6 +157,8 @@ struct FridgeResultView: View {
     @State private var excluded: Set<String> = []
     @State private var extra: [Ingredient] = []
     @State private var newIngredient = ""
+    /// Lauf 20: auf der Zeitleiste geänderte Tage (Name → Tage ab heute).
+    @State private var dayOverride: [String: Int] = [:]
     /// Sind Erinnerungen wirklich an (Schalter und Erlaubnis)? Erst dann verspricht die Karte eine Erinnerung.
     @State private var remindersOn = false
     /// Mitteilungen in iOS abgelehnt: Hinweis und Weg in die Einstellungen statt stillem Nichtstun.
@@ -192,6 +194,7 @@ struct FridgeResultView: View {
                 // Neue Vorschläge mit der geänderten Auswahl: Liste neu beginnen.
                 excluded = []
                 extra = []
+                dayOverride = [:]
             }
             .toolbarBackground(Kitchen.background, for: .navigationBar)
             .toolbar {
@@ -209,8 +212,26 @@ struct FridgeResultView: View {
                     }
                     .accessibilityLabel(T("common.close"))
                 }
-                // Lauf 10 (K15): oben nur noch das ×. „Neues Foto machen“ steht als Textknopf unter „5 Zutaten erkannt“
-                // (vorher ein Kamera-Knopf, gleich gestaltet wie das ×).
+                // Lauf 20 „Zeitleiste“ (E-2): in der Mitte „Ergebnis“, rechts „Neu“ mit Kamera (neues Foto). Vorher stand
+                // „Neues Foto machen“ als Textknopf unter „5 Zutaten erkannt“ (Lauf 10, K15).
+                ToolbarItem(placement: .principal) {
+                    Text(T("timeline.result.title"))
+                        .font(.headline)
+                        .foregroundStyle(Kitchen.ink)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Haptics.tap()
+                        retake()
+                    } label: {
+                        Label(T("timeline.result.new"), systemImage: ResultLinks.retakeSymbol)
+                            .labelStyle(.titleAndIcon)
+                            .font(ResultLinks.font)
+                            .foregroundStyle(Kitchen.ink)
+                    }
+                    .accessibilityLabel(T("result.none.retake"))
+                }
             }
         }
     }
@@ -223,67 +244,50 @@ struct FridgeResultView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     DetectedScene(ingredients: sortedIngredients, excluded: excluded, photo: isDemo ? nil : image)
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .firstTextBaseline) {
-                            // Lauf 18 (V11): als Schätzung gekennzeichnet („6 Zutaten erkannt · bitte prüfen“), ohne
-                            // Haken-Siegel an den Zutaten im Regal.
+                    // Lauf 20 „Zeitleiste“ (E-2): „So sortiert sich dein Vorrat“, darunter eine Zeile „✦ KI-Schätzung:
+                    // 6 Zutaten erkannt · bitte prüfen“ (eine Vorsichtsangabe statt Kapsel plus Zeile, AA16), dann die
+                    // Funde sofort auf der Zeitleiste. Tippen auf eine Zutat ändert den Tag oder nimmt sie heraus.
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("timeline.result.heading"))
+                            .font(Kitchen.titleMedium)
+                            .foregroundStyle(Kitchen.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        // Lauf 18 (V11): als Schätzung gekennzeichnet („6 Zutaten erkannt · bitte prüfen“).
+                        // Lauf 20: „✦ KI-Schätzung“ als Text in Tinte (keine Kapsel mehr), darunter die Zahl mit „bitte prüfen“.
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label(T("result.source"), systemImage: "sparkles")
+                                .lineLimit(1)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Kitchen.ink)
                             HStack(alignment: .firstTextBaseline, spacing: 0) {
                                 Text(foundText)
-                                    .font(.headline)
                                     .foregroundStyle(Kitchen.ink)
                                     .layoutPriority(1)
                                 Text(ResultLayout.checkSuffix)
-                                    .font(.subheadline)
                                     .foregroundStyle(Kitchen.secondary)
                             }
+                            .font(.subheadline)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            Spacer(minLength: 8)
-                            // Lauf 15 (P13): „Ändern“ mit Stift wie „Neues Foto machen“ mit Kamera darunter: beide rechts
-                            // gleich gestaltet (Fußnote halbfett, Symbol davor; `ResultLinks`).
-                            Button {
-                                withAnimation(.easeInOut) { proxy.scrollTo("check", anchor: .top) }
-                            } label: {
-                                Label(T("result.change"), systemImage: ResultLinks.changeSymbol)
-                                    .lineLimit(1)
-                            }
-                            .font(ResultLinks.font)
-                            .foregroundStyle(Kitchen.ink)
+                            .minimumScaleFactor(0.85)
                         }
-                        // Lauf 8 (G1): Quelle der Angaben hier statt abgeschnitten oben links.
-                        HStack(alignment: .center, spacing: 8) {
-                            // Lauf 12 (M11): kurz „KI-Schätzung“ in einer Zeile (der Kern-Text „… aus dem Foto“ brach um
-                            // und ließ „Foto“ allein in der zweiten Zeile stehen).
-                            // Lauf 15 (P12): als kleine Kapsel in Textfarbe (Espresso auf neutraler Fläche, über 10:1) statt
-                            // dünner grauer Fußnote, die im Bild wie ≈ 2,7:1 wirkte. Der Sicherheits-Hinweis „Schätzung“
-                            // soll nicht übersehen werden.
-                            Label(T("result.source"), systemImage: "sparkles")
-                                .lineLimit(1)
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(Kitchen.ink)
-                                .padding(.horizontal, 8)
-                                .frame(minHeight: 24)
-                                .background(Kitchen.neutralFill, in: Capsule())
-                            Spacer(minLength: 8)
-                            // Lauf 10 (K15): Kamera als Textknopf statt als zweiter runder Knopf neben dem ×.
-                            Button {
-                                Haptics.tap()
-                                retake()
-                            } label: {
-                                Label(T("result.none.retake"), systemImage: ResultLinks.retakeSymbol)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                            }
-                            .font(ResultLinks.font)
-                            .foregroundStyle(Kitchen.ink)
-                        }
+                        .accessibilityElement(children: .combine)
                     }
+                    IngredientTimeline(ingredients: chosenIngredients,
+                                       onMove: { item, target in setDay(item, target) },
+                                       onRemove: { item in
+                                           Haptics.tick()
+                                           excluded.insert(item.name)
+                                       })
+                        .disabled(pantryAdded != nil)
+                        .padding(.top, 6)
+                    TimelineFootnote(text: T("timeline.result.hint"))
                     // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
                     let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
                     let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
                     VStack(alignment: .leading, spacing: 3) {
                         Text(T("result.cook.title"))
-                            .font(Kitchen.serifTitle)
+                            .font(Kitchen.titleMedium)
                             .foregroundStyle(Kitchen.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
@@ -342,11 +346,45 @@ struct FridgeResultView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
-            // Lauf 8 (G10): Hauptknopf „<erstes Rezept> kochen“ unten; die dritte Karte endet nicht mehr abgeschnitten
-            // am Rand, sondern läuft weich unter dem Knopf aus.
-            .safeAreaInset(edge: .bottom, spacing: 0) { cookButton }
+            // Lauf 8 (G10): Hauptknopf unten; der Inhalt endet über der Leiste (`safeAreaInset`).
+            // Lauf 20 „Zeitleiste“ (E-2): feste Knopfleiste ohne Verlauf mit „In den Vorrat übernehmen“; danach
+            // „<erstes Rezept> kochen“.
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         }
         .onAppear { appeared = true }
+    }
+
+    /// Lauf 20: erst übernehmen (der Kern der Zeitleiste), dann kochen.
+    @ViewBuilder
+    private var bottomBar: some View {
+        if pantryAdded == nil && !chosenIngredients.isEmpty {
+            Button(action: addToPantry) {
+                Label(T("timeline.result.adopt"), systemImage: "checkmark")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .buttonStyle(KitchenPrimaryButtonStyle())
+            .padding(.horizontal, Kitchen.edge)
+            .padding(.top, KitchenButtonDock.gap)
+            .padding(.bottom, 10)
+            .background { KitchenButtonDock() }
+        } else {
+            cookButton
+        }
+    }
+
+    /// Lauf 20 (Bau-Hinweis 4): Tag einer erkannten Zutat ändern, bevor sie in den Vorrat kommt.
+    private func setDay(_ item: Ingredient, _ target: TimelineMove) {
+        Haptics.tick()
+        withAnimation(.easeInOut(duration: 0.25)) { dayOverride[item.name] = target.offset }
+    }
+
+    /// Zutat mit geändertem Tag (falls gewählt).
+    private func withOverride(_ item: Ingredient) -> Ingredient {
+        guard let days = dayOverride[item.name] else { return item }
+        var changed: Ingredient = item
+        changed.useWithinDays = days
+        return changed
     }
 
     /// Rezepte in der gezeigten Reihenfolge (erst „alles da“, dann „fehlt noch“), wie die Karten.
@@ -447,7 +485,8 @@ struct FridgeResultView: View {
 
     /// Was zuerst weg muss, steht vorn. Selbst ergänzte Zutaten kommen ans Ende.
     private var sortedIngredients: [Ingredient] {
-        analysis.ingredients.sorted { $0.useWithinDays < $1.useWithinDays } + extra
+        // Lauf 20: mit den auf der Zeitleiste geänderten Tagen (`dayOverride`).
+        analysis.ingredients.map(withOverride).sorted { $0.useWithinDays < $1.useWithinDays } + extra.map(withOverride)
     }
 
     private var chosenIngredients: [Ingredient] {
@@ -528,7 +567,8 @@ struct FridgeResultView: View {
     }
 
     private var urgentNames: [String] {
-        analysis.ingredients.filter { $0.useWithinDays <= 2 && !excluded.contains($0.name) }.map(\.name) + Pantry.urgentNames(pantry)
+        analysis.ingredients.map(withOverride).filter { $0.useWithinDays <= 2 && !excluded.contains($0.name) }.map(\.name)
+            + Pantry.urgentNames(pantry)
     }
 
     private var pantryCard: some View {
@@ -555,15 +595,8 @@ struct FridgeResultView: View {
                 }
                 Spacer(minLength: 0)
             }
-            if pantryAdded == nil {
-                Button(action: addToPantry) {
-                    Label(T("result.pantry.button", chosenIngredients.count), systemImage: "plus")
-                }
-                // Lauf 8 (G10): umrandet; der eine gefüllte Knopf der Seite ist jetzt „<Rezept> kochen“ unten.
-                .buttonStyle(.secondary)
-                .disabled(chosenIngredients.isEmpty)
-                .padding(.top, 6)
-            }
+            // Lauf 20 „Zeitleiste“: Übernehmen ist der Hauptknopf in der festen Leiste unten („In den Vorrat übernehmen“);
+            // hier steht nur noch, was danach passiert, und die Erinnerung.
             if !remindersOn {
                 Button {
                     Task {
