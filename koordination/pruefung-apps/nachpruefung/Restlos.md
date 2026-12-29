@@ -459,3 +459,27 @@ AC18 (Kern) Bezahlseite y≈353: „Günstiger pro Monat“ ohne Zahl. → „1,
 AC19 (Kern) Profil y≈258–420: Zeilen mit/ohne Symbol, Textanfang springt x≈33↔75; „Premium freischalten“ ohne Pfeil. → Alle Zeilen mit Symbol oder keine, Pfeil bei Navigation.
 Für 9+: ein durchgängiges Fächer-Schema (AC1/2), keine abgeschnittenen/geschrumpften Texte (AC3–5, AC10), eindeutiges Gerettet-Symbol und Kalender (AC8/9), Ergebnis-Bildschirm auf Start-Niveau mit Mengen und Sicherheit (AC12), Kern-Hintergrund und Bildstil vereinheitlicht (AC15/17).
 Hinweis (Bauer): Erste Umsetzung der neuen Richtung bringt App-Noten Ø 8,0 (vorher 8,0–8,2). Befunde sind fast nur Umsetzungs-Lücken (alte Texte/Fächer, Schrumpfen, Abschneiden); Lauf 21 darauf.
+
+## Lauf 21 Design (30.12., frischer Prüfer, Bilder 4e40f5e01 aus Stand 4091f283d, Mac grün 291 Tests)
+Gesamt (16 Bilder): 1 Klarheit 8,5 · 2 Ästhetik 8,0 · 3 Handwerk 7,5 · 4 Eigenständigkeit 7,5 · 5 Kern/Durchgängigkeit 7,0 → Ø 7,7
+Nur App-eigen (2-plan, 3-start, 3c, 4-*, 5, 8, 9): 1 8,5 · 2 8,5 · 3 7,5 · 4 8,0 · 5 8,0 → Ø 8,1
+AD1 3-start y≈318 / 8-dunkel y≈318 / vorrat-bearbeiten y≈318 vs 4-rezepte y≈297 + 4-rezept y≈254: gleiche „Reispfanne mit Spinat“ einmal „Rettet 2“, dann „Rettet 3“ – widersprüchlich. Eine Zählweise überall (z. B. „Rettet 3“ oder auf Start „2 von heute“ ausschreiben).
+AD2 5-fortschritt y≈215–325: Ring „4 von 30“ und Text „Noch 26 bis zu deinem Monatsziel“ sagen dasselbe doppelt; Zeile 3 streichen, frei werdenden Platz für „≈ 6 €“ größer nutzen.
+AD3 5-fortschritt y≈660 vs y≈735: „Diese Woche 2 von 3 Reste-Gerichten“ und „Nächstes Abzeichen: Wochenziel 2 von 3“ doppelt; Abzeichen-Zeile nur Name + Belohnung, Zähler einmal.
+AD4 5-fortschritt y≈375–600: Monatskalender mit 2 belegten von 31 Tagen nimmt ⅓ des Bildschirms, wirkt leer; auf Wochenstreifen (7 Tage) verkleinern, Monat aufklappbar.
+AD5 4-einkaufsliste y≈590 „Cherryto-maten“ getrennt, y≈690–720 „Später · noch ca. 13 Tage“ dreizeilig: Zweispalten-Raster zu eng. Einspaltig mit Datum rechts oder Namen kürzen („Tomaten“).
+AD6 4-einkaufsliste y≈460–740: „Schon im Kühlschrank“ wiederholt den gesamten Vorrat samt Datum → überladen; nur Zutaten der offenen Rezepte als eine Zeile Chips, ohne Datum, zugeklappt.
+AD7 4-einkaufsliste y≈295 vs y≈405: Nudeln mit Kreis ohne Bild, Basilikum mit Bild ohne Kachel und blauem „+“ – zwei Zeilenstile untereinander; beide mit Lebensmittel-Kachel, nur das Aktionssymbol unterscheiden.
+AD8 3-start y≈185–590 / 8-dunkel / 9-ergebnis: „Morgen“ und „In 2 Tagen“ haben dieselbe Ocker-Farbe (Punkt + Text); Dringlichkeit nicht unterscheidbar. Eigene Stufe (z. B. Gelb für 2 Tage) oder „Morgen“ kräftiger.
+AD9 8-dunkel y≈563: „Später“ grau auf Dunkelblau zu schwach (geschätzt <4,5:1); heller setzen.
+AD10 4-rezept y≈254 / 4-rezepte y≈297: Rettungsring-Symbol in „Rettet“ bei ~11 pt liest sich wie „11“/Münze; Symbol größer oder weglassen, Text „rettet 3 Lebensmittel“.
+AD11 4-rezept y≈225: „ca. 340–520 kcal“ ohne Bezug (pro Portion?) und mit Flammen-Symbol; „pro Portion, geschätzt“ ergänzen oder weglassen (keine Ernährungs-App).
+AD12 9-ergebnis y≈180–365: Ergebnis zeigt Symbolbild statt des eigenen Fotos; ehrlich markiert, aber der „Wow“-Moment fehlt. Echtes Foto mit Markierungen, Symbolbild nur im Beispiel. y≈260 „Reis vom Vortag“ als einziges Schild zweizeilig → „Reis“.
+AD13 3c-start-leer y≈720–870: drei Aktionsebenen übereinander (Etwas hinzufügen, großer Knopf, Menüleiste) – gedrängt; „Etwas hinzufügen“ als Chip in „Schnell eintragen“ integrieren.
+AD14 1-fragebogen / 1-auswahl / 3b / 7 (Kern): reinweißer Grund, generische Symbole und Schwarz statt des Blaugrau-Grunds und der Lebensmittel-Illustrationen der App → deutlicher Stilbruch beim Übergang in 2-plan. Theme-Hintergrund + App-Illustration in Kern-Bildschirmen.
+AD15 1-fragebogen y≈548–570 (Kern-Text App): „Vorrat bleibt auf dem iPhone · gesendet: Fotos + Angaben“ technisch/holprig; „Dein Vorrat bleibt auf deinem iPhone. Nur das Foto wird ausgewertet.“
+AD16 7-bezahlseite y≈353 (Kern): „Günstiger pro Monat“ ohne Zahl; „1,25 € pro Monat · 58 % gespart“ zeigen. Weißer Grund s. AD14.
+AD17 bezahlseite-groesste-schrift y≈75–115 (Kern): Schließen-X sprengt seinen runden Hintergrund (Kreis abgeschnitten, Ecke sichtbar); Kreis mit Schrift skalieren oder X deckeln. Tarifkarte bei größter Schrift erst nach Scrollen sichtbar – Preis fehlt im ersten Blick.
+AD18 6-profil y≈258/365 vs 311/418 (Kern): Zeilen mit und ohne Symbol → Textkanten springen (33 px vs 75 px); allen Zeilen Symbol geben oder keiner.
+AD19 4-vorrat-bearbeiten y≈622: Menge als umrandetes Eingabefeld mit Grau, sonst überall randlose Karten; Stil angleichen. Positiv: „(geschätzt)“ + Hinweis y≈820 – kein Garantie-Eindruck.
+Fehlt für 9+: AD1 (Zahlen einheitlich), Kern-Bildschirme im App-Look (AD14/16), Fortschritt entschlacken (AD2–4), Einkaufsliste einspaltig/ruhig (AD5–7), unterscheidbare Dringlichkeitsfarben (AD8/9), echtes Foto im Ergebnis (AD12).
