@@ -361,3 +361,26 @@ Q14 (Kern) 6-profil y≈349: „Käufe wiederherstellen“ ohne Symbol, Text spr
 Q15 8-ergebnis-dunkel: Lachsrot auf Bordeaux y≈250–410 ausreichend lesbar; Ich-Wahlschalter hell auf dunkel gut. 8-karte-dunkel y≈840: schwarze Menüleiste gegen braunen Grund sichtbarer Bruch → Menüleiste im Dunkel-Braun.
 Q16 5-karte / 5-karte-vollbild: klar, Spurenwarnung oben rot, Nüsse im Vollbild aufgeschlüsselt – gut. Sprach-Leiste y≈280 schneidet „Françai“ (gewollt), Karte y≈470 zeigt „Nüsse“ ohne Aufschlüsselung, Vollbild mit → in beiden gleich.
 Für 9+ fehlt: Trefferzahl = Begründungszeilen (Q1), „keine Garantie“ auch in der Produktliste (Q2), Kern-Bildschirme im App-Theme (Q10), Fragebogen-Auswahl eindeutig (Q11), Foto-Ausschnitt sauber (Q6), Produktkacheln mit Eigenleben (Q8).
+
+## Lauf 16 Design (29.12., frischer Prüfer, Bilder dce267af6 aus Stand 7b0b762de, Mac grün 222 Tests)
+Gesamt (19 Bilder): 1 Klarheit 8,5 · 2 Ästhetik 8,0 · 3 Handwerk 7,5 · 4 Eigenständigkeit 8,5 · 5 Durchgängigkeit 7,0 → Schnitt 7,9
+Nur App-eigen (Prüfen, Schutzplan, Begrüßung, 4× Bericht, Stelle, Produkte, 2× Karte, 2× dunkel): 8,5 · 8,5 · 7,5 · 9,0 · 8,0 → Schnitt 8,3
+R1 (Sicherheit) 4-produkte y≈465 vs 3-ergebnis-mia-kein-treffer y≈335: „Hafer-Kekse“ für „Ich“ = „Kein Treffer – keine Garantie“, im Bericht aber „Ich: nicht geeignet, 2 Treffer“ (Haselnüsse 6 %). Zwei verschiedene Beispiel-Datensätze gleichen Namens (RootView.swift:144 ohne Nüsse, CheckResultView.swift:44-47 mit Haselnüssen). Ein Datensatz für beide Bilder, sonst wirkt die App widersprüchlich.
+R2 (Sicherheit) 3-ergebnis-mia-kein-treffer y≈537-553: „Suchwörter: … Arachis“ ohne „…“ wirkt wie vollständige Liste, Molke/Laktose/Kasein fehlen (Süßmolkenpulver wird woanders als Milch erkannt). Beschriften als „Beispiele für Suchwörter:“ oder immer mit „… und N weitere“ + Link zur Liste.
+R3 (Sicherheit) 2-pruefen y≈167: Chip „Erdnüsse (schwer) +3“ legt nahe, nur Erdnüsse seien schwer; Bericht bewertet Sesam ebenfalls „Spur · schwer“. Stärke als Personen-Merkmal zeigen („Schwere Allergie · 4 Allergene“).
+R4 (Sicherheit, ok) 3-ergebnis/-mia/8-dunkel: Trefferzahl 4/4 bzw. 2/2 passt zu Chips und Begründungen; Farbe nach Schwere korrekt (Mia-Spur bernstein, Ich-Spur rot); „Kein Treffer“ schiefer, nie grün, „keine Garantie“ in der Überschrift. Bei Treffer-Berichten fehlt „keine Garantie“ im ersten Bildschirm – Fußzeile (y≈640 in -zutaten) um „Keine Garantie: Rezepturen ändern sich“ ergänzen.
+R5 3-ergebnis-mia-kein-treffer y≈395-460: doppelt – „Gelesen für Mia“-Chip wiederholt Überschrift, „Gesucht und nicht gefunden: Milch, Eier, Erdnüsse“ wiederholt Anfang der Suchwörter und den Kopf „GESUCHT: MILCH, EIER, ERDNÜSSE“ (y≈605). Chip streichen, Zutaten-Kopf nur „ZUTATENLISTE“.
+R6 3-ergebnis y≈504 Legende „● Vorsicht“ obwohl kein Bernstein-Treffer im Bild; nur verwendete Farben zeigen.
+R7 3-ergebnis-stelle-im-foto y≈170-245: Fundstelle dreifach (Streifen mit rotem Rahmen, „Im Foto gelesen“-Text, Rahmen im Foto); Streifen-Rahmen links am Rand angeschnitten (x≈20). Streifen weg, Foto größer; y 640-900 leer → Foto füllen oder Begründung („Haselnüsse = Schalenfrüchte“) darunter.
+R8 5-karte + 8-karte-dunkel y≈795-812: Aktionsknöpfe ragen halb unter die Menüleiste (nur Oberkante sichtbar). Abstand unter Karte verkleinern oder Knöpfe über die Karte/als feste Leiste.
+R9 5-karte y≈625 vs 5-karte-vollbild y≈527: Kiwi in der kleinen Karte ohne „Außerdem:“, im Vollbild mit – gleiche Gliederung in beiden.
+R10 1-fragebogen-allergene y≈741 (Kern): Erdnuss-Symbol sieht aus wie Virus/Keim – mehrdeutig; echte Erdnussschale verwenden.
+R11 1-fragebogen-staerke y≈326/435/553 (Kern): Nummern 1-2-3 wirken wie Schritte, nicht wie Auswahl; keine Auswahl-Andeutung (Kreis/Haken). Leerraum y 620-790; Preis-Fußtext grau 12 pt, Kontrast knapp.
+R12 (Kern) 1-fragebogen-*, 3-zustimmung, 6-profil, 7-bezahlseite: kühles iOS-Grau + Systemschrift, App-Bildschirme warmes Papier + Mono-Beleg – Bruch im Ablauf (Fragebogen → Schutzplan). Papierton und Beleg-Kopf auf Kern-Bildschirme übertragen.
+R13 (Kern) 7-bezahlseite y≈490 und y≈650: „7 Tage gratis. Erste Abbuchung am 4. Januar 2027“ zweimal; „Günstiger pro Monat“ ohne Zahl (2,50 € statt 4,99 €). Einmal nennen, Ersparnis beziffern.
+R14 (Kern) bezahlseite-groesste-schrift y≈750-780: Plan-Karte vom Knopfbalken abgeschnitten, Preis 29,99 € nur im Knopf sichtbar; Untertitel kürzen/kleiner skalieren, damit erster Plan samt Preis über dem Knopf steht.
+R15 (Kern) 6-profil y≈60-125 leerer Kopf; „Abo“ steht vor „Personen“ – für Allergie-App falsche Reihenfolge, Personen/Allergene nach oben.
+R16 1-schutzplan y≈745-775: Schritt 3 vom Knopf überdeckt („…in zehn Sprachen ist“), kein Scroll-Hinweis; Schritte kürzer oder Knopf mit Verlauf + sichtbarem Rest.
+R17 8-ergebnis-dunkel y≈828: „Fertig“ sandfarben, hell teal – Hauptknopf-Farbe pro Modus uneinheitlich; Rot-Tönung Kopf ok, Kontrast Chips/Strichel ausreichend.
+R18 2-pruefen y≈805 / 4-produkte y≈735: „Erneut prüfen“ zweifach (Banner + Zeilenvermerk Sesam-Cracker); „?“-Symbol Pad Thai (y≈565) rot mehrdeutig – „möglich“ eigenes Strichel-Symbol wie im Bericht.
+Für 9+: R1-R3 beheben (widerspruchsfreie Beispiele, ehrliche Suchwort-Angabe, Schwere je Person), Kern-Bildschirme im Papier-/Beleg-Stil (R12), Handwerk-Schnitte R7/R8/R14/R16 sauber, Doppelungen R5/R13 streichen.
