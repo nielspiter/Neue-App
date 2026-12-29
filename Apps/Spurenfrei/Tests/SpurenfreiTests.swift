@@ -6403,7 +6403,11 @@ final class SpurenfreiTests: XCTestCase {
     /// Gemessen (Bild 3-ergebnis-mia, Lauf 23): zweite Begründung endet y ≈ 815, Leiste bei y 786, Verlauf 24 pt.
     @MainActor
     func testLauf24AB2HiddenReasonsHint() throws {
-        XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [767, 815], visibleBottom: 786, fade: CheckResultView.fadeHeight), 1)
+        // Lauf 24 (Korrektur): Mit 24 pt Verlauf liegt die lesbare Kante bei 762; die erste Zeile (bis 767) reicht in
+        // den Verlauf und zählt vorsichtshalber mit (wie unten bei 770) – also 2.
+        XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [767, 815], visibleBottom: 786, fade: CheckResultView.fadeHeight),
+                       CheckResultView.fadeHeight > 19 ? 2 : 1)
+        XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [755, 815], visibleBottom: 786, fade: 24), 1)
         XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [700, 790, 820], visibleBottom: 786, fade: 24), 2)
         XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [500, 600], visibleBottom: 786, fade: 24), 0)
         XCTAssertEqual(ReasonEdgeHint.hiddenCount(bottoms: [], visibleBottom: 786, fade: 24), 0)
