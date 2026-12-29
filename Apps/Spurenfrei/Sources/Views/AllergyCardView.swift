@@ -73,12 +73,8 @@ struct AllergyCardScreen: View {
             // Lauf 19 (T9): keine feste Leiste unten mehr; die Knöpfe stehen über der Karte (`actionRow`).
             // Lauf 24 (AB16): weicher Übergang über der Menüleiste wie über „Fertig“ im Bericht – eine Zeile, die die
             // Leiste erreicht („Außerdem:“ bei y 803–815, Leiste ab y 810), läuft aus statt hart angeschnitten zu sein.
-            .overlay(alignment: .bottom) {
-                LinearGradient(colors: [Palette.linen.opacity(0), Palette.linen], startPoint: .top, endPoint: .bottom)
-                    .frame(height: AllergyCardScreen.edgeFade)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            // Lauf 27 (AH15): Verlauf entfernt (wie über „Fertig“, AH1) – die Karte endet jetzt ganz über der Menüleiste
+            // (`sectionSpacing`, `previewVertical`, `titleSpacing`), die Leiste hat ihre eigene Linie.
             .linenBackground()
             .navigationTitle(T("tab.card"))
             .toolbar(.hidden, for: .navigationBar)
@@ -257,17 +253,25 @@ struct AllergyCardScreen: View {
     /// Verlauf ab 786 → ≈ 72 pt fehlen (dazu ≈ 20 pt für den längeren Warntext aus AG11). Gewonnen: Abstände 22 → 14
     /// (4 Lücken, 32), Überschrift „Sprache der Karte“ weg (28), oben 16 → 8 (8), Karte innen 8 → 6 (≈ 9 Lücken, 18),
     /// Polster unter Kopf und Warnfeld 4 → 0 (8), Karteninnenrand oben/unten 20 → 16 (8), Rand außen 6 → 2 (8) ≈ 110 pt.
-    static let sectionSpacing: CGFloat = 14
+    /// Lauf 27 (AH15): gemessen (Bild 5-karte, Lauf 26): Notruf-Zeile endet y ≈ 797, Karte mit Innenrand und Zackenrand
+    /// bei y ≈ 819, Menüleiste ab y 810 – der Zackenrand fehlte. Abstände 14 → 8 (4 Lücken, 24), Karteninnenrand
+    /// 16 → 12 (2×, 8), Titelblock 4 → 2 (2) = 34 pt: Karte endet bei y ≈ 785, ≥ 24 pt über der Menüleiste.
+    static let sectionSpacing: CGFloat = 8
     static let topPadding: CGFloat = 8
     static let previewSpacing: CGFloat = 6
-    static let previewVertical: CGFloat = 16
+    static let previewVertical: CGFloat = 12
+    /// Lauf 27 (AH15): gemessene Werte (Punkte) und verlangter Abstand der Karte zur Menüleiste (getestet).
+    static let measuredCardEnd: CGFloat = 819
+    static let tabBarTop: CGFloat = 810
+    static let cardGapToTabBar: CGFloat = 24
+    static let savedLauf27: CGFloat = (14 - sectionSpacing) * 4 + (16 - previewVertical) * 2 + (4 - titleSpacing)
     static let previewOuter: CGFloat = 2
     /// Lauf 26 (AG10/AG11): der Warntext aus dem Vollbild ist rund doppelt so lang (4 statt 2 Zeilen, ≈ 38 pt).
     /// Ausgleich: Gesicht 44 → 36 (8), Innenrand des Warnfelds 10 → 8 (4), Titelblock 8 → 4 (4), Allergen-Namen der
     /// Vorschau 24 → 22 pt (4 Zeilen, ≈ 10).
     static let previewFaceSize: CGFloat = 36
     static let warningPadding: CGFloat = 8
-    static let titleSpacing: CGFloat = 4
+    static let titleSpacing: CGFloat = 2
     static let previewAllergenPoints: CGFloat = 22
     /// Lauf 26 (AG10/AG11): gemessener Fehlbetrag bis „Kiwi“ ganz über dem Verlauf steht, und Mehrhöhe des längeren
     /// Warntexts (Punkte, getestet: die Verdichtung gleicht beides aus).
@@ -294,7 +298,8 @@ struct AllergyCardScreen: View {
     /// steht am Ende halb im Verlauf oder unter der Leiste.
     static let bottomPadding: CGFloat = 48
     /// Lauf 24 (AB16): Höhe des Verlaufs über der Menüleiste (wie `CheckResultView.fadeHeight`).
-    static let edgeFade: CGFloat = 24
+    /// Lauf 27 (AH15): 0 – kein Verlauf mehr (wie über „Fertig“, `CheckResultView.barFade`).
+    static let edgeFade: CGFloat = 0
     /// Lauf 24 (AB16): freier Abstand am Ende über dem Verlauf (getestet ≥ eine Zeile Fußnote).
     static var endGapAboveFade: CGFloat { bottomPadding - edgeFade }
 

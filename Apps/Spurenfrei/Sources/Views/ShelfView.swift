@@ -229,7 +229,13 @@ struct ShelfView: View {
                 let banner = ShelfView.bannerCount(due: due.count,
                                                    dueShown: visible.filter { dueIDs.contains(ObjectIdentifier($0.latest)) }.count,
                                                    filtered: isFiltered)
-                if let banner { recheckBanner(banner) }
+                // Lauf 27 (AH5): bei einem Produkt steht sein Name im Hinweis (aus der Ansicht, sonst aus allen fälligen).
+                if let banner {
+                    let dueVisible = visible.map(\.latest).filter { dueIDs.contains(ObjectIdentifier($0)) }
+                    recheckBanner(banner, names: ShelfView.recheckNames(due: due.map(\.displayName),
+                                                                        dueShown: dueVisible.map(\.displayName),
+                                                                        filtered: isFiltered))
+                }
                 // Lauf 19 (T4, Sicherheit): „Keine Garantie – Rezepturen ändern sich.“ fest über den Zeilen (vorher nur
                 // im Bericht).
                 ListGuaranteeNote()
@@ -297,7 +303,7 @@ struct ShelfView: View {
     /// Rot heißt in der Liste nur „Produkt mit Treffer“ (D32).
     /// Lauf 12 (Y1): Das ganze Feld ist ein Knopf und trägt sichtbar „Jetzt neu fotografieren“ (öffnet die Kamera für
     /// eine Zutatenliste); vorher war es nicht antippbar.
-    private func recheckBanner(_ banner: (count: Int, overall: Bool)) -> some View {
+    private func recheckBanner(_ banner: (count: Int, overall: Bool), names: [String]) -> some View {
         let shape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
         return Button {
             Haptics.tap()
@@ -309,7 +315,8 @@ struct ShelfView: View {
                     .foregroundStyle(ShieldView.recheckSymbolColor)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ShelfView.recheckTitle(count: banner.count, overall: banner.overall))
+                    Text(ShelfView.recheckTitle(count: banner.count, overall: banner.overall, names: names))
+                        .fixedSize(horizontal: false, vertical: true)
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(Palette.ink)
                     Text(ShieldView.recheckDetail(count: banner.count))
@@ -343,6 +350,22 @@ struct ShelfView: View {
     static func recheckTitle(count: Int, overall: Bool) -> String {
         guard overall else { return recheckTitle(count: count) }
         return count == 1 ? T("shelf.recheck.total.one") : T("shelf.recheck.total", count)
+    }
+
+    /// Lauf 27 (AH5): bei genau einem Produkt dessen Name („Hafer-Kekse erneut prüfen“), bei mehreren „n Produkte
+    /// erneut prüfen“. Vorher „1 Produkt erneut prüfen“ ohne erkennbares Produkt (Bild 4-produkte, y ≈ 262).
+    static func recheckTitle(count: Int, overall: Bool, names: [String]) -> String {
+        guard count == 1, names.count == 1, let name = names.first,
+              !name.trimmingCharacters(in: .whitespaces).isEmpty else {
+            return recheckTitle(count: count, overall: overall)
+        }
+        return T("shelf.recheck.named", name)
+    }
+
+    /// Lauf 27 (AH5): Namen zur Zahl im Hinweis – dieselbe Auswahl wie `bannerCount` (mit Suche/Filter die fälligen in
+    /// der Ansicht, sonst alle fälligen).
+    static func recheckNames(due: [String], dueShown: [String], filtered: Bool) -> [String] {
+        filtered && !dueShown.isEmpty ? dueShown : due
     }
 
     /// Abstand unter den Personen-Chips (D21).

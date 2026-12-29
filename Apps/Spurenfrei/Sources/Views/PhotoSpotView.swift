@@ -78,6 +78,17 @@ enum PhotoSpot {
     static let maxExtraLines = 2
     static let ellipsis = "…"
 
+    /// Lauf 27 (AH7): Überschrift über dem gelesenen Text. Ist er gekürzt („…“ vorn oder hinten), steht „Im Foto
+    /// gelesen – Ausschnitt“; vorher stand der Auszug ohne Hinweis (Bild 3-ergebnis-stelle-im-foto, y ≈ 750–805).
+    static func readLabel(_ text: String) -> String {
+        isExcerpt(text) ? T("spot.read.excerpt") : T("spot.read")
+    }
+
+    static func isExcerpt(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        return trimmed.hasPrefix(ellipsis) || trimmed.hasSuffix(ellipsis)
+    }
+
     /// Lauf 19 (T2): Endet der Text mitten in etwas (offene Klammer, Komma, Doppelpunkt, Bindestrich)?
     static func continues(_ text: String) -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
@@ -427,7 +438,8 @@ struct PhotoSpotView: View {
     private var readLinePart: some View {
         if let text = match?.text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("spot.read"))
+                // Lauf 27 (AH7): gekürzter Text („…“ vorn oder hinten) heißt sichtbar „Ausschnitt“.
+                Text(PhotoSpot.readLabel(text))
                     .font(theme.font(.caption, weight: .semibold))
                     .foregroundStyle(Palette.secondaryInk)
                 // Lauf 20 (U4): das gefundene Wort im gelesenen Text fett auf rosa Fläche (wie im Bericht) – auch,

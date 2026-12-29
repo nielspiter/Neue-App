@@ -435,6 +435,8 @@
 "verdict.none.noguarantee" = "Aucune garantie.";
 "bon.changed.below" = "Recette modifiée – détails plus bas";
 "spot.read" = "Lu sur la photo";
+"spot.read.excerpt" = "Lu sur la photo – extrait";
+"shelf.recheck.named" = "Revérifier %@";
 "card.lang.all" = "Toutes (%d)";
 "plan.preview" = "Exemple · Voici à quoi ressemble un rapport";
 "plan.preview.before" = "Sucre, ";

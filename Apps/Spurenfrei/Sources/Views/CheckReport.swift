@@ -223,8 +223,12 @@ struct CheckReport: View {
                     listHead
                     // Lauf 11 (H8): Legende über der Liste (vorher darunter, dort verschwand sie unter dem Verlauf).
                     // Lauf 26 (AG1): nur die Stufen, die im Bericht vorkommen, in einer Zeile.
-                    let shownStages = ReceiptLegend.shownStages(verdict.hits.map(\.status))
-                    if CheckReport.showsLegend(analysis) && verdict.level != .nothingFound && !shownStages.isEmpty {
+                    // Lauf 27 (AH4, Sicherheit): jede Stufe, deren Zeichen oder Markierung im Bericht steht (Treffer
+                    // und markierte Wörter), immer erklärt – auch „möglich“; keine weitere Bedingung.
+                    let shownStages = CheckReport.legendStages(
+                        verdict: verdict,
+                        marking: LabelMarking.make(analysis, profile: profile, translated: showTranslations))
+                    if !shownStages.isEmpty {
                         ReceiptLegend(tracesMatter: profile.severity.tracesMatter, shown: shownStages)
                     }
                     // Entwurf D: bei „Kein Treffer“ ohne Markierung. Lauf 20 (U14): ohne die 3-pt-Leiste links (Schiefer,
@@ -255,14 +259,34 @@ struct CheckReport: View {
                 .id(CheckReport.reasonsID)
             }
             // Lauf 12 (L2): der Querverweis steht jetzt oben unter der Überschrift (`crossCheckAlerts`).
-            DashedRule()
-            receiptFoot
-            if let onCorrect {
-                Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line") }
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .tint(theme.accent)
+            ForEach(CheckReport.endParts, id: \.self) { part in
+                switch part {
+                case .correct:
+                    if let onCorrect {
+                        Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line") }
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .tint(theme.accent)
+                    }
+                case .foot:
+                    DashedRule()
+                    receiptFoot
+                }
             }
         }
+    }
+
+    /// Lauf 27 (AH2): Reihenfolge am Ende des Belegs. „Gelesenen Text berichtigen“ steht direkt unter Liste und
+    /// Begründungen, der Fuß („Abgleich auf deinem iPhone …“) danach. Gemessen (Bild 3-ergebnis-mia-kein-treffer,
+    /// Lauf 26): der Knopf lag als Letztes bei y ≈ 776–792, die Linie der Leiste bei y 791 – halb verdeckt. Vor dem
+    /// Fuß (≈ 70 pt hoch) liegt er ≈ 70 pt höher, ganz über der Linie.
+    enum EndPart: Hashable { case correct, foot }
+    static let endParts: [EndPart] = [.correct, .foot]
+
+    /// Lauf 27 (AH4, Sicherheit): Stufen der Legende = alle Stufen der Treffer und der markierten Wörter (Liste und
+    /// Spurenhinweis), Reihenfolge wie `ReceiptLegend.stages`. So steht kein Zeichen, auch nicht „möglich“, unerklärt da.
+    static func legendStages(verdict: Verdict, marking: LabelMarking) -> [FindingStatus] {
+        let marked = (marking.ingredients + marking.traces).compactMap { $0.status }
+        return ReceiptLegend.shownStages(verdict.hits.map(\.status) + marked)
     }
 
     /// Lauf 9: Treffer-Zusammenfassung, sobald es Treffer gibt (vorher nur ohne Zutatenliste).
@@ -690,21 +714,18 @@ struct CheckReport: View {
 
     /// Lauf 9: Kopf in Monoschrift (12 pt medium, +0,5): "Hofgold · Knusper-Müsli Beere" links, rechts die echte
     /// Prüfzeit (heute nur Uhrzeit, sonst Datum und Uhrzeit). Ohne Produktnamen "Spurenfrei · Prüfbeleg".
+    /// Lauf 27 (AH6): eine Zeile Text statt zweier Spalten – „Hofgold · Knusper-Müsli Beere · 29.12.2026“. Vorher stand
+    /// das Datum ohne Trenner rechts („… Beere 29.12. · 9:41“, Bild 3-ergebnis y ≈ 203), lange Namen stießen daran.
     private var receiptHead: some View {
-        HStack(alignment: .firstTextBaseline) {
-            // Lauf 25 (AE3): der Produktname wird nie gekürzt („Knusper-Müsli Bee…“), er bricht in eine zweite Zeile um.
-            Text(CheckReport.headTitle(productName: productName, brand: brand))
-                .lineLimit(CheckReport.headTitleLineLimit)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Text(CheckReport.headTime(date ?? Date()))
-                .lineLimit(1)
-                .fixedSize()
-        }
-        .font(.system(size: monoSize, weight: .medium, design: .monospaced))
-        .foregroundStyle(Palette.mono)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(CheckReport.headLine(date: date ?? Date(), personName: personName))
+        // Lauf 25 (AE3): der Produktname wird nie gekürzt („Knusper-Müsli Bee…“), er bricht in eine zweite Zeile um.
+        Text(CheckReport.headText(productName: productName, brand: brand, date: date ?? Date()))
+            .lineLimit(CheckReport.headTitleLineLimit)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .font(.system(size: monoSize, weight: .medium, design: .monospaced))
+            .foregroundStyle(Palette.mono)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(CheckReport.headLine(date: date ?? Date(), personName: personName))
     }
 
     /// Lauf 25 (AE3): keine Zeilengrenze für Marke und Produktname im Belegkopf (nil = so viele Zeilen wie nötig).
@@ -716,15 +737,24 @@ struct CheckReport: View {
     }
 
     /// Lauf 19 (T6): immer Datum und Uhrzeit („29.12. · 09:41“). Vorher heute nur „0:57“ – las sich wie eine Dauer.
+    /// Lauf 27 (AH3, Sicherheit/Vertrauen): nur das Datum, genau wie die Zeile in „Produkte“ (`CheckDate.day`, eine
+    /// Quelle, ein Format). Die Uhrzeit ist weg: sie stand nur hier und machte Liste und Bericht verschieden.
     static func headTime(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
-        let day = date.formatted(.dateTime.day().month(.twoDigits))
-        return day + " · " + date.formatted(date: .omitted, time: .shortened)
+        CheckDate.day(date)
     }
 
-    /// "27.12.26, 09:41 · für mich" bzw. "… · für Mia".
+    /// Lauf 27 (AH6): Belegkopf als ein Text mit Trenner „·“ vor dem Datum.
+    static func headText(productName: String, brand: String, date: Date) -> String {
+        headTitle(productName: productName, brand: brand) + headSeparator + headTime(date)
+    }
+
+    /// Lauf 27 (AH6): Trenner zwischen Produkt und Datum (wie zwischen Marke und Produkt).
+    static let headSeparator = " · "
+
+    /// "29.12.2026 · für mich" bzw. "… · für Mia". Lauf 27 (AH3): Datum wie überall (`CheckDate.day`).
     static func headLine(date: Date, personName: String?) -> String {
         let who = personName.map { T("bon.for", $0) } ?? T("bon.for.me")
-        return date.formatted(date: .numeric, time: .shortened) + " · " + who
+        return CheckDate.day(date) + " · " + who
     }
 
     /// Lauf 6 (M8): Bei schwerer Allergie bleibt "Spuren" bei unvollständiger Liste "meiden" (rot). Dazu der Hinweis,
@@ -1386,6 +1416,15 @@ struct CrossCheck: Identifiable {
     var countText: String {
         guard hitCount > 0 else { return "" }
         return hitCount == 1 ? T("bon.hits.one") : T("bon.hits.many", hitCount)
+    }
+}
+
+/// Lauf 27 (AH3, Sicherheit/Vertrauen): ein Datumsformat für gespeicherte Prüfungen – Belegkopf im Bericht und Zeile
+/// in „Produkte“ („Geprüft am 27.12.2026“, „7× geprüft · zuletzt 29.12.2026“). Kurz und mit Jahr, damit der Kopf meist
+/// in eine Zeile passt und alte Prüfungen eindeutig sind.
+enum CheckDate {
+    static func day(_ date: Date) -> String {
+        date.formatted(date: .numeric, time: .omitted)
     }
 }
 

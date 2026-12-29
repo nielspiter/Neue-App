@@ -435,6 +435,8 @@
 "verdict.none.noguarantee" = "Nessuna garanzia.";
 "bon.changed.below" = "Ricetta cambiata – dettagli sotto";
 "spot.read" = "Letto nella foto";
+"spot.read.excerpt" = "Letto nella foto – estratto";
+"shelf.recheck.named" = "Ricontrolla %@";
 "card.lang.all" = "Tutte (%d)";
 "plan.preview" = "Esempio · Ecco come appare un rapporto";
 "plan.preview.before" = "Zucchero, ";

@@ -435,6 +435,8 @@
 "verdict.none.noguarantee" = "Geen garantie.";
 "bon.changed.below" = "Recept gewijzigd – details hieronder";
 "spot.read" = "Gelezen op de foto";
+"spot.read.excerpt" = "Gelezen op de foto – fragment";
+"shelf.recheck.named" = "%@ opnieuw controleren";
 "card.lang.all" = "Alle %d";
 "plan.preview" = "Voorbeeld · Zo ziet een rapport eruit";
 "plan.preview.before" = "Suiker, ";

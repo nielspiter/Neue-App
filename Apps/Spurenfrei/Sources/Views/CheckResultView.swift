@@ -142,8 +142,10 @@ struct CheckResultView: View {
                     onCorrect: current.kind == .label ? { correcting = true } : nil,
                     // Verbesserung 8: Uhrzeit im Kopf und Datum im Stempel = echte Prüfzeit.
                     // Lauf 25 (AE3): eine Uhrzeit je Prüfung – vor und nach dem Sichern dieselbe Quelle (`checkTime`).
-                    date: check?.date ?? CheckResultView.checkTime(openedAt: openedAt,
-                                                                   screenshots: ScreenshotSupport.isActive),
+                    // Lauf 27 (AH3): beim Bildschirmfoto „Kein Treffer“ das gespeicherte Datum des Beispielprodukts.
+                    date: CheckResultView.reportDate(saved: check?.date, storedSample: sampleDate,
+                                                     opened: CheckResultView.checkTime(openedAt: openedAt,
+                                                                                       screenshots: ScreenshotSupport.isActive)),
                     printSlot: true,
                     others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: current, theme: theme) },
                     onSwitchPerson: { id in activeID = id }
@@ -218,14 +220,10 @@ struct CheckResultView: View {
         // Öffnen stand dort die Begründung „Erdnüsse … Spur“ mit 4 pt Oberlänge hart abgeschnitten (Bild
         // 3-ergebnis-mia, y 783–787). Der Verlauf nimmt nur diesen Rest weg; ganze Zeilen darüber bleiben voll lesbar.
         // Lauf 23 (Z6): eine Zeile hoch (24 pt, `fadeHeight`), damit keine Zeile halb hart unter der Leiste steht.
-        .overlay(alignment: .top) {
-            LinearGradient(colors: [CheckResultView.barBackground.opacity(0), CheckResultView.barBackground],
-                           startPoint: .top, endPoint: .bottom)
-                .frame(height: CheckResultView.fadeHeight)
-                .offset(y: -CheckResultView.fadeHeight)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
+        // Lauf 27 (AH1, Sicherheit): Verlauf entfernt. Gemessen (Bild 3-ergebnis, Lauf 26): Linie bei y ≈ 752, Verlauf
+        // ab 728; die Begründung „Kiwi … enthalten“ (y ≈ 735–748) stand ganz über der Linie, wirkte im Verlauf aber
+        // halb verblasst wie gekürzt. Jetzt nur noch die ruhige Linie: Was darüber steht, ist voll lesbar; was weitergeht,
+        // sagt „Weitere Begründungen ↓“ in der Leiste.
     }
 
     /// Lauf 19 (T7): „Schließen“ oben nur ohne Bericht (dort fehlt „Fertig“); immer rechts wie auf allen Blättern.
@@ -248,7 +246,13 @@ struct CheckResultView: View {
     /// Leiste bei y 786, der 12-pt-Verlauf ab y 774; „Erdnüsse … Spur“ (y 776–790, 3-ergebnis-mia) und „Weitere
     /// Allergene im Produkt (3)“ (y 771–785, 3-ergebnis-zutaten) standen halb darin, halb unter der Leiste und wirkten
     /// hart abgeschnitten. Jetzt läuft jede Zeile, die die Leiste erreicht, ganz im Verlauf aus.
+    /// Lauf 27 (AH1): nicht mehr gezeichnet (`barFade` = 0). Bleibt als Kantenzone für den Hinweis: Endet eine
+    /// Begründung weniger als eine Zeile über der Linie, zeigt die Leiste „Weitere Begründungen ↓“ (`ReasonEdgeHint`).
     static let fadeHeight: CGFloat = 24
+    /// Lauf 27 (AH1, Sicherheit): Höhe des sichtbaren Verlaufs über der Fertig-Leiste – keiner, nur die Linie.
+    static let barFade: CGFloat = 0
+    /// Lauf 27 (AH1/AH2): freier Raum am Listenende zwischen letzter Zeile und Linie (ohne Verlauf ganz sichtbar).
+    static var endGap: CGFloat { bottomPadding - barFade }
     /// Lauf 22 (Y4): Zeilenhöhe der Begründung (Fließtext), gegen die der Verlauf gemessen wird (getestet).
     static let bodyLineHeight: CGFloat = 20
     /// D24: Abstand unter dem letzten Inhalt (vorher 24). Lauf 15 (O8): 64 statt 40 – die letzte Zeile wurde vom
@@ -291,6 +295,10 @@ struct CheckResultView: View {
         check = new
         let all = (try? context.fetch(FetchDescriptor<Check>())) ?? []
         previous = ShelfInsights.previous(of: new, in: all)
+        if CheckResultView.showsNoHitSample {
+            let key = ShelfInsights.productKey(name: current.product.name, brand: current.product.brand)
+            sampleDate = all.filter { $0 !== new && $0.productKey == key }.map(\.date).max()
+        }
         if AllergenCheck.verdict(for: current, profile: profile).level == .nothingFound { core.notePositiveMoment() }
         Achievements.evaluate(checks: all, badges: badges)
     }
@@ -317,6 +325,17 @@ struct CheckResultView: View {
     }
     static let screenshotHour = 9
     static let screenshotMinute = 41
+
+    /// Lauf 27 (AH3, Sicherheit/Vertrauen): gespeichertes Datum des gezeigten Produkts (nur Bildschirmfoto „Kein
+    /// Treffer“: das Beispiel „Hafer-Kekse“ ist schon in „Produkte“ gespeichert).
+    @State private var sampleDate: Date?
+
+    /// Lauf 27 (AH3): Datum im Bericht aus derselben Quelle wie die Zeile in „Produkte“. Zeigt der Bericht ein schon
+    /// gespeichertes Produkt (nur Bildschirmfoto), gilt dessen Datum; sonst die gesicherte Prüfung, vorher die Prüfzeit.
+    /// Vorher: Liste „Geprüft am 27. Dez.“, Bericht „29.12. · 9:41“ für dieselben Hafer-Kekse.
+    static func reportDate(saved: Date?, storedSample: Date?, opened: Date) -> Date {
+        storedSample ?? saved ?? opened
+    }
 
     /// Lauf 25 (AE3): Uhrzeit der Beispielprüfungen (nur Bildschirmfotos) eine Minute vor der festen Prüfzeit, damit die
     /// Reihenfolge bleibt (die Prüfung im Bericht ist die neueste, `ShelfInsights.previous` findet die frühere).

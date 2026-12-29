@@ -435,6 +435,8 @@
 "verdict.none.noguarantee" = "Keine Garantie.";
 "bon.changed.below" = "Rezeptur geändert – Details unten";
 "spot.read" = "Im Foto gelesen";
+"spot.read.excerpt" = "Im Foto gelesen – Ausschnitt";
+"shelf.recheck.named" = "%@ erneut prüfen";
 "card.lang.all" = "Alle %d";
 "plan.preview" = "Beispiel · So sieht ein Prüfbericht aus";
 "plan.preview.before" = "Zucker, ";

@@ -435,6 +435,8 @@
 "verdict.none.noguarantee" = "No guarantee.";
 "bon.changed.below" = "Recipe changed – details below";
 "spot.read" = "Read in the photo";
+"spot.read.excerpt" = "Read in the photo – excerpt";
+"shelf.recheck.named" = "Check %@ again";
 "card.lang.all" = "All %d";
 "plan.preview" = "Example · This is what a report looks like";
 "plan.preview.before" = "Sugar, ";

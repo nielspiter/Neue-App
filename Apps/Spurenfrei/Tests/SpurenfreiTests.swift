@@ -3305,7 +3305,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(CheckReport.headTitle(productName: "", brand: ""), T("bon.head"))
         let now = Date()
         // Lauf 19 (T6, gewollt): auch heute mit Datum vor der Uhrzeit („29.12. · 09:41“).
-        XCTAssertTrue(CheckReport.headTime(now, now: now).hasSuffix(" · " + now.formatted(date: .omitted, time: .shortened)))
+        // Lauf 27 (AH3, gewollt): nur das Datum, im selben Format wie die Zeile in „Produkte“ – auch heute nie nur eine Uhrzeit.
+        XCTAssertEqual(CheckReport.headTime(now, now: now), CheckDate.day(now))
+        XCTAssertNotEqual(CheckReport.headTime(now, now: now), now.formatted(date: .omitted, time: .shortened))
         // Querverweis: dieselbe Liste für eine andere Person.
         let other = CrossCheck.make(person: Person(id: Person.meID, name: "Ich", profile: severe), analysis: analysis,
                                     theme: AppRecipe.theme)
@@ -5551,8 +5553,8 @@ final class SpurenfreiTests: XCTestCase {
     func testLauf19T6HeadDateAndSaveLabel() {
         let date = Date()
         let head = CheckReport.headTime(date, now: date)
-        XCTAssertTrue(head.hasPrefix(date.formatted(.dateTime.day().month(.twoDigits))), head)
-        XCTAssertTrue(head.hasSuffix(date.formatted(date: .omitted, time: .shortened)), head)
+        // Lauf 27 (AH3): Datum wie in „Produkte“ (`CheckDate.day`), ohne Uhrzeit – nie nur die Uhrzeit.
+        XCTAssertEqual(head, CheckDate.day(date), head)
         XCTAssertNotEqual(head, date.formatted(date: .omitted, time: .shortened))
         XCTAssertNotEqual(FavoriteButton.title(on: true), FavoriteButton.title(on: false))
         XCTAssertEqual(FavoriteButton.symbol(on: true), "star.fill")
@@ -6173,7 +6175,8 @@ final class SpurenfreiTests: XCTestCase {
     func testLauf22Y7UniformMetaLine() throws {
         XCTAssertTrue(ShelfView.rowsShowDate)
         let date = Date(timeIntervalSince1970: 1_798_000_000)
-        let day = date.formatted(date: .abbreviated, time: .omitted)
+        // Lauf 27 (AH3): Datum im Format des Belegkopfs (`CheckDate.day`, vorher `.abbreviated`).
+        let day = CheckDate.day(date)
         XCTAssertEqual(CheckRow.metaLine(count: 1, latest: date), T("shelf.row.date", day))
         XCTAssertEqual(CheckRow.metaLine(count: 7, latest: date), CheckRow.countLine(7, latest: date))
         XCTAssertTrue(CheckRow.metaLine(count: 1, latest: date).contains(day))
@@ -6258,7 +6261,8 @@ final class SpurenfreiTests: XCTestCase {
         let date = Date(timeIntervalSince1970: 1_798_000_000)
         let dishLine = CheckRow.metaLine(count: 1, latest: date, kind: .dish)
         XCTAssertTrue(dishLine.hasPrefix(T("check.unnamed.dish")), dishLine)
-        XCTAssertTrue(dishLine.contains(date.formatted(date: .abbreviated, time: .omitted)), dishLine)
+        // Lauf 27 (AH3): Datum im Format des Belegkopfs.
+        XCTAssertTrue(dishLine.contains(CheckDate.day(date)), dishLine)
         XCTAssertTrue(CheckRow.metaLine(count: 1, latest: date, kind: .menu).hasPrefix(T("check.unnamed.menu")))
         XCTAssertEqual(CheckRow.metaLine(count: 1, latest: date, kind: .label), CheckRow.metaLine(count: 1, latest: date))
         XCTAssertNil(CheckRow.kindName(.label))
@@ -6330,6 +6334,9 @@ final class SpurenfreiTests: XCTestCase {
     /// Lauf 23, Z6: über „Fertig“ ein Verlauf von mindestens einer Zeile; am Listenende eine ganze Zeile Luft darüber.
     @MainActor
     func testLauf23Z6ListEndClearOfDoneBar() {
+        // Lauf 27 (AH1): der Verlauf wird nicht mehr gezeichnet (`barFade` = 0); `fadeHeight` ist nur noch die
+        // Kantenzone für „Weitere Begründungen ↓“.
+        XCTAssertEqual(CheckResultView.barFade, 0)
         XCTAssertGreaterThanOrEqual(CheckResultView.fadeHeight, CheckResultView.bodyLineHeight)
         XCTAssertGreaterThanOrEqual(CheckResultView.endGapAboveFade, CheckResultView.bodyLineHeight)
         XCTAssertEqual(CheckResultView.endGapAboveFade, CheckResultView.bottomPadding - CheckResultView.fadeHeight)
@@ -6342,7 +6349,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertFalse(ShieldView.scanCardShowsPerson)
         XCTAssertTrue(ShieldView.recentShowsDate)
         let date = Date(timeIntervalSince1970: 1_798_000_000)
-        XCTAssertTrue(CheckRow.metaLine(count: 1, latest: date).contains(date.formatted(date: .abbreviated, time: .omitted)))
+        // Lauf 27 (AH3): Datum im Format des Belegkopfs (`CheckDate.day`).
+        XCTAssertTrue(CheckRow.metaLine(count: 1, latest: date).contains(CheckDate.day(date)))
     }
 
     /// Lauf 23, Z12: „3 von 3“ mittig auf der Höhe des Fragebogen-Zählers; der Mehrbedarf ist an Abständen ausgeglichen.
@@ -6502,8 +6510,10 @@ final class SpurenfreiTests: XCTestCase {
     /// bleibt über dem Verlauf eine Zeile frei.
     @MainActor
     func testLauf24AB16CardEdgeFade() {
-        XCTAssertEqual(AllergyCardScreen.edgeFade, CheckResultView.fadeHeight)
-        XCTAssertLessThanOrEqual(810 - AllergyCardScreen.edgeFade, 803, "Zeile beginnt im Verlauf")
+        // Lauf 27 (AH15): kein Verlauf mehr (wie über „Fertig“); die Karte endet ganz über der Menüleiste.
+        XCTAssertEqual(AllergyCardScreen.edgeFade, CheckResultView.barFade)
+        XCTAssertLessThanOrEqual(AllergyCardScreen.measuredCardEnd - AllergyCardScreen.savedLauf27,
+                                 AllergyCardScreen.tabBarTop - AllergyCardScreen.cardGapToTabBar)
         XCTAssertGreaterThanOrEqual(AllergyCardScreen.endGapAboveFade, 20)
     }
 
@@ -6823,5 +6833,171 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertGreaterThan((dark >> 8) & 0xFF, (dark >> 16) & 0xFF)
         let light = rgb(AppRecipe.petrolUI, dark: false)
         XCTAssertGreaterThan(light & 0xFF, (light >> 16) & 0xFF)
+    }
+
+    // MARK: Lauf 27 (Design)
+
+    /// Lauf 27, AH1 (Sicherheit): kein Verlauf über der Fertig-Leiste – nur die Linie. Gemessen (Bild 3-ergebnis,
+    /// Lauf 26): Linie y ≈ 752, Begründung „Kiwi … enthalten“ endet y ≈ 748; im 24-pt-Verlauf wirkte sie halb verblasst.
+    @MainActor
+    func testLauf27AH1NoFadeOverDoneBar() {
+        XCTAssertEqual(CheckResultView.barFade, 0)
+        let line: CGFloat = 752
+        let reasonBottom: CGFloat = 748
+        // Ohne Verlauf steht die Zeile ganz und unverblasst über der Linie (vorher lag sie im Verlauf).
+        XCTAssertLessThanOrEqual(reasonBottom, line - CheckResultView.barFade)
+        XCTAssertGreaterThan(reasonBottom, line - CheckResultView.fadeHeight, "lag vorher im Verlauf")
+        // Am Listenende: mindestens zwei Zeilen frei über der Linie.
+        XCTAssertEqual(CheckResultView.endGap, CheckResultView.bottomPadding - CheckResultView.barFade)
+        XCTAssertGreaterThanOrEqual(CheckResultView.endGap, CheckResultView.bodyLineHeight * 2)
+        // „Weitere Begründungen ↓“ bleibt in der Leiste, sobald eine Begründung darunter liegt.
+        XCTAssertTrue(ReasonEdgeHint.hasMore(bottoms: [line + CheckResultView.bodyLineHeight], visibleBottom: line,
+                                             fade: CheckResultView.fadeHeight))
+        XCTAssertGreaterThan(CheckResultView.barLine, 0)
+    }
+
+    /// Lauf 27, AH2: „Gelesenen Text berichtigen“ steht vor dem Fuß des Belegs, nicht als Letztes unter der Leiste.
+    /// Gemessen (Bild 3-ergebnis-mia-kein-treffer, Lauf 26): Knopf y ≈ 776–792, Linie der Leiste y 791.
+    @MainActor
+    func testLauf27AH2CorrectionAboveFoot() throws {
+        XCTAssertEqual(CheckReport.endParts, [.correct, .foot])
+        let correct = try XCTUnwrap(CheckReport.endParts.firstIndex(of: .correct))
+        let foot = try XCTUnwrap(CheckReport.endParts.firstIndex(of: .foot))
+        XCTAssertLessThan(correct, foot)
+        let buttonTop: CGFloat = 776
+        let barLine: CGFloat = 791
+        let footHeight: CGFloat = 70
+        XCTAssertLessThan(buttonTop, barLine)
+        XCTAssertLessThanOrEqual(buttonTop + CheckResultView.bodyLineHeight - footHeight, barLine - CheckResultView.barFade)
+        XCTAssertNotEqual(T("report.correct"), "report.correct")
+    }
+
+    /// Lauf 27, AH3 (Sicherheit/Vertrauen): Datum in „Produkte“ und im Bericht aus einer Quelle und im selben Format.
+    @MainActor
+    func testLauf27AH3OneDateFormat() {
+        let date = Date(timeIntervalSince1970: 1_798_000_000)
+        let head = CheckReport.headTime(date)
+        XCTAssertEqual(head, CheckDate.day(date))
+        XCTAssertTrue(CheckRow.metaLine(count: 1, latest: date).contains(head))
+        XCTAssertTrue(CheckRow.countLine(7, latest: date).contains(head))
+        XCTAssertTrue(CheckRow.metaLine(count: 1, latest: date, kind: .dish).contains(head))
+        // Zeigt der Bericht ein schon gespeichertes Produkt, gilt dessen Datum (dieselbe Quelle wie die Zeile).
+        let stored = date.addingTimeInterval(-2 * 86_400)
+        let opened = date
+        XCTAssertEqual(CheckResultView.reportDate(saved: opened, storedSample: stored, opened: opened), stored)
+        XCTAssertEqual(CheckResultView.reportDate(saved: stored, storedSample: nil, opened: opened), stored)
+        XCTAssertEqual(CheckResultView.reportDate(saved: nil, storedSample: nil, opened: opened), opened)
+        XCTAssertEqual(CheckReport.headTime(CheckResultView.reportDate(saved: nil, storedSample: stored, opened: opened)),
+                       CheckDate.day(stored))
+        // VoiceOver liest dasselbe Datum.
+        XCTAssertTrue(CheckReport.headLine(date: date, personName: nil).hasPrefix(head))
+    }
+
+    /// Lauf 27, AH4 (Sicherheit): Die Legende erklärt jede Stufe, die im Bericht als Zeichen oder Markierung steht –
+    /// auch „möglich“, wenn nur ein Wort im Text so markiert ist. In Listen steht das Wort neben dem Zeichen.
+    @MainActor
+    func testLauf27AH4LegendExplainsPossible() throws {
+        let hit = Hit(key: "nuts", title: Allergen.nuts.title, status: .contains, reason: "", allergen: .nuts, fromText: true)
+        let verdict = Verdict(level: .contains, hits: [hit], tracesMatter: true, readable: .full, kind: .label)
+        let possibleWord = MarkedWord(id: 1, text: "x", status: .possible, term: "x")
+        let plainWord = MarkedWord(id: 2, text: "y", status: nil, term: "y")
+        let marking = LabelMarking(ingredients: [plainWord, possibleWord], traces: [])
+        XCTAssertEqual(CheckReport.legendStages(verdict: verdict, marking: marking), [.contains, .possible])
+        // Nur Treffer „möglich“ (z. B. Gericht ohne Zutatenliste): die Legende zeigt „möglich“.
+        let guess = Hit(key: "peanuts", title: Allergen.peanuts.title, status: .possible, reason: "", allergen: .peanuts,
+                        fromText: false)
+        let unclear = Verdict(level: .unclear, hits: [guess], tracesMatter: false, readable: .none, kind: .dish)
+        let empty = LabelMarking(ingredients: [], traces: [])
+        XCTAssertEqual(CheckReport.legendStages(verdict: unclear, marking: empty), [.possible])
+        // Jede Stufe aus Treffern und Markierungen steht in der Legende.
+        for status in FindingStatus.allCases {
+            let word = MarkedWord(id: 3, text: "z", status: status, term: "z")
+            let stages = CheckReport.legendStages(verdict: verdict, marking: LabelMarking(ingredients: [], traces: [word]))
+            XCTAssertTrue(stages.contains(status), "\(status)")
+            XCTAssertTrue(stages.contains(.contains))
+        }
+        XCTAssertEqual(CheckReport.legendStages(
+            verdict: Verdict(level: .nothingFound, hits: [], tracesMatter: false, readable: .full, kind: .label),
+            marking: empty), [])
+        // Listen: Zeichen „möglich“ immer mit dem Wort (Zeile „möglich: …“).
+        let stages = HitList.stages(unclear)
+        XCTAssertEqual(stages.map(\.status), [.possible])
+        XCTAssertEqual(stages.first?.symbol, FindingStatus.possible.symbol)
+        XCTAssertTrue((stages.first?.text ?? "").contains(T("bon.possible")), stages.first?.text ?? "")
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            let word = try XCTUnwrap(table["bon.possible"], language)
+            XCTAssertTrue((table["summary.possible"] ?? "").contains(word), language)
+        }
+    }
+
+    /// Lauf 27, AH5: „erneut prüfen“ nennt bei einem Produkt seinen Namen, bei mehreren die Zahl.
+    @MainActor
+    func testLauf27AH5RecheckNamesProduct() throws {
+        let name = DemoProducts.oatCookiesName
+        let one = ShelfView.recheckTitle(count: 1, overall: false, names: [name])
+        XCTAssertEqual(one, T("shelf.recheck.named", name))
+        XCTAssertTrue(one.contains(name), one)
+        XCTAssertEqual(ShelfView.recheckTitle(count: 1, overall: true, names: [name]), one)
+        XCTAssertEqual(ShelfView.recheckTitle(count: 3, overall: false, names: [name, "a", "b"]),
+                       ShelfView.recheckTitle(count: 3))
+        XCTAssertEqual(ShelfView.recheckTitle(count: 1, overall: false, names: []), ShelfView.recheckTitle(count: 1))
+        XCTAssertEqual(ShelfView.recheckTitle(count: 1, overall: false, names: [" "]), ShelfView.recheckTitle(count: 1))
+        // Namen aus derselben Auswahl wie die Zahl (`bannerCount`).
+        XCTAssertEqual(ShelfView.recheckNames(due: ["a", "b"], dueShown: ["b"], filtered: true), ["b"])
+        XCTAssertEqual(ShelfView.recheckNames(due: ["a", "b"], dueShown: [], filtered: true), ["a", "b"])
+        XCTAssertEqual(ShelfView.recheckNames(due: ["a"], dueShown: ["a"], filtered: false), ["a"])
+        for language in SpurenfreiTests.lauf10Languages {
+            let text = try XCTUnwrap(try lauf10Table(language)["shelf.recheck.named"], language)
+            XCTAssertTrue(text.contains("%@"), language)
+        }
+    }
+
+    /// Lauf 27, AH6: Belegkopf mit Trenner „·“ vor dem Datum, als ein Text (bricht bei langen Namen um).
+    @MainActor
+    func testLauf27AH6HeadSeparatorBeforeDate() {
+        let date = Date(timeIntervalSince1970: 1_798_000_000)
+        let title = CheckReport.headTitle(productName: DemoProducts.oatCookiesName, brand: DemoProducts.oatCookiesBrand)
+        let head = CheckReport.headText(productName: DemoProducts.oatCookiesName, brand: DemoProducts.oatCookiesBrand,
+                                        date: date)
+        XCTAssertEqual(head, title + CheckReport.headSeparator + CheckReport.headTime(date))
+        XCTAssertTrue(CheckReport.headSeparator.contains("·"))
+        XCTAssertTrue(head.hasSuffix(CheckReport.headSeparator + CheckDate.day(date)), head)
+        XCTAssertNil(CheckReport.headTitleLineLimit)
+    }
+
+    /// Lauf 27, AH7: gekürzter Auszug unter dem Foto heißt sichtbar „Ausschnitt“; ganzer Text ohne Zusatz.
+    @MainActor
+    func testLauf27AH7ExcerptMarked() throws {
+        let mark = PhotoSpot.ellipsis
+        XCTAssertEqual(PhotoSpot.readLabel(mark + " a b"), T("spot.read.excerpt"))
+        XCTAssertEqual(PhotoSpot.readLabel("a b " + mark), T("spot.read.excerpt"))
+        XCTAssertEqual(PhotoSpot.readLabel("a b."), T("spot.read"))
+        // Aus `readText`: geht der Satz davor weiter, steht „…“ und damit „Ausschnitt“.
+        let text = PhotoSpot.readText(lines: ["a,", "b c.", "d"], range: 1...1)
+        XCTAssertEqual(PhotoSpot.isExcerpt(text), text.hasPrefix(mark) || text.hasSuffix(mark), text)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            let read = try XCTUnwrap(table["spot.read"], language)
+            let excerpt = try XCTUnwrap(table["spot.read.excerpt"], language)
+            XCTAssertTrue(excerpt.hasPrefix(read), language)
+            XCTAssertNotEqual(excerpt, read, language)
+        }
+    }
+
+    /// Lauf 27, AH15: Allergie-Karte endet ganz über der Menüleiste (Zackenrand sichtbar), ohne Verlauf.
+    @MainActor
+    func testLauf27AH15CardClearOfTabBar() {
+        XCTAssertEqual(AllergyCardScreen.edgeFade, 0)
+        XCTAssertEqual(AllergyCardScreen.savedLauf27,
+                       (14 - AllergyCardScreen.sectionSpacing) * 4 + (16 - AllergyCardScreen.previewVertical) * 2
+                       + (4 - AllergyCardScreen.titleSpacing))
+        XCTAssertGreaterThan(AllergyCardScreen.measuredCardEnd, AllergyCardScreen.tabBarTop, "vorher angeschnitten")
+        XCTAssertLessThanOrEqual(AllergyCardScreen.measuredCardEnd - AllergyCardScreen.savedLauf27
+                                 + AllergyCardScreen.cardGapToTabBar, AllergyCardScreen.tabBarTop)
+        XCTAssertGreaterThanOrEqual(AllergyCardScreen.cardGapToTabBar, 24)
+        XCTAssertGreaterThanOrEqual(AllergyCardScreen.sectionSpacing, 8)
+        XCTAssertGreaterThanOrEqual(AllergyCardScreen.previewVertical, 12)
+        XCTAssertGreaterThanOrEqual(AllergyCardScreen.endGapAboveFade, 20)
     }
 }

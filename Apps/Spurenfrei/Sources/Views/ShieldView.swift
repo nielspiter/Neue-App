@@ -583,8 +583,9 @@ struct CheckRow: View {
     /// Lauf 23 (Z2, Sicherheit): Gerichte und Speisekarten nennen ihre Art vorn („Gericht · Geprüft am …“) – sonst
     /// stand „Pad Thai“ wie eine Packung in der Liste.
     static func metaLine(count: Int, latest: Date, kind: CheckKind = .label) -> String {
+        // Lauf 27 (AH3): Datum im selben Format wie der Belegkopf im Bericht (`CheckDate.day`).
         let date = count > 1 ? countLine(count, latest: latest)
-            : T("shelf.row.date", latest.formatted(date: .abbreviated, time: .omitted))
+            : T("shelf.row.date", CheckDate.day(latest))
         guard let name = kindName(kind) else { return date }
         return name + " · " + date
     }
@@ -872,9 +873,9 @@ struct CheckRow: View {
         return luminance(color) < 0.6 ? Color.white : Color(hex: 0x2B2420)
     }
 
-    /// "4× geprüft · zuletzt 26. Dez. 2026".
+    /// "4× geprüft · zuletzt 26.12.2026". Lauf 27 (AH3): Datum wie im Belegkopf (`CheckDate.day`).
     static func countLine(_ count: Int, latest: Date) -> String {
-        T("shelf.row.count", count, latest.formatted(date: .abbreviated, time: .omitted))
+        T("shelf.row.count", count, CheckDate.day(latest))
     }
 
     /// Was in der Zeile unter dem Namen steht: Treffer rot, Spuren rot bei schwerer Allergie, sonst bernstein,
