@@ -384,3 +384,29 @@ V17 7-bezahlseite (Kern) y≈353: „Günstiger pro Monat“ ohne Zahl; „nur 1
 V18 bezahlseite-groesste-schrift (Kern): Preis und Monatsplan unter der Falz, nur „Jährlich“ sichtbar; Plankarte bei XXL zweizeilig kompakt (Preis unter Titel), Abzeichen kleiner.
 Für 9+: Bildschirmrand-Handwerk (V1, V2, V8) sauber, ein einziges stimmiges Beispieldaten-Set (V3–V5), eigenes Retten-Symbol (V7), Kern-Bildschirme in App-Theme (V14) und Grau-Kontrast ≥4,5:1 (V12).
 Stillstand-Hinweis (Bauer): App-Noten L14 8,1 · L16 8,2 · L17 8,2. Die Abzüge sind Handwerk (Ränder über Knopf/Leiste, Beispieldaten) und Kern-Bildschirme, kein Konzept-Problem (Entwurfswahl Küchentisch L4 bleibt). Darum keine neue Entwurfsrunde, sondern Lauf 18 gezielt auf V1–V13; Kern-Punkte an Steuerung gemeldet (an-steuerung.md 29.12.).
+
+## Lauf 18 Design (29.12./30.12., frischer Prüfer, Bilder 281d0360a aus Stand d91bd03e9, Mac grün 254 Tests)
+Gesamt: 1 Klarheit 7,5 · 2 Ästhetik 7,5 · 3 Handwerk 7,0 · 4 Eigenständigkeit 7,5 · 5 Durchgängigkeit 7,0 = Ø 7,3
+Nur App-eigene: 1 Klarheit 8,0 · 2 Ästhetik 8,0 · 3 Handwerk 7,5 · 4 Eigenständigkeit 8,5 · 5 Durchgängigkeit 7,5 = Ø 7,9
+X1 1-fragebogen + 1-fragebogen-auswahl + 3b-zustimmung + 7-bezahlseite, ganzes Bild (Kern): reines Weiß/Schwarz und Strich-Symbole statt Creme-Grund, Serifen-Titel und Farb-Illustrationen der App; Bruch beim Übergang zu 2-plan (y 0–900). Vorschlag: Theme-Hintergrund/Titelschrift/Illustrationsstil des Rezepts in Fragebogen, Zustimmung, Bezahlseite durchreichen.
+X2 1-fragebogen y 546: „Bleibt lokal · gesendet: Fotos + Angaben“ widerspricht sich in einer Zeile (App-Text q.welcome.b3). Vorschlag: „Vorrat bleibt auf deinem iPhone – nur das Foto wird ausgewertet“.
+X3 2-plan y 570–595: „drei Fächer: heute, morgen und übermorgen, hat Zeit“ liest sich wie vier. Vorschlag: „drei Fächer: Heute · Bald · Hat Zeit“ (dann auch Start-Überschrift y 433 „Bald (1–2 Tage)“). Chip y 411 „alles“ klein → „Isst alles“.
+X4 3-start + 8-dunkel y 630: Eier-Bild links im Kreis angeschnitten (Ei läuft über die Kreiskante); ebenso 3c y 422 und Einkauf-Chip y 618. Vorschlag: Bild im Kreis mit 4 pt Innenabstand zentrieren.
+X5 3-start y 125 „Heute weg: 2 Sachen“: „weg“ mehrdeutig (schon weg? muss weg?); Unterzeile y 161 „die das zuerst nutzen“ unklarer Bezug. Vorschlag: „Heute verbrauchen: 2 Sachen“ / „…, die genau das zuerst nutzen“.
+X6 4-rezepte y 249 vs 4-rezept y 344 vs 9-ergebnis y 573: Liste nennt „Reis vom Vortag, Spinat, Eier +1“ und versteckt Feta, obwohl Feta (nicht Eier) zu „Rettet 3“ zählt. Vorschlag: gerettete Zutaten zuerst, Feta vor Eier, überall gleiche Reihenfolge.
+X7 4-rezept y 585–605: Feta zählt als gerettet, trägt aber nur graues „noch ca. 1 Tag“, Reis/Spinat rot „heute verbrauchen“. Vorschlag: Feta-Zeile mit Akzent „morgen verbrauchen“ (orange), damit „Rettet …“-Band y 344 sichtbar belegt ist.
+X8 4-rezept y 40–215 + 4-rezepte y 255: Bild „Reispfanne“ ist eine Suppenschale mit Frühlingszwiebel-Ringen, kein Spinat, keine Pfanne. Vorschlag: Pfannen-Illustration mit Spinatblättern und Feta-Würfeln (Stil wie Omelett-Pfanne).
+X9 4-vorrat-bearbeiten y 465: Sheet-Titel „Reis vom Vortag bearbeit…“ abgeschnitten, Name steht y 555 ohnehin doppelt. Vorschlag: Titel nur „Bearbeiten“.
+X10 5-fortschritt y 553: Abzeichen „3 Tage in Folge“ rechts am Rand abgeschnitten (x ≈ 392). Vorschlag: Abzeichen-Reihe mit Seitenrand 20 pt beginnen/enden oder Text zweizeilig; „Wochenziel / diese Woche“ y 573 → „0 von 3 Gerichten“.
+X11 5-fortschritt y 660 + 4-rezept y 302 + 9-ergebnis y 520: dasselbe Tropfen-/Flammen-Symbol für kcal und „Tage in Folge“ – mehrdeutig. Vorschlag: kcal ohne Symbol oder „kcal“-Text, Serie mit eigenem Kalender-/Flammen-Symbol.
+X12 5-fortschritt y 250–330: Glas-Illustration fast leer, 4 winzige Punkte bei 4/30 – wirkt leer statt belohnend. Vorschlag: größere Lebensmittel-Symbole, sichtbarer Füllstand; Monatsziel 30 als „dein Ziel, änderbar“ markieren.
+X13 4-rezepte y 676: „Paprika-Kartoffeln und Gem…“ abgeschnitten, unklar wie viele Gerichte gekocht. Vorschlag: „2 Gerichte gekocht“ + Aufklappen.
+X14 3c-start-leer y 300–440: Beispiel-Karte nutzt kleine 11-pt-Grauzeilen „bis heute · geschätzt“ und bricht „Reis vom / Vortag“ um; Beispiel wirkt wie echter Vorrat. Vorschlag: Karte leicht entsättigt/gestrichelt, einzeilige Namen.
+X15 3c-start-leer y 802 + 6-profil y 258: „Noch 3 Fotos gratis“ nur im Leerzustand, im gefüllten Start (3-start) fehlt jeder Hinweis. Vorschlag: einheitlich kleiner Zähler unter dem Hauptknopf.
+X16 6-profil y 890 (Kern-Platzhalter, App-Text?): „z. B. Salz, Öl, Nudeln, Reis…“ während Einkaufsliste y 291 Nudeln als „Noch kaufen“ führt und Rezept y 636 nur Salz/Pfeffer/Öl/Wasser voraussetzt. Vorschlag: Platzhalter = „Salz, Pfeffer, Öl“.
+X17 6-profil y 210/648/844 (Kern): Abschnitts-Überschriften hellgrau auf Creme, Kontrast knapp (≈3:1). Vorschlag: Sekundärtext dunkler (≥4,5:1).
+X18 7-bezahlseite y 354 (Kern): „Günstiger pro Monat“ ohne Zahl; Vorschlag: „nur 1,25 € im Monat · spart 58 %“. bezahlseite-groesste-schrift y 95 (Kern): X-Zeichen sprengt den grauen Kreis; Kreis mitskalieren.
+X19 9-ergebnis y 520 vs 4-rezepte y 249: Ergebnis zeigt „Einfach · kcal“, Rezeptliste nicht – gleiche Karte, zwei Fassungen. Vorschlag: eine Rezeptkarten-Komponente.
+X20 4-einkaufsliste y 660–810: großer Leerraum, keine Sammelaktion. Vorschlag: „Alles fürs Rezept hinzufügen“-Knopf unter „Fehlt“ oder Liste nach oben verdichten.
+Für 9+ fehlt: Kern-Bildschirme im Restlos-Stil (X1, X17, X18), eine einzige stimmige Datenlogik über alle Bilder (X6, X7, X13, X15, X16), saubere Kanten ohne Abschneiden (X4, X9, X10) und ein echtes Pfannen-Bild für das Hauptrezept (X8).
+Hinweis (Bauer): Ränder über Knopf/Leiste diesmal ohne Befund (nachgemessen gebaut). Neue Befunde sind Daten-/Bild-Stimmigkeit und Kern; Lauf 19 auf X2–X16, X19, X20.
