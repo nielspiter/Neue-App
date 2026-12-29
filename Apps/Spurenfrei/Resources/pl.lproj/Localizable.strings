@@ -84,6 +84,7 @@
 
 "favorite.add" = "Dodaj do zapisanych";
 "favorite.remove" = "Usuń z zapisanych";
+"favorite.nowHit" = "Zapisane, ale teraz z trafieniem – nie pasuje";
 
 "group.fructose" = "Fruktoza";
 "group.fructose.ex" = "Cukier owocowy, miód, syrop z agawy, cukier inwertowany, sorbitol";

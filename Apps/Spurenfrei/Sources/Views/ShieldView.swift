@@ -559,6 +559,16 @@ struct CheckRow: View {
     /// Lauf 14 (AB4): neutral „Gleicher Name, andere Zutaten – zuletzt am … geprüft“ (es kann auch eine zweite echte
     /// Sorte sein, keine ältere Rezeptur). Kein ruhiges Urteil bleibt.
     var recheckedLater: Date? = nil
+    /// Lauf 18 (G8): Steht das Produkt auf der Merkliste der gewählten Person (Produktliste)?
+    var isSaved = false
+
+    /// Lauf 18 (G8): Steht das Produkt auf der Merkliste („passt für mich“), hat aber mit dem aktuellen Profil einen
+    /// Treffer, warnt die Zeile deutlich (der Stern allein wirkte wie „passt“).
+    static func warnsSaved(_ verdict: Verdict?, saved: Bool) -> Bool {
+        saved && !(verdict?.hits.isEmpty ?? true)
+    }
+
+    static let savedWarningSymbol = "star.slash.fill"
 
     /// Lauf 13 (Z1): Zeichen und Farbe des Hinweises „Ältere Rezeptur“.
     static let olderSymbol = "clock.arrow.circlepath"
@@ -644,6 +654,18 @@ struct CheckRow: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(line.color)
+                }
+                if CheckRow.warnsSaved(verdict, saved: isSaved) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Image(systemName: CheckRow.savedWarningSymbol)
+                            .font(.system(size: 12, weight: .semibold))
+                            .accessibilityHidden(true)
+                        Text(T("favorite.nowHit"))
+                            .font(theme.font(.caption, weight: .bold))
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(Palette.hitLine)
                 }
                 if isDue {
                     HStack(spacing: 4) {

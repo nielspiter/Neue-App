@@ -26,12 +26,39 @@ enum Household {
     static let activeKey = "spurenfrei.activePerson"
     static let maxExtras = 5
 
-    static func extras(from data: Data) -> [ExtraPerson] {
-        (try? JSONDecoder().decode([ExtraPerson].self, from: data)) ?? []
+    /// Lauf 18 (G10): Ein Eintrag, der sich nicht lesen lässt (z. B. unbekannte Allergen-Kennung aus einer neueren
+    /// Fassung), wird einzeln übersprungen. Vorher fiel die ganze Liste weg und das nächste Speichern löschte alle.
+    private struct LenientExtra: Decodable {
+        let person: ExtraPerson?
+        init(from decoder: Decoder) throws {
+            person = try? ExtraPerson(from: decoder)
+        }
     }
 
-    static func encode(_ extras: [ExtraPerson]) -> Data {
-        (try? JSONEncoder().encode(Array(extras.prefix(maxExtras)))) ?? Data()
+    static func extras(from data: Data) -> [ExtraPerson] {
+        guard let list = try? JSONDecoder().decode([LenientExtra].self, from: data) else { return [] }
+        return list.compactMap { $0.person }
+    }
+
+    /// Lauf 18 (G10): Rohdaten der Einträge, die sich nicht lesen lassen. Sie bleiben beim Speichern erhalten.
+    static func unreadable(in data: Data) -> [Any] {
+        guard !data.isEmpty, let raw = (try? JSONSerialization.jsonObject(with: data)) as? [Any] else { return [] }
+        return raw.filter { item in
+            guard let itemData = try? JSONSerialization.data(withJSONObject: item, options: [.fragmentsAllowed]) else {
+                return true
+            }
+            return (try? JSONDecoder().decode(ExtraPerson.self, from: itemData)) == nil
+        }
+    }
+
+    /// Speichert die weiteren Personen. Lauf 18 (G10): Einträge aus `old`, die sich nicht lesen lassen, werden
+    /// unverändert hinten angehängt, nicht überschrieben.
+    static func encode(_ extras: [ExtraPerson], keeping old: Data = Data()) -> Data {
+        let fresh = (try? JSONEncoder().encode(Array(extras.prefix(maxExtras)))) ?? Data()
+        let kept = unreadable(in: old)
+        guard !kept.isEmpty, var list = (try? JSONSerialization.jsonObject(with: fresh)) as? [Any] else { return fresh }
+        list.append(contentsOf: kept)
+        return (try? JSONSerialization.data(withJSONObject: list)) ?? fresh
     }
 
     static func people(answersData: Data, extrasData: Data) -> [Person] {
@@ -53,6 +80,7 @@ enum Household {
     }
 
     static func saveExtras(_ extras: [ExtraPerson]) {
-        UserDefaults.standard.set(encode(extras), forKey: extrasKey)
+        UserDefaults.standard.set(encode(extras, keeping: UserDefaults.standard.data(forKey: extrasKey) ?? Data()),
+                                  forKey: extrasKey)
     }
 }

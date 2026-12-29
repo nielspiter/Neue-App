@@ -84,6 +84,7 @@
 
 "favorite.add" = "Add to saved list";
 "favorite.remove" = "Remove from saved list";
+"favorite.nowHit" = "Saved, but now has a match – not suitable";
 
 "group.fructose" = "Fructose";
 "group.fructose.ex" = "Fruit sugar, honey, agave syrup, invert sugar, sorbitol";

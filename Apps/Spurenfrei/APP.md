@@ -72,11 +72,11 @@ Tippen auf „Prüfen“:
 
 | Feld | Wann | An wen | Zweck |
 | --- | --- | --- | --- |
-| Foto(s), verkleinert, ohne Standort- und Kameradaten (bis zu 3) | je Prüfung | Vermittler (Cloudflare Workers), dann KI-Dienst (derzeit OpenAI) | Text lesen |
+| Foto(s), verkleinert, ohne Standort- und Kameradaten (höchstens 2: Hauptfoto und ein Zusatzfoto) | je Prüfung | Vermittler (Cloudflare Workers), dann KI-Dienst (derzeit OpenAI) | Text lesen |
 | Erste Sprache des iPhones (z. B. „de“; aus den iPhone-Einstellungen, kann von der Sprache der App abweichen) | je Prüfung | wie oben | Übersetzung und Texte in deiner Sprache; zusätzlich liefert der Dienst je Zutat eine englische Fassung, gegen die die App abgleicht |
 | Land/Region (aus den iPhone-Einstellungen) | je Prüfung | wie oben | Speisekarten-Kennzeichnung (z. B. Buchstaben A–R) |
 | Gewählte Art: `label`, `dish` oder `menu` (Zutatenliste, Gericht, Speisekarte) | je Prüfung | wie oben | Hinweis an die KI, was das Foto zeigen soll |
-| Geräte-Kennung `X-Device-Id` (zufällig, vom Kern erzeugt, kein Name, keine Apple-ID) | je Prüfung | nur Vermittler | Missbrauchsschutz und Tagesgrenze |
+| Geräte-Kennung `X-Device-Id` (zufällig, vom Kern erzeugt, kein Name, keine Apple-ID) | je Prüfung | nur Vermittler | Missbrauchsschutz (höchstens 30 Prüfungen pro Gerät und Minute) |
 
 Nicht übertragen: Allergenprofil, eigene Einträge, Stärke der Reaktion, Personen, Verlauf, Merkliste, Freitext (es gibt kein Beschreibungsfeld mehr). Die Texterkennung für „Stelle im Foto“ läuft nur auf dem iPhone. Das Profil würde das
 Urteil färben und ist Gesundheitsangabe; der Abgleich läuft auf dem Gerät. Am gebauten Stand noch zu prüfen: kein Aufruf

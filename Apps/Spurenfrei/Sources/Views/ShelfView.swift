@@ -217,7 +217,8 @@ struct ShelfView: View {
                                  timesChecked: group.count,
                                  variantNote: ShelfGroup.variantNote(group, among: allGroups), showsBadge: true,
                                  due: dueIDs.contains(ObjectIdentifier(group.latest)),
-                                 recheckedLater: ShelfGroup.recheckedLater(group, among: allGroups))
+                                 recheckedLater: ShelfGroup.recheckedLater(group, among: allGroups),
+                                 isSaved: group.checks.contains { $0.isFavorite(for: person.id) })
                     }
                     .buttonStyle(.plain)
                     .contextMenu {

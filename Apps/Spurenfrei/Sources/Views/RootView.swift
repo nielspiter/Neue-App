@@ -141,7 +141,9 @@ enum ScreenshotSupport {
         for sample in samples {
             let analysis = seededAnalysis(base: demo, sample: sample)
             let check = Check(analysis: analysis, photo: samplePhoto(sample.0))
-            check.isFavorite = sample.0 == DemoProducts.oatCookiesName
+            // Lauf 18 (G8): „Hafer-Kekse“ (Haselnüsse, Sesam-Spur) passt nicht für „Ich“ (Nüsse, Sesam), nur für Mia:
+            // auf Mias Merkliste, nicht auf der von „Ich“.
+            if sample.0 == DemoProducts.oatCookiesName { check.favoritePeople = DemoProducts.oatCookiesSavedFor }
             // Lauf 12 (Y8): Beispielprüfungen gelten als für „Ich“ gelesen.
             check.readForID = Person.meID
             check.packColorRGB = PackColor.rgb(photoData: check.photo)
@@ -204,6 +206,8 @@ enum ScreenshotSupport {
 enum DemoProducts {
     static let oatCookiesName = "Hafer-Kekse"
     static let oatCookiesBrand = "Backstube Nord"
+    /// Lauf 18 (G8): Merkliste des Beispiels: nur Mia (für „Ich“ ein Treffer).
+    static let oatCookiesSavedFor = "mia"
     static let oatCookiesIngredients: [String] = ["Haferflocken (48 %)", "Weizenmehl", "Zucker", "Haselnüsse (6 %)", "Kokosfett",
                                                   "Backtriebmittel: Natron", "Salz"]
     static let oatCookiesTraces = "Kann Spuren von Sesam enthalten."

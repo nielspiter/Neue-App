@@ -44,7 +44,7 @@ struct LabelMarking: Equatable {
         let count = analysis.ingredients.count
         for (index, ingredient) in analysis.ingredients.enumerated() {
             let shown = translated ? (ingredient.shownTranslation ?? ingredient.text) : ingredient.text
-            let checks = personalChecks(in: Detector.texts(of: ingredient), profile: profile, traces: false)
+            let checks = personalChecks(in: Detector.texts(of: ingredient), profile: profile, traces: false).map { $0.check }
             let parts = shown.split(separator: " ").map(String.init)
             var statuses = parts.map { word in strongest(checks.compactMap { $0(word) }) }
             // Treffer nur über die Übersetzung oder über mehrere Wörter: dann die ganze Zutat markieren.
@@ -70,7 +70,8 @@ struct LabelMarking: Equatable {
         var traceWords: [MarkedWord] = []
         if !sentence.isEmpty {
             let full = Detector.traces(of: analysis)
-            let checks = personalChecks(in: full, profile: profile, traces: true)
+            let tagged = personalChecks(in: full, profile: profile, traces: true)
+            let checks = tagged.map { $0.check }
             let parts = sentence.split(separator: " ").map(String.init)
             var statuses = parts.map { word in strongest(checks.compactMap { $0(word) }) }
             var wholeTerm: String?
@@ -81,10 +82,13 @@ struct LabelMarking: Equatable {
             }
             // Lauf 10 (V7): Steht der übersetzte Spuren-Satz da, sucht „Stelle im Foto“ das Originalwort (wie bei den
             // Zutaten oben), nicht das übersetzte – auf dem Foto steht nur das Original.
-            let originalTerms = sentence == original ? [] : originalTraceTerms(original, checks: checks)
+            let originalTerms = sentence == original ? [] : originalTraceTerms(original, checks: tagged)
             for (n, word) in parts.enumerated() {
                 let piece = MarkedWord.split(word)
-                let term = statuses[n].flatMap { originalTraceTerm(for: $0, in: originalTerms) } ?? wholeTerm ?? clean(word)
+                // Lauf 18 (G6): jedes markierte Wort bekommt das Originalwort desselben Allergens („Sesam und
+                // Erdnüsse“: Erdnüsse → „arachidi“, nicht das erste markierte Wort „sesamo“).
+                let own: Set<String> = statuses[n] == nil ? [] : firing(tagged, in: word)
+                let term = statuses[n].flatMap { originalTraceTerm(for: $0, ids: own, in: originalTerms) } ?? wholeTerm ?? clean(word)
                 traceWords.append(MarkedWord(id: id, lead: piece.lead, text: piece.core, tail: piece.trail + " ",
                                              status: statuses[n], term: term))
                 id += 1
@@ -93,16 +97,31 @@ struct LabelMarking: Equatable {
         return LabelMarking(ingredients: words, traces: traceWords)
     }
 
+    /// Eine Prüfung je eigenem Allergen bzw. Eintrag; `id` sagt, wofür (Lauf 18, G6).
+    typealias TaggedCheck = (id: String, check: (String) -> FindingStatus?)
+
     /// Lauf 10 (V7): markierte Wörter des Original-Spurensatzes mit ihrem Befund, in Reihenfolge.
-    private static func originalTraceTerms(_ original: String, checks: [(String) -> FindingStatus?]) -> [(term: String, status: FindingStatus)] {
-        var out: [(term: String, status: FindingStatus)] = []
+    /// Lauf 18 (G6): auch mit den Allergenen bzw. Einträgen, für die das Wort trifft (`ids`).
+    private static func originalTraceTerms(_ original: String,
+                                           checks: [TaggedCheck]) -> [(term: String, status: FindingStatus, ids: Set<String>)] {
+        var out: [(term: String, status: FindingStatus, ids: Set<String>)] = []
+        let plain = checks.map { $0.check }
         for word in original.split(separator: " ").map(String.init) {
-            if let status = strongest(checks.compactMap { $0(word) }) { out.append((term: clean(word), status: status)) }
+            if let status = strongest(plain.compactMap { $0(word) }) {
+                out.append((term: clean(word), status: status, ids: firing(checks, in: word)))
+            }
         }
         // Lauf 12 (Y4): mehrteiliges Allergen im Original („frutta a guscio“, „fruits à coque“, „frutos de cáscara“):
         // kein einzelnes Wort trifft, also die kürzeste Wortgruppe, die trifft (vorher blieb das übersetzte Wort).
-        if out.isEmpty, let group = phrase(in: original, checks: checks) { out.append(group) }
+        if out.isEmpty, let group = phrase(in: original, checks: plain) {
+            out.append((term: group.term, status: group.status, ids: firing(checks, in: group.term)))
+        }
         return out
+    }
+
+    /// Lauf 18 (G6): Für welche Allergene bzw. Einträge trifft das Wort?
+    private static func firing(_ checks: [TaggedCheck], in word: String) -> Set<String> {
+        Set(checks.filter { $0.check(word) != nil }.map { $0.id })
     }
 
     /// Lauf 12 (Y4): kürzeste Wortgruppe (2 bis 5 Wörter) im Text, die allein einen Befund ergibt; `nil` = keine.
@@ -123,30 +142,33 @@ struct LabelMarking: Equatable {
 
     /// Lauf 10 (V7): Originalwort zu einem markierten übersetzten Wort: zuerst eines mit demselben Befund, sonst das
     /// erste markierte; ohne markiertes Originalwort `nil` (dann bleibt das Wort selbst).
-    private static func originalTraceTerm(for status: FindingStatus, in terms: [(term: String, status: FindingStatus)]) -> String? {
-        terms.first { $0.status == status }?.term ?? terms.first?.term
+    /// Lauf 18 (G6): vor allem ein Originalwort desselben Allergens bzw. Eintrags (`ids`).
+    private static func originalTraceTerm(for status: FindingStatus, ids: Set<String>,
+                                          in terms: [(term: String, status: FindingStatus, ids: Set<String>)]) -> String? {
+        if !ids.isEmpty, let same = terms.first(where: { !$0.ids.isDisjoint(with: ids) }) { return same.term }
+        return terms.first { $0.status == status }?.term ?? terms.first?.term
     }
 
     /// Je eigenem Allergen bzw. Eintrag, der im ganzen Text vorkommt, eine Prüfung für ein einzelnes Wort.
     /// So zählt ein Wort nur, wenn die ganze Zutat das Allergen wirklich enthält (z. B. "milk" in "coconut milk" nicht).
-    private static func personalChecks(in full: String, profile: AllergyProfile, traces: Bool) -> [(String) -> FindingStatus?] {
-        var out: [(String) -> FindingStatus?] = []
+    private static func personalChecks(in full: String, profile: AllergyProfile, traces: Bool) -> [TaggedCheck] {
+        var out: [TaggedCheck] = []
         for allergen in profile.allergens {
             guard let found = Detector.find(allergen, in: full) else { continue }
             if traces && !found.sure { continue }
-            out.append({ (word: String) -> FindingStatus? in
+            out.append((id: "allergen:" + allergen.rawValue, check: { (word: String) -> FindingStatus? in
                 guard let hit = Detector.find(allergen, in: word) else { return nil }
                 if traces { return hit.sure ? .traces : nil }
                 return hit.sure ? .contains : .possible
-            })
+            }))
         }
         for entry in profile.custom where Detector.findCustom(entry, in: full) {
-            out.append({ (word: String) -> FindingStatus? in
+            out.append((id: "custom:" + entry, check: { (word: String) -> FindingStatus? in
                 // Lauf 4 (N1): Treffer nur als Wortteil bleiben "möglich" (hellgelb).
                 guard let level = Detector.customStatus(entry, in: word) else { return nil }
                 if level == .possible { return .possible }
                 return traces ? .traces : .contains
-            })
+            }))
         }
         return out
     }

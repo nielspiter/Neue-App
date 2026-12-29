@@ -84,6 +84,7 @@
 
 "favorite.add" = "Ajouter aux favoris";
 "favorite.remove" = "Retirer des favoris";
+"favorite.nowHit" = "En favori, mais maintenant avec une correspondance – ne convient pas";
 
 "group.fructose" = "Fructose";
 "group.fructose.ex" = "Sucre de fruits, miel, sirop d’agave, sucre inverti, sorbitol";

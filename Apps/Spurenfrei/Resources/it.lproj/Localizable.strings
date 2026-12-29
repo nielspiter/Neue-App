@@ -84,6 +84,7 @@
 
 "favorite.add" = "Aggiungi ai salvati";
 "favorite.remove" = "Togli dai salvati";
+"favorite.nowHit" = "Salvato, ma ora con una corrispondenza – non adatto";
 
 "group.fructose" = "Fruttosio";
 "group.fructose.ex" = "Zucchero della frutta, miele, sciroppo d’agave, zucchero invertito, sorbitolo";

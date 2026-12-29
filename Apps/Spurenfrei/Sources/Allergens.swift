@@ -209,13 +209,8 @@ struct AllergyProfile: Equatable, Codable {
         return out
     }
 
-    /// Angaben für die KI: eigene Allergene, eigene Einträge, Stärke.
-    var context: [String: String] {
-        var context: [String: String] = ["severity": severity.promptValue]
-        if !allergens.isEmpty { context["allergens"] = allergens.map(\.promptValue).joined(separator: ", ") }
-        if !custom.isEmpty { context["custom"] = customTitles.joined(separator: "; ") }
-        return context
-    }
+    // Lauf 18 (G11): `context` (Profil als Text für die KI) entfernt. Es wurde nicht genutzt und wäre eine
+    // Datenschutz-Falle: Das Profil verlässt das iPhone nicht (APP.md, Datenblatt). Kein gespeichertes Feld.
 
     func contains(_ allergen: Allergen) -> Bool { allergens.contains(allergen) }
 

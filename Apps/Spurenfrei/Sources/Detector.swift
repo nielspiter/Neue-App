@@ -10,7 +10,7 @@ import PhotoCore
 /// Etiketten in anderen Sprachen gleicht die App vor allem über die englische Fassung je Zutat ab (`Ingredient.matchEN`);
 /// `AllergenTable.foreign` ist die zweite Sicherung, falls diese Fassung fehlt.
 enum AllergenTable {
-    static let stand = "27.12.2026"
+    static let stand = "29.12.2026"
 
     /// Milchschokolade bleibt Milch, auch hinter einem Pflanzendrink ("Reismilchschokolade", "coconut milk chocolate").
     static let milkChocolate = ["Milchschokolade", "Milchschoko", "milk chocolate", "milk choc"]
@@ -278,7 +278,12 @@ enum AllergenTable {
                        "chocolate branco", "witte chocolade", "witte chocola", "biała czekolada", "białej czekolady",
                        "biala czekolada", "bialej czekolady", "stracciatella", "labneh", "labne",
                        // Lauf 8 (R6): Käsesorten.
-                       "leerdammer", "maasdam", "limburger"],
+                       "leerdammer", "maasdam", "limburger",
+                       // Lauf 18 (G4): englische Wörter in einem Wort ("wholemilk powder", "goatmilk"); "milk" und "cream"
+                       // suchen sonst nur am Wortanfang. Pflanzendrinks ("oatmilk", "coconutmilk") enthalten keins davon.
+                       "wholemilk", "skimmilk", "skimmedmilk", "goatmilk", "goatsmilk", "cowmilk", "cowsmilk", "sheepmilk",
+                       "sheepsmilk", "buffalomilk", "fullcreammilk", "nonfatmilk", "drymilk", "powderedmilk", "condensedmilk",
+                       "evaporatedmilk", "icecream", "sourcream", "goatcheese", "goatscheese", "cottagecheese"],
             wordStart: ["milk", "butter", "cream", "cheese", "yogurt", "yoghurt", "whey", "casein", "lactose", "ghee", "curd", "dairy",
                         "custard", "emmental",
                         // Lauf 7 (Q8): "lassi" nur am Wortanfang ("classic").
@@ -651,10 +656,13 @@ struct IntoleranceGroup: Identifiable {
     var overrides: [String] = []
     /// Alle sicheren Treffer dieses Hauptallergens zählen mit (Laktose: Käse, Butter, Mozzarella … – Lauf 4, N2).
     var allergen: Allergen? = nil
+    /// Lauf 18 (G2): Wörter, hinter denen die Gruppe oft steckt, ohne dass es sicher ist (Fruchtsaft, Trockenfrüchte):
+    /// nur "möglich", also "unklar – prüfen", nie eine Entwarnung.
+    var unsure: [String] = []
 
     static let storagePrefix = "group:"
 
-    /// Steckt die Gruppe im Text?
+    /// Steckt die Gruppe sicher im Text?
     func matches(_ text: String) -> Bool {
         let hays = Detector.haystacks(text, excluded: Detector.keys(excluded))
         let keys = Detector.keys(terms)
@@ -662,6 +670,22 @@ struct IntoleranceGroup: Identifiable {
         if Detector.containsOverride(Detector.keys(overrides), in: text) { return true }
         if let main = allergen, Detector.find(main, in: text)?.sure == true { return true }
         return false
+    }
+
+    /// Lauf 18 (G2): sicher (`.contains`), möglich (`.possible`, Wörter aus `unsure`) oder nicht gefunden (`nil`).
+    /// Lauf 18 (G1): Ohne Fund wird wie bei `Detector.find` die Fassung ohne Trennstriche im Wort durchsucht ("Frucht-zucker").
+    func status(in text: String) -> FindingStatus? {
+        if let found = plainStatus(in: text) { return found }
+        guard let joined = Detector.joinedWords(text) else { return nil }
+        return plainStatus(in: joined)
+    }
+
+    private func plainStatus(in text: String) -> FindingStatus? {
+        if matches(text) { return .contains }
+        guard !unsure.isEmpty else { return nil }
+        let hays = Detector.haystacks(text, excluded: Detector.keys(excluded))
+        let keys = Detector.keys(unsure)
+        return hays.contains(where: { hay in keys.contains { hay.contains($0) } }) ? .possible : nil
     }
 
     var title: String { T("group.\(id)") }
@@ -696,8 +720,17 @@ struct IntoleranceGroup: Identifiable {
         IntoleranceGroup(
             id: "fructose", names: ["Fruktose", "Fructose", "Fructosa", "Fruttosio", "Frutose", "Fruktoza"],
             terms: ["fruktose", "fructose", "fruchtzucker", "invertzucker", "honig", "agavendicksaft", "agavensirup",
-                    "apfeldicksaft", "birnendicksaft", "sorbit", "e420", "honey", "invert sugar", "agave"],
-            excluded: []
+                    "apfeldicksaft", "birnendicksaft", "sorbit", "e420", "honey", "invert sugar", "agave",
+                    // Lauf 18 (G2): Isoglukose ist Glukose-Fruktose-Sirup ("Glukose-Fruktose-Sirup" trifft schon "fruktose").
+                    "isoglukose", "isoglucose", "fruit sugar"],
+            // Lauf 18 (G2): "raising agent" (Backtriebmittel) enthält "raisin".
+            excluded: ["raising"],
+            // Lauf 18 (G2): Fruchtsüße, Obstsäfte, Dattelsirup und Trockenfrüchte enthalten oft viel Fruktose, die Menge
+            // steht nicht da: "möglich" (Fach-Gegenlesen nötig, siehe UEBERGABE.md).
+            unsure: ["fruchtsüße", "fruchtsüsse", "apfelsüße", "apfelsüsse", "fruchtsaft", "apfelsaft", "birnensaft",
+                     "dattelsirup", "dattel", "trockenfrücht", "trockenobst", "dörrobst", "rosine", "sultanine",
+                     "fruit juice", "apple juice", "pear juice", "fruit concentrate", "fruit sweetener", "date syrup",
+                     "dried fruit", "raisin", "sultana"]
         ),
         IntoleranceGroup(
             id: "sorbitol", names: ["Sorbit", "Sorbitol", "Sorbitolo"],
@@ -1185,10 +1218,33 @@ enum Detector {
         return keys.contains { key in parts.contains { $0.contains(key) } }
     }
 
+    /// Lauf 18 (G1): Trennstrich mitten im Wort, auch mit Zeilenumbruch ("Wei-zenmehl", "Sel-\nlerie", "Erd-Nüsse").
+    /// Nur zwischen zwei Buchstaben und ohne Leerzeichen davor oder danach, damit der Ergänzungsstrich ("Erd- und
+    /// Haselnüsse") bleibt. Nicht vor "free", "frei", "vrij" und nicht nach "non": "gluten-free" bleibt eine Verneinung.
+    private static let wordHyphen = try? NSRegularExpression(
+        pattern: #"(?<!\bnon)(?<=\p{L})[\-\u2010\u2011\u2013\u00AD](?:[ \t]*[\n\r\u2028][ \t]*)?(?=\p{L})(?!(?:fre[ei]|vrij))"#,
+        options: [.caseInsensitive])
+
+    /// Lauf 18 (G1): Text ohne Trennstriche im Wort ("Weizenmehl", "Sellerie", "ErdNüsse"); `nil`, wenn es keine gibt.
+    static func joinedWords(_ text: String) -> String? {
+        guard let regex = wordHyphen else { return nil }
+        let joined = regex.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "")
+        return joined == text ? nil : joined
+    }
+
     /// Sucht ein Allergen in einem Text. `nil` = nicht gefunden. Sichere Treffer zuerst, sonst unsichere.
+    /// Lauf 18 (G1): Findet der Text wie gelesen nichts, wird die Fassung ohne Trennstriche im Wort durchsucht. Sie kommt
+    /// nur dazu: Ein Ergebnis der ersten Fassung bleibt genau so ("buckwheat-noodles" bleibt "möglich").
     static func find(_ allergen: Allergen, in text: String) -> (term: String, sure: Bool)? {
         guard let entry = prepared[allergen] else { return nil }
         let text = allergen == .soy ? withoutSettledLecithin(text) : text
+        if let found = search(entry, in: text) { return found }
+        guard let joined = joinedWords(text) else { return nil }
+        return search(entry, in: joined)
+    }
+
+    /// Die Suche selbst (eine Fassung des Texts).
+    private static func search(_ entry: Prepared, in text: String) -> (term: String, sure: Bool)? {
         let hays = haystacks(text, excluded: entry.excluded)
         for hay in hays {
             if let term = entry.anywhere.first(where: { hay.contains($0.key) }) { return (term.shown, true) }
@@ -1425,7 +1481,8 @@ enum Detector {
     /// `.contains` = sicher, `.possible` = Grundform mitten in einem Wort, `nil` = nicht gefunden.
     static func customStatus(_ entry: String, in text: String) -> FindingStatus? {
         if let group = IntoleranceGroup.group(for: entry) {
-            return group.matches(text) ? .contains : nil
+            // Lauf 18 (G2): Gruppen kennen auch "möglich" (Fruktose: Fruchtsaft, Trockenfrüchte).
+            return group.status(in: text)
         }
         let key = normalize(entry)
         guard !key.isEmpty else { return nil }

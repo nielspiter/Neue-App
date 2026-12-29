@@ -1100,3 +1100,44 @@ unverändert; Kern-Befunde Q10–Q14 nicht bearbeitet.
 - `ViewThatFits(in: .horizontal)` mit `Text`-Verkettung aus privater Funktion; `.scrollIndicatorsFlash(onAppear:)` (iOS 17).
 - Neuer gespeicherter Parameter `ReadNote.showsTime` (Memberwise-Init-Reihenfolge personName, date, readFor, showsTime).
 - `XCTAssertEqual` mit `Color?` gegen `Color` (Legende-Test); `UIColor.resolvedColor(with:)` im Kachel-Test.
+
+## Prüfrunde 29.12., Lauf 18 Funktion
+
+Grundlage: Funktions-Nachprüfung Lauf 17 (Stand d17328364, G1–G11). Kern und Proxy unverändert.
+
+- **G1 (Erkennung):** Trennstrich mitten im Wort („Wei-zenmehl“, „Sel-lerie“, „Erd-Nüsse“, auch mit Zeilenumbruch):
+  `Detector.joinedWords` (nur Strich zwischen zwei Buchstaben, nicht vor „free/frei/vrij“, nicht nach „non“).
+  `find` und Gruppen (`IntoleranceGroup.status`) durchsuchen diese Fassung nur, wenn die Fassung wie gelesen nichts
+  findet – ein bisheriges Ergebnis bleibt genau so („buckwheat-noodles“ bleibt „möglich“).
+- **G2 (Erkennung):** Fruktose sicher auch „Isoglukose“, „isoglucose“, „fruit sugar“; neu „möglich“ (`IntoleranceGroup.unsure`):
+  Fruchtsüße, Apfelsüße, Fruchtsaft, Apfel-/Birnensaft (auch -konzentrat), Dattelsirup, Datteln, Trockenfrüchte,
+  Trockenobst, Dörrobst, Rosinen, Sultaninen und englisch. „Glukose-Fruktose-Sirup“ traf schon über „fruktose“.
+  Ausnahme „raising“ (Backtriebmittel). **Fach-Gegenlesen nötig (Steuerung):** Umfang der Fruktose-Gruppe und was
+  sicher bzw. „möglich“ ist (Gesundheits-Inhalt, mit der Messlatte abstimmen).
+- **G4 (Erkennung):** Milch auch „wholemilk“, „skimmilk“, „goatmilk“, „cowmilk“, „sheepmilk“, „icecream“, „sourcream“ u. a.
+  (`anywhere`); Pflanzendrinks („oatmilk“, „coconutmilk“) bleiben ohne Befund.
+- **G5:** `CheckReport.spotReason` sucht zuerst über das Wort (gefundenes Wort oder `Detector.find` im Wort) über
+  alle Treffer, mehrere Treffer je eine Zeile; die Zutat nur als Rückfall.
+- **G6:** `LabelMarking`: Prüfungen tragen eine Kennung (`TaggedCheck`); im übersetzten Spurensatz bekommt jedes Wort das
+  Originalwort desselben Allergens.
+- **G7:** Suchwörter-Liste zeigt alle Wörter beider Tabellen samt `overrides`, „möglich“-Wörter getrennt
+  (`SearchedGroup.possible`, Text `lookup.unsure`), Laktose mit allen Milch-Wörtern; Zahl = sicher + möglich.
+  „Nachschlagen“ zeigt bei Gruppen die „möglich“-Wörter.
+- **G8:** Beispiel „Hafer-Kekse“ auf Mias Merkliste (`DemoProducts.oatCookiesSavedFor`), nicht auf der von „Ich“;
+  Zeile in „Produkte“ warnt rot „Auf der Merkliste, aber jetzt mit Treffer – passt nicht“ (`CheckRow.warnsSaved`,
+  `favorite.nowHit`, 8 Sprachen).
+- **G9:** `CrossCheck.flagged`: bei gelbem Urteil (Spur, unklar) stehen die roten anderen Personen da.
+- **G10:** `Household.extras` liest jede Person einzeln; unlesbare Einträge bleiben beim Speichern erhalten
+  (`Household.unreadable`, `encode(_:keeping:)`, alle Speicherstellen in `ProfileScreen`).
+- **G11:** `AllergyProfile.context` entfernt (berechnet, kein gespeichertes Feld, kein `@Model`). APP.md: höchstens
+  2 Fotos, 30 Prüfungen pro Gerät und Minute statt „Tagesgrenze“.
+- **G3 nicht gebaut.** Ohne Risiko ginge: Zeichen wie „…“, „?“, „[“ in einer Zutat setzen „teilweise gelesen“ (nur strenger).
+  Unscharfer Abgleich („Weizn“, „Milsch“) nicht ohne Fehlalarm-Prüfung.
+- **Nachbau:** `py35/detector.py` (Tabellen direkt aus der Swift-Datei), alle Erkennungs-Testfälle 1067/1067 alt und
+  neu gleich, neue Fälle 62/62; Vergleich alt/neu über 1991 Texte × 14 Allergene + 5 Gruppen: 0 Treffer entfernt, 42 hinzu.
+- **Tests:** neu 9 `testLauf18…`; gewollt geändert (Kommentar „Lauf 18“): Zählung in `testLauf17R2…` (`group.count`).
+
+### Kompilier-Risiken (Lauf 18, nur in der CI prüfbar)
+- ICU-Muster mit `(?<!\bnon)` und `\p{L}` (`Detector.wordHyphen`); scheitert es, ist G1 still aus (Tests schlagen an).
+- Tupel-Typalias mit Closure (`LabelMarking.TaggedCheck`); `LenientExtra` mit `try? ExtraPerson(from:)`.
+- Memberwise-Init `IntoleranceGroup(…, excluded:, unsure:)` und `SearchedGroup(…, possible:)`.

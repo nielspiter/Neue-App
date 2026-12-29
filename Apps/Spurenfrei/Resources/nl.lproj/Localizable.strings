@@ -84,6 +84,7 @@
 
 "favorite.add" = "Aan bewaarde toevoegen";
 "favorite.remove" = "Uit bewaarde verwijderen";
+"favorite.nowHit" = "Bewaard, maar nu met een treffer – niet geschikt";
 
 "group.fructose" = "Fructose";
 "group.fructose.ex" = "Vruchtensuiker, honing, agavesiroop, invertsuiker, sorbitol";

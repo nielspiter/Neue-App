@@ -115,7 +115,8 @@ struct ProfileScreen: View {
         let person = ExtraPerson(id: UUID().uuidString, name: T("profile.person.new", list.count + 2),
                                  profile: AllergyProfile(allergens: []))
         list.append(person)
-        extrasData = Household.encode(list)
+        // Lauf 18 (G10): unlesbare Einträge bleiben erhalten.
+        extrasData = Household.encode(list, keeping: extrasData)
         Haptics.tick()
     }
 
@@ -124,7 +125,7 @@ struct ProfileScreen: View {
         var list = extras
         let ids = offsets.compactMap { $0 == 0 ? nil : people[$0].id }
         list.removeAll { ids.contains($0.id) }
-        extrasData = Household.encode(list)
+        extrasData = Household.encode(list, keeping: extrasData)
         if ids.contains(activeID) { activeID = Person.meID }
     }
 
@@ -263,7 +264,7 @@ struct PersonEditor: View {
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
             list[index].name = trimmed.isEmpty ? list[index].name : String(trimmed.prefix(30))
             list[index].profile = profile
-            extrasData = Household.encode(list)
+            extrasData = Household.encode(list, keeping: extrasData)
         }
     }
 

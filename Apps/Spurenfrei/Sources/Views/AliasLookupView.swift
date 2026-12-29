@@ -81,6 +81,11 @@ struct AliasLookupView: View {
                 ForEach(IntoleranceGroup.all.filter { matches($0.title, $0.terms) }) { group in
                     DisclosureGroup {
                         Text(Self.pretty(group.terms).joined(separator: " · ")).font(.subheadline)
+                        // Lauf 18 (G2): Wörter, die nur „möglich“ ergeben (Fruktose: Fruchtsaft, Trockenfrüchte).
+                        if !group.unsure.isEmpty {
+                            Text(T("lookup.unsure", Self.pretty(group.unsure).joined(separator: ", ")))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                         if !group.excluded.isEmpty {
                             Text(T("lookup.excluded", Self.pretty(group.excluded).joined(separator: ", ")))
                                 .font(.caption).foregroundStyle(.secondary)

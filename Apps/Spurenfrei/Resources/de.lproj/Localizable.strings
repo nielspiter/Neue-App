@@ -84,6 +84,7 @@
 
 "favorite.add" = "Auf die Merkliste";
 "favorite.remove" = "Von der Merkliste nehmen";
+"favorite.nowHit" = "Auf der Merkliste, aber jetzt mit Treffer – passt nicht";
 
 "group.fructose" = "Fruktose";
 "group.fructose.ex" = "Fruchtzucker, Honig, Agavendicksaft, Invertzucker, Sorbit";

@@ -5017,8 +5017,9 @@ final class SpurenfreiTests: XCTestCase {
             XCTAssertLessThanOrEqual(group.examples.count, 3)
             XCTAssertTrue(parts.main.contains(group.name + " ("), parts.main)
             // Gezeigt + weitere = alle Wörter des Eintrags.
+            // Lauf 18 (G7, gewollt): „weitere“ zählt auch die „möglich“-Wörter (Eiweiß, Lecithin) mit.
             let shownKeys = Set(group.examples.map { Matching.key($0) } + [Matching.key(group.name)])
-            XCTAssertEqual(group.all.filter { shownKeys.contains(Matching.key($0)) }.count + group.hidden, group.all.count)
+            XCTAssertEqual(group.all.filter { shownKeys.contains(Matching.key($0)) }.count + group.hidden, group.count)
         }
         let hidden = groups.reduce(0) { $0 + $1.hidden }
         XCTAssertGreaterThan(hidden, 0)
@@ -5142,5 +5143,201 @@ final class SpurenfreiTests: XCTestCase {
         for language in SpurenfreiTests.lauf10Languages {
             XCTAssertFalse((try lauf10Table(language)["shelf.row.recheck"] ?? "").isEmpty, language)
         }
+    }
+
+    // MARK: Lauf 18 (Funktion)
+
+    /// Lauf 18, G1: Trennstrich mitten im Wort (auch Zeilenumbruch) ergibt einen Fund; Verneinungen, Ergänzungsstrich
+    /// und Ausnahmen bleiben, bisherige Ergebnisse bleiben genau so.
+    func testLauf18G1HyphenInsideWord() {
+        let sure: [(Allergen, String)] = [
+            (.gluten, "Wei-zenmehl"), (.celery, "Sel-lerie"), (.peanuts, "Erd-Nüsse"), (.gluten, "Wei-\nzenmehl"),
+            (.celery, "Sel-\nlerie"), (.sesame, "Se-sam"), (.gluten, "Rog-genmehl"), (.molluscs, "Tinten-Fisch")
+        ]
+        for (allergen, text) in sure { XCTAssertEqual(Detector.find(allergen, in: text)?.sure, true, "\(allergen) \(text)") }
+        let none: [(Allergen, String)] = [
+            (.nuts, "Erd-Nüsse"), (.gluten, "gluten-free"), (.nuts, "nut-free"), (.milk, "Milk-free"), (.milk, "dairy-free"),
+            (.eggs, "egg-free"), (.milk, "Kokos-Milch"), (.milk, "non-dairy"), (.gluten, "gluten-vrij"),
+            (.peanuts, "Erd- und Himbeeren"), (.fish, "Tinten-fisch"), (.milk, "oatmilk"), (.milk, "coconutmilk")
+        ]
+        for (allergen, text) in none { XCTAssertNil(Detector.find(allergen, in: text), "\(allergen) \(text)") }
+        // Ein Ergebnis der Fassung wie gelesen bleibt: „buckwheat-noodles“ bleibt „möglich“ (nicht „sicher“ über „noodle“).
+        XCTAssertEqual(Detector.find(.gluten, in: "buckwheat-noodles")?.sure, false)
+        XCTAssertNil(Detector.joinedWords("Weizenmehl, Zucker"))
+        XCTAssertEqual(Detector.joinedWords("Wei-zenmehl"), "Weizenmehl")
+        XCTAssertEqual(Detector.joinedWords("gluten-free"), nil)
+        // Gruppen ebenso.
+        XCTAssertEqual(Detector.customStatus("group:fructose", in: "Frucht-zucker"), .contains)
+        XCTAssertTrue(Detector.findCustom("group:lactose", in: "Voll-milchpulver"))
+        // Im Urteil: deutsches Etikett ohne englische Fassung.
+        let analysis = label("de", [Ingredient(text: "Wei-zenmehl", translation: ""), Ingredient(text: "Sel-lerie", translation: "")])
+        let verdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.gluten, .celery]))
+        XCTAssertEqual(verdict.level, .contains)
+        XCTAssertEqual(verdict.hits.count, 2)
+    }
+
+    /// Lauf 18, G2: Fruktose kennt Isoglukose sicher und Fruchtsüße, Obstsaft, Dattelsirup, Trockenfrüchte als „möglich“.
+    func testLauf18G2FructoseGroup() {
+        for text in ["Isoglukose", "isoglucose", "Glukose-Fruktose-Sirup", "glucose-fructose syrup", "Honig", "fruit sugar"] {
+            XCTAssertEqual(Detector.customStatus("group:fructose", in: text), .contains, text)
+        }
+        for text in ["Fruchtsüße", "Fruchtsuesse", "Apfelsaftkonzentrat", "Birnensaft", "Dattelsirup", "Trockenfrüchte",
+                     "Rosinen", "apple juice concentrate", "pear juice", "date syrup", "dried fruit", "raisins"] {
+            XCTAssertEqual(Detector.customStatus("group:fructose", in: text), .possible, text)
+        }
+        for text in ["Zucker", "Weizenmehl", "raising agent", "Backtriebmittel"] {
+            XCTAssertNil(Detector.customStatus("group:fructose", in: text), text)
+        }
+        let analysis = label("de", [Ingredient(text: "Haferflocken", translation: ""), Ingredient(text: "Apfelsaftkonzentrat", translation: "")])
+        let verdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [], custom: ["group:fructose"]))
+        XCTAssertNotEqual(verdict.level, .nothingFound)
+        XCTAssertEqual(verdict.hits.first?.status, .possible)
+        XCTAssertFalse(IntoleranceGroup.group(for: "group:fructose")?.unsure.isEmpty ?? true)
+    }
+
+    /// Lauf 18, G4: englische Milchwörter in einem Wort.
+    func testLauf18G4CompoundEnglishMilk() {
+        for text in ["wholemilk powder", "skimmilk", "skimmedmilk powder", "goatmilk", "goatsmilk", "cowmilk", "sheepmilk",
+                     "icecream", "sourcream", "buttermilk"] {
+            XCTAssertEqual(Detector.find(.milk, in: text)?.sure, true, text)
+        }
+        for text in ["oatmilk", "coconutmilk", "soymilk", "almondmilk", "ricemilk"] {
+            XCTAssertNil(Detector.find(.milk, in: text), text)
+        }
+        XCTAssertTrue(Detector.findCustom("group:lactose", in: "wholemilk powder"))
+    }
+
+    /// Lauf 18, G5: „Stelle im Foto“ begründet nach dem angetippten Wort, nicht nach der ganzen Zutat.
+    func testLauf18G5SpotReasonByWord() throws {
+        let analysis = label("de", [Ingredient(text: "Vollmilchschokolade (Zucker, Haselnüsse)", translation: "")])
+        let verdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.milk, .nuts]))
+        let milk = try XCTUnwrap(verdict.hits.first { $0.allergen == .milk })
+        let nuts = try XCTUnwrap(verdict.hits.first { $0.allergen == .nuts })
+        func reason(_ hit: Hit) -> String {
+            T("spot.reason", hit.title, CheckReport.statusWord(hit.status, tracesMatter: verdict.tracesMatter))
+        }
+        XCTAssertEqual(CheckReport.spotReason(term: "Haselnüsse", verdict: verdict), reason(nuts))
+        XCTAssertEqual(CheckReport.spotReason(term: "Vollmilchschokolade", verdict: verdict), reason(milk))
+        // Ganze Zutat (Übersetzungsansicht): beide Treffer.
+        let whole = try XCTUnwrap(CheckReport.spotReason(term: "Vollmilchschokolade (Zucker, Haselnüsse)", verdict: verdict))
+        XCTAssertTrue(whole.contains(reason(milk)), whole)
+        XCTAssertTrue(whole.contains(reason(nuts)), whole)
+        // Rückfall über die Zutat bleibt („Zucker“ steht in der Zutat mit Treffern).
+        XCTAssertNotNil(CheckReport.spotReason(term: "Zucker", verdict: verdict))
+        XCTAssertNil(CheckReport.spotReason(term: "Salz", verdict: verdict))
+    }
+
+    /// Lauf 18, G6: Im übersetzten Spuren-Satz bekommt jedes markierte Wort sein eigenes Originalwort.
+    func testLauf18G6TraceWordsKeepOwnOriginal() {
+        var analysis = label("it", [Ingredient(text: "zucchero", translation: "Zucker", matchEN: "sugar")],
+                             traces: "Può contenere tracce di sesamo e arachidi.")
+        analysis.tracesStatement = "Kann Spuren von Sesam und Erdnüssen enthalten."
+        let profile = AllergyProfile(allergens: [.sesame, .peanuts])
+        let marked = LabelMarking.make(analysis, profile: profile, translated: true).traces.filter { $0.status != nil }
+        XCTAssertEqual(marked.first { $0.text == "Sesam" }?.term, "sesamo")
+        XCTAssertEqual(marked.first { $0.text == "Erdnüssen" }?.term, "arachidi")
+        // Original gezeigt: das Wort selbst.
+        let original = LabelMarking.make(analysis, profile: profile, translated: false).traces.filter { $0.status != nil }
+        XCTAssertEqual(original.map(\.term), ["sesamo", "arachidi"])
+    }
+
+    /// Lauf 18, G7: Die ganze Liste zeigt wirklich alle Suchwörter (auch fremdsprachig, „möglich“, Milch bei Laktose)
+    /// und zählt richtig.
+    @MainActor
+    func testLauf18G7SearchedWordsComplete() throws {
+        let profile = AllergyProfile(allergens: [.eggs, .soy, .milk], custom: ["group:lactose", "group:fructose", "Kiwi"],
+                                     severity: .allergy)
+        let groups = CheckReport.searchedGroups(profile: profile, german: true)
+        func keys(_ list: [String]) -> Set<String> { Set(list.map { Matching.key($0) }) }
+        let eggs = try XCTUnwrap(groups.first { $0.name == Allergen.eggs.shortTitle })
+        XCTAssertTrue(keys(eggs.possible).contains(Matching.key("Eiweiß")))
+        XCTAssertTrue(keys(eggs.all).contains(Matching.key("huevo")), "fremdsprachige Wörter")
+        let soy = try XCTUnwrap(groups.first { $0.name == Allergen.soy.shortTitle })
+        XCTAssertTrue(keys(soy.possible).contains(Matching.key("Lecithin")))
+        let milk = try XCTUnwrap(groups.first { $0.name == Allergen.milk.shortTitle })
+        XCTAssertTrue(keys(milk.all).contains(Matching.key("Milchschokolade")), "Wortverbindung trotz Ausnahme")
+        let lactose = try XCTUnwrap(groups.first { $0.name == IntoleranceGroup.all[0].title })
+        XCTAssertTrue(keys(lactose.all).contains(Matching.key("Mozzarella")), "Milch-Wörter zählen bei Laktose mit")
+        let fructose = try XCTUnwrap(groups.first { $0.name == T("group.fructose") })
+        XCTAssertTrue(keys(fructose.possible).contains(Matching.key("Fruchtsaft")))
+        let kiwi = try XCTUnwrap(groups.first { $0.name == "Kiwi" })
+        XCTAssertEqual(kiwi.all, ["Kiwi"])
+        XCTAssertEqual(kiwi.hidden, 0)
+        for group in groups {
+            XCTAssertEqual(group.count, group.all.count + group.possible.count, group.name)
+            let shownKeys = Set(group.examples.map { Matching.key($0) } + [Matching.key(group.name)])
+            XCTAssertEqual(group.all.filter { shownKeys.contains(Matching.key($0)) }.count + group.hidden, group.count, group.name)
+        }
+        // Die Zahl in der Zeile ist die Summe der nicht gezeigten Wörter.
+        let hidden = groups.reduce(0) { $0 + $1.hidden }
+        XCTAssertEqual(CheckReport.searchedParts(profile: profile, german: true).more, T("bon.searched.more", hidden))
+    }
+
+    /// Lauf 18, G8: Beispiel „Hafer-Kekse“ nicht auf der Merkliste von „Ich“; gemerkt mit Treffer warnt die Zeile.
+    @MainActor
+    func testLauf18G8SavedListWarnsOnHit() throws {
+        XCTAssertNotEqual(DemoProducts.oatCookiesSavedFor, Person.meID)
+        let sample = try XCTUnwrap(ScreenshotSupport.samples.first { $0.0 == DemoProducts.oatCookiesName })
+        let seeded = ScreenshotSupport.seededAnalysis(base: try demo(), sample: sample)
+        let me = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        XCTAssertFalse(AllergenCheck.verdict(for: seeded, profile: me).hits.isEmpty)
+        XCTAssertTrue(AllergenCheck.verdict(for: seeded, profile: mia).hits.isEmpty)
+        XCTAssertTrue(CheckRow.warnsSaved(AllergenCheck.verdict(for: seeded, profile: me), saved: true))
+        XCTAssertFalse(CheckRow.warnsSaved(AllergenCheck.verdict(for: seeded, profile: me), saved: false))
+        XCTAssertFalse(CheckRow.warnsSaved(AllergenCheck.verdict(for: seeded, profile: mia), saved: true))
+        XCTAssertFalse(CheckRow.warnsSaved(nil, saved: true))
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["favorite.nowHit"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Lauf 18, G9: Ist die gewählte Person gelb (Spur oder unklar), stehen rote andere Personen trotzdem da.
+    @MainActor
+    func testLauf18G9CrossCheckOnYellow() {
+        let analysis = label("de", [Ingredient(text: "Erdnüsse", translation: "")], traces: "Kann Spuren von Milch enthalten.")
+        let red = CrossCheck.make(person: Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.peanuts])),
+                                  analysis: analysis, theme: AppRecipe.theme)
+        let amber = CrossCheck.make(person: Person(id: "tom", name: "Tom", profile: AllergyProfile(allergens: [.milk])),
+                                    analysis: analysis, theme: AppRecipe.theme)
+        let clear = CrossCheck.make(person: Person(id: "leo", name: "Leo", profile: AllergyProfile(allergens: [.fish])),
+                                    analysis: analysis, theme: AppRecipe.theme)
+        XCTAssertEqual(red.tone, .avoid)
+        XCTAssertEqual(amber.tone, .caution)
+        let others = [red, amber, clear]
+        XCTAssertEqual(CrossCheck.flagged(others, below: .traces).map(\.id), [Person.meID])
+        XCTAssertEqual(CrossCheck.flagged(others, below: .unclear).map(\.id), [Person.meID])
+        XCTAssertTrue(CrossCheck.flagged(others, below: .contains).isEmpty)
+        XCTAssertEqual(CrossCheck.flagged(others, below: .nothingFound).map(\.id), [Person.meID, "tom"])
+        // Die gewählte Person (Mia, Milch) ist hier gelb.
+        let mia = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.milk], severity: .allergy))
+        XCTAssertEqual(VerdictTone.of(mia), .caution)
+        XCTAssertEqual(CrossCheck.flagged([red], below: mia.level).count, 1)
+    }
+
+    /// Lauf 18, G10: Eine unlesbare Person verdrängt die anderen nicht und wird beim Speichern nicht gelöscht.
+    func testLauf18G10UnreadablePersonKept() throws {
+        let raw = #"""
+        [{"id":"a","name":"Anna","profile":{"allergens":["milk"],"custom":[],"severity":"allergy"}},
+         {"id":"x","name":"Neu","profile":{"allergens":["kiwi"],"custom":[],"severity":"allergy"}},
+         {"id":"b","name":"Ben","profile":{"allergens":["eggs"],"custom":[],"severity":"severe"}}]
+        """#
+        let data = Data(raw.utf8)
+        let extras = Household.extras(from: data)
+        XCTAssertEqual(extras.map(\.id), ["a", "b"])
+        XCTAssertEqual(Household.unreadable(in: data).count, 1)
+        // Speichern (z. B. Ben umbenannt) behält den unlesbaren Eintrag.
+        var changed = extras
+        changed[1].name = "Benni"
+        let saved = Household.encode(changed, keeping: data)
+        XCTAssertEqual(Household.extras(from: saved).map(\.name), ["Anna", "Benni"])
+        XCTAssertEqual(Household.unreadable(in: saved).count, 1)
+        let list = try XCTUnwrap(try JSONSerialization.jsonObject(with: saved) as? [Any])
+        XCTAssertEqual(list.count, 3)
+        // Ohne alte Daten wie bisher.
+        XCTAssertEqual(Household.extras(from: Household.encode(changed)).count, 2)
+        XCTAssertTrue(Household.extras(from: Data()).isEmpty)
+        let people = Household.people(answersData: Data(), extrasData: data)
+        XCTAssertEqual(people.map(\.id), [Person.meID, "a", "b"])
     }
 }

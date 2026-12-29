@@ -303,8 +303,26 @@ struct CheckReport: View {
         let examples: [String]
         /// Wörter dieses Eintrags, die nicht in der Zeile stehen (weder als Name noch als Beispiel).
         let hidden: Int
-        /// Alle Suchwörter dieses Eintrags (wie „Nachschlagen“ im Profil).
+        /// Alle sicheren Suchwörter dieses Eintrags. Lauf 18 (G7): wirklich alle, die der Abgleich nutzt – auch die
+        /// fremdsprachigen (`AllergenTable.foreign`), die Wortverbindungen trotz Ausnahme (`overrides`) und bei
+        /// Laktose alle Milch-Wörter, die mitzählen.
         let all: [String]
+        /// Lauf 18 (G7): Wörter, die nur „möglich“ ergeben (Lecithin, Eiweiß, Pesto, Brühen; Fruktose: Fruchtsaft).
+        var possible: [String] = []
+
+        /// Lauf 18 (G7): Zahl aller Suchwörter (sicher und „möglich“), wie in der ganzen Liste.
+        var count: Int { all.count + possible.count }
+    }
+
+    /// Lauf 18 (G7): sichere Suchwörter eines Hauptallergens, wie `Detector.find` sie nutzt (beide Tabellen).
+    static func sureWords(of allergen: Allergen) -> [String] {
+        let entry = AllergenTable.combined[allergen] ?? AllergenTable.Entry()
+        return AliasLookupView.pretty(entry.anywhere + entry.wordStart + entry.exact + entry.overrides)
+    }
+
+    /// Lauf 18 (G7): Wörter eines Hauptallergens, die nur „möglich“ ergeben (beide Tabellen).
+    static func possibleWords(of allergen: Allergen) -> [String] {
+        AliasLookupView.unsureNames(AllergenTable.combined[allergen] ?? AllergenTable.Entry())
     }
 
     /// Lauf 17 (R2): Beispiele je Allergen, damit jedes gewählte Allergen in der Zeile vertreten ist: 9 Wörter
@@ -322,7 +340,9 @@ struct CheckReport: View {
         var out: [SearchedGroup] = []
         for allergen in profile.allergens {
             let entry = AllergenTable.entries[allergen] ?? AllergenTable.Entry()
-            let all = AliasLookupView.pretty(entry.anywhere + entry.wordStart + entry.exact)
+            // Lauf 18 (G7): alle Wörter beider Tabellen; die Beispiele kommen weiter aus der deutsch-englischen.
+            let all = sureWords(of: allergen)
+            let possible = possibleWords(of: allergen)
             let nameKey = Matching.key(allergen.shortTitle)
             var examples: [String] = []
             var exampleKeys: [String] = []
@@ -338,15 +358,24 @@ struct CheckReport: View {
                 }
             }
             let shown = Set(exampleKeys + [nameKey])
-            let hidden = all.filter { !shown.contains(Matching.key($0)) }.count
-            out.append(SearchedGroup(name: allergen.shortTitle, examples: examples, hidden: hidden, all: all))
+            // Lauf 18 (G7): Die Zahl „… und N weitere“ zählt auch die „möglich“-Wörter mit.
+            let hidden = all.filter { !shown.contains(Matching.key($0)) }.count + possible.count
+            out.append(SearchedGroup(name: allergen.shortTitle, examples: examples, hidden: hidden, all: all,
+                                     possible: possible))
         }
         for raw in profile.custom {
             let title = AllergyProfile.displayName(raw)
-            let terms = IntoleranceGroup.group(for: raw).map { AliasLookupView.pretty($0.terms) } ?? []
-            let all = terms.isEmpty ? [title] : terms
-            let hidden = all.filter { Matching.key($0) != Matching.key(title) }.count
-            out.append(SearchedGroup(name: title, examples: [], hidden: hidden, all: all))
+            var all = [title]
+            var possible: [String] = []
+            if let group = IntoleranceGroup.group(for: raw) {
+                // Lauf 18 (G7): mit den Wortverbindungen trotz Ausnahme und den Wörtern des Hauptallergens, die mitzählen
+                // (Laktose: alle Milch-Wörter); „möglich“ getrennt (Fruktose: Fruchtsaft).
+                let main = group.allergen.map { sureWords(of: $0) } ?? []
+                all = AliasLookupView.pretty(group.terms + group.overrides + main)
+                possible = AliasLookupView.pretty(group.unsure)
+            }
+            let hidden = all.filter { Matching.key($0) != Matching.key(title) }.count + possible.count
+            out.append(SearchedGroup(name: title, examples: [], hidden: hidden, all: all, possible: possible))
         }
         return out
     }
@@ -744,17 +773,30 @@ struct CheckReport: View {
 
     /// Lauf 17 (R7): Begründung für „Stelle im Foto“: der Treffer, zu dem das angetippte Wort gehört („Treffer für
     /// Nüsse: enthalten“). Passt kein Treffer sicher, keine Zeile (nil).
+    /// Lauf 18 (G5): zuerst über das Wort selbst, über alle Treffer (gefundenes Wort oder das Allergen steckt im
+    /// angetippten Wort): In „Vollmilchschokolade (Zucker, Haselnüsse)“ gehört „Haselnüsse“ zu Nüsse, nicht zu Milch.
+    /// Passen mehrere Treffer (ganze Zutat in der Übersetzungsansicht), stehen alle da, je eine Zeile. Erst wenn kein
+    /// Treffer zum Wort passt, zählt die Zutat (Rückfall wie bisher).
     static func spotReason(term: String, verdict: Verdict) -> String? {
         let key = Matching.key(term)
         guard !key.isEmpty else { return nil }
-        let hit = verdict.hits.first { (hit: Hit) -> Bool in
+        var fitting: [Hit] = verdict.hits.filter { (hit: Hit) -> Bool in
             let hitKey = Matching.key(hit.term)
             if !hitKey.isEmpty && (key.contains(hitKey) || hitKey.contains(key)) { return true }
+            if let allergen = hit.allergen, Detector.find(allergen, in: term) != nil { return true }
+            return false
+        }
+        if fitting.isEmpty, let hit = verdict.hits.first(where: { (hit: Hit) -> Bool in
             let sourceKey = Matching.key(hit.source)
             return !sourceKey.isEmpty && sourceKey.contains(key)
+        }) {
+            fitting = [hit]
         }
-        guard let hit else { return nil }
-        return T("spot.reason", hit.title, statusWord(hit.status, tracesMatter: verdict.tracesMatter))
+        guard !fitting.isEmpty else { return nil }
+        return fitting.map { hit -> String in
+            T("spot.reason", hit.title, statusWord(hit.status, tracesMatter: verdict.tracesMatter))
+        }
+        .joined(separator: "\n")
     }
 
     /// Lauf 16 (Q1): kurze Begründung, wo `detail(for:)` keine gibt (Spur, Zutat = Allergen).
@@ -1121,8 +1163,14 @@ struct CrossCheck: Identifiable {
     var shownOnNoHit: Bool { hitCount > 0 || level != .nothingFound }
 
     /// Lauf 10 (V6): Zeilen des Querverweises unter einem Urteil.
+    /// Lauf 18 (G9): Ist das Urteil der gewählten Person gelb (Spur oder unklar), stehen die Personen da, für die das
+    /// Produkt rot ist („Mia: nicht geeignet“) – vorher nur bei „Kein Treffer“. Bei „enthält“ bleibt es leer.
     static func flagged(_ others: [CrossCheck], below level: VerdictLevel) -> [CrossCheck] {
-        level == .nothingFound ? others.filter(\.shownOnNoHit) : []
+        switch level {
+        case .nothingFound: return others.filter(\.shownOnNoHit)
+        case .traces, .unclear: return others.filter { $0.tone == .avoid }
+        case .contains: return []
+        }
     }
 
     /// Lauf 10 (V6): Gesicht der Zeile: besorgt bei Treffern, neutral bei „unklar“ ohne Treffer.
@@ -1183,8 +1231,16 @@ struct SearchedWordsView: View {
                             .font(.subheadline)
                             .fixedSize(horizontal: false, vertical: true)
                             .textSelection(.enabled)
+                        // Lauf 18 (G7): auch die Wörter, die nur „möglich“ ergeben.
+                        if !group.possible.isEmpty {
+                            Text(T("lookup.unsure", group.possible.joined(separator: ", ")))
+                                .font(.footnote)
+                                .foregroundStyle(Color.readableSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .textSelection(.enabled)
+                        }
                     } header: {
-                        Text(group.name + " · " + String(group.all.count))
+                        Text(group.name + " · " + String(group.count))
                     }
                 }
             }

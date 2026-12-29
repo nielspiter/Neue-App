@@ -84,6 +84,7 @@
 
 "favorite.add" = "Adicionar aos guardados";
 "favorite.remove" = "Remover dos guardados";
+"favorite.nowHit" = "Guardado, mas agora com correspondência – não adequado";
 
 "group.fructose" = "Frutose";
 "group.fructose.ex" = "Açúcar da fruta, mel, xarope de agave, açúcar invertido, sorbitol";
