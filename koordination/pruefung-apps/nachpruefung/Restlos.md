@@ -533,3 +533,31 @@ AI20 bezahlseite-groesste-schrift, y 70–120: ✕ skaliert über den grauen Kre
 AI21 6-profil, y 210–500: Abo-Block mit „Premium freischalten“ zuerst, Küchenprofil/Erinnerungen erst unten; Feld „z. B. Salz…“ an Unterkante abgeschnitten (y 890) (Kern). → Küche zuerst, Abo nach unten.
 AI22 3b-zustimmung, y 95 / 806: ✕ und „Nicht jetzt“ doppelt; Schild-Symbol generisch (Kern). → ✕ weg; App-Bild statt Schild.
 Für 9+ fehlt: ein Kamera-Zugang in allen Start-Zuständen, nichts halb abgeschnitten über dem Hauptknopf, Rezeptbedarf statt Vorratsmenge + sichtbare „Rettet“-Regel, widerspruchsfreie Beispieldaten (Zucchini doppelt, „Reis vom Vortag“ als KI-Treffer), eindeutiger Fortschritt (ein Ziel, volle Woche) und Kern-Seiten (Fragebogen, Bezahlseite, Profil) im blaugrauen Restlos-Look mit eigener Illustration.
+
+## Lauf 24 Design (31.12., frischer Prüfer, Bilder 1f0f56c75 aus Stand 9a31a0a73, Mac grün 332 Tests)
+Gesamt: 1 Klarheit 8,0 · 2 Ästhetik 7,5 · 3 Handwerk 7,0 · 4 Eigenständigkeit 7,5 · 5 Kern/Durchgängigkeit 6,5 → Ø 7,3
+Nur App-eigene Bildschirme: 1 8,5 · 2 7,5 · 3 7,0 · 4 8,0 · 5 7,5 → Ø 7,7
+AJ1 5-fortschritt, y 345–415: Wochenleiste Mo–So ist leer (keine grüne Zahl, kein Kreis), obwohl darunter „2 Tage in Folge“ und oben „4 gerettet“ steht; Legende erklärt eine „Grüne Zahl“, die nirgends steht. Widerspruch in den Beispieldaten (laut RootView.swift DemoTimeline sollen Mo+Di je 2 zeigen). → Tageszahlen/Kreise wirklich zeichnen (Mo 2, Di 2, heute hervorgehoben), sonst Legende ausblenden.
+AJ2 5-fortschritt, y 240 vs 545: Ring „Ziel 30“ (Monat) und „Nächstes Abzeichen: Wochenziel“ – zwei Zielbegriffe, kein Wert fürs Wochenziel. → „Wochenziel 3 von 5“ als Zahl zeigen oder Ring „Ziel 30 im Dezember“ beschriften. Fläche y 570–810 leer: Monatsrückblick/„Insgesamt“ nachziehen.
+AJ3 4-rezepte y 620 ↔ 4-einkaufsliste y 290: Gemüse-Pasta zeigt nur „Fehlt: Basilikum“, Einkauf führt aber Nudeln „für Gemüse-Pasta“ als noch zu kaufen. → Kapsel „2 fehlen“ oder zweite Kapsel „Nudeln auf der Liste“ (grau), damit Karte und Liste dieselbe Geschichte erzählen.
+AJ4 4-rezepte y 260: „verbraucht Reis (gekocht), Spinat, Feta +1“ – „+1“ kryptisch, „Rettet 3“ bei 4 Zutaten unerklärt. → „… Feta und Eier“ in 2 Zeilen ausschreiben oder „+1 weitere“, Kapsel „Rettet 3 bald fällige“.
+AJ5 4-rezept y 555–860: Ablauf hat Zeitmarken nur bei 3 von 5 Schritten (0/4/6 Min.), Schritte 4–5 ohne; Summe ≈ 8 Min. gegen Kopf „15 Min.“. → jede Zeile mit Zeit oder Nummer 1–5; Gesamtzeit = letzte Marke + Garzeit oder „15 Min. inkl. Vorbereitung“.
+AJ6 4-rezept y 885–900: Hauptknopf am unteren Rand angeschnitten (nur Oberkante sichtbar). → Knopf fest über dem Home-Balken mit Verlauf darüber, wie in 9-ergebnis.
+AJ7 4-rezept y 315–375: Kachel „Reis (gekocht)“ bricht zweizeilig, die drei anderen einzeilig → ungleiche Grundlinien. → „Reis, gekocht“ kleiner oder Zusatz in die Statuszeile („Heute · gekocht“).
+AJ8 9-ergebnis y 125–310 + 385–745: dieselben 6 Zutaten zweimal (Schilder im Symbolbild und Zeitleiste) = doppelte Angabe, Rezepte erst ab y 855 unter dem Knopf. → Bildfläche auf ~110 px halbieren oder ohne Namensschilder; „Daraus kochst du heute“ über den Falz holen.
+AJ9 9-ergebnis y 142: „Symbolbild“ 9 pt grau auf Creme, kaum lesbar. → ≥ 11 pt, Kapsel mit Kontrast ≥ 4,5:1.
+AJ10 3-start / 8-dunkel y 215 vs 400: „Heute“ ohne Datum („geschätzt“), andere Stufen „ca. 30.12.“ – zwei Muster in einer Spalte. → „ca. heute“ bzw. „29.12. · geschätzt“ einheitlich. Dunkel: Heute (lachs) und Morgen (orange) farblich zu nah → Heute klar rot, Morgen bernstein.
+AJ11 3-start y 522 / 9-ergebnis y 640: „In 2 Tagen“ in Oliv auf hellem Blaugrau – schwächster Kontrast der Zeitleiste, wirkt schmutzig. → dunkleres Gold (#8A6A00) oder Text neutral, nur Punkt farbig.
+AJ12 3c-start-leer y 95 + 775: zwei Kamera-Knöpfe gleichzeitig (oben rechts + großer Knopf). Gleiches im vollen Start (oben rechts) ohne großen Knopf. → im Leerzustand die obere Kamera ausblenden.
+AJ13 3c-start-leer y 563: Symbole „Käse“ (weißer Fleck) und „Milch“ bei 16 px unlesbar. → klarere Zeichnungen (Käseecke mit Löchern) oder Symbole weglassen.
+AJ14 4-einkaufsliste y 290: Nudel-Symbol als gelber Klecks nicht erkennbar; Fläche y 560–810 leer. → Symbol schärfen; unten „Aus Rezepten hinzufügen“ oder Hinweis zum Teilen.
+AJ15 Kopfzeilen: Profil-Symbol auf Kühlschrank und Gerettet, nicht auf Rezepte/Einkauf; Gerettet hat Monatszeile „Dezember“, Start Datumszeile. → Profil auf allen 4 Reitern gleich platzieren.
+AJ16 2-plan y 357: „Keine Einschränkung“, im Fragebogen heißt die Wahl „Alles“. → gleiches Wort verwenden.
+AJ17 (Kern) 1-fragebogen, 1-auswahl, 3b-zustimmung, 7-bezahlseite: reines Weiß + schwarze Überschrift, App-Bildschirme Blaugrau + Marineblau → Stilbruch beim Übergang. → Kern-Hintergrund/Titelfarbe aus App-Theme übernehmen.
+AJ18 (Kern) 1-fragebogen y 96: ohne Zurück-Pfeil beginnt die Fortschrittsleiste bei x 76, links Lücke. → Leiste ab x 24 oder Platzhalter gleich breit. 1-auswahl y 480–880: halber Bildschirm leer, dritte Kachel allein → Kacheln volle Breite untereinander.
+AJ19 (Kern) 7-bezahlseite y 353: „Günstiger pro Monat“ ohne Zahl. → „nur 1,25 € pro Monat“ unter 14,99 €. 
+AJ20 (Kern) bezahlseite-groesste-schrift y 75–115: Schließen-X größer als sein grauer Kreis, Kreis wirkt abgeschnitten; Jahrespreis unter dem Falz. → Kreis mit Schrift skalieren, Preis über „Günstiger …“ ziehen.
+AJ21 (Kern) 6-profil y 418: „Abo verwalten oder kündigen“ mit ⊗-Symbol (wirkt wie Löschen); Zeilen mal mit, mal ohne Symbol → Einrückung springt. → neutrales Symbol (Kalender/Zahnrad), jede Zeile mit Symbol.
+AJ22 (Kern) 3b-zustimmung y 95 + 805: zwei Ausgänge (X und „Nicht jetzt“); „Mehr dazu“ y 607 hängt ohne Karte. → X weglassen, „Mehr dazu“ in die Karte der drei Punkte.
+Für 9+ fehlt: stimmige Beispieldaten über alle Reiter (AJ1, AJ3, AJ5), ein Stil von Fragebogen bis Gerettet (AJ17), Ergebnis ohne Doppelung mit Rezepten über dem Falz (AJ8), keine angeschnittenen Knöpfe (AJ6), Gerettet ohne Leerfläche mit echter Wochenansicht.
+Hinweis (Bauer): Rückschritt (Ø 8,1 → 7,7) durch Lauf-24-Fehler: Wochenleiste zeigt keine Zahlen (AJ1, echter Fehler), Fehlt-Kapsel blendet Nudeln aus (AJ3, Folge von AI7), Knopf am Seitenende angeschnitten (AJ6). Lauf 25 behebt zuerst diese.
