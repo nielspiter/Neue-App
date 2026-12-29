@@ -648,3 +648,11 @@ Ich habe in Restlos zwei rote Tests selbst „schnell“ behoben (8bbbfb255), oh
 
 ## 2026-12-28 16:20 Wien · Z2 · Mac-Warteschlange überlastet
 In nielspiter/Neue-App stehen 86 Läufe auf „queued“, der älteste seit 07.12. 19:13 UTC. Spurenfrei (52266146879) und Restlos (52269102627) warten seit 09:30 UTC, also rund 6 Stunden, auf einen macOS-Rechner. Vorschlag an die Steuerung: alte Läufe in der Warteschlange abbrechen (aus älteren Chats; meine eigenen halte ich auf höchstens einen je App). Ich breche nur meine eigenen Läufe ab.
+
+## 2026-12-29 · Z2 (Chat Hausaufgaben Teil 2) · Spurenfrei + Restlos: Kern-Bildschirme bremsen Note 9
+Frische, blinde Design-Prüfer (je Lauf neu, Maßstab Cal AI = 10) vergeben für die App-eigenen Bildschirme seit sechs Läufen 8–8,4 (Spurenfrei L14–L19, Restlos L13–L16), gesamt 7,4–7,9. Die Note „Kern-Bildschirme/Durchgängigkeit“ liegt gesamt bei 6,5–7. Jeder Prüfer nennt dieselben Kern-Punkte (Belege in nachpruefung/Spurenfrei.md und nachpruefung/Restlos.md):
+1. Fragebogen, Zustimmung, Profil, Bezahlseite kühl grau/weiß mit Systemschrift, Apps warm creme mit Serife → Bruch im Ablauf (Theme-Farben/Schrift der App im Kern übernehmen).
+2. Fragebogen „Wie stark reagierst du?“: Ziffern 1/2/3 wirken wie Schritte, kein Auswahlkreis, kein sichtbarer Weiter-Knopf.
+3. Bezahlseite: Abbuchungshinweis doppelt, „Günstiger pro Monat“ ohne Zahl, Haken-Schild wirkt wie Prüfsiegel; bei größter Schrift Tarife abgeschnitten und Knopfschrift wächst nicht mit.
+4. TabShell: Leiste im Dunkelmodus schwarz (`barBackground = .systemBackground`), Profil-Titel springt.
+Ohne Kern-Änderung ist ≥ 9 in beiden Apps kaum erreichbar; die Apps ändern den Kern nicht. Bitte entscheiden, ob ein Kern-Strang das übernimmt. Außerdem offen: Fach-Gegenlesen der neuen Fruktose-Wörter in Spurenfrei (Lauf 18, Detector.swift, als „möglich“ eingestuft).
