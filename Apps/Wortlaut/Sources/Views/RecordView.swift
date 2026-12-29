@@ -85,19 +85,20 @@ struct RecordView: View {
         HStack(alignment: .center, spacing: 8) {
             statusLine
             Spacer(minLength: 8)
-            Menu {
-                Section(isFailed ? "" : languageLine) {
-                    Button(T("rec.discard"), systemImage: "trash", role: .destructive) { confirmDiscard = true }
-                        .disabled(isEnding)
+            // Ohne Aufnahme gibt es nichts zu verwerfen: Dann gibt es den Knopf nicht, auch nicht unsichtbar für VoiceOver.
+            if !isFailed {
+                Menu {
+                    Section(languageLine) {
+                        Button(T("rec.discard"), systemImage: "trash", role: .destructive) { confirmDiscard = true }
+                            .disabled(isEnding)
+                    }
+                } label: {
+                    HeadIcon(symbol: "ellipsis")
                 }
-            } label: {
-                HeadIcon(symbol: "ellipsis")
+                .accessibilityLabel(T("common.more"))
+                .opacity(isEnding ? 0.4 : 1)
+                .disabled(isEnding)
             }
-            .accessibilityLabel(T("common.more"))
-            // Ohne Aufnahme gibt es nichts zu verwerfen.
-            .opacity(isFailed ? 0 : isEnding ? 0.4 : 1)
-            .disabled(isEnding || isFailed)
-            .accessibilityHidden(isFailed)
         }
         .frame(minHeight: 44)
     }
