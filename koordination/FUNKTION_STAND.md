@@ -1,6 +1,6 @@
 # Funktionsumbau: Stand je App (zuerst lesen, wenn es um F1–F4 geht)
 Erzeugt mit `werkzeuge/funktion/stand.py`, nicht von Hand ändern. Kriterien: `FUNKTION_MESSWERTE.md`. Entscheidungen des Inhabers: `FUNKTION_ENTSCHEIDUNGEN.md`.
-Umgebaut: 47 · davon unabhängig geprüft und bestanden: 42 · davon Mac-Test grün auf dem letzten Stand: 45.
+Umgebaut: 47 · davon unabhängig geprüft und bestanden: 42 · davon Mac-Test grün auf dem letzten Stand: 46.
 Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweigs plus die Funktionspunkte und ist **noch nicht** in die App-Zweige übernommen.
 
 ## So geht es weiter (jeder Zugang)
@@ -41,7 +41,7 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 | Laechelcheck (Lächelcheck) | `2b8776b26` | bestanden | grün (letzter Stand) |  |
 | Leichtraum | `5740b9c31` | bestanden | grün (letzter Stand) |  |
 | Lichtprobe (Gradino) | `ebdb162b4` | bestanden | grün (letzter Stand) |  |
-| Lichtung (FotoSaldo) | `76fd5b959` | bestanden | rot (älterer Stand 6b08f1545) | Nachkontrolle bestanden; Lauf 52403228986 auf Intel rot: iOS-Löschabfrage kam erst nach der Wartezeit des Tests, Wiederholung auf macos-26 läuft (Zweig claude/pruef-lichtung-end); am Gerät offen: lange, HDR- und Hochformat-Videos |
+| Lichtung (FotoSaldo) | `76fd5b959` | bestanden | grün (letzter Stand) | Nachkontrolle bestanden; am Gerät offen: lange, HDR- und Hochformat-Videos |
 | MedizinWissen (TintaTempo) | `caec8e4fe` | bestanden | grün (letzter Stand) |  |
 | Menuewahl (Menüwahl) | `e4f5d3617` | bestanden | grün (letzter Stand) |  |
 | Monatsrest (Quedo) | `57a56aa9f` | bestanden | grün (letzter Stand) | Nachkontrolle bestanden; Apple: Widget und App-Gruppe |
