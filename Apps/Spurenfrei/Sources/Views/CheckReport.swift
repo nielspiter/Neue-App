@@ -255,7 +255,9 @@ struct CheckReport: View {
         }
         // "Unklar" erklärt der nächste Schritt darunter schon.
         if verdict.level == .unclear && verdict.kind != .label { return nil }
-        return VerdictStyle.subtitle(verdict, personName: personName, theme: theme)
+        let subtitle = VerdictStyle.subtitle(verdict, personName: personName, theme: theme)
+        // Lauf 21 (W1): die Schwere einmal im Kopf, nicht an jeder Spur-Zeile.
+        return showsSevereNote(verdict) ? subtitle + " " + T("bon.severe.note") : subtitle
     }
 
     /// Rechts über den Chips: "8 Zutaten gelesen" (bzw. "Gelesen: teilweise"); ohne Zutatenliste leer.
@@ -779,7 +781,8 @@ struct CheckReport: View {
     }
 
     /// Die Zeilen des Abgleichs (getestet): "Gelesen ··· 8 Zutaten", dann je Treffer "Nüsse ··· enthalten" bzw.
-    /// "Erdnüsse ··· Spur · schwer". Ohne Treffer "Erdnüsse, Nüsse, Sesam ··· 0" in Blaugrau.
+    /// "Erdnüsse ··· Spur" (Lauf 21: ohne „· schwer“, rot bei schwerer Allergie). Ohne Treffer
+    /// "Erdnüsse, Nüsse, Sesam ··· 0" in Blaugrau.
     static func rows(verdict: Verdict, analysis: AllergenAnalysis, profile: AllergyProfile) -> [Row] {
         var out: [Row] = []
         if analysis.kind == .label || !analysis.ingredients.isEmpty {
@@ -870,13 +873,23 @@ struct CheckReport: View {
         }
     }
 
-    /// Ergebnis-Wort rechts: enthalten / Spur · schwer / Spur / möglich.
+    /// Ergebnis-Wort rechts: enthalten / Spur / möglich.
+    /// Lauf 21 (W1, Sicherheit): ein Treffer heißt in Abzeichen und Begründung gleich („Spur“, nicht einmal „Spur“
+    /// und einmal „Spur · schwer“). Die Schwere zeigt die Farbe (rot bei schwerer Allergie) und einmal der Satz im
+    /// Kopf („Bei schwerer Allergie zählen auch Spuren.“, `severeNote`). `tracesMatter` bleibt für die Aufrufer.
     static func statusWord(_ status: FindingStatus, tracesMatter: Bool) -> String {
         switch status {
         case .contains: return T("bon.contains")
-        case .traces: return tracesMatter ? T("bon.traces.severe") : T("bon.traces")
+        case .traces: return T("bon.traces")
         case .possible: return T("bon.possible")
         }
+    }
+
+    /// Lauf 21 (W1): Steht im Kopf einmal „Bei schwerer Allergie zählen auch Spuren.“? Ja bei schwerer Allergie mit
+    /// Spur-Treffern – außer beim Urteil „Spuren“, dessen Satz die Schwere schon nennt („Bei schwerer Allergie bitte
+    /// meiden.“).
+    static func showsSevereNote(_ verdict: Verdict) -> Bool {
+        verdict.tracesMatter && !verdict.traces.isEmpty && verdict.level != .traces && verdict.level != .nothingFound
     }
 
     /// D25: Begründung nur, wo sie etwas erklärt (Deckname, Klammer-Zutat, KI-Vermutung); Spuren-Zeilen ohne,
@@ -897,6 +910,8 @@ struct CheckReport: View {
 
     /// Lauf 20 (U3): „Fundstelle: „Haselnüsse““ bzw. bei „möglich“ „Fundstelle: „Lecithine“ – Herkunft steht nicht
     /// da“; nil, wenn die Begründung keine der beiden Standard-Begründungen ist.
+    /// Lauf 21 (W1): Wortlaut „gefunden als „Haselnüsse““ – verbindet den Namen links („Nüsse“) mit dem markierten
+    /// Wort in der Zutatenliste, einmal je Treffer.
     static func foundDetail(for hit: Hit) -> String? {
         guard hit.fromText, let allergen = hit.allergen, !hit.source.isEmpty else { return nil }
         let found = AllergenCheck.shownName(hit.source)

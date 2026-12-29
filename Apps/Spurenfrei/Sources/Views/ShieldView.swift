@@ -35,7 +35,9 @@ struct ShieldView: View {
     static let showsRecheckOnStart = false
     /// Lauf 15 (O10): „Zuletzt geprüft“ wieder auf dem Start (zwei Zeilen wie in „Produkte“).
     static let showsLastOnStart = true
-    static let recentCount = 2
+    /// Lauf 21 (W8): ein Produkt statt zwei – das zweite stand halb unter der Menüleiste („Hafer-Kekse“ las sich wie
+    /// „Hafer-Kokos“). Alle Produkte stehen im Tab „Produkte“.
+    static let recentCount = 1
 
     /// Lauf 15 (O10): die neuesten Produkte (je Produkt eine Zeile wie in „Produkte“), höchstens `recentCount`.
     static func recent(_ checks: [Check]) -> [Check] {
@@ -212,47 +214,34 @@ struct ShieldView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
                 .accessibilityAddTraits(.isHeader)
-            // Lauf 19 (T11): „+“ fest rechts (nie angeschnitten). Passen nicht alle Personen daneben, scrollt die Reihe
-            // davor und blendet rechts sichtbar aus (vorher war ein dritter Knopf am Rand halb abgeschnitten).
-            // Lauf 20 (U7): passt die Reihe nicht ganz, zuerst kompakte Kapseln (Gesicht, Name, roter Punkt bei schwerer
-            // Allergie – ohne Unterzeile), damit zwei Personen ganz dastehen (vorher „Mi…“ am Rand angeschnitten).
-            // Erst wenn auch das nicht passt, scrollt die kompakte Reihe.
+            // Lauf 19 (T11): „+“ fest neben den Personen (nie angeschnitten).
+            // Lauf 21 (W7): dieselbe Personenauswahl wie in Bericht, Produkte und Karte (`PersonPicker`: gewählt =
+            // Tinte gefüllt) statt eigener Kapseln mit Unterzeile und rotem Punkt hinter „Ich“ (der Punkt hatte keine
+            // erkennbare Bedeutung). Die Stärke steht im Profil und im Bericht.
             HStack(spacing: 10) {
-                ViewThatFits(in: .horizontal) {
-                    capsuleRow(compact: false)
-                    capsuleRow(compact: true)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        capsuleRow(compact: true).padding(.trailing, ShieldView.personFade)
-                    }
-                    .mask(
-                        HStack(spacing: 0) {
-                            Color.black
-                            LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .leading, endPoint: .trailing)
-                                .frame(width: ShieldView.personFade)
-                        }
-                    )
-                }
+                PersonPicker(people: people, activeID: $activeID)
                 Button(action: onShowProfile) {
                     Image(systemName: "plus")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Palette.secondaryInk)
-                        .frame(width: 48, height: 48)
+                        .frame(width: ShieldView.addButtonSize, height: ShieldView.addButtonSize)
                         .overlay(Circle().strokeBorder(Palette.secondaryInk,
-                                                       style: StrokeStyle(lineWidth: 2, dash: [4, 3])))
+                                                       style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("home.person.add"))
                 .fixedSize()
+                Spacer(minLength: 0)
             }
         }
     }
 
-    private func capsuleRow(compact: Bool) -> some View {
-        HStack(spacing: compact ? ShieldView.compactSpacing : 10) {
-            ForEach(people) { candidate in personCapsule(candidate, compact: compact) }
-        }
-        .padding(2)
-    }
+    /// Lauf 21 (W7): Start nutzt die gemeinsame Personenauswahl (`PersonPicker`), ohne roten Punkt.
+    static let usesSharedPicker = true
+    static let showsSeverityDot = false
+    /// Lauf 21 (W7): „+“ so hoch wie die Auswahl-Kapsel mit Rand (34 + 2 × 3 pt Innenabstand + Luft), Tippfläche ≥ 44.
+    static let addButtonSize: CGFloat = 44
 
     /// Lauf 20 (U7): Reihenfolge der Versuche: volle Kapseln, kompakte Kapseln, kompakt scrollend.
     enum CapsuleFit: String, CaseIterable { case full, compact, scrolling }
@@ -266,57 +255,8 @@ struct ShieldView: View {
     /// Lauf 19 (T11): „+“ steht außerhalb der scrollenden Reihe; Ausblendung rechts, wenn die Reihe scrollt.
     static let addButtonPinned = true
     static let personFade: CGFloat = 36
-
-    private func personCapsule(_ candidate: Person, compact: Bool) -> some View {
-        let selected = candidate.id == person.id
-        return Button {
-            Haptics.tick()
-            activeID = candidate.id
-        } label: {
-            HStack(spacing: compact ? 8 : 10) {
-                FaceView(isMe: candidate.isMe, size: compact ? ShieldView.compactFace : ShieldView.personFace)
-                if compact {
-                    HStack(spacing: 5) {
-                        Text(candidate.name)
-                            .font(theme.font(.body, weight: .bold))
-                            .foregroundStyle(Palette.ink)
-                            .fixedSize()
-                        if candidate.profile.severity.tracesMatter {
-                            Circle().fill(Palette.hitLine).frame(width: 6, height: 6).accessibilityHidden(true)
-                        }
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(candidate.name)
-                            .font(theme.font(.body, weight: .bold))
-                            .foregroundStyle(Palette.ink)
-                        HStack(spacing: 4) {
-                            // Verbesserung 6: roter 6-pt-Punkt bei schwerer Allergie (Farbe = Stärke).
-                            if candidate.profile.severity.tracesMatter {
-                                Circle().fill(Palette.hitLine).frame(width: 6, height: 6).accessibilityHidden(true)
-                            }
-                            Text(ShieldView.personLine(candidate))
-                                .font(theme.font(.footnote, weight: .medium))
-                                .foregroundStyle(Palette.secondaryInk)
-                        }
-                    }
-                    // Lauf 20 (U7): ganze Breite statt „…“ – passt die volle Kapsel nicht, wählt ViewThatFits die
-                    // kompakte.
-                    .fixedSize()
-                }
-            }
-            .padding(.leading, compact ? 6 : 8)
-            .padding(.trailing, compact ? 14 : 16)
-            .frame(height: compact ? ShieldView.compactHeight : ShieldView.personHeight)
-            .background(Capsule().fill(Palette.paper))
-            .overlay(Capsule().strokeBorder(selected ? Palette.ink : Palette.dots, lineWidth: selected ? 2 : 1))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(ShieldView.sentence(for: candidate))
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
+    // Lauf 21 (W7): `capsuleRow` und `personCapsule` entfernt (eigene Kapseln mit Unterzeile und rotem Punkt); der
+    // Start nutzt `PersonPicker`. Die Werte oben bleiben nur für die älteren Tests.
 
     /// Chip eines Allergens: Papier mit feinem Rand, Tinte. Bewusst ohne Rot: Farbe heißt in Spurenfrei nur Urteil.
     private func allergenChip(_ name: String) -> some View {
@@ -556,7 +496,7 @@ struct ShieldView: View {
             }
             .padding(.bottom, 2)
             ForEach(Array(recent.enumerated()), id: \.offset) { index, check in
-                if index > 0 { Divider().padding(.leading, ShelfView.thumbSize + 14) }
+                if index > 0 { Divider().padding(.leading, CheckRow.dividerInset(thumbSize: ShelfView.thumbSize)) }
                 NavigationLink {
                     CheckDetailView(check: check, onScan: { onScan(.label) })
                 } label: {
@@ -656,8 +596,29 @@ struct CheckRow: View {
         hidesVerdict(verdict, recheckedLater: recheckedLater) ? (olderSymbol, olderColor) : badge(verdict, theme: theme)
     }
 
+    /// Lauf 21 (W6): keine Vorschau-Kachel mehr. Alle Etiketten hatten dieselbe Kachel (Beleg-Zeichen), Produkte waren
+    /// daran nicht zu unterscheiden; Urteil, Zeichen und Farbe stehen schon in den Stufen-Zeilen. Die Zeile beginnt
+    /// mit dem Namen.
+    static let showsThumbnail = false
+
+    /// Lauf 21 (W6): Einzug der Trennlinie unter einer Zeile – ohne Kachel bündig mit dem Namen.
+    static func dividerInset(thumbSize: CGFloat) -> CGFloat {
+        showsThumbnail ? thumbSize + 14 : 0
+    }
+
     var body: some View {
         HStack(spacing: 14) {
+            if CheckRow.showsThumbnail { thumbnailWithBadge }
+            rowText
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var thumbnailWithBadge: some View {
             thumbnail
             .frame(width: thumbSize, height: thumbSize)
             .clipShape(RoundedRectangle(cornerRadius: thumbSize * 0.22, style: .continuous))
@@ -679,6 +640,9 @@ struct CheckRow: View {
                         .accessibilityHidden(true)
                 }
             }
+    }
+
+    private var rowText: some View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(check.displayName)
                     .font(theme.font(.body, weight: .semibold))
@@ -751,12 +715,6 @@ struct CheckRow: View {
                     .foregroundStyle(ShieldView.recheckTint)
                 }
             }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
-        }
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 
     private var verdict: Verdict? {

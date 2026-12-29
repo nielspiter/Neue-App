@@ -453,8 +453,8 @@
 "favorite.short.add" = "Bewaren";
 "favorite.short.on" = "Bewaard";
 /* Lauf 20 (Design) */
-"bon.found" = "Gevonden in: ‘%@’";
-"bon.found.possible" = "Gevonden in: ‘%@’ – herkomst niet vermeld";
+"bon.found" = "gevonden als ‘%@’";
+"bon.found.possible" = "gevonden als ‘%@’ – herkomst niet vermeld";
 "bon.others.head" = "Voor andere personen";
 "card.name.me" = "Mijn allergieën";
 "list.legend.contains" = "bevat";
@@ -463,3 +463,4 @@
 "list.legend.none" = "geen treffer";
 "spot.whole" = "Hele foto tonen";
 "spot.crop" = "Alleen de plek tonen";
+"bon.severe.note" = "Bij een ernstige allergie tellen sporen ook mee.";

@@ -170,7 +170,10 @@ struct ShelfView: View {
     static let searchInContent = true
 
     /// Lauf 20 (U2): Legende der Stufen-Zeichen über der Liste.
-    static let showsStageLegend = true
+    /// Lauf 21 (W4): entfernt – die Zeilen sagen es selbst in Worten („enthalten: …“, „Spuren: …“, „möglich: …“,
+    /// „Kein Treffer – keine Garantie“), die dreizeilige Legende war nur Überladung. „Keine Garantie“ bleibt als
+    /// eigene Zeile über der Liste (`ListGuaranteeNote`).
+    static let showsStageLegend = false
 
     private var pageTitle: some View {
         HStack(alignment: .center, spacing: 8) {
@@ -248,7 +251,7 @@ struct ShelfView: View {
                         // Erst nachfragen: Die Zeile steht für alle Prüfungen dieses Produkts (Lauf 3, G8).
                         Button(role: .destructive) { pendingDelete = group } label: { Label(T("common.delete"), systemImage: "trash") }
                     }
-                    Divider().padding(.leading, ShelfView.thumbSize + 14)
+                    Divider().padding(.leading, CheckRow.dividerInset(thumbSize: ShelfView.thumbSize))
                 }
             }
             .padding(.horizontal, AppLayout.edge)

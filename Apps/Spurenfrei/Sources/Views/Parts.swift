@@ -774,10 +774,12 @@ extension FindingStatus {
     /// Lauf 20 (U2, Sicherheit): eindeutige Zeichen je Stufe, wie im Bericht: enthalten = Stopp-Achteck (wie am Chip),
     /// Spur = gestrichelter Kreis (wie die gestrichelte Markierung im Text), möglich/unklar = Raute mit Fragezeichen
     /// (wie das Zeichen „unklar“ im Bericht). Vorher Kreuz/Dreieck/Fragezeichen – Dreieck und „?“ waren mehrdeutig.
+    /// Lauf 21 (W5): Spur = leerer gestrichelter Kreis („circle.dashed“) wie die gestrichelte Unterstreichung; der
+    /// gefüllte Kern („circle.dashed.inset.filled“) wirkte klein wie eine Sonne oder ein Zahnrad.
     var symbol: String {
         switch self {
         case .contains: return "xmark.octagon.fill"
-        case .traces: return "circle.dashed.inset.filled"
+        case .traces: return "circle.dashed"
         case .possible: return "questionmark.diamond.fill"
         }
     }
@@ -1062,9 +1064,18 @@ struct PersonPicker: View {
     /// Lauf 9 (Küchenbeleg): Umschalter als Kapsel auf Papier, je Person Gesicht 28 pt + Name; gewählt = Tinte gefüllt.
     static let faceSize: CGFloat = 28
 
+    /// Lauf 21 (W7): eine Auswahl für alle Bildschirme (Start, Bericht, Produkte, Karte). Passt sie in die Breite,
+    /// steht sie fest (so passt „+“ auf dem Start direkt daneben); sonst scrollt sie.
     var body: some View {
         if people.count > 1 {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ViewThatFits(in: .horizontal) {
+                capsule
+                ScrollView(.horizontal, showsIndicators: false) { capsule }
+            }
+        }
+    }
+
+    private var capsule: some View {
                 HStack(spacing: 4) {
                     ForEach(people) { person in
                         let selected = person.id == Household.active(people, id: activeID).id
@@ -1093,8 +1104,6 @@ struct PersonPicker: View {
                 .padding(3)
                 .background(Capsule().fill(Palette.paper))
                 .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
-            }
-        }
     }
 }
 

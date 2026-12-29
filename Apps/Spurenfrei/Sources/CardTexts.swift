@@ -25,6 +25,9 @@ struct CardLanguage: Identifiable, Equatable {
     /// Lauf 7 (D51): Oberbegriff und Beispiele getrennt: "Nüsse (Mandeln, Haselnüsse …)" → ("Nüsse", "Mandeln,
     /// Haselnüsse …"). Die Karte zeigt den Oberbegriff groß und die Beispiele kleiner darunter. Ohne Klammer am Ende
     /// bleibt alles Oberbegriff.
+    /// Lauf 21 (W9): Erdnüsse und Sesam haben jetzt auch eine Unterzeile („auch Erdnussöl, Erdnussbutter“, „auch
+    /// Sesamöl, Tahini“) – vorher stand „Erdnüsse“ ohne Zeile neben „Nüsse“ mit Aufzählung (Verwechslungsgefahr für
+    /// das Personal). In allen 10 Sprachen.
     static func split(_ label: String) -> (head: String, examples: String?) {
         guard label.hasSuffix(")"), let open = label.firstIndex(of: "(") else { return (label, nil) }
         let head = label[..<open].trimmingCharacters(in: .whitespaces)
@@ -71,9 +74,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Außerdem:",
         names: [
             .gluten: "Gluten (Weizen, Roggen, Gerste, Hafer)", .crustaceans: "Krebstiere (Garnelen, Krabben, Hummer)",
-            .eggs: "Eier", .fish: "Fisch", .peanuts: "Erdnüsse", .soy: "Soja",
+            .eggs: "Eier", .fish: "Fisch", .peanuts: "Erdnüsse (auch Erdnussöl, Erdnussbutter)", .soy: "Soja",
             .milk: "Milch und Milchprodukte (auch Laktose)", .nuts: "Nüsse (Mandeln, Haselnüsse, Walnüsse, Cashews, Pekannüsse, Paranüsse, Pistazien, Macadamianüsse)",
-            .celery: "Sellerie", .mustard: "Senf", .sesame: "Sesam", .sulphites: "Schwefeldioxid und Sulfite",
+            .celery: "Sellerie", .mustard: "Senf", .sesame: "Sesam (auch Sesamöl, Tahini)", .sulphites: "Schwefeldioxid und Sulfite",
             .lupin: "Lupinen", .molluscs: "Weichtiere (Muscheln, Tintenfisch, Schnecken)"
         ],
         groups: ["lactose": "Laktose", "fructose": "Fruktose", "sorbitol": "Sorbit", "histamine": "Histamin",
@@ -89,9 +92,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Also:",
         names: [
             .gluten: "Gluten (wheat, rye, barley, oats)", .crustaceans: "Crustaceans (prawns, crab, lobster)",
-            .eggs: "Eggs", .fish: "Fish", .peanuts: "Peanuts", .soy: "Soy",
+            .eggs: "Eggs", .fish: "Fish", .peanuts: "Peanuts (also peanut oil, peanut butter)", .soy: "Soy",
             .milk: "Milk and dairy (including lactose)", .nuts: "Tree nuts (almonds, hazelnuts, walnuts, cashews, pecans, Brazil nuts, pistachios, macadamia nuts)",
-            .celery: "Celery", .mustard: "Mustard", .sesame: "Sesame", .sulphites: "Sulphur dioxide and sulphites",
+            .celery: "Celery", .mustard: "Mustard", .sesame: "Sesame (also sesame oil, tahini)", .sulphites: "Sulphur dioxide and sulphites",
             .lupin: "Lupin", .molluscs: "Molluscs (mussels, squid, snails)"
         ],
         groups: ["lactose": "Lactose", "fructose": "Fructose", "sorbitol": "Sorbitol", "histamine": "Histamine",
@@ -107,9 +110,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Et aussi :",
         names: [
             .gluten: "Gluten (blé, seigle, orge, avoine)", .crustaceans: "Crustacés (crevettes, crabe, homard)",
-            .eggs: "Œufs", .fish: "Poisson", .peanuts: "Arachides (cacahuètes)", .soy: "Soja",
+            .eggs: "Œufs", .fish: "Poisson", .peanuts: "Arachides (cacahuètes, aussi huile d’arachide, beurre de cacahuète)", .soy: "Soja",
             .milk: "Lait et produits laitiers (y compris le lactose)", .nuts: "Fruits à coque (amandes, noisettes, noix, noix de cajou, noix de pécan, noix du Brésil, pistaches, noix de macadamia)",
-            .celery: "Céleri", .mustard: "Moutarde", .sesame: "Sésame", .sulphites: "Anhydride sulfureux et sulfites",
+            .celery: "Céleri", .mustard: "Moutarde", .sesame: "Sésame (aussi huile de sésame, tahini)", .sulphites: "Anhydride sulfureux et sulfites",
             .lupin: "Lupin", .molluscs: "Mollusques (moules, calamars, escargots)"
         ],
         groups: ["lactose": "Lactose", "fructose": "Fructose", "sorbitol": "Sorbitol", "histamine": "Histamine",
@@ -125,9 +128,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Además:",
         names: [
             .gluten: "Gluten (trigo, centeno, cebada, avena)", .crustaceans: "Crustáceos (gambas, cangrejo, langosta)",
-            .eggs: "Huevos", .fish: "Pescado", .peanuts: "Cacahuetes", .soy: "Soja",
+            .eggs: "Huevos", .fish: "Pescado", .peanuts: "Cacahuetes (también aceite y crema de cacahuete)", .soy: "Soja",
             .milk: "Leche y lácteos (incluida la lactosa)", .nuts: "Frutos de cáscara (almendras, avellanas, nueces, anacardos, pacanas, nueces de Brasil, pistachos, nueces de macadamia)",
-            .celery: "Apio", .mustard: "Mostaza", .sesame: "Sésamo", .sulphites: "Dióxido de azufre y sulfitos",
+            .celery: "Apio", .mustard: "Mostaza", .sesame: "Sésamo (también aceite de sésamo, tahini)", .sulphites: "Dióxido de azufre y sulfitos",
             .lupin: "Altramuces", .molluscs: "Moluscos (mejillones, calamares, caracoles)"
         ],
         groups: ["lactose": "Lactosa", "fructose": "Fructosa", "sorbitol": "Sorbitol", "histamine": "Histamina",
@@ -143,9 +146,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Inoltre:",
         names: [
             .gluten: "Glutine (frumento, segale, orzo, avena)", .crustaceans: "Crostacei (gamberi, granchio, aragosta)",
-            .eggs: "Uova", .fish: "Pesce", .peanuts: "Arachidi", .soy: "Soia",
+            .eggs: "Uova", .fish: "Pesce", .peanuts: "Arachidi (anche olio e burro di arachidi)", .soy: "Soia",
             .milk: "Latte e latticini (incluso il lattosio)", .nuts: "Frutta a guscio (mandorle, nocciole, noci, anacardi, noci pecan, noci del Brasile, pistacchi, noci macadamia)",
-            .celery: "Sedano", .mustard: "Senape", .sesame: "Sesamo", .sulphites: "Anidride solforosa e solfiti",
+            .celery: "Sedano", .mustard: "Senape", .sesame: "Sesamo (anche olio di sesamo, tahina)", .sulphites: "Anidride solforosa e solfiti",
             .lupin: "Lupini", .molluscs: "Molluschi (cozze, calamari, lumache)"
         ],
         groups: ["lactose": "Lattosio", "fructose": "Fruttosio", "sorbitol": "Sorbitolo", "histamine": "Istamina",
@@ -161,9 +164,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Também:",
         names: [
             .gluten: "Glúten (trigo, centeio, cevada, aveia)", .crustaceans: "Crustáceos (camarão, caranguejo, lagosta)",
-            .eggs: "Ovos", .fish: "Peixe", .peanuts: "Amendoins", .soy: "Soja",
+            .eggs: "Ovos", .fish: "Peixe", .peanuts: "Amendoins (também óleo e manteiga de amendoim)", .soy: "Soja",
             .milk: "Leite e laticínios (incluindo lactose)", .nuts: "Frutos de casca rija (amêndoas, avelãs, nozes, cajus, nozes-pecã, castanhas-do-pará, pistácios, nozes de macadâmia)",
-            .celery: "Aipo", .mustard: "Mostarda", .sesame: "Sésamo", .sulphites: "Dióxido de enxofre e sulfitos",
+            .celery: "Aipo", .mustard: "Mostarda", .sesame: "Sésamo (também óleo de sésamo, tahini)", .sulphites: "Dióxido de enxofre e sulfitos",
             .lupin: "Tremoço", .molluscs: "Moluscos (mexilhões, lulas, caracóis)"
         ],
         groups: ["lactose": "Lactose", "fructose": "Frutose", "sorbitol": "Sorbitol", "histamine": "Histamina",
@@ -179,9 +182,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Ook:",
         names: [
             .gluten: "Gluten (tarwe, rogge, gerst, haver)", .crustaceans: "Schaaldieren (garnalen, krab, kreeft)",
-            .eggs: "Eieren", .fish: "Vis", .peanuts: "Pinda’s", .soy: "Soja",
+            .eggs: "Eieren", .fish: "Vis", .peanuts: "Pinda’s (ook pindaolie, pindakaas)", .soy: "Soja",
             .milk: "Melk en zuivel (ook lactose)", .nuts: "Noten (amandelen, hazelnoten, walnoten, cashewnoten, pecannoten, paranoten, pistachenoten, macadamianoten)",
-            .celery: "Selderij", .mustard: "Mosterd", .sesame: "Sesamzaad", .sulphites: "Zwaveldioxide en sulfiet",
+            .celery: "Selderij", .mustard: "Mosterd", .sesame: "Sesamzaad (ook sesamolie, tahin)", .sulphites: "Zwaveldioxide en sulfiet",
             .lupin: "Lupine", .molluscs: "Weekdieren (mosselen, inktvis, slakken)"
         ],
         groups: ["lactose": "Lactose", "fructose": "Fructose", "sorbitol": "Sorbitol", "histamine": "Histamine",
@@ -197,9 +200,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Także:",
         names: [
             .gluten: "Gluten (pszenica, żyto, jęczmień, owies)", .crustaceans: "Skorupiaki (krewetki, kraby, homary)",
-            .eggs: "Jaja", .fish: "Ryby", .peanuts: "Orzeszki ziemne (arachidowe)", .soy: "Soja",
+            .eggs: "Jaja", .fish: "Ryby", .peanuts: "Orzeszki ziemne (arachidowe, także olej i masło orzechowe)", .soy: "Soja",
             .milk: "Mleko i produkty mleczne (także laktoza)", .nuts: "Orzechy (migdały, orzechy laskowe, orzechy włoskie, nerkowce, orzechy pekan, orzechy brazylijskie, pistacje, orzechy makadamia)",
-            .celery: "Seler", .mustard: "Gorczyca (musztarda)", .sesame: "Sezam", .sulphites: "Dwutlenek siarki i siarczyny",
+            .celery: "Seler", .mustard: "Gorczyca (musztarda)", .sesame: "Sezam (także olej sezamowy, tahini)", .sulphites: "Dwutlenek siarki i siarczyny",
             .lupin: "Łubin", .molluscs: "Mięczaki (małże, kałamarnice, ślimaki)"
         ],
         groups: ["lactose": "Laktoza", "fructose": "Fruktoza", "sorbitol": "Sorbitol", "histamine": "Histamina",
@@ -215,9 +218,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Ayrıca:",
         names: [
             .gluten: "Gluten (buğday, çavdar, arpa, yulaf)", .crustaceans: "Kabuklular (karides, yengeç, ıstakoz)",
-            .eggs: "Yumurta", .fish: "Balık", .peanuts: "Yer fıstığı", .soy: "Soya",
+            .eggs: "Yumurta", .fish: "Balık", .peanuts: "Yer fıstığı (fıstık yağı ve fıstık ezmesi dahil)", .soy: "Soya",
             .milk: "Süt ve süt ürünleri (laktoz dahil)", .nuts: "Sert kabuklu yemişler (badem, fındık, ceviz, kaju, pekan cevizi, Brezilya fındığı, antep fıstığı, makadamya)",
-            .celery: "Kereviz", .mustard: "Hardal", .sesame: "Susam", .sulphites: "Kükürt dioksit ve sülfitler",
+            .celery: "Kereviz", .mustard: "Hardal", .sesame: "Susam (susam yağı ve tahin dahil)", .sulphites: "Kükürt dioksit ve sülfitler",
             .lupin: "Acı bakla (lupin)", .molluscs: "Yumuşakçalar (midye, kalamar, salyangoz)"
         ],
         groups: ["lactose": "Laktoz", "fructose": "Fruktoz", "sorbitol": "Sorbitol", "histamine": "Histamin",
@@ -233,9 +236,9 @@ struct CardLanguage: Identifiable, Equatable {
         custom: "Επίσης:",
         names: [
             .gluten: "Γλουτένη (σιτάρι, σίκαλη, κριθάρι, βρώμη)", .crustaceans: "Καρκινοειδή (γαρίδες, καβούρια, αστακός)",
-            .eggs: "Αυγά", .fish: "Ψάρια", .peanuts: "Αράπικα φιστίκια", .soy: "Σόγια",
+            .eggs: "Αυγά", .fish: "Ψάρια", .peanuts: "Αράπικα φιστίκια (και φυστικέλαιο, φυστικοβούτυρο)", .soy: "Σόγια",
             .milk: "Γάλα και γαλακτοκομικά (και λακτόζη)", .nuts: "Ξηροί καρποί (αμύγδαλα, φουντούκια, καρύδια, κάσιους, πεκάν, καρύδια Βραζιλίας, φιστίκια Αιγίνης, μακαντάμια)",
-            .celery: "Σέλινο", .mustard: "Μουστάρδα", .sesame: "Σουσάμι", .sulphites: "Διοξείδιο του θείου και θειώδη",
+            .celery: "Σέλινο", .mustard: "Μουστάρδα", .sesame: "Σουσάμι (και σησαμέλαιο, ταχίνι)", .sulphites: "Διοξείδιο του θείου και θειώδη",
             .lupin: "Λούπινο", .molluscs: "Μαλάκια (μύδια, καλαμάρια, σαλιγκάρια)"
         ],
         groups: ["lactose": "Λακτόζη", "fructose": "Φρουκτόζη", "sorbitol": "Σορβιτόλη", "histamine": "Ισταμίνη",

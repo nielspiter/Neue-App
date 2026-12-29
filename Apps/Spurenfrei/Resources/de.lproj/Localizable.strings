@@ -453,8 +453,8 @@
 "favorite.short.add" = "Merken";
 "favorite.short.on" = "Gemerkt";
 /* Lauf 20 (Design) */
-"bon.found" = "Fundstelle: „%@“";
-"bon.found.possible" = "Fundstelle: „%@“ – Herkunft steht nicht da";
+"bon.found" = "gefunden als „%@“";
+"bon.found.possible" = "gefunden als „%@“ – Herkunft steht nicht da";
 "bon.others.head" = "Für andere Personen";
 "card.name.me" = "Meine Allergien";
 "list.legend.contains" = "enthalten";
@@ -463,3 +463,4 @@
 "list.legend.none" = "kein Treffer";
 "spot.whole" = "Ganzes Foto zeigen";
 "spot.crop" = "Nur die Stelle zeigen";
+"bon.severe.note" = "Bei schwerer Allergie zählen auch Spuren.";

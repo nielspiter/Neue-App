@@ -124,6 +124,10 @@ struct AllergyCardScreen: View {
         /// Lauf 9 (Mangel F6): auch dunkel helles Papier mit 1-pt-Rand, ohne Leuchtschatten (vorher #EDEDED).
         static let backgroundDark = Color(hex: 0xFFFCF6)
         static let border = Color(hex: 0xE3D8C8)
+        /// Lauf 21 (W15): Rand im Dunkeln – warmes Mittelgrau zwischen Papier #FFFCF6 und dunklem Grund, 1,5 pt.
+        static let borderDark = Color(hex: 0x9C8F7E)
+        static let borderDarkWidth: CGFloat = 1.5
+        static func edgeColor(dark: Bool) -> Color { dark ? borderDark : border }
         static let label = Color(hex: 0x5E584F)
         /// Lauf 9: Tinte #2B2420 und Treffer-Rot #B3141F (Schrift #8E1823) wie im Prüfbericht.
         static let ink = Color(hex: 0x2B2420)
@@ -322,7 +326,10 @@ struct AllergyCardScreen: View {
         // Lauf 9: Beleg mit Zackenrand oben und unten (eine Form für alle Bons), flacher Schatten wie der Prüfbericht,
         // dunkel mit 1-pt-Rand statt Leuchtschatten (F6).
         .background(shape.fill(PreviewStyle.paper(dark: colorScheme == .dark)))
-        .overlay(shape.stroke(PreviewStyle.border, lineWidth: colorScheme == .dark ? 1 : 0.5))
+        // Lauf 21 (W15): im Dunkeln ein feiner, gedämpfter Rand (`borderDark`) – der helle Rand #E3D8C8 verschwand am
+        // hellen Papier, die Kante wirkte hart.
+        .overlay(shape.stroke(PreviewStyle.edgeColor(dark: colorScheme == .dark),
+                              lineWidth: colorScheme == .dark ? PreviewStyle.borderDarkWidth : 0.5))
         .shadow(color: Color.black.opacity(ReceiptPaper.shadowOpacity), radius: ReceiptPaper.shadowRadius,
                 x: 0, y: ReceiptPaper.shadowY)
         .rotationEffect(.degrees(PreviewStyle.rotation))

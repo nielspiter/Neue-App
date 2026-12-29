@@ -453,8 +453,8 @@
 "favorite.short.add" = "Save";
 "favorite.short.on" = "Saved";
 /* Lauf 20 (Design) */
-"bon.found" = "Found in: “%@”";
-"bon.found.possible" = "Found in: “%@” – origin not stated";
+"bon.found" = "found as “%@”";
+"bon.found.possible" = "found as “%@” – origin not stated";
 "bon.others.head" = "For other people";
 "card.name.me" = "My allergies";
 "list.legend.contains" = "contained";
@@ -463,3 +463,4 @@
 "list.legend.none" = "no match";
 "spot.whole" = "Show whole photo";
 "spot.crop" = "Show the spot only";
+"bon.severe.note" = "With a severe allergy, traces count too.";

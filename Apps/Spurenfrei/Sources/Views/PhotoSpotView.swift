@@ -200,6 +200,12 @@ enum PhotoSpot {
     }
 }
 
+/// Lauf 21 (W3): Höhe des Inhalts im Blatt „Stelle im Foto“.
+struct SpotContentHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
 /// Blatt "Stelle im Foto": das Foto mit einem roten Rahmen um die Zeile, in der der Treffer steht.
 struct PhotoSpotView: View {
     @Environment(\.theme) private var theme
@@ -220,6 +226,25 @@ struct PhotoSpotView: View {
     @GestureState private var pinch: CGFloat = 1
 
     private var spot: CGRect? { match?.rect }
+
+    /// Lauf 21 (W3): gemessene Höhe des Inhalts (ohne Leiste) und gewählte Blatthöhe.
+    @State private var contentHeight: CGFloat = 0
+    @State private var detent: PresentationDetent = PhotoSpotView.fittedDetent(contentHeight: 0)
+
+    /// Lauf 21 (W3): Platz für Titelleiste und unteren Rand des Blatts (Punkte), zur Inhaltshöhe dazu.
+    static let sheetChrome: CGFloat = 100
+    /// Lauf 21 (W3): niedrigste Blatthöhe (auch beim Suchen, bevor der Inhalt gemessen ist).
+    static let minSheetHeight: CGFloat = 320
+
+    /// Lauf 21 (W3): Blatthöhe nach Inhalt – Inhalt plus Leiste, mindestens `minSheetHeight`. Ist der Inhalt höher
+    /// als der Bildschirm, begrenzt iOS das Blatt auf die volle Höhe (der Inhalt scrollt).
+    static func sheetHeight(contentHeight: CGFloat) -> CGFloat {
+        max(minSheetHeight, contentHeight + sheetChrome)
+    }
+
+    static func fittedDetent(contentHeight: CGFloat) -> PresentationDetent {
+        .height(sheetHeight(contentHeight: contentHeight))
+    }
 
     /// Lauf 12 (L10): Reihenfolge von oben: vergrößerte Fundstelle, gelesene Zeile als Text, Hinweis, ganzes Foto.
     /// Lauf 17 (R7): ohne den vergrößerten Streifen (`zoom` wird nicht mehr gezeigt) – die Fundstelle stand dreifach
@@ -246,6 +271,16 @@ struct PhotoSpotView: View {
                     }
                 }
                 .padding(PhotoSpotView.pagePadding)
+                // Lauf 21 (W3): Höhe des Inhalts messen, damit das Blatt nur so hoch ist wie nötig.
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: SpotContentHeightKey.self, value: proxy.size.height)
+                    }
+                )
+            }
+            .onPreferenceChange(SpotContentHeightKey.self) { height in
+                let rounded = height.rounded(.up)
+                if abs(rounded - contentHeight) >= 1 { contentHeight = rounded }
             }
             .linenBackground()
             .navigationTitle(title ?? term)
@@ -258,8 +293,13 @@ struct PhotoSpotView: View {
         }
         // Halbe Höhe zuerst (Nebenbei, Lauf 2). Lauf 15 (O9): gleich volle Höhe, damit das ganze Foto sichtbar ist
         // (vorher unten abgeschnitten), und nur eine Schließen-Form („Schließen“ oben) – ohne Griff-Strich.
-        .presentationDetents([.large])
+        // Lauf 21 (W3): Höhe nach Inhalt (vorher war das Blatt zur Hälfte leer); hochziehen auf volle Höhe geht weiter.
+        .presentationDetents(Set([PhotoSpotView.fittedDetent(contentHeight: contentHeight), detent, .large]),
+                             selection: $detent)
         .presentationDragIndicator(.hidden)
+        .onChange(of: contentHeight) { _, height in
+            if detent != .large { detent = PhotoSpotView.fittedDetent(contentHeight: height) }
+        }
         .task {
             // Lauf 13 (Z2): aufrecht und verkleinert abseits des Hauptthreads, Ausschnitt einmal danach.
             // Lauf 14 (AB2): Texterkennung auf dem Originalfoto (`PhotoSpot.searchImage`), gleichzeitig mit dem
@@ -429,8 +469,11 @@ struct PhotoSpotView: View {
     /// Lauf 20 (U4): `region` ist der gezeigte Teil des Fotos (Anteil des ganzen Bildes); Zeile und Wort werden
     /// darauf umgerechnet. Abgedunkelt wird außerhalb der Zeile, der rote Rahmen umschließt das Wort (falls die
     /// Wortlage bekannt ist), sonst die Zeile.
+    /// Lauf 21 (W2, Sicherheit): ohne Abdunkeln. Vorher blieb die ganze Zeile hell, der Rest wurde abgedunkelt – die
+    /// helle Zeile rechts neben dem Rahmen sah aus wie ein weißer Kasten über dem Text, und Kiwi im selben Ausschnitt
+    /// wirkte unmarkiert. Jetzt ist das Foto überall gleich (Graustufen), nur das gesuchte Wort hat den roten Rahmen;
+    /// nichts wird abgedeckt.
     private func photo(_ shown: UIImage, region: CGRect) -> some View {
-        let line = match.map { PhotoSpotView.relative($0.rect, in: region) }
         let target = match.map { PhotoSpotView.relative(PhotoSpotView.highlightRect($0), in: region) }
         return Image(uiImage: shown)
                         .resizable()
@@ -438,12 +481,9 @@ struct PhotoSpotView: View {
                         .saturation(PhotoSpotView.photoSaturation)
                         .overlay {
                             GeometryReader { proxy in
-                                if let line, let target {
-                                    // Lauf 9 (Mangel F13): der Rest des Fotos abgedunkelt; Lauf 20: Rahmen ums Wort.
-                                    let lineBox = PhotoSpotView.frameRect(line, in: proxy.size)
+                                if let target {
+                                    // Lauf 20: Rahmen ums Wort. Lauf 21 (W2): kein Abdunkeln mehr (`shadesPhoto`).
                                     let box = PhotoSpotView.frameRect(target, in: proxy.size)
-                                    PhotoSpotView.shade(around: lineBox, in: proxy.size)
-                                        .fill(Color.black.opacity(PhotoSpotView.shadeOpacity), style: FillStyle(eoFill: true))
                                     RoundedRectangle(cornerRadius: 3, style: .continuous)
                                         .stroke(Palette.red, lineWidth: PhotoSpotView.frameLine)
                                         .frame(width: box.width, height: box.height)
@@ -486,6 +526,9 @@ struct PhotoSpotView: View {
         verticalPadding(lineHeight: lineHeight) + frameLine / 2
     }
     static let shadeOpacity: Double = 0.45
+    /// Lauf 21 (W2, Sicherheit): Das Foto wird nicht mehr abgedunkelt (kein heller Kasten um die Zeile, nichts
+    /// abgedeckt). `shade(around:in:)` und `shadeOpacity` bleiben nur als Rechnung.
+    static let shadesPhoto = false
     /// Lauf 16 (Q6): Sättigung des ganzen Fotos (0 = Graustufen, neutral statt bordeaux).
     static let photoSaturation: Double = 0
 

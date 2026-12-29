@@ -453,8 +453,8 @@
 "favorite.short.add" = "Zapisz";
 "favorite.short.on" = "Zapisane";
 /* Lauf 20 (Design) */
-"bon.found" = "Znaleziono w: „%@”";
-"bon.found.possible" = "Znaleziono w: „%@” – pochodzenie nie podane";
+"bon.found" = "znaleziono jako „%@”";
+"bon.found.possible" = "znaleziono jako „%@” – pochodzenie nie podane";
 "bon.others.head" = "Dla innych osób";
 "card.name.me" = "Moje alergie";
 "list.legend.contains" = "zawiera";
@@ -463,3 +463,4 @@
 "list.legend.none" = "brak trafień";
 "spot.whole" = "Pokaż całe zdjęcie";
 "spot.crop" = "Pokaż tylko miejsce";
+"bon.severe.note" = "Przy ciężkiej alergii liczą się też ślady.";
